@@ -35,11 +35,35 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 
 /* カード：濃紺の板＋金の縁（角の飾り）。縁の絵は中身に少し重ねる */
 .card{background:linear-gradient(180deg,rgba(29,52,94,.94),rgba(13,26,50,.96));border:3px solid transparent;border-image:${u('card')} 34 / 15px stretch;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:var(--ink)}
+/* 試合中・試合後（実況・採点・数字・時計） */
+.feed,.mrate,.mstat,.clock,.comm,.logpop{background:linear-gradient(180deg,rgba(25,45,82,.95),rgba(12,24,46,.96));border:1px solid rgba(232,194,100,.32);color:var(--ink)}
+.feed .fl{color:#b4c2dc}.feed .fl.key,.fhead,.fbeats,.mrate .rrow,.mstat .srow b,.mstat .shead,.mstat .sgoals,.mrate .rdet b,.comm,.fcard .tag{color:var(--ink)}
+.feed .fl b,.fhead b,.comm .min{background:rgba(232,194,100,.22);color:var(--gold-l)}
+.fcard{background:rgba(70,130,240,.12);border-color:rgba(110,160,255,.4)}.fcard.ag{background:rgba(214,58,58,.12);border-color:rgba(240,110,100,.45)}
+.fcard .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.mrate .rtabs button{background:rgba(255,255,255,.06);color:#b4c2dc;border-color:rgba(232,194,100,.25)}
+.mrate .rtabs button.on{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#3a2700;border-color:var(--gold)}
+.mrate .rrow.on,.mrate .rdet{background:rgba(232,194,100,.1)}
+.mrate .rrow b.hi{color:#5fd98f}.mrate .rrow b.lo{color:#ff8a7a}
+.mstat .sgoals .ag{color:#ff8a7a}
+.scoreboard,.res-score,.speeds{background:linear-gradient(180deg,#1a2f57,#0b1630);border:1px solid rgba(232,194,100,.45)}
+.tag{background:#13233f;color:var(--ink)}
+.tl .it.goal{background:rgba(232,194,100,.16);border-color:rgba(232,194,100,.5)}.tl .it.ogoal{background:rgba(214,58,58,.16);border-color:rgba(240,110,100,.45)}
+.msglog{color:var(--ink)}.msglog div{background:rgba(80,140,240,.14)}
+.nsay{background:rgba(232,194,100,.14);color:#f3e6c0}
+.aptchip{background:rgba(255,255,255,.06)}.aptchip.cur{background:rgba(232,194,100,.2)}.aptchip.best{background:rgba(60,200,120,.18)}
+.gline.tip{background:rgba(232,194,100,.12)}
+.ovstats>div{background:rgba(255,255,255,.05)}.ovstats b{color:var(--gold-l)}
+.stars .on{color:var(--gold-l)}.stars .mid{color:#8d97ab}.stars .off{color:#4f5a70}
+.np-item{color:#1b1712}
+
+/* 板の中の板は飾りを付けず細い線だけ（金の縁が重なって重たくならないように） */
+.card .card,.pbody .card,.sheet-in .card{border:1px solid rgba(232,194,100,.24);border-image:none;background:rgba(255,255,255,.045);box-shadow:none}
 .h{color:var(--gold-l)}
 .sub,.note{color:var(--sub)}
 
 /* ボタン：絵の台。ふつう＝紺、決める＝金、青、取り返せない＝赤 */
-.btn{${plate('btn_navy')};color:#eef3ff;box-shadow:none;text-shadow:0 1px 1px rgba(0,0,0,.6);padding:7px 12px 9px}
+.btn{${plate('btn_navy')};color:#eef3ff;box-shadow:none;text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .btn:active{border-image-source:${u('btn_navy_on')};transform:translateY(1px);box-shadow:none}
 .btn.pri{border-image-source:${u('btn_gold')};color:#3a2700;text-shadow:0 1px 0 rgba(255,240,190,.6);box-shadow:none}
 .btn.pri:active{border-image-source:${u('btn_gold_on')};box-shadow:none}
@@ -47,11 +71,11 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 .btn.blue:active,.btn.on:active{border-image-source:${u('btn_blue_on')}}
 .btn.danger{border-image-source:${u('btn_red')};color:#fff;box-shadow:none}
 .btn.danger:active{border-image-source:${u('btn_red_on')};box-shadow:none}
-.btn.sm{padding:5px 10px 7px;border-image-width:7px 9px 9px 9px}
+.btn.sm{border-image-width:7px 9px 9px 9px}
 .btn[disabled]{opacity:.38;filter:saturate(.4)}
 
 /* 小タブ：札の形。選んでいるものは金 */
-.tabs .btn{border-image:${u('tab_off')} 14 40 4 40 fill / 6px 14px 2px 14px stretch;color:#c9d5ec;padding:6px 14px 5px}
+.tabs .btn{border-image:${u('tab_off')} 14 40 4 40 fill / 6px 14px 2px 14px stretch;color:#c9d5ec}
 .tabs .btn.on{border-image-source:${u('tab_on')};color:#3a2700;text-shadow:none}
 .tabs .btn:active{transform:none}
 

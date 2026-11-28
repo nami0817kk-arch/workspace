@@ -204,7 +204,7 @@
     if (simc) left.append(simc);
     // 真ん中：やり残し（期限の近い順。全部）
     const mid = h('div', { class: 'card pbody home-mid', style: 'flex:1;min-width:0' });
-    mid.append(h('div', { class: 'row', style: 'gap:6px' }, h('div', { class: 'h' }, 'やり残し'), h('span', { class: 'sub', style: 'font-size:11px' }, '期限の近い順。押すとその画面へ')));
+    mid.append(h('div', { class: 'row', style: 'gap:6px' }, h('div', { class: 'h', style: 'flex:none;white-space:nowrap' }, 'やり残し'), h('span', { class: 'sub', style: 'font-size:11px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, '期限の近い順。押すとその画面へ')));
     const hint = w.phase === 'plan' ? YA.scoutHint(w) : null;
     const todo = YA.todoCard ? YA.todoCard(w, 20, true) : null;
     if (todo) mid.append(todo);
