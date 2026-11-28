@@ -194,7 +194,7 @@ extension Career on Game {
         }
       }
       final ranked = opp != null;
-      opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0))..pts = null;
+      opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0), journeyman: true)..pts = null;
       final rounds = licenseRounds(f);
       const promoters = [
         ['後楽園の興行', 'A Korakuen Hall card'], ['地方の興行', 'A regional show'], ['新人王戦', 'Rookie of the Year bracket'], ['テレビ中継の前座', 'TV undercard'], ['他のジムの興行', 'Another gym\'s show'],

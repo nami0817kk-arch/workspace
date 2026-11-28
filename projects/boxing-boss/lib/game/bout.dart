@@ -212,6 +212,14 @@ class Bout {
       _attack(0);
     } else if (roll < math.min(1.0, w0 + w1)) {
       _attack(1);
+    } else if (rng.chance(0.12)) {
+      const quiet = [
+        ['にらみ合い。お互いに出方をうかがう', 'They size each other up'],
+        ['リングの中央で探り合いが続く', 'Feeling each other out in the center'],
+        ['フェイントの掛け合い', 'Trading feints'],
+      ];
+      final q = rng.pick(quiet);
+      _say(q[0], q[1]);
     }
     for (final x in c) {
       if (x.shoutLeft > 0 && --x.shoutLeft == 0) x.shout = null;
@@ -255,7 +263,7 @@ class Bout {
       // 外れ：カウンターの構えなら打ち返す
       if (D.tactic == Tactic.counter && rng.chance(0.18 + D.v(Stat.read) * 0.012) && D.st > 15) {
         _land(d, Stat.cross, true, counter: true);
-      } else if (rng.chance(0.08)) {
+      } else if (rng.chance(0.22)) {
         _say('${_n(d)}、${_name(type)}を${head ? 'かわす' : 'ブロック'}', '${_n(d)} ${head ? 'slips' : 'blocks'} the ${_nameEn(type)}', side: d);
       }
       return;
@@ -312,7 +320,7 @@ class Bout {
       if (a == 0 && oppWeak == Weak.rightHand) _find(Weak.rightHand);
     } else if (big) {
       _say(rng.chance(0.5) ? '${_n(a)}の${_name(type)}が入った！' : '強烈な${_name(type)}！${_n(d)}がよろめく', rng.chance(0.5) ? '${_n(a)} lands a big ${_nameEn(type)}!' : 'Huge ${_nameEn(type)}! ${_n(d)} is rocked', side: a, big: true);
-    } else if (rng.chance(0.18)) {
+    } else if (rng.chance(0.5)) {
       _say('${_n(a)}の${_name(type)}が当たる', '${_n(a)} lands a ${_nameEn(type)}', side: a);
     }
     if (d == 1) {

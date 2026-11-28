@@ -87,11 +87,13 @@ class Npc {
     for (final s in Stat.values) {
       f.stats[s] = (f.stats[s]! + d).clamp(1.0, 20.0);
     }
-    f.wins = wins;
-    f.losses = losses;
-    f.kos = kos;
-    f.face = face;
-    return f;
+    final j = f.toJson()
+      ..['name'] = name.toJson()
+      ..['w'] = wins
+      ..['l'] = losses
+      ..['ko'] = kos
+      ..['art'] = face;
+    return Fighter.fromJson(j);
   }
 
   Map<String, dynamic> toJson() => {'id': id, 's': seed, 'c': cls, 'r': region, 'ra': rating, 'a': age, 'w': wins, 'l': losses, 'k': kos, 'rv': rival, if (pts != null) 'p': pts};
@@ -99,9 +101,9 @@ class Npc {
         id: j['id'] ?? 0, seed: j['s'] ?? 1, cls: j['c'] ?? 8, region: j['r'] ?? 'jp', rating: ((j['ra'] as num?) ?? 8).toDouble(), age: j['a'] ?? 25,
         wins: j['w'] ?? 0, losses: j['l'] ?? 0, kos: j['k'] ?? 0, rival: j['rv'] ?? -1, pts: (j['p'] as num?)?.toDouble());
 
-  static Npc make(Rng r, int id, int cls, String region, double rating) {
-    final age = r.range(21, 33);
-    final fights = (rating * 1.3 + r.range(0, 8)).round();
+  static Npc make(Rng r, int id, int cls, String region, double rating, {bool journeyman = false}) {
+    final age = journeyman ? r.range(18, 30) : r.range(21, 33);
+    final fights = journeyman ? (rating * 0.6 + r.range(0, 5) - 2).round().clamp(0, 30) : (rating * 1.3 + r.range(0, 8)).round();
     final losses = (fights * r.between(0.05, 0.3)).round();
     final wins = fights - losses;
     return Npc(id: id, seed: r.range(1, 1 << 30), cls: cls, region: region, rating: rating, age: age, wins: wins, losses: losses, kos: (wins * r.between(0.3, 0.7)).round());

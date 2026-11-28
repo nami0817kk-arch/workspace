@@ -77,7 +77,7 @@ class BoutScreen extends StatefulWidget {
 class _BoutScreenState extends State<BoutScreen> {
   late final Bout bout = widget.ctl.game.makeBout(widget.offer);
   Timer? timer;
-  int speed = 2; // 1秒に何場面
+  int speed = 2; // 1秒に何場面（×1 で1ラウンド約30秒）
   bool started = false, corner = false;
   Tactic tactic = Tactic.jab;
   Target target = Target.mix;
