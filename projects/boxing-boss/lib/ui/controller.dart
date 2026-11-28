@@ -24,6 +24,12 @@ class GameController extends ChangeNotifier {
       Lang.ja = l != null ? l == 'ja' : PlatformDispatcher.instance.locale.languageCode == 'ja';
       final s = p.getString(_key);
       if (s != null) g = Game.fromJson(jsonDecode(s) as Map<String, dynamic>);
+      // 顔の絵が入る前の保存には、絵を割り当てる
+      if (g != null) {
+        for (final f in [...g.fighters, ...g.prospects.map((p) => p.fighter)]) {
+          if (f.face < 0) g.assignFace(f);
+        }
+      }
     } catch (_) {
       g = null; // 壊れた保存は読まない
     }

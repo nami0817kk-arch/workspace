@@ -148,7 +148,7 @@ class _TodoCard extends StatelessWidget {
             )
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Face(seed: p.fighter.faceSeed, size: 52),
+                Face(seed: p.fighter.faceSeed, art: p.fighter.face, size: 52),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -200,7 +200,7 @@ class _FighterLine extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
           child: Row(children: [
-            Face(seed: f.faceSeed, size: 36, hurt: f.injured),
+            Face(seed: f.faceSeed, art: f.face, size: 36, hurt: f.injured),
             const SizedBox(width: 10),
             SizedBox(width: 92, child: Text(f.shortName, style: ts(14, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
             Expanded(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:boxing_boss/game/faces.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/game.dart';
 import 'package:boxing_boss/game/stats.dart';
@@ -84,6 +85,13 @@ void main() {
       g.acceptProspect(g.prospects.first);
       expect(g.fighters.length, 4);
     }
+  });
+
+  test('顔の絵は年ごろの合う日本人の絵から、重ならないように選ぶ', () {
+    final g = Game.newGame(21);
+    final faces = [...g.fighters.map((f) => f.face), ...g.prospects.map((p) => p.fighter.face)];
+    expect(faces.every((i) => i >= 0 && faceArts[i].region == 'jp'), isTrue);
+    expect(faces.toSet().length, faces.length);
   });
 
   test('伸びしろは最初「？？？」で、時間とともに幅が見える', () {

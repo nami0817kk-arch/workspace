@@ -1,3 +1,4 @@
+import 'faces.dart';
 import 'fighter.dart';
 import 'gym.dart';
 import 'lang.dart';
@@ -89,6 +90,18 @@ class Game {
 
   bool get slotsFull => fighters.length >= gym.slots;
 
+  /// 顔の絵を選ぶ（年ごろの合う絵から、今いる選手と入門希望で使っていない物を優先）
+  void assignFace(Fighter f, {String region = 'jp'}) {
+    final band = f.age <= 22 ? 'y' : f.age <= 27 ? 'm' : 'v';
+    final used = {...fighters.map((x) => x.face), ...prospects.map((p) => p.fighter.face)};
+    List<int> pool(bool sameBand, bool unused) => [
+          for (var i = 0; i < faceArts.length; i++)
+            if (faceArts[i].region == region && (!sameBand || faceArts[i].band == band) && (!unused || !used.contains(i))) i
+        ];
+    final cands = [pool(true, true), pool(false, true), pool(true, false), pool(false, false)].firstWhere((l) => l.isNotEmpty, orElse: () => <int>[]);
+    if (cands.isNotEmpty) f.face = cands[f.faceSeed % cands.length];
+  }
+
   void note(String ja, String en, {bool good = false, bool bad = false}) {
     log.add(Note(week, ja, en, good: good, bad: bad));
     if (log.length > 200) log.removeRange(0, log.length - 200);
@@ -112,10 +125,15 @@ class Game {
       ..winsInLicense = 1
       ..trust = 55
       ..potSeen = 0.7;
-    g.fighters.addAll([hope, mid, vet]);
+    for (final f in [hope, mid, vet]) {
+      g.assignFace(f);
+      g.fighters.add(f);
+    }
     trainer.fighters.addAll([hope.id, mid.id, vet.id]);
     // 最初の週に入門希望が1人来ている
-    g.prospects.add(Prospect(Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13), 2, '近所の高校の部活帰り', 'A local high-schooler'));
+    final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
+    g.assignFace(kid);
+    g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰り', 'A local high-schooler'));
     g.note('ジムを引き継いだ。所属は3人、練習生は24人。', 'You took over the gym: 3 fighters, 24 members.');
     return g;
   }
@@ -193,6 +211,7 @@ class Game {
       final age = rng.range(16, 25);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
       final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);
+      assignFace(p);
       const froms = [
         ['近所の高校の部活帰り', 'A local high-schooler'],
         ['ダイエットで来て本気になった会社員', 'An office worker who came to lose weight and got hooked'],

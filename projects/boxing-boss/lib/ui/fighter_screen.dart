@@ -59,7 +59,7 @@ class _Top extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Face(seed: f.faceSeed, size: 92, hurt: f.injured),
+          Face(seed: f.faceSeed, art: f.face, size: 92, hurt: f.injured),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

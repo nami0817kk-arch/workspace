@@ -46,7 +46,7 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
           child: Row(children: [
-            Face(seed: f.faceSeed, size: 54, hurt: f.injured),
+            Face(seed: f.faceSeed, art: f.face, size: 54, hurt: f.injured),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

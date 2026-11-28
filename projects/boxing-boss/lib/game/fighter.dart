@@ -65,6 +65,7 @@ class Fighter {
     required this.ceil,
     required this.traits,
     required this.faceSeed,
+    this.face = -1,
     this.ageWeeks = 0,
     this.trust = 30,
     this.fatigue = 0,
@@ -96,6 +97,7 @@ class Fighter {
   final Map<Stat, double> ceil; // 伸びしろの天井（見えない）
   final List<Trait> traits;
   final int faceSeed;
+  int face; // 顔の絵の番号（faceArts の番号。-1 は絵なし＝仮の顔）
   double trust, fatigue, wear;
   int injuryWeeks;
   String injuryJa, injuryEn;
@@ -161,7 +163,7 @@ class Fighter {
         'id': id, 'name': name.toJson(), 'age': age, 'aw': ageWeeks, 'walk': walkKg, 'cls': cls, 'stance': stance.index,
         'stats': {for (final e in stats.entries) e.key.name: e.value},
         'ceil': {for (final e in ceil.entries) e.key.name: e.value},
-        'traits': traits.map((t) => t.name).toList(), 'face': faceSeed, 'trust': trust, 'fat': fatigue, 'wear': wear,
+        'traits': traits.map((t) => t.name).toList(), 'face': faceSeed, 'art': face, 'trust': trust, 'fat': fatigue, 'wear': wear,
         'inj': injuryWeeks, 'injJa': injuryJa, 'injEn': injuryEn, 'w': wins, 'l': losses, 'd': draws, 'ko': kos,
         'lic': license.index, 'wil': winsInLicense, 'pot': potSeen, 'menu': menu.map((m) => m.name).toList(),
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
@@ -191,6 +193,7 @@ class Fighter {
       ceil: sm(j['ceil'], 12),
       traits: ((j['traits'] as List?) ?? []).map((n) => Trait.values.where((t) => t.name == n)).expand((e) => e).toList(),
       faceSeed: j['face'] ?? 0,
+      face: j['art'] ?? -1,
       trust: ((j['trust'] as num?) ?? 30).toDouble(),
       fatigue: ((j['fat'] as num?) ?? 0).toDouble(),
       wear: ((j['wear'] as num?) ?? 0).toDouble(),
