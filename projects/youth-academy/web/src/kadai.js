@@ -577,24 +577,27 @@
     const h = U().h;
     YA.kadaiEnsure(w, p);
     const lv = YA.trustLv(p);
-    const box = h('div', { class: 'card kadaibox', style: 'padding:6px 9px;margin:2px 0 6px;background:#fffaf0;border-color:#f0cf55' });
-    box.append(h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('b', {}, '手がかり'), h('span', { class: 'chip gray' }, `信頼 ${'●'.repeat(lv)}${'○'.repeat(5 - lv)} ${YA.TRUST_NAME[lv]}`),
-      p.aw ? h('span', { class: 'chip trait' }, `覚醒 ${p.aw.form}・特性「${p.aw.trait}」`) : null));
-    for (const [k, t] of YA.kadaiClues(w, p)) box.append(h('div', { class: 'kclue', style: 'font-size:12px;line-height:1.5;display:flex;gap:6px' }, h('span', { class: 'sub', style: 'flex:none;width:84px;font-size:11px;font-weight:800' }, k), h('span', { style: t === '？' ? 'color:#9aa8be;font-weight:800' : '' }, t)));
+    // 2026-11-28：コーチの報告をスクロールなしに収めるため、見出しの札を小さく、手がかりは見出しと本文を1つの段落に、説明は1行に
+    const box = h('div', { class: 'card kadaibox', style: 'padding:4px 8px;margin:2px 0 6px;background:#fffaf0;border-color:#f0cf55' });
+    const sChip = 'font-size:10.5px;padding:0 5px;line-height:16px';
     const st = YA.kadaiState(w, p);
+    // 「やめる」は課題の段の右端に小さく置く（見出しの段に置くと覚醒の札と並んで3段に折れた）
+    box.append(h('div', { class: 'row', style: 'gap:5px;flex-wrap:wrap;row-gap:2px' }, h('b', { style: 'font-size:12px' }, '手がかり'), h('span', { class: 'chip gray', style: sChip }, `信頼 ${'●'.repeat(lv)}${'○'.repeat(5 - lv)} ${YA.TRUST_NAME[lv]}`),
+      p.aw ? h('span', { class: 'chip trait', style: sChip }, `覚醒 ${p.aw.form}・特性「${p.aw.trait}」`) : null));
+    for (const [k, t] of YA.kadaiClues(w, p)) box.append(h('div', { class: 'kclue', style: 'font-size:11px;line-height:1.35' }, h('span', { class: 'sub', style: 'font-size:10.5px;font-weight:800;margin-right:5px' }, k), h('span', { style: t === '？' ? 'color:#9aa8be;font-weight:800' : '' }, t)));
     if (st) {
-      box.append(h('div', { class: 'row', style: 'gap:6px;margin-top:5px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:5px' },
-        h('b', {}, '課題：' + st.name), h('span', { class: 'chip gray' }, `${st.e}/${st.len}週`), h('span', { class: 'chip ' + (st.half ? 'pers' : 'gray') }, st.word), h('span', { class: 'grow' }),
-        h('button', { class: 'btn sm', onclick: () => YA.confirmBox(`${p.name}の課題をやめますか（信頼が少し下がります）`, () => { const r = YA.kadaiStop(w, p); U().app.starMsg = r.msg; YA.saveWorld(); rerender(); }, { yes: 'やめる', danger: true }) }, 'やめる')));
-      box.append(h('div', { class: 'note' }, st.half ? '期間の後半です。試合・練習・日常のどこかで、気づきの場面が来ます。正しい見え方を選べれば、化けるかもしれません。' : '前半は苦しむ時期です。自信と試合の評価が少し落ちます。後半に入ると、気づきの場面が来ます。'));
+      box.append(h('div', { style: 'display:flex;align-items:center;gap:5px;margin-top:3px;border-top:1px dashed var(--line);padding-top:3px' },
+        h('span', { style: 'flex:1;min-width:0;line-height:1.5' }, h('b', { style: 'font-size:12px;margin-right:4px' }, '課題：' + st.name), h('span', { class: 'chip gray', style: sChip + ';margin-right:3px' }, `${st.e}/${st.len}週`), h('span', { class: 'chip ' + (st.half ? 'pers' : 'gray'), style: sChip }, st.word)),
+        h('button', { class: 'btn sm', style: 'min-height:26px;flex:none;padding:0 8px', onclick: () => YA.confirmBox(`${p.name}の課題をやめますか（信頼が少し下がります）`, () => { const r = YA.kadaiStop(w, p); U().app.starMsg = r.msg; YA.saveWorld(); rerender(); }, { yes: 'やめる', danger: true }) }, 'やめる')));
+      box.append(h('div', { class: 'note', style: 'font-size:11px;line-height:1.35' }, st.half ? '後半：試合・練習・日常で気づきの場面が来る。正しい見え方を選べれば化けるかも' : '前半：苦しむ時期（自信と試合の評価が少し落ちる）。後半に気づきの場面が来る'));
     } else {
       const why = YA.kadaiWhy(w, p);
       const rec = !why ? YA.kadaiRec(w, p) : null;
-      box.append(h('div', { class: 'row', style: 'gap:6px;margin-top:5px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:5px' },
-        h('button', { class: 'btn pri sm', disabled: !!why, why: why || '', onclick: () => YA.kadaiPicker(w, p, rerender) }, '課題を出す'),
-        h('span', { class: 'sub', style: 'font-size:11px' }, why || `課題を出せる枠 あと${YA.kadaiLeft(w)}つ${rec ? `・コーチのおすすめ「${YA.kadaiLabel(w, rec.t, rec.c)}」` : ''}`)));
+      box.append(h('div', { class: 'row', style: 'gap:6px;margin-top:3px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:3px' },
+        h('button', { class: 'btn pri sm', style: 'min-height:30px;flex:none', disabled: !!why, why: why || '', onclick: () => YA.kadaiPicker(w, p, rerender) }, '課題を出す'),
+        h('span', { class: 'sub', style: 'font-size:11px;line-height:1.3;flex:1;min-width:0' }, why || `課題を出せる枠 あと${YA.kadaiLeft(w)}つ${rec ? `・コーチのおすすめ「${YA.kadaiLabel(w, rec.t, rec.c)}」` : ''}`)));
       const last = (p.kHist || []).slice(-1)[0];
-      if (last) box.append(h('div', { class: 'note' }, `前の課題：${YA.kadaiLabel(w, last.t, last.c)}（${{ awake: '覚醒した', gaveup: 'あきらめた', miss: '気づけずに終わった', half: '少し伸びた', stop: '途中でやめた' }[last.r] || ''}）`));
+      if (last) box.append(h('div', { class: 'note', style: 'font-size:11px;line-height:1.3' }, `前の課題：${YA.kadaiLabel(w, last.t, last.c)}（${{ awake: '覚醒した', gaveup: 'あきらめた', miss: '気づけずに終わった', half: '少し伸びた', stop: '途中でやめた' }[last.r] || ''}）`));
     }
     return box;
   };
