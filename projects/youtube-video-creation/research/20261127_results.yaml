@@ -1,0 +1,80 @@
+# 候補テーマ（2026年11月27日）
+# collect が作った下書き。見出しに書いてあることだけが入っている。
+# tier / topic / league は判断が要るので、目で見て埋めること。
+date: "2026年11月27日"
+candidates:
+  - id: nottingham_forest_chelsea
+    title: "Nottingham Forest 3 - 2 Chelsea（Premier League）"
+    topic: "ノッティンガム・フォレスト"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: england    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5795533
+    hours_ago: 10.1   # フィードの時刻から
+    goals: true        # 試合データから自動で立てた
+    sources:
+      - https://www.fotmob.com/matches/x/5795533
+
+  - id: levante_racing_santander
+    title: "Levante 1 - 3 Racing Santander（LaLiga）"
+    topic: "レバンテ"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: spain    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5868146
+    hours_ago: 10.1   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5868146
+
+  - id: venezia_bologna_serie
+    title: "Venezia 0 - 0 Bologna（Serie A）"
+    topic: "ヴェネツィア"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: italy    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5749769
+    hours_ago: 10.1   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5749769
+
+  - id: fc_groningen_willem
+    title: "FC Groningen 1 - 1 Willem II（Eredivisie）"
+    topic: ""          # 話題のまとまり。同じ topic は1日1枠まで
+    league: netherlands    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5781815
+    hours_ago: 10.1   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5781815
+
+  - id: werder_bremen_borussia
+    title: "Werder Bremen 3 - 3 Borussia Mönchengladbach（Bundesliga）"
+    topic: "ブレーメン"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: germany    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5881241
+    hours_ago: 10.1   # フィードの時刻から
+    goals: true        # 試合データから自動で立てた
+    numbers: true        # 試合データから自動で立てた
+    sources:
+      - https://www.fotmob.com/matches/x/5881241
+
+  - id: brest_paris_fc
+    title: "Brest 1 - 0 Paris FC（Ligue 1）"
+    topic: "パリFC"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: france    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5803002
+    hours_ago: 10.1   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5803002
+

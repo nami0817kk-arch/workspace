@@ -1,0 +1,155 @@
+# 取材メモ（2026年11月28日）ヨーロッパリーグ第5節 セルタ 1-2 ボーンマス（11/26）。10人で逆転し、公式戦10連勝（クラブ記録）。初めての欧州の大会で最初の5試合を全勝＝イングランドのクラブで初、欧州の主要大会で3クラブ目（ニュース のショート。見せ方 Y＝ローゼ監督の言葉から始める）
+# 取材: 2026-11-28。WebFetch と requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# ESPN の試合データ（site.api.espn.com uefa.europa summary event=401915519、2026-11-26 17:45 UTC、バライドス、観客20,002人）: セルタ 1-2 ボーンマス。
+#   19分 イアゴ・アスパス（左足、ハビ・ルエダのアシスト）／23分 ディアキテ（ボーンマス）退場／47分 アルバロ・ロドリゲス（頭、アドリのクロス。セットプレーの流れ）／78分 ラヤン（左足、タヴァーニアのアシスト。速攻）。
+#   ラヤンとタヴァーニアは68分に途中出場（アドリ・ブルックスと交代）。
+#   順位（ESPN standings、11/28 取得）: ボーンマス 1位 5戦5勝 勝ち点15（5戦全勝はボーンマスだけ）。
+#   次: ESPN 日程 2026-11-29 14:05 UTC（日本時間29日23時05分）敵地フラム戦（プレミアリーグ）。
+# ESPN の日程から自分で数えた10連勝（2026-27）: 10/15 EL シュトゥルム・グラーツ 3-0／10/18 PL サンダーランド 2-0／10/22 EL ミラン 3-0／10/25 PL マンU 3-0（敵地）／10/28 リーグ杯 アストン・ヴィラ 3-0／10/31 PL リーズ 2-0／11/5 EL スパルタ・プラハ 3-1（敵地）／11/8 PL イプスウィッチ 2-1（敵地）／11/21 PL ノッティンガム・フォレスト 2-0／11/26 EL セルタ 2-1（敵地）。
+#   内訳: プレミアリーグ5・ヨーロッパリーグ4・リーグカップ1。直前は 10/10 PL チェルシー 5-1 ボーンマス（負け）。EL の1試合目は 9/17 レアル・ソシエダ 1-2 ボーンマス（10連勝より前）。10試合すべてで2点以上（BBC と一致）。
+# 記録の中身（一次に近い順に原文で確かめた）:
+#   ・BBC Sport 2026-11-26「Bournemouth 'dreaming' of winning Europa League after beating Celta Vigo」（Emlyn Begley） https://www.bbc.com/sport/football/articles/cmq5v84vw818o
+#       "a 10th consecutive win in all competitions, extending their club record run."
+#       "Bournemouth are only the third side to win each of their first five European matches (excluding qualifiers and including the Inter-Cities Fairs Cup), after Nuremberg in 1961-62 and Ararat in 1972-73."
+#       "They have netted at least twice in each match during this 10-game winning run." "they contested 75% of the game with 10 men."
+#       ローゼ監督（TNT/会見）: "It's always allowed to dream. If you get a competition like this you want to achieve the best possible thing. We know it's far away to go. Many games. Now it's about getting into the top eight to avoid more games and then we can see step by step."
+#       ローゼ監督（BBC Radio Solent）: "What a team, what a spirit, what an energy." "We were just relentless and we never stopped to believe in this win"
+#       → 台本の言葉は、この英語を私が日本語にしたもの。
+#   ・ESPN 2026-11-26「Bournemouth set new English record in Europe with 5th straight win」 https://www.espn.com/soccer/story/_/id/50606618/bournemouth-uefa-europa-league-record-english-europe
+#       "They are the first English club in history to win their first five European games" "are only the third team ever in major European competitions to achieve that feat" "after Nürnberg in 1961-62 and Ararat in 1972-73." "a club-record extending 10th straight win in all competitions"
+#   ・クラブ公式（afcb.co.uk）「Cherries make English football history with fifth European win」は見出しをサイトマップで確認したが、本文が JavaScript でしか出ず読めなかった。UEFA.com の第5節のまとめも同じく読めなかった。→ 記録の確度は「報道」（BBC と ESPN の2社が一致）。
+# 日本語の記事との言い方の違い（ここに注意）:
+#   ・ゲキサカ「クラブ史上初の公式戦10連勝」「イングランドのクラブが主要なヨーロッパの大会で開幕5連勝を達成したのは初」（英スカイスポーツ経由）。→「開幕5連勝」だと「その季の最初の5試合」とも読めるが、原文は「クラブにとって初めての欧州の5試合（first five European games）」。ボーンマスは今季が初めての欧州の大会。→ 台本は「初めてのヨーロッパの大会で、最初の5試合を全部勝った」と言う。
+#   ・ゲキサカは退場を「24分」、ESPN は「23分」。→ ESPN を正とし23分。
+#   ・サッカーキング「欧州大会史上3クラブ目の快挙」＝ BBC・ESPN の「3クラブ目」と一致。BBC は数え方（予選を除く・フェアーズカップを含む）まで書いている。
+#   ・10連勝は「クラブ記録を伸ばした」（BBC・ESPN の extending）＝その前から連勝はクラブ記録だった。台本は「クラブの新記録」とだけ言う。
+#   ・アララトは1972-73年のアララト・エレバン。今季のヨーロッパリーグに出ている「アララト・アルメニア」とは別のクラブなので、台本は「アララト・エレバン」と呼ぶ。
+# 【言わないこと】決勝の地フランクフルトのホテルの話（ファンの話）／ホドルの評価（他人の声を増やさない）／チェルシー戦の負けの中身。
+# 本人の言葉: ローゼ監督の言葉（BBC）あり → Y。
+# 写真: 4枚（すべて Wikimedia Commons。matchphoto で取り込み、credits.json に作者とライセンス）。試合の写真は使えるものが無かった（BBC・ESPN・ゲキサカの写真は Getty）。クラブ公式のギャラリーは JavaScript でしか出ず読めなかった。
+#   01＝File:Justin Kluivert and David Brooks 09052026 (1).jpg（CC0, Timmy96。2026年5月のフラム戦の前のアップ）
+#   02＝File:Amine Adli 09052026 (2).jpg（CC0, Timmy96。同じ日のアップのアドリ）
+#   03＝File:Adrien Truffert, Justin Kluivert, Bafodé Diakité and Tyler Adams 09052026 (1).jpg（CC0, Timmy96）
+#   04＝File:Newcastle United vs AFC Bournemouth, 5 September 2026 (01).jpg（CC BY-SA 4.0, Ardfern。今季9月の試合前のアップ、紫のユニフォーム）
+#   → どれもセルタ戦の写真ではない。台本で「この試合の写真」とは言わない。切り抜きを目で見た: ボーンマスの練習着・ユニフォーム、透かし無し。ローゼ監督の Commons の写真は2006年の選手時代しか無く使わない。ラヤンの写真（9月の試合、背中）は顔が入らず外した。
+# 反応: 0件（作らない）。
+slot: world
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [ボーンマス, セルタ, ローゼ監督, アルバロ・ロドリゲス, ラヤン, アドリ, ディアキテ, イアゴ・アスパス]
+
+short_style: Y
+short_hook_quote: 夢を見ることは、いつだって許されている。
+short_photos:
+  - assets/images/20261128_bournemouth_ten_wins/01_v.jpg
+  - assets/images/20261128_bournemouth_ten_wins/02_v.jpg
+  - assets/images/20261128_bournemouth_ten_wins/03_v.jpg
+  - assets/images/20261128_bournemouth_ten_wins/04_v.jpg
+short_question: ボーンマスは、このままヨーロッパリーグを勝ち進めると思いますか。
+short_telops: []
+
+theme:
+  id: bournemouth_ten_wins
+  league: england
+  league_name: ヨーロッパリーグ
+  prefix: ""
+  title: ボーンマス、10人で逆転して10連勝。初めての欧州で並んだ記録
+  hook: ""
+  question: 10人になったボーンマスは、どうやって勝ち、どんな記録に並んだのか
+  takeaway: 初めてのヨーロッパの大会で最初の5試合を全部勝ったのは、イングランドのクラブで初めて、欧州の主要大会で3クラブ目。公式戦10連勝はクラブ記録で、10試合すべてで2点以上を取っている
+thumbnail:
+  layout: scene
+  line1: ボーンマス 10連勝
+  line2: 欧州で3クラブ目の記録
+  tags: [ボーンマス, ヨーロッパリーグ]
+  photo: assets/images/20261128_bournemouth_ten_wins/03_w.jpg
+  short_photo: assets/images/20261128_bournemouth_ten_wins/01_v.jpg
+
+answer: 10人で後半に2点を返して逆転。初めての欧州の大会で5戦全勝は、ニュルンベルク、アララト・エレバンに続く3クラブ目
+watch: 日本時間29日23時05分、敵地のフラム戦
+sections:
+  - id: what
+    main: true
+    heading: 10人になったボーンマスは、どうやって勝ったのか
+    tier: 報道
+    telop: セルタ 1-2 ボーンマス。10人で逆転、公式戦10連勝
+    say:
+      - text: ボーンマスが、10人で逆転勝ち。公式戦10連勝です。
+        image: assets/images/20261128_bournemouth_ten_wins/03_w.jpg
+      - text: 今季はクラブにとって、初めてのヨーロッパの舞台。そこで5戦全勝です。
+      - voice: ローゼ監督
+        text: 夢を見ることは、いつだって許されている。
+        emph: true
+      - voice: ローゼ監督
+        text: でも、先はまだ長い。試合はたくさんある。
+        cont: true
+      - text: 試合を振り返ります。ヨーロッパリーグ、敵地でのセルタ戦。19分に先制を許します。
+        image: assets/images/20261128_bournemouth_ten_wins/04_w.jpg
+        card: {type: table, title: セルタ 1-2 ボーンマス, columns: [分, できごと], rows: [[19分, アスパスが先制（セルタ）], [23分, ディアキテが退場], [47分, アルバロ・ロドリゲスが同点], [78分, ラヤンが逆転]], highlight_row: 0}
+      - text: 23分には、ディアキテが退場。残りの70分以上を、相手より1人少なく戦います。
+        card: none
+        image: assets/images/20261128_bournemouth_ten_wins/03_w.jpg
+      - text: 47分、アドリのクロスに、アルバロ・ロドリゲスが頭で決めて同点。
+        image: assets/images/20261128_bournemouth_ten_wins/04_w.jpg
+        card: {type: table, title: セルタ 1-2 ボーンマス, columns: [分, できごと], rows: [[19分, アスパスが先制（セルタ）], [23分, ディアキテが退場], [47分, アルバロ・ロドリゲスが同点], [78分, ラヤンが逆転]], highlight_row: 2}
+      - text: 78分、途中から入ったラヤンが決めて、逆転しました。
+        card: {type: table, title: セルタ 1-2 ボーンマス, columns: [分, できごと], rows: [[19分, アスパスが先制（セルタ）], [23分, ディアキテが退場], [47分, アルバロ・ロドリゲスが同点], [78分, ラヤンが逆転]], highlight_row: 3}
+        emph: true
+      - voice: ローゼ監督
+        text: なんというチームだ。
+        image: assets/images/20261128_bournemouth_ten_wins/03_w.jpg
+        card: none
+      - voice: ローゼ監督
+        text: なんという気持ち、なんというエネルギーだ。
+        cont: true
+    official: false
+    quotes_from: [BBC]
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915519
+      - https://www.bbc.com/sport/football/articles/cmq5v84vw818o
+      - https://www.espn.com/soccer/story/_/id/50606618/bournemouth-uefa-europa-league-record-english-europe
+  - id: record
+    heading: ボーンマスは、どんな記録に並んだのか
+    tier: 報道
+    telop: 初めての欧州で5戦全勝。イングランドのクラブで初
+    say:
+      - text: 初めての欧州で5戦全勝は、イングランドのクラブではボーンマスが初めて。
+        image: assets/images/20261128_bournemouth_ten_wins/01_w.jpg
+      - text: 予選を除く欧州の主要な大会でも、3クラブ目です。
+        image: assets/images/20261128_bournemouth_ten_wins/04_w.jpg
+        card: {type: table, title: 初めての欧州で最初の5試合に全勝, columns: [クラブ, シーズン], rows: [[ニュルンベルク, 1961-62], [アララト・エレバン, 1972-73], [ボーンマス, 2026-27]], highlight_row: 2}
+      - text: 前の2つは、1961年のニュルンベルクと、1972年のアララト・エレバン。
+      - text: 公式戦10連勝も、クラブの新記録。
+        image: assets/images/20261128_bournemouth_ten_wins/04_w.jpg
+        card: {type: stats, title: ボーンマスの記録, items: [[10, 連勝, 公式戦・クラブ記録], [5, 戦全勝, 初めての欧州], [3, クラブ目, 欧州の主要大会で]], focus: 0}
+    official: false
+    sources:
+      - https://www.bbc.com/sport/football/articles/cmq5v84vw818o
+      - https://www.espn.com/soccer/story/_/id/50606618/bournemouth-uefa-europa-league-record-english-europe
+      - https://web.gekisaka.jp/news/uel/detail/?464090-464090-fl
+  - id: view
+    viewpoint: true
+    heading: 10連勝の中身を数えると、何が見えるのか
+    tier: 報道
+    telop: 10試合すべてで2点以上。最後の負けは10月10日
+    say:
+      - text: 見立てです。ボーンマスの10連勝を、大会ごとに分けてみます。
+        image: assets/images/20261128_bournemouth_ten_wins/04_w.jpg
+        emph: true
+        card: {type: table, title: ボーンマスの10連勝, columns: [大会, 勝ち], rows: [[プレミアリーグ, 5], [ヨーロッパリーグ, 4], [リーグカップ, 1]], highlight_row: 1}
+      - text: プレミアリーグで5勝、ヨーロッパリーグで4勝、リーグカップで1勝。
+      - text: ヨーロッパリーグの残り1勝は、連勝が始まる前の9月に挙げています。
+      - text: しかも10試合すべてで、2点以上を取っています。
+      - text: 最後に負けたのは10月10日、チェルシーに1対5。
+        image: assets/images/20261128_bournemouth_ten_wins/03_w.jpg
+        card: none
+      - text: ヨーロッパリーグは、グループに分けず、36チームが1つの順位表で争います。
+      - text: ボーンマスは、その首位です。
+      - text: 8位以内に入れば、ベスト16に直接進めます。
+      - text: 次は日本時間29日の夜11時5分、敵地でフラムと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/349/schedule?season=2026
+      - https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa/standings
+      - https://www.bbc.com/sport/football/articles/cmq5v84vw818o

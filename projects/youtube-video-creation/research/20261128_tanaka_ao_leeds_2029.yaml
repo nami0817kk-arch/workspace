@@ -1,0 +1,165 @@
+# 取材メモ（2026年11月28日）田中碧、リーズと2029年夏までの契約延長をクラブが公式発表（11/27）。本人「リーズでのサッカーが楽しい。本当に幸せです」（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-11-28。WebFetch と requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 一次（クラブ）:
+#   ・リーズ公式「Ao Tanaka extends his stay at Elland Road」（27 Nov 26） https://www.leedsunited.com/en/news/ao-tanaka-extends-his-stay-at-elland-road
+#       "Leeds United are thrilled to announce Ao Tanaka has signed a new contract with the club." "will remain at Elland Road until 2029, joining fellow team-mate Dominic Calvert-Lewin in committing his future"
+#       2024年にデュッセルドルフから加入。2部（Championship）で43試合、Goal of the Season と Players' Player of the Season の2つの賞、2部優勝。
+#       昇格した昨季はプレミアで公式戦33試合4得点、14位。リーグの2点はチェルシー戦とリヴァプール戦。FAカップで2点、ベスト4。
+#       夏のW杯は3試合に出場し日本はベスト32（the last 32）。代表は通算47試合。今季は公式戦12試合、ブライトン戦でアシスト、ニューカッスル戦（4-1）で得点。
+#   ・リーズ公式「Ao Tanaka on new deal, support from the stands and never-quite-satisfied attitude」（27 Nov 26、LUTV のインタビュー） https://www.leedsunited.com/en/news/ao-tanaka-on-new-deal-support-from-the-stands-and-never-quite-satisfied-attitude
+#       "has now extended his stay at Elland Road until the summer of 2029." ← 「2029年の夏まで」はここ。
+#       本人（英語で話したもの）: "I am so happy to accept my contract," "I feel so comfortable to play for Leeds United. My team-mates, fans, everyone helped me on the pitch, so I enjoy playing football with Leeds United. I am so happy."
+#       "In the game, I get a lot of power in this song [チャント], ... But in the home games especially, I feel like 'okay, I have to score, I have to play well'. It gives me power."
+#       → 台本の言葉は、この英語を私が日本語にしたもの（本人が英語で話した言葉）。
+#   ・リーズ公式ギャラリー「A look behind-the-scenes as Ao Tanaka extends his stay at Leeds」 https://www.leedsunited.com/en/news/a-look-behind-the-scenes-as-ao-tanaka-extends-his-stay-at-leeds
+# 報道（日本語）: サッカーキング 2026-11-27「日本代表MF田中碧、リーズと2029年夏まで契約延長！」 https://www.soccer-king.jp/news/world/eng/20261127/2232236.html
+#   「新たな契約期間は2029年6月30日まで」「当初の2028年6月末から1年間延長」。本人のコメントの訳「本当に幸せです」。写真は Getty なので使わない。
+# 食い違い（事実として扱う。自分のチャンネルの過去回には触れない）:
+#   ・11月20〜21日の報道（スポーツ報知）は「2030年までの延長に合意」。クラブの発表は「2029年の夏まで」。→ 台本では「報道では2030年までとされていたが、発表は2029年の夏まで」と事実だけ言う。媒体名は出さない。
+#   ・もとの契約の期限: サッカーキング「2028年6月末」、報知（11/21）「28年夏まで、24年夏に4年契約で加入」。→ 2028年夏。1年延びた。
+# 自分で数えたもの: 2026年11月末から 2028年6月末まで＝約1年7か月、2029年6月末まで＝約2年7か月。2024年夏の加入 → 2029年夏まで ＝ 5シーズン（24-25・25-26・26-27・27-28・28-29）。加入時の契約は4年（報道）→ 5年に延びた形。
+# ESPN 日程: 次は 2026-11-28 15:00 UTC（日本時間 29日 0時）ホームのコヴェントリー戦。その次は 12/2 敵地マンチェスター・シティ戦。
+# 前の本との重なり: 11/24 tanaka_leeds_2030（延長合意の報道・ファルケ監督の言葉・日本人5人目）／11/22 tanaka_leeds_third／11/20 tanaka_ao_seven_clubs。
+#   → 今回の初出は「クラブの公式発表」「期限は2029年の夏」「本人の言葉」。ファルケ監督の言葉・日本人5人目・6クラブの関心は繰り返さない。11/24 の回には触れない。
+# 流れの点検で「抜いても意味が変わらない」とされたキャルバート＝ルーウィンの延長（前日）の2行は落とした。
+# 【言わないこと】年俸・契約の中身（発表に無い）／「日本人5人目」（11/24 に出した）／通算90試合（自分で確かめていない）／ほかのクラブの関心。
+# 本人の言葉: あり（リーズ公式のインタビュー）→ Y。
+# 写真: 5枚（すべてリーズ公式、元の 3000x1687 で取り直した。01・02＝記事の主写真（photopool）、03＝ギャラリー、04＝「2029」の画面の前で笑う本人、05＝エランド・ロードのスタンド。03 は「2029」の画面の前で腕を広げる本人。02 と同じ構図の『Contract pose』は重なるので外した（ギャラリー「behind-the-scenes」、11月26日撮影とファイル名にある））。
+#   _pool.png と 04・05 の切り抜きを目で見た: 5枚とも本人。透かし無し（背景はスポンサーの壁）。サッカーキングは Getty なので使わない。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [田中碧, リーズ]
+
+short_style: Y
+short_hook_quote: だから、リーズでのサッカーが楽しい。本当に幸せです。
+short_photos:
+  - assets/images/20261128_tanaka_ao_leeds_2029/05_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/04_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/02_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/01_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/03_v.jpg
+short_question: 田中碧は、2029年の夏までリーズでプレーし続けると思いますか。
+short_telops: []
+
+theme:
+  id: tanaka_ao_leeds_2029
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 田中碧、リーズと契約延長。発表された期限と本人の言葉
+  hook: ""
+  question: リーズは田中碧と、いつまでの契約を結んだのか
+  takeaway: 報道では2030年までとされていた延長は、クラブの発表では2029年の夏まで。2024年夏の加入から数えて5シーズンになる。本人は「リーズでのサッカーが楽しい」と話した
+thumbnail:
+  layout: face
+  line1: 田中碧 リーズと延長
+  line2: 本当に幸せです
+  tags: [田中碧, リーズ]
+  photo: assets/images/20261128_tanaka_ao_leeds_2029/04_w.jpg
+  short_photo: assets/images/20261128_tanaka_ao_leeds_2029/05_v.jpg
+
+answer: 2029年の夏まで。もとの契約（2028年夏まで）から1年延びた
+watch: 日本時間29日午前0時、ホームのコヴェントリー戦
+sections:
+  - id: what
+    main: true
+    heading: 田中碧は、リーズといつまでの契約を結んだのか
+    tier: 確定
+    telop: 田中碧、リーズと2029年夏まで契約延長
+    say:
+      - text: リーズが、田中碧との契約延長を発表しました。期限は2029年の夏までです。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/02_w.jpg
+      - text: 本人はこう話しています。
+      - voice: 田中碧
+        text: 契約を結べて、本当にうれしいです。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/04_w.jpg
+      - voice: 田中碧
+        text: リーズでプレーするのは、とても心地いい。
+        cont: true
+      - voice: 田中碧
+        text: チームメイトも、ファンも、みんながピッチで支えてくれる。
+        cont: true
+      - voice: 田中碧
+        text: だから、リーズでのサッカーが楽しい。本当に幸せです。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/01_w.jpg
+        emph: true
+      - text: もとの契約は、2028年の夏まででした。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/05_w.jpg
+        card: {type: table, title: 田中碧とリーズの契約, columns: [時点, 期限], rows: [[2024年夏の加入時, 2028年夏まで], [11月20日ごろの報道, 2030年まで], [11月27日 クラブの発表, 2029年夏まで]], highlight_row: 0}
+      - text: 11月20日ごろの報道では、延長は2030年までとされていました。
+        card: {type: table, title: 田中碧とリーズの契約, columns: [時点, 期限], rows: [[2024年夏の加入時, 2028年夏まで], [11月20日ごろの報道, 2030年まで], [11月27日 クラブの発表, 2029年夏まで]], highlight_row: 1}
+      - text: クラブの発表は、それより1年短い形でした。
+      - text: もとの契約からは、1年延びたことになります。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/03_w.jpg
+        card: none
+    official: true
+    quotes_from: [リーズ公式]
+    sources:
+      - https://www.leedsunited.com/en/news/ao-tanaka-extends-his-stay-at-elland-road
+      - https://www.leedsunited.com/en/news/ao-tanaka-on-new-deal-support-from-the-stands-and-never-quite-satisfied-attitude
+      - https://www.leedsunited.com/en/news/a-look-behind-the-scenes-as-ao-tanaka-extends-his-stay-at-leeds
+      - https://www.soccer-king.jp/news/world/eng/20261127/2232236.html
+  - id: path
+    heading: 田中碧は、リーズでどんな2年半を過ごしてきたのか
+    tier: 確定
+    telop: 2部優勝、プレミア残留、そして今季も中盤の真ん中
+    say:
+      - text: 田中碧がドイツのデュッセルドルフからリーズに来たのは、2024年の夏。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/02_w.jpg
+      - text: 1年目はイングランド2部で43試合に出て、優勝と昇格に貢献しました。
+        card: {type: table, title: 田中碧のリーズでの歩み, columns: [シーズン, 舞台, 出場], rows: [[2024-25, 2部（優勝・昇格）, リーグ戦43試合], [2025-26, プレミア（14位）, 公式戦33試合4得点], [2026-27, プレミア, 公式戦12試合]], highlight_row: 0}
+      - text: クラブの年間表彰では、選手が選ぶ最優秀選手と、最優秀ゴールに選ばれています。
+      - text: 昇格した昨季は、プレミアリーグで公式戦33試合に出て、4点を決めました。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/05_w.jpg
+        card: {type: table, title: 田中碧のリーズでの歩み, columns: [シーズン, 舞台, 出場], rows: [[2024-25, 2部（優勝・昇格）, リーグ戦43試合], [2025-26, プレミア（14位）, 公式戦33試合4得点], [2026-27, プレミア, 公式戦12試合]], highlight_row: 1}
+      - text: チェルシーとリヴァプールからも、ゴールを決めています。
+      - text: 今季もここまで公式戦12試合。中盤の真ん中を任されています。
+        card: none
+    official: true
+    sources:
+      - https://www.leedsunited.com/en/news/ao-tanaka-extends-his-stay-at-elland-road
+  - id: song
+    heading: 田中碧は、スタンドの声をどう受け止めているのか
+    tier: 確定
+    telop: 田中碧「あの歌から、たくさん力をもらっている」
+    say:
+      - text: 本人は、スタンドから聞こえる自分の歌についても話しています。
+        card: none
+        image: assets/images/20261128_tanaka_ao_leeds_2029/04_w.jpg
+      - voice: 田中碧
+        text: 試合中、あの歌からたくさん力をもらっています。
+      - voice: 田中碧
+        text: 特にホームの試合では、こう思えるんです。
+        cont: true
+      - voice: 田中碧
+        text: 点を取らなきゃ、いいプレーをしなきゃ。
+        cont: true
+      - voice: 田中碧
+        text: それが、力になるんです。
+        cont: true
+    official: true
+    quotes_from: [リーズ公式]
+    sources:
+      - https://www.leedsunited.com/en/news/ao-tanaka-on-new-deal-support-from-the-stands-and-never-quite-satisfied-attitude
+  - id: view
+    viewpoint: true
+    heading: 2029年の夏まで残れば、田中碧のリーズでの時間はどうなるのか
+    tier: 報道
+    telop: 加入時は4年契約。それが5年に
+    say:
+      - text: 見立てです。田中碧のもとの契約は、残り1年7か月ほどでした。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/03_w.jpg
+        emph: true
+      - text: 延長で、残りは2年7か月ほど。リーズで過ごすのは、5シーズンまで延びます。
+        card: {type: calc, title: 田中碧の契約の残り（2026年11月から）, terms: [[1年7か月, もとの契約（2028年夏）], [1年, 延長], [2年7か月, 新しい契約（2029年夏）]], ops: [＋, ＝]}
+      - text: その新しい契約で迎える最初の試合は、日本時間29日の午前0時。
+        card: none
+      - text: 本拠地のスタジアムで、コヴェントリーと戦います。
+    official: false
+    sources:
+      - https://www.leedsunited.com/en/news/ao-tanaka-on-new-deal-support-from-the-stands-and-never-quite-satisfied-attitude
+      - https://www.soccer-king.jp/news/world/eng/20261127/2232236.html
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/357/schedule?fixture=true
