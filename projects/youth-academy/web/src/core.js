@@ -377,7 +377,7 @@
   const ev = YA.EVENTS.find((e) => e.id === 'awake');
   if (ev) ev.text = (p) => {
     const a = p.awake || {};
-    return `${p.name}（高${p.grade}・${YA.POS_NAME15 ? YA.POS_NAME15[p.main] || p.main : p.main}）が覚醒した――${a.form || ''}。${a.from === a.to ? `総合力 ${a.to}（数字は変わらないが、特性の効きが増す）` : `総合力 ${a.from}→${a.to}`}。覚醒の特性「${a.trait || ''}」が付いた。${(p.awDone || 0) < (p.awN || 1) ? 'まだ先がありそうだ' : ''}`;
+    return `${p.name}（高${p.grade}・${(YA.POS_LABEL && YA.POS_LABEL[p.main]) || p.main}）が覚醒した――${a.form || ''}。${a.from === a.to ? `総合力 ${a.to}（数字は変わらないが、特性の効きが増す）` : `総合力 ${a.from}→${a.to}`}。覚醒の特性「${a.trait || ''}」が付いた。${(p.awDone || 0) < (p.awN || 1) ? 'まだ先がありそうだ' : ''}`;
   };
 
   // ---------- 節目の会話（決定109）：課題中の子に、節目ごとに来る ----------
