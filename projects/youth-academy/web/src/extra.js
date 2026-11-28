@@ -23,7 +23,9 @@
     const def = YA.EVENTS.find((x) => x.id === e.id);
     const p = e.pid && w.players[e.pid];
     const tone = YA.policyOf ? YA.policyOf(w).tone : 1;
-    const pref = YA.TONE_PREF[tone ? 1 : 0];
+    // 方針を選んでいない（null。2026-11-28 方針の画面をなくした）ときは中立：出来事ごとに厳しさ寄り・寄り添い寄りを半々で（全体で偏らない）
+    const t2 = tone === 0 || tone === 1 ? tone : YA.hash('tone' + e.id + (e.pid || '') + w.year + '_' + w.week) % 2;
+    const pref = YA.TONE_PREF[t2];
     let best = fixed;
     let bv = -1e9;
     (def ? def.opts : []).slice(0, n).forEach((o, i) => {

@@ -52,7 +52,8 @@ module.exports = (YA, ok) => {
   // 系譜の小タブの名前が、クラブの小タブ（トップ）や左の帯（クラブ）と重ならない
   {
     const names = (YA.lineageExtraTabs || []).map((x) => x[1]);
-    ok(names.includes('監督の注文') && names.includes('移籍先クラブ') && !names.includes('トップ') && !names.includes('クラブ'), 'ui: 系譜の小タブは「監督の注文」「移籍先クラブ」 ' + names.join('・'));
+    // 2026-11-28 機能の整理：移籍先クラブの小タブはなくした
+    ok(names.includes('監督の注文') && !names.includes('移籍先クラブ') && !names.includes('トップ') && !names.includes('クラブ'), 'ui: 系譜の小タブは「監督の注文」（移籍先クラブはなくした） ' + names.join('・'));
     ok(new Set(names).size === names.length, 'ui: 系譜の小タブの名前が重ならない');
   }
   // 大事な数字の字は11px以上：位置の札（.pos）・ポジション別の人数・能力の1年の伸び・伸びしろの水準名

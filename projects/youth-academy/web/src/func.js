@@ -321,14 +321,7 @@
       else if (w.year > p.by) { p.done = true; p.ok = false; p.y = w.year; YA.noteTier(w, 2, `計画「${d.name}」は期限までに届かなかった`); }
     }
   };
-  YA.plansCard = function (w) {
-    const h = H();
-    const act = (w.plans || []).filter((x) => !x.done);
-    return h('div', { class: 'card', style: 'padding:9px 11px;margin-bottom:6px' }, h('div', { class: 'h' }, '中長期の計画（3つまで）'),
-      ...act.map((p) => { const d = YA.PLAN_DEF.find((x) => x.k === p.k); return h('div', { class: 'note', style: 'color:var(--ink)' }, `・${d.name}：${p.cur || 0}/${d.goal}（${p.by}年目まで）`); }),
-      act.length ? null : h('div', { class: 'note' }, '自分で立てる目標です。達成すると評判と信頼度が上がります。'),
-      h('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap;margin-top:4px' }, ...YA.PLAN_DEF.filter((d) => !act.some((p) => p.k === d.k)).map((d) => h('button', { class: 'btn sm', onclick: () => { YA.addPlan(w, d.k); save(); rer(); } }, `${d.name}（${d.yrs}年）`))));
-  };
+  // 中長期の計画の画面（YA.plansCard）は 2026-11-28 の機能の整理でなくした。前の保存の w.plans は planUpdate が期限まで見て閉じる
 
   // ---------- 海外移籍の交渉（卒業生が海外へ動くとき）----------
   const at0 = YA.alumniTick;
@@ -545,7 +538,6 @@
     ['連帯貢献金', '卒業生が移籍したとき、育てたクラブに入るお金。半分が育成基金に貯まる'],
     ['育成基金', 'クラブの予算とは別のお金。施設・遠征・スカウトに使い道を自分で決める'],
     ['信頼度（クラブ）', 'クラブからの信頼。高いとスタッフや予算の配分を自分で決められる'],
-    ['方針と流儀', '年度はじめに決める6つの軸。3年以上貫くと「流儀」になり、教え子の指導者が受け継ぐ'],
     ['殿堂', '大きな活躍をした卒業生。条件で候補（銀）、引退のときに生涯の成績で正式に入る（金）'],
     ['系譜', '育てた子のつながり。卒業生の子や、教え子の教え子も系譜に入る'],
   ];
@@ -571,9 +563,8 @@
       const acts = YA.scoutActsLeft(w);
       if (monthEnds && wn.explore && acts > 0) out.push({ id: 'scoutact', tab: 'club', go: toClub('scout'), t: `スカウトに出る（今月あと${acts}回）`, left: 0, hard: false, tag: '今月まで' });
     }
-    // 年度はじめ（4週まで）：方針・課題中の子の育成計画
+    // 年度はじめ（4週まで）：課題中の子の育成計画（指導の方針は 2026-11-28 に画面ごとなくした）
     if (wk <= 4) {
-      if (YA.policyCard && w.policySeenY !== w.year) out.push({ id: 'policy', tab: 'club', go: toClub('over'), t: '指導の方針を見直す', left: 4 - wk, hard: false });
       const np = all(w).filter((p) => p.star && !(p.yplan && p.yplan.y === w.year));
       if (np.length) out.push({ id: 'yplan', tab: 'players', go: toPlayer(np[0].id, 'grow'), t: `課題中の子の育成計画を立てる（まだ${np.length}人）`, left: 4 - wk, hard: false });
     }
@@ -633,14 +624,8 @@
   YA.todoDue = (w) => YA.todoList(w).filter((x) => x.hard && x.left <= 0);
   YA.todoTabs = (w) => new Set(YA.todoList(w).map((x) => x.tab));
   // クラブの小タブごとのやり残し（2026-11-21：左の帯のクラブに赤い点が付いても、どの小タブか分からなかった）
-  const TODO_SUB = { int: 'int', sel: 'sel', offer: 'scout', scoutact: 'scout', policy: 'over' };
+  const TODO_SUB = { int: 'int', sel: 'sel', offer: 'scout', scoutact: 'scout' };
   YA.todoSubs = (w) => { const m = {}; for (const x of YA.todoList(w)) if (x.tab === 'club' && TODO_SUB[x.id] && !m[TODO_SUB[x.id]]) m[TODO_SUB[x.id]] = x.t; return m; };
-  // 方針の画面を開いたら、その年は見たことにする
-  const pc0 = YA.policyCard;
-  if (pc0) YA.policyCard = function (w) {
-    if (w && YA.policyOpen(w)) w.policySeenY = w.year;
-    return pc0.apply(this, arguments);
-  };
   // ホームの「やり残し」の欄
   YA.todoCard = function (w, max, bare) {
     max = max || 3;
