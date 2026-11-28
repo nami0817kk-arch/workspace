@@ -1,0 +1,321 @@
+import 'fighter.dart';
+import 'gym.dart';
+import 'lang.dart';
+import 'names.dart';
+import 'rng.dart';
+import 'stats.dart';
+
+/// できごとの記録（ホームの「最近のできごと」）
+class Note {
+  Note(this.week, this.ja, this.en, {this.good = false, this.bad = false});
+  final int week;
+  final String ja, en;
+  final bool good, bad;
+  String get text => tr(ja, en);
+  Map<String, dynamic> toJson() => {'w': week, 'ja': ja, 'en': en, if (good) 'g': 1, if (bad) 'b': 1};
+  factory Note.fromJson(Map<String, dynamic> j) => Note(j['w'] ?? 0, j['ja'] ?? '', j['en'] ?? '', good: j['g'] == 1, bad: j['b'] == 1);
+}
+
+/// 入門の希望（受けるか断る。期限を過ぎると来なくなる）
+class Prospect {
+  Prospect(this.fighter, this.expires, this.fromJa, this.fromEn);
+  final Fighter fighter;
+  final int expires; // この週まで待ってくれる
+  final String fromJa, fromEn; // どこから来たか
+  String get from => tr(fromJa, fromEn);
+  Map<String, dynamic> toJson() => {'f': fighter.toJson(), 'x': expires, 'fj': fromJa, 'fe': fromEn};
+  factory Prospect.fromJson(Map<String, dynamic> j) =>
+      Prospect(Fighter.fromJson((j['f'] as Map).cast<String, dynamic>()), j['x'] ?? 0, j['fj'] ?? '', j['fe'] ?? '');
+}
+
+/// 今週やること（ホームに並べる）
+enum TodoKind { prospect, injury, tired, noRest, money }
+
+class Todo {
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.urgent = false});
+  final TodoKind kind;
+  final String ja, en;
+  final int? fighterId;
+  final Prospect? prospect;
+  final bool urgent;
+  String get text => tr(ja, en);
+}
+
+/// 先週1週の結果（「次の週へ」の後に見せる）
+class WeekReport {
+  WeekReport({required this.week, required this.moneyDelta, required this.income, required this.costs, required this.notes});
+  final int week, moneyDelta, income, costs;
+  final List<Note> notes;
+}
+
+class Game {
+  Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log})
+      : prospects = prospects ?? [],
+        log = log ?? [];
+
+  final int seed;
+  final Rng rng;
+  final Gym gym;
+  final List<Fighter> fighters;
+  final List<Prospect> prospects;
+  final List<Note> log;
+  int week; // 0 = 最初の週
+  int nextId;
+  WeekReport? lastReport;
+
+  static final start = DateTime(2027, 4, 5); // 最初の週の月曜
+
+  DateTime get date => start.add(Duration(days: week * 7));
+  String get dateText {
+    final d = date, wom = ((d.day - 1) ~/ 7) + 1;
+    return tr('${d.year}年${d.month}月 第$wom週', '${_months[d.month - 1]} ${d.year}, Week $wom');
+  }
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  Fighter? fighter(int id) {
+    for (final f in fighters) {
+      if (f.id == id) return f;
+    }
+    return null;
+  }
+
+  Trainer? trainerOf(Fighter f) {
+    for (final t in gym.trainers) {
+      if (t.fighters.contains(f.id)) return t;
+    }
+    return null;
+  }
+
+  bool get slotsFull => fighters.length >= gym.slots;
+
+  void note(String ja, String en, {bool good = false, bool bad = false}) {
+    log.add(Note(week, ja, en, good: good, bad: bad));
+    if (log.length > 200) log.removeRange(0, log.length - 200);
+  }
+
+  // ---------- 始め方 ----------
+  static Game newGame(int seed) {
+    final r = Rng(seed);
+    final trainer = Trainer(id: 1, name: const PersonName('大山', '源治', 'Oyama', 'Genji'), age: 58, focus: StatGroup.attack, skill: 10, salary: 35000);
+    final gym = Gym(nameJa: '下町ボクシングジム', nameEn: 'Shitamachi Boxing Gym', money: 2500000, reputation: 8, members: 24, trainers: [trainer],
+        facilities: {Facility.ring: 1, Facility.bags: 1, Facility.weights: 0, Facility.shower: 0, Facility.sauna: 0});
+    final g = Game(seed: seed, rng: r, gym: gym, fighters: []);
+    // 最初の3人：期待の若手・まじめな中堅・場数のある古参
+    final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5);
+    final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5);
+    final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5)
+      ..wins = 5
+      ..losses = 3
+      ..kos = 2
+      ..license = License.b
+      ..winsInLicense = 1
+      ..trust = 55
+      ..potSeen = 0.7;
+    g.fighters.addAll([hope, mid, vet]);
+    trainer.fighters.addAll([hope.id, mid.id, vet.id]);
+    // 最初の週に入門希望が1人来ている
+    g.prospects.add(Prospect(Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13), 2, '近所の高校の部活帰り', 'A local high-schooler'));
+    g.note('ジムを引き継いだ。所属は3人、練習生は24人。', 'You took over the gym: 3 fighters, 24 members.');
+    return g;
+  }
+
+  // ---------- 今週やること ----------
+  List<Todo> todos() {
+    final out = <Todo>[];
+    for (final p in prospects) {
+      final f = p.fighter;
+      out.add(Todo(TodoKind.prospect, '入門希望：${f.fullName}（${f.age}歳・${weightClasses[f.cls].ja}）', 'Wants to join: ${f.fullName} (${f.age}, ${weightClasses[f.cls].en})',
+          prospect: p, urgent: p.expires <= week));
+    }
+    for (final f in fighters) {
+      if (f.injured) {
+        out.add(Todo(TodoKind.injury, '${f.shortName}：${f.injuryJa}（あと${f.injuryWeeks}週）', '${f.shortName}: ${f.injuryEn} (${f.injuryWeeks} wk left)', fighterId: f.id));
+      } else if (f.fatigue >= 70) {
+        out.add(Todo(TodoKind.tired, '${f.shortName}の疲れが溜まっている（${f.fatigue.round()}）。休みを増やす', '${f.shortName} is worn out (${f.fatigue.round()}). Add rest days', fighterId: f.id, urgent: f.fatigue >= 85));
+      } else if (!f.menu.contains(Train.rest)) {
+        out.add(Todo(TodoKind.noRest, '${f.shortName}の献立に休みがない', '${f.shortName} has no rest day this week', fighterId: f.id));
+      }
+    }
+    final runway = gym.money + 8 * (gym.feeIncome - gym.upkeep - gym.wages);
+    if (runway < 0) out.add(Todo(TodoKind.money, 'お金が2か月もたない。出費を見直す', 'Money runs out within 2 months', urgent: true));
+    return out;
+  }
+
+  void acceptProspect(Prospect p) {
+    if (slotsFull || !prospects.contains(p)) return;
+    prospects.remove(p);
+    fighters.add(p.fighter);
+    if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
+    note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
+  }
+
+  void declineProspect(Prospect p) {
+    prospects.remove(p);
+  }
+
+  void setMenu(Fighter f, int day, Train t) {
+    if (day < 0 || day >= 6) return;
+    f.menu[day] = t;
+  }
+
+  // ---------- 1週進める ----------
+  WeekReport nextWeek() {
+    final notes = <Note>[];
+    void add(String ja, String en, {bool good = false, bool bad = false}) {
+      final n = Note(week, ja, en, good: good, bad: bad);
+      notes.add(n);
+      log.add(n);
+    }
+
+    for (final f in fighters) {
+      _trainWeek(f, add);
+      _ageWeek(f, add);
+    }
+
+    // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
+    final income = gym.feeIncome;
+    final costs = gym.upkeep + gym.wages;
+    gym.money += income - costs;
+    // 練習生は評判と設備の目安へ少しずつ寄る
+    gym.members += (gym.memberTarget - gym.members) * 0.06 + rng.gauss() * 0.4;
+    if (gym.members < 5) gym.members = 5;
+
+    // 入門希望：評判が高いほど来る。返事を待つのは2週
+    prospects.removeWhere((p) {
+      if (p.expires < week + 1) {
+        add('${p.fighter.fullName}は別のジムへ行った。', '${p.fighter.fullName} went to another gym.');
+        return true;
+      }
+      return false;
+    });
+    if (rng.chance(0.10 + gym.reputation * 0.004) && prospects.length < 3) {
+      final age = rng.range(16, 25);
+      final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
+      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);
+      const froms = [
+        ['近所の高校の部活帰り', 'A local high-schooler'],
+        ['ダイエットで来て本気になった会社員', 'An office worker who came to lose weight and got hooked'],
+        ['喧嘩っ早いと評判の若者', 'A kid known for street fights'],
+        ['アマチュアの大会で負けて悔しがっていた', 'A sore loser from an amateur tournament'],
+        ['テレビの試合を見て来た', 'Saw a fight on TV and walked in'],
+      ];
+      final fr = rng.pick(froms);
+      prospects.add(Prospect(p, week + 2, fr[0], fr[1]));
+      add('入門希望が来た：${p.fullName}（${p.age}歳）', 'New walk-in: ${p.fullName} (${p.age})', good: true);
+    }
+
+    week++;
+    if (log.length > 200) log.removeRange(0, log.length - 200);
+    final rep = WeekReport(week: week, moneyDelta: income - costs, income: income, costs: costs, notes: notes);
+    lastReport = rep;
+    return rep;
+  }
+
+  static const _injuries = {
+    Train.spar: [['まぶたのカット', 'Cut eyelid', 2, 4], ['肋骨の打撲', 'Bruised ribs', 3, 6], ['拳の痛み', 'Sore fist', 2, 5]],
+    Train.bag: [['拳の怪我', 'Hand injury', 3, 6], ['手首の痛み', 'Sore wrist', 2, 4]],
+    Train.mitt: [['肩の痛み', 'Sore shoulder', 2, 4]],
+    Train.road: [['足首のねんざ', 'Sprained ankle', 2, 4], ['すねの痛み', 'Shin splints', 2, 3]],
+  };
+
+  void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    final before = {for (final s in Stat.values) s: f.value(s)};
+    final gain = <Stat, double>{};
+    if (f.injured) {
+      f.injuryWeeks--;
+      f.fatigue = (f.fatigue - 20).clamp(0, 100);
+      if (f.injuryWeeks == 0) add('${f.shortName}の${f.injuryJa}が治った。', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed.", good: true);
+      f.lastGain = {};
+      f.lastUp = [];
+      return;
+    }
+    final trainer = trainerOf(f);
+    final moody = f.has(Trait.moody) ? rng.between(0.6, 1.4) : 1.0;
+    var mult = f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1);
+    for (final t in f.menu) {
+      if (t == Train.rest) {
+        f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
+        continue;
+      }
+      final eff = (1 - f.fatigue / 140).clamp(0.3, 1.0);
+      final fac = switch (t) {
+        Train.spar => gym.level(Facility.ring),
+        Train.bag || Train.mitt => gym.level(Facility.bags),
+        Train.road => gym.level(Facility.weights),
+        Train.rest => 0,
+      };
+      t.effects.forEach((s, w) {
+        final room = ((f.ceil[s]! - f.stats[s]!) / 5).clamp(0.0, 1.3);
+        var g = 0.045 * w * room * mult * eff * (1 + fac * 0.06);
+        if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
+        f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
+        gain[s] = (gain[s] ?? 0) + g;
+      });
+      f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
+      if (t == Train.spar) f.wear = (f.wear + 0.25).clamp(0, 100);
+      // 疲れが溜まると怪我をしやすい（スパーリングは2倍）
+      if (f.fatigue > 65) {
+        final p = (f.fatigue - 65) / 400 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+        if (rng.chance(p)) {
+          final list = _injuries[t]!;
+          final inj = rng.pick(list);
+          f.injuryJa = inj[0] as String;
+          f.injuryEn = inj[1] as String;
+          f.injuryWeeks = rng.range(inj[2] as int, inj[3] as int);
+          add('${f.shortName}が練習中に${f.injuryJa}（${f.injuryWeeks}週休む）', '${f.shortName}: ${f.injuryEn.toLowerCase()} in training (out ${f.injuryWeeks} wk)', bad: true);
+          break;
+        }
+      }
+    }
+    // 週の終わりの自然な回復（シャワー・サウナで早く抜ける）
+    f.fatigue = (f.fatigue - Fighter.weeklyRecovery - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
+    f.lastGain = gain;
+    f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
+    f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
+    Stat? up;
+    for (final s in Stat.values) {
+      if (f.value(s) > before[s]! && (up == null || gain[s]! > gain[up]!)) up = s;
+    }
+    if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.value(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.value(up)}.", good: true);
+  }
+
+  void _ageWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    f.ageWeeks++;
+    if (f.ageWeeks >= 52) {
+      f.ageWeeks = 0;
+      f.age++;
+    }
+    if (f.age < 24) f.walkKg += 0.02; // 若いうちは体が大きくなる
+    if (f.age >= 31) {
+      final d = 0.008 * (f.age - 30);
+      for (final s in [Stat.speed, Stat.foot, Stat.stamina, Stat.chin]) {
+        f.stats[s] = (f.stats[s]! - d).clamp(1.0, 20.0);
+      }
+    }
+  }
+
+  // ---------- 保存 ----------
+  Map<String, dynamic> toJson() => {
+        'v': 1, 'seed': seed, 'rng': rng.state, 'week': week, 'next': nextId, 'gym': gym.toJson(),
+        'fighters': fighters.map((f) => f.toJson()).toList(),
+        'prospects': prospects.map((p) => p.toJson()).toList(),
+        'log': log.map((n) => n.toJson()).toList(),
+      };
+
+  factory Game.fromJson(Map<String, dynamic> j) {
+    final r = Rng(j['seed'] ?? 1)..state = j['rng'] ?? 1;
+    return Game(
+      seed: j['seed'] ?? 1,
+      rng: r,
+      gym: Gym.fromJson((j['gym'] as Map).cast<String, dynamic>()),
+      fighters: ((j['fighters'] as List?) ?? []).map((f) => Fighter.fromJson((f as Map).cast<String, dynamic>())).toList(),
+      week: j['week'] ?? 0,
+      nextId: j['next'] ?? 100,
+      prospects: ((j['prospects'] as List?) ?? []).map((p) => Prospect.fromJson((p as Map).cast<String, dynamic>())).toList(),
+      log: ((j['log'] as List?) ?? []).map((n) => Note.fromJson((n as Map).cast<String, dynamic>())).toList(),
+    );
+  }
+}

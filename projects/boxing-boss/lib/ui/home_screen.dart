@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+
+import '../game/fighter.dart';
+import '../game/game.dart';
+import '../game/gym.dart';
+import '../game/lang.dart';
+import '../game/stats.dart';
+import 'controller.dart';
+import 'face.dart';
+import 'fighter_screen.dart';
+import 'theme.dart';
+
+/// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.ctl, required this.goTab});
+  final GameController ctl;
+  final void Function(int) goTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final todos = g.todos();
+    final recent = g.log.reversed.take(6).toList();
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
+          _Header(ctl: ctl),
+          SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
+          if (todos.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(tr('急ぎの用事はありません。練習を続けて次の週へ。', 'Nothing urgent. Keep training and move on.'), style: ts(13, c: C.sub)),
+            ),
+          for (final t in todos) _TodoCard(ctl: ctl, todo: t),
+          SectionTitle(tr('選手の様子', 'Fighters'), trailing: Text('${g.fighters.length}/${g.gym.slots}', style: ts(13, w: FontWeight.w700, c: C.sub))),
+          for (final f in g.fighters) _FighterLine(ctl: ctl, f: f),
+          SectionTitle(tr('最近のできごと', 'Recent')),
+          for (final n in recent)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 6, right: 10),
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: n.good ? C.good : n.bad ? C.red : C.faint),
+                ),
+                Expanded(child: Text(n.text, style: ts(13, h: 1.5, c: n.week == g.week - 1 ? C.text : C.sub))),
+              ]),
+            ),
+        ]),
+      ),
+      _NextWeekBar(ctl: ctl),
+    ]);
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game, gym = g.gym;
+    final weekly = gym.feeIncome - gym.upkeep - gym.wages;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF26201F), C.bg]),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(gym.name, style: ts(13, w: FontWeight.w700, c: C.sub))),
+          TextButton(
+            onPressed: ctl.toggleLang,
+            style: TextButton.styleFrom(foregroundColor: C.sub, minimumSize: const Size(44, 32)),
+            child: Text(Lang.ja ? 'EN' : '日本語', style: ts(12, w: FontWeight.w700, c: C.sub)),
+          ),
+        ]),
+        Text(g.dateText, style: ts(24, w: FontWeight.w700, h: 1.2)),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(flex: 5, child: _Stat(label: tr('所持金', 'Cash'), value: yen(gym.money), sub: '${weekly >= 0 ? '+' : ''}${yen(weekly)}${tr('／週', '/wk')}', subColor: weekly >= 0 ? C.good : C.red)),
+          const SizedBox(width: 8),
+          Expanded(flex: 3, child: _Stat(label: tr('練習生', 'Members'), value: tr('${gym.members.round()}人', '${gym.members.round()}'))),
+          const SizedBox(width: 8),
+          Expanded(flex: 3, child: _Stat(label: tr('評判', 'Reputation'), value: gym.reputation.round().toString(), sub: '/100')),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value, this.sub, this.subColor = C.sub});
+  final String label, value;
+  final String? sub;
+  final Color subColor;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: C.line)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: ts(11, c: C.sub)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, style: ts(17, w: FontWeight.w700)),
+          ),
+          if (sub != null) Text(sub!, style: ts(11, w: FontWeight.w700, c: subColor), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ]),
+      );
+}
+
+class _TodoCard extends StatelessWidget {
+  const _TodoCard({required this.ctl, required this.todo});
+  final GameController ctl;
+  final Todo todo;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final p = todo.prospect;
+    final icon = switch (todo.kind) {
+      TodoKind.prospect => Icons.person_add_alt_1,
+      TodoKind.injury => Icons.healing,
+      TodoKind.tired => Icons.battery_alert,
+      TodoKind.noRest => Icons.event_busy,
+      TodoKind.money => Icons.warning_amber,
+    };
+    final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: C.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border(left: BorderSide(color: color, width: 3)),
+      ),
+      child: p == null
+          ? InkWell(
+              onTap: todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
+              child: Row(children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(width: 10),
+                Expanded(child: Text(todo.text, style: ts(13, h: 1.45))),
+                if (todo.fighterId != null) const Icon(Icons.chevron_right, color: C.faint),
+              ]),
+            )
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Face(seed: p.fighter.faceSeed, size: 52),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Icon(icon, size: 14, color: color),
+                      const SizedBox(width: 4),
+                      Text(tr('入門希望', 'Wants to join'), style: ts(11, w: FontWeight.w700, c: color)),
+                      const SizedBox(width: 6),
+                      if (p.expires <= g.week) Chip2(tr('今週まで', 'Last week'), color: C.redDeep),
+                    ]),
+                    const SizedBox(height: 2),
+                    Text(p.fighter.fullName, style: ts(16, w: FontWeight.w700)),
+                    Text('${tr('${p.fighter.age}歳', 'Age ${p.fighter.age}')}・${weightClasses[p.fighter.cls].label}・${p.fighter.stance.label}', style: ts(12, c: C.sub)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Text('「${p.from}」', style: ts(12, c: C.sub, h: 1.4)),
+              const SizedBox(height: 4),
+              Text('${tr('伸びしろ', 'Potential')} ${p.fighter.potentialText}　${tr('性格', 'Trait')} ${p.fighter.traits.map((t) => t.label).join('・')}', style: ts(12, c: C.sub)),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: g.slotsFull ? null : () => ctl.acceptProspect(p),
+                    style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
+                    child: Text(g.slotsFull ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: () => ctl.declineProspect(p),
+                  style: OutlinedButton.styleFrom(foregroundColor: C.sub, side: const BorderSide(color: C.line), minimumSize: const Size(88, 44)),
+                  child: Text(tr('断る', 'Pass'), style: ts(14, w: FontWeight.w700, c: C.sub)),
+                ),
+              ]),
+            ]),
+    );
+  }
+}
+
+class _FighterLine extends StatelessWidget {
+  const _FighterLine({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: () => openFighter(context, ctl, f.id),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+          child: Row(children: [
+            Face(seed: f.faceSeed, size: 36, hurt: f.injured),
+            const SizedBox(width: 10),
+            SizedBox(width: 92, child: Text(f.shortName, style: ts(14, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('疲れ', 'Fatigue'), style: ts(10, c: C.faint)),
+                const SizedBox(height: 3),
+                Meter(value: f.fatigue / 100, color: f.fatigue >= 70 ? C.red : f.fatigue >= 45 ? C.warn : C.good),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 64,
+              child: Text(
+                f.injured ? tr('怪我', 'Injured') : f.fatigue >= 70 ? tr('ばて気味', 'Worn out') : tr('元気', 'Fresh'),
+                textAlign: TextAlign.right,
+                style: ts(12, w: FontWeight.w700, c: f.injured ? C.red : f.fatigue >= 70 ? C.warn : C.good),
+              ),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _NextWeekBar extends StatelessWidget {
+  const _NextWeekBar({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final blocking = ctl.game.prospects.where((p) => p.expires <= ctl.game.week).length;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      decoration: const BoxDecoration(color: C.bg, border: Border(top: BorderSide(color: C.line))),
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton.icon(
+          onPressed: () {
+            final r = ctl.nextWeek();
+            showWeekReport(context, r);
+          },
+          icon: const Icon(Icons.skip_next, color: Colors.white),
+          style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+          label: Text(
+            blocking > 0 ? tr('次の週へ（返事をしないと入門希望は帰ります）', 'Next week (unanswered walk-ins leave)') : tr('次の週へ', 'Next week'),
+            style: ts(blocking > 0 ? 13 : 16, w: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void showWeekReport(BuildContext context, WeekReport r) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: C.surface,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('今週のまとめ', 'Week summary'), style: ts(18, w: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Row(children: [
+            Text(tr('収支', 'Net'), style: ts(13, c: C.sub)),
+            const SizedBox(width: 8),
+            Text('${r.moneyDelta >= 0 ? '+' : ''}${yen(r.moneyDelta)}', style: ts(18, w: FontWeight.w700, c: r.moneyDelta >= 0 ? C.good : C.red)),
+            const SizedBox(width: 12),
+            Text(tr('月謝 ${yen(r.income)}・出費 ${yen(r.costs)}', 'Fees ${yen(r.income)} · Costs ${yen(r.costs)}'), style: ts(12, c: C.sub)),
+          ]),
+          const SizedBox(height: 12),
+          if (r.notes.isEmpty) Text(tr('大きなできごとはなかった。', 'A quiet week.'), style: ts(13, c: C.sub)),
+          for (final n in r.notes)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(n.good ? Icons.arrow_upward : n.bad ? Icons.error_outline : Icons.circle, size: n.good || n.bad ? 16 : 6, color: n.good ? C.good : n.bad ? C.red : C.faint),
+                const SizedBox(width: 8),
+                Expanded(child: Text(n.text, style: ts(13, h: 1.45))),
+              ]),
+            ),
+        ]),
+      ),
+    ),
+  );
+}
