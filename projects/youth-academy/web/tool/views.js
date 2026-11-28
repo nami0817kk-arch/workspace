@@ -525,8 +525,17 @@ async function clearEvents() {
   btn('チーム全員で話す').click();
   { const tb = [...d.querySelectorAll('#main button')].find((b) => b.textContent === 'チーム全員で話す'); ok(txt().includes('空気が少し明るくなった') && !/雰囲気\+/.test(txt()) && !!tb && tb.disabled && /月1回/.test(tb.dataset.why || ''), 'チームへの働きかけは月1回 ' + (tb && [tb.disabled, tb.dataset.why].join('|'))); }
   ok(txt().includes('信頼度') && txt().includes('今年の目標') && !txt().includes('undefined'), 'クラブの概要（信頼度の名前が出る）');
-  ok(txt().includes('指導の方針') && txt().includes('強化部長') && txt().includes('寄り添い'), 'クラブの概要に指導の方針と強化部長');
-  ok(txt().includes('中長期の計画'), 'クラブの概要に中長期の計画');
+  // 2026-11-28 機能の整理：指導の方針と中長期の計画は概要から外した。方針は選ばなくても中立で動く
+  ok(txt().includes('強化部長') && txt().includes('評価の履歴') && txt().includes('クラブの要望') && !txt().includes('指導の方針') && !txt().includes('中長期の計画') && !txt().includes('流儀'), 'クラブの概要に方針と計画が無い（強化部長・評価・要望は残る）');
+  {
+    const pol = w.YA.policyOf(A.w);
+    ok(Object.values(pol).every((v) => v === null) && !w.YA.todoList(A.w).some((x) => x.id === 'policy') && !w.YA.GUIDE['club:over'].ops.join('').includes('方針'), '方針は選ばなければ中立（null）・やり残しとガイドに方針が無い');
+  }
+  // 群の札は既存の部品（.btn.sm）で、選んでいる群は .on。白い地を直に書かない（2026-11-28 夜の見た目で白く浮いていた）
+  {
+    const gs = [...d.querySelectorAll('#main .tabs button.grp')];
+    ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => b.classList.contains('btn') && b.classList.contains('sm') && !/background|color/.test(b.getAttribute('style') || '')), 'クラブの群の札に直に書いた色が無い ' + gs.map((b) => b.getAttribute('style')).join('|'));
+  }
   // 2026-11-21：クラブのやり残しは、どの小タブかに赤い点
   {
     const subs = w.YA.todoSubs(A.w);
@@ -539,8 +548,9 @@ async function clearEvents() {
   for (const k of ['予算と施設', 'スタッフ', 'スカウト', '順位表', '日程と結果', '概要']) {
     csub(k);
     await sleep(10);
-    if (k === '予算と施設') ok(txt().includes('今年の予算') && txt().includes('施設レベル'), '予算の画面');
+    if (k === '予算と施設') ok(txt().includes('今年の予算') && txt().includes('施設レベル') && /育成基金 /.test(txt()) && !!d.querySelector('#main .fundcard'), '予算の画面（育成基金も。2026-11-28 記録から移した）');
     if (k === 'スタッフ') ok(txt().includes('技術コーチ') && txt().includes('スタッフ候補') && txt().includes('監督との関係') && txt().includes('得意は'), 'スタッフの画面（性格・得意・関係が出る）');
+    if (k === 'スタッフ') { const fx = [...d.querySelectorAll('#main .staff-fx')].map((e) => e.textContent); ok(fx.length === 5 && fx.every((t) => /^効き方：/.test(t)) && fx.some((t) => t.includes('技術')) && fx.some((t) => t.includes('疲れ')), 'スタッフの行に練習のコーチとトレーナーの効き方（2026-11-28 練習のコーチの小タブから）' + fx.length); }
     if (k === 'スカウト') ok(txt().includes('来年の高1') && txt().includes('スカウトに出る'), 'スカウトの画面');
     // 見出しと注記が横に並んで1文字ずつ縦に崩れない（2026-11-21 品質）
     if (k === 'スカウト') { const tall = [...d.querySelectorAll('#main .sub, #main b')].filter((e) => /^(見えている度合い|ポジション別の人数)/.test(e.textContent) && e.getBoundingClientRect().height > 30); ok(!tall.length, 'スカウトの見出しが縦に崩れない ' + tall.map((e) => e.textContent.slice(0, 10)).join('/')); }
@@ -917,7 +927,7 @@ async function clearEvents() {
     await sleep(20);
     ok(!d.querySelector('.sheet') && A.w.players, '書き出したデータを復元できる');
     rail('記録');
-    ltab('卒業生名鑑');
+    ltab('名鑑');
     ok(d.querySelectorAll('#main .pitem').length >= 12, '卒業生が名鑑に並ぶ');
     // 段2：設定の文字の大きさ・お知らせの重さ、実績、名前の書き換え
     rail('ほか');
@@ -961,17 +971,18 @@ async function clearEvents() {
     // 2段目その1：系譜タブ（決定139）
     {
       rail('記録');
-      ok(A.tab === 'lineage' && ['卒業生名鑑', '殿堂'].every((x) => txt().includes(x)) && ['卒業生', 'クラブの歴史', '監督'].every((x) => !!btn(x, d.querySelector('#main .tabs'))), '記録タブは3つの群（卒業生・クラブの歴史・監督。2026-11-25）');
-      ok(ltab('実績') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && ltab('年表') && ltab('育成基金'), 'クラブの歴史の群に実績（上に次の実績）・年表・育成基金');
-      ok(ltab('クラブ史') && txt().includes('主な記録') && txt().includes('リーグの履歴'), 'クラブの歴史にクラブ史（「ほか」から移した）');
+      ok(A.tab === 'lineage' && ['名鑑', '殿堂'].every((x) => txt().includes(x)) && ['卒業生', 'クラブの歴史', '監督'].every((x) => !!btn(x, d.querySelector('#main .tabs'))), '記録タブは3つの群（卒業生・クラブの歴史・監督。2026-11-25）');
+      ok(ltab('実績と図鑑') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && txt().includes('覚醒の図鑑'), 'クラブの歴史の群に実績と図鑑（上に次の実績。2026-11-28 1つに）');
+      ok(ltab('クラブの歩み') && txt().includes('年表') && txt().includes('主な記録') && txt().includes('リーグの履歴') && txt().includes('クラブ史'), 'クラブの歩み＝年表とクラブ史（2026-11-28 1つに）');
+      { const gs = [...d.querySelectorAll('#main .tabs button.grp')]; ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => !/background|color/.test(b.getAttribute('style') || '')), '記録の群の札に直に書いた色が無い'); }
       ok(ltab('監督の経歴') && txt().includes('年ごとの評価') && txt().includes('指導者'), '監督の群に監督の経歴');
       // 2026-11-21「系譜の画面はいらない」：系譜図の小タブとホームの系譜の小窓を外した
       ok(!ltab('系譜図') && !d.querySelector('.lin-svg') && ![...d.querySelectorAll('#rail button')].some((b) => b.textContent.includes('系譜')), '系譜図が無く、左の帯は「記録」');
       // 2026-11-17：系譜の小タブは「監督の注文」「移籍先クラブ」（クラブ＞トップ・左の帯のクラブと中身が違うので）
       const ltabs = [];
       for (const g of ['卒業生', 'クラブの歴史', '監督']) { btn(g, d.querySelector('#main .tabs')).click(); ltabs.push(...[...d.querySelectorAll('#main .tabs button:not(.grp)')].map((b) => b.textContent.trim())); }
-      ok(!ltabs.includes('監督の注文') && ltabs.includes('移籍先クラブ') && !ltabs.includes('トップ') && !ltabs.includes('クラブ'), '記録の小タブ：監督の注文はクラブ → トップへまとめた。名前がほかと重ならない ' + ltabs.join('・'));
-      for (const n of ['ライバル', '移籍', 'クラブ']) {
+      ok(ltabs.join('・') === '名鑑・便り・クラブの歩み・実績と図鑑・監督の経歴・ライバル・移籍', '記録の小タブは7つ（2026-11-28 12 → 7。殿堂・移籍先クラブ・育成基金なし） ' + ltabs.join('・'));
+      for (const n of ['ライバル', '移籍']) {
         const label = { トップ: '監督の注文', クラブ: '移籍先クラブ' }[n] || n;
         ltab(label);
         ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
@@ -1099,15 +1110,27 @@ async function clearEvents() {
         A.w = keepW; A.tab = keepTab; w.YA._ui.render();
         ok(errors.length === 0, 'やり残しで例外なし: ' + errors.slice(0, 2).join('|'));
       }
-      for (const n of ['実績', '図鑑', '殿堂', '年表', '育成基金', '卒業生名鑑']) {
+      for (const n of ['実績と図鑑', 'クラブの歩み', '便り', '監督の経歴', '名鑑']) {
         ok(ltab(n), n + 'の小タブがある');
         ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
       }
-      // 育成基金：お金は YA.yen、使う前に確かめ、結果を知らせる（2026-11-17）
+      // 殿堂は名鑑の絞り込み（2026-11-28）
+      {
+        ltab('名鑑');
+        btn('殿堂', d.getElementById('main')).click();
+        ok(A.af === 'hall' && /殿堂（正式 \d+人・候補 \d+人）/.test(txt()) && errors.length === 0, '名鑑の絞り込み「殿堂」で殿堂の一覧');
+        btn('全員', d.getElementById('main')).click();
+        A.lt = 'hall'; w.YA._ui.render();
+        ok(A.lt === 'alumni' && A.af === 'hall' && errors.length === 0, '前の小タブ（殿堂）を覚えていても名鑑の殿堂へ');
+        A.lt = 'fund'; w.YA._ui.render();
+        ok(A.lt === 'story' && errors.length === 0, '前の小タブ（育成基金）を覚えていても開ける');
+        A.af = 'all'; ltab('名鑑');
+      }
+      // 育成基金：お金は YA.yen、使う前に確かめ、結果を知らせる（2026-11-17）。2026-11-28 クラブ → 予算と施設へ
       {
         const f0 = A.w.fund;
         A.w.fund = 12000;
-        ltab('育成基金');
+        A.tab = 'club'; A.ct = 'money'; w.YA._ui.render();
         ok(txt().includes('育成基金 1.2億円') && !/\d万(?![円人回])/.test(txt()), '育成基金の額は YA.yen（12000万円 → 1.2億円）');
         btn('使う', d.getElementById('main')).click();
         const sh = d.querySelector('.sheet');
@@ -1117,19 +1140,16 @@ async function clearEvents() {
         const t = d.getElementById('ya-toast');
         ok(A.w.fund < 12000 && !!t && /使いました/.test(t.textContent) && /残り/.test(t.textContent), '使うと結果の文が出る ' + (t && t.textContent));
         A.w.fund = f0;
-        ltab('図鑑');
+        rail('記録');
+        ltab('実績と図鑑');
         ok(![...d.querySelectorAll('#main .card[title]')].some((c) => c.getAttribute('title')), '図鑑の手がかりは title ではなく本文に');
-        ltab('実績');
         ok(d.querySelectorAll('#main .chip[data-tip]').length > 0 && !d.querySelector('#main .chip[title]'), '実績の銅銀金の札は押すと名前が出る');
       }
-      ltab('図鑑');
+      ltab('実績と図鑑');
       ok(txt().includes('覚醒の図鑑 ') && txt().includes('/80') && txt().includes('？'), '図鑑：80種が並び、未発見は？');
-      ltab('実績');
       ok(txt().includes('/72') && txt().includes('銅'), '実績は72個の銅銀金');
       ok(d.querySelectorAll('#main .plist > .pitem').length === 24, '実績は銅銀金を1行にまとめて24行（2026-11-16。11-20 に図鑑の40/60/80種を足した）');
-      ltab('図鑑');
-      { const g = [...d.querySelectorAll('#main .scroll')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(4'), '図鑑は4列の札・80種（2026-11-20）'); }
-      ltab('実績');
+      { const g = [...d.querySelectorAll('#main .scroll')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(3'), '図鑑は札・80種（2026-11-20。11-28 実績と並べて3列）'); }
       rail('ホーム');
       ok(!txt().includes('系譜図') && !d.querySelector('.lin-svg') && !txt().includes('次の実績'), 'ホームに系譜の小窓も次の実績も無い（2026-11-25 次の実績は記録へ）');
       rail('ほか');

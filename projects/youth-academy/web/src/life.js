@@ -14,17 +14,21 @@
 
   // ---------- 方針 ----------
   YA.POLICY_AXES = [['aim', '目的', '勝つ', '育てる'], ['play', '戦い方', '攻撃', '守備'], ['ctrl', '管理', '管理', '自主性'], ['tone', '接し方', '厳しさ', '寄り添い'], ['use', '起用', '若手', '上級生'], ['grow', '伸ばすもの', '技術', '体']];
+  // 2026-11-28 機能の整理（ユーザー決定）：方針の画面はなくした。選ばなければどの軸も null（中立）で、効き目は両側のまん中（半分ずつ）。
+  // 前の保存の w.policy（種から決めた 0/1）は選んだものではないので、一度だけ中立に戻す（w.policyV=2）。
+  // YA.setCoachPolicy は中身として残す（点検や将来の画面から選ぶと、その軸だけ効く）
   YA.policyOf = function (w) {
-    if (!w.policy) { w.policy = {}; for (const [k] of YA.POLICY_AXES) w.policy[k] = YA.hash(String(w.seed) + k) % 2; }
+    if (!w.policy || w.policyV !== 2) { w.policy = {}; for (const [k] of YA.POLICY_AXES) w.policy[k] = null; w.policyV = 2; }
     return w.policy;
   };
+  const chosen = (pol) => Object.values(pol).some((v) => v === 0 || v === 1);
   YA.policyOpen = (w) => w.week <= 4;
   YA.setCoachPolicy = function (w, k, v) {
     if (!YA.policyOpen(w)) return { ok: false, msg: '方針を変えられるのは年度はじめ（4週まで）です' };
     YA.policyOf(w)[k] = v ? 1 : 0;
     return { ok: true, msg: '方針を変えました' };
   };
-  YA.policyText = (w) => YA.POLICY_AXES.map(([k, n, a, b]) => (YA.policyOf(w)[k] ? b : a)).join('・');
+  YA.policyText = (w) => YA.POLICY_AXES.map(([k, n, a, b]) => { const v = YA.policyOf(w)[k]; return v === 1 ? b : v === 0 ? a : ''; }).filter(Boolean).join('・');
   // 流儀：長く貫いた方針（年度はじめに控える）
   YA.styleOf = function (w) {
     const log = w.styleLog || [];
@@ -40,7 +44,7 @@
   YA.yearStart = function (w) {
     const r = ys0.apply(this, arguments);
     const pol = YA.policyOf(w);
-    if (w.year > 1) w.styleLog = (w.styleLog || []).concat([Object.assign({ y: w.year - 1 }, pol)]).slice(-20);
+    if (w.year > 1 && chosen(pol)) w.styleLog = (w.styleLog || []).concat([Object.assign({ y: w.year - 1 }, pol)]).slice(-20);
     w.policyDev = 0; w.policyWarned = false;
     const st = YA.styleOf(w);
     if (st && w.styleSaid !== st) { w.styleSaid = st; YA.noteTier(w, 2, `周りから「${w.coachName}監督の流儀は、${st}だ」と言われるようになった`); }
@@ -54,9 +58,12 @@
     if (w.polKey === key) return res;
     w.polKey = key;
     const pol = YA.policyOf(w);
-    if (!pol.aim) for (const p of A(w)) conf(p, 0.15);
-    if (!pol.ctrl) disc(w, 0.15); else { disc(w, -0.08); for (const p of all(w)) conf(p, 0.05); }
-    for (const p of all(w)) if ((pol.use ? p.grade === 3 : p.grade === 1)) conf(p, 0.15);
+    // 選んでいない軸（null）は両側のまん中の効き目（半分ずつ）
+    const sideW = (v, side) => (v == null ? 0.5 : v === side ? 1 : 0);
+    if (sideW(pol.aim, 0)) for (const p of A(w)) conf(p, 0.15 * sideW(pol.aim, 0));
+    const c0 = sideW(pol.ctrl, 0), c1 = sideW(pol.ctrl, 1);
+    if (c0 || c1) { disc(w, 0.15 * c0 - 0.08 * c1); if (c1) for (const p of all(w)) conf(p, 0.05 * c1); }
+    for (const p of all(w)) { const k = p.grade === 3 ? sideW(pol.use, 1) : p.grade === 1 ? sideW(pol.use, 0) : 0; if (k) conf(p, 0.15 * k); }
     YA.lifeEventWeek(w);
     return res;
   };
@@ -64,9 +71,10 @@
   if (sm0) YA.staffMult = function (w, p, a) {
     const m = sm0.apply(this, arguments);
     const pol = YA.policyOf(w);
-    let k = pol.aim ? 1.02 : 1;
+    const half = (v, side) => (v == null ? 0.01 : v === side ? 0.02 : 0); // 選んでいなければまん中（半分）
+    let k = 1 + half(pol.aim, 1);
     const tech = YA.AB_TECH && YA.AB_TECH.indexOf(a) >= 0, phys = YA.AB_PHYS && YA.AB_PHYS.indexOf(a) >= 0;
-    if ((!pol.grow && tech) || (pol.grow && phys)) k *= 1.02;
+    if (tech) k *= 1 + half(pol.grow, 0); else if (phys) k *= 1 + half(pol.grow, 1);
     return m * k;
   };
   // 接し方の方針と食い違う選び方が続くと、チームが戸惑う
@@ -75,7 +83,8 @@
     const def = YA.EVENTS.find((x) => x.id === e.id);
     const o = def && def.opts && def.opts[idx];
     const out = r0.apply(this, arguments);
-    if (o && (o.kind === 'firm' || o.kind === 'warm')) {
+    const tone = YA.policyOf(w).tone;
+    if (o && (o.kind === 'firm' || o.kind === 'warm') && (tone === 0 || tone === 1)) {
       const want = YA.policyOf(w).tone ? 'warm' : 'firm';
       if (o.kind !== want) {
         w.policyDev = (w.policyDev || 0) + 1;
@@ -92,25 +101,10 @@
   const ob0 = YA.obJoin;
   if (ob0) YA.obJoin = function (w, a, why) {
     const s = ob0.apply(this, arguments);
-    if (s) { s.pers = YA.policyOf(w).tone ? '面倒見' : '厳格'; s.style = YA.styleOf(w) || YA.policyText(w); }
+    if (s) { const tone = YA.policyOf(w).tone; if (tone === 0 || tone === 1) s.pers = tone ? '面倒見' : '厳格'; const st = YA.styleOf(w) || YA.policyText(w); if (st) s.style = st; }
     return s;
   };
-  // 方針の画面（クラブ → 概要）
-  YA.policyCard = function (w) {
-    const U = YA._ui;
-    if (!U) return null;
-    const h = U.h;
-    const pol = YA.policyOf(w);
-    const open = YA.policyOpen(w);
-    const st = YA.styleOf(w);
-    return h('div', { class: 'card', style: 'padding:9px 11px;margin-bottom:6px' },
-      h('div', { class: 'h' }, '指導の方針'),
-      h('div', { class: 'note' }, open ? '年度はじめ（4週まで）に決めます。方針と逆の接し方が続くと、子どもたちが戸惑います。' : '方針を変えられるのは、年度はじめ（4週まで）です。'),
-      ...YA.POLICY_AXES.map(([k, n, a, b]) => h('div', { class: 'row', style: 'gap:4px;margin-top:3px' }, h('span', { class: 'note', style: 'width:64px' }, n),
-        h('button', { class: 'btn sm' + (!pol[k] ? ' on' : ''), disabled: !open, why: '方針を変えられるのは、年度はじめ（4週まで）です', onclick: () => { YA.setCoachPolicy(w, k, 0); YA.saveWorld && YA.saveWorld(); U.render(); } }, a),
-        h('button', { class: 'btn sm' + (pol[k] ? ' on' : ''), disabled: !open, why: '方針を変えられるのは、年度はじめ（4週まで）です', onclick: () => { YA.setCoachPolicy(w, k, 1); YA.saveWorld && YA.saveWorld(); U.render(); } }, b))),
-      h('div', { class: 'note', style: 'margin-top:4px;color:var(--ink)' }, st ? `あなたの流儀：${st}（指導者になった卒業生が受け継ぎます）` : '3年続けると、あなたの「流儀」が見えてきます'));
-  };
+  // 方針の画面（クラブ → 概要の YA.policyCard）は 2026-11-28 の機能の整理でなくした
 
   // ---------- 出来事（監督自身・保護者・地域・お金・メディア・規律・トップ・世代・偶然）----------
   const LE = [
