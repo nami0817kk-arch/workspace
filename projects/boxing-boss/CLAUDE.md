@@ -21,6 +21,15 @@ Flutter の iOS アプリ（縦画面・日本語と英語・無料＋広告＋�
 - 1週の練習は月〜土の6枠（ミット・スパーリング・走り込み・サンドバッグ・休み）。日曜の休みで疲れが28抜ける（`Fighter.weeklyRecovery`）。疲れ70超で怪我が起きやすい。
 - 見た目：濃い灰色の地＋赤（大事なボタン）と金（16以上の能力・王者）。数字は Noto Sans JP の太字（同梱）。
 
+## 試合・経営（2026-11-29 に作った）
+
+- 試合は `lib/game/bout.dart`：1ラウンド30場面。作戦5つ×狙い3つ、合間の手当て2つまで、ラウンド中の声かけ3回（信頼で聞く）、相手の弱み4種（見抜くと効く）、KO/TKO/判定/負傷判定、ジャッジ3人の10点法。結果だけは `runToEnd`（両者とも同じ作戦の決め方。会長不在で当たりが少し落ちる）
+- 経歴とジムは `lib/game/career.dart`（`extension Career on Game`）：試合の話・申し込み・王座・報酬（ジムは3分の1）・スポンサー・設備・トレーナー・スカウト・引退・階級
+- ランキングは `lib/game/world.dart`：自分の選手がいる階級だけ、日本10・東洋太平洋15・世界15と王者を種から作る。名前のある選手（Npc）は能力を保存せず、種と強さから毎回作る
+- 釣り合いは `test/game/career_test.dart` の自動プレイ（5年×8つ：日本王座7つ・資金切れ0）。同じ力どうしの試合は自分の側がわずかに有利（相手の弱みがあるため）
+- 画面：ホーム・選手・試合（`fights_screen.dart`／見る試合は `bout_screen.dart`）・ジム（`gym_screen.dart`）・記録（`records_screen.dart`）
+- iPhone：バンドルID `com.namiki.boxingBoss`、iPhone だけ・縦だけ、表示名「ボクシング会長」、アイコンは Gemini（元絵は game-assets/boxing/icon）。TestFlight は `boxing-boss-ios-release.yml`（広告・課金なし）。Secret `BOXING_BOSS_IOS_PROVISIONING_PROFILE_BASE64` が要る
+
 ## 手元で動かす
 
 ```bash
