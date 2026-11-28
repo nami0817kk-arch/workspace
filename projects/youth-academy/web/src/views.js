@@ -592,34 +592,190 @@
     const groups = isGK ? [['GK', YA.AB_GK], ['頭', YA.AB_MENTAL], ['体', YA.AB_PHYS]] : [['技術', YA.AB_TECH], ['頭', YA.AB_MENTAL], ['体', YA.AB_PHYS]];
     const col = (v) => (v >= 16 ? '#1a8a4a' : v >= 12 ? 'var(--navy)' : v >= 8 ? '#5a6a84' : '#c8402f');
     const up = (n) => (YA.growthOf(p).month[n]) || (p.gain && p.gain[n]) || 0;
-    return h('div', { class: 'abtable', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px' }, groups.map(([gn, ns]) => h('div', { class: 'abcol', style: 'min-width:0' },
+    return h('div', { class: 'abtable', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px' }, groups.map(([gn, ns]) => h('div', { class: 'abcol', style: 'min-width:0' },
       h('div', { style: 'font-size:11px;font-weight:900;color:var(--navy);border-bottom:1px solid var(--line);margin-bottom:2px' }, gn),
-      (ns || []).filter((n) => p.ab[n] != null).map((n) => h('div', { class: 'abrow', style: 'display:flex;justify-content:space-between;gap:3px;font-size:11px;line-height:1.6' }, h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, n), h('b', { style: 'flex:none;color:' + col(p.ab[n]) }, String(Math.round(p.ab[n])), up(n) > 0 ? h('small', { style: 'color:#1e6b37;margin-left:1px' }, '▲') : null))))));
+      // 名前が切れるときは押すと全部出る（tip）
+      (ns || []).filter((n) => p.ab[n] != null).map((n) => h('div', { class: 'abrow', style: 'display:flex;justify-content:space-between;gap:2px;font-size:10.5px;line-height:1.42' }, h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', 'data-tip': n }, n), h('b', { style: 'flex:none;color:' + col(p.ab[n]) }, String(Math.round(p.ab[n])), up(n) > 0 ? h('small', { style: 'color:#1e6b37;margin-left:1px' }, '▲') : null))))));
   }
-  // プロフィール：左に能力の数字の表、真ん中と右に概要（YA.playerOverview）の2列（プロフィール・ポジション・性格と相性／状態・試合・特性・課題中のこの子と）。
-  // 2026-11-28 機能の整理：「直近の試合」はなくした（成績と経歴にある）。概要の「コーチの見立て」はコーチの報告へ、「記録」は成績と経歴へ
-  function profileEl(w, p, ovRest) {
-    const box = h('div', { class: 'pprof overview', style: 'display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start' });
-    box.append(h('div', { class: 'psec ovsec' }, h('div', { class: 'ovh' }, '能力'), abTable(p)));
-    const cols = ovRest ? [...ovRest.querySelectorAll('.ovcol')] : [];
-    for (const c of cols) box.append(c);
-    if (U().goldHint && cols[1]) { const gh = U().goldHint(p); if (gh) cols[1].append(gh); }
+  // プロフィール：3列（能力の表／伸び方・プロフィール・ポジションの図／状態・試合・特性・性格と相性・課題中のこの子と）。
+  // 2026-11-28 機能の整理：「直近の試合」はなくした（成績と経歴にある）。概要の「コーチの見立て」はコーチの報告へ、「記録」は成績と経歴へ。
+  // 2026-11-29 844×390 でスクロールなしに収める：上の帯と重なる行（学年・チーム・利き足・身長・性格）は外し、事情はコーチの報告にある。
+  //   中身はなくさずに詰める＝長い行は1行で切り、全文は押すと下に出る（tip）。8週のグラフは低く、試合は1行、日誌は最新の1件（全部は押すと出る）
+  function profileEl(w, p, ovRest, hidEl) {
+    const box = h('div', { class: 'pprof overview', style: 'display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:5px;align-items:start' });
+    const secs = ovRest ? [...ovRest.querySelectorAll('.ovsec')] : [];
+    const by = (t) => secs.find((s) => { const hd = s.querySelector(':scope > .ovh'); return hd && hd.textContent.startsWith(t); }) || null;
+    const tight = (s) => { if (!s) return s; s.style.padding = '3px 7px'; const hd = s.querySelector(':scope > .ovh'); if (hd) hd.style.marginBottom = '1px'; return s; };
+    // 1行で切って、全文は押すと出す
+    const one = (el, fs) => { if (!el) return el; const t = el.textContent; el.style.cssText += `;font-size:${fs || 10.5}px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0`; if (t) el.setAttribute('data-tip', t); return el; };
+    const col = () => h('div', { class: 'pcol', style: 'display:flex;flex-direction:column;gap:4px;min-width:0' });
+    // 1列目：能力の表
+    box.append(tight(h('div', { class: 'psec ovsec' }, h('div', { class: 'ovh' }, '能力'), abTable(p))));
+    // 2列目：伸び方と隠れた力（札1行）・プロフィール・ポジション
+    const c2 = col();
+    {
+      const chips = hidEl ? [...hidEl.querySelectorAll('.chip')] : [];
+      const eyeSec = by('隠れた力（見抜く目）');
+      const eyeT = eyeSec ? (eyeSec.querySelector('.ovtext') || {}).textContent || '' : '';
+      if (chips.length || eyeT) {
+        // 「・…ふつう」の札は外して目立つものだけ並べる（全部は押すと出る）
+        const all = chips.map((c) => c.textContent);
+        const show = chips.filter((c) => !/^・/.test(c.textContent));
+        for (const c of show) c.style.cssText = 'font-size:10.5px;padding:0 5px;line-height:16px;white-space:nowrap;flex:none';
+        const row = h('div', { class: 'ovsec phid', style: 'padding:3px 7px;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap', tip: all.join('／') + (eyeT ? '　' + eyeT : '') }, h('div', { class: 'ovh', style: 'margin-bottom:0;flex:none' }, '伸び方'), ...(show.length ? show : [h('span', { class: 'sub', style: 'font-size:10.5px' }, 'どれもふつう')]));
+        c2.append(row);
+        if (eyeSec) { tight(eyeSec); one(eyeSec.querySelector('.ovtext'), 10.5); c2.append(eyeSec); }
+      }
+      const prof = tight(by('プロフィール'));
+      if (prof) {
+        for (const r of [...prof.querySelectorAll('.ovrow')]) {
+          const k = (r.querySelector('.k') || {}).textContent;
+          if (['学年', '利き足', '性格', '事情'].includes(k)) { r.remove(); continue; }
+          r.style.cssText = 'font-size:11px;line-height:1.4;gap:5px';
+          const kk = r.querySelector('.k'); if (kk) kk.style.cssText = 'width:34px;flex:none;white-space:nowrap';
+          const v = r.querySelector('.v'); if (v) { v.style.cssText = 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; v.setAttribute('data-tip', v.textContent); }
+        }
+        c2.append(prof);
+      }
+      // ポジションの図はプロフィールの行の右に小さく（得意な役割・適性20の行はその下に1行）
+      const pos = by('ポジション');
+      if (pos && prof) {
+        const svg = pos.querySelector('svg.posmap');
+        const dl = prof.querySelector('.ovdl');
+        if (svg) svg.style.cssText = 'display:block;width:84px;height:auto';
+        const nt = pos.querySelector('.ovnote'); if (nt) { nt.style.cssText += ';margin-top:0;font-size:10px;justify-content:flex-start;gap:1px'; }
+        const ph = pos.querySelector(':scope > .ovh');
+        prof.querySelector(':scope > .ovh').textContent = 'プロフィール・ポジション';
+        if (dl) { const lf = h('div', { style: 'flex:1;min-width:0' }); const wd = h('div', { style: 'display:flex;gap:5px;align-items:flex-start' }, lf, h('div', { style: 'flex:none;display:flex;flex-direction:column;gap:1px' }, svg, nt)); dl.replaceWith(wd); lf.append(dl); }
+        for (const x of pos.querySelectorAll('.ovinfo')) prof.append(one(x, 10.5));
+        if (ph) ph.remove();
+        pos.remove();
+      } else if (pos) { tight(pos); c2.append(pos); }
+    }
+    box.append(c2);
+    // 3列目：状態（8週のグラフは低く）・試合（1行）・特性・性格と相性・課題中のこの子と
+    const c3 = col();
+    {
+      const st = tight(by('状態'));
+      if (st) {
+        // 状態の札は1行の言葉に（気になるもの＝bad を先に、赤字で）。全部は押すと出る
+        const sc = st.querySelector('.ovchips');
+        if (sc) {
+          const fs = [...sc.querySelectorAll('.fit')].sort((a, b) => b.classList.contains('bad') - a.classList.contains('bad'));
+          const line = h('div', { class: 'ovchips1', style: 'font-size:10.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', 'data-tip': fs.map((f) => f.textContent).join('・') }, ...fs.map((f, i) => h('span', { style: f.classList.contains('bad') ? 'color:#ff8a7a;font-weight:800' : f.classList.contains('good') ? 'color:#7fd99b' : '' }, (i ? '・' : '') + f.textContent)));
+          sc.replaceWith(line);
+        }
+        for (const x of st.querySelectorAll('.ovinfo')) one(x, 10.5);
+        const g = st.querySelector('svg.wk8');
+        if (g) { g.setAttribute('preserveAspectRatio', 'none'); g.style.cssText = 'display:block;width:100%;height:34px;margin-top:2px'; const lg = g.querySelector('text'); if (lg) { g.setAttribute('data-tip', lg.textContent); lg.remove(); g.setAttribute('viewBox', '0 0 160 46'); } }
+        c3.append(st);
+      }
+      const gm = tight(by('試合'));
+      if (gm) {
+        const hd = gm.querySelector(':scope > .ovh');
+        const stats = gm.querySelector('.ovstats');
+        if (stats) {
+          const parts = [...stats.children].map((d) => `${(d.querySelector('small') || {}).textContent || ''} ${(d.querySelector('b') || {}).textContent || ''}`.trim());
+          stats.replaceWith(h('div', { class: 'ovstats1', style: 'font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, parts.join('・')));
+        }
+        for (const x of [...gm.querySelectorAll(':scope > .sub')]) x.remove(); // 「まだ記録した試合がありません」の説明は成績と経歴にある
+        if (hd) { hd.style.cssText += ';display:inline;margin-right:5px'; const line = gm.querySelector('.ovstats1'); if (line) { line.style.display = 'inline'; } }
+        gm.style.cssText += ';white-space:nowrap;overflow:hidden';
+        c2.append(gm);
+      }
+      const tr = tight(by('特性'));
+      if (tr) {
+        for (const c of tr.querySelectorAll('.ovchips .chip')) c.style.cssText += ';font-size:10.5px;padding:0 5px;line-height:16px';
+        const trx = tr.querySelector('.trx');
+        if (trx) {
+          const lines = [...trx.children];
+          trx.style.cssText = 'display:flex;flex-direction:column;gap:0;margin-top:2px';
+          for (const x of lines) one(x, 10.5);
+          // 特性ごとの金までの道のり・出どころ・組み合わせ・癖は、1行に並べて全文は押すと出す（札が何段にもなる子で溢れた）
+          if (lines.length > 1) { const t = lines.map((x) => x.textContent).join('／'); for (const x of lines) x.remove(); trx.append(one(h('div', { class: 'sub' }, t), 10.5)); }
+        }
+        // 金までの進み（いちばん近い特性）は先頭に置き、道のりの行と1行にまとめる（全文は押すと出る）
+        const gh = U().goldHint ? U().goldHint(p) : null;
+        const tl = trx && trx.lastElementChild;
+        if (gh && tl) { const t = gh.textContent + '／' + tl.textContent; tl.textContent = t; tl.setAttribute('data-tip', t); }
+        else if (gh) tr.append(one(gh, 10.5));
+        c3.append(tr);
+      }
+      const pe = tight(by('性格と相性'));
+      if (pe) {
+        const lines = [...pe.querySelectorAll('.ovinfo')];
+        for (const x of lines) one(x, 10.5);
+        if (lines.length > 3) { const rest = lines.slice(2); const t = rest.map((x) => x.textContent).join('／'); for (const x of rest) x.remove(); pe.append(one(h('div', { class: 'ovinfo sub' }, `ほか${rest.length}件：${t}`), 10.5)); }
+        c2.append(pe);
+      }
+      const ks = tight(by('課題中'));
+      if (ks) {
+        // 信頼と課題の進みはコーチの報告の手がかり欄にもあるので1行、日誌は最新の1件（全部は押すと出る）
+        for (const x of [...ks.querySelectorAll(':scope > .ovtext')]) { ks.setAttribute('data-tip', x.textContent); x.remove(); }
+        for (const x of ks.querySelectorAll(':scope > .ovinfo')) {
+          const b = x.querySelector('b');
+          if (b && b.textContent === '日誌') { const ent = [...x.querySelectorAll(':scope > div')]; const all = ent.map((e) => e.textContent).join('／'); x.replaceChildren(h('b', { style: 'font-size:10.5px;margin-right:4px' }, '日誌'), ent[0] ? ent[0].textContent : ''); x.setAttribute('data-tip', '日誌：' + all); x.style.cssText = 'font-size:10.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;padding:0;background:none'; continue; }
+          one(x, 10.5);
+        }
+        // 3行より多いときは、1行目と日誌を残し、あいだを押すと出る1行にまとめる
+        const kl = [...ks.querySelectorAll(':scope > .ovinfo')];
+        if (kl.length > 3) {
+          const diary = kl.find((x) => x.querySelector('b') && x.querySelector('b').textContent === '日誌');
+          const keep = diary ? [kl[0], diary] : [kl[0]];
+          const rest = kl.filter((x) => !keep.includes(x));
+          const m = one(h('div', { class: 'ovinfo' }, rest.map((x) => x.textContent).join('／')), 10.5);
+          rest[0].before(m);
+          for (const x of rest) x.remove();
+        }
+        c3.append(ks);
+      }
+      // ほかの欄（新しく足された概要の欄）も落とさずに並べる
+      const used = new Set([...c2.querySelectorAll('.ovsec'), ...c3.querySelectorAll('.ovsec'), ...c2.children, ...c3.children]);
+      for (const s of secs) if (!used.has(s) && s.parentNode && !s.parentNode.closest('.ovsec')) { tight(s); for (const x of s.querySelectorAll('.ovinfo, .ovtext')) one(x, 10.5); c3.append(s); }
+    }
+    box.append(c3);
     return box;
+  }
+  // プロフィールの2列目と3列目の背をならす：画面に出したあと、はみ出す列の最後の欄を、もう一方の列に入るなら移す
+  // （特性の札が何段にもなる子などで、片方の列だけが溢れていた。jsdom では大きさが0なので何もしない）
+  function balanceProf(right) {
+    const cols = [...right.querySelectorAll('.pprof > .pcol')];
+    if (cols.length < 2) return;
+    const cs = getComputedStyle(right);
+    const avail = right.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
+    if (!(avail > 0)) return;
+    const hgt = (e) => e.getBoundingClientRect().height;
+    const [a, b] = hgt(cols[0]) > hgt(cols[1]) ? [cols[0], cols[1]] : [cols[1], cols[0]];
+    if (hgt(a) <= avail) return;
+    const ha = hgt(a), hb = hgt(b);
+    // 1つ移すか、1つずつ入れ替える。両方の列が収まる組み合わせのうち、背の差がいちばん小さいもの
+    let best = null;
+    for (const x of [...a.children]) {
+      const hx = hgt(x) + 4;
+      if (a.children.length > 1 && ha - hx <= avail && hb + hx <= avail) { const d = Math.abs((ha - hx) - (hb + hx)); if (!best || d < best.d) best = { d, x, y: null }; }
+      for (const y of [...b.children]) {
+        const hy = hgt(y) + 4;
+        if (ha - hx + hy <= avail && hb - hy + hx <= avail) { const d = Math.abs((ha - hx + hy) - (hb - hy + hx)); if (!best || d < best.d) best = { d, x, y }; }
+      }
+    }
+    if (!best) return;
+    if (best.y) a.append(best.y);
+    b.append(best.x);
   }
   // 概要（YA.playerOverview）を、コーチの報告に出す「コーチの見立て」と、プロフィールに出す残りに分ける
   function splitOverview(w, p) {
     const el = YA.playerOverview ? YA.playerOverview(w, p) : h('div', {});
     const secs = [...el.querySelectorAll(':scope > .ovsec')];
     const report = secs.find((s) => s.querySelector('.ovh') && s.querySelector('.ovh').textContent === 'コーチの見立て') || null;
+    let hid = null;
     if (report) {
       report.remove();
-      // 伸び方と隠れた力の札（body.js）はプロフィールの1列目の先頭へ（コーチの報告をスクロールなしに収めるため）
-      const hid = report.querySelector('.ovhid');
-      const col = el.querySelector('.ovcol');
-      if (hid && col) col.prepend(h('div', { class: 'ovsec' }, h('div', { class: 'ovh' }, '伸び方と隠れた力'), hid));
+      // 伸び方と隠れた力の札（body.js）はプロフィールの2列目の1行へ（コーチの報告をスクロールなしに収めるため）
+      hid = report.querySelector('.ovhid');
+      if (hid) hid.remove();
     }
     for (const x of [...el.querySelectorAll('.ovform, .ovrec')]) x.remove(); // 直近の試合の棒・記録は成績と経歴にある
-    return { report, rest: el };
+    return { report, rest: el, hid };
   }
   // 2026-11-28 機能の整理（ユーザー「よい」）：
   //   上の帯は2行。1行目＝位置・名前・学年とチーム・総合・伸びしろ、2行目＝性格・利き足と身長・札と、右に操作（Bに回す・比べる）と ◀ ▶。
@@ -779,7 +935,7 @@
     }
 
     const prof = h('div', {});
-    prof.append(profileEl(w, sel, sp.rest));
+    prof.append(profileEl(w, sel, sp.rest, sp.hid));
     // 2026-11-28 の小タブ。前の名前で来たときは近いものへ（成績・経歴は「成績と経歴」に1つ）
     const OLD = { ov: 'rep', info: 'prof', ops: 'rep', grow: 'grow', mem: 'hist', talk: 'grow', stats: 'hist' };
     if (OLD[ui.pTab]) ui.pTab = OLD[ui.pTab];
@@ -789,10 +945,12 @@
     const show = () => {
       tabsEl.replaceChildren(...PT.map(([k, n]) => h('button', { class: 'btn sm' + (ui.pTab === k ? ' on' : ''), onclick: () => { ui.pTab = k; show(); } }, n)));
       right.replaceChildren({ prof, grow: growT, rep, hist }[ui.pTab] || prof);
+      if (ui.pTab === 'prof') balanceProf(right);
       right.scrollTop = 0;
     };
     show();
     main.append(h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;min-height:0' }, head, tabsEl, right));
+    if (ui.pTab === 'prof') balanceProf(right); // 画面に入ってから測る（show の時点ではまだ大きさがない）
   }
   // ポジション変更（15個から選ぶ。向いていない位置にも変えられる）。前は選手画面の様子の欄（views2.js の playerExtras）にあった
   function posModal(w, sel) {
