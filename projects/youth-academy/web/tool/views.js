@@ -56,7 +56,9 @@ const html = read('shell.html')
   .replace('/*__FINISH__*/', () => read('finish.js'))
   .replace('/*__VIEWS3__*/', () => read('views3.js'))
   .replace('/*__IMGDATA__*/', () => read('imgdata.js'))
-  .replace('/*__ART__*/', () => read('art.js'));
+  .replace('/*__ART__*/', () => read('art.js'))
+  .replace('/*__UIKITDATA__*/', () => read('uikitdata.js'))
+  .replace('/*__UIKIT__*/', () => read('uikit.js'));
 
 let fails = 0;
 const ok = (c, m) => {
@@ -1408,6 +1410,23 @@ async function clearEvents() {
       btn('セーブ枠').click();
       ok(d.querySelector('.sheet') && /セーブ枠（いま/.test(d.querySelector('.sheet').textContent), '引退後にセーブ枠を開ける');
       btn('閉じる', d.querySelector('.sheet')).click();
+    }
+    // 見た目の部品「夜のスタジアム」（2026-11-28。uikit.js）：部品の絵が全部あり、左の帯のアイコン・直書きの明るい地の読み替えが効く
+    {
+      const Y = dom.window.YA;
+      const need = ['btn_gold', 'btn_blue', 'btn_navy', 'btn_red', 'btn_gold_on', 'btn_blue_on', 'btn_navy_on', 'btn_red_on', 'card', 'tab_on', 'tab_off', 'ic_home', 'ic_players', 'ic_train', 'ic_match', 'ic_club', 'ic_lineage', 'ic_help', 'ic_more'];
+      ok(need.every((k) => /^data:image\/webp;base64,/.test((Y.UIKIT || {})[k] || '')), '部品の絵がそろっている');
+      ok(!!d.getElementById('uikit') && /border-image/.test(d.getElementById('uikit').textContent), '部品の CSS が入っている');
+      ok(d.querySelectorAll('#rail i.ic').length >= 7, '左の帯のアイコンに印の class');
+      const t = d.createElement('div');
+      t.setAttribute('style', 'background:#fff8e1;color:#7a5a00');
+      const k = d.createElement('span');
+      k.className = 'chip';
+      k.setAttribute('style', 'background:#fde7c4;color:#8a5a00');
+      t.append(k);
+      Y.nightify(t);
+      ok(t.style.backgroundColor !== 'rgb(255, 248, 225)' && t.style.color !== 'rgb(122, 90, 0)', '直書きの明るい地と暗い字を夜の色に: ' + t.getAttribute('style'));
+      ok(k.style.backgroundColor === 'rgb(253, 231, 196)', '札（chip）は明るいまま');
     }
     console.log(fails ? '失敗 ' + fails : '画面の点検: すべて通過');
     process.exit(fails ? 1 : 0);
