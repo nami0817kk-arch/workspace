@@ -214,7 +214,18 @@
     M.prototype._condWrapped = true;
   }
   const tf0 = YA.teamFromWorld;
-  if (tf0) YA.teamFromWorld = function (w, which) { const t = tf0.apply(this, arguments); if (which === 'A' && t) t._cond = Object.assign({}, YA.condOf(w)); return t; };
+  // 試合のチームを作るとき、役割は自動で当てる（2026-11-28 選手の指示の小タブをなくした。YA.autoSlotRole：得意な役割か位置の既定）。
+  // 名簿の側（w.lineupA/B）にも同じ役割を書き戻して、布陣ボードの札と試合を合わせる。
+  // 画面で開いた世界（ui.js の YA.tidyTactics が w.autoRole を付ける）だけ。点検が役割を直に与えて効きを見る世界はそのまま渡す
+  if (tf0) YA.teamFromWorld = function (w, which) {
+    const t = tf0.apply(this, arguments);
+    if (t && w.autoRole && YA.autoSlotRole) {
+      const src = which === 'A' ? w.lineupA : w.lineupB;
+      t.lineup.forEach((s, i) => { YA.autoSlotRole(s, i, t.players[s.pid]); if (src && src[i] && src[i].pid === s.pid) { src[i].role = s.role; src[i].duty = s.duty; } });
+    }
+    if (which === 'A' && t) t._cond = Object.assign({}, YA.condOf(w));
+    return t;
+  };
   if (M && !M.prototype._condCtor) {
     // 試合が作られた最初の step で、ユーザーの組の指示を読む
     const st1 = M.prototype.step;
@@ -246,20 +257,28 @@
       h('div', { class: 'note' }, '理解が足りない子：' + t.low.map((p) => `${p.name}（${Math.round(p.tu == null ? 40 : p.tu)}）`).join('・') + '。重点「判断」や試合の出場で上がります。'));
     return card;
   };
-  // 展開ごとの指示（後半、点差で戦い方を切り替える）の欄。2026-11-28 の整理で練習から外し、試合前の戦術の下へ移す（置くのは試合前の画面）
+  // 戦術理解の内訳の欄。練習の「チーム」の小タブが置く（2026-11-25）。
+  // 展開ごとの指示は 2026-11-28 に試合前の「戦術」の下へ移した（YA.condEl）
+  YA.trainTactEl = function (w) {
+    const h = H();
+    const t = YA.tacticReport(w);
+    const card = h('div', { class: 'card', style: 'padding:7px 10px;margin-top:6px' },
+      h('div', { class: 'h' }, '戦術理解の内訳'),
+      h('div', { class: 'note', style: 'color:var(--ink)' }, `戦い方の浸透 ${Math.round(t.rep * 100)}%（同じ戦い方を${t.weeks}週続けている。12週で最大）`),
+      h('div', { class: 'note', style: 'color:var(--ink)' }, '線ごとの戦術理解：' + Object.entries(t.lines).filter(([, v]) => v != null).map(([k, v]) => `${k} ${v}`).join('・')),
+      h('div', { class: 'note' }, '理解が足りない子：' + t.low.map((p) => `${p.name}（${Math.round(p.tu == null ? 40 : p.tu)}）`).join('・') + '。重点「判断」や試合の出場で上がります。'));
+    card.style.flex = 'none';
+    return card;
+  };
+  // 展開ごとの指示（後半60分から、点差で戦い方を切り替える）。試合前の「戦術」の下に置く（2026-11-28）。1行に2つの選択
   YA.condEl = function (w) {
     const h = H();
     const c = YA.condOf(w);
     const types = Object.keys(YA.TACTICS || {});
-    const sel = (k, label) => { const s = h('select', { style: 'flex:1;padding:4px;min-height:34px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, h('option', { value: '' }, 'そのまま'), ...types.map((x) => h('option', { value: x, selected: c[k] === x }, (YA.TACTICS[x] && YA.TACTICS[x].name) || x))); s.addEventListener('change', () => { c[k] = s.value; save(); }); return h('div', { class: 'row', style: 'gap:6px;margin-top:3px' }, h('span', { class: 'note', style: 'width:110px' }, label), s); };
-    return h('div', { class: 'card condcard', style: 'padding:6px 10px;flex:none' },
-      h('div', { class: 'h' }, '展開ごとの指示（後半、点差で切り替える）'), sel('lose', '負けていたら'), sel('win', '勝っていたら'));
-  };
-  // 前の形（戦術理解＋展開ごとの指示を1枚に）。呼んでいる所が残っていても動くように残す
-  YA.trainTactEl = function (w) {
-    const card = YA.tactUnderstandEl(w);
-    for (const k of [...YA.condEl(w).childNodes]) card.append(k);
-    return card;
+    const sel = (k, label) => { const s = h('select', { 'data-cond': k, style: 'flex:1;min-width:0;padding:3px;min-height:32px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, h('option', { value: '' }, 'そのまま'), ...types.map((x) => h('option', { value: x, selected: c[k] === x }, (YA.TACTICS[x] && YA.TACTICS[x].name) || x))); s.addEventListener('change', () => { c[k] = s.value; save(); }); return h('label', { class: 'row', style: 'gap:4px;flex:1;min-width:0' }, h('span', { class: 'note', style: 'flex:none;color:var(--ink)' }, label), s); };
+    return h('div', { class: 'condbox' },
+      h('div', { class: 'h' }, '展開ごとの指示', h('span', { class: 'note', style: 'font-weight:400;margin-left:6px' }, '後半60分から、点差で戦い方を切り替える')),
+      h('div', { class: 'row', style: 'gap:8px;margin-top:3px' }, sel('lose', '負けていたら'), sel('win', '勝っていたら')));
   };
 
   // ---------- クラブの記録帳 ----------
@@ -521,8 +540,8 @@
     ['絆', '卒業生との結びつき（0〜6）。高いと便りが温かく、コーチとして戻ったり、中学生を紹介したりする'],
     ['事情', 'その子の背景。面談や出来事で少しずつ分かり、出来事の中身が変わる'],
     ['続き物', '2話にわたる出来事。どう向き合ったかで結末が変わる。条件がそろうと思わぬ結末も'],
-    ['浸透', '同じ戦い方を続けるほど、チームがつまみどおりに動く（12週で最大）'],
-    ['役割と任務', '選手ごとの動き方。役割は何をするか、任務は攻撃・守備のどちらに重心を置くか'],
+    ['浸透', '同じ戦い方を続けるほど、チームが型どおりに動く（12週で最大）'],
+    ['役割と任務', '選手ごとの動き方。役割は何をするか、任務は攻撃・守備のどちらに重心を置くか。その子の得意な役割か、位置の決まった役割が自動で当たる'],
     ['適性', 'ポジションごとの向き不向き（1〜20）。◎17以上・○14以上・△10以上'],
     ['連帯貢献金', '卒業生が移籍したとき、育てたクラブに入るお金。半分が育成基金に貯まる'],
     ['育成基金', 'クラブの予算とは別のお金。施設・遠征・スカウトに使い道を自分で決める'],

@@ -169,7 +169,7 @@
     } else if (w.phase === 'event') {
       act.append(h('button', { class: 'btn pri', style: 'min-height:42px', onclick: () => rerender() }, '出来事を確認する'));
     } else if (w.phase === 'match') {
-      act.append(h('button', { class: 'btn pri', style: 'min-height:42px;font-size:14px', onclick: () => { U().app.tab = 'match'; U().app.free = false; U().app.view = 'pre'; rerender(); } }, '試合へ（布陣と戦い方を決める）'));
+      act.append(h('button', { class: 'btn pri', style: 'min-height:42px;font-size:14px', onclick: () => { U().app.tab = 'match'; U().app.view = 'pre'; rerender(); } }, '試合へ（布陣と戦い方を決める）'));
     } else {
       // 同じ月のうちは「次の週へ」1回で、練習はそのまま出来事・試合まで進む（2026-11-18 ユーザビリティ9）
       const chain = YA.weekChainable(w);
