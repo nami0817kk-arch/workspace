@@ -298,42 +298,5 @@
       return el;
     };
   }
-  // 育て方の画面：癖を直す練習
-  const px0 = YA.playerExtras;
-  YA.playerExtras = function (w, sel) {
-    const base = px0 ? px0.apply(this, arguments) : null;
-    if (!sel || !(sel.habits || []).length || typeof document === 'undefined') return base;
-    const box = document.createElement('div');
-    if (base) box.append(base);
-    const card = document.createElement('div');
-    card.className = 'card habitcard';
-    card.setAttribute('data-grp', 'grow');
-    card.style.cssText = 'padding:6px 9px;margin:4px 0;background:#fff6f4';
-    const hd = document.createElement('div');
-    hd.className = 'h';
-    hd.textContent = '悪い癖を直す';
-    card.append(hd);
-    for (const k of sel.habits) {
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.style.cssText = 'gap:6px;margin-top:3px';
-      const t = document.createElement('span');
-      t.className = 'grow';
-      t.style.fontSize = '12px';
-      const on = sel.train.habit === k;
-      t.textContent = `${k}：${YA.HABITS[k].t.replace(/た$/, 'ことがある')}（約${YA.habitWeeks(sel, k)}週で直る${on ? `・いま${Math.round((sel.hbProg && sel.hbProg[k]) || 0)}%` : ''}）`;
-      const b = document.createElement('button');
-      b.className = 'btn sm' + (on ? ' on' : '');
-      b.textContent = on ? '直す練習をやめる' : '直す練習をする';
-      b.onclick = () => { const r = YA.setHabitFix(w, sel, on ? null : k); if (YA.toast) YA.toast(r.msg); if (YA.saveWorld) YA.saveWorld(); if (YA._ui && YA._ui.render) YA._ui.render(); };
-      row.append(t, b);
-      card.append(row);
-    }
-    const n = document.createElement('div');
-    n.className = 'note';
-    n.textContent = '直す練習をしているあいだは、特性の練習はできません。';
-    card.append(n);
-    box.append(card);
-    return box;
-  };
+  // 癖を直す練習の操作は、2026-11-28 の機能の整理で選手の育成タブから練習の「個人」の表の列へ移した（views.js の pickHabit）
 })();
