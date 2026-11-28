@@ -184,6 +184,12 @@
     t.tactic = JSON.parse(JSON.stringify(c.tactic));
     t.formation = c.formation;
   }
+  // 保存を開いたとき：役割は自動に、戦い方は型の既定値に（2026-11-28 選手の指示・つまみ・攻める方向・クロスの種類を画面から外した。
+  // 前の保存で選んだ役割や変えた値が残っていたら直す。キッカーは残す）
+  YA.tidyTactics = function (w) {
+    [w.lineupA, w.lineupB].forEach((l) => (l || []).forEach((sl, i) => { YA.fixSlotRole(sl, i); if (YA.autoSlotRole) YA.autoSlotRole(sl, i, w.players[sl.pid]); }));
+    if (w.tactic && YA.plainTactic) w.tactic = YA.plainTactic(w.tactic);
+  };
   function loadCfg() {
     const c = store.get('cfg', null);
     app.cfg = c && c.lineup && c.lineup.length === 11 && c.bench && c.bench.length === 9 ? c : null;
@@ -203,12 +209,14 @@
     app.loadErr = !app.w && !app.oldSave && (sw != null || store.broken[key]) ? { slot: app.slot } : null;
     if (app.w) {
       if (!app.w.tut) app.w.tut = { on: false };
-      [app.w.lineupA, app.w.lineupB].forEach((l) => l.forEach((sl, i) => YA.fixSlotRole(sl, i)));
+      YA.tidyTactics(app.w);
       YA.saveWorld();
     }
   }
 
   // ---------- 選手の表示 ----------
+  // 長い名前を n 字までに切る（はみ出す分は「…」）。試合の上の帯で使う
+  YA.clipName = (s, n) => { const a = [...String(s || '')]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
   // 名字だけ。外国籍の子（「ジャック・ウィルソン」のように中黒でつなぐ名前）は最後の部分（2026-11-16 ボードで長く出て重なっていた）
   const surname = (p) => { const n = p.name.split(' ')[0]; return n.includes('・') ? n.split('・').pop() : n; };
   // 学年の印（自分のチームの選手だけ。相手は学年を持たない）
@@ -358,7 +366,8 @@
         // ポジション名と適性は丸の右に（縦に並ぶ最終ラインでも、名前と重ならない）
         // GK も適性が合っていないときは記号を出す（ふちの色だけでは分からない。2026-11-17 点検）
         if (p15 !== 'GK' || grade === '△' || grade === '×') g.append(s('text', Object.assign({ x: 5.3, y: 1.1, 'text-anchor': 'start', fill: ring === '#fff' ? '#fff6c2' : ring, 'font-size': 2.8, 'font-weight': 900, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.8, 'paint-order': 'stroke' }, posAlt ? { x: 0, y: nameBelow ? -5.6 : 8.2, 'text-anchor': 'middle' } : {}), YA.POS_LABEL[p15] + (p15 === 'GK' ? grade : YA.aptLabel(p.apt ? p.apt[p15] : 17))));
-        if ((opts.showRole && opts.showRole()) || sel) {
+        // 役割は 2026-11-28 から自動（選ぶ画面をなくした）なので、ボードには出さない（showRole を渡したときだけ）
+        if (opts.showRole && opts.showRole()) {
           // 役割の札は濃い下地を敷いて、隣の子の名前と重なっても読めるように（2026-11-16「ゴールキ…・守」が名前に重なっていた）
           const fit = YA.Match.prototype.roleFit.call(null, t, i);
           // 長い役割名は切らずに決まった短い名前で（2026-11-18 ユーザビリティ8：「ゴールキ…」と切れていた）
@@ -427,8 +436,11 @@
     wrap.redraw = draw;
     return wrap;
   }
+  // 役割は自動（得意な役割か位置の既定。2026-11-28 選手の指示をなくした）
   function fixRole(t, i) {
-    YA.fixSlotRole(t.lineup[i], i);
+    const sl = t.lineup[i];
+    YA.fixSlotRole(sl, i);
+    if (YA.autoSlotRole) YA.autoSlotRole(sl, i, t.players[sl.pid]);
   }
   // 置ける立ち位置：定番の布陣の位置（GKを除く）を重ならないよう集めたもの
   let SPOTS = null;
@@ -441,26 +453,7 @@
     }
     return SPOTS;
   }
-  // その枠で、いちばんハマる役割を選ぶ
-  function bestRoles(t) {
-    t.lineup.forEach((sl, i) => {
-      const p15 = YA.pos15OfSlot(sl, i);
-      let best = sl.role;
-      let bv = -1e9;
-      for (const r of YA.ROLES15[p15]) {
-        const sr = sl.role;
-        const sd = sl.duty;
-        sl.role = r;
-        sl.duty = YA.defaultDuty(r);
-        const v = YA.Match.prototype.roleFit.call(null, t, i);
-        sl.role = sr;
-        sl.duty = sd;
-        if (v > bv) { bv = v; best = r; }
-      }
-      if (best !== sl.role) YA.setRole(sl, i, best);
-    });
-  }
-  // おまかせ編成：いまの布陣の枠に、Aの動ける選手から「力×その位置の適性」で11人を選び、役割も合わせる
+  // おまかせ編成：いまの布陣の枠に、Aの動ける選手から「力×その位置の適性」で11人を選ぶ（役割は自動で当たる）
   function autoSquad(t) {
     const ok = (p) => p.inj <= 0 && !(p.away > 0) && !(p.suspend > 0);
     const fm = t.lineup.map((s2) => ({ x: s2.x, y: s2.y }));
@@ -481,14 +474,12 @@
       persistTeam(t);
       w.lineupA = lineup;
       w.benchA = bench;
-      const tmp = YA.teamFromWorld(w, 'A');
-      bestRoles(tmp);
-      tmp.lineup.forEach((sl, i) => { w.lineupA[i].role = sl.role; w.lineupA[i].duty = sl.duty; });
+      w.lineupA.forEach((sl, i) => { YA.fixSlotRole(sl, i); YA.autoSlotRole(sl, i, w.players[sl.pid]); });
       YA.saveWorld();
     } else {
       t.lineup = lineup;
       t.bench = bench;
-      bestRoles(t);
+      t.lineup.forEach((_, i) => fixRole(t, i));
     }
   }
   // 適性の合っていない先発（○未満）
@@ -559,8 +550,9 @@
   // ---------- 戦術パネル（試合前と停止中で共通） ----------
   function tacticPanel(t, o) {
     const root = h('div', { class: o.sheet ? 'sheet-body' : 'pre-body' });
-    const st = { tab: o.tabs[0][0], sel: 0, pick: null, subOut: null, subIn: null, instrTarget: null, shoutTarget: 'team', msgs: [] };
+    const st = { tab: o.tabs[0][0], sel: 0, pick: null, subOut: null, subIn: null, talkTarget: 'team', msgs: [] };
     if (o.state) Object.assign(st, o.state);
+    if (!o.tabs.some((x) => x[0] === st.tab)) st.tab = o.tabs[0][0];
     let board;
     const right = h('div', { class: 'panel' });
     const tabs = h('div', { class: 'tabs' });
@@ -569,41 +561,32 @@
 
     const leftWrap = h('div', { class: 'boardwrap' });
     const fmRow = h('div', { class: 'fm-row' });
-    const saveRow = h('div', { class: 'fm-row' });
     function onChange() {
       st.pick = null; // ドラッグで動かしたあとは選択を外す
       o.onChange && o.onChange();
       renderBody();
       renderFm();
     }
-    board = boardEl(t, { selected: () => st.sel, showRole: () => !!st.showRole, onSelect: (i) => { if (st.tab === 'squad') { handlePick({ k: 'L', i }); return; } st.sel = i; if (o.tabs.some((x) => x[0] === 'role') && st.tab !== 'role' && st.tab !== 'sub') { st.tab = 'role'; renderTabs(); } renderBody(); board.redraw(); }, onChange });
-    leftWrap.append(board, fmRow, saveRow);
-    // 布陣・型の行（2026-11-17：布陣は選ぶ形の1つのボタン、型の保存と呼出は小さな窓へ。どれも高さ34px以上）
-    // 布陣や型を変える前の並びを1回分だけ覚えて「元に戻す」で戻す（選手ごとに位置・役割・任務を戻すので、交代のあとでも崩れない）
-    const snap = () => ({ formation: t.formation, by: Object.fromEntries(t.lineup.map((x) => [x.pid, { x: x.x, y: x.y, role: x.role, duty: x.duty }])) });
+    // ボードの子を押す：試合前は入れ替え（「戦術」へ）、試合中は「布陣」でその子の適性を見る
+    board = boardEl(t, { selected: () => st.sel, onSelect: (i) => {
+      if (o.tabs.some((x) => x[0] === 'squad')) { if (st.tab !== 'squad') { st.tab = 'squad'; renderTabs(); } handlePick({ k: 'L', i }); return; }
+      st.sel = i; if (o.tabs.some((x) => x[0] === 'form') && st.tab !== 'form' && st.tab !== 'sub') { st.tab = 'form'; renderTabs(); } renderBody(); board.redraw();
+    }, onChange });
+    leftWrap.append(board, fmRow);
+    // 布陣の行（2026-11-17：布陣は選ぶ形の1つのボタン。どれも高さ34px以上）。2026-11-28 型の保存（3つ）と役割の表示は外した
+    // 布陣を変える前の並びを1回分だけ覚えて「元に戻す」で戻す（選手ごとに位置を戻すので、交代のあとでも崩れない）
+    const snap = () => ({ formation: t.formation, by: Object.fromEntries(t.lineup.map((x) => [x.pid, { x: x.x, y: x.y }])) });
     const short11 = () => t.lineup.length < 11;
     const BTN = 'min-height:34px;font-size:11px;padding:2px 6px';
     function renderFm() {
-      const saved = store.get('forms', [null, null, null]);
       fmRow.replaceChildren(
-        h('button', { class: 'btn sm pri', style: BTN, disabled: short11(), why: '退場者がいるので、おまかせ編成は使えません', onclick: () => { st.undo = snap(); autoSquad(t); st.pick = null; st.msgs = ['おまかせで11人と役割を決めました（力とポジションの適性から）']; if (app.w) { render(); return; } onChange(); board.redraw(); } }, 'おまかせ編成'),
+        h('button', { class: 'btn sm pri', style: BTN, disabled: short11(), why: '退場者がいるので、おまかせ編成は使えません', onclick: () => { st.undo = snap(); autoSquad(t); st.pick = null; st.msgs = ['おまかせで11人を決めました（力とポジションの適性から）']; if (app.w) { render(); return; } onChange(); board.redraw(); } }, 'おまかせ編成'),
         h('button', { class: 'btn sm', style: BTN, disabled: short11(), why: '退場者がいるので、布陣の形は選べません（ボードで動かせます）', onclick: () => pickFormation() }, '布陣：' + (t.formation || 'カスタム') + ' ▾'),
-        h('button', { class: 'btn sm', style: BTN, disabled: short11(), why: '退場者がいるので、保存した型は呼び出せません', onclick: () => pickSlot() }, '型' + (saved.some(Boolean) ? '（' + saved.filter(Boolean).length + '）' : '') + ' ▾'),
-        h('button', { class: 'btn sm' + (st.showRole ? ' on' : ''), style: BTN, onclick: () => { st.showRole = !st.showRole; renderFm(); board.redraw(); } }, '役割'),
-        h('button', { class: 'btn sm', style: BTN, disabled: !st.undo, why: '戻せる変更がありません（布陣・型・おまかせを変えたあとに1回だけ戻せます）', onclick: () => { const u = st.undo; st.undo = null; t.lineup.forEach((x, i) => { const v = u.by[x.pid]; if (v) { x.x = v.x; x.y = v.y; x.role = v.role; x.duty = v.duty; } fixRole(t, i); }); t.formation = u.formation; st.msgs = ['布陣を元に戻しました']; board.redraw(); onChange(); } }, '元に戻す'),
+        h('button', { class: 'btn sm', style: BTN, disabled: !st.undo, why: '戻せる変更がありません（布陣・おまかせを変えたあとに1回だけ戻せます）', onclick: () => { const u = st.undo; st.undo = null; t.lineup.forEach((x, i) => { const v = u.by[x.pid]; if (v) { x.x = v.x; x.y = v.y; } fixRole(t, i); }); t.formation = u.formation; st.msgs = ['布陣を元に戻しました']; board.redraw(); onChange(); } }, '元に戻す'),
       );
-      saveRow.replaceChildren();
     }
     function pickFormation() {
       YA.pickModal('布陣を選ぶ', Object.keys(YA.FORMATIONS).map((n) => ({ label: n, on: t.formation === n, onclick: () => { st.undo = snap(); applyFormation(t, n); st.msgs = ['布陣を「' + n + '」にしました（「元に戻す」で戻せます）']; onChange(); board.redraw(); } })));
-    }
-    function pickSlot() {
-      YA.slotModal({
-        title: '布陣と役割の型',
-        filled: store.get('forms', [null, null, null]).map(Boolean),
-        onLoad: (k) => { const f2 = store.get('forms', [null, null, null])[k]; if (!f2) return; st.undo = snap(); f2.slots.forEach((x, i) => { if (!t.lineup[i]) return; t.lineup[i].x = x.x; t.lineup[i].y = x.y; if (x.role) { t.lineup[i].role = x.role; t.lineup[i].duty = x.duty; } fixRole(t, i); }); t.formation = 'カスタム'; st.msgs = ['型' + (k + 1) + 'を呼び出しました（「元に戻す」で戻せます）']; board.redraw(); onChange(); },
-        onSave: (k) => { const sv = store.get('forms', [null, null, null]); sv[k] = { slots: t.lineup.map((x) => ({ x: x.x, y: x.y, role: x.role, duty: x.duty })) }; store.set('forms', sv); st.msgs = ['型' + (k + 1) + 'に保存しました']; renderFm(); renderBody(); },
-      });
     }
 
     function renderTabs() {
@@ -615,92 +598,96 @@
       body.replaceChildren();
       const sl = t.lineup[st.sel];
       const p = t.players[sl.pid];
-      // 戦い方（型・相性・つまみ・攻める方向・クロス）。setPieces が真ならキッカーの欄も（試合中の「戦い方」）
+      // 戦い方の型と相性（2026-11-28 つまみ・攻める方向・クロスの種類は外した。型を選ぶと型の既定値）。setPieces が真ならキッカーの欄も（試合中の「戦い方」）
       function renderTactic(setPieces) {
-        body.append(h('div', { class: 'h' }, '戦い方の型'), h('div', { class: 'fm-row', style: 'margin:4px 0 6px' }, Object.keys(YA.TACTICS).map((n) => h('button', { class: 'btn sm' + (t.tactic.type === n ? ' on' : ''), onclick: () => { o.match ? o.match.setType(t, n) : (t.tactic = YA.withType(t.tactic, n)); onChange(); } }, n + ' ' + YA.tacticFitOf(t, n).mark))));
-        // つまみを動かして「カスタム」になっても、相性は元の型で見る（2026-11-17）
-        if (t.tactic.type === 'カスタム' && t.tactic.baseType) body.append(h('div', { class: 'note', style: 'margin:-2px 0 4px' }, `いまはカスタム（もとは「${t.tactic.baseType}」。相性はこの型で見ます）`));
-        {
-          const cur = YA.tacticFitOf(t, YA.tacType(t.tactic));
-          const pf = YA.TAC_PROFILE[YA.tacType(t.tactic)];
-          if (pf) {
-            const wk = cur.abs.slice().sort((x, y) => x[1] - y[1]).slice(0, 2).map((x) => `${x[0]}${x[1].toFixed(1)}`).join('・');
-            body.append(h('div', { class: 'insight', style: 'margin-bottom:4px;padding:5px 8px;font-size:11px;line-height:1.4' }, h('b', {}, `スタメンとの相性 ${cur.mark}`), `　${pf.why}。大事な能力：${pf.abs.join('・')}（先発で低いのは ${wk}）。練習するとこの能力が伸びやすくなります。`));
-          }
-        }
-        for (const [k, label, lo, hi] of YA.KNOBS) {
-          const inp = h('input', { type: 'range', min: 0, max: 100, value: Math.round(t.tactic[k] * 100) });
-          inp.addEventListener('input', () => { YA.setKnob(t.tactic, k, inp.value / 100); o.onChange && o.onChange(); });
-          inp.addEventListener('change', () => renderBody());
-          body.append(h('div', { class: 'knob' }, h('label', {}, label), h('span', { class: 'l' }, lo), inp, h('span', {}, hi)));
-        }
-        body.append(h('div', { class: 'h', style: 'margin-top:6px' }, '攻める方向'), h('div', { class: 'fm-row', style: 'margin-top:3px' }, [['左中心', -1], ['両サイド', 0], ['右中心', 1]].map(([n, v]) => h('button', { class: 'btn sm' + ((t.tactic.dir || 0) === v ? ' on' : ''), onclick: () => { t.tactic.dir = v; onChange(); } }, n))));
-        // クロスの種類・セットプレーのキッカー（決定38）
-        body.append(h('div', { class: 'h', style: 'margin-top:6px' }, 'クロスの種類'), h('div', { class: 'fm-row', style: 'margin-top:3px' }, [['', '標準'], ['high', '高い（長身が生きる）'], ['early', '早い（アーリー）'], ['low', '低い（ニアに合わせる）']].map(([k, n]) => h('button', { class: 'btn sm' + ((t.tactic.crossType || '') === k ? ' on' : ''), onclick: () => { t.tactic.crossType = k; onChange(); } }, n))));
-        const onPitch = t.lineup.map((x) => t.players[x.pid]);
-        const sel = (key, label) => h('div', { class: 'row', style: 'gap:6px;margin:3px 0' }, h('span', { style: 'width:78px;font-weight:800' }, label), (() => { const s2 = h('select', { style: 'flex:1;padding:5px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, h('option', { value: '' }, '自動（得意な選手）'), onPitch.map((p) => h('option', { value: p.id }, `${p.num} ${p.name}`))); s2.value = t.tactic[key] && onPitch.some((p) => p.id === t.tactic[key]) ? t.tactic[key] : ''; s2.addEventListener('change', () => { t.tactic[key] = s2.value || null; o.onChange && o.onChange(); }); return s2; })());
-        if (setPieces) body.append(h('div', { class: 'h', style: 'margin-top:6px' }, 'セットプレーのキッカー'), sel('fk', 'フリーキック'), sel('ck', 'コーナー'), sel('pk', 'PK'));
+        const cur0 = YA.tacType(t.tactic);
+        const setType = (n) => { o.match ? o.match.setType(t, n) : (t.tactic = YA.plainTactic(Object.assign({}, t.tactic, { type: n }))); onChange(); };
+        const cur = YA.tacticFitOf(t, cur0);
+        const pf = YA.TAC_PROFILE[cur0];
         const rep = t.tactRep != null ? t.tactRep : 1;
-        body.append(h('div', { class: 'note', style: 'margin-top:8px' }, `戦い方の浸透：${Math.round(rep * 100)}%。同じ戦い方を続けるほど、つまみどおりに動きます（変えると下がります）。守備のマークは「指示」で、相手の1人に付かせられます。`));
+        const wk = pf ? cur.abs.slice().sort((x, y) => x[1] - y[1]).slice(0, 2).map((x) => `${x[0]}${x[1].toFixed(1)}`).join('・') : '';
+        const why = pf ? `${pf.why}。大事な能力：${pf.abs.join('・')}（先発で低いのは ${wk}）` : '';
+        if (!setPieces) {
+          // 試合前：型は布陣と同じく1つのボタンから選ぶ（2026-11-28 スクロールを減らす。6つのボタンが2段になっていた）
+          body.append(h('div', { class: 'row tacrow', style: 'gap:6px;align-items:center;flex-wrap:wrap' }, h('b', { class: 'h', style: 'flex:none' }, '戦い方の型'),
+            h('button', { class: 'btn sm on', style: 'min-height:32px', onclick: () => YA.pickModal('戦い方の型を選ぶ（○◎は先発との相性）', Object.keys(YA.TACTICS).map((n) => ({ label: n + ' ' + YA.tacticFitOf(t, n).mark, on: cur0 === n, onclick: () => setType(n) }))) }, (cur0 || 'ポゼッション') + ' ▾'),
+            h('span', { class: 'chip trait' }, '相性 ' + cur.mark), h('span', { class: 'sub' }, `浸透 ${Math.round(rep * 100)}%`)));
+          if (why) body.append(h('div', { class: 'note', style: 'margin:2px 0 4px;color:var(--ink)' }, why));
+          return;
+        }
+        body.append(h('div', { class: 'h' }, '戦い方の型'), h('div', { class: 'fm-row tacrow', style: 'margin:3px 0 4px;flex-wrap:wrap' }, Object.keys(YA.TACTICS).map((n) => h('button', { class: 'btn sm' + (cur0 === n ? ' on' : ''), onclick: () => setType(n) }, n + ' ' + YA.tacticFitOf(t, n).mark))));
+        if (pf) body.append(h('div', { class: 'insight', style: 'margin-bottom:4px;padding:4px 8px;font-size:11px;line-height:1.4' }, h('b', {}, `先発との相性 ${cur.mark}`), '　' + why));
+        body.append(h('div', { class: 'h', style: 'margin-top:6px' }, 'セットプレーのキッカー'), kickSel('fk', 'フリーキック'), kickSel('ck', 'コーナー'), kickSel('pk', 'PK'));
+        body.append(h('div', { class: 'note', style: 'margin-top:4px' }, `戦い方の浸透 ${Math.round(rep * 100)}%（同じ戦い方を続けるほど型どおりに動く。変えると下がる）`));
       }
-      // セットプレー（2026-11-25 試合前の小タブ）：キッカーと PK 戦の順番
-      function renderSet() {
+      // キッカーの選択（先発から。空なら得意な子）
+      function kickSel(key, label) {
         const onPitch = t.lineup.map((x) => t.players[x.pid]);
-        const sel = (key, label) => h('div', { class: 'row', style: 'gap:6px;margin:3px 0' }, h('span', { style: 'width:78px;font-weight:800' }, label), (() => { const s2 = h('select', { style: 'flex:1;padding:5px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, h('option', { value: '' }, '自動（得意な選手）'), onPitch.map((p) => h('option', { value: p.id }, `${p.num} ${p.name}`))); s2.value = t.tactic[key] && onPitch.some((p) => p.id === t.tactic[key]) ? t.tactic[key] : ''; s2.addEventListener('change', () => { t.tactic[key] = s2.value || null; o.onChange && o.onChange(); }); return s2; })());
-        body.append(h('div', { class: 'h' }, 'セットプレーのキッカー'), sel('fk', 'フリーキック'), sel('ck', 'コーナー'), sel('pk', 'PK'));
+        const s2 = h('select', { style: 'flex:1;min-width:0;padding:4px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, h('option', { value: '' }, '自動（得意な選手）'), onPitch.map((p) => h('option', { value: p.id }, `${p.num} ${p.name}`)));
+        s2.value = t.tactic[key] && onPitch.some((p) => p.id === t.tactic[key]) ? t.tactic[key] : '';
+        s2.addEventListener('change', () => { t.tactic[key] = s2.value || null; o.onChange && o.onChange(); });
+        return h('div', { class: 'row', style: 'gap:6px;margin:3px 0' }, h('span', { style: 'width:74px;flex:none;font-weight:800' }, label), s2);
+      }
+      // 役割の担当（2026-11-28 「セットプレー」から改名）：キッカー3つ・キャプテンと副キャプテン・PK 戦の順番。左右2列でスクロールなしに
+      function renderSet() {
         const w = app.w;
+        const left = h('div', { style: 'flex:1;min-width:0' });
+        left.append(h('div', { class: 'h' }, 'セットプレーのキッカー'), kickSel('fk', 'フリーキック'), kickSel('ck', 'コーナー'), kickSel('pk', 'PK'));
+        if (w && YA.setCaptain) {
+          // キャプテンを決める（選手の画面のボタンからここへ移した）。候補は A の20人
+          const pool = t.lineup.map((x) => t.players[x.pid]).concat(t.bench.map((id) => t.players[id])).filter(Boolean);
+          const capSel = (key, label) => {
+            const other = key === 'captain' ? w.vice : w.captain;
+            const list = pool.filter((p) => p.id !== other || p.id === w[key]);
+            const curP = w[key] && w.players[w[key]];
+            if (curP && !list.some((p) => p.id === curP.id)) list.unshift(curP);
+            const s2 = h('select', { 'data-cap': key, style: 'flex:1;min-width:0;padding:4px;border:1px solid #b9c7de;border-radius:8px;font:inherit' }, curP ? null : h('option', { value: '', disabled: true }, '（まだ決めていない）'), list.map((p) => h('option', { value: p.id }, `${p.num} ${p.name}`)));
+            s2.value = curP ? curP.id : '';
+            s2.addEventListener('change', () => {
+              if (!s2.value || s2.value === w[key]) return;
+              st.msgs = [YA.setCaptain(w, s2.value, key === 'vice' ? 'vice' : 'captain')];
+              for (const q of Object.values(w.players)) { q.isCap = w.captain === q.id; q.isVice = w.vice === q.id; }
+              YA.saveWorld();
+              renderBody();
+            });
+            return h('div', { class: 'row', style: 'gap:6px;margin:3px 0' }, h('span', { style: 'width:74px;flex:none;font-weight:800' }, label), s2);
+          };
+          left.append(h('div', { class: 'h', style: 'margin-top:8px' }, 'キャプテン', h('span', { class: 'note', style: 'font-weight:400;margin-left:6px' }, '替えると前の子は少し落ち込む')), capSel('captain', 'キャプテン'), capSel('vice', '副キャプテン'));
+        }
+        const right = h('div', { style: 'flex:1;min-width:0' });
         if (w && YA.pkToggle) {
           const ord = (w.pkOrder || []).filter((id) => w.players[id]);
-          body.append(h('div', { class: 'h', style: 'margin-top:8px' }, `PK戦の順番（${ord.length}/5）`), h('div', { class: 'note' }, '大会の引き分けで PK 戦になったときに蹴る順番です。押すと入れる・外す（5人まで）。'));
-          body.append(h('div', { class: 'fm-row pkrow', style: 'margin-top:4px;flex-wrap:wrap' }, onPitch.concat(t.bench.map((id) => t.players[id]).filter(Boolean)).filter((p) => p.pos !== 'GK').map((p) => { const k = ord.indexOf(p.id); return h('button', { class: 'btn sm' + (k >= 0 ? ' on' : ''), onclick: () => { const r = YA.pkToggle(w, w.players[p.id] || p); st.msgs = [r.msg]; YA.saveWorld(); renderBody(); } }, (k >= 0 ? (k + 1) + '. ' : '') + p.num + ' ' + surname(p)); })));
+          const onPitch = t.lineup.map((x) => t.players[x.pid]);
+          right.append(h('div', { class: 'h' }, `PK戦の順番（${ord.length}/5）`), h('div', { class: 'note' }, '大会の引き分けの PK 戦で蹴る順。押すと入れる・外す'));
+          right.append(h('div', { class: 'pkrow', style: 'margin-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px' }, onPitch.concat(t.bench.map((id) => t.players[id])).filter(Boolean).filter((p) => p.pos !== 'GK').map((p) => { const k = ord.indexOf(p.id); return h('button', { class: 'btn sm' + (k >= 0 ? ' on' : ''), style: 'min-height:28px;padding:0 3px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', onclick:() => { const r = YA.pkToggle(w, w.players[p.id] || p); st.msgs = [r.msg]; YA.saveWorld(); renderBody(); } }, (k >= 0 ? (k + 1) + '. ' : '') + p.num + ' ' + surname(p)); })));
         }
+        body.append(h('div', { class: 'row setcols', style: 'gap:12px;align-items:flex-start' }, left, right));
       }
       if (st.tab === 'tactic') {
         renderTactic(true);
       } else if (st.tab === 'set') {
         renderSet();
       } else if (st.tab === 'squad') {
+        // 試合前の「戦術」（2026-11-28）：戦い方の型と相性・展開ごとの指示を上に小さく、続けて先発の入れ替え（布陣の形は左下）
+        renderTactic(false);
+        if (app.w && YA.condEl) body.append(YA.condEl(app.w));
+        body.append(h('div', { style: 'margin-top:6px;border-top:1px dashed var(--line);padding-top:6px' }));
         renderSquad();
-        // 試合前の「戦術」：左に選手（先発・ベンチ・控え外）、続けて戦い方とチームの指示（2026-11-25 FM 寄り）
-        if (o.combined) { body.append(h('div', { style: 'margin-top:8px;border-top:1px dashed var(--line);padding-top:6px' })); renderTactic(false); }
-      } else if (st.tab === 'role') {
+      } else if (st.tab === 'form') {
+        // 試合中の「布陣」（2026-11-28 役割の選択は外した。役割は得意な役割か位置の既定で自動）
         const p15 = YA.pos15OfSlot(sl, st.sel);
         body.append(h('div', { class: 'row', style: 'gap:6px;margin-bottom:4px' }, posChip(p), h('b', {}, `${p.num} ${p.name}`), h('span', { class: 'sub grow' }, `${p.height}cm ／ 自信 ${Math.round(p.conf)} ／ 利き足 ${p.foot === 'R' ? '右' : p.foot === 'L' ? '左' : '両'}`)), aptBlock(p));
-        body.append(h('div', { class: 'h', style: 'margin-top:8px' }, `いまの位置：${YA.POS_LABEL[p15]}（${YA.POS_NAME[p15]}）の役割`));
         const pen0 = YA.slotPenalty(p, p15);
-        if (p.main !== p15) body.append(h('div', { class: 'note', style: 'color:' + (pen0 > 0.06 ? '#b02020' : 'var(--sub)') }, `この選手の登録は${YA.POS_LABEL[p.main]}。${YA.POS_LABEL[p15]}の適性は${aptText(p, p15)}` + (pen0 > 0.06 ? 'で、力が出にくい配置です（慣れるまで時間がかかります）' : pen0 < -0.01 ? '。向いている配置で、少し力が出ます' : '。')));
-        // 任務（2段目）：選んだ役割で選べるものだけ押せる
-        const curRd = YA.ROLE_DEF[sl.role];
-        const dutyBox = h('div', { class: 'card', style: 'padding:6px 8px;margin:4px 0 6px;background:#f5f8fd' });
-        dutyBox.append(h('div', { class: 'row', style: 'gap:5px;flex-wrap:wrap' }, h('b', {}, '任務'), ['def', 'sup', 'att', 'stop', 'cover'].filter((k) => curRd.duties.indexOf(k) >= 0 || (k !== 'stop' && k !== 'cover')).map((k) => {
-          const allowed = curRd.duties.indexOf(k) >= 0;
-          return h('button', { class: 'btn sm' + (sl.duty === k ? ' on' : ''), disabled: !allowed, why: 'この役割では選べない任務です', onclick: () => { sl.duty = k; board.redraw(); onChange(); } }, YA.DUTY[k].label);
-        }), h('span', { class: 'grow' })), h('div', { class: 'note', style: 'margin-top:3px' }, (YA.DUTY[sl.duty] || YA.DUTY.sup).note + '。（深さ・戻り・場面の出やすさが変わります）'));
-        body.append(dutyBox);
-        body.append(h('div', { class: 'h' }, '役割'));
-        const roleGrid = h('div', { class: 'rolegrid' });
-        body.append(roleGrid);
-        for (const r of YA.ROLES15[p15]) {
-          const save = sl.role;
-          const saveD = sl.duty;
-          sl.role = r;
-          const rdr = YA.ROLE_DEF[r];
-          if (!sl.duty || rdr.duties.indexOf(sl.duty) < 0) sl.duty = YA.defaultDuty(r);
-          const fit = YA.Match.prototype.roleFit.call(null, t, st.sel);
-          sl.role = save;
-          sl.duty = saveD;
-          const rd = rdr;
-          roleGrid.append(h('button', { class: 'rolecard' + (save === r ? ' on' : ''), onclick: () => { if (sl.role !== r) YA.setRole(sl, st.sel, r); board.redraw(); onChange(); } },
-            h('div', { class: 'grow' }, h('b', {}, r), h('div', {}, h('span', { class: 'd' }, rd.note)), h('div', {}, h('span', { class: 'd' }, '任務：' + rd.duties.map((k) => YA.DUTY[k].label).join('・') + ' ／ 合う特性：' + rd.traits.slice(0, 3).join('・')))),
-            fit > 0 ? h('span', { class: 'fit good' }, 'ハマる') : fit < 0 ? h('span', { class: 'fit bad' }, '合わない') : null));
-        }
-        body.append(h('div', { class: 'note', style: 'margin-top:5px' }, '役割が特性や能力と合うと力が出て、合わない役割を続けると不満が出ます。役割をこなすうちに、戦術の理解が伸びます。'));
-        body.append(h('div', { style: 'margin-top:8px;border-top:1px dashed var(--line);padding-top:6px' }, playerCard(t, p)));
+        body.append(h('div', { class: 'note', style: 'margin-top:4px;color:' + (pen0 > 0.06 ? '#b02020' : 'var(--sub)') }, `いまの位置：${YA.POS_LABEL[p15]}（${YA.POS_NAME[p15]}）` + (p.main !== p15 ? `。登録は${YA.POS_LABEL[p.main]}、${YA.POS_LABEL[p15]}の適性は${aptText(p, p15)}` + (pen0 > 0.06 ? 'で、力が出にくい配置です' : pen0 < -0.01 ? '。向いている配置で、少し力が出ます' : '') : '') + `。役割は「${sl.role}」（得意な役割か位置の既定で自動）`));
+        const off = offPos(t);
+        if (off.length) body.append(h('div', { class: 'note', style: 'color:#b02020;margin-top:2px' }, '適性の合っていない先発：' + off.map((x) => `${x.p.num} ${surname(x.p)}（${YA.POS_LABEL[x.p15]}${YA.aptLabel(x.p.apt[x.p15])}）`).join('、')));
+        body.append(h('div', { class: 'note', style: 'margin-top:2px' }, 'ボードの子をドラッグで動かすと位置が変わります。形は左下の「布陣」から。'));
+        body.append(h('div', { style: 'margin-top:6px;border-top:1px dashed var(--line);padding-top:6px' }, playerCard(t, p)));
       } else if (st.tab === 'sub') {
         const m = o.match;
         const left = 5 - t.subsUsed;
         const win = 3 - t.windowsUsed + (t._winOpen ? 1 : 0);
-        body.append(h('div', { class: 'row' }, h('div', { class: 'h grow' }, `交代  あと${left}人 / 機会あと${m && m.isHalf() ? '（ハーフタイムは数えない）' : win + '回'}`), h('button', { class: 'btn pri sm', disabled: !(st.subOut && st.subIn), why: '下げる子と入れる子を、両方選んでください', onclick: () => { const r = m.substitute(t, st.subOut, st.subIn); if (!r.ok) st.msgs = [r.msg]; else { st.msgs = ['交代しました']; st.subOut = st.subIn = null; board.redraw(); o.onChange && o.onChange(); } renderTabs(); renderBody(); } }, '交代する')));
+        body.append(h('div', { class: 'row' }, h('div', { class: 'h grow' }, `交代  あと${left}人 / 機会あと${m && m.isHalf() ? '（ハーフタイムは数えない）' : win + '回'}`), h('button', { class: 'btn pri sm', disabled: !(st.subOut && st.subIn), why: '下げる子と入れる子を、両方選んでください', onclick: () => { const inId = st.subIn; const r = m.substitute(t, st.subOut, st.subIn); if (!r.ok) st.msgs = [r.msg]; else { const si = t.lineup.findIndex((x) => x.pid === inId); if (si >= 0) fixRole(t, si); st.msgs = ['交代しました']; st.subOut = st.subIn = null; board.redraw(); o.onChange && o.onChange(); } renderTabs(); renderBody(); } }, '交代する')));
         const cols = h('div', { class: 'row', style: 'align-items:flex-start;gap:8px;margin-top:6px' });
         const lo = h('div', { class: 'grow plist' }, h('div', { class: 'note' }, '下げる選手（ピッチ）'));
         t.lineup.forEach((x, i) => {
@@ -727,55 +714,51 @@
         body.append(cols);
         const sel = st.subIn ? t.players[st.subIn] : null;
         if (sel) body.append(h('div', { style: 'margin-top:6px;border-top:1px dashed var(--line);padding-top:6px' }, playerCard(t, sel)));
-      } else if (st.tab === 'instr') {
+      } else if (st.tab === 'talk') {
+        // 指示・声かけ（2026-11-28 「指示」と「声かけ」を1つに）：相手を1つ選んで、声かけ（全体か1人）と1人への指示
         const m = o.match;
-        const on = t.lineup.map((x, i) => ({ p: t.players[x.pid], i }));
-        body.append(h('div', { class: 'h' }, '1人への指示'), h('div', { class: 'note' }, '選手を選んで指示します。頑固な子やマイペースな子は聞き流すことがあります。'));
-        const tgt = st.instrTarget || on[8].p.id;
-        body.append(h('div', { class: 'fm-row', style: 'margin:5px 0' }, on.map(({ p: q }) => h('button', { class: 'btn sm' + (tgt === q.id ? ' on' : ''), onclick: () => { st.instrTarget = q.id; renderBody(); } }, q.num + ' ' + surname(q)))));
-        const q = t.players[tgt];
-        const cur = t.instr[tgt];
-        body.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, h('b', {}, `${q.num} ${q.name}`), h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap;margin-top:2px' }, persChips(q, false))), cur ? h('span', { class: 'chip instr' }, '指示中：' + (cur.dribble ? '仕掛けろ' : cur.back ? '下がって守れ' : cur.shoot ? 'シュートを打て' : cur.mark ? '付け' : '')) : null));
-        const give = (k, target) => { const r = m.instruct(t, tgt, k, target); st.msgs.push(r.msg); renderBody(); };
-        body.append(h('div', { class: 'fm-row', style: 'margin-top:6px' }, [['dribble', '仕掛けろ'], ['back', '下がって守れ'], ['shoot', 'シュートを打て'], ['clear', '指示を外す']].map(([k, n]) => h('button', { class: 'btn', onclick: () => give(k) }, n))));
-        body.append(h('div', { class: 'note', style: 'margin-top:8px' }, '相手の1人に付かせる'));
+        const on = t.lineup.map((x) => t.players[x.pid]);
+        if (st.talkTarget !== 'team' && !on.some((q) => q.id === st.talkTarget)) st.talkTarget = 'team';
+        const tg = st.talkTarget;
+        body.append(h('div', { class: 'fm-row', style: 'margin:0 0 4px;flex-wrap:wrap' }, h('button', { class: 'btn sm' + (tg === 'team' ? ' on' : ''), onclick: () => { st.talkTarget = 'team'; renderBody(); } }, 'チーム全体'), on.map((q) => h('button', { class: 'btn sm' + (tg === q.id ? ' on' : ''), onclick: () => { st.talkTarget = q.id; renderBody(); } }, q.num + ' ' + surname(q)))));
+        const q = tg === 'team' ? null : t.players[tg];
+        const cur = q ? t.instr[q.id] : null;
+        if (q) body.append(h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('b', {}, `${q.num} ${q.name}`), persChips(q, false), h('span', { class: 'sub' }, `自信 ${Math.round(q.conf)}`), cur ? h('span', { class: 'chip instr' }, '指示中：' + (cur.dribble ? '仕掛けろ' : cur.back ? '下がって守れ' : cur.shoot ? 'シュートを打て' : cur.mark ? '付け' : '')) : null));
+        const say = (k) => { const r = m.shout(t, q ? q.id : null, k); st.msgs.push(r.msg); o.onChange && o.onChange(); renderBody(); };
+        const give = (k, target) => { const r = m.instruct(t, q.id, k, target); st.msgs.push(r.msg); renderBody(); };
+        const noOne = '指示は1人に出します。上で選手を選んでください';
+        body.append(h('div', { class: 'row', style: 'gap:6px;margin-top:6px;align-items:center;flex-wrap:wrap' }, h('b', { style: 'width:52px;flex:none' }, '声かけ'), [['fire', '激励'], ['calm', '落ち着け'], ['praise', '褒める'], ['scold', '叱る']].map(([k, n]) => h('button', { class: 'btn sm', onclick: () => say(k) }, n))));
+        body.append(h('div', { class: 'row', style: 'gap:6px;margin-top:4px;align-items:center;flex-wrap:wrap' }, h('b', { style: 'width:52px;flex:none' }, '指示'), [['dribble', '仕掛けろ'], ['back', '下がって守れ'], ['shoot', 'シュートを打て'], ['clear', '指示を外す']].map(([k, n]) => h('button', { class: 'btn sm', disabled: !q, why: noOne, onclick: () => give(k) }, n))));
         const opp = m.other(t);
-        body.append(h('div', { class: 'fm-row', style: 'margin-top:3px' }, opp.lineup.slice(1).map((x) => { const z = opp.players[x.pid]; return h('button', { class: 'btn sm', onclick: () => give('mark', z.id) }, z.num + ' ' + surname(z)); })));
-        body.append(msgBox());
-      } else if (st.tab === 'shout') {
-        const m = o.match;
-        body.append(h('div', { class: 'h' }, '声かけ'), h('div', { class: 'note' }, '性格しだいで調子や自信が上がったり下がったりします。同じ相手には8分あけます。'));
-        const tg = st.shoutTarget;
-        body.append(h('div', { class: 'fm-row', style: 'margin:5px 0' }, h('button', { class: 'btn sm' + (tg === 'team' ? ' on' : ''), onclick: () => { st.shoutTarget = 'team'; renderBody(); } }, 'チーム全体'), t.lineup.map((x) => { const q = t.players[x.pid]; return h('button', { class: 'btn sm' + (tg === q.id ? ' on' : ''), onclick: () => { st.shoutTarget = q.id; renderBody(); } }, q.num + ' ' + surname(q)); })));
-        if (tg !== 'team') { const q = t.players[tg]; body.append(h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('b', {}, q.name), persChips(q, false), h('span', { class: 'sub' }, `自信 ${Math.round(q.conf)}`))); }
-        const say = (k) => { const r = m.shout(t, tg === 'team' ? null : tg, k); st.msgs.push(r.msg); o.onChange && o.onChange(); renderBody(); };
-        body.append(h('div', { class: 'fm-row', style: 'margin-top:6px' }, [['fire', '激励'], ['calm', '落ち着け'], ['praise', '褒める'], ['scold', '叱る']].map(([k, n]) => h('button', { class: 'btn', onclick: () => say(k) }, n))));
+        body.append(h('div', { class: 'row', style: 'gap:4px;margin-top:4px;align-items:center;flex-wrap:wrap' }, h('b', { style: 'width:52px;flex:none;font-size:11px' }, '付かせる'), opp.lineup.slice(1).map((x) => { const z = opp.players[x.pid]; return h('button', { class: 'btn sm', disabled: !q, why: noOne, onclick: () => give('mark', z.id) }, z.num + ' ' + surname(z)); })));
+        body.append(h('div', { class: 'note', style: 'margin-top:4px' }, '声かけは性格しだいで調子や自信が上下します（同じ相手には8分あける）。頑固な子やマイペースな子は指示を聞き流すことがあります。'));
         body.append(msgBox());
       } else if (st.tab === 'opp') {
+        // 相手の説明は上の帯に出ているので、ここは分析だけ（2026-11-28 スクロールを減らす）
         body.append(h('div', { class: 'h' }, '相手の分析'));
         const oo = o.opp;
-        body.append(h('div', { class: 'note', style: 'margin:3px 0 6px' }, oo.desc));
         const ot = o.oppTeam;
         const lvl = app.w && YA.analysisLevel ? YA.analysisLevel(app.w) : 2;
         const lines = app.w && YA.analysis ? YA.analysis(app.w, ot, oo) : [`型：${ot.tactic.type} / 布陣：${ot.formation}`];
-        body.append(h('div', { class: 'plist' }, lines.map((l) => h('div', { class: 'insight', style: 'margin-bottom:3px' }, l))));
+        body.append(h('div', { class: 'plist' }, lines.map((l) => h('div', { class: 'insight', style: 'margin-bottom:2px;padding:3px 8px;font-size:11.5px;line-height:1.35' }, l))));
         // 相手の先発：位置・力・特性（2026-11-16 名前の一覧だけだった）。分析の段階で見える量が変わる：1＝位置、2＝力の目安と特性、3＝力の数字。要注意の子に印
         const keyIds = new Set(ot.lineup.slice(1).map((x) => ot.players[x.pid]).sort((a2, b2) => YA.ovr(b2) - YA.ovr(a2)).slice(0, lvl >= 2 ? 3 : lvl >= 1 ? 1 : 0).map((q) => q.id));
         body.append(h('div', { class: 'note', style: 'margin-top:6px' }, lvl >= 3 ? '先発（分析担当が詳しく調べた）' : lvl >= 2 ? '先発（力は目安）' : lvl >= 1 ? '先発（位置まで。分析の担当が育つと力と特性も見える）' : '先発（分析の担当がいないので、名前だけ）'));
-        body.append(h('div', { class: 'plist', style: 'margin-top:2px' }, ot.lineup.map((x, i) => {
+        // 2026-11-28 スクロールを減らす：先発は2列に
+        body.append(h('div', { class: 'plist', style: 'margin-top:2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px' }, ot.lineup.map((x, i) => {
           const q = ot.players[x.pid];
           const p15 = YA.pos15OfSlot(x, i);
           const r = YA.rating(q);
           const rTxt = lvl >= 3 ? String(r) : lvl >= 2 ? `${Math.floor(r / 10) * 10}台` : '';
-          return h('div', { class: 'pitem', style: 'cursor:default;gap:5px' + (keyIds.has(q.id) ? ';background:#fff4e5;border-color:#f0a020' : '') },
+          return h('div', { class: 'pitem', style: 'cursor:default;gap:4px;min-width:0' + (keyIds.has(q.id) ? ';background:#fff4e5;border-color:#f0a020' : ''), tip: lvl >= 2 ? q.name + '：' + q.traits.join('・') : q.name },
             lvl >= 1 ? posChip({ pos: YA.posOfSlot(x, i), main: p15 }) : null,
-            h('span', { class: 'num' }, q.num), h('span', { class: 'nm', style: 'flex:none' }, q.name),
+            h('span', { class: 'num' }, q.num), h('span', { class: 'nm', style: 'flex:none' }, surname(q)),
             keyIds.has(q.id) ? h('span', { class: 'fit bad', style: 'flex:none' }, '要注意') : null,
-            h('span', { class: 'sub grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, lvl >= 2 ? q.traits.join('・') : ''),
-            rTxt ? h('b', { style: 'flex:none;width:44px;text-align:right' }, rTxt) : null);
+            h('span', { class: 'sub grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px' }, lvl >= 2 ? q.traits.join('・') : ''),
+            rTxt ? h('b', { style: 'flex:none;width:34px;text-align:right' }, rTxt) : null);
         })));
       }
-      if (st.tab !== 'instr' && st.tab !== 'shout' && st.msgs.length) body.append(msgBox());
+      if (st.tab !== 'talk' && st.msgs.length) body.append(msgBox());
     }
     // ---------- 編成（FM風）：ピッチの先発・ベンチ・控え外を、タップで入れ替える ----------
     const slotIsGK = (i) => YA.pos15OfSlot(t.lineup[i], i) === 'GK';
@@ -900,11 +883,10 @@
       const top = h('div', { class: 'card', style: 'padding:5px 8px;margin-bottom:5px;background:#f5f8fd' });
       if (pp) {
         const sl2 = pk.k === 'L' ? t.lineup[pk.i] : null;
-        top.append(h('div', { class: 'row', style: 'gap:6px' }, posChip(pp), h('b', {}, `${pp.num} ${pp.name}`), gtag(pp), h('span', { class: 'sub' }, `能力${YA.rating(pp)}／疲れ${Math.round(pp.fat || 0)}`), sl2 ? h('span', { class: 'chip trait' }, `${sl2.role}・${(YA.DUTY[sl2.duty] || YA.DUTY.sup).label}`) : null, h('span', { class: 'grow' }),
-          sl2 ? h('button', { class: 'btn sm', onclick: () => { st.sel = pk.i; st.tab = 'role'; renderTabs(); renderBody(); } }, '役割・任務') : null,
-          h('button', { class: 'btn sm', onclick: () => { st.pick = null; renderBody(); board.redraw(); } }, '解除')));
+        top.append(h('div', { class: 'row', style: 'gap:6px' }, posChip(pp), h('b', {}, `${pp.num} ${pp.name}`), gtag(pp), h('span', { class: 'sub' }, `能力${YA.rating(pp)}／疲れ${Math.round(pp.fat || 0)}`), sl2 ? h('span', { class: 'sub' }, '位置 ' + YA.POS_LABEL[YA.pos15OfSlot(sl2, pk.i)] + ' ' + YA.aptLabel(pp.apt ? pp.apt[YA.pos15OfSlot(sl2, pk.i)] : 17)) : null, h('span', { class: 'grow' }),
+          h('button',{ class: 'btn sm', onclick: () => { st.pick = null; renderBody(); board.redraw(); } }, '解除')));
         top.append(h('div', { class: 'note', style: 'margin-top:2px' }, '入れ替える相手（ピッチの選手・ベンチ・控え外）をタップ'));
-      } else top.append(h('div', { class: 'note' }, 'ピッチの先発・ベンチ・控え外の選手を1人タップ → 入れ替える相手をタップ。迷ったら左下の「おまかせ編成」。'));
+      } else top.append(h('div', { class: 'note' }, '1人タップ → 入れ替える相手をタップ（ピッチ・ベンチ・控え外）。迷ったら「おまかせ編成」。'));
       const off = offPos(t);
       if (off.length) top.append(h('div', { class: 'note', style: 'color:#b02020;margin-top:2px' }, '適性の合っていない先発：' + off.map((x) => `${x.p.num} ${surname(x.p)}（${YA.POS_LABEL[x.p15]}${YA.aptLabel(x.p.apt[x.p15])}・本職${YA.POS_LABEL[x.p.main]}）`).join('、')));
       if (st.msgs.length) top.append(h('div', { class: 'note', style: 'color:var(--ink);margin-top:2px' }, st.msgs[st.msgs.length - 1]));
@@ -920,10 +902,14 @@
         const inSq = new Set(t.lineup.map((s2) => s2.pid).concat(t.bench));
         const rest = Object.values(app.w.players).filter((p) => !inSq.has(p.id)).sort((a, b) => (a.team === 'A' ? 0 : 1) - (b.team === 'A' ? 0 : 1) || YA.ovr(b) - YA.ovr(a));
         st.resF = st.resF || 'all';
-        body.append(h('div', { class: 'row', style: 'margin-top:6px;gap:5px' }, h('div', { class: 'h grow' }, `控え外（${rest.length}人）`), ...[['all', '全員'], ['A', 'A'], ['B', 'B']].map(([k, n]) => h('button', { class: 'btn sm' + (st.resF === k ? ' on' : ''), onclick: () => { st.resF = k; renderBody(); } }, n))));
-        const shown = rest.filter((p) => st.resF === 'all' || p.team === st.resF);
-        body.append(h('div', { class: 'sqgrid' }, shown.map((p) => cell(p, { k: 'R', id: p.id }, p15))));
-        body.append(h('div', { class: 'note', style: 'margin-top:3px' }, 'Bの選手を入れると、入れ替わった選手はBチームに回ります。'));
+        // 控え外は入れ替える子を選んでいるときか「見る」を押したときだけ開く（2026-11-28 スクロールを減らす）
+        const open = !!(st.resOpen || pk);
+        body.append(h('div', { class: 'row', style: 'margin-top:6px;gap:5px' }, h('div', { class: 'h grow' }, `控え外（${rest.length}人）`), ...(open ? [['all', '全員'], ['A', 'A'], ['B', 'B']].map(([k, n]) => h('button', { class: 'btn sm' + (st.resF === k ? ' on' : ''), onclick: () => { st.resF = k; renderBody(); } }, n)) : []), pk ? null : h('button', { class: 'btn sm', onclick: () => { st.resOpen = !st.resOpen; renderBody(); } }, open ? '閉じる' : '見る ▾')));
+        if (open) {
+          const shown = rest.filter((p) => st.resF === 'all' || p.team === st.resF);
+          body.append(h('div', { class: 'sqgrid' }, shown.map((p) => cell(p, { k: 'R', id: p.id }, p15))));
+          body.append(h('div', { class: 'note', style: 'margin-top:3px' }, 'Bの選手を入れると、入れ替わった選手はBチームに回ります。'));
+        }
       }
     }
     renderTabs();
@@ -1033,21 +1019,20 @@
   function viewPre(main) {
     const t = newOurs();
     const w = app.w;
-    const sched = !!(w && w.phase === 'match' && !app.free);
-    const opp = sched ? YA.opponentOf(w) : YA.OPPONENTS[app.opp];
-    const oppTeam = YA.makeOpponent(opp, sched ? w.seed + w.week * 7 + w.year : app.seed * 3 + app.opp);
+    // 2026-11-28 フリー対戦はなくした：試合ができるのは今週の試合だけ。試合のない週・試合のあとは布陣と戦い方を整えるだけ
+    const sched = !!(w && w.phase === 'match');
+    const opp = sched ? YA.opponentOf(w) : null;
+    const oppTeam = sched ? YA.makeOpponent(opp, w.seed + w.week * 7 + w.year) : null;
     const wrap = h('div', { class: 'pre' });
     const top = h('div', { class: 'pre-top' });
+    const noWhy = !w ? '試合はありません' : w.phase === 'after' ? '今週の試合は終わりました。次の週へ進めてください' : w.phase === 'event' ? '先に今週の出来事を片付けてください' : '今週の試合はまだです（ホームで「この週で行く」を押すと試合になります）';
     if (sched) {
-      const cal = YA.calendar(w.week);
-      top.append(h('div', { class: 'opp on', style: 'cursor:default' }, h('b', { style: 'display:flex;align-items:center;gap:5px' }, YA.emblemEl(app.w, opp.name, 20) || h('span', { class: 'sw', style: 'background:' + opp.color }), `${opp.kindLabel || ''}  ${opp.home ? 'ホーム' : 'アウェイ'}  vs ${opp.name}`), h('span', {}, opp.desc + '（フリー対戦に切り替えると成績に残りません）')));
-      top.append(h('button', { class: 'btn sm', style: 'align-self:center', onclick: () => { app.free = true; render(); } }, 'フリー対戦'));
-    } else if (app.free && w && w.phase === 'match') top.append(h('button', { class: 'btn sm', style: 'align-self:center', onclick: () => { app.free = false; render(); } }, '今週の試合へ戻る'));
-    if (!sched) YA.OPPONENTS.forEach((o2, i) => top.append(h('button', { class: 'opp' + (i === app.opp ? ' on' : ''), onclick: () => { persistTeam(t); app.opp = i; render(); } }, h('b', {}, h('span', { class: 'sw', style: 'background:' + o2.color }), o2.name), h('span', {}, o2.desc))));
+      top.append(h('div', { class: 'opp on', style: 'cursor:default;min-width:0' }, h('b', { style: 'display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis' }, YA.emblemEl(app.w, opp.name, 20) || h('span', { class: 'sw', style: 'background:' + opp.color }), `${opp.kindLabel || ''}  ${opp.home ? 'ホーム' : 'アウェイ'}  vs ${opp.name}`), h('span', {}, opp.desc)));
+    } else top.append(h('div', { class: 'opp on', style: 'cursor:default;min-width:0' }, h('b', {}, '今週の試合はありません'), h('span', {}, noWhy + '。布陣と戦い方はここで整えておけます。')));
     const kick = h('div', { class: 'kick' },
-      h('button', { class: 'btn pri', style: 'flex:1;font-size:14px', onclick: () => { persistTeam(t); startMatch(t, oppTeam, opp, sched); } }, 'キックオフ'),
+      h('button', { class: 'btn pri', style: 'flex:1;font-size:14px', disabled: !sched, why: noWhy, onclick: () => { persistTeam(t); startMatch(t, oppTeam, opp, sched); } }, 'キックオフ'),
       // 見ずに結果まで進める。試合中の「結果まで」と名前をそろえ、確かめてから進める（2026-11-17）
-      h('button', { class: 'btn sm', style: 'margin-left:10px', onclick: () => { persistTeam(t); YA.confirmBox('試合を見ずに、結果まで進めますか？（交代・指示はできません）', () => simulateAll(t, oppTeam, opp, sched), { yes: '結果まで進める', skip: 'skipmatch' }); } }, '結果まで'));
+      h('button', { class: 'btn sm', style: 'margin-left:10px', disabled: !sched, why: noWhy, onclick: () => { persistTeam(t); YA.confirmBox('試合を見ずに、結果まで進めますか？（交代・指示はできません）', () => simulateAll(t, oppTeam, opp, sched), { yes: '結果まで進める', skip: 'skipmatch' }); } }, '結果まで'));
     top.append(kick);
     // A／B の切り替え（2026-11-25：「ほか」にあった Bチームの指揮をここへ）
     if (w && YA.bBlock) top.prepend(h('div', { class: 'row abtog', style: 'gap:3px;align-self:center;flex:none' }, h('button', { class: 'btn sm' + (!app.preB ? ' on' : ''), onclick: () => { app.preB = false; render(); } }, 'Aチーム'), h('button', { class: 'btn sm' + (app.preB ? ' on' : ''), onclick: () => { app.preB = true; render(); } }, 'Bチーム')));
@@ -1058,8 +1043,9 @@
       main.append(wrap);
       return;
     }
-    // 2026-11-25 FM 寄り：戦術（選手と戦い方）・選手の指示（役割と任務）・セットプレー・相手
-    const panel = tacticPanel(t, { combined: true, tabs: [['squad', '戦術'], ['role', '選手の指示'], ['set', 'セットプレー'], ['opp', '相手']], opp, oppTeam, onChange: () => { persistTeam(t); }, state: preState || {} });
+    // 2026-11-28 機能の整理：戦術（戦い方の型と相性・展開ごとの指示・先発の入れ替え。布陣の形は左下）・役割の担当（キッカー・キャプテン・PK 戦）・相手。
+    // 選手の指示（役割と任務）の小タブはなくした（役割は自動）。相手は今週の試合があるときだけ
+    const panel = tacticPanel(t, { tabs: [['squad', '戦術'], ['set', '役割の担当']].concat(sched ? [['opp', '相手']] : []), opp, oppTeam, onChange: () => { persistTeam(t); }, state: preState || {} });
     preState = panel.state;
     wrap.append(top, panel);
     main.append(wrap);
@@ -1128,7 +1114,10 @@
     const skipNow = () => { cleanupPlay(); let e; let g = 0; while (!m.finished && g++ < 5000) { const ev = m.step(); if (ev.type === 'full') e = ev; } finishMatch(m, e); app.view = 'result'; render(); };
     const skipBtn = h('button', { class: 'btn sm', style: 'min-height:34px;white-space:nowrap', onclick: () => { if (!play) return; const was = play.paused; play.paused = true; YA.confirmBox('残りを見ずに、結果まで進めますか？（交代・指示はできません）', skipNow, { yes: '結果まで進める', skip: 'skipmatch', no: () => { if (play) play.paused = was; } }); } }, '結果まで');
     const speeds = h('div', { class: 'speeds' });
-    const top = h('div', { class: 'topbar' }, h('div', { class: 'scoreboard' }, YA.emblemEl(app.w, m.home.name, 18), h('span', { class: 'tn' }, m.home.short), scoreHome, h('span', { style: 'color:#8fa3c4' }, '-'), scoreAway, h('span', { class: 'tn' }, m.away.short), YA.emblemEl(app.w, m.away.name, 18)), clock, skipBtn, h('div', { class: 'grow' }), speeds, autoBtn, stopBtn);
+    // 上の帯の名前は短く切る（2026-11-28 相手の名前が長いと、右端の「止める」が 844px の画面の外に切れていた）
+    const tnEl = (s) => h('span', { class: 'tn', style: 'max-width:62px;flex:none' }, YA.clipName(s, 5));
+    const top = h('div', { class: 'topbar', style: 'min-width:0' }, h('div', { class: 'scoreboard', style: 'flex:none' }, YA.emblemEl(app.w, m.home.name, 18), tnEl(m.home.short), scoreHome, h('span', { style: 'color:#8fa3c4' }, '-'), scoreAway, tnEl(m.away.short), YA.emblemEl(app.w, m.away.name, 18)), clock, skipBtn, h('div', { class: 'grow', style: 'min-width:0' }), speeds, autoBtn, stopBtn);
+    stopBtn.style.flex = 'none';
     const stage = h('div', { class: 'stage' });
     const cv = h('canvas', {});
     const sceneHead = h('div', { class: 'scene-head' });
@@ -1265,7 +1254,7 @@
       const close = () => { m.closeWindow(m.home); sheet.remove(); S.sheet = null; S.paused = false; S.stopWait = false; stopBtn.textContent = '止める'; stopBtn.disabled = false; };
       const subChip = h('span', { class: 'chip gray' }, `交代 あと${5 - m.home.subsUsed}人`);
       const head = h('div', { class: 'sheet-top' }, h('div', { class: 'reason' }, `${m.minLabel()}'  ${titles[reason] || ''}   ${m.score.home} - ${m.score.away}`), subChip, h('button', { class: 'btn pri', style: 'min-width:92px', onclick: close }, '再開'));
-      const panel = tacticPanel(m.home, { sheet: true, match: m, tabs: [['sub', '交代'], ['role', '布陣・役割'], ['tactic', '戦い方'], ['instr', '指示'], ['shout', '声かけ']], onChange: () => { upd(); subChip.textContent = `交代 あと${5 - m.home.subsUsed}人`; if (!textMode) S.R.base = S.R.basePositions(); }, state: S.panelState });
+      const panel = tacticPanel(m.home, { sheet: true, match: m, tabs: [['sub', '交代'], ['form', '布陣'], ['tactic', '戦い方'], ['talk', '指示・声かけ']], onChange: () => { upd(); subChip.textContent = `交代 あと${5 - m.home.subsUsed}人`; if (!textMode) S.R.base = S.R.basePositions(); }, state: S.panelState });
       S.panelState = panel.state;
       panelBox.append(panel);
       panel.style.cssText = 'flex:1;min-height:0';
@@ -1451,20 +1440,21 @@
     const win = summary.score.home > summary.score.away;
     const draw = summary.score.home === summary.score.away;
     wrap.append(
-      h('div', { class: 'res-top' }, h('div', { class: 'res-score' }, YA.emblemEl(app.w, m.home.name, 24), h('span', {}, m.home.short), h('b', {}, `${summary.score.home} - ${summary.score.away}`), h('span', {}, m.away.short), YA.emblemEl(app.w, m.away.name, 24)), h('div', { class: 'h grow', style: 'font-size:15px' }, win ? '勝利' : draw ? '引き分け' : '敗戦'), m.scheduled ? h('button', { class: 'btn pri', style: 'min-width:110px', onclick: () => { app.view = 'pre'; preState = null; app.tab = 'home'; render(); } }, 'ホームへ（次の週へ）') : h('button', { class: 'btn', onclick: () => { app.view = 'pre'; preState = null; render(); } }, '戦術を直す'), m.scheduled ? null : h('button', { class: 'btn pri', onclick: () => { const t = newOurs(); startMatch(t, YA.makeOpponent(YA.OPPONENTS[app.opp], app.seed * 3 + app.opp + 1), YA.OPPONENTS[app.opp], false); } }, '同じ設定でもう一度')),
+      h('div', { class: 'res-top' }, h('div', { class: 'res-score' }, YA.emblemEl(app.w, m.home.name, 24), h('span', {}, m.home.short), h('b', {}, `${summary.score.home} - ${summary.score.away}`), h('span', {}, m.away.short), YA.emblemEl(app.w, m.away.name, 24)), h('div', { class: 'h grow', style: 'font-size:15px' }, win ? '勝利' : draw ? '引き分け' : '敗戦'), m.scheduled ? h('button', { class: 'btn pri', style: 'min-width:110px', onclick: () => { app.view = 'pre'; preState = null; app.tab = 'home'; render(); } }, 'ホームへ（次の週へ）') : h('button', { class: 'btn', onclick: () => { app.view = 'pre'; preState = null; render(); } }, '試合前の画面へ')),
     );
     const NB = YA.matchNumbers ? YA.matchNumbers(m) : null;
     const hasExp = !!(m.scheduled && app.w);
     // 段4（2026-11-27）：A の公式戦のあとは、最初のページをスポーツ新聞の一面に（paper.js）。数字は次のページから
     const paper = YA.paperOfMatch ? YA.paperOfMatch(app.w, m) : null;
-    const RT = (paper ? [['np', '新聞']] : []).concat([['ov', '概要'], ['pl', '選手'], ['tm', 'チーム'], ['fl', '流れ']]);
+    // 2026-11-28 「チーム」と「流れ」を1つ「チームと流れ」に（左に数字の比較・右に見どころと実況）
+    const RT = (paper ? [['np', '新聞']] : []).concat([['ov', '概要'], ['pl', '選手'], ['tf', 'チームと流れ']]);
     if (app._rtFor !== m) { app._rtFor = m; app.rt = RT[0][0]; } // 新しい試合の結果は最初のページから
     app.rt = RT.some((x) => x[0] === app.rt) ? app.rt : RT[0][0];
     const tabs = h('div', { class: 'tabs rtabs2' });
     const body = h('div', { class: 'card pbody', style: 'flex:1;min-height:0' });
     const show = () => {
       tabs.replaceChildren(...RT.map(([k, n]) => h('button', { class: 'btn sm' + (app.rt === k ? ' on' : ''), onclick: () => { app.rt = k; show(); } }, n)));
-      body.replaceChildren(app.rt === 'np' && paper ? YA.paperEl(app.w, paper) : app.rt === 'pl' ? playersPane() : app.rt === 'tm' ? teamPane() : app.rt === 'fl' ? flowPane() : overviewPane());
+      body.replaceChildren(app.rt === 'np' && paper ? YA.paperEl(app.w, paper) : app.rt === 'pl' ? playersPane() : app.rt === 'tf' ? teamFlowPane() : overviewPane());
       body.classList.toggle('npbody', app.rt === 'np' && !!paper);
       body.scrollTop = 0;
     };
@@ -1545,6 +1535,15 @@
       for (const [n, x, y] of rows) box.append(h('div', { class: 'row tmrow', style: 'justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0;font-size:12.5px' }, h('b', { style: 'width:70px' }, String(x)), h('span', { class: 'sub' }, n), h('b', { style: 'width:70px;text-align:right' }, String(y))));
       if (NB) box.append(h('div', { class: 'h', style: 'margin-top:8px' }, '攻めた方向（' + m.home.short + '）'), h('div', { class: 'row', style: 'gap:14px;justify-content:center;font-size:13px' }, ...['左', '中央', '右'].map((k) => h('span', {}, k + ' ', h('b', {}, NB.dir[k] + '%')))));
       return box;
+    }
+    // チームと流れ：左に数字の比較、右に見どころと実況（列ごとにスクロール）
+    function teamFlowPane() {
+      const l = teamPane();
+      l.style.cssText = 'width:290px;flex:none;overflow-y:auto;min-height:0;padding-right:4px';
+      l.querySelectorAll('.tmrow').forEach((r) => { r.style.padding = '2px 0'; r.style.fontSize = '12px'; });
+      const r = flowPane();
+      r.style.cssText = 'flex:1;min-width:0;overflow-y:auto;min-height:0';
+      return h('div', { class: 'tfpane', style: 'display:flex;gap:12px;align-items:stretch;height:100%;min-height:0' }, l, r);
     }
     // 流れ：見どころ・カードを時刻順に、そのあと実況のすべて
     function flowPane() {
