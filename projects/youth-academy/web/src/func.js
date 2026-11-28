@@ -235,10 +235,11 @@
   }
   const tf0 = YA.teamFromWorld;
   // 試合のチームを作るとき、役割は自動で当てる（2026-11-28 選手の指示の小タブをなくした。YA.autoSlotRole：得意な役割か位置の既定）。
-  // 名簿の側（w.lineupA/B）にも同じ役割を書き戻して、布陣ボードの札と試合を合わせる
+  // 名簿の側（w.lineupA/B）にも同じ役割を書き戻して、布陣ボードの札と試合を合わせる。
+  // 画面で開いた世界（ui.js の YA.tidyTactics が w.autoRole を付ける）だけ。点検が役割を直に与えて効きを見る世界はそのまま渡す
   if (tf0) YA.teamFromWorld = function (w, which) {
     const t = tf0.apply(this, arguments);
-    if (t && YA.autoSlotRole) {
+    if (t && w.autoRole && YA.autoSlotRole) {
       const src = which === 'A' ? w.lineupA : w.lineupB;
       t.lineup.forEach((s, i) => { YA.autoSlotRole(s, i, t.players[s.pid]); if (src && src[i] && src[i].pid === s.pid) { src[i].role = s.role; src[i].duty = s.duty; } });
     }

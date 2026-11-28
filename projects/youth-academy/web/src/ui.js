@@ -189,6 +189,7 @@
   YA.tidyTactics = function (w) {
     [w.lineupA, w.lineupB].forEach((l) => (l || []).forEach((sl, i) => { YA.fixSlotRole(sl, i); if (YA.autoSlotRole) YA.autoSlotRole(sl, i, w.players[sl.pid]); }));
     if (w.tactic && YA.plainTactic) w.tactic = YA.plainTactic(w.tactic);
+    w.autoRole = 1; // これ以降、試合のチームを作るたびに役割を自動で当てる（func.js の teamFromWorld）
   };
   function loadCfg() {
     const c = store.get('cfg', null);
@@ -956,6 +957,8 @@
     const restore = () => { if (keep.length) scrollers().forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); };
     main.replaceChildren();
     cleanupPlay();
+    // 新しく始めた・復元した世界にも、役割の自動と戦い方の既定値を当てる（読み込み時の loadCfg を通らないので）
+    if (app.w && !app.w.autoRole && app.w.lineupA) YA.tidyTactics(app.w);
     if (!app.w) {
       root.classList.add('full');
       YA.views.newgame(main);
