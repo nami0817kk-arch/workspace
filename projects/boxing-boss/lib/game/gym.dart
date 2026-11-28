@@ -65,7 +65,7 @@ class Gym {
   int level(Facility f) => facilities[f] ?? 0;
 
   /// 練習生の月謝（1人・週あたり）
-  static const feePerWeek = 2300;
+  static const feePerWeek = 2600;
   static const rentPerWeek = 40000;
 
   int get feeIncome => (members.round() * feePerWeek);
@@ -73,7 +73,7 @@ class Gym {
   int get wages => trainers.fold(0, (a, t) => a + t.salary);
 
   /// 練習生が落ち着く人数（評判と設備で増える）
-  double get memberTarget => 18 + reputation * 0.9 + level(Facility.shower) * 6 + level(Facility.sauna) * 5 + level(Facility.weights) * 4;
+  double get memberTarget => 24 + reputation * 0.55 + level(Facility.shower) * 6 + level(Facility.sauna) * 5 + level(Facility.weights) * 4;
 
   Map<String, dynamic> toJson() => {
         'nj': nameJa, 'ne': nameEn, 'money': money, 'rep': reputation, 'mem': members, 'slots': slots,

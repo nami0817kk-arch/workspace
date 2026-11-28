@@ -80,10 +80,17 @@ class Fighter {
     this.license = License.c,
     this.winsInLicense = 0,
     this.potSeen = 0,
+    this.pts = 0,
+    this.lastFight = -99,
+    this.lastChallenge = -99,
+    this.defenses = 0,
+    this.boostWeeks = 0,
+    List<int>? belts,
     List<Train>? menu,
     Map<Stat, double>? lastGain,
     List<Stat>? lastUp,
-  })  : menu = menu ?? List.of(defaultMenu),
+  })  : belts = belts ?? [],
+        menu = menu ?? List.of(defaultMenu),
         lastGain = lastGain ?? {},
         lastUp = lastUp ?? [];
 
@@ -105,6 +112,9 @@ class Fighter {
   License license;
   int winsInLicense;
   double potSeen; // 伸びしろがどれだけ分かっているか（0〜1）
+  double pts; // ランキングの点（強さのめやすと同じ目盛り）
+  int lastFight, lastChallenge, defenses, boostWeeks;
+  List<int> belts; // 取ったことのある王座（Tier の番号）
   final List<Train> menu; // 月〜土の6枠
   Map<Stat, double> lastGain; // 先週の伸び
   List<Stat> lastUp; // 先週、数字が1つ上がった能力（矢印の表示用）
@@ -165,7 +175,7 @@ class Fighter {
         'ceil': {for (final e in ceil.entries) e.key.name: e.value},
         'traits': traits.map((t) => t.name).toList(), 'face': faceSeed, 'art': face, 'trust': trust, 'fat': fatigue, 'wear': wear,
         'inj': injuryWeeks, 'injJa': injuryJa, 'injEn': injuryEn, 'w': wins, 'l': losses, 'd': draws, 'ko': kos,
-        'lic': license.index, 'wil': winsInLicense, 'pot': potSeen, 'menu': menu.map((m) => m.name).toList(),
+        'lic': license.index, 'wil': winsInLicense, 'pot': potSeen, 'pts': pts, 'lf': lastFight, 'lc': lastChallenge, 'def': defenses, 'bw': boostWeeks, 'belts': belts, 'menu': menu.map((m) => m.name).toList(),
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
         'up': lastUp.map((s) => s.name).toList(),
       };
@@ -207,6 +217,12 @@ class Fighter {
       license: License.values[(j['lic'] ?? 0).clamp(0, 2)],
       winsInLicense: j['wil'] ?? 0,
       potSeen: ((j['pot'] as num?) ?? 0).toDouble(),
+      pts: ((j['pts'] as num?) ?? 0).toDouble(),
+      lastFight: j['lf'] ?? -99,
+      lastChallenge: j['lc'] ?? -99,
+      defenses: j['def'] ?? 0,
+      boostWeeks: j['bw'] ?? 0,
+      belts: ((j['belts'] as List?) ?? []).cast<int>(),
       menu: menu,
       lastGain: {for (final s in Stat.values) if (gainSrc[s.name] != null) s: (gainSrc[s.name] as num).toDouble()},
       lastUp: ((j['up'] as List?) ?? []).map((n) => Stat.values.where((s) => s.name == n)).expand((e) => e).toList(),

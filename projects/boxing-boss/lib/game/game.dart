@@ -1,3 +1,4 @@
+import 'career.dart';
 import 'faces.dart';
 import 'fighter.dart';
 import 'gym.dart';
@@ -5,6 +6,7 @@ import 'lang.dart';
 import 'names.dart';
 import 'rng.dart';
 import 'stats.dart';
+import 'world.dart';
 
 /// できごとの記録（ホームの「最近のできごと」）
 class Note {
@@ -30,10 +32,11 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { prospect, injury, tired, noRest, money }
+enum TodoKind { fight, offer, prospect, injury, tired, noRest, money }
 
 class Todo {
-  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.urgent = false});
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.urgent = false});
+  final Offer? offer;
   final TodoKind kind;
   final String ja, en;
   final int? fighterId;
@@ -44,15 +47,22 @@ class Todo {
 
 /// 先週1週の結果（「次の週へ」の後に見せる）
 class WeekReport {
-  WeekReport({required this.week, required this.moneyDelta, required this.income, required this.costs, required this.notes});
+  WeekReport({required this.week, required this.moneyDelta, required this.income, required this.costs, required this.notes, this.fights = const []});
   final int week, moneyDelta, income, costs;
+  final List<FightRec> fights;
   final List<Note> notes;
 }
 
 class Game {
-  Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log})
+  Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
+      Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99})
       : prospects = prospects ?? [],
-        log = log ?? [];
+        log = log ?? [],
+        world = world ?? {},
+        offers = offers ?? [],
+        fixtures = fixtures ?? [],
+        history = history ?? [],
+        hall = hall ?? [];
 
   final int seed;
   final Rng rng;
@@ -63,6 +73,13 @@ class Game {
   int week; // 0 = 最初の週
   int nextId;
   WeekReport? lastReport;
+  final Map<int, ClassWorld> world; // 階級ごとのランキング（自分の選手がいる階級だけ作る）
+  final List<Offer> offers; // 届いている試合の話
+  final List<Offer> fixtures; // 決まった試合
+  final List<FightRec> history; // 終わった試合
+  final List<HallEntry> hall; // 殿堂
+  int lastScout;
+  int lastSponsor = 0;
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -124,7 +141,9 @@ class Game {
       ..license = License.b
       ..winsInLicense = 1
       ..trust = 55
-      ..potSeen = 0.7;
+      ..potSeen = 0.7
+      ..pts = 7.5
+      ..lastFight = -6;
     for (final f in [hope, mid, vet]) {
       g.assignFace(f);
       g.fighters.add(f);
@@ -141,6 +160,16 @@ class Game {
   // ---------- 今週やること ----------
   List<Todo> todos() {
     final out = <Todo>[];
+    for (final o in fixtures.where((o) => o.week <= week)) {
+      final f = fighter(o.fighterId);
+      if (f == null) continue;
+      out.add(Todo(TodoKind.fight, '今週は試合：${f.shortName} 対 ${o.opp.fullName}（${o.rounds}回戦）', 'Fight week: ${f.shortName} vs ${o.opp.fullName} (${o.rounds} rds)', fighterId: f.id, offer: o, urgent: true));
+    }
+    for (final o in offers) {
+      final f = fighter(o.fighterId);
+      if (f == null) continue;
+      out.add(Todo(TodoKind.offer, '試合の話：${f.shortName} 対 ${o.opp.fullName}${o.title != null ? '（${o.title!.ja}王座）' : ''}', 'Offer: ${f.shortName} vs ${o.opp.fullName}${o.title != null ? ' (${o.title!.en} title)' : ''}', fighterId: f.id, offer: o, urgent: o.expires <= week));
+    }
     for (final p in prospects) {
       final f = p.fighter;
       out.add(Todo(TodoKind.prospect, '入門希望：${f.fullName}（${f.age}歳・${weightClasses[f.cls].ja}）', 'Wants to join: ${f.fullName} (${f.age}, ${weightClasses[f.cls].en})',
@@ -186,10 +215,13 @@ class Game {
       log.add(n);
     }
 
+    // 今週の試合をしていなければ、結果だけで済ませる
+    final autoFights = autoFightsDue();
     for (final f in fighters) {
       _trainWeek(f, add);
       _ageWeek(f, add);
     }
+    careerWeek(add);
 
     // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
     final income = gym.feeIncome;
@@ -226,7 +258,7 @@ class Game {
 
     week++;
     if (log.length > 200) log.removeRange(0, log.length - 200);
-    final rep = WeekReport(week: week, moneyDelta: income - costs, income: income, costs: costs, notes: notes);
+    final rep = WeekReport(week: week, moneyDelta: income - costs + lastSponsor, income: income + lastSponsor, costs: costs, notes: notes, fights: autoFights);
     lastReport = rep;
     return rep;
   }
@@ -251,7 +283,10 @@ class Game {
     }
     final trainer = trainerOf(f);
     final moody = f.has(Trait.moody) ? rng.between(0.6, 1.4) : 1.0;
-    var mult = f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1);
+    var mult = f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
+    if (f.boostWeeks > 0) f.boostWeeks--;
+    // 試合の週は軽めに（伸びは半分）
+    if (fixtures.any((o) => o.fighterId == f.id && o.week <= week + 1)) mult *= 0.5;
     for (final t in f.menu) {
       if (t == Train.rest) {
         f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
@@ -265,17 +300,17 @@ class Game {
         Train.rest => 0,
       };
       t.effects.forEach((s, w) {
-        final room = ((f.ceil[s]! - f.stats[s]!) / 5).clamp(0.0, 1.3);
-        var g = 0.045 * w * room * mult * eff * (1 + fac * 0.06);
+        final room = ((f.ceil[s]! - f.stats[s]!) / 4).clamp(0.0, 1.4);
+        var g = 0.07 * w * room * mult * eff * (1 + fac * 0.06);
         if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
         f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
         gain[s] = (gain[s] ?? 0) + g;
       });
       f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
-      if (t == Train.spar) f.wear = (f.wear + 0.25).clamp(0, 100);
+      if (t == Train.spar) f.wear = (f.wear + 0.04).clamp(0, 100);
       // 疲れが溜まると怪我をしやすい（スパーリングは2倍）
       if (f.fatigue > 65) {
-        final p = (f.fatigue - 65) / 400 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+        final p = (f.fatigue - 65) / 900 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
         if (rng.chance(p)) {
           final list = _injuries[t]!;
           final inj = rng.pick(list);
@@ -307,7 +342,7 @@ class Game {
       f.ageWeeks = 0;
       f.age++;
     }
-    if (f.age < 24) f.walkKg += 0.02; // 若いうちは体が大きくなる
+    if (f.age < 22) f.walkKg += 0.012; // 若いうちは体が少し大きくなる（年に0.6kgほど）
     if (f.age >= 31) {
       final d = 0.008 * (f.age - 30);
       for (final s in [Stat.speed, Stat.foot, Stat.stamina, Stat.chin]) {
@@ -322,6 +357,12 @@ class Game {
         'fighters': fighters.map((f) => f.toJson()).toList(),
         'prospects': prospects.map((p) => p.toJson()).toList(),
         'log': log.map((n) => n.toJson()).toList(),
+        'world': [for (final w in world.values) w.toJson()],
+        'offers': offers.map((o) => o.toJson()).toList(),
+        'fixtures': fixtures.map((o) => o.toJson()).toList(),
+        'history': history.map((h) => h.toJson()).toList(),
+        'hall': hall.map((h) => h.toJson()).toList(),
+        'scout': lastScout,
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -335,6 +376,12 @@ class Game {
       nextId: j['next'] ?? 100,
       prospects: ((j['prospects'] as List?) ?? []).map((p) => Prospect.fromJson((p as Map).cast<String, dynamic>())).toList(),
       log: ((j['log'] as List?) ?? []).map((n) => Note.fromJson((n as Map).cast<String, dynamic>())).toList(),
+      world: {for (final w in ((j['world'] as List?) ?? []).map((w) => ClassWorld.fromJson((w as Map).cast<String, dynamic>()))) w.cls: w},
+      offers: ((j['offers'] as List?) ?? []).map((o) => Offer.fromJson((o as Map).cast<String, dynamic>())).toList(),
+      fixtures: ((j['fixtures'] as List?) ?? []).map((o) => Offer.fromJson((o as Map).cast<String, dynamic>())).toList(),
+      history: ((j['history'] as List?) ?? []).map((o) => FightRec.fromJson((o as Map).cast<String, dynamic>())).toList(),
+      hall: ((j['hall'] as List?) ?? []).map((o) => HallEntry.fromJson((o as Map).cast<String, dynamic>())).toList(),
+      lastScout: j['scout'] ?? -99,
     );
   }
 }

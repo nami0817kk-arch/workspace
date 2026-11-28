@@ -3,7 +3,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../game/bout.dart';
+import '../game/career.dart';
 import '../game/fighter.dart';
+import '../game/gym.dart';
+import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
 
@@ -80,6 +84,77 @@ class GameController extends ChangeNotifier {
   void toggleLang() {
     Lang.ja = !Lang.ja;
     _changed();
+  }
+
+  void acceptOffer(Offer o) {
+    game.acceptOffer(o);
+    _changed();
+  }
+
+  void declineOffer(Offer o) {
+    game.declineOffer(o);
+    _changed();
+  }
+
+  bool challenge(Fighter f, Npc n, Tier t, bool title) {
+    final ok = game.challenge(f, n, t, title);
+    _changed();
+    return ok;
+  }
+
+  FightRec finishBout(Offer o, Bout b) {
+    final r = game.applyBout(o, b);
+    _changed();
+    return r;
+  }
+
+  FightRec autoBout(Offer o) {
+    final b = game.makeBout(o, coachAbsent: true)..runToEnd();
+    return finishBout(o, b);
+  }
+
+  bool upgrade(Facility f) {
+    final ok = game.upgrade(f);
+    _changed();
+    return ok;
+  }
+
+  bool hire(Trainer t) {
+    final ok = game.hire(t);
+    _changed();
+    return ok;
+  }
+
+  void fire(Trainer t) {
+    game.fire(t);
+    _changed();
+  }
+
+  void assign(Fighter f, Trainer t) {
+    game.assign(f, t);
+    _changed();
+  }
+
+  List<Prospect> scout(Scout s) {
+    final r = game.scout(s);
+    _changed();
+    return r;
+  }
+
+  void release(Fighter f) {
+    game.release(f);
+    _changed();
+  }
+
+  void retire(Fighter f, bool asTrainer) {
+    game.retire(f, asTrainer: asTrainer);
+    _changed();
+  }
+
+  bool changeClass(Fighter f, int cls) {
+    final ok = game.changeClass(f, cls);
+    _changed();
+    return ok;
   }
 
   void restart() {

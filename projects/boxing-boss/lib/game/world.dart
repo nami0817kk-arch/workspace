@@ -1,0 +1,177 @@
+import 'faces.dart';
+import 'fighter.dart';
+import 'lang.dart';
+import 'names.dart';
+import 'rng.dart';
+import 'stats.dart';
+
+/// ランキングの段（日本・東洋太平洋・世界）
+enum Tier {
+  japan('日本', 'Japan', 10, 10),
+  asia('東洋太平洋', 'OPBF', 12, 15),
+  world('世界', 'World', 12, 15);
+
+  const Tier(this.ja, this.en, this.titleRounds, this.size);
+  final String ja, en;
+  final int titleRounds, size; // 王座戦のラウンド数・ランキングの人数
+  String get label => tr(ja, en);
+  String get belt => tr('$ja王座', '$en title');
+}
+
+/// 外国の選手の名前（カタカナとローマ字）
+const _foreign = {
+  'as': [
+    ['ホセ', 'Jose'], ['マーク', 'Mark'], ['ジェリー', 'Jerry'], ['ソムチャイ', 'Somchai'], ['ナコーン', 'Nakhon'], ['キム・ドンヒョン', 'Kim Dong-hyun'],
+    ['イ・ジュンソ', 'Lee Jun-seo'], ['チャン・ウェイ', 'Zhang Wei'], ['リー・ハオ', 'Li Hao'], ['アディ', 'Adi'], ['バトエルデネ', 'Bat-Erdene'], ['アルマン', 'Arman'],
+    ['レイ', 'Rey'], ['ジョンリエル', 'Jonriel'], ['サクダー', 'Sakda'], ['パク・ミンス', 'Park Min-su'], ['ダニヤル', 'Daniyar'], ['ブディ', 'Budi'],
+  ],
+  'asFam': [
+    ['カシメロ', 'Casimero'], ['ドネア', 'Donato'], ['ソー・ルンルアン', 'Sor Rungruang'], ['ゴーキャットジム', 'Kokiatgym'], ['ナルバエス', 'Narvaez'], ['サンチェス', 'Sanchez'],
+    ['ブエナベントゥラ', 'Buenaventura'], ['マングバ', 'Mangubat'], ['シットサイトーン', 'Sitsaithong'], ['プラセティオ', 'Prasetyo'], ['', ''],
+  ],
+  'wd': [
+    ['ミゲル', 'Miguel'], ['フアン', 'Juan'], ['カルロス', 'Carlos'], ['マーカス', 'Marcus'], ['デショーン', 'DeShawn'], ['トミー', 'Tommy'],
+    ['オレクサンドル', 'Oleksandr'], ['クワメ', 'Kwame'], ['エミリアーノ', 'Emiliano'], ['ジェイク', 'Jake'], ['ルイス', 'Luis'], ['アンドレ', 'Andre'],
+  ],
+  'wdFam': [
+    ['ラミレス', 'Ramirez'], ['ガルシア', 'Garcia'], ['ロドリゲス', 'Rodriguez'], ['ジョンソン', 'Johnson'], ['ウォーカー', 'Walker'], ['ヒューズ', 'Hughes'],
+    ['コワルチュク', 'Kovalchuk'], ['メンサー', 'Mensah'], ['フェルナンデス', 'Fernandez'], ['ベネット', 'Bennett'], ['オルティス', 'Ortiz'], ['ブルックス', 'Brooks'],
+  ],
+};
+
+/// 名前のある選手（自分のジム以外）。能力は種と強さから毎回作り直す（保存を軽くする）
+class Npc {
+  Npc({required this.id, required this.seed, required this.cls, required this.region, required this.rating, required this.age,
+      this.wins = 0, this.losses = 0, this.kos = 0, this.rival = -1, this.pts});
+
+  final int id, seed, cls;
+  final String region; // jp / as / wd
+  double rating; // 強さ（総合の力 1〜20 のめやす）
+  int age, wins, losses, kos;
+  int rival; // 宿敵のジムの番号（-1 はなし）
+  double? pts; // ランキングの点（null は強さと同じ）
+
+  double get points => pts ?? rating;
+
+  PersonName get name {
+    final r = Rng(seed ^ 0x5bd1e995);
+    if (region == 'jp') return PersonName.random(r);
+    final g = r.pick(_foreign[region]!), f = r.pick(_foreign['${region}Fam']!);
+    if (f[0].isEmpty) return PersonName(g[0], '', g[1], '');
+    return PersonName(f[0], g[0], f[1], g[1]);
+  }
+
+  String get fullName {
+    final n = name;
+    if (region == 'jp') return Lang.ja ? '${n.familyJa} ${n.givenJa}' : '${n.givenEn} ${n.familyEn}';
+    if (n.givenJa.isEmpty) return tr(n.familyJa, n.familyEn);
+    return Lang.ja ? '${n.givenJa}・${n.familyJa}' : '${n.givenEn} ${n.familyEn}';
+  }
+
+  String get record => tr('$wins勝$losses敗（$kos KO）', '$wins-$losses ($kos KO)');
+
+  int get face {
+    final pool = [for (var i = 0; i < faceArts.length; i++) if (faceArts[i].region == region) i];
+    if (pool.isEmpty) return -1;
+    return pool[seed % pool.length];
+  }
+
+  String get regionLabel => switch (region) { 'jp' => tr('日本', 'Japan'), 'as' => tr('アジア', 'Asia'), _ => tr('海外', 'Overseas') };
+
+  /// 試合に使う体（強さに合わせた能力）
+  Fighter toFighter() {
+    final r = Rng(seed);
+    final f = Fighter.create(r, -id, age: age, level: rating, talent: rating + 1);
+    // 強さの平均がちょうど rating になるよう寄せる
+    final d = rating - f.overall;
+    for (final s in Stat.values) {
+      f.stats[s] = (f.stats[s]! + d).clamp(1.0, 20.0);
+    }
+    f.wins = wins;
+    f.losses = losses;
+    f.kos = kos;
+    f.face = face;
+    return f;
+  }
+
+  Map<String, dynamic> toJson() => {'id': id, 's': seed, 'c': cls, 'r': region, 'ra': rating, 'a': age, 'w': wins, 'l': losses, 'k': kos, 'rv': rival, if (pts != null) 'p': pts};
+  factory Npc.fromJson(Map<String, dynamic> j) => Npc(
+        id: j['id'] ?? 0, seed: j['s'] ?? 1, cls: j['c'] ?? 8, region: j['r'] ?? 'jp', rating: ((j['ra'] as num?) ?? 8).toDouble(), age: j['a'] ?? 25,
+        wins: j['w'] ?? 0, losses: j['l'] ?? 0, kos: j['k'] ?? 0, rival: j['rv'] ?? -1, pts: (j['p'] as num?)?.toDouble());
+
+  static Npc make(Rng r, int id, int cls, String region, double rating) {
+    final age = r.range(21, 33);
+    final fights = (rating * 1.3 + r.range(0, 8)).round();
+    final losses = (fights * r.between(0.05, 0.3)).round();
+    final wins = fights - losses;
+    return Npc(id: id, seed: r.range(1, 1 << 30), cls: cls, region: region, rating: rating, age: age, wins: wins, losses: losses, kos: (wins * r.between(0.3, 0.7)).round());
+  }
+}
+
+/// 1つの階級の世界：日本・東洋太平洋・世界のランキングと王者
+class ClassWorld {
+  ClassWorld(this.cls, this.ranked, this.champs);
+  final int cls;
+  final Map<Tier, List<Npc>> ranked; // 王者を除いたランキング（上から）
+  final Map<Tier, int> champs; // 王者の id（負の数は自分のジムの選手 = -fighterId、0 は空位）
+
+  Map<String, dynamic> toJson() => {
+        'c': cls,
+        'r': {for (final t in Tier.values) t.name: ranked[t]!.map((n) => n.toJson()).toList()},
+        'ch': {for (final t in Tier.values) t.name: champs[t] ?? 0},
+      };
+  factory ClassWorld.fromJson(Map<String, dynamic> j) {
+    final r = (j['r'] as Map?) ?? {}, ch = (j['ch'] as Map?) ?? {};
+    return ClassWorld(j['c'] ?? 8, {
+      for (final t in Tier.values) t: ((r[t.name] as List?) ?? []).map((n) => Npc.fromJson((n as Map).cast<String, dynamic>())).toList(),
+    }, {
+      for (final t in Tier.values) t: (ch[t.name] as int?) ?? 0,
+    });
+  }
+}
+
+/// 宿敵のジム（日本・東洋・世界に1つずつ）
+class Rival {
+  const Rival(this.nameJa, this.nameEn, this.bossJa, this.bossEn, this.tier, this.manJa, this.manEn);
+  final String nameJa, nameEn, bossJa, bossEn, manJa, manEn;
+  final Tier tier;
+  String get name => tr(nameJa, nameEn);
+  String get boss => tr(bossJa, bossEn);
+  String get manner => tr(manJa, manEn);
+}
+
+const rivals = [
+  Rival('黒崎ボクシングジム', 'Kurosaki Boxing Gym', '黒崎 剛三', 'Gozo Kurosaki', Tier.japan, '金で有望な若手を集める老舗の会長。口が悪い', 'Old-school boss who buys up prospects. Sharp tongue'),
+  Rival('サンライズ・プロモーション', 'Sunrise Promotions', 'ラモン・デラクルス', 'Ramon Dela Cruz', Tier.asia, 'マニラの興行主。強い選手を安く連れてくる', 'Manila promoter who brings tough fighters cheap'),
+  Rival('アイアン・クラウン', 'Iron Crown', 'ヴィクター・ヘイル', 'Victor Hale', Tier.world, 'ラスベガスの大手。世界王者を何人も抱える', 'Las Vegas powerhouse with a stable of world champions'),
+];
+
+/// 段ごとの強さのめやす（ランキングの下〜王者）
+double tierFloor(Tier t) => switch (t) { Tier.japan => 9.0, Tier.asia => 11.8, Tier.world => 14.3 };
+double tierTop(Tier t) => switch (t) { Tier.japan => 12.6, Tier.asia => 15.0, Tier.world => 17.6 };
+
+ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
+  final ranked = <Tier, List<Npc>>{};
+  final champs = <Tier, int>{};
+  for (final t in Tier.values) {
+    final list = <Npc>[];
+    for (var i = 0; i < t.size + 1; i++) {
+      final k = i / t.size; // 0=王者 … 1=いちばん下
+      final rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25;
+      final region = t == Tier.japan ? 'jp' : t == Tier.asia ? (r.chance(0.35) ? 'jp' : 'as') : (r.chance(0.12) ? 'jp' : r.chance(0.3) ? 'as' : 'wd');
+      list.add(Npc.make(r, nextId(), cls, region, rating));
+    }
+    list.sort((a, b) => b.rating.compareTo(a.rating));
+    final champ = list.removeAt(0);
+    champs[t] = champ.id;
+    // 王者の一部は宿敵のジムの選手
+    final rv = rivals.indexWhere((x) => x.tier == t);
+    if (r.chance(0.5)) champ.rival = rv;
+    for (final n in list) {
+      if (r.chance(0.12)) n.rival = rv;
+    }
+    list.insert(0, champ); // 王者も同じ一覧に入れておき、champs で見分ける
+    ranked[t] = list;
+  }
+  return ClassWorld(cls, ranked, champs);
+}

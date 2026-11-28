@@ -7,7 +7,9 @@ import '../game/lang.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'bout_screen.dart';
 import 'fighter_screen.dart';
+import 'fights_screen.dart';
 import 'theme.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
@@ -120,7 +122,10 @@ class _TodoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = ctl.game;
     final p = todo.prospect;
+    if (todo.kind == TodoKind.offer && todo.offer != null) return OfferCard(ctl: ctl, o: todo.offer!, mode: OfferMode.offer);
+    if (todo.kind == TodoKind.fight && todo.offer != null) return OfferCard(ctl: ctl, o: todo.offer!, mode: OfferMode.due);
     final icon = switch (todo.kind) {
+      TodoKind.fight || TodoKind.offer => Icons.sports_mma,
       TodoKind.prospect => Icons.person_add_alt_1,
       TodoKind.injury => Icons.healing,
       TodoKind.tired => Icons.battery_alert,
@@ -236,9 +241,15 @@ class _NextWeekBar extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: FilledButton.icon(
-          onPressed: () {
+          onPressed: () async {
+            // 今週の試合が残っていれば、先に試合へ（見ないなら結果だけで進む）
+            final due = ctl.game.fixtures.where((o) => o.week <= ctl.game.week).toList();
+            if (due.isNotEmpty) {
+              await openBout(context, ctl, due.first);
+              return;
+            }
             final r = ctl.nextWeek();
-            showWeekReport(context, r);
+            if (context.mounted) showWeekReport(context, r);
           },
           icon: const Icon(Icons.skip_next, color: Colors.white),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),

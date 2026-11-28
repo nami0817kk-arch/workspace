@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../game/lang.dart';
 import 'controller.dart';
 import 'fighters_screen.dart';
+import 'fights_screen.dart';
+import 'gym_screen.dart';
+import 'records_screen.dart';
 import 'home_screen.dart';
 import 'theme.dart';
 
@@ -37,9 +40,9 @@ class _ShellState extends State<Shell> {
           final pages = [
             HomeScreen(ctl: widget.ctl, goTab: (i) => setState(() => tab = i)),
             FightersScreen(ctl: widget.ctl),
-            SoonScreen(title: tr('試合', 'Fights'), body: tr('届いた試合の話・日程・結果を、次に作ります。', 'Offers, schedule and results come next.')),
-            SoonScreen(title: tr('ジム', 'Gym'), body: tr('お金・設備・トレーナー・スカウトを、このあと作ります。', 'Money, facilities, trainers and scouting come later.')),
-            SoonScreen(title: tr('記録', 'Records'), body: tr('ランキング・王者・殿堂・宿敵を、このあと作ります。', 'Rankings, champions, hall of fame and rivals come later.')),
+            FightsScreen(ctl: widget.ctl),
+            GymScreen(ctl: widget.ctl),
+            RecordsScreen(ctl: widget.ctl),
           ];
           return Scaffold(
             body: SafeArea(bottom: false, child: IndexedStack(index: tab, children: pages)),

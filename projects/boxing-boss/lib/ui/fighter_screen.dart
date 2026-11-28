@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../game/career.dart';
 import '../game/fighter.dart';
+import '../game/world.dart';
 import '../game/lang.dart';
 import '../game/stats.dart';
 import 'controller.dart';
@@ -30,6 +32,7 @@ class FighterScreen extends StatelessWidget {
             appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
             body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
               _Top(f: f),
+              _Standing(ctl: ctl, f: f),
               _Condition(f: f),
               SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
               for (final g in StatGroup.values) _Group(f: f, group: g),
@@ -46,6 +49,8 @@ class FighterScreen extends StatelessWidget {
               SectionTitle(tr('週の献立', 'Weekly training'),
                   trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
               _Menu(ctl: ctl, f: f),
+              SectionTitle(tr('ジムでの扱い', 'Management')),
+              _Manage(ctl: ctl, f: f),
             ]),
           );
         },
@@ -268,5 +273,135 @@ class _Menu extends StatelessWidget {
         ]),
       ),
     );
+  }
+}
+
+
+class _Standing extends StatelessWidget {
+  const _Standing({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final belts = g.beltsOf(f);
+    final ranks = [for (final t in Tier.values) if (g.rankOf(f, t) != null) tr('${t.ja}${g.rankOf(f, t)}位', '${t.en} #${g.rankOf(f, t)}')];
+    final next = f.license == License.c ? tr('B級まであと${4 - f.winsInLicense}勝', '${4 - f.winsInLicense} wins to Class B') : f.license == License.b ? tr('A級まであと${2 - f.winsInLicense}勝', '${2 - f.winsInLicense} wins to Class A') : '';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final t in belts) Chip2(tr('${t.ja}王者', '${t.en} champion'), color: C.gold, fg: const Color(0xFF241A06)),
+        if (belts.isEmpty && ranks.isEmpty) Chip2(tr('ランキング外', 'Unranked')),
+        for (final r in ranks) Chip2(r, color: C.redDeep),
+        if (next.isNotEmpty) Chip2(next),
+      ]),
+    );
+  }
+}
+
+class _Manage extends StatelessWidget {
+  const _Manage({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final trainer = g.trainerOf(f);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (g.gym.trainers.length > 1)
+          Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Text(tr('担当', 'Coach'), style: ts(12, c: C.sub)),
+            for (final t in g.gym.trainers)
+              ChoiceChip(
+                label: Text('${t.name.familyJa.isEmpty ? t.fullName : (Lang.ja ? t.name.familyJa : t.name.familyEn)}（${t.focus.label}）', style: ts(12, w: FontWeight.w700, c: t == trainer ? Colors.white : C.text)),
+                selected: t == trainer,
+                selectedColor: C.redDeep,
+                backgroundColor: C.surface2,
+                showCheckmark: false,
+                onSelected: (_) => ctl.assign(f, t),
+              ),
+          ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          Text(tr('階級', 'Weight class'), style: ts(12, c: C.sub)),
+          const SizedBox(width: 8),
+          IconButton(
+            onPressed: g.booked(f) || f.cls == 0 ? null : () => _cls(context, f.cls - 1),
+            icon: const Icon(Icons.remove_circle_outline, color: C.sub),
+          ),
+          Expanded(child: Text(weightClasses[f.cls].label, textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700))),
+          IconButton(
+            onPressed: g.booked(f) || f.cls >= weightClasses.length - 1 ? null : () => _cls(context, f.cls + 1),
+            icon: const Icon(Icons.add_circle_outline, color: C.sub),
+          ),
+        ]),
+        Text(tr('上限 ${weightClasses[f.cls].limit}kg・普段 ${f.walkKg.toStringAsFixed(1)}kg。減量がきついと当日のスタミナが減る。階級を変えるとランキングの点が少し下がる。',
+            'Limit ${weightClasses[f.cls].limit} kg · walks at ${f.walkKg.toStringAsFixed(1)} kg. A hard cut drains stamina on fight night. Changing class costs some ranking points.'), style: ts(11, c: C.faint, h: 1.5)),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _retire(context),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.line)),
+              child: Text(tr('引退させる', 'Retire'), style: ts(13, w: FontWeight.w700, c: C.text)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => _release(context),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.line)),
+              child: Text(tr('契約を切る', 'Release'), style: ts(13, w: FontWeight.w700, c: C.red)),
+            ),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  void _cls(BuildContext context, int cls) {
+    if (!ctl.changeClass(f, cls)) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('その階級には落としきれない', "He can't make that weight"))));
+    }
+  }
+
+  Future<void> _retire(BuildContext context) async {
+    final asTrainer = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: C.surface,
+        title: Text(tr('${f.shortName}を引退させますか？', 'Retire ${f.shortName}?'), style: ts(17, w: FontWeight.w700)),
+        content: Text(tr('引退すると戻せない。トレーナーとしてジムに残すと、得意だったことを若手に教える（トレーナーは4人まで）。', 'This is final. As a coach he teaches what he was good at (up to 4 coaches).'), style: ts(14, h: 1.5)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel'), style: ts(14, c: C.sub))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('引退だけ', 'Just retire'), style: ts(14, w: FontWeight.w700, c: C.text))),
+          if (ctl.game.gym.trainers.length < 4) TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('トレーナーに', 'Make him a coach'), style: ts(14, w: FontWeight.w700, c: C.red))),
+        ],
+      ),
+    );
+    if (asTrainer == null) return;
+    ctl.retire(f, asTrainer);
+    if (context.mounted) Navigator.pop(context);
+  }
+
+  Future<void> _release(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: C.surface,
+        title: Text(tr('${f.shortName}との契約を切りますか？', 'Release ${f.shortName}?'), style: ts(17, w: FontWeight.w700)),
+        content: Text(tr('元に戻せない。決まっている試合も消える。', "This can't be undone. Scheduled fights are cancelled."), style: ts(14, h: 1.5)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('やめる', 'Cancel'), style: ts(14, c: C.sub))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('契約を切る', 'Release'), style: ts(14, w: FontWeight.w700, c: C.red))),
+        ],
+      ),
+    );
+    if (ok == true) {
+      ctl.release(f);
+      if (context.mounted) Navigator.pop(context);
+    }
   }
 }
