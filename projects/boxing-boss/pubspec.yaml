@@ -1,0 +1,33 @@
+name: boxing_boss
+description: "ボクシング会長：世界王者を育てろ（Boxing Boss: Build a Champion）。ジムの会長兼セコンドのゲーム。"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/fonts/OFL-NotoSansJP.txt
+    - assets/faces/
+
+  # 日本語フォントを同梱する（Web は足りない字形を外から取りに行って豆腐になる）
+  fonts:
+    - family: NotoSansJP
+      fonts:
+        - asset: assets/fonts/NotoSansJP-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansJP-Bold.ttf
+          weight: 700

@@ -1,0 +1,117 @@
+import 'lang.dart';
+
+/// 能力の4つのまとまり（攻め・守り・体・頭と心）
+enum StatGroup {
+  attack('攻め', 'Offense'),
+  defense('守り', 'Defense'),
+  body('体', 'Physical'),
+  mind('頭と心', 'Mind');
+
+  const StatGroup(this.ja, this.en);
+  final String ja, en;
+  String get label => tr(ja, en);
+}
+
+enum Stance {
+  orthodox('オーソドックス', 'Orthodox'),
+  southpaw('サウスポー', 'Southpaw');
+
+  const Stance(this.ja, this.en);
+  final String ja, en;
+  String get label => tr(ja, en);
+}
+
+/// 能力15個（1〜20）。リングの試作の能力（jab〜heart）と同じ並び
+enum Stat {
+  jab(StatGroup.attack),
+  cross(StatGroup.attack),
+  hook(StatGroup.attack),
+  upper(StatGroup.attack),
+  body(StatGroup.attack),
+  power(StatGroup.attack),
+  speed(StatGroup.attack),
+  guardFace(StatGroup.defense),
+  guardBody(StatGroup.defense),
+  slip(StatGroup.defense),
+  foot(StatGroup.defense),
+  stamina(StatGroup.body),
+  chin(StatGroup.body),
+  read(StatGroup.mind),
+  heart(StatGroup.mind);
+
+  const Stat(this.group);
+  final StatGroup group;
+
+  /// 構えでジャブ・ストレートの手が左右入れ替わる
+  String label([Stance stance = Stance.orthodox]) {
+    final south = stance == Stance.southpaw;
+    switch (this) {
+      case Stat.jab:
+        return south ? tr('右ジャブ', 'Jab (R)') : tr('左ジャブ', 'Jab (L)');
+      case Stat.cross:
+        return south ? tr('左ストレート', 'Cross (L)') : tr('右ストレート', 'Cross (R)');
+      case Stat.hook:
+        return tr('フック', 'Hook');
+      case Stat.upper:
+        return tr('アッパー', 'Uppercut');
+      case Stat.body:
+        return tr('ボディ打ち', 'Body Shots');
+      case Stat.power:
+        return tr('パンチ力', 'Power');
+      case Stat.speed:
+        return tr('速さ', 'Hand Speed');
+      case Stat.guardFace:
+        return tr('顔のガード', 'Head Guard');
+      case Stat.guardBody:
+        return tr('ボディのガード', 'Body Guard');
+      case Stat.slip:
+        return tr('よける', 'Slipping');
+      case Stat.foot:
+        return tr('足', 'Footwork');
+      case Stat.stamina:
+        return tr('スタミナ', 'Stamina');
+      case Stat.chin:
+        return tr('打たれ強さ', 'Chin');
+      case Stat.read:
+        return tr('読み', 'Ring IQ');
+      case Stat.heart:
+        return tr('ハート', 'Heart');
+    }
+  }
+}
+
+/// 階級（日本ボクシングコミッションの17階級。上限の体重 kg）
+class WeightClass {
+  const WeightClass(this.ja, this.en, this.limit);
+  final String ja, en;
+  final double limit;
+  String get label => tr(ja, en);
+}
+
+const weightClasses = <WeightClass>[
+  WeightClass('ミニマム級', 'Minimumweight', 47.6),
+  WeightClass('ライトフライ級', 'Light Flyweight', 48.9),
+  WeightClass('フライ級', 'Flyweight', 50.8),
+  WeightClass('スーパーフライ級', 'Super Flyweight', 52.1),
+  WeightClass('バンタム級', 'Bantamweight', 53.5),
+  WeightClass('スーパーバンタム級', 'Super Bantamweight', 55.3),
+  WeightClass('フェザー級', 'Featherweight', 57.1),
+  WeightClass('スーパーフェザー級', 'Super Featherweight', 58.9),
+  WeightClass('ライト級', 'Lightweight', 61.2),
+  WeightClass('スーパーライト級', 'Super Lightweight', 63.5),
+  WeightClass('ウェルター級', 'Welterweight', 66.6),
+  WeightClass('スーパーウェルター級', 'Super Welterweight', 69.8),
+  WeightClass('ミドル級', 'Middleweight', 72.5),
+  WeightClass('スーパーミドル級', 'Super Middleweight', 76.2),
+  WeightClass('ライトヘビー級', 'Light Heavyweight', 79.3),
+  WeightClass('クルーザー級', 'Cruiserweight', 90.7),
+  WeightClass('ヘビー級', 'Heavyweight', 999),
+];
+
+/// 普段の体重から、無理なく落とせる階級（普段より 4〜9% 軽い上限の中で一番重い所）
+int naturalClassFor(double walkKg) {
+  for (var i = 0; i < weightClasses.length; i++) {
+    if (walkKg * 0.93 <= weightClasses[i].limit) return i;
+  }
+  return weightClasses.length - 1;
+}
