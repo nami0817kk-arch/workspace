@@ -4,6 +4,7 @@ import 'fighter.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'names.dart';
+import 'persona.dart';
 import 'rng.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -32,7 +33,7 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, offer, prospect, injury, tired, noRest, money }
+enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor }
 
 class Todo {
   Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.urgent = false});
@@ -55,7 +56,8 @@ class WeekReport {
 
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
-      Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99})
+      Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = ''})
       : prospects = prospects ?? [],
         log = log ?? [],
         world = world ?? {},
@@ -80,6 +82,9 @@ class Game {
   final List<HallEntry> hall; // 殿堂
   int lastScout;
   int lastSponsor = 0;
+  final StartMode mode; // 始め方
+  final Background bg; // 会長の経歴
+  String boss; // 会長の名前（空なら「会長」）
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -125,36 +130,79 @@ class Game {
   }
 
   // ---------- 始め方 ----------
-  static Game newGame(int seed) {
+  static Game newGame(int seed, {StartMode mode = StartMode.inherit, Background bg = Background.exTrainer, String? gymName, String boss = ''}) {
     final r = Rng(seed);
-    final trainer = Trainer(id: 1, name: const PersonName('大山', '源治', 'Oyama', 'Genji'), age: 58, focus: StatGroup.attack, skill: 10, salary: 35000);
-    final gym = Gym(nameJa: '下町ボクシングジム', nameEn: 'Shitamachi Boxing Gym', money: 2500000, reputation: 8, members: 24, trainers: [trainer],
-        facilities: {Facility.ring: 1, Facility.bags: 1, Facility.weights: 0, Facility.shower: 0, Facility.sauna: 0});
-    final g = Game(seed: seed, rng: r, gym: gym, fighters: []);
-    // 最初の3人：期待の若手・まじめな中堅・場数のある古参
-    final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5);
-    final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5);
-    final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5)
-      ..wins = 5
-      ..losses = 3
-      ..kos = 2
-      ..license = License.b
-      ..winsInLicense = 1
-      ..trust = 55
-      ..potSeen = 0.7
-      ..pts = 7.5
-      ..lastFight = -6;
-    for (final f in [hope, mid, vet]) {
-      g.assignFace(f);
-      g.fighters.add(f);
+    final money = (mode == StartMode.inherit ? 2500000 : 4000000) + (bg == Background.salesman ? 1500000 : 0);
+    final rep = (mode == StartMode.inherit ? 8.0 : 2.0) + (bg == Background.exChallenger ? 6 : 0);
+    final name = (gymName ?? '').trim();
+    final trainers = <Trainer>[
+      if (mode == StartMode.inherit) Trainer(id: 1, name: const PersonName('大山', '源治', 'Oyama', 'Genji'), age: 58, focus: StatGroup.attack, skill: 10, salary: 35000),
+    ];
+    final gym = Gym(
+        nameJa: name.isEmpty ? '下町ボクシングジム' : name,
+        nameEn: name.isEmpty ? 'Shitamachi Boxing Gym' : name,
+        money: money,
+        reputation: rep,
+        members: mode == StartMode.inherit ? 24 : 6,
+        trainers: trainers,
+        facilities: {Facility.ring: mode == StartMode.inherit ? 1 : 0, Facility.bags: 1, Facility.weights: 0, Facility.shower: 0, Facility.sauna: 0});
+    final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim());
+    if (mode == StartMode.inherit) {
+      // 恩師が残した3人：期待の若手・まじめな中堅・場数のある古参
+      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5);
+      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5);
+      final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5)
+        ..wins = 5
+        ..losses = 3
+        ..kos = 2
+        ..license = License.b
+        ..winsInLicense = 1
+        ..trust = 55
+        ..potSeen = 0.7
+        ..pts = 7.5
+        ..lastFight = -6;
+      // 古参は付き合いが長いので、性格も伸びる時期も分かっている
+      vet.traitsKnown.addAll(vet.traits);
+      vet.growthSeen = true;
+      for (final f in [hope, mid, vet]) {
+        g.assignFace(f);
+        g.fighters.add(f);
+      }
+      trainers.first.fighters.addAll([hope.id, mid.id, vet.id]);
+      g.assignMentors();
+      g.note('恩師が倒れ、ジムを継いだ。所属は3人、練習生は24人。', 'Your mentor collapsed and you took over the gym: 3 fighters, 24 members.');
+    } else {
+      g.note('空き店舗を借りて、ジムを開いた。まだ選手はいない。', 'You rented an empty shop and opened a gym. No fighters yet.');
     }
-    trainer.fighters.addAll([hope.id, mid.id, vet.id]);
     // 最初の週に入門希望が1人来ている
     final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
     g.assignFace(kid);
     g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰り', 'A local high-schooler'));
-    g.note('ジムを引き継いだ。所属は3人、練習生は24人。', 'You took over the gym: 3 fighters, 24 members.');
     return g;
+  }
+
+  /// 先輩を決める：同じジムで、場数が多く年上の選手（いなければなし）
+  void assignMentors() {
+    for (final f in fighters) {
+      Fighter? best;
+      for (final o in fighters) {
+        if (o.id == f.id) continue;
+        final exp = o.wins + o.losses, mine = f.wins + f.losses;
+        if (exp <= mine + 2 || o.age < f.age) continue;
+        if (best == null || (o.cls - f.cls).abs() < (best.cls - f.cls).abs()) best = o;
+      }
+      f.mentor = best?.id ?? -1;
+    }
+  }
+
+  /// 医師の検査（部位ごとの傷みが半年分かる）
+  static const doctorCost = 30000;
+  bool doctorCheck(Fighter f) {
+    if (gym.money < doctorCost) return false;
+    gym.money -= doctorCost;
+    f.partsChecked = week;
+    note('${f.shortName}が医師の検査を受けた', '${f.shortName} saw the doctor');
+    return true;
   }
 
   // ---------- 今週やること ----------
@@ -183,6 +231,11 @@ class Game {
       } else if (!f.menu.contains(Train.rest)) {
         out.add(Todo(TodoKind.noRest, '${f.shortName}の献立に休みがない', '${f.shortName} has no rest day this week', fighterId: f.id));
       }
+      if (f.retireAdvised) {
+        out.add(Todo(TodoKind.doctor, '${f.shortName}：医師が引退を勧めている', '${f.shortName}: the doctor advises retirement', fighterId: f.id, urgent: true));
+      } else if (f.motivation < 25) {
+        out.add(Todo(TodoKind.mood, '${f.shortName}のやる気が落ちている。試合を組む', "${f.shortName}'s motivation is low. Book him a fight", fighterId: f.id));
+      }
     }
     final runway = gym.money + 8 * (gym.feeIncome - gym.upkeep - gym.wages);
     if (runway < 0) out.add(Todo(TodoKind.money, 'お金が2か月もたない。出費を見直す', 'Money runs out within 2 months', urgent: true));
@@ -194,6 +247,7 @@ class Game {
     prospects.remove(p);
     fighters.add(p.fighter);
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
+    assignMentors();
     note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
   }
 
@@ -220,6 +274,7 @@ class Game {
     for (final f in fighters) {
       _trainWeek(f, add);
       _ageWeek(f, add);
+      _mindWeek(f, add);
     }
     careerWeek(add);
 
@@ -284,6 +339,11 @@ class Game {
     final trainer = trainerOf(f);
     final moody = f.has(Trait.moody) ? rng.between(0.6, 1.4) : 1.0;
     var mult = f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
+    // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
+    mult *= 0.7 + f.motivation / 200;
+    if (bg == Background.exTrainer) mult *= 1.08;
+    final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
+    if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
     if (f.boostWeeks > 0) f.boostWeeks--;
     // 試合の週は軽めに（伸びは半分）
     if (fixtures.any((o) => o.fighterId == f.id && o.week <= week + 1)) mult *= 0.5;
@@ -300,8 +360,9 @@ class Game {
         Train.rest => 0,
       };
       t.effects.forEach((s, w) {
-        final room = ((f.ceil[s]! - f.stats[s]!) / 4).clamp(0.0, 1.4);
-        var g = 0.07 * w * room * mult * eff * (1 + fac * 0.06);
+        final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
+        var g = 0.07 * w * room * mult * eff * (1 + fac * 0.06) * (1 + (f.style.keys[s] ?? 0) * 0.25);
+        if (bg == Background.exChallenger && t == Train.mitt) g *= 1.1;
         if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
         f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
         gain[s] = (gain[s] ?? 0) + g;
@@ -323,11 +384,12 @@ class Game {
       }
     }
     // 週の終わりの自然な回復（シャワー・サウナで早く抜ける）
-    f.fatigue = (f.fatigue - Fighter.weeklyRecovery - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
+    final backPain = f.parts[Part.back]! / 10;
+    f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
-    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
@@ -343,11 +405,42 @@ class Game {
       f.age++;
     }
     if (f.age < 22) f.walkKg += 0.012; // 若いうちは体が少し大きくなる（年に0.6kgほど）
-    if (f.age >= 31) {
-      final d = 0.008 * (f.age - 30);
-      for (final s in [Stat.speed, Stat.foot, Stat.stamina, Stat.chin]) {
-        f.stats[s] = (f.stats[s]! - d).clamp(1.0, 20.0);
+    if (f.age < 20) {
+      f.heightCm += 0.035; // 背も少し伸びる（年に2cmほど）
+      f.reachCm += 0.035;
+    }
+    // 拳・目の上・腰の傷みは少しずつ和らぐ（あごと目の奥は戻らない）
+    for (final p in [Part.fist, Part.brow, Part.back]) {
+      f.parts[p] = (f.parts[p]! - 0.08).clamp(0, 100);
+    }
+    // 衰え：伸びる時期で始まりが違い、能力ごとに速さが違う（読みは逆に少し伸びる）
+    final over = f.age - f.growth.declineAge;
+    if (over >= 0) {
+      final d = 0.006 * (over + 1);
+      for (final e in declineRate.entries) {
+        if (e.value < 0 && f.age > 35) continue;
+        f.stats[e.key] = (f.stats[e.key]! - d * e.value).clamp(1.0, 20.0);
       }
+    }
+  }
+
+  /// 気持ちと、隠れていたことが分かる週ごとの動き
+  void _mindWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
+    final idle = week - f.lastFight;
+    if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;
+    f.motivation += (60 - f.motivation) * 0.03;
+    if (fighters.any((o) => o.id != f.id && o.belts.isNotEmpty)) f.motivation += 0.3;
+    f.motivation = f.motivation.clamp(0, 100);
+    // 性格：付き合ううちに分かる（担当トレーナーがいると早い）
+    if (rng.chance(0.025 + (trainerOf(f) != null ? 0.01 : 0))) {
+      final t = f.revealTrait(rng);
+      if (t != null) add('${f.shortName}は「${t.ja}」らしい。${t.descJa}', '${f.shortName} turns out to be "${t.en}". ${t.descEn}');
+    }
+    // 伸びる時期：伸び方を見ているうちに分かる
+    if (!f.growthSeen && (f.potSeen > 0.55 || rng.chance(0.006))) {
+      f.growthSeen = true;
+      add('${f.shortName}は${f.growth.ja}の選手だとトレーナーが見立てた', 'The coach reckons ${f.shortName} is ${f.growth.en.toLowerCase()}');
     }
   }
 
@@ -363,6 +456,7 @@ class Game {
         'history': history.map((h) => h.toJson()).toList(),
         'hall': hall.map((h) => h.toJson()).toList(),
         'scout': lastScout,
+        'mode': mode.index, 'bg': bg.index, 'boss': boss,
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -382,6 +476,9 @@ class Game {
       history: ((j['history'] as List?) ?? []).map((o) => FightRec.fromJson((o as Map).cast<String, dynamic>())).toList(),
       hall: ((j['hall'] as List?) ?? []).map((o) => HallEntry.fromJson((o as Map).cast<String, dynamic>())).toList(),
       lastScout: j['scout'] ?? -99,
+      mode: StartMode.values[((j['mode'] as int?) ?? 0).clamp(0, StartMode.values.length - 1)],
+      bg: Background.values[((j['bg'] as int?) ?? 1).clamp(0, Background.values.length - 1)],
+      boss: j['boss'] ?? '',
     );
   }
 }

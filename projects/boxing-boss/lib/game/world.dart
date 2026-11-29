@@ -2,6 +2,7 @@ import 'faces.dart';
 import 'fighter.dart';
 import 'lang.dart';
 import 'names.dart';
+import 'persona.dart';
 import 'rng.dart';
 import 'stats.dart';
 
@@ -78,6 +79,9 @@ class Npc {
 
   String get regionLabel => switch (region) { 'jp' => tr('日本', 'Japan'), 'as' => tr('アジア', 'Asia'), _ => tr('海外', 'Overseas') };
 
+  /// 戦い方の型（体を作って見る）
+  Style get style => toFighter().style;
+
   /// 試合に使う体（強さに合わせた能力）
   Fighter toFighter() {
     final r = Rng(seed);
@@ -87,7 +91,14 @@ class Npc {
     for (final s in Stat.values) {
       f.stats[s] = (f.stats[s]! + d).clamp(1.0, 20.0);
     }
+    // 体格はその階級に合わせる（普段の体重は階級の上限の少し上、身長とリーチはそこから）
+    final walk = weightClasses[cls].limit.clamp(40.0, 110.0) / 0.93 - r.between(0, 2.5);
+    final h = (150 + (walk - 48) * 0.95 + r.gauss() * 4.5).clamp(150.0, 200.0);
     final j = f.toJson()
+      ..['walk'] = walk
+      ..['cls'] = cls
+      ..['h'] = h.roundToDouble()
+      ..['rc'] = (h + r.gauss() * 4 + (f.style == Style.outBoxer ? 2 : 0)).roundToDouble()
       ..['name'] = name.toJson()
       ..['w'] = wins
       ..['l'] = losses
@@ -148,18 +159,33 @@ const rivals = [
   Rival('アイアン・クラウン', 'Iron Crown', 'ヴィクター・ヘイル', 'Victor Hale', Tier.world, 'ラスベガスの大手。世界王者を何人も抱える', 'Las Vegas powerhouse with a stable of world champions'),
 ];
 
-/// 段ごとの強さのめやす（ランキングの下〜王者）
-double tierFloor(Tier t) => switch (t) { Tier.japan => 9.0, Tier.asia => 11.8, Tier.world => 14.3 };
-double tierTop(Tier t) => switch (t) { Tier.japan => 12.6, Tier.asia => 15.0, Tier.world => 17.6 };
+/// 段ごとの強さのめやす（ランキングの下〜王者）。日本王者12.5・東洋王者14・世界王者16
+double tierFloor(Tier t) => switch (t) { Tier.japan => 9.0, Tier.asia => 11.3, Tier.world => 13.8 };
+double tierTop(Tier t) => switch (t) { Tier.japan => 12.5, Tier.asia => 14.0, Tier.world => 16.0 };
+
+/// 階級の差：軽量級は日本人が世界でも戦え、重い階級ほど世界と東洋の層が厚い
+double classDepth(int cls, Tier t) {
+  if (t == Tier.japan) return 0;
+  final k = t == Tier.world ? 1.0 : 0.5;
+  if (cls <= 4) return -0.5 * k; // ミニマム〜バンタム
+  if (cls <= 7) return 0; // スーパーバンタム〜スーパーフェザー
+  if (cls <= 10) return 0.6 * k; // ライト〜ウェルター
+  return 1.2 * k; // スーパーウェルターより上
+}
 
 ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
   final ranked = <Tier, List<Npc>>{};
   final champs = <Tier, int>{};
   for (final t in Tier.values) {
     final list = <Npc>[];
+    final depth = classDepth(cls, t);
     for (var i = 0; i < t.size + 1; i++) {
       final k = i / t.size; // 0=王者 … 1=いちばん下
-      final rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25;
+      var rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25 + depth;
+      // 王者の幅：世界王者は弱めの王者から絶対王者まで（7%で絶対王者）
+      if (i == 0 && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : rating + r.gauss() * 0.5;
+      // 日本のランキングには、日本王座を素通りして上へ行く器が混じる
+      if (t == Tier.japan && i > 0 && r.chance(0.08)) rating += 1.6;
       final region = t == Tier.japan ? 'jp' : t == Tier.asia ? (r.chance(0.35) ? 'jp' : 'as') : (r.chance(0.12) ? 'jp' : r.chance(0.3) ? 'as' : 'wd');
       list.add(Npc.make(r, nextId(), cls, region, rating));
     }

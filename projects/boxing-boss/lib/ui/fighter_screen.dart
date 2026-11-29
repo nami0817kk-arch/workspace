@@ -4,6 +4,8 @@ import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/world.dart';
 import '../game/lang.dart';
+import '../game/game.dart';
+import '../game/persona.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
@@ -33,11 +35,13 @@ class FighterScreen extends StatelessWidget {
             body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
               _Top(f: f),
               _Standing(ctl: ctl, f: f),
-              _Condition(f: f),
+              _Condition(g: ctl.game, f: f),
+              SectionTitle(tr('戦い方の型', 'Fighting style')),
+              _StyleBox(f: f),
               SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
               for (final g in StatGroup.values) _Group(f: f, group: g),
-              SectionTitle(tr('性格', 'Personality')),
-              for (final t in f.traits)
+              SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
+              for (final t in f.traits.where(f.traitsKnown.contains))
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Row(children: [
@@ -46,6 +50,17 @@ class FighterScreen extends StatelessWidget {
                     Expanded(child: Text(t.desc, style: ts(12, c: C.sub))),
                   ]),
                 ),
+              if (f.traits.any((t) => !f.traitsKnown.contains(t)))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Row(children: [
+                    const Chip2('？', color: C.surface2, fg: C.faint),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(tr('まだ分からない性格がある', 'There is more to him you have not seen yet'), style: ts(12, c: C.faint))),
+                  ]),
+                ),
+              SectionTitle(tr('体の傷み', 'Wear and tear'), trailing: Text(tr('医師の検査で分かる', 'Shown by a doctor'), style: ts(11, c: C.faint))),
+              _Parts(ctl: ctl, f: f),
               SectionTitle(tr('週の献立', 'Weekly training'),
                   trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
               _Menu(ctl: ctl, f: f),
@@ -68,9 +83,10 @@ class _Top extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 6, runSpacing: 4, children: [Chip2(f.license.label), Chip2(f.stance.label), Chip2(weightClasses[f.cls].label)]),
+              Wrap(spacing: 6, runSpacing: 4, children: [Chip2(f.style.label, color: C.redDeep), Chip2(f.license.label), Chip2(f.stance.label), Chip2(weightClasses[f.cls].label)]),
               const SizedBox(height: 6),
-              Text('${tr('${f.age}歳', 'Age ${f.age}')}・${tr('普段 ${f.walkKg.toStringAsFixed(1)}kg', 'Walks at ${f.walkKg.toStringAsFixed(1)} kg')}', style: ts(12, c: C.sub)),
+              Text('${tr('${f.age}歳', 'Age ${f.age}')}・${tr('身長${f.heightCm.round()}cm', '${f.heightCm.round()} cm')}・${tr('リーチ${f.reachCm.round()}cm', 'reach ${f.reachCm.round()} cm')}', style: ts(12, c: C.sub)),
+              Text('${tr('普段 ${f.walkKg.toStringAsFixed(1)}kg', 'Walks at ${f.walkKg.toStringAsFixed(1)} kg')}・${tr('伸びる時期 ${f.growthText}', 'Bloomer: ${f.growthText}')}', style: ts(12, c: C.sub)),
               Text(f.record, style: ts(13, w: FontWeight.w700)),
               const SizedBox(height: 6),
               Text('「${f.styleLine}」', style: ts(13, c: C.gold, h: 1.4)),
@@ -88,7 +104,8 @@ class _Top extends StatelessWidget {
 }
 
 class _Condition extends StatelessWidget {
-  const _Condition({required this.f});
+  const _Condition({required this.g, required this.f});
+  final Game g;
   final Fighter f;
   @override
   Widget build(BuildContext context) {
@@ -116,11 +133,94 @@ class _Condition extends StatelessWidget {
           ),
         row(tr('疲れ', 'Fatigue'), f.fatigue / 100, f.fatigue >= 70 ? C.red : f.fatigue >= 45 ? C.warn : C.good, f.fatigue.round().toString()),
         row(tr('会長への信頼', 'Trust in you'), f.trust / 100, C.gold, f.trust.round().toString()),
+        row(tr('やる気', 'Motivation'), f.motivation / 100, f.motivation < 30 ? C.red : const Color(0xFF6FA8DC), f.motivation.round().toString()),
         row(tr('打たれた蓄積', 'Career damage'), f.wear / 100, const Color(0xFF8C6B6B), f.wear.toStringAsFixed(0)),
+        if (f.mentor >= 0 && g.fighter(f.mentor) != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              SizedBox(width: 92, child: Text(tr('先輩', 'Senior'), style: ts(12, c: C.sub))),
+              Expanded(child: Text('${g.fighter(f.mentor)!.fullName}${g.fighter(f.mentor)!.belts.isNotEmpty ? tr('（王者。背中を見て伸びる）', ' (a champion — he learns by watching)') : ''}', style: ts(12, w: FontWeight.w700))),
+            ]),
+          ),
       ]),
     );
   }
 }
+
+class _StyleBox extends StatelessWidget {
+  const _StyleBox({required this.f});
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    String names(List<Style> l) => l.isEmpty ? tr('特になし', 'None in particular') : l.map((s) => s.label).join(tr('・', ', '));
+    Widget line(String label, String v, Color c) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 72, child: Text(label, style: ts(12, c: C.sub))),
+            Expanded(child: Text(v, style: ts(12, w: FontWeight.w700, c: c, h: 1.4))),
+          ]),
+        );
+    final keys = f.style.keys.keys.map((s) => s.label(f.stance)).join(tr('・', ', '));
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(f.style.label, style: ts(16, w: FontWeight.w800)),
+        Text(f.style.desc, style: ts(12, c: C.sub, h: 1.4)),
+        const SizedBox(height: 4),
+        line(tr('伸びやすい', 'Grows'), keys.isEmpty ? tr('満遍なく', 'Evenly') : keys, C.text),
+        line(tr('得意な相手', 'Good vs'), names(beatsOf(f.style)), C.good),
+        line(tr('苦手な相手', 'Bad vs'), names(losesTo(f.style)), C.warn),
+        if (f.natStyle != f.style) line(tr('生まれつき', 'Natural'), f.natStyle.label, C.faint),
+      ]),
+    );
+  }
+}
+
+class _Parts extends StatelessWidget {
+  const _Parts({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final known = f.partsKnown(g.week);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (f.retireAdvised)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(tr('医師が引退を勧めている。続けるかは会長が決める', 'The doctor advises retirement. Whether he goes on is your call'), style: ts(13, w: FontWeight.w700, c: C.red, h: 1.4)),
+          ),
+        if (known)
+          for (final p in Part.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                SizedBox(width: 72, child: Text(p.label, style: ts(12, c: C.sub))),
+                SizedBox(width: 64, child: Text(partLevel(f.parts[p]!), style: ts(12, w: FontWeight.w700, c: f.parts[p]! >= 35 ? C.warn : C.text))),
+                Expanded(child: Text(f.parts[p]! >= 15 ? p.desc : '', style: ts(11, c: C.faint))),
+              ]),
+            )
+        else
+          Text(tr('拳・目の上・あご・腰・目の奥の傷みは、医師に診てもらうと分かる（半年有効）', 'Hands, brows, chin, back and eyes — a doctor can tell you (valid for six months)'), style: ts(12, c: C.sub, h: 1.45)),
+        const SizedBox(height: 6),
+        OutlinedButton(
+          onPressed: g.gym.money < Game.doctorCost ? null : () => ctl.doctorCheck(f),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+          child: Text(tr('医師の検査を受ける（${yenShort(Game.doctorCost)}）', 'See the doctor (${yenShort(Game.doctorCost)})'), style: ts(13, w: FontWeight.w700)),
+        ),
+      ]),
+    );
+  }
+}
+
+String yenShort(int v) => tr('${(v / 10000).toStringAsFixed(v % 10000 == 0 ? 0 : 1)}万円', '¥${(v / 1000).round()}k');
 
 class _Group extends StatelessWidget {
   const _Group({required this.f, required this.group});

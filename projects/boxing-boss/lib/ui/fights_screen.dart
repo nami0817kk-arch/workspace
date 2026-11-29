@@ -4,6 +4,7 @@ import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
+import '../game/persona.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
 import 'controller.dart';
@@ -99,6 +100,11 @@ class OfferCard extends StatelessWidget {
         Text('${o.rounds}${tr('回戦', ' rounds')}・${o.opp.record}・${o.opp.regionLabel}${o.opp.rival >= 0 ? tr('・宿敵の選手', ' · rival fighter') : ''}', style: ts(12, c: C.sub)),
         Text(tr('報酬 ${yen(o.purse)}（ジムに${yen((o.purse * gymCut).round())}）', 'Purse ${yen(o.purse)} (gym ${yen((o.purse * gymCut).round())})'), style: ts(12, c: C.sub)),
         Text(_strength(o.opp, f), style: ts(12, w: FontWeight.w700, c: C.text)),
+        Builder(builder: (_) {
+          final st = o.opp.style, e = styleEdge(f.style, st);
+          return Text('${tr('相手の型', 'Style')}：${st.label}${e > 0 ? tr('（${f.shortName}が有利）', ' (favours ${f.shortName})') : e < 0 ? tr('（${f.shortName}が苦手）', ' (bad for ${f.shortName})') : ''}',
+              style: ts(12, c: e > 0 ? C.good : e < 0 ? C.warn : C.sub));
+        }),
         if (pen > 0) Text(tr('減量がきつい：スタミナ−${pen.round()}', 'Hard weight cut: −${pen.round()} stamina'), style: ts(12, c: C.warn)),
         if (f.injured) Text(tr('怪我が治っていない（あと${f.injuryWeeks}週）', 'Still injured (${f.injuryWeeks} wk)'), style: ts(12, c: C.red)),
         const SizedBox(height: 8),
