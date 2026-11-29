@@ -28,6 +28,7 @@ class HomeScreen extends StatelessWidget {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
+          _GymPicture(ctl: ctl),
           _Header(ctl: ctl),
           if (g.guideText != null) _Guide(ctl: ctl),
           SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
@@ -474,3 +475,22 @@ class _NextFight extends StatelessWidget {
     );
   }
 }
+
+/// ジムの中の絵（建物で変わる。雑居ビル・駅前・自社ビル）
+class _GymPicture extends StatelessWidget {
+  const _GymPicture({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final p = ctl.game.gym.premises;
+    return SizedBox(
+      height: 150,
+      child: Stack(fit: StackFit.expand, children: [
+        Image.asset('assets/gym/${p.name}.jpg', fit: BoxFit.cover, alignment: Alignment.center),
+        const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), C.bg], stops: [0.55, 1.0]))),
+        Positioned(left: 16, bottom: 8, child: Text(p.label, style: ts(11, w: FontWeight.w700, c: C.sub))),
+      ]),
+    );
+  }
+}
+
