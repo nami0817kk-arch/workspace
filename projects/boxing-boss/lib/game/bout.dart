@@ -117,7 +117,7 @@ class BoutResult {
 
 /// 試合を1場面ずつ進める（1ラウンド＝30場面）
 class Bout {
-  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0, this.waterCut = false, this.missedWeight = false})
+  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0, this.waterCut = false, this.missedWeight = false, this.away = false})
       : c = [Corner(me, cutPenalty: weightPenaltyMe), Corner(opp, cutPenalty: weightPenaltyOpp)] {
     _plan(1);
   }
@@ -132,6 +132,7 @@ class Bout {
   final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
   final bool waterCut; // 自分が水抜きで落とした（打たれ弱い）
   final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
+  final bool away; // 敵地（ジャッジが相手寄り）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -411,7 +412,7 @@ class Bout {
   void _endRound() {
     // 3人のジャッジ：力のある当たり・手数・ダウン
     for (var j = 0; j < 3; j++) {
-      final s0 = c[0].powerRound * 1.0 + c[0].landedRound * 0.45 + rng.gauss() * 0.9, s1 = c[1].powerRound * 1.0 + c[1].landedRound * 0.45 + rng.gauss() * 0.9;
+      final s0 = c[0].powerRound * 1.0 + c[0].landedRound * 0.45 + rng.gauss() * 0.9, s1 = c[1].powerRound * 1.0 + c[1].landedRound * 0.45 + rng.gauss() * 0.9 + (away ? 0.45 : 0);
       var p0 = 10, p1 = 10;
       if ((s0 - s1).abs() > 0.6) {
         if (s0 > s1) {

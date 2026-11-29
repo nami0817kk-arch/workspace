@@ -19,6 +19,48 @@ enum Tier {
   String get belt => tr('$ja王座', '$en title');
 }
 
+/// 世界の4団体（架空）。実在の団体名は使わない
+enum Org {
+  ubc('UBC', '統一ボクシング評議会', 'Universal Boxing Council'),
+  gba('GBA', '世界拳闘協会', 'Global Boxing Association'),
+  ipbf('IPBF', '国際プロボクシング連盟', 'International Pro Boxing Federation'),
+  wbl('WBL', '世界ボクシングリーグ', 'World Boxing League');
+
+  const Org(this.short, this.ja, this.en);
+  final String short, ja, en;
+  String get label => tr(ja, en);
+}
+
+/// 王座（日本・東洋太平洋・世界4団体）
+class Belt {
+  const Belt(this.tier, [this.org = 0]);
+  final Tier tier;
+  final int org; // 世界だけ 0〜3
+
+  static const japan = Belt(Tier.japan), asia = Belt(Tier.asia);
+  static const all = [japan, asia, Belt(Tier.world, 0), Belt(Tier.world, 1), Belt(Tier.world, 2), Belt(Tier.world, 3)];
+  static List<Belt> of(Tier t) => t == Tier.world ? all.sublist(2) : [Belt(t)];
+
+  bool get world => tier == Tier.world;
+  String get key => world ? 'w$org' : tier.name;
+  String get name => key;
+  String get ja => world ? '${Org.values[org].short}世界' : tier.ja;
+  String get en => world ? '${Org.values[org].short} world' : tier.en;
+  String get label => tr(ja, en);
+  String get belt => tr('$ja王座', '$en title');
+  int get titleRounds => tier.titleRounds;
+
+  static Belt fromKey(String k) => all.firstWhere((t) => t.key == k, orElse: () => k == 'world' ? all[2] : japan);
+
+  /// 保存から読む（古い保存は Tier の番号）
+  static Belt read(dynamic v) => v is int ? (v == 0 ? japan : v == 1 ? asia : all[2]) : fromKey('$v');
+
+  @override
+  bool operator ==(Object other) => other is Belt && other.tier == tier && other.org == org;
+  @override
+  int get hashCode => tier.index * 10 + org;
+}
+
 /// 外国の選手の名前（カタカナとローマ字）
 const _foreign = {
   'as': [
@@ -133,20 +175,43 @@ class ClassWorld {
   ClassWorld(this.cls, this.ranked, this.champs);
   final int cls;
   final Map<Tier, List<Npc>> ranked; // 王者を除いたランキング（上から）
-  final Map<Tier, int> champs; // 王者の id（負の数は自分のジムの選手 = -fighterId、0 は空位）
+  final Map<Belt, int> champs; // 王者の id（負の数は自分のジムの選手 = -fighterId、0 は空位）
+
+  /// その段の王者の id（世界は4人）
+  Set<int> champIds(Tier t) => {for (final x in Belt.of(t)) champs[x] ?? 0}..remove(0);
+  bool isChamp(int id) => champs.values.contains(id);
+
+  /// その人が持っている王座（なければ null）
+  Belt? titleOf(int id) {
+    for (final e in champs.entries) {
+      if (e.value == id) return e.key;
+    }
+    return null;
+  }
+
+  /// 空いた王座を、その段のランキングで一番上の（王者でない）選手に渡す
+  void vacate(Belt t) {
+    final next = ranked[t.tier]!.where((n) => !isChamp(n.id)).toList();
+    champs[t] = next.isEmpty ? 0 : next.first.id;
+  }
 
   Map<String, dynamic> toJson() => {
         'c': cls,
         'r': {for (final t in Tier.values) t.name: ranked[t]!.map((n) => n.toJson()).toList()},
-        'ch': {for (final t in Tier.values) t.name: champs[t] ?? 0},
+        'ch': {for (final t in Belt.all) t.key: champs[t] ?? 0},
       };
   factory ClassWorld.fromJson(Map<String, dynamic> j) {
     final r = (j['r'] as Map?) ?? {}, ch = (j['ch'] as Map?) ?? {};
-    return ClassWorld(j['c'] ?? 8, {
+    final w = ClassWorld(j['c'] ?? 8, {
       for (final t in Tier.values) t: ((r[t.name] as List?) ?? []).map((n) => Npc.fromJson((n as Map).cast<String, dynamic>())).toList(),
     }, {
-      for (final t in Tier.values) t: (ch[t.name] as int?) ?? 0,
+      for (final t in Belt.all) t: (ch[t.key] as int?) ?? (t == Belt.all[2] ? (ch['world'] as int?) ?? 0 : 0),
     });
+    // 古い保存（世界王座が1つ）：残りの団体の王者を世界ランキングの上から埋める
+    for (final t in Belt.of(Tier.world)) {
+      if ((w.champs[t] ?? 0) == 0) w.vacate(t);
+    }
+    return w;
   }
 }
 
@@ -182,31 +247,40 @@ double classDepth(int cls, Tier t) {
 
 ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
   final ranked = <Tier, List<Npc>>{};
-  final champs = <Tier, int>{};
+  final champs = <Belt, int>{};
   for (final t in Tier.values) {
     final list = <Npc>[];
     final depth = classDepth(cls, t);
-    for (var i = 0; i < t.size + 1; i++) {
+    final nChamps = Belt.of(t).length;
+    for (var i = 0; i < t.size + nChamps; i++) {
       final k = i / t.size; // 0=王者 … 1=いちばん下
       var rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25 + depth;
       // 王者の幅：世界王者は弱めの王者から絶対王者まで（7%で絶対王者）
-      if (i == 0 && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : rating + r.gauss() * 0.5;
+      if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : tierTop(t) + depth + 0.35 + r.gauss() * 0.5;
       // 日本のランキングには、日本王座を素通りして上へ行く器が混じる
       if (t == Tier.japan && i > 0 && r.chance(0.08)) rating += 1.6;
       final region = t == Tier.japan ? 'jp' : t == Tier.asia ? (r.chance(0.35) ? 'jp' : 'as') : (r.chance(0.12) ? 'jp' : r.chance(0.3) ? 'as' : 'wd');
       list.add(Npc.make(r, nextId(), cls, region, rating));
     }
     list.sort((a, b) => b.rating.compareTo(a.rating));
-    final champ = list.removeAt(0);
-    champs[t] = champ.id;
-    // 王者の一部は宿敵のジムの選手
+    // 王者（世界は4団体に1人ずつ。団体の並びは混ぜる）
+    final titles = [...Belt.of(t)];
+    for (var i = titles.length - 1; i > 0; i--) {
+      final k = r.range(0, i);
+      final x = titles[i];
+      titles[i] = titles[k];
+      titles[k] = x;
+    }
     final rv = rivals.indexWhere((x) => x.tier == t);
-    if (r.chance(0.5)) champ.rival = rv;
-    for (final n in list) {
+    for (var i = 0; i < titles.length; i++) {
+      champs[titles[i]] = list[i].id;
+      // 王者の一部は宿敵のジムの選手
+      if (r.chance(0.5 / titles.length + (i == 0 ? 0.25 : 0))) list[i].rival = rv;
+    }
+    for (final n in list.skip(titles.length)) {
       if (r.chance(0.12)) n.rival = rv;
     }
-    list.insert(0, champ); // 王者も同じ一覧に入れておき、champs で見分ける
-    ranked[t] = list;
+    ranked[t] = list; // 王者も同じ一覧に入れておき、champs で見分ける
   }
   return ClassWorld(cls, ranked, champs);
 }

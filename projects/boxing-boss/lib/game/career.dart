@@ -9,6 +9,7 @@ import 'persona.dart';
 import 'training.dart';
 import 'names.dart';
 import 'rng.dart';
+import 'promo.dart';
 import 'scout.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -18,8 +19,13 @@ class Offer {
   Offer({required this.fighterId, required this.opp, required this.rounds, required this.purse, required this.week, required this.expires, this.title, this.defense = false, this.challenge = false, required this.fromJa, required this.fromEn, required this.weak});
   final int fighterId;
   final Npc opp;
-  final int rounds, purse, week, expires; // 試合の週・返事の期限
-  final Tier? title;
+  final int rounds, expires; // 返事の期限
+  int purse, week; // 報酬・試合の週（交渉で変わる）
+  bool away = false; // 敵地（報酬は高いが判定が不利）
+  bool rematch = false; // 負けたら再戦の約束
+  bool negotiated = false; // 交渉は1度だけ
+  int show = 0; // 自主興行の番号（0 は他の興行）
+  final Belt? title;
   final bool defense, challenge;
   final String fromJa, fromEn;
   final Weak weak; // 相手の弱み（見えない）
@@ -27,14 +33,18 @@ class Offer {
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
-        'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.index,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1,
+        'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.key,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
-        title: j['t'] == null ? null : Tier.values[j['t']], defense: j['d'] ?? false, challenge: j['c'] ?? false, fromJa: j['fj'] ?? '', fromEn: j['fe'] ?? '',
+        title: j['t'] == null ? null : Belt.read(j['t']), defense: j['d'] ?? false, challenge: j['c'] ?? false, fromJa: j['fj'] ?? '', fromEn: j['fe'] ?? '',
         weak: Weak.values[((j['wk'] ?? 0) as int).clamp(0, Weak.values.length - 1)])
-      ..known = j['kn'] == 1;
+      ..known = j['kn'] == 1
+      ..away = j['aw'] == 1
+      ..rematch = j['rm'] == 1
+      ..negotiated = j['ng'] == 1
+      ..show = j['sh'] ?? 0;
 }
 
 /// 終わった試合の記録
@@ -43,13 +53,13 @@ class FightRec {
   final int week, fighterId, result, round; // result 1=勝ち 0=引き分け -1=負け
   final String nameJa, nameEn, oppJa, oppEn;
   final Method method;
-  final Tier? title;
+  final Belt? title;
   String get name => tr(nameJa, nameEn);
   String get opp => tr(oppJa, oppEn);
-  Map<String, dynamic> toJson() => {'w': week, 'f': fighterId, 'nj': nameJa, 'ne': nameEn, 'oj': oppJa, 'oe': oppEn, 'r': result, 'm': method.index, 'rd': round, if (title != null) 't': title!.index};
+  Map<String, dynamic> toJson() => {'w': week, 'f': fighterId, 'nj': nameJa, 'ne': nameEn, 'oj': oppJa, 'oe': oppEn, 'r': result, 'm': method.index, 'rd': round, if (title != null) 't': title!.key};
   factory FightRec.fromJson(Map<String, dynamic> j) => FightRec(
       week: j['w'] ?? 0, fighterId: j['f'] ?? 0, nameJa: j['nj'] ?? '', nameEn: j['ne'] ?? '', oppJa: j['oj'] ?? '', oppEn: j['oe'] ?? '', result: j['r'] ?? 0,
-      method: Method.values[((j['m'] ?? 0) as int).clamp(0, Method.values.length - 1)], round: j['rd'] ?? 1, title: j['t'] == null ? null : Tier.values[j['t']]);
+      method: Method.values[((j['m'] ?? 0) as int).clamp(0, Method.values.length - 1)], round: j['rd'] ?? 1, title: j['t'] == null ? null : Belt.read(j['t']));
 }
 
 /// 殿堂（引退した自分のジムの選手）
@@ -57,11 +67,11 @@ class HallEntry {
   HallEntry({required this.nameJa, required this.nameEn, required this.face, required this.record, required this.belts, required this.retiredWeek, required this.cls});
   final String nameJa, nameEn, record;
   final int face, retiredWeek, cls;
-  final List<int> belts; // 取った王座（Tier の番号）
+  final List<String> belts; // 取った王座（Belt のキー）
   String get name => tr(nameJa, nameEn);
   Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 'f': face, 'r': record, 'b': belts, 'w': retiredWeek, 'c': cls};
   factory HallEntry.fromJson(Map<String, dynamic> j) =>
-      HallEntry(nameJa: j['nj'] ?? '', nameEn: j['ne'] ?? '', face: j['f'] ?? -1, record: j['r'] ?? '', belts: ((j['b'] as List?) ?? []).cast<int>(), retiredWeek: j['w'] ?? 0, cls: j['c'] ?? 8);
+      HallEntry(nameJa: j['nj'] ?? '', nameEn: j['ne'] ?? '', face: j['f'] ?? -1, record: j['r'] ?? '', belts: ((j['b'] as List?) ?? []).map((b) => b is int ? const ['japan', 'asia', 'w0'][b.clamp(0, 2)] : '$b').toList(), retiredWeek: j['w'] ?? 0, cls: j['c'] ?? 8);
 }
 
 /// スカウトに行く先
@@ -70,8 +80,8 @@ class HallEntry {
 int facilityCost(int level) => const [300000, 900000, 2500000][level.clamp(0, 2)];
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
-int purseFor(int rounds, {Tier? title, bool ranked = false, double reputation = 0}) {
-  if (title != null) return switch (title) { Tier.japan => 1200000, Tier.asia => 3000000, Tier.world => 25000000 };
+int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 0}) {
+  if (title != null) return switch (title.tier) { Tier.japan => 1200000, Tier.asia => 3000000, Tier.world => 25000000 };
   final base = switch (rounds) { <= 4 => 60000, <= 6 => 100000, <= 8 => 180000, _ => 350000 };
   return ((base * (ranked ? 1.5 : 1) * (1 + reputation / 200)) / 1000).round() * 1000;
 }
@@ -84,10 +94,10 @@ extension Career on Game {
   /// その段のランキング（王者を除く）。自分の選手も点で混ぜる
   List<Object> ranking(int cls, Tier t) {
     final w = worldOf(cls);
-    final champ = w.champs[t];
-    final list = <Object>[...w.ranked[t]!.where((n) => n.id != champ)];
+    final champs = w.champIds(t);
+    final list = <Object>[...w.ranked[t]!.where((n) => !champs.contains(n.id))];
     for (final f in fighters) {
-      if (f.cls == cls && f.pts >= tierFloor(t) - 0.4 && champ != -f.id) list.add(f);
+      if (f.cls == cls && f.pts >= tierFloor(t) - 0.4 && !champs.contains(-f.id)) list.add(f);
     }
     double pts(Object o) => o is Npc ? o.points : (o as Fighter).pts;
     list.sort((a, b) => pts(b).compareTo(pts(a)));
@@ -101,7 +111,10 @@ extension Career on Game {
   }
 
   /// 王者なら持っている王座
-  List<Tier> beltsOf(Fighter f) => [for (final t in Tier.values) if (worldOf(f.cls).champs[t] == -f.id) t];
+  List<Belt> beltsOf(Fighter f) => [for (final t in Belt.all) if (worldOf(f.cls).champs[t] == -f.id) t];
+
+  /// 名前のある選手が持っている王座
+  Belt? titleOfNpc(int cls, int id) => worldOf(cls).titleOf(id);
 
   Npc? npcById(int cls, int id) {
     for (final t in Tier.values) {
@@ -144,7 +157,7 @@ extension Career on Game {
     var sponsor = 0;
     for (final f in fighters) {
       for (final t in beltsOf(f)) {
-        sponsor += switch (t) { Tier.japan => 30000, Tier.asia => 90000, Tier.world => 450000 };
+        sponsor += switch (t.tier) { Tier.japan => 30000, Tier.asia => 90000, Tier.world => 450000 };
       }
     }
     if (bg == Background.salesman) sponsor = (sponsor * 1.2).round();
@@ -162,7 +175,7 @@ extension Career on Game {
       // 王者：防衛戦の話（指名試合）
       if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
         final t = belts.last;
-        final r = ranking(f.cls, t).whereType<Npc>().toList();
+        final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
           final opp = r[rng.range(0, math.min(2, r.length - 1))];
           _offer(f, opp, t.titleRounds, purseFor(0, title: t), title: t, defense: true, fromJa: '${t.ja}のコミッションから指名試合', fromEn: '${t.en} mandatory defense');
@@ -170,14 +183,15 @@ extension Career on Game {
           continue;
         }
       }
-      // 上の段のランキング上位なら王座挑戦の話
-      Tier? shotAt;
+      // 上の段のランキング上位なら王座挑戦の話（世界王者なら、他の団体との統一戦）
+      Belt? shotAt;
       for (final t in Tier.values) {
-        if (belts.contains(t)) continue;
+        final open = [for (final x in Belt.of(t)) if (!belts.contains(x) && (worldOf(f.cls).champs[x] ?? 0) > 0) x];
+        if (open.isEmpty) continue;
         final rk = rankOf(f, t);
-        final champ = worldOf(f.cls).champs[t]!;
-        if (rk != null && rk <= 3 && champ > 0) {
-          shotAt = t;
+        final holdsWorld = t == Tier.world && belts.any((b) => b.world);
+        if ((rk != null && rk <= 3) || holdsWorld) {
+          shotAt = open[rng.range(0, open.length - 1)];
           break;
         }
       }
@@ -192,7 +206,7 @@ extension Career on Game {
       Npc? opp;
       for (final t in Tier.values.reversed) {
         if (f.pts >= tierFloor(t) - 0.6) {
-          final near = worldOf(f.cls).ranked[t]!.where((n) => n.id != worldOf(f.cls).champs[t] && (n.points - f.pts).abs() < 0.9).toList();
+          final near = worldOf(f.cls).ranked[t]!.where((n) => !worldOf(f.cls).isChamp(n.id) && (n.points - f.pts).abs() < 0.9).toList();
           if (near.isNotEmpty) {
             opp = rng.pick(near);
             break;
@@ -214,15 +228,25 @@ extension Career on Game {
         for (final n in w.ranked[t]!) {
           n.rating = (n.rating + rng.gauss() * 0.02).clamp(2.0, 19.5);
         }
-        final ch = w.champs[t]!;
+      }
+      for (final t in Belt.all) {
+        final ch = w.champs[t] ?? 0;
         if (ch > 0 && rng.chance(0.006)) {
-          final r = w.ranked[t]!.where((n) => n.id != ch).toList();
+          final r = w.ranked[t.tier]!.where((n) => !w.isChamp(n.id)).toList();
           if (r.isNotEmpty) {
             final nw = r.first;
             w.champs[t] = nw.id;
             if (fighters.any((f) => f.cls == w.cls)) add('${weightClasses[w.cls].ja}の${t.ja}王者が替わった：${nw.fullName}', 'New ${weightClasses[w.cls].en} ${t.en} champion: ${nw.fullName}');
           }
         }
+      }
+    }
+    // 指名戦の義務：王者が40週戦わないと剥奪
+    for (final f in fighters) {
+      if (week - f.lastFight < 40) continue;
+      for (final t in beltsOf(f)) {
+        worldOf(f.cls).vacate(t);
+        add('${f.shortName}は防衛戦をしなかったため、${t.ja}王座を剥奪された', '${f.shortName} was stripped of the ${t.en} title for not defending', bad: true);
       }
     }
     // 宿敵の動き
@@ -237,8 +261,11 @@ extension Career on Game {
     // 試合の日が来たのに戦っていない試合は、結果だけで進める
   }
 
-  void _offer(Fighter f, Npc opp, int rounds, int purse, {Tier? title, bool defense = false, required String fromJa, required String fromEn}) {
-    offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purse, week: week + rng.range(4, 7), expires: week + 1, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak()));
+  void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, required String fromJa, required String fromEn}) {
+    // 敵地：海外の王者への挑戦や、海外の相手は敵地になりやすい（報酬は3割増し）
+    final away = (title != null && !defense && title.tier != Tier.japan && rng.chance(0.6)) || (title == null && opp.region != 'jp' && rng.chance(0.3));
+    offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: away ? (purse * 1.3).round() : purse, week: week + rng.range(4, 7), expires: week + 1, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak())
+      ..away = away);
   }
 
   void acceptOffer(Offer o) {
@@ -261,9 +288,10 @@ extension Career on Game {
     }
   }
 
-  /// 自分から申し込める相手（ランキングで上の5人と、上位なら王者）
+  /// 自分から申し込める相手（ランキングで上の5人と、上位なら王者。世界王者なら他の団体の王者）
   List<(Npc, Tier, bool)> challengeTargets(Fighter f) {
     final out = <(Npc, Tier, bool)>[];
+    final belts = beltsOf(f);
     for (final t in Tier.values) {
       if (f.pts < tierFloor(t) - 1.2) continue;
       final w = worldOf(f.cls);
@@ -273,7 +301,13 @@ extension Career on Game {
       for (final n in above.reversed.take(4)) {
         out.add((n, t, false));
       }
-      if (mine >= 0 && mine < 5 && w.champs[t]! > 0 && !beltsOf(f).contains(t)) out.add((npcById(f.cls, w.champs[t]!)!, t, true));
+      final holdsWorld = t == Tier.world && belts.any((b) => b.world);
+      if ((mine >= 0 && mine < 5) || holdsWorld) {
+        for (final x in Belt.of(t)) {
+          final id = w.champs[x] ?? 0;
+          if (id > 0 && !belts.contains(x)) out.add((npcById(f.cls, id)!, t, true));
+        }
+      }
     }
     return out;
   }
@@ -290,7 +324,8 @@ extension Career on Game {
       return false;
     }
     final rounds = title ? t.titleRounds : licenseRounds(f);
-    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purseFor(rounds, title: title ? t : null, ranked: true, reputation: gym.reputation), week: week + rng.range(5, 8), expires: week, title: title ? t : null, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
+    final tt = title ? (titleOfNpc(f.cls, opp.id) ?? Belt.of(t).first) : null;
+    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purseFor(rounds, title: tt, ranked: true, reputation: gym.reputation), week: week + rng.range(5, 8), expires: week, title: tt, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
     note('${opp.fullName}が${f.shortName}の申し込みを受けた！', '${opp.fullName} accepted ${f.shortName}\'s challenge!', good: true);
     return true;
   }
@@ -300,7 +335,7 @@ extension Career on Game {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
     final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0,
-        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f));
+        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away);
     if (o.known) b.found.add(o.weak);
     return b;
   }
@@ -357,9 +392,10 @@ extension Career on Game {
       final w = worldOf(f.cls);
       if (res == 1 && !o.defense) {
         w.champs[o.title!] = -f.id;
-        f.belts = {...f.belts, o.title!.index}.toList();
-        gym.reputation = math.min(100, gym.reputation + switch (o.title!) { Tier.japan => 10, Tier.asia => 18, Tier.world => 35 });
-        note('${f.fullName}、${o.title!.ja}王座を獲得！', '${f.fullName} wins the ${o.title!.en} title!', good: true);
+        f.belts = {...f.belts, o.title!.key}.toList();
+        gym.reputation = math.min(100, gym.reputation + switch (o.title!.tier) { Tier.japan => 10, Tier.asia => 18, Tier.world => 35 });
+        final unified = beltsOf(f).where((b) => b.world).length;
+        note(unified >= 2 ? '${f.fullName}、統一戦に勝った！世界$unified団体の王者' : '${f.fullName}、${o.title!.ja}王座を獲得！', unified >= 2 ? '${f.fullName} wins the unification! Now holds $unified world titles' : '${f.fullName} wins the ${o.title!.en} title!', good: true);
       } else if (res == -1 && o.defense) {
         w.champs[o.title!] = o.opp.id;
         note('${f.shortName}は${o.title!.ja}王座を失った', '${f.shortName} lost the ${o.title!.en} title', bad: true);
@@ -394,6 +430,7 @@ extension Career on Game {
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
     scoutAfterFight(f, res, o.title != null && !o.defense);
+    rematchAfter(o, res);
     f.potSeen = math.min(1, f.potSeen + 0.12);
     if (res == -1 && f.has(Trait.hatesLosing)) f.boostWeeks = 6;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
@@ -542,9 +579,8 @@ extension Career on Game {
     for (final t in gym.trainers) {
       t.fighters.remove(f.id);
     }
-    for (final t in Tier.values) {
-      final w = worldOf(f.cls);
-      if (w.champs[t] == -f.id) w.champs[t] = w.ranked[t]!.first.id;
+    for (final t in beltsOf(f)) {
+      worldOf(f.cls).vacate(t);
     }
     note('${f.fullName}との契約を切った', 'Released ${f.fullName}');
   }
@@ -571,9 +607,9 @@ extension Career on Game {
     if (weightClasses[cls].limit < f.walkKg * 0.86) return false; // 落としきれない
     f.cls = cls;
     f.pts = math.max(0, f.pts - 1.0); // 新しい階級では少し下から
-    for (final t in Tier.values) {
-      for (final w in world.values) {
-        if (w.champs[t] == -f.id) w.champs[t] = w.ranked[t]!.first.id;
+    for (final w in world.values) {
+      for (final t in Belt.all) {
+        if (w.champs[t] == -f.id) w.vacate(t);
       }
     }
     note('${f.shortName}は${weightClasses[cls].ja}へ移った', '${f.shortName} moved to ${weightClasses[cls].en}');

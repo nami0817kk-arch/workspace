@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/career.dart';
 import '../game/fighter.dart';
+import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/stats.dart';
 import '../game/world.dart';
@@ -27,9 +28,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final classes = {...g.fighters.map((f) => f.cls)}.toList()..sort();
     final c = cls != null && classes.contains(cls) ? cls! : (classes.isNotEmpty ? classes.first : 8);
     final w = g.worldOf(c);
-    final champId = w.champs[tier]!;
-    final champNpc = champId > 0 ? g.npcById(c, champId) : null;
-    final champMine = champId < 0 ? g.fighter(-champId) : null;
     final list = g.ranking(c, tier);
     final titles = g.history.where((h) => h.result == 1 && h.title != null).length;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -72,25 +70,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
         ),
       ),
       const SizedBox(height: 8),
-      // 王者
-      Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(color: const Color(0xFF2A2412), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold)),
-        child: Row(children: [
-          const Icon(Icons.emoji_events, color: C.gold),
-          const SizedBox(width: 8),
-          if (champMine != null) Face(seed: champMine.faceSeed, art: champMine.face, size: 40) else if (champNpc != null) Face(seed: champNpc.seed, art: champNpc.face, size: 40),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('${tier.ja}王者', '${tier.en} champion'), style: ts(11, c: C.gold)),
-              Text(champMine?.fullName ?? champNpc?.fullName ?? tr('空位', 'Vacant'), style: ts(15, w: FontWeight.w700, c: champMine != null ? C.gold : C.text)),
-              Text(champMine != null ? tr('自分のジム・${champMine.record}', 'Your gym · ${champMine.record}') : champNpc != null ? '${champNpc.record}${champNpc.rival >= 0 ? tr('・宿敵', ' · rival') : ''}' : '', style: ts(11, c: C.sub)),
-            ]),
-          ),
-        ]),
-      ),
+      // 王者（世界は4団体）
+      for (final t in Belt.of(tier)) _champBox(g, c, t, w.champs[t] ?? 0),
       for (var i = 0; i < list.length; i++) _RankRow(rank: i + 1, entry: list[i]),
       SectionTitle(tr('殿堂', 'Hall of Fame')),
       if (g.hall.isEmpty)
@@ -99,7 +80,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         ListTile(
           leading: Face(seed: h.face, art: h.face, size: 40),
           title: Text(h.name, style: ts(14, w: FontWeight.w700)),
-          subtitle: Text('${weightClasses[h.cls].label}・${h.record}${h.belts.isEmpty ? '' : '・${h.belts.map((b) => Tier.values[b].label).join('・')}${tr('王座', ' titles')}'}', style: ts(12, c: C.sub)),
+          subtitle: Text('${weightClasses[h.cls].label}・${h.record}${h.belts.isEmpty ? '' : '・${h.belts.map((b) => Belt.fromKey(b).label).join('・')}${tr('王座', ' titles')}'}', style: ts(12, c: C.sub)),
         ),
       SectionTitle(tr('宿敵のジム', 'Rival gyms')),
       for (final r in rivals)
@@ -152,4 +133,27 @@ class _RankRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+Widget _champBox(Game g, int c, Belt t, int champId) {
+  final champNpc = champId > 0 ? g.npcById(c, champId) : null;
+  final champMine = champId < 0 ? g.fighter(-champId) : null;
+  return Container(
+    margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(color: const Color(0xFF2A2412), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold)),
+    child: Row(children: [
+      const Icon(Icons.emoji_events, color: C.gold),
+      const SizedBox(width: 8),
+      if (champMine != null) Face(seed: champMine.faceSeed, art: champMine.face, size: 40) else if (champNpc != null) Face(seed: champNpc.seed, art: champNpc.face, size: 40),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(t.world ? tr('${Org.values[t.org].ja}（${Org.values[t.org].short}）世界王者', '${Org.values[t.org].en} (${Org.values[t.org].short}) champion') : tr('${t.ja}王者', '${t.en} champion'), style: ts(11, c: C.gold)),
+          Text(champMine?.fullName ?? champNpc?.fullName ?? tr('空位', 'Vacant'), style: ts(15, w: FontWeight.w700, c: champMine != null ? C.gold : C.text)),
+          Text(champMine != null ? tr('自分のジム・${champMine.record}', 'Your gym · ${champMine.record}') : champNpc != null ? '${champNpc.record}${champNpc.rival >= 0 ? tr('・宿敵', ' · rival') : ''}${champNpc.rating >= 18 ? tr('・絶対王者', ' · dominant champion') : ''}' : '', style: ts(11, c: C.sub)),
+        ]),
+      ),
+    ]),
+  );
 }

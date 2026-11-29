@@ -131,7 +131,7 @@ class Fighter {
     Set<Tech>? techs,
     Set<Trait>? traitsKnown,
     Map<Part, double>? parts,
-    List<int>? belts,
+    List<String>? belts,
     List<Train>? menu,
     Map<Stat, double>? lastGain,
     List<Stat>? lastUp,
@@ -163,7 +163,7 @@ class Fighter {
   double potSeen; // 伸びしろがどれだけ分かっているか（0〜1）
   double pts; // ランキングの点（強さのめやすと同じ目盛り）
   int lastFight, lastChallenge, defenses, boostWeeks;
-  List<int> belts; // 取ったことのある王座（Tier の番号）
+  List<String> belts; // 取ったことのある王座（Belt のキー）
   final List<Train> menu; // 月〜土の6枠
   Map<Stat, double> lastGain; // 先週の伸び
   List<Stat> lastUp; // 先週、数字が1つ上がった能力（矢印の表示用）
@@ -313,7 +313,7 @@ class Fighter {
       lastChallenge: j['lc'] ?? -99,
       defenses: j['def'] ?? 0,
       boostWeeks: j['bw'] ?? 0,
-      belts: ((j['belts'] as List?) ?? []).cast<int>(),
+      belts: ((j['belts'] as List?) ?? []).map((b) => b is int ? const ['japan', 'asia', 'w0'][b.clamp(0, 2)] : '$b').toList(),
       menu: menu,
       lastGain: {for (final s in Stat.values) if (gainSrc[s.name] != null) s: (gainSrc[s.name] as num).toDouble()},
       lastUp: ((j['up'] as List?) ?? []).map((n) => Stat.values.where((s) => s.name == n)).expand((e) => e).toList(),
