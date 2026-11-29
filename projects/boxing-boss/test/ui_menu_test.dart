@@ -22,10 +22,16 @@ void main() {
     await tester.tap(day);
     await tester.pumpAndSettle();
     expect(find.text('月曜の練習'), findsOneWidget);
-    await tester.ensureVisible(find.text('ビデオ研究'));
+    await tester.scrollUntilVisible(find.text('ジャブ強化'), 200, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ビデオ研究'));
+    await tester.tap(find.text('ジャブ強化'));
     await tester.pumpAndSettle();
-    expect(f.menu.first, Train.video);
+    expect(f.menu.first, Train.dJab);
+    expect(f.plan, TrainPlan.manual);
+    // 方針を選ぶと献立が組み直される
+    await tester.tap(find.text('攻め中心'));
+    await tester.pumpAndSettle();
+    expect(f.plan, TrainPlan.attack);
+    expect(find.text('先週の伸び'), findsOneWidget);
   });
 }

@@ -62,7 +62,7 @@ class FighterScreen extends StatelessWidget {
                     ]),
                     // 能力：能力・性格・体の傷み
                     tab([
-                      SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
+                      SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('↑先週上がった・＋この4週の伸び', '↑ rose last week · + last 4 wk'), style: ts(11, c: C.faint))),
                       for (final g in StatGroup.values) _Group(f: f, group: g),
                       SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
                       for (final t in f.traits.where(f.traitsKnown.contains))
@@ -88,6 +88,8 @@ class FighterScreen extends StatelessWidget {
                     ]),
                     // 練習：献立・技・合宿・減量
                     tab([
+                      SectionTitle(tr('先週の伸び', 'Last week\'s gains')),
+                      _Gains(f: f),
                       SectionTitle(tr('週の献立', 'Weekly training'),
                           trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
                       if (f.away)
@@ -478,12 +480,17 @@ class _StatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = f.value(s);
     final grew = f.lastUp.contains(s);
+    final recent = f.recentGain[s] ?? 0;
     // 高いほど色を濃く（16 以上は金）
     final bg = v >= 16 ? C.gold : Color.lerp(C.surface2, C.red, ((v - 1) / 15).clamp(0.0, 1.0))!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(children: [
         Expanded(child: Text(s.label(f.stance), style: ts(13))),
+        SizedBox(
+          width: 44,
+          child: recent >= 0.01 ? Text('+${recent.toStringAsFixed(2)}', textAlign: TextAlign.right, style: ts(11, c: recent >= 0.15 ? C.good : C.faint)) : null,
+        ),
         SizedBox(width: 18, child: grew ? const Icon(Icons.arrow_upward, size: 14, color: C.good) : null),
         Container(
           width: 38,
@@ -543,25 +550,30 @@ class _Menu extends StatelessWidget {
           style: ts(12, c: net > 8 ? C.warn : C.sub, h: 1.5),
         ),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final p in _presets)
-            OutlinedButton(
-              onPressed: () => ctl.setAllMenu(f, p.$3),
-              style: OutlinedButton.styleFrom(foregroundColor: C.text, side: const BorderSide(color: C.line), minimumSize: const Size(0, 40)),
-              child: Text(tr(p.$1, p.$2), style: ts(12, w: FontWeight.w700)),
+        Text(tr('献立の方針', 'Training plan'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final p in TrainPlan.values)
+            ChoiceChip(
+              label: Text(p.label, style: ts(12, w: FontWeight.w700, c: p == f.plan ? Colors.white : C.text)),
+              selected: p == f.plan,
+              selectedColor: C.redDeep,
+              backgroundColor: C.surface2,
+              showCheckmark: false,
+              onSelected: (_) => ctl.setPlan(f, p),
             ),
         ]),
+        const SizedBox(height: 6),
+        Text(
+          f.plan == TrainPlan.manual
+              ? tr('曜日を押して練習を選ぶ。方針を選ぶと、担当トレーナーが毎週組む', 'Tap a day to choose. Pick a plan and the coach builds it every week')
+              : tr('${f.plan.desc}。担当トレーナーが毎週組み直す（技・型・疲れ・試合の3週前に合わせる）。曜日を押して直すと「自分で組む」に変わる',
+                  '${f.plan.desc}. The coach rebuilds it weekly (for techniques, style, fatigue and the 3 weeks before a fight). Editing a day switches to your own plan'),
+          style: ts(11, c: C.faint, h: 1.5),
+        ),
       ]),
     );
   }
-
-  static const _presets = [
-    ('攻めを伸ばす', 'Build offense', [Train.mitt, Train.bag, Train.road, Train.mitt, Train.shadow, Train.rest]),
-    ('守りを伸ばす', 'Build defense', [Train.defense, Train.spar, Train.road, Train.mass, Train.core, Train.rest]),
-    ('体づくり', 'Conditioning', [Train.road, Train.weights, Train.core, Train.road, Train.bag, Train.rest]),
-    ('満遍なく', 'All-round', [Train.mitt, Train.spar, Train.road, Train.defense, Train.weights, Train.rest]),
-    ('軽めに整える', 'Light week', [Train.mass, Train.rest, Train.shadow, Train.video, Train.rest, Train.rest]),
-  ];
 
   IconData _icon(Train t) => switch (t) {
         Train.mitt => Icons.back_hand_outlined,
@@ -576,7 +588,37 @@ class _Menu extends StatelessWidget {
         Train.video => Icons.ondemand_video,
         Train.tech => Icons.auto_awesome,
         Train.rest => Icons.bedtime_outlined,
+        _ => Icons.gps_fixed, // 強化
       };
+
+  /// 効き目の印（◎とても伸びる・○伸びる・△少し）
+  static String _mark(double w) => w >= 1.2 ? '◎' : w >= 0.7 ? '○' : '△';
+
+  /// 伸びしろが残っているか（トレーナーの見立て。伸びしろが分かってきてから出す）
+  bool _hasRoom(Stat s) => f.potSeen >= 0.3 && f.ceil[s]! - f.stats[s]! >= 1.5;
+
+  Widget _tile(BuildContext ctx, int day, Train t) {
+    final effects = t.effects.entries.where((e) => e.value > 0).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final room = t.isDrill && _hasRoom(t.drillStat!);
+    return ListTile(
+      leading: Icon(_icon(t), color: t == f.menu[day] ? C.red : C.text),
+      title: Row(children: [
+        Flexible(child: Text(t.label, style: ts(15, w: FontWeight.w700))),
+        if (room) ...[const SizedBox(width: 6), Chip2(tr('伸びしろあり', 'Room to grow'), color: C.surface2, fg: C.good)],
+      ]),
+      subtitle: Text(
+        t == Train.rest
+            ? '${tr('疲れ', 'Fatigue')} ${t.fatigue}　${t.note}'
+            : '${effects.isEmpty ? '' : '${effects.map((e) => '${e.key.label(f.stance)}${_mark(e.value)}').join(' ')}　'}${tr('疲れ', 'Fatigue')} +${t.fatigue}\n${t.note}',
+        style: ts(12, c: C.sub, h: 1.4),
+      ),
+      trailing: t == f.menu[day] ? const Icon(Icons.check, color: C.red) : null,
+      onTap: () {
+        ctl.setMenu(f, day, t);
+        Navigator.of(ctx).pop();
+      },
+    );
+  }
 
   void _pick(BuildContext context, int day) {
     showModalBottomSheet<void>(
@@ -592,22 +634,20 @@ class _Menu extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(tr('${_days[day][0]}曜の練習', '${_days[day][1]} training'), style: ts(17, w: FontWeight.w700)),
           ),
-          for (final t in Train.values)
-            ListTile(
-              leading: Icon(_icon(t), color: t == f.menu[day] ? C.red : C.text),
-              title: Text(t.label, style: ts(15, w: FontWeight.w700)),
-              subtitle: Text(
-                t == Train.rest
-                    ? t.note
-                    : '${t.effects.isEmpty ? '' : '${t.effects.entries.where((e) => e.value > 0).map((e) => e.key.label(f.stance)).join('・')}　'}${tr('疲れ', 'Fatigue')} +${t.fatigue}\n${t.note}',
-                style: ts(12, c: C.sub, h: 1.4),
-              ),
-              trailing: t == f.menu[day] ? const Icon(Icons.check, color: C.red) : null,
-              onTap: () {
-                ctl.setMenu(f, day, t);
-                Navigator.of(ctx).pop();
-              },
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+            child: Text(tr('◎とても伸びる　○伸びる　△少し', '◎ big gain　○ gain　△ a little'), style: ts(11, c: C.faint)),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Text(tr('ふつうの練習（いくつかの能力に広く効く）', 'Standard (works several ratings)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+          ),
+          for (final t in Train.basics) _tile(ctx, day, t),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: Text(tr('強化（能力を1つだけ大きく伸ばす）', 'Drills (one rating, big gain)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+          ),
+          for (final t in Train.drills) _tile(ctx, day, t),
           const SizedBox(height: 8),
         ]),
         ),
@@ -838,6 +878,30 @@ class _CutPlanTable extends StatelessWidget {
           Text(tr('普段の体重から8%までは無理なく落とせる。それより重いと当日のスタミナが落ちる', 'Up to 8% below walking weight is manageable. More than that costs stamina on the night'), style: ts(11, c: C.faint, h: 1.4)),
         ],
       ]),
+    );
+  }
+}
+
+/// 先週の伸び（よく伸びた順）
+class _Gains extends StatelessWidget {
+  const _Gains({required this.f});
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final list = f.lastGain.entries.where((e) => e.value >= 0.005).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final total = list.fold<double>(0, (a, e) => a + e.value);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: list.isEmpty
+          ? Text(f.resting || f.injured ? tr('休んでいたので伸びはなし', 'No gains while resting') : tr('まだ記録がない（1週進めると出る）', 'Nothing yet (shows after a week)'), style: ts(12, c: C.faint))
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final e in list.take(8))
+                  Chip2('${e.key.label(f.stance)} +${e.value.toStringAsFixed(2)}', color: f.lastUp.contains(e.key) ? C.redDeep : C.surface2, fg: f.lastUp.contains(e.key) ? Colors.white : C.text),
+              ]),
+              const SizedBox(height: 4),
+              Text(tr('合計 +${total.toStringAsFixed(2)}（赤は数字が1つ上がった能力）', 'Total +${total.toStringAsFixed(2)} (red: rating went up)'), style: ts(11, c: C.faint)),
+            ]),
     );
   }
 }

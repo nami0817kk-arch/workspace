@@ -38,7 +38,23 @@ enum Train {
   core('腹筋・ボディ受け', 'Core & Body Work', '腹筋', 'Core', 14, {Stat.guardBody: 0.9, Stat.chin: 0.5, Stat.stamina: 0.3}),
   video('ビデオ研究', 'Film Study', 'ビデオ', 'Film', 2, {Stat.read: 0.9}),
   tech('技の練習', 'Technique Work', '技', 'Tech', 9, {}),
-  rest('休み', 'Rest', '休み', 'Rest', -22, {});
+  rest('休み', 'Rest', '休み', 'Rest', -22, {}),
+  // 強化：能力を1つだけ大きく伸ばす（保存は名前なので、並びは後ろに足していく）
+  dJab('ジャブ強化', 'Jab Drills', 'ジャブ', 'Jab', 10, {Stat.jab: 1.5}),
+  dCross('ストレート強化', 'Cross Drills', 'ストレート', 'Cross', 10, {Stat.cross: 1.5}),
+  dHook('フック強化', 'Hook Drills', 'フック', 'Hook', 10, {Stat.hook: 1.5}),
+  dUpper('アッパー強化', 'Uppercut Drills', 'アッパー', 'Upper', 10, {Stat.upper: 1.5}),
+  dBody('ボディ打ち強化', 'Body Shot Drills', 'ボディ', 'Body', 11, {Stat.body: 1.5}),
+  dPower('パンチ力強化', 'Power Drills', '強打', 'Power', 12, {Stat.power: 1.5}),
+  dSpeed('速さ強化', 'Hand Speed Drills', '速さ', 'Speed', 9, {Stat.speed: 1.5}),
+  dGuardFace('顔のガード強化', 'Head Guard Drills', '顔ガード', 'Guard', 9, {Stat.guardFace: 1.5}),
+  dGuardBody('ボディのガード強化', 'Body Guard Drills', '腹ガード', 'Body G', 10, {Stat.guardBody: 1.5}),
+  dSlip('よける強化', 'Slipping Drills', 'よける', 'Slip', 9, {Stat.slip: 1.5}),
+  dFoot('足の強化', 'Footwork Drills', '足', 'Feet', 9, {Stat.foot: 1.5}),
+  dStamina('スタミナ強化', 'Stamina Drills', 'スタミナ', 'Cardio', 13, {Stat.stamina: 1.5}),
+  dChin('打たれ強さ強化', 'Chin Drills', '打たれ', 'Chin', 11, {Stat.chin: 1.5}),
+  dRead('読み強化', 'Ring IQ Drills', '読み', 'IQ', 7, {Stat.read: 1.5}),
+  dHeart('ハート強化', 'Grit Drills', 'ハート', 'Grit', 14, {Stat.heart: 1.5});
 
   const Train(this.ja, this.en, this.shortJa, this.shortEn, this.fatigue, this.effects);
   final String ja, en, shortJa, shortEn;
@@ -46,6 +62,21 @@ enum Train {
   final int fatigue;
   final Map<Stat, double> effects;
   String get label => tr(ja, en);
+
+  /// 能力を1つだけ鍛える「強化」の練習か
+  bool get isDrill => name.startsWith('d') && effects.length == 1;
+
+  /// 強化で鍛える能力
+  Stat? get drillStat => isDrill ? effects.keys.first : null;
+
+  /// ふつうの練習（強化でないもの）
+  static List<Train> get basics => [for (final t in Train.values) if (!t.isDrill) t];
+
+  /// 強化の練習
+  static List<Train> get drills => [for (final t in Train.values) if (t.isDrill) t];
+
+  /// 能力に当てる強化の練習
+  static Train drillFor(Stat s) => Train.values.firstWhere((t) => t.drillStat == s);
 
   String get note => switch (this) {
         Train.mitt => tr('トレーナーの腕で伸びが変わる', 'Gains depend on the coach'),
@@ -60,7 +91,36 @@ enum Train {
         Train.video => tr('次の相手の弱みが見つかりやすい', 'May spot the next opponent\'s weakness'),
         Train.tech => tr('覚えている途中の技が進む', 'Works on the technique being learned'),
         Train.rest => tr('疲れが抜け、やる気が戻る', 'Recover and recharge'),
+        Train.dJab => tr('引きの速いジャブを数百本', 'Hundreds of snapping jabs'),
+        Train.dCross => tr('腰を回して打ち抜く', 'Turning the hips through the punch'),
+        Train.dHook => tr('肘の角度を固めて振る', 'Locking the elbow angle'),
+        Train.dUpper => tr('膝を使って下から突き上げる', 'Driving up from the knees'),
+        Train.dBody => tr('低い姿勢から腹を打つ', 'Dropping low to dig to the body'),
+        Train.dPower => tr('タイヤ叩き・メディシンボール', 'Tyre hammer and medicine ball'),
+        Train.dSpeed => tr('スピードバッグ・軽い連打', 'Speed bag and fast combos'),
+        Train.dGuardFace => tr('打たせてブロックで受ける', 'Taking shots on the gloves'),
+        Train.dGuardBody => tr('肘で腹を守る形を固める', 'Elbows tight to cover the body'),
+        Train.dSlip => tr('ロープをくぐる・首でかわす', 'Rope ducks and head movement'),
+        Train.dFoot => tr('ラダー・リングの角を回る', 'Ladder work and cutting angles'),
+        Train.dStamina => tr('坂道ダッシュ・縄跳び', 'Hill sprints and skipping rope'),
+        Train.dChin => tr('首を鍛え、衝撃に慣れる', 'Neck work to absorb impact'),
+        Train.dRead => tr('相手の癖を当てる指導つきの実戦', 'Coached rounds reading tells'),
+        Train.dHeart => tr('限界まで追い込む', 'Pushed past the limit'),
       };
+}
+
+/// 献立の方針。自分で組むか、選んだ方針で担当トレーナーが毎週組む
+enum TrainPlan {
+  manual('自分で組む', 'My own plan', '献立を自分で決める', 'You set every day yourself'),
+  attack('攻め中心', 'Offense', 'ミット・バッグと攻めの強化', 'Mitts, bag and offense drills'),
+  defense('守り中心', 'Defense', '守り・スパーと守りの強化', 'Defense, sparring and defense drills'),
+  body('体づくり', 'Conditioning', '走り込み・筋トレと体の強化', 'Running, lifting and body drills'),
+  balance('バランス', 'Balanced', '満遍なく、伸びしろの大きい所を強化', 'All-round, drilling where there is room');
+
+  const TrainPlan(this.ja, this.en, this.descJa, this.descEn);
+  final String ja, en, descJa, descEn;
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
 }
 
 /// ライセンス（C級＝4回戦、B級＝6回戦、A級＝8回戦以上）。C級で4勝するとB級、B級で2勝するとA級
@@ -132,6 +192,9 @@ class Fighter {
     this.cutPlan = CutPlan.normal,
     this.stuckWeeks = 0,
     this.lastProposal = -99,
+    this.plan = TrainPlan.balance,
+    List<Map<Stat, double>>? gainLog,
+    Map<Stat, double>? monthGain,
     Set<Tech>? techs,
     Set<Trait>? traitsKnown,
     Map<Part, double>? parts,
@@ -145,7 +208,9 @@ class Fighter {
         belts = belts ?? [],
         menu = menu ?? List.of(defaultMenu),
         lastGain = lastGain ?? {},
-        lastUp = lastUp ?? [];
+        lastUp = lastUp ?? [],
+        gainLog = gainLog ?? [],
+        monthGain = monthGain ?? {};
 
   final int id;
   final PersonName name;
@@ -176,6 +241,18 @@ class Fighter {
   final List<Train> menu; // 月〜土の6枠
   Map<Stat, double> lastGain; // 先週の伸び
   List<Stat> lastUp; // 先週、数字が1つ上がった能力（矢印の表示用）
+  TrainPlan plan; // 献立の方針（自分で組む以外は、担当トレーナーが毎週組む）
+  List<Map<Stat, double>> gainLog; // この4週の伸び（新しい順）
+  Map<Stat, double> monthGain; // 今月の伸び（月の終わりにまとめて知らせる）
+
+  /// この4週の伸び（能力ごとの合計）
+  Map<Stat, double> get recentGain {
+    final m = <Stat, double>{};
+    for (final w in gainLog) {
+      w.forEach((s, v) => m[s] = (m[s] ?? 0) + v);
+    }
+    return m;
+  }
   Style style; // 今の戦い方の型
   final Style natStyle; // 生まれつきの向き
   double heightCm, reachCm; // 身長・リーチ
@@ -275,6 +352,9 @@ class Fighter {
         'lic': license.index, 'rw': restWeeks, 'sk': seekWeek, 'te': testEntered ? 1 : 0, 'wil': winsInLicense, 'pot': potSeen, 'pts': pts, 'lf': lastFight, 'lc': lastChallenge, 'def': defenses, 'bw': boostWeeks, 'belts': belts, 'menu': menu.map((m) => m.name).toList(),
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
         'up': lastUp.map((s) => s.name).toList(),
+        'pl': plan.name,
+        'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
+        'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
         'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
         'tk': traitsKnown.map((t) => t.name).toList(), 'mo': motivation, 'pc': partsChecked, 'men': mentor, 'ra': retireAdvised ? 1 : 0,
         'parts': {for (final p in Part.values) p.name: parts[p]},
@@ -332,6 +412,10 @@ class Fighter {
       menu: menu,
       lastGain: {for (final s in Stat.values) if (gainSrc[s.name] != null) s: (gainSrc[s.name] as num).toDouble()},
       lastUp: ((j['up'] as List?) ?? []).map((n) => Stat.values.where((s) => s.name == n)).expand((e) => e).toList(),
+      // 方針が無い古い保存は、今までどおり自分で組んだ献立のまま
+      plan: TrainPlan.values.firstWhere((p) => p.name == j['pl'], orElse: () => TrainPlan.manual),
+      gainLog: [for (final w in (j['g4'] as List?) ?? []) _statMap(w)],
+      monthGain: _statMap(j['gm']),
       style: Style.values[((j['sty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],
       natStyle: Style.values[((j['nsty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],
       heightCm: ((j['h'] as num?) ?? 170).toDouble(),
@@ -414,4 +498,9 @@ Style pickStyle(Rng r) {
     if (x <= 0) return e.key;
   }
   return Style.boxerFighter;
+}
+
+Map<Stat, double> _statMap(Object? j) {
+  if (j is! Map) return {};
+  return {for (final s in Stat.values) if (j[s.name] is num) s: (j[s.name] as num).toDouble()};
 }
