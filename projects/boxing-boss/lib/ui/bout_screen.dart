@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 import '../game/bout.dart';
 import '../game/career.dart';
 import '../game/gym.dart';
+import '../game/world.dart';
+import '../game/persona.dart';
+import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/stats.dart';
 import 'controller.dart';
@@ -105,33 +108,39 @@ class BoutScreen extends StatefulWidget {
   State<BoutScreen> createState() => _BoutScreenState();
 }
 
+/// 試合の流れ：計量 → 相手の情報 → 作戦 → 試合（合間はコーナー）→ 判定の読み上げ → 結果
+enum _Phase { weigh, scout, plan, fight, corner, reading, result }
+
 class _BoutScreenState extends State<BoutScreen> {
   late final Bout bout = widget.existing ?? widget.ctl.game.makeBout(widget.offer);
+  late final Fighter me = widget.ctl.game.fighter(widget.offer.fighterId)!;
+  late final List<int?> rankBefore = [for (final t in Tier.values) widget.ctl.game.rankOf(me, t)];
   Timer? timer;
   int speed = 2; // 1秒に何場面（×1 で1ラウンド約30秒）
-  bool started = false, corner = false;
+  _Phase phase = _Phase.weigh;
   Tactic tactic = Tactic.jab;
   Target target = Target.mix;
   final Set<Care> care = {};
   Word? word;
+  FightRec? done;
+  int read = 0; // 読み上げたジャッジの数
+  final scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    // 途中から入ったとき：合間ならそのまま指示、ラウンド中なら続きから
+    // 途中から入ったとき：合間ならコーナー、ラウンド中なら続きから
     if (widget.existing != null) {
-      started = true;
       tactic = bout.c[0].tactic;
       target = bout.c[0].target;
       if (bout.betweenRounds) {
-        corner = true;
+        phase = _Phase.corner;
       } else {
+        phase = _Phase.fight;
         WidgetsBinding.instance.addPostFrameCallback((_) => _run());
       }
     }
   }
-  FightRec? done;
-  final scroll = ScrollController();
 
   @override
   void dispose() {
@@ -154,7 +163,7 @@ class _BoutScreenState extends State<BoutScreen> {
     bout.step();
     if (bout.betweenRounds) {
       timer?.cancel();
-      corner = true;
+      phase = _Phase.corner;
       tactic = bout.c[0].tactic;
       target = bout.c[0].target;
       care.clear();
@@ -170,127 +179,322 @@ class _BoutScreenState extends State<BoutScreen> {
     });
   }
 
+  bool get _decision => const [Method.decision, Method.techDecision, Method.draw, Method.techDraw].contains(bout.result!.method) && bout.result!.cards.isNotEmpty;
+
+  /// 試合が終わった：結果を記録し、判定なら読み上げへ
   void _finish() {
     if (done != null) return;
     done = widget.ctl.finishBout(widget.offer, bout);
+    if (_decision && (bout.result!.method == Method.decision || bout.result!.method == Method.draw)) {
+      phase = _Phase.reading;
+      read = 0;
+      timer = Timer.periodic(const Duration(milliseconds: 1400), (t) {
+        if (!mounted) return;
+        setState(() => read++);
+        if (read >= 3) {
+          t.cancel();
+          Future.delayed(const Duration(milliseconds: 1600), () {
+            if (mounted) setState(() => phase = _Phase.result);
+          });
+        }
+      });
+    } else {
+      phase = _Phase.result;
+    }
     setState(() {});
   }
 
-  void _start() {
+  void _gong() {
     bout.setCorner(tactic, target, const []);
-    started = true;
+    phase = _Phase.fight;
     _run();
     setState(() {});
   }
 
   void _nextRound() {
     bout.setCorner(tactic, target, care.toList(), word: word);
-    corner = false;
+    phase = _Phase.fight;
     _run();
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final inFight = phase == _Phase.fight || phase == _Phase.corner || phase == _Phase.reading;
     return PopScope(
-      canPop: !started || done != null,
+      canPop: !inFight,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: C.bg,
-          automaticallyImplyLeading: !started || done != null,
-          title: Text(started ? tr('第${bout.round}ラウンド／${bout.rounds}R', 'Round ${bout.round} of ${bout.rounds}') : tr('試合前', 'Pre-fight'), style: ts(16, w: FontWeight.w700)),
+          automaticallyImplyLeading: !inFight,
+          title: Text(switch (phase) {
+            _Phase.weigh => tr('計量', 'Weigh-in'),
+            _Phase.scout => tr('相手のこと', 'The opponent'),
+            _Phase.plan => tr('作戦', 'Game plan'),
+            _Phase.fight => tr('第${bout.round}ラウンド／${bout.rounds}R', 'Round ${bout.round} of ${bout.rounds}'),
+            _Phase.corner => tr('インターバル（第${bout.round - 1}R終了）', 'Between rounds (after R${bout.round - 1})'),
+            _Phase.reading => tr('判定', 'The scorecards'),
+            _Phase.result => tr('結果', 'Result'),
+          }, style: ts(16, w: FontWeight.w700)),
           actions: [
-            if (started && done == null)
+            if (phase == _Phase.fight)
               TextButton(
                 onPressed: () => setState(() {
                   speed = speed == 1 ? 2 : speed == 2 ? 4 : 1;
-                  if (!corner) _run();
+                  _run();
                 }),
                 child: Text('×$speed', style: ts(14, w: FontWeight.w700, c: C.sub)),
               ),
           ],
         ),
         body: SafeArea(
-          child: Column(children: [
-            _Tape(bout: bout, offer: widget.offer),
-            if (started) _MySigns(bout: bout),
-            Expanded(
-              child: !started
-                  ? _PreFight(bout: bout, tactic: tactic, target: target, onTactic: (t) => setState(() => tactic = t), onTarget: (t) => setState(() => target = t))
-                  : ListView.builder(
-                      controller: scroll,
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                      itemCount: bout.calls.length,
-                      itemBuilder: (_, i) {
-                        final cl = bout.calls[i];
-                        final color = cl.down ? C.gold : cl.side == 0 ? C.text : cl.side == 1 ? const Color(0xFFE59A93) : C.sub;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3),
-                          child: Text(cl.text, style: ts(cl.big ? 15 : 13, w: cl.big ? FontWeight.w700 : FontWeight.w400, c: color, h: 1.4)),
-                        );
-                      },
-                    ),
-            ),
-            if (!started)
-              _Bottom(child: FilledButton(onPressed: _start, style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52)), child: Text(tr('ゴング', 'Ring the bell'), style: ts(16, w: FontWeight.w700))))
-            else if (done != null)
-              _Bottom(
-                child: Column(children: [
-                  Text(done!.result == 1 ? tr('勝利！', 'Victory!') : done!.result == 0 ? tr('引き分け', 'Draw') : tr('敗戦', 'Defeat'),
-                      style: ts(24, w: FontWeight.w700, c: done!.result == 1 ? C.gold : done!.result == 0 ? C.text : C.red)),
-                  Text('${done!.method.label}${done!.method == Method.decision || done!.method == Method.draw ? '' : tr('（${done!.round}R）', ' (R${done!.round})')}　${tr('ジムの取り分', 'Gym share')} ${yen((widget.offer.purse * gymCut).round())}',
-                      style: ts(13, c: C.sub)),
-                  if (bout.result!.method == Method.decision || bout.result!.method == Method.techDecision || bout.result!.method == Method.draw)
-                    Text(bout.result!.cards.map((c) => '${c[0]}-${c[1]}').join(' / '), style: ts(13, c: C.sub)),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(double.infinity, 50)),
-                    child: Text(tr('ジムへ戻る', 'Back to the gym'), style: ts(15, w: FontWeight.w700)),
-                  ),
-                ]),
-              )
-            else if (corner)
-              _CornerPanel(
-                bout: bout,
-                tactic: tactic,
-                target: target,
-                care: care,
-                word: word,
-                onWord: (w) => setState(() => word = word == w ? null : w),
-                onTactic: (t) => setState(() => tactic = t),
-                onTarget: (t) => setState(() => target = t),
-                onCare: (k) => setState(() {
-                  if (!care.remove(k) && care.length < 2) care.add(k);
-                }),
-                onGo: _nextRound,
-                onTowel: () => setState(() {
-                  bout.towel();
-                  _finish();
-                }),
-              )
-            else
-              _Bottom(
-                child: Row(children: [
-                  for (final s in Shout.values)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: OutlinedButton(
-                          onPressed: bout.shoutsLeft > 0 ? () => setState(() => bout.shout(s)) : null,
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 4)),
-                          child: Text(s.label, style: ts(12, w: FontWeight.w700, c: bout.shoutsLeft > 0 ? C.text : C.faint), textAlign: TextAlign.center),
-                        ),
-                      ),
-                    ),
-                  Text('${bout.shoutsLeft}', style: ts(14, w: FontWeight.w700, c: C.sub)),
-                ]),
-              ),
-            if (started && done == null && !corner) LinearProgressIndicator(value: bout.moment / Bout.momentsPerRound, minHeight: 3, color: C.red, backgroundColor: C.line),
-          ]),
+          child: switch (phase) {
+            _Phase.weigh => _weigh(),
+            _Phase.scout => _scout(),
+            _Phase.plan => _plan(),
+            _Phase.fight => _fight(),
+            _Phase.corner => _corner(),
+            _Phase.reading => _reading(),
+            _Phase.result => _result(),
+          },
         ),
       ),
     );
+  }
+
+  Widget _page(List<Widget> children, String button, VoidCallback onTap) => Column(children: [
+        Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: children)),
+        _Bottom(child: FilledButton(onPressed: onTap, style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(double.infinity, 52)), child: Text(button, style: ts(16, w: FontWeight.w700)))),
+      ]);
+
+  // ---------- 計量 ----------
+  Widget _weigh() {
+    final limit = weightClasses[me.cls].limit;
+    final st = bout.c[0].st;
+    final feel = st >= 95
+        ? tr('減量は順調。当日は元気だ', 'The cut went well. He looks fresh')
+        : st >= 85
+            ? tr('少しきつかった。当日のスタミナが少し落ちる', 'A bit of a struggle. A little stamina lost')
+            : tr('かなりきつかった。頬がこけ、当日のスタミナが落ちる', 'A hard cut. He looks drawn and will tire sooner');
+    return _page([
+      _Tape(bout: bout, offer: widget.offer),
+      const SizedBox(height: 8),
+      Text(tr('${weightClasses[me.cls].ja}（${limit.toStringAsFixed(1)}kg）', '${weightClasses[me.cls].en} (${limit.toStringAsFixed(1)} kg)'), style: ts(13, c: C.sub)),
+      const SizedBox(height: 6),
+      if (bout.missedWeight)
+        Text(tr('${me.shortName}は計量に失敗した（体重オーバー）。報酬の2割を相手に払い、当日は相手が楽になる', '${me.shortName} missed weight. He forfeits 20% of the purse and the opponent has it easier'), style: ts(15, w: FontWeight.w700, c: C.red, h: 1.5))
+      else
+        Text(tr('${me.shortName}、一発でパス', '${me.shortName} makes weight'), style: ts(18, w: FontWeight.w800, c: C.good)),
+      const SizedBox(height: 6),
+      Text('${me.cutPlan.label}：$feel', style: ts(13, h: 1.5)),
+      if (bout.waterCut) Text(tr('水抜きで落としたので、当日は打たれ弱い', 'He cut water, so he will be easier to hurt tonight'), style: ts(12, c: C.warn, h: 1.5)),
+      const SizedBox(height: 6),
+      Text(tr('${widget.offer.opp.fullName}もパス', '${widget.offer.opp.fullName} makes weight too'), style: ts(13, c: C.sub)),
+      if (widget.offer.away) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('敵地の試合。判定は相手寄りになりやすい', 'Away fight. The judges may lean his way'), style: ts(12, c: C.warn))),
+    ], tr('次へ', 'Next'), () => setState(() => phase = _Phase.scout));
+  }
+
+  // ---------- 相手の情報 ----------
+  Widget _scout() {
+    final o = widget.offer, opp = bout.c[1].f;
+    final e = styleEdge(me.style, opp.style);
+    final reach = me.reachCm - opp.reachCm;
+    return _page([
+      Row(children: [
+        Face(seed: o.opp.seed, art: o.opp.face, size: 72),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(o.opp.fullName, style: ts(18, w: FontWeight.w800)),
+            Text('${o.opp.record}・${o.opp.regionLabel}${o.opp.rival >= 0 ? tr('・宿敵 ${rivalsName(o.opp.rival)}', ' · rival ${rivalsName(o.opp.rival)}') : ''}', style: ts(12, c: C.sub)),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 12),
+      _info(tr('型', 'Style'), '${opp.style.label}${e > 0 ? tr('（${me.shortName}が有利）', ' (favours ${me.shortName})') : e < 0 ? tr('（${me.shortName}が苦手）', ' (bad for ${me.shortName})') : ''}', e > 0 ? C.good : e < 0 ? C.warn : C.text),
+      _info(tr('身長・リーチ', 'Height / reach'), tr('${opp.heightCm.round()}cm・${opp.reachCm.round()}cm（リーチは${reach >= 0 ? '${me.shortName}が${reach.round()}cm長い' : '相手が${(-reach).round()}cm長い'}）', '${opp.heightCm.round()} cm · ${opp.reachCm.round()} cm (${reach >= 0 ? '${me.shortName} has ${reach.round()} cm more reach' : 'he has ${(-reach).round()} cm more reach'})'), C.text),
+      _info(tr('見立て', 'Read'), _strength(o.opp.rating - me.overall), C.text),
+      if (opp.techs.isNotEmpty) _info(tr('得意な技', 'Signature moves'), opp.techs.map((t) => t.label).join(tr('・', ', ')), C.text),
+      _info(tr('弱み', 'Weakness'), bout.found.isNotEmpty ? tr('ビデオで見抜いた：${bout.found.first.ja}', 'Spotted on film: ${bout.found.first.en}') : tr('まだ分からない。戦いながら読む', 'Unknown. Read it as you go'), bout.found.isNotEmpty ? C.gold : C.sub),
+    ], tr('作戦を決める', 'Set the game plan'), () => setState(() => phase = _Phase.plan));
+  }
+
+  Widget _info(String l, String v, Color c) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: 92, child: Text(l, style: ts(12, c: C.sub))),
+          Expanded(child: Text(v, style: ts(13, w: FontWeight.w700, c: c, h: 1.4))),
+        ]),
+      );
+
+  String _strength(double d) {
+    if (d > 1.5) return tr('かなり格上', 'Well above him');
+    if (d > 0.5) return tr('少し格上', 'A step above');
+    if (d > -0.5) return tr('五分', 'Even');
+    if (d > -1.5) return tr('少し格下', 'A step below');
+    return tr('格下', 'Well below');
+  }
+
+  // ---------- 作戦 ----------
+  Widget _plan() => _page([
+        Text(tr('相手のことは、戦いながら様子で読む。弱みを見抜くと作戦が当たる。', 'Read the opponent as the fight goes. Find his weakness and your plan lands.'), style: ts(12, c: C.sub, h: 1.5)),
+        const SizedBox(height: 12),
+        Text(tr('動き方', 'Tactic'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 6),
+        _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: (t) => setState(() => tactic = t)),
+        const SizedBox(height: 12),
+        Text(tr('狙う所', 'Target'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 6),
+        _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: (t) => setState(() => target = t)),
+      ], tr('ゴング', 'Ring the bell'), _gong);
+
+  // ---------- 試合：上にリングの枠、下に実況 ----------
+  Widget _fight() => Column(children: [
+        _Ring(bout: bout, offer: widget.offer),
+        Expanded(
+          child: ListView.builder(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            itemCount: bout.calls.length,
+            itemBuilder: (_, i) {
+              final cl = bout.calls[i];
+              final color = cl.down ? C.gold : cl.side == 0 ? C.text : cl.side == 1 ? const Color(0xFFE59A93) : C.sub;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Text(cl.text, style: ts(cl.big ? 14 : 13, w: cl.big ? FontWeight.w700 : FontWeight.w400, c: color, h: 1.4)),
+              );
+            },
+          ),
+        ),
+        LinearProgressIndicator(value: bout.moment / Bout.momentsPerRound, minHeight: 3, color: C.red, backgroundColor: C.line),
+        _Bottom(
+          child: Row(children: [
+            for (final s in Shout.values)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: OutlinedButton(
+                    onPressed: bout.shoutsLeft > 0 ? () => setState(() => bout.shout(s)) : null,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 4)),
+                    child: Text(s.label, style: ts(12, w: FontWeight.w700, c: bout.shoutsLeft > 0 ? C.text : C.faint), textAlign: TextAlign.center),
+                  ),
+                ),
+              ),
+            Text('${bout.shoutsLeft}', style: ts(14, w: FontWeight.w700, c: C.sub)),
+          ]),
+        ),
+      ]);
+
+  // ---------- 合間：画面全体がコーナー ----------
+  Widget _corner() {
+    final signs = <String>[for (var i = 0; i + 1 < bout.oppSigns.length; i += 2) tr(bout.oppSigns[i], bout.oppSigns[i + 1])];
+    Widget step(String n, String t) => Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 6),
+          child: Row(children: [
+            Container(width: 20, height: 20, alignment: Alignment.center, decoration: const BoxDecoration(color: C.redDeep, shape: BoxShape.circle), child: Text(n, style: ts(11, w: FontWeight.w800))),
+            const SizedBox(width: 8),
+            Text(t, style: ts(13, w: FontWeight.w700)),
+          ]),
+        );
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Face(seed: me.faceSeed, art: me.face, size: 72, hurt: bout.c[0].hp < 50 || bout.c[0].cut > 0),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(bout.scoreRead(), style: ts(15, w: FontWeight.w800, c: C.gold)),
+                const SizedBox(height: 4),
+                Text('${me.shortName}：${bout.mySigns().join('・')}', style: ts(13, h: 1.45)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          if (signs.isNotEmpty) Text(tr('相手：', 'Opponent: ') + signs.join('・'), style: ts(13, c: const Color(0xFFE59A93), h: 1.45)),
+          if (bout.found.isNotEmpty) Text(tr('見抜いたこと：', 'You know: ') + bout.found.map((w) => w.label).join('・'), style: ts(13, c: C.gold, h: 1.45)),
+          step('1', tr('作戦と狙い', 'Tactic and target')),
+          _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: (t) => setState(() => tactic = t)),
+          const SizedBox(height: 6),
+          _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: (t) => setState(() => target = t)),
+          step('2', tr('手当て（2つまで）', 'Corner work (up to 2)')),
+          _Choices<Care>(items: Care.values, selected: null, multi: care, label: (k) => k.label, onPick: (k) => setState(() {
+            if (!care.remove(k) && care.length < 2) care.add(k);
+          })),
+          step('3', tr('かける言葉（性格と信頼で効き目が変わる）', 'What to tell him (depends on character and trust)')),
+          _Choices<Word>(items: Word.values, selected: word, label: (w) => w.label, onPick: (w) => setState(() => word = word == w ? null : w)),
+        ]),
+      ),
+      _Bottom(
+        child: Row(children: [
+          OutlinedButton(
+            onPressed: () => setState(() {
+              bout.towel();
+              _finish();
+            }),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 50), side: const BorderSide(color: C.red)),
+            child: Text(tr('タオル', 'Towel'), style: ts(14, w: FontWeight.w700, c: C.red)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton(
+              onPressed: _nextRound,
+              style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 50)),
+              child: Text(tr('第${bout.round}ラウンドへ', 'Round ${bout.round}'), style: ts(15, w: FontWeight.w700)),
+            ),
+          ),
+        ]),
+      ),
+    ]);
+  }
+
+  // ---------- 判定の読み上げ ----------
+  Widget _reading() {
+    final cards = bout.result!.cards;
+    final a = me.shortName, b = bout.c[1].f.shortName;
+    String line(List<int> c) => c[0] == c[1] ? tr('${c[0]}-${c[1]} 引き分け', '${c[0]}-${c[1]} even') : c[0] > c[1] ? '${c[0]}-${c[1]} $a' : '${c[1]}-${c[0]} $b';
+    return Column(children: [
+      _Ring(bout: bout, offer: widget.offer),
+      Expanded(
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+          Text(tr('判定の結果を読み上げます', 'We go to the scorecards'), style: ts(15, w: FontWeight.w700, c: C.sub)),
+          const SizedBox(height: 10),
+          for (var j = 0; j < 3 && j < read; j++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(tr('ジャッジ${j + 1}：${line(cards[j])}', 'Judge ${j + 1}: ${line(cards[j])}'), style: ts(20, w: FontWeight.w800, c: cards[j][0] > cards[j][1] ? C.gold : cards[j][0] < cards[j][1] ? const Color(0xFFE59A93) : C.text)),
+            ),
+        ]),
+      ),
+    ]);
+  }
+
+  // ---------- 結果 ----------
+  Widget _result() {
+    final g = widget.ctl.game, r = done!;
+    final win = r.result == 1, draw = r.result == 0;
+    final after = [for (final t in Tier.values) g.rankOf(me, t)];
+    final moves = <String>[
+      for (var i = 0; i < Tier.values.length; i++)
+        if (rankBefore[i] != after[i])
+          after[i] == null
+              ? tr('${Tier.values[i].ja}ランキングから外れた', 'Dropped out of the ${Tier.values[i].en} rankings')
+              : rankBefore[i] == null
+                  ? tr('${Tier.values[i].ja}ランキングに${after[i]}位で入った', 'Entered the ${Tier.values[i].en} rankings at #${after[i]}')
+                  : tr('${Tier.values[i].ja}ランキング ${rankBefore[i]}位 → ${after[i]}位', '${Tier.values[i].en} rankings #${rankBefore[i]} → #${after[i]}'),
+    ];
+    return _page([
+      Text(win ? tr('勝利！', 'Victory!') : draw ? tr('引き分け', 'Draw') : tr('敗戦', 'Defeat'), style: ts(32, w: FontWeight.w800, c: win ? C.gold : draw ? C.text : C.red)),
+      Text('${r.method.label}${r.method == Method.decision || r.method == Method.draw ? '' : tr('（${r.round}R）', ' (R${r.round})')}', style: ts(15, c: C.sub)),
+      if (bout.result!.cards.isNotEmpty && (r.method == Method.decision || r.method == Method.techDecision || r.method == Method.draw))
+        Text(bout.result!.cards.map((c) => '${c[0]}-${c[1]}').join(' / '), style: ts(13, c: C.sub)),
+      if (r.title != null && win) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('${r.title!.ja}王座', '${r.title!.en} title'), style: ts(16, w: FontWeight.w800, c: C.gold))),
+      const SizedBox(height: 14),
+      _info(tr('ジムの取り分', 'Gym share'), yen((widget.offer.purse * gymCut * (bout.missedWeight ? 0.8 : 1)).round()), C.text),
+      for (final m in moves) _info(tr('ランキング', 'Rankings'), m, C.text),
+      _info(tr('休養', 'Rest'), me.restWeeks > 0 ? tr('${me.restWeeks}週休ませる（練習はしない）', '${me.restWeeks} wk off (no training)') : tr('なし', 'None'), C.text),
+      _info(tr('戦績', 'Record'), me.record, C.text),
+    ], tr('ジムへ戻る', 'Back to the gym'), () => Navigator.pop(context));
   }
 }
 
@@ -322,72 +526,89 @@ class _Tape extends StatelessWidget {
             Text(sub, style: ts(11, c: C.sub)),
           ]),
         );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1E1D), C.bg])),
-      child: Column(children: [
-        if (offer.title != null)
-          Padding(padding: const EdgeInsets.only(bottom: 6), child: Chip2(tr('${offer.title!.ja}タイトルマッチ', '${offer.title!.en} title fight'), color: C.gold, fg: const Color(0xFF241A06))),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          side(a, a.fullName, a.record, false),
-          Padding(padding: const EdgeInsets.only(top: 18), child: Text('VS', style: ts(20, w: FontWeight.w700, c: C.red))),
-          side(b, offer.opp.fullName, '${b.record}・${offer.opp.regionLabel}', true),
-        ]),
-        if (offer.opp.rival >= 0)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('宿敵 ${rivalsName(offer.opp.rival)} の選手', 'Fighter from rival ${rivalsName(offer.opp.rival)}'), style: ts(12, w: FontWeight.w700, c: C.red))),
+    return Column(children: [
+      if (offer.title != null)
+        Padding(padding: const EdgeInsets.only(bottom: 6), child: Chip2(tr('${offer.title!.ja}タイトルマッチ', '${offer.title!.en} title fight'), color: C.gold, fg: const Color(0xFF241A06))),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        side(a, a.fullName, a.record, false),
+        Padding(padding: const EdgeInsets.only(top: 18), child: Text('VS', style: ts(20, w: FontWeight.w700, c: C.red))),
+        side(b, offer.opp.fullName, '${b.record}・${offer.opp.regionLabel}', true),
       ]),
-    );
+    ]);
   }
 }
 
 String rivalsName(int i) => const ['黒崎ボクシングジム', 'サンライズ・プロモーション', 'アイアン・クラウン'][i.clamp(0, 2)];
 
-/// 自分の選手の様子（数字は出さず、見て分かることだけ）
-class _MySigns extends StatelessWidget {
-  const _MySigns({required this.bout});
-  final Bout bout;
-  @override
-  Widget build(BuildContext context) {
-    final me = bout.c[0];
-    final bad = me.hp < 50 || me.st < 40 || me.cut > 0;
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8)),
-      child: Text('${me.f.shortName}：${bout.mySigns().join('・')}', style: ts(12, w: FontWeight.w700, c: bad ? C.warn : C.good, h: 1.4)),
-    );
+/// 片方の様子（数字は出さず、見て分かることだけ）
+List<String> sideSigns(Corner x) {
+  final out = <String>[];
+  if (x.hp < 35) {
+    out.add(tr('膝が揺れる', 'Legs wobbling'));
+  } else if (x.hp < 60) {
+    out.add(tr('効いている', 'Hurt'));
   }
+  if (x.st < 40) out.add(tr('息が上がる', 'Gassed'));
+  if (x.cut > 0) out.add(tr('出血', 'Bleeding'));
+  if (x.swell > 40) out.add(tr('目が腫れる', 'Eye swelling'));
+  if (out.isEmpty) out.add(tr('まだ元気', 'Fresh'));
+  return out;
 }
 
-class _PreFight extends StatelessWidget {
-  const _PreFight({required this.bout, required this.tactic, required this.target, required this.onTactic, required this.onTarget});
+/// リングの枠：両者の様子と、決まったパンチを大きく（後でここに3Dを入れる）
+class _Ring extends StatelessWidget {
+  const _Ring({required this.bout, required this.offer});
   final Bout bout;
-  final Tactic tactic;
-  final Target target;
-  final void Function(Tactic) onTactic;
-  final void Function(Target) onTarget;
+  final Offer offer;
   @override
   Widget build(BuildContext context) {
-    final me = bout.c[0];
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
-      Text(tr('試合前の指示', 'Game plan'), style: ts(16, w: FontWeight.w700)),
-      const SizedBox(height: 4),
-      Text(tr('相手のことは、戦いながら様子で読む。弱みを見抜くと作戦が当たる。', 'Read the opponent as the fight goes. Find his weakness and your plan lands.'), style: ts(12, c: C.sub, h: 1.5)),
-      if (me.st < 95)
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(tr('減量と疲れで、スタミナ${me.st.round()}から始まる', 'Weight cut and fatigue: starts at ${me.st.round()} stamina'), style: ts(12, c: C.warn)),
+    final h = MediaQuery.of(context).size.height * 0.36;
+    Call? big;
+    for (final c in bout.calls.reversed.take(6)) {
+      if (c.big && c.side >= 0) {
+        big = c;
+        break;
+      }
+    }
+    Widget side(int s) {
+      final x = bout.c[s];
+      final name = s == 0 ? x.f.shortName : offer.opp.fullName;
+      return Expanded(
+        child: Column(crossAxisAlignment: s == 0 ? CrossAxisAlignment.start : CrossAxisAlignment.end, children: [
+          Face(seed: s == 0 ? x.f.faceSeed : offer.opp.seed, art: s == 0 ? x.f.face : offer.opp.face, size: 52, hurt: x.hp < 50 || x.cut > 0),
+          const SizedBox(height: 4),
+          Text(name, style: ts(13, w: FontWeight.w700), overflow: TextOverflow.ellipsis),
+          Text(sideSigns(x).join(tr('・', ' · ')), style: ts(11, c: x.hp < 50 || x.st < 40 ? C.warn : C.good), textAlign: s == 0 ? TextAlign.left : TextAlign.right),
+          if (x.downs > 0) Text(tr('ダウン${x.downs}回', '${x.downs} knockdown${x.downs > 1 ? 's' : ''}'), style: ts(11, w: FontWeight.w700, c: C.red)),
+        ]),
+      );
+    }
+
+    return Container(
+      height: h,
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A1E1D), Color(0xFF1B1416)]),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF5A2A26), width: 2),
+      ),
+      child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [side(0), const SizedBox(width: 8), side(1)]),
+        const Spacer(),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(
+            big?.text ?? '',
+            key: ValueKey(big),
+            textAlign: TextAlign.center,
+            style: ts(19, w: FontWeight.w800, c: big == null ? C.text : big.down ? C.gold : big.side == 0 ? C.text : const Color(0xFFE59A93), h: 1.35),
+          ),
         ),
-      const SizedBox(height: 12),
-      Text(tr('動き方', 'Tactic'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-      const SizedBox(height: 6),
-      _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: onTactic),
-      const SizedBox(height: 12),
-      Text(tr('狙う所', 'Target'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-      const SizedBox(height: 6),
-      _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: onTarget),
-    ]);
+        const Spacer(),
+        Text(tr('第${bout.round}ラウンド${offer.away ? '・敵地' : ''}', 'Round ${bout.round}${offer.away ? ' · away' : ''}'), style: ts(11, c: C.faint)),
+      ]),
+    );
   }
 }
 
@@ -411,68 +632,6 @@ class _Choices<T> extends StatelessWidget {
             onSelected: (_) => onPick(t),
           ),
       ]);
-}
-
-class _CornerPanel extends StatelessWidget {
-  const _CornerPanel({required this.bout, required this.tactic, required this.target, required this.care, required this.word, required this.onWord, required this.onTactic, required this.onTarget, required this.onCare, required this.onGo, required this.onTowel});
-  final Bout bout;
-  final Tactic tactic;
-  final Target target;
-  final Set<Care> care;
-  final Word? word;
-  final void Function(Word) onWord;
-  final void Function(Tactic) onTactic;
-  final void Function(Target) onTarget;
-  final void Function(Care) onCare;
-  final VoidCallback onGo, onTowel;
-  @override
-  Widget build(BuildContext context) {
-    final signs = <String>[for (var i = 0; i + 1 < bout.oppSigns.length; i += 2) tr(bout.oppSigns[i], bout.oppSigns[i + 1])];
-    return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.55),
-      decoration: const BoxDecoration(color: C.surface, border: Border(top: BorderSide(color: C.red, width: 2))),
-      child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 10, 16, 12), children: [
-        Text(tr('インターバル（第${bout.round - 1}R終了）', 'Between rounds (after R${bout.round - 1})'), style: ts(15, w: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(bout.scoreRead(), style: ts(13, w: FontWeight.w700, c: C.gold)),
-        Text('${bout.c[0].f.shortName}：${bout.mySigns().join('・')}', style: ts(12, c: C.text, h: 1.4)),
-        if (signs.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(tr('相手の様子：', 'Opponent: ') + signs.join('・'), style: ts(13, c: const Color(0xFFE59A93), h: 1.4)),
-        ],
-        if (bout.found.isNotEmpty)
-          Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('見抜いたこと：', 'You know: ') + bout.found.map((w) => w.label).join('・'), style: ts(13, c: C.gold, h: 1.4))),
-        const SizedBox(height: 10),
-        _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: onTactic),
-        const SizedBox(height: 6),
-        _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: onTarget),
-        const SizedBox(height: 6),
-        Text(tr('手当て（2つまで）', 'Corner work (up to 2)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-        const SizedBox(height: 4),
-        _Choices<Care>(items: Care.values, selected: null, multi: care, label: (k) => k.label, onPick: onCare),
-        const SizedBox(height: 6),
-        Text(tr('かける言葉（性格と信頼で効き目が変わる）', 'What to tell him (depends on his character and trust)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-        const SizedBox(height: 4),
-        _Choices<Word>(items: Word.values, selected: word, label: (w) => w.label, onPick: onWord),
-        const SizedBox(height: 10),
-        Row(children: [
-          OutlinedButton(
-            onPressed: onTowel,
-            style: OutlinedButton.styleFrom(minimumSize: const Size(96, 48), side: const BorderSide(color: C.red)),
-            child: Text(tr('タオル', 'Towel'), style: ts(14, w: FontWeight.w700, c: C.red)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FilledButton(
-              onPressed: onGo,
-              style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 48)),
-              child: Text(tr('第${bout.round}ラウンドへ', 'Round ${bout.round}'), style: ts(15, w: FontWeight.w700)),
-            ),
-          ),
-        ]),
-      ]),
-    );
-  }
 }
 
 /// 階級の名前（短い表示用）

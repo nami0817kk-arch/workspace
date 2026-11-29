@@ -37,4 +37,38 @@ void main() {
     expect(b.round, 2);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('計量→相手の情報→作戦→ゴングで試合が始まり、最後まで進むと結果が出る', (tester) async {
+    Lang.ja = true;
+    tester.view.physicalSize = const Size(400 * 3, 860 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final ctl = GameController(Game.newGame(2));
+    final g = ctl.game;
+    final f = g.fighters.first;
+    final o = Offer(fighterId: f.id, opp: Npc.make(Rng(4), 901, f.cls, 'jp', f.overall - 3), rounds: 4, purse: 100000, week: g.week, expires: g.week, fromJa: 'テスト', fromEn: 'Test', weak: Weak.body);
+    g.fixtures.add(o);
+    await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: BoutScreen(ctl: ctl, offer: o)));
+    expect(find.text('計量'), findsOneWidget);
+    await tester.tap(find.text('次へ'));
+    await tester.pump();
+    expect(find.text('相手のこと'), findsOneWidget);
+    await tester.tap(find.text('作戦を決める'));
+    await tester.pump();
+    await tester.tap(find.text('ゴング'));
+    await tester.pump();
+    // 合間は次のラウンドへ、終わるまで進める
+    for (var i = 0; i < 400 && find.text('ジムへ戻る').evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 600));
+      final next = find.textContaining('ラウンドへ');
+      if (next.evaluate().isNotEmpty) {
+        await tester.tap(next.first);
+        await tester.pump();
+      }
+    }
+    expect(find.text('ジムへ戻る'), findsOneWidget);
+    expect(g.history, isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
 }
+
