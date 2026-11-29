@@ -12,6 +12,7 @@ import '../game/lang.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'sound.dart';
 import 'theme.dart';
 
 /// 試合へ：見る（実況と合間の指示）か、結果だけ
@@ -126,9 +127,13 @@ class _BoutScreenState extends State<BoutScreen> {
   int read = 0; // 読み上げたジャッジの数
   final scroll = ScrollController();
 
+  int heard = 0; // 音にした実況の数
+  Timer? jingle; // 勝ち負けの曲を少し遅らせて鳴らす
+
   @override
   void initState() {
     super.initState();
+    Sound.bgm('bgm_fight', volume: 0.3);
     // 途中から入ったとき：合間ならコーナー、ラウンド中なら続きから
     if (widget.existing != null) {
       tactic = bout.c[0].tactic;
@@ -146,7 +151,26 @@ class _BoutScreenState extends State<BoutScreen> {
   void dispose() {
     timer?.cancel();
     scroll.dispose();
+    jingle?.cancel();
+    Sound.crowd(false);
+    Sound.bgm('bgm_gym');
     super.dispose();
+  }
+
+  /// 新しい実況を音にする（ゴング・パンチ・ダウン）
+  void _sounds() {
+    var punched = false;
+    for (final c in bout.calls.skip(heard)) {
+      if (c.down) {
+        Sound.sfx('down');
+      } else if (c.side < 0 && c.big && (c.ja.contains('ラウンド開始') || c.ja.contains('ラウンド終了'))) {
+        Sound.sfx('gong');
+      } else if (c.side >= 0 && !punched && (c.ja.contains('当た') || c.ja.contains('入った') || c.big)) {
+        Sound.punch(heavy: c.big);
+        punched = true;
+      }
+    }
+    heard = bout.calls.length;
   }
 
   void _run() {
@@ -161,6 +185,7 @@ class _BoutScreenState extends State<BoutScreen> {
       return;
     }
     bout.step();
+    _sounds();
     if (bout.betweenRounds) {
       timer?.cancel();
       phase = _Phase.corner;
@@ -185,6 +210,9 @@ class _BoutScreenState extends State<BoutScreen> {
   void _finish() {
     if (done != null) return;
     done = widget.ctl.finishBout(widget.offer, bout);
+    Sound.crowd(false);
+    Sound.sfx('gong');
+    jingle = Timer(const Duration(milliseconds: 900), () => Sound.sfx(done!.result == 1 ? 'win' : 'lose'));
     if (_decision && (bout.result!.method == Method.decision || bout.result!.method == Method.draw)) {
       phase = _Phase.reading;
       read = 0;
@@ -206,6 +234,8 @@ class _BoutScreenState extends State<BoutScreen> {
 
   void _gong() {
     bout.setCorner(tactic, target, const []);
+    heard = bout.calls.length;
+    Sound.crowd(true);
     phase = _Phase.fight;
     _run();
     setState(() {});
