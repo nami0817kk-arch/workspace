@@ -28,7 +28,7 @@ class ScoutScreen extends StatelessWidget {
           final g = ctl.game;
           final left = g.visitsLeft;
           final list = ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-            if (asTab) Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(tr('スカウト', 'Scouting'), style: ts(24, w: FontWeight.w700))),
+            if (asTab) TabBanner(asset: 'assets/banner/scout.jpg', title: tr('スカウト', 'Scouting'), sub: tr('今週あと$left回動ける', '$left actions left')),
             FirstHint(seen: g.hintSeen('scout'), onClose: () => ctl.seeHint('scout'), text: tr('行き先を見に行き、気になる子に通うと望みや性格が見えてくる。望みに刺さる言葉で口説こう。', 'Watch a venue, then visit the kids you like to learn what they want. Pitch to what they want.')),
             if (g.prospects.isNotEmpty) ...[
               SectionTitle(tr('入門希望', 'Walk-ins'), trailing: Text(tr('返事は2週まで', 'They wait 2 weeks'), style: ts(11, c: C.faint))),

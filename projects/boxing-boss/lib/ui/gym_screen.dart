@@ -22,19 +22,18 @@ class GymScreen extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
-          child: Row(children: [
-            Expanded(child: Text(gym.name, style: ts(22, w: FontWeight.w700))),
-            IconButton(tooltip: tr('設定', 'Settings'), onPressed: () => _settings(context), icon: const Icon(Icons.settings_outlined, color: C.sub)),
-          ]),
+        TabBanner(
+          asset: 'assets/banner/office.jpg',
+          title: gym.name,
+          height: 130,
+          trailing: IconButton(tooltip: tr('設定', 'Settings'), onPressed: () => _settings(context), icon: const Icon(Icons.settings_outlined, color: C.text, shadows: [Shadow(color: Color(0xCC000000), blurRadius: 8)])),
         ),
         TabBar(
           labelStyle: ts(13, w: FontWeight.w700),
           unselectedLabelStyle: ts(13),
-          labelColor: C.text,
+          labelColor: C.gold,
           unselectedLabelColor: C.sub,
-          indicatorColor: C.red,
+          indicatorColor: C.gold,
           dividerColor: C.line,
           tabs: [Tab(text: tr('経営', 'Business')), Tab(text: tr('人', 'People')), Tab(text: tr('記録', 'Records'))],
         ),
@@ -231,7 +230,7 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+        decoration: cardDeco(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
 }

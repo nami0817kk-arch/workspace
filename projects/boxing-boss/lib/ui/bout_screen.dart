@@ -476,7 +476,7 @@ class _BoutScreenState extends State<BoutScreen> {
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('第${bout.round - 1}ラウンドの数字（当たり／手数）', 'Round ${bout.round - 1} numbers (landed / thrown)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
         const SizedBox(height: 4),

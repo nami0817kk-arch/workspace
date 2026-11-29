@@ -30,10 +30,17 @@ class _StartScreenState extends State<StartScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
           child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+            SizedBox(
+              height: 200,
+              child: Stack(fit: StackFit.expand, children: [
+                Image.asset('assets/gym/zakkyo.jpg', fit: BoxFit.cover),
+                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), C.bg], stops: [0.4, 1.0]))),
+              ]),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: Row(children: [
-                Expanded(child: Text(tr('ボクシング会長', 'Boxing Boss'), style: ts(26, w: FontWeight.w800))),
+                Expanded(child: Text(tr('ボクシング会長', 'Boxing Boss'), style: tsH(32, spacing: 3).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 12)]))),
                 TextButton(
                   onPressed: () => setState(() => Lang.ja = !Lang.ja),
                   child: Text(Lang.ja ? 'English' : '日本語', style: ts(13, c: C.sub)),

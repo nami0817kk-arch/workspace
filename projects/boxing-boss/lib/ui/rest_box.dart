@@ -42,7 +42,7 @@ class _RestBoxState extends State<RestBox> {
                 : tr('落ち着いている', 'Settled');
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text(tr('気持ち', 'Mood'), style: ts(12, c: C.sub)),

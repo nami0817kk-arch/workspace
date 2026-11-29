@@ -74,11 +74,11 @@ class _Header extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF26201F), C.bg]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.bg, C.bg]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(gym.name, style: ts(13, w: FontWeight.w700, c: C.sub))),
+          Expanded(child: Text(gym.name, style: tsH(19))),
           TextButton(
             onPressed: ctl.toggleLang,
             style: TextButton.styleFrom(foregroundColor: C.sub, minimumSize: const Size(44, 32)),
@@ -107,7 +107,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: C.line)),
+        decoration: cardDeco(radius: 8),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: ts(11, c: C.sub)),
           FittedBox(
@@ -468,7 +468,7 @@ class _NextFight extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+        decoration: cardDeco(),
         child: next.isEmpty
             ? Row(children: [
                 Expanded(child: Text(tr('決まった試合はまだない。届いた話は予定のタブで返事する', 'No fight booked yet. Answer offers on the Schedule tab'), style: ts(12, c: C.sub, h: 1.4))),
@@ -498,7 +498,7 @@ class _GymPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = ctl.game.gym.premises;
     return SizedBox(
-      height: 150,
+      height: 180,
       child: Stack(fit: StackFit.expand, children: [
         Image.asset('assets/gym/${p.name}.jpg', fit: BoxFit.cover, alignment: Alignment.center),
         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), C.bg], stops: [0.55, 1.0]))),

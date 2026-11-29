@@ -17,14 +17,7 @@ class FightersScreen extends StatelessWidget {
     final g = ctl.game;
     final list = [...g.fighters]..sort((a, b) => b.overall.compareTo(a.overall));
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(tr('選手', 'Fighters'), style: ts(24, w: FontWeight.w700)),
-          const SizedBox(width: 10),
-          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots'), style: ts(13, c: C.sub))),
-        ]),
-      ),
+      TabBanner(asset: 'assets/banner/players.jpg', title: tr('選手', 'Fighters'), sub: tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots')),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Text(tr('数字は総合の力（1〜20）。タップで能力と練習の献立。', 'Number = overall (1–20). Tap for ratings and training.'), style: ts(12, c: C.faint)),
@@ -44,7 +37,7 @@ class _Row extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+          decoration: cardDeco(),
           child: Row(children: [
             Face(seed: f.faceSeed, art: f.face, size: 54, hurt: f.injured),
             const SizedBox(width: 12),
