@@ -3,6 +3,7 @@ import 'faces.dart';
 import 'fighter.dart';
 import 'gym.dart';
 import 'lang.dart';
+import 'legacy.dart';
 import 'names.dart';
 import 'persona.dart';
 import 'promo.dart';
@@ -62,8 +63,9 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, LegacyState? legacy})
       : proposals = proposals ?? [],
+        legacy = legacy ?? LegacyState(guide: -1),
         shows = shows ?? [],
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
@@ -96,6 +98,7 @@ class Game {
   final List<Proposal> proposals; // トレーナーが持ちかけている一度きりの練習
   final ScoutState scoutState; // スカウト・移籍まわり
   final List<Show> shows; // 自主興行
+  final LegacyState legacy; // 一代記・宿敵の因縁・最初の導き
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -158,7 +161,7 @@ class Game {
         members: mode == StartMode.inherit ? 24 : 6,
         trainers: trainers,
         facilities: {Facility.ring: mode == StartMode.inherit ? 1 : 0, Facility.bags: 1, Facility.weights: 0, Facility.shower: 0, Facility.sauna: 0});
-    final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim());
+    final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim(), legacy: LegacyState(bossAge: startAge(bg), guide: 0));
     if (mode == StartMode.inherit) {
       // 恩師が残した3人：期待の若手・まじめな中堅・場数のある古参
       final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5);
@@ -186,6 +189,7 @@ class Game {
     } else {
       g.note('空き店舗を借りて、ジムを開いた。まだ選手はいない。', 'You rented an empty shop and opened a gym. No fighters yet.');
     }
+    g.era(mode == StartMode.inherit ? '${g.bossName}が${gym.nameJa}を継いだ' : '${g.bossName}が${gym.nameJa}を開いた', mode == StartMode.inherit ? '${g.bossName} took over ${gym.nameEn}' : '${g.bossName} opened ${gym.nameEn}');
     // 最初の週に入門希望が1人来ている
     final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
     g.assignFace(kid);
@@ -283,10 +287,12 @@ class Game {
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
     assignMentors();
     note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
+    guideCheck();
   }
 
   void declineProspect(Prospect p) {
     prospects.remove(p);
+    guideCheck();
   }
 
   void setMenu(Fighter f, int day, Train t) {
@@ -314,6 +320,7 @@ class Game {
     _proposeWeek(add);
     scoutWeek(add);
     settleShows(add);
+    legacyWeek(add);
 
     // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料 − 借金の利子
     final income = gym.feeIncome;
@@ -359,6 +366,7 @@ class Game {
     }
 
     week++;
+    guideCheck();
     if (log.length > 200) log.removeRange(0, log.length - 200);
     final rep = WeekReport(week: week, moneyDelta: income - costs + lastSponsor, income: income + lastSponsor, costs: costs, notes: notes, fights: autoFights);
     lastReport = rep;
@@ -524,7 +532,7 @@ class Game {
     f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
     f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
-    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
@@ -693,6 +701,7 @@ class Game {
         'props': proposals.map((p) => p.toJson()).toList(),
         'sc': scoutState.toJson(),
         'shows': shows.map((s) => s.toJson()).toList(),
+        'lg': legacy.toJson(),
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -718,6 +727,7 @@ class Game {
       proposals: ((j['props'] as List?) ?? []).map((p) => Proposal.fromJson((p as Map).cast<String, dynamic>())).toList(),
       scoutState: ScoutState.fromJson((j['sc'] as Map?)?.cast<String, dynamic>()),
       shows: ((j['shows'] as List?) ?? []).map((s) => Show.fromJson((s as Map).cast<String, dynamic>())).toList(),
+      legacy: LegacyState.fromJson((j['lg'] as Map?)?.cast<String, dynamic>()),
     );
   }
 }

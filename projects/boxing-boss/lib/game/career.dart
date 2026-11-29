@@ -5,6 +5,7 @@ import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
+import 'legacy.dart';
 import 'persona.dart';
 import 'training.dart';
 import 'rng.dart';
@@ -200,7 +201,9 @@ extension Career on Game {
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
         continue;
       }
-      if (!rng.chance(0.32 + gym.reputation * 0.003)) continue;
+      final first = history.isEmpty;
+      if (!first && !rng.chance(0.32 + gym.reputation * 0.003)) continue;
+      if (first && (week < 1 || offers.isNotEmpty || fixtures.isNotEmpty)) continue;
       // ランキングの近くの相手か、名前の無い相手
       Npc? opp;
       for (final t in Tier.values.reversed) {
@@ -213,7 +216,7 @@ extension Career on Game {
         }
       }
       final ranked = opp != null;
-      opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0), journeyman: true)..pts = null;
+      opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (first ? f.overall - 1.3 : f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0), journeyman: true)..pts = null;
       final rounds = licenseRounds(f);
       const promoters = [
         ['後楽園の興行', 'A Korakuen Hall card'], ['地方の興行', 'A regional show'], ['新人王戦', 'Rookie of the Year bracket'], ['テレビ中継の前座', 'TV undercard'], ['他のジムの興行', 'Another gym\'s show'],
@@ -235,7 +238,11 @@ extension Career on Game {
           if (r.isNotEmpty) {
             final nw = r.first;
             w.champs[t] = nw.id;
-            if (fighters.any((f) => f.cls == w.cls)) add('${weightClasses[w.cls].ja}の${t.ja}王者が替わった：${nw.fullName}', 'New ${weightClasses[w.cls].en} ${t.en} champion: ${nw.fullName}');
+            if (fighters.any((f) => f.cls == w.cls)) {
+              add(nw.rival >= 0 ? '宿敵${rivals[nw.rival].nameJa}の${nw.fullName}が${weightClasses[w.cls].ja}の${t.ja}王者になった' : '${weightClasses[w.cls].ja}の${t.ja}王者が替わった：${nw.fullName}',
+                  nw.rival >= 0 ? '${nw.fullName} of rival ${rivals[nw.rival].name} is the new ${weightClasses[w.cls].en} ${t.en} champion' : 'New ${weightClasses[w.cls].en} ${t.en} champion: ${nw.fullName}',
+                  bad: nw.rival >= 0);
+            }
           }
         }
       }
@@ -435,6 +442,8 @@ extension Career on Game {
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);
     scoutAfterFight(f, res, o.title != null && !o.defense);
     rematchAfter(o, res);
+    final wonTitle = res == 1 && o.title != null && !o.defense;
+    legacyAfterFight(f, o, res, wonTitle, wonTitle && o.title!.world && beltsOf(f).where((b) => b.world).length >= 2);
     f.potSeen = math.min(1, f.potSeen + 0.12);
     if (res == -1 && f.has(Trait.hatesLosing)) f.boostWeeks = 6;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
@@ -586,6 +595,7 @@ extension Career on Game {
   /// 引退。殿堂に入れ、望めばトレーナーとして残す
   void retire(Fighter f, {bool asTrainer = false}) {
     if (f.belts.isNotEmpty || f.wins >= 15) {
+      era('${f.fullName}が引退し、殿堂に入った（${f.wins}勝${f.losses}敗）', '${f.fullName} retired into the Hall of Fame (${f.wins}-${f.losses})');
       hall.add(HallEntry(nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', face: f.face, record: '${f.wins}-${f.losses}-${f.draws} (${f.kos} KO)', belts: f.belts, retiredWeek: week, cls: f.cls));
     }
     if (asTrainer && gym.trainers.length < 4) {
@@ -635,6 +645,7 @@ extension Career on Game {
     gym.premises = n;
     gym.reputation = math.min(100, gym.reputation + 3);
     note('${n.ja}に移った。選手の枠は${n.slots}人に', 'Moved into the ${n.en}. Room for ${n.slots} fighters', good: true);
+    era('ジムが${n.ja}に移った', 'The gym moved into the ${n.en}');
     return true;
   }
 

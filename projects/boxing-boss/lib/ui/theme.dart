@@ -84,3 +84,26 @@ class Chip2 extends StatelessWidget {
         child: Text(text, style: ts(11, w: FontWeight.w700, c: fg)),
       );
 }
+
+/// 画面を初めて開いたときの一言（閉じると二度と出ない）
+class FirstHint extends StatelessWidget {
+  const FirstHint({super.key, required this.seen, required this.text, required this.onClose});
+  final bool seen;
+  final String text;
+  final VoidCallback onClose;
+  @override
+  Widget build(BuildContext context) {
+    if (seen) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(color: const Color(0xFF2A2412), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.lightbulb_outline, color: C.gold, size: 18),
+        const SizedBox(width: 8),
+        Expanded(child: Text(text, style: ts(12, h: 1.5))),
+        IconButton(onPressed: onClose, icon: const Icon(Icons.close, size: 18, color: C.faint), visualDensity: VisualDensity.compact),
+      ]),
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../game/career.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
+import '../game/legacy.dart';
 import 'controller.dart';
 import 'scout_screen.dart';
 import 'theme.dart';
@@ -19,6 +20,7 @@ class GymScreen extends StatelessWidget {
     final next = g.nextPremises;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(gym.name, style: ts(22, w: FontWeight.w700))),
+      FirstHint(seen: g.hintSeen('gym'), onClose: () => ctl.seeHint('gym'), text: tr('ジムの画面では、お金・建物・設備・トレーナーを見る。スカウトもここから行ける。', 'Money, premises, facilities and coaches live here. Scouting starts here too.')),
       SectionTitle(tr('お金（1週あたり）', 'Money (per week)')),
       _Box(children: [
         _line(tr('所持金', 'Cash'), yen(gym.money), big: true),
@@ -93,6 +95,26 @@ class GymScreen extends StatelessWidget {
         trailing: Text(Lang.ja ? '日本語' : 'English', style: ts(14, w: FontWeight.w700, c: C.sub)),
         onTap: ctl.toggleLang,
       ),
+      if (g.legacy.bossAge >= 60)
+        ListTile(
+          title: Text(tr('会長を退く（後継ぎに任せる）', 'Step down (hand over to a successor)'), style: ts(14)),
+          subtitle: Text(tr('${g.legacy.bossAge}歳。トレーナーの中で一番腕のいい人が次の会長になる', 'Age ${g.legacy.bossAge}. Your best coach takes over'), style: ts(11, c: C.faint)),
+          onTap: () async {
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                backgroundColor: C.surface,
+                title: Text(tr('会長を退きますか？', 'Step down?'), style: ts(17, w: FontWeight.w700)),
+                content: Text(tr('年表に残り、後継ぎが次の代の会長になる。ジムと選手はそのまま続く。', 'It goes in the timeline and your successor becomes the next boss. The gym carries on.'), style: ts(14, h: 1.5)),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('まだ続ける', 'Not yet'), style: ts(14, c: C.sub))),
+                  TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('退く', 'Step down'), style: ts(14, w: FontWeight.w700, c: C.red))),
+                ],
+              ),
+            );
+            if (ok == true) ctl.retireBoss();
+          },
+        ),
       ListTile(
         title: Text(tr('最初からやり直す', 'Start over'), style: ts(14, c: C.red)),
         onTap: () async {

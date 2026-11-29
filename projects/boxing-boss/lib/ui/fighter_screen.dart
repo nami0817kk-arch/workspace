@@ -14,6 +14,7 @@ import 'face.dart';
 import 'theme.dart';
 
 void openFighter(BuildContext context, GameController ctl, int id) {
+  ctl.openedFighter();
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FighterScreen(ctl: ctl, id: id)));
 }
 

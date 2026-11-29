@@ -5,6 +5,7 @@ import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
+import 'legacy.dart';
 import 'persona.dart';
 import 'rng.dart';
 import 'stats.dart';
@@ -312,7 +313,7 @@ extension ScoutWork on Game {
     if (line.wish == Wish.strong && f.has(Trait.cocky)) hit += 8;
     if (f.has(Trait.coachable)) hit += 4;
     c.interest = (c.interest + hit).clamp(0, 100);
-    final score = c.interest + termsValue(c, t) + gym.reputation / 4 + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0);
+    final score = c.interest + termsValue(c, t) + gym.reputation / 4 + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this);
     final ok = score >= 70 + rng.next() * 25;
     if (!ok) {
       c.interest = math.max(0, c.interest - 6);
@@ -490,6 +491,7 @@ extension ScoutWork on Game {
       note('客席に、昔${f.shortName}をいじめていた同級生がいた。目が合うと、うつむいて帰っていった', "One of the kids who used to bully ${f.shortName} was in the crowd. He looked away and left", good: true);
     } else if (title) {
       note('いじめられっ子だった${f.shortName}が、王者になった', '${f.shortName}, once the bullied kid, is a champion now', good: true);
+      era('あの日戸を叩いたいじめられっ子、${f.fullName}が王者になった', '${f.fullName}, the bullied kid who knocked on the door, became a champion');
     }
   }
 }
