@@ -13,7 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 自動で遊ぶ会長：話は受け、入門は枠まで取り、疲れたら休ませる
 void autoplay(Game g, int weeks, {bool scout = true}) {
   for (var i = 0; i < weeks; i++) {
-    for (final o in [...g.offers]) {
+    // 選択防衛は、候補のうち一番下の順位の相手を選ぶ
+    for (final o in [...g.offers]..sort((a, b) => b.rankAt.compareTo(a.rankAt))) {
       final f = g.fighter(o.fighterId);
       if (f != null && !f.injured) g.acceptOffer(o);
     }

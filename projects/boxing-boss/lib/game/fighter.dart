@@ -248,6 +248,8 @@ class Fighter {
     this.delegated = false,
     this.ownBits = 0,
     this.lastCamp = -99,
+    this.lastMandatory = -99,
+    this.mandMisses = 0,
     List<Map<Stat, double>>? gainLog,
     Map<Stat, double>? monthGain,
     Set<Tech>? techs,
@@ -312,6 +314,8 @@ class Fighter {
   bool delegated; // 育成を担当トレーナーに任せている
   int ownBits; // 任せていても会長が手で決めた項目（1 献立・2 技・8 型・16 減量）
   int lastCamp; // 前に合宿へ行った週
+  int lastMandatory; // 前に指名試合を戦った（か王座を取った）週
+  int mandMisses; // 指名試合を断った回数（2度で剥奪）
   static const ownMenu = 1, ownTech = 2, ownAim = 8, ownCut = 16;
   bool owns(int bit) => ownBits & bit != 0;
   bool get strained => strainWeeks > 0;
@@ -432,7 +436,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
-        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp,
+        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses,
         'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
@@ -506,6 +510,8 @@ class Fighter {
       delegated: j['dlg'] == 1,
       ownBits: j['own'] ?? 0,
       lastCamp: j['lcp'] ?? -99,
+      lastMandatory: j['lmd'] ?? -99,
+      mandMisses: j['mms'] ?? 0,
       lastResult: j['lres'] ?? 0,
       talked: (j['talk'] ?? 1) == 1,
       restChoice: j['rch'] ?? 0,
