@@ -5,6 +5,7 @@ import 'package:boxing_boss/game/career.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/game.dart';
 import 'package:boxing_boss/game/rng.dart';
+import 'package:boxing_boss/game/training.dart';
 import 'package:boxing_boss/game/world.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,13 +21,23 @@ void autoplay(Game g, int weeks, {bool scout = true}) {
     }
     if (scout && g.fighters.length < 4 && g.gym.money > 1500000 && g.canScout(Scout.amateur)) g.scout(Scout.amateur);
     for (final f in [...g.fighters]) {
-      if (f.fatigue > 60) {
-        for (var d = 0; d < 6; d++) {
-          g.setMenu(f, d, d.isEven ? Train.rest : defaultMenu[d]);
-        }
-      } else {
-        for (var d = 0; d < 6; d++) {
-          g.setMenu(f, d, defaultMenu[d]);
+      // 献立：疲れていれば休みを増やし、普段は満遍なく（週ごとに攻めと守りを入れ替える）
+      const a = [Train.mitt, Train.spar, Train.road, Train.defense, Train.weights, Train.rest];
+      const b = [Train.mitt, Train.bag, Train.core, Train.tech, Train.spar, Train.rest];
+      final menu = g.week.isEven ? a : b;
+      for (var d = 0; d < 6; d++) {
+        g.setMenu(f, d, f.fatigue > 60 && d.isEven ? Train.rest : menu[d]);
+      }
+      // 減量：重くなったら階級を上げ、普段は早めに落とす
+      f.cutPlan = CutPlan.early;
+      if (g.cutKg(f) > 2.5 && !g.booked(f)) g.changeClass(f, f.cls + 1);
+      // 技：覚えられる物があれば覚える
+      if (f.learning == null) {
+        for (final t in Tech.values) {
+          if (f.canLearn(t)) {
+            g.startLearning(f, t);
+            break;
+          }
         }
       }
       if (f.age >= 35 || f.wear > 70 || f.retireAdvised) {

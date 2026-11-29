@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'fighter.dart';
 import 'lang.dart';
 import 'persona.dart';
+import 'training.dart';
 import 'rng.dart';
 import 'stats.dart';
 
@@ -116,7 +117,7 @@ class BoutResult {
 
 /// 試合を1場面ずつ進める（1ラウンド＝30場面）
 class Bout {
-  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0})
+  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0, this.waterCut = false, this.missedWeight = false})
       : c = [Corner(me, cutPenalty: weightPenaltyMe), Corner(opp, cutPenalty: weightPenaltyOpp)] {
     _plan(1);
   }
@@ -129,6 +130,8 @@ class Bout {
   final bool coachAbsent; // 会長がいない（結果だけ）と少し不利
   final bool big; // 大きな試合（大舞台で固まる性格に効く）
   final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
+  final bool waterCut; // 自分が水抜きで落とした（打たれ弱い）
+  final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -265,6 +268,11 @@ class Bout {
     p -= (A.swell / 100) * 0.1;
     if (a == 0 && coachAbsent) p -= 0.012;
     if (A.f.has(Trait.bigStageNerves) && big) p -= 0.04;
+    // 決め技
+    if (A.f.techs.contains(Tech.flickerJab) && type == Stat.jab) p += 0.05;
+    if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) p += 0.02;
+    if (D.f.techs.contains(Tech.shoulderRoll) && head) p -= 0.04;
+    if (D.f.techs.contains(Tech.pivot) && A.tactic == Tactic.press) p -= 0.04;
     // 型の相性（少し有利になる程度）
     p += styleEdge(A.f.style, D.f.style) * 0.03;
     // リーチ：ジャブとストレートは腕の長い方が当てやすい（懐に入る型は気にしない）
@@ -276,7 +284,12 @@ class Bout {
     if (a == 0 && A.tactic == Tactic.counter && oppWeak == Weak.rightHand) p += found.contains(Weak.rightHand) ? 0.12 : 0.05;
     if (!rng.chance(p.clamp(0.05, 0.85))) {
       // 外れ：カウンターの構えなら打ち返す
-      if (D.tactic == Tactic.counter && rng.chance(0.18 + D.v(Stat.read) * 0.012) && D.st > 15) {
+      final check = D.f.techs.contains(Tech.checkHook) && A.f.style.forward && rng.chance(0.12);
+      final roll = D.f.techs.contains(Tech.shoulderRoll) && head && rng.chance(0.06);
+      if (check || roll) {
+        _say(check ? '${_n(d)}のチェックフック！踏み込んだところに合わせた' : '${_n(d)}、肩で受け流して打ち返す！', check ? '${_n(d)} lands the check hook as he steps in!' : '${_n(d)} rolls it off the shoulder and fires back!', side: d, big: true);
+        _land(d, check ? Stat.hook : Stat.cross, true, counter: true, silent: true);
+      } else if (D.tactic == Tactic.counter && rng.chance(0.18 + D.v(Stat.read) * 0.012) && D.st > 15) {
         _land(d, Stat.cross, true, counter: true);
       } else if (rng.chance(0.22)) {
         _say('${_n(d)}、${_name(type)}を${head ? 'かわす' : 'ブロック'}', '${_n(d)} ${head ? 'slips' : 'blocks'} the ${_nameEn(type)}', side: d);
@@ -302,12 +315,17 @@ class Bout {
   String _name(Stat t) => switch (t) { Stat.jab => 'ジャブ', Stat.cross => 'ストレート', Stat.hook => 'フック', Stat.upper => 'アッパー', _ => 'ボディ' };
   String _nameEn(Stat t) => switch (t) { Stat.jab => 'jab', Stat.cross => 'cross', Stat.hook => 'hook', Stat.upper => 'uppercut', _ => 'body shot' };
 
-  void _land(int a, Stat type, bool head, {bool counter = false}) {
+  void _land(int a, Stat type, bool head, {bool counter = false, bool silent = false}) {
     final d = 1 - a;
     final A = c[a], D = c[d];
     var dmg = _base(type) * (0.6 + A.v(Stat.power) / 20 * 0.8) * (0.7 + rng.next() * 0.6) * (1 + A.tactic.power) * (A.st < 25 ? 0.75 : 1) * (counter ? 1.35 : 1);
     if (A.shout == Shout.now) dmg *= 1.1;
     if (type != Stat.jab) dmg *= 1 - A.f.parts[Part.fist]! / 250; // 古傷の拳は強打が弱まる
+    if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) dmg *= 1.12;
+    final liver = !head && A.f.techs.contains(Tech.liverShot) && rng.chance(0.25);
+    if (liver) dmg *= 1.35;
+    if (head && d == 0 && waterCut) dmg *= 1.07; // 水抜きの日は打たれ弱い
+    if (head && d == 1 && missedWeight) dmg *= 1.05; // 計量に失敗すると相手は当日楽
     // 相手の弱み：見抜く前は少し、見抜いて狙えば大きく効く
     if (d == 1 && oppWeak == Weak.chin && head) dmg *= found.contains(Weak.chin) ? 1.25 : 1.08;
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
@@ -331,7 +349,11 @@ class Bout {
       D.hp -= dmg * 0.25;
     }
     final big = dmg > 10.5;
-    if (counter) {
+    if (silent) {
+      // 決め技の実況はもう出した
+    } else if (liver) {
+      _say('${_n(a)}のレバーブロー！${_n(d)}の動きが止まる', '${_n(a)} digs a liver shot! ${_n(d)} freezes', side: a, big: true);
+    } else if (counter) {
       _say('${_n(a)}のカウンター！右がまともに入った', '${_n(a)} counters! A clean right lands', side: a, big: true);
       if (a == 0 && oppWeak == Weak.rightHand) _find(Weak.rightHand);
     } else if (big) {
