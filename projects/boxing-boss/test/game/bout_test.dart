@@ -105,4 +105,34 @@ void main() {
     final plays = bout.calls.where((c) => c.kind == CallKind.play && c.side >= 0 && !c.down && !c.ja.startsWith('見抜いた') && !c.ja.startsWith('会長') && !c.ja.startsWith('大振り') && !c.ja.startsWith('強烈'));
     expect(plays.where((c) => !c.ja.startsWith(bout.c[0].f.shortName) && !c.ja.startsWith(bout.c[1].f.shortName)).length, lessThan(plays.length ~/ 10 + 1));
   });
+
+  test('作戦の三すくみ：カウンターは前に出る手数に、離れたジャブはカウンターに、前に出る手数は離れたジャブに勝ち越す', () {
+    double vs(GamePlan a, GamePlan b) {
+      var win = 0;
+      for (var i = 0; i < 120; i++) {
+        final r = Rng(3000 + i * 11);
+        final me = Fighter.create(r, 1, level: 11, talent: 13), op = Fighter.create(r, 2, level: 11, talent: 13);
+        op.stats.addAll(me.stats);
+        final bt = Bout(me: me, opp: op, rounds: 8, rng: Rng(9000 + i), oppWeak: Weak.values[i % 4]);
+        bt.c[1].plan = b.copy();
+        bt.setCorner(a, const []);
+        while (!bt.over) {
+          bt.step();
+          if (bt.betweenRounds) {
+            bt.c[1].plan = b.copy();
+            bt.setCorner(a, const []);
+          }
+        }
+        if (bt.result!.winner == 0) win++;
+      }
+      return win / 120;
+    }
+
+    final press = GamePlan(range: Range.inside, punches: {Stat.hook, Stat.body}, pace: Pace.high);
+    final ctr = GamePlan(range: Range.mid, punches: {Stat.cross}, pace: Pace.big, guard: Guard.counter);
+    final jab = GamePlan(range: Range.outside, punches: {Stat.jab, Stat.cross}, guard: Guard.slip);
+    expect(vs(ctr, press), greaterThan(0.55));
+    expect(vs(jab, ctr), greaterThan(0.55));
+    expect(vs(press, jab), greaterThan(0.5));
+  });
 }
