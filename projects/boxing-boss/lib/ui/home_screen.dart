@@ -133,6 +133,8 @@ class _TodoCard extends StatelessWidget {
       TodoKind.money => Icons.warning_amber,
       TodoKind.mood => Icons.sentiment_dissatisfied,
       TodoKind.doctor => Icons.local_hospital,
+      TodoKind.proposal => Icons.lightbulb_outline,
+      TodoKind.camp => Icons.terrain,
     };
     final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
     return Container(
@@ -143,7 +145,33 @@ class _TodoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
-      child: p == null
+      child: todo.proposal != null
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(icon, size: 20, color: C.gold),
+                const SizedBox(width: 10),
+                Expanded(child: Text(todo.text, style: ts(13, h: 1.45))),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => ctl.acceptProposal(todo.proposal!),
+                    style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 40)),
+                    child: Text(tr('やらせてみる', 'Try it'), style: ts(13, w: FontWeight.w700)),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => ctl.declineProposal(todo.proposal!),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+                    child: Text(tr('やめておく', 'Pass'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+                  ),
+                ),
+              ]),
+            ])
+          : p == null
           ? InkWell(
               onTap: todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
               child: Row(children: [

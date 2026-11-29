@@ -5,7 +5,9 @@ import '../game/fighter.dart';
 import '../game/world.dart';
 import '../game/lang.dart';
 import '../game/game.dart';
+import '../game/gym.dart';
 import '../game/persona.dart';
+import '../game/training.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
@@ -37,7 +39,7 @@ class FighterScreen extends StatelessWidget {
               _Standing(ctl: ctl, f: f),
               _Condition(g: ctl.game, f: f),
               SectionTitle(tr('戦い方の型', 'Fighting style')),
-              _StyleBox(f: f),
+              _StyleBox(ctl: ctl, f: f),
               SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
               for (final g in StatGroup.values) _Group(f: f, group: g),
               SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
@@ -63,7 +65,17 @@ class FighterScreen extends StatelessWidget {
               _Parts(ctl: ctl, f: f),
               SectionTitle(tr('週の献立', 'Weekly training'),
                   trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
-              _Menu(ctl: ctl, f: f),
+              if (f.away)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+                )
+              else
+                _Menu(ctl: ctl, f: f),
+              SectionTitle(tr('特殊練習', 'Special training')),
+              _Special(ctl: ctl, f: f),
+              SectionTitle(tr('減量の進め方', 'Weight cut'), trailing: Text(_cutInfo(ctl, f), style: ts(11, c: C.faint))),
+              _Cut(ctl: ctl, f: f),
               SectionTitle(tr('ジムでの扱い', 'Management')),
               _Manage(ctl: ctl, f: f),
             ]),
@@ -148,8 +160,14 @@ class _Condition extends StatelessWidget {
   }
 }
 
+String _cutInfo(GameController ctl, Fighter f) {
+  final kg = ctl.game.cutKg(f);
+  return kg <= 0 ? tr('減量はいらない', 'No cut needed') : tr('落とす重さ ${kg.toStringAsFixed(1)}kg', 'Cutting ${kg.toStringAsFixed(1)} kg');
+}
+
 class _StyleBox extends StatelessWidget {
-  const _StyleBox({required this.f});
+  const _StyleBox({required this.ctl, required this.f});
+  final GameController ctl;
   final Fighter f;
   @override
   Widget build(BuildContext context) {
@@ -174,9 +192,186 @@ class _StyleBox extends StatelessWidget {
         line(tr('得意な相手', 'Good vs'), names(beatsOf(f.style)), C.good),
         line(tr('苦手な相手', 'Bad vs'), names(losesTo(f.style)), C.warn),
         if (f.natStyle != f.style) line(tr('生まれつき', 'Natural'), f.natStyle.label, C.faint),
+        const SizedBox(height: 8),
+        if (f.aimStyle != null) ...[
+          Text(tr('${f.aimStyle!.ja}へ寄せている（${f.styleProgress.clamp(0, 100).round()}%）', 'Shifting to ${f.aimStyle!.en} (${f.styleProgress.clamp(0, 100).round()}%)'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+          const SizedBox(height: 4),
+          Meter(value: f.styleProgress / 100, color: C.gold),
+          const SizedBox(height: 4),
+          Text(tr('${f.aimStyle!.ja}の伸びやすい能力の練習とシャドーで進む${f.aimStyle == f.natStyle ? '（生まれつきの向きなので早い）' : ''}', 'Train the ${f.aimStyle!.en}\'s key ratings and shadowbox to progress${f.aimStyle == f.natStyle ? ' (his natural style, so faster)' : ''}'), style: ts(11, c: C.faint, h: 1.4)),
+        ],
+        const SizedBox(height: 6),
+        OutlinedButton(
+          onPressed: () => _pickAim(context),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.line)),
+          child: Text(f.aimStyle == null ? tr('別の型へ寄せる', 'Shift his style') : tr('寄せる型を変える', 'Change target style'), style: ts(12, w: FontWeight.w700)),
+        ),
       ]),
     );
   }
+
+  void _pickAim(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: C.surface,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: ListView(shrinkWrap: true, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(tr('寄せる型', 'Target style'), style: ts(17, w: FontWeight.w700))),
+            if (f.aimStyle != null)
+              ListTile(
+                leading: const Icon(Icons.close, color: C.sub),
+                title: Text(tr('寄せるのをやめる', 'Stop shifting'), style: ts(14, w: FontWeight.w700)),
+                onTap: () {
+                  ctl.setAim(f, null);
+                  Navigator.of(ctx).pop();
+                },
+              ),
+            for (final s in Style.values.where(f.canAim))
+              ListTile(
+                title: Text('${s.label}${s == f.natStyle ? tr('（生まれつきの向き）', ' (natural)') : ''}', style: ts(14, w: FontWeight.w700, c: s == f.aimStyle ? C.red : C.text)),
+                subtitle: Text(s.desc, style: ts(12, c: C.sub)),
+                onTap: () {
+                  ctl.setAim(f, s);
+                  Navigator.of(ctx).pop();
+                },
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              child: Text(tr('変則型は生まれつきの選手だけ', 'Unorthodox can\'t be taught'), style: ts(11, c: C.faint)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _Special extends StatelessWidget {
+  const _Special({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('決め技', 'Signature techniques'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 6),
+        if (f.techs.isEmpty) Text(tr('まだない', 'None yet'), style: ts(12, c: C.faint)),
+        for (final t in f.techs)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(children: [Chip2(t.label, color: C.redDeep), const SizedBox(width: 8), Expanded(child: Text(t.desc, style: ts(11, c: C.sub)))]),
+          ),
+        if (f.learning != null) ...[
+          const SizedBox(height: 4),
+          Text(tr('「${f.learning!.ja}」を練習中（${f.techProgress.round()}%）。献立に「技」を入れると進む', 'Learning the ${f.learning!.en} (${f.techProgress.round()}%). Put "Tech" in the plan'), style: ts(12, w: FontWeight.w700, c: C.gold, h: 1.4)),
+          const SizedBox(height: 4),
+          Meter(value: f.techProgress / 100, color: C.gold),
+        ],
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () => _pickTech(context),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.line)),
+          child: Text(tr('覚える技を選ぶ', 'Choose a technique'), style: ts(12, w: FontWeight.w700)),
+        ),
+        const Divider(height: 24),
+        Text(tr('合宿・出稽古', 'Camps'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 6),
+        for (final c in Camp.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${c.label}（${tr('${c.weeks}週', '${c.weeks} wk')}・${yen(c.cost)}）', style: ts(13, w: FontWeight.w700)),
+                  Text(c.desc, style: ts(11, c: C.sub, h: 1.4)),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton(
+                onPressed: g.canCamp(f, c) ? () => ctl.startCamp(f, c) : null,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: const BorderSide(color: C.line)),
+                child: Text(tr('行かせる', 'Send'), style: ts(12, w: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        Text(tr('試合が近い・怪我・お金が足りないときは行けない', 'Not possible with a fight coming, an injury, or too little money'), style: ts(11, c: C.faint)),
+      ]),
+    );
+  }
+
+  void _pickTech(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: C.surface,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
+          child: ListView(shrinkWrap: true, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(tr('覚える技', 'Technique'), style: ts(17, w: FontWeight.w700))),
+            for (final t in Tech.values)
+              ListTile(
+                enabled: f.canLearn(t),
+                title: Text('${t.label}${f.techs.contains(t) ? tr('（覚えた）', ' (learned)') : t.styles.contains(f.style) ? tr('（型に合う）', ' (suits his style)') : ''}', style: ts(14, w: FontWeight.w700, c: f.canLearn(t) ? C.text : C.faint)),
+                subtitle: Text('${t.desc}\n${tr('要る能力', 'Needs')}：${t.needs.entries.map((e) => '${e.key.label(f.stance)} ${e.value}').join(tr('・', ', '))}', style: ts(11, c: C.sub, h: 1.4)),
+                isThreeLine: true,
+                onTap: () {
+                  ctl.startLearning(f, t);
+                  Navigator.of(ctx).pop();
+                },
+              ),
+            const SizedBox(height: 12),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _Cut extends StatelessWidget {
+  const _Cut({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            for (final p in CutPlan.values)
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: p != CutPlan.water ? 6 : 0),
+                  child: InkWell(
+                    onTap: () => ctl.setCut(f, p),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: f.cutPlan == p ? C.redDeep : C.surface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: f.cutPlan == p ? C.red : C.line),
+                      ),
+                      child: Text(p.label, style: ts(12, w: FontWeight.w700), textAlign: TextAlign.center),
+                    ),
+                  ),
+                ),
+              ),
+          ]),
+          const SizedBox(height: 6),
+          Text(f.cutPlan.desc, style: ts(12, c: C.sub, h: 1.45)),
+        ]),
+      );
 }
 
 class _Parts extends StatelessWidget {
@@ -328,17 +523,25 @@ class _Menu extends StatelessWidget {
   }
 
   static const _presets = [
-    ('攻めを伸ばす', 'Build offense', [Train.mitt, Train.bag, Train.road, Train.mitt, Train.bag, Train.rest]),
-    ('守りを伸ばす', 'Build defense', [Train.spar, Train.road, Train.mitt, Train.spar, Train.rest, Train.rest]),
-    ('体づくり', 'Conditioning', [Train.road, Train.bag, Train.road, Train.mitt, Train.road, Train.rest]),
-    ('軽めに整える', 'Light week', [Train.mitt, Train.rest, Train.road, Train.rest, Train.mitt, Train.rest]),
+    ('攻めを伸ばす', 'Build offense', [Train.mitt, Train.bag, Train.road, Train.mitt, Train.shadow, Train.rest]),
+    ('守りを伸ばす', 'Build defense', [Train.defense, Train.spar, Train.road, Train.mass, Train.core, Train.rest]),
+    ('体づくり', 'Conditioning', [Train.road, Train.weights, Train.core, Train.road, Train.bag, Train.rest]),
+    ('満遍なく', 'All-round', [Train.mitt, Train.spar, Train.road, Train.defense, Train.weights, Train.rest]),
+    ('軽めに整える', 'Light week', [Train.mass, Train.rest, Train.shadow, Train.video, Train.rest, Train.rest]),
   ];
 
   IconData _icon(Train t) => switch (t) {
         Train.mitt => Icons.back_hand_outlined,
         Train.spar => Icons.sports_mma,
+        Train.mass => Icons.people_outline,
+        Train.shadow => Icons.accessibility_new,
         Train.road => Icons.directions_run,
-        Train.bag => Icons.fitness_center,
+        Train.bag => Icons.sports_handball,
+        Train.weights => Icons.fitness_center,
+        Train.defense => Icons.shield_outlined,
+        Train.core => Icons.self_improvement,
+        Train.video => Icons.ondemand_video,
+        Train.tech => Icons.auto_awesome,
         Train.rest => Icons.bedtime_outlined,
       };
 
@@ -347,8 +550,11 @@ class _Menu extends StatelessWidget {
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+          child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text(tr('${_days[day][0]}曜の練習', '${_days[day][1]} training'), style: ts(17, w: FontWeight.w700)),
@@ -359,9 +565,9 @@ class _Menu extends StatelessWidget {
               title: Text(t.label, style: ts(15, w: FontWeight.w700)),
               subtitle: Text(
                 t == Train.rest
-                    ? tr('疲れが抜ける', 'Recover')
-                    : '${t.effects.keys.take(4).map((s) => s.label(f.stance)).join('・')}　${tr('疲れ', 'Fatigue')} +${t.fatigue}',
-                style: ts(12, c: C.sub),
+                    ? t.note
+                    : '${t.effects.isEmpty ? '' : '${t.effects.entries.where((e) => e.value > 0).map((e) => e.key.label(f.stance)).join('・')}　'}${tr('疲れ', 'Fatigue')} +${t.fatigue}\n${t.note}',
+                style: ts(12, c: C.sub, h: 1.4),
               ),
               trailing: t == f.menu[day] ? const Icon(Icons.check, color: C.red) : null,
               onTap: () {
@@ -371,6 +577,7 @@ class _Menu extends StatelessWidget {
             ),
           const SizedBox(height: 8),
         ]),
+        ),
       ),
     );
   }

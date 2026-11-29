@@ -6,6 +6,7 @@ import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'persona.dart';
+import 'training.dart';
 import 'names.dart';
 import 'rng.dart';
 import 'stats.dart';
@@ -21,16 +22,18 @@ class Offer {
   final bool defense, challenge;
   final String fromJa, fromEn;
   final Weak weak; // 相手の弱み（見えない）
+  bool known = false; // ビデオ研究で試合前に見抜いた
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
         'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.index,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
         title: j['t'] == null ? null : Tier.values[j['t']], defense: j['d'] ?? false, challenge: j['c'] ?? false, fromJa: j['fj'] ?? '', fromEn: j['fe'] ?? '',
-        weak: Weak.values[((j['wk'] ?? 0) as int).clamp(0, Weak.values.length - 1)]);
+        weak: Weak.values[((j['wk'] ?? 0) as int).clamp(0, Weak.values.length - 1)])
+      ..known = j['kn'] == 1;
 }
 
 /// 終わった試合の記録
@@ -126,11 +129,23 @@ extension Career on Game {
 
   Weak _randWeak() => Weak.values[rng.range(0, Weak.values.length - 1)];
 
-  /// 減量の重さ（当日のスタミナから引く）
-  double weightPenalty(Fighter f) {
-    final over = f.walkKg * 0.92 - weightClasses[f.cls].limit;
+  /// 落とす重さ（kg）。普段の体重の92%が階級の上限を超える分
+  double cutKg(Fighter f) => f.walkKg * 0.92 - weightClasses[f.cls].limit;
+
+  /// 減量の重さ（当日のスタミナから引く）。早めに落とすと軽く、水抜きは中くらい（代わりに打たれ弱くなる）
+  double weightPenalty(Fighter f, {bool raw = false}) {
+    final over = cutKg(f);
     if (over <= 0) return 0;
-    return over * 9 * (f.has(Trait.badCut) ? 1.6 : 1);
+    final p = over * 9 * (f.has(Trait.badCut) ? 1.6 : 1);
+    if (raw) return p;
+    return p * switch (f.cutPlan) { CutPlan.early => 0.55, CutPlan.normal => 1.0, CutPlan.water => 0.7 };
+  }
+
+  /// 計量に失敗するか（重い減量・水抜きほど起きやすい）
+  bool _missesWeight(Fighter f) {
+    final over = cutKg(f) * (f.has(Trait.badCut) ? 1.3 : 1);
+    final limit = switch (f.cutPlan) { CutPlan.early => 5.0, CutPlan.normal => 4.0, CutPlan.water => 3.0 };
+    return over > limit && rng.chance(((over - limit) / 3).clamp(0.0, 0.9));
   }
 
   // ---------- 毎週：試合の話・世界の動き・スポンサー ----------
@@ -295,7 +310,10 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    return Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0);
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0,
+        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f));
+    if (o.known) b.found.add(o.weak);
+    return b;
   }
 
   /// 試合の結果を反映する
@@ -361,8 +379,12 @@ extension Career on Game {
         gym.reputation = math.min(100, gym.reputation + 3);
       }
     }
-    // お金：報酬の3分の1がジムへ
-    final cut = (o.purse * gymCut * (bg == Background.salesman ? 1.1 : 1)).round();
+    // お金：報酬の3分の1がジムへ（計量に失敗すると2割を相手に払う）
+    final cut = (o.purse * gymCut * (bg == Background.salesman ? 1.1 : 1) * (b.missedWeight ? 0.8 : 1)).round();
+    if (b.missedWeight) {
+      f.pts = math.max(0, f.pts - 0.3);
+      note('${f.shortName}は計量に失敗した。報酬の2割を失い、階級を上げることも考えたい', '${f.shortName} missed weight, forfeiting 20% of the purse. Time to think about moving up', bad: true);
+    }
     gym.money += cut;
     // 評判
     if (res == 1) gym.reputation = math.min(100, gym.reputation + (r.method == Method.ko || r.method == Method.tko ? 0.9 : 0.6) + (o.opp.rival >= 0 ? 1.5 : 0));

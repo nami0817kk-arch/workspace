@@ -11,6 +11,7 @@ import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/persona.dart';
+import '../game/training.dart';
 
 /// 画面とゲームの間に立つ。変えたら保存して画面に知らせる
 class GameController extends ChangeNotifier {
@@ -175,6 +176,38 @@ class GameController extends ChangeNotifier {
   /// 始め方・経歴・名前を決めて始める
   void start({required StartMode mode, required Background bg, String gymName = '', String boss = ''}) {
     _game = Game.newGame(DateTime.now().millisecondsSinceEpoch & 0x7fffffff, mode: mode, bg: bg, gymName: gymName, boss: boss);
+    _changed();
+  }
+
+  void setAim(Fighter f, Style? s) {
+    game.setAim(f, s);
+    _changed();
+  }
+
+  bool startLearning(Fighter f, Tech t) {
+    final ok = game.startLearning(f, t);
+    _changed();
+    return ok;
+  }
+
+  bool startCamp(Fighter f, Camp c) {
+    final ok = game.startCamp(f, c);
+    _changed();
+    return ok;
+  }
+
+  void setCut(Fighter f, CutPlan p) {
+    game.setCut(f, p);
+    _changed();
+  }
+
+  void acceptProposal(Proposal p) {
+    game.acceptProposal(p);
+    _changed();
+  }
+
+  void declineProposal(Proposal p) {
+    game.declineProposal(p);
     _changed();
   }
 

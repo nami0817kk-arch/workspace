@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'lang.dart';
 import 'names.dart';
 import 'persona.dart';
+import 'training.dart';
 import 'rng.dart';
 import 'stats.dart';
 
@@ -24,12 +25,19 @@ enum Trait {
   String get desc => tr(descJa, descEn);
 }
 
-/// 練習の種類（週の献立の1枠）
+/// 練習の種類（週の献立の1枠）。伸びる能力が違い、偏りで型を寄せられる
 enum Train {
-  mitt('ミット', 'Mitts', 'ミット', 'Mitts', 10, {Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.7, Stat.speed: 0.8, Stat.read: 0.2}),
-  spar('スパーリング', 'Sparring', 'スパー', 'Spar', 16, {Stat.read: 1.0, Stat.slip: 0.8, Stat.guardFace: 0.8, Stat.guardBody: 0.6, Stat.heart: 0.5, Stat.chin: 0.2, Stat.jab: 0.3}),
-  road('走り込み', 'Roadwork', '走る', 'Run', 12, {Stat.stamina: 1.2, Stat.foot: 0.9}),
-  bag('サンドバッグ', 'Heavy Bag', 'バッグ', 'Bag', 10, {Stat.power: 1.1, Stat.body: 1.0, Stat.hook: 0.5, Stat.stamina: 0.2}),
+  mitt('ミット打ち', 'Mitts', 'ミット', 'Mitts', 10, {Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.7, Stat.speed: 0.8, Stat.read: 0.2}),
+  bag('サンドバッグ', 'Heavy Bag', 'バッグ', 'Bag', 11, {Stat.power: 1.1, Stat.body: 1.0, Stat.hook: 0.5, Stat.stamina: 0.3}),
+  spar('スパーリング', 'Sparring', 'スパー', 'Spar', 16, {Stat.read: 1.0, Stat.slip: 0.8, Stat.guardFace: 0.8, Stat.guardBody: 0.5, Stat.heart: 0.6, Stat.chin: 0.25, Stat.jab: 0.3}),
+  mass('マスボクシング', 'Mass Boxing', 'マス', 'Mass', 8, {Stat.read: 0.6, Stat.foot: 0.6, Stat.jab: 0.5, Stat.slip: 0.3}),
+  shadow('シャドー', 'Shadowboxing', 'シャドー', 'Shadow', 6, {Stat.speed: 0.9, Stat.foot: 0.7}),
+  road('ロードワーク', 'Roadwork', '走る', 'Run', 12, {Stat.stamina: 1.2, Stat.foot: 0.8}),
+  weights('筋力トレーニング', 'Strength Training', '筋トレ', 'Lift', 13, {Stat.power: 0.9, Stat.chin: 0.8, Stat.speed: -0.15}),
+  defense('ディフェンス練習', 'Defense Drills', '守り', 'Defense', 9, {Stat.slip: 1.0, Stat.guardFace: 0.9, Stat.guardBody: 0.7}),
+  core('腹筋・ボディ受け', 'Core & Body Work', '腹筋', 'Core', 14, {Stat.guardBody: 0.9, Stat.chin: 0.5, Stat.stamina: 0.3}),
+  video('ビデオ研究', 'Film Study', 'ビデオ', 'Film', 2, {Stat.read: 0.9}),
+  tech('技の練習', 'Technique Work', '技', 'Tech', 9, {}),
   rest('休み', 'Rest', '休み', 'Rest', -22, {});
 
   const Train(this.ja, this.en, this.shortJa, this.shortEn, this.fatigue, this.effects);
@@ -38,6 +46,21 @@ enum Train {
   final int fatigue;
   final Map<Stat, double> effects;
   String get label => tr(ja, en);
+
+  String get note => switch (this) {
+        Train.mitt => tr('トレーナーの腕で伸びが変わる', 'Gains depend on the coach'),
+        Train.bag => tr('拳を傷めることがある', 'Can hurt the hands'),
+        Train.spar => tr('よく伸びるが、怪我と傷みの恐れ', 'Big gains, but injuries and wear'),
+        Train.mass => tr('当てない軽いスパー。安全', 'Light, no-contact sparring. Safe'),
+        Train.shadow => tr('型を寄せる効き目が強い', 'Best for shifting style'),
+        Train.road => tr('減量の助けにもなる', 'Helps make weight'),
+        Train.weights => tr('やりすぎると速さが少し落ちる', 'Too much costs a little speed'),
+        Train.defense => tr('ウィービング・パーリング', 'Weaving and parrying'),
+        Train.core => tr('疲れが大きい', 'Very tiring'),
+        Train.video => tr('次の相手の弱みが見つかりやすい', 'May spot the next opponent\'s weakness'),
+        Train.tech => tr('覚えている途中の技が進む', 'Works on the technique being learned'),
+        Train.rest => tr('疲れが抜け、やる気が戻る', 'Recover and recharge'),
+      };
 }
 
 /// ライセンス（C級＝4回戦、B級＝6回戦、A級＝8回戦以上）。C級で4勝するとB級、B級で2勝するとA級
@@ -52,7 +75,7 @@ enum License {
   String get label => tr(ja, en);
 }
 
-const defaultMenu = [Train.mitt, Train.road, Train.bag, Train.spar, Train.mitt, Train.rest];
+const defaultMenu = [Train.mitt, Train.road, Train.bag, Train.spar, Train.weights, Train.rest];
 
 class Fighter {
   Fighter({
@@ -96,13 +119,24 @@ class Fighter {
     this.partsChecked = -99,
     this.mentor = -1,
     this.retireAdvised = false,
+    this.aimStyle,
+    this.styleProgress = 0,
+    this.learning,
+    this.techProgress = 0,
+    this.camp,
+    this.campWeeks = 0,
+    this.cutPlan = CutPlan.normal,
+    this.stuckWeeks = 0,
+    this.lastProposal = -99,
+    Set<Tech>? techs,
     Set<Trait>? traitsKnown,
     Map<Part, double>? parts,
     List<int>? belts,
     List<Train>? menu,
     Map<Stat, double>? lastGain,
     List<Stat>? lastUp,
-  })  : traitsKnown = traitsKnown ?? {},
+  })  : techs = techs ?? {},
+        traitsKnown = traitsKnown ?? {},
         parts = parts ?? {for (final p in Part.values) p: 0},
         belts = belts ?? [],
         menu = menu ?? List.of(defaultMenu),
@@ -144,6 +178,17 @@ class Fighter {
   int partsChecked; // 最後に医師の検査を受けた週
   int mentor; // 先輩（同じジムの選手の id。-1 はなし）
   bool retireAdvised; // 医師に引退を勧められた
+  Style? aimStyle; // 会長が寄せようとしている型
+  double styleProgress; // 寄せる進み（100で型が変わる）
+  final Set<Tech> techs; // 覚えた決め技
+  Tech? learning; // 覚えている途中の技
+  double techProgress; // 技の進み（100で覚える）
+  Camp? camp; // 合宿・出稽古の最中
+  int campWeeks; // 合宿の残り週
+  CutPlan cutPlan; // 減量の進め方
+  int stuckWeeks; // 能力が上がらない週が続いた数
+  int lastProposal; // 最後に一度きりの練習を持ちかけられた週
+  bool get away => campWeeks > 0;
 
   /// 日曜の休みと夜の眠りで、週の終わりに抜ける疲れ
   static const weeklyRecovery = 28;
@@ -197,6 +242,12 @@ class Fighter {
   /// 戦い方の一言
   String get styleLine => style.desc;
 
+  /// その技を覚え始められるか（能力が足りているか）
+  bool canLearn(Tech t) => !techs.contains(t) && t.needs.entries.every((e) => value(e.key) >= e.value);
+
+  /// 寄せられる型か（変則型は生まれつきだけ）
+  bool canAim(Style s) => s != style && s != Style.unorthodox;
+
   /// 年齢による伸び方（伸びる時期で変わる）
   double get ageGrowth => growth.rate(age);
 
@@ -215,6 +266,9 @@ class Fighter {
         'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
         'tk': traitsKnown.map((t) => t.name).toList(), 'mo': motivation, 'pc': partsChecked, 'men': mentor, 'ra': retireAdvised ? 1 : 0,
         'parts': {for (final p in Part.values) p.name: parts[p]},
+        if (aimStyle != null) 'aim': aimStyle!.index, 'sp': styleProgress, 'techs': techs.map((t) => t.name).toList(),
+        if (learning != null) 'lrn': learning!.index, 'tp': techProgress, if (camp != null) 'camp': camp!.index, 'cw': campWeeks,
+        'cut': cutPlan.index, 'stuck': stuckWeeks, 'lp': lastProposal,
       };
 
   factory Fighter.fromJson(Map<String, dynamic> j) {
@@ -275,6 +329,16 @@ class Fighter {
       mentor: j['men'] ?? -1,
       retireAdvised: j['ra'] == 1,
       parts: {for (final p in Part.values) p: (((j['parts'] as Map?)?[p.name] as num?) ?? 0).toDouble()},
+      aimStyle: j['aim'] == null ? null : Style.values[(j['aim'] as int).clamp(0, Style.values.length - 1)],
+      styleProgress: ((j['sp'] as num?) ?? 0).toDouble(),
+      techs: ((j['techs'] as List?) ?? []).map((n) => Tech.values.where((t) => t.name == n)).expand((e) => e).toSet(),
+      learning: j['lrn'] == null ? null : Tech.values[(j['lrn'] as int).clamp(0, Tech.values.length - 1)],
+      techProgress: ((j['tp'] as num?) ?? 0).toDouble(),
+      camp: j['camp'] == null ? null : Camp.values[(j['camp'] as int).clamp(0, Camp.values.length - 1)],
+      campWeeks: j['cw'] ?? 0,
+      cutPlan: CutPlan.values[((j['cut'] as int?) ?? 1).clamp(0, CutPlan.values.length - 1)],
+      stuckWeeks: j['stuck'] ?? 0,
+      lastProposal: j['lp'] ?? -99,
     );
   }
 

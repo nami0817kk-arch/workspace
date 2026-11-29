@@ -5,6 +5,7 @@ import 'gym.dart';
 import 'lang.dart';
 import 'names.dart';
 import 'persona.dart';
+import 'training.dart';
 import 'rng.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -33,10 +34,11 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor }
+enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp }
 
 class Todo {
-  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.urgent = false});
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.urgent = false});
+  final Proposal? proposal;
   final Offer? offer;
   final TodoKind kind;
   final String ja, en;
@@ -57,8 +59,9 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = ''})
-      : prospects = prospects ?? [],
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals})
+      : proposals = proposals ?? [],
+        prospects = prospects ?? [],
         log = log ?? [],
         world = world ?? {},
         offers = offers ?? [],
@@ -85,6 +88,7 @@ class Game {
   final StartMode mode; // 始め方
   final Background bg; // 会長の経歴
   String boss; // 会長の名前（空なら「会長」）
+  final List<Proposal> proposals; // トレーナーが持ちかけている一度きりの練習
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -224,6 +228,10 @@ class Game {
           prospect: p, urgent: p.expires <= week));
     }
     for (final f in fighters) {
+      if (f.away) {
+        out.add(Todo(TodoKind.camp, '${f.shortName}は${f.camp!.ja}の最中（あと${f.campWeeks}週）', '${f.shortName} is away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)', fighterId: f.id));
+        continue;
+      }
       if (f.injured) {
         out.add(Todo(TodoKind.injury, '${f.shortName}：${f.injuryJa}（あと${f.injuryWeeks}週）', '${f.shortName}: ${f.injuryEn} (${f.injuryWeeks} wk left)', fighterId: f.id));
       } else if (f.fatigue >= 70) {
@@ -236,6 +244,11 @@ class Game {
       } else if (f.motivation < 25) {
         out.add(Todo(TodoKind.mood, '${f.shortName}のやる気が落ちている。試合を組む', "${f.shortName}'s motivation is low. Book him a fight", fighterId: f.id));
       }
+    }
+    for (final p in proposals) {
+      final f = fighter(p.fighterId);
+      if (f == null) continue;
+      out.add(Todo(TodoKind.proposal, '${f.shortName}に一度きりの練習「${p.title}」。${p.desc}', 'A one-off for ${f.shortName}: ${p.title}. ${p.desc}', fighterId: f.id, proposal: p, urgent: p.expires <= week));
     }
     final runway = gym.money + 8 * (gym.feeIncome - gym.upkeep - gym.wages);
     if (runway < 0) out.add(Todo(TodoKind.money, 'お金が2か月もたない。出費を見直す', 'Money runs out within 2 months', urgent: true));
@@ -277,6 +290,7 @@ class Game {
       _mindWeek(f, add);
     }
     careerWeek(add);
+    _proposeWeek(add);
 
     // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
     final income = gym.feeIncome;
@@ -323,6 +337,9 @@ class Game {
     Train.bag: [['拳の怪我', 'Hand injury', 3, 6], ['手首の痛み', 'Sore wrist', 2, 4]],
     Train.mitt: [['肩の痛み', 'Sore shoulder', 2, 4]],
     Train.road: [['足首のねんざ', 'Sprained ankle', 2, 4], ['すねの痛み', 'Shin splints', 2, 3]],
+    Train.weights: [['腰の痛み', 'Sore back', 2, 4], ['肩の痛み', 'Sore shoulder', 2, 4]],
+    Train.core: [['肋骨の打撲', 'Bruised ribs', 2, 4]],
+    Train.defense: [['首の痛み', 'Stiff neck', 1, 3]],
   };
 
   void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
@@ -345,58 +362,205 @@ class Game {
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
     if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
     if (f.boostWeeks > 0) f.boostWeeks--;
-    // 試合の週は軽めに（伸びは半分）
-    if (fixtures.any((o) => o.fighterId == f.id && o.week <= week + 1)) mult *= 0.5;
-    for (final t in f.menu) {
-      if (t == Train.rest) {
-        f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
-        continue;
+    final next = nextFixture(f);
+    // 試合の週は軽めに（伸びは半分）。早めの減量は3週前から練習が弱まる
+    if (next != null && next.week <= week + 1) mult *= 0.5;
+    if (next != null && f.cutPlan == CutPlan.early && next.week <= week + 3 && weightPenalty(f, raw: true) > 0) mult *= 0.85;
+
+    void grow(Stat s, double w, double extra) {
+      if (w < 0) {
+        f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, 20.0);
+        return;
       }
-      final eff = (1 - f.fatigue / 140).clamp(0.3, 1.0);
-      final fac = switch (t) {
-        Train.spar => gym.level(Facility.ring),
-        Train.bag || Train.mitt => gym.level(Facility.bags),
-        Train.road => gym.level(Facility.weights),
-        Train.rest => 0,
-      };
-      t.effects.forEach((s, w) {
-        final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
-        var g = 0.07 * w * room * mult * eff * (1 + fac * 0.06) * (1 + (f.style.keys[s] ?? 0) * 0.25);
-        if (bg == Background.exChallenger && t == Train.mitt) g *= 1.1;
-        if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
-        f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
-        gain[s] = (gain[s] ?? 0) + g;
-      });
-      f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
-      if (t == Train.spar) f.wear = (f.wear + 0.04).clamp(0, 100);
-      // 疲れが溜まると怪我をしやすい（スパーリングは2倍）
-      if (f.fatigue > 65) {
-        final p = (f.fatigue - 65) / 900 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
-        if (rng.chance(p)) {
-          final list = _injuries[t]!;
-          final inj = rng.pick(list);
-          f.injuryJa = inj[0] as String;
-          f.injuryEn = inj[1] as String;
-          f.injuryWeeks = rng.range(inj[2] as int, inj[3] as int);
-          add('${f.shortName}が練習中に${f.injuryJa}（${f.injuryWeeks}週休む）', '${f.shortName}: ${f.injuryEn.toLowerCase()} in training (out ${f.injuryWeeks} wk)', bad: true);
-          break;
+      final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
+      var g = 0.07 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
+      if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
+      f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
+      gain[s] = (gain[s] ?? 0) + g;
+    }
+
+    if (f.away) {
+      // 合宿・出稽古：献立の代わりに合宿の練習（1週で献立の2倍あまり）
+      final c = f.camp!;
+      for (var i = 0; i < 5; i++) {
+        c.effects.forEach((s, w) => grow(s, w, (1 - f.fatigue / 160).clamp(0.4, 1.0)));
+      }
+      f.fatigue = (f.fatigue + 40).clamp(0, 100);
+      if (c == Camp.abroad) {
+        f.parts[Part.brow] = (f.parts[Part.brow]! + 0.4).clamp(0, 100);
+        f.wear = (f.wear + 0.08).clamp(0, 100);
+      }
+      f.campWeeks--;
+      if (f.campWeeks == 0) {
+        add('${f.shortName}が${c.ja}から帰ってきた', '${f.shortName} is back from the ${c.en.toLowerCase()}', good: true);
+        f.camp = null;
+        f.motivation = (f.motivation + 8).clamp(0, 100);
+      }
+    } else {
+      for (final t in f.menu) {
+        if (t == Train.rest) {
+          f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
+          f.motivation = (f.motivation + 0.6).clamp(0, 100);
+          continue;
+        }
+        final eff = (1 - f.fatigue / 140).clamp(0.3, 1.0);
+        final fac = switch (t) {
+          Train.spar || Train.mass => gym.level(Facility.ring),
+          Train.bag || Train.mitt || Train.defense || Train.tech => gym.level(Facility.bags),
+          Train.road || Train.weights || Train.core => gym.level(Facility.weights),
+          Train.shadow || Train.video || Train.rest => 0,
+        };
+        final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1);
+        t.effects.forEach((s, w) => grow(s, w, extra));
+        // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
+        if (t == Train.tech && f.learning != null) {
+          final k = f.learning!.styles.contains(f.style) ? 1.5 : 1.0;
+          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.skill * 0.03) * eff * (0.7 + f.motivation / 200);
+          if (f.techProgress >= 100) {
+            final tech = f.learning!;
+            f.techs.add(tech);
+            f.learning = null;
+            f.techProgress = 0;
+            add('${f.shortName}が「${tech.ja}」を覚えた！', '${f.shortName} has learned the ${tech.en}!', good: true);
+          }
+        }
+        // ビデオ研究：次の相手の弱みが見つかることがある
+        if (t == Train.video && next != null && !next.known && rng.chance(0.22 + f.value(Stat.read) * 0.01)) {
+          next.known = true;
+          add('ビデオ研究で、${next.opp.fullName}の弱みが見えた：${next.weak.ja}', 'Film study found a weakness in ${next.opp.fullName}: ${next.weak.en}', good: true);
+        }
+        // 型を寄せる：目指す型の能力を伸ばす練習ほど進む（シャドーは強い。生まれつきの向きなら早い）
+        final aim = f.aimStyle;
+        if (aim != null) {
+          var pull = aim.keys.isEmpty ? (t.effects.length >= 3 ? 0.5 : 0.25) : t.effects.entries.fold<double>(0, (a, e) => a + (e.value > 0 ? e.value * (aim.keys[e.key] ?? 0) : 0));
+          if (t == Train.shadow) pull += 0.8;
+          f.styleProgress += pull * 2.0 * (aim == f.natStyle ? 1.6 : 1);
+        }
+        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
+        if (t == Train.spar) {
+          f.wear = (f.wear + 0.04).clamp(0, 100);
+          f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
+        }
+        if (t == Train.bag) f.parts[Part.fist] = (f.parts[Part.fist]! + 0.12).clamp(0, 100);
+        // 疲れが溜まると怪我をしやすい（スパーリングは2倍）
+        final list = _injuries[t];
+        if (f.fatigue > 65 && list != null) {
+          final p = (f.fatigue - 65) / 900 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+          if (rng.chance(p)) {
+            final inj = rng.pick(list);
+            f.injuryJa = inj[0] as String;
+            f.injuryEn = inj[1] as String;
+            f.injuryWeeks = rng.range(inj[2] as int, inj[3] as int);
+            add('${f.shortName}が練習中に${f.injuryJa}（${f.injuryWeeks}週休む）', '${f.shortName}: ${f.injuryEn.toLowerCase()} in training (out ${f.injuryWeeks} wk)', bad: true);
+            break;
+          }
         }
       }
+    }
+    // 型が変わる
+    if (f.aimStyle != null && f.styleProgress >= 100) {
+      add('${f.shortName}の戦い方が${f.aimStyle!.ja}になった', "${f.shortName} has become a ${f.aimStyle!.en.toLowerCase()}", good: true);
+      f.style = f.aimStyle!;
+      f.aimStyle = null;
+      f.styleProgress = 0;
     }
     // 週の終わりの自然な回復（シャワー・サウナで早く抜ける）
     final backPain = f.parts[Part.back]! / 10;
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
+    f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
     f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
-      if (f.value(s) > before[s]! && (up == null || gain[s]! > gain[up]!)) up = s;
+      if (f.value(s) > before[s]! && (up == null || (gain[s] ?? 0) > (gain[up] ?? 0))) up = s;
     }
     if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.value(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.value(up)}.", good: true);
   }
+
+  /// 次の試合（決まっている物）
+  Offer? nextFixture(Fighter f) {
+    Offer? best;
+    for (final o in fixtures) {
+      if (o.fighterId == f.id && (best == null || o.week < best.week)) best = o;
+    }
+    return best;
+  }
+
+  // ---------- 特殊練習 ----------
+  /// 技を覚え始める
+  bool startLearning(Fighter f, Tech t) {
+    if (!f.canLearn(t)) return false;
+    if (f.learning != t) f.techProgress = 0;
+    f.learning = t;
+    note('${f.shortName}が「${t.ja}」の練習を始めた', '${f.shortName} started working on the ${t.en}');
+    return true;
+  }
+
+  /// 型を寄せ始める（null でやめる）
+  void setAim(Fighter f, Style? s) {
+    if (s != null && !f.canAim(s)) return;
+    if (f.aimStyle != s) f.styleProgress = 0;
+    f.aimStyle = s;
+  }
+
+  /// 合宿・出稽古に出られるか（お金・怪我・その間の試合）
+  bool canCamp(Fighter f, Camp c) =>
+      !f.away && !f.injured && gym.money >= c.cost && !fixtures.any((o) => o.fighterId == f.id && o.week <= week + c.weeks + 1);
+
+  bool startCamp(Fighter f, Camp c) {
+    if (!canCamp(f, c)) return false;
+    gym.money -= c.cost;
+    f.camp = c;
+    f.campWeeks = c.weeks;
+    note('${f.shortName}が${c.ja}に出た（${c.weeks}週・${yen(c.cost)}）', '${f.shortName} left for a ${c.en.toLowerCase()} (${c.weeks} wk, ${yen(c.cost)})');
+    return true;
+  }
+
+  void setCut(Fighter f, CutPlan p) => f.cutPlan = p;
+
+  /// 一度きりの練習：伸び悩みや大きな試合の前に、トレーナーが持ちかける
+  void _proposeWeek(void Function(String, String, {bool good, bool bad}) add) {
+    proposals.removeWhere((p) => p.expires < week);
+    for (final f in fighters) {
+      if (f.injured || f.away || week - f.lastProposal < 20 || proposals.any((p) => p.fighterId == f.id)) continue;
+      final next = nextFixture(f);
+      final stuck = f.stuckWeeks >= 6 && f.potential - f.overall > 1.2;
+      final bigFight = next != null && next.title != null && next.week - week <= 4;
+      if ((stuck || bigFight) && rng.chance(0.3)) {
+        final p = Proposal(f.id, rng.range(0, Proposal.kinds.length - 1), week + 2);
+        proposals.add(p);
+        f.lastProposal = week;
+        final who = trainerOf(f)?.fullName ?? tr('会長', 'You');
+        add('$who「${f.shortName}に${p.title}をやらせてみないか」', '$who: "How about ${p.title.toLowerCase()} for ${f.shortName}?"');
+      }
+    }
+  }
+
+  void acceptProposal(Proposal p) {
+    if (!proposals.remove(p)) return;
+    final f = fighter(p.fighterId);
+    if (f == null) return;
+    f.fatigue = (f.fatigue + 15).clamp(0, 100);
+    final skill = trainerOf(f)?.skill ?? 6;
+    if (rng.chance(0.5 + skill * 0.01)) {
+      final s = p.stat;
+      f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, 20.0);
+      f.stats[s] = (f.stats[s]! + 0.6).clamp(1.0, f.ceil[s]!);
+      f.boostWeeks = 6;
+      f.stuckWeeks = 0;
+      f.motivation = (f.motivation + 6).clamp(0, 100);
+      final sl = s.label(f.stance);
+      note('${p.title}が当たった！${f.shortName}が壁を越えた（$slが伸び、しばらく伸びやすい）', '${p.title} worked! ${f.shortName} broke through ($sl up, faster growth for a while)', good: true);
+    } else {
+      f.motivation = (f.motivation - 3).clamp(0, 100);
+      note('${p.title}は${f.shortName}には合わなかった', '${p.title} didn\'t click for ${f.shortName}', bad: true);
+    }
+  }
+
+  void declineProposal(Proposal p) => proposals.remove(p);
 
   void _ageWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     f.ageWeeks++;
@@ -457,6 +621,7 @@ class Game {
         'hall': hall.map((h) => h.toJson()).toList(),
         'scout': lastScout,
         'mode': mode.index, 'bg': bg.index, 'boss': boss,
+        'props': proposals.map((p) => p.toJson()).toList(),
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -479,6 +644,7 @@ class Game {
       mode: StartMode.values[((j['mode'] as int?) ?? 0).clamp(0, StartMode.values.length - 1)],
       bg: Background.values[((j['bg'] as int?) ?? 1).clamp(0, Background.values.length - 1)],
       boss: j['boss'] ?? '',
+      proposals: ((j['props'] as List?) ?? []).map((p) => Proposal.fromJson((p as Map).cast<String, dynamic>())).toList(),
     );
   }
 }
