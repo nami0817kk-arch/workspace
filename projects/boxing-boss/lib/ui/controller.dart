@@ -11,6 +11,7 @@ import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/persona.dart';
+import '../game/scout.dart';
 import '../game/training.dart';
 
 /// 画面とゲームの間に立つ。変えたら保存して画面に知らせる
@@ -145,10 +146,36 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
-  List<Prospect> scout(Scout s) {
-    final r = game.scout(s);
+  List<Candidate> visitPlace(Place p) {
+    final r = game.visitPlace(p);
     _changed();
     return r;
+  }
+
+  void watchCandidate(Candidate c) {
+    game.watch(c);
+    _changed();
+  }
+
+  bool persuade(Candidate c, Line l, Terms t) {
+    final ok = game.persuade(c, l, t);
+    _changed();
+    return ok;
+  }
+
+  void dropCandidate(Candidate c) {
+    game.dropCandidate(c);
+    _changed();
+  }
+
+  void keep(Leave l, {bool pay = false}) {
+    game.keep(l, pay: pay);
+    _changed();
+  }
+
+  void letGo(Leave l) {
+    game.letGo(l);
+    _changed();
   }
 
   void release(Fighter f) {

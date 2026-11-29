@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../game/career.dart';
-import '../game/game.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
 import 'controller.dart';
-import 'face.dart';
+import 'scout_screen.dart';
 import 'theme.dart';
 
 /// ジム：お金・設備・トレーナー・スカウト・設定
@@ -43,8 +42,15 @@ class GymScreen extends StatelessWidget {
           child: Text(tr('トレーナーを探す', 'Find a coach'), style: ts(13, w: FontWeight.w700, c: C.text)),
         ),
       ),
-      SectionTitle(tr('スカウト', 'Scouting'), trailing: Text(g.week - g.lastScout < 4 ? tr('次は${4 - (g.week - g.lastScout)}週後', 'Next in ${4 - (g.week - g.lastScout)} wk') : tr('行ける', 'Ready'), style: ts(11, c: C.faint))),
-      for (final s in Scout.values) _ScoutRow(ctl: ctl, s: s),
+      SectionTitle(tr('スカウト', 'Scouting')),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: FilledButton(
+          onPressed: () => openScout(context, ctl),
+          style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size.fromHeight(46)),
+          child: Text(tr('スカウトに行く（気になる子 ${g.scoutState.candidates.length}人）', 'Go scouting (${g.scoutState.candidates.length} on your list)'), style: ts(14, w: FontWeight.w700)),
+        ),
+      ),
       SectionTitle(tr('設定', 'Settings')),
       ListTile(
         title: Text(tr('言語', 'Language'), style: ts(14)),
@@ -184,58 +190,6 @@ class _TrainerRow extends StatelessWidget {
             icon: const Icon(Icons.person_remove_outlined, color: C.faint, size: 20),
           ),
       ]),
-    );
-  }
-}
-
-class _ScoutRow extends StatelessWidget {
-  const _ScoutRow({required this.ctl, required this.s});
-  final GameController ctl;
-  final Scout s;
-  @override
-  Widget build(BuildContext context) {
-    final can = ctl.game.canScout(s);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(s.label, style: ts(14, w: FontWeight.w700)),
-            Text(s.desc, style: ts(11, c: C.sub)),
-          ]),
-        ),
-        FilledButton(
-          onPressed: can
-              ? () {
-                  final found = ctl.scout(s);
-                  _showFound(context, found);
-                }
-              : null,
-          style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-          child: Text(yen(s.cost), style: ts(12, w: FontWeight.w700)),
-        ),
-      ]),
-    );
-  }
-
-  void _showFound(BuildContext context, List<Prospect> found) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: C.surface,
-        title: Text(tr('${found.length}人に声をかけた', 'Found ${found.length}'), style: ts(17, w: FontWeight.w700)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final p in found)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Face(seed: p.fighter.faceSeed, art: p.fighter.face, size: 40),
-              title: Text(p.fighter.fullName, style: ts(14, w: FontWeight.w700)),
-              subtitle: Text(tr('${p.fighter.age}歳・伸びしろ ${p.fighter.potentialText}', 'Age ${p.fighter.age} · potential ${p.fighter.potentialText}'), style: ts(12, c: C.sub)),
-            ),
-          Text(tr('ホームの「今週やること」で入門させるか決める（3週まで待ってくれる）。', 'Decide on the Home tab (they wait 3 weeks).'), style: ts(12, c: C.sub, h: 1.5)),
-        ]),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('閉じる', 'Close'), style: ts(14, w: FontWeight.w700, c: C.red)))],
-      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'names.dart';
 import 'persona.dart';
 import 'training.dart';
 import 'rng.dart';
+import 'scout.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -34,10 +35,11 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp }
+enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate }
 
 class Todo {
-  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.urgent = false});
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
+  final Leave? leave;
   final Proposal? proposal;
   final Offer? offer;
   final TodoKind kind;
@@ -59,8 +61,9 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState})
       : proposals = proposals ?? [],
+        scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
         log = log ?? [],
         world = world ?? {},
@@ -89,6 +92,7 @@ class Game {
   final Background bg; // 会長の経歴
   String boss; // 会長の名前（空なら「会長」）
   final List<Proposal> proposals; // トレーナーが持ちかけている一度きりの練習
+  final ScoutState scoutState; // スカウト・移籍まわり
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -245,6 +249,15 @@ class Game {
         out.add(Todo(TodoKind.mood, '${f.shortName}のやる気が落ちている。試合を組む', "${f.shortName}'s motivation is low. Book him a fight", fighterId: f.id));
       }
     }
+    for (final l in scoutState.leaves) {
+      final f = fighter(l.fighterId);
+      if (f == null) continue;
+      out.add(Todo(TodoKind.leave, l.poach ? '${rivals[2].nameJa}が${f.shortName}を引き抜きに来た（移籍金${yen(l.fee)}）' : '${f.shortName}が「ジムを移りたい」と言っている',
+          l.poach ? '${rivals[2].name} wants to buy ${f.shortName} (${yen(l.fee)})' : '${f.shortName} wants to leave the gym', fighterId: f.id, leave: l, urgent: true));
+    }
+    for (final c in scoutState.candidates.where((c) => c.bullied)) {
+      out.add(Todo(TodoKind.candidate, '入門したいという子が来ている：${c.f.fullName}（${c.f.age}歳）。スカウトの画面で口説ける', 'A kid wants to join: ${c.f.fullName} (${c.f.age}). Talk to him on the scouting screen', urgent: c.expires <= week));
+    }
     for (final p in proposals) {
       final f = fighter(p.fighterId);
       if (f == null) continue;
@@ -291,6 +304,7 @@ class Game {
     }
     careerWeek(add);
     _proposeWeek(add);
+    scoutWeek(add);
 
     // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
     final income = gym.feeIncome;
@@ -471,7 +485,7 @@ class Game {
     f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
     f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
-    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
@@ -622,6 +636,7 @@ class Game {
         'scout': lastScout,
         'mode': mode.index, 'bg': bg.index, 'boss': boss,
         'props': proposals.map((p) => p.toJson()).toList(),
+        'sc': scoutState.toJson(),
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -645,6 +660,7 @@ class Game {
       bg: Background.values[((j['bg'] as int?) ?? 1).clamp(0, Background.values.length - 1)],
       boss: j['boss'] ?? '',
       proposals: ((j['props'] as List?) ?? []).map((p) => Proposal.fromJson((p as Map).cast<String, dynamic>())).toList(),
+      scoutState: ScoutState.fromJson((j['sc'] as Map?)?.cast<String, dynamic>()),
     );
   }
 }

@@ -1,0 +1,513 @@
+import 'dart:math' as math;
+
+import 'career.dart';
+import 'fighter.dart';
+import 'game.dart';
+import 'gym.dart';
+import 'lang.dart';
+import 'persona.dart';
+import 'rng.dart';
+import 'stats.dart';
+import 'world.dart';
+
+/// スカウトの行き先（評判が上がると行ける先が増える）
+enum Place {
+  school('高校の大会', 'High School Tournament', 30000, 0, '若くて伸びしろがある。今の力は低い', 'Young with upside, raw for now'),
+  college('大学・アマの全国大会', 'National Amateur Championships', 80000, 10, '今の力がある。プロ入りを迷っている子も多い', 'Can already fight; many are unsure about turning pro'),
+  forces('自衛隊・社会人のアマ', 'Military & Company Teams', 60000, 15, '年は上だが体と根性がある。晩成が混じる', 'Older, tough and fit. Some late bloomers'),
+  crossover('他の格闘技から転向', 'Other Combat Sports', 60000, 20, 'キック・空手・柔道の経験者。能力に偏りがあり、変則型が出やすい', 'Kickboxers, karateka, judoka. Lopsided and often unorthodox'),
+  street('喧嘩の強い不良', 'Street Fighters', 15000, 0, '当たり外れが大きい。性格に難ありが多い', 'Boom or bust, often difficult'),
+  stalled('他のジムでくすぶる選手', 'Stalled Pros at Other Gyms', 100000, 30, '移籍金がかかる。伸び悩みの原因が分かれば化ける', 'Costs a transfer fee. Fix what held him back and he can take off'),
+  abroad('海外の合宿', 'Training Camps Abroad', 400000, 40, 'まれに大物。言葉の壁で、最初は信頼が上がりにくい', 'Rare gems. Language barrier slows trust at first');
+
+  const Place(this.ja, this.en, this.cost, this.rep, this.descJa, this.descEn);
+  final String ja, en, descJa, descEn;
+  final int cost; // 見に行く費用
+  final int rep; // 行けるようになる評判
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
+}
+
+/// その子の望み（通うと分かる）
+enum Wish {
+  money('お金', 'Money', '家族を楽にしたい。稼げるところへ行きたい', 'Wants to provide for his family'),
+  strong('強くなりたい', 'To get stronger', 'とにかく強くなりたい', 'Just wants to get better'),
+  local('地元', 'Home town', '地元を離れたくない', 'Doesn\'t want to leave home'),
+  fightSoon('すぐ試合がしたい', 'To fight soon', '早くリングに上がりたい', 'Wants to get in the ring now'),
+  champGym('王者のいるジム', 'A champion\'s gym', '王者と一緒に練習したい', 'Wants to train alongside a champion');
+
+  const Wish(this.ja, this.en, this.descJa, this.descEn);
+  final String ja, en, descJa, descEn;
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
+}
+
+/// 口説くときの会長の台詞（望みに刺さるほど気持ちが動く）
+class Line {
+  const Line(this.ja, this.en, this.wish);
+  final String ja, en;
+  final Wish? wish; // 刺さる望み（null はだれにも少し）
+  String get text => tr(ja, en);
+}
+
+const _lines = <Line>[
+  Line('ファイトマネーはきっちり払う。家族を楽にしてやれ', 'You\'ll be paid properly. Take care of your family', Wish.money),
+  Line('勝てば勝つほど稼げる。俺がでかい試合を取ってくる', 'The more you win, the more you earn. I\'ll land the big fights', Wish.money),
+  Line('お前なら世界まで行ける。俺が鍛える', 'You can go all the way. I\'ll make you', Wish.strong),
+  Line('毎日ミットを持つ。一番強くしてやる', 'I\'ll hold mitts for you every day. You\'ll be the best', Wish.strong),
+  Line('ここから通えばいい。地元の皆が応援してくれる', 'Train from home. The whole town will be behind you', Wish.local),
+  Line('この町から王者を出したいんだ', 'I want a champion from this town', Wish.local),
+  Line('3か月でデビューさせる。約束する', 'You\'ll debut within three months. I promise', Wish.fightSoon),
+  Line('すぐに試合を組む。待たせない', 'I\'ll book you right away. No waiting', Wish.fightSoon),
+  Line('うちには王者がいる。毎日同じリングで練習できる', 'We have a champion. You\'ll share his ring every day', Wish.champGym),
+  Line('うちの王者が、お前を見て「いい」と言っていた', 'Our champ watched you and said you\'ve got it', Wish.champGym),
+  Line('一緒にやろう。悪いようにはしない', 'Come with us. We\'ll do right by you', null),
+  Line('うちは小さいが、一人ひとりをちゃんと見る', 'We\'re small, but we look after every fighter', null),
+];
+
+/// 候補（見つけた子。通うほど分かることが増える）
+class Candidate {
+  Candidate({required this.f, required this.place, required this.wish, required this.expires, this.interest = 20, this.watched = 0, this.wishKnown = false, this.rival = -1, this.fee = 0, this.bullied = false});
+  final Fighter f;
+  final Place place;
+  final Wish wish;
+  int expires; // この週を過ぎると他へ行く
+  double interest; // 気持ち（0〜100）
+  int watched; // 通った回数
+  bool wishKnown;
+  int rival; // 狙っている宿敵のジム（-1 はなし）
+  final int fee; // 移籍金（くすぶる選手だけ）
+  final bool bullied; // いじめられっ子
+
+  Map<String, dynamic> toJson() => {
+        'f': f.toJson(), 'p': place.index, 'w': wish.index, 'x': expires, 'i': interest, 'n': watched, 'wk': wishKnown ? 1 : 0, 'r': rival, 'fee': fee, if (bullied) 'b': 1,
+      };
+  factory Candidate.fromJson(Map<String, dynamic> j) => Candidate(
+        f: Fighter.fromJson((j['f'] as Map).cast<String, dynamic>()),
+        place: Place.values[((j['p'] as int?) ?? 0).clamp(0, Place.values.length - 1)],
+        wish: Wish.values[((j['w'] as int?) ?? 0).clamp(0, Wish.values.length - 1)],
+        expires: j['x'] ?? 0,
+        interest: ((j['i'] as num?) ?? 20).toDouble(),
+        watched: j['n'] ?? 0,
+        wishKnown: j['wk'] == 1,
+        rival: j['r'] ?? -1,
+        fee: j['fee'] ?? 0,
+        bullied: j['b'] == 1,
+      );
+}
+
+/// 口説くときの条件
+class Terms {
+  const Terms({this.bonus = 0, this.dorm = false, this.debut = false, this.coach = false});
+  final int bonus; // 契約金
+  final bool dorm; // 寮（週2万円）
+  final bool debut; // 12週以内にデビューさせる約束
+  final bool coach; // 担当トレーナーを付ける約束
+  static const bonuses = [0, 300000, 1000000];
+}
+
+/// 宿敵に取られた子（相手のジムで育ち、数年後にリングで当たる）
+class LostKid {
+  LostKid(this.f, this.rival, this.week, {this.npcId = 0});
+  final Fighter f;
+  final int rival, week;
+  int npcId; // ランキングに入った後の番号（0 はまだ）
+  Map<String, dynamic> toJson() => {'f': f.toJson(), 'r': rival, 'w': week, 'n': npcId};
+  factory LostKid.fromJson(Map<String, dynamic> j) => LostKid(Fighter.fromJson((j['f'] as Map).cast<String, dynamic>()), j['r'] ?? 0, j['w'] ?? 0, npcId: j['n'] ?? 0);
+}
+
+/// 移籍の話（不満から言い出す・大手が引き抜きに来る）
+class Leave {
+  Leave(this.fighterId, this.poach, this.fee, this.expires);
+  final int fighterId, fee, expires;
+  final bool poach; // 大手の引き抜き
+  Map<String, dynamic> toJson() => {'f': fighterId, 'p': poach ? 1 : 0, 'fee': fee, 'x': expires};
+  factory Leave.fromJson(Map<String, dynamic> j) => Leave(j['f'] ?? 0, j['p'] == 1, j['fee'] ?? 0, j['x'] ?? 0);
+}
+
+/// スカウトまわりの状態（保存は Game の 'sc'）
+class ScoutState {
+  ScoutState({List<Candidate>? candidates, List<LostKid>? lost, List<Leave>? leaves, this.visits = 2, this.visitWeek = -1, this.lastBullied = -999, Map<int, int>? wishes, Map<int, double>? discontent, Map<int, int>? debutBy, Set<int>? bullied, Set<int>? foreign})
+      : candidates = candidates ?? [],
+        lost = lost ?? [],
+        leaves = leaves ?? [],
+        wishes = wishes ?? {},
+        discontent = discontent ?? {},
+        debutBy = debutBy ?? {},
+        bullied = bullied ?? {},
+        foreign = foreign ?? {};
+  final List<Candidate> candidates;
+  final List<LostKid> lost;
+  final List<Leave> leaves;
+  int visits; // 今週あと何回動けるか
+  int visitWeek;
+  int lastBullied;
+  final Map<int, int> wishes; // 所属選手の望み（Wish の番号）
+  final Map<int, double> discontent; // 所属選手の不満
+  final Map<int, int> debutBy; // デビューの約束の期限
+  final Set<int> bullied; // いじめられっ子だった選手
+  final Set<int> foreign; // 海外から来た選手（最初は信頼が上がりにくい）
+
+  static const perWeek = 2;
+
+  Map<String, dynamic> toJson() => {
+        'c': candidates.map((c) => c.toJson()).toList(),
+        'l': lost.map((l) => l.toJson()).toList(),
+        'lv': leaves.map((l) => l.toJson()).toList(),
+        'v': visits, 'vw': visitWeek, 'lb': lastBullied,
+        'wi': {for (final e in wishes.entries) '${e.key}': e.value},
+        'dc': {for (final e in discontent.entries) '${e.key}': e.value},
+        'db': {for (final e in debutBy.entries) '${e.key}': e.value},
+        'bu': bullied.toList(), 'fo': foreign.toList(),
+      };
+  factory ScoutState.fromJson(Map<String, dynamic>? j) {
+    if (j == null) return ScoutState();
+    Map<int, T> im<T>(dynamic m, T Function(dynamic) f) => {for (final e in ((m as Map?) ?? {}).entries) int.parse('${e.key}'): f(e.value)};
+    return ScoutState(
+      candidates: ((j['c'] as List?) ?? []).map((c) => Candidate.fromJson((c as Map).cast<String, dynamic>())).toList(),
+      lost: ((j['l'] as List?) ?? []).map((c) => LostKid.fromJson((c as Map).cast<String, dynamic>())).toList(),
+      leaves: ((j['lv'] as List?) ?? []).map((c) => Leave.fromJson((c as Map).cast<String, dynamic>())).toList(),
+      visits: j['v'] ?? perWeek,
+      visitWeek: j['vw'] ?? -1,
+      lastBullied: j['lb'] ?? -999,
+      wishes: im(j['wi'], (v) => v as int),
+      discontent: im(j['dc'], (v) => (v as num).toDouble()),
+      debutBy: im(j['db'], (v) => v as int),
+      bullied: ((j['bu'] as List?) ?? []).cast<int>().toSet(),
+      foreign: ((j['fo'] as List?) ?? []).cast<int>().toSet(),
+    );
+  }
+}
+
+extension ScoutWork on Game {
+  ScoutState get sc => scoutState;
+
+  /// 今週あと何回動けるか（見に行く・通う・口説く）
+  int get visitsLeft {
+    if (sc.visitWeek != week) {
+      sc.visitWeek = week;
+      sc.visits = ScoutState.perWeek + (bg == Background.salesman ? 1 : 0);
+    }
+    return sc.visits;
+  }
+
+  bool placeOpen(Place p) => gym.reputation >= p.rep;
+  bool canVisit(Place p) => placeOpen(p) && visitsLeft > 0 && gym.money >= p.cost;
+
+  /// 行き先を見に行く：2〜3人が見つかる（候補に並ぶ）
+  List<Candidate> visitPlace(Place p) {
+    if (!canVisit(p)) return [];
+    sc.visits--;
+    gym.money -= p.cost;
+    final out = <Candidate>[];
+    final n = p == Place.abroad || p == Place.stalled ? rng.range(1, 2) : rng.range(2, 3);
+    for (var i = 0; i < n; i++) {
+      out.add(_makeCandidate(p));
+    }
+    sc.candidates.addAll(out);
+    note('${p.ja}を見に行き、${out.length}人が目に留まった（${yen(p.cost)}）', 'Watched the ${p.en}: ${out.length} caught your eye (${yen(p.cost)})', good: true);
+    return out;
+  }
+
+  Candidate _makeCandidate(Place p) {
+    final r = rng;
+    final (age, level, talent) = switch (p) {
+      Place.school => (r.range(16, 18), 3.0 + r.next() * 2, 11 + r.next() * 6),
+      Place.college => (r.range(19, 22), 6.0 + r.next() * 2.5, 11 + r.next() * 5),
+      Place.forces => (r.range(22, 26), 6.0 + r.next() * 2, 11 + r.next() * 4),
+      Place.crossover => (r.range(19, 25), 4.0 + r.next() * 3, 10 + r.next() * 7),
+      Place.street => (r.range(17, 24), 3.0 + r.next() * 3, 7 + r.next() * 11),
+      Place.stalled => (r.range(21, 26), 7.0 + r.next() * 3, 12 + r.next() * 4),
+      Place.abroad => (r.range(18, 22), 5.5 + r.next() * 2, 14 + r.next() * 5.5),
+    };
+    final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent);
+    switch (p) {
+      case Place.street:
+        if (!f.traits.contains(Trait.cocky) && r.chance(0.5)) f.traits.add(Trait.cocky);
+      case Place.crossover:
+        if (r.chance(0.3)) f.style = Style.unorthodox;
+        // 偏り：得意な1つを大きく、苦手な1つを低く
+        final up = r.pick(Stat.values), down = r.pick(Stat.values);
+        f.stats[up] = (f.stats[up]! + 3).clamp(1.0, 18.0);
+        f.ceil[up] = math.max(f.ceil[up]!, f.stats[up]! + 2).clamp(1.0, 20.0);
+        f.stats[down] = (f.stats[down]! - 2).clamp(1.0, 18.0);
+      case Place.forces:
+        f.stats[Stat.stamina] = (f.stats[Stat.stamina]! + 2).clamp(1.0, 18.0);
+        f.stats[Stat.heart] = (f.stats[Stat.heart]! + 2).clamp(1.0, 18.0);
+      case Place.stalled:
+        f.wins = r.range(3, 9);
+        f.losses = r.range(1, 5);
+        f.kos = (f.wins * r.between(0.2, 0.6)).round();
+        f.license = License.b;
+        f.motivation = r.between(20, 35); // くすぶっている
+        f.potSeen = 0.4;
+      case Place.school || Place.college || Place.abroad:
+        break;
+    }
+    if (p == Place.college) f.potSeen = 0.3;
+    assignFace(f, region: p == Place.abroad ? (r.chance(0.5) ? 'as' : 'wd') : 'jp');
+    // 有望な子ほど宿敵も狙う
+    final rv = f.potential > 14.5 && r.chance(0.55) ? (p == Place.abroad ? r.range(1, 2) : 0) : -1;
+    return Candidate(
+      f: f, place: p, wish: Wish.values[r.range(0, Wish.values.length - 1)], expires: week + 8, rival: rv,
+      fee: p == Place.stalled ? ((r.between(5, 15) * 100000) / 10000).round() * 10000 : 0,
+      interest: r.between(10, 30),
+    );
+  }
+
+  /// 通う：伸びしろの幅が狭まり、性格・望み・伸びる時期が見えてくる
+  static const watchCost = 10000;
+  bool watch(Candidate c) {
+    if (visitsLeft <= 0 || gym.money < watchCost || !sc.candidates.contains(c)) return false;
+    sc.visits--;
+    gym.money -= watchCost;
+    c.watched++;
+    c.interest = math.min(100, c.interest + 4);
+    final f = c.f;
+    f.potSeen = math.min(1, f.potSeen + 0.25);
+    if (!c.wishKnown) c.wishKnown = true;
+    if (rng.chance(0.6)) f.revealTrait(rng);
+    if (c.watched >= 3) f.growthSeen = true;
+    c.expires = math.max(c.expires, week + 3);
+    return true;
+  }
+
+  /// その子に見せる台詞3つ（刺さる物を1つ必ず混ぜる）
+  List<Line> linesFor(Candidate c) {
+    final r = Rng(c.f.id * 131 + week);
+    final hit = _lines.where((l) => l.wish == c.wish).toList();
+    final rest = _lines.where((l) => l.wish != c.wish).toList();
+    final out = <Line>[r.pick(hit)];
+    while (out.length < 3) {
+      final l = r.pick(rest);
+      if (!out.contains(l)) out.add(l);
+    }
+    // 並びを混ぜる
+    final i = r.range(0, 2);
+    final first = out.removeAt(0);
+    out.insert(i, first);
+    return out;
+  }
+
+  /// 条件の値打ち（望みに合う条件ほど効く）
+  double termsValue(Candidate c, Terms t) {
+    var v = t.bonus / 30000.0 * (c.wish == Wish.money ? 1.6 : 0.7);
+    if (t.dorm) v += c.wish == Wish.local ? 2 : 6;
+    if (t.debut) v += c.wish == Wish.fightSoon ? 16 : 5;
+    if (t.coach) v += c.wish == Wish.strong ? 14 : 5;
+    if (c.wish == Wish.champGym && fighters.any((f) => f.belts.isNotEmpty)) v += 18;
+    return v;
+  }
+
+  int termsCost(Candidate c, Terms t) => t.bonus + c.fee;
+
+  bool canPersuade(Candidate c, Terms t) => visitsLeft > 0 && !slotsFull && gym.money >= termsCost(c, t) && sc.candidates.contains(c);
+
+  /// 口説く。成功すると入門する。宿敵が狙っていると相手の条件と比べられる
+  bool persuade(Candidate c, Line line, Terms t) {
+    if (!canPersuade(c, t)) return false;
+    sc.visits--;
+    final f = c.f;
+    var hit = line.wish == null ? 8.0 : line.wish == c.wish ? 30.0 : -5.0;
+    if (line.wish == Wish.strong && f.has(Trait.cocky)) hit += 8;
+    if (f.has(Trait.coachable)) hit += 4;
+    c.interest = (c.interest + hit).clamp(0, 100);
+    final score = c.interest + termsValue(c, t) + gym.reputation / 4 + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0);
+    final ok = score >= 70 + rng.next() * 25;
+    if (!ok) {
+      c.interest = math.max(0, c.interest - 6);
+      note('${f.fullName}は「もう少し考えさせてください」と言った', '${f.fullName}: "Let me think about it a little longer"');
+      return false;
+    }
+    gym.money -= termsCost(c, t);
+    sc.candidates.remove(c);
+    fighters.add(f);
+    if (gym.trainers.isNotEmpty) {
+      final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;
+      tr0.fighters.add(f.id);
+    }
+    f.motivation = math.min(100, f.motivation + 10);
+    f.trust = math.min(100, f.trust + (line.wish == c.wish ? 10 : 3));
+    sc.wishes[f.id] = c.wish.index;
+    if (t.debut) sc.debutBy[f.id] = week + 12;
+    if (t.dorm) gym.dorm.add(f.id);
+    if (c.place == Place.abroad) sc.foreign.add(f.id);
+    if (c.bullied) sc.bullied.add(f.id);
+    assignMentors();
+    note('${f.fullName}が入門した！（${c.place.ja}から）', '${f.fullName} signed with you! (from the ${c.place.en})', good: true);
+    return true;
+  }
+
+  void dropCandidate(Candidate c) => sc.candidates.remove(c);
+
+  /// 毎週：候補の期限・宿敵の横取り・取られた子の成長・いじめられっ子・不満と移籍
+  void scoutWeek(void Function(String, String, {bool good, bool bad}) add) {
+    // 候補：期限切れと宿敵の横取り
+    sc.candidates.removeWhere((c) {
+      if (c.rival >= 0 && rng.chance(0.07)) {
+        final rv = rivals[c.rival];
+        sc.lost.add(LostKid(c.f, c.rival, week));
+        add('${c.f.fullName}は${rv.nameJa}に取られた。${rv.bossJa}会長が笑っている', '${rv.boss} of ${rv.name} signed ${c.f.fullName}', bad: true);
+        return true;
+      }
+      if (c.expires < week) {
+        if (c.rival >= 0) sc.lost.add(LostKid(c.f, c.rival, week));
+        add('${c.f.fullName}は${c.rival >= 0 ? rivals[c.rival].nameJa : '別のジム'}へ行った', '${c.f.fullName} went to ${c.rival >= 0 ? rivals[c.rival].name : 'another gym'}');
+        return true;
+      }
+      return false;
+    });
+    _growLost(add);
+    _bulliedWalkIn(add);
+    _discontentWeek(add);
+  }
+
+  /// 宿敵に取られた子は相手のジムで育ち、日本のランキングに上がってくる
+  void _growLost(void Function(String, String, {bool good, bool bad}) add) {
+    for (final k in sc.lost) {
+      final f = k.f;
+      for (final s in Stat.values) {
+        final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
+        f.stats[s] = (f.stats[s]! + 0.32 * room * f.growth.rate(f.age)).clamp(1.0, 20.0);
+      }
+      f.ageWeeks++;
+      if (f.ageWeeks >= 52) {
+        f.ageWeeks = 0;
+        f.age++;
+      }
+      final cls = naturalClassFor(f.walkKg);
+      if (k.npcId == 0 && f.overall >= tierFloor(Tier.japan) + 0.5) {
+        final w = worldOf(cls);
+        final n = Npc(id: nextId++, seed: f.faceSeed + 7, cls: cls, region: 'jp', rating: f.overall, age: f.age, wins: rng.range(8, 14), losses: rng.range(0, 2), rival: k.rival)
+          ..fixedName = f.name
+          ..fixedFace = f.face;
+        n.kos = (n.wins * 0.6).round();
+        w.ranked[Tier.japan]!.add(n);
+        k.npcId = n.id;
+        add('かつて取り合った${f.fullName}が、${rivals[k.rival].nameJa}で日本ランキングに入ってきた', '${f.fullName}, the one ${rivals[k.rival].name} took from you, is now ranked in Japan', bad: true);
+      } else if (k.npcId != 0) {
+        final n = npcById(cls, k.npcId);
+        if (n != null) n.rating = math.max(n.rating, f.overall);
+      }
+    }
+  }
+
+  /// いじめられっ子の飛び込み（数年に一度）
+  void _bulliedWalkIn(void Function(String, String, {bool good, bool bad}) add) {
+    if (week - sc.lastBullied < 104 || !rng.chance(0.012)) return;
+    sc.lastBullied = week;
+    final f = Fighter.create(rng, nextId++, age: rng.range(16, 18), level: 2.2, talent: 15.5 + rng.next() * 1.8);
+    f.ceil[Stat.heart] = math.min(20, f.ceil[Stat.heart]! + 3);
+    f.traits
+      ..clear()
+      ..add(Trait.coachable);
+    f.trust = 50;
+    f.walkKg = math.max(48, f.walkKg - 3);
+    f.cls = naturalClassFor(f.walkKg);
+    assignFace(f);
+    sc.candidates.add(Candidate(f: f, place: Place.street, wish: Wish.strong, expires: week + 4, interest: 75, wishKnown: true, bullied: true));
+    add('細い高校生がジムの戸を叩いた。「強くなりたいんです」。学校でいじめられているらしい', 'A skinny high-schooler knocks on the door. "I want to get stronger." He is being bullied at school', good: true);
+  }
+
+  /// 不満がたまると移籍を言い出す。王者には大手の引き抜きが来る
+  void _discontentWeek(void Function(String, String, {bool good, bool bad}) add) {
+    sc.leaves.removeWhere((l) => l.expires < week && _leaveNow(l, add));
+    for (final f in fighters) {
+      var d = sc.discontent[f.id] ?? 0;
+      if (f.motivation < 30) d += 1.5;
+      final by = sc.debutBy[f.id];
+      if (by != null && f.wins + f.losses + f.draws == 0 && week > by) {
+        d += 25;
+        sc.debutBy.remove(f.id);
+        add('${f.shortName}は「デビューさせると言ったじゃないですか」と怒っている', '${f.shortName}: "You promised me a debut!"', bad: true);
+      } else if (by != null && f.wins + f.losses + f.draws > 0) {
+        sc.debutBy.remove(f.id);
+      }
+      final wish = sc.wishes[f.id];
+      if (wish == Wish.champGym.index && !fighters.any((o) => o.belts.isNotEmpty)) d += 0.15;
+      d = math.max(0, d - 0.5);
+      sc.discontent[f.id] = d;
+      if (sc.leaves.any((l) => l.fighterId == f.id)) continue;
+      if (d >= 70) {
+        sc.leaves.add(Leave(f.id, false, 1000000, week + 2));
+        add('${f.shortName}が「ジムを移りたい」と言い出した', '${f.shortName} says he wants to leave the gym', bad: true);
+      } else if (beltsOf(f).any((t) => t != Tier.japan) && rng.chance(0.008)) {
+        final world = beltsOf(f).contains(Tier.world);
+        sc.leaves.add(Leave(f.id, true, world ? 30000000 : 8000000, week + 2));
+        add('${rivals[2].nameJa}が${f.shortName}の引き抜きに来た。移籍金は${yen(world ? 30000000 : 8000000)}', '${rivals[2].name} wants to buy ${f.shortName} for ${yen(world ? 30000000 : 8000000)}', bad: true);
+      }
+    }
+  }
+
+  /// 期限が来た移籍の話：返事をしなければ出ていく
+  bool _leaveNow(Leave l, void Function(String, String, {bool good, bool bad}) add) {
+    final f = fighter(l.fighterId);
+    if (f == null) return true;
+    gym.money += l.fee;
+    release(f);
+    add('${f.shortName}はジムを出ていった（移籍金${yen(l.fee)}）', '${f.shortName} left the gym (fee ${yen(l.fee)})', bad: true);
+    return true;
+  }
+
+  /// 引き留める話し合い（信頼が高いほど残る）。お金を積めば確実（不満なら100万、引き抜きなら移籍金の1割）
+  bool keep(Leave l, {bool pay = false}) {
+    if (!sc.leaves.remove(l)) return false;
+    final f = fighter(l.fighterId);
+    if (f == null) return false;
+    final cost = l.poach ? l.fee ~/ 10 : 1000000;
+    if (pay && gym.money >= cost) {
+      gym.money -= cost;
+    } else if (!rng.chance(0.35 + f.trust / 200)) {
+      gym.money += l.fee;
+      release(f);
+      note('引き留めたが、${f.shortName}の気持ちは変わらなかった（移籍金${yen(l.fee)}）', '${f.shortName} would not be talked round and left (fee ${yen(l.fee)})', bad: true);
+      return false;
+    }
+    sc.discontent[f.id] = 20;
+    f.motivation = math.min(100, f.motivation + 10);
+    f.trust = math.min(100, f.trust + 5);
+    note('${f.shortName}は残ることになった', '${f.shortName} is staying', good: true);
+    return true;
+  }
+
+  /// 出す（移籍金を受け取る）
+  void letGo(Leave l) {
+    if (!sc.leaves.remove(l)) return;
+    final f = fighter(l.fighterId);
+    if (f == null) return;
+    gym.money += l.fee;
+    release(f);
+    note('${f.shortName}を送り出した（移籍金${yen(l.fee)}）', 'You let ${f.shortName} go (fee ${yen(l.fee)})');
+  }
+
+  /// 試合の後：いじめられっ子の物語・不満の上下
+  void scoutAfterFight(Fighter f, int res, bool title) {
+    sc.discontent[f.id] = math.max(0, (sc.discontent[f.id] ?? 0) - (res == 1 ? 5 : 0) - (title && res == 1 ? 20 : 0));
+    if (!sc.bullied.contains(f.id) || res != 1) return;
+    if (f.wins == 1) {
+      note('${f.shortName}の初勝利。リングの上で泣いていた。あの日、戸を叩いた少年だ', "${f.shortName}'s first win. He cried in the ring — the boy who knocked on your door", good: true);
+    } else if (f.wins == 8) {
+      note('客席に、昔${f.shortName}をいじめていた同級生がいた。目が合うと、うつむいて帰っていった', "One of the kids who used to bully ${f.shortName} was in the crowd. He looked away and left", good: true);
+    } else if (title) {
+      note('いじめられっ子だった${f.shortName}が、王者になった', '${f.shortName}, once the bullied kid, is a champion now', good: true);
+    }
+  }
+}
+
+/// 海外から来た選手は最初の1年、信頼が上がりにくい
+double trustRate(Game g, Fighter f) => g.scoutState.foreign.contains(f.id) && f.wins + f.losses < 6 ? 0.6 : 1.0;
+
+/// 見えている伸びしろ（候補の一覧用）
+String candidateLine(Candidate c) {
+  final f = c.f;
+  final traits = [for (final t in f.traits) if (f.traitsKnown.contains(t)) t.label];
+  return [
+    tr('${f.age}歳', 'Age ${f.age}'),
+    weightClasses[f.cls].label,
+    f.style.label,
+    if (traits.isNotEmpty) traits.join(tr('・', ', ')),
+  ].join(tr('・', ' · '));
+}
+
+/// いじめられっ子の候補に付ける一言
+String bulliedNote(Candidate c) => c.bullied ? tr('学校でいじめられているらしい', 'Bullied at school') : '';
