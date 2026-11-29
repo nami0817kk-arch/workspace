@@ -355,6 +355,73 @@ class Game {
   void setMenu(Fighter f, int day, Train t) {
     if (day < 0 || day >= 6) return;
     f.menu[day] = t;
+    f.plan = TrainPlan.manual; // 手で直したら、自分で組む献立になる
+  }
+
+  /// 献立の方針を選ぶ（自分で組む以外は、その場でトレーナーが組み直す）
+  void setPlan(Fighter f, TrainPlan p) {
+    f.plan = p;
+    if (p != TrainPlan.manual) f.menu.setAll(0, autoMenu(f));
+  }
+
+  /// 方針から、担当トレーナーが今週の献立を組む。
+  /// 伸びしろの大きい能力の強化を2つ混ぜ、技・型・疲れ・次の試合に合わせて入れ替える
+  List<Train> autoMenu(Fighter f) {
+    final next = nextFixture(f);
+    final weeksTo = next == null ? 99 : next.week - week;
+    // 試合の週は軽く整える
+    if (weeksTo <= 1) return [Train.mass, Train.shadow, Train.video, Train.rest, Train.mass, Train.rest];
+    final m = <Train?>[
+      ...switch (f.plan) {
+        TrainPlan.attack => [Train.mitt, Train.bag, null, Train.road, null, Train.rest],
+        TrainPlan.defense => [Train.defense, Train.spar, null, Train.mass, null, Train.rest],
+        TrainPlan.body => [Train.road, Train.weights, null, Train.core, null, Train.rest],
+        _ => [Train.mitt, Train.spar, null, Train.road, null, Train.rest],
+      }
+    ];
+    final groups = switch (f.plan) {
+      TrainPlan.attack => {StatGroup.attack},
+      TrainPlan.defense => {StatGroup.defense, StatGroup.mind},
+      TrainPlan.body => {StatGroup.body},
+      _ => StatGroup.values.toSet(),
+    };
+    final room = [for (final s in Stat.values) if (groups.contains(s.group)) s]..sort((a, b) => (f.ceil[b]! - f.stats[b]!).compareTo(f.ceil[a]! - f.stats[a]!));
+    m[2] = Train.drillFor(room[0]);
+    m[4] = Train.drillFor(room.length > 1 ? room[1] : room[0]);
+    if (f.learning != null) m[4] = Train.tech;
+    if (f.aimStyle != null) m[3] = Train.shadow;
+    // 試合の3週前からは、怪我の恐れのある練習を外して相手を研究する
+    if (weeksTo <= 3) {
+      for (var i = 0; i < 6; i++) {
+        if (m[i] == Train.spar) m[i] = Train.mass;
+        if (m[i] == Train.core) m[i] = Train.shadow;
+      }
+      if (next != null && !next.known) m[3] = Train.video;
+    }
+    // 疲れていれば休みを増やす
+    if (f.fatigue > 55) m[3] = Train.rest;
+    if (f.fatigue > 75) m[1] = Train.rest;
+    return [for (final t in m) t ?? Train.rest];
+  }
+
+  /// 伸びを記録する（この4週と今月）
+  void _logGain(Fighter f, Map<Stat, double> gain) {
+    f.gainLog.insert(0, Map.of(gain));
+    if (f.gainLog.length > 4) f.gainLog.removeRange(4, f.gainLog.length);
+    gain.forEach((s, v) => f.monthGain[s] = (f.monthGain[s] ?? 0) + v);
+  }
+
+  /// 月の終わりに、選手ごとの今月の伸びをまとめて知らせる（よく伸びた3つ）
+  void _monthReport(void Function(String, String, {bool good, bool bad}) add) {
+    for (final f in fighters) {
+      final top = f.monthGain.entries.where((e) => e.value >= 0.05).toList()..sort((a, b) => b.value.compareTo(a.value));
+      if (top.isNotEmpty) {
+        final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${e.value.toStringAsFixed(1)}').join('・');
+        final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${e.value.toStringAsFixed(1)}').join(', ');
+        add('${f.shortName}の今月の伸び：$ja', "${f.shortName}'s gains this month: $en", good: true);
+      }
+      f.monthGain = {};
+    }
   }
 
   // ---------- 1週進める ----------
@@ -373,6 +440,7 @@ class Game {
       _ageWeek(f, add);
       _mindWeek(f, add);
     }
+    if (week % 4 == 3) _monthReport(add);
     careerWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
@@ -450,6 +518,7 @@ class Game {
       f.fatigue = (f.fatigue - 30).clamp(0, 100);
       f.lastGain = {};
       f.lastUp = [];
+      _logGain(f, {});
       if (f.restWeeks == 0) add('${f.shortName}の休養が明け、練習に戻った', '${f.shortName} is back in training after his rest', good: true);
       return;
     }
@@ -460,6 +529,7 @@ class Game {
       if (f.injuryWeeks == 0) add('${f.shortName}の${f.injuryJa}が治った。', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed.", good: true);
       f.lastGain = {};
       f.lastUp = [];
+      _logGain(f, {});
       return;
     }
     final trainer = trainerOf(f);
@@ -495,7 +565,7 @@ class Game {
         return;
       }
       final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
-      var g = 0.07 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
+      var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
       if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
       f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
       gain[s] = (gain[s] ?? 0) + g;
@@ -519,6 +589,8 @@ class Game {
         f.motivation = (f.motivation + 8).clamp(0, 100);
       }
     } else {
+      // 方針を選んでいれば、担当トレーナーが今週の献立を組む
+      if (f.plan != TrainPlan.manual) f.menu.setAll(0, autoMenu(f));
       for (final t in f.menu) {
         if (t == Train.rest) {
           f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
@@ -531,13 +603,16 @@ class Game {
           Train.bag || Train.mitt || Train.defense || Train.tech => gym.level(Facility.bags),
           Train.road || Train.weights || Train.core => gym.level(Facility.weights),
           Train.shadow || Train.video || Train.rest => 0,
+          _ => gym.level(Facility.bags), // 強化
         };
         final specUp = switch (trainer?.spec) {
           Spec.mitt => t == Train.mitt || t == Train.bag,
           Spec.defense => t == Train.defense || t == Train.spar || t == Train.mass,
           Spec.body => t == Train.road || t == Train.weights || t == Train.core,
           _ => false,
-        };
+        } ||
+            // 強化：担当トレーナーの得意なまとまりなら、さらに伸びる
+            (t.isDrill && trainer != null && trainer.focus == t.drillStat!.group);
         final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
         t.effects.forEach((s, w) => grow(s, w, extra));
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
@@ -596,6 +671,7 @@ class Game {
     final backPain = f.parts[Part.back]! / 10;
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
+    _logGain(f, gain);
     f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
     f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);

@@ -90,6 +90,11 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  void setPlan(Fighter f, TrainPlan p) {
+    game.setPlan(f, p);
+    _changed();
+  }
+
   void setAllMenu(Fighter f, List<Train> menu) {
     for (var i = 0; i < 6; i++) {
       game.setMenu(f, i, menu[i]);
