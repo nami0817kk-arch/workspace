@@ -519,6 +519,18 @@ extension Career on Game {
     legacyAfterFight(f, o, res, wonTitle, wonTitle && o.title!.world && beltsOf(f).where((b) => b.world).length >= 2);
     f.potSeen = math.min(1, f.potSeen + 0.12);
     if (res == -1 && f.has(Trait.hatesLosing)) f.boostWeeks = 6;
+    // 試合の後の気持ち：勝てば乗る（KO・王座は長く）、負ければ落ち込む（性格で変わる）
+    final big = r.method == Method.ko || r.method == Method.tko || (o.title != null && res == 1);
+    f.moodWeeks = res == 1
+        ? (big ? 6 : 3)
+        : res == -1
+            ? (f.has(Trait.hatesLosing) ? 0 : f.has(Trait.moody) ? -7 : -4) - (r.method == Method.ko ? 1 : 0)
+            : 0;
+    f.lastResult = res;
+    f.talked = false;
+    f.restChoice = 0;
+    f.restWay = RestWay.full;
+    f.restPerks = 0;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
     history.add(rec);
     if (history.length > 300) history.removeAt(0);
