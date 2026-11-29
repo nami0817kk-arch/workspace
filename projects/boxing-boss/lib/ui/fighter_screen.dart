@@ -12,6 +12,7 @@ import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'injury_sheet.dart';
+import 'rest_box.dart';
 import 'theme.dart';
 
 void openFighter(BuildContext context, GameController ctl, int id) {
@@ -58,6 +59,8 @@ class FighterScreen extends StatelessWidget {
                     tab([
                       _FightPlan(ctl: ctl, f: f),
                       _Condition(ctl: ctl, g: ctl.game, f: f),
+                      if (f.resting || !f.talked || f.moodWeeks != 0)
+                        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: RestBox(ctl: ctl, f: f)),
                       SectionTitle(tr('戦い方の型', 'Fighting style')),
                       _StyleBox(ctl: ctl, f: f),
                     ]),

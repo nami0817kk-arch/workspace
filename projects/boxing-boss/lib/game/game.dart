@@ -408,6 +408,81 @@ class Game {
     }
   }
 
+  /// 休む期間を選ぶ（0 医師のすすめ・−1 短く（1週早く戻る）・1 長く（2週延ばす））
+  void setRestChoice(Fighter f, int c) {
+    if (!f.resting && c <= f.restChoice) return;
+    int extra(int x) => x < 0 ? -1 : x > 0 ? 2 : 0;
+    f.restWeeks = math.max(0, f.restWeeks + extra(c) - extra(f.restChoice));
+    f.restChoice = c;
+  }
+
+  /// 休む間の過ごし方を選ぶ（労うはその場で2万円、取材は勝った後だけ）
+  bool setRestWay(Fighter f, RestWay w) {
+    if (!f.resting) return false;
+    if (w == RestWay.media && f.lastResult != 1) return false;
+    if (w == RestWay.treat && f.restPerks & 1 == 0) {
+      if (gym.money < 20000) return false;
+      gym.money -= 20000;
+      f.restPerks |= 1;
+      f.trust = (f.trust + 6).clamp(0, 100);
+      f.motivation = (f.motivation + 8).clamp(0, 100);
+      if (f.moodWeeks < 0) f.moodWeeks = (f.moodWeeks / 2).ceil();
+      note('${f.shortName}を食事に連れていった。少し表情が明るくなった', 'You took ${f.shortName} out to eat. He looks brighter', good: true);
+    }
+    if (w == RestWay.media && f.restPerks & 2 == 0) {
+      f.restPerks |= 2;
+      gym.reputation = math.min(100, gym.reputation + 1.5);
+      note('${f.shortName}が取材とファンの集まりに出た。ジムの評判が上がった', '${f.shortName} did media and met fans. The gym\'s name is spreading', good: true);
+    }
+    f.restWay = w;
+    return true;
+  }
+
+  /// 試合の後の一言：性格・信頼・勝ち負けで効き目が変わる。返すのは選手の様子（日本語・英語）
+  List<String> afterWord(Fighter f, AfterWord w) {
+    if (f.talked) return ['', ''];
+    f.talked = true;
+    final n = f.shortName;
+    final lost = f.lastResult == -1;
+    switch (w) {
+      case AfterWord.praise:
+        if (lost && (f.has(Trait.coachable) || f.trust >= 60)) {
+          f.moodWeeks = (f.moodWeeks / 2).ceil();
+          f.trust = (f.trust + 3).clamp(0, 100);
+          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
+        }
+        if (!lost) {
+          f.moodWeeks += 1;
+          f.trust = (f.trust + 2).clamp(0, 100);
+          return ['$nはうれしそうに笑った', '$n grins'];
+        }
+        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but the loss still stings'];
+      case AfterWord.scold:
+        if (lost && (f.has(Trait.hatesLosing) || (f.has(Trait.cocky) && f.trust >= 50))) {
+          f.moodWeeks = 0;
+          f.boostWeeks = math.max(f.boostWeeks, 4);
+          return ['$nの目に火がついた。「次は勝ちます」', 'Something lights up in $n\'s eyes. "I\'ll win the next one"'];
+        }
+        if (f.has(Trait.bigStageNerves) || f.has(Trait.moody) || f.trust < 40) {
+          f.moodWeeks = math.min(f.moodWeeks, 0) - 2;
+          f.trust = (f.trust - 3).clamp(0, 100);
+          return ['$nはうつむいて、黙り込んでしまった', '$n hangs his head and goes quiet'];
+        }
+        if (!lost && f.has(Trait.cocky)) {
+          f.moodWeeks += 1;
+          return ['$nは気を引き締めた', '$n takes it to heart and stays humble'];
+        }
+        f.trust = (f.trust - 1).clamp(0, 100);
+        return ['$nは「はい」とだけ答えた', '$n just says "Yes, boss"'];
+      case AfterWord.leave:
+        if (lost && f.has(Trait.moody)) {
+          f.moodWeeks = math.min(0, f.moodWeeks + 2);
+          return ['一人の時間で、$nは気持ちを整えたようだ', 'Some time alone helps $n settle'];
+        }
+        return ['$nは静かに帰っていった', '$n heads home quietly'];
+    }
+  }
+
   /// 張りがある選手を、今週は軽めにして休ませる
   void ease(Fighter f) {
     if (f.strained) f.easeWeeks = 1;
@@ -463,6 +538,48 @@ class Game {
     if (f.fatigue > 55) m[3] = Train.rest;
     if (f.fatigue > 75) m[1] = Train.rest;
     return [for (final t in m) t ?? Train.rest];
+  }
+
+  /// 休養の1週：過ごし方の効き目。休養が明けるとき、短く・長くの効き目
+  void _restWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    void up(Stat s, double v) => f.stats[s] = math.min(f.ceil[s]!, f.stats[s]! + v * f.ageGrowth);
+    switch (f.restWay) {
+      case RestWay.light:
+        up(Stat.speed, 0.03);
+        up(Stat.stamina, 0.04);
+        up(Stat.foot, 0.03);
+      case RestWay.film:
+        up(Stat.read, 0.05);
+        final next = nextFixture(f);
+        if (next != null && !next.known && rng.chance(0.25)) {
+          next.known = true;
+          add('試合を見返していて、${next.opp.fullName}の弱みに気づいた：${next.weak.ja}', 'Reviewing tape, you spotted ${next.opp.fullName}\'s weakness: ${next.weak.en}', good: true);
+        }
+      default:
+        for (final p in Part.values) {
+          if (p != Part.eye) f.parts[p] = math.max(0, f.parts[p]! - 0.4);
+        }
+    }
+    if (f.restWeeks > 0) return;
+    if (f.restChoice < 0) {
+      f.fatigue = math.min(100, f.fatigue + 8);
+      f.wear = math.min(100, f.wear + 0.4);
+      if (!f.injured && rng.chance(0.4)) {
+        f.strainJa = '体の張り';
+        f.strainEn = 'general stiffness';
+        f.strainWeeks = 1;
+        add('${f.shortName}は早めに戻ったが、体の張りが残っている', '${f.shortName} is back early, but still stiff', bad: true);
+      }
+    } else if (f.restChoice > 0) {
+      f.motivation = (f.motivation + 4).clamp(0, 100);
+      f.trust = (f.trust + 2).clamp(0, 100);
+      for (final p in Part.values) {
+        if (p != Part.eye) f.parts[p] = math.max(0, f.parts[p]! - 1);
+      }
+    }
+    f.restChoice = 0;
+    f.restWay = RestWay.full;
+    add('${f.shortName}の休養が明け、練習に戻った', '${f.shortName} is back in training after his rest', good: true);
   }
 
   /// 怪我が1週ぶん治る（体のケアが得意なトレーナーは早い）。治ったとき、重い怪我を安静で治すと傷みが残る
@@ -550,6 +667,7 @@ class Game {
         add('${f.shortName}の治し方が決まらないので、安静にした', 'No treatment chosen for ${f.shortName}, so he rests', bad: true);
       }
       _trainWeek(f, add);
+      if (f.moodWeeks != 0) f.moodWeeks += f.moodWeeks > 0 ? -1 : 1;
       _ageWeek(f, add);
       _mindWeek(f, add);
     }
@@ -628,12 +746,12 @@ class Game {
     if (f.resting) {
       // 試合の後の休養：練習はせず、疲れが大きく抜ける
       f.restWeeks--;
-      f.fatigue = (f.fatigue - 30).clamp(0, 100);
+      f.fatigue = (f.fatigue - (f.restWay == RestWay.light ? 18 : 30)).clamp(0, 100);
       if (f.injured) _heal(f, add);
+      _restWeek(f, add);
       f.lastGain = {};
       f.lastUp = [];
       _logGain(f, {});
-      if (f.restWeeks == 0) add('${f.shortName}の休養が明け、練習に戻った', '${f.shortName} is back in training after his rest', good: true);
       return;
     }
     if (f.sidelined) {
@@ -656,7 +774,7 @@ class Game {
     }
     final trainer = trainerOf(f);
     final moody = f.has(Trait.moody) ? rng.between(0.6, 1.4) : 1.0;
-    var mult = (pushing ? 0.8 : 1.0) * f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
+    var mult = (f.moodWeeks > 0 ? 1.12 : f.moodWeeks < 0 ? 0.85 : 1.0) * (pushing ? 0.8 : 1.0) * f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
     if (bg == Background.exTrainer) mult *= 1.08;

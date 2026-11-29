@@ -109,6 +109,31 @@ enum Train {
       };
 }
 
+/// 試合の後の休む間の過ごし方
+enum RestWay {
+  full('完全休養', 'Full rest', '疲れと傷みが一番抜ける', 'Best for fatigue and wear'),
+  light('軽い練習', 'Light work', 'シャドーと走り込み。少し伸びるが、疲れの抜けは減る', 'Shadowboxing and runs. A little growth, slower recovery'),
+  film('試合を見返す', 'Review the tape', '読みが少し伸びる。次の相手の弱みも見つけやすい', 'A little ring IQ, and a chance to spot the next opponent\'s weakness'),
+  treat('労う', 'Treat him', '食事に連れていく（2万円）。信頼とやる気が上がる', 'Take him out to eat (¥20k). Trust and motivation go up'),
+  media('取材とファン', 'Media and fans', '勝ったときだけ。評判が上がり、スポンサーの話が来やすい', 'After a win only. Reputation up, sponsors take notice');
+
+  const RestWay(this.ja, this.en, this.descJa, this.descEn);
+  final String ja, en, descJa, descEn;
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
+}
+
+/// 試合の後にかける一言
+enum AfterWord {
+  praise('励ます', 'Encourage'),
+  scold('叱る', 'Get on him'),
+  leave('そっとしておく', 'Leave him be');
+
+  const AfterWord(this.ja, this.en);
+  final String ja, en;
+  String get label => tr(ja, en);
+}
+
 /// 怪我の治し方
 enum InjuryCare {
   undecided('まだ決めていない', 'Not decided', '', ''),
@@ -214,6 +239,12 @@ class Fighter {
     this.strainEn = '',
     this.strainWeeks = 0,
     this.easeWeeks = 0,
+    this.moodWeeks = 0,
+    this.lastResult = 0,
+    this.talked = true,
+    this.restChoice = 0,
+    this.restWay = RestWay.full,
+    this.restPerks = 0,
     List<Map<Stat, double>>? gainLog,
     Map<Stat, double>? monthGain,
     Set<Tech>? techs,
@@ -269,6 +300,12 @@ class Fighter {
   String strainJa, strainEn; // 張り（怪我の前触れ）
   int strainWeeks; // 張りが続いている週（0 はなし）
   int easeWeeks; // 軽めにして休ませる週
+  int moodWeeks; // 試合の後の気持ち（＋は乗っている、−は落ち込み。週ごとに0へ戻る）
+  int lastResult; // 前の試合（1 勝ち・0 引き分け・−1 負け）
+  bool talked; // 試合の後の一言をかけた
+  int restChoice; // 休む期間（0 医師のすすめ・−1 短く・1 長く）
+  RestWay restWay; // 休む間の過ごし方
+  int restPerks; // 労う・取材を済ませたか（1 労う・2 取材）
   bool get strained => strainWeeks > 0;
   String get strain => tr(strainJa, strainEn);
 
@@ -387,6 +424,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
+        'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
         'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
@@ -455,6 +493,12 @@ class Fighter {
       strainEn: j['stEn'] ?? '',
       strainWeeks: j['stw'] ?? 0,
       easeWeeks: j['ease'] ?? 0,
+      moodWeeks: j['mood'] ?? 0,
+      lastResult: j['lres'] ?? 0,
+      talked: (j['talk'] ?? 1) == 1,
+      restChoice: j['rch'] ?? 0,
+      restWay: RestWay.values.firstWhere((w) => w.name == j['rway'], orElse: () => RestWay.full),
+      restPerks: j['perk'] ?? 0,
       gainLog: [for (final w in (j['g4'] as List?) ?? []) _statMap(w)],
       monthGain: _statMap(j['gm']),
       style: Style.values[((j['sty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],

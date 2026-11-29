@@ -15,6 +15,7 @@ import '../game/stats.dart';
 import '../game/training.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'rest_box.dart';
 import 'sound.dart';
 import 'theme.dart';
 
@@ -650,8 +651,11 @@ class _BoutScreenState extends State<BoutScreen> {
       const SizedBox(height: 10),
       _info(tr('ジムの取り分', 'Gym share'), yen((widget.offer.purse * gymCut * (bout.missedWeight ? 0.8 : 1)).round()), C.text),
       for (final m in moves) _info(tr('ランキング', 'Rankings'), m, C.text),
-      _info(tr('休養', 'Rest'), me.restWeeks > 0 ? tr('${me.restWeeks}週休ませる（練習はしない）', '${me.restWeeks} wk off (no training)') : tr('なし', 'None'), C.text),
       _info(tr('戦績', 'Record'), me.record, C.text),
+      const SizedBox(height: 8),
+      Text(tr('試合の後', 'After the fight'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+      const SizedBox(height: 6),
+      RestBox(ctl: widget.ctl, f: me),
     ], tr('ジムへ戻る', 'Back to the gym'), () => Navigator.pop(context));
   }
 }

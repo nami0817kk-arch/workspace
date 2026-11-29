@@ -95,6 +95,22 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  void setRestChoice(Fighter f, int c) {
+    game.setRestChoice(f, c);
+    _changed();
+  }
+
+  void setRestWay(Fighter f, RestWay w) {
+    game.setRestWay(f, w);
+    _changed();
+  }
+
+  List<String> afterWord(Fighter f, AfterWord w) {
+    final r = game.afterWord(f, w);
+    _changed();
+    return r;
+  }
+
   void ease(Fighter f) {
     game.ease(f);
     _changed();
