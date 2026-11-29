@@ -10,6 +10,7 @@ import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'bout_screen.dart';
+import 'calendar_screen.dart';
 import 'fighter_screen.dart';
 import 'fights_screen.dart';
 import 'scout_screen.dart';
@@ -31,6 +32,8 @@ class HomeScreen extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
           _Header(ctl: ctl),
           if (g.guideText != null) _Guide(ctl: ctl),
+          SectionTitle(tr('次の予定', 'Coming up')),
+          NextPlans(ctl: ctl),
           SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
           if (todos.isEmpty)
             Padding(
@@ -130,6 +133,8 @@ class _TodoCard extends StatelessWidget {
     if (todo.kind == TodoKind.fight && todo.offer != null) return OfferCard(ctl: ctl, o: todo.offer!, mode: OfferMode.due);
     final icon = switch (todo.kind) {
       TodoKind.fight || TodoKind.offer => Icons.sports_mma,
+      TodoKind.fightSoon => Icons.event,
+      TodoKind.license => Icons.badge_outlined,
       TodoKind.prospect => Icons.person_add_alt_1,
       TodoKind.injury => Icons.healing,
       TodoKind.tired => Icons.battery_alert,
@@ -300,6 +305,7 @@ class _NextWeekBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final blocking = ctl.game.prospects.where((p) => p.expires <= ctl.game.week).length;
+    final due = ctl.game.fightsDue;
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       decoration: const BoxDecoration(color: C.bg, border: Border(top: BorderSide(color: C.line))),
@@ -316,11 +322,11 @@ class _NextWeekBar extends StatelessWidget {
             final r = ctl.nextWeek();
             if (context.mounted) showWeekReport(context, r);
           },
-          icon: const Icon(Icons.skip_next, color: Colors.white),
+          icon: Icon(due ? Icons.sports_mma : Icons.skip_next, color: Colors.white),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
           label: Text(
-            blocking > 0 ? tr('次の週へ（返事をしないと入門希望は帰ります）', 'Next week (unanswered walk-ins leave)') : tr('次の週へ', 'Next week'),
-            style: ts(blocking > 0 ? 13 : 16, w: FontWeight.w700),
+            due ? tr('今週の試合へ（済ませると次の週へ進める）', 'To this week\'s fight (then you can move on)') : blocking > 0 ? tr('次の週へ（返事をしないと入門希望は帰ります）', 'Next week (unanswered walk-ins leave)') : tr('次の週へ', 'Next week'),
+            style: ts(blocking > 0 || due ? 13 : 16, w: FontWeight.w700),
           ),
         ),
       ),

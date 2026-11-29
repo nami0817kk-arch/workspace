@@ -67,7 +67,8 @@ enum Train {
 enum License {
   c('C級', 'Class C', 4),
   b('B級', 'Class B', 6),
-  a('A級', 'Class A', 8);
+  a('A級', 'Class A', 8),
+  none('ライセンスなし', 'No license', 0); // プロテストに受かるまで試合に出られない（保存の番号を変えないよう最後に置く）
 
   const License(this.ja, this.en, this.rounds);
   final String ja, en;
@@ -101,7 +102,10 @@ class Fighter {
     this.losses = 0,
     this.draws = 0,
     this.kos = 0,
-    this.license = License.c,
+    this.license = License.none,
+    this.restWeeks = 0,
+    this.seekWeek = -1,
+    this.testEntered = false,
     this.winsInLicense = 0,
     this.potSeen = 0,
     this.pts = 0,
@@ -159,6 +163,11 @@ class Fighter {
   String injuryJa, injuryEn;
   int wins, losses, draws, kos;
   License license;
+  int restWeeks; // 試合の後の休養（練習しない）
+  int seekWeek; // 「試合を探す」を頼んだ：この週までに話が来る（-1 は頼んでいない）
+  bool testEntered; // 次のプロテストに申し込んだ
+  bool get resting => restWeeks > 0;
+  bool get licensed => license != License.none;
   int winsInLicense;
   double potSeen; // 伸びしろがどれだけ分かっているか（0〜1）
   double pts; // ランキングの点（強さのめやすと同じ目盛り）
@@ -243,7 +252,10 @@ class Fighter {
   String get styleLine => style.desc;
 
   /// その技を覚え始められるか（能力が足りているか）
-  bool canLearn(Tech t) => !techs.contains(t) && t.needs.entries.every((e) => value(e.key) >= e.value);
+  /// 覚えられる技の数（3〜5。伸びしろの高さとハートで決まる）
+  int get techCap => 3 + (potential >= 15 ? 1 : 0) + (ceil[Stat.heart]! >= 14 ? 1 : 0);
+
+  bool canLearn(Tech t) => !techs.contains(t) && techs.length < techCap && t.needs.entries.every((e) => value(e.key) >= e.value);
 
   /// 寄せられる型か（変則型は生まれつきだけ）
   bool canAim(Style s) => s != style && s != Style.unorthodox;
@@ -260,14 +272,14 @@ class Fighter {
         'ceil': {for (final e in ceil.entries) e.key.name: e.value},
         'traits': traits.map((t) => t.name).toList(), 'face': faceSeed, 'art': face, 'trust': trust, 'fat': fatigue, 'wear': wear,
         'inj': injuryWeeks, 'injJa': injuryJa, 'injEn': injuryEn, 'w': wins, 'l': losses, 'd': draws, 'ko': kos,
-        'lic': license.index, 'wil': winsInLicense, 'pot': potSeen, 'pts': pts, 'lf': lastFight, 'lc': lastChallenge, 'def': defenses, 'bw': boostWeeks, 'belts': belts, 'menu': menu.map((m) => m.name).toList(),
+        'lic': license.index, 'rw': restWeeks, 'sk': seekWeek, 'te': testEntered ? 1 : 0, 'wil': winsInLicense, 'pot': potSeen, 'pts': pts, 'lf': lastFight, 'lc': lastChallenge, 'def': defenses, 'bw': boostWeeks, 'belts': belts, 'menu': menu.map((m) => m.name).toList(),
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
         'up': lastUp.map((s) => s.name).toList(),
         'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
         'tk': traitsKnown.map((t) => t.name).toList(), 'mo': motivation, 'pc': partsChecked, 'men': mentor, 'ra': retireAdvised ? 1 : 0,
         'parts': {for (final p in Part.values) p.name: parts[p]},
         if (aimStyle != null) 'aim': aimStyle!.index, 'sp': styleProgress, 'techs': techs.map((t) => t.name).toList(),
-        if (learning != null) 'lrn': learning!.index, 'tp': techProgress, if (camp != null) 'camp': camp!.index, 'cw': campWeeks,
+        if (learning != null) 'lrn': learning!.name, 'tp': techProgress, if (camp != null) 'camp': camp!.index, 'cw': campWeeks,
         'cut': cutPlan.index, 'stuck': stuckWeeks, 'lp': lastProposal,
       };
 
@@ -305,7 +317,10 @@ class Fighter {
       losses: j['l'] ?? 0,
       draws: j['d'] ?? 0,
       kos: j['ko'] ?? 0,
-      license: License.values[(j['lic'] ?? 0).clamp(0, 2)],
+      license: License.values[((j['lic'] as int?) ?? 0).clamp(0, License.values.length - 1)],
+      restWeeks: j['rw'] ?? 0,
+      seekWeek: j['sk'] ?? -1,
+      testEntered: j['te'] == 1,
       winsInLicense: j['wil'] ?? 0,
       potSeen: ((j['pot'] as num?) ?? 0).toDouble(),
       pts: ((j['pts'] as num?) ?? 0).toDouble(),
@@ -332,7 +347,7 @@ class Fighter {
       aimStyle: j['aim'] == null ? null : Style.values[(j['aim'] as int).clamp(0, Style.values.length - 1)],
       styleProgress: ((j['sp'] as num?) ?? 0).toDouble(),
       techs: ((j['techs'] as List?) ?? []).map((n) => Tech.values.where((t) => t.name == n)).expand((e) => e).toSet(),
-      learning: j['lrn'] == null ? null : Tech.values[(j['lrn'] as int).clamp(0, Tech.values.length - 1)],
+      learning: j['lrn'] == null ? null : j['lrn'] is int ? Tech.values[(j['lrn'] as int).clamp(0, 5)] : Tech.values.where((t) => t.name == j['lrn']).firstOrNull,
       techProgress: ((j['tp'] as num?) ?? 0).toDouble(),
       camp: j['camp'] == null ? null : Camp.values[(j['camp'] as int).clamp(0, Camp.values.length - 1)],
       campWeeks: j['cw'] ?? 0,

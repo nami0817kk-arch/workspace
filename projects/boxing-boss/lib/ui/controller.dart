@@ -205,6 +205,16 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  void seekFight(Fighter f) {
+    game.seekFight(f);
+    _changed();
+  }
+
+  void enterTest(Fighter f) {
+    game.enterTest(f);
+    _changed();
+  }
+
   bool move() {
     final ok = game.move();
     _changed();
