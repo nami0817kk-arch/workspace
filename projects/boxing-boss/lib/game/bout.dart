@@ -180,6 +180,7 @@ class Corner {
   bool koRound = false; // このラウンドは倒しに行く（強く打つが、打たれやすい）
   bool restRound = false; // このラウンドは休む（手を出さず組みつく）
   double lesson = 0; // 前の試合で同じ型の相手を振り返った（当たりの上乗せ）
+  double poise = 0; // 王者の貫禄（防衛を重ねるほど落ち着いて当てる）
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
@@ -241,6 +242,7 @@ class Bout {
   final bool waterCut; // 自分が水抜きで落とした（打たれ弱い）
   final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
   final bool away; // 敵地（ジャッジが相手寄り）
+  bool homeChamp = false; // 国内での防衛戦（ジャッジが少し王者寄り）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -700,7 +702,8 @@ class Bout {
     if (D.shout == Shout.guard) p -= 0.15;
     if (D.koRound) p += 0.03; // 倒しに行くと隙ができる
     if (D.steady && !D.koRound) p -= 0.01;
-    p += A.lesson;
+    p += A.lesson + A.poise;
+    p -= D.poise * 0.5;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
     if (A.st < 25) p -= 0.08;
@@ -936,7 +939,7 @@ class Bout {
     final base0 = _roundScore(0), base1 = _roundScore(1);
     final pts = <List<int>>[];
     for (var j = 0; j < 3; j++) {
-      final s0 = base0 + rng.gauss() * 0.6, s1 = base1 + rng.gauss() * 0.6 + (away ? 0.45 : 0);
+      final s0 = base0 + rng.gauss() * 0.6 + (homeChamp ? 0.4 : 0), s1 = base1 + rng.gauss() * 0.6 + (away ? 0.45 : 0);
       var p0 = 10, p1 = 10;
       if ((s0 - s1).abs() > 0.6) {
         if (s0 > s1) {
