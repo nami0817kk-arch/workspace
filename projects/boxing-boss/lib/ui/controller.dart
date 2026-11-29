@@ -10,11 +10,16 @@ import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import '../game/persona.dart';
 
 /// 画面とゲームの間に立つ。変えたら保存して画面に知らせる
 class GameController extends ChangeNotifier {
-  GameController(this.game);
-  Game game;
+  GameController(this._game);
+  Game? _game;
+
+  /// 始めていなければ「始め方」の画面を出す
+  bool get started => _game != null;
+  Game get game => _game!;
 
   static const _key = 'save_v1';
   static const _langKey = 'lang';
@@ -37,13 +42,17 @@ class GameController extends ChangeNotifier {
     } catch (_) {
       g = null; // 壊れた保存は読まない
     }
-    return GameController(g ?? Game.newGame(DateTime.now().millisecondsSinceEpoch & 0x7fffffff));
+    return GameController(g);
   }
 
   Future<void> save() async {
     try {
       final p = await SharedPreferences.getInstance();
-      await p.setString(_key, jsonEncode(game.toJson()));
+      if (_game == null) {
+        await p.remove(_key);
+      } else {
+        await p.setString(_key, jsonEncode(_game!.toJson()));
+      }
       await p.setString(_langKey, Lang.ja ? 'ja' : 'en');
     } catch (_) {}
   }
@@ -157,8 +166,21 @@ class GameController extends ChangeNotifier {
     return ok;
   }
 
+  /// 最初からやり直す（始め方の画面に戻る）
   void restart() {
-    game = Game.newGame(DateTime.now().millisecondsSinceEpoch & 0x7fffffff);
+    _game = null;
     _changed();
+  }
+
+  /// 始め方・経歴・名前を決めて始める
+  void start({required StartMode mode, required Background bg, String gymName = '', String boss = ''}) {
+    _game = Game.newGame(DateTime.now().millisecondsSinceEpoch & 0x7fffffff, mode: mode, bg: bg, gymName: gymName, boss: boss);
+    _changed();
+  }
+
+  bool doctorCheck(Fighter f) {
+    final ok = game.doctorCheck(f);
+    _changed();
+    return ok;
   }
 }

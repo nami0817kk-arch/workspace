@@ -131,6 +131,8 @@ class _TodoCard extends StatelessWidget {
       TodoKind.tired => Icons.battery_alert,
       TodoKind.noRest => Icons.event_busy,
       TodoKind.money => Icons.warning_amber,
+      TodoKind.mood => Icons.sentiment_dissatisfied,
+      TodoKind.doctor => Icons.local_hospital,
     };
     final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
     return Container(

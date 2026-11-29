@@ -6,6 +6,7 @@ import 'fighters_screen.dart';
 import 'fights_screen.dart';
 import 'gym_screen.dart';
 import 'records_screen.dart';
+import 'start_screen.dart';
 import 'home_screen.dart';
 import 'theme.dart';
 
@@ -17,7 +18,7 @@ class BoxingApp extends StatelessWidget {
         title: 'Boxing Boss',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: Shell(ctl: ctl),
+        home: ListenableBuilder(listenable: ctl, builder: (context, _) => ctl.started ? Shell(key: ObjectKey(ctl.game), ctl: ctl) : StartScreen(ctl: ctl)),
       );
 }
 

@@ -1,0 +1,40 @@
+import 'package:boxing_boss/game/game.dart';
+import 'package:boxing_boss/game/persona.dart';
+import 'package:boxing_boss/game/world.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'career_test.dart' show autoplay;
+
+/// 王者の強さの釣り合い：日本王者は数年で出るが、世界王者は10年前後で一代に1〜2人
+void main() {
+  test('15年遊ぶと、日本王者は早めに出て、世界王者は遠い', () {
+    var japanBy5 = 0, worldBy15 = 0;
+    final firstWorld = <int>[];
+    for (var seed = 1; seed <= 8; seed++) {
+      final g = Game.newGame(seed, mode: StartMode.inherit, bg: Background.values[seed % 4]);
+      int? worldWeek;
+      for (var y = 1; y <= 15; y++) {
+        autoplay(g, 52);
+        if (y == 5 && g.history.any((h) => h.title == Tier.japan && h.result == 1)) japanBy5++;
+        if (worldWeek == null) {
+          final w = g.history.where((h) => h.title == Tier.world && h.result == 1);
+          if (w.isNotEmpty) worldWeek = w.first.week;
+        }
+      }
+      if (worldWeek != null) {
+        worldBy15++;
+        firstWorld.add(worldWeek ~/ 52 + 1);
+      }
+      final asia = g.history.where((h) => h.title == Tier.asia && h.result == 1).length;
+      final world = g.history.where((h) => h.title == Tier.world && h.result == 1).length;
+      // ignore: avoid_print
+      print('seed $seed ${g.bg.name}: asia $asia world $world first ${worldWeek == null ? '-' : worldWeek ~/ 52 + 1}年目 money ${g.gym.money} '
+          'now ${g.fighters.map((f) => '${f.overall.toStringAsFixed(1)}/${f.potential.toStringAsFixed(1)}').join(' ')} hall ${g.hall.length}');
+    }
+    // ignore: avoid_print
+    print('日本王者(5年以内) $japanBy5/8  世界王者(15年以内) $worldBy15/8  初の世界王座 $firstWorld');
+    expect(japanBy5, greaterThanOrEqualTo(3));
+    // 世界王者が「一代に1〜2人」出るかは、練習を11種類にする2段目で合わせる（今は打たれ強さなどを伸ばす練習が無く、届かない）
+    expect(worldBy15, lessThanOrEqualTo(7));
+  });
+}

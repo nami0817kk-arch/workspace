@@ -29,7 +29,18 @@ void autoplay(Game g, int weeks, {bool scout = true}) {
           g.setMenu(f, d, defaultMenu[d]);
         }
       }
-      if (f.age >= 35 || f.wear > 70) g.retire(f, asTrainer: g.gym.trainers.length < 2);
+      if (f.age >= 35 || f.wear > 70 || f.retireAdvised) {
+        g.retire(f, asTrainer: g.gym.trainers.length < 2);
+        continue;
+      }
+      // 話が来ないときは、勝てそうな上の相手か王座に自分から申し込む
+      if (!g.booked(f) && !f.injured && g.week - f.lastFight > 8 && g.week - f.lastChallenge > 8) {
+        final t = g.challengeTargets(f).where((x) => x.$3 || x.$1.points < f.pts + 0.3).toList();
+        if (t.isNotEmpty) {
+          final pick = t.firstWhere((x) => x.$3, orElse: () => t.first);
+          g.challenge(f, pick.$1, pick.$2, pick.$3);
+        }
+      }
     }
     g.nextWeek();
   }

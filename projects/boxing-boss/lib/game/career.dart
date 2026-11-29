@@ -5,6 +5,7 @@ import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
+import 'persona.dart';
 import 'names.dart';
 import 'rng.dart';
 import 'stats.dart';
@@ -142,6 +143,7 @@ extension Career on Game {
         sponsor += switch (t) { Tier.japan => 30000, Tier.asia => 90000, Tier.world => 450000 };
       }
     }
+    if (bg == Background.salesman) sponsor = (sponsor * 1.2).round();
     if (sponsor > 0) {
       gym.money += sponsor;
       lastSponsor = sponsor;
@@ -293,7 +295,7 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    return Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null);
+    return Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0);
   }
 
   /// 試合の結果を反映する
@@ -360,7 +362,7 @@ extension Career on Game {
       }
     }
     // お金：報酬の3分の1がジムへ
-    final cut = (o.purse * gymCut).round();
+    final cut = (o.purse * gymCut * (bg == Background.salesman ? 1.1 : 1)).round();
     gym.money += cut;
     // 評判
     if (res == 1) gym.reputation = math.min(100, gym.reputation + (r.method == Method.ko || r.method == Method.tko ? 0.9 : 0.6) + (o.opp.rival >= 0 ? 1.5 : 0));
@@ -379,6 +381,7 @@ extension Career on Game {
       f.injuryEn = 'Post-KO rest';
     }
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
+    _afterFight(f, o, b, res, r);
     f.potSeen = math.min(1, f.potSeen + 0.12);
     if (res == -1 && f.has(Trait.hatesLosing)) f.boostWeeks = 6;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
@@ -390,6 +393,58 @@ extension Career on Game {
         res == 1 ? '${f.shortName} beat ${rec.oppEn} by $howEn (+${yen(cut)} to the gym)' : res == -1 ? '${f.shortName} lost to ${rec.oppEn} by $howEn' : '${f.shortName} drew with ${rec.oppEn}',
         good: res == 1, bad: res == -1);
     return rec;
+  }
+
+  /// 試合の後に残るもの：部位の傷み・やる気・性格の変化
+  void _afterFight(Fighter f, Offer o, Bout b, int res, BoutResult r) {
+    final me = b.c[0];
+    final headTaken = (100 - me.hp).clamp(0, 100).toDouble();
+    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko);
+    void hurt(Part p, double v) => f.parts[p] = (f.parts[p]! + v).clamp(0, 100);
+    hurt(Part.fist, me.power * 0.06 + (rng.chance(0.05) ? rng.between(4, 10) : 0));
+    hurt(Part.brow, me.cut * 4.0 + me.swell * 0.03);
+    hurt(Part.chin, headTaken * 0.04 + me.downs * 2.5 + (stopped ? 4 : 0));
+    hurt(Part.back, rng.between(0, 1.2) + (f.age > 30 ? 0.6 : 0));
+    hurt(Part.eye, headTaken * 0.012 + me.downs * 0.8 + (stopped ? 2.5 : 0) + me.swell * 0.01);
+    // 部位の傷みは試合のない間に少しずつ和らぐ分もある（下の nextWeek で）
+    if (f.parts[Part.eye]! >= 60 && !f.retireAdvised) {
+      f.retireAdvised = true;
+      f.partsChecked = week;
+      note('${f.shortName}の目に異常が見つかった。医師は引退を勧めている', 'A problem was found in ${f.shortName}\'s eye. The doctor advises retirement', bad: true);
+    }
+    // やる気
+    f.motivation = (f.motivation + (res == 1 ? 10 : res == -1 ? (f.has(Trait.hatesLosing) ? -4 : -12) : 2) + (o.title != null && res == 1 && !o.defense ? 15 : 0)).clamp(0, 100);
+    // 先輩の勝ち負けは後輩にも響く
+    for (final x in fighters) {
+      if (x.mentor == f.id) x.motivation = (x.motivation + (res == 1 ? 3 : res == -1 ? -3 : 0)).clamp(0, 100);
+    }
+    // 性格：試合で分かることが多い
+    if (rng.chance(0.3)) {
+      final t = f.revealTrait(rng);
+      if (t != null) note('試合で${f.shortName}の「${t.ja}」な所が見えた', 'The fight showed ${f.shortName} is "${t.en}"');
+    }
+    // 性格が出来事で変わる
+    void gain(Trait t, String ja, String en) {
+      if (f.traits.contains(t)) return;
+      if (t == Trait.lazy) f.traits.remove(Trait.gymRat);
+      if (t == Trait.gymRat) f.traits.remove(Trait.lazy);
+      f.traits.add(t);
+      f.traitsKnown.add(t);
+      note(ja, en);
+    }
+    void lose(Trait t, String ja, String en) {
+      if (!f.traits.remove(t)) return;
+      f.traitsKnown.remove(t);
+      note(ja, en, good: true);
+    }
+    final firstLoss = res == -1 && f.losses == 1;
+    if (firstLoss && rng.chance(0.35)) gain(Trait.hatesLosing, '初黒星で${f.shortName}の目つきが変わった（負けず嫌い）', 'His first loss lit a fire in ${f.shortName} (Hates Losing)');
+    if (res == -1 && o.title != null && rng.chance(0.2)) gain(Trait.bigStageNerves, '${f.shortName}は大舞台の負けを引きずっている（大舞台で固まる）', '${f.shortName} carries the big-fight loss (Big-Stage Nerves)');
+    if (res == 1 && o.title != null && !o.defense && rng.chance(0.2)) gain(Trait.lazy, '王者になった${f.shortName}は、練習に身が入らなくなってきた（怠け癖）', 'Since winning the belt, ${f.shortName} has been coasting (Lazy)');
+    if (res == 1 && f.wins >= 8 && f.losses == 0 && rng.chance(0.15)) gain(Trait.cocky, '無敗の${f.shortName}が天狗になってきた（自信家）', 'Unbeaten ${f.shortName} is getting full of himself (Cocky)');
+    if (res == -1 && rng.chance(0.3)) lose(Trait.lazy, '負けて${f.shortName}の目が覚めた（怠け癖が抜けた）', 'The loss woke ${f.shortName} up (no longer Lazy)');
+    if (res == -1 && rng.chance(0.4)) lose(Trait.cocky, '${f.shortName}は負けて天狗の鼻が折れた（自信家が抜けた）', 'Losing humbled ${f.shortName} (no longer Cocky)');
+    if (res == 1 && o.title != null && rng.chance(0.4)) lose(Trait.bigStageNerves, '大舞台で勝って、${f.shortName}は硬さが取れた', 'Winning on the big stage cured ${f.shortName}\'s nerves');
   }
 
   String _npcJa(Npc n) {

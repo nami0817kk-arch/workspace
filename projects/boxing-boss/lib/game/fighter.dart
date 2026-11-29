@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'lang.dart';
 import 'names.dart';
+import 'persona.dart';
 import 'rng.dart';
 import 'stats.dart';
 
@@ -85,11 +86,25 @@ class Fighter {
     this.lastChallenge = -99,
     this.defenses = 0,
     this.boostWeeks = 0,
+    this.style = Style.boxerFighter,
+    this.natStyle = Style.boxerFighter,
+    this.heightCm = 170,
+    this.reachCm = 170,
+    this.growth = Growth.normal,
+    this.growthSeen = false,
+    this.motivation = 60,
+    this.partsChecked = -99,
+    this.mentor = -1,
+    this.retireAdvised = false,
+    Set<Trait>? traitsKnown,
+    Map<Part, double>? parts,
     List<int>? belts,
     List<Train>? menu,
     Map<Stat, double>? lastGain,
     List<Stat>? lastUp,
-  })  : belts = belts ?? [],
+  })  : traitsKnown = traitsKnown ?? {},
+        parts = parts ?? {for (final p in Part.values) p: 0},
+        belts = belts ?? [],
         menu = menu ?? List.of(defaultMenu),
         lastGain = lastGain ?? {},
         lastUp = lastUp ?? [];
@@ -118,6 +133,17 @@ class Fighter {
   final List<Train> menu; // 月〜土の6枠
   Map<Stat, double> lastGain; // 先週の伸び
   List<Stat> lastUp; // 先週、数字が1つ上がった能力（矢印の表示用）
+  Style style; // 今の戦い方の型
+  final Style natStyle; // 生まれつきの向き
+  double heightCm, reachCm; // 身長・リーチ
+  final Growth growth; // 伸びる時期（隠れている）
+  bool growthSeen; // 伸びる時期が分かったか
+  final Set<Trait> traitsKnown; // 分かっている性格
+  double motivation; // やる気（0〜100）
+  final Map<Part, double> parts; // 部位ごとの傷み（0〜100、医師の検査で分かる）
+  int partsChecked; // 最後に医師の検査を受けた週
+  int mentor; // 先輩（同じジムの選手の id。-1 はなし）
+  bool retireAdvised; // 医師に引退を勧められた
 
   /// 日曜の休みと夜の眠りで、週の終わりに抜ける疲れ
   static const weeklyRecovery = 28;
@@ -127,6 +153,22 @@ class Fighter {
   String get injury => tr(injuryJa, injuryEn);
   bool get injured => injuryWeeks > 0;
   bool has(Trait t) => traits.contains(t);
+  bool knows(Trait t) => traits.contains(t) && traitsKnown.contains(t);
+
+  /// 性格を1つ明かす（分かっていない物から）。明かした物を返す
+  Trait? revealTrait(Rng r) {
+    final hidden = [for (final t in traits) if (!traitsKnown.contains(t)) t];
+    if (hidden.isEmpty) return null;
+    final t = r.pick(hidden);
+    traitsKnown.add(t);
+    return t;
+  }
+
+  /// 医師の検査の結果が今も見えるか（半年）
+  bool partsKnown(int week) => week - partsChecked <= 26;
+
+  /// 部位の傷みの合計（引退の目安）
+  double get partsTotal => parts.values.reduce((a, b) => a + b);
   String get record => tr('$wins勝$losses敗${draws > 0 ? '$draws分' : ''}（$kos KO）', '$wins-$losses${draws > 0 ? '-$draws' : ''} ($kos KO)');
 
   int value(Stat s) => stats[s]!.round().clamp(1, 20);
@@ -152,22 +194,14 @@ class Fighter {
     return lo == hi ? '$lo' : '$lo〜$hi';
   }
 
-  /// 戦い方の一言（得意なまとまりから）
-  String get styleLine {
-    double avg(List<Stat> l) => l.map((s) => stats[s]!).reduce((a, b) => a + b) / l.length;
-    final boxer = avg([Stat.jab, Stat.foot, Stat.read]);
-    final puncher = avg([Stat.power, Stat.hook, Stat.body]);
-    final defensive = avg([Stat.guardFace, Stat.slip, Stat.read]);
-    final brawler = avg([Stat.chin, Stat.heart, Stat.stamina]);
-    final best = [boxer, puncher, defensive, brawler].reduce(math.max);
-    if (best == puncher) return tr('前に出て強打をねじ込む', 'Presses forward with heavy hands');
-    if (best == boxer) return tr('ジャブと足で組み立てる', 'Builds behind the jab and feet');
-    if (best == defensive) return tr('見切って打ち返すカウンター型', 'Reads and counters');
-    return tr('打たれても止まらないファイター', 'Walks through punches');
-  }
+  /// 戦い方の一言
+  String get styleLine => style.desc;
 
-  /// 年齢による伸び方（若いほど伸び、30を過ぎると落ち始める）
-  double get ageGrowth => age <= 21 ? 1.25 : age <= 25 ? 1.0 : age <= 28 ? 0.75 : age <= 31 ? 0.4 : 0.15;
+  /// 年齢による伸び方（伸びる時期で変わる）
+  double get ageGrowth => growth.rate(age);
+
+  /// 伸びる時期の見え方
+  String get growthText => growthSeen ? growth.label : tr('？？？', '???');
 
   Map<String, dynamic> toJson() => {
         'id': id, 'name': name.toJson(), 'age': age, 'aw': ageWeeks, 'walk': walkKg, 'cls': cls, 'stance': stance.index,
@@ -178,6 +212,9 @@ class Fighter {
         'lic': license.index, 'wil': winsInLicense, 'pot': potSeen, 'pts': pts, 'lf': lastFight, 'lc': lastChallenge, 'def': defenses, 'bw': boostWeeks, 'belts': belts, 'menu': menu.map((m) => m.name).toList(),
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
         'up': lastUp.map((s) => s.name).toList(),
+        'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
+        'tk': traitsKnown.map((t) => t.name).toList(), 'mo': motivation, 'pc': partsChecked, 'men': mentor, 'ra': retireAdvised ? 1 : 0,
+        'parts': {for (final p in Part.values) p.name: parts[p]},
       };
 
   factory Fighter.fromJson(Map<String, dynamic> j) {
@@ -226,6 +263,18 @@ class Fighter {
       menu: menu,
       lastGain: {for (final s in Stat.values) if (gainSrc[s.name] != null) s: (gainSrc[s.name] as num).toDouble()},
       lastUp: ((j['up'] as List?) ?? []).map((n) => Stat.values.where((s) => s.name == n)).expand((e) => e).toList(),
+      style: Style.values[((j['sty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],
+      natStyle: Style.values[((j['nsty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],
+      heightCm: ((j['h'] as num?) ?? 170).toDouble(),
+      reachCm: ((j['rc'] as num?) ?? 170).toDouble(),
+      growth: Growth.values[((j['gr'] as int?) ?? 1).clamp(0, 2)],
+      growthSeen: j['grs'] == 1,
+      traitsKnown: ((j['tk'] as List?) ?? []).map((n) => Trait.values.where((t) => t.name == n)).expand((e) => e).toSet(),
+      motivation: ((j['mo'] as num?) ?? 60).toDouble(),
+      partsChecked: j['pc'] ?? -99,
+      mentor: j['men'] ?? -1,
+      retireAdvised: j['ra'] == 1,
+      parts: {for (final p in Part.values) p: (((j['parts'] as Map?)?[p.name] as num?) ?? 0).toDouble()},
     );
   }
 
@@ -235,10 +284,11 @@ class Fighter {
     // 日本の選手は軽い階級が多い（普段の体重 50〜78kg、軽い側に寄せる）
     final walk = 50 + 28 * math.pow(r.next(), 1.7).toDouble();
     final st = <Stat, double>{}, ce = <Stat, double>{};
-    // 得意・不得意を少し付ける（全部が同じ高さの選手にしない）
-    final strong = <Stat>{r.pick(Stat.values), r.pick(Stat.values)};
+    // 生まれつきの型を決め、その型の能力を高めに（加えて1つ、型と関係ない得意を付ける）
+    final nat = pickStyle(r);
+    final extra = r.pick(Stat.values);
     for (final s in Stat.values) {
-      final bonus = strong.contains(s) ? 2.5 : 0.0;
+      final bonus = (nat.keys[s] ?? 0) * 2.4 + (s == extra ? 1.5 : 0) + (nat == Style.boxerFighter ? 0.6 : 0);
       st[s] = (level + r.gauss() * 1.3 + bonus).clamp(1.0, 18.0);
       ce[s] = (talent + r.gauss() * 2.2 + bonus).clamp(st[s]! + 1, 20.0);
     }
@@ -248,8 +298,19 @@ class Fighter {
       final t = r.pick(Trait.values);
       if (!traits.contains(t) && !(t == Trait.gymRat && traits.contains(Trait.lazy)) && !(t == Trait.lazy && traits.contains(Trait.gymRat))) traits.add(t);
     }
+    final g = r.chance(0.25) ? Growth.early : r.chance(0.67) ? Growth.normal : Growth.late;
+    // 身長は普段の体重から（日本の選手のだいたいの目安）、リーチは身長の前後
+    final h = (150 + (walk - 48) * 0.95 + r.gauss() * 4.5).clamp(150.0, 196.0);
+    final reach = h + r.gauss() * 4 + (nat == Style.outBoxer ? 2 : 0);
     return Fighter(
       id: id,
+      style: nat,
+      natStyle: nat,
+      heightCm: double.parse(h.toStringAsFixed(0)),
+      reachCm: double.parse(reach.toStringAsFixed(0)),
+      growth: g,
+      motivation: r.between(50, 75),
+      parts: {for (final p in Part.values) p: r.between(0, 5)},
       name: PersonName.random(r),
       age: a,
       ageWeeks: r.range(0, 51),
@@ -263,4 +324,15 @@ class Fighter {
       trust: r.between(20, 40),
     );
   }
+}
+
+/// 生まれつきの型をくじで選ぶ
+Style pickStyle(Rng r) {
+  final total = styleOdds.values.reduce((a, b) => a + b);
+  var x = r.next() * total;
+  for (final e in styleOdds.entries) {
+    x -= e.value;
+    if (x <= 0) return e.key;
+  }
+  return Style.boxerFighter;
 }

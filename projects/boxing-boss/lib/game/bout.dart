@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'fighter.dart';
 import 'lang.dart';
+import 'persona.dart';
 import 'rng.dart';
 import 'stats.dart';
 
@@ -115,7 +116,7 @@ class BoutResult {
 
 /// 試合を1場面ずつ進める（1ラウンド＝30場面）
 class Bout {
-  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false})
+  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0})
       : c = [Corner(me, cutPenalty: weightPenaltyMe), Corner(opp, cutPenalty: weightPenaltyOpp)] {
     _plan(1);
   }
@@ -127,6 +128,7 @@ class Bout {
   final double weightPenaltyMe, weightPenaltyOpp;
   final bool coachAbsent; // 会長がいない（結果だけ）と少し不利
   final bool big; // 大きな試合（大舞台で固まる性格に効く）
+  final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -146,9 +148,15 @@ class Bout {
   void _plan(int s) {
     final o = c[s], me = c[1 - s];
     final f = o.f;
-    final boxer = (f.stats[Stat.jab]! + f.stats[Stat.foot]!) / 2, puncher = (f.stats[Stat.power]! + f.stats[Stat.hook]!) / 2;
-    o.tactic = o.hp < 35 || o.st < 25 ? Tactic.rest : me.hp < 40 ? Tactic.press : puncher > boxer + 1 ? Tactic.press : boxer > puncher + 1 ? Tactic.jab : (rng.chance(0.5) ? Tactic.jab : Tactic.counter);
-    o.target = rng.chance(0.3) ? Target.body : Target.mix;
+    final byStyle = switch (f.style) {
+      Style.outBoxer => rng.chance(0.7) ? Tactic.jab : Tactic.move,
+      Style.infighter || Style.bull || Style.slugger || Style.bodyPuncher => Tactic.press,
+      Style.counter => Tactic.counter,
+      Style.unorthodox => Tactic.values[rng.range(0, 3)],
+      Style.boxerFighter => rng.chance(0.5) ? Tactic.jab : Tactic.press,
+    };
+    o.tactic = o.hp < 35 || o.st < 25 ? Tactic.rest : me.hp < 40 ? Tactic.press : byStyle;
+    o.target = f.style == Style.bodyPuncher ? (rng.chance(0.7) ? Target.body : Target.mix) : rng.chance(0.3) ? Target.body : Target.mix;
   }
 
   /// 声かけ。信頼と疲れ、性格で聞くかが決まる
@@ -178,7 +186,7 @@ class Bout {
     for (final k in care.take(2)) {
       switch (k) {
         case Care.cut:
-          if (me.cut > 0 && rng.chance(0.55 * trustK + 0.2)) me.cut--;
+          if (me.cut > 0 && rng.chance(0.55 * trustK + 0.2 + careBonus)) me.cut--;
         case Care.swelling:
           me.swell = math.max(0, me.swell - 25);
           me.hp = math.min(100, me.hp + 3);
@@ -257,6 +265,13 @@ class Bout {
     p -= (A.swell / 100) * 0.1;
     if (a == 0 && coachAbsent) p -= 0.012;
     if (A.f.has(Trait.bigStageNerves) && big) p -= 0.04;
+    // 型の相性（少し有利になる程度）
+    p += styleEdge(A.f.style, D.f.style) * 0.03;
+    // リーチ：ジャブとストレートは腕の長い方が当てやすい（懐に入る型は気にしない）
+    if (type == Stat.jab || type == Stat.cross) {
+      final reach = (A.f.reachCm - D.f.reachCm) * 0.0025;
+      p += (D.f.style == Style.infighter || D.f.style == Style.bull) && reach > 0 ? reach * 0.4 : reach.clamp(-0.04, 0.04);
+    }
     // 相手の右の前の癖：見抜いてカウンターを狙えば当たる
     if (a == 0 && A.tactic == Tactic.counter && oppWeak == Weak.rightHand) p += found.contains(Weak.rightHand) ? 0.12 : 0.05;
     if (!rng.chance(p.clamp(0.05, 0.85))) {
@@ -292,6 +307,7 @@ class Bout {
     final A = c[a], D = c[d];
     var dmg = _base(type) * (0.6 + A.v(Stat.power) / 20 * 0.8) * (0.7 + rng.next() * 0.6) * (1 + A.tactic.power) * (A.st < 25 ? 0.75 : 1) * (counter ? 1.35 : 1);
     if (A.shout == Shout.now) dmg *= 1.1;
+    if (type != Stat.jab) dmg *= 1 - A.f.parts[Part.fist]! / 250; // 古傷の拳は強打が弱まる
     // 相手の弱み：見抜く前は少し、見抜いて狙えば大きく効く
     if (d == 1 && oppWeak == Weak.chin && head) dmg *= found.contains(Weak.chin) ? 1.25 : 1.08;
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
@@ -302,10 +318,10 @@ class Bout {
       A.powerRound++;
     }
     if (head) {
-      D.hp -= dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6);
+      D.hp -= dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300);
       D.recentHeadHits++;
       if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8);
-      if (dmg > 10 && rng.chance(0.07)) {
+      if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40))) {
         D.cut++;
         _say('${_n(d)}の${rng.chance(0.5) ? '右目の上' : '左のまぶた'}が切れた', '${_n(d)} is cut ${rng.chance(0.5) ? 'over the right eye' : 'on the left eyelid'}', side: d, big: true);
       }
