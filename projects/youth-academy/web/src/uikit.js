@@ -55,7 +55,10 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 .gline.tip{background:rgba(232,194,100,.12)}
 .ovstats>div{background:rgba(255,255,255,.05)}.ovstats b{color:var(--gold-l)}
 .stars .on{color:var(--gold-l)}.stars .mid{color:#8d97ab}.stars .off{color:#4f5a70}
+/* 黄色の札の上の星（伸びしろ）は濃い字のまま */
+.chip .stars .on{color:#3a2700}.chip .stars .mid{color:#8a6a1a}.chip .stars .off{color:rgba(58,39,0,.32)}
 .np-item{color:#1b1712}
+.fit.mid{background:rgba(255,255,255,.12);color:var(--ink)}.fit.good{background:rgba(60,200,120,.2);color:#7fe0a6}.fit.bad{background:rgba(214,58,58,.22);color:#ff9a8c}
 
 /* 板の中の板は飾りを付けず細い線だけ（金の縁が重なって重たくならないように） */
 .card .card,.pbody .card,.sheet-in .card{border:1px solid rgba(232,194,100,.24);border-image:none;background:rgba(255,255,255,.045);box-shadow:none}
@@ -97,7 +100,7 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 .card.todo .pitem{border:1px solid rgba(232,194,100,.22)}
 .card.kband{border-image-width:10px}
 /* 直に書いた紺の字（color:var(--navy)）は金の字に */
-#main [style*="color: var(--navy)"],.sheet [style*="color: var(--navy)"]{color:var(--gold-l)!important}
+#main [style*="color: var(--navy)"]:not(.chip):not(.pos),.sheet [style*="color: var(--navy)"]:not(.chip):not(.pos){color:var(--gold-l)!important}
 `;
   YA.UIKIT_CSS = css;
 

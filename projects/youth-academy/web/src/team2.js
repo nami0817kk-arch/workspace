@@ -171,23 +171,15 @@
     return h('div', { class: 'card teamcard', style: 'padding:6px 9px;margin:6px 0' },
       h('div', { class: 'h' }, 'チームの雰囲気'),
       h('div', { class: 'row', style: 'gap:6px;margin:3px 0' }, h('b', { style: `color:${col};font-size:15px` }, YA.ATMO_WORD(v)), h('div', { style: 'flex:1;height:7px;border-radius:4px;background:var(--line);overflow:hidden' }, h('div', { style: `width:${v}%;height:100%;background:${col}` })), h('span', { class: 'sub' }, String(v))),
-      h('div', { class: 'note' }, `${cap.why}：${cap.v >= 3 ? 'まとまりやすい' : cap.v <= -3 ? 'まとまりにくい' : 'ふつう'}。雰囲気が良いと試合で少し力が出て、伸びも少し良くなります。`),
+      h('div', { class: 'note' }, `${cap.why}：${cap.v >= 3 ? 'まとまりやすい' : cap.v <= -3 ? 'まとまりにくい' : 'ふつう'}。良いと試合と伸びに少し効きます。`),
       split.length === 2 ? h('div', { class: 'note', style: 'color:#8a2a20;font-weight:700' }, `「${split[0].name}」と「${split[1].name}」がぎくしゃくしている`) : null,
-      h('div', { class: 'plist', style: 'margin-top:4px' }, (w.circles || []).map((c) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;flex-wrap:wrap;row-gap:2px' + (split.indexOf(c) >= 0 ? ';border-color:#eba79d;background:#fff6f4' : '') }, h('b', { style: 'width:96px;flex:none' }, c.name), h('span', { class: 'sub' }, `高${c.grade}中心・${c.kind}`), h('span', { class: 'grow', style: 'font-size:11px;min-width:140px' }, c.ids.map((id) => w.players[id] && sur(w.players[id])).filter(Boolean).join('・'))))),
+      // 輪は1行ずつ（2026-11-28 クラブの概要のスクロールを減らす：名前が折り返して1つの輪が2〜3行になっていた）
+      h('div', { class: 'plist', style: 'margin-top:4px;gap:2px' }, (w.circles || []).map((c) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;min-height:0;padding:2px 8px;font-size:11.5px' + (split.indexOf(c) >= 0 ? ';border-color:#eba79d;background:#fff6f4' : '') }, h('b', { style: 'width:86px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, c.name), h('span', { class: 'sub', style: 'flex:none;white-space:nowrap' }, `高${c.grade}・${c.kind}`), h('span', { class: 'grow', style: 'font-size:11px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', title: c.ids.map((id) => w.players[id] && sur(w.players[id])).filter(Boolean).join('・') }, c.ids.map((id) => w.players[id] && sur(w.players[id])).filter(Boolean).join('・'))))),
       (() => { const lone = all(w).filter((p) => !p.circle); return lone.length ? h('div', { class: 'note' }, `どの輪にも入っていない：${lone.map(sur).join('・')}`) : null; })(),
       h('div', { class: 'row', style: 'gap:5px;flex-wrap:wrap;margin-top:4px' }, YA.TEAM_ACTS.map((d) => h('button', { class: 'btn sm', disabled: !!why, why: why || '', title: d.about, onclick: () => { const r = YA.teamAct(w, d.k); if (U.app) U.app.teamMsg = r.msg; if (YA.saveWorld) YA.saveWorld(); U.render(); } }, d.name))),
       msg ? h('div', { class: 'note', style: 'color:var(--ink)' }, msg) : null);
   };
-  const pc0 = YA.policyCard;
-  YA.policyCard = function (w) {
-    const el = pc0 ? pc0.apply(this, arguments) : null;
-    const t = YA.teamCardEl(w);
-    if (!t) return el;
-    const box = YA._ui.h('div', {});
-    if (el) box.append(el);
-    box.append(t);
-    return box;
-  };
+  // チームの雰囲気の欄はクラブ → 概要が YA.teamCardEl を直に出す（2026-11-28 指導の方針の欄をなくしたので、方針に包んで出すのをやめた）
   const ov0 = YA.playerOverview;
   if (ov0) {
     YA.playerOverview = function (w, p) {

@@ -348,6 +348,15 @@
     s.duty = null;
     YA.fixSlotRole(s, i);
   };
+  // 役割は自動で当てる（2026-11-28 ユーザー「選手の指示とつまみ」→ 両方なくす）：
+  // その子の得意な役割（pos2.js の p.favRole）がその位置で使えればそれ、なければ位置の既定の役割。任務は役割の既定。
+  // 試合の中身は今までどおり役割で動く
+  YA.autoSlotRole = function (s, i, p) {
+    const rs = YA.rolesAt(s, i);
+    const r = p && p.favRole && rs.indexOf(p.favRole) >= 0 ? p.favRole : rs[0];
+    s.role = r;
+    s.duty = YA.defaultDuty(r);
+  };
   YA.ROLE_TRAITS = {};
   YA.ROLE_ABS = {};
 
@@ -527,6 +536,7 @@
     縦に速い: { abs: ['パス', '視野', '加速', 'オフザボール'], who: 'front', att: 1, def: 0.2, why: '縦へ素早く運ぶ' },
     堅守: { abs: ['ポジショニング', 'マーク', 'タックル', '集中', '強さ'], who: 'back', att: 0, def: 1, why: '守りの形を崩さない' },
   };
+  // つまみ（画面からは 2026-11-28 に外した。値は型の既定 YA.TACTICS を使う。engine と点検はこの5つの名前で読む）
   YA.KNOBS = [
     ['tempo', '攻め方', '持つ', '速く縦へ'],
     ['width', '幅', '中央', 'サイド'],
@@ -534,6 +544,14 @@
     ['press', '奪い方', '構える', '前から'],
     ['intensity', '当たりの強さ', '弱', '強'],
   ];
+  // 保存の戦い方を、型の既定値に戻す（つまみ・攻める方向・クロスの種類を画面から外したので、前に変えた値が残っていたら消す）。
+  // キッカー（FK・CK・PK）は残す。カスタムは元の型（baseType）へ、型が分からなければポゼッション
+  YA.plainTactic = function (tc) {
+    const ty = tc && YA.TACTICS[tc.type] ? tc.type : tc && YA.TACTICS[tc.baseType] ? tc.baseType : 'ポゼッション';
+    const t = Object.assign({ type: ty }, YA.TACTICS[ty], { dir: 0 });
+    for (const k of ['fk', 'ck', 'pk']) if (tc && tc[k] != null) t[k] = tc[k];
+    return t;
+  };
 
   // ----- チーム作り -----
   const SUR = ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '佐々木', '山口', '松本', '井上', '木村', '林', '斎藤', '清水', '山崎', '森', '池田', '橋本', '阿部', '石川', '山下', '中島', '石井', '小川', '前田', '岡田', '長谷川', '藤田', '後藤', '近藤', '村上', '遠藤', '青木', '坂本', '斉藤', '福田', '太田', '西村', '藤井', '金子', '三浦', '岡本', '松田', '中川'];

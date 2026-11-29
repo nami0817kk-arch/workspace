@@ -429,7 +429,7 @@
   const AWAKE_WHY = { star: '課題で向き合ってきた子だ。', talk: '面談で何度も話してきた子だ。', mins: 'Aで使い続けてきた子だ。', none: '誰も予想していなかった。' };
   E.push({ id: 'awake', name: '覚醒', weight: 0,
     pick: () => null,
-    text: (p) => { const a = p.awake || {}; return `${pname(p)}（高${p.grade}・${YA.POS_NAME15 ? YA.POS_NAME15[p.main] || p.main : p.main}）が覚醒した。総合力 ${a.from}→${a.to}。${AWAKE_WHY[a.why] || ''}練習での動きが別人のようで、これからの伸び方も一段上がる`; },
+    text: (p) => { const a = p.awake || {}; return `${pname(p)}（高${p.grade}・${(YA.POS_LABEL && YA.POS_LABEL[p.main]) || p.main}）が覚醒した。総合力 ${a.from}→${a.to}。${AWAKE_WHY[a.why] || ''}練習での動きが別人のようで、これからの伸び方も一段上がる`; },
     opts: [
       o('大いに褒めて乗せる（伸び盛りが長く続く）', 'push', null, (w, p) => { p.state = { k: 'peak', w: 16 }; p.conf = clamp(p.conf + 5, 0, 100); return { line: `${p.name.split(' ')[0]}は目を輝かせた。伸び盛りがしばらく続きそうだ`, small: '伸び盛り 16週・自信 +5' }; }),
       o('「ここからが勝負だ」と気を引き締める（地力を固める）', 'firm', null, (w, p) => { for (const a of ['予測', 'ポジショニング', 'チームワーク']) if (p.ab[a] != null) p.prog[a] = (p.prog[a] || 0) + 0.9; return { line: `${p.name.split(' ')[0]}は黙ってうなずき、練習に戻った`, small: '予測・ポジショニング・チームワークが伸びやすくなった' }; }),

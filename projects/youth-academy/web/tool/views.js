@@ -188,7 +188,9 @@ async function clearEvents() {
     dom.window.YA_DEV = true;
     ok(Y.devOn() === true, '開発用の道具は有効にすると出る');
   }
-  ok(txt().includes('今週気にかけたい子') && txt().includes('お知らせ') && txt().includes('やり残し') && txt().includes('今週の試合'), 'ホームの欄');
+  // 2026-11-28「今週気にかけたい子はいらないかな」→ 右の欄を外した。スカウトの一言は別の行ではなく、やり残しの「スカウトに出る」の行に添える
+  ok(!txt().includes('今週気にかけたい子') && !d.querySelector('#main .home-right') && txt().includes('お知らせ') && txt().includes('やり残し') && txt().includes('今週の試合'), 'ホームの欄（今週気にかけたい子は無い）');
+  { const sr = d.querySelector('#main .home-mid [data-todo="scoutw"]'); ok(!!sr && (!w.YA.scoutPref(A.w) || /高く見る癖/.test(sr.textContent)) && d.querySelector('#main .home-mid').textContent.split('スカウトに出る').length === 2, 'スカウトの一言はやり残しの「スカウトに出る」の行に添える（別の行は無い）'); }
   // 2026-11-25 ホームは「今週やること」に絞る：お知らせは上の1行、押すと一覧の窓。次の実績・今週の伸び・ご褒美の動画はホームに出さない
   ok(!!d.querySelector('#main .nbar') && !txt().includes('次の実績') && !txt().includes('今週の伸び') && !txt().includes('ご褒美の動画'), 'ホームはお知らせを1行・外したものは出ない');
   // 2026-11-17 画面の直し：お知らせの重要度は札で、選手につながるものは「›」、「すべてのお知らせ」
@@ -214,7 +216,9 @@ async function clearEvents() {
   rail('練習');
   // 2026-11-25 練習は FM 寄りの小タブ 予定・チーム・個人・コーチ。下の帯（見込みと「この週で行く」）はいつも出す
   const ttab = (n) => { const b = [...d.querySelectorAll('#main .ttabs button')].find((x) => x.textContent.trim() === n); if (b) b.click(); return !!b; };
-  ok(['予定', 'チーム', '個人', 'コーチ'].every((n) => [...d.querySelectorAll('#main .ttabs button')].some((b) => b.textContent.trim() === n)), '練習の小タブ4つ');
+  // 2026-11-28 機能の整理：小タブは 予定・チーム・個人 の3つ（コーチの小タブとメニューの型はなくした）
+  ok([...d.querySelectorAll('#main .ttabs button')].map((b) => b.textContent.trim()).join(',') === '予定,チーム,個人', '練習の小タブ3つ');
+  ok(![...d.querySelectorAll('#main button')].some((b) => /^型/.test(b.textContent.trim())), '練習にメニューの型のボタンが無い');
   ok(['月', '火', '水', '木', '金', '土', '日'].every((x) => txt().includes(x)) && txt().includes('見込み') && txt().includes('この週の見込み') && !!btn('この週で行く'), '練習の予定（7日・見込み・この週で行く）');
   ok(!!d.querySelector('[data-int-legend]') && d.querySelector('[data-int-legend]').textContent.includes('強さ'), '練習の●の説明（2026-11-21 品質）');
   {
@@ -229,8 +233,9 @@ async function clearEvents() {
   btn('攻撃の形').click();
   ok(A.w.plan.teamFocus === '攻撃の形', 'チームの重点を選べる');
   { const rt = d.querySelector('[data-train-right]'); ok(!!rt && [...rt.querySelectorAll('.h')].some((x) => x.textContent.startsWith('戦術理解の内訳')), '戦術理解の欄はチームの小タブ'); }
-  ttab('コーチ');
-  ok(txt().includes('練習のコーチ') && txt().includes('技術コーチ') && txt().includes('腕前'), 'コーチの小タブにスタッフと腕前');
+  // 展開ごとの指示は試合前へ移した（関数 YA.condEl は残す）
+  ok(!txt().includes('展開ごとの指示') && typeof w.YA.condEl === 'function' && typeof w.YA.trainTactEl === 'function', '練習のチームに展開ごとの指示が無い（YA.condEl は残す）');
+  ok(!ttab('コーチ'), 'コーチの小タブは無い');
   ttab('予定');
   const dayBtns = [...d.querySelectorAll('#main button.card')];
   ok(dayBtns.length === 5, '曜日のカード');
@@ -241,6 +246,28 @@ async function clearEvents() {
   btn('おまかせ').click();
   ttab('個人');
   ok(txt().includes('重点にする能力'), '選手ごとの表');
+  // 2026-11-28：育成計画と癖を直すは、選手の育成タブからこの表の列へ移した
+  {
+    ok(txt().includes('育成計画') && txt().includes('癖を直す') && d.querySelectorAll('#main .trainrow .yplanbtn').length === d.querySelectorAll('#main .trainrow').length, '個人の表に育成計画と癖を直すの列');
+    const yb = d.querySelector('#main .trainrow .yplanbtn');
+    yb.click();
+    btn('技術', d.querySelector('.sheet')).click();
+    const yp = Object.values(A.w.players).filter((p) => p.yplan && p.yplan.k === '技術');
+    ok(yp.length >= 1 && !d.querySelector('.sheet') && !!d.querySelector('#main .trainrow .yplanbtn.on'), '育成計画を表から選べる');
+    const hp = Object.values(A.w.players).find((p) => (p.habits || []).length);
+    const hrow = hp && [...d.querySelectorAll('#main .trainrow')].find((r) => r.textContent.includes(hp.name));
+    if (hrow) {
+      // おまかせで直す練習が入っていることがあるので、いったん外してから押す
+      w.YA.setHabitFix(A.w, hp, null); w.YA._ui.render();
+      [...d.querySelectorAll('#main .trainrow')].find((r) => r.textContent.includes(hp.name)).querySelector('.habitbtn').click();
+      btn('直す練習をする', d.querySelector('.sheet')).click();
+      ok(hp.train.habit === hp.habits[0] && !hp.train.trait, '癖を直す練習を表から始められる');
+      const r2 = [...d.querySelectorAll('#main .trainrow')].find((r) => r.textContent.includes(hp.name));
+      const tbtn = r2 && [...r2.querySelectorAll('button')].find((b) => /癖を直す練習中/.test(b.textContent));
+      ok(!!tbtn && tbtn.disabled && /特性の練習はできません/.test(tbtn.dataset.why || ''), '癖を直すあいだは特性練習が押せず、理由が出る');
+      w.YA.setHabitFix(A.w, hp, null); w.YA._ui.render();
+    } else ok(false, '悪い癖のある子がいない');
+  }
   { const same = [...d.querySelectorAll('#main button')].find((b) => b.textContent === '先週と同じ'); ok(same && same.disabled && !!same.dataset.why, '細かい画面の「先週と同じ」も最初の週は押せず理由が出る'); }
   btn('疲れた子を休ます').click();
   // 重点・特性練習の選択
@@ -257,26 +284,39 @@ async function clearEvents() {
   { const hb = [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')); hb.click(); const r1 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.children[4].textContent); ok(r1.every((v, i) => i === 0 || r1[i - 1] >= v), '見出しの「総合」で総合力の高い順'); hb && [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')).click(); const r2 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.children[4].textContent); ok(r2.every((v, i) => i === 0 || r2[i - 1] <= v), 'もう一度押すと逆順'); const sp0 = d.querySelector('select[title="並び替え"]'); sp0.value = 'pos'; sp0.dispatchEvent(new w.Event('change')); }
   pOpen();
   ok(!!d.querySelector('#main .pdetail') && !!btn('‹ 一覧') && !!d.querySelector('#main .ptabs'), '一覧の選手を押すと詳しい画面（一覧へ戻るボタン）');
-  ok(['プロフィール', '育成', 'コーチの報告', '成績', '経歴'].every((n) => [...d.querySelectorAll('#main .ptabs button')].some((b) => b.textContent.trim() === n)), '詳しい画面の小タブ5つ（FM 寄り）');
+  // 2026-11-28 機能の整理：小タブは4つ（成績と経歴を1つに）。プロフィールに能力の表と概要の2列、直近の試合はなくした（成績と経歴にある）
+  ok([...d.querySelectorAll('#main .ptabs button')].map((b) => b.textContent.trim()).join(',') === 'プロフィール,育成,コーチの報告,成績と経歴', '詳しい画面の小タブ4つ（プロフィール・育成・コーチの報告・成績と経歴）');
   ok(!!d.querySelector('#main .pdetail .abtable') && d.querySelector('#main .pdetail .abtable').textContent.includes('頭'), 'プロフィールの左に能力の数字の表（2026-11-25「出す」）');
-  ok(['情報', '特性', '直近の試合', '状態'].every((t) => d.querySelector('#main .pdetail').textContent.includes(t)), 'プロフィールの右に情報・特性・直近の試合・状態');
+  ok(['プロフィール', '特性', '状態', 'ポジション'].every((t) => d.querySelector('#main .pdetail').textContent.includes(t)) && !d.querySelector('#main .pdetail').textContent.includes('直近の試合') && !d.querySelector('#main .pdetail .ovform'), 'プロフィールに情報・特性・状態・ポジション（直近の試合は無い）');
+  // 上の帯：操作（Bに回す・比べる）は2行目の右、◀ ▶ の左。「…」と PK キッカーは無い
+  {
+    const r2 = d.querySelector('#main .phead .phead2');
+    const acts = r2 && r2.querySelector('.pacts');
+    const ab = acts ? [...acts.querySelectorAll('button')].map((b) => b.textContent.trim()) : [];
+    ok(!!acts && /^(Bに回す|Aに上げる)$/.test(ab[0]) && ab[1] === '比べる' && ab[2] === '◀' && ab[3] === '▶', '帯の2行目の右に Bに回す・比べる・◀ ▶ ' + ab.join(','));
+    ok(!btn('…', d.querySelector('#main .phead')) && !txt().includes('PK戦のキッカー'), '帯に「…」も PK キッカーも無い');
+  }
   { const n0 = A.pSel; btn('▶', d.querySelector('#main .phead')).click(); ok(A.pSel !== n0 && !!d.querySelector('#main .pdetail'), '▶で次の選手'); btn('◀', d.querySelector('#main .phead')).click(); ok(A.pSel === n0, '◀で前の選手'); }
   ptab('育成');
-  ok(txt().includes('進路') && txt().includes('面談'), '育成に進路と面談');
-  ptab('コーチの報告');
-  ok(txt().includes('特性') && txt().includes('性格'), 'コーチの報告に特性と性格');
-  ok(w.YA.wkName(1) === '4月第1週' && /^\d+年目 \d+月第\d週$/.test(w.YA.ywName(2, 11)), '週の呼び方は「4月第1週」の形（2026-11-21） ' + w.YA.ywName(2, 11));
-  // 2026-11-19「能力値とかはいらない。FM の選手概要欄を参考にして」：最初に開くのは概要。能力の数字の棒は出さない
+  // 育成は 進路（高3だけ）と「話す・過ごす」（面談＋課題中の子と過ごす）。師匠・転向・育成計画・癖・診断は無い
   {
+    const g3 = A.w.players[A.pSel].grade === 3;
+    ok(txt().includes('話す・過ごす') && txt().includes('面談') && txt().includes('本人の希望') === g3 && !/師匠を付ける|位置の転向練習|今年の育成計画|悪い癖を直す|伸び悩みの診断/.test(txt()), '育成は進路（高3だけ）と話す・過ごす ' + (g3 ? '高3' : '高1・2'));
+  }
+  ptab('コーチの報告');
+  ok(txt().includes('コーチの見立て') && txt().includes('伸び悩みの診断') && txt().includes('調子と性格') && txt().includes('事情') && txt().includes('ポジション'), 'コーチの報告に見立て・診断・調子と性格・事情・ポジション');
+  ok(w.YA.wkName(1) === '4月第1週' && /^\d+年目 \d+月第\d週$/.test(w.YA.ywName(2, 11)), '週の呼び方は「4月第1週」の形（2026-11-21） ' + w.YA.ywName(2, 11));
+  {
+    // コーチの見立て（長所と課題の言葉）はコーチの報告に、概要の残り（プロフィール・ポジションの図・状態・試合・特性・体格…）はプロフィールに
+    const rp = d.querySelector('#main .pdetail .preport');
+    ok(!!rp && rp.querySelectorAll('.ovpc .pro').length >= 1 && rp.querySelectorAll('.ovpc .con').length >= 1 && !rp.querySelector('.abtable'), '長所と短所を言葉で（コーチの報告）');
+    ptab('プロフィール');
     const ov = d.querySelector('#main .pdetail .overview');
-    ok(!!ov, 'コーチの報告に見立て（前の概要）');
-    ok(!!ov && ['コーチの見立て', 'プロフィール', 'ポジション', '状態', '試合', '特性'].every((t) => ov.textContent.includes(t)), '概要に見立て・プロフィール・ポジション・状態・試合・特性');
-    ok(!!ov && !ov.querySelector('.abtable'), 'コーチの報告の見立ては言葉（能力の数字の表はプロフィール）');
-    // 2026-11-20 選手を構成する要素：体格・誕生日・出身・仲間・性格と相性・8週のグラフ・記録
+    ok(!!ov && ['プロフィール', 'ポジション', '状態', '試合', '特性'].every((t) => ov.textContent.includes(t)) && !ov.textContent.includes('コーチの見立て'), '概要（プロフィール・ポジション・状態・試合・特性）はプロフィールに');
+    // 2026-11-20 選手を構成する要素：体格・誕生日・出身・仲間・性格と相性
     ok(!!ov && ['体格', '誕生日', '出身', '仲間', '性格と相性', 'cm', 'kg'].every((t) => ov.textContent.includes(t)), '概要に体格・誕生日・出身・仲間・性格と相性 ' + ['体格', '誕生日', '出身', '仲間', '性格と相性'].filter((t) => !(ov && ov.textContent.includes(t))).join('・'));
     ok(!!ov && /適性20/.test(ov.textContent), '概要のポジションに適性20の位置');
     ok(!!ov && !!ov.querySelector('svg.posmap circle'), '概要にポジションの図');
-    ok(!!ov && ov.querySelectorAll('.ovpc .pro').length >= 1 && ov.querySelectorAll('.ovpc .con').length >= 1, '長所と短所を言葉で');
     const W0 = w.YA._ui.app.w;
     // どの子の見立ても、言葉のつながりが崩れない（「確かストライカー」「不安定うえ」が出ていた）
     const bad = Object.values(W0.players).map((p) => w.YA.coachReport(W0, p)).filter((t) => /うえ、|確か[^な]|苦手こと|がちこと|がち[^な]|undefined|NaN/.test(t));
@@ -307,7 +347,14 @@ async function clearEvents() {
     ok(!!fut && !!fut.dataset.tip && !/\d/.test(fut.textContent), '伸びしろは押すと説明、星で出す');
   }
   ptab('育成');
-  ok(txt().includes('本人の希望') && txt().includes('トップへの近さ'), '選手の進路（希望・トップへの近さ）');
+  // 進路は高3だけに出す（2026-11-28）。高3の子を開いて確かめ、元の子に戻す
+  {
+    const back = A.pSel;
+    const g3 = Object.values(A.w.players).find((p) => p.grade === 3);
+    A.pSel = g3.id; A._pSeen = g3.id; w.YA._ui.render(); ptab('育成');
+    ok(txt().includes('本人の希望') && txt().includes('トップへの近さ'), '高3の進路（希望・トップへの近さ）');
+    A.pSel = back; A._pSeen = back; w.YA._ui.render(); ptab('育成');
+  }
   // 面談の一言と選択肢は選手の状態で変わる（talkSetup）ので、どれかが出ていれば押す
   (['褒める', '課題を伝える', '悩みを聞く', 'できていることを褒める', '背中を押す'].map((t) => btn(t)).find(Boolean) || btn('不安をゆっくり聞く') || btn('足りない点を伝える') || btn('期待していると伝える') || btn('焦らなくていいと聞く') || btn('さらに上を求める') || btn('気を引き締める') || btn('しっかり見ていると伝える') || btn('話を聞く')).click();
   // 2026-11-27 段5：面談の反応は本人の口調の一言で見せ、「自信 +5」のような数字は出さない
@@ -346,7 +393,8 @@ async function clearEvents() {
     const kb2 = d.querySelector('#main .kadaibox');
     console.log(`  課題の画面：札${cards.length}・中身${kopts.length}・出した課題「${w.YA.kadaiLabel(A.w, sp.kd.t, sp.kd.c)}」・手がかり欄「${kb2 ? kb2.textContent.slice(0, 40) : ''}…」`);
     ok(kb2 && /\d+\/\d+週/.test(kb2.textContent) && !!btn('やめる', kb2) && /課題：/.test(kb2.textContent), '課題中は進み具合（N/M週・様子）と「やめる」');
-    ok(!/合って|外れ/.test(kb2.textContent), '合っているかは画面に出さない');
+    // 手がかりの文そのもの（「今の場所が合っているのか、少し気になる子」など）は除いて見る（2026-11-28：乱数でこの文が出ると落ちていた）
+    { const kc = kb2.cloneNode(true); kc.querySelectorAll('.kclue').forEach((x) => x.remove()); ok(!/合って|外れ/.test(kc.textContent), '合っているかは画面に出さない'); }
     // 気づきの場面（2026-11-27 段3）：選手の目（練習の紅白戦）・鍵の手は押せず理由が赤い札で出る・正しい手で「見えた。」→ 覚醒の窓。日常の会話は出来事の窓
     {
       const Y = w.YA;
@@ -510,8 +558,8 @@ async function clearEvents() {
     pOpen(A.pSel);
     const sp = A.w.players[A.pSel];
     ok(!!d.querySelector('#main .pname') && d.querySelector('#main .pname').textContent.includes(sp.name), '選手の帯に名前');
-    // A・Bの入れ替えは名前と同じ段（2026-11-21 品質）
-    { const nb = d.querySelector('#main .pname'), sb = btn('Bに回す') || btn('Aに上げる'); ok(!!sb && nb.parentNode === sb.parentNode && Math.abs(sb.getBoundingClientRect().top - nb.getBoundingClientRect().top) < 30, '選手の帯：Bに回すは名前の段'); }
+    // A・Bの入れ替えは帯の中（2026-11-28 から2行目の右に「比べる」と並ぶ。名前は1行目）
+    { const sb = btn('Bに回す') || btn('Aに上げる'); ok(!!sb && !!sb.closest('#main .phead .phead2 .pacts') && !!d.querySelector('#main .phead .phead1 .pname'), '選手の帯：名前は1行目、Bに回すは2行目の操作の所'); }
   }
   btn('Bに回す') || btn('Aに上げる');
   rail('クラブ');
@@ -525,8 +573,17 @@ async function clearEvents() {
   btn('チーム全員で話す').click();
   { const tb = [...d.querySelectorAll('#main button')].find((b) => b.textContent === 'チーム全員で話す'); ok(txt().includes('空気が少し明るくなった') && !/雰囲気\+/.test(txt()) && !!tb && tb.disabled && /月1回/.test(tb.dataset.why || ''), 'チームへの働きかけは月1回 ' + (tb && [tb.disabled, tb.dataset.why].join('|'))); }
   ok(txt().includes('信頼度') && txt().includes('今年の目標') && !txt().includes('undefined'), 'クラブの概要（信頼度の名前が出る）');
-  ok(txt().includes('指導の方針') && txt().includes('強化部長') && txt().includes('寄り添い'), 'クラブの概要に指導の方針と強化部長');
-  ok(txt().includes('中長期の計画'), 'クラブの概要に中長期の計画');
+  // 2026-11-28 機能の整理：指導の方針と中長期の計画は概要から外した。方針は選ばなくても中立で動く
+  ok(txt().includes('強化部長') && txt().includes('評価の履歴') && txt().includes('クラブの要望') && !txt().includes('指導の方針') && !txt().includes('中長期の計画') && !txt().includes('流儀'), 'クラブの概要に方針と計画が無い（強化部長・評価・要望は残る）');
+  {
+    const pol = w.YA.policyOf(A.w);
+    ok(Object.values(pol).every((v) => v === null) && !w.YA.todoList(A.w).some((x) => x.id === 'policy') && !w.YA.GUIDE['club:over'].ops.join('').includes('方針'), '方針は選ばなければ中立（null）・やり残しとガイドに方針が無い');
+  }
+  // 群の札は既存の部品（.btn.sm）で、選んでいる群は .on。白い地を直に書かない（2026-11-28 夜の見た目で白く浮いていた）
+  {
+    const gs = [...d.querySelectorAll('#main .tabs button.grp')];
+    ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => b.classList.contains('btn') && b.classList.contains('sm') && !/background|color/.test(b.getAttribute('style') || '')), 'クラブの群の札に直に書いた色が無い ' + gs.map((b) => b.getAttribute('style')).join('|'));
+  }
   // 2026-11-21：クラブのやり残しは、どの小タブかに赤い点
   {
     const subs = w.YA.todoSubs(A.w);
@@ -539,8 +596,9 @@ async function clearEvents() {
   for (const k of ['予算と施設', 'スタッフ', 'スカウト', '順位表', '日程と結果', '概要']) {
     csub(k);
     await sleep(10);
-    if (k === '予算と施設') ok(txt().includes('今年の予算') && txt().includes('施設レベル'), '予算の画面');
+    if (k === '予算と施設') ok(txt().includes('今年の予算') && txt().includes('施設レベル') && /育成基金 /.test(txt()) && !!d.querySelector('#main .fundcard'), '予算の画面（育成基金も。2026-11-28 記録から移した）');
     if (k === 'スタッフ') ok(txt().includes('技術コーチ') && txt().includes('スタッフ候補') && txt().includes('監督との関係') && txt().includes('得意は'), 'スタッフの画面（性格・得意・関係が出る）');
+    if (k === 'スタッフ') { const fx = [...d.querySelectorAll('#main .staff-fx')].map((e) => e.textContent); ok(fx.length === 5 && fx.every((t) => /^効き方：/.test(t)) && fx.some((t) => t.includes('技術')) && fx.some((t) => t.includes('疲れ')), 'スタッフの行に練習のコーチとトレーナーの効き方（2026-11-28 練習のコーチの小タブから）' + fx.length); }
     if (k === 'スカウト') ok(txt().includes('来年の高1') && txt().includes('スカウトに出る'), 'スカウトの画面');
     // 見出しと注記が横に並んで1文字ずつ縦に崩れない（2026-11-21 品質）
     if (k === 'スカウト') { const tall = [...d.querySelectorAll('#main .sub, #main b')].filter((e) => /^(見えている度合い|ポジション別の人数)/.test(e.textContent) && e.getBoundingClientRect().height > 30); ok(!tall.length, 'スカウトの見出しが縦に崩れない ' + tall.map((e) => e.textContent.slice(0, 10)).join('/')); }
@@ -626,16 +684,42 @@ async function clearEvents() {
   ok(txt().includes('試合へ'), '試合へのボタン');
   btn('試合へ（').click();
   ok(txt().includes('キックオフ') && txt().includes('vs') && txt().includes('結果まで'), '今週の試合の前の画面');
-  // 2026-11-25 試合前は FM 寄り：戦術・選手の指示・セットプレー・相手。上に A／B の切り替え
+  // 2026-11-28 機能の整理：試合前は 戦術・役割の担当・相手。上に A／B の切り替え。フリー対戦・選手の指示・つまみ・攻める方向・クロス・型の保存はなくした
   const pretab = (n) => { const b = [...d.querySelectorAll('#main .tabs button')].find((x) => x.textContent.trim() === n); if (b) b.click(); return !!b; };
-  ok(['戦術', '選手の指示', 'セットプレー', '相手'].every((n) => [...d.querySelectorAll('#main .tabs button')].some((b) => b.textContent.trim() === n)), '試合前の小タブ4つ');
-  ok(txt().includes('ベンチ（9人）') && txt().includes('戦い方の型'), '戦術の小タブに選手と戦い方');
-  pretab('セットプレー');
-  ok(txt().includes('セットプレーのキッカー') && txt().includes('PK戦の順番') && d.querySelectorAll('#main select').length === 3, 'セットプレーの小タブにキッカーと PK 戦の順番');
-  for (const k of ['選手の指示', '相手']) {
-    pretab(k);
-    await sleep(10);
+  { const names = [...d.querySelectorAll('#main .tabs button')].map((b) => b.textContent.trim()); ok(['戦術', '役割の担当', '相手'].every((n) => names.includes(n)) && !names.includes('選手の指示') && !names.includes('セットプレー'), '試合前の小タブ3つ ' + names.join('/')); }
+  ok(!btn('フリー対戦') && !btn('今週の試合へ戻る') && !txt().includes('フリー対戦'), '試合前にフリー対戦が無い');
+  ok(!!btn('Aチーム') && !!btn('Bチーム') && !!btn('キックオフ') && !!btn('結果まで'), '試合前に A／B の切り替え・キックオフ・結果まで');
+  ok(txt().includes('ベンチ（9人）') && txt().includes('戦い方の型') && txt().includes('展開ごとの指示'), '戦術の小タブに先発の入れ替え・戦い方の型・展開ごとの指示');
+  ok(!d.querySelector('#main input[type=range]') && ![...d.querySelectorAll('#main .h, .sheet .h')].some((e) => /攻める方向|クロスの種類/.test(e.textContent)) && ![...d.querySelectorAll('#main button')].some((b) => /^型/.test(b.textContent.trim()) || b.textContent.trim() === '役割'),'戦術につまみ・攻める方向・クロス・型の保存・役割の表示が無い');
+  {
+    const cs = d.querySelector('#main select[data-cond="lose"]');
+    cs.value = 'ハイプレス';
+    cs.dispatchEvent(new w.Event('change', { bubbles: true }));
+    ok(A.w.cond && A.w.cond.lose === 'ハイプレス', '展開ごとの指示を試合前に決められる');
+    const t0 = w.YA.teamFromWorld(A.w, 'A');
+    ok(t0._cond.lose === 'ハイプレス', '展開ごとの指示が試合のチームに入る');
+    cs.value = '';
+    cs.dispatchEvent(new w.Event('change', { bubbles: true }));
   }
+  // 役割は自動：得意な役割がその位置で使えればそれ、なければ位置の既定
+  {
+    const t0 = w.YA.teamFromWorld(A.w, 'A');
+    const bad = t0.lineup.filter((s, i) => { const p = t0.players[s.pid]; const rs = w.YA.rolesAt(s, i); return s.role !== (p.favRole && rs.includes(p.favRole) ? p.favRole : rs[0]) || s.duty !== w.YA.defaultDuty(s.role); });
+    ok(bad.length === 0 && A.w.lineupA.every((s, i) => s.role === t0.lineup[i].role), '役割は得意な役割か位置の既定で自動に当たる ' + bad.length);
+  }
+  pretab('役割の担当');
+  ok(txt().includes('セットプレーのキッカー') && txt().includes('PK戦の順番') && txt().includes('キャプテン') && d.querySelectorAll('#main select').length === 5, '役割の担当の小タブにキッカー・キャプテン・PK 戦の順番');
+  {
+    const cap = d.querySelector('#main select[data-cap="captain"]');
+    const opt = [...cap.options].find((o2) => o2.value && o2.value !== A.w.captain && o2.value !== A.w.vice);
+    cap.value = opt.value;
+    cap.dispatchEvent(new w.Event('change', { bubbles: true }));
+    ok(A.w.captain === opt.value && d.querySelector('#main select[data-cap="captain"]').value === opt.value, '役割の担当でキャプテンを決められる');
+    const vc = d.querySelector('#main select[data-cap="vice"]');
+    ok(![...vc.options].some((o2) => o2.value === A.w.captain), '副キャプテンの候補にキャプテンは出ない');
+  }
+  pretab('相手');
+  await sleep(10);
   // 2026-11-16 相手の分析：先発に位置の札（分析の担当がいれば）と要注意の印
   ok(txt().includes('先発（') && (w.YA.analysisLevel(A.w) < 1 || (d.querySelectorAll('#main .plist .pos').length >= 11 && txt().includes('要注意'))), '相手の分析に先発の位置と要注意');
   // 編成（FM風）：先発・ベンチ・控え外を、タップ→タップで入れ替える
@@ -672,7 +756,9 @@ async function clearEvents() {
     const nowL = A.w.lineupA.map((s) => s.pid);
     ok(nowL[5] !== lu0[5] && A.w.benchA.includes(lu0[5]), 'ベンチの選手と先発が入れ替わる');
     ok(nowL.length === 11 && new Set(nowL.concat(A.w.benchA)).size === 20, '入れ替え後も先発11＋ベンチ9で重複なし');
-    // 控え外：選んで入れ替える
+    // 控え外：ふだんは閉じている（2026-11-28 スクロールを減らす）。「見る」で開いて、選んで入れ替える
+    ok(d.querySelectorAll('.pitem.sq').length === 9 && !!btn('見る ▾'), '控え外はふだん閉じている');
+    btn('見る ▾').click();
     const res = [...d.querySelectorAll('.pitem.sq')].slice(9);
     ok(res.length >= 10, '控え外の選手が並ぶ ' + res.length);
     // 控え外 → ベンチ：Bの選手を入れると、入れ替わった選手はBに回り、Bの並びからも抜ける
@@ -694,15 +780,24 @@ async function clearEvents() {
     }
   }
   pretab('戦術');
-  ok(txt().includes('クロスの種類') && txt().includes('戦い方の浸透'), '戦術の細かい設定（クロス・浸透）');
-  btn('高い（長身が生きる）').click();
-  ok(A.w.tactic && A.w.tactic.crossType === 'high', 'クロスの種類が保存される');
-  pretab('セットプレー');
+  ok(txt().includes('浸透') && txt().includes('相性'), '戦術に相性と浸透');
+  // 型は1つのボタンから一覧で選ぶ。選ぶと型の既定値（つまみの値は型どおり）
+  {
+    const tbtn = () => [...d.querySelectorAll('#main .tacrow button')].find((b) => / ▾$/.test(b.textContent));
+    tbtn().click();
+    btn('カウンター', d.querySelector('.sheet')).click();
+    const tc = A.w.tactic;
+    ok(tc.type === 'カウンター' && w.YA.KNOBS.every(([k]) => tc[k] === w.YA.TACTICS['カウンター'][k]) && !tc.dir && tbtn().textContent.includes('カウンター'), '型を選ぶと型の既定値になる');
+    tbtn().click();
+    btn('ポゼッション', d.querySelector('.sheet')).click();
+    ok(A.w.tactic.type === 'ポゼッション', '型を戻せる');
+  }
+  pretab('役割の担当');
   const fkSel = d.querySelectorAll('#main select')[0];
   fkSel.value = fkSel.options[2].value;
   fkSel.dispatchEvent(new w.Event('change', { bubbles: true }));
   ok(A.w.tactic.fk === fkSel.options[2].value, 'キッカーの指定が保存される');
-  { const before = (A.w.pkOrder || []).length; const pb = [...d.querySelectorAll('#main .pkrow button')].find((b) => !b.classList.contains('on')); pb.click(); ok((A.w.pkOrder || []).length === before + 1, 'セットプレーで PK 戦の順番に入れられる'); }
+  { const before = (A.w.pkOrder || []).length; const pb = [...d.querySelectorAll('#main .pkrow button')].find((b) => !b.classList.contains('on')); pb.click(); ok((A.w.pkOrder || []).length === before + 1, '役割の担当で PK 戦の順番に入れられる'); }
   pretab('戦術');
   // 布陣は「布陣：」のボタンから一覧で選ぶ。変えたら「元に戻す」で1回戻せる（2026-11-17）
   for (const f of ['4-4-2', '3-5-2', '4-2-3-1', '5-3-2', '4-3-3']) {
@@ -713,23 +808,26 @@ async function clearEvents() {
   ok(!!btn('元に戻す'), '布陣を変えたあとは「元に戻す」が押せる');
   btn('元に戻す').click();
   ok(!btn('元に戻す'), '元に戻すは1回だけ');
-  // 型：空の型は呼び出せない（理由つき）、保存→呼び出し、上書きは確かめる
-  btn('型').click();
-  const loads = [...d.querySelectorAll('.sheet button')].filter((b) => b.textContent === '呼び出す');
-  ok(loads.length === 3 && loads.every((b) => b.disabled && b.dataset.why), '空の型の「呼び出す」は押せず、理由がある');
-  btn('ここに保存', d.querySelector('.sheet')).click();
-  btn('型').click();
-  btn('呼び出す', d.querySelector('.sheet')).click();
-  btn('型').click();
-  btn('ここに保存', d.querySelector('.sheet')).click();
-  ok(txt().includes('上書きしますか'), '保存してある型への保存は上書きを確かめる');
-  btn('やめる', d.querySelector('.sheet')).click();
+  // 古い保存：つまみ・攻める方向・クロス・選んだ役割が残っていても、例外なく型の既定値と自動の役割に戻る
+  {
+    const save = JSON.parse(JSON.stringify(A.w));
+    A.w.tactic = Object.assign({}, A.w.tactic, { type: 'カスタム', baseType: '堅守', tempo: 0.99, press: 0.01, dir: 1, crossType: 'high' });
+    A.w.lineupA[5].role = 'なにか古い役割'; A.w.lineupA[5].duty = 'xx';
+    w.YA.tidyTactics(A.w);
+    const W = A.w;
+    ok(W.tactic.type === '堅守' && W.tactic.tempo === w.YA.TACTICS['堅守'].tempo && !W.tactic.dir && !W.tactic.crossType && W.tactic.fk === save.tactic.fk, '古い保存のつまみ・方向・クロスは型の既定値に戻る（キッカーは残る）');
+    ok(w.YA.rolesAt(W.lineupA[5], 5).includes(W.lineupA[5].role) && !!w.YA.ROLE_DEF[W.lineupA[5].role], '古い保存の役割も自動に直る');
+    ok(errors.length === 0, '古い保存で例外が出ない ' + errors.slice(0, 2).join('|'));
+    A.tab = 'match'; A.view = 'pre';
+    w.YA._ui.render();
+  }
 
   // 試合中
   btn('キックオフ').click();
   await sleep(300);
   ok(!d.querySelector('.stage canvas') && !!d.querySelector('.feed') && !!d.querySelector('.mstat') && !!d.querySelector('.scoreboard'), '試合の画面（図は出さず、実況の流れと数字）');
   ok(txt().includes('止める') && txt().includes('自動停止') && txt().includes('結果まで'), '止めるボタン・自動停止・結果まで');
+  ok([...d.querySelectorAll('.scoreboard .tn')].every((e) => [...e.textContent].length <= 5) && w.YA.clipName('ノースウィンド学院高校', 5) === 'ノースウ…' && w.YA.clipName('鹿島北', 5) === '鹿島北', '上の帯のチーム名は5字までに切る（「止める」が画面の外に出ない）');
   ok(!!d.querySelector('.feed .fl') && txt().includes('ボール保持'), '実況の流れに開始の1行・右に試合の数字');
   ok(d.querySelectorAll('.mrate .rrow').length === 11 && /^\d+\.\d$/.test(d.querySelector('.mrate .rrow b').textContent), '試合中に選手ごとの採点が11人ぶん出る');
   ok(['パス成功率', 'タックル', 'CK', 'ファウル', 'オフサイド'].every((x) => d.querySelector('.mstat').textContent.includes(x)), '試合中に細かい数（パス・タックル・CK・ファウル・オフサイド）');
@@ -743,9 +841,18 @@ async function clearEvents() {
   let n = 0;
   while (!d.querySelector('.sheet') && n++ < 100) await sleep(50);
   ok(!!d.querySelector('.sheet'), '止めたら操作パネルが開く');
-  for (const k of ['交代', '布陣・役割', '戦い方', '指示', '声かけ']) {
-    btn(k, d.querySelector('.sheet')).click();
+  // 2026-11-28 試合中の小タブは 交代・布陣・戦い方・指示・声かけ の4つ（指示と声かけを1つに、役割の選択・つまみは外した）
+  { const names = [...d.querySelectorAll('.sheet .tabs button')].map((b) => b.textContent.trim()); ok(names.join('/') === '交代/布陣/戦い方/指示・声かけ', '試合中の小タブ4つ ' + names.join('/')); }
+  for (const k of ['交代', '布陣', '戦い方', '指示・声かけ']) {
+    [...d.querySelectorAll('.sheet .tabs button')].find((b) => b.textContent.trim() === k).click();
     await sleep(10);
+    if (k === '布陣') ok(!d.querySelector('.sheet .rolegrid') && !txt().includes('任務') && txt().includes('役割は「'), '試合中の布陣に役割の選択が無い（自動の役割を一言）');
+    if (k === '戦い方') ok(!d.querySelector('.sheet input[type=range]') && ![...d.querySelectorAll('#main .h, .sheet .h')].some((e) => /攻める方向|クロスの種類/.test(e.textContent)) && txt().includes('セットプレーのキッカー'), '試合中の戦い方につまみが無く、キッカーは残る');
+    if (k === '指示・声かけ') {
+      ok(txt().includes('激励') && txt().includes('仕掛けろ'), '指示・声かけに声かけと指示の両方');
+      const ib = [...d.querySelectorAll('.sheet button')].find((b) => b.textContent.trim() === '仕掛けろ');
+      ok(ib.disabled && !!ib.dataset.why, 'チーム全体を選んでいるときの指示は押せず、理由がある');
+    }
   }
   btn('交代', d.querySelector('.sheet .tabs')).click();
   const items = [...d.querySelectorAll('.sheet .pitem')];
@@ -753,9 +860,17 @@ async function clearEvents() {
   items.filter((b) => b.querySelector('.pos.FW'))[3].click();
   const subBtn = btn('交代する'); // 試合の進み具合で交代の画面が出ないことがある（時間任せの試験）ので、あるときだけ押す
   if (subBtn) subBtn.click();
-  btn('声かけ', d.querySelector('.sheet .tabs')).click();
+  btn('指示・声かけ', d.querySelector('.sheet .tabs')).click();
   btn('激励').click();
   ok(txt().includes('チーム全体に「激励」'), '声かけの反応');
+  {
+    const pb = [...d.querySelectorAll('.sheet .fm-row button')].find((b) => /^\d+ /.test(b.textContent.trim()));
+    pb.click();
+    const ib = [...d.querySelectorAll('.sheet button')].find((b) => b.textContent.trim() === '仕掛けろ');
+    ok(!ib.disabled, '1人を選ぶと指示を出せる');
+    ib.click();
+    ok(d.querySelector('.sheet .msglog') && d.querySelector('.sheet .msglog').textContent.length > 0, '指示の反応が出る');
+  }
   btn('再開', d.querySelector('.sheet')).click();
   ok(!d.querySelector('.sheet'), '再開でパネルが閉じる');
   btn('結果まで').click();
@@ -782,14 +897,13 @@ async function clearEvents() {
     [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.textContent.trim() === '概要').click();
     ok(!d.querySelector('#main .np') && [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.classList.contains('on')).textContent.trim() === '概要', '新聞の画面：「概要」で数字のページへ切り替わる');
   }
-  ok(['概要', '選手', 'チーム', '流れ'].every((n) => [...d.querySelectorAll('#main .rtabs2 button')].some((b) => b.textContent.trim() === n)) && txt().includes('気づき') && txt().includes('採点') && txt().includes('得点'), '試合後の画面（概要・選手・チーム・流れ）');
+  { const names = [...d.querySelectorAll('#main .rtabs2 button')].map((b) => b.textContent.trim()); ok(names.join('/') === '新聞/概要/選手/チームと流れ' && txt().includes('気づき') && txt().includes('採点') && txt().includes('得点'), '試合後の画面（新聞・概要・選手・チームと流れ） ' + names.join('/')); }
   // 気づき：効いた特性は子ごとに1行（同じ子が2行に出ない）。不満などの指摘が先（2026-11-21 品質）
   { const ip = [...d.querySelectorAll('[data-insight-player] b')].map((e) => e.textContent); ok(new Set(ip).size === ip.length && !/回効いた/.test(txt()), '気づきは子ごとに1行 ' + ip.join('/'));
     const all = [...d.querySelectorAll('.insight')], fb = all.findIndex((e) => e.classList.contains('bad')), fp = all.findIndex((e) => e.hasAttribute('data-insight-player')); ok(fb < 0 || fp < 0 || fb < fp, '気づき：大事な指摘が上'); }
   { const rt = (n) => [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.textContent.trim() === n).click();
     rt('選手'); ok(d.querySelectorAll('#main .plist .pitem').length >= 11 && txt().includes('タックル') && txt().includes('セーブ'), '試合後の選手：全員の採点と数字');
-    rt('チーム'); ok(['ボール保持', 'パス成功率', 'CK', 'ファウル', 'イエロー'].every((x) => txt().includes(x)) && !d.querySelector('#main svg'), '試合後のチーム：数字の比較（図は出さない）');
-    rt('流れ'); ok(txt().includes('見どころ') && txt().includes('実況'), '試合後の流れ：見どころと実況');
+    rt('チームと流れ'); ok(['ボール保持', 'パス成功率', 'CK', 'ファウル', 'イエロー'].every((x) => txt().includes(x)) && !d.querySelector('#main svg') && txt().includes('見どころ') && txt().includes('実況') && !!d.querySelector('#main .tfpane'), '試合後のチームと流れ：数字の比較と見どころ・実況（図は出さない）');
     rt('概要'); }
   ok(A.w.phase === 'after' && A.w.rec.w + A.w.rec.d + A.w.rec.l === 1, '試合の結果が名簿の世界に入る');
   // 段4 新聞：載った記事は選手の「経歴」に残り、そこから紙面を開ける。卒業生の経歴のページにも出る
@@ -917,7 +1031,7 @@ async function clearEvents() {
     await sleep(20);
     ok(!d.querySelector('.sheet') && A.w.players, '書き出したデータを復元できる');
     rail('記録');
-    ltab('卒業生名鑑');
+    ltab('名鑑');
     ok(d.querySelectorAll('#main .pitem').length >= 12, '卒業生が名鑑に並ぶ');
     // 段2：設定の文字の大きさ・お知らせの重さ、実績、名前の書き換え
     rail('ほか');
@@ -961,17 +1075,18 @@ async function clearEvents() {
     // 2段目その1：系譜タブ（決定139）
     {
       rail('記録');
-      ok(A.tab === 'lineage' && ['卒業生名鑑', '殿堂'].every((x) => txt().includes(x)) && ['卒業生', 'クラブの歴史', '監督'].every((x) => !!btn(x, d.querySelector('#main .tabs'))), '記録タブは3つの群（卒業生・クラブの歴史・監督。2026-11-25）');
-      ok(ltab('実績') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && ltab('年表') && ltab('育成基金'), 'クラブの歴史の群に実績（上に次の実績）・年表・育成基金');
-      ok(ltab('クラブ史') && txt().includes('主な記録') && txt().includes('リーグの履歴'), 'クラブの歴史にクラブ史（「ほか」から移した）');
+      ok(A.tab === 'lineage' && ['名鑑', '殿堂'].every((x) => txt().includes(x)) && ['卒業生', 'クラブの歴史', '監督'].every((x) => !!btn(x, d.querySelector('#main .tabs'))), '記録タブは3つの群（卒業生・クラブの歴史・監督。2026-11-25）');
+      ok(ltab('実績と図鑑') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && txt().includes('覚醒の図鑑'), 'クラブの歴史の群に実績と図鑑（上に次の実績。2026-11-28 1つに）');
+      ok(ltab('クラブの歩み') && txt().includes('年表') && txt().includes('主な記録') && txt().includes('リーグの履歴') && txt().includes('クラブ史'), 'クラブの歩み＝年表とクラブ史（2026-11-28 1つに）');
+      { const gs = [...d.querySelectorAll('#main .tabs button.grp')]; ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => !/background|color/.test(b.getAttribute('style') || '')), '記録の群の札に直に書いた色が無い'); }
       ok(ltab('監督の経歴') && txt().includes('年ごとの評価') && txt().includes('指導者'), '監督の群に監督の経歴');
       // 2026-11-21「系譜の画面はいらない」：系譜図の小タブとホームの系譜の小窓を外した
       ok(!ltab('系譜図') && !d.querySelector('.lin-svg') && ![...d.querySelectorAll('#rail button')].some((b) => b.textContent.includes('系譜')), '系譜図が無く、左の帯は「記録」');
       // 2026-11-17：系譜の小タブは「監督の注文」「移籍先クラブ」（クラブ＞トップ・左の帯のクラブと中身が違うので）
       const ltabs = [];
       for (const g of ['卒業生', 'クラブの歴史', '監督']) { btn(g, d.querySelector('#main .tabs')).click(); ltabs.push(...[...d.querySelectorAll('#main .tabs button:not(.grp)')].map((b) => b.textContent.trim())); }
-      ok(!ltabs.includes('監督の注文') && ltabs.includes('移籍先クラブ') && !ltabs.includes('トップ') && !ltabs.includes('クラブ'), '記録の小タブ：監督の注文はクラブ → トップへまとめた。名前がほかと重ならない ' + ltabs.join('・'));
-      for (const n of ['ライバル', '移籍', 'クラブ']) {
+      ok(ltabs.join('・') === '名鑑・便り・クラブの歩み・実績と図鑑・監督の経歴・ライバル・移籍', '記録の小タブは7つ（2026-11-28 12 → 7。殿堂・移籍先クラブ・育成基金なし） ' + ltabs.join('・'));
+      for (const n of ['ライバル', '移籍']) {
         const label = { トップ: '監督の注文', クラブ: '移籍先クラブ' }[n] || n;
         ltab(label);
         ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
@@ -1083,7 +1198,7 @@ async function clearEvents() {
         if (!w.YA.MENUS[tw.plan.days[0].menu] || !(w.YA.MENUS[tw.plan.days[0].menu].fat > 0)) tw.plan.days[0].menu = Object.keys(w.YA.MENUS).find((k) => w.YA.MENUS[k].fat > 0);
         for (let k = 35; k < 40 && w.YA.todoList(tw).length; k++) tw.week = k;
         const SL = w.YA.todoSoft(tw).map((x) => x.id);
-        ok(!w.YA.todoList(tw).length && ['talkw', 'staract', 'plan'].every((k) => SL.includes(k)) && !SL.includes('scoutw'), '期限ものがない週も、今週やれること（面談・課題中の子と過ごす・練習の見直し。スカウトは下の一言と二重にしない）が出る ' + SL.join(','));
+        ok(!w.YA.todoList(tw).length && ['talkw', 'staract', 'plan'].every((k) => SL.includes(k)) && SL.filter((k) => k === 'scoutw').length <= 1, '期限ものがない週も、今週やれること（面談・課題中の子と過ごす・練習の見直し。スカウトは1行だけ＝2026-11-28 から別の一言の行は無い）が出る ' + SL.join(','));
         A.w = tw; A.tab = 'home'; w.YA._ui.render();
         const card2 = d.querySelector('.todo');
         ok(card2 && d.querySelector('.home-mid').textContent.split('スカウトに出る').length === 2 && card2.textContent.includes('課題中の子と過ごす') && card2.textContent.includes('練習を見直す') && !d.querySelector('#rail .tdot'), 'ホームに今週やれることが出る（左の帯の赤い点は期限ものだけ）');
@@ -1099,15 +1214,27 @@ async function clearEvents() {
         A.w = keepW; A.tab = keepTab; w.YA._ui.render();
         ok(errors.length === 0, 'やり残しで例外なし: ' + errors.slice(0, 2).join('|'));
       }
-      for (const n of ['実績', '図鑑', '殿堂', '年表', '育成基金', '卒業生名鑑']) {
+      for (const n of ['実績と図鑑', 'クラブの歩み', '便り', '監督の経歴', '名鑑']) {
         ok(ltab(n), n + 'の小タブがある');
         ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
       }
-      // 育成基金：お金は YA.yen、使う前に確かめ、結果を知らせる（2026-11-17）
+      // 殿堂は名鑑の絞り込み（2026-11-28）
+      {
+        ltab('名鑑');
+        btn('殿堂', d.getElementById('main')).click();
+        ok(A.af === 'hall' && /殿堂（正式 \d+人・候補 \d+人）/.test(txt()) && errors.length === 0, '名鑑の絞り込み「殿堂」で殿堂の一覧');
+        btn('全員', d.getElementById('main')).click();
+        A.lt = 'hall'; w.YA._ui.render();
+        ok(A.lt === 'alumni' && A.af === 'hall' && errors.length === 0, '前の小タブ（殿堂）を覚えていても名鑑の殿堂へ');
+        A.lt = 'fund'; w.YA._ui.render();
+        ok(A.lt === 'story' && errors.length === 0, '前の小タブ（育成基金）を覚えていても開ける');
+        A.af = 'all'; ltab('名鑑');
+      }
+      // 育成基金：お金は YA.yen、使う前に確かめ、結果を知らせる（2026-11-17）。2026-11-28 クラブ → 予算と施設へ
       {
         const f0 = A.w.fund;
         A.w.fund = 12000;
-        ltab('育成基金');
+        A.tab = 'club'; A.ct = 'money'; w.YA._ui.render();
         ok(txt().includes('育成基金 1.2億円') && !/\d万(?![円人回])/.test(txt()), '育成基金の額は YA.yen（12000万円 → 1.2億円）');
         btn('使う', d.getElementById('main')).click();
         const sh = d.querySelector('.sheet');
@@ -1117,33 +1244,38 @@ async function clearEvents() {
         const t = d.getElementById('ya-toast');
         ok(A.w.fund < 12000 && !!t && /使いました/.test(t.textContent) && /残り/.test(t.textContent), '使うと結果の文が出る ' + (t && t.textContent));
         A.w.fund = f0;
-        ltab('図鑑');
+        rail('記録');
+        ltab('実績と図鑑');
         ok(![...d.querySelectorAll('#main .card[title]')].some((c) => c.getAttribute('title')), '図鑑の手がかりは title ではなく本文に');
-        ltab('実績');
         ok(d.querySelectorAll('#main .chip[data-tip]').length > 0 && !d.querySelector('#main .chip[title]'), '実績の銅銀金の札は押すと名前が出る');
       }
-      ltab('図鑑');
+      ltab('実績と図鑑');
       ok(txt().includes('覚醒の図鑑 ') && txt().includes('/80') && txt().includes('？'), '図鑑：80種が並び、未発見は？');
-      ltab('実績');
       ok(txt().includes('/72') && txt().includes('銅'), '実績は72個の銅銀金');
       ok(d.querySelectorAll('#main .plist > .pitem').length === 24, '実績は銅銀金を1行にまとめて24行（2026-11-16。11-20 に図鑑の40/60/80種を足した）');
-      ltab('図鑑');
-      { const g = [...d.querySelectorAll('#main .scroll')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(4'), '図鑑は4列の札・80種（2026-11-20）'); }
-      ltab('実績');
+      { const g = [...d.querySelectorAll('#main .scroll')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(3'), '図鑑は札・80種（2026-11-20。11-28 実績と並べて3列）'); }
       rail('ホーム');
       ok(!txt().includes('系譜図') && !d.querySelector('.lin-svg') && !txt().includes('次の実績'), 'ホームに系譜の小窓も次の実績も無い（2026-11-25 次の実績は記録へ）');
       rail('ほか');
       ok(txt().includes('設定') || txt().includes('実績と引退'), '歯車から設定へ');
     }
-    // フリー対戦（成績に残らない）
     rail('選手');
     pOpen();
     ptab('コーチの報告');
-    ok(txt().includes('キャプテン') && txt().includes('ポジション'), '選手にキャプテンとポジション変更');
-    btn('キャプテンにする').click();
-    ok(A.w.captain != null, 'キャプテンを指名');
+    // 2026-11-28：キャプテンは試合前の「役割の担当」へ移した。選手画面にはポジション変更だけ（押すと窓）
+    {
+      const fp = Object.values(A.w.players).find((p) => p.pos !== 'GK');
+      A.pSel = fp.id; A._pSeen = fp.id; A.pOpen = true; A.pTab = 'rep'; w.YA._ui.render();
+      ok(!btn('キャプテンにする') && !btn('副キャプテン') && txt().includes('ポジション'), '選手画面にキャプテンのボタンが無い・ポジションはある');
+      btn('変える', d.querySelector('#main .ppos')).click();
+      const sh = d.querySelector('.sheet');
+      ok(!!sh && /ポジションを変える/.test(sh.textContent) && sh.querySelectorAll('button').length >= 13, 'ポジションを変える窓が開く（13の位置）');
+      if (sh) btn('閉じる', sh).click();
+    }
     rail('試合');
     ok(txt().includes('キックオフ'), '試合の前の画面');
+    // 2026-11-28 フリー対戦はなくした：試合のない週はキックオフ・結果までが押せず、理由がある
+    if (A.w.phase !== 'match') { const kb = [...d.querySelectorAll('#main button')].filter((b) => /キックオフ|結果まで/.test(b.textContent)); ok(kb.length === 2 && kb.every((b) => b.disabled && b.dataset.why) && txt().includes('今週の試合はありません') && !txt().includes('フリー対戦'), '試合のない週はキックオフ・結果までが押せない（理由つき）'); }
     ok(errors.length === 0, '例外: ' + errors.slice(0, 3).join(' | '));
     // 金の特性：詳しい画面に金の札と、金までの進み具合が出る
     {
@@ -1205,12 +1337,12 @@ async function clearEvents() {
     await sleep(10);
     pOpen();
     ptab('育成');
-    ok(txt().includes('今年の育成計画') && txt().includes('伸び悩みの診断') && txt().includes('位置の転向練習') && !txt().includes('この子との記憶'), '選手の育て方に育成計画・診断・転向');
-    ptab('経歴');
-    ok(!txt().includes('今年の育成計画') && (txt().includes('最近のこと') || txt().includes('まだ思い出はありません')), '選手の思い出は別の小タブ');
-    btn('…').click();
-    ok(!!btn('PK戦のキッカー') && !btn('名前を変える'), '「…」に比べる・PK（名前は変えられない）');
-    btn('他の子と比べる').click();
+    // 2026-11-28：育成計画・癖は練習の個人へ、診断はコーチの報告へ、師匠・転向はなくした
+    ok(txt().includes('話す・過ごす') && !txt().includes('今年の育成計画') && !txt().includes('位置の転向練習') && !txt().includes('この子との記憶'), '選手の育成は話す・過ごす（育成計画・転向は無い）');
+    ptab('成績と経歴');
+    ok(txt().includes('今季の A') && (txt().includes('最近のこと') || txt().includes('まだ思い出はありません')), '成績と経歴は1つの小タブ');
+    ok(!btn('…') && !btn('名前を変える'), '「…」は無い（名前は変えられない）');
+    btn('比べる', d.querySelector('#main .phead')).click();
     ok(!!d.querySelector('.sheet') && txt().includes('比べる子を選ぶ'), '比べる画面が開く');
     const sh2 = d.querySelector('.sheet');
     const first2 = sh2 && sh2.querySelector('.pitem');

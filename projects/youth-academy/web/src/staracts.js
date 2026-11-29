@@ -162,20 +162,22 @@
     const msg = app.saMsg && app.saMsg.pid === p.id ? app.saMsg : null;
     // 2列のカードに、効き目の札と押せない理由（2026-11-18 ユーザビリティ12：2行の説明が6つ続き、長かった）。
     // 説明の全文は「説明を見る」で開く（title の長押しは iPhone で見えないので本文に出す）
-    const full = !!app.saAbout;
-    return h('div', { class: 'card', style: 'padding:6px 9px;margin:6px 0;background:#fff8e1;border-color:#e6c200' },
-      h('div', { class: 'row' }, h('div', { class: 'h grow' }, `課題中の子と過ごす（今週あと${Math.max(0, left)}回・課題中の子全体で週${YA.STAR_ACT_WEEK}回）`), h('button', { class: 'btn sm', onclick: () => { app.saAbout = !full; if (rerender) rerender(); } }, full ? '説明を閉じる' : '説明を見る')),
+    // 2026-11-28 機能の整理：育成タブは 844×390 でスクロールなしに収める → 3列の小さな札。押せない理由は札に書かず、触れたとき（why）に出す。
+    // 説明の全文は「説明を見る」で窓に出す（前は札の中に足して、札が縦に伸びた）
+    const about = () => YA._v.modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(640px,96%);max-height:94%;padding:10px 12px;gap:4px;overflow:auto' },
+      h('div', { class: 'row' }, h('div', { class: 'h grow' }, '課題中の子と過ごす'), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
+      ...YA.STAR_ACTS.map((d) => { const why = YA.starActWhy(w, p, d.k); return h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;flex-direction:column;gap:0' }, h('b', { style: 'font-size:12px' }, d.name), h('span', { style: 'font-size:11.5px;line-height:1.4' }, d.about), why ? h('span', { style: 'font-size:11px;color:#8a5a00;font-weight:700' }, why) : null); })));
+    return h('div', { class: 'staracts', style: 'display:flex;flex-direction:column;gap:3px;min-width:0' },
+      h('div', { class: 'row', style: 'gap:4px' }, h('b', { class: 'grow', style: 'font-size:12px' }, `課題中の子と過ごす（今週あと${Math.max(0, left)}回・課題中の子全体で週${YA.STAR_ACT_WEEK}回）`), h('button', { class: 'btn sm', style: 'min-height:24px;padding:0 8px;font-size:11px', onclick: about }, '説明を見る')),
       p.pact ? h('div', { class: 'note', style: 'color:var(--ink)' }, YA.pactLine(w, p)) : null,
-      h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px' },
+      h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px' },
         YA.STAR_ACTS.map((d) => {
           const why = YA.starActWhy(w, p, d.k);
-          return h('button', { class: 'btn sm', style: 'flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-height:46px;gap:2px', disabled: !!why, why: why || '',
+          return h('button', { class: 'btn sm saact', style: 'flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-height:33px;padding:1px 6px;gap:1px;line-height:1.2', disabled: !!why, why: why || '',
             onclick: () => { const r = YA.starAct(w, p, d.k); app.saMsg = { pid: p.id, t: r.msg, line: r.line }; if (YA.saveWorld) YA.saveWorld(); if (rerender) rerender(); } },
-          h('b', {}, d.name),
-          h('span', { style: 'display:flex;flex-wrap:wrap;gap:3px' }, ...(YA.STAR_ACT_TAGS[d.k] || []).map((t) => h('span', { class: 'chip ' + (/疲れ|年1回/.test(t) ? 'gray' : 'trait'), style: 'font-size:11px;padding:0 6px' }, t))),
-          why ? h('small', { style: 'font-weight:700;font-size:11px;color:#8a5a00' }, why) : null,
-          full ? h('small', { style: 'font-weight:600;opacity:.8;font-size:11.5px;line-height:1.35' }, d.about) : null);
+          h('b', { style: 'font-size:11.5px' }, d.name),
+          h('span', { style: 'display:flex;flex-wrap:nowrap;gap:2px;overflow:hidden;max-width:100%' }, ...(YA.STAR_ACT_TAGS[d.k] || []).slice(0, 2).map((t) => h('span', { class: 'chip ' + (/疲れ|年1回/.test(t) ? 'gray' : 'trait'), style: 'font-size:10.5px;padding:0 4px;line-height:15px;white-space:nowrap' }, t))));
         })),
-      msg ? h('div', { class: 'card', style: 'padding:5px 8px;margin-top:5px;background:#fff' }, msg.line ? h('div', {}, h('b', {}, first(p) + '：'), `「${msg.line}」`) : null, h('div', { class: 'note', style: 'color:var(--ink)' }, msg.t)) : null);
+      msg ? h('div', { class: 'card', style: 'padding:3px 8px;background:#fff;box-shadow:none' }, msg.line ? h('div', { style: 'font-size:12px' }, h('b', {}, first(p) + '：'), `「${msg.line}」`) : null, h('div', { class: 'note', style: 'color:var(--ink)' }, msg.t)) : null);
   };
 })();
