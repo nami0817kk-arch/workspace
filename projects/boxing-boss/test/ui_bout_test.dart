@@ -28,6 +28,9 @@ void main() {
     await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: BoutScreen(ctl: ctl, offer: o, existing: b)));
     await tester.pump();
     expect(find.textContaining('見立て'), findsOneWidget);
+    expect(find.textContaining('の数字（当たり／手数）'), findsOneWidget); // 前のラウンドの数字
+    expect(find.text('前に出る'), findsOneWidget); // 作戦の4つの軸
+    await tester.scrollUntilVisible(find.text('叱る'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('叱る'), findsOneWidget);
     await tester.tap(find.text('叱る'));
     await tester.pump();
