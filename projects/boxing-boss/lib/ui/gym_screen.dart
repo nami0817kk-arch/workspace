@@ -15,20 +15,56 @@ class GymScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = ctl.game, gym = g.gym;
-    final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages;
+    final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages - gym.interest;
+    final next = g.nextPremises;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(gym.name, style: ts(22, w: FontWeight.w700))),
       SectionTitle(tr('お金（1週あたり）', 'Money (per week)')),
       _Box(children: [
         _line(tr('所持金', 'Cash'), yen(gym.money), big: true),
         _line(tr('練習生の月謝（${gym.members.round()}人）', 'Member fees (${gym.members.round()})'), '+${yen(gym.feeIncome)}'),
+        Padding(
+          padding: const EdgeInsets.only(left: 8, bottom: 4),
+          child: Text([for (final l in Layer.values) '${l.label} ${gym.layers[l]!.round()}${tr('人', '')}'].join(tr('・', ' · ')), style: ts(11, c: C.faint)),
+        ),
         if (g.lastSponsor > 0) _line(tr('スポンサー', 'Sponsors'), '+${yen(g.lastSponsor)}'),
         _line(tr('家賃と設備の維持', 'Rent and upkeep'), '−${yen(gym.upkeep)}'),
-        _line(tr('トレーナーの給料', 'Coach wages'), '−${yen(gym.wages)}'),
+        _line(tr('トレーナーの給料・寮', 'Coach wages and dorm'), '−${yen(gym.wages)}'),
+        if (gym.debt > 0) _line(tr('借金の利子（借金${yen(gym.debt)}）', 'Interest (debt ${yen(gym.debt)})'), '−${yen(gym.interest)}', color: C.warn),
         const Divider(height: 16),
         _line(tr('差し引き', 'Net'), '${net >= 0 ? '+' : '−'}${yen(net.abs())}', color: net >= 0 ? C.good : C.red),
         const SizedBox(height: 4),
-        Text(tr('試合の報酬は、選手の取り分の3分の1がジムに入る。王者が出るとスポンサーが付き、評判で練習生が増える。', 'The gym takes a third of each purse. Champions bring sponsors; reputation brings members.'), style: ts(11, c: C.faint, h: 1.5)),
+        Text(tr('試合の報酬は、選手の取り分の3分の1がジムに入る。王者が出るとスポンサーが付き、評判で練習生が増える。お金が足りないと借りてしのぐが、返せなくなると何かを手放すことになる。', 'The gym takes a third of each purse. Champions bring sponsors; reputation brings members. Run short and you borrow — borrow too much and something has to go.'), style: ts(11, c: C.faint, h: 1.5)),
+        if (gym.debt > 0) ...[
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, children: [
+            for (final v in [1000000, 5000000])
+              OutlinedButton(
+                onPressed: gym.money >= 1 ? () => ctl.repay(v) : null,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: const BorderSide(color: C.line)),
+                child: Text(tr('${yen(v)}返す', 'Repay ${yen(v)}'), style: ts(12, w: FontWeight.w700)),
+              ),
+            OutlinedButton(
+              onPressed: gym.money >= 1 ? () => ctl.repay(gym.debt) : null,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: const BorderSide(color: C.line)),
+              child: Text(tr('返せるだけ返す', 'Repay all you can'), style: ts(12, w: FontWeight.w700)),
+            ),
+          ]),
+        ],
+      ]),
+      SectionTitle(tr('建物', 'Premises')),
+      _Box(children: [
+        _line(gym.premises.label, tr('選手${gym.slots}人・練習生${gym.premises.cap}人まで', '${gym.slots} fighters · ${gym.premises.cap} members')),
+        if (next != null) ...[
+          const SizedBox(height: 6),
+          Text(tr('次は${next.ja}（評判${next.rep}・${yen(next.cost)}）。選手${next.slots}人・練習生${next.cap}人まで', 'Next: ${next.en} (reputation ${next.rep}, ${yen(next.cost)}). ${next.slots} fighters, ${next.cap} members'), style: ts(12, c: C.sub, h: 1.4)),
+          const SizedBox(height: 6),
+          FilledButton(
+            onPressed: g.canMove() ? ctl.move : null,
+            style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size.fromHeight(42)),
+            child: Text(tr('${next.ja}に移る', 'Move to the ${next.en}'), style: ts(13, w: FontWeight.w700)),
+          ),
+        ],
       ]),
       SectionTitle(tr('設備', 'Facilities'), trailing: Text(tr('評判 ${gym.reputation.round()}/100', 'Reputation ${gym.reputation.round()}/100'), style: ts(11, c: C.faint))),
       for (final f in Facility.values) _FacilityRow(ctl: ctl, fac: f),
@@ -92,13 +128,17 @@ class GymScreen extends StatelessWidget {
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 4), child: Text(tr('雇えるトレーナー（4週ごとに入れ替わる）', 'Available coaches (change every 4 weeks)'), style: ts(16, w: FontWeight.w700))),
           for (final t in cands)
             ListTile(
-              title: Text('${t.fullName}（${t.age}${tr('歳', '')}）', style: ts(14, w: FontWeight.w700)),
-              subtitle: Text(tr('得意：${t.focus.ja}・腕 ${t.skill}/20・週${yen(t.salary)}', 'Focus: ${t.focus.en} · skill ${t.skill}/20 · ${yen(t.salary)}/wk'), style: ts(12, c: C.sub)),
+              isThreeLine: true,
+              title: Text('${t.fullName}（${t.age}${tr('歳', '')}・${tr('腕', 'skill')} ${t.skill}/20）', style: ts(14, w: FontWeight.w700)),
+              subtitle: Text(
+                  '${tr('得意', 'Spec')}：${t.spec.label}（${t.spec.desc}）\n${t.temper.label}：${t.temper.desc}${t.teaches.isEmpty ? '' : tr('\n教えられる技：${t.teaches.map((x) => x.ja).join('・')}', '\nTeaches: ${t.teaches.map((x) => x.en).join(', ')}')}\n${tr('週', '')}${yen(t.salary)}${tr('', '/wk')}',
+                  style: ts(11, c: C.sub, h: 1.4)),
               trailing: Text(tr('雇う', 'Hire'), style: ts(13, w: FontWeight.w700, c: C.red)),
               onTap: () {
                 ctl.hire(t);
@@ -179,7 +219,8 @@ class _TrainerRow extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${t.fullName}（${tr('得意：${t.focus.ja}', 'Focus: ${t.focus.en}')}・${tr('腕', 'skill')} ${t.skill}）', style: ts(13, w: FontWeight.w700)),
+            Text('${t.fullName}（${tr('腕', 'skill')} ${t.skill}）', style: ts(13, w: FontWeight.w700)),
+            Text('${tr('得意', 'Spec')}：${t.spec.label}・${t.temper.label}${t.teaches.isEmpty ? '' : tr('・教えられる技 ${t.teaches.map((x) => x.ja).join('・')}', ' · teaches ${t.teaches.map((x) => x.en).join(', ')}')}', style: ts(11, c: C.gold, h: 1.4)),
             Text(tr('担当：${names.isEmpty ? 'なし' : names.join('・')}・週${yen(t.salary)}', 'Coaches: ${names.isEmpty ? 'none' : names.join(', ')} · ${yen(t.salary)}/wk'), style: ts(11, c: C.sub)),
           ]),
         ),

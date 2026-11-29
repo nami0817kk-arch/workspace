@@ -181,6 +181,27 @@ class GameController extends ChangeNotifier {
     return s;
   }
 
+  bool move() {
+    final ok = game.move();
+    _changed();
+    return ok;
+  }
+
+  void repay(int v) {
+    game.repay(v);
+    _changed();
+  }
+
+  void sellFighter(Fighter f) {
+    game.sellFighter(f);
+    _changed();
+  }
+
+  void sellFacility(Facility f) {
+    game.sellFacility(f);
+    _changed();
+  }
+
   void keep(Leave l, {bool pay = false}) {
     game.keep(l, pay: pay);
     _changed();

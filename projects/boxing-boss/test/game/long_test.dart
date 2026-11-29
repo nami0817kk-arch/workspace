@@ -27,8 +27,9 @@ void main() {
       }
       final asia = g.history.where((h) => h.title?.tier == Tier.asia && h.result == 1).length;
       final world = g.history.where((h) => h.title?.tier == Tier.world && h.result == 1).length;
+      final worldMen = g.history.where((h) => h.title?.tier == Tier.world && h.result == 1).map((h) => h.fighterId).toSet().length;
       // ignore: avoid_print
-      print('seed $seed ${g.bg.name}: asia $asia world $world first ${worldWeek == null ? '-' : worldWeek ~/ 52 + 1}年目 money ${g.gym.money} '
+      print('seed $seed ${g.bg.name}: asia $asia world $world ($worldMen人) first ${worldWeek == null ? '-' : worldWeek ~/ 52 + 1}年目 money ${g.gym.money} '
           'now ${g.fighters.map((f) => '${f.overall.toStringAsFixed(1)}/${f.potential.toStringAsFixed(1)}').join(' ')} hall ${g.hall.length}');
     }
     // ignore: avoid_print

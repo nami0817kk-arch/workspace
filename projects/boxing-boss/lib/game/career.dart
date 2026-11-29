@@ -7,7 +7,6 @@ import 'gym.dart';
 import 'lang.dart';
 import 'persona.dart';
 import 'training.dart';
-import 'names.dart';
 import 'rng.dart';
 import 'promo.dart';
 import 'scout.dart';
@@ -81,7 +80,7 @@ int facilityCost(int level) => const [300000, 900000, 2500000][level.clamp(0, 2)
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
 int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 0}) {
-  if (title != null) return switch (title.tier) { Tier.japan => 1200000, Tier.asia => 3000000, Tier.world => 25000000 };
+  if (title != null) return switch (title.tier) { Tier.japan => 1200000, Tier.asia => 2500000, Tier.world => 15000000 };
   final base = switch (rounds) { <= 4 => 60000, <= 6 => 100000, <= 8 => 180000, _ => 350000 };
   return ((base * (ranked ? 1.5 : 1) * (1 + reputation / 200)) / 1000).round() * 1000;
 }
@@ -138,7 +137,7 @@ extension Career on Game {
   double weightPenalty(Fighter f, {bool raw = false}) {
     final over = cutKg(f);
     if (over <= 0) return 0;
-    final p = over * 9 * (f.has(Trait.badCut) ? 1.6 : 1);
+    final p = over * 9 * (f.has(Trait.badCut) ? 1.6 : 1) * (trainerOf(f)?.spec == Spec.cut && !raw ? 0.8 : 1);
     if (raw) return p;
     return p * switch (f.cutPlan) { CutPlan.early => 0.55, CutPlan.normal => 1.0, CutPlan.water => 0.7 };
   }
@@ -146,7 +145,7 @@ extension Career on Game {
   /// 計量に失敗するか（重い減量・水抜きほど起きやすい）
   bool _missesWeight(Fighter f) {
     final over = cutKg(f) * (f.has(Trait.badCut) ? 1.3 : 1);
-    final limit = switch (f.cutPlan) { CutPlan.early => 5.0, CutPlan.normal => 4.0, CutPlan.water => 3.0 };
+    final limit = switch (f.cutPlan) { CutPlan.early => 5.0, CutPlan.normal => 4.0, CutPlan.water => 3.0 } + (trainerOf(f)?.spec == Spec.cut ? 1 : 0);
     return over > limit && rng.chance(((over - limit) / 3).clamp(0.0, 0.9));
   }
 
@@ -157,7 +156,7 @@ extension Career on Game {
     var sponsor = 0;
     for (final f in fighters) {
       for (final t in beltsOf(f)) {
-        sponsor += switch (t.tier) { Tier.japan => 30000, Tier.asia => 90000, Tier.world => 450000 };
+        sponsor += switch (t.tier) { Tier.japan => 15000, Tier.asia => 45000, Tier.world => 150000 };
       }
     }
     if (bg == Background.salesman) sponsor = (sponsor * 1.2).round();
@@ -195,7 +194,7 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(0.3)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.15 : 0.3)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
         _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
@@ -317,7 +316,8 @@ extension Career on Game {
     if (booked(f) || f.injured) return false;
     final edge = opp.points - f.pts;
     var p = (0.35 + edge * 0.25).clamp(0.08, 0.85);
-    if (title) p = (rankOf(f, t) ?? 99) <= 3 ? 0.6 : 0.25;
+    // 王座への挑戦は受けてもらいにくい（世界はなおさら）
+    if (title) p = ((rankOf(f, t) ?? 99) <= 3 ? 0.6 : 0.25) * (t == Tier.world ? 0.55 : 1);
     f.lastChallenge = week;
     if (!rng.chance(p)) {
       note('${opp.fullName}の陣営は、${f.shortName}の申し込みを断った', '${opp.fullName}\'s camp turned down ${f.shortName}', bad: true);
@@ -334,7 +334,7 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0,
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.spec == Spec.care ? 0.12 : 0),
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
         eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
@@ -430,6 +430,9 @@ extension Career on Game {
     }
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
+    // 担当トレーナーも勝つと腕が上がる
+    final coach = trainerOf(f);
+    if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);
     scoutAfterFight(f, res, o.title != null && !o.defense);
     rematchAfter(o, res);
     f.potSeen = math.min(1, f.potSeen + 0.12);
@@ -540,18 +543,12 @@ extension Career on Game {
   /// 雇えるトレーナーの候補（4週ごとに入れ替わる）
   List<Trainer> trainerCandidates() {
     final r = Rng(seed * 7 + week ~/ 4);
-    return [
-      for (var i = 0; i < 3; i++)
-        () {
-          final skill = r.range(6, 16);
-          return Trainer(id: 100000 + week ~/ 4 * 10 + i, name: PersonName.random(r), age: r.range(35, 68), focus: StatGroup.values[r.range(0, 3)], skill: skill, salary: (18000 + skill * 3500).round());
-        }()
-    ];
+    return [for (var i = 0; i < 3; i++) Trainer.random(r, 100000 + week ~/ 4 * 10 + i)];
   }
 
   bool hire(Trainer t) {
     if (gym.trainers.length >= 4 || gym.trainers.any((x) => x.id == t.id)) return false;
-    gym.trainers.add(Trainer(id: nextId++, name: t.name, age: t.age, focus: t.focus, skill: t.skill, salary: t.salary));
+    gym.trainers.add(Trainer(id: nextId++, name: t.name, age: t.age, focus: t.focus, skill: t.skill, salary: t.salary, spec: t.spec, temper: t.temper, teaches: {...t.teaches}));
     note('トレーナー${t.fullName}を雇った（週${yen(t.salary)}）', 'Hired coach ${t.fullName} (${yen(t.salary)}/wk)', good: true);
     return true;
   }
@@ -595,7 +592,13 @@ extension Career on Game {
       double avg(StatGroup g) => Stat.values.where((s) => s.group == g).map((s) => f.stats[s]!).reduce((a, b) => a + b) / Stat.values.where((s) => s.group == g).length;
       final best = StatGroup.values.reduce((a, b) => avg(a) >= avg(b) ? a : b);
       final skill = (6 + f.overall * 0.5 + f.belts.length * 2).round().clamp(5, 18);
-      gym.trainers.add(Trainer(id: nextId++, name: f.name, age: f.age, focus: best, skill: skill, salary: 20000 + skill * 2500));
+      final spec = switch (f.style) {
+        Style.outBoxer || Style.counter => Spec.defense,
+        Style.slugger || Style.bodyPuncher => Spec.mitt,
+        Style.bull || Style.infighter => Spec.body,
+        _ => Spec.values[rng.range(0, Spec.values.length - 1)],
+      };
+      gym.trainers.add(Trainer(id: nextId++, name: f.name, age: f.age, focus: best, skill: skill, salary: 20000 + skill * 2500, spec: spec, temper: Temper.values[rng.range(0, 1)], teaches: {...f.techs}));
     }
     final champ = f.belts.isNotEmpty;
     release(f);
@@ -616,4 +619,64 @@ extension Career on Game {
     note('${f.shortName}は${weightClasses[cls].ja}へ移った', '${f.shortName} moved to ${weightClasses[cls].en}');
     return true;
   }
+
+  // ---------- 建物・借金 ----------
+  /// 次の建物に移れるか（評判とお金）
+  Premises? get nextPremises => gym.premises.index + 1 < Premises.values.length ? Premises.values[gym.premises.index + 1] : null;
+  bool canMove() {
+    final n = nextPremises;
+    return n != null && gym.reputation >= n.rep && gym.money >= n.cost && !gym.crisis;
+  }
+
+  bool move() {
+    if (!canMove()) return false;
+    final n = nextPremises!;
+    gym.money -= n.cost;
+    gym.premises = n;
+    gym.reputation = math.min(100, gym.reputation + 3);
+    note('${n.ja}に移った。選手の枠は${n.slots}人に', 'Moved into the ${n.en}. Room for ${n.slots} fighters', good: true);
+    return true;
+  }
+
+  /// 借金を返す
+  int repay(int amount) {
+    final v = math.min(amount, math.min(gym.money, gym.debt));
+    if (v <= 0) return 0;
+    gym.money -= v;
+    gym.debt -= v;
+    if (gym.crisis && gym.debt <= gym.debtLimit) gym.crisis = false;
+    note('借金を${yen(v)}返した（残り${yen(gym.debt)}）', 'Repaid ${yen(v)} (${yen(gym.debt)} left)');
+    return v;
+  }
+
+  /// 山場の手：選手を大手に売る（値は強さと王座で決まる）
+  int saleValue(Fighter f) => (math.max(1000000, (f.overall - 7) * 1500000 + beltsOf(f).length * 5000000) / 10000).round() * 10000;
+  void sellFighter(Fighter f) {
+    final v = saleValue(f);
+    release(f);
+    gym.debt = math.max(0, gym.debt - v);
+    if (gym.debt <= gym.debtLimit) gym.crisis = false;
+    note('${f.fullName}を${rivals[2].nameJa}に売った（${yen(v)}）。ジムの空気が重い', 'Sold ${f.fullName} to ${rivals[2].name} for ${yen(v)}. The gym is quiet', bad: true);
+    for (final x in fighters) {
+      x.motivation = math.max(0, x.motivation - 8);
+    }
+  }
+
+  /// 山場の手：いちばん高い設備を手放す（買った値の半分）
+  int facilityValue(Facility fac) {
+    final lv = gym.level(fac);
+    return lv == 0 ? 0 : facilityCost(lv - 1) ~/ 2;
+  }
+
+  void sellFacility(Facility fac) {
+    final v = facilityValue(fac);
+    if (v == 0) return;
+    gym.facilities[fac] = gym.level(fac) - 1;
+    gym.debt = math.max(0, gym.debt - v);
+    if (gym.debt <= gym.debtLimit) gym.crisis = false;
+    note('${fac.ja}を手放した（${yen(v)}）', 'Sold off the ${fac.en} (${yen(v)})', bad: true);
+  }
+
+  /// これ以上手放せる物がないか（ジムをたたむしかない）
+  bool get bankrupt => gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.level(f) == 0);
 }
