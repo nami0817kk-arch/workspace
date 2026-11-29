@@ -111,6 +111,11 @@ class GameController extends ChangeNotifier {
     return r;
   }
 
+  void setDelegated(Fighter f, bool on) {
+    game.setDelegated(f, on);
+    _changed();
+  }
+
   void ease(Fighter f) {
     game.ease(f);
     _changed();

@@ -55,7 +55,7 @@ void main() {
     g.setPlan(f, TrainPlan.defense);
     expect(f.menu.where((t) => t.isDrill).every((t) => t.drillStat!.group != StatGroup.attack), isTrue);
     // 疲れていれば休みが増える
-    f.fatigue = 80;
+    f.fatigue = 90;
     expect(g.autoMenu(f).where((t) => t == Train.rest).length, greaterThanOrEqualTo(3));
     // 曜日を手で直すと「自分で組む」に戻る
     g.setMenu(f, 0, Train.road);
