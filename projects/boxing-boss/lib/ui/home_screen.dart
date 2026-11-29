@@ -10,10 +10,8 @@ import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'bout_screen.dart';
-import 'calendar_screen.dart';
 import 'fighter_screen.dart';
 import 'fights_screen.dart';
-import 'scout_screen.dart';
 import 'theme.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
@@ -32,15 +30,15 @@ class HomeScreen extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
           _Header(ctl: ctl),
           if (g.guideText != null) _Guide(ctl: ctl),
-          SectionTitle(tr('次の予定', 'Coming up')),
-          NextPlans(ctl: ctl),
           SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
           if (todos.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(tr('急ぎの用事はありません。練習を続けて次の週へ。', 'Nothing urgent. Keep training and move on.'), style: ts(13, c: C.sub)),
             ),
-          for (final t in todos) _TodoCard(ctl: ctl, todo: t),
+          for (final t in todos) _TodoCard(ctl: ctl, todo: t, goTab: goTab),
+          SectionTitle(tr('次の試合', 'Next fight')),
+          _NextFight(ctl: ctl, goTab: goTab),
           SectionTitle(tr('選手の様子', 'Fighters'), trailing: Text('${g.fighters.length}/${g.gym.slots}', style: ts(13, w: FontWeight.w700, c: C.sub))),
           for (final f in g.fighters) _FighterLine(ctl: ctl, f: f),
           SectionTitle(tr('最近のできごと', 'Recent')),
@@ -121,9 +119,10 @@ class _Stat extends StatelessWidget {
 }
 
 class _TodoCard extends StatelessWidget {
-  const _TodoCard({required this.ctl, required this.todo});
+  const _TodoCard({required this.ctl, required this.todo, required this.goTab});
   final GameController ctl;
   final Todo todo;
+  final void Function(int) goTab;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +212,7 @@ class _TodoCard extends StatelessWidget {
             ])
           : p == null
           ? InkWell(
-              onTap: todo.kind == TodoKind.candidate ? () => openScout(context, ctl) : todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
+              onTap: todo.kind == TodoKind.candidate || todo.kind == TodoKind.prospect ? () => goTab(3) : todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
               child: Row(children: [
                 Icon(icon, size: 20, color: color),
                 const SizedBox(width: 10),
@@ -436,6 +435,42 @@ class _Guide extends StatelessWidget {
         ]),
         Text('「${g.guideText}」', style: ts(13, h: 1.5)),
       ]),
+    );
+  }
+}
+
+/// 次の試合（1つだけ。あと何週）。押すと予定のタブへ
+class _NextFight extends StatelessWidget {
+  const _NextFight({required this.ctl, required this.goTab});
+  final GameController ctl;
+  final void Function(int) goTab;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final next = [...g.fixtures]..sort((a, b) => a.week.compareTo(b.week));
+    return InkWell(
+      onTap: () => goTab(2),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+        child: next.isEmpty
+            ? Row(children: [
+                Expanded(child: Text(tr('決まった試合はまだない。届いた話は予定のタブで返事する', 'No fight booked yet. Answer offers on the Schedule tab'), style: ts(12, c: C.sub, h: 1.4))),
+                const Icon(Icons.chevron_right, color: C.faint),
+              ])
+            : Row(children: [
+                const Icon(Icons.sports_mma, color: C.red, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${g.fightDay(next.first.week)}（${next.first.week <= g.week ? tr('今週', 'this week') : tr('あと${next.first.week - g.week}週', 'in ${next.first.week - g.week} wk')}）', style: ts(13, w: FontWeight.w700, c: C.red)),
+                    Text('${g.fighter(next.first.fighterId)?.shortName ?? ''} ${tr('対', 'vs')} ${next.first.opp.fullName}${next.first.title != null ? tr('（${next.first.title!.ja}王座）', ' (${next.first.title!.en} title)') : ''}${next.length > 1 ? tr('　ほか${next.length - 1}試合', '  +${next.length - 1} more') : ''}', style: ts(13, h: 1.4)),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right, color: C.faint),
+              ]),
+      ),
     );
   }
 }

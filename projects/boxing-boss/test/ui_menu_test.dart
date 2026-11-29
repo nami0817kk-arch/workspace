@@ -16,8 +16,9 @@ void main() {
     final ctl = GameController(Game.newGame(1));
     final f = ctl.game.fighters.first;
     await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: FighterScreen(ctl: ctl, id: f.id)));
+    await tester.tap(find.text('練習'));
+    await tester.pumpAndSettle();
     final day = find.text('月');
-    await tester.scrollUntilVisible(day, 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(day);
     await tester.pumpAndSettle();
     expect(find.text('月曜の練習'), findsOneWidget);

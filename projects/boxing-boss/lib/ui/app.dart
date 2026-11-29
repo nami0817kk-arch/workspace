@@ -5,7 +5,7 @@ import 'controller.dart';
 import 'fighters_screen.dart';
 import 'fights_screen.dart';
 import 'gym_screen.dart';
-import 'records_screen.dart';
+import 'scout_screen.dart';
 import 'start_screen.dart';
 import 'home_screen.dart';
 import 'theme.dart';
@@ -42,8 +42,8 @@ class _ShellState extends State<Shell> {
             HomeScreen(ctl: widget.ctl, goTab: (i) => setState(() => tab = i)),
             FightersScreen(ctl: widget.ctl),
             FightsScreen(ctl: widget.ctl),
+            ScoutScreen(ctl: widget.ctl, asTab: true),
             GymScreen(ctl: widget.ctl),
-            RecordsScreen(ctl: widget.ctl),
           ];
           return Scaffold(
             body: SafeArea(bottom: false, child: IndexedStack(index: tab, children: pages)),
@@ -53,9 +53,9 @@ class _ShellState extends State<Shell> {
               destinations: [
                 NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: tr('ホーム', 'Home')),
                 NavigationDestination(icon: const Icon(Icons.groups_outlined), selectedIcon: const Icon(Icons.groups), label: tr('選手', 'Fighters')),
-                NavigationDestination(icon: const Icon(Icons.sports_mma_outlined), selectedIcon: const Icon(Icons.sports_mma), label: tr('試合', 'Fights')),
+                NavigationDestination(icon: const Icon(Icons.calendar_month_outlined), selectedIcon: const Icon(Icons.calendar_month), label: tr('予定', 'Schedule')),
+                NavigationDestination(icon: const Icon(Icons.person_search_outlined), selectedIcon: const Icon(Icons.person_search), label: tr('スカウト', 'Scouting')),
                 NavigationDestination(icon: const Icon(Icons.fitness_center_outlined), selectedIcon: const Icon(Icons.fitness_center), label: tr('ジム', 'Gym')),
-                NavigationDestination(icon: const Icon(Icons.emoji_events_outlined), selectedIcon: const Icon(Icons.emoji_events), label: tr('記録', 'Records')),
               ],
             ),
           );

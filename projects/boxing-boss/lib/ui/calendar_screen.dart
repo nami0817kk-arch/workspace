@@ -130,3 +130,108 @@ class NextPlans extends StatelessWidget {
     );
   }
 }
+
+/// 月のマス目のカレンダー（試合・計量・プロテスト・興行などの日に印。左右で月を送る。日を押すとその日の予定）
+class MonthCalendar extends StatefulWidget {
+  const MonthCalendar({super.key, required this.ctl});
+  final GameController ctl;
+  @override
+  State<MonthCalendar> createState() => _MonthCalendarState();
+}
+
+class _MonthCalendarState extends State<MonthCalendar> {
+  int offset = 0; // 今月から何か月先か
+  DateTime? picked;
+
+  /// 予定の日付（試合・興行・プロテストは土曜、計量は金曜、それ以外はその週の月曜）
+  List<(DateTime, Plan, bool)> _days(Game g) {
+    final out = <(DateTime, Plan, bool)>[];
+    for (final p in allPlans(g, weeks: 40)) {
+      final mon = g.dateOf(p.week);
+      final sat = p.kind == PlanKind.fight || p.kind == PlanKind.show || p.kind == PlanKind.test;
+      out.add((mon.add(Duration(days: sat ? 5 : 0)), p, false));
+      if (p.kind == PlanKind.fight) out.add((mon.add(const Duration(days: 4)), p, true)); // 計量
+    }
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.ctl.game;
+    final now = g.date;
+    final first = DateTime(now.year, now.month + offset, 1);
+    final days = DateTime(first.year, first.month + 1, 0).day;
+    final lead = first.weekday - 1; // 月曜はじまり
+    final marks = _days(g);
+    bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+    final weekStart = g.dateOf(g.week);
+    final sel = picked == null ? <(DateTime, Plan, bool)>[] : marks.where((m) => same(m.$1, picked!)).toList();
+    const wd = [['月', 'M'], ['火', 'T'], ['水', 'W'], ['木', 'T'], ['金', 'F'], ['土', 'S'], ['日', 'S']];
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(children: [
+        Row(children: [
+          IconButton(onPressed: offset > 0 ? () => setState(() => offset--) : null, icon: const Icon(Icons.chevron_left)),
+          Expanded(child: Text(tr('${first.year}年${first.month}月', '${const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][first.month - 1]} ${first.year}'), textAlign: TextAlign.center, style: ts(15, w: FontWeight.w700))),
+          IconButton(onPressed: offset < 8 ? () => setState(() => offset++) : null, icon: const Icon(Icons.chevron_right)),
+        ]),
+        Row(children: [for (final d in wd) Expanded(child: Text(tr(d[0], d[1]), textAlign: TextAlign.center, style: ts(11, c: C.faint)))]),
+        const SizedBox(height: 4),
+        for (var row = 0; row * 7 < lead + days; row++)
+          Row(children: [
+            for (var col = 0; col < 7; col++)
+              Expanded(
+                child: Builder(builder: (_) {
+                  final n = row * 7 + col - lead + 1;
+                  if (n < 1 || n > days) return const SizedBox(height: 40);
+                  final d = DateTime(first.year, first.month, n);
+                  final here = marks.where((m) => same(m.$1, d)).toList();
+                  final fight = here.any((m) => m.$2.kind == PlanKind.fight && !m.$3);
+                  final thisWeek = !d.isBefore(weekStart) && d.isBefore(weekStart.add(const Duration(days: 7)));
+                  return InkWell(
+                    onTap: () => setState(() => picked = d),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.all(1),
+                      decoration: BoxDecoration(
+                        color: fight ? C.redDeep : thisWeek ? C.surface2 : null,
+                        borderRadius: BorderRadius.circular(6),
+                        border: picked != null && same(picked!, d) ? Border.all(color: C.gold) : null,
+                      ),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text('$n', style: ts(12, w: fight ? FontWeight.w700 : FontWeight.w400, c: d.isBefore(weekStart) ? C.faint : C.text)),
+                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          for (final m in here.take(3))
+                            Container(width: 5, height: 5, margin: const EdgeInsets.symmetric(horizontal: 1), decoration: BoxDecoration(shape: BoxShape.circle, color: m.$3 ? C.warn : planColor(m.$2.kind))),
+                        ]),
+                      ]),
+                    ),
+                  );
+                }),
+              ),
+          ]),
+        if (picked != null) ...[
+          const Divider(height: 16),
+          Align(alignment: Alignment.centerLeft, child: Text(tr('${picked!.month}月${picked!.day}日', '${picked!.month}/${picked!.day}'), style: ts(12, w: FontWeight.w700, c: C.sub))),
+          if (sel.isEmpty) Align(alignment: Alignment.centerLeft, child: Text(tr('予定なし', 'Nothing on'), style: ts(12, c: C.faint))),
+          for (final m in sel)
+            InkWell(
+              onTap: m.$2.fighterId == null ? null : () => openFighter(context, widget.ctl, m.$2.fighterId!),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Icon(m.$3 ? Icons.monitor_weight_outlined : planIcon(m.$2.kind), size: 15, color: m.$3 ? C.warn : planColor(m.$2.kind)),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(m.$3 ? tr('計量：${m.$2.ja}', 'Weigh-in: ${m.$2.en}') : m.$2.text, style: ts(12, h: 1.4))),
+                ]),
+              ),
+            ),
+        ] else
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('赤い日が試合。日を押すとその日の予定が出る', 'Red days are fights. Tap a day to see what is on'), style: ts(11, c: C.faint))),
+      ]),
+    );
+  }
+}
