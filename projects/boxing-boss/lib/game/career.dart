@@ -490,6 +490,7 @@ extension Career on Game {
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
         eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
+    if (f.lessonStyle >= 0 && f.lessonStyle == opp.style.index) b.c[0].lesson = 0.025; // 振り返った型の相手
     return b;
   }
 
@@ -521,6 +522,8 @@ extension Career on Game {
       f.draws++;
     }
     // ランキングの点：勝てば相手の点の少し上へ、負ければ下がる
+    f.lessonStyle = -1; // 振り返りはこの試合で使った
+    f.lastOppStyle = b.c[1].f.style.index;
     final oppPts = o.opp.pts ?? o.opp.rating;
     final ko = r.method == Method.ko || r.method == Method.tko;
     f.streak = res == 1 ? f.streak + 1 : 0;
