@@ -32,6 +32,10 @@ void autoplay(Game g, int weeks, {bool scout = true}) {
       final line = g.linesFor(c).firstWhere((l) => l.wish == c.wish);
       g.persuade(c, line, Terms(bonus: g.gym.money > 3000000 ? 300000 : 0, coach: true));
     }
+    // お金：借金は余裕があれば返し、建物は余裕をもって移る。山場では一番弱い選手を売る
+    if (g.gym.debt > 0 && g.gym.money > 2000000) g.repay(g.gym.money - 1500000);
+    if (g.canMove() && g.gym.money > g.nextPremises!.cost * 1.3) g.move();
+    if (g.gym.crisis && g.fighters.isNotEmpty) g.sellFighter(g.fighters.reduce((a, b) => a.overall < b.overall ? a : b));
     // 移籍の話：話して引き留める
     for (final l in [...g.scoutState.leaves]) {
       g.keep(l, pay: g.gym.money > 20000000);

@@ -77,13 +77,16 @@ void main() {
     final g = Game.newGame(5);
     g.acceptProspect(g.prospects.first);
     expect(g.fighters.length, 4);
-    g.gym.slots = 4;
+    // 下町の雑居ビルは6人まで
+    while (g.fighters.length < g.gym.slots) {
+      g.fighters.add(Fighter.create(g.rng, g.nextId++));
+    }
     for (var i = 0; i < 60 && g.prospects.isEmpty; i++) {
       g.nextWeek();
     }
     if (g.prospects.isNotEmpty) {
       g.acceptProspect(g.prospects.first);
-      expect(g.fighters.length, 4);
+      expect(g.fighters.length, 6);
     }
   });
 

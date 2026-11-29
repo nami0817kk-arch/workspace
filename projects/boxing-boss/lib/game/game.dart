@@ -36,7 +36,7 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate }
+enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis }
 
 class Todo {
   Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
@@ -147,7 +147,8 @@ class Game {
     final rep = (mode == StartMode.inherit ? 8.0 : 2.0) + (bg == Background.exChallenger ? 6 : 0);
     final name = (gymName ?? '').trim();
     final trainers = <Trainer>[
-      if (mode == StartMode.inherit) Trainer(id: 1, name: const PersonName('大山', '源治', 'Oyama', 'Genji'), age: 58, focus: StatGroup.attack, skill: 10, salary: 35000),
+      if (mode == StartMode.inherit)
+        Trainer(id: 1, name: const PersonName('大山', '源治', 'Oyama', 'Genji'), age: 58, focus: StatGroup.attack, skill: 10, salary: 35000, spec: Spec.mitt, temper: Temper.strict, teaches: {Tech.checkHook}),
     ];
     final gym = Gym(
         nameJa: name.isEmpty ? '下町ボクシングジム' : name,
@@ -266,8 +267,12 @@ class Game {
       if (f == null) continue;
       out.add(Todo(TodoKind.proposal, '${f.shortName}に一度きりの練習「${p.title}」。${p.desc}', 'A one-off for ${f.shortName}: ${p.title}. ${p.desc}', fighterId: f.id, proposal: p, urgent: p.expires <= week));
     }
-    final runway = gym.money + 8 * (gym.feeIncome - gym.upkeep - gym.wages);
-    if (runway < 0) out.add(Todo(TodoKind.money, 'お金が2か月もたない。出費を見直す', 'Money runs out within 2 months', urgent: true));
+    if (gym.crisis) {
+      out.add(Todo(TodoKind.crisis, '借金が${yen(gym.debt)}にふくらみ、返せない。選手を売るか、設備を手放すか', 'Debt has reached ${yen(gym.debt)}. Sell a fighter or a facility', urgent: true));
+    } else {
+      final runway = gym.money + 8 * (gym.feeIncome - gym.upkeep - gym.wages - gym.interest);
+      if (runway < 0) out.add(Todo(TodoKind.money, 'お金が2か月もたない。出費を見直す', 'Money runs out within 2 months', urgent: true));
+    }
     return out;
   }
 
@@ -310,13 +315,23 @@ class Game {
     scoutWeek(add);
     settleShows(add);
 
-    // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
+    // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料 − 借金の利子
     final income = gym.feeIncome;
-    final costs = gym.upkeep + gym.wages;
+    final costs = gym.upkeep + gym.wages + gym.interest;
     gym.money += income - costs;
-    // 練習生は評判と設備の目安へ少しずつ寄る
-    gym.members += (gym.memberTarget - gym.members) * 0.06 + rng.gauss() * 0.4;
-    if (gym.members < 5) gym.members = 5;
+    _debtWeek(add);
+    // 練習生は層ごとに、評判・設備・建物・王者の数の目安へ少しずつ寄る（建物の上限まで）
+    final champs = fighters.where((f) => f.belts.isNotEmpty).length;
+    for (final l in Layer.values) {
+      final v = gym.layers[l]!;
+      gym.layers[l] = (v + (gym.layerTarget(l, champs) - v) * 0.06 + rng.gauss() * 0.25).clamp(1.0, 999.0);
+    }
+    final over = gym.members - gym.premises.cap;
+    if (over > 0) {
+      for (final l in Layer.values) {
+        gym.layers[l] = gym.layers[l]! * gym.premises.cap / (gym.premises.cap + over);
+      }
+    }
 
     // 入門希望：評判が高いほど来る。返事を待つのは2週
     prospects.removeWhere((p) {
@@ -365,6 +380,7 @@ class Game {
     final gain = <Stat, double>{};
     if (f.injured) {
       f.injuryWeeks--;
+      if (f.injuryWeeks > 0 && trainerOf(f)?.spec == Spec.care && rng.chance(0.3)) f.injuryWeeks--;
       f.fatigue = (f.fatigue - 20).clamp(0, 100);
       if (f.injuryWeeks == 0) add('${f.shortName}の${f.injuryJa}が治った。', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed.", good: true);
       f.lastGain = {};
@@ -380,6 +396,19 @@ class Game {
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
     if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
     if (f.boostWeeks > 0) f.boostWeeks--;
+    // トレーナーの人柄と選手の性格の相性
+    if (trainer != null) {
+      trainer.gainXp(0.02);
+      if (trainer.temper == Temper.strict) {
+        if (f.has(Trait.lazy)) mult *= 1.14;
+        if (f.has(Trait.hatesLosing)) mult *= 1.05;
+        if (f.has(Trait.cocky) || f.has(Trait.bigStageNerves) || f.has(Trait.moody)) f.trust = (f.trust - 0.3).clamp(0, 100);
+      } else {
+        if (f.has(Trait.coachable)) f.trust = (f.trust + 0.5).clamp(0, 100);
+        if (f.has(Trait.lazy)) mult *= 0.95;
+        if (f.has(Trait.bigStageNerves)) f.motivation = (f.motivation + 0.2).clamp(0, 100);
+      }
+    }
     final next = nextFixture(f);
     // 試合の週は軽めに（伸びは半分）。早めの減量は3週前から練習が弱まる
     if (next != null && next.week <= week + 1) mult *= 0.5;
@@ -428,11 +457,17 @@ class Game {
           Train.road || Train.weights || Train.core => gym.level(Facility.weights),
           Train.shadow || Train.video || Train.rest => 0,
         };
-        final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1);
+        final specUp = switch (trainer?.spec) {
+          Spec.mitt => t == Train.mitt || t == Train.bag,
+          Spec.defense => t == Train.defense || t == Train.spar || t == Train.mass,
+          Spec.body => t == Train.road || t == Train.weights || t == Train.core,
+          _ => false,
+        };
+        final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
         t.effects.forEach((s, w) => grow(s, w, extra));
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
         if (t == Train.tech && f.learning != null) {
-          final k = f.learning!.styles.contains(f.style) ? 1.5 : 1.0;
+          final k = (f.learning!.styles.contains(f.style) ? 1.5 : 1.0) * (trainer != null && trainer.teaches.contains(f.learning) ? 1.5 : 1.0);
           f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.skill * 0.03) * eff * (0.7 + f.motivation / 200);
           if (f.techProgress >= 100) {
             final tech = f.learning!;
@@ -496,6 +531,22 @@ class Game {
       if (f.value(s) > before[s]! && (up == null || (gain[s] ?? 0) > (gain[up] ?? 0))) up = s;
     }
     if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.value(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.value(up)}.", good: true);
+  }
+
+  /// 借金：お金が足りなければ借りてしのぐ。上限を超えると山場
+  void _debtWeek(void Function(String, String, {bool good, bool bad}) add) {
+    if (gym.money < 0) {
+      final need = -gym.money;
+      gym.debt += need;
+      gym.money = 0;
+      add('お金が足りず、${yen(need)}を借りた（借金${yen(gym.debt)}）', 'Short on cash: borrowed ${yen(need)} (debt ${yen(gym.debt)})', bad: true);
+    }
+    if (!gym.crisis && gym.debt > gym.debtLimit) {
+      gym.crisis = true;
+      add('借金が返せない額になった。何かを手放さなければならない', 'The debt is out of hand. Something has to go', bad: true);
+    } else if (gym.crisis && gym.debt <= gym.debtLimit) {
+      gym.crisis = false;
+    }
   }
 
   /// 次の試合（決まっている物）

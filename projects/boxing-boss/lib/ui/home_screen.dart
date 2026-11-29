@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/fighter.dart';
+import '../game/career.dart';
 import '../game/game.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
@@ -138,6 +139,7 @@ class _TodoCard extends StatelessWidget {
       TodoKind.camp => Icons.terrain,
       TodoKind.leave => Icons.logout,
       TodoKind.candidate => Icons.person_search,
+      TodoKind.crisis => Icons.money_off,
     };
     final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
     return Container(
@@ -148,7 +150,9 @@ class _TodoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
-      child: todo.leave != null
+      child: todo.kind == TodoKind.crisis
+          ? _Crisis(ctl: ctl, text: todo.text)
+          : todo.leave != null
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Icon(icon, size: 20, color: C.red),
@@ -355,4 +359,51 @@ void showWeekReport(BuildContext context, WeekReport r) {
       ),
     ),
   );
+}
+
+/// 借金が返せない山場：選手を売る・設備を手放す・ジムをたたむ
+class _Crisis extends StatelessWidget {
+  const _Crisis({required this.ctl, required this.text});
+  final GameController ctl;
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final facs = [for (final f in Facility.values) if (g.facilityValue(f) > 0) f];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        const Icon(Icons.money_off, size: 20, color: C.red),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: ts(13, h: 1.45, w: FontWeight.w700))),
+      ]),
+      const SizedBox(height: 8),
+      Text(tr('選手を大手に売る', 'Sell a fighter to a big promoter'), style: ts(12, c: C.sub)),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final f in g.fighters)
+          OutlinedButton(
+            onPressed: () => ctl.sellFighter(f),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), side: const BorderSide(color: C.line)),
+            child: Text('${f.shortName}（${yen(g.saleValue(f))}）', style: ts(12, w: FontWeight.w700)),
+          ),
+      ]),
+      const SizedBox(height: 6),
+      Text(tr('設備を手放す', 'Sell a facility'), style: ts(12, c: C.sub)),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final f in facs)
+          OutlinedButton(
+            onPressed: () => ctl.sellFacility(f),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 34), side: const BorderSide(color: C.line)),
+            child: Text('${f.label}（${yen(g.facilityValue(f))}）', style: ts(12, w: FontWeight.w700)),
+          ),
+      ]),
+      if (g.bankrupt) ...[
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: ctl.restart,
+          style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size.fromHeight(44)),
+          child: Text(tr('ジムをたたむ（最初からやり直す）', 'Close the gym (start over)'), style: ts(13, w: FontWeight.w700)),
+        ),
+      ],
+    ]);
+  }
 }
