@@ -1,0 +1,151 @@
+# 取材メモ（2026年11月29日）中村草太がリーグアン初ゴール。アシストは瀬古歩夢、日本人2人で返した1点（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 題材の差し替え: research/20261129_topics_src.yaml の2番（中村敬斗の得点）が取材で崩れたための代わり。kicker の見出しの「Nakamura」は中村草太だった。
+# 取材: 2026-11-29。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約は使っていない（検索結果の要約は中村敬斗と取り違えていた）。ブラウザの道具は使っていない。
+# ESPN の試合データ（site.api.espn.com fra.1 summary event=401876391、2026-11-28 19:45 UTC）: ル・アーヴル 1-3 ストラスブール（ル・アーヴルのホーム、第12節）。
+#   7分 ハーダー／49分 サマタ（ル・アーヴル）退場（VARのあと）／58分 ナナシ／69分 中村草太がドンゴパンジと交代で入る（同時に4人交代）／88分 エル・ムラベ／
+#   90分 中村草太 "left footed shot from the left side of the box to the bottom left corner. Assisted by Ayumu Seko."
+#   瀬古は先発で交代なし（フル出場）、アシスト1。中村はシュート1本・枠内1本・1得点。
+# クラブ公式（hac.football）:
+#   ・試合のページ（matchs/a94z978f5z11jul2s0v01o650）: 「But pour Le Havre ! S. Nakamura marque.」90'。得点者 S. Nakamura 90'。
+#   ・試合の記事「HAC - RC Strasbourg : 1-3. Le HAC n'a pas encore la clé」（全文）: 「Sota Nakamura, à la réception d'une superbe ouverture d'Ayumu Seko, se jouait de la defense adverse et réduisait superbement l'écart (1-3, 89e)」
+#     → 瀬古の見事な縦パス（ouverture）を受け、相手の守備をかわして決めた。49分から10人。69分の4人交代を「新しい血」と書いている。次は土曜のランス戦（アウェー）。
+#   ・前日の記事（avant-hac-rc-strasbourg-demain-tout-commence）: 中村草太はこの試合でメンバーに戻れる状態になった（« aptes à retrouver le groupe »）。
+#   ・試合後の反応はクラブの動画だけで、文字の言葉は監督の一言（チームの話で、得点の話ではない）しか無い。
+# kicker（見出しだけ。本文は 403 で読めない）: 「Le Havre - Straßburg: Tor zum 1:3 durch Nakamura in der 90. Minute」。
+# ゲキサカ 2026-08-30「中村草太の90+2分劇的リーグアン初ゴールは幻に…」（全文）: 8/29 第2節リヨン戦の45+2分（後半AT）に押し込んだが、起点のマジャのトラップがハンドでVARが取り消し。中村は広島から今季加入、開幕から途中出場。
+# ゲキサカ 2026-07-17（全文）: 広島から期限付き移籍、期間は27年6月30日まで。関連記事の見出しに「大卒1年目でA代表デビュー」。
+# ゲキサカ 海外組スケジュール（瀬古、11/29 07:50 更新）: 今季リーグ10試合。ル・アーヴルの今季の結果（12試合）＝0勝2分10敗。
+# ESPN の個人記録（gamelog）:
+#   中村草太 2026-27 リーグアン 10試合（先発4）、この試合まで0得点、9/19 トゥールーズ戦で1アシスト。→ 10試合目で初ゴール。11/8・11/20 の2試合は出ていない。
+#   瀬古歩夢 2025-26 リーグアン 30試合 アシスト0、2026-27 この試合まで9試合 アシスト0。→ ル・アーヴル2季目、リーグアンで初めてのアシスト（ESPN の記録で数えた）。
+# ESPN 順位表（fra.1、11/29 取得）: ル・アーヴル 18位（最下位） 12試合 0勝2分10敗 勝ち点2 得点11 失点28。
+# 日本代表: 瀬古は北中米W杯で2試合に出場（ゲキサカ 9/27 の記事。20261114 の取材メモ）。クラブ公式の代表ウィークのまとめ: 11月のブラジル戦にフル出場、パラグアイ戦に61分から。→ 「日本代表のディフェンダー」とだけ言う。
+# 食い違い（気をつけた点）:
+#   ・得点の分: ESPN・クラブ公式の試合ページ・kicker は90分、クラブ公式の記事は89分 → ESPN に合わせて90分。
+#   ・得点者: maxifoot の試合記事は「Mizuta a sauvé l'honneur (1-3, 90e)」と水多海斗にしているが、ESPN・クラブ公式（試合ページと記事）・kicker は中村草太 → 中村草太（maxifoot の誤り）。
+#   ・題材の一覧の2番「中村敬斗が90分にゴール」は誤り。中村敬斗はリヨン。ストラスブールに勝ったのでなくル・アーヴルが負けた試合。
+#   ・アシスト: ESPN は瀬古のアシスト、クラブ公式の記事は「瀬古の見事な縦パスを受けて」。一致。
+# 自分で数えたもの: ル・アーヴルの今季の得点は12試合で11。そのうち中村が絡んだのは2（1得点・1アシスト）。
+# 前の本との重なり: 20261114_seko_brazil_debut（代表の話）・20261011_seko_red（リール戦の退場）・20261127_mystery_japan_cb（CBの謎）。中村草太の回は無し（scripts を grep）。今回の初出: 2人で決めた1点・幻のゴールからの初ゴール・瀬古の初アシスト。
+# 【言わないこと】中村の負傷の中身（記事の見出しが切れていて読めない）／年齢（記事で23歳と24歳が混ざる）／監督の試合後の一言（題に答えない）／記録の比べ（最悪の出だし等、他の媒体がXの集計を引いたもの）。
+# 本人の言葉: 見つからず（ゲキサカ・Yahoo!ニュースの検索・Google ニュースの見出し・クラブ公式の記事と反応のページを当たった。11/29 時点で試合後の中村・瀬古のコメントの記事は無い。クラブの反応は動画で、選手はラスール・ンディアイだけ）。→ X。
+# 写真（目で見た）: 代理店（Getty・ロイター/アフロ・ZUMA/アフロ）の写真は外した（photopool が拾ったうち5枚）。
+#   01＝ゲキサカ（©Koki NAGAHAMA/GEKISAKA）日本代表のビブスを着た中村草太。
+#   02＝クラブ公式（Photos : Emmanuel Lelaidier / Mégane Fréchon）背番号30、ピンクのアウェーのユニフォームの中村草太（マルセイユ戦の前の記事）。
+#   03＝クラブ公式（この試合の記事の見出しの写真）背番号15の瀬古歩夢、ストラスブール戦。
+#   04＝クラブ公式（PSG戦の前の記事）背番号15の瀬古歩夢。
+#   _pair/01＝03（瀬古・左）と 02（中村・右）を並べた1枚（tools/pairphoto.py）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [中村草太, 瀬古歩夢, ル・アーヴル, ストラスブール]
+
+short_style: X
+short_hook_word: 瀬古から中村へ
+short_photos:
+  - assets/images/20261129_nakamura_sota_seko_le_havre/02_v.jpg
+  - assets/images/20261129_nakamura_sota_seko_le_havre_pair/01_v.jpg
+  - assets/images/20261129_nakamura_sota_seko_le_havre/03_v.jpg
+  - assets/images/20261129_nakamura_sota_seko_le_havre/01_v.jpg
+short_question: 中村草太と瀬古歩夢のホットラインは、12月5日のランス戦でまたゴールを生むと思いますか。
+short_telops: []
+
+theme:
+  id: nakamura_sota_seko_le_havre
+  league: france
+  league_name: リーグアン
+  prefix: ""
+  opening_image: assets/images/20261129_nakamura_sota_seko_le_havre/02_w.jpg
+  title: 中村草太、幻のゴールから3か月でリーグアン初ゴール。パスを出した日本人
+  hook: ""
+  question: 中村草太のリーグアン初ゴールは、どんな1点だったのか
+  takeaway: ル・アーヴルが今季12試合で挙げた得点は11。そのうち2点に中村草太が絡み、最新の1点は瀬古歩夢のリーグアン初アシストから生まれた。勝ちの無いチームの中で、日本人2人の線が数字に残り始めている
+thumbnail:
+  layout: classic
+  line1: 中村草太 リーグアン初ゴール
+  line2: アシストは瀬古歩夢
+  tags: [中村草太, 瀬古歩夢, ル・アーヴル]
+  photo: assets/images/20261129_nakamura_sota_seko_le_havre/02_w.jpg
+  short_photo: assets/images/20261129_nakamura_sota_seko_le_havre/02_v.jpg
+
+answer: 瀬古の縦パスを受けた中村が、90分に左足で決めた。8月の取り消しから3か月の初ゴール
+watch: 12月5日のランス戦（アウェー）
+sections:
+  - id: what
+    main: true
+    heading: 中村草太のリーグアン初ゴールは、どんな1点だったのか
+    tier: 報道
+    telop: 90分、瀬古歩夢のパスから中村草太が初ゴール
+    say:
+      - text: フランス1部リーグアンで、ル・アーヴルの中村草太が初ゴール。
+        image: assets/images/20261129_nakamura_sota_seko_le_havre_pair/01.jpg
+      - text: アシストしたのは、同じ日本人の瀬古歩夢でした。
+      - text: 11月28日、ホームのストラスブール戦。0対3で負けていた90分です。
+        image: assets/images/20261129_nakamura_sota_seko_le_havre/02_w.jpg
+        card: {type: table, title: ル・アーヴル 1-3 ストラスブール, columns: [分, できごと], rows: [[49分, ル・アーヴルに退場者], [69分, 中村が途中から入る], [90分, 中村が1点を返す]], highlight_row: 1}
+      - text: 瀬古の縦パスを受けた中村が、相手の守備をかわします。
+        card: {type: table, title: ル・アーヴル 1-3 ストラスブール, columns: [分, できごと], rows: [[49分, ル・アーヴルに退場者], [69分, 中村が途中から入る], [90分, 中村が1点を返す]], highlight_row: 2}
+      - text: ペナルティエリアの左から、左足でゴール左下へ。
+        card: none
+        image: assets/images/20261129_nakamura_sota_seko_le_havre/02.jpg
+      - text: 日本人2人で返した1点でした。
+        emph: true
+      - text: 実は中村、8月のリヨン戦の終了間際にも、一度ネットを揺らしています。
+        image: assets/images/20261129_nakamura_sota_seko_le_havre/01_w.jpg
+      - text: でもビデオ判定で、味方のハンドが見つかって取り消し。
+      - text: あの幻のゴールから3か月。リーグ戦10試合目で、記録に残る1点になりました。
+        emph: true
+      - text: パスを出した瀬古は、この試合もフル出場でした。
+        image: assets/images/20261129_nakamura_sota_seko_le_havre/03.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876391
+      - https://hac.football/fr/matchs/a94z978f5z11jul2s0v01o650
+      - https://hac.football/fr/posts/hac-rc-strasbourg-1-3-le-hac-n-a-pas-encore-la-cl%C3%A9
+      - https://www.kicker.de/le-havre-strassburg-tor-zum-1-3-durch-nakamura-in-der-90-minute
+      - https://web.gekisaka.jp/news/world/detail/?457850-457850-fl
+      - https://hac.football/fr/posts/avant-olympique-de-marseille-hac-regain
+  - id: record
+    heading: この1点で、中村と瀬古の今季の数字はどう変わったのか
+    tier: 報道
+    telop: 中村は初ゴール、瀬古はリーグアン初アシスト
+    say:
+      - text: 中村は今季、広島から期限付きでル・アーヴルに加わりました。
+        card: {type: table, title: 2人の今季のリーグ戦, columns: [選手, 試合, ゴール, アシスト], rows: [[中村草太, 10, 1, 1], [瀬古歩夢, 10, 0, 1]], highlight_row: 0}
+      - text: 今季の数字は1ゴール1アシスト。先発は4試合。この日は3試合ぶりの出場でした。
+      - text: 瀬古にとっても、これがリーグアンで初めてのアシストです。
+        card: {type: table, title: 2人の今季のリーグ戦, columns: [選手, 試合, ゴール, アシスト], rows: [[中村草太, 10, 1, 1], [瀬古歩夢, 10, 0, 1]], highlight_row: 1}
+      - text: 加入1年目の昨季は30試合でアシスト0。2季目で、初めて記録が付きました。
+        image: assets/images/20261129_nakamura_sota_seko_le_havre/04.jpg
+      - text: 瀬古はワールドカップにも出た、日本代表のディフェンダーです。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/player/matches/_/id/399434/sota-nakamura
+      - https://www.espn.com/soccer/player/matches/_/id/258270/ayumu-seko
+      - https://web.gekisaka.jp/news/world/detail/?455551-455551-fl
+      - https://web.gekisaka.jp/oversea/schedule?player_id=39678&year=2026
+      - https://web.gekisaka.jp/news/japan/detail/?459859-459859-fl
+      - https://hac.football/fr/posts/avant-hac-psg-que-la-lumiere-soit
+  - id: view
+    viewpoint: true
+    heading: 勝ちの無いル・アーヴルで、日本人2人の1点はどんな意味を持つのか
+    tier: 報道
+    telop: チームの11得点のうち、中村が絡んだのは2点
+    say:
+      - text: 見立てです。ル・アーヴルは12試合で0勝2分10敗。まだ勝ちがありません。
+        card: {type: stats, title: ル・アーヴルの今季（12試合）, items: [[0, 勝, 2分10敗], [11, 得点, 12試合で], [2, 中村が絡んだ点, 1得点1アシスト]], focus: 2}
+      - text: チームが挙げた点は、12試合で11。そのうち2点に中村が絡んでいます。
+        emph: true
+      - text: 途中から入って20分ほどで決めた1点。しかも10人で戦う中でした。
+      - text: 次は12月5日、敵地でのランス戦です。
+        card: none
+        image: assets/images/20261129_nakamura_sota_seko_le_havre_pair/01.jpg
+      - text: 日本人2人のつながりが、今季初めての勝ちを呼ぶかです。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings
+      - https://www.espn.com/soccer/match/_/gameId/401876391
+      - https://hac.football/fr/posts/hac-rc-strasbourg-1-3-le-hac-n-a-pas-encore-la-cl%C3%A9
