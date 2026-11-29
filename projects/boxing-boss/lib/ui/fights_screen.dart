@@ -89,6 +89,7 @@ class OfferCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (o.title != null) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(o.defense ? tr('${o.title!.ja}王座 防衛戦', '${o.title!.en} defense') : tr('${o.title!.ja}王座 挑戦', '${o.title!.en} title shot'), color: C.gold, fg: const Color(0xFF241A06))),
+          if (o.mandChal) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('指名挑戦', 'Mandatory shot'), color: C.redDeep)),
           if (o.title == null && o.show == 0)
             Padding(
               padding: const EdgeInsets.only(right: 6),
@@ -120,7 +121,11 @@ class OfferCard extends StatelessWidget {
             ]),
           ),
         Text(tr('報酬 ${yen(o.purse)}（ジムに${yen((o.purse * gymCut).round())}）', 'Purse ${yen(o.purse)} (gym ${yen((o.purse * gymCut).round())})'), style: ts(12, c: C.sub)),
-        Text(_strength(o.opp, f), style: ts(12, w: FontWeight.w700, c: C.text)),
+        Builder(builder: (_) {
+          final w = ctl.game.winChance(f, o.opp);
+          final k = (w * 10).round().clamp(0, 10);
+          return Text('${_strength(o.opp, f)}　${tr('勝てる見込み $k割', 'Win chance ~${k * 10}%')}', style: ts(12, w: FontWeight.w700, c: w >= 0.65 ? C.good : w >= 0.4 ? C.text : C.warn));
+        }),
         Builder(builder: (_) {
           final st = o.opp.style, e = styleEdge(f.style, st);
           return Text('${tr('相手の型', 'Style')}：${st.label}${e > 0 ? tr('（${f.shortName}が有利）', ' (favours ${f.shortName})') : e < 0 ? tr('（${f.shortName}が苦手）', ' (bad for ${f.shortName})') : ''}',

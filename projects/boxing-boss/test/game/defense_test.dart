@@ -57,4 +57,36 @@ void main() {
     g.declineOffer(d.single);
     expect(g.beltsOf(f), isEmpty);
   });
+
+  test('ランキング1位は指名挑戦者：8〜16週のうちに必ず王座挑戦の話が来る。断ると挑戦権は次へ', () {
+    final g = Game.newGame(33);
+    final f = g.fighters.first;
+    g.fixtures.removeWhere((o) => o.fighterId == f.id);
+    g.offers.removeWhere((o) => o.fighterId == f.id);
+    // 日本ランキングの1位にする
+    final jp = g.worldOf(f.cls).ranked[Tier.japan]!;
+    f.pts = jp.map((n) => n.points).reduce((a, b) => a > b ? a : b) + 0.5;
+    expect(g.rankOf(f, Tier.japan), 1);
+    Offer? shot;
+    for (var i = 0; i < 20 && shot == null; i++) {
+      f.lastFight = g.week - 3;
+      f.injuryWeeks = 0;
+      f.restWeeks = 0;
+      g.offers.removeWhere((o) => o.fighterId == f.id && !o.mandChal);
+      g.nextWeek();
+      shot = g.offers.where((o) => o.fighterId == f.id && o.mandChal).firstOrNull;
+    }
+    expect(shot, isNotNull);
+    expect(shot!.title!.tier, Tier.japan);
+    g.declineOffer(shot);
+    expect(f.shotDue, -2);
+  });
+
+  test('勝てる見込みは、強い方が高い', () {
+    final g = Game.newGame(34);
+    final f = g.fighters.first;
+    final weak = Npc.make(g.rng, 801, f.cls, 'jp', f.overall - 2), strong = Npc.make(g.rng, 802, f.cls, 'jp', f.overall + 2);
+    expect(g.winChance(f, weak), greaterThan(0.7));
+    expect(g.winChance(f, strong), lessThan(0.3));
+  });
 }
