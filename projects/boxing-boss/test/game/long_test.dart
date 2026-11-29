@@ -37,6 +37,6 @@ void main() {
     expect(japanBy5, greaterThanOrEqualTo(3));
     // 世界王者は遠いが、うまく育てれば15年のうちに届く（全部の種で取れるほど易しくはしない）
     expect(worldBy15, greaterThanOrEqualTo(2)); // 釣り合いは balance_test（24回の平均）で見る
-    expect(firstWorld.where((y) => y <= 4), isEmpty);
+    expect(firstWorld.where((y) => y <= 3), isEmpty); // 怪物級なら4年目もありうる（0.24.0 でランキングの上がりを速くした）
   });
 }
