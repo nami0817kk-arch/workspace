@@ -68,7 +68,7 @@ const _lines = <Line>[
 
 /// 候補（見つけた子。通うほど分かることが増える）
 class Candidate {
-  Candidate({required this.f, required this.place, required this.wish, required this.expires, this.interest = 20, this.watched = 0, this.wishKnown = false, this.rival = -1, this.fee = 0, this.bullied = false});
+  Candidate({required this.f, required this.place, required this.wish, required this.expires, this.interest = 20, this.watched = 0, this.wishKnown = false, this.rival = -1, this.fee = 0, this.bullied = false, this.elite = false, this.minBonus = 0});
   final Fighter f;
   final Place place;
   final Wish wish;
@@ -79,9 +79,11 @@ class Candidate {
   int rival; // 狙っている宿敵のジム（-1 はなし）
   final int fee; // 移籍金（くすぶる選手だけ）
   final bool bullied; // いじめられっ子
+  final bool elite; // アマのトップ（即戦力。B級かA級からデビューできる）
+  final int minBonus; // この契約金に届かないと話にならない（即戦力だけ）
 
   Map<String, dynamic> toJson() => {
-        'f': f.toJson(), 'p': place.index, 'w': wish.index, 'x': expires, 'i': interest, 'n': watched, 'wk': wishKnown ? 1 : 0, 'r': rival, 'fee': fee, if (bullied) 'b': 1,
+        'f': f.toJson(), 'p': place.index, 'w': wish.index, 'x': expires, 'i': interest, 'n': watched, 'wk': wishKnown ? 1 : 0, 'r': rival, 'fee': fee, if (bullied) 'b': 1, if (elite) 'el': 1, if (minBonus > 0) 'mb': minBonus,
       };
   factory Candidate.fromJson(Map<String, dynamic> j) => Candidate(
         f: Fighter.fromJson((j['f'] as Map).cast<String, dynamic>()),
@@ -94,6 +96,8 @@ class Candidate {
         rival: j['r'] ?? -1,
         fee: j['fee'] ?? 0,
         bullied: j['b'] == 1,
+        elite: j['el'] == 1,
+        minBonus: j['mb'] ?? 0,
       );
 }
 
@@ -104,7 +108,7 @@ class Terms {
   final bool dorm; // 寮（週2万円）
   final bool debut; // 12週以内にデビューさせる約束
   final bool coach; // 担当トレーナーを付ける約束
-  static const bonuses = [0, 300000, 1000000];
+  static const bonuses = [0, 300000, 1000000, 3000000, 5000000];
 }
 
 /// 宿敵に取られた子（相手のジムで育ち、数年後にリングで当たる）
@@ -128,7 +132,7 @@ class Leave {
 
 /// スカウトまわりの状態（保存は Game の 'sc'）
 class ScoutState {
-  ScoutState({List<Candidate>? candidates, List<LostKid>? lost, List<Leave>? leaves, this.visits = 2, this.visitWeek = -1, this.lastBullied = -999, Map<int, int>? wishes, Map<int, double>? discontent, Map<int, int>? debutBy, Set<int>? bullied, Set<int>? foreign})
+  ScoutState({List<Candidate>? candidates, List<LostKid>? lost, List<Leave>? leaves, this.visits = 2, this.visitWeek = -1, this.lastBullied = -999, this.lastElite = -999, Map<int, int>? wishes, Map<int, double>? discontent, Map<int, int>? debutBy, Set<int>? bullied, Set<int>? foreign})
       : candidates = candidates ?? [],
         lost = lost ?? [],
         leaves = leaves ?? [],
@@ -143,6 +147,7 @@ class ScoutState {
   int visits; // 今週あと何回動けるか
   int visitWeek;
   int lastBullied;
+  int lastElite; // 最後にアマのトップが出た週（年に1人ほど）
   final Map<int, int> wishes; // 所属選手の望み（Wish の番号）
   final Map<int, double> discontent; // 所属選手の不満
   final Map<int, int> debutBy; // デビューの約束の期限
@@ -155,7 +160,7 @@ class ScoutState {
         'c': candidates.map((c) => c.toJson()).toList(),
         'l': lost.map((l) => l.toJson()).toList(),
         'lv': leaves.map((l) => l.toJson()).toList(),
-        'v': visits, 'vw': visitWeek, 'lb': lastBullied,
+        'v': visits, 'vw': visitWeek, 'lb': lastBullied, 'le': lastElite,
         'wi': {for (final e in wishes.entries) '${e.key}': e.value},
         'dc': {for (final e in discontent.entries) '${e.key}': e.value},
         'db': {for (final e in debutBy.entries) '${e.key}': e.value},
@@ -171,6 +176,7 @@ class ScoutState {
       visits: j['v'] ?? perWeek,
       visitWeek: j['vw'] ?? -1,
       lastBullied: j['lb'] ?? -999,
+      lastElite: j['le'] ?? -999,
       wishes: im(j['wi'], (v) => v as int),
       discontent: im(j['dc'], (v) => (v as num).toDouble()),
       debutBy: im(j['db'], (v) => v as int),
@@ -205,9 +211,42 @@ extension ScoutWork on Game {
     for (var i = 0; i < n; i++) {
       out.add(_makeCandidate(p));
     }
+    if (p == Place.college && gym.reputation >= 30 && week - sc.lastElite >= 40 && rng.chance(0.4)) {
+      out.add(_makeElite());
+      sc.lastElite = week;
+    }
     sc.candidates.addAll(out);
     note('${p.ja}を見に行き、${out.length}人が目に留まった（${yen(p.cost)}）', 'Watched the ${p.en}: ${out.length} caught your eye (${yen(p.cost)})', good: true);
     return out;
+  }
+
+  /// アマのトップ（五輪・世界選手権の代表クラス）：今の力は日本ランカー〜日本王者の手前。伸びしろはもう大きくない
+  Candidate _makeElite() {
+    final r = rng;
+    final level = 10.0 + r.next() * 2.5;
+    final f = Fighter.create(r, nextId++, age: r.range(20, 24), level: level, talent: level + 1.5 + r.next() * 2.5);
+    f.potSeen = 0.6; // 実績があるので伸びしろはよく分かっている
+    assignFace(f, region: 'jp');
+    note('アマのトップ選手、${f.fullName}が大会に出ていた。プロ入りを考えているらしい', 'Elite amateur ${f.fullName} was there and is thinking of turning pro', good: true);
+    return Candidate(
+      f: f, place: Place.college, wish: r.chance(0.6) ? Wish.fightSoon : Wish.money, expires: week + 6, rival: r.chance(0.5) ? 0 : 2,
+      interest: r.between(15, 25), elite: true, minBonus: [2000000, 3000000, 5000000][r.range(0, 2)],
+    );
+  }
+
+  /// 候補の見立て：担当トレーナーの一言（通うほど、トレーナーの見る目が高いほど正しい）
+  List<String> scoutRead(Fighter f, {bool elite = false}) {
+    final skill = gym.trainers.isEmpty ? 4 : gym.trainers.map((t) => t.skill).reduce(math.max);
+    final noise = (1 - f.potSeen) * 3.0 * (1 - skill / 25);
+    final est = f.potential + Rng(f.id * 7 + 3).gauss() * noise;
+    if (f.potSeen < 0.15) return ['まだよく分からない。通って見てみたい', 'Hard to say yet. Worth another look'];
+    final head = elite ? '即戦力。すぐ日本ランカーと戦える。' : '';
+    final headEn = elite ? 'Ready now — can face ranked fighters straight away. ' : '';
+    if (est >= 16) return ['$head世界も狙える器だ', '${headEn}He could be a world champion'];
+    if (est >= 14) return ['$head東洋の王座までは届きそうだ', '${headEn}Should reach the regional title'];
+    if (est >= 12.5) return ['$head日本王者くらいまでは行けそうだ', '${headEn}Could become a national champion'];
+    if (est >= 11) return ['$head日本ランカーくらいの器だ', '${headEn}A ranked contender at best'];
+    return ['$headプロで勝ち続けるのは難しそうだ', '${headEn}Will struggle to win as a pro'];
   }
 
   Candidate _makeCandidate(Place p) {
@@ -218,7 +257,7 @@ extension ScoutWork on Game {
       Place.forces => (r.range(22, 26), 6.0 + r.next() * 2, 11 + r.next() * 4),
       Place.crossover => (r.range(19, 25), 4.0 + r.next() * 3, 10 + r.next() * 7),
       Place.street => (r.range(17, 24), 3.0 + r.next() * 3, 7 + r.next() * 11),
-      Place.stalled => (r.range(21, 26), 7.0 + r.next() * 3, 12 + r.next() * 4),
+      Place.stalled => r.chance(0.25) ? (r.range(23, 27), 10.5 + r.next(), 12.5 + r.next() * 2) : (r.range(21, 26), 7.0 + r.next() * 3, 12 + r.next() * 4),
       Place.abroad => (r.range(18, 22), 5.5 + r.next() * 2, 14 + r.next() * 5.5),
     };
     final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent);
@@ -239,7 +278,7 @@ extension ScoutWork on Game {
         f.wins = r.range(3, 9);
         f.losses = r.range(1, 5);
         f.kos = (f.wins * r.between(0.2, 0.6)).round();
-        f.license = License.b;
+        f.license = f.overall >= 10 ? License.a : License.b;
         f.motivation = r.between(20, 35); // くすぶっている
         f.potSeen = 0.4;
       case Place.school || Place.college || Place.abroad:
@@ -313,6 +352,10 @@ extension ScoutWork on Game {
     if (line.wish == Wish.strong && f.has(Trait.cocky)) hit += 8;
     if (f.has(Trait.coachable)) hit += 4;
     c.interest = (c.interest + hit).clamp(0, 100);
+    if (c.elite && t.bonus < c.minBonus) {
+      note('${f.fullName}側から「契約金が${yen(c.minBonus)}に届かないなら話になりません」と言われた', '${f.fullName}\'s side: "Below ${yen(c.minBonus)} there is nothing to talk about"', bad: true);
+      return false;
+    }
     final score = c.interest + termsValue(c, t) + gym.reputation / 4 + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this);
     final ok = score >= 70 + rng.next() * 25;
     if (!ok) {
@@ -338,6 +381,10 @@ extension ScoutWork on Game {
       note('${f.shortName}はアマで5勝以上していて、プロテストが免除された', '${f.shortName} had 5+ amateur wins and was exempted from the pro test', good: true);
     }
     if (c.bullied) sc.bullied.add(f.id);
+    if (c.elite) {
+      f.license = f.overall >= 11.5 ? License.a : License.b;
+      note('${f.shortName}はアマの実績で${f.license.ja}からデビューできる', '${f.shortName} debuts at ${f.license.en} on his amateur record', good: true);
+    }
     assignMentors();
     note('${f.fullName}が入門した！（${c.place.ja}から）', '${f.fullName} signed with you! (from the ${c.place.en})', good: true);
     return true;
