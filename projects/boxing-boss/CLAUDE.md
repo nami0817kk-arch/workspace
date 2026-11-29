@@ -131,3 +131,9 @@ flutter build web --release   # 画面の確認は build/web を http.server で
 - 見出しは明朝 `tsH()`（しっぽり明朝 B1 の極太 `ShipporiMincho`。15MB を fontTools で使う字＋JIS第1水準の3,647字に削って3.1MB。OFL は assets/fonts/OFL-ShipporiMinchoB1.txt。元は game-assets/boxing/fonts_dl）。足りない字は Noto Sans に落ちる
 - 各タブの一番上に Gemini の絵（`TabBanner`、assets/banner：players・schedule・scout・office）。ホームの建物の絵3枚も描き直し（雑居ビル＝夜のジム、駅前＝電車の見える広いジム、自社ビル＝リング2面と優勝トロフィーの壁）。元の絵は game-assets/boxing/look。Gemini の取り込みでマウスの矢印が写るので、ffmpeg の delogo で消した
 - 大事なボタンは赤に金の縁（`filledButtonTheme`）、下のタブは選ぶと金、見出しの印は金の菱形
+## 防衛戦を指名試合と選択防衛に分けた（2026-11-29・0.22.0）
+
+- ユーザー「世界チャンピオンなのに敗戦が多い」→ 防衛戦が毎回ランキング1〜3位との指名試合で、15年の自動プレイで世界の防衛は65%しか勝てていなかった
+- 指名試合（`Offer.mandatory`）：王座を取ってから・前の指名試合から48週たつと、1・2位と。断る（期限切れも）と1度目は警告、2度目で剥奪（`Fighter.mandMisses`・`_missMandatory`）。日本・東洋・世界とも同じ
+- 選択防衛：ほかの防衛は4〜15位から3人の話が来て、1人を選ぶ（受けると残りは消える）。報酬は4〜6位で満額・7〜10位8割・11〜15位6割、評判は指名4・上位3・中位2・下位1、11位以下に勝ってもやる気は少し下がる（`Offer.rankAt`）
+- 統一戦（他の団体の王者）はこれまでどおり自分で受ける話。自動プレイは選択防衛で一番下の順位を選ぶ。世界の防衛は82%（統一戦を含む）、balance_test：お金の真ん中1億・世界王者平均2.4人

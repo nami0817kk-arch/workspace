@@ -30,11 +30,13 @@ class Offer {
   final String fromJa, fromEn;
   final Weak weak; // 相手の弱み（見えない）
   bool known = false; // ビデオ研究で試合前に見抜いた
+  bool mandatory = false; // 防衛戦のうち指名試合（年に1度・上位の相手。断り続けると剥奪）
+  int rankAt = 0; // 話が来たときの相手のランキング（選択防衛の報酬と評判に効く）
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
         'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.key,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
@@ -44,7 +46,9 @@ class Offer {
       ..away = j['aw'] == 1
       ..rematch = j['rm'] == 1
       ..negotiated = j['ng'] == 1
-      ..show = j['sh'] ?? 0;
+      ..show = j['sh'] ?? 0
+      ..mandatory = j['md'] == 1
+      ..rankAt = j['rk'] ?? 0;
 }
 
 /// 終わった試合の記録
@@ -208,6 +212,10 @@ extension Career on Game {
 
   // ---------- 毎週：試合の話・世界の動き・スポンサー ----------
   void careerWeek(void Function(String, String, {bool good, bool bad}) add) {
+    // 返事をしないまま期限が過ぎた指名試合は、断ったのと同じ
+    for (final o in offers.where((o) => o.expires < week && o.mandatory).toList()) {
+      _missMandatory(o);
+    }
     offers.removeWhere((o) => o.expires < week);
     _proTest(add);
     // スポンサー（王座を持っている間）
@@ -230,14 +238,28 @@ extension Career on Game {
       final seek = f.seekWeek >= 0 && week >= f.seekWeek;
       if (!seek && week - f.lastFight < 3) continue;
       final belts = beltsOf(f);
-      // 王者：防衛戦の話（指名試合）
+      // 王者：防衛戦の話。指名試合は年に1度（1・2位と）、ほかは選択防衛（4〜15位から3人、相手を選ぶ）
       if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
         final t = belts.last;
         final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
-          final opp = r[rng.range(0, math.min(2, r.length - 1))];
-          _offer(f, opp, t.titleRounds, purseFor(0, title: t), title: t, defense: true, fromJa: '${t.ja}のコミッションから指名試合', fromEn: '${t.en} mandatory defense');
-          add('${f.shortName}に${t.ja}王座の防衛戦の話が来た', '${f.shortName} has a ${t.en} title defense offer', good: true);
+          if (week - f.lastMandatory >= 48 || f.mandMisses > 0 || r.length < 4) {
+            final i = rng.range(0, math.min(1, r.length - 1));
+            _offer(f, r[i], t.titleRounds, purseFor(0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
+                fromJa: '${t.ja}のコミッションから指名試合（${i + 1}位）', fromEn: '${t.en} mandatory defense (#${i + 1})');
+            add(f.mandMisses > 0 ? '${f.shortName}に${t.ja}王座の指名試合がまた来た。今度断ると剥奪される' : '${f.shortName}に${t.ja}王座の指名試合が来た（${i + 1}位と）',
+                f.mandMisses > 0 ? '${f.shortName} has the ${t.en} mandatory again. Decline and he is stripped' : '${f.shortName} has a ${t.en} mandatory defense (vs #${i + 1})',
+                good: f.mandMisses == 0, bad: f.mandMisses > 0);
+          } else {
+            final pool = [for (var i = 3; i < r.length && i < 15; i++) i]..shuffle(_ShuffleRng(rng));
+            final picks = pool.take(3).toList()..sort();
+            for (final i in picks) {
+              final k = i < 6 ? 1.0 : i < 10 ? 0.8 : 0.6;
+              _offer(f, r[i], t.titleRounds, (purseFor(0, title: t) * k).round(), title: t, defense: true, rankAt: i + 1,
+                  fromJa: '選択防衛の候補（${t.ja}${i + 1}位）', fromEn: 'Voluntary defense option (${t.en} #${i + 1})');
+            }
+            add('${f.shortName}の${t.ja}王座の選択防衛：相手を${picks.length}人から選べる', '${f.shortName}\'s voluntary ${t.en} defense: choose from ${picks.length} challengers', good: true);
+          }
           continue;
         }
       }
@@ -326,11 +348,27 @@ extension Career on Game {
     // 試合の日が来たのに戦っていない試合は、結果だけで進める
   }
 
-  void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, required String fromJa, required String fromEn}) {
+  void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, bool mandatory = false, int rankAt = 0, required String fromJa, required String fromEn}) {
     // 敵地：海外の王者への挑戦や、海外の相手は敵地になりやすい（報酬は3割増し）
     final away = (title != null && !defense && title.tier != Tier.japan && rng.chance(0.6)) || (title == null && opp.region != 'jp' && rng.chance(0.3));
     offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: away ? (purse * 1.3).round() : purse, week: week + fightLead(title), expires: week + 2, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak())
-      ..away = away);
+      ..away = away
+      ..mandatory = mandatory
+      ..rankAt = rankAt);
+  }
+
+  /// 指名試合を断った（期限切れも同じ）。1度目は警告、2度目は剥奪
+  void _missMandatory(Offer o) {
+    final f = fighter(o.fighterId);
+    if (f == null || o.title == null) return;
+    f.mandMisses++;
+    if (f.mandMisses >= 2) {
+      worldOf(f.cls).champs[o.title!] = o.opp.id;
+      f.mandMisses = 0;
+      note('${f.shortName}は指名試合を2度断り、${o.title!.ja}王座を剥奪された', '${f.shortName} ducked the mandatory twice and was stripped of the ${o.title!.en} title', bad: true);
+    } else {
+      note('${f.shortName}は${o.title!.ja}王座の指名試合を断った。次も断ると剥奪される', '${f.shortName} passed on the ${o.title!.en} mandatory. Another pass and he is stripped', bad: true);
+    }
   }
 
   void acceptOffer(Offer o) {
@@ -342,15 +380,9 @@ extension Career on Game {
   }
 
   void declineOffer(Offer o) {
-    offers.remove(o);
-    if (o.defense) {
-      // 指名試合を断ると王座を返上
-      final f = fighter(o.fighterId);
-      if (f != null && o.title != null) {
-        worldOf(f.cls).champs[o.title!] = o.opp.id;
-        note('${f.shortName}は指名試合を断り、${o.title!.ja}王座を返上した', '${f.shortName} vacated the ${o.title!.en} title', bad: true);
-      }
-    }
+    if (!offers.remove(o)) return;
+    // 指名試合を断ると、1度目は警告、2度目は剥奪。選択防衛は断ってもよい
+    if (o.defense && o.mandatory) _missMandatory(o);
   }
 
   /// 自分から申し込める相手（ランキングで上の5人と、上位なら王者。世界王者なら他の団体の王者）
@@ -480,6 +512,8 @@ extension Career on Game {
       if (res == 1 && !o.defense) {
         w.champs[o.title!] = -f.id;
         f.belts = {...f.belts, o.title!.key}.toList();
+        f.lastMandatory = week;
+        f.mandMisses = 0;
         gym.reputation = math.min(100, gym.reputation + switch (o.title!.tier) { Tier.japan => 10, Tier.asia => 18, Tier.world => 35 });
         final unified = beltsOf(f).where((b) => b.world).length;
         note(unified >= 2 ? '${f.fullName}、統一戦に勝った！世界$unified団体の王者' : '${f.fullName}、${o.title!.ja}王座を獲得！', unified >= 2 ? '${f.fullName} wins the unification! Now holds $unified world titles' : '${f.fullName} wins the ${o.title!.en} title!', good: true);
@@ -488,7 +522,13 @@ extension Career on Game {
         note('${f.shortName}は${o.title!.ja}王座を失った', '${f.shortName} lost the ${o.title!.en} title', bad: true);
       } else if (res == 1 && o.defense) {
         f.defenses++;
-        gym.reputation = math.min(100, gym.reputation + 3);
+        // 評判：指名試合は大きく、選択防衛は相手の順位しだい（下位の相手だと少し）
+        gym.reputation = math.min(100, gym.reputation + (o.mandatory ? 4 : o.rankAt <= 6 ? 3 : o.rankAt <= 10 ? 2 : 1));
+        if (!o.mandatory && o.rankAt >= 11) f.motivation = (f.motivation - 6).clamp(0, 100);
+      }
+      if (o.defense && o.mandatory) {
+        f.lastMandatory = week;
+        f.mandMisses = 0;
       }
     }
     // お金：報酬の3分の1がジムへ（計量に失敗すると2割を相手に払う）
@@ -812,4 +852,16 @@ extension Career on Game {
     final warn = perWeek > 1.0 || total * last > 3.0 ? tr('。このペースは無理がある（計量に失敗しやすい）', '. That pace is too much (risk of missing weight)') : '';
     return '$head\n$pace$warn';
   }
+}
+
+/// Rng を List.shuffle に渡すための包み
+class _ShuffleRng implements math.Random {
+  _ShuffleRng(this.r);
+  final Rng r;
+  @override
+  int nextInt(int max) => r.range(0, max - 1);
+  @override
+  double nextDouble() => r.next();
+  @override
+  bool nextBool() => r.chance(0.5);
 }
