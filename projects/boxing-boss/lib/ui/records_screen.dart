@@ -32,7 +32,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final list = g.ranking(c, tier);
     final titles = g.history.where((h) => h.result == 1 && h.title != null).length;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 4), child: Text(tr('記録', 'Records'), style: ts(24, w: FontWeight.w700))),
       FirstHint(seen: g.hintSeen('records'), onClose: () => widget.ctl.seeHint('records'), text: tr('ランキングと王者、殿堂、年表、宿敵のジムを見る。世界は4団体それぞれに王者がいる。', 'Rankings, champions, Hall of Fame, timeline and rival gyms. The world has four sanctioning bodies.')),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -84,15 +83,6 @@ class _RecordsScreenState extends State<RecordsScreen> {
           title: Text(h.name, style: ts(14, w: FontWeight.w700)),
           subtitle: Text('${weightClasses[h.cls].label}・${h.record}${h.belts.isEmpty ? '' : '・${h.belts.map((b) => Belt.fromKey(b).label).join('・')}${tr('王座', ' titles')}'}', style: ts(12, c: C.sub)),
         ),
-      SectionTitle(tr('会長', 'The boss'), trailing: Text(tr('${g.legacy.gen}代目', 'Generation ${g.legacy.gen}'), style: ts(11, c: C.faint))),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${g.bossName}（${tr('${g.legacy.bossAge}歳', 'age ${g.legacy.bossAge}')}・${g.bg.label}・${tr('腕', 'skill')} ${g.legacy.level}/10）', style: ts(14, w: FontWeight.w700)),
-          if (g.legacy.pastBosses.isNotEmpty)
-            Text(tr('歴代：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}'), style: ts(12, c: C.sub)),
-        ]),
-      ),
       SectionTitle(tr('年表', 'Timeline')),
       for (final e in g.legacy.timeline.reversed.take(30))
         Padding(

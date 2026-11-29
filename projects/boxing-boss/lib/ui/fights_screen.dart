@@ -9,6 +9,7 @@ import '../game/persona.dart';
 import '../game/promo.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
+import 'calendar_screen.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
@@ -24,7 +25,8 @@ class FightsScreen extends StatelessWidget {
     final due = g.fixtures.where((o) => o.week <= g.week).toList();
     final later = g.fixtures.where((o) => o.week > g.week).toList()..sort((a, b) => a.week.compareTo(b.week));
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(tr('試合', 'Fights'), style: ts(24, w: FontWeight.w700))),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(tr('予定', 'Schedule'), style: ts(24, w: FontWeight.w700))),
+      MonthCalendar(ctl: ctl),
       FirstHint(seen: g.hintSeen('fights'), onClose: () => ctl.seeHint('fights'), text: tr('届いた話は受けるか、交渉するか、断る。ランキングの上の相手には自分から申し込める。', 'Take an offer, haggle, or turn it down. You can also challenge higher-ranked fighters.')),
       if (due.isNotEmpty) ...[
         SectionTitle(tr('今週の試合', 'Fight night')),

@@ -5,7 +5,7 @@ import '../game/gym.dart';
 import '../game/lang.dart';
 import '../game/legacy.dart';
 import 'controller.dart';
-import 'scout_screen.dart';
+import 'records_screen.dart';
 import 'theme.dart';
 
 /// ジム：お金・設備・トレーナー・スカウト・設定
@@ -18,9 +18,29 @@ class GymScreen extends StatelessWidget {
     final g = ctl.game, gym = g.gym;
     final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages - gym.interest;
     final next = g.nextPremises;
-    return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Text(gym.name, style: ts(22, w: FontWeight.w700))),
-      FirstHint(seen: g.hintSeen('gym'), onClose: () => ctl.seeHint('gym'), text: tr('ジムの画面では、お金・建物・設備・トレーナーを見る。スカウトもここから行ける。', 'Money, premises, facilities and coaches live here. Scouting starts here too.')),
+    return DefaultTabController(
+      length: 3,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 4, 0),
+          child: Row(children: [
+            Expanded(child: Text(gym.name, style: ts(22, w: FontWeight.w700))),
+            IconButton(tooltip: tr('設定', 'Settings'), onPressed: () => _settings(context), icon: const Icon(Icons.settings_outlined, color: C.sub)),
+          ]),
+        ),
+        TabBar(
+          labelStyle: ts(13, w: FontWeight.w700),
+          unselectedLabelStyle: ts(13),
+          labelColor: C.text,
+          unselectedLabelColor: C.sub,
+          indicatorColor: C.red,
+          dividerColor: C.line,
+          tabs: [Tab(text: tr('経営', 'Business')), Tab(text: tr('人', 'People')), Tab(text: tr('記録', 'Records'))],
+        ),
+        Expanded(
+          child: TabBarView(children: [
+            ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+              FirstHint(seen: g.hintSeen('gym'), onClose: () => ctl.seeHint('gym'), text: tr('ジムのタブでは、お金・建物・設備（経営）、トレーナーと会長（人）、ランキングや年表（記録）を見る。設定は右上の歯車。', 'Money, premises and facilities (Business), coaches and the boss (People), rankings and the timeline (Records). Settings are under the gear.')),
       SectionTitle(tr('お金（1週あたり）', 'Money (per week)')),
       _Box(children: [
         _line(tr('所持金', 'Cash'), yen(gym.money), big: true),
@@ -70,6 +90,18 @@ class GymScreen extends StatelessWidget {
       ]),
       SectionTitle(tr('設備', 'Facilities'), trailing: Text(tr('評判 ${gym.reputation.round()}/100', 'Reputation ${gym.reputation.round()}/100'), style: ts(11, c: C.faint))),
       for (final f in Facility.values) _FacilityRow(ctl: ctl, fac: f),
+            ]),
+            ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+              SectionTitle(tr('会長', 'The boss'), trailing: Text(tr('${g.legacy.gen}代目', 'Generation ${g.legacy.gen}'), style: ts(11, c: C.faint))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${g.bossName}（${tr('${g.legacy.bossAge}歳', 'age ${g.legacy.bossAge}')}・${g.bg.label}・${tr('腕', 'skill')} ${g.legacy.level}/10）', style: ts(14, w: FontWeight.w700)),
+                  Text(g.bg.desc, style: ts(12, c: C.sub, h: 1.4)),
+                  if (g.legacy.pastBosses.isNotEmpty)
+                    Text(tr('歴代：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}'), style: ts(12, c: C.sub)),
+                ]),
+              ),
       SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text('${gym.trainers.length}/4', style: ts(12, c: C.faint))),
       for (final t in gym.trainers) _TrainerRow(ctl: ctl, t: t),
       Padding(
@@ -80,16 +112,24 @@ class GymScreen extends StatelessWidget {
           child: Text(tr('トレーナーを探す', 'Find a coach'), style: ts(13, w: FontWeight.w700, c: C.text)),
         ),
       ),
-      SectionTitle(tr('スカウト', 'Scouting')),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-        child: FilledButton(
-          onPressed: () => openScout(context, ctl),
-          style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size.fromHeight(46)),
-          child: Text(tr('スカウトに行く（気になる子 ${g.scoutState.candidates.length}人）', 'Go scouting (${g.scoutState.candidates.length} on your list)'), style: ts(14, w: FontWeight.w700)),
+            ]),
+            RecordsScreen(ctl: ctl),
+          ]),
         ),
-      ),
-      SectionTitle(tr('設定', 'Settings')),
+      ]),
+    );
+  }
+
+  /// 設定（言語・会長を退く・やり直す）
+  void _settings(BuildContext context) {
+    final g = ctl.game;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: C.surface,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(shrinkWrap: true, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 4), child: Text(tr('設定', 'Settings'), style: ts(17, w: FontWeight.w700))),
       ListTile(
         title: Text(tr('言語', 'Language'), style: ts(14)),
         trailing: Text(Lang.ja ? '日本語' : 'English', style: ts(14, w: FontWeight.w700, c: C.sub)),
@@ -133,7 +173,9 @@ class GymScreen extends StatelessWidget {
           if (ok == true) ctl.restart();
         },
       ),
-    ]);
+        ]),
+      ),
+    );
   }
 
   Widget _line(String l, String v, {bool big = false, Color color = C.text}) => Padding(

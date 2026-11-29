@@ -33,55 +33,85 @@ class FighterScreen extends StatelessWidget {
           final f = ctl.game.fighter(id);
           if (f == null) return const Scaffold();
           final trainer = ctl.game.trainerOf(f);
-          return Scaffold(
-            appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
-            body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-              _Top(f: f),
-              _Standing(ctl: ctl, f: f),
-              _FightPlan(ctl: ctl, f: f),
-              _Condition(g: ctl.game, f: f),
-              SectionTitle(tr('戦い方の型', 'Fighting style')),
-              _StyleBox(ctl: ctl, f: f),
-              SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
-              for (final g in StatGroup.values) _Group(f: f, group: g),
-              SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
-              for (final t in f.traits.where(f.traitsKnown.contains))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(children: [
-                    Chip2(t.label, color: C.surface2),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(t.desc, style: ts(12, c: C.sub))),
+          ListView tab(List<Widget> c) => ListView(padding: const EdgeInsets.only(bottom: 32), children: c);
+          return DefaultTabController(
+            length: 4,
+            child: Scaffold(
+              appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
+              body: Column(children: [
+                _Top(f: f),
+                _Standing(ctl: ctl, f: f),
+                const SizedBox(height: 6),
+                TabBar(
+                  labelStyle: ts(13, w: FontWeight.w700),
+                  unselectedLabelStyle: ts(13),
+                  labelColor: C.text,
+                  unselectedLabelColor: C.sub,
+                  indicatorColor: C.red,
+                  dividerColor: C.line,
+                  tabs: [Tab(text: tr('様子', 'Status')), Tab(text: tr('能力', 'Ratings')), Tab(text: tr('練習', 'Training')), Tab(text: tr('扱い', 'Manage'))],
+                ),
+                Expanded(
+                  child: TabBarView(children: [
+                    // 様子：次の試合・状態・型
+                    tab([
+                      _FightPlan(ctl: ctl, f: f),
+                      _Condition(g: ctl.game, f: f),
+                      SectionTitle(tr('戦い方の型', 'Fighting style')),
+                      _StyleBox(ctl: ctl, f: f),
+                    ]),
+                    // 能力：能力・性格・体の傷み
+                    tab([
+                      SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('1〜20・↑は先週上がった所', '1–20 · ↑ rose last week'), style: ts(11, c: C.faint))),
+                      for (final g in StatGroup.values) _Group(f: f, group: g),
+                      SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
+                      for (final t in f.traits.where(f.traitsKnown.contains))
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Row(children: [
+                            Chip2(t.label, color: C.surface2),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(t.desc, style: ts(12, c: C.sub))),
+                          ]),
+                        ),
+                      if (f.traits.any((t) => !f.traitsKnown.contains(t)))
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Row(children: [
+                            const Chip2('？', color: C.surface2, fg: C.faint),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(tr('まだ分からない性格がある', 'There is more to him you have not seen yet'), style: ts(12, c: C.faint))),
+                          ]),
+                        ),
+                      SectionTitle(tr('体の傷み', 'Wear and tear'), trailing: Text(tr('医師の検査で分かる', 'Shown by a doctor'), style: ts(11, c: C.faint))),
+                      _Parts(ctl: ctl, f: f),
+                    ]),
+                    // 練習：献立・技・合宿・減量
+                    tab([
+                      SectionTitle(tr('週の献立', 'Weekly training'),
+                          trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
+                      if (f.away)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+                        )
+                      else
+                        _Menu(ctl: ctl, f: f),
+                      SectionTitle(tr('特殊練習', 'Special training')),
+                      _Special(ctl: ctl, f: f),
+                      SectionTitle(tr('減量の進め方', 'Weight cut'), trailing: Text(_cutInfo(ctl, f), style: ts(11, c: C.faint))),
+                      _Cut(ctl: ctl, f: f),
+                      if (ctl.game.nextFixture(f) != null) _CutPlanTable(ctl: ctl, f: f),
+                    ]),
+                    // 扱い：トレーナー・階級・引退
+                    tab([
+                      SectionTitle(tr('ジムでの扱い', 'Management')),
+                      _Manage(ctl: ctl, f: f),
+                    ]),
                   ]),
                 ),
-              if (f.traits.any((t) => !f.traitsKnown.contains(t)))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Row(children: [
-                    const Chip2('？', color: C.surface2, fg: C.faint),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(tr('まだ分からない性格がある', 'There is more to him you have not seen yet'), style: ts(12, c: C.faint))),
-                  ]),
-                ),
-              SectionTitle(tr('体の傷み', 'Wear and tear'), trailing: Text(tr('医師の検査で分かる', 'Shown by a doctor'), style: ts(11, c: C.faint))),
-              _Parts(ctl: ctl, f: f),
-              SectionTitle(tr('週の献立', 'Weekly training'),
-                  trailing: Text(trainer == null ? tr('担当なし', 'No trainer') : tr('担当 ${trainer.fullName}', 'Coach ${trainer.fullName}'), style: ts(11, c: C.faint))),
-              if (f.away)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
-                )
-              else
-                _Menu(ctl: ctl, f: f),
-              SectionTitle(tr('特殊練習', 'Special training')),
-              _Special(ctl: ctl, f: f),
-              SectionTitle(tr('減量の進め方', 'Weight cut'), trailing: Text(_cutInfo(ctl, f), style: ts(11, c: C.faint))),
-              _Cut(ctl: ctl, f: f),
-              if (ctl.game.nextFixture(f) != null) _CutPlanTable(ctl: ctl, f: f),
-              SectionTitle(tr('ジムでの扱い', 'Management')),
-              _Manage(ctl: ctl, f: f),
-            ]),
+              ]),
+            ),
           );
         },
       );
@@ -94,7 +124,7 @@ class _Top extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Face(seed: f.faceSeed, art: f.face, size: 92, hurt: f.injured),
+          Face(seed: f.faceSeed, art: f.face, size: 72, hurt: f.injured),
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

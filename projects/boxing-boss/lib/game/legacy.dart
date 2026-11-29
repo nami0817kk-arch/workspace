@@ -73,10 +73,10 @@ int startAge(Background b) => switch (b) { Background.exChallenger => 38, Backgr
 
 /// 最初の導きの段
 const guideSteps = [
-  ['選手の画面を開いて、週の献立を見てみよう。献立で伸びる能力が変わる', 'Open a fighter and look at his weekly training plan. The plan decides what grows'],
-  ['入門希望の子が来ている。ホームで入門させるか決めよう（ジムの画面からスカウトにも行ける）', 'A kid wants to join. Decide on the Home tab (you can also go scouting from the Gym tab)'],
+  ['選手の画面を開いて「練習」のタブを見てみよう。週の献立で伸びる能力が変わる', 'Open a fighter and look at the Training tab. The weekly plan decides what grows'],
+  ['入門希望の子が来ている。スカウトのタブで入門させるか決めよう（スカウトにもそこから行ける）', 'A kid wants to join. Decide on the Scouting tab (you can go scouting from there too)'],
   ['「次の週へ」で1週間進めよう。練習の結果と出来事が届く', 'Press "Next week" to move on. You will see how training went'],
-  ['試合の話が来たら受けよう。最初の相手は勝てる相手を選んである', 'When an offer comes in, take it. The first opponent is one you can beat'],
+  ['試合の話が来たら、予定のタブで受けよう。最初の相手は勝てる相手を選んである', 'When an offer comes in, take it on the Schedule tab. The first opponent is one you can beat'],
   ['試合の日はセコンドにつこう。合間に作戦・手当て・かける言葉を選ぶ', 'On fight night, work the corner: tactics, cut work and what to tell him'],
 ];
 

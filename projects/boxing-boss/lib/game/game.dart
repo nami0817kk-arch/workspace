@@ -289,10 +289,9 @@ class Game {
       if (f == null) continue;
       out.add(Todo(TodoKind.offer, '試合の話：${f.shortName} 対 ${o.opp.fullName}${o.title != null ? '（${o.title!.ja}王座）' : ''}', 'Offer: ${f.shortName} vs ${o.opp.fullName}${o.title != null ? ' (${o.title!.en} title)' : ''}', fighterId: f.id, offer: o, urgent: o.expires <= week));
     }
-    for (final p in prospects) {
-      final f = p.fighter;
-      out.add(Todo(TodoKind.prospect, '入門希望：${f.fullName}（${f.age}歳・${weightClasses[f.cls].ja}）', 'Wants to join: ${f.fullName} (${f.age}, ${weightClasses[f.cls].en})',
-          prospect: p, urgent: p.expires <= week));
+    if (prospects.isNotEmpty) {
+      out.add(Todo(TodoKind.prospect, '入門希望が${prospects.length}人来ている（スカウトのタブで決める）', '${prospects.length} walk-in${prospects.length > 1 ? 's' : ''} want to join (decide on the Scouting tab)',
+          urgent: prospects.any((p) => p.expires <= week)));
     }
     for (final f in fighters) {
       if (f.away) {
