@@ -25,7 +25,7 @@ void main() {
     first.sort();
     // ignore: avoid_print
     print('money med ${money[12] ~/ 1000000}M  p25 ${money[6] ~/ 1000000}M p75 ${money[18] ~/ 1000000}M max ${money.last ~/ 1000000}M | world men avg ${(men.reduce((a, b) => a + b) / 24).toStringAsFixed(1)} none ${men.where((m) => m == 0).length}/24 | first med ${first.isEmpty ? '-' : first[first.length ~/ 2]} | japan5 $japan5/24');
-    expect(money[12], inInclusiveRange(30000000, 200000000)); // 伸び1.2倍（0.15.0）で勝ちが増え、真ん中は1.6億ほど
+    expect(money[12], inInclusiveRange(30000000, 150000000));
     expect(men.reduce((a, b) => a + b) / 24, inInclusiveRange(0.8, 3.0));
     expect(first[first.length ~/ 2], inInclusiveRange(7, 14));
     expect(japan5, greaterThanOrEqualTo(14));

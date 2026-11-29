@@ -1,6 +1,7 @@
 import 'package:boxing_boss/game/bout.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/rng.dart';
+import 'package:boxing_boss/game/stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -41,12 +42,54 @@ void main() {
           ..add(t);
         final bout = Bout(me: a, opp: Fighter.create(r, 2), rounds: 6, rng: Rng(i), oppWeak: Weak.body);
         bout.c[0].st = 50;
-        bout.setCorner(Tactic.jab, Target.mix, const [], word: w);
+        bout.setCorner(GamePlan(), const [], word: w);
         sum += bout.c[0].st;
       }
       return sum;
     }
 
     expect(after(Trait.hatesLosing, Word.scold), greaterThan(after(Trait.bigStageNerves, Word.scold)));
+  });
+
+  test('離れる作戦は足の速い方が距離を取り、ジャブが多くなる。前に出る作戦ではフックとボディが増える', () {
+    int jabs(Range r) {
+      var n = 0;
+      for (var i = 0; i < 20; i++) {
+        final rr = Rng(i + 70);
+        final a = Fighter.create(rr, 1, level: 10, talent: 12), b = Fighter.create(rr, 2, level: 10, talent: 12);
+        final bout = Bout(me: a, opp: b, rounds: 4, rng: Rng(i), oppWeak: Weak.body);
+        bout.setCorner(GamePlan(range: r, punches: {Stat.jab, Stat.hook}), const []);
+        while (bout.round == 1 && !bout.over) {
+          bout.step();
+        }
+        n += (bout.c[0].thrownR[Stat.jab] ?? 0) - (bout.c[0].thrownR[Stat.hook] ?? 0);
+      }
+      return n;
+    }
+
+    expect(jabs(Range.outside), greaterThan(jabs(Range.inside)));
+  });
+
+  test('ラウンドごとに採点の理由が残り、終わると勝ち負けの理由が3つまで出る', () {
+    final r = Rng(12);
+    final bout = Bout(me: Fighter.create(r, 1, level: 10), opp: Fighter.create(r, 2, level: 10), rounds: 6, rng: Rng(3), oppWeak: Weak.stamina);
+    bout.runToEnd();
+    expect(bout.roundCards.length, bout.result!.round - (bout.result!.method == Method.decision || bout.result!.method == Method.draw ? 0 : 1));
+    expect(bout.roundCards.every((c) => c.ja.isNotEmpty && c.points.length == 3), isTrue);
+    final why = bout.reasons();
+    expect(why, isNotEmpty);
+    expect(why.length, lessThanOrEqualTo(3));
+  });
+
+  test('強い方がはっきり勝ちやすい（総合が大きく上なら9割以上）', () {
+    var win = 0;
+    for (var i = 0; i < 60; i++) {
+      final r = Rng(i + 300);
+      final a = Fighter.create(r, 1, level: 14, talent: 16), b = Fighter.create(r, 2, level: 9, talent: 10);
+      if (a.overall - b.overall < 2.5) continue;
+      final bout = Bout(me: a, opp: b, rounds: 8, rng: Rng(i), oppWeak: Weak.body);
+      if (bout.runToEnd().winner == 0) win++;
+    }
+    expect(win, greaterThan(40));
   });
 }

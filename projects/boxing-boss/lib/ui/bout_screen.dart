@@ -9,7 +9,9 @@ import '../game/world.dart';
 import '../game/persona.dart';
 import '../game/fighter.dart';
 import '../game/lang.dart';
+import '../game/rng.dart';
 import '../game/stats.dart';
+import '../game/training.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'sound.dart';
@@ -60,7 +62,7 @@ Future<void> openBout(BuildContext context, GameController ctl, Offer o) async {
     }
     if (!b.over) b.runToEnd();
     final r = ctl.finishBout(o, b);
-    if (context.mounted) showResult(context, r);
+    if (context.mounted) showResult(context, r, reasons: b.reasons());
     return;
   }
   await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => BoutScreen(ctl: ctl, offer: o)));
@@ -84,7 +86,7 @@ Future<bool?> _askRing(BuildContext context, Bout b) {
   );
 }
 
-void showResult(BuildContext context, FightRec r) {
+void showResult(BuildContext context, FightRec r, {List<List<String>> reasons = const []}) {
   final win = r.result == 1, draw = r.result == 0;
   showDialog<void>(
     context: context,
@@ -92,7 +94,8 @@ void showResult(BuildContext context, FightRec r) {
       backgroundColor: C.surface,
       title: Text(win ? tr('勝利！', 'Victory!') : draw ? tr('引き分け', 'Draw') : tr('敗戦', 'Defeat'), style: ts(22, w: FontWeight.w700, c: win ? C.gold : draw ? C.text : C.red)),
       content: Text(
-        '${r.name}　${tr('対', 'vs')}　${r.opp}\n${r.method.label}${r.method == Method.decision || r.method == Method.draw ? '' : tr('（${r.round}R）', ' (R${r.round})')}${r.title != null && win ? '\n${tr('${r.title!.ja}王座', '${r.title!.en} title')}' : ''}',
+        '${r.name}　${tr('対', 'vs')}　${r.opp}\n${r.method.label}${r.method == Method.decision || r.method == Method.draw ? '' : tr('（${r.round}R）', ' (R${r.round})')}${r.title != null && win ? '\n${tr('${r.title!.ja}王座', '${r.title!.en} title')}' : ''}'
+        '${reasons.isEmpty ? '' : '\n\n${tr('勝ち負けを分けたこと', 'What decided it')}\n${reasons.map((x) => '・${tr(x[0], x[1])}').join('\n')}'}',
         style: ts(15, h: 1.6),
       ),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('閉じる', 'Close'), style: ts(14, w: FontWeight.w700, c: C.red)))],
@@ -119,8 +122,7 @@ class _BoutScreenState extends State<BoutScreen> {
   Timer? timer;
   int speed = 2; // 1秒に何場面（×1 で1ラウンド約30秒）
   _Phase phase = _Phase.weigh;
-  Tactic tactic = Tactic.jab;
-  Target target = Target.mix;
+  late GamePlan plan = GamePlan.forStyle(me.style, Rng(me.id + 7))..aim = null;
   final Set<Care> care = {};
   Word? word;
   FightRec? done;
@@ -136,8 +138,7 @@ class _BoutScreenState extends State<BoutScreen> {
     Sound.bgm('bgm_fight', volume: 0.3);
     // 途中から入ったとき：合間ならコーナー、ラウンド中なら続きから
     if (widget.existing != null) {
-      tactic = bout.c[0].tactic;
-      target = bout.c[0].target;
+      plan = bout.c[0].plan.copy();
       if (bout.betweenRounds) {
         phase = _Phase.corner;
       } else {
@@ -189,8 +190,7 @@ class _BoutScreenState extends State<BoutScreen> {
     if (bout.betweenRounds) {
       timer?.cancel();
       phase = _Phase.corner;
-      tactic = bout.c[0].tactic;
-      target = bout.c[0].target;
+      plan = bout.c[0].plan.copy();
       care.clear();
       word = null;
     }
@@ -233,7 +233,7 @@ class _BoutScreenState extends State<BoutScreen> {
   }
 
   void _gong() {
-    bout.setCorner(tactic, target, const []);
+    bout.setCorner(plan, const []);
     heard = bout.calls.length;
     Sound.crowd(true);
     phase = _Phase.fight;
@@ -242,7 +242,7 @@ class _BoutScreenState extends State<BoutScreen> {
   }
 
   void _nextRound() {
-    bout.setCorner(tactic, target, care.toList(), word: word);
+    bout.setCorner(plan, care.toList(), word: word);
     phase = _Phase.fight;
     _run();
     setState(() {});
@@ -367,16 +367,77 @@ class _BoutScreenState extends State<BoutScreen> {
 
   // ---------- 作戦 ----------
   Widget _plan() => _page([
-        Text(tr('相手のことは、戦いながら様子で読む。弱みを見抜くと作戦が当たる。', 'Read the opponent as the fight goes. Find his weakness and your plan lands.'), style: ts(12, c: C.sub, h: 1.5)),
-        const SizedBox(height: 12),
-        Text(tr('動き方', 'Tactic'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-        const SizedBox(height: 6),
-        _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: (t) => setState(() => tactic = t)),
-        const SizedBox(height: 12),
-        Text(tr('狙う所', 'Target'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-        const SizedBox(height: 6),
-        _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: (t) => setState(() => target = t)),
+        Text(tr('4つを組み合わせて作戦を立てる。初めは${me.shortName}の型（${me.style.ja}）に合った形。相手の型と作戦との相性で効き目が変わる', 'Combine four choices. It starts from ${me.shortName}\'s style (${me.style.en}). How well it works depends on the opponent\'s style and plan'),
+            style: ts(12, c: C.sub, h: 1.5)),
+        const SizedBox(height: 4),
+        ..._planEditor(),
       ], tr('ゴング', 'Ring the bell'), _gong);
+
+  /// 作戦の4つの軸＋狙わせる技
+  List<Widget> _planEditor() {
+    Widget head(String t, String d) => Padding(
+          padding: const EdgeInsets.only(top: 12, bottom: 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t, style: ts(12, w: FontWeight.w700, c: C.sub)),
+            if (d.isNotEmpty) Text(d, style: ts(11, c: C.faint, h: 1.4)),
+          ]),
+        );
+    return [
+      head(tr('距離', 'Distance'), plan.range.desc),
+      _Choices<Range>(items: Range.values, selected: plan.range, label: (t) => t.label, onPick: (t) => setState(() => plan.range = t)),
+      head(tr('主に使うパンチ（2つまで）', 'Main punches (up to 2)'), tr('選んだパンチを多く打つ。距離に合うパンチほど当たる', 'He throws these most. Punches that suit the distance land more')),
+      _Choices<Stat>(
+          items: planPunches,
+          selected: null,
+          multi: plan.punches,
+          label: (t) => '${punchLabel(t)} ${me.value(t)}',
+          onPick: (t) => setState(() {
+                if (plan.punches.contains(t)) {
+                  if (plan.punches.length > 1) plan.punches.remove(t);
+                } else {
+                  if (plan.punches.length >= 2) plan.punches.remove(plan.punches.first);
+                  plan.punches.add(t);
+                }
+              })),
+      head(tr('手数', 'Output'), plan.pace.desc),
+      _Choices<Pace>(items: Pace.values, selected: plan.pace, label: (t) => t.label, onPick: (t) => setState(() => plan.pace = t)),
+      head(tr('守り', 'Defence'), plan.guard.desc),
+      _Choices<Guard>(items: Guard.values, selected: plan.guard, label: (t) => t.label, onPick: (t) => setState(() => plan.guard = t)),
+      if (me.techs.isNotEmpty) ...[
+        head(tr('狙わせる技', 'Signature move to look for'), plan.aim == null ? tr('選ぶと、その技を出す回数が増え、決まりやすくなる', 'Pick one and he looks for it more, and it lands better') : plan.aim!.desc),
+        _Choices<Tech>(items: me.techs.toList(), selected: plan.aim, label: (t) => t.label, onPick: (t) => setState(() => plan.aim = plan.aim == t ? null : t)),
+      ],
+    ];
+  }
+
+  /// 前のラウンドの数字（パンチの種類ごとの当たり／手数・自分の距離で戦えた割合）
+  Widget _roundStats() {
+    final a = bout.c[0], b = bout.c[1];
+    String cell(Corner x, Stat t) => (x.thrownR[t] ?? 0) == 0 ? '−' : '${x.landedR[t] ?? 0}/${x.thrownR[t]}';
+    TableRow row(String l, String x, String y, {bool bold = false}) => TableRow(children: [
+          Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: Text(l, style: ts(12, c: C.sub))),
+          Text(x, textAlign: TextAlign.center, style: ts(13, w: bold ? FontWeight.w800 : FontWeight.w700)),
+          Text(y, textAlign: TextAlign.center, style: ts(13, w: bold ? FontWeight.w800 : FontWeight.w700, c: const Color(0xFFE59A93))),
+        ]);
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('第${bout.round - 1}ラウンドの数字（当たり／手数）', 'Round ${bout.round - 1} numbers (landed / thrown)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 4),
+        Table(columnWidths: const {0: FlexColumnWidth(1.3), 1: FlexColumnWidth(1), 2: FlexColumnWidth(1)}, children: [
+          row('', me.shortName, b.f.shortName),
+          for (final t in planPunches)
+            if ((a.thrownR[t] ?? 0) + (b.thrownR[t] ?? 0) > 0) row(punchLabel(t) + (a.plan.punches.contains(t) ? tr('（主）', ' (main)') : ''), cell(a, t), cell(b, t)),
+          row(tr('合計', 'Total'), '${a.landedRoundAll}/${a.thrownRound}', '${b.landedRoundAll}/${b.thrownRound}', bold: true),
+          row(tr('自分の距離', 'Own distance'), '${(a.rangeShareR * 100).round()}%', '${(b.rangeShareR * 100).round()}%'),
+        ]),
+        const SizedBox(height: 6),
+        if (bout.roundCards.isNotEmpty) Text(tr('採点：', 'Scoring: ') + bout.roundCards.last.reason, style: ts(12, c: C.gold, h: 1.4)),
+      ]),
+    );
+  }
 
   // ---------- 試合：上にリングの枠、下に実況 ----------
   Widget _fight() => Column(children: [
@@ -423,7 +484,7 @@ class _BoutScreenState extends State<BoutScreen> {
           child: Row(children: [
             Container(width: 20, height: 20, alignment: Alignment.center, decoration: const BoxDecoration(color: C.redDeep, shape: BoxShape.circle), child: Text(n, style: ts(11, w: FontWeight.w800))),
             const SizedBox(width: 8),
-            Text(t, style: ts(13, w: FontWeight.w700)),
+            Expanded(child: Text(t, style: ts(13, w: FontWeight.w700, h: 1.4))),
           ]),
         );
     return Column(children: [
@@ -443,10 +504,13 @@ class _BoutScreenState extends State<BoutScreen> {
           const SizedBox(height: 8),
           if (signs.isNotEmpty) Text(tr('相手：', 'Opponent: ') + signs.join('・'), style: ts(13, c: const Color(0xFFE59A93), h: 1.45)),
           if (bout.found.isNotEmpty) Text(tr('見抜いたこと：', 'You know: ') + bout.found.map((w) => w.label).join('・'), style: ts(13, c: C.gold, h: 1.45)),
-          step('1', tr('作戦と狙い', 'Tactic and target')),
-          _Choices<Tactic>(items: Tactic.values, selected: tactic, label: (t) => t.label, onPick: (t) => setState(() => tactic = t)),
-          const SizedBox(height: 6),
-          _Choices<Target>(items: Target.values, selected: target, label: (t) => t.label, onPick: (t) => setState(() => target = t)),
+          _roundStats(),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('${widget.ctl.game.trainerOf(me)?.fullName ?? tr('トレーナー', 'Coach')}${bout.coachLine()}', style: ts(13, w: FontWeight.w700, h: 1.45)),
+          ),
+          step('1', tr('作戦（相手は${bout.c[1].plan.summary}）', 'Game plan (he is going ${bout.c[1].plan.summary})')),
+          ..._planEditor(),
           step('2', tr('手当て（2つまで）', 'Corner work (up to 2)')),
           _Choices<Care>(items: Care.values, selected: null, multi: care, label: (k) => k.label, onPick: (k) => setState(() {
             if (!care.remove(k) && care.length < 2) care.add(k);
@@ -520,6 +584,21 @@ class _BoutScreenState extends State<BoutScreen> {
         Text(bout.result!.cards.map((c) => '${c[0]}-${c[1]}').join(' / '), style: ts(13, c: C.sub)),
       if (r.title != null && win) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('${r.title!.ja}王座', '${r.title!.en} title'), style: ts(16, w: FontWeight.w800, c: C.gold))),
       const SizedBox(height: 14),
+      const SizedBox(height: 4),
+      Text(tr('勝ち負けを分けたこと', 'What decided it'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+      const SizedBox(height: 4),
+      for (final x in bout.reasons()) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('・${tr(x[0], x[1])}', style: ts(14, h: 1.45))),
+      if (bout.roundCards.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text(tr('ラウンドごとの採点（ジャッジ3人）', 'Round by round (3 judges)'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 4),
+        for (final rc in bout.roundCards)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text('${rc.round}R　${rc.points.map((p) => '${p[0]}-${p[1]}').join(' ')}　${rc.reason}', style: ts(12, c: C.sub, h: 1.4)),
+          ),
+      ],
+      const SizedBox(height: 10),
       _info(tr('ジムの取り分', 'Gym share'), yen((widget.offer.purse * gymCut * (bout.missedWeight ? 0.8 : 1)).round()), C.text),
       for (final m in moves) _info(tr('ランキング', 'Rankings'), m, C.text),
       _info(tr('休養', 'Rest'), me.restWeeks > 0 ? tr('${me.restWeeks}週休ませる（練習はしない）', '${me.restWeeks} wk off (no training)') : tr('なし', 'None'), C.text),
