@@ -36,7 +36,9 @@ enum Pace {
 enum Guard {
   block('ガード', 'High guard', '腕で受ける。顔のガード・ボディのガードが効く。手数が少し減る', 'Take it on the arms. Uses the guard ratings. Slightly fewer punches'),
   slip('よける', 'Slip and counter', '頭を振って外し、打ち返す。よける・読みが効く。ボディは守れない', 'Slip and fire back. Uses slipping and ring IQ. Does not cover the body'),
-  clinch('クリンチ', 'Clinch', '近くで組みついて休む。息が戻るが、ジャッジの印象は悪い', 'Tie him up to rest. Recovers, but the judges do not like it');
+  clinch('クリンチ', 'Clinch', '近くで組みついて休む。息が戻るが、ジャッジの印象は悪い', 'Tie him up to rest. Recovers, but the judges do not like it'),
+  counter('カウンター', 'Counter', '待って外させ、打ち返す。前に出て手数の多い相手に強い。離れてジャブを突く相手には何もできない',
+      'Wait, make him miss, fire back. Beats pressure and volume. Useless against a jabber who stays outside');
 
   const Guard(this.ja, this.en, this.descJa, this.descEn);
   final String ja, en, descJa, descEn;
@@ -69,7 +71,7 @@ class GamePlan {
         Style.bull => GamePlan(range: Range.inside, punches: {Stat.hook, Stat.upper}, pace: Pace.high),
         Style.slugger => GamePlan(range: Range.mid, punches: {Stat.cross, Stat.hook}, pace: Pace.big),
         Style.bodyPuncher => GamePlan(range: Range.inside, punches: {Stat.body, Stat.hook}),
-        Style.counter => GamePlan(range: Range.mid, punches: {Stat.cross}, pace: Pace.big, guard: Guard.slip),
+        Style.counter => GamePlan(range: Range.mid, punches: {Stat.cross}, pace: Pace.big, guard: Guard.counter),
         Style.boxerFighter => GamePlan(range: rng.chance(0.5) ? Range.mid : Range.outside, punches: {Stat.jab, Stat.cross}),
         Style.unorthodox => GamePlan(range: Range.values[rng.range(0, 2)], punches: {planPunches[rng.range(0, 4)]}, guard: Guard.slip),
       };
@@ -487,6 +489,7 @@ class Bout {
     if (dist == Range.inside) r *= 1.12;
     if (dist == Range.outside) r *= 0.85;
     if (x.plan.guard == Guard.block) r *= 0.94;
+    if (x.plan.guard == Guard.counter) r *= 0.65; // 待つ
     if (x.plan.range != dist && x.shout == null) r *= 0.85; // 思いどおりの距離でないと手が出にくい
     if (x.shout == Shout.now) r = 0.95;
     if (x.shout == Shout.guard) r *= 0.2;
@@ -502,10 +505,10 @@ class Bout {
   };
 
   /// 能力の差が当たりに効く強さ（強い方が勝ちやすい）
-  static const _skillK = 0.04;
+  static const _skillK = 0.058;
 
   /// 1発で減る体力の目盛り（倒れる試合の割合を決める）
-  static const _dmgK = 0.76;
+  static const _dmgK = 0.68;
 
   int _want(Corner x) => x.shout == Shout.now ? 0 : x.shout == Shout.away ? 2 : x.plan.range.index;
 
@@ -529,8 +532,9 @@ class Bout {
       var v = x.v(Stat.foot) * 1.0 + x.v(Stat.speed) * 0.4 + x.st / 40 + rng.gauss() * 2.2;
       if (_want(x) > _want(o)) {
         v += (x.f.reachCm - o.f.reachCm) * 0.06; // 離れたい側は腕の長さが効く
-      } else if (x.f.style.forward) {
-        v += 1.2; // 前に出る型は詰めるのがうまい
+      } else {
+        if (x.f.style.forward) v += 1.2; // 前に出る型は詰めるのがうまい
+        if (x.plan.pace == Pace.high) v += 4.5; // 手数で圧をかけると下がらせられる
       }
       if (x.shout != null) v += 2;
       return v;
@@ -611,7 +615,15 @@ class Bout {
         if (head) p -= 0.03 + (D.v(Stat.slip) - 10) * 0.007;
       case Guard.clinch:
         if (dist == Range.inside) p -= 0.03;
+      case Guard.counter:
+        if (head) p -= 0.02 + (D.v(Stat.read) - 10) * 0.004;
     }
+    // 作戦の三すくみ：前に出て手数 ＞ 離れる、カウンター ＞ 前に出て手数（外れたときの打ち返しで）、離れてジャブ ＞ カウンター・一発狙い
+    if (dist == Range.inside && A.plan.range == Range.inside && D.plan.range == Range.outside) p += 0.04;
+    if (D.plan.guard == Guard.counter && dist == Range.outside && type == Stat.jab) p += 0.03;
+    if (A.plan.pace == Pace.big && D.plan.range == Range.outside && dist == Range.outside) p -= 0.03;
+    if (A.plan.guard == Guard.counter && dist == Range.outside) p -= 0.04; // 待つ側は離れると届かない
+    if (A.plan.range == Range.outside && dist == Range.inside && D.plan.pace == Pace.high) p -= 0.11; // 詰められて手数に飲まれる
     if (D.shout == Shout.guard) p -= 0.15;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
@@ -630,13 +642,13 @@ class Bout {
     if (head && D.f.techs.contains(Tech.noGuard)) p += 0.03; // ノーガードは打たれやすいが、打ち返す
     A.setupReady = false;
     // 型の相性（少し有利になる程度）
-    p += styleEdge(A.f.style, D.f.style) * 0.03;
+    p += styleEdge(A.f.style, D.f.style) * 0.06;
     // リーチ：離れた距離のジャブとストレートは腕の長い方が当てやすい
     if ((type == Stat.jab || type == Stat.cross) && dist != Range.inside) {
       p += ((A.f.reachCm - D.f.reachCm) * 0.0025).clamp(-0.04, 0.04);
     }
     // 相手の右の前の癖：見抜いて、よけて打ち返す作戦なら当たる
-    if (a == 0 && A.plan.guard == Guard.slip && oppWeak == Weak.rightHand) p += found.contains(Weak.rightHand) ? 0.12 : 0.05;
+    if (a == 0 && (A.plan.guard == Guard.slip || A.plan.guard == Guard.counter) && oppWeak == Weak.rightHand) p += found.contains(Weak.rightHand) ? 0.12 : 0.05;
     if (!rng.chance(p.clamp(0.05, 0.85))) {
       D.dodgedR++;
       // 外れ：カウンターの構えなら打ち返す
@@ -657,16 +669,28 @@ class Bout {
       } else if (exposed) {
         _say('大振りを外した${_n(a)}に、${_n(d)}がまともに打ち返す', '${_n(a)} misses big and ${_n(d)} makes him pay', side: d, big: true);
         _land(d, Stat.cross, true, counter: true, silent: true);
+      } else if (D.plan.guard == Guard.counter && D.st > 15 && rng.chance(_counterChance(A, D, type))) {
+        // カウンター待ち：前に出て手数の多い相手ほど当たる。離れたジャブには合わせられない
+        _land(d, rng.chance(0.6) ? Stat.cross : Stat.hook, true, counter: true);
       } else if (D.plan.guard == Guard.slip && D.plan.pace != Pace.high && head && rng.chance(0.12 + D.v(Stat.read) * 0.01) && D.st > 15) {
         _land(d, Stat.cross, true, counter: true);
       } else if (rng.chance(0.22)) {
-        _say('${_n(d)}、${_n(a)}の${punchJa(type)}を${head ? (D.plan.guard == Guard.slip ? '頭を振ってかわす' : 'ガードで止める') : '肘でブロック'}',
-            '${_n(d)} ${head ? (D.plan.guard == Guard.slip ? 'slips' : 'blocks') : 'elbows away'} ${_n(a)}\'s ${punchEn(type)}', side: d);
+        _say('${_n(d)}、${_n(a)}の${punchJa(type)}を${head ? (D.plan.guard == Guard.slip || D.plan.guard == Guard.counter ? '頭を振ってかわす' : 'ガードで止める') : '肘でブロック'}',
+            '${_n(d)} ${head ? (D.plan.guard == Guard.slip || D.plan.guard == Guard.counter ? 'slips' : 'blocks') : 'elbows away'} ${_n(a)}\'s ${punchEn(type)}', side: d);
       }
       return;
     }
     A.landedR[type] = (A.landedR[type] ?? 0) + 1;
     _land(a, type, head);
+  }
+
+  /// カウンター待ちが打ち返せる確率：前に出て手数の多い相手ほど高く、離れたジャブには低い
+  double _counterChance(Corner A, Corner D, Stat type) {
+    var c = 0.05 + D.v(Stat.read) * 0.006 + _count(D, TK.counter) * 0.03;
+    if (A.plan.pace == Pace.high) c += 0.04;
+    if (dist == Range.inside || A.plan.range == Range.inside) c += 0.04;
+    if (type == Stat.jab && dist == Range.outside) c -= 0.15;
+    return c.clamp(0.02, 0.26);
   }
 
   /// 打つパンチを選ぶ：主に使うパンチ・距離・能力・狙わせる技で決まる
@@ -930,6 +954,9 @@ class Bout {
       lines.add([me.plan.range == Range.outside ? '距離を取れていない。足を使え' : me.plan.range == Range.inside ? '中に入れていない。もっと圧をかけろ' : '距離を相手に決められている', me.plan.range == Range.outside ? 'You are not keeping him off. Use your feet' : me.plan.range == Range.inside ? 'You are not getting inside. More pressure' : 'He is deciding the distance']);
     }
     if (me.plan.range != o.plan.range && share > 0.65) lines.add(['距離はこっちのものだ。このまま', 'The distance is ours. Keep it there']);
+    if (o.plan.guard == Guard.counter && me.plan.range == Range.inside && me.plan.pace == Pace.high) lines.add(['相手はカウンター待ちだ。不用意に入るな。離れてジャブを突け', 'He is waiting to counter. Stop walking in. Stay out and jab']);
+    if (me.plan.guard == Guard.counter && o.plan.range == Range.outside) lines.add(['相手が出てこない。待っていても始まらない', 'He will not come to you. Waiting gets you nothing']);
+    if (me.plan.guard != Guard.counter && (o.plan.range == Range.inside || o.plan.pace == Pace.high) && me.v(Stat.read) >= 10) lines.add(['相手は前に出てくる。カウンターを狙え', 'He keeps coming forward. Set up the counter']);
     for (final t in me.plan.punches) {
       final th = me.thrownR[t] ?? 0, la = me.landedR[t] ?? 0;
       if (th >= 4 && la / th < 0.25) lines.add(['${punchJa(t)}が読まれている（$th発中$la発）。別の手を混ぜろ', 'He has read the ${punchEn(t)} ($la of $th). Mix it up']);
