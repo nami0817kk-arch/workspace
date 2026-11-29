@@ -89,6 +89,11 @@ class OfferCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (o.title != null) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(o.defense ? tr('${o.title!.ja}王座 防衛戦', '${o.title!.en} defense') : tr('${o.title!.ja}王座 挑戦', '${o.title!.en} title shot'), color: C.gold, fg: const Color(0xFF241A06))),
+          if (o.title == null && o.show == 0)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: ctl.game.npcById(ctl.game.fighter(o.fighterId)?.cls ?? 0, o.opp.id) != null ? Chip2(tr('ランキング戦', 'Ranked'), color: C.redDeep) : Chip2(tr('調整試合', 'Tune-up')),
+            ),
           Expanded(child: Text(o.from, style: ts(11, c: C.sub), overflow: TextOverflow.ellipsis)),
           Text(mode == OfferMode.due ? tr('今週', 'This week') : tr('$weeks週後', 'In $weeks wk'), style: ts(12, w: FontWeight.w700, c: mode == OfferMode.due ? C.red : C.sub)),
         ]),

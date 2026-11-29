@@ -85,7 +85,7 @@ int facilityCost(int level) => const [300000, 900000, 2500000][level.clamp(0, 2)
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
 int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 0}) {
-  if (title != null) return switch (title.tier) { Tier.japan => 1200000, Tier.asia => 2500000, Tier.world => 15000000 };
+  if (title != null) return switch (title.tier) { Tier.japan => 1200000, Tier.asia => 2000000, Tier.world => 9000000 };
   final base = switch (rounds) { <= 4 => 60000, <= 6 => 100000, <= 8 => 180000, _ => 350000 };
   return ((base * (ranked ? 1.5 : 1) * (1 + reputation / 200)) / 1000).round() * 1000;
 }
@@ -140,10 +140,26 @@ extension Career on Game {
   bool canFight(Fighter f) => f.licensed && f.age >= 17;
 
   /// 「試合を探す」を頼む：1〜2週のうちに話が届く
-  void seekFight(Fighter f) {
+  void seekFight(Fighter f, {int kind = 0}) {
     if (!canFight(f) || booked(f)) return;
     f.seekWeek = week + rng.range(1, 2);
-    note('${f.shortName}の試合を探してもらうよう、興行主に頼んだ', 'You asked promoters to find ${f.shortName} a fight');
+    f.seekKind = kind;
+    note('${f.shortName}の${kind == 1 ? 'ランキング戦' : kind == 2 ? '調整試合' : '試合'}を探してもらうよう、興行主に頼んだ', 'You asked promoters to find ${f.shortName} a ${kind == 1 ? 'ranked fight' : kind == 2 ? 'tune-up' : 'fight'}');
+  }
+
+  /// 日本ランキングの10位の点（入るための目安）。入っていれば null
+  double? rankingGap(Fighter f) {
+    if (rankOf(f, Tier.japan) != null || beltsOf(f).isNotEmpty) return null;
+    final r = worldOf(f.cls).ranked[Tier.japan]!.where((n) => !worldOf(f.cls).isChamp(n.id)).map((n) => n.points).toList()..sort((a, b) => b.compareTo(a));
+    final tenth = r.length >= 10 ? r[9] : tierFloor(Tier.japan);
+    return math.max(tenth, tierFloor(Tier.japan) - 0.4) - f.pts;
+  }
+
+  /// 日本ランキング入りまで、あと何勝ほどか（1勝で0.35ほど上がる）
+  int? winsToRanking(Fighter f) {
+    final gap = rankingGap(f);
+    if (gap == null) return null;
+    return math.max(1, (gap / 0.35).ceil());
   }
 
   // ---------- プロテスト（2か月に1回。16〜34歳。筆記とスパーリング） ----------
@@ -222,7 +238,7 @@ extension Career on Game {
     var sponsor = 0;
     for (final f in fighters) {
       for (final t in beltsOf(f)) {
-        sponsor += switch (t.tier) { Tier.japan => 15000, Tier.asia => 30000, Tier.world => 70000 };
+        sponsor += switch (t.tier) { Tier.japan => 12000, Tier.asia => 25000, Tier.world => 45000 };
       }
     }
     if (bg == Background.salesman) sponsor = (sponsor * 1.2).round();
@@ -284,17 +300,28 @@ extension Career on Game {
       final first = history.isEmpty && fixtures.isEmpty;
       if (!first && !seek && !rng.chance(0.32 + gym.reputation * 0.003)) continue;
       if (first && !seek && (week < 1 || offers.isNotEmpty)) continue;
+      final kind = f.seekWeek >= 0 ? f.seekKind : 0; // 頼んでいる間は、届く話にも頼んだ種類が効く
       f.seekWeek = -1;
-      // ランキングの近くの相手か、名前の無い相手
+      f.seekKind = 0;
+      // ランキングの近くの相手か、名前の無い相手。ランキングに近づいたら半分以上はランキング戦、頼めば必ず（調整試合を頼めば名前の無い相手）
       Npc? opp;
-      for (final t in Tier.values.reversed) {
-        if (f.pts >= tierFloor(t) - 0.6) {
-          final near = worldOf(f.cls).ranked[t]!.where((n) => !worldOf(f.cls).isChamp(n.id) && (n.points - f.pts).abs() < 0.9).toList();
-          if (near.isNotEmpty) {
-            opp = rng.pick(near);
-            break;
+      if (kind != 2) {
+        for (final t in Tier.values.reversed) {
+          final reach = kind == 1 ? 1.6 : 1.2;
+          if (f.pts >= tierFloor(t) - reach) {
+            final near = worldOf(f.cls).ranked[t]!.where((n) => !worldOf(f.cls).isChamp(n.id) && n.points - f.pts < reach && f.pts - n.points < 1.0).toList()
+              ..sort((a, b) => a.points.compareTo(b.points));
+            if (near.isNotEmpty && (kind == 1 || f.pts >= tierFloor(t) - 0.6 || rng.chance(0.6))) {
+              opp = near[rng.range(0, math.min(2, near.length - 1))]; // 下の方の、近い相手
+              break;
+            }
           }
         }
+      }
+      // ランキング戦を頼んだのに近い相手がいなければ、日本ランキングの一番下
+      if (kind == 1 && opp == null) {
+        final jp = worldOf(f.cls).ranked[Tier.japan]!.where((n) => !worldOf(f.cls).isChamp(n.id)).toList()..sort((a, b) => a.points.compareTo(b.points));
+        if (jp.isNotEmpty) opp = jp.first;
       }
       final ranked = opp != null;
       opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (first ? f.overall - 1.3 : f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0), journeyman: true)..pts = null;
@@ -303,7 +330,7 @@ extension Career on Game {
         ['後楽園の興行', 'A Korakuen Hall card'], ['地方の興行', 'A regional show'], ['新人王戦', 'Rookie of the Year bracket'], ['テレビ中継の前座', 'TV undercard'], ['他のジムの興行', 'Another gym\'s show'],
       ];
       final pr = f.license == License.c && rng.chance(0.3) ? promoters[2] : rng.pick(promoters);
-      _offer(f, opp, rounds, purseFor(rounds, ranked: ranked, reputation: gym.reputation), fromJa: pr[0], fromEn: pr[1]);
+      _offer(f, opp, rounds, purseFor(rounds, ranked: ranked, reputation: gym.reputation), fromJa: ranked ? '${pr[0]}・ランキング戦' : '${pr[0]}・調整試合', fromEn: ranked ? '${pr[1]} · ranked bout' : '${pr[1]} · tune-up');
     }
     // 世界の動き：強さが少し揺れる・王者が替わることがある
     for (final w in world.values) {
@@ -449,6 +476,13 @@ extension Career on Game {
     }
   }
 
+  /// チケットの売り上げ（ジムに入る分）：回戦の大きさ＋人気。王座戦は2倍、敵地は半分
+  int ticketSales(Fighter f, Offer o) {
+    final base = switch (o.rounds) { <= 4 => 45000, <= 6 => 65000, <= 8 => 90000, _ => 130000 };
+    final v = (base + f.fans * 700) * (o.away ? 0.5 : 1);
+    return (v / 1000).round() * 1000;
+  }
+
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
@@ -488,8 +522,12 @@ extension Career on Game {
     }
     // ランキングの点：勝てば相手の点の少し上へ、負ければ下がる
     final oppPts = o.opp.pts ?? o.opp.rating;
+    final ko = r.method == Method.ko || r.method == Method.tko;
+    f.streak = res == 1 ? f.streak + 1 : 0;
     if (res == 1) {
-      f.pts = math.max(f.pts + 0.25, oppPts + (r.method == Method.ko || r.method == Method.tko ? 0.35 : 0.25));
+      // 1勝で0.32（KOは0.45）、3連勝からは0.05ずつ上乗せ（0.15まで）。ランキングの選手に勝てば、その少し上へ
+      final gain = (ko ? 0.45 : 0.32) + (f.streak >= 3 ? math.min(0.15, (f.streak - 2) * 0.05) : 0);
+      f.pts = math.max(f.pts + gain, oppPts + (npcById(f.cls, o.opp.id) != null ? 0.15 : gain * 0.6));
       if (o.opp.pts != null || npcById(f.cls, o.opp.id) != null) {
         final n = npcById(f.cls, o.opp.id);
         if (n != null) {
@@ -530,6 +568,19 @@ extension Career on Game {
         f.lastMandatory = week;
         f.mandMisses = 0;
       }
+    }
+    // 人気：勝ち・KO・王座・ダウンを奪う・宿敵で上がり、負けると下がる
+    f.fans = (f.fans +
+            (res == 1 ? 3 + (ko ? 2 : 0) : res == -1 ? (ko ? -3 : -2) : 0) +
+            b.c[1].downs * 1.0 +
+            (o.opp.rival >= 0 ? 3 : 0) +
+            (res == 1 && o.title != null && !o.defense ? switch (o.title!.tier) { Tier.japan => 15, Tier.asia => 25, Tier.world => 40 } : 0))
+        .clamp(0, 100);
+    // チケット：選手が売った分がジムに入る（試合の大きさ×人気。自主興行は別に精算）
+    if (o.show == 0) {
+      final t = ticketSales(f, o);
+      gym.money += t;
+      lastTickets = t;
     }
     // お金：報酬の3分の1がジムへ（計量に失敗すると2割を相手に払う）
     final cut = (o.purse * gymCut * (bg == Background.salesman ? 1.1 : 1) * (b.missedWeight ? 0.8 : 1)).round();

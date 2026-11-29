@@ -106,6 +106,7 @@ class Game {
   final List<HallEntry> hall; // 殿堂
   int lastScout;
   int lastSponsor = 0;
+  int lastTickets = 0; // 前の試合のチケットの売り上げ（結果の画面用）
   final StartMode mode; // 始め方
   final Background bg; // 会長の経歴
   String boss; // 会長の名前（空なら「会長」）
@@ -194,7 +195,7 @@ class Game {
   // ---------- 始め方 ----------
   static Game newGame(int seed, {StartMode mode = StartMode.inherit, Background bg = Background.exTrainer, String? gymName, String boss = ''}) {
     final r = Rng(seed);
-    final money = (mode == StartMode.inherit ? 2500000 : 4000000) + (bg == Background.salesman ? 1500000 : 0);
+    final money = (mode == StartMode.inherit ? 4000000 : 5500000) + (bg == Background.salesman ? 1500000 : 0);
     final rep = (mode == StartMode.inherit ? 8.0 : 2.0) + (bg == Background.exChallenger ? 6 : 0);
     final name = (gymName ?? '').trim();
     final trainers = <Trainer>[
@@ -432,6 +433,7 @@ class Game {
     if (w == RestWay.media && f.restPerks & 2 == 0) {
       f.restPerks |= 2;
       gym.reputation = math.min(100, gym.reputation + 1.5);
+      f.fans = math.min(100, f.fans + 5);
       note('${f.shortName}が取材とファンの集まりに出た。ジムの評判が上がった', '${f.shortName} did media and met fans. The gym\'s name is spreading', good: true);
     }
     f.restWay = w;
@@ -783,6 +785,7 @@ class Game {
       _coachWeek(f, add);
       _trainWeek(f, add);
       if (f.moodWeeks != 0) f.moodWeeks += f.moodWeeks > 0 ? -1 : 1;
+      if (week - f.lastFight > 12) f.fans = math.max(0, f.fans - 0.1);
       _ageWeek(f, add);
       _mindWeek(f, add);
     }
