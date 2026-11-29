@@ -256,7 +256,7 @@ ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
       final k = i / t.size; // 0=王者 … 1=いちばん下
       var rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25 + depth;
       // 王者の幅：世界王者は弱めの王者から絶対王者まで（7%で絶対王者）
-      if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : tierTop(t) + depth + 0.35 + r.gauss() * 0.5;
+      if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : tierTop(t) + depth + 0.5 + r.gauss() * 0.5;
       // 日本のランキングには、日本王座を素通りして上へ行く器が混じる
       if (t == Tier.japan && i > 0 && r.chance(0.08)) rating += 1.6;
       final region = t == Tier.japan ? 'jp' : t == Tier.asia ? (r.chance(0.35) ? 'jp' : 'as') : (r.chance(0.12) ? 'jp' : r.chance(0.3) ? 'as' : 'wd');

@@ -103,9 +103,9 @@ class Trainer {
 
 /// ジムの建物（移転で大きくなる）
 enum Premises {
-  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 40000, 40, 0, 0),
-  ekimae('駅前のビル', 'Station-front building', 12, 120000, 100, 40, 3000000),
-  own('自社ビル', 'Your own building', 20, 30000, 200, 70, 60000000);
+  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 25000, 40, 0, 0),
+  ekimae('駅前のビル', 'Station-front building', 12, 150000, 100, 40, 3000000),
+  own('自社ビル', 'Your own building', 20, 250000, 200, 70, 60000000); // 自社ビルは家賃の代わりに維持費と税
 
   const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost);
   final String ja, en;
@@ -175,7 +175,8 @@ class Gym {
   int level(Facility f) => facilities[f] ?? 0;
 
   int get feeIncome => [for (final e in layers.entries) e.value.round() * e.key.fee].fold(0, (a, b) => a + b);
-  int get upkeep => premises.rent + facilities.values.fold(0, (a, b) => a + b) * 3000 + (members * 1300).round(); // 指導員・光熱費は練習生1人あたり週1300円
+  /// 家賃（維持費）＋設備の維持（1段週6000円）＋指導員・光熱費（練習生1人あたり週700〜1200円。大きいジムほど人手が要る）
+  int get upkeep => premises.rent + facilities.values.fold(0, (a, b) => a + b) * 6000 + (members * const [500, 1000, 1400][premises.index]).round();
   int get interest => (debt * 0.002).round(); // 借金の利子（週）
   int get wages => trainers.fold(0, (a, t) => a + t.salary) + dorm.length * dormPerWeek;
 

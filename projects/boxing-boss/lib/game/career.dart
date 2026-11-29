@@ -253,7 +253,7 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(shotAt.world ? 0.15 : 0.3)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.12 : 0.3)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
         _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
@@ -383,7 +383,7 @@ extension Career on Game {
     final edge = opp.points - f.pts;
     var p = (0.35 + edge * 0.25).clamp(0.08, 0.85);
     // 王座への挑戦は受けてもらいにくい（世界はなおさら）
-    if (title) p = ((rankOf(f, t) ?? 99) <= 3 ? 0.6 : 0.25) * (t == Tier.world ? 0.55 : 1);
+    if (title) p = ((rankOf(f, t) ?? 99) <= 3 ? 0.6 : 0.25) * (t == Tier.world ? 0.45 : 1);
     f.lastChallenge = week;
     if (!rng.chance(p)) {
       note('${opp.fullName}の陣営は、${f.shortName}の申し込みを断った', '${opp.fullName}\'s camp turned down ${f.shortName}', bad: true);
