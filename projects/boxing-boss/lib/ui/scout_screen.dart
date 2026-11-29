@@ -196,7 +196,10 @@ class _CandidateCard extends StatelessWidget {
           if (c.fee > 0) Chip2(tr('移籍金 ${yen(c.fee)}', 'Fee ${yen(c.fee)}')),
           Chip2(tr('あと${(c.expires - g.week).clamp(0, 99)}週', '${(c.expires - g.week).clamp(0, 99)} wk left'), fg: c.expires - g.week <= 1 ? C.warn : C.text),
         ]),
-        if (c.wishKnown) Padding(padding: const EdgeInsets.only(top: 4), child: Text('「${c.wish.desc}」', style: ts(11, c: C.sub))),
+        if (c.wishKnown)
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text('「${c.wish.desc}」', style: ts(11, c: C.sub)))
+        else
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('まず通うと望みが分かり、口説きやすくなる', 'Visit first: learn what he wants and the pitch gets much easier'), style: ts(11, w: FontWeight.w700, c: C.gold))),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
@@ -293,6 +296,24 @@ class _PitchState extends State<_Pitch> {
           SwitchListTile(contentPadding: EdgeInsets.zero, value: coach, onChanged: (v) => setState(() => coach = v), title: Text(tr('担当のトレーナーを付ける', 'Assign him a coach'), style: ts(13))),
           if (c.fee > 0) Text(tr('移籍金 ${yen(c.fee)} もかかる', 'Plus a ${yen(c.fee)} transfer fee'), style: ts(12, c: C.warn)),
           const SizedBox(height: 10),
+          // 口説ける見込みと、低い理由
+          Builder(builder: (_) {
+            final ch = line < 0 ? null : g.persuadeChance(c, lines[line], terms);
+            final hints = g.persuadeHints(c, line < 0 ? null : lines[line], terms);
+            return Container(
+              padding: const EdgeInsets.all(10),
+              decoration: cardDeco(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                    ch == null
+                        ? tr('台詞を選ぶと、口説ける見込みが出る', 'Pick a line to see your chances')
+                        : tr('口説ける見込み ${(ch * 10).round()}割${c.wishKnown ? '' : '（望みが分からないので目安）'}', 'Chance ~${(ch * 100).round()}%${c.wishKnown ? '' : ' (rough — you don\'t know what he wants)'}'),
+                    style: ts(14, w: FontWeight.w800, c: ch == null ? C.sub : ch >= 0.6 ? C.good : ch >= 0.3 ? C.gold : C.warn)),
+                for (final h in hints) Padding(padding: const EdgeInsets.only(top: 3), child: Text('・${tr(h[0], h[1])}', style: ts(11, c: C.sub, h: 1.4))),
+              ]),
+            );
+          }),
+          const SizedBox(height: 10),
           FilledButton(
             onPressed: line < 0 || !g.canPersuade(c, terms)
                 ? null
@@ -301,7 +322,7 @@ class _PitchState extends State<_Pitch> {
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       backgroundColor: ok ? C.good : C.surface2,
-                      content: Text(ok ? tr('${c.f.fullName}が入門した！', '${c.f.fullName} signed!') : tr('「もう少し考えさせてください」', '"Let me think about it"'), style: ts(14, w: FontWeight.w700)),
+                      content: Text(ok ? tr('${c.f.fullName}が入門した！', '${c.f.fullName} signed!') : tr('「もう少し考えさせてください」——${g.scoutState.why[0]}', '"Let me think about it" — ${g.scoutState.why[1]}'), style: ts(14, w: FontWeight.w700)),
                     ));
                   },
             style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size.fromHeight(48)),

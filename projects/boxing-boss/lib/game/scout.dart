@@ -177,6 +177,7 @@ class ScoutState {
         foreign = foreign ?? {};
   final List<Candidate> candidates;
   final List<MetKid> met; // 図鑑（新しい順に200人まで）
+  List<String> why = const ['', '']; // 前に口説いて断られた理由（保存しない）
   final List<LostKid> lost;
   final List<Leave> leaves;
   int visits; // 今週あと何回動けるか
@@ -395,24 +396,61 @@ extension ScoutWork on Game {
 
   bool canPersuade(Candidate c, Terms t) => visitsLeft > 0 && !slotsFull && gym.money >= termsCost(c, t) && sc.candidates.contains(c);
 
+  /// 台詞の刺さり方（望みに合えば大きく、外れると下がる）
+  double _hitOf(Candidate c, Line line) {
+    var hit = line.wish == null ? 8.0 : line.wish == c.wish ? 30.0 : -5.0;
+    if (line.wish == Wish.strong && c.f.has(Trait.cocky)) hit += 8;
+    if (c.f.has(Trait.coachable)) hit += 4;
+    return hit;
+  }
+
+  /// 小さなジムの熱心さ：評判が低いうちは、会長が足を運ぶ熱意が伝わりやすい（評判30で0）
+  double get smallGymBonus => ((30 - gym.reputation).clamp(0, 20)) * 0.6;
+
+  /// 気持ち以外の点（条件・評判・熱心さ・会長の腕・宿敵）
+  double _baseScore(Candidate c, Terms t) =>
+      termsValue(c, t) + gym.reputation / 4 + smallGymBonus + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this);
+
+  /// 口説ける見込み（0〜1）。望みが分からないうちは、台詞の刺さり方は読めないので並みとして出す
+  double persuadeChance(Candidate c, Line line, Terms t) {
+    if (c.elite && t.bonus < c.minBonus) return 0;
+    final hit = c.wishKnown ? _hitOf(c, line) : 8.0;
+    final score = (c.interest + hit).clamp(0, 100) + _baseScore(c, t);
+    return ((score - 70) / 25).clamp(0.0, 1.0);
+  }
+
+  /// 見込みが低い理由と、上げるための一言（日本語・英語の対）
+  List<List<String>> persuadeHints(Candidate c, Line? line, Terms t) => [
+        if (!c.wishKnown) ['望みがまだ分からない。通うと分かり、合う台詞で大きく上がる', 'You don\'t know what he wants. Visit first — the right line helps a lot'],
+        if (c.wishKnown && line != null && line.wish != null && line.wish != c.wish) ['この台詞は望み（${c.wish.ja}）に合っていない', 'That line misses what he wants (${c.wish.en})'],
+        if (c.rival >= 0) ['${rivals[c.rival].nameJa}も狙っている（早めに決めたい）', '${rivals[c.rival].name} is after him too (move fast)'],
+        if (c.elite && t.bonus < c.minBonus) ['契約金が${yen(c.minBonus)}以上でないと話にならない', 'Nothing below a ${yen(c.minBonus)} bonus'],
+        if (t.bonus == 0 && !t.coach && !t.debut && !t.dorm) ['条件を足すと上がる（契約金・担当・デビューの約束・寮）', 'Adding terms helps (bonus, coach, debut promise, dorm)'],
+      ];
+
   /// 口説く。成功すると入門する。宿敵が狙っていると相手の条件と比べられる
   bool persuade(Candidate c, Line line, Terms t) {
     if (!canPersuade(c, t)) return false;
     sc.visits--;
     final f = c.f;
-    var hit = line.wish == null ? 8.0 : line.wish == c.wish ? 30.0 : -5.0;
-    if (line.wish == Wish.strong && f.has(Trait.cocky)) hit += 8;
-    if (f.has(Trait.coachable)) hit += 4;
+    final hit = _hitOf(c, line);
     c.interest = (c.interest + hit).clamp(0, 100);
+    c.wishKnown = c.wishKnown || line.wish == c.wish; // 刺されば望みが分かる
     if (c.elite && t.bonus < c.minBonus) {
+      sc.why = ['契約金が${yen(c.minBonus)}に届かないなら話にならない、と言われた', 'Below ${yen(c.minBonus)} there is nothing to talk about'];
       note('${f.fullName}側から「契約金が${yen(c.minBonus)}に届かないなら話になりません」と言われた', '${f.fullName}\'s side: "Below ${yen(c.minBonus)} there is nothing to talk about"', bad: true);
       return false;
     }
-    final score = c.interest + termsValue(c, t) + gym.reputation / 4 + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this);
+    final score = c.interest + _baseScore(c, t);
     final ok = score >= 70 + rng.next() * 25;
     if (!ok) {
       c.interest = math.max(0, c.interest - 6);
-      note('${f.fullName}は「もう少し考えさせてください」と言った', '${f.fullName}: "Let me think about it a little longer"');
+      sc.why = line.wish != null && line.wish != c.wish
+          ? ['台詞が望みに合っていなかったようだ', 'That line didn\'t speak to what he wants']
+          : score < 70
+              ? ['まだ気持ちが足りない。通うか、条件を足したい', 'Not there yet. Visit again or sweeten the terms']
+              : ['あと一押し。もう一度口説けば決まるかもしれない', 'Close. Another try might do it'];
+      note('${f.fullName}は「もう少し考えさせてください」と言った（${sc.why[0]}）', '${f.fullName}: "Let me think about it a little longer" (${sc.why[1]})');
       return false;
     }
     gym.money -= termsCost(c, t);
