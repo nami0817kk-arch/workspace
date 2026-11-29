@@ -127,7 +127,63 @@ extension Career on Game {
 
   bool booked(Fighter f) => fixtures.any((o) => o.fighterId == f.id) || offers.any((o) => o.fighterId == f.id && o.challenge);
 
-  int licenseRounds(Fighter f) => f.license == License.a ? (f.pts >= 10 ? 10 : 8) : f.license.rounds;
+  int licenseRounds(Fighter f) => f.license == License.a ? (f.pts >= 10 ? 10 : 8) : f.license == License.none ? 4 : f.license.rounds;
+
+  /// 試合までの週数（話が来てから。ふつうは2〜3か月、王座戦は3〜5か月先）
+  int fightLead(Belt? title) => title == null ? rng.range(8, 13) : rng.range(13, 21);
+
+  /// 試合に出られるか（ライセンスがあり、17歳以上）
+  bool canFight(Fighter f) => f.licensed && f.age >= 17;
+
+  /// 「試合を探す」を頼む：1〜2週のうちに話が届く
+  void seekFight(Fighter f) {
+    if (!canFight(f) || booked(f)) return;
+    f.seekWeek = week + rng.range(1, 2);
+    note('${f.shortName}の試合を探してもらうよう、興行主に頼んだ', 'You asked promoters to find ${f.shortName} a fight');
+  }
+
+  // ---------- プロテスト（2か月に1回。16〜34歳。筆記とスパーリング） ----------
+  static const testFee = 20000;
+  bool isTestWeek(int w) => w % 8 == 4;
+  int get nextTestWeek {
+    var w = week;
+    while (!isTestWeek(w)) {
+      w++;
+    }
+    return w;
+  }
+
+  bool canEnterTest(Fighter f) => !f.licensed && !f.testEntered && f.age >= 16 && f.age <= 34 && gym.money >= testFee;
+
+  void enterTest(Fighter f) {
+    if (!canEnterTest(f)) return;
+    gym.money -= testFee;
+    f.testEntered = true;
+    note('${f.shortName}をプロテストに申し込んだ', 'Entered ${f.shortName} in the pro test');
+  }
+
+  /// プロテストの日：筆記（読み）と実技（今の力とスパーリングの出来）
+  void _proTest(void Function(String, String, {bool good, bool bad}) add) {
+    if (!isTestWeek(week)) return;
+    for (final f in fighters.where((f) => f.testEntered).toList()) {
+      f.testEntered = false;
+      if (f.injured) {
+        add('${f.shortName}は怪我でプロテストを受けられなかった', '${f.shortName} missed the pro test with an injury', bad: true);
+        continue;
+      }
+      final written = rng.chance((0.72 + f.value(Stat.read) * 0.02).clamp(0.0, 0.98));
+      final practical = f.overall * 0.75 + f.value(Stat.heart) * 0.15 + rng.gauss() * 0.8 >= 5.0;
+      if (written && practical) {
+        f.license = License.c;
+        f.winsInLicense = 0;
+        f.motivation = math.min(100, f.motivation + 12);
+        add('${f.shortName}がプロテストに合格した！C級ライセンス（4回戦）${f.age < 17 ? '。試合は17歳から' : ''}', '${f.shortName} passed the pro test! Class C license${f.age < 17 ? '. He can fight from 17' : ''}', good: true);
+      } else {
+        f.motivation = math.max(0, f.motivation - 6);
+        add('${f.shortName}はプロテストに落ちた（${!written ? '筆記' : 'スパーリング'}）。次の回に受け直せる', '${f.shortName} failed the pro test (${!written ? 'written' : 'sparring'}). He can retake it next time', bad: true);
+      }
+    }
+  }
 
   Weak _randWeak() => Weak.values[rng.range(0, Weak.values.length - 1)];
 
@@ -153,6 +209,7 @@ extension Career on Game {
   // ---------- 毎週：試合の話・世界の動き・スポンサー ----------
   void careerWeek(void Function(String, String, {bool good, bool bad}) add) {
     offers.removeWhere((o) => o.expires < week);
+    _proTest(add);
     // スポンサー（王座を持っている間）
     var sponsor = 0;
     for (final f in fighters) {
@@ -169,8 +226,9 @@ extension Career on Game {
     }
     // 試合の話
     for (final f in fighters) {
-      if (f.injured || booked(f) || offers.any((o) => o.fighterId == f.id)) continue;
-      if (week - f.lastFight < 5) continue;
+      if (f.injured || booked(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
+      final seek = f.seekWeek >= 0 && week >= f.seekWeek;
+      if (!seek && week - f.lastFight < 3) continue;
       final belts = beltsOf(f);
       // 王者：防衛戦の話（指名試合）
       if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
@@ -201,9 +259,10 @@ extension Career on Game {
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
         continue;
       }
-      final first = history.isEmpty;
-      if (!first && !rng.chance(0.32 + gym.reputation * 0.003)) continue;
-      if (first && (week < 1 || offers.isNotEmpty || fixtures.isNotEmpty)) continue;
+      final first = history.isEmpty && fixtures.isEmpty;
+      if (!first && !seek && !rng.chance(0.32 + gym.reputation * 0.003)) continue;
+      if (first && !seek && (week < 1 || offers.isNotEmpty)) continue;
+      f.seekWeek = -1;
       // ランキングの近くの相手か、名前の無い相手
       Npc? opp;
       for (final t in Tier.values.reversed) {
@@ -270,7 +329,7 @@ extension Career on Game {
   void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, required String fromJa, required String fromEn}) {
     // 敵地：海外の王者への挑戦や、海外の相手は敵地になりやすい（報酬は3割増し）
     final away = (title != null && !defense && title.tier != Tier.japan && rng.chance(0.6)) || (title == null && opp.region != 'jp' && rng.chance(0.3));
-    offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: away ? (purse * 1.3).round() : purse, week: week + rng.range(4, 7), expires: week + 1, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak())
+    offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: away ? (purse * 1.3).round() : purse, week: week + fightLead(title), expires: week + 2, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak())
       ..away = away);
   }
 
@@ -320,7 +379,7 @@ extension Career on Game {
 
   /// 申し込む。受けるかどうかは相手しだい（強い相手は格下の挑戦を受けやすい、王者は上位の挑戦者だけ）
   bool challenge(Fighter f, Npc opp, Tier t, bool title) {
-    if (booked(f) || f.injured) return false;
+    if (booked(f) || f.injured || !canFight(f)) return false;
     final edge = opp.points - f.pts;
     var p = (0.35 + edge * 0.25).clamp(0.08, 0.85);
     // 王座への挑戦は受けてもらいにくい（世界はなおさら）
@@ -332,7 +391,7 @@ extension Career on Game {
     }
     final rounds = title ? t.titleRounds : licenseRounds(f);
     final tt = title ? (titleOfNpc(f.cls, opp.id) ?? Belt.of(t).first) : null;
-    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purseFor(rounds, title: tt, ranked: true, reputation: gym.reputation), week: week + rng.range(5, 8), expires: week, title: tt, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
+    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purseFor(rounds, title: tt, ranked: true, reputation: gym.reputation), week: week + fightLead(tt), expires: week, title: tt, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
     note('${opp.fullName}が${f.shortName}の申し込みを受けた！', '${opp.fullName} accepted ${f.shortName}\'s challenge!', good: true);
     return true;
   }
@@ -430,11 +489,9 @@ extension Career on Game {
       f.injuryJa = 'カットの傷';
       f.injuryEn = 'Cut';
     }
-    if (res == -1 && (r.method == Method.ko || r.method == Method.tko)) {
-      f.injuryWeeks = math.max(f.injuryWeeks, 4);
-      f.injuryJa = 'KO負けの休養';
-      f.injuryEn = 'Post-KO rest';
-    }
+    // 試合の後の休養：判定なら1週、打たれた分だけ長く、KO負けは4週
+    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko);
+    f.restWeeks = stopped ? 4 : (1 + ((100 - me.hp).clamp(0, 100) / 35).floor() + me.downs).clamp(1, 3);
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
     // 担当トレーナーも勝つと腕が上がる
@@ -690,4 +747,41 @@ extension Career on Game {
 
   /// これ以上手放せる物がないか（ジムをたたむしかない）
   bool get bankrupt => gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.level(f) == 0);
+
+  // ---------- 減量の予定 ----------
+  /// 試合までの週ごとの目安の体重（普段の体重から計量の体重へ）。進め方で落とし方が違う
+  List<(int, double)> cutSchedule(Fighter f, Offer o) {
+    final limit = weightClasses[f.cls].limit;
+    final total = f.walkKg - limit;
+    final n = o.week - week;
+    if (total <= 0 || n < 0) return [];
+    // (何週前から落とし始めるか, 試合の週の直前に落とす割合)
+    final (span, last) = switch (f.cutPlan) { CutPlan.early => (8, 0.0), CutPlan.normal => (5, 0.3), CutPlan.water => (3, 0.6) };
+    final s = math.min(span, n);
+    final out = <(int, double)>[];
+    for (var w = week; w <= o.week; w++) {
+      final left = o.week - w; // 試合まであと何週
+      final steady = total * (1 - last);
+      final done = s == 0 ? steady : steady * ((s - left).clamp(0, s) / s);
+      out.add((w, f.walkKg - done - (w == o.week ? total * last : 0)));
+    }
+    return out;
+  }
+
+  /// 減量のペースの一言（1週に何kg・無理がないか）
+  String cutPace(Fighter f, Offer o) {
+    final limit = weightClasses[f.cls].limit;
+    final total = f.walkKg - limit;
+    if (total <= 0) return tr('減量はいらない（普段 ${f.walkKg.toStringAsFixed(1)}kg・計量 ${limit.toStringAsFixed(1)}kg）', 'No cut needed (walks ${f.walkKg.toStringAsFixed(1)} kg, limit ${limit.toStringAsFixed(1)} kg)');
+    final n = o.week - week;
+    final (span, last) = switch (f.cutPlan) { CutPlan.early => (8, 0.0), CutPlan.normal => (5, 0.3), CutPlan.water => (3, 0.6) };
+    final s = math.max(1, math.min(span, n));
+    final perWeek = total * (1 - last) / s;
+    final head = tr('普段 ${f.walkKg.toStringAsFixed(1)}kg → 計量 ${limit.toStringAsFixed(1)}kg（−${total.toStringAsFixed(1)}kg）・あと$n週',
+        'Walks ${f.walkKg.toStringAsFixed(1)} kg → weigh-in ${limit.toStringAsFixed(1)} kg (−${total.toStringAsFixed(1)} kg) · $n wk');
+    final pace = tr('${f.cutPlan.ja}：${s == n ? '今から' : '$s週前から'}1週に−${perWeek.toStringAsFixed(2)}kg${last > 0 ? '、試合の週に−${(total * last).toStringAsFixed(1)}kg' : ''}',
+        '${f.cutPlan.en}: −${perWeek.toStringAsFixed(2)} kg/wk ${s == n ? 'from now' : 'from $s wk out'}${last > 0 ? ', −${(total * last).toStringAsFixed(1)} kg in fight week' : ''}');
+    final warn = perWeek > 1.0 || total * last > 3.0 ? tr('。このペースは無理がある（計量に失敗しやすい）', '. That pace is too much (risk of missing weight)') : '';
+    return '$head\n$pace$warn';
+  }
 }

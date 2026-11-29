@@ -98,6 +98,7 @@ class Corner {
   Target target;
   double hp = 100, body = 0, st;
   int cut = 0, downs = 0, downsRound = 0;
+  Tech? lastTech; // 直前に振った派手な技（外すと打ち返されやすい）
   int landed = 0, thrown = 0, power = 0, landedRound = 0, powerRound = 0;
   Shout? shout;
   int shoutLeft = 0;
@@ -105,6 +106,7 @@ class Corner {
   double swell = 0; // 目の腫れ（読みが落ちる）
   double sharp = 0; // このラウンドの当たりの上乗せ（言葉が効いた）
   bool steady = false; // このラウンドは硬さが取れている
+  bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
 
   int v(Stat s) => f.value(s);
@@ -329,6 +331,7 @@ class Bout {
     for (final x in c) {
       if (x.shoutLeft > 0 && --x.shoutLeft == 0) x.shout = null;
       x.st = math.min(100, x.st + 0.35 + x.v(Stat.stamina) * 0.02);
+      if (x.hp < 40 && x.f.techs.any((t) => t.kinds.contains(TK.clinch))) x.hp = math.min(100, x.hp + 0.4);
       x.recentHeadHits = math.max(0, x.recentHeadHits - (moment % 3 == 0 ? 1 : 0));
     }
     if (over) return;
@@ -363,11 +366,15 @@ class Bout {
     if (a == 0 && coachAbsent) p -= 0.012;
     if (A.f.has(Trait.bigStageNerves) && big && !A.steady) p -= 0.04;
     p += A.sharp;
-    // 決め技
-    if (A.f.techs.contains(Tech.flickerJab) && type == Stat.jab) p += 0.05;
-    if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) p += 0.02;
-    if (D.f.techs.contains(Tech.shoulderRoll) && head) p -= 0.04;
-    if (D.f.techs.contains(Tech.pivot) && A.tactic == Tactic.press) p -= 0.04;
+    // 決め技（種類ごとに効く。同じ種類を重ねても上限あり）
+    final acc = switch (type) { Stat.jab => TK.jabAcc, Stat.cross => TK.crossAcc, Stat.hook => TK.hookAcc, Stat.upper => TK.upperAcc, _ => TK.bodyAcc };
+    p += math.min(0.07, _count(A, acc) * 0.035);
+    if (head && A.setupReady) p += math.min(0.08, _count(A, TK.setup) * 0.05);
+    p += math.min(0.04, _count(A, TK.feint) * 0.02);
+    if (head) p -= math.min(0.07, _count(D, TK.headGuard) * 0.03);
+    if (A.tactic == Tactic.press) p -= math.min(0.07, _count(D, TK.pressGuard) * 0.03);
+    if (head && D.f.techs.contains(Tech.noGuard)) p += 0.03; // ノーガードは打たれやすいが、打ち返す
+    A.setupReady = false;
     // 型の相性（少し有利になる程度）
     p += styleEdge(A.f.style, D.f.style) * 0.03;
     // リーチ：ジャブとストレートは腕の長い方が当てやすい（懐に入る型は気にしない）
@@ -381,9 +388,20 @@ class Bout {
       // 外れ：カウンターの構えなら打ち返す
       final check = D.f.techs.contains(Tech.checkHook) && A.f.style.forward && rng.chance(0.12);
       final roll = D.f.techs.contains(Tech.shoulderRoll) && head && rng.chance(0.06);
+      final others = [for (final t in D.f.techs) if (t.kinds.contains(TK.counter) && t != Tech.checkHook && t != Tech.shoulderRoll) t];
+      final ctr = others.isNotEmpty && D.st > 15 && rng.chance(math.min(0.18, others.length * 0.06)) ? rng.pick(others) : null;
+      // 派手な技を外すと、打ち返されやすい
+      final exposed = A.lastTech != null && A.lastTech!.flashy && rng.chance(0.2);
+      A.lastTech = null;
       if (check || roll) {
         _say(check ? '${_n(d)}のチェックフック！踏み込んだところに合わせた' : '${_n(d)}、肩で受け流して打ち返す！', check ? '${_n(d)} lands the check hook as he steps in!' : '${_n(d)} rolls it off the shoulder and fires back!', side: d, big: true);
         _land(d, check ? Stat.hook : Stat.cross, true, counter: true, silent: true);
+      } else if (ctr != null) {
+        _say('${_n(d)}の${ctr.ja}！', '${_n(d)} with the ${ctr.en}!', side: d, big: true);
+        _land(d, ctr.kinds.contains(TK.crossPow) ? Stat.cross : Stat.hook, true, counter: true, silent: true, tech: ctr);
+      } else if (exposed) {
+        _say('大振りを外した${_n(a)}に、${_n(d)}がまともに打ち返す', '${_n(a)} misses big and ${_n(d)} makes him pay', side: d, big: true);
+        _land(d, Stat.cross, true, counter: true, silent: true);
       } else if (D.tactic == Tactic.counter && rng.chance(0.18 + D.v(Stat.read) * 0.012) && D.st > 15) {
         _land(d, Stat.cross, true, counter: true);
       } else if (rng.chance(0.22)) {
@@ -410,7 +428,18 @@ class Bout {
   String _name(Stat t) => switch (t) { Stat.jab => 'ジャブ', Stat.cross => 'ストレート', Stat.hook => 'フック', Stat.upper => 'アッパー', _ => 'ボディ' };
   String _nameEn(Stat t) => switch (t) { Stat.jab => 'jab', Stat.cross => 'cross', Stat.hook => 'hook', Stat.upper => 'uppercut', _ => 'body shot' };
 
-  void _land(int a, Stat type, bool head, {bool counter = false, bool silent = false}) {
+  /// その種類の技をいくつ持っているか
+  int _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).length;
+
+  /// この打ち方を強くする技（打つたびに1つ選ぶ。なければ null）
+  Tech? _powerTech(Corner A, Stat type) {
+    final k = switch (type) { Stat.cross => TK.crossPow, Stat.hook => TK.hookPow, Stat.upper => TK.upperPow, Stat.body => TK.bodyPow, _ => null };
+    if (k == null) return null;
+    final l = [for (final t in A.f.techs) if (t.kinds.contains(k) && t != Tech.liverShot) t];
+    return l.isEmpty ? null : rng.pick(l);
+  }
+
+  void _land(int a, Stat type, bool head, {bool counter = false, bool silent = false, Tech? tech}) {
     final d = 1 - a;
     final A = c[a], D = c[d];
     var dmg = _base(type) * (0.6 + A.v(Stat.power) / 20 * 0.8) * (0.7 + rng.next() * 0.6) * (1 + A.tactic.power) * (A.st < 25 ? 0.75 : 1) * (counter ? 1.35 : 1);
@@ -419,6 +448,33 @@ class Bout {
     if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) dmg *= 1.12;
     final liver = !head && A.f.techs.contains(Tech.liverShot) && rng.chance(0.25);
     if (liver) dmg *= 1.35;
+    // 打ち方を強くする技（派手な技は、時々大きく決まる）
+    final pt = tech ?? _powerTech(A, type);
+    var shown = false;
+    if (pt != null && tech == null) {
+      if (pt.flashy) {
+        A.lastTech = pt;
+        if (rng.chance(0.22)) {
+          dmg *= 1.45;
+          shown = true;
+        } else {
+          dmg *= 1.08;
+        }
+      } else {
+        dmg *= 1.12;
+        shown = rng.chance(0.15);
+      }
+    }
+    // 相手が効いているときに強い技（ロープ際の連打・デンプシーロールなど）
+    final fin = [for (final t in A.f.techs) if (t.kinds.contains(TK.finisher)) t];
+    if (fin.isNotEmpty && D.hp < 40) {
+      dmg *= 1.2;
+      if (!shown && rng.chance(0.3)) {
+        shown = true;
+        _say('${_n(a)}の${rng.pick(fin).ja}！${_n(d)}を追い詰める', '${_n(a)} with the ${rng.pick(fin).en}! ${_n(d)} is trapped', side: a, big: true);
+      }
+    }
+    if (!head) A.setupReady = true;
     if (head && d == 0 && waterCut) dmg *= 1.07; // 水抜きの日は打たれ弱い
     if (head && d == 1 && missedWeight) dmg *= 1.05; // 計量に失敗すると相手は当日楽
     // 相手の弱み：見抜く前は少し、見抜いて狙えば大きく効く
@@ -446,6 +502,8 @@ class Bout {
     final big = dmg > 10.5;
     if (silent) {
       // 決め技の実況はもう出した
+    } else if (shown && pt != null) {
+      _say('${_n(a)}の${pt.ja}！${pt.flashy ? '決まった！' : ''}', '${_n(a)} lands the ${pt.en}!${pt.flashy ? ' What a shot!' : ''}', side: a, big: true);
     } else if (liver) {
       _say('${_n(a)}のレバーブロー！${_n(d)}の動きが止まる', '${_n(a)} digs a liver shot! ${_n(d)} freezes', side: a, big: true);
     } else if (counter) {

@@ -333,6 +333,10 @@ extension ScoutWork on Game {
     if (t.debut) sc.debutBy[f.id] = week + 12;
     if (t.dorm) gym.dorm.add(f.id);
     if (c.place == Place.abroad) sc.foreign.add(f.id);
+    if (c.place == Place.college && !f.licensed && rng.chance(0.5)) {
+      f.license = License.c;
+      note('${f.shortName}はアマで5勝以上していて、プロテストが免除された', '${f.shortName} had 5+ amateur wins and was exempted from the pro test', good: true);
+    }
     if (c.bullied) sc.bullied.add(f.id);
     assignMentors();
     note('${f.fullName}が入門した！（${c.place.ja}から）', '${f.fullName} signed with you! (from the ${c.place.en})', good: true);

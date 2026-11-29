@@ -38,6 +38,7 @@ class FighterScreen extends StatelessWidget {
             body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
               _Top(f: f),
               _Standing(ctl: ctl, f: f),
+              _FightPlan(ctl: ctl, f: f),
               _Condition(g: ctl.game, f: f),
               SectionTitle(tr('戦い方の型', 'Fighting style')),
               _StyleBox(ctl: ctl, f: f),
@@ -77,6 +78,7 @@ class FighterScreen extends StatelessWidget {
               _Special(ctl: ctl, f: f),
               SectionTitle(tr('減量の進め方', 'Weight cut'), trailing: Text(_cutInfo(ctl, f), style: ts(11, c: C.faint))),
               _Cut(ctl: ctl, f: f),
+              if (ctl.game.nextFixture(f) != null) _CutPlanTable(ctl: ctl, f: f),
               SectionTitle(tr('ジムでの扱い', 'Management')),
               _Manage(ctl: ctl, f: f),
             ]),
@@ -263,7 +265,7 @@ class _Special extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr('決め技', 'Signature techniques'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        Text(tr('決め技（${f.techs.length}/${f.techCap}つ。才能とハートで覚えられる数が決まる）', 'Signature techniques (${f.techs.length}/${f.techCap}; talent and heart decide how many)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
         const SizedBox(height: 6),
         if (f.techs.isEmpty) Text(tr('まだない', 'None yet'), style: ts(12, c: C.faint)),
         for (final t in f.techs)
@@ -319,11 +321,11 @@ class _Special extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.8),
           child: ListView(shrinkWrap: true, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(tr('覚える技', 'Technique'), style: ts(17, w: FontWeight.w700))),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(tr('覚える技（全${Tech.values.length}・派手な技は決まると大きいが外すと打たれる）', 'Techniques (${Tech.values.length}; flashy ones hit big but leave you open)'), style: ts(15, w: FontWeight.w700))),
             for (final t in Tech.values)
               ListTile(
                 enabled: f.canLearn(t),
-                title: Text('${t.label}${f.techs.contains(t) ? tr('（覚えた）', ' (learned)') : t.styles.contains(f.style) ? tr('（型に合う）', ' (suits his style)') : ''}', style: ts(14, w: FontWeight.w700, c: f.canLearn(t) ? C.text : C.faint)),
+                title: Text('${t.label}${t.flashy ? tr('★', ' ★') : ''}${f.techs.contains(t) ? tr('（覚えた）', ' (learned)') : t.styles.contains(f.style) ? tr('（型に合う）', ' (suits his style)') : ''}', style: ts(14, w: FontWeight.w700, c: f.canLearn(t) ? C.text : C.faint)),
                 subtitle: Text('${t.desc}\n${tr('要る能力', 'Needs')}：${t.needs.entries.map((e) => '${e.key.label(f.stance)} ${e.value}').join(tr('・', ', '))}', style: ts(11, c: C.sub, h: 1.4)),
                 isThreeLine: true,
                 onTap: () {
@@ -594,7 +596,7 @@ class _Standing extends StatelessWidget {
     final g = ctl.game;
     final belts = g.beltsOf(f);
     final ranks = [for (final t in Tier.values) if (g.rankOf(f, t) != null) tr('${t.ja}${g.rankOf(f, t)}位', '${t.en} #${g.rankOf(f, t)}')];
-    final next = f.license == License.c ? tr('B級まであと${4 - f.winsInLicense}勝', '${4 - f.winsInLicense} wins to Class B') : f.license == License.b ? tr('A級まであと${2 - f.winsInLicense}勝', '${2 - f.winsInLicense} wins to Class A') : '';
+    final next = f.license == License.c ? tr('B級まであと${4 - f.winsInLicense}勝', '${4 - f.winsInLicense} wins to Class B') : f.license == License.b ? tr('A級まであと${2 - f.winsInLicense}勝', '${2 - f.winsInLicense} wins to Class A') : f.license == License.none ? tr('ライセンスなし', 'No license') : '';
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Wrap(spacing: 6, runSpacing: 6, children: [
@@ -602,6 +604,7 @@ class _Standing extends StatelessWidget {
         if (belts.isEmpty && ranks.isEmpty) Chip2(tr('ランキング外', 'Unranked')),
         for (final r in ranks) Chip2(r, color: C.redDeep),
         if (next.isNotEmpty) Chip2(next),
+        if (f.resting) Chip2(tr('休養中（あと${f.restWeeks}週）', 'Resting (${f.restWeeks} wk)'), color: C.surface2, fg: C.good),
       ]),
     );
   }
@@ -711,5 +714,100 @@ class _Manage extends StatelessWidget {
       ctl.release(f);
       if (context.mounted) Navigator.pop(context);
     }
+  }
+}
+
+/// 次の試合・プロテスト・試合を探す
+class _FightPlan extends StatelessWidget {
+  const _FightPlan({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final o = g.nextFixture(f);
+    final offer = g.offers.where((x) => x.fighterId == f.id).toList();
+    Widget box(List<Widget> c) => Container(
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: c),
+        );
+    if (!f.licensed) {
+      final w = g.nextTestWeek;
+      return box([
+        Text(tr('プロのライセンスがない', 'No pro license yet'), style: ts(14, w: FontWeight.w700)),
+        Text(tr('プロテスト（筆記とスパーリング）に受かるとC級（4回戦）。受けられるのは16〜34歳、試合は17歳から。次のテストは${g.fightDay(w).replaceAll('（土）', '')}の週', 'Pass the pro test (written + sparring) for a Class C license. Ages 16–34; fights from 17. Next test: week of ${g.fightDay(w).replaceAll(' (Sat)', '')}'),
+            style: ts(12, c: C.sub, h: 1.5)),
+        const SizedBox(height: 6),
+        if (f.testEntered)
+          Text(tr('申し込み済み', 'Entered'), style: ts(13, w: FontWeight.w700, c: C.good))
+        else
+          OutlinedButton(
+            onPressed: g.canEnterTest(f) ? () => ctl.enterTest(f) : null,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+            child: Text(f.age < 16 ? tr('16歳から受けられる', 'Eligible from 16') : f.age > 34 ? tr('34歳を過ぎて受けられない', 'Too old to take the test') : tr('プロテストに申し込む（${yen(Career.testFee)}）', 'Enter the pro test (${yen(Career.testFee)})'), style: ts(13, w: FontWeight.w700)),
+          ),
+      ]);
+    }
+    if (o != null) {
+      return box([
+        Text(tr('次の試合：${g.fightDay(o.week)}（あと${o.week - g.week}週）', 'Next fight: ${g.fightDay(o.week)} (in ${o.week - g.week} wk)'), style: ts(14, w: FontWeight.w700, c: C.red)),
+        Text('${tr('対', 'vs')} ${o.opp.fullName}・${o.opp.record}・${o.opp.style.label}${o.title != null ? tr('・${o.title!.ja}王座', ' · ${o.title!.en} title') : ''}', style: ts(12, c: C.sub, h: 1.5)),
+      ]);
+    }
+    if (offer.isNotEmpty) return box([Text(tr('試合の話が来ている（試合の画面で返事をする）', 'There is an offer waiting (answer on the Fights tab)'), style: ts(13, w: FontWeight.w700, c: C.gold))]);
+    if (f.age < 17) return box([Text(tr('17歳になるまで試合には出られない', 'He can fight once he turns 17'), style: ts(13, c: C.sub))]);
+    return box([
+      Text(tr('試合は決まっていない', 'No fight booked'), style: ts(14, w: FontWeight.w700)),
+      Text(tr('試合の話は2〜3か月前に届く。待たずに興行主に頼むこともできる', 'Offers come 2–3 months ahead. You can also ask promoters to find one'), style: ts(12, c: C.sub, h: 1.5)),
+      const SizedBox(height: 6),
+      if (f.seekWeek >= 0)
+        Text(tr('探してもらっている（1〜2週で話が来る）', 'Promoters are looking (1–2 weeks)'), style: ts(13, w: FontWeight.w700, c: C.good))
+      else
+        OutlinedButton(
+          onPressed: () => ctl.seekFight(f),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+          child: Text(tr('試合を探す', 'Find him a fight'), style: ts(13, w: FontWeight.w700)),
+        ),
+    ]);
+  }
+}
+
+/// 減量の予定の表（試合が決まっているとき）
+class _CutPlanTable extends StatelessWidget {
+  const _CutPlanTable({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final o = g.nextFixture(f)!;
+    final rows = g.cutSchedule(f, o);
+    final pace = g.cutPace(f, o);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(pace, style: ts(12, h: 1.5, c: pace.contains(tr('無理', 'too much')) ? C.warn : C.text)),
+        if (rows.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (final (w, kg) in rows.where((r) => r.$1 >= o.week - 8))
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(color: w == o.week ? C.redDeep : C.surface2, borderRadius: BorderRadius.circular(6)),
+                child: Column(children: [
+                  Text(w == o.week ? tr('計量', 'Weigh-in') : tr('${o.week - w}週前', '${o.week - w} wk'), style: ts(10, c: C.faint)),
+                  Text('${kg.toStringAsFixed(1)}kg', style: ts(12, w: FontWeight.w700)),
+                ]),
+              ),
+          ]),
+          const SizedBox(height: 4),
+          Text(tr('普段の体重から8%までは無理なく落とせる。それより重いと当日のスタミナが落ちる', 'Up to 8% below walking weight is manageable. More than that costs stamina on the night'), style: ts(11, c: C.faint, h: 1.4)),
+        ],
+      ]),
+    );
   }
 }

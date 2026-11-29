@@ -37,7 +37,7 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis }
+enum TodoKind { fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis }
 
 class Todo {
   Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
@@ -49,6 +49,18 @@ class Todo {
   final int? fighterId;
   final Prospect? prospect;
   final bool urgent;
+  String get text => tr(ja, en);
+}
+
+/// カレンダーの予定
+enum PlanKind { fight, test, show, camp, rest, promise }
+
+class Plan {
+  Plan(this.week, this.kind, this.ja, this.en, {this.fighterId});
+  final int week;
+  final PlanKind kind;
+  final String ja, en;
+  final int? fighterId;
   String get text => tr(ja, en);
 }
 
@@ -103,6 +115,40 @@ class Game {
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
   DateTime get date => start.add(Duration(days: week * 7));
+
+  /// その週の月曜
+  DateTime dateOf(int w) => start.add(Duration(days: w * 7));
+
+  /// 試合の日（その週の土曜）
+  String fightDay(int w) {
+    final d = dateOf(w).add(const Duration(days: 5));
+    return tr('${d.month}月${d.day}日（土）', '${_months[d.month - 1]} ${d.day} (Sat)');
+  }
+
+  /// 予定の一覧（カレンダー用）：週・種類・文
+  List<Plan> plans({int weeks = 26}) {
+    final out = <Plan>[];
+    for (final o in fixtures) {
+      final f = fighter(o.fighterId);
+      if (f == null) continue;
+      out.add(Plan(o.week, PlanKind.fight, '${f.shortName} 対 ${o.opp.fullName}${o.title != null ? '（${o.title!.ja}王座）' : ''}・${o.rounds}回戦',
+          '${f.shortName} vs ${o.opp.fullName}${o.title != null ? ' (${o.title!.en} title)' : ''} · ${o.rounds} rds', fighterId: f.id));
+    }
+    for (var w = week; w < week + weeks; w++) {
+      if (w % 8 == 4) {
+        final who = [for (final f in fighters) if (f.testEntered) f.shortName];
+        out.add(Plan(w, PlanKind.test, 'プロテスト${who.isEmpty ? '' : '（${who.join('・')}）'}', 'Pro test${who.isEmpty ? '' : ' (${who.join(', ')})'}'));
+      }
+    }
+    for (final f in fighters.where((f) => f.away)) {
+      out.add(Plan(week + f.campWeeks, PlanKind.camp, '${f.shortName}が${f.camp!.ja}から帰る', '${f.shortName} back from the ${f.camp!.en.toLowerCase()}', fighterId: f.id));
+    }
+    for (final f in fighters.where((f) => f.resting)) {
+      out.add(Plan(week + f.restWeeks, PlanKind.rest, '${f.shortName}の休養明け', '${f.shortName} back from rest', fighterId: f.id));
+    }
+    out.sort((a, b) => a.week.compareTo(b.week));
+    return out.where((p) => p.week >= week && p.week < week + weeks).toList();
+  }
   String get dateText {
     final d = date, wom = ((d.day - 1) ~/ 7) + 1;
     return tr('${d.year}年${d.month}月 第$wom週', '${_months[d.month - 1]} ${d.year}, Week $wom');
@@ -164,8 +210,8 @@ class Game {
     final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim(), legacy: LegacyState(bossAge: startAge(bg), guide: 0));
     if (mode == StartMode.inherit) {
       // 恩師が残した3人：期待の若手・まじめな中堅・場数のある古参
-      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5);
-      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5);
+      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5)..license = License.c;
+      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5)..license = License.c;
       final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5)
         ..wins = 5
         ..losses = 3
@@ -193,7 +239,7 @@ class Game {
     // 最初の週に入門希望が1人来ている
     final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
     g.assignFace(kid);
-    g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰り', 'A local high-schooler'));
+    g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰りの高校生', 'A local high-schooler'));
     return g;
   }
 
@@ -224,6 +270,15 @@ class Game {
   // ---------- 今週やること ----------
   List<Todo> todos() {
     final out = <Todo>[];
+    // 来週の試合の予告
+    for (final o in fixtures.where((o) => o.week == week + 1)) {
+      final f = fighter(o.fighterId);
+      if (f == null) continue;
+      out.add(Todo(TodoKind.fightSoon, '来週は試合：${f.shortName} 対 ${o.opp.fullName}（${o.rounds}回戦）。最後の調整と減量', 'Fight next week: ${f.shortName} vs ${o.opp.fullName} (${o.rounds} rds). Final prep and weight cut', fighterId: f.id));
+    }
+    for (final f in fighters.where((f) => !f.licensed && !f.testEntered && f.age >= 16 && f.age <= 34)) {
+      out.add(Todo(TodoKind.license, '${f.shortName}はプロのライセンスがない。プロテストに申し込む', '${f.shortName} has no pro license. Enter him in the pro test', fighterId: f.id));
+    }
     for (final o in fixtures.where((o) => o.week <= week)) {
       final f = fighter(o.fighterId);
       if (f == null) continue;
@@ -295,6 +350,9 @@ class Game {
     guideCheck();
   }
 
+  /// 今週の試合が残っているか（済ませるまで次の週へ進めない）
+  bool get fightsDue => fixtures.any((o) => o.week <= week);
+
   void setMenu(Fighter f, int day, Train t) {
     if (day < 0 || day >= 6) return;
     f.menu[day] = t;
@@ -349,19 +407,20 @@ class Game {
       return false;
     });
     if (rng.chance(0.10 + gym.reputation * 0.004) && prospects.length < 3) {
-      final age = rng.range(16, 25);
+      // 来た理由ごとに年ごろを決める（高校生は15〜18歳、会社員は22〜30歳など）
+      const froms = [
+        ['近所の高校の部活帰りの高校生', 'A local high-schooler', 15, 18],
+        ['ダイエットで来て本気になった会社員', 'An office worker who came to lose weight and got hooked', 22, 30],
+        ['喧嘩っ早いと評判の若者', 'A kid known for street fights', 17, 22],
+        ['アマチュアの大会で負けて悔しがっていた大学生', 'A college boxer who lost at an amateur tournament', 18, 22],
+        ['テレビの試合を見て来た', 'Saw a fight on TV and walked in', 16, 24],
+      ];
+      final fr = rng.pick(froms);
+      final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
       final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);
       assignFace(p);
-      const froms = [
-        ['近所の高校の部活帰り', 'A local high-schooler'],
-        ['ダイエットで来て本気になった会社員', 'An office worker who came to lose weight and got hooked'],
-        ['喧嘩っ早いと評判の若者', 'A kid known for street fights'],
-        ['アマチュアの大会で負けて悔しがっていた', 'A sore loser from an amateur tournament'],
-        ['テレビの試合を見て来た', 'Saw a fight on TV and walked in'],
-      ];
-      final fr = rng.pick(froms);
-      prospects.add(Prospect(p, week + 2, fr[0], fr[1]));
+      prospects.add(Prospect(p, week + 2, fr[0] as String, fr[1] as String));
       add('入門希望が来た：${p.fullName}（${p.age}歳）', 'New walk-in: ${p.fullName} (${p.age})', good: true);
     }
 
@@ -386,6 +445,15 @@ class Game {
   void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final before = {for (final s in Stat.values) s: f.value(s)};
     final gain = <Stat, double>{};
+    if (f.resting) {
+      // 試合の後の休養：練習はせず、疲れが大きく抜ける
+      f.restWeeks--;
+      f.fatigue = (f.fatigue - 30).clamp(0, 100);
+      f.lastGain = {};
+      f.lastUp = [];
+      if (f.restWeeks == 0) add('${f.shortName}の休養が明け、練習に戻った', '${f.shortName} is back in training after his rest', good: true);
+      return;
+    }
     if (f.injured) {
       f.injuryWeeks--;
       if (f.injuryWeeks > 0 && trainerOf(f)?.spec == Spec.care && rng.chance(0.3)) f.injuryWeeks--;

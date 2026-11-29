@@ -2,19 +2,63 @@ import 'lang.dart';
 import 'persona.dart';
 import 'stats.dart';
 
-/// 覚えられる決め技（実在のボクシングの技）。覚えると試合で特別な場面になる
-enum Tech {
-  checkHook('チェックフック', 'Check Hook', '踏み込んでくる相手に、引きながら左フックを合わせる', 'Pivots off and lands the hook as they rush in', {Stat.read: 12, Stat.hook: 11}, [Style.counter, Style.boxerFighter, Style.outBoxer]),
-  flickerJab('フリッカージャブ', 'Flicker Jab', '下げた腕からしなるように打つジャブ。距離の外から当てる', 'A whipping jab from a low lead hand', {Stat.jab: 12, Stat.speed: 11}, [Style.outBoxer, Style.unorthodox]),
-  shoulderRoll('ショルダーロール', 'Shoulder Roll', '肩で受け流して、すぐ打ち返す守り', 'Rolls shots off the shoulder and fires back', {Stat.guardFace: 12, Stat.read: 11}, [Style.counter, Style.outBoxer, Style.boxerFighter]),
-  liverShot('レバーブロー', 'Liver Shot', '脇腹への左のボディ。効くと立てなくなる', 'A left hook to the liver that drops people', {Stat.body: 12, Stat.power: 10}, [Style.bodyPuncher, Style.infighter, Style.bull]),
-  stepIn('踏み込みのストレート', 'Step-In Cross', '一気に距離を詰めて打ち抜く右', 'Closes the gap in one step behind the cross', {Stat.cross: 12, Stat.power: 11}, [Style.slugger, Style.boxerFighter]),
-  pivot('ピボット', 'Pivot', 'ロープ際で軸足を返して回り込む', 'Spins off the ropes to escape and reset', {Stat.foot: 12, Stat.slip: 10}, [Style.outBoxer, Style.infighter, Style.unorthodox]);
+/// 技が試合で何に効くか
+enum TK {
+  jabAcc, crossAcc, hookAcc, upperAcc, bodyAcc, // その打ち方が当たりやすい
+  crossPow, hookPow, upperPow, bodyPow, // その打ち方が強い
+  headGuard, // 顔を打たれにくい
+  pressGuard, // 前に出てくる相手に打たれにくい
+  counter, // 外させた後に打ち返す
+  setup, // 腹を打った後、顔が当たりやすい
+  feint, // 相手の守りが下がる
+  clinch, // 効いたときに持ち直す
+  finisher, // 相手が効いているときに強い
+}
 
-  const Tech(this.ja, this.en, this.descJa, this.descEn, this.needs, this.styles);
+/// 覚えられる決め技（実在のボクシングの技と戦法。漫画の作者が作った技名は使わない）。保存は名前で持つので並びを変えてよい
+enum Tech {
+  checkHook('チェックフック', 'Check Hook', '踏み込んでくる相手に、引きながら左フックを合わせる', 'Pivots off and lands the hook as they rush in', {Stat.read: 12, Stat.hook: 11}, [Style.counter, Style.boxerFighter, Style.outBoxer], {TK.counter}),
+  flickerJab('フリッカージャブ', 'Flicker Jab', '下げた腕からしなるように打つジャブ。距離の外から当てる', 'A whipping jab from a low lead hand', {Stat.jab: 12, Stat.speed: 11}, [Style.outBoxer, Style.unorthodox], {TK.jabAcc}),
+  shoulderRoll('ショルダーロール', 'Shoulder Roll', '肩で受け流して、すぐ打ち返す守り', 'Rolls shots off the shoulder and fires back', {Stat.guardFace: 12, Stat.read: 11}, [Style.counter, Style.outBoxer, Style.boxerFighter], {TK.headGuard, TK.counter}),
+  liverShot('レバーブロー', 'Liver Shot', '脇腹への左のボディ。効くと立てなくなる', 'A left hook to the liver that drops people', {Stat.body: 12, Stat.power: 10}, [Style.bodyPuncher, Style.infighter, Style.bull], {TK.bodyPow}),
+  stepIn('踏み込みのストレート', 'Step-In Cross', '一気に距離を詰めて打ち抜く右', 'Closes the gap in one step behind the cross', {Stat.cross: 12, Stat.power: 11}, [Style.slugger, Style.boxerFighter], {TK.crossAcc, TK.crossPow}),
+  pivot('ピボット', 'Pivot', 'ロープ際で軸足を返して回り込む', 'Spins off the ropes to escape and reset', {Stat.foot: 12, Stat.slip: 10}, [Style.outBoxer, Style.infighter, Style.unorthodox], {TK.pressGuard}),
+  doubleJab('ダブルジャブ', 'Double Jab', 'ジャブを2つ続けて距離を支配する', 'Two jabs in a row to own the distance', {Stat.jab: 10, Stat.foot: 9}, [Style.outBoxer, Style.boxerFighter], {TK.jabAcc}),
+  pawing('パウイング', 'Pawing Jab', '前の手で触って相手の目と手を塞ぐ', 'Paws with the lead hand to blind and block', {Stat.jab: 9, Stat.read: 10}, [Style.outBoxer, Style.counter], {TK.headGuard}),
+  bodyJab('ボディジャブ', 'Jab to the Body', '腹へのジャブで相手の手を下げる', 'Jabs downstairs to bring the hands down', {Stat.jab: 10, Stat.body: 9}, [Style.boxerFighter, Style.bodyPuncher], {TK.setup}),
+  pullCounter('プルカウンター', 'Pull Counter', '上体を引いて外し、すぐ右を返す', 'Pulls back from the shot and fires the right', {Stat.read: 13, Stat.slip: 11}, [Style.counter], {TK.counter}),
+  crossCounter('クロスカウンター', 'Cross Counter', '相手のパンチに交差させて打つ。当たると大きい', 'Crosses over his punch. Huge if it lands', {Stat.read: 13, Stat.cross: 12}, [Style.counter, Style.slugger], {TK.counter, TK.crossPow}, flashy: true),
+  shovelHook('ショベルフック', 'Shovel Hook', 'すくい上げるような近距離のフック', 'A scooping hook up close', {Stat.hook: 11, Stat.body: 10}, [Style.infighter, Style.bodyPuncher], {TK.hookAcc, TK.hookPow}),
+  insideUpper('インサイドアッパー', 'Inside Uppercut', '懐の中で突き上げるアッパー', 'An uppercut from inside the guard', {Stat.upper: 11, Stat.speed: 10}, [Style.infighter, Style.bull], {TK.upperAcc, TK.upperPow}),
+  bobWeave('ボブ＆ウィーブ', 'Bob and Weave', '頭を振って潜り込み、打たれにくくする', 'Bobs and weaves under the punches', {Stat.slip: 12, Stat.stamina: 10}, [Style.infighter, Style.bull], {TK.headGuard, TK.pressGuard}),
+  duckReturn('ダッキングからの返し', 'Duck and Return', '潜ってすぐ左フックを返す', 'Ducks under and comes back with the hook', {Stat.slip: 11, Stat.hook: 10}, [Style.infighter, Style.unorthodox], {TK.counter}),
+  feint('フェイント', 'Feints', '打つふりで相手を固め、隙を作る', 'Freezes the opponent with fakes', {Stat.read: 11, Stat.speed: 10}, [Style.boxerFighter, Style.unorthodox], {TK.feint}),
+  clinchWork('クリンチワーク', 'Clinch Work', '組みついて休み、相手の勢いを止める', 'Ties up to rest and kill momentum', {Stat.heart: 10, Stat.stamina: 10}, [Style.bull, Style.boxerFighter], {TK.clinch}),
+  ropeRush('ロープ際の連打', 'Rope Rush', '追い詰めてまとめて打つ', 'Traps him and lets the hands go', {Stat.power: 11, Stat.stamina: 10}, [Style.slugger, Style.bull], {TK.finisher}),
+  gazelle('ガゼルパンチ', 'Gazelle Punch', '低く沈んで跳ね上がりながら打つフック', 'A leaping hook from a deep crouch', {Stat.hook: 13, Stat.power: 12, Stat.foot: 11}, [Style.infighter], {TK.hookPow}, flashy: true),
+  dempsey('デンプシーロール', 'Dempsey Roll', '頭を振りながら左右のフックを連打する。外すと打たれる', 'Weaves while firing hooks both ways. Miss and you get hit', {Stat.hook: 14, Stat.slip: 13, Stat.stamina: 12}, [Style.infighter, Style.bull], {TK.finisher, TK.hookPow}, flashy: true),
+  smash('スマッシュ', 'Smash', 'フックとアッパーの間から突き上げる', 'Rips up between hook and uppercut', {Stat.upper: 12, Stat.power: 12}, [Style.slugger], {TK.upperPow}),
+  corkscrew('コークスクリューブロー', 'Corkscrew Punch', '拳をひねりながら打ち込むストレート', 'A cross that twists on impact', {Stat.cross: 12, Stat.power: 11}, [Style.slugger, Style.boxerFighter], {TK.crossPow}),
+  bolo('ボロパンチ', 'Bolo Punch', '大きく回して下から打ち上げる', 'A big looping shot from below', {Stat.upper: 11, Stat.speed: 11}, [Style.unorthodox, Style.infighter], {TK.upperPow}, flashy: true),
+  frogUpper('カエル跳びアッパー', 'Frog Punch', 'しゃがんで跳び上がりながら打つ', 'Springs up from a squat to throw', {Stat.upper: 12, Stat.foot: 12}, [Style.unorthodox], {TK.upperPow}, flashy: true),
+  chopping('チョッピングライト', 'Chopping Right', '打ち下ろす右', 'A right hand chopped down from above', {Stat.cross: 11, Stat.power: 12}, [Style.slugger], {TK.crossPow}),
+  overhand('オーバーハンドライト', 'Overhand Right', '上から弧を描いて振り下ろす右', 'A looping right over the top', {Stat.power: 12, Stat.cross: 10}, [Style.slugger, Style.bull], {TK.crossPow}, flashy: true),
+  jolt('ジョルトブロー', 'Jolt Blow', '体ごと突っ込んで打つ一撃', 'Throws the whole body behind one shot', {Stat.power: 13, Stat.heart: 11}, [Style.slugger, Style.bull], {TK.crossPow, TK.finisher}, flashy: true),
+  upDown('上下の打ち分け', 'Head-Body Mix', '顔と腹を交互に打って守りを散らす', 'Mixes head and body to split the guard', {Stat.body: 10, Stat.read: 10}, [Style.boxerFighter, Style.bodyPuncher], {TK.setup}),
+  bodyUpper('ボディアッパー', 'Body Uppercut', '腹へ突き上げるアッパー', 'An uppercut dug into the stomach', {Stat.body: 11, Stat.upper: 10}, [Style.bodyPuncher, Style.infighter], {TK.bodyAcc, TK.bodyPow}),
+  ropeADope('ロープ・ア・ドープ', 'Rope-a-Dope', 'ロープにもたれて打たせ、相手を疲れさせる', 'Lays on the ropes and lets him punch himself out', {Stat.chin: 13, Stat.guardFace: 12}, [Style.counter, Style.bull], {TK.clinch, TK.headGuard}),
+  peekaboo('ピーカブー', 'Peek-a-Boo', '両手で顔を隠して潜り込む構え', 'High hands and head movement to get inside', {Stat.guardFace: 11, Stat.slip: 11}, [Style.infighter], {TK.headGuard, TK.pressGuard}),
+  hitAway('ヒットアンドアウェイ', 'Hit and Away', '打ったらすぐ離れる', 'Hits and gets out', {Stat.foot: 12, Stat.jab: 10}, [Style.outBoxer], {TK.jabAcc, TK.pressGuard}),
+  aliShuffle('アリシャッフル', 'Ali Shuffle', '足を素早く入れ替えて相手を惑わす', 'Quick foot shuffle to bamboozle him', {Stat.foot: 13, Stat.speed: 12}, [Style.outBoxer, Style.unorthodox], {TK.feint}),
+  switchStance('スイッチ', 'Switch-Hitting', '試合中に構えを左右入れ替える', 'Switches stance mid-fight', {Stat.read: 12, Stat.foot: 11}, [Style.unorthodox, Style.boxerFighter], {TK.feint}),
+  noGuard('ノーガード', 'No Guard', 'わざと手を下げて誘い、打ち返す', 'Drops the hands to bait and counter', {Stat.read: 13, Stat.slip: 12}, [Style.unorthodox, Style.counter], {TK.counter}, flashy: true);
+
+  const Tech(this.ja, this.en, this.descJa, this.descEn, this.needs, this.styles, this.kinds, {this.flashy = false});
   final String ja, en, descJa, descEn;
   final Map<Stat, int> needs; // 覚え始めるのに要る能力
   final List<Style> styles; // 覚えやすい型
+  final Set<TK> kinds; // 試合での効き目
+  final bool flashy; // 決まると大きいが、外すと打たれやすい
   String get label => tr(ja, en);
   String get desc => tr(descJa, descEn);
 }
