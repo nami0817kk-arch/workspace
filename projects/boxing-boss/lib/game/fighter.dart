@@ -125,9 +125,13 @@ enum RestWay {
 
 /// 試合の後にかける一言
 enum AfterWord {
-  praise('励ます', 'Encourage'),
+  praise('褒める', 'Praise him'),
   scold('叱る', 'Get on him'),
-  leave('そっとしておく', 'Leave him be');
+  leave('そっとしておく', 'Leave him be'),
+  encourage('励ます', 'Encourage'),
+  humble('気を引き締めさせる', 'Keep him humble'),
+  goal('次の目標を話す', 'Talk about the next goal'),
+  review('敗因を一緒に振り返る', 'Go over what went wrong');
 
   const AfterWord(this.ja, this.en);
   final String ja, en;
@@ -252,6 +256,8 @@ class Fighter {
     this.fans = 5,
     this.streak = 0,
     this.seekKind = 0,
+    this.lastOppStyle = -1,
+    this.lessonStyle = -1,
     this.mandMisses = 0,
     List<Map<Stat, double>>? gainLog,
     Map<Stat, double>? monthGain,
@@ -322,6 +328,8 @@ class Fighter {
   double fans; // 人気（0〜100）。チケットの売り上げに効く
   int streak; // 連勝（ランキングの点に上乗せ）
   int seekKind; // 試合を探すときの種類（0 なんでも・1 ランキング戦・2 調整試合）
+  int lastOppStyle; // 前の試合の相手の型（Style の番号）
+  int lessonStyle; // 振り返った相手の型（次の試合で同じ型なら少し有利。−1 はなし）
   static const ownMenu = 1, ownTech = 2, ownAim = 8, ownCut = 16;
   bool owns(int bit) => ownBits & bit != 0;
   bool get strained => strainWeeks > 0;
@@ -442,7 +450,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
-        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind,
+        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle,
         'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
@@ -521,6 +529,8 @@ class Fighter {
       fans: ((j['fans'] as num?) ?? 5).toDouble(),
       streak: j['stk'] ?? 0,
       seekKind: j['skk'] ?? 0,
+      lastOppStyle: j['los'] ?? -1,
+      lessonStyle: j['lsn'] ?? -1,
       lastResult: j['lres'] ?? 0,
       talked: (j['talk'] ?? 1) == 1,
       restChoice: j['rch'] ?? 0,

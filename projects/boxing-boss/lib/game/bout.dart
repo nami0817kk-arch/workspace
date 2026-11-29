@@ -105,7 +105,15 @@ enum Care {
 enum Word {
   encourage('励ます', 'Encourage', 'いいぞ、その調子だ', 'Good, keep it up'),
   scold('叱る', 'Scold', '何をやってる！目を覚ませ', 'What are you doing? Wake up!'),
-  calm('落ち着かせる', 'Calm him', '落ち着け。息をしろ。見えてるぞ', 'Easy. Breathe. You can see it');
+  calm('落ち着かせる', 'Calm him', '落ち着け。息をしろ。見えてるぞ', 'Easy. Breathe. You can see it'),
+  keepGoing('このまま行け', 'Keep it going', 'このまま行け。お前のペースだ', 'Keep it going. This is your fight'),
+  careful('油断するな', 'Stay sharp', '油断するな。一発もらえばひっくり返るぞ', 'Stay sharp. One punch can turn this around'),
+  goForKo('倒しに行け', 'Go for the KO', '倒しに行け。もう相手は限界だ', 'Go and finish it. He has nothing left'),
+  comeback('まだ取り返せる', 'You can still win', 'まだ取り返せる。一つずつ取り返すぞ', 'You can still win this. One round at a time'),
+  rest('休め、組みつけ', 'Tie him up', 'このラウンドは休め。組みついて足を戻せ', 'Take this round off. Tie him up, get your legs back'),
+  chinUp('顔を上げろ', 'Chin up', '顔を上げろ。お前はまだ立ってる', 'Chin up. You are still standing'),
+  finish('次で仕留めろ', 'Finish him', '次のラウンドで仕留めろ。相手は効いてる', 'Finish him this round. He is hurt'),
+  allIn('この3分に全部出せ', 'Leave it all out there', 'この3分に全部出せ。残すものは何もない', 'Leave it all in these three minutes');
 
   const Word(this.ja, this.en, this.lineJa, this.lineEn);
   final String ja, en, lineJa, lineEn;
@@ -116,7 +124,11 @@ enum Word {
 enum Shout {
   now('今だ！攻めろ', 'Now! Go!'),
   guard('ガード！固めろ', 'Guard up!'),
-  away('離れろ！', 'Get out!');
+  away('下がれ！', 'Get out!'),
+  finish('仕留めろ！', 'Finish him!'),
+  clinch('組みつけ！', 'Tie him up!'),
+  jab('ジャブ！', 'Jab!'),
+  body('ボディだ！', 'Body!');
 
   const Shout(this.ja, this.en);
   final String ja, en;
@@ -165,6 +177,9 @@ class Corner {
   double swell = 0; // 目の腫れ（読みが落ちる）
   double sharp = 0; // このラウンドの当たりの上乗せ（言葉が効いた）
   bool steady = false; // このラウンドは硬さが取れている
+  bool koRound = false; // このラウンドは倒しに行く（強く打つが、打たれやすい）
+  bool restRound = false; // このラウンドは休む（手を出さず組みつく）
+  double lesson = 0; // 前の試合で同じ型の相手を振り返った（当たりの上乗せ）
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
@@ -305,11 +320,47 @@ class Bout {
     if (rng.chance(p.clamp(0.1, 0.95))) {
       c[0].shout = s;
       c[0].shoutLeft = 10;
-      _say('会長の声が届いた。${_n(0)}が${s == Shout.now ? '一気に前へ出る' : s == Shout.guard ? 'ガードを固める' : '距離を取る'}', 'Your shout gets through. ${_n(0)} ${s == Shout.now ? 'surges forward' : s == Shout.guard ? 'shells up' : 'backs off'}', side: 0);
+      final did = switch (s) {
+        Shout.now => ['一気に前へ出る', 'surges forward'],
+        Shout.finish => ['ラッシュをかける', 'goes for the finish'],
+        Shout.guard => ['ガードを固める', 'shells up'],
+        Shout.away => ['距離を取る', 'backs off'],
+        Shout.clinch => ['組みついて時間を稼ぐ', 'ties him up to buy time'],
+        Shout.jab => ['ジャブを突いて組み立て直す', 'goes back to the jab'],
+        Shout.body => ['ボディを狙い始めた', 'starts digging to the body'],
+      };
+      _say('会長の声が届いた。${_n(0)}が${did[0]}', 'Your shout gets through. ${_n(0)} ${did[1]}', side: 0);
       return true;
     }
     _say('${_n(0)}には聞こえていない', '${_n(0)} doesn\'t hear you', side: 0);
     return false;
+  }
+
+  /// 採点の差（ジャッジ3人の平均。＋が自分）
+  double get scoreDiff => [for (var j = 0; j < 3; j++) c[0].judge[j] - c[1].judge[j]].reduce((a, b) => a + b) / 3;
+
+  /// ラウンド中の声かけ：状況でボタンが変わる（相手が効いている・自分が効いている・ふだん）
+  List<Shout> shoutsFor() {
+    final me = c[0], o = c[1];
+    if (o.hp < 40 || o.downsRound > 0) return [Shout.finish, Shout.body, Shout.guard];
+    if (me.hp < 45 || me.downsRound > 0) return [Shout.clinch, Shout.away, Shout.guard];
+    return [Shout.jab, Shout.body, Shout.guard];
+  }
+
+  /// 合間の言葉：流れで選べる言葉が変わる
+  List<Word> wordsFor() {
+    final me = c[0], o = c[1];
+    final d = scoreDiff;
+    final out = <Word>[];
+    if (round == rounds && d.abs() <= 2) out.add(Word.allIn);
+    if (o.hp < 45) out.add(Word.finish);
+    if (me.hp < 50 || me.downsRound > 0) out.addAll([Word.rest, Word.chinUp]);
+    out.addAll(d > 1
+        ? [Word.keepGoing, Word.careful, Word.goForKo]
+        : d < -1
+            ? [Word.comeback, Word.scold, Word.calm]
+            : [Word.encourage, Word.scold, Word.calm]);
+    return out.toSet().take(3).toList();
   }
 
   /// 合間：作戦・狙い・手当てを決めて次のラウンドへ
@@ -341,20 +392,39 @@ class Bout {
     final hurt = me.hp < 50 || me.downs > 0 || me.cut > 0;
     var effect = 0.0; // −1〜+1
     switch (w) {
-      case Word.encourage:
+      case Word.encourage || Word.keepGoing:
         effect = 0.5 + (f.has(Trait.coachable) ? 0.3 : 0) + (behind ? -0.2 : 0.2);
+      case Word.comeback:
+        effect = 0.5 + (f.has(Trait.hatesLosing) ? 0.4 : 0) + (f.has(Trait.coachable) ? 0.2 : 0) - (f.has(Trait.bigStageNerves) ? 0.2 : 0);
       case Word.scold:
         effect = (f.has(Trait.hatesLosing) || (f.has(Trait.cocky) && f.trust >= 50) ? 0.9 : 0.2) + (behind ? 0.3 : -0.2) - (f.has(Trait.bigStageNerves) || f.has(Trait.moody) ? 0.8 : 0) - (f.trust < 30 ? 0.5 : 0);
-      case Word.calm:
-        effect = 0.3 + (hurt ? 0.5 : 0) + (f.has(Trait.bigStageNerves) ? 0.4 : 0) - (f.has(Trait.cocky) ? 0.3 : 0);
+      case Word.calm || Word.chinUp:
+        effect = 0.3 + (hurt ? 0.5 : 0) + (f.has(Trait.bigStageNerves) ? 0.4 : 0) - (f.has(Trait.cocky) ? 0.3 : 0) + (w == Word.chinUp ? me.v(Stat.heart) * 0.02 : 0);
+      case Word.careful:
+        // 油断するな：守りが固くなる。自信家には特に効く
+        effect = 0.5 + (f.has(Trait.cocky) ? 0.4 : 0);
+        me.steady = true;
+      case Word.goForKo || Word.finish:
+        // 倒しに行け：次のラウンドは強く打つが、打たれやすい
+        effect = 0.6 + (f.has(Trait.hatesLosing) || f.has(Trait.cocky) ? 0.3 : 0) - (f.has(Trait.bigStageNerves) ? 0.3 : 0);
+        me.koRound = true;
+      case Word.rest:
+        // 休め：次のラウンドは手を出さず組みついて回復する
+        effect = 0.5 + (f.has(Trait.coachable) ? 0.2 : 0);
+        me.restRound = true;
+        me.hp = math.min(100, me.hp + 5);
+        me.st = math.min(100, me.st + 8);
+      case Word.allIn:
+        effect = 0.7 + (f.has(Trait.hatesLosing) ? 0.3 : 0) - (f.has(Trait.bigStageNerves) ? 0.4 : 0);
+        me.st = math.min(100, me.st + 10);
     }
     effect = (effect * k).clamp(-1.0, 1.2);
     final n = _n(0);
     if (effect >= 0.45) {
       me.sharp = 0.025 * effect;
       me.hp = math.min(100, me.hp + 4 * effect);
-      me.st = math.min(100, me.st + (w == Word.calm ? 7 : 3) * effect);
-      if (w == Word.calm) me.steady = true;
+      me.st = math.min(100, me.st + (w == Word.calm || w == Word.chinUp ? 7 : 3) * effect);
+      if (w == Word.calm || w == Word.chinUp) me.steady = true;
       _say('会長「${w.lineJa}」——$nの目つきが変わった', 'You: "${w.lineEn}" — $n\'s eyes change', side: 0);
     } else if (effect >= 0) {
       me.st = math.min(100, me.st + 2);
@@ -440,7 +510,7 @@ class Bout {
     moment++;
     _settleRange();
     // 近い距離で、組みつく作戦なら休む
-    final cl = dist == Range.inside ? [for (var s = 0; s < 2; s++) if (c[s].plan.guard == Guard.clinch || (c[s].hp < 40 && _count(c[s], TK.clinch) > 0)) s] : <int>[];
+    final cl = dist == Range.inside ? [for (var s = 0; s < 2; s++) if (c[s].plan.guard == Guard.clinch || c[s].restRound || c[s].shout == Shout.clinch || (c[s].hp < 40 && _count(c[s], TK.clinch) > 0)) s] : <int>[];
     var clinched = false;
     if (cl.isNotEmpty && rng.chance(0.25)) {
       clinched = true;
@@ -491,7 +561,10 @@ class Bout {
     if (x.plan.guard == Guard.block) r *= 0.94;
     if (x.plan.guard == Guard.counter) r *= 0.65; // 待つ
     if (x.plan.range != dist && x.shout == null) r *= 0.85; // 思いどおりの距離でないと手が出にくい
-    if (x.shout == Shout.now) r = 0.95;
+    if (x.restRound) r *= 0.5;
+    if (x.koRound) r *= 1.1;
+    if (x.shout == Shout.now || x.shout == Shout.finish) r = 0.95;
+    if (x.shout == Shout.clinch) r *= 0.3;
     if (x.shout == Shout.guard) r *= 0.2;
     if (x.shout == Shout.away) r *= 0.35;
     return r;
@@ -510,7 +583,7 @@ class Bout {
   /// 1発で減る体力の目盛り（倒れる試合の割合を決める）
   static const _dmgK = 0.68;
 
-  int _want(Corner x) => x.shout == Shout.now ? 0 : x.shout == Shout.away ? 2 : x.plan.range.index;
+  int _want(Corner x) => x.shout == Shout.now || x.shout == Shout.finish || x.shout == Shout.clinch ? 0 : x.shout == Shout.away || x.shout == Shout.jab ? 2 : x.plan.range.index;
 
   /// この場面の距離：望む距離が違えば、足・速さ・腕の長さで取り合う
   void _settleRange() {
@@ -625,6 +698,9 @@ class Bout {
     if (A.plan.guard == Guard.counter && dist == Range.outside) p -= 0.04; // 待つ側は離れると届かない
     if (A.plan.range == Range.outside && dist == Range.inside && D.plan.pace == Pace.high) p -= 0.11; // 詰められて手数に飲まれる
     if (D.shout == Shout.guard) p -= 0.15;
+    if (D.koRound) p += 0.03; // 倒しに行くと隙ができる
+    if (D.steady && !D.koRound) p -= 0.01;
+    p += A.lesson;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
     if (A.st < 25) p -= 0.08;
@@ -699,6 +775,7 @@ class Bout {
     final w = <Stat, double>{};
     for (final s in planPunches) {
       var v = A.stats(s) * _fit[dist]![s]! * (A.plan.punches.contains(s) ? 3.0 : 1.0) * (s == Stat.upper ? 0.7 : 1);
+      if ((A.shout == Shout.jab && s == Stat.jab) || (A.shout == Shout.body && s == Stat.body)) v *= 4;
       if (s == aimType) v *= 1.5;
       w[s] = v;
     }
@@ -730,7 +807,8 @@ class Bout {
     final d = 1 - a;
     final A = c[a], D = c[d];
     var dmg = _base(type) * (0.6 + A.v(Stat.power) / 20 * 0.8) * (0.7 + rng.next() * 0.6) * (1 + A.plan.pace.power + (dist == Range.inside ? 0.04 : 0)) * (A.st < 25 ? 0.75 : 1) * (counter ? 1.35 : 1);
-    if (A.shout == Shout.now) dmg *= 1.1;
+    if (A.shout == Shout.now || A.shout == Shout.finish) dmg *= 1.1;
+    if (A.koRound) dmg *= 1.12;
     if (type != Stat.jab) dmg *= 1 - A.f.parts[Part.fist]! / 250; // 古傷の拳は強打が弱まる
     if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) dmg *= 1.12;
     final liver = !head && A.f.techs.contains(Tech.liverShot) && rng.chance(A.plan.aim == Tech.liverShot ? 0.35 : 0.25);
@@ -883,6 +961,8 @@ class Bout {
     for (final x in c) {
       x.sharp = 0;
       x.steady = false;
+      x.koRound = false;
+      x.restRound = false;
     }
     // 相手の様子
     final o = c[1];

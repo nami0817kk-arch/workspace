@@ -508,7 +508,7 @@ class _BoutScreenState extends State<BoutScreen> {
         LinearProgressIndicator(value: bout.moment / Bout.momentsPerRound, minHeight: 3, color: C.red, backgroundColor: C.line),
         _Bottom(
           child: Row(children: [
-            for (final s in Shout.values)
+            for (final s in bout.shoutsFor())
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(right: 6),
@@ -566,7 +566,7 @@ class _BoutScreenState extends State<BoutScreen> {
             if (!care.remove(k) && care.length < 2) care.add(k);
           })),
           step('3', tr('かける言葉（性格と信頼で効き目が変わる）', 'What to tell him (depends on character and trust)')),
-          _Choices<Word>(items: Word.values, selected: word, label: (w) => w.label, onPick: (w) => setState(() => word = word == w ? null : w)),
+          _Choices<Word>(items: bout.wordsFor(), selected: word, label: (w) => w.label, onPick: (w) => setState(() => word = word == w ? null : w)),
         ]),
       ),
       _Bottom(
