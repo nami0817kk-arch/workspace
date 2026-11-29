@@ -109,7 +109,7 @@ class NextPlans extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (plans.isEmpty) Text(tr('決まった予定はまだない', 'Nothing scheduled yet'), style: ts(12, c: C.faint)),
         for (final p in plans)
@@ -170,7 +170,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(children: [
         Row(children: [
           IconButton(onPressed: offset > 0 ? () => setState(() => offset--) : null, icon: const Icon(Icons.chevron_left)),

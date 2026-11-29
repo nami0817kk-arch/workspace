@@ -1,22 +1,37 @@
 import 'package:flutter/material.dart';
 
-/// 暗いジム（濃い灰色の地）＋赤（グローブ・大事なボタン）と金（ベルト・王者）の差し色。数字は太いゴシック
+/// 夜のジム（2026-11-29 決定・少し明るめ）：裸電球の暖かい焦げ茶の地に、金の細い縁と赤。見出しは明朝、本文と数字は太いゴシック
 class C {
-  static const bg = Color(0xFF17181B);
-  static const surface = Color(0xFF212226);
-  static const surface2 = Color(0xFF2B2D32);
-  static const line = Color(0xFF35373D);
-  static const text = Color(0xFFEDEBE7);
-  static const sub = Color(0xFF9B9DA4);
-  static const faint = Color(0xFF6C6F77);
-  static const red = Color(0xFFD7352B);
-  static const redDeep = Color(0xFF8E1F19);
-  static const gold = Color(0xFFD9A73E);
-  static const good = Color(0xFF5BBF86);
-  static const warn = Color(0xFFE0A030);
+  static const bg = Color(0xFF211A15);
+  static const surface = Color(0xFF2D241E);
+  static const surface2 = Color(0xFF3B3027);
+  static const line = Color(0xFF574738);
+  static const text = Color(0xFFF5ECDF);
+  static const sub = Color(0xFFC6B5A0);
+  static const faint = Color(0xFF948470);
+  static const red = Color(0xFFD03C2F);
+  static const redDeep = Color(0xFF98271D);
+  static const gold = Color(0xFFE2BC72);
+  static const good = Color(0xFF7FCD9B);
+  static const warn = Color(0xFFEDB04A);
+  static const goldEdge = Color(0x47E2BC72); // カードの金の縁（少し透ける）
+  static const nav = Color(0xFF18130F);
 }
 
 const font = 'NotoSansJP';
+const headFont = 'ShipporiMincho';
+
+/// 見出しの明朝
+TextStyle tsH(double size, {Color c = C.gold, double spacing = 1.2}) =>
+    TextStyle(fontFamily: headFont, fontSize: size, fontWeight: FontWeight.w800, color: c, letterSpacing: spacing, height: 1.25, fontFamilyFallback: const [font]);
+
+/// カード：革のような暖かいグラデーションと金の細い縁
+BoxDecoration cardDeco({Color border = C.goldEdge, double radius = 10}) => BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF332920), Color(0xFF29201A)]),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: border),
+      boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 3))],
+    );
 
 TextStyle ts(double size, {FontWeight w = FontWeight.w400, Color c = C.text, double? h}) =>
     TextStyle(fontFamily: font, fontSize: size, fontWeight: w, color: c, height: h, fontFeatures: const [FontFeature.tabularFigures()]);
@@ -26,13 +41,27 @@ ThemeData buildTheme() {
   return base.copyWith(
     scaffoldBackgroundColor: C.bg,
     colorScheme: base.colorScheme.copyWith(primary: C.red, secondary: C.gold, surface: C.surface, onSurface: C.text),
+    appBarTheme: AppBarTheme(backgroundColor: C.bg, foregroundColor: C.text, titleTextStyle: tsH(18), surfaceTintColor: Colors.transparent),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xFF111214),
+      backgroundColor: C.nav,
       indicatorColor: C.redDeep,
-      labelTextStyle: WidgetStateProperty.resolveWith((s) => ts(11, w: FontWeight.w700, c: s.contains(WidgetState.selected) ? C.text : C.sub)),
-      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? C.text : C.sub)),
+      labelTextStyle: WidgetStateProperty.resolveWith((s) => ts(11, w: FontWeight.w700, c: s.contains(WidgetState.selected) ? C.gold : C.sub)),
+      iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(color: s.contains(WidgetState.selected) ? C.gold : C.sub)),
       height: 64,
     ),
+    // 大事なボタンは赤に金の細い縁
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        side: const BorderSide(color: Color(0x8CE2BC72)),
+        elevation: 2,
+        shadowColor: const Color(0x66D03C2F),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)))),
+    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.surface, surfaceTintColor: Colors.transparent, dragHandleColor: C.faint),
+    dialogTheme: DialogThemeData(backgroundColor: C.surface, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.goldEdge))),
+    switchTheme: SwitchThemeData(thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? C.gold : C.sub)),
     dividerColor: C.line,
   );
 }
@@ -44,11 +73,11 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+        padding: const EdgeInsets.fromLTRB(16, 22, 16, 8),
         child: Row(children: [
-          Container(width: 3, height: 14, color: C.red),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: ts(13, w: FontWeight.w700, c: C.sub))),
+          Transform.rotate(angle: 0.785, child: Container(width: 7, height: 7, color: C.gold)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: tsH(15))),
           ?trailing,
         ]),
       );
@@ -106,4 +135,32 @@ class FirstHint extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// タブの一番上の絵（Gemini で作った。下は地の色へ溶ける）と明朝の題
+class TabBanner extends StatelessWidget {
+  const TabBanner({super.key, required this.asset, required this.title, this.sub, this.trailing, this.height = 150});
+  final String asset, title;
+  final String? sub;
+  final Widget? trailing;
+  final double height;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: height,
+        child: Stack(fit: StackFit.expand, children: [
+          Image.asset(asset, fit: BoxFit.cover, alignment: Alignment.center),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x10000000), Color(0x00000000), C.bg], stops: [0.0, 0.45, 1.0]))),
+          Positioned(
+            left: 16,
+            right: 8,
+            bottom: 8,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(title, style: tsH(26, spacing: 2).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 10)])),
+              const SizedBox(width: 10),
+              if (sub != null) Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 5), child: Text(sub!, style: ts(12, w: FontWeight.w700, c: C.text).copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 8)])))) else const Spacer(),
+              ?trailing,
+            ]),
+          ),
+        ]),
+      );
 }

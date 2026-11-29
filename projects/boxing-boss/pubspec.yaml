@@ -1,7 +1,7 @@
 name: boxing_boss
 description: "ボクシング会長：世界王者を育てろ（Boxing Boss: Build a Champion）。ジムの会長兼セコンドのゲーム。"
 publish_to: 'none'
-version: 0.20.0+20
+version: 0.21.0+21
 
 environment:
   sdk: ^3.13.2
@@ -25,6 +25,7 @@ flutter:
     - assets/faces/
     - assets/sound/
     - assets/gym/
+    - assets/banner/
 
   # 日本語フォントを同梱する（Web は足りない字形を外から取りに行って豆腐になる）
   fonts:
@@ -34,3 +35,8 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansJP-Bold.ttf
           weight: 700
+    # 見出しの明朝（しっぽり明朝 B1 の極太。使う字だけに削った。OFL）
+    - family: ShipporiMincho
+      fonts:
+        - asset: assets/fonts/ShipporiMinchoB1-ExtraBold.ttf
+          weight: 800

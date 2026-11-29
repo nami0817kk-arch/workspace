@@ -192,7 +192,7 @@ class _Condition extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(children: [
         if (f.injured) Padding(padding: const EdgeInsets.only(bottom: 10), child: _InjuryLine(ctl: ctl, f: f)),
         if (!f.injured && f.strained)
@@ -247,7 +247,7 @@ class _StyleBox extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(f.style.label, style: ts(16, w: FontWeight.w800)),
         Text(f.style.desc, style: ts(12, c: C.sub, h: 1.4)),
@@ -324,7 +324,7 @@ class _Special extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(tr('決め技（${f.techs.length}/${f.techCap}つ。才能とハートで覚えられる数が決まる）', 'Signature techniques (${f.techs.length}/${f.techCap}; talent and heart decide how many)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
         const SizedBox(height: 6),
@@ -449,7 +449,7 @@ class _Parts extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (f.retireAdvised)
           Padding(
@@ -491,7 +491,7 @@ class _Group extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(group.label, style: ts(12, w: FontWeight.w700, c: C.sub)),
         const SizedBox(height: 6),
@@ -829,7 +829,7 @@ class _FightPlan extends StatelessWidget {
     Widget box(List<Widget> c) => Container(
           margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+          decoration: cardDeco(),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: c),
         );
     if (!f.licensed) {
@@ -887,7 +887,7 @@ class _CutPlanTable extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
+      decoration: cardDeco(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(pace, style: ts(12, h: 1.5, c: pace.contains(tr('無理', 'too much')) ? C.warn : C.text)),
         if (rows.isNotEmpty) ...[

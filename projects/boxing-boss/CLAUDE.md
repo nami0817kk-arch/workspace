@@ -123,3 +123,11 @@ flutter build web --release   # 画面の確認は build/web を http.server で
 - 会長が手で決めた項目は触らない（`Fighter.ownBits`：献立・技・型・減量）。「トレーナーに戻す」で全部戻る
 - トレーナーごとの育て方（`autoMenu`）：厳しい人は疲れ65まで休ませない（82で2日目）、優しい人は週2日休み・疲れ45で休ませる。得意がミット→ミット、守り→守りの練習、体作り→走り込み、ケア→スパーをマスに替え張りが出たら2日休み、減量→試合8週前から走り込み。強化は得意なまとまりを少し優先
 - 月の報告：任せている選手は「○○の報告：方針・伸び・技の進み・合宿・型・減量」（`_monthReport`）
+
+## 見た目の作り直し（2026-11-29・0.21.0）：「夜のジムの重厚さ・少し明るめ」
+
+- ユーザー「全体的に画面が暗い」「Gemini使って良いので有料アプリ感ある感じ」→ 見本3案（夜のジム／試合ポスター／スポーツ誌、https://claude.ai/artifact/BbCCt52qXwa8Vaj5Z8hZoA ）から「Aでもう少し明るめ」
+- 色（`lib/ui/theme.dart` の `C`）：暖かい焦げ茶の地 #211A15・面 #2D241E・金 #E2BC72・赤 #D03C2F。カードは `cardDeco()`（革のようなグラデーションと金の細い縁）
+- 見出しは明朝 `tsH()`（しっぽり明朝 B1 の極太 `ShipporiMincho`。15MB を fontTools で使う字＋JIS第1水準の3,647字に削って3.1MB。OFL は assets/fonts/OFL-ShipporiMinchoB1.txt。元は game-assets/boxing/fonts_dl）。足りない字は Noto Sans に落ちる
+- 各タブの一番上に Gemini の絵（`TabBanner`、assets/banner：players・schedule・scout・office）。ホームの建物の絵3枚も描き直し（雑居ビル＝夜のジム、駅前＝電車の見える広いジム、自社ビル＝リング2面と優勝トロフィーの壁）。元の絵は game-assets/boxing/look。Gemini の取り込みでマウスの矢印が写るので、ffmpeg の delogo で消した
+- 大事なボタンは赤に金の縁（`filledButtonTheme`）、下のタブは選ぶと金、見出しの印は金の菱形
