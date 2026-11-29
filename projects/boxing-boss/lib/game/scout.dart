@@ -111,6 +111,39 @@ class Terms {
   static const bonuses = [0, 300000, 1000000, 3000000, 5000000];
 }
 
+/// スカウトの図鑑：出会った子の記録
+class MetKid {
+  MetKid(this.nameJa, this.nameEn, this.stars, this.place, this.week, {this.signed = false});
+  final String nameJa, nameEn;
+  final int stars, place, week;
+  bool signed;
+  String get name => tr(nameJa, nameEn);
+  Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 's': stars, 'p': place, 'w': week, if (signed) 'g': 1};
+  factory MetKid.fromJson(Map<String, dynamic> j) => MetKid(j['nj'] ?? '', j['ne'] ?? '', j['s'] ?? 1, j['p'] ?? 0, j['w'] ?? 0, signed: j['g'] == 1);
+}
+
+/// 行き先ごとのレア度の出やすさ（★1〜★5、合計100）
+const starRates = {
+  Place.school: [30, 35, 22, 10, 3],
+  Place.college: [15, 35, 30, 15, 5],
+  Place.forces: [25, 40, 25, 9, 1],
+  Place.crossover: [30, 30, 22, 12, 6],
+  Place.street: [45, 25, 15, 9, 6],
+  Place.stalled: [10, 40, 35, 14, 1],
+  Place.abroad: [5, 20, 35, 28, 12],
+};
+
+/// ★の帯の才能（伸びしろの平均）
+double starTalent(int star, Rng r) => switch (star) {
+      5 => 16.3 + r.next() * 1.4,
+      4 => 14.6 + r.next() * 1.0,
+      3 => 13.1 + r.next() * 1.0,
+      2 => 11.6 + r.next() * 1.0,
+      _ => 8.5 + r.next() * 2.6,
+    };
+
+String starText(int n) => '★' * n + '☆' * (5 - n);
+
 /// 宿敵に取られた子（相手のジムで育ち、数年後にリングで当たる）
 class LostKid {
   LostKid(this.f, this.rival, this.week, {this.npcId = 0});
@@ -132,8 +165,9 @@ class Leave {
 
 /// スカウトまわりの状態（保存は Game の 'sc'）
 class ScoutState {
-  ScoutState({List<Candidate>? candidates, List<LostKid>? lost, List<Leave>? leaves, this.visits = 2, this.visitWeek = -1, this.lastBullied = -999, this.lastElite = -999, Map<int, int>? wishes, Map<int, double>? discontent, Map<int, int>? debutBy, Set<int>? bullied, Set<int>? foreign})
+  ScoutState({List<Candidate>? candidates, List<LostKid>? lost, List<Leave>? leaves, this.visits = 2, this.visitWeek = -1, this.lastBullied = -999, this.lastElite = -999, List<MetKid>? met, Map<int, int>? wishes, Map<int, double>? discontent, Map<int, int>? debutBy, Set<int>? bullied, Set<int>? foreign})
       : candidates = candidates ?? [],
+        met = met ?? [],
         lost = lost ?? [],
         leaves = leaves ?? [],
         wishes = wishes ?? {},
@@ -142,6 +176,7 @@ class ScoutState {
         bullied = bullied ?? {},
         foreign = foreign ?? {};
   final List<Candidate> candidates;
+  final List<MetKid> met; // 図鑑（新しい順に200人まで）
   final List<LostKid> lost;
   final List<Leave> leaves;
   int visits; // 今週あと何回動けるか
@@ -158,6 +193,7 @@ class ScoutState {
 
   Map<String, dynamic> toJson() => {
         'c': candidates.map((c) => c.toJson()).toList(),
+        'mt': met.map((m) => m.toJson()).toList(),
         'l': lost.map((l) => l.toJson()).toList(),
         'lv': leaves.map((l) => l.toJson()).toList(),
         'v': visits, 'vw': visitWeek, 'lb': lastBullied, 'le': lastElite,
@@ -171,6 +207,7 @@ class ScoutState {
     Map<int, T> im<T>(dynamic m, T Function(dynamic) f) => {for (final e in ((m as Map?) ?? {}).entries) int.parse('${e.key}'): f(e.value)};
     return ScoutState(
       candidates: ((j['c'] as List?) ?? []).map((c) => Candidate.fromJson((c as Map).cast<String, dynamic>())).toList(),
+      met: ((j['mt'] as List?) ?? []).map((c) => MetKid.fromJson((c as Map).cast<String, dynamic>())).toList(),
       lost: ((j['l'] as List?) ?? []).map((c) => LostKid.fromJson((c as Map).cast<String, dynamic>())).toList(),
       leaves: ((j['lv'] as List?) ?? []).map((c) => Leave.fromJson((c as Map).cast<String, dynamic>())).toList(),
       visits: j['v'] ?? perWeek,
@@ -216,6 +253,10 @@ extension ScoutWork on Game {
       sc.lastElite = week;
     }
     sc.candidates.addAll(out);
+    for (final c in out) {
+      sc.met.insert(0, MetKid('${c.f.name.familyJa} ${c.f.name.givenJa}', '${c.f.name.givenEn} ${c.f.name.familyEn}', c.f.stars, c.place.index, week));
+    }
+    if (sc.met.length > 200) sc.met.removeRange(200, sc.met.length);
     note('${p.ja}を見に行き、${out.length}人が目に留まった（${yen(p.cost)}）', 'Watched the ${p.en}: ${out.length} caught your eye (${yen(p.cost)})', good: true);
     return out;
   }
@@ -251,7 +292,7 @@ extension ScoutWork on Game {
 
   Candidate _makeCandidate(Place p) {
     final r = rng;
-    final (age, level, talent) = switch (p) {
+    final (age, level, _) = switch (p) {
       Place.school => (r.range(16, 18), 3.0 + r.next() * 2, 11 + r.next() * 6),
       Place.college => (r.range(19, 22), 6.0 + r.next() * 2.5, 11 + r.next() * 5),
       Place.forces => (r.range(22, 26), 6.0 + r.next() * 2, 11 + r.next() * 4),
@@ -260,6 +301,17 @@ extension ScoutWork on Game {
       Place.stalled => r.chance(0.25) ? (r.range(23, 27), 10.5 + r.next(), 12.5 + r.next() * 2) : (r.range(21, 26), 7.0 + r.next() * 3, 12 + r.next() * 4),
       Place.abroad => (r.range(18, 22), 5.5 + r.next() * 2, 14 + r.next() * 5.5),
     };
+    // レア度：行き先ごとの出やすさで★を引き、その帯の才能にする（今の力が才能を超えないように）
+    final rates = starRates[p]!;
+    var roll = r.next() * 100, star = 1;
+    for (var i = 0; i < 5; i++) {
+      roll -= rates[i];
+      if (roll < 0) {
+        star = i + 1;
+        break;
+      }
+    }
+    final talent = math.max(starTalent(star, r), level + 1.0);
     final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent);
     switch (p) {
       case Place.street:
@@ -365,6 +417,9 @@ extension ScoutWork on Game {
     }
     gym.money -= termsCost(c, t);
     sc.candidates.remove(c);
+    for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == '${f.name.givenEn} ${f.name.familyEn}')) {
+      m.signed = true;
+    }
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
       final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;

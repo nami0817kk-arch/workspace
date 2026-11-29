@@ -10,6 +10,7 @@ import '../game/scout.dart';
 import '../game/world.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'scout_reveal.dart';
 import 'theme.dart';
 
 void openScout(BuildContext context, GameController ctl) {
@@ -29,7 +30,17 @@ class ScoutScreen extends StatelessWidget {
           final g = ctl.game;
           final left = g.visitsLeft;
           final list = ListView(padding: const EdgeInsets.only(bottom: 32), children: [
-            if (asTab) TabBanner(asset: 'assets/banner/scout.jpg', title: tr('スカウト', 'Scouting'), sub: tr('今週あと$left回動ける', '$left actions left')),
+            if (asTab)
+              TabBanner(
+                asset: 'assets/banner/scout.jpg',
+                title: tr('スカウト', 'Scouting'),
+                sub: tr('今週あと$left回動ける', '$left actions left'),
+                trailing: TextButton.icon(
+                  onPressed: () => showScoutBook(context, g.scoutState, g.week),
+                  icon: const Icon(Icons.menu_book_outlined, size: 18, color: C.gold),
+                  label: Text(tr('図鑑', 'Log'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+                ),
+              ),
             FirstHint(seen: g.hintSeen('scout'), onClose: () => ctl.seeHint('scout'), text: tr('行き先を見に行き、気になる子に通うと望みや性格が見えてくる。望みに刺さる言葉で口説こう。', 'Watch a venue, then visit the kids you like to learn what they want. Pitch to what they want.')),
             if (g.prospects.isNotEmpty) ...[
               SectionTitle(tr('入門希望', 'Walk-ins'), trailing: Text(tr('返事は2週まで', 'They wait 2 weeks'), style: ts(11, c: C.faint))),
@@ -76,6 +87,7 @@ class ProspectCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 if (p.expires <= g.week) Chip2(tr('今週まで', 'Last week'), color: C.redDeep),
               ]),
+              Stars(f.stars),
               Text(f.fullName, style: ts(16, w: FontWeight.w700)),
               Text('${tr('${f.age}歳', 'Age ${f.age}')}・${weightClasses[f.cls].label}・${f.stance.label}', style: ts(12, c: C.sub)),
             ]),
@@ -122,11 +134,17 @@ class _PlaceRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(p.label, style: ts(14, w: FontWeight.w700, c: open ? C.text : C.faint)),
             Text(open ? p.desc : tr('評判${p.rep}で行けるようになる', 'Opens at reputation ${p.rep}'), style: ts(11, c: C.sub, h: 1.4)),
+            Text(tr('★5 ${starRates[p]![4]}%・★4 ${starRates[p]![3]}%', '5★ ${starRates[p]![4]}% · 4★ ${starRates[p]![3]}%'), style: ts(10, w: FontWeight.w700, c: open ? C.gold : C.faint)),
           ]),
         ),
         const SizedBox(width: 8),
         FilledButton(
-          onPressed: g.canVisit(p) ? () => ctl.visitPlace(p) : null,
+          onPressed: g.canVisit(p)
+              ? () {
+                  final got = ctl.visitPlace(p);
+                  if (got.isNotEmpty) showScoutReveal(context, got);
+                }
+              : null,
           style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
           child: Text(tr('見に行く ${yen(p.cost)}', 'Watch ${yen(p.cost)}'), style: ts(12, w: FontWeight.w700)),
         ),
@@ -152,6 +170,7 @@ class _CandidateCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Stars(f.stars),
               Text(f.fullName, style: ts(15, w: FontWeight.w700)),
               Text(candidateLine(c), style: ts(11, c: C.sub, h: 1.4)),
               Text('${c.place.label}${c.bullied ? tr('・学校でいじめられているらしい', ' · bullied at school') : ''}', style: ts(11, c: c.bullied ? C.gold : C.faint)),
