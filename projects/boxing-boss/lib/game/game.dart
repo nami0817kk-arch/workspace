@@ -5,6 +5,7 @@ import 'gym.dart';
 import 'lang.dart';
 import 'names.dart';
 import 'persona.dart';
+import 'promo.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -61,8 +62,9 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows})
       : proposals = proposals ?? [],
+        shows = shows ?? [],
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
         log = log ?? [],
@@ -93,6 +95,7 @@ class Game {
   String boss; // 会長の名前（空なら「会長」）
   final List<Proposal> proposals; // トレーナーが持ちかけている一度きりの練習
   final ScoutState scoutState; // スカウト・移籍まわり
+  final List<Show> shows; // 自主興行
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
@@ -305,6 +308,7 @@ class Game {
     careerWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
+    settleShows(add);
 
     // お金：練習生の月謝 − 家賃と設備の維持 − トレーナーの給料
     final income = gym.feeIncome;
@@ -637,6 +641,7 @@ class Game {
         'mode': mode.index, 'bg': bg.index, 'boss': boss,
         'props': proposals.map((p) => p.toJson()).toList(),
         'sc': scoutState.toJson(),
+        'shows': shows.map((s) => s.toJson()).toList(),
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -661,6 +666,7 @@ class Game {
       boss: j['boss'] ?? '',
       proposals: ((j['props'] as List?) ?? []).map((p) => Proposal.fromJson((p as Map).cast<String, dynamic>())).toList(),
       scoutState: ScoutState.fromJson((j['sc'] as Map?)?.cast<String, dynamic>()),
+      shows: ((j['shows'] as List?) ?? []).map((s) => Show.fromJson((s as Map).cast<String, dynamic>())).toList(),
     );
   }
 }

@@ -431,8 +431,8 @@ extension ScoutWork on Game {
       if (d >= 70) {
         sc.leaves.add(Leave(f.id, false, 1000000, week + 2));
         add('${f.shortName}が「ジムを移りたい」と言い出した', '${f.shortName} says he wants to leave the gym', bad: true);
-      } else if (beltsOf(f).any((t) => t != Tier.japan) && rng.chance(0.008)) {
-        final world = beltsOf(f).contains(Tier.world);
+      } else if (beltsOf(f).any((t) => t.tier != Tier.japan) && rng.chance(0.008)) {
+        final world = beltsOf(f).any((b) => b.world);
         sc.leaves.add(Leave(f.id, true, world ? 30000000 : 8000000, week + 2));
         add('${rivals[2].nameJa}が${f.shortName}の引き抜きに来た。移籍金は${yen(world ? 30000000 : 8000000)}', '${rivals[2].name} wants to buy ${f.shortName} for ${yen(world ? 30000000 : 8000000)}', bad: true);
       }

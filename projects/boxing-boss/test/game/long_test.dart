@@ -15,9 +15,9 @@ void main() {
       int? worldWeek;
       for (var y = 1; y <= 15; y++) {
         autoplay(g, 52);
-        if (y == 5 && g.history.any((h) => h.title == Tier.japan && h.result == 1)) japanBy5++;
+        if (y == 5 && g.history.any((h) => h.title?.tier == Tier.japan && h.result == 1)) japanBy5++;
         if (worldWeek == null) {
-          final w = g.history.where((h) => h.title == Tier.world && h.result == 1);
+          final w = g.history.where((h) => h.title?.tier == Tier.world && h.result == 1);
           if (w.isNotEmpty) worldWeek = w.first.week;
         }
       }
@@ -25,8 +25,8 @@ void main() {
         worldBy15++;
         firstWorld.add(worldWeek ~/ 52 + 1);
       }
-      final asia = g.history.where((h) => h.title == Tier.asia && h.result == 1).length;
-      final world = g.history.where((h) => h.title == Tier.world && h.result == 1).length;
+      final asia = g.history.where((h) => h.title?.tier == Tier.asia && h.result == 1).length;
+      final world = g.history.where((h) => h.title?.tier == Tier.world && h.result == 1).length;
       // ignore: avoid_print
       print('seed $seed ${g.bg.name}: asia $asia world $world first ${worldWeek == null ? '-' : worldWeek ~/ 52 + 1}年目 money ${g.gym.money} '
           'now ${g.fighters.map((f) => '${f.overall.toStringAsFixed(1)}/${f.potential.toStringAsFixed(1)}').join(' ')} hall ${g.hall.length}');

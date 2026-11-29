@@ -11,6 +11,7 @@ import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/persona.dart';
+import '../game/promo.dart';
 import '../game/scout.dart';
 import '../game/training.dart';
 
@@ -166,6 +167,18 @@ class GameController extends ChangeNotifier {
   void dropCandidate(Candidate c) {
     game.dropCandidate(c);
     _changed();
+  }
+
+  bool negotiate(Offer o, Ask a) {
+    final ok = game.negotiate(o, a);
+    _changed();
+    return ok;
+  }
+
+  Show? planShow(int v, bool tv, List<Fighter> card) {
+    final s = game.planShow(v, tv, card);
+    _changed();
+    return s;
   }
 
   void keep(Leave l, {bool pay = false}) {
