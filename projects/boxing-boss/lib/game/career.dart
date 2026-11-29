@@ -31,12 +31,13 @@ class Offer {
   final Weak weak; // 相手の弱み（見えない）
   bool known = false; // ビデオ研究で試合前に見抜いた
   bool mandatory = false; // 防衛戦のうち指名試合（年に1度・上位の相手。断り続けると剥奪）
+  bool mandChal = false; // ランキング1位の指名挑戦（断ると挑戦権が次へ移る）
   int rankAt = 0; // 話が来たときの相手のランキング（選択防衛の報酬と評判に効く）
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
         'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.key,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt, if (mandChal) 'mc': 1,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
@@ -48,7 +49,8 @@ class Offer {
       ..negotiated = j['ng'] == 1
       ..show = j['sh'] ?? 0
       ..mandatory = j['md'] == 1
-      ..rankAt = j['rk'] ?? 0;
+      ..rankAt = j['rk'] ?? 0
+      ..mandChal = j['mc'] == 1;
 }
 
 /// 終わった試合の記録
@@ -232,6 +234,9 @@ extension Career on Game {
     for (final o in offers.where((o) => o.expires < week && o.mandatory).toList()) {
       _missMandatory(o);
     }
+    for (final o in offers.where((o) => o.expires < week && o.mandChal).toList()) {
+      _passChallenge(o);
+    }
     offers.removeWhere((o) => o.expires < week);
     _proTest(add);
     // スポンサー（王座を持っている間）
@@ -254,12 +259,43 @@ extension Career on Game {
       final seek = f.seekWeek >= 0 && week >= f.seekWeek;
       if (!seek && week - f.lastFight < 3) continue;
       final belts = beltsOf(f);
-      // 王者：防衛戦の話。指名試合は年に1度（1・2位と）、ほかは選択防衛（4〜15位から3人、相手を選ぶ）
+      // 指名挑戦者：その段で1位になったら、8〜16週のうちに必ず王座挑戦の話が来る（上の段から見る）
+      var called = false;
+      for (final t in Tier.values.reversed) {
+        final rk = rankOf(f, t);
+        final holds = beltsOf(f).any((b) => b.tier == t);
+        if (rk != 1 || holds) {
+          if (f.shotTier == t.index) {
+            f.shotTier = -1;
+            f.shotDue = -1;
+          }
+          continue;
+        }
+        if (f.shotTier != t.index) {
+          f.shotTier = t.index;
+          f.shotDue = week + rng.range(8, 16);
+          add('${f.shortName}が${t.ja}ランキング1位になった。指名挑戦者として、近いうちに王座挑戦の話が来る', '${f.shortName} is now #1 in the ${t.en} rankings — the mandatory challenger. A title shot is coming', good: true);
+        }
+        if (f.shotDue >= 0 && week >= f.shotDue) {
+          final open = [for (final x in Belt.of(t)) if ((worldOf(f.cls).champs[x] ?? 0) > 0) x];
+          if (open.isNotEmpty) {
+            final b = open[rng.range(0, open.length - 1)];
+            final champ = npcById(f.cls, worldOf(f.cls).champs[b]!)!;
+            _offer(f, champ, b.titleRounds, purseFor(0, title: b), title: b, mandChal: true, fromJa: '${b.ja}の指名挑戦者として', fromEn: 'As the ${b.en} mandatory challenger');
+            add('${f.shortName}に${b.ja}王座への指名挑戦の話が来た！', '${f.shortName} gets his ${b.en} mandatory title shot!', good: true);
+            f.shotDue = -3; // 話は出した
+            called = true;
+          }
+        }
+        break;
+      }
+      if (called) continue;
+      // 王者：防衛戦の話。指名試合は年に1度（1・2位と）、ほかは選択防衛（6〜15位から3人、相手を選ぶ）
       if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
         final t = belts.last;
         final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
-          if (week - f.lastMandatory >= 48 || f.mandMisses > 0 || r.length < 4) {
+          if (week - f.lastMandatory >= 48 || f.mandMisses > 0 || r.length < 6) {
             final i = rng.range(0, math.min(1, r.length - 1));
             _offer(f, r[i], t.titleRounds, purseFor(0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
                 fromJa: '${t.ja}のコミッションから指名試合（${i + 1}位）', fromEn: '${t.en} mandatory defense (#${i + 1})');
@@ -267,7 +303,7 @@ extension Career on Game {
                 f.mandMisses > 0 ? '${f.shortName} has the ${t.en} mandatory again. Decline and he is stripped' : '${f.shortName} has a ${t.en} mandatory defense (vs #${i + 1})',
                 good: f.mandMisses == 0, bad: f.mandMisses > 0);
           } else {
-            final pool = [for (var i = 3; i < r.length && i < 15; i++) i]..shuffle(_ShuffleRng(rng));
+            final pool = [for (var i = 5; i < r.length && i < 15; i++) i]..shuffle(_ShuffleRng(rng));
             final picks = pool.take(3).toList()..sort();
             for (final i in picks) {
               final k = i < 6 ? 1.0 : i < 10 ? 0.8 : 0.6;
@@ -291,7 +327,7 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(shotAt.world ? 0.06 : 0.3)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.02 : 0.15)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
         _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
@@ -375,13 +411,22 @@ extension Career on Game {
     // 試合の日が来たのに戦っていない試合は、結果だけで進める
   }
 
-  void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, bool mandatory = false, int rankAt = 0, required String fromJa, required String fromEn}) {
+  void _offer(Fighter f, Npc opp, int rounds, int purse, {Belt? title, bool defense = false, bool mandatory = false, bool mandChal = false, int rankAt = 0, required String fromJa, required String fromEn}) {
     // 敵地：海外の王者への挑戦や、海外の相手は敵地になりやすい（報酬は3割増し）
     final away = (title != null && !defense && title.tier != Tier.japan && rng.chance(0.6)) || (title == null && opp.region != 'jp' && rng.chance(0.3));
     offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: away ? (purse * 1.3).round() : purse, week: week + fightLead(title), expires: week + 2, title: title, defense: defense, fromJa: fromJa, fromEn: fromEn, weak: _randWeak())
       ..away = away
       ..mandatory = mandatory
+      ..mandChal = mandChal
       ..rankAt = rankAt);
+  }
+
+  /// 指名挑戦を断った（期限切れも同じ）：挑戦権は次の選手へ。1位から落ちて上がり直すまで来ない
+  void _passChallenge(Offer o) {
+    final f = fighter(o.fighterId);
+    if (f == null) return;
+    f.shotDue = -2;
+    note('${f.shortName}は指名挑戦を見送った。挑戦権は次の選手へ移った', '${f.shortName} passed on the mandatory shot. It goes to the next man', bad: true);
   }
 
   /// 指名試合を断った（期限切れも同じ）。1度目は警告、2度目は剥奪
@@ -410,6 +455,7 @@ extension Career on Game {
     if (!offers.remove(o)) return;
     // 指名試合を断ると、1度目は警告、2度目は剥奪。選択防衛は断ってもよい
     if (o.defense && o.mandatory) _missMandatory(o);
+    if (o.mandChal) _passChallenge(o);
   }
 
   /// 自分から申し込める相手（ランキングで上の5人と、上位なら王者。世界王者なら他の団体の王者）
@@ -474,6 +520,14 @@ extension Career on Game {
         return;
       }
     }
+  }
+
+  /// 勝てる見込み（担当トレーナーの見立て。腕が低いと少しずれる）：力の差・型の相性・減量・怪我から
+  double winChance(Fighter f, Npc opp) {
+    var d = f.overall - opp.rating + styleEdge(f.style, opp.style) * 0.5 - weightPenalty(f) * 0.03 - (f.injured ? 0.4 : 0);
+    final skill = trainerOf(f)?.skill ?? 5;
+    d += Rng(opp.id * 13 + f.id * 7).gauss() * (12 - skill).clamp(0, 12) * 0.06;
+    return 1 / (1 + math.exp(-1.1 * d));
   }
 
   /// チケットの売り上げ（ジムに入る分）：回戦の大きさ＋人気。王座戦は2倍、敵地は半分
