@@ -253,8 +253,15 @@ ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
     final depth = classDepth(cls, t);
     final nChamps = Belt.of(t).length;
     for (var i = 0; i < t.size + nChamps; i++) {
-      final k = i / t.size; // 0=王者 … 1=いちばん下
-      var rating = tierTop(t) - (tierTop(t) - tierFloor(t)) * k + r.gauss() * 0.25 + depth;
+      // 強さの並び：王者のすぐ下に上位5人がいて、6位からははっきり弱くなる（王者は選択防衛の相手にはたいてい勝てる）
+      final gap = tierTop(t) - tierFloor(t), j = i - nChamps;
+      var rating = (j < 0
+              ? tierTop(t)
+              : j < 5
+                  ? tierTop(t) - 0.3 - j * gap * 0.05
+                  : tierTop(t) - gap * 0.45 - (j - 5) * gap * 0.08) +
+          r.gauss() * 0.2 +
+          depth;
       // 王者の幅：世界王者は弱めの王者から絶対王者まで（7%で絶対王者）
       if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : tierTop(t) + depth + 0.5 + r.gauss() * 0.5;
       // 日本のランキングには、日本王座を素通りして上へ行く器が混じる

@@ -290,12 +290,12 @@ extension Career on Game {
         break;
       }
       if (called) continue;
-      // 王者：防衛戦の話。指名試合は年に1度（1・2位と）、ほかは選択防衛（6〜15位から3人、相手を選ぶ）
+      // 王者：防衛戦の話。指名試合は70週に1度（1・2位と）、ほかは選択防衛（6〜15位から3人、相手を選ぶ）
       if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
         final t = belts.last;
         final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
-          if (week - f.lastMandatory >= 48 || f.mandMisses > 0 || r.length < 6) {
+          if (week - f.lastMandatory >= 70 || f.mandMisses > 0 || r.length < 6) {
             final i = rng.range(0, math.min(1, r.length - 1));
             _offer(f, r[i], t.titleRounds, purseFor(0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
                 fromJa: '${t.ja}のコミッションから指名試合（${i + 1}位）', fromEn: '${t.en} mandatory defense (#${i + 1})');
@@ -544,6 +544,11 @@ extension Career on Game {
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
         eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
+    // 王者の防衛戦：王者の貫禄（防衛を重ねるほど）と、国内なら判定が少し王者寄り
+    if (o.defense) {
+      b.c[0].poise = math.min(0.04, 0.02 + f.defenses * 0.004);
+      b.homeChamp = !o.away;
+    }
     if (f.lessonStyle >= 0 && f.lessonStyle == opp.style.index) b.c[0].lesson = 0.025; // 振り返った型の相手
     return b;
   }

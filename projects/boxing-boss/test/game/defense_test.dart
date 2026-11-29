@@ -45,7 +45,7 @@ void main() {
   test('指名試合は1・2位と。2度断ると王座を剥奪される', () {
     final g = Game.newGame(32);
     final f = champ(g);
-    f.lastMandatory = g.week - 60;
+    f.lastMandatory = g.week - 80;
     var d = waitDefense(g, f);
     expect(d.single.mandatory, isTrue);
     expect(d.single.rankAt, lessThanOrEqualTo(2));
