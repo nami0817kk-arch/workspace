@@ -53,7 +53,7 @@ class _RestBoxState extends State<RestBox> {
           const SizedBox(height: 10),
           Text(tr('試合の後の一言（性格と信頼で効き目が変わる）', 'A word after the fight (depends on character and trust)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
           const SizedBox(height: 6),
-          _chips<AfterWord>(AfterWord.values, null, (w) => w.label, (w) {
+          _chips<AfterWord>(ctl.game.afterWordsFor(f), null, (w) => w.label, (w) {
             final r = ctl.afterWord(f, w);
             reply = tr(r[0], r[1]);
           }),

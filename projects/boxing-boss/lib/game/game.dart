@@ -440,6 +440,13 @@ class Game {
     return true;
   }
 
+  /// 試合の後に選べる一言（勝ち・負け・引き分けで変わる）
+  List<AfterWord> afterWordsFor(Fighter f) => f.lastResult == 1
+      ? [AfterWord.praise, AfterWord.humble, AfterWord.goal]
+      : f.lastResult == -1
+          ? [AfterWord.encourage, AfterWord.scold, AfterWord.leave, AfterWord.review]
+          : [AfterWord.encourage, AfterWord.humble, AfterWord.review];
+
   /// 試合の後の一言：性格・信頼・勝ち負けで効き目が変わる。返すのは選手の様子（日本語・英語）
   List<String> afterWord(Fighter f, AfterWord w) {
     if (f.talked) return ['', ''];
@@ -482,6 +489,35 @@ class Game {
           return ['一人の時間で、$nは気持ちを整えたようだ', 'Some time alone helps $n settle'];
         }
         return ['$nは静かに帰っていった', '$n heads home quietly'];
+      case AfterWord.encourage:
+        if (f.has(Trait.coachable) || f.trust >= 60) {
+          f.moodWeeks = (f.moodWeeks / 2).ceil();
+          f.trust = (f.trust + 3).clamp(0, 100);
+          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
+        }
+        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but it still stings'];
+      case AfterWord.humble:
+        // 気を引き締めさせる：自信家には効く。素直な子は少し萎縮する
+        if (f.has(Trait.cocky)) {
+          f.moodWeeks = math.max(f.moodWeeks, 0) + 2;
+          f.trust = (f.trust + 2).clamp(0, 100);
+          return ['$nは「浮かれてました」と頭をかいた', '$n scratches his head: "I got carried away"'];
+        }
+        f.motivation = (f.motivation + 3).clamp(0, 100);
+        f.trust = (f.trust - 1).clamp(0, 100);
+        return ['$nは少し表情を引き締めた', '$n tightens up a little'];
+      case AfterWord.goal:
+        // 次の目標を話す：やる気が上がる。負けず嫌いには特に
+        f.motivation = (f.motivation + (f.has(Trait.hatesLosing) ? 12 : 8)).clamp(0, 100);
+        f.trust = (f.trust + 1).clamp(0, 100);
+        return ['$nの目が輝いた。「次はもっと上を目指します」', '$n\'s eyes light up: "Next, I want to go higher"'];
+      case AfterWord.review:
+        // 敗因を一緒に振り返る：次の試合で同じ型の相手に少し強くなる。落ち込みは少し長引く
+        f.lessonStyle = f.lastOppStyle;
+        f.trust = (f.trust + 2).clamp(0, 100);
+        if (f.moodWeeks < 0) f.moodWeeks -= 1;
+        final st = f.lastOppStyle >= 0 ? Style.values[f.lastOppStyle] : null;
+        return ['二人で試合を見返した。${st == null ? '' : '${st.ja}への戦い方が見えてきた'}', 'You went over the tape together.${st == null ? '' : ' He understands the ${st.en.toLowerCase()} better now'}'];
     }
   }
 
