@@ -50,7 +50,9 @@ class Gym {
     Map<Facility, int>? facilities,
     List<Trainer>? trainers,
     this.slots = 6,
-  })  : facilities = facilities ?? {for (final f in Facility.values) f: 0},
+    Set<int>? dorm,
+  })  : dorm = dorm ?? {},
+        facilities = facilities ?? {for (final f in Facility.values) f: 0},
         trainers = trainers ?? [];
 
   String nameJa, nameEn;
@@ -59,7 +61,9 @@ class Gym {
   double members; // 練習生（ダイエット・趣味）の人数
   final Map<Facility, int> facilities;
   final List<Trainer> trainers;
-  int slots; // 所属選手の枠（課金で12）
+  int slots; // 所属選手の枠
+  final Set<int> dorm; // 寮に入れている選手（週2万円）
+  static const dormPerWeek = 20000;
 
   String get name => tr(nameJa, nameEn);
   int level(Facility f) => facilities[f] ?? 0;
@@ -70,7 +74,7 @@ class Gym {
 
   int get feeIncome => (members.round() * feePerWeek);
   int get upkeep => rentPerWeek + facilities.values.fold(0, (a, b) => a + b) * 3000;
-  int get wages => trainers.fold(0, (a, t) => a + t.salary);
+  int get wages => trainers.fold(0, (a, t) => a + t.salary) + dorm.length * dormPerWeek;
 
   /// 練習生が落ち着く人数（評判と設備で増える）
   double get memberTarget => 24 + reputation * 0.55 + level(Facility.shower) * 6 + level(Facility.sauna) * 5 + level(Facility.weights) * 4;
@@ -79,6 +83,7 @@ class Gym {
         'nj': nameJa, 'ne': nameEn, 'money': money, 'rep': reputation, 'mem': members, 'slots': slots,
         'fac': {for (final e in facilities.entries) e.key.name: e.value},
         'tr': trainers.map((t) => t.toJson()).toList(),
+        'dorm': dorm.toList(),
       };
   factory Gym.fromJson(Map<String, dynamic> j) {
     final fac = (j['fac'] as Map?) ?? {};
@@ -91,6 +96,7 @@ class Gym {
       slots: j['slots'] ?? 6,
       facilities: {for (final f in Facility.values) f: (fac[f.name] as int?) ?? 0},
       trainers: ((j['tr'] as List?) ?? []).map((t) => Trainer.fromJson((t as Map).cast<String, dynamic>())).toList(),
+      dorm: ((j['dorm'] as List?) ?? []).cast<int>().toSet(),
     );
   }
 }

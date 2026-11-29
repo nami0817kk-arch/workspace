@@ -9,6 +9,7 @@ import 'persona.dart';
 import 'training.dart';
 import 'names.dart';
 import 'rng.dart';
+import 'scout.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -64,18 +65,6 @@ class HallEntry {
 }
 
 /// スカウトに行く先
-enum Scout {
-  school('高校の大会', 'High school tournament', 50000, '若くて伸びしろのある子', 'Young kids with upside'),
-  amateur('アマチュアの全国大会', 'National amateur championships', 180000, '今の力がある大学生', 'College boxers who can already fight'),
-  street('喧嘩の強い不良', 'Street fighters', 20000, '当たり外れが大きい', 'Hit or miss'),
-  overseas('海外の合宿', 'Overseas camp', 400000, 'まれに大物の素質', 'Rare elite talent');
-
-  const Scout(this.ja, this.en, this.cost, this.descJa, this.descEn);
-  final String ja, en, descJa, descEn;
-  final int cost;
-  String get label => tr(ja, en);
-  String get desc => tr(descJa, descEn);
-}
 
 /// 設備を1段上げる費用
 int facilityCost(int level) => const [300000, 900000, 2500000][level.clamp(0, 2)];
@@ -404,6 +393,7 @@ extension Career on Game {
     }
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
+    scoutAfterFight(f, res, o.title != null && !o.defense);
     f.potSeen = math.min(1, f.potSeen + 0.12);
     if (res == -1 && f.has(Trait.hatesLosing)) f.boostWeeks = 6;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
@@ -543,37 +533,10 @@ extension Career on Game {
     t.fighters.add(f.id);
   }
 
-  bool canScout(Scout s) => gym.money >= s.cost && week - lastScout >= 4;
-
-  /// スカウトに行く：入門希望が1〜2人見つかる
-  List<Prospect> scout(Scout s) {
-    if (!canScout(s)) return [];
-    gym.money -= s.cost;
-    lastScout = week;
-    final found = <Prospect>[];
-    final n = s == Scout.overseas ? 1 : rng.range(1, 2);
-    for (var i = 0; i < n; i++) {
-      final (age, level, talent) = switch (s) {
-        Scout.school => (rng.range(16, 18), 3.0 + rng.next() * 2, 11 + rng.next() * 6),
-        Scout.amateur => (rng.range(19, 22), 6.0 + rng.next() * 2.5, 11 + rng.next() * 5),
-        Scout.street => (rng.range(17, 24), 3.0 + rng.next() * 3, 7 + rng.next() * 11),
-        Scout.overseas => (rng.range(18, 22), 5.5 + rng.next() * 2, 15 + rng.next() * 4.5),
-      };
-      final f = Fighter.create(rng, nextId++, age: age, level: level, talent: talent);
-      if (s == Scout.street && !f.traits.contains(Trait.cocky) && rng.chance(0.5)) f.traits.add(Trait.cocky);
-      f.potSeen = s == Scout.amateur ? 0.3 : 0.15;
-      assignFace(f);
-      final p = Prospect(f, week + 3, s.ja, s.en);
-      prospects.add(p);
-      found.add(p);
-    }
-    note('${s.ja}で${found.length}人に声をかけた（${yen(s.cost)}）', 'Scouted ${found.length} at the ${s.en} (${yen(s.cost)})', good: true);
-    return found;
-  }
-
   /// 契約を切る（試合の予定も消える）
   void release(Fighter f) {
     fighters.remove(f);
+    gym.dorm.remove(f.id);
     fixtures.removeWhere((o) => o.fighterId == f.id);
     offers.removeWhere((o) => o.fighterId == f.id);
     for (final t in gym.trainers) {

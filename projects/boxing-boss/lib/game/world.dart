@@ -51,10 +51,13 @@ class Npc {
   int age, wins, losses, kos;
   int rival; // 宿敵のジムの番号（-1 はなし）
   double? pts; // ランキングの点（null は強さと同じ）
+  PersonName? fixedName; // 決まった名前（宿敵に取られた子）
+  int? fixedFace;
 
   double get points => pts ?? rating;
 
   PersonName get name {
+    if (fixedName != null) return fixedName!;
     final r = Rng(seed ^ 0x5bd1e995);
     if (region == 'jp') return PersonName.random(r);
     final g = r.pick(_foreign[region]!), f = r.pick(_foreign['${region}Fam']!);
@@ -72,6 +75,7 @@ class Npc {
   String get record => tr('$wins勝$losses敗（$kos KO）', '$wins-$losses ($kos KO)');
 
   int get face {
+    if (fixedFace != null) return fixedFace!;
     final pool = [for (var i = 0; i < faceArts.length; i++) if (faceArts[i].region == region) i];
     if (pool.isEmpty) return -1;
     return pool[seed % pool.length];
@@ -107,10 +111,13 @@ class Npc {
     return Fighter.fromJson(j);
   }
 
-  Map<String, dynamic> toJson() => {'id': id, 's': seed, 'c': cls, 'r': region, 'ra': rating, 'a': age, 'w': wins, 'l': losses, 'k': kos, 'rv': rival, if (pts != null) 'p': pts};
+  Map<String, dynamic> toJson() => {'id': id, 's': seed, 'c': cls, 'r': region, 'ra': rating, 'a': age, 'w': wins, 'l': losses, 'k': kos, 'rv': rival, if (pts != null) 'p': pts,
+        if (fixedName != null) 'fn': fixedName!.toJson(), if (fixedFace != null) 'ff': fixedFace};
   factory Npc.fromJson(Map<String, dynamic> j) => Npc(
         id: j['id'] ?? 0, seed: j['s'] ?? 1, cls: j['c'] ?? 8, region: j['r'] ?? 'jp', rating: ((j['ra'] as num?) ?? 8).toDouble(), age: j['a'] ?? 25,
-        wins: j['w'] ?? 0, losses: j['l'] ?? 0, kos: j['k'] ?? 0, rival: j['rv'] ?? -1, pts: (j['p'] as num?)?.toDouble());
+        wins: j['w'] ?? 0, losses: j['l'] ?? 0, kos: j['k'] ?? 0, rival: j['rv'] ?? -1, pts: (j['p'] as num?)?.toDouble())
+      ..fixedName = j['fn'] == null ? null : PersonName.fromJson((j['fn'] as Map).cast<String, dynamic>())
+      ..fixedFace = j['ff'];
 
   static Npc make(Rng r, int id, int cls, String region, double rating, {bool journeyman = false}) {
     final age = journeyman ? r.range(18, 30) : r.range(21, 33);

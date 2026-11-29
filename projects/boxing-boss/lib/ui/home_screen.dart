@@ -10,6 +10,7 @@ import 'face.dart';
 import 'bout_screen.dart';
 import 'fighter_screen.dart';
 import 'fights_screen.dart';
+import 'scout_screen.dart';
 import 'theme.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
@@ -135,6 +136,8 @@ class _TodoCard extends StatelessWidget {
       TodoKind.doctor => Icons.local_hospital,
       TodoKind.proposal => Icons.lightbulb_outline,
       TodoKind.camp => Icons.terrain,
+      TodoKind.leave => Icons.logout,
+      TodoKind.candidate => Icons.person_search,
     };
     final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
     return Container(
@@ -145,7 +148,33 @@ class _TodoCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: Border(left: BorderSide(color: color, width: 3)),
       ),
-      child: todo.proposal != null
+      child: todo.leave != null
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(icon, size: 20, color: C.red),
+                const SizedBox(width: 10),
+                Expanded(child: Text(todo.text, style: ts(13, h: 1.45))),
+              ]),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                FilledButton(
+                  onPressed: () => ctl.keep(todo.leave!),
+                  style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 40)),
+                  child: Text(tr('話して引き留める', 'Talk him round'), style: ts(12, w: FontWeight.w700)),
+                ),
+                OutlinedButton(
+                  onPressed: ctl.game.gym.money >= (todo.leave!.poach ? todo.leave!.fee ~/ 10 : 1000000) ? () => ctl.keep(todo.leave!, pay: true) : null,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+                  child: Text(tr('${yen(todo.leave!.poach ? todo.leave!.fee ~/ 10 : 1000000)}積んで引き留める', 'Pay ${yen(todo.leave!.poach ? todo.leave!.fee ~/ 10 : 1000000)} to keep him'), style: ts(12, w: FontWeight.w700)),
+                ),
+                OutlinedButton(
+                  onPressed: () => ctl.letGo(todo.leave!),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
+                  child: Text(tr('送り出す（${yen(todo.leave!.fee)}）', 'Let him go (${yen(todo.leave!.fee)})'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+                ),
+              ]),
+            ])
+          : todo.proposal != null
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Icon(icon, size: 20, color: C.gold),
@@ -173,7 +202,7 @@ class _TodoCard extends StatelessWidget {
             ])
           : p == null
           ? InkWell(
-              onTap: todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
+              onTap: todo.kind == TodoKind.candidate ? () => openScout(context, ctl) : todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
               child: Row(children: [
                 Icon(icon, size: 20, color: color),
                 const SizedBox(width: 10),
@@ -203,7 +232,7 @@ class _TodoCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text('「${p.from}」', style: ts(12, c: C.sub, h: 1.4)),
               const SizedBox(height: 4),
-              Text('${tr('伸びしろ', 'Potential')} ${p.fighter.potentialText}　${tr('性格', 'Trait')} ${p.fighter.traits.map((t) => t.label).join('・')}', style: ts(12, c: C.sub)),
+              Text('${tr('伸びしろ', 'Potential')} ${p.fighter.potentialText}　${tr('型', 'Style')} ${p.fighter.style.label}', style: ts(12, c: C.sub)),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(

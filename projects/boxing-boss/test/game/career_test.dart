@@ -5,6 +5,7 @@ import 'package:boxing_boss/game/career.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/game.dart';
 import 'package:boxing_boss/game/rng.dart';
+import 'package:boxing_boss/game/scout.dart';
 import 'package:boxing_boss/game/training.dart';
 import 'package:boxing_boss/game/world.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +20,22 @@ void autoplay(Game g, int weeks, {bool scout = true}) {
     for (final p in [...g.prospects]) {
       if (!g.slotsFull && p.fighter.potential > 11) g.acceptProspect(p);
     }
-    if (scout && g.fighters.length < 4 && g.gym.money > 1500000 && g.canScout(Scout.amateur)) g.scout(Scout.amateur);
+    // スカウト：選手が少なければ大会を見に行き、伸びそうな子に通って口説く
+    if (scout && g.fighters.length < 4 && g.gym.money > 1500000 && g.canVisit(Place.college) && g.scoutState.candidates.length < 3) g.visitPlace(Place.college);
+    for (final c in [...g.scoutState.candidates]) {
+      if (g.slotsFull || g.visitsLeft <= 0) break;
+      if (c.f.potential < 12.5 && !c.bullied) continue;
+      if (c.watched == 0) {
+        g.watch(c);
+        continue;
+      }
+      final line = g.linesFor(c).firstWhere((l) => l.wish == c.wish);
+      g.persuade(c, line, Terms(bonus: g.gym.money > 3000000 ? 300000 : 0, coach: true));
+    }
+    // 移籍の話：話して引き留める
+    for (final l in [...g.scoutState.leaves]) {
+      g.keep(l, pay: g.gym.money > 20000000);
+    }
     for (final f in [...g.fighters]) {
       // 献立：疲れていれば休みを増やし、普段は満遍なく（週ごとに攻めと守りを入れ替える）
       const a = [Train.mitt, Train.spar, Train.road, Train.defense, Train.weights, Train.rest];
@@ -110,7 +126,7 @@ void main() {
     final g = Game.newGame(4);
     g.gym.money = 5000000;
     expect(g.upgrade(g.gym.facilities.keys.first), isTrue);
-    final found = g.scout(Scout.school);
+    final found = g.visitPlace(Place.school);
     expect(found, isNotEmpty);
     final vet = g.fighters.firstWhere((f) => f.license == License.b);
     vet.pts = 9.5;
