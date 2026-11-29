@@ -43,11 +43,41 @@ Future<void> openBout(BuildContext context, GameController ctl, Offer o) async {
   );
   if (watch == null || !context.mounted) return;
   if (!watch) {
-    final r = ctl.autoBout(o);
+    // 結果だけ：山場（ダウン・深い傷・終盤の接戦）が来たら、リングに向かうか聞く
+    final b = ctl.game.makeBout(o, coachAbsent: true);
+    while (b.runUntilDrama()) {
+      if (!context.mounted) return;
+      final go = await _askRing(context, b);
+      if (go == true && context.mounted) {
+        b.coachAbsent = false;
+        await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => BoutScreen(ctl: ctl, offer: o, existing: b)));
+        return;
+      }
+    }
+    if (!b.over) b.runToEnd();
+    final r = ctl.finishBout(o, b);
     if (context.mounted) showResult(context, r);
     return;
   }
   await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => BoutScreen(ctl: ctl, offer: o)));
+}
+
+/// 山場：「リングに向かいますか？」
+Future<bool?> _askRing(BuildContext context, Bout b) {
+  final recent = b.calls.reversed.where((c) => c.big).take(2).toList().reversed.map((c) => c.text).join('\n');
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: C.surface,
+      title: Text(tr('第${b.round}ラウンド。試合が動いた', 'Round ${b.round}. Something is happening'), style: ts(17, w: FontWeight.w700)),
+      content: Text('$recent\n\n${tr('リングに向かいますか？', 'Head to the ring?')}', style: ts(14, h: 1.6)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('結果を待つ', 'Wait for the result'), style: ts(14, c: C.sub))),
+        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('リングに向かう', 'Go to the ring'), style: ts(14, w: FontWeight.w700, c: C.red))),
+      ],
+    ),
+  );
 }
 
 void showResult(BuildContext context, FightRec r) {
@@ -67,21 +97,39 @@ void showResult(BuildContext context, FightRec r) {
 }
 
 class BoutScreen extends StatefulWidget {
-  const BoutScreen({super.key, required this.ctl, required this.offer});
+  const BoutScreen({super.key, required this.ctl, required this.offer, this.existing});
   final GameController ctl;
   final Offer offer;
+  final Bout? existing; // 途中から入るときの試合
   @override
   State<BoutScreen> createState() => _BoutScreenState();
 }
 
 class _BoutScreenState extends State<BoutScreen> {
-  late final Bout bout = widget.ctl.game.makeBout(widget.offer);
+  late final Bout bout = widget.existing ?? widget.ctl.game.makeBout(widget.offer);
   Timer? timer;
   int speed = 2; // 1秒に何場面（×1 で1ラウンド約30秒）
   bool started = false, corner = false;
   Tactic tactic = Tactic.jab;
   Target target = Target.mix;
   final Set<Care> care = {};
+  Word? word;
+
+  @override
+  void initState() {
+    super.initState();
+    // 途中から入ったとき：合間ならそのまま指示、ラウンド中なら続きから
+    if (widget.existing != null) {
+      started = true;
+      tactic = bout.c[0].tactic;
+      target = bout.c[0].target;
+      if (bout.betweenRounds) {
+        corner = true;
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+      }
+    }
+  }
   FightRec? done;
   final scroll = ScrollController();
 
@@ -110,6 +158,7 @@ class _BoutScreenState extends State<BoutScreen> {
       tactic = bout.c[0].tactic;
       target = bout.c[0].target;
       care.clear();
+      word = null;
     }
     if (bout.over) {
       timer?.cancel();
@@ -135,7 +184,7 @@ class _BoutScreenState extends State<BoutScreen> {
   }
 
   void _nextRound() {
-    bout.setCorner(tactic, target, care.toList());
+    bout.setCorner(tactic, target, care.toList(), word: word);
     corner = false;
     _run();
     setState(() {});
@@ -143,7 +192,6 @@ class _BoutScreenState extends State<BoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final me = bout.c[0];
     return PopScope(
       canPop: !started || done != null,
       child: Scaffold(
@@ -165,7 +213,7 @@ class _BoutScreenState extends State<BoutScreen> {
         body: SafeArea(
           child: Column(children: [
             _Tape(bout: bout, offer: widget.offer),
-            if (started) _MyBars(c: me),
+            if (started) _MySigns(bout: bout),
             Expanded(
               child: !started
                   ? _PreFight(bout: bout, tactic: tactic, target: target, onTactic: (t) => setState(() => tactic = t), onTarget: (t) => setState(() => target = t))
@@ -208,6 +256,8 @@ class _BoutScreenState extends State<BoutScreen> {
                 tactic: tactic,
                 target: target,
                 care: care,
+                word: word,
+                onWord: (w) => setState(() => word = word == w ? null : w),
                 onTactic: (t) => setState(() => tactic = t),
                 onTarget: (t) => setState(() => target = t),
                 onCare: (k) => setState(() {
@@ -292,30 +342,20 @@ class _Tape extends StatelessWidget {
 
 String rivalsName(int i) => const ['黒崎ボクシングジム', 'サンライズ・プロモーション', 'アイアン・クラウン'][i.clamp(0, 2)];
 
-/// 自分の選手は数字で（体力・スタミナ・ボディ・傷）
-class _MyBars extends StatelessWidget {
-  const _MyBars({required this.c});
-  final Corner c;
+/// 自分の選手の様子（数字は出さず、見て分かることだけ）
+class _MySigns extends StatelessWidget {
+  const _MySigns({required this.bout});
+  final Bout bout;
   @override
   Widget build(BuildContext context) {
-    Widget bar(String l, double v, Color col) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l, style: ts(10, c: C.faint)),
-              const SizedBox(height: 2),
-              Meter(value: v, color: col, height: 6),
-            ]),
-          ),
-        );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-      child: Row(children: [
-        bar(tr('体力', 'Health'), c.hp / 100, c.hp < 30 ? C.red : C.good),
-        bar(tr('スタミナ', 'Stamina'), c.st / 100, C.gold),
-        bar(tr('ボディ', 'Body'), 1 - c.body / 100, const Color(0xFF6FA8DC)),
-        bar(tr('傷', 'Cut'), c.cut / 3, C.red),
-      ]),
+    final me = bout.c[0];
+    final bad = me.hp < 50 || me.st < 40 || me.cut > 0;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8)),
+      child: Text('${me.f.shortName}：${bout.mySigns().join('・')}', style: ts(12, w: FontWeight.w700, c: bad ? C.warn : C.good, h: 1.4)),
     );
   }
 }
@@ -374,11 +414,13 @@ class _Choices<T> extends StatelessWidget {
 }
 
 class _CornerPanel extends StatelessWidget {
-  const _CornerPanel({required this.bout, required this.tactic, required this.target, required this.care, required this.onTactic, required this.onTarget, required this.onCare, required this.onGo, required this.onTowel});
+  const _CornerPanel({required this.bout, required this.tactic, required this.target, required this.care, required this.word, required this.onWord, required this.onTactic, required this.onTarget, required this.onCare, required this.onGo, required this.onTowel});
   final Bout bout;
   final Tactic tactic;
   final Target target;
   final Set<Care> care;
+  final Word? word;
+  final void Function(Word) onWord;
   final void Function(Tactic) onTactic;
   final void Function(Target) onTarget;
   final void Function(Care) onCare;
@@ -392,7 +434,8 @@ class _CornerPanel extends StatelessWidget {
       child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 10, 16, 12), children: [
         Text(tr('インターバル（第${bout.round - 1}R終了）', 'Between rounds (after R${bout.round - 1})'), style: ts(15, w: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text('${tr('採点（ジャッジ3人）', 'Scorecards')}　${[for (var j = 0; j < 3; j++) '${bout.c[0].judge[j]}-${bout.c[1].judge[j]}'].join(' / ')}', style: ts(12, c: C.sub)),
+        Text(bout.scoreRead(), style: ts(13, w: FontWeight.w700, c: C.gold)),
+        Text('${bout.c[0].f.shortName}：${bout.mySigns().join('・')}', style: ts(12, c: C.text, h: 1.4)),
         if (signs.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(tr('相手の様子：', 'Opponent: ') + signs.join('・'), style: ts(13, c: const Color(0xFFE59A93), h: 1.4)),
@@ -407,6 +450,10 @@ class _CornerPanel extends StatelessWidget {
         Text(tr('手当て（2つまで）', 'Corner work (up to 2)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
         const SizedBox(height: 4),
         _Choices<Care>(items: Care.values, selected: null, multi: care, label: (k) => k.label, onPick: onCare),
+        const SizedBox(height: 6),
+        Text(tr('かける言葉（性格と信頼で効き目が変わる）', 'What to tell him (depends on his character and trust)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+        const SizedBox(height: 4),
+        _Choices<Word>(items: Word.values, selected: word, label: (w) => w.label, onPick: onWord),
         const SizedBox(height: 10),
         Row(children: [
           OutlinedButton(

@@ -335,7 +335,8 @@ extension Career on Game {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
     final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: bg == Background.exTrainer ? 0.15 : 0,
-        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away);
+        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
+        eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
     return b;
   }
