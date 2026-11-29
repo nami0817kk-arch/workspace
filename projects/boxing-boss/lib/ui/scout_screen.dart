@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../game/fighter.dart';
 import '../game/gym.dart';
 import '../game/stats.dart';
 import '../game/game.dart';
@@ -82,7 +83,9 @@ class ProspectCard extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         Text('「${p.from}」', style: ts(12, c: C.sub, h: 1.4)),
-        Text('${tr('伸びしろ', 'Potential')} ${f.potentialText}　${tr('型', 'Style')} ${f.style.label}', style: ts(12, c: C.sub)),
+        Text('${tr('型', 'Style')} ${f.style.label}', style: ts(12, c: C.sub)),
+        const SizedBox(height: 6),
+        ScoutRead(ctl: ctl, f: f),
         const SizedBox(height: 10),
         Row(children: [
           Expanded(
@@ -142,7 +145,7 @@ class _CandidateCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10), border: c.bullied ? Border.all(color: C.gold) : null),
+      decoration: cardDeco(border: c.elite ? C.gold : c.bullied ? C.gold : C.goldEdge),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Face(seed: f.faceSeed, art: f.face, size: 52),
@@ -162,7 +165,11 @@ class _CandidateCard extends StatelessWidget {
           ]),
         ]),
         const SizedBox(height: 8),
+        ScoutRead(ctl: ctl, f: f, elite: c.elite),
+        const SizedBox(height: 8),
         Wrap(spacing: 6, runSpacing: 4, children: [
+          if (c.elite) Chip2(tr('アマのトップ・即戦力', 'Elite amateur'), color: C.gold, fg: const Color(0xFF241A06)),
+          if (c.elite) Chip2(tr('契約金${yen(c.minBonus)}以上', 'Bonus ${yen(c.minBonus)}+'), color: C.redDeep),
           Chip2(tr('望み：${c.wishKnown ? c.wish.ja : '？'}', 'Wants: ${c.wishKnown ? c.wish.en : '?'}')),
           Chip2(tr('気持ち ${c.interest.round()}', 'Interest ${c.interest.round()}')),
           Chip2(tr('伸びる時期：${f.growthText}', 'Bloomer: ${f.growthText}')),
@@ -286,4 +293,77 @@ class _PitchState extends State<_Pitch> {
       ),
     );
   }
+}
+
+/// 候補の見立て：担当トレーナーの一言・伸びしろの棒（日本・東洋・世界の目安の線）・得意と苦手・ジムの中での位置
+class ScoutRead extends StatelessWidget {
+  const ScoutRead({super.key, required this.ctl, required this.f, this.elite = false});
+  final GameController ctl;
+  final Fighter f;
+  final bool elite;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final read = g.scoutRead(f, elite: elite);
+    final sorted = [...Stat.values]..sort((a, b) => f.stats[b]!.compareTo(f.stats[a]!));
+    final good = sorted.take(2).map((s) => s.label(f.stance)).join('・'), bad = sorted.reversed.take(2).map((s) => s.label(f.stance)).join('・');
+    final mine = [for (final x in g.fighters) x.overall]..sort((a, b) => b.compareTo(a));
+    final place = mine.isEmpty
+        ? ''
+        : f.overall > mine.first
+            ? tr('今のジムの一番手より上', 'Better than anyone in your gym')
+            : tr('今のジムで${mine.where((v) => v > f.overall).length + 1}番目くらい', 'Would be #${mine.where((v) => v > f.overall).length + 1} in your gym');
+    // 伸びしろの幅（見えている分だけ）
+    double? lo, hi;
+    if (f.potSeen >= 0.15) {
+      final half = ((1 - f.potSeen) * 6).clamp(0.5, 6.0);
+      lo = (f.potential - half).clamp(1.0, 20.0);
+      hi = (f.potential + half).clamp(1.0, 20.0);
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.record_voice_over_outlined, size: 15, color: C.gold),
+        const SizedBox(width: 6),
+        Expanded(child: Text(tr('見立て「${read[0]}」', 'Coach: "${read[1]}"'), style: ts(12, w: FontWeight.w700, c: C.gold, h: 1.4))),
+      ]),
+      const SizedBox(height: 6),
+      _PotBar(now: f.overall, lo: lo, hi: hi),
+      const SizedBox(height: 4),
+      Text(tr('得意：$good　苦手：$bad', 'Strong: $good · Weak: $bad'), style: ts(11, c: C.sub, h: 1.4)),
+      if (place.isNotEmpty) Text(place, style: ts(11, c: f.overall > (mine.isEmpty ? 99 : mine.first) ? C.good : C.faint)),
+    ]);
+  }
+}
+
+/// 1〜20 の棒：今の力の点、伸びしろの幅、日本（12.5）・東洋（14）・世界（16）の目安の線
+class _PotBar extends StatelessWidget {
+  const _PotBar({required this.now, this.lo, this.hi});
+  final double now;
+  final double? lo, hi;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (_, box) {
+        final w = box.maxWidth;
+        double x(double v) => ((v - 4) / 14).clamp(0.0, 1.0) * w; // 4〜18 を描く
+        Widget mark(double v, String l) => Positioned(
+              left: x(v) - 14,
+              top: 0,
+              width: 28,
+              child: Column(children: [
+                Text(l, style: ts(9, c: C.faint)),
+                Container(width: 1, height: 14, color: C.faint),
+              ]),
+            );
+        return SizedBox(
+          height: 30,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned(left: 0, right: 0, top: 18, height: 6, child: Container(decoration: BoxDecoration(color: C.line, borderRadius: BorderRadius.circular(3)))),
+            if (lo != null && hi != null)
+              Positioned(left: x(lo!), width: (x(hi!) - x(lo!)).clamp(4.0, w), top: 18, height: 6, child: Container(decoration: BoxDecoration(color: C.gold.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(3)))),
+            mark(12.5, tr('日本', 'NAT')),
+            mark(14, tr('東洋', 'REG')),
+            mark(16, tr('世界', 'WORLD')),
+            Positioned(left: x(now) - 5, top: 16, width: 10, height: 10, child: Container(decoration: BoxDecoration(color: C.red, shape: BoxShape.circle, border: Border.all(color: C.text, width: 1.5)))),
+          ]),
+        );
+      });
 }
