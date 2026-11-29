@@ -10,6 +10,7 @@ import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import '../game/legacy.dart';
 import '../game/persona.dart';
 import '../game/promo.dart';
 import '../game/scout.dart';
@@ -179,6 +180,29 @@ class GameController extends ChangeNotifier {
     final s = game.planShow(v, tv, card);
     _changed();
     return s;
+  }
+
+  /// 選手の画面を開いた（最初の導き）
+  void openedFighter() {
+    if (game.legacy.guide != 0) return;
+    game.guideCheck(opened: 'fighter');
+    _changed();
+  }
+
+  void skipGuide() {
+    game.skipGuide();
+    _changed();
+  }
+
+  void seeHint(String key) {
+    if (game.hintSeen(key)) return;
+    game.seeHint(key);
+    _changed();
+  }
+
+  void retireBoss() {
+    game.retireBoss();
+    _changed();
   }
 
   bool move() {

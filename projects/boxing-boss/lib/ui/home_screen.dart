@@ -5,6 +5,7 @@ import '../game/career.dart';
 import '../game/game.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
+import '../game/legacy.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
@@ -29,6 +30,7 @@ class HomeScreen extends StatelessWidget {
       Expanded(
         child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
           _Header(ctl: ctl),
+          if (g.guideText != null) _Guide(ctl: ctl),
           SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
           if (todos.isEmpty)
             Padding(
@@ -405,5 +407,29 @@ class _Crisis extends StatelessWidget {
         ),
       ],
     ]);
+  }
+}
+
+/// 最初の導き（トレーナーが隣について1つずつ教える）
+class _Guide extends StatelessWidget {
+  const _Guide({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: const Color(0xFF2A2412), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.record_voice_over, color: C.gold, size: 18),
+          const SizedBox(width: 6),
+          Expanded(child: Text('${g.guideName}（${g.legacy.guide + 1}/${guideSteps.length}）', style: ts(12, w: FontWeight.w700, c: C.gold))),
+          TextButton(onPressed: ctl.skipGuide, child: Text(tr('もう大丈夫', 'Got it'), style: ts(12, c: C.faint))),
+        ]),
+        Text('「${g.guideText}」', style: ts(13, h: 1.5)),
+      ]),
+    );
   }
 }

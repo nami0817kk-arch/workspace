@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/gym.dart';
 import '../game/lang.dart';
+import '../game/legacy.dart';
 import '../game/scout.dart';
 import '../game/world.dart';
 import 'controller.dart';
@@ -26,6 +27,7 @@ class ScoutScreen extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(backgroundColor: C.bg, title: Text(tr('スカウト', 'Scouting'), style: ts(17, w: FontWeight.w700))),
             body: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+              FirstHint(seen: g.hintSeen('scout'), onClose: () => ctl.seeHint('scout'), text: tr('行き先を見に行き、気になる子に通うと望みや性格が見えてくる。望みに刺さる言葉で口説こう。', 'Watch a venue, then visit the kids you like to learn what they want. Pitch to what they want.')),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Text(tr('今週あと$left回動ける（見に行く・通う・口説く）。所持金 ${yen(g.gym.money)}', '$left actions left this week (watch, visit, pitch). Cash ${yen(g.gym.money)}'),

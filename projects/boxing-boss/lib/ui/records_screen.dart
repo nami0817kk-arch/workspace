@@ -4,6 +4,7 @@ import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import '../game/legacy.dart';
 import '../game/stats.dart';
 import '../game/world.dart';
 import 'controller.dart';
@@ -32,6 +33,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final titles = g.history.where((h) => h.result == 1 && h.title != null).length;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 4), child: Text(tr('記録', 'Records'), style: ts(24, w: FontWeight.w700))),
+      FirstHint(seen: g.hintSeen('records'), onClose: () => widget.ctl.seeHint('records'), text: tr('ランキングと王者、殿堂、年表、宿敵のジムを見る。世界は4団体それぞれに王者がいる。', 'Rankings, champions, Hall of Fame, timeline and rival gyms. The world has four sanctioning bodies.')),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(children: [
@@ -82,6 +84,32 @@ class _RecordsScreenState extends State<RecordsScreen> {
           title: Text(h.name, style: ts(14, w: FontWeight.w700)),
           subtitle: Text('${weightClasses[h.cls].label}・${h.record}${h.belts.isEmpty ? '' : '・${h.belts.map((b) => Belt.fromKey(b).label).join('・')}${tr('王座', ' titles')}'}', style: ts(12, c: C.sub)),
         ),
+      SectionTitle(tr('会長', 'The boss'), trailing: Text(tr('${g.legacy.gen}代目', 'Generation ${g.legacy.gen}'), style: ts(11, c: C.faint))),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${g.bossName}（${tr('${g.legacy.bossAge}歳', 'age ${g.legacy.bossAge}')}・${g.bg.label}・${tr('腕', 'skill')} ${g.legacy.level}/10）', style: ts(14, w: FontWeight.w700)),
+          if (g.legacy.pastBosses.isNotEmpty)
+            Text(tr('歴代：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}'), style: ts(12, c: C.sub)),
+        ]),
+      ),
+      SectionTitle(tr('年表', 'Timeline')),
+      for (final e in g.legacy.timeline.reversed.take(30))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 64, child: Text(tr('${2027 + (e.week + 13) ~/ 52}年', '${2027 + (e.week + 13) ~/ 52}'), style: ts(12, c: C.faint))),
+            Expanded(child: Text(e.text, style: ts(13, h: 1.4))),
+          ]),
+        ),
+      if (g.legacy.feuds.isNotEmpty) ...[
+        SectionTitle(tr('因縁', 'Grudges')),
+        for (final fd in g.legacy.feuds)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+            child: Text(tr('${g.fighter(fd.fighterId)?.shortName ?? ''} と ${fd.npc.fullName}（${rivals[fd.rival].nameJa}）', '${g.fighter(fd.fighterId)?.shortName ?? ''} vs ${fd.npc.fullName} (${rivals[fd.rival].nameEn})'), style: ts(13, c: C.red)),
+          ),
+      ],
       SectionTitle(tr('宿敵のジム', 'Rival gyms')),
       for (final r in rivals)
         Padding(
