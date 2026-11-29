@@ -650,6 +650,7 @@ class _BoutScreenState extends State<BoutScreen> {
       ],
       const SizedBox(height: 10),
       _info(tr('ジムの取り分', 'Gym share'), yen((widget.offer.purse * gymCut * (bout.missedWeight ? 0.8 : 1)).round()), C.text),
+      if (widget.offer.show == 0) _info(tr('チケット', 'Tickets'), tr('${yen(widget.ctl.game.lastTickets)}（人気 ${me.fans.round()}）', '${yen(widget.ctl.game.lastTickets)} (popularity ${me.fans.round()})'), C.gold),
       for (final m in moves) _info(tr('ランキング', 'Rankings'), m, C.text),
       _info(tr('戦績', 'Record'), me.record, C.text),
       const SizedBox(height: 8),

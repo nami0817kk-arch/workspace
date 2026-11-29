@@ -211,6 +211,7 @@ class _Condition extends StatelessWidget {
         row(tr('会長への信頼', 'Trust in you'), f.trust / 100, C.gold, f.trust.round().toString()),
         row(tr('やる気', 'Motivation'), f.motivation / 100, f.motivation < 30 ? C.red : const Color(0xFF6FA8DC), f.motivation.round().toString()),
         row(tr('打たれた蓄積', 'Career damage'), f.wear / 100, const Color(0xFF8C6B6B), f.wear.toStringAsFixed(0)),
+        row(tr('人気', 'Popularity'), f.fans / 100, C.gold, f.fans.round().toString()),
         if (f.mentor >= 0 && g.fighter(f.mentor) != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -703,6 +704,7 @@ class _Standing extends StatelessWidget {
         if (belts.isEmpty && ranks.isEmpty) Chip2(tr('ランキング外', 'Unranked')),
         for (final r in ranks) Chip2(r, color: C.redDeep),
         if (next.isNotEmpty) Chip2(next),
+        if (g.winsToRanking(f) != null && f.licensed) Chip2(tr('日本ランキングまであと約${g.winsToRanking(f)}勝', '~${g.winsToRanking(f)} wins to the national rankings'), color: C.surface2, fg: C.gold),
         if (f.resting) Chip2(tr('休養中（あと${f.restWeeks}週）', 'Resting (${f.restWeeks} wk)'), color: C.surface2, fg: C.good),
       ]),
     );
@@ -864,11 +866,26 @@ class _FightPlan extends StatelessWidget {
       if (f.seekWeek >= 0)
         Text(tr('探してもらっている（1〜2週で話が来る）', 'Promoters are looking (1–2 weeks)'), style: ts(13, w: FontWeight.w700, c: C.good))
       else
-        OutlinedButton(
-          onPressed: () => ctl.seekFight(f),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
-          child: Text(tr('試合を探す', 'Find him a fight'), style: ts(13, w: FontWeight.w700)),
-        ),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => ctl.seekFight(f, kind: 1),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.gold), padding: const EdgeInsets.symmetric(horizontal: 6)),
+              child: Text(tr('ランキング戦を探す', 'Find a ranked bout'), style: ts(12, w: FontWeight.w700, c: C.gold), textAlign: TextAlign.center),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => ctl.seekFight(f, kind: 2),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 6)),
+              child: Text(tr('調整試合を探す', 'Find a tune-up'), style: ts(12, w: FontWeight.w700), textAlign: TextAlign.center),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Text(tr('ランキング戦はランキング入りの相手（勝てば大きく上がるが強い）。調整試合は名前のない相手（勝ちやすいが上がりは小さい）', 'Ranked bouts are against ranked fighters (big jump if he wins, but tougher). Tune-ups are against unranked opponents (easier, smaller step)'),
+            style: ts(11, c: C.faint, h: 1.45)),
     ]);
   }
 }

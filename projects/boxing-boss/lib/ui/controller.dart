@@ -250,8 +250,8 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
-  void seekFight(Fighter f) {
-    game.seekFight(f);
+  void seekFight(Fighter f, {int kind = 0}) {
+    game.seekFight(f, kind: kind);
     _changed();
   }
 
