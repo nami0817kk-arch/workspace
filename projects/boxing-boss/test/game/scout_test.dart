@@ -43,8 +43,12 @@ void main() {
         final lines = g.linesFor(c);
         expect(lines.where((l) => l.wish == c.wish), hasLength(1));
         final line = lines.firstWhere((l) => good ? l.wish == c.wish : l.wish != c.wish && l.wish != null, orElse: () => lines.firstWhere((l) => l.wish != c.wish));
-        if (g.persuade(c, line, const Terms(bonus: 300000))) {
-          good ? hit++ : miss++;
+        for (var k = 0; k < 3; k++) {
+          g.scoutState.visits = 2;
+          if (g.persuade(c, line, const Terms(bonus: 300000))) {
+            good ? hit++ : miss++;
+            break;
+          }
         }
       }
     }

@@ -416,6 +416,12 @@ class Fighter {
 
   double get potential => ceil.values.reduce((a, b) => a + b) / ceil.length;
 
+  /// 素質のレア度（★1〜★5）。★5は世界も狙える器
+  int get stars {
+    final p = potential;
+    return p >= 15.8 ? 5 : p >= 14.3 ? 4 : p >= 12.8 ? 3 : p >= 11.3 ? 2 : 1;
+  }
+
   /// 伸びしろの見え方：「？？？」→ 幅 → ほぼ1つの値
   String get potentialText {
     if (potSeen < 0.15) return '？？？';
