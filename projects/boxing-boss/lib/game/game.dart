@@ -492,11 +492,78 @@ class Game {
     if (day < 0 || day >= 6) return;
     f.menu[day] = t;
     f.plan = TrainPlan.manual; // 手で直したら、自分で組む献立になる
+    if (f.delegated) f.ownBits |= Fighter.ownMenu;
+  }
+
+  /// 育成を担当トレーナーに任せる（入れ直すと、会長が手で決めた項目もトレーナーに戻す）
+  void setDelegated(Fighter f, bool on) {
+    f.delegated = on;
+    f.ownBits = 0;
+    if (on) {
+      _coachWeek(f, note);
+      if (f.plan == TrainPlan.manual) setPlan(f, TrainPlan.balance, byCoach: true);
+    }
+  }
+
+  /// 任せているトレーナーが決める：方針・技・型・減量・合宿（会長が手で決めた項目は触らない）
+  void _coachWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    final t = trainerOf(f);
+    if (!f.delegated || t == null || f.sidelined || f.resting) return;
+    final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
+    final next = nextFixture(f);
+    // 方針：試合が近ければバランス、ふだんは伸びしろの大きいまとまり
+    if (!f.owns(Fighter.ownMenu)) {
+      double roomOf(StatGroup g) {
+        final l = [for (final s in Stat.values) if (s.group == g) f.ceil[s]! - f.stats[s]!];
+        return l.reduce((a, b) => a + b) / l.length + (g == t.focus ? 0.4 : 0);
+      }
+
+      final best = [StatGroup.attack, StatGroup.defense, StatGroup.body].reduce((a, b) => roomOf(a) >= roomOf(b) ? a : b);
+      final p = next != null && next.week - week <= 6
+          ? TrainPlan.balance
+          : switch (best) { StatGroup.attack => TrainPlan.attack, StatGroup.defense => TrainPlan.defense, StatGroup.body => TrainPlan.body, _ => TrainPlan.balance };
+      if (p != f.plan) {
+        f.plan = p;
+        f.menu.setAll(0, autoMenu(f));
+      }
+    }
+    // 技：枠が空いていれば、教えられる技か、型に合う技
+    if (!f.owns(Fighter.ownTech) && f.learning == null) {
+      final can = [for (final x in Tech.values) if (f.canLearn(x)) x];
+      if (can.isNotEmpty) {
+        can.sort((a, b) => ((t.teaches.contains(b) ? 2 : 0) + (b.styles.contains(f.style) ? 1 : 0)).compareTo((t.teaches.contains(a) ? 2 : 0) + (a.styles.contains(f.style) ? 1 : 0)));
+        final x = can.first;
+        f.learning = x;
+        f.techProgress = 0;
+        add('担当の$whoが、${f.shortName}に「${x.ja}」を教え始めた', 'Coach $whoEn started teaching ${f.shortName} the ${x.en}');
+      }
+    }
+    // 型：若いうちに、生まれつきの向きへ寄せる
+    if (!f.owns(Fighter.ownAim) && f.aimStyle == null && f.age <= 24 && f.style != f.natStyle && f.canAim(f.natStyle)) {
+      f.aimStyle = f.natStyle;
+      f.styleProgress = 0;
+      add('担当の$whoが、${f.shortName}を${f.natStyle.ja}に寄せ始めた', 'Coach $whoEn is moving ${f.shortName} toward a ${f.natStyle.en.toLowerCase()}');
+    }
+    // 減量：苦手な子・落とす量が多いときは早め、少しで済むなら水抜き
+    if (!f.owns(Fighter.ownCut)) {
+      final kg = cutKg(f);
+      f.cutPlan = f.has(Trait.badCut) || kg > 4 || t.spec == Spec.cut ? CutPlan.early : kg > 0 && kg < 1.5 ? CutPlan.water : CutPlan.normal;
+    }
+    // 合宿：ある程度育っていて、次の試合まで余裕があり、払っても300万円残るときだけ（半年に1度まで）
+    if (!f.away && week - f.lastCamp >= 26 && f.overall >= 8) {
+      final c = f.overall >= 11 && gym.money - Camp.abroad.cost >= 3000000 ? Camp.abroad : Camp.mountain;
+      if (gym.money - c.cost >= 3000000 && canCamp(f, c) && (next == null || next.week - week > c.weeks + 3)) {
+        startCamp(f, c);
+        f.lastCamp = week;
+        add('担当の$whoが、${f.shortName}を${c.ja}に行かせた', 'Coach $whoEn sent ${f.shortName} to a ${c.en.toLowerCase()}');
+      }
+    }
   }
 
   /// 献立の方針を選ぶ（自分で組む以外は、その場でトレーナーが組み直す）
-  void setPlan(Fighter f, TrainPlan p) {
+  void setPlan(Fighter f, TrainPlan p, {bool byCoach = false}) {
     f.plan = p;
+    if (f.delegated && !byCoach) f.ownBits |= Fighter.ownMenu;
     if (p != TrainPlan.manual) f.menu.setAll(0, autoMenu(f));
   }
 
@@ -521,7 +588,9 @@ class Game {
       TrainPlan.body => {StatGroup.body},
       _ => StatGroup.values.toSet(),
     };
-    final room = [for (final s in Stat.values) if (groups.contains(s.group)) s]..sort((a, b) => (f.ceil[b]! - f.stats[b]!).compareTo(f.ceil[a]! - f.stats[a]!));
+    final focus = trainerOf(f)?.focus;
+    double roomOf(Stat s) => f.ceil[s]! - f.stats[s]! + (s.group == focus ? 0.6 : 0);
+    final room = [for (final s in Stat.values) if (groups.contains(s.group)) s]..sort((a, b) => roomOf(b).compareTo(roomOf(a)));
     m[2] = Train.drillFor(room[0]);
     m[4] = Train.drillFor(room.length > 1 ? room[1] : room[0]);
     if (f.learning != null) m[4] = Train.tech;
@@ -534,9 +603,34 @@ class Game {
       }
       if (next != null && !next.known) m[3] = Train.video;
     }
-    // 疲れていれば休みを増やす
-    if (f.fatigue > 55) m[3] = Train.rest;
-    if (f.fatigue > 75) m[1] = Train.rest;
+    // トレーナーの得意で、入れる練習が変わる
+    final coach = trainerOf(f);
+    if (coach != null && weeksTo > 3) {
+      switch (coach.spec) {
+        case Spec.mitt:
+          if (f.plan != TrainPlan.body) m[0] = Train.mitt;
+        case Spec.defense:
+          if (f.plan != TrainPlan.attack) m[1] = Train.defense;
+        case Spec.body:
+          if (f.plan != TrainPlan.defense) m[3] = Train.road;
+        case Spec.care:
+          for (var i = 0; i < 6; i++) {
+            if (m[i] == Train.spar) m[i] = Train.mass;
+          }
+          if (f.strained) {
+            m[1] = Train.rest;
+            m[3] = Train.rest;
+          }
+        case Spec.cut:
+          if (next != null && weeksTo <= 8 && cutKg(f) > 0) m[3] = Train.road;
+      }
+    }
+    // 疲れていれば休みを増やす（厳しい人は65まで休ませず、優しい人は週2日休ませて45で休ませる）
+    final strict = coach?.temper == Temper.strict, gentle = coach?.temper == Temper.gentle;
+    final a = strict ? 65 : gentle ? 45 : 55, b = strict ? 82 : gentle ? 65 : 75;
+    if (gentle) m[3] = Train.rest;
+    if (f.fatigue > a) m[3] = Train.rest;
+    if (f.fatigue > b) m[1] = Train.rest;
     return [for (final t in m) t ?? Train.rest];
   }
 
@@ -641,9 +735,29 @@ class Game {
   void _monthReport(void Function(String, String, {bool good, bool bad}) add) {
     for (final f in fighters) {
       final top = f.monthGain.entries.where((e) => e.value >= 0.05).toList()..sort((a, b) => b.value.compareTo(a.value));
-      if (top.isNotEmpty) {
-        final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${e.value.toStringAsFixed(1)}').join('・');
-        final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${e.value.toStringAsFixed(1)}').join(', ');
+      final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${e.value.toStringAsFixed(1)}').join('・');
+      final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${e.value.toStringAsFixed(1)}').join(', ');
+      final t = trainerOf(f);
+      if (f.delegated && t != null) {
+        final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
+        final parts = <String>[
+          '${f.shortName}は今月${f.plan.ja}',
+          if (top.isNotEmpty) ja,
+          if (f.learning != null) '「${f.learning!.ja}」を練習中（${f.techProgress.round()}%）',
+          if (f.away) '${f.camp!.ja}の最中',
+          if (f.aimStyle != null) '${f.aimStyle!.ja}に寄せている（${f.styleProgress.round()}%）',
+          '減量は${f.cutPlan.ja}',
+        ];
+        final partsEn = <String>[
+          '${f.shortName}: ${f.plan.en.toLowerCase()} this month',
+          if (top.isNotEmpty) en,
+          if (f.learning != null) 'working on the ${f.learning!.en} (${f.techProgress.round()}%)',
+          if (f.away) 'away at a ${f.camp!.en.toLowerCase()}',
+          if (f.aimStyle != null) 'moving toward a ${f.aimStyle!.en.toLowerCase()} (${f.styleProgress.round()}%)',
+          'weight cut: ${f.cutPlan.en.toLowerCase()}',
+        ];
+        add('$whoの報告：${parts.join('。')}', "Coach $whoEn's report — ${partsEn.join('; ')}", good: top.isNotEmpty);
+      } else if (top.isNotEmpty) {
         add('${f.shortName}の今月の伸び：$ja', "${f.shortName}'s gains this month: $en", good: true);
       }
       f.monthGain = {};
@@ -666,6 +780,7 @@ class Game {
         setCare(f, InjuryCare.rest);
         add('${f.shortName}の治し方が決まらないので、安静にした', 'No treatment chosen for ${f.shortName}, so he rests', bad: true);
       }
+      _coachWeek(f, add);
       _trainWeek(f, add);
       if (f.moodWeeks != 0) f.moodWeeks += f.moodWeeks > 0 ? -1 : 1;
       _ageWeek(f, add);
@@ -956,6 +1071,7 @@ class Game {
   /// 技を覚え始める
   bool startLearning(Fighter f, Tech t) {
     if (!f.canLearn(t)) return false;
+    if (f.delegated) f.ownBits |= Fighter.ownTech;
     if (f.learning != t) f.techProgress = 0;
     f.learning = t;
     note('${f.shortName}が「${t.ja}」の練習を始めた', '${f.shortName} started working on the ${t.en}');
@@ -965,6 +1081,7 @@ class Game {
   /// 型を寄せ始める（null でやめる）
   void setAim(Fighter f, Style? s) {
     if (s != null && !f.canAim(s)) return;
+    if (f.delegated) f.ownBits |= Fighter.ownAim;
     if (f.aimStyle != s) f.styleProgress = 0;
     f.aimStyle = s;
   }
@@ -978,11 +1095,15 @@ class Game {
     gym.money -= c.cost;
     f.camp = c;
     f.campWeeks = c.weeks;
+    f.lastCamp = week;
     note('${f.shortName}が${c.ja}に出た（${c.weeks}週・${yen(c.cost)}）', '${f.shortName} left for a ${c.en.toLowerCase()} (${c.weeks} wk, ${yen(c.cost)})');
     return true;
   }
 
-  void setCut(Fighter f, CutPlan p) => f.cutPlan = p;
+  void setCut(Fighter f, CutPlan p) {
+    f.cutPlan = p;
+    if (f.delegated) f.ownBits |= Fighter.ownCut;
+  }
 
   /// 一度きりの練習：伸び悩みや大きな試合の前に、トレーナーが持ちかける
   void _proposeWeek(void Function(String, String, {bool good, bool bad}) add) {

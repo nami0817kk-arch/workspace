@@ -92,6 +92,7 @@ class FighterScreen extends StatelessWidget {
                     ]),
                     // 練習：献立・技・合宿・減量
                     tab([
+                      _Delegate(ctl: ctl, f: f),
                       SectionTitle(tr('先週の伸び', 'Last week\'s gains')),
                       _Gains(f: f),
                       SectionTitle(tr('週の献立', 'Weekly training'),
@@ -954,4 +955,52 @@ class _InjuryLine extends StatelessWidget {
             child: Text(tr('治し方を選ぶ', 'Choose treatment'), style: ts(13, w: FontWeight.w700)),
           ),
       ]);
+}
+
+/// 育成をトレーナーに任せるスイッチ
+class _Delegate extends StatelessWidget {
+  const _Delegate({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final t = ctl.game.trainerOf(f);
+    final own = [
+      if (f.owns(Fighter.ownMenu)) tr('献立', 'training'),
+      if (f.owns(Fighter.ownTech)) tr('技', 'technique'),
+      if (f.owns(Fighter.ownAim)) tr('型', 'style'),
+      if (f.owns(Fighter.ownCut)) tr('減量', 'weight cut'),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Material(
+      color: C.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: f.delegated ? C.gold : C.line)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SwitchListTile(
+          value: f.delegated,
+          onChanged: t == null ? null : (v) => ctl.setDelegated(f, v),
+          activeThumbColor: C.gold,
+          title: Text(tr('育成をトレーナーに任せる', 'Leave his development to the coach'), style: ts(14, w: FontWeight.w700)),
+          subtitle: Text(
+            t == null
+                ? tr('担当トレーナーがいないので任せられない', 'No coach assigned')
+                : tr('担当 ${t.fullName}（${t.spec.ja}・${t.temper.ja}）が献立・技・型・減量・合宿を決め、月の終わりに報告する。試合の組み方は会長',
+                    'Coach ${t.fullName} (${t.spec.en}, ${t.temper.en.toLowerCase()}) decides training, techniques, style, weight cuts and camps, and reports monthly. You still book the fights'),
+            style: ts(11, c: C.sub, h: 1.45),
+          ),
+        ),
+        if (f.delegated && own.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 8, 6),
+            child: Row(children: [
+              Expanded(child: Text(tr('会長が決めた項目：${own.join('・')}', 'You decided: ${own.join(', ')}'), style: ts(11, c: C.gold))),
+              TextButton(onPressed: () => ctl.setDelegated(f, true), child: Text(tr('トレーナーに戻す', 'Hand back'), style: ts(12, w: FontWeight.w700, c: C.red))),
+            ]),
+          ),
+      ]),
+      ),
+    );
+  }
 }
