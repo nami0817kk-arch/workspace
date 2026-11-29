@@ -58,6 +58,19 @@ class Sound {
     } catch (_) {}
   }
 
+  /// 山場で歓声を大きくし、少しして戻す
+  static Future<void> surge() async {
+    if (!on || _silent) return;
+    try {
+      await _crowd.setVolume(0.7);
+      Future.delayed(const Duration(milliseconds: 2600), () async {
+        try {
+          await _crowd.setVolume(0.25);
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
   /// 音を入れる・切る
   static Future<void> setOn(bool v, {String? resume}) async {
     on = v;
