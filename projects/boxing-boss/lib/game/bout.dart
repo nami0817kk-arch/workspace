@@ -36,11 +36,21 @@ enum Target {
 enum Care {
   cut('傷を塞ぐ', 'Close the cut'),
   swelling('腫れを冷やす', 'Ice the swelling'),
-  breath('水と息を整える', 'Water and breathe'),
-  fire('気合を入れる', 'Fire him up');
+  breath('水と息を整える', 'Water and breathe');
 
   const Care(this.ja, this.en);
   final String ja, en;
+  String get label => tr(ja, en);
+}
+
+/// 合間にかける言葉（性格と信頼で効き目が変わる）
+enum Word {
+  encourage('励ます', 'Encourage', 'いいぞ、その調子だ', 'Good, keep it up'),
+  scold('叱る', 'Scold', '何をやってる！目を覚ませ', 'What are you doing? Wake up!'),
+  calm('落ち着かせる', 'Calm him', '落ち着け。息をしろ。見えてるぞ', 'Easy. Breathe. You can see it');
+
+  const Word(this.ja, this.en, this.lineJa, this.lineEn);
+  final String ja, en, lineJa, lineEn;
   String get label => tr(ja, en);
 }
 
@@ -93,6 +103,8 @@ class Corner {
   int shoutLeft = 0;
   int recentHeadHits = 0;
   double swell = 0; // 目の腫れ（読みが落ちる）
+  double sharp = 0; // このラウンドの当たりの上乗せ（言葉が効いた）
+  bool steady = false; // このラウンドは硬さが取れている
   final List<int> judge = [0, 0, 0];
 
   int v(Stat s) => f.value(s);
@@ -117,7 +129,7 @@ class BoutResult {
 
 /// 試合を1場面ずつ進める（1ラウンド＝30場面）
 class Bout {
-  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0, this.waterCut = false, this.missedWeight = false, this.away = false})
+  Bout({required Fighter me, required Fighter opp, required this.rounds, required this.rng, required this.oppWeak, this.weightPenaltyMe = 0, this.weightPenaltyOpp = 0, this.coachAbsent = false, this.big = false, this.careBonus = 0, this.waterCut = false, this.missedWeight = false, this.away = false, this.eye = 8})
       : c = [Corner(me, cutPenalty: weightPenaltyMe), Corner(opp, cutPenalty: weightPenaltyOpp)] {
     _plan(1);
   }
@@ -127,7 +139,8 @@ class Bout {
   final Rng rng;
   final Weak oppWeak;
   final double weightPenaltyMe, weightPenaltyOpp;
-  final bool coachAbsent; // 会長がいない（結果だけ）と少し不利
+  bool coachAbsent; // 会長がいない（結果だけ）と少し不利。途中からリングに向かうと消える
+  final int eye; // 担当トレーナーの見る目（様子と採点の読みの正しさ）
   final bool big; // 大きな試合（大舞台で固まる性格に効く）
   final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
   final bool waterCut; // 自分が水抜きで落とした（打たれ弱い）
@@ -182,7 +195,7 @@ class Bout {
   }
 
   /// 合間：作戦・狙い・手当てを決めて次のラウンドへ
-  void setCorner(Tactic t, Target tg, List<Care> care) {
+  void setCorner(Tactic t, Target tg, List<Care> care, {Word? word}) {
     final me = c[0];
     me.tactic = t;
     me.target = tg;
@@ -196,13 +209,93 @@ class Bout {
           me.hp = math.min(100, me.hp + 3);
         case Care.breath:
           me.st = math.min(100, me.st + 8);
-        case Care.fire:
-          if (rng.chance(trustK * 0.7)) {
-            me.hp = math.min(100, me.hp + 6);
-            me.st = math.min(100, me.st + 4);
-          }
       }
     }
+    if (word != null) _word(word);
+  }
+
+  /// かける言葉：性格・信頼・試合の流れで効き目が変わる
+  void _word(Word w) {
+    final me = c[0], f = me.f;
+    final k = 0.5 + f.trust / 100; // 信頼が高いほど届く
+    final behind = me.judge[0] + me.judge[1] + me.judge[2] < c[1].judge[0] + c[1].judge[1] + c[1].judge[2];
+    final hurt = me.hp < 50 || me.downs > 0 || me.cut > 0;
+    var effect = 0.0; // −1〜+1
+    switch (w) {
+      case Word.encourage:
+        effect = 0.5 + (f.has(Trait.coachable) ? 0.3 : 0) + (behind ? -0.2 : 0.2);
+      case Word.scold:
+        effect = (f.has(Trait.hatesLosing) || (f.has(Trait.cocky) && f.trust >= 50) ? 0.9 : 0.2) + (behind ? 0.3 : -0.2) - (f.has(Trait.bigStageNerves) || f.has(Trait.moody) ? 0.8 : 0) - (f.trust < 30 ? 0.5 : 0);
+      case Word.calm:
+        effect = 0.3 + (hurt ? 0.5 : 0) + (f.has(Trait.bigStageNerves) ? 0.4 : 0) - (f.has(Trait.cocky) ? 0.3 : 0);
+    }
+    effect = (effect * k).clamp(-1.0, 1.2);
+    final n = _n(0);
+    if (effect >= 0.45) {
+      me.sharp = 0.025 * effect;
+      me.hp = math.min(100, me.hp + 4 * effect);
+      me.st = math.min(100, me.st + (w == Word.calm ? 7 : 3) * effect);
+      if (w == Word.calm) me.steady = true;
+      _say('会長「${w.lineJa}」——$nの目つきが変わった', 'You: "${w.lineEn}" — $n\'s eyes change', side: 0);
+    } else if (effect >= 0) {
+      me.st = math.min(100, me.st + 2);
+      _say('会長「${w.lineJa}」——$nは小さくうなずいた', 'You: "${w.lineEn}" — $n gives a small nod', side: 0);
+    } else {
+      me.st = math.max(0, me.st - 5);
+      _say('会長「${w.lineJa}」——$nはうつむいてしまった', 'You: "${w.lineEn}" — $n hangs his head', side: 0);
+    }
+  }
+
+  /// 自分の選手の様子（数字は出さない）
+  List<String> mySigns() {
+    final me = c[0];
+    final out = <String>[];
+    if (me.hp < 35) {
+      out.add(tr('かなり効いている。膝が揺れる', 'He is badly hurt, legs wobbling'));
+    } else if (me.hp < 60) {
+      out.add(tr('効いているパンチがある', 'He has been stung'));
+    }
+    if (me.st < 35) {
+      out.add(tr('息が上がっている', 'He is gassed'));
+    } else if (me.st < 60) {
+      out.add(tr('少し息が上がってきた', 'Breathing a little hard'));
+    }
+    if (me.body > 45) out.add(tr('ボディが効いて足が止まりかけている', 'The body shots are slowing his feet'));
+    if (me.swell > 40) out.add(tr('目が腫れて見えにくそうだ', 'His eye is swelling shut'));
+    if (me.cut > 0) out.add(me.cut >= 2 ? tr('傷が深い。止められるかもしれない', 'The cut is bad. The doctor may stop it') : tr('まぶたから出血している', 'Bleeding from the eyelid'));
+    if (out.isEmpty) out.add(tr('まだ元気だ', 'Still fresh'));
+    return out;
+  }
+
+  /// 採点の見立て（トレーナーの見る目で正しさが変わる）
+  String scoreRead() {
+    final d = [for (var j = 0; j < 3; j++) c[0].judge[j] - c[1].judge[j]].reduce((a, b) => a + b) / 3;
+    final noise = (12 - eye).clamp(0, 10) * 0.25;
+    final guess = d + (Rng(round * 97 + eye).gauss() * noise);
+    if (guess > 2.5) return tr('見立て：はっきりリード', 'Read: clearly ahead');
+    if (guess > 0.7) return tr('見立て：少しリード', 'Read: a little ahead');
+    if (guess > -0.7) return tr('見立て：互角', 'Read: even');
+    if (guess > -2.5) return tr('見立て：少し劣勢', 'Read: a little behind');
+    return tr('見立て：はっきり劣勢', 'Read: clearly behind');
+  }
+
+  /// 結果だけで進め、山場が来たら止まる（ダウン・深い傷・終盤の接戦）。止まったら true
+  bool runUntilDrama() {
+    final downs = c[0].downs + c[1].downs;
+    while (!over) {
+      step();
+      if (over) return false;
+      if (c[0].downs + c[1].downs > downs) return true;
+      if (c[0].cut >= 2) return true;
+      if (betweenRounds) {
+        final me = c[0];
+        _plan(0);
+        setCorner(me.tactic, found.contains(Weak.body) ? Target.body : me.target, [if (me.cut > 0) Care.cut, Care.breath]);
+        final d = [for (var j = 0; j < 3; j++) c[0].judge[j] - c[1].judge[j]].reduce((a, b) => a + b).abs();
+        if (round >= rounds - 1 && d <= 3) return true;
+      }
+    }
+    return false;
   }
 
   /// 1場面進める
@@ -268,7 +361,8 @@ class Bout {
     if (A.st < 25) p -= 0.08;
     p -= (A.swell / 100) * 0.1;
     if (a == 0 && coachAbsent) p -= 0.012;
-    if (A.f.has(Trait.bigStageNerves) && big) p -= 0.04;
+    if (A.f.has(Trait.bigStageNerves) && big && !A.steady) p -= 0.04;
+    p += A.sharp;
     // 決め技
     if (A.f.techs.contains(Tech.flickerJab) && type == Stat.jab) p += 0.05;
     if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) p += 0.02;
@@ -429,6 +523,10 @@ class Bout {
       c[1].judge[j] += p1;
     }
     _say('第$roundラウンド終了', 'End of round $round', big: true);
+    for (final x in c) {
+      x.sharp = 0;
+      x.steady = false;
+    }
     // 相手の様子
     final o = c[1];
     oppSigns.clear();
