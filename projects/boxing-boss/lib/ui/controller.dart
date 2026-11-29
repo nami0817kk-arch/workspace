@@ -90,6 +90,16 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  void setCare(Fighter f, InjuryCare c) {
+    game.setCare(f, c);
+    _changed();
+  }
+
+  void ease(Fighter f) {
+    game.ease(f);
+    _changed();
+  }
+
   void setPlan(Fighter f, TrainPlan p) {
     game.setPlan(f, p);
     _changed();

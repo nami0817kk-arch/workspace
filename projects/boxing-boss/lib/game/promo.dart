@@ -89,7 +89,7 @@ extension Promo on Game {
   // ---------- 自主興行 ----------
   bool get canPromote => gym.reputation >= venues.first.rep && shows.isEmpty;
   bool venueOpen(int v) => gym.reputation >= venues[v].rep;
-  List<Fighter> showable() => [for (final f in fighters) if (!booked(f) && !f.injured && !f.away && canFight(f)) f];
+  List<Fighter> showable() => [for (final f in fighters) if (!booked(f) && !f.sidelined && !f.away && canFight(f)) f];
 
   /// 興行の目玉の格（王座・順位）
   int starOf(Fighter f) {

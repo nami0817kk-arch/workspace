@@ -109,6 +109,20 @@ enum Train {
       };
 }
 
+/// 怪我の治し方
+enum InjuryCare {
+  undecided('まだ決めていない', 'Not decided', '', ''),
+  rest('安静', 'Rest', 'お金はかからない。ふつうに治る', 'Free. Heals at the normal pace'),
+  hospital('病院で治療', 'Treatment', '費用がかかる。治りが4割ほど早い', 'Costs money. Heals about 40% faster'),
+  surgery('手術', 'Surgery', '重い怪我だけ。費用が大きく期間も少し長いが、傷みが残らない', 'Serious injuries only. Expensive and a little longer, but leaves no lasting damage'),
+  push('無理をさせる', 'Play through it', '練習も試合もできる。伸びは落ち、悪化や傷みの恐れがある', 'He can train and fight. Slower gains, risk of making it worse');
+
+  const InjuryCare(this.ja, this.en, this.descJa, this.descEn);
+  final String ja, en, descJa, descEn;
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
+}
+
 /// 献立の方針。自分で組むか、選んだ方針で担当トレーナーが毎週組む
 enum TrainPlan {
   manual('自分で組む', 'My own plan', '献立を自分で決める', 'You set every day yourself'),
@@ -193,6 +207,13 @@ class Fighter {
     this.stuckWeeks = 0,
     this.lastProposal = -99,
     this.plan = TrainPlan.balance,
+    this.injSevere = false,
+    this.injPart,
+    this.injCare = InjuryCare.rest,
+    this.strainJa = '',
+    this.strainEn = '',
+    this.strainWeeks = 0,
+    this.easeWeeks = 0,
     List<Map<Stat, double>>? gainLog,
     Map<Stat, double>? monthGain,
     Set<Tech>? techs,
@@ -242,6 +263,17 @@ class Fighter {
   Map<Stat, double> lastGain; // 先週の伸び
   List<Stat> lastUp; // 先週、数字が1つ上がった能力（矢印の表示用）
   TrainPlan plan; // 献立の方針（自分で組む以外は、担当トレーナーが毎週組む）
+  bool injSevere; // 重い怪我（手術を選べる。安静だと傷みが残る）
+  Part? injPart; // 怪我が傷みとして残る部位
+  InjuryCare injCare; // 治し方（未定なら選ぶまで知らせる）
+  String strainJa, strainEn; // 張り（怪我の前触れ）
+  int strainWeeks; // 張りが続いている週（0 はなし）
+  int easeWeeks; // 軽めにして休ませる週
+  bool get strained => strainWeeks > 0;
+  String get strain => tr(strainJa, strainEn);
+
+  /// 怪我で練習も試合もできない（無理をさせているときは出られる）
+  bool get sidelined => injured && injCare != InjuryCare.push;
   List<Map<Stat, double>> gainLog; // この4週の伸び（新しい順）
   Map<Stat, double> monthGain; // 今月の伸び（月の終わりにまとめて知らせる）
 
@@ -353,6 +385,8 @@ class Fighter {
         'gain': {for (final s in Stat.values) if (lastGain[s] != null) s.name: lastGain[s]},
         'up': lastUp.map((s) => s.name).toList(),
         'pl': plan.name,
+        'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
+        'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
         'sty': style.index, 'nsty': natStyle.index, 'h': heightCm, 'rc': reachCm, 'gr': growth.index, 'grs': growthSeen ? 1 : 0,
@@ -414,6 +448,13 @@ class Fighter {
       lastUp: ((j['up'] as List?) ?? []).map((n) => Stat.values.where((s) => s.name == n)).expand((e) => e).toList(),
       // 方針が無い古い保存は、今までどおり自分で組んだ献立のまま
       plan: TrainPlan.values.firstWhere((p) => p.name == j['pl'], orElse: () => TrainPlan.manual),
+      injSevere: j['isv'] == 1,
+      injPart: (j['ipt'] ?? -1) is int && (j['ipt'] ?? -1) >= 0 && (j['ipt'] as int) < Part.values.length ? Part.values[j['ipt'] as int] : null,
+      injCare: InjuryCare.values.firstWhere((c) => c.name == j['icr'], orElse: () => InjuryCare.rest),
+      strainJa: j['stJa'] ?? '',
+      strainEn: j['stEn'] ?? '',
+      strainWeeks: j['stw'] ?? 0,
+      easeWeeks: j['ease'] ?? 0,
       gainLog: [for (final w in (j['g4'] as List?) ?? []) _statMap(w)],
       monthGain: _statMap(j['gm']),
       style: Style.values[((j['sty'] as int?) ?? 1).clamp(0, Style.values.length - 1)],

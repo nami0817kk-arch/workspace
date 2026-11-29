@@ -167,7 +167,7 @@ extension Career on Game {
     if (!isTestWeek(week)) return;
     for (final f in fighters.where((f) => f.testEntered).toList()) {
       f.testEntered = false;
-      if (f.injured) {
+      if (f.sidelined) {
         add('${f.shortName}は怪我でプロテストを受けられなかった', '${f.shortName} missed the pro test with an injury', bad: true);
         continue;
       }
@@ -226,7 +226,7 @@ extension Career on Game {
     }
     // 試合の話
     for (final f in fighters) {
-      if (f.injured || booked(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
+      if (f.sidelined || booked(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
       final seek = f.seekWeek >= 0 && week >= f.seekWeek;
       if (!seek && week - f.lastFight < 3) continue;
       final belts = beltsOf(f);
@@ -379,7 +379,7 @@ extension Career on Game {
 
   /// 申し込む。受けるかどうかは相手しだい（強い相手は格下の挑戦を受けやすい、王者は上位の挑戦者だけ）
   bool challenge(Fighter f, Npc opp, Tier t, bool title) {
-    if (booked(f) || f.injured || !canFight(f)) return false;
+    if (booked(f) || f.sidelined || !canFight(f)) return false;
     final edge = opp.points - f.pts;
     var p = (0.35 + edge * 0.25).clamp(0.08, 0.85);
     // 王座への挑戦は受けてもらいにくい（世界はなおさら）
@@ -397,10 +397,30 @@ extension Career on Game {
   }
 
   /// 試合を作る（見る・結果だけ）
+  /// 試合の怪我：内容に応じて（KO負けはあご・脳しんとう、顔に多くもらうと鼻や眼窩底、強打を打つと拳、深い傷は縫合）
+  void _fightInjury(Fighter f, Bout b, int res, BoutResult r) {
+    final me = b.c[0], o = b.c[1];
+    final ko = res == -1 && (r.method == Method.ko || r.method == Method.tko);
+    final cands = <(double, String, String, int, int, bool, Part?)>[
+      if (ko) (0.15, 'あごの骨折', 'Broken jaw', 8, 14, true, Part.chin),
+      if (ko) (0.55, '脳しんとう', 'Concussion', 4, 6, false, Part.eye),
+      if (o.power >= 28) (0.05, '眼窩底の骨折', 'Orbital fracture', 10, 16, true, Part.eye),
+      if (o.power >= 18) (0.05 + (o.power - 18) * 0.006, '鼻の骨折', 'Broken nose', 4, 6, false, null),
+      if (me.power >= 18) (0.03 + f.parts[Part.fist]! / 600, '拳の骨折', 'Broken hand', 6, 10, true, Part.fist),
+      if (me.cut >= 2) (0.85, '傷の縫合', 'Stitches', 3, 5, false, Part.brow) else if (me.cut == 1) (0.6, 'カットの傷', 'Cut', 2, 3, false, Part.brow),
+    ];
+    for (final c in cands) {
+      if (rng.chance(c.$1 * (f.has(Trait.durable) ? 0.6 : 1))) {
+        injure(f, c.$2, c.$3, rng.range(c.$4, c.$5), severe: c.$6, part: c.$7);
+        return;
+      }
+    }
+  }
+
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12, coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.spec == Spec.care ? 0.12 : 0),
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.spec == Spec.care ? 0.12 : 0),
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
         eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
@@ -484,11 +504,7 @@ extension Career on Game {
     final taken = (100 - me.hp).clamp(0, 100) / 45 + me.downs * 1.2 + me.body / 150;
     f.wear = (f.wear + taken).clamp(0, 100);
     f.fatigue = math.min(100, f.fatigue + 35);
-    if (me.cut > 0) {
-      f.injuryWeeks = math.max(f.injuryWeeks, 1 + me.cut);
-      f.injuryJa = 'カットの傷';
-      f.injuryEn = 'Cut';
-    }
+    _fightInjury(f, b, res, r);
     // 試合の後の休養：判定なら1週、打たれた分だけ長く、KO負けは4週
     final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko);
     f.restWeeks = stopped ? 4 : (1 + ((100 - me.hp).clamp(0, 100) / 35).floor() + me.downs).clamp(1, 3);

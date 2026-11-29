@@ -232,8 +232,8 @@ const rivals = [
 ];
 
 /// 段ごとの強さのめやす（ランキングの下〜王者）。日本王者12.5・東洋王者14・世界王者16
-double tierFloor(Tier t) => switch (t) { Tier.japan => 9.0, Tier.asia => 11.3, Tier.world => 13.8 };
-double tierTop(Tier t) => switch (t) { Tier.japan => 12.5, Tier.asia => 14.0, Tier.world => 16.0 };
+double tierFloor(Tier t) => switch (t) { Tier.japan => 9.0, Tier.asia => 11.3, Tier.world => 14.0 };
+double tierTop(Tier t) => switch (t) { Tier.japan => 12.5, Tier.asia => 14.0, Tier.world => 16.3 };
 
 /// 階級の差：軽量級は日本人が世界でも戦え、重い階級ほど世界と東洋の層が厚い
 double classDepth(int cls, Tier t) {

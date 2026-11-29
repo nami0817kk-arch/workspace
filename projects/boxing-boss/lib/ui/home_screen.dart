@@ -12,6 +12,7 @@ import 'face.dart';
 import 'bout_screen.dart';
 import 'fighter_screen.dart';
 import 'fights_screen.dart';
+import 'injury_sheet.dart';
 import 'theme.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
@@ -147,6 +148,7 @@ class _TodoCard extends StatelessWidget {
       TodoKind.leave => Icons.logout,
       TodoKind.candidate => Icons.person_search,
       TodoKind.crisis => Icons.money_off,
+      TodoKind.strain => Icons.report_problem_outlined,
     };
     final color = todo.urgent ? C.red : todo.kind == TodoKind.prospect ? C.gold : C.warn;
     return Container(
@@ -213,12 +215,24 @@ class _TodoCard extends StatelessWidget {
             ])
           : p == null
           ? InkWell(
-              onTap: todo.kind == TodoKind.candidate || todo.kind == TodoKind.prospect ? () => goTab(3) : todo.fighterId == null ? null : () => openFighter(context, ctl, todo.fighterId!),
+              onTap: todo.kind == TodoKind.candidate || todo.kind == TodoKind.prospect
+                  ? () => goTab(3)
+                  : todo.kind == TodoKind.injury && g.fighter(todo.fighterId!)?.injCare == InjuryCare.undecided
+                      ? () => showCareSheet(context, ctl, g.fighter(todo.fighterId!)!)
+                      : todo.fighterId == null
+                          ? null
+                          : () => openFighter(context, ctl, todo.fighterId!),
               child: Row(children: [
                 Icon(icon, size: 20, color: color),
                 const SizedBox(width: 10),
                 Expanded(child: Text(todo.text, style: ts(13, h: 1.45))),
-                if (todo.fighterId != null) const Icon(Icons.chevron_right, color: C.faint),
+                if (todo.kind == TodoKind.strain)
+                  TextButton(
+                    onPressed: () => ctl.ease(g.fighter(todo.fighterId!)!),
+                    child: Text(tr('休ませる', 'Rest him'), style: ts(13, w: FontWeight.w700, c: C.red)),
+                  )
+                else if (todo.fighterId != null)
+                  const Icon(Icons.chevron_right, color: C.faint),
               ]),
             )
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -11,6 +11,7 @@ import '../game/training.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'injury_sheet.dart';
 import 'theme.dart';
 
 void openFighter(BuildContext context, GameController ctl, int id) {
@@ -56,7 +57,7 @@ class FighterScreen extends StatelessWidget {
                     // 様子：次の試合・状態・型
                     tab([
                       _FightPlan(ctl: ctl, f: f),
-                      _Condition(g: ctl.game, f: f),
+                      _Condition(ctl: ctl, g: ctl.game, f: f),
                       SectionTitle(tr('戦い方の型', 'Fighting style')),
                       _StyleBox(ctl: ctl, f: f),
                     ]),
@@ -97,8 +98,27 @@ class FighterScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
                         )
-                      else
+                      else if (f.sidelined)
+                        Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.redDeep)),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(tr('怪我で休み中（あと${f.injuryWeeks}週）', 'Out injured (${f.injuryWeeks} wk left)'), style: ts(15, w: FontWeight.w800, c: C.red)),
+                            const SizedBox(height: 4),
+                            Text(tr('${f.injuryJa}・${f.injCare.ja}。治るまで献立・技・合宿は止まる', '${f.injuryEn} · ${f.injCare.en}. Training, techniques and camps are on hold until he heals'), style: ts(12, c: C.sub, h: 1.5)),
+                            const SizedBox(height: 8),
+                            _InjuryLine(ctl: ctl, f: f),
+                          ]),
+                        )
+                      else ...[
+                        if (f.injured)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: Text(tr('${f.injuryJa}を抱えたまま練習している（伸びは落ち、悪化の恐れ）', 'Training through a ${f.injuryEn.toLowerCase()} (slower gains, may get worse)'), style: ts(12, w: FontWeight.w700, c: C.warn)),
+                          ),
                         _Menu(ctl: ctl, f: f),
+                      ],
                       SectionTitle(tr('特殊練習', 'Special training')),
                       _Special(ctl: ctl, f: f),
                       SectionTitle(tr('減量の進め方', 'Weight cut'), trailing: Text(_cutInfo(ctl, f), style: ts(11, c: C.faint))),
@@ -151,7 +171,8 @@ class _Top extends StatelessWidget {
 }
 
 class _Condition extends StatelessWidget {
-  const _Condition({required this.g, required this.f});
+  const _Condition({required this.ctl, required this.g, required this.f});
+  final GameController ctl;
   final Game g;
   final Fighter f;
   @override
@@ -169,13 +190,17 @@ class _Condition extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10)),
       child: Column(children: [
-        if (f.injured)
+        if (f.injured) Padding(padding: const EdgeInsets.only(bottom: 10), child: _InjuryLine(ctl: ctl, f: f)),
+        if (!f.injured && f.strained)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Row(children: [
-              const Icon(Icons.healing, size: 18, color: C.red),
+              const Icon(Icons.report_problem_outlined, size: 18, color: C.warn),
               const SizedBox(width: 6),
-              Text(tr('${f.injuryJa}・あと${f.injuryWeeks}週休む', '${f.injuryEn} · out ${f.injuryWeeks} more wk'), style: ts(13, w: FontWeight.w700, c: C.red)),
+              Expanded(
+                  child: Text(f.easeWeeks > 0 ? tr('${f.strainJa}。今週は軽めにする', '${f.strainEn}. Taking it easy this week') : tr('${f.strainJa}を訴えている。休ませないと怪我をしやすい', 'Reports ${f.strainEn}. Rest him or he may get hurt'),
+                      style: ts(13, w: FontWeight.w700, c: C.warn))),
+              if (f.easeWeeks == 0) TextButton(onPressed: () => ctl.ease(f), child: Text(tr('休ませる', 'Rest him'), style: ts(13, w: FontWeight.w700, c: C.red))),
             ]),
           ),
         row(tr('疲れ', 'Fatigue'), f.fatigue / 100, f.fatigue >= 70 ? C.red : f.fatigue >= 45 ? C.warn : C.good, f.fatigue.round().toString()),
@@ -904,4 +929,26 @@ class _Gains extends StatelessWidget {
             ]),
     );
   }
+}
+
+/// 怪我の行：何の怪我か・あと何週・治し方（未定なら選ぶボタン）
+class _InjuryLine extends StatelessWidget {
+  const _InjuryLine({required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const Icon(Icons.healing, size: 18, color: C.red),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(tr('${f.injuryJa}・あと${f.injuryWeeks}週${f.injCare == InjuryCare.undecided ? '' : '（${f.injCare.ja}）'}', '${f.injuryEn} · ${f.injuryWeeks} wk${f.injCare == InjuryCare.undecided ? '' : ' (${f.injCare.en})'}'),
+              style: ts(13, w: FontWeight.w700, c: C.red)),
+        ),
+        if (f.injCare == InjuryCare.undecided)
+          FilledButton(
+            onPressed: () => showCareSheet(context, ctl, f),
+            style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+            child: Text(tr('治し方を選ぶ', 'Choose treatment'), style: ts(13, w: FontWeight.w700)),
+          ),
+      ]);
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'career.dart';
 import 'faces.dart';
 import 'fighter.dart';
@@ -37,7 +39,7 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis }
+enum TodoKind { fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis, strain }
 
 class Todo {
   Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
@@ -299,7 +301,11 @@ class Game {
         continue;
       }
       if (f.injured) {
-        out.add(Todo(TodoKind.injury, '${f.shortName}：${f.injuryJa}（あと${f.injuryWeeks}週）', '${f.shortName}: ${f.injuryEn} (${f.injuryWeeks} wk left)', fighterId: f.id));
+        out.add(f.injCare == InjuryCare.undecided
+            ? Todo(TodoKind.injury, '${f.shortName}：${f.injuryJa}（${f.injuryWeeks}週）。治し方を選ぶ', '${f.shortName}: ${f.injuryEn} (${f.injuryWeeks} wk). Choose the treatment', fighterId: f.id, urgent: true)
+            : Todo(TodoKind.injury, '${f.shortName}：${f.injuryJa}（あと${f.injuryWeeks}週・${f.injCare.ja}）', '${f.shortName}: ${f.injuryEn} (${f.injuryWeeks} wk left · ${f.injCare.en})', fighterId: f.id));
+      } else if (f.strained && f.easeWeeks == 0) {
+        out.add(Todo(TodoKind.strain, '${f.shortName}が${f.strainJa}を訴えている。休ませないと怪我をしやすい', '${f.shortName} reports ${f.strainEn}. Rest him or he may get hurt', fighterId: f.id, urgent: f.strainWeeks >= 2));
       } else if (f.fatigue >= 70) {
         out.add(Todo(TodoKind.tired, '${f.shortName}の疲れが溜まっている（${f.fatigue.round()}）。休みを増やす', '${f.shortName} is worn out (${f.fatigue.round()}). Add rest days', fighterId: f.id, urgent: f.fatigue >= 85));
       } else if (!f.menu.contains(Train.rest)) {
@@ -351,6 +357,61 @@ class Game {
 
   /// 今週の試合が残っているか（済ませるまで次の週へ進めない）
   bool get fightsDue => fixtures.any((o) => o.week <= week);
+
+  /// 怪我をさせる（治し方は会長が選ぶ。選ばなければ翌週に安静）
+  void injure(Fighter f, String ja, String en, int weeks, {bool severe = false, Part? part, void Function(String, String, {bool good, bool bad})? add}) {
+    f.injuryJa = ja;
+    f.injuryEn = en;
+    f.injuryWeeks = math.max(f.injuryWeeks, weeks);
+    f.injSevere = severe;
+    f.injPart = part;
+    f.injCare = InjuryCare.undecided;
+    f.strainWeeks = 0;
+    (add ?? note)('${f.shortName}が$ja（$weeks週）。治し方を選ぶ', '${f.shortName}: ${en.toLowerCase()} ($weeks wk). Choose the treatment', bad: true);
+  }
+
+  /// 治し方の費用
+  static int careCost(Fighter f, InjuryCare c) => switch (c) {
+        InjuryCare.hospital => f.injSevere ? 120000 : 40000,
+        InjuryCare.surgery => 400000,
+        _ => 0,
+      };
+
+  /// 治し方の間に入っている試合
+  List<Offer> clashes(Fighter f) => [for (final o in fixtures) if (o.fighterId == f.id && o.week <= week + f.injuryWeeks + f.restWeeks) o];
+
+  /// 治し方を決める。休ませるなら、その間の試合は延期を頼む（流れることもある）
+  void setCare(Fighter f, InjuryCare c) {
+    if (!f.injured || (c == InjuryCare.surgery && !f.injSevere)) return;
+    final cost = careCost(f, c);
+    if (cost > gym.money) return;
+    gym.money -= cost;
+    switch (c) {
+      case InjuryCare.hospital:
+        f.injuryWeeks = math.max(1, (f.injuryWeeks * 0.6).ceil());
+      case InjuryCare.surgery:
+        f.injuryWeeks = (f.injuryWeeks * 1.15).ceil();
+        f.injSevere = false; // 傷みが残らない
+        if (f.injPart != null) f.parts[f.injPart!] = math.max(0, f.parts[f.injPart!]! - 10);
+      default:
+    }
+    f.injCare = c;
+    if (c == InjuryCare.push) return;
+    for (final o in clashes(f)) {
+      if (o.title != null ? rng.chance(0.5) : rng.chance(0.35)) {
+        fixtures.remove(o);
+        note('${f.shortName}の怪我で、${o.opp.fullName}戦は流れた', "${f.shortName}'s injury: the ${o.opp.fullName} fight is off", bad: true);
+      } else {
+        o.week = week + f.injuryWeeks + f.restWeeks + 3;
+        note('${f.shortName}の怪我で、${o.opp.fullName}戦を延期した（${dateOf(o.week)}）', "${f.shortName}'s injury: the ${o.opp.fullName} fight is postponed (${dateOf(o.week)})");
+      }
+    }
+  }
+
+  /// 張りがある選手を、今週は軽めにして休ませる
+  void ease(Fighter f) {
+    if (f.strained) f.easeWeeks = 1;
+  }
 
   void setMenu(Fighter f, int day, Train t) {
     if (day < 0 || day >= 6) return;
@@ -404,6 +465,54 @@ class Game {
     return [for (final t in m) t ?? Train.rest];
   }
 
+  /// 怪我が1週ぶん治る（体のケアが得意なトレーナーは早い）。治ったとき、重い怪我を安静で治すと傷みが残る
+  void _heal(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    f.injuryWeeks--;
+    if (f.injuryWeeks > 0 && trainerOf(f)?.spec == Spec.care && rng.chance(0.3)) f.injuryWeeks--;
+    if (f.injuryWeeks > 0) return;
+    f.injuryWeeks = 0;
+    if (f.injSevere && f.injPart != null) {
+      f.parts[f.injPart!] = math.min(100, f.parts[f.injPart!]! + 8);
+      add('${f.shortName}の${f.injuryJa}が治った。古傷として少し残る', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed, but leaves some lasting damage", good: true);
+    } else {
+      add('${f.shortName}の${f.injuryJa}が治った。', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed.", good: true);
+    }
+    f.injSevere = false;
+    f.injPart = null;
+    f.injCare = InjuryCare.rest;
+  }
+
+  /// 張り（怪我の前触れ）：疲れていると出る。休みを2日以上か、疲れが抜けると消える
+  void _strainWeek(Fighter f, List<Train> menu, void Function(String, String, {bool good, bool bad}) add) {
+    if (f.injured) return;
+    final rests = menu.where((t) => t == Train.rest).length;
+    if (f.strained) {
+      if (rests >= 3 || f.fatigue < 35) {
+        f.strainWeeks = 0;
+        add('${f.shortName}の${f.strainJa}が取れた', "${f.shortName}'s ${f.strainEn} has cleared", good: true);
+      } else {
+        f.strainWeeks++;
+      }
+      return;
+    }
+    final care = trainerOf(f)?.spec == Spec.care;
+    if (f.fatigue > (care ? 48 : 55) && rng.chance(care ? 0.45 : 0.3)) {
+      final heavy = menu.where((t) => t != Train.rest).fold<Train?>(null, (a, t) => a == null || t.fatigue > a.fatigue ? t : a);
+      final s = switch (heavy) {
+        Train.spar => ['首の張り', 'a stiff neck'],
+        Train.bag => ['拳の張り', 'sore knuckles'],
+        Train.road => ['すねの張り', 'tight shins'],
+        Train.weights => ['腰の張り', 'a tight lower back'],
+        Train.core => ['脇腹の張り', 'sore ribs'],
+        _ => ['肩の張り', 'a tight shoulder'],
+      };
+      f.strainJa = s[0];
+      f.strainEn = s[1];
+      f.strainWeeks = 1;
+      add('${f.shortName}が${s[0]}を訴えている${care ? '（ケアの得意なトレーナーが早めに気づいた）' : ''}', '${f.shortName} reports ${s[1]}${care ? ' (your cutman caught it early)' : ''}', bad: true);
+    }
+  }
+
   /// 伸びを記録する（この4週と今月）
   void _logGain(Fighter f, Map<Stat, double> gain) {
     f.gainLog.insert(0, Map.of(gain));
@@ -436,6 +545,10 @@ class Game {
     // 今週の試合をしていなければ、結果だけで済ませる
     final autoFights = autoFightsDue();
     for (final f in fighters) {
+      if (f.injured && f.injCare == InjuryCare.undecided) {
+        setCare(f, InjuryCare.rest);
+        add('${f.shortName}の治し方が決まらないので、安静にした', 'No treatment chosen for ${f.shortName}, so he rests', bad: true);
+      }
       _trainWeek(f, add);
       _ageWeek(f, add);
       _mindWeek(f, add);
@@ -516,25 +629,34 @@ class Game {
       // 試合の後の休養：練習はせず、疲れが大きく抜ける
       f.restWeeks--;
       f.fatigue = (f.fatigue - 30).clamp(0, 100);
+      if (f.injured) _heal(f, add);
       f.lastGain = {};
       f.lastUp = [];
       _logGain(f, {});
       if (f.restWeeks == 0) add('${f.shortName}の休養が明け、練習に戻った', '${f.shortName} is back in training after his rest', good: true);
       return;
     }
-    if (f.injured) {
-      f.injuryWeeks--;
-      if (f.injuryWeeks > 0 && trainerOf(f)?.spec == Spec.care && rng.chance(0.3)) f.injuryWeeks--;
+    if (f.sidelined) {
+      _heal(f, add);
       f.fatigue = (f.fatigue - 20).clamp(0, 100);
-      if (f.injuryWeeks == 0) add('${f.shortName}の${f.injuryJa}が治った。', "${f.shortName}'s ${f.injuryEn.toLowerCase()} has healed.", good: true);
       f.lastGain = {};
       f.lastUp = [];
       _logGain(f, {});
       return;
     }
+    // 無理をさせている：練習はするが、治りは半分の速さで、悪化することがある
+    final pushing = f.injured;
+    if (pushing) {
+      if (week.isEven) _heal(f, add);
+      if (f.injured && rng.chance(0.2)) {
+        f.injuryWeeks += 2;
+        if (f.injPart != null) f.parts[f.injPart!] = math.min(100, f.parts[f.injPart!]! + 5);
+        add('無理をさせた${f.shortName}の${f.injuryJa}が悪化した（あと${f.injuryWeeks}週）', "${f.shortName}'s ${f.injuryEn.toLowerCase()} got worse from playing through it (${f.injuryWeeks} wk)", bad: true);
+      }
+    }
     final trainer = trainerOf(f);
     final moody = f.has(Trait.moody) ? rng.between(0.6, 1.4) : 1.0;
-    var mult = f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
+    var mult = (pushing ? 0.8 : 1.0) * f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
     if (bg == Background.exTrainer) mult *= 1.08;
@@ -591,7 +713,12 @@ class Game {
     } else {
       // 方針を選んでいれば、担当トレーナーが今週の献立を組む
       if (f.plan != TrainPlan.manual) f.menu.setAll(0, autoMenu(f));
-      for (final t in f.menu) {
+      // 休ませる週は軽めに（献立はそのまま残す）
+      final easy = f.easeWeeks > 0;
+      final week6 = easy ? const [Train.rest, Train.shadow, Train.rest, Train.mass, Train.rest, Train.rest] : f.menu;
+      if (easy) f.easeWeeks--;
+      _strainWeek(f, week6, add);
+      for (final t in week6) {
         if (t == Train.rest) {
           f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
           f.motivation = (f.motivation + 0.6).clamp(0, 100);
@@ -645,16 +772,14 @@ class Game {
           f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
         }
         if (t == Train.bag) f.parts[Part.fist] = (f.parts[Part.fist]! + 0.12).clamp(0, 100);
-        // 疲れが溜まると怪我をしやすい（スパーリングは2倍）
+        // 怪我：張りがあると疲れ50から、張りがなければ80を超えたときだけ（スパーリングは2倍）
         final list = _injuries[t];
-        if (f.fatigue > 65 && list != null) {
-          final p = (f.fatigue - 65) / 900 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+        final edge = f.strained ? 50.0 : 80.0;
+        if (!f.injured && f.fatigue > edge && list != null) {
+          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
           if (rng.chance(p)) {
             final inj = rng.pick(list);
-            f.injuryJa = inj[0] as String;
-            f.injuryEn = inj[1] as String;
-            f.injuryWeeks = rng.range(inj[2] as int, inj[3] as int);
-            add('${f.shortName}が練習中に${f.injuryJa}（${f.injuryWeeks}週休む）', '${f.shortName}: ${f.injuryEn.toLowerCase()} in training (out ${f.injuryWeeks} wk)', bad: true);
+            injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag ? Part.fist : t == Train.weights ? Part.back : null, add: add);
             break;
           }
         }
@@ -728,7 +853,7 @@ class Game {
 
   /// 合宿・出稽古に出られるか（お金・怪我・その間の試合）
   bool canCamp(Fighter f, Camp c) =>
-      !f.away && !f.injured && gym.money >= c.cost && !fixtures.any((o) => o.fighterId == f.id && o.week <= week + c.weeks + 1);
+      !f.away && !f.sidelined && gym.money >= c.cost && !fixtures.any((o) => o.fighterId == f.id && o.week <= week + c.weeks + 1);
 
   bool startCamp(Fighter f, Camp c) {
     if (!canCamp(f, c)) return false;
@@ -745,7 +870,7 @@ class Game {
   void _proposeWeek(void Function(String, String, {bool good, bool bad}) add) {
     proposals.removeWhere((p) => p.expires < week);
     for (final f in fighters) {
-      if (f.injured || f.away || week - f.lastProposal < 20 || proposals.any((p) => p.fighterId == f.id)) continue;
+      if (f.sidelined || f.away || week - f.lastProposal < 20 || proposals.any((p) => p.fighterId == f.id)) continue;
       final next = nextFixture(f);
       final stuck = f.stuckWeeks >= 6 && f.potential - f.overall > 1.2;
       final bigFight = next != null && next.title != null && next.week - week <= 4;

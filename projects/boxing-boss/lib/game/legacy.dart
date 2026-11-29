@@ -142,7 +142,7 @@ extension Legacy on Game {
         lg.feuds.remove(fd);
         continue;
       }
-      if (week - fd.week < 12 || booked(f) || f.injured || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
+      if (week - fd.week < 12 || booked(f) || f.sidelined || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
       offers.removeWhere((o) => o.fighterId == f.id); // 因縁の再戦を先にする
       final rv = rivals[fd.rival];
       offers.add(Offer(fighterId: f.id, opp: fd.npc, rounds: licenseRounds(f), purse: (purseFor(licenseRounds(f), ranked: true, reputation: gym.reputation) * 1.5).round(), week: week + 10, expires: week + 2,
