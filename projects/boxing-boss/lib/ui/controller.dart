@@ -10,6 +10,7 @@ import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
 import '../game/promo.dart';
@@ -35,6 +36,7 @@ class GameController extends ChangeNotifier {
       final l = p.getString(_langKey);
       // 初めては端末の言語で決める（日本語以外は英語）
       Lang.ja = l != null ? l == 'ja' : PlatformDispatcher.instance.locale.languageCode == 'ja';
+      Sound.on = p.getBool('sound') ?? true;
       final s = p.getString(_key);
       if (s != null) g = Game.fromJson(jsonDecode(s) as Map<String, dynamic>);
       // 顔の絵が入る前の保存には、絵を割り当てる
@@ -58,6 +60,7 @@ class GameController extends ChangeNotifier {
         await p.setString(_key, jsonEncode(_game!.toJson()));
       }
       await p.setString(_langKey, Lang.ja ? 'ja' : 'en');
+      await p.setBool('sound', Sound.on);
     } catch (_) {}
   }
 
@@ -91,6 +94,12 @@ class GameController extends ChangeNotifier {
     for (var i = 0; i < 6; i++) {
       game.setMenu(f, i, menu[i]);
     }
+    _changed();
+  }
+
+  /// 音を入れる・切る
+  void toggleSound() {
+    Sound.setOn(!Sound.on, resume: 'bgm_gym');
     _changed();
   }
 

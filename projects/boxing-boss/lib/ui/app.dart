@@ -6,6 +6,7 @@ import 'fighters_screen.dart';
 import 'fights_screen.dart';
 import 'gym_screen.dart';
 import 'scout_screen.dart';
+import 'sound.dart';
 import 'start_screen.dart';
 import 'home_screen.dart';
 import 'theme.dart';
@@ -33,6 +34,12 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   late int tab = widget.initialTab;
+
+  @override
+  void initState() {
+    super.initState();
+    Sound.bgm('bgm_gym');
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

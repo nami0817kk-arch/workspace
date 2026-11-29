@@ -6,6 +6,7 @@ import '../game/lang.dart';
 import '../game/legacy.dart';
 import 'controller.dart';
 import 'records_screen.dart';
+import 'sound.dart';
 import 'theme.dart';
 
 /// ジム：お金・設備・トレーナー・スカウト・設定
@@ -130,6 +131,13 @@ class GymScreen extends StatelessWidget {
       builder: (context) => SafeArea(
         child: ListView(shrinkWrap: true, children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 4), child: Text(tr('設定', 'Settings'), style: ts(17, w: FontWeight.w700))),
+      StatefulBuilder(
+        builder: (context, set) => SwitchListTile(
+          title: Text(tr('音（効果音と曲）', 'Sound (effects and music)'), style: ts(14)),
+          value: Sound.on,
+          onChanged: (_) => set(ctl.toggleSound),
+        ),
+      ),
       ListTile(
         title: Text(tr('言語', 'Language'), style: ts(14)),
         trailing: Text(Lang.ja ? '日本語' : 'English', style: ts(14, w: FontWeight.w700, c: C.sub)),
