@@ -179,11 +179,21 @@ class Corner {
 }
 
 /// 試合の流れの1行（実況）
+/// 実況の行の種類
+enum CallKind {
+  play, // 試合の動き
+  flow, // 流れのまとめ
+  pundit, // 解説者
+  crowd, // 会場
+  ring, // リングアナ・レフェリー・ゴング
+}
+
 class Call {
-  Call(this.ja, this.en, {this.side = -1, this.big = false, this.down = false});
+  Call(this.ja, this.en, {this.side = -1, this.big = false, this.down = false, this.kind = CallKind.play});
   final String ja, en;
   final int side; // 0=自分 1=相手 -1=どちらでもない
   final bool big, down;
+  final CallKind kind;
   String get text => tr(ja, en);
 }
 
@@ -227,7 +237,38 @@ class Bout {
   bool get over => result != null;
   bool get betweenRounds => moment == 0 && round > 1 && !over;
 
-  void _say(String ja, String en, {int side = -1, bool big = false, bool down = false}) => calls.add(Call(ja, en, side: side, big: big, down: down));
+  void _say(String ja, String en, {int side = -1, bool big = false, bool down = false, CallKind kind = CallKind.play}) => calls.add(Call(ja, en, side: side, big: big, down: down, kind: kind));
+
+  /// 解説者の一言（元世界王者）
+  void _pundit(String ja, String en) {
+    if (punditLines >= rounds * 2) return; // 言いすぎない
+    punditLines++;
+    calls.add(Call('解説「$ja」', 'Analyst: "$en"', kind: CallKind.pundit));
+  }
+
+  /// 会場の様子
+  void _crowd(String ja, String en, {bool big = false}) => calls.add(Call(ja, en, kind: CallKind.crowd, big: big));
+
+  /// 流れ（＋が自分の優勢）。当たりの強さで動き、少しずつ0へ戻る
+  double momentum = 0;
+  int _strongSide = -1; // はっきり優勢だった側（流れが変わったかを見る）
+  int punditLines = 0;
+
+  /// 優勢の棒（−1〜1。＋が自分）
+  double get flowBar => (momentum / 8).clamp(-1.0, 1.0);
+
+  void _swing(int a, double dmg) {
+    momentum += (a == 0 ? 1 : -1) * dmg / 4;
+    final side = momentum > 0 ? 0 : 1;
+    if (momentum.abs() > 4.5) {
+      if (_strongSide >= 0 && _strongSide != side) {
+        _say('流れが変わった！${_n(side)}が盛り返す', 'The momentum swings! ${_n(side)} is fighting back', side: side, big: true, kind: CallKind.flow);
+        _crowd('場内がどよめく', 'The crowd roars', big: true);
+        _pundit('${_n(side)}が盛り返しました。ここが勝負所です', '${_n(side)} has turned it around. This is the moment');
+      }
+      _strongSide = side;
+    }
+  }
 
   String _n(int s) => c[s].f.shortName;
 
@@ -379,7 +420,9 @@ class Bout {
   void step() {
     if (over) return;
     if (moment == 0) {
-      _say('第$roundラウンド開始', 'Round $round', big: true);
+      if (round == 1 && calls.isEmpty) _intro();
+      _say('第$roundラウンド開始', 'Round $round', big: true, kind: CallKind.ring);
+      if (round == rounds && rounds >= 4) _finalRound();
       for (final x in c) {
         x.downsRound = 0;
         x.landedRound = 0;
@@ -405,8 +448,11 @@ class Bout {
       c[s].hp = math.min(100, c[s].hp + 0.5);
       if (rng.chance(0.35)) _say('${_n(s)}が組みついた。レフェリーが分ける', '${_n(s)} ties him up. The referee breaks them', side: s);
     }
-    // 作戦の効き目を実況で（ラウンドの3分の1ごと）
-    if (moment == 10 || moment == 20) _effectCall();
+    // 流れのまとめ（ラウンドの3分の1ごと）と、作戦の効き目
+    momentum *= 0.97;
+    if (moment == 10 || moment == 20) _flowCall();
+    if (moment == 25) _effectCall();
+    if (round == rounds && moment == 22 && _close()) _crowd('残り30秒！場内が総立ちで声を送る', 'Thirty seconds left! The whole arena is on its feet', big: true);
     // どちらが打つか
     final w0 = _rate(0), w1 = _rate(1);
     final roll = rng.next() * 1.25;
@@ -643,8 +689,6 @@ class Bout {
 
   double _cost(Stat t) => switch (t) { Stat.jab => 1.6, Stat.cross => 2.8, Stat.hook => 3.2, Stat.upper => 3.2, _ => 2.6 };
   double _base(Stat t) => switch (t) { Stat.jab => 4.0, Stat.cross => 8.5, Stat.hook => 9.5, Stat.upper => 9.5, _ => 7.5 };
-  String _name(Stat t) => punchJa(t);
-  String _nameEn(Stat t) => punchEn(t);
 
   /// その種類の技をいくつ持っているか
   int _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).length + (x.plan.aim != null && x.f.techs.contains(x.plan.aim) && x.plan.aim!.kinds.contains(k) ? 1 : 0);
@@ -730,11 +774,12 @@ class Bout {
     } else if (counter) {
       _say('${_n(a)}のカウンター！右がまともに入った', '${_n(a)} counters! A clean right lands', side: a, big: true);
       if (a == 0 && oppWeak == Weak.rightHand) _find(Weak.rightHand);
-    } else if (big) {
-      _say(rng.chance(0.5) ? '${_n(a)}の${_name(type)}が入った！' : '強烈な${_name(type)}！${_n(d)}がよろめく', rng.chance(0.5) ? '${_n(a)} lands a big ${_nameEn(type)}!' : 'Huge ${_nameEn(type)}! ${_n(d)} is rocked', side: a, big: true);
-    } else if (rng.chance(0.5)) {
-      _say('${_n(a)}の${_name(type)}が当たる', '${_n(a)} lands a ${_nameEn(type)}', side: a);
+    } else if (big || rng.chance(0.55)) {
+      final t = _hitText(a, type, big);
+      _say(t[0], t[1], side: a, big: big);
+      if (big && rng.chance(0.3)) _crowd(rng.chance(0.5) ? '会場がどよめく' : '大きな歓声が上がる', rng.chance(0.5) ? 'The crowd gasps' : 'A big roar goes up');
     }
+    _swing(a, dmg);
     if (d == 1) {
       if (!head && oppWeak == Weak.body && D.body > 35) _find(Weak.body);
       if (head && oppWeak == Weak.chin && big) _find(Weak.chin);
@@ -776,6 +821,8 @@ class Bout {
       D.hp = 18 + D.v(Stat.chin) * 1.1 + D.v(Stat.heart) * 0.6;
       D.body = math.min(D.body, 70);
       _say('${_n(d)}、カウント8で立ち上がった', '${_n(d)} beats the count at eight', side: d);
+      _crowd('場内が総立ちになる', 'The arena is on its feet', big: true);
+      _pundit(D.hp < 45 ? 'よく立ちました。でもダメージは残っています' : 'すぐ立ちました。足はしっかりしています', D.hp < 45 ? 'He beat the count, but he is still hurt' : 'Up quickly. His legs look fine');
     } else {
       _say('カウント10。${_n(d)}は立てない', 'Ten! ${_n(d)} can\'t get up', big: true);
       _finish(1 - d, Method.ko);
@@ -806,7 +853,9 @@ class Bout {
     }
     final why = _roundWhy(pts);
     roundCards.add(RoundCard(round, pts, why[0], why[1]));
-    _say('第$roundラウンド終了', 'End of round $round', big: true);
+    _say('第$roundラウンド終了', 'End of round $round', big: true, kind: CallKind.ring);
+    if (round == rounds - 1 && rounds >= 4 && _close()) _say('接戦のまま、最終ラウンドへ', 'Too close to call going into the last round', big: true, kind: CallKind.flow);
+    if (round == 3 && rounds >= 6) _roundThreePundit();
     for (final x in c) {
       x.sharp = 0;
       x.steady = false;
@@ -929,7 +978,118 @@ class Bout {
   }
 
   void _find(Weak w) {
-    if (found.add(w)) _say('見抜いた：${w.ja}', 'Read him: ${w.en}', side: 0, big: true);
+    if (found.add(w)) {
+      _say('見抜いた：${w.ja}', 'Read him: ${w.en}', side: 0, big: true);
+      _pundit('${_n(0)}の陣営は気づきましたね。${_n(1)}の${w == Weak.body ? 'ボディ' : w == Weak.chin ? 'あご' : w == Weak.stamina ? '後半のスタミナ' : '右の癖'}を狙えます', '${_n(0)}\'s corner has spotted it. They can go after ${_n(1)}\'s ${w == Weak.body ? 'body' : w == Weak.chin ? 'chin' : w == Weak.stamina ? 'late stamina' : 'right-hand habit'}');
+    }
+  }
+
+  /// 採点が競っているか（ジャッジ3人の差の平均が2点以内）
+  bool _close() => ([for (var j = 0; j < 3; j++) c[0].judge[j] - c[1].judge[j]].reduce((a, b) => a + b) / 3).abs() <= 2;
+
+  /// タイトル戦の入場とリングアナのコール。ふつうの試合は短く
+  void _intro() {
+    final a = _n(0), b = _n(1);
+    if (big) {
+      _say('リングアナ「青コーナー、$b！」', 'Ring announcer: "In the blue corner, $b!"', kind: CallKind.ring);
+      _crowd('相手の応援団から声が上がる', 'His supporters make some noise');
+      _say('リングアナ「赤コーナー、$a！」', 'Ring announcer: "In the red corner, $a!"', kind: CallKind.ring, big: true);
+      _crowd('会場が揺れるほどの歓声', 'The building shakes', big: true);
+      _pundit('${c[0].f.style.ja}の$aと、${c[1].f.style.ja}の$b。距離の取り合いが鍵です', '$a the ${c[0].f.style.en.toLowerCase()} against $b the ${c[1].f.style.en.toLowerCase()}. The fight for distance is the key');
+    } else {
+      _say('両者リング中央へ。レフェリーの注意を聞く', 'Both men meet the referee at center ring', kind: CallKind.ring);
+    }
+  }
+
+  /// 最終ラウンドの初め：採点の見立てと解説
+  void _finalRound() {
+    final d = [for (var j = 0; j < 3; j++) c[0].judge[j] - c[1].judge[j]].reduce((a, b) => a + b) / 3;
+    final a = _n(0);
+    if (d.abs() <= 2) {
+      _pundit('採点は競っています。この3分で決まります', 'The cards are close. These three minutes decide it');
+    } else if (d > 0) {
+      _pundit('$aは守り切れば勝ちが見えます', 'If $a stays safe, the win is there');
+    } else {
+      _pundit('$aは倒しにいくしかありません', '$a has to go for the knockout');
+    }
+  }
+
+  /// 3ラウンド目の終わりの解説：ここまでの流れ
+  void _roundThreePundit() {
+    final me = c[0], o = c[1];
+    final s0 = me.rangeAllT == 0 ? 0.5 : me.rangeWonT / me.rangeAllT, s1 = o.rangeAllT == 0 ? 0.5 : o.rangeWonT / o.rangeAllT;
+    if ((s0 - s1).abs() > 0.2) {
+      final w = s0 > s1 ? 0 : 1;
+      _pundit('ここまでは${_n(w)}が距離を支配していますね', 'So far ${_n(w)} is controlling the distance');
+    } else if (me.power != o.power) {
+      final w = me.power > o.power ? 0 : 1;
+      _pundit('${_n(w)}の強打のほうが多く当たっています', '${_n(w)} is landing the heavier shots');
+    } else {
+      _pundit('互いに譲らない、いい試合です', 'Neither man is giving an inch. A good fight');
+    }
+  }
+
+  /// 流れのまとめ：どちらが押しているか、このラウンドの当たりの数
+  void _flowCall() {
+    final me = c[0], o = c[1];
+    final x = me.landedRoundAll, y = o.landedRoundAll;
+    final lead = momentum + (x - y) * 0.6; // 流れと、このラウンドの当たりの差
+    if (lead.abs() < 1.5) {
+      _say('流れ：互角。$_n0と$_n1が探り合う（当たり$x対$y）', 'Momentum: even. Both men probing ($x–$y landed)', kind: CallKind.flow);
+      return;
+    }
+    final w = lead > 0 ? 0 : 1, l = 1 - w;
+    final L = c[l];
+    final how = L.body > 40
+        ? '${_n(l)}はボディが効いて足が止まりかけている'
+        : L.hp < 50
+            ? '${_n(l)}は効いている'
+            : c[w].rangeShareR > 0.65 && c[w].plan.range != L.plan.range
+                ? '${_n(w)}の距離で試合が進んでいる'
+                : '${_n(l)}は下がり始めた';
+    final howEn = L.body > 40
+        ? '${_n(l)} is slowing from the body work'
+        : L.hp < 50
+            ? '${_n(l)} is hurt'
+            : c[w].rangeShareR > 0.65 && c[w].plan.range != L.plan.range
+                ? 'it is being fought at ${_n(w)}\'s distance'
+                : '${_n(l)} is starting to back up';
+    _say('流れ：${_n(w)}が押している（当たり$x対$y）。$how', 'Momentum: ${_n(w)} on top ($x–$y landed). ${howEn[0].toUpperCase()}${howEn.substring(1)}', side: w, kind: CallKind.flow);
+  }
+
+  String get _n0 => _n(0);
+  String get _n1 => _n(1);
+
+  /// 当たったときの文：距離・パンチ・効き方で変える
+  List<String> _hitText(int a, Stat type, bool big) {
+    final A = _n(a), D = _n(1 - a), d = c[1 - a];
+    final where = switch (dist) {
+      Range.outside => ['距離の外から', 'from range, '],
+      Range.inside => ['懐に潜って', 'up close, '],
+      Range.mid => ['踏み込んで', 'stepping in, '],
+    };
+    final punch = switch (type) {
+      Stat.jab => rng.chance(0.5) ? ['ジャブを2つ突く', 'doubles the jab'] : ['鋭いジャブ', 'a sharp jab'],
+      Stat.cross => ['右ストレートを打ち抜く', 'drives the right hand through'],
+      Stat.hook => ['左フックを叩きつける', 'slams a left hook'],
+      Stat.upper => ['アッパーを突き上げる', 'rips an uppercut'],
+      _ => ['低く沈んでボディ', 'dips and digs to the body'],
+    };
+    List<String> react;
+    if (big) {
+      react = type == Stat.body
+          ? rng.pick([['$Dが体を折る', '$D doubles over'], ['$Dの動きが止まる', '$D freezes']])
+          : rng.pick([['$Dの顔が跳ね上がる', "$D's head snaps back"], ['$Dがよろめく', '$D staggers'], ['$Dの膝が落ちかける', "$D's knees dip"]]);
+    } else if (d.hp < 40) {
+      react = ['$Dの膝が揺れている', "$D's legs are shaky"];
+    } else if (type == Stat.jab) {
+      react = rng.pick([['$Dは前に出られない', '$D cannot get in'], ['$Dの顔がのけぞる', "$D's head goes back"]]);
+    } else if (type == Stat.body) {
+      react = d.body > 40 ? ['$Dが顔をしかめる', '$D winces'] : ['$Dが肘を下げる', '$D drops his elbows'];
+    } else {
+      react = rng.pick([['$Dはガードを固める', '$D covers up'], ['$Dが一歩下がる', '$D takes a step back']]);
+    }
+    return ['$A、${where[0]}${punch[0]}。${react[0]}', '$A ${where[1]}${punch[1]}. ${react[1][0].toUpperCase()}${react[1].substring(1)}'];
   }
 
   void _decide({bool tech = false}) {

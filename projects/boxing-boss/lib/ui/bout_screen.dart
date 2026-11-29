@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -131,6 +132,11 @@ class _BoutScreenState extends State<BoutScreen> {
 
   int heard = 0; // 音にした実況の数
   Timer? jingle; // 勝ち負けの曲を少し遅らせて鳴らす
+  // ダウンのカウント
+  bool counting = false;
+  int downCount = 0, downTarget = 0, downSide = 0;
+  int downAt = 0; // カウントの間は、ダウンの行までしか見せない（結果を先に出さない）
+  Timer? countTimer;
 
   @override
   void initState() {
@@ -153,6 +159,7 @@ class _BoutScreenState extends State<BoutScreen> {
     timer?.cancel();
     scroll.dispose();
     jingle?.cancel();
+    countTimer?.cancel();
     Sound.crowd(false);
     Sound.bgm('bgm_gym');
     super.dispose();
@@ -164,6 +171,9 @@ class _BoutScreenState extends State<BoutScreen> {
     for (final c in bout.calls.skip(heard)) {
       if (c.down) {
         Sound.sfx('down');
+        Sound.surge();
+      } else if (c.big && (c.kind == CallKind.crowd || c.kind == CallKind.flow)) {
+        Sound.surge();
       } else if (c.side < 0 && c.big && (c.ja.contains('ラウンド開始') || c.ja.contains('ラウンド終了'))) {
         Sound.sfx('gong');
       } else if (c.side >= 0 && !punched && (c.ja.contains('当た') || c.ja.contains('入った') || c.big)) {
@@ -185,8 +195,53 @@ class _BoutScreenState extends State<BoutScreen> {
       _finish();
       return;
     }
+    final before = bout.calls.length;
     bout.step();
+    final down = bout.calls.skip(before).where((c) => c.down).firstOrNull;
     _sounds();
+    if (down != null) {
+      // ダウン：画面が揺れて暗くなり、カウントを1つずつ読む
+      timer?.cancel();
+      downAt = bout.calls.indexOf(down) + 1;
+      _countDown(1 - down.side);
+      setState(() {});
+      _scrollEnd();
+      return;
+    }
+    _afterStep();
+  }
+
+  void _scrollEnd() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+      });
+
+  /// ダウンのカウント（立てば8、KOなら10、3度目のダウンはそこで終わり）
+  void _countDown(int downed) {
+    downSide = downed;
+    downCount = 0;
+    downTarget = bout.over ? (bout.result!.method == Method.ko ? 10 : 0) : 8;
+    counting = true;
+    countTimer?.cancel();
+    countTimer = Timer.periodic(const Duration(milliseconds: 450), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (downCount < downTarget) {
+        setState(() => downCount++);
+        return;
+      }
+      t.cancel();
+      countTimer = Timer(const Duration(milliseconds: 1100), () {
+        if (!mounted) return;
+        counting = false;
+        _afterStep();
+        if (!bout.over && !bout.betweenRounds) _run();
+      });
+    });
+  }
+
+  void _afterStep() {
     if (bout.betweenRounds) {
       timer?.cancel();
       phase = _Phase.corner;
@@ -199,9 +254,7 @@ class _BoutScreenState extends State<BoutScreen> {
       _finish();
     }
     setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
-    });
+    _scrollEnd();
   }
 
   bool get _decision => const [Method.decision, Method.techDecision, Method.draw, Method.techDraw].contains(bout.result!.method) && bout.result!.cards.isNotEmpty;
@@ -440,21 +493,15 @@ class _BoutScreenState extends State<BoutScreen> {
   }
 
   // ---------- 試合：上にリングの枠、下に実況 ----------
-  Widget _fight() => Column(children: [
-        _Ring(bout: bout, offer: widget.offer),
+  Widget _fight() => Stack(children: [
+        Column(children: [
+        Transform.translate(offset: Offset(counting && downCount.isOdd ? 5 : 0, counting && downCount.isOdd ? -2 : 0), child: _Ring(bout: bout, offer: widget.offer, upTo: counting ? downAt : null)),
         Expanded(
           child: ListView.builder(
             controller: scroll,
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            itemCount: bout.calls.length,
-            itemBuilder: (_, i) {
-              final cl = bout.calls[i];
-              final color = cl.down ? C.gold : cl.side == 0 ? C.text : cl.side == 1 ? const Color(0xFFE59A93) : C.sub;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Text(cl.text, style: ts(cl.big ? 14 : 13, w: cl.big ? FontWeight.w700 : FontWeight.w400, c: color, h: 1.4)),
-              );
-            },
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            itemCount: counting ? downAt : bout.calls.length,
+            itemBuilder: (_, i) => _CallLine(call: bout.calls[i], names: [bout.c[0].f.shortName, bout.c[1].f.shortName]),
           ),
         ),
         LinearProgressIndicator(value: bout.moment / Bout.momentsPerRound, minHeight: 3, color: C.red, backgroundColor: C.line),
@@ -474,6 +521,8 @@ class _BoutScreenState extends State<BoutScreen> {
             Text('${bout.shoutsLeft}', style: ts(14, w: FontWeight.w700, c: C.sub)),
           ]),
         ),
+        ]),
+        if (counting) Positioned.fill(child: _DownOverlay(name: bout.c[downSide].f.shortName, mine: downSide == 0, count: downCount, target: downTarget)),
       ]);
 
   // ---------- 合間：画面全体がコーナー ----------
@@ -666,14 +715,15 @@ List<String> sideSigns(Corner x) {
 
 /// リングの枠：両者の様子と、決まったパンチを大きく（後でここに3Dを入れる）
 class _Ring extends StatelessWidget {
-  const _Ring({required this.bout, required this.offer});
+  const _Ring({required this.bout, required this.offer, this.upTo});
   final Bout bout;
   final Offer offer;
+  final int? upTo; // ここまでの実況だけを見る
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height * 0.36;
     Call? big;
-    for (final c in bout.calls.reversed.take(6)) {
+    for (final c in bout.calls.take(upTo ?? bout.calls.length).toList().reversed.take(6)) {
       if (c.big && c.side >= 0) {
         big = c;
         break;
@@ -711,10 +761,12 @@ class _Ring extends StatelessWidget {
             big?.text ?? '',
             key: ValueKey(big),
             textAlign: TextAlign.center,
-            style: ts(19, w: FontWeight.w800, c: big == null ? C.text : big.down ? C.gold : big.side == 0 ? C.text : const Color(0xFFE59A93), h: 1.35),
+            style: ts(19, w: FontWeight.w800, c: big == null ? C.text : big.down ? C.gold : big.side == 0 ? const Color(0xFFFF8A80) : const Color(0xFFB9B9C2), h: 1.35),
           ),
         ),
         const Spacer(),
+        _FlowBar(value: bout.flowBar, left: bout.c[0].f.shortName, right: bout.c[1].f.shortName),
+        const SizedBox(height: 6),
         Text(tr('第${bout.round}ラウンド${offer.away ? '・敵地' : ''}', 'Round ${bout.round}${offer.away ? ' · away' : ''}'), style: ts(11, c: C.faint)),
       ]),
     );
@@ -745,3 +797,148 @@ class _Choices<T> extends StatelessWidget {
 
 /// 階級の名前（短い表示用）
 String clsLabel(int cls) => weightClasses[cls].label;
+
+/// 実況の1行：自分の選手は左に赤、相手は右に灰。流れ・解説・会場は形を変える
+class _CallLine extends StatelessWidget {
+  const _CallLine({required this.call, required this.names});
+  final Call call;
+  final List<String> names;
+
+  static const _oppText = Color(0xFFB9B9C2);
+
+  Widget _tag(int side) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(color: side == 0 ? C.redDeep : const Color(0xFF3B3B44), borderRadius: BorderRadius.circular(4)),
+        child: Text(names[side], style: ts(11, w: FontWeight.w800, c: Colors.white)),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final cl = call;
+    final w = cl.big ? FontWeight.w700 : FontWeight.w400;
+    Widget body;
+    if (cl.down) {
+      body = Center(child: Text(cl.text, textAlign: TextAlign.center, style: ts(16, w: FontWeight.w800, c: C.gold, h: 1.4)));
+    } else {
+      switch (cl.kind) {
+        case CallKind.flow:
+          body = Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+            decoration: BoxDecoration(color: C.surface2, borderRadius: BorderRadius.circular(6), border: Border(left: BorderSide(color: cl.side == 1 ? const Color(0xFF6A6A74) : cl.side == 0 ? C.red : C.gold, width: 3))),
+            child: Text(cl.text, style: ts(13, w: FontWeight.w700, c: C.gold, h: 1.4)),
+          );
+        case CallKind.pundit:
+          body = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.mic_none, size: 15, color: Color(0xFFD9C38A))),
+            const SizedBox(width: 6),
+            Expanded(child: Text(cl.text, style: ts(13, c: const Color(0xFFD9C38A), h: 1.45))),
+          ]);
+        case CallKind.crowd:
+          body = Center(child: Text(cl.text, textAlign: TextAlign.center, style: ts(cl.big ? 13 : 12, w: w, c: C.faint, h: 1.4)));
+        case CallKind.ring:
+          body = Center(child: Text(cl.text, textAlign: TextAlign.center, style: ts(12, w: FontWeight.w700, c: C.sub, h: 1.4)));
+        case CallKind.play:
+          if (cl.side < 0) {
+            body = Center(child: Text(cl.text, textAlign: TextAlign.center, style: ts(12, c: C.sub, h: 1.4)));
+          } else if (cl.side == 0) {
+            body = Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: 0.9,
+                alignment: Alignment.centerLeft,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _tag(0),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(cl.text, style: ts(cl.big ? 14 : 13, w: w, c: cl.big ? const Color(0xFFFF8A80) : C.text, h: 1.4))),
+                ]),
+              ),
+            );
+          } else {
+            body = Align(
+              alignment: Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.9,
+                alignment: Alignment.centerRight,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: Text(cl.text, textAlign: TextAlign.right, style: ts(cl.big ? 14 : 13, w: w, c: cl.big ? Colors.white : _oppText, h: 1.4))),
+                  const SizedBox(width: 6),
+                  _tag(1),
+                ]),
+              ),
+            );
+          }
+      }
+    }
+    return Padding(padding: const EdgeInsets.symmetric(vertical: 3), child: body);
+  }
+}
+
+/// 流れの棒：真ん中から、優勢な側へ伸びる（左が自分）
+class _FlowBar extends StatelessWidget {
+  const _FlowBar({required this.value, required this.left, required this.right});
+  final double value;
+  final String left, right;
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Text(tr('流れ', 'Momentum'), style: ts(10, c: C.faint)),
+        const SizedBox(height: 2),
+        Row(children: [
+          SizedBox(width: 56, child: Text(left, style: ts(11, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: LayoutBuilder(builder: (_, box) {
+              final half = box.maxWidth / 2, len = value.abs() * half;
+              return SizedBox(
+                height: 8,
+                child: Stack(children: [
+                  Container(decoration: BoxDecoration(color: C.line, borderRadius: BorderRadius.circular(4))),
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 250),
+                    left: value >= 0 ? half - len : half,
+                    width: len,
+                    top: 0,
+                    bottom: 0,
+                    child: Container(decoration: BoxDecoration(color: value >= 0 ? C.red : const Color(0xFF8A8A94), borderRadius: BorderRadius.circular(4))),
+                  ),
+                  Positioned(left: half - 1, width: 2, top: 0, bottom: 0, child: Container(color: C.faint)),
+                ]),
+              );
+            }),
+          ),
+          SizedBox(width: 56, child: Text(right, textAlign: TextAlign.right, style: ts(11, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+        ]),
+      ]);
+}
+
+/// ダウンの演出：画面が暗くなって揺れ、カウントを1つずつ読む
+class _DownOverlay extends StatelessWidget {
+  const _DownOverlay({required this.name, required this.mine, required this.count, required this.target});
+  final String name;
+  final bool mine;
+  final int count, target;
+  @override
+  Widget build(BuildContext context) {
+    final done = count >= target;
+    final end = target == 10 ? tr('KO！', 'KO!') : target == 0 ? tr('試合終了', 'It\'s over') : tr('立ち上がった！', 'He\'s up!');
+    return Container(
+      color: Colors.black.withValues(alpha: 0.8),
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(count),
+        tween: Tween(begin: 1, end: 0),
+        duration: const Duration(milliseconds: 300),
+        builder: (_, v, child) => Transform.translate(offset: Offset(math.sin(v * math.pi * 6) * 10 * v, 0), child: child),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(tr('ダウン！', 'DOWN!'), style: ts(30, w: FontWeight.w800, c: C.red)),
+            const SizedBox(height: 6),
+            Text(name, style: ts(18, w: FontWeight.w700, c: mine ? C.text : const Color(0xFFB9B9C2))),
+            const SizedBox(height: 18),
+            Text(count == 0 ? '' : '$count', style: ts(96, w: FontWeight.w800, c: C.gold, h: 1.0)),
+            const SizedBox(height: 12),
+            AnimatedOpacity(opacity: done ? 1 : 0, duration: const Duration(milliseconds: 200), child: Text(end, style: ts(26, w: FontWeight.w800, c: target == 8 ? C.good : C.red))),
+          ]),
+        ),
+      ),
+    );
+  }
+}

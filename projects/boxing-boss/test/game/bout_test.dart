@@ -92,4 +92,17 @@ void main() {
     }
     expect(win, greaterThan(40));
   });
+
+  test('実況には流れのまとめ・解説・リングの行が入り、タイトル戦はコールから始まる', () {
+    final r = Rng(21);
+    final bout = Bout(me: Fighter.create(r, 1, level: 10), opp: Fighter.create(r, 2, level: 10), rounds: 8, rng: Rng(8), oppWeak: Weak.body, big: true);
+    bout.runToEnd();
+    expect(bout.calls.first.kind, CallKind.ring);
+    expect(bout.calls.first.ja, contains('リングアナ'));
+    expect(bout.calls.any((c) => c.kind == CallKind.flow && c.ja.startsWith('流れ')), isTrue);
+    expect(bout.calls.any((c) => c.kind == CallKind.pundit), isTrue);
+    // 自分と相手の動きの行は、名前から始まる
+    final plays = bout.calls.where((c) => c.kind == CallKind.play && c.side >= 0 && !c.down && !c.ja.startsWith('見抜いた') && !c.ja.startsWith('会長') && !c.ja.startsWith('大振り') && !c.ja.startsWith('強烈'));
+    expect(plays.where((c) => !c.ja.startsWith(bout.c[0].f.shortName) && !c.ja.startsWith(bout.c[1].f.shortName)).length, lessThan(plays.length ~/ 10 + 1));
+  });
 }
