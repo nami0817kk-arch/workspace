@@ -259,6 +259,7 @@ class Fighter {
     this.lastOppStyle = -1,
     this.shotDue = -1,
     this.shotTier = -1,
+    this.paceIdx = 1,
     List<String>? honors,
     this.lessonStyle = -1,
     this.mandMisses = 0,
@@ -335,6 +336,7 @@ class Fighter {
   int lastOppStyle; // 前の試合の相手の型（Style の番号）
   int shotDue; // 指名挑戦者：この週までに王座挑戦の話が来る（−1 なし・−2 断った）
   int shotTier; // 指名挑戦者になっている段（Tier の番号）
+  int paceIdx; // 試合の間隔の方針（FightPace の番号。0 詰めて・1 ふつう・2 じっくり）
   final List<String> honors; // 勲章（新人王など。「日本語|English」）
   int lessonStyle; // 振り返った相手の型（次の試合で同じ型なら少し有利。−1 はなし）
   static const ownMenu = 1, ownTech = 2, ownAim = 8, ownCut = 16;
@@ -463,7 +465,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
-        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'hon': honors,
+        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'fpc': paceIdx, 'hon': honors,
         'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
@@ -545,6 +547,7 @@ class Fighter {
       lastOppStyle: j['los'] ?? -1,
       shotDue: j['sd'] ?? -1,
       shotTier: j['st1'] ?? -1,
+      paceIdx: ((j['fpc'] ?? 1) as int).clamp(0, 2),
       honors: ((j['hon'] as List?) ?? []).cast<String>().toList(),
       lessonStyle: j['lsn'] ?? -1,
       lastResult: j['lres'] ?? 0,

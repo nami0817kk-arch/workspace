@@ -12,6 +12,8 @@ import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'injury_sheet.dart';
+import 'match_sheet.dart';
+import '../game/match.dart';
 import 'rest_box.dart';
 import 'theme.dart';
 
@@ -864,29 +866,34 @@ class _FightPlan extends StatelessWidget {
       Text(tr('試合は決まっていない', 'No fight booked'), style: ts(14, w: FontWeight.w700)),
       Text(tr('試合の話は2〜3か月前に届く。待たずに興行主に頼むこともできる', 'Offers come 2–3 months ahead. You can also ask promoters to find one'), style: ts(12, c: C.sub, h: 1.5)),
       const SizedBox(height: 6),
-      if (f.seekWeek >= 0)
-        Text(tr('探してもらっている（1〜2週で話が来る）', 'Promoters are looking (1–2 weeks)'), style: ts(13, w: FontWeight.w700, c: C.good))
+      if (ctl.game.asking(f))
+        Text(tr('相手の陣営に申し込んでいる（1〜2週で返事）', 'Waiting for the other camp to reply (1–2 weeks)'), style: ts(13, w: FontWeight.w700, c: C.good))
       else
-        Row(children: [
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => ctl.seekFight(f, kind: 1),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.gold), padding: const EdgeInsets.symmetric(horizontal: 6)),
-              child: Text(tr('ランキング戦を探す', 'Find a ranked bout'), style: ts(12, w: FontWeight.w700, c: C.gold), textAlign: TextAlign.center),
+        FilledButton.icon(
+          onPressed: () => showMatchSheet(context, ctl, f),
+          icon: const Icon(Icons.person_search, size: 18),
+          label: Text(tr('相手を選ぶ', 'Pick an opponent'), style: ts(14, w: FontWeight.w700)),
+          style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
+        ),
+      const SizedBox(height: 4),
+      Text(tr('候補から相手と時期を選んで申し込む。待っていれば向こうからも話が届く', 'Choose an opponent and a date, or wait for offers to come in'), style: ts(11, c: C.faint, h: 1.45)),
+      const SizedBox(height: 8),
+      Wrap(spacing: 0, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('試合の間隔', 'Fight pace'), style: ts(12, w: FontWeight.w700, c: C.sub))),
+        for (final p in FightPace.values)
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: ChoiceChip(
+              label: Text(p.label, style: ts(12, w: FontWeight.w700, c: p.index == f.paceIdx ? Colors.white : C.text)),
+              selected: p.index == f.paceIdx,
+              selectedColor: C.redDeep,
+              backgroundColor: C.surface2,
+              showCheckmark: false,
+              onSelected: (_) => ctl.setPace(f, p),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () => ctl.seekFight(f, kind: 2),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 6)),
-              child: Text(tr('調整試合を探す', 'Find a tune-up'), style: ts(12, w: FontWeight.w700), textAlign: TextAlign.center),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 4),
-        Text(tr('ランキング戦はランキング入りの相手（勝てば大きく上がるが強い）。調整試合は名前のない相手（勝ちやすいが上がりは小さい）', 'Ranked bouts are against ranked fighters (big jump if he wins, but tougher). Tune-ups are against unranked opponents (easier, smaller step)'),
-            style: ts(11, c: C.faint, h: 1.45)),
+      ]),
+      Text(FightPace.values[f.paceIdx].desc, style: ts(11, c: C.faint, h: 1.45)),
     ]);
   }
 }
