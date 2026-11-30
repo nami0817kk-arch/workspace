@@ -10,6 +10,8 @@ import '../game/promo.dart';
 import '../game/stats.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
+import '../game/oppinfo.dart';
+import 'opp_sheet.dart';
 import 'calendar_screen.dart';
 import '../game/rookie.dart';
 import 'controller.dart';
@@ -108,10 +110,26 @@ class OfferCard extends StatelessWidget {
           Expanded(child: Text(f.shortName, style: ts(15, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
           Text(tr('対', 'vs'), style: ts(12, c: C.red, w: FontWeight.w700)),
           const SizedBox(width: 8),
-          Expanded(child: Text(o.opp.fullName, textAlign: TextAlign.right, style: ts(15, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: 8),
-          Face(seed: o.opp.seed, art: o.opp.face, size: 40),
+          Expanded(
+            child: InkWell(
+              onTap: () => showOppSheet(context, ctl, f, o.opp, offer: o),
+              child: Row(children: [
+                Expanded(child: Text(o.opp.fullName, textAlign: TextAlign.right, style: ts(15, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: 8),
+                Face(seed: o.opp.seed, art: o.opp.face, size: 40),
+              ]),
+            ),
+          ),
         ]),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => showOppSheet(context, ctl, f, o.opp, offer: o),
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6), minimumSize: const Size(0, 30), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            icon: const Icon(Icons.search, size: 16, color: C.gold),
+            label: Text(tr('相手を詳しく見る', 'Scout the opponent'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+          ),
+        ),
         const SizedBox(height: 6),
         Text('${o.rounds}${tr('回戦', ' rounds')}・${o.opp.record}・${o.opp.regionLabel}${o.opp.rival >= 0 ? tr('・宿敵の選手', ' · rival fighter') : ''}', style: ts(12, c: C.sub)),
         if (o.away || o.rematch || o.show != 0)
@@ -136,6 +154,7 @@ class OfferCard extends StatelessWidget {
         }),
         if (pen > 0) Text(tr('減量がきつい：スタミナ−${pen.round()}', 'Hard weight cut: −${pen.round()} stamina'), style: ts(12, c: C.warn)),
         if (f.injured) Text(tr('怪我が治っていない（あと${f.injuryWeeks}週）', 'Still injured (${f.injuryWeeks} wk)'), style: ts(12, c: C.red)),
+        if (mode != OfferMode.due) _Outcome(lines: g.offerOutcome(f, o)),
         const SizedBox(height: 8),
         if (mode == OfferMode.offer)
           Row(children: [
@@ -186,6 +205,35 @@ class OfferCard extends StatelessWidget {
     if (d > -1.5) return tr('見立て：少し格下', 'Read: a step below');
     return tr('見立て：格下', 'Read: well below');
   }
+}
+
+/// 「この話を受けると」：勝ったら・負けたら・お金・休み
+class _Outcome extends StatelessWidget {
+  const _Outcome({required this.lines});
+  final List<Outcome> lines;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+        decoration: BoxDecoration(color: C.bg.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(8), border: Border.all(color: C.goldEdge)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('この話を受けると', 'If you take this fight'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+          const SizedBox(height: 4),
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(l.good ? Icons.arrow_upward : l.bad ? Icons.arrow_downward : Icons.circle, size: l.good || l.bad ? 13 : 6, color: l.good ? C.good : l.bad ? C.warn : C.faint),
+                ),
+                const SizedBox(width: 6),
+                Expanded(child: Text(l.text, style: ts(12, c: C.text, h: 1.45))),
+              ]),
+            ),
+        ]),
+      );
 }
 
 class _ChallengeRow extends StatelessWidget {

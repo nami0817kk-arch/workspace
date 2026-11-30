@@ -9,6 +9,7 @@ import '../game/persona.dart';
 import '../game/world.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'opp_sheet.dart';
 import 'theme.dart';
 
 /// 相手を選ぶ：候補6〜8人から選び、試合の時期を決めて申し込む（1〜2週で返事）
@@ -86,7 +87,9 @@ class _OptionCard extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: cardDeco(border: o.ranked ? C.gold : C.goldEdge),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+        InkWell(
+          onTap: () => showOppSheet(context, ctl, f, n),
+          child: Row(children: [
           Face(seed: n.seed, art: n.face, size: 44),
           const SizedBox(width: 10),
           Expanded(
@@ -104,6 +107,7 @@ class _OptionCard extends StatelessWidget {
             Text(tr('${(win * 10).round()}割', '${(win * 100).round()}%'), style: ts(17, w: FontWeight.w800, c: win >= 0.65 ? C.good : win >= 0.4 ? C.text : C.warn)),
           ]),
         ]),
+        ),
         const SizedBox(height: 6),
         Text('${tr('型', 'Style')}：${n.style.label}${e > 0 ? tr('（有利）', ' (good match-up)') : e < 0 ? tr('（苦手）', ' (bad match-up)') : ''}', style: ts(12, c: e > 0 ? C.good : e < 0 ? C.warn : C.sub)),
         Text(
@@ -114,9 +118,14 @@ class _OptionCard extends StatelessWidget {
         Text(tr('$rounds回戦・報酬${yen(purse)}（ジムに${yen((purse * gymCut).round())}）・受けてくれる見込み${(acc * 10).round()}割', '$rounds rounds · purse ${yen(purse)} (gym ${yen((purse * gymCut).round())}) · ~${(acc * 100).round()}% they say yes'),
             style: ts(11, c: C.sub, h: 1.4)),
         const SizedBox(height: 6),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          TextButton.icon(
+            onPressed: () => showOppSheet(context, ctl, f, n),
+            icon: const Icon(Icons.search, size: 16, color: C.gold),
+            label: Text(tr('詳しく', 'Details'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+          ),
+          const SizedBox(width: 6),
+          FilledButton(
             onPressed: g.asking(f) || g.booked(f)
                 ? null
                 : () {
@@ -126,7 +135,7 @@ class _OptionCard extends StatelessWidget {
             style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 16)),
             child: Text(tr('申し込む', 'Ask'), style: ts(13, w: FontWeight.w700)),
           ),
-        ),
+        ]),
       ]),
     );
   }
