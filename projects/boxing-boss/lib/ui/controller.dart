@@ -12,6 +12,7 @@ import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import '../game/rookie.dart';
+import '../game/events.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -120,6 +121,16 @@ class GameController extends ChangeNotifier {
 
   void enterRookie(Fighter f) {
     game.enterRookie(f);
+    _changed();
+  }
+
+  void enterAClass(Fighter f) {
+    game.enterAClass(f);
+    _changed();
+  }
+
+  void goTrip(Fighter f, Trip t) {
+    game.goTrip(f, t);
     _changed();
   }
 

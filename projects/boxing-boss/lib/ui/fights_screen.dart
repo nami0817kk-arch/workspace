@@ -11,6 +11,7 @@ import '../game/stats.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
 import '../game/oppinfo.dart';
+import '../game/events.dart';
 import 'opp_sheet.dart';
 import 'calendar_screen.dart';
 import '../game/rookie.dart';
@@ -32,6 +33,7 @@ class FightsScreen extends StatelessWidget {
       TabBanner(asset: 'assets/banner/schedule.jpg', title: tr('予定', 'Schedule'), sub: g.fixtures.isEmpty ? tr('決まった試合はまだない', 'No fights booked') : tr('決まった試合 ${g.fixtures.length}', '${g.fixtures.length} booked')),
       MonthCalendar(ctl: ctl),
       _RookieBox(ctl: ctl),
+      _EventBox(ctl: ctl),
       FirstHint(seen: g.hintSeen('fights'), onClose: () => ctl.seeHint('fights'), text: tr('届いた話は受けるか、交渉するか、断る。ランキングの上の相手には自分から申し込める。', 'Take an offer, haggle, or turn it down. You can also challenge higher-ranked fighters.')),
       if (due.isNotEmpty) ...[
         SectionTitle(tr('今週の試合', 'Fight night')),
@@ -95,7 +97,8 @@ class OfferCard extends StatelessWidget {
         Row(children: [
           if (o.title != null) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(o.defense ? tr('${o.title!.ja}王座 防衛戦', '${o.title!.en} defense') : tr('${o.title!.ja}王座 挑戦', '${o.title!.en} title shot'), color: C.gold, fg: const Color(0xFF241A06))),
           if (o.mandChal) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('指名挑戦', 'Mandatory shot'), color: C.redDeep)),
-          if (o.title == null && o.show == 0)
+          if (o.event != 0) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(Ev.name(o.event), color: C.gold, fg: const Color(0xFF241A06))),
+          if (o.title == null && o.show == 0 && o.event == 0 && o.rookieRound == 0)
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: ctl.game.npcById(ctl.game.fighter(o.fighterId)?.cls ?? 0, o.opp.id) != null ? Chip2(tr('ランキング戦', 'Ranked'), color: C.redDeep) : Chip2(tr('調整試合', 'Tune-up')),
@@ -503,6 +506,64 @@ class _RookieBox extends StatelessWidget {
             ]),
           ),
         if (g.rookieEntryOpen && can.isEmpty && g.rookie.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('今年出られる選手はいない', 'No eligible fighters this year'), style: ts(12, c: C.sub))),
+      ]),
+    );
+  }
+}
+
+/// 大会とイベント：最強挑戦者決定戦・A級トーナメント・大晦日の興行（海外遠征は選手の画面から）
+class _EventBox extends StatelessWidget {
+  const _EventBox({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final base = g.week - g.yearWeek;
+    final can = [for (final f in g.fighters) if (g.canEnterAClass(f)) f];
+    String day(int yw) => g.fightDay(base + yw + (yw < g.yearWeek - 1 ? 52 : 0));
+    Widget line(String head, String body) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(head, style: ts(13, w: FontWeight.w700)),
+            Text(body, style: ts(11, c: C.faint, h: 1.45)),
+          ]),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.goldEdge),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.event_note, size: 18, color: C.gold),
+          const SizedBox(width: 6),
+          Text(tr('大会とイベント', 'Tournaments and events'), style: tsH(16)),
+        ]),
+        line(tr('最強挑戦者決定戦（${day(EvCal.elimFight)}）', 'Title eliminator (${day(EvCal.elimFight)})'),
+            tr('11月に日本ランキング1〜3位の選手へ話が来る。勝てば日本王座への指名挑戦者', 'In November, fighters ranked 1–3 nationally get the call. The winner earns the national title shot')),
+        line(tr('A級トーナメント（申し込みは8月・決勝は2月）', 'A-class tournament (entries in August, final in February)'),
+            tr('A級で日本ランキング7位より下の選手が出られる（1階級に1人）。8回戦の勝ち抜き。優勝すれば日本ランキングの5位前後へ', 'Open to A-class fighters outside the national top 6 (one per class). Eight-rounders, knockout format. The winner jumps to around #5')),
+        for (final e in g.aClass.entries)
+          if (g.fighter(e.key) != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(tr('${g.fighter(e.key)!.shortName}：次は${EvCal.aNamesJa[e.value]}（${day(EvCal.aRounds[e.value])}）', '${g.fighter(e.key)!.shortName}: next is the ${EvCal.aNamesEn[e.value]} (${day(EvCal.aRounds[e.value])})'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+            ),
+        for (final f in can)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Expanded(child: Text('${f.shortName}・${weightClasses[f.cls].label}・${f.record}', style: ts(13))),
+              FilledButton(
+                onPressed: () => ctl.enterAClass(f),
+                style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                child: Text(tr('申し込む', 'Enter'), style: ts(13, w: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        line(tr('大晦日の興行（12月31日）', "New Year's Eve show (31 December)"),
+            tr('11月に人気40以上（王者は30以上）の選手を1人招待。報酬はふつうの2倍、勝てば人気+10', 'In November, one fighter with 40+ fans (30+ for champions) is invited. Double purse, +10 fans for a win')),
+        line(tr('海外遠征（いつでも・選手の画面から）', 'Fighting abroad (any time, from the fighter screen)'),
+            tr('アメリカ・メキシコ・フィリピン。報酬は多いが敵地で、渡航費がかかる', 'USA, Mexico or the Philippines. Bigger purses, but away judging and travel costs')),
       ]),
     );
   }

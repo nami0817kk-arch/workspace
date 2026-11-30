@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'bout.dart';
 import 'career.dart';
 import 'fighter.dart';
+import 'events.dart';
 import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
@@ -138,7 +139,23 @@ extension OppInfo on Game {
     final out = <Outcome>[];
     final ranked = npcById(f.cls, o.opp.id) != null;
     final now = rankOf(f, Tier.japan);
-    if (o.rookieRound > 0) {
+    if (o.event == Ev.eliminator) {
+      out.add(Outcome('勝てば日本王座の指名挑戦者。2〜4か月のうちに挑戦の話が必ず来る', 'Win and he is the mandatory challenger: a national title shot within 2–4 months', good: true));
+      out.add(Outcome('負けるとランキングの点が下がる', 'Lose and he drops in the rankings', bad: true));
+    } else if (o.event == Ev.aClass) {
+      final i = o.eventRound - 1;
+      out.add(i >= 2
+          ? Outcome('勝てば優勝。日本ランキングの5位前後に入り、人気+8・評判+3', 'Win and he takes the tournament: about #5 nationally, +8 fans, +3 reputation', good: true)
+          : Outcome('勝てば${EvCal.aNamesJa[i + 1]}へ進む', 'Win and he goes on to the ${EvCal.aNamesEn[i + 1]}', good: true));
+      out.add(Outcome('負けたらそこで敗退', 'Lose and he is out', bad: true));
+    } else if (o.event == Ev.newYear) {
+      out.add(Outcome('勝てば人気+10・評判+3。テレビの前で名前が売れる', 'Win and he gains 10 fans and 3 reputation in front of the nation', good: true));
+      out.add(Outcome('負けても、人気の下がり方はふつうの半分', 'Even a loss costs only half the usual fans'));
+      out.add(Outcome('断っても悪いことは起きない', 'Turning it down costs nothing'));
+    } else if (o.event >= Ev.tripBase) {
+      out.add(Outcome(Trip.values[o.event - Ev.tripBase].descJa, Trip.values[o.event - Ev.tripBase].descEn, good: true));
+      out.add(Outcome('試合の2週前から現地で軽く調整する（練習は止まる）', 'He spends the last two weeks abroad, training lightly'));
+    } else if (o.rookieRound > 0) {
       final i = o.rookieRound - 1;
       out.add(i == 4
           ? Outcome('勝てば全日本新人王。日本ランキングに入り、人気+12', 'Win and he is All-Japan Rookie of the Year: national ranking, +12 fans', good: true)

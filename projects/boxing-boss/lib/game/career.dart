@@ -11,6 +11,7 @@ import 'persona.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'promo.dart';
+import 'events.dart';
 import 'rookie.dart';
 import 'scout.dart';
 import 'stats.dart';
@@ -37,11 +38,13 @@ class Offer {
   int rankAt = 0; // 話が来たときの相手のランキング（選択防衛の報酬と評判に効く）
   int rookieRound = 0; // 新人王戦の回（1〜5。0 はふつうの試合）
   int studied = 0; // この相手のビデオ研究の回数（読みが深まる。3回まで）
+  int event = 0; // 大会・イベント（Ev の番号。0 はふつうの試合）
+  int eventRound = 0; // A級トーナメントの回（1〜3）
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
         'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.key,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt, if (mandChal) 'mc': 1, if (rookieRound != 0) 'rr': rookieRound, if (studied != 0) 'sv': studied,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt, if (mandChal) 'mc': 1, if (rookieRound != 0) 'rr': rookieRound, if (studied != 0) 'sv': studied, if (event != 0) 'ev': event, if (eventRound != 0) 'er': eventRound,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
@@ -56,7 +59,9 @@ class Offer {
       ..rankAt = j['rk'] ?? 0
       ..mandChal = j['mc'] == 1
       ..rookieRound = j['rr'] ?? 0
-      ..studied = j['sv'] ?? 0;
+      ..studied = j['sv'] ?? 0
+      ..event = j['ev'] ?? 0
+      ..eventRound = j['er'] ?? 0;
 }
 
 /// 終わった試合の記録
@@ -261,7 +266,7 @@ extension Career on Game {
     }
     // 試合の話
     for (final f in fighters) {
-      if (f.sidelined || booked(f) || inRookie(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
+      if (f.sidelined || booked(f) || inRookie(f) || inAClass(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
       final seek = f.seekWeek >= 0 && week >= f.seekWeek;
       if (!seek && week - f.lastFight < 3) continue;
       if (asking(f)) continue; // 自分から申し込んで返事待ち
@@ -334,7 +339,7 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(shotAt.world ? 0.02 : 0.15)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.012 : 0.15)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
         _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
@@ -674,6 +679,7 @@ extension Career on Game {
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
     rookieAfter(f, o, res);
+    eventAfter(f, o, res);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);
