@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'game/game.dart';
+import 'monetization/ad_service.dart';
+import 'monetization/monetization.dart';
+import 'monetization/purchase_service.dart';
 import 'ui/app.dart';
 import 'ui/controller.dart';
 import 'ui/world_map.dart';
@@ -27,5 +32,8 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['Noto Sans JP'], await rootBundle.loadString('assets/fonts/OFL-NotoSansJP.txt'));
   });
   final prefs = await SharedPreferences.getInstance();
-  runApp(QuadrillionApp(controller: GameController(prefs: prefs)));
+  // 広告と課金（1.1.0+43）。iOS 以外（テスト）では何もしない実装になる。準備は起動を待たせずに裏で
+  final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
+  unawaited(money.start());
+  runApp(QuadrillionApp(controller: GameController(prefs: prefs, money: money)));
 }

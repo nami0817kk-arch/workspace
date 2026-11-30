@@ -171,10 +171,21 @@ extension GameReal on Game {
   }
 
   /// 今月まだ使える時間（無理をして使える上限までの残り）
-  double hLeft() => down > 0 ? 0 : math.max(0, hoursMax - hMeet() - hUsed);
+  double hLeft() => down > 0 ? 0 : math.max(0, hoursMax + adHours - hMeet() - hUsed);
 
   /// 今月ふつうに使える残り（これを超えると無理になり、体力が減る）
-  double hNormalLeft() => down > 0 ? 0 : math.max(0, hoursNormal - hMeet() - hUsed);
+  double hNormalLeft() => down > 0 ? 0 : math.max(0, hoursNormal + adHours - hMeet() - hUsed);
+
+  /// 動画で社長の時間を足せるか（1.1.0+43。今月まだ足していない・倒れていない・終わっていない）
+  bool canAdHours() => over == null && down == 0 && adHourTurn != turn;
+
+  /// 動画を見終えたときに、社長の時間を今月だけ [h] 足す（1か月に1回。足せたら true）
+  bool addAdHours(double h) {
+    if (!canAdHours()) return false;
+    adHours += h;
+    adHourTurn = turn;
+    return true;
+  }
 
   /// 行動にかかる時間
   double hrs(String k) => hoursOf[k] ?? hoursOf['act']!;
@@ -204,7 +215,9 @@ extension GameReal on Game {
 
   /// 月の終わりに、使った時間で体力を動かし、倒れたら数か月休む。新しい月の時間を戻す
   void monthHours(void Function(String, [String]) N) {
-    final total = hMeet() + hUsed;
+    // 動画で足した時間（今月だけ）は、ふつうに使える時間に数える（使っても無理にならない）
+    final total = hMeet() + hUsed - adHours;
+    adHours = 0;
     if (down > 0) {
       down--;
       stamina = math.min(100, stamina + 20);
