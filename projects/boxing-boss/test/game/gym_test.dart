@@ -12,7 +12,7 @@ void main() {
     expect(g.gym.slots, 6);
     expect(g.canMove(), isFalse);
     g.gym.reputation = 45;
-    g.gym.money = 5000000;
+    g.gym.money = 7000000;
     expect(g.move(), isTrue);
     expect(g.gym.premises, Premises.ekimae);
     expect(g.gym.slots, 12);

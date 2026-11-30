@@ -250,7 +250,7 @@ class _FacilityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lv = ctl.game.gym.level(fac);
-    final cost = lv < 3 ? facilityCost(lv) : 0;
+    final cost = lv < 3 ? facilityCost(fac, lv) : 0;
     final can = lv < 3 && ctl.game.gym.money >= cost;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),

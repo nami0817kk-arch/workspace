@@ -4,6 +4,8 @@ import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/oppinfo.dart';
+import '../game/match.dart';
+import '../game/gym.dart';
 import '../game/persona.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
@@ -12,19 +14,21 @@ import 'face.dart';
 import 'theme.dart';
 
 /// 相手の詳しい情報：戦績・直近5試合・型と相性・体格・得意な技・強みと弱み（トレーナーの読み）・よく使う戦い方
-Future<void> showOppSheet(BuildContext context, GameController ctl, Fighter f, Npc n, {Offer? offer}) => showModalBottomSheet<void>(
+Future<void> showOppSheet(BuildContext context, GameController ctl, Fighter f, Npc n, {Offer? offer, bool canAsk = false, Tier? tier}) => showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (ctx) => OppSheet(ctl: ctl, f: f, n: n, offer: offer),
+      builder: (ctx) => OppSheet(ctl: ctl, f: f, n: n, offer: offer, canAsk: canAsk, tier: tier),
     );
 
 class OppSheet extends StatelessWidget {
-  const OppSheet({super.key, required this.ctl, required this.f, required this.n, this.offer});
+  const OppSheet({super.key, required this.ctl, required this.f, required this.n, this.offer, this.canAsk = false, this.tier});
   final GameController ctl;
   final Fighter f;
   final Npc n;
   final Offer? offer;
+  final bool canAsk; // ランキングから開いたとき：この選手に申し込める
+  final Tier? tier;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +103,7 @@ class OppSheet extends StatelessWidget {
                       : tr('試合が決まってからビデオ研究をすると、もっと見えてくる。腕のいいトレーナーほどよく見える', 'Once the fight is set, film study shows more. Better trainers read more'),
                   style: ts(11, c: C.faint, h: 1.45)),
             ),
+          if (canAsk) _AskBox(ctl: ctl, first: f, n: n, tier: tier),
         ]),
       ),
     );
@@ -120,4 +125,93 @@ class OppSheet extends StatelessWidget {
           Expanded(child: Text(v, style: ts(13, w: FontWeight.w700, c: c, h: 1.4))),
         ]),
       );
+}
+
+/// ランキングの選手に申し込む：自分の選手（同じ階級に2人以上なら選ぶ）と時期を選ぶ。1〜2週で返事
+class _AskBox extends StatefulWidget {
+  const _AskBox({required this.ctl, required this.first, required this.n, required this.tier});
+  final GameController ctl;
+  final Fighter first;
+  final Npc n;
+  final Tier? tier;
+  @override
+  State<_AskBox> createState() => _AskBoxState();
+}
+
+class _AskBoxState extends State<_AskBox> {
+  late Fighter f = widget.first;
+  WhenWanted when = WhenWanted.normal;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.ctl.game, n = widget.n;
+    final mine = [for (final x in g.fighters) if (x.cls == n.cls) x];
+    final o = MatchOption(n, true, widget.tier);
+    final title = g.titleOfNpc(n.cls, n.id);
+    final block = title != null
+        ? tr('王者への挑戦は、予定のタブの「自分から申し込む」から（ランキングの上位だけ）', 'Title shots go through "Challenge" on the Schedule tab (top-ranked fighters only)')
+        : !g.canFight(f) || f.sidelined
+            ? tr('${f.shortName}は今は試合ができない', "${f.shortName} can't fight right now")
+            : g.booked(f) || g.offers.any((x) => x.fighterId == f.id)
+                ? tr('${f.shortName}にはもう試合（か話）がある', '${f.shortName} already has a fight or an offer')
+                : g.asking(f)
+                    ? tr('${f.shortName}は別の相手に申し込んで返事待ち', '${f.shortName} is waiting on another reply')
+                    : null;
+    final acc = g.acceptChance(f, o), win = g.winChance(f, n);
+    final rounds = g.licenseRounds(f);
+    final purse = purseFor(rounds, ranked: true, reputation: g.gym.reputation);
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.gold),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('この選手に申し込む', 'Ask for this fight'), style: ts(14, w: FontWeight.w700, c: C.gold)),
+        if (mine.length > 1) ...[
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 4, children: [
+            for (final x in mine)
+              ChoiceChip(
+                label: Text(x.shortName, style: ts(12, w: FontWeight.w700, c: x == f ? Colors.white : C.text)),
+                selected: x == f,
+                selectedColor: C.redDeep,
+                backgroundColor: C.surface2,
+                showCheckmark: false,
+                onSelected: (_) => setState(() => f = x),
+              ),
+          ]),
+        ],
+        const SizedBox(height: 6),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          for (final w in WhenWanted.values)
+            ChoiceChip(
+              label: Text('${w.label}（${tr('${w.weeks}週後', 'in ${w.weeks} wk')}）', style: ts(12, w: FontWeight.w700, c: w == when ? Colors.white : C.text)),
+              selected: w == when,
+              selectedColor: C.redDeep,
+              backgroundColor: C.surface2,
+              showCheckmark: false,
+              onSelected: (_) => setState(() => when = w),
+            ),
+        ]),
+        const SizedBox(height: 6),
+        Text(tr('${f.shortName}の勝てる見込み${(win * 10).round()}割・受けてくれる見込み${(acc * 10).round()}割・$rounds回戦・報酬${yen(purse)}',
+                '${f.shortName}: ${(win * 100).round()}% to win · ~${(acc * 100).round()}% they say yes · $rounds rounds · purse ${yen(purse)}'),
+            style: ts(12, c: C.sub, h: 1.45)),
+        const SizedBox(height: 6),
+        if (block != null)
+          Text(block, style: ts(12, c: C.warn, h: 1.45))
+        else
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton(
+              onPressed: () {
+                widget.ctl.askMatch(f, o, when);
+                Navigator.of(context).pop();
+              },
+              style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 18)),
+              child: Text(tr('申し込む（返事は1〜2週）', 'Ask (reply in 1–2 wk)'), style: ts(13, w: FontWeight.w700)),
+            ),
+          ),
+      ]),
+    );
+  }
 }

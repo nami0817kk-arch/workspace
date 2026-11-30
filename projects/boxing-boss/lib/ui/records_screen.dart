@@ -9,6 +9,7 @@ import '../game/stats.dart';
 import '../game/world.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'opp_sheet.dart';
 import 'theme.dart';
 
 /// 記録：階級ごとのランキングと王者・殿堂・宿敵
@@ -72,8 +73,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
       ),
       const SizedBox(height: 8),
       // 王者（世界は4団体）
-      for (final t in Belt.of(tier)) _champBox(g, c, t, w.champs[t] ?? 0),
-      for (var i = 0; i < list.length; i++) _RankRow(rank: i + 1, entry: list[i]),
+      for (final t in Belt.of(tier)) _champBox(context, widget.ctl, g, c, t, w.champs[t] ?? 0, tier),
+      for (var i = 0; i < list.length; i++) _RankRow(ctl: widget.ctl, tier: tier, rank: i + 1, entry: list[i]),
       SectionTitle(tr('殿堂', 'Hall of Fame')),
       if (g.hall.isEmpty)
         Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Text(tr('王座を取った選手、15勝以上した選手が引退すると入る。', 'Champions and 15-win fighters enter when they retire.'), style: ts(12, c: C.sub))),
@@ -128,7 +129,9 @@ class _Num extends StatelessWidget {
 }
 
 class _RankRow extends StatelessWidget {
-  const _RankRow({required this.rank, required this.entry});
+  const _RankRow({required this.ctl, required this.tier, required this.rank, required this.entry});
+  final GameController ctl;
+  final Tier tier;
   final int rank;
   final Object entry;
   @override
@@ -137,7 +140,9 @@ class _RankRow extends StatelessWidget {
     final name = mine ? (entry as Fighter).fullName : (entry as Npc).fullName;
     final rec = mine ? (entry as Fighter).record : (entry as Npc).record;
     final face = mine ? Face(seed: (entry as Fighter).faceSeed, art: (entry as Fighter).face, size: 32) : Face(seed: (entry as Npc).seed, art: (entry as Npc).face, size: 32);
-    return Container(
+    return GestureDetector(
+      onTap: mine ? null : () => openRankSheet(context, ctl, entry as Npc, tier),
+      child: Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(color: mine ? C.redDeep : C.surface, borderRadius: BorderRadius.circular(8)),
@@ -148,15 +153,27 @@ class _RankRow extends StatelessWidget {
         Expanded(child: Text(name, style: ts(13, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
         if (!mine && (entry as Npc).rival >= 0) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('宿敵', 'Rival'), color: C.redDeep)),
         Text(rec, style: ts(11, c: mine ? Colors.white70 : C.sub)),
+        if (!mine) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.chevron_right, size: 18, color: C.faint)),
       ]),
+    ),
     );
   }
 }
 
-Widget _champBox(Game g, int c, Belt t, int champId) {
+/// ランキングの選手を押した：相手の詳しい情報と、申し込み（その階級で一番上の自分の選手から）
+void openRankSheet(BuildContext context, GameController ctl, Npc n, Tier tier) {
+  final g = ctl.game;
+  final mine = [for (final x in g.fighters) if (x.cls == n.cls) x]..sort((a, b) => b.pts.compareTo(a.pts));
+  if (mine.isEmpty) return;
+  showOppSheet(context, ctl, mine.first, n, canAsk: true, tier: tier);
+}
+
+Widget _champBox(BuildContext context, GameController ctl, Game g, int c, Belt t, int champId, Tier tier) {
   final champNpc = champId > 0 ? g.npcById(c, champId) : null;
   final champMine = champId < 0 ? g.fighter(-champId) : null;
-  return Container(
+  return GestureDetector(
+    onTap: champNpc == null ? null : () => openRankSheet(context, ctl, champNpc, tier),
+    child: Container(
     margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(color: const Color(0xFF2A2412), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.gold)),
@@ -172,6 +189,8 @@ Widget _champBox(Game g, int c, Belt t, int champId) {
           Text(champMine != null ? tr('自分のジム・${champMine.record}', 'Your gym · ${champMine.record}') : champNpc != null ? '${champNpc.record}${champNpc.rival >= 0 ? tr('・宿敵', ' · rival') : ''}${champNpc.rating >= 18 ? tr('・絶対王者', ' · dominant champion') : ''}' : '', style: ts(11, c: C.sub)),
         ]),
       ),
+      if (champNpc != null) const Icon(Icons.chevron_right, size: 18, color: C.faint),
     ]),
+  ),
   );
 }
