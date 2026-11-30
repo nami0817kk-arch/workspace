@@ -1,0 +1,132 @@
+# 取材メモ（2026年11月28日）ブンデス第11節 ブレーメン 3-3 ボルシアMG。日本人3人のいるボルシアMGが、3対1から最後の7分で追いつかれた（ニュースのショート。見せ方 X＝強い一言から）
+# 取材: 2026-11-28。python requests（ブラウザUA）だけ（WebFetch は rp-online.de を読めなかった）。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各サイトの一覧だけ）。
+# ESPN の試合データ（ger.1 summary event=401884720、2026-11-27 19:30 UTC＝日本時間28日4時30分）: ブレーメン 3-3 ボルシアMG。
+#   27分 ディクス PK（24分にレヘールのハンド、VAR の確認のあと）／38分 ディンクチ（エリア中央から右足）／
+#   46分 オノラ（エリア中央から右足、「Assisted by Zento Uno with a through ball」）／55分 町野にイエローカード／
+#   78分 オノラ（エリア右から右足、「Assisted by Wael Mohya following a fast break」）／84分 宇野→板倉（同時にオノラ→フレック）／
+#   85分 ディンクチ（エリア右から右足）／89分 町野→クラインディーンスト／90+2分 フュルクルク（至近距離から右足）。
+#   rosters: 宇野 先発・交代あり・アシスト1／町野 先発・交代あり・警告1／板倉 途中出場（Kou Itakura）。シュートは両チーム20本ずつ。
+# ESPN 順位表（ger.1 standings、11/28 取得）: 18位 ボルシアMG 11試合 1勝2分8敗 勝ち点5。17位ウニオン・ベルリン 7、16位シャルケ 7（どちらも10試合）。6位ブレーメン 勝ち点19。
+# ESPN 日程（teams/268 schedule）: 次は 12/5 14:30 UTC 敵地レヴァークーゼン戦（第12節）。
+# 記事（全文を読んだ）:
+#   ・bundesliga.com「Werder-Wahnsinn dank Füllkrug: Bremen rettet Punkt gegen Gladbach」(11/27): 10分 宇野が抜け出してヘインに止められる。
+#     「Nur rund 48 Sekunden nach dem Wiederanpfiff steckte Uno auf Honorat durch」→ 後半開始48秒、宇野のスルーパスからオノラ。85分はシュメトゲンスのクロスをつないだボールから、90+2分はサンダーが弾んだボールをフュルクルク。オノラが最優秀選手。
+#   ・RP Online「Honorat-Doppelpack reicht Gladbach nicht zum Sieg in Bremen」(11/27 23:00): ブレッシン監督のチーム。「Shuto Machino eroberte den Ball, nahm Wael Mohya mit, der Honorat bediente」→ 78分の3点目は町野のボール奪取から。
+#     「48 Sekunden dauerte der Angriff vor der 2:1-Führung」、4本のパスで自陣から運んだ。ボルシアMG は14点少ない勝ち点で臨み、勝てば一晩だけでも最下位を抜けられた。終盤は守備的な交代。試合後もブレッシンは選手を励ました（言葉は記事に無い）。
+#   ・GladbachLIVE 採点（11/27）: 宇野「2:1 の前に Honorat の走路へ Traumpass」、町野「2:1 につながる攻撃にも関わった。高い位置の奪取に何度も絡んだ」、板倉「84分から6番の位置に入った」。
+#     板倉の行に「シーズンを表すように…」という否定的な一言がある → 使わない（選手を小さく見せない）。
+#   ・n-tv（11/27）: 2勝目を逃し最下位のまま。オノラ 30歳。41,800人。
+# 食い違い: PK の分（ESPN 27分、RP は「25分に PK の判定、27分に決める」）→ ESPN の27分。78分の起点: ESPN はアシストをモヒャとだけ書く、町野の奪取は RP の地の文 → 「町野が奪ったボールから」と報道で言う。
+# 本人の言葉: 見つからなかった（ボルシアMG 公式 borussia.de は一覧が JS で読めない。kicker は 403。RP・GladbachLIVE・n-tv・bundesliga.com・ゲキサカ（11/28 は試合記録だけ）に、町野・宇野・板倉・ブレッシン監督の試合後の言葉は無い）→ X。
+# 前の本との重なり: 10/19 宇野の初先発／10/24 町野の初勝利／10/25 宇野の移籍後初アシスト／11/07 板倉の退場／11/24 板倉への SD の批判。→ 今回はこの試合の3対1→3対3だけ。過去回には触れない。
+# 【言わないこと】板倉への批判・採点（題から離れる、選手を小さく見せない）／CEO の解任（題から離れる）／採点の数字。
+# 写真（目で見た）: 今日の試合の写真は RP・n-tv が dpa、GladbachLIVE が IMAGO、bundesliga.com はゲッティ系の撮影者 → 使わない。
+#   01・02＝宇野（フットボールチャンネル 2025年7月 E-1 の日本代表。写真：田中伸弥／編集部）、03＝町野（Commons、2025-04-15 キール時代、CC BY-SA 4.0 Lanthan2003）、
+#   04＝板倉（ゲキサカ 11/17 パラグアイ戦の写真ギャラリー、©Koki NAGAHAMA/GEKISAKA）、05＝板倉（Commons、アヤックス時代、CC BY-SA 4.0）。
+#   01・02 は 1200x800 しか無く、ショートで2倍超に伸びる → 単独では使わず、02（宇野）と03（町野）を pairphoto で並べた pair/01（縦版は上下）だけ使う。03_w は顔のアップすぎ、05_w は 1280 幅で伸びるので行には使わない（05_v はショートの入れ替え用）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [宇野禅斗, 町野修斗, 板倉滉, ボルシアMG, ブレーメン, オノラ, フュルクルク, ブレッシン監督]
+
+short_style: X
+short_hook_word: 3対1から3対3
+short_photos:
+  - assets/images/20261128_gladbach_bremen_3_3/03_v.jpg
+  - assets/images/20261128_gladbach_bremen_3_3/04_v.jpg
+  - assets/images/20261128_gladbach_bremen_3_3/05_v.jpg
+  - assets/images/20261128_gladbach_bremen_3_3/pair/01_v.jpg
+short_question: ボルシアMGは、次のレヴァークーゼン戦で2勝目を挙げられると思いますか。
+short_telops: []
+
+theme:
+  id: gladbach_bremen_3_3
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: ボルシアMG、3対1から最後の7分で2失点。宇野と町野が作った2点差の行方
+  hook: ""
+  question: 日本人3人がいたボルシアMGは、どうやって2点差をつけ、どこで追いつかれたのか
+  takeaway: 2点目は宇野のスルーパス、3点目は町野の奪ったボールから。2点差で迎えた最後の7分で2失点し、勝てば一晩だけでも抜け出せた最下位に、ボルシアMGは勝ち点5のまま残った
+
+thumbnail:
+  line1: ボルシアMG 3対1から
+  line2: 最後の7分で2失点
+  tags: [宇野禅斗, 町野修斗, ボルシアMG]
+  photo: assets/images/20261128_gladbach_bremen_3_3/04_w.jpg
+  short_photo: assets/images/20261128_gladbach_bremen_3_3/03_v.jpg
+
+answer: 46分に宇野のスルーパスからオノラ、78分は町野の奪ったボールからオノラ。でも85分と90+2分に決められて3対3
+watch: 12月5日、敵地のレヴァークーゼン戦
+sections:
+  - id: what
+    main: true
+    heading: ボルシアMGは、どうやって2点差をつけ、どこで追いつかれたのか
+    tier: 報道
+    telop: ブレーメン 3-3 ボルシアMG。3対1から追いつかれる
+    say:
+      - text: 今季は11試合で1勝。勝ち点がリーグでいちばん少ないボルシアMG。
+        image: assets/images/20261128_gladbach_bremen_3_3/04_w.jpg
+      - text: 敵地のブレーメン戦で3対1のリードを守れず、3対3の引き分けでした。
+      - text: 日本人は町野修斗と宇野禅斗が先発、板倉滉が途中から出ました。
+        image: assets/images/20261128_gladbach_bremen_3_3/03_w.jpg
+      - text: 前半は1点ずつ取り合って折り返し、後半が始まって48秒。
+        image: assets/images/20261128_gladbach_bremen_3_3/02_w.jpg
+      - text: 宇野のスルーパスに、右のオノラが抜け出して勝ち越し。
+        emph: true
+      - text: 78分には、町野が奪ったボールからカウンター。
+        image: assets/images/20261128_gladbach_bremen_3_3/03_w.jpg
+      - text: オノラがこの日2点目を決めて、2点差に広げます。
+      - text: 84分、宇野に代わって板倉が守備的な中盤に入り、守りを固めます。
+        image: assets/images/20261128_gladbach_bremen_3_3/04_w.jpg
+      - text: しかしその直後の85分、ディンクチに決められて1点差。
+      - text: そして終了間際の追加時間、フュルクルクに決められ3対3の引き分け。
+        card: {type: timeline, title: ブレーメン 3-3 ボルシアMG, rows: [[27分, ディクスのPKで先制], [38分, ブレーメンが同点], [46分, 宇野のパスからオノラ], [78分, 町野の奪取からオノラ], [85分, ブレーメンが1点差に], [90+2分, フュルクルクが同点]], focus: 90+2分}
+      - text: それまでの84分で許したのは1点だけでした。
+        image: assets/images/20261128_gladbach_bremen_3_3/05_w.jpg
+        card: none
+      - text: それが最後の7分あまりで2点。勝ち点3は1に変わりました。
+      - text: ボルシアMGは勝ち点5で、順位表のいちばん下のままです。
+        image: assets/images/20261128_gladbach_bremen_3_3/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884720
+      - https://www.bundesliga.com/de/bundesliga/news/sv-werder-bremen-borussia-moenchengladbach-spieltag-11-spielbericht-highlights-40168
+      - https://rp-online.de/sport/fussball/borussia/gladbach-honorat-doppelpack-reicht-nicht-zum-sieg-3-3-in-bremen_aid-159133127
+      - https://www.gladbachlive.de/news/borussia-moenchengladbach-in-der-einzelkritik-nach-remis-in-bremen-1427198
+  - id: japanese
+    heading: 日本人3人は、この試合でどれだけプレーし、どこに関わったのか
+    tier: 報道
+    telop: 町野は89分、宇野は84分まで。板倉は84分から
+    say:
+      - text: 日本人3人の出場も見ておきます。町野は89分まで、宇野は84分まで。
+        image: assets/images/20261128_gladbach_bremen_3_3/04_w.jpg
+        card: {type: table, title: ボルシアMG 日本人3人の出場, columns: [選手, 出場, この試合で], rows: [[町野修斗, 先発 89分まで, 3点目の起点のボール奪取], [宇野禅斗, 先発 84分まで, 2点目のアシスト], [板倉滉, 84分から, 守備的な中盤に入る]], highlight_row: 1}
+      - text: 宇野は2点目をアシスト、町野は3点目の起点。2人とも点に絡みました。
+        image: assets/images/20261128_gladbach_bremen_3_3/04_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884720
+      - https://www.gladbachlive.de/news/borussia-moenchengladbach-in-der-einzelkritik-nach-remis-in-bremen-1427198
+      - https://rp-online.de/sport/fussball/borussia/gladbach-honorat-doppelpack-reicht-nicht-zum-sieg-3-3-in-bremen_aid-159133127
+  - id: view
+    viewpoint: true
+    heading: 勝っていれば、ボルシアMGの順位はどう変わっていたか
+    tier: 報道
+    telop: ボルシアMG 11試合で勝ち点5。最下位のまま
+    say:
+      - text: 見立てです。この2点差を守り切っていたら、順位はどうなっていたか。
+      - text: ボルシアMGは、ここまで1勝2分8敗。
+        card: {type: table, title: ブンデスリーガ 下位（11月28日時点）, columns: [順位, クラブ, 勝ち点], rows: [[16位, シャルケ, 7], [17位, ウニオン・ベルリン, 7], [18位, ボルシアMG, 5]], highlight_row: 2}
+      - text: 勝っていれば勝ち点8。16位と17位のクラブの、勝ち点7を上回っていました。
+      - text: その2クラブが試合をするまでの一晩だけでも、いちばん下を抜けられました。
+      - text: 次は12月5日、敵地のレヴァークーゼン戦です。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings
+      - https://rp-online.de/sport/fussball/borussia/gladbach-honorat-doppelpack-reicht-nicht-zum-sieg-3-3-in-bremen_aid-159133127
+      - https://www.espn.com/soccer/match/_/gameId/401884720

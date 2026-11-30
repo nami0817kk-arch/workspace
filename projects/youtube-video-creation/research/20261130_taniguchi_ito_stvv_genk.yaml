@@ -1,0 +1,154 @@
+# 取材メモ（2026年11月30日）シント＝トロイデン 3-3 ゲンク。伊東純也（ゲンク）が2分間で2アシスト、谷口彰悟（シント＝トロイデン）はゴールを取り消され、相手に当たる失点もあり、最後は CK のヘディングで同点のオウンゴールを呼んだ（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-11-30。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# 【前提の訂正】題材の一覧は「谷口彰悟が後半ATに劇的同点弾」（サッカーキングの見出し）。ESPN の試合データでは 90+4分は「Aaron Bibout (Racing Genk) Own Goal」で、谷口の得点は0。
+#   Sporza・Voetbalkrant（ベルギー）・フットボールチャンネル・GOAL・スポーツ報知の見出しは「谷口のヘディングを相手がオウンゴール（同点弾を誘発）」で一致。→ 台本は「谷口のヘディングから、相手のオウンゴールで同点」と言う。「谷口の同点ゴール」とは言わない。
+#   チームの取り違えは無し: 谷口はシント＝トロイデン（ホーム）、伊東はゲンク（アウェー）。
+# ESPN の試合データ（site.api.espn.com bel.1 summary event=401878926、2026-11-29 12:30 UTC）: シント＝トロイデン 3-3 ゲンク。
+#   32分 バジュダル（STVV）／56分 ドゥロシンミ（ゲンク）／58分 ドゥロシンミ（ゲンク）／63分 タヒロヴィッチ（ゲンク）／75分 メルレン（STVV、67分に途中出場）／90+4分 ビブー（ゲンク、84分に途中出場）のオウンゴール。
+#   伊東: 先発、77分にアフリイエと交代、アシスト2・シュート1。谷口: 先発フル出場、シュート1・得点0。小久保玲央ブライアン（GK）・松澤海斗（82分に荒木遼太郎と交代）も先発。畑大雅 67分・高井幸大 71分・荒木 82分に途中出場。
+#   チーム: STVV シュート20（枠内6）・保持54.4%／ゲンク シュート10（枠内4）。
+# Sporza（試合の記事、蘭語、全文）: 「STVV の 2-0 になるはずだった谷口のゴールは、バジュダルのコンゴロへの反則で VAR の進言により取り消し」。ドゥロシンミの2点は「2度とも伊東の出し手」。
+#   「タヒロヴィッチのミドルは谷口に当たって不運にも入った」。AT に荒木が頭で決めたが、アシストしたムヤのオフサイドで VAR により取り消し。「最後の CK で谷口が頭で合わせ、ビブーが自陣のゴールに入れた」。
+# Voetbalkrant（試合の記事、蘭語、全文）: 後半開始直後、CK から谷口が押し込んだが、主審ボーテルベルフが VAR の介入で取り消し（バジュダルがコンゴロに触れていた）。94分、CK に谷口が頭で合わせ、途中出場のビブーが自陣のネットへ。
+# フットボールチャンネル post1059944（11/30、全文）: 48分の谷口のゴールは直前のファウルで取り消し。56分 伊東が右からダイレクトでクロス→ドゥロシンミの頭。2分後、ヘイネンのパスで伊東が最終ラインの背後へ抜け→ドゥロシンミへ。
+#   63分 タヒロヴィッチのシュートが谷口に当たって入る。75分 メルランの直接FK。AT 荒木のゴールは VAR で取り消し、その後 CK から谷口のヘディングが相手のオウンゴールを誘発。
+#   伊東は前節に続き2試合連続の2アシスト、今季リーグ戦6アシスト。ゲンク 5勝4分4敗 勝ち点19 暫定6位、STVV 3勝4分6敗 勝ち点13 暫定13位。
+# Voetbalkrant（デ・ルーク監督の試合後、DAZN で）: "Het kan toch niet dat iemand die in Brussel zit, die hier niet aanwezig is en niet voelt wat er in deze wedstrijd leeft, plots een andere lijn gaat hanteren?"
+#   → 台本の訳「ブリュッセルにいて、ここにいない人が、急に別の基準を持ち込むのはおかしいでしょう。」（私が日本語にした。語順はなぞらず、意味は変えていない。「この試合の空気を感じていない」の部分は訳から落とした）
+#   同じ記事: "Ik heb altijd gezegd dat ik een voorstander ben van de VAR" → 「私はずっと、VARには賛成だと言ってきました。」
+# 食い違い（気をつけた点）:
+#   ・同点弾の記録: 見出し（サッカーキング）は「谷口の同点弾」、ESPN・Sporza・Voetbalkrant・フットボールチャンネルは「ビブーのオウンゴール」。→ 記録どおりオウンゴール。谷口は「ヘディングで同点を呼んだ」。
+#   ・同点の時刻: ESPN 90+4分、Voetbalkrant「94分」、Sporza 見出し「95分」。→「後半アディショナルタイム」とだけ言う。
+#   ・取り消された谷口のゴール: フットボールチャンネル 48分、Voetbalkrant・Sporza「後半開始直後」。→「後半の立ち上がり」と言う（分は言わない）。理由は「その前の反則」（各社一致）。
+#   ・メルレン／メルラン（表記ゆれ）→ 名前は出さず「フリーキックで1点差」。
+#   ・ゲンクの表記: サッカーキング「ゲンク」、フットボールチャンネル「ヘンク」。→ これまでの本と同じ「ゲンク」。
+#   ・順位: ESPN 順位表（11/30 取得）で ゲンク 7位・勝ち点19、STVV 13位・勝ち点13。フットボールチャンネルの「暫定6位」とずれる → 順位は言わない。
+#   ・伊東の今季リーグ戦アシスト「6」はフットボールチャンネルの数字（ESPN では確かめていない）。
+# 自分で数えたもの: 伊東の今季リーグ戦アシストは 11/22 の時点で4（フットボールチャンネル post1058649）→ 今回6。前節の2つと今回の2つで、6つのうち4つがこの2試合（シモンズ監督の就任後）。
+#   伊東の2アシストは 56分と58分＝2分間（ESPN の得点時刻）。谷口が絡んだ場面は3つ（取り消されたゴール・当たって入った失点・同点のオウンゴールを呼んだヘディング）。
+#   STVV がゴールネットを揺らしたのは5回（バジュダル・谷口・メルレン・荒木・ビブーのオウンゴール）で、認められたのは3点（本人たちの「5回決めて2つ取り消された」という声と一致＝Voetbalkrant のピュペの言葉）。
+# 前の本との重なり: 11/22 ito_genk_assists（前節の2アシストと新監督の言葉）。→ 今回の初出はこの試合の2分間と谷口の3つの場面。「2試合連続2アシスト」で触れるだけ。
+# 【言わないこと】順位／同点の分／取り消しの細かい経緯（誰が誰に触れたか）／メルレンの名前。
+# 本人の言葉: 伊東・谷口とも見つからず（フットボールチャンネル・サッカーキング・Sporza・Voetbalkrant・HLN の見出しを当たった。HLN の谷口の記事は WAF で読めず、日付も不明）。→ X。
+#   デ・ルーク監督の言葉（上）は、入れると「言葉の早さ」の決まり（本編46秒）に当たる位置にしか置けず、題の答え（谷口の同点）とも離れるので台本には入れなかった。
+# 写真（目で見た）: 01＝Voetbalkrant の主写真（デ・ルーク監督の顔。透かし無し）。
+#   02〜04＝伊東（02・04 はゲキサカ自社撮影 ©Koki NAGAHAMA/GEKISAKA、03 はサッカーキングの練習写真。どれも日本代表。11/18 の本で取り込んだものの流用）。
+#   _t/01＝谷口（Commons「4822953 AE7I9053.jpg」CC BY 4.0 Foad Ashtari / Mehr News、2024年アジアカップのイラク戦。左端の谷口だけを切った。元が小さく 440x520）。
+#   _pair/01＝伊東（03）と谷口（_t/01）を左右に並べた1枚。
+#   外したもの: Sporza の主写真（谷口がこの試合で喜ぶ写真だが右下に ©PhotoNews＝写真代理店の透かし）、サッカーキングの主写真（Getty）、Voetbalkrant の別選手2枚（アデデジ＝スターンバーグ、ピュペ）。
+#   この試合の伊東・谷口の写真で使えるものは見つからなかった。台本で「この試合の写真」とは言わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [伊東純也, 谷口彰悟, ゲンク, シント＝トロイデン, ドゥロシンミ, 荒木遼太郎]
+
+short_style: X
+short_hook_word: 2分で2アシスト
+short_photos:
+  - assets/images/20261130_taniguchi_ito_stvv_genk_pair/01_v.jpg
+  - assets/images/20261130_taniguchi_ito_stvv_genk/04_v.jpg
+  - assets/images/20261130_taniguchi_ito_stvv_genk/02_v.jpg
+short_question: シント＝トロイデンは、12月10日のアヤックス戦で勝てると思いますか。
+short_telops: []
+
+theme:
+  id: taniguchi_ito_stvv_genk
+  league: japan
+  league_name: ベルギー・プロリーグ
+  prefix: ""
+  opening_image: assets/images/20261130_taniguchi_ito_stvv_genk/04_w.jpg
+  title: 伊東純也が2分で2アシスト。谷口彰悟は取り消しの1点のあと、最後に何をしたのか
+  hook: ""
+  question: 伊東純也の2アシストで逆転された試合で、谷口彰悟は最後に何をしたのか
+  takeaway: 伊東は56分と58分の2分間で2アシスト。谷口はゴールを取り消され、相手のシュートが当たって失点もしたが、最後のCKのヘディングで同点のオウンゴールを呼んだ。日本人8人が出た試合は3対3
+thumbnail:
+  layout: versus
+  line1: 伊東純也 2分で2アシスト
+  line2: 谷口彰悟 最後に同点を呼ぶ
+  tags: [伊東純也, 谷口彰悟]
+  photos: [assets/images/20261130_taniguchi_ito_stvv_genk/02.jpg, assets/images/20261130_taniguchi_ito_stvv_genk_t/01.jpg]
+  short_photo: assets/images/20261130_taniguchi_ito_stvv_genk_pair/01_v.jpg
+
+answer: 最後のCKで谷口が頭で合わせ、相手のビブーが自陣のゴールへ。記録はオウンゴールだが、同点を呼んだのは谷口
+watch: 12月10日、シント＝トロイデンはアヤックス戦（カンファレンスリーグ）
+sections:
+  - id: what
+    main: true
+    heading: 伊東純也の2アシストで逆転された試合で、谷口彰悟は最後に何をしたのか
+    tier: 報道
+    telop: シント＝トロイデン 3-3 ゲンク。伊東が2アシスト、谷口が同点を呼ぶ
+    say:
+      - text: ゲンクの伊東純也が、わずか2分で2アシスト。前の試合に続いて、2試合連続です。
+      - text: 相手は、谷口彰悟のいるシント＝トロイデン。
+      - text: 日本人8人が出たベルギー1部の一戦は、3対3で引き分けました。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk_pair/01.jpg
+      - text: 先制はシント＝トロイデン。後半の立ち上がりには谷口もネットを揺らします。
+      - text: しかし、その前の反則で、ビデオ判定の末に取り消し。
+        card: {type: table, title: シント＝トロイデン 3-3 ゲンク, columns: [分, できごと], rows: [[56分, 伊東のクロスで同点], [58分, 伊東のパスで逆転], [63分, シュートが谷口に当たり失点], [後半AT, 谷口の頭から同点]], highlight_row: 0}
+      - text: すると56分。伊東が右からダイレクトでクロスを上げ、ドゥロシンミが頭で同点。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk/04_w.jpg
+      - text: その2分後、伊東は裏へ抜け出し、またドゥロシンミへ。ゲンクが逆転します。
+        emph: true
+        card: {type: table, title: シント＝トロイデン 3-3 ゲンク, columns: [分, できごと], rows: [[56分, 伊東のクロスで同点], [58分, 伊東のパスで逆転], [63分, シュートが谷口に当たり失点], [後半AT, 谷口の頭から同点]], highlight_row: 1}
+      - text: 63分には、相手のシュートが谷口に当たってゴールへ。リードは2点に。
+        card: {type: table, title: シント＝トロイデン 3-3 ゲンク, columns: [分, できごと], rows: [[56分, 伊東のクロスで同点], [58分, 伊東のパスで逆転], [63分, シュートが谷口に当たり失点], [後半AT, 谷口の頭から同点]], highlight_row: 2}
+        image: assets/images/20261130_taniguchi_ito_stvv_genk_pair/01.jpg
+      - text: 75分、シント＝トロイデンはフリーキックを決めて1点差に。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk/03_w.jpg
+        card: none
+      - text: 終盤、シント＝トロイデンの荒木遼太郎のゴールもオフサイドで取り消し。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk/01_w.jpg
+      - text: そして最後のコーナーキック。谷口が頭で合わせます。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk_pair/01.jpg
+        card: {type: table, title: シント＝トロイデン 3-3 ゲンク, columns: [分, できごと], rows: [[56分, 伊東のクロスで同点], [58分, 伊東のパスで逆転], [63分, シュートが谷口に当たり失点], [後半AT, 谷口の頭から同点]], highlight_row: 3}
+      - text: そのボールを、ゲンクの選手が自分のゴールに入れてしまいました。
+      - text: 記録はオウンゴール。それでも、同点を呼んだのは谷口でした。
+        emph: true
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401878926
+      - https://sporza.be/nl/matches/voetbal/jupiler-pro-league/2026-2027/regulier/13/stvv-krc-genk-zinderende-limburgse-derby-eindigt-op-3-3-stvv-vindt-in-dolle-slotfase-nog-gelijkmaker-tegen-genk~1781872024003/
+      - https://www.voetbalkrant.com/nieuws/2026-11-29/complete-waanzin-op-stayen-stvv-en-genk-spelen-derby-die-alle-verbeelding-tart
+      - https://www.footballchannel.jp/2026/11/30/post1059944/
+      - https://www.soccer-king.jp/news/world/world_other/20261129/2233140.html
+  - id: record
+    heading: 伊東の2アシストは、今季の数字をどう変えたのか
+    tier: 報道
+    telop: 2試合続けての2アシスト。今季リーグ戦6アシスト
+    say:
+      - text: 今季のリーグ戦のアシストは、これで6つです。
+        image: assets/images/20261130_taniguchi_ito_stvv_genk/02_w.jpg
+        card: {type: stats, title: 伊東純也 今季のリーグ戦, items: [[2, 試合続けて2アシスト, ""], [6, 今季のアシスト, ""]], focus: 1}
+      - text: 6つのうち4つは、この2試合で記録したもの。
+      - text: 新監督のもとで、一気に数字を伸ばしています。
+      - text: 伊東は77分に交代し、チームは最後に勝ちを逃しました。
+        card: none
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/11/30/post1059944/
+      - https://www.espn.com/soccer/match/_/gameId/401878926
+  - id: view
+    viewpoint: true
+    heading: 谷口にとって、この試合はどんな90分だったのか
+    tier: 報道
+    telop: ネットを揺らしたのは5回、認められたのは3点
+    say:
+      - text: 見立てです。シント＝トロイデンがネットを揺らしたのは5回。
+      - text: そのうち2回が取り消され、認められたのは3点でした。
+        card: {type: verdict, title: 谷口彰悟が絡んだ3つの場面, columns: [場面, 結果, 一言], rows: [[後半の立ち上がり, ×, 自分のゴールが取り消し], [63分, ×, シュートが当たって失点], [後半AT, ○, 頭から同点]], highlight_row: 0}
+      - text: 谷口は、自分のゴールを取り消され、失点にも絡みました。
+        card: {type: verdict, title: 谷口彰悟が絡んだ3つの場面, columns: [場面, 結果, 一言], rows: [[後半の立ち上がり, ×, 自分のゴールが取り消し], [63分, ×, シュートが当たって失点], [後半AT, ○, 頭から同点]], highlight_row: 1}
+      - text: それでも最後に、自分の頭で同点を呼びました。
+        emph: true
+        card: {type: verdict, title: 谷口彰悟が絡んだ3つの場面, columns: [場面, 結果, 一言], rows: [[後半の立ち上がり, ×, 自分のゴールが取り消し], [63分, ×, シュートが当たって失点], [後半AT, ○, 頭から同点]], highlight_row: 2}
+      - text: シント＝トロイデンの次の試合は、12月10日。
+      - text: 欧州カップ戦のカンファレンスリーグで、アヤックスと戦います。
+        card: none
+        image: assets/images/20261130_taniguchi_ito_stvv_genk_pair/01.jpg
+    official: false
+    sources:
+      - https://www.voetbalkrant.com/nieuws/2026-11-29/stvv-speler-doet-wel-heel-straffe-uitspraak-na-limburgse-derby-ik-heb-het-gevoel-dat-de-var
+      - https://www.espn.com/soccer/match/_/gameId/401878926

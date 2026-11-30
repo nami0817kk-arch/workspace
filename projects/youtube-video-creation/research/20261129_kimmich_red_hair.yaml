@@ -1,0 +1,141 @@
+# 取材メモ（2026年11月29日）ハンブルガーSV 0-0 バイエルン。キミッヒが相手の髪を引っ張って一発退場。試合後に本人「1時間たっても、自分でも分からない」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-29（UTC 11/28 夜）。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各紙の RSS と Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（ger.1 summary event=401884722、2026-11-28 14:30 UTC、ハンブルク）: ハンブルガーSV 0-0 バイエルン。
+#       44分 キミッヒに退場（violent conduct）。45分 ルイス・ディアスがサポコ・ヌジャイと交代。52分 ライマー投入、87分 ライマーが負傷でブラウンと交代。
+#       キミッヒは先発。伊藤洋輝はベンチ入り（出場なし）。
+#   ・ESPN（AP）11/28「Bayern Munich's Joshua Kimmich sent off for hair-pull」（WebFetch で本文）: ボールのない所で走り込んできたレッシング＝レレシートの髪を後ろからつかんで引き戻した。退場のあと頭に手をやった。
+#   ・Transfermarkt 491413（ドイツ語・全文）: 試合後のキミッヒの言葉（原文）
+#       „Völlig unentschuldbar. Ich kann es auch eine Stunde später noch selbst nicht verstehen. Völlig unnötig. Sehr, sehr dumm. Ich muss mich bei der Mannschaft entschuldigen und bin froh, dass wir noch einen Punkt geholt haben“
+#       „Es steht 0:0, wir haben das Spiel eigentlich im Griff gehabt, es ist jetzt nichts Großes passiert. Es war jetzt nicht mal so, dass ich irgendwie sauer oder geladen war“ „Also normal ist es gar nicht so meine Art.“
+#       „Ich denke, es wird auf jeden Fall eine Strafe geben. Da werde ich mich auch nicht beschweren können. Also völlig zu Recht.“
+#       44分、レッシング＝レレシートへの行為で主審ダンケルトが退場。
+#   ・Merkur 94612908（ドイツ語・全文。ミックスゾーンで Absolut Bayern に）: „Entschuldigen muss ich mich bei der Mannschaft, aber ich kann es auch nicht wirklich erklären.“ „Tut mir einfach extrem leid für die Mannschaft.“
+#   ・VI（オランダ語・全文）: Sky への言葉として同じ趣旨（「1時間たっても信じられない」）。オランダ語訳なので台本の言葉はドイツ語の原文から訳した。
+#   ・WELT（ドイツ語・全文）: 相手はファンをあおったあと、ペナルティエリアのそばで挑発するようにキミッヒにぶつかってきた。キミッヒは判定に抗議しなかった。
+#       「キャリアで4度目の退場（うち1度はU19）、2023年10月28日のダルムシュタット戦（8-0）以来」。
+#   ・ESPN の日程（team 132）: 直近 11/20 ケルン 1-1、11/25 リール 1-2（CL）、11/28 HSV 0-0 → 3試合勝ちなし（自分で数えた）。次は 12/1 ヘルタとの杯、12/4 パーダーボルン戦（リーグ）。
+#   ・ESPN 順位表（11/29 取得）: 1位ドルトムント 10試合 勝ち点24、2位バイエルン 11試合 6勝5分0敗 勝ち点23（無敗）。
+# 食い違い: ESPN（AP）の試合レポートに「ライマーに代わって18歳のカールが入った」とあるが、ESPN の試合データは「52分 ライマーがカールと交代、87分 ブラウンがライマーと交代」。→ 交代の話は台本に入れない。
+#   相手の名前は Transfermarkt・ESPN が Røssing-Lelesiit。台本では「ハンブルガーSVの選手」とし、名前は読まない。
+# 本人の言葉: あり（上のドイツ語、Transfermarkt・Merkur）。Y。訳は語順をなぞらず日本語として通るように直した。
+# 【言わないこと】処分の試合数（Sky の解説者の見立てだけで、まだ決まっていない）／数日前の幹部批判の中身（11/27 に作成済み。一言だけ触れるのもやめる）／相手の「演技」（WELT の書き方。相手を小さく見せない）／「戦犯」のような言い方。
+# 前の本との重なり: 20261127_kimmich_musiala（ムシアラをめぐる幹部への苦言）。→ 今回の初出は退場そのもの・試合後の言葉・キャリアの退場の数。
+# 写真（目で見た）: どれも Wikimedia Commons（`src.cli portrait --file`、被写体は Commons の記載で確認）。c1＝キミッヒ（ドイツ代表、2026年W杯エクアドル戦、YantsImages、背番号6）／
+#   c2＝キミッヒ（同じ試合、ボールを運ぶ。Ecuador v Germany 25 June 2026-100）／c3＝キミッヒ（同じ試合、サイドでボールに寄る。-141）。11/27 の回で使った -149 と 2018 年の写真は使っていない。透かしは無い。
+#   今回の試合の写真は使っていない: 記事の主写真は Getty（WELT・Bild・ESPN）・IMAGO（n-tv・t-online・Transfermarkt）・EPA（tz）で、代理店の写真になる。FAZ は左上にロゴ、Merkur は表記が「IBRAHIM OT…」で切れていて代理店が分からない。FC Bayern 公式は接続できなかった。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: bundesliga
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [キミッヒ, バイエルン, ハンブルガーSV, 伊藤洋輝, コンパニ監督]
+
+short_style: Y
+short_hook_quote: 1時間たっても、自分でも理解できません。
+short_photos:
+  - assets/images/20261129_kimmich_red_hair/c2/01_v.jpg
+  - assets/images/20261129_kimmich_red_hair/c3/01_v.jpg
+  - assets/images/20261129_kimmich_red_hair/c1/01_v.jpg
+short_question: キミッヒの退場は、バイエルンの流れを変えてしまうと思いますか。
+short_telops: []
+
+theme:
+  id: kimmich_red_hair
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  opening_image: assets/images/20261129_kimmich_red_hair/c2/01_w.jpg
+  title: キミッヒが髪を引っ張って一発退場。本人「1時間たっても理解できない」
+  hook: ""
+  question: 相手の髪を引っ張って退場したキミッヒは、試合後に何を語ったのか
+  takeaway: キミッヒは44分に一発退場。試合後は「言いわけのできないこと」とチームに謝った。退場はキャリアで4度目、2023年10月以来。バイエルンは0対0で3試合勝ちなし、それでもリーグは無敗のまま2位
+
+thumbnail:
+  layout: face
+  line1: キミッヒが一発退場
+  line2: 試合後に本人が語ったこと
+  tags: [キミッヒ, バイエルン]
+  photo: assets/images/20261129_kimmich_red_hair/c2/01_w.jpg
+  short_photo: assets/images/20261129_kimmich_red_hair/c2/01_v.jpg
+
+answer: 言いわけのできない、ばかなこと。怒っていたわけでもなく、自分でも理解できない。チームに謝りたい
+watch: 12月4日、ホームのパーダーボルン戦（キミッヒは出られない見込み）
+
+sections:
+  - id: what
+    main: true
+    heading: 髪を引っ張って退場したキミッヒが、試合後に語ったこと
+    tier: 報道
+    telop: キミッヒ「1時間たっても、自分でも理解できない」
+    say:
+      - text: バイエルンのキミッヒが、ハンブルガーSV戦で一発退場。
+        image: assets/images/20261129_kimmich_red_hair/c2/01_w.jpg
+      - text: 試合のあと、本人はこう話しました。
+      - voice: キミッヒ
+        text: 1時間たっても、自分でも理解できません。
+        emph: true
+      - voice: キミッヒ
+        text: 完全に、言いわけのできないことです。
+        image: assets/images/20261129_kimmich_red_hair/c1/01_w.jpg
+        cont: true
+      - voice: キミッヒ
+        text: 本当に、ばかなことをしました。
+        image: assets/images/20261129_kimmich_red_hair/c2/01_w.jpg
+        cont: true
+      - voice: キミッヒ
+        text: チームに謝らないといけません。
+        cont: true
+      - text: 何が起きたのか。場面は、前半の終わり間際でした。
+      - text: ボールのない所で、相手の選手がキミッヒにぶつかってきました。
+      - text: キミッヒはその選手の髪を後ろからつかみ、引き戻します。
+        emph: true
+      - text: 主審はすぐにレッドカード。キミッヒは抗議しませんでした。
+        image: assets/images/20261129_kimmich_red_hair/c3/01_w.jpg
+      - voice: キミッヒ
+        text: 怒っていたわけでも、熱くなっていたわけでもないんです。
+        image: assets/images/20261129_kimmich_red_hair/c1/01_w.jpg
+      - voice: キミッヒ
+        text: 普段の自分なら、こんなことはしません。
+        cont: true
+      - voice: キミッヒ
+        text: 処分は必ずあると思います。文句は言えません。当然のことです。
+        image: assets/images/20261129_kimmich_red_hair/c2/01_w.jpg
+    official: false
+    sources:
+      - https://www.transfermarkt.de/kimmich-selbstkritisch-vollig-unentschuldbar-quot-personallage-beim-fc-bayern-verscharft-sich/view/news/491413
+      - https://www.merkur.de/sport/fc-bayern/fc-bayern-kimmich-ratlos-nach-roter-karte-gegen-hsv-94612908.html
+      - https://www.espn.com/soccer/story/_/id/50621629/bayern-munich-joshua-kimmich-sent-hair-pull
+      - https://www.vi.nl/nieuws/kimmich-door-het-stof-zelfs-een-uur-later-kan-ik-het-niet-geloven
+      - https://www.welt.de/sport/fussball/bundesliga/article6b0af01bd6d8a1d6fd2eb978/fc-bayern-kimmich-verliert-die-nerven-und-sieht-rot-da-hat-sich-super-viel-entladen.html
+  - id: game
+    heading: 10人で戦ったバイエルンと、0対0の結果
+    tier: 報道
+    telop: ハンブルガーSV 0-0 バイエルン。後半は10人
+    say:
+      - text: キミッヒを欠いたバイエルンは、後半を10人で戦って0対0の引き分け。
+      - text: バイエルンの伊藤洋輝はベンチ入りし、この日は出場しませんでした。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884722
+      - https://www.espn.com/soccer/report/_/gameId/401884722
+  - id: view
+    viewpoint: true
+    heading: キミッヒの退場はどれだけ珍しく、バイエルンはいまどこにいるか
+    tier: 報道
+    telop: 退場はキャリア4度目、2023年10月以来。リーグは無敗の2位
+    say:
+      - text: 見立てです。キミッヒの退場は、キャリアで4度目。
+        card: {type: stats, title: ハンブルガーSV戦のあとのキミッヒとバイエルン, items: [[4, 度目, キミッヒのキャリアの退場（U19を含む）], [3, 試合, バイエルンの勝ちなし（公式戦）], [0, 敗, ブンデスリーガ11試合（2位）]], focus: 0}
+      - text: 前の退場は2023年10月。およそ3年ぶりのことでした。
+      - text: バイエルンはこれで、公式戦3試合勝ちなし。
+      - text: それでもリーグは11試合で負けがなく、2位につけています。
+      - text: 次のリーグ戦は12月4日、ホームのパーダーボルン戦。
+      - text: キミッヒは処分で、この試合に出られない見込みです。
+        card: none
+    official: false
+    sources:
+      - https://www.welt.de/sport/fussball/bundesliga/article6b0af01bd6d8a1d6fd2eb978/fc-bayern-kimmich-verliert-die-nerven-und-sieht-rot-da-hat-sich-super-viel-entladen.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings
+      - https://www.espn.com/soccer/match/_/gameId/401884722
+      - https://www.merkur.de/sport/fc-bayern/fc-bayern-kimmich-ratlos-nach-roter-karte-gegen-hsv-94612908.html

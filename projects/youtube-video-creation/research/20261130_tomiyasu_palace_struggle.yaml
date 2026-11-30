@@ -1,0 +1,134 @@
+# 取材メモ（2026年11月30日）冨安健洋、パレスはハルに2-3でリーグ戦6連敗。冨安は9月20日から出場なし、監督は25日に「チームと練習できるところまで近づいている」（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-11-30。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# 題材の元: フットボール・トライブ 2026-11-29「冨安健洋、クリスタル・パレスで苦境『厳しいものとなっている』」 https://football-tribe.com/japan/2026/11/29/362000/
+# 「厳しいものとなっている」は誰の言葉か（確かめた）:
+#   冨安本人でも監督でも記者会見でもない。Tribe がオランダの FootballTransfers（2026-11-29 07:51 CET、データ記者 Willem Leijgraf）
+#   「Quinten Timber en Takehiro Tomiyasu in zwaar weer bij Crystal Palace na zomertransfers」を紹介した地の文で、記事の書き手の評価。
+#   https://www.footballtransfers.com/nl/transfernieuws/uk-premier-league/2026/11/quinten-timber-en-takehiro-tomiyasu-in-zwaar-weer-bij-crystal-palace-na-zomertransfers
+#   FootballTransfers は config/sources.yaml で rumour 群（未確認どまり）。誰も「厳しい」とは発言していない → 台本では「厳しい」「苦境」を誰かの言葉として使わない。
+#   同記事の「来月にもチーム練習に復帰する見通し」「ふくらはぎの負傷」も、この記事だけでは未確認なので台本では使わない（ふくらはぎは 11/20 のフットボールチャンネルにもあるが、クラブ公式・ESPN には無い）。
+# 一次情報（クラブ公式 cpfc.co.uk）:
+#   ・2026-11-25「Team news: Frank provides an update ahead of Europa return」: フランク監督（26日のソシエダ戦の前日会見）
+#       "Takehiro Tomiyasu is getting closer to training with the team," → 台本の訳「冨安は、チームと一緒に練習できるところまで近づいています。」
+#     https://www.cpfc.co.uk/news/first-team/team-news-frank-provides-an-update-ahead-of-real-sociedad/
+#   ・2026-11-19（就任後初の会見、11/20 の回の取材メモで全文を読んだ）: "I can say that Tomiyasu will be back training next week."
+#     https://www.cpfc.co.uk/news/first-team/team-news-frank-gives-first-update-as-palace-manager/
+#     → 19日に「来週から練習」と言い、25日は「近づいている」。25日の時点で、まだチームの練習には加わっていない（言い方から読める範囲。「遅れた理由」は誰も言っていないので言わない）。
+#   ・2026-11-29「Team News: Seven changes for Palace against Hull」: パレスの先発・控えに冨安の名前は無い。ハルは昇格組（"newly-promoted Hull"／記事の本文）。
+#     https://www.cpfc.co.uk/news/first-team/team-news-seven-changes-for-palace-against-hull/
+#   ・2026-11-29「Frank's verdict on defeat to Hull」: "But of course we need to change the narrative. It's very simple: we just need to defend better, because we've scored goals in the last two games. We just need to defend better."
+#     → 台本の訳「とても単純です。もっとうまく守る必要があります。」（語順はなぞらず、意味は変えていない）
+#     https://www.cpfc.co.uk/news/first-team/franks-verdict-on-defeat-to-hull/
+# ESPN の試合データ（site.api.espn.com eng.1）:
+#   ・summary event=401879230（2026-11-29 14:05 UTC、パレス 2-3 ハル）: 38分 マクバーニー（頭）／48分 ソルバ・トーマス／80分 スレーター／90分 ストランド・ラーセン／90+5分 ウォートン。冨安はメンバーに無し。
+#     （鎌田大地は先発、72分にケティアと交代。題から離れるので台本では言わない。11/27 の鎌田の回とも重ねない）
+#   ・パレスの日程（teams/384/schedule）: 10/11 フォレストに3-1で勝ったあと、10/18 ブライトン 0-5／10/25 ニューカッスル 0-2／10/31 トッテナム 0-2／11/8 リバプール 1-3／11/21 コベントリー 2-3／11/29 ハル 2-3 ＝ リーグ戦6連敗。
+#   ・冨安のリーグ戦の出場（各試合の summary の名簿）: 8/22 エヴァートン戦 72分から／8/28 マンC戦 先発74分まで／9/12 イプスウィッチ戦 37分から／9/20 リーズ戦 先発45分まで。→ 4試合、最後は9月20日。以後のリーグ戦7試合はメンバーに無し。
+#   ・順位表（eng.1 standings、11/30 取得）: パレス 20位 12試合 2勝1分9敗 勝ち点7。19位マンU 8。
+#   ・次の試合（schedule fixture=true）: 12/2 19:30 UTC 敵地のチェルシー戦。
+# 自分で数えたもの: 6連敗の6試合で、パレスの得点5・失点18（0-5, 0-2, 0-2, 1-3, 2-3, 2-3）。最後の2試合は2点ずつ取って、どちらも2-3。
+# 前の本との重なり: 20261120_tomiyasu_frank_fitness（19日の「来週から練習」・コベントリー戦に間に合わない・冨安のいない5試合1勝4敗）。20261127_kamada_palace_comeback（ソシエダ戦の逆転勝ち）。
+#   → 今回の初出は、ハル戦の敗戦と6連敗・25日の「近づいている」・試合後の監督の言葉。19日の言葉は比べのために1行だけ。冨安がいない試合の勝敗の数え方（11/20 の見立て）は繰り返さず、6連敗の得点と失点で見る。
+# 【言わないこと】「厳しいものとなっている」「苦境」を誰かの言葉として／ふくらはぎ・12月の合流の見通し（未確認）／ティンバーの話／移籍金・補強の数／冨安が戻れば勝てるという言い方／鎌田の出場。
+# 本人の言葉: 無し（冨安本人の発言は、クラブ公式・Tribe・FootballTransfers のどれにも無い）→ X。監督の言葉を入れる。
+# 写真（_pool.png を目で見た）: 02〜04＝フランク監督（クラブ公式の記事の主写真。会見・練習・タッチライン）。どれも 1200px でショートでは2.8倍に伸びるので台本では使わず、
+#   11/20 の回の f05・f06（クラブ公式 11/19 の会見の原寸、フランク監督を目で見た）を使う。01＝FootballTransfers の主写真は冨安ではなく別の選手（ティンバーとみられる）なので外した。05 は顔が取れず外した。
+#   冨安の写真は t/01（Commons「Takehiro Tomiyasu 2026.JPG」CC BY-SA 4.0 Hans Reefman、アヤックス時代＝前の所属）の1枚だけ。Commons のもう1枚（2020年）は 161x238 で小さく使えない。
+#   パレスでの冨安の写真で代理店の表記が無いものは見つからなかった（Tribe は AFLO）。11/20・11/27 の回と同じ写真（3〜10日ぶり）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [冨安健洋, クリスタル・パレス, フランク監督, ハル, チェルシー]
+
+short_style: X
+short_hook_word: 練習合流はまだ
+short_photos:
+  - assets/images/20261130_tomiyasu_palace_struggle/t/01_v.jpg
+  - assets/images/20261130_tomiyasu_palace_struggle/f05_v.jpg
+  - assets/images/20261130_tomiyasu_palace_struggle/f06_v.jpg
+short_question: 冨安健洋は、年内にピッチへ戻れると思いますか。
+short_telops: []
+
+theme:
+  id: tomiyasu_palace_struggle
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 冨安健洋、パレスは6連敗。監督が語った「近づいている」
+  hook: ""
+  question: パレスが連敗するなか、冨安健洋の復帰はどこまで近づいたのか
+  takeaway: 6連敗の6試合で、パレスの失点は18。最後の2試合はどちらも2点を取りながら2対3で敗れた。監督は「もっとうまく守る」と言い、ディフェンダーの冨安はまだチームの練習に加われていない
+thumbnail:
+  layout: face
+  line1: 冨安健洋 パレスは6連敗
+  line2: 復帰はいつ？
+  tags: [冨安健洋, クリスタル・パレス]
+  photo: assets/images/20261130_tomiyasu_palace_struggle/t/01_w.jpg
+  short_photo: assets/images/20261130_tomiyasu_palace_struggle/t/01_v.jpg
+
+answer: 監督は「チームと練習できるところまで近づいている」。19日に言った「来週から練習」より、まだ手前にいる
+watch: 12月2日の敵地チェルシー戦
+sections:
+  - id: what
+    main: true
+    heading: 冨安健洋の復帰は、どこまで近づいたのか
+    tier: 報道
+    telop: フランク監督「冨安はチームと練習できるところまで近づいている」
+    say:
+      - text: リーグ戦6連敗、失点が止まらないクリスタル・パレス。
+      - text: 離脱が続くディフェンダー、冨安健洋について、フランク監督は25日、こう話しました。
+        image: assets/images/20261130_tomiyasu_palace_struggle/f05_w.jpg
+      - voice: フランク監督
+        text: 冨安は、チームと一緒に練習できるところまで近づいています。
+        emph: true
+      - text: 就任直後の19日には、「冨安は来週から練習に戻る」と話していた監督。
+        image: assets/images/20261130_tomiyasu_palace_struggle/f06_w.jpg
+      - text: けれど25日の時点で、冨安はまだチームの練習に加われていません。
+        image: assets/images/20261130_tomiyasu_palace_struggle/t/01_w.jpg
+        emph: true
+      - text: 冨安が最後にリーグ戦に出たのは、9月20日のリーズ戦です。
+    official: false
+    sources:
+      - https://www.cpfc.co.uk/news/first-team/team-news-frank-provides-an-update-ahead-of-real-sociedad/
+      - https://www.cpfc.co.uk/news/first-team/team-news-frank-gives-first-update-as-palace-manager/
+      - https://www.espn.com/soccer/match/_/gameId/401879273
+  - id: game
+    heading: 冨安健洋のいないパレスは、ハル戦でどう敗れたのか
+    tier: 報道
+    telop: パレス 2-3 ハル。冨安はメンバー外
+    say:
+      - text: 29日、パレスはホームで、今季2部から上がってきたハルに2対3で敗戦。
+        image: assets/backgrounds/cut_クリスタル・パレス.png
+      - text: 冨安は、この試合もメンバー外でした。
+        image: assets/images/20261130_tomiyasu_palace_struggle/t/01_w.jpg
+      - text: 38分、48分、80分と3点を奪われ、終盤に2点を返しましたが、届きませんでした。
+        image: assets/images/20261130_tomiyasu_palace_struggle/f05_w.jpg
+      - text: 試合のあと、フランク監督はこう話しています。
+        image: assets/images/20261130_tomiyasu_palace_struggle/f06_w.jpg
+      - voice: フランク監督
+        text: とても単純です。もっとうまく守る必要があります。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879230
+      - https://www.cpfc.co.uk/news/first-team/team-news-seven-changes-for-palace-against-hull/
+      - https://www.cpfc.co.uk/news/first-team/franks-verdict-on-defeat-to-hull/
+  - id: view
+    viewpoint: true
+    heading: 冨安健洋のいないパレスの6連敗は、どこで負けているのか
+    tier: 報道
+    telop: リーグ戦6連敗で失点18。パレスは最下位
+    say:
+      - text: 見立てです。連敗した6試合で、パレスは得点5、失点18。
+        card: {type: table, title: クリスタル・パレス リーグ戦6連敗, columns: [日付, 相手, スコア], rows: [[10月18日, ブライトン, 0-5], [10月25日, ニューカッスル, 0-2], [10月31日, トッテナム, 0-2], [11月8日, リバプール, 1-3], [11月21日, コベントリー, 2-3], [11月29日, ハル, 2-3]], highlight_row: 0}
+      - text: 最後の2試合は、どちらも2点を取りながら2対3で敗れています。
+        card: {type: table, title: クリスタル・パレス リーグ戦6連敗, columns: [日付, 相手, スコア], rows: [[10月18日, ブライトン, 0-5], [10月25日, ニューカッスル, 0-2], [10月31日, トッテナム, 0-2], [11月8日, リバプール, 1-3], [11月21日, コベントリー, 2-3], [11月29日, ハル, 2-3]], highlight_row: 5}
+      - text: 冨安を欠くパレスは、12試合で勝ち点7の20位。
+      - text: 次は12月2日、敵地でのチェルシー戦です。
+        card: none
+        image: assets/images/20261130_tomiyasu_palace_struggle/t/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879230
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings

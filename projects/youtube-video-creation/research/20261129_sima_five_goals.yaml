@@ -1,0 +1,148 @@
+# 取材メモ（2026年11月29日）アンジェ 2-5 ランス。アブダラ・シマが38分のあいだに5得点。本人「仲間がいなければ5点は取れなかった」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-29（UTC 11/28 夜）。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各紙の RSS と Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（fra.1 summary event=401876394、2026-11-28 16:15 UTC、アンジェ）: アンジェ 2-5 ランス。
+#       20分 エル・ウアザニ（アンジェ、頭）／43分 シマ（右足）／48分 エル・ウアザニ（アンジェ）／64分 シマ（右足、アブドゥルハミドのアシスト）／70分 シマ（右足、ウドルのアシスト）／
+#       76分 シマ（右足、トヴァンのスルーパス）／81分 シマ（頭、ソトカのクロス）／84分 シマ→イヴァノヴィッチ。シマは先発。
+#       → 1点目の43分から5点目の81分まで38分（自分で数えた）。ランスは 0-1、1-2 と2度リードされてから逆転。
+#   ・ランス公式の試合レポート（rclens.fr、全文）: 得点者と分は ESPN と同じ（クラブはアンジェの1点目を21分と書く。アンジェの得点の分は台本に入れない）。
+#       「先週、怪我から戻ったばかり」「ランスでの1試合5得点は、アフメド・ウジャニ以来」。次はホームのル・アーヴル戦（土曜 20時45分）。
+#   ・BBC 11/28（全文）: 38分で5得点。欧州5大リーグで1試合5点は、2018年10月のヨヴィッチ（フランクフルト対デュッセルドルフ）以来。
+#       リーグアンでは2014年10月、ニースのカルロス・エドゥアルド（対ギャンガン）以来。この試合の前はリーグアン6試合で1得点。25歳、セネガル代表11試合。
+#       ブライトンからアンジェ・レンジャーズ・ブレストへ貸し出され、2025年にランスへ。ディガール監督の就任3試合目で初勝利。
+#   ・Foot Mercato 11/28「la réaction inattendue d'Abdallah Sima」（全文）: リーグアンで1試合5点は史上17人目、21世紀では2人目。カルロス・エドゥアルドを「2014年11月」と書く（BBC は10月）→ 台本は「2014年以来」とだけ言う。
+#       試合後の本人（中継局 Ligue 1+ のマイク。原文）: «c'est quelque chose d'exceptionnel. Je voulais juste marquer de buts mais la manière de faire est exceptionnelle. Ca va rester à jamais.
+#       Collectivement, on s'est parlés à la mi-temps. On s'est réveillé à la mi-temps. Sans mes coéquipiers, je n'aurais jamais mis 5 buts. Je remercie mes coéquipiers. … Mon absence de 8 mois …
+#       J'ai fait signer le ballon par tout le monde et je vais bien le garder. Mais c'est un ballon collectif car c'est grâce à eux si je mets les 5 buts.»（« (…) » で省かれた所は補っていない）
+#   ・RMC Sport 11/28（全文。ミックスゾーンの本人）: "Ça ne m'est jamais arrivé d'en marquer autant. Sans les coéquipiers, je ne les aurais pas marqués. … On est revenu deux fois au score. Ce n'était pas évident. … Ce sont les trois points qui comptent à la fin"
+#       ディガール監督の初勝利は、公式戦5試合勝ちなしのあと。
+#   ・ESPN 順位表（11/29 取得）: ランス 12試合 5勝2分5敗 勝ち点17 8位（RMC の「7位」は他の試合の前の暫定）。→ 順位は言わない。
+#   ・ESPN の日程（team 175）: 前の試合は 11/24 ライプツィヒ 3-1 ランス（CL）、11/21 ランス 1-1 トゥールーズ。次は 12/5 ル・アーヴル戦（ホーム）。
+# 食い違い: カルロス・エドゥアルドの5得点の月（BBC 10月・Foot Mercato 11月）→ 年だけ言う。アンジェの1点目の分（ESPN 20分・クラブ 21分）→ 言わない。
+# 本人の言葉: あり（上のフランス語。Foot Mercato・RMC Sport）。Y。訳は語順をなぞらず日本語として通るように直した。
+# 【言わないこと】母親・妻の話（家族の私的な話）／トヴァンの発言をめぐる騒ぎ（題から外れる）／前監督の解任の経緯／「史上17人目」（Foot Mercato だけで確かめきれない）。
+# 前の本との重なり: シマ・ランスの回は直近に無い（scripts/ を検索）。
+# 写真（目で見た）: 01＝シマ（アンジェ戦の後、黒い上着で両手を広げて笑う。RMC Sport の主写真、ページの表記は Iconsport。ファイル名と説明に Abdallah Sima）／
+#   c1＝シマ（レンジャーズ、2023年。Wikimedia Commons、CC BY-SA 2.0 Jim Easton）／c2＝シマ（ブレスト、背番号11、2024年10月 CL ザルツブルク戦。Commons、CC BY-SA 4.0。手前に相手の選手2人）。透かしは無い。
+#   外した: BBC の主写真（Getty）／Foot Mercato（maxppp の写真）／franceinfo（SIPA）／ランス公式の写真（1680x800 でショートで2倍超に伸びる。2048px の試合写真は誰か判別できない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: ligue1
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [アブダラ・シマ, ランス, アンジェ, ディガール監督, カルロス・エドゥアルド]
+
+short_style: Y
+short_hook_quote: 仲間がいなければ、5点は絶対に取れなかった。
+short_photos:
+  - assets/images/20261129_sima_five_goals/01_v.jpg
+  - assets/images/20261129_sima_five_goals/c1/01_v.jpg
+  - assets/images/20261129_sima_five_goals/c2/01_v.jpg
+short_question: シマは、この勢いで今季何点まで伸ばせると思いますか。
+short_telops: []
+
+theme:
+  id: sima_five_goals
+  league: france
+  league_name: リーグアン
+  prefix: ""
+  opening_image: assets/images/20261129_sima_five_goals/01_w.jpg
+  title: ランスのシマ、38分で5得点。12年ぶりの記録のあと本人が語ったこと
+  hook: ""
+  question: 38分で5点を取ったアブダラ・シマは、試合のあと何を語ったのか
+  takeaway: シマは43分から81分までの38分で5得点。リーグアンで1試合5点は2014年以来、欧州5大リーグでも2018年以来。本人は「仲間がいなければ取れなかった」と話した
+
+thumbnail:
+  layout: face
+  line1: シマ 38分で5得点
+  line2: 12年ぶりの記録
+  tags: [シマ, ランス]
+  photo: assets/images/20261129_sima_five_goals/01_w.jpg
+  short_photo: assets/images/20261129_sima_five_goals/01_v.jpg
+
+answer: 一生残る、特別なこと。でも5点は仲間のおかげ。ボールにはみんなのサインをもらった
+watch: 12月5日、ホームのル・アーヴル戦
+
+sections:
+  - id: what
+    main: true
+    heading: 38分で5点を取ったシマが、試合のあとに語ったこと
+    tier: 報道
+    telop: シマ「仲間がいなければ、5点は絶対に取れなかった」
+    say:
+      - text: フランス1部、ランスのアブダラ・シマが1試合で5得点。
+      - text: このリーグで1人が5点を取ったのは、2014年以来です。
+        image: assets/images/20261129_sima_five_goals/01_w.jpg
+      - text: 試合のあと、25歳はこう話しました。
+      - voice: シマ
+        text: 仲間がいなければ、5点は絶対に取れなかった。
+        emph: true
+      - voice: シマ
+        text: こんなにたくさん点を取ったのは、初めてです。
+        cont: true
+      - voice: シマ
+        text: これは一生残ります。
+        cont: true
+      - text: 試合はアンジェとのアウェー戦。ランスは2度リードされる苦しい展開でした。
+      - text: シマはまず、前半43分に同点ゴール。
+        image: assets/images/20261129_sima_five_goals/c1/01_w.jpg
+      - text: 後半は64分、70分、76分と立て続けに決めます。
+        image: assets/images/20261129_sima_five_goals/c2/01_w.jpg
+      - text: そして81分、5点目は頭で。最初のゴールから、わずか38分でした。
+        image: assets/images/20261129_sima_five_goals/c1/01_w.jpg
+        emph: true
+      - text: ランスは5対2で逆転勝ち。シマは試合のボールを持ち帰ります。
+        card: none
+        image: assets/images/20261129_sima_five_goals/c2/01_w.jpg
+      - voice: シマ
+        text: ボールにはみんなにサインをしてもらいました。大事にします。
+      - voice: シマ
+        text: でもこれは、みんなのボールです。
+        cont: true
+      - text: この5点は、8か月の離脱から復帰して間もない試合でのものでした。
+        image: assets/images/20261129_sima_five_goals/01_w.jpg
+      - voice: シマ
+        text: 長い道のりでした。
+      - voice: シマ
+        text: でも今日、歴史に名前を残せました。
+        cont: true
+    official: false
+    sources:
+      - https://www.footmercato.net/a7418602390522154956-rc-lens-la-reaction-inattendue-dabdallah-sima-apres-son-quintuple-legendaire
+      - https://rmcsport.bfmtv.com/football/clubs/rc-lens/je-n-avais-marque-que-des-doubles-la-joie-immense-de-sima-apres-son-quintuple-historique-lors-d-angers-lens_AV-202611280428.html
+      - https://www.espn.com/soccer/match/_/gameId/401876394
+      - https://www.rclens.fr/fr/compte-rendu-angers-sco-rclens-ligue1-20261128
+  - id: game
+    heading: シマの5点は、どんな形で生まれたか
+    tier: 報道
+    telop: 5点のうち4点に、仲間のアシスト
+    say:
+      - text: シマの5点には、それぞれ仲間のお膳立てがありました。
+      - text: 1点目は、左サイドで崩し、ハイダラのシュートのあとに右足で決めたもの。
+      - text: 2点目は、右サイドの味方、アブドゥルハミドが奪ったボールから。
+      - text: 3点目は、左サイドの味方、ウドルが前で奪ってつないだパスから。
+      - text: 4点目は、主将トヴァンからのパスを受けて。
+      - text: 5点目は、ソトカのクロスに頭で合わせました。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876394
+      - https://www.rclens.fr/fr/compte-rendu-angers-sco-rclens-ligue1-20261128
+  - id: view
+    viewpoint: true
+    heading: シマの5得点は、どれだけ珍しい記録なのか
+    tier: 報道
+    telop: リーグアンでは2014年以来、欧州5大リーグでは2018年以来
+    say:
+      - text: 見立てです。この試合の前、シマのリーグ戦の得点は6試合で1点だけでした。
+        card: {type: stats, title: シマの5得点の重さ, items: [[38, 分, 1点目から5点目まで], [12, 年ぶり, リーグアンで1試合5得点（2014年以来）], [1, 点, この試合の前のリーグ6試合の得点]], focus: 2}
+      - text: そのシマが、1試合で5点。記録としても、めったに見られないものです。
+      - text: フランス1部の前回、2014年の5得点はニースのカルロス・エドゥアルド。
+      - text: イングランドやスペインを含む欧州の主要5リーグでも、2018年以来です。
+      - text: チームにとっても大きな1勝。ランスはディガール監督の就任3試合目で初勝利です。
+      - text: 次は12月5日、ホームのル・アーヴル戦。
+        card: none
+    official: false
+    sources:
+      - https://www.bbc.co.uk/sport/football/articles/cw05399rqzqvo
+      - https://www.rclens.fr/fr/compte-rendu-angers-sco-rclens-ligue1-20261128
+      - https://rmcsport.bfmtv.com/football/clubs/rc-lens/je-n-avais-marque-que-des-doubles-la-joie-immense-de-sima-apres-son-quintuple-historique-lors-d-angers-lens_AV-202611280428.html
