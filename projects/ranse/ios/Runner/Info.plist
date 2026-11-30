@@ -6,6 +6,11 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<!-- 日本語だけのアプリ。無いと App Store の「言語」が英語と出る（2026-12-01 に 1.0 で踏んだ） -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ja</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>乱世下剋上</string>
 	<key>CFBundleExecutable</key>
