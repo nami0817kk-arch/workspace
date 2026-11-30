@@ -2,10 +2,10 @@
 
 このファイルは `growth-loop` ワークフローが自動生成している。手で編集しても次回上書きされる。
 
-- 最終更新: 2026-11-23
-- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅`
+- 最終更新: 2026-11-30
+- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅▅`
 - これまでに解決: **123** 件
-- 未対応: **84** 件（ほかに判断待ち 1 件）
+- 未対応: **90** 件（ほかに判断待ち 1 件）
 
 ## プロジェクト別の成熟度
 
@@ -27,11 +27,14 @@
 | `workspace/libs/yomi` | Python | 90 | ±0 | 2 |
 | `workspace/projects/kdp-novel` | Python | 87 | ±0 | 2 |
 | `workspace/projects/baseball-manager` | Flutter | 85 | ±0 | 3 |
+| `workspace/projects/boxing-boss` | Flutter | 85 | ±0 | 2 |
 | `workspace/projects/rekishi-chiso` | Python | 85 | ±0 | 7 |
 | `workspace/projects/tounoishi` | Flutter | 85 | ±0 | 3 |
 | `workspace/projects/ipa-kakomon` | Python | 78 | ±0 | 3 |
+| `workspace/projects/quadrillion` | Flutter | 78 | ±0 | 3 |
 | `workspace/projects/basketball-career` | Flutter | 75 | ±0 | 2 |
 | `workspace/projects/dailyquarry-home` | Python | 75 | ±0 | 3 |
+| `workspace/projects/shokan` | Flutter | 75 | ±0 | 1 |
 | `workspace/projects/tenbin` | Flutter | 75 | ±0 | 6 |
 | `workspace/projects/working-holiday` | Python | 75 | ±0 | 4 |
 | `workspace/projects/hikari7` | Flutter | 67 | ±0 | 4 |
@@ -50,12 +53,12 @@
    - README.md に「目的」「動かし方」「構成」の3節を書く。長さは要らない。 参考: workspace/projects/soccer-manager が既に同じことをやっているので、そこから写すのが早い。
 3. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/naze`
    - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
-4. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/tounoishi`
-   - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
-5. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/youth-academy`
+4. **[高] README が無い** — `workspace/projects/shokan`
+   - README.md に「目的」「動かし方」「構成」の3節を書く。長さは要らない。 参考: workspace/projects/soccer-manager が既に同じことをやっているので、そこから写すのが早い。
+5. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/tounoishi`
    - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
 
-詳細と依頼文は `docs/growth/2026-11-23.md` を見る。
+詳細と依頼文は `docs/growth/2026-11-30.md` を見る。
 
 ## あなたの判断が要るもの
 
