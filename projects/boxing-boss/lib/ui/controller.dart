@@ -10,6 +10,7 @@ import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import '../game/rookie.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -113,6 +114,11 @@ class GameController extends ChangeNotifier {
 
   void setDelegated(Fighter f, bool on) {
     game.setDelegated(f, on);
+    _changed();
+  }
+
+  void enterRookie(Fighter f) {
+    game.enterRookie(f);
     _changed();
   }
 

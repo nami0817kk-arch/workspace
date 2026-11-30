@@ -169,6 +169,7 @@ class Corner {
   GamePlan plan;
   double hp = 100, body = 0, st;
   int cut = 0, downs = 0, downsRound = 0;
+  int punchCuts = 0, buttCuts = 0; // 傷のうち、パンチでできたもの・偶然のバッティングでできたもの
   Tech? lastTech; // 直前に振った派手な技（外すと打ち返されやすい）
   int landed = 0, thrown = 0, power = 0, landedRound = 0, powerRound = 0;
   Shout? shout;
@@ -511,6 +512,14 @@ class Bout {
     }
     moment++;
     _settleRange();
+    if (dist == Range.inside && rng.chance(0.004)) {
+      final s = rng.range(0, 1);
+      c[s].cut++;
+      c[s].buttCuts++;
+      _say('偶然のバッティング！${_n(s)}の額が切れた', 'Accidental clash of heads! ${_n(s)} is cut', side: s, big: true);
+      _cutStop(s);
+      if (over) return;
+    }
     // 近い距離で、組みつく作戦なら休む
     final cl = dist == Range.inside ? [for (var s = 0; s < 2; s++) if (c[s].plan.guard == Guard.clinch || c[s].restRound || c[s].shout == Shout.clinch || (c[s].hp < 40 && _count(c[s], TK.clinch) > 0)) s] : <int>[];
     var clinched = false;
@@ -861,6 +870,7 @@ class Bout {
       if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8);
       if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40))) {
         D.cut++;
+        D.punchCuts++;
         _say('${_n(d)}の${rng.chance(0.5) ? '右目の上' : '左のまぶた'}が切れた', '${_n(d)} is cut ${rng.chance(0.5) ? 'over the right eye' : 'on the left eyelid'}', side: d, big: true);
       }
     } else {
@@ -901,13 +911,25 @@ class Bout {
       return;
     }
     // 傷がひどい
-    if (D.cut >= 3) {
-      _say('ドクターが傷を見て、試合を止めた', 'The doctor checks the cut and stops the fight', big: true);
+    _cutStop(d);
+  }
+
+  /// 傷が深くなったらドクターが止める。パンチの傷なら打った側のTKO勝ち、
+  /// 偶然のバッティングの傷なら、4ラウンドより前は負傷引き分け・4ラウンドからは負傷判定
+  void _cutStop(int d) {
+    final D = c[d];
+    if (D.cut < 3 || over) return;
+    _say('ドクターが傷を見て、試合を止めた', 'The doctor checks the cut and stops the fight', big: true, kind: CallKind.ring);
+    if (D.buttCuts > 0 && D.buttCuts >= D.punchCuts) {
+      _say('バッティングによる傷と判断された', 'The cut is ruled to be from a clash of heads', kind: CallKind.ring);
       if (round < 4) {
         _finish(-1, Method.techDraw);
       } else {
         _decide(tech: true);
       }
+    } else {
+      _say('パンチによる傷と判断され、${_n(1 - d)}のTKO勝ち', 'The cut came from punches — TKO win for ${_n(1 - d)}', big: true, kind: CallKind.ring);
+      _finish(1 - d, Method.tko);
     }
   }
 
