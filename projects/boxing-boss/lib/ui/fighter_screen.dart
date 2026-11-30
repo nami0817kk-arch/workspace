@@ -16,6 +16,7 @@ import 'match_sheet.dart';
 import '../game/match.dart';
 import 'rest_box.dart';
 import 'theme.dart';
+import 'trip_sheet.dart';
 
 void openFighter(BuildContext context, GameController ctl, int id) {
   ctl.openedFighter();
@@ -874,6 +875,16 @@ class _FightPlan extends StatelessWidget {
           icon: const Icon(Icons.person_search, size: 18),
           label: Text(tr('相手を選ぶ', 'Pick an opponent'), style: ts(14, w: FontWeight.w700)),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
+        ),
+      if (!ctl.game.asking(f))
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: OutlinedButton.icon(
+            onPressed: () => showTripSheet(context, ctl, f),
+            icon: const Icon(Icons.flight_takeoff, size: 18, color: C.gold),
+            label: Text(tr('海外遠征', 'Fight abroad'), style: ts(14, w: FontWeight.w700, c: C.gold)),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), side: const BorderSide(color: C.gold)),
+          ),
         ),
       const SizedBox(height: 4),
       Text(tr('候補から相手と時期を選んで申し込む。待っていれば向こうからも話が届く', 'Choose an opponent and a date, or wait for offers to come in'), style: ts(11, c: C.faint, h: 1.45)),

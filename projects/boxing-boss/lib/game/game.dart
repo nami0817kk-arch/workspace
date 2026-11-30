@@ -10,6 +10,7 @@ import 'names.dart';
 import 'persona.dart';
 import 'match.dart';
 import 'promo.dart';
+import 'events.dart';
 import 'rookie.dart';
 import 'training.dart';
 import 'rng.dart';
@@ -79,12 +80,13 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, LegacyState? legacy})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, Map<int, int>? aClass, LegacyState? legacy})
       : proposals = proposals ?? [],
         legacy = legacy ?? LegacyState(guide: -1),
         shows = shows ?? [],
         matchAsks = matchAsks ?? [],
         rookie = rookie ?? {},
+        aClass = aClass ?? {},
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
         log = log ?? [],
@@ -120,6 +122,7 @@ class Game {
   final List<MatchAsk> matchAsks; // 自分から申し込んで返事待ちの試合
   final Map<int, (int, List<MatchOption>)> matchCache = {}; // 相手の候補（同じ週の間は同じ顔ぶれ。保存しない）
   final Map<int, int> rookie; // 新人王戦で勝ち残っている選手（選手の番号→次に戦う回 0〜4）
+  final Map<int, int> aClass; // A級トーナメントで勝ち残っている選手（選手の番号→次に戦う回 0〜2）
   final LegacyState legacy; // 一代記・宿敵の因縁・最初の導き
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
@@ -837,6 +840,7 @@ class Game {
     careerWeek(add);
     matchWeek(add);
     rookieWeek(add);
+    eventWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
     settleShows(add);
@@ -913,6 +917,15 @@ class Game {
       f.fatigue = (f.fatigue - (f.restWay == RestWay.light ? 18 : 30)).clamp(0, 100);
       if (f.injured) _heal(f, add);
       _restWeek(f, add);
+      f.lastGain = {};
+      f.lastUp = [];
+      _logGain(f, {});
+      return;
+    }
+    if (abroad(f)) {
+      // 遠征先：試合まで軽く調整するだけ
+      f.fatigue = (f.fatigue - 15).clamp(0, 100);
+      if (f.injured) _heal(f, add);
       f.lastGain = {};
       f.lastUp = [];
       _logGain(f, {});
@@ -1261,6 +1274,7 @@ class Game {
         'lg': legacy.toJson(),
         'ma': matchAsks.map((x) => x.toJson()).toList(),
         'rk': {for (final e in rookie.entries) '${e.key}': e.value},
+        'aq': {for (final e in aClass.entries) '${e.key}': e.value},
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -1289,6 +1303,7 @@ class Game {
       legacy: LegacyState.fromJson((j['lg'] as Map?)?.cast<String, dynamic>()),
       matchAsks: ((j['ma'] as List?) ?? []).map((x) => MatchAsk.fromJson((x as Map).cast<String, dynamic>())).toList(),
       rookie: {for (final e in ((j['rk'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
+      aClass: {for (final e in ((j['aq'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
     );
   }
 }
