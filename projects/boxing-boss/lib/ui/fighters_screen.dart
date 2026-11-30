@@ -7,6 +7,7 @@ import 'controller.dart';
 import 'face.dart';
 import 'fighter_screen.dart';
 import 'theme.dart';
+import 'fighter_strip.dart';
 
 /// 選手の一覧（総合の力・階級・戦績・状態）
 class FightersScreen extends StatelessWidget {
@@ -52,6 +53,15 @@ class _Row extends StatelessWidget {
                 Text('${tr('${f.age}歳', 'Age ${f.age}')}・${weightClasses[f.cls].label}・${f.stance.label}', style: ts(12, c: C.sub)),
                 const SizedBox(height: 2),
                 Text(f.record, style: ts(12, c: C.sub)),
+                const SizedBox(height: 4),
+                Builder(builder: (_) {
+                  final (a, ac) = nextFightLine(ctl.game, f);
+                  final (b, bc) = loadLine(ctl.game, f);
+                  return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(a, style: ts(11.5, w: FontWeight.w700, c: ac), overflow: TextOverflow.ellipsis),
+                    Text(b, style: ts(11.5, c: bc), overflow: TextOverflow.ellipsis),
+                  ]);
+                }),
                 const SizedBox(height: 6),
                 Row(children: [
                   if (f.injured) Chip2(tr('怪我 あと${f.injuryWeeks}週', 'Injured ${f.injuryWeeks}wk'), color: C.redDeep),

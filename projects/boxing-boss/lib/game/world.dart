@@ -245,6 +245,18 @@ double classDepth(int cls, Tier t) {
   return 1.2 * k; // スーパーウェルターより上
 }
 
+/// 名前のある選手の戦績を、段と強さに合わせて作り直す
+void shapeRecord(Rng r, Npc n, Tier t, {bool champ = false}) {
+  final rel = ((n.rating - tierFloor(t)) / (tierTop(t) - tierFloor(t))).clamp(0.0, 1.4);
+  final base = switch (t) { Tier.japan => 11, Tier.asia => 16, Tier.world => 21 };
+  final fights = base + r.range(0, 9) + (n.age - 26).clamp(-3, 6);
+  var losses = (fights * (0.24 - rel * 0.17).clamp(0.0, 0.25) + r.gauss() * 0.8).round().clamp(0, 9);
+  if (champ || rel > 1.05) losses = losses.clamp(0, 2);
+  n.wins = fights - losses;
+  n.losses = losses;
+  n.kos = (n.wins * r.between(0.35, 0.75)).round();
+}
+
 ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
   final ranked = <Tier, List<Npc>>{};
   final champs = <Belt, int>{};
@@ -286,6 +298,10 @@ ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
     }
     for (final n in list.skip(titles.length)) {
       if (r.chance(0.12)) n.rival = rv;
+    }
+    // 戦績は段と強さで作る：その段で強い選手ほど負けが少ない（日本ランキングに混じる王者級の器も負けが少ない）。王者は0〜2敗
+    for (var i = 0; i < list.length; i++) {
+      shapeRecord(Rng(list[i].seed ^ 0x9e37), list[i], t, champ: i < titles.length);
     }
     ranked[t] = list; // 王者も同じ一覧に入れておき、champs で見分ける
   }

@@ -16,6 +16,7 @@ import 'match_sheet.dart';
 import '../game/match.dart';
 import 'rest_box.dart';
 import 'theme.dart';
+import 'fighter_strip.dart';
 import 'trip_sheet.dart';
 
 void openFighter(BuildContext context, GameController ctl, int id) {
@@ -45,6 +46,7 @@ class FighterScreen extends StatelessWidget {
               appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
               body: Column(children: [
                 _Top(f: f),
+                FighterStrip(g: ctl.game, f: f),
                 _Standing(ctl: ctl, f: f),
                 const SizedBox(height: 6),
                 TabBar(

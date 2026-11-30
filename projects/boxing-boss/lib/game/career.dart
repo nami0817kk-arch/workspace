@@ -94,7 +94,13 @@ class HallEntry {
 /// スカウトに行く先
 
 /// 設備を1段上げる費用
-int facilityCost(int level) => const [300000, 900000, 2500000][level.clamp(0, 2)];
+int facilityCost(Facility fac, int level) => switch (fac) {
+      Facility.ring => const [500000, 2000000, 4000000], // 中古のリング→新品→試合にも使える公式のリング
+      Facility.bags => const [100000, 250000, 500000], // サンドバッグを足す→吊り方を良く→ウォーターバッグ
+      Facility.weights => const [300000, 800000, 2000000],
+      Facility.shower => const [500000, 1500000, 3000000], // 工事が要る
+      Facility.sauna => const [1500000, 3000000, 6000000],
+    }[level.clamp(0, 2)];
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
 int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 0}) {
@@ -388,6 +394,18 @@ extension Career on Game {
       for (final t in Tier.values) {
         for (final n in w.ranked[t]!) {
           n.rating = (n.rating + rng.gauss() * 0.02).clamp(2.0, 19.5);
+          // 名前のある選手も年に2〜3試合する（戦績だけ進める。流れを変えないよう別の乱数で）
+          final rr = Rng(((seed * 0x9E3779B1) ^ (week * 0x85EBCA6B) ^ (n.id * 0xC2B2AE35)).toUnsigned(31))..next()..next();
+          if (rr.chance(0.05)) {
+            final champ = w.isChamp(n.id);
+            final rel = ((n.rating - tierFloor(t)) / (tierTop(t) - tierFloor(t))).clamp(0.0, 1.4);
+            if (rr.chance(champ ? 0.9 : 0.6 + rel * 0.25)) {
+              n.wins++;
+              if (rr.chance(n.wins == 0 ? 0.5 : (n.kos / n.wins).clamp(0.2, 0.85))) n.kos++;
+            } else {
+              n.losses++;
+            }
+          }
         }
       }
       for (final t in Belt.all) {
@@ -397,6 +415,10 @@ extension Career on Game {
           if (r.isNotEmpty) {
             final nw = r.first;
             w.champs[t] = nw.id;
+            // 王者が替わった：前の王者に負け、新しい王者に勝ちが1つ付く
+            final old = npcById(w.cls, ch);
+            if (old != null) old.losses++;
+            nw.wins++;
             if (fighters.any((f) => f.cls == w.cls)) {
               add(nw.rival >= 0 ? '宿敵${rivals[nw.rival].nameJa}の${nw.fullName}が${weightClasses[w.cls].ja}の${t.ja}王者になった' : '${weightClasses[w.cls].ja}の${t.ja}王者が替わった：${nw.fullName}',
                   nw.rival >= 0 ? '${nw.fullName} of rival ${rivals[nw.rival].name} is the new ${weightClasses[w.cls].en} ${t.en} champion' : 'New ${weightClasses[w.cls].en} ${t.en} champion: ${nw.fullName}',
@@ -796,7 +818,7 @@ extension Career on Game {
   bool upgrade(Facility fac) {
     final lv = gym.level(fac);
     if (lv >= 3) return false;
-    final cost = facilityCost(lv);
+    final cost = facilityCost(fac, lv);
     if (gym.money < cost) return false;
     gym.money -= cost;
     gym.facilities[fac] = lv + 1;
@@ -931,7 +953,7 @@ extension Career on Game {
   /// 山場の手：いちばん高い設備を手放す（買った値の半分）
   int facilityValue(Facility fac) {
     final lv = gym.level(fac);
-    return lv == 0 ? 0 : facilityCost(lv - 1) ~/ 2;
+    return lv == 0 ? 0 : facilityCost(fac, lv - 1) ~/ 2;
   }
 
   void sellFacility(Facility fac) {
