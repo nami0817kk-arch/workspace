@@ -7,9 +7,11 @@ import '../game/lang.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
 import '../game/promo.dart';
+import '../game/stats.dart';
 import '../game/world.dart';
 import 'bout_screen.dart';
 import 'calendar_screen.dart';
+import '../game/rookie.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
@@ -27,6 +29,7 @@ class FightsScreen extends StatelessWidget {
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       TabBanner(asset: 'assets/banner/schedule.jpg', title: tr('予定', 'Schedule'), sub: g.fixtures.isEmpty ? tr('決まった試合はまだない', 'No fights booked') : tr('決まった試合 ${g.fixtures.length}', '${g.fixtures.length} booked')),
       MonthCalendar(ctl: ctl),
+      _RookieBox(ctl: ctl),
       FirstHint(seen: g.hintSeen('fights'), onClose: () => ctl.seeHint('fights'), text: tr('届いた話は受けるか、交渉するか、断る。ランキングの上の相手には自分から申し込める。', 'Take an offer, haggle, or turn it down. You can also challenge higher-ranked fighters.')),
       if (due.isNotEmpty) ...[
         SectionTitle(tr('今週の試合', 'Fight night')),
@@ -401,6 +404,58 @@ class _PlanShowState extends State<_PlanShow> {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// 新人王戦：春は申し込み、シーズン中は勝ち残りと次の回
+class _RookieBox extends StatelessWidget {
+  const _RookieBox({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final can = [for (final f in g.fighters) if (g.canEnterRookie(f)) f];
+    if (!g.rookieEntryOpen && g.rookie.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.gold),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.emoji_events_outlined, size: 18, color: C.gold),
+          const SizedBox(width: 6),
+          Text(tr('新人王戦', 'Rookie of the Year'), style: tsH(16)),
+          const Spacer(),
+          if (g.rookieEntryOpen) Text(tr('申し込みは5月の頭まで', 'Entries close early May'), style: ts(11, c: C.sub)),
+        ]),
+        const SizedBox(height: 4),
+        Text(tr('C級・B級で6戦以下の選手が出られる（1階級に1人）。7月の1回戦から東日本決勝（10月末）、12月に全日本新人王決定戦。勝てば人気と評判、全日本新人王は日本ランキング入り',
+                'C/B-class fighters with 6 or fewer bouts (one per weight class). Round 1 in July through the East final in November, All-Japan final in December. Wins bring fans and reputation; the All-Japan winner enters the national rankings'),
+            style: ts(11, c: C.faint, h: 1.45)),
+        for (final e in g.rookie.entries)
+          if (g.fighter(e.key) != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                  tr('${g.fighter(e.key)!.shortName}（${weightClasses[g.fighter(e.key)!.cls].ja}）：次は${Rookie.namesJa[e.value]}（${g.fightDay(g.week - g.yearWeek + Rookie.rounds[e.value])}）',
+                      '${g.fighter(e.key)!.shortName} (${weightClasses[g.fighter(e.key)!.cls].en}): next is the ${Rookie.namesEn[e.value]} (${g.fightDay(g.week - g.yearWeek + Rookie.rounds[e.value])})'),
+                  style: ts(13, w: FontWeight.w700)),
+            ),
+        for (final f in can)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Expanded(child: Text('${f.shortName}・${weightClasses[f.cls].label}・${f.record}', style: ts(13))),
+              FilledButton(
+                onPressed: () => ctl.enterRookie(f),
+                style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
+                child: Text(tr('申し込む', 'Enter'), style: ts(13, w: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        if (g.rookieEntryOpen && can.isEmpty && g.rookie.isEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(tr('今年出られる選手はいない', 'No eligible fighters this year'), style: ts(12, c: C.sub))),
+      ]),
     );
   }
 }
