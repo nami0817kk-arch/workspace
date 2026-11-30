@@ -123,7 +123,7 @@ class GymScreen extends StatelessWidget {
   /// 設定（言語・会長を退く・やり直す）
   void _settings(BuildContext context) {
     final g = ctl.game;
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
@@ -195,7 +195,7 @@ class GymScreen extends StatelessWidget {
 
   void _hire(BuildContext context) {
     final cands = ctl.game.trainerCandidates();
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,

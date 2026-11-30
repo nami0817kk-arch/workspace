@@ -281,7 +281,7 @@ class _StyleBox extends StatelessWidget {
   }
 
   void _pickAim(BuildContext context) {
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
@@ -379,7 +379,7 @@ class _Special extends StatelessWidget {
   }
 
   void _pickTech(BuildContext context) {
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
@@ -656,7 +656,7 @@ class _Menu extends StatelessWidget {
   }
 
   void _pick(BuildContext context, int day) {
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,

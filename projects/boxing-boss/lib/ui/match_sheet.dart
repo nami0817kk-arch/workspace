@@ -13,7 +13,7 @@ import 'opp_sheet.dart';
 import 'theme.dart';
 
 /// 相手を選ぶ：候補6〜8人から選び、試合の時期を決めて申し込む（1〜2週で返事）
-Future<void> showMatchSheet(BuildContext context, GameController ctl, Fighter f) => showModalBottomSheet<void>(
+Future<void> showMatchSheet(BuildContext context, GameController ctl, Fighter f) => showSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

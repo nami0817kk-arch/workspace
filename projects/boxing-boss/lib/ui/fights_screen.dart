@@ -196,7 +196,7 @@ class OfferCard extends StatelessWidget {
   }
 
   void _negotiate(BuildContext context) {
-    showModalBottomSheet<void>(context: context, backgroundColor: C.surface, showDragHandle: true, isScrollControlled: true, builder: (ctx) => _Haggle(ctl: ctl, o: o));
+    showSheet<void>(context: context, backgroundColor: C.surface, showDragHandle: true, isScrollControlled: true, builder: (ctx) => _Haggle(ctl: ctl, o: o));
   }
 
   /// 相手の強さは、はっきりした数字ではなく見立てで見せる
@@ -274,7 +274,7 @@ class _ChallengeRow extends StatelessWidget {
   void _pick(BuildContext context) {
     final g = ctl.game;
     final list = g.challengeTargets(f);
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,
@@ -379,7 +379,7 @@ class _ShowBox extends StatelessWidget {
         Text(g.canPromote ? tr('自分のジムで興行を打つ。客の入りとテレビで稼ぐが、会場代と相手の報酬で赤字になることもある', 'Run your own card. Tickets and TV pay; venue and purses cost — you can lose money') : tr('評判${venues.first.rep}で、自分のジムの興行を打てるようになる', 'At reputation ${venues.first.rep} you can run your own shows'), style: ts(12, c: C.sub, h: 1.5)),
         const SizedBox(height: 6),
         OutlinedButton(
-          onPressed: g.canPromote ? () => showModalBottomSheet<void>(context: context, backgroundColor: C.surface, showDragHandle: true, isScrollControlled: true, builder: (_) => _PlanShow(ctl: ctl)) : null,
+          onPressed: g.canPromote ? () => showSheet<void>(context: context, backgroundColor: C.surface, showDragHandle: true, isScrollControlled: true, builder: (_) => _PlanShow(ctl: ctl)) : null,
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line)),
           child: Text(tr('興行を打つ', 'Plan a show'), style: ts(13, w: FontWeight.w700)),
         ),

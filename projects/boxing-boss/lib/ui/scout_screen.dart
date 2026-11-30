@@ -224,7 +224,7 @@ class _CandidateCard extends StatelessWidget {
   }
 
   void _pitch(BuildContext context) {
-    showModalBottomSheet<void>(
+    showSheet<void>(
       context: context,
       backgroundColor: C.surface,
       showDragHandle: true,

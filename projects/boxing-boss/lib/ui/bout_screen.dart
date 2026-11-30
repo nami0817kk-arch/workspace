@@ -22,7 +22,7 @@ import 'theme.dart';
 
 /// 試合へ：見る（実況と合間の指示）か、結果だけ
 Future<void> openBout(BuildContext context, GameController ctl, Offer o) async {
-  final watch = await showModalBottomSheet<bool>(
+  final watch = await showSheet<bool>(
     context: context,
     backgroundColor: C.surface,
     showDragHandle: true,
@@ -312,6 +312,10 @@ class _BoutScreenState extends State<BoutScreen> {
         appBar: AppBar(
           backgroundColor: C.bg,
           automaticallyImplyLeading: !inFight,
+          // 相手のこと・作戦では、一つ前の段へ戻る（計量で戻ると試合の前の画面へ）
+          leading: phase == _Phase.scout || phase == _Phase.plan
+              ? IconButton(icon: const Icon(Icons.arrow_back), tooltip: tr('戻る', 'Back'), onPressed: () => setState(() => phase = phase == _Phase.plan ? _Phase.scout : _Phase.weigh))
+              : null,
           title: Text(switch (phase) {
             _Phase.weigh => tr('計量', 'Weigh-in'),
             _Phase.scout => tr('相手のこと', 'The opponent'),

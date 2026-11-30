@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../game/lang.dart';
+
 /// 夜のジム（2026-11-29 決定・少し明るめ）：裸電球の暖かい焦げ茶の地に、金の細い縁と赤。見出しは明朝、本文と数字は太いゴシック
 class C {
   static const bg = Color(0xFF211A15);
@@ -163,4 +165,35 @@ class TabBanner extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// 下から出す画面：右上に「閉じる」を付ける（下へ引いても、外を押しても閉じる）
+Future<T?> showSheet<T>({required BuildContext context, required WidgetBuilder builder, Color? backgroundColor, bool showDragHandle = true, bool isScrollControlled = false}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      backgroundColor: backgroundColor,
+      showDragHandle: showDragHandle,
+      isScrollControlled: isScrollControlled,
+      builder: (ctx) => SheetFrame(child: builder(ctx)),
+    );
+
+class SheetFrame extends StatelessWidget {
+  const SheetFrame({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).maybePop(),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 10), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              icon: const Icon(Icons.close, size: 18, color: C.sub),
+              label: Text(tr('閉じる', 'Close'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+            ),
+          ),
+        ),
+        Flexible(child: child),
+      ]);
 }

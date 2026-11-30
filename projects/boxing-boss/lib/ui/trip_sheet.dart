@@ -8,7 +8,7 @@ import 'controller.dart';
 import 'theme.dart';
 
 /// 海外遠征：行き先3つから選ぶ（渡航費を払い、6〜10週後に敵地で試合）
-Future<void> showTripSheet(BuildContext context, GameController ctl, Fighter f) => showModalBottomSheet<void>(
+Future<void> showTripSheet(BuildContext context, GameController ctl, Fighter f) => showSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
