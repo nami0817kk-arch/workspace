@@ -8,6 +8,7 @@ import 'lang.dart';
 import 'legacy.dart';
 import 'names.dart';
 import 'persona.dart';
+import 'match.dart';
 import 'promo.dart';
 import 'rookie.dart';
 import 'training.dart';
@@ -78,10 +79,11 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, Map<int, int>? rookie, LegacyState? legacy})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, LegacyState? legacy})
       : proposals = proposals ?? [],
         legacy = legacy ?? LegacyState(guide: -1),
         shows = shows ?? [],
+        matchAsks = matchAsks ?? [],
         rookie = rookie ?? {},
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
@@ -115,6 +117,8 @@ class Game {
   final List<Proposal> proposals; // トレーナーが持ちかけている一度きりの練習
   final ScoutState scoutState; // スカウト・移籍まわり
   final List<Show> shows; // 自主興行
+  final List<MatchAsk> matchAsks; // 自分から申し込んで返事待ちの試合
+  final Map<int, (int, List<MatchOption>)> matchCache = {}; // 相手の候補（同じ週の間は同じ顔ぶれ。保存しない）
   final Map<int, int> rookie; // 新人王戦で勝ち残っている選手（選手の番号→次に戦う回 0〜4）
   final LegacyState legacy; // 一代記・宿敵の因縁・最初の導き
 
@@ -830,6 +834,7 @@ class Game {
     }
     if (week % 4 == 3) _monthReport(add);
     careerWeek(add);
+    matchWeek(add);
     rookieWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
@@ -1252,6 +1257,7 @@ class Game {
         'sc': scoutState.toJson(),
         'shows': shows.map((s) => s.toJson()).toList(),
         'lg': legacy.toJson(),
+        'ma': matchAsks.map((x) => x.toJson()).toList(),
         'rk': {for (final e in rookie.entries) '${e.key}': e.value},
       };
 
@@ -1279,6 +1285,7 @@ class Game {
       scoutState: ScoutState.fromJson((j['sc'] as Map?)?.cast<String, dynamic>()),
       shows: ((j['shows'] as List?) ?? []).map((s) => Show.fromJson((s as Map).cast<String, dynamic>())).toList(),
       legacy: LegacyState.fromJson((j['lg'] as Map?)?.cast<String, dynamic>()),
+      matchAsks: ((j['ma'] as List?) ?? []).map((x) => MatchAsk.fromJson((x as Map).cast<String, dynamic>())).toList(),
       rookie: {for (final e in ((j['rk'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
     );
   }

@@ -10,6 +10,7 @@ import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
+import '../game/match.dart';
 import '../game/rookie.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
@@ -119,6 +120,16 @@ class GameController extends ChangeNotifier {
 
   void enterRookie(Fighter f) {
     game.enterRookie(f);
+    _changed();
+  }
+
+  void askMatch(Fighter f, MatchOption o, WhenWanted when) {
+    game.askMatch(f, o, when);
+    _changed();
+  }
+
+  void setPace(Fighter f, FightPace p) {
+    f.paceIdx = p.index;
     _changed();
   }
 

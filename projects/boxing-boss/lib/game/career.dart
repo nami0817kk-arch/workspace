@@ -6,6 +6,7 @@ import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'legacy.dart';
+import 'match.dart';
 import 'persona.dart';
 import 'training.dart';
 import 'rng.dart';
@@ -261,6 +262,7 @@ extension Career on Game {
       if (f.sidelined || booked(f) || inRookie(f) || offers.any((o) => o.fighterId == f.id) || !canFight(f)) continue;
       final seek = f.seekWeek >= 0 && week >= f.seekWeek;
       if (!seek && week - f.lastFight < 3) continue;
+      if (asking(f)) continue; // 自分から申し込んで返事待ち
       final belts = beltsOf(f);
       // 指名挑戦者：その段で1位になったら、8〜16週のうちに必ず王座挑戦の話が来る（上の段から見る）
       var called = false;
@@ -336,8 +338,11 @@ extension Career on Game {
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
         continue;
       }
+      // 試合の間隔の方針（ふつうの試合の話だけ）：前の試合からあける週と、話の来やすさ
+      final pace = FightPace.values[f.paceIdx];
+      if (!seek && week - f.lastFight < pace.gap) continue;
       final first = history.isEmpty && fixtures.isEmpty;
-      if (!first && !seek && !rng.chance(0.32 + gym.reputation * 0.003)) continue;
+      if (!first && !seek && !rng.chance((0.32 + gym.reputation * 0.003) * pace.rate)) continue;
       if (first && !seek && (week < 1 || offers.isNotEmpty)) continue;
       final kind = f.seekWeek >= 0 ? f.seekKind : 0; // 頼んでいる間は、届く話にも頼んだ種類が効く
       f.seekWeek = -1;
