@@ -14,7 +14,7 @@ import 'face.dart';
 import 'theme.dart';
 
 /// 相手の詳しい情報：戦績・直近5試合・型と相性・体格・得意な技・強みと弱み（トレーナーの読み）・よく使う戦い方
-Future<void> showOppSheet(BuildContext context, GameController ctl, Fighter f, Npc n, {Offer? offer, bool canAsk = false, Tier? tier}) => showModalBottomSheet<void>(
+Future<void> showOppSheet(BuildContext context, GameController ctl, Fighter f, Npc n, {Offer? offer, bool canAsk = false, Tier? tier}) => showSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

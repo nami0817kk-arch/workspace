@@ -11,7 +11,7 @@ import 'theme.dart';
 Future<void> showCareSheet(BuildContext context, GameController ctl, Fighter f) {
   final g = ctl.game;
   final clash = g.clashes(f);
-  return showModalBottomSheet<void>(
+  return showSheet<void>(
     context: context,
     backgroundColor: C.surface,
     showDragHandle: true,

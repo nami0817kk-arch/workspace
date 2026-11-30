@@ -349,7 +349,7 @@ class _NextWeekBar extends StatelessWidget {
 }
 
 void showWeekReport(BuildContext context, WeekReport r) {
-  showModalBottomSheet<void>(
+  showSheet<void>(
     context: context,
     backgroundColor: C.surface,
     showDragHandle: true,

@@ -133,7 +133,7 @@ class _Card extends StatelessWidget {
 }
 
 /// 図鑑：出会った子の記録（★ごとの人数と、新しい順の一覧）
-Future<void> showScoutBook(BuildContext context, ScoutState sc, int week) => showModalBottomSheet<void>(
+Future<void> showScoutBook(BuildContext context, ScoutState sc, int week) => showSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
