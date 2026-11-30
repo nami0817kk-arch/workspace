@@ -15,6 +15,7 @@ import '../game/stats.dart';
 import '../game/training.dart';
 import 'controller.dart';
 import 'face.dart';
+import 'opp_sheet.dart';
 import 'rest_box.dart';
 import 'sound.dart';
 import 'theme.dart';
@@ -399,6 +400,14 @@ class _BoutScreenState extends State<BoutScreen> {
       _info(tr('身長・リーチ', 'Height / reach'), tr('${opp.heightCm.round()}cm・${opp.reachCm.round()}cm（リーチは${reach >= 0 ? '${me.shortName}が${reach.round()}cm長い' : '相手が${(-reach).round()}cm長い'}）', '${opp.heightCm.round()} cm · ${opp.reachCm.round()} cm (${reach >= 0 ? '${me.shortName} has ${reach.round()} cm more reach' : 'he has ${(-reach).round()} cm more reach'})'), C.text),
       _info(tr('見立て', 'Read'), _strength(o.opp.rating - me.overall), C.text),
       if (opp.techs.isNotEmpty) _info(tr('得意な技', 'Signature moves'), opp.techs.map((t) => t.label).join(tr('・', ', ')), C.text),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => showOppSheet(context, widget.ctl, me, o.opp, offer: o),
+          icon: const Icon(Icons.search, size: 16, color: C.gold),
+          label: Text(tr('戦績・強みと弱みを詳しく見る', 'Record, strengths and weaknesses'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+        ),
+      ),
       _info(tr('弱み', 'Weakness'), bout.found.isNotEmpty ? tr('ビデオで見抜いた：${bout.found.first.ja}', 'Spotted on film: ${bout.found.first.en}') : tr('まだ分からない。戦いながら読む', 'Unknown. Read it as you go'), bout.found.isNotEmpty ? C.gold : C.sub),
     ], tr('作戦を決める', 'Set the game plan'), () => setState(() => phase = _Phase.plan));
   }

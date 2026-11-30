@@ -36,11 +36,12 @@ class Offer {
   bool mandChal = false; // ランキング1位の指名挑戦（断ると挑戦権が次へ移る）
   int rankAt = 0; // 話が来たときの相手のランキング（選択防衛の報酬と評判に効く）
   int rookieRound = 0; // 新人王戦の回（1〜5。0 はふつうの試合）
+  int studied = 0; // この相手のビデオ研究の回数（読みが深まる。3回まで）
   String get from => tr(fromJa, fromEn);
 
   Map<String, dynamic> toJson() => {
         'f': fighterId, 'o': opp.toJson(), 'r': rounds, 'p': purse, 'w': week, 'x': expires, if (title != null) 't': title!.key,
-        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt, if (mandChal) 'mc': 1, if (rookieRound != 0) 'rr': rookieRound,
+        'd': defense, 'c': challenge, 'fj': fromJa, 'fe': fromEn, 'wk': weak.index, if (known) 'kn': 1, if (away) 'aw': 1, if (rematch) 'rm': 1, if (negotiated) 'ng': 1, if (show != 0) 'sh': show, if (mandatory) 'md': 1, if (rankAt != 0) 'rk': rankAt, if (mandChal) 'mc': 1, if (rookieRound != 0) 'rr': rookieRound, if (studied != 0) 'sv': studied,
       };
   factory Offer.fromJson(Map<String, dynamic> j) => Offer(
         fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), rounds: j['r'] ?? 4, purse: j['p'] ?? 0, week: j['w'] ?? 0, expires: j['x'] ?? 0,
@@ -54,7 +55,8 @@ class Offer {
       ..mandatory = j['md'] == 1
       ..rankAt = j['rk'] ?? 0
       ..mandChal = j['mc'] == 1
-      ..rookieRound = j['rr'] ?? 0;
+      ..rookieRound = j['rr'] ?? 0
+      ..studied = j['sv'] ?? 0;
 }
 
 /// 終わった試合の記録

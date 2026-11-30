@@ -690,6 +690,7 @@ class Game {
       case RestWay.film:
         up(Stat.read, 0.05);
         final next = nextFixture(f);
+        if (next != null) next.studied = math.min(3, next.studied + 1);
         if (next != null && !next.known && rng.chance(0.25)) {
           next.known = true;
           add('試合を見返していて、${next.opp.fullName}の弱みに気づいた：${next.weak.ja}', 'Reviewing tape, you spotted ${next.opp.fullName}\'s weakness: ${next.weak.en}', good: true);
@@ -1035,7 +1036,8 @@ class Game {
             add('${f.shortName}が「${tech.ja}」を覚えた！', '${f.shortName} has learned the ${tech.en}!', good: true);
           }
         }
-        // ビデオ研究：次の相手の弱みが見つかることがある
+        // ビデオ研究：次の相手の読みが深まり（3回まで）、弱みが見つかることがある
+        if (t == Train.video && next != null) next.studied = math.min(3, next.studied + 1);
         if (t == Train.video && next != null && !next.known && rng.chance(0.22 + f.value(Stat.read) * 0.01)) {
           next.known = true;
           add('ビデオ研究で、${next.opp.fullName}の弱みが見えた：${next.weak.ja}', 'Film study found a weakness in ${next.opp.fullName}: ${next.weak.en}', good: true);
