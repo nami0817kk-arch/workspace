@@ -4,6 +4,7 @@ import '../game/game.dart';
 import '../version.dart';
 import 'controller.dart';
 import 'guide.dart';
+import 'shop.dart';
 import 'tabs.dart' show topAbility, tipBtn;
 import 'widgets.dart';
 
@@ -1012,6 +1013,8 @@ void openSettings(GameController ctl) {
           ],
         ]),
         ChoiceBtn(tr('遊び方'), () => showHelp(ctl), subs: [tr('手・事業・人・株のしくみ')]),
+        // 購入・購入を復元・プライバシーポリシー・サポート（Apple 3.1.1・5.1.1・2.5.18。1.1.0+43）
+        ...settingsShopItems(ctl, back: () => openSettings(ctl)),
         ChoiceBtn(tr('はじめから'), () => confirmRestart(ctl), subs: [tr('今の会社の続きを消して、はじめの画面に戻る（確認があります）')]),
         ChoiceBtn(tr('フォントのライセンス'), () {
           // 小窓を閉じる前に開く（閉じると context が外れる）
@@ -1145,7 +1148,10 @@ void doNext(GameController ctl) {
   final s = ctl.game!;
   final before = ReportBase.of(s);
   final snap = ctl.snap();
+  final t0 = s.turn;
   final news = s.nextQuarter();
+  // 全画面広告の番か（7か月目から3か月ごと）。番の月はかならず経営会議の報告が出るので、その「続ける」で出す（1.1.0+43）
+  ctl.money?.afterAdvance(t0, s.turn);
   ctl.buzzAfter(snap, news);
   ctl.saveSoon();
   if (news.isEmpty && s.q % 3 != 1 && s.events.isEmpty && s.over == null && s.won == null) {
@@ -1160,6 +1166,7 @@ void doYear(GameController ctl, [int n = 12]) {
   final before = ReportBase.of(s, tr('{0}から', [ym(s.year, s.q, sp: true)]));
   final all = <LogEntry>[];
   final snap = ctl.snap();
+  final t0 = s.turn;
   for (var i = 0; i < n; i++) {
     all.addAll(s.nextQuarter());
     if (s.events.isNotEmpty || s.over != null || s.won != null) {
@@ -1168,6 +1175,8 @@ void doYear(GameController ctl, [int n = 12]) {
       break;
     }
   }
+  // 何か月まとめて進めても、全画面広告は報告のあとに1回だけ（1.1.0+43）
+  ctl.money?.afterAdvance(t0, s.turn);
   ctl.buzzAfter(snap, all);
   ctl.saveSoon();
   showReport(ctl, all, before);
@@ -1201,7 +1210,9 @@ void doUntil(GameController ctl) {
   final s = ctl.game!;
   final before = ReportBase.of(s, tr('{0}から', [ym(s.year, s.q, sp: true)]));
   final snap = ctl.snap();
+  final t0 = s.turn;
   final r = advanceUntil(s);
+  ctl.money?.afterAdvance(t0, s.turn);
   final when = ym(s.year, s.q);
   before.stop = switch (r.why) {
     'news' => tr('大事な知らせがあったので、{0}で止めました', [when]),
@@ -1284,10 +1295,11 @@ void showReport(GameController ctl, List<LogEntry> news, ReportBase before) {
         const SizedBox(height: 12),
         Align(
             alignment: Alignment.centerLeft,
-            child: Btn(tr('続ける'), () {
-              ctl.hideSheet();
-              nextEvent(ctl);
-            }, primary: true)),
+            // 全画面広告の番なら、報告を開いたまま広告を出し、閉じてから先へ（広告の裏で出来事を始めない。1.1.0+43）
+            child: Btn(tr('続ける'), () => afterReportAd(ctl, () {
+                  ctl.hideSheet();
+                  nextEvent(ctl);
+                }), key: const ValueKey('report-continue'), primary: true)),
       ]));
 }
 

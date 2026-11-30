@@ -13,6 +13,7 @@ import 'glossary.dart';
 import 'life_screens.dart';
 import 'look.dart';
 import 'sheets.dart';
+import 'shop.dart';
 import 'tabs.dart';
 import 'widgets.dart';
 import 'world_map.dart';
@@ -267,6 +268,7 @@ List<Widget> sideItems(GameController ctl, {bool sheet = false}) {
         if (s.down > 0) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('倒れて休養中（あと{0}か月）。会議と任せた事業は部下が回します', [s.down]), style: ts(size: 12, color: Pal.down))),
         _planRow(tr('会議と決めごと'), meet, Pal.mute),
         _planRow(tr('今月の行動'), s.hUsed, Pal.goldtx),
+        if (s.adHours > 0) _planRow(tr('動画で足した時間（今月だけ）'), s.adHours, Pal.up),
         _planRow(tr('ふつうに使える残り'), s.hNormalLeft(), Pal.up),
         _planRow(tr('無理をして使える残り'), math.max(0, s.hLeft() - s.hNormalLeft()), Pal.warn),
         const SizedBox(height: 4),
@@ -370,6 +372,9 @@ void openSideSheet(GameController ctl) => ctl.showSheet((_) => Column(crossAxisA
 
 /// 社長の行動の小窓
 void openPresSheet(GameController ctl) => ctl.showSheet((_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      // 動画を見て社長の時間を今月だけ +20時間（1.1.0+43。広告と課金が無いテストでは出ない）。
+      // 行動の一覧は長いので、見つけやすいよう上に置く
+      adHoursRow(ctl),
       presPanel(ctl, sheet: true),
       Align(alignment: Alignment.centerRight, child: Btn(tr('閉じる'), ctl.closeSheet, small: true)),
     ]));

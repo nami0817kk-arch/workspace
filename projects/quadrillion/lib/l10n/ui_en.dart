@@ -846,4 +846,53 @@ const Map<String, String> uiEn = {
   '1年で': '1y',
   '世界地図。国の色はその年の成長率。選んでいる国は{0}。押すと国を選べます（{1}か国）':
       'World map. Colors show this year\'s growth. Selected: {0}. Tap to choose a country ({1} open)',
+
+  // ===== 広告と課金（1.1.0+43。lib/ui/shop.dart） =====
+  '広告を消す': 'Remove Ads',
+  'セーブを増やす': 'More Save Slots',
+  '3か月ごとの全画面広告が出なくなります。動画を見て社長の時間をもらう助けは、そのまま自分で選んで見られます。':
+      'No more full-screen ads every 3 months. You can still choose to watch a video for extra CEO hours.',
+  'セーブの枠が1つから3つになります。枠2・枠3に残っているセーブも、続きから遊べるようになります。':
+      'Get 3 save slots instead of 1. Saves already in slots 2 and 3 become playable again.',
+  '「{0}」を購入しました。ありがとうございます！': 'You bought "{0}". Thank you!',
+  '購入の手続きが保留中です（保護者の承認待ちなど）。完了すると自動で使えるようになります':
+      'Your purchase is pending (for example, waiting for a parent\'s approval). It will unlock automatically once complete.',
+  'ストアに接続できませんでした。少しして、もう一度お試しください': 'Could not reach the App Store. Please try again in a moment.',
+  '購入できませんでした。支払いが済んでいれば、少しして自動で使えるようになります':
+      'The purchase did not go through. If you were charged, it will unlock automatically shortly.',
+  '購入を復元しました': 'Purchases restored.',
+  '復元できる購入が見つかりませんでした（購入したときと同じ Apple アカウントか確かめてください）':
+      'No purchases to restore were found. Check that you are signed in with the Apple Account you bought with.',
+  '復元できませんでした。通信を確かめて、もう一度お試しください': 'Could not restore. Check your connection and try again.',
+  '購入済み': 'Purchased',
+  '未購入': 'Not purchased',
+  '値段を確かめています…': 'Checking the price…',
+  'いまは購入できません（ストアに接続できません）': 'Not available right now (cannot reach the App Store)',
+  '{0}で買う': 'Buy for {0}',
+  '購入': 'Purchases',
+  'どちらも買い切りです（毎月の支払いはありません）。値段は App Store の表示です。':
+      'Both are one-time purchases (no subscription). Prices are as shown by the App Store.',
+  '購入を復元': 'Restore Purchases',
+  'ページを開けませんでした（{0}）': 'Could not open the page ({0})',
+  '購入（広告を消す・セーブを増やす）': 'Purchases (Remove Ads, More Save Slots)',
+  '機種変更・入れ直しのあとに、買ったものを戻す': 'Get your purchases back on a new device or after reinstalling',
+  'プライバシーポリシー': 'Privacy Policy',
+  '広告（AdMob）が集める情報など': 'Including what the ads (AdMob) collect',
+  'サポート・お問い合わせ': 'Support & Contact',
+  '不具合のご連絡・不適切な広告の報告': 'Report bugs or inappropriate ads',
+  '利用規約': 'Terms of Use',
+  '今月は動画で社長の時間を +{0}時間 足しました': 'You added +{0} CEO hours with a video this month',
+  '動画で時間をもらえるのは1日{0}回までです。また明日どうぞ': 'You can get hours from videos {0} times a day. Come back tomorrow.',
+  '動画を見て 社長の時間 +{0}時間（今月だけ）': 'Watch a video: +{0} CEO hours (this month)',
+  '今日はあと{0}回': '{0} left today',
+  '動画を読み込んでいます…': 'Loading the video…',
+  '社長の時間が今月だけ +{0}時間 増えました': 'You got +{0} CEO hours for this month.',
+  '動画を最後まで見ると、社長の時間が増えます': 'Watch the video to the end to get the extra hours.',
+  '動画の準備ができていません。少し待ってから、もう一度お試しください': 'The video is not ready yet. Please wait a moment and try again.',
+  '枠{0}は「セーブを増やす」で使えるようになります。中のセーブは消えずに残っています':
+      'Slot {0} unlocks with "More Save Slots". The save in it is kept safe.',
+  '枠{0}（鍵）': 'Slot {0} (locked)',
+  '「セーブを増やす」で使えます': 'Unlock with "More Save Slots"',
+  '鍵：セーブを増やす': 'Locked: More Slots',
+  '動画で足した時間（今月だけ）': 'Hours from video (this month)',
 };

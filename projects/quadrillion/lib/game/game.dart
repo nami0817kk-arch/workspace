@@ -309,6 +309,10 @@ class Game {
   double stamina = 100, hUsed = 0, lastHours = 0;
   int down = 0;
 
+  /// 動画を見て今月だけ足した社長の時間と、足した月（1.1.0+43。1か月に1回まで。月が替わると0に戻る）
+  double adHours = 0;
+  int adHourTurn = -1;
+
   /// 銀行が経営に口を出している残りの月・一度口を出されたか・返済が遅れた印（残りの月。格付けを1つ下げる）
   int bankCtl = 0, missed = 0;
   bool bankDone = false;
@@ -1146,6 +1150,8 @@ class Game {
         'fcSeed': fcSeed,
         'stamina': stamina,
         'hUsed': hUsed,
+        'adH': adHours,
+        'adHT': adHourTurn,
         'lastHours': lastHours,
         'down': down,
         'bankCtl': bankCtl,
@@ -1263,6 +1269,8 @@ class Game {
       ..fcSeed = i('fcSeed', 1)
       ..stamina = d('stamina', 100)
       ..hUsed = d('hUsed')
+      ..adHours = d('adH')
+      ..adHourTurn = i('adHT', -1)
       ..lastHours = d('lastHours')
       ..down = i('down')
       ..bankCtl = i('bankCtl')

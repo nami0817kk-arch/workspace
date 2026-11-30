@@ -4,6 +4,7 @@ import '../game/game.dart';
 import 'controller.dart';
 import 'real_screens.dart';
 import 'sheets.dart';
+import 'shop.dart';
 import 'stock_screen.dart';
 import 'tabs.dart';
 import 'widgets.dart';
@@ -310,7 +311,11 @@ class SetupScreen extends StatelessWidget {
           H2(tr('保存する枠')),
           _opt([
             for (var i = 1; i <= slotCount; i++)
-              ChoiceBtn(tr('枠{0}', [i]), () => set(() => ctl.newSlot = i), on: ctl.startSlot == i, subs: [_slotShort(ctl.slotInfo(i))]),
+              ctl.slotOpen(i)
+                  ? ChoiceBtn(tr('枠{0}', [i]), () => set(() => ctl.newSlot = i), on: ctl.startSlot == i, subs: [_slotShort(ctl.slotInfo(i))])
+                  // 鍵のかかった枠（無課金の枠2・3。1.1.0+43）。押すと購入の小窓。中のセーブは消さない
+                  : ChoiceBtn(tr('枠{0}（鍵）', [i]), () => openShop(ctl, why: slotLockWhy(i)),
+                      key: ValueKey('new-slot-lock-$i'), dim: true, subs: [_slotShort(ctl.slotInfo(i)), tr('「セーブを増やす」で使えます')]),
           ]),
           Padding(
               padding: const EdgeInsets.only(top: 16),
@@ -396,7 +401,10 @@ class SetupScreen extends StatelessWidget {
                         style: ts(size: 12, color: Pal.mute, height: 1.4)),
                   ]),
           ),
-          if (info != null)
+          // 鍵のかかった枠（無課金の枠2・3。1.1.0+43）：セーブは消さずに残し、続きからは選べない。理由と購入への道を出す
+          if (!ctl.slotOpen(i))
+            Btn(tr('鍵：セーブを増やす'), () => openShop(ctl, why: slotLockWhy(i)), key: ValueKey('slot-lock-$i'), small: true, more: true)
+          else if (info != null)
             Btn(tr('続きから'), () {
               if (ctl.load(i)) {
                 ctl.tab = 'town';

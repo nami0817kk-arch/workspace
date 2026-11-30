@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/game.dart';
+import '../monetization/monetization.dart';
 import 'guide.dart';
 import 'widgets.dart';
 
@@ -74,11 +75,20 @@ class SlotInfo {
 class GameController extends ChangeNotifier with WidgetsBindingObserver {
   SharedPreferences? prefs;
   final math.Random Function() newRandom;
-  GameController({this.prefs, math.Random Function()? newRandom, String? lang}) : newRandom = newRandom ?? (() => math.Random()) {
+
+  /// 広告と課金（1.1.0+43）。null（もとからあるテスト）なら広告を出さず、セーブの枠も3つとも使える。
+  /// アプリ（main.dart）は必ず渡す
+  final Monetization? money;
+  GameController({this.prefs, math.Random Function()? newRandom, String? lang, this.money}) : newRandom = newRandom ?? (() => math.Random()) {
     migrateLegacy();
     final saved = prefs?.getString(langKey);
     L.lang = saved == 'ja' || saved == 'en' ? saved! : (lang ?? systemLang());
+    // 購入が届いたら（家族の承認・別の端末・復元）、鍵と広告の表示を描き直す
+    money?.addListener(notifyListeners);
   }
+
+  /// その枠を使えるか（無課金は枠1だけ。「セーブを増やす」で3つ。鍵のかかった枠のセーブは消さない）
+  bool slotOpen(int s) => money?.slotOpen(s) ?? true;
 
   /// 選んだ言語を残す鍵
   static const langKey = 'lang';
@@ -559,8 +569,13 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// 新しく始めるときの枠（選んでいなければ、空いている一番小さい枠。全部埋まっていれば枠1）
-  int get startSlot => newSlot ?? [for (var i = 1; i <= slotCount; i++) i].firstWhere((i) => !hasSave(i), orElse: () => 1);
+  /// 新しく始めるときの枠（選んでいなければ、使える枠のうち空いている一番小さい枠。全部埋まっていれば枠1）。
+  /// 鍵のかかった枠は選ばない（無課金は枠1だけ。1.1.0+43）
+  int get startSlot {
+    final n = newSlot;
+    if (n != null && slotOpen(n)) return n;
+    return [for (var i = 1; i <= slotCount; i++) i].firstWhere((i) => slotOpen(i) && !hasSave(i), orElse: () => 1);
+  }
 
   /// あとで保存する予約があるか（まだ書き出していない変更がある）
   bool savePending = false;
@@ -690,6 +705,7 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    money?.removeListener(notifyListeners);
     _saveTimer?.cancel();
     bizScroll.dispose();
     super.dispose();
@@ -700,6 +716,8 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     // 今の会社にまだ書き出していない変更があれば、枠を替える前に済ませる
     if (savePending) save();
     final k = s ?? slot;
+    // 鍵のかかった枠（無課金の枠2・3）は読まない。セーブは消さずに残す（1.1.0+43）
+    if (!slotOpen(k)) return false;
     final raw = prefs?.getString(slotKey(k));
     if (raw == null) return false;
     try {
@@ -725,6 +743,8 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.detached) {
       save();
     }
+    // 戻ってきたら、期限切れの広告を読み直す（AdMob の広告は1時間で出せなくなる。app-pitfalls 3番）
+    if (state == AppLifecycleState.resumed) money?.refreshAds();
   }
 
   /// 今の枠のセーブを消す

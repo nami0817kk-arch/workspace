@@ -12,10 +12,15 @@ on:
     paths:
       - "projects/quadrillion/**"
       - ".github/workflows/quadrillion-ci.yml"
+      # test/site_files_test.dart がリリースと公開ページのワークフローを読んで照らし合わせる
+      - ".github/workflows/quadrillion-ios-release.yml"
+      - ".github/workflows/quadrillion-site.yml"
   pull_request:
     paths:
       - "projects/quadrillion/**"
       - ".github/workflows/quadrillion-ci.yml"
+      - ".github/workflows/quadrillion-ios-release.yml"
+      - ".github/workflows/quadrillion-site.yml"
   workflow_dispatch:
     inputs:
       target:

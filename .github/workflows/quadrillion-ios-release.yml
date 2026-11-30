@@ -1,10 +1,12 @@
 # クアドリリオンゲームの iOS リリースビルド（basketball-career-ios-release.yml を写したもの）。
 #
 # 配信用証明書（IOS_DIST_CERT_*）・チームID・App Store Connect API キーはほかのアプリと共用。
-# アプリごとに違うのはプロビジョニングプロファイル（QUADRILLION_IOS_PROVISIONING_PROFILE_BASE64）だけ。
+# アプリごとに違うのはプロビジョニングプロファイル（QUADRILLION_IOS_PROVISIONING_PROFILE_BASE64）と、
+# AdMob の ID（QUADRILLION_ADMOB_APP_ID_IOS / QUADRILLION_ADMOB_INTERSTITIAL_IOS / QUADRILLION_ADMOB_REWARDED_IOS）。
 #
-# まだ広告と課金を入れていない試験版なので、AdMob の ID と法務ページの確認は入れていない。
-# 広告を入れるときに basketball-career-ios-release.yml の該当ステップを写して足す。
+# 1.1.0+43 で広告と課金を入れた。goso-boat-ios-release.yml と同じく、AdMob の ID が無い・テスト用 ID のまま・
+# 法務ページ（https://quadrillion.pages.dev）が開けない・app-ads.txt が確かめられないときは止まる。
+# **Secrets を登録し、公開ページを出す（quadrillion-site.yml）までは TestFlight にも上げられない。**
 name: Build クアドリリオン (iOS Release)
 
 on:
@@ -34,6 +36,10 @@ jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 60
+    env:
+      # 法務ページ（プライバシーポリシー・サポート）の置き場所。アプリへの埋め込みと公開の確認の両方がここを見る
+      # （lib/monetization/links.dart の既定と同じ。test/site_files_test.dart が照らし合わせる）
+      LEGAL_BASE_URL: https://quadrillion.pages.dev
     defaults:
       run:
         working-directory: projects/quadrillion
@@ -71,6 +77,67 @@ jobs:
             echo "::error::登録手順は ios-app-release スキルを参照してください。"
             exit 1
           fi
+
+      # 署名と同じ扱いにする。テスト用の広告IDのまま公開すると、広告は出るのに収益がゼロになる。
+      # しかも審査は通ってしまうので、気づくのが遅れる（goso-boat-ios-release.yml と同じ確かめ）。
+      #
+      # iOS のアプリIDは Info.plist に直接書いてあり、ビルド時に渡す口が無い。
+      # $(VAR) 展開に頼ると、展開に失敗したとき文字列がそのまま残って実機で広告SDKが落ちる。
+      # ここで置換し、置換できたことを確かめる方が確実。
+      - name: Verify AdMob production IDs and apply them
+        env:
+          ADMOB_APP_ID: ${{ secrets.QUADRILLION_ADMOB_APP_ID_IOS }}
+          ADMOB_REWARDED: ${{ secrets.QUADRILLION_ADMOB_REWARDED_IOS }}
+          ADMOB_INTERSTITIAL: ${{ secrets.QUADRILLION_ADMOB_INTERSTITIAL_IOS }}
+        run: |
+          set -euo pipefail
+          missing=""
+          [ -n "$ADMOB_APP_ID" ]   || missing="$missing QUADRILLION_ADMOB_APP_ID_IOS"
+          [ -n "$ADMOB_REWARDED" ] || missing="$missing QUADRILLION_ADMOB_REWARDED_IOS"
+          [ -n "$ADMOB_INTERSTITIAL" ] || missing="$missing QUADRILLION_ADMOB_INTERSTITIAL_IOS"
+          if [ -n "$missing" ]; then
+            echo "::error::次の GitHub Secrets が未設定です:$missing"
+            echo "::error::未設定のままだと Google のテスト用IDで公開され、広告収益が発生しません。"
+            exit 1
+          fi
+          case "$ADMOB_APP_ID$ADMOB_REWARDED$ADMOB_INTERSTITIAL" in
+            *ca-app-pub-3940256099942544*)
+              echo "::error::Google のテスト用IDが登録されています。自分の AdMob のIDに置き換えてください。"
+              exit 1 ;;
+          esac
+          # アプリIDは「~」、広告ユニットIDは「/」で区切る。取り違えると広告が1本も出ない
+          echo "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$' \
+            || { echo "::error::QUADRILLION_ADMOB_APP_ID_IOS がアプリIDの形（ca-app-pub-…~…）ではありません。"; exit 1; }
+          for v in "$ADMOB_REWARDED" "$ADMOB_INTERSTITIAL"; do
+            echo "$v" | grep -Eq '^ca-app-pub-[0-9]{16}/[0-9]{10}$' \
+              || { echo "::error::広告ユニットIDの形（ca-app-pub-…/…）ではない Secret があります（REWARDED / INTERSTITIAL）。"; exit 1; }
+          done
+          pub() { echo "$1" | sed -E 's/^ca-app-pub-([0-9]{16}).*/\1/'; }
+          [ "$(pub "$ADMOB_APP_ID")" = "$(pub "$ADMOB_REWARDED")" ] && [ "$(pub "$ADMOB_APP_ID")" = "$(pub "$ADMOB_INTERSTITIAL")" ] \
+            || { echo "::error::アプリIDと広告ユニットIDが別の AdMob アカウントのものです。"; exit 1; }
+          # app-ads.txt の発行元（pub-6409014819339195）と同じアカウントか
+          [ "$(pub "$ADMOB_APP_ID")" = "6409014819339195" ] \
+            || { echo "::error::AdMob のIDが app-ads.txt の発行元（pub-6409014819339195）と違うアカウントのものです。"; exit 1; }
+          [ "$ADMOB_REWARDED" != "$ADMOB_INTERSTITIAL" ] \
+            || { echo "::error::動画と全画面に同じ広告ユニットIDが入っています。"; exit 1; }
+          plutil -replace GADApplicationIdentifier -string "$ADMOB_APP_ID" ios/Runner/Info.plist
+          # 置換できたことを確かめる。見逃すとテスト用IDのまま出る。
+          if grep -q "ca-app-pub-3940256099942544" ios/Runner/Info.plist; then
+            echo "::error::Info.plist にテスト用IDが残っています。置換に失敗しました。"
+            exit 1
+          fi
+          [ "$(plutil -extract GADApplicationIdentifier raw -o - ios/Runner/Info.plist)" = "$ADMOB_APP_ID" ] \
+            || { echo "::error::Info.plist の GADApplicationIdentifier が Secret と一致しません。"; exit 1; }
+          echo "Info.plist の GADApplicationIdentifier を本番IDに置き換えました。"
+          # 設定画面のリンク先が開けて、中身が本物か（404 や別のページのまま出すと審査で却下される）
+          for page in privacy support; do
+            body=$(curl -fsSL "$LEGAL_BASE_URL/$page.html") \
+              || { echo "::error::$LEGAL_BASE_URL/$page.html が開けません。公開ページ（quadrillion-site.yml）を出してから出してください。"; exit 1; }
+            grep -q "クアドリリオンゲーム" <<<"$body" \
+              || { echo "::error::$LEGAL_BASE_URL/$page.html の中身がクアドリリオンゲームのページではありません。"; exit 1; }
+          done
+          # AdMob が app-ads.txt を確かめられる状態か（robots.txt が HTML だと「アプリを確認」が通らない。2026-10-02）
+          bash ../../scripts/check-app-site.sh "${LEGAL_BASE_URL#https://}" pub-6409014819339195
 
       - name: Import signing certificate into a temporary keychain
         env:
@@ -164,6 +231,8 @@ jobs:
 
       - name: Build IPA
         env:
+          ADMOB_REWARDED: ${{ secrets.QUADRILLION_ADMOB_REWARDED_IOS }}
+          ADMOB_INTERSTITIAL: ${{ secrets.QUADRILLION_ADMOB_INTERSTITIAL_IOS }}
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
         run: |
           set -euo pipefail
@@ -172,7 +241,10 @@ jobs:
             [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::ビルド番号は数字だけで入れてください。"; exit 1; }
             EXTRA="--build-number=$BUILD_NUMBER"
           fi
-          flutter build ipa --release --export-options-plist=ios/ExportOptions.plist $EXTRA
+          flutter build ipa --release --export-options-plist=ios/ExportOptions.plist $EXTRA \
+            --dart-define=ADMOB_REWARDED_IOS="$ADMOB_REWARDED" \
+            --dart-define=ADMOB_INTERSTITIAL_IOS="$ADMOB_INTERSTITIAL" \
+            --dart-define=LEGAL_BASE_URL="$LEGAL_BASE_URL"
           ls -la build/ios/ipa/
 
       - name: Upload to TestFlight
