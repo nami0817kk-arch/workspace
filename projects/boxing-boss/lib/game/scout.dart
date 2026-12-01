@@ -314,6 +314,7 @@ extension ScoutWork on Game {
     }
     final talent = math.max(starTalent(star, r), level + 1.0);
     final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent);
+    if (star == 5 && r.chance(0.1)) monsterCeil(f, r); // ★5の1割は怪物級：得意な能力の天井が100を超える
     switch (p) {
       case Place.street:
         if (!f.traits.contains(Trait.cocky) && r.chance(0.5)) f.traits.add(Trait.cocky);
@@ -322,7 +323,7 @@ extension ScoutWork on Game {
         // 偏り：得意な1つを大きく、苦手な1つを低く
         final up = r.pick(Stat.values), down = r.pick(Stat.values);
         f.stats[up] = (f.stats[up]! + 3).clamp(1.0, 18.0);
-        f.ceil[up] = math.max(f.ceil[up]!, f.stats[up]! + 2).clamp(1.0, 20.0);
+        f.ceil[up] = math.max(f.ceil[up]!, f.stats[up]! + 2).clamp(1.0, math.max(20.0, f.ceil[up]!));
         f.stats[down] = (f.stats[down]! - 2).clamp(1.0, 18.0);
       case Place.forces:
         f.stats[Stat.stamina] = (f.stats[Stat.stamina]! + 2).clamp(1.0, 18.0);
@@ -513,7 +514,7 @@ extension ScoutWork on Game {
       final f = k.f;
       for (final s in Stat.values) {
         final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
-        f.stats[s] = (f.stats[s]! + 0.32 * room * f.growth.rate(f.age)).clamp(1.0, 20.0);
+        f.stats[s] = (f.stats[s]! + 0.32 * room * f.growth.rate(f.age)).clamp(1.0, statMax);
       }
       f.ageWeeks++;
       if (f.ageWeeks >= 52) {
@@ -542,7 +543,7 @@ extension ScoutWork on Game {
     if (week - sc.lastBullied < 104 || !rng.chance(0.012)) return;
     sc.lastBullied = week;
     final f = Fighter.create(rng, nextId++, age: rng.range(16, 18), level: 2.2, talent: 15.5 + rng.next() * 1.8);
-    f.ceil[Stat.heart] = math.min(20, f.ceil[Stat.heart]! + 3);
+    f.ceil[Stat.heart] = math.min(math.max(20.0, f.ceil[Stat.heart]!), f.ceil[Stat.heart]! + 3);
     f.traits
       ..clear()
       ..add(Trait.coachable);

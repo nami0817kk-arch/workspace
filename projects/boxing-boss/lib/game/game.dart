@@ -784,8 +784,8 @@ class Game {
   void _monthReport(void Function(String, String, {bool good, bool bad}) add) {
     for (final f in fighters) {
       final top = f.monthGain.entries.where((e) => e.value >= 0.05).toList()..sort((a, b) => b.value.compareTo(a.value));
-      final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${e.value.toStringAsFixed(1)}').join('・');
-      final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${e.value.toStringAsFixed(1)}').join(', ');
+      final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${(e.value * 5).toStringAsFixed(1)}').join('・');
+      final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${(e.value * 5).toStringAsFixed(1)}').join(', ');
       final t = trainerOf(f);
       if (f.delegated && t != null) {
         final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
@@ -910,6 +910,7 @@ class Game {
 
   void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final before = {for (final s in Stat.values) s: f.value(s)};
+    final beforeShown = {for (final s in Stat.values) s: f.shownStat(s)};
     final gain = <Stat, double>{};
     if (f.resting) {
       // 試合の後の休養：練習はせず、疲れが大きく抜ける
@@ -978,13 +979,13 @@ class Game {
 
     void grow(Stat s, double w, double extra) {
       if (w < 0) {
-        f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, 20.0);
+        f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, math.max(20.0, f.ceil[s]!));
         return;
       }
       final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
       var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
       if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
-      f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
+      f.stats[s] = (f.stats[s]! + g).clamp(1.0, statMax);
       gain[s] = (gain[s] ?? 0) + g;
     }
 
@@ -1093,8 +1094,8 @@ class Game {
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     _logGain(f, gain);
-    f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
-    f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
+    f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
+    f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
     f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
@@ -1102,7 +1103,7 @@ class Game {
     for (final s in Stat.values) {
       if (f.value(s) > before[s]! && (up == null || (gain[s] ?? 0) > (gain[up] ?? 0))) up = s;
     }
-    if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.value(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.value(up)}.", good: true);
+    if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.shownStat(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.shownStat(up)}.", good: true);
   }
 
   /// 借金：お金が足りなければ借りてしのぐ。上限を超えると山場
@@ -1194,7 +1195,7 @@ class Game {
     final skill = trainerOf(f)?.skill ?? 6;
     if (rng.chance(0.5 + skill * 0.01)) {
       final s = p.stat;
-      f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, 20.0);
+      f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, math.max(20.0, f.ceil[s]!));
       f.stats[s] = (f.stats[s]! + 0.6).clamp(1.0, f.ceil[s]!);
       f.boostWeeks = 6;
       f.stuckWeeks = 0;
@@ -1230,7 +1231,7 @@ class Game {
       final d = 0.006 * (over + 1);
       for (final e in declineRate.entries) {
         if (e.value < 0 && f.age > 35) continue;
-        f.stats[e.key] = (f.stats[e.key]! - d * e.value).clamp(1.0, 20.0);
+        f.stats[e.key] = (f.stats[e.key]! - d * e.value).clamp(1.0, statMax);
       }
     }
   }

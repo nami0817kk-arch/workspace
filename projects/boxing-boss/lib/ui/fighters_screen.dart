@@ -21,7 +21,7 @@ class FightersScreen extends StatelessWidget {
       TabBanner(asset: 'assets/banner/players.jpg', title: tr('選手', 'Fighters'), sub: tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots')),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Text(tr('数字は総合の力（1〜20）。タップで能力と練習の献立。', 'Number = overall (1–20). Tap for ratings and training.'), style: ts(12, c: C.faint)),
+        child: Text(tr('数字は総合の力（世界王者で80前後）。タップで能力と練習の献立。', 'Number = overall (world champions sit around 80). Tap for ratings and training.'), style: ts(12, c: C.faint)),
       ),
       for (final f in list) _Row(ctl: ctl, f: f),
     ]);
@@ -70,7 +70,7 @@ class _Row extends StatelessWidget {
               ]),
             ),
             Column(children: [
-              Text(f.overall.toStringAsFixed(1), style: ts(26, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
+              Text('${f.ovr}', style: ts(26, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
               Text(tr('総合', 'OVR'), style: ts(10, c: C.faint)),
             ]),
           ]),

@@ -78,7 +78,7 @@ extension EventWork on Game {
     if (!canFight(f) || f.sidelined) return tr('今は試合ができない', 'He can\'t fight right now');
     if (booked(f) || asking(f) || offers.any((o) => o.fighterId == f.id)) return tr('ほかの試合の話がある', 'He already has a fight in the works');
     if (inRookie(f) || inAClass(f)) return tr('大会の途中', 'He is in a tournament');
-    if (t == Trip.usa && !((rankOf(f, Tier.asia) ?? 99) <= 10 || rankOf(f, Tier.world) != null || f.overall >= 12)) return tr('東洋10位以内か総合12以上で行ける', 'Needs an OPBF top-10 ranking or overall 12+');
+    if (t == Trip.usa && !((rankOf(f, Tier.asia) ?? 99) <= 10 || rankOf(f, Tier.world) != null || f.overall >= 12)) return tr('東洋10位以内か総合60以上で行ける', 'Needs an OPBF top-10 ranking or overall 60+');
     if (gym.money < t.cost) return tr('渡航費が足りない', 'Not enough for the trip');
     return null;
   }
@@ -237,7 +237,7 @@ extension EventWork on Game {
             f.pts += 0.3;
           case Trip.mexico:
             for (final s in [Stat.chin, Stat.heart]) {
-              f.stats[s] = math.min(20.0, f.stats[s]! + 0.3);
+              f.stats[s] = math.min(statMax, f.stats[s]! + 0.3);
             }
           case Trip.philippines:
             f.pts += 0.2;

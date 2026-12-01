@@ -169,7 +169,7 @@ class _Top extends StatelessWidget {
             ]),
           ),
           Column(children: [
-            Text(f.overall.toStringAsFixed(1), style: ts(30, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
+            Text('${f.ovr}', style: ts(30, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
             Text(tr('総合', 'OVR'), style: ts(10, c: C.faint)),
             const SizedBox(height: 6),
             Text(f.potentialText, style: ts(15, w: FontWeight.w700, c: C.sub)),
@@ -513,18 +513,18 @@ class _StatRow extends StatelessWidget {
   final Stat s;
   @override
   Widget build(BuildContext context) {
-    final v = f.value(s);
+    final v = f.shownStat(s);
     final grew = f.lastUp.contains(s);
-    final recent = f.recentGain[s] ?? 0;
-    // 高いほど色を濃く（16 以上は金）
-    final bg = v >= 16 ? C.gold : Color.lerp(C.surface2, C.red, ((v - 1) / 15).clamp(0.0, 1.0))!;
+    final recent = (f.recentGain[s] ?? 0) * 5;
+    // 高いほど色を濃く（80 以上は金、100 を超えると白く光る）
+    final bg = v > 100 ? const Color(0xFFFFF1C9) : v >= 80 ? C.gold : Color.lerp(C.surface2, C.red, ((v - 5) / 75).clamp(0.0, 1.0))!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(children: [
         Expanded(child: Text(s.label(f.stance), style: ts(13))),
         SizedBox(
           width: 44,
-          child: recent >= 0.01 ? Text('+${recent.toStringAsFixed(2)}', textAlign: TextAlign.right, style: ts(11, c: recent >= 0.15 ? C.good : C.faint)) : null,
+          child: recent >= 0.05 ? Text('+${recent.toStringAsFixed(1)}', textAlign: TextAlign.right, style: ts(11, c: recent >= 0.75 ? C.good : C.faint)) : null,
         ),
         SizedBox(width: 18, child: grew ? const Icon(Icons.arrow_upward, size: 14, color: C.good) : null),
         Container(
@@ -532,7 +532,7 @@ class _StatRow extends StatelessWidget {
           height: 26,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
-          child: Text('$v', style: ts(15, w: FontWeight.w700, c: v >= 16 ? const Color(0xFF241A06) : C.text)),
+          child: Text('$v', style: ts(15, w: FontWeight.w700, c: v >= 80 ? const Color(0xFF241A06) : C.text)),
         ),
       ]),
     );
@@ -964,10 +964,10 @@ class _Gains extends StatelessWidget {
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final e in list.take(8))
-                  Chip2('${e.key.label(f.stance)} +${e.value.toStringAsFixed(2)}', color: f.lastUp.contains(e.key) ? C.redDeep : C.surface2, fg: f.lastUp.contains(e.key) ? Colors.white : C.text),
+                  Chip2('${e.key.label(f.stance)} +${(e.value * 5).toStringAsFixed(1)}', color: f.lastUp.contains(e.key) ? C.redDeep : C.surface2, fg: f.lastUp.contains(e.key) ? Colors.white : C.text),
               ]),
               const SizedBox(height: 4),
-              Text(tr('合計 +${total.toStringAsFixed(2)}（赤は数字が1つ上がった能力）', 'Total +${total.toStringAsFixed(2)} (red: rating went up)'), style: ts(11, c: C.faint)),
+              Text(tr('合計 +${(total * 5).toStringAsFixed(1)}（赤は数字が上がった能力）', 'Total +${(total * 5).toStringAsFixed(1)} (red: rating went up)'), style: ts(11, c: C.faint)),
             ]),
     );
   }

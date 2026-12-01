@@ -135,7 +135,7 @@ class Npc {
     // 強さの平均がちょうど rating になるよう寄せる
     final d = rating - f.overall;
     for (final s in Stat.values) {
-      f.stats[s] = (f.stats[s]! + d).clamp(1.0, 20.0);
+      f.stats[s] = (f.stats[s]! + d).clamp(1.0, statMax);
     }
     // 体格はその階級に合わせる（普段の体重は階級の上限の少し上、身長とリーチはそこから）
     final walk = weightClasses[cls].limit.clamp(40.0, 110.0) / 0.93 - r.between(0, 2.5);
@@ -275,7 +275,7 @@ ClassWorld buildClassWorld(Rng r, int cls, int Function() nextId) {
           r.gauss() * 0.2 +
           depth;
       // 王者の幅：世界王者は弱めの王者から絶対王者まで（7%で絶対王者）
-      if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.2 + r.next() * 0.8 + depth * 0.5 : tierTop(t) + depth + 0.5 + r.gauss() * 0.5;
+      if (i < nChamps && t == Tier.world) rating = r.chance(0.07) ? 18.0 + r.next() * 4.0 + depth * 0.5 : tierTop(t) + depth + 0.5 + r.gauss() * 0.5;
       // 日本のランキングには、日本王座を素通りして上へ行く器が混じる
       if (t == Tier.japan && i > 0 && r.chance(0.08)) rating += 1.6;
       final region = t == Tier.japan ? 'jp' : t == Tier.asia ? (r.chance(0.35) ? 'jp' : 'as') : (r.chance(0.12) ? 'jp' : r.chance(0.3) ? 'as' : 'wd');

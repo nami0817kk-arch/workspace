@@ -177,7 +177,7 @@ class _CandidateCard extends StatelessWidget {
             ]),
           ),
           Column(children: [
-            Text(f.overall.toStringAsFixed(1), style: ts(18, w: FontWeight.w700)),
+            Text('${f.ovr}', style: ts(18, w: FontWeight.w700)),
             Text(tr('今の力', 'Now'), style: ts(9, c: C.faint)),
             Text(f.potentialText, style: ts(13, w: FontWeight.w700, c: C.sub)),
             Text(tr('伸びしろ', 'Potential'), style: ts(9, c: C.faint)),

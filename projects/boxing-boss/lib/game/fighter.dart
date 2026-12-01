@@ -406,7 +406,13 @@ class Fighter {
   double get partsTotal => parts.values.reduce((a, b) => a + b);
   String get record => tr('$wins勝$losses敗${draws > 0 ? '$draws分' : ''}（$kos KO）', '$wins-$losses${draws > 0 ? '-$draws' : ''} ($kos KO)');
 
-  int value(Stat s) => stats[s]!.round().clamp(1, 20);
+  int value(Stat s) => stats[s]!.round().clamp(1, 25);
+
+  /// 画面に出す能力（1〜125）
+  int shownStat(Stat s) => shown(stats[s]!);
+
+  /// 画面に出す総合（1〜125）
+  int get ovr => shown(overall);
 
   /// 総合の力（重み付きの平均）
   double get overall {
@@ -421,6 +427,9 @@ class Fighter {
 
   double get potential => ceil.values.reduce((a, b) => a + b) / ceil.length;
 
+  /// 怪物級の素質：天井が100（中身20）を超える能力がある
+  bool get monster => ceil.values.any((v) => v > 20.0);
+
   /// 素質のレア度（★1〜★5）。★5は世界も狙える器
   int get stars {
     final p = potential;
@@ -430,8 +439,8 @@ class Fighter {
   /// 伸びしろの見え方：「？？？」→ 幅 → ほぼ1つの値
   String get potentialText {
     if (potSeen < 0.15) return '？？？';
-    final p = potential, half = ((1 - potSeen) * 6).clamp(0.5, 6.0);
-    final lo = (p - half).round().clamp(1, 20), hi = (p + half).round().clamp(1, 20);
+    final p = potential, half = ((1 - potSeen) * 6).clamp(0.2, 6.0);
+    final lo = shown(p - half), hi = shown(p + half);
     return lo == hi ? '$lo' : '$lo〜$hi';
   }
 
@@ -594,7 +603,7 @@ class Fighter {
     for (final s in Stat.values) {
       final bonus = (nat.keys[s] ?? 0) * 2.4 + (s == extra ? 1.5 : 0) + (nat == Style.boxerFighter ? 0.6 : 0);
       st[s] = (level + r.gauss() * 1.3 + bonus).clamp(1.0, 18.0);
-      ce[s] = (talent + r.gauss() * 2.2 + bonus).clamp(st[s]! + 1, 20.0);
+      ce[s] = (talent + r.gauss() * 2.2 + bonus).clamp(st[s]! + 1, 20.0); // 100を超える天井は怪物級の素質だけ（monsterCeil）
     }
     final traits = <Trait>[];
     final n = r.chance(0.35) ? 2 : 1;
@@ -644,4 +653,17 @@ Style pickStyle(Rng r) {
 Map<Stat, double> _statMap(Object? j) {
   if (j is! Map) return {};
   return {for (final s in Stat.values) if (j[s.name] is num) s: (j[s.name] as num).toDouble()};
+}
+
+/// 怪物級の素質を与える：生まれつきの型が伸ばしやすい能力を中心に2〜4つ、天井を21〜25（画面で105〜125）に
+void monsterCeil(Fighter f, Rng r) {
+  final picked = <Stat>{};
+  final n = r.range(2, 4);
+  final favored = f.natStyle.keys.keys.toList();
+  while (picked.length < n) {
+    picked.add(r.chance(0.7) && picked.length < favored.length ? favored[r.range(0, favored.length - 1)] : r.pick(Stat.values));
+  }
+  for (final s in picked) {
+    f.ceil[s] = 21 + r.next() * 4;
+  }
 }

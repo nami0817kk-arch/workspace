@@ -457,7 +457,7 @@ class _BoutScreenState extends State<BoutScreen> {
           items: planPunches,
           selected: null,
           multi: plan.punches,
-          label: (t) => '${punchLabel(t)} ${me.value(t)}',
+          label: (t) => '${punchLabel(t)} ${me.shownStat(t)}',
           onPick: (t) => setState(() {
                 if (plan.punches.contains(t)) {
                   if (plan.punches.length > 1) plan.punches.remove(t);
