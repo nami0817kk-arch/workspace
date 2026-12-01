@@ -19,6 +19,7 @@ import 'theme.dart';
 import '../game/twilight.dart';
 import 'spirit_ui.dart';
 import 'life_tab.dart';
+import '../game/routine.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
 import 'trip_sheet.dart';
@@ -583,7 +584,11 @@ class _Menu extends StatelessWidget {
                       border: Border.all(color: C.line),
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(tr(_days[d][0], _days[d][1]), style: ts(11, c: C.faint)),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(tr(_days[d][0], _days[d][1]), style: ts(11, c: C.faint)),
+                        if (d > 0 && comboOf(f.menu[d - 1], f.menu[d]).$1 != 0)
+                          Text(comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? ' ↗' : ' ⚠', style: ts(11, w: FontWeight.w700, c: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn)),
+                      ]),
                       const SizedBox(height: 4),
                       Icon(_icon(f.menu[d]), size: 20, color: f.menu[d] == Train.rest ? C.good : C.text),
                       const SizedBox(height: 2),
@@ -594,6 +599,13 @@ class _Menu extends StatelessWidget {
               ),
             ),
         ]),
+        for (var d = 1; d < 6; d++)
+          if (comboOf(f.menu[d - 1], f.menu[d]).$1 != 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('${comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? '↗' : '⚠'} ${tr(_days[d][0], _days[d][1])}：${tr(comboOf(f.menu[d - 1], f.menu[d]).$2, comboOf(f.menu[d - 1], f.menu[d]).$3)}', style: ts(11, c: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn, h: 1.4)),
+            ),
+        if (f.monotonyText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(f.monotonyText, style: ts(11, c: C.warn, h: 1.4))),
         const SizedBox(height: 8),
         Text(
           tr('この献立の疲れ：${load >= 0 ? '+' : ''}$load、日曜の休みで−${Fighter.weeklyRecovery}、差し引き${net >= 0 ? '+' : ''}$net／週。疲れが70を超えると怪我をしやすい。',

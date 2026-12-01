@@ -20,6 +20,7 @@ import 'happen.dart';
 import 'twilight.dart';
 import 'life.dart';
 import 'coaching.dart';
+import 'routine.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -624,7 +625,7 @@ class Game {
     if (gentle) m[3] = Train.rest;
     if (f.fatigue > a) m[3] = Train.rest;
     if (f.fatigue > b) m[1] = Train.rest;
-    return [for (final t in m) t ?? Train.rest];
+    return arrangeWeek([for (final t in m) t ?? Train.rest], trainerOf(f));
   }
 
   /// 休養の1週：過ごし方の効き目。休養が明けるとき、短く・長くの効き目
@@ -966,8 +967,16 @@ class Game {
       final week6 = easy ? const [Train.rest, Train.shadow, Train.rest, Train.mass, Train.rest, Train.rest] : f.menu;
       if (easy) f.easeWeeks--;
       _strainWeek(f, week6, add);
+      f.noteMenu();
+      final seen = <Train, int>{};
+      Train? prev;
       for (final t in week6) {
+        final combo = comboOf(prev, t).$1;
+        final before = prev;
+        prev = t;
+        seen[t] = (seen[t] ?? 0) + 1;
         if (t == Train.rest) {
+          if (before == Train.road) f.fatigue = (f.fatigue - 6).clamp(0, 100); // 走り込みの翌日の休み
           f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
           f.motivation = (f.motivation + 0.6).clamp(0, 100);
           continue;
@@ -989,12 +998,16 @@ class Game {
             // 強化：担当トレーナーの得意なまとまりなら、さらに伸びる
             (t.isDrill && trainer != null && trainer.focus == t.drillStat!.group);
         final spar = t == Train.spar ? sparDay(f) : (1.0, 0.0, 1.0); // スパーの相手の強さ・仲
-        final extra = spar.$1 * eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
+        // 慣れ（同じ練習の何回目か）・マンネリ・前の日との相性
+        final habit = habitMult(f, seen[t]!) * f.monotony * (combo == 1 && t == Train.spar && before == Train.mitt ? 1.15 : 1.0);
+        final extra = habit * spar.$1 * eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
         t.effects.forEach((s, w) => grow(s, w, extra));
+        if (combo == 1 && before == Train.video && t == Train.spar) grow(Stat.read, 0.5, extra);
+        if (combo == 1 && before != null && before.isDrill) grow(before.drillStat!, 0.4, extra);
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
         if (t == Train.tech && f.learning != null) {
           final k = (f.learning!.styles.contains(f.style) ? 1.5 : 1.0) * (trainer != null && trainer.teaches.contains(f.learning) ? 1.5 : 1.0);
-          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.a('tech') * 0.03) * eff * (0.7 + f.motivation / 200);
+          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.a('tech') * 0.03) * eff * (0.7 + f.motivation / 200) * (before == Train.shadow ? 1.2 : 1.0);
           if (f.techProgress >= 100) {
             final tech = f.learning!;
             f.techs.add(tech);
@@ -1016,7 +1029,7 @@ class Game {
           if (t == Train.shadow) pull += 0.8;
           f.styleProgress += pull * 2.0 * (aim == f.natStyle ? 1.6 : 1);
         }
-        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1) + spar.$2).clamp(0, 100);
+        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1) + spar.$2 + (combo == -1 ? 6 : 0)).clamp(0, 100);
         if (t == Train.spar) {
           f.wear = (f.wear + 0.04).clamp(0, 100);
           f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
@@ -1026,7 +1039,7 @@ class Game {
         final list = _injuries[t];
         final edge = f.strained ? 50.0 : 80.0;
         if (!f.injured && f.fatigue > edge && list != null) {
-          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 * spar.$3 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 * spar.$3 * (combo == -1 ? 1.5 : 1) : 1) * (f.has(Trait.durable) ? 0.4 : 1);
           if (rng.chance(p)) {
             final inj = rng.pick(list);
             injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag ? Part.fist : t == Train.weights ? Part.back : null, add: add);
