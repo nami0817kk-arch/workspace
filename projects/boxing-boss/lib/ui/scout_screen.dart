@@ -214,7 +214,7 @@ class _CandidateCard extends StatelessWidget {
             child: OutlinedButton(
               onPressed: g.visitsLeft > 0 && g.gym.money >= ScoutWork.watchCost ? () => ctl.watchCandidate(c) : null,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.line)),
-              child: Text(tr('通う（${yen(ScoutWork.watchCost)}）', 'Visit (${yen(ScoutWork.watchCost)})'), style: ts(12, w: FontWeight.w700)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('通う（${yen(ScoutWork.watchCost)}）', 'Visit (${yen(ScoutWork.watchCost)})'), style: ts(12, w: FontWeight.w700), maxLines: 1)),
             ),
           ),
           const SizedBox(width: 8),
