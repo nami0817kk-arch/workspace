@@ -10,13 +10,15 @@ import 'theme.dart';
 import '../game/goals.dart';
 import '../game/living.dart';
 import '../game/form.dart';
+import '../game/peak.dart';
 
 /// 次の試合のひとこと（決まっていなければ今の状態）
 (String, Color) nextFightLine(Game g, Fighter f) {
   final o = g.nextFixture(f);
   if (o != null) {
     final w = o.week - g.week;
-    return (tr('次の試合 ${g.fightDay(o.week)}・${o.opp.fullName}・${w <= 0 ? '今週' : 'あと$w週'}', 'Next: ${g.fightDay(o.week)} vs ${o.opp.fullName} · ${w <= 0 ? 'this week' : 'in $w wk'}'), w <= 2 ? C.red : C.text);
+    final pk = f.peaking ? tr('・仕上がり${g.peakRead(f)}', ' · readiness ${g.peakRead(f)}') : '';
+    return (tr('次の試合 ${g.fightDay(o.week)}・${o.opp.fullName}・${w <= 0 ? '今週' : 'あと$w週'}$pk', 'Next: ${g.fightDay(o.week)} vs ${o.opp.fullName} · ${w <= 0 ? 'this week' : 'in $w wk'}$pk'), w <= 2 ? C.red : C.text);
   }
   if (g.offers.any((x) => x.fighterId == f.id)) return (tr('試合の話が来ている', 'An offer is waiting'), C.gold);
   if (g.asking(f)) return (tr('申し込んで返事待ち', 'Waiting on a reply'), C.sub);

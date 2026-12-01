@@ -258,7 +258,8 @@ class Bout {
   final bool away; // 敵地（ジャッジが相手寄り）
   bool homeChamp = false; // 国内での防衛戦（ジャッジが少し王者寄り）
   String punditName = ''; // 解説者（ジムの元選手が解説者になっていれば、その名前）
-  bool familyWatch = false; // 家族が客席に来ている（戦う理由が家族・亡き父）
+  bool familyWatch = false;
+  int peak = -1; // 自分の選手の仕上がり（−1 は測っていない） // 家族が客席に来ている（戦う理由が家族・亡き父）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -1166,6 +1167,8 @@ class Bout {
   /// タイトル戦の入場とリングアナのコール。ふつうの試合は短く
   void _intro() {
     final a = _n(0), b = _n(1);
+    if (peak >= 85) _say('$aは最高の仕上がりでリングに上がった', "$a looks in perfect shape tonight", kind: CallKind.pundit);
+    if (peak >= 0 && peak < 60) _say('$aは、どこか体が重そうに見える', "$a doesn't look quite himself", kind: CallKind.pundit);
     if (familyWatch) _say('客席には$aの家族の姿がある', "$a's family is in the crowd tonight", kind: CallKind.crowd);
     if (big) {
       _say('リングアナ「青コーナー、$b！」', 'Ring announcer: "In the blue corner, $b!"', kind: CallKind.ring);

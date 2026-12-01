@@ -22,6 +22,7 @@ import 'life.dart';
 import 'coaching.dart';
 import 'routine.dart';
 import 'form.dart';
+import 'peak.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -1069,6 +1070,7 @@ class Game {
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     _logGain(f, gain);
+    peakWeek(f, f.menu);
     f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
     f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.a('eye') ?? 0) * 0.001).clamp(0, 1);

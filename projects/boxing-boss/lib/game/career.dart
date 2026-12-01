@@ -21,6 +21,7 @@ import 'ringsense.dart';
 import 'twilight.dart';
 import 'life.dart';
 import 'coaching.dart';
+import 'peak.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -597,7 +598,10 @@ extension Career on Game {
     if (f.lessonStyle >= 0 && f.lessonStyle == opp.style.index) b.c[0].lesson = 0.025; // 振り返った型の相手
     // 戦う理由の力を出す場面・家族が客席に来る
     final (drive, familyWatch) = reasonDrive(f, o, coachAbsent: coachAbsent);
-    b.c[0].drive = drive + friendCheer(f);
+    final (pkHit, pkSt) = peakEffect(f);
+    b.c[0].drive = drive + friendCheer(f) + pkHit;
+    b.c[0].st = math.min(100, b.c[0].st + pkSt);
+    b.peak = f.peaking ? f.peak.round() : -1;
     // スパーで次の相手と同じ型の選手と組んだ
     if (f.x['sps'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.015);
     b.familyWatch = familyWatch;
@@ -729,6 +733,7 @@ extension Career on Game {
     f.x.remove('sps');
     lifeAfterFight(f, o, res, b, r);
     farewellAfter(f, o, res);
+    f.x.remove('pk');
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4, area: 'corner')) note('トレーナー${coach.fullName}のセコンドの腕が上がった', 'Coach ${coach.fullName} got better in the corner', good: true);
