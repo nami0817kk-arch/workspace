@@ -10,6 +10,7 @@ import 'persona.dart';
 import 'rng.dart';
 import 'spirit.dart';
 import 'living.dart';
+import 'twilight.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -233,7 +234,7 @@ extension ScoutWork on Game {
   int get visitsLeft {
     if (sc.visitWeek != week) {
       sc.visitWeek = week;
-      sc.visits = ScoutState.perWeek + (bg == Background.salesman ? 1 : 0);
+      sc.visits = ScoutState.perWeek + (bg == Background.salesman ? 1 : 0) + math.min(1, scoutStaff); // 元選手のスカウト係がいると1回多い
     }
     return sc.visits;
   }

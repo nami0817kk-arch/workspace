@@ -8,6 +8,7 @@ import 'lang.dart';
 import 'life.dart';
 import 'living.dart';
 import 'spirit.dart';
+import 'twilight.dart';
 import 'rookie.dart';
 
 /// 出来事の答え1つ。g は相性の目安（0 ×〜3 ◎）、fav は理由（r:名前）・性格（t:名前）での上げ下げ。
@@ -158,6 +159,23 @@ const happenings = <Happen>[
     Choice('ボクシングを続けろ', 'Tell him to keep boxing first', g: 2, good: 'm+4 lv:partTime', bad: 'm-2'),
     Choice('仕事も大事だ', 'Tell him the job matters too', g: 1, good: 't+3', bad: 'm-4'),
   ]),
+  // ---------- 晩年と引退 ----------
+  Happen('retireAsk', '{n}が言った。「会長……そろそろ、引き際かなと思うんです」', '{n} says: "Boss... I think it might be time to call it a day"', followOnly: true, big: true, [
+    Choice('受け入れる', 'Accept it', g: 2, good: 'retirePath t+5', meh: 'retirePath', bad: 'retirePath'),
+    Choice('最後にもう一戦（花道）', 'One last fight (a send-off)', g: 3, good: 'farewell t+3', meh: 'farewell', bad: 'farewell'),
+    Choice('まだやれる、続けよう', 'You\'ve still got it. Keep going', g: 1, fav: {'r:father': 2, 'r:prove': 1}, good: 'm+6 t+2', bad: 'm-6 t-4', gj: '{n}「……はい。もう少し、やってみます」', ge: '{n}: "...All right. I\'ll give it a bit longer"', bj: '{n}は寂しそうに笑った', be: '{n} gives you a sad smile'),
+  ]),
+  Happen('retirePath', '{n}の引退後の道を、一緒に考える', 'Talk with {n} about life after boxing', followOnly: true, [
+    Choice('トレーナーとして残る', 'Stay on as a coach', g: 3, always: 'path:coach'),
+    Choice('スカウト係として残る', 'Stay on as a scout', g: 3, always: 'path:scout'),
+    Choice('解説者になる', 'Become a TV analyst', g: 3, always: 'path:pundit'),
+    Choice('自分のジムを開く', 'Open his own gym', g: 3, always: 'path:gym'),
+    Choice('地元に帰る・別の仕事に就く', 'Go home / start a new life', g: 3, always: 'path:home'),
+  ]),
+  Happen('comeback', '元選手が「もう一度、リングに上がりたい」と言ってきた', 'A former fighter wants to come back', followOnly: true, [
+    Choice('受け入れる', 'Take him back', g: 3),
+    Choice('断る', 'Turn him down', g: 3),
+  ]),
   Happen('letter', '{n}に、近所の子どもからファンレターが届いた', 'A local kid sent {n} a fan letter', [
     Choice('返事を書かせる', 'Have him write back', g: 3, good: 'm+5 f+2'),
     Choice('ジムに招く', 'Invite the kid to the gym', g: 2, good: 'f+4 t+2'),
@@ -305,9 +323,15 @@ extension HappenWork on Game {
     final list = pending;
     if (!list.any((x) => x.key == p.key && x.fighterId == p.fighterId)) return '';
     pending = list.where((x) => !(x.key == p.key && x.fighterId == p.fighterId)).toList();
+    if (p.key == 'comeback') {
+      final r = comebackAnswer(p, choice == 0);
+      note(r, r);
+      return r;
+    }
     final f = fighter(p.fighterId);
     if (f == null) return '';
     final c = p.h.choices[choice];
+    if (!choiceOk(p, choice)) return '';
     final o = _odds[_choiceAff(f, c)];
     final good = (o[0] + (f.trust - 50) / 400).clamp(0.02, 0.95), bad = (o[2] - (f.trust - 50) / 800).clamp(0.02, 0.8);
     final roll = rng.next();
@@ -383,6 +407,10 @@ extension HappenWork on Game {
         }
       }
       if (tok.startsWith('lv:')) f.living = Living.values.byName(tok.substring(3));
+      if (tok.startsWith('path:')) {
+        retireTo(f, Path.values.byName(tok.substring(5)));
+        return;
+      }
       switch (tok) {
         case 'sup':
           setSupport(f, true);
@@ -401,10 +429,21 @@ extension HappenWork on Game {
             final mover = a.walkKg >= b.walkKg ? a : b;
             if (!changeClass(mover, mover.cls + 1)) mover.motivation = (mover.motivation - 3).clamp(0, 100);
           }
+        case 'retirePath':
+          pending = [...pending, Pending('retirePath', f.id, week)];
+        case 'farewell':
+          farewell(f);
         case 'samegym':
           if (other != null) _sameGymBout(f, other);
       }
     }
+  }
+
+  /// その答えを選べるか（引退後の道は、歩んできた道で選べるものが変わる）
+  bool choiceOk(Pending p, int i) {
+    if (p.key != 'retirePath') return true;
+    final f = fighter(p.fighterId);
+    return f != null && pathOk(f, Path.values[i]);
   }
 
   void _switchCoach(Fighter f) {

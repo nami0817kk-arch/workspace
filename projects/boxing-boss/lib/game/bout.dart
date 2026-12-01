@@ -257,6 +257,7 @@ class Bout {
   final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
   final bool away; // 敵地（ジャッジが相手寄り）
   bool homeChamp = false; // 国内での防衛戦（ジャッジが少し王者寄り）
+  String punditName = ''; // 解説者（ジムの元選手が解説者になっていれば、その名前）
   bool familyWatch = false; // 家族が客席に来ている（戦う理由が家族・亡き父）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
@@ -277,7 +278,7 @@ class Bout {
   void _pundit(String ja, String en) {
     if (punditLines >= rounds * 2) return; // 言いすぎない
     punditLines++;
-    calls.add(Call('解説「$ja」', 'Analyst: "$en"', kind: CallKind.pundit));
+    calls.add(Call(punditName.isEmpty ? '解説「$ja」' : '解説の$punditName「$ja」', punditName.isEmpty ? 'Analyst: "$en"' : 'Analyst $punditName: "$en"', kind: CallKind.pundit));
   }
 
   /// 会場の様子

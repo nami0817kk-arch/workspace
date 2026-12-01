@@ -17,6 +17,7 @@ import 'goals.dart';
 import 'living.dart';
 import 'bonds.dart';
 import 'happen.dart';
+import 'twilight.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -784,6 +785,7 @@ class Game {
     scoutWeek(add);
     bondWeek(add);
     happenWeek(add);
+    twilightWeek(add);
     settleShows(add);
     legacyWeek(add);
 
@@ -813,7 +815,7 @@ class Game {
       }
       return false;
     });
-    if (rng.chance(0.10 + gym.reputation * 0.004) && prospects.length < 3) {
+    if (rng.chance(0.10 + gym.reputation * 0.004 + sisterBonus) && prospects.length < 3) {
       // 来た理由ごとに年ごろを決める（高校生は15〜18歳、会社員は22〜30歳など）
       const froms = [
         ['近所の高校の部活帰りの高校生', 'A local high-schooler', 15, 18],
@@ -822,7 +824,8 @@ class Game {
         ['アマチュアの大会で負けて悔しがっていた大学生', 'A college boxer who lost at an amateur tournament', 18, 22],
         ['テレビの試合を見て来た', 'Saw a fight on TV and walked in', 16, 24],
       ];
-      final fr = rng.pick(froms);
+      final sis = sisterGyms.isNotEmpty && rng.chance(sisterBonus / (0.10 + gym.reputation * 0.004 + sisterBonus)) ? rng.pick(sisterGyms).split('|') : null;
+      final fr = sis != null ? ['元選手の${sis[0]}のジムからの紹介', 'Sent over by ${sis.length > 1 ? sis[1] : sis[0]}\'s gym', 16, 22] : rng.pick(froms);
       final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
       final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);

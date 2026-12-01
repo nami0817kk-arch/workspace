@@ -16,6 +16,7 @@ import 'match_sheet.dart';
 import '../game/match.dart';
 import 'rest_box.dart';
 import 'theme.dart';
+import '../game/twilight.dart';
 import 'spirit_ui.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
@@ -770,6 +771,12 @@ class _Manage extends StatelessWidget {
         Text(tr('上限 ${weightClasses[f.cls].limit}kg・普段 ${f.walkKg.toStringAsFixed(1)}kg。減量がきついと当日のスタミナが減る。階級を変えるとランキングの点が少し下がる。',
             'Limit ${weightClasses[f.cls].limit} kg · walks at ${f.walkKg.toStringAsFixed(1)} kg. A hard cut drains stamina on fight night. Changing class costs some ranking points.'), style: ts(11, c: C.faint, h: 1.5)),
         const SizedBox(height: 10),
+        OutlinedButton(
+          onPressed: () => _advise(context),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 42), side: const BorderSide(color: C.line)),
+          child: Text(tr('引退を勧めてみる（受け止め方は人による）', 'Suggest retirement (he may not agree)'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+        ),
+        const SizedBox(height: 8),
         Row(children: [
           Expanded(
             child: OutlinedButton(
@@ -797,23 +804,53 @@ class _Manage extends StatelessWidget {
     }
   }
 
+  /// 引退：最後にもう一戦（花道）か、引退後の道を選ぶ
   Future<void> _retire(BuildContext context) async {
-    final asTrainer = await showDialog<bool>(
+    final g = ctl.game;
+    await showSheet<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: C.surface,
-        title: Text(tr('${f.shortName}を引退させますか？', 'Retire ${f.shortName}?'), style: ts(17, w: FontWeight.w700)),
-        content: Text(tr('引退すると戻せない。トレーナーとしてジムに残すと、得意だったことを若手に教える（トレーナーは4人まで）。', 'This is final. As a coach he teaches what he was good at (up to 4 coaches).'), style: ts(14, h: 1.5)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel'), style: ts(14, c: C.sub))),
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('引退だけ', 'Just retire'), style: ts(14, w: FontWeight.w700, c: C.text))),
-          if (ctl.game.gym.trainers.length < 4) TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('トレーナーに', 'Make him a coach'), style: ts(14, w: FontWeight.w700, c: C.red))),
-        ],
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
+          Text(tr('${f.shortName}の引退', '${f.shortName} retires'), style: tsH(19)),
+          Text(tr('引退すると戻せない（1〜2年後に、本人が復帰を言い出すことはある）。歩んできた道で、選べる道が変わる', 'This is final (though he may ask to come back in a year or two). What he can do next depends on his career'), style: ts(11, c: C.faint, h: 1.45)),
+          const SizedBox(height: 8),
+          if (!g.booked(f))
+            OutlinedButton(
+              onPressed: () {
+                ctl.farewell(f);
+                Navigator.pop(ctx);
+              },
+              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 46), side: const BorderSide(color: C.gold)),
+              child: Text(tr('最後にもう一戦（地元で花道の試合を組む）', 'One last fight (a hometown send-off)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+            ),
+          const SizedBox(height: 6),
+          for (final p in Path.values)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: OutlinedButton(
+                onPressed: g.pathOk(f, p)
+                    ? () {
+                        ctl.retireTo(f, p);
+                        Navigator.pop(ctx);
+                        if (context.mounted) Navigator.pop(context);
+                      }
+                    : null,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 52), side: const BorderSide(color: C.line), alignment: Alignment.centerLeft),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(p.label, style: ts(13, w: FontWeight.w700, c: g.pathOk(f, p) ? C.text : C.faint)),
+                  Text(g.pathOk(f, p) ? p.desc : tr('この道はまだ選べない', 'Not open to him'), style: ts(11, c: C.faint)),
+                ]),
+              ),
+            ),
+        ]),
       ),
     );
-    if (asTrainer == null) return;
-    ctl.retire(f, asTrainer);
-    if (context.mounted) Navigator.pop(context);
+  }
+
+  void _advise(BuildContext context) {
+    final r = ctl.adviseRetire(f);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(r)));
   }
 
   Future<void> _release(BuildContext context) async {

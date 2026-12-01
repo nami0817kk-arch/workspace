@@ -18,6 +18,7 @@ import '../game/goals.dart';
 import '../game/living.dart';
 import '../game/bonds.dart';
 import '../game/happen.dart';
+import '../game/twilight.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -157,6 +158,22 @@ class GameController extends ChangeNotifier {
 
   String answer(Pending p, int i) {
     final r = game.answer(p, i);
+    _changed();
+    return r;
+  }
+
+  void farewell(Fighter f) {
+    game.farewell(f);
+    _changed();
+  }
+
+  void retireTo(Fighter f, Path p) {
+    game.retireTo(f, p);
+    _changed();
+  }
+
+  String adviseRetire(Fighter f) {
+    final r = game.adviseRetire(f);
     _changed();
     return r;
   }

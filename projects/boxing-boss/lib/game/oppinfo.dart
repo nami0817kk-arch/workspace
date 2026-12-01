@@ -154,7 +154,9 @@ extension OppInfo on Game {
       out.add(Outcome('勝てば人気+10・評判+3。テレビの前で名前が売れる', 'Win and he gains 10 fans and 3 reputation in front of the nation', good: true));
       out.add(Outcome('負けても、人気の下がり方はふつうの半分', 'Even a loss costs only half the usual fans'));
       out.add(Outcome('断っても悪いことは起きない', 'Turning it down costs nothing'));
-    } else if (o.event >= Ev.tripBase) {
+    } else if (o.event == Ev.farewell) {
+      out.add(Outcome('引退試合。地元の客の前で、リングを降りる', 'His farewell. One last night in front of the home crowd', good: true));
+    } else if (Ev.isTrip(o.event)) {
       out.add(Outcome(Trip.values[o.event - Ev.tripBase].descJa, Trip.values[o.event - Ev.tripBase].descEn, good: true));
       out.add(Outcome('試合の2週前から現地で軽く調整する（練習は止まる）', 'He spends the last two weeks abroad, training lightly'));
     } else if (o.rookieRound > 0) {

@@ -18,6 +18,7 @@ import 'spirit.dart';
 import 'goals.dart';
 import 'bonds.dart';
 import 'ringsense.dart';
+import 'twilight.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -85,14 +86,15 @@ class FightRec {
 
 /// 殿堂（引退した自分のジムの選手）
 class HallEntry {
-  HallEntry({required this.nameJa, required this.nameEn, required this.face, required this.record, required this.belts, required this.retiredWeek, required this.cls});
+  HallEntry({required this.nameJa, required this.nameEn, required this.face, required this.record, required this.belts, required this.retiredWeek, required this.cls, this.life = const []});
+  final List life; // 選手の歩み（年表の行）
   final String nameJa, nameEn, record;
   final int face, retiredWeek, cls;
   final List<String> belts; // 取った王座（Belt のキー）
   String get name => tr(nameJa, nameEn);
-  Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 'f': face, 'r': record, 'b': belts, 'w': retiredWeek, 'c': cls};
+  Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 'f': face, 'r': record, 'b': belts, 'w': retiredWeek, 'c': cls, 'tl': life};
   factory HallEntry.fromJson(Map<String, dynamic> j) =>
-      HallEntry(nameJa: j['nj'] ?? '', nameEn: j['ne'] ?? '', face: j['f'] ?? -1, record: j['r'] ?? '', belts: ((j['b'] as List?) ?? []).map((b) => b is int ? const ['japan', 'asia', 'w0'][b.clamp(0, 2)] : '$b').toList(), retiredWeek: j['w'] ?? 0, cls: j['c'] ?? 8);
+      HallEntry(nameJa: j['nj'] ?? '', nameEn: j['ne'] ?? '', face: j['f'] ?? -1, record: j['r'] ?? '', belts: ((j['b'] as List?) ?? []).map((b) => b is int ? const ['japan', 'asia', 'w0'][b.clamp(0, 2)] : '$b').toList(), retiredWeek: j['w'] ?? 0, cls: j['c'] ?? 8, life: (j['tl'] as List?) ?? const []);
 }
 
 /// スカウトに行く先
@@ -574,7 +576,7 @@ extension Career on Game {
   /// チケットの売り上げ（ジムに入る分）：回戦の大きさ＋人気。王座戦は2倍、敵地は半分
   int ticketSales(Fighter f, Offer o) {
     final base = switch (o.rounds) { <= 4 => 45000, <= 6 => 65000, <= 8 => 90000, _ => 130000 };
-    final v = (base + f.fans * 700) * (o.away ? 0.5 : 1);
+    final v = (base + f.fans * 700) * (o.away ? 0.5 : 1) * (o.event == Ev.farewell ? 1.5 + f.fans / 50 : 1);
     return (v / 1000).round() * 1000;
   }
 
@@ -598,6 +600,7 @@ extension Career on Game {
     if (f.x['sps'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.015);
     b.familyWatch = familyWatch;
     b.reasonIdx = f.hasReason ? f.reason.index : -1;
+    b.punditName = punditLabel();
     b.trueReasonIdx = f.trueReason.index;
     return b;
   }
@@ -722,6 +725,7 @@ extension Career on Game {
         RingSeen(tookPower: b.c[1].power, downs: b.c[0].downs, won: res == 1, ko: r.method == Method.ko || r.method == Method.tko, rounds: b.round, cut: b.c[0].punchCuts + b.c[0].buttCuts, lowHp: b.c[0].minHp < 50, big: o.title != null || o.event != 0, landedMore: b.c[0].landed > b.c[1].landed),
         (ja, en, {bool good = false, bool bad = false}) => note(ja, en, good: good, bad: bad));
     f.x.remove('sps');
+    farewellAfter(f, o, res);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);
@@ -893,7 +897,7 @@ extension Career on Game {
   void retire(Fighter f, {bool asTrainer = false}) {
     if (f.belts.isNotEmpty || f.wins >= 15) {
       era('${f.fullName}が引退し、殿堂に入った（${f.wins}勝${f.losses}敗）', '${f.fullName} retired into the Hall of Fame (${f.wins}-${f.losses})');
-      hall.add(HallEntry(nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', face: f.face, record: '${f.wins}-${f.losses}-${f.draws} (${f.kos} KO)', belts: f.belts, retiredWeek: week, cls: f.cls));
+      hall.add(HallEntry(nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', face: f.face, record: '${f.wins}-${f.losses}-${f.draws} (${f.kos} KO)', belts: f.belts, retiredWeek: week, cls: f.cls, life: [...((f.x['tl'] as List?) ?? [])]));
     }
     if (asTrainer && gym.trainers.length < 4) {
       double avg(StatGroup g) => Stat.values.where((s) => s.group == g).map((s) => f.stats[s]!).reduce((a, b) => a + b) / Stat.values.where((s) => s.group == g).length;

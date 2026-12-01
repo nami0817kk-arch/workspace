@@ -237,7 +237,7 @@ extension GoalWork on Game {
     if (res == 1 && f.wins == 1) lifeLog(f, 'デビュー戦で勝った（${o.opp.fullName}）', 'Won his debut (vs ${o.opp.fullName})', key: 'debutWin');
     if (o.title != null || o.event == Ev.newYear) lifeLog(f, 'テレビ中継の試合に出た', 'Fought on TV', key: 'tv');
     if (o.show != 0) lifeLog(f, '地元の会場で試合をした', 'Fought in front of his hometown', key: 'local');
-    if (o.event >= Ev.tripBase) lifeLog(f, '海外のリングに立った', 'Fought abroad for the first time', key: 'abroad');
+    if (Ev.isTrip(o.event)) lifeLog(f, '海外のリングに立った', 'Fought abroad for the first time', key: 'abroad');
     if (o.event == Ev.newYear) lifeLog(f, '大晦日の興行に出た', 'Fought on New Year\'s Eve', key: 'nye');
     if (familyWatch) lifeLog(f, '家族が見守る前で戦った', 'Fought with his family in the crowd', key: 'family');
     if (res == 1 && f.goal == Goal.beat && o.opp.id == f.goalArg) lifeLog(f, '因縁の${o.opp.fullName}に勝った', 'Beat his nemesis ${o.opp.fullName}', big: true, key: 'beat${o.opp.id}');

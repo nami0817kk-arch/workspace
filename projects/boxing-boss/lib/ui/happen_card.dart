@@ -41,7 +41,7 @@ class _HappenCardState extends State<HappenCard> {
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (var i = 0; i < h.choices.length; i++)
               OutlinedButton(
-                onPressed: () => setState(() => reply = widget.ctl.answer(p, i)),
+                onPressed: g.choiceOk(p, i) ? () => setState(() => reply = widget.ctl.answer(p, i)) : null,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: BorderSide(color: i == 0 ? C.gold : C.line)),
                 child: Text(h.choices[i].label, style: ts(12, w: FontWeight.w700)),
               ),
