@@ -176,6 +176,16 @@ const happenings = <Happen>[
     Choice('受け入れる', 'Take him back', g: 3),
     Choice('断る', 'Turn him down', g: 3),
   ]),
+  // ---------- その日の調子 ----------
+  Happen('hot', '今週の{n}は動きがいい。絶好調だ', '{n} is moving beautifully this week. Red-hot', followOnly: true, [
+    Choice('追い込む（伸び1.3倍・疲れ+12）', 'Push him (gains ×1.3, fatigue +12)', g: 3, always: 'push'),
+    Choice('いつもどおり', 'Keep it normal', g: 3, always: ''),
+  ]),
+  Happen('cold', '今週の{n}は体が重そうだ', '{n} looks heavy this week', followOnly: true, [
+    Choice('休ませる（2日休み）', 'Rest him (two days off)', g: 3, always: 'rest2'),
+    Choice('そのまま練習させる', 'Keep him training', g: 2, always: 'strainrisk', good: 'm+1', meh: '', bad: 'm-2'),
+    Choice('声をかける', 'Have a word with him', g: 2, good: 'formup t+2', meh: '', bad: 'm-2', gj: '{n}「……よし、やります」。顔つきが戻った', ge: '{n}: "...Right. Let\'s go." He looks himself again'),
+  ]),
   Happen('letter', '{n}に、近所の子どもからファンレターが届いた', 'A local kid sent {n} a fan letter', [
     Choice('返事を書かせる', 'Have him write back', g: 3, good: 'm+5 f+2'),
     Choice('ジムに招く', 'Invite the kid to the gym', g: 2, good: 'f+4 t+2'),
@@ -433,6 +443,14 @@ extension HappenWork on Game {
           pending = [...pending, Pending('retirePath', f.id, week)];
         case 'farewell':
           farewell(f);
+        case 'push':
+          f.x['fp'] = 1;
+        case 'rest2':
+          f.x['fr'] = 1;
+        case 'strainrisk':
+          f.x['sk'] = 1;
+        case 'formup':
+          f.x['fm'] = 0;
         case 'samegym':
           if (other != null) _sameGymBout(f, other);
       }

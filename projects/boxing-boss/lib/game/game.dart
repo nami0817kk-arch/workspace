@@ -21,6 +21,7 @@ import 'twilight.dart';
 import 'life.dart';
 import 'coaching.dart';
 import 'routine.dart';
+import 'form.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -702,7 +703,8 @@ class Game {
       return;
     }
     final care = trainerOf(f)?.spec == Spec.care;
-    if (f.fatigue > (care ? 48 : 55) && rng.chance(care ? 0.45 : 0.3)) {
+    final pushed = f.x.remove('sk') != null; // 重い日に練習させた
+    if (f.fatigue > (care ? 48 : 55) - (pushed ? 15 : 0) && rng.chance(care ? 0.45 : 0.3)) {
       final heavy = menu.where((t) => t != Train.rest).fold<Train?>(null, (a, t) => a == null || t.fatigue > a.fatigue ? t : a);
       final s = switch (heavy) {
         Train.spar => ['首の張り', 'a stiff neck'],
@@ -907,6 +909,7 @@ class Game {
     mult *= 0.7 + f.motivation / 200;
     mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
     mult *= coachMult(f); // 担当トレーナーの指導と、見ている人数
+    mult *= f.formMult; // その週の調子（追い込んだ週は1.3倍）
     if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
@@ -968,9 +971,15 @@ class Game {
       if (easy) f.easeWeeks--;
       _strainWeek(f, week6, add);
       f.noteMenu();
+      // 調子：休ませた週は2日休み、追い込んだ週は疲れが多い
+      final rest2 = f.x['fr'] == 1;
+      if (f.x['fp'] == 1) f.fatigue = (f.fatigue + 12).clamp(0, 100);
       final seen = <Train, int>{};
       Train? prev;
-      for (final t in week6) {
+      var restLeft = rest2 ? 2 : 0;
+      for (final t0 in week6) {
+        final t = restLeft > 0 && t0 != Train.rest ? Train.rest : t0;
+        if (t != t0) restLeft--;
         final combo = comboOf(prev, t).$1;
         final before = prev;
         prev = t;
@@ -1207,6 +1216,7 @@ class Game {
     spiritWeek(f, add);
     goalWeek(f, add);
     livingWeek(f, add);
+    formWeek(f, add);
     lifeBackfill(f);
     lifeWeek(f);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる

@@ -9,6 +9,7 @@ import '../game/match.dart';
 import 'theme.dart';
 import '../game/goals.dart';
 import '../game/living.dart';
+import '../game/form.dart';
 
 /// 次の試合のひとこと（決まっていなければ今の状態）
 (String, Color) nextFightLine(Game g, Fighter f) {
@@ -33,9 +34,10 @@ import '../game/living.dart';
   final next = (f.fatigue + net + f.living.tire).clamp(0, 100).round();
   final word = net >= 12 ? tr('きつい', 'hard') : net >= 0 ? tr('ふつう', 'normal') : tr('軽い', 'light');
   final gr = g.livingGrowth(f);
+  final fm = f.form != 0 ? tr('・調子 ${f.formLabel}', ' · ${f.formLabel}') : '';
   final night = gr < 1 ? tr('・${f.living.ja}（伸び$gr倍）', ' · ${f.living.en.toLowerCase()} (gains ×$gr)') : '';
   final c = next >= 70 ? C.red : net >= 12 ? C.warn : C.good;
-  return (tr('練習 $word（負荷+$load）・疲れ ${f.fatigue.round()}→$next$night', 'Training $word (+$load) · fatigue ${f.fatigue.round()}→$next$night'), c);
+  return (tr('練習 $word（負荷+$load）・疲れ ${f.fatigue.round()}→$next$fm$night', 'Training $word (+$load) · fatigue ${f.fatigue.round()}→$next$fm$night'), c);
 }
 
 /// 選手の画面の上：次の試合と練習の負荷（押すとそのタブへ）
