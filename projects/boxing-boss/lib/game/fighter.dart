@@ -17,12 +17,24 @@ enum Trait {
   moody('気分屋', 'Moody', '週ごとの伸びにむらがある', 'Uneven weekly growth'),
   coachable('素直', 'Coachable', '信頼が早く上がる', 'Builds trust quickly'),
   cocky('自信家', 'Cocky', '信頼が低いと指示を聞かない', 'Ignores orders when trust is low'),
-  durable('丈夫', 'Durable', '怪我をしにくい', 'Rarely gets injured');
+  durable('丈夫', 'Durable', '怪我をしにくい。試合の傷も負いにくい', 'Rarely gets injured or cut'),
+  calm('冷静', 'Composed', '劣勢でも作戦が崩れない。疲れても集中が切れない', 'Sticks to the plan when behind or tired'),
+  timid('臆病', 'Timid', '打ち合いを避ける。打たれにくいが手数も少なく、効くと下がる', 'Avoids exchanges: hit less, throws less, backs off when hurt'),
+  aggressive('好戦的', 'Aggressive', '打ち合いに付き合う。倒す力が上がるが、打たれやすい', 'Loves a war: more power, but more punches taken'),
+  studious('研究熱心', 'Student of the Game', 'ビデオ研究がよく効く。試合中に相手の癖を見抜くのが速い', 'Film study pays off; reads opponents faster'),
+  showoff('目立ちたがり', 'Showman', '大舞台・満員の会場で力を出す。派手な技を出したがる', 'Lifts on big nights and loves the flashy shots'),
+  moodMaker('ムードメーカー', 'Life of the Gym', 'ジムの空気を良くして、仲間のやる気を上げる', 'Lifts the whole gym\'s spirits');
 
   const Trait(this.ja, this.en, this.descJa, this.descEn);
   final String ja, en, descJa, descEn;
   String get label => tr(ja, en);
   String get desc => tr(descJa, descEn);
+}
+
+/// 一緒に持たない性格（練習の虫と怠け癖・臆病と好戦的・冷静と気分屋）
+bool traitClash(Trait t, List<Trait> have) {
+  const pairs = [(Trait.gymRat, Trait.lazy), (Trait.timid, Trait.aggressive), (Trait.calm, Trait.moody), (Trait.timid, Trait.cocky)];
+  return pairs.any((p) => (p.$1 == t && have.contains(p.$2)) || (p.$2 == t && have.contains(p.$1)));
 }
 
 /// 練習の種類（週の献立の1枠）。伸びる能力が違い、偏りで型を寄せられる
@@ -644,7 +656,7 @@ class Fighter {
     final n = r.chance(0.35) ? 2 : 1;
     while (traits.length < n) {
       final t = r.pick(Trait.values);
-      if (!traits.contains(t) && !(t == Trait.gymRat && traits.contains(Trait.lazy)) && !(t == Trait.lazy && traits.contains(Trait.gymRat))) traits.add(t);
+      if (!traits.contains(t) && !traitClash(t, traits)) traits.add(t);
     }
     final g = r.chance(0.25) ? Growth.early : r.chance(0.67) ? Growth.normal : Growth.late;
     // 身長は普段の体重から（日本の選手のだいたいの目安）、リーチは身長の前後
