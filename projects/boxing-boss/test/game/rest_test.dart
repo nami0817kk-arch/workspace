@@ -1,6 +1,7 @@
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/stats.dart';
 import 'package:boxing_boss/game/game.dart';
+import 'package:boxing_boss/game/spirit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -55,26 +56,36 @@ void main() {
     expect(f.restWay, RestWay.full);
   });
 
-  test('負けず嫌いは叱ると発奮し、大舞台で固まる選手は叱ると落ち込む', () {
+  test('叱ると、見返したい負けず嫌いには効きやすく、期待を背負う大舞台で固まる選手には裏目に出やすい（揺れはある）', () {
     final g = Game.newGame(5);
     final f = afterFight(g, -1);
+    final h = g.fighters[1];
     f.traits
       ..clear()
       ..add(Trait.hatesLosing);
-    g.afterWord(f, AfterWord.scold);
-    expect(f.moodWeeks, 0);
-    expect(f.boostWeeks, greaterThan(0));
-    expect(f.talked, isTrue);
-
-    final h = g.fighters[1];
-    h.lastResult = -1;
-    h.talked = false;
-    h.moodWeeks = -4;
+    f.reason = Reason.prove;
     h.traits
       ..clear()
       ..add(Trait.bigStageNerves);
-    g.afterWord(h, AfterWord.scold);
-    expect(h.moodWeeks, lessThan(-4));
+    h.reason = Reason.expect;
+    for (final x in [f, h]) {
+      x.x['tw'] = {};
+      x.x.remove('rh'); // 本当の理由は隠していない
+      x.fatigue = 20;
+    }
+    for (var i = 0; i < 200; i++) {
+      for (final x in [f, h]) {
+        x.lastResult = -1;
+        x.talked = false;
+        x.trust = 50;
+        g.afterWord(x, AfterWord.scold);
+      }
+    }
+    final fm = f.memo['scold']!, hm = h.memo['scold']!;
+    expect(fm[0], greaterThan(120)); // ◎：7割ほど効く
+    expect(hm[2], greaterThan(80)); // ×：半分ほど逆効果
+    expect(fm[2], greaterThan(0)); // ◎でも、たまに裏目に出る
+    expect(f.talked, isTrue);
   });
 
   test('乗っていると伸びが良く、落ち込んでいると伸びが落ちる', () {

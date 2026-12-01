@@ -21,7 +21,13 @@ enum Stance {
   String get label => tr(ja, en);
 }
 
-/// 能力15個（1〜20）。リングの試作の能力（jab〜heart）と同じ並び
+/// 能力の天井（中身の目盛り。画面では5倍して1〜125で見せる）
+const double statMax = 25.0;
+
+/// 画面に出す数字（中身×5の整数。1〜125）
+int shown(double v) => (v * 5).round().clamp(1, 125);
+
+/// 能力15個（中身は1〜25、画面では1〜125）。リングの試作の能力（jab〜heart）と同じ並び
 enum Stat {
   jab(StatGroup.attack),
   cross(StatGroup.attack),

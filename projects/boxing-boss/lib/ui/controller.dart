@@ -9,10 +9,18 @@ import '../game/fighter.dart';
 import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
+import '../game/spirit.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import '../game/rookie.dart';
 import '../game/events.dart';
+import '../game/goals.dart';
+import '../game/living.dart';
+import '../game/bonds.dart';
+import '../game/happen.dart';
+import '../game/twilight.dart';
+import '../game/visits.dart';
+import '../game/review.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -124,6 +132,74 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  String chooseGoal(Fighter f, Goal g) {
+    final r = game.chooseGoal(f, g);
+    _changed();
+    return r;
+  }
+
+  void setSupport(Fighter f, bool on) {
+    game.setSupport(f, on);
+    _changed();
+  }
+
+  void introduceJob(Fighter f) {
+    game.introduceJob(f);
+    _changed();
+  }
+
+  void quitSchool(Fighter f) {
+    game.quitSchool(f);
+    _changed();
+  }
+
+  void setSparPartner(Fighter f, Fighter? p) {
+    game.setSparPartner(f, p);
+    _changed();
+  }
+
+  String answer(Pending p, int i) {
+    final r = game.answer(p, i);
+    _changed();
+    return r;
+  }
+
+  void farewell(Fighter f) {
+    game.farewell(f);
+    _changed();
+  }
+
+  void retireTo(Fighter f, Path p) {
+    game.retireTo(f, p);
+    _changed();
+  }
+
+  String adviseRetire(Fighter f) {
+    final r = game.adviseRetire(f);
+    _changed();
+    return r;
+  }
+
+  void goVisit(Fighter f, Visit v) {
+    game.goVisit(f, v);
+    _changed();
+  }
+
+  void callPartner(Partner p, Fighter f) {
+    game.callPartner(p, f: f);
+    _changed();
+  }
+
+  void setCornerDelegated(Fighter f, bool on) {
+    game.setCornerDelegated(f, on);
+    _changed();
+  }
+
+  void delegateAll(Fighter f) {
+    game.delegateAll(f);
+    _changed();
+  }
+
   void enterAClass(Fighter f) {
     game.enterAClass(f);
     _changed();
@@ -216,9 +292,10 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
-  void assign(Fighter f, Trainer t) {
-    game.assign(f, t);
+  bool assign(Fighter f, Trainer t) {
+    final ok = game.assign(f, t);
     _changed();
+    return ok;
   }
 
   List<Candidate> visitPlace(Place p) {

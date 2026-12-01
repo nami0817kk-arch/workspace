@@ -16,6 +16,8 @@ import '../game/training.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'opp_sheet.dart';
+import '../game/craft.dart';
+import '../game/review.dart';
 import 'rest_box.dart';
 import 'sound.dart';
 import 'theme.dart';
@@ -250,6 +252,12 @@ class _BoutScreenState extends State<BoutScreen> {
       plan = bout.c[0].plan.copy();
       care.clear();
       word = null;
+      // セコンドを任せている：トレーナーが手当てと言葉を選んでおく（会長は見ているだけ）
+      if (me.cornerDelegated) {
+        final (c0, w0) = widget.ctl.game.trainerCorner(bout, me);
+        care.addAll(c0);
+        word = w0;
+      }
     }
     if (bout.over) {
       timer?.cancel();
@@ -457,7 +465,7 @@ class _BoutScreenState extends State<BoutScreen> {
           items: planPunches,
           selected: null,
           multi: plan.punches,
-          label: (t) => '${punchLabel(t)} ${me.value(t)}',
+          label: (t) => '${punchLabel(t)} ${me.shownStat(t)}',
           onPick: (t) => setState(() {
                 if (plan.punches.contains(t)) {
                   if (plan.punches.length > 1) plan.punches.remove(t);
@@ -665,6 +673,7 @@ class _BoutScreenState extends State<BoutScreen> {
       _info(tr('ジムの取り分', 'Gym share'), yen((widget.offer.purse * gymCut * (bout.missedWeight ? 0.8 : 1)).round()), C.text),
       if (widget.offer.show == 0) _info(tr('チケット', 'Tickets'), tr('${yen(widget.ctl.game.lastTickets)}（人気 ${me.fans.round()}）', '${yen(widget.ctl.game.lastTickets)} (popularity ${me.fans.round()})'), C.gold),
       for (final m in moves) _info(tr('ランキング', 'Rankings'), m, C.text),
+      if (fightGains(me).isNotEmpty) _info(tr('この試合で伸びた', 'Grew in this fight'), fightGains(me).take(4).map((e) => '${e.$1.label(me.stance)} +${e.$2.toStringAsFixed(1)}').join(tr('・', ', ')), C.good),
       _info(tr('戦績', 'Record'), me.record, C.text),
       const SizedBox(height: 8),
       Text(tr('試合の後', 'After the fight'), style: ts(13, w: FontWeight.w700, c: C.sub)),

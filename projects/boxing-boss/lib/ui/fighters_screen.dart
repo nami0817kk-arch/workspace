@@ -8,6 +8,7 @@ import 'face.dart';
 import 'fighter_screen.dart';
 import 'theme.dart';
 import 'fighter_strip.dart';
+import '../game/goals.dart';
 
 /// 選手の一覧（総合の力・階級・戦績・状態）
 class FightersScreen extends StatelessWidget {
@@ -21,7 +22,7 @@ class FightersScreen extends StatelessWidget {
       TabBanner(asset: 'assets/banner/players.jpg', title: tr('選手', 'Fighters'), sub: tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots')),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Text(tr('数字は総合の力（1〜20）。タップで能力と練習の献立。', 'Number = overall (1–20). Tap for ratings and training.'), style: ts(12, c: C.faint)),
+        child: Text(tr('数字は総合の力（世界王者で80前後）。タップで能力と練習の献立。', 'Number = overall (world champions sit around 80). Tap for ratings and training.'), style: ts(12, c: C.faint)),
       ),
       for (final f in list) _Row(ctl: ctl, f: f),
     ]);
@@ -60,6 +61,7 @@ class _Row extends StatelessWidget {
                   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(a, style: ts(11.5, w: FontWeight.w700, c: ac), overflow: TextOverflow.ellipsis),
                     Text(b, style: ts(11.5, c: bc), overflow: TextOverflow.ellipsis),
+                    if (ctl.game.goalProgress(f).isNotEmpty) Text(ctl.game.goalProgress(f), style: ts(11.5, c: C.gold), overflow: TextOverflow.ellipsis),
                   ]);
                 }),
                 const SizedBox(height: 6),
@@ -70,7 +72,7 @@ class _Row extends StatelessWidget {
               ]),
             ),
             Column(children: [
-              Text(f.overall.toStringAsFixed(1), style: ts(26, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
+              Text('${f.ovr}', style: ts(26, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
               Text(tr('総合', 'OVR'), style: ts(10, c: C.faint)),
             ]),
           ]),

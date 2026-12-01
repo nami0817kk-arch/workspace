@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'fighter.dart';
+import 'ringsense.dart';
+import 'craft.dart';
 import 'lang.dart';
 import 'persona.dart';
 import 'training.dart';
@@ -113,7 +115,15 @@ enum Word {
   rest('休め、組みつけ', 'Tie him up', 'このラウンドは休め。組みついて足を戻せ', 'Take this round off. Tie him up, get your legs back'),
   chinUp('顔を上げろ', 'Chin up', '顔を上げろ。お前はまだ立ってる', 'Chin up. You are still standing'),
   finish('次で仕留めろ', 'Finish him', '次のラウンドで仕留めろ。相手は効いてる', 'Finish him this round. He is hurt'),
-  allIn('この3分に全部出せ', 'Leave it all out there', 'この3分に全部出せ。残すものは何もない', 'Leave it all in these three minutes');
+  allIn('この3分に全部出せ', 'Leave it all out there', 'この3分に全部出せ。残すものは何もない', 'Leave it all in these three minutes'),
+  // 戦う理由に合わせた言葉（その選手の理由が分かっている時だけ出る）
+  rFamily('家族が見てるぞ', 'Your family is watching', '家族が見てるぞ。楽させてやるんだろ', "Your family is watching. You said you'd take care of them"),
+  rProve('あいつらを黙らせろ', 'Shut them up', 'バカにした奴らを黙らせろ', 'Shut up everyone who laughed at you'),
+  rFather('親父さんに見せるんだろ', 'Show your father', '親父さんに見せるんだろ。ここで負けてどうする', 'You wanted to show your father. Not like this'),
+  rStrength('楽しめ。これが強いやつだ', 'Enjoy it', '楽しめ。これが強いやつだ。お前が望んだ相手だ', 'Enjoy it. This is the strong guy you wanted'),
+  rFame('満員の客が見てるぞ', 'The whole crowd is watching', '満員の客が見てるぞ。名前を刻め', 'The whole place is watching. Make them remember you'),
+  rHome('ジムのみんなが待ってる', 'The gym is waiting', 'ジムのみんなが待ってる。一緒に帰るぞ', 'Everyone at the gym is waiting. We go home together'),
+  rExpect('背負うな。自分のために打て', 'Fight for yourself', '何も背負うな。自分のために打て', 'Put it all down. Fight for yourself');
 
   const Word(this.ja, this.en, this.lineJa, this.lineEn);
   final String ja, en, lineJa, lineEn;
@@ -182,10 +192,16 @@ class Corner {
   bool restRound = false; // このラウンドは休む（手を出さず組みつく）
   double lesson = 0; // 前の試合で同じ型の相手を振り返った（当たりの上乗せ）
   double poise = 0; // 王者の貫禄（防衛を重ねるほど落ち着いて当てる）
+  double drive = 0; // 戦う理由の力を出す場面（当たりの上乗せ）
+  double minHp = 100; // この試合でいちばん効いた時の体力（素質が分かる場面に使う）
+  late final Set<RingTrait> rts = f.ring.toSet(); // 試合で分かる素質
+  bool rt(RingTrait t) => rts.contains(t);
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
   final Map<Stat, int> thrownR = {}, landedR = {};
+  final Map<Stat, int> landedT = {}; // この試合でパンチごとに当てた数
+  final Map<Tech, int> techLands = {}; // この試合で決めた技
   int rangeWonR = 0, rangeAllR = 0, dodgedR = 0, clinchR = 0;
   // 試合の合計（勝ち負けの理由に使う）
   int rangeWonT = 0, rangeAllT = 0;
@@ -237,6 +253,7 @@ class Bout {
   final Weak oppWeak;
   final double weightPenaltyMe, weightPenaltyOpp;
   bool coachAbsent; // 会長がいない（結果だけ）と少し不利。途中からリングに向かうと消える
+  double cornerPenalty = 0.012; // 会長がいないときの不利（担当トレーナーのセコンドの腕で変わる）
   final int eye; // 担当トレーナーの見る目（様子と採点の読みの正しさ）
   final bool big; // 大きな試合（大舞台で固まる性格に効く）
   final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
@@ -244,6 +261,9 @@ class Bout {
   final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
   final bool away; // 敵地（ジャッジが相手寄り）
   bool homeChamp = false; // 国内での防衛戦（ジャッジが少し王者寄り）
+  String punditName = ''; // 解説者（ジムの元選手が解説者になっていれば、その名前）
+  bool familyWatch = false;
+  int peak = -1; // 自分の選手の仕上がり（−1 は測っていない） // 家族が客席に来ている（戦う理由が家族・亡き父）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -263,7 +283,7 @@ class Bout {
   void _pundit(String ja, String en) {
     if (punditLines >= rounds * 2) return; // 言いすぎない
     punditLines++;
-    calls.add(Call('解説「$ja」', 'Analyst: "$en"', kind: CallKind.pundit));
+    calls.add(Call(punditName.isEmpty ? '解説「$ja」' : '解説の$punditName「$ja」', punditName.isEmpty ? 'Analyst: "$en"' : 'Analyst $punditName: "$en"', kind: CallKind.pundit));
   }
 
   /// 会場の様子
@@ -363,8 +383,16 @@ class Bout {
         : d < -1
             ? [Word.comeback, Word.scold, Word.calm]
             : [Word.encourage, Word.scold, Word.calm]);
-    return out.toSet().take(3).toList();
+    final picked = out.toSet().take(3).toList();
+    // 戦う理由の言葉（理由が分かっていれば4つ目に）
+    final rw = reasonWord;
+    if (rw != null) picked.add(rw);
+    return picked;
   }
+
+  /// 表向きの戦う理由に合わせた言葉（自分の選手の理由の番号は reasonIdx。−1 は分からない）
+  int reasonIdx = -1, trueReasonIdx = -1;
+  Word? get reasonWord => reasonIdx < 0 || reasonIdx > 6 ? null : const [Word.rFamily, Word.rProve, Word.rFather, Word.rStrength, Word.rFame, Word.rHome, Word.rExpect][reasonIdx];
 
   /// 合間：作戦・狙い・手当てを決めて次のラウンドへ
   void setCorner(GamePlan p, List<Care> care, {Word? word}) {
@@ -420,7 +448,14 @@ class Bout {
       case Word.allIn:
         effect = 0.7 + (f.has(Trait.hatesLosing) ? 0.3 : 0) - (f.has(Trait.bigStageNerves) ? 0.4 : 0);
         me.st = math.min(100, me.st + 10);
+      case Word.rFamily || Word.rProve || Word.rFather || Word.rStrength || Word.rFame || Word.rHome || Word.rExpect:
+        // 本当の理由に届けば大きく効く。表向きだけの理由なら少し
+        final i = const [Word.rFamily, Word.rProve, Word.rFather, Word.rStrength, Word.rFame, Word.rHome, Word.rExpect].indexOf(w);
+        effect = i == trueReasonIdx ? 0.95 : 0.35;
+        me.st = math.min(100, me.st + 5);
     }
+    // 言葉の届き方には揺れがある（同じ言葉でも、効く日と効かない日がある）
+    effect += rng.gauss() * 0.3;
     effect = (effect * k).clamp(-1.0, 1.2);
     final n = _n(0);
     if (effect >= 0.45) {
@@ -686,7 +721,8 @@ class Bout {
     final head = type != Stat.body;
     A.thrown++;
     A.thrownR[type] = (A.thrownR[type] ?? 0) + 1;
-    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4));
+    final late = (A.rt(RingTrait.lateGrit) && round >= 8 ? 0.75 : 1.0) * (A.rt(RingTrait.fadeLate) && round >= 6 ? 1.3 : 1.0);
+    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4) * late);
     // 当たるか
     final off = A.stats(type) * 0.6 + A.v(Stat.speed) * 0.4;
     final def = head ? (D.v(Stat.guardFace) + D.v(Stat.slip)) / 2 : D.v(Stat.guardBody).toDouble();
@@ -711,13 +747,18 @@ class Bout {
     if (D.shout == Shout.guard) p -= 0.15;
     if (D.koRound) p += 0.03; // 倒しに行くと隙ができる
     if (D.steady && !D.koRound) p -= 0.01;
-    p += A.lesson + A.poise;
+    p += A.lesson + A.poise + A.drive;
+    // 素質：立ち上がり・大舞台・逆境
+    if (A.rt(RingTrait.fastStart) && round <= 2) p += 0.03;
+    if (A.rt(RingTrait.slowStart) && round <= 3) p -= 0.03;
+    if (A.rt(RingTrait.bigStage) && big) p += 0.03;
+    if (A.rt(RingTrait.adversity) && A.downs > 0) p += 0.03;
     p -= D.poise * 0.5;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
     if (A.st < 25) p -= 0.08;
     p -= (A.swell / 100) * 0.1;
-    if (a == 0 && coachAbsent) p -= 0.012;
+    if (a == 0 && coachAbsent) p -= cornerPenalty;
     if (A.f.has(Trait.bigStageNerves) && big && !A.steady) p -= 0.04;
     p += A.sharp;
     // 決め技（種類ごとに効く。同じ種類を重ねても上限あり）
@@ -774,7 +815,7 @@ class Bout {
 
   /// カウンター待ちが打ち返せる確率：前に出て手数の多い相手ほど高く、離れたジャブには低い
   double _counterChance(Corner A, Corner D, Stat type) {
-    var c = 0.05 + D.v(Stat.read) * 0.006 + _count(D, TK.counter) * 0.03;
+    var c = 0.05 + D.v(Stat.read) * 0.006 + _count(D, TK.counter) * 0.03 + (D.rt(RingTrait.counterSense) ? 0.05 : 0);
     if (A.plan.pace == Pace.high) c += 0.04;
     if (dist == Range.inside || A.plan.range == Range.inside) c += 0.04;
     if (type == Stat.jab && dist == Range.outside) c -= 0.15;
@@ -804,7 +845,7 @@ class Bout {
   double _base(Stat t) => switch (t) { Stat.jab => 4.0, Stat.cross => 8.5, Stat.hook => 9.5, Stat.upper => 9.5, _ => 7.5 };
 
   /// その種類の技をいくつ持っているか
-  int _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).length + (x.plan.aim != null && x.f.techs.contains(x.plan.aim) && x.plan.aim!.kinds.contains(k) ? 1 : 0);
+  double _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).fold<double>(0, (s, t) => s + techMult(x.f, t, scouted: big)) + (x.plan.aim != null && x.f.techs.contains(x.plan.aim) && x.plan.aim!.kinds.contains(k) ? 1 : 0);
 
   /// この打ち方を強くする技（打つたびに1つ選ぶ。なければ null）
   Tech? _powerTech(Corner A, Stat type) {
@@ -830,17 +871,24 @@ class Bout {
     var shown = false;
     if (pt != null && tech == null) {
       final aimed = pt == A.plan.aim;
+      final m = techMult(A.f, pt, scouted: this.big); // 技の段階（覚えた0.7・使える1・得意1.25）
       if (pt.flashy) {
         A.lastTech = pt;
-        if (rng.chance(aimed ? 0.3 : 0.22)) {
-          dmg *= 1.45;
+        if (rng.chance((aimed ? 0.3 : 0.22) * m)) {
+          dmg *= 1 + 0.45 * m;
           shown = true;
         } else {
           dmg *= 1.08;
         }
       } else {
-        dmg *= aimed ? 1.16 : 1.12;
-        shown = rng.chance(aimed ? 0.3 : 0.15);
+        dmg *= 1 + (aimed ? 0.16 : 0.12) * m;
+        shown = rng.chance((aimed ? 0.3 : 0.15) * m);
+      }
+      if (shown) {
+        A.techLands[pt] = (A.techLands[pt] ?? 0) + 1;
+        if (A.f.techStage(pt) == 3 && rng.chance(0.5)) {
+          _say('${_n(a)}の代名詞、${pt.ja}！', "${_n(a)}'s signature ${pt.en}!", side: a, big: true);
+        }
       }
     }
     // 相手が効いているときに強い技（ロープ際の連打・デンプシーロールなど）
@@ -858,17 +906,20 @@ class Bout {
     // 相手の弱み：見抜く前は少し、見抜いて狙えば大きく効く
     if (d == 1 && oppWeak == Weak.chin && head) dmg *= found.contains(Weak.chin) ? 1.25 : 1.08;
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
+    if (A.rt(RingTrait.onePunch) && type != Stat.jab) dmg *= 1.12;
     A.landed++;
+    A.landedT[type] = (A.landedT[type] ?? 0) + 1;
     A.landedRound++;
     if (type != Stat.jab) {
       A.power++;
       A.powerRound++;
     }
     if (head) {
-      D.hp -= _dmgK * dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300);
+      D.hp -= _dmgK * dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300) * (D.rt(RingTrait.ironChin) ? 0.85 : 1) * (D.rt(RingTrait.glassChin) ? 1.2 : 1);
+      D.minHp = math.min(D.minHp, D.hp);
       D.recentHeadHits++;
       if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8);
-      if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40))) {
+      if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40) * (D.rt(RingTrait.cutProne) ? 1.5 : 1))) {
         D.cut++;
         D.punchCuts++;
         _say('${_n(d)}の${rng.chance(0.5) ? '右目の上' : '左のまぶた'}が切れた', '${_n(d)} is cut ${rng.chance(0.5) ? 'over the right eye' : 'on the left eyelid'}', side: d, big: true);
@@ -880,6 +931,11 @@ class Bout {
       D.hp -= _dmgK * dmg * 0.25;
     }
     final big = dmg > 10.5;
+    // 打たれると熱くなる：作戦を忘れて打ち合いに行く（次の合間まで）
+    if (big && D.rt(RingTrait.hotHead) && rng.chance(0.4)) {
+      D.plan.range = Range.inside;
+      D.plan.pace = Pace.high;
+    }
     if (silent) {
       // 決め技の実況はもう出した
     } else if (shown && pt != null) {
@@ -1004,8 +1060,9 @@ class Bout {
     }
     // 合間の回復
     for (final x in c) {
-      x.st = math.min(100, x.st + 14 + x.v(Stat.stamina) * 0.9);
-      x.hp = math.min(100, x.hp + 5 + x.v(Stat.heart) * 0.35);
+      final rec = x.rt(RingTrait.quickRecover) ? 1.25 : 1.0;
+      x.st = math.min(100, x.st + (14 + x.v(Stat.stamina) * 0.9) * rec);
+      x.hp = math.min(100, x.hp + (5 + x.v(Stat.heart) * 0.35) * rec);
       x.body = math.max(0, x.body - 8);
     }
     // 相手の陣営も合間に水と息を整える
@@ -1122,6 +1179,9 @@ class Bout {
   /// タイトル戦の入場とリングアナのコール。ふつうの試合は短く
   void _intro() {
     final a = _n(0), b = _n(1);
+    if (peak >= 85) _say('$aは最高の仕上がりでリングに上がった', "$a looks in perfect shape tonight", kind: CallKind.pundit);
+    if (peak >= 0 && peak < 60) _say('$aは、どこか体が重そうに見える', "$a doesn't look quite himself", kind: CallKind.pundit);
+    if (familyWatch) _say('客席には$aの家族の姿がある', "$a's family is in the crowd tonight", kind: CallKind.crowd);
     if (big) {
       _say('リングアナ「青コーナー、$b！」', 'Ring announcer: "In the blue corner, $b!"', kind: CallKind.ring);
       _crowd('相手の応援団から声が上がる', 'His supporters make some noise');

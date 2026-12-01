@@ -17,12 +17,15 @@ class Ev {
   static const aClass = 2; // A級トーナメント
   static const newYear = 3; // 年末の大きな興行
   static const tripBase = 4; // 海外遠征（4 アメリカ・5 メキシコ・6 フィリピン）
+  static const farewell = 9; // 引退試合（花道）
+  static bool isTrip(int e) => e >= tripBase && e < tripBase + 3;
 
   static String name(int e) => switch (e) {
         eliminator => tr('最強挑戦者決定戦', 'Title eliminator'),
         aClass => tr('A級トーナメント', 'A-class tournament'),
         newYear => tr('大晦日の興行', 'New Year\'s Eve show'),
-        _ => e >= tripBase ? Trip.values[e - tripBase].label : '',
+        farewell => tr('引退試合', 'Farewell fight'),
+        _ => isTrip(e) ? Trip.values[e - tripBase].label : '',
       };
 }
 
@@ -78,7 +81,7 @@ extension EventWork on Game {
     if (!canFight(f) || f.sidelined) return tr('今は試合ができない', 'He can\'t fight right now');
     if (booked(f) || asking(f) || offers.any((o) => o.fighterId == f.id)) return tr('ほかの試合の話がある', 'He already has a fight in the works');
     if (inRookie(f) || inAClass(f)) return tr('大会の途中', 'He is in a tournament');
-    if (t == Trip.usa && !((rankOf(f, Tier.asia) ?? 99) <= 10 || rankOf(f, Tier.world) != null || f.overall >= 12)) return tr('東洋10位以内か総合12以上で行ける', 'Needs an OPBF top-10 ranking or overall 12+');
+    if (t == Trip.usa && !((rankOf(f, Tier.asia) ?? 99) <= 10 || rankOf(f, Tier.world) != null || f.overall >= 12)) return tr('東洋10位以内か総合60以上で行ける', 'Needs an OPBF top-10 ranking or overall 60+');
     if (gym.money < t.cost) return tr('渡航費が足りない', 'Not enough for the trip');
     return null;
   }
@@ -109,7 +112,7 @@ extension EventWork on Game {
   }
 
   /// 遠征で現地にいる（試合の2週前から）
-  bool abroad(Fighter f) => fixtures.any((o) => o.fighterId == f.id && o.event >= Ev.tripBase && o.week >= week && o.week - week <= 2);
+  bool abroad(Fighter f) => fixtures.any((o) => o.fighterId == f.id && Ev.isTrip(o.event) && o.week >= week && o.week - week <= 2);
 
   // ---------- 毎週 ----------
   void eventWeek(void Function(String, String, {bool good, bool bad}) add) {
@@ -138,7 +141,7 @@ extension EventWork on Game {
     }
     // 遠征：現地入り
     for (final o in fixtures) {
-      if (o.event >= Ev.tripBase && o.week - week == 2) {
+      if (Ev.isTrip(o.event) && o.week - week == 2) {
         final f = fighter(o.fighterId);
         if (f != null) add('${f.shortName}が${Trip.values[o.event - Ev.tripBase].placeJa}に着いた。試合まで現地で軽く調整する', '${f.shortName} has arrived in ${Trip.values[o.event - Ev.tripBase].placeEn} and will train lightly until the fight');
       }
@@ -230,14 +233,14 @@ extension EventWork on Game {
           f.fans = math.min(100, f.fans + 1); // 大舞台の負けは、人気の下がり方が半分
         }
       default:
-        if (o.event < Ev.tripBase || res != 1) return;
+        if (!Ev.isTrip(o.event) || res != 1) return;
         final t = Trip.values[o.event - Ev.tripBase];
         switch (t) {
           case Trip.usa:
             f.pts += 0.3;
           case Trip.mexico:
             for (final s in [Stat.chin, Stat.heart]) {
-              f.stats[s] = math.min(20.0, f.stats[s]! + 0.3);
+              f.stats[s] = math.min(statMax, f.stats[s]! + 0.3);
             }
           case Trip.philippines:
             f.pts += 0.2;

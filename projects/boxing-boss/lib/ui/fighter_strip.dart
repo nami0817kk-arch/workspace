@@ -7,13 +7,18 @@ import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import 'theme.dart';
+import '../game/goals.dart';
+import '../game/living.dart';
+import '../game/form.dart';
+import '../game/peak.dart';
 
 /// 次の試合のひとこと（決まっていなければ今の状態）
 (String, Color) nextFightLine(Game g, Fighter f) {
   final o = g.nextFixture(f);
   if (o != null) {
     final w = o.week - g.week;
-    return (tr('次の試合 ${g.fightDay(o.week)}・${o.opp.fullName}・${w <= 0 ? '今週' : 'あと$w週'}', 'Next: ${g.fightDay(o.week)} vs ${o.opp.fullName} · ${w <= 0 ? 'this week' : 'in $w wk'}'), w <= 2 ? C.red : C.text);
+    final pk = f.peaking ? tr('・仕上がり${g.peakRead(f)}', ' · readiness ${g.peakRead(f)}') : '';
+    return (tr('次の試合 ${g.fightDay(o.week)}・${o.opp.fullName}・${w <= 0 ? '今週' : 'あと$w週'}$pk', 'Next: ${g.fightDay(o.week)} vs ${o.opp.fullName} · ${w <= 0 ? 'this week' : 'in $w wk'}$pk'), w <= 2 ? C.red : C.text);
   }
   if (g.offers.any((x) => x.fighterId == f.id)) return (tr('試合の話が来ている', 'An offer is waiting'), C.gold);
   if (g.asking(f)) return (tr('申し込んで返事待ち', 'Waiting on a reply'), C.sub);
@@ -28,10 +33,13 @@ import 'theme.dart';
   if (f.sidelined) return (tr('怪我で練習を休んでいる', 'Out injured'), C.red);
   final load = f.menu.fold<int>(0, (a, t) => a + t.fatigue);
   final net = load - Fighter.weeklyRecovery;
-  final next = (f.fatigue + net).clamp(0, 100).round();
+  final next = (f.fatigue + net + f.living.tire).clamp(0, 100).round();
   final word = net >= 12 ? tr('きつい', 'hard') : net >= 0 ? tr('ふつう', 'normal') : tr('軽い', 'light');
+  final gr = g.livingGrowth(f);
+  final fm = f.form != 0 ? tr('・調子 ${f.formLabel}', ' · ${f.formLabel}') : '';
+  final night = gr < 1 ? tr('・${f.living.ja}（伸び$gr倍）', ' · ${f.living.en.toLowerCase()} (gains ×$gr)') : '';
   final c = next >= 70 ? C.red : net >= 12 ? C.warn : C.good;
-  return (tr('練習 $word（負荷+$load）・疲れ ${f.fatigue.round()}→$next', 'Training $word (+$load) · fatigue ${f.fatigue.round()}→$next'), c);
+  return (tr('練習 $word（負荷+$load）・疲れ ${f.fatigue.round()}→$next$fm$night', 'Training $word (+$load) · fatigue ${f.fatigue.round()}→$next$fm$night'), c);
 }
 
 /// 選手の画面の上：次の試合と練習の負荷（押すとそのタブへ）
@@ -56,14 +64,21 @@ class FighterStrip extends StatelessWidget {
             ),
           ),
         );
+    final gp = g.goalProgress(f);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: C.goldEdge)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        item(Icons.sports_mma, a, ac, 0),
-        Container(width: 1, height: 30, margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), color: C.line),
-        item(Icons.fitness_center, b, bc, 2),
+      child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          item(Icons.sports_mma, a, ac, 0),
+          Container(width: 1, height: 30, margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6), color: C.line),
+          item(Icons.fitness_center, b, bc, 2),
+        ]),
+        if (gp.isNotEmpty) ...[
+          Container(height: 1, color: C.line),
+          Row(children: [item(Icons.flag_outlined, gp, g.week > f.goalDue && f.goal != null ? C.warn : C.gold, 0)]),
+        ],
       ]),
     );
   }

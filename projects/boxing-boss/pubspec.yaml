@@ -1,7 +1,7 @@
 name: boxing_boss
 description: "ボクシング会長：世界王者を育てろ（Boxing Boss: Build a Champion）。ジムの会長兼セコンドのゲーム。"
 publish_to: 'none'
-version: 0.36.0+36
+version: 0.37.0+37
 
 environment:
   sdk: ^3.13.2

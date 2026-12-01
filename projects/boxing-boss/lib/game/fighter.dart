@@ -131,7 +131,15 @@ enum AfterWord {
   encourage('励ます', 'Encourage'),
   humble('気を引き締めさせる', 'Keep him humble'),
   goal('次の目標を話す', 'Talk about the next goal'),
-  review('敗因を一緒に振り返る', 'Go over what went wrong');
+  review('敗因を一緒に振り返る', 'Go over what went wrong'),
+  dinner('飯に連れて行く', 'Take him to dinner'),
+  family('家族の話をする', 'Talk about his family'),
+  rivalName('ライバルの名を出す', 'Bring up his rival'),
+  fans('ファンの声を伝える', "Pass on the fans' messages"),
+  film('一緒に映像を見る', 'Watch the tape together'),
+  oldStory('自分の昔話をする', 'Tell him your own story'),
+  dayOff('休みを与える', 'Give him time off'),
+  nextOpp('次の相手を見せる', 'Show him the next opponent');
 
   const AfterWord(this.ja, this.en);
   final String ja, en;
@@ -261,6 +269,7 @@ class Fighter {
     this.shotTier = -1,
     this.paceIdx = 1,
     List<String>? honors,
+    Map<String, dynamic>? x,
     this.lessonStyle = -1,
     this.mandMisses = 0,
     List<Map<Stat, double>>? gainLog,
@@ -281,7 +290,8 @@ class Fighter {
         lastUp = lastUp ?? [],
         gainLog = gainLog ?? [],
         monthGain = monthGain ?? {},
-        honors = honors ?? [];
+        honors = honors ?? [],
+        x = x ?? {};
 
   final int id;
   final PersonName name;
@@ -337,6 +347,7 @@ class Fighter {
   int shotDue; // 指名挑戦者：この週までに王座挑戦の話が来る（−1 なし・−2 断った）
   int shotTier; // 指名挑戦者になっている段（Tier の番号）
   int paceIdx; // 試合の間隔の方針（FightPace の番号。0 詰めて・1 ふつう・2 じっくり）
+  final Map<String, dynamic> x; // 選手の深み（戦う理由・目標・暮らし・素質・歩みなど）。中身は spirit.dart ほかの拡張が読み書きする
   final List<String> honors; // 勲章（新人王など。「日本語|English」）
   int lessonStyle; // 振り返った相手の型（次の試合で同じ型なら少し有利。−1 はなし）
   static const ownMenu = 1, ownTech = 2, ownAim = 8, ownCut = 16;
@@ -406,7 +417,13 @@ class Fighter {
   double get partsTotal => parts.values.reduce((a, b) => a + b);
   String get record => tr('$wins勝$losses敗${draws > 0 ? '$draws分' : ''}（$kos KO）', '$wins-$losses${draws > 0 ? '-$draws' : ''} ($kos KO)');
 
-  int value(Stat s) => stats[s]!.round().clamp(1, 20);
+  int value(Stat s) => stats[s]!.round().clamp(1, 25);
+
+  /// 画面に出す能力（1〜125）
+  int shownStat(Stat s) => shown(stats[s]!);
+
+  /// 画面に出す総合（1〜125）
+  int get ovr => shown(overall);
 
   /// 総合の力（重み付きの平均）
   double get overall {
@@ -421,6 +438,9 @@ class Fighter {
 
   double get potential => ceil.values.reduce((a, b) => a + b) / ceil.length;
 
+  /// 怪物級の素質：天井が100（中身20）を超える能力がある
+  bool get monster => ceil.values.any((v) => v > 20.0);
+
   /// 素質のレア度（★1〜★5）。★5は世界も狙える器
   int get stars {
     final p = potential;
@@ -430,8 +450,8 @@ class Fighter {
   /// 伸びしろの見え方：「？？？」→ 幅 → ほぼ1つの値
   String get potentialText {
     if (potSeen < 0.15) return '？？？';
-    final p = potential, half = ((1 - potSeen) * 6).clamp(0.5, 6.0);
-    final lo = (p - half).round().clamp(1, 20), hi = (p + half).round().clamp(1, 20);
+    final p = potential, half = ((1 - potSeen) * 6).clamp(0.2, 6.0);
+    final lo = shown(p - half), hi = shown(p + half);
     return lo == hi ? '$lo' : '$lo〜$hi';
   }
 
@@ -465,7 +485,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
-        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'fpc': paceIdx, 'hon': honors,
+        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'fpc': paceIdx, 'hon': honors, 'x': x,
         'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
@@ -548,6 +568,7 @@ class Fighter {
       shotDue: j['sd'] ?? -1,
       shotTier: j['st1'] ?? -1,
       paceIdx: ((j['fpc'] ?? 1) as int).clamp(0, 2),
+      x: (j['x'] as Map?)?.cast<String, dynamic>(),
       honors: ((j['hon'] as List?) ?? []).cast<String>().toList(),
       lessonStyle: j['lsn'] ?? -1,
       lastResult: j['lres'] ?? 0,
@@ -594,7 +615,7 @@ class Fighter {
     for (final s in Stat.values) {
       final bonus = (nat.keys[s] ?? 0) * 2.4 + (s == extra ? 1.5 : 0) + (nat == Style.boxerFighter ? 0.6 : 0);
       st[s] = (level + r.gauss() * 1.3 + bonus).clamp(1.0, 18.0);
-      ce[s] = (talent + r.gauss() * 2.2 + bonus).clamp(st[s]! + 1, 20.0);
+      ce[s] = (talent + r.gauss() * 2.2 + bonus).clamp(st[s]! + 1, 20.0); // 100を超える天井は怪物級の素質だけ（monsterCeil）
     }
     final traits = <Trait>[];
     final n = r.chance(0.35) ? 2 : 1;
@@ -644,4 +665,17 @@ Style pickStyle(Rng r) {
 Map<Stat, double> _statMap(Object? j) {
   if (j is! Map) return {};
   return {for (final s in Stat.values) if (j[s.name] is num) s: (j[s.name] as num).toDouble()};
+}
+
+/// 怪物級の素質を与える：生まれつきの型が伸ばしやすい能力を中心に2〜4つ、天井を21〜25（画面で105〜125）に
+void monsterCeil(Fighter f, Rng r) {
+  final picked = <Stat>{};
+  final n = r.range(2, 4);
+  final favored = f.natStyle.keys.keys.toList();
+  while (picked.length < n) {
+    picked.add(r.chance(0.7) && picked.length < favored.length ? favored[r.range(0, favored.length - 1)] : r.pick(Stat.values));
+  }
+  for (final s in picked) {
+    f.ceil[s] = 21 + r.next() * 4;
+  }
 }

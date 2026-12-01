@@ -29,9 +29,11 @@ void main() {
     expect(f.menu.first, Train.dJab);
     expect(f.plan, TrainPlan.manual);
     // 方針を選ぶと献立が組み直される
+    await tester.ensureVisible(find.text('攻め中心'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('攻め中心'));
     await tester.pumpAndSettle();
     expect(f.plan, TrainPlan.attack);
-    expect(find.text('先週の伸び'), findsOneWidget);
+    expect(find.text('攻め中心'), findsOneWidget); // 練習のタブのまま
   });
 }

@@ -8,6 +8,8 @@ import 'controller.dart';
 import 'records_screen.dart';
 import 'sound.dart';
 import 'theme.dart';
+import '../game/coaching.dart';
+import '../game/stats.dart';
 
 /// ジム：お金・設備・トレーナー・スカウト・設定
 class GymScreen extends StatelessWidget {
@@ -102,12 +104,12 @@ class GymScreen extends StatelessWidget {
                     Text(tr('歴代：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}'), style: ts(12, c: C.sub)),
                 ]),
               ),
-      SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text('${gym.trainers.length}/4', style: ts(12, c: C.faint))),
+      SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text(tr('${gym.trainers.length}/${g.coachCap}人（1人が見るのは3人まで）', '${gym.trainers.length}/${g.coachCap} (3 fighters each)'), style: ts(12, c: C.faint))),
       for (final t in gym.trainers) _TrainerRow(ctl: ctl, t: t),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
         child: OutlinedButton(
-          onPressed: gym.trainers.length >= 4 ? null : () => _hire(context),
+          onPressed: !g.canHireCoach ? null : () => _hire(context),
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), side: const BorderSide(color: C.line)),
           child: Text(tr('トレーナーを探す', 'Find a coach'), style: ts(13, w: FontWeight.w700, c: C.text)),
         ),
@@ -206,7 +208,7 @@ class GymScreen extends StatelessWidget {
           for (final t in cands)
             ListTile(
               isThreeLine: true,
-              title: Text('${t.fullName}（${t.age}${tr('歳', '')}・${tr('腕', 'skill')} ${t.skill}/20）', style: ts(14, w: FontWeight.w700)),
+              title: Text('${t.fullName}（${t.age}${tr('歳', '')}）\n${Trainer.keys.map((k) => '${Trainer.keyLabel(k)} ${shown(t.a(k))}').join(tr('・', ' · '))}', style: ts(13, w: FontWeight.w700, h: 1.4)),
               subtitle: Text(
                   '${tr('得意', 'Spec')}：${t.spec.label}（${t.spec.desc}）\n${t.temper.label}：${t.temper.desc}${t.teaches.isEmpty ? '' : tr('\n教えられる技：${t.teaches.map((x) => x.ja).join('・')}', '\nTeaches: ${t.teaches.map((x) => x.en).join(', ')}')}\n${tr('週', '')}${yen(t.salary)}${tr('', '/wk')}',
                   style: ts(11, c: C.sub, h: 1.4)),
@@ -290,7 +292,8 @@ class _TrainerRow extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${t.fullName}（${tr('腕', 'skill')} ${t.skill}）', style: ts(13, w: FontWeight.w700)),
+            Text('${t.fullName}（${t.fighters.length}/3${tr('人を担当', ' fighters')}）', style: ts(13, w: FontWeight.w700)),
+            Text(Trainer.keys.map((k) => '${Trainer.keyLabel(k)} ${shown(t.a(k))}').join(tr('・', ' · ')), style: ts(11, c: C.text)),
             Text('${tr('得意', 'Spec')}：${t.spec.label}・${t.temper.label}${t.teaches.isEmpty ? '' : tr('・教えられる技 ${t.teaches.map((x) => x.ja).join('・')}', ' · teaches ${t.teaches.map((x) => x.en).join(', ')}')}', style: ts(11, c: C.gold, h: 1.4)),
             Text(tr('担当：${names.isEmpty ? 'なし' : names.join('・')}・週${yen(t.salary)}', 'Coaches: ${names.isEmpty ? 'none' : names.join(', ')} · ${yen(t.salary)}/wk'), style: ts(11, c: C.sub)),
           ]),

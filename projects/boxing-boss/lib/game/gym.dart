@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'lang.dart';
 import 'names.dart';
 import 'rng.dart';
@@ -44,9 +46,10 @@ enum Temper {
 
 class Trainer {
   Trainer({required this.id, required this.name, required this.age, required this.focus, required this.skill, required this.salary, List<int>? fighters,
-      this.spec = Spec.mitt, this.temper = Temper.strict, Set<Tech>? teaches, this.xp = 0})
+      this.spec = Spec.mitt, this.temper = Temper.strict, Set<Tech>? teaches, this.xp = 0, Map<String, double>? ab})
       : fighters = fighters ?? [],
-        teaches = teaches ?? {};
+        teaches = teaches ?? {},
+        ab = ab ?? deriveAbilities(skill.toDouble(), spec);
   final int id;
   final PersonName name;
   int age;
@@ -58,15 +61,49 @@ class Trainer {
   final Temper temper; // 人柄
   final Set<Tech> teaches; // 教えられる技（覚えるのが早い）
   double xp; // 経験（たまると腕が上がる）
+  final Map<String, double> ab; // 能力5つ（指導 coach・見る目 eye・ケア care・技術指導 tech・セコンド corner。中身は1〜20、画面では×5）
+
+  /// 能力（中身の1〜20）
+  double a(String k) => ab[k] ?? skill.toDouble();
+
+  /// 能力の平均（腕の目安）
+  double get avg => ab.values.fold<double>(0, (s, v) => s + v) / ab.length;
+
+  /// 能力の名前
+  static const keys = ['coach', 'eye', 'care', 'tech', 'corner'];
+  static String keyLabel(String k) => switch (k) {
+        'coach' => tr('指導', 'Coaching'),
+        'eye' => tr('見る目', 'Eye'),
+        'care' => tr('ケア', 'Care'),
+        'tech' => tr('技術指導', 'Technique'),
+        _ => tr('セコンド', 'Corner'),
+      };
+
+  /// 得意分野と腕から能力5つを作る（続きのセーブ・候補）
+  static Map<String, double> deriveAbilities(double sk, Spec spec, [Rng? r]) {
+    double n() => r == null ? 0 : r.gauss() * 1.5;
+    final m = {for (final k in keys) k: (sk + n()).clamp(1.0, 20.0)};
+    final fav = switch (spec) {
+      Spec.mitt => 'coach',
+      Spec.defense => 'corner',
+      Spec.body => 'coach',
+      Spec.care => 'care',
+      Spec.cut => 'eye',
+    };
+    m[fav] = (m[fav]! + 2).clamp(1.0, 20.0);
+    return m;
+  }
 
   String get fullName => Lang.ja ? '${name.familyJa} ${name.givenJa}' : '${name.givenEn} ${name.familyEn}';
 
-  /// 経験を積む。腕が上がったら true
-  bool gainXp(double v) {
+  /// 経験を積む。よく使った能力（area）が上がったら true
+  bool gainXp(double v, {String area = 'corner'}) {
     xp += v;
-    if (xp < 10 || skill >= 20) return false;
+    if (xp < 10) return false;
     xp -= 10;
-    skill++;
+    if (a(area) >= 20) return false;
+    ab[area] = math.min(20, a(area) + 1);
+    skill = avg.round();
     salary += 2000;
     return true;
   }
@@ -78,13 +115,16 @@ class Trainer {
     for (var i = 0, n = r.range(0, 2); i < n; i++) {
       techs.add(r.pick(Tech.values));
     }
-    return Trainer(id: id, name: PersonName.random(r), age: r.range(35, 68), focus: StatGroup.values[r.range(0, 3)], skill: sk, salary: (18000 + sk * 3500).round(),
-        spec: Spec.values[r.range(0, Spec.values.length - 1)], temper: Temper.values[r.range(0, 1)], teaches: techs);
+    final spec = Spec.values[r.range(0, Spec.values.length - 1)];
+    final ab = deriveAbilities(sk.toDouble(), spec, r);
+    final total = ab.values.fold<double>(0, (s, v) => s + v);
+    return Trainer(id: id, name: PersonName.random(r), age: r.range(35, 68), focus: StatGroup.values[r.range(0, 3)], skill: sk, salary: (18000 + total / 5 * 3500).round(),
+        spec: spec, temper: Temper.values[r.range(0, 1)], teaches: techs, ab: ab);
   }
 
   Map<String, dynamic> toJson() => {
         'id': id, 'name': name.toJson(), 'age': age, 'focus': focus.index, 'skill': skill, 'salary': salary, 'f': fighters,
-        'sp': spec.index, 'tm': temper.index, 'te': teaches.map((t) => t.name).toList(), 'xp': xp,
+        'sp': spec.index, 'tm': temper.index, 'te': teaches.map((t) => t.name).toList(), 'xp': xp, 'ab': ab,
       };
   factory Trainer.fromJson(Map<String, dynamic> j) => Trainer(
         id: j['id'] ?? 0,
@@ -98,18 +138,19 @@ class Trainer {
         temper: Temper.values[((j['tm'] as int?) ?? 0).clamp(0, 1)],
         teaches: ((j['te'] as List?) ?? []).map((n) => Tech.values.where((t) => t.name == n)).expand((e) => e).toSet(),
         xp: ((j['xp'] as num?) ?? 0).toDouble(),
+        ab: (j['ab'] as Map?)?.map((k, v) => MapEntry('$k', (v as num).toDouble())),
       );
 }
 
 /// ジムの建物（移転で大きくなる）
 enum Premises {
-  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 25000, 40, 0, 0),
-  ekimae('駅前のビル', 'Station-front building', 12, 150000, 100, 40, 5000000),
-  own('自社ビル', 'Your own building', 20, 250000, 200, 70, 150000000); // 自社ビルは家賃の代わりに維持費と税
+  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 25000, 40, 0, 0, 2),
+  ekimae('駅前のビル', 'Station-front building', 12, 150000, 100, 40, 5000000, 4),
+  own('自社ビル', 'Your own building', 20, 250000, 200, 70, 150000000, 7); // 自社ビルは家賃の代わりに維持費と税
 
-  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost);
+  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost, this.coaches);
   final String ja, en;
-  final int slots, rent, cap, rep, cost; // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
+  final int slots, rent, cap, rep, cost, coaches; // coaches：雇えるトレーナーの数 // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
   String get label => tr(ja, en);
 }
 

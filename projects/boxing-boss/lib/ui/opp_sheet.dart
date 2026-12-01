@@ -93,6 +93,7 @@ class OppSheet extends StatelessWidget {
           const SizedBox(height: 4),
           _row(tr('強み', 'Strong'), rep.strengths.map((s) => s.label(body.stance)).join(tr('・', ', ')), C.good),
           _row(tr('弱み', 'Weak'), rep.weaknesses.isEmpty ? tr('まだ見立てられない', 'Not read yet') : rep.weaknesses.map((s) => s.label(body.stance)).join(tr('・', ', ')), rep.weaknesses.isEmpty ? C.sub : C.warn),
+          if (rep.ring.isNotEmpty) _row(tr('素質', 'Ring traits'), rep.ring.map((t) => '${t.label}（${t.effect}）').join(tr('・', ', ')), C.gold),
           if (rep.weak != null) _row(tr('見抜いた癖', 'Flaw spotted'), tr('${rep.weak!.ja}（試合で狙うと効く）', '${rep.weak!.en} (pays off in the fight)'), C.gold),
           if (rep.hidden > 0 || (offer != null && rep.studied < 3))
             Padding(

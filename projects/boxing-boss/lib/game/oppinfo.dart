@@ -10,6 +10,8 @@ import 'lang.dart';
 import 'persona.dart';
 import 'match.dart';
 import 'rng.dart';
+import 'ringsense.dart';
+import 'coaching.dart';
 import 'rookie.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -35,6 +37,7 @@ class OppReport {
   final int depth; // 読みの深さ（トレーナーの腕＋ビデオ研究）
   final int studied; // ビデオ研究の回数
   final Weak? weak; // 見抜いた弱点（試合で効く）
+  List<RingTrait> ring = const []; // 読みが深いと見える素質
 
   /// 読みの深さを言葉で
   String get depthLabel => depth >= 14
@@ -67,7 +70,7 @@ class Outcome {
 
 extension OppInfo on Game {
   /// 読みの深さ：担当トレーナーの腕（1〜20）＋元トレーナーの会長は+3＋ビデオ研究1回につき+3
-  int readDepth(Fighter f, {Offer? o}) => (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * 3;
+  int readDepth(Fighter f, {Offer? o}) => eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * 3 + (f.x['rvi'] == 1 && o != null && o.opp.rival >= 0 ? 6 : 0);
 
   OppReport oppReport(Fighter f, Npc n, {Offer? o}) {
     final depth = readDepth(f, o: o);
@@ -112,7 +115,7 @@ extension OppInfo on Game {
       depth: depth,
       studied: o?.studied ?? 0,
       weak: o != null && o.known ? o.weak : null,
-    );
+    )..ring = depth >= 14 ? npcRingTraits(n.seed) : const [];
   }
 
   /// 名前のある選手の今の順位（一番上の段から。王者は王座の名前）
@@ -152,7 +155,9 @@ extension OppInfo on Game {
       out.add(Outcome('勝てば人気+10・評判+3。テレビの前で名前が売れる', 'Win and he gains 10 fans and 3 reputation in front of the nation', good: true));
       out.add(Outcome('負けても、人気の下がり方はふつうの半分', 'Even a loss costs only half the usual fans'));
       out.add(Outcome('断っても悪いことは起きない', 'Turning it down costs nothing'));
-    } else if (o.event >= Ev.tripBase) {
+    } else if (o.event == Ev.farewell) {
+      out.add(Outcome('引退試合。地元の客の前で、リングを降りる', 'His farewell. One last night in front of the home crowd', good: true));
+    } else if (Ev.isTrip(o.event)) {
       out.add(Outcome(Trip.values[o.event - Ev.tripBase].descJa, Trip.values[o.event - Ev.tripBase].descEn, good: true));
       out.add(Outcome('試合の2週前から現地で軽く調整する（練習は止まる）', 'He spends the last two weeks abroad, training lightly'));
     } else if (o.rookieRound > 0) {

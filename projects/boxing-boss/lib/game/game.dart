@@ -12,6 +12,20 @@ import 'match.dart';
 import 'promo.dart';
 import 'events.dart';
 import 'rookie.dart';
+import 'spirit.dart';
+import 'goals.dart';
+import 'living.dart';
+import 'bonds.dart';
+import 'happen.dart';
+import 'twilight.dart';
+import 'life.dart';
+import 'coaching.dart';
+import 'routine.dart';
+import 'form.dart';
+import 'peak.dart';
+import 'craft.dart';
+import 'visits.dart';
+import 'review.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -42,10 +56,11 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis, strain }
+enum TodoKind { happen, goal, fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis, strain }
 
 class Todo {
-  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.happen, this.urgent = false});
+  final Pending? happen; // 出来事（答えを選ぶ）
   final Leave? leave;
   final Proposal? proposal;
   final Offer? offer;
@@ -80,13 +95,14 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, Map<int, int>? aClass, LegacyState? legacy})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, Map<int, int>? aClass, Map<String, dynamic>? x, LegacyState? legacy})
       : proposals = proposals ?? [],
         legacy = legacy ?? LegacyState(guide: -1),
         shows = shows ?? [],
         matchAsks = matchAsks ?? [],
         rookie = rookie ?? {},
         aClass = aClass ?? {},
+        x = x ?? {},
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
         log = log ?? [],
@@ -122,6 +138,7 @@ class Game {
   final List<MatchAsk> matchAsks; // 自分から申し込んで返事待ちの試合
   final Map<int, (int, List<MatchOption>)> matchCache = {}; // 相手の候補（同じ週の間は同じ顔ぶれ。保存しない）
   final Map<int, int> rookie; // 新人王戦で勝ち残っている選手（選手の番号→次に戦う回 0〜4）
+  final Map<String, dynamic> x; // ジム全体の深み（選手どうしの仲・出来事など）。中身は拡張が読み書きする
   final Map<int, int> aClass; // A級トーナメントで勝ち残っている選手（選手の番号→次に戦う回 0〜2）
   final LegacyState legacy; // 一代記・宿敵の因縁・最初の導き
 
@@ -240,6 +257,8 @@ class Game {
       vet.growthSeen = true;
       for (final f in [hope, mid, vet]) {
         g.assignFace(f);
+        giveReason(f, g.rng);
+        g.lifeJoin(f, '先代の会長の頃から', "from the old boss's day");
         g.fighters.add(f);
       }
       trainers.first.fighters.addAll([hope.id, mid.id, vet.id]);
@@ -283,6 +302,13 @@ class Game {
   // ---------- 今週やること ----------
   List<Todo> todos() {
     final out = <Todo>[];
+    // 選手の出来事（答えを選ぶ）と、次の目標を決める
+    for (final p in pending) {
+      out.add(Todo(TodoKind.happen, fill(p.h.ja, p), fill(p.h.en, p), fighterId: p.fighterId, happen: p));
+    }
+    for (final f in fighters.where((f) => f.goalChoices.isNotEmpty)) {
+      out.add(Todo(TodoKind.goal, '${f.shortName}の次の目標を一緒に決める', "Set ${f.shortName}'s next goal together", fighterId: f.id));
+    }
     // 来週の試合の予告
     for (final o in fixtures.where((o) => o.week == week + 1)) {
       final f = fighter(o.fighterId);
@@ -354,8 +380,12 @@ class Game {
   void acceptProspect(Prospect p) {
     if (slotsFull || !prospects.contains(p)) return;
     prospects.remove(p);
+    giveReason(p.fighter, rng, from: p.fromJa);
+    giveLiving(p.fighter, from: p.fromJa);
+    p.fighter.x['jw'] = week;
+    lifeJoin(p.fighter, p.fromJa, p.fromEn);
     fighters.add(p.fighter);
-    if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
+    freeCoach()?.fighters.add(p.fighter.id);
     assignMentors();
     note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
     guideCheck();
@@ -401,6 +431,7 @@ class Game {
       case InjuryCare.hospital:
         f.injuryWeeks = math.max(1, (f.injuryWeeks * 0.6).ceil());
       case InjuryCare.surgery:
+        lifeLog(f, '${f.injuryJa}の手術を受けた', 'Had surgery for ${f.injuryEn}', big: true);
         f.injuryWeeks = (f.injuryWeeks * 1.15).ceil();
         f.injSevere = false; // 傷みが残らない
         if (f.injPart != null) f.parts[f.injPart!] = math.max(0, f.parts[f.injPart!]! - 10);
@@ -451,86 +482,6 @@ class Game {
   }
 
   /// 試合の後に選べる一言（勝ち・負け・引き分けで変わる）
-  List<AfterWord> afterWordsFor(Fighter f) => f.lastResult == 1
-      ? [AfterWord.praise, AfterWord.humble, AfterWord.goal]
-      : f.lastResult == -1
-          ? [AfterWord.encourage, AfterWord.scold, AfterWord.leave, AfterWord.review]
-          : [AfterWord.encourage, AfterWord.humble, AfterWord.review];
-
-  /// 試合の後の一言：性格・信頼・勝ち負けで効き目が変わる。返すのは選手の様子（日本語・英語）
-  List<String> afterWord(Fighter f, AfterWord w) {
-    if (f.talked) return ['', ''];
-    f.talked = true;
-    final n = f.shortName;
-    final lost = f.lastResult == -1;
-    switch (w) {
-      case AfterWord.praise:
-        if (lost && (f.has(Trait.coachable) || f.trust >= 60)) {
-          f.moodWeeks = (f.moodWeeks / 2).ceil();
-          f.trust = (f.trust + 3).clamp(0, 100);
-          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
-        }
-        if (!lost) {
-          f.moodWeeks += 1;
-          f.trust = (f.trust + 2).clamp(0, 100);
-          return ['$nはうれしそうに笑った', '$n grins'];
-        }
-        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but the loss still stings'];
-      case AfterWord.scold:
-        if (lost && (f.has(Trait.hatesLosing) || (f.has(Trait.cocky) && f.trust >= 50))) {
-          f.moodWeeks = 0;
-          f.boostWeeks = math.max(f.boostWeeks, 4);
-          return ['$nの目に火がついた。「次は勝ちます」', 'Something lights up in $n\'s eyes. "I\'ll win the next one"'];
-        }
-        if (f.has(Trait.bigStageNerves) || f.has(Trait.moody) || f.trust < 40) {
-          f.moodWeeks = math.min(f.moodWeeks, 0) - 2;
-          f.trust = (f.trust - 3).clamp(0, 100);
-          return ['$nはうつむいて、黙り込んでしまった', '$n hangs his head and goes quiet'];
-        }
-        if (!lost && f.has(Trait.cocky)) {
-          f.moodWeeks += 1;
-          return ['$nは気を引き締めた', '$n takes it to heart and stays humble'];
-        }
-        f.trust = (f.trust - 1).clamp(0, 100);
-        return ['$nは「はい」とだけ答えた', '$n just says "Yes, boss"'];
-      case AfterWord.leave:
-        if (lost && f.has(Trait.moody)) {
-          f.moodWeeks = math.min(0, f.moodWeeks + 2);
-          return ['一人の時間で、$nは気持ちを整えたようだ', 'Some time alone helps $n settle'];
-        }
-        return ['$nは静かに帰っていった', '$n heads home quietly'];
-      case AfterWord.encourage:
-        if (f.has(Trait.coachable) || f.trust >= 60) {
-          f.moodWeeks = (f.moodWeeks / 2).ceil();
-          f.trust = (f.trust + 3).clamp(0, 100);
-          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
-        }
-        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but it still stings'];
-      case AfterWord.humble:
-        // 気を引き締めさせる：自信家には効く。素直な子は少し萎縮する
-        if (f.has(Trait.cocky)) {
-          f.moodWeeks = math.max(f.moodWeeks, 0) + 2;
-          f.trust = (f.trust + 2).clamp(0, 100);
-          return ['$nは「浮かれてました」と頭をかいた', '$n scratches his head: "I got carried away"'];
-        }
-        f.motivation = (f.motivation + 3).clamp(0, 100);
-        f.trust = (f.trust - 1).clamp(0, 100);
-        return ['$nは少し表情を引き締めた', '$n tightens up a little'];
-      case AfterWord.goal:
-        // 次の目標を話す：やる気が上がる。負けず嫌いには特に
-        f.motivation = (f.motivation + (f.has(Trait.hatesLosing) ? 12 : 8)).clamp(0, 100);
-        f.trust = (f.trust + 1).clamp(0, 100);
-        return ['$nの目が輝いた。「次はもっと上を目指します」', '$n\'s eyes light up: "Next, I want to go higher"'];
-      case AfterWord.review:
-        // 敗因を一緒に振り返る：次の試合で同じ型の相手に少し強くなる。落ち込みは少し長引く
-        f.lessonStyle = f.lastOppStyle;
-        f.trust = (f.trust + 2).clamp(0, 100);
-        if (f.moodWeeks < 0) f.moodWeeks -= 1;
-        final st = f.lastOppStyle >= 0 ? Style.values[f.lastOppStyle] : null;
-        return ['二人で試合を見返した。${st == null ? '' : '${st.ja}への戦い方が見えてきた'}', 'You went over the tape together.${st == null ? '' : ' He understands the ${st.en.toLowerCase()} better now'}'];
-    }
-  }
-
   /// 張りがある選手を、今週は軽めにして休ませる
   void ease(Fighter f) {
     if (f.strained) f.easeWeeks = 1;
@@ -557,6 +508,7 @@ class Game {
   void _coachWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final t = trainerOf(f);
     if (!f.delegated || t == null || f.sidelined || f.resting) return;
+    coachVisits(f);
     final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
     final next = nextFixture(f);
     // 方針：試合が近ければバランス、ふだんは伸びしろの大きいまとまり
@@ -679,7 +631,7 @@ class Game {
     if (gentle) m[3] = Train.rest;
     if (f.fatigue > a) m[3] = Train.rest;
     if (f.fatigue > b) m[1] = Train.rest;
-    return [for (final t in m) t ?? Train.rest];
+    return arrangeWeek([for (final t in m) t ?? Train.rest], trainerOf(f));
   }
 
   /// 休養の1週：過ごし方の効き目。休養が明けるとき、短く・長くの効き目
@@ -756,7 +708,8 @@ class Game {
       return;
     }
     final care = trainerOf(f)?.spec == Spec.care;
-    if (f.fatigue > (care ? 48 : 55) && rng.chance(care ? 0.45 : 0.3)) {
+    final pushed = f.x.remove('sk') != null; // 重い日に練習させた
+    if (f.fatigue > (care ? 48 : 55) - (pushed ? 15 : 0) && rng.chance(care ? 0.45 : 0.3)) {
       final heavy = menu.where((t) => t != Train.rest).fold<Train?>(null, (a, t) => a == null || t.fatigue > a.fatigue ? t : a);
       final s = switch (heavy) {
         Train.spar => ['首の張り', 'a stiff neck'],
@@ -784,8 +737,8 @@ class Game {
   void _monthReport(void Function(String, String, {bool good, bool bad}) add) {
     for (final f in fighters) {
       final top = f.monthGain.entries.where((e) => e.value >= 0.05).toList()..sort((a, b) => b.value.compareTo(a.value));
-      final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${e.value.toStringAsFixed(1)}').join('・');
-      final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${e.value.toStringAsFixed(1)}').join(', ');
+      final ja = top.take(3).map((e) => '${e.key.label(f.stance)}+${(e.value * 5).toStringAsFixed(1)}').join('・');
+      final en = top.take(3).map((e) => '${e.key.label(f.stance)} +${(e.value * 5).toStringAsFixed(1)}').join(', ');
       final t = trainerOf(f);
       if (f.delegated && t != null) {
         final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
@@ -843,6 +796,9 @@ class Game {
     eventWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
+    bondWeek(add);
+    happenWeek(add);
+    twilightWeek(add);
     settleShows(add);
     legacyWeek(add);
 
@@ -872,7 +828,7 @@ class Game {
       }
       return false;
     });
-    if (rng.chance(0.10 + gym.reputation * 0.004) && prospects.length < 3) {
+    if (rng.chance(0.10 + gym.reputation * 0.004 + sisterBonus) && prospects.length < 3) {
       // 来た理由ごとに年ごろを決める（高校生は15〜18歳、会社員は22〜30歳など）
       const froms = [
         ['近所の高校の部活帰りの高校生', 'A local high-schooler', 15, 18],
@@ -881,7 +837,8 @@ class Game {
         ['アマチュアの大会で負けて悔しがっていた大学生', 'A college boxer who lost at an amateur tournament', 18, 22],
         ['テレビの試合を見て来た', 'Saw a fight on TV and walked in', 16, 24],
       ];
-      final fr = rng.pick(froms);
+      final sis = sisterGyms.isNotEmpty && rng.chance(sisterBonus / (0.10 + gym.reputation * 0.004 + sisterBonus)) ? rng.pick(sisterGyms).split('|') : null;
+      final fr = sis != null ? ['元選手の${sis[0]}のジムからの紹介', 'Sent over by ${sis.length > 1 ? sis[1] : sis[0]}\'s gym', 16, 22] : rng.pick(froms);
       final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
       final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);
@@ -910,6 +867,7 @@ class Game {
 
   void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final before = {for (final s in Stat.values) s: f.value(s)};
+    final beforeShown = {for (final s in Stat.values) s: f.shownStat(s)};
     final gain = <Stat, double>{};
     if (f.resting) {
       // 試合の後の休養：練習はせず、疲れが大きく抜ける
@@ -954,6 +912,10 @@ class Game {
     var mult = (f.moodWeeks > 0 ? 1.12 : f.moodWeeks < 0 ? 0.85 : 1.0) * (pushing ? 0.8 : 1.0) * f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
+    mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
+    mult *= coachMult(f); // 担当トレーナーの指導と、見ている人数
+    mult *= f.formMult; // その週の調子（追い込んだ週は1.3倍）
+    if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
     if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
@@ -978,13 +940,14 @@ class Game {
 
     void grow(Stat s, double w, double extra) {
       if (w < 0) {
-        f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, 20.0);
+        f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, math.max(20.0, f.ceil[s]!));
         return;
       }
       final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
       var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
-      if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
-      f.stats[s] = (f.stats[s]! + g).clamp(1.0, 20.0);
+      if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.a('coach') * 0.015;
+      if (s == Stat.read || s == Stat.heart) g *= 0.8; // 読みとハートは試合で多く伸びる
+      f.stats[s] = (f.stats[s]! + g).clamp(1.0, statMax);
       gain[s] = (gain[s] ?? 0) + g;
     }
 
@@ -1013,8 +976,27 @@ class Game {
       final week6 = easy ? const [Train.rest, Train.shadow, Train.rest, Train.mass, Train.rest, Train.rest] : f.menu;
       if (easy) f.easeWeeks--;
       _strainWeek(f, week6, add);
-      for (final t in week6) {
+      f.noteMenu();
+      // 調子：休ませた週は2日休み、追い込んだ週は疲れが多い
+      final rest2 = f.x['fr'] == 1;
+      if (f.x['fp'] == 1) f.fatigue = (f.fatigue + 12).clamp(0, 100);
+      final seen = <Train, int>{};
+      Train? prev;
+      var restLeft = rest2 ? 2 : 0;
+      var visitDays = visitOf(f) != null ? 3 : 0; // 出稽古の週は3日がスパー
+      for (final t0 in week6) {
+        var t = restLeft > 0 && t0 != Train.rest ? Train.rest : t0;
+        if (t != t0) restLeft--;
+        if (visitDays > 0 && t != Train.rest) {
+          t = Train.spar;
+          visitDays--;
+        }
+        final combo = comboOf(prev, t).$1;
+        final before = prev;
+        prev = t;
+        seen[t] = (seen[t] ?? 0) + 1;
         if (t == Train.rest) {
+          if (before == Train.road) f.fatigue = (f.fatigue - 6).clamp(0, 100); // 走り込みの翌日の休み
           f.fatigue = (f.fatigue + t.fatigue).clamp(0, 100);
           f.motivation = (f.motivation + 0.6).clamp(0, 100);
           continue;
@@ -1035,12 +1017,19 @@ class Game {
         } ||
             // 強化：担当トレーナーの得意なまとまりなら、さらに伸びる
             (t.isDrill && trainer != null && trainer.focus == t.drillStat!.group);
-        final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
+        final spar0 = t == Train.spar ? sparDay(f) : (1.0, 0.0, 1.0); // スパーの相手の強さ・仲
+        final spar = t == Train.spar ? ((visitSparMult(f) ?? spar0.$1) * partnerSparMult(f), spar0.$2, spar0.$3) : spar0; // 出稽古・練習相手
+        // 慣れ（同じ練習の何回目か）・マンネリ・前の日との相性
+        final habit = habitMult(f, seen[t]!) * f.monotony * (combo == 1 && t == Train.spar && before == Train.mitt ? 1.15 : 1.0);
+        final extra = habit * spar.$1 * eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
         t.effects.forEach((s, w) => grow(s, w, extra));
+        if (combo == 1 && before == Train.video && t == Train.spar) grow(Stat.read, 0.5, extra);
+        if (combo == 1 && before != null && before.isDrill) grow(before.drillStat!, 0.4, extra);
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
+        if (t == Train.tech && f.learning == null) drillTech(f, eff * (before == Train.shadow ? 1.2 : 1.0)); // 覚えた技を磨く
         if (t == Train.tech && f.learning != null) {
           final k = (f.learning!.styles.contains(f.style) ? 1.5 : 1.0) * (trainer != null && trainer.teaches.contains(f.learning) ? 1.5 : 1.0);
-          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.skill * 0.03) * eff * (0.7 + f.motivation / 200);
+          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.a('tech') * 0.03) * eff * (0.7 + f.motivation / 200) * (before == Train.shadow ? 1.2 : 1.0);
           if (f.techProgress >= 100) {
             final tech = f.learning!;
             f.techs.add(tech);
@@ -1062,7 +1051,7 @@ class Game {
           if (t == Train.shadow) pull += 0.8;
           f.styleProgress += pull * 2.0 * (aim == f.natStyle ? 1.6 : 1);
         }
-        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
+        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1) + spar.$2 + (combo == -1 ? 6 : 0)).clamp(0, 100);
         if (t == Train.spar) {
           f.wear = (f.wear + 0.04).clamp(0, 100);
           f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
@@ -1072,7 +1061,7 @@ class Game {
         final list = _injuries[t];
         final edge = f.strained ? 50.0 : 80.0;
         if (!f.injured && f.fatigue > edge && list != null) {
-          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 * spar.$3 * (combo == -1 ? 1.5 : 1) : 1) * (f.has(Trait.durable) ? 0.4 : 1);
           if (rng.chance(p)) {
             final inj = rng.pick(list);
             injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag ? Part.fist : t == Train.weights ? Part.back : null, add: add);
@@ -1093,16 +1082,20 @@ class Game {
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     _logGain(f, gain);
-    f.lastUp = [for (final s in Stat.values) if (f.value(s) > before[s]!) s];
-    f.stuckWeeks = f.lastUp.isEmpty ? f.stuckWeeks + 1 : 0;
-    f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
-    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    partnerWeek(f);
+    peakWeek(f, f.menu);
+    weekReviewOf(f, gain);
+    visitWeekEnd(f, add);
+    f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
+    f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
+    f.potSeen = (f.potSeen + 0.02 + (trainer?.a('eye') ?? 0) * 0.001).clamp(0, 1);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) * (f.trueReason == Reason.home ? 1.4 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
       if (f.value(s) > before[s]! && (up == null || (gain[s] ?? 0) > (gain[up] ?? 0))) up = s;
     }
-    if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.value(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.value(up)}.", good: true);
+    if (up != null) add('${f.shortName}の${up.label(f.stance)}が${f.shownStat(up)}に上がった。', "${f.shortName}'s ${up.label(f.stance)} rose to ${f.shownStat(up)}.", good: true);
   }
 
   /// 借金：お金が足りなければ借りてしのぐ。上限を超えると山場
@@ -1191,10 +1184,10 @@ class Game {
     final f = fighter(p.fighterId);
     if (f == null) return;
     f.fatigue = (f.fatigue + 15).clamp(0, 100);
-    final skill = trainerOf(f)?.skill ?? 6;
+    final skill = trainerOf(f)?.a('coach') ?? 6;
     if (rng.chance(0.5 + skill * 0.01)) {
       final s = p.stat;
-      f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, 20.0);
+      f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, math.max(20.0, f.ceil[s]!));
       f.stats[s] = (f.stats[s]! + 0.6).clamp(1.0, f.ceil[s]!);
       f.boostWeeks = 6;
       f.stuckWeeks = 0;
@@ -1230,13 +1223,19 @@ class Game {
       final d = 0.006 * (over + 1);
       for (final e in declineRate.entries) {
         if (e.value < 0 && f.age > 35) continue;
-        f.stats[e.key] = (f.stats[e.key]! - d * e.value).clamp(1.0, 20.0);
+        f.stats[e.key] = (f.stats[e.key]! - d * e.value).clamp(1.0, statMax);
       }
     }
   }
 
   /// 気持ちと、隠れていたことが分かる週ごとの動き
   void _mindWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    spiritWeek(f, add);
+    goalWeek(f, add);
+    livingWeek(f, add);
+    formWeek(f, add);
+    lifeBackfill(f);
+    lifeWeek(f);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;
@@ -1275,6 +1274,7 @@ class Game {
         'ma': matchAsks.map((x) => x.toJson()).toList(),
         'rk': {for (final e in rookie.entries) '${e.key}': e.value},
         'aq': {for (final e in aClass.entries) '${e.key}': e.value},
+        'x': x,
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -1304,6 +1304,7 @@ class Game {
       matchAsks: ((j['ma'] as List?) ?? []).map((x) => MatchAsk.fromJson((x as Map).cast<String, dynamic>())).toList(),
       rookie: {for (final e in ((j['rk'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
       aClass: {for (final e in ((j['aq'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
+      x: (j['x'] as Map?)?.cast<String, dynamic>(),
     );
   }
 }
