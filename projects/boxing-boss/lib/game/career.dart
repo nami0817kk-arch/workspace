@@ -14,6 +14,7 @@ import 'promo.dart';
 import 'events.dart';
 import 'rookie.dart';
 import 'scout.dart';
+import 'spirit.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -587,6 +588,12 @@ extension Career on Game {
       b.homeChamp = !o.away;
     }
     if (f.lessonStyle >= 0 && f.lessonStyle == opp.style.index) b.c[0].lesson = 0.025; // 振り返った型の相手
+    // 戦う理由の力を出す場面・家族が客席に来る
+    final (drive, familyWatch) = reasonDrive(f, o, coachAbsent: coachAbsent);
+    b.c[0].drive = drive;
+    b.familyWatch = familyWatch;
+    b.reasonIdx = f.hasReason ? f.reason.index : -1;
+    b.trueReasonIdx = f.trueReason.index;
     return b;
   }
 
@@ -702,6 +709,7 @@ extension Career on Game {
     _afterFight(f, o, b, res, r);
     rookieAfter(f, o, res);
     eventAfter(f, o, res);
+    reasonAfterFight(f, o, res);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);

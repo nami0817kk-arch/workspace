@@ -131,7 +131,15 @@ enum AfterWord {
   encourage('励ます', 'Encourage'),
   humble('気を引き締めさせる', 'Keep him humble'),
   goal('次の目標を話す', 'Talk about the next goal'),
-  review('敗因を一緒に振り返る', 'Go over what went wrong');
+  review('敗因を一緒に振り返る', 'Go over what went wrong'),
+  dinner('飯に連れて行く', 'Take him to dinner'),
+  family('家族の話をする', 'Talk about his family'),
+  rivalName('ライバルの名を出す', 'Bring up his rival'),
+  fans('ファンの声を伝える', "Pass on the fans' messages"),
+  film('一緒に映像を見る', 'Watch the tape together'),
+  oldStory('自分の昔話をする', 'Tell him your own story'),
+  dayOff('休みを与える', 'Give him time off'),
+  nextOpp('次の相手を見せる', 'Show him the next opponent');
 
   const AfterWord(this.ja, this.en);
   final String ja, en;
@@ -261,6 +269,7 @@ class Fighter {
     this.shotTier = -1,
     this.paceIdx = 1,
     List<String>? honors,
+    Map<String, dynamic>? x,
     this.lessonStyle = -1,
     this.mandMisses = 0,
     List<Map<Stat, double>>? gainLog,
@@ -281,7 +290,8 @@ class Fighter {
         lastUp = lastUp ?? [],
         gainLog = gainLog ?? [],
         monthGain = monthGain ?? {},
-        honors = honors ?? [];
+        honors = honors ?? [],
+        x = x ?? {};
 
   final int id;
   final PersonName name;
@@ -337,6 +347,7 @@ class Fighter {
   int shotDue; // 指名挑戦者：この週までに王座挑戦の話が来る（−1 なし・−2 断った）
   int shotTier; // 指名挑戦者になっている段（Tier の番号）
   int paceIdx; // 試合の間隔の方針（FightPace の番号。0 詰めて・1 ふつう・2 じっくり）
+  final Map<String, dynamic> x; // 選手の深み（戦う理由・目標・暮らし・素質・歩みなど）。中身は spirit.dart ほかの拡張が読み書きする
   final List<String> honors; // 勲章（新人王など。「日本語|English」）
   int lessonStyle; // 振り返った相手の型（次の試合で同じ型なら少し有利。−1 はなし）
   static const ownMenu = 1, ownTech = 2, ownAim = 8, ownCut = 16;
@@ -474,7 +485,7 @@ class Fighter {
         'pl': plan.name,
         'isv': injSevere ? 1 : 0, 'ipt': injPart?.index ?? -1, 'icr': injCare.name,
         'stJa': strainJa, 'stEn': strainEn, 'stw': strainWeeks, 'ease': easeWeeks,
-        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'fpc': paceIdx, 'hon': honors,
+        'dlg': delegated ? 1 : 0, 'own': ownBits, 'lcp': lastCamp, 'lmd': lastMandatory, 'mms': mandMisses, 'fans': fans, 'stk': streak, 'skk': seekKind, 'los': lastOppStyle, 'lsn': lessonStyle, 'sd': shotDue, 'st1': shotTier, 'fpc': paceIdx, 'hon': honors, 'x': x,
         'mood': moodWeeks, 'lres': lastResult, 'talk': talked ? 1 : 0, 'rch': restChoice, 'rway': restWay.name, 'perk': restPerks,
         'g4': [for (final w in gainLog) {for (final s in Stat.values) if (w[s] != null) s.name: w[s]}],
         'gm': {for (final s in Stat.values) if (monthGain[s] != null) s.name: monthGain[s]},
@@ -557,6 +568,7 @@ class Fighter {
       shotDue: j['sd'] ?? -1,
       shotTier: j['st1'] ?? -1,
       paceIdx: ((j['fpc'] ?? 1) as int).clamp(0, 2),
+      x: (j['x'] as Map?)?.cast<String, dynamic>(),
       honors: ((j['hon'] as List?) ?? []).cast<String>().toList(),
       lessonStyle: j['lsn'] ?? -1,
       lastResult: j['lres'] ?? 0,

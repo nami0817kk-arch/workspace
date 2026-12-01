@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/fighter.dart';
 import '../game/lang.dart';
+import '../game/spirit.dart';
 import 'controller.dart';
 import 'theme.dart';
 

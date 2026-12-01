@@ -9,6 +9,7 @@ import '../game/fighter.dart';
 import '../game/gym.dart';
 import '../game/world.dart';
 import '../game/game.dart';
+import '../game/spirit.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import '../game/rookie.dart';

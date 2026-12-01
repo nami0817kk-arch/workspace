@@ -16,6 +16,8 @@ import 'match_sheet.dart';
 import '../game/match.dart';
 import 'rest_box.dart';
 import 'theme.dart';
+import 'spirit_ui.dart';
+import '../game/spirit.dart';
 import 'fighter_strip.dart';
 import 'trip_sheet.dart';
 
@@ -66,6 +68,8 @@ class FighterScreen extends StatelessWidget {
                       _Condition(ctl: ctl, g: ctl.game, f: f),
                       if (f.resting || !f.talked || f.moodWeeks != 0)
                         Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: RestBox(ctl: ctl, f: f)),
+                      ReasonBox(f: f),
+                      MemoBox(f: f),
                       SectionTitle(tr('戦い方の型', 'Fighting style')),
                       _StyleBox(ctl: ctl, f: f),
                     ]),
@@ -165,7 +169,7 @@ class _Top extends StatelessWidget {
               Text('${tr('普段 ${f.walkKg.toStringAsFixed(1)}kg', 'Walks at ${f.walkKg.toStringAsFixed(1)} kg')}・${tr('伸びる時期 ${f.growthText}', 'Bloomer: ${f.growthText}')}', style: ts(12, c: C.sub)),
               Text(f.record, style: ts(13, w: FontWeight.w700)),
               const SizedBox(height: 6),
-              Text('「${f.styleLine}」', style: ts(13, c: C.gold, h: 1.4)),
+              Text('「${f.reason.line}」', style: ts(13, c: C.gold, h: 1.4)),
             ]),
           ),
           Column(children: [

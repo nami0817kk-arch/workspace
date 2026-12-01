@@ -113,7 +113,15 @@ enum Word {
   rest('休め、組みつけ', 'Tie him up', 'このラウンドは休め。組みついて足を戻せ', 'Take this round off. Tie him up, get your legs back'),
   chinUp('顔を上げろ', 'Chin up', '顔を上げろ。お前はまだ立ってる', 'Chin up. You are still standing'),
   finish('次で仕留めろ', 'Finish him', '次のラウンドで仕留めろ。相手は効いてる', 'Finish him this round. He is hurt'),
-  allIn('この3分に全部出せ', 'Leave it all out there', 'この3分に全部出せ。残すものは何もない', 'Leave it all in these three minutes');
+  allIn('この3分に全部出せ', 'Leave it all out there', 'この3分に全部出せ。残すものは何もない', 'Leave it all in these three minutes'),
+  // 戦う理由に合わせた言葉（その選手の理由が分かっている時だけ出る）
+  rFamily('家族が見てるぞ', 'Your family is watching', '家族が見てるぞ。楽させてやるんだろ', "Your family is watching. You said you'd take care of them"),
+  rProve('あいつらを黙らせろ', 'Shut them up', 'バカにした奴らを黙らせろ', 'Shut up everyone who laughed at you'),
+  rFather('親父さんに見せるんだろ', 'Show your father', '親父さんに見せるんだろ。ここで負けてどうする', 'You wanted to show your father. Not like this'),
+  rStrength('楽しめ。これが強いやつだ', 'Enjoy it', '楽しめ。これが強いやつだ。お前が望んだ相手だ', 'Enjoy it. This is the strong guy you wanted'),
+  rFame('満員の客が見てるぞ', 'The whole crowd is watching', '満員の客が見てるぞ。名前を刻め', 'The whole place is watching. Make them remember you'),
+  rHome('ジムのみんなが待ってる', 'The gym is waiting', 'ジムのみんなが待ってる。一緒に帰るぞ', 'Everyone at the gym is waiting. We go home together'),
+  rExpect('背負うな。自分のために打て', 'Fight for yourself', '何も背負うな。自分のために打て', 'Put it all down. Fight for yourself');
 
   const Word(this.ja, this.en, this.lineJa, this.lineEn);
   final String ja, en, lineJa, lineEn;
@@ -182,6 +190,7 @@ class Corner {
   bool restRound = false; // このラウンドは休む（手を出さず組みつく）
   double lesson = 0; // 前の試合で同じ型の相手を振り返った（当たりの上乗せ）
   double poise = 0; // 王者の貫禄（防衛を重ねるほど落ち着いて当てる）
+  double drive = 0; // 戦う理由の力を出す場面（当たりの上乗せ）
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
@@ -244,6 +253,7 @@ class Bout {
   final bool missedWeight; // 自分が計量に失敗した（相手は当日楽）
   final bool away; // 敵地（ジャッジが相手寄り）
   bool homeChamp = false; // 国内での防衛戦（ジャッジが少し王者寄り）
+  bool familyWatch = false; // 家族が客席に来ている（戦う理由が家族・亡き父）
   int round = 1, moment = 0;
   int shoutsLeft = 3;
   BoutResult? result;
@@ -363,8 +373,16 @@ class Bout {
         : d < -1
             ? [Word.comeback, Word.scold, Word.calm]
             : [Word.encourage, Word.scold, Word.calm]);
-    return out.toSet().take(3).toList();
+    final picked = out.toSet().take(3).toList();
+    // 戦う理由の言葉（理由が分かっていれば4つ目に）
+    final rw = reasonWord;
+    if (rw != null) picked.add(rw);
+    return picked;
   }
+
+  /// 表向きの戦う理由に合わせた言葉（自分の選手の理由の番号は reasonIdx。−1 は分からない）
+  int reasonIdx = -1, trueReasonIdx = -1;
+  Word? get reasonWord => reasonIdx < 0 || reasonIdx > 6 ? null : const [Word.rFamily, Word.rProve, Word.rFather, Word.rStrength, Word.rFame, Word.rHome, Word.rExpect][reasonIdx];
 
   /// 合間：作戦・狙い・手当てを決めて次のラウンドへ
   void setCorner(GamePlan p, List<Care> care, {Word? word}) {
@@ -420,7 +438,14 @@ class Bout {
       case Word.allIn:
         effect = 0.7 + (f.has(Trait.hatesLosing) ? 0.3 : 0) - (f.has(Trait.bigStageNerves) ? 0.4 : 0);
         me.st = math.min(100, me.st + 10);
+      case Word.rFamily || Word.rProve || Word.rFather || Word.rStrength || Word.rFame || Word.rHome || Word.rExpect:
+        // 本当の理由に届けば大きく効く。表向きだけの理由なら少し
+        final i = const [Word.rFamily, Word.rProve, Word.rFather, Word.rStrength, Word.rFame, Word.rHome, Word.rExpect].indexOf(w);
+        effect = i == trueReasonIdx ? 0.95 : 0.35;
+        me.st = math.min(100, me.st + 5);
     }
+    // 言葉の届き方には揺れがある（同じ言葉でも、効く日と効かない日がある）
+    effect += rng.gauss() * 0.3;
     effect = (effect * k).clamp(-1.0, 1.2);
     final n = _n(0);
     if (effect >= 0.45) {
@@ -711,7 +736,7 @@ class Bout {
     if (D.shout == Shout.guard) p -= 0.15;
     if (D.koRound) p += 0.03; // 倒しに行くと隙ができる
     if (D.steady && !D.koRound) p -= 0.01;
-    p += A.lesson + A.poise;
+    p += A.lesson + A.poise + A.drive;
     p -= D.poise * 0.5;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
@@ -1122,6 +1147,7 @@ class Bout {
   /// タイトル戦の入場とリングアナのコール。ふつうの試合は短く
   void _intro() {
     final a = _n(0), b = _n(1);
+    if (familyWatch) _say('客席には$aの家族の姿がある', "$a's family is in the crowd tonight", kind: CallKind.crowd);
     if (big) {
       _say('リングアナ「青コーナー、$b！」', 'Ring announcer: "In the blue corner, $b!"', kind: CallKind.ring);
       _crowd('相手の応援団から声が上がる', 'His supporters make some noise');

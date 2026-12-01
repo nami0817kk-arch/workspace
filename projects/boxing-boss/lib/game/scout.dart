@@ -8,6 +8,7 @@ import 'lang.dart';
 import 'legacy.dart';
 import 'persona.dart';
 import 'rng.dart';
+import 'spirit.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -459,6 +460,7 @@ extension ScoutWork on Game {
     for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == '${f.name.givenEn} ${f.name.familyEn}')) {
       m.signed = true;
     }
+    giveReason(f, rng, place: c.place);
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
       final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;
@@ -574,6 +576,7 @@ extension ScoutWork on Game {
       d = math.max(0, d - 0.5);
       sc.discontent[f.id] = d;
       if (sc.leaves.any((l) => l.fighterId == f.id)) continue;
+      if (f.trueReason == Reason.home) continue; // ジムが居場所の子は、移籍を言い出さない
       if (d >= 70) {
         sc.leaves.add(Leave(f.id, false, 1000000, week + 2));
         add('${f.shortName}が「ジムを移りたい」と言い出した', '${f.shortName} says he wants to leave the gym', bad: true);

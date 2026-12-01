@@ -12,6 +12,7 @@ import 'match.dart';
 import 'promo.dart';
 import 'events.dart';
 import 'rookie.dart';
+import 'spirit.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -80,13 +81,14 @@ class WeekReport {
 class Game {
   Game({required this.seed, required this.rng, required this.gym, required this.fighters, this.week = 0, this.nextId = 1, List<Prospect>? prospects, List<Note>? log,
       Map<int, ClassWorld>? world, List<Offer>? offers, List<Offer>? fixtures, List<FightRec>? history, List<HallEntry>? hall, this.lastScout = -99,
-      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, Map<int, int>? aClass, LegacyState? legacy})
+      this.mode = StartMode.inherit, this.bg = Background.exTrainer, this.boss = '', List<Proposal>? proposals, ScoutState? scoutState, List<Show>? shows, List<MatchAsk>? matchAsks, Map<int, int>? rookie, Map<int, int>? aClass, Map<String, dynamic>? x, LegacyState? legacy})
       : proposals = proposals ?? [],
         legacy = legacy ?? LegacyState(guide: -1),
         shows = shows ?? [],
         matchAsks = matchAsks ?? [],
         rookie = rookie ?? {},
         aClass = aClass ?? {},
+        x = x ?? {},
         scoutState = scoutState ?? ScoutState(),
         prospects = prospects ?? [],
         log = log ?? [],
@@ -122,6 +124,7 @@ class Game {
   final List<MatchAsk> matchAsks; // 自分から申し込んで返事待ちの試合
   final Map<int, (int, List<MatchOption>)> matchCache = {}; // 相手の候補（同じ週の間は同じ顔ぶれ。保存しない）
   final Map<int, int> rookie; // 新人王戦で勝ち残っている選手（選手の番号→次に戦う回 0〜4）
+  final Map<String, dynamic> x; // ジム全体の深み（選手どうしの仲・出来事など）。中身は拡張が読み書きする
   final Map<int, int> aClass; // A級トーナメントで勝ち残っている選手（選手の番号→次に戦う回 0〜2）
   final LegacyState legacy; // 一代記・宿敵の因縁・最初の導き
 
@@ -240,6 +243,7 @@ class Game {
       vet.growthSeen = true;
       for (final f in [hope, mid, vet]) {
         g.assignFace(f);
+        giveReason(f, g.rng);
         g.fighters.add(f);
       }
       trainers.first.fighters.addAll([hope.id, mid.id, vet.id]);
@@ -354,6 +358,7 @@ class Game {
   void acceptProspect(Prospect p) {
     if (slotsFull || !prospects.contains(p)) return;
     prospects.remove(p);
+    giveReason(p.fighter, rng, from: p.fromJa);
     fighters.add(p.fighter);
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
     assignMentors();
@@ -451,86 +456,6 @@ class Game {
   }
 
   /// 試合の後に選べる一言（勝ち・負け・引き分けで変わる）
-  List<AfterWord> afterWordsFor(Fighter f) => f.lastResult == 1
-      ? [AfterWord.praise, AfterWord.humble, AfterWord.goal]
-      : f.lastResult == -1
-          ? [AfterWord.encourage, AfterWord.scold, AfterWord.leave, AfterWord.review]
-          : [AfterWord.encourage, AfterWord.humble, AfterWord.review];
-
-  /// 試合の後の一言：性格・信頼・勝ち負けで効き目が変わる。返すのは選手の様子（日本語・英語）
-  List<String> afterWord(Fighter f, AfterWord w) {
-    if (f.talked) return ['', ''];
-    f.talked = true;
-    final n = f.shortName;
-    final lost = f.lastResult == -1;
-    switch (w) {
-      case AfterWord.praise:
-        if (lost && (f.has(Trait.coachable) || f.trust >= 60)) {
-          f.moodWeeks = (f.moodWeeks / 2).ceil();
-          f.trust = (f.trust + 3).clamp(0, 100);
-          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
-        }
-        if (!lost) {
-          f.moodWeeks += 1;
-          f.trust = (f.trust + 2).clamp(0, 100);
-          return ['$nはうれしそうに笑った', '$n grins'];
-        }
-        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but the loss still stings'];
-      case AfterWord.scold:
-        if (lost && (f.has(Trait.hatesLosing) || (f.has(Trait.cocky) && f.trust >= 50))) {
-          f.moodWeeks = 0;
-          f.boostWeeks = math.max(f.boostWeeks, 4);
-          return ['$nの目に火がついた。「次は勝ちます」', 'Something lights up in $n\'s eyes. "I\'ll win the next one"'];
-        }
-        if (f.has(Trait.bigStageNerves) || f.has(Trait.moody) || f.trust < 40) {
-          f.moodWeeks = math.min(f.moodWeeks, 0) - 2;
-          f.trust = (f.trust - 3).clamp(0, 100);
-          return ['$nはうつむいて、黙り込んでしまった', '$n hangs his head and goes quiet'];
-        }
-        if (!lost && f.has(Trait.cocky)) {
-          f.moodWeeks += 1;
-          return ['$nは気を引き締めた', '$n takes it to heart and stays humble'];
-        }
-        f.trust = (f.trust - 1).clamp(0, 100);
-        return ['$nは「はい」とだけ答えた', '$n just says "Yes, boss"'];
-      case AfterWord.leave:
-        if (lost && f.has(Trait.moody)) {
-          f.moodWeeks = math.min(0, f.moodWeeks + 2);
-          return ['一人の時間で、$nは気持ちを整えたようだ', 'Some time alone helps $n settle'];
-        }
-        return ['$nは静かに帰っていった', '$n heads home quietly'];
-      case AfterWord.encourage:
-        if (f.has(Trait.coachable) || f.trust >= 60) {
-          f.moodWeeks = (f.moodWeeks / 2).ceil();
-          f.trust = (f.trust + 3).clamp(0, 100);
-          return ['$nは黙ってうなずいた。少し前を向いた', '$n nods quietly. He is looking forward again'];
-        }
-        return ['$nは聞いていたが、まだ悔しさが残っている', '$n listens, but it still stings'];
-      case AfterWord.humble:
-        // 気を引き締めさせる：自信家には効く。素直な子は少し萎縮する
-        if (f.has(Trait.cocky)) {
-          f.moodWeeks = math.max(f.moodWeeks, 0) + 2;
-          f.trust = (f.trust + 2).clamp(0, 100);
-          return ['$nは「浮かれてました」と頭をかいた', '$n scratches his head: "I got carried away"'];
-        }
-        f.motivation = (f.motivation + 3).clamp(0, 100);
-        f.trust = (f.trust - 1).clamp(0, 100);
-        return ['$nは少し表情を引き締めた', '$n tightens up a little'];
-      case AfterWord.goal:
-        // 次の目標を話す：やる気が上がる。負けず嫌いには特に
-        f.motivation = (f.motivation + (f.has(Trait.hatesLosing) ? 12 : 8)).clamp(0, 100);
-        f.trust = (f.trust + 1).clamp(0, 100);
-        return ['$nの目が輝いた。「次はもっと上を目指します」', '$n\'s eyes light up: "Next, I want to go higher"'];
-      case AfterWord.review:
-        // 敗因を一緒に振り返る：次の試合で同じ型の相手に少し強くなる。落ち込みは少し長引く
-        f.lessonStyle = f.lastOppStyle;
-        f.trust = (f.trust + 2).clamp(0, 100);
-        if (f.moodWeeks < 0) f.moodWeeks -= 1;
-        final st = f.lastOppStyle >= 0 ? Style.values[f.lastOppStyle] : null;
-        return ['二人で試合を見返した。${st == null ? '' : '${st.ja}への戦い方が見えてきた'}', 'You went over the tape together.${st == null ? '' : ' He understands the ${st.en.toLowerCase()} better now'}'];
-    }
-  }
-
   /// 張りがある選手を、今週は軽めにして休ませる
   void ease(Fighter f) {
     if (f.strained) f.easeWeeks = 1;
@@ -1097,7 +1022,7 @@ class Game {
     f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
     f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
-    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
+    f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) * (f.trueReason == Reason.home ? 1.4 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
     for (final s in Stat.values) {
@@ -1238,6 +1163,7 @@ class Game {
 
   /// 気持ちと、隠れていたことが分かる週ごとの動き
   void _mindWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    spiritWeek(f, add);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;
@@ -1276,6 +1202,7 @@ class Game {
         'ma': matchAsks.map((x) => x.toJson()).toList(),
         'rk': {for (final e in rookie.entries) '${e.key}': e.value},
         'aq': {for (final e in aClass.entries) '${e.key}': e.value},
+        'x': x,
       };
 
   factory Game.fromJson(Map<String, dynamic> j) {
@@ -1305,6 +1232,7 @@ class Game {
       matchAsks: ((j['ma'] as List?) ?? []).map((x) => MatchAsk.fromJson((x as Map).cast<String, dynamic>())).toList(),
       rookie: {for (final e in ((j['rk'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
       aClass: {for (final e in ((j['aq'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
+      x: (j['x'] as Map?)?.cast<String, dynamic>(),
     );
   }
 }

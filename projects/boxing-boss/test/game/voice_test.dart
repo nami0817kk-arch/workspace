@@ -2,6 +2,7 @@ import 'package:boxing_boss/game/bout.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/game.dart';
 import 'package:boxing_boss/game/rng.dart';
+import 'package:boxing_boss/game/spirit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -42,12 +43,15 @@ void main() {
     final g = Game.newGame(4);
     final f = g.fighters.first;
     f.lastResult = 1;
-    expect(g.afterWordsFor(f), [AfterWord.praise, AfterWord.humble, AfterWord.goal]);
+    expect(g.afterWordsFor(f), hasLength(8));
+    expect(g.afterWordsFor(f), containsAll([AfterWord.praise, AfterWord.dinner, AfterWord.film]));
     f.lastResult = -1;
-    f.talked = false;
     f.lastOppStyle = 2;
-    expect(g.afterWordsFor(f), contains(AfterWord.review));
-    g.afterWord(f, AfterWord.review);
+    expect(g.afterWordsFor(f), containsAll([AfterWord.review, AfterWord.oldStory, AfterWord.nextOpp]));
+    for (var i = 0; i < 20 && f.lessonStyle != 2; i++) {
+      f.talked = false;
+      g.afterWord(f, AfterWord.review);
+    }
     expect(f.lessonStyle, 2);
   });
 }
