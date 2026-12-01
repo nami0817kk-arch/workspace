@@ -18,6 +18,7 @@ import 'living.dart';
 import 'bonds.dart';
 import 'happen.dart';
 import 'twilight.dart';
+import 'life.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -250,6 +251,7 @@ class Game {
       for (final f in [hope, mid, vet]) {
         g.assignFace(f);
         giveReason(f, g.rng);
+        g.lifeJoin(f, '先代の会長の頃から', "from the old boss's day");
         g.fighters.add(f);
       }
       trainers.first.fighters.addAll([hope.id, mid.id, vet.id]);
@@ -374,6 +376,7 @@ class Game {
     giveReason(p.fighter, rng, from: p.fromJa);
     giveLiving(p.fighter, from: p.fromJa);
     p.fighter.x['jw'] = week;
+    lifeJoin(p.fighter, p.fromJa, p.fromEn);
     fighters.add(p.fighter);
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
     assignMentors();
@@ -421,6 +424,7 @@ class Game {
       case InjuryCare.hospital:
         f.injuryWeeks = math.max(1, (f.injuryWeeks * 0.6).ceil());
       case InjuryCare.surgery:
+        lifeLog(f, '${f.injuryJa}の手術を受けた', 'Had surgery for ${f.injuryEn}', big: true);
         f.injuryWeeks = (f.injuryWeeks * 1.15).ceil();
         f.injSevere = false; // 傷みが残らない
         if (f.injPart != null) f.parts[f.injPart!] = math.max(0, f.parts[f.injPart!]! - 10);
@@ -1188,6 +1192,8 @@ class Game {
     spiritWeek(f, add);
     goalWeek(f, add);
     livingWeek(f, add);
+    lifeBackfill(f);
+    lifeWeek(f);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;

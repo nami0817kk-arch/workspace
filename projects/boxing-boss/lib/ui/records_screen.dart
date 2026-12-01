@@ -10,6 +10,7 @@ import '../game/world.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'opp_sheet.dart';
+import 'life_tab.dart';
 import 'theme.dart';
 
 /// 記録：階級ごとのランキングと王者・殿堂・宿敵
@@ -80,6 +81,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
         Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Text(tr('王座を取った選手、15勝以上した選手が引退すると入る。', 'Champions and 15-win fighters enter when they retire.'), style: ts(12, c: C.sub))),
       for (final h in g.hall)
         ListTile(
+          onTap: () => showHallLife(context, widget.ctl, h),
+          trailing: const Icon(Icons.chevron_right, color: C.faint),
           leading: Face(seed: h.face, art: h.face, size: 40),
           title: Text(h.name, style: ts(14, w: FontWeight.w700)),
           subtitle: Text('${weightClasses[h.cls].label}・${h.record}${h.belts.isEmpty ? '' : '・${h.belts.map((b) => Belt.fromKey(b).label).join('・')}${tr('王座', ' titles')}'}', style: ts(12, c: C.sub)),

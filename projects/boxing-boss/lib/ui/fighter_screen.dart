@@ -18,6 +18,7 @@ import 'rest_box.dart';
 import 'theme.dart';
 import '../game/twilight.dart';
 import 'spirit_ui.dart';
+import 'life_tab.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
 import 'trip_sheet.dart';
@@ -44,7 +45,7 @@ class FighterScreen extends StatelessWidget {
           final trainer = ctl.game.trainerOf(f);
           ListView tab(List<Widget> c) => ListView(padding: const EdgeInsets.only(bottom: 32), children: c);
           return DefaultTabController(
-            length: 4,
+            length: 5,
             child: Scaffold(
               appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
               body: Column(children: [
@@ -59,7 +60,7 @@ class FighterScreen extends StatelessWidget {
                   unselectedLabelColor: C.sub,
                   indicatorColor: C.red,
                   dividerColor: C.line,
-                  tabs: [Tab(text: tr('様子', 'Status')), Tab(text: tr('能力', 'Ratings')), Tab(text: tr('練習', 'Training')), Tab(text: tr('扱い', 'Manage'))],
+                  tabs: [Tab(text: tr('様子', 'Status')), Tab(text: tr('能力', 'Ratings')), Tab(text: tr('練習', 'Training')), Tab(text: tr('扱い', 'Manage')), Tab(text: tr('歩み', 'Story'))],
                 ),
                 Expanded(
                   child: TabBarView(children: [
@@ -152,6 +153,8 @@ class FighterScreen extends StatelessWidget {
                       SectionTitle(tr('ジムでの扱い', 'Management')),
                       _Manage(ctl: ctl, f: f),
                     ]),
+                    // 歩み：年表・名場面・戦績表
+                    LifeTab(ctl: ctl, f: f),
                   ]),
                 ),
               ]),

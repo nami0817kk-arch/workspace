@@ -19,6 +19,7 @@ import 'goals.dart';
 import 'bonds.dart';
 import 'ringsense.dart';
 import 'twilight.dart';
+import 'life.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -725,6 +726,7 @@ extension Career on Game {
         RingSeen(tookPower: b.c[1].power, downs: b.c[0].downs, won: res == 1, ko: r.method == Method.ko || r.method == Method.tko, rounds: b.round, cut: b.c[0].punchCuts + b.c[0].buttCuts, lowHp: b.c[0].minHp < 50, big: o.title != null || o.event != 0, landedMore: b.c[0].landed > b.c[1].landed),
         (ja, en, {bool good = false, bool bad = false}) => note(ja, en, good: good, bad: bad));
     f.x.remove('sps');
+    lifeAfterFight(f, o, res, b, r);
     farewellAfter(f, o, res);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
@@ -928,6 +930,7 @@ extension Career on Game {
       }
     }
     note('${f.shortName}は${weightClasses[cls].ja}へ移った', '${f.shortName} moved to ${weightClasses[cls].en}');
+    lifeLog(f, '${weightClasses[cls].ja}へ階級を変えた', 'Moved to ${weightClasses[cls].en}');
     return true;
   }
 
