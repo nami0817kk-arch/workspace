@@ -1,0 +1,276 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも長宗我部信親が戸次川で死ななかったら、長宗我部家はどうなった？（scripts/chosokabe-if-story.yaml）。chiso/storymain.py が読む。
+# 12-02 作成（12/5 12:00 公開予定）。honnouji_if_main_look.yaml を写した。
+# 絵の方針：新しい Gemini の絵（12-02、/u/1）は C01〜C17 と T01（サムネ用）：
+#   C01=信親（想像図・冬の川原で大長刀）C02=元親（想像図・広間に座る）C03=冬の大野川を渡り始める軍勢 C04=堤の陰の伏兵が襲う C05=夕暮れの川原で槍に囲まれる若武者（後ろ姿）
+#   C06=陣幕の内で言い争う3人の武将 C07=板にはさまれた刃こぼれの太刀と灯 C08=冬の川べりの一筋の煙と僧・武士の後ろ姿 C09=海に面した浦戸の城 C10=広間の評議で反対する若い武将
+#   C11=秋の山の陣から戦の煙を見下ろす若い大名（盛親の想像図）C12=海辺の城門に集まる一領具足 C13=京の町家で手習いを教える剃髪の元武士 C14=初夏の川の堤に伏せる槍の兵
+#   C15=夜明けの鴨川の河原 C16=苔むした五輪塔と椿 C17=終了画面の夕暮れの浜
+#   足りない所は本能寺の回の絵（H03〜H26・G05。もとは前の回の Gemini の絵）を out/story/chosokabe-if/main/ に写して使う（out/ は git に入らない）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（信親 C01・C05、元親 C02、盛親 C11）だけ。討死・切腹・処刑・火葬の場面そのものは描かない。
+script: scripts/chosokabe-if-story.yaml
+out: chosokabe_if_story_main
+art_dir: out/story/chosokabe-if/ph
+main_art_dir: out/story/chosokabe-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 長宗我部家の運命は、どこで変わったのか, now: 天正14年12月,
+      dates: {7: null, 8: 慶長5年, 9: 慶長20年5月, 10: null}}
+  1: {label: 第1章 信の字をもらった跡継ぎは、どんな若者だったのか, now: 天正6年,
+      dates: {15: null, 16: 天正6年12月, 19: null, 26: 天正13年, 27: 天正14年}}
+  2: {label: 第2章 戸次川を、渡ると決めたのは誰か, now: 天正14年12月,
+      dates: {50: 天正15年1月, 51: 天正15年, 53: null, 54: 天正15年}}
+  3: {label: 第3章 分岐1 跡継ぎは、なぜ四男だったのか, now: 天正15年,
+      dates: {58: 天正16年9月, 63: 天正16年, 66: null, 75: 慶長4年, 76: 慶長5年}}
+  4: {label: 第4章 分岐2 関ヶ原で、長宗我部はなぜ動かなかったのか, now: null,
+      dates: {80: 慶長4年5月, 82: 慶長5年5月, 84: 慶長5年9月, 87: null, 92: 慶長5年, 93: null}}
+  5: {label: 第5章 分岐3 土佐は、なぜ取り上げられたのか, now: 慶長5年9月,
+      dates: {100: 慶長5年10月, 101: null, 107: 慶長5年12月, 108: null, 113: 慶長5年, 114: 慶長19年}}
+  6: {label: 第6章 浪人になった盛親は、どこで最期を迎えたのか, now: 慶長5年,
+      dates: {116: 慶長15年2月, 117: null, 118: 慶長19年, 119: 慶長20年5月, 127: null, 128: 慶長20年5月, 129: null}}
+  7: {label: まとめ もしも信親が戸次川で死ななかったら, now: null, dates: {}}
+
+references:
+  - "高島正重『元親記』（寛永8年1631。『南路志』巻46 所引、NDL デジタル）"
+  - "吉田孝世『土佐物語』（宝永5年1708。国史叢書）・『四国軍記』・『十河物語』（群書類従 巻395）・〔仙石家譜〕（『大日本史料』第12編之14 所収）"
+  - "林原美術館・岡山県立博物館「林原美術館所蔵の古文書研究における新知見について」（2014年6月、石谷家文書）"
+  - "東京大学史料編纂所『史料綜覧』巻13・高知県『長宗我部時代年表』（1914）・寺石正路『長宗我部盛親』（1925）・福本日南『大阪城の七将星』（1921）"
+  - "『津藩史稿』第六巻（三重県立図書館の翻刻）"
+  - "平井上総「戦国大名長宗我部氏の研究」学位論文要旨（北海道大学、2007）・津野倫明 学位論文要旨（1997）"
+  - "渡邊大門「もし生きていれば歴史は変わった？ 若くして散った“戦国武将”３人の悲劇とは？」Yahoo!ニュース エキスパート（2026）"
+  - "長宗我部友親「『真田丸』の大坂の陣から400年――長宗我部盛親は「暗君」だったのか」本の話（文藝春秋）"
+  - "大分市・高知市・高知県・京都市（京都観光Navi 駒札）・文化遺産オンライン"
+  - "日本大百科全書・世界大百科事典・日本人名大辞典・日本国語大辞典・百科事典マイペディア・山川日本史小辞典（コトバンク）"
+no_tag_from: 134
+
+ai:
+  C01: {scene: 信親（想像図）。冬の川原に大長刀を持って立つ背の高い若武者, pan: v, crops: {wide: [1.12, 0.5, 0.5], right: [1.25, 0.6, 0.4], left: [1.2, 0.35, 0.5]}}
+  C02: {scene: 元親（想像図）。薄暗い広間に一人座る大名, pan: h, crops: {wide: [1.12, 0.5, 0.5], right: [1.22, 0.66, 0.5], left: [1.18, 0.4, 0.5]}}
+  C03: {scene: 冬の大野川を浅瀬で渡り始める軍勢の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  C04: {scene: 川を渡った軍勢に堤の陰の伏兵が襲いかかる, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.5]}}
+  C05: {scene: 夕暮れの冬の川原で槍に囲まれる若武者の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.55], right: [1.18, 0.6, 0.5]}}
+  C06: {scene: 陣幕の内で地図を前に言い争う3人の武将, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.35, 0.5], right: [1.2, 0.65, 0.5]}}
+  C07: {scene: 灯のもと、板にはさまれた刃こぼれだらけの太刀, pan: h, crops: {wide: [1.12, 0.5, 0.55], left: [1.2, 0.38, 0.6], right: [1.2, 0.6, 0.6]}}
+  C08: {scene: 冬の川べりの一筋の煙と、僧と武士の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.5]}}
+  C09: {scene: 海に面した丘の上の浦戸の城と入り江（想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5], right: [1.18, 0.62, 0.45]}}
+  C10: {scene: 城の広間の評議で、身を乗り出して反対する若い武将, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.35, 0.6], right: [1.18, 0.62, 0.5]}}
+  C11: {scene: 秋の山の陣から戦の煙を見下ろす若い大名（盛親の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.35, 0.45], right: [1.2, 0.62, 0.5]}}
+  C12: {scene: 海辺の城門の前に集まる一領具足, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.55]}}
+  C13: {scene: 京の町家で子どもに手習いを教える剃髪の元武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.38, 0.55], right: [1.2, 0.6, 0.45]}}
+  C14: {scene: 初夏の川の堤に伏せる槍の兵と、迫る軍勢, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.6], right: [1.18, 0.62, 0.45]}}
+  C15: {scene: 夜明けの鴨川の河原（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.55]}}
+  C16: {scene: 苔むした五輪塔と椿の墓所（人物なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  C17: {scene: 終了画面用。夕暮れの土佐の浜（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+  G05: {scene: 夜明け前の京、寺の門から急いで出る武者たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], right: [1.18, 0.62, 0.5]}}
+  H03: {scene: 巻紙を開く手元と灯, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.55]}}
+  H04: {scene: 机の上の文書と硯（読めない筆の跡）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H08: {scene: 街道を急ぐ使者, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  H09: {scene: 雨の境内の五輪塔の列（文字なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5]}}
+  H11: {scene: 陣幕の内の床几と灯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5]}}
+  H12: {scene: 山の斜面に連なる陣幕と無地の旗, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}}
+  H13: {scene: 丘の上の夜の城と、門を出る数騎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5]}}
+  H17: {scene: 街道を行く輿と護衛（後ろ姿）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5]}}
+  H19: {scene: 京の御殿の遠景と町屋の屋根, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}}
+  H24: {scene: 灯のもとの文机と開いた書状, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5]}}
+  H25: {scene: 誰もいない広間とろうそく, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5]}}
+  H26: {scene: 霧の朝の松並木の街道（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5]}}
+
+credits:
+  paintings/hidenaga_chosokabe_yoshiiku.jpg: 落合芳幾《太平記英勇伝 長曽我部元親》1867年（後世の想像図）
+  paintings/sanada_chosokabe_morichika_portrait.jpg: 鈴木松年《長宗我部盛親像》（後世の想像図）
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/hideyoshi_portrait_osaka_city_1600.jpg: 《豊臣秀吉像》1600年（大阪市立美術館蔵）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+  paintings/ieyasu_ii_naomasa_portrait.jpg: 《井伊直政像》（彦根城博物館蔵）
+  paintings/hidenaga_shikoku_seito_toyonobu.jpg: 歌川豊宣《新撰太閤記》四国征伐（後世の想像図）
+  paintings/ryoma_tosa_kuniezu_1837.jpg: 《土佐国絵図》（1837年）
+  paintings/kanbei_bungo_kuniezu.jpg: 《慶長国絵図 豊後国》1605年ごろ（臼杵市歴史資料館蔵）
+  paintings/sekigahara_screen_gifu.jpg: 《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）
+  paintings/sanada_osaka_summer_screen_cropped.jpg: 《大坂夏の陣図屏風》黒田家本の部分（17世紀）
+
+shots:
+  # 序章（0〜13）
+  - 0 ai:C03 wide
+  - 1 ai:C01 wide
+  - 2 ai:C05 wide
+  - 3 ai:C06 wide
+  - 4 ai:C01 right
+  - 5 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 6 ai:C04 wide
+  - 7 ai:C10 wide
+  - 8 ai:C11 wide
+  - 9 ai:C15 wide
+  - 10 ai:C08 wide
+  - 11 ai:C02 wide
+  - 12 ai:C01 left
+  - 13 ai:H24 wide
+  # 第1章（14〜28）
+  - 14 frame:paintings/hidenaga_chosokabe_yoshiiku.jpg
+  - 15 ai:H03 wide
+  - 16 ai:H24 left
+  - 17 ai:H04 wide
+  - 18 ai:C01 right
+  - 19 ai:H19 wide
+  - 20 ai:H25 wide
+  - 21 ai:C07 wide
+  - 22 ai:H03 left
+  - 23 ai:C01 wide
+  - 24 ai:C01 left
+  - 25 ai:C02 right
+  - 26 frame:paintings/hidenaga_shikoku_seito_toyonobu.jpg
+  - 27 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 28 ai:C03 wide
+  # 第2章（29〜55）
+  - 29 part:paintings/kanbei_bungo_kuniezu.jpg
+  - 30 ai:C03 right
+  - 31 ai:H24 wide
+  - 32 ai:C06 wide
+  - 33 ai:C06 right
+  - 34 ai:C06 left
+  - 35 ai:H11 wide
+  - 36 ai:H04 wide
+  - 37 ai:C04 wide
+  - 38 ai:C05 wide
+  - 39 ai:C04 right
+  - 40 ai:C02 wide
+  - 41 ai:H12 wide
+  - 42 ai:H09 wide
+  - 43 ai:C16 wide
+  - 44 ai:H08 wide
+  - 45 ai:H11 wide
+  - 46 ai:C08 wide
+  - 47 ai:C07 left
+  - 48 ai:C07 wide
+  - 49 ai:C02 right
+  - 50 ai:H03 wide
+  - 51 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 52 ai:H24 right
+  - 53 ai:C16 wide
+  - 54 ai:C02 wide
+  - 55 ai:H25 wide
+  # 第3章（56〜76）
+  - 56 ai:C02 right
+  - 57 frame:paintings/hidenaga_chosokabe_yoshiiku.jpg
+  - 58 ai:C10 wide
+  - 59 ai:H25 left
+  - 60 ai:C10 left
+  - 61 ai:C16 wide
+  - 62 ai:H09 wide
+  - 63 ai:H25 wide
+  - 64 ai:C02 wide
+  - 65 frame:paintings/sanada_chosokabe_morichika_portrait.jpg
+  - 66 ai:H04 wide
+  - 67 ai:C01 wide
+  - 68 ai:C01 right
+  - 69 ai:C10 right
+  - 70 ai:H12 wide
+  - 71 ai:H24 wide
+  - 72 ai:H03 wide
+  - 73 ai:C10 wide
+  - 74 ai:H25 wide
+  - 75 ai:C02 right
+  - 76 ai:C11 wide
+  # 第4章（77〜94）
+  - 77 ai:C02 wide
+  - 78 ai:H04 left
+  - 79 ai:H24 wide
+  - 80 ai:H19 wide
+  - 81 frame:paintings/sanada_chosokabe_morichika_portrait.jpg
+  - 82 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 83 ai:H19 left
+  - 84 part:paintings/sekigahara_screen_gifu.jpg
+  - 85 ai:C11 wide
+  - 86 ai:C11 right
+  - 87 ai:C01 wide
+  - 88 ai:C01 left
+  - 89 ai:C05 wide
+  - 90 ai:H12 wide
+  - 91 ai:H11 wide
+  - 92 ai:H17 wide
+  - 93 ai:C09 wide
+  - 94 ai:H26 wide
+  # 第5章（95〜114）
+  - 95 frame:paintings/ieyasu_ii_naomasa_portrait.jpg
+  - 96 ai:H25 wide
+  - 97 ai:H04 wide
+  - 98 ai:H24 left
+  - 99 ai:H03 wide
+  - 100 ai:C09 left
+  - 101 ai:C09 wide
+  - 102 ai:H19 wide
+  - 103 ai:H24 wide
+  - 104 ai:C12 wide
+  - 105 ai:C12 right
+  - 106 ai:C16 wide
+  - 107 ai:C09 right
+  - 108 ai:C01 right
+  - 109 ai:C10 wide
+  - 110 ai:H11 wide
+  - 111 ai:C12 left
+  - 112 ai:H25 wide
+  - 113 ai:H26 wide
+  - 114 ai:H13 wide
+  # 第6章（115〜133）
+  - 115 ai:C13 wide
+  - 116 ai:H19 wide
+  - 117 ai:C13 right
+  - 118 ai:H17 wide
+  - 119 ai:C14 wide
+  - 120 ai:C14 left
+  - 121 part:paintings/sanada_osaka_summer_screen_cropped.jpg
+  - 122 ai:C14 right
+  - 123 ai:H26 wide
+  - 124 ai:H08 wide
+  - 125 ai:C15 wide
+  - 126 ai:H09 wide
+  - 127 ai:C16 wide
+  - 128 ai:H25 wide
+  - 129 ai:H17 wide
+  - 130 ai:H04 wide
+  - 131 ai:C12 wide
+  - 132 ai:C03 wide
+  - 133 ai:C08 wide
+  # まとめ（134〜140）
+  - 134 ai:C01 wide
+  - 135 ai:H12 wide
+  - 136 ai:C09 wide
+  - 137 ai:C05 wide
+  - 138 ai:C07 wide
+  - 139 ai:C01 right
+  - 140 ai:C17 left
+  - end ai:C17 wide
+figures: []
+
+focus: {}
+
+fx:
+  C04: {smoke: {region: [0.3, 0.25, 0.85, 0.55]}}
+  C08: {smoke: {region: [0.55, 0.15, 0.75, 0.55]}}
+  C07: {lamp: {region: [0.0, 0.45, 0.15, 0.7]}}
+  C14: {smoke: {region: [0.3, 0.2, 0.9, 0.5]}}
+  H03: {lamp: {region: [0.05, 0.2, 0.15, 0.5]}}
+  H26: {mist: {region: [0, 0.4, 1, 0.9], alpha: 0.10, speed: 5}}
+  C15: {mist: {region: [0, 0.45, 1, 0.85], alpha: 0.10, speed: 5}}
+
+paint_fx: {}
+
+parts:
+  - {type: names, from: 11, to: 12, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[長宗我部信親, 戸次川で討たれた嫡男, ai:C01, [0.6, 0.32]],
+             [長宗我部元親, 土佐の大名、信親の父, paintings/hidenaga_chosokabe_yoshiiku.jpg, [0.5, 0.35]],
+             [長宗我部盛親, 跡を継いだ四男, paintings/sanada_chosokabe_morichika_portrait.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 33, to: 33, label: 史料, text: あの大軍に、わずかの人数にての合戦は無用, source: 『元親記』（寛永8年1631。『南路志』所引。読み下し）}
+  - {type: quote, from: 38, to: 38, label: 史料, text: 四尺三寸の大長刀をもって／向かう者を八人なぎふせらるる, source: 『元親記』（『南路志』所引。読み下し）}
+  - {type: quote, from: 60, to: 60, label: 史料, text: 同姓を娶らず…いわんや伯父と姪とをや, source: 『土佐物語』巻16 世継評議の事（宝永5年1708。読み下し）}
+  - {type: quote, from: 116, to: 116, label: 史料, text: 長曾我部入道幽夢、始めて入来, source: 『慶長日件録』慶長15年2月2日条（福本日南『大阪城の七将星』所引）}
+  - {type: quote, from: 120, to: 120, label: 史料, text: 令を待たずして起つ者は斬る, source: 『津藩史稿』第六巻 八尾の血戦（読み下し）}
+  - {type: quote, from: 137, to: 137, label: 要点, text: 跡継ぎ争いは起きにくい／関ヶ原と改易は分からない, source: この動画のもしもの整理（推論）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）冬の川}
+  - {line: 11, note: 序章 覚えてほしい名前}
+  - {line: 34, note: 第2章 渡ると言い出した人（くい違い）}
+  - {line: 38, note: 第2章 元親記の引用札}
+  - {line: 74, note: 第3章 もしもの表}
+  - {line: 103, note: 第5章 改易の理由（くい違い）}
+  - {end: true, note: 終了画面の空き}

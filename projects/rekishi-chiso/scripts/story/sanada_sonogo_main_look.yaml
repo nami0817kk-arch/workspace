@@ -1,0 +1,238 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：真田家はその後どうなった？（scripts/sanada-sonogo-story.yaml）。chiso/storymain.py が読む。
+# 12-02 作成（12/5 19:00 公開予定）。toyotomi_sonogo_main_look.yaml を写した。台本には手を入れない（承認のあと）。
+# 絵の方針：AI 絵（Gemini、12-02。out/story/sanada/main/A01〜A22）＋前の回の AI 絵の写し（R〜、2週間以上前の回から）。
+#   討死・自害・処刑・はりつけは描かない。家紋（六文銭）・字は描かない（A01・A09・A14 は紋を消した）。
+script: scripts/sanada-sonogo-story.yaml
+out: sanada_sonogo_story_main
+art_dir: out/story/sanada/main
+main_art_dir: out/story/sanada/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 真田の名はどう残ったのか, now: null, dates: {}}
+  1: {label: 第1章 勝った兄は何を手にした？, now: 1600年, dates: {15: null, 21: 1611年6月, 25: null}}
+  2: {label: 第2章 幸村の娘はなぜ敵の妻に？, now: 1615年5月, dates: {30: 1615年6月, 31: null, 32: 1615年5月, 37: 1615年5月6日, 38: 1615年7月, 39: null, 40: 1620年, 41: 1615年}}
+  3: {label: 第3章 幸村の息子はなぜ片倉と名乗った？, now: 1615年, dates: {46: 1619年, 47: null, 48: 1640年, 52: 1670年, 53: null, 54: 1942年, 55: 1673年, 57: 1712年, 58: null}}
+  4: {label: 第4章 幸村の娘たちはどこへ行った？, now: 1681年, dates: {62: null, 65: 1615年, 66: 1626年, 67: 1635年, 68: 1615年, 71: 1620年}}
+  5: {label: 第5章 兄はなぜ「何もいらない」と書いた？, now: 1620年2月, dates: {77: 1622年, 80: 1622年10月, 84: null, 87: 1622年}}
+  6: {label: 第6章 93歳の兄は最後に何を収めた？, now: 寛永11年, dates: {91: 1638年, 92: 1639年, 93: null, 95: 1656年, 96: 1657年, 97: 1658年2月, 102: 1658年10月, 104: 1660年, 105: 1727年, 106: null}}
+  7: {label: 第7章 沼田の真田家はなぜ消えた？, now: 1681年11月, dates: {110: null, 112: 1688年, 113: null, 114: 1703年, 115: null}}
+  8: {label: 第8章 松代の真田家は何を守った？, now: null, dates: {122: 1833年, 124: null, 127: 1841年, 128: 1869年, 129: 1868年, 130: 1871年, 131: 1884年, 132: null}}
+  9: {label: 第9章 真田家はいま何を残した？, now: 1951年, dates: {137: null, 138: 1966年, 139: 1864年, 140: 1868年, 141: 2017年, 142: null}}
+  10: {label: まとめ 真田の名はどう残ったのか, now: null, dates: {}}
+no_tag_from: 148
+
+references:
+  - "上田市立博物館『真田氏史料集』（1987）・黒田基樹「真田信之」講演録（福井県文書館研究紀要15、2018）・『長野市誌』"
+  - "丸島和洋「大坂夏の陣と「乱取り」―真田信繁娘阿梅の行方―」（国文研ニューズ44、2016）・蔵王町教育委員会「仙台真田氏」と特別展資料（2017）"
+  - "群馬県「人物解説（真田氏）」（2026）・真田宝物館・国文学研究資料館（松代真田家文書）・長野市・上田市・文化庁・観光庁の多言語解説"
+
+credits: {}
+ai:
+  A01: {scene: 落城の煙を遠くに、武士たちに囲まれて陣へ向かう娘（後ろ姿）, pan: h, crops: &c {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A02: {scene: 奥州の城下はずれの農家、枝を握る幼い男の子と見守る年配の女性, pan: h, crops: *c}
+  A03: {scene: 旅籠の座敷で行灯の下、手紙を書く50代後半の大名（横顔）, pan: h, crops: *c}
+  A04: {scene: 夜の陣屋、篝火の明かりで向き合う父と兄弟, pan: h, crops: *c}
+  A05: {scene: 堀を埋められ石垣を崩された城跡と人夫たち, pan: h, crops: *c}
+  A06: {scene: 紀伊の山あいの質素な庵と杉の山（朝霧）, pan: h, crops: *c}
+  A07: {scene: 粗末な庵で書状を読む60代の流人の武将（横顔）, pan: h, crops: *c}
+  A08: {scene: 江戸初めの宿場町の通りと駕籠, pan: h, crops: *c}
+  A09: {scene: 奥州の城の御殿、婚礼の座敷（白無垢の娘の後ろ姿と武将の横顔）, pan: h, crops: *c}
+  A10: {scene: 江戸初めの白石の城と城下の遠景, pan: h, crops: *c}
+  A11: {scene: 寺の墓所の風化した小さな石の観音像, pan: v, crops: *c}
+  A12: {scene: 京都の城の御殿の奥、金の襖の廊下を歩く奥女中（後ろ姿）, pan: h, crops: *c}
+  A13: {scene: 信濃の松代の城と城下、背後の山並み, pan: h, crops: *c}
+  A14: {scene: 隠居所の座敷、白髪の老いた大名と赤子を抱く乳母・平伏する家臣, pan: h, crops: *c}
+  A15: {scene: 蔵の中の黒漆の長持と灯を持って守る2人の藩士, pan: h, crops: *c}
+  A16: {scene: 江戸の隅田川に架かる大きな木の橋と舟, pan: h, crops: *c}
+  A17: {scene: 上州の台地の城が足場を組まれて取り壊される, pan: h, crops: *c}
+  A18: {scene: 幕末の藩邸の書院、西洋の電気の器械と蘭書と地球儀, pan: h, crops: *c}
+  A19: {scene: 資料館の書庫に並ぶ古文書の箱, pan: h, crops: *c}
+  A20: {scene: 庭園の池と江戸末期の御殿（今の静かな昼）, pan: h, crops: *c}
+  A21: {scene: 杉木立の寺の彩色された小さな霊屋, pan: v, crops: *c}
+  A22: {scene: 幕末、東北の山あいで大砲を据える藩兵（遠景）, pan: h, crops: *c}
+  RH04: {scene: 霧の朝の関ヶ原の谷を高い所から見る（hideaki H04 の写し）, pan: h, crops: *c}
+  RS01: {scene: 炎と煙に包まれた大坂城の遠景（senhime S01 の写し）, pan: h, crops: *c}
+  RY13: {scene: 夕方、煙の上がる大坂城の天守（yodo Y13 の写し）, pan: h, crops: *c}
+  RF07: {scene: 秋の山道を進む行列（fukushima F07 の写し）, pan: h, crops: *c}
+  RF16: {scene: 古い寺の墓所の大きな五輪塔（fukushima F16 の写し）, pan: v, crops: *c}
+  RF19: {scene: 家老たちが書状を読む（fukushima F19 の写し）, pan: h, crops: *c}
+  RK09: {scene: 文机の上の書状と行灯（kazumasa K09 の写し）, pan: h, crops: *c}
+  RI20: {scene: 寺の墓所の苔むした石の墓と灯籠（ii I20 の写し）, pan: h, crops: *c}
+  REND: {scene: 終了画面。夕暮れの信濃の山（右半分に余白。fukushima FEND の写し）, pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:A01 wide
+- 1 ai:A02 wide
+- 2 ai:A03 wide
+- 3 ai:RH04 wide
+- 4 ai:A09 wide
+- 5 ai:A13 wide
+- 6 ai:A14 wide
+- 7 ai:A05 wide
+- 8 ai:A15 wide
+- 9 ai:A19 wide
+- 10 ai:A11 wide
+- 11 ai:A04 wide
+- 12 ai:A05 left
+- 13 ai:A04 wide
+- 14 ai:A06 wide
+- 15 ai:A05 right
+- 16 ai:A05 wide
+- 17 ai:A05 left
+- 18 ai:A07 wide
+- 19 ai:A07 right
+- 20 ai:RK09 wide
+- 21 ai:A06 left
+- 22 ai:RF19 wide
+- 23 ai:RF19 left
+- 24 ai:A06 right
+- 25 ai:RS01 wide
+- 26 ai:RS01 left
+- 27 ai:RS01 right
+- 28 ai:RY13 wide
+- 29 ai:A01 left
+- 30 ai:RK09 left
+- 31 ai:RK09 right
+- 32 ai:A01 wide
+- 33 ai:RK09 wide
+- 34 ai:A09 left
+- 35 ai:RF19 right
+- 36 ai:A10 wide
+- 37 ai:A01 right
+- 38 ai:A08 wide
+- 39 ai:A01 wide
+- 40 ai:A09 wide
+- 41 ai:A08 left
+- 42 ai:A02 left
+- 43 ai:A02 wide
+- 44 ai:A10 wide
+- 45 ai:A10 left
+- 46 ai:A08 right
+- 47 ai:A02 right
+- 48 ai:A10 right
+- 49 ai:A10 wide
+- 50 ai:RF19 wide
+- 51 ai:RF19 right
+- 52 ai:RI20 wide
+- 53 ai:RI20 left
+- 54 ai:RI20 right
+- 55 ai:A13 wide
+- 56 ai:A13 left
+- 57 ai:A10 wide
+- 58 ai:A09 right
+- 59 ai:A10 left
+- 60 ai:A11 wide
+- 61 ai:A11 left
+- 62 ai:A09 left
+- 63 ai:RF16 wide
+- 64 ai:RF16 left
+- 65 ai:A12 wide
+- 66 ai:A12 right
+- 67 ai:A21 wide
+- 68 ai:RK09 wide
+- 69 ai:RK09 left
+- 70 ai:RK09 right
+- 71 ai:A03 wide
+- 72 ai:A08 wide
+- 73 ai:A08 left
+- 74 ai:A08 right
+- 75 ai:RI20 wide
+- 76 ai:A21 left
+- 77 ai:RF07 wide
+- 78 ai:A13 wide
+- 79 ai:A13 right
+- 80 ai:A03 wide
+- 81 ai:A13 left
+- 82 ai:A03 left
+- 83 ai:A03 right
+- 84 ai:A03 wide
+- 85 ai:RF07 left
+- 86 ai:A13 wide
+- 87 ai:RF07 right
+- 88 ai:A14 left
+- 89 ai:A14 wide
+- 90 ai:RF19 left
+- 91 ai:RI20 right
+- 92 ai:A13 wide
+- 93 ai:RK09 wide
+- 94 ai:RK09 left
+- 95 ai:A14 left
+- 96 ai:A03 right
+- 97 ai:A14 right
+- 98 ai:A14 wide
+- 99 ai:A04 right
+- 100 ai:A14 wide
+- 101 ai:A13 left
+- 102 ai:A14 left
+- 103 ai:RF16 wide
+- 104 ai:A21 wide
+- 105 ai:A13 right
+- 106 ai:A17 left
+- 107 ai:A17 wide
+- 108 ai:A17 wide
+- 109 ai:A16 wide
+- 110 ai:A16 left
+- 111 ai:A16 right
+- 112 ai:A08 right
+- 113 ai:A17 right
+- 114 ai:A17 left
+- 115 ai:A13 wide
+- 116 ai:A15 wide
+- 117 ai:A15 left
+- 118 ai:A15 wide
+- 119 ai:A15 right
+- 120 ai:A15 left
+- 121 ai:A04 wide
+- 122 ai:RF19 wide
+- 123 ai:RF19 right
+- 124 ai:RF07 wide
+- 125 ai:A21 wide
+- 126 ai:A18 left
+- 127 ai:A18 wide
+- 128 ai:RK09 right
+- 129 ai:A22 wide
+- 130 ai:A13 wide
+- 131 ai:A20 wide
+- 132 ai:A19 left
+- 133 ai:A19 wide
+- 134 ai:A19 wide
+- 135 ai:A19 right
+- 136 ai:A19 left
+- 137 ai:A19 wide
+- 138 ai:A20 left
+- 139 ai:A20 wide
+- 140 ai:A22 wide
+- 141 ai:A10 wide
+- 142 ai:A04 wide
+- 143 ai:A01 wide
+- 144 ai:A03 wide
+- 145 ai:A14 wide
+- 146 ai:A17 wide
+- 147 ai:A02 wide
+- 148 ai:A13 wide
+- 149 ai:A13 left
+- end ai:REND wide
+focus: {}
+fx:
+  A03: {lamp: {region: [0.2, 0.25, 0.45, 0.6]}}
+  A04: {fire: {region: [0.0, 0.1, 0.12, 0.6]}}
+  A15: {lamp: {region: [0.15, 0.2, 0.85, 0.75]}}
+  RS01: {fire: {region: [0.2, 0.1, 0.8, 0.6]}}
+figures: []
+parts:
+- {type: quote, from: 23, to: 23, label: 要点, text: 昌幸は「公儀御憚りの仁」／幕府の許しを得てから弔うべき, source: 本多正信の返書（慶長16年6月13日付。上田市立博物館の翻刻）}
+- {type: quote, from: 34, to: 34, label: 史料, text: 片倉小十郎乱取ニいたし／妻ニ仕候由, source: 『白川家留書』（丸島和洋 2016 の引用）}
+- {type: quote, from: 83, to: 83, label: 史料, text: 我等事もはや老後に及び…／子孫の為に候条、松城へ, source: 元和8年10月13日付 信之の書状の尚々書き（上田市立博物館の翻刻）}
+- {type: quote, from: 148, to: 148, label: 要点, text: 兄の家は土地と文書を／弟の子らは名を隠して血を, source: この動画のまとめ}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 13, note: 1600年の関係図}
+- {line: 37, note: 阿梅の食い違い}
+- {line: 56, note: 2人の孫}
+- {line: 79, note: 石高の食い違い}
+- {line: 83, note: 尚々書き}
+- {line: 100, note: 跡目の関係図}
+- {line: 123, note: 長持の食い違い}
+- {line: 136, note: 文書の点数}
+- {end: true, note: 終了画面}

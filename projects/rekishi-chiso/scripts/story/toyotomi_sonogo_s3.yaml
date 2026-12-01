@@ -1,0 +1,161 @@
+# 物語完結型ショート 豊臣家はその後どうなった s3（2026-12-02）。本編 scripts/toyotomi-sonogo-story.yaml（12/4 19:00 公開予定、https://youtu.be/mgyLzK2YUpo）から。12/5 15:30 に予約。
+# 形式は ryoma_ansatsu_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 豊臣家_facts_20261127.yaml）だけ。
+# 絵：本編の AI 絵（out/story/toyotomi/main/ の T）の切り出しだけ。新しい絵は作らない。
+# 切り口：秀頼の娘（天秀尼）は7歳で尼になり、27年後に父のための雲板を鋳造した（本編 第4章、toyotomi-21・23・24・25・26・27・28・31）。
+# 既出と重ねない：senhime のショート（1634年の東慶寺の建て直し・天樹院が施主）・hideyori-if（助命の条件・縁切寺）には触れない。縁切寺は語らない。
+#   コックスの日記は yodo_s4・senhime_s1 でも使ったが、そこは淀殿の最期・坂崎出羽守の話で、天秀尼を見た一文は使っていない。
+# hook＝秀頼の娘は尼寺で何を残したか（答えはこのショートの中：1642年、父の菩提を弔う雲板を鋳造した）。
+# tease＝天秀尼のあと、東慶寺を継いだのはどの家の娘か（答えは本編 第4章：足利の流れをくむ喜連川家の娘。toyotomi-30）。
+# 数え直し：慶長14年＝1609、1615年 数え7、寛永19年＝1642（1615→1642＝27年、数え34）、正保2年＝1645（1642→1645＝3年後、数え37）。季節は言わない。
+#   生年は1608年とする論文もある（本編は「とされる」）→ここも「とされる」。
+# 理解テスト：①豊臣秀頼の娘（のちの天秀尼）の話 ②1615年に大坂城が落ち、7歳で鎌倉の東慶寺に入った。1642年、父のために雲板を鋳造した
+#   ③家康の命で尼となり、のちに20世の住職となって、父・秀頼の菩提を弔うために雲板を作った ④1645年、37歳で子を持たずに亡くなった
+title: "天秀尼｜秀頼の娘が尼寺で残した物"
+yt_title: "豊臣秀頼の娘・天秀尼は、鎌倉の尼寺で何を残したのか　落城から27年後、父のための雲板"
+description: |-
+  豊臣秀頼の娘は、慶長14年、1609年の生まれとされます。1615年に大坂城が落ちたとき、数えで7歳でした。
+  東慶寺の年表と寺の過去帳によると、その年、家康の命で、鎌倉の東慶寺に入り、尼となります。翌1616年、イギリス商館長のリチャード・コックスは、鎌倉を通ったとき、日記の余白に、秀頼様の小さな娘が、命を助けるためだけに尼にされて、この寺にいる、と書き留めました。
+  法名は天秀法泰。のちに東慶寺の20世の住職となった天秀尼は、寛永19年、1642年、父・秀頼の菩提を弔うために、雲板を鋳造しました。雲板は、寺で合図に打つ青銅の板です。落城から27年、天秀尼は34歳でした。その3年後の1645年、天秀尼は37歳で亡くなります。子はいませんでした。
+  本編では、秀頼の息子・国松の最期から、九州の大名家に伝わる「一子相伝」まで、豊臣家が本当に絶えたのかを、記録で確かめています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#天秀尼"
+- "#豊臣秀頼"
+- "#東慶寺"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。人物の姿も、特定の人を写したものではありません。創作の台詞は入れていません。"
+art_dir: out/story/toyotomi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: toyotomi_sonogo_story_s3
+header:
+  tag: "天秀尼（豊臣秀頼の娘）"
+  title: "秀頼の娘は、尼寺で《何を》残した？"
+now:
+- {at: "1609年", text: "1609年　生まれる", point: 0}
+- {at: "1615年", text: "1615年　東慶寺", point: 1}
+- {at: "翌1616年", text: "1616年　コックス", point: 1}
+- {at: "1642年", text: "1642年　雲板", point: 2}
+- {at: "1645年", text: "1645年　37歳", point: 3}
+timeline:
+- {label: "1609"}
+- {label: "1615"}
+- {label: "1642"}
+- {label: "1645"}
+cards:
+  - type: year
+    from: 1642年
+    until: 落城から
+    big: 1642年
+    sub: 父・秀頼のための雲板
+    text_y: 0.70
+shots:
+  T14_1:
+    kind: "ai"
+    file: "toyotomi/main/T14.jpg"
+    focus: [0.75, 0.5]
+    move: "in"
+    must: "T14"
+  T12_2:
+    kind: "ai"
+    file: "toyotomi/main/T12.jpg"
+    focus: [0.4, 0.6]
+    move: "left"
+    must: "T12"
+  T03_3:
+    kind: "ai"
+    file: "toyotomi/main/T03.jpg"
+    focus: [0.55, 0.4]
+    move: "in"
+    must: "T03"
+  T13_4:
+    kind: "ai"
+    file: "toyotomi/main/T13.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "T13"
+  T12_5:
+    kind: "ai"
+    file: "toyotomi/main/T12.jpg"
+    focus: [0.45, 0.5]
+    move: "right"
+    must: "T12"
+  T14_6:
+    kind: "ai"
+    file: "toyotomi/main/T14.jpg"
+    focus: [0.35, 0.35]
+    move: "left"
+    must: "T14"
+  T14_7:
+    kind: "ai"
+    file: "toyotomi/main/T14.jpg"
+    focus: [0.7, 0.55]
+    move: "in"
+    must: "T14"
+  T15_8:
+    kind: "ai"
+    file: "toyotomi/main/T15.jpg"
+    focus: [0.55, 0.5]
+    move: "in"
+    must: "T15"
+  T03_9:
+    kind: "ai"
+    file: "toyotomi/main/T03.jpg"
+    focus: [0.45, 0.6]
+    move: "left"
+    must: "T03"
+lines:
+  # fact: toyotomi-23, toyotomi-25, toyotomi-27
+- 語り: "秀頼の娘は、7歳で尼になり、鎌倉の尼寺で、父のための、ある物を残した。"
+  shot: T14_1
+  tone: 強調
+  pause: 0.12
+  # fact: toyotomi-21, toyotomi-23
+- 語り: "娘は、1609年の生まれとされ、1615年に大坂城が落ちたとき、数えで7歳。"
+  shot: T12_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-25
+- 語り: "寺の記録によると、その年、家康の命で、鎌倉の東慶寺に入り、尼となった。"
+  shot: T03_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-24
+- 語り: "翌1616年、イギリス商館長の、コックスは、日記の余白に書いた。秀頼様の小さな娘が、命を助けるためだけに、尼にされて、この寺にいる。"
+  shot: T13_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-26
+- 語り: "法名は、天秀法泰。のちに、東慶寺の20世の住職となる。"
+  shot: T12_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-27
+- 語り: "1642年。天秀尼は、父、秀頼の菩提を弔うために、雲板を鋳造した。雲板とは、寺で合図に打つ、青銅の板だ。"
+  shot: T14_6
+  tone: 強調
+  pause: 0.12
+  # fact: toyotomi-27
+- 語り: "落城から、27年。天秀尼は、34歳になっていた。"
+  shot: T14_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-28, toyotomi-31
+- 語り: "その3年後の1645年、天秀尼は、37歳で亡くなる。子は、いなかった。"
+  shot: T15_8
+  tone: 重い
+  pause: 0.12
+  # tease：答えは本編 第4章（toyotomi-30 足利の流れをくむ喜連川家の娘）
+- 語り: "では、そのあと、東慶寺を継いだのは、どの家の娘だったのか。"
+  shot: T03_9
+  tone: 疑問
+  pause: 0.15
