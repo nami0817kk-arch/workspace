@@ -8,6 +8,7 @@ import 'controller.dart';
 import 'records_screen.dart';
 import 'sound.dart';
 import 'theme.dart';
+import 'booking_ui.dart';
 import '../game/coaching.dart';
 import '../game/stats.dart';
 
@@ -106,6 +107,8 @@ class GymScreen extends StatelessWidget {
               ),
       SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text(tr('${gym.trainers.length}/${g.coachCap}人（1人が見るのは3人まで）', '${gym.trainers.length}/${g.coachCap} (3 fighters each)'), style: ts(12, c: C.faint))),
       for (final t in gym.trainers) _TrainerRow(ctl: ctl, t: t),
+      SectionTitle(tr('プロモーター', 'Promoters'), trailing: Text(tr('付き合いが深いほど良い話', 'Closer ties, better offers'), style: ts(12, c: C.faint))),
+      PromoterBox(ctl: ctl),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
         child: OutlinedButton(

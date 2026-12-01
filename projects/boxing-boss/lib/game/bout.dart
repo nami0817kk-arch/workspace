@@ -377,6 +377,8 @@ class Bout {
   int towelSide = -1; // タオルを投げた側
   String oppChangeJa = '', oppChangeEn = ''; // 相手が変えた作戦（合間に知らせる）
   bool oppChangeSeen = false; // トレーナーが気づいた
+  bool neutralJudges = false; // 交渉で中立の国のジャッジ
+  int hype = 0; // 前評判
   BoutResult? result;
   final List<Call> calls = [];
   final Set<Weak> found = {}; // 見抜いた相手の弱み
@@ -1552,7 +1554,7 @@ class Bout {
     final pts = <List<int>>[];
     for (var j = 0; j < 3; j++) {
       final je = panel.length == 3 ? panel[j].eye : null;
-      final s0 = base0 + _judgeLean(0, je) + rng.gauss() * 0.6 + (homeChamp ? 0.4 : 0), s1 = base1 + _judgeLean(1, je) + rng.gauss() * 0.6 + (away ? 0.45 : 0);
+      final s0 = base0 + _judgeLean(0, je) + rng.gauss() * 0.6 + (homeChamp ? 0.4 : 0), s1 = base1 + _judgeLean(1, je) + rng.gauss() * 0.6 + (away && !neutralJudges ? 0.45 : 0);
       var p0 = 10, p1 = 10;
       if ((s0 - s1).abs() > 0.6) {
         if (s0 > s1) {
@@ -1759,6 +1761,7 @@ class Bout {
   /// タイトル戦の入場とリングアナのコール。ふつうの試合は短く
   void _intro() {
     final a = _n(0), b = _n(1);
+    if (hype >= 60) _say('計量でにらみ合った二人。前評判は最高潮だ', 'They stared each other down at the weigh-in. The buzz is enormous', kind: CallKind.crowd);
     if (peak >= 85) _say('$aは最高の仕上がりでリングに上がった', "$a looks in perfect shape tonight", kind: CallKind.pundit);
     if (peak >= 0 && peak < 60) _say('$aは、どこか体が重そうに見える', "$a doesn't look quite himself", kind: CallKind.pundit);
     if (familyWatch) _say('客席には$aの家族の姿がある', "$a's family is in the crowd tonight", kind: CallKind.crowd);

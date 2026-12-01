@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:boxing_boss/game/bout.dart';
 import 'package:boxing_boss/game/career.dart';
 import 'package:boxing_boss/game/game.dart';
+import 'package:boxing_boss/game/matchmaking.dart';
 import 'package:boxing_boss/game/promo.dart';
 import 'package:boxing_boss/game/rng.dart';
 import 'package:boxing_boss/game/world.dart';
@@ -70,11 +71,17 @@ void main() {
       final opp = Npc.make(Rng(seed), 999, f.cls, 'jp', f.overall);
       final o = Offer(fighterId: f.id, opp: opp, rounds: 6, purse: 100000, week: g.week + 5, expires: g.week + 1, fromJa: '', fromEn: '', weak: Weak.body);
       g.offers.add(o);
-      if (g.negotiate(o, const Ask(morePurse: true, rematch: true))) {
+      final r = g.haggle(o, const Ask(morePurse: true, rematch: true));
+      if (r == 1) {
         passed++;
         expect(o.purse, 125000);
         expect(o.rematch, isTrue);
         expect(g.negotiate(o, const Ask(later: true)), isFalse); // 2度目はない
+      } else if (r == 2) {
+        // 逆提案：報酬+10%だけなら受ける
+        g.takeCounter(o);
+        expect(o.purse, 110000);
+        expect(g.offers, contains(o));
       } else {
         walked++;
         expect(g.offers, isNot(contains(o)));
