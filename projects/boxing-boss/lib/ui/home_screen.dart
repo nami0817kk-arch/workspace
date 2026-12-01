@@ -15,6 +15,8 @@ import 'fights_screen.dart';
 import 'injury_sheet.dart';
 import 'theme.dart';
 import 'happen_card.dart';
+import 'booking_ui.dart';
+import '../game/matchmaking.dart';
 import 'spirit_ui.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
@@ -40,6 +42,7 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(tr('急ぎの用事はありません。練習を続けて次の週へ。', 'Nothing urgent. Keep training and move on.'), style: ts(13, c: C.sub)),
             ),
+          for (final d in g.decisions) DecisionCard(ctl: ctl, d: d),
           for (final t in todos) _TodoCard(ctl: ctl, todo: t, goTab: goTab),
           SectionTitle(tr('次の試合', 'Next fight')),
           _NextFight(ctl: ctl, goTab: goTab),
@@ -269,9 +272,9 @@ class _TodoCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: FilledButton(
-                    onPressed: g.slotsFull ? null : () => ctl.acceptProspect(p),
+                    onPressed: !g.canTake(p.fighter) ? null : () => ctl.acceptProspect(p),
                     style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
-                    child: Text(g.slotsFull ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
+                    child: Text(!g.canTake(p.fighter) ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: 8),

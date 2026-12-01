@@ -12,6 +12,7 @@ import 'face.dart';
 import 'opp_sheet.dart';
 import 'life_tab.dart';
 import 'theme.dart';
+import 'legacy_ui.dart';
 
 /// 記録：階級ごとのランキングと王者・殿堂・宿敵
 class RecordsScreen extends StatefulWidget {
@@ -105,14 +106,9 @@ class _RecordsScreenState extends State<RecordsScreen> {
           ),
       ],
       SectionTitle(tr('宿敵のジム', 'Rival gyms')),
-      for (final r in rivals)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${r.name}（${r.tier.label}）', style: ts(14, w: FontWeight.w700)),
-            Text(tr('会長 ${r.bossJa}：${r.manJa}', 'Boss ${r.bossEn}: ${r.manEn}'), style: ts(12, c: C.sub, h: 1.4)),
-          ]),
-        ),
+      RivalGymsBox(ctl: widget.ctl),
+      SectionTitle(tr('ジムの歴史', 'Gym history')),
+      GymHistoryBox(ctl: widget.ctl),
     ]);
   }
 }

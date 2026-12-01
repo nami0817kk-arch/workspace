@@ -18,7 +18,15 @@ enum RingTrait {
   slowStart('スロースターター', 'Slow starter', false, '序盤の当たりが悪い', 'Slow early', '序盤に取られた', 'He gave away the early rounds'),
   fadeLate('後半失速', 'Fades late', false, '後半にスタミナが落ちやすい', 'Tires late', '終盤に手が止まった', 'His hands dropped in the late rounds'),
   hotHead('打たれると熱くなる', 'Hot-headed', false, '打たれると打ち合いに行き、作戦が崩れる', 'Abandons the plan when hit', '打たれた後、作戦を忘れて打ち合いに行った', 'After getting tagged, he forgot the plan and brawled'),
-  cutProne('切れやすい', 'Cuts easily', false, '傷を負いやすい', 'Cuts easily', '傷が深くなった', 'The cut got deep');
+  cutProne('切れやすい', 'Cuts easily', false, '傷を負いやすい', 'Cuts easily', '傷が深くなった', 'The cut got deep'),
+  // ③で足した7（保存は番号なので後ろに足す）
+  timing('当て勘', 'Timing', true, '打ち合いの中で先に当たる', 'Lands first in exchanges', '打ち合いで、いつも先に当てていた', 'He landed first in every exchange'),
+  ironBody('ボディが固い', 'Iron body', true, '腹を打たれても効きにくい', 'Body shots do less', '腹を何発もらっても動きが落ちなかった', 'He ate body shots and never slowed'),
+  sturdyLegs('足腰が強い', 'Sturdy legs', true, '効いてもふらつかない', 'Stays steady when hurt', 'いいのをもらっても、足が揺れなかった', 'He took big shots without wobbling'),
+  lateBurst('終了間際の爆発', 'Strong finisher', true, '各ラウンドの最後に手数と当たりが増える', 'Big closing bursts each round', 'ラウンドの終わりに、まとめて取りに来た', 'He stole rounds with late flurries'),
+  crowdFuel('声援で燃える', 'Feeds off the crowd', true, '地元・大舞台で当たりが良い（敵地では効かない）', 'Sharper in front of his own crowd', '声援に背中を押されるように手が出た', 'The crowd lifted him'),
+  swellProne('腫れやすい', 'Swells up', false, '目が腫れやすい', 'Eyes swell easily', '目がすぐに腫れてきた', 'His eye swelled up fast'),
+  backsUp('打たれると下がる', 'Backs up when hit', false, '効くとロープを背負いやすい', 'Retreats to the ropes when hurt', '効いた後、ロープを背負ってしまった', 'Once hurt, he backed straight to the ropes');
 
   const RingTrait(this.ja, this.en, this.good, this.effJa, this.effEn, this.seenJa, this.seenEn);
   final String ja, en, effJa, effEn, seenJa, seenEn;
@@ -103,7 +111,12 @@ extension RingWork on Game {
         RingTrait.quickRecover => s.lowHp,
         RingTrait.bigStage => s.big,
         RingTrait.hotHead => s.tookPower >= 4,
-        RingTrait.cutProne => s.cut > 0,
+        RingTrait.cutProne || RingTrait.swellProne => s.cut > 0 || s.tookPower >= 5,
+        RingTrait.timing => s.landedMore,
+        RingTrait.ironBody || RingTrait.sturdyLegs => s.tookPower >= 5 && s.downs == 0,
+        RingTrait.lateBurst => s.rounds >= 4,
+        RingTrait.crowdFuel => s.big && s.won,
+        RingTrait.backsUp => s.lowHp,
       };
       if (scene && rng.chance(0.35 + eye * 0.02) && f.knowRing(t)) {
         add('トレーナー「${f.shortName}、実は${t.ja}ですよ。${t.seenJa}」', 'Coach: "${f.shortName} is a ${t.en.toLowerCase()} type, you know. ${t.seenEn}"', good: t.good, bad: !t.good);

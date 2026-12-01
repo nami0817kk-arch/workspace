@@ -320,14 +320,21 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
+  /// ゲームを動かして保存する（④以降の小さな操作はこれで）
+  T act<T>(T Function() f) {
+    final r = f();
+    _changed();
+    return r;
+  }
+
   bool negotiate(Offer o, Ask a) {
     final ok = game.negotiate(o, a);
     _changed();
     return ok;
   }
 
-  Show? planShow(int v, bool tv, List<Fighter> card) {
-    final s = game.planShow(v, tv, card);
+  Show? planShow(int v, bool tv, List<Fighter> card, {int promo = 0}) {
+    final s = game.planShow(v, tv, card, promo: promo);
     _changed();
     return s;
   }

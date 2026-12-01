@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'bonds.dart';
 import 'bout.dart';
 import 'craft.dart';
@@ -89,6 +91,8 @@ extension ReviewWork on Game {
     final care = <Care>{};
     if (me.cut > 0) care.add(Care.cut);
     if (me.swell > 30 && care.length < 2) care.add(Care.swelling);
+    if (care.length < 2 && me.legs > 40) care.add(Care.legs);
+    if (care.length < 2 && math.max(me.armL, me.armR) > 40) care.add(Care.arms);
     if (care.length < 2 && me.st < 70) care.add(Care.breath);
     final words = b.wordsFor();
     Word? w;

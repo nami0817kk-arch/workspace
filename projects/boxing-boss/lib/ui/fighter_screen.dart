@@ -21,6 +21,9 @@ import 'spirit_ui.dart';
 import 'life_tab.dart';
 import '../game/routine.dart';
 import '../game/craft.dart';
+import '../game/ringcraft.dart';
+import 'booking_ui.dart';
+import 'legacy_ui.dart';
 import '../game/review.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
@@ -71,6 +74,8 @@ class FighterScreen extends StatelessWidget {
                     tab([
                       _FightPlan(ctl: ctl, f: f),
                       _Condition(ctl: ctl, g: ctl.game, f: f),
+                      BookingBox(ctl: ctl, f: f),
+                      DestinedBox(ctl: ctl, f: f),
                       if (f.resting || !f.talked || f.moodWeeks != 0)
                         Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: RestBox(ctl: ctl, f: f)),
                       GoalChoiceBox(ctl: ctl, f: f),
@@ -105,6 +110,20 @@ class FighterScreen extends StatelessWidget {
                             Expanded(child: Text(tr('まだ分からない性格がある', 'There is more to him you have not seen yet'), style: ts(12, c: C.faint))),
                           ]),
                         ),
+                      if (f.conductKnown)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Row(children: [
+                            Chip2(tr('素行 ${f.conductLabel}', 'Conduct: ${f.conductLabel}'), color: C.surface2),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(f.conduct == 0 ? tr('反則はまずしない', 'Almost never fouls') : f.conduct == 2 ? tr('反則が出やすい', 'Prone to fouling') : tr('ふつう', 'Normal'), style: ts(12, c: C.sub))),
+                          ]),
+                        ),
+                      SectionTitle(tr('見抜かれやすい癖', 'Habits opponents can read'), trailing: Text(tr('ビデオとシャドーで直る', 'Film and shadowboxing fix them'), style: ts(11, c: C.faint))),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: Text(f.quirks.isEmpty ? tr('目立つ癖はない', 'No obvious habits') : f.quirks.map((q) => '・${q.label}').join('\n'), style: ts(12, c: C.sub, h: 1.5)),
+                      ),
                       SectionTitle(tr('体の傷み', 'Wear and tear'), trailing: Text(tr('医師の検査で分かる', 'Shown by a doctor'), style: ts(11, c: C.faint))),
                       _Parts(ctl: ctl, f: f),
                     ]),
@@ -156,6 +175,7 @@ class FighterScreen extends StatelessWidget {
                     tab([
                       SectionTitle(tr('暮らし', 'Living')),
                       LivingBox(ctl: ctl, f: f),
+                      PromiseBox(ctl: ctl, f: f),
                       SectionTitle(tr('ジムでの扱い', 'Management')),
                       _Manage(ctl: ctl, f: f),
                     ]),
@@ -244,7 +264,7 @@ class _Condition extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
               SizedBox(width: 92, child: Text(tr('先輩', 'Senior'), style: ts(12, c: C.sub))),
-              Expanded(child: Text('${g.fighter(f.mentor)!.fullName}${g.fighter(f.mentor)!.belts.isNotEmpty ? tr('（王者。背中を見て伸びる）', ' (a champion — he learns by watching)') : ''}', style: ts(12, w: FontWeight.w700))),
+              Expanded(child: Text('${g.fighter(f.mentor)!.fullName}${g.beltsOf(g.fighter(f.mentor)!).isNotEmpty ? tr('（王者。背中を見て伸びる）', ' (a champion — he learns by watching)') : ''}', style: ts(12, w: FontWeight.w700))),
             ]),
           ),
       ]),

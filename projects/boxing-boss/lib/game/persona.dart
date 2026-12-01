@@ -10,7 +10,9 @@ enum Style {
   counter('カウンター', 'Counter-Puncher', '待って見切り、打ち返す', 'Waits, reads and fires back', {Stat.read: 1, Stat.guardFace: 0.8, Stat.cross: 0.6}),
   bodyPuncher('ボディ屋', 'Body Snatcher', '腹を叩いて足とスタミナを削る', 'Breaks you down to the body', {Stat.body: 1, Stat.stamina: 0.8}),
   bull('ブルファイター', 'Bull', 'ガードを固めて真っすぐ前進する', 'Walks straight through behind a high guard', {Stat.chin: 1, Stat.heart: 0.8, Stat.guardBody: 0.6}),
-  unorthodox('変則型', 'Unorthodox', 'リズムも角度も読ませない', 'Odd rhythm, odd angles', {Stat.speed: 1, Stat.slip: 0.8, Stat.upper: 0.6});
+  unorthodox('変則型', 'Unorthodox', 'リズムも角度も読ませない', 'Odd rhythm, odd angles', {Stat.speed: 1, Stat.slip: 0.8, Stat.upper: 0.6}),
+  pressure('プレッシャーファイター', 'Pressure Fighter', '前に圧をかけ続け、リングを狭めて追い詰める', 'Cuts off the ring and never lets up', {Stat.ring: 1, Stat.foot: 0.6, Stat.strength: 0.6}),
+  hitAway('ヒットアンドアウェイ型', 'Hit-and-Run', '速さで打って、すぐ離れる', 'Darts in, scores and gets out', {Stat.foot: 1, Stat.speed: 0.8, Stat.cross: 0.6});
 
   const Style(this.ja, this.en, this.descJa, this.descEn, this.keys);
   final String ja, en, descJa, descEn;
@@ -21,19 +23,29 @@ enum Style {
   String get desc => tr(descJa, descEn);
 
   /// 前に出て打ち合う型か（相性と作戦の決め方に使う）
-  bool get forward => this == infighter || this == slugger || this == bull || this == bodyPuncher;
+  bool get forward => this == infighter || this == slugger || this == bull || this == bodyPuncher || this == pressure;
+
+  /// 得意な距離（型の相性は、この距離で戦えたときに大きく効く）
+  int get homeRange => switch (this) {
+        outBoxer || hitAway => 2,
+        infighter || bull || bodyPuncher || pressure => 0,
+        _ => 1,
+      };
 }
 
 /// 得意な相手（表の「得意な相手」）
+/// 苦手は「得意な距離の取り合い」で負ける相手（③で決めた表）
 const _beats = <Style, Set<Style>>{
-  Style.outBoxer: {Style.slugger, Style.bull},
-  Style.boxerFighter: {},
-  Style.infighter: {Style.outBoxer, Style.bodyPuncher},
+  Style.outBoxer: {Style.bull, Style.bodyPuncher, Style.slugger}, // 離れて詰めさせない
+  Style.boxerFighter: {Style.counter}, // 手を出さない相手を崩す
+  Style.infighter: {Style.outBoxer, Style.hitAway},
   Style.slugger: {Style.infighter, Style.bull},
-  Style.counter: {Style.infighter, Style.bull},
-  Style.bodyPuncher: {Style.outBoxer, Style.counter},
-  Style.bull: {Style.bodyPuncher, Style.boxerFighter},
-  Style.unorthodox: {Style.counter, Style.outBoxer},
+  Style.counter: {Style.infighter, Style.pressure, Style.bull}, // 入る所を合わせる
+  Style.bodyPuncher: {Style.hitAway, Style.counter}, // 足を削れば止まる
+  Style.bull: {Style.bodyPuncher, Style.boxerFighter}, // 突出した型が得意な土俵で押す
+  Style.unorthodox: {Style.bull, Style.counter},
+  Style.pressure: {Style.outBoxer, Style.unorthodox}, // リングを狭める
+  Style.hitAway: {Style.slugger, Style.bull}, // 当てさせない
 };
 
 /// 相性：a から見て有利なら 1、不利なら -1、どちらでもなければ 0
@@ -49,7 +61,7 @@ List<Style> losesTo(Style s) => [for (final e in _beats.entries) if (e.value.con
 
 /// 生まれつきの型の出やすさ（変則型はまれ）
 const styleOdds = <Style, int>{
-  Style.outBoxer: 16, Style.boxerFighter: 22, Style.infighter: 14, Style.slugger: 14, Style.counter: 10, Style.bodyPuncher: 10, Style.bull: 10, Style.unorthodox: 4,
+  Style.outBoxer: 16, Style.boxerFighter: 22, Style.infighter: 14, Style.slugger: 14, Style.counter: 10, Style.bodyPuncher: 10, Style.bull: 10, Style.unorthodox: 4, Style.pressure: 8, Style.hitAway: 6,
 };
 
 /// 伸びる時期（早熟・普通・晩成）。最初は隠れていて、だんだん分かる
@@ -75,6 +87,7 @@ enum Growth {
 const declineRate = <Stat, double>{
   Stat.speed: 1.4, Stat.foot: 1.3, Stat.stamina: 1.0, Stat.chin: 1.1, Stat.slip: 0.9, Stat.power: 0.4, Stat.jab: 0.5, Stat.cross: 0.4, Stat.hook: 0.4, Stat.upper: 0.4,
   Stat.body: 0.4, Stat.guardFace: 0.3, Stat.guardBody: 0.3, Stat.heart: 0.2, Stat.read: -0.5,
+  Stat.combo: 0.5, Stat.recovery: 1.0, Stat.strength: 0.6, Stat.ring: -0.2, Stat.focus: 0.1,
 };
 
 /// 体の部位ごとの傷み（0〜100）。医師の検査で分かる

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'bonds.dart';
+import 'ringcraft.dart';
 import 'career.dart';
 import 'fighter.dart';
 import 'game.dart';
@@ -38,6 +39,19 @@ const happenings = <Happen>[
     Choice('応援する', 'Be happy for him', g: 2, fav: {'r:home': 1}, good: 't+3 m+3 fu:marry:30', gj: '{n}「ありがとうございます！」と照れくさそうに笑った', ge: '{n} grins, embarrassed: "Thanks, boss!"', bj: '{n}は浮かれて、練習に身が入らなくなった', be: '{n} has his head in the clouds and his training slips'),
     Choice('今は練習に集中しろ', 'Tell him to focus', g: 1, fav: {'t:gymRat': 1, 'r:strength': 1}, good: 'm+2', bad: 't-4 m-5', gj: '{n}「……はい。分かってます」と気を引き締めた', ge: '{n}: "...Yeah. I know." He tightens up', bj: '{n}はむっとして、しばらく口をきかなかった', be: '{n} sulks and barely speaks for days'),
     Choice('一度会わせてくれ', 'Ask to meet her', g: 2, fav: {'t:coachable': 1}, good: 't+5 fu:marry:30', bad: 't-2', gj: '会ってみると、しっかりした人だった。{n}もうれしそうだ', ge: 'She turns out to be lovely. {n} is beaming', bj: '{n}「会長には関係ないでしょう」', be: '{n}: "That\'s none of your business"'),
+  ]),
+  Happen('oppose', '{n}の家族（周りの人）が、ボクシングに反対していると連絡してきた', '{n}\'s family has called: they are against him boxing', followOnly: true, [
+    Choice('会いに行って話す', 'Go and talk to them', g: 2, always: '\$-10000', good: 't+5 m+3', meh: 't+1', bad: 't-3 m-4', gj: '話し合いの末、認めてもらえた', ge: 'After a long talk, they came round', bj: '分かってはもらえなかった。{n}は落ち込んでいる', be: 'They would not budge. {n} is down'),
+    Choice('本人に任せる', 'Leave it to him', g: 1, good: 'm+2', meh: 'm-2', bad: 'm-6 t-2', bj: '{n}は家族ともめて練習に身が入らない', be: '{n} is fighting with his family and his training is suffering'),
+  ]),
+  Happen('promise', '約束を守れなかったことで、{n}の周りの人が怒っている', '{n}\'s people are angry that you broke your promise', followOnly: true, [
+    Choice('頭を下げて謝る', 'Apologise in person', g: 2, good: 't+4', meh: 't+1', bad: 't-4', gj: '誠意は伝わったようだ', ge: 'They saw you meant it'),
+    Choice('今の状況を説明する', 'Explain the situation', g: 1, good: 't+2', meh: 't-1', bad: 't-5 m-3'),
+  ]),
+  Happen('foul', '{n}が反則で処分を受けた。会長、どうしますか', '{n} has been punished for fouling. What will you do?', followOnly: true, [
+    Choice('謹慎させる', 'Suspend him from the gym for a while', g: 2, fav: {'t:coachable': 1}, always: 'cd-1', good: 't+1', meh: 't-2', bad: 't-5 m-4', gj: '{n}は黙ってうなずいた。「二度としません」', ge: '{n} nods quietly: "Never again"', bj: '{n}は不満そうだ', be: '{n} looks resentful'),
+    Choice('かばう', 'Stand up for him', g: 1, always: 'cd+1', good: 't+5', meh: 't+2', bad: 't+1', gj: '{n}「会長だけは分かってくれる」', ge: '{n}: "At least you understand"'),
+    Choice('一緒に映像を見直す', 'Go through the tape together', g: 2, fav: {'t:calm': 1, 't:studious': 1}, always: 'cd-1', good: 't+3', meh: 't+1', bad: 't-2', gj: '{n}は自分の反則の場面をじっと見ていた', ge: '{n} studies his fouls closely'),
   ]),
   Happen('marry', '{n}が「結婚したいんです」と言いに来た', '{n} comes to tell you he wants to get married', followOnly: true, big: true, [
     Choice('祝う（お祝いを包む）', 'Congratulate him (with a gift)', g: 3, always: '\$-30000', good: 't+5 m+5 fu:baby:45 rs:family', gj: '{n}は深く頭を下げた。「家族のために、もっと強くなります」', ge: '{n} bows deeply: "I\'ll get stronger for my family"'),
@@ -127,7 +141,7 @@ const happenings = <Happen>[
   ]),
   Happen('clash', '{n}と{o}が、同じ階級で日本の上位にいる。いずれ同じ王座を争うことになる', '{n} and {o} are both near the top in the same division. Sooner or later they\'ll want the same belt', big: true, [
     Choice('どちらかが階級を上げる', 'Have one of them move up', g: 2, good: 'moveup rel+10'),
-    Choice('同門対決をさせる', 'Let them fight each other', g: 1, good: 'samegym', meh: 'samegym', bad: 'samegym'),
+    Choice('しばらく順番を待つ（片方が先に挑戦する）', 'One waits his turn while the other goes first', g: 2, good: 'rel+5 m+1', meh: 'rel-5', bad: 'rel-15 m-4', gj: '{n}と{o}は話し合い、順番を決めた', ge: '{n} and {o} talked it through and agreed who goes first', bj: '{n}と{o}の間に、気まずい空気が残った', be: 'Things are awkward between {n} and {o} now'),
   ]),
   // ---------- 素行 ----------
   Happen('night', '{n}が夜遊びしているところを見かけたという話が入った', 'Word is {n} has been out partying', [
@@ -385,6 +399,8 @@ extension HappenWork on Game {
             gym.money += v;
           case 'rel':
             if (other != null) addRel(f, other, v.toDouble());
+          case 'cd':
+            f.conduct = f.conduct + v;
           case 'dis':
             scoutState.discontent[f.id] = ((scoutState.discontent[f.id] ?? 0) + v).clamp(0, 100).toDouble();
         }

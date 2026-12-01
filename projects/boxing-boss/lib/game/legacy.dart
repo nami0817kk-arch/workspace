@@ -7,6 +7,7 @@ import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'names.dart';
+import 'rivalgyms.dart';
 import 'persona.dart';
 import 'world.dart';
 
@@ -131,7 +132,11 @@ extension Legacy on Game {
       if (lg.bossAge == 65) add('$bossNameも65歳になった。そろそろ後継ぎを考える頃だ', '$bossName turns 65. Time to think about a successor');
       if (lg.bossAge >= 75) {
         add('$bossNameは75歳。体が言うことをきかなくなり、会長を退くことになった', 'At 75, $bossName can no longer go on and steps down', bad: true);
-        retireBoss();
+        if (heir != null) {
+          handOver(0);
+        } else {
+          retireBoss();
+        }
         return;
       }
     }
@@ -192,6 +197,9 @@ extension Legacy on Game {
       // 担当していた選手は他のトレーナーへ
       if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.addAll(heir.fighters);
     } else {
+      // 後継ぎもトレーナーもいない：ジムを手放す（ゲームの終わり。歴代の記録を見る）
+      x['ended'] = 1;
+      era('後を継ぐ人がおらず、ジムを手放した', 'With no one to take over, the gym was handed back');
       final n = PersonName.random(rng);
       boss = Lang.ja ? '${n.familyJa} ${n.givenJa}' : '${n.givenEn} ${n.familyEn}';
       lg.bossAge = 32;

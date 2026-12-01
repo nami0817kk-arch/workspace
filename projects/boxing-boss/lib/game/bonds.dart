@@ -127,7 +127,7 @@ extension BondWork on Game {
     }
     final mood = gymMood;
     for (final f in fighters) {
-      f.motivation = (f.motivation + mood / 100 * 0.3).clamp(0, 100);
+      f.motivation = (f.motivation + mood / 100 * 0.3 + (fighters.any((o) => o.id != f.id && o.has(Trait.moodMaker)) ? 0.15 : 0)).clamp(0, 100);
     }
   }
 

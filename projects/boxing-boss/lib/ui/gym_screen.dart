@@ -8,6 +8,9 @@ import 'controller.dart';
 import 'records_screen.dart';
 import 'sound.dart';
 import 'theme.dart';
+import '../game/gymplus.dart';
+import 'legacy_ui.dart';
+import 'booking_ui.dart';
 import '../game/coaching.dart';
 import '../game/stats.dart';
 
@@ -19,7 +22,7 @@ class GymScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = ctl.game, gym = g.gym;
-    final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages - gym.interest;
+    final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages - gym.interest - g.staffWages - (gym.inspect ? GymPlus.inspectFee : 0);
     final next = g.nextPremises;
     return DefaultTabController(
       length: 3,
@@ -42,6 +45,7 @@ class GymScreen extends StatelessWidget {
         Expanded(
           child: TabBarView(children: [
             ListView(padding: const EdgeInsets.only(bottom: 24), children: [
+              _PolicyBox(ctl: ctl),
               FirstHint(seen: g.hintSeen('gym'), onClose: () => ctl.seeHint('gym'), text: tr('ジムのタブでは、お金・建物・設備（経営）、トレーナーと会長（人）、ランキングや年表（記録）を見る。設定は右上の歯車。', 'Money, premises and facilities (Business), coaches and the boss (People), rankings and the timeline (Records). Settings are under the gear.')),
       SectionTitle(tr('お金（1週あたり）', 'Money (per week)')),
       _Box(children: [
@@ -54,6 +58,8 @@ class GymScreen extends StatelessWidget {
         if (g.lastSponsor > 0) _line(tr('スポンサー', 'Sponsors'), '+${yen(g.lastSponsor)}'),
         _line(tr('家賃と設備の維持', 'Rent and upkeep'), '−${yen(gym.upkeep)}'),
         _line(tr('トレーナーの給料・寮', 'Coach wages and dorm'), '−${yen(gym.wages)}'),
+        if (g.staffWages > 0) _line(tr('スタッフの給料', 'Staff wages'), '−${yen(g.staffWages)}'),
+        if (gym.inspect) _line(tr('設備の点検の契約', 'Maintenance contract'), '−${yen(GymPlus.inspectFee)}'),
         if (gym.debt > 0) _line(tr('借金の利子（借金${yen(gym.debt)}）', 'Interest (debt ${yen(gym.debt)})'), '−${yen(gym.interest)}', color: C.warn),
         const Divider(height: 16),
         _line(tr('差し引き', 'Net'), '${net >= 0 ? '+' : '−'}${yen(net.abs())}', color: net >= 0 ? C.good : C.red),
@@ -91,7 +97,15 @@ class GymScreen extends StatelessWidget {
         ],
       ]),
       SectionTitle(tr('設備', 'Facilities'), trailing: Text(tr('評判 ${gym.reputation.round()}/100', 'Reputation ${gym.reputation.round()}/100'), style: ts(11, c: C.faint))),
-      for (final f in Facility.values) _FacilityRow(ctl: ctl, fac: f),
+      for (final f in Facility.values)
+        if (facilityCap(f, gym.premises) > 0 || gym.rawLevel(f) > 0) _FacilityRow(ctl: ctl, fac: f),
+      SwitchListTile(
+        value: gym.inspect,
+        onChanged: (v) => ctl.act(() => g.setInspect(v)),
+        activeThumbColor: C.gold,
+        title: Text(tr('点検の契約（週${yen(GymPlus.inspectFee)}）', 'Maintenance contract (${yen(GymPlus.inspectFee)}/wk)'), style: ts(14, w: FontWeight.w700)),
+        subtitle: Text(tr('設備が壊れる見込みが半分になる', 'Halves the chance of breakdowns'), style: ts(11, c: C.sub)),
+      ),
             ]),
             ListView(padding: const EdgeInsets.only(bottom: 24), children: [
               SectionTitle(tr('会長', 'The boss'), trailing: Text(tr('${g.legacy.gen}代目', 'Generation ${g.legacy.gen}'), style: ts(11, c: C.faint))),
@@ -106,6 +120,14 @@ class GymScreen extends StatelessWidget {
               ),
       SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text(tr('${gym.trainers.length}/${g.coachCap}人（1人が見るのは3人まで）', '${gym.trainers.length}/${g.coachCap} (3 fighters each)'), style: ts(12, c: C.faint))),
       for (final t in gym.trainers) _TrainerRow(ctl: ctl, t: t),
+      SectionTitle(tr('後継ぎ', 'Successor')),
+      HeirBox(ctl: ctl),
+      SectionTitle(tr('スタッフ', 'Staff'), trailing: Text(tr('各1人まで', 'One of each'), style: ts(12, c: C.faint))),
+      _StaffBox(ctl: ctl),
+      SectionTitle(tr('目を引く練習生', 'Members who stand out')),
+      Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text(g.notableMembers().map((x) => '・$x').join('\n'), style: ts(12, c: C.sub, h: 1.5))),
+      SectionTitle(tr('プロモーター', 'Promoters'), trailing: Text(tr('付き合いが深いほど良い話', 'Closer ties, better offers'), style: ts(12, c: C.faint))),
+      PromoterBox(ctl: ctl),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
         child: OutlinedButton(
@@ -242,7 +264,12 @@ String _facDesc(Facility f) => switch (f) {
       Facility.bags => tr('ミット・サンドバッグの伸び', 'Mitt and bag gains'),
       Facility.weights => tr('走り込みの伸び・練習生', 'Roadwork gains, members'),
       Facility.shower => tr('疲れの抜け・練習生', 'Recovery, members'),
-      Facility.sauna => tr('疲れの抜け・練習生', 'Recovery, members'),
+      Facility.sauna => tr('疲れの抜け・練習生・減量が楽に', 'Recovery, members, easier weight cuts'),
+      Facility.camera => tr('ビデオ研究の伸び・癖を見抜く', 'Film study gains, reading habits'),
+      Facility.dorm => tr('住み込みの子は朝も練習（伸び+）', 'Live-in fighters train mornings too'),
+      Facility.hypoxic => tr('走り込みでスタミナが伸びる', 'Roadwork builds more stamina'),
+      Facility.care => tr('怪我の治り・体の傷み・張り', 'Injury recovery, wear, strains'),
+      Facility.ring2 => tr('スパーを2組同時に', 'Two sparring pairs at once'),
     };
 
 class _FacilityRow extends StatelessWidget {
@@ -251,9 +278,13 @@ class _FacilityRow extends StatelessWidget {
   final Facility fac;
   @override
   Widget build(BuildContext context) {
-    final lv = ctl.game.gym.level(fac);
-    final cost = lv < 3 ? facilityCost(fac, lv) : 0;
-    final can = lv < 3 && ctl.game.gym.money >= cost;
+    final g = ctl.game;
+    final lv = g.gym.rawLevel(fac);
+    final cap = facilityCap(fac, g.gym.premises);
+    final cost = lv < cap ? facilityCost(fac, lv) : 0;
+    final can = lv < cap && g.gym.money >= cost;
+    final broken = g.gym.broken.contains(fac);
+    final wear = (g.gym.wear[fac] ?? 0).round();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
       child: Row(children: [
@@ -262,14 +293,20 @@ class _FacilityRow extends StatelessWidget {
             Row(children: [
               Text(fac.label, style: ts(14, w: FontWeight.w700)),
               const SizedBox(width: 8),
-              for (var i = 0; i < 3; i++)
-                Container(margin: const EdgeInsets.only(right: 3), width: 14, height: 6, decoration: BoxDecoration(color: i < lv ? C.gold : C.line, borderRadius: BorderRadius.circular(2))),
+              for (var i = 0; i < facilityMax(fac); i++)
+                Container(margin: const EdgeInsets.only(right: 3), width: 12, height: 6, decoration: BoxDecoration(color: i < lv ? C.gold : i < cap ? C.line : C.surface2, borderRadius: BorderRadius.circular(2))),
             ]),
             Text(_facDesc(fac), style: ts(11, c: C.sub)),
+            if (lv > 0) Text(broken ? (g.gym.repairs.containsKey(fac) ? tr('修理中', 'Being repaired') : tr('壊れている（効きなし）', 'Broken (no benefit)')) : tr('傷み $wear%', 'Wear $wear%'), style: ts(11, w: FontWeight.w700, c: broken ? C.red : wear >= 60 ? C.warn : C.faint)),
+            if (broken && !g.gym.repairs.containsKey(fac))
+              Wrap(spacing: 6, children: [
+                TextButton(onPressed: g.gym.money >= g.repairCost(fac) ? () => ctl.act(() => g.fixFacility(fac, 0)) : null, child: Text(tr('修理 ${yen(g.repairCost(fac))}', 'Repair ${yen(g.repairCost(fac))}'), style: ts(11, w: FontWeight.w700, c: C.gold))),
+                TextButton(onPressed: g.gym.money >= g.renewCost(fac) ? () => ctl.act(() => g.fixFacility(fac, 1)) : null, child: Text(tr('新しく ${yen(g.renewCost(fac))}', 'Replace ${yen(g.renewCost(fac))}'), style: ts(11, w: FontWeight.w700, c: C.sub))),
+              ]),
           ]),
         ),
-        lv >= 3
-            ? Text(tr('最大', 'Max'), style: ts(12, w: FontWeight.w700, c: C.gold))
+        lv >= cap
+            ? Text(lv >= facilityMax(fac) ? tr('最大', 'Max') : tr('建物の上限', 'Building limit'), style: ts(12, w: FontWeight.w700, c: C.gold))
             : FilledButton(
                 onPressed: can ? () => ctl.upgrade(fac) : null,
                 style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
@@ -304,6 +341,75 @@ class _TrainerRow extends StatelessWidget {
             onPressed: () => ctl.fire(t),
             icon: const Icon(Icons.person_remove_outlined, color: C.faint, size: 20),
           ),
+      ]),
+    );
+  }
+}
+
+/// ⑥ア ジムの方針（始めに選び、年に1度（1月）変えられる）
+class _PolicyBox extends StatelessWidget {
+  const _PolicyBox({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final p = g.policy;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.goldEdge),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(p == null ? tr('ジムの方針を決める', "Choose the gym's policy") : tr('方針：${p.ja}', 'Policy: ${p.en}'), style: ts(14, w: FontWeight.w800, c: C.gold)),
+        if (p != null) Text(p.desc, style: ts(11, c: C.sub, h: 1.4)),
+        if (g.canSetPolicy)
+          Wrap(spacing: 6, children: [
+            for (final x in Policy.values)
+              ChoiceChip(
+                label: Text(x.label, style: ts(12, w: FontWeight.w700)),
+                selected: p == x,
+                selectedColor: C.redDeep,
+                onSelected: (_) => ctl.act(() => g.setPolicy(x)),
+              ),
+          ])
+        else
+          Text(tr('方針は1月に変えられる', 'You can change policy in January'), style: ts(11, c: C.faint)),
+        if (p == null)
+          for (final x in Policy.values) Text('・${x.label}：${x.desc}', style: ts(11, c: C.sub, h: 1.4)),
+      ]),
+    );
+  }
+}
+
+/// ⑥オ スタッフ（雇っている人と、4週ごとの候補）
+class _StaffBox extends StatelessWidget {
+  const _StaffBox({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final cands = g.staffCandidates;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final s in Staff.values)
+          if (g.staffOf(s) != null)
+            Row(children: [
+              Expanded(
+                child: Text('${s.label}：${tr('${g.staffOf(s)!['n']}', '${g.staffOf(s)!['ne']}')}（${tr('腕', 'skill')} ${g.staffSkill(s)}・${yen(((g.staffOf(s)!['w'] as num?) ?? 0).toInt())}${s == Staff.cut ? tr('／試合', '/fight') : tr('／週', '/wk')}）',
+                    style: ts(12, h: 1.5)),
+              ),
+              TextButton(onPressed: () => ctl.act(() => g.fireStaff(s)), child: Text(tr('辞めてもらう', 'Let go'), style: ts(11, c: C.sub))),
+            ]),
+        for (final c in cands)
+          if (g.staffOf(Staff.values.byName('${c['k']}')) == null)
+            Row(children: [
+              Expanded(
+                child: Text('${Staff.values.byName('${c['k']}').label}${tr('の候補', ' candidate')}：${tr('${c['n']}', '${c['ne']}')}（${tr('腕', 'skill')} ${c['s']}・${yen((c['w'] as num).toInt())}）\n${Staff.values.byName('${c['k']}').desc}',
+                    style: ts(11, c: C.sub, h: 1.4)),
+              ),
+              TextButton(onPressed: () => ctl.act(() => g.hireStaff(c)), child: Text(tr('雇う', 'Hire'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+            ]),
+        if (g.gym.premises == Premises.zakkyo) Text(tr('カットマンと広報は駅前のビルから', 'Cutman and publicist from the station building'), style: ts(11, c: C.faint)),
       ]),
     );
   }

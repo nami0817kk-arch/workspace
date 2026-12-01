@@ -73,21 +73,20 @@ void main() {
     expect(injuries, greaterThan(5));
   });
 
-  test('入門を受けると所属が増え、枠がいっぱいなら受けられない', () {
+  test('入門を受けると所属が増える。プロテスト前の子は枠の外で、その枠がいっぱいなら受けられない', () {
     final g = Game.newGame(5);
-    g.acceptProspect(g.prospects.first);
+    final p0 = g.prospects.first;
+    g.acceptProspect(p0);
     expect(g.fighters.length, 4);
-    // 下町の雑居ビルは6人まで
-    while (g.fighters.length < g.gym.slots) {
+    // 雑居ビル：プロは4人、プロテスト前の子は3人まで
+    expect(g.gym.slots, 4);
+    expect(g.gym.premises.trainees, 3);
+    while (g.trainees < g.gym.premises.trainees) {
       g.fighters.add(Fighter.create(g.rng, g.nextId++));
     }
-    for (var i = 0; i < 60 && g.prospects.isEmpty; i++) {
-      g.nextWeek();
-    }
-    if (g.prospects.isNotEmpty) {
-      g.acceptProspect(g.prospects.first);
-      expect(g.fighters.length, 6);
-    }
+    expect(g.traineesFull, isTrue);
+    final kid = Fighter.create(g.rng, g.nextId++);
+    expect(g.canTake(kid), isFalse);
   });
 
   test('顔の絵は年ごろの合う日本人の絵から、重ならないように選ぶ', () {
