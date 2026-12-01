@@ -10,6 +10,7 @@ void main() {
         final f = g.fighters.first, o = g.fighters[1];
         final p = Pending(h.key, f.id, g.week, other: o.id);
         g.pending = [p];
+        if (!g.choiceOk(p, i)) continue; // 選べない道（画面では押せない）
         final r = g.answer(p, i);
         expect(r, isNotEmpty, reason: '${h.key} $i');
         expect(g.pending.where((x) => x.key == h.key && x.fighterId == f.id), isEmpty);
