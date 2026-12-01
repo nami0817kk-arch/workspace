@@ -26,6 +26,7 @@ import 'craft.dart';
 import 'review.dart';
 import 'ringcraft.dart';
 import 'matchmaking.dart';
+import 'gymplus.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -110,11 +111,16 @@ class HallEntry {
 
 /// 設備を1段上げる費用
 int facilityCost(Facility fac, int level) => switch (fac) {
-      Facility.ring => const [500000, 2000000, 4000000], // 中古のリング→新品→試合にも使える公式のリング
-      Facility.bags => const [100000, 250000, 500000], // サンドバッグを足す→吊り方を良く→ウォーターバッグ
-      Facility.weights => const [300000, 800000, 2000000],
-      Facility.shower => const [500000, 1500000, 3000000], // 工事が要る
-      Facility.sauna => const [1500000, 3000000, 6000000],
+      Facility.ring => const [500000, 2000000, 4000000, 7000000, 10000000], // 中古のリング→新品→試合にも使える公式のリング→…
+      Facility.bags => const [100000, 250000, 500000, 1000000, 1500000], // サンドバッグを足す→吊り方を良く→ウォーターバッグ→…
+      Facility.weights => const [300000, 800000, 2000000, 4000000, 6000000],
+      Facility.shower => const [500000, 1500000, 3000000, 5000000], // 工事が要る
+      Facility.sauna => const [1500000, 3000000, 6000000, 10000000],
+      Facility.camera => const [800000, 2000000, 4000000, 8000000],
+      Facility.dorm => const [3000000, 8000000, 15000000, 30000000],
+      Facility.hypoxic => const [8000000, 15000000, 30000000],
+      Facility.care => const [2000000, 5000000, 10000000, 15000000],
+      Facility.ring2 => const [15000000, 30000000],
     }[level.clamp(0, 2)];
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
@@ -254,7 +260,7 @@ extension Career on Game {
     if (over <= 0) return 0;
     final p = over * 9 * (f.has(Trait.badCut) ? 1.6 : 1) * (trainerOf(f)?.spec == Spec.cut && !raw ? 0.8 : 1);
     if (raw) return p;
-    return p * switch (f.cutPlan) { CutPlan.early => 0.55, CutPlan.normal => 1.0, CutPlan.water => 0.7 };
+    return p * (1 - staffSkill(Staff.nut) / 250) * (1 - gym.level(Facility.sauna) * 0.04) * switch (f.cutPlan) { CutPlan.early => 0.55, CutPlan.normal => 1.0, CutPlan.water => 0.7 };
   }
 
   /// 計量に失敗するか（重い減量・水抜きほど起きやすい）
@@ -366,7 +372,7 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(shotAt.world ? 0.012 : 0.15)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.012 * (1 + 0.3 * policyK(Policy.elite)) : 0.15)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
         _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
@@ -602,7 +608,7 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008,
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008 + staffSkill(Staff.cut) * 0.004,
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
         eye: eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
@@ -691,7 +697,7 @@ extension Career on Game {
     if (o.hype >= 50 || o.tv || o.show != 0) b.crowd = 2;
     b.hype = o.hype;
     b.crowd = o.title != null || o.event != 0 || f.fans >= 40 ? 2 : f.fans < 10 && !o.away ? 0 : 1;
-    b.c[0].rebound = math.max(0, cutKg(f)) * 0.8;
+    b.c[0].rebound = math.max(0, cutKg(f)) * 0.8 + staffSkill(Staff.nut) / 50;
     b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
     if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['spf'] as num?) ?? 0) / 4);
     if (opp.stance != f.stance && opp.stance == Stance.orthodox) b.c[1].spFam = 0.6;
@@ -822,6 +828,7 @@ extension Career on Game {
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
     _craftAfter(f, o, b, res, r);
+    payCutman();
     matchAfter(f, o, b, res);
     // 自主興行の当日の熱：KO・接戦・勝ちで上がる
     if (o.show != 0) {
@@ -999,8 +1006,8 @@ extension Career on Game {
 
   // ---------- ジム ----------
   bool upgrade(Facility fac) {
-    final lv = gym.level(fac);
-    if (lv >= 3) return false;
+    final lv = gym.rawLevel(fac);
+    if (lv >= facilityCap(fac, gym.premises)) return false;
     final cost = facilityCost(fac, lv);
     if (gym.money < cost) return false;
     gym.money -= cost;
@@ -1141,21 +1148,21 @@ extension Career on Game {
 
   /// 山場の手：いちばん高い設備を手放す（買った値の半分）
   int facilityValue(Facility fac) {
-    final lv = gym.level(fac);
+    final lv = gym.rawLevel(fac);
     return lv == 0 ? 0 : facilityCost(fac, lv - 1) ~/ 2;
   }
 
   void sellFacility(Facility fac) {
     final v = facilityValue(fac);
     if (v == 0) return;
-    gym.facilities[fac] = gym.level(fac) - 1;
+    gym.facilities[fac] = gym.rawLevel(fac) - 1;
     gym.debt = math.max(0, gym.debt - v);
     if (gym.debt <= gym.debtLimit) gym.crisis = false;
     note('${fac.ja}を手放した（${yen(v)}）', 'Sold off the ${fac.en} (${yen(v)})', bad: true);
   }
 
   /// これ以上手放せる物がないか（ジムをたたむしかない）
-  bool get bankrupt => gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.level(f) == 0);
+  bool get bankrupt => gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.rawLevel(f) == 0);
 
   // ---------- 減量の予定 ----------
   /// 試合までの週ごとの目安の体重（普段の体重から計量の体重へ）。進め方で落とし方が違う

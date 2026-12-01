@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'bout.dart';
 import 'career.dart';
 import 'fighter.dart';
+import 'gym.dart';
+import 'gymplus.dart';
 import 'game.dart';
 import 'lang.dart';
 import 'life.dart';
@@ -47,6 +49,7 @@ class Decision {
         'press' => [('堂々と', 'Calm and confident'), ('挑発する', 'Trash talk'), ('謙虚に', 'Humble'), ('会長が前に出る', 'You do the talking')],
         'open' => [('見せる', 'Open it to the press'), ('隠す', 'Keep it closed')],
         'up' => [('上の階級へ移る', 'Move up with the belt'), ('今の階級に残る（返上）', 'Stay and vacate it')],
+        'fix' => [('修理する（2〜3割・1〜2週）', 'Repair (20–30%, 1–2 wk)'), ('新しくする（満額）', 'Replace it (full price)'), ('我慢する', 'Live with it')],
         _ => [],
       };
 }
@@ -118,11 +121,11 @@ extension MatchMaking on Game {
       k *= 1.15;
     }
     o.purse = (o.purse * k).round();
-    o.hype = (f.fans * 0.5 + (o.opp.rival >= 0 ? 20 : 0) + (o.tv ? 15 : 0) + (o.title != null ? 15 : 0)).round();
+    o.hype = (staffSkill(Staff.pr) / 10 + f.fans * 0.5 + (o.opp.rival >= 0 ? 20 : 0) + (o.tv ? 15 : 0) + (o.title != null ? 15 : 0)).round();
   }
 
   void onAccept(Offer o) {
-    proAdd(o.promoter, 3);
+    proAdd(o.promoter, 3 * (1 + 0.3 * policyK(Policy.promo)));
   }
 
   void onDecline(Offer o) {
@@ -217,6 +220,10 @@ extension MatchMaking on Game {
   void decide(Decision d, int choice) {
     decisions = [for (final e in decisions) if (!(e.kind == d.kind && e.fid == d.fid && e.week == d.week)) e];
     final o = fixtureOf(d);
+    if (d.kind == 'fix') {
+      fixFacility(Facility.values[(d.data['f'] as num).toInt()], choice);
+      return;
+    }
     final f = fighter(d.fid);
     if (f == null) return;
     switch (d.kind) {
@@ -377,6 +384,9 @@ extension MatchMaking on Game {
       }
     }
     yearPlanWeek(add);
+    facilityWeek(add);
+    traineeWeek(add);
+    staffWeek();
   }
 
   /// 上の階級（1〜2つ上）の選手・王者の陣営から指名
@@ -487,7 +497,7 @@ extension MatchMaking on Game {
     if (res == 1) proAdd(o.promoter, 2);
     if (o.hype >= 60) proAdd(o.promoter, 1);
     // 前評判：勝てば人気が大きく、負けると下がりも少し大きい
-    f.fans = (f.fans + (res == 1 ? o.hype / 20 : res == -1 ? -o.hype / 40 : 0)).clamp(0, 100);
+    f.fans = (f.fans + (res == 1 ? o.hype / 20 * (1 + 0.1 * policyK(Policy.promo)) + staffSkill(Staff.pr) / 200 : res == -1 ? -o.hype / 40 : 0)).clamp(0, 100);
     // 空位決定戦に負けたら、相手が王者
     if (o.ox['vac'] == 1 && res != 1 && o.title != null) worldOf(f.cls).champs[o.title!] = o.opp.id;
     // 暫定王座

@@ -10,6 +10,7 @@ import 'persona.dart';
 import 'rng.dart';
 import 'spirit.dart';
 import 'scoutplus.dart';
+import 'gymplus.dart';
 import 'living.dart';
 import 'twilight.dart';
 import 'life.dart';
@@ -243,13 +244,16 @@ extension ScoutWork on Game {
   }
 
   bool placeOpen(Place p) => gym.reputation >= p.rep;
-  bool canVisit(Place p) => placeOpen(p) && visitsLeft > 0 && gym.money >= p.cost;
+  bool canVisit(Place p) => placeOpen(p) && visitsLeft > 0 && gym.money >= placeCost(p);
+
+  /// 行き先の費用（育成の方針なら高校・大学が安い）
+  int placeCost(Place p) => (p.cost * (p == Place.school || p == Place.college ? 1 - 0.3 * policyK(Policy.develop) : 1)).round();
 
   /// 行き先を見に行く：2〜3人が見つかる（候補に並ぶ）
   List<Candidate> visitPlace(Place p) {
     if (!canVisit(p)) return [];
     sc.visits--;
-    gym.money -= p.cost;
+    gym.money -= placeCost(p);
     final out = <Candidate>[];
     final n = p == Place.abroad || p == Place.stalled ? rng.range(1, 2) : rng.range(2, 3);
     for (var i = 0; i < n; i++) {

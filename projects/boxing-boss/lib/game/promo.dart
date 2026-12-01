@@ -7,6 +7,7 @@ import 'game.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'matchmaking.dart';
+import 'gymplus.dart';
 import 'world.dart';
 
 /// 交渉で求めること（④イ：報酬・会場・日程・ジャッジ・再戦の約束・テレビの枠）
@@ -108,7 +109,7 @@ extension Promo on Game {
       if (promo & (1 << i) != 0) p += showPromos[i].$4;
     }
     final regular = ((x['rsn'] as num?) ?? 0) * 0.05; // 定期興行：決まった時期に打つと客が付く
-    return (0.2 + gym.reputation / 200 + star * 0.12 + card.length * 0.03 + p + regular).clamp(0.1, 1.0);
+    return (0.2 + gym.reputation / 200 + star * 0.12 + card.length * 0.03 + p + regular + 0.08 * policyK(Policy.promo)).clamp(0.1, 1.0);
   }
 
   int promoCost(int promo) => [for (var i = 0; i < showPromos.length; i++) if (promo & (1 << i) != 0) showPromos[i].$3].fold(0, (a, b) => a + b);

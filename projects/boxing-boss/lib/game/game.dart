@@ -27,6 +27,7 @@ import 'craft.dart';
 import 'visits.dart';
 import 'review.dart';
 import 'ringcraft.dart';
+import 'gymplus.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -204,7 +205,7 @@ class Game {
   /// プロの選手の枠（プロテスト前の子は数えない）
   int get pros => fighters.where((f) => f.licensed).length;
   int get trainees => fighters.where((f) => !f.licensed).length;
-  bool get slotsFull => pros >= gym.slots;
+  bool get slotsFull => pros >= gym.slots - (policy == Policy.elite ? 1 : 0); // 精鋭は枠が1つ少ない
   bool get traineesFull => trainees >= gym.premises.trainees;
 
   /// その子を受け入れられるか（プロならプロの枠、プロテスト前ならその枠）
@@ -819,7 +820,8 @@ class Game {
     final champs = fighters.where((f) => beltsOf(f).isNotEmpty).length;
     for (final l in Layer.values) {
       final v = gym.layers[l]!;
-      gym.layers[l] = (v + (gym.layerTarget(l, champs) - v) * 0.06 + rng.gauss() * 0.25).clamp(1.0, 999.0);
+      final tk = (1 - 0.15 * policyK(Policy.elite)) * (l == Layer.kids ? 1 + 0.1 * policyK(Policy.develop) : 1) * (pros >= 3 ? 1.03 : 1); // 精鋭は集まりにくい・プロが面倒を見ると辞める子が減る
+      gym.layers[l] = (v + (gym.layerTarget(l, champs) * tk - v) * 0.06 + rng.gauss() * 0.25).clamp(1.0, 999.0);
     }
     final over = gym.members - gym.premises.cap;
     if (over > 0) {
@@ -921,7 +923,9 @@ class Game {
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
     mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
-    mult *= coachMult(f); // 担当トレーナーの指導と、見ている人数
+    mult *= coachMult(f) * (trainer != null ? 1 + 0.05 * policyK(Policy.elite) : 1); // 担当トレーナーの指導と、見ている人数（精鋭は効きが上がる）
+    mult *= policyGrowth(f); // 方針（育成は若い子が伸びる・興行は少し落ちる）
+    if (gym.dorm.contains(f.id)) mult *= 1 + gym.level(Facility.dorm) * 0.02; // 寮に住み込み：朝も練習
     mult *= f.formMult; // その週の調子（追い込んだ週は1.3倍）
     if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
@@ -1011,10 +1015,12 @@ class Game {
         }
         final eff = (1 - f.fatigue / 140).clamp(0.3, 1.0);
         final fac = switch (t) {
-          Train.spar || Train.mass => gym.level(Facility.ring),
+          Train.spar || Train.mass => gym.level(Facility.ring) + gym.level(Facility.ring2),
           Train.bag || Train.mitt || Train.defense || Train.tech => gym.level(Facility.bags),
-          Train.road || Train.weights || Train.core => gym.level(Facility.weights),
-          Train.shadow || Train.video || Train.rest => 0,
+          Train.road => gym.level(Facility.weights) + gym.level(Facility.hypoxic),
+          Train.weights || Train.core => gym.level(Facility.weights),
+          Train.video => gym.level(Facility.camera),
+          Train.shadow || Train.rest => 0,
           _ => gym.level(Facility.bags), // 強化
         };
         final specUp = switch (trainer?.spec) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/career.dart';
 import '../game/fighter.dart';
+import '../game/gym.dart';
 import '../game/lang.dart';
 import '../game/matchmaking.dart';
 import '../game/scoutplus.dart';
@@ -28,6 +29,7 @@ class DecisionCard extends StatelessWidget {
       'press' => ('${f?.shortName}の試合の記者会見。どう臨むか', 'Press conference for ${f?.shortName}. How do you play it?'),
       'open' => ('${f?.shortName}の公開練習。見せるか（盛り上がるが癖を読まれやすい）', 'Open workout for ${f?.shortName}? (More buzz, but habits get read)'),
       'up' => ('${f?.shortName}が上の階級の王座を取った。移るか', '${f?.shortName} won a belt a division up. Move up?'),
+      'fix' => ('${Facility.values[(d.data['f'] as num).toInt()].ja}が壊れた。どうするか', 'The ${Facility.values[(d.data['f'] as num).toInt()].en} broke. What now?'),
       _ => ('', ''),
     };
     final hints = switch (d.kind) {
