@@ -5,6 +5,7 @@ import 'career.dart';
 import 'fighter.dart';
 import 'gym.dart';
 import 'gymplus.dart';
+import 'rivalgyms.dart';
 import 'game.dart';
 import 'lang.dart';
 import 'life.dart';
@@ -383,7 +384,11 @@ extension MatchMaking on Game {
         }
       }
     }
+    yearEnd(add); // ジムの順位と年間表彰（計画の振り返りより先に）
     yearPlanWeek(add);
+    rivalWeek(add);
+    destinedWeek(add);
+    heirWeek(add);
     facilityWeek(add);
     traineeWeek(add);
     staffWeek();

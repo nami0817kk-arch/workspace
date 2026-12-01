@@ -9,6 +9,7 @@ import 'records_screen.dart';
 import 'sound.dart';
 import 'theme.dart';
 import '../game/gymplus.dart';
+import 'legacy_ui.dart';
 import 'booking_ui.dart';
 import '../game/coaching.dart';
 import '../game/stats.dart';
@@ -119,6 +120,8 @@ class GymScreen extends StatelessWidget {
               ),
       SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text(tr('${gym.trainers.length}/${g.coachCap}人（1人が見るのは3人まで）', '${gym.trainers.length}/${g.coachCap} (3 fighters each)'), style: ts(12, c: C.faint))),
       for (final t in gym.trainers) _TrainerRow(ctl: ctl, t: t),
+      SectionTitle(tr('後継ぎ', 'Successor')),
+      HeirBox(ctl: ctl),
       SectionTitle(tr('スタッフ', 'Staff'), trailing: Text(tr('各1人まで', 'One of each'), style: ts(12, c: C.faint))),
       _StaffBox(ctl: ctl),
       SectionTitle(tr('目を引く練習生', 'Members who stand out')),

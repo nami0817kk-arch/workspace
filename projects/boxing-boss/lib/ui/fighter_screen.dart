@@ -23,6 +23,7 @@ import '../game/routine.dart';
 import '../game/craft.dart';
 import '../game/ringcraft.dart';
 import 'booking_ui.dart';
+import 'legacy_ui.dart';
 import '../game/review.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
@@ -74,6 +75,7 @@ class FighterScreen extends StatelessWidget {
                       _FightPlan(ctl: ctl, f: f),
                       _Condition(ctl: ctl, g: ctl.game, f: f),
                       BookingBox(ctl: ctl, f: f),
+                      DestinedBox(ctl: ctl, f: f),
                       if (f.resting || !f.talked || f.moodWeeks != 0)
                         Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: RestBox(ctl: ctl, f: f)),
                       GoalChoiceBox(ctl: ctl, f: f),

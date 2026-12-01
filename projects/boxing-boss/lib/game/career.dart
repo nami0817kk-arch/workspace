@@ -27,6 +27,7 @@ import 'review.dart';
 import 'ringcraft.dart';
 import 'matchmaking.dart';
 import 'gymplus.dart';
+import 'rivalgyms.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -692,6 +693,7 @@ extension Career on Game {
         b.c[0].drive += 0.005;
     }
     if (f.x['rvj'] == 1 && o.opp.rival >= 0) b.c[0].drive += 0.01;
+    b.c[0].drive += destinedDrive(f, o); // 宿命のライバル
     if (o.ox['opv'] == 1 && (f.has(Trait.aggressive) || f.hasRing(RingTrait.hotHead))) b.c[0].drive += 0.01;
     if (o.ox['ow'] == 1 && b.c[0].quirks.isNotEmpty) b.c[0].seen.add(b.c[0].quirks.first); // 公開練習で癖を読まれる
     if (o.hype >= 50 || o.tv || o.show != 0) b.crowd = 2;
@@ -830,6 +832,7 @@ extension Career on Game {
     _craftAfter(f, o, b, res, r);
     payCutman();
     matchAfter(f, o, b, res);
+    legacyPlusAfter(f, o, b, res, r);
     // 自主興行の当日の熱：KO・接戦・勝ちで上がる
     if (o.show != 0) {
       final h = Map<String, dynamic>.from((x['shh'] as Map?) ?? {});
@@ -1162,7 +1165,7 @@ extension Career on Game {
   }
 
   /// これ以上手放せる物がないか（ジムをたたむしかない）
-  bool get bankrupt => gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.rawLevel(f) == 0);
+  bool get bankrupt => x['ended'] == 1 || gym.crisis && fighters.isEmpty && Facility.values.every((f) => gym.rawLevel(f) == 0);
 
   // ---------- 減量の予定 ----------
   /// 試合までの週ごとの目安の体重（普段の体重から計量の体重へ）。進め方で落とし方が違う
