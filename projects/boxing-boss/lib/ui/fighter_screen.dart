@@ -606,7 +606,7 @@ class _Menu extends StatelessWidget {
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(tr(_days[d][0], _days[d][1]), style: ts(11, c: C.faint)),
                         if (d > 0 && comboOf(f.menu[d - 1], f.menu[d]).$1 != 0)
-                          Text(comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? ' ↗' : ' ⚠', style: ts(11, w: FontWeight.w700, c: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn)),
+                          Padding(padding: const EdgeInsets.only(left: 2), child: Icon(comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? Icons.trending_up : Icons.warning_amber, size: 12, color: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn)),
                       ]),
                       const SizedBox(height: 4),
                       Icon(_icon(f.menu[d]), size: 20, color: f.menu[d] == Train.rest ? C.good : C.text),
@@ -622,7 +622,7 @@ class _Menu extends StatelessWidget {
           if (comboOf(f.menu[d - 1], f.menu[d]).$1 != 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text('${comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? '↗' : '⚠'} ${tr(_days[d][0], _days[d][1])}：${tr(comboOf(f.menu[d - 1], f.menu[d]).$2, comboOf(f.menu[d - 1], f.menu[d]).$3)}', style: ts(11, c: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn, h: 1.4)),
+              child: Text('${comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? tr('良い並び', 'Good pairing') : tr('注意', 'Careful')}・${tr(_days[d][0], _days[d][1])}：${tr(comboOf(f.menu[d - 1], f.menu[d]).$2, comboOf(f.menu[d - 1], f.menu[d]).$3)}', style: ts(11, c: comboOf(f.menu[d - 1], f.menu[d]).$1 > 0 ? C.good : C.warn, h: 1.4)),
             ),
         if (f.monotonyText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(f.monotonyText, style: ts(11, c: C.warn, h: 1.4))),
         const SizedBox(height: 8),
@@ -1040,7 +1040,7 @@ class _Gains extends StatelessWidget {
   final Fighter f;
   @override
   Widget build(BuildContext context) {
-    final list = f.lastGain.entries.where((e) => e.value >= 0.005).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final list = f.lastGain.entries.where((e) => e.value * 5 >= 0.05).toList()..sort((a, b) => b.value.compareTo(a.value));
     final total = list.fold<double>(0, (a, e) => a + e.value);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),

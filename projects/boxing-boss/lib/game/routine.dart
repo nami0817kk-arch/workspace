@@ -35,7 +35,7 @@ extension FighterRoutine on Fighter {
   }
 
   double get monotony => sameWeeks >= 4 ? 0.9 : 1.0;
-  String get monotonyText => sameWeeks >= 4 ? tr('同じ献立が${sameWeeks}週続いて、体が慣れている（伸び0.9倍）', 'Same plan for $sameWeeks weeks; his body has adapted (gains ×0.9)') : '';
+  String get monotonyText => sameWeeks >= 4 ? tr('同じ献立が$sameWeeks週続いて、体が慣れている（伸び0.9倍）', 'Same plan for $sameWeeks weeks; his body has adapted (gains ×0.9)') : '';
 }
 
 /// トレーナーが献立を並べ直す：腕（指導と見る目の平均）が良いほど、相性の良い並びにし、同じ練習を重ねすぎない

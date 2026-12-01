@@ -292,7 +292,7 @@ class VisitBox extends StatelessWidget {
             const SizedBox(width: 8),
             OutlinedButton(
               onPressed: block == null ? on : null,
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: const BorderSide(color: C.gold)),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: BorderSide(color: block == null ? C.gold : C.line)),
               child: Text(tr('決める', 'Go'), style: ts(12, w: FontWeight.w700, c: block == null ? C.gold : C.faint)),
             ),
           ]),

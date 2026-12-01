@@ -751,7 +751,7 @@ class Bout {
     // 素質：立ち上がり・大舞台・逆境
     if (A.rt(RingTrait.fastStart) && round <= 2) p += 0.03;
     if (A.rt(RingTrait.slowStart) && round <= 3) p -= 0.03;
-    if (A.rt(RingTrait.bigStage) && this.big) p += 0.03;
+    if (A.rt(RingTrait.bigStage) && big) p += 0.03;
     if (A.rt(RingTrait.adversity) && A.downs > 0) p += 0.03;
     p -= D.poise * 0.5;
     if (D.shout == Shout.away) p -= 0.1;
