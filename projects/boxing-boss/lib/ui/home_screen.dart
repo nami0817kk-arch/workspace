@@ -14,6 +14,7 @@ import 'fighter_screen.dart';
 import 'fights_screen.dart';
 import 'injury_sheet.dart';
 import 'theme.dart';
+import 'happen_card.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
 class HomeScreen extends StatelessWidget {
@@ -130,9 +131,12 @@ class _TodoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = ctl.game;
     final p = todo.prospect;
+    if (todo.kind == TodoKind.happen && todo.happen != null) return HappenCard(ctl: ctl, p: todo.happen!);
     if (todo.kind == TodoKind.offer && todo.offer != null) return OfferCard(ctl: ctl, o: todo.offer!, mode: OfferMode.offer);
     if (todo.kind == TodoKind.fight && todo.offer != null) return OfferCard(ctl: ctl, o: todo.offer!, mode: OfferMode.due);
     final icon = switch (todo.kind) {
+      TodoKind.happen => Icons.chat_bubble_outline,
+      TodoKind.goal => Icons.flag_outlined,
       TodoKind.fight || TodoKind.offer => Icons.sports_mma,
       TodoKind.fightSoon => Icons.event,
       TodoKind.license => Icons.badge_outlined,

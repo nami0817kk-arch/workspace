@@ -16,6 +16,7 @@ import 'spirit.dart';
 import 'goals.dart';
 import 'living.dart';
 import 'bonds.dart';
+import 'happen.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -46,10 +47,11 @@ class Prospect {
 }
 
 /// 今週やること（ホームに並べる）
-enum TodoKind { fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis, strain }
+enum TodoKind { happen, goal, fight, fightSoon, license, offer, prospect, injury, tired, noRest, money, mood, doctor, proposal, camp, leave, candidate, crisis, strain }
 
 class Todo {
-  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.urgent = false});
+  Todo(this.kind, this.ja, this.en, {this.fighterId, this.prospect, this.offer, this.proposal, this.leave, this.happen, this.urgent = false});
+  final Pending? happen; // 出来事（答えを選ぶ）
   final Leave? leave;
   final Proposal? proposal;
   final Offer? offer;
@@ -290,6 +292,13 @@ class Game {
   // ---------- 今週やること ----------
   List<Todo> todos() {
     final out = <Todo>[];
+    // 選手の出来事（答えを選ぶ）と、次の目標を決める
+    for (final p in pending) {
+      out.add(Todo(TodoKind.happen, fill(p.h.ja, p), fill(p.h.en, p), fighterId: p.fighterId, happen: p));
+    }
+    for (final f in fighters.where((f) => f.goalChoices.isNotEmpty)) {
+      out.add(Todo(TodoKind.goal, '${f.shortName}の次の目標を一緒に決める', "Set ${f.shortName}'s next goal together", fighterId: f.id));
+    }
     // 来週の試合の予告
     for (final o in fixtures.where((o) => o.week == week + 1)) {
       final f = fighter(o.fighterId);
@@ -774,6 +783,7 @@ class Game {
     _proposeWeek(add);
     scoutWeek(add);
     bondWeek(add);
+    happenWeek(add);
     settleShows(add);
     legacyWeek(add);
 
