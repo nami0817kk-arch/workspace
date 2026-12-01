@@ -749,12 +749,14 @@ class _Manage extends StatelessWidget {
             Text(tr('担当', 'Coach'), style: ts(12, c: C.sub)),
             for (final t in g.gym.trainers)
               ChoiceChip(
-                label: Text('${t.name.familyJa.isEmpty ? t.fullName : (Lang.ja ? t.name.familyJa : t.name.familyEn)}（${t.focus.label}）', style: ts(12, w: FontWeight.w700, c: t == trainer ? Colors.white : C.text)),
+                label: Text('${t.name.familyJa.isEmpty ? t.fullName : (Lang.ja ? t.name.familyJa : t.name.familyEn)}（${t.focus.label}・${t.fighters.length}/3）', style: ts(12, w: FontWeight.w700, c: t == trainer ? Colors.white : C.text)),
                 selected: t == trainer,
                 selectedColor: C.redDeep,
                 backgroundColor: C.surface2,
                 showCheckmark: false,
-                onSelected: (_) => ctl.assign(f, t),
+                onSelected: (_) {
+                  if (!ctl.assign(f, t)) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(tr('そのトレーナーは3人を見ていて手いっぱい', 'That coach already has three fighters'))));
+                },
               ),
           ]),
         const SizedBox(height: 8),

@@ -12,6 +12,7 @@ import 'spirit.dart';
 import 'living.dart';
 import 'twilight.dart';
 import 'life.dart';
+import 'coaching.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -282,7 +283,7 @@ extension ScoutWork on Game {
 
   /// 候補の見立て：担当トレーナーの一言（通うほど、トレーナーの見る目が高いほど正しい）
   List<String> scoutRead(Fighter f, {bool elite = false}) {
-    final skill = gym.trainers.isEmpty ? 4 : gym.trainers.map((t) => t.skill).reduce(math.max);
+    final skill = gym.trainers.isEmpty ? 4 : gym.trainers.map((t) => t.a('eye')).reduce(math.max).round();
     final noise = (1 - f.potSeen) * 3.0 * (1 - skill / 25);
     final est = f.potential + Rng(f.id * 7 + 3).gauss() * noise;
     if (f.potSeen < 0.15) return ['まだよく分からない。通って見てみたい', 'Hard to say yet. Worth another look'];
@@ -469,8 +470,7 @@ extension ScoutWork on Game {
     lifeJoin(f, c.place.ja, c.place.en);
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
-      final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;
-      tr0.fighters.add(f.id);
+      freeCoach()?.fighters.add(f.id);
     }
     f.motivation = math.min(100, f.motivation + 10);
     f.trust = math.min(100, f.trust + (line.wish == c.wish ? 10 : 3));

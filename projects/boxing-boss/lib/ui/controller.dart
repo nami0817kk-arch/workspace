@@ -270,9 +270,10 @@ class GameController extends ChangeNotifier {
     _changed();
   }
 
-  void assign(Fighter f, Trainer t) {
-    game.assign(f, t);
+  bool assign(Fighter f, Trainer t) {
+    final ok = game.assign(f, t);
     _changed();
+    return ok;
   }
 
   List<Candidate> visitPlace(Place p) {

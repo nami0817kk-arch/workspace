@@ -6,6 +6,7 @@ import 'events.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'goals.dart';
+import 'coaching.dart';
 import 'happen.dart';
 import 'lang.dart';
 import 'life.dart';
@@ -36,7 +37,7 @@ extension TwilightWork on Game {
 
   /// その道を選べるか
   bool pathOk(Fighter f, Path p) => switch (p) {
-        Path.coach => gym.trainers.length < 4,
+        Path.coach => canHireCoach,
         Path.scout => week - ((f.x['jw'] ?? 0) as num).toInt() >= 156 || f.trust >= 70,
         Path.pundit => (f.belts.isNotEmpty || f.fans >= 50) && f.wear < 60,
         Path.gym => f.belts.isNotEmpty && f.trust >= 70,

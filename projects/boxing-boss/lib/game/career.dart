@@ -20,6 +20,7 @@ import 'bonds.dart';
 import 'ringsense.dart';
 import 'twilight.dart';
 import 'life.dart';
+import 'coaching.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -569,7 +570,7 @@ extension Career on Game {
   /// 勝てる見込み（担当トレーナーの見立て。腕が低いと少しずれる）：力の差・型の相性・減量・怪我から
   double winChance(Fighter f, Npc opp) {
     var d = f.overall - opp.rating + styleEdge(f.style, opp.style) * 0.5 - weightPenalty(f) * 0.03 - (f.injured ? 0.4 : 0);
-    final skill = trainerOf(f)?.skill ?? 5;
+    final skill = eyeOf(f);
     d += Rng(opp.id * 13 + f.id * 7).gauss() * (12 - skill).clamp(0, 12) * 0.06;
     return 1 / (1 + math.exp(-1.1 * d));
   }
@@ -584,9 +585,9 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
-    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.spec == Spec.care ? 0.12 : 0),
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008,
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
-        eye: (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0));
+        eye: eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
     // 王者の防衛戦：王者の貫禄（防衛を重ねるほど）と、国内なら判定が少し王者寄り
     if (o.defense) {
@@ -730,7 +731,7 @@ extension Career on Game {
     farewellAfter(f, o, res);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
-    if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);
+    if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4, area: 'corner')) note('トレーナー${coach.fullName}のセコンドの腕が上がった', 'Coach ${coach.fullName} got better in the corner', good: true);
     scoutAfterFight(f, res, o.title != null && !o.defense);
     rematchAfter(o, res);
     final wonTitle = res == 1 && o.title != null && !o.defense;
@@ -859,8 +860,8 @@ extension Career on Game {
   }
 
   bool hire(Trainer t) {
-    if (gym.trainers.length >= 4 || gym.trainers.any((x) => x.id == t.id)) return false;
-    gym.trainers.add(Trainer(id: nextId++, name: t.name, age: t.age, focus: t.focus, skill: t.skill, salary: t.salary, spec: t.spec, temper: t.temper, teaches: {...t.teaches}));
+    if (!canHireCoach || gym.trainers.any((x) => x.id == t.id)) return false;
+    gym.trainers.add(Trainer(id: nextId++, name: t.name, age: t.age, focus: t.focus, skill: t.skill, salary: t.salary, spec: t.spec, temper: t.temper, teaches: {...t.teaches}, ab: {...t.ab}));
     note('トレーナー${t.fullName}を雇った（週${yen(t.salary)}）', 'Hired coach ${t.fullName} (${yen(t.salary)}/wk)', good: true);
     return true;
   }
@@ -869,15 +870,20 @@ extension Career on Game {
     if (gym.trainers.length <= 1) return;
     final moved = t.fighters.toList();
     gym.trainers.remove(t);
-    gym.trainers.first.fighters.addAll(moved);
+    for (final id in moved) {
+      freeCoach()?.fighters.add(id);
+    }
     note('トレーナー${t.fullName}が辞めた', 'Coach ${t.fullName} left');
   }
 
-  void assign(Fighter f, Trainer t) {
+  /// 担当を決める（1人のトレーナーが見るのは3人まで）。空きがなければ false
+  bool assign(Fighter f, Trainer t) {
+    if (t.fighters.length >= coachLimit && !t.fighters.contains(f.id)) return false;
     for (final x in gym.trainers) {
       x.fighters.remove(f.id);
     }
     t.fighters.add(f.id);
+    return true;
   }
 
   /// 契約を切る（試合の予定も消える）
@@ -901,7 +907,7 @@ extension Career on Game {
       era('${f.fullName}が引退し、殿堂に入った（${f.wins}勝${f.losses}敗）', '${f.fullName} retired into the Hall of Fame (${f.wins}-${f.losses})');
       hall.add(HallEntry(nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', face: f.face, record: '${f.wins}-${f.losses}-${f.draws} (${f.kos} KO)', belts: f.belts, retiredWeek: week, cls: f.cls, life: [...((f.x['tl'] as List?) ?? [])]));
     }
-    if (asTrainer && gym.trainers.length < 4) {
+    if (asTrainer && canHireCoach) {
       double avg(StatGroup g) => Stat.values.where((s) => s.group == g).map((s) => f.stats[s]!).reduce((a, b) => a + b) / Stat.values.where((s) => s.group == g).length;
       final best = StatGroup.values.reduce((a, b) => avg(a) >= avg(b) ? a : b);
       final skill = (6 + f.overall * 0.5 + f.belts.length * 2).round().clamp(5, 18);

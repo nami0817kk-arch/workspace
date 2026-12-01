@@ -90,7 +90,7 @@ extension RingWork on Game {
       f.setRing(f.ring..remove(RingTrait.quickRecover));
       add('${f.shortName}は、昔ほど回復が速くない', '${f.shortName} doesn\'t bounce back like he used to', bad: true);
     }
-    final eye = (trainerOf(f)?.skill ?? 6);
+    final eye = (trainerOf(f)?.a('eye') ?? 6);
     for (final t in f.ring) {
       final scene = switch (t) {
         RingTrait.ironChin => s.tookPower >= 5 && s.downs == 0,

@@ -11,6 +11,7 @@ import 'persona.dart';
 import 'match.dart';
 import 'rng.dart';
 import 'ringsense.dart';
+import 'coaching.dart';
 import 'rookie.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -69,7 +70,7 @@ class Outcome {
 
 extension OppInfo on Game {
   /// 読みの深さ：担当トレーナーの腕（1〜20）＋元トレーナーの会長は+3＋ビデオ研究1回につき+3
-  int readDepth(Fighter f, {Offer? o}) => (trainerOf(f)?.skill ?? 6) + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * 3;
+  int readDepth(Fighter f, {Offer? o}) => eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * 3;
 
   OppReport oppReport(Fighter f, Npc n, {Offer? o}) {
     final depth = readDepth(f, o: o);

@@ -19,6 +19,7 @@ import 'bonds.dart';
 import 'happen.dart';
 import 'twilight.dart';
 import 'life.dart';
+import 'coaching.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -378,7 +379,7 @@ class Game {
     p.fighter.x['jw'] = week;
     lifeJoin(p.fighter, p.fromJa, p.fromEn);
     fighters.add(p.fighter);
-    if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
+    freeCoach()?.fighters.add(p.fighter.id);
     assignMentors();
     note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
     guideCheck();
@@ -904,6 +905,7 @@ class Game {
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
     mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
+    mult *= coachMult(f); // 担当トレーナーの指導と、見ている人数
     if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
@@ -934,7 +936,7 @@ class Game {
       }
       final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
       var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
-      if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.skill * 0.015;
+      if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.a('coach') * 0.015;
       f.stats[s] = (f.stats[s]! + g).clamp(1.0, statMax);
       gain[s] = (gain[s] ?? 0) + g;
     }
@@ -992,7 +994,7 @@ class Game {
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
         if (t == Train.tech && f.learning != null) {
           final k = (f.learning!.styles.contains(f.style) ? 1.5 : 1.0) * (trainer != null && trainer.teaches.contains(f.learning) ? 1.5 : 1.0);
-          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.skill * 0.03) * eff * (0.7 + f.motivation / 200);
+          f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.a('tech') * 0.03) * eff * (0.7 + f.motivation / 200);
           if (f.techProgress >= 100) {
             final tech = f.learning!;
             f.techs.add(tech);
@@ -1047,7 +1049,7 @@ class Game {
     _logGain(f, gain);
     f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
     f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
-    f.potSeen = (f.potSeen + 0.02 + (trainer?.skill ?? 0) * 0.001).clamp(0, 1);
+    f.potSeen = (f.potSeen + 0.02 + (trainer?.a('eye') ?? 0) * 0.001).clamp(0, 1);
     f.trust = (f.trust + (f.has(Trait.coachable) ? 1.0 : 0.5) * (bg == Background.family ? 1.6 : 1) * trustRate(this, f) * bossTrust(this) * (f.trueReason == Reason.home ? 1.4 : 1) - (f.fatigue > 85 ? 1.5 : 0)).clamp(0, 100);
     // 能力の数字が1つ上がったら知らせる（多すぎないよう、いちばん伸びた1つだけ）
     Stat? up;
@@ -1143,7 +1145,7 @@ class Game {
     final f = fighter(p.fighterId);
     if (f == null) return;
     f.fatigue = (f.fatigue + 15).clamp(0, 100);
-    final skill = trainerOf(f)?.skill ?? 6;
+    final skill = trainerOf(f)?.a('coach') ?? 6;
     if (rng.chance(0.5 + skill * 0.01)) {
       final s = p.stat;
       f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, math.max(20.0, f.ceil[s]!));
