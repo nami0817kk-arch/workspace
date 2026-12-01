@@ -1,0 +1,167 @@
+# 物語完結型ショート 豊臣家はその後どうなった s2（2026-12-02）。本編 scripts/toyotomi-sonogo-story.yaml（12/4 19:00 公開予定、https://youtu.be/mgyLzK2YUpo）から。12/5 12:30 に予約。
+# 形式は ryoma_ansatsu_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 豊臣家_facts_20261127.yaml）だけ。
+# 絵：本編の AI 絵（out/story/toyotomi/main/ の T）の切り出しだけ。新しい絵は作らない。処刑の場面・遺体は描かない。
+# 切り口：国松は若狭で育ち、長持に入れられて大坂城へ送り込まれた（本編 第2章、toyotomi-05・06・08・09）。
+# 既出と重ねない：hideyori-if のショート（国松、8歳／伏見の捕縛）には触れない。最期の日取りは s1 なので言わない。国松の母は言わない（tease の答え）。
+# hook＝国松はどうやって大坂城へ入ったか（答えはこのショートの中：京極家が長持に入れ「京極殿御道具」と書き付けて送り込んだ、と山口休菴咄）。
+# tease＝国松の母は誰か（答えは本編 第2章：山口休菴咄は伊勢から奉公に出た女中、元寛日記は成田五兵衛助近の娘。toyotomi-05・08）。
+# 数え直し：慶長13年＝1608、慶長19年＝1614（冬の陣）、翌年＝1615（夏の陣で落城）。国松 1608年ごろ生→1615年 数え8。季節の語は「冬の陣」（戦の名）だけ。
+#   長持の話は山口休菴咄が伝える話なので「と、山口休菴咄は伝える」と言う。
+# 理解テスト：①豊臣秀頼の息子、国松が、どこで育ち、どうやって大坂城へ入ったかの話 ②1614年、大坂冬の陣のころ、若狭の京極家から大坂城へ
+#   ③京極家（常高院）は、徳川をはばかって国松を若狭で育て、長持に入れて「京極殿御道具」と書き付けて城へ送った ④冬の陣は和睦、国松は城に残り、翌年の落城のあと8歳で命を絶たれた
+title: "国松｜長持に入って大坂城へ"
+yt_title: "豊臣秀頼の息子・国松は、どうやって大坂城へ入ったのか　「京極殿御道具」と書いた長持の中だった"
+description: |-
+  豊臣秀頼の息子、国松は、慶長13年、1608年ごろの生まれです。徳川の目を避けて、城の外、若狭で育てられました。
+  大坂の陣を語った聞き書き『大坂御陣山口休菴咄』によると、国松を預かったのは若狭の大名、京極家。京極家の母、常高院は、秀頼の母、淀殿の妹です。国松は、若狭の弥左衛門という者の姉か妹で、夫を亡くしていた女性に、養子として預けられました。
+  慶長19年、1614年、大坂冬の陣のころ。京極家は国松を、長持、つまり衣類を入れる大きな箱に入れ、「京極殿御道具」と書き付けて大坂城へ送り込んだ、と山口休菴咄は伝えます。冬の陣は和睦で終わりますが、国松は城に残り、翌年、落城のあと、8歳で命を絶たれました。
+  本編では、国松の母・捕らえた場所・年齢が記録で割れていることも並べて、豊臣家が本当に絶えたのかを確かめています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#豊臣秀頼"
+- "#国松"
+- "#大坂の陣"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。人物の姿も、特定の人を写したものではありません。創作の台詞は入れていません。"
+art_dir: out/story/toyotomi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+readings: {京極家だった: キョウゴクケだった}
+out: toyotomi_sonogo_story_s2
+header:
+  tag: "国松（豊臣秀頼の息子）"
+  title: "国松は、何に入って《大坂城》へ？"
+now:
+- {at: "1608年ごろ", text: "1608年ごろ　誕生", point: 0}
+- {at: "若狭", text: "若狭の京極家", point: 0}
+- {at: "1614年", text: "1614年　冬の陣", point: 1}
+- {at: "翌年", text: "1615年　落城", point: 2}
+timeline:
+- {label: "1608"}
+- {label: "1614"}
+- {label: "1615"}
+cards:
+  - type: table
+    title: 国松の歩み
+    from: 1608年ごろ
+    until: 京極家の母
+    items:
+      - {at: "1608年ごろ", text: "1608年ごろ　生まれる"}
+      - {at: "若狭", text: "若狭で　京極家が預かる"}
+    text_y: 0.70
+shots:
+  T06_1:
+    kind: "ai"
+    file: "toyotomi/main/T06.jpg"
+    focus: [0.45, 0.55]
+    move: "in"
+    must: "T06"
+  T05_2:
+    kind: "ai"
+    file: "toyotomi/main/T05.jpg"
+    focus: [0.45, 0.5]
+    move: "right"
+    must: "T05"
+  T04_3:
+    kind: "ai"
+    file: "toyotomi/main/T04.jpg"
+    focus: [0.4, 0.5]
+    move: "left"
+    must: "T04"
+  T04_4:
+    kind: "ai"
+    file: "toyotomi/main/T04.jpg"
+    focus: [0.7, 0.5]
+    move: "right"
+    must: "T04"
+  T05_5:
+    kind: "ai"
+    file: "toyotomi/main/T05.jpg"
+    focus: [0.35, 0.5]
+    move: "in"
+    must: "T05"
+  T06_6:
+    kind: "ai"
+    file: "toyotomi/main/T06.jpg"
+    focus: [0.55, 0.5]
+    move: "left"
+    must: "T06"
+  T06_7:
+    kind: "ai"
+    file: "toyotomi/main/T06.jpg"
+    focus: [0.8, 0.5]
+    move: "in"
+    must: "T06"
+  T07_8:
+    kind: "ai"
+    file: "toyotomi/main/T07.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "T07"
+  T11_9:
+    kind: "ai"
+    file: "toyotomi/main/T11.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "T11"
+  T05_10:
+    kind: "ai"
+    file: "toyotomi/main/T05.jpg"
+    focus: [0.5, 0.45]
+    move: "right"
+    must: "T05"
+lines:
+  # fact: toyotomi-06
+- 語り: "秀頼の息子、国松は、大きな箱に入れられて、大坂城へ、運び込まれた、と伝わる。"
+  shot: T06_1
+  tone: 強調
+  pause: 0.12
+  # fact: toyotomi-09, toyotomi-08
+- 語り: "国松は、1608年ごろの生まれ。徳川の目を避けて、城の外で、育てられた。"
+  shot: T05_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-05
+- 語り: "育ったのは、若狭。預かったのは、若狭の大名、京極家だった。"
+  shot: T04_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-05, toyotomi-08
+- 語り: "京極家の母、常高院は、秀頼の母、淀殿の妹だった。"
+  shot: T04_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-06
+- 語り: "1614年、大坂冬の陣のころ。京極家は、国松を、長持、つまり、衣類を入れる大きな箱に入れて、大坂城へ送り込んだ。"
+  shot: T06_6
+  tone: 強調
+  pause: 0.12
+  # fact: toyotomi-06
+- 語り: "箱には、「京極殿御道具」と、書き付けてあった、と、山口休菴咄は伝える。付き添ったのは、家臣の田中六左衛門と、育ての母。"
+  shot: T06_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: toyotomi-06
+- 語り: "冬の陣は、和睦で終わる。けれど、国松は、そのまま、大坂城に残った。"
+  shot: T07_8
+  tone: 重い
+  pause: 0.12
+  # fact: toyotomi-01
+- 語り: "翌年、城は落ち、国松は、捕らえられて、8歳で、命を絶たれた。"
+  shot: T11_9
+  tone: 重い
+  pause: 0.12
+  # tease：答えは本編 第2章（toyotomi-05 伊勢から奉公に出ていた女中／toyotomi-08 成田五兵衛助近の娘）
+- 語り: "では、国松を産んだ母は、誰だったのか。記録は、2つに割れている。"
+  shot: T05_10
+  tone: 疑問
+  pause: 0.15
