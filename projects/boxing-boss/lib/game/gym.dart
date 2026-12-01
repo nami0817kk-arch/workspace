@@ -12,7 +12,13 @@ enum Facility {
   bags('サンドバッグ', 'Heavy Bags'),
   weights('筋トレ器具', 'Weights'),
   shower('シャワー', 'Showers'),
-  sauna('サウナ', 'Sauna');
+  sauna('サウナ', 'Sauna'),
+  // ⑥エで足した設備（保存は名前なので後ろに足す）
+  camera('分析用のカメラ', 'Video Analysis'),
+  dorm('寮', 'Dormitory'),
+  hypoxic('低酸素室', 'Altitude Room'),
+  care('ケアルーム', 'Treatment Room'),
+  ring2('第2リング', 'Second Ring');
 
   const Facility(this.ja, this.en);
   final String ja, en;
@@ -144,13 +150,13 @@ class Trainer {
 
 /// ジムの建物（移転で大きくなる）
 enum Premises {
-  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 25000, 40, 0, 0, 2),
-  ekimae('駅前のビル', 'Station-front building', 12, 150000, 100, 40, 5000000, 4),
-  own('自社ビル', 'Your own building', 20, 250000, 200, 70, 150000000, 7); // 自社ビルは家賃の代わりに維持費と税
+  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 4, 25000, 40, 0, 0, 2, 3),
+  ekimae('駅前のビル', 'Station-front building', 8, 150000, 100, 40, 5000000, 3, 5),
+  own('自社ビル', 'Your own building', 12, 250000, 200, 70, 150000000, 4, 8); // 自社ビルは家賃の代わりに維持費と税
 
-  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost, this.coaches);
+  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost, this.coaches, this.trainees);
   final String ja, en;
-  final int slots, rent, cap, rep, cost, coaches; // coaches：雇えるトレーナーの数 // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
+  final int slots, rent, cap, rep, cost, coaches, trainees; // trainees：プロテスト前の子（枠の外） // coaches：雇えるトレーナーの数 // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
   String get label => tr(ja, en);
 }
 
@@ -181,9 +187,16 @@ class Gym {
     this.premises = Premises.zakkyo,
     this.debt = 0,
     this.crisis = false,
+    this.inspect = false,
+    Set<Facility>? broken,
+    Map<Facility, double>? wear,
+    Map<Facility, int>? repairs,
   })  : dorm = dorm ?? {},
+        broken = broken ?? {},
+        wear = wear ?? {},
+        repairs = repairs ?? {},
         layers = layers ?? {Layer.kids: members * 0.3, Layer.diet: members * 0.5, Layer.pro: members * 0.2},
-        facilities = facilities ?? {for (final f in Facility.values) f: 0},
+        facilities = {for (final f in Facility.values) f: facilities?[f] ?? 0},
         trainers = trainers ?? [];
 
   String nameJa, nameEn;
@@ -196,6 +209,10 @@ class Gym {
   Premises premises; // 建物
   int debt; // 借金
   bool crisis; // 借金が返せない山場
+  bool inspect; // 設備の点検の契約
+  final Set<Facility> broken; // 壊れている設備（修理まで効きなし）
+  final Map<Facility, double> wear; // 設備の傷み（0〜100）
+  final Map<Facility, int> repairs; // 修理が終わる週
   static const dormPerWeek = 20000;
 
   double get members => layers.values.fold(0.0, (a, b) => a + b);
@@ -214,11 +231,12 @@ class Gym {
   }
 
   String get name => tr(nameJa, nameEn);
-  int level(Facility f) => facilities[f] ?? 0;
+  int level(Facility f) => broken.contains(f) ? 0 : facilities[f] ?? 0; // 壊れていると効きなし
+  int rawLevel(Facility f) => facilities[f] ?? 0;
 
   int get feeIncome => [for (final e in layers.entries) e.value.round() * e.key.fee].fold(0, (a, b) => a + b);
   /// 家賃（維持費）＋設備の維持（1段週6000円）＋指導員・光熱費（練習生1人あたり週700〜1200円。大きいジムほど人手が要る）
-  int get upkeep => premises.rent + facilities.values.fold(0, (a, b) => a + b) * 6000 + (members * const [250, 900, 1500][premises.index]).round();
+  int get upkeep => premises.rent + facilities.entries.fold<int>(0, (a, e) => a + e.value * const [6000, 3000, 5000, 5000, 7000, 6000, 12000, 15000, 10000, 20000][e.key.index]) + (members * const [250, 900, 1500][premises.index]).round();
   int get interest => (debt * 0.002).round(); // 借金の利子（週）
   int get wages => trainers.fold(0, (a, t) => a + t.salary) + dorm.length * dormPerWeek;
 
@@ -229,6 +247,10 @@ class Gym {
         'fac': {for (final e in facilities.entries) e.key.name: e.value},
         'tr': trainers.map((t) => t.toJson()).toList(),
         'dorm': dorm.toList(),
+        if (inspect) 'ins': 1,
+        if (broken.isNotEmpty) 'brk': [for (final f in broken) f.name],
+        if (wear.isNotEmpty) 'wr': {for (final e in wear.entries) e.key.name: e.value},
+        if (repairs.isNotEmpty) 'rp': {for (final e in repairs.entries) e.key.name: e.value},
       };
   factory Gym.fromJson(Map<String, dynamic> j) {
     final fac = (j['fac'] as Map?) ?? {};
@@ -245,6 +267,10 @@ class Gym {
       facilities: {for (final f in Facility.values) f: (fac[f.name] as int?) ?? 0},
       trainers: ((j['tr'] as List?) ?? []).map((t) => Trainer.fromJson((t as Map).cast<String, dynamic>())).toList(),
       dorm: ((j['dorm'] as List?) ?? []).cast<int>().toSet(),
+      inspect: j['ins'] == 1,
+      broken: {for (final n in ((j['brk'] as List?) ?? [])) ...Facility.values.where((f) => f.name == n)},
+      wear: {for (final f in Facility.values) if ((j['wr'] as Map?)?[f.name] != null) f: ((j['wr'] as Map)[f.name] as num).toDouble()},
+      repairs: {for (final f in Facility.values) if ((j['rp'] as Map?)?[f.name] != null) f: ((j['rp'] as Map)[f.name] as num).toInt()},
     );
   }
 }

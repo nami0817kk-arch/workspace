@@ -9,13 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('評判とお金があれば駅前に移れ、選手の枠が増える', () {
     final g = Game.newGame(1);
-    expect(g.gym.slots, 6);
+    expect(g.gym.slots, 4);
     expect(g.canMove(), isFalse);
     g.gym.reputation = 45;
     g.gym.money = 7000000;
     expect(g.move(), isTrue);
     expect(g.gym.premises, Premises.ekimae);
-    expect(g.gym.slots, 12);
+    expect(g.gym.slots, 8);
     expect(g.gym.money, 2000000);
   });
 

@@ -18,6 +18,7 @@ import '../game/rookie.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
+import '../game/matchmaking.dart';
 
 /// 試合：今週の試合・届いた話・決まった試合・自分から申し込む・結果
 class FightsScreen extends StatelessWidget {
@@ -103,7 +104,7 @@ class OfferCard extends StatelessWidget {
               padding: const EdgeInsets.only(right: 6),
               child: ctl.game.npcById(ctl.game.fighter(o.fighterId)?.cls ?? 0, o.opp.id) != null ? Chip2(tr('ランキング戦', 'Ranked'), color: C.redDeep) : Chip2(tr('調整試合', 'Tune-up')),
             ),
-          Expanded(child: Text(o.from, style: ts(11, c: C.sub), overflow: TextOverflow.ellipsis)),
+          Expanded(child: Text('${o.from}・${o.promoter.label}', style: ts(11, c: C.sub), overflow: TextOverflow.ellipsis)),
           Text(mode == OfferMode.due ? tr('今週', 'This week') : tr('$weeks週後', 'In $weeks wk'), style: ts(12, w: FontWeight.w700, c: mode == OfferMode.due ? C.red : C.sub)),
         ]),
         const SizedBox(height: 8),
@@ -135,10 +136,14 @@ class OfferCard extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text('${o.rounds}${tr('回戦', ' rounds')}・${o.opp.record}・${o.opp.regionLabel}${o.opp.rival >= 0 ? tr('・宿敵の選手', ' · rival fighter') : ''}', style: ts(12, c: C.sub)),
-        if (o.away || o.rematch || o.show != 0)
+        if (o.away || o.rematch || o.show != 0 || o.tv || o.hype >= 30 || o.ox['up'] != null || o.ox['nj'] == 1)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Wrap(spacing: 6, children: [
+            child: Wrap(spacing: 6, runSpacing: 4, children: [
+              if (o.tv) Chip2(tr('テレビ中継', 'On TV'), color: C.gold, fg: const Color(0xFF241A06)),
+              if (o.hype >= 30) Chip2(tr('前評判 ${o.hype}', 'Buzz ${o.hype}')),
+              if (o.ox['up'] != null) Chip2(tr('上の階級の体重で', 'At the heavier weight'), color: C.redDeep),
+              if (o.ox['nj'] == 1) Chip2(tr('中立のジャッジ', 'Neutral judges')),
               if (o.away) Chip2(tr('敵地（判定が不利）', 'Away (judges favour him)'), color: C.redDeep),
               if (o.rematch) Chip2(tr('負けたら再戦の約束', 'Rematch clause')),
               if (o.show != 0) Chip2(tr('自主興行', 'Your show'), color: C.gold, fg: const Color(0xFF241A06)),
@@ -158,6 +163,15 @@ class OfferCard extends StatelessWidget {
         if (pen > 0) Text(tr('減量がきつい：スタミナ−${pen.round()}', 'Hard weight cut: −${pen.round()} stamina'), style: ts(12, c: C.warn)),
         if (f.injured) Text(tr('怪我が治っていない（あと${f.injuryWeeks}週）', 'Still injured (${f.injuryWeeks} wk)'), style: ts(12, c: C.red)),
         if (mode != OfferMode.due) _Outcome(lines: g.offerOutcome(f, o)),
+        if (o.ox['ctr'] != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              Expanded(child: Text(tr('逆提案：報酬+10%だけなら受ける', 'Counter: only +10% on the purse'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+              TextButton(onPressed: () => ctl.act(() => g.takeCounter(o)), child: Text(tr('のむ', 'Take it'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+              TextButton(onPressed: () => ctl.act(() => g.pushCounter(o)), child: Text(tr('1回だけ押す', 'Push once'), style: ts(12, w: FontWeight.w700, c: C.warn))),
+            ]),
+          ),
         const SizedBox(height: 8),
         if (mode == OfferMode.offer)
           Row(children: [
@@ -318,36 +332,53 @@ class _Haggle extends StatefulWidget {
 }
 
 class _HaggleState extends State<_Haggle> {
-  bool purse = false, home = false, later = false, rematch = false;
-  Ask get ask => Ask(morePurse: purse, home: home, later: later, rematch: rematch);
+  int purse = 0;
+  bool home = false, neutral = false, earlier = false, later = false, judges = false, rematch = false, tvSlot = false;
+  Ask get ask => Ask(purseUp: purse, home: home, neutral: neutral, earlier: earlier, later: later, judges: judges, rematch: rematch, tvSlot: tvSlot);
 
   @override
   Widget build(BuildContext context) {
     final g = widget.ctl.game, o = widget.o;
-    final risk = g.walkRisk(o, ask);
+    final risk = g.askRisk(o, ask);
+    final tight = o.mandatory || o.mandChal; // 指名試合は報酬だけ
     Widget sw(String t, String sub, bool v, ValueChanged<bool> on) =>
-        SwitchListTile(contentPadding: EdgeInsets.zero, value: v, onChanged: on, title: Text(t, style: ts(14, w: FontWeight.w700)), subtitle: Text(sub, style: ts(11, c: C.faint)));
+        SwitchListTile(contentPadding: EdgeInsets.zero, dense: true, value: v, onChanged: on, title: Text(t, style: ts(14, w: FontWeight.w700)), subtitle: Text(sub, style: ts(11, c: C.faint)));
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
+        child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
           Text(tr('${o.opp.fullName}の陣営と交渉する', 'Negotiate with ${o.opp.fullName}\'s camp'), style: ts(17, w: FontWeight.w700)),
-          Text(tr('交渉は1度だけ。求めるほど話が流れやすい', 'One shot. The more you ask, the likelier they walk'), style: ts(12, c: C.sub)),
+          Text(tr('交渉は1度だけ。求めすぎると逆提案が来るか、話が流れる。${o.promoter.ja}との付き合いが深いほど通りやすい', 'One shot. Ask too much and they counter or walk. A deeper relationship with ${o.promoter.en} helps'), style: ts(12, c: C.sub, h: 1.4)),
+          const SizedBox(height: 8),
+          Text(tr('報酬', 'Purse'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+          Wrap(spacing: 6, children: [
+            for (var k = 0; k < 4; k++)
+              ChoiceChip(
+                label: Text(const ['そのまま', '+10%', '+25%', '+50%'][k], style: ts(12, w: FontWeight.w700)),
+                selected: purse == k,
+                selectedColor: C.redDeep,
+                onSelected: (_) => setState(() => purse = k),
+              ),
+          ]),
+          if (!tight) ...[
+            if (o.away) sw(tr('地元でやる', 'Fight at home'), tr('敵地の判定の不利がなくなるが、報酬の上乗せも消える', 'No more away judging, but no away bonus either'), home, (v) => setState(() => home = v && !(neutral = false))),
+            if (o.away) sw(tr('中立の会場', 'Neutral venue'), tr('地元より通りやすい', 'Easier to get than home'), neutral, (v) => setState(() => neutral = v && !(home = false))),
+            sw(tr('試合を2週早める', 'Bring it forward 2 weeks'), tr('勢いのあるうちに', 'Strike while hot'), earlier, (v) => setState(() => earlier = v && !(later = false))),
+            sw(tr('試合を3週遅らせる', 'Push it back 3 weeks'), tr('準備と減量に時間が取れる', 'More time to prepare and make weight'), later, (v) => setState(() => later = v && !(earlier = false))),
+            sw(tr('中立の国のジャッジ', 'Neutral judges'), tr('敵地でもジャッジが相手寄りにならない', 'No home-town judging'), judges, (v) => setState(() => judges = v)),
+            sw(tr('負けたら再戦の約束', 'Rematch clause'), tr('負けても、もう一度やれる', 'If he loses, he gets another shot'), rematch, (v) => setState(() => rematch = v)),
+            if (!o.tv) sw(tr('テレビの枠を求める', 'Ask for a TV slot'), tr('前評判と人気が上がる', 'More buzz and popularity'), tvSlot, (v) => setState(() => tvSlot = v)),
+          ],
           const SizedBox(height: 6),
-          sw(tr('報酬を上げる（+25%）', 'Bigger purse (+25%)'), tr('${yen(o.purse)} → ${yen((o.purse * 1.25).round())}', '${yen(o.purse)} → ${yen((o.purse * 1.25).round())}'), purse, (v) => setState(() => purse = v)),
-          if (o.away) sw(tr('地元でやる', 'Fight at home'), tr('敵地の判定の不利がなくなるが、報酬の上乗せも消える', 'No more away judging, but no away bonus either'), home, (v) => setState(() => home = v)),
-          sw(tr('試合を3週あとにする', 'Push it back 3 weeks'), tr('準備と減量に時間が取れる', 'More time to prepare and make weight'), later, (v) => setState(() => later = v)),
-          sw(tr('負けたら再戦の約束', 'Rematch clause'), tr('負けても、もう一度やれる', 'If he loses, he gets another shot'), rematch, (v) => setState(() => rematch = v)),
-          const SizedBox(height: 6),
-          Text(tr('話が流れる見込み：${(risk * 100).round()}%', 'Chance they walk: ${(risk * 100).round()}%'), style: ts(13, w: FontWeight.w700, c: risk > 0.35 ? C.warn : C.sub)),
+          Text(tr('話が流れる見込み：${(risk * 100).round()}%（半分ほどは逆提案になる）', 'Chance they balk: ${(risk * 100).round()}% (about half of that is a counter-offer)'), style: ts(13, w: FontWeight.w700, c: risk > 0.35 ? C.warn : C.sub)),
           const SizedBox(height: 10),
           FilledButton(
             onPressed: ask.count == 0
                 ? null
                 : () {
-                    final ok = widget.ctl.negotiate(o, ask);
+                    final r = widget.ctl.act(() => g.haggle(o, ask));
                     Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? tr('条件が通った', 'They agreed') : tr('話が流れた', 'They walked away'))));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r == 1 ? tr('条件が通った', 'They agreed') : r == 2 ? tr('逆提案が来た（話のカードで返事）', 'They countered (answer on the offer card)') : tr('話が流れた', 'They walked away'))));
                   },
             style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size.fromHeight(48)),
             child: Text(tr('この条件で返す', 'Send these terms'), style: ts(15, w: FontWeight.w800)),
@@ -398,6 +429,7 @@ class _PlanShow extends StatefulWidget {
 class _PlanShowState extends State<_PlanShow> {
   int venue = 0;
   bool tv = false;
+  int promo = 0;
   final picked = <int>{};
 
   @override
@@ -405,7 +437,7 @@ class _PlanShowState extends State<_PlanShow> {
     final g = widget.ctl.game;
     final pool = g.showable();
     final card = [for (final f in pool) if (picked.contains(f.id)) f];
-    final (income, cost) = g.showEstimate(venue, tv, card);
+    final (income, cost) = g.showEstimate(venue, tv, card, promo: promo);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.88),
@@ -413,12 +445,12 @@ class _PlanShowState extends State<_PlanShow> {
           Text(tr('興行を打つ（6週後）', 'Plan a show (in 6 weeks)'), style: ts(17, w: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(tr('会場', 'Venue'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-          for (var i = 0; i < venues.length; i++)
+          for (final i in venueOrder)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(venue == i ? Icons.radio_button_checked : Icons.radio_button_off, color: venue == i ? C.red : C.faint),
               onTap: g.venueOpen(i) ? () => setState(() => venue = i) : null,
-              title: Text('${venues[i].label}（${tr('${venues[i].seats}席', '${venues[i].seats} seats')}・${yen(venues[i].cost)}）', style: ts(13, w: FontWeight.w700, c: g.venueOpen(i) ? C.text : C.faint)),
+              title: Text('${venues[i].label}（${tr('${venues[i].seats}席', '${venues[i].seats} seats')}・${yen(venues[i].cost)}・${tr(const ['リング狭い', 'リングふつう', 'リング広い'][venues[i].ring], const ['small ring', 'standard ring', 'big ring'][venues[i].ring])}）', style: ts(13, w: FontWeight.w700, c: g.venueOpen(i) ? C.text : C.faint)),
               subtitle: g.venueOpen(i) ? null : Text(tr('評判${venues[i].rep}から', 'From reputation ${venues[i].rep}'), style: ts(11, c: C.faint)),
             ),
           SwitchListTile(
@@ -428,7 +460,16 @@ class _PlanShowState extends State<_PlanShow> {
             title: Text(tr('テレビ中継を付ける', 'Put it on TV'), style: ts(13, w: FontWeight.w700)),
             subtitle: Text(g.gym.reputation >= tvRep ? tr('目玉の選手の格で放映料が増える', 'TV money grows with your headliner') : tr('評判$tvRepから', 'From reputation $tvRep'), style: ts(11, c: C.faint)),
           ),
-          Text(tr('出る選手', 'Fighters on the card'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+          Text(tr('宣伝', 'Promotion'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+          for (var i = 0; i < showPromos.length; i++)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: promo & (1 << i) != 0,
+              onChanged: (v) => setState(() => promo ^= 1 << i),
+              title: Text('${tr(showPromos[i].$1, showPromos[i].$2)}（${yen(showPromos[i].$3)}）', style: ts(13, w: FontWeight.w700)),
+              subtitle: Text(tr('客の入り +${(showPromos[i].$4 * 100).round()}%', 'Crowd +${(showPromos[i].$4 * 100).round()}%'), style: ts(11, c: C.faint)),
+            ),
+          Text(tr('出る選手（メイン＋前座。デビュー戦の若手も）', 'Fighters (main event and undercard, debuts too)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
           if (pool.isEmpty) Text(tr('出られる選手がいない（試合が決まっている・怪我・合宿）', 'Nobody is free (booked, hurt or away)'), style: ts(12, c: C.faint)),
           for (final f in pool)
             CheckboxListTile(
@@ -441,13 +482,13 @@ class _PlanShowState extends State<_PlanShow> {
           const SizedBox(height: 6),
           Text(tr('見込み：入り ${yen(income)}・出 ${yen(cost)}・差し引き ${income - cost >= 0 ? '+' : '−'}${yen((income - cost).abs())}', 'Estimate: in ${yen(income)}, out ${yen(cost)}, net ${income - cost >= 0 ? '+' : '−'}${yen((income - cost).abs())}'),
               style: ts(13, w: FontWeight.w700, c: income >= cost ? C.good : C.warn)),
-          Text(tr('客の入りの見込み ${(g.showFill(card) * 100).round()}%', 'Expected crowd ${(g.showFill(card) * 100).round()}%'), style: ts(11, c: C.faint)),
+          Text(tr('客の入りの見込み ${(g.showFill(card, promo: promo) * 100).round()}%（KOや接戦が多いと物販も増える）', 'Expected crowd ${(g.showFill(card, promo: promo) * 100).round()}% (KOs and close fights sell merch)'), style: ts(11, c: C.faint)),
           const SizedBox(height: 10),
           FilledButton(
-            onPressed: card.isEmpty || g.gym.money < venues[venue].cost
+            onPressed: card.isEmpty || g.gym.money < venues[venue].cost + g.promoCost(promo)
                 ? null
                 : () {
-                    widget.ctl.planShow(venue, tv, card);
+                    widget.ctl.planShow(venue, tv, card, promo: promo);
                     Navigator.of(context).pop();
                   },
             style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size.fromHeight(48)),

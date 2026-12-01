@@ -13,6 +13,7 @@ enum TK {
   feint, // 相手の守りが下がる
   clinch, // 効いたときに持ち直す
   finisher, // 相手が効いているときに強い
+  ringCut, // 距離の取り合いに強い（逃げ道を塞ぐ・急に出る）
 }
 
 /// 覚えられる決め技（実在のボクシングの技と戦法。漫画の作者が作った技名は使わない）。保存は名前で持つので並びを変えてよい
@@ -51,7 +52,23 @@ enum Tech {
   hitAway('ヒットアンドアウェイ', 'Hit and Away', '打ったらすぐ離れる', 'Hits and gets out', {Stat.foot: 12, Stat.jab: 10}, [Style.outBoxer], {TK.jabAcc, TK.pressGuard}),
   aliShuffle('アリシャッフル', 'Ali Shuffle', '足を素早く入れ替えて相手を惑わす', 'Quick foot shuffle to bamboozle him', {Stat.foot: 13, Stat.speed: 12}, [Style.outBoxer, Style.unorthodox], {TK.feint}),
   switchStance('スイッチ', 'Switch-Hitting', '試合中に構えを左右入れ替える', 'Switches stance mid-fight', {Stat.read: 12, Stat.foot: 11}, [Style.unorthodox, Style.boxerFighter], {TK.feint}),
-  noGuard('ノーガード', 'No Guard', 'わざと手を下げて誘い、打ち返す', 'Drops the hands to bait and counter', {Stat.read: 13, Stat.slip: 12}, [Style.unorthodox, Style.counter], {TK.counter}, flashy: true);
+  noGuard('ノーガード', 'No Guard', 'わざと手を下げて誘い、打ち返す', 'Drops the hands to bait and counter', {Stat.read: 13, Stat.slip: 12}, [Style.unorthodox, Style.counter], {TK.counter}, flashy: true),
+  // ③で足した15（すべて実在の技と戦法）
+  jabCounter('ジャブカウンター', 'Counter Jab', '相手の入り際にジャブを合わせ、距離を戻す', 'Meets him on the way in with a jab', {Stat.jab: 11, Stat.read: 11}, [Style.outBoxer, Style.hitAway, Style.counter], {TK.counter}),
+  bodyCounter('ボディカウンター', 'Body Counter', '相手が顔を打つ瞬間に腹へ返す', 'Digs to the body as he throws upstairs', {Stat.body: 11, Stat.read: 11}, [Style.counter, Style.bodyPuncher], {TK.counter, TK.bodyPow}),
+  oneTwo('ワンツー', 'One-Two', 'ジャブからまっすぐのストレート。基本の連打', 'Jab then straight. The basic combination', {Stat.jab: 9, Stat.cross: 9}, [Style.boxerFighter, Style.outBoxer, Style.hitAway], {TK.crossAcc}),
+  threePunch('スリーパンチコンビ', 'Three-Punch Combo', 'ジャブ・ストレート・フックの3連打', 'Jab, straight, hook', {Stat.combo: 11, Stat.hook: 10}, [Style.boxerFighter, Style.infighter, Style.pressure], {TK.hookAcc}),
+  doubleHook('ダブルフック', 'Double Hook', '同じ手で腹と顔にフックを続ける', 'Same hand, body then head', {Stat.hook: 11, Stat.body: 10}, [Style.infighter, Style.bodyPuncher, Style.pressure], {TK.setup, TK.hookAcc}),
+  swayBack('スウェーバック', 'Sway Back', '上体を反らして外す', 'Leans back out of range', {Stat.slip: 11, Stat.foot: 10}, [Style.outBoxer, Style.hitAway, Style.counter], {TK.headGuard}),
+  parry('パーリング', 'Parrying', 'ジャブとストレートを手ではじく', 'Slaps away jabs and straights', {Stat.guardFace: 11, Stat.read: 10}, [Style.outBoxer, Style.counter, Style.boxerFighter], {TK.headGuard}),
+  blockReturn('ブロック＆リターン', 'Block and Return', 'ガードで受けてすぐ打ち返す', 'Takes it on the gloves and fires straight back', {Stat.guardFace: 11, Stat.combo: 10}, [Style.bull, Style.boxerFighter, Style.pressure], {TK.counter, TK.headGuard}),
+  insideWork('インサイドワーク', 'Inside Work', '組み際の頭の位置取りと短い連打', 'Head position and short shots in the clinch', {Stat.strength: 11, Stat.hook: 10}, [Style.infighter, Style.bull, Style.pressure], {TK.clinch, TK.hookAcc}),
+  sideStep('サイドステップ', 'Side Step', '横に外れて相手の正面を外す', 'Steps off the line of attack', {Stat.foot: 11, Stat.ring: 10}, [Style.outBoxer, Style.hitAway, Style.boxerFighter], {TK.pressGuard}),
+  cutRing('カッティング・ザ・リング', 'Cutting Off the Ring', '先回りして逃げ道を塞ぐ', 'Cuts the angles so he cannot escape', {Stat.ring: 12, Stat.foot: 10}, [Style.pressure, Style.infighter, Style.bull], {TK.ringCut}),
+  stopGo('ストップ＆ゴー', 'Stop and Go', '足を止めて誘い、急に出る', 'Stops dead, then explodes forward', {Stat.foot: 11, Stat.speed: 11}, [Style.hitAway, Style.unorthodox, Style.boxerFighter], {TK.ringCut, TK.feint}),
+  leadUpper('リードアッパー', 'Lead Uppercut', '前の手のアッパー。潜って入る相手に合わせる', 'Lead-hand uppercut for fighters ducking in', {Stat.upper: 11, Stat.read: 10}, [Style.counter, Style.boxerFighter, Style.outBoxer], {TK.upperAcc, TK.pressGuard}),
+  shortStraight('ショートストレート', 'Short Straight', '近い距離でまっすぐ打つ', 'A straight shot thrown up close', {Stat.cross: 11, Stat.speed: 10}, [Style.infighter, Style.pressure, Style.boxerFighter], {TK.crossAcc}),
+  longHook('ロングフック', 'Long Hook', '中間から外側を回るフック。ガードの横を抜く', 'A wide hook from mid range around the guard', {Stat.hook: 11, Stat.power: 10}, [Style.slugger, Style.unorthodox], {TK.hookAcc, TK.hookPow});
 
   const Tech(this.ja, this.en, this.descJa, this.descEn, this.needs, this.styles, this.kinds, {this.flashy = false});
   final String ja, en, descJa, descEn;

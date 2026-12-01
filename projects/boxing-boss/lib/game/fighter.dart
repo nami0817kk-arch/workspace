@@ -17,7 +17,13 @@ enum Trait {
   moody('気分屋', 'Moody', '週ごとの伸びにむらがある', 'Uneven weekly growth'),
   coachable('素直', 'Coachable', '信頼が早く上がる', 'Builds trust quickly'),
   cocky('自信家', 'Cocky', '信頼が低いと指示を聞かない', 'Ignores orders when trust is low'),
-  durable('丈夫', 'Durable', '怪我をしにくい', 'Rarely gets injured');
+  durable('丈夫', 'Durable', '怪我をしにくい。試合の傷も負いにくい', 'Rarely gets injured or cut'),
+  calm('冷静', 'Composed', '劣勢でも作戦が崩れない。疲れても集中が切れない', 'Sticks to the plan when behind or tired'),
+  timid('臆病', 'Timid', '打ち合いを避ける。打たれにくいが手数も少なく、効くと下がる', 'Avoids exchanges: hit less, throws less, backs off when hurt'),
+  aggressive('好戦的', 'Aggressive', '打ち合いに付き合う。倒す力が上がるが、打たれやすい', 'Loves a war: more power, but more punches taken'),
+  studious('研究熱心', 'Student of the Game', 'ビデオ研究がよく効く。試合中に相手の癖を見抜くのが速い', 'Film study pays off; reads opponents faster'),
+  showoff('目立ちたがり', 'Showman', '大舞台・満員の会場で力を出す。派手な技を出したがる', 'Lifts on big nights and loves the flashy shots'),
+  moodMaker('ムードメーカー', 'Life of the Gym', 'ジムの空気を良くして、仲間のやる気を上げる', 'Lifts the whole gym\'s spirits');
 
   const Trait(this.ja, this.en, this.descJa, this.descEn);
   final String ja, en, descJa, descEn;
@@ -25,18 +31,24 @@ enum Trait {
   String get desc => tr(descJa, descEn);
 }
 
+/// 一緒に持たない性格（練習の虫と怠け癖・臆病と好戦的・冷静と気分屋）
+bool traitClash(Trait t, List<Trait> have) {
+  const pairs = [(Trait.gymRat, Trait.lazy), (Trait.timid, Trait.aggressive), (Trait.calm, Trait.moody), (Trait.timid, Trait.cocky)];
+  return pairs.any((p) => (p.$1 == t && have.contains(p.$2)) || (p.$2 == t && have.contains(p.$1)));
+}
+
 /// 練習の種類（週の献立の1枠）。伸びる能力が違い、偏りで型を寄せられる
 enum Train {
-  mitt('ミット打ち', 'Mitts', 'ミット', 'Mitts', 10, {Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.7, Stat.speed: 0.8, Stat.read: 0.2}),
+  mitt('ミット打ち', 'Mitts', 'ミット', 'Mitts', 10, {Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.7, Stat.speed: 0.8, Stat.read: 0.2, Stat.combo: 0.7}),
   bag('サンドバッグ', 'Heavy Bag', 'バッグ', 'Bag', 11, {Stat.power: 1.1, Stat.body: 1.0, Stat.hook: 0.5, Stat.stamina: 0.3}),
-  spar('スパーリング', 'Sparring', 'スパー', 'Spar', 16, {Stat.read: 1.0, Stat.slip: 0.8, Stat.guardFace: 0.8, Stat.guardBody: 0.5, Stat.heart: 0.6, Stat.chin: 0.25, Stat.jab: 0.3}),
-  mass('マスボクシング', 'Mass Boxing', 'マス', 'Mass', 8, {Stat.read: 0.6, Stat.foot: 0.6, Stat.jab: 0.5, Stat.slip: 0.3}),
+  spar('スパーリング', 'Sparring', 'スパー', 'Spar', 16, {Stat.read: 1.0, Stat.slip: 0.8, Stat.guardFace: 0.8, Stat.guardBody: 0.5, Stat.heart: 0.6, Stat.chin: 0.25, Stat.jab: 0.3, Stat.ring: 0.6, Stat.focus: 0.4}),
+  mass('マスボクシング', 'Mass Boxing', 'マス', 'Mass', 8, {Stat.read: 0.6, Stat.foot: 0.6, Stat.jab: 0.5, Stat.slip: 0.3, Stat.ring: 0.4}),
   shadow('シャドー', 'Shadowboxing', 'シャドー', 'Shadow', 6, {Stat.speed: 0.9, Stat.foot: 0.7}),
-  road('ロードワーク', 'Roadwork', '走る', 'Run', 12, {Stat.stamina: 1.2, Stat.foot: 0.8}),
-  weights('筋力トレーニング', 'Strength Training', '筋トレ', 'Lift', 13, {Stat.power: 0.9, Stat.chin: 0.8, Stat.speed: -0.15}),
+  road('ロードワーク', 'Roadwork', '走る', 'Run', 12, {Stat.stamina: 1.2, Stat.foot: 0.8, Stat.recovery: 0.6}),
+  weights('筋力トレーニング', 'Strength Training', '筋トレ', 'Lift', 13, {Stat.power: 0.9, Stat.chin: 0.8, Stat.speed: -0.15, Stat.strength: 1.0}),
   defense('ディフェンス練習', 'Defense Drills', '守り', 'Defense', 9, {Stat.slip: 1.0, Stat.guardFace: 0.9, Stat.guardBody: 0.7}),
   core('腹筋・ボディ受け', 'Core & Body Work', '腹筋', 'Core', 14, {Stat.guardBody: 0.9, Stat.chin: 0.5, Stat.stamina: 0.3}),
-  video('ビデオ研究', 'Film Study', 'ビデオ', 'Film', 2, {Stat.read: 0.9}),
+  video('ビデオ研究', 'Film Study', 'ビデオ', 'Film', 2, {Stat.read: 0.9, Stat.focus: 0.4}),
   tech('技の練習', 'Technique Work', '技', 'Tech', 9, {}),
   rest('休み', 'Rest', '休み', 'Rest', -22, {}),
   // 強化：能力を1つだけ大きく伸ばす（保存は名前なので、並びは後ろに足していく）
@@ -54,7 +66,12 @@ enum Train {
   dStamina('スタミナ強化', 'Stamina Drills', 'スタミナ', 'Cardio', 13, {Stat.stamina: 1.5}),
   dChin('打たれ強さ強化', 'Chin Drills', '打たれ', 'Chin', 11, {Stat.chin: 1.5}),
   dRead('読み強化', 'Ring IQ Drills', '読み', 'IQ', 7, {Stat.read: 1.5}),
-  dHeart('ハート強化', 'Grit Drills', 'ハート', 'Grit', 14, {Stat.heart: 1.5});
+  dHeart('ハート強化', 'Grit Drills', 'ハート', 'Grit', 14, {Stat.heart: 1.5}),
+  dCombo('コンビネーション強化', 'Combination Drills', '連打', 'Combos', 11, {Stat.combo: 1.5}),
+  dRecovery('回復力強化', 'Recovery Drills', '回復', 'Recover', 10, {Stat.recovery: 1.5}),
+  dStrength('体の強さ強化', 'Strength Drills', '体幹', 'Strength', 13, {Stat.strength: 1.5}),
+  dRing('リングの支配強化', 'Ring Control Drills', 'リング', 'Ring', 10, {Stat.ring: 1.5}),
+  dFocus('集中力強化', 'Focus Drills', '集中', 'Focus', 8, {Stat.focus: 1.5});
 
   const Train(this.ja, this.en, this.shortJa, this.shortEn, this.fatigue, this.effects);
   final String ja, en, shortJa, shortEn;
@@ -106,6 +123,11 @@ enum Train {
         Train.dChin => tr('首を鍛え、衝撃に慣れる', 'Neck work to absorb impact'),
         Train.dRead => tr('相手の癖を当てる指導つきの実戦', 'Coached rounds reading tells'),
         Train.dHeart => tr('限界まで追い込む', 'Pushed past the limit'),
+        Train.dCombo => tr('3発・4発の連打をつなげる', 'Chaining three- and four-punch combinations'),
+        Train.dRecovery => tr('全力と休みを短く繰り返す', 'Short bursts with quick recoveries'),
+        Train.dStrength => tr('組み合い・押し合いの稽古', 'Clinch and push-off work'),
+        Train.dRing => tr('コーナーに追い込む・中央を取る稽古', 'Cutting off the ring and taking the centre'),
+        Train.dFocus => tr('疲れた後に指示どおり動く稽古', 'Sticking to the plan when exhausted'),
       };
 }
 
@@ -430,6 +452,7 @@ class Fighter {
     const w = {
       Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.6, Stat.body: 0.7, Stat.power: 1.1, Stat.speed: 1.0,
       Stat.guardFace: 1.0, Stat.guardBody: 0.7, Stat.slip: 0.9, Stat.foot: 0.9, Stat.stamina: 1.0, Stat.chin: 1.0, Stat.read: 1.0, Stat.heart: 0.8,
+      Stat.combo: 0.6, Stat.recovery: 0.6, Stat.strength: 0.6, Stat.ring: 0.6, Stat.focus: 0.6,
     };
     var s = 0.0, n = 0.0;
     w.forEach((k, v) { s += stats[k]! * v; n += v; });
@@ -508,7 +531,7 @@ class Fighter {
         i < menuNames.length ? Train.values.firstWhere((t) => t.name == menuNames[i], orElse: () => defaultMenu[i]) : defaultMenu[i]
     ];
     final gainSrc = (j['gain'] as Map?) ?? {};
-    return Fighter(
+    final f = Fighter(
       id: j['id'] ?? 0,
       name: PersonName.fromJson((j['name'] as Map?)?.cast<String, dynamic>() ?? {}),
       age: j['age'] ?? 20,
@@ -601,6 +624,18 @@ class Fighter {
       stuckWeeks: j['stuck'] ?? 0,
       lastProposal: j['lp'] ?? -99,
     );
+    // 能力が15個だった頃の保存：新しい5つを近い能力から作る
+    if ((j['stats'] as Map?)?.containsKey('combo') != true) {
+      double avg(List<Stat> l, Map<Stat, double> m) => l.map((x) => m[x]!).reduce((a, b) => a + b) / l.length;
+      for (final m in [f.stats, f.ceil]) {
+        m[Stat.combo] = avg([Stat.speed, Stat.jab, Stat.cross], m);
+        m[Stat.recovery] = m[Stat.heart]!;
+        m[Stat.strength] = avg([Stat.chin, Stat.stamina], m);
+        m[Stat.ring] = avg([Stat.foot, Stat.read], m);
+        m[Stat.focus] = avg([Stat.read, Stat.heart], m);
+      }
+    }
+    return f;
   }
 
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
@@ -621,7 +656,7 @@ class Fighter {
     final n = r.chance(0.35) ? 2 : 1;
     while (traits.length < n) {
       final t = r.pick(Trait.values);
-      if (!traits.contains(t) && !(t == Trait.gymRat && traits.contains(Trait.lazy)) && !(t == Trait.lazy && traits.contains(Trait.gymRat))) traits.add(t);
+      if (!traits.contains(t) && !traitClash(t, traits)) traits.add(t);
     }
     final g = r.chance(0.25) ? Growth.early : r.chance(0.67) ? Growth.normal : Growth.late;
     // 身長は普段の体重から（日本の選手のだいたいの目安）、リーチは身長の前後

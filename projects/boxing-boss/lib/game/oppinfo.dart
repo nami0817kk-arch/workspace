@@ -70,7 +70,7 @@ class Outcome {
 
 extension OppInfo on Game {
   /// 読みの深さ：担当トレーナーの腕（1〜20）＋元トレーナーの会長は+3＋ビデオ研究1回につき+3
-  int readDepth(Fighter f, {Offer? o}) => eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * 3 + (f.x['rvi'] == 1 && o != null && o.opp.rival >= 0 ? 6 : 0);
+  int readDepth(Fighter f, {Offer? o}) => eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0) + (o?.studied ?? 0) * (f.has(Trait.studious) ? 4 : 3) + (f.has(Trait.studious) ? 2 : 0) + (f.x['rvi'] == 1 && o != null && o.opp.rival >= 0 ? 6 : 0);
 
   OppReport oppReport(Fighter f, Npc n, {Offer? o}) {
     final depth = readDepth(f, o: o);

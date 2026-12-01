@@ -29,6 +29,8 @@ void main() {
     await tester.pump();
     expect(find.textContaining('見立て'), findsOneWidget);
     expect(find.textContaining('の数字（当たり／手数）'), findsOneWidget); // 前のラウンドの数字
+    expect(find.textContaining('離れながらジャブ'), findsOneWidget); // 戦い方10
+    await tester.scrollUntilVisible(find.text('前に出る'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('前に出る'), findsOneWidget); // 作戦の4つの軸
     await tester.scrollUntilVisible(find.text('叱る'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('叱る'), findsOneWidget);
@@ -63,6 +65,12 @@ void main() {
     // 合間は次のラウンドへ、終わるまで進める
     for (var i = 0; i < 400 && find.text('ジムへ戻る').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 600));
+      // 山場：一時止まったら最初の選択肢を選ぶ
+      final dlg = find.byType(AlertDialog);
+      if (dlg.evaluate().isNotEmpty) {
+        await tester.tap(find.descendant(of: dlg, matching: find.byType(OutlinedButton)).first);
+        await tester.pump();
+      }
       final next = find.textContaining('ラウンドへ');
       if (next.evaluate().isNotEmpty) {
         await tester.tap(next.first);

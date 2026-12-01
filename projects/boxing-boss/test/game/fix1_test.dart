@@ -96,8 +96,8 @@ void main() {
     expect(g.cutPace(f, o), contains('kg'));
   });
 
-  test('技は35あり、1人が覚えられるのは3〜5つ', () {
-    expect(Tech.values.length, 35);
+  test('技は50あり、1人が覚えられるのは3〜5つ', () {
+    expect(Tech.values.length, 50);
     final g = Game.newGame(6);
     final f = g.fighters.first;
     for (final s in Stat.values) {

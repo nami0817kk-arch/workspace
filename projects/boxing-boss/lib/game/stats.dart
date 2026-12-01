@@ -27,7 +27,7 @@ const double statMax = 25.0;
 /// 画面に出す数字（中身×5の整数。1〜125）
 int shown(double v) => (v * 5).round().clamp(1, 125);
 
-/// 能力15個（中身は1〜25、画面では1〜125）。リングの試作の能力（jab〜heart）と同じ並び
+/// 能力20個（中身は1〜25、画面では1〜125）。保存は名前なので、新しい能力は後ろに足す
 enum Stat {
   jab(StatGroup.attack),
   cross(StatGroup.attack),
@@ -43,7 +43,12 @@ enum Stat {
   stamina(StatGroup.body),
   chin(StatGroup.body),
   read(StatGroup.mind),
-  heart(StatGroup.mind);
+  heart(StatGroup.mind),
+  combo(StatGroup.attack), // コンビネーション
+  recovery(StatGroup.body), // 回復力
+  strength(StatGroup.body), // 体の強さ
+  ring(StatGroup.mind), // リングの支配
+  focus(StatGroup.mind); // 集中力
 
   const Stat(this.group);
   final StatGroup group;
@@ -55,7 +60,7 @@ enum Stat {
       case Stat.jab:
         return south ? tr('右ジャブ', 'Jab (R)') : tr('左ジャブ', 'Jab (L)');
       case Stat.cross:
-        return south ? tr('左ストレート', 'Cross (L)') : tr('右ストレート', 'Cross (R)');
+        return tr('ストレート', 'Straight');
       case Stat.hook:
         return tr('フック', 'Hook');
       case Stat.upper:
@@ -82,6 +87,16 @@ enum Stat {
         return tr('読み', 'Ring IQ');
       case Stat.heart:
         return tr('ハート', 'Heart');
+      case Stat.combo:
+        return tr('コンビネーション', 'Combinations');
+      case Stat.recovery:
+        return tr('回復力', 'Recovery');
+      case Stat.strength:
+        return tr('体の強さ', 'Strength');
+      case Stat.ring:
+        return tr('リングの支配', 'Ring Control');
+      case Stat.focus:
+        return tr('集中力', 'Focus');
     }
   }
 }

@@ -6,8 +6,8 @@ import 'package:boxing_boss/game/stats.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('強化の練習は能力が15個そろっていて、選んだ1つだけが伸びる', () {
-    expect(Train.drills.length, 15);
+  test('強化の練習は能力が20個そろっていて、選んだ1つだけが伸びる', () {
+    expect(Train.drills.length, 20);
     for (final s in Stat.values) {
       expect(Train.drillFor(s).drillStat, s);
     }
