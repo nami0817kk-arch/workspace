@@ -12,6 +12,7 @@ import 'controller.dart';
 import 'face.dart';
 import 'scout_reveal.dart';
 import 'theme.dart';
+import '../game/scoutplus.dart';
 
 void openScout(BuildContext context, GameController ctl) {
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ScoutScreen(ctl: ctl)));
@@ -170,7 +171,7 @@ class _CandidateCard extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Stars(f.stars),
+              Stars(g.seenStar(f, watched: c.watched)),
               Text(f.fullName, style: ts(15, w: FontWeight.w700)),
               Text(candidateLine(c), style: ts(11, c: C.sub, h: 1.4)),
               Text('${c.place.label}${c.bullied ? tr('・学校でいじめられているらしい', ' · bullied at school') : ''}', style: ts(11, c: c.bullied ? C.gold : C.faint)),
@@ -196,6 +197,13 @@ class _CandidateCard extends StatelessWidget {
           if (c.fee > 0) Chip2(tr('移籍金 ${yen(c.fee)}', 'Fee ${yen(c.fee)}')),
           Chip2(tr('あと${(c.expires - g.week).clamp(0, 99)}週', '${(c.expires - g.week).clamp(0, 99)} wk left'), fg: c.expires - g.week <= 1 ? C.warn : C.text),
         ]),
+        Padding(padding: const EdgeInsets.only(top: 6), child: Text(g.candidateReveals(c).join(tr('・', ' · ')), style: ts(11, c: C.sub, h: 1.45))),
+        if (g.sideOf(c) != Side.none)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(tr('口説ける見込み：本人 ${(c.interest / 10).round().clamp(0, 10)}割・${g.sideOf(c).ja} ${(g.supportOf(c) / 10).round()}割', 'Odds: him ${(c.interest).round()}% · ${g.sideOf(c).en.toLowerCase()} ${g.supportOf(c)}%'),
+                style: ts(11, w: FontWeight.w700, c: g.supportOf(c) < 40 ? C.warn : C.sub)),
+          ),
         if (c.wishKnown)
           Padding(padding: const EdgeInsets.only(top: 4), child: Text('「${c.wish.desc}」', style: ts(11, c: C.sub)))
         else
@@ -217,6 +225,14 @@ class _CandidateCard extends StatelessWidget {
               child: Text(!g.canTake(c.f) ? tr('枠がいっぱい', 'Roster full') : tr('口説く', 'Pitch him'), style: ts(12, w: FontWeight.w700)),
             ),
           ),
+          if (g.sideOf(c) != Side.none) ...[
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: g.visitsLeft > 0 ? () => _talkSide(context) : null,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.gold), padding: const EdgeInsets.symmetric(horizontal: 8)),
+              child: Text(tr('${g.sideOf(c).ja}と話す', 'Talk to ${g.sideOf(c).en.toLowerCase()}'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+            ),
+          ],
           IconButton(onPressed: () => ctl.dropCandidate(c), icon: const Icon(Icons.close, color: C.faint, size: 20), tooltip: tr('外す', 'Drop')),
         ]),
       ]),
@@ -231,6 +247,27 @@ class _CandidateCard extends StatelessWidget {
       isScrollControlled: true,
       builder: (ctx) => _Pitch(ctl: ctl, c: c),
     );
+  }
+
+  /// ⑤イ 周りを口説く（1週の1回を使う）
+  Future<void> _talkSide(BuildContext context) async {
+    final g = ctl.game;
+    final s = g.sideOf(c);
+    final i = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: C.surface,
+        title: Text(tr('${s.ja}に何と話す？', 'What do you tell his ${s.en.toLowerCase()}?'), style: ts(16, w: FontWeight.w800)),
+        children: [
+          for (var k = 0; k < sideLines(s).length; k++)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, k),
+              child: Text('「${sideLines(s)[k].text}」${sideLines(s)[k].promise.isNotEmpty && sideLines(s)[k].promise != 'fee' ? tr('（約束になる）', ' (a promise)') : ''}', style: ts(13, h: 1.4)),
+            ),
+        ],
+      ),
+    );
+    if (i != null) ctl.act(() => g.talkSide(c, i));
   }
 }
 

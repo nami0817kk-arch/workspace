@@ -4,6 +4,7 @@ import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/matchmaking.dart';
+import '../game/scoutplus.dart';
 import '../game/stats.dart';
 import '../game/world.dart';
 import 'controller.dart';
@@ -180,5 +181,37 @@ class BookingBox extends StatelessWidget {
       ),
     );
     if (r != null) ctl.act(() => ctl.game.vacateBelt(f, b, r));
+  }
+}
+
+/// ⑤カ 約束の帳面（扱いのタブ）
+class PromiseBox extends StatelessWidget {
+  const PromiseBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final l = g.promisesOf(f);
+    if (l.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('約束の帳面', 'Promise book'), style: ts(13, w: FontWeight.w800, c: C.gold)),
+        for (var i = 0; i < l.length; i++)
+          Row(children: [
+            Expanded(
+              child: Text(
+                  tr('${ScoutPlus.promiseJa('${l[i]['k']}')}${l[i]['s'] == 1 ? '（周りへの約束）' : ''}・あと${((l[i]['due'] as num).toInt() - g.week).clamp(0, 999)}週',
+                      '${ScoutPlus.promiseEn('${l[i]['k']}')}${l[i]['s'] == 1 ? ' (to his people)' : ''} · ${((l[i]['due'] as num).toInt() - g.week).clamp(0, 999)} wk'),
+                  style: ts(12, h: 1.5)),
+            ),
+            if (l[i]['ext'] != 1)
+              TextButton(onPressed: () => ctl.act(() => g.extendPromise(f, i)), child: Text(tr('延ばしてもらう', 'Ask for time'), style: ts(11, w: FontWeight.w700, c: C.sub))),
+          ]),
+      ]),
+    );
   }
 }

@@ -685,6 +685,7 @@ extension Career on Game {
       case 3:
         b.c[0].drive += 0.005;
     }
+    if (f.x['rvj'] == 1 && o.opp.rival >= 0) b.c[0].drive += 0.01;
     if (o.ox['opv'] == 1 && (f.has(Trait.aggressive) || f.hasRing(RingTrait.hotHead))) b.c[0].drive += 0.01;
     if (o.ox['ow'] == 1 && b.c[0].quirks.isNotEmpty) b.c[0].seen.add(b.c[0].quirks.first); // 公開練習で癖を読まれる
     if (o.hype >= 50 || o.tv || o.show != 0) b.crowd = 2;
@@ -692,7 +693,7 @@ extension Career on Game {
     b.crowd = o.title != null || o.event != 0 || f.fans >= 40 ? 2 : f.fans < 10 && !o.away ? 0 : 1;
     b.c[0].rebound = math.max(0, cutKg(f)) * 0.8;
     b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
-    if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['sp'] as num?) ?? 0) / 4);
+    if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['spf'] as num?) ?? 0) / 4);
     if (opp.stance != f.stance && opp.stance == Stance.orthodox) b.c[1].spFam = 0.6;
     return b;
   }
@@ -711,7 +712,7 @@ extension Career on Game {
     final f = fighter(o.fighterId)!;
     final r = b.result!;
     final me = b.c[0];
-    if (b.c[1].f.stance == Stance.southpaw && f.stance == Stance.orthodox) f.x['sp'] = ((f.x['sp'] as num?) ?? 0) + 1; // サウスポーに慣れる
+    if (b.c[1].f.stance == Stance.southpaw && f.stance == Stance.orthodox) f.x['spf'] = ((f.x['spf'] as num?) ?? 0) + 1; // サウスポーに慣れる
     final res = r.winner == 0 ? 1 : r.winner == 1 ? -1 : 0;
     f.lastFight = week;
     // 戦績

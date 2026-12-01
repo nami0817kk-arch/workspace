@@ -173,6 +173,7 @@ class FighterScreen extends StatelessWidget {
                     tab([
                       SectionTitle(tr('暮らし', 'Living')),
                       LivingBox(ctl: ctl, f: f),
+                      PromiseBox(ctl: ctl, f: f),
                       SectionTitle(tr('ジムでの扱い', 'Management')),
                       _Manage(ctl: ctl, f: f),
                     ]),

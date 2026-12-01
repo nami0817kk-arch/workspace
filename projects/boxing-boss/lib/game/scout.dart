@@ -9,6 +9,7 @@ import 'legacy.dart';
 import 'persona.dart';
 import 'rng.dart';
 import 'spirit.dart';
+import 'scoutplus.dart';
 import 'living.dart';
 import 'twilight.dart';
 import 'life.dart';
@@ -258,9 +259,12 @@ extension ScoutWork on Game {
       out.add(_makeElite());
       sc.lastElite = week;
     }
+    for (final c in out) {
+      prepCandidate(c);
+    }
     sc.candidates.addAll(out);
     for (final c in out) {
-      sc.met.insert(0, MetKid('${c.f.name.familyJa} ${c.f.name.givenJa}', '${c.f.name.givenEn} ${c.f.name.familyEn}', c.f.stars, c.place.index, week));
+      sc.met.insert(0, MetKid('${c.f.name.familyJa} ${c.f.name.givenJa}', '${c.f.name.givenEn} ${c.f.name.familyEn}', seenStar(c.f), c.place.index, week));
     }
     if (sc.met.length > 200) sc.met.removeRange(200, sc.met.length);
     note('${p.ja}を見に行き、${out.length}人が目に留まった（${yen(p.cost)}）', 'Watched the ${p.en}: ${out.length} caught your eye (${yen(p.cost)})', good: true);
@@ -365,7 +369,7 @@ extension ScoutWork on Game {
     final f = c.f;
     f.potSeen = math.min(1, f.potSeen + 0.25);
     if (!c.wishKnown) c.wishKnown = true;
-    if (rng.chance(0.6)) f.revealTrait(rng);
+    revealOnWatch(c);
     if (c.watched >= 3) f.growthSeen = true;
     c.expires = math.max(c.expires, week + 3);
     return true;
@@ -385,6 +389,9 @@ extension ScoutWork on Game {
     final i = r.range(0, 2);
     final first = out.removeAt(0);
     out.insert(i, first);
+    // 戦う理由が分かると、理由に刺さる台詞が増える
+    final rl = reasonLines[c.f.reason];
+    if (c.watched >= 1 && rl != null) out.add(rl);
     return out;
   }
 
@@ -404,7 +411,7 @@ extension ScoutWork on Game {
 
   /// 台詞の刺さり方（望みに合えば大きく、外れると下がる）
   double _hitOf(Candidate c, Line line) {
-    var hit = line.wish == null ? 8.0 : line.wish == c.wish ? 30.0 : -5.0;
+    var hit = (line.wish == null ? 8.0 : line.wish == c.wish ? 30.0 : -5.0) + reasonHit(c, line);
     if (line.wish == Wish.strong && c.f.has(Trait.cocky)) hit += 8;
     if (c.f.has(Trait.coachable)) hit += 4;
     return hit;
@@ -415,7 +422,7 @@ extension ScoutWork on Game {
 
   /// 気持ち以外の点（条件・評判・熱心さ・会長の腕・宿敵）
   double _baseScore(Candidate c, Terms t) =>
-      termsValue(c, t) + gym.reputation / 4 + smallGymBonus + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this);
+      termsValue(c, t) + gym.reputation / 4 + smallGymBonus + (bg == Background.salesman ? 8 : 0) - (c.rival >= 0 ? 22 : 0) + bossPersuade(this) + sideScore(c);
 
   /// 口説ける見込み（0〜1）。望みが分からないうちは、台詞の刺さり方は読めないので並みとして出す
   double persuadeChance(Candidate c, Line line, Terms t) {
@@ -451,6 +458,7 @@ extension ScoutWork on Game {
     final ok = score >= 70 + rng.next() * 25;
     if (!ok) {
       c.interest = math.max(0, c.interest - 6);
+      persuadeFailed(c);
       sc.why = line.wish != null && line.wish != c.wish
           ? ['台詞が望みに合っていなかったようだ', 'That line didn\'t speak to what he wants']
           : score < 70
@@ -468,6 +476,7 @@ extension ScoutWork on Game {
     giveLiving(f, place: c.place);
     f.x['jw'] = week;
     lifeJoin(f, c.place.ja, c.place.en);
+    afterSign(c, line, t);
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
       freeCoach()?.fighters.add(f.id);
@@ -496,6 +505,7 @@ extension ScoutWork on Game {
 
   /// 毎週：候補の期限・宿敵の横取り・取られた子の成長・いじめられっ子・不満と移籍
   void scoutWeek(void Function(String, String, {bool good, bool bad}) add) {
+    scoutPlusWeek(add);
     // 候補：期限切れと宿敵の横取り
     sc.candidates.removeWhere((c) {
       if (c.rival >= 0 && rng.chance(0.07)) {
