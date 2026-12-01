@@ -15,6 +15,7 @@ import 'rookie.dart';
 import 'spirit.dart';
 import 'goals.dart';
 import 'living.dart';
+import 'bonds.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -362,6 +363,7 @@ class Game {
     prospects.remove(p);
     giveReason(p.fighter, rng, from: p.fromJa);
     giveLiving(p.fighter, from: p.fromJa);
+    p.fighter.x['jw'] = week;
     fighters.add(p.fighter);
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
     assignMentors();
@@ -771,6 +773,7 @@ class Game {
     eventWeek(add);
     _proposeWeek(add);
     scoutWeek(add);
+    bondWeek(add);
     settleShows(add);
     legacyWeek(add);
 
@@ -884,6 +887,7 @@ class Game {
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
     mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
+    if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
     if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
@@ -965,7 +969,8 @@ class Game {
         } ||
             // 強化：担当トレーナーの得意なまとまりなら、さらに伸びる
             (t.isDrill && trainer != null && trainer.focus == t.drillStat!.group);
-        final extra = eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
+        final spar = t == Train.spar ? sparDay(f) : (1.0, 0.0, 1.0); // スパーの相手の強さ・仲
+        final extra = spar.$1 * eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
         t.effects.forEach((s, w) => grow(s, w, extra));
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
         if (t == Train.tech && f.learning != null) {
@@ -992,7 +997,7 @@ class Game {
           if (t == Train.shadow) pull += 0.8;
           f.styleProgress += pull * 2.0 * (aim == f.natStyle ? 1.6 : 1);
         }
-        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1)).clamp(0, 100);
+        f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1) + spar.$2).clamp(0, 100);
         if (t == Train.spar) {
           f.wear = (f.wear + 0.04).clamp(0, 100);
           f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
@@ -1002,7 +1007,7 @@ class Game {
         final list = _injuries[t];
         final edge = f.strained ? 50.0 : 80.0;
         if (!f.injured && f.fatigue > edge && list != null) {
-          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 * spar.$3 : 1) * (f.has(Trait.durable) ? 0.4 : 1);
           if (rng.chance(p)) {
             final inj = rng.pick(list);
             injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag ? Part.fist : t == Train.weights ? Part.back : null, add: add);

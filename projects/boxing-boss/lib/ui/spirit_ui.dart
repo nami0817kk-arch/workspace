@@ -6,6 +6,8 @@ import '../game/spirit.dart';
 import '../game/goals.dart';
 import '../game/living.dart';
 import '../game/gym.dart';
+import '../game/bonds.dart';
+import 'face.dart';
 import 'controller.dart';
 import 'theme.dart';
 
@@ -151,6 +153,89 @@ class LivingBox extends StatelessWidget {
         if (!f.supported && l != Living.full)
           btn(tr('生活費を出して専念させる（月8万円ほど）', 'Cover his living costs so he can go full-time (~¥80k/mo)'), () => ctl.setSupport(f, true), primary: true),
         if (f.supported) btn(tr('生活費を打ち切る', 'Stop covering his costs'), () => ctl.setSupport(f, false)),
+      ]),
+    );
+  }
+}
+
+/// ジムの仲間：関係の印と仲の良さ
+class MatesBox extends StatelessWidget {
+  const MatesBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final list = ctl.game.mates(f);
+    if (list.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(tr('ジムの仲間', 'Gym mates'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+          const Spacer(),
+          Text(tr('ジムの空気：${ctl.game.gymMoodText}', 'Gym mood: ${ctl.game.gymMoodText}'), style: ts(11, c: C.faint)),
+        ]),
+        const SizedBox(height: 6),
+        for (final (o, b, r) in list)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(children: [
+              Face(seed: o.faceSeed, art: o.face, size: 28),
+              const SizedBox(width: 8),
+              SizedBox(width: 80, child: Text(o.shortName, style: ts(13, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+              if (b != null) Chip2(b.label, color: b == Bond.bad ? C.redDeep : b == Bond.friend || b == Bond.rival ? const Color(0xFF5A4A1E) : C.surface2),
+              const SizedBox(width: 8),
+              Expanded(child: Meter(value: (r + 100) / 200, color: r >= 30 ? C.good : r <= -30 ? C.warn : C.sub, height: 6)),
+            ]),
+          ),
+        Text(tr('仲は、一緒にスパーをする・同じトレーナーにつく・勝ちを喜び合うと深まる。1人だけひいきすると、ほかの子との仲が下がる', 'Bonds grow through sparring, sharing a coach and celebrating wins. Favouring one fighter strains the others'),
+            style: ts(11, c: C.faint, h: 1.45)),
+      ]),
+    );
+  }
+}
+
+/// スパーの相手を選ぶ（練習のタブ）
+class SparBox extends StatelessWidget {
+  const SparBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final pool = [for (final o in g.fighters) if (o.id != f.id && o.licensed) o];
+    if (pool.isEmpty) return const SizedBox.shrink();
+    final chosen = (f.x['spp'] as num?)?.toInt();
+    final now = g.sparPartner(f);
+    final next = g.nextFixture(f);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('スパーの日の相手${chosen == null ? '（トレーナーが選んでいる：${now?.shortName ?? 'なし'}）' : ''}', 'Sparring partner${chosen == null ? ' (coach picks: ${now?.shortName ?? 'none'})' : ''}'), style: ts(12, c: C.sub)),
+        const SizedBox(height: 4),
+        Wrap(spacing: 6, runSpacing: 4, children: [
+          ChoiceChip(
+            label: Text(tr('トレーナーに任せる', 'Coach decides'), style: ts(12, w: FontWeight.w700, c: chosen == null ? Colors.white : C.text)),
+            selected: chosen == null,
+            selectedColor: C.redDeep,
+            backgroundColor: C.surface2,
+            showCheckmark: false,
+            onSelected: (_) => ctl.setSparPartner(f, null),
+          ),
+          for (final o in pool)
+            ChoiceChip(
+              label: Text('${o.shortName} ${o.ovr}${next != null && o.style == next.opp.style ? tr('・次の相手と同じ型', ' · same style as next opp') : ''}', style: ts(12, w: FontWeight.w700, c: chosen == o.id ? Colors.white : C.text)),
+              selected: chosen == o.id,
+              selectedColor: C.redDeep,
+              backgroundColor: C.surface2,
+              showCheckmark: false,
+              onSelected: (_) => ctl.setSparPartner(f, o),
+            ),
+        ]),
+        Text(tr('強い相手ほど伸びるが疲れる。次の相手と同じ型の選手と組むと、その試合で少し有利。不仲の相手とは怪我をしやすい', "Stronger partners mean bigger gains and more fatigue. Sparring someone with the next opponent's style helps a little in that fight. Bad blood leads to injuries"),
+            style: ts(11, c: C.faint, h: 1.45)),
       ]),
     );
   }

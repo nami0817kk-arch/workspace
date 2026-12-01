@@ -5,6 +5,7 @@ import 'fighter.dart';
 import 'game.dart';
 import 'lang.dart';
 import 'life.dart';
+import 'bonds.dart';
 import 'rookie.dart';
 import 'scout.dart';
 import 'spirit.dart';
@@ -83,6 +84,7 @@ extension LivingWork on Game {
     if (on == f.supported) return;
     if (on) {
       f.x['sp'] = 1;
+      favoritism(f);
       if (f.living != Living.student) f.living = Living.full;
       f.trust = (f.trust + (f.trueReason == Reason.home ? 10 : 5)).clamp(0, 100);
       note('${f.shortName}の生活費をジムが出すことにした（月8万円ほど）。練習に専念できる', 'The gym now covers ${f.shortName}\'s living costs (about ¥80k a month). He can train full-time', good: true);

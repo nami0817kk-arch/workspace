@@ -16,6 +16,7 @@ import 'rookie.dart';
 import 'scout.dart';
 import 'spirit.dart';
 import 'goals.dart';
+import 'bonds.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -591,7 +592,9 @@ extension Career on Game {
     if (f.lessonStyle >= 0 && f.lessonStyle == opp.style.index) b.c[0].lesson = 0.025; // 振り返った型の相手
     // 戦う理由の力を出す場面・家族が客席に来る
     final (drive, familyWatch) = reasonDrive(f, o, coachAbsent: coachAbsent);
-    b.c[0].drive = drive;
+    b.c[0].drive = drive + friendCheer(f);
+    // スパーで次の相手と同じ型の選手と組んだ
+    if (f.x['sps'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.015);
     b.familyWatch = familyWatch;
     b.reasonIdx = f.hasReason ? f.reason.index : -1;
     b.trueReasonIdx = f.trueReason.index;
@@ -712,6 +715,8 @@ extension Career on Game {
     eventAfter(f, o, res);
     reasonAfterFight(f, o, res);
     goalAfterFight(f, o, res, familyWatch: b.familyWatch);
+    bondAfterFight(f, o, res, stopped);
+    f.x.remove('sps');
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);

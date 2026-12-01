@@ -463,6 +463,7 @@ extension ScoutWork on Game {
     }
     giveReason(f, rng, place: c.place);
     giveLiving(f, place: c.place);
+    f.x['jw'] = week;
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
       final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;

@@ -16,6 +16,7 @@ import '../game/rookie.dart';
 import '../game/events.dart';
 import '../game/goals.dart';
 import '../game/living.dart';
+import '../game/bonds.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -145,6 +146,11 @@ class GameController extends ChangeNotifier {
 
   void quitSchool(Fighter f) {
     game.quitSchool(f);
+    _changed();
+  }
+
+  void setSparPartner(Fighter f, Fighter? p) {
+    game.setSparPartner(f, p);
     _changed();
   }
 
