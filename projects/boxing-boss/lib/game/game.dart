@@ -23,6 +23,7 @@ import 'coaching.dart';
 import 'routine.dart';
 import 'form.dart';
 import 'peak.dart';
+import 'craft.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -942,6 +943,7 @@ class Game {
       final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
       var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
       if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.a('coach') * 0.015;
+      if (s == Stat.read || s == Stat.heart) g *= 0.8; // 読みとハートは試合で多く伸びる
       f.stats[s] = (f.stats[s]! + g).clamp(1.0, statMax);
       gain[s] = (gain[s] ?? 0) + g;
     }
@@ -1015,6 +1017,7 @@ class Game {
         if (combo == 1 && before == Train.video && t == Train.spar) grow(Stat.read, 0.5, extra);
         if (combo == 1 && before != null && before.isDrill) grow(before.drillStat!, 0.4, extra);
         // 技の練習：覚えている途中の技が進む（覚えやすい型・トレーナーの腕で早い）
+        if (t == Train.tech && f.learning == null) drillTech(f, eff * (before == Train.shadow ? 1.2 : 1.0)); // 覚えた技を磨く
         if (t == Train.tech && f.learning != null) {
           final k = (f.learning!.styles.contains(f.style) ? 1.5 : 1.0) * (trainer != null && trainer.teaches.contains(f.learning) ? 1.5 : 1.0);
           f.techProgress += 7 * k * (trainer == null ? 0.6 : 1 + trainer.a('tech') * 0.03) * eff * (0.7 + f.motivation / 200) * (before == Train.shadow ? 1.2 : 1.0);

@@ -20,6 +20,7 @@ import '../game/twilight.dart';
 import 'spirit_ui.dart';
 import 'life_tab.dart';
 import '../game/routine.dart';
+import '../game/craft.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
 import 'trip_sheet.dart';
@@ -355,7 +356,21 @@ class _Special extends StatelessWidget {
         for (final t in f.techs)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Row(children: [Chip2(t.label, color: C.redDeep), const SizedBox(width: 8), Expanded(child: Text(t.desc, style: ts(11, c: C.sub)))]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Chip2(t.label, color: f.techStage(t) == 3 ? C.gold : C.redDeep, fg: f.techStage(t) == 3 ? const Color(0xFF241A06) : Colors.white),
+                const SizedBox(width: 8),
+                Text(stageLabel(f.techStage(t)), style: ts(12, w: FontWeight.w700, c: f.techStage(t) == 3 ? C.gold : f.techStage(t) == 1 ? C.warn : C.text)),
+                const SizedBox(width: 8),
+                if (f.techStage(t) < 3) Expanded(child: Meter(value: f.techNext(t).clamp(0.0, 1.0), color: C.gold, height: 5)) else const Spacer(),
+              ]),
+              Text(f.techStage(t) == 1
+                      ? tr('${t.desc}。技の練習か試合で3回決めると「使える」', '${t.desc}. Drill it or land it 3 times to make it usable')
+                      : f.techStage(t) == 2
+                          ? tr('${t.desc}。試合で8回決めると「得意」（あと${8 - f.techLands(t)}回）', '${t.desc}. Land it 8 times in fights to make it his signature (${8 - f.techLands(t)} to go)')
+                          : tr('${t.desc}。代名詞の技（1.25倍）', '${t.desc}. His signature (×1.25)'),
+                  style: ts(11, c: C.sub, h: 1.4)),
+            ]),
           ),
         if (f.learning != null) ...[
           const SizedBox(height: 4),

@@ -22,6 +22,7 @@ import 'twilight.dart';
 import 'life.dart';
 import 'coaching.dart';
 import 'peak.dart';
+import 'craft.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -732,6 +733,7 @@ extension Career on Game {
         (ja, en, {bool good = false, bool bad = false}) => note(ja, en, good: good, bad: bad));
     f.x.remove('sps');
     lifeAfterFight(f, o, res, b, r);
+    craftAfterFight(f, b, o, res, r);
     farewellAfter(f, o, res);
     f.x.remove('pk');
     // 担当トレーナーも勝つと腕が上がる

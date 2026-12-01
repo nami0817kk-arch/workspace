@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'fighter.dart';
 import 'ringsense.dart';
+import 'craft.dart';
 import 'lang.dart';
 import 'persona.dart';
 import 'training.dart';
@@ -199,6 +200,8 @@ class Corner {
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
   final Map<Stat, int> thrownR = {}, landedR = {};
+  final Map<Stat, int> landedT = {}; // この試合でパンチごとに当てた数
+  final Map<Tech, int> techLands = {}; // この試合で決めた技
   int rangeWonR = 0, rangeAllR = 0, dodgedR = 0, clinchR = 0;
   // 試合の合計（勝ち負けの理由に使う）
   int rangeWonT = 0, rangeAllT = 0;
@@ -841,7 +844,7 @@ class Bout {
   double _base(Stat t) => switch (t) { Stat.jab => 4.0, Stat.cross => 8.5, Stat.hook => 9.5, Stat.upper => 9.5, _ => 7.5 };
 
   /// その種類の技をいくつ持っているか
-  int _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).length + (x.plan.aim != null && x.f.techs.contains(x.plan.aim) && x.plan.aim!.kinds.contains(k) ? 1 : 0);
+  double _count(Corner x, TK k) => x.f.techs.where((t) => t.kinds.contains(k)).fold<double>(0, (s, t) => s + techMult(x.f, t, scouted: big)) + (x.plan.aim != null && x.f.techs.contains(x.plan.aim) && x.plan.aim!.kinds.contains(k) ? 1 : 0);
 
   /// この打ち方を強くする技（打つたびに1つ選ぶ。なければ null）
   Tech? _powerTech(Corner A, Stat type) {
@@ -867,17 +870,24 @@ class Bout {
     var shown = false;
     if (pt != null && tech == null) {
       final aimed = pt == A.plan.aim;
+      final m = techMult(A.f, pt, scouted: this.big); // 技の段階（覚えた0.7・使える1・得意1.25）
       if (pt.flashy) {
         A.lastTech = pt;
-        if (rng.chance(aimed ? 0.3 : 0.22)) {
-          dmg *= 1.45;
+        if (rng.chance((aimed ? 0.3 : 0.22) * m)) {
+          dmg *= 1 + 0.45 * m;
           shown = true;
         } else {
           dmg *= 1.08;
         }
       } else {
-        dmg *= aimed ? 1.16 : 1.12;
-        shown = rng.chance(aimed ? 0.3 : 0.15);
+        dmg *= 1 + (aimed ? 0.16 : 0.12) * m;
+        shown = rng.chance((aimed ? 0.3 : 0.15) * m);
+      }
+      if (shown) {
+        A.techLands[pt] = (A.techLands[pt] ?? 0) + 1;
+        if (A.f.techStage(pt) == 3 && rng.chance(0.5)) {
+          _say('${_n(a)}の代名詞、${pt.ja}！', "${_n(a)}'s signature ${pt.en}!", side: a, big: true);
+        }
       }
     }
     // 相手が効いているときに強い技（ロープ際の連打・デンプシーロールなど）
@@ -897,6 +907,7 @@ class Bout {
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
     if (A.rt(RingTrait.onePunch) && type != Stat.jab) dmg *= 1.12;
     A.landed++;
+    A.landedT[type] = (A.landedT[type] ?? 0) + 1;
     A.landedRound++;
     if (type != Stat.jab) {
       A.power++;
