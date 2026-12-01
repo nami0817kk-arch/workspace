@@ -48,6 +48,53 @@ enum Guard {
   String get desc => tr(descJa, descEn);
 }
 
+/// 戦い方10（作戦の4つの軸をまとめた形。選ぶと軸がそろい、その戦い方だけの効き目もある）
+enum Way {
+  jabOut('離れながらジャブ', 'Jab and move', '足とジャブで距離を保つ', 'Keep him on the end of the jab', [Stat.foot, Stat.jab, Stat.speed]),
+  swarm('前に出て手数', 'Swarm', '前に出て、手数で押す', 'Walk forward and outwork him', [Stat.slip, Stat.hook, Stat.stamina]),
+  counterWait('カウンター待ち', 'Counter-punch', '待って外させ、打ち返す', 'Wait, make him miss, fire back', [Stat.read, Stat.cross, Stat.speed]),
+  trade('中間で打ち合い', 'Trade in the pocket', '中間の距離で強打を打ち合う', 'Stand in the pocket and trade', [Stat.power, Stat.cross, Stat.hook]),
+  bodyAttack('ボディ攻め', 'Go to the body', '腹を叩いて足とスタミナを削る', 'Break him down to the body', [Stat.body, Stat.hook, Stat.stamina]),
+  clinchRest('組みついて休む', 'Tie up and rest', '組みついて息を戻す。点は取れない', 'Hold and recover. Wins no rounds', [Stat.strength, Stat.stamina]),
+  cutOff('追い詰める', 'Cut off the ring', '先回りしてロープ際へ追い込む', 'Cut off the ring and trap him', [Stat.ring, Stat.foot, Stat.strength]),
+  duckIn('頭を振って潜る', 'Slip inside', '頭を振って懐に潜り込む', 'Slip and get inside', [Stat.slip, Stat.guardFace, Stat.hook]),
+  hitRun('打って離れる', 'Hit and move', '打ったらすぐ離れ、打ち返させない', 'Score and get out before he answers', [Stat.foot, Stat.speed, Stat.cross]),
+  upDown('上下の打ち分け', 'Mix head and body', '顔と腹を打ち分けて守りを散らす', 'Split the guard upstairs and down', [Stat.combo, Stat.body, Stat.read]);
+
+  const Way(this.ja, this.en, this.descJa, this.descEn, this.keys);
+  final String ja, en, descJa, descEn;
+  final List<Stat> keys; // 主に効く能力
+  String get label => tr(ja, en);
+  String get desc => tr(descJa, descEn);
+
+  /// この戦い方の作戦
+  GamePlan plan() {
+    final p = switch (this) {
+      Way.jabOut => GamePlan(range: Range.outside, punches: {Stat.jab, Stat.cross}, guard: Guard.slip),
+      Way.swarm => GamePlan(range: Range.inside, punches: {Stat.hook, Stat.body}, pace: Pace.high),
+      Way.counterWait => GamePlan(range: Range.mid, punches: {Stat.cross}, pace: Pace.big, guard: Guard.counter),
+      Way.trade => GamePlan(range: Range.mid, punches: {Stat.cross, Stat.hook}),
+      Way.bodyAttack => GamePlan(range: Range.inside, punches: {Stat.body, Stat.hook}),
+      Way.clinchRest => GamePlan(range: Range.inside, punches: {Stat.jab}, guard: Guard.clinch),
+      Way.cutOff => GamePlan(range: Range.inside, punches: {Stat.body, Stat.hook}, pace: Pace.high),
+      Way.duckIn => GamePlan(range: Range.inside, punches: {Stat.hook, Stat.upper}, guard: Guard.slip),
+      Way.hitRun => GamePlan(range: Range.outside, punches: {Stat.jab, Stat.cross}, guard: Guard.slip),
+      Way.upDown => GamePlan(range: Range.mid, punches: {Stat.body, Stat.hook}),
+    };
+    p.way = this;
+    return p;
+  }
+
+  /// 向き不向き：2＝◎・1＝○・0＝△（主に効く能力が、その選手の能力の平均よりどれだけ高いか）
+  int fit(Fighter f) {
+    final avg = Stat.values.map(f.value).reduce((a, b) => a + b) / Stat.values.length;
+    final k = keys.map(f.value).reduce((a, b) => a + b) / keys.length;
+    return k - avg >= 1.5 ? 2 : k - avg >= -0.5 ? 1 : 0;
+  }
+
+  String mark(Fighter f) => const ['△', '○', '◎'][fit(f)];
+}
+
 /// 作戦の軸2：主に使うパンチ（1〜2つ）の候補
 const planPunches = [Stat.jab, Stat.cross, Stat.hook, Stat.upper, Stat.body];
 
@@ -63,26 +110,27 @@ class GamePlan {
   Pace pace;
   Guard guard;
   Tech? aim; // 覚えた技から1つを狙わせる
+  Way? way; // 戦い方（軸を手で変えると外れる）
 
-  GamePlan copy() => GamePlan(range: range, punches: Set.of(punches), pace: pace, guard: guard, aim: aim);
+  GamePlan copy() => GamePlan(range: range, punches: Set.of(punches), pace: pace, guard: guard, aim: aim)..way = way;
 
   /// 型に合った作戦（相手と、結果だけのときの自分）
   factory GamePlan.forStyle(Style s, Rng rng) => switch (s) {
-        Style.outBoxer => GamePlan(range: Range.outside, punches: {Stat.jab, Stat.cross}, guard: Guard.slip),
-        Style.infighter => GamePlan(range: Range.inside, punches: {Stat.hook, Stat.body}, pace: Pace.high),
+        Style.outBoxer => Way.jabOut.plan(),
+        Style.infighter => Way.swarm.plan(),
         Style.bull => GamePlan(range: Range.inside, punches: {Stat.hook, Stat.upper}, pace: Pace.high),
         Style.slugger => GamePlan(range: Range.mid, punches: {Stat.cross, Stat.hook}, pace: Pace.big),
-        Style.bodyPuncher => GamePlan(range: Range.inside, punches: {Stat.body, Stat.hook}),
-        Style.counter => GamePlan(range: Range.mid, punches: {Stat.cross}, pace: Pace.big, guard: Guard.counter),
+        Style.bodyPuncher => Way.bodyAttack.plan(),
+        Style.counter => Way.counterWait.plan(),
         Style.boxerFighter => GamePlan(range: rng.chance(0.5) ? Range.mid : Range.outside, punches: {Stat.jab, Stat.cross}),
         Style.unorthodox => GamePlan(range: Range.values[rng.range(0, 2)], punches: {planPunches[rng.range(0, 4)]}, guard: Guard.slip),
-        Style.pressure => GamePlan(range: Range.inside, punches: {Stat.body, Stat.hook}, pace: Pace.high),
-        Style.hitAway => GamePlan(range: Range.outside, punches: {Stat.jab, Stat.cross}, guard: Guard.slip),
+        Style.pressure => Way.cutOff.plan(),
+        Style.hitAway => Way.hitRun.plan(),
       };
 
   /// 一行で（実況・記録用）
-  String get summary => tr('${range.ja}・${punches.map(punchJa).join('と')}・${pace.ja}・${guard.ja}${aim != null ? '・${aim!.ja}' : ''}',
-      '${range.en} · ${punches.map(punchEn).join(' & ')} · ${pace.en} · ${guard.en}${aim != null ? ' · ${aim!.en}' : ''}');
+  String get summary => tr('${way != null ? '${way!.ja}：' : ''}${range.ja}・${punches.map(punchJa).join('と')}・${pace.ja}・${guard.ja}${aim != null ? '・${aim!.ja}' : ''}',
+      '${way != null ? '${way!.en}: ' : ''}${range.en} · ${punches.map(punchEn).join(' & ')} · ${pace.en} · ${guard.en}${aim != null ? ' · ${aim!.en}' : ''}');
 }
 
 /// ラウンドごとの採点と、その理由（自分の側から見て）
@@ -98,7 +146,10 @@ class RoundCard {
 enum Care {
   cut('傷を塞ぐ', 'Close the cut'),
   swelling('腫れを冷やす', 'Ice the swelling'),
-  breath('水と息を整える', 'Water and breathe');
+  breath('水と息を整える', 'Water and breathe'),
+  legs('足をほぐす', 'Work the legs'),
+  arms('腕をほぐす', 'Loosen the arms'),
+  cool('頭を冷やす', 'Cool his head');
 
   const Care(this.ja, this.en);
   final String ja, en;
@@ -132,7 +183,7 @@ enum Word {
   String get label => tr(ja, en);
 }
 
-/// ラウンド中の声かけ（1試合に3回）
+/// ラウンド中の声かけ（1ラウンドに1回）
 enum Shout {
   now('今だ！攻めろ', 'Now! Go!'),
   guard('ガード！固めろ', 'Guard up!'),
@@ -140,7 +191,13 @@ enum Shout {
   finish('仕留めろ！', 'Finish him!'),
   clinch('組みつけ！', 'Tie him up!'),
   jab('ジャブ！', 'Jab!'),
-  body('ボディだ！', 'Body!');
+  body('ボディだ！', 'Body!'),
+  eyes('目を狙え！', 'Go for the eye!'),
+  stopLegs('足を止めろ！', 'Take his legs!'),
+  crushHand('利き手を潰せ！', 'Kill the power hand!'),
+  circle('回れ！', 'Circle out!'),
+  center('中央を取れ！', 'Take the centre!'),
+  settle('落ち着け！', 'Settle down!');
 
   const Shout(this.ja, this.en);
   final String ja, en;
@@ -188,6 +245,20 @@ class Corner {
   int shoutLeft = 0;
   int recentHeadHits = 0;
   double swell = 0; // 目の腫れ（読みが落ちる）
+  double legs = 0, armL = 0, armR = 0; // 足・左腕・右腕のたまり（0〜100）
+  GamePlan? basePlan; // 合間に決めた作戦（「落ち着け」で戻す）
+  double rebound = 0; // 計量の後の戻し（kg）
+  double spFam = 1; // 構えの違う相手への慣れ（0〜1）
+
+  /// 前の手（右構えなら左）・後ろの手のたまり
+  double arm(bool lead) => (f.stance == Stance.orthodox) == lead ? armL : armR;
+  void addArm(bool lead, double v) {
+    if ((f.stance == Stance.orthodox) == lead) {
+      armL = math.min(100, armL + v);
+    } else {
+      armR = math.min(100, armR + v);
+    }
+  }
   double sharp = 0; // このラウンドの当たりの上乗せ（言葉が効いた）
   bool steady = false; // このラウンドは硬さが取れている
   bool koRound = false; // このラウンドは倒しに行く（強く打つが、打たれやすい）
@@ -213,6 +284,13 @@ class Corner {
   double bodyTaken = 0;
 
   int v(Stat s) => f.value(s);
+
+  /// 部位の様子（数字は出さず、短い言葉で）
+  String partsLine() {
+    String lv(double x) => x >= 60 ? tr('重い', 'heavy') : x >= 30 ? tr('たまってきた', 'building') : tr('大丈夫', 'fine');
+    return tr('頭 ${lv(100 - hp)}・ボディ ${lv(body)}・足 ${lv(legs)}・目 ${lv(swell)}・傷 ${cut == 0 ? '無し' : cut == 1 ? '浅い' : '深い'}・左腕 ${lv(armL)}・右腕 ${lv(armR)}',
+        'Head ${lv(100 - hp)} · body ${lv(body)} · legs ${lv(legs)} · eye ${lv(swell)} · cut ${cut == 0 ? 'none' : cut == 1 ? 'shallow' : 'deep'} · left arm ${lv(armL)} · right arm ${lv(armR)}');
+  }
   int get thrownRound => thrownR.values.fold(0, (a, b) => a + b);
   int get landedRoundAll => landedR.values.fold(0, (a, b) => a + b);
   double get rangeShareR => rangeAllR == 0 ? 0.5 : rangeWonR / rangeAllR;
@@ -270,7 +348,9 @@ class Bout {
   bool familyWatch = false;
   int peak = -1; // 自分の選手の仕上がり（−1 は測っていない） // 家族が客席に来ている（戦う理由が家族・亡き父）
   int round = 1, moment = 0;
-  int shoutsLeft = 3;
+  int shoutsLeft = 1; // 1ラウンドに1回
+  int ringSize = 1; // 0 狭い・1 ふつう・2 広い（試合の前に分かる）
+  int crowd = 1; // 0 空席が目立つ・1 ふつう・2 満員
   BoutResult? result;
   final List<Call> calls = [];
   final Set<Weak> found = {}; // 見抜いた相手の弱み
@@ -328,6 +408,7 @@ class Bout {
       p.range = Range.inside;
       p.pace = Pace.high;
     }
+    o.basePlan = p;
     if (s == 0 && found.contains(Weak.body)) {
       p.punches
         ..clear()
@@ -356,7 +437,14 @@ class Bout {
         Shout.clinch => ['組みついて時間を稼ぐ', 'ties him up to buy time'],
         Shout.jab => ['ジャブを突いて組み立て直す', 'goes back to the jab'],
         Shout.body => ['ボディを狙い始めた', 'starts digging to the body'],
+        Shout.eyes => ['相手の目を狙って顔を打ち始めた', 'goes after the eye'],
+        Shout.stopLegs => ['腹を叩いて足を止めにいく', 'digs to the body to take his legs'],
+        Shout.crushHand => ['相手の利き腕をガードの上から叩く', 'hammers the power arm through the guard'],
+        Shout.circle => ['回り込んでロープ際から抜ける', 'circles off the ropes'],
+        Shout.center => ['リングの真ん中を取りに行く', 'takes the centre of the ring'],
+        Shout.settle => ['息をついて、作戦に戻った', 'takes a breath and goes back to the plan'],
       };
+      if (s == Shout.settle && c[0].basePlan != null) c[0].plan = c[0].basePlan!.copy();
       _say('会長の声が届いた。${_n(0)}が${did[0]}', 'Your shout gets through. ${_n(0)} ${did[1]}', side: 0);
       return true;
     }
@@ -370,9 +458,16 @@ class Bout {
   /// ラウンド中の声かけ：状況でボタンが変わる（相手が効いている・自分が効いている・ふだん）
   List<Shout> shoutsFor() {
     final me = c[0], o = c[1];
-    if (o.hp < 40 || o.downsRound > 0) return [Shout.finish, Shout.body, Shout.guard];
-    if (me.hp < 45 || me.downsRound > 0) return [Shout.clinch, Shout.away, Shout.guard];
-    return [Shout.jab, Shout.body, Shout.guard];
+    final hot = me.basePlan != null && me.plan.summary != me.basePlan!.summary; // 熱くなって作戦を忘れている
+    final List<Shout> l;
+    if (o.hp < 40 || o.downsRound > 0) {
+      l = [Shout.finish, Shout.body, Shout.stopLegs, Shout.guard];
+    } else if (me.hp < 45 || me.downsRound > 0) {
+      l = [Shout.clinch, Shout.away, Shout.circle, Shout.guard];
+    } else {
+      l = [Shout.jab, Shout.body, Shout.guard, Shout.eyes, Shout.stopLegs, Shout.crushHand, Shout.center, Shout.circle];
+    }
+    return [...l, if (hot) Shout.settle];
   }
 
   /// 合間の言葉：流れで選べる言葉が変わる
@@ -404,6 +499,7 @@ class Bout {
     final me = c[0];
     final changed = me.plan.summary != p.summary;
     me.plan = p.copy();
+    me.basePlan = p.copy();
     if (changed && me.f.has(Trait.coachable)) me.sharp += 0.01;
     if (me.plan.punches.isEmpty) me.plan.punches.add(Stat.jab);
     if (me.plan.aim != null && !me.f.techs.contains(me.plan.aim)) me.plan.aim = null;
@@ -417,6 +513,15 @@ class Bout {
           me.hp = math.min(100, me.hp + 3);
         case Care.breath:
           me.st = math.min(100, me.st + 8);
+          me.body = math.max(0, me.body - 4);
+        case Care.legs:
+          me.legs = math.max(0, me.legs - 22 * trustK);
+        case Care.arms:
+          me.armL = math.max(0, me.armL - 18 * trustK);
+          me.armR = math.max(0, me.armR - 18 * trustK);
+        case Care.cool:
+          me.hp = math.min(100, me.hp + 2);
+          me.steady = true;
       }
     }
     if (word != null) _word(word);
@@ -623,6 +728,7 @@ class Bout {
     if (x.shout == Shout.clinch) r *= 0.3;
     if (x.shout == Shout.guard) r *= 0.2;
     if (x.shout == Shout.away) r *= 0.35;
+    if (x.shout == Shout.circle) r *= 0.8;
     return r;
   }
 
@@ -639,7 +745,7 @@ class Bout {
   /// 1発で減る体力の目盛り（倒れる試合の割合を決める）
   static const _dmgK = 0.68;
 
-  int _want(Corner x) => x.f.has(Trait.timid) && x.hp < 50 && x.shout == null ? 2 : x.shout == Shout.now || x.shout == Shout.finish || x.shout == Shout.clinch ? 0 : x.shout == Shout.away || x.shout == Shout.jab ? 2 : x.plan.range.index;
+  int _want(Corner x) => x.f.has(Trait.timid) && x.hp < 50 && x.shout == null ? 2 : x.shout == Shout.now || x.shout == Shout.finish || x.shout == Shout.clinch ? 0 : x.shout == Shout.away || x.shout == Shout.jab || x.shout == Shout.circle ? 2 : x.shout == Shout.center ? 1 : x.plan.range.index;
 
   /// この場面の距離：望む距離が違えば、足・速さ・腕の長さで取り合う
   void _settleRange() {
@@ -668,7 +774,20 @@ class Bout {
       }
       if (x.shout != null) v += 2;
       v += math.min(3.0, _count(x, TK.ringCut) * 1.5); // 逃げ道を塞ぐ・急に出る
-      if (x.rt(RingTrait.backsUp) && x.hp < 60) v -= 3; // 効くとロープを背負う
+      if (x.rt(RingTrait.backsUp) && x.hp < 60 && x.shout != Shout.center) v -= 3; // 効くとロープを背負う
+      v -= x.legs / 100 * 4; // 足が効いていると距離を取れない
+      final closer = _want(x) < _want(o);
+      if (closer) {
+        v += (1 - ringSize) * 1.5; // 狭いリングは詰める側が有利
+        if (x.plan.way == Way.cutOff) v += x.v(Stat.ring) * 0.4; // 追い詰める
+        if (x.plan.way == Way.duckIn) v += x.v(Stat.slip) * 0.3; // 潜る
+        v += (x.rebound - o.rebound) * 0.25; // 戻しが大きいと押し込める
+      } else {
+        v += (ringSize - 1) * 1.5; // 広いリングは足を使う側が有利
+        if (x.plan.way == Way.hitRun) v += 1.5;
+        if (x.shout == Shout.circle) v += x.v(Stat.foot) * 0.4;
+      }
+      if (x.shout == Shout.center) v += x.v(Stat.ring) * 0.4;
       return v;
     }
 
@@ -746,6 +865,18 @@ class Bout {
     // 連打の技：ワンツー（ジャブの後のストレート）・スリーパンチコンビ（つながった後のフック）
     if (A.chain && type == Stat.cross && A.lastType == Stat.jab && A.f.techs.contains(Tech.oneTwo)) p += 0.04 * techMult(A.f, Tech.oneTwo, scouted: big);
     if (A.chain && type == Stat.hook && A.f.techs.contains(Tech.threePunch)) p += (0.03 + (A.v(Stat.combo) - 10) * 0.002) * techMult(A.f, Tech.threePunch, scouted: big);
+    // 部位：打つ腕が効いていると当たりにくい。足と腕が効いた相手は守れない
+    final lead = type == Stat.jab || type == Stat.hook || type == Stat.body;
+    p -= A.arm(lead) / 100 * 0.04;
+    p += D.legs / 100 * 0.05 + (D.armL + D.armR) / 200 * 0.03;
+    // 戦い方だけの効き目
+    if (A.plan.way == Way.upDown && ((!head && A.lastType != null && A.lastType != Stat.body) || (head && A.setupReady))) p += 0.025;
+    if (D.plan.way == Way.duckIn && head && dist == Range.inside) p -= 0.02;
+    if (D.plan.way == Way.hitRun && dist == Range.outside) p -= 0.02;
+    // 構えの違う相手：慣れていないと当たりにくい
+    if (A.f.stance != D.f.stance) p -= 0.03 * (1 - A.spFam);
+    // 落ち着け：集中力で作戦どおりに
+    if (A.shout == Shout.settle) p += (A.v(Stat.focus) - 8) * 0.003;
     // 距離の技：近いストレート・中間からのフック・入ってくる相手へのリードアッパー・組み際
     if (type == Stat.cross && dist == Range.inside && A.f.techs.contains(Tech.shortStraight)) p += 0.05;
     if (type == Stat.hook && dist != Range.inside && A.f.techs.contains(Tech.longHook)) p += 0.04;
@@ -794,11 +925,12 @@ class Bout {
     if (D.f.has(Trait.timid)) p -= 0.02;
     if (D.f.has(Trait.aggressive)) p += 0.02;
     final home = a == 0 ? !away : away;
-    if (A.f.has(Trait.showoff) && big) p += 0.02;
+    final loud = big || crowd == 2;
+    if (A.f.has(Trait.showoff) && loud) p += 0.02;
     // 素質：当て勘（打ち合いで先に当たる）・終了間際の爆発・声援で燃える
     if (A.rt(RingTrait.timing) && dist != Range.outside) p += 0.02;
     if (A.rt(RingTrait.lateBurst) && moment >= momentsPerRound * 0.8) p += 0.03;
-    if (A.rt(RingTrait.crowdFuel) && home && big) p += 0.03;
+    if (A.rt(RingTrait.crowdFuel) && home && loud) p += 0.03;
     p += A.sharp;
     // 決め技（種類ごとに効く。同じ種類を重ねても上限あり）
     final acc = switch (type) { Stat.jab => TK.jabAcc, Stat.cross => TK.crossAcc, Stat.hook => TK.hookAcc, Stat.upper => TK.upperAcc, _ => TK.bodyAcc };
@@ -821,6 +953,7 @@ class Bout {
     if (a == 0 && (A.plan.guard == Guard.slip || A.plan.guard == Guard.counter) && oppWeak == Weak.rightHand) p += found.contains(Weak.rightHand) ? 0.12 : 0.05;
     if (!rng.chance(p.clamp(0.05, 0.85))) {
       D.dodgedR++;
+      if (D.plan.guard == Guard.block && head) D.addArm(A.shout == Shout.crushHand ? false : type == Stat.jab || type == Stat.cross ? false : true, _base(type) * 0.15 * (D.f.techs.contains(Tech.parry) ? 0.3 : 1) * (A.shout == Shout.crushHand ? 2.5 : 1));
       // 外れ：カウンターの構えなら打ち返す
       final check = D.f.techs.contains(Tech.checkHook) && A.f.style.forward && rng.chance(0.12 * (D.plan.aim == Tech.checkHook ? 1.6 : 1));
       final roll = D.f.techs.contains(Tech.shoulderRoll) && head && rng.chance(0.06 * (D.plan.aim == Tech.shoulderRoll ? 1.6 : 1));
@@ -873,7 +1006,9 @@ class Bout {
     final w = <Stat, double>{};
     for (final s in planPunches) {
       var v = A.stats(s) * _fit[dist]![s]! * (A.plan.punches.contains(s) ? 3.0 : 1.0) * (s == Stat.upper ? 0.7 : 1);
-      if ((A.shout == Shout.jab && s == Stat.jab) || (A.shout == Shout.body && s == Stat.body)) v *= 4;
+      if ((A.shout == Shout.jab && s == Stat.jab) || ((A.shout == Shout.body || A.shout == Shout.stopLegs) && s == Stat.body)) v *= 4;
+      if (A.shout == Shout.eyes && (s == Stat.cross || s == Stat.hook)) v *= 2.5;
+      if (A.shout == Shout.crushHand && (s == Stat.cross || s == Stat.hook)) v *= 1.5;
       if (s == aimType) v *= 1.5;
       w[s] = v;
     }
@@ -908,6 +1043,10 @@ class Bout {
     if (A.shout == Shout.now || A.shout == Shout.finish) dmg *= 1.1;
     if (A.koRound) dmg *= 1.12;
     if (A.f.has(Trait.aggressive)) dmg *= 1.06;
+    final lead = type == Stat.jab || type == Stat.hook || type == Stat.body;
+    dmg *= 1 - A.arm(lead) / 250; // 腕が効いていると弱まる
+    if (type != Stat.jab) A.addArm(lead, 0.6 * (1 + A.f.parts[Part.fist]! / 100)); // 強打を打つと腕にたまる（拳の古傷で多く）
+    dmg *= 1 + ((A.rebound - D.rebound) * 0.008).clamp(-0.04, 0.04);
     if (type != Stat.jab) dmg *= 1 - A.f.parts[Part.fist]! / 250; // 古傷の拳は強打が弱まる
     if (A.f.techs.contains(Tech.stepIn) && type == Stat.cross) dmg *= 1.12;
     final liver = !head && A.f.techs.contains(Tech.liverShot) && rng.chance(A.plan.aim == Tech.liverShot ? 0.35 : 0.25);
@@ -966,7 +1105,9 @@ class Bout {
       D.hp -= _dmgK * dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300) * (D.rt(RingTrait.ironChin) ? 0.85 : 1) * (D.rt(RingTrait.glassChin) ? 1.2 : 1) * (D.rt(RingTrait.sturdyLegs) ? 0.95 : 1);
       D.minHp = math.min(D.minHp, D.hp);
       D.recentHeadHits++;
-      if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8 * (D.rt(RingTrait.swellProne) ? 1.4 : 1));
+      if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8 * (D.rt(RingTrait.swellProne) ? 1.4 : 1) * (A.shout == Shout.eyes ? 1.6 : 1));
+      if (dmg > 10.5) D.legs = math.min(100, D.legs + dmg * 0.5 * (D.rt(RingTrait.sturdyLegs) ? 0.6 : 1)); // 効いた強打で足にくる
+      if (A.shout == Shout.crushHand) D.addArm(false, 1.5);
       if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40) * (D.rt(RingTrait.cutProne) ? 1.5 : 1) * (D.f.has(Trait.durable) ? 0.7 : 1))) {
         D.cut++;
         D.punchCuts++;
@@ -975,6 +1116,7 @@ class Bout {
     } else {
       D.body += _dmgK * dmg * 1.1 * (D.rt(RingTrait.ironBody) ? 0.8 : 1);
       D.bodyTaken += dmg;
+      D.legs = math.min(100, D.legs + _dmgK * dmg * (liver ? 1.6 : 0.4) * (D.rt(RingTrait.sturdyLegs) ? 0.6 : 1) * (A.shout == Shout.stopLegs ? 1.6 : 1));
       D.st = math.max(0, D.st - dmg * 0.9);
       D.hp -= _dmgK * dmg * 0.25;
     }
@@ -1061,6 +1203,7 @@ class Bout {
   }
 
   void _endRound() {
+    shoutsLeft = 1;
     for (final x in c) {
       x.moodSwing = x.f.has(Trait.moody) ? (rng.gauss() * 0.025).clamp(-0.05, 0.05) : 0;
     }
@@ -1115,6 +1258,9 @@ class Bout {
       x.st = math.min(100, x.st + (14 + x.v(Stat.stamina) * 0.9) * rec);
       x.hp = math.min(100, x.hp + (5 + x.v(Stat.heart) * 0.15 + x.v(Stat.recovery) * 0.25) * rec); // 回復力
       x.body = math.max(0, x.body - 8);
+      x.legs = math.max(0, x.legs - 5);
+      x.armL = math.max(0, x.armL - 4);
+      x.armR = math.max(0, x.armR - 4);
     }
     // 相手の陣営も合間に水と息を整える
     c[1].st = math.min(100, c[1].st + 8);

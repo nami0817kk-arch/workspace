@@ -619,8 +619,20 @@ extension Career on Game {
     b.reasonIdx = f.hasReason ? f.reason.index : -1;
     b.punditName = punditLabel();
     b.trueReasonIdx = f.trueReason.index;
+    // 試合の外：リングの広さ（会場で決まる）・会場の空気・計量の後の戻し・構えの慣れ
+    b.ringSize = ringSizeOf(o);
+    b.crowd = o.title != null || o.event != 0 || f.fans >= 40 ? 2 : f.fans < 10 && !o.away ? 0 : 1;
+    b.c[0].rebound = math.max(0, cutKg(f)) * 0.8;
+    b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
+    if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['sp'] as num?) ?? 0) / 4);
+    if (opp.stance != f.stance && opp.stance == Stance.orthodox) b.c[1].spFam = 0.6;
     return b;
   }
+
+  /// リングの広さ：会場ごとに決まり、試合の前に分かる（0 狭い・1 ふつう・2 広い）
+  int ringSizeOf(Offer o) => (o.opp.seed + o.week * 7) % 3;
+
+  static String ringSizeLabel(int s) => [tr('狭い（詰める側が有利）', 'Small (favours pressure)'), tr('ふつう', 'Standard'), tr('広い（足を使う側が有利）', 'Large (favours movers)')][s];
 
   /// 試合の結果を反映する
   FightRec applyBout(Offer o, Bout b) {
@@ -628,6 +640,7 @@ extension Career on Game {
     final f = fighter(o.fighterId)!;
     final r = b.result!;
     final me = b.c[0];
+    if (b.c[1].f.stance == Stance.southpaw && f.stance == Stance.orthodox) f.x['sp'] = ((f.x['sp'] as num?) ?? 0) + 1; // サウスポーに慣れる
     final res = r.winner == 0 ? 1 : r.winner == 1 ? -1 : 0;
     f.lastFight = week;
     // 戦績

@@ -31,7 +31,8 @@ void main() {
 
   test('ラウンド中の声かけのボタンも状況で変わる', () {
     final b = bout();
-    expect(b.shoutsFor(), [Shout.jab, Shout.body, Shout.guard]);
+    expect(b.shoutsFor().take(3), [Shout.jab, Shout.body, Shout.guard]);
+    expect(b.shoutsFor().length, 8); // 声かけ12のうち、ふだんは8つ
     b.c[1].hp = 30;
     expect(b.shoutsFor().first, Shout.finish);
     b.c[1].hp = 100;

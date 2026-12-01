@@ -1,3 +1,4 @@
+import 'package:boxing_boss/game/bout.dart';
 import 'package:boxing_boss/game/fighter.dart';
 import 'package:boxing_boss/game/persona.dart';
 import 'package:boxing_boss/game/ringsense.dart';
@@ -22,5 +23,15 @@ void main() {
     // 一緒に持たない性格
     expect(traitClash(Trait.timid, [Trait.aggressive]), isTrue);
     expect(traitClash(Trait.calm, [Trait.coachable]), isFalse);
+  });
+  test('戦い方10・手当て6・声かけ12', () {
+    expect(Way.values.length, 10);
+    expect(Care.values.length, 6);
+    expect(Shout.values.length, 13); // 今と同じ7つ（組みつけ・仕留めろを含む）＋新しい6つ
+    for (final w in Way.values) {
+      expect(w.plan().way, w);
+    }
+    expect(Way.cutOff.plan().range, Range.inside);
+    expect(Way.hitRun.plan().range, Range.outside);
   });
 }

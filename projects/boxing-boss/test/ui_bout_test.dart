@@ -29,6 +29,8 @@ void main() {
     await tester.pump();
     expect(find.textContaining('見立て'), findsOneWidget);
     expect(find.textContaining('の数字（当たり／手数）'), findsOneWidget); // 前のラウンドの数字
+    expect(find.textContaining('離れながらジャブ'), findsOneWidget); // 戦い方10
+    await tester.scrollUntilVisible(find.text('前に出る'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('前に出る'), findsOneWidget); // 作戦の4つの軸
     await tester.scrollUntilVisible(find.text('叱る'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('叱る'), findsOneWidget);

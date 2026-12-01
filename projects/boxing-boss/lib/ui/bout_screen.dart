@@ -411,6 +411,8 @@ class _BoutScreenState extends State<BoutScreen> {
       _info(tr('型', 'Style'), '${opp.style.label}${e > 0 ? tr('（${me.shortName}が有利）', ' (favours ${me.shortName})') : e < 0 ? tr('（${me.shortName}が苦手）', ' (bad for ${me.shortName})') : ''}', e > 0 ? C.good : e < 0 ? C.warn : C.text),
       _info(tr('身長・リーチ', 'Height / reach'), tr('${opp.heightCm.round()}cm・${opp.reachCm.round()}cm（リーチは${reach >= 0 ? '${me.shortName}が${reach.round()}cm長い' : '相手が${(-reach).round()}cm長い'}）', '${opp.heightCm.round()} cm · ${opp.reachCm.round()} cm (${reach >= 0 ? '${me.shortName} has ${reach.round()} cm more reach' : 'he has ${(-reach).round()} cm more reach'})'), C.text),
       _info(tr('見立て', 'Read'), _strength(o.opp.rating - me.overall), C.text),
+      _info(tr('リング', 'Ring'), Career.ringSizeLabel(bout.ringSize), C.text),
+      if (opp.stance != me.stance) _info(tr('構え', 'Stance'), opp.stance == Stance.southpaw ? tr('サウスポー（慣れ ${(bout.c[0].spFam * 100).round()}%）', 'Southpaw (familiarity ${(bout.c[0].spFam * 100).round()}%)') : tr('右構え', 'Orthodox'), bout.c[0].spFam < 0.5 ? C.warn : C.text),
       if (opp.techs.isNotEmpty) _info(tr('得意な技', 'Signature moves'), opp.techs.map((t) => t.label).join(tr('・', ', ')), C.text),
       Align(
         alignment: Alignment.centerLeft,
@@ -458,8 +460,13 @@ class _BoutScreenState extends State<BoutScreen> {
           ]),
         );
     return [
+      head(tr('戦い方（◎向いている ○ふつう △不向き）', 'Approach (◎ suits him · ○ fine · △ poor fit)'), plan.way?.desc ?? tr('選ぶと下の4つがそろう。下を手で変えると自分の組み立てになる', 'Pick one to set the four choices below; change them by hand to build your own')),
+      _Choices<Way>(items: Way.values, selected: plan.way, label: (w) => '${w.mark(me)} ${w.label}', onPick: (w) => setState(() {
+            final aim = plan.aim;
+            plan = w.plan()..aim = aim;
+          })),
       head(tr('距離', 'Distance'), plan.range.desc),
-      _Choices<Range>(items: Range.values, selected: plan.range, label: (t) => t.label, onPick: (t) => setState(() => plan.range = t)),
+      _Choices<Range>(items: Range.values, selected: plan.range, label: (t) => t.label, onPick: (t) => setState(() => plan..range = t..way = null)),
       head(tr('主に使うパンチ（2つまで）', 'Main punches (up to 2)'), tr('選んだパンチを多く打つ。距離に合うパンチほど当たる', 'He throws these most. Punches that suit the distance land more')),
       _Choices<Stat>(
           items: planPunches,
@@ -467,6 +474,7 @@ class _BoutScreenState extends State<BoutScreen> {
           multi: plan.punches,
           label: (t) => '${punchLabel(t)} ${me.shownStat(t)}',
           onPick: (t) => setState(() {
+                plan.way = null;
                 if (plan.punches.contains(t)) {
                   if (plan.punches.length > 1) plan.punches.remove(t);
                 } else {
@@ -475,9 +483,9 @@ class _BoutScreenState extends State<BoutScreen> {
                 }
               })),
       head(tr('手数', 'Output'), plan.pace.desc),
-      _Choices<Pace>(items: Pace.values, selected: plan.pace, label: (t) => t.label, onPick: (t) => setState(() => plan.pace = t)),
+      _Choices<Pace>(items: Pace.values, selected: plan.pace, label: (t) => t.label, onPick: (t) => setState(() => plan..pace = t..way = null)),
       head(tr('守り', 'Defence'), plan.guard.desc),
-      _Choices<Guard>(items: Guard.values, selected: plan.guard, label: (t) => t.label, onPick: (t) => setState(() => plan.guard = t)),
+      _Choices<Guard>(items: Guard.values, selected: plan.guard, label: (t) => t.label, onPick: (t) => setState(() => plan..guard = t..way = null)),
       if (me.techs.isNotEmpty) ...[
         head(tr('狙わせる技', 'Signature move to look for'), plan.aim == null ? tr('選ぶと、その技を出す回数が増え、決まりやすくなる', 'Pick one and he looks for it more, and it lands better') : plan.aim!.desc),
         _Choices<Tech>(items: me.techs.toList(), selected: plan.aim, label: (t) => t.label, onPick: (t) => setState(() => plan.aim = plan.aim == t ? null : t)),
@@ -528,19 +536,23 @@ class _BoutScreenState extends State<BoutScreen> {
         ),
         LinearProgressIndicator(value: bout.moment / Bout.momentsPerRound, minHeight: 3, color: C.red, backgroundColor: C.line),
         _Bottom(
-          child: Row(children: [
-            for (final s in bout.shoutsFor())
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: OutlinedButton(
-                    onPressed: bout.shoutsLeft > 0 ? () => setState(() => bout.shout(s)) : null,
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 4)),
-                    child: Text(s.label, style: ts(12, w: FontWeight.w700, c: bout.shoutsLeft > 0 ? C.text : C.faint), textAlign: TextAlign.center),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(bout.shoutsLeft > 0 ? tr('声かけ（このラウンドあと1回）', 'Shout (1 left this round)') : tr('声かけ（次のラウンドまで待つ）', 'Shout (wait for next round)'), style: ts(11, c: C.faint)),
+            const SizedBox(height: 4),
+            LayoutBuilder(builder: (context, box) {
+              final w = (box.maxWidth - 18) / 4;
+              return Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final s in bout.shoutsFor())
+                  SizedBox(
+                    width: w,
+                    child: OutlinedButton(
+                      onPressed: bout.shoutsLeft > 0 ? () => setState(() => bout.shout(s)) : null,
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), side: const BorderSide(color: C.line), padding: const EdgeInsets.symmetric(horizontal: 2)),
+                      child: Text(s.label, style: ts(11, w: FontWeight.w700, c: bout.shoutsLeft > 0 ? C.text : C.faint), textAlign: TextAlign.center, maxLines: 2),
+                    ),
                   ),
-                ),
-              ),
-            Text('${bout.shoutsLeft}', style: ts(14, w: FontWeight.w700, c: C.sub)),
+              ]);
+            }),
           ]),
         ),
         ]),
@@ -583,6 +595,7 @@ class _BoutScreenState extends State<BoutScreen> {
           step('1', tr('作戦（相手は${bout.c[1].plan.summary}）', 'Game plan (he is going ${bout.c[1].plan.summary})')),
           ..._planEditor(),
           step('2', tr('手当て（2つまで）', 'Corner work (up to 2)')),
+          Text(bout.c[0].partsLine(), style: ts(12, c: C.sub, h: 1.4)),
           _Choices<Care>(items: Care.values, selected: null, multi: care, label: (k) => k.label, onPick: (k) => setState(() {
             if (!care.remove(k) && care.length < 2) care.add(k);
           })),
