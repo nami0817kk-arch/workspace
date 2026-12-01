@@ -23,6 +23,7 @@ import 'life.dart';
 import 'coaching.dart';
 import 'peak.dart';
 import 'craft.dart';
+import 'review.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -603,6 +604,7 @@ extension Career on Game {
     b.c[0].drive = drive + friendCheer(f) + pkHit;
     b.c[0].st = math.min(100, b.c[0].st + pkSt);
     b.peak = f.peaking ? f.peak.round() : -1;
+    b.cornerPenalty = cornerPenalty(f);
     // 海外のスパーリングパートナー：この試合の相手と同じ型で練習した
     if (f.x['fsp'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.02);
     // 宿敵のジムへの出稽古：こちらの手の内も向こうに伝わった

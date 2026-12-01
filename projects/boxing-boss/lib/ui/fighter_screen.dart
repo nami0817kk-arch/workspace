@@ -21,6 +21,7 @@ import 'spirit_ui.dart';
 import 'life_tab.dart';
 import '../game/routine.dart';
 import '../game/craft.dart';
+import '../game/review.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
 import 'trip_sheet.dart';
@@ -109,6 +110,7 @@ class FighterScreen extends StatelessWidget {
                     ]),
                     // 練習：献立・技・合宿・減量
                     tab([
+                      ReviewBox(f: f),
                       _Delegate(ctl: ctl, f: f),
                       SectionTitle(tr('先週の伸び', 'Last week\'s gains')),
                       _Gains(f: f),
@@ -1119,6 +1121,23 @@ class _Delegate extends StatelessWidget {
               Expanded(child: Text(tr('会長が決めた項目：${own.join('・')}', 'You decided: ${own.join(', ')}'), style: ts(11, c: C.gold))),
               TextButton(onPressed: () => ctl.setDelegated(f, true), child: Text(tr('トレーナーに戻す', 'Hand back'), style: ts(12, w: FontWeight.w700, c: C.red))),
             ]),
+          ),
+        SwitchListTile(
+          value: f.cornerDelegated,
+          onChanged: t == null ? null : (v) => ctl.setCornerDelegated(f, v),
+          activeThumbColor: C.gold,
+          title: Text(tr('試合のセコンドもトレーナーに任せる', 'Let the coach work the corner too'), style: ts(14, w: FontWeight.w700)),
+          subtitle: Text(tr('試合を見るときも、合間の手当てと言葉をトレーナーが決める。結果だけのときは、いつも担当がセコンドにつく（セコンドの腕が高いほど不利が小さい）', 'Even when you watch, the coach picks the between-round care and words. When you skip a fight, the coach always works the corner (better corner work, smaller penalty)'),
+              style: ts(11, c: C.sub, h: 1.45)),
+        ),
+        if (t != null && !(f.delegated && f.cornerDelegated))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: OutlinedButton(
+              onPressed: () => ctl.delegateAll(f),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 40), side: const BorderSide(color: C.gold)),
+              child: Text(tr('全部トレーナーに任せる（育成とセコンド）', 'Hand everything to the coach (training and corner)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+            ),
           ),
       ]),
       ),

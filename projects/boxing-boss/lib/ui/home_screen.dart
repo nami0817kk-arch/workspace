@@ -15,6 +15,7 @@ import 'fights_screen.dart';
 import 'injury_sheet.dart';
 import 'theme.dart';
 import 'happen_card.dart';
+import 'spirit_ui.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
 class HomeScreen extends StatelessWidget {
@@ -44,6 +45,8 @@ class HomeScreen extends StatelessWidget {
           _NextFight(ctl: ctl, goTab: goTab),
           SectionTitle(tr('選手の様子', 'Fighters'), trailing: Text('${g.fighters.length}/${g.gym.slots}', style: ts(13, w: FontWeight.w700, c: C.sub))),
           for (final f in g.fighters) _FighterLine(ctl: ctl, f: f),
+          SectionTitle(tr('今週の練習', 'This week in the gym')),
+          WeekReviews(ctl: ctl),
           SectionTitle(tr('最近のできごと', 'Recent')),
           for (final n in recent)
             Padding(

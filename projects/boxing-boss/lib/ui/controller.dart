@@ -20,6 +20,7 @@ import '../game/bonds.dart';
 import '../game/happen.dart';
 import '../game/twilight.dart';
 import '../game/visits.dart';
+import '../game/review.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -186,6 +187,16 @@ class GameController extends ChangeNotifier {
 
   void callPartner(Partner p, Fighter f) {
     game.callPartner(p, f: f);
+    _changed();
+  }
+
+  void setCornerDelegated(Fighter f, bool on) {
+    game.setCornerDelegated(f, on);
+    _changed();
+  }
+
+  void delegateAll(Fighter f) {
+    game.delegateAll(f);
     _changed();
   }
 

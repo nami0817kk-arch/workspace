@@ -253,6 +253,7 @@ class Bout {
   final Weak oppWeak;
   final double weightPenaltyMe, weightPenaltyOpp;
   bool coachAbsent; // 会長がいない（結果だけ）と少し不利。途中からリングに向かうと消える
+  double cornerPenalty = 0.012; // 会長がいないときの不利（担当トレーナーのセコンドの腕で変わる）
   final int eye; // 担当トレーナーの見る目（様子と採点の読みの正しさ）
   final bool big; // 大きな試合（大舞台で固まる性格に効く）
   final double careBonus; // 傷の手当てのうまさ（トレーナー上がりの会長）
@@ -757,7 +758,7 @@ class Bout {
     if (D.st < 30) p += 0.08;
     if (A.st < 25) p -= 0.08;
     p -= (A.swell / 100) * 0.1;
-    if (a == 0 && coachAbsent) p -= 0.012;
+    if (a == 0 && coachAbsent) p -= cornerPenalty;
     if (A.f.has(Trait.bigStageNerves) && big && !A.steady) p -= 0.04;
     p += A.sharp;
     // 決め技（種類ごとに効く。同じ種類を重ねても上限あり）

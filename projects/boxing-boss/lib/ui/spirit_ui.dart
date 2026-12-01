@@ -9,6 +9,7 @@ import '../game/gym.dart';
 import '../game/bonds.dart';
 import '../game/ringsense.dart';
 import '../game/visits.dart';
+import '../game/review.dart';
 import 'face.dart';
 import 'controller.dart';
 import 'theme.dart';
@@ -303,6 +304,57 @@ class VisitBox extends StatelessWidget {
         if (p != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('${p.ja}が来ている', '${p.en} is in the gym'), style: ts(12, w: FontWeight.w700, c: C.gold))),
         for (final v in Visit.values) row(tr('出稽古：${v.ja}', 'Spar at ${v.en}'), v.desc, g.visitBlock(f, v), () => ctl.goVisit(f, v), v.cost == 0 ? '' : yen(v.cost)),
         for (final q in Partner.values) row(tr('呼ぶ：${q.ja}（2週間）', 'Bring in: ${q.en} (2 weeks)'), q.desc, g.partnerBlock(q, f), () => ctl.callPartner(q, f), yen(q.cost)),
+      ]),
+    );
+  }
+}
+
+/// トレーナーの週評（練習のタブの一番上）
+class ReviewBox extends StatelessWidget {
+  const ReviewBox({super.key, required this.f});
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    if (f.weekReview.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.goldEdge),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.record_voice_over_outlined, size: 18, color: C.gold),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('${f.reviewer}の週評', '${f.reviewer}: this week'), style: ts(11, c: C.faint)),
+            Text('「${f.weekReview}」', style: ts(13, w: FontWeight.w700, h: 1.45)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// ホームの「今週の練習」：選手ごとに週評を1行
+class WeekReviews extends StatelessWidget {
+  const WeekReviews({super.key, required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final list = [for (final f in ctl.game.fighters) if (f.weekReview.isNotEmpty) f];
+    if (list.isEmpty) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final f in list)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: 64, child: Text(f.shortName, style: ts(13, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+              Expanded(child: Text(f.weekReview, style: ts(12, c: C.sub, h: 1.4))),
+            ]),
+          ),
       ]),
     );
   }

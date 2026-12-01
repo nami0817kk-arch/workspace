@@ -17,6 +17,7 @@ import 'controller.dart';
 import 'face.dart';
 import 'opp_sheet.dart';
 import '../game/craft.dart';
+import '../game/review.dart';
 import 'rest_box.dart';
 import 'sound.dart';
 import 'theme.dart';
@@ -251,6 +252,12 @@ class _BoutScreenState extends State<BoutScreen> {
       plan = bout.c[0].plan.copy();
       care.clear();
       word = null;
+      // セコンドを任せている：トレーナーが手当てと言葉を選んでおく（会長は見ているだけ）
+      if (me.cornerDelegated) {
+        final (c0, w0) = widget.ctl.game.trainerCorner(bout, me);
+        care.addAll(c0);
+        word = w0;
+      }
     }
     if (bout.over) {
       timer?.cancel();
