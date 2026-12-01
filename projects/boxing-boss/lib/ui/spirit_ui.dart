@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/spirit.dart';
+import '../game/goals.dart';
+import 'controller.dart';
 import 'theme.dart';
 
 /// 戦う理由：面談で聞いた理由と、力を出す場面
@@ -64,6 +66,45 @@ class MemoBox extends StatelessWidget {
               n(Icons.remove_circle_outline, v[1], C.sub),
               n(Icons.cancel_outlined, v[2], C.warn),
             ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// 次の目標を一緒に決める（本人の希望・上を目指す・足場を固める）
+class GoalChoiceBox extends StatelessWidget {
+  const GoalChoiceBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final c = f.goalChoices;
+    if (c.isEmpty) return const SizedBox.shrink();
+    final tags = [tr('本人の希望', 'His wish'), tr('上を目指す', 'Aim higher'), tr('足場を固める', 'Build the base')];
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(border: C.gold),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(tr('次の目標を一緒に決める', 'Set the next goal together'), style: ts(14, w: FontWeight.w700, c: C.gold)),
+        Text(tr('本人の希望を選ぶとやる気が上がる。会長の案は、信頼が高いほど受け入れてくれる', 'His own wish lifts his spirits. Your ideas land better the more he trusts you'), style: ts(11, c: C.faint, h: 1.45)),
+        const SizedBox(height: 6),
+        for (var i = 0; i < c.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: OutlinedButton(
+              onPressed: () {
+                final r = ctl.chooseGoal(f, c[i]);
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(r)));
+              },
+              style: OutlinedButton.styleFrom(minimumSize: const Size(double.infinity, 44), side: BorderSide(color: i == 0 ? C.gold : C.line), alignment: Alignment.centerLeft),
+              child: Row(children: [
+                Chip2(tags[i < 3 ? i : 2], color: i == 0 ? C.redDeep : C.surface2),
+                const SizedBox(width: 8),
+                Expanded(child: Text(c[i].label, style: ts(13, w: FontWeight.w700))),
+              ]),
+            ),
           ),
       ]),
     );

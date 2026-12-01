@@ -15,6 +15,7 @@ import 'events.dart';
 import 'rookie.dart';
 import 'scout.dart';
 import 'spirit.dart';
+import 'goals.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -710,6 +711,7 @@ extension Career on Game {
     rookieAfter(f, o, res);
     eventAfter(f, o, res);
     reasonAfterFight(f, o, res);
+    goalAfterFight(f, o, res, familyWatch: b.familyWatch);
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4)) note('トレーナー${coach.fullName}の腕が上がった（${coach.skill}）', 'Coach ${coach.fullName} improved (${coach.skill})', good: true);

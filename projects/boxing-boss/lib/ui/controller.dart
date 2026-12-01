@@ -14,6 +14,7 @@ import '../game/lang.dart';
 import '../game/match.dart';
 import '../game/rookie.dart';
 import '../game/events.dart';
+import '../game/goals.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -123,6 +124,12 @@ class GameController extends ChangeNotifier {
   void enterRookie(Fighter f) {
     game.enterRookie(f);
     _changed();
+  }
+
+  String chooseGoal(Fighter f, Goal g) {
+    final r = game.chooseGoal(f, g);
+    _changed();
+    return r;
   }
 
   void enterAClass(Fighter f) {

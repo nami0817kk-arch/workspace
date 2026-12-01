@@ -8,6 +8,7 @@ import 'face.dart';
 import 'fighter_screen.dart';
 import 'theme.dart';
 import 'fighter_strip.dart';
+import '../game/goals.dart';
 
 /// 選手の一覧（総合の力・階級・戦績・状態）
 class FightersScreen extends StatelessWidget {
@@ -60,6 +61,7 @@ class _Row extends StatelessWidget {
                   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(a, style: ts(11.5, w: FontWeight.w700, c: ac), overflow: TextOverflow.ellipsis),
                     Text(b, style: ts(11.5, c: bc), overflow: TextOverflow.ellipsis),
+                    if (ctl.game.goalProgress(f).isNotEmpty) Text(ctl.game.goalProgress(f), style: ts(11.5, c: C.gold), overflow: TextOverflow.ellipsis),
                   ]);
                 }),
                 const SizedBox(height: 6),

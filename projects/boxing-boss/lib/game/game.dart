@@ -13,6 +13,7 @@ import 'promo.dart';
 import 'events.dart';
 import 'rookie.dart';
 import 'spirit.dart';
+import 'goals.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -1164,6 +1165,7 @@ class Game {
   /// 気持ちと、隠れていたことが分かる週ごとの動き
   void _mindWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     spiritWeek(f, add);
+    goalWeek(f, add);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;

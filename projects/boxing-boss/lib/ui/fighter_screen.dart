@@ -68,6 +68,7 @@ class FighterScreen extends StatelessWidget {
                       _Condition(ctl: ctl, g: ctl.game, f: f),
                       if (f.resting || !f.talked || f.moodWeeks != 0)
                         Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: RestBox(ctl: ctl, f: f)),
+                      GoalChoiceBox(ctl: ctl, f: f),
                       ReasonBox(f: f),
                       MemoBox(f: f),
                       SectionTitle(tr('戦い方の型', 'Fighting style')),
