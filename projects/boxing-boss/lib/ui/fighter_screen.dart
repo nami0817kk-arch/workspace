@@ -21,6 +21,7 @@ import 'spirit_ui.dart';
 import 'life_tab.dart';
 import '../game/routine.dart';
 import '../game/craft.dart';
+import '../game/ringcraft.dart';
 import '../game/review.dart';
 import '../game/spirit.dart';
 import 'fighter_strip.dart';
@@ -105,6 +106,20 @@ class FighterScreen extends StatelessWidget {
                             Expanded(child: Text(tr('まだ分からない性格がある', 'There is more to him you have not seen yet'), style: ts(12, c: C.faint))),
                           ]),
                         ),
+                      if (f.conductKnown)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Row(children: [
+                            Chip2(tr('素行 ${f.conductLabel}', 'Conduct: ${f.conductLabel}'), color: C.surface2),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(f.conduct == 0 ? tr('反則はまずしない', 'Almost never fouls') : f.conduct == 2 ? tr('反則が出やすい', 'Prone to fouling') : tr('ふつう', 'Normal'), style: ts(12, c: C.sub))),
+                          ]),
+                        ),
+                      SectionTitle(tr('見抜かれやすい癖', 'Habits opponents can read'), trailing: Text(tr('ビデオとシャドーで直る', 'Film and shadowboxing fix them'), style: ts(11, c: C.faint))),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: Text(f.quirks.isEmpty ? tr('目立つ癖はない', 'No obvious habits') : f.quirks.map((q) => '・${q.label}').join('\n'), style: ts(12, c: C.sub, h: 1.5)),
+                      ),
                       SectionTitle(tr('体の傷み', 'Wear and tear'), trailing: Text(tr('医師の検査で分かる', 'Shown by a doctor'), style: ts(11, c: C.faint))),
                       _Parts(ctl: ctl, f: f),
                     ]),

@@ -26,6 +26,7 @@ import 'peak.dart';
 import 'craft.dart';
 import 'visits.dart';
 import 'review.dart';
+import 'ringcraft.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -1092,6 +1093,7 @@ class Game {
     partnerWeek(f);
     peakWeek(f, f.menu);
     weekReviewOf(f, gain);
+    quirkWeek(f);
     visitWeekEnd(f, add);
     f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
     f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;

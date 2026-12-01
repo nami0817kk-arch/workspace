@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'fighter.dart';
 import 'ringsense.dart';
+import 'ringcraft.dart';
 import 'craft.dart';
 import 'lang.dart';
 import 'persona.dart';
@@ -111,8 +112,13 @@ class GamePlan {
   Guard guard;
   Tech? aim; // 覚えた技から1つを狙わせる
   Way? way; // 戦い方（軸を手で変えると外れる）
+  Pacing pacing = Pacing.even; // ラウンドの配分
+  Set<int> peaks = {}; // 山を作るラウンド
 
-  GamePlan copy() => GamePlan(range: range, punches: Set.of(punches), pace: pace, guard: guard, aim: aim)..way = way;
+  GamePlan copy() => GamePlan(range: range, punches: Set.of(punches), pace: pace, guard: guard, aim: aim)
+    ..way = way
+    ..pacing = pacing
+    ..peaks = Set.of(peaks);
 
   /// 型に合った作戦（相手と、結果だけのときの自分）
   factory GamePlan.forStyle(Style s, Rng rng) => switch (s) {
@@ -222,7 +228,8 @@ enum Method {
   decision('判定', 'Decision'),
   techDecision('負傷判定', 'Technical decision'),
   draw('引き分け', 'Draw'),
-  techDraw('負傷引き分け', 'Technical draw');
+  techDraw('負傷引き分け', 'Technical draw'),
+  dq('反則負け', 'Disqualification');
 
   const Method(this.ja, this.en);
   final String ja, en;
@@ -249,6 +256,15 @@ class Corner {
   GamePlan? basePlan; // 合間に決めた作戦（「落ち着け」で戻す）
   double rebound = 0; // 計量の後の戻し（kg）
   double spFam = 1; // 構えの違う相手への慣れ（0〜1）
+  List<Quirk> quirks = []; // この選手の癖
+  final Set<Quirk> seen = {}; // 相手に見抜かれた癖
+  Stat? lastThrown; // 前に打ったパンチ（癖の場面）
+  bool takeRound = false; // このラウンドは取りに行く
+  int conduct = 1; // 素行（0 良い・1 ふつう・2 荒い）
+  int deduct = 0, deductR = 0; // 減点（試合・このラウンド）
+  final Set<Foul> warned = {};
+  final List<Foul> fouls = [];
+  String mode = ''; // 山場の判断（そのラウンドの残り）
 
   /// 前の手（右構えなら左）・後ろの手のたまり
   double arm(bool lead) => (f.stance == Stance.orthodox) == lead ? armL : armR;
@@ -351,6 +367,16 @@ class Bout {
   int shoutsLeft = 1; // 1ラウンドに1回
   int ringSize = 1; // 0 狭い・1 ふつう・2 広い（試合の前に分かる）
   int crowd = 1; // 0 空席が目立つ・1 ふつう・2 満員
+  List<Judge> panel = const []; // ジャッジ3人
+  bool interactive = false; // 会長が見ている（山場で一時止める）
+  bool trainerDecides = false; // セコンドを任せている（山場はトレーナーが判断）
+  bool strictCoach = false; // 担当トレーナーが厳しい人（山場で攻める・タオルが遅い）
+  int coachCare = 6; // 担当トレーナーのケア（タオルの的確さ）
+  Crux? crux; // 今止まっている山場
+  final Set<Crux> cruxUsed = {};
+  int towelSide = -1; // タオルを投げた側
+  String oppChangeJa = '', oppChangeEn = ''; // 相手が変えた作戦（合間に知らせる）
+  bool oppChangeSeen = false; // トレーナーが気づいた
   BoutResult? result;
   final List<Call> calls = [];
   final Set<Weak> found = {}; // 見抜いた相手の弱み
@@ -416,6 +442,80 @@ class Bout {
     }
     if (o.f.techs.isNotEmpty) p.aim = o.f.techs.elementAt(rng.range(0, o.f.techs.length - 1));
     o.plan = p;
+  }
+
+  /// その戦い方に強い戦い方（③の表の「強い相手」）
+  static Way counterWay(Way w) => switch (w) {
+        Way.jabOut => Way.cutOff,
+        Way.swarm => Way.counterWait,
+        Way.counterWait => Way.jabOut,
+        Way.trade => Way.hitRun,
+        Way.bodyAttack => Way.jabOut,
+        Way.clinchRest => Way.trade,
+        Way.cutOff => Way.counterWait,
+        Way.duckIn => Way.counterWait,
+        Way.hitRun => Way.bodyAttack,
+        Way.upDown => Way.swarm,
+      };
+
+  /// 作戦にいちばん近い戦い方
+  static Way nearestWay(GamePlan p) =>
+      p.way ??
+      (p.guard == Guard.counter
+          ? Way.counterWait
+          : p.guard == Guard.clinch
+              ? Way.clinchRest
+              : p.range == Range.outside
+                  ? Way.jabOut
+                  : p.range == Range.inside
+                      ? (p.punches.contains(Stat.body) ? Way.bodyAttack : Way.swarm)
+                      : Way.trade);
+
+  /// 試合前：上位・王者の陣営は、こちらの直近の戦い方に強い戦い方で来ることがある
+  void studyUs(List<int> lastWays, double chance) {
+    if (lastWays.isEmpty || !rng.chance(chance)) return;
+    final counts = <int, int>{};
+    for (final w in lastWays) {
+      counts[w] = (counts[w] ?? 0) + 1;
+    }
+    final top = counts.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+    final p = counterWay(Way.values[top]).plan();
+    p.aim = c[1].plan.aim;
+    p.pacing = c[1].plan.pacing;
+    c[1].plan = p;
+    c[1].basePlan = p.copy();
+    studied = true;
+  }
+
+  bool studied = false; // 相手の陣営がこちらを研究してきた
+
+  /// 合間：相手の陣営が作戦を変える（上手さは読み・強さ・陣営の腕、揺れあり）
+  void _adapt() {
+    final o = c[1], me = c[0];
+    final before = o.plan.way ?? nearestWay(o.plan);
+    Way? to;
+    final behind = scoreDiff;
+    if (o.hp < 45 || o.st < 25) {
+      to = rng.chance(0.5) ? Way.clinchRest : Way.hitRun;
+    } else if (me.hp < 45) {
+      to = rng.chance(0.5) ? Way.cutOff : Way.trade;
+    } else if (round == rounds && behind > 0) {
+      to = Way.swarm;
+    } else if (behind >= 2 && rng.chance(0.35 + o.v(Stat.read) * 0.02)) {
+      to = counterWay(me.plan.way ?? nearestWay(me.plan));
+    }
+    if (to == null || to == before) return;
+    if (!rng.chance(0.55 + o.v(Stat.read) * 0.02)) return; // 変え損ねることもある
+    final p = to.plan();
+    p.aim = o.plan.aim;
+    p.pacing = o.plan.pacing;
+    p.peaks = o.plan.peaks;
+    o.plan = p;
+    o.basePlan = p.copy();
+    oppChangeJa = to.ja;
+    oppChangeEn = to.en;
+    oppChangeSeen = rng.chance(0.4 + eye * 0.04); // 見る目が低いと見落とす
+    if (oppChangeSeen) _pundit('${_n(1)}の陣営、作戦を変えてきましたね。${to.ja}です', '${_n(1)}\'s corner has changed it up: ${to.en.toLowerCase()}');
   }
 
   /// 声かけ。信頼と疲れ、性格で聞くかが決まる
@@ -495,7 +595,8 @@ class Bout {
   Word? get reasonWord => reasonIdx < 0 || reasonIdx > 6 ? null : const [Word.rFamily, Word.rProve, Word.rFather, Word.rStrength, Word.rFame, Word.rHome, Word.rExpect][reasonIdx];
 
   /// 合間：作戦・狙い・手当てを決めて次のラウンドへ
-  void setCorner(GamePlan p, List<Care> care, {Word? word}) {
+  void setCorner(GamePlan p, List<Care> care, {Word? word, bool take = false}) {
+    c[0].takeRound = take;
     final me = c[0];
     final changed = me.plan.summary != p.summary;
     me.plan = p.copy();
@@ -708,7 +809,235 @@ class Bout {
       x.recentHeadHits = math.max(0, x.recentHeadHits - (moment % 3 == 0 ? 1 : 0));
     }
     if (over) return;
+    for (var s = 0; s < 2 && !over; s++) {
+      if (rng.chance(_foulRate(c[s]))) _foul(s);
+    }
+    if (over) return;
+    _checkCrux();
     if (moment >= momentsPerRound) _endRound();
+  }
+
+  // ---------- ③B 癖 ----------
+  double _quirkEdge(Corner A, Corner D, Stat type, bool head) {
+    var e = 0.0;
+    for (final q in D.quirks) {
+      final hit = switch (q) {
+        Quirk.rightShoulder => head && D.lastThrown == Stat.cross && (A.plan.guard == Guard.counter || A.plan.guard == Guard.slip),
+        Quirk.openAfterJab => head && D.lastThrown == Stat.jab,
+        Quirk.bodyBack => !head,
+        Quirk.wideHook => head && D.lastThrown == Stat.hook,
+        Quirk.flatFeet => dist == Range.mid && type != Stat.jab,
+        Quirk.chinUp => head && D.st < 40 && (type == Stat.upper || type == Stat.cross),
+        Quirk.ropeFreeze => dist == Range.inside && A.plan.range == Range.inside,
+        Quirk.guardDrop => head && D.plan.range == Range.inside && (type == Stat.cross || type == Stat.upper),
+      };
+      if (hit) e += D.seen.contains(q) ? 0.05 : 0.008;
+    }
+    return math.min(0.08, e);
+  }
+
+  /// 合間：癖を見抜く（読み・見る目・研究熱心。後半に勝負なら序盤に探る）
+  void _readQuirks() {
+    for (var s = 0; s < 2; s++) {
+      final r = c[s], t = c[1 - s];
+      final left = [for (final q in t.quirks) if (!t.seen.contains(q)) q];
+      if (left.isEmpty) continue;
+      var ch = 0.08 + r.v(Stat.read) * 0.008 + (s == 0 ? eye * 0.008 : 0.04) + (r.f.has(Trait.studious) ? 0.1 : 0);
+      if (r.plan.pacing == Pacing.late && round <= (rounds / 3).ceil()) ch += 0.12;
+      if (!rng.chance(ch)) continue;
+      final q = rng.pick(left);
+      t.seen.add(q);
+      if (s == 0) {
+        _say('トレーナー「見えたぞ。${_n(1)}は${q.ja}」', 'Coach: "Got it. ${_n(1)}: ${q.en.toLowerCase()}"', side: 0, kind: CallKind.flow);
+      } else if (eye >= 10) {
+        _say('トレーナー「こっちの癖（${q.ja}）を読まれてるぞ」', 'Coach: "They have read our habit (${q.en.toLowerCase()})"', side: 1, kind: CallKind.flow);
+      }
+    }
+  }
+
+  // ---------- ③C 配分 ----------
+  bool _firstHalf() => round <= (rounds + 1) ~/ 2;
+  bool _early() => round <= (rounds / 3).ceil();
+  double _paceRate(Corner x) {
+    var r = switch (x.plan.pacing) {
+      Pacing.even => 1.0,
+      Pacing.early => _firstHalf() ? 1.1 : 0.92,
+      Pacing.late => _early() ? 0.88 : !_firstHalf() ? 1.08 : 1.0,
+      Pacing.peak => x.plan.peaks.contains(round) ? 1.2 : 0.95,
+    };
+    if (x.takeRound) r *= 1.15;
+    return r;
+  }
+
+  double _paceCost(Corner x) =>
+      (x.plan.pacing == Pacing.early && _firstHalf()
+          ? 1.1
+          : x.plan.pacing == Pacing.late && _early()
+              ? 0.85
+              : x.plan.pacing == Pacing.peak && x.plan.peaks.contains(round)
+                  ? 1.3
+                  : 1.0) *
+      (x.takeRound ? 1.25 : 1);
+
+  double _paceAcc(Corner x) => (x.takeRound ? 0.02 : 0) + (x.plan.pacing == Pacing.peak && x.plan.peaks.contains(round) ? 0.01 + (x.v(Stat.focus) - 10) * 0.002 : 0);
+
+  /// 合間に出す、このラウンドの配分の一言
+  String get paceNote {
+    final p = c[0].plan.pacing;
+    if (p == Pacing.late) return _early() ? tr('配分：様子見のラウンド', 'Pacing: a feeling-out round') : !_firstHalf() ? tr('配分：ここから勝負', 'Pacing: time to push') : '';
+    if (p == Pacing.early) return _firstHalf() ? tr('配分：前半の勝負どころ', 'Pacing: push while fresh') : tr('配分：後半は粘る', 'Pacing: hang on late');
+    if (p == Pacing.peak) return c[0].plan.peaks.contains(round) ? tr('配分：山のラウンド（全力）', 'Pacing: an all-out round') : '';
+    return '';
+  }
+
+  // ---------- ③E 反則と減点 ----------
+  double _foulRate(Corner x) {
+    if (x.conduct == 0) return 0.00012; // 素行が良いと、基本的に反則しない
+    var r = x.conduct == 2 ? 0.0045 : 0.0016;
+    if (x.st < 30) r *= 1.5;
+    if (x.basePlan != null && x.plan.summary != x.basePlan!.summary) r *= 1.5; // 熱くなっている
+    if (x.f.has(Trait.aggressive)) r *= 1.3;
+    if (x.f.has(Trait.calm)) r *= 0.6;
+    return r * (1.3 - x.v(Stat.focus) / 40);
+  }
+
+  void _foul(int s) {
+    final x = c[s], o = c[1 - s];
+    final pool = x.conduct == 2 ? [Foul.headbutt, Foul.afterBell, Foul.lowBlow, Foul.holding, Foul.rabbit, Foul.headbutt] : [Foul.lowBlow, Foul.holding, Foul.holding, Foul.rabbit];
+    final k = rng.pick(pool);
+    x.fouls.add(k);
+    _say('${_n(s)}の${k.ja}！', '${k.en} by ${_n(s)}!', side: 1 - s, big: true);
+    if (!x.warned.contains(k) && k != Foul.headbutt && k != Foul.afterBell) {
+      x.warned.add(k);
+      _say('レフェリーが${_n(s)}に注意を与える', 'The referee warns ${_n(s)}', kind: CallKind.ring);
+      return;
+    }
+    var pts = 1;
+    if (k == Foul.headbutt && rng.chance(0.4)) {
+      o.cut++;
+      o.punchCuts++;
+      pts = 2;
+      _say('${_n(1 - s)}の額が切れた', '${_n(1 - s)} is cut from the butt', side: s, big: true);
+    }
+    x.deduct += pts;
+    x.deductR += pts;
+    _say('${_n(s)}に減点$pts', '${_n(s)} has $pts point${pts > 1 ? 's' : ''} deducted', big: true, kind: CallKind.ring);
+    _crowd('場内からブーイング', 'Boos ring out');
+    if (x.deduct >= 3) {
+      _say('減点3。${_n(s)}は失格', 'A third point gone. ${_n(s)} is disqualified', big: true, kind: CallKind.ring);
+      _finish(1 - s, Method.dq);
+    }
+  }
+
+  // ---------- ③G 山場 ----------
+  void _checkCrux() {
+    if (crux != null || over || cruxUsed.length >= 3) return;
+    final me = c[0], o = c[1];
+    Crux? k = _cruxAt;
+    _cruxAt = null;
+    if (k == null) {
+      if (o.hp < 30 && o.downsRound == 0) k = Crux.oppHurt;
+      if (me.hp < 35) k = Crux.meHurt;
+      if (round == rounds && moment == 2 && _close()) k = Crux.lastClose;
+      if (me.cut >= 2) k = Crux.cut;
+    }
+    if (k == null || cruxUsed.contains(k)) return;
+    if (!interactive && !trainerDecides) return;
+    cruxUsed.add(k);
+    if (!interactive) {
+      // 結果だけで、セコンドを任せている：トレーナーが判断する
+      resolveCrux(k, strictCoach ? 0 : (k.options.length > 1 ? 1 : 0), byCoach: true);
+      return;
+    }
+    crux = k;
+    _say('— ${k.ja} —', '— ${k.en} —', big: true, kind: CallKind.flow);
+  }
+
+  /// 山場の各選択肢に、見る目が高いトレーナーの一言
+  String cruxHint(Crux k, int i) {
+    if (eye < 12) return '';
+    final me = c[0];
+    final finish = me.v(Stat.power) + me.v(Stat.combo) >= 26;
+    return switch ((k, i)) {
+      (Crux.oppHurt, 0) => finish ? tr('決めきれる力がある', 'He has the power to close it') : tr('打ち返される恐れ', 'Risky: he may fire back'),
+      (Crux.oppHurt, 1) => tr('確実に削れる', 'Steady damage'),
+      (Crux.oppHurt, 2) => tr('息を整えられる', 'Gets his breath back'),
+      (Crux.meHurt, 0) => tr('時間を稼げる', 'Buys time'),
+      (Crux.meHurt, 1) => me.v(Stat.heart) >= 14 ? tr('ハートなら返せる', 'His heart can carry it') : tr('危ない', 'Dangerous'),
+      (Crux.meHurt, 2) => me.legs < 40 ? tr('足は残っている', 'His legs are still there') : tr('足が重い', 'His legs are heavy'),
+      (Crux.lastClose, 0) => tr('大きく賭ける', 'A big gamble'),
+      (Crux.lastClose, 1) => tr('取れる見込みが高い', 'Likely to win the round'),
+      (Crux.lastClose, 2) => scoreDiff > 0 ? tr('リードしているなら有り', 'Fine if we are ahead') : tr('負けているなら危ない', 'Risky if we are behind'),
+      (Crux.cut, 0) => tr('止められにくくなる', 'Less chance of a stoppage'),
+      (Crux.cut, 1) => tr('傷が広がる恐れ', 'The cut may open up'),
+      (Crux.down, 0) => tr('時間を稼げる', 'Buys time'),
+      (Crux.down, 1) => me.legs < 50 ? tr('足は残っている', 'His legs are still there') : tr('足が重い', 'His legs are heavy'),
+      (Crux.down, 2) => tr('流れを返せることもある', 'Could turn it around'),
+      (Crux.oppChange, 0) => tr('相手の新しい作戦に強い形へ', 'Switch to what beats it'),
+      (Crux.oppChange, 1) => me.v(Stat.focus) >= 12 ? tr('集中力があるので崩れない', 'He has the focus to hold') : tr('押し込まれる恐れ', 'He may get pushed around'),
+      _ => '',
+    };
+  }
+
+  /// 山場を選ぶ（そのラウンドの残りに効く）
+  void resolveCrux(Crux k, int i, {bool byCoach = false}) {
+    crux = null;
+    final me = c[0];
+    final key = switch ((k, i)) {
+      (Crux.oppHurt, 0) => 'rush',
+      (Crux.oppHurt, 1) => 'sure',
+      (Crux.oppHurt, _) => 'wait',
+      (Crux.meHurt, 0) || (Crux.down, 0) => 'clinch',
+      (Crux.meHurt, 1) || (Crux.down, 2) => 'fightBack',
+      (Crux.meHurt, _) || (Crux.down, _) => 'move',
+      (Crux.lastClose, 0) => 'ko',
+      (Crux.lastClose, 1) => 'points',
+      (Crux.lastClose, _) => 'defend',
+      (Crux.cut, 0) => 'defend',
+      (Crux.cut, _) => 'attack',
+      (Crux.oppChange, 0) => 'match',
+      (Crux.oppChange, _) => 'stick',
+    };
+    me.mode = key;
+    switch (key) {
+      case 'rush' || 'fightBack' || 'ko' || 'attack':
+        me.koRound = true;
+      case 'clinch':
+        me.restRound = true;
+      case 'move':
+        me.shout = Shout.circle;
+        me.shoutLeft = 10;
+      case 'wait':
+        me.st = math.min(100, me.st + 5);
+      case 'match':
+        final p = counterWay(c[1].plan.way ?? nearestWay(c[1].plan)).plan();
+        p.aim = me.plan.aim;
+        p.pacing = me.plan.pacing;
+        p.peaks = me.plan.peaks;
+        me.plan = p;
+      case 'stick':
+        me.sharp += me.v(Stat.focus) >= 12 ? 0.01 : -0.01;
+    }
+    final (ja, en) = k.options[i];
+    _say(byCoach ? 'トレーナーの判断：$ja' : '会長の指示：$ja', byCoach ? 'Coach\'s call: $en' : 'Your call: $en', side: 0, kind: CallKind.flow);
+  }
+
+  // ---------- ③H タオル ----------
+  /// 相手の陣営もタオルを投げる
+  void _oppTowel() {
+    final o = c[1];
+    if (o.hp < 22 && o.downs >= 2 && scoreDiff > 3 && rng.chance(0.3)) {
+      towelSide = 1;
+      _say('${_n(1)}の陣営がタオルを投げ入れた', "${_n(1)}'s corner throws in the towel", big: true);
+      _finish(0, Method.tko);
+    }
+  }
+
+  /// 担当トレーナーがタオルを判断する（結果だけで任せているとき）
+  void _coachTowel() {
+    final me = c[0];
+    final line = strictCoach ? 12 : 20;
+    if (me.hp < line && me.downs >= 2 && scoreDiff < -3 && rng.chance(0.25 + coachCare * 0.02)) towel();
   }
 
   double _rate(int s) {
@@ -721,6 +1050,8 @@ class Bout {
     if (x.plan.range != dist && x.shout == null) r *= 0.85; // 思いどおりの距離でないと手が出にくい
     if (x.restRound) r *= 0.5;
     if (x.f.has(Trait.lazy) && round >= 7) r *= 0.9; // 後半に手数が落ちる
+    r *= _paceRate(x);
+    r *= switch (x.mode) { 'rush' => 1.3, 'wait' => 0.7, 'points' => 1.1, 'defend' => 0.7, 'attack' => 1.15, _ => 1.0 };
     if (x.f.has(Trait.timid)) r *= 0.9; // 打ち合いを避ける
     if (x.rt(RingTrait.lateBurst) && moment >= momentsPerRound * 0.8) r *= 1.15; // 終了間際の爆発
     if (x.koRound) r *= 1.1;
@@ -851,10 +1182,11 @@ class Bout {
     final A = c[a], D = c[d];
     final type = _pickPunch(A);
     final head = type != Stat.body;
+    A.lastThrown = type;
     A.thrown++;
     A.thrownR[type] = (A.thrownR[type] ?? 0) + 1;
     final late = (A.rt(RingTrait.lateGrit) && round >= 8 ? 0.75 : 1.0) * (A.rt(RingTrait.fadeLate) && round >= 6 ? 1.3 : 1.0);
-    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4) * late);
+    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4) * late * _paceCost(A));
     // 当たるか
     final off = A.stats(type) * 0.6 + A.v(Stat.speed) * 0.4;
     final def = head ? (D.v(Stat.guardFace) + D.v(Stat.slip)) / 2 : D.v(Stat.guardBody).toDouble();
@@ -873,6 +1205,13 @@ class Bout {
     if (A.plan.way == Way.upDown && ((!head && A.lastType != null && A.lastType != Stat.body) || (head && A.setupReady))) p += 0.025;
     if (D.plan.way == Way.duckIn && head && dist == Range.inside) p -= 0.02;
     if (D.plan.way == Way.hitRun && dist == Range.outside) p -= 0.02;
+    // 癖：その場面になると当たる（見抜いていれば大きく）
+    p += _quirkEdge(A, D, type, head);
+    // 配分と「取りに行く」
+    p += _paceAcc(A);
+    // 山場の判断
+    p += switch (A.mode) { 'sure' => 0.03, 'points' => 0.02, 'fightBack' => 0.02 + (A.v(Stat.heart) - 10) * 0.003, _ => 0.0 };
+    p += switch (D.mode) { 'rush' => 0.03, 'defend' => -0.04, 'wait' => -0.02, _ => 0.0 };
     // 構えの違う相手：慣れていないと当たりにくい
     if (A.f.stance != D.f.stance) p -= 0.03 * (1 - A.spFam);
     // 落ち着け：集中力で作戦どおりに
@@ -1151,7 +1490,7 @@ class Bout {
       return;
     }
     // レフェリーが止める
-    if (D.hp < 14 && D.recentHeadHits >= (D.rt(RingTrait.sturdyLegs) ? 6 : 4) && rng.chance(0.25)) {
+    if ((D.hp < 14 && D.recentHeadHits >= (D.rt(RingTrait.sturdyLegs) ? 6 : 4) || D.hp < 25 && D.legs >= 85) && rng.chance(0.25)) {
       _say('レフェリーが割って入った！試合を止める', 'The referee steps in and waves it off!', big: true);
       _finish(a, Method.tko);
       return;
@@ -1194,6 +1533,7 @@ class Bout {
       D.hp = 18 + D.v(Stat.chin) * 1.1 + D.v(Stat.heart) * 0.6;
       D.body = math.min(D.body, 70);
       _say('${_n(d)}、カウント8で立ち上がった', '${_n(d)} beats the count at eight', side: d);
+      if (d == 0 && !cruxUsed.contains(Crux.down)) _cruxAt = Crux.down;
       _crowd('場内が総立ちになる', 'The arena is on its feet', big: true);
       _pundit(D.hp < 45 ? 'よく立ちました。でもダメージは残っています' : 'すぐ立ちました。足はしっかりしています', D.hp < 45 ? 'He beat the count, but he is still hurt' : 'Up quickly. His legs look fine');
     } else {
@@ -1211,7 +1551,8 @@ class Bout {
     final base0 = _roundScore(0), base1 = _roundScore(1);
     final pts = <List<int>>[];
     for (var j = 0; j < 3; j++) {
-      final s0 = base0 + rng.gauss() * 0.6 + (homeChamp ? 0.4 : 0), s1 = base1 + rng.gauss() * 0.6 + (away ? 0.45 : 0);
+      final je = panel.length == 3 ? panel[j].eye : null;
+      final s0 = base0 + _judgeLean(0, je) + rng.gauss() * 0.6 + (homeChamp ? 0.4 : 0), s1 = base1 + _judgeLean(1, je) + rng.gauss() * 0.6 + (away ? 0.45 : 0);
       var p0 = 10, p1 = 10;
       if ((s0 - s1).abs() > 0.6) {
         if (s0 > s1) {
@@ -1220,8 +1561,8 @@ class Bout {
           p0 = 9;
         }
       }
-      p0 -= c[0].downsRound;
-      p1 -= c[1].downsRound;
+      p0 -= c[0].downsRound + c[0].deductR;
+      p1 -= c[1].downsRound + c[1].deductR;
       if (c[0].downsRound > 0 && p0 == 10) p0 = 9;
       if (c[1].downsRound > 0 && p1 == 10) p1 = 9;
       c[0].judge[j] += p0;
@@ -1229,6 +1570,11 @@ class Bout {
       pts.add([p0, p1]);
     }
     final why = _roundWhy(pts);
+    for (final x in c) {
+      x.deductR = 0;
+      x.takeRound = false;
+      x.mode = '';
+    }
     roundCards.add(RoundCard(round, pts, why[0], why[1]));
     _say('第$roundラウンド終了', 'End of round $round', big: true, kind: CallKind.ring);
     if (round == rounds - 1 && rounds >= 4 && _close()) _say('接戦のまま、最終ラウンドへ', 'Too close to call going into the last round', big: true, kind: CallKind.flow);
@@ -1248,10 +1594,15 @@ class Bout {
     if (o.swell > 40) oppSigns.addAll(['相手の目が腫れてきた', 'His eye is swelling']);
     if (oppWeak == Weak.stamina && round >= rounds ~/ 2 && o.st < 55) _find(Weak.stamina);
     if (oppWeak == Weak.rightHand && round >= 2 && rng.chance(0.25 + c[0].v(Stat.read) * 0.02)) _find(Weak.rightHand);
+    _readQuirks();
     if (round >= rounds) {
       _decide();
       return;
     }
+    _oppTowel();
+    if (over) return;
+    if (trainerDecides && !interactive) _coachTowel();
+    if (over) return;
     // 合間の回復
     for (final x in c) {
       final rec = x.rt(RingTrait.quickRecover) ? 1.25 : 1.0;
@@ -1268,7 +1619,39 @@ class Bout {
     if (oppWeak == Weak.stamina && round >= rounds ~/ 2) c[1].st = math.max(0, c[1].st - 10);
     round++;
     moment = 0;
-    _plan(1);
+    _adapt();
+    if (oppChangeJa.isNotEmpty && interactive && !cruxUsed.contains(Crux.oppChange)) _cruxAt = Crux.oppChange;
+  }
+
+  Crux? _cruxAt; // 次のラウンドの初めに止める山場
+
+  /// ジャッジの好みで足す点
+  double _judgeLean(int s, JudgeEye? e) {
+    final x = c[s], o = c[1 - s];
+    return switch (e) {
+      JudgeEye.volume => x.thrownRound * 0.025 + x.landedRound * 0.1,
+      JudgeEye.power => x.powerRound * 0.35,
+      JudgeEye.control => (x.rangeShareR - 0.5) * 1.6,
+      JudgeEye.defense => x.dodgedR * 0.05 - o.landedRound * 0.04,
+      null => 0.0,
+    };
+  }
+
+  /// 見る目の高いトレーナーの、ジャッジについての助言
+  String judgeAdvice() {
+    if (eye < 12 || panel.length < 3) return '';
+    final n = <JudgeEye, int>{};
+    for (final j in panel) {
+      n[j.eye] = (n[j.eye] ?? 0) + 1;
+    }
+    final top = n.entries.reduce((a, b) => a.value >= b.value ? a : b);
+    if (top.value < 2) return tr('好みがばらけている。どの回もはっきり取りたい', 'Mixed panel. Win every round clearly');
+    return switch (top.key) {
+      JudgeEye.volume => tr('手数を見るジャッジが2人。手を止めるな', 'Two of them count punches. Keep busy'),
+      JudgeEye.power => tr('強打を見るジャッジが2人。大きいのを当てろ', 'Two of them like power. Land the big ones'),
+      JudgeEye.control => tr('主導権を見るジャッジが2人。自分の距離で戦え', 'Two of them score ring control. Fight at your range'),
+      JudgeEye.defense => tr('守りを見るジャッジが2人。もらうな', 'Two of them like defence. Don\'t get hit'),
+    };
   }
 
   /// ラウンドの採点のもと（ジャッジが見るもの）
@@ -1504,6 +1887,7 @@ class Bout {
   /// タオルを投げる（負けになる）
   void towel() {
     if (over) return;
+    towelSide = 0;
     _say('${_n(0)}の陣営がタオルを投げた', "${_n(0)}'s corner throws in the towel", big: true);
     _finish(1, Method.tko);
   }

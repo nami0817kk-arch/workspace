@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'bonds.dart';
+import 'ringcraft.dart';
 import 'career.dart';
 import 'fighter.dart';
 import 'game.dart';
@@ -38,6 +39,11 @@ const happenings = <Happen>[
     Choice('応援する', 'Be happy for him', g: 2, fav: {'r:home': 1}, good: 't+3 m+3 fu:marry:30', gj: '{n}「ありがとうございます！」と照れくさそうに笑った', ge: '{n} grins, embarrassed: "Thanks, boss!"', bj: '{n}は浮かれて、練習に身が入らなくなった', be: '{n} has his head in the clouds and his training slips'),
     Choice('今は練習に集中しろ', 'Tell him to focus', g: 1, fav: {'t:gymRat': 1, 'r:strength': 1}, good: 'm+2', bad: 't-4 m-5', gj: '{n}「……はい。分かってます」と気を引き締めた', ge: '{n}: "...Yeah. I know." He tightens up', bj: '{n}はむっとして、しばらく口をきかなかった', be: '{n} sulks and barely speaks for days'),
     Choice('一度会わせてくれ', 'Ask to meet her', g: 2, fav: {'t:coachable': 1}, good: 't+5 fu:marry:30', bad: 't-2', gj: '会ってみると、しっかりした人だった。{n}もうれしそうだ', ge: 'She turns out to be lovely. {n} is beaming', bj: '{n}「会長には関係ないでしょう」', be: '{n}: "That\'s none of your business"'),
+  ]),
+  Happen('foul', '{n}が反則で処分を受けた。会長、どうしますか', '{n} has been punished for fouling. What will you do?', followOnly: true, [
+    Choice('謹慎させる', 'Suspend him from the gym for a while', g: 2, fav: {'t:coachable': 1}, always: 'cd-1', good: 't+1', meh: 't-2', bad: 't-5 m-4', gj: '{n}は黙ってうなずいた。「二度としません」', ge: '{n} nods quietly: "Never again"', bj: '{n}は不満そうだ', be: '{n} looks resentful'),
+    Choice('かばう', 'Stand up for him', g: 1, always: 'cd+1', good: 't+5', meh: 't+2', bad: 't+1', gj: '{n}「会長だけは分かってくれる」', ge: '{n}: "At least you understand"'),
+    Choice('一緒に映像を見直す', 'Go through the tape together', g: 2, fav: {'t:calm': 1, 't:studious': 1}, always: 'cd-1', good: 't+3', meh: 't+1', bad: 't-2', gj: '{n}は自分の反則の場面をじっと見ていた', ge: '{n} studies his fouls closely'),
   ]),
   Happen('marry', '{n}が「結婚したいんです」と言いに来た', '{n} comes to tell you he wants to get married', followOnly: true, big: true, [
     Choice('祝う（お祝いを包む）', 'Congratulate him (with a gift)', g: 3, always: '\$-30000', good: 't+5 m+5 fu:baby:45 rs:family', gj: '{n}は深く頭を下げた。「家族のために、もっと強くなります」', ge: '{n} bows deeply: "I\'ll get stronger for my family"'),
@@ -385,6 +391,8 @@ extension HappenWork on Game {
             gym.money += v;
           case 'rel':
             if (other != null) addRel(f, other, v.toDouble());
+          case 'cd':
+            f.conduct = f.conduct + v;
           case 'dis':
             scoutState.discontent[f.id] = ((scoutState.discontent[f.id] ?? 0) + v).clamp(0, 100).toDouble();
         }

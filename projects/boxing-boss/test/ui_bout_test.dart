@@ -65,6 +65,12 @@ void main() {
     // 合間は次のラウンドへ、終わるまで進める
     for (var i = 0; i < 400 && find.text('ジムへ戻る').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 600));
+      // 山場：一時止まったら最初の選択肢を選ぶ
+      final dlg = find.byType(AlertDialog);
+      if (dlg.evaluate().isNotEmpty) {
+        await tester.tap(find.descendant(of: dlg, matching: find.byType(OutlinedButton)).first);
+        await tester.pump();
+      }
       final next = find.textContaining('ラウンドへ');
       if (next.evaluate().isNotEmpty) {
         await tester.tap(next.first);

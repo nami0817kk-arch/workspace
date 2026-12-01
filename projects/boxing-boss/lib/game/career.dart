@@ -24,6 +24,7 @@ import 'coaching.dart';
 import 'peak.dart';
 import 'craft.dart';
 import 'review.dart';
+import 'ringcraft.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -557,7 +558,7 @@ extension Career on Game {
   /// 試合の怪我：内容に応じて（KO負けはあご・脳しんとう、顔に多くもらうと鼻や眼窩底、強打を打つと拳、深い傷は縫合）
   void _fightInjury(Fighter f, Bout b, int res, BoutResult r) {
     final me = b.c[0], o = b.c[1];
-    final ko = res == -1 && (r.method == Method.ko || r.method == Method.tko);
+    final ko = res == -1 && (r.method == Method.ko || r.method == Method.tko) && b.towelSide != 0;
     final cands = <(double, String, String, int, int, bool, Part?)>[
       if (ko) (0.15, 'あごの骨折', 'Broken jaw', 8, 14, true, Part.chin),
       if (ko) (0.55, '脳しんとう', 'Concussion', 4, 6, false, Part.eye),
@@ -621,6 +622,34 @@ extension Career on Game {
     b.trueReasonIdx = f.trueReason.index;
     // 試合の外：リングの広さ（会場で決まる）・会場の空気・計量の後の戻し・構えの慣れ
     b.ringSize = ringSizeOf(o);
+    // 癖・素行・ジャッジ（③B・E・D）
+    b.c[0].quirks = f.quirks;
+    b.c[1].quirks = rollQuirks(Rng(o.opp.seed ^ 0x51ed27));
+    b.c[0].conduct = f.conduct;
+    b.c[1].conduct = npcConduct(o.opp.seed);
+    b.panel = pickJudges(o.opp.seed + o.week, away: o.away);
+    final rr = Rng(o.opp.seed + o.week * 31);
+    for (final q in b.c[1].quirks) {
+      if (rr.chance(o.studied * 0.35 * (f.has(Trait.studious) ? 1.3 : 1))) b.c[1].seen.add(q); // ビデオ研究で見抜いている
+    }
+    if (o.title != null) {
+      for (final q in b.c[0].quirks) {
+        if (rr.chance(0.3)) b.c[0].seen.add(q); // 王座戦の相手陣営はこちらを研究している
+      }
+    }
+    // 相手の配分（型から）
+    b.c[1].plan.pacing = switch (opp.style) {
+      Style.outBoxer || Style.counter || Style.hitAway => Pacing.late,
+      Style.slugger || Style.pressure => Pacing.early,
+      _ => Pacing.even,
+    };
+    // ③A 上位・王者の陣営はこちらの直近の戦い方を研究してくる（人気が高いほど）
+    final strongCamp = o.title != null || o.opp.rating >= f.overall;
+    if (strongCamp) b.studyUs([for (final w in ((f.x['lw'] as List?) ?? [])) (w as num).toInt()], 0.25 + f.fans / 200);
+    final t = trainerOf(f);
+    b.strictCoach = t?.temper == Temper.strict;
+    b.coachCare = (t?.a('care') ?? 6).round();
+    b.trainerDecides = f.cornerDelegated;
     b.crowd = o.title != null || o.event != 0 || f.fans >= 40 ? 2 : f.fans < 10 && !o.away ? 0 : 1;
     b.c[0].rebound = math.max(0, cutKg(f)) * 0.8;
     b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
@@ -681,7 +710,7 @@ extension Career on Game {
         }
       }
     } else if (res == -1) {
-      f.pts = math.max(0, f.pts - 0.6);
+      f.pts = math.max(0, f.pts - (b.towelSide == 0 ? 0.5 : ko ? 0.7 : 0.6)); // タオルはKO負けより下がりが小さい
       final n = npcById(f.cls, o.opp.id);
       if (n != null) {
         n.wins++;
@@ -740,15 +769,16 @@ extension Career on Game {
     // 評判
     if (res == 1) gym.reputation = math.min(100, gym.reputation + (r.method == Method.ko || r.method == Method.tko ? 0.9 : 0.6) + (o.opp.rival >= 0 ? 1.5 : 0));
     // 体：打たれた分の蓄積・怪我・疲れ
-    final taken = (100 - me.hp).clamp(0, 100) / 45 + me.downs * 1.2 + me.body / 150;
+    final taken = ((100 - me.hp).clamp(0, 100) / 45 + me.downs * 1.2 + me.body / 150) * (b.towelSide == 0 ? 0.7 : 1);
     f.wear = (f.wear + taken).clamp(0, 100);
     f.fatigue = math.min(100, f.fatigue + 35);
     _fightInjury(f, b, res, r);
     // 試合の後の休養：判定なら1週、打たれた分だけ長く、KO負けは4週
-    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko);
-    f.restWeeks = stopped ? 4 : (1 + ((100 - me.hp).clamp(0, 100) / 35).floor() + me.downs).clamp(1, 3);
+    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko) && b.towelSide != 0;
+    f.restWeeks = b.towelSide == 0 ? 2 : stopped ? 4 : (1 + ((100 - me.hp).clamp(0, 100) / 35).floor() + me.downs).clamp(1, 3);
     f.trust = (f.trust + (res == 1 ? 5 : res == -1 ? -2 : 1)).clamp(0, 100);
     _afterFight(f, o, b, res, r);
+    _craftAfter(f, o, b, res, r);
     rookieAfter(f, o, res);
     eventAfter(f, o, res);
     reasonAfterFight(f, o, res);
@@ -797,11 +827,50 @@ extension Career on Game {
     return rec;
   }
 
+  /// ③の試合の後：戦い方の記録・足と腕・反則の処分・タオルの受け止め方
+  void _craftAfter(Fighter f, Offer o, Bout b, int res, BoutResult r) {
+    final me = b.c[0];
+    final lw = [for (final w in ((f.x['lw'] as List?) ?? [])) (w as num).toInt(), Bout.nearestWay(me.plan).index];
+    f.x['lw'] = lw.length > 3 ? lw.sublist(lw.length - 3) : lw;
+    if (me.legs > 70 || math.max(me.armL, me.armR) > 70) f.restWeeks += 1; // 重い部位は休養が延びる
+    // 反則：分かった素行・コミッションの処分
+    if (me.fouls.isNotEmpty) f.x['cdk'] = 1;
+    final dqd = r.method == Method.dq && res == -1;
+    if (dqd || me.deduct >= 2) {
+      final fine = dqd ? 200000 : 80000;
+      gym.money -= fine;
+      gym.reputation = math.max(0, gym.reputation - (dqd ? 2 : 1));
+      f.fans = math.max(0, f.fans - (dqd ? 5 : 2));
+      if (dqd) f.restWeeks = math.max(f.restWeeks, 8); // 出場停止
+      note(dqd ? '${f.shortName}は反則負け。コミッションは罰金${yen(fine)}と出場停止を決めた' : '${f.shortName}の反則に、コミッションから罰金${yen(fine)}',
+          dqd ? '${f.shortName} was disqualified. The commission fined him ${yen(fine)} and suspended him' : 'The commission fined ${f.shortName} ${yen(fine)} for fouling',
+          bad: true);
+      x['evq'] = [...((x['evq'] as List?) ?? []), {'k': 'foul', 'f': f.id, 'at': week}];
+    }
+    if (b.c[1].fouls.length >= 2 && f.conduct == 0) {
+      f.fans = math.min(100, f.fans + 2);
+      note('反則を受けても耐えた${f.shortName}に、拍手が送られた', 'The crowd applauded ${f.shortName} for keeping his cool through the fouls', good: true);
+    }
+    // タオル：早すぎると信頼が大きく下がる。悔しがる子も、ありがたがる子もいる
+    if (b.towelSide == 0) {
+      if (me.hp > 45 && me.downs == 0) {
+        f.trust = (f.trust - 8).clamp(0, 100);
+        note('${f.shortName}「まだやれました」。タオルが早すぎたと思っている', '${f.shortName}: "I could have kept going." He thinks the towel came too soon', bad: true);
+      } else if (f.has(Trait.hatesLosing) || f.reason == Reason.prove || f.reason == Reason.father) {
+        f.trust = (f.trust - 3).clamp(0, 100);
+        note('${f.shortName}は悔しさで顔を上げられない', '${f.shortName} can barely lift his head for the frustration', bad: true);
+      } else if (f.trust >= 60 || f.has(Trait.coachable)) {
+        f.trust = (f.trust + 3).clamp(0, 100);
+        note('${f.shortName}「止めてくれて、ありがとうございました」', '${f.shortName}: "Thank you for stopping it"', good: true);
+      }
+    }
+  }
+
   /// 試合の後に残るもの：部位の傷み・やる気・性格の変化
   void _afterFight(Fighter f, Offer o, Bout b, int res, BoutResult r) {
     final me = b.c[0];
     final headTaken = (100 - me.hp).clamp(0, 100).toDouble();
-    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko);
+    final stopped = res == -1 && (r.method == Method.ko || r.method == Method.tko) && b.towelSide != 0;
     void hurt(Part p, double v) => f.parts[p] = (f.parts[p]! + v).clamp(0, 100);
     hurt(Part.fist, me.power * 0.06 + (rng.chance(0.05) ? rng.between(4, 10) : 0));
     hurt(Part.brow, me.cut * 4.0 + me.swell * 0.03);
