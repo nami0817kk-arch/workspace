@@ -247,3 +247,17 @@ flutter build web --release   # 画面の確認は build/web を http.server で
 
 - ユーザー「戻るボタンがないものが多い」。下から出す画面16か所は引き下げるしか閉じ方が無かった → `showSheet`（`lib/ui/theme.dart`。`SheetFrame` が右上に「閉じる」を付ける）に統一。新しく下から出す画面を作るときも `showModalBottomSheet` ではなく `showSheet` を使う
 - 試合の画面：相手のこと・作戦の段では、左上の戻るで一つ前の段へ（前は試合の画面ごと閉じていた）
+
+## 選手に深み（2026-12-01 会話で決めた A〜H・0.37.0）
+
+- 正は記憶 `boxing-fighter-depth-spec.md`。選手の深みのデータは `Fighter.x`（保存は 'x'）、ジム全体は `Game.x`（'x'）にまとめ、各ファイルの拡張が読み書きする
+- 目盛り：画面は中身×5（`shown()`・`Fighter.ovr`・`shownStat`、1〜125）。天井は `statMax` 25。★5の1割は怪物級（`monsterCeil`、得意2〜4能力の天井21〜25）、絶対王者は18〜22
+- A 戦う理由（`lib/game/spirit.dart`）：`Reason` 8種、2割は本当の理由を隠す（'rh'）。力を出す場面 `reasonDrive`（当たり+0.02ほど・家族が客席 `Bout.familyWatch`）。試合の後の一言は場面ごとに8つ、相性◎○△×は見せず乱数で効く・変わらない・逆効果（`afterWord`）、会長のメモ（'mm'）。合間の言葉に理由の言葉（`Word.rFamily`ほか、本当の理由に届くと大きく効く）。言葉にはすべて揺れ
+- B 本人の目標（`lib/game/goals.dart`）：`Goal`（複数階級制覇も。世界王座を取った階級は 'wc'）。かなうと3択で次を決める（`chooseGoal`）、期限を過ぎて近づかないと不満→出来事
+- C 暮らし（`lib/game/living.dart`）：学生0.85（試験0.7）・アルバイト0.85・会社員0.75・後援者の店0.92・専念1.0。生活費（週18,500円）・仕事の紹介・学校を辞める。日本ランキング入りで本人が仕事を辞める
+- E 関係（`lib/game/bonds.dart`）：仲（`Game.x['rel']`）・親友・ライバル（伸び1.08倍）・同期・不仲・ジムの空気・スパーの相手（`sparDay`）
+- F 素質（`lib/game/ringsense.dart`）：`RingTrait` 13種、隠れていても効き、試合の場面でトレーナーが気づく。名前のある選手は種から（`npcRingTraits`）、読みが深いと相手の情報に出る
+- D 出来事（`lib/game/happen.dart`）：`happenings` 約30種、答えの手当ては短い記号（`_apply`）、結果に揺れ、後日談（'evq'）、同門対決。今週やることに `HappenCard`
+- G 晩年（`lib/game/twilight.dart`）：衰えに気づく・本人から引退の話・会長が勧める（`adviseRetire`）・花道の試合（`Ev.farewell`）・引退後の道 `Path` 5つ（スカウト係で1週の行動+1・解説者は実況の名前に・自分のジムは入門希望を紹介）・元選手の訪問・便り・復帰
+- H 歩み（`lib/game/life.dart`・`lib/ui/life_tab.dart`）：選手の画面の5つ目のタブ。年表（'tl'）・名場面（'hl'）・戦績表。殿堂から引退した選手の歩み
+- balance_test：お金の真ん中1.1億円・世界王者平均2.7人・初戴冠の真ん中7年目
