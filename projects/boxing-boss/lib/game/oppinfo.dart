@@ -10,6 +10,7 @@ import 'lang.dart';
 import 'persona.dart';
 import 'match.dart';
 import 'rng.dart';
+import 'ringsense.dart';
 import 'rookie.dart';
 import 'stats.dart';
 import 'world.dart';
@@ -35,6 +36,7 @@ class OppReport {
   final int depth; // 読みの深さ（トレーナーの腕＋ビデオ研究）
   final int studied; // ビデオ研究の回数
   final Weak? weak; // 見抜いた弱点（試合で効く）
+  List<RingTrait> ring = const []; // 読みが深いと見える素質
 
   /// 読みの深さを言葉で
   String get depthLabel => depth >= 14
@@ -112,7 +114,7 @@ extension OppInfo on Game {
       depth: depth,
       studied: o?.studied ?? 0,
       weak: o != null && o.known ? o.weak : null,
-    );
+    )..ring = depth >= 14 ? npcRingTraits(n.seed) : const [];
   }
 
   /// 名前のある選手の今の順位（一番上の段から。王者は王座の名前）

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'fighter.dart';
+import 'ringsense.dart';
 import 'lang.dart';
 import 'persona.dart';
 import 'training.dart';
@@ -191,6 +192,9 @@ class Corner {
   double lesson = 0; // 前の試合で同じ型の相手を振り返った（当たりの上乗せ）
   double poise = 0; // 王者の貫禄（防衛を重ねるほど落ち着いて当てる）
   double drive = 0; // 戦う理由の力を出す場面（当たりの上乗せ）
+  double minHp = 100; // この試合でいちばん効いた時の体力（素質が分かる場面に使う）
+  late final Set<RingTrait> rts = f.ring.toSet(); // 試合で分かる素質
+  bool rt(RingTrait t) => rts.contains(t);
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
@@ -711,7 +715,8 @@ class Bout {
     final head = type != Stat.body;
     A.thrown++;
     A.thrownR[type] = (A.thrownR[type] ?? 0) + 1;
-    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4));
+    final late = (A.rt(RingTrait.lateGrit) && round >= 8 ? 0.75 : 1.0) * (A.rt(RingTrait.fadeLate) && round >= 6 ? 1.3 : 1.0);
+    A.st = math.max(0, A.st - _cost(type) * (1.15 - A.v(Stat.stamina) / 20 * 0.4) * late);
     // 当たるか
     final off = A.stats(type) * 0.6 + A.v(Stat.speed) * 0.4;
     final def = head ? (D.v(Stat.guardFace) + D.v(Stat.slip)) / 2 : D.v(Stat.guardBody).toDouble();
@@ -737,6 +742,11 @@ class Bout {
     if (D.koRound) p += 0.03; // 倒しに行くと隙ができる
     if (D.steady && !D.koRound) p -= 0.01;
     p += A.lesson + A.poise + A.drive;
+    // 素質：立ち上がり・大舞台・逆境
+    if (A.rt(RingTrait.fastStart) && round <= 2) p += 0.03;
+    if (A.rt(RingTrait.slowStart) && round <= 3) p -= 0.03;
+    if (A.rt(RingTrait.bigStage) && this.big) p += 0.03;
+    if (A.rt(RingTrait.adversity) && A.downs > 0) p += 0.03;
     p -= D.poise * 0.5;
     if (D.shout == Shout.away) p -= 0.1;
     if (D.st < 30) p += 0.08;
@@ -799,7 +809,7 @@ class Bout {
 
   /// カウンター待ちが打ち返せる確率：前に出て手数の多い相手ほど高く、離れたジャブには低い
   double _counterChance(Corner A, Corner D, Stat type) {
-    var c = 0.05 + D.v(Stat.read) * 0.006 + _count(D, TK.counter) * 0.03;
+    var c = 0.05 + D.v(Stat.read) * 0.006 + _count(D, TK.counter) * 0.03 + (D.rt(RingTrait.counterSense) ? 0.05 : 0);
     if (A.plan.pace == Pace.high) c += 0.04;
     if (dist == Range.inside || A.plan.range == Range.inside) c += 0.04;
     if (type == Stat.jab && dist == Range.outside) c -= 0.15;
@@ -883,6 +893,7 @@ class Bout {
     // 相手の弱み：見抜く前は少し、見抜いて狙えば大きく効く
     if (d == 1 && oppWeak == Weak.chin && head) dmg *= found.contains(Weak.chin) ? 1.25 : 1.08;
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
+    if (A.rt(RingTrait.onePunch) && type != Stat.jab) dmg *= 1.12;
     A.landed++;
     A.landedRound++;
     if (type != Stat.jab) {
@@ -890,10 +901,11 @@ class Bout {
       A.powerRound++;
     }
     if (head) {
-      D.hp -= _dmgK * dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300);
+      D.hp -= _dmgK * dmg / (0.65 + D.v(Stat.chin) / 20 * 0.6) * (1 + D.f.parts[Part.chin]! / 300) * (D.rt(RingTrait.ironChin) ? 0.85 : 1) * (D.rt(RingTrait.glassChin) ? 1.2 : 1);
+      D.minHp = math.min(D.minHp, D.hp);
       D.recentHeadHits++;
       if (dmg > 9) D.swell = math.min(100, D.swell + dmg * 0.8);
-      if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40))) {
+      if (dmg > 10 && rng.chance(0.07 * (1 + D.f.parts[Part.brow]! / 40) * (D.rt(RingTrait.cutProne) ? 1.5 : 1))) {
         D.cut++;
         D.punchCuts++;
         _say('${_n(d)}の${rng.chance(0.5) ? '右目の上' : '左のまぶた'}が切れた', '${_n(d)} is cut ${rng.chance(0.5) ? 'over the right eye' : 'on the left eyelid'}', side: d, big: true);
@@ -905,6 +917,11 @@ class Bout {
       D.hp -= _dmgK * dmg * 0.25;
     }
     final big = dmg > 10.5;
+    // 打たれると熱くなる：作戦を忘れて打ち合いに行く（次の合間まで）
+    if (big && D.rt(RingTrait.hotHead) && rng.chance(0.4)) {
+      D.plan.range = Range.inside;
+      D.plan.pace = Pace.high;
+    }
     if (silent) {
       // 決め技の実況はもう出した
     } else if (shown && pt != null) {
@@ -1029,8 +1046,9 @@ class Bout {
     }
     // 合間の回復
     for (final x in c) {
-      x.st = math.min(100, x.st + 14 + x.v(Stat.stamina) * 0.9);
-      x.hp = math.min(100, x.hp + 5 + x.v(Stat.heart) * 0.35);
+      final rec = x.rt(RingTrait.quickRecover) ? 1.25 : 1.0;
+      x.st = math.min(100, x.st + (14 + x.v(Stat.stamina) * 0.9) * rec);
+      x.hp = math.min(100, x.hp + (5 + x.v(Stat.heart) * 0.35) * rec);
       x.body = math.max(0, x.body - 8);
     }
     // 相手の陣営も合間に水と息を整える

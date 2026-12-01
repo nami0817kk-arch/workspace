@@ -8,6 +8,7 @@ import 'lang.dart';
 import 'persona.dart';
 import 'rng.dart';
 import 'scout.dart';
+import 'ringsense.dart';
 import 'stats.dart';
 
 /// 戦う理由（入門の面談で聞く。2割は表向きと別の本当の理由を隠している）
@@ -230,6 +231,7 @@ extension SpiritWork on Game {
   /// 本当の理由を打ち明ける（毎週：信頼がとても高いと少しずつ）
   void spiritWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     if (!f.hasReason) giveReason(f, rng);
+    giveRing(f);
     if (f.hiddenReason != null && f.trust >= 80 && rng.chance(0.02)) {
       final r = f.revealReason()!;
       add('${f.shortName}が打ち明けた。「本当は……${r.lineJa}」', '${f.shortName} opened up: "Truth is... ${r.lineEn}"', good: true);

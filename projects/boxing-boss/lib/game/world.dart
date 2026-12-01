@@ -4,6 +4,7 @@ import 'lang.dart';
 import 'names.dart';
 import 'persona.dart';
 import 'rng.dart';
+import 'ringsense.dart';
 import 'stats.dart';
 
 /// ランキングの段（日本・東洋太平洋・世界）
@@ -141,6 +142,7 @@ class Npc {
     final walk = weightClasses[cls].limit.clamp(40.0, 110.0) / 0.93 - r.between(0, 2.5);
     final h = (150 + (walk - 48) * 0.95 + r.gauss() * 4.5).clamp(150.0, 200.0);
     final j = f.toJson()
+      ..['x'] = {'rt': [for (final t in npcRingTraits(seed)) t.index]}
       ..['walk'] = walk
       ..['cls'] = cls
       ..['h'] = h.roundToDouble()

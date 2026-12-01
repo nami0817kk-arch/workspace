@@ -79,6 +79,8 @@ class FighterScreen extends StatelessWidget {
                     tab([
                       SectionTitle(tr('能力', 'Ratings'), trailing: Text(tr('↑先週上がった・＋この4週の伸び', '↑ rose last week · + last 4 wk'), style: ts(11, c: C.faint))),
                       for (final g in StatGroup.values) _Group(f: f, group: g),
+                      SectionTitle(tr('リングで分かったこと', 'Learned in the ring'), trailing: Text(tr('試合の中で分かる', 'Revealed in fights'), style: ts(11, c: C.faint))),
+                      RingBox(f: f),
                       SectionTitle(tr('性格', 'Personality'), trailing: Text(tr('付き合ううちに分かる', 'Revealed over time'), style: ts(11, c: C.faint))),
                       for (final t in f.traits.where(f.traitsKnown.contains))
                         Padding(

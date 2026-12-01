@@ -7,6 +7,7 @@ import '../game/goals.dart';
 import '../game/living.dart';
 import '../game/gym.dart';
 import '../game/bonds.dart';
+import '../game/ringsense.dart';
 import 'face.dart';
 import 'controller.dart';
 import 'theme.dart';
@@ -237,6 +238,32 @@ class SparBox extends StatelessWidget {
         Text(tr('強い相手ほど伸びるが疲れる。次の相手と同じ型の選手と組むと、その試合で少し有利。不仲の相手とは怪我をしやすい', "Stronger partners mean bigger gains and more fatigue. Sparring someone with the next opponent's style helps a little in that fight. Bad blood leads to injuries"),
             style: ts(11, c: C.faint, h: 1.45)),
       ]),
+    );
+  }
+}
+
+/// リングで分かったこと（試合で分かった素質）
+class RingBox extends StatelessWidget {
+  const RingBox({super.key, required this.f});
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final k = f.ringKnown.where(f.hasRing).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: k.isEmpty
+          ? Text(tr('まだ分からない。試合の中で見えてくる', 'Nothing yet. It shows in the ring'), style: ts(12, c: C.faint))
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final t in k)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(children: [
+                    Chip2(t.label, color: t.good ? const Color(0xFF5A4A1E) : C.redDeep),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(t.effect, style: ts(12, c: C.sub))),
+                  ]),
+                ),
+            ]),
     );
   }
 }

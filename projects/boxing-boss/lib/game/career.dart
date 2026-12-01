@@ -17,6 +17,7 @@ import 'scout.dart';
 import 'spirit.dart';
 import 'goals.dart';
 import 'bonds.dart';
+import 'ringsense.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -716,6 +717,10 @@ extension Career on Game {
     reasonAfterFight(f, o, res);
     goalAfterFight(f, o, res, familyWatch: b.familyWatch);
     bondAfterFight(f, o, res, stopped);
+    ringAfterFight(
+        f,
+        RingSeen(tookPower: b.c[1].power, downs: b.c[0].downs, won: res == 1, ko: r.method == Method.ko || r.method == Method.tko, rounds: b.round, cut: b.c[0].punchCuts + b.c[0].buttCuts, lowHp: b.c[0].minHp < 50, big: o.title != null || o.event != 0, landedMore: b.c[0].landed > b.c[1].landed),
+        (ja, en, {bool good = false, bool bad = false}) => note(ja, en, good: good, bad: bad));
     f.x.remove('sps');
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
