@@ -394,13 +394,13 @@ extension ScoutWork on Game {
     if (t.dorm) v += c.wish == Wish.local ? 2 : 6;
     if (t.debut) v += c.wish == Wish.fightSoon ? 16 : 5;
     if (t.coach) v += c.wish == Wish.strong ? 14 : 5;
-    if (c.wish == Wish.champGym && fighters.any((f) => f.belts.isNotEmpty)) v += 18;
+    if (c.wish == Wish.champGym && fighters.any((f) => beltsOf(f).isNotEmpty)) v += 18;
     return v;
   }
 
   int termsCost(Candidate c, Terms t) => t.bonus + c.fee;
 
-  bool canPersuade(Candidate c, Terms t) => visitsLeft > 0 && !slotsFull && gym.money >= termsCost(c, t) && sc.candidates.contains(c);
+  bool canPersuade(Candidate c, Terms t) => visitsLeft > 0 && canTake(c.f) && gym.money >= termsCost(c, t) && sc.candidates.contains(c);
 
   /// 台詞の刺さり方（望みに合えば大きく、外れると下がる）
   double _hitOf(Candidate c, Line line) {
@@ -578,7 +578,7 @@ extension ScoutWork on Game {
         sc.debutBy.remove(f.id);
       }
       final wish = sc.wishes[f.id];
-      if (wish == Wish.champGym.index && !fighters.any((o) => o.belts.isNotEmpty)) d += 0.15;
+      if (wish == Wish.champGym.index && !fighters.any((o) => beltsOf(o).isNotEmpty)) d += 0.15;
       d = math.max(0, d - 0.5);
       sc.discontent[f.id] = d;
       if (sc.leaves.any((l) => l.fighterId == f.id)) continue;

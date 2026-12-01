@@ -200,7 +200,14 @@ class Game {
     return null;
   }
 
-  bool get slotsFull => fighters.length >= gym.slots;
+  /// プロの選手の枠（プロテスト前の子は数えない）
+  int get pros => fighters.where((f) => f.licensed).length;
+  int get trainees => fighters.where((f) => !f.licensed).length;
+  bool get slotsFull => pros >= gym.slots;
+  bool get traineesFull => trainees >= gym.premises.trainees;
+
+  /// その子を受け入れられるか（プロならプロの枠、プロテスト前ならその枠）
+  bool canTake(Fighter f) => f.licensed ? !slotsFull : !traineesFull;
 
   /// 顔の絵を選ぶ（年ごろの合う絵から、今いる選手と入門希望で使っていない物を優先）
   void assignFace(Fighter f, {String region = 'jp'}) {
@@ -378,14 +385,14 @@ class Game {
   }
 
   void acceptProspect(Prospect p) {
-    if (slotsFull || !prospects.contains(p)) return;
+    if (!canTake(p.fighter) || !prospects.contains(p)) return;
     prospects.remove(p);
     giveReason(p.fighter, rng, from: p.fromJa);
     giveLiving(p.fighter, from: p.fromJa);
     p.fighter.x['jw'] = week;
     lifeJoin(p.fighter, p.fromJa, p.fromEn);
     fighters.add(p.fighter);
-    freeCoach()?.fighters.add(p.fighter.id);
+    if (p.fighter.licensed) freeCoach()?.fighters.add(p.fighter.id); // トレーナーが見るのはプロの選手
     assignMentors();
     note('${p.fighter.fullName}が入門した。', '${p.fighter.fullName} joined the gym.', good: true);
     guideCheck();
@@ -808,7 +815,7 @@ class Game {
     gym.money += income - costs;
     _debtWeek(add);
     // 練習生は層ごとに、評判・設備・建物・王者の数の目安へ少しずつ寄る（建物の上限まで）
-    final champs = fighters.where((f) => f.belts.isNotEmpty).length;
+    final champs = fighters.where((f) => beltsOf(f).isNotEmpty).length;
     for (final l in Layer.values) {
       final v = gym.layers[l]!;
       gym.layers[l] = (v + (gym.layerTarget(l, champs) - v) * 0.06 + rng.gauss() * 0.25).clamp(1.0, 999.0);
@@ -918,7 +925,7 @@ class Game {
     if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
-    if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
+    if (mentor != null && beltsOf(mentor).isNotEmpty) mult *= 1.06;
     if (f.boostWeeks > 0) f.boostWeeks--;
     // トレーナーの人柄と選手の性格の相性
     if (trainer != null) {
@@ -1236,11 +1243,23 @@ class Game {
     formWeek(f, add);
     lifeBackfill(f);
     lifeWeek(f);
+    // プロテストに受かってデビューを待っている子：プロの枠が空いたらライセンス。待ちすぎると不満
+    if (f.x['pw'] != null && !f.licensed) {
+      if (!slotsFull) {
+        f.license = License.c;
+        f.winsInLicense = 0;
+        f.x.remove('pw');
+        if (trainerOf(f) == null) freeCoach()?.fighters.add(f.id);
+        add('${f.shortName}のプロの枠が空いた。いよいよデビューへ', 'A roster spot opened for ${f.shortName}. His debut is coming', good: true);
+      } else if (week - (f.x['pw'] as num).toInt() > 26) {
+        f.motivation = (f.motivation - 0.5).clamp(0, 100);
+      }
+    }
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;
     f.motivation += (60 - f.motivation) * 0.03;
-    if (fighters.any((o) => o.id != f.id && o.belts.isNotEmpty)) f.motivation += 0.3;
+    if (fighters.any((o) => o.id != f.id && beltsOf(o).isNotEmpty)) f.motivation += 0.3;
     f.motivation = f.motivation.clamp(0, 100);
     // 性格：付き合ううちに分かる（担当トレーナーがいると早い）
     if (rng.chance(0.025 + (trainerOf(f) != null ? 0.01 : 0))) {

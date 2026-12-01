@@ -223,10 +223,14 @@ extension Career on Game {
       }
       final written = rng.chance((0.72 + f.value(Stat.read) * 0.02).clamp(0.0, 0.98));
       final practical = f.overall * 0.75 + f.value(Stat.heart) * 0.15 + rng.gauss() * 0.8 >= 5.0;
-      if (written && practical) {
+      if (written && practical && slotsFull) {
+        f.x['pw'] = week; // 受かったが、プロの枠が空くまで待つ
+        add('${f.shortName}がプロテストに合格した。プロの枠が空くまでデビューは待ち', '${f.shortName} passed the pro test, but must wait for a roster spot to debut', good: true);
+      } else if (written && practical) {
         f.license = License.c;
         f.winsInLicense = 0;
         f.motivation = math.min(100, f.motivation + 12);
+        if (trainerOf(f) == null) freeCoach()?.fighters.add(f.id);
         add('${f.shortName}がプロテストに合格した！C級ライセンス（4回戦）${f.age < 17 ? '。試合は17歳から' : ''}', '${f.shortName} passed the pro test! Class C license${f.age < 17 ? '. He can fight from 17' : ''}', good: true);
       } else {
         f.motivation = math.max(0, f.motivation - 6);
@@ -682,9 +686,13 @@ extension Career on Game {
         gym.reputation = math.min(100, gym.reputation + switch (o.title!.tier) { Tier.japan => 10, Tier.asia => 18, Tier.world => 35 });
         final unified = beltsOf(f).where((b) => b.world).length;
         note(unified >= 2 ? '${f.fullName}、統一戦に勝った！世界$unified団体の王者' : '${f.fullName}、${o.title!.ja}王座を獲得！', unified >= 2 ? '${f.fullName} wins the unification! Now holds $unified world titles' : '${f.fullName} wins the ${o.title!.en} title!', good: true);
-      } else if (res == -1 && o.defense) {
-        w.champs[o.title!] = o.opp.id;
-        note('${f.shortName}は${o.title!.ja}王座を失った', '${f.shortName} lost the ${o.title!.en} title', bad: true);
+      } else if (res == -1 && (o.defense || o.title!.world)) {
+        // 負けたら懸かっていた王座を失う。世界の統一戦（防衛でも挑戦でも）は、持っている世界王座もすべて懸かる
+        final lost = <Belt>{if (o.defense) o.title!, if (o.title!.world) ...beltsOf(f).where((b) => b.world)};
+        for (final b in lost) {
+          w.champs[b] = o.opp.id;
+        }
+        if (lost.isNotEmpty) note('${f.shortName}は${lost.map((b) => b.ja).join('・')}王座を失った', '${f.shortName} lost the ${lost.map((b) => b.en).join(' & ')} title${lost.length > 1 ? 's' : ''}', bad: true);
       } else if (res == 1 && o.defense) {
         f.defenses++;
         // 評判：指名試合は大きく、選択防衛は相手の順位しだい（下位の相手だと少し）

@@ -144,13 +144,13 @@ class Trainer {
 
 /// ジムの建物（移転で大きくなる）
 enum Premises {
-  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 6, 25000, 40, 0, 0, 2),
-  ekimae('駅前のビル', 'Station-front building', 12, 150000, 100, 40, 5000000, 4),
-  own('自社ビル', 'Your own building', 20, 250000, 200, 70, 150000000, 7); // 自社ビルは家賃の代わりに維持費と税
+  zakkyo('下町の雑居ビル', 'Backstreet walk-up', 4, 25000, 40, 0, 0, 2, 3),
+  ekimae('駅前のビル', 'Station-front building', 8, 150000, 100, 40, 5000000, 3, 5),
+  own('自社ビル', 'Your own building', 12, 250000, 200, 70, 150000000, 4, 8); // 自社ビルは家賃の代わりに維持費と税
 
-  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost, this.coaches);
+  const Premises(this.ja, this.en, this.slots, this.rent, this.cap, this.rep, this.cost, this.coaches, this.trainees);
   final String ja, en;
-  final int slots, rent, cap, rep, cost, coaches; // coaches：雇えるトレーナーの数 // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
+  final int slots, rent, cap, rep, cost, coaches, trainees; // trainees：プロテスト前の子（枠の外） // coaches：雇えるトレーナーの数 // 選手の枠・週の家賃（維持）・練習生の上限・移れる評判・移転の費用
   String get label => tr(ja, en);
 }
 

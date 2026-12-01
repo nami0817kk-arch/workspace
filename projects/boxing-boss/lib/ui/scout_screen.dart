@@ -102,9 +102,9 @@ class ProspectCard extends StatelessWidget {
         Row(children: [
           Expanded(
             child: FilledButton(
-              onPressed: g.slotsFull ? null : () => ctl.acceptProspect(p),
+              onPressed: !g.canTake(p.fighter) ? null : () => ctl.acceptProspect(p),
               style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
-              child: Text(g.slotsFull ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
+              child: Text(!g.canTake(p.fighter) ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
             ),
           ),
           const SizedBox(width: 8),
@@ -212,9 +212,9 @@ class _CandidateCard extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: FilledButton(
-              onPressed: g.visitsLeft > 0 && !g.slotsFull ? () => _pitch(context) : null,
+              onPressed: g.visitsLeft > 0 && g.canTake(c.f) ? () => _pitch(context) : null,
               style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 38)),
-              child: Text(g.slotsFull ? tr('枠がいっぱい', 'Roster full') : tr('口説く', 'Pitch him'), style: ts(12, w: FontWeight.w700)),
+              child: Text(!g.canTake(c.f) ? tr('枠がいっぱい', 'Roster full') : tr('口説く', 'Pitch him'), style: ts(12, w: FontWeight.w700)),
             ),
           ),
           IconButton(onPressed: () => ctl.dropCandidate(c), icon: const Icon(Icons.close, color: C.faint, size: 20), tooltip: tr('外す', 'Drop')),

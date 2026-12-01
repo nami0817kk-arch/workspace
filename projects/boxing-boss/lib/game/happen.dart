@@ -127,7 +127,7 @@ const happenings = <Happen>[
   ]),
   Happen('clash', '{n}と{o}が、同じ階級で日本の上位にいる。いずれ同じ王座を争うことになる', '{n} and {o} are both near the top in the same division. Sooner or later they\'ll want the same belt', big: true, [
     Choice('どちらかが階級を上げる', 'Have one of them move up', g: 2, good: 'moveup rel+10'),
-    Choice('同門対決をさせる', 'Let them fight each other', g: 1, good: 'samegym', meh: 'samegym', bad: 'samegym'),
+    Choice('しばらく順番を待つ（片方が先に挑戦する）', 'One waits his turn while the other goes first', g: 2, good: 'rel+5 m+1', meh: 'rel-5', bad: 'rel-15 m-4', gj: '{n}と{o}は話し合い、順番を決めた', ge: '{n} and {o} talked it through and agreed who goes first', bj: '{n}と{o}の間に、気まずい空気が残った', be: 'Things are awkward between {n} and {o} now'),
   ]),
   // ---------- 素行 ----------
   Happen('night', '{n}が夜遊びしているところを見かけたという話が入った', 'Word is {n} has been out partying', [

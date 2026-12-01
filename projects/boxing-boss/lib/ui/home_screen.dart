@@ -269,9 +269,9 @@ class _TodoCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: FilledButton(
-                    onPressed: g.slotsFull ? null : () => ctl.acceptProspect(p),
+                    onPressed: !g.canTake(p.fighter) ? null : () => ctl.acceptProspect(p),
                     style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
-                    child: Text(g.slotsFull ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
+                    child: Text(!g.canTake(p.fighter) ? tr('枠がいっぱい', 'No open slot') : tr('入門させる', 'Sign him'), style: ts(14, w: FontWeight.w700)),
                   ),
                 ),
                 const SizedBox(width: 8),

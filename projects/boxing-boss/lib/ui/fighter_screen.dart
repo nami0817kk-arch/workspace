@@ -244,7 +244,7 @@ class _Condition extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
               SizedBox(width: 92, child: Text(tr('先輩', 'Senior'), style: ts(12, c: C.sub))),
-              Expanded(child: Text('${g.fighter(f.mentor)!.fullName}${g.fighter(f.mentor)!.belts.isNotEmpty ? tr('（王者。背中を見て伸びる）', ' (a champion — he learns by watching)') : ''}', style: ts(12, w: FontWeight.w700))),
+              Expanded(child: Text('${g.fighter(f.mentor)!.fullName}${g.beltsOf(g.fighter(f.mentor)!).isNotEmpty ? tr('（王者。背中を見て伸びる）', ' (a champion — he learns by watching)') : ''}', style: ts(12, w: FontWeight.w700))),
             ]),
           ),
       ]),
