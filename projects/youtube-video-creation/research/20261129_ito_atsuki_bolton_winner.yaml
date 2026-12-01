@@ -1,0 +1,135 @@
+# 取材メモ（2026年11月29日）伊藤敦樹が途中出場から4分で決勝点。ボルトンは敵地でバーミンガムに4-2、4試合ぶりの勝利（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-11-29。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# リーグ: イングランド2部（EFLチャンピオンシップ）。ESPN は eng.2（題材の一覧の「eng.3 など」ではなかった）。
+# ESPN の試合データ（site.api.espn.com eng.2 summary event=401880136、2026-11-28 15:00 UTC）: バーミンガム 2-4 ボルトン。
+#   8分 クラーラー（バーミンガム、頭、CKから）／28分 ビードル（バーミンガムのGK）退場／43分 イリング・ジュニア（ボルトン）／51分 ロドリゲス（ボルトン）／
+#   56分 プリスケ（バーミンガム）／80分 伊藤がスティーブンソンと交代で入る／84分 伊藤（右足、ゴールエリア左から右上隅、アシストの記録なし）／90+4分 レアードのオウンゴール。
+#   伊藤はシュート1本・枠内1本・1得点。チームのシュートはボルトン25本（枠内8）、バーミンガム7本（枠内3）。ボール保持 ボルトン63.7%。
+#   バーミンガムの岩田智輝は先発で交代なし（フル出場）。
+# ボルトン公式 bwfc.co.uk「Match Report | Birmingham City 2 Wanderers 4」（全文）: バーミンガムは5位で今季ホーム無敗だった。伊藤は火曜のウェストブロム戦で先発、この日はベンチから。
+#   80分にロットと伊藤を入れた。オールソップ（交代で入ったGK）がロドリゲスのシュートを好セーブしたが、走り込んだ伊藤が押し込んだ。試合後「バーミンガムのホーム無敗を止めた」。
+# The Bolton News（試合記事・試合後の反応、全文）: 交代から4分以内に伊藤が勝ち越し。コンウェイのクロス→ロドリゲスのヘディングをオールソップが弾き、伊藤が決めて今季3点目。
+#   シューマッカー監督（試合後）: "No-one has won here this year but it is just another win for us. It's three points, which is obviously massively needed, but hugely important."
+#   → 台本の訳「今季ここで勝ったチームはありませんでした。でも、私たちにとってはひとつの勝利です。」「勝ち点3は本当に必要でしたし、とても大事です。」（語順はなぞらず、意味は変えていない）
+# フットボールチャンネル post1059761（11/29、全文）: 第18節。伊藤は80分から出場、4分後に今季リーグ戦3点目。10月13日のウルヴァーハンプトン戦以来、リーグ戦8試合ぶりのゴール。今季リーグ戦3ゴール1アシスト。
+#   ボルトンはリーグ戦3試合勝てていなかった → 4試合ぶりの勝利。勝ち点21で19位から暫定15位。次は12月5日にホームでブラックバーン（森下龍矢・大橋祐紀）。
+# ESPN 順位表（eng.2、11/29 取得）: ボルトン 15位 18試合6勝3分9敗 勝ち点21。バーミンガム 5位 勝ち点32。
+# 日本代表: ja.wikipedia「伊藤敦樹」日本代表 2023年 3試合1得点（2023年9月12日のトルコ戦で得点）。2026年8月にボルトンへ完全移籍。→ 背景で一言。
+# 食い違い（気をつけた点）:
+#   ・リーグ: 題材の一覧は「ESPN eng.3 など」→ 実際は eng.2（イングランド2部）。
+#   ・「決勝点」: 84分のゴールで3-2（勝ち越し）、そのあと90+4分のオウンゴールで4-2。ESPN の流れで、84分の点が最後の勝ち越し点 → 「決勝点」と言ってよい（報道と同じ）。
+#   ・ボルトン公式は「relegation zone から8点差」と書くが、ESPN 順位表では22位バーンリーが勝ち点14で差は7 → 降格圏との差は言わない。
+#   ・伊藤のゴールの足: ESPN は右足。記事は足を書いていない → 足は言わない（「押し込んだ」まで）。
+# 自分で数えたもの: 伊藤の出場は80分から（試合終了まで）。入って4分、1本目のシュートで決めた（ESPN の個人記録 シュート1・得点1）。
+# 前の本との重なり: 伊藤敦樹の回はこれまで無し（scripts を検索して確かめた）。
+# 【言わないこと】GK の退場の細部（手で触った経緯）／降格圏との差（数字が割れた）／岩田の出来の評価。
+# 本人の言葉: 見つからず（フットボールチャンネル・ボルトン公式・The Bolton News・Goal の見出し、Google/Bing ニュースの見出しを当たった。試合後の伊藤本人のコメントの記事は無い）。→ X。
+# 写真（目で見た）: ボルトンでの写真は代理店（Getty・Shutterstock・CameraSport）しか見つからず使わない。
+#   01＝Commons「Atsuki Ito (2026).jpg」（CC0 Joost Pauwels、2026年、ヘントの選手紹介でユニフォーム姿の伊藤。今季の移籍前）。
+#   _pair/01＝01 と Commons の岩田智輝（CC BY-SA 2.0 pantkiewicz、2023年、セルティック）を左右に並べた1枚（tools/pairphoto.py）。岩田は頭の上がわずかに切れる。
+#   **伊藤本人の写真は1枚しか見つからなかった（3枚に届かない）。**
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [伊藤敦樹, ボルトン, バーミンガム, 岩田智輝, シューマッカー監督]
+
+short_style: X
+short_hook_word: 入って4分の決勝点
+short_photos:
+  - assets/images/20261129_ito_atsuki_bolton_winner/01_v.jpg
+  - assets/images/20261129_ito_atsuki_bolton_winner_pair/01_v.jpg
+short_question: 伊藤敦樹は、12月5日のブラックバーン戦で先発に戻ると思いますか。
+short_telops: []
+
+theme:
+  id: ito_atsuki_bolton_winner
+  league: england
+  league_name: イングランド2部
+  prefix: ""
+  title: 伊藤敦樹、入って4分で決勝点。ホーム無敗のバーミンガムを止めた一撃
+  hook: ""
+  question: 途中から入った伊藤敦樹は、どうやって決勝点を決めたのか
+  takeaway: 伊藤がピッチに立ったのは80分から。入って4分、この試合で打った1本目のシュートが決勝点になり、今季ホームで負けていなかったバーミンガムに初めての黒星を付けた
+thumbnail:
+  layout: classic
+  line1: 伊藤敦樹 入って4分で決勝点
+  line2: ホーム無敗の相手を止めた
+  tags: [伊藤敦樹, ボルトン]
+  photo: assets/images/20261129_ito_atsuki_bolton_winner/01.jpg
+  short_photo: assets/images/20261129_ito_atsuki_bolton_winner/01_v.jpg
+
+answer: ロドリゲスのヘディングをキーパーが弾いたところへ走り込み、押し込んだ。入って4分、1本目のシュートだった
+watch: 12月5日のブラックバーン戦（ホーム）
+sections:
+  - id: what
+    main: true
+    heading: 途中から入った伊藤敦樹は、どうやって決勝点を決めたのか
+    tier: 報道
+    telop: バーミンガム 2-4 ボルトン。伊藤が84分に勝ち越し点
+    say:
+      - text: ボルトンの伊藤敦樹が、交代でピッチに立った4分後に勝ち越しゴール。
+      - text: 先制されながら4対2で勝ったあと、監督はこう話しました。
+      - voice: シューマッカー監督
+        text: 今季ここで勝ったチームはありませんでした。
+      - voice: シューマッカー監督
+        text: でも、私たちにとってはひとつの勝利です。
+        cont: true
+      - voice: シューマッカー監督
+        text: 勝ち点3は本当に必要でしたし、とても大事です。
+        cont: true
+      - text: 試合はイングランド2部、敵地のバーミンガム戦。
+      - text: 相手には岩田智輝が先発。日本人どうしの対決でもありました。
+        image: assets/images/20261129_ito_atsuki_bolton_winner_pair/01.jpg
+      - text: 同点のまま迎えた80分に、伊藤が入ります。
+        card: {type: table, title: バーミンガム 2-4 ボルトン, columns: [分, できごと], rows: [[80分, 伊藤が途中から入る], [84分, 伊藤が勝ち越し点], [90+4分, オウンゴールで4点目]], highlight_row: 0}
+      - text: その4分後。左からのクロスに、ロドリゲスが頭で合わせます。
+        card: none
+      - text: キーパーが弾いたボールへ、走り込んだ伊藤が押し込みました。
+        emph: true
+      - text: 伊藤にとって、この試合で打った1本目のシュートでした。
+        card: {type: table, title: バーミンガム 2-4 ボルトン, columns: [分, できごと], rows: [[80分, 伊藤が途中から入る], [84分, 伊藤が勝ち越し点], [90+4分, オウンゴールで4点目]], highlight_row: 1}
+      - text: 最後は相手のオウンゴールで加点し、ボルトンが4対2で勝ちました。
+        card: {type: table, title: バーミンガム 2-4 ボルトン, columns: [分, できごと], rows: [[80分, 伊藤が途中から入る], [84分, 伊藤が勝ち越し点], [90+4分, オウンゴールで4点目]], highlight_row: 2}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401880136
+      - https://www.bwfc.co.uk/news/match-report-birmingham-city-2-wanderers-4
+      - https://www.theboltonnews.co.uk/sport/26771799.birmingham-city-2-4-bolton-wanderers-full-time-match-report/
+      - https://www.theboltonnews.co.uk/sport/26771991.birmingham-city-2-4-bolton-wanderers---post-match-reaction/
+      - https://www.footballchannel.jp/2026/11/29/post1059761/
+  - id: record
+    heading: この1点で、伊藤の今季の数字はどうなったのか
+    tier: 報道
+    telop: リーグ戦8試合ぶりのゴール。今季3点目
+    say:
+      - text: 伊藤のゴールは、10月13日のウルヴァーハンプトン戦以来。リーグ戦8試合ぶりです。
+        image: assets/images/20261129_ito_atsuki_bolton_winner/01_w.jpg
+        card: {type: stats, title: 伊藤敦樹 今季のリーグ戦, items: [[3, ゴール, ""], [1, アシスト, ""]], focus: 0}
+      - text: 8月にボルトンへ移った伊藤。リーグ戦の数字は3ゴール1アシストに伸びました。
+      - text: 日本代表でも3試合で1点を取っている28歳です。
+        card: none
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/11/29/post1059761/
+      - https://www.espn.com/soccer/match/_/gameId/401880136
+      - https://ja.wikipedia.org/wiki/%E4%BC%8A%E8%97%A4%E6%95%A6%E6%A8%B9
+  - id: view
+    viewpoint: true
+    heading: 伊藤の1点は、ボルトンにとってどんな勝ちにつながったのか
+    tier: 報道
+    telop: 5位のバーミンガムに、今季ホームで初めての黒星
+    say:
+      - text: 見立てです。バーミンガムは5位で、今季ホームでは負けていませんでした。
+        card: {type: table, title: ボルトンの順位, columns: [時点, 順位, 勝ち点], rows: [[試合前, 19位, 18], [試合後, 15位, 21]], highlight_row: 1}
+      - text: その相手から伊藤が奪った1点で、ボルトンはリーグ戦4試合ぶりの勝利。
+        emph: true
+      - text: 順位は19位から15位に上がりました。
+      - text: 次は12月5日、ホームのブラックバーン戦です。
+        card: none
+    official: false
+    sources:
+      - https://www.bwfc.co.uk/news/match-report-birmingham-city-2-wanderers-4
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings
+      - https://www.footballchannel.jp/2026/11/29/post1059761/

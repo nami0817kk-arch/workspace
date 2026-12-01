@@ -1,0 +1,143 @@
+# 取材メモ（2026年12月1日）コロ・ムアニが開始5分で一発退場。ユベントスが罰金、セリエAでは年内の3試合に出られない恐れ（ニュースのショート。見せ方 Y＝本人の謝罪の言葉から始める）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 候補 id: juventus_fine_kolo（Football Italia 2026-11-30 17:47 UTC「Report: Kolo Muani fined by Juventus and risks suspension until 2027 in Serie A」）
+# ESPN の試合データ（site.api.espn.com ita.1 summary event=401874994、2026-11-29 19:45 UTC）: コモ 3-0 ユベントス。
+#   5分 コロ・ムアニ 退場（"shown the red card for violent conduct"）／5分 バジェ（コモ）警告／36分 バジェ 負傷で交代（カイキ）／
+#   45+1分 ニコ・パス（FK）／63分 ドゥヴィカス／80分 ドゥヴィカス（アシスト ニコ・パス）。
+# Football Italia（11-30 17:47、Peter Young）: TMW など複数の報道で、ユベントスはコロ・ムアニに罰金を科す。小競り合いのあと腕の裏でバジェを打ち、一発退場。
+#   乱暴な行為で3試合の出場停止の恐れ。3試合なら年内のリーグ戦（日曜のウディネーゼ戦・12月14日モンツァ戦・12月19日ローマ戦）に出られず、復帰は1月3日のボローニャ戦。
+#   → 罰金は「報じられている」まで（クラブの発表は無い。金額は出ていない → 言わない）。
+# Football Italia（11-30 11:08）: コロ・ムアニのインスタグラムのストーリー（英語）:
+#   "Yesterday was a disastrous night, and I want to sincerely apologize to my teammates, the club, and all our supporters who stand by us every single day,"
+#   "Getting sent off was a mistake, a gesture I should never have made, especially while wearing this shirt. I take full responsibility for my actions.
+#   "The hardest part for me was leaving my teammates to fight through the rest of the game a man down. ..."
+#   "I'm truly sorry for letting you all down. I will learn from this and do everything I can to make things right. You all deserve better."
+#   昨夏 PSG から 5,000万ユーロで復帰、今季は公式戦18試合5得点。
+#   → 台本の訳は私が日本語にしたもの（意味は変えていない）。
+# Gazzetta（11-30、元審判カルヴァレーゼ）: バジェにユニフォームの腹のあたりを引かれ、コロ・ムアニは振り向いて右腕で相手の顔を狙った（大きな動き）。血は出ず、バジェはプレーを続け、36分に筋肉の問題で交代。
+#   スポーツ司法規則38条: 乱暴な行為は最短3試合（軽くする・重くする事情があれば別）。カルヴァレーゼ自身は「2試合か3試合かで迷う」。2試合ならローマ戦に戻れる。コッパ・イタリアのサッスオーロ戦は消化に数えない。
+#   → 「最短3試合」は規則の話として使う。決定はまだ（Giudice Sportivo）。「3試合になる」とは言い切らない。
+# Gazzetta（11-30 16:49）: スパレッティ監督の試合後の言葉「Ha qualche filo staccato…」「Con quella reazione ci ha fatto buttare via una settimana di lavoro…」。
+#   罰金は「とても重い（la più salata）」、3試合の出場停止の決定は「明日（12/1）に見込み」。→ 決定日は言わず「近く決まる」とする。
+#   → 訳: 「どこかで線が切れている、ということです」「あの反応で、1週間の練習を無駄にしました」（「…」で切れた先は補わない）。
+# ESPN の日程（teams/111/schedule）: 12/6 ウディネーゼ（ホーム）／12/14 モンツァ（ホーム）／12/19 ローマ（アウェー）／1/3 ボローニャ（アウェー）。
+# 気をつけた点:
+#   ・打った腕: Football Italia は「腕の裏」、Gazzetta は「右腕で顔を狙った」。→ 「右腕で相手の顔のあたりを打った」とまとめる（拳かどうかは言わない）。
+#   ・バジェの交代（36分）は筋肉の問題（Gazzetta）。退場の場面のけがとは結びつけない → 台本に入れない。
+#   ・罰金の額は出ていない → 言わない。
+#   ・「最短3試合」は誤り。38条は「最低3試合、ただし軽くする・重くする事情があれば別」（Calvarese）。台本は「3試合が基本」とし、2試合の見込みを見立てで言う。
+#   ・見立ての材料: カルヴァレーゼ（元セリエA主審、Gazzetta）。軽くする事情（13条）＝他人の不当な行為への即座の反応（バジェの引っ張り）。前例として挙げたユベントスのユルディズ・カルル・カンビアーゾは3人とも2試合（同記事）。2試合ならウディネーゼ・モンツァを欠いてローマ戦に戻れる。
+#   ・Football Italia の「4位まで8点差」は月曜の試合の前の数字 → 使わない。
+# 前の本との重なり: 20261128_sa_juventus（シリーズ）。コロ・ムアニの退場・謝罪・罰金は初出。
+# 写真（_pool.png を目で見た。すべて記事の主写真、URL・説明に代理店の名は無い）: 01＝主審が赤札を出す場面（コロ・ムアニは背中・背番号9）／02＝退場して歩くコロ・ムアニ／03＝両手を広げるコロ・ムアニ／04＝うつむいて口元を押さえるコロ・ムアニ（顔の検出は外れ、中央で縦に切った。目で見て本人が入っている）。
+# 本人の言葉: あり（インスタグラムの謝罪、Football Italia の引用）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: seriea
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [コロ・ムアニ, ユベントス, コモ, バジェ, スパレッティ監督]
+
+short_style: Y
+short_hook_quote: 退場は、わたしの過ちです。
+short_photos:
+  - assets/images/20261201_kolo_muani_juve_fine/02_v.jpg
+  - assets/images/20261201_kolo_muani_juve_fine/01_v.jpg
+  - assets/images/20261201_kolo_muani_juve_fine/04_v.jpg
+  - assets/images/20261201_kolo_muani_juve_fine/03_v.jpg
+short_question: コロ・ムアニの出場停止は、2試合と3試合のどちらになると思いますか。
+short_telops: []
+
+theme:
+  id: kolo_muani_juve_fine
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  opening_image: assets/images/20261201_kolo_muani_juve_fine/04.jpg
+  title: コロ・ムアニ、開始5分の一発退場。翌朝の謝罪と、このあと待っている処分
+  hook: ""
+  question: 開始5分で退場したコロ・ムアニに、このあと何が待っているのか
+  takeaway: コモ戦の5分、コロ・ムアニは右腕で相手の顔を打って一発退場。ユベントスは罰金を科すと報じられ、乱暴な行為の出場停止は最短3試合。3試合なら年内のリーグ戦に出られず、復帰は1月3日のボローニャ戦になる
+thumbnail:
+  layout: scene
+  line1: コロ・ムアニ 開始5分で退場
+  line2: 年内の出番が消える恐れ
+  tags: [コロ・ムアニ, ユベントス]
+  photo: assets/images/20261201_kolo_muani_juve_fine/01_w.jpg
+  short_photo: assets/images/20261201_kolo_muani_juve_fine/02_v.jpg
+
+answer: ユベントスは罰金を科すと報じられ、出場停止は最短3試合。3試合なら復帰は1月3日
+watch: 出場停止の決定／12月6日 ユベントス対ウディネーゼ
+sections:
+  - id: what
+    main: true
+    heading: 開始5分で退場したコロ・ムアニに、何が待っているのか
+    tier: 報道
+    telop: コモ 3-0 ユベントス。コロ・ムアニは5分に一発退場
+    say:
+      - text: ユベントスのコロ・ムアニが、開始5分で一発退場。翌朝、本人はこう謝りました。
+        image: assets/images/20261201_kolo_muani_juve_fine/02_w.jpg
+      - voice: コロ・ムアニ
+        text: 退場は、わたしの過ちです。
+      - voice: コロ・ムアニ
+        text: 決してしてはいけない振る舞いでした。
+        cont: true
+        emph: true
+      - voice: コロ・ムアニ
+        text: 自分の行動の責任は、すべて自分にあります。
+        cont: true
+      - text: 退場になったのは、11月29日のコモ戦。相手のバジェにユニフォームを引っ張られた場面でした。
+        image: assets/images/20261201_kolo_muani_juve_fine/01_w.jpg
+      - text: コロ・ムアニは振り向きざまに、右腕で相手の顔のあたりを打ちました。
+      - text: 判定は、乱暴な行為による一発退場。10人のユベントスは0対3で敗れました。
+        image: assets/images/20261201_kolo_muani_juve_fine/04.jpg
+      - text: ユベントスは、コロ・ムアニに罰金を科すと報じられています。
+        image: assets/images/20261201_kolo_muani_juve_fine/03_w.jpg
+      - text: さらにイタリア1部、セリエAの規則では、乱暴な行為の出場停止は3試合が基本です。
+        emph: true
+      - text: 相手の反則への反応と認められれば、2試合に軽くなることもあります。
+      - text: 3試合なら、ウディネーゼ、モンツァ、ローマとの年内の3試合に出られません。
+        card: {type: table, title: ユベントスの次のリーグ戦, columns: [日付, 相手], rows: [[12月6日, ウディネーゼ], [12月14日, モンツァ], [12月19日, ローマ], [1月3日, ボローニャ]], highlight_row: 1}
+      - text: 戻れるのは年明け、1月3日のボローニャ戦になります。
+        image: assets/images/20261201_kolo_muani_juve_fine/04.jpg
+        card: {type: table, title: ユベントスの次のリーグ戦, columns: [日付, 相手], rows: [[12月6日, ウディネーゼ], [12月14日, モンツァ], [12月19日, ローマ], [1月3日, ボローニャ]], highlight_row: 3}
+    official: false
+    sources:
+      - https://football-italia.net/juventus-fine-kolo-muani-risks-suspension-2027/
+      - https://football-italia.net/kolo-muani-breaks-silence-red-card-juventus/
+      - https://www.gazzetta.it/Calcio/Serie-A/Juventus/30-11-2026/calvarese-quante-giornate-di-squalifica-rischia-kolo-muani.shtml
+      - https://www.espn.com/soccer/match/_/gameId/401874994
+  - id: coach
+    heading: スパレッティ監督は、退場をどう受け止めたのか
+    tier: 報道
+    telop: スパレッティ監督「1週間の練習を無駄にした」
+    say:
+      - text: コロ・ムアニの退場を、スパレッティ監督は厳しい言葉で振り返っています。
+        card: none
+      - voice: スパレッティ監督
+        text: どこかで線が切れている、ということです。
+      - voice: スパレッティ監督
+        text: あの反応で、1週間の練習を無駄にしました。
+        cont: true
+        emph: true
+    official: false
+    sources:
+      - https://www.gazzetta.it/Calcio/Serie-A/Juventus/30-11-2026/juve-spalletti-perche-kolo-muani-ha-i-fili-staccati.shtml
+      - https://www.gazzetta.it/Calcio/Serie-A/Juventus/30-11-2026/calvarese-quante-giornate-di-squalifica-rischia-kolo-muani.shtml
+  - id: view
+    viewpoint: true
+    heading: コロ・ムアニの出場停止は、2試合と3試合のどちらになりそうか
+    tier: 報道
+    telop: 2試合ならローマ戦に戻れる。3試合なら年明け
+    say:
+      - text: 見立てです。コロ・ムアニの処分は、まだ3試合と決まったわけではありません。
+        image: assets/images/20261201_kolo_muani_juve_fine/02_w.jpg
+      - text: 元セリエA主審のカルヴァレーゼは、2試合か3試合か、決めかねると見ています。
+      - text: 元審判が前例に挙げたユベントスの3人、ユルディズ、カルル、カンビアーゾは、いずれも2試合でした。
+        card: {type: table, title: ユベントスの次のリーグ戦, columns: [日付, 相手], rows: [[12月6日, ウディネーゼ], [12月14日, モンツァ], [12月19日, ローマ], [1月3日, ボローニャ]], highlight_row: 2}
+      - text: 2試合なら、12月19日のローマ戦には戻れます。
+        emph: true
+    official: false
+    sources:
+      - https://www.gazzetta.it/Calcio/Serie-A/Juventus/30-11-2026/calvarese-quante-giornate-di-squalifica-rischia-kolo-muani.shtml
+      - https://www.espn.com/soccer/match/_/gameId/401874994

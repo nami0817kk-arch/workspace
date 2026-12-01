@@ -1,0 +1,134 @@
+# 取材メモ（2026年12月1日）鈴木淳之介に、デンマーク紙 Tipsbladet が「信じられないほど長く、同じ高い水準を見せていない」。セルティックの関心の話も（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-01。WebFetch 相当の python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しと、Tipsbladet のサイトマップ）。
+# 題材の元: フットボール・トライブ 2026-12-01 06:28（日本時間）「日本代表DF鈴木淳之介の評価急落！「信じられないほど…」セルティック移籍報道も…」 https://football-tribe.com/japan/2026/12/01/362054/
+# 元の報道（デンマーク）:
+#   Tipsbladet 2026-11-29 17:52 CET（Emil Bellaiche）「Stor kamp i Parken - ring til ham nu, Brøndby!」 https://www.tipsbladet.dk/nyhed/superliga/stor-kamp-i-parken-ring-til-ham-nu-broendby
+#     コペンハーゲン 0-0 ミッティラン の試合の寸評。「Kampens bedste（この試合の良かった選手）／Kampens værste（良くなかった選手）／Kampens detalje」の3つに分けた記事で、鈴木は「良くなかった選手」の欄。
+#     原文: "Fra FC København var der også flere, der ikke helt ramte niveau. Junnosuke Suzuki var engang en af de absolut bedste spillere for FC København,
+#            men der er sket et eller andet med ham, for han har ikke vist samme høje niveau utroligt længe."
+#     → 台本の訳「鈴木淳之介は、かつてコペンハーゲンで最高の選手の一人だった。」「だが、彼に何かが起きた。」「信じられないほど長い間、同じ高い水準を見せていない。」
+#       （語順はなぞらず、意味は変えていない。「何かが起きた」は "der er sket et eller andet med ham" の訳。Tribe はこの部分を訳していない）
+#     同じ欄でクラール（コペンハーゲンの中盤）も「少し苦しんだ」とされている → 鈴木だけが名指しされたわけではない。台本では言わない（題から離れる）。
+# 食い違い（Tribe と元の記事）:
+#   ・Tribe「『Tipsbladet』は29日、鈴木の現状を特集」→ 実際は特集ではなく、29日の試合の寸評の中の2文。→ 台本は「試合の寸評で」と書く。
+#   ・Tribe「30日のミッティラン戦でフル出場、0-0」→ 試合は29日（ESPN・Tipsbladet とも）。→ 29日と書く。
+#   ・Tribe「22日のノアシェラン戦を体調不良で欠場」→ ESPN では22日はメンバー外（0-5）。体調不良の出どころは Tipsbladet・ESPN で見つからなかった → 体調不良は言わない。メンバー外とだけ言う。
+# ESPN の試合データ（site.api.espn.com den.1、teams/909/schedule と各試合の summary の名簿）:
+#   ・2026-11-29 event=401874552 コペンハーゲン 0-0 ミッティラン。鈴木は先発で交代なし（＝フル出場）。
+#   ・2026-11-22 event=401874493 ノアシェラン 5-0 コペンハーゲン。鈴木はメンバーに無し。
+#   ・今季のリーグ戦（ESPN に載る16試合）: 鈴木の出場13（先発6・途中出場7）。Tribe の「13試合出場・先発6」と一致。
+#     先発: 8/2 シルケボー戦・8/16 ラナース戦・8/31 ソナジュスケ戦・9/6 オーデンセ戦・10/18 AGF戦・11/29 ミッティラン戦。
+#     途中出場: 7/26・8/23・9/3・9/11・9/20・11/2・11/8。出番なし: 10/11・10/26。メンバー外: 11/22。
+# 自分で数えたもの: 9月7日以降のリーグ戦9試合で、鈴木の先発は2回（10/18・11/29）。途中出場4、出番なし2、メンバー外1。開幕からの7試合（7/26〜9/6）では先発4回。
+# セルティックの話（確度は未確認）:
+#   ・Celtic Shorts 2026-11-14「Celtic linked with FC Copenhagen's Japanese international defender」 https://celticshorts.com/2026/11/celtic-linked-with-copenhagen-defender/
+#       "Celtic have been linked with yet another move for reported summer target Junnosuke Suzuki, with a January bid said to be on the cards."（夏の獲得候補、1月に動くとされる）
+#   ・Read Celtic 2026-11-08（ファンの論評。"the strength of the Celtic link remains uncertain"）
+#   どちらもセルティックのファン向けサイトで、元の報道機関は書かれていない。クラブの発表も無い。config/sources.yaml の群にも無い → 未確認の節に1行だけ置く。「移籍が決まる」「獲得する」とは言わない。
+# Tribe（報道）で使うもの: 2025年7月に湘南ベルマーレから完全移籍、1年目からセンターバックで定着しチャンピオンズリーグでも戦った。
+# 前の本との重なり: 20261119_suzuki_junnosuke_life（森保監督のラストマッチ・パラグアイ戦のハーフタイム交代・「全然足りない」）。
+#   → 今回の初出は、クラブでの評価（Tipsbladet の寸評）・今季の先発の数・セルティックの話。代表の話と11/19 の本人の言葉は使わない。
+# 【言わないこと】体調不良／クラールの話／ブレンビーやマクソーの話／セルティックの関心を確かなこととして／移籍金／「実力不足」と本人を小さく見せる言い方（記事の言葉をそのまま引くだけ）。
+# 本人の言葉: 無し（Tribe・Tipsbladet のどちらにも無い）→ X。
+# 写真（_pool.png と切り抜きを目で見た）: photopool の2枚は外した（celticshorts の主写真は同じ記事の他の写真が Getty 表記で、ファイル名もCLの試合の配信写真の形＝代理店の疑い。Tipsbladet の主写真はミッティランの別の選手）。
+#   01＝コペンハーゲン公式（fck.dk 加入発表の記事）のユニフォーム姿の鈴木。03＝同じ記事の契約の場面（右の白い服が鈴木。顔の位置で切り直した）。
+#   fck.dk の選手ページの試合写真は背番号が読めず本人と確かめられないので外した。
+#   流用: 20261119 の 03_v（Commons、Quinntropy、コペンハーゲンのユニフォーム、ショートだけ）と 01_w（ゲキサカ自社撮影の日本代表の鈴木、©Koki NAGAHAMA/GEKISAKA）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [鈴木淳之介, コペンハーゲン, ミッティラン, セルティック]
+
+short_style: X
+short_hook_word: 地元紙の厳しい声
+short_photos:
+  - assets/images/20261201_suzuki_junnosuke_celtic/01_v.jpg
+  - assets/images/20261201_suzuki_junnosuke_celtic/03_v.jpg
+  - assets/images/20261119_suzuki_junnosuke_life/03_v.jpg
+short_question: 鈴木淳之介は、この冬にコペンハーゲンを離れると思いますか。
+short_telops: []
+
+theme:
+  id: suzuki_junnosuke_celtic
+  league: japan
+  league_name: デンマーク・スーペルリーガ
+  prefix: ""
+  title: 鈴木淳之介に、デンマーク紙「何かが起きた」。地元が見た、かつての主力のいま
+  hook: ""
+  question: コペンハーゲンの鈴木淳之介に、地元の新聞は何と書いたのか
+  takeaway: 開幕からの7試合で先発は4回。9月7日以降のリーグ戦9試合では、先発は2回にとどまる。29日はフル出場で0対0だったが、地元紙は「何かが起きた」と書いた
+thumbnail:
+  layout: face
+  line1: 鈴木淳之介に厳しい声
+  line2: 「何かが起きた」
+  tags: [鈴木淳之介, コペンハーゲン]
+  photo: assets/images/20261201_suzuki_junnosuke_celtic/01_w.jpg
+  short_photo: assets/images/20261201_suzuki_junnosuke_celtic/01_v.jpg
+
+answer: 「かつて最高の選手の一人だったが、何かが起きた。信じられないほど長く、同じ高い水準を見せていない」
+watch: この冬の移籍市場
+sections:
+  - id: what
+    main: true
+    heading: 鈴木淳之介に、デンマークの新聞は何と書いたのか
+    tier: 報道
+    telop: Tipsbladet「信じられないほど長い間、同じ高い水準を見せていない」
+    say:
+      - text: コペンハーゲンの日本代表ディフェンダー、鈴木淳之介。今季は先発の機会が減っています。
+      - text: 29日のミッティラン戦にはフル出場し、試合は0対0の引き分け。
+      - text: その試合の寸評で、デンマークの新聞は、こう書いています。
+        image: assets/images/20261119_suzuki_junnosuke_life/01_w.jpg
+      - voice: ティップスブラーデット
+        text: 鈴木淳之介は、かつてコペンハーゲンで最高の選手の一人だった。
+      - voice: ティップスブラーデット
+        text: だが、彼に何かが起きた。
+        cont: true
+        emph: true
+      - voice: ティップスブラーデット
+        text: 信じられないほど長い間、同じ高い水準を見せていない。
+        cont: true
+      - text: 振り返ると、鈴木は昨年7月に湘南ベルマーレからコペンハーゲンへ。
+        image: assets/images/20261201_suzuki_junnosuke_celtic/03_w.jpg
+      - text: 1年目から、守備の真ん中のセンターバックに定着。
+      - text: ヨーロッパの頂点を争うチャンピオンズリーグでも戦いました。
+      - text: その鈴木が今季は、リーグ戦13試合に出て、先発は6試合です。
+        image: assets/images/20261201_suzuki_junnosuke_celtic/01_w.jpg
+    official: false
+    sources:
+      - https://www.tipsbladet.dk/nyhed/superliga/stor-kamp-i-parken-ring-til-ham-nu-broendby
+      - https://football-tribe.com/japan/2026/12/01/362054/
+      - https://www.espn.com/soccer/match/_/gameId/401874552
+  - id: view
+    viewpoint: true
+    heading: かつての主力、鈴木淳之介の先発はどう減ったのか
+    tier: 報道
+    telop: 開幕7試合で先発4回、その後の9試合で先発2回
+    say:
+      - text: 見立てです。鈴木の今季のリーグ戦を、2つに分けて数えました。
+        card: {type: table, title: 鈴木淳之介 今季のリーグ戦, columns: [区間, 試合, 先発], rows: [[開幕〜9月6日, 7, 4], [9月7日〜11月29日, 9, 2]], highlight_row: 0}
+      - text: 開幕からの7試合では、先発が4回ありました。
+      - text: ところが9月7日からの9試合では、先発は2回だけ。22日の試合はメンバー外でした。
+        image: assets/images/20261201_suzuki_junnosuke_celtic/03_w.jpg
+        emph: true
+        card: {type: table, title: 鈴木淳之介 今季のリーグ戦, columns: [区間, 試合, 先発], rows: [[開幕〜9月6日, 7, 4], [9月7日〜11月29日, 9, 2]], highlight_row: 1}
+      - text: 地元紙の言う「何かが起きた」は、先発の数にも表れています。
+        image: assets/images/20261119_suzuki_junnosuke_life/01_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/team/schedule/_/id/909
+      - https://www.espn.com/soccer/match/_/gameId/401874493
+      - https://www.tipsbladet.dk/nyhed/superliga/stor-kamp-i-parken-ring-til-ham-nu-broendby
+  - id: celtic
+    heading: 鈴木淳之介へのセルティックの関心は、どこまで確かな話なのか
+    tier: 未確認
+    telop: セルティックが1月に動くという話も。クラブの発表は無し
+    say:
+      - text: そんな鈴木には、移籍の話も出ています。スコットランドのセルティックが、1月に獲得へ動くというものです。
+      - text: ただし、伝えているのはファン向けのサイトで、クラブの発表はありません。この冬の移籍市場が近づいています。
+    official: false
+    sources:
+      - https://celticshorts.com/2026/11/celtic-linked-with-copenhagen-defender/
+      - https://football-tribe.com/japan/2026/12/01/362054/

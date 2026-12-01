@@ -1,0 +1,151 @@
+# 取材メモ（2026年12月1日）田中碧がエランド・ロードで先発した30試合、リーズは無敗。クラブ史上2人目で、もう1人はジョニー・ジャイルズ（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-01。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Bing ニュースの RSS 見出しだけ）。
+# 題材の元: ゲキサカ 2026-11-30 21:11「ホームで先発したらリーズは負けない…田中碧、“リーズ史上最高の選手”に次いでクラブ2人目の快挙を達成」 https://web.gekisaka.jp/news/world/detail/?464334-464334-fl
+# 元の記事と記録の出どころ:
+#   ・Leeds United News 2026-11-29 18:50 UTC（Will Butcher）「The incredible Leeds United stat that only Ao Tanaka and Johnny Giles have now achieved」
+#     https://www.leedsunited.news/analysis/the-incredible-leeds-united-stat-that-only-ao-tanaka-and-johnny-giles-have-now-achieved/
+#     "According to Opta's Jonny Cooper, the win over Coventry saw Tanaka keep his unbeaten run of starts at Elland Road intact, taking it to a total of 30 games"
+#     "Only one player has managed to achieve such a feat for Leeds in the club's history. One of the club's best-ever players, in Don Revie legend Johnny Giles. He went on a run of 40 home games back in the sixties."
+#     "of the 30 home games that Tanaka has started for Leeds, 26 of which has resulted in wins. Only four were draws, against Blackburn, West Brom, Palace and Man Utd."
+#     "He hasn't looked back, starting 10 Premier League games in a row for Leeds."
+#   ・Opta のジョニー・クーパー（@JRCooper26）の投稿 2026-11-28（publish.twitter.com の oEmbed で本文を読んだ） https://x.com/JRCooper26/status/2126726566441017412
+#     "Ao Tanaka is only the second player in Leeds United's history to remain unbeaten in his first 30 starts at Elland Road, along with Johnny Giles between 1963 and 1965 (first 40)."
+#     → 記録は「エランド・ロードでの最初の30試合の先発で負けなし」。ジャイルズは1963〜65年に最初の40試合。
+# 食い違い:
+#   ・ゲキサカは「データサイト『Opta』のジョニー・クーパー氏によると…この数字を上回るのは…ジョニー・クーパー氏のホーム40試合連続無敗だけ」と、40試合の記録の持ち主を「ジョニー・クーパー」と書いている。
+#     → 正しくはジョニー・ジャイルズ（Opta の投稿・LUN とも）。クーパーは記録を数えた Opta の人。台本は「ジャイルズ」。
+#   ・LUN は田中の加入を "summer of 2025" と書いているが、引き分けの相手（ブラックバーン・WBA＝2部）とゲキサカ・YEP（"since he arrived at Elland Road in August 2024"）から 2024年夏が正しい。→ 2024年夏が正しい（見立ての表の題「2024年夏から」はこれに合わせた）。
+#   ・ゲキサカの「アウェーを含めても先発67試合のうち敗戦は10試合」は LUN・Opta の投稿に無い → 使わない。
+#   ・ゲキサカ「1960年代から70年代に活躍したクラブ史上最高の選手の一人」／LUN "One of the club's best-ever players" → 台本は「クラブ史上屈指の名選手」。
+# ESPN の試合データ（site.api.espn.com、teams/357/schedule の eng.2 2024-25・eng.1 2025-26・eng.1 2026-27 と各試合の summary の名簿）:
+#   ・リーグ戦のホームで田中が先発した試合: 29試合 25勝4分0敗。引き分けは 2025/1/1 ブラックバーン・2025/3/1 WBA・2026/9/20 パレス・2026/10/18 マンU（LUN の4つと一致）。
+#     → 30試合のうち残り1試合はカップ戦（ESPN のリーグの日程には載らない）。LUN の「30試合で26勝4分」と、リーグ戦だけの「29試合で25勝」は1勝ぶん違うだけで矛盾しない。
+#   ・2026-11-28 event（eng.1）リーズ 3-0 コベントリー。田中は先発。リーグ戦10試合続けて先発（LUN）。
+#   ・順位表（eng.1 standings、12/1 取得）: リーズ 12試合 勝ち点20 7位。
+#   ・次の試合（schedule fixture=true）: 12/2 敵地のマンチェスター・シティ戦、12/5 ホームのイプスウィッチ戦。
+# 自分で数えたもの（ESPN のリーグ戦だけ）: 同じ期間のリーグ戦のホームで、田中が先発しなかった試合は19試合 5勝8分6敗（負けた相手: バーンリー・トッテナム・ヴィラ・アーセナル・マンC・サンダーランド）。
+#   → 見立てに使うが、相手も時期も違うので「田中がいれば勝てる」とは言わない。「先発した29試合は負け0、しなかった19試合は負け6」と数だけ言う。
+# 本人の言葉（Yorkshire Evening Post の記事を Yahoo スポーツが載せたもの 2026-11-30 12:06 UTC「Leeds United's 'best tackler' Ao Tanaka is happy but not satisfied」。英語、全文を読んだ）:
+#   https://sports.yahoo.com/soccer/articles/leeds-uniteds-best-tackler-ao-120600154.html
+#   "I think controlling the game, leading the game is my strength. It is not easy to see that because it is not scoring the goal, it is not making assist, it is a not a big chance created.
+#    But I feel I want to show that if I am on the pitch, the team is a comfortable team, this is my strength."
+#   → 台本の訳「試合をコントロールすること、試合を動かすことが、自分の強みです。」「ゴールでもアシストでもないので、見えにくい。」「自分がピッチにいれば、チームは落ち着いてプレーできる。」「それを見せたい。」（"But" は行を分けたので訳に入れていない）
+#   "The fans are incredible. Especially in the home games, like I feel we can win every game."
+#   → 台本の訳「ファンは本当にすごい。ホームでは、どの試合でも勝てると感じます。」
+#   （語順はなぞらず、意味は変えていない。11/28 の本で使ったクラブの取材の言葉「特にホームの試合では、こう思えるんです…」とは別の取材・別の言葉）
+# 前の本との重なり: 20261128_tanaka_ao_leeds_2029（契約延長・クラブの取材の言葉）／20261129_tanaka_sakamoto_leeds_derby（コベントリー戦の日本人対決・監督が手袋を取り上げた話）。
+#   → 今回の初出は、ホームでの先発30試合負けなしの記録・ジャイルズ・26勝4分・YEP の「強み」の言葉。コベントリー戦の中身（得点者・坂元・手袋）は言わない。スコアだけ。
+# 【言わないこと】加入年／アウェーを含めた67試合10敗（出典が LUN・Opta に無い）／田中がいれば勝てるという言い方／コベントリー戦の得点者・坂元・手袋／契約延長の中身。
+# 本人の言葉: あり（YEP）。Y。
+# 写真（_pool.png と切り抜きを目で見た）: 01＝ゲキサカの主写真（リーズのユニフォームの田中。説明は「リーズMF田中碧」だけで代理店の表記は無い）。
+#   photopool の 02（Opta の投稿に付いた画像＝クラブの契約延長の写真）・03（YEP の写真、顔が端で切れる）は外した。
+#   流用: 20261129 の 01（リーズ公式、エランド・ロードの試合の田中）、20261128 の 05（リーズ公式、エランド・ロードの客席の田中）・04（リーズ公式、笑顔の田中）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [田中碧, リーズ, ジョニー・ジャイルズ, マンチェスター・シティ]
+
+short_style: Y
+short_hook_quote: 自分がピッチにいれば、チームは落ち着いてプレーできる。
+short_photos:
+  - assets/images/20261201_tanaka_ao_leeds_home_record/01_v.jpg
+  - assets/images/20261129_tanaka_sakamoto_leeds_derby/01_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/05_v.jpg
+  - assets/images/20261128_tanaka_ao_leeds_2029/04_v.jpg
+short_question: 田中碧のホームでの負けなしは、どこまで続くと思いますか。
+short_telops: []
+
+theme:
+  id: tanaka_ao_leeds_home_record
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 田中碧が先発したホーム、リーズは30試合負けなし。並んだのはクラブの伝説だけ
+  hook: ""
+  question: 田中碧がホームで先発すると、リーズはなぜ負けないのか
+  takeaway: リーグ戦のホームで田中が先発した29試合は25勝4分で負け0。同じ期間に田中が先発しなかったホームの19試合は5勝8分6敗だった。相手も時期も違うが、田中のいるホームでリーズは一度も負けていない
+thumbnail:
+  layout: face
+  line1: 田中碧 ホームで先発30試合
+  line2: リーズは負けない
+  tags: [田中碧, リーズ]
+  photo: assets/images/20261201_tanaka_ao_leeds_home_record/01_w.jpg
+  short_photo: assets/images/20261201_tanaka_ao_leeds_home_record/01_v.jpg
+
+answer: エランド・ロードで先発した最初の30試合、リーズは26勝4分。クラブ史上2人目で、もう1人は伝説のジャイルズ
+watch: 12月5日のホーム、イプスウィッチ戦
+sections:
+  - id: what
+    main: true
+    heading: 田中碧がホームで先発すると、リーズはどうなるのか
+    tier: 報道
+    telop: 田中碧、ホームで先発した30試合は無敗。リーズ史上2人目
+    say:
+      - text: イングランドのリーズで、田中碧がホームで先発すると負けない。
+        emph: true
+      - text: 田中は、自分の強みをこう話します。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/04_w.jpg
+      - voice: 田中碧
+        text: 試合をコントロールすること、
+      - voice: 田中碧
+        text: 試合を動かすことが、自分の強みです。
+        cont: true
+      - voice: 田中碧
+        text: ゴールでもアシストでもないので、見えにくい。
+        cont: true
+      - voice: 田中碧
+        text: 自分がピッチにいれば、チームは落ち着いてプレーできる。
+        emph: true
+      - voice: 田中碧
+        text: それを見せたい。
+        cont: true
+      - text: 本拠地のスタジアム、エランド・ロードで、最初の30試合の先発を負けなしで通したのは、リーズ史上2人目。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/01_w.jpg
+      - text: 田中が先発した30試合は、26勝4分けです。
+      - text: もう1人は、1960年代にリーズで活躍した名選手、ジョニー・ジャイルズ。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/05_w.jpg
+      - text: ジャイルズは1963年から65年にかけて、最初の40試合を負けなしで通しました。
+    official: false
+    sources:
+      - https://www.leedsunited.news/analysis/the-incredible-leeds-united-stat-that-only-ao-tanaka-and-johnny-giles-have-now-achieved/
+      - https://x.com/JRCooper26/status/2126726566441017412
+      - https://web.gekisaka.jp/news/world/detail/?464334-464334-fl
+      - https://sports.yahoo.com/soccer/articles/leeds-uniteds-best-tackler-ao-120600154.html
+  - id: home
+    heading: ホームの観客について、田中碧は何と言ったのか
+    tier: 報道
+    telop: 田中碧「ホームでは、どの試合でも勝てると感じます」
+    say:
+      - text: 28日、ホームでコベントリーと戦った試合も3対0で勝利。田中はリーグ戦10試合続けての先発でした。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/01_w.jpg
+      - voice: 田中碧
+        text: ファンは本当にすごい。
+      - voice: 田中碧
+        text: ホームでは、どの試合でも勝てると感じます。
+        cont: true
+    official: false
+    sources:
+      - https://sports.yahoo.com/soccer/articles/leeds-uniteds-best-tackler-ao-120600154.html
+      - https://www.leedsunited.news/analysis/the-incredible-leeds-united-stat-that-only-ao-tanaka-and-johnny-giles-have-now-achieved/
+  - id: view
+    viewpoint: true
+    heading: 田中碧が先発しなかったホームの試合は、どうだったのか
+    tier: 報道
+    telop: ホームのリーグ戦 田中が先発 29試合で負け0／先発せず 19試合で負け6
+    say:
+      - text: 見立てです。カップ戦を除き、リーグ戦のホームだけで数えました。
+        image: assets/images/20261128_tanaka_ao_leeds_2029/04_w.jpg
+      - text: 田中碧が先発した29試合は、25勝4分けで負けは0。
+        card: {type: table, title: リーズ リーグ戦のホーム（2024年夏から）, columns: [田中碧, 試合, 勝, 分, 負], rows: [[先発, 29, 25, 4, 0], [先発せず, 19, 5, 8, 6]], highlight_row: 0}
+      - text: 同じ期間に田中が先発しなかったホームの19試合は、5勝8分け6敗でした。
+        card: {type: table, title: リーズ リーグ戦のホーム（2024年夏から）, columns: [田中碧, 試合, 勝, 分, 負], rows: [[先発, 29, 25, 4, 0], [先発せず, 19, 5, 8, 6]], highlight_row: 1}
+      - text: 相手も時期も違うので、田中1人の力とは言えません。それでも、田中のいるホームで、リーズは負けていません。
+        card: none
+      - text: 次のホームの試合は、12月5日のイプスウィッチとの対戦。31試合目がかかります。
+        image: assets/images/20261201_tanaka_ao_leeds_home_record/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/team/schedule/_/id/357
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings

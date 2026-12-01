@@ -1,0 +1,145 @@
+# 取材メモ（2026年12月1日）トッテナムのマディソンがCKから直接ゴール。本人は「まぐれ」、デ・ゼルビ監督は「狙っていた」（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 手がかり: サッカーキング 2026-11-30「CKから直接ゴールイン…トッテナムMFマディソン『いわゆるまぐれだよ』」（元は英国スカイスポーツ）。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401879224、2026-11-29 14:05 UTC）: サンダーランド 0-2 トッテナム。
+#   12分 ムニエ（サンダーランド）退場／35分 マディソン（アシスト ロバートソン、ゴール前の左から）／
+#   70分 マディソン（"right footed shot from a difficult angle and long range on the left to the top right corner following a corner"）／71分 マディソン交代（ギャラガー）。
+# 本人の言葉（スカイスポーツのインタビュー。スカイの動画ページの説明「Maddison joked that Spurs had worked on the corner routine the day before」と、
+#   英文の書き起こし2本＝To The Lane And Back 11-30・Spurs Web 11-30 で確かめた）:
+#   "We worked on it yesterday! No, it's one of those fluky ones. I was going for the back post with a bit of inswing and managed to hit the post and go in.
+#    It took me a second to realise what had happened, but we take them – no one remembers them at the end of the season."
+#   （Spurs Web は "one of them flukey ones" と書く。言い回しの差だけで意味は同じ）
+#   → 訳: 「昨日、練習したんですよ」「冗談です。まぐれの1本ですね」「ファーポストを狙って、少し内に曲がるボールを蹴りました」「それがポストに当たって、入ったんです」
+#        「何が起きたのか分かるまで、一瞬かかりました」「でも、点は点です。シーズンが終われば、誰も覚えていませんから」（私が日本語にした。意味は変えていない）
+# デ・ゼルビ監督（Goal.com 11-29、Spurs Web 11-30。どちらも同じ言葉）:
+#   "Yes I think so, it's not the first time he's tried it. I think Maddison has this quality from a corner. It's not the first time he's tried this solution.
+#    There's some part of luck and mistake from the goalkeeper but the quality and decision-making of James is also an equal part of it."
+#   → 訳: 「狙っていたと思います。彼がこれを試すのは、初めてではありません」「運と、キーパーのミスもあります」「でも、ジェームズの技術と判断も、同じだけ大きいんです」
+# ESPN 順位表（12/1 取得）: トッテナム 12試合 勝ち点18 8位。To The Lane And Back: プレミアの直近6試合で5勝。
+# ESPN の日程（teams/367）: 12月3日 フラム（ホーム）／12月6日 アーセナル（ホーム、ノースロンドン・ダービー）。
+# 気をつけた点:
+#   ・サッカーキングの「プレミアでCKから直接決めた初のトッテナムの選手」は、ほかの出典で確かめられなかった → 使わない。
+#   ・LiveScore の「プレミアで5季続けてCKからの直接ゴール（新記録）」は X の投稿の孫引き → 使わない。
+#   ・ポストに当たって入った: 本人の言葉と Spurs Web の地の文が一致。ESPN は「右上の隅」。
+#   ・声: 「マディソン」と「デ・ゼルビ監督」が同じ声（style 51）になるので、話者名を「ジェームズ・マディソン」（67）にした（config は触らない）。
+#   ・キーパーの名前（ルーフス）は To The Lane And Back の地の文だけ → 台本では「キーパー」とだけ言う。
+# 前の本との重なり: 20261020_tottenham_first_win_maddison（10月の初勝利）／20261011_spurs_dezerbi。CKからの直接ゴールは初出。
+# 本人の言葉: あり（スカイスポーツ）。Y。
+# 写真（_pool.png を目で見た）: 01＝マディソン（To The Lane And Back の主写真。ホームのユニフォーム＝この試合ではない）／02＝この試合の1点目、キーパーの上を越すマディソン（トッテナム公式）／03＝拍手するデ・ゼルビ監督（トッテナム公式）。
+#   02_v はマディソン中心に切り直した。01 は頭が写真の上端すれすれで、ショートでは頭が切れる → サムネだけに使い、ショートは Commons のマディソン（2024年の練習前、CC BY 4.0 KrispyKrumpets、commons/01）を足した。外した: 「Player of the Matchweek」の告知画像（字入りの作り物）、Spurs Web・football.london の写真（URL・説明に Getty、または他人の Instagram）、Commons の練習着の写真（使わなくても3枚ある）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [マディソン, トッテナム, サンダーランド, デ・ゼルビ監督]
+
+short_style: Y
+short_hook_quote: 昨日、練習したんですよ。
+short_photos:
+  - assets/images/20261201_maddison_corner_goal/02_v.jpg
+  - assets/images/20261201_maddison_corner_goal/commons/01_v.jpg
+  - assets/images/20261201_maddison_corner_goal/03_v.jpg
+short_question: マディソンのコーナーキックからのゴール、狙っていたと思いますか。
+short_telops: []
+
+theme:
+  id: maddison_corner_goal
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: マディソン、コーナーキックから直接ゴール。本人と監督で食い違った答え
+  hook: ""
+  question: マディソンのコーナーキックからの直接ゴールは、狙ったものだったのか
+  takeaway: 70分、マディソンのコーナーキックはポストに当たってそのまま入った。本人は「まぐれ。ファーポストを狙った」と話し、デ・ゼルビ監督は「狙っていた。試すのは初めてではない」と話した。トッテナムは直近6試合で5勝、次は12月6日にアーセナルとのダービー
+thumbnail:
+  layout: scene
+  line1: マディソン CK直接ゴール
+  line2: 本人は「まぐれ」、監督は「狙った」
+  tags: [マディソン, トッテナム]
+  photo: assets/images/20261201_maddison_corner_goal/02_w.jpg
+  short_photo: assets/images/20261201_maddison_corner_goal/02_v.jpg
+
+answer: 本人は「まぐれ。ファーポストを狙った」、監督は「狙っていた」
+watch: 12月3日 トッテナム対フラム／12月6日 トッテナム対アーセナル
+sections:
+  - id: what
+    main: true
+    heading: マディソンのコーナーキックからの直接ゴールは、狙ったものだったのか
+    tier: 報道
+    telop: マディソン、70分にコーナーキックから直接ゴール
+    say:
+      - text: トッテナムのマディソンが、コーナーキックから直接ゴール。狙ったのかと聞かれた本人は、こう答えました。
+        image: assets/images/20261201_maddison_corner_goal/02_w.jpg
+      - voice: ジェームズ・マディソン
+        text: 昨日、練習したんですよ。
+        image: assets/images/20261201_maddison_corner_goal/01_w.jpg
+      - voice: ジェームズ・マディソン
+        text: 冗談です。まぐれの1本ですね。
+        cont: true
+        emph: true
+      - text: 相手が10人になっていたサンダーランド戦。トッテナムが1点リードして迎えた70分でした。
+      - text: 左からのコーナーキックが、誰にも触れずにゴールの右上へ。
+        image: assets/images/20261201_maddison_corner_goal/commons/01_w.jpg
+      - voice: ジェームズ・マディソン
+        text: 遠いほうのポストを狙って、少し内に曲がるボールを蹴りました。
+      - voice: ジェームズ・マディソン
+        text: それがポストに当たって、入ったんです。
+        cont: true
+      - voice: ジェームズ・マディソン
+        text: 何が起きたのか分かるまで、一瞬かかりました。
+      - text: ところが、デ・ゼルビ監督の答えは違いました。
+        image: assets/images/20261201_maddison_corner_goal/03.jpg
+      - voice: デ・ゼルビ監督
+        text: 狙っていたと思います。
+        emph: true
+      - voice: デ・ゼルビ監督
+        text: 彼がこれを試すのは、初めてではありません。
+        cont: true
+      - voice: デ・ゼルビ監督
+        text: 運と、キーパーのミスもあります。
+      - voice: デ・ゼルビ監督
+        text: でも、ジェームズの技術と判断も、同じだけ大きいんです。
+        cont: true
+    official: false
+    sources:
+      - https://www.skysports.com/football/video/13618032/james-maddison-we-worked-on-the-corner-routine-yesterday
+      - https://tothelaneandback.com/2026/11/30/james-maddison-candidly-admits-corner-olimpico-sunderland-fluky/
+      - https://www.spurs-web.com/spurs-news/james-maddison-reveals-whether-he-actually-meant-his-tottenham-olimpico-vs-sunderland/
+      - https://www.goal.com/en/news/james-maddison-spotlight-roberto-de-zerbi-truth-corner-goal-tottenham-star-fitness-management-/blt4a92373b9fdfe904
+      - https://www.espn.com/soccer/match/_/gameId/401879224
+      - https://www.tottenhamhotspur.com/news/1269423/madders-on-going-up-against-10-men-early-it-becomes-a-game-of-discipline
+      - https://www.tottenhamhotspur.com/news/1269395/roberto-on-the-totally-different-picture-between-his-first-game-and-sundays-win-at-sunderland
+      - https://www.tottenhamhotspur.com/news/1269415/maddison-up-for-premier-leagues-player-of-the-matchweek
+  - id: game
+    heading: マディソンの2点で、試合はどう決まったのか
+    tier: 報道
+    telop: サンダーランド 0-2 トッテナム。マディソンが2得点
+    say:
+      - text: マディソンはこの日、35分にも1点。チームの2点を、一人で決めました。
+        image: assets/images/20261201_maddison_corner_goal/02_w.jpg
+        card: {type: table, title: サンダーランド 0-2 トッテナム, columns: [分, できごと], rows: [[12分, ムニエが退場], [35分, マディソン], [70分, マディソン（CKから直接）], [71分, マディソンが交代]], highlight_row: 2}
+      - voice: ジェームズ・マディソン
+        text: でも、点は点です。
+      - voice: ジェームズ・マディソン
+        text: シーズンが終われば、誰も覚えていませんから。
+        cont: true
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879224
+      - https://tothelaneandback.com/2026/11/30/james-maddison-candidly-admits-corner-olimpico-sunderland-fluky/
+  - id: view
+    viewpoint: true
+    heading: マディソンの2点のあと、トッテナムには何が待っているのか
+    tier: 背景
+    telop: 直近6試合で5勝。次はアーセナルとのダービー
+    say:
+      - text: 見立てです。マディソンの2点で、トッテナムはプレミアの直近6試合で5勝。勝ち点18で8位です。
+        image: assets/images/20261201_maddison_corner_goal/commons/01_w.jpg
+      - text: 次は12月3日のフラム戦、そして6日には、同じ北ロンドンの首位アーセナルとのダービーが待っています。
+        emph: true
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://tothelaneandback.com/2026/11/30/james-maddison-candidly-admits-corner-olimpico-sunderland-fluky/

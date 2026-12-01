@@ -1,0 +1,133 @@
+# 取材メモ（2026年11月28日）フォレスト 3-2 チェルシー。フォファナが自軍のファンにブーイングされ、PKを与えて警告、56分に交代。アロンソ監督「全員を支えないといけない」（ニュースのショート。見せ方 Y＝監督の一言から）
+# 取材: 2026-11-28。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは ESPN のニュース一覧・BBC のチーム面・Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（eng.1 summary event=401879225、2026-11-27 20:00 UTC、シティ・グラウンド）: ノッティンガム・フォレスト 3-2 チェルシー。
+#       5分 イゴール・ジェズス（フォレスト、ムニョスのクロス）／49分 フォファナに警告（bad foul）／51分 ギブス＝ホワイトのPK／54分 エメガ（チェルシー）／56分 フォファナ→コルウィル／72分 ギブス＝ホワイト／89分 エメガ（頭）。
+#       フォファナは先発（CD-R）、56分に交代。
+#   ・BBC 11/27「'You're not welcome here' - Chelsea's Fofana booed by own fans」（全文）: ボールに触るたびにブーイング。理由はフランスのユーチューバー（Zach Nani）との約2時間の、クラブの許可のないインタビュー。
+#       その中で、先月のリーグ杯リヴァプール戦のPK戦で自分が外したことを、冗談のように話したように見えた。アロンソ監督は「本人は謝った」「繰り返されない」と話していた。
+#       51分のPKはデラップへのファウルで、フォファナは警告。56分にコルウィルと交代。フォレストがシティ・グラウンドでチェルシーに勝つのは1997年以来。
+#       試合後のアロンソ監督（Sky Sports への言葉、BBC が引用）: "We need to support everyone. Everyone that is in the team we need to support. We know we have to go through difficult moments and we don't take apart anyone and we want to help and stick together."
+#   ・ESPN 11/27「Wesley Fofana booed by Chelsea fans against Nottingham Forest over interview comments」（全文）: 同じ内容。プレミアで3連敗。8位、首位アーセナルと勝ち点12差。今季12試合で23失点はリーグで最も多いタイ。
+#       ESPN はユーチューバーの名前を Zack Nani と書く（BBC は Zach）→ 台本では名前を言わず「フランスのユーチューバー」。
+#   ・ESPN 11/26（PA）「Xabi Alonso: Wesley Fofana interview row 'closed' after apology」: アロンソ監督 "He has apologised. He knows it was not right, the moment, it was not right, the content. … He's said it will not be repeated." 処分は "Closed."
+#   ・チェルシー公式の試合レポート（chelseafc.com、全文）: スコア・得点の流れは ESPN と一致。「Delap drove into the box before being felled by Fofana」。リーグ3連敗、ミッドランズのこの地で1997年以来の負け。8位。次はクリスタル・パレス（水曜・ホーム）。
+#   ・ESPN 順位表（11/28 取得）: アーセナル 11試合28、チェルシー 12試合16 → 差12（ESPN の記事と一致）。
+# 食い違い: 無し（分・得点者は ESPN・BBC・クラブ公式で一致）。
+# 本人の言葉: フォファナの試合後の言葉は見つからなかった（BBC・ESPN・クラブ公式を当たった。本人の SNS はブラウザの道具を使わない決まりで見ていない）。監督の言葉はある → Y（アロンソ監督の一言から）。
+# 【言わないこと】ファンのチャントの汚い言葉（ESPN が伏せ字で引いたもの）／インタビューの中身の、怪我で引退を考えた話・人種差別の被害の話（題から外れる・選手を小さく見せない）／交代が懲罰かどうか（誰も言っていない）／高給の話（BBC の地の文）／「戦犯」「スケープゴート」のような言い方。
+# 前の本との重なり: 20261122_alonso_chelsea_fragile（リーズ戦 1-4 の後の監督の言葉）。→ 今回の初出はフォレスト戦・フォファナへのブーイング・試合後の「全員を支える」。リーズ戦は「3連敗」の一言の中にだけ入る。
+# 写真（目で見た）: どれもチェルシー公式サイト（chelseafc.com）の写真。ファイル名に GettyImages とある写真（試合レポートの主写真など）は取り込んでいない。
+#   02＝フォファナ（2026年7月のツアー、手を振る。左にもう1人）／03＝フォファナ（クラブの 25-26 の CL 用の写真）／04＝アロンソ監督（シティ・グラウンド、11/27 の記事）／05＝フォレスト戦の場面（カイセドとフォレストの選手。11/27 の試合レポート）。
+#   外した: 01（クラブの選手紹介の切り抜き。白地に切り抜きの跡が残っていた）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [フォファナ, アロンソ監督, チェルシー, ノッティンガム・フォレスト, ギブス＝ホワイト]
+
+short_style: Y
+short_hook_quote: 私たちは、全員を支えなければならない。
+short_photos:
+  - assets/images/20261128_chelsea_forest_fofana/04_v.jpg
+  - assets/images/20261128_chelsea_forest_fofana/03_v.jpg
+  - assets/images/20261128_chelsea_forest_fofana/05_v.jpg
+  - assets/images/20261128_chelsea_forest_fofana/02_v.jpg
+short_question: フォファナは、ファンの気持ちをまた取り戻せると思いますか。
+short_telops: []
+
+theme:
+  id: chelsea_forest_fofana
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: フォファナに自軍のファンがブーイング。アロンソ監督が語ったこと
+  hook: ""
+  opening_image: assets/images/20261128_chelsea_forest_fofana/03_w.jpg
+  question: フォファナはなぜ自軍のファンにブーイングされ、アロンソ監督は何と言ったのか
+  takeaway: フォファナはインタビューの件でブーイングを受け、51分のPKにつながるファウルで警告、56分に交代した。チェルシーはプレミア3連敗で8位、首位と勝ち点12差。監督は「全員を支える」と話した
+
+thumbnail:
+  layout: face
+  photo: assets/images/20261128_chelsea_forest_fofana/03_w.jpg
+  line1: フォファナにブーイング
+  line2: 監督が語ったこと
+  tags: [フォファナ, チェルシー]
+  short_photo: assets/images/20261128_chelsea_forest_fofana/04_v.jpg
+
+answer: 許可のないインタビューでの話が原因。監督は「全員を支えなければならない」と話した
+watch: 水曜、ホームのクリスタル・パレス戦
+
+sections:
+  - id: what
+    main: true
+    heading: フォファナはなぜブーイングされ、アロンソ監督は何と言ったのか
+    tier: 報道
+    telop: フォファナに自軍のファンがブーイング。監督「全員を支える」
+    say:
+      - text: フォファナへのブーイングのあと、監督はこう話しました。
+        image: assets/images/20261128_chelsea_forest_fofana/04_w.jpg
+      - voice: アロンソ監督
+        text: 私たちは、全員を支えなければならない。
+        emph: true
+      - voice: アロンソ監督
+        text: 難しい時期を乗り越えないといけないのは分かっている。
+        cont: true
+      - voice: アロンソ監督
+        text: 誰も切り離さない。助け合って、まとまっていたい。
+        cont: true
+      - text: この試合、フォファナはボールに触るたびに、自軍のファンにブーイングされました。
+        image: assets/images/20261128_chelsea_forest_fofana/03_w.jpg
+      - text: きっかけは、クラブの許可なく受けた約2時間のインタビューです。
+        emph: true
+      - text: 相手は、フランスのユーチューバー。
+      - text: 先月のリーグ杯のPK戦で外したことを、冗談のように話したと受け取られました。
+      - text: フォファナは謝罪し、アロンソ監督も試合の前に、この件は終わったと話していました。
+        image: assets/images/20261128_chelsea_forest_fofana/02_w.jpg
+      - text: 試合では49分、ペナルティエリアの中でデラップを倒して警告。
+      - text: このPKを決められ、チェルシーは0対2とリードを広げられました。
+        image: assets/images/20261128_chelsea_forest_fofana/05_w.jpg
+      - text: フォファナは56分、コルウィルと交代しました。
+    official: false
+    sources:
+      - https://www.bbc.co.uk/sport/football/articles/cmqlqeqd4wg5o
+      - https://www.espn.com/soccer/story/_/id/50614098/wesley-fofana-chelsea-nottingham-forest-booing
+      - https://www.espn.com/soccer/story/_/id/50604615/xabi-alonso-wesley-fofana-chelsea
+      - https://www.chelseafc.com/en/news/article/match-report-nottingham-forest-3-2-chelsea
+      - https://www.chelseafc.com/en/teams/profile/wesley-fofana
+      - https://www.chelseafc.com/en/news/article/xabi-alonso-on-changes-for-forest-and-fundamentals-of-football
+  - id: game
+    heading: フォレスト 3-2 チェルシー、得点の流れ
+    tier: 報道
+    telop: フォレスト 3-2 チェルシー。エメガの2点も届かず
+    say:
+      - text: 5分にイゴール・ジェズスが決めて、フォレストが先制。
+        card: {type: table, title: フォレスト 3-2 チェルシー（11月27日）, columns: [分, できごと], rows: [[5分, イゴール・ジェズス（フォレスト）], [51分, ギブス＝ホワイト PK（フォレスト）], [54分, エメガ（チェルシー）], [56分, フォファナ→コルウィル], [72分, ギブス＝ホワイト（フォレスト）], [89分, エメガ（チェルシー）]], highlight_row: 0}
+        image: assets/images/20261128_chelsea_forest_fofana/05_w.jpg
+      - text: 後半から入ったエメガが2点を返しました。
+      - text: それでもギブス＝ホワイトの2点目が決勝点になり、チェルシーは2対3で負けました。
+        card: {type: table, title: フォレスト 3-2 チェルシー（11月27日）, columns: [分, できごと], rows: [[5分, イゴール・ジェズス（フォレスト）], [51分, ギブス＝ホワイト PK（フォレスト）], [54分, エメガ（チェルシー）], [56分, フォファナ→コルウィル], [72分, ギブス＝ホワイト（フォレスト）], [89分, エメガ（チェルシー）]], highlight_row: 4}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879225
+      - https://www.chelseafc.com/en/news/article/match-report-nottingham-forest-3-2-chelsea
+  - id: view
+    viewpoint: true
+    heading: 3連敗のチェルシーは、首位からどれだけ離れたか
+    tier: 報道
+    telop: プレミア3連敗で8位。首位アーセナルと勝ち点12差
+    say:
+      - text: 見立てです。チェルシーはプレミアで3連敗。
+      - text: 順位は8位。首位アーセナルとは、勝ち点で12も離されました。
+        card: {type: stats, title: フォレスト戦のあとのチェルシー, items: [[3, 連敗, プレミアリーグ], [12, 差, 首位アーセナルとの勝ち点差], [23, 失点, 12試合でリーグ最多タイ]], focus: 1}
+        image: assets/images/20261128_chelsea_forest_fofana/04_w.jpg
+      - text: フォレストがホームでチェルシーに勝ったのは、1997年以来。
+      - text: 次は水曜、ホームでのクリスタル・パレス戦。監督の言う「支える」が試されます。
+        card: none
+        image: assets/images/20261128_chelsea_forest_fofana/03_w.jpg
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.espn.com/soccer/story/_/id/50614098/wesley-fofana-chelsea-nottingham-forest-booing
+      - https://www.bbc.co.uk/sport/football/articles/cmqlqeqd4wg5o

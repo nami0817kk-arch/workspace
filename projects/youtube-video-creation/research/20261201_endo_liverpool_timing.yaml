@@ -1,0 +1,133 @@
+# 取材メモ（2026年12月1日）遠藤航、リバプールでは今季11試合ベンチ入りして出場0分。英紙は「来年7月1日の契約満了で退団へ」、監督に長期的な構想は無いと報道。直近3試合はメンバー外（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# 題材の元: フットボール・トライブ 2026-11-30 09:45「遠藤航の移籍時期は？『リバプール監督が明言』Jリーグ復帰報道も」 https://football-tribe.com/japan/2026/11/30/362036/
+#   Tribe の書いていること: ジ・アスレティックのジェームズ・ピアース記者が「リバプールでの時間は終わりに近づいている」と報道。イラオラ監督は長期的な構想が無いと明言しているという。
+#   今季11試合ベンチ入り・出場0分。2027年の契約満了での退団（フリー）が見込み。Jリーグ復帰は「一部で報じられている」（元の報道の名は書いていない）。
+# 「監督が明言」は記者会見の言葉か（確かめた）:
+#   ・**イラオラ監督が遠藤について話した記者会見の言葉は、見つからなかった。**This Is Anfield の WordPress 検索（Endo、11月）、リバプール・エコーの RSS、Google/Bing ニュースの見出しを当たったが、
+#     監督の発言としての引用はどこにも無い。「明言」は記者の伝えを Tribe が見出しにしたもの。
+#   ・元の報道: ジ・アスレティック（ピアース記者）の 11/27「Liverpool 2027 Transfer DealSheet」。本文は有料で読めない（見出しだけ）。
+#   ・それを紹介した This Is Anfield 2026-11-27 11:45「Federico Chiesa and Wataru Endo to leave Liverpool FC in 2027」（本文を読んだ）:
+#     https://www.thisisanfield.com/2026/11/federico-chiesa-wataru-endo-leave-liverpool-2027/
+#     "Federico Chiesa and Wataru Endo are both set to leave Liverpool in 2027, with Andoni Iraola having made clear he has no long-term plans for the senior duo."
+#     "the former Japan captain will depart on the expiry of his contract on July 1."
+#     "Endo is yet to feature for the new head coach despite making the matchday squad on 11 occasions"
+#     "Trey Nyoni has emerged as a regular starting option in midfield"
+#     "The likelihood is that the club will dip into the market for a new midfielder ahead of Endo's exit"（候補の名前は言わない）
+#     → 台本は「英国の報道では」と伝聞で言い、「監督が明言した」とは言わない（監督の言葉として引ける原文が無い）。退団は「見通し」と言い、確定と言わない。
+#   ・リバプール・エコー 2026-11-30 16:01「Liverpool have two players they should cut loose to help Andoni Iraola」（本文を読んだ。地元紙の論評）:
+#     https://www.liverpoolecho.co.uk/sport/football/football-news/liverpool-two-players-should-cut-34986779
+#     "If Chiesa and Wataru Endo - who is yet to play a minute this season - are clearly unfancied by Iraola, is there scope to reinforce a light squad by moving on two players on senior salaries and drafting in replacements in January?"
+#     → 台本の訳「1月に手放して、代わりを取る余地はないか」（地元紙の問いかけ。決まった話ではない）
+#     同じ記事: "Iraola, who has only used 20 players - the fewest in the Premier League this season"（「has used just 20 players this Premier League season」）→ 見立ての節の「リーグ戦で使った選手は20人、プレミアで最少」。20人は ESPN のリーグ戦12試合の名簿で数え直して一致（出場1以上の選手）。「プレミアで最少」はエコーの言い分のまま（他クラブは数えていない）。
+#   ・Jリーグ復帰の報道: 元を見つけられなかった（Tribe は出どころを書いていない。11/18 の Tribe の記事も同じ）。→ 台本では使わない。
+# ESPN の試合データ（site.api.espn.com、各試合の summary の名簿で数えた。リーグ戦・CL・リーグカップ）:
+#   メンバー入り（出場なし）: 8/23 ニューカッスル／8/29 フォレスト／9/4 イプスウィッチ／9/12 フラム／9/15 トッテナム（リーグカップ）／10/11 マンC／10/17 ブレントフォード／10/25 ブライトン／10/28 チェルシー（リーグカップ）／11/1 アーセナル／11/8 パレス ＝ 11試合、出場0分（This Is Anfield の11と一致）。
+#   メンバー外: CL の5試合すべて（9/9・10/14・10/20・11/4・11/25）と 9/20 ボーンマス戦、直近の 11/22 マンU戦・11/25 ブルージュ戦（CL）・11/29 エヴァートン戦。
+#   → 直近3試合はメンバー外（最後のメンバー入りは 11/8 のパレス戦）。CL の登録の有無は確かめていないので言わない。
+#   次の試合（schedule fixture=true）: 12/2 19:30 UTC、ホームでサンダーランド戦。
+# 前の本との重なり: 20261020_endo_no_minutes（「公式戦10試合で出番ゼロ」・ベンチ入り7試合/メンバー外3試合・直近の出場は2月）。
+#   → 今回の初出は、退団の見通し（契約満了の7月1日）・監督に長期的な構想が無いという報道・11試合ベンチ入りで0分・直近3試合のメンバー外・地元紙の「1月に」。10/20 の数え方の言い直しはしない。
+# 【言わないこと】「監督が明言」／Jリーグ復帰／移籍先の候補／キエーザの話（題から離れる）／カマラなど補強候補の名前／年俸。
+# 本人の言葉: 無し（今季の去就についての遠藤本人の発言は、読めた記事のどれにも無い）→ X。
+# 写真（_pool.png と横切りを目で見た）: 3枚とも Wikimedia Commons。代理店の写真は使っていない（今季の試合写真は出場が無く無い。Tribe の主写真は AFLO、エコーは Getty）。
+#   01＝「Wataru Endō 06042025 (2)」CC0（Timmy96、2025-04-06 フラム戦前にクラブのバスを降りるところ。リバプールのジャージ）。顔が検出できず --top 0 --center 0.42 で切った（頭と顎が入っているのを見た）。
+#   02・04＝「Wataru Endo Japan (2)」「(3)」パブリックドメイン（2018-06 スイス対日本の練習着、背番号6）。8年前の日本代表の写真なので、台本で時期を言う行には使わない。
+#   02_wr＝02 を右寄せに切った横（見立ての表が左に乗るので顔を右の0.68〜0.95に置いた。本編で1.6倍）。
+#   10/20 の回（endo_no_minutes）も Commons の Timmy96 の写真と 2018 年の写真だった。ほかに使える写真は見つからなかった（ゲキサカのギャラリー・リバプール公式は当たれず）。
+#   冒頭（サムネ・ショートの1枚目）は 02。01 はうつむいていて顔の検出に掛からず、preview4 が「冒頭に顔が無い」と止めたため。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [遠藤航, リバプール, イラオラ監督, サンダーランド]
+
+short_style: X
+short_hook_word: 来夏で退団へ
+short_photos:
+  - assets/images/20261201_endo_liverpool_timing/01_v.jpg
+  - assets/images/20261201_endo_liverpool_timing/02_v.jpg
+  - assets/images/20261201_endo_liverpool_timing/04_v.jpg
+short_question: 遠藤航は、1月に新しいクラブへ移ると思いますか。
+short_telops: []
+
+theme:
+  id: endo_liverpool_timing
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 遠藤航、今季は出場0分。英報道「来年7月の契約満了で退団へ」
+  hook: ""
+  question: リバプールで出番の無い遠藤航は、いつチームを離れるのか
+  takeaway: 今季ベンチに入った11試合で、遠藤の出場は0分。直近の3試合はメンバーからも外れた。英国では来年7月1日の契約満了で退団する見通しと報じられ、地元紙は1月に手放す案も出している
+thumbnail:
+  layout: face
+  line1: 遠藤航 出場0分
+  line2: 退団はいつ？
+  tags: [遠藤航, リバプール]
+  photo: assets/images/20261201_endo_liverpool_timing/01_w.jpg
+  short_photo: assets/images/20261201_endo_liverpool_timing/01_v.jpg
+
+answer: 英国の報道では、来年7月1日の契約満了で退団する見通し。地元紙は1月に手放す案も出している
+watch: 現地12月2日、ホームでのサンダーランド戦
+sections:
+  - id: what
+    main: true
+    heading: 遠藤航がリバプールを離れるのは、いつなのか
+    tier: 報道
+    telop: 英報道「遠藤は来年7月1日の契約満了で退団へ」
+    say:
+      - text: リバプールの遠藤航について、英国でこう報じられました。
+      - text: 来年7月1日、契約が切れるのに合わせて、リバプールを離れる見通し。
+        emph: true
+      - text: リバプールのイラオラ監督に、遠藤を長く使う構想は無いとも伝えられています。
+        image: assets/images/20261201_endo_liverpool_timing/01_w.jpg
+      - text: 今季の遠藤は、ベンチに入った11試合で、出場は0分。
+      - text: そして直近の3試合は、メンバーからも外れました。
+        emph: true
+        image: assets/images/20261201_endo_liverpool_timing/02_w.jpg
+      - text: 地元紙は11月30日、1月の冬の移籍市場を前に、こんな問いを立てました。
+        image: assets/backgrounds/cut_リヴァプール.png
+      - voice: 地元紙
+        text: 1月に2人を手放して、代わりの選手を取る余地はないか。
+        image: assets/images/20261201_endo_liverpool_timing/02_w.jpg
+      - text: その2人のうち1人が、遠藤航です。
+        emph: true
+    official: false
+    sources:
+      - https://www.thisisanfield.com/2026/11/federico-chiesa-wataru-endo-leave-liverpool-2027/
+      - https://www.liverpoolecho.co.uk/sport/football/football-news/liverpool-two-players-should-cut-34986779
+      - https://www.espn.com/soccer/match/_/gameId/401879229
+  - id: midfield
+    heading: 遠藤航のいた中盤で、リバプールはどう動いているのか
+    tier: 報道
+    telop: 中盤は若手ニョニが定着。退団に向けて補強も検討と報道
+    say:
+      - text: その遠藤航がいた中盤では、若手のトレイ・ニョニが先発に定着しました。
+        image: assets/images/20261201_endo_liverpool_timing/04_w.jpg
+      - text: 英国の報道では、遠藤の退団に備えて、クラブは中盤の選手も探しています。
+        image: assets/images/20261201_endo_liverpool_timing/01_w.jpg
+    official: false
+    sources:
+      - https://www.thisisanfield.com/2026/11/federico-chiesa-wataru-endo-leave-liverpool-2027/
+  - id: view
+    viewpoint: true
+    heading: 限られた顔ぶれで回すリバプールで、遠藤航の立場は
+    tier: 報道
+    telop: 今季リーグ戦で使った選手は20人。遠藤は入っていない
+    say:
+      - text: 見立てです。イラオラ監督が今季のリーグ戦で使った選手は20人。
+        card: {type: table, title: 今季のリバプール（リーグ戦）, columns: [項目, 数], rows: [[監督が使った選手, 20人（プレミアで最少）], [遠藤航の出場, 0分（ベンチ入り11試合）]], highlight_row: 0}
+        image: assets/images/20261201_endo_liverpool_timing/02_wr.jpg
+      - text: プレミアでいちばん少ない人数で回していて、その20人に遠藤航は入っていません。
+        card: {type: table, title: 今季のリバプール（リーグ戦）, columns: [項目, 数], rows: [[監督が使った選手, 20人（プレミアで最少）], [遠藤航の出場, 0分（ベンチ入り11試合）]], highlight_row: 1}
+      - text: 次は現地12月2日、ホームでのサンダーランド戦です。
+        card: none
+        image: assets/images/20261201_endo_liverpool_timing/04_w.jpg
+    official: false
+    sources:
+      - https://www.liverpoolecho.co.uk/sport/football/football-news/liverpool-two-players-should-cut-34986779
+      - https://www.espn.com/soccer/match/_/gameId/401879229
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule
+# 流れの点検: output/flow/20261201_endo_liverpool_timing.md（読み手: Gemini を3回、最後の版は Gemini が応答せず Claude が読んだ）

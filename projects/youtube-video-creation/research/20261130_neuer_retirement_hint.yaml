@@ -1,0 +1,132 @@
+# 取材メモ（2026年11月30日）ノイアーが今季限りでの引退を示唆。ファンクラブの集まりで「夏から先は続かないと思う」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-30。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・LAOLA1 11/29「Neuer bestätigt: "Gehe davon aus, dass es nicht weitergeht"」（ドイツ語・全文）: 日曜（11/29）、ファンクラブの集まりで。
+#       „Ich gehe davon aus, dass es im Sommer nicht für mich weitergeht. Ich versuche die restliche Zeit jetzt noch zu genießen."
+#       （Sky によると）„Ich war zu 85 Prozent bereit aufzuhören, aber dann war eine tolle Atmosphäre bei den Bayern und so habe ich mich entschieden, doch weiterzumachen."
+#       40歳。2014年の世界王者。2011年からバイエルン、公式戦607試合。いまはけがで離脱中。
+#   ・ESPN（AP）11/29「Bayern Munich's Manuel Neuer hints at retirement at the end of the season」（WebFetch）: Sky Sport Germany で流れた言葉。
+#       "But I'm enjoying the next half-year anyway when I'm fit again, and I'll try to stay fit, too. I'll do everything for that."
+#       足のけがで、11月初めのマインツ戦で痛めてから出ていない。今季は公式戦9試合。2023-24 シーズンの足の骨折から戻ったあと、1年ずつ契約を延ばしてきた。
+#   ・A Bola 11/29（ポルトガル語、Bild からの引用）: 集まりは上バイエルンのエアトヴェーク。「復帰は1月の予定。クリスマスのあいだに練習の強さと時間を上げる」。
+#       → 1月の復帰は語りで「1月の復帰を目指している」とだけ言う（ドイツ語の原文を読んでいないので、本人の言葉としては出さない）。
+#   ・ESPN の試合データ（ger.1、2026-11-07 マインツ対バイエルン）: ノイアーは先発し、途中で交代。それ以降は出場なし（11/28 HSV 戦まで、自分で確かめた）。
+#   ・ESPN の日程（team 132）: 次は 12/1 ヘルタとの杯、12/4 パーダーボルン戦（リーグ）。
+# 本人の言葉: あり（上のドイツ語、LAOLA1。英語は ESPN/AP）。Y。訳は語順をなぞらず日本語として通るように直した。
+# 【言わないこと】私生活（離婚の報道。A Bola が触れているが入れない）／ケーキを切るときに指を切った話（題から外れる）／後継のGKの名前（見出しだけで本文を読んでいない）／
+#   「引退を発表」とは言わない（本人は「そう思っている」と言っただけ。クラブの発表は無い。題も「示唆」）。
+# 前の本との重なり: ノイアーの回は直近に無い。20261129_kimmich_red_hair（同じバイエルン）とは話が別。
+# 写真（目で見た）: どれも Wikimedia Commons（`src.cli portrait --file`、CC BY-SA 4.0 / Bryan Berlin、2026年W杯 エクアドル対ドイツ 6/25）。c1＝ノイアー（顔の寄り、背番号1）／c2＝ボールを持つ／c3＝手を上げて指示／c4＝練習着。
+#   ドイツ代表のユニフォーム（バイエルンの写真ではない）。バイエルン公式（fcbayern.com）は接続が切れて読めず、記事の主写真は IMAGO（A Bola・LAOLA1）と ESPN（代理店の表記が確かめられない）だったので使っていない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: bundesliga
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [ノイアー, バイエルン]
+
+short_style: Y
+short_hook_quote: 夏から先は、もう続かないと思っています。
+short_photos:
+  - assets/images/20261130_neuer_retirement_hint/c1/01_v.jpg
+  - assets/images/20261130_neuer_retirement_hint/c2/01_v.jpg
+  - assets/images/20261130_neuer_retirement_hint/c4/01_v.jpg
+  - assets/images/20261130_neuer_retirement_hint/c3/01_v.jpg
+short_question: ノイアーの最後のシーズン、どんな終わり方を見たいですか。
+short_telops: []
+
+theme:
+  id: neuer_retirement_hint
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  opening_image: assets/images/20261130_neuer_retirement_hint/c1/01_w.jpg
+  title: ノイアー、今季限りでの引退を示唆。40歳が明かした「昨夏85%」の決断
+  hook: ""
+  question: ノイアーは、自分の引退について何を語ったのか
+  takeaway: ノイアーは「夏から先は続かないと思う」と話し、昨夏も85%は引退するつもりだったと明かした。2011年からバイエルンで公式戦607試合。いまは足のけがで離脱中で、1月の復帰を目指している
+
+thumbnail:
+  layout: face
+  line1: ノイアー 40歳
+  line2: 今季限りで引退か
+  tags: [ノイアー, バイエルン]
+  photo: assets/images/20261130_neuer_retirement_hint/c4/01_w.jpg
+  short_photo: assets/images/20261130_neuer_retirement_hint/c1/01_v.jpg
+
+answer: 夏から先は続かないと思う。残りの時間を楽しみたい。昨夏も85%はやめるつもりだった
+watch: 1月の復帰（本人の見込み）と、シーズンの終わり
+
+sections:
+  - id: what
+    main: true
+    heading: ノイアーが、ファンクラブの集まりで語った引退のこと
+    tier: 報道
+    telop: ノイアー「夏から先は、もう続かないと思う」
+    say:
+      - text: バイエルンのノイアーが、自分の引退について口を開きました。
+      - text: 11月29日の日曜、ファンクラブの集まりで、40歳はこう話しています。
+      - voice: ノイアー
+        text: 夏から先は、もう続かないと思っています。
+        emph: true
+        image: assets/images/20261130_neuer_retirement_hint/c1/01_w.jpg
+      - voice: ノイアー
+        text: 残りの時間を、いまは楽しもうとしています。
+        cont: true
+      - text: さらに、去年の夏のことも明かしました。
+        image: assets/images/20261130_neuer_retirement_hint/c3/01_w.jpg
+      - voice: ノイアー
+        text: あのときは、85%やめるつもりでした。
+        emph: true
+        image: assets/images/20261130_neuer_retirement_hint/c2/01_w.jpg
+      - voice: ノイアー
+        text: でも、バイエルンの雰囲気がすばらしくて。
+        cont: true
+      - voice: ノイアー
+        text: それで、続けることに決めたんです。
+        cont: true
+    official: false
+    sources:
+      - https://www.laola1.at/de/red/fussball/international/deutschland/bundesliga/news/neuer-bestaetigt--gehe-davon-aus--dass-es-nicht-weitergeht-/
+      - https://www.espn.com/soccer/story/_/id/50636837/manuel-neuer-bayern-munich
+  - id: injury
+    heading: けがで離脱中のノイアーと、復帰への思い
+    tier: 報道
+    telop: 11月初めから離脱中。本人は1月の復帰を目指す
+    say:
+      - image: assets/images/20261130_neuer_retirement_hint/c3/01_w.jpg
+        text: ノイアーはいま、足のけがで離脱中。11月初めのマインツ戦で痛めてから、試合に出ていません。
+      - text: 本人は、1月の復帰を目指しているといいます。
+        image: assets/images/20261130_neuer_retirement_hint/c2/01_w.jpg
+      - voice: ノイアー
+        text: また体が戻れば、残りの半年を楽しみます。
+        image: assets/images/20261130_neuer_retirement_hint/c4/01_w.jpg
+      - voice: ノイアー
+        text: そのためなら、何でもします。
+        cont: true
+    official: false
+    sources:
+      - https://www.laola1.at/de/red/fussball/international/deutschland/bundesliga/news/neuer-bestaetigt--gehe-davon-aus--dass-es-nicht-weitergeht-/
+      - https://www.espn.com/soccer/story/_/id/50636837/manuel-neuer-bayern-munich
+      - https://www.abola.pt/noticias/neuer-aponta-final-da-epoca-como-o-momento-para-terminar-a-carreira-2026112915275250125
+  - id: view
+    viewpoint: true
+    heading: バイエルンで15年、ノイアーの最後のシーズンはどこへ向かうか
+    tier: 報道
+    telop: バイエルンで公式戦607試合。1月の復帰を目指す
+    say:
+      - text: 見立てです。ノイアーは2011年からバイエルンでプレーし、公式戦は607試合。
+        card: {type: stats, title: ノイアーとバイエルン, items: [[40, 歳, いまの年齢], [607, 試合, バイエルンでの公式戦], [9, 試合, 今季の出場（公式戦）]], focus: 1}
+      - text: 足の骨折から復帰したあとは、1年ずつ契約を延ばしてきました。
+        image: assets/images/20261130_neuer_retirement_hint/c3/01_w.jpg
+      - text: 今季の出場は、ここまで公式戦9試合。
+      - text: 本人の言葉どおりなら、残るのは今季の後半だけです。
+        card: none
+        emph: true
+      - image: assets/images/20261130_neuer_retirement_hint/c2/01_w.jpg
+        text: 2014年の世界王者が、最後のシーズンをどう締めくくるか。まずは1月の復帰です。
+    official: false
+    sources:
+      - https://www.laola1.at/de/red/fussball/international/deutschland/bundesliga/news/neuer-bestaetigt--gehe-davon-aus--dass-es-nicht-weitergeht-/
+      - https://www.espn.com/soccer/story/_/id/50636837/manuel-neuer-bayern-munich
+      - https://www.abola.pt/noticias/neuer-aponta-final-da-epoca-como-o-momento-para-terminar-a-carreira-2026112915275250125
