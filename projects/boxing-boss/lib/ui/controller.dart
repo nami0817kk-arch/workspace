@@ -19,6 +19,7 @@ import '../game/living.dart';
 import '../game/bonds.dart';
 import '../game/happen.dart';
 import '../game/twilight.dart';
+import '../game/visits.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -176,6 +177,16 @@ class GameController extends ChangeNotifier {
     final r = game.adviseRetire(f);
     _changed();
     return r;
+  }
+
+  void goVisit(Fighter f, Visit v) {
+    game.goVisit(f, v);
+    _changed();
+  }
+
+  void callPartner(Partner p, Fighter f) {
+    game.callPartner(p, f: f);
+    _changed();
   }
 
   void enterAClass(Fighter f) {

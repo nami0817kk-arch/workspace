@@ -24,6 +24,7 @@ import 'routine.dart';
 import 'form.dart';
 import 'peak.dart';
 import 'craft.dart';
+import 'visits.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -506,6 +507,7 @@ class Game {
   void _coachWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final t = trainerOf(f);
     if (!f.delegated || t == null || f.sidelined || f.resting) return;
+    coachVisits(f);
     final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
     final next = nextFixture(f);
     // 方針：試合が近ければバランス、ふだんは伸びしろの大きいまとまり
@@ -980,9 +982,14 @@ class Game {
       final seen = <Train, int>{};
       Train? prev;
       var restLeft = rest2 ? 2 : 0;
+      var visitDays = visitOf(f) != null ? 3 : 0; // 出稽古の週は3日がスパー
       for (final t0 in week6) {
-        final t = restLeft > 0 && t0 != Train.rest ? Train.rest : t0;
+        var t = restLeft > 0 && t0 != Train.rest ? Train.rest : t0;
         if (t != t0) restLeft--;
+        if (visitDays > 0 && t != Train.rest) {
+          t = Train.spar;
+          visitDays--;
+        }
         final combo = comboOf(prev, t).$1;
         final before = prev;
         prev = t;
@@ -1009,7 +1016,8 @@ class Game {
         } ||
             // 強化：担当トレーナーの得意なまとまりなら、さらに伸びる
             (t.isDrill && trainer != null && trainer.focus == t.drillStat!.group);
-        final spar = t == Train.spar ? sparDay(f) : (1.0, 0.0, 1.0); // スパーの相手の強さ・仲
+        final spar0 = t == Train.spar ? sparDay(f) : (1.0, 0.0, 1.0); // スパーの相手の強さ・仲
+        final spar = t == Train.spar ? ((visitSparMult(f) ?? spar0.$1) * partnerSparMult(f), spar0.$2, spar0.$3) : spar0; // 出稽古・練習相手
         // 慣れ（同じ練習の何回目か）・マンネリ・前の日との相性
         final habit = habitMult(f, seen[t]!) * f.monotony * (combo == 1 && t == Train.spar && before == Train.mitt ? 1.15 : 1.0);
         final extra = habit * spar.$1 * eff * (1 + fac * 0.06) * (bg == Background.exChallenger && t == Train.mitt ? 1.1 : 1) * (specUp ? 1.15 : 1);
@@ -1073,7 +1081,9 @@ class Game {
     f.fatigue = (f.fatigue - Fighter.weeklyRecovery + backPain - gym.level(Facility.shower) * 2 - gym.level(Facility.sauna) * 3).clamp(0, 100);
     f.lastGain = gain;
     _logGain(f, gain);
+    partnerWeek(f);
     peakWeek(f, f.menu);
+    visitWeekEnd(f, add);
     f.lastUp = [for (final s in Stat.values) if (f.shownStat(s) > beforeShown[s]!) s];
     f.stuckWeeks = Stat.values.any((s) => f.value(s) > before[s]!) ? 0 : f.stuckWeeks + 1;
     f.potSeen = (f.potSeen + 0.02 + (trainer?.a('eye') ?? 0) * 0.001).clamp(0, 1);

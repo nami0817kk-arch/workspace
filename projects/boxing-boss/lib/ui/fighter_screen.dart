@@ -141,6 +141,8 @@ class FighterScreen extends StatelessWidget {
                         _Menu(ctl: ctl, f: f),
                       SectionTitle(tr('スパーの相手', 'Sparring partner')),
                       SparBox(ctl: ctl, f: f),
+                      SectionTitle(tr('出稽古・練習相手', 'Away sparring and partners')),
+                      VisitBox(ctl: ctl, f: f),
                       ],
                       SectionTitle(tr('特殊練習', 'Special training')),
                       _Special(ctl: ctl, f: f),

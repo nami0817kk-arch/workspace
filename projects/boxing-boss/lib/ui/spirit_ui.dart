@@ -8,6 +8,7 @@ import '../game/living.dart';
 import '../game/gym.dart';
 import '../game/bonds.dart';
 import '../game/ringsense.dart';
+import '../game/visits.dart';
 import 'face.dart';
 import 'controller.dart';
 import 'theme.dart';
@@ -264,6 +265,45 @@ class RingBox extends StatelessWidget {
                   ]),
                 ),
             ]),
+    );
+  }
+}
+
+/// 出稽古と練習相手（練習のタブ）
+class VisitBox extends StatelessWidget {
+  const VisitBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final now = g.visitOf(f);
+    final p = g.partnerNow;
+    Widget row(String title, String desc, String? block, VoidCallback on, String cost) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('$title${cost.isEmpty ? '' : '（$cost）'}', style: ts(13, w: FontWeight.w700)),
+                Text(block ?? desc, style: ts(11, c: block == null ? C.sub : C.warn, h: 1.4)),
+              ]),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              onPressed: block == null ? on : null,
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36), side: const BorderSide(color: C.gold)),
+              child: Text(tr('決める', 'Go'), style: ts(12, w: FontWeight.w700, c: block == null ? C.gold : C.faint)),
+            ),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (now != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('今週は${now.ja}へ出稽古（3日がスパー）', 'This week: sparring at ${now.en} (three days)'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+        if (p != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('${p.ja}が来ている', '${p.en} is in the gym'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+        for (final v in Visit.values) row(tr('出稽古：${v.ja}', 'Spar at ${v.en}'), v.desc, g.visitBlock(f, v), () => ctl.goVisit(f, v), v.cost == 0 ? '' : yen(v.cost)),
+        for (final q in Partner.values) row(tr('呼ぶ：${q.ja}（2週間）', 'Bring in: ${q.en} (2 weeks)'), q.desc, g.partnerBlock(q, f), () => ctl.callPartner(q, f), yen(q.cost)),
+      ]),
     );
   }
 }

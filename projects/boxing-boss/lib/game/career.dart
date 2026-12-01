@@ -603,6 +603,10 @@ extension Career on Game {
     b.c[0].drive = drive + friendCheer(f) + pkHit;
     b.c[0].st = math.min(100, b.c[0].st + pkSt);
     b.peak = f.peaking ? f.peak.round() : -1;
+    // 海外のスパーリングパートナー：この試合の相手と同じ型で練習した
+    if (f.x['fsp'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.02);
+    // 宿敵のジムへの出稽古：こちらの手の内も向こうに伝わった
+    if (f.x['rvl'] == 1 && o.opp.rival >= 0) b.c[1].drive += 0.01;
     // スパーで次の相手と同じ型の選手と組んだ
     if (f.x['sps'] == opp.style.index) b.c[0].lesson = math.max(b.c[0].lesson, 0.015);
     b.familyWatch = familyWatch;
@@ -736,6 +740,8 @@ extension Career on Game {
     craftAfterFight(f, b, o, res, r);
     farewellAfter(f, o, res);
     f.x.remove('pk');
+    f.x.remove('fsp');
+    if (o.opp.rival >= 0) f.x.remove('rvl');
     // 担当トレーナーも勝つと腕が上がる
     final coach = trainerOf(f);
     if (coach != null && res == 1 && coach.gainXp(o.title != null ? 1.5 : 0.4, area: 'corner')) note('トレーナー${coach.fullName}のセコンドの腕が上がった', 'Coach ${coach.fullName} got better in the corner', good: true);
