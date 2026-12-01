@@ -75,6 +75,7 @@ enum Growth {
 const declineRate = <Stat, double>{
   Stat.speed: 1.4, Stat.foot: 1.3, Stat.stamina: 1.0, Stat.chin: 1.1, Stat.slip: 0.9, Stat.power: 0.4, Stat.jab: 0.5, Stat.cross: 0.4, Stat.hook: 0.4, Stat.upper: 0.4,
   Stat.body: 0.4, Stat.guardFace: 0.3, Stat.guardBody: 0.3, Stat.heart: 0.2, Stat.read: -0.5,
+  Stat.combo: 0.5, Stat.recovery: 1.0, Stat.strength: 0.6, Stat.ring: -0.2, Stat.focus: 0.1,
 };
 
 /// 体の部位ごとの傷み（0〜100）。医師の検査で分かる

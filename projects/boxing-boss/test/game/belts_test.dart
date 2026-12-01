@@ -105,7 +105,7 @@ void main() {
     final money = g.gym.money;
     final s = g.planShow(1, true, card)!;
     expect(g.fixtures.where((o) => o.show == s.id), hasLength(card.length));
-    for (var w = 0; w < 10; w++) {
+    for (var w = 0; w < 20 && g.shows.isNotEmpty; w++) { // 怪我で1試合が延びることがある
       g.nextWeek();
     }
     expect(g.shows, isEmpty);

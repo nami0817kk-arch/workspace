@@ -196,6 +196,7 @@ class Corner {
   double minHp = 100; // この試合でいちばん効いた時の体力（素質が分かる場面に使う）
   late final Set<RingTrait> rts = f.ring.toSet(); // 試合で分かる素質
   bool rt(RingTrait t) => rts.contains(t);
+  bool chain = false; // 前の1発が当たった（連打のつながり）
   bool setupReady = false; // 腹に当てた直後（上下の打ち分けが効く）
   final List<int> judge = [0, 0, 0];
   // このラウンドの数字（合間に見せる）
@@ -648,12 +649,13 @@ class Bout {
     }
     double ctl(int s) {
       final x = c[s], o = c[1 - s];
-      var v = x.v(Stat.foot) * 1.0 + x.v(Stat.speed) * 0.4 + x.st / 40 + rng.gauss() * 2.2;
+      var v = x.v(Stat.foot) * 1.0 + x.v(Stat.speed) * 0.4 + x.st / 40 + x.v(Stat.ring) * 0.5 + rng.gauss() * 2.2; // リングの支配も距離の取り合いに効く
       if (_want(x) > _want(o)) {
         v += (x.f.reachCm - o.f.reachCm) * 0.06; // 離れたい側は腕の長さが効く
       } else {
         if (x.f.style.forward) v += 1.2; // 前に出る型は詰めるのがうまい
         if (x.plan.pace == Pace.high) v += 4.5; // 手数で圧をかけると下がらせられる
+        v += x.v(Stat.strength) * 0.3; // 体の強さで押し込む
       }
       if (x.shout != null) v += 2;
       return v;
@@ -727,6 +729,9 @@ class Bout {
     final off = A.stats(type) * 0.6 + A.v(Stat.speed) * 0.4;
     final def = head ? (D.v(Stat.guardFace) + D.v(Stat.slip)) / 2 : D.v(Stat.guardBody).toDouble();
     var p = 0.36 + (off - def) * _skillK + (_fit[dist]![type]! - 1) * 0.1 + A.plan.pace.acc;
+    if (A.chain) p += (A.v(Stat.combo) - 10) * 0.004; // 前の1発が当たっていれば、連打のつながり
+    A.chain = false; // 当たれば _land でまた立つ
+    if (A.st < 30) p -= (12 - A.v(Stat.focus)).clamp(0, 12) * 0.002; // 疲れると集中力の差が出る
     // 守り方
     switch (D.plan.guard) {
       case Guard.block:
@@ -908,6 +913,7 @@ class Bout {
     if (d == 1 && oppWeak == Weak.body && !head) dmg *= found.contains(Weak.body) ? 1.35 : 1.1;
     if (A.rt(RingTrait.onePunch) && type != Stat.jab) dmg *= 1.12;
     A.landed++;
+    A.chain = true;
     A.landedT[type] = (A.landedT[type] ?? 0) + 1;
     A.landedRound++;
     if (type != Stat.jab) {
@@ -1062,7 +1068,7 @@ class Bout {
     for (final x in c) {
       final rec = x.rt(RingTrait.quickRecover) ? 1.25 : 1.0;
       x.st = math.min(100, x.st + (14 + x.v(Stat.stamina) * 0.9) * rec);
-      x.hp = math.min(100, x.hp + (5 + x.v(Stat.heart) * 0.35) * rec);
+      x.hp = math.min(100, x.hp + (5 + x.v(Stat.heart) * 0.15 + x.v(Stat.recovery) * 0.25) * rec); // 回復力
       x.body = math.max(0, x.body - 8);
     }
     // 相手の陣営も合間に水と息を整える
