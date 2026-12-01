@@ -4,6 +4,8 @@ import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/spirit.dart';
 import '../game/goals.dart';
+import '../game/living.dart';
+import '../game/gym.dart';
 import 'controller.dart';
 import 'theme.dart';
 
@@ -106,6 +108,49 @@ class GoalChoiceBox extends StatelessWidget {
               ]),
             ),
           ),
+      ]),
+    );
+  }
+}
+
+/// 暮らし：仕事・学校・生活費（扱いのタブ）
+class LivingBox extends StatelessWidget {
+  const LivingBox({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final l = f.living, g = ctl.game;
+    final gr = g.livingGrowth(f);
+    Widget btn(String t, VoidCallback? on, {bool primary = false}) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: SizedBox(
+            width: double.infinity,
+            child: primary
+                ? FilledButton(onPressed: on, style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 42)), child: Text(t, style: ts(13, w: FontWeight.w700)))
+                : OutlinedButton(onPressed: on, style: OutlinedButton.styleFrom(minimumSize: const Size(0, 42), side: const BorderSide(color: C.line)), child: Text(t, style: ts(13, w: FontWeight.w700))),
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: cardDeco(),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(l.label, style: ts(15, w: FontWeight.w700)),
+          if (l == Living.student) Text(tr(f.highSchool ? '（高校）' : '（大学）', f.highSchool ? ' (high school)' : ' (university)'), style: ts(12, c: C.sub)),
+          const Spacer(),
+          Text(tr('伸び $gr倍', 'Gains ×$gr'), style: ts(13, w: FontWeight.w700, c: gr < 1 ? C.warn : C.good)),
+        ]),
+        Text(l.desc, style: ts(12, c: C.sub, h: 1.45)),
+        if (f.supported) Text(tr('ジムが生活費を出している（週${yen(supportPerWeek)}）', 'The gym covers his living costs (${yen(supportPerWeek)}/wk)'), style: ts(12, c: C.gold)),
+        if (l == Living.student) ...[
+          btn(tr('学校を辞めさせる（やる気が上がる。親が反対しやすい）', 'Have him quit school (spirits up; parents may object)'), () => ctl.quitSchool(f)),
+        ],
+        if (l == Living.partTime || l == Living.office) btn(tr('後援者の店の仕事を紹介する（伸び0.92倍）', 'Find him a job with a backer (gains ×0.92)'), () => ctl.introduceJob(f)),
+        if (!f.supported && l != Living.full)
+          btn(tr('生活費を出して専念させる（月8万円ほど）', 'Cover his living costs so he can go full-time (~¥80k/mo)'), () => ctl.setSupport(f, true), primary: true),
+        if (f.supported) btn(tr('生活費を打ち切る', 'Stop covering his costs'), () => ctl.setSupport(f, false)),
       ]),
     );
   }

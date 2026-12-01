@@ -9,6 +9,7 @@ import 'legacy.dart';
 import 'persona.dart';
 import 'rng.dart';
 import 'spirit.dart';
+import 'living.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -461,6 +462,7 @@ extension ScoutWork on Game {
       m.signed = true;
     }
     giveReason(f, rng, place: c.place);
+    giveLiving(f, place: c.place);
     fighters.add(f);
     if (gym.trainers.isNotEmpty) {
       final tr0 = t.coach ? (gym.trainers.toList()..sort((a, b) => a.fighters.length.compareTo(b.fighters.length))).first : gym.trainers.first;

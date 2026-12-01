@@ -14,6 +14,7 @@ import 'events.dart';
 import 'rookie.dart';
 import 'spirit.dart';
 import 'goals.dart';
+import 'living.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -360,6 +361,7 @@ class Game {
     if (slotsFull || !prospects.contains(p)) return;
     prospects.remove(p);
     giveReason(p.fighter, rng, from: p.fromJa);
+    giveLiving(p.fighter, from: p.fromJa);
     fighters.add(p.fighter);
     if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.add(p.fighter.id);
     assignMentors();
@@ -881,6 +883,7 @@ class Game {
     var mult = (f.moodWeeks > 0 ? 1.12 : f.moodWeeks < 0 ? 0.85 : 1.0) * (pushing ? 0.8 : 1.0) * f.ageGrowth * moody * (f.has(Trait.gymRat) ? 1.15 : 1) * (f.has(Trait.lazy) ? 0.82 : 1) * (f.boostWeeks > 0 ? 1.3 : 1);
     // やる気（0.7〜1.2倍）・会長の経歴・先輩が王者
     mult *= 0.7 + f.motivation / 200;
+    mult *= livingGrowth(f); // 仕事や学校の後に夜だけ来る子は伸びが遅い
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;
     if (mentor != null && mentor.belts.isNotEmpty) mult *= 1.06;
@@ -1166,6 +1169,7 @@ class Game {
   void _mindWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     spiritWeek(f, add);
     goalWeek(f, add);
+    livingWeek(f, add);
     // やる気：試合が空くと下がり、普段は60へ寄る。ジムに王者がいると上がる
     final idle = week - f.lastFight;
     if (idle > 12 && !fixtures.any((o) => o.fighterId == f.id)) f.motivation -= 0.9;

@@ -15,6 +15,7 @@ import '../game/match.dart';
 import '../game/rookie.dart';
 import '../game/events.dart';
 import '../game/goals.dart';
+import '../game/living.dart';
 import 'sound.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -130,6 +131,21 @@ class GameController extends ChangeNotifier {
     final r = game.chooseGoal(f, g);
     _changed();
     return r;
+  }
+
+  void setSupport(Fighter f, bool on) {
+    game.setSupport(f, on);
+    _changed();
+  }
+
+  void introduceJob(Fighter f) {
+    game.introduceJob(f);
+    _changed();
+  }
+
+  void quitSchool(Fighter f) {
+    game.quitSchool(f);
+    _changed();
   }
 
   void enterAClass(Fighter f) {

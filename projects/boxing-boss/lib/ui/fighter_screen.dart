@@ -141,6 +141,8 @@ class FighterScreen extends StatelessWidget {
                     ]),
                     // 扱い：トレーナー・階級・引退
                     tab([
+                      SectionTitle(tr('暮らし', 'Living')),
+                      LivingBox(ctl: ctl, f: f),
                       SectionTitle(tr('ジムでの扱い', 'Management')),
                       _Manage(ctl: ctl, f: f),
                     ]),
