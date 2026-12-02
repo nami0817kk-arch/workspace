@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'lang.dart';
+import 'rng.dart';
 
 /// 能力の4つのまとまり（攻め・守り・体・頭と心）
 enum StatGroup {
@@ -129,10 +132,30 @@ const weightClasses = <WeightClass>[
   WeightClass('ヘビー級', 'Heavyweight', 999),
 ];
 
-/// 普段の体重から、無理なく落とせる階級（普段より 4〜9% 軽い上限の中で一番重い所）
+/// 普段の体重から、無理なく落とせる階級＝適正の階級（普段より7%ほど軽い上限の中で一番軽い所）。
+/// 計量は試合の前日なので、普段から5〜10%落として計量を通り、当日までに戻すのが普通
 int naturalClassFor(double walkKg) {
   for (var i = 0; i < weightClasses.length; i++) {
     if (walkKg * 0.93 <= weightClasses[i].limit) return i;
   }
   return weightClasses.length - 1;
 }
+
+/// 選べる階級の幅：下は適正の2つ下まで（1割を超える、きつい減量になる）、上は3つ上まで（減量はいらないが体が小さい）
+/// （2026-12-02 ユーザーと決めた）
+(int, int) classRangeFor(double walkKg) {
+  final n = naturalClassFor(walkKg);
+  return (math.max(0, n - 2), math.min(weightClasses.length - 1, n + 3));
+}
+
+/// 身長（cm）：普段の体重から。日本・世界のプロのだいたいの平均に合わせる
+/// （ミニマム級158前後・バンタム級165前後・フェザー級168前後・ライト級172前後・ミドル級183前後・重い階級は190前後で頭打ち）
+double heightFor(double walkKg, Rng r) {
+  final x = walkKg * 0.93 - 47.6; // 計量の体重に直して、ミニマム級の上限からの差
+  final base = 158.5 + math.min(x, 25) * 0.95 + math.max(0, x - 25) * 0.35;
+  return (base + r.gauss() * 4.5).clamp(150.0, 203.0).roundToDouble();
+}
+
+/// リーチ（cm）：ボクサーはふつう身長より少し長い（平均で＋3cm）。極端に短い選手は出さない
+double reachFor(double heightCm, Rng r, {bool outBoxer = false}) =>
+    (heightCm + 3 + r.gauss() * 3.5 + (outBoxer ? 2 : 0)).clamp(heightCm - 4, heightCm + 12).roundToDouble();

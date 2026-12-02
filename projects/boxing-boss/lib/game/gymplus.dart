@@ -15,7 +15,7 @@ import 'spirit.dart';
 
 /// ⑥ア ジムの方針
 enum Policy {
-  develop('育成', 'Development', '若い子がよく伸び、高校生の入門希望が増え、高校・大学のスカウトが安い。即戦力には好かれにくい', 'Young fighters grow faster, more high-school walk-ins, cheaper school scouting. Elite amateurs are less keen'),
+  develop('育成', 'Development', '若い子がよく伸び、高校生の入門希望が増え、大学の大会を見に行く費用が安い。即戦力には好かれにくい', 'Young fighters grow faster, more high-school walk-ins, cheaper trips to the national amateurs. Elite amateurs are less keen'),
   elite('精鋭', 'Elite', 'プロの枠が1つ減る代わりにトレーナーの効きが上がり、世界戦の話が増える。練習生は集まりにくい', 'One fewer pro slot, but coaching works better and world title offers come more often. Fewer members'),
   promo('興行', 'Promotion', '自主興行・テレビ・人気が伸び、プロモーターと付き合いやすい。練習の伸びは少し落ちる', 'Shows, TV and popularity grow; promoters warm to you. Training gains dip slightly');
 

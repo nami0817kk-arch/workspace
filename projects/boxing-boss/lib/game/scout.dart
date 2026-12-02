@@ -20,17 +20,20 @@ import 'world.dart';
 
 /// スカウトの行き先（評判が上がると行ける先が増える）
 enum Place {
-  school('高校の大会', 'High School Tournament', 30000, 0, '若くて伸びしろがある。今の力は低い', 'Young with upside, raw for now'),
-  college('大学・アマの全国大会', 'National Amateur Championships', 80000, 10, '今の力がある。プロ入りを迷っている子も多い', 'Can already fight; many are unsure about turning pro'),
-  forces('自衛隊・社会人のアマ', 'Military & Company Teams', 60000, 15, '年は上だが体と根性がある。晩成が混じる', 'Older, tough and fit. Some late bloomers'),
-  crossover('他の格闘技から転向', 'Other Combat Sports', 60000, 20, 'キック・空手・柔道の経験者。能力に偏りがあり、変則型が出やすい', 'Kickboxers, karateka, judoka. Lopsided and often unorthodox'),
-  street('喧嘩の強い不良', 'Street Fighters', 15000, 0, '当たり外れが大きい。性格に難ありが多い', 'Boom or bust, often difficult'),
-  stalled('他のジムでくすぶる選手', 'Stalled Pros at Other Gyms', 100000, 30, '移籍金がかかる。伸び悩みの原因が分かれば化ける', 'Costs a transfer fee. Fix what held him back and he can take off'),
-  abroad('海外の合宿', 'Training Camps Abroad', 400000, 40, 'まれに大物。言葉の壁で、最初は信頼が上がりにくい', 'Rare gems. Language barrier slows trust at first');
+  school('高校の大会', 'High School Tournament', 0, 0, '若くて伸びしろがある。今の力は低い', 'Young with upside, raw for now'),
+  college('大学・アマの全国大会', 'National Amateur Championships', 30000, 10, '今の力がある。プロ入りを迷っている子も多い', 'Can already fight; many are unsure about turning pro'),
+  forces('自衛隊・社会人のアマ', 'Military & Company Teams', 0, 15, '年は上だが体と根性がある。晩成が混じる', 'Older, tough and fit. Some late bloomers'),
+  crossover('他の格闘技から転向', 'Other Combat Sports', 0, 20, 'キック・空手・柔道の経験者。能力に偏りがあり、変則型が出やすい', 'Kickboxers, karateka, judoka. Lopsided and often unorthodox'),
+  street('喧嘩の強い不良', 'Street Fighters', 0, 0, '当たり外れが大きい。性格に難ありが多い', 'Boom or bust, often difficult'),
+  stalled('他のジムでくすぶる選手', 'Stalled Pros at Other Gyms', 0, 30, '移籍金がかかる。伸び悩みの原因が分かれば化ける', 'Costs a transfer fee. Fix what held him back and he can take off'),
+  abroad('海外の合宿', 'Training Camps Abroad', 400000, 40, 'まれに大物。言葉の壁で、最初は信頼が上がりにくい', 'Rare gems. Language barrier slows trust at first'),
+  // スカウトチケットで行く（保存は番号なので後ろに足す。行き先の一覧には出さない）
+  mentor('名伯楽の紹介', 'A Master Trainer\'s Referral', 0, 0, '引退した名トレーナーが「預けたい子がいる」と1人紹介してくれる。必ず★5で、必ず入門する',
+      'A retired master trainer sends you one kid he trusts you with. Always 5★, and he always signs');
 
   const Place(this.ja, this.en, this.cost, this.rep, this.descJa, this.descEn);
   final String ja, en, descJa, descEn;
-  final int cost; // 見に行く費用
+  final int cost; // 見に行く費用（近場は0。遠出だけ交通費・渡航費がかかる）
   final int rep; // 行けるようになる評判
   String get label => tr(ja, en);
   String get desc => tr(descJa, descEn);
@@ -138,6 +141,7 @@ const starRates = {
   Place.street: [45, 25, 15, 9, 6],
   Place.stalled: [10, 40, 35, 14, 1],
   Place.abroad: [5, 20, 35, 28, 12],
+  Place.mentor: [0, 0, 0, 0, 100],
 };
 
 /// ★の帯の才能（伸びしろの平均）
@@ -244,7 +248,7 @@ extension ScoutWork on Game {
   }
 
   bool placeOpen(Place p) => gym.reputation >= p.rep;
-  bool canVisit(Place p) => placeOpen(p) && visitsLeft > 0 && gym.money >= placeCost(p);
+  bool canVisit(Place p) => p != Place.mentor && placeOpen(p) && visitsLeft > 0 && gym.money >= placeCost(p);
 
   /// 行き先の費用（育成の方針なら高校・大学が安い）
   int placeCost(Place p) => (p.cost * (p == Place.school || p == Place.college ? 1 - 0.3 * policyK(Policy.develop) : 1)).round();
@@ -271,7 +275,8 @@ extension ScoutWork on Game {
       sc.met.insert(0, MetKid('${c.f.name.familyJa} ${c.f.name.givenJa}', '${c.f.name.givenEn} ${c.f.name.familyEn}', seenStar(c.f), c.place.index, week));
     }
     if (sc.met.length > 200) sc.met.removeRange(200, sc.met.length);
-    note('${p.ja}を見に行き、${out.length}人が目に留まった（${yen(p.cost)}）', 'Watched the ${p.en}: ${out.length} caught your eye (${yen(p.cost)})', good: true);
+    final paid = placeCost(p);
+    note('${p.ja}を見に行き、${out.length}人が目に留まった${paid > 0 ? '（${yen(paid)}）' : ''}', 'Watched the ${p.en}: ${out.length} caught your eye${paid > 0 ? ' (${yen(paid)})' : ''}', good: true);
     return out;
   }
 
@@ -314,6 +319,7 @@ extension ScoutWork on Game {
       Place.street => (r.range(17, 24), 3.0 + r.next() * 3, 7 + r.next() * 11),
       Place.stalled => r.chance(0.25) ? (r.range(23, 27), 10.5 + r.next(), 12.5 + r.next() * 2) : (r.range(21, 26), 7.0 + r.next() * 3, 12 + r.next() * 4),
       Place.abroad => (r.range(18, 22), 5.5 + r.next() * 2, 14 + r.next() * 5.5),
+      Place.mentor => (r.range(16, 21), 4.0 + r.next() * 3, 16.0),
     };
     // レア度：行き先ごとの出やすさで★を引き、その帯の才能にする（今の力が才能を超えないように）
     final rates = starRates[p]!;
@@ -348,7 +354,7 @@ extension ScoutWork on Game {
         f.license = f.overall >= 10 ? License.a : License.b;
         f.motivation = r.between(20, 35); // くすぶっている
         f.potSeen = 0.4;
-      case Place.school || Place.college || Place.abroad:
+      case Place.school || Place.college || Place.abroad || Place.mentor:
         break;
     }
     if (p == Place.college) f.potSeen = 0.3;
@@ -363,7 +369,7 @@ extension ScoutWork on Game {
   }
 
   /// 通う：伸びしろの幅が狭まり、性格・望み・伸びる時期が見えてくる
-  static const watchCost = 10000;
+  static const watchCost = 0; // 通うのは無料。使うのは週の回数だけ
   bool watch(Candidate c) {
     if (visitsLeft <= 0 || gym.money < watchCost || !sc.candidates.contains(c)) return false;
     sc.visits--;
@@ -471,6 +477,13 @@ extension ScoutWork on Game {
       note('${f.fullName}は「もう少し考えさせてください」と言った（${sc.why[0]}）', '${f.fullName}: "Let me think about it a little longer" (${sc.why[1]})');
       return false;
     }
+    _admit(c, line, t);
+    return true;
+  }
+
+  /// 入門させる（お金を払い、候補から外して選手にする）
+  void _admit(Candidate c, Line line, Terms t) {
+    final f = c.f;
     gym.money -= termsCost(c, t);
     sc.candidates.remove(c);
     for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == '${f.name.givenEn} ${f.name.familyEn}')) {
@@ -502,6 +515,46 @@ extension ScoutWork on Game {
     }
     assignMentors();
     note('${f.fullName}が入門した！（${c.place.ja}から）', '${f.fullName} signed with you! (from the ${c.place.en})', good: true);
+  }
+
+  // ---------- 名伯楽の紹介（スカウトチケット） ----------
+
+  /// 名伯楽の子の契約金（ゲーム内のお金）
+  static const mentorBonus = 300000;
+
+  /// チケットを使える状態か（練習生の枠に空きがある）。使えない理由を返す
+  String? mentorBlock() {
+    if (traineesFull) return tr('練習生の枠がいっぱい。空きを作ってから紹介してもらおう', 'No room for a new trainee. Make space first');
+    if (sc.candidates.any((c) => c.place == Place.mentor)) return tr('紹介された子がまだ返事を待っている', 'The last referral is still waiting for you');
+    return null;
+  }
+
+  /// チケットを1枚使って、名伯楽から1人紹介してもらう（必ず★5）。使えないときは null
+  Candidate? mentorReferral() {
+    if (mentorBlock() != null) return null;
+    final c = _makeCandidate(Place.mentor);
+    final mc = Candidate(f: c.f, place: Place.mentor, wish: c.wish, expires: week + 100000, interest: 100, wishKnown: true, minBonus: mentorBonus);
+    // 才能の引き方は能力ごとにばらつくので、★5の線に届かなければ天井を揃えて持ち上げる（必ず★5と約束している）
+    final short = 15.9 - mc.f.potential;
+    if (short > 0) {
+      for (final k in mc.f.ceil.keys.toList()) {
+        mc.f.ceil[k] = mc.f.ceil[k]! + short;
+      }
+    }
+    mc.f.potSeen = 0.8; // 名伯楽の見立てなので、伸びしろはよく分かっている
+    prepCandidate(mc);
+    sc.candidates.add(mc);
+    sc.met.insert(0, MetKid('${mc.f.name.familyJa} ${mc.f.name.givenJa}', '${mc.f.name.givenEn} ${mc.f.name.familyEn}', mc.f.stars, mc.place.index, week));
+    note('名伯楽から紹介状が届いた。「${mc.f.fullName}を、お前のところに預けたい」', 'A letter from a master trainer: "I want you to take ${mc.f.fullName}."', good: true);
+    return mc;
+  }
+
+  /// 名伯楽の子を迎え入れる（必ず入門する。週の回数は使わない）
+  bool canSignMentor(Candidate c) => c.place == Place.mentor && sc.candidates.contains(c) && canTake(c.f) && gym.money >= c.minBonus;
+
+  bool signMentor(Candidate c) {
+    if (!canSignMentor(c)) return false;
+    _admit(c, _lines.last, Terms(bonus: c.minBonus));
     return true;
   }
 

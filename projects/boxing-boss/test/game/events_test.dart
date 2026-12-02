@@ -21,6 +21,9 @@ void _add(String a, String b, {bool good = false, bool bad = false}) {}
 void main() {
   test('最強挑戦者決定戦：11月に日本1〜3位へ話が来て、勝てば日本王座の指名挑戦者', () {
     final (g, f) = _setup(1, EvCal.elimCall);
+    f
+      ..walkKg = 64.5 // ライト級に置く（種の階級によっては上位2人が同点で、2位に置けない）
+      ..cls = 8;
     final top = g.ranking(f.cls, Tier.japan).whereType<Npc>().first;
     f.pts = top.points - 0.01;
     expect(g.rankOf(f, Tier.japan), 2);

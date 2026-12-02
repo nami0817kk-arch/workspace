@@ -124,6 +124,9 @@ void giveReason(Fighter f, Rng r, {Place? place, String from = ''}) {
       add(Reason.family, 2);
     case Place.abroad:
       add(Reason.family, 5);
+    case Place.mentor:
+      add(Reason.strength, 3);
+      add(Reason.expect, 2);
     case null:
       break;
   }

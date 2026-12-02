@@ -1092,8 +1092,9 @@ extension Career on Game {
 
   /// 階級を変える（普段の体重に合う範囲で）
   bool changeClass(Fighter f, int cls) {
-    if (cls < 0 || cls >= weightClasses.length || (cls - f.cls).abs() > 2 || booked(f)) return false;
-    if (weightClasses[cls].limit < f.walkKg * 0.86) return false; // 落としきれない
+    if (cls < 0 || cls >= weightClasses.length || booked(f)) return false;
+    final (lo, hi) = classRangeFor(f.walkKg);
+    if (cls < lo || cls > hi) return false; // 下は落としきれない・上は体が小さすぎる
     f.cls = cls;
     f.pts = math.max(0, f.pts - 1.0); // 新しい階級では少し下から
     for (final w in world.values) {

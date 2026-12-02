@@ -140,13 +140,13 @@ class Npc {
     }
     // 体格はその階級に合わせる（普段の体重は階級の上限の少し上、身長とリーチはそこから）
     final walk = weightClasses[cls].limit.clamp(40.0, 110.0) / 0.93 - r.between(0, 2.5);
-    final h = (150 + (walk - 48) * 0.95 + r.gauss() * 4.5).clamp(150.0, 200.0);
+    final h = heightFor(walk, r);
     final j = f.toJson()
       ..['x'] = {'rt': [for (final t in npcRingTraits(seed)) t.index]}
       ..['walk'] = walk
       ..['cls'] = cls
-      ..['h'] = h.roundToDouble()
-      ..['rc'] = (h + r.gauss() * 4 + (f.style == Style.outBoxer ? 2 : 0)).roundToDouble()
+      ..['h'] = h
+      ..['rc'] = reachFor(h, r, outBoxer: f.style == Style.outBoxer)
       ..['name'] = name.toJson()
       ..['w'] = wins
       ..['l'] = losses

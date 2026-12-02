@@ -43,6 +43,9 @@ void main() {
   test('④エ 団体ごとの世界ランキングは団体で違い、返上の理由で後が変わる', () {
     final g = Game.newGame(5);
     final f = g.fighters.first;
+    f
+      ..walkKg = 64.5 // ライト級に置く（種で階級が変わると世界ランキングの顔ぶれも変わるため）
+      ..cls = 8;
     f.pts = tierFloor(Tier.world) + 0.5;
     final ranks = [for (final b in Belt.of(Tier.world)) g.orgRank(f, b)];
     expect(ranks.every((r) => r < 99), isTrue);

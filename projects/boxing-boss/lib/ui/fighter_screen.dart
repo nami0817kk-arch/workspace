@@ -815,17 +815,17 @@ class _Manage extends StatelessWidget {
           Text(tr('階級', 'Weight class'), style: ts(12, c: C.sub)),
           const SizedBox(width: 8),
           IconButton(
-            onPressed: g.booked(f) || f.cls == 0 ? null : () => _cls(context, f.cls - 1),
+            onPressed: g.booked(f) || f.cls <= classRangeFor(f.walkKg).$1 ? null : () => _cls(context, f.cls - 1),
             icon: const Icon(Icons.remove_circle_outline, color: C.sub),
           ),
           Expanded(child: Text(weightClasses[f.cls].label, textAlign: TextAlign.center, style: ts(14, w: FontWeight.w700))),
           IconButton(
-            onPressed: g.booked(f) || f.cls >= weightClasses.length - 1 ? null : () => _cls(context, f.cls + 1),
+            onPressed: g.booked(f) || f.cls >= classRangeFor(f.walkKg).$2 ? null : () => _cls(context, f.cls + 1),
             icon: const Icon(Icons.add_circle_outline, color: C.sub),
           ),
         ]),
-        Text(tr('上限 ${weightClasses[f.cls].limit}kg・普段 ${f.walkKg.toStringAsFixed(1)}kg。減量がきついと当日のスタミナが減る。階級を変えるとランキングの点が少し下がる。',
-            'Limit ${weightClasses[f.cls].limit} kg · walks at ${f.walkKg.toStringAsFixed(1)} kg. A hard cut drains stamina on fight night. Changing class costs some ranking points.'), style: ts(11, c: C.faint, h: 1.5)),
+        Text(tr('上限 ${weightClasses[f.cls].limit}kg・普段 ${f.walkKg.toStringAsFixed(1)}kg・適正は${weightClasses[naturalClassFor(f.walkKg)].ja}。選べるのは${weightClasses[classRangeFor(f.walkKg).$1].ja}〜${weightClasses[classRangeFor(f.walkKg).$2].ja}。減量がきついと当日のスタミナが減る。階級を変えるとランキングの点が少し下がる。',
+            'Limit ${weightClasses[f.cls].limit} kg · walks at ${f.walkKg.toStringAsFixed(1)} kg · natural class ${weightClasses[naturalClassFor(f.walkKg)].en}. Can fight from ${weightClasses[classRangeFor(f.walkKg).$1].en} to ${weightClasses[classRangeFor(f.walkKg).$2].en}. A hard cut drains stamina on fight night. Changing class costs some ranking points.'), style: ts(11, c: C.faint, h: 1.5)),
         const SizedBox(height: 10),
         OutlinedButton(
           onPressed: () => _advise(context),
@@ -856,7 +856,7 @@ class _Manage extends StatelessWidget {
 
   void _cls(BuildContext context, int cls) {
     if (!ctl.changeClass(f, cls)) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('その階級には落としきれない', "He can't make that weight"))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('その階級には変えられない（適正の2つ下〜3つ上まで）', "He can't fight at that weight (two below to three above his natural class)"))));
     }
   }
 

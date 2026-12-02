@@ -22,6 +22,7 @@ import '../game/twilight.dart';
 import '../game/visits.dart';
 import '../game/review.dart';
 import 'sound.dart';
+import '../store/tickets.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
 import '../game/promo.dart';
@@ -55,6 +56,7 @@ class GameController extends ChangeNotifier {
         for (final f in [...g.fighters, ...g.prospects.map((p) => p.fighter)]) {
           if (f.face < 0) g.assignFace(f);
         }
+        g.fixBodies();
       }
     } catch (_) {
       g = null; // 壊れた保存は読まない
@@ -307,6 +309,27 @@ class GameController extends ChangeNotifier {
   void watchCandidate(Candidate c) {
     game.watch(c);
     _changed();
+  }
+
+  /// スカウトチケット（端末に置く。main で本物のストアにつなぎ直す）
+  Tickets tickets = Tickets.offline();
+
+  /// チケットを1枚使って名伯楽から1人紹介してもらう。ゲームを先に保存してから1枚減らす
+  /// （途中で落ちても、払ったぶんの子が消えることはない）
+  Future<Candidate?> useTicket() async {
+    if (tickets.count <= 0 || game.mentorBlock() != null) return null;
+    final c = game.mentorReferral();
+    if (c == null) return null;
+    notifyListeners();
+    await save();
+    await tickets.spend();
+    return c;
+  }
+
+  bool signMentor(Candidate c) {
+    final ok = game.signMentor(c);
+    _changed();
+    return ok;
   }
 
   bool persuade(Candidate c, Line l, Terms t) {

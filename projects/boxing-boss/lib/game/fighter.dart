@@ -641,8 +641,8 @@ class Fighter {
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
   static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12}) {
     final a = age ?? r.range(17, 24);
-    // 日本の選手は軽い階級が多い（普段の体重 50〜78kg、軽い側に寄せる）
-    final walk = 50 + 28 * math.pow(r.next(), 1.7).toDouble();
+    // 日本の選手は軽い階級が多い（普段の体重 50〜78kg、軽い側に寄せる）。まれに重い階級の大きな選手（80〜105kg）
+    final walk = r.chance(0.03) ? 80 + 25 * r.next() : 50.5 + 28 * math.pow(r.next(), 1.7).toDouble();
     final st = <Stat, double>{}, ce = <Stat, double>{};
     // 生まれつきの型を決め、その型の能力を高めに（加えて1つ、型と関係ない得意を付ける）
     final nat = pickStyle(r);
@@ -659,15 +659,15 @@ class Fighter {
       if (!traits.contains(t) && !traitClash(t, traits)) traits.add(t);
     }
     final g = r.chance(0.25) ? Growth.early : r.chance(0.67) ? Growth.normal : Growth.late;
-    // 身長は普段の体重から（日本の選手のだいたいの目安）、リーチは身長の前後
-    final h = (150 + (walk - 48) * 0.95 + r.gauss() * 4.5).clamp(150.0, 196.0);
-    final reach = h + r.gauss() * 4 + (nat == Style.outBoxer ? 2 : 0);
+    // 身長は普段の体重から（実際のプロのだいたいの平均）、リーチは身長より少し長い
+    final h = heightFor(walk, r);
+    final reach = reachFor(h, r, outBoxer: nat == Style.outBoxer);
     return Fighter(
       id: id,
       style: nat,
       natStyle: nat,
-      heightCm: double.parse(h.toStringAsFixed(0)),
-      reachCm: double.parse(reach.toStringAsFixed(0)),
+      heightCm: h,
+      reachCm: reach,
       growth: g,
       motivation: r.between(50, 75),
       parts: {for (final p in Part.values) p: r.between(0, 5)},
