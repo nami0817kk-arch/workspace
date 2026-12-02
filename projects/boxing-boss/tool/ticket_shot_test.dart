@@ -1,3 +1,4 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 // 課金アイテムの審査用の1枚（値段のボタンが写った画面）を 1206x2622 で書き出す。手で回す:
 //   flutter test tool/ticket_shot_test.dart --dart-define=OUT=<書き出す先のフォルダ>
 import 'dart:io';
