@@ -171,10 +171,10 @@ void main() {
     ctl.tickets = Tickets(purchases: store);
     await tester.runAsync(() => ctl.tickets.initialize());
     await tester.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: TicketShop(ctl: ctl))));
-    expect(find.text('¥300'), findsOneWidget);
-    expect(find.text('¥2,400'), findsOneWidget);
+    expect(find.text('￥300'), findsOneWidget);
+    expect(find.text('￥2,400'), findsOneWidget);
     expect(find.textContaining('入れ直すと'), findsOneWidget);
-    await tester.tap(find.text('¥800'));
+    await tester.tap(find.text('￥800'));
     await tester.runAsync(() => pumpEventQueue());
     await tester.pump();
     expect(store.bought, [Product.ticket3]);

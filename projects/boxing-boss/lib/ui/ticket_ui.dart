@@ -11,6 +11,9 @@ import 'theme.dart';
 /// 英語の枚数（1のときだけ s を付けない）
 String _tk(int n) => '$n ticket${n == 1 ? '' : 's'}';
 
+/// ストアの値段の字。同梱の字体に半角の円記号が無いので、全角に置き換える（端末の字体に頼らない）
+String _price(String? p) => p == null ? '—' : p.replaceAll('¥', '￥');
+
 /// 名伯楽の紹介（スカウトチケット）。スカウト画面の行き先の上に置く
 class MentorBox extends StatelessWidget {
   const MentorBox({super.key, required this.ctl});
@@ -121,7 +124,7 @@ class _TicketShopState extends State<TicketShop> {
                       FilledButton(
                         onPressed: t.storeAvailable && !busy && t.prices[p] != null ? () => _buy(p) : null,
                         style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(110, 40)),
-                        child: Text(t.prices[p] ?? '—', style: ts(14, w: FontWeight.w700)),
+                        child: Text(_price(t.prices[p]), style: ts(14, w: FontWeight.w700)),
                       ),
                     ]),
                   ),
