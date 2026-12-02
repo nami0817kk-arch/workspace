@@ -1,0 +1,128 @@
+# 取材メモ（2026年11月30日）ラウタロ・マルティネス、アルゼンチン代表でメッシの10番を「ぜひ着けたい」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-30。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出し）。
+# 元のインタビューまで辿った:
+#   ・フットボールチャンネル 11/30 post1059925（全文）: 『TyC Sports』が29日に報じた、と書く。ジェノア戦 4-0 のあと。
+#   ・TyC Sports 11/29 id773455（スペイン語・全文）: ホームでジェノアに 4-0 で勝ったあと、会見（conferencia de prensa）で聞かれた。原文:
+#       "No lo sé... Seguro que es un número especial, muy importante para Argentina. La usó Diego (Maradona), luego fue de Leo, que para mí es el mejor de la historia del fútbol... He vivido muchas cosas hermosas con él"
+#       "Todavía no se sabe. No sabemos nada. Seguramente en marzo, que será la próxima convocatoria, veremos si alguien la usa. No puedo decirte nada. Pero me encantaría"
+#       インテルではすでに10番。スカローニ体制ではメッシに次ぐ得点で、代表42点。後継の候補はフリアン・アルバレス、ニコ・パス、ラウタロ。スカローニ監督が2027年に決める。
+#   ・la Repubblica 11/29 9:27 UTC（見出しと要旨。本文は有料で読めず）: 「インテルの主将、ジェノアに 4-0 のあと」「マラドーナとメッシの10番を夢見る」。
+#   ・Mediaset Infinity 11/29（見出し）「SportMediaset XXL: Lautaro: "La 10 dell'Argentina? È speciale..."」→ イタリアのテレビでも同じ答えが流れた。
+#     → 元の場は 11/28 のジェノア戦のあとの会見・取材。台本では「試合のあと」とだけ言い、媒体名は出さない。
+#   ・ESPN の名簿（11/30 取得）: インテル ラウタロ FW 1997-08-22（29歳）／アトレティコ フリアン・アルバレス FW 2000-01-31（26歳）／コモ ニコ・パス MF 2004-09-08（22歳）。年齢は生年月日から計算。
+#   ・ESPN の試合データ（ita.1 event=401874977、2026-11-28 19:45 UTC）: インテル 4-0 ジェノア。29分 ラウタロ（右足）、40分・54分 テュラム ほか。
+#   ・メッシの代表引退: ESPN 8/31 見出し「Argentina legend Lionel Messi announces international retirement」、AP 8/31 見出し
+#     「Argentina star Lionel Messi retires from international soccer with World Cup title and 125 goals」。10月に代表最後の試合（ZDF・BILD 10/6〜7 の見出し）。
+#     → 台本は「8月に代表からの引退を発表」とだけ言う（最後の試合の細部・得点数は言わない）。11/15 のスカローニの回で「10番は空いたまま」と言っている。
+# 本人の言葉: あり（上のスペイン語、TyC Sports）。Y。訳は語順をなぞらず日本語として通るように直した。「…」の所は補っていない。
+# 【言わないこと】「10番を継ぐ」と決まったように言わない（決めるのはスカローニ監督・2027年3月の招集で分かる）／ほかの候補を小さく見せない／
+#   2026年W杯の準決勝のゴールの話（TyC の地の文だけで、試合記録を確かめていない）／メッシの協会との話（11/18 の回）。
+# 前の本との重なり: 20261115_scaloni_no_messi（メッシのいない初戦、10番は空いたまま）／20261128_messi_tevez_farewell／20261120_nico_paz_messi_mother。
+#   → 今回の初出はラウタロ本人の「ぜひ着けたい」と、3月の招集で分かるという見通し。
+# 写真（目で見た）: どれも Wikimedia Commons（`src.cli portrait --file`、CC BY-SA 4.0 / Bryan Berlin、2026年夏のアルゼンチン代表の試合）。c1＝ラウタロ（入場、2026-07-19 対スペイン）／c2＝ラウタロ（背番号22、7/7 対エジプト）／
+#   c3＝ラウタロ（22）とメッシ（10）が抱き合う後ろ姿（7/7 対エジプト。10番が写る）／c4＝ラウタロの顔の寄り（7/19 対スペイン）。
+#   インテルのユニフォームの写真ではない。インテル公式（inter.it）の記事の写真は説明が Getty の書式（「MILAN, ITALY - NOVEMBER 28: …」）、TyC の主写真は Getty、Repubblica の主写真はテュラムだったので使っていない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: seriea
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [ラウタロ・マルティネス, インテル, メッシ, マラドーナ, スカローニ監督, フリアン・アルバレス, ニコ・パス]
+
+short_style: Y
+short_hook_quote: 今は何も言えません。でも、ぜひ着けたいです。
+short_photos:
+  - assets/images/20261130_lautaro_messi_number10/c4/01_v.jpg
+  - assets/images/20261130_lautaro_messi_number10/c2/01_v.jpg
+  - assets/images/20261130_lautaro_messi_number10/c3/01_v.jpg
+  - assets/images/20261130_lautaro_messi_number10/c1/01_v.jpg
+short_question: アルゼンチン代表の次の10番、誰が着けるべきだと思いますか。
+short_telops: []
+
+theme:
+  id: lautaro_messi_number10
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  opening_image: assets/images/20261130_lautaro_messi_number10/c4/01_w.jpg
+  title: ラウタロ、メッシの10番に「ぜひ着けたい」。答えが分かるのは来年3月
+  hook: ""
+  question: ラウタロは、アルゼンチン代表の10番について何を語ったのか
+  takeaway: メッシが代表を退き、10番は空いたまま。ラウタロは「今は何も言えない。でも、ぜひ着けたい」と話した。候補はアルバレス、ニコ・パスら。誰が着けるかは、2027年3月の招集で見えてくる
+
+thumbnail:
+  layout: face
+  line1: ラウタロとメッシの10番
+  line2: 「ぜひ着けたい」
+  tags: [ラウタロ・マルティネス, インテル]
+  photo: assets/images/20261130_lautaro_messi_number10/c4/01_w.jpg
+  short_photo: assets/images/20261130_lautaro_messi_number10/c4/01_v.jpg
+
+answer: 10番はマラドーナとメッシが着けた特別な番号。今は何も言えないが、ぜひ着けたい
+watch: 2027年3月の代表招集
+
+sections:
+  - id: what
+    main: true
+    heading: メッシの10番について、ラウタロが語ったこと
+    tier: 報道
+    telop: ラウタロ「今は何も言えない。でも、ぜひ着けたい」
+    say:
+      - text: メッシが去った代表の10番。インテルのラウタロ・マルティネスは、こう答えました。
+      - voice: ラウタロ・マルティネス
+        text: 分かりません。
+        image: assets/images/20261130_lautaro_messi_number10/c4/01_w.jpg
+      - voice: ラウタロ・マルティネス
+        text: でも、アルゼンチンにとって特別で、とても大事な番号です。
+        cont: true
+      - voice: ラウタロ・マルティネス
+        text: ディエゴが着けて、そのあとはレオが着けました。
+        cont: true
+      - voice: ラウタロ・マルティネス
+        text: レオは、僕にとってサッカーの歴史で最高の選手です。
+        cont: true
+      - voice: ラウタロ・マルティネス
+        text: 誰が着けるかは、たぶん3月の次の招集で分かるでしょう。
+        image: assets/images/20261130_lautaro_messi_number10/c1/01_w.jpg
+      - voice: ラウタロ・マルティネス
+        text: 今は何も言えません。でも、ぜひ着けたいです。
+        emph: true
+        image: assets/images/20261130_lautaro_messi_number10/c2/01_w.jpg
+    official: false
+    sources:
+      - https://www.tycsports.com/seleccion-argentina/lautaro-martinez-suena-con-heredar-la-10-de-messi-en-la-seleccion-argentina-me-encantaria-id773455.html
+      - https://www.footballchannel.jp/2026/11/30/post1059925/
+      - https://www.repubblica.it/sport/calcio/serie-a/inter/2026/11/29/news/lautaro_inter_maradona_messi-425758582/
+  - id: context
+    heading: メッシが代表を退き、空いたままの10番
+    tier: 報道
+    telop: メッシは8月に代表引退を発表。10番は空いたまま
+    say:
+      - text: ディエゴはマラドーナ、レオはメッシのこと。どちらもアルゼンチンの10番を背負いました。
+      - text: そのメッシは8月に、アルゼンチン代表からの引退を発表しました。
+        image: assets/images/20261130_lautaro_messi_number10/c3/01_w.jpg
+      - text: それ以来、代表の10番は空いたままです。
+      - text: ラウタロが答えたのは、インテルがジェノアに4対0で勝った試合のあと。この試合でも1点を決めています。
+    official: false
+    sources:
+      - https://www.tycsports.com/seleccion-argentina/lautaro-martinez-suena-con-heredar-la-10-de-messi-en-la-seleccion-argentina-me-encantaria-id773455.html
+      - https://www.espn.com/soccer/match/_/gameId/401874977
+      - https://www.footballchannel.jp/2026/11/30/post1059925/
+  - id: view
+    viewpoint: true
+    heading: 空いた10番の候補と、決まるまでの道のり
+    tier: 報道
+    telop: 候補はラウタロ・アルバレス・ニコ・パス。決めるのはスカローニ監督
+    say:
+      - text: 見立てです。ラウタロは代表で42点。スカローニ監督のもとでは、メッシに次ぐ数です。
+      - text: インテルでは、すでに10番を背負っています。
+      - text: ただ候補は1人ではありません。フリアン・アルバレス、ニコ・パスの名前も挙がっています。
+        card: {type: table, title: アルゼンチン代表 10番の候補（報道）, columns: [所属, 名前, 位置, 年齢], rows: [[インテル, ラウタロ・マルティネス, FW, 29歳], [アトレティコ・マドリード, フリアン・アルバレス, FW, 26歳], [コモ, ニコ・パス, MF, 22歳]], highlight_row: 0}
+      - text: 決めるのはアルゼンチン代表のスカローニ監督。答えが見えてくるのは、2027年3月の代表の招集です。
+        card: none
+        emph: true
+    official: false
+    sources:
+      - https://www.tycsports.com/seleccion-argentina/lautaro-martinez-suena-con-heredar-la-10-de-messi-en-la-seleccion-argentina-me-encantaria-id773455.html
+      - https://www.footballchannel.jp/2026/11/30/post1059925/
+      - https://www.espn.com/soccer/match/_/gameId/401874977

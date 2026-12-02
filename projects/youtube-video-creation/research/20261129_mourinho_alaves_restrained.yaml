@@ -1,0 +1,145 @@
+# 取材メモ（2026年11月29日）レアル・マドリー 1-2 アラベス。連勝が10で止まり、今季の公式戦でホーム初黒星。前半の終わりに警告を受けたモウリーニョ監督を、ベンチのミリトンとリュディガーが止めた。試合後の監督「責任は私にある」（ニュースのショート。見せ方 Y＝監督の言葉から）
+# 取材: 2026-11-29（UTC 11/28 夜）。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各紙の RSS と Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（esp.1 summary event=401882789、2026-11-28 20:00 UTC、ベルナベウ）: レアル・マドリー 1-2 アラベス。
+#       22分 トニ・マルティネス（アラベス）／61分 アンヘル・ペレス（アラベス、マリアーノのアシスト）／69分 エムバペ（左足、ベリンガムのアシスト、CK の流れ）／
+#       74分 ベリンガムに警告／88分 ベリンガムに2枚目の警告で退場。ミリトンとリュディガーはベンチ入り（出場なし）。監督への警告は ESPN の記録に出ない（監督のカードは載らない）。
+#   ・マルカ 11/28「Militao y Rüdiger tuvieron que sujetar a Mourinho tras ver la amarilla」（全文）: 前半の最後、主審ソト・グラードがアルダ・ギュレルを叱った。モウリーニョはそれを第4審に訴え、
+#       次のプレーで主審が半分のピッチを歩いてきて警告。モウリーニョはすぐ第4審に詰め寄り、アシスタントとミリトン、リュディガーが駆け寄って止めた。2枚目の警告で後半をベンチの外で見ることにならないように。
+#       ハーフタイムにベルナベウは主審に大きなブーイング。
+#   ・ムンド・デポルティーボ 11/28（全文2本）: 「前半の追加タイムに入るころ、抗議で警告。そのあとも抗議が続き、スタッフが止め、ミリトンとリュディガーもベンチから出て座るよう促した」。
+#       「10連勝が止まった」。ベリンガムのPKは VAR の確認で取り消され、2枚目の警告（同紙は85分と書く）。
+#   ・クラブ公式の試合レポート（realmadrid.com、全文）: 88分、主審がベリンガムへのファウルでPKを指したが、VAR の進言で映像を確認して取り消し、2枚目の警告。84分にエスピの頭のシュートがポストに当たった。
+#   ・クラブ公式 11/25「Diez victorias consecutivas」（見出し）＝10連勝。
+#   ・マルカ 11/28「Mourinho: "A este árbitro le gusta demostrar su poder, que es un fenómeno"」（全文。試合後の会見。原文スペイン語）:
+#       "… pero al final sí he visto un poco de falta de frescura pero la responsabilidad es mía, las decisiones son mías, hemos perdido puntos que no podemos perder pero todo continúa y mañana volvemos al trabajo"
+#       "… este árbitro tiene algún... le gusta demostrar su poder, que es un fenómeno, no quiero decir que perdemos por el árbitro."
+#       記事の小見出しは「Primera derrota en el Bernabéu」（ベルナベウで初めての負け）。
+#   ・ESPN の日程（team 86、自分で数えた）: 9/20 アトレティコ戦（1-2）のあと、10/10 ビジャレアル戦から 11/24 PSV 戦まで公式戦10連勝。今季のホームの公式戦はこの試合まで全勝（親善試合を除く）。
+#       次は 12/2 レアル・ソシエダ戦（アウェー）。ベリンガムは出場停止（マルカ「Baja ante la Real」）。
+#   ・ESPN 順位表（11/29 取得）: 1位バルセロナ 13試合 勝ち点36、2位アトレティコ 14試合 34、3位レアル・マドリー 14試合 33。
+# 食い違い: ベリンガムの退場の分（ESPN 88分・クラブ公式 88分・ムンド・デポルティーボ 85分）→ ESPN の88分。
+# 本人の言葉: あり（上のスペイン語、マルカ）。Y。訳は語順をなぞらず日本語として通るように直した。「…」の所は補っていない。
+#   同じ会見: "Jude dice que es penalti después del partido y cuando un jugador dice que es penalti tengo que pensar que es penalti."（ベリンガム本人は試合後もPKだと言っている）
+# 【言わないこと】ベリンガムの倒れ方を「ダイブ」などと言わない（選手を小さく見せない。事実は「VAR の確認でPKが取り消され、反則を装ったとして2枚目の警告」と、監督の「本人はPKだと言っている」）／主審が「過去にエムバペ・ヴィニシウスを退場させた」という監督の話（主審個人への話が広がる）／
+#   ヴィニシウスへのブーイング・ギュレルの交代の不満（題から外れる）／ピッチの芝の状態。
+# 前の本との重なり: 20261014_mourinho_ref（審判の割り当ての話）／20261124_mourinho_vinicius_mvp（PSV 戦の前の会見）。→ 今回の初出はアラベス戦の警告・選手に止められた場面・試合後の「責任は私に」。
+# 写真（目で見た）: どれもクラブ公式（realmadrid.com）の写真。01＝モウリーニョ監督（アラベス戦、タッチライン際に立つ。試合レポートのギャラリー。1500x1979 なので横切りは本編の行に使わず、ショートの縦だけ）／
+#   02＝モウリーニョ監督（11/27 の前日会見。クラブ公式の会見記事の主写真）／03＝ベリンガム（背番号5）とエムバペ（アラベス戦、得点のあと。ギャラリー。ショートの縦だけ）／05＝モウリーニョ監督（10/31 の会見。クラブ公式の会見記事の主写真）。透かしは無い。
+#   外した: 11/23 の会見の写真（笑顔で、負けの回に合わない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [モウリーニョ監督, レアル・マドリー, アラベス, ミリトン, リュディガー, ベリンガム]
+
+short_style: Y
+short_hook_quote: 責任は私にある。決めたのは私だ。
+short_photos:
+  - assets/images/20261129_mourinho_alaves_restrained/01_v.jpg
+  - assets/images/20261129_mourinho_alaves_restrained/02_v.jpg
+  - assets/images/20261129_mourinho_alaves_restrained/03_v.jpg
+  - assets/images/20261129_mourinho_alaves_restrained/05_v.jpg
+short_question: レアル・マドリーは、この負けからすぐに立て直せると思いますか。
+short_telops: []
+
+theme:
+  id: mourinho_alaves_restrained
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  opening_image: assets/images/20261129_mourinho_alaves_restrained/02_w.jpg
+  title: モウリーニョ、警告のあと選手に止められる。連勝が止まった夜の言葉
+  hook: ""
+  question: アラベスに敗れて連勝が止まった夜、モウリーニョ監督に何があり、何を語ったのか
+  takeaway: 前半の終わりに警告を受けたモウリーニョ監督を、ベンチのミリトンとリュディガーが止めた。マドリーは1対2で負け、公式戦の連勝は10で止まり、今季ホームで初めての負け。監督は「責任は私にある」と話した
+
+thumbnail:
+  layout: face
+  line1: モウリーニョに警告
+  line2: 選手が止めに入った
+  tags: [モウリーニョ, レアル・マドリー]
+  photo: assets/images/20261129_mourinho_alaves_restrained/02_w.jpg
+  short_photo: assets/images/20261129_mourinho_alaves_restrained/01_v.jpg
+
+answer: 責任は私にある。落としてはいけない勝ち点を落とした。それでも明日からまた仕事だ
+watch: 12月2日、アウェーのレアル・ソシエダ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 警告を受けて止められたモウリーニョ監督が、試合後に語ったこと
+    tier: 報道
+    telop: モウリーニョ監督「責任は私にある。決めたのは私だ」
+    say:
+      - text: レアル・マドリーがアラベスに1対2で敗れ、公式戦の連勝が10で止まりました。
+        image: assets/images/20261129_mourinho_alaves_restrained/02_w.jpg
+      - text: 試合のあと、モウリーニョ監督はこう話しました。
+      - voice: モウリーニョ監督
+        text: 責任は私にある。決めたのは私だ。
+        emph: true
+      - voice: モウリーニョ監督
+        text: 落としてはいけない勝ち点を落とした。
+        cont: true
+      - voice: モウリーニョ監督
+        text: それでも、すべては続く。明日からまた仕事だ。
+        cont: true
+      - text: この試合、監督自身も熱くなりました。0対1とリードされた前半の終わりです。
+        image: assets/images/20261129_mourinho_alaves_restrained/05_w.jpg
+      - text: 主審がマドリーのギュレルを叱ると、監督はベンチ前の第4審判へ抗議。
+        image: assets/images/20261129_mourinho_alaves_restrained/06_w.jpg
+      - text: すると主審が歩み寄り、監督に警告を出しました。
+        emph: true
+      - text: 監督はさらに第4審判へ詰め寄ります。
+      - text: 止めに入ったのはスタッフと、ベンチにいたミリトンとリュディガーでした。
+      - text: もう1枚もらえば、後半はベンチにいられなくなる場面でした。
+      - text: 試合後、監督は主審についてもこう話しています。
+        image: assets/images/20261129_mourinho_alaves_restrained/02_w.jpg
+      - voice: モウリーニョ監督
+        text: この主審は、自分の力を見せるのが好きなようだ。
+      - voice: モウリーニョ監督
+        text: ただ、審判のせいで負けたと言うつもりはない。
+        cont: true
+    official: false
+    sources:
+      - https://www.marca.com/futbol/real-madrid/2026/11/28/mourinho-arbitro-le-gusta-demostrar-fenomeno.html
+      - https://www.marca.com/futbol/real-madrid/2026/11/28/militao-ruediger-tuvieron-sujetar-mourinho-ver-amarilla.html
+      - https://www.mundodeportivo.com/futbol/real-madrid/20261128/1004256802/mourinho-sujetado-asistentes-jugadores-real-madrid.html
+  - id: game
+    heading: アラベスに1対2。ベリンガムの退場まで
+    tier: 報道
+    telop: レアル・マドリー 1-2 アラベス。88分にベリンガム退場
+    say:
+      - text: 試合の流れを振り返ると、マドリーは22分と61分に失点。
+        card: {type: table, title: レアル・マドリー 1-2 アラベス（11月28日）, columns: [分, できごと], rows: [[22分, トニ・マルティネス（アラベス）], [61分, アンヘル・ペレス（アラベス）], [69分, エムバペ（マドリー）], [88分, ベリンガム 2枚目の警告で退場]], highlight_row: 2}
+      - text: 69分にエムバペが1点を返します。
+      - text: 88分、ベリンガムが倒れて、いったんはPKの判定。
+      - text: しかしビデオ判定でファウルではないとされ、PKは取り消しに。
+      - text: ベリンガムには、反則を受けたように見せたとして2枚目の警告が出ました。
+      - text: モウリーニョ監督は試合後、この場面にも触れました。
+      - voice: モウリーニョ監督
+        text: ベリンガム本人は試合のあとも、PKだったと言っている。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882789
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/cronicas/cronica-real-madrid-alaves-j14-liga-28-11-2026
+  - id: view
+    viewpoint: true
+    heading: 連勝が止まったマドリーは、いまどこにいるか
+    tier: 報道
+    telop: 公式戦の連勝は10で止まり、今季ホーム初黒星。3位に
+    say:
+      - text: 見立てです。モウリーニョ監督のマドリーの負けは、9月20日のアトレティコ戦以来。
+        card: {type: stats, title: アラベス戦のあとのレアル・マドリー, items: [[10, 連勝, ここで止まった（公式戦）], [1, 敗, 今季ホームの公式戦で初めて], [3, 位, 首位バルセロナと勝ち点3差]], focus: 0}
+      - text: 今季のホームの公式戦では、これが初めての負けです。
+      - text: 順位は3位。首位バルセロナとは勝ち点3差で、バルセロナは1試合少ない状態。
+      - text: 次は12月2日、アウェーのレアル・ソシエダ戦。退場したベリンガムは出られません。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882789
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://www.mundodeportivo.com/futbol/real-madrid/20261128/1004256810/madrid-pega-muro-alaves-pone-racha.html
+      - https://www.marca.com/futbol/real-madrid/2026/11/28/bernabeu-le-pita-capricho.html

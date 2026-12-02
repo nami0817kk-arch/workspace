@@ -1,0 +1,150 @@
+# 取材メモ（2026年11月28日）フェイエノールトが、11/29 のアヤックス戦の前に上田綺世のお別れの場を設けると発表（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-28。python requests（ブラウザUA）だけ（WebFetch は feyenoord.nl が 403）。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各サイトの一覧だけ）。
+# 題材の元: サッカーキング 2232250（11/27、全文）「29日に行われる『デ・クラシケル（アヤックス戦）』の試合前に、大規模な特別プログラム」、トラウナーと上田のお別れセレモニー、キックオフ15分前にピッチ上で実施予定。
+#   2025-26 はエールディヴィジ31試合25ゴールで得点王。2023年夏にサークル・ブルッヘから加入。
+# 一次: フェイエノールト公式 feyenoord.nl「Voorprogramma en afscheid Trauner & Ueda voor Klassieker」（11/27 08:30 UTC）。本文は JS で読めず、WebFetch は 403。
+#   → 公式を出典にした 1908.nl（11/27、全文）と FR-Fans.nl（11/27、「Bron: Feyenoord.nl」、全文）で中身を確かめた:
+#     「Kort voor de aftrap keren Trauner en Ueda terug op het veld van De Kuip」「Ueda speelde drie seizoenen voor de Rotterdammers en groeide in zijn laatste volledige seizoen uit tot clubtopscorer」
+#     「Het officiële afscheid van beide oud-Feyenoorders vindt rond 14:15 uur plaats」。キックオフは 29日 14:30（現地）。
+# ESPN scoreboard（ned.1 2026-11-29）: Ajax Amsterdam at Feyenoord Rotterdam 13:30 UTC（＝現地14:30、日本時間22:30）。→ お別れの場は日本時間22時15分ごろ。
+#   リールは前日 11/28 19:45 UTC に敵地ル・マン戦（fra.1 scoreboard）→ 言わない（題から離れる）。
+# 本人の言葉（2026-08-31、リール移籍のときにフェイエノールト公式サイトで。FR12「Ueda emotioneel na vertrek」の全文が "vertelt Ueda op de clubwebsite" として引用）:
+#   ''Het doet me veel om Feyenoord te verlaten na alle mooie momenten die ik hier met iedereen heb beleefd''
+#   ''Ik kan alleen maar mijn dankbaarheid uitspreken. Voor het geloof en vertrouwen dat de supporters en mensen bij de club altijd in mij hebben gehouden.''
+#   ''Ik ben blij dat ik daarin met de topscorerstitel bij Feyenoord kon eindigen en dat ik afgelopen zondag nog één keer kon voelen hoe het is om te scoren in De Kuip.''
+#   ''Het is onvergetelijk wat de jaren bij deze club me hebben gegeven.''
+#   ''Ik hoop dat we elkaar ooit weer tegenkomen en ik het liedje dat de supporters altijd voor me zongen nog een keer mag horen. Bedankt voor alles, het was prachtig.''
+#   → 台本の言葉はこのオランダ語を私が日本語にしたもの（「いつかまた会えて…もう一度聞けたら」は「いつかまた、…あの歌を聞けたら」と縮めた。意味は変えていない）（元は本人の言葉をクラブが出した文。日本語・英語の原文は見つからなかった）。8月の言葉なので「去るとき」と時点を言う。
+# 通算成績（フェイエノールト、公式戦）: 112試合43ゴール。出どころ:
+#   ・英語版 Wikipedia「Ayase Ueda」Career statistics（2026-11-25 時点の更新）: 2023-24 37試合5点／2024-25 31試合9点／2025-26 40試合26点（リーグ31試合25点）／2026-27 4試合3点 → 計112試合43点（リーグ82試合40点）。
+#   ・1908.nl（2026-09-01）「De Feyenoord-carrière van Ueda in 10 memorabele doelpunten」: 「waardoor hij op een totaal van 43 is geëindigd」→ 43点は2つの出どころで一致。最後の得点は 2026年8月の ADO デン・ハーグ戦（2-2）。
+#   ・Transfermarkt の公開ページは成績表が JS で読めなかった（取得は最小限の決まりなので深追いしない）。
+# 自分で数えたもの: 季ごとの公式戦の得点 5 → 9 → 26（Wikipedia の表から）。3季目は1季目の5倍を超える。
+# 前の本との重なり: 11/22 リールでの復帰／11/26 バイエルン戦の同点弾（2025年1月のフェイエノールトでのバイエルン戦の点にも触れた）。→ 今回はフェイエノールトとの別れだけ。バイエルン戦の話・ケガの話は入れない。過去回には触れない。
+# 【言わないこと】「行われた」（当日は11/29。いまは予定）／移籍金（記事で数字が割れている・題に要らない）／トラウナーの引退の理由。
+# 写真（目で見た）: 01＝フェイエノールトのウォームアップ姿（Commons「Go Ahead Eagles - Feyenoord - 53679351240 (Ayase Ueda).jpg」CC BY 2.0 Carlo Bruil Fotografie、2024年）、
+#   02・03＝日本代表（ゲキサカ 11/17 パラグアイ戦の写真ギャラリー 463418 の9・10枚目、背番号18、©Koki NAGAHAMA/GEKISAKA）。
+#   外した: サッカーキングの主写真（Getty）、FR12（ProShots の透かし）、1908.nl（ProShots）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [上田綺世, フェイエノールト, アヤックス, リール, トラウナー]
+
+short_style: Y
+short_hook_quote: いつかまた、サポーターがいつも歌ってくれたあの歌を聞けたら。
+short_photos:
+  - assets/images/20261128_ueda_feyenoord_farewell/01_v.jpg
+  - assets/images/20261128_ueda_feyenoord_farewell/02_v.jpg
+  - assets/images/20261128_ueda_feyenoord_farewell/03_v.jpg
+short_question: 上田綺世がデ・カイプに戻る日、サポーターはあの歌を歌うと思いますか。
+short_telops: []
+
+theme:
+  id: ueda_feyenoord_farewell
+  league: netherlands
+  league_name: エールディヴィジ
+  prefix: ""
+  title: 上田綺世に古巣がお別れの場。去るときに本人が願っていたこと
+  hook: ""
+  question: フェイエノールトは、上田綺世のためにどんな場を用意したのか
+  takeaway: フェイエノールトでの公式戦の得点は、1季目5点、2季目9点、3季目26点。3季で112試合43点を残した上田が、29日のアヤックス戦の前に、去るときに願ったデ・カイプのピッチへ戻る
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 古巣に戻る
+  line2: もう一度、あの歌を
+  tags: [上田綺世, フェイエノールト]
+  photo: assets/images/20261128_ueda_feyenoord_farewell/02_w.jpg
+  short_photo: assets/images/20261128_ueda_feyenoord_farewell/01_v.jpg
+
+answer: 29日のアヤックス戦の15分前、デ・カイプのピッチ。上田は8月に「あの歌をもう一度」と話していた
+watch: 11月29日 日本時間22時15分ごろ（アヤックス戦は22時30分キックオフ）
+sections:
+  - id: what
+    main: true
+    heading: フェイエノールトは、上田綺世のためにどんな場を用意したのか
+    tier: 報道
+    telop: フェイエノールト、29日のアヤックス戦の前に上田のお別れの場
+    say:
+      - text: この夏、オランダのフェイエノールトからフランスのリールへ移った上田綺世。
+        image: assets/images/20261128_ueda_feyenoord_farewell/01_w.jpg
+      - text: 古巣が見送る場を設けます。去るときの願いはこうでした。
+      - voice: 上田綺世
+        text: いつかまた、サポーターがいつも歌ってくれたあの歌を聞けたら。
+        image: assets/images/20261128_ueda_feyenoord_farewell/02_w.jpg
+        emph: true
+      - voice: 上田綺世
+        text: すべてに感謝します。素晴らしい時間でした。
+        cont: true
+      - text: あの歌とは、サポーターが上田のために歌ってきた応援歌のことです。
+      - text: 上田が戻るのは29日、本拠地のスタジアム、デ・カイプ。
+        image: assets/images/20261128_ueda_feyenoord_farewell/03_w.jpg
+      - text: 国内の宿敵、アヤックスとの試合のキックオフ15分前、上田はピッチに立つ予定。
+      - text: 一緒に送り出されるのは、元チームメートのトラウナー。
+        image: assets/images/20261128_ueda_feyenoord_farewell/01_w.jpg
+      - text: フェイエノールトで5シーズンを過ごし、8月に引退を発表しました。
+      - text: 日本時間では29日の22時15分ごろ。試合は22時30分に始まります。
+        image: assets/images/20261128_ueda_feyenoord_farewell/02_w.jpg
+      - text: 上田の願ったあの歌でサポーターが迎えるのか、29日の夜に分かります。
+        image: assets/images/20261128_ueda_feyenoord_farewell/01_w.jpg
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ned/20261127/2232250.html
+      - https://1908.nl/artikelen/feyenoord-pakt-uit-rondom-klassieker-en-neemt-afscheid-van-trauner-en-ueda
+      - https://www.fr-fans.nl/nieuws/80076/feyenoord-pakt-groots-uit-rondom-klassieker-uitgebreid-voorprogramma-en-officieel-afscheid-van-trauner-en-ueda
+      - https://www.fr12.nl/nieuws/ueda-emotioneel-na-vertrek-het-doet-me-veel-om-feyenoord-te-verlaten
+      - https://www.feyenoord.nl/nl/news/voorprogramma-en-afscheid-trauner-and-ueda-voor-klassieker-271126
+    quotes_from: [フェイエノールト公式サイト]
+  - id: words
+    heading: 去るとき、上田はフェイエノールトに何を伝えていたのか
+    tier: 報道
+    telop: 上田「得点王で終われてうれしい」
+    say:
+      - text: 8月、移籍が決まったときの上田の言葉です。
+        image: assets/images/20261128_ueda_feyenoord_farewell/01_w.jpg
+      - voice: 上田綺世
+        text: たくさんのいい時間を過ごしたクラブを、
+        image: assets/images/20261128_ueda_feyenoord_farewell/03_w.jpg
+      - voice: 上田綺世
+        text: 離れるのは、とてもつらいです。
+        cont: true
+      - voice: 上田綺世
+        text: いつも信じてくれたサポーターとクラブの人たちに、
+        image: assets/images/20261128_ueda_feyenoord_farewell/02_w.jpg
+      - voice: 上田綺世
+        text: 感謝しかありません。
+        cont: true
+      - voice: 上田綺世
+        text: 得点王で終われたこと、
+        image: assets/images/20261128_ueda_feyenoord_farewell/03_w.jpg
+      - voice: 上田綺世
+        text: 最後にもう一度デ・カイプで点を取れたことが、うれしいです。
+        cont: true
+    official: false
+    sources:
+      - https://www.fr12.nl/nieuws/ueda-emotioneel-na-vertrek-het-doet-me-veel-om-feyenoord-te-verlaten
+    quotes_from: [フェイエノールト公式サイト]
+  - id: view
+    viewpoint: true
+    heading: 上田はフェイエノールトの3季で、どう変わったのか
+    tier: 報道
+    telop: 公式戦の得点 5点→9点→26点。3季で112試合43点
+    say:
+      - text: 見立てです。上田がフェイエノールトの公式戦で決めた点は、
+        card: {type: table, title: 上田綺世 フェイエノールトでの公式戦, columns: [シーズン, 試合, 得点], rows: [[2023-24, 37, 5], [2024-25, 31, 9], [2025-26, 40, 26], [2026-27, 4, 3]], highlight_row: 0}
+      - text: 1シーズン目が5点、2シーズン目が9点。
+        card: {type: table, title: 上田綺世 フェイエノールトでの公式戦, columns: [シーズン, 試合, 得点], rows: [[2023-24, 37, 5], [2024-25, 31, 9], [2025-26, 40, 26], [2026-27, 4, 3]], highlight_row: 1}
+      - text: そして3シーズン目は26点。1シーズン目の5倍を超えました。
+        card: {type: table, title: 上田綺世 フェイエノールトでの公式戦, columns: [シーズン, 試合, 得点], rows: [[2023-24, 37, 5], [2024-25, 31, 9], [2025-26, 40, 26], [2026-27, 4, 3]], highlight_row: 2}
+        emph: true
+      - text: リーグでは25点で、得点王を取っています。
+      - text: 今季の4試合を足して、112試合で43点。29日、その上田がデ・カイプに戻ります。
+        image: assets/images/20261128_ueda_feyenoord_farewell/02_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://en.wikipedia.org/wiki/Ayase_Ueda
+      - https://1908.nl/artikelen/de-feyenoord-carriere-van-ueda-in-10-memorabele-doelpunten
+      - https://www.soccer-king.jp/news/world/ned/20261127/2232250.html

@@ -1,0 +1,156 @@
+# 取材メモ（2026年11月29日）プレミアの日本人対決、リーズ 3-0 コヴェントリー。田中碧に軍配、坂元達裕は先発。ファルケ監督が田中から手袋を取り上げた話（ニュースのショート。見せ方 Y＝監督の言葉から始める）
+# 取材: 2026-11-29。WebFetch と requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401879227、2026-11-28 15:00 UTC、エランド・ロード）:
+#   リーズ 3-0 コヴェントリー。40分 キャルバート＝ルーウィン（ロングスタッフのFKに頭）／45分 ロングスタッフ（アンパドゥのアシスト）／66分 ロングスタッフ（グズムンドソンのアシスト）。
+#   田中碧は先発、70分にシュタッハと交代。坂元達裕は先発、64分にトーマス＝アサンテと交代。
+#   ESPN の試合記事: 2点目のロングスタッフのシュートは坂元に当たってコースが変わった（"a big deflection off Tatsuhiro Sakamoto"）。→ 選手を小さく見せる言い方になるので台本では名前を出さない（「相手に当たって」とも言わない。2点目は得点者だけ）。
+#     "seal a third successive top-flight win for the first time in five years"／"Leeds had not won three successive top-flight games since they ended the 2020-21 campaign under Marcelo Bielsa"。
+#     田中のエリアの外からのシュートは相手に当たって外れた。
+#     （同じ記事にある、元リーズの選手の命日の拍手の場面は人の死の話なので使わない）
+# 分の食い違い: リーズ公式とサッカーキングは先制を「41分」、ESPN とゲキサカは「40分」→ ESPN に合わせて40分。坂元の交代はサッカーキング・ゲキサカ「63分（後半18分）」、ESPN とリーズ公式「64分」→ 64分。
+# リーズ公式の試合記事（leeds-united-make-it-three-on-the-bounce-with-comfortable-win-over-coventry-city）:
+#   "Ao Tanaka won the ball back in the centre circle, releasing Okafor" ／ 66分: "Gudmundsson collected possession out wide and played inside to Tanaka, exchanging a clever one-two before ... an audacious backheel into the path of Longstaff"
+# ゲキサカ 464163（11/29）: 前半18分に田中のボール奪取からオカフォーが前進。後半21分（66分）田中がダイレクトで左へ展開、グズムンドソンとのワンツーをダイレクトで通し、ヒールの折り返しをロングスタッフ。
+#   「2021年5月以来、5年半ぶりとなるプレミアリーグ3連勝」。田中と坂元は中盤で何度もマッチアップ。
+# 監督の言葉:
+#   ・ゲキサカ 464111（11/28、英ヨークシャー・ポスト 11/27 の記事を伝えたもの）: ファルケ監督は10月に手袋をはめて練習に来た田中に、GK鈴木彩艶の名前を出して手袋を取り上げた。
+#       「いいかい、君は鈴木でもGKでもない。もっとソフトにプレーしていいとは思わないでほしい。私たちはリーズ・ユナイテッドだ」
+#       同じ記事: チェルシー戦の大勝後、気の緩みを戒めた。残留の目安は勝ち点38。「誰にも大物気取りはさせない。スタッフも選手もだ」（試合前の会見）。
+#       → 台本の訳はゲキサカの日本語を元に、声に出して通るよう少しだけ整えた（意味は変えていない）。ヨークシャー・ポストは 403 で原文は読めなかった。
+#   ・リーズ公式「Daniel Farke addresses Elland Road Europe songs after dominant win over Coventry City」（試合後）:
+#       "We are on 20 points after 12 game days, which is fantastic but not enough to achieve our first goal of staying in the league."
+#       "We have to make sure we're not big time at all. That's the only chance to keep going."
+#   → 台本の言葉は、この英語を私が日本語にしたもの。
+#   田中・坂元本人の試合後の言葉は見つからなかった（リーズ公式のニュース一覧・ゲキサカ・サッカーキングを当たった）。
+# ESPN 順位表（11/29 取得）: リーズ 6位 勝ち点20（12試合 5勝5分2敗）。コヴェントリー 16位 勝ち点12。
+#   サッカーキングは試合前のコヴェントリーを「勝ち点15の15位」と書くが、ESPN は試合後で4勝0分8敗＝12 → 試合前も12。コヴェントリーの勝ち点は台本で言わない。
+# 自分で数えたもの: 残留の目安38 − 20 ＝ あと18。
+# 次: ESPN 日程 12月2日 19:30 UTC（日本時間3日 午前4時30分）敵地のマンチェスター・シティ戦。
+# 前の本との重なり: 11/28 tanaka_ao_leeds_2029（契約延長の発表と本人の言葉）／11/24 tanaka_leeds_2030（ファルケの「6か7」）／11/22 sakamoto_coventry_goal／11/27 sakamoto_best_eleven。
+#   → 契約の話は一切言わない（キャルバート＝ルーウィンの延長も言わない）。今回の初出は 試合・手袋の話・試合後のファルケの言葉・3連勝。
+# 本人の言葉: 田中・坂元は無し。ファルケ監督の言葉あり → Y。
+# 写真: 4枚（すべてリーズ公式の試合記事・監督の記事の写真。BR_Leeds_Utd_Coventry_281126 などクラブの撮影）。01＝田中碧（シュートの場面、右奥はコヴェントリーの選手）、02＝坂元達裕（左）とグズムンドソン、03・04＝ファルケ監督（試合後に拍手）。
+#   ゲキサカの2枚（田中と坂元の競り合い・田中の横顔）は画像の中に ©Getty Images があったので外した。キャルバート＝ルーウィンの写真は外した。
+#   _check_v.png・_check_w.png を目で見た: 本人、透かし無し。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [田中碧, 坂元達裕, リーズ, コヴェントリー, ファルケ監督, 鈴木彩艶, ロングスタッフ]
+
+short_style: Y
+short_hook_quote: いいかい、君は鈴木でもGKでもない。
+short_photos:
+  - assets/images/20261129_tanaka_sakamoto_leeds_derby/04_v.jpg
+  - assets/images/20261129_tanaka_sakamoto_leeds_derby/01_v.jpg
+  - assets/images/20261129_tanaka_sakamoto_leeds_derby/02_v.jpg
+  - assets/images/20261129_tanaka_sakamoto_leeds_derby/03_v.jpg
+short_question: リーズは、次のマンチェスター・シティ戦で4連勝できると思いますか。
+short_telops: []
+
+theme:
+  id: tanaka_sakamoto_leeds_derby
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 田中碧と坂元達裕の日本人対決はリーズに軍配。監督が田中に求めてきたこと
+  hook: ""
+  question: 日本人対決を制したリーズのファルケ監督は、田中碧に何を求めてきたのか
+  takeaway: 3対0でリーズが3連勝。2021年5月以来のことだ。監督は勝ち点20を「素晴らしいが、残留にはまだ足りない」と言い、目安の38まではあと18
+
+thumbnail:
+  layout: versus
+  line1: 田中碧と坂元達裕
+  line2: 監督が手袋を取り上げた
+  photos: [assets/images/20261129_tanaka_sakamoto_leeds_derby/01.jpg, assets/images/20261129_tanaka_sakamoto_leeds_derby/02.jpg]
+  names: [田中碧, 坂元達裕]
+  tags: [田中碧, 坂元達裕, リーズ]
+  short_photo: assets/images/20261129_tanaka_sakamoto_leeds_derby/04_v.jpg
+
+answer: 手を抜かない強さ。「君は鈴木でもGKでもない」と手袋を取り上げ、試合では田中がボールを奪い、3点目の起点になった
+watch: 日本時間12月3日午前4時30分、敵地のマンチェスター・シティ戦
+
+sections:
+  - id: what
+    main: true
+    heading: ファルケ監督は、田中碧に何を求めてきたのか
+    tier: 報道
+    telop: ファルケ監督「君は鈴木でもGKでもない」
+    say:
+      - text: 日本人対決を制したリーズの監督は10月、田中碧から手袋を取り上げていました。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/04_w.jpg
+      - voice: ファルケ監督
+        text: いいかい、君は鈴木でもGKでもない。
+        emph: true
+      - voice: ファルケ監督
+        text: ソフトにプレーしていいとは、思わないでほしい。
+        cont: true
+      - voice: ファルケ監督
+        text: 私たちは、リーズ・ユナイテッドだ。
+        cont: true
+      - text: 鈴木とは、日本代表のゴールキーパー、鈴木彩艶のことです。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/03_w.jpg
+      - text: 手袋をはめて練習に来た田中に、かけた言葉でした。
+      - text: その田中が先発した28日、リーズは坂元達裕のコヴェントリーに3対0で勝利。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/02_w.jpg
+      - text: 田中は前半18分、中盤で激しくボールを奪い、攻撃につなげました。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/01_w.jpg
+      - text: 66分には、田中が味方と短いパスを交わし、ロングスタッフの3点目の起点に。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/02_w.jpg
+        card: {type: table, title: リーズ 3-0 コヴェントリー, columns: [分, 得点], rows: [[40分, キャルバート＝ルーウィン], [45分, ロングスタッフ], [66分, ロングスタッフ]], highlight_row: 2}
+      - text: 田中は70分までプレー。坂元も先発し、64分に退きました。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/01_w.jpg
+        card: none
+    official: false
+    quotes_from: [ゲキサカ]
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464111-464111-fl
+      - https://web.gekisaka.jp/news/world/detail/?464163-464163-fl
+      - https://www.leedsunited.com/en/news/leeds-united-make-it-three-on-the-bounce-with-comfortable-win-over-coventry-city
+      - https://www.espn.com/soccer/match/_/gameId/401879227
+      - https://www.soccer-king.jp/news/world/eng/20261129/2232708.html
+  - id: farke
+    heading: 3連勝のあと、ファルケ監督は何を話したのか
+    tier: 確定
+    telop: ファルケ監督「大物気取りには、絶対にならない」
+    say:
+      - text: 田中碧を中盤で先発させたファルケ監督は、試合のあとこう話しています。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/03_w.jpg
+      - voice: ファルケ監督
+        text: 12試合で勝ち点20。素晴らしい数字です。
+      - voice: ファルケ監督
+        text: でも、最初の目標の残留には、まだ足りません。
+        cont: true
+      - voice: ファルケ監督
+        text: 大物気取りには、絶対にならないこと。
+        cont: true
+      - voice: ファルケ監督
+        text: それが、前へ進み続ける唯一の道です。
+        cont: true
+    official: true
+    quotes_from: [リーズ公式]
+    sources:
+      - https://www.leedsunited.com/en/news/daniel-farke-addresses-elland-road-europe-songs-after-dominant-win-over-coventry-city
+  - id: view
+    viewpoint: true
+    heading: 3連勝のリーズは、残留の目安まであと何点なのか
+    tier: 報道
+    telop: リーズ 3連勝は2021年5月以来。残留の目安まで、あと18
+    say:
+      - text: 見立てです。リーズのプレミアリーグでの3連勝は、2021年5月以来です。
+        image: assets/images/20261129_tanaka_sakamoto_leeds_derby/01_w.jpg
+        emph: true
+      - text: 2024年夏に田中碧が加わってから、プレミアリーグでは初めての3連勝。
+      - text: 順位は6位。ただ、監督が残留の目安にしている勝ち点は38です。
+        card: {type: calc, title: リーズ 残留の目安まで, terms: [[38, 目安の勝ち点], [20, いまの勝ち点], [18, あと]], ops: [−, ＝]}
+      - text: いまの20から数えると、あと18。
+      - text: 次は日本時間12月3日の午前4時30分。敵地でマンチェスター・シティと戦います。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/report/_/gameId/401879227
+      - https://web.gekisaka.jp/news/world/detail/?464163-464163-fl
+      - https://web.gekisaka.jp/news/world/detail/?464111-464111-fl
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/357/schedule?fixture=true

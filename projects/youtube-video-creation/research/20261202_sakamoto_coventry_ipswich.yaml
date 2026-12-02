@@ -1,0 +1,140 @@
+# 取材メモ（2026年12月2日）坂元達裕が相手2人の間に通したパスから、コベントリーが先制。昇格組どうしの一戦でイプスウィッチに2-0（ニュースのショート。見せ方 X＝坂元本人の試合後の言葉は見つからなかった）
+# 取材: 2026-12-02。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社の一覧だけ）。
+# 題材の元: フットボールチャンネル post1060335（12/2 06:53、全文）「コベントリーMF坂元達裕、絶妙パスで先制点の起点となる活躍！前田大然所属のイプスウィッチを撃破で暫定14位に浮上」。
+# 【題の前提の直し】依頼の題は「日本人対決はコベントリーに軍配…イプスウィッチの鈴木彩艶・前田大然は敗戦（チャンピオンシップ）」だったが、
+#   ・試合はプレミアリーグ第13節（ESPN eng.1。チャンピオンシップではない。両チームとも今季の昇格組）
+#   ・鈴木彩艶はアストン・ヴィラの選手（scripts/20261129_suzuki_zion_ipswich_draw はヴィラ対イプスウィッチ）。この試合のメンバーにいない
+#   ・前田大然はベンチ入りしたが出場なし（流れの点検で「話が飛ぶ」と出たので、台本からは外した）（ESPN のメンバー表・フットボールチャンネル・CoventryLive の控え一覧が一致）
+#   → 日本人どうしがピッチで対決した試合ではない。題は「坂元のパスから先制点」に直した。前田は台本に入れない。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401879221、2026-12-01 20:00 UTC、コベントリーのホーム）: コベントリー 2-0 イプスウィッチ。
+#   42分 トーマス＝アサンテ（右足、エリアの右から左下隅。VAR の確認のうえ得点）／88分 トーマス＝アサンテ（左足、エリア中央から左上。アシスト ルドニ）。
+#   坂元: 先発・交代なし（フル出場）。前田: 控え・出場なし。イプスウィッチの GK はウォルトン。
+# フットボールチャンネル（同上）: 39分 坂元のクロスからトーマス＝アサンテのヘディング → GK ウォルトンが阻む。
+#   42分「右サイドでボールを持った坂元は、相手DF2人の間を縫う絶妙なパスをMFジャック・ルドニに送る。ルドニに対して相手MFエセキエル・パラシオスがスライディングタックルを仕掛けると、そのボールがトーマス＝アサンテのもとへ」→ 先制。
+#   トーマス＝アサンテのプレミア初ゴール。坂元は先発フル出場。コベントリー 5勝8敗 勝ち点15 で16位から暫定14位、イプスウィッチ 3勝3分7敗 勝ち点12 で暫定16位。
+# CoventryLive（coventry-city-player-ratings-ipswich-34996032、12/1 22:02、全文）: 昇格組どうしの一戦。ホームで3連勝。
+#   39分（"16 minutes later" の23分の後）坂元が右で少し間合いを作り、奥へクロス → トーマス＝アサンテのヘディングがポストの根元へ、ウォルトンが押さえた。
+#   42分「Rudoni scampered infield and was met by Exequiel Palacios. The ball ricocheted into the box behind Issa Diop」→ トーマス＝アサンテが右から逆の隅へ。
+#   "Rudoni should have made the game safe just before the hour when Sakamoto won a turnover in the Ipswich area and pulled back for his team-mate to find Walton's leg"
+#   採点: 坂元 7.5 "Wasn't the star of the show but still had his moments. Part of an excellent Sky Blues press that never let Ipswich settle."（最高はトーマス＝アサンテ 8.5、次がグライムズ 8、7.5 は坂元・ファン・エバイク・トーマス・ピノック・トルプ・ルドニの6人）
+#   → 「主役ではなかった」は選手を小さく見せる言い方になるので使わない。「相手を落ち着かせなかったプレスの一員」と「7.5」だけ使う。
+# ESPN 順位表（12/2 取得）: コベントリー 14位 勝ち点15（5勝0分8敗、13試合）、イプスウィッチ 16位 勝ち点12。
+# ESPN scoreboard 2026-12-05: Coventry City at Manchester United（12/5 15:00 UTC、敵地）。
+# 食い違い（気をつけた点）:
+#   ・先制点での坂元の関わり: フットボールチャンネルは「坂元のパス→ルドニ」と書き、CoventryLive は坂元の名を出さずルドニが中へ運んだところからと書く。ESPN にアシストの記録は無い。
+#     → 「アシスト」とは言わない。「坂元のパスが起点」「ルドニへ」「こぼれ球がトーマス・アサンテの前へ」まで。
+#   ・39分のヘディング: フットボールチャンネル「GKに阻まれる」、CoventryLive「ポストの根元へ、GKが押さえた」。→「GKに止められた」だけ言う。
+#   ・60分前後の場面: CoventryLive だけ（"just before the hour"）。→「後半15分になる少し前」と言う。
+# 本人の言葉: 無し（CoventryLive の坂元・ランパード監督の記事一覧、BBC のコベントリーの RSS、日本語の記事見出しを当たった。試合後の坂元の言葉はまだ出ていない）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 前の本との重なり: scripts/20261122_sakamoto_coventry_goal（パレス戦のゴール）／20261127_sakamoto_best_eleven（シアラーの週間ベスト11）／20261129_suzuki_zion_ipswich_draw（ヴィラ戦）。
+#   → 今回の初出はイプスウィッチ戦の先制点の起点・39分と60分前の場面・14位への浮上。ゴール・ベスト11・左足の話は繰り返さない。
+# 【言わないこと】日本人対決・前田（前田は出ていない・鈴木はいない）／アシスト／「主役ではなかった」／媒体の名前（「地元の採点」と言う）。
+# 写真（目で見た）: photopool が拾った3枚は使えなかった（ゲキサカのプレミアの写真ニュース 463743・464318 はページの写真表記が Getty Images、
+#   464318 の主写真はリーズの田中碧＝別人、CoventryLive の主写真は Carl Recine/Getty Images）→ 全部消した。
+#   代わりにゲキサカ自社撮影（©Koki NAGAHAMA/GEKISAKA）の 11月の日本代表・ブラジル戦の写真ニュース 463289 から、11/27 の本で使っていない4枚を pressphoto で取り込んだ
+#   （01＝15枚目 こぶしを握る坂元、02＝14枚目 笑顔、03＝8枚目 ボールを持つ坂元、04＝6枚目 主審の横の坂元。04_v は facecrop --center 0.555 で坂元に寄せた）。
+#   どれも日本代表のユニフォーム＝この試合の写真ではない。台本で「この試合の写真」とは言わない。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [坂元達裕, コベントリー, イプスウィッチ, トーマス・アサンテ, ルドニ, マンチェスター・ユナイテッド]
+
+short_style: X
+short_hook_word: 2人の間を通した一本
+short_photos:
+  - assets/images/20261202_sakamoto_coventry_ipswich/01_v.jpg
+  - assets/images/20261202_sakamoto_coventry_ipswich/03_v.jpg
+  - assets/images/20261202_sakamoto_coventry_ipswich/02_v.jpg
+  - assets/images/20261202_sakamoto_coventry_ipswich/04_v.jpg
+short_question: 坂元達裕のコベントリーは、12月5日のマンチェスター・ユナイテッド戦で勝ち点を取れると思いますか。
+short_telops: []
+
+theme:
+  id: sakamoto_coventry_ipswich
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 坂元達裕、42分に右から送った一本。昇格組の直接対決で起きたこと
+  hook: ""
+  question: 坂元達裕は、イプスウィッチ戦の先制点にどう関わったのか
+  takeaway: 39分のクロス、42分の先制点につながるパス、後半15分前のボール奪取。坂元はフル出場で3度チャンスに関わり、コベントリーは昇格組どうしの一戦に勝って14位に上がった
+
+thumbnail:
+  layout: face
+  line1: 坂元達裕 フル出場
+  line2: 2人の間を通して先制点の起点
+  tags: [坂元達裕, コベントリー]
+  photo: assets/images/20261202_sakamoto_coventry_ipswich/01_w.jpg
+  short_photo: assets/images/20261202_sakamoto_coventry_ipswich/01_v.jpg
+
+answer: 右サイドから相手2人の間にパスを通し、そのこぼれ球をトーマス・アサンテが決めた
+watch: 12月5日のマンチェスター・ユナイテッド戦（アウェー）
+
+sections:
+  - id: what
+    main: true
+    heading: 坂元達裕のパスから、コベントリーの先制点はどう生まれたのか
+    tier: 報道
+    telop: コベントリー 2-0 イプスウィッチ。先制点は坂元のパスから
+    say:
+      - text: プレミアリーグで、坂元達裕のパスを起点にコベントリーが先制。
+      - text: 勝ち点で並ぶ、同じ今季昇格のイプスウィッチに2対0で勝ちました。
+      - text: まず39分、坂元が右サイドから深いクロスを上げます。
+        image: assets/images/20261202_sakamoto_coventry_ipswich/02_w.jpg
+        card: {type: table, title: コベントリー 2-0 イプスウィッチ, columns: [分, できごと], rows: [[39分, 坂元のクロスから頭で狙う], [42分, 坂元のパスから先制], [後半15分前, 坂元が奪って折り返す], [88分, 2点目]], highlight_row: 0}
+      - text: トーマス・アサンテが頭で合わせましたが、GKに止められました。
+      - text: そして42分、右サイドでボールを持った坂元。
+        image: assets/images/20261202_sakamoto_coventry_ipswich/03_w.jpg
+        card: {type: table, title: コベントリー 2-0 イプスウィッチ, columns: [分, できごと], rows: [[39分, 坂元のクロスから頭で狙う], [42分, 坂元のパスから先制], [後半15分前, 坂元が奪って折り返す], [88分, 2点目]], highlight_row: 1}
+      - text: 相手の守備の2人のあいだを通すパスを、味方のルドニへ送ります。
+        emph: true
+      - text: 相手がルドニにスライディング。こぼれたボールが、トーマス・アサンテの前へ。
+      - text: トーマス・アサンテが、ペナルティエリアの右からゴール左下へ低く決めました。
+      - text: 後半15分になる少し前、坂元が相手のペナルティエリアでボールを奪います。
+        image: assets/images/20261202_sakamoto_coventry_ipswich/04_w.jpg
+        card: {type: table, title: コベントリー 2-0 イプスウィッチ, columns: [分, できごと], rows: [[39分, 坂元のクロスから頭で狙う], [42分, 坂元のパスから先制], [後半15分前, 坂元が奪って折り返す], [88分, 2点目]], highlight_row: 2}
+      - text: ルドニへ折り返しましたが、シュートはGKの足に阻まれました。
+      - text: 88分にトーマス・アサンテが2点目。坂元はフル出場で、3度の好機に絡みました。
+        image: assets/images/20261202_sakamoto_coventry_ipswich/01_w.jpg
+        emph: true
+        card: {type: table, title: コベントリー 2-0 イプスウィッチ, columns: [分, できごと], rows: [[39分, 坂元のクロスから頭で狙う], [42分, 坂元のパスから先制], [後半15分前, 坂元が奪って折り返す], [88分, 2点目]], highlight_row: 3}
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/12/02/post1060335/
+      - https://www.coventrytelegraph.net/sport/football/match-reports/coventry-city-player-ratings-ipswich-34996032
+      - https://www.espn.com/soccer/match/_/gameId/401879221
+      - https://web.gekisaka.jp/news/world/detail/?464402-464402-fl
+  - id: table
+    heading: 昇格組どうしの一戦の勝利で、コベントリーの順位はどう変わったのか
+    tier: 報道
+    telop: コベントリーは14位に浮上。ホームで3連勝
+    say:
+      - text: 坂元のコベントリーは勝ち点15で、16位から14位に上がりました。
+        card: none
+      - text: ホームでは、これで3連勝です。
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/12/02/post1060335/
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.coventrytelegraph.net/sport/football/match-reports/coventry-city-player-ratings-ipswich-34996032
+  - id: view
+    viewpoint: true
+    heading: 坂元のこの試合は、地元でどう評価されたのか
+    tier: 報道
+    telop: 地元の採点は7.5。チームで3番目の評価
+    say:
+      - text: 見立てです。坂元の持ち味は、右サイドからの配球と、前からの守りでした。
+        card: {type: stats, title: 坂元達裕 イプスウィッチ戦, items: [[90, 分 フル出場, ""], [3, 度 チャンスに関与, "39分・42分・後半15分前"], [7.5, 地元の採点, "10点満点"]], focus: 1}
+      - text: 地元の採点は7.5。ほかの5人と並んで、チームで3番目の評価です。
+      - text: 最高は、2点を決めたトーマス・アサンテの8.5でした。
+        emph: true
+        card: none
+      - text: 地元の寸評には、相手を落ち着かせなかったプレスの一員、とあります。
+      - text: プレスは、前から寄せてボールを奪いにいく守りのことです。
+      - text: コベントリーの次の試合は12月5日、敵地でのマンチェスター・ユナイテッド戦です。
+    official: false
+    sources:
+      - https://www.coventrytelegraph.net/sport/football/match-reports/coventry-city-player-ratings-ipswich-34996032
+      - https://www.espn.com/soccer/match/_/gameId/401879221

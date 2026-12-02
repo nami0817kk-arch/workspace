@@ -1,0 +1,164 @@
+# 取材メモ（2026年12月2日）フレンキー・デ・ヨングが左ふくらはぎのけがで再び離脱。復帰から5週間。フリック監督の言葉（ニュースのショート。見せ方 Y＝監督の言葉から始める）
+# 取材: 2026-12-02。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: サッカーキング 2026-12-01「F・デ・ヨングが負傷で再離脱へ…年内復帰絶望的でアトレティコ戦やCLマンC戦など欠場か」（全文）、同 11-30「…ヒラメ筋負傷、アトレティコ戦欠場へ？」（見出し）、
+#   ESPN 2026-12-01「Frenkie de Jong injury a 'bitter pill to swallow' for Barcelona - Hansi Flick」（Sam Marsden）。
+# 【けがの部位は誰の言葉か（確度を分けた）】
+#   ・FCバルセロナ公式の医療発表（2026-12-01、news/4617215。スペイン語版・英語版とも requests で本文を読んだ）:
+#       ES: „El jugador del primer equipo Frenkie De Jong tiene una lesión en el gemelo interno de la pierna izquierda. Si evolución marcará el tiempo de recuperación.“
+#       EN: "The first team player Frenkie de Jong has a left calf injury. His progress will determine his recovery time."
+#     → 確定はここまで。「左脚のふくらはぎ（腓腹筋の内側）のけが」「回復の期間は経過しだい」。**期間はクラブは出していない**。
+#   ・「ヒラメ筋」は報道（AS 英語版 11/30: カタルーニャのテレビ TV3 の報道として "a tear in the soleus muscle in his left calf"、サッカーキング・日刊スポーツも同じ）。
+#     クラブの発表は「gemelo interno（ふくらはぎの内側の筋肉）」で、ヒラメ筋ではない。→ 病名を狭めない決まりにより、台本は「左足のふくらはぎのけが」とだけ言う。「ヒラメ筋」「断裂」は使わない。
+#   ・試合の直後のフリック監督（Mundo Deportivo 11/30、スペイン語で）: "Creo que Frenkie está lesionado. Veremos mañana" "Estaba en un buen momento y sí parece que hay lesión en el gemelo."
+#     サッカーキングはこの場面を「ヒラメ筋を痛めたようだ」と訳しているが、MD の原文は gemelo → 食い違うので、試合直後の言葉は台本に使わない。
+# 【期間は誰の言葉か】
+#   ・クラブ: 期間なし（上）。
+#   ・ESPN 12/1（関係者の話として）: "unlikely to play again until January"。AS 英語版 11/30: "out until the New Year"。サッカーキング 12/1: 『マルカ』『アス』などが「年内の残り試合を欠場する見通し」、報道では5〜6週間。
+#     → 台本では「年内は戻れない見込みと報じられています。クラブは期間を出していません」と分けて言う（tier: 報道）。
+# 【フリック監督の言葉】12/1（火）、アトレティコ戦の前日の会見。ESPN（英語）と ESPN Deportes（スペイン語、id 17586410）が同じ中身。どちらが原語かは記事に書いていない。
+#   EN（ESPN）: "Frenkie's injury is a bitter pill to swallow." "He came back [from injury] and was in a good moment, but it's football."
+#               "I cannot say how long he will be out. It's not next week, maybe longer."
+#   ES（ESPN Deportes）: "La lesión de Frenkie es un trago amargo" "Había vuelto [de una lesión] y estaba en un buen momento, pero así es el fútbol."
+#               "Tenemos que aceptarlo y gestionarlo bien". "Tendremos que ver semana a semana cómo evoluciona." "No puedo decir cuánto tiempo estará de baja." "No será la semana que viene, quizá más tiempo".
+#   → 台本の言葉は、この英語・スペイン語を私が日本語にしたもの。語順はなぞらず日本語として通るようにした（「苦い薬」は日本語の言い回しにならないので「受け入れるのがつらい」にした）。
+#   ESPN: アトレティコ戦・セルタ戦・マンチェスター・シティ戦は欠場が確実（Flick said De Jong's absence is definite）。
+# 【ESPN の試合データ】
+#   ・esp.1 event=401882794（2026-11-29 15:15 UTC、リアソール）デポルティーボ 1-5 バルセロナ。デ・ヨングは先発、65分に "Andreas Christensen replaces Frenkie de Jong because of an injury"。
+#     AS の地の文「後半の早い時間にふくらはぎに鋭い痛み」とも合う。サッカーキングも「65分に途中交代」。
+#   ・復帰後の出場（ESPN team 83 の日程と各試合の summary で自分で数えた）:
+#       10/25 クラシコ 1-2 74分から出場（ここが復帰）／10/31 アラベス 6-1 先発・82分まで／11/3 ヴィラ 3-0（CL）70分から／11/8 アトレティコ 2-1 45分から／
+#       11/22 ビジャレアル 3-2 先発・フル／11/25 サバー 4-1（CL）先発・64分まで／11/29 デポルティーボ 5-1 先発・65分（けが）。→ 7試合、うち先発4、直近3試合は続けて先発。
+#     10/25 → 11/29 は35日（5週間）。
+#   ・この先の日程（ESPN）: 12/2 アトレティコ（H）・12/5 セルタ（H）・12/8 マンチェスター・シティ（CL、H）・12/12 マラガ（A）・12/19 レアル・ソシエダ（H）。2027年の最初は 1/3 エスパニョール（A）。
+#     国王杯のラウンド32もある（AS・サッカーキング。日付は ESPN に無いので言わない）→ 台本は「年内のリーグ戦4試合と、マンチェスター・シティ戦」と言う。
+# 【前のけが（背景）】RTVE 2026-07-23: クラブが右ひざの内側側副靱帯の断裂を確認（W杯中に負ったけが）。手術は無し。→ 「夏に右ひざを痛めて、10月に戻ったばかり」とだけ言う。
+# 前の本との重なり: scripts/20261130_raphinha_hattrick_barca（同じデポルティーボ戦。ラフィーニャの3点・6連勝・首位の差）→ 試合の中身（得点・スコアの経過）は1字も入れない。「5対1」も言わない。
+#   scripts/20261202_yamal_laliga_mvp_2nd（同日、ヤマルの表彰）→ 重ならない。10/16 の練習復帰の回 → 過去回には触れない。
+# 【言わないこと】ヒラメ筋・断裂／5〜6週間という数（報道どうしで割れる）／国王杯の相手と日付／年齢の話／試合直後の監督の言葉（部位の訳が食い違う）／アルバレスの話。
+# 写真（目で見た。どれもクラブ公式 fcbarcelona.com、透かしなし）: 02＝医療発表の主写真（デポルティーボ戦、背番号21のデ・ヨング）／
+#   c_flick＝デポルティーボ戦ギャラリー 4616256 の _MGA0662（ベンチ前のフリック監督）／pair＝フリック（左）とデ・ヨング（右）を pairphoto で並べた1枚。
+#   外した: ESPN の主写真2枚（キャプション "Jose Manuel Alvarez Rey/Getty Images"、もう1枚はペドリ）、AS の練習写真（顔が切れる）、RTVE の代表の写真（ANP＝通信社）、
+#   Commons の2021年の写真（303x430 と小さい）。ビジャレアル戦・サバー戦のギャラリーに本人と言い切れる写真は無かった。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: world
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [フレンキー・デ・ヨング, バルセロナ, フリック監督, アトレティコ, マンチェスター・シティ]
+
+short_style: Y
+short_hook_quote: フレンキーのけがは、受け入れるのがつらい。
+short_photos:
+  - assets/images/20261202_dejong_injury_barca/02_v.jpg
+  - assets/images/20261202_dejong_injury_barca/pair/01_v.jpg
+  - assets/images/20261202_dejong_injury_barca/c_flick/01_v.jpg
+short_question: デ・ヨングは、年明けの試合に戻ってこられると思いますか。
+short_telops: []
+
+theme:
+  id: dejong_injury_barca
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: フレンキー・デ・ヨング、復帰から5週間でまた離脱。年内の試合に戻れるか
+  hook: ""
+  question: デ・ヨングのけがは、どれくらい長引くと伝えられているのか
+  takeaway: 右ひざのけがから戻って7試合、直近3試合は続けて先発していた矢先の離脱。クラブは期間を出していないが、年内は戻れない見込みと報じられ、マンチェスター・シティ戦を含む5試合を欠くことになりそう
+
+thumbnail:
+  layout: face
+  line1: デ・ヨング また離脱
+  line2: 監督「来週ではない」
+  tags: [フレンキー・デ・ヨング, バルセロナ]
+  photo: assets/images/20261202_dejong_injury_barca/02_w.jpg
+  short_photo: assets/images/20261202_dejong_injury_barca/02_v.jpg
+
+answer: クラブは期間を出していない。監督は「来週ではない、もっと長いかもしれない」。年内は戻れない見込みと報じられた
+watch: 12月2日のアトレティコ戦から、中盤をどう組むか
+
+sections:
+  - id: what
+    main: true
+    heading: デ・ヨングの離脱は、どれくらい長引くと伝えられているのか
+    tier: 報道
+    telop: フリック監督「受け入れるのがつらい」
+    say:
+      - text: バルサのフレンキー・デ・ヨングが、けがでまた離脱。
+        image: assets/images/20261202_dejong_injury_barca/02_w.jpg
+      - text: フリック監督は、こう話しました。
+      - voice: フリック監督
+        text: フレンキーのけがは、受け入れるのがつらい。
+        emph: true
+        image: assets/images/20261202_dejong_injury_barca/c_flick/01_w.jpg
+      - voice: フリック監督
+        text: けがから戻って、いい状態だったんです。
+        cont: true
+      - voice: フリック監督
+        text: でも、これがサッカーです。
+        cont: true
+      - text: けがをしたのは、11月29日のデポルティーボ戦。先発して、65分に交代しました。
+        image: assets/images/20261202_dejong_injury_barca/02_w.jpg
+      - text: クラブの発表は、左足のふくらはぎのけが。
+        image: assets/images/20261202_dejong_injury_barca/02b_w.jpg
+      - text: 回復までの期間は、経過しだいとだけ書かれています。
+      - text: どれくらい離れるのか。監督の答えはこうでした。
+        image: assets/images/20261202_dejong_injury_barca/c_flick/01_w.jpg
+      - voice: フリック監督
+        text: どれくらいかかるかは、言えません。
+        image: assets/images/20261202_dejong_injury_barca/c_flick/01_w.jpg
+      - voice: フリック監督
+        text: 来週ではない。もっと長いかもしれません。
+        cont: true
+        emph: true
+      - text: 報道では、年内は戻れない見込みです。
+        image: assets/images/20261202_dejong_injury_barca/02_w.jpg
+      - text: アトレティコ戦の欠場は決まっています。
+        image: assets/images/20261202_dejong_injury_barca/02b_w.jpg
+      - text: チャンピオンズリーグのマンチェスター・シティ戦もです。
+        image: assets/images/20261202_dejong_injury_barca/02b_w.jpg
+    official: false
+    quotes_from: [ESPN, ESPN Deportes]
+    sources:
+      - https://www.fcbarcelona.com/es/futbol/primer-equipo/noticias/4617215/comunicado-medico-de-frenkie-de-jong
+      - https://www.fcbarcelona.com/en/football/first-team/news/4617215/frenkie-de-jong-injury-news
+      - https://www.espn.com/soccer/story/_/id/50653722/frenkie-de-jong-injury-barcelona-team-news
+      - https://espndeportes.espn.com/futbol/espana/nota/_/id/17586410/barcelona-flick-lesion-de-jong-regreso-rodri-atletico
+      - https://en.as.com/soccer/barcelona-dealt-major-injury-blow-frenkie-de-jong-out-until-the-new-year-f202611-n/
+      - https://www.soccer-king.jp/news/world/esp/20261201/2233514.html
+      - https://www.espn.com/soccer/match/_/gameId/401882794
+  - id: comeback
+    heading: 右ひざのけがから戻って、何試合でまた離れたのか
+    tier: 報道
+    telop: 復帰から7試合、35日でまた離脱
+    say:
+      - text: デ・ヨングは夏に右ひざを痛めました。
+      - text: 戻ったのは10月25日、レアル・マドリードとのクラシコです。
+        card: {type: timeline, title: デ・ヨング 復帰からの7試合, rows: [[10月25日, クラシコ 74分から出場], [10月31日〜11月8日, 3試合（先発1・途中2）], [11月22日, ビジャレアル戦 先発フル出場], [11月25日, サバー戦 先発], [11月29日, デポルティーボ戦 先発 65分で交代]], highlight_row: 0}
+      - text: 先発と途中出場を交えて、11月22日のビジャレアル戦ではフル出場。
+        card: {type: timeline, title: デ・ヨング 復帰からの7試合, rows: [[10月25日, クラシコ 74分から出場], [10月31日〜11月8日, 3試合（先発1・途中2）], [11月22日, ビジャレアル戦 先発フル出場], [11月25日, サバー戦 先発], [11月29日, デポルティーボ戦 先発 65分で交代]], highlight_row: 2}
+      - text: そこから3試合続けて先発した、その3試合目でのけがでした。
+        card: {type: timeline, title: デ・ヨング 復帰からの7試合, rows: [[10月25日, クラシコ 74分から出場], [10月31日〜11月8日, 3試合（先発1・途中2）], [11月22日, ビジャレアル戦 先発フル出場], [11月25日, サバー戦 先発], [11月29日, デポルティーボ戦 先発 65分で交代]], highlight_row: 4}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882832
+      - https://www.espn.com/soccer/match/_/gameId/401882804
+      - https://www.espn.com/soccer/match/_/gameId/401915378
+      - https://www.espn.com/soccer/match/_/gameId/401882794
+      - https://www.rtve.es/deportes/20260723/frenkie-jong-sufre-rotura-ligamento-lateral-interno-rodilla-derecha/17167234.shtml
+  - id: view
+    viewpoint: true
+    heading: 年内に残る試合と、戻る時期の見込み
+    tier: 報道
+    telop: 年内に残るのは5試合
+    say:
+      - text: 見立てです。デ・ヨングの復帰から再びの離脱まで35日、7試合でした。
+        card: {type: table, title: バルセロナ 年内に残る試合, columns: [日付, 相手], rows: [[12月2日, アトレティコ], [12月5日, セルタ], [12月8日, マンチェスター・シティ（CL）], [12月12日, マラガ], [12月19日, レアル・ソシエダ]], highlight_row: 2}
+      - text: 年内に残るのは、リーグ戦4試合とマンチェスター・シティ戦。
+      - text: 報道どおりなら、デ・ヨングの次の出番は、2027年に入ってからです。
+        emph: true
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/team/fixtures/_/id/83/barcelona
+      - https://www.espn.com/soccer/story/_/id/50653722/frenkie-de-jong-injury-barcelona-team-news
+      - https://www.fcbarcelona.com/en/football/first-team/news/4617215/frenkie-de-jong-injury-news

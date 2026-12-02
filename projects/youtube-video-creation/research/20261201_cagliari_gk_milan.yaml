@@ -1,0 +1,141 @@
+# 取材メモ（2026年12月1日）カリアリ 0-1 ミラン。8分、カリアリのGKカプリレのパスがラビオに渡り、それが唯一の得点に（ニュースのショート。見せ方 X＝冒頭に強い一言）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 候補 id: vorzeitige_bescherung_fuer（kicker の動画「Cagliari-Keeper mit unfassbarem Blackout」。kicker は 403 で読めず、同じ候補の Football Italia・Foot Mercato の本文で確かめた）
+# ESPN の試合データ（site.api.espn.com ita.1 summary event=401875019、2026-11-30 19:45 UTC）: カリアリ 0-1 ACミラン。
+#   8分 ラビオ（左足、エリアの外から、ゴール中央）。得点はこれだけ。90+4分 終了。
+# Football Italia（11-30 21:37、試合の記事）: "In the eighth minute, Caprile passed out from the back straight to Rabiot, who was unmarked on the edge of the box,
+#   and the Frenchman calmly lofted it back over the stranded goalkeeper and into the net."
+#   その後カプリレは「partly made amends」: 前半終了前にジャシャリのシュートを弾く／後半モレイラの独走を足元で止める／ラモスのヘディングを反応で止める／ラモスの1対1を止める。
+#   モレイラのシュートはポストの根元。ミランは4位へ。監督はミランがアモリム、カリアリがピサカーネ。
+# Foot Mercato（11-30）: カプリレが足でのつなぎを完全に失敗し、エリアの外にいたラビオに返す形に。ラビオはすぐに頭上を越すシュート。ラビオはセリエAで8試合続けて得点に絡んでいる（"8 matches consécutifs … décisif"）。
+# DAZN（11-30）: カリアリ 0-1 ミランはミランの5連勝、勝ち点30。ラビオは今季セリエA 6得点6アシスト＝12、今季のセリエAの中盤の選手で初めて合計2桁。
+#   セリエAで8試合続けてゴールかアシスト（直近20季の中盤ではマリノフスキーの10試合だけが上）。ミランでは9試合続けてで、カカの8試合（2003-04）を上回った。
+# Il Messaggero の採点（見出しだけ）: カプリレ 4「致命的なミス」、ラビオ 8。→ 点数そのものは台本に入れない（媒体の採点を読むと媒体の話になる）。
+# ESPN 順位表（12/1 取得）: 1位ラツィオ35／4位ミラン30／5位コモ29（いずれも13試合）／12位カリアリ16。
+# ESPN の日程（teams/103）: ミランの次は12月6日、ホームのパルマ戦。
+# 気をつけた点:
+#   ・試合後の言葉: ピサカーネ監督（CalcioCasteddu 11-30 22:33、会見の現地取材）:
+#       "Non metto l'accento su ciò che è successo a Caprile. Non è l'errore che bisogna condannare, preferisco sottolineare la reazione all'errore. Elia si è dimostrato, una volta di più, un grande portiere"
+#       → 訳「カプリレに起きたことを、強調するつもりはありません」「責めるべきはミスではなく、ミスのあとにどう立て直したかです」「エリアは、あらためて素晴らしいキーパーだと示しました」（私が日本語にした）
+#     アモリム監督の会見は milannews.it のページが「Tra poco」のまま本文が無く、取れなかった。カプリレ本人・ラビオ本人の言葉も見つからなかった → 題の人物（カプリレ）本人の言葉なし。X。
+#   ・ミスの形: Football Italia「passed out from the back straight to Rabiot」、YouTG「sbaglia nel rinvio（蹴り出しを誤る）」、Foot Mercato「relance au pied」→「後ろからつなごうとしたパス」でまとめる。
+#   ・その後のセーブ: La Nuova Sardegna の見出し「errore fatale ma poi tre miracoli」とも合う。
+#   ・ラビオの「8試合」はセリエAだけの数え、「9試合」はミランでの全大会。混ぜない。
+#   ・カリアリの菅原由勢はベンチ入り（milannews のスタメン）で出番なし（ESPN の交代に名前が無い）。題から外れるので台本に入れない。
+#   ・kicker の題「unfassbarem Blackout」は見出しだけで中身を読めていない → 使わない。
+# 前の本との重なり: 20261127_milan_olympiacos_comeback（EL）／20261106_amorim_milan_no_excuses。カリアリ戦は初出。
+# 写真（_pool.png を目で見た）: 08＝カプリレが蹴る場面、手前にラビオ（CalcioCasteddu の主写真）／02＝喜ぶラビオとラモス（Football Italia）／06＝カリアリとミランの選手の競り合い（L'Unione Sarda）／07＝ミランの選手（La Nuova Sardegna）／01＝ラビオ（Foot Mercato、ホームのユニフォーム＝この試合ではない）／03＝ラモス（使わない）。
+#   外した: CagliariToday のカプリレの写真（URLに lapresse＝通信社）、CalcioCasteddu の IPA91834467（IPA＝通信社）、Corriere dello Sport の2コマの絵（中継映像の切り出し）。Commons のカプリレは2015年で使わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: seriea
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [カプリレ, カリアリ, ラビオ, ミラン, ピサカーネ監督]
+
+short_style: X
+short_hook_word: GKのパスが相手へ
+short_photos:
+  - assets/images/20261201_cagliari_gk_milan/08_v.jpg
+  - assets/images/20261201_cagliari_gk_milan/02_v.jpg
+  - assets/images/20261201_cagliari_gk_milan/06_v.jpg
+  - assets/images/20261201_cagliari_gk_milan/07_v.jpg
+short_question: カプリレのミスと、ラビオのシュート。この1点はどちらが決めたと思いますか。
+short_telops: []
+
+theme:
+  id: cagliari_gk_milan
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: カリアリのGKカプリレ、8分に出したパス。試合のあと監督が口にしたのは
+  hook: ""
+  question: カリアリのGKカプリレのパスは、どうしてミランの決勝点になったのか
+  takeaway: 8分、カリアリのGKカプリレが後ろからつないだパスはラビオにまっすぐ渡り、頭上を越されて失点。これが唯一の得点になり、ミランは5連勝で4位に上がった。ラビオはセリエAで8試合続けてゴールかアシストを記録している
+thumbnail:
+  layout: scene
+  line1: カリアリのGK カプリレ
+  line2: 8分のパスがミランの決勝点に
+  tags: [カリアリ, ACミラン]
+  photo: assets/images/20261201_cagliari_gk_milan/08_w.jpg
+  short_photo: assets/images/20261201_cagliari_gk_milan/08_v.jpg
+
+answer: 後ろからつないだパスがエリアの前のラビオに渡り、頭上を越された。この1点でミランが勝った
+watch: 12月6日 ミラン対パルマ
+sections:
+  - id: what
+    main: true
+    heading: カリアリのGKカプリレのパスは、どうして決勝点になったのか
+    tier: 報道
+    telop: カリアリ 0-1 ミラン。8分、GKのパスがラビオへ
+    say:
+      - text: カリアリのGKカプリレの8分のミスが、決勝点に。それでもピサカーネ監督は、試合後にこう話しました。
+        image: assets/images/20261201_cagliari_gk_milan/08_w.jpg
+      - voice: ピサカーネ監督
+        text: カプリレに起きたことを、強調するつもりはありません。
+      - voice: ピサカーネ監督
+        text: 責めるべきはミスではなく、ミスのあとにどう立て直したかです。
+        image: assets/images/20261201_cagliari_gk_milan/06_w.jpg
+        cont: true
+      - voice: ピサカーネ監督
+        text: 彼は、あらためて素晴らしいキーパーだと示しました。
+        image: assets/images/20261201_cagliari_gk_milan/08_w.jpg
+        emph: true
+      - text: そのミスは、11月30日、ホームにミランを迎えた試合の8分でした。
+        image: assets/images/20261201_cagliari_gk_milan/07_w.jpg
+      - text: カプリレは自陣のゴール前から、後ろからパスをつなごうとします。
+        image: assets/images/20261201_cagliari_gk_milan/08_w.jpg
+      - text: ところがボールは、ペナルティエリアの前でフリーだった、ミランのラビオへまっすぐ届きます。
+        image: assets/images/20261201_cagliari_gk_milan/01_w.jpg
+        emph: true
+      - text: ラビオは落ち着いて、キーパーの頭の上を越すシュート。ボールはそのままゴールへ。
+        image: assets/images/20261201_cagliari_gk_milan/02_w.jpg
+      - text: カプリレはそのあと、ミランのラモスのヘディングや、ラモスと向き合った場面を止めました。
+        image: assets/images/20261201_cagliari_gk_milan/06_w.jpg
+      - text: 点は最後まで動かず、ミランが1対0で勝ちました。
+    official: false
+    sources:
+      - https://football-italia.net/serie-a-cagliari-0-1-milan-caprile-rabiot/
+      - https://www.footmercato.net/a2752414183877762668-serie-a-le-but-gag-de-rabiot-face-a-cagliari
+      - https://www.espn.com/soccer/match/_/gameId/401875019
+      - https://www.calciocasteddu.it/2026/11/30/pisacane-sala-stampa-milan-messo-in-difficolta-le-condizioni-di-mina/
+      - https://www.calciocasteddu.it/2026/11/30/cagliari-milan-le-pagelle-ahi-caprile-mendy-si-divora-il-pari/
+      - https://www.unionesarda.it/sport/calcio/cagliari-che-peccato-perde-contro-il-milan-su-regalo-di-caprile-cl3ng8r2
+      - https://www.lanuovasardegna.it/sport/2026/11/30/news/cagliari-sconfitta-amara-basta-un-errore-per-consegnare-i-tre-punti-al-milan-1.100949221
+      - https://www.youtg.net/news-f/primo-piano/73659-il-clamoroso-errore-di-caprile-costa-caro-ai-rossoblu-alla-domus-passa-il-milan
+      - https://www.cagliaritoday.it/sport/calcio/cagliari-milan-0-1-cronaca-26-27.html
+      - https://www.corrieredellosport.it/news/calcio/serie-a/2026/11/30-152960390/papera_di_caprile_perla_di_rabiot_il_milan_passa_a_cagliari_e_tiene_il_ritmo_delle_aliene
+      - https://www.corrieredellosport.it/foto/calcio/serie-a/2026/11/30-152959529/caprile_sbaglia_rabiot_no_milan_in_vantaggio_con_l_incredibile_errore_del_portiere_del_cagliari
+  - id: rabiot
+    heading: カプリレのパスを決めたラビオは、今季どれだけ点に絡んでいるのか
+    tier: 報道
+    telop: ラビオ、セリエAで8試合続けてゴールかアシスト
+    say:
+      - text: カプリレのパスを決めたラビオは、これで今季のセリエAで6得点6アシスト。
+        image: assets/images/20261201_cagliari_gk_milan/01_w.jpg
+        card: {type: stats, title: ラビオ 今季のセリエA, items: [[6, 得点, ""], [6, アシスト, ""], [8, 試合続けて, ゴールかアシスト]], focus: 2}
+      - text: セリエAでは8試合続けて、ゴールかアシストを記録しています。
+        emph: true
+      - text: ミランでの試合を全部数えると9試合続けてで、2003-04シーズンのカカの8試合を上回りました。
+        card: none
+    official: false
+    sources:
+      - https://www.dazn.com/it-IT/news/calcio/rabiot-nessun-centrocampista-come-lui-in-serie-a/11w9gjvrekdcq1su1la8hhty0c
+      - https://www.footmercato.net/a2752414183877762668-serie-a-le-but-gag-de-rabiot-face-a-cagliari
+  - id: view
+    viewpoint: true
+    heading: カプリレのミスの1点は、順位にどう響いたのか
+    tier: 背景
+    telop: ミランは勝ち点30で4位。5位コモとの差は1
+    say:
+      - text: 見立てです。カプリレのミスで決まったこの1点で、ミランは勝ち点30の4位。
+        image: assets/images/20261201_cagliari_gk_milan/07_w.jpg
+        card: {type: table, title: セリエA 13試合終了, columns: [順位, クラブ, 勝ち点], rows: [[1, ラツィオ, 35], [4, ミラン, 30], [5, コモ, 29], [12, カリアリ, 16]], highlight_row: 1}
+      - text: 引き分けなら勝ち点29でコモと並び、敗れたカリアリも勝ち点を1つ手にしていました。
+        emph: true
+      - text: ミランの次は12月6日、ホームのパルマ戦です。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings
+      - https://www.dazn.com/it-IT/news/calcio/highlights-cagliari-milan-0-1-il-pallonetto-di-rabiot-manda-al-quarto-posto-amorim-rivedi-i-gol-su-dazn/12m5iascb9m3w1vbqtsy1toq3r

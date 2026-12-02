@@ -1,0 +1,42 @@
+# 候補テーマ（2026年11月30日）
+# collect が作った下書き。見出しに書いてあることだけが入っている。
+# tier / topic / league は判断が要るので、目で見て埋めること。
+date: "2026年11月30日"
+candidates:
+  - id: espanyol_getafe_laliga
+    title: "Espanyol 0 - 0 Getafe（LaLiga）"
+    topic: "エスパニョール"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: spain    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5868145
+    hours_ago: 10   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5868145
+
+  - id: lecce_atalanta_serie
+    title: "Lecce 1 - 2 Atalanta（Serie A）"
+    topic: "レッチェ"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: italy    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5749765
+    hours_ago: 10   # フィードの時刻から
+    numbers: true        # 試合データから自動で立てた
+    sources:
+      - https://www.fotmob.com/matches/x/5749765
+
+  - id: cagliari_milan_serie
+    title: "Cagliari 0 - 1 Milan（Serie A）"
+    topic: "カリアリ"    # クラブ名の辞書から。同じ topic は1日1枠まで
+    league: italy    # 取得元 or クラブ名の辞書から。違えば直す
+    kind: match           # transfer / match。見出しからの当たり。見て直す
+    tier: 報道           # 見出しは『確定』寄りだが、この情報源では報道まで
+    en: ""            # 英語サイトを引く語
+    url: https://www.fotmob.com/matches/x/5749761
+    hours_ago: 10   # フィードの時刻から
+    sources:
+      - https://www.fotmob.com/matches/x/5749761
+

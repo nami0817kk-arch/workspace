@@ -1,0 +1,137 @@
+# 取材メモ（2026年12月2日）DFBポカール ベスト16、バイエルン 6-1 ヘルタ。パヴロヴィッチがキャリア初のハットトリック（ニュースのショート。見せ方 X＝冒頭に強い一言）
+# 取材: 2026-12-02。python requests（ブラウザUA）と ESPN の試合データだけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+#   kicker（候補の元）と Eurosport は 403 で読めず、同じ試合の dpa（Tagesspiegel 掲載）・Sportschau・AFP（Yahoo 掲載）・tz の本文で確かめた。fcbayern.com は時間切れで読めなかった。
+# ESPN の試合データ（site.api.espn.com ger.dfb_pokal summary event=401932935、2026-12-01 19:45 UTC、アリアンツ・アレーナ）: バイエルン 6-1 ヘルタ。
+#   2分 オリーズ／12分 キミッヒ／22分 パヴロヴィッチ／45分 セッサ（ヘルタ）／67分 ウパメカノ／82分 パヴロヴィッチ／90+1分 パヴロヴィッチ。
+#   伊藤洋輝は先発で交代なし（＝フル出場）。60分にGKウルビヒ→ウルライヒ。
+# 得点者の食い違い（気をつけた点）:
+#   ・12分: ESPN・tz・AFP はキミッヒ。dpa と Sportschau は「キミッヒのコーナーをGKゲルスベックが自分のゴールへ（Eigentor）」。
+#   ・67分: ESPN・AFP はウパメカノ。dpa と Sportschau は「トム・ビショフが20メートルから」（ESPN でもビショフはアシスト1）。
+#   → 12分と67分は誰の点か言い切れないので、台本では名前を出さない。分とスコアの流れ（2-0、4-1）だけ使う。
+#   ・パヴロヴィッチの3点（22・82・90+1分）とオリーズの2分は、どの出どころでも同じ。
+# 出典で確かめたこと:
+#   ・AFP（Yahoo 2026-12-01 21:52 UTC）: "Pavlovic nabbed the first hat-trick of his career" → キャリア初のハットトリックは報道として使う。
+#     ヘルタは2部で無敗の首位（2位に勝ち点11差）、この試合が今季初の負け。バイエルンはケイン・ムシアラ・ニャブリ・ノイアー・ライマー・サイバリを欠いた。
+#   ・dpa（Tagesspiegel）: 3-0 はキミッヒの浮き球のパス（Heber）をパヴロヴィッチが決めた。ヘルタは公式戦16試合目で初の負け（それまで15試合で14勝）。
+#     バイエルンは公式戦3試合勝てていなかった。試合後、パヴロヴィッチが試合球を持ってファンの前へ。
+#     エベール（スポーツ担当の取締役）が RTL で: „Es war ein sehr, sehr gutes Spiel" „Wir haben doch gezeigt, wer der FC Bayern ist."
+#   ・写真: sportschau.de の試合記事の写真3枚（04＝パヴロヴィッチ 背番号45・この試合／05＝オリーズ 先制のあと／06＝ルイス・ディアスのシュート）。説明・画像に代理店の表記なし。tz・Abendzeitung の写真は小さく（817〜1200px）外した。Commons の「Pavlović」は別人（セルビアのストラヒニャ）だった。
+#   ・ESPN: 勝てなかった3試合 ＝ 11/20 ケルン 1-1（ブンデス）／11/25 リール 2-1 バイエルン（CL、65分にパヴロヴィッチのオウンゴール）／11/28 ハンブルク 0-0（ブンデス）。3試合の得点は合わせて2。
+#   ・Sportschau: 次は金曜、ホームでパーダーボルン戦（ブンデス）。準々決勝の組み合わせは12月13日に抽選。
+# 試合後の言葉: パヴロヴィッチ本人・コンパニ監督の試合後の言葉は見つからなかった（tz・fcbinside のライブの記録、Sportschau・dpa・AFP の本文、ニュース検索の見出しを当たった）。
+#   使えたのはエベール取締役の言葉（dpa、RTL での発言）だけ → 題の人物本人の言葉なし。X。
+# 前の本との重なり: scripts/20261129_kimmich_red_hair（キミッヒの退場・3試合の出場停止）／20261127_kimmich_musiala。20261126_ueda_bayern_equalizer でリールのオウンゴールの場面を扱った。
+#   → キミッヒの出場停止の話は入れない。リールの件は見立ての比べに1行だけ（場面の説明はしない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: bundesliga
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [パヴロヴィッチ, バイエルン, ヘルタ, エベール, 伊藤洋輝, オリーズ]
+
+short_style: X
+short_hook_word: 初のハットトリック
+short_photos:
+  - assets/images/20261202_pavlovic_hattrick_hertha/04_v.jpg
+  - assets/images/20261202_pavlovic_hattrick_hertha/05_v.jpg
+  - assets/images/20261202_pavlovic_hattrick_hertha/06_v.jpg
+short_question: パヴロヴィッチの3点で、バイエルンは調子を取り戻したと思いますか。
+short_telops: []
+
+theme:
+  id: pavlovic_hattrick_hertha
+  league: germany
+  league_name: DFBポカール
+  prefix: ""
+  title: パヴロヴィッチ、キャリア初のハットトリック。2部で無敗だったヘルタを止めた夜
+  hook: ""
+  question: パヴロヴィッチは、ヘルタとの試合でどうやって3点を取ったのか
+  takeaway: 勝てなかった直前の3試合、バイエルンの得点は合わせて2。この試合はパヴロヴィッチひとりで3点を挙げ、6日前にリールで自分のゴールに入ったボールを、今度は相手のゴールに3度入れた
+
+thumbnail:
+  layout: face
+  line1: パヴロヴィッチ 6対1
+  line2: 初のハットトリック
+  tags: [バイエルン]
+  photo: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+  short_photo: assets/images/20261202_pavlovic_hattrick_hertha/04_v.jpg
+
+answer: 22分にキミッヒの浮き球から1点目、82分と90+1分に追加して3点。ヘルタは公式戦16試合目で初めて負けた
+watch: 金曜 バイエルン対パーダーボルン（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: パヴロヴィッチのキャリア初のハットトリック
+    tier: 報道
+    telop: バイエルン 6-1 ヘルタ。パヴロヴィッチが3得点
+    say:
+      - text: バイエルンのパヴロヴィッチが、キャリア初のハットトリック。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+      - text: ヘルタに6対1で大勝。エベール取締役はこう話しました。
+      - voice: エベール
+        text: 本当に、本当にいい試合でした。
+        image: assets/images/20261202_extra_pavlovic/01_w.jpg
+      - voice: エベール
+        text: バイエルンがどういうチームか、見せられたと思います。
+        cont: true
+        emph: true
+      - text: 国内カップ戦、ドイツカップのベスト16。バイエルンは公式戦4試合ぶりの勝利です。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+      - text: パヴロヴィッチの1点目は22分。キミッヒの浮き球を決めました。
+        card: {type: table, title: パヴロヴィッチの3得点, columns: [分, スコア], rows: [[22分, 3対0], [82分, 5対1], [90+1分, 6対1]], highlight_row: 0}
+      - text: 82分に2点目。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/06_w.jpg
+        card: {type: table, title: パヴロヴィッチの3得点, columns: [分, スコア], rows: [[22分, 3対0], [82分, 5対1], [90+1分, 6対1]], highlight_row: 1}
+      - text: そして、後半の追加タイム1分に3点目を決めました。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+        card: {type: table, title: パヴロヴィッチの3得点, columns: [分, スコア], rows: [[22分, 3対0], [82分, 5対1], [90+1分, 6対1]], highlight_row: 2}
+        emph: true
+      - text: 試合が終わると、パヴロヴィッチは試合のボールを抱えて、ファンの前へ向かいました。
+        image: assets/images/20261202_extra_pavlovic/01_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932935
+      - https://www.tagesspiegel.de/berlin/dpa-dfb-pokal-olise-und-pavlovic-fuhren-bayern-ins-viertelfinale-16354545.html
+      - https://sports.yahoo.com/soccer/articles/pavlovic-hits-hat-trick-bayern-215225051.html
+      - https://www.sportschau.de/fussball/dfbpokal/fc-bayern-meldet-sich-mit-gala-fussball-zurueck,spielbericht-dfb-pokal-bayern-muenchen-hertha-bsc-100.html
+  - id: hertha
+    heading: パヴロヴィッチたちが止めた、2部の首位ヘルタ
+    tier: 報道
+    telop: ヘルタ、公式戦16試合目で初黒星
+    say:
+      - text: パヴロヴィッチたちが破ったヘルタは、ドイツ2部リーグで無敗の首位。
+      - text: ここまで公式戦15試合で14勝1分けでした。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+      - text: バイエルンは2分にオリーズが先制し、12分には2点目。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/05_w.jpg
+      - text: 45分に1点を返されましたが、67分に4点目を入れました。
+      - text: 伊藤洋輝は左サイドバックで先発し、最後までプレーしました。
+        image: assets/images/20261202_extra_pavlovic/01_w.jpg
+    official: false
+    sources:
+      - https://www.tagesspiegel.de/berlin/dpa-dfb-pokal-olise-und-pavlovic-fuhren-bayern-ins-viertelfinale-16354545.html
+      - https://sports.yahoo.com/soccer/articles/pavlovic-hits-hat-trick-bayern-215225051.html
+      - https://www.espn.com/soccer/match/_/gameId/401932935
+  - id: view
+    viewpoint: true
+    heading: 勝てなかった3試合の得点と、パヴロヴィッチひとりの3点
+    tier: 背景
+    telop: 直前の3試合は計2得点。この夜はひとりで3点
+    say:
+      - text: 見立てです。バイエルンはこの試合の前、公式戦3試合勝てず、得点は合わせて2。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/06_w.jpg
+        card: {type: table, title: バイエルン 直前の公式戦3試合, columns: [日付, 相手, スコア], rows: [[11月20日, ケルン, 1対1], [11月25日, リール, 1対2], [11月28日, ハンブルク, 0対0]], highlight_row: 1}
+      - text: 6日前のリールでは、パヴロヴィッチに当たったボールが自分たちのゴールへ。
+      - text: それが決勝点になっていました。
+      - text: この夜は、パヴロヴィッチひとりで、その3試合より多い3点です。
+        image: assets/images/20261202_pavlovic_hattrick_hertha/04_w.jpg
+        emph: true
+        card: none
+      - text: 次は金曜、ホームでのパーダーボルン戦です。
+        image: assets/images/20261202_extra_pavlovic/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915377
+      - https://www.sportschau.de/fussball/dfbpokal/fc-bayern-meldet-sich-mit-gala-fussball-zurueck,spielbericht-dfb-pokal-bayern-muenchen-hertha-bsc-100.html

@@ -1,0 +1,153 @@
+# 取材メモ（2026年12月1日）佐藤龍之介、スペイン紙マルカ「アギーレは完全に背を向けた」。バレンシアは夏の補強7人のうち5人を冬に出す可能性（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-01。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# 題材の元: フットボールチャンネル 2026-11-30 22:02「佐藤龍之介も苦境…バレンシアのアギーレ監督が前体制の補強組を構想外に！ 7選手中5人に退団の可能性…」 https://www.footballchannel.jp/2026/11/30/post1060104/
+# 元の報道（スペイン）:
+#   マルカ 2026-11-30 11:04 UTC「Aguirre ignora los fichajes de Corberán y Gourlay」 https://www.marca.com/futbol/valencia/2026/11/30/aguirre-ignora-fichajes-corberan-gourlay.html
+#     見出し下: "Solo los dos laterales derechos entran en sus planes y los otros cinco pueden irse en invierno"
+#     ・夏の補強7人のうち、残るのは右サイドバックの2人（アルナウ、マフェオ）だけ。残り5人は構想外で、冬の市場で出ていく可能性。
+#     ・"Lo más alarmante son los 3,5 millones invertidos en el japonés Sato. El chico ya ni va convocado a los partidos. No está ni en el banquillo.
+#        Aguirre le ha dado la espalda por completo y el club busca una salida para no perder el activo e intentar que juegue y no pierda valor."
+#       → 台本の訳「いちばん深刻なのは、日本人の佐藤に投じた350万ユーロだ。」「もう試合のメンバーにも入らない。ベンチにさえいない。」
+#          「アギーレは完全に背を向けた。」「クラブは、価値を落とさないよう出場の場を探している。」（"busca una salida" は「出口を探す」。語順はなぞらず意味は変えていない）
+#     ・エリオット（リバプールからの期限付き）: コルベラン解任後は67分だけ、直近4試合はアップだけで出番なし。期限付きを打ち切る方向。
+#     ・ファン・オーフェレン（イプスウィッチからの期限付きGK）は1月に去る。ディエンはアギーレの下で12分。デ・ハースはコペテの復帰後ベンチ。
+#     ・写真の説明「Sato y Aguirre en un entrenamiento. VCF」（クラブ提供の練習の写真）。
+# 食い違い（フットボールチャンネルと元の記事）:
+#   ・フットボールチャンネルの小見出し「佐藤龍之介は冬の市場で期限付き移籍が濃厚」→ マルカの本文には「期限付き（cesión）」の語は佐藤については無く、「出口を探す」だけ。→ ただし監督が11/20 の会見で期限付きの話をしている（下）。
+#   ・ほかは一致（350万ユーロ・招集外・7人中2人・エリオット67分）。
+# ESPN の試合データ（site.api.espn.com esp.1、teams/94/schedule と各試合の summary の名簿）:
+#   ・佐藤のリーグ戦: 8/22 セルタ戦 先発57分まで／8/25 ベティス戦 先発（交代なし）／8/30 デポルティボ戦 先発60分まで／9/6 バルサ戦 62分から／9/11 セビージャ戦 先発62分まで。→ 5試合・先発4。
+#   ・9/15〜11/1 の6試合はベンチで出番なし。11/7 レアル戦 メンバー外。11/21 ラージョ戦 ベンチで出番なし。11/29 オサスナ戦（1-1）メンバー外。
+#   ・順位表（esp.1 standings、12/1 取得）: バレンシア 14試合 3勝4分7敗 勝ち点13 16位。
+#   ・次の試合（schedule fixture=true）: 12/6 敵地のヘタフェ戦。
+# 自分で数えたもの: 最後の出場は9月11日のセビージャ戦。そのあとのリーグ戦9試合は出場0（ベンチ7・メンバー外2）。メンバー外は直近4試合で2回。
+#   夏の補強7人のうち構想に残るのは2人＝5人が外れる。
+# 前の本との重なり: 20261108_sato_valencia_out_of_squad（初のメンバー外・アギーレの「チャンスは与えられる」・開幕5試合297分の表）／20261028・20261020（出番なし）。
+#   → 今回の初出は、マルカの「完全に背を向けた」「出口を探す」、7人中5人の話、29日も2度目のメンバー外。297分・監督の11/6 の言葉は繰り返さない。
+# 【言わないこと】期限付き移籍が決まった（決まっていない。望んでいる・同意している、まで）／移籍先の候補（11/28 のスーペルデポルテ。この記事は読んでいない）／佐藤の年齢を小さく見せる言い方／エリオット以外の3人の名前を並べること（題から離れる）。
+# 本人の言葉: 無し（マルカ・フットボールチャンネルのどちらにも無い）→ X。
+# 写真（_pool.png と切り抜きを目で見た）: 01＝マルカの主写真（説明「Sato y Aguirre en un entrenamiento. VCF」＝クラブ提供の練習の佐藤）。02＝バレンシア公式の会見記事の主写真（アギーレ監督）。
+#   03＝バレンシア公式（AFC年間最優秀ユース選手の記事）の試合中の佐藤。04＝バレンシア公式（加入の記事）のユニフォーム姿の佐藤。代理店の表記は無し。フットボールチャンネルの写真は Getty なので使わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 【追加の一次情報】バレンシア公式（valenciacf.com）の会見記事:
+#   ・2026-11-20「Javier Aguirre: "El equipo tiene actitud y compromiso. Estamos con ganas del partido contra el Rayo Vallecano"」（ラージョ戦の前日会見）
+#     https://www.valenciacf.com/javier-aguirre-el-equipo-tiene-actitud-y-compromiso-estamos-con-ganas-del-partido-contra-el-rayo-vallecano
+#     「Sato」の項: "Me comenta Braulio que habló con su representante y que quieren una cesión para buscar minutos. Hablé con el jugador, está de acuerdo y yo también.
+#       Estamos de acuerdo en que es un activo del Club, un jugador de futuro y que necesita ese período de adaptación. No es fácil adaptarse de J1 League a LALIGA.
+#       Entendemos que es difícil llegar y 'besar el santo'. Es una buena idea el buscar minutos. Le va a dar muchas alegrías al Valencia CF. Está estudiando inglés."
+#     → 台本の訳「代理人は、出場時間を求めて期限付きでの移籍を望んでいると聞いた。」「選手とも話した。彼も同意しているし、私も同じ考えだ。」
+#        「クラブの財産で、未来のある選手だ。」「Jリーグからラ・リーガへの適応は、簡単ではない。」「彼はバレンシアに、たくさんの喜びをもたらすだろう。」
+#       （Braulio＝強化の責任者。台本では名前を出さず「代理人は…と聞いた」にまとめた。'besar el santo'（いきなり成功する）・英語の勉強は使わない）
+#   ・2026-11-27 オサスナ戦の前日会見 https://www.valenciacf.com/rueda-de-prensa-javier-aguirre-previa-ca-osasuna
+#     ウーゴ・ドゥーロの項で "No confirmo que se le esté buscando salida, con Sato sí lo hice, pero en este caso no"（佐藤については出口を探していると認めた、の確認）。
+#   → 食い違い（調子の違い）: マルカは「完全に背を向けた」と書くが、監督本人は「未来のある選手」「喜びをもたらす」と言い、期限付きは代理人が望み、選手と監督が同意した形。
+#     どちらも並べて出す。マルカの言い方だけを事実として言わない。フットボールチャンネルの「期限付き移籍が濃厚」は、この会見で裏が取れる（ただし決まってはいない）。
+#   → 監督の言葉は「確定」の出どころ（クラブ公式）だが、節の確度は低いほう（報道）に合わせる。
+slot: japanese
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [佐藤龍之介, バレンシア, アギーレ監督]
+
+short_style: X
+short_hook_word: 期限付き移籍へ
+short_photos:
+  - assets/images/20261201_sato_ryunosuke_valencia/03_v.jpg
+  - assets/images/20261201_sato_ryunosuke_valencia/01_v.jpg
+  - assets/images/20261201_sato_ryunosuke_valencia/04_v.jpg
+  - assets/images/20261201_sato_ryunosuke_valencia/02_v.jpg
+short_question: 佐藤龍之介は、期限付きの移籍先で出番をつかめると思いますか。
+short_telops: []
+
+theme:
+  id: sato_ryunosuke_valencia
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: 佐藤龍之介に、スペイン紙「監督は完全に背を向けた」。アギーレ監督が語っていたこと
+  hook: ""
+  question: 構想外と書かれた佐藤龍之介について、アギーレ監督は何と話していたのか
+  takeaway: 佐藤の最後の出場は9月11日。そのあとのリーグ戦9試合は出場がなく、直近4試合のうち2試合はメンバー外。新聞は「背を向けた」と書いたが、監督は期限付きでの移籍に同意し、「未来のある選手」と話している
+thumbnail:
+  layout: face
+  line1: 佐藤龍之介 バレンシア
+  line2: 冬は期限付き移籍へ
+  tags: [佐藤龍之介, バレンシア]
+  photo: assets/images/20261201_sato_ryunosuke_valencia/03_w.jpg
+  short_photo: assets/images/20261201_sato_ryunosuke_valencia/03_v.jpg
+
+answer: 代理人は出場時間を求めて期限付きでの移籍を望み、選手も監督も同意している。監督は「未来のある選手」と話した
+watch: 12月6日の敵地ヘタフェ戦と、冬の移籍市場
+sections:
+  - id: what
+    main: true
+    heading: 構想外と書かれた佐藤龍之介について、監督は何と話していたのか
+    tier: 報道
+    telop: マルカ「アギーレは完全に背を向けた」
+    say:
+      - text: バレンシアの佐藤龍之介。29日のオサスナ戦は、メンバー外でした。
+      - text: スペインの新聞マルカは30日、佐藤についてこう書きました。
+        image: assets/images/20261201_sato_ryunosuke_valencia/04_w.jpg
+      - voice: マルカ
+        text: もう試合のメンバーにも入らない。ベンチにさえいない。
+      - voice: マルカ
+        text: アギーレは、完全に背を向けた。
+        cont: true
+        emph: true
+      - text: ただ、アギーレ監督自身は20日の会見で、佐藤についてこう話していました。
+        image: assets/images/20261201_sato_ryunosuke_valencia/02_w.jpg
+      - voice: アギーレ監督
+        text: 代理人は、出場時間を求めている。
+      - voice: アギーレ監督
+        text: 期限付きでの移籍を望んでいると聞いた。
+        cont: true
+      - voice: アギーレ監督
+        text: 選手とも話した。彼も同意しているし、私も同じ考えだ。
+        cont: true
+      - voice: アギーレ監督
+        text: クラブの財産で、未来のある選手だ。
+      - voice: アギーレ監督
+        text: 日本のJリーグから、スペインのラ・リーガへ。
+        cont: true
+      - voice: アギーレ監督
+        text: 適応は、簡単ではない。
+        cont: true
+      - voice: アギーレ監督
+        text: 彼はバレンシアに、たくさんの喜びをもたらすだろう。
+        cont: true
+        emph: true
+      - text: 佐藤は出場の機会を求めて、この冬、期限付きでの移籍を目指すことになりそうです。
+        image: assets/images/20261201_sato_ryunosuke_valencia/04_w.jpg
+    official: false
+    sources:
+      - https://www.marca.com/futbol/valencia/2026/11/30/aguirre-ignora-fichajes-corberan-gourlay.html
+      - https://www.valenciacf.com/javier-aguirre-el-equipo-tiene-actitud-y-compromiso-estamos-con-ganas-del-partido-contra-el-rayo-vallecano
+      - https://www.footballchannel.jp/2026/11/30/post1060104/
+      - https://www.espn.com/soccer/match/_/gameId/401882787
+  - id: seven
+    heading: 佐藤龍之介と同じ夏に入った7人は、どうなっているのか
+    tier: 報道
+    telop: 夏の補強7人のうち、構想に残るのは2人だけ
+    say:
+      - text: 監督の構想から外れたのは、佐藤だけではありません。
+      - text: 夏に入った7人のうち、構想に残るのは2人だけ。
+      - text: 佐藤を含む5人は、冬に出ていく可能性があると報じられています。
+    official: false
+    sources:
+      - https://www.marca.com/futbol/valencia/2026/11/30/aguirre-ignora-fichajes-corberan-gourlay.html
+      - https://www.footballchannel.jp/2026/11/30/post1060104/
+  - id: view
+    viewpoint: true
+    heading: 佐藤龍之介の出番は、9月からどう変わったのか
+    tier: 報道
+    telop: 開幕5試合で出場、そのあとの9試合は出場なし
+    say:
+      - text: 見立てです。開幕からの5試合、佐藤は続けて出場し、そのうち4試合で先発。
+        card: {type: table, title: 佐藤龍之介 今季のリーグ戦14試合, columns: [区間, 試合, 佐藤], rows: [[開幕〜9月11日, 5, 出場（先発4）], [9月15日〜11月21日, 7, ベンチで出番なし], [11月7日・11月29日, 2, メンバー外]], highlight_row: 2}
+      - text: 9月15日からはベンチで7試合、そしてメンバー外が2試合。直近4試合のうち2試合です。
+      - text: バレンシアの次の試合は、12月6日、敵地のヘタフェ戦です。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/team/schedule/_/id/94
+      - https://www.valenciacf.com/rueda-de-prensa-javier-aguirre-previa-ca-osasuna

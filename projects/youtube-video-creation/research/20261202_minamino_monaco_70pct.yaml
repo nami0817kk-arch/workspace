@@ -1,0 +1,149 @@
+# 取材メモ（2026年12月2日）モナコ公式の英語版Xが、リヨン戦の南野拓実のヒートマップに「地球の70％は水、残りは南野に覆われている」。監督・同僚が語った南野の守備の仕事（ニュースのショート。見せ方 X＝南野本人の試合後の言葉は見つからなかった）
+# 取材: 2026-12-02。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社・クラブの一覧だけ）。
+# 題材の元: サッカーキング 2233541（12/1、全文）「『地球の70％は水に、残りはミナミノに覆われている』…モナコが南野拓実の驚異の運動量に注目」。
+#   リーグ・アン第12節 リヨン 1-3 モナコ（11/29）。南野は先発、71分に「GKとDFの間を抜く絶妙なラストパス」でヴァンデルソンの逆転弾を演出、85分に交代。
+#   モナコの英語版公式X（@AS_Monaco_EN）が、リヨン戦の中継画面に映ったヒートマップを投稿。「ピッチ上のほぼすべてのエリアがピンク色で塗り潰されて」いた。
+#   リーグ戦は7試合ぶりの勝利。フィリペ・ルイス監督の言葉（日本語訳）も載る → 原文はモナコ公式（下）で取った。
+# 【一次情報】モナコ英語版公式Xの投稿（id 2127377912257192212、2026-11-30 12:23 UTC。cdn.syndication.twimg.com と api.fxtwitter.com の両方で本文を読んだ。いいね 20,775）:
+#   "70% of the earth is covered by water 🌏 / The rest is covered by Minamino🏃🏻🇯🇵"
+#   → 台本の訳「地球の70％は、水に覆われている。」「残りは、南野に覆われている。」（絵文字は省いた。意味は変えていない）。Xの画面（スクショ）は使わない。
+# フットボールゾーン 688111（12/1、全文）: 同じ投稿を埋め込み。交代直前に中継映像に出たヒートマップは「右サイドの両陣コーナー付近を除くピッチ上のほぼすべてのエリアが塗りつぶされて」いた。
+#   ファンの声（「モドリッチかよ」等）は記事の引用で、元の投稿を見ていない → 反応には使わない。写真はロイター → 使わない。
+# モナコ公式（fr, reaction-lyon-monaco-filipe-luis-…、11/30、全文）フィリペ・ルイス監督の会見:
+#   « Le plan pour Vandi' sur cette rencontre n'a pas vraiment bien fonctionné en début de match en attaque, notamment parce que j'ai dû faire permuter Takumi (Minamino) avec (Matthis) Abline,
+#     car Taki' sait très bien défendre les espaces, il est très intelligent pour gérer ces situations. Nous avons donc un peu moins souffert sur ce côté, … »
+#   → 台本の訳「タキは、スペースを守るのがとてもうまい。」「ああいう場面をさばく賢さがあります。」「おかげで、あのサイドで苦しむことが減りました。」
+#     （南野とアブリーヌの位置を入れ替えた理由として言った言葉。語順はなぞらず、意味は変えていない）
+# モナコ公式（en, reactions-from-matthis-abline-and-eric-dier-after-the-win-in-lyon、11/30、全文）ダイアーの言葉:
+#   "We shifted more into a 4-4-2 out of possession, and we were able to manage the flanks better with Taki' and Vandi', who both put in an incredible shift for the team!"
+#   → 台本の訳「タキもヴァンディも、すごい仕事量でした。」「チームのために、やってくれました。」（"put in an incredible shift for the team" を2行に分けた）
+#   アブリーヌ: 先制された後の10〜15分は押されたが、監督が形を変えてからプレスで乱せるようになった。
+# モナコ公式（en, as-monaco-come-from-behind-to-beat-lyon-…、11/30 00:32、全文）: 15分 中村の先制 → 23分 アブリーヌ（テゼのクロスのクリアが不十分）→ 47分 南野の体勢を崩したボレー →
+#   71分「after the first goalscorer launched a quick counter-attack and found Taki' as a link-up option, Vanderson pounced at the far post」→ 100分（90+10）バログン。
+#   リーグ戦の勝利は9月18日以来。3位まで勝ち点1。南野は85分にスベイルと交代。
+# ESPN の試合データ（site.api.espn.com fra.1 summary event=401876389、2026-11-29 19:45 UTC）: リヨン 1-3 モナコ。15分 中村／23分 アブリーヌ／71分 ヴァンデルソン（アシストの記録なし）／90+10分 バログン。
+#   南野: 先発、85分 スベイルと交代（84分に南野のけがで試合が止まった記録あり → 言わない）。
+# ESPN 順位表（12/2 取得）: モナコ 8位 勝ち点20（5勝5分2敗）、3位マルセイユ 勝ち点21。次は 12/5 アンジェ戦（ホーム、ESPN scoreboard 2026-12-05）。
+# 食い違い（気をつけた点）:
+#   ・71分の勝ち越し点: サッカーキングは「絶妙なラストパスで演出」、モナコ公式は「アブリーヌの速攻→南野がつなぎ役→ヴァンデルソン」、ESPN はアシストの記録なし（前の本のメモでは ESPN の実況に「南野のシュートを GK が止めた直後」とある）。
+#     →「速攻で南野がボールをつなぎ、ヴァンデルソンが押し込んだ」まで。「アシスト」「ラストパス」とは言わない。
+#   ・ヒートマップの範囲: サッカーキング「ほぼすべてのエリア」、ゾーン「右サイドの両陣のコーナー付近を除く」。数字（％）は出どころが確かめられないので使わない（Sporting News の「約80％」は見出しだけで中身を読んでいない）。
+#   ・走行距離: どこにも数字が無い（取れなかった）→ 言わない。
+#   ・7試合ぶり: サッカーキング「リーグ戦では7試合ぶりの勝利」、モナコ公式「リーグ戦6試合勝ちなし」「勝利は9月18日以来」で同じこと。→「リーグ戦7試合ぶりの勝利」。
+# 前の本との重なり: scripts/20261127_minamino_hearts_winner（ECL ハーツ戦で敵陣で奪った41分）／20261130_nakamura_keito_lyon_first_goal（同じリヨン戦を中村の側から。71分は「南野が絡んだ」と一言）。
+#   → 今回の初出はモナコ公式の投稿・ヒートマップ・監督とダイアーが語った南野の守備の役目。試合の流れ（中村の先制・VAR）は繰り返さない。
+# 【言わないこと】アシスト／％の数字・走行距離／けが／媒体の名前／中村の得点の中身。
+# 本人の言葉: 無し（モナコ公式の試合後の記事はアブリーヌ・ダイアー・監督だけ。日本語・フランス語の記事見出しにも南野の試合後の言葉は無かった）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。記事に載ったファンの声は元の投稿を確かめていないので使わない。
+# 写真（目で見た）: photopool が拾ったのはモナコ公式Xの投稿の画像（中継画面のヒートマップ）だけ → Xの画像・放送の画面は使わない決まりなので消した。
+#   モナコ公式のリヨン戦の写真集（relive-the-matchday-12-clash-…-in-pictures）で南野がはっきり写るのは 05838 の1枚だけで、842x561 しか無くショートで3倍超に伸びるので使わない。
+#   代わりにゲキサカ自社撮影（©Koki NAGAHAMA/GEKISAKA）の写真ニュース 463312（11月の日本代表の練習、南野・伊東）から、どの本でもまだ使っていない4枚を取り込んだ
+#   （01＝6枚目 歩く南野、02＝15枚目 ビブスの南野、03＝12枚目 シュートの南野、04＝14枚目）。日本代表の練習の写真＝この試合の写真ではない。台本で「この試合の写真」とは言わない。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [南野拓実, モナコ, リヨン, フィリペ・ルイス監督, ダイアー, ヴァンデルソン, アブリーヌ, アンジェ]
+
+short_style: X
+short_hook_word: 地球の残りは南野
+short_photos:
+  - assets/images/20261202_minamino_monaco_70pct/01_v.jpg
+  - assets/images/20261202_minamino_monaco_70pct/02_v.jpg
+  - assets/images/20261202_minamino_monaco_70pct/03_v.jpg
+  - assets/images/20261202_minamino_monaco_70pct/04_v.jpg
+short_question: 南野拓実のモナコは、12月5日のアンジェ戦で連勝できると思いますか。
+short_telops: []
+
+theme:
+  id: minamino_monaco_70pct
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 南野拓実を、モナコ公式が地球にたとえた。リヨン戦の中継に映った1枚の図
+  hook: ""
+  question: モナコ公式は、南野拓実のどんなプレーを「地球の残り」と言ったのか
+  takeaway: ヒートマップがピッチのほぼ全体に広がったのは、攻撃の位置にいながら、監督が南野にサイドの守備も任せたから。南野は85分まで両方をこなし、モナコはリーグ戦7試合ぶりに勝って3位と勝ち点1差に迫った
+
+thumbnail:
+  layout: face
+  line1: 南野拓実 モナコ公式が投稿
+  line2: 地球の残りは南野
+  tags: [南野拓実, モナコ]
+  photo: assets/images/20261202_minamino_monaco_70pct/01_w.jpg
+  short_photo: assets/images/20261202_minamino_monaco_70pct/01_v.jpg
+
+answer: ピッチのほぼ全体に広がったヒートマップ。監督は守備の賢さを、同僚はチームのための仕事量を挙げた
+watch: 12月5日のアンジェ戦（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: モナコ公式は、南野のリヨン戦をどう伝えたのか
+    tier: 確定
+    telop: モナコ公式「残りは、南野に覆われている」
+    say:
+      - text: モナコの公式Xが、リヨン戦の南野拓実のヒートマップに、こう添えました。
+      - voice: モナコ公式
+        text: 地球の70％は、水に覆われている。
+      - voice: モナコ公式
+        text: 残りは、南野に覆われている。
+        cont: true
+        emph: true
+      - text: 中継に映った南野の動いた範囲は、ピッチのほぼ全体に広がっていました。
+        image: assets/images/20261202_minamino_monaco_70pct/02_w.jpg
+      - text: 3対1で勝ったこの試合、南野は先発で85分までプレー。
+      - text: 71分には、速攻で南野がボールをつなぎます。
+        image: assets/images/20261202_minamino_monaco_70pct/03_w.jpg
+      - text: 遠いほうのポストの前でヴァンデルソンが決め、ここでモナコが逆転です。
+      - text: フィリペ・ルイス監督は、南野とアブリーヌの位置を途中で入れ替えました。
+      - text: その理由を、南野を愛称のタキと呼んで、こう語っています。
+        image: assets/images/20261202_minamino_monaco_70pct/04_w.jpg
+      - voice: フィリペ・ルイス監督
+        text: タキは、スペースを守るのがとてもうまい。
+      - voice: フィリペ・ルイス監督
+        text: ああいう場面をさばく賢さがあります。
+        cont: true
+      - voice: フィリペ・ルイス監督
+        text: おかげで、あのサイドで苦しむことが減りました。
+        cont: true
+    official: true
+    sources:
+      - https://x.com/AS_Monaco_EN/status/2127377912257192212
+      - https://www.soccer-king.jp/news/world/fra/20261201/2233541.html
+      - https://www.asmonaco.com/fr/news/reaction-lyon-monaco-filipe-luis-il-fallait-un-succes-pour-nous-debloquer-et-retrouver-la-confiance
+      - https://www.asmonaco.com/en/news/as-monaco-come-from-behind-to-beat-lyon-and-close-in-on-the-top-three
+      - https://www.espn.com/soccer/match/_/gameId/401876389
+  - id: role
+    heading: 南野は、守備でどんな役目を任されていたのか
+    tier: 確定
+    telop: ボールを持たれたときは4-4-2。南野はサイドの守りも担った
+    say:
+      - text: 先制されたあと、モナコは守るときの形を変えました。
+        image: assets/images/20261202_minamino_monaco_70pct/01_w.jpg
+      - text: 後ろ4人、中盤4人、前2人。南野は、その中盤の片方のサイドを受け持ちます。
+      - text: センターバックのダイアーは、南野とヴァンデルソンを愛称で挙げました。
+      - voice: ダイアー
+        text: タキもヴァンディも、すごい仕事量でした。
+      - voice: ダイアー
+        text: チームのために、やってくれました。
+        cont: true
+    official: true
+    sources:
+      - https://www.asmonaco.com/en/news/reactions-from-matthis-abline-and-eric-dier-after-the-win-in-lyon
+  - id: view
+    viewpoint: true
+    heading: 南野の動いた範囲は、なぜピッチ全体に広がったのか
+    tier: 背景
+    telop: 攻撃の位置から、サイドの守りまで。モナコはリーグ戦7試合ぶりの勝利
+    say:
+      - text: 見立てです。南野は攻撃の位置にいながら、サイドの守りも任されました。
+      - text: だから、動いた範囲がピッチ全体に広がったのです。
+      - text: 先制されてから、モナコは3点を奪いました。
+      - text: リーグ戦では7試合ぶりの勝利で、3位とは勝ち点1差です。
+        emph: true
+      - text: 次は12月5日、ホームでアンジェと戦います。
+    official: false
+    sources:
+      - https://www.asmonaco.com/en/news/as-monaco-come-from-behind-to-beat-lyon-and-close-in-on-the-top-three
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings

@@ -1,0 +1,124 @@
+# 取材メモ（2026年12月2日）高岡伶颯（19歳、パトロ・アイスデン・マースメヘレン）がベルギー2部で7-0の大勝に2得点1アシスト（ニュースのショート。見せ方 X＝本人・監督の試合後の言葉は見つからなかった）
+# 取材: 2026-12-02。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: サッカーダイジェスト 2026-11-30（id=200290）「“怪物”と評された19歳日本人FW、欧州で2G1A」。
+# 候補の選び方（親の指示の5候補から）:
+#   ・id=200337 は町野修斗（ボルシアMG）。同じ12/2 に scripts/20261202_itakura_gladbach_pokal_out で町野も出ている（同じ人）→ 外した。
+#   ・id=200330 は上田綺世のル・マン戦のバックヘッド → 11/29 ueda_backheel_lille で作り済み、12/2 にも上田の題がある → 外した。
+#   ・id=200344 は田中碧（契約延長は既報、新しいのはOBディーンのポッドキャストの意見だけ）→ 外した。
+#   ・宇野禅斗（11/27 の試合）は古く、12/2 の板倉の台本にも出ている → 外した。
+#   → 高岡伶颯は直近3日の scripts/・research/posted.json に無い（grep で0件）。
+# ESPN の試合データ: ベルギー2部（Challenger Pro League）は ESPN に無い（bel.1 しか引けない）。代わりにリーグ公式とベルギーの報道で確かめた。
+# 試合: 2026-11-28（土）午後、パトロ・アイスデン・マースメヘレン 7-0 ヨング・ヘント（ホーム、第12節）。※サッカーダイジェストは「11月29日」（日本時間か）。台本では日付を言わない。
+#   Sporza 11/28「7-0! Patro Eisden zet opmars voort…」: „Na rust dikte Japanner Takaoka de score nog aan met 2 goals om de forfaitcijfers op het bord te zetten.“（後半に2点で5-0）
+#     1-0・2-0 はデルププ（2点目はナインゴランのアシスト）、その2分後に3-0。82分 キスのPK（VAR）、追加時間に7-0。
+#   VoetbalNieuws.be 11/28: „Vlak voor de rust … Lahssaini werkte een snelle aanval af op aangeven van Takaoka.“（3-0 は高岡のアシスト）
+#     „Meteen na de pauze veegde Takaoka op aangeven van Kis ook de laatste hoop … van tafel.“（後半開始すぐに4-0）
+#     „Takaoka kopte op voorzet van Kasayanagi zijn tweede binnen“（笠柳のクロスを頭で5-0）。フェレーラ監督になって6試合で5勝・勝ち点16/18。
+#   サッカーダイジェスト: 44分アシスト・46分・72分（ヘディング）。分は ESPN に無く、ベルギーの記事は「前半の終わり」「後半開始すぐ」としか書かないので、台本では分を言わない。
+# 今季の数字（リーグ公式 proleague.be の選手ページの stats、12/2 取得）: 出場12・先発7・途中出場5・651分・得点3（頭1）・アシスト4。背番号20。
+#   → サッカーダイジェストの「今季3ゴール4アシスト」と一致。
+#   初ゴールは第10節 スポルティング・ハッセルト戦 2-1（サッカーダイジェスト）→ 今季3点はすべて直近3節（10節1点＋12節2点）。
+# 自分で数えたもの: 651分で得点とアシストが合わせて7 → 93分に1度（651÷7＝93.0）。
+# 経歴（報道）: 日章学園高からJリーグを経ずにサウサンプトンと契約（サッカーダイジェスト）。今季はサウサンプトンからパトロへ（Voetbalkrant 2026-07-26 見出し「Stijn Stijnen gaat er een 19-jarige van Southampton bij krijgen」）。
+# チーム（Sporza）: 10/1 にスタイネン監督が退き（スポーツ担当へ）、そのとき3/18で15位。フェレーラ監督のもとで順位を上げ、この勝利で暫定4位へ。
+# 本人・監督の言葉: 見つからなかった（Sporza・VoetbalNieuws・voetbalflitsen の本文、HBVL は403。HBVL「De score was niet eens overdreven」は見出しだけで誰の言葉か確かめられない）。
+#   HBVL 10/30 の本人インタビュー（「伊東純也がよく誘ってくれる」）は試合より前で、本文も403で読めないので使わない。→ X。
+# 写真: c1＝Commons「Rento Takaoka Patro Eisden Maasmechelen.jpg」（Paul Hermans、CC BY-SA 4.0、2026-10-31 試合後）、c2＝Commons「Rento Takaoka Patro Eisden.jpg」（同、2026-07-31）。
+#   portrait は「被写体の指定なし」で止めたので、ファイル名・説明とリーグ公式の選手写真の顔を見比べて手で入れた。p＝リーグ公式（proleague.be）の選手写真（背景の抜けた PNG を紺の地に置いた）。
+#   Sporza の主写真（©Belga、喜ぶ4人）は日本人選手が2〜3人写っていて誰が高岡か断定できないので使わない。サッカーダイジェストの写真は Belga Image/アフロ（代理店）なので使わない。
+# 反応: 0件（記事中の SNS の声は元の投稿を確かめられないので使わない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [高岡伶颯, パトロ・アイスデン, ヨング・ヘント, 笠柳翼, サウサンプトン]
+
+short_style: X
+short_hook_word: 2得点1アシスト
+short_photos:
+  - assets/images/20261202_takaoka_patro_2g1a/c1/01_v.jpg
+  - assets/images/20261202_takaoka_patro_2g1a/p/01_v.jpg
+  - assets/images/20261202_takaoka_patro_2g1a/c2/01_v.jpg
+short_question: 高岡伶颯は、いつかサウサンプトンでプレーすると思いますか。
+short_telops: []
+
+theme:
+  id: takaoka_patro_2g1a
+  league: japan
+  league_name: ベルギー2部
+  prefix: ""
+  title: 高岡伶颯、7対0の大勝で2得点1アシスト。19歳の今季の数字は
+  hook: ""
+  question: 19歳の高岡伶颯は、7対0の試合で何をしたのか
+  takeaway: 今季の3点はすべて直近3節で生まれた。651分で得点とアシストが合わせて7つ、93分に1度どちらかを記録している
+
+thumbnail:
+  layout: face
+  line1: 高岡伶颯 7対0の大勝で
+  line2: 2得点1アシスト
+  tags: [高岡伶颯]
+  photo: assets/images/20261202_takaoka_patro_2g1a/c2/01_w.jpg
+  short_photo: assets/images/20261202_takaoka_patro_2g1a/c1/01_v.jpg
+
+answer: 前半の終わりに3点目をアシスト、後半に入ってすぐと、そのあとに頭で2点。今季は3得点4アシスト
+watch: パトロの次のリーグ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 7対0の試合で、高岡伶颯は何をしたのか
+    tier: 報道
+    telop: 高岡伶颯、2得点1アシスト。パトロは7対0
+    say:
+      - text: ベルギー2部、パトロ・アイスデンの19歳、高岡伶颯。
+      - text: 7対0の大勝で、2得点1アシストです。
+      - text: まずは前半の終わり。速い攻めから、チームの3点目をアシストしました。
+        card: {type: table, title: パトロ 7-0 ヨング・ヘント 高岡の場面, columns: [時間帯, 場面], rows: [[前半の終わり, 3点目をアシスト], [後半開始すぐ, 4点目を決める], [その後, 頭で5点目]], highlight_row: 0}
+      - text: 後半が始まってすぐ、味方のパスを受けて4点目。
+        card: {type: table, title: パトロ 7-0 ヨング・ヘント 高岡の場面, columns: [時間帯, 場面], rows: [[前半の終わり, 3点目をアシスト], [後半開始すぐ, 4点目を決める], [その後, 頭で5点目]], highlight_row: 1}
+      - text: さらに、同じ日本人の笠柳翼のクロスを頭で合わせて5点目。
+        emph: true
+        card: {type: table, title: パトロ 7-0 ヨング・ヘント 高岡の場面, columns: [時間帯, 場面], rows: [[前半の終わり, 3点目をアシスト], [後半開始すぐ, 4点目を決める], [その後, 頭で5点目]], highlight_row: 2}
+      - text: パトロはこの大勝で、暫定4位に浮上です。
+        card: none
+        image: assets/images/20261202_takaoka_patro_2g1a/c2/01_w.jpg
+      - text: 高岡は、高校からJリーグを経ずに、イングランドのサウサンプトンと契約。
+        image: assets/images/20261202_takaoka_patro_2g1a/p/01_w.jpg
+      - text: 今季はサウサンプトンを離れ、このベルギーのクラブでプレーしています。
+    official: false
+    sources:
+      - https://www.soccerdigestweb.com/news/detail/id=200290
+      - https://sporza.be/nl/2026/11/28/7-0-patro-eisden-zet-opmars-voort-en-haalt-hard-uit-tegen-jong-gent~1795882082726/
+      - https://www.voetbalnieuws.be/news/937578/ferrera-haalt-met-patro-gehaktmolen-boven-verlossing-club-nxt
+  - id: team
+    heading: パトロは、どこから順位を上げてきたのか
+    tier: 報道
+    telop: 監督交代のとき15位、6試合で勝ち点16
+    say:
+      - text: 10月の初め、パトロは6試合で勝ち点3の15位でした。
+        image: assets/images/20261202_takaoka_patro_2g1a/p/01_w.jpg
+      - text: 監督が替わってからの6試合は、5勝1分けで勝ち点16。
+      - text: その流れの中で、高岡にもゴールが生まれ始めました。
+    official: false
+    sources:
+      - https://sporza.be/nl/2026/11/28/7-0-patro-eisden-zet-opmars-voort-en-haalt-hard-uit-tegen-jong-gent~1795882082726/
+      - https://www.voetbalnieuws.be/news/937578/ferrera-haalt-met-patro-gehaktmolen-boven-verlossing-club-nxt
+  - id: view
+    viewpoint: true
+    heading: 高岡伶颯の今季の数字から、何が見えるのか
+    tier: 報道
+    telop: 651分で3得点4アシスト。93分に1度
+    say:
+      - text: 見立てです。リーグの記録では、高岡の今季は651分の出場で3得点4アシスト。
+      - text: 651分は、12試合すべてにフル出場した場合の、およそ6割です。
+        card: {type: calc, title: 高岡伶颯 今季のリーグ戦, terms: [[651分, 出場時間], [7, 得点＋アシスト], [93分, 1度あたり]], ops: [÷, ＝]}
+      - text: 合わせて7つ。ほぼ1試合ぶんの93分に1度、どちらかを記録している計算です。
+      - text: しかも3点は、すべて直近の3節。最初の9節は0点でした。
+        emph: true
+        card: none
+      - text: 先発は12試合のうち7試合。出番を増やせるかが、次の注目です。
+    official: false
+    sources:
+      - https://www.proleague.be/spillere/rento-takaoka-1547
+      - https://www.voetbalflitsen.be/nieuws/vijf-uitblinkers-in-de-challenger-pro-league-futures-vernederen-jong-genk-patro-eisden-sla
+      - https://www.soccerdigestweb.com/news/detail/id=200290

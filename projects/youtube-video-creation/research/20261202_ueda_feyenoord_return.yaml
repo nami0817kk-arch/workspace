@@ -1,0 +1,166 @@
+# 取材メモ（2026年12月2日）上田綺世、フェイエノールトのお別れの場で「選手として、いつかまたここでプレーできたら」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-12-02。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各サイトの一覧だけ）。
+# 題材の元: フットボール・トライブ 362088（12/01、全文）。オランダの FR-Fans.nl が、フェイエノールト公式メディア「Feyenoord ONE」のインタビューを伝えた、と書いている。
+# 元の記事（オランダ語、全文を読んだ）: FR-Fans.nl 2026-11-30 21:13（CET）「Ueda: 'Als speler zou ik natuurlijk het liefst ooit weer hier spelen'」
+#   https://www.fr-fans.nl/nieuws/80156/ueda-als-speler-zou-ik-natuurlijk-het-liefst-ooit-weer-hier-spelen
+#   地の文: 「Ayase Ueda nam zondagmiddag officieel afscheid van Feyenoord. Voorafgaand aan de Klassieker tegen Ajax liep hij, samen met Gernot Trauner, zijn laatste ronde langs de tribunes van De Kuip.」
+#           「Voorafgaand aan zijn afscheid werd hij voor een laatste keer geïnterviewd door Feyenoord ONE.」
+#   本人の言葉（Feyenoord ONE のインタビュー。日本語・英語の原文は見つからない。オランダ語の記事の引用から訳した）:
+#     'Ik ben heel blij dat jullie me hebben uitgenodigd. Ik vind het geweldig om terug te zijn en in dit stadion weer een wedstrijd te mogen kijken,'
+#     'Ik raak steeds meer gewend aan mijn nieuwe omgeving. Ik vind steeds beter mijn draai bij de club en ik hoop dat ik de komende tijd goede resultaten kan boeken.'
+#     'Rotterdam is een heerlijke plek om te wonen en ik mis ook al mijn teamgenoten.'
+#     'Ik volg Feyenoord nog steeds. Ik heb natuurlijk nog contact met Tsuyoshi Watanabe, ook Oussama Targhalline appt soms.'
+#     'Ik denk dat ik ben wie ik nu ben, doordat ik hier speelde. Het stadion van Lille, waar ik nu Champions League speel, is prachtig, maar De Kuip heeft een unieke sfeer en geeft me motivatie. Daarom voelt deze plek heel bijzonder.'
+#     'Ik ben trots op mijn groei, omdat ik zo iets voor het team kon betekenen. In mijn eerste twee jaar bleven de resultaten achter bij wat ik ervan had verwacht, maar de club bleef me steunen, net als mijn teamgenoten en de staf. Ik bleef hier spelen en werd uiteindelijk topscorer. Die hele weg is voor mij heel waardevol.'
+#     （応援歌について）'Een paar wedstrijden na mijn komst hadden ze al een lied voor me gemaakt, dat ze tot mijn vertrek bijna elke wedstrijd zongen. Ook toen het minder goed met me ging, bleven ze dat doen. Dat motiveerde me. ...'
+#     地の文「De spits is al 28 jaar, maar sluit een terugkeer als speler van Feyenoord niet uit.」
+#     'Als speler zou ik natuurlijk het liefst ooit weer hier spelen. Als die toekomst er is, zou ik heel gelukkig zijn.'（記事の引用の閉じ ' が無いまま段落が終わる。文は2つとも完結しているので、ここまでを使う）
+#   → 台本の訳: 「選手としては、もちろん、いつかまたここでプレーするのがいちばんの願いです。」「そんな未来があるなら、本当に幸せです。」
+#              「今の自分があるのは、ここでプレーしたからだと思います。」
+#              「いまチャンピオンズリーグを戦うリールのスタジアムも素晴らしい。でもデ・カイプには特別な空気があって、力をもらえます。」
+#              「最初の2年は、思っていたような結果が出ませんでした。」「それでもクラブは支え続けてくれた。ここでプレーを続けて、最後は得点王になれました。」「その道のり全部が、僕にとってとても大切です。」
+#     語順はなぞらず日本語として通るように直した。意味は足していない。
+#   同じインタビューの見出し違い: 1908.nl「Ueda neemt afscheid van Feyenoord: "Ik ben wie ik nu ben doordat ik hier speelde"」、FR12.nl「Het stadion van Lille is prachtig, maar De Kuip heeft een unieke sfeer」（Google ニュースの見出しだけ。本文は読んでいない）。
+#   Feyenoord ONE の動画そのものは見ていない（会員向けの配信）。
+# ESPN（site.api.espn.com）:
+#   ・ned.1 scoreboard 2026-11-29: Ajax Amsterdam at Feyenoord Rotterdam 13:30 UTC、1-1（試合終了）。→ お別れの場はこの試合の前。
+#   ・uefa.champions scoreboard 2026-11-25: Bayern Munich at Lille 2-1（リールは CL に出ている＝本人の「チャンピオンズリーグ」と合う）。
+#   ・fra.1 scoreboard 2026-12-05: AJ Auxerre at Lille 16:15 UTC（次の試合、ホーム）。
+# 自分で数えたもの: 8月31日（リール移籍のときにフェイエノールト公式サイトで別れの言葉。11/28 の回の取材メモで FR12 の全文を読んだ）→ 11月29日（デ・カイプ）＝90日。
+#   8月の言葉「いつかまたお互いに会えて、サポーターがいつも歌ってくれたあの歌をもう一度聞けたら」（'Ik hoop dat we elkaar ooit weer tegenkomen en ik het liedje ... nog een keer mag horen.'）
+#   → 90日後のいまは「選手として、いつかまたここでプレー」。願いが「歌を聞く」から「選手として戻る」へ。これを見立てにする（8月の言葉は比べのために1行だけ）。
+# 食い違い（気をつけた点）:
+#   ・トライブの題「復帰する可能性を否定していない」は FR-Fans の地の文（sluit ... niet uit）。本人は「否定しない」とは言っていない。台本は本人の言葉そのものを使い、「否定しない」を本人の言葉にしない。
+#   ・移籍・復帰の話がクラブ間で進んでいるわけではない。「復帰へ」「復帰が近い」とは言わない。
+#   ・お別れは「スタンドを回った」（liep ... zijn laatste ronde langs de tribunes）。11/28 の回の「キックオフ15分前にピッチ上で」は予定。行われた形は地の文どおり「スタンドを回って」と言う。
+# 前の本との重なり: 20261128_ueda_feyenoord_farewell（お別れの場の予定・8月の別れの言葉・応援歌・季ごとの得点 5→9→26・112試合43点）／20261129_ueda_backheel_lille（ル・マン戦のゴール）。
+#   → 今回の初出は、当日のインタビューの言葉（選手として戻る・今の自分・デ・カイプの空気・最初の2年）とアヤックス戦の前に別れを告げたこと。季ごとの得点・通算・応援歌の話は繰り返さない。8月の言葉は見立ての比べで1行だけ。
+# 【言わないこと】復帰の交渉・移籍の噂／「否定しない」を本人の言葉として／移籍金／トラウナーの引退の理由／季ごとの得点と通算（前の回）／渡辺剛・ターガリンとの連絡（脇役）。
+# 本人の言葉: あり（上のオランダ語）。Y。
+# 写真（_pool.png と元の画像を目で見た）: 04＝FR-Fans.nl の主写真（同じ1枚の 1200x1200 の版。16:9 の主写真 1200x675・1602x900 はショートで2倍超に伸びるので正方形の版から切った）。11/29 のお別れの場（雪の中、フェイエノールトのマフラーで両手を上げる上田）。画像の中に透かしは無い。ページの表記は PRO SHOTS（禁止の代理店の一覧には無い）。
+#   photopool の2枚目（FR12 の主写真、URL に「watermark:PRO SHOTS」・写っているのは上田ではない別の選手）は外した。
+#   02＝Commons「Go Ahead Eagles - Feyenoord - 53679351240 (Ayase Ueda).jpg」CC BY 2.0 Carlo Bruil Fotografie（フェイエノールト時代）、03＝ゲキサカ 11/17 パラグアイ戦の写真ギャラリー（©Koki NAGAHAMA/GEKISAKA、日本代表）。どちらも 11/28 の回と同じ写真をこのフォルダへ写した。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [上田綺世, フェイエノールト, リール, アヤックス]
+
+short_style: Y
+short_hook_quote: いつかまたここでプレーするのが、いちばんの願いです。
+short_photos:
+  - assets/images/20261202_ueda_feyenoord_return/04_v.jpg
+  - assets/images/20261202_ueda_feyenoord_return/02_v.jpg
+  - assets/images/20261202_ueda_feyenoord_return/03_v.jpg
+short_question: 上田綺世は、いつか選手としてフェイエノールトに戻ると思いますか。
+short_telops: []
+
+theme:
+  id: ueda_feyenoord_return
+  league: netherlands
+  league_name: エールディビジ
+  prefix: ""
+  title: 上田綺世、古巣フェイエノールトに戻る日は来るのか
+  hook: ""
+  question: 古巣に別れを告げた上田綺世は、フェイエノールトについて何を語ったのか
+  takeaway: 8月31日に去るとき、上田の願いは「あの応援歌をもう一度聞けたら」だった。90日後のデ・カイプでは「選手として、いつかまたここでプレー」と口にした。願いは、聞きに来る側から、ピッチに立つ側へ変わっている
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 古巣への思い
+  line2: 選手として、いつか
+  tags: [上田綺世, フェイエノールト]
+  photo: assets/images/20261202_ueda_feyenoord_return/03_w.jpg
+  short_photo: assets/images/20261202_ueda_feyenoord_return/04_v.jpg
+
+answer: 選手として、いつかまたここでプレーするのがいちばんの願い。そんな未来があるなら、本当に幸せ
+watch: 12月5日、ホームのオセール戦（リール）
+sections:
+  - id: what
+    main: true
+    heading: デ・カイプに戻った上田綺世が、フェイエノールトについて語ったこと
+    tier: 報道
+    telop: 上田綺世「選手として、いつかまたここでプレーできたら」
+    say:
+      - text: この夏リールへ移った上田綺世が、古巣フェイエノールトへの願いを口にしました。
+      - voice: 上田綺世
+        text: いつかまたここでプレーするのが、いちばんの願いです。
+        emph: true
+      - voice: 上田綺世
+        text: もちろん、選手として。
+        cont: true
+      - voice: 上田綺世
+        text: そんな未来があるなら、本当に幸せです。
+        cont: true
+        image: assets/images/20261202_ueda_feyenoord_return/02_w.jpg
+      - text: 11月29日、フェイエノールトの本拠地デ・カイプでのアヤックス戦。
+      - text: その試合の前に、上田はスタンドを回ってファンに別れを告げました。
+        image: assets/images/20261202_ueda_feyenoord_return/04_w.jpg
+      - text: 別れの前に受けた、クラブのメディアのインタビューです。
+        image: assets/images/20261202_ueda_feyenoord_return/03_w.jpg
+      - voice: 上田綺世
+        text: 今の自分があるのは、ここでプレーしたからだと思います。
+      - voice: 上田綺世
+        text: いまはリールで、チャンピオンズリーグを戦っています。
+        image: assets/images/20261202_ueda_feyenoord_return/02_w.jpg
+      - voice: 上田綺世
+        text: そのスタジアムも、素晴らしい。
+        cont: true
+      - voice: 上田綺世
+        text: でもデ・カイプには特別な空気があって、力をもらえます。
+        cont: true
+    official: false
+    quotes_from: [FR-Fans.nl]
+    sources:
+      - https://www.fr-fans.nl/nieuws/80156/ueda-als-speler-zou-ik-natuurlijk-het-liefst-ooit-weer-hier-spelen
+      - https://football-tribe.com/japan/2026/12/01/362088/
+      - https://www.espn.com/soccer/match/_/gameId/401875535
+  - id: road
+    heading: 上田綺世が振り返った、フェイエノールトでの道のり
+    tier: 報道
+    telop: 上田綺世「最初の2年は、思うような結果が出なかった」
+    say:
+      - text: フェイエノールトでの3シーズンについて、上田はこう語りました。
+        image: assets/images/20261202_ueda_feyenoord_return/03_w.jpg
+      - voice: 上田綺世
+        text: 最初の2年は、思っていたような結果が出ませんでした。
+      - voice: 上田綺世
+        text: それでもクラブは、支え続けてくれました。
+        cont: true
+      - voice: 上田綺世
+        text: 仲間も、スタッフもです。
+        cont: true
+      - voice: 上田綺世
+        text: ここでプレーを続けて、最後は得点王になれました。
+        image: assets/images/20261202_ueda_feyenoord_return/02_w.jpg
+      - voice: 上田綺世
+        text: その道のり全部が、僕にとってとても大切です。
+        cont: true
+    official: false
+    quotes_from: [FR-Fans.nl]
+    sources:
+      - https://www.fr-fans.nl/nieuws/80156/ueda-als-speler-zou-ik-natuurlijk-het-liefst-ooit-weer-hier-spelen
+      - https://football-tribe.com/japan/2026/12/01/362088/
+  - id: view
+    viewpoint: true
+    heading: 上田綺世の古巣への願いは、8月からどう変わったか
+    tier: 報道
+    telop: 8月「あの歌をもう一度」→ 11月「選手として、いつか」
+    say:
+      - text: 見立てです。8月31日、リールへ移るときの上田の願いは、
+        card: {type: table, title: 上田綺世 フェイエノールトへの願い, columns: [日付, 上田の言葉], rows: [[8月31日, あの応援歌をもう一度聞けたら], [11月29日, 選手として、いつかまたここで]], highlight_row: 0}
+      - text: 「あの応援歌を、もう一度聞けたら」でした。
+        card: {type: table, title: 上田綺世 フェイエノールトへの願い, columns: [日付, 上田の言葉], rows: [[8月31日, あの応援歌をもう一度聞けたら], [11月29日, 選手として、いつかまたここで]], highlight_row: 0}
+      - text: それから90日。デ・カイプでは「選手として、いつかまたここで」と口にしました。
+        card: {type: table, title: 上田綺世 フェイエノールトへの願い, columns: [日付, 上田の言葉], rows: [[8月31日, あの応援歌をもう一度聞けたら], [11月29日, 選手として、いつかまたここで]], highlight_row: 1}
+      - text: 歌を聞きに来る側から、ピッチに立つ側へ。
+        card: none
+        image: assets/images/20261202_ueda_feyenoord_return/02_w.jpg
+      - text: いまはリールの上田。次は12月5日、ホームのオセール戦です。
+        image: assets/images/20261202_ueda_feyenoord_return/03_w.jpg
+    official: false
+    sources:
+      - https://www.fr-fans.nl/nieuws/80156/ueda-als-speler-zou-ik-natuurlijk-het-liefst-ooit-weer-hier-spelen
+      - https://www.fr12.nl/nieuws/ueda-emotioneel-na-vertrek-het-doet-me-veel-om-feyenoord-te-verlaten
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261205

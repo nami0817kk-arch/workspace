@@ -1,0 +1,147 @@
+# 取材メモ（2026年12月1日）久保建英、3試合ぶりの先発でソシエダはセビージャに2-4で完敗。現地紙は「見ていて痛々しい」、監督は「復帰に不満はない」と、代わって入ったダニ・ディアスの初ゴールを称賛（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# 題材の元: サッカーキング 2026-11-30 の3本（本文を読んだ）
+#   ・「精度を欠いたキックは見ていて本当に痛々しい」低調な久保建英を現地紙が痛烈批判 https://www.soccer-king.jp/news/world/esp/20261130/2233224.html
+#   ・「タケのパフォーマンスに不満はない」だが…久保建英の“新たなライバル”を指揮官が称賛 https://www.soccer-king.jp/news/world/esp/20261130/2233183.html
+#   ・ソシエダ、セビージャとの“上位対決”で4失点完敗 https://www.soccer-king.jp/news/world/esp/20261130/2233168.html
+# 元の記事まで辿った（スペイン語。訳は私がした。語順はなぞらず、意味は変えていない）:
+#   ・ムンド・デポルティーボ 2026-11-29 22:03 UTC「El 1x1 de la Real Sociedad ante el Sevilla」（選手採点）
+#     https://www.mundodeportivo.com/futbol/real-sociedad/20261129/1004257099/1x1-real-sociedad-sevilla.html
+#     久保の欄: "Take Kubo Intrascendente. Tras dos suplencias consecutivas y un cero en Londres, titular en la banda. Está en el mismo punto que hace demasiado tiempo.
+#       Un buen dribbling con pase a Aramburu. Varios malos centros con la derecha, que son un dolor. En la segunda parte no mejoró con la zurda. Muy preocupante."
+#     → 台本の訳「右足からの悪いクロスが何本も。見ていて痛々しい」「とても心配だ」。評価の語 Intrascendente は「目立たなかった」と訳す。
+#   ・ムンド・デポルティーボ 2026-11-29 22:49 UTC「Matarazzo estalla por la fragilidad defensiva」（試合後の会見）
+#     https://www.mundodeportivo.com/futbol/real-sociedad/20261129/1004257153/matarazzo-estalla-fragilidad-defensiva-no-empezar-partidos-asi.html
+#     "Take tuvo buenos momentos en el uno para uno y otros peores. No estoy descontento con su vuelta. Es bueno verle otra vez en el campo."
+#     → 台本の訳「1対1では良い場面も、そうでない場面もありました。彼の復帰に不満はありません。またピッチで見られてよかった」
+#   ・ダニ・ディアスへの監督の言葉は、サッカーキング（アス紙の伝え）の訳をそのまま使う:「彼の動き出しも、献身的なプレーも、そして決めたゴールもすべて気に入った」。アスの原文は 403 で読めなかった。
+#   ・ムンド・デポルティーボ 2026-11-30「La esperanza debe llamarse Dani Díaz」: 今季初めてのトップチームでの出場、残り25分、トップチーム初ゴール（1部初ゴール）。下部組織（スビエタ）育ち。
+#     https://www.mundodeportivo.com/futbol/real-sociedad/20261130/1004257181/esperanza-debe-llamarse-dani-diaz-primer-gol-real-cinco-dias-locos.html
+# ESPN の試合データ（site.api.espn.com esp.1 summary event=401882788、2026-11-29 20:00 UTC、レアル・アレーナ）:
+#   レアル・ソシエダ 2-4 セビージャ。2分 フェリックス・コレイア／37分 ルベン・バルガス（頭）／49分 スチッチ（ソシエダ）／84分 フォファナ／90分 ダニ・ディアス（ソシエダ）／90+6分 イサーク・ロメロ。
+#   久保は先発、73分にダニ・ディアスと交代。シュート2本・枠内0。
+# 久保の直近の公式戦6試合（各試合の ESPN summary の名簿で数えた）:
+#   11/1 アスレティック戦 途中出場／11/5 リヨン戦（EL）出場なし／11/8 ラージョ戦 先発／11/22 ラシン戦 途中出場／11/26 パレス戦（EL、ロンドン）出場なし／11/29 セビージャ戦 先発73分。
+#   → 「3試合ぶりの先発」（サッカーキングの「公式戦3試合ぶりのスタメン」と一致）。6試合で先発2・途中出場2・出場なし2。
+# 順位表（ESPN esp.1 standings、12/1 取得）: 5位セビージャ 勝ち点22、6位ソシエダ 勝ち点22（14試合 7勝1分6敗）。サッカーキングの「セビージャに抜かれて6位に後退（勝ち点は同じ）」と一致。
+# 次の試合（ESPN schedule fixture=true）: 12/2 18:00 UTC、ホームでレアル・マドリード戦。
+#   食い違い: サッカーキングの2本は「来月3日」、1本は「来月2日」。ESPN では現地2日（日本時間3日の朝）。台本は「現地2日」と言う。
+# 前の本との重なり: 20261128_kubo_bench_sociedad（パレス戦は出番なし・監督の起用の説明）。20261123_kubo_racing_loss（ラシン戦）。
+#   → 今回の初出は、セビージャ戦の先発・完敗・現地紙の採点・監督の「復帰に不満はない」・ダニ・ディアスの初ゴール。パレス戦の監督の説明は繰り返さない。
+# 【言わないこと】アス・エル・デスマルケの評価（原文を読めていない）／ダニ・ディアスの年齢・バレネチェアの離脱（題から離れる）／移籍の話（11/21 の回）／「ライバルに奪われた」と言い切ること。
+# 本人の言葉: 無し（久保本人の試合後の発言は、読めた記事のどれにも無い）→ X。
+# 写真（_pool.png と横切りを目で見た）: ゲキサカの日本代表フォト 463287（11/14 ブラジル戦、©Koki NAGAHAMA/GEKISAKA）の 25・14・16枚目＝01・02・05（久保本人、顔が切れていない）。
+#   この回の写真ではない（ソシエダのセビージャ戦で代理店表記の無い写真は見つからなかった。サッカーキングの3本は Getty、ムンド・デポルティーボの主写真は顔が小さく出どころ不明）。台本で「この試合の写真」とは言わない。
+#   01_wr＝01 を右寄せに切った横（見立ての表が左に乗るので、久保の顔を右の0.75〜0.87に置いた。1.3倍）。
+#   取り込んで外したもの: 3枚目（線審）・10枚目（ブラジルの選手）・21枚目（縦切りがブラジルの選手に寄る）。22枚目（04）は顔が手と頭で隠れるので台本では使わない。
+#   11/28 の回はこのギャラリーの 5・8・13・27、11/23 の回は 1・6 を使った。今回は使っていない番号だけ。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [久保建英, レアル・ソシエダ, セビージャ, マタラッツォ監督, ダニ・ディアス, レアル・マドリード]
+
+short_style: X
+short_hook_word: 現地紙が酷評
+short_photos:
+  - assets/images/20261201_kubo_sevilla_criticism/05_v.jpg
+  - assets/images/20261201_kubo_sevilla_criticism/01_v.jpg
+  - assets/images/20261201_kubo_sevilla_criticism/02_v.jpg
+short_question: 久保建英は、レアル・マドリード戦で先発すると思いますか。
+short_telops: []
+
+theme:
+  id: kubo_sevilla_criticism
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: 久保建英、3試合ぶり先発もソシエダ完敗。採点は「見ていて痛々しい」
+  hook: ""
+  question: 3試合ぶりに先発した久保建英は、現地でどう評価されたのか
+  takeaway: 直近の公式戦6試合で、久保の先発は2試合。久しぶりの先発で現地紙は厳しい採点を付け、監督は「復帰に不満はない」と話した。久保に代わって入ったダニ・ディアスは初ゴールを決めた
+
+thumbnail:
+  layout: face
+  line1: 久保建英 3試合ぶり先発
+  line2: 採点は「痛々しい」
+  tags: [久保建英, レアル・ソシエダ]
+  photo: assets/images/20261201_kubo_sevilla_criticism/05_w.jpg
+  short_photo: assets/images/20261201_kubo_sevilla_criticism/05_v.jpg
+
+answer: 地元紙は「見ていて痛々しい」と採点。監督は「復帰に不満はない」と話し、代わりに入った若手を称えた
+watch: 現地12月2日、ホームでのレアル・マドリード戦
+
+sections:
+  - id: what
+    main: true
+    heading: 3試合ぶりに先発した久保建英は、どう評価されたのか
+    tier: 報道
+    telop: 現地紙「右足のクロスは見ていて痛々しい」
+    say:
+      - text: 出番が減っていたレアル・ソシエダの久保建英が、3試合ぶりに先発しました。
+      - text: けれど11月29日、ホームでセビージャに2対4で完敗。
+      - text: スペインの地元紙は、久保の採点にこう書いています。
+        image: assets/images/20261201_kubo_sevilla_criticism/01_w.jpg
+      - voice: 地元紙
+        text: 目立たなかった。右足からの悪いクロスが何本も。
+      - voice: 地元紙
+        text: 見ていて痛々しい。
+        emph: true
+        cont: true
+      - voice: 地元紙
+        text: 後半も、左足は良くならなかった。とても心配だ。
+        cont: true
+      - text: 一方で、マタラッツォ監督は、先発に戻った久保をこう語っています。
+        image: assets/images/20261201_kubo_sevilla_criticism/02_w.jpg
+      - voice: マタラッツォ監督
+        text: 1対1では良い場面も、そうでない場面もありました。
+      - voice: マタラッツォ監督
+        text: 彼の復帰に不満はありません。またピッチで見られてよかった。
+        cont: true
+        image: assets/images/20261201_kubo_sevilla_criticism/05_w.jpg
+    official: false
+    sources:
+      - https://www.mundodeportivo.com/futbol/real-sociedad/20261129/1004257099/1x1-real-sociedad-sevilla.html
+      - https://www.mundodeportivo.com/futbol/real-sociedad/20261129/1004257153/matarazzo-estalla-fragilidad-defensiva-no-empezar-partidos-asi.html
+      - https://www.soccer-king.jp/news/world/esp/20261130/2233224.html
+      - https://www.espn.com/soccer/match/_/gameId/401882788
+  - id: rival
+    heading: 久保建英に代わって入った、ダニ・ディアスの初ゴール
+    tier: 報道
+    telop: 73分 久保→ダニ・ディアス。90分にトップチーム初ゴール
+    say:
+      - text: 久保は後半の73分に交代しました。
+      - text: 代わって右サイドに入ったのは、クラブの下部組織で育ったダニ・ディアス。
+      - text: 今季初めて一軍の試合に出た若手が、試合終了間際に一軍で初ゴール。
+        image: assets/backgrounds/cut_レアル・ソシエダ.png
+      - text: 監督は、この若手をこう称えています。
+        image: assets/images/20261201_kubo_sevilla_criticism/02_w.jpg
+      - voice: マタラッツォ監督
+        text: 彼の動き出しも、献身的なプレーも、
+      - voice: マタラッツォ監督
+        text: そして決めたゴールも、すべて気に入った。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882788
+      - https://www.mundodeportivo.com/futbol/real-sociedad/20261130/1004257181/esperanza-debe-llamarse-dani-diaz-primer-gol-real-cinco-dias-locos.html
+      - https://www.soccer-king.jp/news/world/esp/20261130/2233183.html
+  - id: view
+    viewpoint: true
+    heading: 久保建英は、直近の6試合でどれだけ先発したのか
+    tier: 報道
+    telop: 直近の公式戦6試合で、久保の先発は2試合
+    say:
+      - text: 見立てです。今回の先発は、直近の公式戦6試合で2試合目でした。
+        image: assets/images/20261201_kubo_sevilla_criticism/01_wr.jpg
+        card: {type: table, title: 久保建英 直近の公式戦6試合, columns: [日付, 相手, 久保], rows: [[11月1日, アスレティック, 途中出場], [11月5日, リヨン, 出場なし], [11月8日, ラージョ, 先発], [11月22日, ラシン, 途中出場], [11月26日, パレス, 出場なし], [11月29日, セビージャ, 先発]], highlight_row: 5}
+      - text: 久保の出番が限られるなか、チームはリーグ戦で連敗し、スペイン1部で6位です。
+        card: none
+      - text: 次は現地12月2日、ホームでのリーグ戦、レアル・マドリード戦です。
+        image: assets/images/20261201_kubo_sevilla_criticism/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882788
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+# 流れの点検: output/flow/20261201_kubo_sevilla_criticism.md（読み手: Gemini を4回。出た穴は直し、採らなかったものは控えに理由を書いた）

@@ -1,0 +1,149 @@
+# 取材メモ（2026年11月28日）佐野海舟・佐野航大の兄弟ボランチ。闘莉王は「どちらも遠藤航」、弟は「あまり似ていないタイプ」（ニュースのショート。見せ方 Y＝佐野航大本人の言葉から）
+# 取材: 2026-11-28。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと Yahoo!ニュースの検索一覧の見出しだけ）。
+# 題材の元: Football Tribe 日本語版 2026-11-27 6:05pm「佐野航大と佐野海舟の兄弟共演に異論！「どちらも遠藤航」と日本代表OB分析のワケ」（文 Shota。全文） https://football-tribe.com/japan/2026/11/27/361878/
+#   ・闘莉王さんは 11/19 に自分の YouTube「闘莉王TV」でパラグアイ戦を振り返り、出場選手を採点する中で佐野兄弟を分析（トライブの記述）。
+#   ・トライブが「」で引いた言葉（トライブの書き方。闘莉王TV の動画そのものは見ていない＝原文の字句との一致は確かめられない）:
+#       「どちらも守備で相手を潰すタイプ」「どちらも遠藤航（のタイプ）」（括弧はトライブの補足）
+#       「どちらか一方がボールをさばく役割を担うと、展開がぎこちなくなり、攻撃にスムーズさが出てこない」
+#       「2人のプレースタイルは一緒」「どちらかが出場するなら、もう一方は控えに回るべきだ」
+#       「前に出ていく動きや、試合のリズムを生み出すプレーが不足しているため、同時起用では中盤の機能が重なってしまう」
+#     → 前例（20261120_ito_usage_moriyasu・20261120_kubo_unexpected_plays）と同じく、闘莉王さんの言葉は voice にせず「〜と話した、と伝えられています」の伝聞にする。
+#     → 使うのは「どちらも守備で相手を潰すタイプ」「どちらも遠藤航」と「同時に使うと中盤の役割が重なる」という見方だけ。
+#       「控えに回るべき」・縦パスやバックパスの課題・前半の判断の指摘は、選手を小さく見せる言い方になるので使わない（批判ではなく「役割が重なる」という見立てとして出す）。
+#     → トライブの冒頭「遠藤航（リバプール）が引退し」は、何からの引退か（代表か）が書かれておらず確かめていないので使わない。
+# 本人の言葉（Number Web 2026-11-22、ミムラユウスケ、佐野航大の単独インタビュー〈全3回〉の1回目。全文） https://number.bunshun.jp/articles/-/872792 （Yahoo!ニュース版 a4162e01687ef17524155640b68b29dc6fbc84a3 も同じ）
+#   航大が兄・海舟について:「例えば、兄ちゃんは……」「身体をぶつけてボールを奪ったり、相手とボールの間に自分の身体に入れて取るタイプ。自分とはあまり似ていないタイプだと思っていて。逆に自分は、相手に身体は寄せますけど、そこから足を絡ませに行って取るイメージなんです」
+#   → 兄の奪い方を述べた前半は原文に「自分の身体に入れて」と字の乱れがあるので声にせず、語りで「体をぶつけて奪うタイプ、と航大は話します」と言い換える。声にするのは後半（「自分とはあまり似ていないタイプだと思っていて」「逆に自分は〜イメージなんです」）だけで、字は変えない。
+#   航大の言葉は闘莉王さんの指摘（11/19 の動画、11/27 の記事）への返事ではない（インタビューが先に出ている）。台本でも「答えた」「反論した」とは言わない。
+# 試合の事実（ESPN の試合データ site.api.espn.com fifa.friendly summary event=401916336、2026-11-17 13:10 UTC、シンガポール国立競技場）:
+#   日本 1-2 パラグアイ。2分 カセレス／40分 グスタボ・ゴメス（どちらも CK から）／85分 福田師王（日本）。
+#   Kodai Sano 先発（LM 表記）、61分に田中碧と交代。Kaishu Sano 先発（RM 表記）、71分に福田師王と交代。→ 2人がそろってピッチにいたのは 61分まで。
+#   ※ ESPN の位置表記は LM・RM だが、ゲキサカ・サッカーダイジェストの記事はダブルボランチと書く。台本は「ダブルボランチ」（記事）で言い、ESPN の位置表記は使わない。
+# 2人そろっての先発（見出しだけ確かめた）: ゲキサカ 9/25「日本代表史上初の兄弟ボランチ同時先発…兄・佐野海舟には嬉しさも」（9月のウルグアイ戦）、スポーツ報知 9/24「三浦泰年＆知良以来の日本代表・兄弟同時先発」。
+#   → パラグアイ戦は「9月のウルグアイ戦に続いて」2人で先発。「2度目」とは言い切らない（間の試合を全部は見ていない）。
+# 前の本との重なり: 20261119_sano_longest（航大の61分＝A代表で最長・久保の称賛・本人の反省）／20261121_sano_psv_old_coach／20261125_sano_bernabeu（航大のPSV）／20261111_sano_brazil_rematch（海舟のW杯ブラジル戦の言葉）。
+#   → 今回の初出: 闘莉王さんの兄弟評と、航大が語った「奪い方の違い」。61分・久保の言葉・A代表最長は言わない（61分は表の中の数字としてだけ）。
+# 【言わないこと】「控えに回るべき」／闘莉王さんの課題の指摘（縦パス・判断）／遠藤航の引退／航大の言葉を闘莉王さんへの反論として扱う／試合の失点の経過。
+# 写真（目で見た。_pool.png）: 01＝佐野海舟（ゲキサカ 462938 の主写真、11/10 の練習。右下に「©Kok…」＝ゲキサカの撮影者の表記で代理店ではない）／
+#   02・04＝兄弟2人の肩組み（Number 872792、photograph by Kiichi Matsumoto。左が航大・右が海舟。PSV の写真 03・06 と顔で突き合わせた）／
+#   03・06＝航大の PSV（Number 872793、photograph by Daisuke Nakashima）／05・07＝航大のインタビュー（Number 872794、photograph by UDN SPORTS）／08＝海舟の練習（サッカーキング 2226424 の主写真。画像の中に代理店の表記は無い）。
+#   09＝02 の右半分を切り出した海舟、10＝02 の左半分を切り出した航大（兄弟を1人ずつ並べるため）。代理店（Getty・AFLO・AFP 等）は無し。トライブの主写真はアフロスポーツ表記なので使っていない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [佐野海舟, 佐野航大, 田中マルクス闘莉王, 遠藤航, 日本代表]
+
+short_style: Y
+short_hook_quote: 自分とはあまり似ていないタイプだと思っていて。
+short_photos:
+  - assets/images/20261128_sano_brothers_tulio/10_v.jpg
+  - assets/images/20261128_sano_brothers_tulio/09_v.jpg
+  - assets/images/20261128_sano_brothers_tulio/03_v.jpg
+  - assets/images/20261128_sano_brothers_tulio/01_v.jpg
+short_question: 佐野海舟と佐野航大のダブルボランチ、また見たいと思いますか。
+short_telops: []
+
+theme:
+  id: sano_brothers_tulio
+  league: japan
+  league_name: 日本代表
+  prefix: ""
+  title: 佐野海舟と佐野航大、闘莉王は「どちらも遠藤航」。弟が語っていた違いとは
+  hook: ""
+  opening_image: assets/images/20261128_sano_brothers_tulio/02_w.jpg
+  question: 闘莉王が「どちらも遠藤航」と見た佐野兄弟を、弟の航大はどう違うと話していたのか
+  takeaway: 闘莉王さんは2人を、守備で相手を潰す同じタイプと見て、同時に使うと役割が重なると話した。航大本人は、兄は体をぶつけて、自分は足を絡ませて奪うと、奪い方の違いを語っていた。パラグアイ戦で2人が並んだのは61分まで
+
+thumbnail:
+  layout: versus
+  photos:
+    - assets/images/20261128_sano_brothers_tulio/09_v.jpg
+    - assets/images/20261128_sano_brothers_tulio/10_v.jpg
+  names: [佐野海舟, 佐野航大]
+  line1: 佐野海舟と佐野航大
+  line2: 「どちらも遠藤航」？
+  tags: [佐野海舟, 佐野航大]
+  photo: assets/images/20261128_sano_brothers_tulio/02_w.jpg
+  short_photo: assets/images/20261128_sano_brothers_tulio/10_v.jpg
+
+answer: 闘莉王さんは同じタイプと見たが、航大本人は、兄は体をぶつけて、自分は足を絡ませて奪う、と違いを話していた
+watch: 次の日本代表戦の中盤の組み合わせ
+
+sections:
+  - id: what
+    main: true
+    heading: 闘莉王が見た兄弟ボランチと、弟が語っていた違い
+    tier: 報道
+    telop: 佐野兄弟に闘莉王「どちらも遠藤航」。弟は「あまり似ていない」
+    say:
+      - text: 中盤を組む佐野兄弟を、闘莉王さんは「どちらも遠藤航」と見ました。
+        image: assets/images/20261128_sano_brothers_tulio/02_w.jpg
+      - text: 一方、弟の航大は、兄は体で奪うタイプだと話していました。
+        image: assets/images/20261128_sano_brothers_tulio/03_w.jpg
+      - voice: 佐野航大
+        text: 自分とはあまり似ていないタイプだと思っていて。
+        emph: true
+      - voice: 佐野航大
+        text: 逆に自分は、相手に身体は寄せますけど、
+        cont: true
+      - voice: 佐野航大
+        text: そこから足を絡ませに行って取るイメージなんです。
+        cont: true
+      - text: 11月22日に出たインタビューでの言葉です。
+        image: assets/images/20261128_sano_brothers_tulio/09_w.jpg
+      - text: 元日本代表の田中マルクス闘莉王さんは19日、
+      - text: 自分のユーチューブで、17日のパラグアイ戦を振り返りました。
+      - text: 2人を「どちらも守備で相手を潰すタイプ」と話したと伝えられています。
+        emph: true
+      - text: 相手の攻撃を、体を当てて止める守備です。
+      - text: 2人とも、守備で中盤を支えてきた遠藤航と同じタイプ。
+      - text: 同時に使うと、中盤の役割が重なる、という見方です。
+        image: assets/images/20261128_sano_brothers_tulio/10_w.jpg
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/11/27/361878/
+      - https://number.bunshun.jp/articles/-/872792
+      - https://number.bunshun.jp/articles/-/872776
+      - https://number.bunshun.jp/articles/-/872793
+      - https://number.bunshun.jp/articles/-/872794
+      - https://web.gekisaka.jp/news/japan/detail/?463406-463406-fl
+      - https://web.gekisaka.jp/news/japan/detail/?462938-462938-fl
+      - https://www.soccer-king.jp/news/japan/national/20261110/2226424.html
+      - https://web.gekisaka.jp/news/japan/detail/?463384-463384-fl
+  - id: game
+    heading: パラグアイ戦で、兄弟が並んだ時間
+    tier: 報道
+    telop: 日本 1-2 パラグアイ。兄弟そろって先発
+    say:
+      - text: パラグアイ戦は、日本が1対2で敗れました。
+        card: {type: table, title: パラグアイ戦の佐野兄弟（日本 1-2 パラグアイ）, columns: [選手, 所属, 出場], rows: [[佐野海舟（兄）, マインツ, 先発・71分まで], [佐野航大（弟）, PSV, 先発・61分まで]], highlight_row: 0}
+        image: assets/images/20261128_sano_brothers_tulio/08_w.jpg
+      - text: 試合が始まってから61分で弟の航大が、71分で兄の佐野海舟が交代しました。
+        card: {type: table, title: パラグアイ戦の佐野兄弟（日本 1-2 パラグアイ）, columns: [選手, 所属, 出場], rows: [[佐野海舟（兄）, マインツ, 先発・71分まで], [佐野航大（弟）, PSV, 先発・61分まで]], highlight_row: 1}
+      - text: 2人がそろって先発したのは、9月のウルグアイ戦に続いてです。
+        card: none
+        image: assets/images/20261128_sano_brothers_tulio/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401916336
+  - id: view
+    viewpoint: true
+    heading: 同じタイプか、違うタイプか。2人の見方を並べると
+    tier: 背景
+    telop: 闘莉王は「同じタイプ」、航大は「奪い方が違う」
+    say:
+      - text: 見立てです。闘莉王さんの見方は「同じタイプ」。
+      - text: 本人の見方は「奪い方が違う」。2つの見方は分かれています。
+        image: assets/images/20261128_sano_brothers_tulio/02_w.jpg
+      - text: その2人が、パラグアイ戦で並んだのは61分まで。
+      - text: そこからの10分は、兄の佐野海舟が田中碧とピッチにいました。
+        emph: true
+      - text: 次の代表戦で、2人がまた並ぶのか。中盤の組み合わせが見どころです。
+        image: assets/images/20261128_sano_brothers_tulio/10_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401916336
+      - https://number.bunshun.jp/articles/-/872792
+      - https://football-tribe.com/japan/2026/11/27/361878/

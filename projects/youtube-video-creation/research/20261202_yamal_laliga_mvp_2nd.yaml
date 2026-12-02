@@ -1,0 +1,145 @@
+# 取材メモ（2026年12月2日）ヤマルが2年連続でディ・ステファノ賞（リーガの最優秀選手）、サラ賞（スペイン人の最多得点者）と2冠。受賞の場で語ったこと（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-02。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: サッカーキング 2026-12-01「ヤマルが2年連続でラ・リーガ最優秀選手に！…スペイン人最多得点賞との“2冠”達成」（全文）。
+# どの賞か（一次情報で確かめた）:
+#   ・スペインのスポーツ紙が毎年出す表彰（ガラは 2026-11-30）。ラ・リーガ公式の表彰ではない。
+#     ディ・ステファノ賞＝その紙の審査員が選ぶリーグの最優秀選手（"fue elegido mejor jugador de la temporada. El jurado de este diario…"）。
+#     サラ賞＝スペイン人選手のリーグ最多得点者。ピチーチ賞（得点王）はムバッペ。
+#   ・MARCA 2026-11-30「Premio Di Stéfano y Zarra: El rey es Lamine」: 2冠。「La pasada campaña ya se llevó el Trofeo Di Stéfano」＝2年連続。
+#     サラ賞はフェラン・トーレス（いまは PSG、ガラは欠席）と分け合い。2人とも16得点。ヤマルは12アシストで直接絡んだ得点は28。
+#   ・FCバルセロナ公式 2026-05-25「Lamine Yamal y Ferran ganan el Trofeo Zarra」: サラ賞が2005-06に始まってから、バルセロナの選手が取るのは初めて。
+#     レアル・ソシエダのオヤルサバルに1点差。同じ季にジョアン・ガルシアがサモラ賞。
+#   → 語りでは賞の名前（ディ・ステファノ賞・サラ賞）と中身を言い、紙の名前は出さない。「ラ・リーガ公式の」とは言わない。
+#   ※ 11/18 付けの別の記事（Mundo Deportivo「elegido Mejor Jugador de LaLiga 2025/26」）は別の表彰。混ぜない。
+# 本人の言葉（スペイン語の原文。MARCA 同記事、受賞の場で）:
+#   "Estoy feliz. Al final estos premios marcan un poco cómo está el equipo. Joan tiene su premio, Cuba cada vez se hace más grande... es uno de los mejores centrales del mundo. Cuando el equipo está bien, yo también estoy bien. Estoy muy contento, tengo que seguir creciendo. Ahora tengo 19 y tengo que seguir creciendo"
+#   "Vamos a intentarlo, seguro que sale. Quedan muchos meses, ahora estamos en noviembre."（チャンピオンズリーグについて → 題から離れるので使わない）
+#   → 台本の言葉は、このスペイン語を私が日本語にしたもの。「...」で切れた所は補わず、前後をそれぞれ訳した。
+# 出典で確かめたこと:
+#   ・サッカーキング: 昨季（2025-26）は負傷もあり38試合中28試合の出場で16得点12アシスト、バルセロナはリーグ連覇。
+#     サモラ賞（1試合あたりの失点が最も少ないGK）＝ジョアン・ガルシア、ファンが選ぶ賞＝クバルシ、ミゲル・ムニョス賞（最優秀監督）＝フリック。
+#     今季のリーガは14試合で11得点11アシスト。バルセロナは13勝1敗で首位。
+#   ・ESPN scoreboard 2026-12-02: Atlético Madrid at Barcelona（20:30 UTC）＝次はホームのアトレティコ戦。
+# 自分で数えたもの: 直接絡んだ得点（得点＋アシスト）の1試合あたり。昨季 28÷28試合＝1.0。今季 22÷14試合＝約1.57。
+# 気をつけた点:
+#   ・題の「ラ・リーガ最優秀選手」は、表彰の主体を言わないと公式の賞に聞こえる。語りでは「リーガの最優秀選手に贈られるディ・ステファノ賞」とした。
+#   ・クバルシの「ファンが選ぶ賞」はサッカーキングの本文だけ（MARCA 本文はジョアンの賞だけ）。台本ではヤマルの言葉どおり「どんどん大きくなっている」だけを出し、賞の名前は言わない。
+# 前の本との重なり: scripts/20261124_yamal_sabah_rest（サバフ戦の欠場）／20261123_yamal_pk_comeback（PKでの逆転）／20261027_yamal_kopa_cubarsi（コパ賞）。今回の賞と言葉は初出。
+# 写真（目で見た）: 02＝ヤマルとフェラン・トーレス（FCバルセロナ公式のサラ賞の記事、5574x3716）／03＝ヤマル（Commons CC BY 4.0、2025年）／04＝スペイン代表のヤマル（Commons CC BY-SA 4.0、2026年7月）。
+#   外した: ガラの写真（MARCA、1200x675 でショートに2.8倍。背景に紙の名前も大きく出る）、Commons の小さい切り抜き（558x783）。
+# 本人の言葉: あり（上のスペイン語）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [ヤマル, バルセロナ, ジョアン・ガルシア, クバルシ, フェラン・トーレス, オヤルサバル]
+
+short_style: Y
+short_hook_quote: チームが良ければ、僕も良くなるんです。
+short_photos:
+  - assets/images/20261202_yamal_laliga_mvp_2nd/02_v.jpg
+  - assets/images/20261202_yamal_laliga_mvp_2nd/03_v.jpg
+  - assets/images/20261202_yamal_laliga_mvp_2nd/04_v.jpg
+short_question: ヤマルは今季、昨季の28を超えるゴールに絡めると思いますか。
+short_telops: []
+
+theme:
+  id: yamal_laliga_mvp_2nd
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: ヤマル、2年連続のリーガ最優秀選手とサラ賞の2冠。19歳が真っ先に挙げた名前
+  hook: ""
+  question: 2年連続でリーガの最優秀選手に選ばれたヤマルは、受賞の場で何を語ったのか
+  takeaway: ヤマルは昨季28試合で16得点12アシスト、1試合に1回ゴールに絡んだ。今季は14試合で11得点11アシストと、1試合あたり1.5回を超えるペースで、受賞の場では自分よりチームメートの名前を先に挙げた
+
+thumbnail:
+  layout: face
+  line1: ヤマル 2年連続の最優秀選手
+  line2: 19歳が名前を挙げた2人
+  tags: [ヤマル, バルセロナ]
+  photo: assets/images/20261202_yamal_laliga_mvp_2nd/02_w.jpg
+  short_photo: assets/images/20261202_yamal_laliga_mvp_2nd/02_v.jpg
+
+answer: チームが良ければ自分も良くなる、と語り、ジョアン・ガルシアとクバルシの名前を挙げた。まだ19歳、もっと成長したい
+watch: 12月2日 バルセロナ対アトレティコ・マドリード
+
+sections:
+  - id: what
+    main: true
+    heading: 2年連続の最優秀選手。ヤマルが受賞の場で語ったこと
+    tier: 報道
+    telop: ヤマル「チームが良ければ、僕も良くなる」
+    say:
+      - text: バルセロナのヤマルが、昨季の活躍で、2年連続のディ・ステファノ賞。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/02_w.jpg
+      - text: リーガの最優秀選手に贈られる賞です。
+      - voice: ヤマル
+        text: チームが良ければ、僕も良くなるんです。
+        emph: true
+      - voice: ヤマル
+        text: こういう賞は、結局はチームの調子を映すものだと思います。
+      - voice: ヤマル
+        text: ジョアンも賞を取ったし、クバルシはどんどん大きくなっている。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/03_w.jpg
+      - voice: ヤマル
+        text: 今では、世界でも指折りのセンターバックです。
+        cont: true
+      - text: ジョアン・ガルシアは、失点の少ないキーパーに贈られるサモラ賞を受けました。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/02_w.jpg
+      - text: 対象は昨季のリーグ戦で、ヤマルは16得点12アシスト。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/04_w.jpg
+        card: {type: stats, title: ヤマル 昨季のリーグ戦, items: [[16, 得点, ""], [12, アシスト, ""], [2, 年連続, ディ・ステファノ賞]], focus: 2}
+      - text: バルセロナもリーグ連覇を果たしました。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/02_w.jpg
+      - voice: ヤマル
+        text: すごくうれしいです。
+        card: none
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/03_w.jpg
+      - voice: ヤマル
+        text: でも、まだ19歳。もっと成長しないといけません。
+        cont: true
+        emph: true
+    official: false
+    sources:
+      - https://www.marca.com/futbol/premios-marca/2026/11/30/premio-di-stefano-zarra-rey-lamine.html
+      - https://www.soccer-king.jp/news/world/esp/20261201/2233499.html
+  - id: zarra
+    heading: もう一つのサラ賞は、バルセロナの選手で初めて
+    tier: 報道
+    telop: サラ賞はバルセロナの選手で初めて
+    say:
+      - text: もう一つは、スペイン人のリーグ最多得点者に贈られるサラ賞です。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/04_w.jpg
+      - text: ヤマルは、同じバルセロナのフェラン・トーレスと得点で並び、2人で分け合いました。
+        card: {type: table, title: 昨季 スペイン人のリーグ得点, columns: [選手, クラブ, 得点], rows: [[ヤマル, バルセロナ, 16], [フェラン・トーレス, バルセロナ, 16], [オヤルサバル, レアル・ソシエダ, 15]], highlight_row: 0}
+      - text: 3番手のレアル・ソシエダ、オヤルサバルとは1点差。
+      - text: 2005-06シーズンに始まったこの賞、バルセロナの選手では初めてです。
+        card: none
+        emph: true
+    official: false
+    sources:
+      - https://www.fcbarcelona.es/es/futbol/primer-equipo/noticias/4509422/lamine-yamal-and-ferran-torres-win-zarra-trophy/featured
+      - https://www.marca.com/futbol/premios-marca/2026/11/30/premio-di-stefano-zarra-rey-lamine.html
+  - id: view
+    viewpoint: true
+    heading: ヤマルがゴールに絡むペースは、昨季からどう変わったか
+    tier: 背景
+    telop: ゴールに絡んだ回数 昨季1試合1.0→今季1.5超
+    say:
+      - text: 見立てです。昨季のヤマルは28試合で、得点とアシストを合わせて28。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/03_w.jpg
+        card: {type: table, title: ヤマル リーグ戦で絡んだ得点, columns: [シーズン, 試合, 得点, アシスト, 1試合あたり], rows: [[昨季, 28, 16, 12, "1.0"], [今季, 14, 11, 11, "1.57"]], highlight_row: 0}
+      - text: 1試合に1回のペースでした。
+      - text: 今季は14試合で11得点11アシスト。
+        image: assets/images/20261202_yamal_laliga_mvp_2nd/02_w.jpg
+        card: {type: table, title: ヤマル リーグ戦で絡んだ得点, columns: [シーズン, 試合, 得点, アシスト, 1試合あたり], rows: [[昨季, 28, 16, 12, "1.0"], [今季, 14, 11, 11, "1.57"]], highlight_row: 1}
+      - text: 1試合あたり1.5回を超え、昨季より速いペースです。
+        emph: true
+      - text: このあとは、ホームでアトレティコ・マドリードを迎えます。
+        card: none
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/esp/20261201/2233499.html
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261202

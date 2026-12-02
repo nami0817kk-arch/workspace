@@ -1,0 +1,143 @@
+# 取材メモ（2026年11月30日）鈴木唯人がドリブルで独走し GK と1対1も止められ、フライブルクは 90+3分に追いつかれてライプツィヒと 2-2。勝てば首位だった（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-11-30。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# ESPN の試合データ（site.api.espn.com ger.1 summary event=401884724、2026-11-29 14:30 UTC）: フライブルク 2-2 ライプツィヒ。
+#   11分 マタノヴィッチ（頭、シェアハントのクロス）／43分 エッゲシュタイン（PK）／53分 エンクンク（PK）／90+3分 バウムガルトナー（右足、ゴミスの頭での落とし）。
+#   鈴木: 先発、78分に後藤啓介と交代。シュート3・枠内1・得点0・アシスト0。
+#   実況（commentary）: 7分 鈴木が頭でマタノヴィッチへつなぐ（シュートはブロック）／57分 鈴木のパスからベステのシュート（左に外れる）／
+#   59分「Attempt saved. Yuito Suzuki right footed shot from the centre of the box is saved ... by Maarten Vandevoordt」／71分 鈴木の左足のシュートはブロック。
+#   順位表（試合後）: ドルトムント 勝ち点24、バイエルン 23、フライブルク 23（3位）、ライプツィヒ 22。
+# SC フライブルク公式「Unglückliches Remis nach starkem Auftritt」（独語、全文）: 試合前、フライブルクは3位で勝ち点22、ライプツィヒは1つ下で21。勝ったほうに（少なくとも夜のドルトムント対レバークーゼンまで）首位が見えていた。
+#   59分「スズキが中盤を抜ける長いドリブルのあと、1対1で、よく反応したファンデフォールトに止められた」。90+3分、長いスローインのあとクリアしきれず、バウムガルトナー。
+#   シュスター監督（試合後）: „Es ist für den Moment hart, dass wir nur mit einem Punkt vom Platz gehen. In den vergangenen Wochen waren häufig wir es, die spät getroffen haben – heute war es eben anders"
+#   → 台本の訳「いまは、勝ち点1で終わったのがつらいです。」「ここ数週間、終盤に決めてきたのは私たちのほうでした。今日は、それが逆になりました。」（私が日本語にした。語順はなぞらず、意味は変えていない）
+# フットボールチャンネル post1059930（11/30、全文）: 鈴木は先発、59分に自陣ペナルティエリア手前で受け、ドリブルで敵陣へ。「約70メートル」を単独で運び GK ファンデフォールトと1対1、右足のシュートは好セーブに阻まれた。78分に後藤と交代。
+#   公式戦の連勝は6で止まる。7勝2分2敗 勝ち点23、2位バイエルンと勝ち点で並び得失点差で3位。次は12月2日 DFBポカール（カイザースラウテルン）、5日にホッフェンハイム（ホーム）。
+# サッカーキング（11/30、全文）: 59分 自陣からスピードに乗ったドリブルで GK との1対1まで。77分に交代（ESPN・クラブ公式は78分）。
+# OneFootball（独語、採点の記事）: 59分の独走は「glänzender Sololauf」、GK が完璧な時に飛び出して止めた。
+# 11/26 のトゥウェンテ戦（11/27 の本で ESPN を確かめ済み）: フライブルクは 90+3分のベステの得点で 2-1 勝利。→ 3日後、同じ 90+3分に失点した。
+# 食い違い（気をつけた点）:
+#   ・鈴木の交代: サッカーキング 77分、ESPN・クラブ公式・フットボールチャンネル 78分。→ 78分。
+#   ・独走の距離: 「約70メートル」はフットボールチャンネルの目測（11/27 の回でも使わないと決めた）。→「自陣から、相手ゴール前まで」と言い、メートルは言わない。
+#   ・受けた場所: フットボールチャンネル「自陣ペナルティエリア手前」、クラブ公式「中盤を抜ける」。→「自陣で受けて」。
+#   ・首位: クラブ公式は「少なくとも夜の試合まで」。夜はドルトムントが勝って勝ち点24。フライブルクが勝っていれば25で上回るが、これは私の計算 → 「勝てば首位に立てる一戦」（クラブ公式の言い方）まで。
+#   ・2位か3位か: フットボールチャンネル「バイエルンと並び得失点差で3位」、ESPN も3位。一致。
+# 自分で数えたもの: 59分の時点でスコアは 2-1（53分に1点を返された6分後）。鈴木のシュート3本のうち枠内はこの1本だけ（ESPN）。
+#   フライブルクの終盤の得点: 11/26 トゥウェンテ戦 90+3分に決勝点 → 11/29 ライプツィヒ戦 90+3分に失点。
+# 前の本との重なり: 11/27 suzuki_yuito_first_assist（トゥウェンテ戦で自陣から運んで初アシスト）。→ 今回は「独走のあと GK に止められた1本」と「90+3分の明暗」。
+#   11/27 の台本の言い回し（「一気に前へ運びます」「自陣から相手のペナルティエリアの手前まで」）は使わない。
+# 【言わないこと】「約70メートル」／首位の計算の細部／PK の判定の細部／後藤の評価。
+# 本人の言葉: 見つからず（フットボールチャンネル・サッカーキング・クラブ公式・OneFootball・Bing ニュースの見出しを当たった）。→ X。シュスター監督の言葉を使う。
+# 写真（目で見た）: この試合の写真で使えるものは無かった（サッカーキング＝Getty、フットボールチャンネル＝Getty、クラブ公式の主写真は鈴木が写っていない、OneFootball は画面の切り抜き）。
+#   → 日本代表の鈴木（ゲキサカ自社撮影 ©Koki NAGAHAMA/GEKISAKA）の流用4枚。01＝11/19 の本の 03（パラグアイ戦のドリブル）、02〜04＝11/27 の本の 04・03・01（練習2枚と試合）。
+#   どれも本人・透かしはゲキサカ自社の表記だけ。台本で「この試合の写真」とは言わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [鈴木唯人, フライブルク, ライプツィヒ, シュスター監督, 後藤啓介]
+
+short_style: X
+short_hook_word: 独走と90+3分
+short_photos:
+  - assets/images/20261130_suzuki_yuito_freiburg_leipzig/04_v.jpg
+  - assets/images/20261130_suzuki_yuito_freiburg_leipzig/01_v.jpg
+  - assets/images/20261130_suzuki_yuito_freiburg_leipzig/02_v.jpg
+  - assets/images/20261130_suzuki_yuito_freiburg_leipzig/03_v.jpg
+short_question: 鈴木唯人は、12月5日のホッフェンハイム戦でゴールを決めると思いますか。
+short_telops: []
+
+theme:
+  id: suzuki_yuito_freiburg_leipzig
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: 鈴木唯人、独走からキーパーと1対1。勝てば首位のフライブルクに起きた終了間際
+  hook: ""
+  question: 鈴木唯人の独走のあと、首位が見えていたフライブルクに何が起きたのか
+  takeaway: 2-1の59分、鈴木は独走からキーパーと1対1になったが止められた。フライブルクは3日前に90+3分の決勝点で勝ったが、この日は同じ90+3分に追いつかれ、勝てば立てた首位を逃した
+thumbnail:
+  layout: face
+  line1: 鈴木唯人 独走で1対1
+  line2: 首位は終了間際に消えた
+  tags: [鈴木唯人, フライブルク]
+  photo: assets/images/20261130_suzuki_yuito_freiburg_leipzig/04_w.jpg
+  short_photo: assets/images/20261130_suzuki_yuito_freiburg_leipzig/04_v.jpg
+
+answer: 2対1の59分、鈴木の独走からの1本はキーパーに止められ、90+3分に追いつかれて2対2。勝てば立てた首位を逃した
+watch: 12月2日のドイツ杯・カイザースラウテルン戦、5日のホッフェンハイム戦（ホーム）
+sections:
+  - id: what
+    main: true
+    heading: 鈴木唯人の独走のあと、首位が見えていたフライブルクに何が起きたのか
+    tier: 報道
+    telop: フライブルク 2-2 ライプツィヒ。鈴木の1対1は止められ、終了間際に失点
+    say:
+      - text: 鈴木唯人の独走も実らず、終了間際に追いつかれたフライブルク。監督はこう話しました。
+      - voice: シュスター監督
+        text: いまは、勝ち点1で終わったのがつらいです。
+      - text: 相手は4位のライプツィヒ。勝てば、フライブルクが首位に立てる一戦でした。
+        image: assets/images/20261130_suzuki_yuito_freiburg_leipzig/02_w.jpg
+      - text: フライブルクは2点を先行しますが、53分にPKで1点を返されます。
+        card: {type: table, title: フライブルク 2-2 ライプツィヒ, columns: [分, できごと], rows: [[11分, マタノヴィッチが先制], [43分, エッゲシュタインのPK], [53分, エンクンクのPK], [59分, 鈴木のシュートは止められる], [90+3分, バウムガルトナーが同点]], highlight_row: 2}
+      - text: その6分後。自陣で受けた鈴木が、一人でゴール前まで持ち込みます。
+        card: {type: table, title: フライブルク 2-2 ライプツィヒ, columns: [分, できごと], rows: [[11分, マタノヴィッチが先制], [43分, エッゲシュタインのPK], [53分, エンクンクのPK], [59分, 鈴木のシュートは止められる], [90+3分, バウムガルトナーが同点]], highlight_row: 3}
+        image: assets/images/20261130_suzuki_yuito_freiburg_leipzig/01_w.jpg
+      - text: 1対1。右足のシュートは、相手キーパーのファンデフォールトに止められました。
+        emph: true
+        card: none
+      - text: そして90+3分。ロングスローの流れから決められ、試合は2対2で終わりました。
+        image: assets/images/20261130_suzuki_yuito_freiburg_leipzig/03_w.jpg
+        card: {type: table, title: フライブルク 2-2 ライプツィヒ, columns: [分, できごと], rows: [[11分, マタノヴィッチが先制], [43分, エッゲシュタインのPK], [53分, エンクンクのPK], [59分, 鈴木のシュートは止められる], [90+3分, バウムガルトナーが同点]], highlight_row: 4}
+      - text: 勝てば立てた首位に、あと一歩で届きませんでした。
+        emph: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884724
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/unglueckliches-remis-nach-starkem-auftritt/
+      - https://www.footballchannel.jp/2026/11/30/post1059930/
+      - https://www.soccer-king.jp/news/world/ger/20261130/2233135.html
+  - id: play
+    heading: この日の鈴木は、ほかにどんな場面を作ったのか
+    tier: 報道
+    telop: シュート3本。枠に飛んだのは独走の1本
+    say:
+      - text: この日の鈴木は、シュート3本。枠に飛んだのは、あの独走の1本でした。
+        image: assets/images/20261130_suzuki_yuito_freiburg_leipzig/01_w.jpg
+        card: {type: stats, title: 鈴木唯人 この試合, items: [[3, シュート, ""], [1, 枠内, "59分の1対1"], [78, 分まで出場, ""]], focus: 1}
+      - text: 57分には、鈴木のパスからベステがシュート。わずかに左へ外れました。
+      - text: 前の試合でアシストした鈴木。この日は、攻撃の起点になり続けました。
+      - text: 鈴木は78分に、同じ日本人の後藤啓介と交代しています。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884724
+      - https://onefootball.com/de/news/noten-freiburg-22-rb-leipzig-leipzig-punktet-spaet-frust-im-breisgau-43865265
+  - id: view
+    viewpoint: true
+    heading: 終了間際の1点は、フライブルクにとってどんな意味だったのか
+    tier: 報道
+    telop: 3日前は90+3分に勝ち越し、この日は90+3分に同点を許した
+    say:
+      - text: 見立てです。59分の鈴木の1本は、1点差から2点差へ戻せる場面でした。
+        card: none
+      - text: そしてフライブルクは3日前、トゥウェンテ戦の90+3分に決勝点を決めていました。
+        card: {type: table, title: フライブルクの90+3分, columns: [日付, 相手, 90+3分], rows: [[11月26日, トゥウェンテ, 決勝点で勝ち], [11月29日, ライプツィヒ, 同点にされる]], highlight_row: 0}
+      - text: この日は、同じ90+3分に追いつかれました。
+        emph: true
+        card: {type: table, title: フライブルクの90+3分, columns: [日付, 相手, 90+3分], rows: [[11月26日, トゥウェンテ, 決勝点で勝ち], [11月29日, ライプツィヒ, 同点にされる]], highlight_row: 1}
+      - text: 監督も、こう振り返っています。
+        card: none
+        image: assets/images/20261130_suzuki_yuito_freiburg_leipzig/02_w.jpg
+      - voice: シュスター監督
+        text: ここ数週間、終盤に決めてきたのは私たちのほうでした。
+      - voice: シュスター監督
+        text: 今日は、それが逆になりました。
+        cont: true
+      - text: 勝ち点23で3位。首位ドルトムントとは勝ち点1の差です。
+      - text: 次は12月2日、ドイツ杯のカイザースラウテルン戦です。
+    official: false
+    sources:
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/unglueckliches-remis-nach-starkem-auftritt/
+      - https://www.espn.com/soccer/match/_/gameId/401884724
+      - https://www.footballchannel.jp/2026/11/30/post1059930/
