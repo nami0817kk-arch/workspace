@@ -11,6 +11,7 @@ import '../game/world.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'scout_reveal.dart';
+import 'ticket_ui.dart';
 import 'theme.dart';
 import '../game/scoutplus.dart';
 
@@ -57,7 +58,9 @@ class ScoutScreen extends StatelessWidget {
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(tr('まだいない。下の行き先を見に行く', 'Nobody yet. Go and watch somewhere below'), style: ts(12, c: C.faint))),
             for (final c in g.scoutState.candidates) _CandidateCard(ctl: ctl, c: c),
             SectionTitle(tr('行き先', 'Where to look')),
-            for (final p in Place.values) _PlaceRow(ctl: ctl, p: p),
+            MentorBox(ctl: ctl),
+            for (final p in Place.values)
+              if (p != Place.mentor) _PlaceRow(ctl: ctl, p: p),
           ]);
           if (asTab) return list;
           return Scaffold(appBar: AppBar(backgroundColor: C.bg, title: Text(tr('スカウト', 'Scouting'), style: ts(17, w: FontWeight.w700))), body: list);
@@ -147,7 +150,7 @@ class _PlaceRow extends StatelessWidget {
                 }
               : null,
           style: FilledButton.styleFrom(backgroundColor: C.redDeep, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-          child: Text(tr('見に行く ${yen(p.cost)}', 'Watch ${yen(p.cost)}'), style: ts(12, w: FontWeight.w700)),
+          child: Text(g.placeCost(p) > 0 ? tr('見に行く ${yen(g.placeCost(p))}', 'Watch ${yen(g.placeCost(p))}') : tr('見に行く', 'Watch'), style: ts(12, w: FontWeight.w700)),
         ),
       ]),
     );
@@ -190,31 +193,51 @@ class _CandidateCard extends StatelessWidget {
         Wrap(spacing: 6, runSpacing: 4, children: [
           if (c.elite) Chip2(tr('アマのトップ・即戦力', 'Elite amateur'), color: C.gold, fg: const Color(0xFF241A06)),
           if (c.elite) Chip2(tr('契約金${yen(c.minBonus)}以上', 'Bonus ${yen(c.minBonus)}+'), color: C.redDeep),
+          if (c.place == Place.mentor) Chip2(tr('名伯楽の紹介・必ず入門', 'Referral · always signs'), color: C.gold, fg: const Color(0xFF241A06)),
           Chip2(tr('望み：${c.wishKnown ? c.wish.ja : '？'}', 'Wants: ${c.wishKnown ? c.wish.en : '?'}')),
-          Chip2(tr('気持ち ${c.interest.round()}', 'Interest ${c.interest.round()}')),
+          if (c.place != Place.mentor) Chip2(tr('気持ち ${c.interest.round()}', 'Interest ${c.interest.round()}')),
           Chip2(tr('伸びる時期：${f.growthText}', 'Bloomer: ${f.growthText}')),
           if (c.rival >= 0) Chip2(tr('${rivals[c.rival].nameJa}も狙っている', '${rivals[c.rival].name} is after him'), color: C.redDeep),
           if (c.fee > 0) Chip2(tr('移籍金 ${yen(c.fee)}', 'Fee ${yen(c.fee)}')),
-          Chip2(tr('あと${(c.expires - g.week).clamp(0, 99)}週', '${(c.expires - g.week).clamp(0, 99)} wk left'), fg: c.expires - g.week <= 1 ? C.warn : C.text),
+          if (c.place != Place.mentor)
+            Chip2(tr('あと${(c.expires - g.week).clamp(0, 99)}週', '${(c.expires - g.week).clamp(0, 99)} wk left'), fg: c.expires - g.week <= 1 ? C.warn : C.text),
         ]),
         Padding(padding: const EdgeInsets.only(top: 6), child: Text(g.candidateReveals(c).join(tr('・', ' · ')), style: ts(11, c: C.sub, h: 1.45))),
-        if (g.sideOf(c) != Side.none)
+        if (g.sideOf(c) != Side.none && c.place != Place.mentor)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(tr('口説ける見込み：本人 ${(c.interest / 10).round().clamp(0, 10)}割・${g.sideOf(c).ja} ${(g.supportOf(c) / 10).round()}割', 'Odds: him ${(c.interest).round()}% · ${g.sideOf(c).en.toLowerCase()} ${g.supportOf(c)}%'),
                 style: ts(11, w: FontWeight.w700, c: g.supportOf(c) < 40 ? C.warn : C.sub)),
           ),
-        if (c.wishKnown)
+        if (c.place == Place.mentor)
+          const SizedBox.shrink()
+        else if (c.wishKnown)
           Padding(padding: const EdgeInsets.only(top: 4), child: Text('「${c.wish.desc}」', style: ts(11, c: C.sub)))
         else
           Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('まず通うと望みが分かり、口説きやすくなる', 'Visit first: learn what he wants and the pitch gets much easier'), style: ts(11, w: FontWeight.w700, c: C.gold))),
         const SizedBox(height: 8),
-        Row(children: [
+        if (c.place == Place.mentor)
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: g.canSignMentor(c) ? () => ctl.signMentor(c) : null,
+              style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
+              child: Text(
+                  !g.canTake(c.f)
+                      ? tr('枠がいっぱい（空けば迎え入れられる）', 'No room yet (sign him once a spot opens)')
+                      : g.gym.money < c.minBonus
+                          ? tr('契約金${yen(c.minBonus)}が足りない', 'Need ${yen(c.minBonus)} for the bonus')
+                          : tr('迎え入れる（契約金${yen(c.minBonus)}）', 'Sign him (bonus ${yen(c.minBonus)})'),
+                  style: ts(13, w: FontWeight.w700)),
+            ),
+          )
+        else
+          Row(children: [
           Expanded(
             child: OutlinedButton(
               onPressed: g.visitsLeft > 0 && g.gym.money >= ScoutWork.watchCost ? () => ctl.watchCandidate(c) : null,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.line)),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('通う（${yen(ScoutWork.watchCost)}）', 'Visit (${yen(ScoutWork.watchCost)})'), style: ts(12, w: FontWeight.w700), maxLines: 1)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('通う', 'Visit'), style: ts(12, w: FontWeight.w700), maxLines: 1)),
             ),
           ),
           const SizedBox(width: 8),

@@ -209,6 +209,17 @@ class Game {
   bool get traineesFull => trainees >= gym.premises.trainees;
 
   /// その子を受け入れられるか（プロならプロの枠、プロテスト前ならその枠）
+  /// 古い保存の選手の身長・リーチを、新しい決め方で引き直す（1度だけ。名前・能力・階級は変えない）
+  void fixBodies() {
+    if (x['bd'] == 1) return;
+    for (final f in [...fighters, ...prospects.map((p) => p.fighter), ...sc.candidates.map((c) => c.f)]) {
+      final r = Rng(f.faceSeed ^ 0x5bd1);
+      f.heightCm = heightFor(f.walkKg, r);
+      f.reachCm = reachFor(f.heightCm, r, outBoxer: f.natStyle == Style.outBoxer);
+    }
+    x['bd'] = 1;
+  }
+
   bool canTake(Fighter f) => f.licensed ? !slotsFull : !traineesFull;
 
   /// 顔の絵を選ぶ（年ごろの合う絵から、今いる選手と入門希望で使っていない物を優先）
@@ -281,6 +292,7 @@ class Game {
     final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
     g.assignFace(kid);
     g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰りの高校生', 'A local high-schooler'));
+    g.x['bd'] = 1; // 体格は新しい決め方（2026-12-02）
     return g;
   }
 
