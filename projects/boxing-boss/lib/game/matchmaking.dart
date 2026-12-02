@@ -40,6 +40,8 @@ class Decision {
   final String kind; // inj / miss / shift / press / open / up
   final int fid, week; // 選手・試合の週
   final Map<String, dynamic> data;
+  /// 画面のカードの目印・決めたときに片付ける1件を見分ける（壊れた設備は設備ごと）
+  String get id => '$kind|$fid|$week|${data['f'] ?? ''}';
   Map<String, dynamic> toJson() => {'k': kind, 'f': fid, 'w': week, 'd': data};
   factory Decision.fromJson(Map j) => Decision('${j['k']}', (j['f'] as num).toInt(), (j['w'] as num).toInt(), Map<String, dynamic>.from((j['d'] as Map?) ?? {}));
 
@@ -219,7 +221,9 @@ extension MatchMaking on Game {
 
   /// 決める
   void decide(Decision d, int choice) {
-    decisions = [for (final e in decisions) if (!(e.kind == d.kind && e.fid == d.fid && e.week == d.week)) e];
+    // 押した1件だけを片付ける（同じ週に設備が2つ壊れても、もう1つは残す）
+    final at = decisions.indexWhere((e) => e.id == d.id);
+    if (at >= 0) decisions = [...decisions]..removeAt(at);
     final o = fixtureOf(d);
     if (d.kind == 'fix') {
       fixFacility(Facility.values[(d.data['f'] as num).toInt()], choice);

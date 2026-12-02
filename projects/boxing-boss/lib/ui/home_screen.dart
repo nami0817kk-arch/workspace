@@ -42,8 +42,8 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(tr('急ぎの用事はありません。練習を続けて次の週へ。', 'Nothing urgent. Keep training and move on.'), style: ts(13, c: C.sub)),
             ),
-          for (final d in g.decisions) DecisionCard(ctl: ctl, d: d),
-          for (final t in todos) _TodoCard(ctl: ctl, todo: t, goTab: goTab),
+          for (final (i, d) in g.decisions.indexed) DecisionCard(key: ValueKey('dc:${d.id}:${_dupe(g.decisions.take(i).map((e) => e.id), d.id)}'), ctl: ctl, d: d),
+          for (final (i, t) in todos.indexed) _TodoCard(key: ValueKey('td:${_todoId(t)}:${_dupe(todos.take(i).map(_todoId), _todoId(t))}'), ctl: ctl, todo: t, goTab: goTab),
           SectionTitle(tr('次の試合', 'Next fight')),
           _NextFight(ctl: ctl, goTab: goTab),
           SectionTitle(tr('選手の様子', 'Fighters'), trailing: Text('${g.fighters.length}/${g.gym.slots}', style: ts(13, w: FontWeight.w700, c: C.sub))),
@@ -127,8 +127,12 @@ class _Stat extends StatelessWidget {
       );
 }
 
+/// カードの目印：答えたカードの表示（答えの一言など）が、次のカードに移らないようにする
+String _todoId(Todo t) => '${t.kind.name}|${t.happen?.id ?? ''}|${t.offer == null ? '' : identityHashCode(t.offer)}|${t.prospect == null ? '' : identityHashCode(t.prospect)}|${t.fighterId ?? ''}|${t.ja}';
+int _dupe(Iterable<String> before, String id) => before.where((e) => e == id).length;
+
 class _TodoCard extends StatelessWidget {
-  const _TodoCard({required this.ctl, required this.todo, required this.goTab});
+  const _TodoCard({super.key, required this.ctl, required this.todo, required this.goTab});
   final GameController ctl;
   final Todo todo;
   final void Function(int) goTab;

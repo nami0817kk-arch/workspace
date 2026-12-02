@@ -161,7 +161,6 @@ extension TwilightWork on Game {
 
   /// 復帰を受け入れる：元の選手を、年と衰えを足して戻す
   String comebackAnswer(Pending p, bool yes) {
-    pending = pending.where((x) => !(x.key == p.key && x.other == p.other)).toList();
     final ob = alumni;
     if (p.other < 0 || p.other >= ob.length) return '';
     final m = ob[p.other];

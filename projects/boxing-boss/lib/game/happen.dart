@@ -214,6 +214,8 @@ class Pending {
   final String key;
   final int fighterId, week, other;
   Happen get h => happenByKey(key);
+  /// 画面のカードの目印・答えたときに片付ける1件を見分ける
+  String get id => '$key|$fighterId|$other|$week';
   Map<String, dynamic> toJson() => {'k': key, 'f': fighterId, 'w': week, 'o': other};
   factory Pending.fromJson(Map j) => Pending('${j['k']}', (j['f'] as num).toInt(), (j['w'] as num).toInt(), other: ((j['o'] ?? -1) as num).toInt());
 }
@@ -345,8 +347,10 @@ extension HappenWork on Game {
   /// 答える：相性と揺れで「効いた・変わらない・逆効果」が決まる。返すのは選手の様子
   String answer(Pending p, int choice) {
     final list = pending;
-    if (!list.any((x) => x.key == p.key && x.fighterId == p.fighterId)) return '';
-    pending = list.where((x) => !(x.key == p.key && x.fighterId == p.fighterId)).toList();
+    // 押したカードの1件だけを片付ける（同じ選手に同じ出来事が2件あっても、もう1件は残す）
+    final at = list.indexWhere((x) => x.id == p.id);
+    if (at < 0) return '';
+    pending = [...list]..removeAt(at);
     if (p.key == 'comeback') {
       final r = comebackAnswer(p, choice == 0);
       note(r, r);
