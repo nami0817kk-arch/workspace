@@ -1,0 +1,189 @@
+# 物語完結型ショート 勝頼if s3（2026-12-03）。本編 scripts/katsuyori-if-story.yaml（12/6 12:00 公開、video_id H8rg_UaeozI）から。12/7 に予約。
+# 形式は chosokabe_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 武田勝頼if_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/katsuyori-if/main/ K01〜K18）の切り出しと、実在の絵。死・切腹の場面そのものは描かない。史料に無い様子は足さない。
+title: 武田勝頼｜継ぐはずではなかった四男
+yt_title: 武田勝頼は本来、信玄の跡を継ぐ立場になかった　信玄の死の11日後に出た起請文と重臣たち
+description: '武田勝頼は、信玄の四男。本来、武田家を継ぐ立場にはありませんでした。母方の諏訪の名を継いで高遠城の城主を務め、平山優さんは、兄の義信の事件と死のあと、信玄は勝頼を跡継ぎに据えるしかなくなった、と書きます。
+
+  元亀4年4月12日に信玄が亡くなった11日後、重臣の内藤昌豊が3か条の起請文を出します。平山さんは、そこに勝頼と不仲だった人々がいたことがうかがえる、とみます。『甲陽軍鑑』は、勝頼は当主ではなく陣代だったとも書きますが、丸島和洋さんの『武田勝頼』は「勝頼は陣代であったか」という項目を立てています。平山さんは、勝頼には一門や重臣を束ねる権威が欠けていた、とみます。
+
+  本編では、もしも勝頼が長篠で勝っていたら武田家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#武田勝頼'
+- '#長篠の戦い'
+- '#武田信玄'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景・人物の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。勝頼の肖像だけは実在の絵（《武田勝頼像》）です。創作の台詞は入れていません。
+art_dir: out/story/katsuyori-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: katsuyori_if_story_s3
+header:
+  tag: 武田勝頼と重臣たち
+  title: 勝頼に、《権威》はあったか？
+now:
+- at: 勝頼は
+  text: 永禄5年　信濃・高遠
+  point: 0
+- at: 兄の義信
+  text: 義信の事件のあと　甲斐
+  point: 0
+- at: 元亀4年4月12日
+  text: 元亀4年4月　信濃
+  point: 1
+- at: もしも
+  text: もしも　長篠で勝っていたら
+  point: 2
+timeline:
+- label: '1562'
+- label: '1573'
+- label: '1575'
+shots:
+  PORT:
+    kind: real
+    image: paintings/shingen_katsuyori_portrait.jpg
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 0.72
+    focus: &id001
+    - 0.5
+    - 0.3
+    move: in
+    credit: 《武田勝頼像》16世紀後半
+    must: 勝頼の肖像
+  K08:
+    kind: ai
+    file: katsuyori-if/main/K08.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 山あいの石垣の山城（高遠城のイメージ）
+  K09:
+    kind: ai
+    file: katsuyori-if/main/K09.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 寺の堂内の位牌と線香
+  K11:
+    kind: ai
+    file: katsuyori-if/main/K11.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: left
+    must: 夜の山道を進む松明の隊列
+  K05:
+    kind: ai
+    file: katsuyori-if/main/K05.jpg
+    focus:
+    - 0.3
+    - 0.5
+    move: right
+    must: 評議の陣幕（想像図）
+  K07:
+    kind: ai
+    file: katsuyori-if/main/K07.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 甲斐の城下町と山並み
+  PORTb:
+    kind: real
+    image: paintings/shingen_katsuyori_portrait.jpg
+    crop:
+    - 0.0
+    - 0.05
+    - 1.0
+    - 0.8
+    focus: *id001
+    move: up
+    credit: 《武田勝頼像》16世紀後半
+    must: 勝頼の肖像
+  K01:
+    kind: ai
+    file: katsuyori-if/main/K01.jpg
+    focus:
+    - 0.5
+    - 0.45
+    move: in
+    must: 設楽原を望む勝頼の後ろ姿（想像図）
+  K02:
+    kind: ai
+    file: katsuyori-if/main/K02.jpg
+    focus:
+    - 0.5
+    - 0.45
+    move: in
+    must: 朝霧の設楽原
+lines:
+  # fact: katsuyori-77
+- 語り: "勝頼は、信玄の四男。本来、武田家を継ぐ立場には、なかった。"
+  shot: PORT
+  tone: 強調
+  pause: 0.12
+  # fact: katsuyori-77
+- 語り: "母方の諏訪の名を継いで、高遠城の城主を務めた。名乗りは、諏訪四郎。"
+  shot: K08
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-77
+- 語り: "平山優さんは、兄の義信の事件と死のあと、信玄は、勝頼を、跡継ぎに据えるしかなくなった、と書く。"
+  shot: K09
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-78
+- 語り: "元亀4年4月12日、信玄は、陣中で亡くなる。その11日後、重臣の内藤昌豊が、3か条の起請文を出した。"
+  shot: K11
+  tone: 重い
+  pause: 0.12
+  # fact: katsuyori-78
+- 語り: "平山さんは、そこに、勝頼と不仲だった人々がいたことが、うかがえる、と書く。"
+  shot: K05
+  tone: 重い
+  pause: 0.12
+  # fact: katsuyori-78
+- 語り: "重臣たちは、国衆への手紙に、御屋形様は病臥、と書いた。信玄の死は、伏せられた。"
+  shot: K07
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-82
+- 語り: "甲陽軍鑑は、勝頼は、信勝が16歳になるまでの代わりの当主、陣代だった、とも書く。丸島和洋さんの本は、勝頼は陣代であったか、という項目を立てている。"
+  shot: PORTb
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-80
+- 語り: "平山さんは、勝頼には、一門や重臣を束ねる、権威が欠けていた、とみる。"
+  shot: K01
+  tone: 重い
+  pause: 0.12
+  # tease：答えは本編 第3章の もしも（溝が埋まったかは記録から言えない）
+- 語り: "では、もしも長篠で勝っていたら。重臣たちとの溝は、埋まったのか。"
+  shot: K02
+  tone: 疑問
+  pause: 0.15

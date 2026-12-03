@@ -1,0 +1,184 @@
+# 物語完結型ショート 勝頼if s1（2026-12-03）。本編 scripts/katsuyori-if-story.yaml（12/6 12:00 公開、video_id H8rg_UaeozI）から。12/7 に予約。
+# 形式は chosokabe_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 武田勝頼if_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/katsuyori-if/main/ K01〜K18）の切り出しと、実在の絵。死・切腹の場面そのものは描かない。史料に無い様子は足さない。
+title: 長篠の鉄砲｜武田に足りなかったもの
+yt_title: 長篠の武田に足りなかったのは鉄砲の数ではなく玉薬か　信長公記の千挺と三千挺、平山優の計算
+description: '長篠の戦いで武田に足りなかったのは、鉄砲の数ではなかったのかもしれません。『信長公記』は、信長が出させた鉄砲を千挺ばかりと書きますが、写本によっては三千挺。数が割れています。
+
+  平山優さんは、武田の軍役の決まりは鉄砲を人数の約1割としており、織田・徳川に三千挺あったとすれば、武田にも千から千五百挺はあった計算になる、と書きます。長篠のあと勝頼は、鉄砲一挺ごとに玉薬を200から300発用意せよと軍役を改めました。平山さんは、武田は織田方の豊富な玉薬に圧倒されたのだろう、と推測しています（本人が「恐らく」と断る推測です）。
+
+  本編では、もしも勝頼が長篠で勝っていたら武田家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#武田勝頼'
+- '#長篠の戦い'
+- '#武田信玄'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景・人物の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。長篠合戦図屏風だけは実在の絵（豊田市郷土資料館蔵）です。創作の台詞は入れていません。
+art_dir: out/story/katsuyori-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: katsuyori_if_story_s1
+header:
+  tag: 長篠の戦いの鉄砲
+  title: 足りなかったのは、《何》？
+now:
+- at: 天正3年5月21日
+  text: 天正3年5月　三河・設楽原
+  point: 0
+- at: もしも勝頼が
+  text: もしも　勝っていたら
+  point: 0
+timeline:
+- label: '1575'
+- label: '1582'
+shots:
+  K02:
+    kind: ai
+    file: katsuyori-if/main/K02.jpg
+    focus:
+    - 0.5
+    - 0.45
+    move: in
+    must: 朝霧の設楽原
+  K03:
+    kind: ai
+    file: katsuyori-if/main/K03.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: left
+    must: 鉄砲を構える足軽の列と白い煙
+  SCR:
+    kind: real
+    image: paintings/nobunaga_nagashino_screen_toyota.jpg
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 1.0
+    focus:
+    - 0.5
+    - 0.5
+    move: left
+    credit: 《長篠合戦図屏風》（豊田市郷土資料館蔵）
+    must: 長篠合戦図屏風
+  SCRb:
+    kind: real
+    image: paintings/nobunaga_nagashino_screen_toyota.jpg
+    crop:
+    - 0.5
+    - 0.0
+    - 1.0
+    - 1.0
+    focus:
+    - 0.5
+    - 0.5
+    move: right
+    credit: 《長篠合戦図屏風》（豊田市郷土資料館蔵）
+    must: 長篠合戦図屏風（右半分）
+  K03c:
+    kind: ai
+    file: katsuyori-if/main/K03.jpg
+    focus:
+    - 0.15
+    - 0.5
+    move: right
+    must: 鉄砲の列
+  K10:
+    kind: ai
+    file: katsuyori-if/main/K10.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 玉薬の袋と弾薬箱の蔵
+  K10b:
+    kind: ai
+    file: katsuyori-if/main/K10.jpg
+    focus:
+    - 0.25
+    - 0.5
+    move: right
+    must: 鉄砲が並ぶ蔵
+  K06:
+    kind: ai
+    file: katsuyori-if/main/K06.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 夕暮れの川原の折れた旗と兜
+  K01:
+    kind: ai
+    file: katsuyori-if/main/K01.jpg
+    focus:
+    - 0.5
+    - 0.45
+    move: in
+    must: 設楽原を望む勝頼の後ろ姿（想像図）
+lines:
+  # fact: katsuyori-20
+- 語り: "長篠の戦いで、武田に足りなかったのは、鉄砲の数では、なかったのかもしれない。"
+  shot: K02
+  tone: 強調
+  pause: 0.12
+  # fact: katsuyori-17
+- 語り: "天正3年5月21日、三河の設楽原。信長公記は、信長が出させた鉄砲を、千挺ばかりと書く。"
+  shot: K03
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-15
+- 語り: "ところが、写本によっては、三千挺。数が、割れている。"
+  shot: SCR
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-20
+- 語り: "平山優さんによれば、武田の軍役の決まりは、鉄砲を、人数の約1割と定めていた。"
+  shot: SCRb
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-20
+- 語り: "織田・徳川に三千挺あったなら、武田にも、千から千五百挺はあった計算になる、と言う。"
+  shot: K03c
+  tone: 強調
+  pause: 0.12
+  # fact: katsuyori-44
+- 語り: "長篠のあと、勝頼は、鉄砲一挺ごとに、玉薬を、200から300発、用意せよ、と軍役を改めた。"
+  shot: K10
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-44
+- 語り: "弾薬の数を、軍役で決めたのは、これが初めてだった、と平山さんは書く。"
+  shot: K10b
+  tone: しみじみ
+  pause: 0.12
+  # fact: katsuyori-20
+- 語り: "平山さんは、武田は、織田方の豊富な玉薬に、圧倒されたのだろう、と推測する。本人が、恐らく、と断る推測だ。"
+  shot: K06
+  tone: しみじみ
+  pause: 0.12
+  # tease：答えは本編 第4章の もしも（譲ったかどうかは記録から言えない）
+- 語り: "では、もしも勝頼が、長篠で勝っていたら。信長は、東の武田に、譲ったのか。"
+  shot: K01
+  tone: 疑問
+  pause: 0.15
