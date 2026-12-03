@@ -68,20 +68,50 @@ const _foreign = {
     ['ホセ', 'Jose'], ['マーク', 'Mark'], ['ジェリー', 'Jerry'], ['ソムチャイ', 'Somchai'], ['ナコーン', 'Nakhon'], ['キム・ドンヒョン', 'Kim Dong-hyun'],
     ['イ・ジュンソ', 'Lee Jun-seo'], ['チャン・ウェイ', 'Zhang Wei'], ['リー・ハオ', 'Li Hao'], ['アディ', 'Adi'], ['バトエルデネ', 'Bat-Erdene'], ['アルマン', 'Arman'],
     ['レイ', 'Rey'], ['ジョンリエル', 'Jonriel'], ['サクダー', 'Sakda'], ['パク・ミンス', 'Park Min-su'], ['ダニヤル', 'Daniyar'], ['ブディ', 'Budi'],
+    ['ジェイソン', 'Jason'], ['アルビン', 'Alvin'], ['ロメル', 'Romel'], ['ジェラルド', 'Gerald'], ['パノム', 'Panom'],
+    ['ソンポン', 'Somphong'], ['チャチャイ', 'Chatchai'], ['リズキ', 'Rizki'], ['ドルジ', 'Dorj'], ['アザマト', 'Azamat'],
+    ['ビンセント', 'Vincent'], ['ノニト', 'Nonito'], ['ラルフ', 'Ralph'], ['ダニエル', 'Daniel'], ['アーネル', 'Arnel'],
+    ['ウィサヌ', 'Wisanu'], ['エコ', 'Eko'], ['ベクザト', 'Bekzat'],
   ],
   'asFam': [
     ['カシメロ', 'Casimero'], ['ドネア', 'Donato'], ['ソー・ルンルアン', 'Sor Rungruang'], ['ゴーキャットジム', 'Kokiatgym'], ['ナルバエス', 'Narvaez'], ['サンチェス', 'Sanchez'],
     ['ブエナベントゥラ', 'Buenaventura'], ['マングバ', 'Mangubat'], ['シットサイトーン', 'Sitsaithong'], ['プラセティオ', 'Prasetyo'], ['', ''],
+    ['レイエス', 'Reyes'], ['サントス', 'Santos'], ['クルス', 'Cruz'], ['バウティスタ', 'Bautista'], ['ビリャヌエバ', 'Villanueva'],
+    ['メンドーサ', 'Mendoza'], ['アキノ', 'Aquino'], ['カスティーヨ', 'Castillo'], ['パンガニバン', 'Panganiban'], ['ウォンサワット', 'Wongsawat'],
+    ['チャイヤプーム', 'Chaiyaphum'], ['シーサケット', 'Sisaket'], ['ペッチンディー', 'Phetchindee'], ['スギアント', 'Sugianto'], ['ハリム', 'Halim'],
+    ['ガンバータル', 'Ganbaatar'], ['アフメトフ', 'Akhmetov'], ['セリクバエフ', 'Serikbayev'], ['ナザロフ', 'Nazarov'], ['デラペーニャ', 'Dela Pena'],
+    ['マグサヨ', 'Magsayo'], ['タドゥラン', 'Taduran'], ['パラス', 'Palas'], ['ハオ', 'Jao'], ['スリヤ', 'Suriya'],
+    ['ルアンロン', 'Ruangrong'], ['サプトラ', 'Saputra'], ['ウィボウォ', 'Wibowo'], ['ユスポフ', 'Yusupov'], ['トクタロフ', 'Toktarov'],
   ],
   'wd': [
     ['ミゲル', 'Miguel'], ['フアン', 'Juan'], ['カルロス', 'Carlos'], ['マーカス', 'Marcus'], ['デショーン', 'DeShawn'], ['トミー', 'Tommy'],
     ['オレクサンドル', 'Oleksandr'], ['クワメ', 'Kwame'], ['エミリアーノ', 'Emiliano'], ['ジェイク', 'Jake'], ['ルイス', 'Luis'], ['アンドレ', 'Andre'],
+    ['アントニオ', 'Antonio'], ['ラファエル', 'Rafael'], ['ディエゴ', 'Diego'], ['ホルヘ', 'Jorge'], ['アレハンドロ', 'Alejandro'],
+    ['ジェームズ', 'James'], ['マイケル', 'Michael'], ['クリス', 'Chris'], ['テレンス', 'Terrence'], ['ダリウス', 'Darius'],
+    ['イワン', 'Ivan'], ['ドミトリー', 'Dmitry'], ['ケビン', 'Kevin'], ['サミュエル', 'Samuel'], ['エマニュエル', 'Emmanuel'],
+    ['ルカ', 'Luca'],
   ],
   'wdFam': [
     ['ラミレス', 'Ramirez'], ['ガルシア', 'Garcia'], ['ロドリゲス', 'Rodriguez'], ['ジョンソン', 'Johnson'], ['ウォーカー', 'Walker'], ['ヒューズ', 'Hughes'],
     ['コワルチュク', 'Kovalchuk'], ['メンサー', 'Mensah'], ['フェルナンデス', 'Fernandez'], ['ベネット', 'Bennett'], ['オルティス', 'Ortiz'], ['ブルックス', 'Brooks'],
+    ['マルティネス', 'Martinez'], ['ロペス', 'Lopez'], ['ゴンサレス', 'Gonzalez'], ['ペレス', 'Perez'], ['トーレス', 'Torres'],
+    ['フローレス', 'Flores'], ['リベラ', 'Rivera'], ['モラレス', 'Morales'], ['バルガス', 'Vargas'], ['カストロ', 'Castro'],
+    ['ソト', 'Soto'], ['ヘレラ', 'Herrera'], ['メディナ', 'Medina'], ['ウィリアムズ', 'Williams'], ['スミス', 'Smith'],
+    ['ブラウン', 'Brown'], ['デイビス', 'Davis'], ['ミラー', 'Miller'], ['ウィルソン', 'Wilson'], ['テイラー', 'Taylor'],
+    ['トーマス', 'Thomas'], ['ムーア', 'Moore'], ['ジャクソン', 'Jackson'], ['ハリス', 'Harris'], ['クラーク', 'Clark'],
+    ['ヤング', 'Young'], ['キング', 'King'], ['ライト', 'Wright'], ['スコット', 'Scott'], ['グリーン', 'Green'],
+    ['アダムス', 'Adams'], ['ペトロフ', 'Petrov'], ['イワノフ', 'Ivanov'], ['シェフチェンコ', 'Shevchenko'], ['ボンダレンコ', 'Bondarenko'],
+    ['オコンクォ', 'Okonkwo'], ['アサンテ', 'Asante'], ['ンドゥール', 'Ndour'], ['デュボア', 'Dubois'], ['ロッシ', 'Rossi'],
+    ['ミュラー', 'Muller'], ['ヤンセン', 'Jansen'], ['ノヴァク', 'Novak'], ['ナジ', 'Nagy'],
   ],
 };
+
+/// 外国の選手の名前（as / wd）
+PersonName foreignName(Rng r, String region) {
+  final g = r.pick(_foreign[region]!), f = r.pick(_foreign['${region}Fam']!);
+  if (f[0].isEmpty) return PersonName(g[0], '', g[1], '');
+  return PersonName(f[0], g[0], f[1], g[1]);
+}
 
 /// 名前のある選手（自分のジム以外）。能力は種と強さから毎回作り直す（保存を軽くする）
 class Npc {
@@ -103,9 +133,7 @@ class Npc {
     if (fixedName != null) return fixedName!;
     final r = Rng(seed ^ 0x5bd1e995);
     if (region == 'jp') return PersonName.random(r);
-    final g = r.pick(_foreign[region]!), f = r.pick(_foreign['${region}Fam']!);
-    if (f[0].isEmpty) return PersonName(g[0], '', g[1], '');
-    return PersonName(f[0], g[0], f[1], g[1]);
+    return foreignName(r, region);
   }
 
   String get fullName {
