@@ -1,0 +1,344 @@
+# 物語型の本編の見た目と絵の割り当て：細川ガラシャの最期（scripts/gracia-saigo-story.yaml）。chiso/storymain.py が読む。
+# 12-03 作成（12/6 19:00 公開予定）。ryoma_ansatsu_main_look.yaml を写した。絵は Gemini（写実の油彩）。亡くなる場面・血・遺体・火に包まれた人は描かない（炎は屋敷の遠景だけ）。
+# 絵は R01〜R23（R20 なし）と IEND の22枚＋実在の絵の額5回（K=小林清親 H=光秀の肖像 T=忠興の肖像 L=列女伝）。プロンプトは scratchpad/main-gracia-a/ の gracia_prompts.md。この yaml は gracia_look.py で書き出す。
+# 十字架・文字・署名・家紋は描かせない。人物は後ろ姿か手元（誰かの顔を作らない）。
+script: scripts/gracia-saigo-story.yaml
+out: gracia_saigo_story_main
+art_dir: out/story/gracia_saigo/main
+main_art_dir: out/story/gracia_saigo/main
+ai_disclosure: この動画の情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。亡くなる場面そのものは描いていません。
+chapters:
+  0:
+    label: 序章 祈りの言葉が、ひとつもない
+    now: null
+    dates: {}
+  1:
+    label: 第1章 天正6年　光秀の娘は細川家へ
+    now: 天正6年
+    dates:
+      8: 天正10年
+      9: 天正12年
+      10: 天正15年
+      12: 天正15年11月
+      14: null
+  2:
+    label: 第2章 慶長5年7月　人質に出せと迫られた屋敷
+    now: 慶長5年
+    dates:
+      17: 慶長5年7月12日
+      25: 慶長5年7月16日
+      29: null
+  3:
+    label: 第3章 年報に残る夫の命令
+    now: null
+    dates: {}
+  4:
+    label: 第4章 7月17日の夜　侍女・霜の覚書に書かれたこと
+    now: 慶長5年7月17日
+    dates:
+      59: null
+  5:
+    label: 第5章 死に方が割れる、4つの記録
+    now: null
+    dates:
+      69: 慶長5年7月18日
+      70: null
+  6:
+    label: 第6章 稲富は心変わりしたのか
+    now: null
+    dates: {}
+  7:
+    label: 第7章 その後　辞世と、遺骨と、本人の手紙
+    now: null
+    dates:
+      89: 慶長6年
+      90: null
+  8:
+    label: まとめ ガラシャの最期を、決めたのは誰だったのか
+    now: null
+    dates: {}
+no_tag_from: 101
+references:
+- 『霜女覚書』（正保5年＝1648年。熊本県立図書館上妻文庫蔵の原文を、熊本県立美術館『細川ガラシャ』図録2018・髙田重孝の転載で読んだ）
+- 『16・17世紀イエズス会日本報告集』第I期第3巻（同朋舎1988）所収「1599〜1601年、日本諸国記」第27章（ゲレイロ編『イエズス会年報集』の邦訳）・第I期第4巻
+- 『緜考輯録』第13・14冊（国立国会図書館デジタルコレクション、写本）／山科言経『言経卿記』慶長5年7月18日条／国立国会図書館『あの人の直筆』細川ガラシャ／堺市立中央図書館のレファレンス（NDL レファ協）／山田貴司『ガラシャ』（平凡社2021）の書評・小西瑞恵（2009）
+credits:
+  paintings/akechi_gracia_kiyochika_1885.jpg: 小林清親「慶長五年之頃」（1885年）
+  paintings/akechi_gracia_retsujoden_1668.jpg: 『全像本朝古今列女伝』（1668年）より細川忠興孺人
+  paintings/akechi_tadaoki_portrait.jpg: 細川忠興（三斎）の肖像
+  paintings/akechi_portrait_hontokuji_full.jpg: 明智光秀の肖像（本徳寺蔵）
+ai:
+  R01:
+    scene: 夜の大坂・玉造の武家屋敷の表門（提灯・無人）
+    pan: h
+    crops: &id001
+      wide:
+      - 1.18
+      - 0.5
+      - 0.5
+      left:
+      - 1.18
+      - 0.4
+      - 0.5
+      right:
+      - 1.18
+      - 0.6
+      - 0.5
+  R02:
+    scene: 屋敷の奥の座敷（行灯・畳・無人）
+    pan: h
+    crops: *id001
+  R03:
+    scene: 台所の板の間で話す家老2人と侍女（後ろ姿）
+    pan: h
+    crops: *id001
+  R04:
+    scene: 武家屋敷の玄関で取り次ぎを頼む尼
+    pan: h
+    crops: *id001
+  R05:
+    scene: 慶長のころの大坂の町並みと城（昼）
+    pan: h
+    crops: *id001
+  R06:
+    scene: 霧の山あいの草庵
+    pan: h
+    crops: *id001
+  R07:
+    scene: 小さな座敷で侍女が奥方に洗礼の水を注ぐ（後ろ姿）
+    pan: h
+    crops: *id001
+  R08:
+    scene: 朝の街道を東へ向かう武士の行列
+    pan: h
+    crops: *id001
+  R09:
+    scene: 小さな祭壇と行灯の祈りの間、ひざまずく女性の後ろ姿
+    pan: h
+    crops: *id001
+  R10:
+    scene: 夜、提灯を持って屋敷の外へ出る侍女たち
+    pan: h
+    crops: *id001
+  R11:
+    scene: 夜の門の外に集まった大勢の町人（遠くの空が赤い）
+    pan: h
+    crops: *id001
+  R12:
+    scene: 夜空を赤く染める遠景の屋敷の炎（人物なし）
+    pan: h
+    crops: *id001
+  R13:
+    scene: 侍女に書状を渡す手元（顔は描かない）
+    pan: h
+    crops: *id001
+  R14:
+    scene: 書庫に積まれた古い和綴じの記録と巻物
+    pan: h
+    crops: *id001
+  R15:
+    scene: 公家の書斎で日記を書く
+    pan: h
+    crops: *id001
+  R16:
+    scene: 南蛮風の部屋で書状をしたためる宣教師
+    pan: h
+    crops: *id001
+  R17:
+    scene: 朝の焼け跡（瓦礫・静か・人物なし）
+    pan: h
+    crops: *id001
+  R18:
+    scene: 苔むした五輪塔の墓
+    pan: h
+    crops: *id001
+  R19:
+    scene: 和紙に散らし書きの仮名の手紙（手元）
+    pan: h
+    crops: *id001
+  R21:
+    scene: 縁側で筆を執る老いた侍女（江戸時代の初め）
+    pan: h
+    crops: *id001
+  R22:
+    scene: 夜の武家屋敷の廊下（無人）
+    pan: h
+    crops: *id001
+  R23:
+    scene: 夜の座敷で向き合う3人の武士（談合）
+    pan: h
+    crops: *id001
+  IEND:
+    scene: 夜明けの大坂の町と川（終了画面。右半分は空ける）
+    pan: h
+    lock:
+    - 1.0
+    - 0.5
+    - 0.5
+paint_fx: {}
+shots:
+- 0 frame:paintings/akechi_gracia_kiyochika_1885.jpg
+- 1 ai:R21 wide
+- 2 ai:R09 wide
+- 3 ai:R14 wide
+- 4 ai:R12 wide
+- 5 ai:R16 wide
+- 6 ai:R01 wide
+- 7 ai:R02 right
+- 8 frame:paintings/akechi_portrait_hontokuji_full.jpg
+- 9 ai:R06 wide
+- 10 ai:R07 wide
+- 11 ai:R07 right
+- 12 ai:R14 left
+- 13 ai:R19 wide
+- 14 ai:R09 left
+- 15 ai:R08 wide
+- 16 ai:R14 right
+- 17 ai:R03 wide
+- 18 ai:R03 left
+- 19 ai:R02 wide
+- 20 ai:R03 right
+- 21 ai:R04 wide
+- 22 ai:R02 left
+- 23 ai:R04 right
+- 24 ai:R02 right
+- 25 ai:R01 left
+- 26 ai:R23 wide
+- 27 ai:R22 wide
+- 28 ai:R02 wide
+- 29 ai:R16 left
+- 30 ai:R16 right
+- 31 ai:R14 wide
+- 32 frame:paintings/akechi_tadaoki_portrait.jpg
+- 33 ai:R23 left
+- 34 ai:R01 right
+- 35 ai:R02 left
+- 36 ai:R09 right
+- 37 ai:R10 wide
+- 38 ai:R10 left
+- 39 ai:R13 wide
+- 40 ai:R10 right
+- 41 ai:R16 wide
+- 42 ai:R09 wide
+- 43 ai:R22 left
+- 44 ai:R21 wide
+- 45 ai:R23 wide
+- 46 ai:R01 wide
+- 47 ai:R01 left
+- 48 ai:R22 right
+- 49 ai:R02 wide
+- 50 ai:R09 left
+- 51 ai:R13 left
+- 52 ai:R10 right
+- 53 ai:R10 wide
+- 54 ai:R11 wide
+- 55 ai:R11 left
+- 56 ai:R23 right
+- 57 ai:R14 wide
+- 58 ai:R21 left
+- 59 ai:R12 left
+- 60 ai:R16 left
+- 61 ai:R09 right
+- 62 ai:R12 wide
+- 63 ai:R12 right
+- 64 ai:R21 right
+- 65 ai:R14 left
+- 66 ai:R02 right
+- 67 ai:R02 wide
+- 68 ai:R14 right
+- 69 ai:R17 wide
+- 70 ai:R22 wide
+- 71 ai:R14 wide
+- 72 frame:paintings/akechi_gracia_retsujoden_1668.jpg
+- 73 ai:R22 left
+- 74 ai:R22 wide
+- 75 ai:R01 left
+- 76 ai:R23 left
+- 77 ai:R23 right
+- 78 ai:R11 right
+- 79 ai:R21 wide
+- 80 ai:R05 right
+- 81 ai:R14 right
+- 82 ai:R14 wide
+- 83 ai:R01 right
+- 84 frame:paintings/akechi_gracia_kiyochika_1885.jpg
+- 85 ai:R14 left
+- 86 ai:R17 wide
+- 87 ai:R17 left
+- 88 ai:R18 wide
+- 89 ai:R16 right
+- 90 frame:paintings/akechi_tadaoki_portrait.jpg
+- 91 ai:R09 wide
+- 92 ai:R19 wide
+- 93 ai:R19 right
+- 94 ai:R01 wide
+- 95 ai:R23 wide
+- 96 ai:R10 wide
+- 97 ai:R14 wide
+- 98 ai:R02 wide
+- 99 ai:R21 left
+- 100 ai:R09 right
+- 101 ai:R21 wide
+- 102 ai:R17 right
+- end ai:IEND wide
+focus: {}
+fx: {}
+parts:
+- type: quote
+  from: 27
+  to: 27
+  label: 史料
+  text: 押し入られたら自害する／そのとき少斎は奥へ来て介錯を
+  source: 霜女覚書（1648年）
+- type: quote
+  from: 33
+  to: 33
+  label: 史料
+  text: 妻の名誉が危うくなったら／まず妻を殺し、全員切腹せよ
+  source: イエズス会の報告（1600年の出来事）
+- type: quote
+  from: 48
+  to: 48
+  label: 史料
+  text: 只今が御最後にて候
+  source: 霜女覚書（1648年）
+- type: quote
+  from: 61
+  to: 61
+  label: 史料
+  text: 彼女の首は／一撃のもとに切り落とされた
+  source: イエズス会の報告（1600年の出来事）
+- type: quote
+  from: 66
+  to: 66
+  label: 史料
+  text: 少斎「左様にては御座なく候」／ガラシャ「心得たり」
+  source: 綿考輯録（細川家の記録）
+- type: quote
+  from: 69
+  to: 69
+  label: 史料
+  text: 大坂ニテ長岡越中守女房衆自害／昨夜也云々
+  source: 言経卿記（慶長5年7月18日）
+- type: quote
+  from: 85
+  to: 85
+  label: 要点
+  text: 辞世を載せるのは綿考輯録の一書／覚書にも報告にも辞世はない
+  source: 記録の突き合わせ
+figures: []
+stills:
+- line: 0
+  note: 冒頭
+- line: 20
+  note: 人質に出せる者
+- line: 33
+  note: 夫の命令
+- line: 48
+  note: 長刀を持った少斎
+- line: 72
+  note: 記録の食い違いの表
+- line: 101
+  note: 余韻
+- end: true
+  note: 終了画面
