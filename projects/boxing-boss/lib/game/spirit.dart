@@ -168,7 +168,7 @@ extension SpiritWork on Game {
       ? [AfterWord.praise, AfterWord.humble, AfterWord.goal, AfterWord.dinner, AfterWord.family, AfterWord.rivalName, AfterWord.fans, AfterWord.film]
       : f.lastResult == -1
           ? [AfterWord.encourage, AfterWord.scold, AfterWord.leave, AfterWord.review, AfterWord.dinner, AfterWord.oldStory, AfterWord.dayOff, AfterWord.nextOpp]
-          : [AfterWord.encourage, AfterWord.humble, AfterWord.review, AfterWord.dinner, AfterWord.goal, AfterWord.film, AfterWord.leave, AfterWord.family];
+          : [AfterWord.encourage, AfterWord.humble, AfterWord.nextOpp, AfterWord.dinner, AfterWord.goal, AfterWord.film, AfterWord.leave, AfterWord.family]; // 引き分け：敗因の振り返りは出さない
 
   /// 試合の後の一言：相性（見せない）と揺れで「効いた・変わらない・逆効果」が決まる。返すのは選手の様子（日本語・英語）
   List<String> afterWord(Fighter f, AfterWord w) {
@@ -194,7 +194,7 @@ extension SpiritWork on Game {
       case AfterWord.film:
         if (outcome < 2) {
           f.lessonStyle = f.lastOppStyle;
-          f.stats[Stat.read] = math.min(statMaxOf(f, Stat.read), f.stats[Stat.read]! + 0.05);
+          f.stats[Stat.read] = math.max(f.stats[Stat.read]!, math.min(statMaxOf(f, Stat.read), f.stats[Stat.read]! + 0.05));
         }
       default:
         break;
@@ -325,6 +325,11 @@ extension SpiritWork on Game {
       AfterWord.dayOff: [['休みを与えた。$nは「ありがとうございます」と深く頭を下げた', 'You gave him time off. $n bows deeply: "Thank you"'], ['休みを与えた。$nは黙ってうなずいた', 'You gave him time off. $n nods'], ['休みを与えた。$nは「休んでる場合じゃない」と不満そうだ', 'You gave him time off. $n bristles: "I can\'t afford to rest"']],
       AfterWord.nextOpp: [['次の相手の映像を見せた。$nは「やらせてください」と言った', 'You showed him the next opponent. $n says: "Let me at him"'], ['次の相手の映像を見せた。$nはうなずいた', 'You showed him the next opponent. $n nods'], ['$nは「今は次のことなんて考えられない」と言った', '$n says: "I can\'t think about the next one yet"']],
     };
+    // 引き分け：勝ち負けを前提にした台詞を言い換える
+    if (f.lastResult == 0) {
+      lines[AfterWord.film]![2] = ['$nは「負けてはいないでしょう」と見ようとしなかった', '$n won\'t watch: "I didn\'t lose, did I?"'];
+      lines[AfterWord.review]![0] = ['二人で試合を見返した。$nは勝ちきれなかった理由が分かった顔をした', 'You went over the tape. $n sees why he couldn\'t close it out'];
+    }
     final l = lines[w]![outcome];
     return [l[0], l[1]];
   }

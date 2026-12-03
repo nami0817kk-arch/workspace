@@ -232,7 +232,7 @@ class _TodoCard extends StatelessWidget {
           ? InkWell(
               onTap: todo.kind == TodoKind.candidate || todo.kind == TodoKind.prospect
                   ? () => goTab(3)
-                  : todo.kind == TodoKind.injury && g.fighter(todo.fighterId!)?.injCare == InjuryCare.undecided
+                  : todo.kind == TodoKind.injury && (g.fighter(todo.fighterId!)?.injCare == InjuryCare.undecided || g.fighter(todo.fighterId!)?.injCare == InjuryCare.push)
                       ? () => showCareSheet(context, ctl, g.fighter(todo.fighterId!)!)
                       : todo.fighterId == null
                           ? null

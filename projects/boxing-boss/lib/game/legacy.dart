@@ -144,7 +144,8 @@ extension Legacy on Game {
     // 因縁の再戦の話
     for (final fd in [...lg.feuds]) {
       final f = fighter(fd.fighterId);
-      if (f == null) {
+      // 選手がいなくなったか、相手が引退の近い年（37歳）になれば、因縁は終わる（因縁のせいで相手が引退できず40歳を超えないように）
+      if (f == null || (npcById(f.cls, fd.npc.id) ?? fd.npc).age >= 37) {
         lg.feuds.remove(fd);
         continue;
       }

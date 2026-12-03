@@ -75,10 +75,10 @@ enum Growth {
   final int declineAge; // この年から衰えが始まる
   String get label => tr(ja, en);
 
-  /// 年齢ごとの伸び方
+  /// 年齢ごとの伸び方（若いうちに伸び切らないよう、早熟・普通は10代の伸びを抑えて20代半ばに回してある）
   double rate(int age) => switch (this) {
-        Growth.early => age <= 20 ? 1.45 : age <= 23 ? 1.1 : age <= 26 ? 0.6 : age <= 29 ? 0.3 : 0.1,
-        Growth.normal => age <= 21 ? 1.2 : age <= 25 ? 1.0 : age <= 28 ? 0.75 : age <= 31 ? 0.4 : 0.15,
+        Growth.early => age <= 20 ? 1.25 : age <= 23 ? 1.15 : age <= 26 ? 0.7 : age <= 29 ? 0.3 : 0.1,
+        Growth.normal => age <= 21 ? 1.0 : age <= 25 ? 1.05 : age <= 28 ? 0.85 : age <= 31 ? 0.4 : 0.15,
         Growth.late => age <= 21 ? 0.75 : age <= 24 ? 0.95 : age <= 29 ? 1.15 : age <= 32 ? 0.7 : 0.25,
       };
 }
