@@ -28,6 +28,7 @@ import 'ringcraft.dart';
 import 'matchmaking.dart';
 import 'gymplus.dart';
 import 'rivalgyms.dart';
+import 'naming.dart';
 import 'stats.dart';
 import 'world.dart';
 
@@ -134,7 +135,12 @@ int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 
 const gymCut = 1 / 3;
 
 extension Career on Game {
-  ClassWorld worldOf(int cls) => world.putIfAbsent(cls, () => buildClassWorld(Rng(seed * 31 + cls), cls, () => nextId++));
+  ClassWorld worldOf(int cls) {
+    final had = world.containsKey(cls);
+    final w = world.putIfAbsent(cls, () => buildClassWorld(Rng(seed * 31 + cls), cls, () => nextId++));
+    if (!had) settleNames(); // 新しい階級の選手の名前も、ほかと重ならないように
+    return w;
+  }
 
   /// その段のランキング（王者を除く）。自分の選手も点で混ぜる
   List<Object> ranking(int cls, Tier t) {
@@ -1024,7 +1030,7 @@ extension Career on Game {
     final r = Rng(seed * 7 + week ~/ 4);
     final avoid = usedFamilies, out = <Trainer>[];
     for (var i = 0; i < 3; i++) {
-      out.add(Trainer.random(r, 100000 + week ~/ 4 * 10 + i, avoid: avoid));
+      out.add(Trainer.random(r, 100000 + week ~/ 4 * 10 + i, avoid: avoid, prefer: npcFamilies));
       avoid.addAll([out.last.name.familyJa, out.last.name.familyEn]);
     }
     return out;

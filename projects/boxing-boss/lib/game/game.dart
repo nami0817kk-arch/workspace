@@ -33,6 +33,7 @@ import 'rng.dart';
 import 'scout.dart';
 import 'stats.dart';
 import 'world.dart';
+import 'naming.dart';
 
 /// できごとの記録（ホームの「最近のできごと」）
 class Note {
@@ -295,6 +296,7 @@ class Game {
     g.assignFace(kid);
     g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰りの高校生', 'A local high-schooler'));
     g.x['bd'] = 1; // 体格は新しい決め方（2026-12-02）
+    g.settleNames();
     return g;
   }
 
@@ -305,6 +307,7 @@ class Game {
           for (final t in gym.trainers) t.name,
           for (final p in prospects) p.fighter.name,
           for (final c in scoutState.candidates) c.f.name,
+          ...rivalNames,
         ]) ...[n.familyJa, n.familyEn],
       };
 
@@ -875,7 +878,7 @@ class Game {
       final fr = sis != null ? ['元選手の${sis[0]}のジムからの紹介', 'Sent over by ${sis.length > 1 ? sis[1] : sis[0]}\'s gym', 16, 22] : rng.pick(froms);
       final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
-      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent, avoid: usedFamilies);
+      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent, avoid: usedFamilies, prefer: npcFamilies);
       assignFace(p);
       prospects.add(Prospect(p, week + 2, fr[0] as String, fr[1] as String));
       add('入門希望が来た：${p.fullName}（${p.age}歳）', 'New walk-in: ${p.fullName} (${p.age})', good: true);
@@ -886,6 +889,7 @@ class Game {
     if (log.length > 200) log.removeRange(0, log.length - 200);
     final rep = WeekReport(week: week, moneyDelta: income - costs + lastSponsor, income: income + lastSponsor, costs: costs, notes: notes, fights: autoFights);
     lastReport = rep;
+    settleNames();
     return rep;
   }
 

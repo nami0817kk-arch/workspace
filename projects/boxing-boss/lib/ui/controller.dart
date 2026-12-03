@@ -21,6 +21,7 @@ import '../game/happen.dart';
 import '../game/twilight.dart';
 import '../game/visits.dart';
 import '../game/review.dart';
+import '../game/naming.dart';
 import 'sound.dart';
 import '../store/tickets.dart';
 import '../game/legacy.dart';
@@ -57,6 +58,7 @@ class GameController extends ChangeNotifier {
           if (f.face < 0) g.assignFace(f);
         }
         g.fixBodies();
+        g.settleNames(); // 苗字が重なっている選手に別の名前を（2026-12-03）
       }
     } catch (_) {
       g = null; // 壊れた保存は読まない

@@ -7,6 +7,7 @@ import 'game.dart';
 import 'lang.dart';
 import 'rng.dart';
 import 'world.dart';
+import 'naming.dart';
 
 /// 試合の間隔の方針（選手ごと）。届く話の頻度と、前の試合からあける週が変わる
 enum FightPace {
@@ -79,6 +80,7 @@ extension MatchWork on Game {
     }
     // 海外の選手
     out.add(MatchOption(Npc.make(r, nextId++, f.cls, r.chance(0.6) ? 'as' : 'wd', (f.overall + r.gauss() * 0.6).clamp(2.5, 16.0), journeyman: true)..pts = null, false, null));
+    settleNames([for (final o in out) o.opp]);
     matchCache[f.id] = (week, out);
     return out;
   }

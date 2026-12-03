@@ -639,7 +639,7 @@ class Fighter {
   }
 
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
-  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}}) {
+  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}}) {
     final a = age ?? r.range(17, 24);
     // 日本の選手は軽い階級が多い（普段の体重 50〜78kg、軽い側に寄せる）。まれに重い階級の大きな選手（80〜105kg）
     final walk = r.chance(0.03) ? 80 + 25 * r.next() : 50.5 + 28 * math.pow(r.next(), 1.7).toDouble();
@@ -671,7 +671,7 @@ class Fighter {
       growth: g,
       motivation: r.between(50, 75),
       parts: {for (final p in Part.values) p: r.between(0, 5)},
-      name: PersonName.random(r, avoid: avoid),
+      name: PersonName.random(r, avoid: avoid, prefer: prefer),
       age: a,
       ageWeeks: r.range(0, 51),
       walkKg: double.parse(walk.toStringAsFixed(1)),
