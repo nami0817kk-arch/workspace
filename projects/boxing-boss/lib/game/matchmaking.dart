@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'gym.dart';
 import 'gymplus.dart';
@@ -417,6 +418,7 @@ extension MatchMaking on Game {
       }
     }
     if (opp == null) {
+      if (tiers.isNotEmpty) return; // 王者は王座の懸からない試合をしない
       final r = w.ranked[Tier.japan]!.where((n) => !w.isChamp(n.id) && (n.rating - f.overall).abs() < 1.5).toList();
       if (r.isEmpty) return;
       opp = rng.pick(r);
@@ -466,6 +468,7 @@ extension MatchMaking on Game {
     if (reason == 0 && b.tier != Tier.world) {
       final next = Tier.values[b.tier.index + 1];
       f.pts = math.max(f.pts, tierFloor(next) + 0.3);
+      raiseStage(f, next); // 上を狙って返上したら、下の段には戻らない
       note('${f.shortName}は${b.ja}王座を返上し、${next.ja}を狙う', '${f.shortName} vacates the ${b.en} belt to chase ${next.en}', good: true);
     } else if (reason == 1) {
       final p = f.pts;
@@ -474,15 +477,7 @@ extension MatchMaking on Game {
       note('${f.shortName}は${b.ja}王座を返上した', '${f.shortName} vacated the ${b.en} title');
     }
     // 空位決定戦：同じ階級のジムの選手が上位なら話が来る。いなければ上位どうしで決まる
-    final mate = fighters.where((o) => o.id != f.id && o.cls == w.cls && (rankOf(o, b.tier) ?? 99) <= 3 && !booked(o)).firstOrNull;
-    final r = ranking(w.cls, b.tier).whereType<Npc>().toList();
-    if (mate != null && r.isNotEmpty) {
-      offers.add(Offer(fighterId: mate.id, opp: r.first, rounds: b.titleRounds, purse: purseFor(0, title: b), week: week + 10, expires: week + 3, title: b, fromJa: '${b.ja}王座決定戦（空位）', fromEn: '${b.en} title fight (vacant)', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
-        ..ox = {'vac': 1, 'pm': Promoter.majorTv.index});
-      note('${mate.shortName}に${b.ja}の空位決定戦の話が来た', '${mate.shortName} is offered the vacant ${b.en} title fight', good: true);
-    } else {
-      w.vacate(b);
-    }
+    fillVacancy(w, b, not: f);
   }
 
   /// 統一戦をこちらから申し込む（団体の許可が要る。指名試合が近いと組めない）
@@ -508,7 +503,10 @@ extension MatchMaking on Game {
     // 前評判：勝てば人気が大きく、負けると下がりも少し大きい
     f.fans = (f.fans + (res == 1 ? o.hype / 20 * (1 + 0.1 * policyK(Policy.promo)) + staffSkill(Staff.pr) / 200 : res == -1 ? -o.hype / 40 : 0)).clamp(0, 100);
     // 空位決定戦に負けたら、相手が王者
-    if (o.ox['vac'] == 1 && res != 1 && o.title != null) worldOf(f.cls).champs[o.title!] = o.opp.id;
+    if (o.ox['vac'] == 1 && res != 1 && o.title != null) {
+      worldOf(f.cls).champs[o.title!] = o.opp.id;
+      if (npcById(f.cls, o.opp.id) == null) worldOf(f.cls).vacate(o.title!);
+    }
     // 暫定王座
     final itm = o.ox['itm'];
     if (itm != null && res == 1) {

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'lang.dart';
@@ -64,10 +65,16 @@ extension MatchWork on Game {
     final r = Rng(seed * 7919 + week * 31 + f.id);
     final out = <MatchOption>[];
     final w = worldOf(f.cls);
-    // ランキングの選手：自分の点の近く（上に1.6・下に1.0まで）から3人
+    // 王者は王座の懸からない試合を組まない（防衛戦か、上の王座への挑戦）
+    if (beltsOf(f).isNotEmpty) {
+      matchCache[f.id] = (week, out);
+      return out;
+    }
+    // ランキングの選手：自分の点の近く（上に1.6・下に1.0まで）から3人。下の段・1年以内に戦った相手・ほかの選手と組む相手は出さない
     for (final t in Tier.values.reversed) {
+      if (t.index < stageOf(f)) continue;
       if (f.pts < tierFloor(t) - 1.6) continue;
-      final near = w.ranked[t]!.where((n) => !w.isChamp(n.id) && n.points - f.pts < 1.6 && f.pts - n.points < 1.0 && !out.any((o) => o.opp.id == n.id)).toList()
+      final near = w.ranked[t]!.where((n) => oppOk(f, n) && n.points - f.pts < 1.6 && f.pts - n.points < 1.0 && !out.any((o) => o.opp.id == n.id)).toList()
         ..sort((a, b) => a.points.compareTo(b.points));
       for (final n in near.take(3 - out.length)) {
         out.add(MatchOption(n, true, t));
@@ -112,7 +119,7 @@ extension MatchWork on Game {
   void askMatch(Fighter f, MatchOption o, WhenWanted when) {
     if (!canFight(f) || booked(f) || asking(f)) return;
     final rounds = licenseRounds(f);
-    matchAsks.add(MatchAsk(fighterId: f.id, opp: o.opp, week: week + when.weeks, replyWeek: week + rng.range(1, 2), rounds: rounds, purse: purseFor(rounds, ranked: o.ranked, reputation: gym.reputation), ranked: o.ranked));
+    matchAsks.add(MatchAsk(fighterId: f.id, opp: o.opp, week: week + when.weeks, replyWeek: week + rng.range(1, 2), rounds: rounds, purse: pay(f, rounds, ranked: o.ranked), ranked: o.ranked));
     matchCache.remove(f.id);
     note('${f.shortName}の相手に${o.opp.fullName}を申し込んだ（${when.ja}・返事は1〜2週）', 'You asked for ${o.opp.fullName} for ${f.shortName} (${when.en.toLowerCase()}, reply in 1–2 wk)');
   }

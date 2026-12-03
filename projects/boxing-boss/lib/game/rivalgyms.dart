@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'naming.dart';
@@ -109,14 +110,15 @@ extension RivalGyms on Game {
             g.yl++;
           }
         }
-        // 日本ランキングに入れる強さなら、名前のある選手として世界に出す
+        // ランキングに入れる強さなら、名前のある選手として世界に出す（日本のジムは日本・マニラは東洋・ラスベガスは世界のランキング。外国のジムの選手は日本ランキングに載らない）
         final w = worldOf(m.cls);
-        if (m.npc == 0 && m.rating >= tierFloor(Tier.japan) + 0.3) {
+        final rt = g.idx == 0 ? Tier.japan : g.idx == 1 ? Tier.asia : Tier.world;
+        if (m.npc == 0 && m.rating >= tierFloor(rt) + (rt == Tier.japan ? 0.3 : -0.3)) {
           final n = Npc(id: nextId++, seed: m.ja.hashCode & 0xffff, cls: m.cls, region: g.idx == 0 ? 'jp' : g.idx == 1 ? 'as' : 'wd', rating: m.rating, age: m.age, wins: m.w, losses: m.l, rival: g.idx)
             ..fixedName = rivalManName(m);
           n.kos = m.k;
-          n.pts = tierFloor(Tier.japan) - 0.2; // ランキングの一番下から入る
-          w.ranked[Tier.japan]!.add(n);
+          n.pts = tierFloor(rt) - 0.2; // ランキングの一番下から入る
+          w.ranked[rt]!.add(n);
           m.npc = n.id;
         } else if (m.npc != 0) {
           final n = npcById(m.cls, m.npc);
@@ -364,7 +366,9 @@ extension RivalGyms on Game {
       if (m.npc == 0) continue;
       final npc = npcById(m.cls, m.npc);
       if (npc == null || m.cls != f.cls) continue;
-      offers.add(Offer(fighterId: f.id, opp: npc, rounds: licenseRounds(f), purse: (purseFor(licenseRounds(f), ranked: true, reputation: gym.reputation) * 1.6).round(), week: week + 10, expires: week + 2,
+      final (ok, gt, gd) = grudgeTerms(f, npc);
+      if (!ok || oppTaken(f, npc)) continue;
+      offers.add(Offer(fighterId: f.id, opp: npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.6).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
           fromJa: '宿命のライバルとの対決（${rivals[g.idx].nameJa}）', fromEn: 'Destined rival showdown (${rivals[g.idx].name})', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
         ..ox = {'pm': Promoter.rival.index, 'hy': 70, 'tv': 1});
       add('${f.shortName}に、宿命のライバル${d['j']}との対決の話が来た！', '${f.shortName} gets the showdown with his destined rival ${d['e']}!', good: true);

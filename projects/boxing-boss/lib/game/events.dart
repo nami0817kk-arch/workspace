@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'lang.dart';
@@ -104,7 +105,7 @@ extension EventWork on Game {
     }
     final rounds = licenseRounds(f);
     final at = week + r.range(6, 10);
-    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: (purseFor(rounds, reputation: gym.reputation) * t.purseMult / 1000).round() * 1000, week: at, expires: at,
+    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: (pay(f, rounds) * t.purseMult / 1000).round() * 1000, week: at, expires: at,
         fromJa: '海外遠征・${t.placeJa}', fromEn: 'Trip abroad · ${t.placeEn}', weak: Weak.values[r.range(0, Weak.values.length - 1)])
       ..away = true
       ..event = Ev.tripBase + t.index);
@@ -157,12 +158,12 @@ extension EventWork on Game {
       if (r == null || r > 3) continue;
       if (f.shotTier == Tier.japan.index && f.shotDue >= 0) continue; // 1位で、挑戦の話がもう来る
       if (offers.any((o) => o.fighterId == f.id) || fixtures.any((o) => o.fighterId == f.id && (o.week - (base + EvCal.elimFight)).abs() <= 6)) continue;
-      final top = ranking(f.cls, Tier.japan).take(3).whereType<Npc>().toList();
+      final top = ranking(f.cls, Tier.japan).take(3).whereType<Npc>().where((n) => oppOk(f, n, rematch: true)).toList();
       if (top.isEmpty) continue;
       done.add(f.cls);
       final opp = top.first;
       final at = base + EvCal.elimFight;
-      offers.add(Offer(fighterId: f.id, opp: opp, rounds: 8, purse: (purseFor(8, ranked: true, reputation: gym.reputation) * 1.5 / 1000).round() * 1000, week: at, expires: week + 2, fromJa: '日本王座への最強挑戦者決定戦', fromEn: 'National title eliminator', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
+      offers.add(Offer(fighterId: f.id, opp: opp, rounds: 8, purse: (pay(f, 8, ranked: true) * 1.5 / 1000).round() * 1000, week: at, expires: week + 2, fromJa: '日本王座への最強挑戦者決定戦', fromEn: 'National title eliminator', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
         ..event = Ev.eliminator);
       add('${f.shortName}に最強挑戦者決定戦の話が来た（2月・${opp.fullName}）。勝てば日本王座への挑戦権', '${f.shortName} is offered the title eliminator (February vs ${opp.fullName}). Win it and he gets the national title shot', good: true);
     }
@@ -180,7 +181,7 @@ extension EventWork on Game {
     final opp = Npc.make(rng, nextId++, f.cls, 'wd', (f.overall - 0.1 + rng.gauss() * 0.3).clamp(3.0, 18.0));
     final rounds = licenseRounds(f);
     final champ = beltsOf(f).isNotEmpty;
-    final purse = math.max(purseFor(rounds, ranked: true, reputation: gym.reputation) * 2, champ ? (purseFor(0, title: beltsOf(f).last) * 0.6).round() : 0);
+    final purse = math.max(pay(f, rounds, ranked: true) * 2, champ ? (pay(f, 0, title: beltsOf(f).last) * 0.6).round() : 0);
     offers.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: (purse / 1000).round() * 1000, week: at, expires: week + 2, fromJa: '大晦日のテレビ中継の興行', fromEn: 'New Year\'s Eve TV show', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
       ..event = Ev.newYear);
     add('${f.shortName}に大晦日の興行の招待が来た（${opp.fullName}・報酬${_man(purse)}）', '${f.shortName} is invited to the New Year\'s Eve show (vs ${opp.fullName}, purse ${_man(purse)})', good: true);

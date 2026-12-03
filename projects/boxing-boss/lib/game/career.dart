@@ -26,6 +26,7 @@ import 'craft.dart';
 import 'review.dart';
 import 'ringcraft.dart';
 import 'matchmaking.dart';
+import 'fairmatch.dart';
 import 'gymplus.dart';
 import 'rivalgyms.dart';
 import 'naming.dart';
@@ -148,7 +149,10 @@ extension Career on Game {
     final champs = w.champIds(t);
     final list = <Object>[...w.ranked[t]!.where((n) => !champs.contains(n.id))];
     for (final f in fighters) {
-      if (f.cls == cls && f.pts >= tierFloor(t) - 0.4 && !champs.contains(-f.id)) list.add(f);
+      if (f.cls != cls || champs.contains(-f.id)) continue;
+      final st = stageOf(f);
+      if (st > t.index) continue; // 上の段にいる選手は、下の段のランキングに載らない
+      if (f.pts >= tierFloor(t) - 0.4 || st == t.index && f.belts.isNotEmpty) list.add(f);
     }
     double pts(Object o) => o is Npc ? o.points : (o as Fighter).pts;
     list.sort((a, b) => pts(b).compareTo(pts(a)));
@@ -287,6 +291,8 @@ extension Career on Game {
       _passChallenge(o);
     }
     offers.removeWhere((o) => o.expires < week);
+    if (week % 52 == 51) ageWorld(add); // 名前のある選手は毎年歳を取り、衰え、引退する
+    settleVacancies();
     _proTest(add);
     // スポンサー（王座を持っている間）
     var sponsor = 0;
@@ -314,7 +320,7 @@ extension Career on Game {
       for (final t in Tier.values.reversed) {
         final rk = t == Tier.world ? Belt.of(Tier.world).map((b) => orgRank(f, b)).reduce(math.min) : rankOf(f, t); // 世界は団体ごとの順位
         final holds = beltsOf(f).any((b) => b.tier == t);
-        if (rk != 1 || holds) {
+        if (rk != 1 || holds || t.index < stageOf(f)) {
           if (f.shotTier == t.index) {
             f.shotTier = -1;
             f.shotDue = -1;
@@ -327,13 +333,13 @@ extension Career on Game {
           add('${f.shortName}が${t.ja}ランキング1位になった。指名挑戦者として、近いうちに王座挑戦の話が来る', '${f.shortName} is now #1 in the ${t.en} rankings — the mandatory challenger. A title shot is coming', good: true);
         }
         if (f.shotDue >= 0 && week >= f.shotDue) {
-          final open0 = [for (final x in Belt.of(t)) if ((worldOf(f.cls).champs[x] ?? 0) > 0) x];
+          final open0 = [for (final x in Belt.of(t)) if ((worldOf(f.cls).champs[x] ?? 0) > 0 && !oppTaken(f, npcById(f.cls, worldOf(f.cls).champs[x]!)!)) x];
           final first = t == Tier.world ? open0.where((x) => orgRank(f, x) == 1).toList() : open0;
           final open = first.isNotEmpty ? first : open0;
           if (open.isNotEmpty) {
             final b = open[rng.range(0, open.length - 1)];
             final champ = npcById(f.cls, worldOf(f.cls).champs[b]!)!;
-            _offer(f, champ, b.titleRounds, purseFor(0, title: b), title: b, mandChal: true, fromJa: '${b.ja}の指名挑戦者として', fromEn: 'As the ${b.en} mandatory challenger');
+            _offer(f, champ, b.titleRounds, pay(f, 0, title: b), title: b, mandChal: true, fromJa: '${b.ja}の指名挑戦者として', fromEn: 'As the ${b.en} mandatory challenger');
             add('${f.shortName}に${b.ja}王座への指名挑戦の話が来た！', '${f.shortName} gets his ${b.en} mandatory title shot!', good: true);
             f.shotDue = -3; // 話は出した
             called = true;
@@ -343,23 +349,26 @@ extension Career on Game {
       }
       if (called) continue;
       // 王者：防衛戦の話。指名試合は70週に1度（1・2位と）、ほかは選択防衛（6〜15位から3人、相手を選ぶ）
-      if (belts.isNotEmpty && week - f.lastFight >= 12 && rng.chance(0.5)) {
-        final t = belts[(week ~/ 70) % belts.length]; // 統一王者は団体が順に指名する
+      // 防衛戦の話は、前の試合から12週を過ぎると来はじめ、16週で必ず来る
+      if (belts.isNotEmpty && (week - f.lastFight >= 16 || week - f.lastFight >= 12 && rng.chance(0.35))) {
+        final topT = belts.map((b) => b.tier.index).reduce(math.max);
+        final tb = belts.where((b) => b.tier.index == topT).toList(); // 防衛するのは一番上の段の王座
+        final t = tb[(week ~/ 70) % tb.length]; // 統一王者は団体が順に指名する
         final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
           if (week - f.lastMandatory >= 70 || f.mandMisses > 0 || r.length < 6) {
             final i = rng.range(0, math.min(1, r.length - 1));
-            _offer(f, r[i], t.titleRounds, purseFor(0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
+            _offer(f, r[i], t.titleRounds, pay(f, 0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
                 fromJa: '${t.ja}のコミッションから指名試合（${i + 1}位）', fromEn: '${t.en} mandatory defense (#${i + 1})');
             add(f.mandMisses > 0 ? '${f.shortName}に${t.ja}王座の指名試合がまた来た。今度断ると剥奪される' : '${f.shortName}に${t.ja}王座の指名試合が来た（${i + 1}位と）',
                 f.mandMisses > 0 ? '${f.shortName} has the ${t.en} mandatory again. Decline and he is stripped' : '${f.shortName} has a ${t.en} mandatory defense (vs #${i + 1})',
                 good: f.mandMisses == 0, bad: f.mandMisses > 0);
           } else {
-            final pool = [for (var i = 5; i < r.length && i < 15; i++) i]..shuffle(_ShuffleRng(rng));
+            final pool = [for (var i = 5; i < r.length && i < 15; i++) if (!oppTaken(f, r[i])) i]..shuffle(_ShuffleRng(rng));
             final picks = pool.take(3).toList()..sort();
             for (final i in picks) {
               final k = i < 6 ? 1.0 : i < 10 ? 0.8 : 0.6;
-              _offer(f, r[i], t.titleRounds, (purseFor(0, title: t) * k).round(), title: t, defense: true, rankAt: i + 1,
+              _offer(f, r[i], t.titleRounds, (pay(f, 0, title: t) * k).round(), title: t, defense: true, rankAt: i + 1,
                   fromJa: '選択防衛の候補（${t.ja}${i + 1}位）', fromEn: 'Voluntary defense option (${t.en} #${i + 1})');
             }
             add('${f.shortName}の${t.ja}王座の選択防衛：相手を${picks.length}人から選べる', '${f.shortName}\'s voluntary ${t.en} defense: choose from ${picks.length} challengers', good: true);
@@ -370,7 +379,8 @@ extension Career on Game {
       // 上の段のランキング上位なら王座挑戦の話（世界王者なら、他の団体との統一戦）
       Belt? shotAt;
       for (final t in Tier.values) {
-        final open = [for (final x in Belt.of(t)) if (!belts.contains(x) && (worldOf(f.cls).champs[x] ?? 0) > 0) x];
+        if (t.index < stageOf(f) || belts.any((b) => b.tier.index > t.index)) continue; // 下の段の王座は狙わない
+        final open = [for (final x in Belt.of(t)) if (!belts.contains(x) && (worldOf(f.cls).champs[x] ?? 0) > 0 && !oppTaken(f, npcById(f.cls, worldOf(f.cls).champs[x]!)!)) x];
         if (open.isEmpty) continue;
         final rk = rankOf(f, t);
         final holdsWorld = t == Tier.world && belts.any((b) => b.world);
@@ -379,12 +389,13 @@ extension Career on Game {
           break;
         }
       }
-      if (shotAt != null && rng.chance(shotAt.world ? 0.012 * (1 + 0.3 * policyK(Policy.elite)) : 0.15)) {
+      if (shotAt != null && rng.chance(shotAt.world ? 0.009 * (1 + 0.3 * policyK(Policy.elite)) : 0.15)) {
         final champ = npcById(f.cls, worldOf(f.cls).champs[shotAt]!)!;
-        _offer(f, champ, shotAt.titleRounds, purseFor(0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
+        _offer(f, champ, shotAt.titleRounds, pay(f, 0, title: shotAt), title: shotAt, fromJa: '${shotAt.ja}王者の陣営から', fromEn: 'The ${shotAt.en} champion\'s camp');
         add('${f.shortName}に${shotAt.ja}王座挑戦の話が来た！', '${f.shortName} gets a ${shotAt.en} title shot offer!', good: true);
         continue;
       }
+      if (belts.isNotEmpty) continue; // 王者に来るのは防衛戦・上の段の王座・統一戦・大会だけ
       // 試合の間隔の方針（ふつうの試合の話だけ）：前の試合からあける週と、話の来やすさ
       final pace = FightPace.values[f.paceIdx];
       if (!seek && week - f.lastFight < pace.gap) continue;
@@ -394,34 +405,14 @@ extension Career on Game {
       final kind = f.seekWeek >= 0 ? f.seekKind : 0; // 頼んでいる間は、届く話にも頼んだ種類が効く
       f.seekWeek = -1;
       f.seekKind = 0;
-      // ランキングの近くの相手か、名前の無い相手。ランキングに近づいたら半分以上はランキング戦、頼めば必ず（調整試合を頼めば名前の無い相手）
-      Npc? opp;
-      if (kind != 2) {
-        for (final t in Tier.values.reversed) {
-          final reach = kind == 1 ? 1.6 : 1.2;
-          if (f.pts >= tierFloor(t) - reach) {
-            final near = worldOf(f.cls).ranked[t]!.where((n) => !worldOf(f.cls).isChamp(n.id) && n.points - f.pts < reach && f.pts - n.points < 1.0).toList()
-              ..sort((a, b) => a.points.compareTo(b.points));
-            if (near.isNotEmpty && (kind == 1 || f.pts >= tierFloor(t) - 0.6 || rng.chance(0.6))) {
-              opp = near[rng.range(0, math.min(2, near.length - 1))]; // 下の方の、近い相手
-              break;
-            }
-          }
-        }
-      }
-      // ランキング戦を頼んだのに近い相手がいなければ、日本ランキングの一番下
-      if (kind == 1 && opp == null) {
-        final jp = worldOf(f.cls).ranked[Tier.japan]!.where((n) => !worldOf(f.cls).isChamp(n.id)).toList()..sort((a, b) => a.points.compareTo(b.points));
-        if (jp.isNotEmpty) opp = jp.first;
-      }
-      final ranked = opp != null;
-      opp ??= Npc.make(rng, nextId++, f.cls, rng.chance(0.85) ? 'jp' : 'as', (first ? f.overall - 1.3 : f.overall + rng.gauss() * 0.8 - 0.25).clamp(2.5, 16.0), journeyman: true)..pts = null;
+      // 相手は決まり（fairmatch.dart）で選ぶ：ランキングの近くで勝てる見込み2〜9割の相手か、名前の無い相手。デビューから3戦と調整試合は格下
+      final (opp, ranked) = first && kind != 1 ? (journeymanFor(f, 0.7, 0.85), false) : pickOpponent(f, kind);
       final rounds = licenseRounds(f);
       const promoters = [
         ['後楽園の興行', 'A Korakuen Hall card'], ['地方の興行', 'A regional show'], ['新人王戦', 'Rookie of the Year bracket'], ['テレビ中継の前座', 'TV undercard'], ['他のジムの興行', 'Another gym\'s show'],
       ];
       final pr = f.license == License.c && rng.chance(0.3) ? promoters[2] : rng.pick(promoters);
-      _offer(f, opp, rounds, purseFor(rounds, ranked: ranked, reputation: gym.reputation), fromJa: ranked ? '${pr[0]}・ランキング戦' : '${pr[0]}・調整試合', fromEn: ranked ? '${pr[1]} · ranked bout' : '${pr[1]} · tune-up');
+      _offer(f, opp, rounds, pay(f, rounds, ranked: ranked), fromJa: ranked ? '${pr[0]}・ランキング戦' : '${pr[0]}・調整試合', fromEn: ranked ? '${pr[1]} · ranked bout' : '${pr[1]} · tune-up');
     }
     // 世界の動き：強さが少し揺れる・王者が替わることがある
     for (final w in world.values) {
@@ -444,7 +435,7 @@ extension Career on Game {
       }
       for (final t in Belt.all) {
         final ch = w.champs[t] ?? 0;
-        if (ch > 0 && rng.chance(0.006)) {
+        if (ch > 0 && rng.chance(0.006 + ((npcById(w.cls, ch)?.age ?? 30) - 30).clamp(0, 6) * 0.002)) {
           final r = w.ranked[t.tier]!.where((n) => !w.isChamp(n.id)).toList();
           if (r.isNotEmpty) {
             final nw = r.first;
@@ -470,6 +461,7 @@ extension Career on Game {
         add('${f.shortName}は防衛戦をしなかったため、${t.ja}王座を剥奪された', '${f.shortName} was stripped of the ${t.en} title for not defending', bad: true);
       }
     }
+    champBookings(add); // 相手が王者になった試合は、王座戦に替えるか流す
     bookingWeek(add);
     // 宿敵の動き
     if (rng.chance(0.025)) {
@@ -538,13 +530,17 @@ extension Career on Game {
     final out = <(Npc, Tier, bool)>[];
     final belts = beltsOf(f);
     for (final t in Tier.values) {
-      if (f.pts < tierFloor(t) - 1.2) continue;
+      if (t.index < stageOf(f) || belts.any((b) => b.tier.index > t.index)) continue; // 下の段は見ない
+      if (f.pts < tierFloor(t) - 1.2 && stageOf(f) != t.index) continue;
       final w = worldOf(f.cls);
       final r = ranking(f.cls, t);
       final mine = r.indexOf(f);
       final above = (mine < 0 ? r : r.sublist(0, mine)).whereType<Npc>().toList();
-      for (final n in above.reversed.take(4)) {
-        out.add((n, t, false));
+      // 王者は王座の懸からない試合を申し込まない
+      if (belts.isEmpty) {
+        for (final n in above.where((n) => oppOk(f, n)).toList().reversed.take(4)) {
+          out.add((n, t, false));
+        }
       }
       final holdsWorld = t == Tier.world && belts.any((b) => b.world);
       if ((mine >= 0 && mine < 5) || holdsWorld) {
@@ -571,7 +567,7 @@ extension Career on Game {
     }
     final rounds = title ? t.titleRounds : licenseRounds(f);
     final tt = title ? (titleOfNpc(f.cls, opp.id) ?? Belt.of(t).first) : null;
-    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: purseFor(rounds, title: tt, ranked: true, reputation: gym.reputation), week: week + fightLead(tt), expires: week, title: tt, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
+    fixtures.add(Offer(fighterId: f.id, opp: opp, rounds: rounds, purse: tt != null ? pay(f, 0, title: tt) : pay(f, rounds, ranked: true), week: week + fightLead(tt), expires: week, title: tt, challenge: true, fromJa: '自分から申し込んだ', fromEn: 'Your challenge', weak: _randWeak()));
     note('${opp.fullName}が${f.shortName}の申し込みを受けた！', '${opp.fullName} accepted ${f.shortName}\'s challenge!', good: true);
     return true;
   }
@@ -752,6 +748,7 @@ extension Career on Game {
     f.lessonStyle = -1; // 振り返りはこの試合で使った
     f.lastOppStyle = b.c[1].f.style.index;
     final oppPts = o.opp.pts ?? o.opp.rating;
+    noteOpp(f, o.opp); // 1年は同じ相手と組まない
     final ko = r.method == Method.ko || r.method == Method.tko;
     f.streak = res == 1 ? f.streak + 1 : 0;
     if (res == 1) {
@@ -780,6 +777,15 @@ extension Career on Game {
       if (res == 1 && !o.defense) {
         w.champs[o.title!] = -f.id;
         f.belts = {...f.belts, o.title!.key}.toList();
+        raiseStage(f, o.title!.tier);
+        // 上の段の王座を取ったら、下の段の王座は返上する（防衛しない王座を持ち続けない）
+        {
+          for (final lb in beltsOf(f).where((b) => b.tier.index < o.title!.tier.index)) {
+            w.champs[lb] = 0;
+            note('${f.shortName}は${o.title!.ja}王者になったので、${lb.ja}王座を返上した', '${f.shortName} vacates the ${lb.en} title now that he holds the ${o.title!.en} belt');
+            fillVacancy(w, lb, not: f);
+          }
+        }
         f.lastMandatory = week;
         f.mandMisses = 0;
         gym.reputation = math.min(100, gym.reputation + switch (o.title!.tier) { Tier.japan => 10, Tier.asia => 18, Tier.world => 35 });
@@ -790,6 +796,7 @@ extension Career on Game {
         final lost = <Belt>{if (o.defense) o.title!, if (o.title!.world) ...beltsOf(f).where((b) => b.world)};
         for (final b in lost) {
           w.champs[b] = o.opp.id;
+          if (npcById(f.cls, o.opp.id) == null) w.vacate(b); // 名前のある選手でなければ、ランキングの一番上が王者に
         }
         if (lost.isNotEmpty) note('${f.shortName}は${lost.map((b) => b.ja).join('・')}王座を失った', '${f.shortName} lost the ${lost.map((b) => b.en).join(' & ')} title${lost.length > 1 ? 's' : ''}', bad: true);
       } else if (res == 1 && o.defense) {
@@ -1108,6 +1115,8 @@ extension Career on Game {
     if (cls < lo || cls > hi) return false; // 下は落としきれない・上は体が小さすぎる
     f.cls = cls;
     f.pts = math.max(0, f.pts - 1.0); // 新しい階級では少し下から
+    offers.removeWhere((o) => o.fighterId == f.id); // 前の階級の話は流れる
+    matchAsks.removeWhere((a) => a.fighterId == f.id);
     for (final w in world.values) {
       for (final t in Belt.all) {
         if (w.champs[t] == -f.id) w.vacate(t);

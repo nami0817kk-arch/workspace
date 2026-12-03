@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
@@ -82,7 +83,9 @@ extension Promo on Game {
     if (!o.rematch || res != -1) return;
     final f = fighter(o.fighterId);
     if (f == null) return;
-    final t = o.title == null ? null : (titleOfNpc(f.cls, o.opp.id) ?? o.title);
+    // 相手がその後に王者になっていれば、王座の懸かる再戦にする
+    final t = titleOfNpc(f.cls, o.opp.id) ?? o.title;
+    if (t != null && t.tier.index < stageOf(f)) return;
     offers.add(Offer(fighterId: f.id, opp: o.opp, rounds: o.rounds, purse: o.purse, week: week + 14, expires: week + 3, title: t, fromJa: '再戦の約束', fromEn: 'Rematch clause', weak: o.weak)..known = true);
     note('約束どおり、${o.opp.fullName}との再戦の話が来た', 'As agreed, ${o.opp.fullName} offers the rematch', good: true);
   }
@@ -133,7 +136,7 @@ extension Promo on Game {
       // 相手は同じくらいの力（ランキングの近くにいればその選手）
       Npc? opp;
       for (final t in Tier.values.reversed) {
-        final near = worldOf(f.cls).ranked[t]!.where((n) => !worldOf(f.cls).isChamp(n.id) && (n.points - f.pts).abs() < 0.8).toList();
+        final near = worldOf(f.cls).ranked[t]!.where((n) => t.index >= stageOf(f) && oppOk(f, n) && (n.points - f.pts).abs() < 0.8).toList();
         if (near.isNotEmpty) {
           opp = rng.pick(near);
           break;
