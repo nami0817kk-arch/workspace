@@ -154,7 +154,7 @@ class LivingBox extends StatelessWidget {
         ],
         if (l == Living.partTime || l == Living.office) btn(tr('後援者の店の仕事を紹介する（伸び0.92倍）', 'Find him a job with a backer (gains ×0.92)'), () => ctl.introduceJob(f)),
         if (!f.supported && l != Living.full)
-          btn(tr('生活費を出して専念させる（月8万円ほど）', 'Cover his living costs so he can go full-time (~¥80k/mo)'), () => ctl.setSupport(f, true), primary: true),
+          btn(tr('生活費を出して専念させる（月8万円ほど）', 'Cover his living costs so he can go full-time (~￥80k/mo)'), () => ctl.setSupport(f, true), primary: true),
         if (f.supported) btn(tr('生活費を打ち切る', 'Stop covering his costs'), () => ctl.setSupport(f, false)),
       ]),
     );

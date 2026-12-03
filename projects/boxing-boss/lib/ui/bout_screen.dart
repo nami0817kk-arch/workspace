@@ -125,7 +125,7 @@ enum _Phase { weigh, scout, plan, fight, corner, reading, result }
 class _BoutScreenState extends State<BoutScreen> {
   late final Bout bout = widget.existing ?? widget.ctl.game.makeBout(widget.offer);
   late final Fighter me = widget.ctl.game.fighter(widget.offer.fighterId)!;
-  late final List<int?> rankBefore = [for (final t in Tier.values) widget.ctl.game.rankOf(me, t)];
+  late final List<int?> rankBefore; // 試合の前のランキング（initState で先に読む。試合の後に読むと動きが出ない）
   Timer? timer;
   int speed = 2; // 1秒に何場面（×1 で1ラウンド約30秒）
   _Phase phase = _Phase.weigh;
@@ -144,10 +144,12 @@ class _BoutScreenState extends State<BoutScreen> {
   int downCount = 0, downTarget = 0, downSide = 0;
   int downAt = 0; // カウントの間は、ダウンの行までしか見せない（結果を先に出さない）
   Timer? countTimer;
+  bool dialogOpen = false; // タオル・山場の確認が開いている間は試合を進めない
 
   @override
   void initState() {
     super.initState();
+    rankBefore = [for (final t in Tier.values) widget.ctl.game.rankOf(me, t)];
     Sound.bgm('bgm_fight', volume: 0.3);
     // 途中から入ったとき：合間ならコーナー、ラウンド中なら続きから
     if (widget.existing != null) {
@@ -194,6 +196,7 @@ class _BoutScreenState extends State<BoutScreen> {
   void _run() {
     bout.interactive = true;
     timer?.cancel();
+    if (counting || dialogOpen) return; // カウント中・確認の途中は進めない（終わった所からまた呼ばれる）
     timer = Timer.periodic(Duration(milliseconds: (1000 / speed).round()), (_) => _tick());
   }
 
@@ -230,6 +233,7 @@ class _BoutScreenState extends State<BoutScreen> {
   Future<void> _askCrux() async {
     final k = bout.crux;
     if (k == null || !mounted) return;
+    dialogOpen = true;
     final i = await showDialog<int>(
       context: context,
       barrierDismissible: false,
@@ -252,6 +256,7 @@ class _BoutScreenState extends State<BoutScreen> {
         ]),
       ),
     );
+    dialogOpen = false;
     bout.resolveCrux(k, i ?? 0);
     if (!mounted) return;
     setState(() {});
@@ -263,6 +268,7 @@ class _BoutScreenState extends State<BoutScreen> {
     timer?.cancel();
     final me0 = bout.c[0];
     final advice = bout.eye < 12 ? '' : me0.hp < 30 || me0.downs >= 2 ? tr('トレーナー「止めるべきです」', 'Coach: "Stop it"') : tr('トレーナー「まだ戦えます」', 'Coach: "He can still fight"');
+    dialogOpen = true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -275,6 +281,7 @@ class _BoutScreenState extends State<BoutScreen> {
         ],
       ),
     );
+    dialogOpen = false;
     if (!mounted) return;
     if (ok == true) {
       setState(() {
@@ -408,7 +415,7 @@ class _BoutScreenState extends State<BoutScreen> {
           actions: [
             if (phase == _Phase.fight)
               TextButton(
-                onPressed: () => setState(() {
+                onPressed: counting ? null : () => setState(() {
                   speed = speed == 1 ? 2 : speed == 2 ? 4 : 1;
                   _run();
                 }),
@@ -632,7 +639,7 @@ class _BoutScreenState extends State<BoutScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text(bout.shoutsLeft > 0 ? tr('声かけ（このラウンドあと1回）', 'Shout (1 left this round)') : tr('声かけ（次のラウンドまで待つ）', 'Shout (wait for next round)'), style: ts(11, c: C.faint))),
-              TextButton(onPressed: bout.over ? null : _askTowel, style: TextButton.styleFrom(minimumSize: const Size(0, 28), padding: const EdgeInsets.symmetric(horizontal: 8)), child: Text(tr('タオル', 'Towel'), style: ts(12, w: FontWeight.w700, c: C.red))),
+              TextButton(onPressed: bout.over || counting ? null : _askTowel, style: TextButton.styleFrom(minimumSize: const Size(0, 28), padding: const EdgeInsets.symmetric(horizontal: 8)), child: Text(tr('タオル', 'Towel'), style: ts(12, w: FontWeight.w700, c: C.red))),
             ]),
             const SizedBox(height: 4),
             LayoutBuilder(builder: (context, box) {

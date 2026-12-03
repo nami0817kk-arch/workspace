@@ -133,7 +133,7 @@ extension TwilightWork on Game {
       if (m['cb'] == null && since >= 52 && since <= 104 && m['p'] != Path.coach.index && rng.chance(0.006)) {
         m['cb'] = 1;
         x['ob'] = ob;
-        pending = [...pending, Pending('comeback', -1, week, other: i)];
+        pending = [...pending, Pending('comeback', alumId(m), week)]; // 元選手の番号で持つ（並びがずれても別人を指さない）
         add('元選手の${m['nj']}から電話があった。「もう一度、リングに上がりたいんです」', '${m['ne']} called: "I want to get back in the ring"');
       }
     }
@@ -159,11 +159,25 @@ extension TwilightWork on Game {
     pending = [...pending, Pending('retirePath', f.id, week)];
   }
 
+  /// 復帰の話の元選手（新しい話は元選手の番号、前の版で保存した話は並びの番号で引く）
+  int comebackIndex(Pending p) {
+    final ob = alumni;
+    if (p.fighterId >= 0) return ob.indexWhere((m) => alumId(m) == p.fighterId);
+    return p.other >= 0 && p.other < ob.length ? p.other : -1;
+  }
+
+  /// 復帰の話の元選手（いなければ null）
+  Map? comebackOf(Pending p) {
+    final i = comebackIndex(p);
+    return i < 0 ? null : alumni[i];
+  }
+
   /// 復帰を受け入れる：元の選手を、年と衰えを足して戻す
   String comebackAnswer(Pending p, bool yes) {
     final ob = alumni;
-    if (p.other < 0 || p.other >= ob.length) return '';
-    final m = ob[p.other];
+    final at = comebackIndex(p);
+    if (at < 0) return '';
+    final m = ob[at];
     if (!yes) return tr('${m['nj']}「……そうですよね。分かりました」', '${m['ne']}: "...Yeah. I understand"');
     if (slotsFull) return tr('選手の枠がいっぱいで、受け入れられなかった', 'No room on the roster');
     final f = Fighter.fromJson((m['j'] as Map).cast<String, dynamic>());
@@ -176,7 +190,7 @@ extension TwilightWork on Game {
     f.motivation = 75;
     f.lastFight = week;
     fighters.add(f);
-    x['ob'] = [for (var i = 0; i < ob.length; i++) if (i != p.other) ob[i]];
+    x['ob'] = [for (var i = 0; i < ob.length; i++) if (i != at) ob[i]];
     lifeLog(f, 'リングに戻ってきた', 'Came out of retirement', big: true);
     return tr('${f.shortName}「ありがとうございます。もう一花、咲かせます」', '${f.shortName}: "Thank you. I\'ve got one more run in me"');
   }
@@ -196,6 +210,9 @@ extension TwilightWork on Game {
     return Fighter.fromJson((ob[i]['j'] as Map).cast<String, dynamic>()).life;
   }
 }
+
+/// 元選手の番号（選手だったときの番号）
+int alumId(Map m) => (((m['j'] as Map?)?['id'] ?? -1) as num).toInt();
 
 /// 名前（殿堂などで使う）
 String alumName(Map m) => tr('${m['nj']}', '${m['ne']}');

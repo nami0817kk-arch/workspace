@@ -114,10 +114,10 @@ const happenings = <Happen>[
   ]),
   Happen('poach', '{n}に、他のジムから「うちに来ないか」と声がかかったらしい', 'Another gym has been sounding {n} out about moving', [
     Choice('引き留めて話す', 'Talk him into staying', g: 2, fav: {'r:home': 2}, good: 't+6', bad: 'dis+20', gj: '{n}「ここが俺のジムです」', ge: '{n}: "This is my gym"', bj: '{n}は迷っているようだ', be: '{n} is clearly tempted'),
-    Choice('待遇を良くする（20万円）', 'Improve his terms (¥200k)', g: 2, fav: {'r:family': 1}, always: '\$-200000', good: 't+8'),
+    Choice('待遇を良くする（20万円）', 'Improve his terms (￥200k)', g: 2, fav: {'r:family': 1}, always: '\$-200000', good: 't+8'),
     Choice('好きにさせる', 'Let him decide', g: 1, good: 't+2', bad: 'dis+40'),
   ]),
-  Happen('cm', '{n}に地元の店のCM出演の話が来た（20万円）', 'A local business wants {n} in an ad (¥200k)', [
+  Happen('cm', '{n}に地元の店のCM出演の話が来た（20万円）', 'A local business wants {n} in an ad (￥200k)', [
     Choice('受ける', 'Take it', g: 2, fav: {'r:fame': 2, 'r:family': 1, 'r:strength': -1}, always: '\$+200000 f+3', good: 'm+3', bad: 'fat+10 m-2'),
     Choice('断って練習させる', 'Turn it down and train', g: 1, fav: {'r:strength': 2}, good: 'm+2', bad: 'm-3'),
   ]),
@@ -186,7 +186,7 @@ const happenings = <Happen>[
     Choice('自分のジムを開く', 'Open his own gym', g: 3, always: 'path:gym'),
     Choice('地元に帰る・別の仕事に就く', 'Go home / start a new life', g: 3, always: 'path:home'),
   ]),
-  Happen('comeback', '元選手が「もう一度、リングに上がりたい」と言ってきた', 'A former fighter wants to come back', followOnly: true, [
+  Happen('comeback', '元選手の{n}が「もう一度、リングに上がりたい」と言ってきた', 'Former fighter {n} wants to come back to the ring', followOnly: true, [
     Choice('受け入れる', 'Take him back', g: 3),
     Choice('断る', 'Turn him down', g: 3),
   ]),
@@ -234,21 +234,41 @@ extension HappenWork on Game {
   /// 後日談の予約（出来事の名前・選手・この週から）
   List<Map> get _follow => [for (final j in ((x['evq'] as List?) ?? [])) j as Map];
 
+  /// 記録に残す文は日本語・英語それぞれの名前で（その時の言語で固まらないように）
+  String fillJa(String s, Pending p) => _fillIn(s, p, true);
+  String fillEn(String s, Pending p) => _fillIn(s, p, false);
+  String _fillIn(String s, Pending p, bool ja) {
+    final f = fighter(p.fighterId), o = p.other >= 0 ? fighter(p.other) : null;
+    String n(Fighter? x) => x == null ? '' : ja ? x.name.familyJa : x.name.familyEn;
+    return s.replaceAll('{n}', n(f)).replaceAll('{o}', n(o));
+  }
+
   String fill(String s, Pending p) {
     final f = fighter(p.fighterId), o = p.other >= 0 ? fighter(p.other) : null;
-    return s.replaceAll('{n}', f?.shortName ?? '').replaceAll('{o}', o?.shortName ?? '');
+    final ob = p.key == 'comeback' ? comebackOf(p) : null;
+    return s.replaceAll('{n}', f?.shortName ?? (ob != null ? alumName(ob) : '')).replaceAll('{o}', o?.shortName ?? '');
   }
+
+  /// 調子のカード（絶好調・重い）
+  bool isFormCard(Pending p) => p.key == 'hot' || p.key == 'cold';
 
   /// 毎週：条件に合う出来事が起きる（1人2〜3か月に1回ほど。返事待ちは2つまで）。答えないまま2週たつと「何も言わなかった」
   void happenWeek(void Function(String, String, {bool good, bool bad}) add) {
     final list = pending;
     for (final p in [...list]) {
+      // 調子のカードは「今週の」話なので1週で消える（答えなくても不満は残らない）
+      if (isFormCard(p) && week - p.week >= 1) {
+        list.remove(p);
+        continue;
+      }
       if (week - p.week >= 2) {
         list.remove(p);
         final f = fighter(p.fighterId);
+        final ob = p.key == 'comeback' ? comebackOf(p) : null;
+        if (ob != null) add('${ob['nj']}への返事をしないままになった。復帰の話は流れた', 'You never got back to ${ob['ne']}. The comeback is off');
         if (f != null) {
           f.trust = (f.trust - 2).clamp(0, 100);
-          add('${f.shortName}の件に答えなかった。${f.shortName}は少しがっかりしている', 'You never answered ${f.shortName}. He\'s a little let down', bad: true);
+          add('${f.name.familyJa}の件に答えなかった。${f.name.familyJa}は少しがっかりしている', 'You never answered ${f.name.familyEn}. He\'s a little let down', bad: true);
         }
       }
     }
@@ -261,19 +281,21 @@ extension HappenWork on Game {
       if (f != null && list.length < 3) list.add(Pending('${q['k']}', f.id, week));
     }
     x['evq'] = fq;
-    if (list.length >= 2) {
+    // 返事待ちは2つまで（調子のカードは数えない。今週だけの話なので、ほかの出来事の枠をふさがない）
+    int open() => list.where((p) => !isFormCard(p)).length;
+    if (open() >= 2) {
       pending = list;
       return;
     }
     for (final f in [...fighters]..shuffle(_ShuffleWith(rng))) {
-      if (list.length >= 2 || list.any((p) => p.fighterId == f.id)) continue;
+      if (open() >= 2 || list.any((p) => p.fighterId == f.id && !isFormCard(p))) continue;
       final last = ((f.x['evw'] ?? -99) as num).toInt();
       if (week - last < 4) continue;
-      final pick = _pickFor(f, forced: true) ?? (rng.chance(0.08) ? _pickFor(f) : null);
+      final pick = _pickFor(f, forced: true) ?? (rng.chance(0.1) ? _pickFor(f) : null); // 調子のカードを除いて1人に年4〜6件（2〜3か月に1回）
       if (pick == null) continue;
       list.add(pick);
       f.x['evw'] = week;
-      add(fill(pick.h.ja, pick), fill(pick.h.en, pick));
+      add(fillJa(pick.h.ja, pick), fillEn(pick.h.en, pick));
     }
     pending = list;
   }
@@ -366,19 +388,19 @@ extension HappenWork on Game {
     final outcome = roll < good ? 0 : roll < 1 - bad ? 1 : 2;
     _apply(f, p, c.always);
     _apply(f, p, outcome == 0 ? c.good : outcome == 1 ? c.meh : c.bad);
-    final line = outcome == 0 && c.gj.isNotEmpty
-        ? tr(c.gj, c.ge)
+    final (lineJa, lineEn) = outcome == 0 && c.gj.isNotEmpty
+        ? (c.gj, c.ge)
         : outcome == 2 && c.bj.isNotEmpty
-            ? tr(c.bj, c.be)
+            ? (c.bj, c.be)
             : outcome == 0
-                ? tr('{n}の表情が明るくなった', '{n} brightens up')
+                ? ('{n}の表情が明るくなった', '{n} brightens up')
                 : outcome == 1
-                    ? tr('{n}は黙ってうなずいた', '{n} nods quietly')
-                    : tr('{n}は不満そうだ', '{n} doesn\'t look happy');
-    final text = fill(line, p);
-    if (p.h.big) lifeLog(f, '${fill(p.h.ja, p)}——「${c.ja}」', '${fill(p.h.en, p)} — "${c.en}"');
-    note(text, text, good: outcome == 0, bad: outcome == 2);
-    return text;
+                    ? ('{n}は黙ってうなずいた', '{n} nods quietly')
+                    : ('{n}は不満そうだ', '{n} doesn\'t look happy');
+    final textJa = fillJa(lineJa, p), textEn = fillEn(lineEn, p);
+    if (p.h.big) lifeLog(f, '${fillJa(p.h.ja, p)}——「${c.ja}」', '${fillEn(p.h.en, p)} — "${c.en}"');
+    note(textJa, textEn, good: outcome == 0, bad: outcome == 2);
+    return tr(textJa, textEn);
   }
 
   /// 手当ての記号を実行する
@@ -430,7 +452,7 @@ extension HappenWork on Game {
       }
       if (tok.startsWith('tr+:') && rng.chance(0.3)) {
         final t = Trait.values.byName(tok.substring(4));
-        if (!f.traits.contains(t)) {
+        if (!f.traits.contains(t) && !traitClash(t, f.traits)) {
           f.traits.add(t);
           f.traitsKnown.add(t);
           note('${f.shortName}に「${t.ja}」が付いてしまった', '${f.shortName} has picked up "${t.en}"', bad: true);

@@ -28,6 +28,7 @@ import 'visits.dart';
 import 'review.dart';
 import 'ringcraft.dart';
 import 'gymplus.dart';
+import 'gymbook.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -147,15 +148,30 @@ class Game {
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
-  DateTime get date => start.add(Duration(days: week * 7));
+  DateTime get date => dateOf(week);
 
-  /// その週の月曜
-  DateTime dateOf(int w) => start.add(Duration(days: w * 7));
+  /// その週の月曜。ゲームの1年は52週だが、暦は毎年4月5日以降の最初の月曜から数え直す（大晦日の興行は12月25〜31日、1月の週は1月1〜7日の土曜）（52週＝364日で年に1.25日ずつ前にずれないように。
+  /// 数え直す年の境目（4月の頭）で、まれに暦が1週とぶ）
+  DateTime dateOf(int w) {
+    final y = (w / 52).floor(), k = w - y * 52;
+    final a = DateTime(start.year + y, start.month, start.day);
+    final d = a.weekday - 1; // 0 月曜〜6 日曜
+    return DateTime(a.year, a.month, a.day + (7 - d) % 7 + k * 7);
+  }
+
+  /// その週の年（試合の日＝土曜で数える。年表の年）
+  int yearOf(int w) => dateOf(w).add(const Duration(days: 5)).year;
 
   /// 試合の日（その週の土曜）
-  String fightDay(int w) {
+  String fightDay(int w) => tr(_dayJa(w), _dayEn(w));
+  String _dayJa(int w) {
     final d = dateOf(w).add(const Duration(days: 5));
-    return tr('${d.month}月${d.day}日（土）', '${_months[d.month - 1]} ${d.day} (Sat)');
+    return '${d.month}月${d.day}日（土）';
+  }
+
+  String _dayEn(int w) {
+    final d = dateOf(w).add(const Duration(days: 5));
+    return '${_months[d.month - 1]} ${d.day} (Sat)';
   }
 
   /// 予定の一覧（カレンダー用）：週・種類・文
@@ -226,7 +242,8 @@ class Game {
   /// 顔の絵を選ぶ（年ごろの合う絵から、今いる選手と入門希望で使っていない物を優先）
   void assignFace(Fighter f, {String region = 'jp'}) {
     final band = f.age <= 22 ? 'y' : f.age <= 27 ? 'm' : 'v';
-    final used = {...fighters.map((x) => x.face), ...prospects.map((p) => p.fighter.face)};
+    // 所属・入門希望・スカウトの候補（同じ回に見つけた子どうしも）で顔が重ならないように
+    final used = {...fighters.map((x) => x.face), ...prospects.map((p) => p.fighter.face), ...scoutState.candidates.map((c) => c.f.face)};
     List<int> pool(bool sameBand, bool unused) => [
           for (var i = 0; i < faceArts.length; i++)
             if (faceArts[i].region == region && (!sameBand || faceArts[i].band == band) && (!unused || !used.contains(i))) i
@@ -460,6 +477,8 @@ class Game {
   /// 治し方を決める。休ませるなら、その間の試合は延期を頼む（流れることもある）
   void setCare(Fighter f, InjuryCare c) {
     if (!f.injured || (c == InjuryCare.surgery && !f.injSevere)) return;
+    // 決め直せるのは、まだ決めていないときと、無理をさせているとき（病院・手術・安静へ切り替える）だけ
+    if (f.injCare != InjuryCare.undecided && (f.injCare != InjuryCare.push || c == InjuryCare.push)) return;
     final cost = careCost(f, c);
     if (cost > gym.money) return;
     gym.money -= cost;
@@ -481,7 +500,7 @@ class Game {
         note('${f.shortName}の怪我で、${o.opp.fullName}戦は流れた', "${f.shortName}'s injury: the ${o.opp.fullName} fight is off", bad: true);
       } else {
         o.week = week + f.injuryWeeks + f.restWeeks + 3;
-        note('${f.shortName}の怪我で、${o.opp.fullName}戦を延期した（${dateOf(o.week)}）', "${f.shortName}'s injury: the ${o.opp.fullName} fight is postponed (${dateOf(o.week)})");
+        note('${f.shortName}の怪我で、${o.opp.fullName}戦を延期した（${_dayJa(o.week)}）', "${f.shortName}'s injury: the ${o.opp.fullName} fight is postponed (${_dayEn(o.week)})");
       }
     }
   }
@@ -490,8 +509,10 @@ class Game {
   void setRestChoice(Fighter f, int c) {
     if (!f.resting && c <= f.restChoice) return;
     int extra(int x) => x < 0 ? -1 : x > 0 ? 2 : 0;
+    final was = f.resting;
     f.restWeeks = math.max(0, f.restWeeks + extra(c) - extra(f.restChoice));
     f.restChoice = c;
+    if (was && !f.resting) _restEnd(f, note); // 残り1週で「短く」：その場で休養が明ける
   }
 
   /// 休む間の過ごし方を選ぶ（労うはその場で2万円、取材は勝った後だけ）
@@ -546,6 +567,11 @@ class Game {
     if (!f.delegated || t == null || f.sidelined || f.resting) return;
     coachVisits(f);
     final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
+    // 張りの知らせがあれば、今週は軽めにして休ませる
+    if (f.strained && f.easeWeeks == 0) {
+      ease(f);
+      add('担当の$whoが、${f.shortName}の${f.strainJa}を見て今週は軽めにした', 'Coach $whoEn eased ${f.shortName} off this week for his ${f.strainEn}');
+    }
     final next = nextFixture(f);
     // 方針：献立はいつもバランスの型。月に1度、重点のまとまりを決めて強化をそこへ寄せる（試合の6週前からは仕上げ）
     if (!f.owns(Fighter.ownMenu)) {
@@ -679,12 +705,24 @@ class Game {
     if (gentle) m[3] = Train.rest;
     if (f.fatigue > a) m[3] = Train.rest;
     if (f.fatigue > b) m[1] = Train.rest;
+    // 試合の6〜2週前は、仕上がりに効く実戦の練習（スパー・ミット・技）を毎週2日、3週前からは3日入れる（スパーを外した分はミットで補う）
+    if (weeksTo >= 2 && weeksTo <= 6) {
+      bool real(Train? t) => t == Train.spar || t == Train.mitt || t == Train.tech;
+      final need = weeksTo <= 3 ? 3 : 2;
+      var have = m.where(real).length;
+      for (final i in const [0, 2, 4, 1]) {
+        if (have >= need) break;
+        if (m[i] == null || m[i] == Train.rest || m[i] == Train.video || real(m[i])) continue;
+        m[i] = Train.mitt;
+        have++;
+      }
+    }
     return arrangeWeek([for (final t in m) t ?? Train.rest], trainerOf(f));
   }
 
   /// 休養の1週：過ごし方の効き目。休養が明けるとき、短く・長くの効き目
   void _restWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
-    void up(Stat s, double v) => f.stats[s] = math.min(f.ceil[s]!, f.stats[s]! + v * f.ageGrowth);
+    void up(Stat s, double v) => f.stats[s] = math.max(f.stats[s]!, math.min(f.ceil[s]!, f.stats[s]! + v * f.ageGrowth)); // 天井を超えている能力は下げない
     switch (f.restWay) {
       case RestWay.light:
         up(Stat.speed, 0.03);
@@ -704,6 +742,11 @@ class Game {
         }
     }
     if (f.restWeeks > 0) return;
+    _restEnd(f, add);
+  }
+
+  /// 休養が明ける：短く・長くの効き目と、知らせ
+  void _restEnd(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     if (f.restChoice < 0) {
       f.fatigue = math.min(100, f.fatigue + 8);
       f.wear = math.min(100, f.wear + 0.4);
@@ -757,21 +800,32 @@ class Game {
     }
     final care = trainerOf(f)?.spec == Spec.care;
     final pushed = f.x.remove('sk') != null; // 重い日に練習させた
-    if (f.fatigue > (care ? 48 : 55) - (pushed ? 15 : 0) && rng.chance(care ? 0.45 : 0.3)) {
-      final heavy = menu.where((t) => t != Train.rest).fold<Train?>(null, (a, t) => a == null || t.fatigue > a.fatigue ? t : a);
-      final s = switch (heavy) {
-        Train.spar => ['首の張り', 'a stiff neck'],
-        Train.bag => ['拳の張り', 'sore knuckles'],
-        Train.road => ['すねの張り', 'tight shins'],
-        Train.weights => ['腰の張り', 'a tight lower back'],
-        Train.core => ['脇腹の張り', 'sore ribs'],
-        _ => ['肩の張り', 'a tight shoulder'],
-      };
-      f.strainJa = s[0];
-      f.strainEn = s[1];
-      f.strainWeeks = 1;
-      add('${f.shortName}が${s[0]}を訴えている${care ? '（ケアの得意なトレーナーが早めに気づいた）' : ''}', '${f.shortName} reports ${s[1]}${care ? ' (your cutman caught it early)' : ''}', bad: true);
-    }
+    if (f.fatigue > (care ? 48 : 55) - (pushed ? 15 : 0) && rng.chance(care ? 0.45 : 0.3)) _newStrain(f, menu, add, care);
+  }
+
+  /// 週の終わりの張り：この週に疲れが怪我の出る所（80）を超えた日があると、ときどき出る。
+  /// 知らせは週の終わりに出るので、翌週に休ませれば（「休ませる」）怪我を防げる
+  void _strainAfterWeek(Fighter f, List<Train> menu, double peakFat, void Function(String, String, {bool good, bool bad}) add) {
+    if (f.injured || f.strained) return;
+    final care = trainerOf(f)?.spec == Spec.care;
+    if (peakFat > (care ? 76 : 80) && rng.chance(care ? 0.12 : 0.08)) _newStrain(f, menu, add, care);
+  }
+
+  void _newStrain(Fighter f, List<Train> menu, void Function(String, String, {bool good, bool bad}) add, bool care) {
+    final heavy = menu.where((t) => t != Train.rest).fold<Train?>(null, (a, t) => a == null || t.fatigue > a.fatigue ? t : a);
+    final s = switch (heavy) {
+      Train.spar => ['首の張り', 'a stiff neck'],
+      Train.bag || Train.dPower || Train.dBody => ['拳の張り', 'sore knuckles'],
+      Train.road || Train.dStamina || Train.dFoot || Train.dRing => ['すねの張り', 'tight shins'],
+      Train.weights || Train.dStrength => ['腰の張り', 'a tight lower back'],
+      Train.core || Train.dGuardBody || Train.dHeart => ['脇腹の張り', 'sore ribs'],
+      Train.dChin || Train.dGuardFace => ['首の張り', 'a stiff neck'],
+      _ => ['肩の張り', 'a tight shoulder'],
+    };
+    f.strainJa = s[0];
+    f.strainEn = s[1];
+    f.strainWeeks = 1;
+    add('${f.shortName}が${s[0]}を訴えている${care ? '（ケアの得意なトレーナーが早めに気づいた）' : ''}', '${f.shortName} reports ${s[1]}${care ? ' (your cutman caught it early)' : ''}', bad: true);
   }
 
   /// 伸びを記録する（この4週と今月）
@@ -816,6 +870,9 @@ class Game {
 
   // ---------- 1週進める ----------
   WeekReport nextWeek() {
+    // ジムを手放した（後を継ぐ人がいなかった）：もう週は進まない
+    if (x['ended'] == 1) return lastReport ?? WeekReport(week: week, moneyDelta: 0, income: 0, costs: 0, notes: const []);
+    final book = weekBook(); // 週の頭の帳簿（スタッフ・点検・生活の援助は週の途中で払う）
     final notes = <Note>[];
     void add(String ja, String en, {bool good = false, bool bad = false}) {
       final n = Note(week, ja, en, good: good, bad: bad);
@@ -899,7 +956,9 @@ class Game {
     week++;
     guideCheck();
     if (log.length > 200) log.removeRange(0, log.length - 200);
-    final rep = WeekReport(week: week, moneyDelta: income - costs + lastSponsor, income: income + lastSponsor, costs: costs, notes: notes, fights: autoFights);
+    // 週のまとめの収支：月謝・スポンサー − 家賃と維持・給料・利子・スタッフ・点検・生活の援助（ホームとジムの画面と同じ帳簿）
+    final paid = book.staff + book.inspect + book.support;
+    final rep = WeekReport(week: week, moneyDelta: income + lastSponsor - costs - paid, income: income + lastSponsor, costs: costs + paid, notes: notes, fights: autoFights);
     lastReport = rep;
     settleNames();
     return rep;
@@ -914,6 +973,21 @@ class Game {
     Train.core: [['肋骨の打撲', 'Bruised ribs', 2, 4]],
     Train.defense: [['首の痛み', 'Stiff neck', 1, 3]],
   };
+
+  /// 練習ごとの怪我の候補（強化は鍛える所に合わせる。読み・集中は座学に近く怪我しない）
+  static List<List<Object>>? _injuriesOf(Train t) {
+    final base = _injuries[t];
+    if (base != null || !t.isDrill) return base;
+    return switch (t.drillStat!) {
+      Stat.jab || Stat.cross || Stat.hook || Stat.upper || Stat.combo || Stat.speed => const [['肩の痛み', 'Sore shoulder', 2, 4], ['手首の痛み', 'Sore wrist', 2, 4]],
+      Stat.power || Stat.body => const [['拳の怪我', 'Hand injury', 3, 6], ['手首の痛み', 'Sore wrist', 2, 4]],
+      Stat.foot || Stat.stamina || Stat.recovery || Stat.ring => const [['足首のねんざ', 'Sprained ankle', 2, 4], ['すねの痛み', 'Shin splints', 2, 3]],
+      Stat.strength => const [['腰の痛み', 'Sore back', 2, 4]],
+      Stat.guardBody || Stat.heart => const [['肋骨の打撲', 'Bruised ribs', 2, 4]],
+      Stat.guardFace || Stat.slip || Stat.chin => const [['首の痛み', 'Stiff neck', 1, 3]],
+      _ => null,
+    };
+  }
 
   void _trainWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
     final before = {for (final s in Stat.values) s: f.value(s)};
@@ -998,7 +1072,8 @@ class Game {
         f.stats[s] = (f.stats[s]! + 0.012 * w).clamp(1.0, math.max(20.0, f.ceil[s]!));
         return;
       }
-      final room = ((f.ceil[s]! - f.stats[s]!) / 2.5).clamp(0.0, 1.4);
+      // 伸びしろが大きいうちは一定の速さ、天井が近づくとゆるやかに（天井に近づくのは25〜27歳ごろ）
+      final room = ((f.ceil[s]! - f.stats[s]!) / 4.0).clamp(0.0, 1.4);
       var g = 0.084 * w * room * mult * extra * (1 + (f.style.keys[s] ?? 0) * 0.25);
       if (trainer != null && trainer.focus == s.group) g *= 1 + trainer.a('coach') * 0.015;
       if (s == Stat.read || s == Stat.heart) g *= 0.8; // 読みとハートは試合で多く伸びる
@@ -1039,6 +1114,7 @@ class Game {
       Train? prev;
       var restLeft = rest2 ? 2 : 0;
       var visitDays = visitOf(f) != null ? 3 : 0; // 出稽古の週は3日がスパー
+      var peakFat = f.fatigue; // この週でいちばん疲れた日
       for (final t0 in week6) {
         var t = restLeft > 0 && t0 != Train.rest ? Train.rest : t0;
         if (t != t0) restLeft--;
@@ -1109,23 +1185,25 @@ class Game {
           f.styleProgress += pull * 2.0 * (aim == f.natStyle ? 1.6 : 1);
         }
         f.fatigue = (f.fatigue + t.fatigue * (f.has(Trait.gymRat) ? 1.15 : 1) + spar.$2 + (combo == -1 ? 6 : 0)).clamp(0, 100);
+        peakFat = math.max(peakFat, f.fatigue);
         if (t == Train.spar) {
           f.wear = (f.wear + 0.04).clamp(0, 100);
           f.parts[Part.brow] = (f.parts[Part.brow]! + 0.05).clamp(0, 100);
         }
         if (t == Train.bag) f.parts[Part.fist] = (f.parts[Part.fist]! + 0.12).clamp(0, 100);
-        // 怪我：張りがあると疲れ50から、張りがなければ80を超えたときだけ（スパーリングは2倍）
-        final list = _injuries[t];
+        // 怪我：張りがあると疲れ50から。張りがなければ80を超えたときだけで、めったに起きない（多くは張りの知らせが先に出る。スパーリングは2倍）
+        final list = _injuriesOf(t);
         final edge = f.strained ? 50.0 : 80.0;
         if (!f.injured && f.fatigue > edge && list != null) {
-          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (t == Train.spar ? 2 * spar.$3 * (combo == -1 ? 1.5 : 1) : 1) * (f.has(Trait.durable) ? 0.4 : 1);
+          final p = (f.fatigue - edge + (f.strained ? 8 : 0)) / 700 * (f.strained ? 0.5 : 0.25) * (t == Train.spar ? 2 * spar.$3 * (combo == -1 ? 1.5 : 1) : 1) * (f.has(Trait.durable) ? 0.4 : 1);
           if (rng.chance(p)) {
             final inj = rng.pick(list);
-            injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag ? Part.fist : t == Train.weights ? Part.back : null, add: add);
+            injure(f, inj[0] as String, inj[1] as String, rng.range(inj[2] as int, inj[3] as int), part: t == Train.bag || t == Train.dPower || t == Train.dBody ? Part.fist : t == Train.weights || t == Train.dStrength ? Part.back : null, add: add);
             break;
           }
         }
       }
+      _strainAfterWeek(f, week6, peakFat, add);
     }
     // 型が変わる
     if (f.aimStyle != null && f.styleProgress >= 100) {
@@ -1246,7 +1324,7 @@ class Game {
     if (rng.chance(0.5 + skill * 0.01)) {
       final s = p.stat;
       f.ceil[s] = (f.ceil[s]! + 0.8).clamp(1.0, math.max(20.0, f.ceil[s]!));
-      f.stats[s] = (f.stats[s]! + 0.6).clamp(1.0, f.ceil[s]!);
+      f.stats[s] = math.max(f.stats[s]!, math.min(f.ceil[s]!, f.stats[s]! + 0.6)); // 天井を超えている能力は下げない
       f.boostWeeks = 6;
       f.stuckWeeks = 0;
       f.motivation = (f.motivation + 6).clamp(0, 100);
@@ -1349,7 +1427,7 @@ class Game {
 
   factory Game.fromJson(Map<String, dynamic> j) {
     final r = Rng(j['seed'] ?? 1)..state = j['rng'] ?? 1;
-    return Game(
+    final g = Game(
       seed: j['seed'] ?? 1,
       rng: r,
       gym: Gym.fromJson((j['gym'] as Map).cast<String, dynamic>()),
@@ -1376,5 +1454,7 @@ class Game {
       aClass: {for (final e in ((j['aq'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
       x: (j['x'] as Map?)?.cast<String, dynamic>(),
     );
+    g.relinkNpcs(); // 試合の相手を、ランキングの同じ選手に付け替える
+    return g;
   }
 }

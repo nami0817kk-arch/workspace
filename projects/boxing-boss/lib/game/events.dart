@@ -157,7 +157,7 @@ extension EventWork on Game {
       final r = rankOf(f, Tier.japan);
       if (r == null || r > 3) continue;
       if (f.shotTier == Tier.japan.index && f.shotDue >= 0) continue; // 1位で、挑戦の話がもう来る
-      if (offers.any((o) => o.fighterId == f.id) || fixtures.any((o) => o.fighterId == f.id && (o.week - (base + EvCal.elimFight)).abs() <= 6)) continue;
+      if (offers.any((o) => o.fighterId == f.id) || fixtures.any((o) => o.fighterId == f.id)) continue; // 予定がある選手には来ない
       final top = ranking(f.cls, Tier.japan).take(3).whereType<Npc>().where((n) => oppOk(f, n, rematch: true)).toList();
       if (top.isEmpty) continue;
       done.add(f.cls);
@@ -174,7 +174,7 @@ extension EventWork on Game {
     final at = base + EvCal.nyeFight;
     final can = [
       for (final f in fighters)
-        if (canFight(f) && f.license != License.none && f.fans >= (beltsOf(f).isNotEmpty ? 30 : 40) && !offers.any((o) => o.fighterId == f.id) && !fixtures.any((o) => o.fighterId == f.id && (o.week - at).abs() <= 5)) f
+        if (canFight(f) && f.license != License.none && f.fans >= (beltsOf(f).isNotEmpty ? 30 : 40) && !offers.any((o) => o.fighterId == f.id) && !fixtures.any((o) => o.fighterId == f.id)) f
     ]..sort((a, b) => b.fans.compareTo(a.fans));
     if (can.isEmpty) return;
     final f = can.first;
@@ -253,4 +253,4 @@ extension EventWork on Game {
   }
 }
 
-String _man(int v) => tr('${(v / 10000).round()}万円', '¥${(v / 1000).round()}k');
+String _man(int v) => tr('${(v / 10000).round()}万円', '￥${(v / 1000).round()}k');

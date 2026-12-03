@@ -42,8 +42,16 @@ class GameController extends ChangeNotifier {
   static const _key = 'save_v1';
   static const _langKey = 'lang';
 
+  /// 読めなかった保存（消さずに別のキーへ残す）
+  static const _brokenKey = 'save_v1_broken';
+
+  /// 前の保存が読めなかった（始め方の画面で知らせる）
+  bool saveBroken = false;
+
   static Future<GameController> load() async {
     Game? g;
+    String? raw;
+    var broken = false;
     try {
       final p = await SharedPreferences.getInstance();
       final l = p.getString(_langKey);
@@ -51,6 +59,7 @@ class GameController extends ChangeNotifier {
       Lang.ja = l != null ? l == 'ja' : PlatformDispatcher.instance.locale.languageCode == 'ja';
       Sound.on = p.getBool('sound') ?? true;
       final s = p.getString(_key);
+      raw = s;
       if (s != null) g = Game.fromJson(jsonDecode(s) as Map<String, dynamic>);
       // 顔の絵が入る前の保存には、絵を割り当てる
       if (g != null) {
@@ -61,9 +70,17 @@ class GameController extends ChangeNotifier {
         g.settleNames(); // 苗字が重なっている選手に別の名前を（2026-12-03）
       }
     } catch (_) {
-      g = null; // 壊れた保存は読まない
+      g = null; // 壊れた保存は読まない。新しく始めて上書きしても消えないよう、別のキーに残して知らせる
+      broken = raw != null;
+      if (raw != null) {
+        try {
+          final p = await SharedPreferences.getInstance();
+          await p.setString(_brokenKey, raw);
+          await p.remove(_key);
+        } catch (_) {}
+      }
     }
-    return GameController(g);
+    return GameController(g)..saveBroken = broken;
   }
 
   Future<void> save() async {
@@ -444,10 +461,15 @@ class GameController extends ChangeNotifier {
     return ok;
   }
 
-  /// 最初からやり直す（始め方の画面に戻る）
+  /// 名伯楽の紹介で、まだ迎え入れていない子の数（チケットを使った分）
+  int get pendingReferrals => _game?.scoutState.candidates.where((c) => c.place == Place.mentor).length ?? 0;
+
+  /// 最初からやり直す（始め方の画面に戻る）。迎え入れる前の紹介の子がいたら、使ったチケットを戻す（払ったぶんを消さない）
   void restart() {
+    final refund = pendingReferrals;
     _game = null;
     _changed();
+    if (refund > 0) tickets.refund(refund);
   }
 
   /// 始め方・経歴・名前を決めて始める

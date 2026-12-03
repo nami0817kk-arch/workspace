@@ -129,20 +129,31 @@ extension OppInfo on Game {
     return null;
   }
 
-  /// 日本ランキングで点 pts なら何位くらいか（相手 skip を除く。ランキング外は null）
+  /// 今の段（rankTier）のランキングで点 pts なら何位くらいか（相手 skip を除く。ランキング外は null）
   int? rankForPts(Fighter f, double pts, {int skip = -1}) {
-    if (pts < tierFloor(Tier.japan) - 0.4) return null;
+    final t = rankTier(f);
+    if (pts < tierFloor(t) - 0.4) return null;
     final w = worldOf(f.cls);
-    final above = w.ranked[Tier.japan]!.where((n) => !w.isChamp(n.id) && n.id != skip && n.points > pts).length;
-    return above + 1 <= Tier.japan.size ? above + 1 : null;
+    final above = w.ranked[t]!.where((n) => !w.isChamp(n.id) && n.id != skip && n.points > pts).length;
+    return above + 1 <= t.size ? above + 1 : null;
   }
 
   /// この話を受けると、何が起きるか（勝ったら・負けたら・お金・休み）
   List<Outcome> offerOutcome(Fighter f, Offer o) {
     final out = <Outcome>[];
     final ranked = npcById(f.cls, o.opp.id) != null;
-    final now = rankOf(f, Tier.japan);
-    if (o.event == Ev.eliminator) {
+    final rt = rankTier(f); // 今の段のランキングで見る（東洋・世界を狙う選手に日本ランキングを出さない）
+    final now = rankOf(f, rt);
+    final upC = (o.ox['up'] as num?)?.toInt();
+    final ub = o.ox['ub'] == null ? null : Belt.read(o.ox['ub']);
+    if (upC != null) {
+      // 上の階級からの指名：今の階級のランキングは動かない
+      final cn = weightClasses[upC.clamp(0, weightClasses.length - 1)];
+      out.add(ub != null
+          ? Outcome('勝てば${cn.ja}の${ub.ja}王者。上の階級へ移るか、今の階級に残って返上するかを決める', 'Win and he is the ${cn.en} ${ub.en} champion. Then decide: move up, or stay and vacate it', good: true)
+          : Outcome('${cn.ja}の体重で戦う。勝てばランキングの点が少し上がる', 'He fights at the ${cn.en} limit. A win adds a few ranking points', good: true));
+      out.add(Outcome(ub != null ? '負けても今の階級の王座はそのまま。人気は下がる' : '負けると人気が下がる', ub != null ? 'A loss leaves his own title alone, but costs fans' : 'A loss costs fans', bad: true));
+    } else if (o.event == Ev.eliminator) {
       out.add(Outcome('勝てば日本王座の指名挑戦者。2〜4か月のうちに挑戦の話が必ず来る', 'Win and he is the mandatory challenger: a national title shot within 2–4 months', good: true));
       out.add(Outcome('負けるとランキングの点が下がる', 'Lose and he drops in the rankings', bad: true));
     } else if (o.event == Ev.aClass) {
@@ -173,20 +184,23 @@ extension OppInfo on Game {
       final fans = switch (t) { Tier.japan => 15, Tier.asia => 25, Tier.world => 40 };
       final sp = switch (t) { Tier.japan => 12000, Tier.asia => 25000, Tier.world => 45000 };
       out.add(Outcome('勝てば${o.title!.ja}王者。人気+$fans・スポンサー料が週${yen(sp)}', 'Win and he is ${o.title!.en} champion: +$fans fans, sponsors pay ${yen(sp)} a week', good: true));
-      out.add(Outcome('負けても挑戦者の立場は残る（ランキングの点が少し下がる）', 'Lose and he stays a contender (a few ranking points lost)'));
+      final held = beltsOf(f).where((b) => b.world).toList();
+      out.add(o.title!.world && held.isNotEmpty
+          ? Outcome('負けると、持っている${held.map((b) => b.ja).join('・')}王座も失う（統一戦）', 'Lose and he also loses his ${held.map((b) => b.en).join(' & ')} title${held.length > 1 ? 's' : ''} (unification)', bad: true)
+          : Outcome('負けても挑戦者の立場は残る（ランキングの点が少し下がる）', 'Lose and he stays a contender (a few ranking points lost)'));
       if (o.mandChal) out.add(Outcome('断ると、挑戦権は次の選手へ移る', 'Turn it down and the shot passes to the next man', bad: true));
     } else if (o.defense) {
-      out.add(Outcome(o.mandatory ? '指名試合。断ると1度目は警告、2度目は王座を取り上げられる' : '選択防衛（相手は${o.rankAt > 0 ? '${o.rankAt}位' : 'ランキングの選手'}）。勝てば防衛回数が増え、評判が上がる',
-          o.mandatory ? 'Mandatory defence. Decline once for a warning, twice and he is stripped' : 'Voluntary defence (opponent ranked ${o.rankAt > 0 ? '#${o.rankAt}' : ''}). A win adds a defence and reputation',
+      out.add(Outcome(o.mandatory ? '指名試合。断ると1度目は警告、2度目は王座を取り上げられる' : '選択防衛（相手は${o.rankAt > 0 ? '${o.rankAt}位' : 'ランキングの選手'}）。勝てば防衛回数が増え、評判が上がる。断っても何も起きない',
+          o.mandatory ? 'Mandatory defence. Decline once for a warning, twice and he is stripped' : 'Voluntary defence (${o.rankAt > 0 ? 'opponent ranked #${o.rankAt}' : 'a ranked opponent'}). A win adds a defence and reputation. Declining costs nothing',
           good: !o.mandatory));
       out.add(Outcome('負けると王座を失う', 'Lose and the title is gone', bad: true));
     } else {
       final after = rankAfterWin(f, MatchOption(o.opp, ranked, null));
       if (after != null && (now == null || after < now)) {
-        out.add(Outcome('勝てば日本ランキング$after位くらい${now == null ? '（ランキング入り）' : '（今は$now位）'}', 'Win and he climbs to about #$after nationally${now == null ? ' (into the rankings)' : ' (now #$now)'}', good: true));
+        out.add(Outcome('勝てば${rt.ja}ランキング$after位くらい${now == null ? '（ランキング入り）' : '（今は$now位）'}', 'Win and he climbs to about #$after in the ${rt.en} rankings${now == null ? ' (into the rankings)' : ' (now #$now)'}', good: true));
       } else if (after == null) {
         final need = winsToRanking(f) ?? 0;
-        out.add(Outcome(ranked ? '勝てば日本ランキングに近づく' : '勝ってもまだランキング外${need > 0 ? '（あと約$need勝）' : ''}。人気と経験が付く', ranked ? 'A win moves him toward the rankings' : 'Still unranked even with a win${need > 0 ? ' (about $need more wins)' : ''}. Fans and experience'));
+        out.add(Outcome(ranked ? '勝てば${rt.ja}ランキングに近づく' : '勝ってもまだ${rt.ja}ランキング外${need > 0 ? '（あと約$need勝）' : ''}。人気と経験が付く', ranked ? 'A win moves him toward the ${rt.en} rankings' : 'Still outside the ${rt.en} rankings even with a win${need > 0 ? ' (about $need more wins)' : ''}. Fans and experience'));
       } else {
         out.add(Outcome('勝っても順位はほぼ変わらない（今は$now位）。人気と経験が付く', 'A win barely moves his ranking (now #$now). Fans and experience'));
       }

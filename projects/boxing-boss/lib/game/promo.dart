@@ -93,7 +93,8 @@ extension Promo on Game {
   // ---------- 自主興行 ----------
   bool get canPromote => gym.reputation >= venues.first.rep && shows.isEmpty;
   bool venueOpen(int v) => gym.reputation >= venues[v].rep;
-  List<Fighter> showable() => [for (final f in fighters) if (!booked(f) && !f.sidelined && !f.away && canFight(f)) f];
+  /// 興行に出せる選手（王者は王座の懸からない試合をしないので出さない。防衛戦の話を待つ）
+  List<Fighter> showable() => [for (final f in fighters) if (!booked(f) && !f.sidelined && !f.away && canFight(f) && beltsOf(f).isEmpty) f];
 
   /// 興行の目玉の格（王座・順位）
   int starOf(Fighter f) {
@@ -130,7 +131,8 @@ extension Promo on Game {
   /// 興行を打つ：6週後、選んだ選手それぞれに相手を付けて試合を組む
   Show? planShow(int v, bool tv, List<Fighter> card, {int promo = 0}) {
     if (!canPromote || !venueOpen(v) || card.isEmpty || (tv && gym.reputation < tvRep)) return null;
-    final when = week + 8;
+    if (card.any((f) => beltsOf(f).isNotEmpty)) return null; // 王者は出さない
+    final when = week + 6;
     final s = Show(nextId++, when, v, tv, [for (final f in card) f.id], promo);
     for (final f in card) {
       // 相手は同じくらいの力（ランキングの近くにいればその選手）
@@ -156,7 +158,10 @@ extension Promo on Game {
     shows.removeWhere((s) {
       if (week < s.week || fixtures.any((o) => o.show == s.id)) return false;
       final card = [for (final id in s.fighterIds) if (fighter(id) != null) fighter(id)!];
-      final (income, cost) = showEstimate(s.venue, s.tv, card, promo: s.promo);
+      final (income, cost0) = showEstimate(s.venue, s.tv, card, promo: s.promo);
+      // 怪我などで流れた試合の報酬は払わない（興行の日の前後に試合の記録がない選手）
+      final off = card.where((f) => !history.any((h) => h.fighterId == f.id && h.week >= s.week - 8 && h.week <= week));
+      final cost = cost0 - off.fold<int>(0, (a, f) => a + _showPurse(f));
       // 当日の熱（前座のKO・接戦）で物販が増える
       final heat = (((x['shh'] as Map?) ?? {})['${s.id}'] as num?)?.toInt() ?? 0;
       final merch = (heat * venues[s.venue].seats * showFill(card, promo: s.promo) * 60).round();

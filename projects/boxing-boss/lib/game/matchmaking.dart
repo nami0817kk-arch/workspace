@@ -223,13 +223,14 @@ extension MatchMaking on Game {
   /// 決める
   void decide(Decision d, int choice) {
     // 押した1件だけを片付ける（同じ週に設備が2つ壊れても、もう1つは残す）
-    final at = decisions.indexWhere((e) => e.id == d.id);
-    if (at >= 0) decisions = [...decisions]..removeAt(at);
-    final o = fixtureOf(d);
+    // 壊れた設備：決まればカードが片付く。直す（新しくする）お金が足りなければカードを残す
     if (d.kind == 'fix') {
       fixFacility(Facility.values[(d.data['f'] as num).toInt()], choice);
       return;
     }
+    final at = decisions.indexWhere((e) => e.id == d.id);
+    if (at >= 0) decisions = [...decisions]..removeAt(at);
+    final o = fixtureOf(d);
     final f = fighter(d.fid);
     if (f == null) return;
     switch (d.kind) {
@@ -303,6 +304,7 @@ extension MatchMaking on Game {
     }
     // 期限の過ぎた決めごと：決めなければ、会見は堂々と・ほかは受ける
     for (final d in [...decisions]) {
+      if (d.kind == 'fix') continue; // 壊れた設備は勝手に払わない（放っておけば我慢する）
       if (d.week <= week + (d.kind == 'up' ? -6 : 0)) decide(d, 0);
     }
     for (final o in [...fixtures]) {
@@ -346,22 +348,12 @@ extension MatchMaking on Game {
       if ((champ || f.fans >= 40 || f.streak >= 4) && rng.chance(champ ? 0.012 : 0.006)) _upperNomination(f, add);
     }
     for (final f in fighters) {
-      // 怪我が長い王者は休養王者に。治ったら暫定王者との統一戦
+      // 怪我が長い王者は休養王者に。暫定王座の決定戦が行われ、治ったら暫定王者との統一戦
       if (beltsOf(f).isNotEmpty && f.injured && f.injuryWeeks >= 12 && f.x['rest'] != 1) {
-        f.x['rest'] = 1;
+        startRest(f, beltsOf(f).reduce((a, b) => a.tier.index >= b.tier.index ? a : b));
         add('${f.shortName}は休養王者になった。その間に暫定王座の決定戦が行われる', '${f.shortName} has been made champion-in-recess while an interim title is contested');
       }
-      if (f.x['rest'] == 1 && !f.injured) {
-        f.x.remove('rest');
-        final b = beltsOf(f).firstOrNull;
-        final r = b == null ? <Npc>[] : ranking(f.cls, b.tier).whereType<Npc>().toList();
-        if (b != null && r.isNotEmpty) {
-          offers.add(Offer(fighterId: f.id, opp: r.first, rounds: b.titleRounds, purse: purseFor(0, title: b), week: week + 10, expires: week + 3, title: b, defense: true, fromJa: '暫定王者との統一戦', fromEn: 'Unification with the interim champion', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
-            ..mandatory = true
-            ..ox = {'pm': Promoter.majorTv.index});
-          add('${f.shortName}が戻った。暫定王者${r.first.fullName}との統一戦の話が来た', '${f.shortName} is back. Unification with interim champ ${r.first.fullName} is on the table', good: true);
-        }
-      }
+      restWeek(f, add);
       // 名前のある世界王者の長期離脱 → こちらが上位なら暫定王座の決定戦
       if (rng.chance(0.002)) {
         for (final b in Belt.of(Tier.world)) {
@@ -458,9 +450,15 @@ extension MatchMaking on Game {
   void vacateBelt(Fighter f, Belt b, int reason) {
     if (!beltsOf(f).contains(b)) return;
     if (reason == 2) {
-      f.x['rest'] = 1;
-      note('${f.shortName}は休養王者になった。戻れば暫定王者と統一戦', '${f.shortName} is now champion-in-recess. He can unify with the interim champ when back');
+      if (!f.injured) return; // 休養王者になれるのは怪我の選手だけ
+      startRest(f, b);
+      note('${f.shortName}は休養王者になった。その間に暫定王座の決定戦が行われ、戻れば暫定王者と統一戦', '${f.shortName} is now champion-in-recess. An interim title will be contested; he unifies with the interim champ when back');
       return;
+    }
+    if (reason == 1 && !canMoveUpClass(f)) return; // 階級を上げられないなら、返上もしない
+    // 決まっていた防衛戦の予定と話を片付ける（階級を上げるなら、持っている王座すべて）
+    for (final x in reason == 1 ? beltsOf(f) : [b]) {
+      dropTitleBookings(f, x, reason == 1 ? 'move' : 'vacate');
     }
     final w = worldOf(f.cls);
     w.champs[b] = 0; // 空位（決定戦が行われる）
@@ -523,6 +521,8 @@ extension MatchMaking on Game {
       final ub = o.ox['ub'] == null ? null : Belt.read(o.ox['ub']);
       if (ub != null) {
         worldOf(up).champs[ub] = -f.id;
+        f.belts = {...f.belts, ub.key}.toList(); // 取った王座として残す（段も上がる）
+        raiseStage(f, ub.tier);
         if (ub.world) f.x['wc'] = {...(((f.x['wc'] as List?) ?? []).cast<num>().map((e) => e.toInt())), up}.toList();
         _addDecision(Decision('up', f.id, week + 6, {'c': up, 'b': ub.key}));
         note('${f.shortName}が上の階級で${ub.ja}王座を取った！移るか残るかを決める', '${f.shortName} won the ${ub.en} title a division up! Decide whether to move', good: true);

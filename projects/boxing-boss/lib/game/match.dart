@@ -38,15 +38,17 @@ enum WhenWanted {
 
 /// 自分から申し込んだ試合（相手の陣営の返事待ち）
 class MatchAsk {
-  MatchAsk({required this.fighterId, required this.opp, required this.week, required this.replyWeek, required this.rounds, required this.purse, required this.ranked});
+  MatchAsk({required this.fighterId, required this.opp, required this.week, required this.replyWeek, required this.rounds, required this.purse, required this.ranked, this.tier});
   final int fighterId;
-  final Npc opp;
+  Npc opp; // 保存を読んだあと付け替える
   final int week, replyWeek, rounds, purse;
   final bool ranked;
+  final Tier? tier; // ランキングの選手なら、どの段の（受けてくれる見込みを画面と同じに計算する）
 
-  Map<String, dynamic> toJson() => {'f': fighterId, 'o': opp.toJson(), 'w': week, 'r': replyWeek, 'rd': rounds, 'p': purse, 'k': ranked ? 1 : 0};
+  Map<String, dynamic> toJson() => {'f': fighterId, 'o': opp.toJson(), 'w': week, 'r': replyWeek, 'rd': rounds, 'p': purse, 'k': ranked ? 1 : 0, if (tier != null) 't': tier!.index};
   factory MatchAsk.fromJson(Map<String, dynamic> j) => MatchAsk(
-        fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), week: j['w'] ?? 0, replyWeek: j['r'] ?? 0, rounds: j['rd'] ?? 4, purse: j['p'] ?? 0, ranked: j['k'] == 1);
+        fighterId: j['f'] ?? 0, opp: Npc.fromJson((j['o'] as Map).cast<String, dynamic>()), week: j['w'] ?? 0, replyWeek: j['r'] ?? 0, rounds: j['rd'] ?? 4, purse: j['p'] ?? 0, ranked: j['k'] == 1,
+        tier: j['t'] == null ? null : Tier.values[(j['t'] as num).toInt().clamp(0, Tier.values.length - 1)]);
 }
 
 /// 相手の候補1人
@@ -92,15 +94,16 @@ extension MatchWork on Game {
     return out;
   }
 
-  /// 勝ったら日本ランキングで何位くらいになるか（null はまだランキング外）
+  /// 勝ったら今の段（rankTier）のランキングで何位くらいになるか（null はまだランキング外）
   int? rankAfterWin(Fighter f, MatchOption o) {
+    final t = rankTier(f);
     final gain = 0.32 + (f.streak >= 2 ? 0.05 : 0);
     final pts = math.max(f.pts + gain, o.opp.points + (o.ranked ? 0.15 : gain * 0.6));
-    if (pts < tierFloor(Tier.japan) - 0.4) return null;
+    if (pts < tierFloor(t) - 0.4) return null;
     final w = worldOf(f.cls);
-    final above = w.ranked[Tier.japan]!.where((n) => !w.isChamp(n.id) && n.id != o.opp.id && n.points > pts).length;
+    final above = w.ranked[t]!.where((n) => !w.isChamp(n.id) && n.id != o.opp.id && n.points > pts).length;
     final rank = above + 1;
-    return rank <= Tier.japan.size ? rank : null;
+    return rank <= t.size ? rank : null;
   }
 
   /// 相手の陣営が受けてくれる見込み：格下や同じくらいならたいてい、格上・ランキング上位ほど断られやすい
@@ -119,7 +122,7 @@ extension MatchWork on Game {
   void askMatch(Fighter f, MatchOption o, WhenWanted when) {
     if (!canFight(f) || booked(f) || asking(f)) return;
     final rounds = licenseRounds(f);
-    matchAsks.add(MatchAsk(fighterId: f.id, opp: o.opp, week: week + when.weeks, replyWeek: week + rng.range(1, 2), rounds: rounds, purse: pay(f, rounds, ranked: o.ranked), ranked: o.ranked));
+    matchAsks.add(MatchAsk(fighterId: f.id, opp: o.opp, week: week + when.weeks, replyWeek: week + rng.range(1, 2), rounds: rounds, purse: pay(f, rounds, ranked: o.ranked), ranked: o.ranked, tier: o.tier));
     matchCache.remove(f.id);
     note('${f.shortName}の相手に${o.opp.fullName}を申し込んだ（${when.ja}・返事は1〜2週）', 'You asked for ${o.opp.fullName} for ${f.shortName} (${when.en.toLowerCase()}, reply in 1–2 wk)');
   }
@@ -130,8 +133,12 @@ extension MatchWork on Game {
       if (a.replyWeek > week) continue;
       matchAsks.remove(a);
       final f = fighter(a.fighterId);
-      if (f == null || booked(f) || !canFight(f)) continue;
-      final o = MatchOption(a.opp, a.ranked, null);
+      if (f == null) continue;
+      if (booked(f) || !canFight(f)) {
+        add('${f.shortName}の${a.opp.fullName}への申し込みは、${booked(f) ? 'ほかの試合が決まったので' : '今は試合ができないので'}取り下げた', 'The request to fight ${a.opp.fullName} for ${f.shortName} was withdrawn (${booked(f) ? 'another fight is booked' : 'he cannot fight right now'})');
+        continue;
+      }
+      final o = MatchOption(a.opp, a.ranked, a.tier);
       if (rng.chance(acceptChance(f, o))) {
         fixtures.add(Offer(fighterId: f.id, opp: a.opp, rounds: a.rounds, purse: a.purse, week: a.week, expires: a.week, fromJa: a.ranked ? '申し込んだ試合・ランキング戦' : '申し込んだ試合・調整試合', fromEn: a.ranked ? 'Your request · ranked bout' : 'Your request · tune-up', weak: Weak.values[rng.range(0, Weak.values.length - 1)]));
         add('${a.opp.fullName}の陣営が受けた。${f.shortName}の試合が決まった（${fightDay(a.week)}）', '${a.opp.fullName}\'s camp said yes. ${f.shortName} fights on ${fightDay(a.week)}', good: true);

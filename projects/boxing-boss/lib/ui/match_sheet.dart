@@ -6,7 +6,7 @@ import '../game/gym.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import '../game/persona.dart';
-import '../game/world.dart';
+import '../game/fairmatch.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'opp_sheet.dart';
@@ -82,11 +82,11 @@ class _OptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = ctl.game, n = o.opp;
     final win = g.winChance(f, n), acc = g.acceptChance(f, o);
-    final rank = g.rankAfterWin(f, o);
+    final rank = g.rankAfterWin(f, o), rt = g.rankTier(f);
     final e = styleEdge(f.style, n.style);
     final rounds = g.licenseRounds(f);
-    final purse = purseFor(rounds, ranked: o.ranked, reputation: g.gym.reputation);
-    final r = g.rankOf(f, Tier.japan);
+    final purse = g.pay(f, rounds, ranked: o.ranked); // 申し込んで決まる報酬と同じ（段と人気が掛かる）
+    final r = g.rankOf(f, rt);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(10),
@@ -117,8 +117,8 @@ class _OptionCard extends StatelessWidget {
         Text('${tr('型', 'Style')}：${n.style.label}${e > 0 ? tr('（有利）', ' (good match-up)') : e < 0 ? tr('（苦手）', ' (bad match-up)') : ''}', style: ts(12, c: e > 0 ? C.good : e < 0 ? C.warn : C.sub)),
         Text(
             rank != null
-                ? tr('勝てば日本ランキング$rank位くらい${r != null && r <= rank ? '（今と変わらない）' : ''}', 'A win puts him around #$rank nationally${r != null && r <= rank ? ' (no change)' : ''}')
-                : tr('勝ってもまだランキング外', 'Still unranked even with a win'),
+                ? tr('勝てば${rt.ja}ランキング$rank位くらい${r != null && r <= rank ? '（今と変わらない）' : ''}', 'A win puts him around #$rank in the ${rt.en} rankings${r != null && r <= rank ? ' (no change)' : ''}')
+                : tr('勝ってもまだ${rt.ja}ランキング外', 'Still outside the ${rt.en} rankings even with a win'),
             style: ts(12, w: FontWeight.w700, c: rank != null ? C.gold : C.sub)),
         Text(tr('$rounds回戦・報酬${yen(purse)}（ジムに${yen((purse * gymCut).round())}）・受けてくれる見込み${(acc * 10).round()}割', '$rounds rounds · purse ${yen(purse)} (gym ${yen((purse * gymCut).round())}) · ~${(acc * 100).round()}% they say yes'),
             style: ts(11, c: C.sub, h: 1.4)),

@@ -1,13 +1,12 @@
-import 'dart:math' as math;
-
 import 'bout.dart';
 import 'career.dart';
 import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
+import 'gymbook.dart';
+import 'coaching.dart';
 import 'lang.dart';
-import 'names.dart';
 import 'rivalgyms.dart';
 import 'persona.dart';
 import 'world.dart';
@@ -25,7 +24,7 @@ class Era {
 /// 因縁（宿敵のジムの選手に負けた）
 class Feud {
   Feud(this.npc, this.fighterId, this.rival, this.week);
-  final Npc npc;
+  Npc npc; // 保存を読んだあと付け替える
   final int fighterId, rival, week;
   Map<String, dynamic> toJson() => {'n': npc.toJson(), 'f': fighterId, 'r': rival, 'w': week};
   factory Feud.fromJson(Map<String, dynamic> j) => Feud(Npc.fromJson((j['n'] as Map).cast<String, dynamic>()), j['f'] ?? 0, j['r'] ?? 0, j['w'] ?? 0);
@@ -86,7 +85,7 @@ extension Legacy on Game {
   LegacyState get lg => legacy;
 
   /// 会長の名前
-  String get bossName => boss.isEmpty ? tr('会長', 'the boss') : boss;
+  String get bossName => boss.isEmpty ? tr('会長', 'the boss') : tr(boss, '${x['bossEn'] ?? boss}'); // 後を継いだ人は日英の両方を持つ
 
   /// 導き役（担当トレーナーか、いなければ古株の練習生）
   String get guideName => gym.trainers.isNotEmpty ? gym.trainers.first.fullName : tr('古株の練習生', 'An old-timer at the gym');
@@ -130,14 +129,15 @@ extension Legacy on Game {
   void legacyWeek(void Function(String, String, {bool good, bool bad}) add) {
     if (week > 0 && week % 52 == 0) {
       lg.bossAge++;
-      if (lg.bossAge == 65) add('$bossNameも65歳になった。そろそろ後継ぎを考える頃だ', '$bossName turns 65. Time to think about a successor');
+      trainersYear(add); // トレーナーも歳を取り、70歳を過ぎたら引退する
+      if (lg.bossAge == 65) add('$bossJaも65歳になった。そろそろ後継ぎを考える頃だ', '$bossEn turns 65. Time to think about a successor');
+      // 退く前の年：継ぐ人がいなければ知らせる（ゼロから開いてトレーナーを雇っていないと、こうなりやすい）
+      if (lg.bossAge == 74 && !hasSuccessor) {
+        add('$bossJaは74歳。後継ぎもトレーナーもいないままだと、来年会長を退くときにジムを手放すことになる', '$bossEn is 74. With no successor and no coach, the gym will be given up when he steps down next year', bad: true);
+      }
       if (lg.bossAge >= 75) {
-        add('$bossNameは75歳。体が言うことをきかなくなり、会長を退くことになった', 'At 75, $bossName can no longer go on and steps down', bad: true);
-        if (heir != null) {
-          handOver(0);
-        } else {
-          retireBoss();
-        }
+        add('$bossJaは75歳。体が言うことをきかなくなり、会長を退くことになった', 'At 75, $bossEn can no longer go on and steps down', bad: true);
+        retireBoss(); // 指名した後継ぎがいればその人に譲る
         return;
       }
     }
@@ -148,15 +148,26 @@ extension Legacy on Game {
         lg.feuds.remove(fd);
         continue;
       }
+      // 相手が引退の近い年（37歳）になれば、因縁は晴らせないまま終わる（因縁が残る間は引退しないので、いつまでも残さない）
+      final cur = npcById(f.cls, fd.npc.id) ?? fd.npc;
+      if (cur.age >= 37) {
+        lg.feuds.remove(fd);
+        add('因縁の相手${cur.fullJa}は${cur.age}歳。${f.name.familyJa}との再戦はかなわなかった', 'At ${cur.age}, ${cur.fullEn} is near the end. ${f.name.familyEn} will never get his rematch');
+        continue;
+      }
       if (week - fd.week < 12 || booked(f) || f.sidelined || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
       // 相手が王者なら挑戦、自分が王者なら防衛戦。どちらもできなければ、時期が来るまで待つ
-      final (ok, gt, gd) = grudgeTerms(f, npcById(f.cls, fd.npc.id) ?? fd.npc);
-      if (!ok || oppTaken(f, fd.npc)) continue;
+      // 相手は今の世界の選手を使う（写しの止まった強さは使わない）。階級が違えば因縁は保留（同じ階級に戻れば再開）
+      // （ランキングにいない相手は、同じ階級なら写しのまま）
+      final npc = npcById(f.cls, fd.npc.id) ?? (fd.npc.cls == f.cls && !world.keys.any((c) => npcById(c, fd.npc.id) != null) ? fd.npc : null);
+      if (npc == null) continue;
+      final (ok, gt, gd) = grudgeTerms(f, npc);
+      if (!ok || oppTaken(f, npc)) continue;
       offers.removeWhere((o) => o.fighterId == f.id); // 因縁の再戦を先にする
       final rv = rivals[fd.rival];
-      offers.add(Offer(fighterId: f.id, opp: fd.npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.5).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
+      offers.add(Offer(fighterId: f.id, opp: npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.5).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
           fromJa: '因縁の再戦（${rv.nameJa}）', fromEn: 'Grudge rematch (${rv.name})', weak: Weak.values[rng.range(0, Weak.values.length - 1)]));
-      add('会見で${fd.npc.fullName}が「${f.shortName}なんか、また倒してやる」と言い放った', 'At the presser, ${fd.npc.fullName} says he will beat ${f.shortName} again', bad: true);
+      add('会見で${npc.fullName}が「${f.shortName}なんか、また倒してやる」と言い放った', 'At the presser, ${fd.npc.fullName} says he will beat ${f.shortName} again', bad: true);
     }
   }
 
@@ -184,33 +195,55 @@ extension Legacy on Game {
   /// 後継ぎの候補（自分のジムの選手だったトレーナーが先、いなければトレーナー、いなければ身内）
   List<String> successorNames() => [for (final t in gym.trainers) t.fullName];
 
-  /// 会長を退き、後継ぎが次の代の会長になる
+  /// 会長を継げる人がいるか（指名した後継ぎか、来年も残るトレーナー）
+  bool get hasSuccessor => heirAge() != null || gym.trainers.any((t) => t.age < 70);
+
+  /// 毎年：トレーナーが歳を取る。70歳を過ぎたら引退し、担当の選手はほかのトレーナーへ
+  void trainersYear(void Function(String, String, {bool good, bool bad}) add) {
+    for (final t in [...gym.trainers]) {
+      t.age++;
+      if (t.age <= 70) continue;
+      gym.trainers.remove(t);
+      for (final id in t.fighters) {
+        freeCoach()?.fighters.add(id);
+      }
+      final h = heir;
+      final wasHeir = h != null && h['k'] == 'trainer' && (h['id'] as num).toInt() == t.id;
+      if (wasHeir) x.remove('heir');
+      add('トレーナーの${t.fullJa}が${t.age}歳で引退した${t.fighters.isEmpty ? '' : '。担当の選手はほかのトレーナーが見る'}${wasHeir ? '。後継ぎは選び直しになる' : ''}',
+          'Coach ${t.fullEn} retires at ${t.age}${t.fighters.isEmpty ? '' : '. His fighters go to another coach'}${wasHeir ? '. You will need a new successor' : ''}',
+          bad: wasHeir);
+    }
+  }
+
+  /// 会長を退く。指名した後継ぎがいればその人に譲る。いなければトレーナーの中で一番腕のいい人が継ぐ。
+  /// 誰もいなければジムを手放す（ゲームの終わり。歴代の記録を見て、新しく始める）
   void retireBoss() {
-    final old = bossName;
-    lg.pastBosses.add('$old|${lg.bossAge}');
-    era('$oldが会長を退いた（${lg.gen}代目・${lg.bossAge}歳）', '$old stepped down as boss (generation ${lg.gen}, age ${lg.bossAge})');
+    if (handOver(0)) return;
     Trainer? heir;
     for (final t in gym.trainers) {
       if (heir == null || t.skill > heir.skill) heir = t;
     }
-    lg.gen++;
-    if (heir != null) {
-      boss = heir.fullName;
-      lg.bossAge = math.max(35, heir.age);
-      gym.trainers.remove(heir);
-      // 担当していた選手は他のトレーナーへ
-      if (gym.trainers.isNotEmpty) gym.trainers.first.fighters.addAll(heir.fighters);
-    } else {
-      // 後継ぎもトレーナーもいない：ジムを手放す（ゲームの終わり。歴代の記録を見る）
+    lg.pastBosses.add('$bossJa|${lg.bossAge}|$bossEn');
+    era('$bossJaが会長を退いた（${lg.gen}代目・${lg.bossAge}歳）', '$bossEn stepped down as boss (generation ${lg.gen}, age ${lg.bossAge})');
+    if (heir == null) {
       x['ended'] = 1;
-      era('後を継ぐ人がおらず、ジムを手放した', 'With no one to take over, the gym was handed back');
-      final n = PersonName.random(rng);
-      boss = Lang.ja ? '${n.familyJa} ${n.givenJa}' : '${n.givenEn} ${n.familyEn}';
-      lg.bossAge = 32;
+      era('後を継ぐ人がおらず、${gym.nameJa}を手放した', 'With no one to take over, ${gym.nameEn} was given up');
+      note('後を継ぐ人がおらず、${gym.nameJa}を手放した', 'With no one to take over, ${gym.nameEn} has been given up', bad: true);
+      return;
+    }
+    lg.gen++;
+    boss = heir.fullJa;
+    x['bossEn'] = heir.fullEn;
+    lg.bossAge = heir.age; // 年齢は本人のまま（譲るときも同じ決まり）
+    gym.trainers.remove(heir);
+    // 担当していた選手は他のトレーナーへ
+    for (final id in heir.fighters) {
+      freeCoach()?.fighters.add(id);
     }
     lg.exp = lg.exp * 0.4; // 先代の教えは少しだけ残る
-    note('$bossNameが${lg.gen}代目の会長になった', '$bossName became the boss — generation ${lg.gen}', good: true);
-    era('$bossNameが${lg.gen}代目の会長になった', '$bossName became boss, generation ${lg.gen}');
+    note('$bossJaが${lg.gen}代目の会長になった', '$bossEn became the boss — generation ${lg.gen}', good: true);
+    era('$bossJaが${lg.gen}代目の会長になった', '$bossEn became boss, generation ${lg.gen}');
   }
 }
 

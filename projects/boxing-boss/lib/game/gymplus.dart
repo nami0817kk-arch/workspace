@@ -134,23 +134,31 @@ extension GymPlus on Game {
   int repairCost(Facility f) => (facilityCost(f, math.max(0, (gym.facilities[f] ?? 1) - 1)) * 0.25).round();
   int renewCost(Facility f) => facilityCost(f, math.max(0, (gym.facilities[f] ?? 1) - 1));
 
-  /// 壊れた設備：0 修理（2〜3割・1〜2週）・1 新しくする（満額・傷みゼロ）・2 我慢する
-  void fixFacility(Facility f, int choice) {
-    if (!gym.broken.contains(f)) return;
+  /// 壊れた設備：0 修理（2〜3割・1〜2週）・1 新しくする（満額・傷みゼロ）・2 我慢する。
+  /// 決まったら true（お金が足りないときは false で、壊れたまま）
+  bool fixFacility(Facility f, int choice) {
+    if (gym.broken.contains(f) && choice != 2) {
+      final c = choice == 0 ? repairCost(f) : renewCost(f);
+      if (gym.money < c) return false;
+    }
+    // 決まった：この設備のカードを片付ける
+    decisions = [for (final d in decisions) if (!(d.kind == 'fix' && (d.data['f'] as num).toInt() == f.index)) d];
+    if (!gym.broken.contains(f)) return true;
     if (choice == 0) {
       final c = repairCost(f);
-      if (gym.money < c) return;
+      if (gym.money < c) return false;
       gym.money -= c;
       gym.repairs[f] = week + rng.range(1, 2);
       note('${f.ja}の修理を頼んだ（${yen(c)}）', 'Repair booked for the ${f.en} (${yen(c)})');
     } else if (choice == 1) {
       final c = renewCost(f);
-      if (gym.money < c) return;
+      if (gym.money < c) return false;
       gym.money -= c;
       gym.broken.remove(f);
       gym.wear[f] = 0;
       note('${f.ja}を新しくした（${yen(c)}）', 'Replaced the ${f.en} (${yen(c)})', good: true);
     }
+    return true;
   }
 
   // ---------- ⑥イ 練習生の中から育つ ----------
@@ -184,10 +192,12 @@ extension GymPlus on Game {
   List<String> notableMembers() {
     final r = rngFor(week ~/ 52);
     final n = math.min(3, ((gym.layers[Layer.pro] ?? 0) / 8).floor() + 1);
+    // 日本語と英語で同じ子にする（くじは1人に1回）
+    final picks = [for (var i = 0; i < n; i++) r.range(0, 4)];
     return [
-      for (var i = 0; i < n; i++)
-        tr(['足が速い高校生', '中学で喧嘩に負けなしの子', '子どもクラスの最年長', 'ダイエットで来た元野球部', 'アマの大会に出たい大学生'][r.range(0, 4)],
-            ['A quick-footed high-schooler', 'A kid who never lost a schoolyard fight', 'The oldest in the kids\' class', 'An ex-baseball player who came to lose weight', 'A college kid itching for amateur bouts'][r.range(0, 4)]),
+      for (final k in picks)
+        tr(['足が速い高校生', '中学で喧嘩に負けなしの子', '子どもクラスの最年長', 'ダイエットで来た元野球部', 'アマの大会に出たい大学生'][k],
+            ['A quick-footed high-schooler', 'A kid who never lost a schoolyard fight', 'The oldest in the kids\' class', 'An ex-baseball player who came to lose weight', 'A college kid itching for amateur bouts'][k]),
     ];
   }
 
@@ -205,8 +215,8 @@ extension GymPlus on Game {
           if (s.allowed(gym.premises))
             () {
               final sk = r.range(15, 90);
-              final n = PersonName.random(r);
-              return {'k': s.name, 'n': '${n.familyJa} ${n.givenJa}', 'ne': '${n.givenEn} ${n.familyEn}', 's': sk, 'w': ((s.payMin + (s.payMax - s.payMin) * sk / 100) / 1000).round() * 1000};
+              final n = PersonName.random(r, avoid: usedFamilies); // 選手・トレーナーと苗字が重ならないように
+              return {'k': s.name, 'n': '${n.familyJa} ${n.givenJa}', 'ne': '${n.givenEn} ${n.familyEn}', 's': sk, 'w': ((s.payMin + (s.payMax - s.payMin) * sk / 100) / 1000).round() * 1000, 'a': r.range(28, 58)};
             }(),
       ];
     }
@@ -226,6 +236,9 @@ extension GymPlus on Game {
   void fireStaff(Staff s) {
     final st = staff..remove(s.name);
     x['stf'] = st;
+    // 後継ぎに指名していたマネージャーなら、指名を外す
+    final h = x['heir'] as Map?;
+    if (s == Staff.mgr && h != null && h['k'] == 'staff') x.remove('heir');
   }
 
   /// 週の給料（カットマンは試合ごと）

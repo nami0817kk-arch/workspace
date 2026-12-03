@@ -180,6 +180,8 @@ extension FairMatch on Game {
       for (final fd in legacy.feuds) fd.npc.id,
       for (final g in rivalGyms)
         for (final m in g.roster) m.npc,
+      for (final f in fighters)
+        if (f.x['rint'] != null) (f.x['rint'] as num).toInt(), // 休養王者を待つ暫定王者
     };
     for (final w in world.values) {
       final mine = fighters.any((f) => f.cls == w.cls);
@@ -247,12 +249,134 @@ extension FairMatch on Game {
         add('${f.shortName}の相手${o.opp.fullName}が王者になり、試合は流れた', "${f.shortName}'s opponent ${o.opp.fullName} became champion, so the fight is off", bad: true);
       }
     }
+    // 王座戦の相手・持ち主が替わっていたら：挑戦は新しい王者に差し替えるか流す、防衛戦はもう王者でなければ流す
+    for (final list in [offers, fixtures]) {
+      for (final o in [...list]) {
+        final f = fighter(o.fighterId);
+        if (f == null || o.title == null || o.ox['vac'] != null) continue;
+        final b = o.title!;
+        final holder = worldOf(f.cls).champs[b] ?? 0;
+        if (o.defense) {
+          if (holder == -f.id) continue;
+          list.remove(o);
+          add('${f.shortName}はもう${b.ja}王者ではないので、${o.opp.fullName}との防衛戦は流れた', "${f.shortName} no longer holds the ${b.en} title, so the defence against ${o.opp.fullName} is off", bad: true);
+          continue;
+        }
+        if (holder == o.opp.id) continue;
+        list.remove(o);
+        final nc = holder > 0 ? npcById(f.cls, holder) : null;
+        if (nc != null && !oppTaken(f, nc) && !beltsOf(f).contains(b)) {
+          final j = o.toJson()
+            ..['o'] = nc.toJson()
+            ..remove('kn')
+            ..remove('sv');
+          list.add(Offer.fromJson(j));
+          add('${b.ja}王者が${nc.fullName}に替わった。${f.shortName}の挑戦の相手も${nc.fullName}になる', 'The ${b.en} title changed hands to ${nc.fullName}, so ${f.shortName} now challenges him', bad: false);
+        } else {
+          add('${o.opp.fullName}はもう${b.ja}王者ではなく、${f.shortName}の王座挑戦は流れた', "${o.opp.fullName} no longer holds the ${b.en} title, so ${f.shortName}'s shot is off", bad: true);
+        }
+      }
+    }
+  }
+
+  // ---------- 王座と予定の片付け ----------
+  /// その王座の防衛戦の予定と話を片付ける（返上・剥奪・階級変更のとき）。
+  /// 決まっていた防衛戦は、ほかに王座が残らず相手が王者でなく同じ階級にいれば王座の懸からない試合に替え、そうでなければ流す。話は流す
+  void dropTitleBookings(Fighter f, Belt b, String why) {
+    final gone = offers.where((o) => o.fighterId == f.id && o.title == b && o.defense).toList();
+    offers.removeWhere(gone.contains);
+    if (gone.isNotEmpty) note('${b.ja}王座を手放したので、防衛戦の話は流れた', 'With the ${b.en} title given up, the defence offers are off');
+    for (final o in fixtures.where((o) => o.fighterId == f.id && o.title == b && o.defense).toList()) {
+      fixtures.remove(o);
+      final ranked = npcById(f.cls, o.opp.id) != null;
+      final keep = why != 'move' && beltsOf(f).every((x) => x == b) && !isChampNpc(f.cls, o.opp) && !oppTaken(f, o.opp);
+      if (keep) {
+        final rounds = licenseRounds(f);
+        fixtures.add(Offer(fighterId: f.id, opp: o.opp, rounds: rounds, purse: pay(f, rounds, ranked: ranked), week: o.week, expires: o.expires, fromJa: ranked ? '王座の懸からないランキング戦（防衛戦から替えた）' : '王座の懸からない試合（防衛戦から替えた）', fromEn: ranked ? 'Ranked non-title bout (was a defence)' : 'Non-title bout (was a defence)', weak: o.weak)
+          ..known = o.known
+          ..studied = o.studied
+          ..away = o.away
+          ..ox = ({...o.ox}..remove('pm')));
+        note('${b.ja}王座を手放したので、${o.opp.fullName}戦は王座の懸からない試合になった', 'With the ${b.en} title given up, the fight with ${o.opp.fullName} is now a non-title bout');
+      } else {
+        note('${b.ja}王座を手放したので、${o.opp.fullName}との防衛戦は流れた', 'With the ${b.en} title given up, the defence against ${o.opp.fullName} is off', bad: true);
+      }
+    }
+  }
+
+  /// 王座を持ったまま1つ上の階級へ移れるか（体に合う範囲で、防衛戦のほかに決まった試合がない）
+  bool canMoveUpClass(Fighter f) {
+    final up = f.cls + 1;
+    if (up >= weightClasses.length) return false;
+    final (lo, hi) = classRangeFor(f.walkKg);
+    if (up < lo || up > hi) return false;
+    final mine = beltsOf(f);
+    return !fixtures.any((o) => o.fighterId == f.id && !(o.defense && o.title != null && mine.contains(o.title))) && !offers.any((o) => o.fighterId == f.id && o.challenge);
+  }
+
+  /// 予定・話・申し込みの相手になっている名前のある選手（王座が勝手に替わらない・引退しない）
+  Set<int> get bookedOpps => {
+        for (final o in offers) o.opp.id,
+        for (final o in fixtures) o.opp.id,
+        for (final a in matchAsks) a.opp.id,
+      };
+
+  // ---------- 休養王者 ----------
+  /// 怪我の王者を休養王者にする。6週ほどで暫定王座の決定戦が行われ、戻れば暫定王者との統一戦
+  void startRest(Fighter f, Belt b) {
+    f.x['rest'] = 1;
+    f.x['rb'] = b.key;
+    f.x['rw'] = week;
+    f.x.remove('rint');
+  }
+
+  /// 毎週：休養王者の暫定王座の決定戦と、戻ってからの統一戦
+  void restWeek(Fighter f, void Function(String, String, {bool good, bool bad}) add) {
+    if (f.x['rest'] != 1) return;
+    final b = f.x['rb'] == null ? beltsOf(f).firstOrNull : Belt.read(f.x['rb']);
+    if (b == null || !beltsOf(f).contains(b)) {
+      for (final k in ['rest', 'rb', 'rw', 'rint']) {
+        f.x.remove(k);
+      }
+      return;
+    }
+    final w = worldOf(f.cls);
+    final interim = (f.x['rint'] as num?)?.toInt();
+    if (f.injured) {
+      // 暫定王座の決定戦（ランキングの上位2人）
+      if (interim == null && week - ((f.x['rw'] as num?)?.toInt() ?? week) >= 6) {
+        final r = ranking(f.cls, b.tier).whereType<Npc>().where((n) => !w.isChamp(n.id)).take(2).toList();
+        if (r.isEmpty) return;
+        final a = r.first, c = r.length > 1 ? r[1] : r.first;
+        final p = 1 / (1 + math.exp(-1.1 * (a.rating - c.rating)));
+        final win = rng.chance(p) ? a : c;
+        f.x['rint'] = win.id;
+        add('${f.shortName}の休養中、${b.ja}の暫定王座の決定戦が行われ、${win.fullName}が暫定王者になった', 'With ${f.shortName} in recess, ${win.fullName} won the interim ${b.en} title', bad: true);
+      }
+      return;
+    }
+    // 治った：暫定王者がいれば統一戦（指名試合）。まだ決まっていなければ、そのまま戻る
+    for (final k in ['rest', 'rb', 'rw', 'rint']) {
+      f.x.remove(k);
+    }
+    final n = interim == null ? null : npcById(f.cls, interim);
+    if (n == null || w.isChamp(n.id) || oppTaken(f, n) || booked(f)) {
+      add('${f.shortName}が怪我から戻り、${b.ja}王者として復帰した', '${f.shortName} is back from injury as ${b.en} champion', good: true);
+      return;
+    }
+    offers.removeWhere((o) => o.fighterId == f.id);
+    offers.add(Offer(fighterId: f.id, opp: n, rounds: b.titleRounds, purse: pay(f, 0, title: b), week: week + 10, expires: week + 3, title: b, defense: true, fromJa: '暫定王者との統一戦', fromEn: 'Unification with the interim champion', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
+      ..mandatory = true
+      ..ox = {'pm': Promoter.majorTv.index});
+    add('${f.shortName}が戻った。暫定王者${n.fullName}との統一戦の話が来た', '${f.shortName} is back. Unification with interim champ ${n.fullName} is on the table', good: true);
   }
 
   /// 毎週：空いたままの王座（決定戦の話も予定もない）は、ランキングの一番上が王者に
   void settleVacancies() {
     for (final w in world.values) {
       for (final b in Belt.all) {
+        final id = w.champs[b] ?? 0;
+        if (id < 0 && fighter(-id) == null) w.champs[b] = 0; // 持ち主のいない王座（引退・契約を切った選手）
         if ((w.champs[b] ?? 0) != 0) continue;
         final pending = [...offers, ...fixtures].any((o) => o.ox['vac'] == 1 && o.title == b && (fighter(o.fighterId)?.cls ?? -1) == w.cls);
         if (!pending) w.vacate(b);

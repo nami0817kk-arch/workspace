@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/fighter.dart';
 import '../game/lang.dart';
-import '../game/legacy.dart';
+import '../game/gymbook.dart';
 import '../game/rivalgyms.dart';
 import '../game/world.dart';
 import 'controller.dart';
@@ -52,11 +52,12 @@ class GymHistoryBox extends StatelessWidget {
     Widget line(String t) => Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Text(t, style: ts(12, h: 1.45)));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (champs.isEmpty && rc.isEmpty) line(tr('まだ記録はない', 'No records yet')),
-      for (final c in champs.reversed.take(12)) line(tr('王者：${c['n']}（${Belt.read(c['b']).ja}・${c['o']}に勝って・${c['a']}歳）', 'Champion: ${c['n']} (${Belt.read(c['b']).en}, beat ${c['o']}, age ${c['a']})')),
+      for (final c in champs.reversed.take(12)) line(tr('王者：${c['n']}（${Belt.read(c['b']).ja}・${c['o']}に勝って・${c['a']}歳）', 'Champion: ${c['ne'] ?? c['n']} (${Belt.read(c['b']).en}, beat ${c['oe'] ?? c['o']}, age ${c['a']})')),
       for (final e in names.entries)
-        if (rc[e.key] != null) line(tr('${e.value.$1}：${(rc[e.key] as Map)['n']}（${(rc[e.key] as Map)['v']}）', '${e.value.$2}: ${(rc[e.key] as Map)['n']} (${(rc[e.key] as Map)['v']})')),
-      if (g.legacy.pastBosses.isNotEmpty) line(tr('歴代会長：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}・${g.bossName}', 'Bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}, ${g.bossName}')),
-      for (final a in aw.reversed.take(10)) line(tr('${awardsJa[(a['k'] as num).toInt()]}：${a['f']}', '${awardsEn[(a['k'] as num).toInt()]}: ${a['f']}')),
+        if (rc[e.key] != null) line(tr('${e.value.$1}：${g.recName(rc[e.key] as Map)}（${(rc[e.key] as Map)['v']}）', '${e.value.$2}: ${g.recName(rc[e.key] as Map)} (${(rc[e.key] as Map)['v']})')),
+      if (g.legacy.pastBosses.isNotEmpty)
+        line(tr('歴代会長：${g.legacy.pastBosses.map(g.pastBossName).join('・')}${g.x['ended'] == 1 ? '' : '・${g.bossJa}'}', 'Bosses: ${g.legacy.pastBosses.map(g.pastBossName).join(', ')}${g.x['ended'] == 1 ? '' : ', ${g.bossEn}'}')),
+      for (final a in aw.reversed.take(10)) line(tr('${awardsJa[(a['k'] as num).toInt()]}：${a['f']}', '${awardsEn[(a['k'] as num).toInt()]}: ${a['fe'] ?? a['f']}')),
     ]);
   }
 }
@@ -98,22 +99,25 @@ class HeirBox extends StatelessWidget {
     );
   }
 
-  Future<void> _handOver(BuildContext context) async {
-    final w = await showDialog<int>(
-      context: context,
-      builder: (ctx) => SimpleDialog(
-        backgroundColor: C.surface,
-        title: Text(tr('最後の言葉', 'Parting words'), style: ts(16, w: FontWeight.w800)),
-        children: [
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(tr('「選手を頼む」（選手の信頼が上がる）', '"Look after the fighters" (fighters trust the new boss)'), style: ts(13))),
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 1), child: Text(tr('「ジムの色を守れ」（方針が続き、評判が上がる）', '"Keep the gym true to itself" (policy stays, reputation up)'), style: ts(13))),
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 2), child: Text(tr('「好きにやれ」（方針を選び直せ、腕が上がる）', '"Do it your way" (new policy, more skill)'), style: ts(13))),
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel'), style: ts(13, c: C.sub))),
-        ],
-      ),
-    );
-    if (w != null) ctl.act(() => ctl.game.handOver(w));
-  }
+  Future<void> _handOver(BuildContext context) => askHandOver(context, ctl);
+}
+
+/// 会長を譲る（最後の言葉を選ぶ）。後継ぎの欄と、設定の「会長を退く」から
+Future<void> askHandOver(BuildContext context, GameController ctl) async {
+  final w = await showDialog<int>(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      backgroundColor: C.surface,
+      title: Text(tr('最後の言葉', 'Parting words'), style: ts(16, w: FontWeight.w800)),
+      children: [
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(tr('「選手を頼む」（選手の信頼が上がる）', '"Look after the fighters" (fighters trust the new boss)'), style: ts(13))),
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 1), child: Text(tr('「ジムの色を守れ」（方針が続き、評判が上がる）', '"Keep the gym true to itself" (policy stays, reputation up)'), style: ts(13))),
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 2), child: Text(tr('「好きにやれ」（方針を選び直せ、腕が上がる）', '"Do it your way" (new policy, more skill)'), style: ts(13))),
+        SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel'), style: ts(13, c: C.sub))),
+      ],
+    ),
+  );
+  if (w != null) ctl.act(() => ctl.game.handOver(w));
 }
 
 /// ⑦キ 宿命のライバル（選手の様子に）

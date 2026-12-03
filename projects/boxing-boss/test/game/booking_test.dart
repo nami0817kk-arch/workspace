@@ -53,6 +53,9 @@ void main() {
     final w = g.worldOf(f.cls);
     w.champs[Belt.japan] = -f.id;
     g.vacateBelt(f, Belt.japan, 2);
+    expect(f.x['rest'], isNull); // 元気なら休養王者にはなれない（0.45.0）
+    f.injuryWeeks = 10;
+    g.vacateBelt(f, Belt.japan, 2);
     expect(f.x['rest'], 1); // 怪我・休養は休養王者
     expect(g.beltsOf(f), contains(Belt.japan));
     f.x.remove('rest');

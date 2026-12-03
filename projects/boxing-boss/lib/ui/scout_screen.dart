@@ -138,7 +138,7 @@ class _PlaceRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(p.label, style: ts(14, w: FontWeight.w700, c: open ? C.text : C.faint)),
             Text(open ? p.desc : tr('評判${p.rep}で行けるようになる', 'Opens at reputation ${p.rep}'), style: ts(11, c: C.sub, h: 1.4)),
-            Text(tr('★5 ${starRates[p]![4]}%・★4 ${starRates[p]![3]}%', '5★ ${starRates[p]![4]}% · 4★ ${starRates[p]![3]}%'), style: ts(10, w: FontWeight.w700, c: open ? C.gold : C.faint)),
+            Text(tr('★5 ${starShown[p]![4]}%・★4 ${starShown[p]![3]}%', '5★ ${starShown[p]![4]}% · 4★ ${starShown[p]![3]}%'), style: ts(10, w: FontWeight.w700, c: open ? C.gold : C.faint)),
           ]),
         ),
         const SizedBox(width: 8),
@@ -206,7 +206,7 @@ class _CandidateCard extends StatelessWidget {
         if (g.sideOf(c) != Side.none && c.place != Place.mentor)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(tr('口説ける見込み：本人 ${(c.interest / 10).round().clamp(0, 10)}割・${g.sideOf(c).ja} ${(g.supportOf(c) / 10).round()}割', 'Odds: him ${(c.interest).round()}% · ${g.sideOf(c).en.toLowerCase()} ${g.supportOf(c)}%'),
+            child: Text(tr('${g.sideOf(c).ja}の気持ち ${g.supportOf(c)}（40より下だと反対のまま）', 'His ${g.sideOf(c).en}: ${g.supportOf(c)}/100 (below 40 they still object)'),
                 style: ts(11, w: FontWeight.w700, c: g.supportOf(c) < 40 ? C.warn : C.sub)),
           ),
         if (c.place == Place.mentor)
@@ -245,15 +245,19 @@ class _CandidateCard extends StatelessWidget {
             child: FilledButton(
               onPressed: g.visitsLeft > 0 && g.canTake(c.f) ? () => _pitch(context) : null,
               style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 38)),
-              child: Text(!g.canTake(c.f) ? tr('枠がいっぱい', 'Roster full') : tr('口説く', 'Pitch him'), style: ts(12, w: FontWeight.w700)),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(!g.canTake(c.f) ? tr('枠がいっぱい', 'Roster full') : tr('口説く', 'Pitch him'), style: ts(12, w: FontWeight.w700), maxLines: 1)),
             ),
           ),
           if (g.sideOf(c) != Side.none) ...[
             const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: g.visitsLeft > 0 ? () => _talkSide(context) : null,
-              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.gold), padding: const EdgeInsets.symmetric(horizontal: 8)),
-              child: Text(tr('${g.sideOf(c).ja}と話す', 'Talk to ${g.sideOf(c).en.toLowerCase()}'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+            // 英語は長いので、幅に収まらなければ字を縮める（375幅ではみ出さない）
+            Flexible(
+              flex: 2,
+              child: OutlinedButton(
+                onPressed: g.visitsLeft > 0 ? () => _talkSide(context) : null,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38), side: const BorderSide(color: C.gold), padding: const EdgeInsets.symmetric(horizontal: 8)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('${g.sideOf(c).ja}と話す', 'Talk to his ${g.sideOf(c).en}'), style: ts(12, w: FontWeight.w700, c: C.gold), maxLines: 1)),
+              ),
             ),
           ],
           IconButton(onPressed: () => ctl.dropCandidate(c), icon: const Icon(Icons.close, color: C.faint, size: 20), tooltip: tr('外す', 'Drop')),
@@ -280,7 +284,7 @@ class _CandidateCard extends StatelessWidget {
       context: context,
       builder: (ctx) => SimpleDialog(
         backgroundColor: C.surface,
-        title: Text(tr('${s.ja}に何と話す？', 'What do you tell his ${s.en.toLowerCase()}?'), style: ts(16, w: FontWeight.w800)),
+        title: Text(tr('${s.ja}に何と話す？', 'What do you tell his ${s.en}?'), style: ts(16, w: FontWeight.w800)),
         children: [
           for (var k = 0; k < sideLines(s).length; k++)
             SimpleDialogOption(
@@ -338,17 +342,14 @@ class _PitchState extends State<_Pitch> {
           const SizedBox(height: 12),
           Text(tr('条件', 'Terms'), style: ts(12, w: FontWeight.w700, c: C.sub)),
           const SizedBox(height: 6),
-          Row(children: [
-            Text(tr('契約金', 'Signing bonus'), style: ts(12)),
-            const SizedBox(width: 8),
+          // 契約金：375幅では1行に入らないので折り返す
+          Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+            Padding(padding: const EdgeInsets.only(right: 2), child: Text(tr('契約金', 'Signing bonus'), style: ts(12))),
             for (var i = 0; i < Terms.bonuses.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ChoiceChip(
-                  label: Text(Terms.bonuses[i] == 0 ? tr('なし', 'None') : yen(Terms.bonuses[i]), style: ts(12)),
-                  selected: bonus == i,
-                  onSelected: (_) => setState(() => bonus = i),
-                ),
+              ChoiceChip(
+                label: Text(Terms.bonuses[i] == 0 ? tr('なし', 'None') : yen(Terms.bonuses[i]), style: ts(12)),
+                selected: bonus == i,
+                onSelected: (_) => setState(() => bonus = i),
               ),
           ]),
           SwitchListTile(contentPadding: EdgeInsets.zero, value: dorm, onChanged: (v) => setState(() => dorm = v), title: Text(tr('寮に入れる（週${yen(Gym.dormPerWeek)}）', 'Room in the dorm (${yen(Gym.dormPerWeek)}/wk)'), style: ts(13))),
@@ -360,6 +361,18 @@ class _PitchState extends State<_Pitch> {
           Builder(builder: (_) {
             final ch = line < 0 ? null : g.persuadeChance(c, lines[line], terms);
             final hints = g.persuadeHints(c, line < 0 ? null : lines[line], terms);
+            // 断られても気持ちは溜まるので、次の1回だけでなく「何回目までに入りそうか」も出す
+            final cum = line < 0 ? null : g.persuadeOutlook(c, lines[line], terms);
+            final k50 = cum == null ? 0 : cum.indexWhere((p) => p >= 0.5) + 1, k90 = cum == null ? 0 : cum.indexWhere((p) => p >= 0.9) + 1;
+            final rough = c.wishKnown ? '' : tr('（望みが分からないので目安）', ' (rough — you don\'t know what he wants)');
+            final outlook = cum == null
+                ? ''
+                : k50 == 0
+                    ? tr('この台詞と条件のままでは、何度口説いても入りそうにない', 'With this line and these terms he is unlikely to sign, however often you ask')
+                    : k50 == 1 && k90 == 1
+                        ? tr('この台詞と条件なら、ほぼ1回で入門しそう', 'With this line and these terms he should sign right away')
+                        : tr('断られても気持ちは溜まる。この台詞と条件なら${k90 == 0 ? '$k50回以上' : k50 == k90 ? '$k50回' : '$k50〜$k90回'}口説けば入門しそう',
+                            'A no still warms him up. Keep at it with this line and these terms and he should sign within ${k90 == 0 ? '$k50+' : k50 == k90 ? '$k50' : '$k50–$k90'} pitch${k50 == 1 && k90 == 1 ? '' : 'es'}');
             return Container(
               padding: const EdgeInsets.all(10),
               decoration: cardDeco(),
@@ -367,8 +380,9 @@ class _PitchState extends State<_Pitch> {
                 Text(
                     ch == null
                         ? tr('台詞を選ぶと、口説ける見込みが出る', 'Pick a line to see your chances')
-                        : tr('口説ける見込み ${(ch * 10).round()}割${c.wishKnown ? '' : '（望みが分からないので目安）'}', 'Chance ~${(ch * 100).round()}%${c.wishKnown ? '' : ' (rough — you don\'t know what he wants)'}'),
-                    style: ts(14, w: FontWeight.w800, c: ch == null ? C.sub : ch >= 0.6 ? C.good : ch >= 0.3 ? C.gold : C.warn)),
+                        : tr('次の1回で入る見込み ${(ch * 10).round()}割$rough', 'Chance this time ~${(ch * 100).round()}%$rough'),
+                    style: ts(14, w: FontWeight.w800, c: ch == null ? C.sub : ch >= 0.6 || (k50 >= 1 && k50 <= 2) ? C.good : ch >= 0.3 || (k50 >= 1 && k50 <= 4) ? C.gold : C.warn)),
+                if (outlook.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(outlook, style: ts(12, w: FontWeight.w700, c: C.text, h: 1.4))),
                 for (final h in hints) Padding(padding: const EdgeInsets.only(top: 3), child: Text('・${tr(h[0], h[1])}', style: ts(11, c: C.sub, h: 1.4))),
               ]),
             );
@@ -406,7 +420,7 @@ class ScoutRead extends StatelessWidget {
     final g = ctl.game;
     final read = g.scoutRead(f, elite: elite);
     final sorted = [...Stat.values]..sort((a, b) => f.stats[b]!.compareTo(f.stats[a]!));
-    final good = sorted.take(2).map((s) => s.label(f.stance)).join('・'), bad = sorted.reversed.take(2).map((s) => s.label(f.stance)).join('・');
+    final good = sorted.take(2).map((s) => s.label(f.stance)).join(tr('・', ', ')), bad = sorted.reversed.take(2).map((s) => s.label(f.stance)).join(tr('・', ', '));
     final mine = [for (final x in g.fighters) x.overall]..sort((a, b) => b.compareTo(a));
     final place = mine.isEmpty
         ? ''

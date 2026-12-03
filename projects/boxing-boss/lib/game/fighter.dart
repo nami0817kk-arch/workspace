@@ -136,7 +136,7 @@ enum RestWay {
   full('完全休養', 'Full rest', '疲れと傷みが一番抜ける', 'Best for fatigue and wear'),
   light('軽い練習', 'Light work', 'シャドーと走り込み。少し伸びるが、疲れの抜けは減る', 'Shadowboxing and runs. A little growth, slower recovery'),
   film('試合を見返す', 'Review the tape', '読みが少し伸びる。次の相手の弱みも見つけやすい', 'A little ring IQ, and a chance to spot the next opponent\'s weakness'),
-  treat('労う', 'Treat him', '食事に連れていく（2万円）。信頼とやる気が上がる', 'Take him out to eat (¥20k). Trust and motivation go up'),
+  treat('労う', 'Treat him', '食事に連れていく（2万円）。信頼とやる気が上がる', 'Take him out to eat (￥20k). Trust and motivation go up'),
   media('取材とファン', 'Media and fans', '勝ったときだけ。評判が上がり、スポンサーの話が来やすい', 'After a win only. Reputation up, sponsors take notice');
 
   const RestWay(this.ja, this.en, this.descJa, this.descEn);
@@ -423,7 +423,10 @@ class Fighter {
   /// 日曜の休みと夜の眠りで、週の終わりに抜ける疲れ
   static const weeklyRecovery = 28;
 
-  String get fullName => Lang.ja ? '${name.familyJa} ${name.givenJa}' : '${name.givenEn} ${name.familyEn}';
+  String get fullName => x['fr'] == 1
+      // 外国から来た選手（海外の合宿）は「名・姓」の順。名前が1つだけの人もいる
+      ? (name.givenJa.isEmpty ? (Lang.ja ? name.familyJa : name.familyEn) : Lang.ja ? '${name.givenJa}・${name.familyJa}' : '${name.givenEn} ${name.familyEn}')
+      : Lang.ja ? '${name.familyJa} ${name.givenJa}' : '${name.givenEn} ${name.familyEn}';
   String get shortName => Lang.ja ? name.familyJa : name.familyEn;
   String get injury => tr(injuryJa, injuryEn);
   bool get injured => injuryWeeks > 0;
@@ -644,7 +647,7 @@ class Fighter {
   }
 
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
-  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}, bool recruit = false}) {
+  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}, bool recruit = false, PersonName? name}) {
     final a = age ?? r.range(17, 24);
     // ジムに来る子は、★が高いほど始めから強い（★5は★1より総合で10ほど上）
     if (recruit) level += ((talent - 11.5) * 0.45).clamp(0.0, 2.5);
@@ -678,7 +681,7 @@ class Fighter {
       growth: g,
       motivation: r.between(50, 75),
       parts: {for (final p in Part.values) p: r.between(0, 5)},
-      name: PersonName.random(r, avoid: avoid, prefer: prefer),
+      name: name ?? PersonName.random(r, avoid: avoid, prefer: prefer),
       age: a,
       ageWeeks: r.range(0, 51),
       walkKg: double.parse(walk.toStringAsFixed(1)),
