@@ -223,13 +223,14 @@ extension MatchMaking on Game {
   /// 決める
   void decide(Decision d, int choice) {
     // 押した1件だけを片付ける（同じ週に設備が2つ壊れても、もう1つは残す）
-    final at = decisions.indexWhere((e) => e.id == d.id);
-    if (at >= 0) decisions = [...decisions]..removeAt(at);
-    final o = fixtureOf(d);
+    // 壊れた設備：決まればカードが片付く。直す（新しくする）お金が足りなければカードを残す
     if (d.kind == 'fix') {
       fixFacility(Facility.values[(d.data['f'] as num).toInt()], choice);
       return;
     }
+    final at = decisions.indexWhere((e) => e.id == d.id);
+    if (at >= 0) decisions = [...decisions]..removeAt(at);
+    final o = fixtureOf(d);
     final f = fighter(d.fid);
     if (f == null) return;
     switch (d.kind) {
@@ -303,6 +304,7 @@ extension MatchMaking on Game {
     }
     // 期限の過ぎた決めごと：決めなければ、会見は堂々と・ほかは受ける
     for (final d in [...decisions]) {
+      if (d.kind == 'fix') continue; // 壊れた設備は勝手に払わない（放っておけば我慢する）
       if (d.week <= week + (d.kind == 'up' ? -6 : 0)) decide(d, 0);
     }
     for (final o in [...fixtures]) {

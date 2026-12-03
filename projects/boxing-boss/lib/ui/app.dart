@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/lang.dart';
 import 'controller.dart';
+import 'end_screen.dart';
 import 'fighters_screen.dart';
 import 'fights_screen.dart';
 import 'gym_screen.dart';
@@ -19,7 +20,11 @@ class BoxingApp extends StatelessWidget {
         title: 'Boxing Boss',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: ListenableBuilder(listenable: ctl, builder: (context, _) => ctl.started ? Shell(key: ObjectKey(ctl.game), ctl: ctl) : StartScreen(ctl: ctl)),
+        home: ListenableBuilder(listenable: ctl, builder: (context, _) => !ctl.started
+                ? StartScreen(ctl: ctl)
+                : ctl.game.x['ended'] == 1
+                    ? EndScreen(ctl: ctl) // ジムを手放した：歴代の記録を見て、新しく始める
+                    : Shell(key: ObjectKey(ctl.game), ctl: ctl)),
       );
 }
 

@@ -27,6 +27,9 @@ class LifeTab extends StatelessWidget {
       if (hl.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Text(tr('大きな試合で生まれる', 'Big fights make them'), style: ts(12, c: C.faint))),
       for (final h in hl) LifeRow(date: g.lifeDate(LifeLine(h.week, h.age, '', '', false)), text: h.text, big: true, star: true),
       SectionTitle(tr('戦績表', 'Fight record'), trailing: Text(f.record, style: ts(11, c: C.faint))),
+      // 古い試合は記録から消える（ジム全体で300試合まで）。行の数と通算が合わないときは、直近の何試合かを書く
+      if (recs.length < f.wins + f.losses + f.draws)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Text(tr('直近${recs.length}試合（通算は${f.record}）', 'Last ${recs.length} fights (career: ${f.record})'), style: ts(11, c: C.faint))),
       for (final h in recs)
         InkWell(
           onTap: () {

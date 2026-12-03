@@ -4,6 +4,7 @@ import 'career.dart';
 import 'events.dart';
 import 'fighter.dart';
 import 'game.dart';
+import 'gymbook.dart';
 import 'lang.dart';
 import 'life.dart';
 import 'spirit.dart';
@@ -73,8 +74,10 @@ extension GoalWork on Game {
     if (f.streak < 3 && fights >= 2) out.add(Goal.streak3);
     if (f.license != License.none && rankOf(f, Tier.japan) == null && !belts.any((b) => b.tier == Tier.japan)) out.add(Goal.rankIn);
     if (!f.lifeHas('tv')) out.add(Goal.tv);
-    if (!f.lifeHas('local')) out.add(Goal.local);
-    if (!f.lifeHas('abroad')) out.add(Goal.abroad);
+    // 地元で試合・海外で戦うは、自主興行や遠征がないとかなわない。1人に1度まで（一度持ったら次は出さない）
+    final once = [for (final k in ((f.x['g1'] as List?) ?? [])) (k as num).toInt()];
+    if (!f.lifeHas('local') && !once.contains(Goal.local.index)) out.add(Goal.local);
+    if (!f.lifeHas('abroad') && !once.contains(Goal.abroad.index)) out.add(Goal.abroad);
     if (f.fans >= 25 && !f.lifeHas('nye')) out.add(Goal.nye);
     if (!f.lifeHas('family')) out.add(Goal.familyInvite);
     if (rankOf(f, Tier.japan) != null && !f.belts.any((k) => k.startsWith('japan'))) out.add(Goal.japan);
@@ -119,6 +122,8 @@ extension GoalWork on Game {
       case Reason.unknown:
         break;
     }
+    // 地元・海外は選ばれにくく（ほぼ全員の候補に入るので、重みが同じだと一番多くなる）
+    if (g == Goal.local || g == Goal.abroad) w *= 0.3;
     return w;
   }
 
@@ -132,8 +137,9 @@ extension GoalWork on Game {
   }
 
   void _assign(Fighter f, Goal g) {
+    if (g == Goal.local || g == Goal.abroad) f.x['g1'] = [...((f.x['g1'] as List?) ?? []), g.index];
     final n = g == Goal.beat ? _nemesis(f) : null;
-    setGoal(f, g, arg: g == Goal.multiDiv ? f.worldClasses.length + 1 : n?.id ?? 0, argName: n == null ? '' : '${n.fullName}|${n.fullName}');
+    setGoal(f, g, arg: g == Goal.multiDiv ? f.worldClasses.length + 1 : n?.id ?? 0, argName: n == null ? '' : '${n.fullJa}|${n.fullEn}');
   }
 
   /// 毎週：目標が無ければ持たせる。かなっていれば祝う。期限を過ぎて近づいていなければ不満がたまる

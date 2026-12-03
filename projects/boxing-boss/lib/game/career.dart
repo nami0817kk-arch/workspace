@@ -28,6 +28,7 @@ import 'ringcraft.dart';
 import 'matchmaking.dart';
 import 'fairmatch.dart';
 import 'gymplus.dart';
+import 'gymbook.dart';
 import 'rivalgyms.dart';
 import 'naming.dart';
 import 'stats.dart';
@@ -37,7 +38,7 @@ import 'world.dart';
 class Offer {
   Offer({required this.fighterId, required this.opp, required this.rounds, required this.purse, required this.week, required this.expires, this.title, this.defense = false, this.challenge = false, required this.fromJa, required this.fromEn, required this.weak});
   final int fighterId;
-  final Npc opp;
+  Npc opp; // 保存を読んだあと、ランキングの同じ選手に付け替える（gymbook.dart relinkNpcs）
   final int rounds, expires; // 返事の期限
   int purse, week; // 報酬・試合の週（交渉で変わる）
   bool away = false; // 敵地（報酬は高いが判定が不利）
@@ -113,7 +114,8 @@ class HallEntry {
 /// スカウトに行く先
 
 /// 設備を1段上げる費用
-int facilityCost(Facility fac, int level) => switch (fac) {
+int facilityCost(Facility fac, int level) {
+  final l = switch (fac) {
       Facility.ring => const [500000, 2000000, 4000000, 7000000, 10000000], // 中古のリング→新品→試合にも使える公式のリング→…
       Facility.bags => const [100000, 250000, 500000, 1000000, 1500000], // サンドバッグを足す→吊り方を良く→ウォーターバッグ→…
       Facility.weights => const [300000, 800000, 2000000, 4000000, 6000000],
@@ -124,7 +126,9 @@ int facilityCost(Facility fac, int level) => switch (fac) {
       Facility.hypoxic => const [8000000, 15000000, 30000000],
       Facility.care => const [2000000, 5000000, 10000000, 15000000],
       Facility.ring2 => const [15000000, 30000000],
-    }[level.clamp(0, 2)];
+    };
+  return l[level.clamp(0, l.length - 1)];
+}
 
 /// 試合の報酬（選手の取り分。ジムはその3分の1を受け取る）
 int purseFor(int rounds, {Belt? title, bool ranked = false, double reputation = 0}) {
@@ -295,13 +299,7 @@ extension Career on Game {
     settleVacancies();
     _proTest(add);
     // スポンサー（王座を持っている間）
-    var sponsor = 0;
-    for (final f in fighters) {
-      for (final t in beltsOf(f)) {
-        sponsor += switch (t.tier) { Tier.japan => 12000, Tier.asia => 25000, Tier.world => 45000 };
-      }
-    }
-    if (bg == Background.salesman) sponsor = (sponsor * 1.2).round();
+    final sponsor = sponsorNow;
     if (sponsor > 0) {
       gym.money += sponsor;
       lastSponsor = sponsor;
@@ -891,6 +889,7 @@ extension Career on Game {
     f.restWay = RestWay.full;
     f.restPerks = 0;
     final rec = FightRec(week: week, fighterId: f.id, nameJa: '${f.name.familyJa} ${f.name.givenJa}', nameEn: '${f.name.givenEn} ${f.name.familyEn}', oppJa: _npcJa(o.opp), oppEn: _npcEn(o.opp), result: res, method: r.method, round: r.round, title: o.title);
+    tallyFight(res, o); // 通算の勝ち・王座獲得は history（300件まで）とは別に数える
     history.add(rec);
     if (history.length > 300) history.removeAt(0);
     final how = '${r.method.ja}${r.method == Method.decision || r.method == Method.draw ? '' : '（${r.round}R）'}';
@@ -1058,6 +1057,12 @@ extension Career on Game {
       freeCoach()?.fighters.add(id);
     }
     note('トレーナー${t.fullName}が辞めた', 'Coach ${t.fullName} left');
+    // 後継ぎに指名していたら、指名を外す（辞めた人は会長にならない）
+    final h = heir;
+    if (h != null && h['k'] == 'trainer' && (h['id'] as num).toInt() == t.id) {
+      x.remove('heir');
+      note('後継ぎに指名していた${t.fullJa}が辞めたので、後継ぎは選び直しになる', '${t.fullEn} was your named successor. You will need to choose again', bad: true);
+    }
   }
 
   /// 担当を決める（1人のトレーナーが見るのは3人まで）。空きがなければ false

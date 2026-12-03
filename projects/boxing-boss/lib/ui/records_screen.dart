@@ -5,6 +5,7 @@ import '../game/fighter.dart';
 import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/legacy.dart';
+import '../game/gymbook.dart';
 import '../game/stats.dart';
 import '../game/world.dart';
 import 'controller.dart';
@@ -33,14 +34,13 @@ class _RecordsScreenState extends State<RecordsScreen> {
     final c = cls != null && classes.contains(cls) ? cls! : (classes.isNotEmpty ? classes.first : 8);
     final w = g.worldOf(c);
     final list = g.ranking(c, tier);
-    final titles = g.history.where((h) => h.result == 1 && h.title != null).length;
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       FirstHint(seen: g.hintSeen('records'), onClose: () => widget.ctl.seeHint('records'), text: tr('ランキングと王者、殿堂、年表、宿敵のジムを見る。世界は4団体それぞれに王者がいる。', 'Rankings, champions, Hall of Fame, timeline and rival gyms. The world has four sanctioning bodies.')),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(children: [
-          _Num(tr('勝ち', 'Wins'), '${g.history.where((h) => h.result == 1).length}'),
-          _Num(tr('王座獲得', 'Titles won'), '$titles'),
+          _Num(tr('勝ち', 'Wins'), '${g.totalWins}'),
+          _Num(tr('王座獲得', 'Titles won'), '${g.totalTitles}'),
           _Num(tr('殿堂', 'Hall of Fame'), '${g.hall.length}'),
         ]),
       ),
@@ -93,7 +93,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 64, child: Text(tr('${2027 + (e.week + 13) ~/ 52}年', '${2027 + (e.week + 13) ~/ 52}'), style: ts(12, c: C.faint))),
+            SizedBox(width: 64, child: Text(tr('${g.yearOf(e.week)}年', '${g.yearOf(e.week)}'), style: ts(12, c: C.faint))),
             Expanded(child: Text(e.text, style: ts(13, h: 1.4))),
           ]),
         ),

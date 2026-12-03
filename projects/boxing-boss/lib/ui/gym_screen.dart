@@ -9,6 +9,8 @@ import 'records_screen.dart';
 import 'sound.dart';
 import 'theme.dart';
 import '../game/gymplus.dart';
+import '../game/gymbook.dart';
+import '../game/rivalgyms.dart';
 import 'legacy_ui.dart';
 import 'booking_ui.dart';
 import '../game/coaching.dart';
@@ -22,7 +24,8 @@ class GymScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = ctl.game, gym = g.gym;
-    final net = gym.feeIncome + g.lastSponsor - gym.upkeep - gym.wages - gym.interest - g.staffWages - (gym.inspect ? GymPlus.inspectFee : 0);
+    final bk = g.weekBook(); // ホームの「／週」・週のまとめと同じ帳簿
+    final net = bk.net;
     final next = g.nextPremises;
     return DefaultTabController(
       length: 3,
@@ -50,17 +53,18 @@ class GymScreen extends StatelessWidget {
       SectionTitle(tr('お金（1週あたり）', 'Money (per week)')),
       _Box(children: [
         _line(tr('所持金', 'Cash'), yen(gym.money), big: true),
-        _line(tr('練習生の月謝（${gym.members.round()}人）', 'Member fees (${gym.members.round()})'), '+${yen(gym.feeIncome)}'),
+        _line(tr('練習生の月謝（${gym.members.round()}人）', 'Member fees (${gym.members.round()})'), '+${yen(bk.fees)}'),
         Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text([for (final l in Layer.values) '${l.label} ${gym.layers[l]!.round()}${tr('人', '')}'].join(tr('・', ' · ')), style: ts(11, c: C.faint)),
         ),
-        if (g.lastSponsor > 0) _line(tr('スポンサー', 'Sponsors'), '+${yen(g.lastSponsor)}'),
-        _line(tr('家賃と設備の維持', 'Rent and upkeep'), '−${yen(gym.upkeep)}'),
-        _line(tr('トレーナーの給料・寮', 'Coach wages and dorm'), '−${yen(gym.wages)}'),
-        if (g.staffWages > 0) _line(tr('スタッフの給料', 'Staff wages'), '−${yen(g.staffWages)}'),
-        if (gym.inspect) _line(tr('設備の点検の契約', 'Maintenance contract'), '−${yen(GymPlus.inspectFee)}'),
-        if (gym.debt > 0) _line(tr('借金の利子（借金${yen(gym.debt)}）', 'Interest (debt ${yen(gym.debt)})'), '−${yen(gym.interest)}', color: C.warn),
+        if (bk.sponsor > 0) _line(tr('スポンサー', 'Sponsors'), '+${yen(bk.sponsor)}'),
+        _line(tr('家賃と設備の維持', 'Rent and upkeep'), '−${yen(bk.upkeep)}'),
+        _line(tr('トレーナーの給料・寮', 'Coach wages and dorm'), '−${yen(bk.wages)}'),
+        if (bk.staff > 0) _line(tr('スタッフの給料', 'Staff wages'), '−${yen(bk.staff)}'),
+        if (bk.inspect > 0) _line(tr('設備の点検の契約', 'Maintenance contract'), '−${yen(bk.inspect)}'),
+        if (bk.support > 0) _line(tr('生活の援助', 'Living support'), '−${yen(bk.support)}'),
+        if (gym.debt > 0) _line(tr('借金の利子（借金${yen(gym.debt)}）', 'Interest (debt ${yen(gym.debt)})'), '−${yen(bk.interest)}', color: C.warn),
         const Divider(height: 16),
         _line(tr('差し引き', 'Net'), '${net >= 0 ? '+' : '−'}${yen(net.abs())}', color: net >= 0 ? C.good : C.red),
         const SizedBox(height: 4),
@@ -112,10 +116,10 @@ class GymScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${g.bossName}（${tr('${g.legacy.bossAge}歳', 'age ${g.legacy.bossAge}')}・${g.bg.label}・${tr('腕', 'skill')} ${g.legacy.level}/10）', style: ts(14, w: FontWeight.w700)),
+                  Text('${tr(g.bossJa, g.bossEn)}（${tr('${g.legacy.bossAge}歳', 'age ${g.legacy.bossAge}')}・${g.bg.label}・${tr('腕', 'skill')} ${g.legacy.level}/10）', style: ts(14, w: FontWeight.w700)),
                   Text(g.bg.desc, style: ts(12, c: C.sub, h: 1.4)),
                   if (g.legacy.pastBosses.isNotEmpty)
-                    Text(tr('歴代：${g.legacy.pastBosses.map((b) => b.split('|').first).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map((b) => b.split('|').first).join(', ')}'), style: ts(12, c: C.sub)),
+                    Text(tr('歴代：${g.legacy.pastBosses.map(g.pastBossName).join('・')}', 'Past bosses: ${g.legacy.pastBosses.map(g.pastBossName).join(', ')}'), style: ts(12, c: C.sub)),
                 ]),
               ),
       SectionTitle(tr('トレーナー', 'Coaches'), trailing: Text(tr('${gym.trainers.length}/${g.coachCap}人（1人が見るのは3人まで）', '${gym.trainers.length}/${g.coachCap} (3 fighters each)'), style: ts(12, c: C.faint))),
@@ -169,14 +173,30 @@ class GymScreen extends StatelessWidget {
       if (g.legacy.bossAge >= 60)
         ListTile(
           title: Text(tr('会長を退く（後継ぎに任せる）', 'Step down (hand over to a successor)'), style: ts(14)),
-          subtitle: Text(tr('${g.legacy.bossAge}歳。トレーナーの中で一番腕のいい人が次の会長になる', 'Age ${g.legacy.bossAge}. Your best coach takes over'), style: ts(11, c: C.faint)),
+          subtitle: Text(
+              g.heirAge() != null
+                  ? tr('${g.legacy.bossAge}歳。指名した後継ぎ（${g.heir!['n']}）が次の会長になる', 'Age ${g.legacy.bossAge}. Your named successor (${g.heir!['ne']}) takes over')
+                  : g.gym.trainers.isNotEmpty
+                      ? tr('${g.legacy.bossAge}歳。トレーナーの中で一番腕のいい人が次の会長になる', 'Age ${g.legacy.bossAge}. Your best coach takes over')
+                      : tr('${g.legacy.bossAge}歳。後継ぎもトレーナーもいないので、退くとジムを手放すことになる', 'Age ${g.legacy.bossAge}. With no successor or coach, stepping down means giving up the gym'),
+              style: ts(11, c: g.heirAge() == null && g.gym.trainers.isEmpty ? C.red : C.faint)),
           onTap: () async {
+            // 後継ぎを指名していれば、最後の言葉を選んで譲る（後継ぎの欄と同じ）
+            if (g.heirAge() != null) {
+              await askHandOver(context, ctl);
+              return;
+            }
+            final none = g.gym.trainers.isEmpty;
             final ok = await showDialog<bool>(
               context: context,
               builder: (ctx) => AlertDialog(
                 backgroundColor: C.surface,
                 title: Text(tr('会長を退きますか？', 'Step down?'), style: ts(17, w: FontWeight.w700)),
-                content: Text(tr('年表に残り、後継ぎが次の代の会長になる。ジムと選手はそのまま続く。', 'It goes in the timeline and your successor becomes the next boss. The gym carries on.'), style: ts(14, h: 1.5)),
+                content: Text(
+                    none
+                        ? tr('後を継ぐ人がいないので、ジムを手放すことになる。歴代の記録を見て、新しく始める。', 'There is no one to take over, so the gym will be given up. You will see its history and start again.')
+                        : tr('年表に残り、後継ぎが次の代の会長になる。ジムと選手はそのまま続く。', 'It goes in the timeline and your successor becomes the next boss. The gym carries on.'),
+                    style: ts(14, h: 1.5)),
                 actions: [
                   TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('まだ続ける', 'Not yet'), style: ts(14, c: C.sub))),
                   TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('退く', 'Step down'), style: ts(14, w: FontWeight.w700, c: C.red))),
@@ -407,7 +427,7 @@ class _StaffBox extends StatelessWidget {
           if (g.staffOf(Staff.values.byName('${c['k']}')) == null)
             Row(children: [
               Expanded(
-                child: Text('${Staff.values.byName('${c['k']}').label}${tr('の候補', ' candidate')}：${tr('${c['n']}', '${c['ne']}')}（${tr('腕', 'skill')} ${c['s']}・${yen((c['w'] as num).toInt())}）\n${Staff.values.byName('${c['k']}').desc}',
+                child: Text('${Staff.values.byName('${c['k']}').label}${tr('の候補', ' candidate')}：${tr('${c['n']}', '${c['ne']}')}（${tr('腕', 'skill')} ${c['s']}・${yen((c['w'] as num).toInt())}${c['k'] == Staff.cut.name ? tr('／試合', '/fight') : tr('／週', '/wk')}）\n${Staff.values.byName('${c['k']}').desc}',
                     style: ts(11, c: C.sub, h: 1.4)),
               ),
               TextButton(onPressed: () => ctl.act(() => g.hireStaff(c)), child: Text(tr('雇う', 'Hire'), style: ts(12, w: FontWeight.w700, c: C.gold))),
