@@ -1,0 +1,180 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：今川氏真のその後（scripts/ujizane-sonogo-story.yaml）。chiso/storymain.py が読む。
+# 12-03 作成（12/7 19:00 公開予定）。sanada_sonogo_main_look.yaml の形を写した（前半担当が作った下書き。絵は後半担当が Gemini で作り、U01〜U20 の割り当てを見直す）。台本には手を入れない（承認のあと）。
+# 絵の方針：AI 絵（Gemini）。討死・自害・切腹・処刑は描かない。家紋・字・署名は描かせない。氏真・直房などの人物は顔を出さず後ろ姿か遠景（肖像と称する絵は出さない）。
+script: scripts/ujizane-sonogo-story.yaml
+out: ujizane_sonogo_story_main
+art_dir: out/story/ujizane/main
+main_art_dir: out/story/ujizane/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 今川の家はどうなったのか, now: null, dates: {}}
+  1: {label: 第1章 愚将は当主として何をした？, now: 1558年, dates: {11: 1560年, 16: 1566年, 19: 1568年}}
+  2: {label: 第2章 氏真は掛川で何を守った？, now: 1568年12月, dates: {25: 1569年}}
+  3: {label: 第3章 氏真はなぜ家康のもとへ行った？, now: 1571年, dates: {43: 1575年}}
+  4: {label: 第4章 氏真は信長の前で何をした？, now: 1575年3月, dates: {}}
+  5: {label: 第5章 氏真は晩年どこにいた？, now: 1576年, dates: {57: 1591年, 60: 1612年}}
+  6: {label: 第6章 氏真はどこで最期を迎えた？, now: 1612年4月, dates: {65: 1613年}}
+  7: {label: 第7章 孫は今川の家をどこへ導いた？, now: 1614年, dates: {73: 1645年, 78: 1659年}}
+  8: {label: 第8章 今川の家はいつ終わった？, now: 1868年, dates: {88: 1887年}}
+  9: {label: 第9章 氏真はいまどこに眠っている？, now: null, dates: {}}
+  10: {label: まとめ 今川の家はどうなったのか, now: null, dates: {}}
+no_tag_from: 96
+
+references:
+  - "久保田昌希さんの取材記事（エキサイトニュース 2017）・黒田基樹『徳川家康と今川氏真』（朝日選書 2023）・同編『今川氏真』（戎光祥出版 2023）・大石泰史『今川氏滅亡』（角川選書 2018）"
+  - "『信長公記』巻八（ウィキソース）・国立公文書館の年表と『今川氏真詠草』の解説・杉並区「観泉寺」の案内・西尾市「吉良氏の歴史」・世界大百科事典ほか辞典（高家）"
+  - "re:know「今川氏真帰国後の居所」（2022）・天野純希「今川氏真」（よみタイ）・PRESIDENT Online（黒田基樹・安藤優一郎）・歴史街道・読売新聞の解説記事"
+
+credits: {}
+ai:
+  U01: {scene: 桶狭間の山あいの谷、霧が晴れていく遠景（人物は小さく）, pan: h, crops: &cU01 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U02: {scene: 戦国の駿府の城下と山並み（富士山を遠くに）、人の行き交う町, pan: h, crops: &cU02 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U03: {scene: 座敷で書状を読む20代の若い大名の横顔（行灯の光）, pan: h, crops: &cU03 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U04: {scene: 市が立つ神社の門前、行商人と買い物客でにぎわう（楽市の場面）, pan: h, crops: &cU04 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U05: {scene: 雪をいただく山を背にした海沿いの峠道を進む軍勢（遠景）, pan: h, crops: &cU05 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U06: {scene: 山上の城、周りを囲む陣と旗のない幔幕（掛川城を思わせる遠景）, pan: h, crops: &cU06 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U07: {scene: 朝の城門が静かに開かれ、家臣たちが並ぶ（開城の場面・人物は後ろ姿）, pan: h, crops: &cU07 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U08: {scene: 東海道の宿場の夕暮れ、夫婦らしい二人の後ろ姿と荷を担ぐ供, pan: h, crops: &cU08 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U09: {scene: 小田原の城下と海を見下ろす遠景, pan: h, crops: &cU09 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U10: {scene: 浜松の城と城下の遠景（朝）, pan: h, crops: &cU10 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U11: {scene: 京都の古い寺の大きな門と境内（人物は小さく）, pan: h, crops: &cU11 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U12: {scene: 寺の庭の鞠場、四隅に木が立つ砂地で公家たちが鞠を蹴る（後ろ姿・遠景）, pan: h, crops: &cU12 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U13: {scene: 文机に広げた和歌の草稿と筆、硯（字は描かない）, pan: h, crops: &cU13 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U14: {scene: 京の町家の座敷で歌会、烏帽子の公家たちが円座（後ろ姿）, pan: h, crops: &cU14 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U15: {scene: 江戸初期の江戸の町と大名屋敷が並ぶ町並み、遠くに城, pan: h, crops: &cU15 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U16: {scene: 祖父と幼い孫が縁側に座る座敷（後ろ姿・昼）, pan: h, crops: &cU16 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U17: {scene: 江戸城の廊下を進む礼服の役人の列（高家の儀式の場面・後ろ姿）, pan: h, crops: &cU17 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U18: {scene: 幕末の江戸の武家屋敷の書院、書類を持つ役人, pan: h, crops: &cU18 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U19: {scene: 寺の墓所、並ぶ古い五輪塔と石灯籠（朝）, pan: v, crops: &cU19 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U20: {scene: 杉木立の寺の本堂、静かな境内（昼）, pan: h, crops: &cU20 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND: {scene: 終了画面。夕暮れの山並み（右半分に余白）, pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:U02 wide
+- 1 ai:U04 wide
+- 2 ai:U12 wide
+- 3 ai:U15 wide
+- 4 ai:U02 left
+- 5 ai:U03 wide
+- 6 ai:U03 left
+- 7 ai:U01 wide
+- 8 ai:U13 wide
+- 9 ai:U02 left
+- 10 ai:U11 wide
+- 11 ai:U01 wide
+- 12 ai:U03 wide
+- 13 ai:U05 wide
+- 14 ai:U05 left
+- 15 ai:U03 left
+- 16 ai:U04 wide
+- 17 ai:U13 wide
+- 18 ai:U04 left
+- 19 ai:U05 left
+- 20 ai:U02 wide
+- 21 ai:U02 left
+- 22 ai:U06 wide
+- 23 ai:U06 wide
+- 24 ai:U06 left
+- 25 ai:U07 wide
+- 26 ai:U07 left
+- 27 ai:U06 left
+- 28 ai:U09 wide
+- 29 ai:U02 left
+- 30 ai:U08 wide
+- 31 ai:U08 left
+- 32 ai:U09 left
+- 33 ai:U02 wide
+- 34 ai:U08 wide
+- 35 ai:U09 wide
+- 36 ai:U09 left
+- 37 ai:U09 wide
+- 38 ai:U09 left
+- 39 ai:U10 wide
+- 40 ai:U10 left
+- 41 ai:U08 wide
+- 42 ai:U02 left
+- 43 ai:U08 left
+- 44 ai:U11 wide
+- 45 ai:U12 wide
+- 46 ai:U11 left
+- 47 ai:U12 left
+- 48 ai:U14 wide
+- 49 ai:U03 wide
+- 50 ai:U03 left
+- 51 ai:U13 wide
+- 52 ai:U12 wide
+- 53 ai:U14 wide
+- 54 ai:U14 left
+- 55 ai:U08 wide
+- 56 ai:U10 wide
+- 57 ai:U10 left
+- 58 ai:U11 wide
+- 59 ai:U14 left
+- 60 ai:U11 left
+- 61 ai:U14 wide
+- 62 ai:U08 left
+- 63 ai:U10 wide
+- 64 ai:U02 wide
+- 65 ai:U11 wide
+- 66 ai:U13 left
+- 67 ai:U15 wide
+- 68 ai:U15 left
+- 69 ai:U16 wide
+- 70 ai:U16 left
+- 71 ai:U16 wide
+- 72 ai:U15 wide
+- 73 ai:U15 left
+- 74 ai:U17 wide
+- 75 ai:U17 left
+- 76 ai:U11 left
+- 77 ai:U17 right
+- 78 ai:U17 wide
+- 79 ai:U15 left
+- 80 ai:U16 wide
+- 81 ai:U11 wide
+- 82 ai:U17 left
+- 83 ai:U16 left
+- 84 ai:U15 wide
+- 85 ai:U18 wide
+- 86 ai:U17 wide
+- 87 ai:U15 left
+- 88 ai:U18 wide
+- 89 ai:U17 left
+- 90 ai:U19 wide
+- 91 ai:U15 wide
+- 92 ai:U20 wide
+- 93 ai:U20 left
+- 94 ai:U19 wide
+- 95 ai:U19 left
+- 96 ai:U02 wide
+- 97 ai:U02 left
+- 98 ai:U12 wide
+- 99 ai:U17 wide
+- 100 ai:U17 left
+- 101 ai:U15 wide
+- 102 ai:U04 wide
+- 103 ai:U02 wide
+- end ai:REND wide
+focus: {}
+fx:
+  U12: {lamp: {region: [0.2, 0.25, 0.45, 0.6]}}
+figures: []
+parts:
+- {type: quote, from: 44, to: 44, label: 史料, text: 今川氏真御出仕／百端帆御進上, source: 『信長公記』巻八（天正3年3月16日。ウィキソースの翻刻）}
+- {type: quote, from: 25, to: 25, label: 史料, text: 懸川（掛川）城が開城し／戦国大名今川氏が滅亡する, source: 国立公文書館「徳川家康」関係年表（永禄12年5月）}
+- {type: quote, from: 30, to: 30, label: 史料, text: 氏真御二方各無相違／昨日蒲原迄引取申候, source: 北条氏政書状（永禄12年5月18日付。『戦国遺文』今川氏編 2367）}
+- {type: quote, from: 100, to: 100, label: 要点, text: 戦国大名としては消えても／江戸の儀式の家として続いた, source: この動画のまとめ}
+- {type: quote, from: 56, to: 57, label: 要点, text: 牧野城を任されたが／翌年には外される, source: この動画のまとめ}
+- {type: quote, from: 69, to: 69, label: 要点, text: 残ったのは近江の500石／そして跡を継ぐ孫, source: この動画のまとめ}
+- {type: quote, from: 83, to: 83, label: 要点, text: 直房の息子2人は若くして亡くなり／親戚の子を養子に迎えた, source: この動画のまとめ}
+- {type: quote, from: 86, to: 86, label: 要点, text: 若年寄の在任は約40日／高家出身の若年寄は範叙だけ, source: この動画のまとめ}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 18, note: 愚将の評価}
+- {line: 32, note: 居所の食い違い}
+- {line: 39, note: 移った年の食い違い}
+- {line: 44, note: 信長公記}
+- {line: 78, note: 高家と1659年の関係図}
+- {line: 88, note: 1887年}
+- {end: true, note: 終了画面}
