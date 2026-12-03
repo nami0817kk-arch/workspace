@@ -194,7 +194,10 @@ class GymScreen extends StatelessWidget {
             builder: (ctx) => AlertDialog(
               backgroundColor: C.surface,
               title: Text(tr('最初からやり直しますか？', 'Start a new game?'), style: ts(17, w: FontWeight.w700)),
-              content: Text(tr('今のジムの記録は消えます。元に戻せません。', 'Your current gym will be erased. This can\'t be undone.'), style: ts(14, h: 1.5)),
+              content: Text(
+                  tr('今のジムの記録は消えます。元に戻せません。', 'Your current gym will be erased. This can\'t be undone.') +
+                      (ctl.pendingReferrals > 0 ? tr('\n迎え入れる前の名伯楽の紹介の子がいます。使ったチケット${ctl.pendingReferrals}枚は戻ります。', '\nA master trainer\'s referral is still waiting. The ticket you used will be returned.') : ''),
+                  style: ts(14, h: 1.5)),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('やめる', 'Cancel'), style: ts(14, c: C.sub))),
                 TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('やり直す', 'Start over'), style: ts(14, w: FontWeight.w700, c: C.red))),

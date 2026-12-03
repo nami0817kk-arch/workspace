@@ -275,11 +275,11 @@ class Gym {
   }
 }
 
-/// 円の表示（日本語は「12万円」、英語は「¥120,000」）
+/// 円の表示（日本語は「12万円」、英語は「￥120,000」。同梱の字体 NotoSansJP に半角の円記号 U+00A5 が無いので全角を使う）
 String yen(int v) {
   if (!Lang.ja) {
     final s = v.abs().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+$)'), (m) => '${m[1]},');
-    return '${v < 0 ? '-' : ''}¥$s';
+    return '${v < 0 ? '-' : ''}￥$s';
   }
   final a = v.abs(), sign = v < 0 ? '-' : '';
   if (a >= 100000000) return '$sign${(a / 100000000).toStringAsFixed(a % 100000000 == 0 ? 0 : 2)}億円';

@@ -444,10 +444,15 @@ class GameController extends ChangeNotifier {
     return ok;
   }
 
-  /// 最初からやり直す（始め方の画面に戻る）
+  /// 名伯楽の紹介で、まだ迎え入れていない子の数（チケットを使った分）
+  int get pendingReferrals => _game?.scoutState.candidates.where((c) => c.place == Place.mentor).length ?? 0;
+
+  /// 最初からやり直す（始め方の画面に戻る）。迎え入れる前の紹介の子がいたら、使ったチケットを戻す（払ったぶんを消さない）
   void restart() {
+    final refund = pendingReferrals;
     _game = null;
     _changed();
+    if (refund > 0) tickets.refund(refund);
   }
 
   /// 始め方・経歴・名前を決めて始める

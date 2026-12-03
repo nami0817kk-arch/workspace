@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../game/lang.dart';
 import '../game/scout.dart';
+import '../game/scoutplus.dart';
 import '../game/stats.dart';
 import 'face.dart';
 import 'sound.dart';
@@ -44,7 +45,8 @@ class _RevealState extends State<_Reveal> {
       Navigator.of(context).pop();
       return;
     }
-    final s = widget.list[shown].f.stars;
+    // 演出・音・「逸材！」は、候補カードと同じ見立ての★で決める（本当の★は通って見極める）
+    final c = widget.list[shown], s = seenStarOf(c.f, watched: c.watched);
     if (s >= 5) {
       Sound.sfx('win');
     } else if (s >= 4) {
@@ -109,7 +111,7 @@ class _Card extends StatelessWidget {
       );
 
   Widget _front() {
-    final f = c.f, s = f.stars;
+    final f = c.f, s = seenStarOf(f, watched: c.watched);
     return Container(
       height: 92,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -123,7 +125,7 @@ class _Card extends StatelessWidget {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stars(s, size: 17),
             Text(f.fullName, style: ts(16, w: FontWeight.w800), overflow: TextOverflow.ellipsis),
-            Text('${tr('${f.age}歳', 'Age ${f.age}')}・${weightClasses[f.cls].label}・${f.style.label}', style: ts(11, c: C.sub), overflow: TextOverflow.ellipsis),
+            Text([tr('${f.age}歳', 'Age ${f.age}'), weightClasses[f.cls].label, f.style.label].join(tr('・', ' · ')), style: ts(11, c: C.sub), overflow: TextOverflow.ellipsis),
           ]),
         ),
         if (s >= 5) Text(tr('逸材！', 'GEM!'), style: tsH(18, c: starColor(5))),

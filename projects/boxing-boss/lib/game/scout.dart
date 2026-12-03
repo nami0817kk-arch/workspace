@@ -4,6 +4,7 @@ import 'career.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'naming.dart';
+import 'names.dart';
 import 'gym.dart';
 import 'lang.dart';
 import 'legacy.dart';
@@ -96,7 +97,16 @@ class Candidate {
   Map<String, dynamic> toJson() => {
         'f': f.toJson(), 'p': place.index, 'w': wish.index, 'x': expires, 'i': interest, 'n': watched, 'wk': wishKnown ? 1 : 0, 'r': rival, 'fee': fee, if (bullied) 'b': 1, if (elite) 'el': 1, if (minBonus > 0) 'mb': minBonus,
       };
-  factory Candidate.fromJson(Map<String, dynamic> j) => Candidate(
+  factory Candidate.fromJson(Map<String, dynamic> j) {
+    final c = Candidate._fromJson(j);
+    if (c.place == Place.mentor) {
+      // 名伯楽の子は必ず★5（前の版の保存に残った見立てのずれ・伸びない子の印を消す）
+      c.f.x['sst0'] = 0.0;
+      c.f.x.remove('bst');
+    }
+    return c;
+  }
+  factory Candidate._fromJson(Map<String, dynamic> j) => Candidate(
         f: Fighter.fromJson((j['f'] as Map).cast<String, dynamic>()),
         place: Place.values[((j['p'] as int?) ?? 0).clamp(0, Place.values.length - 1)],
         wish: Wish.values[((j['w'] as int?) ?? 0).clamp(0, Wish.values.length - 1)],
@@ -144,6 +154,23 @@ const starRates = {
   Place.abroad: [5, 20, 35, 28, 12],
   Place.mentor: [0, 0, 0, 0, 100],
 };
+
+/// 行き先の画面に出す★の率（％、★1〜★5）。starRates で引いた後、今の力との兼ね合い・怪物級・転向の偏りで
+/// 本当の★は少し上にずれるので、表示は実際に出る★を測った値にする（2026-12-03、1行き先あたり1.2万〜2万人）。
+/// 作り方（_makeCandidate・Fighter.create・starTalent）を変えたら測り直す（quality_c_test の検査が落ちる）。
+const starShown = {
+  Place.school: [26, 28, 26, 14, 6],
+  Place.college: [12, 25, 32, 21, 10],
+  Place.forces: [20, 30, 31, 15, 4],
+  Place.crossover: [26, 24, 24, 16, 10],
+  Place.street: [39, 23, 18, 11, 9],
+  Place.stalled: [4, 19, 43, 27, 7],
+  Place.abroad: [4, 14, 31, 30, 21],
+  Place.mentor: [0, 0, 0, 0, 100],
+};
+
+/// 名伯楽の紹介で怪物級（天井が100を超える能力がある）が来る率（％、実測。表示に使う）
+const mentorMonsterPct = 10;
 
 /// ★の帯の才能（伸びしろの平均）
 double starTalent(int star, Rng r) => switch (star) {
@@ -274,11 +301,12 @@ extension ScoutWork on Game {
       prepCandidate(c);
     }
     for (final c in out) {
-      sc.met.insert(0, MetKid('${c.f.name.familyJa} ${c.f.name.givenJa}', '${c.f.name.givenEn} ${c.f.name.familyEn}', seenStar(c.f), c.place.index, week));
+      final (nj, ne) = metNames(c.f);
+      sc.met.insert(0, MetKid(nj, ne, seenStar(c.f), c.place.index, week));
     }
     if (sc.met.length > 200) sc.met.removeRange(200, sc.met.length);
     final paid = placeCost(p);
-    note('${p.ja}を見に行き、${out.length}人が目に留まった${paid > 0 ? '（${yen(paid)}）' : ''}', 'Watched the ${p.en}: ${out.length} caught your eye${paid > 0 ? ' (${yen(paid)})' : ''}', good: true);
+    note('${p.ja}を見に行き、${out.length}人が目に留まった${paid > 0 ? '（${yen(paid)}）' : ''}', 'Scouting trip (${p.en}): ${out.length} caught your eye${paid > 0 ? ' (${yen(paid)})' : ''}', good: true);
     return out;
   }
 
@@ -334,7 +362,19 @@ extension ScoutWork on Game {
       }
     }
     final talent = math.max(starTalent(star, r), level + 1.0);
-    final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
+    // 海外の合宿の子は、アジアか欧米の顔と、その土地の名前（ジムの中の苗字と重ならないように）
+    final region = p == Place.abroad ? (r.chance(0.5) ? 'as' : 'wd') : 'jp';
+    PersonName? foreign;
+    if (region != 'jp') {
+      final av = usedFamilies;
+      bool taken(PersonName n) => av.contains(Naming.famKeys(n).$1) || av.contains(Naming.famKeys(n).$2);
+      foreign = foreignName(r, region);
+      for (var i = 0; i < 40 && taken(foreign!); i++) {
+        foreign = foreignName(r, region);
+      }
+    }
+    final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent, avoid: usedFamilies, prefer: npcFamilies, recruit: true, name: foreign);
+    if (foreign != null) f.x['fr'] = 1;
     if (star == 5 && r.chance(0.1)) monsterCeil(f, r); // ★5の1割は怪物級：得意な能力の天井が100を超える
     switch (p) {
       case Place.street:
@@ -360,7 +400,7 @@ extension ScoutWork on Game {
         break;
     }
     if (p == Place.college) f.potSeen = 0.3;
-    assignFace(f, region: p == Place.abroad ? (r.chance(0.5) ? 'as' : 'wd') : 'jp');
+    assignFace(f, region: region);
     // 有望な子ほど宿敵も狙う
     final rv = f.potential > 14.5 && r.chance(0.55) ? (p == Place.abroad ? r.range(1, 2) : 0) : -1;
     return Candidate(
@@ -444,6 +484,24 @@ extension ScoutWork on Game {
     return ((score - 70) / 25).clamp(0.0, 1.0);
   }
 
+  /// 口説きの見通し：今の台詞・条件で口説き続けたとき、k回目までに入門している見込み（cum[k-1]、8回まで）。
+  /// 断られても台詞の分だけ気持ちが溜まる（断られると6下がる）ので、次の1回より先はずっと上がる。
+  /// 望みが分からないうちは、台詞の刺さり方を並み（8）として出す
+  List<double> persuadeOutlook(Candidate c, Line line, Terms t) {
+    if (c.elite && t.bonus < c.minBonus) return List.filled(8, 0.0);
+    final hit = c.wishKnown ? _hitOf(c, line) : 8.0;
+    final base = _baseScore(c, t);
+    var interest = c.interest, miss = 1.0;
+    final cum = <double>[];
+    for (var k = 0; k < 8; k++) {
+      interest = (interest + hit).clamp(0, 100).toDouble();
+      miss *= 1 - ((interest + base - 70) / 25).clamp(0.0, 1.0);
+      cum.add(1 - miss);
+      interest = math.max(0, interest - 6);
+    }
+    return cum;
+  }
+
   /// 見込みが低い理由と、上げるための一言（日本語・英語の対）
   List<List<String>> persuadeHints(Candidate c, Line? line, Terms t) => [
         if (!c.wishKnown) ['望みがまだ分からない。通うと分かり、合う台詞で大きく上がる', 'You don\'t know what he wants. Visit first — the right line helps a lot'],
@@ -488,7 +546,7 @@ extension ScoutWork on Game {
     final f = c.f;
     gym.money -= termsCost(c, t);
     sc.candidates.remove(c);
-    for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == '${f.name.givenEn} ${f.name.familyEn}')) {
+    for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == metNames(f).$2)) {
       m.signed = true;
     }
     giveReason(f, rng, place: c.place);
@@ -537,16 +595,20 @@ extension ScoutWork on Game {
     final c = _makeCandidate(Place.mentor);
     final mc = Candidate(f: c.f, place: Place.mentor, wish: c.wish, expires: week + 100000, interest: 100, wishKnown: true, minBonus: mentorBonus);
     // 才能の引き方は能力ごとにばらつくので、★5の線に届かなければ天井を揃えて持ち上げる（必ず★5と約束している）
-    final short = 15.9 - mc.f.potential;
-    if (short > 0) {
-      for (final k in mc.f.ceil.keys.toList()) {
-        mc.f.ceil[k] = mc.f.ceil[k]! + short;
+    // 天井は20（画面で100）まで。100を超えるのは怪物級の素質（monsterCeil）だけにする
+    for (var i = 0; i < 10 && mc.f.potential < 15.9; i++) {
+      final open = [for (final k in mc.f.ceil.keys) if (mc.f.ceil[k]! < 20) k];
+      if (open.isEmpty) break;
+      final add = (15.9 - mc.f.potential) * mc.f.ceil.length / open.length;
+      for (final k in open) {
+        mc.f.ceil[k] = math.min(20.0, mc.f.ceil[k]! + add);
       }
     }
     mc.f.potSeen = 0.8; // 名伯楽の見立てなので、伸びしろはよく分かっている
     prepCandidate(mc);
     sc.candidates.add(mc);
-    sc.met.insert(0, MetKid('${mc.f.name.familyJa} ${mc.f.name.givenJa}', '${mc.f.name.givenEn} ${mc.f.name.familyEn}', mc.f.stars, mc.place.index, week));
+    final (nj, ne) = metNames(mc.f);
+    sc.met.insert(0, MetKid(nj, ne, seenStar(mc.f), mc.place.index, week));
     note('名伯楽から紹介状が届いた。「${mc.f.fullName}を、お前のところに預けたい」', 'A letter from a master trainer: "I want you to take ${mc.f.fullName}."', good: true);
     return mc;
   }
@@ -721,6 +783,15 @@ extension ScoutWork on Game {
 
 /// 海外から来た選手は最初の1年、信頼が上がりにくい
 double trustRate(Game g, Fighter f) => g.scoutState.foreign.contains(f.id) && f.wins + f.losses < 6 ? 0.6 : 1.0;
+
+/// 図鑑に残す名前（日本語・英語）。外国から来た子は「名・姓」
+(String, String) metNames(Fighter f) {
+  final n = f.name;
+  if (f.x['fr'] == 1) {
+    return n.givenJa.isEmpty ? (n.familyJa, n.familyEn) : ('${n.givenJa}・${n.familyJa}', '${n.givenEn} ${n.familyEn}');
+  }
+  return ('${n.familyJa} ${n.givenJa}', '${n.givenEn} ${n.familyEn}');
+}
 
 /// 見えている伸びしろ（候補の一覧用）
 String candidateLine(Candidate c) {

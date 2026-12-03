@@ -42,6 +42,9 @@ enum PurchaseOutcome {
   /// 家族の承認待ち（Ask to Buy）。承認されたら改めて届き、そのとき `onDelivered` が呼ばれる。
   pending,
 
+  /// 決済は通ったが、受け取り（端末への保存）に失敗した。完了通知を返していないので、次に開いたときに届き直す。
+  notSaved,
+
   /// ストアに繋がらない、商品が見つからない。
   unavailable,
 
@@ -59,8 +62,12 @@ abstract class PurchaseService {
   /// 消耗型は復元できないので、取りこぼすと払った額がそのまま消える。
   ///
   /// どちらも `Future` を返す。**受け取り（保存）が終わるまで完了通知を返さない**ため。
+  /// 保存に失敗したら例外を投げる（完了通知を返さず、次の起動で届き直す）。
+  ///
+  /// [onDelivered] には取引の番号（purchaseID）も渡す。同じ取引が二度届いても二重に付与しないよう、
+  /// 受け取る側が付与済みの番号を覚えて弾く。新しく付与したら true、付与済みで弾いたら false を返す。
   Future<void> initialize({
-    required Future<void> Function(Product product) onDelivered,
+    required Future<bool> Function(Product product, {String? purchaseId}) onDelivered,
     required Future<void> Function(Product product) onRevoked,
   });
 
@@ -79,7 +86,7 @@ abstract class PurchaseService {
 class NoPurchaseService implements PurchaseService {
   @override
   Future<void> initialize({
-    required Future<void> Function(Product product) onDelivered,
+    required Future<bool> Function(Product product, {String? purchaseId}) onDelivered,
     required Future<void> Function(Product product) onRevoked,
   }) async {}
 
@@ -102,7 +109,7 @@ class StorePurchaseService implements PurchaseService {
 
   final InAppPurchase _iap;
 
-  Future<void> Function(Product product)? _onDelivered;
+  Future<bool> Function(Product product, {String? purchaseId})? _onDelivered;
   Future<void> Function(Product product)? _onRevoked;
 
   /// 返金・取り消し済みの取引か。StoreKit 2 のプラグインは取り消された取引も「購入」として流してくる。
@@ -126,12 +133,16 @@ class StorePurchaseService implements PurchaseService {
   /// いま待っている商品ID。待っていないものを取り違えないため。
   String? _pendingId;
 
+  /// 買い物の結果を待っているか（検査用）
+  @visibleForTesting
+  bool get waiting => _pending != null || _pendingId != null;
+
   final Map<String, ProductDetails> _products = {};
   bool _queried = false;
 
   @override
   Future<void> initialize({
-    required Future<void> Function(Product product) onDelivered,
+    required Future<bool> Function(Product product, {String? purchaseId}) onDelivered,
     required Future<void> Function(Product product) onRevoked,
   }) async {
     // 渡し先を先に持つ。起動時に残っていた購入は、購読した直後に流れてくる
@@ -165,11 +176,12 @@ class StorePurchaseService implements PurchaseService {
         continue;
       }
 
-      // 渡すほうは、待っているかどうかを見ない。保存が終わるまで完了通知は返さない
-      var received = true;
+      // 渡すほうは、待っているかどうかを見ない。保存が終わるまで完了通知は返さない。
+      // 同じ取引が二度届いたら、受け取る側が purchaseID で弾く（fresh が false）
+      var received = true, fresh = true;
       if (delivered) {
         try {
-          await _onDelivered?.call(product);
+          fresh = await _onDelivered?.call(product, purchaseId: purchase.purchaseID) ?? true;
         } catch (_) {
           received = false;
         }
@@ -181,7 +193,12 @@ class StorePurchaseService implements PurchaseService {
             break;
           case PurchaseStatus.purchased:
           case PurchaseStatus.restored:
-            _complete(PurchaseOutcome.purchased);
+            // 保存できなかったら「届いた」とは言わない。付与済みの取引の届き直しは、待っている買い物の結果にしない
+            if (!received) {
+              _complete(PurchaseOutcome.notSaved);
+            } else if (fresh) {
+              _complete(PurchaseOutcome.purchased);
+            }
           case PurchaseStatus.canceled:
             _complete(PurchaseOutcome.canceled);
           case PurchaseStatus.error:
@@ -220,7 +237,8 @@ class StorePurchaseService implements PurchaseService {
       for (final p in response.productDetails) {
         _products[p.id] = p;
       }
-      _queried = true;
+      // 繋がらずに取れなかったときは、次に聞かれたら取り直す（起動時にオフラインでも、後で値段が出る）
+      _queried = response.error == null && response.productDetails.isNotEmpty;
     }
     return _products[product.id];
   }
@@ -249,8 +267,15 @@ class StorePurchaseService implements PurchaseService {
         _pendingId = null;
         return PurchaseOutcome.failed;
       }
-      // ストアの画面から戻ってこない場合に永久に待たない
-      return await completer.future.timeout(const Duration(minutes: 5), onTimeout: () => PurchaseOutcome.canceled);
+      // ストアの画面から戻ってこない場合に永久に待たない。待ち切ったら受け皿を片付ける
+      // （後から届いた分は onDelivered で受け取るので、取りこぼさない）
+      return await completer.future.timeout(const Duration(minutes: 5), onTimeout: () {
+        if (identical(_pending, completer)) {
+          _pending = null;
+          _pendingId = null;
+        }
+        return PurchaseOutcome.canceled;
+      });
     } catch (_) {
       _pending = null;
       _pendingId = null;

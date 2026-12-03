@@ -16,10 +16,11 @@ import 'spirit.dart';
 /// ⑤イ 本人の周り（口説く相手）
 enum Side {
   none('', ''),
-  parents('親', 'Parents'),
-  coach('監督', 'Coach'),
-  gymBoss('今のジムの会長', 'His current gym boss'),
-  boss('上司', 'His boss');
+  // 英語は文の中に「his ○○」「The ○○」の形で入れるので、小文字の名詞だけにする
+  parents('親', 'parents'),
+  coach('監督', 'coach'),
+  gymBoss('今のジムの会長', 'gym boss'),
+  boss('上司', 'boss');
 
   const Side(this.ja, this.en);
   final String ja, en;
@@ -62,16 +63,22 @@ List<SideLine> sideLines(Side s) => switch (s) {
 /// 戦う理由に刺さる台詞（理由が分かると4つ目に出る）
 const reasonLines = {
   Reason.family: Line('稼げるボクサーにしてやる。家族を楽にさせろ', 'I will make you a fighter who earns. Look after your family', null),
-  Reason.prove: Line('バカにした奴らを、リングで黙らせよう', 'Let us shut them all up in the ring', null),
-  Reason.father: Line('親父さんの夢、ここで一緒にかなえよう', 'Let us make your father\'s dream come true here', null),
+  Reason.prove: Line('バカにした奴らを、リングで黙らせよう', 'Let\'s shut them all up in the ring', null),
+  Reason.father: Line('親父さんの夢、ここで一緒にかなえよう', 'Let\'s make your father\'s dream come true here', null),
   Reason.strength: Line('うちには強い奴が集まる。毎日強い相手とやれる', 'Strong fighters come here. You will spar the best every day', null),
-  Reason.fame: Line('テレビに出られる試合を組む。名前を売ろう', 'I will get you on TV. Let us make your name', null),
+  Reason.fame: Line('テレビに出られる試合を組む。名前を売ろう', 'I will get you on TV. Let\'s make your name', null),
   Reason.home: Line('ここを居場所にすればいい。いつでも来い', 'Make this place your home. Come any time', null),
   Reason.expect: Line('期待は俺が一緒に背負う', 'I will carry the expectations with you', null),
 };
 
 /// 見た目の印象（見る目で当たり外れ）
 const impressionsJa = ['真面目そう', '生意気そう', 'おとなしそう', '明るい'], impressionsEn = ['Serious', 'Cocky', 'Quiet', 'Cheerful'];
+
+/// 候補に見せる★（見立て。通うほど本当に近づく）。めくる演出・候補カード・図鑑はすべてこれで出す
+int seenStarOf(Fighter f, {int watched = 0}) {
+  final off = ((f.x['sst0'] as num?) ?? 0).toDouble() * math.max(0, 1 - watched * 0.3);
+  return (f.stars + off.round()).clamp(1, 5);
+}
 
 extension ScoutPlus on Game {
   /// 一番腕のいいトレーナーの見る目（いなければ4）
@@ -103,16 +110,15 @@ extension ScoutPlus on Game {
     f.x['imp'] = rng.chance(0.45 + scoutEye * 0.025) ? truth : rng.range(0, 3);
     // 化ける子（1割、★2〜3に見える）と、伸びない子（★4〜5の1割強）
     if (f.stars <= 3 && f.stars >= 2 && rng.chance(0.1)) f.x['blm'] = rng.between(1.8, 3.0);
-    if (f.stars >= 4 && rng.chance(0.12)) f.x['bst'] = rng.between(1.5, 2.5);
+    // 名伯楽の紹介（有料・必ず★5と約束）は、伸びない子にせず、見立ても外さない（カード・図鑑・演出すべて★5）
+    final mentor = c.place == Place.mentor;
+    if (!mentor && f.stars >= 4 && rng.chance(0.12)) f.x['bst'] = rng.between(1.5, 2.5);
     // 見立ての★：見る目が低いほど外れる（通うと縮む）
-    f.x['sst0'] = (rng.gauss() * (1.4 - scoutEye * 0.05)).clamp(-2.0, 2.0);
+    f.x['sst0'] = mentor ? 0.0 : (rng.gauss() * (1.4 - scoutEye * 0.05)).clamp(-2.0, 2.0);
   }
 
   /// 候補に見せる★（見立て。通うほど本当に近づく）
-  int seenStar(Fighter f, {int watched = 0}) {
-    final off = ((f.x['sst0'] as num?) ?? 0).toDouble() * math.max(0, 1 - watched * 0.3);
-    return (f.stars + off.round()).clamp(1, 5);
-  }
+  int seenStar(Fighter f, {int watched = 0}) => seenStarOf(f, watched: watched);
 
   Side sideOf(Candidate c) => Side.values[((c.f.x['sd'] as num?) ?? 0).toInt()];
   int supportOf(Candidate c) => ((c.f.x['sup'] as num?) ?? 100).toInt();
@@ -149,7 +155,7 @@ extension ScoutPlus on Game {
     if (l.promise.isEmpty && l.ja.contains('実績')) d += gym.reputation / 5 - 4;
     c.f.x['sup'] = (supportOf(c) + d).round().clamp(0, 100);
     if (l.promise.isNotEmpty && l.promise != 'fee') c.f.x['pb0'] = {...(((c.f.x['pb0'] as List?) ?? []).cast<String>()), l.promise}.toList();
-    note(d >= 15 ? '${s.ja}の表情がやわらいだ' : d >= 5 ? '${s.ja}は「考えておきます」と言った' : '${s.ja}は首を横に振った', d >= 15 ? 'The ${s.en.toLowerCase()} warmed to you' : d >= 5 ? 'The ${s.en.toLowerCase()} said they would think about it' : 'The ${s.en.toLowerCase()} shook their head',
+    note(d >= 15 ? '${s.ja}の表情がやわらいだ' : d >= 5 ? '${s.ja}は「考えておきます」と言った' : '${s.ja}は首を横に振った', d >= 15 ? 'His ${s.en} warmed to you' : d >= 5 ? 'His ${s.en} said they would think about it' : 'His ${s.en} shook their head',
         good: d >= 15, bad: d < 5);
     return true;
   }
@@ -184,7 +190,7 @@ extension ScoutPlus on Game {
     if (fails > 0) f.trust = math.min(100, f.trust + 8);
     f.x['st0'] = seenStar(f, watched: c.watched);
     lifeLog(f, '出会い：${c.place.ja}で見つけ、${c.watched}回通い、「${line.ja}」で入門${fails > 0 ? '（$fails回断られても通い続けた）' : ''}${t.bonus > 0 ? '。契約金${yen(t.bonus)}' : ''}',
-        'How we met: found at the ${c.place.en}, visited ${c.watched} times, signed on "${line.en}"${fails > 0 ? ' (kept coming after $fails no\'s)' : ''}${t.bonus > 0 ? '. Bonus ${yen(t.bonus)}' : ''}',
+        'How we met: found via ${c.place.en}, ${c.watched} visit${c.watched == 1 ? '' : 's'}, signed on "${line.en}"${fails > 0 ? ' (kept coming after $fails no\'s)' : ''}${t.bonus > 0 ? '. Bonus ${yen(t.bonus)}' : ''}',
         key: 'meet', atWeek: week - 1);
   }
 

@@ -18,6 +18,11 @@ class Tickets extends ChangeNotifier {
 
   static const key = 'scout_tickets';
 
+  /// 付与済みの取引の番号（purchaseID）。同じ取引が二度届いても二重に付与しない
+  static const grantedKey = 'scout_ticket_granted';
+  static const _grantedMax = 300;
+  final List<String> _granted = [];
+
   final PurchaseService _purchases;
 
   /// 残り枚数
@@ -35,27 +40,72 @@ class Tickets extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       count = prefs.getInt(key) ?? 0;
+      _granted
+        ..clear()
+        ..addAll(prefs.getStringList(grantedKey) ?? const []);
     } catch (_) {}
     // 受け取るのはここ1か所（_grant）。起動時に残っていた購入もここへ流れてくる
     await _purchases.initialize(onDelivered: _grant, onRevoked: _revoke);
-    storeAvailable = await _purchases.isAvailable();
-    if (storeAvailable) {
-      for (final p in Product.values) {
-        final price = await _purchases.priceOf(p);
-        if (price != null) prices[p] = price;
-      }
-    }
+    await _loadStore();
     initialized = true;
+    notifyListeners();
+  }
+
+  bool _loading = false;
+
+  Future<void> _loadStore() async {
+    if (_loading) return;
+    _loading = true;
+    try {
+      if (!storeAvailable) storeAvailable = await _purchases.isAvailable();
+      if (storeAvailable) {
+        for (final p in Product.values) {
+          if (prices[p] != null) continue;
+          final price = await _purchases.priceOf(p);
+          if (price != null) prices[p] = price;
+        }
+      }
+    } finally {
+      _loading = false;
+    }
+  }
+
+  /// 買う画面を開いたとき：起動時に繋がらず値段が取れていなければ、取り直す
+  Future<void> refreshStore() async {
+    if (storeAvailable && prices.length == Product.values.length) return;
+    await _loadStore();
     notifyListeners();
   }
 
   /// 買う。**増やすのは [_grant] のほう**なので、ここでは結果を返すだけ
   Future<PurchaseOutcome> buy(Product p) => _purchases.buy(p);
 
-  /// 届いたものを受け取る。保存が終わってから戻る（終わる前に完了通知を返さないため）
-  Future<void> _grant(Product p) async {
+  /// 届いたものを受け取る。保存が終わってから戻る（終わる前に完了通知を返さないため）。
+  /// 付与済みの取引なら何もせず false。保存に失敗したら数を戻して投げる（完了通知を返さず、次の起動で届き直す）
+  Future<bool> _grant(Product p, {String? purchaseId}) async {
+    if (purchaseId != null && _granted.contains(purchaseId)) return false;
+    final before = count;
     count += p.tickets;
-    await _store();
+    if (purchaseId != null) _granted.add(purchaseId);
+    if (_granted.length > _grantedMax) _granted.removeRange(0, _granted.length - _grantedMax);
+    try {
+      await _store();
+    } catch (_) {
+      count = before;
+      if (purchaseId != null) _granted.remove(purchaseId);
+      rethrow;
+    }
+    notifyListeners();
+    return true;
+  }
+
+  /// 新しく始め直すときなどに、使ったのに受け取れなかったぶんを戻す
+  Future<void> refund(int n) async {
+    if (n <= 0) return;
+    count += n;
+    try {
+      await _store();
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -75,9 +125,11 @@ class Tickets extends ChangeNotifier {
     return true;
   }
 
+  /// 枚数を先に書く（番号だけ残って枚数が無い＝払ったのに無い、を避ける。逆なら届き直しで弾けないだけ）
   Future<void> _store() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(key, count);
+    if (!await prefs.setInt(key, count)) throw StateError('scout_tickets not saved');
+    await prefs.setStringList(grantedKey, _granted);
   }
 
   @override

@@ -423,7 +423,10 @@ class Fighter {
   /// 日曜の休みと夜の眠りで、週の終わりに抜ける疲れ
   static const weeklyRecovery = 28;
 
-  String get fullName => Lang.ja ? '${name.familyJa} ${name.givenJa}' : '${name.givenEn} ${name.familyEn}';
+  String get fullName => x['fr'] == 1
+      // 外国から来た選手（海外の合宿）は「名・姓」の順。名前が1つだけの人もいる
+      ? (name.givenJa.isEmpty ? (Lang.ja ? name.familyJa : name.familyEn) : Lang.ja ? '${name.givenJa}・${name.familyJa}' : '${name.givenEn} ${name.familyEn}')
+      : Lang.ja ? '${name.familyJa} ${name.givenJa}' : '${name.givenEn} ${name.familyEn}';
   String get shortName => Lang.ja ? name.familyJa : name.familyEn;
   String get injury => tr(injuryJa, injuryEn);
   bool get injured => injuryWeeks > 0;
@@ -644,7 +647,7 @@ class Fighter {
   }
 
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
-  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}, bool recruit = false}) {
+  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}, bool recruit = false, PersonName? name}) {
     final a = age ?? r.range(17, 24);
     // ジムに来る子は、★が高いほど始めから強い（★5は★1より総合で10ほど上）
     if (recruit) level += ((talent - 11.5) * 0.45).clamp(0.0, 2.5);
@@ -678,7 +681,7 @@ class Fighter {
       growth: g,
       motivation: r.between(50, 75),
       parts: {for (final p in Part.values) p: r.between(0, 5)},
-      name: PersonName.random(r, avoid: avoid, prefer: prefer),
+      name: name ?? PersonName.random(r, avoid: avoid, prefer: prefer),
       age: a,
       ageWeeks: r.range(0, 51),
       walkKg: double.parse(walk.toStringAsFixed(1)),

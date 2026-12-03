@@ -36,7 +36,8 @@ class MentorBox extends StatelessWidget {
               ]),
               const SizedBox(height: 4),
               Text(Place.mentor.desc, style: ts(11, c: C.sub, h: 1.45)),
-              Text(tr('★5 100%（まれに怪物級）・契約金 ${yen(ScoutWork.mentorBonus)}（ゲーム内のお金）', '5★ 100% (rarely a monster) · Bonus ${yen(ScoutWork.mentorBonus)} (in-game cash)'),
+              // 確率は数字で出す（Apple 3.1.1）。怪物級の率は実測（mentorMonsterPct）
+              Text(tr('★5 100%（うち怪物級 約$mentorMonsterPct%）・契約金 ${yen(ScoutWork.mentorBonus)}（ゲーム内のお金）', '5★ 100% (about $mentorMonsterPct% are monsters) · Bonus ${yen(ScoutWork.mentorBonus)} (in-game cash)'),
                   style: ts(10, w: FontWeight.w700, c: C.gold)),
               if (block != null && t.count > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text(block, style: ts(11, w: FontWeight.w700, c: C.warn))),
               const SizedBox(height: 8),
@@ -85,6 +86,13 @@ class _TicketShopState extends State<TicketShop> {
   bool busy = false;
   String? message;
 
+  @override
+  void initState() {
+    super.initState();
+    // 起動時にオフラインで値段が取れていなければ、開いたときに取り直す
+    widget.ctl.tickets.refreshStore();
+  }
+
   Future<void> _buy(Product p) async {
     setState(() {
       busy = true;
@@ -98,6 +106,7 @@ class _TicketShopState extends State<TicketShop> {
         PurchaseOutcome.purchased => tr('${p.tickets}枚 届いた', '${_tk(p.tickets)} added'),
         PurchaseOutcome.canceled => null,
         PurchaseOutcome.pending => tr('承認を待っている。承認されたら、ここに届く', 'Waiting for approval. The tickets arrive once it is approved'),
+        PurchaseOutcome.notSaved => tr('支払いは済んだが、端末に保存できなかった。次にアプリを開いたときに届く', 'Payment went through but could not be saved on this device. The tickets will arrive next time you open the app'),
         PurchaseOutcome.unavailable || PurchaseOutcome.failed => tr('ストアにつながらなかった。時間をおいて、もう一度', 'Could not reach the store. Please try again later'),
       };
     });

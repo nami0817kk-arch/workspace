@@ -226,7 +226,8 @@ class Game {
   /// 顔の絵を選ぶ（年ごろの合う絵から、今いる選手と入門希望で使っていない物を優先）
   void assignFace(Fighter f, {String region = 'jp'}) {
     final band = f.age <= 22 ? 'y' : f.age <= 27 ? 'm' : 'v';
-    final used = {...fighters.map((x) => x.face), ...prospects.map((p) => p.fighter.face)};
+    // 所属・入門希望・スカウトの候補（同じ回に見つけた子どうしも）で顔が重ならないように
+    final used = {...fighters.map((x) => x.face), ...prospects.map((p) => p.fighter.face), ...scoutState.candidates.map((c) => c.f.face)};
     List<int> pool(bool sameBand, bool unused) => [
           for (var i = 0; i < faceArts.length; i++)
             if (faceArts[i].region == region && (!sameBand || faceArts[i].band == band) && (!unused || !used.contains(i))) i
