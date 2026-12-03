@@ -423,7 +423,7 @@ class Bout {
     }
   }
 
-  String _n(int s) => c[s].f.shortName;
+  String _n(int s) => c[0].f.name.familyJa == c[1].f.name.familyJa ? c[s].f.fullName : c[s].f.shortName;
 
   /// 作戦を形と状態で決める（相手はいつも。自分は結果だけのとき）
   void _plan(int s) {

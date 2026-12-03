@@ -260,9 +260,11 @@ class Game {
     final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim(), legacy: LegacyState(bossAge: startAge(bg), guide: 0));
     if (mode == StartMode.inherit) {
       // 恩師が残した3人：期待の若手・まじめな中堅・場数のある古参
-      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5)..license = License.c;
-      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5)..license = License.c;
-      final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5)
+      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5, avoid: g.usedFamilies)..license = License.c;
+      g.fighters.add(hope);
+      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5, avoid: g.usedFamilies)..license = License.c;
+      g.fighters.add(mid);
+      final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5, avoid: g.usedFamilies)
         ..wins = 5
         ..losses = 3
         ..kos = 2
@@ -272,6 +274,7 @@ class Game {
         ..potSeen = 0.7
         ..pts = 7.5
         ..lastFight = -6;
+      g.fighters.add(vet);
       // 古参は付き合いが長いので、性格も伸びる時期も分かっている
       vet.traitsKnown.addAll(vet.traits);
       vet.growthSeen = true;
@@ -279,7 +282,6 @@ class Game {
         g.assignFace(f);
         giveReason(f, g.rng);
         g.lifeJoin(f, '先代の会長の頃から', "from the old boss's day");
-        g.fighters.add(f);
       }
       trainers.first.fighters.addAll([hope.id, mid.id, vet.id]);
       g.assignMentors();
@@ -289,12 +291,22 @@ class Game {
     }
     g.era(mode == StartMode.inherit ? '${g.bossName}が${gym.nameJa}を継いだ' : '${g.bossName}が${gym.nameJa}を開いた', mode == StartMode.inherit ? '${g.bossName} took over ${gym.nameEn}' : '${g.bossName} opened ${gym.nameEn}');
     // 最初の週に入門希望が1人来ている
-    final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13);
+    final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13, avoid: g.usedFamilies);
     g.assignFace(kid);
     g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰りの高校生', 'A local high-schooler'));
     g.x['bd'] = 1; // 体格は新しい決め方（2026-12-02）
     return g;
   }
+
+  /// ジムの中（選手・トレーナー・入門希望・スカウトの候補）で使っている苗字。新しく作る人はこれを避ける
+  Set<String> get usedFamilies => {
+        for (final n in [
+          for (final f in fighters) f.name,
+          for (final t in gym.trainers) t.name,
+          for (final p in prospects) p.fighter.name,
+          for (final c in scoutState.candidates) c.f.name,
+        ]) ...[n.familyJa, n.familyEn],
+      };
 
   /// 先輩を決める：同じジムで、場数が多く年上の選手（いなければなし）
   void assignMentors() {
@@ -863,7 +875,7 @@ class Game {
       final fr = sis != null ? ['元選手の${sis[0]}のジムからの紹介', 'Sent over by ${sis.length > 1 ? sis[1] : sis[0]}\'s gym', 16, 22] : rng.pick(froms);
       final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
-      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent);
+      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent, avoid: usedFamilies);
       assignFace(p);
       prospects.add(Prospect(p, week + 2, fr[0] as String, fr[1] as String));
       add('入門希望が来た：${p.fullName}（${p.age}歳）', 'New walk-in: ${p.fullName} (${p.age})', good: true);
