@@ -646,8 +646,9 @@ extension Career on Game {
   Bout makeBout(Offer o, {bool coachAbsent = false}) {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
+    o.ox['mw'] ??= _missesWeight(f) ? 1 : 0; // 計量の結果は1度だけ決める（画面に入り直しても変わらない）
     final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008 + staffSkill(Staff.cut) * 0.004,
-        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: _missesWeight(f), away: o.away,
+        waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: o.ox['mw'] == 1, away: o.away,
         eye: eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
     // 王者の防衛戦：王者の貫禄（防衛を重ねるほど）と、国内なら判定が少し王者寄り
@@ -698,7 +699,13 @@ extension Career on Game {
     };
     // ③A 上位・王者の陣営はこちらの直近の戦い方を研究してくる（人気が高いほど）
     final strongCamp = o.title != null || o.opp.rating >= f.overall;
-    if (strongCamp) b.studyUs([for (final w in ((f.x['lw'] as List?) ?? [])) (w as num).toInt()], 0.25 + f.fans / 200);
+    // 研究してきたかは1度だけ決める（画面に入り直しても変わらない）
+    final lastWays = [for (final w in ((f.x['lw'] as List?) ?? [])) (w as num).toInt()];
+    final su = o.ox['su'] as num?;
+    if (su == null) {
+      o.ox['su'] = strongCamp && rng.chance(0.25 + f.fans / 200) ? 1 : 0;
+    }
+    if (o.ox['su'] == 1) b.studyUs(lastWays, 1);
     final t = trainerOf(f);
     b.strictCoach = t?.temper == Temper.strict;
     b.coachCare = (t?.a('care') ?? 6).round();
@@ -733,9 +740,9 @@ extension Career on Game {
     b.c[0].drive += destinedDrive(f, o); // 宿命のライバル
     if (o.ox['opv'] == 1 && (f.has(Trait.aggressive) || f.hasRing(RingTrait.hotHead))) b.c[0].drive += 0.01;
     if (o.ox['ow'] == 1 && b.c[0].quirks.isNotEmpty) b.c[0].seen.add(b.c[0].quirks.first); // 公開練習で癖を読まれる
-    if (o.hype >= 50 || o.tv || o.show != 0) b.crowd = 2;
     b.hype = o.hype;
-    b.crowd = o.title != null || o.event != 0 || f.fans >= 40 ? 2 : f.fans < 10 && !o.away ? 0 : 1;
+    b.seed = o.opp.seed + o.week * 131; // 見立ての揺れを試合ごとに変える
+    b.crowd = o.title != null || o.event != 0 || f.fans >= 40 || o.hype >= 50 || o.tv || o.show != 0 ? 2 : f.fans < 10 && !o.away ? 0 : 1; // 前評判・テレビ・興行も満員に
     b.c[0].rebound = math.max(0, cutKg(f)) * 0.8 + staffSkill(Staff.nut) / 50;
     b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
     if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['spf'] as num?) ?? 0) / 4);
