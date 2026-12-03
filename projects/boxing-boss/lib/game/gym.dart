@@ -115,7 +115,7 @@ class Trainer {
   }
 
   /// 候補を作る（得意・人柄・教えられる技はくじ）
-  static Trainer random(Rng r, int id, {int? skill}) {
+  static Trainer random(Rng r, int id, {int? skill, Set<String> avoid = const {}}) {
     final sk = skill ?? r.range(6, 16);
     final techs = <Tech>{};
     for (var i = 0, n = r.range(0, 2); i < n; i++) {
@@ -124,7 +124,7 @@ class Trainer {
     final spec = Spec.values[r.range(0, Spec.values.length - 1)];
     final ab = deriveAbilities(sk.toDouble(), spec, r);
     final total = ab.values.fold<double>(0, (s, v) => s + v);
-    return Trainer(id: id, name: PersonName.random(r), age: r.range(35, 68), focus: StatGroup.values[r.range(0, 3)], skill: sk, salary: (18000 + total / 5 * 3500).round(),
+    return Trainer(id: id, name: PersonName.random(r, avoid: avoid), age: r.range(35, 68), focus: StatGroup.values[r.range(0, 3)], skill: sk, salary: (18000 + total / 5 * 3500).round(),
         spec: spec, temper: Temper.values[r.range(0, 1)], teaches: techs, ab: ab);
   }
 

@@ -1022,7 +1022,12 @@ extension Career on Game {
   /// 雇えるトレーナーの候補（4週ごとに入れ替わる）
   List<Trainer> trainerCandidates() {
     final r = Rng(seed * 7 + week ~/ 4);
-    return [for (var i = 0; i < 3; i++) Trainer.random(r, 100000 + week ~/ 4 * 10 + i)];
+    final avoid = usedFamilies, out = <Trainer>[];
+    for (var i = 0; i < 3; i++) {
+      out.add(Trainer.random(r, 100000 + week ~/ 4 * 10 + i, avoid: avoid));
+      avoid.addAll([out.last.name.familyJa, out.last.name.familyEn]);
+    }
+    return out;
   }
 
   bool hire(Trainer t) {
