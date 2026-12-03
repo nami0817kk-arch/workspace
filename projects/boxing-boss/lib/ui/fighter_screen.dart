@@ -777,7 +777,7 @@ class _Standing extends StatelessWidget {
         for (final r in ranks) Chip2(r, color: C.redDeep),
         if (next.isNotEmpty) Chip2(next),
         for (final h in f.honors) Chip2(tr(h.split('|').first, h.split('|').last), color: C.gold, fg: const Color(0xFF241A06)),
-        if (g.winsToRanking(f) != null && f.licensed) Chip2(tr('日本ランキングまであと約${g.winsToRanking(f)}勝', '~${g.winsToRanking(f)} wins to the national rankings'), color: C.surface2, fg: C.gold),
+        if (g.winsToRanking(f) != null && f.licensed) Chip2(tr('${g.rankTier(f).ja}ランキングまであと約${g.winsToRanking(f)}勝', '~${g.winsToRanking(f)} wins to the ${g.rankTier(f).en} rankings'), color: C.surface2, fg: C.gold),
         if (f.resting) Chip2(tr('休養中（あと${f.restWeeks}週）', 'Resting (${f.restWeeks} wk)'), color: C.surface2, fg: C.good),
       ]),
     );
