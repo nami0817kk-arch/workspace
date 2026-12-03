@@ -28,9 +28,9 @@ const double netStartCrew = 40;
 /// ネット型のサーバーを増やせる稼働率（これより空いているうちは、増やしても固定費がかかるだけなので止める）
 const double netAddUtil = .7;
 
-/// ネット型の利用者の伸び（1.1.0+44）: 口コミは市場が空いているほど広がり（月に最大18%＋解約で抜けた分を埋める）、
+/// ネット型の利用者の伸び（1.1.0+44）: 口コミは市場が空いているほど広がり（月に最大22%＋解約で抜けた分を埋める）、
 /// サーバーが足りずに入れない人がいると半分に鈍る。シェアが1割を超えるとランキングに載って月1%。解約で毎月抜ける
-const double netWom = .18, netRank = .01, netRankShare = .1, netRoomK = 1.3;
+const double netWom = .22, netRank = .01, netRankShare = .1, netRoomK = 1.3;
 
 extension GameUnits on Game {
   /// 店などの数で売上に上限をかけるか（試作との一致を見る extras を切った遊びでは使わない）
