@@ -211,6 +211,13 @@ enum License {
 
 const defaultMenu = [Train.mitt, Train.road, Train.bag, Train.spar, Train.weights, Train.rest];
 
+/// 総合の力の重み（能力ごと）
+const overallWeight = <Stat, double>{
+  Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.6, Stat.body: 0.7, Stat.power: 1.1, Stat.speed: 1.0,
+  Stat.guardFace: 1.0, Stat.guardBody: 0.7, Stat.slip: 0.9, Stat.foot: 0.9, Stat.stamina: 1.0, Stat.chin: 1.0, Stat.read: 1.0, Stat.heart: 0.8,
+  Stat.combo: 0.6, Stat.recovery: 0.6, Stat.strength: 0.6, Stat.ring: 0.6, Stat.focus: 0.6,
+};
+
 class Fighter {
   Fighter({
     required this.id,
@@ -449,17 +456,15 @@ class Fighter {
 
   /// 総合の力（重み付きの平均）
   double get overall {
-    const w = {
-      Stat.jab: 1.0, Stat.cross: 1.0, Stat.hook: 0.8, Stat.upper: 0.6, Stat.body: 0.7, Stat.power: 1.1, Stat.speed: 1.0,
-      Stat.guardFace: 1.0, Stat.guardBody: 0.7, Stat.slip: 0.9, Stat.foot: 0.9, Stat.stamina: 1.0, Stat.chin: 1.0, Stat.read: 1.0, Stat.heart: 0.8,
-      Stat.combo: 0.6, Stat.recovery: 0.6, Stat.strength: 0.6, Stat.ring: 0.6, Stat.focus: 0.6,
-    };
     var s = 0.0, n = 0.0;
-    w.forEach((k, v) { s += stats[k]! * v; n += v; });
+    overallWeight.forEach((k, v) { s += stats[k]! * v; n += v; });
     return s / n;
   }
 
   double get potential => ceil.values.reduce((a, b) => a + b) / ceil.length;
+
+  /// ★（伸びしろ）で練習の伸びる速さが変わる：★1 0.75倍ほど・★3 1.05倍・★5 1.3倍ほど（2026-12-03「★5なのに最初は弱い」）
+  double get talentGrowth => (0.86 + (potential - 11.3) * 0.075).clamp(0.65, 1.4);
 
   /// 怪物級の素質：天井が100（中身20）を超える能力がある
   bool get monster => ceil.values.any((v) => v > 20.0);
@@ -639,8 +644,10 @@ class Fighter {
   }
 
   /// 新しく作る（入門者・スカウトで見つけた選手）。level は今の力のだいたいの高さ、talent は伸びしろの高さ
-  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}}) {
+  static Fighter create(Rng r, int id, {int? age, double level = 5, double talent = 12, Set<String> avoid = const {}, Set<String> prefer = const {}, bool recruit = false}) {
     final a = age ?? r.range(17, 24);
+    // ジムに来る子は、★が高いほど始めから強い（★5は★1より総合で10ほど上）
+    if (recruit) level += ((talent - 11.5) * 0.45).clamp(0.0, 2.5);
     // 日本の選手は軽い階級が多い（普段の体重 50〜78kg、軽い側に寄せる）。まれに重い階級の大きな選手（80〜105kg）
     final walk = r.chance(0.03) ? 80 + 25 * r.next() : 50.5 + 28 * math.pow(r.next(), 1.7).toDouble();
     final st = <Stat, double>{}, ce = <Stat, double>{};

@@ -286,7 +286,7 @@ extension ScoutWork on Game {
   Candidate _makeElite() {
     final r = rng;
     final level = 10.0 + r.next() * 2.5;
-    final f = Fighter.create(r, nextId++, age: r.range(20, 24), level: level, talent: level + 1.5 + r.next() * 2.5, avoid: usedFamilies, prefer: npcFamilies);
+    final f = Fighter.create(r, nextId++, age: r.range(20, 24), level: level, talent: level + 1.5 + r.next() * 2.5, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
     f.potSeen = 0.6; // 実績があるので伸びしろはよく分かっている
     assignFace(f, region: 'jp');
     note('アマのトップ選手、${f.fullName}が大会に出ていた。プロ入りを考えているらしい', 'Elite amateur ${f.fullName} was there and is thinking of turning pro', good: true);
@@ -334,7 +334,7 @@ extension ScoutWork on Game {
       }
     }
     final talent = math.max(starTalent(star, r), level + 1.0);
-    final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent, avoid: usedFamilies, prefer: npcFamilies);
+    final f = Fighter.create(r, nextId++, age: age, level: level, talent: talent, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
     if (star == 5 && r.chance(0.1)) monsterCeil(f, r); // ★5の1割は怪物級：得意な能力の天井が100を超える
     switch (p) {
       case Place.street:
@@ -619,7 +619,7 @@ extension ScoutWork on Game {
   void _bulliedWalkIn(void Function(String, String, {bool good, bool bad}) add) {
     if (week - sc.lastBullied < 104 || !rng.chance(0.012)) return;
     sc.lastBullied = week;
-    final f = Fighter.create(rng, nextId++, age: rng.range(16, 18), level: 2.2, talent: 15.5 + rng.next() * 1.8, avoid: usedFamilies, prefer: npcFamilies);
+    final f = Fighter.create(rng, nextId++, age: rng.range(16, 18), level: 2.2, talent: 15.5 + rng.next() * 1.8, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
     f.ceil[Stat.heart] = math.min(math.max(20.0, f.ceil[Stat.heart]!), f.ceil[Stat.heart]! + 3);
     f.traits
       ..clear()
