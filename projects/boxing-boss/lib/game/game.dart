@@ -261,11 +261,11 @@ class Game {
     final g = Game(seed: seed, rng: r, gym: gym, fighters: [], mode: mode, bg: bg, boss: boss.trim(), legacy: LegacyState(bossAge: startAge(bg), guide: 0));
     if (mode == StartMode.inherit) {
       // 恩師が残した3人：期待の若手・まじめな中堅・場数のある古参
-      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5, avoid: g.usedFamilies)..license = License.c;
+      final hope = Fighter.create(r, g.nextId++, age: 19, level: 5, talent: 15.5, avoid: g.usedFamilies, recruit: true)..license = License.c;
       g.fighters.add(hope);
-      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5, avoid: g.usedFamilies)..license = License.c;
+      final mid = Fighter.create(r, g.nextId++, age: 22, level: 6, talent: 11.5, avoid: g.usedFamilies, recruit: true)..license = License.c;
       g.fighters.add(mid);
-      final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5, avoid: g.usedFamilies)
+      final vet = Fighter.create(r, g.nextId++, age: 27, level: 9, talent: 10.5, avoid: g.usedFamilies, recruit: true)
         ..wins = 5
         ..losses = 3
         ..kos = 2
@@ -292,7 +292,7 @@ class Game {
     }
     g.era(mode == StartMode.inherit ? '${g.bossName}が${gym.nameJa}を継いだ' : '${g.bossName}が${gym.nameJa}を開いた', mode == StartMode.inherit ? '${g.bossName} took over ${gym.nameEn}' : '${g.bossName} opened ${gym.nameEn}');
     // 最初の週に入門希望が1人来ている
-    final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13, avoid: g.usedFamilies);
+    final kid = Fighter.create(r, g.nextId++, age: 17, level: 3.5, talent: 13, avoid: g.usedFamilies, recruit: true);
     g.assignFace(kid);
     g.prospects.add(Prospect(kid, 2, '近所の高校の部活帰りの高校生', 'A local high-schooler'));
     g.x['bd'] = 1; // 体格は新しい決め方（2026-12-02）
@@ -547,21 +547,16 @@ class Game {
     coachVisits(f);
     final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
     final next = nextFixture(f);
-    // 方針：試合が近ければバランス、ふだんは伸びしろの大きいまとまり
+    // 方針：献立はいつもバランスの型。月に1度、重点のまとまりを決めて強化をそこへ寄せる（試合の6週前からは仕上げ）
     if (!f.owns(Fighter.ownMenu)) {
-      double roomOf(StatGroup g) {
-        final l = [for (final s in Stat.values) if (s.group == g) f.ceil[s]! - f.stats[s]!];
-        return l.reduce((a, b) => a + b) / l.length + (g == t.focus ? 0.4 : 0);
+      final last = (f.x['dfw'] as num?)?.toInt();
+      if (last == null || week - last >= 4) {
+        final g = coachFocus(f);
+        f.x['dfw'] = week;
+        f.x['dfo'] = g.index;
       }
-
-      final best = [StatGroup.attack, StatGroup.defense, StatGroup.body].reduce((a, b) => roomOf(a) >= roomOf(b) ? a : b);
-      final p = next != null && next.week - week <= 6
-          ? TrainPlan.balance
-          : switch (best) { StatGroup.attack => TrainPlan.attack, StatGroup.defense => TrainPlan.defense, StatGroup.body => TrainPlan.body, _ => TrainPlan.balance };
-      if (p != f.plan) {
-        f.plan = p;
-        f.menu.setAll(0, autoMenu(f));
-      }
+      f.plan = TrainPlan.balance;
+      f.menu.setAll(0, autoMenu(f));
     }
     // 技：枠が空いていれば、教えられる技か、型に合う技
     if (!f.owns(Fighter.ownTech) && f.learning == null) {
@@ -594,6 +589,15 @@ class Game {
         add('担当の$whoが、${f.shortName}を${c.ja}に行かせた', 'Coach $whoEn sent ${f.shortName} to a ${c.en.toLowerCase()}');
       }
     }
+  }
+
+  /// 強化の値打ち：総合への重み×伸びしろ（4まで）×型に合うか
+  double drillValue(Fighter f, Stat s) => (overallWeight[s] ?? 0.6) * (f.ceil[s]! - f.stats[s]!).clamp(0.0, 4.0) * (1 + (f.style.keys[s] ?? 0) * 0.3);
+
+  /// 任せた選手の今月の重点：強化の値打ちが一番大きいまとまり
+  StatGroup coachFocus(Fighter f) {
+    double v(StatGroup g) => [for (final s in Stat.values) if (s.group == g) drillValue(f, s)].fold(0.0, (a, b) => a + b);
+    return StatGroup.values.reduce((a, b) => v(a) >= v(b) ? a : b);
   }
 
   /// 献立の方針を選ぶ（自分で組む以外は、その場でトレーナーが組み直す）
@@ -629,6 +633,14 @@ class Game {
     final room = [for (final s in Stat.values) if (groups.contains(s.group)) s]..sort((a, b) => roomOf(b).compareTo(roomOf(a)));
     m[2] = Train.drillFor(room[0]);
     m[4] = Train.drillFor(room.length > 1 ? room[1] : room[0]);
+    // 任せていれば：強化は値打ちの順に、1つは今月の重点のまとまりから
+    final fo = (f.x['dfo'] as num?)?.toInt();
+    if (f.delegated && !f.owns(Fighter.ownMenu) && fo != null) {
+      final all = [...Stat.values]..sort((a, b) => drillValue(f, b).compareTo(drillValue(f, a)));
+      final inFocus = all.firstWhere((s) => s.group == StatGroup.values[fo], orElse: () => all.first);
+      m[2] = Train.drillFor(inFocus);
+      m[4] = Train.drillFor(all.firstWhere((s) => s != inFocus, orElse: () => inFocus));
+    }
     if (f.learning != null) m[4] = Train.tech;
     if (f.aimStyle != null) m[3] = Train.shadow;
     // 試合の3週前からは、怪我の恐れのある練習を外して相手を研究する
@@ -779,7 +791,7 @@ class Game {
       if (f.delegated && t != null) {
         final who = t.name.familyJa.isEmpty ? t.fullName : t.name.familyJa, whoEn = t.name.familyEn.isEmpty ? t.fullName : t.name.familyEn;
         final parts = <String>[
-          '${f.shortName}は今月${f.plan.ja}',
+          '${f.shortName}は今月${f.x['dfo'] == null ? f.plan.ja : '${StatGroup.values[(f.x['dfo'] as num).toInt()].ja}を重点に'}',
           if (top.isNotEmpty) ja,
           if (f.learning != null) '「${f.learning!.ja}」を練習中（${f.techProgress.round()}%）',
           if (f.away) '${f.camp!.ja}の最中',
@@ -787,7 +799,7 @@ class Game {
           '減量は${f.cutPlan.ja}',
         ];
         final partsEn = <String>[
-          '${f.shortName}: ${f.plan.en.toLowerCase()} this month',
+          '${f.shortName}: ${f.x['dfo'] == null ? f.plan.en.toLowerCase() : 'focus on ${StatGroup.values[(f.x['dfo'] as num).toInt()].en.toLowerCase()}'} this month',
           if (top.isNotEmpty) en,
           if (f.learning != null) 'working on the ${f.learning!.en} (${f.techProgress.round()}%)',
           if (f.away) 'away at a ${f.camp!.en.toLowerCase()}',
@@ -878,7 +890,7 @@ class Game {
       final fr = sis != null ? ['元選手の${sis[0]}のジムからの紹介', 'Sent over by ${sis.length > 1 ? sis[1] : sis[0]}\'s gym', 16, 22] : rng.pick(froms);
       final age = rng.range(fr[2] as int, fr[3] as int);
       final talent = 8 + rng.next() * 6 + gym.reputation * 0.04 + (rng.chance(0.06) ? 4 : 0);
-      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent, avoid: usedFamilies, prefer: npcFamilies);
+      final p = Fighter.create(rng, nextId++, age: age, level: 2.5 + rng.next() * 3, talent: talent, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
       assignFace(p);
       prospects.add(Prospect(p, week + 2, fr[0] as String, fr[1] as String));
       add('入門希望が来た：${p.fullName}（${p.age}歳）', 'New walk-in: ${p.fullName} (${p.age})', good: true);
@@ -955,6 +967,9 @@ class Game {
     mult *= policyGrowth(f); // 方針（育成は若い子が伸びる・興行は少し落ちる）
     if (gym.dorm.contains(f.id)) mult *= 1 + gym.level(Facility.dorm) * 0.02; // 寮に住み込み：朝も練習
     mult *= f.formMult; // その週の調子（追い込んだ週は1.3倍）
+    mult *= f.talentGrowth; // ★が高いほど速く伸びる
+    // 育成を任せていれば、担当の指導の腕の分だけ上乗せ（1.04〜1.15倍。自分で組むより伸びる）
+    if (f.delegated && trainer != null && !f.owns(Fighter.ownMenu)) mult *= 1.03 + trainer.a('coach').clamp(1.0, 20.0) * 0.006;
     if (hasRival(f)) mult *= 1.08; // ジムのライバルと張り合う
     if (bg == Background.exTrainer) mult *= 1.08;
     final mentor = f.mentor >= 0 ? fighter(f.mentor) : null;

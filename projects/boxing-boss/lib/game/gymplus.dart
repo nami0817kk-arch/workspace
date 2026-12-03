@@ -161,7 +161,7 @@ extension GymPlus on Game {
     // プロ志望の練習生から「プロテストを受けたい」子（ほとんど★1〜2、まれに★3以上）
     if (rng.chance(pro / 2200 * (1 + dev * 0.5))) {
       final star = rng.chance(0.06 + dev * 0.04) ? 3 : rng.chance(0.4) ? 2 : 1;
-      final p = Fighter.create(rng, nextId++, age: rng.range(17, 24), level: 2.5 + rng.next() * 2.5, talent: starTalent(star, rng) + dev * 0.3, avoid: usedFamilies, prefer: npcFamilies);
+      final p = Fighter.create(rng, nextId++, age: rng.range(17, 24), level: 2.5 + rng.next() * 2.5, talent: starTalent(star, rng) + dev * 0.3, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
       if (rng.chance(0.1)) p.x['blm'] = rng.between(1.8, 3.0); // 化ける子も
       assignFace(p);
       prospects.add(Prospect(p, week + 3, '練習生の中から（プロ志望のクラス）', 'From your own members (pro-hopefuls class)'));
@@ -170,7 +170,7 @@ extension GymPlus on Game {
     // 子どもクラスの子が高校生になって「プロを目指したい」（信頼とやる気が高い）
     final kids = gym.layers[Layer.kids] ?? 0;
     if (rng.chance(kids / 3500 * (1 + dev * 0.5))) {
-      final p = Fighter.create(rng, nextId++, age: rng.range(15, 16), level: 2.5 + rng.next() * 2, talent: 9 + rng.next() * 6 + dev * 0.4, avoid: usedFamilies, prefer: npcFamilies);
+      final p = Fighter.create(rng, nextId++, age: rng.range(15, 16), level: 2.5 + rng.next() * 2, talent: 9 + rng.next() * 6 + dev * 0.4, avoid: usedFamilies, prefer: npcFamilies, recruit: true);
       p.trust = math.min(100, p.trust + 25);
       p.motivation = math.min(100, p.motivation + 15);
       p.reason = Reason.home;
