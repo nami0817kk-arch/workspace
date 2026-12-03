@@ -46,6 +46,39 @@ const familyNames = <List<String>>[
   ['比嘉', 'Higa'], ['金城', 'Kaneshiro'], ['大城', 'Oshiro'], ['宮城', 'Miyagi'], ['佐伯', 'Saeki'],
   ['岸', 'Kishi'], ['今村', 'Imamura'], ['井口', 'Iguchi'], ['堀田', 'Hotta'], ['古川', 'Furukawa'],
   ['小西', 'Konishi'], ['細川', 'Hosokawa'], ['吉野', 'Yoshino'], ['尾上', 'Onoe'], ['三宅', 'Miyake'],
+  // 2026-12-03 さらに足した（ランキングの選手とも重ならないように）
+  ['青山', 'Aoyama'], ['秋元', 'Akimoto'], ['浅井', 'Asai'], ['足立', 'Adachi'], ['天野', 'Amano'],
+  ['荒川', 'Arakawa'], ['有村', 'Arimura'], ['飯塚', 'Iizuka'], ['生田', 'Ikuta'], ['池上', 'Ikegami'],
+  ['石原', 'Ishihara'], ['泉', 'Izumi'], ['市村', 'Ichimura'], ['井出', 'Ide'], ['稲葉', 'Inaba'],
+  ['今野', 'Konno'], ['岩井', 'Iwai'], ['上原', 'Uehara'], ['臼井', 'Usui'], ['内山', 'Uchiyama'],
+  ['梅田', 'Umeda'], ['江口', 'Eguchi'], ['江藤', 'Eto'], ['大木', 'Oki'], ['大内', 'Ouchi'],
+  ['大倉', 'Okura'], ['大沢', 'Osawa'], ['大竹', 'Otake'], ['大橋', 'Ohashi'], ['大平', 'Ohira'],
+  ['岡', 'Oka'], ['岡野', 'Okano'], ['小倉', 'Ogura'], ['奥田', 'Okuda'], ['小沢', 'Ozawa'],
+  ['落合', 'Ochiai'], ['小野寺', 'Onodera'], ['笠原', 'Kasahara'], ['片岡', 'Kataoka'], ['加納', 'Kano'],
+  ['金井', 'Kanai'], ['金田', 'Kaneda'], ['上村', 'Kamimura'], ['亀井', 'Kamei'], ['川上', 'Kawakami'],
+  ['川島', 'Kawashima'], ['川田', 'Kawada'], ['河合', 'Kawai'], ['岸本', 'Kishimoto'], ['北島', 'Kitajima'],
+  ['北野', 'Kitano'], ['木下', 'Kinoshita'], ['久野', 'Kuno'], ['熊田', 'Kumada'], ['栗田', 'Kurita'],
+  ['黒川', 'Kurokawa'], ['黒木', 'Kuroki'], ['小泉', 'Koizumi'], ['河本', 'Kawamoto'], ['小森', 'Komori'],
+  ['小谷', 'Kotani'], ['西郷', 'Saigo'], ['坂田', 'Sakata'], ['佐竹', 'Satake'], ['沢井', 'Sawai'],
+  ['塩田', 'Shioda'], ['重田', 'Shigeta'], ['篠原', 'Shinohara'], ['柴崎', 'Shibasaki'], ['島村', 'Shimamura'],
+  ['下田', 'Shimoda'], ['白井', 'Shirai'], ['新藤', 'Shindo'], ['杉浦', 'Sugiura'], ['杉田', 'Sugita'],
+  ['須田', 'Suda'], ['瀬戸', 'Seto'], ['関根', 'Sekine'], ['園田', 'Sonoda'], ['高井', 'Takai'],
+  ['高崎', 'Takasaki'], ['高瀬', 'Takase'], ['高松', 'Takamatsu'], ['滝沢', 'Takizawa'], ['竹下', 'Takeshita'],
+  ['田島', 'Tajima'], ['立花', 'Tachibana'], ['田代', 'Tashiro'], ['谷', 'Tani'], ['谷川', 'Tanikawa'],
+  ['玉井', 'Tamai'], ['津田', 'Tsuda'], ['土井', 'Doi'], ['寺田', 'Terada'], ['徳永', 'Tokunaga'],
+  ['豊田', 'Toyoda'], ['内藤', 'Naito'], ['長尾', 'Nagao'], ['中沢', 'Nakazawa'], ['中西', 'Nakanishi'],
+  ['中原', 'Nakahara'], ['永田', 'Nagata'], ['長野', 'Nagano'], ['成瀬', 'Naruse'], ['西山', 'Nishiyama'],
+  ['西尾', 'Nishio'], ['根本', 'Nemoto'], ['野中', 'Nonaka'], ['萩原', 'Hagiwara'], ['橋口', 'Hashiguchi'],
+  ['長谷部', 'Hasebe'], ['畑中', 'Hatanaka'], ['浜田', 'Hamada'], ['早坂', 'Hayasaka'], ['原口', 'Haraguchi'],
+  ['半田', 'Handa'], ['東山', 'Higashiyama'], ['日高', 'Hidaka'], ['平井', 'Hirai'], ['平松', 'Hiramatsu'],
+  ['福井', 'Fukui'], ['福本', 'Fukumoto'], ['藤岡', 'Fujioka'], ['藤沢', 'Fujisawa'], ['藤川', 'Fujikawa'],
+  ['船橋', 'Funabashi'], ['古田', 'Furuta'], ['保坂', 'Hosaka'], ['細田', 'Hosoda'], ['本間', 'Honma'],
+  ['前川', 'Maekawa'], ['牧野', 'Makino'], ['真鍋', 'Manabe'], ['丸岡', 'Maruoka'], ['三上', 'Mikami'],
+  ['水谷', 'Mizutani'], ['溝口', 'Mizoguchi'], ['光岡', 'Mitsuoka'], ['宮内', 'Miyauchi'], ['宮原', 'Miyahara'],
+  ['向井', 'Mukai'], ['村井', 'Murai'], ['本村', 'Motomura'], ['森下', 'Morishita'], ['森本', 'Morimoto'],
+  ['八代', 'Yashiro'], ['安井', 'Yasui'], ['柳', 'Yanagi'], ['山内', 'Yamauchi'], ['山岸', 'Yamagishi'],
+  ['山下', 'Yamashita'], ['山中', 'Yamanaka'], ['湯川', 'Yukawa'], ['横田', 'Yokota'], ['吉岡', 'Yoshioka'],
+  ['吉原', 'Yoshihara'], ['若林', 'Wakabayashi'], ['若松', 'Wakamatsu'], ['渡部', 'Watabe'], ['大和田', 'Owada'],
 ];
 
 const givenNames = <List<String>>[
@@ -78,9 +111,14 @@ class PersonName {
       PersonName(j['fj'] ?? '', j['gj'] ?? '', j['fe'] ?? '', j['ge'] ?? '');
 
   /// [avoid] にある苗字（漢字かローマ字）は引き直す。ジムの中で苗字が重ならないように
-  static PersonName random(Rng r, {Set<String> avoid = const {}}) {
+  /// [prefer] はできれば避ける苗字（[avoid] より先にあきらめる）
+  static PersonName random(Rng r, {Set<String> avoid = const {}, Set<String> prefer = const {}}) {
+    bool hit(List<String> f, Set<String> s) => s.contains(f[0]) || s.contains(f[1]);
     var f = r.pick(familyNames);
-    for (var i = 0; i < 40 && (avoid.contains(f[0]) || avoid.contains(f[1])); i++) {
+    for (var i = 0; i < 40 && (hit(f, avoid) || hit(f, prefer)); i++) {
+      f = r.pick(familyNames);
+    }
+    for (var i = 0; i < 40 && hit(f, avoid); i++) {
       f = r.pick(familyNames);
     }
     final g = r.pick(givenNames);

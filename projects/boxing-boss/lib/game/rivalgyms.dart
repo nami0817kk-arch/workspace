@@ -4,6 +4,7 @@ import 'bout.dart';
 import 'career.dart';
 import 'fighter.dart';
 import 'game.dart';
+import 'naming.dart';
 import 'gymplus.dart';
 import 'lang.dart';
 import 'legacy.dart';
@@ -27,6 +28,18 @@ class RivalMan {
       w: (j['w'] as num).toInt(), l: (j['l'] as num).toInt(), k: (j['k'] as num).toInt(), npc: (j['n'] as num).toInt(), since: ((j['s'] as num?) ?? 0).toInt());
 }
 
+/// 宿敵のジムの選手の名前（日本人は「苗字 名前」、外国人は「名前・苗字」か一つ名。英語は「名前 苗字」）
+PersonName rivalManName(RivalMan m) {
+  final en = m.en.split(' ');
+  final enFam = en.length > 1 ? en.sublist(1).join(' ') : en.first, enGiv = en.length > 1 ? en.first : '';
+  if (m.ja.contains('・')) {
+    final p = m.ja.split('・');
+    return PersonName(p.sublist(1).join('・'), p.first, enFam, enGiv);
+  }
+  final p = m.ja.split(' ');
+  return PersonName(p.first, p.length > 1 ? p[1] : '', enFam, enGiv);
+}
+
 class RivalGym {
   RivalGym(this.idx, this.rep, this.policy, this.roster, {this.yw = 0, this.yl = 0, this.h2h = 0});
   final int idx;
@@ -47,10 +60,12 @@ extension RivalGyms on Game {
   List<RivalGym> get rivalGyms {
     if (x['rg'] == null) {
       final r = Rng(seed * 977 + 31);
+      // 始めの名簿：ジムの人とも、名簿どうしでも苗字が重ならないように
+      final av = <String>{for (final n in [for (final f in fighters) f.name, for (final t in gym.trainers) t.name]) ...[n.familyJa, n.familyEn]};
       x['rg'] = [
         for (var i = 0; i < rivals.length; i++)
           RivalGym(i, [40.0, 55.0, 75.0][i], [1, 2, 1][i], [
-            for (var k = 0; k < r.range(4, 8); k++) _newMan(r, i, 0),
+            for (var k = 0; k < r.range(4, 8); k++) _newMan(r, i, 0, av),
           ]).toJson(),
       ];
     }
@@ -59,12 +74,20 @@ extension RivalGyms on Game {
 
   set rivalGyms(List<RivalGym> l) => x['rg'] = [for (final g in l) g.toJson()];
 
-  RivalMan _newMan(Rng r, int gi, int since) {
+  RivalMan _newMan(Rng r, int gi, int since, [Set<String>? avoid]) {
     final base = [6.5, 8.0, 9.5][gi];
-    final n = PersonName.random(r);
+    final av = avoid ?? usedFamilies;
+    // 黒崎は日本人、マニラのジムはアジア、ラスベガスのジムは海外の名前（どれも苗字が重ならないように）
+    var n = gi == 0 ? PersonName.random(r, avoid: av, prefer: avoid == null ? npcFamilies : const {}) : foreignName(r, gi == 1 ? 'as' : 'wd');
+    for (var i = 0; gi > 0 && i < 40 && (av.contains(n.familyJa.isEmpty ? n.givenJa : n.familyJa)); i++) {
+      n = foreignName(r, gi == 1 ? 'as' : 'wd');
+    }
+    av.addAll([n.familyJa.isEmpty ? n.givenJa : n.familyJa, n.familyEn.isEmpty ? n.givenEn : n.familyEn]);
     final cls = fighters.isEmpty ? r.range(2, 9) : fighters[r.range(0, fighters.length - 1)].cls;
     final rating = base + r.next() * 2.5;
-    return RivalMan(gi == 0 ? '${n.familyJa} ${n.givenJa}' : n.givenEn, gi == 0 ? '${n.givenEn} ${n.familyEn}' : n.givenEn, r.range(18, 27), rating, rating + 1 + r.next() * 4, cls, since: since);
+    final ja = gi == 0 ? '${n.familyJa} ${n.givenJa}' : n.familyJa.isEmpty ? n.givenJa : '${n.givenJa}・${n.familyJa}';
+    final en = n.familyEn.isEmpty ? n.givenEn : '${n.givenEn} ${n.familyEn}';
+    return RivalMan(ja, en, r.range(18, 27), rating, rating + 1 + r.next() * 4, cls, since: since);
   }
 
   /// 毎週：宿敵の選手が育ち、試合をし、ランキングに上がり、引退し、毎年スカウトする
@@ -89,8 +112,8 @@ extension RivalGyms on Game {
         // 日本ランキングに入れる強さなら、名前のある選手として世界に出す
         final w = worldOf(m.cls);
         if (m.npc == 0 && m.rating >= tierFloor(Tier.japan) + 0.3) {
-          final n = Npc(id: nextId++, seed: m.ja.hashCode & 0xffff, cls: m.cls, region: g.idx == 0 ? 'jp' : 'as', rating: m.rating, age: m.age, wins: m.w, losses: m.l, rival: g.idx)
-            ..fixedName = PersonName(m.ja.split(' ').first, m.ja.split(' ').length > 1 ? m.ja.split(' ')[1] : '', m.en.split(' ').last, m.en.split(' ').first);
+          final n = Npc(id: nextId++, seed: m.ja.hashCode & 0xffff, cls: m.cls, region: g.idx == 0 ? 'jp' : g.idx == 1 ? 'as' : 'wd', rating: m.rating, age: m.age, wins: m.w, losses: m.l, rival: g.idx)
+            ..fixedName = rivalManName(m);
           n.kos = m.k;
           n.pts = tierFloor(Tier.japan) - 0.2; // ランキングの一番下から入る
           w.ranked[Tier.japan]!.add(n);
