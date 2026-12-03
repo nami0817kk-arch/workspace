@@ -1,0 +1,283 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも武田勝頼が長篠の戦いで勝っていたら、武田家はどうなった？（scripts/katsuyori-if-story.yaml）。chiso/storymain.py が読む。
+# 12-03 作成（12/6 12:00 公開予定）。chosokabe_if_main_look.yaml を写した。
+# 絵の方針：新しい Gemini の絵（/u/1）は K01〜K18 と T01（サムネ用）。後半の担当が作る。置き場：out/story/katsuyori-if/main/ に K01.png のように置く。
+#   K01=勝頼（想像図）。夕暮れの設楽原を望む、陣羽織の若い大名の後ろ姿
+#   K02=朝霧の設楽原。連吾川と丘陵、柵の列が遠くに見える（人物なし）
+#   K03=柵の向こうに鉄砲を構えて並ぶ足軽の列と白い煙（遠景）
+#   K04=柵に向かって押し寄せる騎馬武者の群れ（遠景・討たれる場面は描かない）
+#   K05=陣幕の内で地図を囲む、年配の武将たち（想像図）
+#   K06=夕暮れの川原に折れた旗と兜が転がる（人物なし）
+#   K07=甲斐の城下町と山並み、遠くに富士（人物なし）
+#   K08=山あいの石垣の山城。雪解けの早春（高遠城をイメージ・人物なし）
+#   K09=寺の堂内の位牌と線香、差し込む光（人物なし）
+#   K10=玉薬の袋と弾薬箱、鉄砲が並ぶ蔵（人物なし）
+#   K11=夜の山道を進む松明の隊列（遠景）
+#   K12=山あいの川に面した長篠城の城門と、堀を囲む武田の陣幕（遠景）
+#   K13=海に近い丘の上の山城（高天神城をイメージ・人物なし）
+#   K14=秋の越前の山道を進む大軍の行列（遠景）
+#   K15=普請の途中の新府城。材木と縄張り、櫓のない曲輪（早春・人物は小さく）
+#   K16=夜、炎を上げる城の遠景（人物なし）
+#   K17=田野の山あいの川と、苔むした墓所と椿（人物なし）
+#   K18=終了画面用。夕暮れの甲斐の山並みと富士（右半分を空けた構図）
+#   足りない所は本能寺の回・長宗我部の回の絵（H03〜H26。もとは前の回の Gemini の絵）を out/story/katsuyori-if/main/ に写して使う（out/ は git に入らない）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（勝頼 K01）だけ。討死・切腹・処刑・首の場面そのものは描かない。宿老・信長・家康は肖像（額）か後ろ姿・遠景。
+script: scripts/katsuyori-if-story.yaml
+out: katsuyori_if_story_main
+art_dir: out/story/katsuyori-if/ph
+main_art_dir: out/story/katsuyori-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 武田家の運命は、どこで変わったのか, now: 天正3年5月, dates: {6: 天正10年3月, 7: null, 10: 天正3年4月, 12: null}}
+  1: {label: 第1章 勝頼は、どんな当主だったのか, now: null, dates: {15: 元亀4年4月, 23: 天正元年9月, 24: null}}
+  2: {label: 第2章 長篠で、勝頼は何を選んだのか, now: 天正3年4月, dates: {36: 天正3年5月, 39: null, 46: 天正3年5月, 66: null}}
+  3: {label: 第3章 分岐1 宿老たちが生きていたら、武田家はどうなったか, now: 天正3年, dates: {69: 天正3年8月, 70: 天正10年, 71: null, 80: null}}
+  4: {label: 第4章 分岐2 織田・徳川との力くらべに、勝てたのか, now: 天正3年5月, dates: {84: 天正3年8月, 86: 天正9年3月, 90: null}}
+  5: {label: 第5章 分岐3 武田家は、なぜ滅びたのか, now: 天正6年3月, dates: {101: 天正7年7月, 103: 天正9年12月, 104: 天正10年2月, 106: 天正10年3月, 116: null, 121: null}}
+  6: {label: 第6章 武田の名と遺臣は、どこへ行ったのか, now: 天正10年, dates: {124: 安永4年, 126: 天正10年, 129: 慶長8年, 130: null}}
+  7: {label: まとめ もしも勝頼が長篠で勝っていたら, now: null, dates: {}}
+
+references:
+  - "太田牛一『信長公記』（Wikisource 翻刻・我自刊我書本の巻八・巻十四・巻十五）・『甲陽軍鑑』品第五十一・五十二（Wikisource 翻刻。江戸初期）・大久保忠教『三河物語』（1626ごろ。Wikisource 翻刻）"
+  - "新城市（長篠城址史跡保存館の展示解説・設楽原の頁）・甲州市（武田勝頼の墓調査報告）・山梨県埋蔵文化財センター・山梨県観光ほか"
+  - "平山優『長篠合戦と武田勝頼』（吉川弘文館 2014）・『武田氏滅亡』（角川選書 2017）・PRESIDENT Online・東洋経済オンラインの平山優の記事（2023）"
+  - "金子拓『長篠の戦い 信長が打ち砕いた勝頼の覇権』（戎光祥出版 2020）・乃至政彦 PRESIDENT Online（2023）・丸島和洋『武田勝頼』（平凡社 2017）の目次・渡邊大門の記事（2026）"
+  - "藤本正行・鈴木眞哉の三段撃ち批判（紹介記事・書籍案内経由）・柴辻俊六（世界大百科事典『武田氏』）・笹本正治（『天目山の戦』）"
+  - "日本大百科全書・世界大百科事典・日本人名大辞典・日本国語大辞典・デジタル大辞泉・精選版日本国語大辞典（コトバンク）"
+  - "科研費報告（天正壬午起請文・山梨県立博物館）・甲州市「武田勝頼の墓」調査報告・富士の国やまなし観光ネット"
+no_tag_from: 135
+
+ai:
+  K01: {scene: 勝頼（想像図）。夕暮れの設楽原を望む、陣羽織の若い大名の後ろ姿, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K02: {scene: 朝霧の設楽原。連吾川と丘陵、柵の列が遠くに見える（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K03: {scene: 柵の向こうに鉄砲を構えて並ぶ足軽の列と白い煙（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K04: {scene: 柵に向かって押し寄せる騎馬武者の群れ（遠景・討たれる場面は描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K05: {scene: 陣幕の内で地図を囲む、年配の武将たち（想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K06: {scene: 夕暮れの川原に折れた旗と兜が転がる（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K07: {scene: 甲斐の城下町と山並み、遠くに富士（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K08: {scene: 山あいの石垣の山城。雪解けの早春（高遠城をイメージ・人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K09: {scene: 寺の堂内の位牌と線香、差し込む光（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K10: {scene: 玉薬の袋と弾薬箱、鉄砲が並ぶ蔵（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K11: {scene: 夜の山道を進む松明の隊列（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K12: {scene: 山あいの川に面した長篠城の城門と、堀を囲む武田の陣幕（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K13: {scene: 海に近い丘の上の山城（高天神城をイメージ・人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K14: {scene: 秋の越前の山道を進む大軍の行列（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K15: {scene: 普請の途中の新府城。材木と縄張り、櫓のない曲輪（早春・人物は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K16: {scene: 夜、炎を上げる城の遠景（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K17: {scene: 田野の山あいの川と、苔むした墓所と椿（人物なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K18: {scene: 終了画面用。夕暮れの甲斐の山並みと富士（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+  H03: {scene: 巻紙を開く手元と灯, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H04: {scene: 机の上の文書と硯（読めない筆の跡）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H08: {scene: 街道を急ぐ使者, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H09: {scene: 雨の境内の五輪塔の列（文字なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H11: {scene: 陣幕の内の床几と灯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H12: {scene: 山の斜面に連なる陣幕と無地の旗, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H13: {scene: 丘の上の夜の城と、門を出る数騎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H17: {scene: 街道を行く輿と護衛（後ろ姿）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H19: {scene: 京の御殿の遠景と町屋の屋根, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H24: {scene: 灯のもとの文机と開いた書状, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H25: {scene: 誰もいない広間とろうそく, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  H26: {scene: 霧の朝の松並木の街道（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+
+credits:
+  paintings/shingen_katsuyori_portrait.jpg: 《武田勝頼像》16世紀後半
+  paintings/nobunaga_nagashino_screen_toyota.jpg: 《長篠合戦図屏風》18世紀（豊田市郷土資料館蔵）
+  paintings/shingen_yamagata_masakage_bm.jpg: 歌川国芳《山縣三郎兵衛昌景》1848年ごろ（後世の想像図）
+  paintings/shingen_baba_nobuharu_bm.jpg: 歌川国芳《馬場実濃守信房》1853年（後世の想像図）
+  paintings/shingen_naito_masatoyo_bm.jpg: 歌川国芳《内藤修理昌豊》1853年（後世の想像図）
+  paintings/shingen_sanada_masayuki_kihei_bm.jpg: 歌川国芳《拾六才初陣真田喜兵衛昌幸》1845〜46年（後世の想像図）
+  paintings/shingen_takatenjin_zue.jpg: 《高天神山之図》（遠江古蹟図会。国立国会図書館蔵）
+  paintings/nagashino_okudaira_nobumasa.jpg: 《奥平信昌像》1615年ごろ
+  paintings/shingen_kenshin_rinsenji.jpg: 《上杉謙信像》（林泉寺蔵）
+  paintings/shingen_hojo_ujimasa_portrait.jpg: 《北条氏政像》
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+  paintings/ieyasu_ii_naomasa_portrait.jpg: 《井伊直政像》（彦根城博物館蔵）
+
+shots:
+  # 序章（0〜12）
+  - 0 ai:K02 wide
+  - 1 ai:K01 wide
+  - 2 ai:K03 wide
+  - 3 ai:K10 wide
+  - 4 part:paintings/nobunaga_nagashino_screen_toyota.jpg
+  - 5 frame:paintings/shingen_yamagata_masakage_bm.jpg
+  - 6 ai:K17 wide
+  - 7 ai:K02 left
+  - 8 ai:K05 wide
+  - 9 ai:H25 wide
+  - 10 ai:K09 wide
+  - 11 ai:K09 right
+  - 12 frame:paintings/shingen_katsuyori_portrait.jpg
+  # 第1章（13〜26）
+  - 13 ai:K07 wide
+  - 14 ai:K08 wide
+  - 15 ai:K07 left
+  - 16 ai:H03 wide
+  - 17 ai:H04 wide
+  - 18 ai:H24 left
+  - 19 ai:H25 left
+  - 20 frame:paintings/shingen_naito_masatoyo_bm.jpg
+  - 21 ai:H24 wide
+  - 22 ai:K05 right
+  - 23 ai:K07 right
+  - 24 ai:K07 wide
+  - 25 ai:K12 wide
+  - 26 frame:paintings/nagashino_okudaira_nobumasa.jpg
+  # 第2章（27〜67）
+  - 27 ai:K12 right
+  - 28 ai:K12 left
+  - 29 ai:H17 wide
+  - 30 ai:H08 wide
+  - 31 ai:H24 wide
+  - 32 ai:H04 right
+  - 33 ai:K11 wide
+  - 34 ai:K11 left
+  - 35 ai:H24 right
+  - 36 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 37 ai:K11 right
+  - 38 ai:H12 wide
+  - 39 ai:K05 left
+  - 40 ai:K05 wide
+  - 41 ai:H24 wide
+  - 42 ai:H11 wide
+  - 43 ai:H17 wide
+  - 44 ai:K03 right
+  - 45 ai:K01 right
+  - 46 part:paintings/nobunaga_nagashino_screen_toyota.jpg
+  - 47 ai:K04 wide
+  - 48 ai:K03 wide
+  - 49 ai:K03 left
+  - 50 ai:H03 wide
+  - 51 ai:H04 wide
+  - 52 ai:K10 left
+  - 53 ai:K10 wide
+  - 54 ai:K10 right
+  - 55 ai:K03 right
+  - 56 ai:H24 left
+  - 57 ai:K06 wide
+  - 58 ai:K06 left
+  - 59 ai:H09 wide
+  - 60 ai:K06 right
+  - 61 frame:paintings/shingen_baba_nobuharu_bm.jpg
+  - 62 frame:paintings/shingen_yamagata_masakage_bm.jpg
+  - 63 frame:paintings/shingen_sanada_masayuki_kihei_bm.jpg
+  - 64 frame:paintings/shingen_naito_masatoyo_bm.jpg
+  - 65 ai:K01 left
+  - 66 ai:K06 wide
+  - 67 ai:K05 wide
+  # 第3章（68〜81）
+  - 68 ai:K05 right
+  - 69 ai:K13 wide
+  - 70 ai:K08 wide
+  - 71 ai:K05 left
+  - 72 ai:K01 wide
+  - 73 ai:H24 wide
+  - 74 ai:H25 wide
+  - 75 frame:paintings/shingen_baba_nobuharu_bm.jpg
+  - 76 ai:K07 wide
+  - 77 ai:K07 right
+  - 78 ai:H25 left
+  - 79 ai:K07 left
+  - 80 ai:K07 wide
+  - 81 ai:K13 wide
+  # 第4章（82〜97）
+  - 82 ai:K13 right
+  - 83 ai:H26 wide
+  - 84 ai:K14 wide
+  - 85 ai:K14 left
+  - 86 part:paintings/shingen_takatenjin_zue.jpg
+  - 87 ai:K13 left
+  - 88 frame:paintings/shingen_hojo_ujimasa_portrait.jpg
+  - 89 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 90 ai:K01 wide
+  - 91 ai:K12 wide
+  - 92 frame:paintings/nagashino_okudaira_nobumasa.jpg
+  - 93 ai:K14 right
+  - 94 ai:H25 wide
+  - 95 ai:K02 wide
+  - 96 ai:K13 wide
+  - 97 ai:K07 wide
+  # 第5章（98〜122）
+  - 98 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 99 ai:H12 wide
+  - 100 ai:H24 wide
+  - 101 frame:paintings/shingen_hojo_ujimasa_portrait.jpg
+  - 102 ai:H17 wide
+  - 103 ai:K15 wide
+  - 104 ai:K15 right
+  - 105 ai:H26 wide
+  - 106 ai:K08 wide
+  - 107 ai:H11 wide
+  - 108 ai:H11 left
+  - 109 ai:K16 wide
+  - 110 ai:H08 wide
+  - 111 ai:K17 wide
+  - 112 ai:H19 wide
+  - 113 ai:H19 left
+  - 114 ai:K07 wide
+  - 115 ai:H04 wide
+  - 116 ai:K01 wide
+  - 117 ai:K07 right
+  - 118 ai:K07 left
+  - 119 ai:K05 left
+  - 120 ai:K02 left
+  - 121 ai:K17 left
+  - 122 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  # 第6章（123〜134）
+  - 123 ai:K17 wide
+  - 124 ai:K17 right
+  - 125 ai:H09 wide
+  - 126 ai:H17 wide
+  - 127 frame:paintings/ieyasu_ii_naomasa_portrait.jpg
+  - 128 ai:H25 wide
+  - 129 ai:H26 wide
+  - 130 ai:H19 wide
+  - 131 ai:H13 wide
+  - 132 ai:H09 left
+  - 133 ai:K07 wide
+  - 134 ai:K02 wide
+  # まとめ（135〜141）
+  - 135 ai:K01 wide
+  - 136 ai:K05 wide
+  - 137 ai:K07 wide
+  - 138 ai:K03 wide
+  - 139 ai:K01 right
+  - 140 ai:K02 right
+  - 141 ai:K18 left
+  - end ai:K18 wide
+figures: []
+
+focus: {}
+
+fx:
+  K16: {smoke: {region: [0.3, 0.2, 0.9, 0.55]}}
+  K09: {lamp: {region: [0.45, 0.45, 0.6, 0.65]}}
+  K02: {mist: {region: [0, 0.45, 1, 0.85], alpha: 0.10, speed: 5}}
+  H26: {mist: {region: [0, 0.4, 1, 0.9], alpha: 0.10, speed: 5}}
+  H03: {lamp: {region: [0.05, 0.2, 0.15, 0.5]}}
+
+paint_fx: {}
+
+parts:
+  - {type: names, from: 11, to: 12, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[武田勝頼, 設楽原で戦った当主, paintings/shingen_katsuyori_portrait.jpg, [0.5, 0.3]],
+             [山県昌景, 長篠で討たれた宿老, paintings/shingen_yamagata_masakage_bm.jpg, [0.5, 0.3]],
+             [馬場信春, 長篠で討たれた宿老, paintings/shingen_baba_nobuharu_bm.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 39, to: 39, label: 史料, text: 御一戦なさる事は御無用, source: 『甲陽軍鑑』品第五十二（江戸初期。Wikisource 翻刻。読み下し）}
+  - {type: quote, from: 41, to: 41, label: 史料, text: 明日の合戦やめるまじ, source: 『甲陽軍鑑』品第五十二（江戸初期。読み下し）}
+  - {type: quote, from: 48, to: 48, label: 史料, text: 鉄炮計を相加へ足軽にて会釈, source: 『信長公記』巻八 三州長篠御合戦之事（我自刊我書本の翻刻）}
+  - {type: quote, from: 52, to: 52, label: 史料, text: 一段づつ立替り立替り撃たすべし, source: 『甫庵信長記』（1622成立。藤本正行・鈴木眞哉さんの指摘が引く文）}
+  - {type: quote, from: 87, to: 87, label: 史料, text: 後巻不仕天下失面目, source: 『信長公記』巻十四 高天神干殺（趣旨。Wikisource 翻刻）}
+  - {type: quote, from: 135, to: 135, label: 要点, text: 家中は固まった可能性／滅びの条件は残るかもしれない, source: この動画のもしもの整理（推論）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）設楽原}
+  - {line: 11, note: 序章 覚えてほしい名前}
+  - {line: 42, note: 第2章 決戦を選んだ理由（くい違い）}
+  - {line: 50, note: 第2章 鉄砲は千挺か三千挺か（くい違い）}
+  - {line: 58, note: 第2章 死者の数（くい違い）}
+  - {line: 79, note: 第3章 もしもの表}
+  - {line: 95, note: 第4章 もしもの表}
+  - {line: 120, note: 第5章 もしもの表}
+  - {end: true, note: 終了画面の空き}
