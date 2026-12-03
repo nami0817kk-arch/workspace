@@ -144,15 +144,15 @@ extension Legacy on Game {
     // 因縁の再戦の話
     for (final fd in [...lg.feuds]) {
       final f = fighter(fd.fighterId);
-      // 選手がいなくなったか、相手が引退の近い年（37歳）になれば、因縁は終わる（因縁のせいで相手が引退できず40歳を超えないように）
-      if (f == null || (npcById(f.cls, fd.npc.id) ?? fd.npc).age >= 37) {
+      if (f == null) {
         lg.feuds.remove(fd);
         continue;
       }
-      // 相手が引退の歳になった：因縁は晴らせないまま終わる（因縁が残る間は引退しないので、いつまでも残さない）
-      if (fd.npc.age >= 38) {
+      // 相手が引退の近い年（37歳）になれば、因縁は晴らせないまま終わる（因縁が残る間は引退しないので、いつまでも残さない）
+      final cur = npcById(f.cls, fd.npc.id) ?? fd.npc;
+      if (cur.age >= 37) {
         lg.feuds.remove(fd);
-        add('因縁の相手${fd.npc.fullJa}は${fd.npc.age}歳。${f.name.familyJa}との再戦はかなわなかった', 'At ${fd.npc.age}, ${fd.npc.fullEn} is near the end. ${f.name.familyEn} will never get his rematch');
+        add('因縁の相手${cur.fullJa}は${cur.age}歳。${f.name.familyJa}との再戦はかなわなかった', 'At ${cur.age}, ${cur.fullEn} is near the end. ${f.name.familyEn} will never get his rematch');
         continue;
       }
       if (week - fd.week < 12 || booked(f) || f.sidelined || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
