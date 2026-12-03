@@ -541,7 +541,7 @@ class _Parts extends StatelessWidget {
   }
 }
 
-String yenShort(int v) => tr('${(v / 10000).toStringAsFixed(v % 10000 == 0 ? 0 : 1)}万円', '¥${(v / 1000).round()}k');
+String yenShort(int v) => tr('${(v / 10000).toStringAsFixed(v % 10000 == 0 ? 0 : 1)}万円', '￥${(v / 1000).round()}k');
 
 class _Group extends StatelessWidget {
   const _Group({required this.f, required this.group});

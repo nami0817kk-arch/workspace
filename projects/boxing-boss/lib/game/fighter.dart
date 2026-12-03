@@ -136,7 +136,7 @@ enum RestWay {
   full('完全休養', 'Full rest', '疲れと傷みが一番抜ける', 'Best for fatigue and wear'),
   light('軽い練習', 'Light work', 'シャドーと走り込み。少し伸びるが、疲れの抜けは減る', 'Shadowboxing and runs. A little growth, slower recovery'),
   film('試合を見返す', 'Review the tape', '読みが少し伸びる。次の相手の弱みも見つけやすい', 'A little ring IQ, and a chance to spot the next opponent\'s weakness'),
-  treat('労う', 'Treat him', '食事に連れていく（2万円）。信頼とやる気が上がる', 'Take him out to eat (¥20k). Trust and motivation go up'),
+  treat('労う', 'Treat him', '食事に連れていく（2万円）。信頼とやる気が上がる', 'Take him out to eat (￥20k). Trust and motivation go up'),
   media('取材とファン', 'Media and fans', '勝ったときだけ。評判が上がり、スポンサーの話が来やすい', 'After a win only. Reputation up, sponsors take notice');
 
   const RestWay(this.ja, this.en, this.descJa, this.descEn);

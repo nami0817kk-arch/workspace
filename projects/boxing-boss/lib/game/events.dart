@@ -253,4 +253,4 @@ extension EventWork on Game {
   }
 }
 
-String _man(int v) => tr('${(v / 10000).round()}万円', '¥${(v / 1000).round()}k');
+String _man(int v) => tr('${(v / 10000).round()}万円', '￥${(v / 1000).round()}k');

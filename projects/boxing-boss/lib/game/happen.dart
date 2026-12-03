@@ -114,10 +114,10 @@ const happenings = <Happen>[
   ]),
   Happen('poach', '{n}に、他のジムから「うちに来ないか」と声がかかったらしい', 'Another gym has been sounding {n} out about moving', [
     Choice('引き留めて話す', 'Talk him into staying', g: 2, fav: {'r:home': 2}, good: 't+6', bad: 'dis+20', gj: '{n}「ここが俺のジムです」', ge: '{n}: "This is my gym"', bj: '{n}は迷っているようだ', be: '{n} is clearly tempted'),
-    Choice('待遇を良くする（20万円）', 'Improve his terms (¥200k)', g: 2, fav: {'r:family': 1}, always: '\$-200000', good: 't+8'),
+    Choice('待遇を良くする（20万円）', 'Improve his terms (￥200k)', g: 2, fav: {'r:family': 1}, always: '\$-200000', good: 't+8'),
     Choice('好きにさせる', 'Let him decide', g: 1, good: 't+2', bad: 'dis+40'),
   ]),
-  Happen('cm', '{n}に地元の店のCM出演の話が来た（20万円）', 'A local business wants {n} in an ad (¥200k)', [
+  Happen('cm', '{n}に地元の店のCM出演の話が来た（20万円）', 'A local business wants {n} in an ad (￥200k)', [
     Choice('受ける', 'Take it', g: 2, fav: {'r:fame': 2, 'r:family': 1, 'r:strength': -1}, always: '\$+200000 f+3', good: 'm+3', bad: 'fat+10 m-2'),
     Choice('断って練習させる', 'Turn it down and train', g: 1, fav: {'r:strength': 2}, good: 'm+2', bad: 'm-3'),
   ]),
