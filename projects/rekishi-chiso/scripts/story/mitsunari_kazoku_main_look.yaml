@@ -1,0 +1,235 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：石田三成の家族のその後（scripts/mitsunari-kazoku-story.yaml）。chiso/storymain.py が読む。
+# 12-03 作成（12/8 19:00 公開予定）。ujizane_sonogo_main_look.yaml の形を写した。絵は Gemini（M01〜M25、M06 は生成できず欠番。REND は M02 を左右反転した絵）。台本には手を入れない（承認のあと）。
+# 絵の方針：AI 絵（Gemini）。討死・自害・切腹・処刑は描かない。家紋・字・署名は描かせない。三成や家族は顔を出さず後ろ姿か遠景（肖像と称する絵は出さない）。
+script: scripts/mitsunari-kazoku-story.yaml
+out: mitsunari_kazoku_story_main
+art_dir: out/story/mitsunari_kazoku/main
+main_art_dir: out/story/mitsunari_kazoku/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 三成の子どもたちはどうなった？, now: null, dates: {5: 1600年9月}}
+  1: {label: 第1章 佐和山で父と妻はどうなった？, now: 1600年9月, dates: {}}
+  2: {label: 第2章 嫡男はなぜ生かされた？, now: 1600年9月, dates: {30: null, 35: 1686年, 36: null}}
+  3: {label: 第3章 三男と娘たちはどこへ？, now: null, dates: {}}
+  4: {label: 第4章 次男は津軽で何と名乗った？, now: 1600年, dates: {61: 1607年, 62: null}}
+  5: {label: 第5章 三女はなぜ上野の村へ？, now: null, dates: {71: 1610年, 72: null, 78: 1619年元日, 80: 1623年, 81: null}}
+  6: {label: 第6章 藩主の母は誰だった？, now: 1631年, dates: {87: 1634年, 88: 1636年, 89: null, 98: 1655年, 99: null}}
+  7: {label: 第7章 弘前に三成の何が残った？, now: null, dates: {102: 1649年, 104: 1669年, 106: null, 112: 1871年, 114: null}}
+  8: {label: 第8章 将軍の娘に三成の血は？, now: null, dates: {126: 1637年, 127: 1639年, 129: 1652年, 130: null}}
+  9: {label: 第9章 故郷には何が残った？, now: null, dates: {134: 1941年, 137: null}}
+  10: {label: まとめ 三成の家族はどうなった？, now: null, dates: {}}
+no_tag_from: 147
+
+references:
+  - "渡辺世祐『稿本石田三成』（1907。国立国会図書館デジタルコレクション）"
+  - "『新編弘前市史』通史編・資料編（弘前市立図書館 デジタルアーカイブ）・弘前市の文化財解説・太田市の解説・板柳町の掲示・長浜市ほかの観光パンフレット・新宿区の案内・文化庁・徳川美術館"
+  - "日本人名大辞典ほか辞典・藤田達生さんほか（サライ.jp）の記事・京都の特別公開の案内・佐賀郁朗さんの本の版元紹介（サンライズ出版）"
+
+credits: {}
+ai:
+  M01: {scene: 晴れ間の琵琶湖の東、山の上の城と城下の遠景（佐和山を思わせる）, pan: h, crops: &cM01 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M02: {scene: 朝もやの山城、石垣と櫓、遠くに湖, pan: h, crops: &cM02 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M03: {scene: 城の座敷で向き合う武士たちの後ろ姿（行灯の光、軍議）, pan: h, crops: &cM03 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M04: {scene: 山城を遠くから囲む軍勢の陣（旗に紋も字もなし）、夕暮れ, pan: h, crops: &cM04 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M05: {scene: 静かな山道と、煙がうすく流れる山の城跡（遠景）, pan: h, crops: &cM05 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M07: {scene: 京都の禅寺の門と石畳、朝, pan: h, crops: &cM07 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M08: {scene: 禅寺の堂内、僧衣の人が座る後ろ姿と障子の光, pan: h, crops: &cM08 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M09: {scene: 高野山を思わせる杉木立の山寺と参道, pan: v, crops: &cM09 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M10: {scene: 江戸時代の町家の座敷、縫い物をする女性の後ろ姿, pan: h, crops: &cM10 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M11: {scene: 日本海の波と北へ向かう小舟、曇り空, pan: h, crops: &cM11 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M12: {scene: 津軽の田園と遠くの岩木山、小さな社, pan: h, crops: &cM12 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], shrine: [1.5, 0.3, 0.75]}}
+  M13: {scene: 弘前の城下と城の遠景、曇り空, pan: h, crops: &cM13 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M14: {scene: 上野国の平野の村、茅葺きの屋敷と用水, pan: h, crops: &cM14 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M15: {scene: 座敷で赤ん坊を抱く女性の後ろ姿、朝の光, pan: h, crops: &cM15 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M16: {scene: 江戸の大名屋敷の座敷に座る若い藩主の後ろ姿, pan: h, crops: &cM16 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M17: {scene: 城内の小さな稲荷の社（字なし）、薄暗い堂内の小さな木像の影, pan: h, crops: &cM17 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M18: {scene: 弘前の武家屋敷の並びと堀の塀、朝, pan: h, crops: &cM18 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M19: {scene: 会津の城下町の通りと山並み, pan: h, crops: &cM19 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M20: {scene: 江戸城の奥御殿の廊下、打掛の女性の後ろ姿, pan: h, crops: &cM20 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M21: {scene: 漆塗りと金蒔絵の婚礼道具の棚（紋・字なし）、座敷の光, pan: h, crops: &cM21 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M22: {scene: 近江の村の神社の境内、苔むした石の塔のかけら、木漏れ日, pan: h, crops: &cM22 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M23: {scene: 座敷で扇を手に舞う女性の後ろ姿, pan: h, crops: &cM23 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M24: {scene: 京の西の山あいで薪と菜を運ぶ女性の後ろ姿、草庵, pan: h, crops: &cM24 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M25: {scene: 行灯のそばで古い箱から巻物を出す老人の手元, pan: h, crops: &cM25 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND: {scene: 終了画面。朝もやの山城と湖（右半分に余白）, pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:M08 wide
+- 1 ai:M11 wide
+- 2 ai:M15 wide
+- 3 ai:M20 wide
+- 4 ai:M02 wide
+- 5 ai:M04 wide
+- 6 ai:M03 wide
+- 7 ai:M02 right
+- 8 ai:M25 wide
+- 9 ai:M25 left
+- 10 ai:M03 right
+- 11 ai:M04 left
+- 12 ai:M05 wide
+- 13 ai:M03 left
+- 14 ai:M03 wide
+- 15 ai:M04 right
+- 16 ai:M04 wide
+- 17 ai:M05 wide
+- 18 ai:M25 wide
+- 19 ai:M10 wide
+- 20 ai:M10 left
+- 21 ai:M25 left
+- 22 ai:M02 wide
+- 23 ai:M16 wide
+- 24 ai:M16 left
+- 25 ai:M07 wide
+- 26 ai:M07 left
+- 27 ai:M08 left
+- 28 ai:M08 right
+- 29 ai:M07 right
+- 30 ai:M08 wide
+- 31 ai:M09 wide
+- 32 ai:M12 wide
+- 33 ai:M25 right
+- 34 ai:M08 left
+- 35 ai:M09 left
+- 36 ai:M07 wide
+- 37 ai:M10 right
+- 38 ai:M07 left
+- 39 ai:M07 right
+- 40 ai:M08 right
+- 41 ai:M02 left
+- 42 ai:M09 left
+- 43 ai:M10 wide
+- 44 ai:M10 left
+- 45 ai:M25 left
+- 46 ai:M23 wide
+- 47 ai:M24 wide
+- 48 ai:M10 right
+- 49 ai:M10 left
+- 50 ai:M25 wide
+- 51 ai:M25 right
+- 52 ai:M24 left
+- 53 ai:M11 wide
+- 54 ai:M16 wide
+- 55 ai:M11 left
+- 56 ai:M03 right
+- 57 ai:M12 wide
+- 58 ai:M11 right
+- 59 ai:M12 left
+- 60 ai:M25 left
+- 61 ai:M07 wide
+- 62 ai:M12 right
+- 63 ai:M25 wide
+- 64 ai:M13 wide
+- 65 ai:M25 right
+- 66 ai:M25 left
+- 67 ai:M04 wide
+- 68 ai:M12 wide
+- 69 ai:M13 left
+- 70 ai:M20 left
+- 71 ai:M13 right
+- 72 ai:M21 wide
+- 73 ai:M13 wide
+- 74 ai:M14 wide
+- 75 ai:M14 left
+- 76 ai:M25 wide
+- 77 ai:M16 wide
+- 78 ai:M15 wide
+- 79 ai:M15 left
+- 80 ai:M14 left
+- 81 ai:M09 right
+- 82 ai:M07 left
+- 83 ai:M16 right
+- 84 ai:M13 left
+- 85 ai:M16 wide
+- 86 ai:M16 left
+- 87 ai:M03 wide
+- 88 ai:M03 left
+- 89 ai:M16 right
+- 90 ai:M13 right
+- 91 ai:M15 right
+- 92 ai:M15 wide
+- 93 ai:M14 right
+- 94 ai:M12 left
+- 95 ai:M15 left
+- 96 ai:M18 left
+- 97 ai:M16 left
+- 98 ai:M16 wide
+- 99 ai:M18 wide
+- 100 ai:M18 left
+- 101 ai:M18 right
+- 102 ai:M13 left
+- 103 ai:M18 wide
+- 104 ai:M11 wide
+- 105 ai:M11 left
+- 106 ai:M09 wide
+- 107 ai:M09 left
+- 108 ai:M07 wide
+- 109 ai:M07 left
+- 110 ai:M11 left
+- 111 ai:M17 right
+- 112 ai:M17 left
+- 113 ai:M18 left
+- 114 ai:M04 left
+- 115 ai:M13 right
+- 116 ai:M20 wide
+- 117 ai:M19 wide
+- 118 ai:M19 left
+- 119 ai:M03 right
+- 120 ai:M25 left
+- 121 ai:M20 right
+- 122 ai:M20 left
+- 123 ai:M19 wide
+- 124 ai:M25 wide
+- 125 ai:M20 wide
+- 126 ai:M20 left
+- 127 ai:M21 left
+- 128 ai:M21 right
+- 129 ai:M09 left
+- 130 ai:M07 wide
+- 131 ai:M02 left
+- 132 ai:M05 wide
+- 133 ai:M22 wide
+- 134 ai:M22 left
+- 135 ai:M25 left
+- 136 ai:M05 left
+- 137 ai:M07 left
+- 138 ai:M08 wide
+- 139 ai:M07 right
+- 140 ai:M01 left
+- 141 ai:M02 right
+- 142 ai:M05 wide
+- 143 ai:M08 left
+- 144 ai:M18 right
+- 145 ai:M16 wide
+- 146 ai:M20 right
+- 147 ai:M01 wide
+- 148 ai:M08 right
+- 149 ai:M01 right
+- end ai:REND wide
+focus: {}
+fx:
+  M03: {lamp: {region: [0.2, 0.25, 0.8, 0.7]}}
+figures:
+- {from: 44, to: 44, spec: {type: stats, title: 稿本が挙げる娘の嫁ぎ先, items: [[豊後の安岐城主, 熊谷直盛, 三成の娘が嫁ぐ], [尾張の犬山城主, 石川貞清, 三成の娘が嫁ぐ]]}}
+- {from: 58, to: 59, spec: {type: map, title: 津軽への道（地元の伝え）, bounds: [133.0, 143.0, 33.8, 41.8], places: [[大坂, 135.50, 34.69], [小浜, 135.75, 35.50], [能登沖, 136.60, 37.90], [深味, 140.46, 40.70]], route: [大坂, 小浜, 能登沖, 深味]}}
+- {from: 126, to: 127, spec: null}
+figure_extend:
+- {line: 93, from: 93, to: 95}
+parts:
+- {type: versus3, from: 126, to: 127, items: [[関ヶ原で敗れる, 石田三成], [次女の夫, 岡重政], [重政の娘か孫娘, お振の方], [家光の長女, 千代姫]], every: 1.2}
+- {type: quote, from: 18, to: 18, label: 要点, text: 妻の最期を記すのは／合戦のあとにまとめられた記録, source: 『稿本石田三成』が引く『関ヶ原合戦記』ほか}
+- {type: quote, from: 28, to: 28, label: 要点, text: 僧になった嫡男を／家康は許した, source: 渡辺世祐『稿本石田三成』（1907）}
+- {type: quote, from: 50, to: 50, label: 要点, text: 江戸の本の「三成の娘」が／同じ娘かは分からない, source: 渡辺世祐『稿本石田三成』（1907）}
+- {type: quote, from: 63, to: 64, label: 要点, text: 嫡男の津軽落ちは信じ難い／一族や縁者が津軽を頼ることは少し想像できる, source: 渡辺世祐『稿本石田三成』（1907）の要旨}
+- {type: quote, from: 76, to: 76, label: 要点, text: 領地の由来を記す／同時代史料は無い, source: 『新編弘前市史』通史編2（大舘領について）}
+- {type: quote, from: 90, to: 90, label: 要点, text: 逸話は後の時代の記録の話／当時の記録ではうかがえない, source: 『新編弘前市史』通史編2}
+- {type: quote, from: 107, to: 107, label: 要点, text: 石田の家に豊臣の姓が／与えられた事実はない, source: 藤田達生さんほか（サライ.jp）の指摘}
+- {type: quote, from: 125, to: 125, label: 要点, text: 系図に伝わる血筋／同じ時代の記録では不確か, source: この動画のまとめ}
+- {type: quote, from: 147, to: 147, label: 要点, text: 僧として、別の名で、嫁ぎ先で／語り伝えられた, source: この動画のまとめ}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 32, note: 最期の3つの話}
+- {line: 59, note: 津軽への地図}
+- {line: 94, note: 母の食い違い}
+- {line: 128, note: 系図}
+- {end: true, note: 終了画面}

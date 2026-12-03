@@ -1,0 +1,156 @@
+# 物語完結型ショート 今川氏真のその後 s1（2026-12-03）。本編 scripts/ujizane-sonogo-story.yaml（12/7 19:00 公開、video_id oXRyzo_O5bE）から。12/8 09:30 に予約。
+# 形式は gracia_saigo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 今川氏真_facts_20261203.yaml、ujizane-NN）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ujizane/main/）の切り出しだけ。新しい絵は作らない。字・家紋は描かない。
+# 切り口：蹴鞠の愚将と呼ばれた当主が、1566年に楽市を命じた文書（本編 序章・第1章）。既出と重ねない：ほかの4本の切り口は自分の話の流れに要る一言以外は触れない。
+# hook＝愚将と呼ばれた氏真は、何を命じていたか（答えはこのショートの中：富士大宮の市を楽市にせよ）
+# tease＝国を失った氏真の家は、江戸で何になったのか（本編 第7章）
+# 数え直し：1566-1560＝6年後。数え23歳＝1560-1538+1。
+title: "今川氏真｜愚将の楽市"
+yt_title: "「愚将」と呼ばれた今川氏真は、1566年に楽市を命じていた　信長の楽市楽座より先の可能性、という見方"
+description: |-
+  長く「愚かな大将」と言われてきた今川氏真。江戸時代の『甲陽軍鑑』は、氏真を鈍すぎた大将の例に挙げています。
+  その氏真は、永禄9年、1566年の4月3日、富士大宮で毎月6度開かれる市について、役を止め、楽市にせよ、と富士氏に命じました。駒澤大学の久保田昌希さんは、信長の楽市楽座より先に行われた可能性がある、と見ています。
+  一方で、三河は離れ、遠江でも国衆の反乱が続きました。本編では、国を失った今川の家がその後どうなったのかを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#今川氏真"
+- "#楽市"
+- "#戦国時代"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/ujizane
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ujizane_sonogo_story_s1
+header:
+  tag: "今川氏真（今川義元の子）"
+  title: "「愚将」が命じた、《楽市》"
+now:
+- {at: "1560年", text: "1560年　桶狭間", point: 0}
+- {at: "1566年", text: "1566年4月　富士大宮", point: 1}
+- {at: "1568年", text: "1568年12月", point: 2}
+timeline:
+- {label: "1560"}
+- {label: "1566"}
+- {label: "1568"}
+shots:
+  U04_1:
+    kind: "ai"
+    file: "ujizane/main/U04.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "U04"
+  U03_2:
+    kind: "ai"
+    file: "ujizane/main/U03.jpg"
+    focus: [0.63, 0.5]
+    move: "left"
+    must: "U03"
+  U01_3:
+    kind: "ai"
+    file: "ujizane/main/U01.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "U01"
+  U02_4:
+    kind: "ai"
+    file: "ujizane/main/U02.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U02"
+  U04_5:
+    kind: "ai"
+    file: "ujizane/main/U04.jpg"
+    focus: [0.65, 0.5]
+    move: "right"
+    must: "U04"
+  U13_6:
+    kind: "ai"
+    file: "ujizane/main/U13.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "U13"
+  U05_7:
+    kind: "ai"
+    file: "ujizane/main/U01.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U01"
+  U06_8:
+    kind: "ai"
+    file: "ujizane/main/U06.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U06"
+  U17_9:
+    kind: "ai"
+    file: "ujizane/main/U17.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "U17"
+  U03_9:
+    kind: "ai"
+    file: "ujizane/main/U03.jpg"
+    focus: [0.63, 0.5]
+    move: "in"
+    must: "U03"
+lines:
+  # fact: ujizane-05, ujizane-31
+- 語り: "愚将と呼ばれた今川氏真は、市を、楽市にせよ、と命じる文書を、出していた。"
+  shot: U04_1
+  tone: 強調
+  pause: 0.12
+  # fact: ujizane-31, ujizane-70
+- 語り: "江戸時代の本、『甲陽軍鑑』は、氏真を、鈍すぎた大将の例に、挙げている。"
+  shot: U03_2
+  tone: 重い
+  pause: 0.12
+  # fact: ujizane-01, ujizane-02
+- 語り: "1560年、桶狭間で、父の義元が、信長に討たれた。"
+  shot: U01_3
+  tone: 重い
+  pause: 0.12
+  # fact: ujizane-01, ujizane-02
+- 語り: "氏真は、数えで23歳だった。"
+  shot: U03_9
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-05
+- 語り: "その6年後、1566年の4月3日。氏真は、富士大宮で、毎月6度開かれる市について、命令を出す。"
+  shot: U02_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-05, ujizane-71
+- 語り: "役、つまり市にかかる負担を止めて、楽市にせよ、と、富士氏に命じたのだ。"
+  shot: U04_5
+  tone: 強調
+  pause: 0.12
+  # fact: ujizane-71
+- 語り: "駒澤大学の久保田昌希さんは、信長の楽市楽座より、先に行われた可能性がある、と見ている。"
+  shot: U13_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-07
+- 語り: "一方で、三河は離れ、遠江でも、国衆、つまり地元の領主たちの、反乱が続いた。"
+  shot: U05_7
+  tone: 重い
+  pause: 0.12
+  # fact: ujizane-10
+- 語り: "そして1568年の12月13日、武田軍が駿府に入り、氏真は、掛川城へ逃れた。"
+  shot: U06_8
+  tone: 重い
+  pause: 0.12
+  # fact: ujizane-30
+- 語り: "では、国を失った氏真の家は、江戸で、何になったのか。"
+  shot: U17_9
+  tone: 疑問
+  pause: 0.12

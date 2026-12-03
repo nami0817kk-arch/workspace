@@ -1,0 +1,155 @@
+# 物語完結型ショート 秀長if s5（2026-12-03）。本編 scripts/hidenaga-if-story.yaml（12/7 12:00 公開、video_id rCNBsS1kSUQ）から。12/8 に予約。
+# 形式は katsuyori_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 豊臣秀長if_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/hidenaga-if/main/ S01〜S15）の切り出しと、実在の絵。切腹・死の場面そのものは描かない。史料に無い様子は足さない。
+title: 秀長の跡を継いだ｜秀保の死
+yt_title: 豊臣秀長の養子・秀保は17歳で死去、大和豊臣家は絶えた　その3か月後に秀次が切腹
+description: '豊臣秀長の跡を継いだ養子の秀保は、文禄4年の4月16日、大和の十津川で、17歳で亡くなりました。死因は記録によって書き方が違います。『多聞院日記』は死因を書かず、『駒井日記』は病を伝え、江戸中期の『武徳編年集成』は溺れた話を載せます。その約3か月後には、関白の秀次が高野山で切腹しました。
+
+
+  本編では、もしも秀長が長生きしていたら豊臣家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#豊臣秀長'
+- '#豊臣秀保'
+- '#豊臣秀次'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像や屏風は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/hidenaga-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: hidenaga_if_story_s5
+header:
+  tag: 秀長の養子・秀保
+  title: 大和豊臣家の《断絶》
+now:
+- at: 文禄4年の4月16日
+  text: 文禄4年4月16日　大和・十津川
+  point: 0
+- at: 7月15日
+  text: 文禄4年7月15日　高野山
+  point: 0
+- at: もしも秀長が
+  text: もしも　生きていたら
+  point: 0
+timeline:
+- label: '1595'
+- label: '1615'
+shots:
+  S02:
+    kind: ai
+    file: hidenaga-if/main/S02.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 朝霧の郡山の城
+  S09:
+    kind: ai
+    file: hidenaga-if/main/S09.jpg
+    focus:
+    - 0.6
+    - 0.5
+    move: left
+    must: 山道
+  S10:
+    kind: ai
+    file: hidenaga-if/main/S10.jpg
+    focus:
+    - 0.4
+    - 0.5
+    move: right
+    must: 灯のもとの書状と机
+  S10b:
+    kind: ai
+    file: hidenaga-if/main/S10.jpg
+    focus:
+    - 0.65
+    - 0.5
+    move: in
+    must: 書状
+  TSU:
+    kind: real
+    image: paintings/hidenaga_hidetsugu.jpg
+    crop:
+    - 0.11
+    - 0.08
+    - 0.86
+    - 0.8
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 《豊臣秀次像》17世紀前半
+    must: 秀次の肖像
+    text_box: true
+  S11:
+    kind: ai
+    file: hidenaga-if/main/S11.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 高野山の杉木立の参道
+  S13:
+    kind: ai
+    file: hidenaga-if/main/S13.jpg
+    focus:
+    - 0.35
+    - 0.5
+    move: in
+    must: 幼子の遊具
+lines:
+  # fact: hidenaga-03
+- 語り: "豊臣秀長の家は、秀長の死から、わずか4年ほどで、絶えてしまう。"
+  shot: S02
+  tone: 重い
+  pause: 0.12
+  # fact: hidenaga-03
+- 語り: "文禄4年の4月16日。秀長の養子、秀保が、大和の十津川で、17歳で亡くなる。"
+  shot: S09
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-35
+- 語り: "死因は、記録で違う。｜多聞院日記は、死因を書かない。｜駒井日記は、病を伝える。"
+  shots: [S10, S10, S10]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-35
+- 語り: "溺れた、という話を載せるのは、江戸中期の、武徳編年集成だ。"
+  shot: S10b
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-42
+- 語り: "その3か月後の、7月15日。秀吉の甥で、関白だった秀次が、高野山で、切腹する。"
+  shot: S11
+  tone: 重い
+  pause: 0.12
+  # fact: hidenaga-10
+- 語り: "黒田基樹さんは、秀長が早くに亡くならなければ、秀次が秀吉の次の当主となり、秀長が支えたはずだ、とみる。"
+  shot: TSU
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-63, hidenaga-10
+- 語り: "では、もしも秀長が生きていたら、幼い秀頼は、誰が支えたのか。"
+  shot: S13
+  tone: 疑問
+  pause: 0.15

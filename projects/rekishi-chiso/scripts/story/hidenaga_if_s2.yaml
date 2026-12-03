@@ -1,0 +1,174 @@
+# 物語完結型ショート 秀長if s2（2026-12-03）。本編 scripts/hidenaga-if-story.yaml（12/7 12:00 公開、video_id rCNBsS1kSUQ）から。12/8 に予約。
+# 形式は katsuyori_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 豊臣秀長if_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/hidenaga-if/main/ S01〜S15）の切り出しと、実在の絵。切腹・死の場面そのものは描かない。史料に無い様子は足さない。
+title: 秀長の死から｜65日と219日
+yt_title: 豊臣秀長の死から65日後に千利休が切腹、219日後に鶴松が死去　天正19年に秀吉が失ったもの
+description: '天正19年の1月22日、豊臣秀長が大和の郡山城で亡くなります。65日後の2月28日に千利休が切腹し、219日後の8月5日には、秀吉の幼い息子の鶴松が亡くなりました。この年は閏1月があるので、間は日で数えています。
+
+
+  利休の切腹の理由には定説がなく、研究では、秀長の死後の政権内の政治闘争を挙げる説もあります。
+
+
+  本編では、もしも秀長が長生きしていたら豊臣家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#豊臣秀長'
+- '#千利休'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像や屏風は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/hidenaga-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: hidenaga_if_story_s2
+header:
+  tag: 天正19年の豊臣家
+  title: 秀長の死の《65日後》
+now:
+- at: 天正19年の1月22日
+  text: 天正19年1月22日　大和・郡山
+  point: 0
+- at: 2月28日
+  text: 天正19年2月28日　京・聚楽
+  point: 0
+- at: 8月5日
+  text: 天正19年8月5日
+  point: 0
+- at: その年の12月
+  text: 天正19年12月
+  point: 0
+timeline:
+- label: '1591'
+- label: '1615'
+shots:
+  S02:
+    kind: ai
+    file: hidenaga-if/main/S02.jpg
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    must: 朝霧の郡山の城
+  SHU:
+    kind: real
+    image: paintings/hidenaga_portrait_shungakuin.jpg
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 1.0
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 豊臣秀長の肖像（奈良・春岳院蔵とされる、江戸時代）
+    must: 秀長の肖像
+  RIK:
+    kind: real
+    image: paintings/hidenaga_rikyu_tohaku.jpg
+    crop:
+    - 0.0
+    - 0.3
+    - 1.0
+    - 0.95
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 長谷川等伯《千利休像》（春屋宗園賛、1595年）
+    must: 利休の肖像
+    text_box: true
+  S06:
+    kind: ai
+    file: hidenaga-if/main/S06.jpg
+    focus:
+    - 0.55
+    - 0.5
+    move: in
+    must: 茶室へ続く露地
+  S13:
+    kind: ai
+    file: hidenaga-if/main/S13.jpg
+    focus:
+    - 0.35
+    - 0.5
+    move: in
+    must: 幼子の遊具
+  HID:
+    kind: real
+    image: paintings/hidenaga_hideyoshi_portrait_1600.jpg
+    crop:
+    - 0.0
+    - 0.2
+    - 1.0
+    - 1.0
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 《豊臣秀吉像》1600年ごろ
+    must: 秀吉の肖像
+    text_box: true
+  S12:
+    kind: ai
+    file: hidenaga-if/main/S12.jpg
+    focus:
+    - 0.65
+    - 0.5
+    move: in
+    must: 夕暮れの城
+lines:
+  # fact: hidenaga-56
+- 語り: "秀長の死から、秀吉のまわりで、立て続けに、人がいなくなる。"
+  shot: SHU
+  tone: 重い
+  pause: 0.12
+  # fact: hidenaga-56
+- 語り: "天正19年の1月22日。秀長は、大和の郡山城で、亡くなる。"
+  shot: S02
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-30, hidenaga-32
+- 語り: "その65日後の2月28日。千利休が、聚楽の屋敷で、切腹する。"
+  shot: RIK
+  tone: 重い
+  pause: 0.12
+  # fact: hidenaga-30
+- 語り: "理由に、定説はない。｜大徳寺の木像。｜茶道具の売買。｜秀長の死後の、政治の争いを挙げる説もある。"
+  shots: [S06, S06, S06, S06]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-33
+- 語り: "そして8月5日。秀長の死から219日後に、秀吉の幼い息子、鶴松が、数え3歳で亡くなる。"
+  shot: S13
+  tone: 重い
+  pause: 0.12
+  # fact: hidenaga-26
+- 語り: "その年の12月の末、｜秀吉は、関白を、甥の秀次に譲り、翌年の春、海を渡ると表明した。"
+  shots: [HID, HID]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidenaga-11
+- 語り: "もしも秀長が生きていたら、この政権は、何が違ったのか。"
+  shot: S12
+  tone: 疑問
+  pause: 0.15

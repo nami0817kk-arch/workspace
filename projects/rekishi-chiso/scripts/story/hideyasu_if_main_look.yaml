@@ -1,0 +1,243 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも結城秀康が将軍になっていたら、徳川家はどうなった？（scripts/hideyasu-if-story.yaml）。chiso/storymain.py が読む。
+# 12-03 前半担当が作成（12/8 12:00 公開予定）。hidenaga_if_main_look.yaml を写した下書き。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい Gemini の絵は S01〜S15 と T01（サムネ用）。後半の担当が作る。置き場：out/story/hideyasu-if/main/ に S01.png のように置く。
+#   S01=秀康（想像図）。馬の手綱を取り、遠くを見る若い武将の後ろ姿
+#   S02=朝の遠江の水辺の村と松（人物なし）
+#   S03=大坂城の広い座敷。灯と文机、無人（人物なし）
+#   S04=城の脇の長い馬場と、鞍を置いた馬1頭（人物なし）
+#   S05=下総の結城の城下。堀と田と町屋（人物なし）
+#   S06=夕暮れの街道と、遠くへ続く旗の列（人物は小さな遠景）
+#   S07=会津の方角の山並みと、陣の幕と篝火（人物なし）
+#   S08=雪の越前の城下と堀（人物なし）
+#   S09=灯のもとの文机と、広げた書状（読めない筆の跡）
+#   S10=評定の座敷。並んだ5つの円座と灯（人物なし）
+#   S11=病床の間。几帳と薬の器、差し込む朝の光（人物なし）
+#   S12=雨の街道を進む行列の遠景
+#   S13=炎と煙の大坂城の遠景（人物なし）
+#   S14=豊後の海辺の静かな屋敷と松（人物なし）
+#   S15=終了画面用。夕暮れの越前の海と空（右半分を空けた構図）
+#   足りない所は秀長・勝頼の回などの人物なし風景を out/story/hideyasu-if/main/ に写して使ってよい（out/ は git に入らない）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（秀康 S01 の後ろ姿）だけ。切腹・戦死の場面そのものは描かない。文字・紋の入った絵にしない。
+#   shots の ai:S.. は後半の担当が絵を見て並べ替えてよい（行と合わない所は直す）。frame:/part: は実在の絵。
+script: scripts/hideyasu-if-story.yaml
+out: hideyasu_if_story_main
+art_dir: out/story/hideyasu-if/ph
+main_art_dir: out/story/hideyasu-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 秀康が将軍なら、徳川家はどうなった？, now: 慶長12年, dates: {}}
+  1: {label: 第1章 秀康は、徳川の跡取りだったのか, now: 天正2年, dates: {14: 天正7年, 15: 天正12年, 19: 天正15年, 22: 天正18年}}
+  2: {label: 第2章 秀康は、なぜ関東に残ったのか, now: 慶長3年, dates: {29: 慶長4年, 30: 慶長5年7月, 39: 慶長6年9月}}
+  3: {label: 第3章 分岐1・跡継ぎの相談で選ばれたら, now: 慶長5年, dates: {}}
+  4: {label: 第4章 分岐2・2年で終わる将軍だったら, now: 慶長8年10月, dates: {61: 慶長10年, 63: 慶長11年, 64: 慶長12年3月, 66: 慶長12年閏4月}}
+  5: {label: 第5章 分岐3・忠直が次を継いでいたら, now: 慶長12年, dates: {78: 慶長16年, 79: 元和元年, 82: 元和8年, 83: 元和9年正月, 84: 元和9年, 91: 慶安3年, 92: 慶長12年}}
+  6: {label: 第6章 秀康の家と、将軍家のその後, now: 寛永元年, dates: {101: 天和元年, 103: 元禄11年, 105: 正徳6年, 106: 江戸の中ごろ, 108: 天保9年, 109: 幕末}}
+  7: {label: まとめ もしも秀康が将軍になっていたら, now: null, dates: {}}
+
+references:
+  - "『福井県史』通史編3 近世一（結城秀康・秀康と秀忠・越前拝領・拝領高・秀康死去）・福井県立歴史博物館ニュース No.69（2024）・福井県文書館 松平文庫テーマ展「どうする秀康」（2023）・福井の戦国 歴史秘話（福井県）"
+  - "『越叟夜話』・『南越雑話』・『越藩史略』・『大久保家留書』・『当代記』・『義演准后日記』・『御湯殿上日記』・毛利家の文書・『伊達家文書』（県史・展示が紹介する範囲。原本は未見）"
+  - "『東照宮御実紀附録』巻九・巻十一（Wikisource の翻刻）・本郷和人さん・小和田哲男さん・渡邊大門さんの記事・レファレンス協同データベース"
+  - "黒田基樹さんの講演（福井県文書館研究紀要15・2018）・小宮木代良さんの講演（同16・2019）・堀井雅弘さん（同20・2023）・福井市立郷土歴史博物館の展示解説シート・津山市の文化財の解説"
+  - "日本大百科全書・世界大百科事典・日本人名大辞典・ブリタニカ（コトバンク）・大分市の文化財の解説"
+no_tag_from: 112
+
+ai:
+  S01: {scene: 秀康（想像図）。馬の手綱を取り、遠くを見る若い武将の後ろ姿, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 朝の遠江の水辺の村と松（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 大坂城の広い座敷。灯と文机、無人（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 城の脇の長い馬場と鞍を置いた馬（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 下総の結城の城下。堀と田と町屋（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 夕暮れの街道と遠くへ続く旗の列, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S07: {scene: 会津の山並みと陣の幕と篝火（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 雪の越前の城下と堀（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 灯のもとの文机と広げた書状（読めない筆の跡）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 評定の座敷に並ぶ円座と灯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 病床の間。几帳と薬の器、朝の光（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 雨の街道を進む行列の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S13: {scene: 炎と煙の大坂城の遠景（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 豊後の海辺の静かな屋敷と松（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: 終了画面用。夕暮れの越前の海と空（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/mikata_yuki_hideyasu_portrait.jpg: 《結城秀康像》17〜19世紀
+  paintings/mikata_tokugawa_hidetada_kano.jpg: 《徳川秀忠像》17世紀（狩野派）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ
+  paintings/ieyasu_honda_tadakatsu_portrait.jpg: 《本多忠勝像》17世紀前半
+  paintings/ieyasu_ii_naomasa_portrait.jpg: 《井伊直政像》江戸時代
+  paintings/yodo_kitanosho_fukui_map.jpg: 越前国福井城図（江戸時代、国会図書館蔵）
+  paintings/toshiie_fukui_castle_ndl222.jpg: 越前福井城之図（国会図書館蔵）
+  paintings/mikata_totomi_kuniezu_1838.jpg: 天保国絵図 遠江国（1838年、国立公文書館蔵）
+  paintings/ieyasu_edo_keicho_ezu_1608.jpg: 慶長13年（1608）の江戸の絵図（東京都立中央図書館蔵）
+  paintings/hideyoshi_jurakudai_screen_mitsui.jpg: 《聚楽第図屏風》桃山時代（三井記念美術館蔵）
+  paintings/ieyasu_sekigahara_zubyobu.jpg: 《関ヶ原合戦図屏風》江戸時代
+  paintings/ieyasu_osaka_summer_screen_kuroda.jpg: 《大坂夏の陣図屏風》右隻（黒田屏風、大阪城天守閣蔵、17世紀）
+
+shots:
+  # 序章（0〜9）
+  - 0 ai:S01 wide
+  - 1 ai:S03 wide
+  - 2 ai:S10 wide
+  - 3 frame:paintings/mikata_tokugawa_hidetada_kano.jpg
+  - 4 frame:paintings/mikata_yuki_hideyasu_portrait.jpg
+  - 5 ai:S02 wide
+  - 6 ai:S10 left
+  - 7 ai:S06 wide
+  - 8 ai:S09 wide
+  - 9 ai:S02 wide
+  # 第1章（10〜26）
+  - 10 part:paintings/mikata_totomi_kuniezu_1838.jpg
+  - 11 ai:S02 wide
+  - 12 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 13 ai:S09 left
+  - 14 ai:S02 left
+  - 15 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 16 ai:S09 right
+  - 17 ai:S03 wide
+  - 18 ai:S06 left
+  - 19 ai:S01 wide
+  - 20 ai:S04 wide
+  - 21 ai:S04 left
+  - 22 ai:S05 wide
+  - 23 frame:paintings/mikata_tokugawa_hidetada_kano.jpg
+  - 24 ai:S09 wide
+  - 25 ai:S05 left
+  - 26 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  # 第2章（27〜41）
+  - 27 part:paintings/hideyoshi_jurakudai_screen_mitsui.jpg
+  - 28 ai:S03 wide
+  - 29 ai:S03 left
+  - 30 ai:S06 wide
+  - 31 ai:S07 wide
+  - 32 ai:S07 left
+  - 33 ai:S01 left
+  - 34 ai:S07 right
+  - 35 ai:S09 wide
+  - 36 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  - 37 ai:S08 wide
+  - 38 ai:S09 left
+  - 39 part:paintings/toshiie_fukui_castle_ndl222.jpg
+  - 40 ai:S08 left
+  - 41 ai:S10 wide
+  # 第3章 分岐1（42〜58）
+  - 42 ai:S10 left
+  - 43 ai:S10 right
+  - 44 frame:paintings/ieyasu_ii_naomasa_portrait.jpg
+  - 45 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 46 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg
+  - 47 ai:S03 wide
+  - 48 ai:S09 wide
+  - 49 ai:S10 left
+  - 50 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  - 51 part:paintings/ieyasu_edo_keicho_ezu_1608.jpg
+  - 52 ai:S10 wide
+  - 53 ai:S05 right
+  - 54 ai:S09 right
+  - 55 frame:paintings/mikata_yuki_hideyasu_portrait.jpg
+  - 56 ai:S03 right
+  - 57 ai:S01 wide
+  - 58 ai:S08 wide
+  # 第4章 分岐2（59〜77）
+  - 59 ai:S09 wide
+  - 60 part:paintings/hideyoshi_jurakudai_screen_mitsui.jpg
+  - 61 part:paintings/ieyasu_edo_keicho_ezu_1608.jpg
+  - 62 ai:S03 left
+  - 63 ai:S08 right
+  - 64 ai:S12 wide
+  - 65 ai:S11 wide
+  - 66 ai:S11 left
+  - 67 ai:S09 left
+  - 68 ai:S11 right
+  - 69 ai:S08 left
+  - 70 ai:S12 left
+  - 71 ai:S08 wide
+  - 72 ai:S03 wide
+  - 73 ai:S01 left
+  - 74 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+  - 75 ai:S10 wide
+  - 76 ai:S03 right
+  - 77 ai:S08 right
+  # 第5章 分岐3（78〜97）
+  - 78 ai:S03 wide
+  - 79 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+  - 80 ai:S13 wide
+  - 81 ai:S03 left
+  - 82 ai:S09 wide
+  - 83 ai:S06 right
+  - 84 ai:S12 wide
+  - 85 ai:S08 wide
+  - 86 ai:S09 left
+  - 87 ai:S09 right
+  - 88 ai:S03 right
+  - 89 ai:S08 left
+  - 90 ai:S09 wide
+  - 91 ai:S14 wide
+  - 92 ai:S10 left
+  - 93 ai:S03 wide
+  - 94 ai:S14 left
+  - 95 ai:S10 right
+  - 96 part:paintings/yodo_kitanosho_fukui_map.jpg
+  - 97 ai:S08 right
+  # 第6章 その後（98〜112）
+  - 98 part:paintings/toshiie_fukui_castle_ndl222.jpg
+  - 99 ai:S08 wide
+  - 100 ai:S09 wide
+  - 101 ai:S08 left
+  - 102 ai:S03 left
+  - 103 ai:S05 wide
+  - 104 ai:S03 wide
+  - 105 ai:S03 right
+  - 106 ai:S12 right
+  - 107 ai:S06 wide
+  - 108 part:paintings/yodo_kitanosho_fukui_map.jpg
+  - 109 ai:S14 right
+  - 110 ai:S10 wide
+  - 111 ai:S06 left
+  - 112 ai:S08 right
+  # まとめ（113〜118）
+  - 113 frame:paintings/mikata_yuki_hideyasu_portrait.jpg
+  - 114 ai:S11 wide
+  - 115 ai:S10 left
+  - 116 ai:S14 wide
+  - 117 ai:S01 wide
+  - 118 ai:S08 wide
+  - end ai:S15 left
+figures: []
+
+focus: {}
+
+fx:
+  S07: {fire: {region: [0.3, 0.55, 0.75, 0.9]}}
+  S08: {mist: {region: [0, 0.45, 1, 0.85], alpha: 0.10, speed: 5}}
+  S09: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S13: {fire: {region: [0.25, 0.25, 0.8, 0.6]}, smoke: {region: [0.3, 0.1, 0.9, 0.4]}}
+
+paint_fx: {}
+
+parts:
+  - {type: quote, from: 1, to: 1, label: 史料, text: 家康の「惣領子」（跡取りの子）, source: 天正12年の文書（福井県立歴史博物館の紹介）}
+  - {type: names, from: 7, to: 9, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[結城秀康, 家康の次男, paintings/mikata_yuki_hideyasu_portrait.jpg, [0.5, 0.3]],
+             [徳川秀忠, 弟・2代将軍, paintings/mikata_tokugawa_hidetada_kano.jpg, [0.5, 0.3]],
+             [徳川家康, 二人の父, paintings/ieyasu_portrait_toshodaigongen.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 36, to: 36, label: 史料, text: 一世の大慶, source: 家康の賞詞（「家譜」など。福井県史の引用）}
+  - {type: quote, from: 55, to: 55, label: 要点, text: 秀康は信頼され、尊重されていた, source: 福井県立歴史博物館ニュース No.69（2024）の趣旨}
+  - {type: quote, from: 67, to: 67, label: 史料, text: 日来唐瘡相煩い、其の上虚なり, source: 『当代記』（福井県史の引用）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 1, note: 序章 引用札 惣領子}
+  - {line: 8, note: 序章 覚えてほしい名前}
+  - {line: 34, note: くい違い・図 秀康が残った経緯は記録で違う}
+  - {line: 45, note: 図 跡継ぎの相談（御実紀附録）}
+  - {line: 56, note: もしもの表 分岐1}
+  - {line: 67, note: 引用札 当代記}
+  - {line: 75, note: もしもの表 分岐2}
+  - {line: 78, note: 系図 家康の子と孫}
+  - {line: 87, note: くい違い・図 忠直が越前を去った理由}
+  - {line: 95, note: もしもの表 分岐3}
+  - {line: 99, note: 図 秀康の子の家}
+  - {line: 108, note: 図 将軍家の子が越前の家へ}
+  - {end: true, note: 終了画面の空き}

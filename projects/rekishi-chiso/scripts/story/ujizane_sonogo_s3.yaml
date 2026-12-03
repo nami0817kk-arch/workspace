@@ -1,0 +1,165 @@
+# 物語完結型ショート 今川氏真のその後 s3（2026-12-03）。本編 scripts/ujizane-sonogo-story.yaml（12/7 19:00 公開、video_id oXRyzo_O5bE）から。12/8 15:30 に予約。
+# 形式は gracia_saigo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 今川氏真_facts_20261203.yaml、ujizane-NN）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ujizane/main/）の切り出しだけ。新しい絵は作らない。字・家紋は描かない。
+# 切り口：1575年、信長が氏真に蹴鞠を所望した記事と、親の仇の前の蹴鞠という見方への疑問（本編 第4章）。既出と重ねない：ほかの4本の切り口は自分の話の流れに要る一言以外は触れない。
+# hook＝信長が氏真に所望したものは（答えはこのショートの中：相国寺での鞠）
+# tease＝信長に召し抱えられたという話は本当か（本編 第4章の後半：真偽は疑わしいとする解説）
+# 数え直し：天正3年＝1575。1575-1560＝桶狭間の15年後。
+title: "今川氏真｜信長と蹴鞠"
+yt_title: "信長は、今川氏真に蹴鞠を所望した　『信長公記』の記事と、「親の仇の前で披露した」という見方への疑問"
+description: |-
+  天正3年、1575年。『信長公記』には、3月16日に今川氏真が出仕したことと、氏真が鞠を遊ぶと聞いた信長が、3月20日に相国寺でこれを所望したことが書かれています。
+  「親の仇の前で蹴鞠を披露した」という見方に、黒田基樹さんは、駿河を取り戻すための政治的な会見だったと考えられるとして、疑問を示しています。久保田昌希さんは、割り切りと、何かチャンスがあれば、という考えだったのでは、と見ています。
+  本編では、氏真のその後を記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#今川氏真"
+- "#織田信長"
+- "#蹴鞠"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/ujizane
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ujizane_sonogo_story_s3
+header:
+  tag: "今川氏真（今川義元の子）"
+  title: "信長が求めた《蹴鞠》"
+now:
+- {at: "3月16日", text: "1575年3月16日　出仕", point: 1}
+- {at: "3月20日", text: "1575年3月20日　相国寺", point: 1}
+timeline:
+- {label: "1560"}
+- {label: "1575"}
+shots:
+  U12_1:
+    kind: "ai"
+    file: "ujizane/main/U12.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U12"
+  U11_2:
+    kind: "ai"
+    file: "ujizane/main/U11.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U11"
+  U03_3:
+    kind: "ai"
+    file: "ujizane/main/U03.jpg"
+    focus: [0.63, 0.5]
+    move: "right"
+    must: "U03"
+  U12_4:
+    kind: "ai"
+    file: "ujizane/main/U12.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "U12"
+  U12_5:
+    kind: "ai"
+    file: "ujizane/main/U12.jpg"
+    focus: [0.65, 0.5]
+    move: "left"
+    must: "U12"
+  U11_6:
+    kind: "ai"
+    file: "ujizane/main/U11.jpg"
+    focus: [0.4, 0.5]
+    move: "right"
+    must: "U11"
+  U02_7:
+    kind: "ai"
+    file: "ujizane/main/U02.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "U02"
+  U03_8:
+    kind: "ai"
+    file: "ujizane/main/U03.jpg"
+    focus: [0.62, 0.5]
+    move: "in"
+    must: "U03"
+  U14_9:
+    kind: "ai"
+    file: "ujizane/main/U12.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "U12"
+  U12_10:
+    kind: "ai"
+    file: "ujizane/main/U12.jpg"
+    focus: [0.6, 0.5]
+    move: "right"
+    must: "U12"
+  U02_11:
+    kind: "ai"
+    file: "ujizane/main/U02.jpg"
+    focus: [0.55, 0.5]
+    move: "left"
+    must: "U02"
+lines:
+  # fact: ujizane-59, ujizane-20
+- 語り: "桶狭間で父を討った織田信長が、今川氏真に、蹴鞠を所望した。『信長公記』に、そんな記事がある。"
+  shot: U12_1
+  tone: 強調
+  pause: 0.12
+  # fact: ujizane-59
+- 語り: "天正3年、1575年の3月16日。氏真は、信長のもとに出仕して、品を献上した。"
+  shot: U11_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-59
+- 語り: "信長は、宗祇の香炉は氏真に返し、千鳥の香炉は、手元に置いた、とある。"
+  shot: U03_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-20, ujizane-59
+- 語り: "そして、氏真が鞠を遊ぶと聞いた信長は、3月20日、京都の相国寺で、これを所望した。"
+  shot: U12_4
+  tone: 強調
+  pause: 0.12
+  # fact: ujizane-60
+- 語り: "この日は、公家衆が並んだ。"
+  shot: U14_9
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-60
+- 語り: "信長は、見物した、と紹介されている。"
+  shot: U12_10
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-63
+- 語り: "親の仇の前で、蹴鞠を披露した。よく聞く見方だ。"
+  shot: U12_5
+  tone: 重い
+  pause: 0.12
+  # fact: ujizane-63
+- 語り: "黒田基樹さんは、これに疑問を示す。駿河を取り戻すための、政治的な会見だった、と考えられるからだ。"
+  shot: U11_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-63
+- 語り: "久保田昌希さんは、こう推し量る。割り切りがあった。"
+  shot: U02_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-63
+- 語り: "何かチャンスがあれば、とも。"
+  shot: U02_11
+  tone: しみじみ
+  pause: 0.12
+  # fact: ujizane-22
+- 語り: "では、氏真が信長に召し抱えられた、という話は、本当なのか。"
+  shot: U03_8
+  tone: 疑問
+  pause: 0.12
