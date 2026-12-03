@@ -221,7 +221,7 @@ class ClassWorld {
 
   /// 空いた王座を、その段のランキングで一番上の（王者でない）選手に渡す
   void vacate(Belt t) {
-    final next = ranked[t.tier]!.where((n) => !isChamp(n.id)).toList();
+    final next = ranked[t.tier]!.where((n) => !isChamp(n.id)).toList()..sort((a, b) => b.points.compareTo(a.points));
     champs[t] = next.isEmpty ? 0 : next.first.id;
   }
 

@@ -60,6 +60,11 @@ class _MatchSheetState extends State<_MatchSheet> {
               ),
           ]),
           const SizedBox(height: 8),
+          if (opts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(tr('王者は王座の懸からない試合を組まない。防衛戦の話を待つか、上の王座へ申し込もう', 'Champions do not take non-title fights. Wait for a defense, or ask for a bigger title'), style: ts(13, c: C.sub, h: 1.5)),
+            ),
           for (final o in opts) _OptionCard(ctl: widget.ctl, f: f, o: o, when: when),
         ]),
       ),

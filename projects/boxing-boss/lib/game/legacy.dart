@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'bout.dart';
 import 'career.dart';
+import 'fairmatch.dart';
 import 'fighter.dart';
 import 'game.dart';
 import 'gym.dart';
@@ -148,9 +149,12 @@ extension Legacy on Game {
         continue;
       }
       if (week - fd.week < 12 || booked(f) || f.sidelined || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
+      // 相手が王者なら挑戦、自分が王者なら防衛戦。どちらもできなければ、時期が来るまで待つ
+      final (ok, gt, gd) = grudgeTerms(f, npcById(f.cls, fd.npc.id) ?? fd.npc);
+      if (!ok || oppTaken(f, fd.npc)) continue;
       offers.removeWhere((o) => o.fighterId == f.id); // 因縁の再戦を先にする
       final rv = rivals[fd.rival];
-      offers.add(Offer(fighterId: f.id, opp: fd.npc, rounds: licenseRounds(f), purse: (purseFor(licenseRounds(f), ranked: true, reputation: gym.reputation) * 1.5).round(), week: week + 10, expires: week + 2,
+      offers.add(Offer(fighterId: f.id, opp: fd.npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.5).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
           fromJa: '因縁の再戦（${rv.nameJa}）', fromEn: 'Grudge rematch (${rv.name})', weak: Weak.values[rng.range(0, Weak.values.length - 1)]));
       add('会見で${fd.npc.fullName}が「${f.shortName}なんか、また倒してやる」と言い放った', 'At the presser, ${fd.npc.fullName} says he will beat ${f.shortName} again', bad: true);
     }
