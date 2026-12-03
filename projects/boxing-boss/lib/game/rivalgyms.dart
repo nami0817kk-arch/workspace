@@ -7,6 +7,8 @@ import 'fighter.dart';
 import 'game.dart';
 import 'naming.dart';
 import 'gymplus.dart';
+import 'gymbook.dart';
+import 'coaching.dart';
 import 'lang.dart';
 import 'legacy.dart';
 import 'life.dart';
@@ -231,7 +233,7 @@ extension RivalGyms on Game {
       f.motivation = math.min(100, f.motivation + 10);
       gym.reputation = math.min(100, gym.reputation + 1);
       lifeLog(f, '${awardsJa[k]}を受賞', 'Won ${awardsEn[k]}', big: true);
-      x['aw'] = [...((x['aw'] as List?) ?? []), {'k': k, 'f': f.fullName, 'w': week}];
+      x['aw'] = [...((x['aw'] as List?) ?? []), {'k': k, 'f': f.fullJa, 'fe': f.fullEn, 'w': week}];
       add('${f.fullName}が${awardsJa[k]}に選ばれた！', '${f.fullName} wins ${awardsEn[k]}!', good: true);
     }
 
@@ -248,7 +250,7 @@ extension RivalGyms on Game {
     final spirit = fighters.where((f) => ((yt['spirit${f.id}'] as num?) ?? 0) > 0).firstOrNull;
     award(4, spirit, spirit != null);
     if (pos == 1 && best != null) {
-      x['aw'] = [...((x['aw'] as List?) ?? []), {'k': 5, 'f': gym.nameJa, 'w': week}];
+      x['aw'] = [...((x['aw'] as List?) ?? []), {'k': 5, 'f': gym.nameJa, 'fe': gym.nameEn, 'w': week}];
       add('${gym.nameJa}が最優秀ジムに選ばれた！', '${gym.nameEn} is Gym of the Year!', good: true);
     }
     // 1年の振り返り
@@ -276,8 +278,9 @@ extension RivalGyms on Game {
       final old = rc[k] as Map?;
       final better = old == null || (lower ? v < (old['v'] as num) : v > (old['v'] as num));
       if (!better) return;
-      rc[k] = {'v': v, 'n': f.fullName, 'w': week};
-      if (old != null && old['n'] != f.fullName) {
+      rc[k] = {'v': v, 'n': f.fullJa, 'ne': f.fullEn, 'id': f.id, 'w': week};
+      // 破ったのが別の選手か（名前は言語で変わるので番号で。古い保存は日本語の名前で）
+      if (old != null && (old['id'] != null ? (old['id'] as num).toInt() != f.id : old['n'] != f.fullJa && old['n'] != f.fullEn)) {
         note('ジムの記録を破った：$ja（${f.fullName}・$v）', 'Gym record broken: $en (${f.fullName}, $v)', good: true);
         lifeLog(f, 'ジムの記録を破った：$ja', 'Broke a gym record: $en');
         f.motivation = math.min(100, f.motivation + 5);
@@ -293,7 +296,7 @@ extension RivalGyms on Game {
       if (o.title != null && !o.defense) {
         beat('young', f.age, '最年少王者', 'Youngest champion', lower: true);
         beat('old', f.age, '最年長王者', 'Oldest champion');
-        x['champs'] = [...((x['champs'] as List?) ?? []), {'n': f.fullName, 'b': o.title!.key, 'w': week, 'o': o.opp.fullName, 'a': f.age}];
+        x['champs'] = [...((x['champs'] as List?) ?? []), {'n': f.fullJa, 'ne': f.fullEn, 'b': o.title!.key, 'w': week, 'o': o.opp.fullJa, 'oe': o.opp.fullEn, 'a': f.age}];
       }
       final wc = ((f.x['wc'] as List?) ?? []).length;
       if (wc >= 2) beat('classes', wc, '最多階級制覇', 'Most divisions conquered');
@@ -378,7 +381,7 @@ extension RivalGyms on Game {
   // ---------- ⑦エ 後継ぎ ----------
   /// 後継ぎの候補（トレーナー・ジムに残った元選手・マネージャー・会長の子ども）
   List<(String, String, String, int)> heirCandidates() => [
-        for (final t in gym.trainers) ('trainer', t.fullName, t.fullName, t.id),
+        for (final t in gym.trainers) ('trainer', t.fullJa, t.fullEn, t.id),
         if (staffOf(Staff.mgr) != null) ('staff', '${staffOf(Staff.mgr)!['n']}', '${staffOf(Staff.mgr)!['ne']}', 0),
         if (x['kid'] != null && week - ((x['kid'] as Map)['b'] as num).toInt() >= 52 * 22) ('kid', '${(x['kid'] as Map)['n']}', '${(x['kid'] as Map)['ne']}', 0),
       ];
@@ -403,30 +406,67 @@ extension RivalGyms on Game {
     return math.min(6, (week - (h['since'] as num).toInt()) / 52 * 2) * 10;
   }
 
-  /// 会長を譲る（最後の言葉：0 選手を頼む・1 ジムの色を守れ・2 好きにやれ）
-  void handOver(int lastWord) {
+  /// 指名した後継ぎの年齢（後継ぎがもうジムにいなければ null）。会長になったらこの年齢から
+  int? heirAge() {
     final h = heir;
-    if (h == null) return;
-    final old = bossName;
+    if (h == null) return null;
+    switch (h['k']) {
+      case 'trainer':
+        final t = gym.trainers.where((t) => t.id == (h['id'] as num).toInt()).firstOrNull;
+        return t?.age;
+      case 'staff':
+        final m = staffOf(Staff.mgr);
+        if (m == null || m['n'] != h['n']) return null;
+        return ((m['a'] as num?) ?? 45).toInt();
+      case 'kid':
+        final k = x['kid'] as Map?;
+        if (k == null) return null;
+        return (week - (k['b'] as num).toInt()) ~/ 52;
+    }
+    return null;
+  }
+
+  /// 会長を譲る（最後の言葉：0 選手を頼む・1 ジムの色を守れ・2 好きにやれ）。譲れなければ false
+  bool handOver(int lastWord) {
+    final h = heir;
+    if (h == null) return false;
+    final age = heirAge();
+    if (age == null) {
+      // 後継ぎがもうジムにいない（辞めた・引退した）
+      x.remove('heir');
+      return false;
+    }
+    final oldJa = bossJa, oldEn = bossEn;
     final skill = heirSkill;
-    legacy.pastBosses.add('$old|${legacy.bossAge}');
-    era('$oldが会長を退いた（${legacy.gen}代目・${legacy.bossAge}歳）。最後の言葉は「${const ['選手を頼む', 'ジムの色を守れ', '好きにやれ'][lastWord]}」',
-        '$old stepped down (generation ${legacy.gen}, age ${legacy.bossAge}). Parting words: "${const ['Look after the fighters', 'Keep the gym true to itself', 'Do it your way'][lastWord]}"');
+    legacy.pastBosses.add('$oldJa|${legacy.bossAge}|$oldEn');
+    era('$oldJaが会長を退いた（${legacy.gen}代目・${legacy.bossAge}歳）。最後の言葉は「${const ['選手を頼む', 'ジムの色を守れ', '好きにやれ'][lastWord]}」',
+        '$oldEn stepped down (generation ${legacy.gen}, age ${legacy.bossAge}). Parting words: "${const ['Look after the fighters', 'Keep the gym true to itself', 'Do it your way'][lastWord]}"');
     legacy.gen++;
-    boss = Lang.ja ? '${h['n']}' : '${h['ne']}';
-    legacy.bossAge = h['k'] == 'kid' ? 30 : 45;
+    boss = '${h['n']}';
+    x['bossEn'] = '${h['ne']}';
+    legacy.bossAge = age; // 年齢は本人のまま（後継ぎがいないまま退くときも同じ決まり）
     legacy.exp = skill + (lastWord == 2 ? 5 : 0);
-    if (h['k'] == 'trainer') gym.trainers.removeWhere((t) => t.id == (h['id'] as num).toInt());
+    if (h['k'] == 'trainer') {
+      final t = gym.trainers.firstWhere((t) => t.id == (h['id'] as num).toInt());
+      gym.trainers.remove(t);
+      // 担当していた選手は他のトレーナーへ
+      for (final id in t.fighters) {
+        freeCoach()?.fighters.add(id);
+      }
+    }
     if (h['k'] == 'staff') fireStaff(Staff.mgr);
+    if (h['k'] == 'kid') x.remove('kid'); // 継いだので、もう「会長の子」ではない
     for (final f in fighters) {
       f.trust = (f.trust + (lastWord == 0 ? 5 : -2)).clamp(0, 100);
     }
     if (lastWord == 1) gym.reputation = math.min(100, gym.reputation + 2);
     if (lastWord == 2) x.remove('pol');
-    x['adv'] = old;
+    x['adv'] = oldJa;
+    x['advEn'] = oldEn;
     x.remove('heir');
-    note('$bossNameが${legacy.gen}代目の会長になった。先代は相談役として残る', '$bossName is the boss — generation ${legacy.gen}. The old boss stays on as an adviser', good: true);
-    era('$bossNameが${legacy.gen}代目の会長になった', '$bossName became boss, generation ${legacy.gen}');
+    note('$bossJaが${legacy.gen}代目の会長になった。先代は相談役として残る', '$bossEn is the boss — generation ${legacy.gen}. The old boss stays on as an adviser', good: true);
+    era('$bossJaが${legacy.gen}代目の会長になった', '$bossEn became boss, generation ${legacy.gen}');
+    return true;
   }
 
   /// 毎週：見習いの効き・相談役の助言・会長の子ども
@@ -435,7 +475,7 @@ extension RivalGyms on Game {
     if (adv != null && fighters.isNotEmpty && rng.chance(0.015)) {
       final f = rng.pick(fighters);
       f.motivation = math.min(100, f.motivation + 2);
-      add('相談役の$adv「${f.shortName}は、もっと伸びるぞ」', 'Adviser $adv: "${f.shortName} has more in him"');
+      add('相談役の$adv「${f.name.familyJa}は、もっと伸びるぞ」', 'Adviser ${x['advEn'] ?? adv}: "${f.name.familyEn} has more in him"');
     }
     if (x['kid'] == null && legacy.bossAge >= 38 && legacy.bossAge <= 50 && rng.chance(0.002)) {
       final n = PersonName.random(rng);

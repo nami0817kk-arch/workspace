@@ -28,6 +28,7 @@ import 'visits.dart';
 import 'review.dart';
 import 'ringcraft.dart';
 import 'gymplus.dart';
+import 'gymbook.dart';
 import 'training.dart';
 import 'rng.dart';
 import 'scout.dart';
@@ -147,15 +148,30 @@ class Game {
 
   static final start = DateTime(2027, 4, 5); // 最初の週の月曜
 
-  DateTime get date => start.add(Duration(days: week * 7));
+  DateTime get date => dateOf(week);
 
-  /// その週の月曜
-  DateTime dateOf(int w) => start.add(Duration(days: w * 7));
+  /// その週の月曜。ゲームの1年は52週だが、暦は毎年4月5日以降の最初の月曜から数え直す（大晦日の興行は12月25〜31日、1月の週は1月1〜7日の土曜）（52週＝364日で年に1.25日ずつ前にずれないように。
+  /// 数え直す年の境目（4月の頭）で、まれに暦が1週とぶ）
+  DateTime dateOf(int w) {
+    final y = (w / 52).floor(), k = w - y * 52;
+    final a = DateTime(start.year + y, start.month, start.day);
+    final d = a.weekday - 1; // 0 月曜〜6 日曜
+    return DateTime(a.year, a.month, a.day + (7 - d) % 7 + k * 7);
+  }
+
+  /// その週の年（試合の日＝土曜で数える。年表の年）
+  int yearOf(int w) => dateOf(w).add(const Duration(days: 5)).year;
 
   /// 試合の日（その週の土曜）
-  String fightDay(int w) {
+  String fightDay(int w) => tr(_dayJa(w), _dayEn(w));
+  String _dayJa(int w) {
     final d = dateOf(w).add(const Duration(days: 5));
-    return tr('${d.month}月${d.day}日（土）', '${_months[d.month - 1]} ${d.day} (Sat)');
+    return '${d.month}月${d.day}日（土）';
+  }
+
+  String _dayEn(int w) {
+    final d = dateOf(w).add(const Duration(days: 5));
+    return '${_months[d.month - 1]} ${d.day} (Sat)';
   }
 
   /// 予定の一覧（カレンダー用）：週・種類・文
@@ -481,7 +497,7 @@ class Game {
         note('${f.shortName}の怪我で、${o.opp.fullName}戦は流れた', "${f.shortName}'s injury: the ${o.opp.fullName} fight is off", bad: true);
       } else {
         o.week = week + f.injuryWeeks + f.restWeeks + 3;
-        note('${f.shortName}の怪我で、${o.opp.fullName}戦を延期した（${dateOf(o.week)}）', "${f.shortName}'s injury: the ${o.opp.fullName} fight is postponed (${dateOf(o.week)})");
+        note('${f.shortName}の怪我で、${o.opp.fullName}戦を延期した（${_dayJa(o.week)}）', "${f.shortName}'s injury: the ${o.opp.fullName} fight is postponed (${_dayEn(o.week)})");
       }
     }
   }
@@ -816,6 +832,9 @@ class Game {
 
   // ---------- 1週進める ----------
   WeekReport nextWeek() {
+    // ジムを手放した（後を継ぐ人がいなかった）：もう週は進まない
+    if (x['ended'] == 1) return lastReport ?? WeekReport(week: week, moneyDelta: 0, income: 0, costs: 0, notes: const []);
+    final book = weekBook(); // 週の頭の帳簿（スタッフ・点検・生活の援助は週の途中で払う）
     final notes = <Note>[];
     void add(String ja, String en, {bool good = false, bool bad = false}) {
       final n = Note(week, ja, en, good: good, bad: bad);
@@ -899,7 +918,9 @@ class Game {
     week++;
     guideCheck();
     if (log.length > 200) log.removeRange(0, log.length - 200);
-    final rep = WeekReport(week: week, moneyDelta: income - costs + lastSponsor, income: income + lastSponsor, costs: costs, notes: notes, fights: autoFights);
+    // 週のまとめの収支：月謝・スポンサー − 家賃と維持・給料・利子・スタッフ・点検・生活の援助（ホームとジムの画面と同じ帳簿）
+    final paid = book.staff + book.inspect + book.support;
+    final rep = WeekReport(week: week, moneyDelta: income + lastSponsor - costs - paid, income: income + lastSponsor, costs: costs + paid, notes: notes, fights: autoFights);
     lastReport = rep;
     settleNames();
     return rep;
@@ -1349,7 +1370,7 @@ class Game {
 
   factory Game.fromJson(Map<String, dynamic> j) {
     final r = Rng(j['seed'] ?? 1)..state = j['rng'] ?? 1;
-    return Game(
+    final g = Game(
       seed: j['seed'] ?? 1,
       rng: r,
       gym: Gym.fromJson((j['gym'] as Map).cast<String, dynamic>()),
@@ -1376,5 +1397,7 @@ class Game {
       aClass: {for (final e in ((j['aq'] as Map?) ?? {}).entries) int.parse('${e.key}'): e.value as int},
       x: (j['x'] as Map?)?.cast<String, dynamic>(),
     );
+    g.relinkNpcs(); // 試合の相手を、ランキングの同じ選手に付け替える
+    return g;
   }
 }

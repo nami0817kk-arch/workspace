@@ -51,6 +51,13 @@ class _StartScreenState extends State<StartScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(tr('下町の小さなジムから、世界王者を育てる。', 'Build a world champion from a tiny backstreet gym.'), style: ts(14, c: C.sub, h: 1.5)),
             ),
+            if (widget.ctl.saveBroken)
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: C.red)),
+                child: Text(tr('前のジムの保存が読めなかった。保存は消さずに別に残してある（新しく始めても上書きしない）。', 'Your previous save could not be read. It has been kept aside, so starting a new game will not overwrite it.'), style: ts(13, h: 1.5)),
+              ),
             SectionTitle(tr('始め方', 'How to start')),
             for (final m in StartMode.values) _Pick(selected: mode == m, title: m.label, body: m.desc, onTap: () => setState(() => mode = m)),
             SectionTitle(tr('会長の経歴', 'Your background')),

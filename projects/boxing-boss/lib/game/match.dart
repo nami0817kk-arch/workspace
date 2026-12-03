@@ -40,7 +40,7 @@ enum WhenWanted {
 class MatchAsk {
   MatchAsk({required this.fighterId, required this.opp, required this.week, required this.replyWeek, required this.rounds, required this.purse, required this.ranked});
   final int fighterId;
-  final Npc opp;
+  Npc opp; // 保存を読んだあと付け替える
   final int week, replyWeek, rounds, purse;
   final bool ranked;
 

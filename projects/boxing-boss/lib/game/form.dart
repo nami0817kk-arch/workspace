@@ -37,8 +37,10 @@ extension FormWork on Game {
       return;
     }
     if (v == -1 && !rng.chance(0.4)) return; // 「重い」は時々だけ聞く
-    if (x['fcw'] == week || pending.any((p) => p.key == 'hot' || p.key == 'cold')) return;
+    // カードは選手ごとに6〜8週あけ、ジム全体でも3週に1枚まで（月に1〜2枚）。出なかった週も調子そのものは効く
+    if (week < ((f.x['fcn'] ?? -99) as num).toInt() || week - ((x['fcw'] ?? -99) as num).toInt() < 3 || pending.any((p) => p.key == 'hot' || p.key == 'cold')) return;
     x['fcw'] = week;
+    f.x['fcn'] = week + rng.range(6, 8);
     pending = [...pending, Pending(v > 0 ? 'hot' : 'cold', f.id, week)];
   }
 }

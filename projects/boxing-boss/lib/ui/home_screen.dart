@@ -6,6 +6,7 @@ import '../game/game.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
 import '../game/legacy.dart';
+import '../game/gymbook.dart';
 import '../game/stats.dart';
 import 'controller.dart';
 import 'face.dart';
@@ -77,7 +78,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = ctl.game, gym = g.gym;
-    final weekly = gym.feeIncome - gym.upkeep - gym.wages;
+    final weekly = g.weekBook().net; // ジムの画面の「差し引き」・週のまとめと同じ帳簿
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
       decoration: const BoxDecoration(

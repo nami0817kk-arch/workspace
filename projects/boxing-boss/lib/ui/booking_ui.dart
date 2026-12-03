@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../game/career.dart';
 import '../game/fighter.dart';
 import '../game/gym.dart';
+import '../game/gymplus.dart';
 import '../game/lang.dart';
 import '../game/matchmaking.dart';
 import '../game/scoutplus.dart';
@@ -39,6 +40,10 @@ class DecisionCard extends StatelessWidget {
           tr('前評判+3。冷静な子は落ち着く', 'Buzz +3. Settles calm fighters'),
           tr('前評判+8。選手を守る', 'Buzz +8. Shields your fighter'),
         ],
+      'fix' => () {
+          final fac = Facility.values[(d.data['f'] as num).toInt()];
+          return [yen(g.repairCost(fac)), yen(g.renewCost(fac)), tr('効きがないまま', 'stays broken')];
+        }(),
       _ => <String>[],
     };
     return Container(
