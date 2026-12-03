@@ -1229,7 +1229,7 @@ class Bout {
     // 戦い方だけの効き目
     if (A.plan.way == Way.upDown && ((!head && A.lastType != null && A.lastType != Stat.body) || (head && A.setupReady))) p += 0.025;
     if (D.plan.way == Way.duckIn && head && dist == Range.inside) p -= 0.02;
-    if (D.plan.way == Way.hitRun && dist == Range.outside) p -= 0.01;
+    if (D.plan.way == Way.hitRun && dist == Range.outside) p -= 0.02;
     // 癖：その場面になると当たる（見抜いていれば大きく）
     p += _quirkEdge(A, D, type, head);
     // 配分と「取りに行く」
