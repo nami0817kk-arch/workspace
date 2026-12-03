@@ -804,7 +804,7 @@ Widget _bizCard(GameController ctl, Biz b, {VoidCallback? onFold, bool bare = fa
       TextSpan(text: tr('現場の力 '), style: ts(size: 12.5, color: Pal.mute)),
       TextSpan(text: '${jsNum(jsRound(r * 100))}%', style: ts(size: 12.5, bold: true, color: r < .9 ? Pal.down : Pal.up)),
       if (r < .9)
-        TextSpan(text: tr('　人が足りず、{0}の一部が止まっている', [s.uw(b)]), style: ts(size: 12.5, color: Pal.down))
+        TextSpan(text: tr('　人が足りず、{0}の一部が止まっている', [s.crewWord(b)]), style: ts(size: 12.5, color: Pal.down))
       else if (r > 1.6)
         TextSpan(text: tr('　人が余っている'), style: ts(size: 12.5, color: Pal.mute)),
       if (b.upkeep > 0) TextSpan(text: tr('　維持費 {0}／月', [yen(b.upkeep)]), style: ts(size: 12.5, color: Pal.mute)),
@@ -995,7 +995,7 @@ Widget _bizCard(GameController ctl, Biz b, {VoidCallback? onFold, bool bare = fa
       // ボタンは「伸ばす」「戦う」「形を変える」の3つの組に分けて並べる
       _grpHead(tr('伸ばす'), Icons.trending_up),
       Wrap(key: ValueKey('grp-grow-${b.id}'), spacing: 6, runSpacing: 0, children: [
-        _apBtn(ctl, tr('{0}を増やす', [s.uw(b)]), () => openBuild(ctl, b), more: true),
+        _apBtn(ctl, tx(s.growLabel(b)), () => openBuild(ctl, b), more: true),
         _apBtn(ctl, tr('商品を作る'), () => openDevelop(ctl, b), more: true),
         if (b.model != 'fc')
           _apBtn(ctl, s.crewNeedPeople(b) > 0 ? tr('現場の人を増やす（{0}人足りない）', [s.crewNeedPeople(b)]) : tr('現場の人を増やす'), () => openCrew(ctl, b), more: true),
@@ -1044,7 +1044,7 @@ Widget _bizCard(GameController ctl, Biz b, {VoidCallback? onFold, bool bare = fa
           if (s.techBehind(b) > 0) _apBtn(ctl, tr('新しい世代の技術に乗り換える {0}', [yen(s.techCost(b))]), () => ctl.act(() => s.upgradeTech(b)), k: 'dev'),
           if (s.patentInd(ind) && (s.life.uni[b.id] ?? 0) <= s.turn) _apBtn(ctl, tr('大学と組む {0}', [yen(s.uniCost())]), () => ctl.act(() => s.uniLab(b)), k: 'deal'),
           if (s.losingSites(b) case final ls when ls.isNotEmpty && s.unitTotal(b) > 1)
-            _apBtn(ctl, tr('赤字の{0}を閉める（{1}・{2}）', [s.uw(b), s.siteName(ls.first), yen(s.closeCost(b, ls.first, 1))]), () => ctl.act(() => s.closeUnits(b, ls.first, 1)), k: 'build'),
+            _apBtn(ctl, tr(KIND_CLOSE_JA[s.kindB(b)]!, [s.siteName(ls.first), yen(s.closeCost(b, ls.first, 1))]), () => ctl.act(() => s.closeUnits(b, ls.first, 1)), k: 'build'),
         ]),
       ],
       // 取り返しのつかない「売る」は、線で区切っていちばん下に離す。売るのは1手（「人たらし」の社長は2手）
@@ -1098,7 +1098,7 @@ List<Widget> _bizTopMoves(GameController ctl, Biz b) {
   }
   if (ind.f != 0 && s.yr() > ind.f && s.pivotTargets(b).isNotEmpty) out.add(_apBtn(ctl, tr('業態を変える'), () => openPivot(ctl, b), more: true));
   final grow = <Widget>[
-    _apBtn(ctl, tr('{0}を増やす', [s.uw(b)]), () => openBuild(ctl, b), more: true),
+    _apBtn(ctl, tx(s.growLabel(b)), () => openBuild(ctl, b), more: true),
     _apBtn(ctl, tr('商品を作る'), () => openDevelop(ctl, b), more: true),
     if (b.ad == 0) _apBtn(ctl, tr('広告 {0}', [yen(s.invBase(b) * .25)]), () => ctl.act(() => s.adv(b), mark: 'act'), k: 'ad'),
     _apBtn(ctl, tr('海外に出る'), () => openEnter(ctl, b), more: true),
@@ -2470,7 +2470,7 @@ List<String> unitWarnings(Game s, Biz b) {
   return [
     if (s.svNeed(b) > b.sv) tr('{0}が足りない', [tr(KIND_SV_JA[k]!)]),
     if (s.hubShort(b).isNotEmpty) tr('物流の拠点が無い'),
-    if (b.profit < 0 && s.utilization(b) < .8 && s.unitTotal(b) > 0) tr('売れ残り'),
+    if (b.profit < 0 && s.utilization(b) < .8 && s.unitTotal(b) > 0) k == 'net' ? tr('サーバーの空きが多い') : tr('売れ残り'),
   ];
 }
 
@@ -2594,7 +2594,7 @@ List<Widget> bizKpis(GameController ctl, Biz b) {
   final mon = tr('前月'), yr = tr('前年');
   final unitTitle = switch (k) {
     'shop' => tr('店の数'),
-    'factory' => tr('ライン'),
+    'factory' => tr('生産ライン@@title'),
     'net' => tr('利用者'),
     'people' => tr('人'),
     'license' => tr('拠点'),
@@ -2640,7 +2640,17 @@ List<Widget> bizKpis(GameController ctl, Biz b) {
         turn: t,
         delta: Delta.diff(b.share * 100, ps == null ? null : ps * 100, _pt, label: mon),
         delta2: Delta.diff(b.share * 100, ys == null ? null : ys * 100, _pt, label: yr)),
-    if (s.unitsOn)
+    // ネットは利用者の数を大きく出し、サーバーで受け入れられる人数を下に添える（1.1.0+44）
+    if (s.unitsOn && k == 'net')
+      KpiCard(
+          key: ValueKey('kpi-units-${b.id}'),
+          label: unitTitle,
+          icon: indIconOf(indm[b.ind]!),
+          value: s.netUsers(b),
+          fmt: (v) => tr('{0}人', [commas(jsRound(v).toDouble())]),
+          turn: t,
+          sub: tr('サーバー {0}', [s.unitCount(b, s.unitTotal(b))]))
+    else if (s.unitsOn)
       KpiCard(
           key: ValueKey('kpi-units-${b.id}'),
           label: unitTitle,
@@ -2720,13 +2730,16 @@ Widget _unitsLine(GameController ctl, Biz b) {
   if (b.lic > 0) return Text(tr('許可が下りるまで あと{0}か月', [b.lic]), style: ts(size: 12.5, color: Pal.warn));
   final lead = KIND_LEAD_JA[s.kindB(b)];
   final cap = s.limitOf(b) == 'cap';
+  final net = s.kindB(b) == 'net';
   return Text.rich(
       key: ValueKey('units-line-${b.id}'),
       TextSpan(style: ts(size: 12.5), children: [
+        // ネットは利用者とサーバーを分けて言う（1.1.0+44）
+        if (net) TextSpan(text: tr('利用者 {0}人・サーバー ', [commas(jsRound(s.netUsers(b)).toDouble())])),
         TextSpan(text: tr('{0}／上限 約{1}', [s.unitCount(b, s.unitTotal(b)), s.unitCount(b, s.capUnits(b))])),
-        if (s.pendingUnits(b) > 0) TextSpan(text: tr('（開く準備 {0}）', [s.unitCount(b, s.pendingUnits(b))]), style: ts(size: 12.5, color: Pal.mute)),
+        if (s.pendingUnits(b) > 0) TextSpan(text: tr('（増やす準備 {0}）', [s.unitCount(b, s.pendingUnits(b))]), style: ts(size: 12.5, color: Pal.mute)),
         if (lead != null) TextSpan(text: tr('・{0} {1}人', [tr(lead), b.leads]), style: ts(size: 12.5, color: Pal.mute)),
-        TextSpan(text: cap ? tr('・売り切れ') : tr('・売れ残り'), style: ts(size: 12.5, color: cap ? Pal.up : Pal.warn)),
+        TextSpan(text: net ? (cap ? tr('・入れない人あり') : tr('・空きあり')) : (cap ? tr('・売り切れ') : tr('・売れ残り')), style: ts(size: 12.5, color: cap ? Pal.up : Pal.warn)),
       ]));
 }
 
@@ -2755,13 +2768,15 @@ Widget bizUnitsPanel(GameController ctl, Biz b) {
   Widget row(List<Widget> c, String key) => Container(key: ValueKey(key), padding: const EdgeInsets.symmetric(vertical: 3), decoration: Ui.rowLine, child: Row(children: c));
   final nameW = Ui.sw(112);
   if (KIND_ZONED.contains(k)) {
-    final unitN = tr(KIND_UNIT_JA[k]!);
+    // 表の見出しは短く（工場は「ライン」。1.1.0+44 から「1{単位}の利益」をやめ、型ごとの言い方に）
+    final unitN = switch (k) { 'factory' => tr('ライン'), _ => tr(KIND_UNIT_JA[k]!) };
+    final perN = switch (k) { 'shop' => tr('1店の利益'), 'factory' => tr('1ラインの利益'), 'license' => tr('1拠点の利益'), _ => tr('1つの利益') };
     rows.add(head([
       _tc(tr('立地'), w: nameW, left: true, c: Pal.mute),
       _tc(unitN, c: Pal.mute),
       if (k == 'shop' || k == 'license') _tc(tr('上限'), c: Pal.mute) else _tc(tr('稼働率'), c: Pal.mute),
       _tc(k == 'shop' ? tr('日販') : (k == 'license' ? tr('1拠点の売上') : tr('原価率')), c: Pal.mute),
-      _tc(tr('1{0}の利益', [unitN]), c: Pal.mute),
+      _tc(perN, c: Pal.mute),
     ]));
     for (final x in keys) {
       final n = s.unitsAt(b, x), pend = s.pendingUnits(b, s: x);
@@ -2776,13 +2791,19 @@ Widget bizUnitsPanel(GameController ctl, Biz b) {
       ], 'unit-row-$x'));
     }
   } else if (k == 'net') {
-    final users = s.unitTotal(b) * 1e5;
-    rows.add(head([_tc(tr('利用者数'), c: Pal.mute), _tc(tr('課金率'), c: Pal.mute), _tc(tr('解約率（月）'), c: Pal.mute), _tc(tr('1人の月の売上'), c: Pal.mute)]));
+    // 1.1.0+44 から、利用者（入っている人）とサーバー（受け入れられる人数）を分けて出す
+    final users = s.netUsers(b);
+    rows.add(head([
+      _tc(tr('利用者数'), c: Pal.mute),
+      _tc(tr('課金率'), c: Pal.mute),
+      _tc(tr('解約率（月）'), c: Pal.mute),
+      _tc(tr('1人の月の売上'), c: Pal.mute),
+    ]));
     rows.add(row([
-      _tc(tr('{0}万人', [jsNum(jsRound(users / 1e4))]), bold: true),
+      _tc(tr('{0}人', [commas(jsRound(users).toDouble())]), bold: true),
       _tc('${pctD(s.payRate(b) * 100)}%'),
       _tc('${pctD(p.churn * 100)}%'),
-      _tc(users > 0 ? yen(b.rev / users) : '―'),
+      _tc(users >= 1 ? yen(b.rev / users) : '―'),
     ], 'unit-row-net'));
   } else if (k == 'people') {
     final n = s.unitTotal(b);
@@ -2822,7 +2843,8 @@ Widget bizUnitsPanel(GameController ctl, Biz b) {
         Text.rich(
             key: ValueKey('units-sum-${b.id}'),
             TextSpan(style: ts(size: 13), children: [
-              TextSpan(text: tr('国内 {0}', [s.unitCount(b, s.unitsIn(b, s.home))]), style: ts(size: 13, bold: true)),
+              // ネットはサーバーで受け入れられる人数（利用者の数は下の表）
+              TextSpan(text: tr(k == 'net' ? 'サーバー 国内 {0}' : '国内 {0}', [s.unitCount(b, s.unitsIn(b, s.home))]), style: ts(size: 13, bold: true)),
               TextSpan(text: tr('／上限 約{0}', [s.unitCount(b, cap)])),
               if (s.unitTotal(b) > s.unitsIn(b, s.home) + .5)
                 TextSpan(text: tr('・海外 {0}', [s.unitCount(b, s.unitTotal(b) - s.unitsIn(b, s.home))]), style: ts(size: 13, color: Pal.mute)),
@@ -2830,9 +2852,7 @@ Widget bizUnitsPanel(GameController ctl, Biz b) {
       const SizedBox(height: 2),
       if (b.lic == 0)
         Text(
-            full
-                ? tr('客は余っています。{0}が足りず、売り切れています（稼働率 {1}%）', [tr(KIND_UNIT_JA[k]!), jsRound(util * 100)])
-                : tr('{0}は足りています。客が足りず、稼働率は{1}%です', [tr(KIND_UNIT_JA[k]!), jsRound(util * 100)]),
+            full ? tr(KIND_FULL_JA[k]!, [jsRound(util * 100)]) : tr(KIND_SLACK_JA[k]!, [jsRound(util * 100)]),
             key: ValueKey('units-limit-${b.id}'),
             style: ts(size: 12, color: full ? Pal.up : Pal.warn)),
       if (table) ...[const SizedBox(height: 4), ...rows],
@@ -2843,6 +2863,13 @@ Widget bizUnitsPanel(GameController ctl, Biz b) {
       ]),
     ]),
   );
+}
+
+/// 増やすまでの月と育ちきるまでの月の注（型ごとの言い方と、型の実際の月数。1.1.0+44）
+String addNote(Game s, Biz b) {
+  final k = s.kindB(b);
+  final o = s.prof(b).open;
+  return tr(KIND_ADD_NOTE_JA[k]!, [o.$1, o.$2, KIND_RAMP[k] ?? 0]);
 }
 
 /// 右の下：足りないもの（店長・指導員・物流・許可）と、今月出ている物件。伸ばす手をその場で打てる
@@ -2933,12 +2960,12 @@ Widget bizNeedsPanel(GameController ctl, Biz b) {
           padding: const EdgeInsets.only(top: 4),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: _apBtn(ctl, tr('{0}を開く（1つ {1}）', [tr(KIND_UNIT_JA[k]!), yen(s.unitCapexAvg(b))]), () => ctl.act(() => s.openBest(b, 1), mark: 'act'), k: 'build'),
+            // 1.1.0+44 から、型ごとの言い方（ネットは「サーバーを増やす」。利用者はお金では増やせない）
+            child: _apBtn(ctl, tr(KIND_ADD1_JA[k]!, [yen(s.unitCapexAvg(b))]), () => ctl.act(() => s.openBest(b, 1), mark: 'act'), k: 'build'),
           ),
         ),
       // 店舗型は、物件の「もっと見る」を開いたときだけ添える（1.1.0+31）
-      if (k != 'shop' || offers.length <= 2 || ctl.shown.contains('offers-${b.id}'))
-        Muted(tr('開くまで{0}〜{1}か月。開いてから1〜2年は売上が育つ途中で、固定費は丸ごとかかります', [s.prof(b).open.$1, s.prof(b).open.$2]), size: 11.5),
+      if (k != 'shop' || offers.length <= 2 || ctl.shown.contains('offers-${b.id}')) Muted(addNote(s, b), size: 11.5),
     ]),
   );
 }

@@ -121,7 +121,8 @@ void main() {
       s.calcAll();
       final c0 = s.cash, u0 = s.unitTotal(b);
       final r = s.buildN(b, 3);
-      expect(msgKey(r), startsWith('{0}に{1}を開き始めました'), reason: txIn(r, 'ja'));
+      // 1.1.0+44 から、知らせは型ごとの言い方（店は「開き始めました」、ネットは「サーバーを増やし始めました」）
+      expect(msgKey(r), startsWith(KIND_ADD_START_JA[s.kindB(b)]!.split('（').first), reason: txIn(r, 'ja'));
       final x = b.pipe.last;
       expect(x.k, 'open');
       expect(c0 - s.cash, closeTo(x.cost, 1));
@@ -428,8 +429,8 @@ void main() {
         openBuild(ctl, b);
         await tester.pump();
         final c0 = g.cash;
-        // いちばん上は「（立地）に1つ開く」
-        expect(find.textContaining(tr('{0}に1つ開く', [g.siteName(site)])), findsOneWidget);
+        // いちばん上は「（立地）に1店を開く」（1.1.0+44 から型ごとの言い方）
+        expect(find.textContaining(tr(KIND_ADD_AT_JA[g.kindB(b)]!, [g.siteName(site), g.unitCount(b, 1)])), findsOneWidget);
         await tester.tap(find.byType(ChoiceBtn).at(0));
         await tester.pump();
         expect(g.cash, c0);

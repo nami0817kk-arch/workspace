@@ -395,7 +395,7 @@ extension GamePeople on Game {
       }
       // 健康（責任者として大きな事業を見るほど、社風が体育会系なほど疲れる）
       var load = .3;
-      if (job != null) load = .42 + .33 * math.min(1, unitTotal(job) / 60) + (job.war > 0 ? .1 : 0);
+      if (job != null) load = .42 + .33 * math.min(1, unitEq(job) / 60) + (job.war > 0 ? .1 : 0);
       if (culture == 'sports') load += .12;
       if (hasT('stamina')) load += .08;
       if (p.trait == 'stamina') load -= .2;

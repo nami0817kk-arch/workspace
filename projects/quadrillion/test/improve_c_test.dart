@@ -163,7 +163,7 @@ void main() {
         }
         bool inside(Finder grp, String label) => find.descendant(of: grp, matching: find.textContaining(label)).evaluate().isNotEmpty;
         // 伸ばす：店・工場／商品／現場の人／広告／海外
-        expect(inside(grow, tr('{0}を増やす', [s.uw(b)])), isTrue);
+        expect(inside(grow, tx(s.growLabel(b))), isTrue);
         expect(inside(grow, tr('商品を作る')), isTrue);
         if (b.model != 'fc') expect(inside(grow, tr('現場の人を増やす')), isTrue);
         expect(inside(grow, tr('広告 {0}', [yen(s.invBase(b) * .25)])), isTrue);

@@ -551,7 +551,7 @@ void main() {
         expect(find.byKey(_k('biz-top-${b.id}')), findsNothing);
         bool has(String grp, String label) => find.descendant(of: find.byKey(_k('$grp-${b.id}')), matching: find.textContaining(label)).evaluate().isNotEmpty;
         // 伸ばす（5つ。フランチャイズは人を雇わないので4つ）
-        expect(has('grp-grow', '${txIn(g.uw(b), 'ja')}を増やす'), isTrue);
+        expect(has('grp-grow', txIn(g.growLabel(b), 'ja')), isTrue);
         expect(has('grp-grow', '商品を作る'), isTrue);
         expect(has('grp-grow', '現場の人を増やす'), b.model != 'fc');
         expect(has('grp-grow', '広告 '), isTrue);

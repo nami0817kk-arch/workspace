@@ -18,6 +18,20 @@ const double hubFree = 20, hubCover = 300, hubPenalty = .04;
 /// 改装で上げられる1単位の売上の倍の上限と、1回で上がる分
 const double upgMax = 1.25, upgStep = .05;
 
+/// ネット型を始めたときのサーバーの数（1つ1,000人分）と、そこに入っている利用者の割合（1.1.0+44）
+const int netStartUnits = 5;
+const double netStartFill = .5;
+
+/// ネット型を始めたときの現場の人（立ち上げた仲間）が回せる利用者の、始めの利用者に対する倍
+const double netStartCrew = 40;
+
+/// ネット型のサーバーを増やせる稼働率（これより空いているうちは、増やしても固定費がかかるだけなので止める）
+const double netAddUtil = .7;
+
+/// ネット型の利用者の伸び（1.1.0+44）: 口コミは市場が空いているほど広がり（月に最大18%＋解約で抜けた分を埋める）、
+/// サーバーが足りずに入れない人がいると半分に鈍る。シェアが1割を超えるとランキングに載って月1%。解約で毎月抜ける
+const double netWom = .18, netRank = .01, netRankShare = .1, netRoomK = 1.3;
+
 extension GameUnits on Game {
   /// 店などの数で売上に上限をかけるか（試作との一致を見る extras を切った遊びでは使わない）
   bool get unitsOn => extras;
@@ -117,19 +131,36 @@ extension GameUnits on Game {
   /// 育てている責任者の数
   int trainees(Biz b) => b.pipe.where((x) => x.k == 'train').fold(0, (a, x) => a + (x.pw ?? 0).round());
 
-  /// 1単位の数え方（「120店」「3ライン」など。ネットは利用者の数で言う）
+  /// 1単位の数え方（「120店」「3ライン」など。ネットはサーバーで受け入れられる人数「5,000人分」で言う）
   String unitCount(Biz b, double n) {
     final k = kindB(b);
-    if (k == 'net') return tr('{0}万人', [commas(jsRound(n * 10).toDouble())]);
+    if (k == 'net') {
+      // 日本語の画面では、1万人を超えたら万で書く（「7,650万人分」）
+      final p = n * NET_UNIT_PEOPLE;
+      if (!L.en && p >= 1e4) return tr('{0}万人分', [commas(jsRound(p / 1e4).toDouble())]);
+      return tr('{0}人分', [commas(jsRound(p).toDouble())]);
+    }
     return tr(KIND_COUNT_JA[k]!, [commas(jsRound(n).toDouble())]);
   }
 
   /// 包んだ文の中で使う数え方（仕組みの知らせ用）
   String unitCountM(Biz b, double n) {
     final k = kindB(b);
-    if (k == 'net') return M('{0}万人', [jsRound(n * 10)]);
+    if (k == 'net') return M('{0}人分', [commas(jsRound(n * NET_UNIT_PEOPLE).toDouble())]);
     return M(KIND_COUNT_JA[k]!, [jsRound(n)]);
   }
+
+  /// 1.1.0+43 までの1単位の大きさに直すときに割る数（ネットだけ 100。数で決まる目安を、単位を細かくしても変えないため）
+  double unitPer(Biz b) => kindB(b) == 'net' ? NET_UNIT_OLD : 1;
+
+  /// 1.1.0+43 までの1単位の大きさで数えた数（本部の人の要る数・部下の忙しさなど、数で決まる目安に使う）
+  double unitEq(Biz b) => unitTotal(b) / unitPer(b);
+
+  /// ネット型の、今の利用者の数（サーバーで受け入れられる人数×稼働率。サーバーより多くは入れない）
+  double netUsers(Biz b) => unitTotal(b) * NET_UNIT_PEOPLE * utilization(b);
+
+  /// 増やすボタン・立地の手・知らせの型ごとの言い方（[KIND_ADD_JA] などの表から）
+  String addWord(Biz b) => M(KIND_ADD_JA[kindB(b)]!);
 
   // ===== お金の実額 =====
   /// 育ちきった1単位の月の売上（物価と改装だけが乗る）
@@ -181,7 +212,7 @@ extension GameUnits on Game {
     final k = kindB(b);
     var v = satUnits(b, cc) * maxShareOf(b);
     // 1.1.0+28 から、ネットを使う人が少ない国では利用者の上限も小さい（game_trade.dart）
-    if (k == 'net') v = math.min(v, ctryPop(cc) * .6 / 1e5 * (tradeOn ? math.min(1, teleOf(cc) / .7) : 1));
+    if (k == 'net') v = math.min(v, ctryPop(cc) * .6 / NET_UNIT_PEOPLE * (tradeOn ? math.min(1, teleOf(cc) / .7) : 1));
     if (k == 'people') v = math.min(v, ctryPop(cc) * .01);
     return math.max(unitsIn(b, cc), v.floorToDouble());
   }
@@ -221,7 +252,7 @@ extension GameUnits on Game {
 
   /// 本部で見る人が要る数（最初の1人分は社長と本社が見る）
   int svNeed(Biz b) {
-    final u = unitTotal(b);
+    final u = unitEq(b);
     final r = KIND_SV_RATIO[kindB(b)] ?? 8;
     return math.max(0, (u / r).ceil() - 1);
   }
@@ -329,9 +360,9 @@ extension GameUnits on Game {
   }
 
   // ===== 開くのに要るもの =====
-  /// 1か月に開き始められる単位の数（ネットは宣伝の伸び、人は採用の市場で決まる。ほかの型は無制限）
+  /// 1か月に開き始められる単位の数（ネットはサーバーの手配と開発の手、人は採用の市場で決まる。ほかの型は無制限）
   double monthOpenCap(Biz b) => switch (kindB(b)) {
-        'net' => 1 + unitTotal(b) * .15,
+        'net' => NET_UNIT_OLD + unitTotal(b) * .15,
         'people' => 3 + unitTotal(b) * .05,
         _ => double.infinity,
       };
@@ -368,8 +399,12 @@ extension GameUnits on Game {
     if (lead != null && b.leads < n) return M('{0}が足りません（手の空いている人 {1}人・要る人 {2}人）。先に育てましょう', [D(lead), b.leads, n]);
     if (k == 'shop' && offersAt(b, s) < n) return M('この立地に今月出ている物件は{0}件です', [offersAt(b, s)]);
     if (b.opened + n > monthOpenCap(b) + .01) {
-      return M(k == 'net' ? '宣伝で一度に集められる利用者には限りがあります（今月はあと{0}）' : '採用の市場で一度に集められる人には限りがあります（今月はあと{0}）',
+      return M(k == 'net' ? 'サーバーを一度に増やせる量には限りがあります（今月はあと{0}）' : '採用の市場で一度に集められる人には限りがあります（今月はあと{0}）',
           [unitCountM(b, math.max(0, monthOpenCap(b) - b.opened).floorToDouble())]);
+    }
+    // ネットのサーバーは利用者を呼ばないので、空きが多くなるほどは増やさない（1.1.0+44）
+    if (k == 'net' && b.rev > 0 && n > netRoomToAdd(b)) {
+      return M('サーバーにはまだ空きがあります（稼働率 {0}%）。利用者が増えてから足しましょう', [jsRound(utilization(b) * 100)]);
     }
     final pend = b.pipe.where((x) => x.k == 'open').length;
     if (pend + 1 > maxPending(b)) return M('同時に進められるのは{0}件までです。今の仕掛かりが終わるのを待ちましょう', [maxPending(b)]);
@@ -430,7 +465,7 @@ extension GameUnits on Game {
       presXp('ei', .8);
     }
     calcAll();
-    final msg = M('{0}に{1}を開き始めました（{2}）。開くのは{3}か月後です', [siteNameM(s), unitCountM(b, got.toDouble()), Y(cost), left]);
+    final msg = M(KIND_ADD_START_JA[k]!, [siteNameM(s), unitCountM(b, got.toDouble()), Y(cost), left]);
     return lost > 0 ? Cat([msg, M('{0}件は他社に先に契約されました', [lost])], ja: '。', en: '. ') : msg;
   }
 
@@ -486,6 +521,7 @@ extension GameUnits on Game {
     m = math.min(m, (siteCap(b, s) - unitsAt(b, s) - pendingUnits(b, s: s)).floor());
     m = math.min(m, (cash / unitCapexAt(b, s)).floor());
     if (monthOpenCap(b).isFinite) m = math.min(m, (monthOpenCap(b) - b.opened).floor());
+    if (kindB(b) == 'net' && b.rev > 0) m = math.min(m, netRoomToAdd(b).toInt());
     if (m <= 0) return openBlock(b, s, 1) ?? M('お金が足りません');
     return openUnits(b, s, m);
   }
@@ -507,7 +543,7 @@ extension GameUnits on Game {
     b.pipe.add(Pipe(k: 'train', cost: cost, pw: n.toDouble(), left: mo, mul: q));
     presXp('tou', .6);
     calcAll();
-    return M('{0}を{1}人育て始めました（{2}）。{3}か月後に店を任せられます', [D(lead), n, Y(cost), mo]);
+    return M('{0}を{1}人育て始めました（{2}）。{3}か月後に{4}を任せられます', [D(lead), n, Y(cost), mo, M(KIND_UNIT_JA[kindB(b)]!)]);
   }
 
   /// 本部で見る人（指導員など）を n 人置く。店舗型は育った店長から上げ、ほかの型は外から雇う（社長の時間 2時間）
@@ -585,9 +621,10 @@ extension GameUnits on Game {
           }
         }
         b.young.add(Cohort(s: x.c!, n: n, mul: mul, rent: x.rent ?? 1));
-        // 新しい単位は客を呼ぶ（事業の力が、その単位が育ちきったときの売上に見合う分だけ増える）
-        b.power += n * unitRevNow(b) * 3 * mul * math.pow(1 - b.share, 2).toDouble();
-        N(hit ?? M('「{0}」の{1}に、新しく{2}が開きました', [name, siteNameM(x.c!), unitCountM(b, n)]), hit != null && mul < 1 ? 'bad' : 'good');
+        // 新しい単位は客を呼ぶ（事業の力が、その単位が育ちきったときの売上に見合う分だけ増える）。
+        // 1.1.0+44 から、ネットのサーバーは受け入れられる人数を増やすだけで、利用者は呼ばない（利用者は宣伝・開発・口コミで集める）
+        if (kindB(b) != 'net') b.power += n * unitRevNow(b) * 3 * mul * math.pow(1 - b.share, 2).toDouble();
+        N(hit ?? M(KIND_ADD_DONE_JA[kindB(b)]!, [name, siteNameM(x.c!), unitCountM(b, n)]), hit != null && mul < 1 ? 'bad' : 'good');
         return true;
       case 'train':
         final n = (x.pw ?? 1).round();
@@ -614,13 +651,16 @@ extension GameUnits on Game {
       if (trBlockF() < 1) b.lic = math.max(4, (b.lic * trBlockF()).round());
       return;
     }
-    final n = math.max(1, (capex * .95 / unitCapexAvg(b)).round());
+    // 1.1.0+44 から、ネット型は小さく始める（サーバー5,000人分・利用者はその半分ほど。元手の残りはサービスを作るのに使った分）
+    final net = k == 'net';
+    final n = net ? netStartUnits : math.max(1, (capex * .95 / unitCapexAvg(b)).round());
     seedUnits(b, home, n, started: true);
     if (KIND_LEAD_JA[k] != null) b.leads = 1;
     // 最初の客は、開いた店などが育ちきったときに売れる量より少し多いくらい（元手を全部、客の力にしない）
-    final want = unitTotal(b) * unitRevNow(b) * 3 * 1.25;
+    final want = unitTotal(b) * unitRevNow(b) * 3 * (net ? netStartFill : 1.25);
     if (want > 0 && b.power > want) {
-      b.crew = crewOf(b) * want / b.power;
+      // ネットは立ち上げた仲間で、利用者が今の数倍になるまで回せる（小さく始めた直後に人を雇うと、給料が売上を大きく超える）
+      b.crew = math.min(crewOf(b), crewOf(b) * want / b.power * (net ? netStartCrew : 1));
       b.power = want;
     }
   }
@@ -659,7 +699,6 @@ extension GameUnits on Game {
     if (!unitsOn) return;
     for (final b in biz) {
       final k = kindB(b);
-      final p = prof(b);
       b.opened = 0;
       // 許可
       if (b.lic > 0) {
@@ -685,14 +724,15 @@ extension GameUnits on Game {
           b.young.remove(y);
         }
       }
-      // ネットは解約で、作品は古くなって減る
-      final loss = k == 'net' ? p.churn : (k == 'hit' ? .025 : 0.0);
-      if (loss > 0) {
+      // 作品は古くなって減る
+      if (k == 'hit') {
         for (final st in b.sites.values) {
-          st.n *= 1 - loss;
+          st.n *= 1 - .025;
         }
         b.sites.removeWhere((_, st) => st.n < .05);
       }
+      // ネットは、サーバーは減らず、利用者が口コミ・ランキングで増え、解約で減る（1.1.0+44。前はサーバー＝利用者が解約で減っていた）
+      if (k == 'net' && b.power > 0) b.power *= 1 + netGrowth(b);
       // 物件（店舗型。立地ごとに毎月いくつか。人口が多く、まだ店が少ない立地ほど多い）
       if (k == 'shop') {
         b.offers = [];
@@ -722,6 +762,49 @@ extension GameUnits on Game {
         N(M('{0}が足りず、「{1}」で不祥事が起き、客が離れました', [D(KIND_SV_JA[k]!), I(b.ind)]), 'bad');
       }
     }
+  }
+
+  /// 1.1.0+43 までのセーブのネット型の数（利用者10万人で1つ）を、今の単位（サーバー1,000人分で1つ）に直す。
+  /// 自社の事業（立地・育ちかけ・開く仕掛かり・今月開いた数）と、CPU の会社の事業の両方
+  void migrateNetUnits() {
+    bool isNet(String ind) => indm[ind] != null && kindOf(indm[ind]!) == 'net';
+    for (final b in biz) {
+      if (!isNet(b.ind)) continue;
+      for (final st in b.sites.values) {
+        st.n *= NET_UNIT_OLD;
+      }
+      for (final y in b.young) {
+        y.n *= NET_UNIT_OLD;
+      }
+      for (final x in b.pipe) {
+        if (x.k == 'open' && x.pw != null) x.pw = x.pw! * NET_UNIT_OLD;
+      }
+      b.opened = (b.opened * NET_UNIT_OLD).round();
+    }
+    for (final c in cos) {
+      for (final x in c.biz) {
+        if (!isNet(x.ind)) continue;
+        x.u *= NET_UNIT_OLD;
+        x.uy *= NET_UNIT_OLD;
+      }
+    }
+  }
+
+  /// ネット型で、今サーバーを足せる数（利用者と、入れずに待っている人を、稼働率 [netAddUtil] で受けられるまで。仕掛かり中の分は引く）
+  double netRoomToAdd(Biz b) {
+    final ck = math.max(.05, capKOf[b.id] ?? 1);
+    final want = netUsers(b) / NET_UNIT_PEOPLE / (ck < .97 ? ck : 1);
+    return math.max(0.0, (want / netAddUtil + 1 - unitTotal(b) - pendingUnits(b)).floorToDouble());
+  }
+
+  /// ネット型の利用者の1か月の伸び（口コミ＋ランキング−解約。[netWom] の注）
+  double netGrowth(Biz b) {
+    final p = prof(b);
+    final room = clampD(1 - b.share / (maxShareOf(b) * netRoomK), 0, 1);
+    final full = (capKOf[b.id] ?? 1) < .97;
+    final wom = (p.churn + netWom) * room * (full ? .5 : 1);
+    final rank = b.share >= netRankShare ? netRank : 0.0;
+    return wom + rank - p.churn;
   }
 
   /// 売掛金（売上のうち、まだ入っていない分）。代金をもらうまでの月が長い業種ほど多い
@@ -758,7 +841,7 @@ extension GameUnits on Game {
         final mc = midLeadCost(b);
         final nm = math.min(need, math.min(ml, (room / mc).floor()));
         if (nm > 0) {
-          return (k: 'leads', cost: mc * nm, l: M('「{0}」の空いた店に{1}を中途で雇いたい', [I(b.ind), D(lead0)]), run: () => _noTime(time, () => hireLeads(b, nm)));
+          return (k: 'leads', cost: mc * nm, l: M('「{0}」の空いた{2}に{1}を中途で雇いたい', [I(b.ind), D(lead0), M(KIND_UNIT_JA[k]!)]), run: () => _noTime(time, () => hireLeads(b, nm)));
         }
         final nt = math.min(need, math.min(trainSlots(b) - trainees(b), (room / leadCost(b)).floor()));
         if (nt > 0) {
@@ -778,7 +861,10 @@ extension GameUnits on Game {
     final sites = soldOut ? openSites(b, want) : const <String>[];
     if (sites.isNotEmpty) {
       final s = sites.first;
-      var m = want;
+      // ネットの1単位は前の1/100なので、開きたい数も100倍にする（1.1.0+44）
+      var m = (want * unitPer(b)).round();
+      // ネットのサーバーは、入れずに待っている人の分だけ足す（サーバーを増やしても利用者は増えないので、先に積むと固定費だけかかる）
+      if (k == 'net') m = math.min(m, netRoomToAdd(b).toInt());
       if (k == 'shop') m = math.min(m, offersAt(b, s));
       if (KIND_LEAD_JA[k] != null) m = math.min(m, b.leads);
       m = math.min(m, (siteCap(b, s) - unitsAt(b, s) - pendingUnits(b, s: s)).floor());
@@ -790,7 +876,7 @@ extension GameUnits on Game {
         return (
           k: 'build',
           cost: unitCapexAt(b, s) * n,
-          l: M('「{0}」で{1}を開きたい', [I(b.ind), unitCountM(b, n.toDouble())]),
+          l: M(KIND_ADD_WANT_JA[k]!, [I(b.ind), unitCountM(b, n.toDouble())]),
           run: () => _noTime(time, () => openUnits(b, s, n)),
         );
       }
@@ -862,7 +948,7 @@ extension GameUnits on Game {
 
   /// ネット型の課金率と、払う人1人の月の額（2020年の円で1,000円）
   double arpu() => 1000 * nom();
-  double payRate(Biz b) => clampD(unitRevNow(b) / (1e5 * arpu()), 0, 1);
+  double payRate(Biz b) => clampD(unitRevNow(b) / (NET_UNIT_PEOPLE * arpu()), 0, 1);
 
   /// 稼働率（実際の売上 ÷ 売れる量）
   double utilization(Biz b) {

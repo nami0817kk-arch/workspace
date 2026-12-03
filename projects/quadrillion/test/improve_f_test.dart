@@ -473,11 +473,12 @@ void main() {
       expect(b.pipe.map((x) => x.k), ['build', 'open']);
       expect(b.pipe.map(pipeKind), ['ext', 'open']);
       expect(pipeKindName('ext'), '拡張中');
-      expect(pipeKindName('open'), '開く準備');
+      // 1.1.0+44 から、開く仕掛かりの札は型によらず「増やす準備」、改装の行は型ごとの言い方（店は「店の改装」）
+      expect(pipeKindName('open'), '増やす準備');
       expect(pipeKindName('build'), '建設中');
       expect(pipeGroups(b).map((x) => x.k), ['ext', 'open']);
-      expect(pipeText(g, b, b.pipe[0]), contains('今ある${txIn(g.uw(b), 'ja')}を広げる'));
-      expect(pipeText(g, b, b.pipe[1]), isNot(contains('広げる')));
+      expect(pipeText(g, b, b.pipe[0]), contains('店の改装'));
+      expect(pipeText(g, b, b.pipe[1]), isNot(contains('改装')));
       // セーブを読み直しても残る。古いセーブ（印なし）は「増やす」として読む
       final back = Pipe.fromJson(jsonDecode(jsonEncode(b.pipe[0].toJson())) as Map<String, dynamic>);
       expect(back.ext, isTrue);
@@ -487,7 +488,7 @@ void main() {
       final news = <String>[];
       g.finishPipe(b, b.pipe[0], (m, [t = '']) => news.add(txIn(m, 'ja')));
       g.finishPipe(b, b.pipe[1], (m, [t = '']) => news.add(txIn(m, 'ja')));
-      expect(news[0], contains('を広げ終わりました'));
+      expect(news[0], contains('改装が終わりました'));
       expect(news[1], contains('が開きました'));
       final en = <String>[];
       g.finishPipe(b, b.pipe[0], (m, [t = '']) => en.add(txIn(m, 'en')));
@@ -514,7 +515,7 @@ void main() {
       final card = find.ancestor(of: find.byKey(ValueKey('grp-grow-${b.id}')), matching: find.byType(Panel)).first;
       expect(await p.reveal(find.byKey(ValueKey('grp-grow-${b.id}'))), isTrue);
       expect(find.descendant(of: card, matching: find.text('拡張中')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('開く準備')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('増やす準備')), findsOneWidget);
       expect(p.found, isEmpty, reason: p.found.join('\n'));
     });
 

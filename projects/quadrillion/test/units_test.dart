@@ -223,7 +223,7 @@ void main() {
       expect(b.rev, greaterThan(0));
     });
 
-    test('ネット型は解約で利用者が減り、宣伝で一度に集められる数に上限がある', () {
+    test('ネット型のサーバーは解約で減らず、1か月に増やせる量に上限がある（1.1.0+44。利用者の増減は unit_words_test.dart）', () {
       final g = _g(2010)..cash = 1e11;
       g.startBiz('sns');
       final b = g.biz.first;
@@ -231,9 +231,9 @@ void main() {
       for (var i = 0; i < 30; i++) {
         _month(g);
       }
-      expect(g.unitTotal(b), lessThan(u0), reason: '何もしないと解約で減る');
-      expect(g.monthOpenCap(b), lessThan(10));
-      expect(msgKey(g.openUnits(b, 'jp/-/n', 50)), startsWith('宣伝で一度に集められる利用者には限りがあります'));
+      expect(g.unitTotal(b), u0, reason: 'サーバーは解約で減らない（減るのは利用者）');
+      expect(g.monthOpenCap(b), lessThan(10 * NET_UNIT_OLD));
+      expect(msgKey(g.openUnits(b, 'jp/-/n', 5000)), startsWith('サーバーを一度に増やせる量には限りがあります'));
     });
   });
 

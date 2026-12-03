@@ -542,7 +542,7 @@ class Pilot {
         final listed = s.openSites(b, 3).take(3).toList();
         final site = k == 'shop' ? listed.where((x) => s.bestOffers(b, x).first.riv == 0).firstOrNull : listed.first;
         if (site == null) return;
-        label = tr('{0}に1つ開く', [s.siteName(site)]);
+        label = tr(KIND_ADD_AT_JA[k]!, [s.siteName(site), s.unitCount(b, 1)]);
         cost = s.unitCapexAt(b, site);
         hk = 'build';
       case 'train':
@@ -568,11 +568,11 @@ class Pilot {
     where = '店・工場を増やす';
     // 開いたカードに出ていれば、そこから（1.0.0+20）。出ていなければ「ほかの手」の中から
     await card(b);
-    final quick = find.descendant(of: find.byKey(ValueKey('biz-top-${b.id}')), matching: find.textContaining(tr('{0}を増やす', [s.uw(b)])));
+    final quick = find.descendant(of: find.byKey(ValueKey('biz-top-${b.id}')), matching: find.textContaining(tx(s.growLabel(b))));
     if (_has(quick)) {
       if (!await press(quick, '事業の「増やす」（上の手）')) return;
       mark('上の手から');
-    } else if (!await _bizBtn(b, 'grow', tr('{0}を増やす', [s.uw(b)]))) {
+    } else if (!await _bizBtn(b, 'grow', tx(s.growLabel(b)))) {
       return;
     }
     final h0 = s.hUsed;
@@ -1118,7 +1118,7 @@ class Pilot {
         final k = 'info-${(e.widget as Info).terms.join('-')}';
         await _peek(find.descendant(of: card, matching: find.byKey(ValueKey(k))), '用語 $k');
       }
-      for (final l in [tr('{0}を増やす', [s.uw(b)]), tr('商品を作る'), tr('海外に出る'), tr('分社・独立')]) {
+      for (final l in [tx(s.growLabel(b)), tr('商品を作る'), tr('海外に出る'), tr('分社・独立')]) {
         if (s.ap < 1) break;
         final f = find.descendant(of: card, matching: find.textContaining(l));
         if (f.evaluate().isNotEmpty) await _peek(f, l);
