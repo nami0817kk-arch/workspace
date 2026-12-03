@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/career.dart';
+import '../game/fairmatch.dart';
 import '../game/fighter.dart';
 import '../game/gym.dart';
 import '../game/lang.dart';
@@ -176,8 +177,9 @@ class BookingBox extends StatelessWidget {
         title: Text(tr('${b.ja}王座を返上する理由', 'Why vacate the ${b.en} title?'), style: ts(16, w: FontWeight.w800)),
         children: [
           if (!b.world) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 0), child: Text(tr('上の王座を狙う（上の段の上位に入りやすい）', 'Chase a bigger title (start high in the next rankings)'), style: ts(13))),
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 1), child: Text(tr('階級を上げる（新しい階級の上位から）', 'Move up a division (start near the top)'), style: ts(13))),
-          SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 2), child: Text(tr('怪我・休養（休養王者になる。戻れば統一戦）', 'Injury or rest (become champion in recess)'), style: ts(13))),
+          // 階級を上げられる体で、防衛戦のほかに予定がないときだけ。怪我・休養は怪我の選手だけ
+          if (ctl.game.canMoveUpClass(f)) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 1), child: Text(tr('階級を上げる（新しい階級の上位から）', 'Move up a division (start near the top)'), style: ts(13))),
+          if (f.injured) SimpleDialogOption(onPressed: () => Navigator.pop(ctx, 2), child: Text(tr('怪我・休養（休養王者になる。暫定王座の決定戦の後、戻れば統一戦）', 'Injury or rest (become champion in recess; unify with the interim champ when back)'), style: ts(13))),
           SimpleDialogOption(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel'), style: ts(13, c: C.sub))),
         ],
       ),

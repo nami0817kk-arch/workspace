@@ -19,6 +19,7 @@ import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
 import '../game/matchmaking.dart';
+import '../game/match.dart';
 
 /// 試合：今週の試合・届いた話・決まった試合・自分から申し込む・結果
 class FightsScreen extends StatelessWidget {
@@ -41,7 +42,9 @@ class FightsScreen extends StatelessWidget {
         for (final o in due) OfferCard(ctl: ctl, o: o, mode: OfferMode.due),
       ],
       SectionTitle(tr('届いた試合の話', 'Offers'), trailing: Text(tr('返事は今週中', 'Answer this week'), style: ts(11, c: C.faint))),
-      if (g.offers.isEmpty) _empty(tr('今は届いていません。試合のあと5週たつと、話が来やすくなります。', 'No offers right now. They come about 5 weeks after a fight.')),
+      if (g.offers.isEmpty)
+        _empty(tr('今は届いていません。試合のあと、間隔の方針の週（${[for (final p in FightPace.values) '${p.ja}${p.gap}週'].join('・')}）をあけると話が来はじめます。王者には前の試合から12〜16週で防衛戦の話が来ます。',
+            'No offers right now. They start once the gap set by his pace has passed (${[for (final p in FightPace.values) '${p.en.toLowerCase()} ${p.gap} wk'].join(', ')}). Champions get a defence 12–16 weeks after their last fight.')),
       for (final o in g.offers) OfferCard(ctl: ctl, o: o, mode: OfferMode.offer),
       SectionTitle(tr('決まった試合', 'Scheduled')),
       if (later.isEmpty) _empty(tr('決まった試合はありません。', 'Nothing scheduled.')),
@@ -99,7 +102,9 @@ class OfferCard extends StatelessWidget {
           if (o.title != null) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(o.defense ? tr('${o.title!.ja}王座 防衛戦', '${o.title!.en} defense') : tr('${o.title!.ja}王座 挑戦', '${o.title!.en} title shot'), color: C.gold, fg: const Color(0xFF241A06))),
           if (o.mandChal) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('指名挑戦', 'Mandatory shot'), color: C.redDeep)),
           if (o.event != 0) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(Ev.name(o.event), color: C.gold, fg: const Color(0xFF241A06))),
-          if (o.title == null && o.show == 0 && o.event == 0 && o.rookieRound == 0)
+          if (o.ox['ub'] != null)
+            Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('上の階級の${Belt.read(o.ox['ub']).ja}王座 挑戦', '${Belt.read(o.ox['ub']).en} title shot (up a division)'), color: C.gold, fg: const Color(0xFF241A06)))
+          else if (o.title == null && o.show == 0 && o.event == 0 && o.rookieRound == 0)
             Padding(
               padding: const EdgeInsets.only(right: 6),
               child: ctl.game.npcById(ctl.game.fighter(o.fighterId)?.cls ?? 0, o.opp.id) != null ? Chip2(tr('ランキング戦', 'Ranked'), color: C.redDeep) : Chip2(tr('調整試合', 'Tune-up')),
@@ -195,7 +200,13 @@ class OfferCard extends StatelessWidget {
             OutlinedButton(
               onPressed: () => ctl.declineOffer(o),
               style: OutlinedButton.styleFrom(minimumSize: const Size(88, 44), side: const BorderSide(color: C.line)),
-              child: Text(o.defense ? tr('断る（王座を返上）', 'Decline (vacate)') : tr('断る', 'Decline'), style: ts(13, w: FontWeight.w700, c: C.sub)),
+              child: Text(
+                  o.defense && o.mandatory
+                      ? (f.mandMisses > 0 ? tr('断る（王座を剥奪される）', 'Decline (stripped)') : tr('断る（警告を受ける）', 'Decline (warning)'))
+                      : o.mandChal
+                          ? tr('断る（挑戦権が移る）', 'Decline (lose the shot)')
+                          : tr('断る', 'Decline'),
+                  style: ts(13, w: FontWeight.w700, c: C.sub)),
             ),
           ]),
         if (mode == OfferMode.due)
@@ -470,7 +481,8 @@ class _PlanShowState extends State<_PlanShow> {
               subtitle: Text(tr('客の入り +${(showPromos[i].$4 * 100).round()}%', 'Crowd +${(showPromos[i].$4 * 100).round()}%'), style: ts(11, c: C.faint)),
             ),
           Text(tr('出る選手（メイン＋前座。デビュー戦の若手も）', 'Fighters (main event and undercard, debuts too)'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-          if (pool.isEmpty) Text(tr('出られる選手がいない（試合が決まっている・怪我・合宿）', 'Nobody is free (booked, hurt or away)'), style: ts(12, c: C.faint)),
+          if (pool.isEmpty) Text(tr('出られる選手がいない（試合が決まっている・怪我・合宿・王者）', 'Nobody is free (booked, hurt, away or a champion)'), style: ts(12, c: C.faint)),
+          if (g.fighters.any((f) => g.beltsOf(f).isNotEmpty)) Text(tr('王者は興行に出さない（王座の懸からない試合はしない。防衛戦の話を待つ）', 'Champions are left off the card (no non-title fights; wait for a defence)'), style: ts(12, c: C.faint)),
           for (final f in pool)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

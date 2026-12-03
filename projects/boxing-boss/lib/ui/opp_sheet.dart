@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/career.dart';
+import '../game/fairmatch.dart';
 import '../game/fighter.dart';
 import '../game/lang.dart';
 import '../game/oppinfo.dart';
@@ -160,7 +161,7 @@ class _AskBoxState extends State<_AskBox> {
                     : null;
     final acc = g.acceptChance(f, o), win = g.winChance(f, n);
     final rounds = g.licenseRounds(f);
-    final purse = purseFor(rounds, ranked: true, reputation: g.gym.reputation);
+    final purse = g.pay(f, rounds, ranked: true); // 申し込んで決まる報酬と同じ
     return Container(
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.all(12),

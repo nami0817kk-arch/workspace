@@ -150,13 +150,17 @@ extension Legacy on Game {
       }
       if (week - fd.week < 12 || booked(f) || f.sidelined || !canFight(f) || offers.any((o) => o.opp.id == fd.npc.id) || !rng.chance(0.06)) continue;
       // 相手が王者なら挑戦、自分が王者なら防衛戦。どちらもできなければ、時期が来るまで待つ
-      final (ok, gt, gd) = grudgeTerms(f, npcById(f.cls, fd.npc.id) ?? fd.npc);
-      if (!ok || oppTaken(f, fd.npc)) continue;
+      // 相手は今の世界の選手を使う（写しの止まった強さは使わない）。階級が違えば因縁は保留（同じ階級に戻れば再開）
+      // （ランキングにいない相手は、同じ階級なら写しのまま）
+      final npc = npcById(f.cls, fd.npc.id) ?? (fd.npc.cls == f.cls && !world.keys.any((c) => npcById(c, fd.npc.id) != null) ? fd.npc : null);
+      if (npc == null) continue;
+      final (ok, gt, gd) = grudgeTerms(f, npc);
+      if (!ok || oppTaken(f, npc)) continue;
       offers.removeWhere((o) => o.fighterId == f.id); // 因縁の再戦を先にする
       final rv = rivals[fd.rival];
-      offers.add(Offer(fighterId: f.id, opp: fd.npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.5).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
+      offers.add(Offer(fighterId: f.id, opp: npc, rounds: gt?.titleRounds ?? licenseRounds(f), purse: gt != null ? pay(f, 0, title: gt) : (pay(f, licenseRounds(f), ranked: true) * 1.5).round(), week: week + 10, expires: week + 2, title: gt, defense: gd,
           fromJa: '因縁の再戦（${rv.nameJa}）', fromEn: 'Grudge rematch (${rv.name})', weak: Weak.values[rng.range(0, Weak.values.length - 1)]));
-      add('会見で${fd.npc.fullName}が「${f.shortName}なんか、また倒してやる」と言い放った', 'At the presser, ${fd.npc.fullName} says he will beat ${f.shortName} again', bad: true);
+      add('会見で${npc.fullName}が「${f.shortName}なんか、また倒してやる」と言い放った', 'At the presser, ${fd.npc.fullName} says he will beat ${f.shortName} again', bad: true);
     }
   }
 
