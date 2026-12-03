@@ -556,6 +556,9 @@ void main() {
 
     testWidgets('「数字」の決算に、目盛りの注意書きが出る', (tester) async {
       final g = _grown();
+      // 育った盤面しだいで給料と本社の経費がたまたま近くなる（1.1.0+44 の盤面で2%差）ので、給料を本社の経費の分だけ上げて差を付けてから見る
+      if (g.staff.isNotEmpty) g.staff.first.salary += g.hq;
+      g.calcAll();
       final p = await Pilot.launch(tester, game: g);
       await p.tab('num');
       expect(find.byKey(const ValueKey('pl-scale-note')), findsOneWidget);
