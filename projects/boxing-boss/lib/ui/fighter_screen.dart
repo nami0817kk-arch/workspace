@@ -138,7 +138,7 @@ class FighterScreen extends StatelessWidget {
                       if (f.away)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left)'), style: ts(13, w: FontWeight.w700, c: C.gold)),
+                          child: Text(tr('${f.camp!.ja}の最中（あと${f.campWeeks}週）。献立はお休み', 'Away at a ${f.camp!.en.toLowerCase()} (${f.campWeeks} wk left). No weekly training meanwhile'), style: ts(13, w: FontWeight.w700, c: C.gold)),
                         )
                       else if (f.sidelined)
                         Container(
@@ -647,8 +647,8 @@ class _Menu extends StatelessWidget {
         if (f.monotonyText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(f.monotonyText, style: ts(11, c: C.warn, h: 1.4))),
         const SizedBox(height: 8),
         Text(
-          tr('この献立の疲れ：${load >= 0 ? '+' : ''}$load、日曜の休みで−${Fighter.weeklyRecovery}、差し引き${net >= 0 ? '+' : ''}$net／週。疲れが70を超えると怪我をしやすい。',
-              'This plan: ${load >= 0 ? '+' : ''}$load fatigue, Sunday off −${Fighter.weeklyRecovery}, net ${net >= 0 ? '+' : ''}$net/wk. Above 70, injuries get likely.'),
+          tr('この献立の疲れ：${load >= 0 ? '+' : ''}$load、日曜の休みで−${Fighter.weeklyRecovery}、差し引き${net >= 0 ? '+' : ''}$net／週。疲れが80を超える日があると張り（怪我の前触れ）が出やすく、張りがあると疲れ50から怪我をしやすい。張りが出たら休ませる。',
+              'This plan: ${load >= 0 ? '+' : ''}$load fatigue, Sunday off −${Fighter.weeklyRecovery}, net ${net >= 0 ? '+' : ''}$net/wk. Days above 80 fatigue bring on stiffness (an injury warning); once stiff, injuries come from 50. Rest him when it shows.'),
           style: ts(12, c: net > 8 ? C.warn : C.sub, h: 1.5),
         ),
         const SizedBox(height: 10),
@@ -1065,7 +1065,15 @@ class _Gains extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
       child: list.isEmpty
-          ? Text(f.resting || f.injured ? tr('休んでいたので伸びはなし', 'No gains while resting') : tr('まだ記録がない（1週進めると出る）', 'Nothing yet (shows after a week)'), style: ts(12, c: C.faint))
+          ? Text(
+              f.resting || f.injured
+                  ? tr('休んでいたので伸びはなし', 'No gains while resting')
+                  : f.gainLog.isEmpty
+                      ? tr('まだ記録がない（1週進めると出る）', 'Nothing yet (shows after a week)')
+                      : Stat.values.where((s) => f.ceil[s]! - f.stats[s]! < 0.3).length >= Stat.values.length - 3
+                          ? tr('伸びしろをほぼ使い切った。ここからは試合の経験と技で伸ばす', 'He has almost reached his ceiling. From here, fights and techniques make the difference')
+                          : tr('先週は伸びがなかった', 'No gains last week'),
+              style: ts(12, c: C.faint))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final e in list.take(8))
@@ -1091,11 +1099,11 @@ class _InjuryLine extends StatelessWidget {
           child: Text(tr('${f.injuryJa}・あと${f.injuryWeeks}週${f.injCare == InjuryCare.undecided ? '' : '（${f.injCare.ja}）'}', '${f.injuryEn} · ${f.injuryWeeks} wk${f.injCare == InjuryCare.undecided ? '' : ' (${f.injCare.en})'}'),
               style: ts(13, w: FontWeight.w700, c: C.red)),
         ),
-        if (f.injCare == InjuryCare.undecided)
+        if (f.injCare == InjuryCare.undecided || f.injCare == InjuryCare.push)
           FilledButton(
             onPressed: () => showCareSheet(context, ctl, f),
             style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 12)),
-            child: Text(tr('治し方を選ぶ', 'Choose treatment'), style: ts(13, w: FontWeight.w700)),
+            child: Text(f.injCare == InjuryCare.push ? tr('治し方を変える', 'Change treatment') : tr('治し方を選ぶ', 'Choose treatment'), style: ts(13, w: FontWeight.w700)),
           ),
       ]);
 }

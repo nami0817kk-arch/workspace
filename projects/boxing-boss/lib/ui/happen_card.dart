@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../game/fighter.dart';
 import '../game/happen.dart';
+import '../game/twilight.dart';
 import '../game/lang.dart';
 import 'controller.dart';
 import 'face.dart';
@@ -21,7 +23,9 @@ class _HappenCardState extends State<HappenCard> {
   @override
   Widget build(BuildContext context) {
     final g = widget.ctl.game, p = widget.p;
-    final f = g.fighter(p.fighterId);
+    // 復帰の話は、ジムを離れた元選手（殿堂の記録から名前と顔を出す）
+    final ob = p.key == 'comeback' ? g.comebackOf(p) : null;
+    final f = g.fighter(p.fighterId) ?? (ob == null ? null : Fighter.fromJson((ob['j'] as Map).cast<String, dynamic>()));
     if (f == null) return const SizedBox.shrink();
     final h = p.h;
     return Container(

@@ -186,7 +186,7 @@ const happenings = <Happen>[
     Choice('自分のジムを開く', 'Open his own gym', g: 3, always: 'path:gym'),
     Choice('地元に帰る・別の仕事に就く', 'Go home / start a new life', g: 3, always: 'path:home'),
   ]),
-  Happen('comeback', '元選手が「もう一度、リングに上がりたい」と言ってきた', 'A former fighter wants to come back', followOnly: true, [
+  Happen('comeback', '元選手の{n}が「もう一度、リングに上がりたい」と言ってきた', 'Former fighter {n} wants to come back to the ring', followOnly: true, [
     Choice('受け入れる', 'Take him back', g: 3),
     Choice('断る', 'Turn him down', g: 3),
   ]),
@@ -236,7 +236,8 @@ extension HappenWork on Game {
 
   String fill(String s, Pending p) {
     final f = fighter(p.fighterId), o = p.other >= 0 ? fighter(p.other) : null;
-    return s.replaceAll('{n}', f?.shortName ?? '').replaceAll('{o}', o?.shortName ?? '');
+    final ob = p.key == 'comeback' ? comebackOf(p) : null;
+    return s.replaceAll('{n}', f?.shortName ?? (ob != null ? alumName(ob) : '')).replaceAll('{o}', o?.shortName ?? '');
   }
 
   /// 毎週：条件に合う出来事が起きる（1人2〜3か月に1回ほど。返事待ちは2つまで）。答えないまま2週たつと「何も言わなかった」
@@ -246,6 +247,8 @@ extension HappenWork on Game {
       if (week - p.week >= 2) {
         list.remove(p);
         final f = fighter(p.fighterId);
+        final ob = p.key == 'comeback' ? comebackOf(p) : null;
+        if (ob != null) add('${ob['nj']}への返事をしないままになった。復帰の話は流れた', 'You never got back to ${ob['ne']}. The comeback is off');
         if (f != null) {
           f.trust = (f.trust - 2).clamp(0, 100);
           add('${f.shortName}の件に答えなかった。${f.shortName}は少しがっかりしている', 'You never answered ${f.shortName}. He\'s a little let down', bad: true);
@@ -430,7 +433,7 @@ extension HappenWork on Game {
       }
       if (tok.startsWith('tr+:') && rng.chance(0.3)) {
         final t = Trait.values.byName(tok.substring(4));
-        if (!f.traits.contains(t)) {
+        if (!f.traits.contains(t) && !traitClash(t, f.traits)) {
           f.traits.add(t);
           f.traitsKnown.add(t);
           note('${f.shortName}に「${t.ja}」が付いてしまった', '${f.shortName} has picked up "${t.en}"', bad: true);

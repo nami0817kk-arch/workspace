@@ -883,7 +883,7 @@ extension Career on Game {
     f.moodWeeks = res == 1
         ? (big ? 6 : 3)
         : res == -1
-            ? (f.has(Trait.hatesLosing) ? 0 : f.has(Trait.moody) ? -7 : -4) - (r.method == Method.ko ? 1 : 0)
+            ? (f.has(Trait.hatesLosing) ? 0 : (f.has(Trait.moody) ? -7 : -4) - (r.method == Method.ko ? 1 : 0)) // 負けず嫌いは落ち込まず発奮する
             : 0;
     f.lastResult = res;
     f.talked = false;
@@ -1103,7 +1103,7 @@ extension Career on Game {
       };
       gym.trainers.add(Trainer(id: nextId++, name: f.name, age: f.age, focus: best, skill: skill, salary: 20000 + skill * 2500, spec: spec, temper: Temper.values[rng.range(0, 1)], teaches: {...f.techs}));
     }
-    final champ = f.belts.isNotEmpty;
+    final champ = f.belts.isNotEmpty || f.wins >= 15; // 殿堂に入る条件と同じ
     release(f);
     note('${f.fullName}が引退した${asTrainer ? '。トレーナーとしてジムに残る' : ''}${champ ? '（殿堂入り）' : ''}', '${f.fullName} retired${asTrainer ? ' and joins the coaching staff' : ''}${champ ? ' (Hall of Fame)' : ''}', good: true);
   }

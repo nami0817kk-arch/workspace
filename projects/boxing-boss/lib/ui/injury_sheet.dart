@@ -33,7 +33,9 @@ Future<void> showCareSheet(BuildContext context, GameController ctl, Fighter f) 
               ),
             ),
           const SizedBox(height: 10),
-          for (final c in InjuryCare.values.where((c) => c != InjuryCare.undecided)) _option(ctx, ctl, f, c),
+          if (f.injCare == InjuryCare.push)
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('いまは無理をさせている。休ませる治し方に切り替えられる', 'He is playing through it. You can switch him to a treatment'), style: ts(12, c: C.sub, h: 1.5))),
+          for (final c in InjuryCare.values.where((c) => c != InjuryCare.undecided && !(c == InjuryCare.push && f.injCare == InjuryCare.push))) _option(ctx, ctl, f, c),
         ]),
       ),
     ),
