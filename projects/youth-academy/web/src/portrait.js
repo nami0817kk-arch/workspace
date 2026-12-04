@@ -24,6 +24,22 @@
   .home .kband{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;overflow:visible!important}
   .home .kband>:first-child{grid-column:1 / -1}
   .home .kband>*{min-width:0}
+
+  /* ===== 選手・練習（担当A がここに書く） ===== */
+
+  /* ===== 選手・練習 ここまで ===== */
+
+
+
+  /* ===== 試合（担当B がここに書く） ===== */
+
+  /* ===== 試合 ここまで ===== */
+
+
+
+  /* ===== クラブ・記録・ほか・窓（担当C がここに書く） ===== */
+
+  /* ===== クラブ・記録・ほか・窓 ここまで ===== */
   .home .nbar{white-space:normal}
 }`;
   YA.PORTRAIT_CSS = css;
