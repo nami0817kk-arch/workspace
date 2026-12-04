@@ -234,8 +234,122 @@ Widget _actsPanel(GameController ctl) {
         _act(ctl, tr('休む'), () => ctl.act(() => s.presAct('rest')), k: 'rest', key: const ValueKey('pres-rest')),
         _act(ctl, tr('家族と過ごす'), () => ctl.act(s.familyTime), k: 'family', key: const ValueKey('pres-family'), dim: s.presDid('family')),
       ]),
+      // 裏の手（1.1.0+46）。9つの手は小窓にたたみ、この行は疑いの目と記録の入口だけ
+      if (s.uraOn)
+        group(tr('裏の手'), Icons.visibility_off_outlined, [
+          Tag(tr('疑いの目：{0}', [URASUSP[s.uraSuspKey()]]), key: const ValueKey('pres-ura-susp'), kind: s.uraSuspKey() == 'calm' ? TagKind.plain : TagKind.bad),
+          Btn(tr('手を選ぶ'), () => _openUra(ctl), key: const ValueKey('pres-ura'), small: true, more: true, shrink: true),
+          Btn(tr('記録 {0}件', [s.ura.recs.length]), () => _openUraRecs(ctl), key: const ValueKey('pres-ura-recs'), small: true, more: true, shrink: true),
+        ]),
     ]),
   );
+}
+
+// ===== 裏の手（1.1.0+46） =====
+/// 9つの手を選ぶ小窓（打てない手は薄くして、理由を出す）
+void _openUra(GameController ctl) {
+  final s = ctl.game!;
+  ctl.showSheet((_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        H2(tr('裏の手'), top: true),
+        Muted(tr('違法すれすれの手です。打った手は記録に残り、時効までのあいだ、いつか見つかることがあります。疑いの目：{0}', [URASUSP[s.uraSuspKey()]])),
+        const SizedBox(height: 6),
+        for (final k in uraKinds)
+          Builder(builder: (_) {
+            final why = s.uraWhyNot(k);
+            final hk = s.uraHourKey(k);
+            final cost = s.uraCost(k);
+            return ChoiceBtn(URAN[k]!, () {
+              if (why != null) {
+                ctl.toast(why);
+              } else {
+                _confirmUra(ctl, k);
+              }
+            }, key: ValueKey('ura-$k'), ap: hr(s, hk), dim: why != null || !s.canT(hk), subs: [
+              URAD[k]!,
+              if (why != null) why else if (cost > 0) tr('かかるお金 {0}', [yen(cost)]),
+            ]);
+          }),
+        Align(alignment: Alignment.centerRight, child: Btn(tr('やめる'), ctl.closeSheet, small: true)),
+      ]));
+}
+
+/// 打つ前の確認（効き目と、見つかると何が起きるか）
+void _confirmUra(GameController ctl, String k) {
+  final s = ctl.game!;
+  final hk = s.uraHourKey(k);
+  if (ctl.noAp(hk)) return;
+  final cost = s.uraCost(k);
+  final years = (uraLaw[k] ?? 60) ~/ 12;
+  Widget row(String head, String body, {Color? color}) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(head, style: ts(size: 12, bold: true, color: color ?? Pal.mute)),
+          Text(body, style: ts(height: 1.45)),
+        ]),
+      );
+  ctl.showSheet((_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        H2(URAN[k]!, top: true),
+        row(tr('効き目'), URAD[k]!),
+        row(tr('見つかると'), URAR[k]!, color: Pal.down),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Muted(
+              [
+                hNote(s, hk),
+                if (cost > 0) tr('かかるお金は{0}です。', [yen(cost)]),
+                tr('打った手は記録に残り、時効（{0}年）までは見つかることがあります。打つと疑いの目が上がります。', [years]),
+              ].join(L.en ? ' ' : ''),
+              size: 12),
+        ),
+        Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+          Btn(tr('やめる'), ctl.closeSheet, key: const ValueKey('ura-cancel')),
+          DangerBtn(tr('手を打つ'), () => ctl.act(() => s.uraDo(k)), key: const ValueKey('ura-do')),
+        ]),
+      ]));
+}
+
+/// 時効までの残り
+String _uraLeftText(int m) => m >= 12 ? (m % 12 == 0 ? tr('{0}年', [m ~/ 12]) : tr('{0}年{1}か月', [m ~/ 12, m % 12])) : tr('{0}か月', [m]);
+
+/// 疑いの目の目盛りと、時効前の記録の一覧
+void _openUraRecs(GameController ctl) {
+  final s = ctl.game!;
+  final u = s.ura;
+  final sk = s.uraSuspKey();
+  final lasting = [
+    for (final k in uraKinds)
+      if (s.uraActive(k)) tr('{0}（あと{1}か月）', [URAN[k], u.until[k]! - s.turn]),
+  ];
+  ctl.showSheet((_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        H2(tr('裏の手の記録'), top: true),
+        Row(children: [
+          Text(tr('疑いの目'), style: ts(size: 12.5, bold: true)),
+          const SizedBox(width: 8),
+          Tag(URASUSP[sk]!, key: const ValueKey('ura-susp-word'), kind: sk == 'calm' ? TagKind.plain : TagKind.bad),
+          const SizedBox(width: 8),
+          Expanded(child: AbBar(u.susp.round(), u.susp.round())),
+        ]),
+        const SizedBox(height: 4),
+        Muted(tr('手を打つと上がり、月日とともに下がります。政界・役所の人脈が高いほど見つかりにくく、忠誠の低い相棒がいると社内から告発されやすくなります。'), size: 11.5),
+        const SizedBox(height: 8),
+        if (u.recs.isEmpty) Muted(tr('時効前の記録はありません。')),
+        for (final r in u.recs.reversed)
+          Padding(
+            key: ValueKey('ura-rec-${r.k}-${r.t}'),
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(children: [
+              Expanded(child: Text(URAN[r.k]!, maxLines: 2, style: ts(size: 13, bold: true))),
+              const SizedBox(width: 8),
+              Text(tr('{0}年{1}月・時効まで {2}', [r.y, r.q, _uraLeftText(s.uraLeft(r))]), style: ts(size: 12, color: Pal.mute)),
+            ]),
+          ),
+        if (lasting.isNotEmpty) Muted(tr('効き目が続いている手：{0}', [lasting.join(tr('・'))]), size: 12),
+        if (u.bankCut > s.turn) Muted(tr('銀行が引き揚げています（あと{0}か月、借りられる額が縮む）', [u.bankCut - s.turn]), size: 12),
+        if (u.hireCut > s.turn) Muted(tr('採用の候補の質が落ちています（あと{0}か月）', [u.hireCut - s.turn]), size: 12),
+        for (final b in s.biz)
+          if (s.uraStopped(b)) Muted(tr('「{0}」は営業停止中です（あと{1}か月）', [indm[b.ind]!.name, u.stop[b.id]! - s.turn]), size: 12),
+        Align(alignment: Alignment.centerRight, child: Btn(tr('閉じる'), ctl.closeSheet, small: true)),
+      ]));
 }
 
 // ===== 相棒 =====

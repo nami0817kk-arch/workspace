@@ -67,6 +67,16 @@ const Map<String, double> hoursOf = {
   'drink': 6, // 相棒と飲みに行く
   'assign': 2, // 相棒に大きな仕事を任せる（話すだけ）
   'intro': 4, // 相棒の人脈を借りる（紹介の席）
+  // 裏の手（1.1.0+46。game_ura.dart）
+  'ura_books': 16, // 決算をよく見せる
+  'ura_bribe': 12, // 政治家に献金して口を利いてもらう
+  'ura_steal': 16, // 他社の技術者を中身ごと引き抜く
+  'ura_early': 8, // 許可より先に始める
+  'ura_squeeze': 8, // 下請けを叩く
+  'ura_unpaid': 4, // 残業代を払わずに回す
+  'ura_tax': 8, // 税金の逃げ道を使う
+  'ura_pump': 6, // 株価をあおる噂を流す
+  'ura_land': 16, // 地上げ
 };
 
 /// 借金が年の利益の何倍を超えると金利が上がるか（段ごとの上乗せ。年の率）
@@ -346,7 +356,7 @@ extension GameReal on Game {
   double borrowLimit() {
     final a = math.max(0.0, annualProfit());
     // 1.1.0+26 から、店などの数で利益の伸びが遅くなったので、稼ぐ力の倍率を3倍から2.5倍にした（5年で返す借金が利益を超えないように）
-    final mult = (unitsOn ? 2.5 : 3.0) * (econ > 1.05 ? 1.25 : econ < .95 ? .8 : 1) * bankLimitF() * (culture == 'steady' ? 1.1 : 1) * (hasT('noble') ? 1.5 : 1) * (cooked > 0 ? 1.3 : 1);
+    final mult = (unitsOn ? 2.5 : 3.0) * (econ > 1.05 ? 1.25 : econ < .95 ? .8 : 1) * bankLimitF() * (culture == 'steady' ? 1.1 : 1) * (hasT('noble') ? 1.5 : 1) * (cooked > 0 ? 1.3 : 1) * uraBankF();
     // 事業がまだ1つも無い会社には、決まった枠では貸さない（1.1.0+26。何もしていない会社に貸す銀行は無い）
     final base = unitsOn && biz.isEmpty ? 0.0 : 2e7 * nom() * bankBaseF() * (hasT('noble') ? 2 : 1);
     return a * mult + collateral() * .4 + base;
@@ -550,7 +560,8 @@ extension GameReal on Game {
     final want = math.max(0.0, ytdPre) * corpTaxRate();
     final t = want - ytdTax;
     ytdTax = want;
-    return t;
+    // 税金の逃げ道を使っているあいだは、その月の分が半分になる（1.1.0+46。game_ura.dart）
+    return uraTaxCut(t);
   }
 
   // ===== 経費の内訳 =====
@@ -559,8 +570,8 @@ extension GameReal on Game {
     final f = List<double>.filled(5, 0);
     var cogs = 0.0, labor = salaries();
     for (final b in biz) {
-      labor += b.upkeep;
-      if (unitsOn) labor += b.sv * svPayOne(b);
+      labor += b.upkeep * uraLaborF();
+      if (unitsOn) labor += b.sv * svPayOne(b) * uraLaborF();
       if (tradeOn) labor += trade.labor[b.id] ?? 0;
       cogs += cogsOf[b.id] ?? math.max(0.0, b.rev - b.profit - b.upkeep);
       final x = fixOf[b.id];

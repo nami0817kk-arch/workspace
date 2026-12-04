@@ -136,7 +136,7 @@ void main() {
       // lib/game の日本語の文字列は、仕組みの判定に使うものを除いて英語の表に載っていること
       const notShown = {'バブル景気|バブル崩壊', '・', '。', 'グループ', 'ネクスト'};
       final missing = <String>[];
-      for (final f in ['game', 'game_turn', 'game_actions', 'game_view', 'game_story', 'game_local', 'game_mid', 'game_units', 'ind_profile', 'game_corp', 'game_traits', 'traits_data', 'game_names', 'game_circle']) {
+      for (final f in ['game', 'game_turn', 'game_actions', 'game_view', 'game_story', 'game_local', 'game_mid', 'game_units', 'ind_profile', 'game_corp', 'game_traits', 'traits_data', 'game_names', 'game_circle', 'game_ura']) {
         final src = File('lib/game/$f.dart').readAsStringSync();
         for (final m in RegExp(r"'((?:[^'\\\n]|\\.)*)'").allMatches(src)) {
           final k = m.group(1)!;
@@ -159,7 +159,7 @@ void main() {
         for (final c in CULT.values) ...[c.nJa, c.gJa, c.bJa],
         for (final p in PLACES) ...[if (p.nJa.isNotEmpty) p.nJa, p.sJa],
         for (final d in DIFFS) ...[d.nJa, d.dJa],
-        for (final m in [RTYPE, MODELN, MODELD, ENTRYN, DEALN, DEALD, DIRTYN, DIRTYD, ABN, CATN, meetLines, traitHints, abDesc, presGrowHow]) ...m.ja.values,
+        for (final m in [RTYPE, MODELN, MODELD, ENTRYN, DEALN, DEALD, DIRTYN, DIRTYD, ABN, CATN, meetLines, traitHints, abDesc, presGrowHow, URAN, URAD, URAR, URACRIME, URASUSP, URASTAGE]) ...m.ja.values,
         ...NETMSG.ja,
         ...REGN.ja,
       ];

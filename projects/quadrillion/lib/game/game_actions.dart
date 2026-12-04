@@ -1321,6 +1321,11 @@ extension GameActions on Game {
     corp.expQ = 0;
     holding = false;
     cooked = 0;
+    // 裏の手の効き目は前の会社のもの（記録と疑いの目は社長について回る。1.1.0+46）
+    ura.until.clear();
+    ura.stop.clear();
+    ura.pumpAt = -99;
+    ura.bankCut = 0;
     scandal = 0;
     buried.clear();
     suits.clear();
@@ -1454,7 +1459,8 @@ extension GameActions on Game {
     final nt = spendT('offer');
     if (nt != null) return nt;
     lastOffer = turn;
-    final money = cap * .1 * .95;
+    // 決算を飾っているあいだは、集まる額が 1.5 倍（1.1.0+46。game_ura.dart）
+    final money = cap * .1 * .95 * uraRaiseF();
     const k = 100 / 110;
     _dilute(k);
     sh.float = sh.float * k + 10 * k;

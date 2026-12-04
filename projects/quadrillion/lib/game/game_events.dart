@@ -159,6 +159,10 @@ extension GameEvents on Game {
         case 'ppoach':
           final p = pe('p');
           if (p != null && p.partner) e = evPtPoach(p);
+        // 裏の手の発覚（1.1.0+46。game_ura.dart）。罪をかぶると言った相棒がもういなければ、その選択肢は出さない
+        case 'ura':
+          final p = pe('p');
+          e = evUra(UraRec.fromJson((a['r'] as Map).cast<String, dynamic>()), (a['st'] as num).round(), cover: p != null && p.partner ? p : null, whistle: a['w'] == true);
         case 'quarrel':
           final x = pe('a'), y = pe('b');
           if (x != null && y != null) e = quarrelEv(x, y);

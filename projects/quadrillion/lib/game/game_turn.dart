@@ -356,6 +356,8 @@ extension GameTurn on Game {
     presGrowMonth(N);
     // 人脈の薄れ・相棒に任せた仕事・相棒の出来事（1.1.0+45。game_circle.dart。乱数は別の並び）
     circleMonthly(N);
+    // 裏の手：疑いの目・時効・発覚・CPU の会社の裏の手（1.1.0+46。game_ura.dart。乱数は別の並び）
+    uraMonthly(N);
     final dieAge = hasT('stamina') ? 78 : 70;
     if (pres.age > dieAge && rnd() < (pres.age - dieAge) * .004) presDies(N);
     // お金

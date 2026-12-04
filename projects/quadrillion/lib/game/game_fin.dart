@@ -383,7 +383,7 @@ extension GameFin on Game {
     // 事業ごと（自社の事業・子会社・現地法人）
     for (final b in biz) {
       final x = fixOf[b.id];
-      final labor = b.upkeep + (unitsOn ? b.sv * svPayOne(b) : 0) + (tradeOn ? trade.labor[b.id] ?? 0 : 0);
+      final labor = (b.upkeep + (unitsOn ? b.sv * svPayOne(b) : 0)) * uraLaborF() + (tradeOn ? trade.labor[b.id] ?? 0 : 0);
       final cogs = cogsOf[b.id] ?? math.max(0.0, b.rev - b.profit - b.upkeep);
       final rent = x == null ? 0.0 : x[0];
       final fixO = x == null ? 0.0 : x[1] + x[2] + x[3] + x[4];
