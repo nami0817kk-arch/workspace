@@ -627,11 +627,15 @@
   };
 
   // ---------- 画面：選手の目 ----------
-  const PW = 500, PH = 340;
+  // 縦画面（2026-12-04 縦だけにした）では図を縦に伸ばす（幅いっぱいに出すので、横長のままだと低く小さかった）。jsdom など matchMedia が無いときは前の 340
+  const PW = 500;
+  let PH = 340;
+  const tallPitch = () => !!(globalThis.matchMedia && globalThis.matchMedia('(orientation:portrait)').matches);
   const px = (L, o) => [Math.round(14 + o.x * (PW - 28)), Math.round(12 + o.y * (PH - 24))];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function pitchSvg(v, picked) {
     const L = v.L;
+    PH = tallPitch() ? 440 : 340;
     const out = [];
     out.push(`<svg class="kzsvg" viewBox="0 0 ${PW} ${PH}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">`);
     out.push('<defs><pattern id="kzst" width="500" height="40" patternUnits="userSpaceOnUse"><rect width="500" height="20" fill="#3d8c4d"/><rect y="20" width="500" height="20" fill="#38834a"/></pattern>'

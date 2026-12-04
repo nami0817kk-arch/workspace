@@ -32,6 +32,133 @@
 
 
   /* ===== 試合（担当B がここに書く） ===== */
+  /* 試合前：上に A/B とキックオフ・結果まで、その下に今週の相手。ボードは縦長のピッチ（ui.js の boardEl が縦に描く）を幅いっぱい、
+     その下に小タブの中身。画面全体を縦にスクロールする（中の欄は伸ばしたまま） */
+  #main{min-height:0} /* 縦の flex で中身の高さまで伸び、下のタブの帯が画面の外へ押し出されていた */
+  .pre{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .pre>*{flex:none}
+  .pre-top{flex-wrap:wrap}
+  .pre-top .abtog{order:1;align-self:stretch!important}
+  .pre-top .abtog .btn{min-height:40px}
+  .pre-top .kick{order:2;flex:1;flex-direction:row;gap:6px;min-width:0}
+  .pre-top .kick .btn{min-height:40px;margin-left:0!important}
+  .pre-top .opp{order:3;flex:1 1 100%}
+  .pre-body{flex-direction:column;flex:none;min-height:auto}
+  .boardwrap{width:auto;min-width:0;max-width:none}
+  .board.tall{flex:none;width:100%;aspect-ratio:74 / 99}
+  .boardwrap .fm-row{flex-wrap:nowrap}
+  .boardwrap .fm-row .btn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pre .panel{flex:none;min-height:auto}
+  .pre .panel>.pbody{flex:none;overflow:visible}
+  /* 役割の担当：キッカー・キャプテン と PK 戦の順番 の2列を縦に（選ぶ欄の字が切れていた） */
+  .setcols{flex-direction:column;align-items:stretch!important}
+  .setcols .pkrow{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  /* 相手の先発は1列に（2列だと特性が「足元…」と切れていた） */
+  .opplist{grid-template-columns:1fr!important}
+  /* 押す所は高さ34px以上（PK の順番・型・選ぶ欄が28〜32px だった） */
+  .pre .pbody .btn,.sheet .pbody .btn{min-height:36px!important}
+  .pre .pbody select,.sheet .pbody select{min-height:36px!important;height:auto!important}
+
+  /* 試合中（実況の文字だけ。図は出さない）：上の帯を2段（スコア・時計・止める ／ 速さ・自動停止・結果まで）、
+     その下に実況の流れを大きく、いちばん下に採点（左）と試合の数字（右）を並べる。どの欄も中でスクロール */
+  .play .topbar{flex-wrap:wrap;height:auto;row-gap:5px}
+  .play .topbar .scoreboard{order:1;flex:1 1 0!important;min-width:0;height:36px;justify-content:center}
+  .play .topbar .clock{order:2;height:36px}
+  .play .topbar>.btn.pri{order:3;min-height:36px!important}
+  .play .topbar>.grow{order:4;flex:1 1 100%!important;height:0}
+  .play .topbar .speeds{order:5;flex:1;min-width:0}
+  .play .topbar .speeds button{flex:1;min-width:0;padding:0 2px}
+  .play .topbar>:nth-child(6){order:6;flex:none} /* 自動停止 */
+  .play .topbar>:nth-child(3){order:7;flex:none} /* 結果まで（止めるから離す） */
+  .stage.text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 300px;gap:6px}
+  .stage.text .feed{grid-column:1 / -1;min-height:0}
+  .stage.text .mrate,.stage.text .mstat{width:auto;min-width:0;min-height:0}
+  .mrate .rtabs button{min-height:36px}
+  /* 止めたときのパネル：上に理由・交代の残り・再開、続けて布陣ボード（縦）と小タブの中身。パネル全体を縦にスクロール */
+  .sheet-in{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .sheet-in>*{flex:none!important}
+  .sheet-top{flex-wrap:wrap;row-gap:4px}
+  .sheet-top .reason{flex:1 1 100%;color:var(--gold-l)} /* 紺の字が夜の地に沈んで読めなかった */
+  .sheet-top .chip{margin-right:auto}
+  .sheet-top>.btn{min-height:40px}
+  .sheet-body{flex-direction:column;flex:1 1 0%!important;min-width:0;min-height:auto!important} /* 包みの div が横の flex なので幅はここで決める */
+  .sheet .board.tall{width:min(100%,calc(52vh * 74 / 99));align-self:center} /* 止めたときは小タブの中身が早く見えるよう少し小さく */
+  .sheet .panel{flex:none;min-height:auto}
+  .sheet .panel>.pbody{flex:none;overflow:visible}
+  /* 交代：下げる選手（ピッチ）と入れる選手（ベンチ）を上下に（2列だと名字が1字に切れていた） */
+  .subcols{flex-direction:column;align-items:stretch!important}
+  .subcols>.plist{width:100%}
+  .sheet .pbody>.row:has(+ .subcols){position:sticky;top:-6px;z-index:3;background:var(--paper);padding:4px 0;margin:-4px 0 0} /* 選んでから押す「交代する」をいつも見える所に */
+
+  /* 試合後：上のスコアは幅いっぱい、その下に結果とホームへのボタン */
+  .res-top{flex-wrap:wrap;row-gap:6px}
+  .res-score{flex:1 1 100%;justify-content:center;min-width:0;padding:6px 12px}
+  .res-score span{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+  .res-score b{flex:none;white-space:nowrap}
+  .res-top>.btn{min-height:40px}
+  /* 新聞（paper.js の .np）：縦の紙面に組み直す。見出し → 写真とスコア → 記事（2段組）→ 採点の表 → ほかの会場（小さな記事） */
+  .np-main{display:flex;flex-direction:column;gap:8px}
+  .np-left{border-right:0;padding-right:0;border-bottom:1px solid #b9ad95;padding-bottom:7px;order:1}
+  .np-mid{display:contents}
+  .np-body{order:2;font-size:12.5px;line-height:1.55}
+  .np-side{order:3;border-left:0;padding-left:0;border-top:1px solid #b9ad95;padding-top:6px}
+  .np-smalls{order:4;border-top:1px solid #b9ad95;padding-top:6px;display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.5}
+  .np-photo{gap:10px}
+  .np-face,.np-face img{width:96px;height:96px}
+  .np-sc b{font-size:34px}
+  .np-sc small{font-size:12px;white-space:normal}
+  .np-sub{font-size:12.5px}
+  .np-rr{grid-template-columns:30px minmax(0,1fr) 34px minmax(0,1.3fr);font-size:12.5px;line-height:1.5}
+  .np-rr small{font-size:11.5px}
+  .np-bh{font-size:12px}
+  .np-mast{flex-wrap:wrap;row-gap:2px}
+  .np-date{flex:1 1 100%;margin-left:0;white-space:normal}
+  /* 概要：右の欄（気づき）も幅いっぱい */
+  .res-body .pbody>div>div[style*="width:300px"]{width:auto!important;flex:1 1 100%}
+  /* 選手：1人を2行に（上＝位置・名前・分・採点、下＝パス・シュート・タックル・カット・セーブ・札）。見出しも同じ並び */
+  .plpane .plhd,.plpane .plrows>.pitem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px 2px;align-items:baseline}
+  .plpane .plhd>*,.plpane .plrows>.pitem>*{width:auto!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plpane .plhd>:nth-child(1){grid-area:1 / 1 / 2 / 5;text-align:left}
+  .plpane .plhd>:nth-child(2),.plpane .plrows>.pitem>:nth-child(3){grid-area:1 / 6}
+  .plpane .plhd>:nth-child(3),.plpane .plrows>.pitem>:nth-child(4){grid-area:1 / 7}
+  .plpane .plhd>:nth-child(4),.plpane .plrows>.pitem>:nth-child(5){grid-area:2 / 1 / 3 / 3}
+  .plpane .plhd>:nth-child(5),.plpane .plrows>.pitem>:nth-child(6){grid-area:2 / 3 / 3 / 5}
+  .plpane .plhd>:nth-child(6),.plpane .plrows>.pitem>:nth-child(7){grid-area:2 / 5}
+  .plpane .plhd>:nth-child(7),.plpane .plrows>.pitem>:nth-child(8){grid-area:2 / 6}
+  .plpane .plhd>:nth-child(8),.plpane .plrows>.pitem>:nth-child(9){grid-area:2 / 7}
+  .plpane .plhd>:nth-child(9),.plpane .plrows>.pitem>:nth-child(10){grid-area:1 / 5}
+  .plpane .plrows>.pitem>:nth-child(1){grid-area:1 / 1;justify-self:start}
+  .plpane .plrows>.pitem>:nth-child(2){grid-area:1 / 2 / 2 / 5;font-size:12.5px!important}
+  .plpane .plrows>.pitem>:nth-child(4){font-size:13px!important}
+  .plpane .plhd>*{font-size:10.5px!important;letter-spacing:-.3px}
+  .exppane .pitem{flex-wrap:wrap;row-gap:2px}
+  /* チームと流れ：数字の比較 → 見どころと実況 を縦に */
+  .tfpane{flex-direction:column;height:auto!important}
+  .tfpane>div{width:auto!important;overflow:visible!important;padding-right:0!important}
+
+  /* 覚醒の演出・課題の場面（finish.js の .fxov）：狭い幅で字が収まるように。特性は札と名前を2段、課題の場面は顔を上に */
+  .awk-in{max-width:100%}
+  .awk-form{font-size:22px;line-height:1.3}
+  .awk-trait{flex-direction:column;align-items:center;gap:2px;font-size:17px}
+  .awk-say{max-width:100%}
+  .awk-say span{font-size:15px}
+  .kzs-in{flex-direction:column;align-items:stretch;text-align:center;gap:8px;padding:14px;border-left:0;border-top:6px solid #f0a020;max-width:100%}
+  .kzs.gaveup .kzs-in{border-top-color:#7a8aa6}
+  .kzs-in .face{align-self:center}
+
+  /* 選手の目（kizuki.js の .kzbox）：上の帯は2段、上にピッチの図（縦に伸ばした 500×440）を幅いっぱい、
+     下に顔・心の声・コーチの一言・A〜D。結果の画面（「見えた。」）も同じ並び。箱の中を縦にスクロール */
+  .kzbar{flex-wrap:wrap;height:auto;min-height:32px;row-gap:2px;padding:5px 10px;white-space:normal}
+  .kzbar .kztn{max-width:120px;white-space:nowrap}
+  .kzbar .kzstop{margin-left:0;flex:1 1 100%;white-space:normal;text-align:center}
+  .kzmain{flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+  .kzpitch{flex:none;width:100%;aspect-ratio:500 / 440}
+  .kzpitch .kznm{font-size:15px}
+  .kzpitch .kzlt{font-size:17px}
+  .kzside{width:auto!important;flex:none;overflow:visible}
+  .kzopt{min-height:42px;font-size:13.5px}
+  .kzres{flex:none;overflow:visible}
+  .kzlockmsg{position:static;flex:none;margin:0 8px;max-width:none} /* 下の A〜D を隠さないよう、箱のいちばん下に */
 
   /* ===== 試合 ここまで ===== */
 

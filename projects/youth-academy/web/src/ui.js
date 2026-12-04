@@ -287,16 +287,22 @@
   // 横向き（右へ攻める）。左サイドが上。相手陣の奥（92m より先）は使わないので切り落として、そのぶん大きく見せる
   const VIEW_LEN = 92;
   function boardEl(t, opts) {
-    const wrap = h('div', { class: 'board' });
-    const svg = s('svg', { viewBox: `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
+    // 縦画面（2026-12-04 縦だけにした）では縦長のピッチ（上が相手ゴール）に描く。芝と線は横の絵を回して描き、
+    // 選手・名前・位置の札は回さずに縦の座標へ置く（字が横倒しにならない）。jsdom など matchMedia が無いときは横のまま
+    const tall = !!(globalThis.matchMedia && globalThis.matchMedia('(orientation:portrait)').matches);
+    const wrap = h('div', { class: 'board' + (tall ? ' tall' : '') });
+    const svg = s('svg', { viewBox: tall ? `-3 0 ${W + 6} ${VIEW_LEN + 7}` : `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
+    // 横の絵の座標 (長さ方向, 幅方向) → 縦の絵：(幅方向, VIEW_LEN − 長さ方向)
+    const pitch = tall ? s('g', { transform: `matrix(0 -1 1 0 0 ${VIEW_LEN})` }) : svg;
+    if (tall) svg.append(pitch);
     const stripes = 9;
-    for (let i = 0; i < stripes; i++) svg.append(s('rect', { x: -3 + ((VIEW_LEN + 3) / stripes) * i, y: -3, width: (VIEW_LEN + 3) / stripes + 0.1, height: W + 6, fill: i % 2 ? '#2f9a5f' : '#37a869' }));
+    for (let i = 0; i < stripes; i++) pitch.append(s('rect', { x: -3 + ((VIEW_LEN + 3) / stripes) * i, y: -3, width: (VIEW_LEN + 3) / stripes + 0.1, height: W + 6, fill: i % 2 ? '#2f9a5f' : '#37a869' }));
     const ln = { stroke: 'rgba(255,255,255,.9)', 'stroke-width': 0.5, fill: 'none' };
-    svg.append(s('rect', Object.assign({ x: 0, y: 0, width: L, height: W }, ln)), s('line', Object.assign({ x1: L / 2, y1: 0, x2: L / 2, y2: W }, ln)), s('circle', Object.assign({ cx: L / 2, cy: W / 2, r: 9.15 }, ln)));
-    svg.append(s('rect', Object.assign({ x: 0, y: 13.84, width: 16.5, height: 40.32 }, ln)), s('rect', Object.assign({ x: 0, y: 24.84, width: 5.5, height: 18.32 }, ln)));
-    svg.append(s('text', { x: VIEW_LEN - 1, y: 2.4, 'text-anchor': 'end', fill: 'rgba(255,255,255,.8)', 'font-size': 3, 'font-weight': 800 }, '攻める方向 ▶'));
-    // 横の位置 x（0=左サイド）と縦の位置 y（0=自陣ゴール）→ 画面の座標
-    const at = (x, y) => ({ sx: 4 + y * 78, sy: x * W });
+    pitch.append(s('rect', Object.assign({ x: 0, y: 0, width: L, height: W }, ln)), s('line', Object.assign({ x1: L / 2, y1: 0, x2: L / 2, y2: W }, ln)), s('circle', Object.assign({ cx: L / 2, cy: W / 2, r: 9.15 }, ln)));
+    pitch.append(s('rect', Object.assign({ x: 0, y: 13.84, width: 16.5, height: 40.32 }, ln)), s('rect', Object.assign({ x: 0, y: 24.84, width: 5.5, height: 18.32 }, ln)));
+    svg.append(tall ? s('text', { x: W, y: 3.6, 'text-anchor': 'end', fill: 'rgba(255,255,255,.8)', 'font-size': 3, 'font-weight': 800 }, '▲ 攻める方向') : s('text', { x: VIEW_LEN - 1, y: 2.4, 'text-anchor': 'end', fill: 'rgba(255,255,255,.8)', 'font-size': 3, 'font-weight': 800 }, '攻める方向 ▶'));
+    // 横の位置 x（0=左サイド）と縦の位置 y（0=自陣ゴール）→ 画面の座標（縦は上が相手ゴール）
+    const at = tall ? (x, y) => ({ sx: x * W, sy: VIEW_LEN - (4 + y * 78) }) : (x, y) => ({ sx: 4 + y * 78, sy: x * W });
     // 置ける立ち位置（定番の布陣の位置を集めたもの）。動かしている間だけ、ポジション名つきで見える
     const grid = s('g', { opacity: 0.0, id: 'gridDots' });
     for (const sp of spots()) {
@@ -366,7 +372,11 @@
         { const tl = lab(nm[i].off, '#fff', 3.4, surname(p)); if (nm[i].dx) tl.setAttribute('x', nm[i].dx.toFixed(2)); tl.setAttribute('class', 'bname'); g.append(tl); }
         // ポジション名と適性は丸の右に（縦に並ぶ最終ラインでも、名前と重ならない）
         // GK も適性が合っていないときは記号を出す（ふちの色だけでは分からない。2026-11-17 点検）
-        if (p15 !== 'GK' || grade === '△' || grade === '×') g.append(s('text', Object.assign({ x: 5.3, y: 1.1, 'text-anchor': 'start', fill: ring === '#fff' ? '#fff6c2' : ring, 'font-size': 2.8, 'font-weight': 900, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.8, 'paint-order': 'stroke' }, posAlt ? { x: 0, y: nameBelow ? -5.6 : 8.2, 'text-anchor': 'middle' } : {}), YA.POS_LABEL[p15] + (p15 === 'GK' ? grade : YA.aptLabel(p.apt ? p.apt[p15] : 17))));
+        // 縦のボードで右のタッチライン際の子は、札が端で切れるので丸の左へ
+        // （左にも近い子がいれば、丸の上か下へ）
+        const edgeR = tall && !posAlt && sx > W - 12;
+        const posLeft = edgeR && !near(i, (dx, dy) => dx < 0 && dx > -17 && Math.abs(dy) < 6);
+        if (p15 !== 'GK' || grade === '△' || grade === '×') g.append(s('text', Object.assign({ x: 5.3, y: 1.1, 'text-anchor': 'start', fill: ring === '#fff' ? '#fff6c2' : ring, 'font-size': 2.8, 'font-weight': 900, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.8, 'paint-order': 'stroke' }, posAlt || (edgeR && !posLeft) ?{ x: 0, y: nameBelow ? -5.6 : 8.2, 'text-anchor': 'middle' } : posLeft ? { x: -5.3, 'text-anchor': 'end' } : {}),YA.POS_LABEL[p15] + (p15 === 'GK' ? grade : YA.aptLabel(p.apt ? p.apt[p15] : 17))));
         // 役割は 2026-11-28 から自動（選ぶ画面をなくした）なので、ボードには出さない（showRole を渡したときだけ）
         if (opts.showRole && opts.showRole()) {
           // 役割の札は濃い下地を敷いて、隣の子の名前と重なっても読めるように（2026-11-16「ゴールキ…・守」が名前に重なっていた）
@@ -689,7 +699,7 @@
         const left = 5 - t.subsUsed;
         const win = 3 - t.windowsUsed + (t._winOpen ? 1 : 0);
         body.append(h('div', { class: 'row' }, h('div', { class: 'h grow' }, `交代  あと${left}人 / 機会あと${m && m.isHalf() ? '（ハーフタイムは数えない）' : win + '回'}`), h('button', { class: 'btn pri sm', disabled: !(st.subOut && st.subIn), why: '下げる子と入れる子を、両方選んでください', onclick: () => { const inId = st.subIn; const r = m.substitute(t, st.subOut, st.subIn); if (!r.ok) st.msgs = [r.msg]; else { const si = t.lineup.findIndex((x) => x.pid === inId); if (si >= 0) fixRole(t, si); st.msgs = ['交代しました']; st.subOut = st.subIn = null; board.redraw(); o.onChange && o.onChange(); } renderTabs(); renderBody(); } }, '交代する')));
-        const cols = h('div', { class: 'row', style: 'align-items:flex-start;gap:8px;margin-top:6px' });
+        const cols = h('div', { class: 'row subcols', style: 'align-items:flex-start;gap:8px;margin-top:6px' });
         const lo = h('div', { class: 'grow plist' }, h('div', { class: 'note' }, '下げる選手（ピッチ）'));
         t.lineup.forEach((x, i) => {
           const q = t.players[x.pid];
@@ -746,7 +756,7 @@
         const keyIds = new Set(ot.lineup.slice(1).map((x) => ot.players[x.pid]).sort((a2, b2) => YA.ovr(b2) - YA.ovr(a2)).slice(0, lvl >= 2 ? 3 : lvl >= 1 ? 1 : 0).map((q) => q.id));
         body.append(h('div', { class: 'note', style: 'margin-top:6px' }, lvl >= 3 ? '先発（分析担当が詳しく調べた）' : lvl >= 2 ? '先発（力は目安）' : lvl >= 1 ? '先発（位置まで。分析の担当が育つと力と特性も見える）' : '先発（分析の担当がいないので、名前だけ）'));
         // 2026-11-28 スクロールを減らす：先発は2列に
-        body.append(h('div', { class: 'plist', style: 'margin-top:2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px' }, ot.lineup.map((x, i) => {
+        body.append(h('div', { class: 'plist opplist', style: 'margin-top:2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px' }, ot.lineup.map((x, i) => {
           const q = ot.players[x.pid];
           const p15 = YA.pos15OfSlot(x, i);
           const r = YA.rating(q);
@@ -1497,22 +1507,22 @@
     }
     // 選手：両チーム全員の採点と数字の表
     function playersPane() {
-      const box = h('div', {});
+      const box = h('div', { class: 'plpane' });
       app.rside = app.rside === 'away' ? 'away' : 'home';
       const t = app.rside === 'away' ? m.away : m.home;
       box.append(h('div', { class: 'row', style: 'gap:4px;margin-bottom:4px' }, ...[['home', m.home.short], ['away', m.away.short]].map(([k, n]) => h('button', { class: 'btn sm' + (app.rside === k ? ' on' : ''), onclick: () => { app.rside = k; show(); } }, n))));
       const th = (tx, wd) => h('b', { style: `width:${wd}px;flex:none;text-align:right;font-size:11px` }, tx);
-      box.append(h('div', { class: 'pitem', style: 'cursor:default;gap:5px;background:#f5f8fd' }, h('span', { class: 'grow', style: 'font-size:11px;font-weight:800' }, '選手'), th('分', 26), th('採点', 30), th('パス', 58), th('シュート', 48), th('タックル', 52), th('カット', 34), th('セーブ', 34), th('札', 20)));
+      box.append(h('div', { class: 'pitem plhd', style: 'cursor:default;gap:5px;background:#f5f8fd' }, h('span', { class: 'grow', style: 'font-size:11px;font-weight:800' }, '選手'), th('分', 26), th('採点', 30), th('パス', 58), th('シュート', 48), th('タックル', 52), th('カット', 34), th('セーブ', 34), th('札', 20)));
       const ps = Object.values(t.players).filter((p) => p.st && p.st.minutes > 0).sort((a, b) => b.st.rating - a.st.rating);
       const td = (tx, wd) => h('span', { style: `width:${wd}px;flex:none;text-align:right;font-size:11px` }, tx);
       const cardOf = (p) => { const cs = (m.cards || []).filter((c) => c.pid === p.id); return cs.some((c) => c.kind !== 'Y') ? '退' : cs.length ? '黄' : ''; };
-      box.append(h('div', { class: 'plist' }, ps.map((p) => { const x = p.st; const pct = x.pa ? Math.round(((x.pc || 0) / x.pa) * 100) + '%' : '-'; const c = cardOf(p); return h('div', { class: 'pitem', style: 'cursor:default;gap:5px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px' }, `${p.num} ${surname(p)}`), td(Math.round(x.minutes), 26), h('b', { style: 'width:30px;flex:none;text-align:right;font-size:11px' }, x.rating.toFixed(1)), td(x.pa ? `${x.pc || 0}/${x.pa} ${pct}` : '-', 58), td((x.shots || 0) + (x.goals ? `（${x.goals}点）` : ''), 48), td(x.ta ? `${x.tk || 0}/${x.ta}` : x.tk || 0, 52), td(x.ic || 0, 34), td(x.saves || 0, 34), h('span', { style: 'width:20px;flex:none;text-align:right;font-size:11px;font-weight:900;color:' + (c === '退' ? '#d62828' : '#b08a00') }, c)); })));
+      box.append(h('div', { class: 'plist plrows' }, ps.map((p) => { const x = p.st; const pct = x.pa ? Math.round(((x.pc || 0) / x.pa) * 100) + '%' : '-'; const c = cardOf(p); return h('div', { class: 'pitem', style: 'cursor:default;gap:5px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px' }, `${p.num} ${surname(p)}`), td(Math.round(x.minutes), 26), h('b', { style: 'width:30px;flex:none;text-align:right;font-size:11px' }, x.rating.toFixed(1)), td(x.pa ? `${x.pc || 0}/${x.pa} ${pct}` : '-', 58), td((x.shots || 0) + (x.goals ? `（${x.goals}点）` : ''), 48), td(x.ta ? `${x.tk || 0}/${x.ta}` : x.tk || 0, 52), td(x.ic || 0, 34), td(x.saves || 0, 34), h('span', { style: 'width:20px;flex:none;text-align:right;font-size:11px;font-weight:900;color:' + (c === '退' ? '#d62828' : '#b08a00') }, c)); })));
       if (hasExp && t === m.home) box.append(expPane());
       return box;
     }
     // 試合でもらった経験：出場した選手ごとに、何がどれだけ増えたかを並べる
     function expPane() {
-      const box = h('div', { style: 'margin-top:8px' });
+      const box = h('div', { class: 'exppane', style: 'margin-top:8px' });
       box.append(h('div', { class: 'h' }, '試合の経験'), h('div', { class: 'note', style: 'margin-bottom:4px' }, '出た時間と採点で、自信・戦術理解・頭の経験値が増えます。頭の経験値は、次の週の成長（判断・予測など）に入ります。'));
       const rows = Object.keys(m.home.players).map((id) => app.w.players[id]).filter((p) => p && p.lm && p.lm.y === app.w.year && p.lm.w === app.w.week).sort((a, b) => b.lm.mins - a.lm.mins || b.lm.rating - a.lm.rating);
       if (!rows.length) box.append(h('div', { class: 'note' }, '経験の記録がありません'));
