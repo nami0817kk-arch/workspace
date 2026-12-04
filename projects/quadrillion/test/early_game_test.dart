@@ -61,7 +61,7 @@ void main() {
     b.upg = upgMax;
     s.cash = c0 * 3;
     s.ap = 3;
-    expect(txIn(s.extendN(b), 'ja'), 'これ以上は改装しても売上が伸びません');
+    expect(txIn(s.extendN(b), 'ja'), 'これ以上は手を入れても1つあたりの売上が伸びません');
     // 英語の文がある
     b.upg = 1;
     expect(RegExp('[぀-ヿ㐀-鿿]').hasMatch(txIn(s.extendN(b), 'en')), isFalse);

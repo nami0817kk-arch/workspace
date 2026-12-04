@@ -1174,7 +1174,12 @@ extension GameTurn on Game {
       // 1.1.0+26 から、広げる手は改装（今ある単位の売上の倍が上がる）
       if (x.ext && unitsOn) b.upg = math.min(upgMax, b.upg + upgStep);
       // 広げたぶんは「新しい店が開いた」とは言わない（増やしたのと区別がつかなかった。1.0.0+18）
-      N(M(x.ext ? '「{0}」の{1}を広げ終わりました' : '「{0}」の新しい{1}が開きました', [name, uw(b)]), 'good');
+      // 1.1.0+44 から、店などの数を使う遊びの改装は型ごとの言い方（ネットは「サービスの中身が良くなりました」）
+      if (x.ext && unitsOn) {
+        N(M(KIND_UPG_DONE_JA[kindB(b)]!, [name]), 'good');
+      } else {
+        N(M(x.ext ? '「{0}」の{1}を広げ終わりました' : '「{0}」の新しい{1}が開きました', [name, uw(b)]), 'good');
+      }
       return;
     }
     final p = staffById(b.mgr);
@@ -1244,7 +1249,7 @@ extension GameTurn on Game {
     final cost = cash * bigF;
     final opts = <Proposal>[];
     if (crewEff(b) < crewWant(b) * .95) {
-      opts.add(Proposal(k: 'crew', w: 3, cost: cash * .15, l: M('「{0}」の現場の人を増やしたい', [I(ind.id)]), d: M('今のままでは{0}の一部が止まっています', [uw(b)])));
+      opts.add(Proposal(k: 'crew', w: 3, cost: cash * .15, l: M('「{0}」の現場の人を増やしたい', [I(ind.id)]), d: M('今のままでは{0}の一部が止まっています', [crewWord(b)])));
     }
     opts.add(Proposal(k: 'build', w: t == 'careful' ? 1 : 2, cost: cost, l: M('「{0}」の{1}を増やしたい', [I(ind.id), uw(b)]), d: M('客は来ています。広げれば確実に伸びます')));
     opts.add(Proposal(k: 'dev', w: t == 'tech' || t == 'genius' ? 4 : 1, cost: cost, l: M('「{0}」で新しい商品を作りたい', [I(ind.id)]), d: M('当たれば大きい。外れるかもしれません')));
@@ -1303,7 +1308,7 @@ extension GameTurn on Game {
             w: 3,
             cost: hireCost(b, n),
             l: M('「{0}」の現場の人を{1}人増やしたい', [I(ind.id), n]),
-            d: M('今のままでは{0}の一部が止まっています。毎月の人件費が{1}増えます', [uw(b), Y(payPerMonth(b, n))]))
+            d: M('今のままでは{0}の一部が止まっています。毎月の人件費が{1}増えます', [crewWord(b), Y(payPerMonth(b, n))]))
           ..n = n);
       }
     }

@@ -37,7 +37,8 @@ extension GameCorp on Game {
     final k = kindOf(ind);
     final u = b.u + b.uy;
     return switch (k) {
-      'net' => 1 + u * .15,
+      // ネットの1単位はサーバー1,000人分（1.1.0+44 から。前の1/100なので、1か月に増やせる数も100倍）
+      'net' => NET_UNIT_OLD + u * .15,
       'people' => 3 + u * .05,
       _ => (2 + u / 5) / (KIND_LEAD_MONTHS[k] ?? 6),
     };

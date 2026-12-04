@@ -246,10 +246,10 @@ extension GameView on Game {
           biz.length >= bizManyMin
               ? '「{0}」など{1}つの事業で現場の人が足りず、{2}の一部が止まっています。「事業」の「まとめての手」から、まとめて雇えます'
               : '「{0}」など{1}つの事業で現場の人が足りず、{2}の一部が止まっています。「事業」の「現場の人を増やす」で雇いましょう',
-          [I(shorts[0].ind), shorts.length, uw(shorts[0])],
+          [I(shorts[0].ind), shorts.length, crewWord(shorts[0])],
           'hireAll');
     } else if (shorts.isNotEmpty) {
-      add(85, '「{0}」は現場の人が足りず、{1}の一部が止まっています。「現場の人を増やす」か、統率の強い責任者を置きましょう', [I(shorts[0].ind), uw(shorts[0])], extras ? 'hire' : null, shorts[0]);
+      add(85, '「{0}」は現場の人が足りず、{1}の一部が止まっています。「現場の人を増やす」か、統率の強い責任者を置きましょう', [I(shorts[0].ind), crewWord(shorts[0])], extras ? 'hire' : null, shorts[0]);
     }
     if (pres.age >= 60 && succ == null) add(80, '社長が60歳を超えました。「人」で後継ぎを決めておかないと、急死したとき会社が混乱します', const [], 'people');
     if (canIPO()) add(75, '上場の条件を満たしました。大金が入りますが、宿敵があなたの株を買えるようになります', const [], 'stock');

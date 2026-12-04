@@ -364,7 +364,7 @@ void main() {
         await p.pump();
         await shot(tester, key, 'e_build_sheet_$n');
         // 1.1.0+26 から、増やす小窓は「開く・責任者・本部・物流・改装」。今の数と上限の注意書きが出る
-        expect(find.textContaining(tr('今 {0}／上限 約{1}', [g.unitCount(b, g.unitTotal(b)), g.unitCount(b, g.capUnits(b))]).split('。').first), findsOneWidget);
+        expect(find.textContaining(tr('今 {0}／上限 約{1}。{2}の初期投資 約{3}。手元 {4}。', [g.unitCount(b, g.unitTotal(b)), g.unitCount(b, g.capUnits(b)), '', '', '']).split('。').first), findsOneWidget);
         expect(p.found, isEmpty, reason: p.found.join('\n'));
       });
     }

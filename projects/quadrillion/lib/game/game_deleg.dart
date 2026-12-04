@@ -187,7 +187,7 @@ extension GameDeleg on Game {
           out.add(_DelegOpt('ext', c, () {
             cfAdd('grow', -c);
             b.pipe.add(Pipe(k: 'build', cost: c, left: 1, ext: true));
-            return M('今ある{0}を広げ始めました（{1}）', [uw(b), Y(c)]);
+            return M(KIND_UPG_START_JA[kindB(b)]!, [I(b.ind), Y(c)]);
           }));
         }
       } else if (!steady) {

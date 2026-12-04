@@ -76,7 +76,7 @@ void main() {
     final b = s.biz.first;
     expect(tx(s.develop(b, .1)), contains('開発'));
     // 1.1.0+26 から、お金の割合の「店を増やす」は、今いちばん要る伸ばす手（開く・責任者を育てる・本部・拠点）を打つ
-    expect(tx(s.build(b, .1)), anyOf(contains('開き始めました'), contains('育て始めました'), contains('置きました'), contains('拠点を作り始めました'), contains('増やせません')));
+    expect(tx(s.build(b, .1)), anyOf(contains('始めました'), contains('置きました'), contains('増やせません')));
     expect(tx(s.addCrew(b, .05)), contains('現場の人'));
     expect(tx(s.adv(b)), contains('広告'));
     expect(s.invest(b, .05), isNotEmpty);

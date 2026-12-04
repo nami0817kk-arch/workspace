@@ -53,6 +53,9 @@ part 'game_events.dart';
 /// セーブの形の版（1.1.0+25 で 2。作り直しのため、1 のセーブは読めない）
 const int saveVersion = 2;
 
+/// ネット型の単位の版（1 = サーバー1,000人分。1.1.0+44 から）
+const int netUnitVersion = 1;
+
 /// 古い版のセーブを読もうとした
 class OldSaveError implements Exception {
   const OldSaveError();
@@ -1138,6 +1141,8 @@ class Game {
   /// 試作の save と同じく、選ぶ出来事（関数を持つ）は保存しない
   Map<String, dynamic> toJson() => {
         'v': saveVersion,
+        // ネット型の1単位がサーバー1,000人分になった版（1.1.0+44）。これが無いセーブのネットの数は、読むときに100倍にする
+        'nu': netUnitVersion,
         'uid': uidCounter,
         'mode': mode,
         'diff': diff,
@@ -1377,6 +1382,8 @@ class Game {
         }
       }
     }
+    // ネット型の1単位は 1.1.0+44 から1/100（利用者10万人→サーバー1,000人分）。それより前のセーブのネットの数を100倍に移し替える
+    if (i('nu') < netUnitVersion) s.migrateNetUnits();
     // 店などの数は 1.1.0+26 から。それより前のセーブの事業（sites を持たない）には、売上から見積もって置く
     // （今の版のセーブで数が0の事業は、解約や古くなって0になったものなので、そのままにする）
     final rawBiz = j['biz'] as List;

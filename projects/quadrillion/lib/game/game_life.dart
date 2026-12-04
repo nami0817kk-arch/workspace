@@ -513,7 +513,7 @@ extension GameLife on Game {
     st.n -= n;
     if (st.n <= 0) b.sites.remove(s);
     calcAll();
-    return M('{0}の{1}を閉めました（解約金と原状回復 {2}）', [siteNameM(s), unitCountM(b, n.toDouble()), Y(cost)]);
+    return M(KIND_CLOSED_JA[kindB(b)]!, [siteNameM(s), unitCountM(b, n.toDouble()), Y(cost)]);
   }
 
   /// 赤字の立地（育ちきった店などがあり、1単位の月の利益がマイナス）。悪い順

@@ -161,15 +161,9 @@ extension GameActions on Game {
   }
 
   String uw(Biz b) {
-    // 1.1.0+26 から、稼ぎの型があれば型で呼ぶ（冷凍食品は工場型なので「工場」。分類の食だからと「店」にしない）
-    if (unitsOn) {
-      return M(switch (kindB(b)) {
-        'shop' => '店',
-        'factory' => '工場',
-        'people' || 'license' => '拠点',
-        _ => '設備',
-      });
-    }
+    // 1.1.0+26 から、稼ぎの型があれば型で呼ぶ（冷凍食品は工場型なので「生産ライン」。分類の食だからと「店」にしない）。
+    // 1.1.0+44 から、呼び名は型ごとの1つの表（[KIND_UNIT_JA]）にそろえる（ネットは「サーバー」、人で稼ぐ型は「人」）
+    if (unitsOn) return M(KIND_UNIT_JA[kindB(b)]!);
     final c = indm[b.ind]!.cat;
     return M(c == 'food' || c == 'live' || c == 'fun'
         ? '店'
@@ -179,6 +173,12 @@ extension GameActions on Game {
                 ? '拠点'
                 : '設備');
   }
+
+  /// 現場の人が足りないときに止まるもの（「人が足りず、{0}の一部が止まっている」。ネットは「サービス」、人で稼ぐ型は「仕事」。1.1.0+44）
+  String crewWord(Biz b) => unitsOn ? M(KIND_WORK_JA[kindB(b)]!) : uw(b);
+
+  /// 事業の「増やす」ボタンの言い方（型ごと。店を数えない遊びでは「店を増やす」など）
+  String growLabel(Biz b) => unitsOn ? addWord(b) : M('{0}を増やす', [uw(b)]);
 
   String changeModel(Biz b, String m) {
     final nt = needT('model');
@@ -234,6 +234,8 @@ extension GameActions on Game {
   // ===== 1単位の手（1.0.0+12。画面と提案はこちらを使う） =====
   /// 「店を3つ」「設備を1式」のような数え方
   String unitsOf(Biz b, int n) {
+    // 1.1.0+44 から、稼ぎの型があれば型の数え方（「3店」「5,000人分」）
+    if (unitsOn) return unitCountM(b, n.toDouble());
     final c = indm[b.ind]!.cat;
     final one = n == 1;
     final k = c == 'food' || c == 'live' || c == 'fun'
@@ -271,7 +273,7 @@ extension GameActions on Game {
   /// 今ある店・工場を広げる。仕組みは店・工場を増やすのと同じ（払った額が仕掛かりに入り、開いたときに同じ式で伸びる）
   String extendN(Biz b) {
     final cost = extendCost(b);
-    if (unitsOn && b.upg >= upgMax - 1e-9) return M('これ以上は改装しても売上が伸びません');
+    if (unitsOn && b.upg >= upgMax - 1e-9) return M('これ以上は手を入れても1つあたりの売上が伸びません');
     if (cash < cost) return M('お金が足りません');
     final nt = needT('extend');
     if (nt != null) return nt;
@@ -279,6 +281,8 @@ extension GameActions on Game {
     useT('extend');
     b.pipe.add(Pipe(k: 'build', cost: cost, left: 1, ext: true));
     calcAll();
+    // 1.1.0+44 から、店などの数を使う遊びでは型ごとの言い方（ネットは「サービスの中身を良くする」）
+    if (unitsOn) return M(KIND_UPG_START_JA[kindB(b)]!, [I(b.ind), Y(cost)]);
     return M('今ある{0}を広げ始めました（{1}）。来月から使えます。{2}', [uw(b), Y(cost), M(b.model == 'fc' ? '人は加盟店が集めます' : '回すには現場の人が要ります')]);
   }
 

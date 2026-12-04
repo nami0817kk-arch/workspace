@@ -625,9 +625,9 @@ extension GameTraits on Game {
       if (p.fac != null) d += .15;
       // 2. 本人の価値観（任されているか・会社の大きさ・海外か）
       if (p.has('climb')) d += head != null ? .05 : (p.tenure >= 24 ? -.2 : 0);
-      if (p.has('family') && head != null && unitTotal(head) >= 40) d -= .15;
+      if (p.has('family') && head != null && unitEq(head) >= 40) d -= .15;
       if (p.has('craft') && head != null && !_dev(head) && !_plant(head)) d -= .15;
-      if (p.has('field') && head != null && (!_field(head) || unitTotal(head) >= 60)) d -= .2;
+      if (p.has('field') && head != null && (!_field(head) || unitEq(head) >= 60)) d -= .2;
       if (p.has('honor')) d += listed || turn < lf.assocUntil ? .15 : (staff.length < 6 ? -.12 : 0);
       if (p.has('abroad')) d += head != null && trFF(head) > 0 ? .1 : -.1;
       if (p.has('local') && head != null && trFF(head) > .3) d -= .8;

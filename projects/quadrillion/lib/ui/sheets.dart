@@ -5,7 +5,7 @@ import '../version.dart';
 import 'controller.dart';
 import 'guide.dart';
 import 'shop.dart';
-import 'tabs.dart' show topAbility, tipBtn;
+import 'tabs.dart' show topAbility, tipBtn, addNote;
 import 'widgets.dart';
 
 /// 小窓（試作の openXxx / showReport / nextEvent / showHelp）
@@ -366,30 +366,36 @@ void _openGrow(GameController ctl, Biz b) {
   final s = ctl.game!;
   final ind = indm[b.ind]!;
   final k = s.kindB(b);
-  final unit = tr(KIND_UNIT_JA[k]!);
   final lead = KIND_LEAD_JA[k];
   final sites = s.openSites(b, 3).take(3).toList();
   final svN = s.svNeed(b);
   final hw = s.hubWanted(b);
+  final many = KIND_ADD_MANY_N[k] ?? 10;
+  final upg = KIND_UPG_JA[k];
   ctl.showSheet((_) => _col([
-        H2(tr('「{0}」の{1}を増やす', [ind.name, unit]), top: true),
-        _note('${hNote(s, 'build')}${tr('今 {0}／上限 約{1}。開くまで{2}〜{3}か月、育ちきるまで1〜2年。1つの初期投資 約{4}。手元 {5}', [
+        // 1.1.0+44 から、見出しとボタンは型ごとの言い方（「店を開く」「サーバーを増やす」「人を雇う」…）
+        H2(tr('「{0}」で{1}', [ind.name, tr(KIND_ADD_JA[k]!)]), top: true),
+        _note('${hNote(s, 'build')}${tr('今 {0}／上限 約{1}。{2}の初期投資 約{3}。手元 {4}。', [
               s.unitCount(b, s.unitTotal(b)),
               s.unitCount(b, s.capUnits(b)),
-              s.prof(b).open.$1,
-              s.prof(b).open.$2,
+              s.unitCount(b, 1),
               yen(s.unitCapexAvg(b)),
               yen(s.cash)
-            ])}'),
+            ])}${addNote(s, b)}'),
+        if (k == 'net' && b.lic == 0) Muted(tr('今の利用者 {0}人', [commas(jsRound(s.netUsers(b)).toDouble())]), size: 12.5),
         if (b.lic > 0) Muted(tr('許可が下りるまで あと{0}か月。下りるまでは開けません', [b.lic]), size: 12.5),
-        if (s.limitOf(b) != 'cap' && b.lic == 0) Muted(tr('今は客が足りず、今の{0}も売れ残っています。増やすと1つあたりの売上が減ります', [unit]), size: 12.5),
+        if (s.limitOf(b) != 'cap' && b.lic == 0) Muted(tr(KIND_IDLE_JA[k]!), size: 12.5),
         for (final x in sites)
-          _unitChoice(ctl, tr('{0}に1つ開く', [s.siteName(x)]), s.unitCapexAt(b, x), () => s.openUnits(b, x, 1), [
-            tr('{0}　{1}', [yen(s.unitCapexAt(b, x)), k == 'shop' ? tr('物件 {0}件', [s.offersAt(b, x)]) : tr('上限まで あと{0}', [jsRound(s.siteCap(b, x) - s.unitsAt(b, x))])]),
+          _unitChoice(ctl, tr(KIND_ADD_AT_JA[k]!, [s.siteName(x), s.unitCount(b, 1)]), s.unitCapexAt(b, x), () => s.openUnits(b, x, 1), [
+            tr('{0}　{1}', [yen(s.unitCapexAt(b, x)), k == 'shop' ? tr('物件 {0}件', [s.offersAt(b, x)]) : tr('上限まで あと{0}', [s.unitCount(b, s.siteCap(b, x) - s.unitsAt(b, x))])]),
           ]),
         if (sites.isNotEmpty)
-          _unitChoice(ctl, tr('いちばん良い立地にまとめて開く（最大10）'), s.unitCapexAt(b, sites.first), () => s.openBest(b, 10), [
-            tr('物件・{0}・お金の分だけ', [lead != null ? tr(lead) : tr('上限')]),
+          _unitChoice(ctl, tr(KIND_ADD_MANY_JA[k]!), s.unitCapexAt(b, sites.first), () => s.openBest(b, many), [
+            k == 'shop'
+                ? tr('物件・{0}・お金の分だけ', [lead != null ? tr(lead) : tr('上限')])
+                : k == 'net'
+                    ? tr('入れずに待っている人・お金の分だけ')
+                    : tr('{0}・お金の分だけ', [lead != null ? tr(lead) : tr('上限')]),
           ]),
         if (sites.isEmpty && b.lic == 0) Muted(tx(s.openBlock(b, s.siteKeys(s.home, k).first, 1) ?? M('今月は開ける立地がありません')), size: 12.5),
         if (lead != null)
@@ -409,9 +415,10 @@ void _openGrow(GameController ctl, Biz b) {
           _unitChoice(ctl, tr('{0}に配送の拠点を作る', [s.areaName(hw.first)]), s.hubCost(b), () => s.buildHub(b, hw.first), [
             tr('{0}　6〜9か月・300店まで回せる。無いと原価が4%上がる', [yen(s.hubCost(b))]),
           ]),
-        if (s.unitTotal(b) > 0 && b.upg < upgMax - 1e-9)
-          _unitChoice(ctl, tr('今ある{0}を改装する', [unit]), s.extendCost(b), () => s.extendN(b), [
-            tr('{0}　1つあたりの売上 +5%（今 {1}倍・上限 {2}倍）', [yen(s.extendCost(b)), b.upg.toStringAsFixed(2), upgMax.toStringAsFixed(2)]),
+        // 作品は改装できないので出さない。ネットは「サービスの中身を良くする」、人で稼ぐ型は「人を研修する」（1.1.0+44）
+        if (upg != null && s.unitTotal(b) > 0 && b.upg < upgMax - 1e-9)
+          _unitChoice(ctl, tr(upg), s.extendCost(b), () => s.extendN(b), [
+            tr(KIND_UPG_SUB_JA[k] ?? '{0}　1つあたりの売上 +5%（今 {1}倍・上限 {2}倍）', [yen(s.extendCost(b)), b.upg.toStringAsFixed(2), upgMax.toStringAsFixed(2)]),
           ], k: 'extend'),
         _cancel(ctl),
       ]));
@@ -447,7 +454,7 @@ void openCrew(GameController ctl, Biz b) {
         H2(tr('「{0}」の現場の人を増やす', [ind.name]), top: true),
         _note('${hNote(s, 'crew')}${tr('{0}の1人の年の人件費は{1}（その国の賃金と最低賃金で毎年変わる）。雇うときに採用の費用（年の人件費の{2}割）を払い、そのあとは毎月の維持費に人数分の月給が乗ります。',
             [CATN[ind.cat], yen(s.wageOf(b)), jsNum(jsRound(hireFee * 10))])}'),
-        _note(need > 0 ? tr('現場の力 {0}%。あと{1}人いれば、止まっている{2}が全部動きます。', [jsNum(jsRound(r * 100)), need, s.uw(b)]) : tr('現場の力 {0}%。今は人が足りています。', [jsNum(jsRound(r * 100))])),
+        _note(need > 0 ? tr('現場の力 {0}%。あと{1}人いれば、止まっている{2}が全部動きます。', [jsNum(jsRound(r * 100)), need, s.crewWord(b)]) : tr('現場の力 {0}%。今は人が足りています。', [jsNum(jsRound(r * 100))])),
         if (need > 0) row(tr('足りない分（{0}人）を雇う', [need]), need),
         for (final n in crewUnits) row(tr('{0}人雇う', [n]), n),
         _cancel(ctl),
@@ -909,7 +916,7 @@ String pipeKindName(String k) => tr(switch (k) {
       'dev' => '開発中',
       'enter' => '進出準備',
       'ext' => '拡張中',
-      'open' => '開く準備',
+      'open' => '増やす準備',
       'train' => '育成中',
       'hub' => '拠点の建設',
       _ => '建設中',
@@ -931,7 +938,7 @@ String pipeText(Game s, Biz b, Pipe x) => tr('{0}（{1}）あと{2}か月', [
                       : x.k == 'hub'
                           ? tr('{0}の配送の拠点', [s.areaName(x.c!)])
                           : x.ext
-                              ? tr('今ある{0}を広げる', [s.uw(b)])
+                              ? (s.unitsOn ? tr(KIND_UPG_PIPE_JA[s.kindB(b)]!) : tr('今ある{0}を広げる', [s.uw(b)]))
                               : tx(s.uw(b)),
       yen(x.cost),
       x.left
