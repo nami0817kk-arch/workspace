@@ -27,6 +27,10 @@ class _Store implements PurchaseService {
   @override
   Future<PurchaseOutcome> buy(Product p) async => PurchaseOutcome.canceled;
   @override
+  Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+  @override
+  Future<bool?> hasEntitlement() async => null;
+  @override
   void dispose() {}
 }
 
