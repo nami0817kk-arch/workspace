@@ -1,0 +1,175 @@
+# 物語完結型ショート 利家if s4（2026-12-04）。本編 scripts/toshiie-if-story.yaml（12/9 12:00 公開、video_id Ia15LlfdDo0）の第5章（分岐2）と第7章から。12/10 16:30 に予約。
+# 形式は hideyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 前田利家_facts_20261204.yaml）だけ。
+# 絵：本編の AI 絵（out/story/toshiie-if/main/ S01〜S16）の切り出しと、実在の絵。史料に無い様子は足さない。
+# 切り口：家康の「加賀征伐」は、号令も軍の動きもなかった（大西泰正）。それでも、まつ（芳春院）は人質として江戸へ下った。
+# 数え直し：江戸へ下ったのは慶長5年5月ごろ、解かれたのは利長の死（慶長19年5月20日）のあと。年数は14年・15年と割れるので言わない。
+title: 加賀征伐は｜本当にあった？
+yt_title: 家康の「加賀征伐」は本当にあったのか　前田利家の妻・まつが人質として江戸へ下った理由
+description: '前田利家が亡くなった慶長4年、跡を継いだ利長は加賀へ帰りました。9月27日、家康は大坂城の西の丸に入ります。家康が利長を討つ「加賀征伐」を命じた、と長く語られてきました。
+
+
+  けれど大西泰正さんは、号令も軍の動きもなかった、と論じます。家康の侍医、板坂卜斎の覚書も、北国攻めの話を「下々のうわさ」と書きます。それでも慶長5年5月ごろ、利家の妻・芳春院（まつ）は人質として江戸へ下り、解かれたのは慶長19年に利長が亡くなってからでした。
+
+
+  本編では、もしも前田利家があと10年生きていたら豊臣家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#前田利家'
+- '#まつ'
+- '#前田利長'
+- '#徳川家康'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/toshiie-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: toshiie_if_story_s4
+header:
+  tag: まつ（前田利家の妻・芳春院）
+  title: 《加賀征伐》は、本当にあった？
+now:
+- at: 慶長4年
+  text: 慶長4年　加賀へ帰る利長
+  point: 0
+- at: 9月27日
+  text: 慶長4年9月27日　大坂城
+  point: 0
+- at: 慶長5年5月ごろ
+  text: 慶長5年5月ごろ　江戸へ
+  point: 1
+- at: 慶長19年
+  text: 慶長19年　利長の死
+  point: 2
+timeline:
+- label: '1599'
+- label: '1600'
+- label: '1614'
+shots:
+  MAT:
+    kind: real
+    image: paintings/toshiie_portrait_matsu_hoshunin_1892.jpg
+    crop: [0.0, -0.12, 1.0, 1.0]
+    focus: [0.5, 0.35]
+    move: in
+    credit: 《芳春院（まつ）像》1892年の模写
+    must: まつの肖像
+    text_box: true
+  TNG:
+    kind: real
+    image: paintings/toshiie_portrait_toshinaga_png.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《前田利長像》
+    must: 利長の肖像
+    text_box: true
+  OSC:
+    kind: real
+    image: paintings/sekigahara_osaka_castle_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《大坂夏の陣図屏風》大坂城天守の部分（17世紀前半）
+    must: 大坂城
+    text_box: true
+  S11c:
+    kind: ai
+    file: toshiie-if/main/S11.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 堀端の旗の列
+  S05w:
+    kind: ai
+    file: toshiie-if/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 文机の書状
+  S04c:
+    kind: ai
+    file: toshiie-if/main/S04.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 屋敷の廊下
+  TOS:
+    kind: real
+    image: paintings/toshiie_portrait_toshiie_1.jpg
+    crop: [0.0, -0.25, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《前田利家像》江戸時代
+    must: 利家の肖像
+    text_box: true
+  S12c:
+    kind: ai
+    file: toshiie-if/main/S12.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 加賀の城下
+lines:
+  # fact: toshiie10-106, toshiie10-25
+- 語り: "前田利家の妻、まつは、人質として江戸へ下った。｜そのきっかけの加賀征伐は、なかったかもしれない。"
+  shots: [MAT, S11c]
+  tone: 強調
+  pause: 0.15
+  # fact: toshiie10-105, toshiie10-106
+- 語り: "慶長4年、利家が大坂で亡くなる。｜跡を継いだ利長は、大老となりながら、加賀へ帰った。"
+  shots: [TOS, TNG]
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-28
+- 語り: "9月27日、家康は、大坂城の西の丸に入る。"
+  shot: OSC
+  tone: 重い
+  pause: 0.12
+  # fact: toshiie10-26
+- 語り: "家康が利長を討つ、加賀征伐を命じた。そう、長く語られてきた。"
+  shot: S11c
+  tone: 重い
+  pause: 0.12
+  # fact: toshiie10-25, toshiie10-45
+- 語り: "けれど研究者の大西泰正さんは、攻め込む号令も、軍の動きも、なかった、と論じる。"
+  shot: S05w
+  tone: 強調
+  pause: 0.12
+  # fact: toshiie10-46
+- 語り: "家康の侍医、板坂卜斎の覚書も、北国攻めの話を、下々のうわさ、と書く。"
+  shot: S04c
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-48, toshiie10-04
+- 語り: "それでも、まつは、慶長5年5月ごろ、人質として江戸へ下った。"
+  shot: MAT
+  tone: 重い
+  pause: 0.12
+  # fact: toshiie10-29
+- 語り: "大西さんは、これを、好条件の和解だったとも言える、とみる。"
+  shot: S05w
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-69
+- 語り: "まつが人質の身を解かれたのは、慶長19年、利長が亡くなってからだった。"
+  shot: S12c
+  tone: しみじみ
+  pause: 0.12
+- 語り: "征伐がなかったのなら、まつは、何を背負って江戸へ下ったのか。"
+  shot: MAT
+  tone: 疑問
+  pause: 0.15

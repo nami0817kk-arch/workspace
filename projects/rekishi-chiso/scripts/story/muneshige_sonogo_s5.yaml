@@ -1,0 +1,154 @@
+# 物語完結型ショート 立花宗茂のその後 s5（2026-12-04）。本編 scripts/muneshige-sonogo-story.yaml（12/9 19:00 公開、video_id LunMKB47Lqo）の第9章・第10章から。12/10 19:30 に予約。
+# 形式は mitsunari_kazoku_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 立花宗茂のその後_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/muneshige/main/）の切り出しだけ。
+# 切り口：将軍のそばの宗茂（秀忠の話し相手の随一・草履を直す）→ 70歳ほどで島原へ → 家光との「御密話」は中身が伝わらない。
+# hook＝島原から戻った宗茂と家光は何を話したのか（答えはこのショートの中：『徳川実紀』は「秘して伝わらず」）
+# tease＝宗茂の死のあと、立花家はどうなったのか（本編 第11章：幕末まで柳川の藩主、いまの御花）
+# 数え直し：島原の討手 1638年。生年 1569なら数え70、1567なら数え72。隠居の年は記録で割れるので言わない。
+title: "立花宗茂｜将軍との密談"
+yt_title: "島原から戻った立花宗茂と将軍家光の密談　『徳川実紀』は「その事は、秘して伝わらず」"
+description: |-
+  柳川に戻ったあとの立花宗茂は、柳川より江戸にいることが多かったといいます（柳川市）。『徳川実紀』の略伝は、宗茂を秀忠の話し相手12人の随一と書き、寛永5年（1628）9月26日の茶の席では、宗茂が秀忠の草履を直したと記します。
+  寛永15年（1638）正月12日、島原の一揆の討手を命じられたとき、宗茂は数えで70か72（生まれた年が記録で割れます）。原城が落ちたあと、5月13日に江戸へ戻った宗茂を、将軍家光はしばらく御前に呼び、内密に話をしました。『徳川実紀』は、その中身を「秘して伝わらず」と書きます。
+  本編では、関ヶ原で領地を失った宗茂のその後を、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#立花宗茂"
+- "#徳川家光"
+- "#島原の乱"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/muneshige
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: muneshige_sonogo_story_s5
+header:
+  tag: "立花宗茂と将軍家光"
+  title: "中身は、《伝わらない》"
+now:
+- {at: "柳川に戻ったあと", text: "1620年から　江戸", point: 0}
+- {at: "1628年", text: "1628年9月　江戸", point: 0}
+- {at: "島原で", text: "1637年　島原の一揆", point: 1}
+- {at: "正月12日", text: "1638年1月　江戸", point: 1}
+- {at: "原城は", text: "1638年2月　原城", point: 1}
+- {at: "5月13日", text: "1638年5月　江戸", point: 1}
+- {at: "宗茂の死", text: "宗茂の死のあと", point: 1}
+timeline:
+- {label: "1628"}
+- {label: "1638"}
+shots:
+  T14_1:
+    kind: "ai"
+    file: "muneshige/main/T14.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "大広間で平伏する武士の後ろ姿"
+  T13_2:
+    kind: "ai"
+    file: "muneshige/main/T13.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "江戸の屋敷の書院の武士たち"
+  T20_3:
+    kind: "ai"
+    file: "muneshige/main/T20.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "大名屋敷の茶の席"
+  T20_4:
+    kind: "ai"
+    file: "muneshige/main/T20.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "茶の席（別の寄り）"
+  T21_5:
+    kind: "ai"
+    file: "muneshige/main/T21.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "海辺の丘の城を囲む陣、かがり火"
+  T22_6:
+    kind: "ai"
+    file: "muneshige/main/T22.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "頭巾をかぶり杖をつく老いた武士の後ろ姿"
+  T21_7:
+    kind: "ai"
+    file: "muneshige/main/T21.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "原城を囲む陣（別の寄り）"
+  T14_8:
+    kind: "ai"
+    file: "muneshige/main/T14.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "御前の武士（別の寄り）"
+  T13_9:
+    kind: "ai"
+    file: "muneshige/main/T13.jpg"
+    focus: [0.65, 0.5]
+    move: "in"
+    must: "書院（別の寄り）"
+  T24_10:
+    kind: "ai"
+    file: "muneshige/main/T24.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "堀に面した屋敷と庭"
+lines:
+  # fact: muneshige-92
+- 語り: "将軍家光は、島原から戻った立花宗茂を呼び、｜内密に話をした。その中身は、伝わらない。"
+  shot: T14_1
+  tone: 強調
+  pause: 0.12
+  # fact: muneshige-58, muneshige-78
+- 語り: "柳川に戻ったあとの宗茂は、江戸にいることが多かった。『徳川実紀』の略伝は、宗茂を、秀忠の話し相手12人の、随一と書く。"
+  shot: T13_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: muneshige-84
+- 語り: "寛永5年、1628年の9月26日。茶の席で、宗茂は、秀忠の草履を直した。"
+  shot: T20_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: muneshige-87
+- 語り: "寛永14年。九州の島原で、一揆が起こる。"
+  shot: T21_5
+  tone: 重い
+  pause: 0.12
+  # fact: muneshige-88, muneshige-31
+- 語り: "年が明けた正月12日、宗茂は、討手を命じられた。数えで、70か72。生まれた年が、記録で割れる。"
+  shot: T22_6
+  tone: 重い
+  pause: 0.12
+  # fact: muneshige-31, muneshige-91
+- 語り: "2月7日に島原に着き、2月の終わりの総攻めで、原城は落ちた。"
+  shot: T21_7
+  tone: 重い
+  pause: 0.12
+  # fact: muneshige-92
+- 語り: "5月13日。江戸に戻った宗茂を、家光は、しばらく御前に呼んで、内密に話をした。"
+  shot: T14_8
+  tone: しみじみ
+  pause: 0.12
+  # fact: muneshige-92
+- 語り: "『徳川実紀』は、こう書く。《その事は、秘して伝わらず》。"
+  shot: T13_9
+  tone: 強調
+  pause: 0.15
+  # fact: muneshige-67, muneshige-69
+- 語り: "では、宗茂の死のあと、立花家は、どうなったのか。"
+  shot: T24_10
+  tone: 疑問
+  pause: 0.12
