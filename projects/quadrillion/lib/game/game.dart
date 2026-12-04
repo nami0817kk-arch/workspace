@@ -50,6 +50,7 @@ part 'game_fin.dart';
 part 'game_names.dart';
 part 'game_events.dart';
 part 'game_circle.dart';
+part 'game_ura.dart';
 
 /// セーブの形の版（1.1.0+25 で 2。作り直しのため、1 のセーブは読めない）
 const int saveVersion = 2;
@@ -386,6 +387,9 @@ class Game {
 
   /// 5種類の人脈と相棒の状態（1.1.0+45。game_circle.dart）
   CircleState circle = CircleState();
+
+  /// 裏の手の記録・疑いの目・効き目（1.1.0+46。game_ura.dart）
+  UraState ura = UraState();
   Map<String, int> seen = {}, hint = {};
   Person? meet;
   String culture = 'merit';
@@ -635,6 +639,7 @@ class Game {
     }
     net = 0;
     circle = CircleState();
+    ura = UraState();
     seen = {};
     hint = {};
     meet = null;
@@ -1029,14 +1034,15 @@ class Game {
       if (b.attack > 0) mg *= .7;
       // 原料を外から買う業種は、自国の通貨が安くなると原価が上がる（3年前と比べた為替。1.1.0+25）
       if (ind.cat == 'make' || ind.cat == 'ene' || ind.cat == 'food') mg *= fxCost;
-      final up = b.upkeep * (['make', 'food'].contains(ind.cat) && hasDeal('outsrc') ? .7 : 1);
+      // 残業代を払わずに回しているあいだは、現場の人件費が下がる（1.1.0+46。game_ura.dart）
+      final up = b.upkeep * (['make', 'food'].contains(ind.cat) && hasDeal('outsrc') ? .7 : 1) * uraLaborF();
       b.profit = b.rev * mg - (b.ad > 0 ? b.adCost : 0) - up;
       if (unitsOn) {
         // 店などの固定費（家賃・光熱費・物流・保険・修繕）。粗利はその分だけ厚く、育ちきって売り切れば今までの利益率になる。
         // 売れ残る（客が足りない）・育っていない・拠点が無いと、固定費が利益を食う
         final pf = prof(b);
         final fx = fixedCost(b), pen = hubPen(b);
-        final sp = b.sv * svPayOne(b), hr = b.hubs.length * hubRun(b);
+        final sp = b.sv * svPayOne(b) * uraLaborF(), hr = b.hubs.length * hubRun(b);
         b.profit += b.rev * (pf.fixed - pen) - fx - sp - hr;
         cogsOf[b.id] = math.max(0.0, b.rev * (1 - mg - pf.fixed));
         final sl = KIND_FIX_SPLIT[pf.kind]!;
@@ -1051,6 +1057,8 @@ class Game {
           b.profit += ss;
           cogsOf[b.id] = math.max(0.0, (cogsOf[b.id] ?? 0) - ss);
         }
+        // 裏の手：下請けを叩いた原価・営業停止（1.1.0+46）
+        uraBiz(b);
       }
     }
     // 業種の市場の大きさは、この計算のあいだは変わらないので1回ずつだけ求める（会社が900社あると、会社ごとに求めると重い）
@@ -1094,7 +1102,7 @@ class Game {
 
   /// 金利による株価の倍率（計算のたびに1回だけ求める）
   double perK = 1;
-  double salaries() => staff.fold(0.0, (s, p) => s + p.salary) * (hasT('frugal') ? .7 : 1);
+  double salaries() => staff.fold(0.0, (s, p) => s + p.salary) * (hasT('frugal') ? .7 : 1) * uraLaborF();
   double pctOf(Company c) => c.stakePlayer;
 
   void groupCalc() {
@@ -1122,6 +1130,8 @@ class Game {
     var cp = math.max(0, p * .9 * 12) * per(gg) * (1 + .6 * ts) * (listed ? 1 : .6) + assets + cash - debt + stakes + land + lentSum();
     if (scandal > 0) cp *= .8;
     if (cooked > 0) cp *= 1.3;
+    // 裏の手：決算を飾っているあいだ・株価をあおった直後（1.1.0+46）
+    cp *= uraCapF();
     // 上場している会社は、うわさ・決算の上ぶれ下ぶれ・減損でも動く（1.1.0+29）
     if (unitsOn && listed) cp *= corp.noise * corp.shock;
     cap = math.max(cp, 1);
@@ -1221,6 +1231,7 @@ class Game {
         'pres': pres.toJson(),
         'net': net,
         'circle': circle.toJson(),
+        'ura': ura.toJson(),
         'seen': seen,
         'hint': hint,
         'meet': meet?.toJson(),
@@ -1391,6 +1402,8 @@ class Game {
       s.netMigrate(s.net);
       s.net = 0;
     }
+    // 裏の手は 1.1.0+46 から。古いセーブでは何も打っていない
+    s.ura = UraState.fromJson((j['ura'] as Map?)?.cast<String, dynamic>());
     // 地域の重み（1.1.0+26 から保存する。月の初めに求めた値なので、読み込んだ月の値で作り直すと、続きの進み方がわずかに変わっていた）
     final rg = j['reg'] as List?;
     s.reg = rg != null && rg.length == 3 ? [for (final x in rg) (x as num).toDouble()] : regFor(s.yr());

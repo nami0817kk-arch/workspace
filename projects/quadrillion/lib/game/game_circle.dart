@@ -262,16 +262,16 @@ extension GameCircle on Game {
   double bankRateCut() => circleOn ? .004 * nwF('bank') + (roleHolder('cfo') != null ? .003 : 0) : 0;
 
   /// 採用の候補の質に足す分（前は 0.1×人脈。採用の場に出た月は +0.4）
-  double hireQAdd() => .5 * nwF('ind') + (circleOn && cs.fair == turn ? .4 : 0);
+  double hireQAdd() => .5 * nwF('ind') + (circleOn && cs.fair == turn ? .4 : 0) - uraHireCut();
 
   /// 採用の場に出た月は、中途の候補が1人増える
   int hireMidAdd() => circleOn && cs.fair == turn ? 1 : 0;
 
   /// 投資家から集める額の倍
-  double vcF() => 1 + .3 * nwF('vc');
+  double vcF() => (1 + .3 * nwF('vc')) * uraRaiseF();
 
-  /// 上場で集まる額の倍
-  double ipoNetF() => 1 + .05 * nwF('vc');
+  /// 上場で集まる額の倍（決算を飾っているあいだは 1.5 倍。1.1.0+46）
+  double ipoNetF() => (1 + .05 * nwF('vc')) * uraRaiseF();
 
   /// 許可が下りるまでの月の倍
   double licF() => 1 - .4 * nwF('gov');
