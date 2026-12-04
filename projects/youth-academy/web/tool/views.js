@@ -161,7 +161,7 @@ async function clearEvents() {
   ok(txt().includes('全員を見て、課題を出す'), '説明を次へ進められる');
   btn('飛ばす').click();
   ok(!d.querySelector('.sheet.intro') && A.w.introSeen, '説明を飛ばせる');
-  ok(!!d.querySelector('.tut.coach') && /左が今週やること/.test(d.querySelector('.tut.coach').textContent), '初めての画面でコーチの一言');
+  ok(!!d.querySelector('.tut.coach') && /上が今週やること/.test(d.querySelector('.tut.coach').textContent), '初めての画面でコーチの一言');
   btn('わかった').click();
   ok(!d.querySelector('.tut.coach'), 'コーチの一言は二度目から出ない');
   // 年度はじめ：クラブの目標と約束事
