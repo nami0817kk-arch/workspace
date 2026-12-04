@@ -5,6 +5,11 @@ import requests
 from PIL import Image
 
 ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'platform', 'ai-lab', '.env')
+if not os.path.exists(ENV):  # worktree には .env が無いので、元の作業ツリーのものを使う
+    import subprocess
+    common = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], capture_output=True, text=True, encoding='utf-8',
+                            cwd=os.path.dirname(os.path.abspath(__file__))).stdout.strip()
+    ENV = os.path.join(os.path.dirname(common), 'platform', 'ai-lab', '.env')
 env = {}
 for line in open(ENV, encoding='utf-8'):
     if '=' in line and not line.lstrip().startswith('#'):
