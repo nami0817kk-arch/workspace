@@ -44,7 +44,11 @@ jobs:
   build:
     # Apple のツールチェーンは macOS でしか動かないため、ここだけ macOS ランナー。
     # このリポジトリは public なので macOS ランナーも無料枠で動く。
-    runs-on: macos-latest
+    # 2027年4月から iOS 27 SDK（Xcode 27）で作らないと出せない
+    # （アップロード時の警告 ITMS-90725。1.3.0+8 で出た）。macos-latest は Xcode 26 のままなので、
+    # Xcode 27 の入った像を使う（塔の意志と同じ。標準サイズは public なら無料、
+    # -xlarge は有料なので使わない）。macos-latest に Xcode 27 が来たら戻してよい。
+    runs-on: xcode-27
     timeout-minutes: 60
     env:
       # 設定画面のリンク先。**`soccer-career.pages.dev` は他人のサイト**なので
