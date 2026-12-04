@@ -90,6 +90,8 @@ class FighterScreen extends StatelessWidget {
                   unselectedLabelColor: C.sub,
                   indicatorColor: C.red,
                   dividerColor: C.line,
+                  // 5つを均等に並べると、既定の左右16の余白では英語（Ratings・Training・Manage）が切れる（2026-12-04）
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
                   tabs: [Tab(text: tr('様子', 'Status')), Tab(text: tr('能力', 'Ratings')), Tab(text: tr('練習', 'Training')), Tab(text: tr('扱い', 'Manage')), Tab(text: tr('歩み', 'Story'))],
                 )))),
                 ],
