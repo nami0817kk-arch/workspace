@@ -577,10 +577,17 @@ void main() {
       final b = g.biz.firstWhere((b) => b.model != 'fc' && b.power > 0 && b.mgr == null);
       // 店などが売り切れている事業には現場の人は要らない（1.1.0+30 で釣り合いが変わり、この事業は売り切れていた）。店などを十分に置いて、客の数で決まる形にする
       final key = b.sites.keys.firstOrNull ?? b.young.first.s;
-      b.sites[key] = Site(n: (b.sites[key]?.n ?? 0) + 5000);
+      // （1.1.0+44 からネットの1単位は前の1/100なので、前の5000単位と同じ大きさにする）
+      b.sites[key] = Site(n: (b.sites[key]?.n ?? 0) + 5000 * g.unitPer(b));
       b.crew = b.power * .01 / g.crewMult(b);
       g.calcAll();
+      // Mac の CI では、この盤面で人が足りる形になることがあった（1.1.0+44）。足りなければ現場の人を0にして、必ず足りない形にする
+      if (g.crewNeedPeople(b) <= 0) {
+        b.crew = 0;
+        g.calcAll();
+      }
       final need = g.crewNeedPeople(b), cost = g.hireCost(b, need);
+      expect(need, greaterThan(0), reason: '人が足りない盤面になっていない');
       final free = (g.staff.where((x) => !g.biz.any((y) => y.mgr == x.id)).toList()..ssort((x, y) => y.ab[indm[b.ind]!.key]!.compareTo(x.ab[indm[b.ind]!.key]!))).first;
       final p = await Pilot.launch(tester, game: g);
       await p.card(b);
