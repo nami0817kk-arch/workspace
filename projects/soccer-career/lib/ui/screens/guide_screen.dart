@@ -677,8 +677,12 @@ final List<_GuideSection> _sections = [
     tr('ベンチ外が続いても、そのまま終わりにはならない。'
         '${Formulas.benchPatience}試合続けて外れたら必ず一度は声がかかる。', 'Being left out does not end there. Miss ${Formulas.benchPatience} in a row and you are always brought back at least once.'),
     tr('監督の信頼が落ちきると「構想外」になり、評価点で取り戻す道が閉じる。'
-        '戻るのは監督交代か移籍か出来事での歩み寄りだけ。'
-        '落ちる前（信頼${Formulas.trustWarning}を切ったとき）に必ず画面に出る。', 'If the manager loses faith completely you are frozen out, and the way back through ratings closes. Only a new manager, a transfer or making peace off the pitch gets you back. You are always warned before it happens, when trust falls below ${Formulas.trustWarning}.'),
+        '落ちる前（信頼${Formulas.trustWarning}を切ったとき）に必ず画面に出る。'
+        '落ちたら、戻る道を1つ選ぶ。残って課題をこなす（毎節 信頼+${Formulas.comebackStayTrust}、気持ちは削れる）・'
+        '格下へ移る（季末に下のクラブから必ず話、年俸は下がる）・期限付きで出る（季末に出場が約束された貸し出し先）。', 'If the manager loses faith completely you are frozen out, and the way back through ratings closes. You are always warned before it happens, when trust falls below ${Formulas.trustWarning}. Once it happens, pick a way back: stay and do the work (trust +${Formulas.comebackStayTrust} a week, but it wears you down), drop down a level (a smaller club will come in at the end of the season, for less money), or go out on loan (a loan with guaranteed minutes at the end of the season).'),
+    tr('${Formulas.superSubAge}歳を過ぎて先発が減ると、監督が「スーパーサブ」（途中から出る役）を打診することがある。'
+        '受ければ先発は無くなるが毎試合必ず途中から出て、局面が1つ多い。年俸は変わらない。'
+        '断れば信頼が下がり、その季は移籍の話が来る。季末に元へ戻せる。', 'Past ${Formulas.superSubAge}, if your starts dry up, the manager may ask you to be the super-sub. Say yes and you never start, but you come on every week with one more moment to play, on the same wages. Say no and trust drops, and offers come that season. You can go back at the end of the season.'),
     tr('荒い手は、失敗すると警告を受けることがある。今季5枚で1試合の出場停止、退場なら2試合。'
         '「止めるための反則」は、選べば必ず警告になる代わりに失点を1つ消す。', 'Rough moves can be booked when they fail. Five bookings in a season is a one-match ban, a sending off two. A tactical foul is always booked, but it stops one goal.'),
     tr('次にどの立場で出られそうかは、「今週」タブの次節のところに出る。', 'What you are likely to be next round is shown next to the fixture on the Week tab.'),
@@ -821,6 +825,9 @@ final List<_GuideSection> _sections = [
     tr('契約には違約金が付く。伸びた選手は自分の違約金を追い越し、契約が残っていても話が動き出す。', 'Contracts carry a release clause. A player who grows passes his own clause, and the phone starts ringing even mid-contract.'),
     tr('出番の無い若手にはローンの話が来る。保有元との契約は凍り、1年で戻る。', 'Young players with no game time get loan offers. The contract at home freezes and you return after a year.'),
     tr('登録外や構想外で使われていないなら、契約が残っていても話が来る（ローンは歳に関係なく）。', 'If you are unregistered or frozen out, offers come even mid-contract (loans at any age).'),
+    tr('市場は悪い季を覚えている。構想外・無出場・降格・低い評価の季を${Formulas.stainSeasons}季'
+        '（${Formulas.stainLongAge}歳からは${Formulas.stainSeasonsLong}季）覚え、そのあいだは届く先が下がり、年俸も低く出る。'
+        '構想外のまま逃げるように移ると、新しい監督は信頼${Formulas.fledTrust}から始める。', 'The market remembers bad seasons. Being frozen out, not playing, relegation or poor ratings are remembered for ${Formulas.stainSeasons} seasons (${Formulas.stainSeasonsLong} from age ${Formulas.stainLongAge}), and while they are, offers come from lower and pay less. Leave while frozen out and the new manager starts you on trust ${Formulas.fledTrust}.'),
     tr('年俸には出場給が乗る。${Formulas.appearanceBaseline}試合を基準に、'
         '出るほど増え、怪我やベンチで欠けたぶんは減る'
         '（最大 ±${(Formulas.appearanceBonusRate * 100).round()}%）。'

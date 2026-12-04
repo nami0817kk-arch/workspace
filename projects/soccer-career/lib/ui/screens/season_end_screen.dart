@@ -498,7 +498,7 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                   if (state.superSub) ...[
                     const SizedBox(height: 4),
                     Text(
-                      tr('今は途中から出る切り札。残留すれば来季も同じ役割で始まる。',
+                      tr('今はスーパーサブ（途中から出る役）。残留すれば来季も同じ役割で始まる。',
                           'You are the super-sub. Stay, and next season starts the same way.'),
                       style: muted,
                     ),

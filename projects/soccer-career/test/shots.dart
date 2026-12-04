@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:soccer_career/game/formulas.dart';
+import 'package:soccer_career/models/reputation.dart';
 import 'package:soccer_career/data/save_repository.dart';
 import 'package:soccer_career/game/career_engine.dart';
 import 'package:soccer_career/l10n/lang.dart';
@@ -440,6 +442,27 @@ void main() {
     );
     await dump(tester, '12-dark-event');
 
+    // 構想外の戻り方と、スーパーサブの打診（2026-12-04）。縦を伸ばして全部写す。
+    final keptRelations = controller.state!.relations;
+    controller.state!
+      ..relations = const Relations(manager: Formulas.frozenOutTrust - 1)
+      ..superSubOffered = true;
+    tester.view.physicalSize = const Size(390, 2200);
+    await pump(tester, HubScreen(controller: controller), theme);
+    await tester.tap(find.widgetWithText(Tab, tr('今週', 'Week')));
+    await tester.pumpAndSettle();
+    await dump(tester, '13-comeback');
+    await pump(
+      tester,
+      HubScreen(controller: controller),
+      themeFor(controller.state!.club, brightness: Brightness.dark),
+    );
+    await dump(tester, '12-dark-comeback');
+    controller.state!
+      ..relations = keptRelations
+      ..superSubOffered = false;
+    tester.view.physicalSize = const Size(390, 844);
+
     await startPlayableMatch(controller);
     await pump(
       tester,
@@ -474,6 +497,8 @@ void main() {
       '12-dark-hub',
       '13-event',
       '12-dark-event',
+      '13-comeback',
+      '12-dark-comeback',
       '14-dark-match',
       '15-season-end',
       '12-dark-season-end',

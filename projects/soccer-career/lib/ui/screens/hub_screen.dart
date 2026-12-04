@@ -1050,7 +1050,7 @@ class _StatusCard extends StatelessWidget {
                     good: true,
                   ),
                 if (state.captain) _tag(theme, tr('キャプテン', 'Captain'), good: true),
-                if (state.superSub) _tag(theme, tr('切り札', 'Super-sub'), good: true),
+                if (state.superSub) _tag(theme, tr('スーパーサブ', 'Super-sub'), good: true),
                 if (state.calledUp) _tag(theme, tr('代表招集', 'Called up'), good: true),
                 // 待っている話は、出来事が来るまで気づけないので前に出す。
                 if (state.captaincyOffered)
@@ -5723,10 +5723,10 @@ class _SuperSubCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               tr(
-                '$managerが、途中から出る切り札をやってほしいと言っている。'
+                '$managerが、途中から出るスーパーサブをやってほしいと言っている。'
                     '先発は無くなるが、毎試合必ず出番がある。年俸は変わらない。'
                     '来季の開幕前には元に戻せる。',
-                '$manager wants you as the one he brings on to change games. '
+                '$manager wants you as the one who comes on to change games. '
                     'No more starts, but you will come on every week, on the same '
                     'wages. You can go back to fighting for a start before next season.',
               ),

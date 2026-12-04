@@ -45,6 +45,9 @@ void main() {
       '通っても失点',
       '何を守るか',
       '関わった人',
+      '戻る道を1つ選ぶ',
+      '悪い季を覚えている',
+      'スーパーサブ',
     ]) {
       expect(text, contains(name), reason: name);
     }
