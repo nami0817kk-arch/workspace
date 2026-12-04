@@ -272,7 +272,7 @@ async function clearEvents() {
   { const same = [...d.querySelectorAll('#main button')].find((b) => b.textContent === '先週と同じ'); ok(same && same.disabled && !!same.dataset.why, '細かい画面の「先週と同じ」も最初の週は押せず理由が出る'); }
   btn('疲れた子を休ます').click();
   // 重点・特性練習の選択
-  const focusBtn = [...d.querySelectorAll('#main .pitem button')].find((b) => b.textContent.includes('未設定') || true);
+  const focusBtn = d.querySelector('#main .trainrow .focusbtn'); // 2026-12-04 縦画面のカードでは1つ目のボタンが「今週」になったので、重点のボタンを名指しする
   focusBtn.click();
   ok(txt().includes('重点（今の値）'), '重点の選択');
   btn('閉じる').click();
@@ -280,9 +280,11 @@ async function clearEvents() {
   ok(txt().includes('今週の予定'), '予定の小タブへ戻れる');
   // 選手
   rail('選手');
-  { const hd = d.querySelector('#main .plhead'); ok(!!hd && ['印', '位置', '名前', '学年', '総合', '調子', '疲れ', '今季', '今週'].every((x) => hd.textContent.includes(x)) && /伸び|将来/.test(hd.textContent), '選手一覧は全面で10列の見出し（2026-11-25）'); }
+  // 2026-12-04 縦画面だけに：10列の見出しは 390px に入らないので、一覧は1人1枚のカード、並べ替えは上の「並び」の札にした
+  { const hd = d.querySelector('#main .plhead'); ok(!!hd && ['位置', '総合', '調子', '疲れ', '今季', '今週'].every((x) => hd.textContent.includes(x)) && /伸び|将来/.test(hd.textContent), '選手一覧の並べ替えの札（2026-12-04 縦画面）'); }
+  { const r0 = d.querySelector('#main .ptable .prow'); ok(!!r0 && !!r0.querySelector('.prow1 .nm') && !!r0.querySelector('.prow1 .povr') && !!r0.querySelector('.prow2') && /高[123]/.test(r0.querySelector('.prow2').textContent) && /伸び|将来/.test(r0.textContent) && /調子/.test(r0.textContent) && /疲れ/.test(r0.textContent), '選手一覧は1人1枚のカード（名前・総合の段と、学年・伸び・調子・疲れの段）'); }
   ok(!d.querySelector('#main .pdetail') && d.querySelectorAll('#main .ptable .prow').length === Object.keys(A.w.players).length, '左の帯の「選手」は一覧だけ（詳しい画面は押してから）');
-  { const hb = [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')); hb.click(); const r1 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.children[4].textContent); ok(r1.every((v, i) => i === 0 || r1[i - 1] >= v), '見出しの「総合」で総合力の高い順'); hb && [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')).click(); const r2 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.children[4].textContent); ok(r2.every((v, i) => i === 0 || r2[i - 1] <= v), 'もう一度押すと逆順'); const sp0 = d.querySelector('select[title="並び替え"]'); sp0.value = 'pos'; sp0.dispatchEvent(new w.Event('change')); }
+  { const hb = [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')); hb.click(); const r1 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.querySelector('.povr').textContent); ok(r1.every((v, i) => i === 0 || r1[i - 1] >= v), '並びの「総合」で総合力の高い順'); hb && [...d.querySelectorAll('#main .plhead button')].find((b) => b.textContent.startsWith('総合')).click(); const r2 = [...d.querySelectorAll('#main .ptable .prow')].map((e) => +e.querySelector('.povr').textContent); ok(r2.every((v, i) => i === 0 || r2[i - 1] <= v), 'もう一度押すと逆順'); const sp0 = d.querySelector('select[title="並び替え"]'); sp0.value = 'pos'; sp0.dispatchEvent(new w.Event('change')); }
   pOpen();
   ok(!!d.querySelector('#main .pdetail') && !!btn('‹ 一覧') && !!d.querySelector('#main .ptabs'), '一覧の選手を押すと詳しい画面（一覧へ戻るボタン）');
   // 2026-11-28 機能の整理：小タブは4つ（成績と経歴を1つに）。プロフィールに能力の表と概要の2列、直近の試合はなくした（成績と経歴にある）
