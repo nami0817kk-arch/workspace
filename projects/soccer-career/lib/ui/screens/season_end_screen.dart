@@ -494,6 +494,25 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                   Text(tr('契約', 'Contract'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 2),
                   // 市場が覚えている悪い季。話の格と年俸が下がっている理由（2026-12-04）。
+                  // 切り札は、次の開幕前（ここ）でだけ元に戻せる（2026-12-04）。
+                  if (state.superSub) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      tr('今は途中から出る切り札。残留すれば来季も同じ役割で始まる。',
+                          'You are the super-sub. Stay, and next season starts the same way.'),
+                      style: muted,
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () async {
+                          await controller.leaveSuperSub();
+                          if (mounted) setState(() {});
+                        },
+                        child: Text(tr('先発争いに戻る', 'Go back to fighting for a start')),
+                      ),
+                    ),
+                  ],
                   if (controller.marketMemoryLabel case final memory?) ...[
                     Text(
                       memory,

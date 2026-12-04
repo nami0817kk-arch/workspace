@@ -766,7 +766,11 @@ class CareerEngine {
     // クラブの側に売る理由がある。閉じたままだと、昇格で強さが +6 された
     // クラブで登録から外れ、契約が切れるまで2年間まるごと無出場になっていた
     // （`world_sim` で無出場シーズンの 8割がこれ）。
-    final unused = !state.squadStatus.canPlay || state.frozenOut;
+    // 役割の打診を断った季も、クラブの側に売る理由がある（2026-12-04）。
+    final unused =
+        !state.squadStatus.canPlay ||
+        state.frozenOut ||
+        state.declinedRoleYear == state.year;
     final stats = state.seasonStats;
     // **契約が残っている間は、行き先が「上のクラブ」に狭まる。**
     // 動けないのではなく、移籍金を積む理由のある相手しか来ない。
@@ -1580,6 +1584,11 @@ class CareerEngine {
       // 狙いもシーズンを跨いで残す。ここを渡し忘れると、毎年オフに
       // 狙いが外れて、実測で取得率が 30.5% → 31.0% しか動かなかった。
       signatureAim: state.signatureAim,
+      // 切り札は季をまたいで残る。移籍すれば新しい監督の下では白紙。
+      superSub:
+          state.superSub && accepted.club.id == state.club.id && !accepted.loan,
+      superSubOfferYear: state.superSubOfferYear,
+      declinedRoleYear: state.declinedRoleYear,
       // 累積警告はシーズンをまたぐと消える。出場停止は持ち越す。
       yellowCards: 0,
       suspension: state.suspension,

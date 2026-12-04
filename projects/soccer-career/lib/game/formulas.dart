@@ -1228,6 +1228,33 @@ class Formulas {
   static const int comebackStayTrust = 2;
   static const int comebackStayMorale = -2;
 
+  // ---- 役割の打診（2026-12-04、1.3.0 の A-3） ----
+
+  /// 切り札の打診が来る歳。
+  static const int superSubAge = 29;
+
+  /// 打診を見るのは、リーグ戦をこの数こなしてから（直近の窓の長さ）。
+  static const int superSubWindow = 8;
+
+  /// 直近の窓で、出られる状態だった試合のうち先発がこの数以下なら
+  /// 「出場が減った」。怪我と出場停止の試合は数えない（測ったら、
+  /// 怪我明けの季に打診が来て、1キャリアに4.5回も来ていた）。
+  static const int superSubStarts = 2;
+
+  /// 窓の中で、出られる状態だった試合がこの数に届かなければ見ない。
+  static const int superSubAvailable = 6;
+
+  /// 切り札は1試合で局面を1つ多く引く（途中出場の1つ → 2つ）。
+  /// 「入って試合を変える」役なので、出番の中身を厚くする。
+  static const int superSubExtraScenarios = 1;
+
+  /// 切り札の身体は、出る時間が短いぶん衰えが遅い（衰え始めが1年遅れる）。
+  static const int superSubDeclineYears = 1;
+
+  /// 受けたとき・断ったときの監督の信頼。
+  static const int superSubAcceptTrust = 8;
+  static const int superSubDeclineTrust = -8;
+
   /// これを下回ったら、構想外が近いことを画面で知らせる。
   ///
   /// 予告なしに落とすと、理不尽になる。落ちる前に必ず見えていること。

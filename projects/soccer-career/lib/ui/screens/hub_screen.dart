@@ -445,6 +445,11 @@ class _MatchTab extends StatelessWidget {
           _OutOfSquadCard(state: state),
           const SizedBox(height: 16),
         ],
+        // 役割の打診（2026-12-04）。答えるまで居座る。
+        if (state.superSubOffered) ...[
+          _SuperSubCard(controller: controller),
+          const SizedBox(height: 16),
+        ],
         // 構想外。どう戻るかを選ぶ（2026-12-04）。
         if (state.frozenOut) ...[
           _ComebackCard(state: state, controller: controller),
@@ -1045,6 +1050,7 @@ class _StatusCard extends StatelessWidget {
                     good: true,
                   ),
                 if (state.captain) _tag(theme, tr('キャプテン', 'Captain'), good: true),
+                if (state.superSub) _tag(theme, tr('切り札', 'Super-sub'), good: true),
                 if (state.calledUp) _tag(theme, tr('代表招集', 'Called up'), good: true),
                 // 待っている話は、出来事が来るまで気づけないので前に出す。
                 if (state.captaincyOffered)
@@ -5680,6 +5686,66 @@ class _OutOfSquadCard extends StatelessWidget {
               'ローンで出場機会を探すか、移籍市場が開くのを待つことになる。', '$reason. You cannot play this season. Either look for minutes on loan, or wait for the transfer market to open.'),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onErrorContainer,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// **役割の打診**（2026-12-04、1.3.0 の A-3）。
+///
+/// 29歳から、出場が減った季に監督が「途中から出る切り札」を打診する。
+/// 受ければ先発は無くなるが毎試合必ず出番があり、信頼が上がる。年俸は変わらない。
+/// 断れば信頼が下がり、その季は契約が残っていても移籍の話が来る。
+class _SuperSubCard extends StatelessWidget {
+  const _SuperSubCard({required this.controller});
+
+  final CareerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final manager = controller.state?.manager?.name ?? '';
+    return Card(
+      color: theme.colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr('監督からの打診', 'A word from the manager'),
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                '$managerが、途中から出る切り札をやってほしいと言っている。'
+                    '先発は無くなるが、毎試合必ず出番がある。年俸は変わらない。'
+                    '来季の開幕前には元に戻せる。',
+                '$manager wants you as the one he brings on to change games. '
+                    'No more starts, but you will come on every week, on the same '
+                    'wages. You can go back to fighting for a start before next season.',
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => controller.answerSuperSub(accept: true),
+              child: Text(
+                tr('引き受ける（信頼 +${Formulas.superSubAcceptTrust}）',
+                    'Take it on (trust +${Formulas.superSubAcceptTrust})'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => controller.answerSuperSub(accept: false),
+              child: Text(
+                tr('断る（信頼 ${Formulas.superSubDeclineTrust}・移籍の話が来る）',
+                    'Turn it down (trust ${Formulas.superSubDeclineTrust}, offers will come)'),
               ),
             ),
           ],

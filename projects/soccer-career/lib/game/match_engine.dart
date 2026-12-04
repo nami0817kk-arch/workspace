@@ -1684,8 +1684,13 @@ class MatchEngine {
 
     /// 同じクラブに居続けた季数（今季を含む）。持ち上げの上限に効く。
     int seasonsAtClub = 1,
+
+    /// 途中出場で上乗せする局面の数（切り札、2026-12-04）。
+    int extraScenarios = 0,
   }) {
-    final count = scenarioCount(appearance, big: big);
+    final count =
+        scenarioCount(appearance, big: big) +
+        (appearance == Appearance.sub ? extraScenarios : 0);
     // 重さの判断は1つ。局面の数だけに使って重圧に渡さないと、
     // 「大一番に強い」が上のリーグで一度も効かなくなる。
 

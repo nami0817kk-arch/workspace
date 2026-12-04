@@ -239,6 +239,10 @@ class CareerState {
     this.focus = const [],
     this.signatureAim,
     this.comeback,
+    this.superSub = false,
+    this.superSubOffered = false,
+    this.superSubOfferYear = 0,
+    this.declinedRoleYear = 0,
     this.acquaintances = const [],
     this.yellowCards = 0,
     this.suspension = 0,
@@ -527,6 +531,20 @@ class CareerState {
   /// **季をまたいで残さない**——構想外は季ごとの出来事なので、
   /// 翌季は白紙から（`advanceSeason` は渡さない）。
   Comeback? comeback;
+
+  /// **途中から出る切り札**を引き受けているか（2026-12-04、1.3.0 の A-3）。
+  /// 先発は減るが、毎試合必ず途中から出る。季をまたいで残る
+  /// （やめるのは季末の画面から）。
+  bool superSub;
+
+  /// 監督から切り札の打診が来ていて、まだ答えていないか。
+  bool superSubOffered;
+
+  /// 切り札の打診が来た季（季に1度だけ）。0 は来たことが無い。
+  int superSubOfferYear;
+
+  /// 打診を断った季。その季は、契約が残っていても移籍の話が来る。
+  int declinedRoleYear;
 
   /// 関わった人（2026-11-22）。**続きを持つのはこの人たちだけ**。
   /// 名簿（`Squad.of`）に渡すと、移籍した先・引退した後が名簿にも出る。
@@ -980,6 +998,10 @@ class CareerState {
     'focus': focus.map((d) => d.name).toList(),
     'signatureAim': signatureAim?.name,
     'comeback': comeback?.name,
+    'superSub': superSub,
+    'superSubOffered': superSubOffered,
+    'superSubOfferYear': superSubOfferYear,
+    'declinedRoleYear': declinedRoleYear,
     'acquaintances': [for (final a in acquaintances) a.toJson()],
     'yellowCards': yellowCards,
     'suspension': suspension,
@@ -1144,6 +1166,11 @@ class CareerState {
       comeback: Comeback.values
           .where((c) => c.name == json['comeback'])
           .firstOrNull,
+      // 切り札を知らない保存データは「引き受けていない・打診も無い」で読む。
+      superSub: json['superSub'] as bool? ?? false,
+      superSubOffered: json['superSubOffered'] as bool? ?? false,
+      superSubOfferYear: json['superSubOfferYear'] as int? ?? 0,
+      declinedRoleYear: json['declinedRoleYear'] as int? ?? 0,
       // 知り合いを知らない保存データは「まだ誰とも知り合っていない」で読む。
       // 1人が壊れていても、その人だけ捨ててキャリアは壊さない。
       acquaintances: [
