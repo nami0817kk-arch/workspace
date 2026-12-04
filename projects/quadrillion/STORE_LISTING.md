@@ -45,8 +45,9 @@ App Store Connect に貼る文面。欄ごとに区切ってある。★・■�
 
 【料金】
 ・無料で最後まで遊べます
-・年の変わり目に広告が出ます。「広告を消す」を買うと出なくなります
-・保存の枠を増やすアイテムがあります
+・最初の6か月は広告なし。そのあとは3か月ごとの決算のあとに広告が出ます。「広告を消す」を買うと出なくなります
+・動画を見ると、その月の社長の時間が増えます（見るかは自由）
+・「セーブを増やす」で保存の枠が1つから3つになります
 
 ### キーワード（100バイトまで。日本語は1文字3バイト）
 経営,シミュレーション,会社,社長,起業,株,M&A,投資,ビジネス,箱庭
@@ -97,8 +98,9 @@ Quadrillion Game is a business simulation where every turn is one month. Your go
 
 [Pricing]
 - Free to play to the end
-- An ad appears at the turn of each year. Buy "Remove Ads" to turn them off
-- An item to add more save slots is available
+- No ads for the first 6 months. After that, an ad appears after each quarterly report. Buy "Remove Ads" to turn them off
+- Watch an optional video to get extra President's time for the month
+- "Extra Save Slots" raises your save slots from 1 to 3
 
 ### Keywords (100 bytes)
 business,tycoon,management,simulation,company,ceo,stocks,merger,startup,empire,idle,strategy
