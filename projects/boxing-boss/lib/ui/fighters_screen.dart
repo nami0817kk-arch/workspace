@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../game/fighter.dart';
+import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/stats.dart';
 import 'controller.dart';
@@ -13,7 +14,7 @@ import '../game/career.dart';
 import '../game/world.dart';
 import 'rankings_view.dart';
 
-/// 選手の一覧（総合の力・階級・ランキングと王座・戦績・状態）。並べ替えと全階級のランキング
+/// 選手の一覧（総合の力・階級・ランキングと王座・戦績・状態）。並べ替え・絞り込み（状態と階級）と全階級のランキング
 class FightersScreen extends StatefulWidget {
   const FightersScreen({super.key, required this.ctl});
   final GameController ctl;
@@ -23,8 +24,24 @@ class FightersScreen extends StatefulWidget {
 
 enum _Sort { ovr, cls, rank }
 
+/// 絞り込みの状態（2026-12-04）
+enum _Filter { all, free, booked, worn, ranked, amateur }
+
+/// 絞り込みが選手に当てはまるか
+bool _match(Game g, Fighter f, _Filter k) => switch (k) {
+      _Filter.all => true,
+      _Filter.free => f.licensed && g.nextFixture(f) == null,
+      _Filter.booked => g.nextFixture(f) != null,
+      _Filter.worn => f.injured || f.fatigue >= 70,
+      _Filter.ranked => f.licensed && (g.beltsOf(f).isNotEmpty || Tier.values.any((t) => g.rankOf(f, t) != null)),
+      _Filter.amateur => !f.licensed,
+    };
+
 class _FightersScreenState extends State<FightersScreen> {
-  _Sort sort = _Sort.ovr;
+  // 並べ替えと絞り込みは、ほかのタブへ移っても残す（アプリを閉じると戻る）
+  static _Sort sort = _Sort.ovr;
+  static _Filter filter = _Filter.all;
+  static int? cls;
 
   /// ランキングの並べ替えの重み：王者（上の段ほど先）→ 上の段の順位 → ランキング外
   int _rankKey(Fighter f) {
@@ -41,7 +58,10 @@ class _FightersScreenState extends State<FightersScreen> {
   @override
   Widget build(BuildContext context) {
     final ctl = widget.ctl, g = ctl.game;
-    final list = [...g.fighters];
+    final classes = {for (final f in g.fighters) f.cls}.toList()..sort();
+    if (cls != null && !classes.contains(cls)) cls = null;
+    final list = [for (final f in g.fighters) if (_match(g, f, filter) && (cls == null || f.cls == cls)) f];
+    final narrowed = filter != _Filter.all || cls != null;
     switch (sort) {
       case _Sort.ovr:
         list.sort((a, b) => b.overall.compareTo(a.overall));
@@ -54,8 +74,27 @@ class _FightersScreenState extends State<FightersScreen> {
         });
     }
     final labels = {_Sort.ovr: tr('総合', 'Overall'), _Sort.cls: tr('階級', 'Class'), _Sort.rank: tr('ランキング', 'Rank')};
+    final fLabels = {
+      _Filter.all: tr('すべて', 'All'),
+      _Filter.free: tr('試合なし', 'No fight'),
+      _Filter.booked: tr('試合あり', 'Booked'),
+      _Filter.worn: tr('怪我・疲れ', 'Hurt / tired'),
+      _Filter.ranked: tr('ランカー・王者', 'Ranked / champs'),
+      _Filter.amateur: tr('ライセンスなし', 'No license'),
+    };
+    Widget chip(String label, bool on, VoidCallback tap) => ChoiceChip(
+          label: Text(label, style: ts(12, w: FontWeight.w700, c: on ? Colors.white : C.text)),
+          selected: on,
+          selectedColor: C.redDeep,
+          backgroundColor: C.surface2,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          onSelected: (_) => tap(),
+        );
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
-      TabBanner(asset: 'assets/banner/players.jpg', title: tr('選手', 'Fighters'), sub: tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots')),
+      TabBanner(asset: 'assets/banner/players.jpg', title: tr('選手', 'Fighters'), sub: narrowed
+              ? tr('表示 ${list.length}人／全${g.fighters.length}人・枠${g.gym.slots}', 'Showing ${list.length} of ${g.fighters.length} · ${g.gym.slots} slots')
+              : tr('${g.fighters.length}人／枠${g.gym.slots}', '${g.fighters.length} / ${g.gym.slots} slots')),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
         child: Row(children: [
@@ -77,18 +116,51 @@ class _FightersScreenState extends State<FightersScreen> {
           for (final k in _Sort.values)
             Padding(
               padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                label: Text(labels[k]!, style: ts(12, w: FontWeight.w700, c: k == sort ? Colors.white : C.text)),
-                selected: k == sort,
-                selectedColor: C.redDeep,
-                backgroundColor: C.surface2,
-                showCheckmark: false,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => setState(() => sort = k),
-              ),
+              child: chip(labels[k]!, k == sort, () => setState(() => sort = k)),
             ),
         ]),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(tr('絞り込み', 'Filter'), style: ts(12, w: FontWeight.w700, c: C.sub))),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              for (final k in _Filter.values) chip(fLabels[k]!, k == filter, () => setState(() => filter = k)),
+              Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(color: cls != null ? C.redDeep : C.surface2, borderRadius: BorderRadius.circular(8)),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int?>(
+                    key: const ValueKey('cls-filter'),
+                    value: cls,
+                    isDense: true,
+                    dropdownColor: C.surface2,
+                    iconEnabledColor: C.text,
+                    style: ts(12, w: FontWeight.w700, c: C.text),
+                    items: [
+                      DropdownMenuItem<int?>(value: null, child: Text(tr('全階級', 'All classes'), style: ts(12, w: FontWeight.w700, c: C.text))),
+                      for (final c in classes) DropdownMenuItem<int?>(value: c, child: Text(weightClasses[c].label, style: ts(12, w: FontWeight.w700, c: C.text))),
+                    ],
+                    selectedItemBuilder: (_) => [
+                      Text(tr('全階級', 'All classes'), style: ts(12, w: FontWeight.w700, c: C.text)),
+                      for (final c in classes) Text(weightClasses[c].label, style: ts(12, w: FontWeight.w700, c: Colors.white)),
+                    ],
+                    onChanged: (v) => setState(() => cls = v),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+      if (list.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Center(child: Text(tr('当てはまる選手はいません', 'No fighters match'), style: ts(13, c: C.sub))),
+        ),
       for (final f in list) _Row(ctl: ctl, f: f),
     ]);
   }

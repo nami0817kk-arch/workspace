@@ -143,29 +143,29 @@ class MetKid {
   factory MetKid.fromJson(Map<String, dynamic> j) => MetKid(j['nj'] ?? '', j['ne'] ?? '', j['s'] ?? 1, j['p'] ?? 0, j['w'] ?? 0, signed: j['g'] == 1);
 }
 
-/// 行き先ごとのレア度の出やすさ（★1〜★5、合計100）
+/// 行き先ごとのレア度の出やすさ（★1〜★5、合計100）。2026-12-04 に★4・★5を約半分に下げた（ユーザー「★5・★4の確率下げる」）
 const starRates = {
-  Place.school: [30, 35, 22, 10, 3],
-  Place.college: [15, 35, 30, 15, 5],
-  Place.forces: [25, 40, 25, 9, 1],
-  Place.crossover: [30, 30, 22, 12, 6],
-  Place.street: [45, 25, 15, 9, 6],
-  Place.stalled: [10, 40, 35, 14, 1],
-  Place.abroad: [5, 20, 35, 28, 12],
+  Place.school: [30, 45, 22, 2, 1],
+  Place.college: [15, 48, 32, 3, 2],
+  Place.forces: [25, 48, 25, 1, 1],
+  Place.crossover: [30, 40, 25, 2, 3],
+  Place.street: [45, 35, 16, 1, 3],
+  Place.stalled: [10, 55, 32, 2, 1],
+  Place.abroad: [5, 38, 45, 6, 6],
   Place.mentor: [0, 0, 0, 0, 100],
 };
 
 /// 行き先の画面に出す★の率（％、★1〜★5）。starRates で引いた後、今の力との兼ね合い・怪物級・転向の偏りで
-/// 本当の★は少し上にずれるので、表示は実際に出る★を測った値にする（2026-12-03、1行き先あたり1.2万〜2万人）。
+/// 本当の★は少し上にずれるので、表示は実際に出る★を測った値にする（2026-12-04 に測り直し、1行き先あたり約7,500人）。
 /// 作り方（_makeCandidate・Fighter.create・starTalent）を変えたら測り直す（quality_c_test の検査が落ちる）。
 const starShown = {
-  Place.school: [26, 28, 26, 14, 6],
-  Place.college: [12, 25, 32, 21, 10],
-  Place.forces: [20, 30, 31, 15, 4],
-  Place.crossover: [26, 24, 24, 16, 10],
-  Place.street: [39, 23, 18, 11, 9],
-  Place.stalled: [4, 19, 43, 27, 7],
-  Place.abroad: [4, 14, 31, 30, 21],
+  Place.school: [27, 34, 29, 8, 2],
+  Place.college: [12, 33, 39, 13, 3],
+  Place.forces: [20, 35, 34, 10, 1],
+  Place.crossover: [26, 31, 31, 9, 3],
+  Place.street: [38, 30, 23, 6, 3],
+  Place.stalled: [3, 24, 52, 19, 2],
+  Place.abroad: [4, 26, 42, 20, 8],
   Place.mentor: [0, 0, 0, 0, 100],
 };
 
