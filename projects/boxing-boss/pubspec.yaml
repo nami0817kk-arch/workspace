@@ -1,7 +1,7 @@
 name: boxing_boss
 description: "ボクシング会長：世界王者を育てろ（Boxing Boss: Build a Champion）。ジムの会長兼セコンドのゲーム。"
 publish_to: 'none'
-version: 0.47.0+47
+version: 0.48.0+48
 
 environment:
   sdk: ^3.13.2
@@ -12,6 +12,9 @@ dependencies:
   shared_preferences: ^2.5.5
   audioplayers: ^6.8.1
   in_app_purchase: ^3.3.0
+  in_app_purchase_storekit: ^0.4.13
+  google_mobile_ads: ^9.1.0
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

@@ -71,6 +71,10 @@ class OfflineStore implements PurchaseService {
   @override
   Future<PurchaseOutcome> buy(Product p) async => PurchaseOutcome.unavailable;
   @override
+  Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+  @override
+  Future<bool?> hasEntitlement() async => null;
+  @override
   void dispose() {}
 }
 
@@ -84,6 +88,10 @@ class _Store implements PurchaseService {
   Future<String?> priceOf(Product p) async => '¥300';
   @override
   Future<PurchaseOutcome> buy(Product p) async => PurchaseOutcome.purchased;
+  @override
+  Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+  @override
+  Future<bool?> hasEntitlement() async => null;
   @override
   void dispose() {}
 }

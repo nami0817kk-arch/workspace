@@ -25,6 +25,15 @@ class Tickets extends ChangeNotifier {
 
   final PurchaseService _purchases;
 
+  /// ストアの窓口（広告を消すの購入・復元・照合も同じ窓口を使う。通知を聞くのは窓口の1か所だけ）
+  PurchaseService get store => _purchases;
+
+  /// 「広告を消す」が届いた・返金されたときの渡し先（`Monetization` が [initialize] の前に入れる）。
+  /// 受け取りはここ（[_grant]・[_revoke]）の1か所に集め、広告を消すだけをこの先へ回す。
+  /// 渡し先が無いまま届いたら受け取らない（完了通知を返さず、次の起動で届き直す）
+  Future<void> Function()? onRemoveAds;
+  Future<void> Function()? onRemoveAdsRevoked;
+
   /// 残り枚数
   int count = 0;
 
@@ -72,7 +81,7 @@ class Tickets extends ChangeNotifier {
 
   /// 買う画面を開いたとき：起動時に繋がらず値段が取れていなければ、取り直す
   Future<void> refreshStore() async {
-    if (storeAvailable && prices.length == Product.values.length) return;
+    if (storeAvailable && Product.values.every((p) => prices[p] != null)) return;
     await _loadStore();
     notifyListeners();
   }
@@ -83,6 +92,12 @@ class Tickets extends ChangeNotifier {
   /// 届いたものを受け取る。保存が終わってから戻る（終わる前に完了通知を返さないため）。
   /// 付与済みの取引なら何もせず false。保存に失敗したら数を戻して投げる（完了通知を返さず、次の起動で届き直す）
   Future<bool> _grant(Product p, {String? purchaseId}) async {
+    if (p == Product.removeAds) {
+      final to = onRemoveAds;
+      if (to == null) throw StateError('remove ads has no receiver');
+      await to();
+      return true;
+    }
     if (purchaseId != null && _granted.contains(purchaseId)) return false;
     final before = count;
     count += p.tickets;
@@ -111,6 +126,12 @@ class Tickets extends ChangeNotifier {
 
   /// 返金・取り消し。使い終わったぶんは取り返せないので、残りから引けるだけ引く
   Future<void> _revoke(Product p) async {
+    if (p == Product.removeAds) {
+      final to = onRemoveAdsRevoked;
+      if (to == null) throw StateError('remove ads has no receiver');
+      await to();
+      return;
+    }
     count = math.max(0, count - p.tickets);
     await _store();
     notifyListeners();

@@ -1,7 +1,7 @@
 # ボクシング会長の iOS リリースビルド（tounoishi-ios-release.yml を写したもの）。
 #
-# 広告も課金も無い試作を TestFlight で遊ぶためのビルド。法務ページ・app-ads.txt の検査は無い。
-# App Store に出すときは goso-boat-ios-release.yml の該当部分を写す。
+# 全画面広告（AdMob）と課金（広告を消す・スカウトチケット）入りのビルド。
+# AdMob の ID はアプリの中にそのまま入る公開の値なので、Secrets ではなくここに書く（2026-12-04）。
 # 証明書・チームID・API キーは他のアプリと共用。アプリごとに違うのはプロビジョニングプロファイルだけ。
 name: Build ボクシング会長 (iOS Release)
 
@@ -44,6 +44,9 @@ jobs:
     defaults:
       run:
         working-directory: projects/boxing-boss
+    env:
+      ADMOB_APP_ID: ca-app-pub-6409014819339195~1028784169
+      ADMOB_INTERSTITIAL: ca-app-pub-6409014819339195/6911666230
 
     steps:
       - name: Checkout
@@ -59,6 +62,28 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      # 本番の AdMob の ID の形と発行元をそろえ、Info.plist のテスト用アプリIDを置き換える
+      - name: Put the production AdMob app ID into Info.plist
+        run: |
+          set -euo pipefail
+          echo "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$' || { echo "::error::AdMob のアプリIDの形が違います。"; exit 1; }
+          echo "$ADMOB_INTERSTITIAL" | grep -Eq '^ca-app-pub-[0-9]{16}/[0-9]{10}$' || { echo "::error::全画面広告のユニットIDの形が違います。"; exit 1; }
+          case "$ADMOB_APP_ID$ADMOB_INTERSTITIAL" in *3940256099942544*) echo "::error::テスト用の広告IDのままです。"; exit 1;; esac
+          pub() { echo "$1" | sed -E 's/^ca-app-pub-([0-9]{16}).*/\1/'; }
+          [ "$(pub "$ADMOB_APP_ID")" = "$(pub "$ADMOB_INTERSTITIAL")" ] || { echo "::error::アプリIDと広告ユニットIDの発行元が違います。"; exit 1; }
+          plutil -replace GADApplicationIdentifier -string "$ADMOB_APP_ID" ios/Runner/Info.plist
+          [ "$(plutil -extract GADApplicationIdentifier raw -o - ios/Runner/Info.plist)" = "$ADMOB_APP_ID" ] || { echo "::error::Info.plist の置き換えに失敗しました。"; exit 1; }
+          echo "Info.plist の GADApplicationIdentifier を本番IDに置き換えました。"
+
+      # 法務ページと app-ads.txt が外から見えるか（robots.txt がテキスト・app-ads.txt の行・無いパスは 404）
+      - name: Check the public site (legal pages / app-ads.txt)
+        run: |
+          set -euo pipefail
+          for p in privacy.html terms.html support.html; do
+            curl -fsSL "https://boxing-boss.pages.dev/$p" -o /dev/null || { echo "::error::https://boxing-boss.pages.dev/$p が開けません。"; exit 1; }
+          done
+          bash ../../scripts/check-app-site.sh boxing-boss.pages.dev pub-6409014819339195
 
       - name: Verify signing secrets are present
         env:
@@ -206,6 +231,7 @@ jobs:
             EXTRA="--build-number=$BUILD_NUMBER"
           fi
           flutter build ipa --release \
+            --dart-define=ADMOB_INTERSTITIAL_IOS="$ADMOB_INTERSTITIAL" \
             --export-options-plist=ios/ExportOptions.plist $EXTRA
           ls -la build/ios/ipa/
 
