@@ -2628,3 +2628,18 @@ CI の Web 版で画面を見る仕組み。
   新しい死（3000人生）: 政1・魅98・運128。運の道は戦死 24.8%。考えて選ぶ遊び方は 城主以上 59.1%（前 58.3%）、毎年「戦に備える」は 53.1%（前 52.7%）、知の道は 41.8%（前 40.7%）。
 - テスト `test/ability_ways_test.dart`: 勘定頭の目安と呼び名・手柄の倍率／三つの道それぞれ700人生で、男の城主以上（政と魅は12%超・運は3%超）、能力の高い人が低い人より届きやすい（人数が15以上のとき）、
   新しい死が12%未満、岐路が条件どおりに出て匂わせがあり数字が無い。手元の純 Dart の写しで engine のテスト301すべて通過。
+
+## 12月の版：図鑑の手がかりと共有（2026-12-04、ユーザーと会話で決定）
+
+ユーザー「12月バージョンアップの会話」→ 柱は「1 共有」「3 図鑑を集める手応え」。手がかりの開き方は「集めるほど開く」（A）・三段（A）。
+- **ストアの言語**: 1.0.1 で `CFBundleLocalizations` を入れても App Store の言語は「英語」のままだった。`ios/Runner/ja.lproj/InfoPlist.strings`（表示名）を置き、
+  project.pbxproj の5か所に登録した（baseball-manager と同じ形。id は `C1D2E3F4A5B6071829304001〜003`）。docs/app-pitfalls.md 項目5 に前から書いてあった。
+- **図鑑の手がかり**（`lib/engine/dex_hints.dart`）: まだ見ていない最期を、道ごとの「まだ見ていない最期の手がかり（n）」に並べる。その道で見た数で三段まで開く（`hintStage`）:
+  1本見たら死に方（`deathHint`）／道の4分の1で称号の前半（`maskTitle`、後ろを〇で伏せる）／半分で届き方の一行（`kEndingHints`）。次の段まであと何本かも出す（`toNextStage`）。
+  **届き方の一行は1123本すべて手で書いた**（`lib/engine/hints/hints_*.dart`、担当7人に道ごとに分けて書かせ、旗がどの岐路の選択で立つかを grep で確かめさせた）。
+  数字・差し込み記号・称号の写しは入れない（`test/dex_hints_test.dart`）。**最期を足したら、同じ id の一行も足す**（テストが止める）。お金では開かない。
+- **極**: その道の最期を全部見たら、道の題に「極」。図鑑の上に「極めた道 n ／ 10」。
+- **共有**: 送る文（`shareText`）の最後に App Store のリンク（`kStoreUrl`）。送る画像の下に「乱世下剋上　App Store で配信中」の帯（`ShareFooter`、終わりの画面にも見える）。
+  図鑑の見た最期を開くと「この最期をシェア」（その最期のカードを画像にして `dexShareText` と送る）。
+- 担当が「自信がない」と挙げた手がかり（条件の筋を推して書いたもの）: `v_senshi_water`・`b_tenju_heir`・`j_yukue_mountain`・`j_yukue_sea`・`j_hei_rusui`・`f_hei_shinan`・`f_hei_enkiri`・
+  `d_ansatsu_poison`・`d_ansatsu_bed`・`d_senshi_battle`・`d_senshi_invade`・`t_lonely`・`t_incognito`・`f_ue_siege`。届かない最期の可能性もある（届かないこと自体は前からの話）。

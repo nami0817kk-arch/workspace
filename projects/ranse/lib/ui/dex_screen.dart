@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/controller.dart';
 import '../app/save.dart';
+import '../engine/dex_hints.dart';
 import '../engine/ending.dart';
 import '../engine/endings_catalog.dart';
 import '../engine/ways.dart';
+import 'share.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -33,6 +36,17 @@ class DexScreen extends StatelessWidget {
         ),
       );
     }
+    final perWay = endingsPerWay();
+    final seenWay = {
+      for (final w in kWays.keys)
+        w: kHandEndings
+            .where((d) => d.way == w && c.dexEntries.containsKey('hand:${d.id}'))
+            .length,
+    };
+    final complete = [
+      for (final w in kWays.keys)
+        if ((perWay[w] ?? 0) > 0 && seenWay[w] == perWay[w]) w,
+    ];
     final seenTier = {for (final t in Tier.values) t: 0};
     final allTier = {for (final t in Tier.values) t: 0};
     for (final d in kHandEndings) {
@@ -78,7 +92,20 @@ class DexScreen extends StatelessWidget {
                         key: ValueKey('dex-tier-${t.name}'),
                         style: TextStyle(color: _tierColor(t), fontSize: 13),
                       ),
+                    Text(
+                      '極めた道 ${complete.length} ／ ${kWays.length}',
+                      key: const ValueKey('dex-complete'),
+                      style: const TextStyle(color: Pal.accent, fontSize: 13),
+                    ),
                   ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text(
+                    'その道の最期を見るほど、まだ見ていない最期の手がかりが開く。'
+                    '一本見ると死に方、四分の一で称号の一部、半分で届き方。',
+                    style: TextStyle(color: Pal.muted, fontSize: 12, height: 1.6),
+                  ),
                 ),
                 if (c.dexEntries.isEmpty)
                   const Padding(
@@ -93,7 +120,7 @@ class DexScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Panel(
                     title:
-                        '${kWays[w]!.$1}　${byWay[w]?.length ?? 0} ／ ${kHandEndings.where((e) => e.way == w).length}',
+                        '${kWays[w]!.$1}　${seenWay[w]} ／ ${perWay[w] ?? 0}${complete.contains(w) ? '　極' : ''}',
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -105,7 +132,9 @@ class DexScreen extends StatelessWidget {
                             style: TextStyle(color: Pal.muted),
                           )
                         else
-                          for (final e in byWay[w]!) _DexTile(e),
+                          for (final e in byWay[w]!)
+                            _DexTile(e, total: '${c.dexCount} ／ ${kHandEndings.length}'),
+                        _Unseen(way: w, seen: c.dexEntries, seenCount: seenWay[w]!, total: perWay[w] ?? 0),
                       ],
                     ),
                   ),
@@ -167,12 +196,52 @@ Color _tierColor(Tier t) => switch (t) {
   _ => Pal.muted,
 };
 
-class _DexTile extends StatelessWidget {
-  const _DexTile(this.e);
+class _DexTile extends StatefulWidget {
+  const _DexTile(this.e, {required this.total});
   final DexEntry e;
+
+  /// 共有の文に入れる「見た最期 n ／ 全体」。
+  final String total;
+
+  @override
+  State<_DexTile> createState() => _DexTileState();
+}
+
+class _DexTileState extends State<_DexTile> {
+  final _cardKey = GlobalKey();
+  bool _sharing = false;
+
+  /// 図鑑から一つの最期を共有する（2026-12-04）。幻を引いた人が、あとからでも貼れるように。
+  Future<void> _share(BuildContext button) async {
+    if (_sharing) return;
+    final e = widget.e;
+    final tier = _defByKey[e.key]?.tier;
+    final text = dexShareText(
+      title: e.title,
+      tierName: tier == null ? '' : kTierNames[tier]!,
+      name: e.name,
+      age: e.age,
+      total: widget.total,
+    );
+    if (!canShare) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('この最期を写した。SNS に貼り付けられる。')),
+      );
+      return;
+    }
+    setState(() => _sharing = true);
+    final box = button.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final png = await captureCard(_cardKey);
+    await shareResult(text: text, image: png, origin: origin);
+    if (mounted) setState(() => _sharing = false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final e = widget.e;
     final tier = _defByKey[e.key]?.tier;
     // 色付きの枠の中に置くので、押したときの波紋が見えるよう透明な Material で包む。
     return Material(
@@ -193,9 +262,149 @@ class _DexTile extends StatelessWidget {
             style: const TextStyle(color: Pal.muted, fontSize: 12),
           ),
           children: [
-            Text(e.text, style: const TextStyle(fontSize: 14, height: 1.8)),
+            // 画像にして送る範囲。
+            RepaintBoundary(
+              key: _cardKey,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                decoration: BoxDecoration(
+                  color: Pal.panel,
+                  border: Border.all(color: Pal.gold.withValues(alpha: .6)),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    if (tier != null)
+                      Text(
+                        kTierNames[tier]!,
+                        style: TextStyle(color: _tierColor(tier), fontSize: 12),
+                      ),
+                    Text(
+                      e.title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Pal.gold,
+                        fontSize: 17,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(e.text, style: const TextStyle(fontSize: 14, height: 1.8)),
+                    const ShareFooter(),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Builder(
+                builder: (button) => TextButton.icon(
+                  onPressed: _sharing ? null : () => _share(button),
+                  style: TextButton.styleFrom(foregroundColor: Pal.gold),
+                  icon: const Icon(Icons.ios_share, size: 16),
+                  label: const Text('この最期をシェア'),
+                ),
+              ),
+            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// まだ見ていない最期と、その手がかり。その道で見た数で、三段まで開く（`dex_hints.dart`）。
+class _Unseen extends StatelessWidget {
+  const _Unseen({
+    required this.way,
+    required this.seen,
+    required this.seenCount,
+    required this.total,
+  });
+  final String way;
+  final Map<String, DexEntry> seen;
+  final int seenCount, total;
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = hintStage(seenCount, total);
+    final left = toNextStage(seenCount, total);
+    final defs = kHandEndings
+        .where((d) => d.way == way && !seen.containsKey('hand:${d.id}'))
+        .toList()
+      ..sort((a, b) => b.tier.index.compareTo(a.tier.index));
+    if (defs.isEmpty) return const SizedBox.shrink();
+    final note = left == null
+        ? 'すべての手がかりが開いている。'
+        : 'あと $left 本見ると、次の手がかりが開く。';
+    if (stage == 0) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: const Text(
+          'この道の最期を一本見ると、手がかりが開く。',
+          style: TextStyle(color: Pal.muted, fontSize: 12),
+        ),
+      );
+    }
+    return Material(
+      type: MaterialType.transparency,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: ValueKey('dex-unseen-$way'),
+          tilePadding: EdgeInsets.zero,
+          iconColor: Pal.gold,
+          collapsedIconColor: Pal.muted,
+          title: Text(
+            'まだ見ていない最期の手がかり（${defs.length}）',
+            style: const TextStyle(color: Pal.ink, fontSize: 14),
+          ),
+          subtitle: Text(note, style: const TextStyle(color: Pal.muted, fontSize: 12)),
+          children: [
+            for (final d in defs) _HintRow(d: d, stage: stage),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HintRow extends StatelessWidget {
+  const _HintRow({required this.d, required this.stage});
+  final EndingDef d;
+  final int stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final hint = kEndingHints[d.id];
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: Pal.panel2.withValues(alpha: .5),
+        border: d.tier == Tier.phantom ? Border.all(color: Pal.gold) : null,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${kTierNames[d.tier]}　${deathHint(d)}',
+            style: TextStyle(color: _tierColor(d.tier), fontSize: 12),
+          ),
+          if (stage >= 2)
+            Text(
+              maskTitle(d.title),
+              style: const TextStyle(color: Pal.gold, fontSize: 14, height: 1.5),
+            ),
+          if (stage >= 3 && hint != null)
+            Text(
+              hint,
+              style: const TextStyle(fontSize: 13, height: 1.6),
+            ),
+        ],
       ),
     );
   }

@@ -126,7 +126,8 @@ gh workflow run <app>-ios-release.yml --repo nami0817kk-arch/workspace --ref mas
 ```
 - リリースの CI は Secrets の有無・テスト用IDでない・形・発行元の一致・Info.plist の置換・法務ページが開けるかを確かめてから作る
 - 成功は `UPLOAD SUCCEEDED with no errors` で確かめる。ビルド番号は `pubspec.yaml` の `+N`（同じ番号は二度上げられない）
-- **Info.plist に `CFBundleLocalizations`（日本語だけなら `ja` の1つ）を入れる**。無いと App Store の「言語」が「英語」と出る（2026-12-01、乱世下剋上 1.0 で公開後に気づいた。直すには新しいバージョンが要る）。project.pbxproj の knownRegions にも `ja` を足す
+- **`ios/Runner/ja.lproj/InfoPlist.strings` を置き、project.pbxproj に登録する**（PBXBuildFile・PBXFileReference・Runner の群・Resources・PBXVariantGroup の5か所。手本は baseball-manager）。
+  ストアの「言語」は束の中の `*.lproj` で決まり、**`CFBundleLocalizations` だけでは英語のまま**（2026-12-01 に乱世 1.0.1 で `CFBundleLocalizations` を入れて出し直したが直らなかった。docs/app-pitfalls.md 項目5 に前から書いてあったのを読まずに踏んだ）。直すには新しいバージョンが要る
 - Info.plist に `ITSAppUsesNonExemptEncryption=false` を入れておく（暗号化の質問が毎回出なくなる。入っていないと TestFlight のビルド横に「管理」が出て答えを求められる）【公式】
 
 ## D. ユーザーが iPhone で試す【実地】

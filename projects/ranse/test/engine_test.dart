@@ -1119,6 +1119,7 @@ void main() {
         final s = shareText(g, e);
         expect(s, contains(e.title));
         expect(s, contains('分の1'));
+        expect(s, contains(kStoreUrl));
         if (e.tier != null && e.tier != Tier.common) {
           expect(s, contains(e.tierName!));
         } else {

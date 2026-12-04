@@ -6,11 +6,44 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'theme.dart';
+
 /// 結果を外へ送る（2026-11-24、ユーザー「シェアボタンにする」）。
 ///
 /// 送るのは「結果カードの画像1枚＋短い文」。文だけでは X も LINE も流れていくので、
 /// 画面の結果カード（生まれの稀少度・選んだ道・称号・最期）をそのまま画像にする。
 /// 書き方は soccer-career の `share_service.dart` と同じ（共有シート・一時置き場・Web とテストでは何もしない）。
+
+/// 送る画像の下に付ける帯（2026-12-04）。画像だけが流れてきても、何のゲームか分かるように。
+class ShareFooter extends StatelessWidget {
+  const ShareFooter({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(top: 8, bottom: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '乱世下剋上',
+            style: TextStyle(
+              color: Pal.accent,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 3,
+            ),
+          ),
+          SizedBox(width: 10),
+          Text(
+            'App Store で配信中',
+            style: TextStyle(color: Pal.muted, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// この端末で共有シートが使えるか（Web とテストでは使えない）。
 bool get canShare {

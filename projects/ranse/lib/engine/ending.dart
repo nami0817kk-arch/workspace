@@ -552,6 +552,9 @@ Ending buildEnding(Game g) {
 }
 
 /// SNS に貼る文（結果カードの文字版）。
+/// App Store の掲載（共有した文から、見た人がアプリにたどり着けるように。2026-12-04）。
+const kStoreUrl = 'https://apps.apple.com/jp/app/id6838149405';
+
 String shareText(Game g, Ending e) {
   final l = g.l;
   return [
@@ -563,6 +566,26 @@ String shareText(Game g, Ending e) {
     // よくある最期は書かない。珍しいほど、共有したくなる一行になる。
     if (e.tier != null && e.tier != Tier.common) '― ${e.tierName} ―',
     '#乱世下剋上',
+    kStoreUrl,
+  ].join('\n');
+}
+
+/// 図鑑から一つの最期を共有するときの文（2026-12-04）。名・歳・年はその最期を見た人生のもの。
+String dexShareText({
+  required String title,
+  required String tierName,
+  required String name,
+  required int age,
+  required String total,
+}) {
+  return [
+    '【乱世下剋上】最期の図鑑',
+    '「$title」',
+    '$name・$age歳',
+    if (tierName.isNotEmpty && !tierName.startsWith('よくある')) '― $tierName ―',
+    '見た最期 $total',
+    '#乱世下剋上',
+    kStoreUrl,
   ].join('\n');
 }
 

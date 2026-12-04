@@ -97,7 +97,12 @@ class _EndScreenState extends State<EndScreen> {
               key: _cardKey,
               child: ColoredBox(
                 color: Pal.bg,
-                child: _ResultCard(g: g, e: e),
+                child: Column(
+                  children: [
+                    _ResultCard(g: g, e: e),
+                    const ShareFooter(),
+                  ],
+                ),
               ),
             ),
             if (c.newEnding)
