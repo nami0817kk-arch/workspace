@@ -14,6 +14,7 @@ import 'opp_sheet.dart';
 import 'life_tab.dart';
 import 'theme.dart';
 import 'legacy_ui.dart';
+import 'rankings_view.dart';
 
 /// 記録：階級ごとのランキングと王者・殿堂・宿敵
 class RecordsScreen extends StatefulWidget {
@@ -24,16 +25,10 @@ class RecordsScreen extends StatefulWidget {
 }
 
 class _RecordsScreenState extends State<RecordsScreen> {
-  int? cls;
-  Tier tier = Tier.japan;
 
   @override
   Widget build(BuildContext context) {
     final g = widget.ctl.game;
-    final classes = {...g.fighters.map((f) => f.cls)}.toList()..sort();
-    final c = cls != null && classes.contains(cls) ? cls! : (classes.isNotEmpty ? classes.first : 8);
-    final w = g.worldOf(c);
-    final list = g.ranking(c, tier);
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       FirstHint(seen: g.hintSeen('records'), onClose: () => widget.ctl.seeHint('records'), text: tr('ランキングと王者、殿堂、年表、宿敵のジムを見る。世界は4団体それぞれに王者がいる。', 'Rankings, champions, Hall of Fame, timeline and rival gyms. The world has four sanctioning bodies.')),
       Padding(
@@ -45,38 +40,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         ]),
       ),
       SectionTitle(tr('ランキング', 'Rankings')),
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(children: [
-          for (final k in classes)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                label: Text(weightClasses[k].label, style: ts(12, w: FontWeight.w700, c: k == c ? Colors.white : C.text)),
-                selected: k == c,
-                selectedColor: C.redDeep,
-                backgroundColor: C.surface2,
-                showCheckmark: false,
-                onSelected: (_) => setState(() => cls = k),
-              ),
-            ),
-        ]),
-      ),
-      const SizedBox(height: 8),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SegmentedButton<Tier>(
-          segments: [for (final t in Tier.values) ButtonSegment(value: t, label: Text(t.label, style: ts(12, w: FontWeight.w700)))],
-          selected: {tier},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => tier = s.first),
-        ),
-      ),
-      const SizedBox(height: 8),
-      // 王者（世界は4団体）
-      for (final t in Belt.of(tier)) _champBox(context, widget.ctl, g, c, t, w.champs[t] ?? 0, tier),
-      for (var i = 0; i < list.length; i++) _RankRow(ctl: widget.ctl, tier: tier, rank: i + 1, entry: list[i]),
+      RankingsPanel(ctl: widget.ctl),
       SectionTitle(tr('殿堂', 'Hall of Fame')),
       if (g.hall.isEmpty)
         Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Text(tr('王座を取った選手、15勝以上した選手が引退すると入る。', 'Champions and 15-win fighters enter when they retire.'), style: ts(12, c: C.sub))),
@@ -127,8 +91,8 @@ class _Num extends StatelessWidget {
       );
 }
 
-class _RankRow extends StatelessWidget {
-  const _RankRow({required this.ctl, required this.tier, required this.rank, required this.entry});
+class RankRow extends StatelessWidget {
+  const RankRow({super.key, required this.ctl, required this.tier, required this.rank, required this.entry});
   final GameController ctl;
   final Tier tier;
   final int rank;
@@ -152,7 +116,7 @@ class _RankRow extends StatelessWidget {
         Expanded(child: Text(name, style: ts(13, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
         if (!mine && (entry as Npc).rival >= 0) Padding(padding: const EdgeInsets.only(right: 6), child: Chip2(tr('宿敵', 'Rival'), color: C.redDeep)),
         Text(rec, style: ts(11, c: mine ? Colors.white70 : C.sub)),
-        if (!mine) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.chevron_right, size: 18, color: C.faint)),
+        if (!mine && hasFighterIn(ctl, (entry as Npc).cls)) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.chevron_right, size: 18, color: C.faint)),
       ]),
     ),
     );
@@ -167,7 +131,7 @@ void openRankSheet(BuildContext context, GameController ctl, Npc n, Tier tier) {
   showOppSheet(context, ctl, mine.first, n, canAsk: true, tier: tier);
 }
 
-Widget _champBox(BuildContext context, GameController ctl, Game g, int c, Belt t, int champId, Tier tier) {
+Widget champBox(BuildContext context, GameController ctl, Game g, int c, Belt t, int champId, Tier tier) {
   final champNpc = champId > 0 ? g.npcById(c, champId) : null;
   final champMine = champId < 0 ? g.fighter(-champId) : null;
   return GestureDetector(
@@ -188,7 +152,7 @@ Widget _champBox(BuildContext context, GameController ctl, Game g, int c, Belt t
           Text(champMine != null ? tr('自分のジム・${champMine.record}', 'Your gym · ${champMine.record}') : champNpc != null ? '${champNpc.record}${champNpc.rival >= 0 ? tr('・宿敵', ' · rival') : ''}${champNpc.rating >= 18 ? tr('・絶対王者', ' · dominant champion') : ''}' : '', style: ts(11, c: C.sub)),
         ]),
       ),
-      if (champNpc != null) const Icon(Icons.chevron_right, size: 18, color: C.faint),
+      if (champNpc != null && hasFighterIn(ctl, c)) const Icon(Icons.chevron_right, size: 18, color: C.faint),
     ]),
   ),
   );

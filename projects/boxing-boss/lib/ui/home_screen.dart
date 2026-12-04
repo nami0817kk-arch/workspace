@@ -19,6 +19,7 @@ import 'happen_card.dart';
 import 'booking_ui.dart';
 import '../game/matchmaking.dart';
 import 'spirit_ui.dart';
+import '../game/review.dart';
 
 /// ホーム：今週やること・選手の様子・最近のできごと、いちばん下に「次の週へ」
 class HomeScreen extends StatelessWidget {
@@ -36,6 +37,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.only(bottom: 16), children: [
           _GymPicture(ctl: ctl),
           _Header(ctl: ctl),
+          _WeekBanner(ctl: ctl),
           if (g.guideText != null) _Guide(ctl: ctl),
           SectionTitle(tr('今週やること', 'This week'), trailing: Text(todos.isEmpty ? tr('なし', 'All clear') : '${todos.length}', style: ts(13, w: FontWeight.w700, c: todos.isEmpty ? C.good : C.text))),
           if (todos.isEmpty)
@@ -49,8 +51,10 @@ class HomeScreen extends StatelessWidget {
           _NextFight(ctl: ctl, goTab: goTab),
           SectionTitle(tr('選手の様子', 'Fighters'), trailing: Text('${g.fighters.length}/${g.gym.slots}', style: ts(13, w: FontWeight.w700, c: C.sub))),
           for (final f in g.fighters) _FighterLine(ctl: ctl, f: f),
-          SectionTitle(tr('今週の練習', 'This week in the gym')),
-          WeekReviews(ctl: ctl),
+          if (g.fighters.any((f) => f.weekReview.isNotEmpty)) ...[
+            SectionTitle(tr('今週の練習', 'This week in the gym')),
+            WeekReviews(ctl: ctl),
+          ],
           SectionTitle(tr('最近のできごと', 'Recent')),
           for (final n in recent)
             Padding(
@@ -95,13 +99,13 @@ class _Header extends StatelessWidget {
         ]),
         Text(g.dateText, style: ts(24, w: FontWeight.w700, h: 1.2)),
         const SizedBox(height: 12),
-        Row(children: [
+        IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(flex: 5, child: _Stat(label: tr('所持金', 'Cash'), value: yen(gym.money), sub: '${weekly >= 0 ? '+' : ''}${yen(weekly)}${tr('／週', '/wk')}', subColor: weekly >= 0 ? C.good : C.red)),
           const SizedBox(width: 8),
-          Expanded(flex: 3, child: _Stat(label: tr('練習生', 'Members'), value: tr('${gym.members.round()}人', '${gym.members.round()}'))),
+          Expanded(flex: 3, child: _Stat(label: tr('練習生', 'Members'), value: tr('${gym.members.round()}人', '${gym.members.round()}'), sub: tr('選手${g.fighters.length}人', '${g.fighters.length} pros'))),
           const SizedBox(width: 8),
           Expanded(flex: 3, child: _Stat(label: tr('評判', 'Reputation'), value: gym.reputation.round().toString(), sub: '/100')),
-        ]),
+        ])),
       ]),
     );
   }
@@ -348,8 +352,7 @@ class _NextWeekBar extends StatelessWidget {
               await openBout(context, ctl, due.first);
               return;
             }
-            final r = ctl.nextWeek();
-            if (context.mounted) showWeekReport(context, r);
+            ctl.nextWeek(); // 週のまとめはホームの上の帯に出す（止めずに続けて進める）
           },
           icon: Icon(due ? Icons.sports_mma : Icons.skip_next, color: Colors.white),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
@@ -396,6 +399,50 @@ void showWeekReport(BuildContext context, WeekReport r) {
       ),
     ),
   );
+}
+
+/// 先週のまとめの帯（「次の週へ」で止めずに、ホームの上に出す。押すと全部・×で閉じる）
+class _WeekBanner extends StatelessWidget {
+  const _WeekBanner({required this.ctl});
+  final GameController ctl;
+  @override
+  Widget build(BuildContext context) {
+    final r = ctl.game.lastReport;
+    if (r == null || r.week != ctl.game.week || ctl.reportSeen == r.week) return const SizedBox.shrink();
+    final top = [...r.notes.where((n) => n.good || n.bad), ...r.notes.where((n) => !n.good && !n.bad)].take(2).toList();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: C.goldEdge)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => showWeekReport(context, r),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Text(tr('先週のまとめ', 'Last week'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+                  const SizedBox(width: 8),
+                  Text('${r.moneyDelta >= 0 ? '+' : ''}${yen(r.moneyDelta)}', style: ts(13, w: FontWeight.w700, c: r.moneyDelta >= 0 ? C.good : C.red)),
+                  const Spacer(),
+                  if (r.notes.length > top.length) Text(tr('ほか${r.notes.length - top.length}件', '+${r.notes.length - top.length} more'), style: ts(11, c: C.sub)),
+                ]),
+                if (top.isEmpty) Text(tr('大きなできごとはなかった', 'A quiet week'), style: ts(12, c: C.sub)),
+                for (final n in top) Text(n.text, style: ts(12, h: 1.4, c: n.bad ? const Color(0xFFF08A7E) : n.good ? C.good : C.text), maxLines: 2, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
+            IconButton(
+              onPressed: () => ctl.seeReport(r.week),
+              icon: const Icon(Icons.close, size: 18, color: C.sub),
+              visualDensity: VisualDensity.compact,
+              tooltip: tr('閉じる', 'Close'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// 借金が返せない山場：選手を売る・設備を手放す・ジムをたたむ

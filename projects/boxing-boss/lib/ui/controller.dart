@@ -101,6 +101,13 @@ class GameController extends ChangeNotifier {
     save();
   }
 
+  /// 閉じた週のまとめ（ホームの帯）
+  int reportSeen = -1;
+  void seeReport(int week) {
+    reportSeen = week;
+    notifyListeners();
+  }
+
   WeekReport nextWeek() {
     final r = game.nextWeek();
     _changed();

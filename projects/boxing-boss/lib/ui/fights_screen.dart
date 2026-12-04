@@ -18,10 +18,11 @@ import '../game/rookie.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
+import 'match_sheet.dart';
 import '../game/matchmaking.dart';
 import '../game/match.dart';
 
-/// 試合：今週の試合・届いた話・決まった試合・自分から申し込む・結果
+/// 予定：今週の試合・届いた話・決まった試合・試合を組む・カレンダー・大会・自主興行・結果
 class FightsScreen extends StatelessWidget {
   const FightsScreen({super.key, required this.ctl});
   final GameController ctl;
@@ -33,10 +34,7 @@ class FightsScreen extends StatelessWidget {
     final later = g.fixtures.where((o) => o.week > g.week).toList()..sort((a, b) => a.week.compareTo(b.week));
     return ListView(padding: const EdgeInsets.only(bottom: 24), children: [
       TabBanner(asset: 'assets/banner/schedule.jpg', title: tr('予定', 'Schedule'), sub: g.fixtures.isEmpty ? tr('決まった試合はまだない', 'No fights booked') : tr('決まった試合 ${g.fixtures.length}', '${g.fixtures.length} booked')),
-      MonthCalendar(ctl: ctl),
-      _RookieBox(ctl: ctl),
-      _EventBox(ctl: ctl),
-      FirstHint(seen: g.hintSeen('fights'), onClose: () => ctl.seeHint('fights'), text: tr('届いた話は受けるか、交渉するか、断る。ランキングの上の相手には自分から申し込める。', 'Take an offer, haggle, or turn it down. You can also challenge higher-ranked fighters.')),
+      FirstHint(seen: g.hintSeen('fights'), onClose: () => ctl.seeHint('fights'), text: tr('届いた話は受けるか、交渉するか、断る。待たずに「試合を組む」から自分で申し込める。', 'Take an offer, haggle, or turn it down. Or use "Make a fight" to set one up yourself.')),
       if (due.isNotEmpty) ...[
         SectionTitle(tr('今週の試合', 'Fight night')),
         for (final o in due) OfferCard(ctl: ctl, o: o, mode: OfferMode.due),
@@ -49,11 +47,15 @@ class FightsScreen extends StatelessWidget {
       SectionTitle(tr('決まった試合', 'Scheduled')),
       if (later.isEmpty) _empty(tr('決まった試合はありません。', 'Nothing scheduled.')),
       for (final o in later) OfferCard(ctl: ctl, o: o, mode: OfferMode.scheduled),
+      SectionTitle(tr('試合を組む', 'Make a fight')),
+      _empty(tr('ふつうの相手に申し込むのも、ランキング上位や王者に挑むのも、ここから。', 'Ask a regular opponent, or challenge ranked fighters and champions, all from here.')),
+      for (final f in g.fighters) MatchMakeRow(ctl: ctl, f: f),
+      SectionTitle(tr('カレンダー', 'Calendar')),
+      MonthCalendar(ctl: ctl),
+      _RookieBox(ctl: ctl),
+      _EventBox(ctl: ctl),
       SectionTitle(tr('自主興行', 'Your own show')),
       _ShowBox(ctl: ctl),
-      SectionTitle(tr('自分から申し込む', 'Make a challenge')),
-      _empty(tr('ランキングの上の相手に申し込む。受けるかは相手しだい（断られたら4週あける）。', 'Challenge a higher-ranked fighter. They may say no (wait 4 weeks after a refusal).')),
-      for (final f in g.fighters) _ChallengeRow(ctl: ctl, f: f),
       SectionTitle(tr('最近の結果', 'Recent results')),
       if (g.history.isEmpty) _empty(tr('まだ試合をしていません。', 'No fights yet.')),
       for (final h in g.history.reversed.take(15))
@@ -262,75 +264,6 @@ class _Outcome extends StatelessWidget {
             ),
         ]),
       );
-}
-
-class _ChallengeRow extends StatelessWidget {
-  const _ChallengeRow({required this.ctl, required this.f});
-  final GameController ctl;
-  final Fighter f;
-  @override
-  Widget build(BuildContext context) {
-    final g = ctl.game;
-    final busy = g.booked(f) || f.injured || g.week - f.lastChallenge < 4;
-    final ranks = [for (final t in Tier.values) if (g.rankOf(f, t) != null) '${t.label}${g.rankOf(f, t)}${tr('位', '')}'];
-    final belts = g.beltsOf(f);
-    return InkWell(
-      onTap: busy ? null : () => _pick(context),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-        child: Row(children: [
-          Face(seed: f.faceSeed, art: f.face, size: 36, hurt: f.injured),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(f.shortName, style: ts(14, w: FontWeight.w700)),
-              Text(
-                belts.isNotEmpty ? tr('${belts.map((t) => t.ja).join('・')}王者', '${belts.map((t) => t.en).join(' & ')} champion') : ranks.isEmpty ? tr('ランキング外', 'Unranked') : ranks.join('・'),
-                style: ts(11, c: belts.isNotEmpty ? C.gold : C.sub),
-              ),
-            ]),
-          ),
-          Text(busy ? (g.booked(f) ? tr('試合あり', 'Booked') : f.injured ? tr('怪我', 'Injured') : tr('待ち', 'Wait')) : tr('相手を選ぶ', 'Pick opponent'), style: ts(12, w: FontWeight.w700, c: busy ? C.faint : C.red)),
-        ]),
-      ),
-    );
-  }
-
-  void _pick(BuildContext context) {
-    final g = ctl.game;
-    final list = g.challengeTargets(f);
-    showSheet<void>(
-      context: context,
-      backgroundColor: C.surface,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
-          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
-            Text(tr('${f.shortName}の相手を選ぶ', 'Pick an opponent for ${f.shortName}'), style: ts(17, w: FontWeight.w700)),
-            const SizedBox(height: 6),
-            if (list.isEmpty) Text(tr('申し込める相手はまだいません。勝ってランキングの近くまで上がると選べます。', 'No one to challenge yet. Win more to get near the rankings.'), style: ts(13, c: C.sub, h: 1.5)),
-            for (final (n, t, title) in list)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Face(seed: n.seed, art: n.face, size: 40),
-                title: Text(n.fullName, style: ts(14, w: FontWeight.w700)),
-                subtitle: Text('${title ? tr('${g.titleOfNpc(f.cls, n.id)?.ja ?? t.ja}王者', '${g.titleOfNpc(f.cls, n.id)?.en ?? t.en} champion') : t.label}・${n.record}', style: ts(12, c: title ? C.gold : C.sub)),
-                trailing: Text(tr('申し込む', 'Challenge'), style: ts(13, w: FontWeight.w700, c: C.red)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  final ok = ctl.challenge(f, n, t, title);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(ok ? tr('${n.fullName}が受けた！試合が決まった', '${n.fullName} accepted! Fight booked') : tr('${n.fullName}の陣営に断られた', '${n.fullName}\'s camp said no')),
-                  ));
-                },
-              ),
-          ]),
-        ),
-      ),
-    );
-  }
 }
 
 /// 交渉：報酬・場所・日にち・再戦の約束を求める（多く求めるほど話が流れやすい）
@@ -565,16 +498,25 @@ class _RookieBox extends StatelessWidget {
 }
 
 /// 大会とイベント：最強挑戦者決定戦・A級トーナメント・大晦日の興行（海外遠征は選手の画面から）
-class _EventBox extends StatelessWidget {
+class _EventBox extends StatefulWidget {
   const _EventBox({required this.ctl});
   final GameController ctl;
   @override
+  State<_EventBox> createState() => _EventBoxState();
+}
+
+class _EventBoxState extends State<_EventBox> {
+  bool open = false; // 大会の説明は畳んでおく（出られる選手と勝ち残りだけ常に出す）
+  @override
   Widget build(BuildContext context) {
+    final ctl = widget.ctl;
     final g = ctl.game;
     final base = g.week - g.yearWeek;
     final can = [for (final f in g.fighters) if (g.canEnterAClass(f)) f];
     String day(int yw) => g.fightDay(base + yw + (yw < g.yearWeek - 1 ? 52 : 0));
-    Widget line(String head, String body) => Padding(
+    Widget line(String head, String body) => !open
+        ? const SizedBox.shrink()
+        : Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(head, style: ts(13, w: FontWeight.w700)),
@@ -589,7 +531,11 @@ class _EventBox extends StatelessWidget {
         Row(children: [
           const Icon(Icons.event_note, size: 18, color: C.gold),
           const SizedBox(width: 6),
-          Text(tr('大会とイベント', 'Tournaments and events'), style: tsH(16)),
+          Expanded(child: Text(tr('大会とイベント', 'Tournaments and events'), style: tsH(16))),
+          TextButton(
+            onPressed: () => setState(() => open = !open),
+            child: Text(open ? tr('説明を閉じる', 'Hide') : tr('説明を見る', 'Details'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+          ),
         ]),
         line(tr('最強挑戦者決定戦（${day(EvCal.elimFight)}）', 'Title eliminator (${day(EvCal.elimFight)})'),
             tr('11月に日本ランキング1〜3位の選手へ話が来る。勝てば日本王座への指名挑戦者', 'In November, fighters ranked 1–3 nationally get the call. The winner earns the national title shot')),

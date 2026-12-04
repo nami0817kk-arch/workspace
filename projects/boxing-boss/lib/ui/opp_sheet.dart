@@ -13,6 +13,7 @@ import 'bout_screen.dart';
 import 'controller.dart';
 import 'face.dart';
 import 'theme.dart';
+import 'match_sheet.dart';
 
 /// 相手の詳しい情報：戦績・直近5試合・型と相性・体格・得意な技・強みと弱み（トレーナーの読み）・よく使う戦い方
 Future<void> showOppSheet(BuildContext context, GameController ctl, Fighter f, Npc n, {Offer? offer, bool canAsk = false, Tier? tier}) => showSheet<void>(
@@ -152,7 +153,7 @@ class _AskBoxState extends State<_AskBox> {
     final title = g.titleOfNpc(n.cls, n.id);
     final hard = title == null ? g.askBlock(f, o) : null; // 王者・上の段の選手は、時期や見込みを出さずに理由だけ
     final block = title != null
-        ? tr('王者への挑戦は、予定のタブの「自分から申し込む」から（ランキングの上位だけ）', 'Title shots go through "Challenge" on the Schedule tab (top-ranked fighters only)')
+        ? tr('王者への挑戦は「試合を組む」の「ランキング上位に挑む」から（ランキングの上位だけ）', 'Title shots go through "Make a fight" → "Challenge the rankings" (top-ranked fighters only)')
         : !g.canFight(f) || f.sidelined
             ? tr('${f.shortName}は今は試合ができない', "${f.shortName} can't fight right now")
             : g.booked(f) || g.offers.any((x) => x.fighterId == f.id)
@@ -219,6 +220,15 @@ class _AskBoxState extends State<_AskBox> {
             ),
           ),
         ],
+        if ((title != null || hard != null) && matchBlock(g, f) == null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => showMatchSheet(context, widget.ctl, f),
+              icon: const Icon(Icons.sports_mma, size: 16, color: C.gold),
+              label: Text(tr('${f.shortName}の「試合を組む」を開く', 'Open "Make a fight" for ${f.shortName}'), style: ts(12, w: FontWeight.w700, c: C.gold)),
+            ),
+          ),
       ]),
     );
   }
