@@ -1042,7 +1042,7 @@ class Pilot {
     if (rv != null && s.ap > 0) {
       where = 'ひと回り（宿敵）';
       if (ctl.openRival != rv.id) await pressKey('rival-row-${rv.id}');
-      if (rv.parent != 'player') await _peek(find.text(tr('裏の手')), '裏の手');
+      if (rv.parent != 'player') await _peek(find.text(tr('妨害する')), '妨害する');
       await pressKey('rival-fold-${rv.id}');
     }
     where = 'ひと回り（事業）';

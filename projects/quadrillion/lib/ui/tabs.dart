@@ -307,7 +307,7 @@ Widget _rivalCard(GameController ctl, Company c) {
             if (r.st > 0) TextSpan(text: tr('　恨み {0}・恩 {1}・されたこと {2}', [r.grudge, r.favor, r.hurt])),
           ])),
           for (final t in r.ties.reversed.take(3)) Padding(padding: const EdgeInsets.only(top: 2), child: Muted('${tr('・@@bullet')}${tx(t)}', size: 12)),
-          if (c.parent != 'player') Padding(padding: const EdgeInsets.only(top: 4), child: _apBtn(ctl, tr('裏の手'), () => openDirty(ctl, c), more: true)),
+          if (c.parent != 'player') Padding(padding: const EdgeInsets.only(top: 4), child: _apBtn(ctl, tr('妨害する'), () => openDirty(ctl, c), more: true)),
         ]),
       ),
     ]),
