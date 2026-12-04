@@ -1,0 +1,157 @@
+# 物語完結型ショート 石田三成の家族のその後 s4（2026-12-04）。本編 scripts/mitsunari-kazoku-story.yaml（12/8 19:00 公開、video_id wPRMVO2anYc）から。12/9 17:30 に予約。
+# 形式は ujizane_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 石田三成の家族_facts_20261203.yaml、mkazoku-NN）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/mitsunari_kazoku/main/）の切り出しだけ。M17（稲荷の社）は狐頭の大きな神像が写り「7センチの秀吉」に見えるので、稲荷の神像・隠し置いた行だけに使う（12-04 コマ点検）。新しい絵は作らない。字・家紋は描かない。
+# 切り口：弘前の革秀寺に伝わる高さ7センチの秀吉の木像（本編 第7章）。既出と重ねない：ほかの4本の切り口は自分の話の流れに要る一言以外は触れない。
+# hook＝高さ7センチの秀吉の木像は、なぜ弘前にあるのか（答えはこのショートの中：三成の遺児が持ち込み、信枚が稲荷の神像のうしろに隠した）
+# tease＝弘前の杉山家の墓石には、何という姓が刻まれているのか（本編 第7章：豊臣姓）
+# 数え直し：昭和38年＝1963年（市の指定日 昭和38年3月20日）。「約260年」は弘前市の資料（弘前城かわら版 vol.09）の言い方。信枚の代（1607〜1631）→1871年＝240〜264年なので矛盾しない。
+title: "秀吉の木像｜弘前に隠された7センチ"
+yt_title: "高さ7センチの秀吉の木像は、なぜ弘前に隠されていたのか　石田三成の遺児が持ち込んだという伝え"
+description: |-
+  青森県弘前市の革秀寺に、高さわずか7センチの、秀吉の木像が伝わります。弘前市の文化財です。
+  弘前市によると、秀吉が生前に彫らせた3体のうちの1体で、石田三成に与えられ、三成の遺児が津軽へ持ち込んだ、と伝わります。2代藩主の津軽信枚は、幕府に遠慮して、城内の稲荷の神像のうしろに隠したとされ、弘前市の資料は、約260年、隠し置かれたと書きます。木像が初めて外へ出たのは、1871年、明治4年の社殿の解体のときでした。
+  本編では、三成の家族のその後を、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#石田三成"
+- "#豊臣秀吉"
+- "#弘前"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/mitsunari_kazoku
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsunari_kazoku_story_s4
+header:
+  tag: "秀吉の木像（弘前・革秀寺）"
+  title: "隠された、《7センチ》の秀吉"
+now:
+- {at: "高さ", text: "青森県弘前市", point: 0}
+- {at: "1600年", text: "1600年　関ヶ原", point: 0}
+- {at: "1871年", text: "1871年　社殿の解体", point: 1}
+- {at: "1963年", text: "1963年　市の文化財に", point: 2}
+timeline:
+- {label: "1600"}
+- {label: "1871"}
+- {label: "1963"}
+shots:
+  M13_1:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M13.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M13"
+  M03_2:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M03.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M03"
+  M11_3:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M11.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "M11"
+  M12_4:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M12.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M12"
+  M16_5:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M16.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M16"
+  M17_6:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M17.jpg"
+    focus: [0.35, 0.5]
+    move: "in"
+    must: "M17"
+  M17_7:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M17.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M17"
+  M18_8:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M18.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M18"
+  M13_11:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M13.jpg"
+    focus: [0.7, 0.5]
+    move: "left"
+    must: "M13"
+  M22_9:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M22.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M22"
+lines:
+  # fact: mkazoku-17
+- 語り: "高さ、わずか7センチ。秀吉の小さな木像が、弘前の寺に伝わる。"
+  shot: M13_1
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "弘前市によると、秀吉が生前に彫らせた3体のうちの1体で、石田三成に与えられた、という。"
+  shot: M03_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "津軽へ持ち込んだのは、1600年の関ヶ原で敗れた、三成の遺児だ、と伝わる。"
+  shot: M11_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "三重大学の藤田達生さんは、それを、次男の重成とする。"
+  shot: M12_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-12, mkazoku-13
+- 語り: "重成は、三成の次男。名を変えて津軽へ逃れた、と伝わる。"
+  shot: M16_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "2代藩主の津軽信枚は、幕府に遠慮して、城内の稲荷の神像のうしろに、隠した、とされる。"
+  shot: M17_6
+  tone: 重い
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "弘前市の資料は、約260年、隠し置かれた、と書く。"
+  shot: M17_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "社殿が解体されて、木像が初めて外へ出たのは、1871年、明治4年だった。"
+  shot: M18_8
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-17
+- 語り: "その木像は、1963年、昭和38年に、弘前市の文化財に指定された。"
+  shot: M13_11
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-20
+- 語り: "では、弘前の杉山家の墓石には、何という姓が刻まれているのか。"
+  shot: M22_9
+  tone: 疑問
+  pause: 0.12

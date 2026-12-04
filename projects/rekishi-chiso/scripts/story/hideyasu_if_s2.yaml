@@ -1,0 +1,184 @@
+# 物語完結型ショート 秀康if s2（2026-12-04）。本編 scripts/hideyasu-if-story.yaml（12/8 12:00 公開、video_id oJ1F8T9L9NY）の第2章から。12/9 11:00 に予約。
+# 形式は hidenaga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 結城秀康_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/hideyasu-if/main/ S01〜S15）の切り出しと、実在の絵。史料に無い様子は足さない。
+# 記録の食い違いは本編と同じ3つ（越叟夜話／南越雑話／東照宮御実紀附録）。越前の石高と「加増は全国一」は言わない（カードで割れる・カードに無い）。
+title: 関ヶ原のとき秀康は｜なぜ残った？
+yt_title: 結城秀康は関ヶ原の戦いでなぜ関東に残ったのか　越叟夜話・南越雑話・御実紀附録で違う経緯
+description: '関ヶ原の戦いのとき、家康の次男・結城秀康は関東に残り、奥州口の抑えとして上杉景勝に備えました。
+
+
+  残った経緯は記録で違います。『越叟夜話』では先鋒を望んだのに父に「景勝が怖いのか」と言われて残り、『南越雑話』では自分から申し出て鎧と名刀の稲葉江を与えられ、後の幕府の記録『東照宮御実紀附録』では、反発した秀康を家康が説き、涙を流して鎧を与えます。
+
+
+  本編では、もしも結城秀康が将軍になっていたら徳川家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#結城秀康'
+- '#関ヶ原の戦い'
+- '#徳川家康'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像や屏風は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/hideyasu-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: hideyasu_if_story_s2
+header:
+  tag: 関ヶ原と結城秀康
+  title: 秀康は、なぜ関東に《残った》？
+now:
+- at: 関ヶ原の戦いのとき
+  text: 関ヶ原の戦いのとき　関東
+  point: 1
+- at: 越前を
+  text: 戦のあと　越前へ
+  point: 1
+timeline:
+- label: '1584'
+- label: '1600'
+shots:
+  SEK:
+    kind: real
+    image: paintings/ieyasu_sekigahara_zubyobu.jpg
+    crop: [0.35, 0.0, 0.65, 0.8]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《関ヶ原合戦図屏風》江戸時代
+    must: 関ヶ原の屏風
+    text_box: true
+  S07c:
+    kind: ai
+    file: hideyasu-if/main/S07.jpg
+    focus: [0.275, 0.5]
+    move: in
+    must: 山上の陣の幕とかがり火
+  S03c:
+    kind: ai
+    file: hideyasu-if/main/S03.jpg
+    focus: [0.46, 0.5]
+    move: in
+    must: 書院と文机（右の灯りは外す）
+  HYS:
+    kind: real
+    image: paintings/mikata_yuki_hideyasu_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《結城秀康像》17〜19世紀
+    must: 秀康の肖像
+    text_box: true
+  IEY:
+    kind: real
+    image: paintings/ieyasu_portrait_toshodaigongen.jpg
+    crop: [0.12, 0.28, 0.88, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+    must: 家康の肖像
+    text_box: true
+  S06c:
+    kind: ai
+    file: hideyasu-if/main/S06.jpg
+    focus: [0.515, 0.5]
+    move: right
+    must: 田の中の道を進む行列と遠くの城
+  SEK2:
+    kind: real
+    image: paintings/ieyasu_sekigahara_zubyobu.jpg
+    crop: [0.65, 0.0, 0.95, 0.92]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《関ヶ原合戦図屏風》江戸時代
+    must: 関ヶ原の屏風（別の所）
+    text_box: true
+  FUK:
+    kind: real
+    image: paintings/toshiie_fukui_castle_ndl222.jpg
+    crop: [0.25, 0.0, 0.75, 0.92]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 『日本古城絵図』越前福井城之図（国立国会図書館蔵）
+    must: 越前の城の絵図
+    text_box: true
+  TAD:
+    kind: real
+    image: paintings/mikata_tokugawa_hidetada_kano.jpg
+    crop: [0.15, 0.0, 0.85, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《徳川秀忠像》17世紀（狩野派）
+    must: 秀忠の肖像
+    text_box: true
+  EDO:
+    kind: real
+    image: paintings/ieyasu_edo_keicho_ezu_1608.jpg
+    crop: [0.3, 0.0, 0.7, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 慶長13年（1608）の江戸の絵図（東京都立中央図書館蔵）
+    must: 江戸の絵図
+    text_box: true
+lines:
+  # fact: hideyasu-22, hideyasu-01
+- 語り: "関ヶ原の戦いのとき、｜家康の次男、結城秀康は、関東に残った。"
+  shots: [SEK, SEK]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyasu-22, hideyasu-21
+- 語り: "役目は、奥州口の抑え。上杉景勝に備えることだった。"
+  shot: S07c
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-19, hideyasu-20, hideyasu-21
+- 語り: "ただ、｜残った経緯は、記録で違う。"
+  shots: [S03c, S03c]
+  tone: 疑問
+  pause: 0.12
+  # fact: hideyasu-19
+- 語り: "『越叟夜話』では、先鋒を望んだ秀康が、家康に、「景勝が怖いのか」と言われ、やむなく残る。"
+  shot: HYS
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-20
+- 語り: "『南越雑話』では逆に、秀康が自分から申し出て、喜んだ家康が、鎧と、名刀の稲葉江を与える。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-21
+- 語り: "幕府が後にまとめた、｜『東照宮御実紀附録』では、反発した秀康を家康が説き、涙を流して鎧を与える。"
+  shots: [S06c, S06c]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-22
+- 語り: "どれが本当かは、決められない。家の記録によれば、家康は、秀康の抑えで関東が静まったことを、「一世の大慶」と称えた。"
+  shot: SEK2
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-32
+- 語り: "そして秀康は、越前を与えられる。"
+  shot: FUK
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-27
+- 語り: "関ヶ原に遅れた弟と、｜関東を守った兄。｜徳川の跡継ぎは、どう決まったのか。"
+  shots: [TAD, HYS, EDO]
+  tone: 疑問
+  pause: 0.15

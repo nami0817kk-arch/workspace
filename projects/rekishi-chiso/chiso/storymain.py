@@ -249,6 +249,8 @@ def chapter_card(backdrop: Image.Image, label: str, title: str, font_of, serif) 
 
 def blocks(text: str) -> list:
     """語り1行を、横長の画面に一度に出すブロックに（1行 ROW_MAX 字・2行まで。つなげると語りそのまま）。"""
+    # 12-04 利家if：「2、3日」「7、8人」の読点が字幕から消えて「23日」「78人」に見えた → 数字のあいだの読点だけ半角の「､」で残す（句の切れ目にしない）
+    text = re.sub(r"(?<=[0-9０-９])、(?=[0-9０-９])", "､", text)
     return S.blocks_of(text, row_max=ROW_MAX, merge_max=MERGE_MAX, merge_below=MERGE_BELOW)
 
 

@@ -1,0 +1,171 @@
+# 物語完結型ショート 石田三成の家族のその後 s5（2026-12-04）。本編 scripts/mitsunari-kazoku-story.yaml（12/8 19:00 公開、video_id wPRMVO2anYc）から。12/9 19:30 に予約。
+# 形式は ujizane_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 石田三成の家族_facts_20261203.yaml、mkazoku-NN）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/mitsunari_kazoku/main/）の切り出しだけ。新しい絵は作らない。字・家紋は描かない。
+# 切り口：家光の長女・千代姫の母、お振の方をたどると三成に行き着くという系図と、その食い違い（本編 第8章）。既出と重ねない：ほかの4本の切り口は自分の話の流れに要る一言以外は触れない。
+# hook＝将軍の娘に、三成の血は入ったのか（答えはこのショートの中：系図ではそうなるが、辞典と系図で世代が割れ、同じ時代の記録では確かめきれない）
+# tease＝三成の故郷、石田村からは何が出てきたのか（本編 第9章：わざと割られた五輪塔の欠けら）
+# 数え直し：千代姫 1637年生→1639年の婚礼＝数え3歳。
+title: "千代姫｜将軍の娘に三成の血？"
+yt_title: "将軍家光の長女・千代姫の母をたどると、石田三成に行き着く？　お振の方をめぐる系図と記録の食い違い"
+description: |-
+  3代将軍、徳川家光の長女、千代姫。その母、お振の方をたどると、石田三成に行き着く、という系図があります。
+  よく語られる話では、三成の次女は、会津の蒲生家の家臣、岡重政に嫁ぎました。日本人名大辞典は、お振の方を岡重政の娘とし、よく語られる系図では重政の子の娘、三成のひ孫にあたります。明治の研究『稿本石田三成』が挙げる三成の娘の嫁ぎ先に、岡の名はありません。千代姫は1639年、数えの3歳で、のちの尾張徳川家2代、光友に嫁ぎ、そのときの婚礼の道具が国宝「初音の調度」です。
+  本編では、三成の家族のその後を、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#石田三成"
+- "#千代姫"
+- "#徳川家光"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/mitsunari_kazoku
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsunari_kazoku_story_s5
+header:
+  tag: "千代姫（徳川家光の長女）"
+  title: "将軍の娘に、《三成の血》？"
+now:
+- {at: "将軍家光", text: "3代将軍・徳川家光", point: 0}
+- {at: "会津の蒲生家", text: "会津の蒲生家", point: 0}
+- {at: "家光の側室", text: "家光の側室・お振の方", point: 0}
+- {at: "1637年", text: "1637年　千代姫が生まれる", point: 0}
+- {at: "1639年", text: "1639年　尾張徳川家へ", point: 1}
+timeline:
+- {label: "1637"}
+- {label: "1639"}
+cards:
+  - type: table
+    title: "お振の方はだれの子か"
+    from: "日本人名大辞典は"
+    until: "ひ孫にあたる"
+    items:
+      - {at: "岡重政の娘", text: "人名辞典　岡重政の娘"}
+      - {at: "重政の子の娘", text: "系図　重政の子の娘"}
+    text_y: 0.7
+shots:
+  M20_1:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M20.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M20"
+  M19_2:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M19.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M19"
+  M20_3:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M20.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "M20"
+  M25_4:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M25.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M25"
+  M25_5:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M25.jpg"
+    focus: [0.62, 0.5]
+    move: "left"
+    must: "M25"
+  M07_6:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M07.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "M07"
+  M15_7:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M15.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M15"
+  M21_8:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M21.jpg"
+    focus: [0.4, 0.5]
+    move: "left"
+    must: "M21"
+  M21_9:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M21.jpg"
+    focus: [0.42, 0.5]
+    move: "in"
+    must: "M21"
+  M01_10:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M01.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M01"
+lines:
+  # fact: mkazoku-47, mkazoku-51
+- 語り: "将軍家光の長女の母をたどると、石田三成に行き着く、という系図がある。"
+  shot: M20_1
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-44
+- 語り: "よく語られる話では、三成の次女は、会津の蒲生家の家臣、岡重政に嫁いだ。"
+  shot: M19_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-47
+- 語り: "そして、岡の家から、3代将軍、家光の側室、お振の方が出る。"
+  shot: M20_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-47
+- 語り: "ただ、ここが割れる。日本人名大辞典は、お振の方を、岡重政の娘とする。"
+  shot: M25_4
+  tone: 疑問
+  pause: 0.12
+  # fact: mkazoku-47
+- 語り: "よく語られる系図では、重政の子の娘。三成のひ孫にあたる。"
+  shot: M25_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-40, mkazoku-44
+- 語り: "しかも、明治の研究が挙げる三成の娘の嫁ぎ先に、岡の名は無い。"
+  shot: M07_6
+  tone: 重い
+  pause: 0.12
+  # fact: mkazoku-40, mkazoku-44
+- 語り: "この血筋は、当時の記録では、確かめきれていない。"
+  shot: M07_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-51
+- 語り: "お振の方が産んだのが、千代姫。1637年に生まれた、家光の長女だ。"
+  shot: M15_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-51
+- 語り: "1639年、数えの3歳で、のちに尾張徳川家の2代となる、光友に嫁ぐ。"
+  shot: M21_8
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-51
+- 語り: "そのときの婚礼の道具が、国宝の「初音の調度」。いまは、徳川美術館にある。"
+  shot: M21_9
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-52
+- 語り: "では、三成の故郷、石田村からは、何が出てきたのか。"
+  shot: M01_10
+  tone: 疑問
+  pause: 0.12

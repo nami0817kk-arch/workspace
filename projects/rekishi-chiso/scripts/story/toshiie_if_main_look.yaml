@@ -1,0 +1,285 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも前田利家があと10年生きていたら、豊臣家はどうなった？（scripts/toshiie-if-story.yaml）。chiso/storymain.py が読む。
+# 12-04 前半担当が作成（12/9 12:00 公開予定）。approve 後に look だけ直した：引用札（12行）を1行に収まる長さに・3つの箱の見出しを短く。字幕の折れ（34行「山科言経の／日記」・93行「攻め込む／号令」）は台本を変えると承認が外れるので残した。hideyasu_if_main_look.yaml を写した下書き。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい Gemini の絵は S01〜S16 と T01（サムネ用）。後半の担当が作る。置き場：out/story/toshiie-if/main/ に S01.png のように置く。
+#   S01=利家（想像図）。晩年の老いた武将が、白い寝衣で脇息にもたれ、障子越しの庭を見る横顔（やつれた顔、白髪まじり）
+#   S02=大坂城の本丸の広い座敷。上段の間と灯、無人（人物なし）
+#   S03=夕暮れの伏見。宇治川と舟、遠くの城（人物は小さな遠景）
+#   S04=夜の屋敷の長い廊下と障子、灯（人物なし）
+#   S05=灯のもとの文机に広げた書状と筆・硯（読めない筆の跡）
+#   S06=病床の間。几帳と薬の器、差し込む朝の光（人物なし）
+#   S07=長持をかついだ小さな行列が、山あいの街道を北へ進む遠景
+#   S08=金沢の丘の松林と、土を盛った塚（人物なし）
+#   S09=夜の町を、松明を掲げた武者の一団が走る遠景（顔は見えない）
+#   S10=夜道を急ぐ女乗物（輿）と、供の小さな影の遠景
+#   S11=大坂城の堀端に並ぶ大軍の旗の列（昼）、遠景
+#   S12=加賀の城下。堀と石垣と町屋、遠くの山（人物なし。12-04 後半：桜と残雪の春の絵だったので、季節の分からない絵に差し替え）
+#   S13=松並木の街道を江戸へ向かう、女性の乗物の行列（遠景）
+#   S14=雨の中、火縄銃を抱えて退く足軽たちの後ろ姿（遠景）
+#   S15=夜空を焦がして燃える城の遠景（人物なし）
+#   S16=終了画面用。夕暮れの金沢の町と空（右半分を空けた構図）
+#   足りない所は秀康・秀長の回などの人物なし風景を out/story/toshiie-if/main/ に写して使ってよい（out/ は git に入らない）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（利家 S01）だけ。切腹・戦死・処刑の場面そのものは描かない。文字・紋の入った絵にしない。
+#   shots の ai:S.. は後半の担当が絵を見て並べ替えてよい（行と合わない所は直す）。frame:/part: は実在の絵。
+#   12-04 後半担当：全コマ目視で字幕と絵のずれを直した（14・39・41・47・49・55・73・83・106・107・109・116・125〜129・133・134）。S15（燃える城）は白い天守の城に見えたので使わない（富山城の焼失は絵図に）。S16 は右の空を広く見せるため lock を 1.3 倍に。
+script: scripts/toshiie-if-story.yaml
+out: toshiie_if_story_main
+art_dir: out/story/toshiie-if/ph
+main_art_dir: out/story/toshiie-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 利家が生きていたら、豊臣家は？, now: 慶長4年, dates: {}}
+  1: {label: 第1章 秀吉は、利家に何を託したのか, now: 慶長3年8月, dates: {19: 慶長4年正月, 21: 慶長4年}}
+  2: {label: 第2章 家康と利家、最後の2か月, now: 慶長4年正月, dates: {25: 慶長4年2月, 31: 慶長4年3月}}
+  3: {label: 第3章 利家の遺言と、最期の日, now: 慶長4年3月, dates: {57: 慶長4年閏3月, 59: 慶長4年閏3月3日}}
+  4: {label: 第4章 分岐1・利家の死の直後, now: 慶長4年閏3月, dates: {74: 慶長4年閏3月13日, 76: 慶長4年閏3月21日, 79: 慶長4年3月, 81: 慶長4年閏3月}}
+  5: {label: 第5章 分岐2・前田家の危機と、母の江戸行き, now: 慶長4年9月, dates: {98: 慶長5年5月ごろ, 101: 慶長4年9月}}
+  6: {label: 第6章 分岐3・関ヶ原と、利家72歳の年, now: 慶長5年8月, dates: {110: 慶長5年9月, 113: 慶長6年, 114: 慶長8年, 115: 慶長10年, 116: 慶長14年, 120: 慶長5年}}
+  7: {label: 第7章 豊臣家と前田家のその後, now: 慶長19年5月, dates: {128: 慶長19年, 129: 慶長20年, 130: 慶長20年5月8日, 132: 江戸時代, 133: 明治6年}}
+  8: {label: まとめ もしも利家があと10年生きていたら, now: null, dates: {}}
+
+references:
+  - "大西泰正「前田利長論」（研究紀要 金沢城研究16・2018）・「初期金沢城の諸問題」（同19・2021）・「国祖遺言」翻刻（同21・2023）・木越隆三（同16）・石川県金沢城調査研究所"
+  - "谷徹也「秀吉死後の政局と「五奉行」」（立命館文学696）・堀越祐一（國學院大學 校史・学術資産研究8・12）・跡部信・水野伍貴・白峰旬・岩沢愿彦（世界大百科事典）"
+  - "『加賀藩史料』第1編（国祖遺言・高徳公遺誡・陳善録・備忘録・三壺記・越登賀三州志・御湯殿上日記・家康書状ほか）・『史料綜覧』巻13・『利家夜話』『三壺聞書』『東照宮御実紀』（Wikisource の翻刻）・『慶長年中卜斎記』"
+  - "見瀬和雄（小松市史講座の資料 2014・2020）・高岡市立博物館蔵資料の解説（文化遺産オンライン）・石川県の文化財の解説・濱田浩一郎さんの記事"
+  - "日本大百科全書・世界大百科事典・日本人名大辞典・山川日本史小辞典・ブリタニカ（コトバンク）"
+no_tag_from: 135
+
+ai:
+  S01: {scene: 利家（想像図）。晩年の老いた武将が脇息にもたれ、庭を見る横顔, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 大坂城の本丸の広い座敷。上段の間と灯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 夕暮れの伏見。宇治川と舟、遠くの城, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 夜の屋敷の長い廊下と障子、灯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 灯のもとの文机に広げた書状と筆・硯（読めない筆の跡）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 病床の間。几帳と薬の器、朝の光（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S07: {scene: 長持をかついだ小さな行列が山あいの街道を北へ, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 金沢の丘の松林と土を盛った塚（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 夜の町を松明を掲げて走る武者の一団（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 夜道を急ぐ女乗物と供の影（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 大坂城の堀端に並ぶ大軍の旗の列（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 加賀の城下。堀と石垣と町屋（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S13: {scene: 松並木の街道を江戸へ向かう女性の乗物の行列（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 雨の中、火縄銃を抱えて退く足軽の後ろ姿（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: 夜空を焦がして燃える城の遠景（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S16: {scene: 終了画面用。夕暮れの金沢の町と空（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.3, 0.615, 0.5]}
+
+credits:
+  paintings/toshiie_portrait_toshiie_1.jpg: 《前田利家像》江戸時代
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+  paintings/yodo_hideyori_portrait.jpg: 《豊臣秀頼像》（養源院蔵）
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ
+  paintings/toshiie_portrait_matsu_hoshunin_1892.jpg: 《芳春院（まつ）像》1892年の模写
+  paintings/toshiie_portrait_toshinaga_png.jpg: 《前田利長像》
+  paintings/toshiie_portrait_toshitsune.jpg: 《前田利常像》
+  paintings/ieyasu_ishida_mitsunari_portrait.jpg: 《石田三成像》18〜19世紀ごろ
+  paintings/hidenaga_mori_terumoto.jpg: 《毛利輝元像》江戸時代初め
+  paintings/toshiie_osaka_zu_crop.jpg: 《豊臣期大坂図屏風》の部分、1607〜1615年ごろ（エッゲンベルク城蔵）
+  paintings/sekigahara_osaka_castle_trim.jpg: 《大坂夏の陣図屏風》大坂城天守の部分（17世紀前半）
+  paintings/hideyoshi_jurakudai_screen_mitsui.jpg: 《聚楽第図屏風》桃山時代（三井記念美術館蔵）
+  paintings/mitsunari_sawayama_castle_zu.jpg: 《佐和山城絵図》（江戸時代）
+  paintings/toshiie_hiroshige_kaga_kanazawa.jpg: 歌川広重《六十余州名所図会 加賀 金沢八勝之内 蓮湖の漁火》1853年
+  paintings/ieyasu_sekigahara_zubyobu.jpg: 《関ヶ原合戦図屏風》江戸時代
+  paintings/toshiie_toyama_castle_ndl226_trim.jpg: 『日本古城絵図』越中富山城図の部分（江戸時代、国立国会図書館蔵）
+  paintings/ieyasu_osaka_summer_screen_kuroda.jpg: 《大坂夏の陣図屏風》右隻（黒田屏風、大阪城天守閣蔵、17世紀）
+  paintings/toshiie_photo_kanazawa_castle_14.jpg: 金沢城の石川門（現在の写真、撮影 Balon Greyjoy、CC0）
+
+shots:
+  # 序章（0〜10）
+  - 0 ai:S01 wide
+  - 1 ai:S05 wide
+  - 2 ai:S09 wide
+  - 3 ai:S05 left
+  - 4 part:paintings/toshiie_osaka_zu_crop.jpg
+  - 5 frame:paintings/toshiie_portrait_toshiie_1.jpg
+  - 6 frame:paintings/yodo_hideyori_portrait.jpg
+  - 7 ai:S06 wide
+  - 8 ai:S02 wide
+  - 9 ai:S03 wide
+  - 10 ai:S02 left
+  # 第1章（11〜23）
+  - 11 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 12 ai:S05 right
+  - 13 ai:S01 left
+  - 14 ai:S06 left
+  - 15 ai:S05 wide
+  - 16 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 17 ai:S02 right
+  - 18 ai:S05 left
+  - 19 ai:S03 left
+  - 20 ai:S05 right
+  - 21 frame:paintings/hidenaga_mori_terumoto.jpg
+  - 22 ai:S02 wide
+  - 23 ai:S04 wide
+  # 第2章（24〜40）
+  - 24 part:paintings/hideyoshi_jurakudai_screen_mitsui.jpg
+  - 25 ai:S05 wide
+  - 26 ai:S03 wide
+  - 27 ai:S04 left
+  - 28 ai:S05 left
+  - 29 ai:S03 right
+  - 30 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 31 part:paintings/toshiie_osaka_zu_crop.jpg
+  - 32 ai:S04 right
+  - 33 ai:S03 left
+  - 34 ai:S02 wide
+  - 35 ai:S01 wide
+  - 36 ai:S04 wide
+  - 37 ai:S06 left
+  - 38 ai:S05 right
+  - 39 frame:paintings/toshiie_portrait_toshiie_1.jpg
+  - 40 ai:S06 wide
+  # 第3章（41〜63）
+  - 41 ai:S01 left
+  - 42 ai:S12 wide
+  - 43 ai:S05 left
+  - 44 frame:paintings/toshiie_portrait_matsu_hoshunin_1892.jpg
+  - 45 ai:S07 wide
+  - 46 ai:S11 wide
+  - 47 ai:S05 right
+  - 48 ai:S04 left
+  - 49 ai:S01 right
+  - 50 ai:S05 wide
+  - 51 ai:S05 wide
+  - 52 ai:S05 wide
+  - 53 ai:S05 left
+  - 54 ai:S04 right
+  - 55 ai:S05 right
+  - 56 ai:S02 right
+  - 57 ai:S06 wide
+  - 58 ai:S01 left
+  - 59 ai:S06 right
+  - 60 ai:S02 wide
+  - 61 ai:S07 left
+  - 62 ai:S08 wide
+  - 63 ai:S04 wide
+  # 第4章 分岐1（64〜85）
+  - 64 ai:S09 wide
+  - 65 ai:S03 wide
+  - 66 ai:S09 right
+  - 67 frame:paintings/ieyasu_ishida_mitsunari_portrait.jpg
+  - 68 ai:S10 wide
+  - 69 ai:S10 wide
+  - 70 ai:S10 wide
+  - 71 part:paintings/mitsunari_sawayama_castle_zu.jpg
+  - 72 ai:S04 left
+  - 73 ai:S09 right
+  - 74 ai:S03 right
+  - 75 ai:S05 wide
+  - 76 frame:paintings/hidenaga_mori_terumoto.jpg
+  - 77 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 78 frame:paintings/toshiie_portrait_toshinaga_png.jpg
+  - 79 ai:S05 left
+  - 80 ai:S02 left
+  - 81 ai:S01 wide
+  - 82 ai:S02 wide
+  - 83 frame:paintings/ieyasu_ishida_mitsunari_portrait.jpg
+  - 84 ai:S02 right
+  - 85 ai:S12 wide
+  # 第5章 分岐2（86〜106）
+  - 86 ai:S12 left
+  - 87 ai:S05 right
+  - 88 ai:S05 wide
+  - 89 ai:S11 left
+  - 90 part:paintings/sekigahara_osaka_castle_trim.jpg
+  - 91 ai:S11 wide
+  - 92 ai:S12 right
+  - 93 ai:S04 wide
+  - 94 ai:S11 right
+  - 95 ai:S05 left
+  - 96 ai:S04 left
+  - 97 ai:S12 wide
+  - 98 ai:S13 wide
+  - 99 ai:S13 left
+  - 100 frame:paintings/toshiie_portrait_matsu_hoshunin_1892.jpg
+  - 101 ai:S01 wide
+  - 102 ai:S02 wide
+  - 103 part:paintings/toshiie_hiroshige_kaga_kanazawa.jpg
+  - 104 ai:S13 right
+  - 105 ai:S02 left
+  - 106 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  # 第6章 分岐3（107〜124）
+  - 107 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  - 108 ai:S14 wide
+  - 109 ai:S09 wide
+  - 110 part:paintings/ieyasu_sekigahara_zubyobu.jpg
+  - 111 ai:S12 wide
+  - 112 ai:S12 left
+  - 113 ai:S05 left
+  - 114 ai:S02 left
+  - 115 ai:S04 right
+  - 116 part:paintings/toshiie_toyama_castle_ndl226_trim.jpg
+  - 117 ai:S01 left
+  - 118 ai:S05 wide
+  - 119 ai:S04 wide
+  - 120 ai:S01 wide
+  - 121 ai:S11 wide
+  - 122 ai:S06 wide
+  - 123 ai:S02 wide
+  - 124 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+  # 第7章 その後（125〜135）
+  - 125 ai:S06 right
+  - 126 frame:paintings/toshiie_portrait_matsu_hoshunin_1892.jpg
+  - 127 ai:S13 wide
+  - 128 ai:S11 wide
+  - 129 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+  - 130 frame:paintings/yodo_hideyori_portrait.jpg
+  - 131 ai:S12 left
+  - 132 ai:S08 wide
+  - 133 ai:S12 right
+  - 134 part:paintings/toshiie_photo_kanazawa_castle_14.jpg
+  - 135 ai:S04 wide
+  # まとめ（136〜142）
+  - 136 ai:S09 wide
+  - 137 frame:paintings/toshiie_portrait_toshiie_1.jpg
+  - 138 ai:S02 wide
+  - 139 ai:S01 wide
+  - 140 ai:S08 wide
+  - 141 ai:S05 wide
+  - 142 ai:S12 wide
+  - end ai:S16 left
+
+figures:
+  # 関係図：111〜115 利家の子たちのその後。語る順に 利家 → 利政 → 利長 → 利常 → 珠姫
+  - {from: 111, to: 115, spec: {type: people, title: 利家の子たちのその後,
+      nodes: [[前田利家, 慶長4年に死去], [前田利政, 領地を失う], [前田利長, 3か国の大名], [前田利常, 慶長10年に継ぐ], [珠姫, 秀忠の娘]],
+      edges: [[前田利家, 前田利政, 子], [前田利家, 前田利長, 子], [前田利家, 前田利常, 子], [前田利常, 珠姫, 縁組]]}}
+
+focus: {}
+
+fx:
+  S04: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S05: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S09: {fire: {region: [0.2, 0.3, 0.8, 0.7]}}
+  S14: {mist: {region: [0, 0.2, 1, 0.8], alpha: 0.10, speed: 5}}
+  S15: {fire: {region: [0.25, 0.25, 0.8, 0.6]}, smoke: {region: [0.3, 0.1, 0.9, 0.4]}}
+
+paint_fx: {}
+
+parts:
+  - {type: quote, from: 1, to: 1, label: 史料, text: わしが死ねば、必ず裏切るだろう, source: 利家の遺言状（慶長4年3月21日付の写し、『加賀藩史料』所収）}
+  - {type: quote, from: 3, to: 3, label: 要点, text: 偽文書である可能性が高い, source: 大西泰正「初期金沢城の諸問題」（2021）}
+  - {type: names, from: 7, to: 9, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[前田利家, 秀頼の守り役, paintings/toshiie_portrait_toshiie_1.jpg, [0.5, 0.3]],
+             [徳川家康, もう一人の大老, paintings/ieyasu_portrait_toshodaigongen.jpg, [0.5, 0.3]],
+             [豊臣秀頼, 秀吉の遺児, paintings/yodo_hideyori_portrait.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 12, to: 12, label: 史料, text: 御年もよられ、御煩気にも候間, source: 豊臣秀吉遺言覚書（大西泰正 2018 の引用）}
+  - {type: versus3, from: 32, to: 34, items: [[利家夜話, 3月8日], [家臣の覚え書き, 3月9日], [当代記・史料綜覧, 3月11日]], every: 3.0}
+  - {type: quote, from: 38, to: 38, label: 史料, text: 二三日は御気相如何、無御心許存候, source: 家康の書状 3月19日付（『加賀藩史料』所収）}
+  - {type: quote, from: 47, to: 47, label: 史料, text: 三年加州へ下申義無用に候, source: 利家の遺言状（慶長4年3月21日付の写し）}
+  - {type: quote, from: 72, to: 72, label: 史料, text: 前代未聞の振舞也, source: 『備忘録』閏3月4日条（『加賀藩史料』所収）}
+  - {type: quote, from: 93, to: 93, label: 史料, text: 北国陣と下々雑説申候, source: 板坂卜斎『慶長年中卜斎記』（大西泰正 2021 の引用）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 1, note: 序章 引用札 遺言状}
+  - {line: 3, note: 序章 引用札 偽文書}
+  - {line: 8, note: 序章 覚えてほしい名前}
+  - {line: 34, note: くい違い 見舞いの日（3つの箱）}
+  - {line: 52, note: 図 遺言を書いた手は記録で違う}
+  - {line: 70, note: 図 三成の逃げた先は本で違う}
+  - {line: 84, note: もしもの表 分岐1}
+  - {line: 105, note: もしもの表 分岐2}
+  - {line: 115, note: 系図 利家の子たちのその後}
+  - {line: 123, note: もしもの表 分岐3}
+  - {end: true, note: 終了画面の空き}
