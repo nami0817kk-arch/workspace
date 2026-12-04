@@ -43,6 +43,7 @@ class _MatchSheetState extends State<_MatchSheet> {
           const SizedBox(height: 4),
           Text(tr('申し込むと1〜2週で返事が来る。格上やランキング上位ほど断られやすい', 'Replies take 1–2 weeks. Higher-ranked camps turn you down more often'), style: ts(11, c: C.faint, h: 1.45)),
           const SizedBox(height: 10),
+          if (opts.isNotEmpty) ...[ // 王者は候補が無いので、時期も出さない
           Text(tr('試合の時期', 'When'), style: ts(12, w: FontWeight.w700, c: C.sub)),
           const SizedBox(height: 4),
           Wrap(spacing: 6, runSpacing: 4, children: [
@@ -59,6 +60,7 @@ class _MatchSheetState extends State<_MatchSheet> {
                 ),
               ),
           ]),
+          ],
           const SizedBox(height: 8),
           if (opts.isEmpty)
             Padding(
