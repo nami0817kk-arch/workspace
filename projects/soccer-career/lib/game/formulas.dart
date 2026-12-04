@@ -580,15 +580,15 @@ class Formulas {
   static const int declineAge = 31;
 
   /// **衰え始めた年の、1試合あたりの衰えの確率**（2026-11-15）。
-  static const double declineChanceBase = 0.25;
+  static const double declineChanceBase = 0.45;
 
   /// 衰え始めてから1年ごとに上がる確率。歳とともに落ちる速さが上がる。
   /// 以前は一定の 0.25 で、31歳から35歳でも総合力が 0.6 しか下がらず、
   /// 「何を守るか」を練習で選んでも守るものが無かった。
-  static const double declinePerYear = 0.06;
+  static const double declinePerYear = 0.11;
 
   /// 衰えの確率の上限。
-  static const double declineChanceMax = 0.6;
+  static const double declineChanceMax = 1.0;
 
   /// その年の衰えの確率。
   static double declineChanceFor(int yearsPast) =>
