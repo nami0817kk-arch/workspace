@@ -352,7 +352,8 @@ class _NextWeekBar extends StatelessWidget {
               await openBout(context, ctl, due.first);
               return;
             }
-            ctl.nextWeek(); // 週のまとめはホームの上の帯に出す（止めずに続けて進める）
+            // 週のまとめはホームの上の帯に出す（止めずに続けて進める）。全画面広告の番ならその前に出す（13週に1度）
+            await ctl.advanceWeek();
           },
           icon: Icon(due ? Icons.sports_mma : Icons.skip_next, color: Colors.white),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 52), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),

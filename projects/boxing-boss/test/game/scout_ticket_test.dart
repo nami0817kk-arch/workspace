@@ -41,6 +41,10 @@ class FakeStore implements PurchaseService {
   }
 
   @override
+  Future<PurchaseOutcome> restore() async => PurchaseOutcome.unavailable;
+  @override
+  Future<bool?> hasEntitlement() async => null;
+  @override
   void dispose() {}
 }
 

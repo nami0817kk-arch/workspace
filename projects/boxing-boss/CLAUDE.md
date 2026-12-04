@@ -28,7 +28,7 @@ Flutter の iOS アプリ（縦画面・日本語と英語・無料＋広告＋�
 - ランキングは `lib/game/world.dart`：自分の選手がいる階級だけ、日本10・東洋太平洋15・世界15と王者を種から作る。名前のある選手（Npc）は能力を保存せず、種と強さから毎回作る
 - 釣り合いは `test/game/career_test.dart` の自動プレイ（5年×8つ：日本王座7つ・資金切れ0）。同じ力どうしの試合は自分の側がわずかに有利（相手の弱みがあるため）
 - 画面：ホーム・選手・試合（`fights_screen.dart`／見る試合は `bout_screen.dart`）・ジム（`gym_screen.dart`）・記録（`records_screen.dart`）
-- iPhone：バンドルID `com.namiki.boxingBoss`、iPhone だけ・縦だけ、表示名「ボクシング会長」、アイコンは Gemini（元絵は game-assets/boxing/icon）。TestFlight は `boxing-boss-ios-release.yml`（広告・課金なし）。Secret `BOXING_BOSS_IOS_PROVISIONING_PROFILE_BASE64` が要る
+- iPhone：バンドルID `com.namiki.boxingBoss`、iPhone だけ・縦だけ、表示名「ボクシング会長」、アイコンは Gemini（元絵は game-assets/boxing/icon）。TestFlight は `boxing-boss-ios-release.yml`（広告と課金は下の「広告と課金」）。Secret `BOXING_BOSS_IOS_PROVISIONING_PROFILE_BASE64` が要る
 
 ## 2026-11-29 に会話で決めたコンセプト（7段で作る）
 
@@ -52,7 +52,7 @@ Flutter の iOS アプリ（縦画面・日本語と英語・無料＋広告＋�
 - カレンダー（`lib/ui/calendar_screen.dart`、ホームの「次の予定」）。試合の日は週の土曜
 - 減量の予定（`cutSchedule`・`cutPace`）：早め＝8週前から均等、普通＝5週前から7割＋試合の週3割、水抜き＝3週前から4割＋直前6割。1週1kg超・直前3kg超は「無理がある」
 - 技は35（`Tech`・効き目の種類 `TK`）。実在の技と戦法だけ（ガゼルパンチ・デンプシーロール・スマッシュは実在由来なので可。漫画の作者が作った技名は使わない）。1人3〜5つまで（`techCap`）。派手な技（★）は時々大きく決まり、外すと打ち返されやすい。保存は名前で持つ
-- 課金は「広告を消す」370円（未実装）と**スカウトチケット**（2026-12-02 決定・0.39.0 で実装）。選手の枠の課金はやめた。女子は入れない。難しさの選択は作らない
+- 課金は「広告を消す」370円（非消耗型 `boxing_boss_remove_ads`、2026-12-04 実装。下の「広告と課金」）と**スカウトチケット**（2026-12-02 決定・0.39.0 で実装）。選手の枠の課金はやめた。女子は入れない。難しさの選択は作らない
 - **スカウトチケット**（`lib/store/`・`lib/ui/ticket_ui.dart`・`ScoutWork.mentorReferral`）：消耗型 `boxing_boss_scout_ticket_1/3/10`（300円・800円・2,400円）。
   1枚で「名伯楽の紹介」（`Place.mentor`、保存の番号なので最後）に1回。**必ず★5が1人・必ず入門**（取り合いなし・期限なし・週の回数を使わない・契約金30万円はゲーム内のお金）。
   運で中身が変わる有料の品（ガチャ）にしない。回数の上限なし（練習生の枠の空きだけ）。課金でしか手に入らない。
@@ -375,3 +375,12 @@ flutter build web --release   # 画面の確認は build/web を http.server で
 
 - 選手一覧の絞り込み（ユーザー「ソートだけでなく絞り込みしたい」）：並べ替えの下に「すべて／試合なし（ライセンスあり・次の試合なし）／試合あり／怪我・疲れ（疲れ70以上）／ランカー・王者／ライセンスなし」と階級のプルダウン（自分の選手がいる階級だけ）。並べ替えと重ねて使える。選んだものは static でタブを移っても残り、アプリを閉じると戻る。帯は「表示 N人／全M人」
 - スカウトの★4・★5を下げた（ユーザー「★5・★4の確率下げる」）。中身は上の「スカウト」の starRates の行
+
+## 広告と課金（2026-12-04・ユーザー承認）
+
+- 全画面広告（インタースティシャル）だけ。動画広告（リワード）とバナーは置かない。部品は `lib/store/ad_service.dart`（basketball-career の写しからリワードを削った。55分の期限・失敗後の読み直し・閉じるまで待つ）。広告の中身は全年齢 G。ユニットIDの既定はテスト用、本物は `--dart-define=ADMOB_INTERSTITIAL_IOS`（`AdMobAdService.isUsingTestUnitId`）
+- 出す決まりは `lib/store/monetization.dart` の `Monetization`：「次の週へ」を押したとき（`GameController.advanceWeek` → `beforeNextWeek`、ホームの `_NextWeekBar`）、ゲーム内13週に1回・前に出してから実時間3分あける・始めて最初の52週は出さない・その週に自分の選手の試合があった（`foughtThisWeek`＝その週の戦績か、今週の試合が残っている）なら出さずに次の「次の週へ」へ回す。出せなければ記録を戻して週は進める。最後に出した週・時刻は端末（`adLastWeek`・`adLastAt`）。起動時は SDK の準備だけで読み込まず、番の2週前から読む
+- 広告を消す（370円・非消耗型 `Product.removeAds`）：全画面広告が出ないだけ。**スカウトチケットの効き目は何も変わらない**。勧める案内・ポップアップは出さない。買うのはジムの設定（歯車）の「広告を消す（￥370）」から。設定に「購入を復元」とプライバシーポリシー・利用規約・サポート（不適切な広告の報告）のリンク（https://boxing-boss.pages.dev/privacy.html ・terms.html ・support.html、`lib/ui/store_ui.dart`）
+- ストアの通知を聞くのは `StorePurchaseService` の1か所だけ（チケットと共通）。届いたものは `Tickets._grant` で受け、広告を消すだけ `Tickets.onRemoveAds` → `Monetization` へ回す（渡し先が無ければ完了通知を返さない）。起動時は購入記録の照合（`hasEntitlement`、StoreKit 2 の取引）で、入れ直した人は自動で広告なしに、閉じている間の返金は広告を戻す。返金の通知でも、ほかに有効な取引があれば戻さない
+- iOS：Info.plist に `GADApplicationIdentifier`（既定はテスト用 `ca-app-pub-3940256099942544~1458002511`。リリースの CI が `plutil -replace GADApplicationIdentifier` で本物に置き換える前提＝basketball-career と同じ形）と SKAdNetworkItems（basketball-career と同じ50件）。ATT は出さない（NSUserTrackingUsageDescription は入れない）
+- テストは `test/monetization_test.dart`（偽の広告・偽のストアは結果が後から来る形）

@@ -23,6 +23,7 @@ import '../game/visits.dart';
 import '../game/review.dart';
 import '../game/naming.dart';
 import 'sound.dart';
+import '../store/monetization.dart';
 import '../store/tickets.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -112,6 +113,23 @@ class GameController extends ChangeNotifier {
     final r = game.nextWeek();
     _changed();
     return r;
+  }
+
+  /// 全画面広告と「広告を消す」（main で本物につなぐ。テストでは無し＝広告は出ない）
+  Monetization? monetization;
+
+  /// その週に自分の選手の試合があったか（結果を見たすぐ後に広告を挟まない）
+  bool get foughtThisWeek => game.history.any((r) => r.week == game.week) || game.fixtures.any((o) => o.week <= game.week);
+
+  /// 「次の週へ」：番なら全画面広告を出して閉じるのを待ってから、週を進める。出せなくても週は進む
+  Future<WeekReport> advanceWeek() async {
+    final m = monetization;
+    if (m != null) {
+      try {
+        await m.beforeNextWeek(game.week, foughtThisWeek: foughtThisWeek);
+      } catch (_) {}
+    }
+    return nextWeek();
   }
 
   void acceptProspect(Prospect p) {

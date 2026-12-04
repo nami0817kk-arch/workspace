@@ -12,6 +12,7 @@ import '../game/gymplus.dart';
 import '../game/gymbook.dart';
 import '../game/rivalgyms.dart';
 import 'legacy_ui.dart';
+import 'store_ui.dart';
 import 'booking_ui.dart';
 import '../game/coaching.dart';
 import '../game/stats.dart';
@@ -148,7 +149,7 @@ class GymScreen extends StatelessWidget {
     );
   }
 
-  /// 設定（言語・会長を退く・やり直す）
+  /// 設定（音・言語・広告を消す・購入を復元・案内・会長を退く・やり直す）
   void _settings(BuildContext context) {
     final g = ctl.game;
     showSheet<void>(
@@ -170,6 +171,8 @@ class GymScreen extends StatelessWidget {
         trailing: Text(Lang.ja ? '日本語' : 'English', style: ts(14, w: FontWeight.w700, c: C.sub)),
         onTap: ctl.toggleLang,
       ),
+      if (ctl.monetization != null) AdFreeSection(m: ctl.monetization!),
+      const InfoLinks(),
       if (g.legacy.bossAge >= 60)
         ListTile(
           title: Text(tr('会長を退く（後継ぎに任せる）', 'Step down (hand over to a successor)'), style: ts(14)),

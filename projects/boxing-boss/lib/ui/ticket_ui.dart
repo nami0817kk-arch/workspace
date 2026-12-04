@@ -125,7 +125,7 @@ class _TicketShopState extends State<TicketShop> {
                 Text(tr('1枚で「名伯楽の紹介」に1回。必ず★5の子が1人来て、必ず入門する。いま${t.count}枚', 'One ticket = one master trainer\'s referral. Always a 5★ kid who always signs. You have ${t.count}'),
                     style: ts(12, c: C.sub, h: 1.45)),
                 const SizedBox(height: 10),
-                for (final p in Product.values)
+                for (final p in Product.ticketPacks)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(children: [
