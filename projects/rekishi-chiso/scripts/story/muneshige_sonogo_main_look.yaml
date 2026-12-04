@@ -1,0 +1,287 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：立花宗茂のその後（scripts/muneshige-sonogo-story.yaml）。chiso/storymain.py が読む。
+# 12-04 作成（12/9 19:00 公開予定）。mitsunari_kazoku_main_look.yaml の形を写した。絵は後半担当が Gemini で作った（T01〜T24・REND、1376x768）。全コマ点検で 73・74・81・152 の絵と第10章の2月の札を直した。台本には手を入れない（承認のあと）。
+#
+# ■ 新しく要る絵の一覧（後半担当が Gemini で作る。out/story/muneshige/main/T01.png〜T24.png と REND.png。16:9・1本25枚まで）
+#   絵の方針：AI 絵（Gemini）。討死・自害・切腹・処刑の場面は描かない。家紋・字・署名・旗の紋は描かせない。
+#   宗茂・誾千代・清正・将軍などの人物は顔を出さず後ろ姿か遠景（肖像と称する絵は出さない）。実在の建物（御花・寺・墓）は「を思わせる」想像の絵でよい。
+#   T01 筑後の平野の水郷と城（堀と石垣、遠景。柳川を思わせる）          … 序章・第1章・まとめ
+#   T02 城門が静かに開かれ、家臣たちが並ぶ（開城、後ろ姿）               … 冒頭・第1章
+#   T03 平野で向かい合う2つの軍勢（旗に紋・字なし）、曇り、遠景          … 第1章 八院
+#   T04 行灯のそばで書状を書く武将の手元（字は描かない）                 … 第1章・第7章 手紙（fx: lamp）
+#   T05 海沿いの峠道を南へ進む軍勢（遠景）                              … 冒頭・第1章 薩摩へ
+#   T06 城を出る一行を道端で見送る百姓たち（後ろ姿）                     … 第2章
+#   T07 肥後の川沿いの小さな町と川港（高瀬を思わせる）、遠景              … 第2章
+#   T08 座敷で向き合う2人の武将の後ろ姿（顔なし）                        … 冒頭・第2章 清正の申し出
+#   T09 有明海の干潟と漁村、夕方（腹赤村・長洲を思わせる）               … 第2章・第8章
+#   T10 小さな屋敷の縁側に座る打掛の女性の後ろ姿                         … 第2章・第8章 誾千代
+#   T11 京の町の路地と町家、朝もや                                      … 第3章
+#   T12 街道を江戸へ向かう少人数の一行（後ろ姿）                         … 第3章・第4章
+#   T13 江戸の屋敷の書院で話し合う年配の武士たち（後ろ姿）               … 第4章 正信・利勝・忠勝
+#   T14 城の大広間で平伏する武士の後ろ姿（御目見え）                     … 冒頭・第4章・第5章
+#   T15 陸奥の山あいの町と丘の上の館（棚倉・赤館を思わせる）、曇り        … 第5章
+#   T16 木立の中の小さな神社の社殿と鳥居（字なし）                       … 第5章 宇迦神社
+#   T17 陣の幕と兵、遠くに大きな城（大坂の陣、旗の紋・字なし）            … 第6章
+#   T18 柳川の堀割と石垣、小舟（朝）                                    … 第7章・第8章・まとめ
+#   T19 寺の本堂と石畳（柳川の寺を思わせる）                             … 第8章
+#   T20 大名屋敷の座敷の茶の席、上座の人物と武士たちの後ろ姿              … 第9章・第10章
+#   T21 海辺の丘の城跡を囲む陣、夜のかがり火（原城を思わせる、遠景）      … 第10章（fx: fire）
+#   T22 頭巾をかぶり杖をつく老いた武士の後ろ姿（屋敷の廊下）              … 第10章・第11章
+#   T23 江戸の寺の墓所、古い石塔（朝）                                  … 第11章
+#   T24 堀に面した大きな屋敷と庭の池と松（御花を思わせる）                … 第11章・まとめ
+#   REND 終了画面。柳川の堀割の夕景（右半分に余白）
+#
+# 図：台本の stats 3つ（島津へ行ったか・棚倉の年・隠居の年）＋ この look で地図4つ（薩摩へ・高瀬と腹赤・京から江戸・江戸から棚倉）。
+# 部品：要点・史料の札と、20年をつなぐ versus3。
+script: scripts/muneshige-sonogo-story.yaml
+out: muneshige_sonogo_story_main
+art_dir: out/story/muneshige/main
+main_art_dir: out/story/muneshige/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 宗茂はどこまで戻った？, now: null, dates: {5: 1600年}}
+  1: {label: 第1章 降伏のあと宗茂は何をした？, now: 1600年10月, dates: {19: 1600年11月}}
+  2: {label: 第2章 なぜ清正の誘いを断った？, now: null, dates: {30: 1600年12月, 34: null}}
+  3: {label: 第3章 京で宗茂はどう暮らした？, now: 1602年, dates: {41: null, 47: 1602年10月, 49: null}}
+  4: {label: 第4章 誰が宗茂を徳川に結んだ？, now: null, dates: {}}
+  5: {label: 第5章 1万石はいつ与えられた？, now: null, dates: {64: 1603年10月, 65: 1606年, 66: null, 71: 1610年7月, 72: null, 73: 1611年, 74: 1612年7月, 76: null}}
+  6: {label: 第6章 大坂の陣で宗茂はどこに？, now: 1614年, dates: {81: 1615年, 83: null}}
+  7: {label: 第7章 なぜ柳川は空いた？, now: 1620年8月, dates: {88: 1620年11月, 91: null, 94: 1621年2月, 97: null}}
+  8: {label: 第8章 柳川で宗茂は誰を弔った？, now: 1621年, dates: {101: 元和8年12月, 102: 1634年, 105: null}}
+  9: {label: 第9章 将軍のそばで何をしていた？, now: null, dates: {108: 1628年, 112: 1631年, 113: 1632年10月, 114: 1634年, 115: 1636年, 116: null}}
+  10: {label: 第10章 老いた宗茂はなぜ島原へ？, now: 1637年, dates: {121: null, 124: 1638年1月, 128: 1638年2月, 132: 1638年5月, 135: 1638年9月, 137: 1638年10月, 138: 1639年, 139: null}}
+  11: {label: 第11章 宗茂の最期と立花家のその後, now: 1643年1月, dates: {142: null, 147: 1643年, 148: 2026年3月, 149: 1871年, 150: 1910年, 151: 1950年, 152: null, 153: 2011年, 154: null}}
+  12: {label: まとめ 宗茂はどこまで戻った？, now: null, dates: {}}
+no_tag_from: 161
+
+references:
+  - "『立花遺香』（国史研究会 1916 翻刻。国立国会図書館デジタルコレクション・ウィキソース）・新井白石『藩翰譜』・『寛政重修諸家譜』・『徳川実紀』・『本光国師日記』・『名将言行録』・『史料綜覧』（いずれも国立国会図書館デジタルコレクション）"
+  - "岡茂政編「柳河藩史年表」（『福岡県史資料』第1輯、1935）・林千寿 博士論文（熊本大学）・荒木隆（福島県立博物館紀要 第32号、2018）・熊本城調査研究センターの講座資料（2019）"
+  - "柳川市・福島県・長洲町・福岡県（九州歴史資料館）・文化庁（文化遺産オンライン・国指定文化財等データベース）・立花家史料館・御花の解説・福岡県観光連盟・辞典（日本大百科全書・百科事典マイペディアほか）・砂原浩太朗（サライ.jp）"
+
+credits: {}
+ai:
+  T01: {scene: 筑後の平野の水郷と城（堀と石垣、遠景）, pan: h, crops: &cT01 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T02: {scene: 城門が静かに開かれ、家臣たちが並ぶ（後ろ姿）, pan: h, crops: &cT02 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T03: {scene: 平野で向かい合う2つの軍勢（旗に紋・字なし）、曇り, pan: h, crops: &cT03 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T04: {scene: 行灯のそばで書状を書く武将の手元（字なし）, pan: h, crops: &cT04 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T05: {scene: 海沿いの峠道を南へ進む軍勢（遠景）, pan: h, crops: &cT05 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T06: {scene: 城を出る一行を道端で見送る百姓たち（後ろ姿）, pan: h, crops: &cT06 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T07: {scene: 肥後の川沿いの小さな町と川港（遠景）, pan: h, crops: &cT07 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T08: {scene: 座敷で向き合う2人の武将の後ろ姿, pan: h, crops: &cT08 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T09: {scene: 有明海の干潟と漁村、夕方, pan: h, crops: &cT09 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T10: {scene: 小さな屋敷の縁側に座る打掛の女性の後ろ姿, pan: h, crops: &cT10 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T11: {scene: 京の町の路地と町家、朝もや, pan: h, crops: &cT11 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T12: {scene: 街道を江戸へ向かう少人数の一行（後ろ姿）, pan: h, crops: &cT12 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T13: {scene: 江戸の屋敷の書院で話し合う年配の武士たち（後ろ姿）, pan: h, crops: &cT13 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T14: {scene: 城の大広間で平伏する武士の後ろ姿, pan: h, crops: &cT14 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T15: {scene: 陸奥の山あいの町と丘の上の館、曇り, pan: h, crops: &cT15 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T16: {scene: 木立の中の小さな神社の社殿と鳥居（字なし）, pan: v, crops: &cT16 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T17: {scene: 陣の幕と兵、遠くに大きな城（旗の紋・字なし）, pan: h, crops: &cT17 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T18: {scene: 柳川の堀割と石垣、小舟（朝）, pan: h, crops: &cT18 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T19: {scene: 寺の本堂と石畳, pan: h, crops: &cT19 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T20: {scene: 大名屋敷の座敷の茶の席、上座の人物と武士たちの後ろ姿, pan: h, crops: &cT20 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T21: {scene: 海辺の丘の城跡を囲む陣、夜のかがり火（遠景）, pan: h, crops: &cT21 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T22: {scene: 頭巾をかぶり杖をつく老いた武士の後ろ姿（屋敷の廊下）, pan: v, crops: &cT22 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T23: {scene: 江戸の寺の墓所、古い石塔（朝）, pan: v, crops: &cT23 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T24: {scene: 堀に面した大きな屋敷と庭の池と松, pan: h, crops: &cT24 {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND: {scene: 終了画面。柳川の堀割の夕景（右半分に余白）, pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:T05 wide
+- 1 ai:T08 wide
+- 2 ai:T12 wide
+- 3 ai:T14 wide
+- 4 ai:T01 wide
+- 5 ai:T01 left
+- 6 ai:T03 wide
+- 7 ai:T01 right
+- 8 ai:T04 wide
+- 9 ai:T03 left
+- 10 ai:T03 right
+- 11 ai:T04 left
+- 12 ai:T04 right
+- 13 ai:T02 wide
+- 14 ai:T02 left
+- 15 ai:T13 wide
+- 16 ai:T01 right
+- 17 ai:T04 wide
+- 18 ai:T04 left
+- 19 ai:T05 wide
+- 20 ai:T05 right
+- 21 ai:T05 left
+- 22 ai:T04 right
+- 23 ai:T05 wide
+- 24 ai:T08 left
+- 25 ai:T04 wide
+- 26 ai:T08 wide
+- 27 ai:T08 right
+- 28 ai:T08 left
+- 29 ai:T05 right
+- 30 ai:T02 wide
+- 31 ai:T06 wide
+- 32 ai:T06 left
+- 33 ai:T07 wide
+- 34 ai:T10 wide
+- 35 ai:T07 left
+- 36 ai:T07 right
+- 37 ai:T12 left
+- 38 ai:T07 wide
+- 39 ai:T12 wide
+- 40 ai:T11 wide
+- 41 ai:T11 left
+- 42 ai:T04 wide
+- 43 ai:T11 right
+- 44 ai:T18 left
+- 45 ai:T13 left
+- 46 ai:T11 wide
+- 47 ai:T09 wide
+- 48 ai:T10 left
+- 49 ai:T12 right
+- 50 ai:T14 left
+- 51 ai:T12 wide
+- 52 ai:T13 wide
+- 53 ai:T13 right
+- 54 ai:T13 left
+- 55 ai:T14 wide
+- 56 ai:T04 left
+- 57 ai:T20 left
+- 58 ai:T14 right
+- 59 ai:T14 left
+- 60 ai:T15 wide
+- 61 ai:T15 left
+- 62 ai:T04 right
+- 63 ai:T15 wide
+- 64 ai:T14 wide
+- 65 ai:T04 wide
+- 66 ai:T14 right
+- 67 ai:T04 left
+- 68 ai:T15 left
+- 69 ai:T15 right
+- 70 ai:T16 wide
+- 71 ai:T15 wide
+- 72 ai:T15 left
+- 73 ai:T19 right
+- 74 ai:T08 wide
+- 75 ai:T22 left
+- 76 ai:T17 wide
+- 77 ai:T17 left
+- 78 ai:T17 right
+- 79 ai:T13 right
+- 80 ai:T04 left
+- 81 ai:T14 wide
+- 82 ai:T20 right
+- 83 ai:T18 wide
+- 84 ai:T01 left
+- 85 ai:T01 wide
+- 86 ai:T23 wide
+- 87 ai:T02 right
+- 88 ai:T18 wide
+- 89 ai:T18 left
+- 90 ai:T04 right
+- 91 ai:T01 right
+- 92 ai:T18 right
+- 93 ai:T15 wide
+- 94 ai:T04 wide
+- 95 ai:T12 left
+- 96 ai:T04 left
+- 97 ai:T06 right
+- 98 ai:T19 wide
+- 99 ai:T10 right
+- 100 ai:T19 left
+- 101 ai:T14 wide
+- 102 ai:T09 wide
+- 103 ai:T09 left
+- 104 ai:T19 right
+- 105 ai:T18 left
+- 106 ai:T20 wide
+- 107 ai:T04 wide
+- 108 ai:T04 right
+- 109 ai:T20 left
+- 110 ai:T20 right
+- 111 ai:T20 wide
+- 112 ai:T18 right
+- 113 ai:T13 wide
+- 114 ai:T04 left
+- 115 ai:T14 left
+- 116 ai:T21 wide
+- 117 ai:T22 wide
+- 118 ai:T21 left
+- 119 ai:T13 right
+- 120 ai:T20 wide
+- 121 ai:T04 wide
+- 122 ai:T04 right
+- 123 ai:T04 left
+- 124 ai:T21 right
+- 125 ai:T17 left
+- 126 ai:T22 left
+- 127 ai:T05 wide
+- 128 ai:T17 wide
+- 129 ai:T21 wide
+- 130 ai:T21 left
+- 131 ai:T21 right
+- 132 ai:T20 wide
+- 133 ai:T20 left
+- 134 ai:T13 left
+- 135 ai:T24 left
+- 136 ai:T20 right
+- 137 ai:T22 wide
+- 138 ai:T22 right
+- 139 ai:T23 left
+- 140 ai:T18 wide
+- 141 ai:T22 left
+- 142 ai:T04 wide
+- 143 ai:T23 wide
+- 144 ai:T19 wide
+- 145 ai:T04 right
+- 146 ai:T04 left
+- 147 ai:T19 left
+- 148 ai:T19 right
+- 149 ai:T18 wide
+- 150 ai:T24 wide
+- 151 ai:T24 left
+- 152 ai:T18 left
+- 153 ai:T24 wide
+- 154 ai:T01 wide
+- 155 ai:T01 left
+- 156 ai:T01 right
+- 157 ai:T05 wide
+- 158 ai:T11 wide
+- 159 ai:T15 wide
+- 160 ai:T18 wide
+- 161 ai:T20 wide
+- 162 ai:T24 left
+- 163 ai:T18 right
+- 164 ai:T01 right
+- end ai:REND wide
+focus: {}
+fx:
+  T04: {lamp: {region: [0.1, 0.1, 0.6, 0.6]}}
+  T21: {fire: {region: [0.0, 0.45, 1.0, 1.0]}}
+figures:
+- {from: 21, to: 21, spec: {type: map, title: 薩摩との境へ, bounds: [129.4, 131.6, 31.7, 33.6], places: [[柳川, 130.41, 33.16], [水俣, 130.41, 32.21]], route: [柳川, 水俣]}}
+- {from: 32, to: 33, spec: {type: map, title: 柳川から肥後の高瀬へ, bounds: [129.9, 131.0, 32.6, 33.4], places: [[柳川, 130.41, 33.16], [高瀬, 130.56, 32.93]], route: [柳川, 高瀬]}}
+- {from: 34, to: 34, spec: {type: map, title: 誾千代が移った腹赤村, bounds: [129.9, 131.0, 32.6, 33.4], places: [[高瀬, 130.56, 32.93], [腹赤村, 130.45, 32.94]], reveal: true}}
+- {from: 51, to: 51, spec: {type: map, title: 京から江戸へ, bounds: [133.5, 141.5, 33.0, 38.5], places: [[京, 135.77, 35.01], [江戸, 139.77, 35.68]], route: [京, 江戸]}}
+- {from: 63, to: 63, spec: {type: map, title: 陸奥の棚倉, bounds: [137.5, 142.0, 34.5, 38.5], places: [[江戸, 139.77, 35.68], [棚倉, 140.38, 37.03]], reveal: true}}
+figure_extend: []
+parts:
+- {type: quote, from: 16, to: 16, label: 要点, text: 罪は軽くされた／それでも領地はすべて取り上げ, source: 新井白石『藩翰譜』（1702）}
+- {type: quote, from: 27, to: 27, label: 史料, text: この間まで味方だった島津と／なぜ戦をするのか, source: 『立花遺香』（1916年の翻刻）を今の言葉に}
+- {type: quote, from: 28, to: 28, label: 史料, text: 上から下されるなら考えもしよう／あなたからなら肥後一国も望まない, source: 『立花遺香』（1916年の翻刻）を今の言葉に}
+- {type: quote, from: 55, to: 55, label: 史料, text: 敵に強き者は／味方にも強く候, source: 『立花遺香』（本多忠勝の言葉として）}
+- {type: quote, from: 59, to: 59, label: 要点, text: 宗茂は剛の者／石高より城を与えよ, source: 『徳川実紀』寛永16年4月3日条の注}
+- {type: quote, from: 67, to: 67, label: 要点, text: 南郷3万石か、関東2万石か／棚倉1万石か。どれが本当か, source: 新井白石『藩翰譜』（1702）}
+- {type: versus3, from: 91, to: 91, items: [[柳川を明け渡す, 1600年], [棚倉で1万石, 1603年か1606年], [柳川へ戻る, 1620年]], every: 1.2}
+- {type: quote, from: 93, to: 93, label: 要点, text: 復帰して10万石以上を得たのは／丹羽長重と宗茂の2人だけ, source: 荒木隆（福島県立博物館紀要 第32号、2018）}
+- {type: quote, from: 96, to: 96, label: 史料, text: 二月廿六日、筑後へ着／同廿八日、城請取罷移候, source: 金地院崇伝『本光国師日記』元和7年3月18日条}
+- {type: quote, from: 133, to: 133, label: 史料, text: 其事は秘して伝はらず, source: 『徳川実紀』寛永15年5月13日条}
+- {type: quote, from: 161, to: 161, label: 要点, text: 秀忠の草履を直し／家光とは中身の伝わらない話を, source: この動画のまとめ}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 21, note: 薩摩への地図}
+- {line: 29, note: 島津へ行ったかの食い違い}
+- {line: 66, note: 棚倉の年の食い違い}
+- {line: 91, note: 20年}
+- {line: 123, note: 隠居の年の食い違い}
+- {end: true, note: 終了画面}

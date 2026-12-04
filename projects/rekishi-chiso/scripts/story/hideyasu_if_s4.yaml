@@ -1,0 +1,170 @@
+# 物語完結型ショート 秀康if s4（2026-12-04）。本編 scripts/hideyasu-if-story.yaml（12/8 12:00 公開、video_id oJ1F8T9L9NY）の第4章（分岐2）から。12/9 16:30 に予約。
+# 形式は hidenaga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 結城秀康_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/hideyasu-if/main/ S01〜S15）の切り出しと、実在の絵。死の場面そのものは描かない。史料に無い様子は足さない（「雨の中」は県史の記述）。
+# 自分で計算した数：秀忠の将軍就任（慶長10年4月）→秀康の死（慶長12年閏4月8日）＝2年あまり。秀康 天正2年生まれ→慶長12年で数え34（県史の34歳と合う）。
+#   忠吉の死（慶長12年3月5日）→秀康の死（閏4月8日）＝閏月を入れて約2か月。季節の語は使わない（雪の絵も使わない）。
+title: 将軍になっても｜2年だった？
+yt_title: もしも結城秀康が将軍だったら、その世は約2年で終わっていた？　秀忠の将軍就任の2年あまり後に34歳で死去
+description: '慶長10年、弟の秀忠が将軍になり、結城秀康は権中納言に上がります。『福井県史』は、疲れが目立ち始めたのもこのころとします。慶長12年3月1日、秀康は雨の中を伏見から越前へ帰り、京都から医師が呼ばれましたが、閏4月8日に数え34歳で亡くなりました。秀忠の将軍就任から2年あまり後です。
+
+
+  『当代記』は、日ごろから唐瘡を患い体が弱っていたと記しますが、病名は確かめられません。
+
+
+  本編では、もしも結城秀康が将軍になっていたら徳川家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#結城秀康'
+- '#徳川秀忠'
+- '#徳川家康'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像や絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/hideyasu-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: hideyasu_if_story_s4
+header:
+  tag: もしも結城秀康が将軍なら
+  title: 将軍なら、その世は《2年》？
+now:
+- at: もしも秀康が
+  text: もしも　秀康が将軍なら
+  point: 0
+- at: 慶長10年
+  text: 慶長10年　秀忠が将軍に
+  point: 0
+- at: 慶長12年の3月1日
+  text: 慶長12年3月1日　伏見
+  point: 1
+- at: 京都から
+  text: 慶長12年　越前
+  point: 1
+- at: 閏4月8日
+  text: 慶長12年閏4月8日　越前
+  point: 1
+timeline:
+- label: '1605'
+- label: '1607'
+shots:
+  HYS:
+    kind: real
+    image: paintings/mikata_yuki_hideyasu_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《結城秀康像》17〜19世紀
+    must: 秀康の肖像
+    text_box: true
+  TAD:
+    kind: real
+    image: paintings/mikata_tokugawa_hidetada_kano.jpg
+    crop: [0.15, 0.0, 0.85, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《徳川秀忠像》17世紀（狩野派）
+    must: 秀忠の肖像
+    text_box: true
+  S11c:
+    kind: ai
+    file: hideyasu-if/main/S11.jpg
+    focus: [0.455, 0.5]
+    move: in
+    must: 病床の椀と土瓶（人物なし）
+  EDO:
+    kind: real
+    image: paintings/ieyasu_edo_keicho_ezu_1608.jpg
+    crop: [0.3, 0.0, 0.7, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 慶長13年（1608）の江戸の絵図（東京都立中央図書館蔵）
+    must: 江戸の絵図
+    text_box: true
+  S12c:
+    kind: ai
+    file: hideyasu-if/main/S12.jpg
+    focus: [0.635, 0.5]
+    move: right
+    must: 雨の山道の行列と駕籠
+  S03c:
+    kind: ai
+    file: hideyasu-if/main/S03.jpg
+    focus: [0.46, 0.5]
+    move: in
+    must: 書院と文机（右の灯りは外す）
+  S15c:
+    kind: ai
+    file: hideyasu-if/main/S15.jpg
+    focus: [0.605, 0.5]
+    move: in
+    must: 海の夕日と岩
+    text_box: true
+  S06c:
+    kind: ai
+    file: hideyasu-if/main/S06.jpg
+    focus: [0.515, 0.5]
+    move: right
+    must: 田の中の道を進む行列と遠くの城
+lines:
+  # fact: hideyasu-44
+- 語り: "もしも秀康が、｜将軍になっていたら。その世は、2年ほどで、終わっていたかもしれない。"
+  shots: [HYS, HYS]
+  tone: 疑問
+  pause: 0.15
+  # fact: hideyasu-38
+- 語り: "史実では、慶長10年、弟の秀忠が将軍になり、｜秀康は、権中納言に上がる。"
+  shots: [TAD, HYS]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-38
+- 語り: "疲れが目立ち始めたのも、このころだと、『福井県史』は書く。"
+  shot: S11c
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-38
+- 語り: "それでも翌年は、江戸城の普請の手伝い、禁裏の普請の指図、｜伏見城の番。"
+  shots: [EDO, EDO]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-44
+- 語り: "慶長12年の3月1日。秀康は、雨の中、伏見を発ち、越前へ帰る。"
+  shot: S12c
+  tone: 重い
+  pause: 0.12
+  # fact: hideyasu-44, hideyasu-46
+- 語り: "京都から、医師が呼ばれた。｜宮中の日記によれば、後陽成天皇も、回復を祈らせた。"
+  shots: [S03c, S03c]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-44
+- 語り: "そして閏4月8日。秀康は、数え34歳で亡くなる。秀忠の将軍就任から、2年あまり後だった。"
+  shot: S15c
+  tone: 重い
+  pause: 0.12
+  # fact: hideyasu-45
+- 語り: "『当代記』は、日ごろから唐瘡を患い、体が弱っていた、と記す。病名は、確かめられない。"
+  shot: S11c
+  tone: しみじみ
+  pause: 0.12
+- 語り: "もしも将軍が、2年で亡くなっていたら。次の将軍は、誰になったのか。"
+  shot: S06c
+  tone: 疑問
+  pause: 0.15

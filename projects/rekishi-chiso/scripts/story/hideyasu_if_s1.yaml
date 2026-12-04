@@ -1,0 +1,159 @@
+# 物語完結型ショート 秀康if s1（2026-12-04）。本編 scripts/hideyasu-if-story.yaml（12/8 12:00 公開、video_id oJ1F8T9L9NY）の第1章から。12/9 9:00 に予約。
+# 形式は hidenaga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 結城秀康_facts_20261203.yaml）だけ。
+# 絵：本編の AI 絵（out/story/hideyasu-if/main/ S01〜S15）の切り出しと、実在の絵。史料に無い様子は足さない。
+# 数え年：天正2年（1574）生まれ→天正12年（1584）で11。
+title: 秀康は徳川の｜跡取りだった？
+yt_title: 結城秀康は徳川の跡取りだった？　天正12年の文書で家康の「惣領子」とされた次男
+description: '天正12年、小牧・長久手の戦いの講和で、秀吉は家康の次男・結城秀康を養子に求めました。福井県立歴史博物館は、当時の文書で秀康が家康の「惣領子」、つまり徳川家を継ぐはずの子とされていた、と説明しています。
+
+
+  天正18年には結城晴朝の養子になり、弟の秀忠は位や官職が早く上がりました。ただ博物館は、良質な史料からは家康の本心は分からない、ともしています。
+
+
+  本編では、もしも結城秀康が将軍になっていたら徳川家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#結城秀康'
+- '#徳川家康'
+- '#徳川秀忠'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/hideyasu-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: hideyasu_if_story_s1
+header:
+  tag: 結城秀康（家康の次男）
+  title: 秀康は、徳川の《跡取り》だった？
+now:
+- at: 天正12年
+  text: 天正12年　小牧・長久手の講和
+  point: 0
+- at: 天正18年
+  text: 天正18年　結城家の養子に
+  point: 1
+timeline:
+- label: '1584'
+- label: '1590'
+shots:
+  HYS:
+    kind: real
+    image: paintings/mikata_yuki_hideyasu_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《結城秀康像》17〜19世紀
+    must: 秀康の肖像
+    text_box: true
+  HID:
+    kind: real
+    image: paintings/hidenaga_hideyoshi_portrait_1600.jpg
+    crop: [0.0, 0.2, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《豊臣秀吉像》1600年ごろ
+    must: 秀吉の肖像
+    text_box: true
+  S03c:
+    kind: ai
+    file: hideyasu-if/main/S03.jpg
+    focus: [0.46, 0.5]
+    move: in
+    must: 書院と文机（右の灯りは外す）
+  S06c:
+    kind: ai
+    file: hideyasu-if/main/S06.jpg
+    focus: [0.515, 0.5]
+    move: right
+    must: 田の中の道を進む行列と遠くの城
+  S05c:
+    kind: ai
+    file: hideyasu-if/main/S05.jpg
+    focus: [0.675, 0.5]
+    move: in
+    must: 堀と村と田
+  TAD:
+    kind: real
+    image: paintings/mikata_tokugawa_hidetada_kano.jpg
+    crop: [0.15, 0.0, 0.85, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《徳川秀忠像》17世紀（狩野派）
+    must: 秀忠の肖像
+    text_box: true
+  IEY:
+    kind: real
+    image: paintings/ieyasu_portrait_toshodaigongen.jpg
+    crop: [0.12, 0.28, 0.88, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+    must: 家康の肖像
+    text_box: true
+  S15c:
+    kind: ai
+    file: hideyasu-if/main/S15.jpg
+    focus: [0.605, 0.5]
+    move: in
+    must: 海の夕日と岩
+    text_box: true
+lines:
+  # fact: hideyasu-07
+- 語り: "結城秀康は、｜徳川の跡取りとされた子だった。"
+  shots: [HYS, HYS]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyasu-07, hideyasu-09, hideyasu-01
+- 語り: "天正12年。小牧・長久手の戦いの講和で、秀吉は、家康の次男、秀康を、養子に求める。数え11歳だった。"
+  shot: HID
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-07, hideyasu-53
+- 語り: "このとき秀康は、家康の惣領の子。福井県立歴史博物館は、文書をもとに、徳川を継ぐはずの子だった、と説明する。"
+  shot: S03c
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-07
+- 語り: "継ぐはずの子だから、人質としての値打ちが、高かった。"
+  shot: S06c
+  tone: 重い
+  pause: 0.12
+  # fact: hideyasu-13
+- 語り: "天正18年。秀康は今度は、結城晴朝の養子になる。2度目の養子だった。"
+  shot: S05c
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-31
+- 語り: "一方、弟の秀忠は、位や官職が、秀康より格段に早く上がった。『福井県史』は、二人の扱いは初めから違った、とみる。"
+  shot: TAD
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-08
+- 語り: "ただ博物館は、良質な史料からは、家康の本心は分からない、とする。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyasu-23
+- 語り: "継ぐはずだった秀康に、将軍の座が回る道は、本当に閉ざされていたのか。"
+  shot: S15c
+  tone: 疑問
+  pause: 0.15

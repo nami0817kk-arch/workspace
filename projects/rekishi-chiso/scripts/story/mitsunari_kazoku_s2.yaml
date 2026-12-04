@@ -1,0 +1,166 @@
+# 物語完結型ショート 石田三成の家族のその後 s2（2026-12-04）。本編 scripts/mitsunari-kazoku-story.yaml（12/8 19:00 公開、video_id wPRMVO2anYc）から。12/9 12:30 に予約。
+# 形式は ujizane_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 石田三成の家族_facts_20261203.yaml、mkazoku-NN）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/mitsunari_kazoku/main/）の切り出しだけ。新しい絵は作らない。字・家紋は描かない。
+# 切り口：次男・重成が津軽へ逃れ、深味で杉山源吾と名乗ったという伝え（本編 第4章）。既出と重ねない：ほかの4本の切り口は自分の話の流れに要る一言以外は触れない。
+# hook＝三成の次男は、津軽で何と名乗ったのか（答えはこのショートの中：杉山源吾。ただし同じ時代の記録は見つからない）
+# tease＝杉山を名乗った次男の家は、弘前で何になったのか（本編 第7章：子とされる吉成が家老に）
+# 数え直し：男18人＋女3人＝総勢21人（深味の八幡宮の解説の「総勢21人」と合う）。没年の説は1610年と1641年。
+# 地図は大坂・小浜・深味の3点だけ（線は引かない。story-short の地図カードは route の最初の2点しか結ばないため、日本海まわりの線が描けない）。
+# 読み：「男18人」はエンジンが オトコジュウ／ハチニン と切るので、この台本だけで一続きにする（誤読ではなく区切り。本編は「男、18人。」で別の形）。
+readings: {男18人: オトコジューハチニン}
+title: "石田重成｜津軽で名を変えた次男"
+yt_title: "石田三成の次男は、津軽で何と名乗ったのか　深味の里に伝わる「杉山源吾」の話"
+description: |-
+  関ヶ原で敗れた石田三成の次男、重成は、名を変えて津軽へ逃れた、と伝わります。
+  三重大学の藤田達生さんは、豊臣秀頼の小姓だった重成が、同僚の津軽信建の指示で、若狭から日本海をまわって逃れた、と書きます。青森県板柳町、深味の八幡宮の解説では、若狭の小浜から男18人、女3人で津軽へ向かい、深味の里で杉山源吾と名を変えて隠れた、といいます。
+  ただ、同じ時代の記録は、今回の調べでは見つかりませんでした。本編では、三成の家族のその後を、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#石田三成"
+- "#津軽"
+- "#弘前藩"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/mitsunari_kazoku
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsunari_kazoku_story_s2
+header:
+  tag: "石田重成（石田三成の次男）"
+  title: "津軽で名乗った、《別の名》"
+now:
+- {at: "石田三成の次男", text: "1600年　大坂から", point: 0}
+- {at: "小浜から", text: "1600年　若狭の小浜", point: 0}
+- {at: "深味の里", text: "津軽の深味", point: 0}
+- {at: "1610年", text: "重成の没年　2つの説", point: 1}
+timeline:
+- {label: "1600"}
+- {label: "1610か1641"}
+cards:
+  - type: map
+    from: "小浜から"
+    until: "隠れた"
+    bounds: [133.0, 143.0, 33.8, 41.8]
+    places: [[大坂, 135.50, 34.69], [小浜, 135.75, 35.50], [深味, 140.46, 40.70]]
+    hot: 深味
+shots:
+  M11_1:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M11.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M11"
+  M16_2:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M16.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M16"
+  M11_3:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M11.jpg"
+    focus: [0.35, 0.5]
+    move: "right"
+    must: "M11"
+  M12_4:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M12.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M12"
+  M12_5:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M12.jpg"
+    focus: [0.3, 0.5]
+    move: "left"
+    must: "M12"
+  M25_6:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M25.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M25"
+  M25_7:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M25.jpg"
+    focus: [0.62, 0.5]
+    move: "right"
+    must: "M25"
+  M05_8:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M05.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "M05"
+  M18_9:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M18.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M18"
+  M13_10:
+    kind: "ai"
+    file: "mitsunari_kazoku/main/M13.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "M13"
+lines:
+  # fact: mkazoku-12, mkazoku-13
+- 語り: "石田三成の次男は、名を変えて、はるか北の津軽へ逃れた、と伝わる。"
+  shot: M11_1
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-12
+- 語り: "次男の名は、重成。豊臣秀頼の小姓だった、とされる。"
+  shot: M16_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-12
+- 語り: "三重大学の藤田達生さんは、同僚の津軽信建の指示で、若狭から日本海をまわって逃れた、と書く。"
+  shot: M11_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-13
+- 語り: "青森県板柳町、深味の八幡宮の解説では、若狭の小浜から、男18人、女3人で、津軽へ向かった。"
+  shot: M12_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-13
+- 語り: "たどり着いた深味の里で、重成は、杉山源吾と名を変えて、隠れたという。"
+  shot: M12_5
+  tone: 強調
+  pause: 0.12
+  # fact: mkazoku-12
+- 語り: "ただ、今回の調べでは、同じ時代の記録は、見つからなかった。"
+  shot: M25_6
+  tone: 重い
+  pause: 0.12
+  # fact: mkazoku-12
+- 語り: "人名辞典が挙げるのも、『津軽旧記』など、後の時代の本だ。"
+  shot: M25_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-14
+- 語り: "重成の没年も、1610年と1641年の、2つの説がある。"
+  shot: M05_8
+  tone: 重い
+  pause: 0.12
+  # fact: mkazoku-54
+- 語り: "明治の歴史家、渡辺世祐さんは、一族や縁のある誰かが津軽家を頼ったことは、少しは想像できる、と書いた。"
+  shot: M18_9
+  tone: しみじみ
+  pause: 0.12
+  # fact: mkazoku-18
+- 語り: "では、杉山を名乗った次男の家は、弘前で、何になったのか。"
+  shot: M13_10
+  tone: 疑問
+  pause: 0.12
