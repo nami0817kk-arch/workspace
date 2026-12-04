@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../scene_art.dart';
+import '../../models/comeback.dart';
 import '../../models/attributes.dart';
 import '../../models/role.dart';
 import '../../game/eligibility.dart';
@@ -325,24 +327,28 @@ class HubScreen extends StatelessWidget {
           },
         ),
         // 5つのタブをまとめて読める幅に収める。
-        body: ReadableWidth(
-          child: TabBarView(
-            children: [
-              _MatchTab(
-                controller: controller,
-                state: state,
-                stats: stats,
-                onPlay: () => _playNext(context),
-                onSimulate: () => _simulateOne(context),
-                onSimulateUntilEvent: () => _simulateUntilEvent(context),
-                onSimStyle: controller.setSimStyle,
-                onEndSeason: () => _endSeason(context),
-              ),
-              _PlayerTab(state: state, controller: controller),
-              _TrainingTab(state: state, controller: controller),
-              _ClubTab(state: state, controller: controller),
-              _CareerTab(state: state, stats: stats, controller: controller),
-            ],
+        // 下に空のスタジアムを薄く敷く（拠点の背景。高さは取らない）。
+        body: GroundBackdrop(
+          club: state.club,
+          child: ReadableWidth(
+            child: TabBarView(
+              children: [
+                _MatchTab(
+                  controller: controller,
+                  state: state,
+                  stats: stats,
+                  onPlay: () => _playNext(context),
+                  onSimulate: () => _simulateOne(context),
+                  onSimulateUntilEvent: () => _simulateUntilEvent(context),
+                  onSimStyle: controller.setSimStyle,
+                  onEndSeason: () => _endSeason(context),
+                ),
+                _PlayerTab(state: state, controller: controller),
+                _TrainingTab(state: state, controller: controller),
+                _ClubTab(state: state, controller: controller),
+                _CareerTab(state: state, stats: stats, controller: controller),
+              ],
+            ),
           ),
         ),
       ),
@@ -437,6 +443,16 @@ class _MatchTab extends StatelessWidget {
         ],
         if (!state.squadStatus.canPlay) ...[
           _OutOfSquadCard(state: state),
+          const SizedBox(height: 16),
+        ],
+        // 役割の打診（2026-12-04）。答えるまで居座る。
+        if (state.superSubOffered) ...[
+          _SuperSubCard(controller: controller),
+          const SizedBox(height: 16),
+        ],
+        // 構想外。どう戻るかを選ぶ（2026-12-04）。
+        if (state.frozenOut) ...[
+          _ComebackCard(state: state, controller: controller),
           const SizedBox(height: 16),
         ],
         if (state.injured) ...[
@@ -1034,6 +1050,7 @@ class _StatusCard extends StatelessWidget {
                     good: true,
                   ),
                 if (state.captain) _tag(theme, tr('キャプテン', 'Captain'), good: true),
+                if (state.superSub) _tag(theme, tr('スーパーサブ', 'Super-sub'), good: true),
                 if (state.calledUp) _tag(theme, tr('代表招集', 'Called up'), good: true),
                 // 待っている話は、出来事が来るまで気づけないので前に出す。
                 if (state.captaincyOffered)
@@ -2524,6 +2541,16 @@ class _ClubLifeCard extends StatelessWidget {
                     Text(controller.transferWindowLabel, style: muted),
                     const SizedBox(height: 4),
                     Text(controller.transferReachLabel, style: muted),
+                    // 市場が覚えている悪い季（2026-12-04）。
+                    if (controller.marketMemoryLabel case final memory?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        memory,
+                        style: muted?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                     if (manager != null) ...[
                       const SizedBox(height: 8),
                       Text(
@@ -2732,66 +2759,81 @@ class _EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final event = controller.pendingEvent!;
+    final art = SceneArt.forEvent(event.id);
     return Card(
       color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tr('今週', 'Week'),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSecondaryContainer,
-              ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 出来事の場面の絵（2026-12-04）。白いカードに文字だけだった。
+          // 横長に切って高さを抑える（3つの手が下に押し出されないように）。
+          if (art != null)
+            InkArt(
+              asset: art,
+              club: controller.state?.club,
+              aspectRatio: 2.4,
             ),
-            Text(event.title, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(event.body, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 16),
-            for (final choice in event.choices) ...[
-              // 同系色の塗りだと、地の文と見分けが付かず押せると分からなかった。
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  alignment: Alignment.centerLeft,
-                  side: BorderSide(color: theme.colorScheme.primary),
-                ),
-                icon: const Icon(Icons.chevron_right, size: 18),
-                iconAlignment: IconAlignment.end,
-                onPressed: () async {
-                  final outcome = choice.outcome;
-                  await controller.resolveEvent(choice);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(SnackBar(content: Text(outcome)));
-                },
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(choice.label),
-                      // 何に効くかを出す。名前だけの三択は、どれを押しても
-                      // 同じに見えて、選ぶ材料が一つも無かった。
-                      if (choice.effect.summary.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            choice.effect.summary.join(tr(' ・ ', ' - ')),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                    ],
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('今週', 'Week'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ],
-        ),
+                Text(event.title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Text(event.body, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 16),
+                for (final choice in event.choices) ...[
+                  // 同系色の塗りだと、地の文と見分けが付かず押せると分からなかった。
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      side: BorderSide(color: theme.colorScheme.primary),
+                    ),
+                    icon: const Icon(Icons.chevron_right, size: 18),
+                    iconAlignment: IconAlignment.end,
+                    onPressed: () async {
+                      final outcome = choice.outcome;
+                      await controller.resolveEvent(choice);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(outcome)));
+                    },
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(choice.label),
+                          // 何に効くかを出す。名前だけの三択は、どれを押しても
+                          // 同じに見えて、選ぶ材料が一つも無かった。
+                          if (choice.effect.summary.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                choice.effect.summary.join(tr(' ・ ', ' - ')),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -5646,6 +5688,136 @@ class _OutOfSquadCard extends StatelessWidget {
                 color: theme.colorScheme.onErrorContainer,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// **役割の打診**（2026-12-04、1.3.0 の A-3）。
+///
+/// 29歳から、出場が減った季に監督が「途中から出る切り札」を打診する。
+/// 受ければ先発は無くなるが毎試合必ず出番があり、信頼が上がる。年俸は変わらない。
+/// 断れば信頼が下がり、その季は契約が残っていても移籍の話が来る。
+class _SuperSubCard extends StatelessWidget {
+  const _SuperSubCard({required this.controller});
+
+  final CareerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final manager = controller.state?.manager?.name ?? '';
+    return Card(
+      color: theme.colorScheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr('監督からの打診', 'A word from the manager'),
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              tr(
+                '$managerが、途中から出るスーパーサブをやってほしいと言っている。'
+                    '先発は無くなるが、毎試合必ず出番がある。年俸は変わらない。'
+                    '来季の開幕前には元に戻せる。',
+                '$manager wants you as the one who comes on to change games. '
+                    'No more starts, but you will come on every week, on the same '
+                    'wages. You can go back to fighting for a start before next season.',
+              ),
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => controller.answerSuperSub(accept: true),
+              child: Text(
+                tr('引き受ける（信頼 +${Formulas.superSubAcceptTrust}）',
+                    'Take it on (trust +${Formulas.superSubAcceptTrust})'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => controller.answerSuperSub(accept: false),
+              child: Text(
+                tr('断る（信頼 ${Formulas.superSubDeclineTrust}・移籍の話が来る）',
+                    'Turn it down (trust ${Formulas.superSubDeclineTrust}, offers will come)'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// **構想外から、どう戻るか**（2026-12-04、1.3.0 の B）。
+///
+/// 以前は監督交代か移籍を待つだけで、選ぶものが無かった。3つの道を置き、
+/// どれにも代償を付ける。選んだら決め直せない（迷っているあいだも季は進む）。
+class _ComebackCard extends StatelessWidget {
+  const _ComebackCard({required this.state, required this.controller});
+
+  final CareerState state;
+  final CareerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onErrorContainer;
+    final chosen = state.comeback;
+    return Card(
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr('構想外', 'Out of the plans'),
+              style: theme.textTheme.titleSmall?.copyWith(color: on),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              chosen == null
+                  ? tr('この監督の下では使われない。どう戻るかを決める。',
+                      'This manager will not use you. Decide how you come back.')
+                  : tr('決めた道: ${chosen.label}。${chosen.detail}',
+                      'Your path: ${chosen.label}. ${chosen.detail}'),
+              style: theme.textTheme.bodySmall?.copyWith(color: on),
+            ),
+            if (chosen == null) ...[
+              const SizedBox(height: 12),
+              for (final path in Comeback.values) ...[
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    alignment: Alignment.centerLeft,
+                    side: BorderSide(color: on),
+                  ),
+                  onPressed: () => controller.setComeback(path),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(path.label, style: TextStyle(color: on)),
+                        Text(
+                          path.detail,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: on,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
           ],
         ),
       ),

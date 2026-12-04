@@ -315,6 +315,12 @@ void main() {
 
       await tester.pumpWidget(MaterialApp(home: RetiredScreen(controller: c)));
       await tester.pumpAndSettle();
+      // 頭に引退の絵を置いた（2026-12-04）ので、下へ送ってから見る。
+      await tester.scrollUntilVisible(
+        find.text('初めて達成した挑戦'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('初めて達成した挑戦'), findsOneWidget);
       expect(
         find.textContaining(Challenge.marksman.requirement),

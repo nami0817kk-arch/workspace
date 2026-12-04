@@ -22,8 +22,8 @@ import 'package:soccer_career/models/player.dart';
 void main() {
   group('役どころの決まり方', () {
     test('仕留めは、得点に繋がる手のうち一番難しいもの', () {
-      for (final family in ScenarioFamily.values) {
-        for (final scenario in ScenarioPool.forFamily(family)) {
+      for (final pool in ScenarioPool.pools) {
+        for (final scenario in pool) {
           final finishes = [
             for (final o in scenario.options)
               if (scenario.roleOf(o) == ComboRole.finish) o,
@@ -49,8 +49,8 @@ void main() {
     });
 
     test('布石は1つまで。仕留めより難しい布石は置かない', () {
-      for (final family in ScenarioFamily.values) {
-        for (final scenario in ScenarioPool.forFamily(family)) {
+      for (final pool in ScenarioPool.pools) {
+        for (final scenario in pool) {
           final setups = [
             for (final o in scenario.options)
               if (scenario.roleOf(o) == ComboRole.setup) o,
@@ -78,13 +78,13 @@ void main() {
       // **守る側は3割の局面でしか繋げない**（得点に繋がる手が少ないので、
       // 仕留めそのものが立たない）。局面を足すときにここが減ると、
       // GK と CB からこの仕組みが静かに消える。
-      for (final family in ScenarioFamily.values) {
-        final pairs = ScenarioPool.forFamily(family).where(
+      for (final position in Position.values) {
+        final pairs = ScenarioPool.forPosition(position).where(
           (s) =>
               s.options.any((o) => s.roleOf(o) == ComboRole.setup) &&
               s.options.any((o) => s.roleOf(o) == ComboRole.finish),
         );
-        expect(pairs.length, greaterThanOrEqualTo(4), reason: family.name);
+        expect(pairs.length, greaterThanOrEqualTo(4), reason: position.name);
       }
     });
   });

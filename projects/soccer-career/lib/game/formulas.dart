@@ -366,8 +366,9 @@ class Formulas {
   /// リーグ優勝が CM 1.4 / DM 1.2 / WG 1.1 回、CB・GK は 4.0 回だった。
   static double teammateGoalShareFor(Position position) => switch (position) {
     Position.st => 0.62,
-    Position.wg => 0.84,
-    Position.am => 0.97,
+    // AM・WG は 2026-12-04 に自分の局面を持ち、取る点が変わった（AM 29→約140）。
+    Position.wg => 0.87,
+    Position.am => 0.86,
     Position.cm || Position.dm => 0.97,
     Position.sb || Position.cb || Position.gk => 1.0,
   };
@@ -579,15 +580,15 @@ class Formulas {
   static const int declineAge = 31;
 
   /// **衰え始めた年の、1試合あたりの衰えの確率**（2026-11-15）。
-  static const double declineChanceBase = 0.25;
+  static const double declineChanceBase = 0.45;
 
   /// 衰え始めてから1年ごとに上がる確率。歳とともに落ちる速さが上がる。
   /// 以前は一定の 0.25 で、31歳から35歳でも総合力が 0.6 しか下がらず、
   /// 「何を守るか」を練習で選んでも守るものが無かった。
-  static const double declinePerYear = 0.06;
+  static const double declinePerYear = 0.11;
 
   /// 衰えの確率の上限。
-  static const double declineChanceMax = 0.6;
+  static const double declineChanceMax = 1.0;
 
   /// その年の衰えの確率。
   static double declineChanceFor(int yearsPast) =>
@@ -1193,6 +1194,66 @@ class Formulas {
   /// ——**警告ばかり出て、落ちない**。警告が空砲になると、警告そのものが
   /// 読まれなくなる。18 なら警告と落下のあいだが 10 に縮まる。
   static const int frozenOutTrust = 18;
+
+  // ---- 落ちてから戻るまで（2026-12-04、1.3.0 の B） ----
+
+  /// 市場が悪い季を覚える季数（今季を含む）。
+  static const int stainSeasons = 2;
+
+  /// 30歳からは長く覚える。歳を取るほど、悪い季は取り返しにくい。
+  static const int stainSeasonsLong = 3;
+  static const int stainLongAge = 30;
+
+  /// 悪い季1つで、声がかかる先がいくつ下がるか（総合力の物差し）。
+  static const int stainReach = 3;
+  static const int stainReachMax = 8;
+
+  /// 悪い季1つで、年俸がどれだけ低く出るか。
+  static const double stainSalary = 0.08;
+
+  /// 「低い評価」の季の線（出場が [transferOfferAppearances] 以上のときだけ）。
+  static const double stainRating = 6.5;
+
+  /// **逃げるように来た選手**（構想外・登録外のまま移った）を迎える
+  /// 新しい監督の信頼。ふつうは 50 から始まる。
+  static const int fledTrust = 40;
+
+  /// 格下へ移る道を選んだときの、新しい監督の信頼。向こうが欲しがった選手。
+  static const int comebackDropTrust = 58;
+
+  /// 格下へ移る道の年俸の倍率。
+  static const double comebackDropSalary = 0.85;
+
+  /// 残って課題をこなす道で、毎節戻る監督の信頼と、削れる気持ち。
+  static const int comebackStayTrust = 2;
+  static const int comebackStayMorale = -2;
+
+  // ---- 役割の打診（2026-12-04、1.3.0 の A-3） ----
+
+  /// 切り札の打診が来る歳。
+  static const int superSubAge = 29;
+
+  /// 打診を見るのは、リーグ戦をこの数こなしてから（直近の窓の長さ）。
+  static const int superSubWindow = 8;
+
+  /// 直近の窓で、出られる状態だった試合のうち先発がこの数以下なら
+  /// 「出場が減った」。怪我と出場停止の試合は数えない（測ったら、
+  /// 怪我明けの季に打診が来て、1キャリアに4.5回も来ていた）。
+  static const int superSubStarts = 2;
+
+  /// 窓の中で、出られる状態だった試合がこの数に届かなければ見ない。
+  static const int superSubAvailable = 6;
+
+  /// 切り札は1試合で局面を1つ多く引く（途中出場の1つ → 2つ）。
+  /// 「入って試合を変える」役なので、出番の中身を厚くする。
+  static const int superSubExtraScenarios = 1;
+
+  /// 切り札の身体は、出る時間が短いぶん衰えが遅い（衰え始めが1年遅れる）。
+  static const int superSubDeclineYears = 1;
+
+  /// 受けたとき・断ったときの監督の信頼。
+  static const int superSubAcceptTrust = 8;
+  static const int superSubDeclineTrust = -8;
 
   /// これを下回ったら、構想外が近いことを画面で知らせる。
   ///

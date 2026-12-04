@@ -37,6 +37,8 @@ import '../game/promises.dart';
 import '../models/traits.dart';
 import '../models/look.dart';
 import '../models/physique.dart';
+import '../models/comeback.dart';
+import '../game/market_memory.dart';
 import '../models/player.dart';
 import '../models/role.dart';
 import '../models/season.dart';
@@ -506,6 +508,8 @@ class CareerController extends ChangeNotifier {
 
   /// 今節の起用。評価点で決めたうえで、疲れていれば休まされることがある。
   Appearance _selectionFor(CareerState state) {
+    // **切り札は、毎試合必ず途中から出る**（2026-12-04）。先発は無い。
+    if (state.superSub) return Appearance.sub;
     final decided = MatchEngine.decideAppearance(
       state.leagueResults,
       bonus: _appearanceBonus(state),
@@ -1058,6 +1062,8 @@ class CareerController extends ChangeNotifier {
       forcedScenarios: forcedScenarios,
       // 重い試合だけを厚くする（局面 2 → 8）。判定は Newsroom に1か所。
       big: Newsroom.isBigFixture(state),
+      // 切り札は、入ってからの局面が1つ多い（2026-12-04）。
+      extraScenarios: state.superSub ? Formulas.superSubExtraScenarios : 0,
       matchday: matchday,
       player: state.player,
       club: state.club,
@@ -1328,7 +1334,18 @@ class CareerController extends ChangeNotifier {
     if (state.rehabWatch > 0) state.rehabWatch--;
     _applyCards(state, result);
     _updateMood(state, result);
+    // **残って課題をこなす道**（2026-12-04）。出られない日々を、
+    // 練習で見せる。信頼は毎節少しずつ戻るが、気持ちは削れる。
+    if (state.frozenOut &&
+        state.comeback == Comeback.stay &&
+        result.isLeague) {
+      state.relations = state.relations.bump(
+        manager: Formulas.comebackStayTrust,
+      );
+      state.morale = state.morale.bump(Formulas.comebackStayMorale);
+    }
     _publish(state, Newsroom.afterMatch(state, result));
+    if (result.isLeague) _maybeOfferSuperSub(state);
 
     // 出たポジションの適性と、相方との呼吸が伸びる。
     if (result.appearance == Appearance.start ||
@@ -1449,6 +1466,7 @@ class CareerController extends ChangeNotifier {
           // 追い込み続けた身体は早く落ちる。流してきた身体は遅く落ちる。
           declineOffset:
               state.staff.declineAgeOffset +
+              (state.superSub ? Formulas.superSubDeclineYears : 0) +
               Formulas.declineOffsetForStrain(state.development.strain) -
               // 重傷から無理に戻った身体は、早く落ちる。
               state.declineYearsLost,
@@ -1982,6 +2000,76 @@ class CareerController extends ChangeNotifier {
     state.autoRestBelow = condition.clamp(0, 100);
     await _persist();
   }
+
+  /// **出場が減った季に、監督が「途中から出る切り札」を打診する**
+  /// （2026-12-04、1.3.0 の A-3）。29歳から、季に1度だけ。
+  void _maybeOfferSuperSub(CareerState state) {
+    if (state.superSub || state.superSubOffered) return;
+    if (state.player.age < Formulas.superSubAge) return;
+    if (state.superSubOfferYear == state.year) return;
+    if (state.frozenOut || !state.squadStatus.canPlay) return;
+    final league = state.leagueResults;
+    if (league.length < Formulas.superSubWindow) return;
+    final recent = league.sublist(league.length - Formulas.superSubWindow);
+    final available = recent.where(
+      (r) =>
+          r.appearance != Appearance.injured &&
+          r.appearance != Appearance.suspended,
+    );
+    if (available.length < Formulas.superSubAvailable) return;
+    final starts = available
+        .where((r) => r.appearance == Appearance.start)
+        .length;
+    if (starts > Formulas.superSubStarts) return;
+    state.superSubOffered = true;
+    state.superSubOfferYear = state.year;
+  }
+
+  /// 切り札の打診に答える。受ければ信頼が上がり、断れば下がって
+  /// その季は移籍の話が来る。**年俸は変わらない。**
+  Future<void> answerSuperSub({required bool accept}) async {
+    final state = _state;
+    if (state == null || !state.superSubOffered) return;
+    state.superSubOffered = false;
+    if (accept) {
+      state.superSub = true;
+      state.relations = state.relations.bump(
+        manager: Formulas.superSubAcceptTrust,
+      );
+    } else {
+      state.declinedRoleYear = state.year;
+      state.relations = state.relations.bump(
+        manager: Formulas.superSubDeclineTrust,
+      );
+    }
+    await _persist();
+  }
+
+  /// 切り札をやめて、先発争いに戻る。**季末（次の開幕前）だけ**。
+  Future<void> leaveSuperSub() async {
+    final state = _state;
+    if (state == null || !state.superSub || !state.seasonFinished) return;
+    state.superSub = false;
+    await _persist();
+  }
+
+  /// 構想外から、どう戻るかを決める（2026-12-04）。構想外のあいだだけ。
+  /// **決め直せない**——迷っているあいだも季は進む。
+  Future<void> setComeback(Comeback path) async {
+    final state = _state;
+    if (state == null || !state.frozenOut || state.comeback != null) return;
+    state.comeback = path;
+    await _persist();
+  }
+
+  /// 市場が覚えている悪い季の一文。無ければ null。
+  String? get marketMemoryLabel =>
+      _state == null
+          ? null
+          : MarketMemory.of(
+              _state!,
+              relegatedNow: fate == ClubFate.relegated,
+            ).label;
 
   Future<void> setLifestyle(int level) async {
     final state = _state;

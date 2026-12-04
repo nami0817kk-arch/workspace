@@ -200,8 +200,7 @@ void main() {
 
     test('ほとんどの選択肢に詳細能力が付いている', () {
       final all = [
-        for (final f in ScenarioFamily.values)
-          ...ScenarioPool.forFamily(f).expand((s) => s.options),
+        ...ScenarioPool.all.expand((s) => s.options),
       ];
       final withDetail = all.where((o) => o.detail != null).length;
       expect(withDetail, all.length, reason: '詳細の無い選択肢が残っている');

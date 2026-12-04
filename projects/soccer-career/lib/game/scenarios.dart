@@ -1,11 +1,12 @@
-// 文の持ち物（`_label` ほか）は private だが、**`this._label` には書けない**
-// ——Dart は名前付き引数を `_` で始められない。外に見せるのは `String` の
-// getter なので、持ち物は private のまま置く。
-// ignore_for_file: prefer_initializing_formals
-
+// 文の持ち物（`_label` ほか）は private だが、**`this._label` には書けない**
+// ——Dart は名前付き引数を `_` で始められない。外に見せるのは `String` の
+// getter なので、持ち物は private のまま置く。
+// ignore_for_file: prefer_initializing_formals
+
 import '../l10n/lang.dart';
 import '../models/attributes.dart';
 import '../models/pitch.dart';
+import 'scenarios_roles.dart';
 
 /// 局面の選択がうまくいったときに何が起きるか。
 enum Outcome {
@@ -221,8 +222,57 @@ class Scenario {
 class ScenarioPool {
   const ScenarioPool._();
 
-  static List<Scenario> forPosition(Position position) =>
-      forFamily(position.family);
+  /// **AM と WG は、共有の局面のうち答えが張り付いたものだけ差し替える**
+  /// （2026-12-04、`scenarios_roles.dart`）。CM と ST は今までどおり。
+  static List<Scenario> forPosition(Position position) => switch (position) {
+    Position.am => attackingMid,
+    Position.wg => wing,
+    _ => forFamily(position.family),
+  };
+
+  /// 展開に関係なく引ける局面（ポジションごと）。
+  static List<Scenario> neutralForPosition(Position position) =>
+      forPosition(position).where((s) => s.tempo == ScenarioTempo.any).toList();
+
+  /// その展開のときにだけ出る局面（ポジションごと）。
+  static List<Scenario> tempoForPosition(
+    Position position,
+    ScenarioTempo tempo,
+  ) => forPosition(position).where((s) => s.tempo == tempo).toList();
+
+  /// AM の局面。中盤の共有から13を差し替えたもの。
+  static final List<Scenario> attackingMid = [
+    for (final s in midfield)
+      if (!attackingMidReplaced.contains(s.id)) s,
+    ...attackingMidOwn,
+  ];
+
+  /// WG の局面。前線の共有から7を差し替えたもの。
+  static final List<Scenario> wing = [
+    for (final s in forward)
+      if (!wingReplaced.contains(s.id)) s,
+    ...wingOwn,
+  ];
+
+  /// 局面の束の全部（テストと道具用）。同じ局面が2つの束に入っていることがある。
+  static List<List<Scenario>> get pools => [
+    goalkeeper,
+    defence,
+    midfield,
+    forward,
+    attackingMid,
+    wing,
+  ];
+
+  /// 全部の局面（ID で重ならないように）。
+  static List<Scenario> get all {
+    final seen = <String>{};
+    return [
+      for (final pool in pools)
+        for (final s in pool)
+          if (seen.add(s.id)) s,
+    ];
+  }
 
   static List<Scenario> forFamily(ScenarioFamily family) => switch (family) {
     ScenarioFamily.goalkeeper => goalkeeper,

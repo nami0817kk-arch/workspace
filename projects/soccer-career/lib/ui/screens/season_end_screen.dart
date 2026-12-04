@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../scene_art.dart';
 import '../../l10n/lang.dart';
 import '../budget_lines.dart';
 import '../readable_width.dart';
@@ -42,6 +43,28 @@ class SeasonEndScreen extends StatefulWidget {
 
   @override
   State<SeasonEndScreen> createState() => _SeasonEndScreenState();
+}
+
+/// この季の節目。重いものから1つだけ（2つ並べると、どちらも薄くなる）。
+///
+/// 優勝（リーグ・カップ）→ 昇格 → 代表に初めて呼ばれた → デビューの季 →
+/// 移ってきた最初の季。どれでもなければ null（絵を出さない）。
+Moment? _momentOf(CareerState state, ClubFate? fate) {
+  if (state.leaguePosition == 1 ||
+      state.cupStage == CupStage.winner ||
+      state.continentalStage == ContinentalStage.winner) {
+    return Moment.champion;
+  }
+  if (fate == ClubFate.promoted) return Moment.promotion;
+  if (state.seasonCaps > 0 && state.caps == state.seasonCaps) {
+    return Moment.callup;
+  }
+  if (state.history.isEmpty) return Moment.debut;
+  final last = state.history.last;
+  if (last.clubId.isNotEmpty && last.clubId != state.club.id) {
+    return Moment.transfer;
+  }
+  return null;
 }
 
 class _SeasonEndScreenState extends State<SeasonEndScreen> {
@@ -258,6 +281,9 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                       // 38試合の締めくくりが白いカードの小さな文字で、
                       // 選手証にも対戦カードにもクラブタブにも帯があるのに、
                       // ここだけ「どこで戦った1年か」が文字の中に埋もれていた。
+                      // 節目の絵（2026-12-04）。何も成していない季には出さない。
+                      if (_momentOf(state, fate) case final moment?)
+                        InkArt(asset: moment.asset, club: state.club),
                       _SeasonBand(
                         state: state,
                         fate: fate,
@@ -467,6 +493,33 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                   const Divider(height: 32),
                   Text(tr('契約', 'Contract'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 2),
+                  // 市場が覚えている悪い季。話の格と年俸が下がっている理由（2026-12-04）。
+                  // 切り札は、次の開幕前（ここ）でだけ元に戻せる（2026-12-04）。
+                  if (state.superSub) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      tr('今はスーパーサブ（途中から出る役）。残留すれば来季も同じ役割で始まる。',
+                          'You are the super-sub. Stay, and next season starts the same way.'),
+                      style: muted,
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () async {
+                          await controller.leaveSuperSub();
+                          if (mounted) setState(() {});
+                        },
+                        child: Text(tr('先発争いに戻る', 'Go back to fighting for a start')),
+                      ),
+                    ),
+                  ],
+                  if (controller.marketMemoryLabel case final memory?) ...[
+                    Text(
+                      memory,
+                      style: muted?.copyWith(color: theme.colorScheme.error),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   // 1行に押し込むと「手数料 5…」で切れていた。折り返す。
                   Text(
                     tr('代理人 ${state.agent.name}（${state.agent.description}）', 'Agent ${state.agent.name} (${state.agent.description})'),

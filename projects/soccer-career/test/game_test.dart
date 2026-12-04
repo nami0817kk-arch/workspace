@@ -7,6 +7,7 @@ import 'package:soccer_career/game/match_engine.dart';
 import 'package:soccer_career/game/names.dart';
 import 'package:soccer_career/game/world.dart';
 import 'package:soccer_career/game/scenarios.dart';
+import 'package:soccer_career/game/scenarios_roles.dart';
 import 'package:soccer_career/models/agent.dart';
 import 'package:soccer_career/models/attributes.dart';
 import 'package:soccer_career/models/career.dart';
@@ -491,6 +492,9 @@ void main() {
       final ids = [
         for (final family in ScenarioFamily.values)
           ...ScenarioPool.forFamily(family).map((s) => s.id),
+        // AM・WG だけの局面も、共有の局面と ID が重ならない（2026-12-04）。
+        ...attackingMidOwn.map((s) => s.id),
+        ...wingOwn.map((s) => s.id),
       ];
       expect(ids.toSet().length, ids.length);
     });

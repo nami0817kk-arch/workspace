@@ -18,6 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:soccer_career/game/formulas.dart';
+import 'package:soccer_career/models/reputation.dart';
 import 'package:soccer_career/data/save_repository.dart';
 import 'package:soccer_career/game/career_engine.dart';
 import 'package:soccer_career/l10n/lang.dart';
@@ -28,6 +30,7 @@ import 'package:soccer_career/models/development.dart';
 import 'package:soccer_career/state/career_controller.dart';
 import 'package:soccer_career/ui/app_theme.dart';
 import 'package:soccer_career/ui/club_identity.dart';
+import 'package:soccer_career/ui/screens/retired_screen.dart';
 import 'package:soccer_career/ui/screens/create_player_screen.dart';
 import 'package:soccer_career/ui/screens/guide_screen.dart';
 import 'package:soccer_career/ui/screens/hall_screen.dart';
@@ -76,6 +79,22 @@ Future<void> pump(WidgetTester tester, Widget home, ThemeData theme) async {
       child: MaterialApp(theme: theme, home: home),
     ),
   );
+  await tester.pumpAndSettle();
+  await settleImages(tester);
+}
+
+/// 場面の絵（`Image.asset`）を読み終えるまで待つ。
+///
+/// 画像の読み込みは本物の非同期なので、疑似時計の `pumpAndSettle` では
+/// 終わらない。待たずに撮ると、紙だけで線の無い絵が書き出される。
+Future<void> settleImages(WidgetTester tester) async {
+  final images = find.byType(Image).evaluate().toList();
+  if (images.isEmpty) return;
+  await tester.runAsync(() async {
+    for (final element in images) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
   await tester.pumpAndSettle();
 }
 
@@ -312,6 +331,10 @@ void main() {
 
     // 殿堂。引退させて、記録として残ったところを見る。
     await controller.retire();
+    await pump(tester, RetiredScreen(controller: controller), theme);
+    await dump(tester, '08-retired');
+    await pump(tester, RetiredScreen(controller: controller), dark);
+    await dump(tester, '12-dark-retired');
     await pump(tester, HallScreen(controller: controller), theme);
     await dump(tester, '08-hall');
     await pump(tester, HallScreen(controller: controller), dark);
@@ -357,6 +380,7 @@ void main() {
       '06-match',
       '06b-result',
       '07-create',
+      '08-retired',
       '08-hall',
       '09-week',
       '10-aim',
@@ -411,6 +435,33 @@ void main() {
     await tester.tap(find.widgetWithText(Tab, tr('今週', 'Week')));
     await tester.pumpAndSettle();
     await dump(tester, '13-event');
+    await pump(
+      tester,
+      HubScreen(controller: controller),
+      themeFor(controller.state!.club, brightness: Brightness.dark),
+    );
+    await dump(tester, '12-dark-event');
+
+    // 構想外の戻り方と、スーパーサブの打診（2026-12-04）。縦を伸ばして全部写す。
+    final keptRelations = controller.state!.relations;
+    controller.state!
+      ..relations = const Relations(manager: Formulas.frozenOutTrust - 1)
+      ..superSubOffered = true;
+    tester.view.physicalSize = const Size(390, 2200);
+    await pump(tester, HubScreen(controller: controller), theme);
+    await tester.tap(find.widgetWithText(Tab, tr('今週', 'Week')));
+    await tester.pumpAndSettle();
+    await dump(tester, '13-comeback');
+    await pump(
+      tester,
+      HubScreen(controller: controller),
+      themeFor(controller.state!.club, brightness: Brightness.dark),
+    );
+    await dump(tester, '12-dark-comeback');
+    controller.state!
+      ..relations = keptRelations
+      ..superSubOffered = false;
+    tester.view.physicalSize = const Size(390, 844);
 
     await startPlayableMatch(controller);
     await pump(
@@ -445,6 +496,9 @@ void main() {
       '11-first-hub',
       '12-dark-hub',
       '13-event',
+      '12-dark-event',
+      '13-comeback',
+      '12-dark-comeback',
       '14-dark-match',
       '15-season-end',
       '12-dark-season-end',

@@ -53,9 +53,8 @@ MatchInProgress _match(
   random: Random(seed),
 );
 
-final _all = [
-  for (final family in ScenarioFamily.values) ...ScenarioPool.forFamily(family),
-];
+// AM・WG の束も含む（2026-12-04）。
+final _all = ScenarioPool.all;
 
 /// 失敗の文が「失点にはつながらない」ことを言っている言い回し。
 const _harmless = ['スローイン', '警告', '時間だけが過ぎる', '誰にも合わなかった'];

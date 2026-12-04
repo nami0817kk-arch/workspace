@@ -50,8 +50,8 @@ void main() {
       '追う終盤',
     ];
     final bad = <String>[];
-    for (final family in ScenarioFamily.values) {
-      for (final scenario in ScenarioPool.neutralFor(family)) {
+    for (final position in Position.values) {
+      for (final scenario in ScenarioPool.neutralForPosition(position)) {
         for (final word in forbidden) {
           if (scenario.situation.contains(word)) {
             bad.add('${scenario.id}: ${scenario.situation}（$word）');
