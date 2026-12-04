@@ -391,7 +391,7 @@
     body.append(h('div', { class: 'note', style: 'margin-top:6px;color:var(--ink)' }, `送り出した卒業生 ${al}人` + (al ? `（プロ ${(w.alumni || []).filter((a) => a.pro || a.club).length}人）` : '')));
   }
   // 2列の入れ物（左右それぞれがスクロールする）
-  const cols = (a, b, fa, fb) => h('div', { style: 'flex:1;min-height:0;display:flex;gap:8px' },
+  const cols = (a, b, fa, fb) => h('div', { class: 'lcols', style: 'flex:1;min-height:0;display:flex;gap:8px' },
     h('div', { style: `flex:${fa || 1};min-width:0;min-height:0;display:flex;flex-direction:column` }, a),
     h('div', { style: `flex:${fb || 1};min-width:0;min-height:0;display:flex;flex-direction:column` }, b));
   const colBox = () => h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column' });
@@ -435,9 +435,9 @@
     const g0 = grpOf(ui.lt);
     ui.ltg = ui.ltg || {};
     ui.ltg[g0] = ui.lt;
-    const tabs = h('div', { class: 'tabs', style: 'gap:3px;max-width:100%;align-items:center' },
+    const tabs = h('div', { class: 'tabs ltabs', style: 'gap:3px;max-width:100%;align-items:center' },
       // 群の札は既存の部品で、選んでいる群は青い台（.on）（2026-11-28：直に書いた色をやめた）
-      h('div', { class: 'row', style: 'gap:3px;flex:none' }, ...GRP.map(([gk, gn, ks]) => h('button', { class: 'btn sm grp' + (g0 === gk ? ' on' : ''), style: 'flex:none', onclick: () => { const first = TABS.find((x) => grpOf(x[0]) === gk); ui.lt = (ui.ltg[gk] && TABS.some((x) => x[0] === ui.ltg[gk]) && ui.ltg[gk]) || (first && first[0]) || ks[0]; rerender(); } }, gn))),
+      h('div', { class: 'row grps', style: 'gap:3px;flex:none' }, ...GRP.map(([gk, gn, ks]) => h('button', { class: 'btn sm grp' + (g0 === gk ? ' on' : ''), style: 'flex:none', onclick: () => { const first = TABS.find((x) => grpOf(x[0]) === gk); ui.lt = (ui.ltg[gk] && TABS.some((x) => x[0] === ui.ltg[gk]) && ui.ltg[gk]) || (first && first[0]) || ks[0]; rerender(); } }, gn))),
       h('span', { style: 'width:6px;flex:none' }),
       ...TABS.filter(([k]) => grpOf(k) === g0).map(([k, n]) => h('button', { class: 'btn' + (ui.lt === k ? ' on' : ''), onclick: () => { ui.lt = k; rerender(); } }, n)));
     const body = h('div', { class: 'card pbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column' });
@@ -446,7 +446,7 @@
     else if (ui.lt === 'career') careerTab(body, w);
     else if (extra(ui.lt)) extra(ui.lt)[2](body, w);
     else { ui.mt = 'alumni'; const inner = h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column' }); YA.views.more(inner); const card = inner.querySelector('.card'); body.append(card || inner); if (inner.querySelector('.tabs')) inner.querySelector('.tabs').remove(); }
-    main.append(h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, tabs, body));
+    main.append(h('div', { class: 'linv', style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, tabs, body));
   }
   YA.views = YA.views || {};
   YA.views.lineage = viewLineage;
