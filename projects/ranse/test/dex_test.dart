@@ -102,14 +102,16 @@ void main() {
     expect(find.text(e.title), findsOneWidget);
     expect(find.textContaining(kTierNames[def.tier]!), findsWidgets);
     // 見た最期を開くと、シェアの釦が出る。
+    await tester.ensureVisible(find.text(e.title));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(e.title));
     await tester.pumpAndSettle();
     final shareBtn = find.text('この最期をシェア');
-    await tester.scrollUntilVisible(shareBtn, 200);
+    await tester.ensureVisible(shareBtn);
     expect(shareBtn, findsOneWidget);
     // まだ見ていない最期の手がかり（一本見たので一段目＝死に方が開く）。
     final unseen = find.byKey(ValueKey('dex-unseen-${def.way}'));
-    await tester.scrollUntilVisible(unseen, 200);
+    await tester.ensureVisible(unseen);
     expect(unseen, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
