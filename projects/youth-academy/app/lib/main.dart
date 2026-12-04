@@ -15,8 +15,8 @@ import 'monetization/purchase_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 横向き固定（決定67）
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  // 縦向き固定（2026-12-04 ユーザー「縦画面の方が人気みたい」→ 縦だけにする。前は横固定＝決定67）
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final prefs = await SharedPreferences.getInstance();
   runApp(YouthApp(prefs: prefs));
