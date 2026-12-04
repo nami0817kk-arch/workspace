@@ -12,15 +12,13 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:soccer_career/game/scenarios.dart';
-import 'package:soccer_career/models/attributes.dart';
 import 'package:soccer_career/models/club.dart';
 import 'package:soccer_career/models/development.dart';
 import 'package:soccer_career/models/pitch.dart';
 import 'package:soccer_career/ui/pitch_view.dart';
 
-List<Scenario> get all => [
-  for (final family in ScenarioFamily.values) ...ScenarioPool.forFamily(family),
-];
+// AM・WG の束も含む（2026-12-04）。
+List<Scenario> get all => ScenarioPool.all;
 
 Club club(String id) => Club(id: id, name: id, strength: 70, tier: 1);
 
@@ -41,7 +39,8 @@ void main() {
     });
 
     test('全ての局面に場所がある', () {
-      expect(all.length, 74);
+      // 共有74 ＋ AM・WG だけの20（2026-12-04）。
+      expect(all.length, 94);
       for (final s in all) {
         expect(PitchSpot.values.contains(s.spot), isTrue, reason: s.id);
       }

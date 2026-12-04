@@ -7,6 +7,7 @@ import 'package:soccer_career/game/formulas.dart';
 import 'package:soccer_career/game/match_engine.dart';
 import 'package:soccer_career/game/names.dart';
 import 'package:soccer_career/game/scenarios.dart';
+import 'package:soccer_career/game/scenarios_roles.dart';
 import 'package:soccer_career/models/agent.dart';
 import 'package:soccer_career/models/attributes.dart';
 import 'package:soccer_career/models/career.dart';
@@ -106,10 +107,20 @@ void main() {
       );
     });
 
-    test('細かいポジションはファミリーの局面を使う', () {
+    test('細かいポジションはファミリーの局面を使う（AM・WG は一部を差し替える）', () {
       expect(ScenarioPool.forPosition(Position.sb), ScenarioPool.defence);
-      expect(ScenarioPool.forPosition(Position.am), ScenarioPool.midfield);
-      expect(ScenarioPool.forPosition(Position.wg), ScenarioPool.forward);
+      expect(ScenarioPool.forPosition(Position.cm), ScenarioPool.midfield);
+      expect(ScenarioPool.forPosition(Position.st), ScenarioPool.forward);
+      // 2026-12-04: AM・WG は答えが張り付いた局面だけ自分のものに差し替える。
+      // 数は変えない（骨格12・追う3・守り切るの比率を保つ）。
+      final am = ScenarioPool.forPosition(Position.am);
+      final wg = ScenarioPool.forPosition(Position.wg);
+      expect(am.length, ScenarioPool.midfield.length);
+      expect(wg.length, ScenarioPool.forward.length);
+      expect(am.where(ScenarioPool.midfield.contains).length,
+          ScenarioPool.midfield.length - attackingMidReplaced.length);
+      expect(wg.where(ScenarioPool.forward.contains).length,
+          ScenarioPool.forward.length - wingReplaced.length);
     });
   });
 

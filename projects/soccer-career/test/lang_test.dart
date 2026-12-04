@@ -40,6 +40,7 @@ const List<String> translated = [
   'lib/game/life_events.dart',
   'lib/game/newsroom.dart',
   'lib/game/scenarios.dart',
+  'lib/game/scenarios_roles.dart',
   'lib/models/life_event.dart',
   'lib/models/news.dart',
   'lib/ui/screens/guide_screen.dart',

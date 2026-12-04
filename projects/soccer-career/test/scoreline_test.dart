@@ -344,31 +344,31 @@ void main() {
 
   group('局面の数', () {
     test('どのポジションも12以上の局面から引く', () {
-      for (final family in ScenarioFamily.values) {
-        final pool = ScenarioPool.forFamily(family);
+      for (final position in Position.values) {
+        final pool = ScenarioPool.forPosition(position);
         expect(pool.length, greaterThanOrEqualTo(12),
-            reason: '$family の局面が少ない');
+            reason: '$position の局面が少ない');
         // IDが重複していない。
         expect(pool.map((s) => s.id).toSet().length, pool.length);
       }
     });
 
     test('骨格だけで1試合ぶんを賄え、どの展開にも控えがある', () {
-      for (final family in ScenarioFamily.values) {
-        expect(ScenarioPool.neutralFor(family).length,
+      for (final position in Position.values) {
+        expect(ScenarioPool.neutralForPosition(position).length,
             greaterThanOrEqualTo(12),
-            reason: '$family の骨格が少ない');
+            reason: '$position の骨格が少ない');
         for (final tempo in [ScenarioTempo.chase, ScenarioTempo.hold]) {
-          expect(ScenarioPool.tempoFor(family, tempo).length,
+          expect(ScenarioPool.tempoForPosition(position, tempo).length,
               greaterThanOrEqualTo(3),
-              reason: '$family に $tempo の局面が足りない');
+              reason: '$position に $tempo の局面が足りない');
         }
       }
     });
 
     test('局面はどれも3つの手を持ち、判定に使う能力が揃っている', () {
-      for (final family in ScenarioFamily.values) {
-        for (final scenario in ScenarioPool.forFamily(family)) {
+      for (final scenario in ScenarioPool.all) {
+        {
           expect(scenario.options.length, 3, reason: scenario.id);
           for (final option in scenario.options) {
             expect(option.detail?.category ?? option.key, option.key,

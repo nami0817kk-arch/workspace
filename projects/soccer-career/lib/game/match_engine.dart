@@ -1690,8 +1690,10 @@ class MatchEngine {
     // 「大一番に強い」が上のリーグで一度も効かなくなる。
 
     // 試合の骨格は展開に依らない局面から引き、終盤に効く局面は控えに回す。
-    final family = player.position.family;
-    final pool = [...ScenarioPool.neutralFor(family)]..shuffle(_random);
+    // AM と WG は自分の局面の束を持つ（2026-12-04）。ポジションで引く。
+    final position = player.position;
+    final pool = [...ScenarioPool.neutralForPosition(position)]
+      ..shuffle(_random);
     // 管理画面（開発用）から局面を指定して入ることがある。
     // 管理画面（開発用）から局面を指定して入ることがある。
     // **渡された数が足りなければ繰り返して埋める**——局面の数は試合の重さで
@@ -1706,8 +1708,8 @@ class MatchEngine {
     final reserves = count == 0
         ? const <Scenario>[]
         : ([
-            ...ScenarioPool.tempoFor(family, ScenarioTempo.chase),
-            ...ScenarioPool.tempoFor(family, ScenarioTempo.hold),
+            ...ScenarioPool.tempoForPosition(position, ScenarioTempo.chase),
+            ...ScenarioPool.tempoForPosition(position, ScenarioTempo.hold),
           ]..shuffle(_random));
 
     // 逆足で対応することになる局面を先に決めておく。両利きなら起きない。
