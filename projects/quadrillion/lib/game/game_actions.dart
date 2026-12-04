@@ -612,6 +612,8 @@ extension GameActions on Game {
     final back = pipeBack(b);
     biz.remove(b);
     presXp('zai', 2);
+    // 相棒が意見を言うきっかけ（1.1.0+45）
+    circleNote('sell', ind: b.ind);
     calcAll();
     return withBack(M('「{0}」を{1}で売りました', [I(b.ind), Y(v)]), back);
   }
@@ -664,6 +666,7 @@ extension GameActions on Game {
 
   /// 値付けを決める（手は使わない）
   void setPrice(Biz b, String price) {
+    if (price == 'cut' && b.price != 'cut') circleNote('cut', b: b.id);
     b.price = price;
     calcAll();
   }
@@ -829,6 +832,8 @@ extension GameActions on Game {
       return M('受託の仕事を片付け、{0}を稼ぎました', [Y(v)]);
     }
     if (kind == 'net') {
+      // 1.1.0+45 から、人脈は5種類（誰に会うかを選ぶ。game_circle.dart）。試作との一致を見る遊びだけ前のまま
+      if (circleOn) return meetNet(arg ?? 'ind');
       if (net >= 5) return M('人脈はもう十分に広がっています');
       useT('net');
       net++;
@@ -881,7 +886,8 @@ extension GameActions on Game {
     if (nt != null) return nt;
     if (sh.own <= 40) return M('これ以上持ち株を減らすと経営権が危うくなります');
     lastOffer = turn;
-    final money = cap * .1;
+    // 投資家の人脈があるほど、同じ株で多く集まる（1.1.0+45）
+    final money = cap * .1 * vcF();
     cfAdd('equity', money);
     // 新しい株を投資家に渡す（全員の割合が1割薄まり、株の数が増える。1.1.0+38。前はあなたの株だけが10減り、株の数は変わらなかった）
     newShares(10);

@@ -322,6 +322,8 @@ extension GameTrade on Game {
     var a = 1 - .3 * langDist(home, c) - .15 * cultDist(home, c) + .1 * (trade.know[c] ?? 0);
     if (mode == 'jv') a += .15;
     if (mode == 'buy') a += .25;
+    // 海外の人脈と、海外担当の相棒（1.1.0+45）
+    a += intlAdaptAdd();
     return clampD(a, .5, 1);
   }
 
@@ -777,7 +779,7 @@ extension GameTrade on Game {
 
   // ===== 手 =====
   /// 視察の費用（1週間の出張）
-  double inspectCost(String c) => (3e6 + geoKm(home, c) * 300) * nom();
+  double inspectCost(String c) => (3e6 + geoKm(home, c) * 300) * nom() * intlInspectF();
 
   /// 視察する（社長の時間 1週間）。関税・物流・政治・伸びている業種が詳しく分かり、出たあとの慣れも早くなる
   String inspect(String c) {

@@ -136,7 +136,7 @@ void main() {
       // lib/game の日本語の文字列は、仕組みの判定に使うものを除いて英語の表に載っていること
       const notShown = {'バブル景気|バブル崩壊', '・', '。', 'グループ', 'ネクスト'};
       final missing = <String>[];
-      for (final f in ['game', 'game_turn', 'game_actions', 'game_view', 'game_story', 'game_local', 'game_mid', 'game_units', 'ind_profile', 'game_corp', 'game_traits', 'traits_data', 'game_names']) {
+      for (final f in ['game', 'game_turn', 'game_actions', 'game_view', 'game_story', 'game_local', 'game_mid', 'game_units', 'ind_profile', 'game_corp', 'game_traits', 'traits_data', 'game_names', 'game_circle']) {
         final src = File('lib/game/$f.dart').readAsStringSync();
         for (final m in RegExp(r"'((?:[^'\\\n]|\\.)*)'").allMatches(src)) {
           final k = m.group(1)!;
@@ -217,7 +217,7 @@ void main() {
   group('英語の画面', () {
     testWidgets('全タブが開き、日本語が残らない（幅390）', (tester) async {
       final ctl = await _pump(tester, size: const Size(390, 9000), game: _midGame());
-      for (final t in const ['town', 'biz', 'people', 'stock', 'num', 'zukan']) {
+      for (final t in const ['town', 'pres', 'biz', 'people', 'stock', 'num', 'zukan']) {
         ctl.setTab(t);
         await tester.pump();
         expect(tester.takeException(), isNull, reason: t);
@@ -231,7 +231,7 @@ void main() {
 
     testWidgets('全タブが幅320でも崩れない', (tester) async {
       final ctl = await _pump(tester, size: const Size(320, 9000), game: _midGame());
-      for (final t in const ['town', 'biz', 'people', 'stock', 'num', 'zukan']) {
+      for (final t in const ['town', 'pres', 'biz', 'people', 'stock', 'num', 'zukan']) {
         ctl.setTab(t);
         await tester.pump();
         expect(tester.takeException(), isNull, reason: t);

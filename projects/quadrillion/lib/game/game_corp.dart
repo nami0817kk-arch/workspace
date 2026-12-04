@@ -797,7 +797,8 @@ extension GameCorp on Game {
   double ipoRaise([String? uw]) {
     final t = uwTerms[uw ?? corp.ipo?.uw ?? 'mid']!;
     final listedCap = math.max(0.0, pre * .9 * 12) * per(g) + biz.fold(0.0, (s, b) => s + b.rev * .4) + cash - debt;
-    return math.max(0.0, listedCap) * .2 * .85 * t.$2 * clampD(perMul, .6, 1.4);
+    // 投資家の人脈があるほど、値付けが少し良くなる（1.1.0+45）
+    return math.max(0.0, listedCap) * .2 * .85 * t.$2 * clampD(perMul, .6, 1.4) * ipoNetF();
   }
 
   double ipoFee([String? uw]) => ipoRaise(uw) * uwTerms[uw ?? corp.ipo?.uw ?? 'mid']!.$1 + 2e7 * nom();

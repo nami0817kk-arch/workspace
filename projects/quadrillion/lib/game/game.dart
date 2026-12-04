@@ -49,6 +49,7 @@ part 'game_traits.dart';
 part 'game_fin.dart';
 part 'game_names.dart';
 part 'game_events.dart';
+part 'game_circle.dart';
 
 /// セーブの形の版（1.1.0+25 で 2。作り直しのため、1 のセーブは読めない）
 const int saveVersion = 2;
@@ -379,7 +380,12 @@ class Game {
   int peakRank = 999, rank = 0;
   String home = 'jp';
   late President pres;
+
+  /// 試作の人脈（0〜5）。1.1.0+45 から、ふだんの遊びでは5種類の人脈（[circle]）を使い、これは試作との一致を見る遊びだけで使う
   int net = 0;
+
+  /// 5種類の人脈と相棒の状態（1.1.0+45。game_circle.dart）
+  CircleState circle = CircleState();
   Map<String, int> seen = {}, hint = {};
   Person? meet;
   String culture = 'merit';
@@ -628,6 +634,7 @@ class Game {
       }
     }
     net = 0;
+    circle = CircleState();
     seen = {};
     hint = {};
     meet = null;
@@ -858,7 +865,8 @@ class Game {
       final p = mgrOf(b);
       if (p != null) {
         var m = (.7 + p.ab[ind.key]! / 100 * .8) * expF(p, ind);
-        if (p.partner) m *= 1.15;
+        // 大きな仕事を任せている相棒は、責任者の事業に手が回らない（1.1.0+45）
+        if (p.partner && !ptBusy(p)) m *= 1.15;
         if (p.trait == 'oneman') m *= 1.25;
         if (p.trait == 'charm') m *= 1.1;
         if (hasT('oneman')) m *= .85;
@@ -914,6 +922,8 @@ class Game {
     if (b.war > 0) p *= .85;
     // ブランド・設備の古び・技術の世代・消費税・特許・社長の経歴（1.1.0+30）
     p *= lifePowF(b);
+    // 社長が現場を回った事業は、しばらく少し強い（1.1.0+45）
+    p *= visitF(b);
     return p;
   }
 
@@ -1035,6 +1045,12 @@ class Game {
         tradeCalc(b);
         // 設備の古びの修繕・ITの遅れ・保険（1.1.0+30）
         b.profit -= lifeCost(b);
+        // 社長が取引先を回った事業は、原価が少し安い（1.1.0+45）
+        final ss = supplySave(b);
+        if (ss > 0) {
+          b.profit += ss;
+          cogsOf[b.id] = math.max(0.0, (cogsOf[b.id] ?? 0) - ss);
+        }
       }
     }
     // 業種の市場の大きさは、この計算のあいだは変わらないので1回ずつだけ求める（会社が900社あると、会社ごとに求めると重い）
@@ -1204,6 +1220,7 @@ class Game {
         'home': home,
         'pres': pres.toJson(),
         'net': net,
+        'circle': circle.toJson(),
         'seen': seen,
         'hint': hint,
         'meet': meet?.toJson(),
@@ -1368,6 +1385,12 @@ class Game {
     s.landSell = i('landSell');
     s.lent = [for (final e in (j['lent'] as List? ?? [])) Lend.fromJson((e as Map).cast<String, dynamic>())];
     s.vcExt = j['vcExt'] == true;
+    // 人脈は 1.1.0+45 から5種類。それより前のセーブの「人脈 0〜5」を移し替える
+    s.circle = CircleState.fromJson((j['circle'] as Map?)?.cast<String, dynamic>());
+    if (j['circle'] == null && s.net > 0) {
+      s.netMigrate(s.net);
+      s.net = 0;
+    }
     // 地域の重み（1.1.0+26 から保存する。月の初めに求めた値なので、読み込んだ月の値で作り直すと、続きの進み方がわずかに変わっていた）
     final rg = j['reg'] as List?;
     s.reg = rg != null && rg.length == 3 ? [for (final x in rg) (x as num).toDouble()] : regFor(s.yr());

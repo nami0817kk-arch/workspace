@@ -29,6 +29,8 @@ class ScreenTone {
   static const money = ScreenTone(Color(0xFF0F7D78), Color(0xFFDCF2F0), Color(0xFF0C6C68));
   static const world = ScreenTone(Color(0xFF2B6C8F), Color(0xFFE0EEF5), Color(0xFF235C7B));
   static const zukan = ScreenTone(Color(0xFF8A4F2A), Color(0xFFF6E8DE), Color(0xFF7A4423));
+  /// 社長の画面（1.1.0+45）
+  static const pres = ScreenTone(Color(0xFFA2462F), Color(0xFFFBE6DF), Color(0xFF8E3A25));
 }
 
 /// 動きの時間（月を進めたときの数字の動き）。テストでは0に差し替えている

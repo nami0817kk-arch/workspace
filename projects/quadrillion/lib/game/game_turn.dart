@@ -354,6 +354,8 @@ extension GameTurn on Game {
     }
     // 社長の腕は、事業を進める中で磨かれる（1.1.0+32。game_pres.dart）
     presGrowMonth(N);
+    // 人脈の薄れ・相棒に任せた仕事・相棒の出来事（1.1.0+45。game_circle.dart。乱数は別の並び）
+    circleMonthly(N);
     final dieAge = hasT('stamina') ? 78 : 70;
     if (pres.age > dieAge && rnd() < (pres.age - dieAge) * .004) presDies(N);
     // お金
@@ -576,6 +578,7 @@ extension GameTurn on Game {
       life.workCat = null;
       life.married = false;
     }
+    if (p.partner) ptTookOver(p);
     if (p.partner && p.stake != 0) {
       sh.own += p.stake;
       sh.pt = math.max(0, sh.pt - p.stake);

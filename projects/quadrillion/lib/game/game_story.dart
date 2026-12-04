@@ -201,7 +201,8 @@ extension GameStory on Game {
 
   /// 強気で押し切ったときに解任される確率
   double oustChance() {
-    final f = friendlyStake(), h = hostileStake();
+    // 「創業からの相棒」は取締役会で社長の味方をして、ほかの株主を説いて回る（1.1.0+45）
+    final f = friendlyStake() + founderVoice(), h = hostileStake();
     return clampD(h / math.max(f + h, 1e-9), .1, .85);
   }
 

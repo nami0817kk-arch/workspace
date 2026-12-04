@@ -788,8 +788,9 @@ class Pilot {
     where = '社長の行動 $kind';
     await tab('town');
     final h0 = s.hUsed;
-    // 社長の行動は右の帯の「社長の行動」の小窓から（1.1.0+25）
+    // 社長の行動は「社長」の画面から（1.1.0+45。上の帯の「社長 残り○時間」で飛ぶ）
     await pressKey('pres-open');
+    if (ctl.tab != 'pres') note('上の帯の「社長」の近道で社長の画面に移らない');
     switch (kind) {
       case 'work':
         await money('日銭', s.workIncome(), () async {
@@ -797,12 +798,18 @@ class Pilot {
           await drain();
         });
       case 'net':
-        if (s.net >= 5) {
-          await drain();
-          return;
-        }
-        await pressText(tr('人脈を作る'));
+        // 人脈は5種類。今月まだ会っていない相手のうち、いちばん低いものに会う（お金が足りなければ見送る）
+        final k = (netKinds.where((k) => !s.netMetNow(k) && s.cash > s.netCost(k) * 3 && s.canT(s.netHourKey(k))).toList()
+              ..ssort((a, b) => s.nwOf(a).compareTo(s.nwOf(b))))
+            .firstOrNull;
+        if (k == null) return;
+        final v0 = s.nwOf(k);
+        await pressKey('net-$k');
         await drain();
+        if (s.nwOf(k) <= v0) note('人脈（$k）が育たない: $v0 → ${s.nwOf(k)}');
+        if (s.hUsed - h0 != s.hrs(s.netHourKey(k))) note('人脈（$k）の時間: 札は${s.hrs(s.netHourKey(k))}時間、実際は${s.hUsed - h0}');
+        mark('人脈');
+        return;
       case 'scout':
         await pressText(tr('事業の種を探す'));
         await drain();
@@ -834,7 +841,8 @@ class Pilot {
     }
     if (!s.listed && s.sh.own > 60 && s.turn > 14 && s.turn - (s.lastOffer ?? -99) >= 12 && s.cash < s.cap * .05) {
       await tab('stock');
-      final v = s.cap * .1;
+      // 投資家の人脈があるほど多く集まる（1.1.0+45）
+      final v = s.cap * .1 * s.vcF();
       await money('投資家から集める', v, () async {
         await pressText(tr('投資家から集める（{0}・全員の割合−10%）', [yen(v)]));
         await drain();
@@ -967,7 +975,8 @@ class Pilot {
     await t.pump(const Duration(milliseconds: 400));
     check();
     final p = s.staff.first;
-    final item = find.text(tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : '', p.age]));
+    // 相棒は「相棒・」の印つき（1.1.0+45）
+    final item = find.text(tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : p.partner ? tr('相棒・') : '', p.age]));
     if (!_has(item)) {
       note('後継ぎの候補が出ない');
       return;
@@ -1282,6 +1291,7 @@ class Pilot {
   /// 1か月ぶんの手を、人が遊ぶ順に打つ
   Future<void> month() async {
     final m = s.turn;
+    if (verbose) say('月 $m（${s.year}年${s.q}月）・事業${s.biz.length}・直前 $where');
     if (s.biz.isEmpty) {
       // 事業を全部失ったら、最初の事業を決め直す
       await tab('town');

@@ -152,6 +152,13 @@ extension GameEvents on Game {
           if (c != null && c.rival != null) e = evRivalScene(c, st('kind'), a);
         case 'motion':
           e = evMotion(st('review'), st('eval'), st('motion'), Voice(who: st('bw'), role: st('br'), kind: 'board', say: st('bs')), dn('target'), dn('cost'), dn('p'));
+        // 相棒の出来事（1.1.0+45。game_circle.dart）
+        case 'pclash':
+          final p = pe('p');
+          if (p != null && p.partner) e = evPtClash(p, st('k'), ind: a['ind'] as String?, b: bz('b'), m0: dn('m0'));
+        case 'ppoach':
+          final p = pe('p');
+          if (p != null && p.partner) e = evPtPoach(p);
         case 'quarrel':
           final x = pe('a'), y = pe('b');
           if (x != null && y != null) e = quarrelEv(x, y);
