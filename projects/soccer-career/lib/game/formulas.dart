@@ -366,8 +366,9 @@ class Formulas {
   /// リーグ優勝が CM 1.4 / DM 1.2 / WG 1.1 回、CB・GK は 4.0 回だった。
   static double teammateGoalShareFor(Position position) => switch (position) {
     Position.st => 0.62,
-    Position.wg => 0.84,
-    Position.am => 0.97,
+    // AM・WG は 2026-12-04 に自分の局面を持ち、取る点が変わった（AM 29→約140）。
+    Position.wg => 0.87,
+    Position.am => 0.86,
     Position.cm || Position.dm => 0.97,
     Position.sb || Position.cb || Position.gk => 1.0,
   };
