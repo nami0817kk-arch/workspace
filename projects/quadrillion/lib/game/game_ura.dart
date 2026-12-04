@@ -155,6 +155,10 @@ class UraState {
   /// 見つかった数
   int caught = 0;
 
+  /// 社長が一度でも裏の手を打ったか。打つまでは、CPU の会社の裏の手はニュースだけで、会社の力は動かさない
+  /// （裏の手を使わない遊びの流れ・乱数の並びを、前の版と同じに保つ）
+  bool on = false;
+
   /// CPU の会社が打った手（{c: 会社の番号, k: 手, t: 月}）
   List<Map<String, dynamic>> cpu = [];
 
@@ -171,6 +175,7 @@ class UraState {
         if (hireCut != 0) 'hc': hireCut,
         if (stop.isNotEmpty) 'st': stop.map((k, v) => MapEntry('$k', v)),
         if (caught != 0) 'n': caught,
+        if (on) 'on': true,
         if (cpu.isNotEmpty) 'cpu': cpu,
       };
 
@@ -190,6 +195,7 @@ class UraState {
       ..hireCut = (j['hc'] as num?)?.round() ?? 0
       ..stop = {for (final e in ((j['st'] as Map?) ?? {}).entries) int.parse('${e.key}'): (e.value as num).round()}
       ..caught = (j['n'] as num?)?.round() ?? 0
+      ..on = j['on'] == true
       ..cpu = [for (final e in (j['cpu'] as List? ?? [])) (e as Map).cast<String, dynamic>()];
     return s;
   }
@@ -299,6 +305,7 @@ extension GameUra on Game {
     final cost = uraCost(k);
     if (k != 'land' && cost > 0) cfAdd('misc', -cost);
     ura.did[k] = turn;
+    ura.on = true;
     ura.susp = math.min(100, ura.susp + (uraSuspAdd[k] ?? 15));
     final r = UraRec(k: k, t: turn, y: year, q: q);
     String m;
@@ -610,7 +617,8 @@ extension GameUra on Game {
   }
 
   // ===== CPU の会社 =====
-  /// CPU の会社の裏の手（宿敵はときどき打ち、見つかると強制捜査のニュースになる。ほかの会社にも、まれに強制捜査が入る）
+  /// CPU の会社の裏の手（宿敵はときどき打ち、見つかると強制捜査のニュースになる。ほかの会社にも、まれに強制捜査が入る）。
+  /// 会社の力が動くのは、社長が一度でも裏の手を打ってから（[UraState.on]）。それまではニュースだけ
   void cpuUraMonthly(void Function(String, [String]) N) {
     // 打った手が明るみに出る
     for (final x in ura.cpu.toList()) {
@@ -623,10 +631,12 @@ extension GameUra on Game {
       }
       if (ur() >= .02) continue;
       ura.cpu.remove(x);
-      for (final b in c.biz) {
-        b.power *= .88;
+      if (ura.on) {
+        for (final b in c.biz) {
+          b.power *= .88;
+        }
+        if (c.cash > 0) c.cash *= .9;
       }
-      if (c.cash > 0) c.cash *= .9;
       if (c.rival != null) {
         N(M('【不祥事】宿敵の{0}に強制捜査が入りました。{1}の疑いで、{2}社長の進退が問われています', [Nm(c.name), D(URACRIME.ja[k]!), Nm(c.presName)]), 'big');
       } else {
@@ -639,7 +649,7 @@ extension GameUra on Game {
       if (ur() >= .008) continue;
       final k = uraKinds[(ur() * uraKinds.length).floor().clamp(0, uraKinds.length - 1)];
       final b = c.biz[(ur() * c.biz.length).floor().clamp(0, c.biz.length - 1)];
-      b.power *= 1.06;
+      if (ura.on) b.power *= 1.06;
       ura.cpu.add({'c': c.id, 'k': k, 't': turn});
     }
     // ほかの会社にも、まれに強制捜査が入る（ニュースだけ。少しだけ弱くなる）
@@ -648,8 +658,10 @@ extension GameUra on Game {
       if (l.isNotEmpty) {
         final c = l[(ur() * l.length).floor().clamp(0, l.length - 1)];
         final k = uraKinds[(ur() * uraKinds.length).floor().clamp(0, uraKinds.length - 1)];
-        for (final b in c.biz) {
-          b.power *= .92;
+        if (ura.on) {
+          for (final b in c.biz) {
+            b.power *= .92;
+          }
         }
         N(M('{0}に強制捜査が入りました（{1}の疑い）', [Nm(c.name), D(URACRIME.ja[k]!)]));
       }

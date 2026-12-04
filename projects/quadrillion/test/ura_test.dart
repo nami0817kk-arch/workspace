@@ -541,6 +541,8 @@ void main() {
       final c = g.cos.where((x) => x.alive && x.parent != 'player' && x.biz.isNotEmpty).toList()
         ..sort((a, b) => (b.rival != null ? 1 : 0) - (a.rival != null ? 1 : 0));
       final co = c.first;
+      // 社長が一度でも裏の手を打ったあとは、CPU の会社の力も動く
+      g.ura.on = true;
       final p0 = co.biz.fold(0.0, (a, b) => a + b.power);
       final news = <(String, String)>[];
       for (var i = 0; i < 600 && !news.any((n) => n.$1.contains(co.name)); i++) {
@@ -558,8 +560,27 @@ void main() {
       expect(co.biz.fold(0.0, (a, b) => a + b.power), lessThan(p0));
     });
 
+    test('社長が裏の手を打つまでは、CPU の会社の裏の手はニュースだけ（会社の力は動かさず、前の版と同じ流れ）', () {
+      final g = _game(48);
+      expect(g.ura.on, isFalse);
+      final p0 = [for (final c in g.cos) for (final b in c.biz) b.power];
+      final co = g.cos.firstWhere((x) => x.alive && x.parent != 'player' && x.biz.isNotEmpty);
+      var news = 0;
+      for (var i = 0; i < 600; i++) {
+        g.ura.cpu.add({'c': co.id, 'k': 'tax', 't': g.turn});
+        g.cpuUraMonthly((m, [t = '']) => news++);
+      }
+      expect(news, greaterThan(0));
+      expect([for (final c in g.cos) for (final b in c.biz) b.power], p0);
+      // 打つと切り替わり、保存で残る
+      g.uraDo('squeeze');
+      expect(g.ura.on, isTrue);
+      expect(_reload(g).ura.on, isTrue);
+    });
+
     test('宿敵はときどき裏の手を打つ（控えめ）', () {
       final g = _game(48);
+      g.ura.on = true;
       final rivals = g.cos.where((x) => x.alive && x.rival != null && x.parent != 'player' && x.biz.isNotEmpty).length;
       if (rivals == 0) return;
       var used = 0;
