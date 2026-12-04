@@ -19,7 +19,7 @@
     const used = () => Object.values(f.points).reduce((a, b) => a + b, 0);
     const career = YA.CAREERS.find((c) => c.k === f.career);
     const coachNow = (k) => 8 + (career.coach[k] || 0) + f.points[k];
-    const left = h('div', { class: 'card pbody', style: 'flex:1.1;min-width:0' });
+    const left = h('div', { class: 'card pbody ngleft', style: 'flex:1.1;min-width:0' });
     const input = h('input', { type: 'text', maxlength: 12, placeholder: '名前（空なら「監督」）', value: f.name, style: 'width:100%;padding:7px 9px;border:1px solid #b9c7de;border-radius:8px;font:inherit;font-weight:700' });
     input.addEventListener('input', () => (f.name = input.value));
     input.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -28,8 +28,8 @@
     left.append(h('div', { class: 'note', style: 'margin:8px 0 3px' }, '経歴（最初の能力・資格・評判が変わります）'));
     for (const c of YA.CAREERS) left.append(h('button', { class: 'rolecard' + (f.career === c.k ? ' on' : ''), onclick: () => { f.career = c.k; rerender(); } }, h('div', { class: 'grow' }, h('b', {}, c.name), h('div', {}, h('span', { class: 'd' }, c.note)))));
     left.append(h('div', { class: 'note', style: 'margin:8px 0 3px' }, `自由に振り分ける点数：あと${YA.CAREER_POINTS - used()}`));
-    left.append(h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:5px' }, YA.COACH_ABS.map(([k, n, note]) => h('div', { class: 'card', style: 'padding:5px 8px;display:flex;align-items:center;gap:6px' }, h('div', { class: 'grow' }, h('b', {}, n), h('div', { class: 'note' }, note)), h('button', { class: 'btn sm', disabled: f.points[k] <= 0, why: 'これ以上は減らせません', onclick: () => { f.points[k]--; rerender(); } }, '−'), h('b', { style: 'width:20px;text-align:center' }, coachNow(k)), h('button', { class: 'btn sm', disabled: used() >= YA.CAREER_POINTS, onclick: () => { f.points[k]++; rerender(); } }, '＋')))));
-    const right = h('div', { class: 'card pbody', style: 'flex:1;min-width:0' });
+    left.append(h('div', { class: 'ngpts', style: 'display:grid;grid-template-columns:1fr 1fr;gap:5px' }, YA.COACH_ABS.map(([k, n, note]) => h('div', { class: 'card', style: 'padding:5px 8px;display:flex;align-items:center;gap:6px' }, h('div', { class: 'grow' }, h('b', {}, n), h('div', { class: 'note' }, note)), h('button', { class: 'btn sm', disabled: f.points[k] <= 0, why: 'これ以上は減らせません', onclick: () => { f.points[k]--; rerender(); } }, '−'), h('b', { style: 'width:20px;text-align:center' }, coachNow(k)), h('button', { class: 'btn sm', disabled: used() >= YA.CAREER_POINTS, onclick: () => { f.points[k]++; rerender(); } }, '＋')))));
+    const right = h('div', { class: 'card pbody ngright', style: 'flex:1;min-width:0' });
     right.append(h('div', { class: 'h', style: 'font-size:15px' }, '最初のクラブを選ぶ'), h('div', { class: 'note', style: 'margin:3px 0 5px' }, '部が上のクラブほど予算が大きく、素質のある選手が集まりますが、評価の目も厳しくなります。'));
     YA.START_CLUBS.forEach((c, i) => right.append(h('button', { class: 'rolecard' + (f.club === i ? ' on' : ''), onclick: () => { f.club = i; rerender(); } }, h('div', { class: 'grow' }, h('b', {}, c.name), h('div', {}, h('span', { class: 'd' }, c.note))), h('span', { class: 'chip ' + (c.tier === 1 ? 'trait' : c.tier === 2 ? 'pers' : 'gray') }, YA.TIER_NAME[c.tier]))));
     right.append(h('div', { class: 'row', style: 'margin-top:8px' }, h('span', { class: 'grow' }, '解任'), h('button', { class: 'btn sm' + (f.noFire ? ' on' : ''), onclick: () => { f.noFire = !f.noFire; rerender(); } }, f.noFire ? '解任なし' : '解任あり')), h('div', { class: 'note' }, '「解任なし」でも、評価が悪いと予算と信頼度は下がります。'));
@@ -43,13 +43,13 @@
           h('button', { class: 'btn sm' + (on ? ' on' : ''), onclick: () => { f.legacy = on ? null : q.name; rerender(); } }, on ? '連れていく' : '連れていかない')));
       }
     }
-    main.append(h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' },
-      h('div', { class: 'row', style: 'gap:8px;padding:14px 12px;border-radius:12px;color:#fff;background:linear-gradient(90deg,rgba(8,16,36,.7),rgba(8,16,36,.15)),' + (YA.titleSrc() ? `url(${YA.titleSrc()}) center/cover` : '#223') }, h('div', { class: 'h grow', style: 'font-size:19px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)' }, 'ユースの系譜　新しく始める'),
+    main.append(h('div', { class: 'ngview', style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' },
+      h('div', { class: 'row nghead', style: 'gap:8px;padding:14px 12px;border-radius:12px;color:#fff;background:linear-gradient(90deg,rgba(8,16,36,.7),rgba(8,16,36,.15)),' + (YA.titleSrc() ? `url(${YA.titleSrc()}) center/cover` : '#223') }, h('div', { class: 'h grow', style: 'font-size:19px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)' }, 'ユースの系譜　新しく始める'),
         // 空き枠で始めかけたときは、前の枠に戻れる
         app.prevSlot != null && app.prevSlot !== app.slot && U().store.get(YA.slotKey(app.prevSlot), null) ? h('button', { class: 'btn', style: 'min-height:38px', onclick: () => { const i = app.prevSlot; app.prevSlot = null; switchSlot(i); } }, `やめて前の枠（枠${app.prevSlot + 1}）に戻る`) : null,
         h('button', { class: 'btn pri', style: 'min-width:150px;min-height:38px;font-size:14px', onclick: () => { const opts = YA.makeStart({ name: f.name, career: f.career, club: f.club, points: f.points, noFire: f.noFire }); if (f.legacy) opts.legacy = YA.legacyTake(U().store, f.legacy);
  app.w =YA.newWorld((Date.now() % 90000) + 7, opts); app.ng = null; app.tab = 'home'; app.view = 'pre'; YA.saveWorld(true); YA.sfx.play('whistle'); rerender(); } }, 'この指導者で始める')),
-      h('div', { style: 'flex:1;min-height:0;display:flex;gap:8px' }, left, right)));
+      h('div', { class: 'ngcols', style: 'flex:1;min-height:0;display:flex;gap:8px' }, left, right)));
   };
 
   function loadErrView(main) {
@@ -239,7 +239,7 @@
     w.noticeTier = w.noticeTier || {};
     body.append(h('div', { class: 'row', style: 'margin-top:8px' }, h('div', { class: 'h grow' }, 'お知らせの重さ'), h('button', { class: 'btn sm', disabled: !Object.keys(w.noticeTier).length, why: 'いまは全部おすすめ（お知らせ）のままです', onclick: () => { w.noticeTier = {}; YA.saveWorld(true); rerender(); if (YA.toast) YA.toast('お知らせの重さを、全部おすすめに戻しました'); } }, '全部おすすめに戻す')), h('div', { class: 'note' }, '項目ごとに選べます。「必ず止める」はおまかせ進行でも止まります。「記録だけ」は出来事の記録にだけ残ります。'));
     const kinds = YA.NOTICE_KINDS.map((x) => x[0]).concat(['そのほか']);
-    const grid = h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:3px 14px' });
+    const grid = h('div', { class: 'ntgrid', style: 'display:grid;grid-template-columns:1fr 1fr;gap:3px 14px' });
     body.append(grid);
     for (const k of kinds) {
       const t = w.noticeTier[k] || 2;
