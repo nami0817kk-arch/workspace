@@ -114,15 +114,19 @@ Widget _netPanel(GameController ctl) {
       SectionHead(tr('人脈'), Icons.handshake_outlined,
           tone: ScreenTone.pres, trailing: DetailBtn(key: const ValueKey('detail-pres-net'), open: open, onTap: () => ctl.toggleShown('detail-pres-net'))),
       for (final k in netKinds) ...[
+        // 名前と数の下に棒（狭い列でもはみ出さないよう、名前・数・棒は残りの幅に収める）
         Row(children: [
-          SizedBox(width: Ui.sw(L.en ? 96 : 76), child: Text(NETN[k]!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(size: 12.5, bold: true))),
-          Expanded(child: AbBar(s.nwOf(k).round(), s.nwOf(k).round())),
-          SizedBox(
-            width: Ui.sw(40),
-            child: Text('${s.nwOf(k).round()}${s.netFading(k) ? '↓' : ''}',
-                textAlign: TextAlign.right, style: ts(size: 12.5, bold: true, color: s.netFading(k) ? Pal.warn : Pal.ink)),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(child: Text(NETN[k]!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ts(size: 12.5, bold: true))),
+                Text('${s.nwOf(k).round()}${s.netFading(k) ? '↓' : ''}', style: ts(size: 12.5, bold: true, color: s.netFading(k) ? Pal.warn : Pal.ink)),
+              ]),
+              const SizedBox(height: 2),
+              AbBar(s.nwOf(k).round(), s.nwOf(k).round()),
+            ]),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           _act(ctl, tr('会う'), () => ctl.act(() => s.meetNet(k)), k: s.netHourKey(k), key: ValueKey('net-$k'), dim: s.netMetNow(k) || s.cash < s.netCost(k)),
         ]),
         if (open) Padding(padding: const EdgeInsets.only(bottom: 4), child: Muted(tr('{0}（{1}）', [NETD[k], NETMEET[k]]), size: 11.5)),

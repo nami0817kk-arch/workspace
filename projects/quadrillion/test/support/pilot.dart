@@ -841,7 +841,8 @@ class Pilot {
     }
     if (!s.listed && s.sh.own > 60 && s.turn > 14 && s.turn - (s.lastOffer ?? -99) >= 12 && s.cash < s.cap * .05) {
       await tab('stock');
-      final v = s.cap * .1;
+      // 投資家の人脈があるほど多く集まる（1.1.0+45）
+      final v = s.cap * .1 * s.vcF();
       await money('投資家から集める', v, () async {
         await pressText(tr('投資家から集める（{0}・全員の割合−10%）', [yen(v)]));
         await drain();
@@ -974,7 +975,8 @@ class Pilot {
     await t.pump(const Duration(milliseconds: 400));
     check();
     final p = s.staff.first;
-    final item = find.text(tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : '', p.age]));
+    // 相棒は「相棒・」の印つき（1.1.0+45）
+    final item = find.text(tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : p.partner ? tr('相棒・') : '', p.age]));
     if (!_has(item)) {
       note('後継ぎの候補が出ない');
       return;
@@ -1289,6 +1291,7 @@ class Pilot {
   /// 1か月ぶんの手を、人が遊ぶ順に打つ
   Future<void> month() async {
     final m = s.turn;
+    if (verbose) say('月 $m（${s.year}年${s.q}月）・事業${s.biz.length}・直前 $where');
     if (s.biz.isEmpty) {
       // 事業を全部失ったら、最初の事業を決め直す
       await tab('town');
