@@ -325,6 +325,9 @@ class Game {
   /// 今年の利益の積み上げと、払った税金（年の初めに戻す）
   double ytdPre = 0, ytdTax = 0;
 
+  /// 今年、税金の逃げ道で払わずに済んだ税金（赤字の月に、払っていない分まで戻らないようにする。1.1.0+47）
+  double ytdTaxCut = 0;
+
   /// 先月返した元本
   double lastPrincipal = 0;
 
@@ -1190,6 +1193,7 @@ class Game {
         'missed': missed,
         'ytdPre': ytdPre,
         'ytdTax': ytdTax,
+        'ytdTaxCut': ytdTaxCut,
         'lastPrincipal': lastPrincipal,
         'ar': ar,
         'trade': trade.toJson(),
@@ -1311,6 +1315,7 @@ class Game {
       ..missed = i('missed')
       ..ytdPre = d('ytdPre')
       ..ytdTax = d('ytdTax')
+      ..ytdTaxCut = d('ytdTaxCut')
       ..lastPrincipal = d('lastPrincipal')
       ..ar = d('ar')
       ..trade = TradeState.fromJson((j['trade'] as Map?)?.cast<String, dynamic>())

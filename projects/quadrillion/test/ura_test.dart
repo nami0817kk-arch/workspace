@@ -204,6 +204,27 @@ void main() {
       expect(g.ura.recs.single.g, closeTo(normal * .5, normal * 1e-6));
     });
 
+    test('税金の逃げ道：そのあと赤字の月が来ても、戻るのは実際に払った税金まで（1.1.0+47）', () {
+      final g = _game();
+      if (g.uraWhyNot('tax') != null) return;
+      g.q = 5;
+      g.ytdPre = 0;
+      g.ytdTax = 0;
+      g.ytdTaxCut = 0;
+      g.uraDo('tax');
+      final dep = g.depMonth();
+      final paid = g.monthTax(1e8 + dep);
+      expect(paid, greaterThan(0));
+      expect(g.ytdTaxCut, closeTo(paid, paid * 1e-6), reason: '半分は払わずに済んでいる');
+      // 稼いだ分を全部失う赤字の月：戻りは払った分まで（前は払っていない分まで戻っていた）
+      final back = g.monthTax(-1e8 + dep);
+      expect(-back, closeTo(paid, paid * 1e-6));
+      expect(g.ytdTaxCut, closeTo(0, 1));
+      // 保存して読み込んでも残る
+      g.ytdTaxCut = 123;
+      expect(_reload(g).ytdTaxCut, 123);
+    });
+
     test('株価をあおる：上場していないと押せない。上場していれば短く跳ね上がって戻る', () {
       final g = _game();
       expect(tx(g.uraWhyNot('pump')!), contains('上場'));

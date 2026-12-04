@@ -554,6 +554,7 @@ extension GameReal on Game {
     if (q == 1) {
       ytdPre = 0;
       ytdTax = 0;
+      ytdTaxCut = 0;
     }
     // 1.1.0+30 から、店・工場などに使ったお金は耐用年数で減価償却し、税の計算で利益から引く
     ytdPre += p0 - depMonth();
@@ -561,7 +562,15 @@ extension GameReal on Game {
     final t = want - ytdTax;
     ytdTax = want;
     // 税金の逃げ道を使っているあいだは、その月の分が半分になる（1.1.0+46。game_ura.dart）
-    return uraTaxCut(t);
+    final paid = uraTaxCut(t);
+    if (t > 0) {
+      ytdTaxCut += t - paid;
+      return paid;
+    }
+    // 赤字の月の戻りは、実際に払った分まで。逃げ道で払わずに済んだ分は戻さない（1.1.0+47）
+    final keep = math.min(-t, ytdTaxCut);
+    ytdTaxCut -= keep;
+    return t + keep;
   }
 
   // ===== 経費の内訳 =====

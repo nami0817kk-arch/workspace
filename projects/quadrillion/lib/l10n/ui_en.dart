@@ -148,13 +148,19 @@ const Map<String, String> uiEn = {
   '生まれたばかり': 'brand new',
   '沈み中': 'Declining',
   '市場 {0}': 'market {0}',
-  '{0}への裏の手': 'Dirty tricks vs {0}',
+  '{0}への妨害': 'Sabotage {0}',
+  '妨害する': 'Sabotage',
+  '宿敵への妨害': 'Sabotaging Rivals',
+  'ばれにくい': 'low risk',
+  '少し危ない': 'some risk',
+  '危ない': 'risky',
+  'かなり危ない': 'very risky',
   '手を1つ使います。値段は手ごとに決まっています。使うほど、ばれやすくなります。': 'Uses 1 move. Each trick has a fixed price. The more you use them, the likelier you get caught.',
-  '{0}（{1}・ばれる見込み {2}%）': '{0} ({1}, {2}% risk)',
-  '決算の数字を飾ります。ばれる見込みは{0}%。ばれると上場廃止になり、信用は2年のあいだ地に落ちます。':
-      "You'll dress up the numbers. {0}% chance of getting caught. If caught, you're delisted and your reputation is wrecked for 2 years.",
-  '決算の数字を飾ります。ばれる見込みは{0}%。ばれると信用は2年のあいだ地に落ちます。':
-      "You'll dress up the numbers. {0}% chance of getting caught. If caught, your reputation is wrecked for 2 years.",
+  '{0}（{1}・{2}）': '{0} ({1}, {2})',
+  '決算の数字を飾ります。ばれやすさは「{0}」。ばれると上場廃止になり、信用は2年のあいだ地に落ちます。':
+      "You'll dress up the numbers. Risk of getting caught: {0}. If caught, you're delisted and your reputation is wrecked for 2 years.",
+  '決算の数字を飾ります。ばれやすさは「{0}」。ばれると信用は2年のあいだ地に落ちます。':
+      "You'll dress up the numbers. Risk of getting caught: {0}. If caught, your reputation is wrecked for 2 years.",
   '粉飾する': 'Cook the books',
   '。対象は「{0}」': '. Target: {0}',
   '会社を丸ごと売る': 'Sell the company',

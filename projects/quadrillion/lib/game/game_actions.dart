@@ -1336,6 +1336,7 @@ extension GameActions on Game {
     soldOut = 0;
     ytdPre = 0;
     ytdTax = 0;
+    ytdTaxCut = 0;
     trade.trapped.clear();
     trade.sup.clear();
     trade.adapt.clear();
