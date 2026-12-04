@@ -49,17 +49,41 @@ class FighterScreen extends StatelessWidget {
           final f = ctl.game.fighter(id);
           if (f == null) return const Scaffold();
           final trainer = ctl.game.trainerOf(f);
-          ListView tab(List<Widget> c) => ListView(padding: const EdgeInsets.only(bottom: 32), children: c);
+          // 畳んだ見出しの下に行が隠れないよう、各タブは見出しの分だけ下げて始める
+          Widget tab(List<Widget> c) => Builder(
+                builder: (ctx) => CustomScrollView(slivers: [
+                  SliverOverlapInjector(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(ctx)),
+                  SliverPadding(padding: const EdgeInsets.only(bottom: 32), sliver: SliverList(delegate: SliverChildListDelegate(c))),
+                ]),
+              );
           return DefaultTabController(
             length: 5,
             child: Scaffold(
-              appBar: AppBar(backgroundColor: C.bg, title: Text(f.fullName, style: ts(17, w: FontWeight.w700))),
-              body: Column(children: [
-                _Top(f: f),
-                FighterStrip(g: ctl.game, f: f),
-                _Standing(ctl: ctl, f: f),
-                const SizedBox(height: 6),
-                TabBar(
+              appBar: AppBar(
+                backgroundColor: C.bg,
+                title: Text(f.fullName, style: ts(17, w: FontWeight.w700), overflow: TextOverflow.ellipsis),
+                actions: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 16),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                      Text(tr('総合 ', 'OVR '), style: ts(11, c: C.sub)),
+                      Text('${f.ovr}', style: ts(18, w: FontWeight.w700, c: f.overall >= 14 ? C.gold : C.text)),
+                    ]),
+                  ),
+                ],
+              ),
+              // 上の顔と数字は下へ送ると畳まれ、タブの見出しだけが上に残る
+              body: NestedScrollView(
+                headerSliverBuilder: (context, _) => [
+                  SliverToBoxAdapter(
+                    child: Column(children: [
+                      _Top(f: f),
+                      FighterStrip(g: ctl.game, f: f),
+                      _Standing(ctl: ctl, f: f),
+                      const SizedBox(height: 6),
+                    ]),
+                  ),
+                  SliverOverlapAbsorber(handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context), sliver: SliverPersistentHeader(pinned: true, delegate: _TabsHeader(TabBar(
                   labelStyle: ts(13, w: FontWeight.w700),
                   unselectedLabelStyle: ts(13),
                   labelColor: C.text,
@@ -67,9 +91,9 @@ class FighterScreen extends StatelessWidget {
                   indicatorColor: C.red,
                   dividerColor: C.line,
                   tabs: [Tab(text: tr('様子', 'Status')), Tab(text: tr('能力', 'Ratings')), Tab(text: tr('練習', 'Training')), Tab(text: tr('扱い', 'Manage')), Tab(text: tr('歩み', 'Story'))],
-                ),
-                Expanded(
-                  child: TabBarView(children: [
+                )))),
+                ],
+                body: TabBarView(children: [
                     // 様子：次の試合・状態・型
                     tab([
                       _FightPlan(ctl: ctl, f: f),
@@ -180,14 +204,27 @@ class FighterScreen extends StatelessWidget {
                       _Manage(ctl: ctl, f: f),
                     ]),
                     // 歩み：年表・名場面・戦績表
-                    LifeTab(ctl: ctl, f: f),
+                    LifeTab(ctl: ctl, f: f, wrap: tab),
                   ]),
-                ),
-              ]),
+              ),
             ),
           );
         },
       );
+}
+
+/// 選手の画面のタブの見出し（畳んだ後も上に残す）
+class _TabsHeader extends SliverPersistentHeaderDelegate {
+  _TabsHeader(this.bar);
+  final TabBar bar;
+  @override
+  double get minExtent => bar.preferredSize.height;
+  @override
+  double get maxExtent => bar.preferredSize.height;
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(color: C.bg, child: bar);
+  @override
+  bool shouldRebuild(_TabsHeader old) => true;
 }
 
 class _Top extends StatelessWidget {
@@ -968,11 +1005,11 @@ class _FightPlan extends StatelessWidget {
         Text('${tr('対', 'vs')} ${o.opp.fullName}・${o.opp.record}・${o.opp.style.label}${o.title != null ? tr('・${o.title!.ja}王座', ' · ${o.title!.en} title') : ''}', style: ts(12, c: C.sub, h: 1.5)),
       ]);
     }
-    if (offer.isNotEmpty) return box([Text(tr('試合の話が来ている（試合の画面で返事をする）', 'There is an offer waiting (answer on the Fights tab)'), style: ts(13, w: FontWeight.w700, c: C.gold))]);
+    if (offer.isNotEmpty) return box([Text(tr('試合の話が来ている（予定のタブで返事をする）', 'There is an offer waiting (answer on the Schedule tab)'), style: ts(13, w: FontWeight.w700, c: C.gold))]);
     if (f.age < 17) return box([Text(tr('17歳になるまで試合には出られない', 'He can fight once he turns 17'), style: ts(13, c: C.sub))]);
     return box([
-      Text(tr('試合は決まっていない', 'No fight booked'), style: ts(14, w: FontWeight.w700)),
-      Text(tr('試合の話は2〜3か月前に届く。待たずに興行主に頼むこともできる', 'Offers come 2–3 months ahead. You can also ask promoters to find one'), style: ts(12, c: C.sub, h: 1.5)),
+      Text(tr('試合を組む', 'Make a fight'), style: ts(14, w: FontWeight.w700)),
+      Text(tr('試合の話は2〜3か月前に届く。待たずに自分から申し込むこともできる', 'Offers come 2–3 months ahead. You can also set one up yourself'), style: ts(12, c: C.sub, h: 1.5)),
       const SizedBox(height: 6),
       if (ctl.game.asking(f))
         Text(tr('相手の陣営に申し込んでいる（1〜2週で返事）', 'Waiting for the other camp to reply (1–2 weeks)'), style: ts(13, w: FontWeight.w700, c: C.good))
@@ -980,7 +1017,7 @@ class _FightPlan extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => showMatchSheet(context, ctl, f),
           icon: const Icon(Icons.person_search, size: 18),
-          label: Text(tr('相手を選ぶ', 'Pick an opponent'), style: ts(14, w: FontWeight.w700)),
+          label: Text(tr('試合を組む', 'Make a fight'), style: ts(14, w: FontWeight.w700)),
           style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 44)),
         ),
       if (!ctl.game.asking(f))
@@ -994,7 +1031,7 @@ class _FightPlan extends StatelessWidget {
           ),
         ),
       const SizedBox(height: 4),
-      Text(tr('候補から相手と時期を選んで申し込む。待っていれば向こうからも話が届く', 'Choose an opponent and a date, or wait for offers to come in'), style: ts(11, c: C.faint, h: 1.45)),
+      Text(tr('ふつうの相手への申し込みと、ランキング上位・王者への挑戦を選べる。待っていれば向こうからも話が届く', 'Ask a regular opponent or challenge the rankings. Offers also come in if you wait'), style: ts(11, c: C.faint, h: 1.45)),
       const SizedBox(height: 8),
       Wrap(spacing: 0, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Padding(padding: const EdgeInsets.only(right: 8), child: Text(tr('試合の間隔', 'Fight pace'), style: ts(12, w: FontWeight.w700, c: C.sub))),

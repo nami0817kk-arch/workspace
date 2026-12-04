@@ -7,6 +7,7 @@ import '../game/game.dart';
 import '../game/lang.dart';
 import '../game/match.dart';
 import 'theme.dart';
+import '../game/world.dart';
 import '../game/goals.dart';
 import '../game/living.dart';
 import '../game/form.dart';
@@ -24,6 +25,16 @@ import '../game/peak.dart';
   if (g.asking(f)) return (tr('申し込んで返事待ち', 'Waiting on a reply'), C.sub);
   if (!g.canFight(f)) return (tr('まだ試合に出られない', 'Not cleared to fight yet'), C.sub);
   return (tr('試合は決まっていない', 'No fight booked'), C.sub);
+}
+
+/// ランキングと王座のひとこと（王者は金・ランカーは順位・それ以外はランキング外）
+(String, Color) standingLine(Game g, Fighter f) {
+  if (!f.licensed) return (tr('プロのライセンスなし', 'No pro license'), C.faint);
+  final belts = g.beltsOf(f);
+  if (belts.isNotEmpty) return (tr('${belts.map((t) => t.ja).join('・')}王者', '${belts.map((t) => t.en).join(' & ')} champion'), C.gold);
+  final ranks = [for (final t in Tier.values) if (g.rankOf(f, t) != null) tr('${t.ja}${g.rankOf(f, t)}位', '${t.en} #${g.rankOf(f, t)}')];
+  if (ranks.isEmpty) return (tr('ランキング外', 'Unranked'), C.sub);
+  return (ranks.join(tr('・', ' · ')), const Color(0xFFE8CF9A));
 }
 
 /// 今週の練習の負荷のひとこと

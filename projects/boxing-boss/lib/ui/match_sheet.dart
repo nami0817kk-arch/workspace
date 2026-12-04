@@ -11,19 +11,34 @@ import 'controller.dart';
 import 'face.dart';
 import 'opp_sheet.dart';
 import 'theme.dart';
+import 'fighter_strip.dart';
+import '../game/game.dart';
+import '../game/world.dart';
+import '../game/stats.dart';
 
-/// 相手を選ぶ：候補6〜8人から選び、試合の時期を決めて申し込む（1〜2週で返事）
+/// 試合を組む：ふつうの相手（候補から時期を決めて申し込む・1〜2週で返事）と、ランキング上位に挑む（返事はその場）を1枚に
 Future<void> showMatchSheet(BuildContext context, GameController ctl, Fighter f) => showSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (ctx) => _MatchSheet(ctl: ctl, f: f),
+      builder: (ctx) => _MatchSheet(ctl: ctl, f: f, outer: ScaffoldMessenger.maybeOf(context)),
     );
 
+/// 試合を組めない理由（組めるなら null）
+String? matchBlock(Game g, Fighter f) {
+  if (!f.licensed) return tr('プロのライセンスがない', 'No pro license yet');
+  if (f.age < 17) return tr('17歳になるまで試合に出られない', 'Can fight from 17');
+  if (f.sidelined || f.injured) return tr('怪我が治るまで組めない', 'Injured');
+  if (g.booked(f)) return tr('試合が決まっている', 'Already booked');
+  if (g.offers.any((x) => x.fighterId == f.id)) return tr('届いた話に返事をする', 'Answer the offer first');
+  return null;
+}
+
 class _MatchSheet extends StatefulWidget {
-  const _MatchSheet({required this.ctl, required this.f});
+  const _MatchSheet({required this.ctl, required this.f, this.outer});
   final GameController ctl;
   final Fighter f;
+  final ScaffoldMessengerState? outer;
   @override
   State<_MatchSheet> createState() => _MatchSheetState();
 }
@@ -31,41 +46,176 @@ class _MatchSheet extends StatefulWidget {
 class _MatchSheetState extends State<_MatchSheet> {
   WhenWanted when = WhenWanted.normal;
 
+  Widget _part(String t, String sub) => Padding(
+        padding: const EdgeInsets.only(top: 14, bottom: 6),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Transform.rotate(angle: 0.785, child: Container(width: 7, height: 7, color: C.gold)),
+            const SizedBox(width: 8),
+            Text(t, style: ts(15, w: FontWeight.w700, c: C.gold)),
+          ]),
+          const SizedBox(height: 2),
+          Text(sub, style: ts(11.5, c: C.sub, h: 1.45)),
+        ]),
+      );
+
+  Widget _note(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(t, style: ts(13, c: C.sub, h: 1.5)));
+
   @override
   Widget build(BuildContext context) {
     final g = widget.ctl.game, f = widget.f;
-    final opts = g.matchOptions(f);
+    final block = matchBlock(g, f);
+    final opts = block == null && !g.asking(f) ? g.matchOptions(f) : const <MatchOption>[];
+    final champ = g.beltsOf(f).isNotEmpty;
+    final wait = 4 - (g.week - f.lastChallenge);
+    final targets = block == null && wait <= 0 ? g.challengeTargets(f) : const <(Npc, Tier, bool)>[];
+    final (st, sc) = standingLine(g, f);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), children: [
-          Text(tr('${f.shortName}の相手を選ぶ', 'Pick an opponent for ${f.shortName}'), style: tsH(19)),
-          const SizedBox(height: 4),
-          Text(tr('申し込むと1〜2週で返事が来る。格上やランキング上位ほど断られやすい', 'Replies take 1–2 weeks. Higher-ranked camps turn you down more often'), style: ts(11, c: C.faint, h: 1.45)),
-          const SizedBox(height: 10),
-          Text(tr('試合の時期', 'When'), style: ts(12, w: FontWeight.w700, c: C.sub)),
-          const SizedBox(height: 4),
-          Wrap(spacing: 6, runSpacing: 4, children: [
-            for (final w in WhenWanted.values)
-              Padding(
-                padding: EdgeInsets.zero,
-                child: ChoiceChip(
-                  label: Text('${w.label}（${tr('${w.weeks}週後', 'in ${w.weeks} wk')}）', style: ts(12, w: FontWeight.w700, c: w == when ? Colors.white : C.text)),
-                  selected: w == when,
-                  selectedColor: C.redDeep,
-                  backgroundColor: C.surface2,
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => when = w),
-                ),
-              ),
-          ]),
-          const SizedBox(height: 8),
-          if (opts.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(tr('王者は王座の懸からない試合を組まない。防衛戦の話を待つか、上の王座へ申し込もう', 'Champions do not take non-title fights. Wait for a defense, or ask for a bigger title'), style: ts(13, c: C.sub, h: 1.5)),
+          Row(children: [
+            Face(seed: f.faceSeed, art: f.face, size: 40, hurt: f.injured),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('${f.shortName}の試合を組む', 'Make a fight for ${f.shortName}'), style: tsH(18)),
+                Text('${weightClasses[f.cls].label}・${f.record}・$st', style: ts(12, c: sc)),
+              ]),
             ),
-          for (final o in opts) _OptionCard(ctl: widget.ctl, f: f, o: o, when: when),
+          ]),
+          if (block != null) _note(tr('今は組めない：$block', "Can't book now: $block")),
+          if (block == null) ...[
+            _part(tr('ふつうの相手', 'Regular opponents'), tr('候補から相手と時期を選んで申し込む。1〜2週で返事。格上ほど断られやすい', 'Pick an opponent and a date. Replies take 1–2 weeks; stronger camps say no more often')),
+            if (g.asking(f))
+              _note(tr('相手の陣営に申し込んで返事待ち（1〜2週）', 'Waiting for the other camp to reply (1–2 weeks)'))
+            else if (champ)
+              _note(tr('王者は王座の懸からない試合を組まない。防衛戦の話を待つか、下の「ランキング上位に挑む」で上の王座へ', 'Champions do not take non-title fights. Wait for a defence, or go for a bigger title below'))
+            else ...[
+              Text(tr('試合の時期', 'When'), style: ts(12, w: FontWeight.w700, c: C.sub)),
+              const SizedBox(height: 4),
+              Wrap(spacing: 6, runSpacing: 4, children: [
+                for (final w in WhenWanted.values)
+                  ChoiceChip(
+                    label: Text('${w.label}（${tr('${w.weeks}週後', 'in ${w.weeks} wk')}）', style: ts(12, w: FontWeight.w700, c: w == when ? Colors.white : C.text)),
+                    selected: w == when,
+                    selectedColor: C.redDeep,
+                    backgroundColor: C.surface2,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => when = w),
+                  ),
+              ]),
+              const SizedBox(height: 8),
+              if (opts.isEmpty) _note(tr('今は候補がいない', 'No candidates right now')),
+              for (final o in opts) _OptionCard(ctl: widget.ctl, f: f, o: o, when: when),
+            ],
+            _part(tr('ランキング上位に挑む', 'Challenge the rankings'), tr('自分より上のランカーや王者に挑む。返事はその場で来る。断られたら4週あける', 'Go after fighters ranked above him, or a champion. They answer at once; after a refusal wait 4 weeks')),
+            if (wait > 0)
+              _note(tr('断られたばかり。あと$wait週で申し込める', 'Turned down recently. Try again in $wait wk'))
+            else if (targets.isEmpty)
+              _note(tr('挑める相手はまだいない。勝ってランキングの近くまで上がると選べる', 'No one to challenge yet. Win more to get near the rankings'))
+            else
+              for (final (n, t, title) in targets) _ChallengeCard(ctl: widget.ctl, f: f, n: n, t: t, title: title, outer: widget.outer),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+class _ChallengeCard extends StatelessWidget {
+  const _ChallengeCard({required this.ctl, required this.f, required this.n, required this.t, required this.title, this.outer});
+  final GameController ctl;
+  final Fighter f;
+  final Npc n;
+  final Tier t;
+  final bool title;
+  final ScaffoldMessengerState? outer;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final win = g.winChance(f, n);
+    final belt = title ? g.titleOfNpc(f.cls, n.id) : null;
+    final rank = g.ranking(f.cls, t).indexOf(n);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: cardDeco(border: title ? C.gold : C.goldEdge),
+      child: Row(children: [
+        InkWell(onTap: () => showOppSheet(context, ctl, f, n), child: Face(seed: n.seed, art: n.face, size: 44)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: InkWell(
+            onTap: () => showOppSheet(context, ctl, f, n),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(n.fullName, style: ts(15, w: FontWeight.w700), overflow: TextOverflow.ellipsis),
+              Text(
+                  title
+                      ? tr('${belt?.ja ?? t.ja}王者', '${belt?.en ?? t.en} champion')
+                      : rank >= 0
+                          ? tr('${t.ja}${rank + 1}位', '${t.en} #${rank + 1}')
+                          : tr('${t.ja}ランカー', '${t.en} ranked'),
+                  style: ts(12, w: FontWeight.w700, c: title ? C.gold : C.sub)),
+              Text('${n.record}・${tr('勝てる見込み${(win * 10).round()}割', 'win ~${(win * 100).round()}%')}', style: ts(11, c: C.sub)),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 6),
+        FilledButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            final ok = ctl.challenge(f, n, t, title);
+            outer?.showSnackBar(SnackBar(
+              content: Text(ok ? tr('${n.fullName}が受けた！試合が決まった', '${n.fullName} accepted! Fight booked') : tr('${n.fullName}の陣営に断られた', "${n.fullName}'s camp said no")),
+            ));
+          },
+          style: FilledButton.styleFrom(backgroundColor: title ? const Color(0xFF8A6A22) : C.red, minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 14)),
+          child: Text(tr('挑む', 'Challenge'), style: ts(13, w: FontWeight.w700)),
+        ),
+      ]),
+    );
+  }
+}
+
+/// 予定のタブの「試合を組む」の1行（選手ごと）。押すと試合を組むシート
+class MatchMakeRow extends StatelessWidget {
+  const MatchMakeRow({super.key, required this.ctl, required this.f});
+  final GameController ctl;
+  final Fighter f;
+  @override
+  Widget build(BuildContext context) {
+    final g = ctl.game;
+    final block = matchBlock(g, f);
+    final (st, sc) = standingLine(g, f);
+    final o = g.nextFixture(f);
+    final status = o != null
+        ? tr('次の試合 ${g.fightDay(o.week)}', 'Next: ${g.fightDay(o.week)}')
+        : block ?? (g.asking(f) ? tr('申し込んで返事待ち', 'Waiting on a reply') : tr('組める', 'Free to book'));
+    final can = block == null;
+    return InkWell(
+      onTap: can ? () => showMatchSheet(context, ctl, f) : null,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        child: Row(children: [
+          Face(seed: f.faceSeed, art: f.face, size: 38, hurt: f.injured),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(f.shortName, style: ts(14, w: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                const SizedBox(width: 6),
+                Text(weightClasses[f.cls].label, style: ts(11, c: C.sub)),
+              ]),
+              if (f.licensed) Text(st, style: ts(12, w: FontWeight.w700, c: sc)),
+              Text(status, style: ts(11.5, c: can ? C.sub : C.faint), maxLines: 1, overflow: TextOverflow.ellipsis),
+            ]),
+          ),
+          if (can)
+            FilledButton(
+              onPressed: () => showMatchSheet(context, ctl, f),
+              style: FilledButton.styleFrom(backgroundColor: C.red, minimumSize: const Size(0, 36), padding: const EdgeInsets.symmetric(horizontal: 14)),
+              child: Text(tr('試合を組む', 'Make a fight'), style: ts(12.5, w: FontWeight.w700)),
+            ),
         ]),
       ),
     );

@@ -119,8 +119,16 @@ extension MatchWork on Game {
   bool asking(Fighter f) => matchAsks.any((a) => a.fighterId == f.id);
 
   /// 申し込む：1〜2週で返事が来る
+  /// 申し込めない理由（王者は王座の懸からない試合をしない・上の段に上がった選手は下の段のランキングの相手と組まない）
+  String? askBlock(Fighter f, MatchOption o) {
+    if (beltsOf(f).isNotEmpty) return tr('王者は王座の懸からない試合を組まない。防衛戦の話を待つか、「試合を組む」の「ランキング上位に挑む」で上の王座へ挑む', 'Champions do not take non-title fights. Wait for a defence, or go for a bigger title via "Make a fight" → "Challenge the rankings"');
+    final t = o.tier;
+    if (t != null && t.index < stageOf(f)) return tr('${f.shortName}はもう${rankTier(f).ja}の段の選手。${t.ja}ランキングの相手とは組まない', '${f.shortName} is at the ${rankTier(f).en} level now and does not fight ${t.en}-ranked opponents');
+    return null;
+  }
+
   void askMatch(Fighter f, MatchOption o, WhenWanted when) {
-    if (!canFight(f) || booked(f) || asking(f)) return;
+    if (!canFight(f) || booked(f) || asking(f) || askBlock(f, o) != null) return;
     final rounds = licenseRounds(f);
     matchAsks.add(MatchAsk(fighterId: f.id, opp: o.opp, week: week + when.weeks, replyWeek: week + rng.range(1, 2), rounds: rounds, purse: pay(f, rounds, ranked: o.ranked), ranked: o.ranked, tier: o.tier));
     matchCache.remove(f.id);

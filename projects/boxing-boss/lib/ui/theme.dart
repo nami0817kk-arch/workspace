@@ -10,7 +10,7 @@ class C {
   static const line = Color(0xFF574738);
   static const text = Color(0xFFF5ECDF);
   static const sub = Color(0xFFC6B5A0);
-  static const faint = Color(0xFF948470);
+  static const faint = Color(0xFFA89782); // 小さな説明の字（背景との差を広げて読みやすく）
   static const red = Color(0xFFD03C2F);
   static const redDeep = Color(0xFF98271D);
   static const gold = Color(0xFFE2BC72);

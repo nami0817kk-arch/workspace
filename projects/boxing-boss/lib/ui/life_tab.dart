@@ -10,7 +10,8 @@ import 'theme.dart';
 
 /// 歩み：年表 → 名場面 → 戦績表
 class LifeTab extends StatelessWidget {
-  const LifeTab({super.key, required this.ctl, required this.f});
+  const LifeTab({super.key, required this.ctl, required this.f, this.wrap});
+  final Widget Function(List<Widget>)? wrap; // 選手の画面では、畳んだ見出しの分を下げる入れ物で包む
   final GameController ctl;
   final Fighter f;
   @override
@@ -19,7 +20,7 @@ class LifeTab extends StatelessWidget {
     final life = f.life;
     final hl = f.highlights;
     final recs = g.history.where((h) => h.fighterId == f.id).toList().reversed.toList();
-    return ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+    final children = <Widget>[
       SectionTitle(tr('年表', 'Timeline')),
       if (life.isEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Text(tr('まだ何もない', 'Nothing yet'), style: ts(12, c: C.faint))),
       for (final l in life) LifeRow(date: g.lifeDate(l), text: l.text, big: l.big),
@@ -52,7 +53,8 @@ class LifeTab extends StatelessWidget {
             ]),
           ),
         ),
-    ]);
+    ];
+    return wrap?.call(children) ?? ListView(padding: const EdgeInsets.only(bottom: 32), children: children);
   }
 }
 

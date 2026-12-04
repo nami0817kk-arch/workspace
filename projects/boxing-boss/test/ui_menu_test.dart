@@ -29,7 +29,8 @@ void main() {
     expect(f.menu.first, Train.dJab);
     expect(f.plan, TrainPlan.manual);
     // 方針を選ぶと献立が組み直される
-    await tester.ensureVisible(find.text('攻め中心'));
+    // 上に残るタブの見出しに隠れないよう、画面の中ほどへ寄せてから押す
+    await Scrollable.ensureVisible(tester.element(find.text('攻め中心')), alignment: 0.5);
     await tester.pumpAndSettle();
     await tester.tap(find.text('攻め中心'));
     await tester.pumpAndSettle();
