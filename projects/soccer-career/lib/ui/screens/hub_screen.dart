@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scene_art.dart';
 import '../../models/attributes.dart';
 import '../../models/role.dart';
 import '../../game/eligibility.dart';
@@ -325,24 +326,28 @@ class HubScreen extends StatelessWidget {
           },
         ),
         // 5つのタブをまとめて読める幅に収める。
-        body: ReadableWidth(
-          child: TabBarView(
-            children: [
-              _MatchTab(
-                controller: controller,
-                state: state,
-                stats: stats,
-                onPlay: () => _playNext(context),
-                onSimulate: () => _simulateOne(context),
-                onSimulateUntilEvent: () => _simulateUntilEvent(context),
-                onSimStyle: controller.setSimStyle,
-                onEndSeason: () => _endSeason(context),
-              ),
-              _PlayerTab(state: state, controller: controller),
-              _TrainingTab(state: state, controller: controller),
-              _ClubTab(state: state, controller: controller),
-              _CareerTab(state: state, stats: stats, controller: controller),
-            ],
+        // 下に空のスタジアムを薄く敷く（拠点の背景。高さは取らない）。
+        body: GroundBackdrop(
+          club: state.club,
+          child: ReadableWidth(
+            child: TabBarView(
+              children: [
+                _MatchTab(
+                  controller: controller,
+                  state: state,
+                  stats: stats,
+                  onPlay: () => _playNext(context),
+                  onSimulate: () => _simulateOne(context),
+                  onSimulateUntilEvent: () => _simulateUntilEvent(context),
+                  onSimStyle: controller.setSimStyle,
+                  onEndSeason: () => _endSeason(context),
+                ),
+                _PlayerTab(state: state, controller: controller),
+                _TrainingTab(state: state, controller: controller),
+                _ClubTab(state: state, controller: controller),
+                _CareerTab(state: state, stats: stats, controller: controller),
+              ],
+            ),
           ),
         ),
       ),
@@ -2732,66 +2737,81 @@ class _EventCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final event = controller.pendingEvent!;
+    final art = SceneArt.forEvent(event.id);
     return Card(
       color: theme.colorScheme.secondaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tr('今週', 'Week'),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSecondaryContainer,
-              ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 出来事の場面の絵（2026-12-04）。白いカードに文字だけだった。
+          // 横長に切って高さを抑える（3つの手が下に押し出されないように）。
+          if (art != null)
+            InkArt(
+              asset: art,
+              club: controller.state?.club,
+              aspectRatio: 2.4,
             ),
-            Text(event.title, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(event.body, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 16),
-            for (final choice in event.choices) ...[
-              // 同系色の塗りだと、地の文と見分けが付かず押せると分からなかった。
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  alignment: Alignment.centerLeft,
-                  side: BorderSide(color: theme.colorScheme.primary),
-                ),
-                icon: const Icon(Icons.chevron_right, size: 18),
-                iconAlignment: IconAlignment.end,
-                onPressed: () async {
-                  final outcome = choice.outcome;
-                  await controller.resolveEvent(choice);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(SnackBar(content: Text(outcome)));
-                },
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(choice.label),
-                      // 何に効くかを出す。名前だけの三択は、どれを押しても
-                      // 同じに見えて、選ぶ材料が一つも無かった。
-                      if (choice.effect.summary.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Text(
-                            choice.effect.summary.join(tr(' ・ ', ' - ')),
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                    ],
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('今週', 'Week'),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSecondaryContainer,
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ],
-        ),
+                Text(event.title, style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Text(event.body, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: 16),
+                for (final choice in event.choices) ...[
+                  // 同系色の塗りだと、地の文と見分けが付かず押せると分からなかった。
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      alignment: Alignment.centerLeft,
+                      side: BorderSide(color: theme.colorScheme.primary),
+                    ),
+                    icon: const Icon(Icons.chevron_right, size: 18),
+                    iconAlignment: IconAlignment.end,
+                    onPressed: () async {
+                      final outcome = choice.outcome;
+                      await controller.resolveEvent(choice);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(SnackBar(content: Text(outcome)));
+                    },
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(choice.label),
+                          // 何に効くかを出す。名前だけの三択は、どれを押しても
+                          // 同じに見えて、選ぶ材料が一つも無かった。
+                          if (choice.effect.summary.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                choice.effect.summary.join(tr(' ・ ', ' - ')),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

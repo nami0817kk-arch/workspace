@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scene_art.dart';
 import '../../l10n/lang.dart';
 import '../player_portrait.dart';
 import '../readable_width.dart';
@@ -71,6 +72,13 @@ class _RetiredScreenState extends State<RetiredScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              // 引退の絵（2026-12-04）。センターサークルに置いたスパイク。
+              InkArt(
+                asset: Moment.retire.asset,
+                club: state.club,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              const SizedBox(height: 16),
               Text(
                 state.nickname == null
                     ? state.player.name

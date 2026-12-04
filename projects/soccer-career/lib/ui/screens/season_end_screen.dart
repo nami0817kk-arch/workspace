@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../scene_art.dart';
 import '../../l10n/lang.dart';
 import '../budget_lines.dart';
 import '../readable_width.dart';
@@ -42,6 +43,28 @@ class SeasonEndScreen extends StatefulWidget {
 
   @override
   State<SeasonEndScreen> createState() => _SeasonEndScreenState();
+}
+
+/// この季の節目。重いものから1つだけ（2つ並べると、どちらも薄くなる）。
+///
+/// 優勝（リーグ・カップ）→ 昇格 → 代表に初めて呼ばれた → デビューの季 →
+/// 移ってきた最初の季。どれでもなければ null（絵を出さない）。
+Moment? _momentOf(CareerState state, ClubFate? fate) {
+  if (state.leaguePosition == 1 ||
+      state.cupStage == CupStage.winner ||
+      state.continentalStage == ContinentalStage.winner) {
+    return Moment.champion;
+  }
+  if (fate == ClubFate.promoted) return Moment.promotion;
+  if (state.seasonCaps > 0 && state.caps == state.seasonCaps) {
+    return Moment.callup;
+  }
+  if (state.history.isEmpty) return Moment.debut;
+  final last = state.history.last;
+  if (last.clubId.isNotEmpty && last.clubId != state.club.id) {
+    return Moment.transfer;
+  }
+  return null;
 }
 
 class _SeasonEndScreenState extends State<SeasonEndScreen> {
@@ -258,6 +281,9 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                       // 38試合の締めくくりが白いカードの小さな文字で、
                       // 選手証にも対戦カードにもクラブタブにも帯があるのに、
                       // ここだけ「どこで戦った1年か」が文字の中に埋もれていた。
+                      // 節目の絵（2026-12-04）。何も成していない季には出さない。
+                      if (_momentOf(state, fate) case final moment?)
+                        InkArt(asset: moment.asset, club: state.club),
                       _SeasonBand(
                         state: state,
                         fate: fate,

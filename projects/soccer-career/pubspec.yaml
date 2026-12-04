@@ -90,10 +90,12 @@ flutter:
         - asset: assets/fonts/NotoSansJP-Bold.ttf
           weight: 700
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  # 場面の絵（2026-12-04）。白黒の型をアプリの中でクラブの色に染める。
+  # 元は art_source/、変換は tool/art/make_art.py。
+  assets:
+    - assets/art/
+    - assets/art/scene/
+    - assets/art/moment/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
