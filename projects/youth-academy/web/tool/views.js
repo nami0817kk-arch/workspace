@@ -58,7 +58,8 @@ const html = read('shell.html')
   .replace('/*__IMGDATA__*/', () => read('imgdata.js'))
   .replace('/*__ART__*/', () => read('art.js'))
   .replace('/*__UIKITDATA__*/', () => read('uikitdata.js'))
-  .replace('/*__UIKIT__*/', () => read('uikit.js'));
+  .replace('/*__UIKIT__*/', () => read('uikit.js'))
+  .replace('/*__PORTRAIT__*/', () => read('portrait.js'));
 
 let fails = 0;
 const ok = (c, m) => {

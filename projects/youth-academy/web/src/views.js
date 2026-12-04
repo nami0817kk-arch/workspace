@@ -149,7 +149,7 @@
       top ? noticeTag(YA.noticeTier(w, top)) : null,
       h('span', { class: 'grow', style: 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px' }, top ? (top.week ? `${YA.wkName(top.week)} ` : '') + top.text : 'お知らせはありません'),
       h('b', { style: 'flex:none;color:var(--blue-d)' }, '一覧 ›')));
-    const wrap = h('div', { style: 'flex:1;min-height:0;display:flex;gap:8px' });
+    const wrap = h('div', { class: 'home-wrap', style: 'flex:1;min-height:0;display:flex;gap:8px' });
     // 左：週と大きなボタン、今週の試合
     const left = h('div', { class: 'card home-left', style: 'width:44%;min-width:260px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overflow-x:hidden' });
     const prom = (w.promises || []).filter((x) => w.players[x.pid]);
