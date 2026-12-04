@@ -823,6 +823,27 @@ async function clearEvents() {
     w.YA._ui.render();
   }
 
+  // 縦画面（2026-12-04 縦だけにした）：布陣ボードは縦長のピッチ（上が相手ゴール）、字は回さない。
+  // jsdom には matchMedia が無い（＝横のまま描く）ので、ここだけ縦を装って描き直す
+  {
+    const mm0 = w.matchMedia;
+    w.matchMedia = (q) => ({ matches: /portrait/.test(q), media: q, addListener() {}, removeListener() {} });
+    w.YA._ui.render();
+    const sv = d.querySelector('.board.tall svg');
+    const vb = sv ? sv.getAttribute('viewBox').split(' ').map(Number) : [];
+    ok(!!sv && vb[3] > vb[2], '縦画面の布陣ボードは縦長 ' + vb.join(' '));
+    const gs = sv ? [...sv.querySelectorAll('g[style*="grab"]')] : [];
+    const ty = (g) => +(/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')) || [0, 0, 0])[2];
+    const T = w.YA._ui.newOurs();
+    const gi = T.lineup.findIndex((s, i) => w.YA.posOfSlot(s, i) === 'GK');
+    const gkNum = gi >= 0 ? String(T.players[T.lineup[gi].pid].num) : '?';
+    const gk = gs.find((g) => g.querySelector('text') && g.querySelector('text').textContent === gkNum && ty(g) === Math.max(...gs.map(ty)));
+    ok(gs.length === 11 && !!gk && !gs.some((g) => (g.getAttribute('transform') || '').includes('rotate')), '縦のボード：11人・いちばん下が GK（自陣ゴールが下）・選手の札は回さない');
+    ok(txt().includes('▲ 攻める方向') && errors.length === 0, '縦のボードに「▲ 攻める方向」・例外なし ' + errors.slice(0, 2).join('|'));
+    w.matchMedia = mm0;
+    w.YA._ui.render();
+  }
+
   // 試合中
   btn('キックオフ').click();
   await sleep(300);
