@@ -335,28 +335,31 @@
     if (!TT.some(([k]) => k === ui.trt)) ui.trt = 'plan'; // 前の「コーチ」で来たときは予定へ（app.tt は点検用シミュレーションの設定が使っている）
     const wrap = h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' });
     const tabs = h('div', { class: 'tabs ttabs' }, TT.map(([k, n]) => h('button', { class: 'btn sm' + (ui.trt === k ? ' on' : ''), onclick: () => { ui.trt = k; rerender(); } }, n)));
-    const body = h('div', { style: 'flex:1;min-height:0;display:flex;gap:10px' });
+    // 2026-12-04 縦画面：中身は縦に積み、はみ出す分はこの中を縦にスクロール（個人は表だけがスクロール）
+    const body = h('div', { class: 'trbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto' });
     if (ui.trt === 'team') trainTeam(w, body);
     else if (ui.trt === 'ind') trainInd(w, ui, body);
     else trainPlan(w, body);
     // 下：この週の見込みと勧め（決定86：確かめて1押しで進む）
     const ex = YA.weekOutlook(w);
-    const foot = h('div', { class: 'row', style: 'gap:10px;background:#26385d;color:#fff;border-radius:10px;padding:5px 12px;min-height:40px' },
+    // 縦画面：1段目＝見込みの数と大きなボタン、2段目＝コーチの一言（折り返す）
+    const foot = h('div', { class: 'row trfoot', style: 'gap:4px 10px;flex-wrap:wrap;background:#26385d;color:#fff;border-radius:10px;padding:5px 10px;min-height:40px;flex:none' },
       h('b', {}, 'この週の見込み'), h('span', {}, '伸び ', h('b', { style: 'color:#ffd25e' }, ex.growth)), h('span', {}, '疲れ ', h('b', { style: 'color:#ffb08a' }, ex.fatigue)),
-      h('span', { class: 'grow', style: 'font-size:11px;opacity:.9' }, ex.tip),
+      h('span', { style: 'font-size:11px;opacity:.9;order:5;flex:1 1 100%' }, ex.tip),
       // ホームの同じボタンと同じ言葉・大きさ。ほかのボタンと押し違えないよう間を空ける（2026-11-17 点検）
-      w.phase === 'plan' ? h('button', { class: 'btn pri', style: WEEK_GO_STYLE + ';margin-left:14px;flex:none', onclick: () => { ui.tab = 'home'; runWeek(); } }, WEEK_GO) : null);
+      h('span', { style: 'flex:1' }),
+      w.phase === 'plan' ? h('button', { class: 'btn pri', style: WEEK_GO_STYLE + ';margin-left:14px;flex:1 1 auto', onclick: () => { ui.tab = 'home'; runWeek(); } }, WEEK_GO) : null);
     wrap.append(tabs, body, foot);
     main.append(wrap);
   }
   // 予定：月〜日。押すとメニューと強さを選ぶ
   function trainPlan(w, body) {
-    const left = h('div', { style: 'width:360px;flex:none;display:flex;flex-direction:column;gap:3px;min-height:0;overflow-y:auto' }, h('div', { class: 'row', style: 'gap:4px' }, h('div', { class: 'h grow' }, '今週の予定', h('span', { class: 'sub', 'data-int-legend': '', style: 'font-weight:600;margin-left:6px;font-size:11px' }, '●＝強さ')), sameAsLast(w), h('button', { class: 'btn sm', onclick: () => { YA.autoPlan(w); YA.saveWorld(); rerender(); } }, 'おまかせ')));
+    const left = h('div', { class: 'trplan', style: 'flex:none;display:flex;flex-direction:column;gap:3px' }, h('div', { class: 'row', style: 'gap:4px' }, h('div', { class: 'h grow' }, '今週の予定', h('span', { class: 'sub', 'data-int-legend': '', style: 'font-weight:600;margin-left:6px;font-size:11px' }, '●＝強さ')), sameAsLast(w), h('button', { class: 'btn sm', onclick: () => { YA.autoPlan(w); YA.saveWorld(); rerender(); } }, 'おまかせ')));
     const LOAD = { light: 1, normal: 2, hard: 3 };
     w.plan.days.forEach((d, i) => {
       const m = YA.MENUS[d.menu];
       const lv = m && m.fat > 0 ? LOAD[d.int] || 2 : 0;
-      left.append(h('button', { class: 'card', style: 'padding:3px 8px;display:flex;align-items:center;gap:8px;text-align:left;min-height:34px', onclick: () => pickMenu(i) },
+      left.append(h('button', { class: 'card', style: 'padding:3px 8px;display:flex;align-items:center;gap:8px;text-align:left;min-height:40px', onclick: () => pickMenu(i) },
         h('b', { style: 'width:22px;height:22px;border-radius:6px;background:var(--navy,#26385d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none' }, DAYS[i]),
         h('span', { class: 'chip ' + (d.menu === '休み' || d.menu === '回復' ? 'gray' : d.menu === '練習試合' ? 'instr' : 'pers'), style: 'font-size:11.5px' }, d.menu),
         h('span', { class: 'grow sub', style: 'font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, m ? m.note : ''),
@@ -365,7 +368,7 @@
     // 土日：試合と休み（決めることはない）
     const opp = YA.matchOf(w) ? YA.opponentOf(w) : null;
     for (const [dn, mn, note] of [['土', opp ? '試合' : '休み', opp ? `vs ${opp.name}` : '試合のない週'], ['日', '休み', '']]) left.append(h('div', { class: 'card', style: 'padding:2px 8px;display:flex;align-items:center;gap:8px;min-height:28px;opacity:.85' }, h('b', { style: 'width:22px;height:22px;border-radius:6px;background:var(--navy,#26385d);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none' }, dn), h('span', { class: 'chip ' + (mn === '試合' ? 'instr' : 'gray'), style: 'font-size:11.5px' }, mn), h('span', { class: 'grow sub', style: 'font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, note)));
-    const right = h('div', { style: 'flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px' });
+    const right = h('div', { style: 'flex:none;min-width:0;display:flex;flex-direction:column;gap:5px' });
     // 見込みの中身（伸び・疲れ・怪我のおそれ・コーチの一言）
     const ex = YA.weekOutlook(w);
     const hard = w.plan.days.filter((d) => d.int === 'hard' && YA.MENUS[d.menu] && YA.MENUS[d.menu].fat > 0).length;
@@ -377,14 +380,14 @@
     const tired = Object.values(w.players).filter((p) => p.inj <= 0 && (p.fat >= 55 || p.rest)).sort((a, b) => b.fat - a.fat).slice(0, 5);
     const tb = h('div', { class: 'card', style: 'flex:none;padding:5px 10px;display:flex;flex-direction:column;gap:2px' }, h('div', {}, h('b', {}, '疲れの高い子 '), h('span', { class: 'sub', style: 'font-size:11.5px' }, '押すと この週は休み → 軽め → 通常')));
     if (!tired.length) tb.append(h('div', { class: 'note' }, '疲れが溜まっている子はいません'));
-    for (const p of tired) tb.append(h('div', { class: 'pitem', role: 'button', style: 'cursor:pointer;min-height:30px;padding-top:1px;padding-bottom:1px', onclick: () => { p.rest = p.rest === null || p.rest === undefined ? 'rest' : p.rest === 'rest' ? 'light' : null; YA.saveWorld(); rerender(); } },
-      posc(p), h('span', { class: 'nm', style: 'width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, p.name), fatBar(p, 80), h('b', { style: 'width:26px;text-align:right;color:#c43c32' }, Math.round(p.fat)), h('span', { class: 'chip ' + (p.rest === 'rest' ? 'instr' : p.rest === 'light' ? 'pers' : 'gray'), style: 'width:40px;justify-content:center' }, p.rest === 'rest' ? '休み' : p.rest === 'light' ? '軽め' : '練習')));
+    for (const p of tired) tb.append(h('div', { class: 'pitem', role: 'button', style: 'cursor:pointer;min-height:36px;padding-top:1px;padding-bottom:1px', onclick: () => { p.rest = p.rest === null || p.rest === undefined ? 'rest' : p.rest === 'rest' ? 'light' : null; YA.saveWorld(); rerender(); } },
+      posc(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, p.name), fatBar(p, 70), h('b', { style: 'width:26px;text-align:right;color:#c43c32' }, Math.round(p.fat)), h('span', { class: 'chip ' + (p.rest === 'rest' ? 'instr' : p.rest === 'light' ? 'pers' : 'gray'), style: 'width:40px;justify-content:center' }, p.rest === 'rest' ? '休み' : p.rest === 'light' ? '軽め' : '練習')));
     right.append(tb);
     body.append(left, right);
   }
   // チーム：重点・戦術理解の内訳・展開ごとの指示
   function trainTeam(w, body) {
-    const right = h('div', { 'data-train-right': '', style: 'flex:1;min-width:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px' });
+    const right = h('div', { 'data-train-right': '', style: 'flex:none;min-width:0;display:flex;flex-direction:column;gap:8px' });
     const tf = w.plan.teamFocus || null;
     right.append(h('div', { class: 'card', style: 'padding:7px 10px;display:flex;flex-direction:column;gap:5px' }, h('b', {}, 'チームの重点（1つ）'),
       h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...Object.keys(YA.TEAM_FOCUS).map((k) => h('button', { class: 'btn sm' + (tf === k ? ' on' : ''), onclick: () => { w.plan.teamFocus = tf === k ? null : k; YA.saveWorld(); rerender(); } }, k))),
@@ -396,8 +399,10 @@
   // 個人：選手ごとの重点・特性練習・今週の休み
   function trainInd(w, ui, body) {
     ui.tf = ui.tf || 'all';
-    const col = h('div', { style: 'flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:4px' });
-    const strip = 'display:flex;gap:4px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none';
+    // 縦画面では表の中だけをスクロールすると狭い（上の帯で半分が埋まる）ので、帯と表をまとめて練習の中身（.trbody）ごとスクロールする
+    const col = h('div', { style: 'flex:none;min-width:0;display:flex;flex-direction:column;gap:4px' });
+    // 2026-12-04 縦画面：横にスクロールする帯はやめて折り返す
+    const strip = 'display:flex;gap:4px;align-items:center;flex-wrap:wrap;flex:none';
     const flat = (el) => { for (const c of [...el.querySelectorAll('button, b, .sub, .note')]) { c.style.flex = 'none'; c.style.whiteSpace = 'nowrap'; } return el; };
     const inTarget = (p) => ui.tf === 'all' || p.team === ui.tf || String(p.grade) === ui.tf || p.pos === ui.tf;
     const targets = Object.values(w.players).filter(inTarget);
@@ -406,7 +411,7 @@
       h('button', { class: 'btn sm', onclick: () => { YA.autoPlan(w); YA.saveWorld(); rerender(); } }, 'おまかせ'),
       h('button', { class: 'btn sm', onclick: () => { for (const p of Object.values(w.players)) if (p.fat > 60 && p.inj <= 0) p.rest = 'rest'; YA.saveWorld(); rerender(); } }, '疲れた子を休ます'),
       h('button', { class: 'btn sm', onclick: () => { for (const p of Object.values(w.players)) p.rest = null; YA.saveWorld(); rerender(); } }, '休み解除'),
-      h('span', { style: 'width:8px;flex:none' }),
+      h('span', { style: 'flex-basis:100%;height:0' }),
       h('b', { style: 'font-size:11px' }, '対象'),
       ...[['all', '全員'], ['A', 'A'], ['B', 'B'], ['1', '高1'], ['2', '高2'], ['3', '高3'], ['GK', 'GK'], ['DF', 'DF'], ['MF', 'MF'], ['FW', 'FW']].map(([k, n]) => h('button', { class: 'btn sm' + (ui.tf === k ? ' on' : ''), onclick: () => { ui.tf = k; rerender(); } }, n)),
       h('span', { class: 'sub' }, `${targets.length}人`))));
@@ -416,9 +421,12 @@
       h('span', { class: 'sub', style: 'margin-left:6px' }, '今週'),
       ...[[null, '通常'], ['light', '軽め'], ['rest', '休み']].map(([k, n]) => h('button', { class: 'btn sm', onclick: () => { for (const p of targets) if (p.inj <= 0) p.rest = k; YA.saveWorld(); rerender(); } }, n)))));
     const rows = targets.sort((a, b) => (a.team === b.team ? 0 : a.team === 'A' ? -1 : 1) || YA.POS15.indexOf(a.main) - YA.POS15.indexOf(b.main) || b.grade - a.grade);
-    const table = h('div', { class: 'card pbody scroll', style: 'flex:1;min-height:0;padding:4px 6px' });
+    const table = h('div', { class: 'card pbody scroll', style: 'flex:none;padding:4px 6px;display:flex;flex-direction:column;gap:4px' });
     // 2026-11-28 機能の整理：育成計画と悪い癖を直す練習を、選手の育成タブからこの表の列へ移した
-    table.append(h('div', { class: 'pitem', style: 'background:none;font-size:11px;color:var(--sub);font-weight:800' }, h('span', { style: 'width:22px' }), h('span', { style: 'width:20px' }), h('span', { class: 'grow' }, '選手'), h('span', { style: 'width:42px' }, '疲れ'), h('span', { style: 'width:110px' }, '重点にする能力'), h('span', { style: 'width:124px' }, '特性練習'), h('span', { style: 'width:58px' }, '育成計画'), h('span', { style: 'width:76px' }, '癖を直す'), h('span', { style: 'width:52px' }, '今週')));
+    // 2026-12-04 縦画面：表の9列は 390px に入らないので、1人1枚のカード（1段目＝位置・顔・番号と名前・学年とチーム・札・疲れ・今週、
+    //   2段目＝重点にする能力・特性練習・育成計画・癖を直す を2×2で。それぞれ小さな見出し付き）
+    const lab = (t, el) => h('div', { style: 'display:flex;flex-direction:column;gap:1px;min-width:0' }, h('span', { class: 'sub', style: 'font-size:10.5px;line-height:1.2' }, t), el);
+    const bst = 'width:100%;min-height:34px;';
     for (const p of rows) {
       const tp = p.train.trait;
       const lt = tp ? YA.learnable(p).find((x) => x.t === tp) : null;
@@ -426,19 +434,23 @@
       const pl = p.yplan && p.yplan.y === w.year ? p.yplan.k : null;
       const plLock = !!pl && w.week > 4;
       const hbOn = p.train.habit && (p.habits || []).indexOf(p.train.habit) >= 0 ? p.train.habit : null;
-      table.append(h('div', { class: 'pitem trainrow', style: 'cursor:default' },
-        posc(p),
-        YA.faceEl(W(), p, 22),
-        h('span', { class: 'num' }, p.num),
-        h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis' }, p.name, ' ', h('span', { class: 'sub', style: 'font-weight:600' }, gradeName(p.grade) + (p.team === 'A' ? ' A' : ' B')), ' ', flags(p)),
-        fatBar(p, 42),
-        h('button', { class: 'btn sm', style: 'width:110px;justify-content:space-between;gap:2px', onclick: () => pickFocus(p) }, p.train.policy && p.train.policy !== 'manual' ? h('span', { class: 'chip gray', style: 'font-size:10.5px;padding:0 3px' }, { strong: '得', weak: '苦', pos: '位' }[p.train.policy]) : null, h('span', { class: 'grow', style: 'text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0' }, p.train.focus || '未設定'), p.train.focus ? h('span', { class: 'sub' }, p.ab[p.train.focus]) : null),
-        h('button', { class: 'btn sm', style: 'width:124px;justify-content:space-between;white-space:nowrap;gap:2px', disabled: !!hbOn, why: `癖「${hbOn}」を直す練習のあいだは、特性の練習はできません`, onclick: () => pickTrait(p) }, h('span', { style: 'overflow:hidden;text-overflow:ellipsis' }, hbOn ? '（癖を直す練習中）' : tp || '未設定'), tp && !hbOn ? h('span', { class: 'sub' }, wk + '週') : null),
-        h('button', { class: 'btn sm yplanbtn' + (pl ? ' on' : ''), style: 'width:58px', disabled: plLock, why: '今年の計画は年度はじめ（4週まで）にしか変えられません', onclick: () => pickYPlan(w, p) }, pl || '未設定'),
-        (p.habits || []).length
-          ? h('button', { class: 'btn sm habitbtn' + (hbOn ? ' on' : ''), style: 'width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', onclick: () => pickHabit(w, p) }, hbOn ? `${Math.round((p.hbProg && p.hbProg[hbOn]) || 0)}%` : `癖${p.habits.length}つ`)
-          : h('span', { class: 'sub', style: 'width:76px;text-align:center;font-size:11px' }, 'なし'),
-        h('button', { class: 'btn sm' + (p.rest ? ' on' : ''), style: 'width:52px', disabled: p.inj > 0, why: '怪我をしている子は、休ませ方を変えられません', onclick: () => { p.rest = p.rest === null ? 'light' : p.rest === 'light' ? 'rest' : null; YA.saveWorld(); const st = table.scrollTop; rerender(); const t2 = document.querySelector('.card.pbody.scroll'); if (t2) t2.scrollTop = st; } }, p.inj > 0 ? '療養' : p.rest === 'rest' ? '休み' : p.rest === 'light' ? '軽め' : '通常')));
+      table.append(h('div', { class: 'pitem trainrow', style: 'cursor:default;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:5px 7px;flex:none' },
+        h('div', { style: 'display:flex;align-items:center;gap:5px;min-width:0' },
+          posc(p),
+          YA.faceEl(W(), p, 26),
+          h('span', { class: 'num' }, p.num),
+          h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, p.name, ' ', h('span', { class: 'sub', style: 'font-weight:600' }, gradeName(p.grade) + (p.team === 'A' ? ' A' : ' B'))),
+          h('span', { class: 'sub', style: 'font-size:10.5px;flex:none' }, '疲れ'),
+          fatBar(p, 36),
+          h('button', { class: 'btn sm' + (p.rest ? ' on' : ''), style: 'width:56px;min-height:34px;flex:none', disabled: p.inj > 0, why: '怪我をしている子は、休ませ方を変えられません', onclick: () => { p.rest = p.rest === null ? 'light' : p.rest === 'light' ? 'rest' : null; YA.saveWorld(); const b0 = document.querySelector('#main .trbody'); const st = b0 ? b0.scrollTop : 0; rerender(); const t2 = document.querySelector('#main .trbody'); if (t2) t2.scrollTop = st; } }, p.inj > 0 ? '療養' : p.rest === 'rest' ? '休み' : p.rest === 'light' ? '軽め' : '通常')),
+        flags(p).some(Boolean) ? h('div', { style: 'display:flex;flex-wrap:wrap;gap:3px;padding-left:2px' }, ...flags(p)) : null,
+        h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px' },
+          lab('重点にする能力', h('button', { class: 'btn sm focusbtn', style: bst + 'justify-content:space-between;gap:2px', onclick: () => pickFocus(p) }, p.train.policy && p.train.policy !== 'manual' ? h('span', { class: 'chip gray', style: 'font-size:10.5px;padding:0 3px' }, { strong: '得', weak: '苦', pos: '位' }[p.train.policy]) : null, h('span', { class: 'grow', style: 'text-align:left;white-space:normal;line-height:1.2;overflow-wrap:anywhere;min-width:0' }, p.train.focus || '未設定'), p.train.focus ? h('span', { class: 'sub', style: 'flex:none' }, p.ab[p.train.focus]) : null)),
+          lab('特性練習', h('button', { class: 'btn sm', style: bst + 'justify-content:space-between;white-space:normal;gap:2px', disabled: !!hbOn, why: `癖「${hbOn}」を直す練習のあいだは、特性の練習はできません`, onclick: () => pickTrait(p) }, h('span', { style: 'min-width:0;text-align:left;line-height:1.2;overflow-wrap:anywhere' }, hbOn ? '（癖を直す練習中）' : tp || '未設定'), tp && !hbOn ? h('span', { class: 'sub', style: 'flex:none' }, wk + '週') : null)),
+          lab('育成計画', h('button', { class: 'btn sm yplanbtn' + (pl ? ' on' : ''), style: bst, disabled: plLock, why: '今年の計画は年度はじめ（4週まで）にしか変えられません', onclick: () => pickYPlan(w, p) }, pl || '未設定')),
+          lab('癖を直す', (p.habits || []).length
+            ? h('button', { class: 'btn sm habitbtn' + (hbOn ? ' on' : ''), style: bst + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', onclick: () => pickHabit(w, p) }, hbOn ? `${Math.round((p.hbProg && p.hbProg[hbOn]) || 0)}%` : `癖${p.habits.length}つ`)
+            : h('span', { class: 'sub', style: 'font-size:11px;min-height:34px;display:flex;align-items:center' }, 'なし')))));
     }
     col.append(table);
     body.append(col);
@@ -467,11 +479,12 @@
   function sameAsLast(w) {
     return h('button', { class: 'btn sm', disabled: !w.lastPlan, why: 'まだ先週の練習がありません（1週進めると使えます）', onclick: () => { w.plan = JSON.parse(JSON.stringify(w.lastPlan)); YA.saveWorld(); rerender(); if (YA.toast) YA.toast('先週と同じ練習にしました'); } }, '先週と同じ');
   }
+  // 2026-12-04 縦画面：メニュー・重点・特性練習の窓は列を減らした（メニュー4→2・重点5→2・特性4→3。390px で字が切れないように）
   function pickMenu(i) {
     const w = W();
     modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(680px,97%);padding:10px;gap:7px' },
       h('div', { class: 'h' }, DAYS[i] + '曜日のメニュー'),
-      h('div', { style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:5px' }, YA.MENU_NAMES.map((n) => h('button', { class: 'btn' + (w.plan.days[i].menu === n ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;padding:6px 8px;text-align:left', onclick: () => { w.plan.days[i].menu = n; YA.saveWorld(); close(); rerender(); } }, h('b', {}, n), h('span', { style: 'font-weight:600;font-size:11px;opacity:.8' }, YA.MENUS[n].note)))),
+      h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px' }, YA.MENU_NAMES.map((n) => h('button', { class: 'btn' + (w.plan.days[i].menu === n ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;padding:6px 8px;text-align:left', onclick: () => { w.plan.days[i].menu = n; YA.saveWorld(); close(); rerender(); } }, h('b', {}, n), h('span', { style: 'font-weight:600;font-size:11px;opacity:.8' }, YA.MENUS[n].note)))),
       h('div', { class: 'row' }, h('span', { class: 'sub' }, '強さ'), ...['light', 'normal', 'hard'].map((k) => h('button', { class: 'btn sm' + (w.plan.days[i].int === k ? ' on' : ''), onclick: () => { w.plan.days[i].int = k; YA.saveWorld(); close(); rerender(); } }, YA.INTENS_NAMES[k])), h('span', { class: 'grow' }), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
       h('div', { class: 'note' }, 'きついほど伸びますが、疲れが溜まり怪我もしやすくなります。「回復」は疲れを抜く日です。GKはGKコーチが別メニューで見ます。')));
   }
@@ -479,7 +492,7 @@
     const list = p.pos === 'GK' ? YA.AB_GK.concat(YA.AB_MENTAL, YA.AB_PHYS) : YA.AB_FIELD;
     modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(680px,97%);max-height:94%;padding:10px;gap:6px' },
       h('div', { class: 'row' }, h('div', { class: 'h grow' }, `${p.name} の重点（今の値）`), h('button', { class: 'btn sm', onclick: () => { p.train.focus = null; p.train.policy = 'manual'; YA.saveWorld(); close(); rerender(); } }, '外す'), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
-      h('div', { class: 'scroll', style: 'display:grid;grid-template-columns:repeat(5,1fr);gap:4px;overflow:auto' }, list.map((n) => h('button', { class: 'btn sm' + (p.train.focus === n ? ' on' : ''), style: 'justify-content:space-between', onclick: () => { p.train.focus = n; p.train.policy = 'manual'; YA.saveWorld(); close(); rerender(); } }, n, h('b', {}, p.ab[n])))),
+      h('div', { class: 'scroll', style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow:auto' }, list.map((n) => h('button', { class: 'btn sm' + (p.train.focus === n ? ' on' : ''), style: 'justify-content:space-between', onclick: () => { p.train.focus = n; p.train.policy = 'manual'; YA.saveWorld(); close(); rerender(); } }, n, h('b', {}, p.ab[n])))),
       h('div', { class: 'row', style: 'gap:4px' }, h('span', { class: 'sub' }, '方針で決める：'), ...Object.entries(YA.FOCUS_POLICY).map(([k, n]) => h('button', { class: 'btn sm' + (p.train.policy === k ? ' on' : ''), onclick: () => { YA.setPolicy(p, k); YA.saveWorld(); close(); rerender(); } }, n))),
       h('div', { class: 'note' }, '重点にした能力は、ほかより多く伸びます。手で選ぶと、その能力のまま固定します（方針を選ぶと、伸びに合わせて毎週選び直します）。')));
   }
@@ -487,7 +500,7 @@
     const list = YA.learnable(p);
     modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(680px,97%);max-height:94%;padding:10px;gap:6px' },
       h('div', { class: 'row' }, h('div', { class: 'h grow' }, `${p.name} の特性練習（習得の目安）`), h('button', { class: 'btn sm', onclick: () => { p.train.trait = null; YA.saveWorld(); close(); rerender(); } }, '外す'), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
-      h('div', { class: 'scroll', style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;overflow:auto' }, list.map((x) => h('button', { class: 'btn sm' + (p.train.trait === x.t ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;gap:0', onclick: () => { p.train.trait = x.t; YA.saveWorld(); close(); rerender(); } }, h('b', {}, x.t), h('span', { style: 'font-weight:600;font-size:11px;opacity:.85' }, x.weeks <= 40 ? `約${x.weeks}週` : '1年では届かない')))),
+      h('div', { class: 'scroll', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:auto' }, list.map((x) => h('button', { class: 'btn sm' + (p.train.trait === x.t ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;gap:0', onclick: () => { p.train.trait = x.t; YA.saveWorld(); close(); rerender(); } }, h('b', {}, x.t), h('span', { style: 'font-weight:600;font-size:11px;opacity:.85' }, x.weeks <= 40 ? `約${x.weeks}週` : '1年では届かない')))),
       h('div', { class: 'note' }, '覚えやすさは、その特性に効く能力2つで決まります。向いていない子は時間がかかります。')));
   }
 
@@ -557,31 +570,34 @@
     sorts.addEventListener('change', () => { ui.psort = sorts.value; ui.pdesc = true; rerender(); });
     sorts.addEventListener('pointerdown', (e) => e.stopPropagation());
     const eye = YA.ent && YA.ent.eye && YA.futurePoint;
-    // 列（見出しを押すと並べ替え。同じ見出しをもう一度押すと逆順）
-    const COLS = [
-      ['印', 52, null], ['位置', 40, 'pos'], ['名前', 0, null], ['学年', 44, null], ['総合', 38, 'ovr'], [eye ? '将来' : '伸び', 44, 'grow'],
-      ['調子', 34, 'form'], ['疲れ', 46, 'fat'], ['今季', 92, 'mins'], ['今週', 40, 'wk'],
-    ];
-    const cell = (wd, kid, st) => h('span', { style: (wd ? `flex:none;width:${wd}px;` : 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;') + 'text-align:' + (wd ? 'center' : 'left') + ';font-size:12px;' + (st || '') }, kid);
-    const lhead = h('div', { class: 'row plhead', style: 'gap:4px;padding:2px 8px;font-size:10.5px;color:#7a8aa6;font-weight:800;border-bottom:1px solid var(--line)' },
-      COLS.map(([n, wd, k]) => k ? h('button', { class: 'phbtn' + (ui.psort === k ? ' on' : ''), style: (wd ? `flex:none;width:${wd}px;` : 'flex:1;') + 'border:none;background:none;font:inherit;color:' + (ui.psort === k ? 'var(--navy)' : 'inherit') + ';padding:0;min-height:26px;cursor:pointer', onclick: () => { if (ui.psort === k) ui.pdesc = ui.pdesc === false; else { ui.psort = k; ui.pdesc = true; } rerender(); } }, n + (ui.psort === k && k !== 'pos' ? (ui.pdesc === false ? '▲' : '▼') : '')) : h('span', { style: wd ? `flex:none;width:${wd}px;text-align:center` : 'flex:1' }, n)));
-    const marks = (p) => h('span', { style: 'display:inline-flex;gap:1px' }, p.kd && YA.kadaiDef ? h('span', { class: 'chip trait kchip', style: 'font-size:10.5px;padding:0 4px;line-height:16px' }, YA.kadaiDef(p.kd.t).short) : null, w.captain === p.id ? h('b', { style: 'color:var(--navy)', title: '' }, 'C') : null, p.inj > 0 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '怪') : null, p.unrest >= 3 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '不') : null);
+    // 2026-12-04 縦画面だけに（ユーザー「縦画面の方が人気みたい」）：10列の表は 390px に入らないので、1人1枚のカード（2段）にした。
+    //   1段目＝顔・位置・番号と名前・印（課題の札・C・怪我・不満）・総合、2段目＝学年とチーム・伸び（見抜く目なら将来）・調子・疲れ・今季・今週。
+    //   見出しの列はなくなったので、並べ替えは上の「並び」の札（押すと並べ替え、もう一度で逆順）。
+    const SORTS = [['pos', '位置'], ['ovr', '総合'], ['grow', eye ? '将来' : '伸び'], ['form', '調子'], ['fat', '疲れ'], ['mins', '今季'], ['wk', '今週']];
+    const lhead = h('div', { class: 'row plhead', style: 'gap:4px;flex-wrap:wrap;padding:1px 0 3px;border-bottom:1px solid var(--line)' },
+      h('span', { class: 'sub', style: 'font-size:11px;flex:none' }, '並び'),
+      SORTS.map(([k, n]) => h('button', { class: 'btn sm phbtn' + (ui.psort === k ? ' on' : ''), style: 'min-height:34px;padding:0 8px;font-size:12px', onclick: () => { if (ui.psort === k) ui.pdesc = ui.pdesc === false; else { ui.psort = k; ui.pdesc = true; } rerender(); } }, n + (ui.psort === k && k !== 'pos' ? (ui.pdesc === false ? '▲' : '▼') : ''))));
+    const marks = (p) => h('span', { class: 'pmarks', style: 'display:inline-flex;gap:2px;flex:none;align-items:center' }, p.kd && YA.kadaiDef ? h('span', { class: 'chip trait kchip', style: 'font-size:10.5px;padding:0 4px;line-height:16px' }, YA.kadaiDef(p.kd.t).short) : null, w.captain === p.id ? h('b', { style: 'color:var(--navy)', title: '' }, 'C') : null, p.inj > 0 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '怪我') : null, p.unrest >= 3 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '不満') : null);
+    const kv = (k, v) => h('span', { style: 'display:inline-flex;align-items:center;gap:3px;flex:none' }, h('span', { class: 'sub', style: 'font-size:10.5px' }, k), v);
     const list = h('div', { class: 'plist scroll ptable', style: 'flex:1;min-height:0' }, filtered.map((p) => {
       const sa = seasonA(w, p);
       const wg = weekGain(w, p);
-      return h('button', { class: 'pitem prow', onclick: () => { ui.pSel = p.id; ui._pSeen = p.id; ui.pOpen = true; ui.pTab = ui.pTab || 'prof'; ui._plistTop = list.scrollTop; rerender(); } },
-        cell(52, marks(p)), cell(40, posc(p)),
-        // 名前の左に小さな顔の絵（2026-11-28「顔とかも出したいよねー」）
-        cell(0, h('span', { style: 'display:flex;align-items:center;gap:5px;min-width:0' }, YA.faceEl(w, p, 28), h('span', { class: 'num', style: 'flex:none' }, p.num), h('span', { class: 'nm', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, p.name))),
-        cell(44, gradeName(p.grade) + p.team, 'color:#5a6a84'),
-        cell(38, h('b', {}, YA.rating(p))),
-        cell(44, eye ? '→' + YA.futurePoint(p) : '伸' + YA.coachStars(w, p), 'color:#7a8aa6;font-weight:800'),
-        cell(34, formArrow(p)),
-        cell(46, fatBar(p, 40)),
-        cell(92, sa.gp ? `${sa.gp}試合 ${sa.g}点${sa.avg != null ? ' ' + sa.avg.toFixed(1) : ''}` : '—', 'color:#5a6a84;font-size:11px'),
-        cell(40, wg ? h('b', { style: 'color:#1e6b37' }, '+' + wg) : h('span', { class: 'sub' }, '—')));
+      return h('button', { class: 'pitem prow', style: 'display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px 8px;text-align:left', onclick: () => { ui.pSel = p.id; ui._pSeen = p.id; ui.pOpen = true; ui.pTab = ui.pTab || 'prof'; ui._plistTop = list.scrollTop; rerender(); } },
+        h('span', { class: 'prow1', style: 'display:flex;align-items:center;gap:6px;min-width:0' },
+          YA.faceEl(w, p, 34), posc(p),
+          h('span', { class: 'num', style: 'flex:none' }, p.num),
+          h('span', { class: 'nm', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px' }, p.name),
+          marks(p),
+          h('span', { style: 'flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.05' }, h('span', { class: 'sub', style: 'font-size:10.5px' }, '総合'), h('b', { class: 'povr', style: 'font-size:16px' }, YA.rating(p)))),
+        h('span', { class: 'prow2', style: 'display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:11.5px;padding-left:40px' },
+          h('span', { style: 'color:#9fb0cc;flex:none' }, gradeName(p.grade) + ' ' + p.team),
+          kv(eye ? '将来' : '伸び', h('b', { style: 'color:#7a8aa6' }, eye ? '→' + YA.futurePoint(p) : '★' + YA.coachStars(w, p))),
+          kv('調子', formArrow(p)),
+          kv('疲れ', fatBar(p, 36)),
+          sa.gp ? kv('今季', h('span', {}, `${sa.gp}試合 ${sa.g}点${sa.avg != null ? ' ' + sa.avg.toFixed(1) : ''}`)) : null,
+          wg ? kv('今週', h('b', { style: 'color:#1e6b37' }, '+' + wg)) : null));
     }));
-    const head = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('div', { class: 'h', style: 'margin-right:4px' }, `選手（${filtered.length}人）`), sorts, chips, h('span', { class: 'sub', style: 'font-size:11px' }, '見出しを押すと並べ替え。選手を押すと詳しい画面'));
+    const head = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('div', { class: 'h', style: 'margin-right:4px' }, `選手（${filtered.length}人）`), sorts, chips);
     const card = h('div', { class: 'card pbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px;gap:4px' }, head, lhead, list);
     main.append(h('div', { style: 'flex:1;min-height:0;display:flex' }, card));
     if (ui._plistTop) list.scrollTop = ui._plistTop;
@@ -602,7 +618,8 @@
   // 2026-11-29 844×390 でスクロールなしに収める：上の帯と重なる行（学年・チーム・利き足・身長・性格）は外し、事情はコーチの報告にある。
   //   中身はなくさずに詰める＝長い行は1行で切り、全文は押すと下に出る（tip）。8週のグラフは低く、試合は1行、日誌は最新の1件（全部は押すと出る）
   function profileEl(w, p, ovRest, hidEl) {
-    const box = h('div', { class: 'pprof overview', style: 'display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,1.1fr);gap:5px;align-items:start' });
+    // 2026-12-04 縦画面：3列 → 1列に積む（能力の表 → 伸び方・プロフィール・ポジション → 状態・特性・課題中のこの子と）
+    const box = h('div', { class: 'pprof overview', style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start' });
     const secs = ovRest ? [...ovRest.querySelectorAll('.ovsec')] : [];
     const by = (t) => secs.find((s) => { const hd = s.querySelector(':scope > .ovh'); return hd && hd.textContent.startsWith(t); }) || null;
     const tight = (s) => { if (!s) return s; s.style.padding = '3px 7px'; const hd = s.querySelector(':scope > .ovh'); if (hd) hd.style.marginBottom = '1px'; return s; };
@@ -736,32 +753,7 @@
     box.append(c3);
     return box;
   }
-  // プロフィールの2列目と3列目の背をならす：画面に出したあと、はみ出す列の最後の欄を、もう一方の列に入るなら移す
-  // （特性の札が何段にもなる子などで、片方の列だけが溢れていた。jsdom では大きさが0なので何もしない）
-  function balanceProf(right) {
-    const cols = [...right.querySelectorAll('.pprof > .pcol')];
-    if (cols.length < 2) return;
-    const cs = getComputedStyle(right);
-    const avail = right.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
-    if (!(avail > 0)) return;
-    const hgt = (e) => e.getBoundingClientRect().height;
-    const [a, b] = hgt(cols[0]) > hgt(cols[1]) ? [cols[0], cols[1]] : [cols[1], cols[0]];
-    if (hgt(a) <= avail) return;
-    const ha = hgt(a), hb = hgt(b);
-    // 1つ移すか、1つずつ入れ替える。両方の列が収まる組み合わせのうち、背の差がいちばん小さいもの
-    let best = null;
-    for (const x of [...a.children]) {
-      const hx = hgt(x) + 4;
-      if (a.children.length > 1 && ha - hx <= avail && hb + hx <= avail) { const d = Math.abs((ha - hx) - (hb + hx)); if (!best || d < best.d) best = { d, x, y: null }; }
-      for (const y of [...b.children]) {
-        const hy = hgt(y) + 4;
-        if (ha - hx + hy <= avail && hb - hy + hx <= avail) { const d = Math.abs((ha - hx + hy) - (hb - hy + hx)); if (!best || d < best.d) best = { d, x, y }; }
-      }
-    }
-    if (!best) return;
-    if (best.y) a.append(best.y);
-    b.append(best.x);
-  }
+  // プロフィールの2列目と3列目の背をならす balanceProf は、2026-12-04 の縦画面で1列に積んだのでやめた（列がないので、ならす必要がない）
   // 概要（YA.playerOverview）を、コーチの報告に出す「コーチの見立て」と、プロフィールに出す残りに分ける
   function splitOverview(w, p) {
     const el = YA.playerOverview ? YA.playerOverview(w, p) : h('div', {});
@@ -790,29 +782,34 @@
     const ix = rows.findIndex((p) => p.id === sel.id);
     const go = (d) => { const n = rows[(ix + d + rows.length) % rows.length]; if (n) { ui.pSel = n.id; ui._pSeen = n.id; rerender(); const d2 = document.querySelector('#main .pdetail'); if (d2) d2.scrollTop = 0; } };
     const persTop = Object.values(YA.persVisible ? YA.persVisible(sel) : sel.pers || {}).filter((t) => t && t !== 'ふつう').slice(0, 2);
-    const nowrap = 'display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0';
-    const row1 = h('div', { class: 'phead1', style: nowrap + ';overflow:hidden' },
-      posc(sel), h('b', { class: 'pname', style: 'font-size:15px;color:var(--navy);white-space:nowrap' }, `${sel.num} ${sel.name}`),
+    // 2026-12-04 縦画面：帯は3段（1段目＝位置・名前、2段目＝学年とチーム・総合・伸びしろ・性格・足と身長・札（折り返す）、
+    //   3段目＝操作 Bに回す・比べる・◀ N/M ▶）。横に詰めて切るのをやめ、折り返して全部読めるようにした
+    const nowrap = 'display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap;min-width:0';
+    const row1 = h('div', { class: 'phead1', style: nowrap },
+      posc(sel), h('b', { class: 'pname', style: 'font-size:16px;color:var(--navy);min-width:0;overflow-wrap:anywhere' }, `${sel.num} ${sel.name}`),
+      h('span', { style: 'flex-basis:100%;height:0' }),
       h('span', { class: 'chip gray', style: 'flex:none' }, `${gradeName(sel.grade)} / ${sel.team}チーム`),
       h('span', { class: 'chip', style: 'flex:none;background:var(--navy);color:#fff;font-weight:800' }, '総合 ' + YA.rating(sel)),
       (YA.ent && YA.ent.eye && YA.futurePoint) ? h('span', { class: 'chip trait', style: 'flex:none', tip: '見抜く目：' + YA.futureRange(w, sel).text }, '将来 ' + YA.futurePoint(sel)) : h('span', { class: 'chip trait', style: 'flex:none', tip: '伸びしろ：' + YA.futureRange(w, sel).text }, '伸びしろ ', YA.starsEl([YA.coachStars(w, sel), YA.coachStars(w, sel)])));
-    const info2 = h('span', { style: nowrap + ';flex:1;overflow:hidden' },
+    const info2 = h('span', { class: 'pinfo2', style: nowrap + ';flex:1 1 100%' },
       persTop.length ? h('span', { class: 'chip pers', style: 'flex:none' }, persTop.join('・')) : null,
       h('span', { class: 'sub', style: 'font-size:11px;flex:none;white-space:nowrap' }, `${sel.foot === 'L' ? '左足' : sel.foot === 'B' ? '両足' : '右足'}・${sel.height}cm`),
       ...flags(sel).filter(Boolean).map((e) => { e.style.flex = 'none'; e.style.whiteSpace = 'nowrap'; return e; }));
     const row2 = h('div', { class: 'phead2', style: nowrap },
       info2,
-      h('span', { class: 'pacts', style: 'display:flex;gap:4px;flex:none;align-items:center' },
-        h('button', { class: 'btn sm', onclick: () => swapTeam(sel) }, sel.team === 'A' ? 'Bに回す' : 'Aに上げる'),
-        h('button', { class: 'btn sm', onclick: () => YA.compareModal(w, sel) }, '比べる'),
-        h('span', { style: 'width:6px' }),
-        h('button', { class: 'btn sm', 'aria-label': '前の選手', onclick: () => go(-1) }, '◀'),
+      h('span', { class: 'pacts', style: 'display:flex;gap:5px;flex:1 1 100%;align-items:center' },
+        h('button', { class: 'btn sm', style: 'min-height:36px', onclick: () => swapTeam(sel) }, sel.team === 'A' ? 'Bに回す' : 'Aに上げる'),
+        h('button', { class: 'btn sm', style: 'min-height:36px', onclick: () => YA.compareModal(w, sel) }, '比べる'),
+        h('span', { style: 'flex:1' }),
+        h('button', { class: 'btn sm', style: 'min-height:36px;min-width:40px', 'aria-label': '前の選手', onclick: () => go(-1) }, '◀'),
         h('span', { class: 'sub', style: 'font-size:11px' }, `${ix + 1}/${rows.length}`),
-        h('button', { class: 'btn sm', 'aria-label': '次の選手', onclick: () => go(1) }, '▶')));
-    const head = h('div', { class: 'phead', style: 'display:flex;align-items:center;gap:6px;padding:1px 2px 0;flex:none' },
-      h('button', { class: 'btn sm', style: 'flex:none', onclick: () => { ui.pOpen = false; rerender(); } }, '‹ 一覧'),
-      YA.faceEl(W(), sel, 44),
-      h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, row1, row2));
+        h('button', { class: 'btn sm', style: 'min-height:36px;min-width:40px', 'aria-label': '次の選手', onclick: () => go(1) }, '▶')));
+    const head = h('div', { class: 'phead', style: 'display:flex;flex-direction:column;gap:4px;padding:1px 2px 0;flex:none' },
+      h('div', { style: 'display:flex;align-items:flex-start;gap:6px;min-width:0' },
+        h('button', { class: 'btn sm', style: 'flex:none;min-height:36px', onclick: () => { ui.pOpen = false; rerender(); } }, '‹ 一覧'),
+        YA.faceEl(W(), sel, 52),
+        h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px' }, row1)),
+      row2);
     const right = h('div', { class: 'card pbody pdetail', style: 'flex:1;min-width:0;min-height:0;padding:6px 8px' });
     const starMsg0 = ui.starMsg;
     ui.starMsg = null;
@@ -849,7 +846,7 @@
       const spend = sa || h('div', { class: 'note', style: 'align-self:center' }, '課題を出すと、この子と過ごす働きかけ（居残り練習・ご飯・目標の約束など）ができます（コーチの報告の「課題を出す」）。');
       growT.append(h('div', { class: 'ovsec ptalkbox', style: 'padding:5px 9px;display:flex;flex-direction:column;gap:3px' },
         h('div', { class: 'ovh', style: 'margin-bottom:0' }, '話す・過ごす'),
-        h('div', { style: 'display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.6fr);gap:10px;align-items:start' }, talk, spend)));
+        h('div', { class: 'ptalkgrid', style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start' }, talk, spend)));
     }
 
     // ---------- コーチの報告 ----------
@@ -884,7 +881,7 @@
         for (const n of dg.querySelectorAll('.note')) { n.style.fontSize = '11px'; n.style.lineHeight = '1.35'; }
         rightC.append(dg);
       }
-      rep.append(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px;align-items:start' }, left, rightC));
+      rep.append(h('div', { class: 'prepgrid', style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start' }, left, rightC));
       // 下の1段：伸び・調子と性格・事情・ポジション
       const g = (v, lo, hi) => (v >= hi ? '良い' : v <= lo ? '低い' : 'ふつう');
       const unrest = sel.unrest > 3 ? '不満が溜まっている' : sel.unrest > 1.5 ? '気にしていることがある' : '不満はなさそう';
@@ -909,11 +906,11 @@
         head('ポジション', h('button', { class: 'btn sm', style: 'min-height:24px;padding:0 6px;font-size:10.5px;margin-left:auto', disabled: sel.pos === 'GK', why: 'GK はポジションを変えられません', onclick: () => posModal(w, sel) }, '変える')),
         h('div', { style: 'font-size:11px;line-height:1.35;white-space:nowrap' }, `登録 ${YA.POS_LABEL[sel.main]}／向き ${sel.bestKnown || sel.pos === 'GK' ? YA.POS_LABEL[sel.best] : '？'}`),
         sel.adapt > 0 ? h('span', { class: 'fit bad', style: 'font-size:10.5px' }, `慣れるまで${sel.adapt}週`) : null);
-      rep.append(h('div', { class: 'pfoot', style: 'display:grid;grid-template-columns:auto minmax(0,2.3fr) minmax(0,1fr) auto;gap:5px;align-items:stretch' }, growthBox(sel), cond, bg, posBox));
+      rep.append(h('div', { class: 'pfoot', style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:stretch' }, growthBox(sel), posBox, cond, bg));
     }
 
     // ---------- 成績と経歴 ----------
-    const hist = h('div', { class: 'phist', style: 'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start' });
+    const hist = h('div', { class: 'phist', style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start' });
     {
       const stats = h('div', {});
       const sa = seasonA(w, sel);
@@ -945,12 +942,10 @@
     const show = () => {
       tabsEl.replaceChildren(...PT.map(([k, n]) => h('button', { class: 'btn sm' + (ui.pTab === k ? ' on' : ''), onclick: () => { ui.pTab = k; show(); } }, n)));
       right.replaceChildren({ prof, grow: growT, rep, hist }[ui.pTab] || prof);
-      if (ui.pTab === 'prof') balanceProf(right);
       right.scrollTop = 0;
     };
     show();
     main.append(h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;min-height:0' }, head, tabsEl, right));
-    if (ui.pTab === 'prof') balanceProf(right); // 画面に入ってから測る（show の時点ではまだ大きさがない）
   }
   // ポジション変更（15個から選ぶ。向いていない位置にも変えられる）。前は選手画面の様子の欄（views2.js の playerExtras）にあった
   function posModal(w, sel) {

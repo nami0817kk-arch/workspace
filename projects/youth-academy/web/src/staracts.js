@@ -168,12 +168,13 @@
       h('div', { class: 'row' }, h('div', { class: 'h grow' }, '課題中の子と過ごす'), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
       ...YA.STAR_ACTS.map((d) => { const why = YA.starActWhy(w, p, d.k); return h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;flex-direction:column;gap:0' }, h('b', { style: 'font-size:12px' }, d.name), h('span', { style: 'font-size:11.5px;line-height:1.4' }, d.about), why ? h('span', { style: 'font-size:11px;color:#8a5a00;font-weight:700' }, why) : null); })));
     return h('div', { class: 'staracts', style: 'display:flex;flex-direction:column;gap:3px;min-width:0' },
-      h('div', { class: 'row', style: 'gap:4px' }, h('b', { class: 'grow', style: 'font-size:12px' }, `課題中の子と過ごす（今週あと${Math.max(0, left)}回・課題中の子全体で週${YA.STAR_ACT_WEEK}回）`), h('button', { class: 'btn sm', style: 'min-height:24px;padding:0 8px;font-size:11px', onclick: about }, '説明を見る')),
+      h('div', { class: 'row', style: 'gap:4px' }, h('b', { class: 'grow', style: 'font-size:12px' }, `課題中の子と過ごす（今週あと${Math.max(0, left)}回・課題中の子全体で週${YA.STAR_ACT_WEEK}回）`), h('button', { class: 'btn sm', style: 'min-height:34px;padding:0 8px;font-size:11px;flex:none', onclick: about }, '説明を見る')),
       p.pact ? h('div', { class: 'note', style: 'color:var(--ink)' }, YA.pactLine(w, p)) : null,
-      h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px' },
+      // 2026-12-04 縦画面：3列 → 2列（390px で札が切れないように）、押す所は高さ40px
+      h('div', { class: 'sagrid', style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px' },
         YA.STAR_ACTS.map((d) => {
           const why = YA.starActWhy(w, p, d.k);
-          return h('button', { class: 'btn sm saact', style: 'flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-height:33px;padding:1px 6px;gap:1px;line-height:1.2', disabled: !!why, why: why || '',
+          return h('button', { class: 'btn sm saact', style: 'flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-height:40px;padding:2px 6px;gap:1px;line-height:1.2', disabled: !!why, why: why || '',
             onclick: () => { const r = YA.starAct(w, p, d.k); app.saMsg = { pid: p.id, t: r.msg, line: r.line }; if (YA.saveWorld) YA.saveWorld(); if (rerender) rerender(); } },
           h('b', { style: 'font-size:11.5px' }, d.name),
           h('span', { style: 'display:flex;flex-wrap:nowrap;gap:2px;overflow:hidden;max-width:100%' }, ...(YA.STAR_ACT_TAGS[d.k] || []).slice(0, 2).map((t) => h('span', { class: 'chip ' + (/疲れ|年1回/.test(t) ? 'gray' : 'trait'), style: 'font-size:10.5px;padding:0 4px;line-height:15px;white-space:nowrap' }, t))));
