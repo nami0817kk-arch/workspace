@@ -253,7 +253,7 @@ extension GamePeople on Game {
   ({int grad, int mid, int poach, double q}) hireMarket() {
     final n = normOf();
     final rp = coRep(), un = unempOf();
-    var qq = (rp - 40) / 50 + (un - 4) / 12 + net * .1 + (culture == 'merit' ? .3 : 0) + (hasT('noble') ? -.5 : 0) + (anyTr('charm') ? .15 : 0);
+    var qq = (rp - 40) / 50 + (un - 4) / 12 + hireQAdd() + (culture == 'merit' ? .3 : 0) + (hasT('noble') ? -.5 : 0) + (anyTr('charm') ? .15 : 0);
     // 伸びている業種（ネットと未来の分類が波に乗っている時）は人が集まる
     if (techBoom > 1.05 && biz.any((b) => techCats.contains(indm[b.ind]!.cat))) qq += .2;
     // 景気が良いと人が取り合いになり、質が下がる
@@ -269,7 +269,7 @@ extension GamePeople on Game {
               ? 1
               : 0)
         : (rnd() < .5 ? 1 : 0);
-    final mid = clampI((1.5 + n.hop * 14 + (un - 4) * .3 + rp / 50).round(), 2, 6);
+    final mid = clampI((1.5 + n.hop * 14 + (un - 4) * .3 + rp / 50).round(), 2, 6) + hireMidAdd();
     final rivals = cos.where((c) => c.alive && c.parent != 'player').length;
     final poach = rivals == 0 ? 0 : clampI((rnd() * (1 + rp / 60)).floor(), 0, 2);
     return (grad: grad, mid: mid, poach: poach, q: qq);

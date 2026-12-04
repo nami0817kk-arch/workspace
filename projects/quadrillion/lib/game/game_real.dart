@@ -57,6 +57,16 @@ const Map<String, double> hoursOf = {
   'assoc': 12, // 業界団体の役職（1.1.0+30）
   'media': 10, // 取材・講演
   'donate': 2, // 寄付
+  // 1.1.0+45（game_circle.dart）
+  'netIntl': 30, // 海外の経営者に会いに行く（出張）
+  'visit': 16, // 現場を回る
+  'suppliers': 12, // 取引先を回る
+  'fair': 10, // 採用の場に出る
+  'rivalMeet': 8, // 宿敵の社長と会う
+  'family': 24, // 家族と過ごす
+  'drink': 6, // 相棒と飲みに行く
+  'assign': 2, // 相棒に大きな仕事を任せる（話すだけ）
+  'intro': 4, // 相棒の人脈を借りる（紹介の席）
 };
 
 /// 借金が年の利益の何倍を超えると金利が上がるか（段ごとの上乗せ。年の率）
@@ -167,7 +177,8 @@ extension GameReal on Game {
     final own = biz.where((b) => !b.deleg).length, dl = biz.length - own;
     var h = 10.0 + own * 6 + dl * 2 + staff.length * 2 + subs().length * 3 + (listed ? 10 : 0) + (bankCtl > 0 ? 12 : 0);
     if (holding) h = 10 + (h - 10) * .5;
-    return h;
+    // 相棒が副社長なら、会議と決めごとの一部を引き受けてくれる（1.1.0+45）
+    return h * meetF();
   }
 
   /// 今月まだ使える時間（無理をして使える上限までの残り）
@@ -197,13 +208,17 @@ extension GameReal on Game {
   String? needT(String k, [double times = 1]) {
     if (freeTime) return null;
     if (down > 0) return M('社長は倒れて休んでいます（あと{0}か月）', [down]);
+    // 相棒が下ごしらえを済ませた手は、社長の時間がかからない（1.1.0+45）
+    if (vouchFree(k)) return null;
     if (hLeft() < hrs(k) * times) return M('今月の社長の時間が足りません（{0}時間かかります・残り{1}時間）', [jsRound(hrs(k) * times), jsRound(hLeft())]);
     return null;
   }
 
   /// 時間を使う
   void useT(String k) {
-    if (!freeTime) hUsed += hrs(k);
+    if (freeTime) return;
+    if (vouchUse(k)) return;
+    hUsed += hrs(k);
   }
 
   /// 時間が足りなければ文を返し、足りれば使って null を返す
@@ -331,9 +346,9 @@ extension GameReal on Game {
   double borrowLimit() {
     final a = math.max(0.0, annualProfit());
     // 1.1.0+26 から、店などの数で利益の伸びが遅くなったので、稼ぐ力の倍率を3倍から2.5倍にした（5年で返す借金が利益を超えないように）
-    final mult = (unitsOn ? 2.5 : 3.0) * (econ > 1.05 ? 1.25 : econ < .95 ? .8 : 1) * (1 + .1 * net) * (culture == 'steady' ? 1.1 : 1) * (hasT('noble') ? 1.5 : 1) * (cooked > 0 ? 1.3 : 1);
+    final mult = (unitsOn ? 2.5 : 3.0) * (econ > 1.05 ? 1.25 : econ < .95 ? .8 : 1) * bankLimitF() * (culture == 'steady' ? 1.1 : 1) * (hasT('noble') ? 1.5 : 1) * (cooked > 0 ? 1.3 : 1);
     // 事業がまだ1つも無い会社には、決まった枠では貸さない（1.1.0+26。何もしていない会社に貸す銀行は無い）
-    final base = unitsOn && biz.isEmpty ? 0.0 : 2e7 * nom() * (1 + .2 * net) * (hasT('noble') ? 2 : 1);
+    final base = unitsOn && biz.isEmpty ? 0.0 : 2e7 * nom() * bankBaseF() * (hasT('noble') ? 2 : 1);
     return a * mult + collateral() * .4 + base;
   }
 
@@ -354,6 +369,8 @@ extension GameReal on Game {
       if (after > s.$1) r += s.$2;
     }
     if (hasT('noble')) r -= .003;
+    // 銀行の人脈と財務の責任者の相棒で、金利が少し下がる（1.1.0+45）
+    r -= bankRateCut();
     return math.max(.005, r);
   }
 

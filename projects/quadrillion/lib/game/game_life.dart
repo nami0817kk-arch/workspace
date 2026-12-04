@@ -254,7 +254,14 @@ extension GameLife on Game {
       pres.ab[key] = math.min(85, pres.ab[key]! + lf.workYears * 2);
       pres.ab['tou'] = math.min(80, pres.ab['tou']! + lf.workYears);
       cash += wageCat(lf.workCat!) * lf.workYears * .25;
-      net += lf.workYears >= 5 ? 2 : 1;
+      // 勤めた業界と、取引のあった銀行の人脈（1.1.0+45 から5種類。前は「人脈」に +1〜2）
+      final big = lf.workYears >= 5;
+      circle.nw['ind'] = big ? 24 : 12;
+      circle.nw['bank'] = big ? 12 : 6;
+      if (lf.workCat == 'money') circle.nw['vc'] = big ? 12 : 6;
+      for (final k in circle.nw.keys) {
+        circle.met[k] = turn;
+      }
     }
   }
 
@@ -670,7 +677,9 @@ extension GameLife on Game {
     final nt = spendT('assoc');
     if (nt != null) return nt;
     lf.assocUntil = turn + 24;
-    net += 1;
+    // 業界と役所の人脈が育つ（1.1.0+45。前は「人脈」に +1）
+    netGain('ind', 10);
+    netGain('gov', 5);
     lf.fame = math.min(100, lf.fame + 5);
     return M('業界団体の役職に就きました（2年）。人脈と評判が広がります');
   }

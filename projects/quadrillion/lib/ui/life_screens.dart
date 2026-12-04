@@ -48,7 +48,8 @@ List<Widget> presLifePanels(GameController ctl) {
           }),
           if (bio != null) Kv(tr('学歴'), bio.major != null ? tr('{0}・{1}', [de(EDU_JA[bio.edu]), de(MAJOR_JA[bio.major]!)]) : de(EDU_JA[bio.edu])),
           if (l.workCat != null) Kv(tr('前職'), tr('{0}の大きな会社で{1}年', [CATN[l.workCat!]!, l.workYears])),
-          Kv(tr('人脈'), '${s.net}'),
+          // 人脈は 1.1.0+45 から5種類（中身は「社長」の画面）。ここは合計だけ
+          Kv(tr('人脈の合計'), '${s.netTotal().round()}'),
         ], minCell: 150),
         if (open('pres-bio')) ...[
           if (bio?.sk != null) ...[

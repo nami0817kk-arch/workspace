@@ -788,8 +788,9 @@ class Pilot {
     where = '社長の行動 $kind';
     await tab('town');
     final h0 = s.hUsed;
-    // 社長の行動は右の帯の「社長の行動」の小窓から（1.1.0+25）
+    // 社長の行動は「社長」の画面から（1.1.0+45。上の帯の「社長 残り○時間」で飛ぶ）
     await pressKey('pres-open');
+    if (ctl.tab != 'pres') note('上の帯の「社長」の近道で社長の画面に移らない');
     switch (kind) {
       case 'work':
         await money('日銭', s.workIncome(), () async {
@@ -797,12 +798,18 @@ class Pilot {
           await drain();
         });
       case 'net':
-        if (s.net >= 5) {
-          await drain();
-          return;
-        }
-        await pressText(tr('人脈を作る'));
+        // 人脈は5種類。今月まだ会っていない相手のうち、いちばん低いものに会う（お金が足りなければ見送る）
+        final k = (netKinds.where((k) => !s.netMetNow(k) && s.cash > s.netCost(k) * 3 && s.canT(s.netHourKey(k))).toList()
+              ..ssort((a, b) => s.nwOf(a).compareTo(s.nwOf(b))))
+            .firstOrNull;
+        if (k == null) return;
+        final v0 = s.nwOf(k);
+        await pressKey('net-$k');
         await drain();
+        if (s.nwOf(k) <= v0) note('人脈（$k）が育たない: $v0 → ${s.nwOf(k)}');
+        if (s.hUsed - h0 != s.hrs(s.netHourKey(k))) note('人脈（$k）の時間: 札は${s.hrs(s.netHourKey(k))}時間、実際は${s.hUsed - h0}');
+        mark('人脈');
+        return;
       case 'scout':
         await pressText(tr('事業の種を探す'));
         await drain();

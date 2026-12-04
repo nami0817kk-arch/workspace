@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game/game.dart';
 import 'controller.dart';
+import 'pres_screen.dart';
 import 'real_screens.dart';
 import 'sheets.dart';
 import 'shop.dart';
@@ -546,6 +547,7 @@ class MainScreen extends StatelessWidget {
           'money' => moneyTab(ctl),
           'world' => worldTab(ctl, w),
           'zukan' => zukanTab(ctl),
+          'pres' => presTab(ctl, w),
           _ => townTabL(ctl, w),
         };
         return ListView(
@@ -567,8 +569,8 @@ class MainScreen extends StatelessWidget {
                 // まとめて進めるのは1つのボタンにまとめ、押すと長さ（何か起きるまで・3か月・1年）を選ぶ小窓が開く
                 Btn(tr('まとめて進める'), () => openAdvance(ctl), key: const ValueKey('advance-menu'), small: true, more: true),
                 const SizedBox(width: 6),
-                // 社長の行動（相棒探し・日銭・腕磨き・人脈・種探し・休む）は、いつでも押せるよう下の帯に置く
-                Btn(tr('社長の行動'), () => openPresSheet(ctl), key: const ValueKey('pres-open'), small: true, more: true),
+                // 社長の画面への近道（残りの時間つき。1.1.0+45）
+                Btn(presShortLabel(s), () => ctl.setTab('pres'), key: const ValueKey('pres-open'), small: true, more: true),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Align(

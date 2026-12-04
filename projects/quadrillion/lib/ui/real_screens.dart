@@ -22,6 +22,8 @@ import 'world_screen.dart';
 /// 左の切り替え（id・名前・印）
 const railTabs = [
   ('town', '街@@tab', Icons.location_city),
+  // 社長の画面（1.1.0+45。前は上の帯の「社長の行動」の小窓だけだった）
+  ('pres', '社長@@tab', Icons.person),
   ('biz', '事業@@tab', Icons.work),
   ('people', '人@@tab', Icons.people),
   ('stock', '株@@tab', Icons.pie_chart),
@@ -87,9 +89,10 @@ Widget topBar(GameController ctl, {required bool side, bool merged = false, doub
               ? Btn(tr('まとめて進める'), () => openAdvance(ctl), key: const ValueKey('advance-menu'), small: true, more: true)
               : IconBtn(Icons.fast_forward, tr('まとめて進める'), () => openAdvance(ctl), key: const ValueKey('advance-menu')),
           const SizedBox(width: 4),
+          // 社長の画面への近道（残りの時間つき。1.1.0+45）
           labels
-              ? Btn(tr('社長の行動'), () => openPresSheet(ctl), key: const ValueKey('pres-open'), small: true, more: true)
-              : IconBtn(Icons.directions_walk, tr('社長の行動'), () => openPresSheet(ctl), key: const ValueKey('pres-open')),
+              ? Btn(presShortLabel(s), () => ctl.setTab('pres'), key: const ValueKey('pres-open'), small: true, more: true)
+              : IconBtn(Icons.person, presShortLabel(s), () => ctl.setTab('pres'), key: const ValueKey('pres-open')),
           const SizedBox(width: 4),
           Btn(tr('次の月へ'), () => doNext(ctl), key: const ValueKey('next'), primary: true),
         ]
@@ -370,7 +373,10 @@ void openSideSheet(GameController ctl) => ctl.showSheet((_) => Column(crossAxisA
       Align(alignment: Alignment.centerRight, child: Btn(tr('閉じる'), ctl.closeSheet, small: true)),
     ]));
 
-/// 社長の行動の小窓
+/// 上の帯・下の段の「社長」の近道の字（ふつうに使える残りの時間つき。1.1.0+45）
+String presShortLabel(Game s) => s.down > 0 ? tr('社長 休養中') : tr('社長 残り{0}時間', [jsRound(s.hNormalLeft())]);
+
+/// 社長の行動の小窓（1.1.0+45 からは、上の帯のボタンは「社長」の画面へ飛ぶ。この小窓は前からの呼び出しのために残す）
 void openPresSheet(GameController ctl) => ctl.showSheet((_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       // 動画を見て社長の時間を今月だけ +20時間（1.1.0+43。広告と課金が無いテストでは出ない）。
       // 行動の一覧は長いので、見つけやすいよう上に置く

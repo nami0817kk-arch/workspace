@@ -474,6 +474,8 @@ extension GameMid on Game {
   GameEvent? ceFire(CeDef d, void Function(String, [String]) N, {double s = 1}) {
     final c = d.c;
     final unit = ceUnit(c), rev0 = ceRev(c);
+    // 自分の国の悪い事件は、政界・役所の人脈があると傷が浅い（1.1.0+45）
+    if (c == home && d.kind != 'good') s *= govCeF();
     crisis['ce:${d.id}'] = turn;
     crisis['ce:last'] = turn;
     if (d.kind != 'pick') {

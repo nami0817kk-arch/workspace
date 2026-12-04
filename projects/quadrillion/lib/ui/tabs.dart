@@ -340,7 +340,8 @@ Widget presPanel(GameController ctl, {bool sheet = false}) {
       if (s.biz.isEmpty) ChoiceBtn(tr('最初の事業を決める'), go('start', () => openStart(ctl)), primary: true, ap: hr(s, 'start'), subs: [tr('立ち上げには社長の時間がかかる')]),
       one('seek', tr('相棒を探す'), () => openSeek(ctl), tr('株を分けて口説く。今の相棒 {0}/2人', [n]), enabled: n < 2),
       one('work', tr('日銭を稼ぐ'), () => ctl.act(() => s.presAct('work')), tr('受託の仕事を受ける。約{0}', [yen(s.workIncome())])),
-      one('net', tr('人脈を作る'), () => ctl.act(() => s.presAct('net')), tr('借りられる額と採用の質が上がる（{0}/5）', [s.net]), enabled: s.net < 5),
+      // 人脈は 1.1.0+45 から5種類。誰に会うかは「社長」の画面で選ぶ
+      ChoiceBtn(tr('人脈を作る'), go('net', () => ctl.setTab('pres')), ap: hr(s, 'net'), subs: [tr('「社長」の画面で、誰に会うかを選ぶ（人脈の合計 {0}）', [s.netTotal().round()])]),
       one('scout', tr('事業の種を探す'), () => ctl.act(() => s.presAct('scout')), tr('これから生まれる市場や、相性のよい組み合わせが分かる')),
       one('rest', tr('休む'), () => ctl.act(() => s.presAct('rest')), tr('体力が25戻る（今 {0}）', [jsRound(s.stamina)])),
     ]),
@@ -1220,7 +1221,7 @@ List<Widget> presPanels(GameController ctl) {
       Expanded(
         child: Pick<int>(
           value: s.succ ?? 0,
-          items: [(0, tr('まだ決めていない')), for (final p in succs) (p.id, tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : '', p.age]))],
+          items: [(0, tr('まだ決めていない')), for (final p in succs) (p.id, tr('{0}（{1}{2}歳）', [nmL(p.name), p.kid ? tr('子ども・') : p.partner ? tr('相棒・') : '', p.age]))],
           onChanged: (v) {
             s.choosePresSucc(v == 0 ? null : v);
             ctl.save();
@@ -1573,7 +1574,7 @@ List<Widget> stockTab(GameController ctl, {bool cos = true}) {
                     ? tr('上場すると大金が入るが、宿敵があなたの株を買えるようになる。準備（監査と社内の決まり）に2〜3年かかります')
                     : tr('上場すると大金が入るが、宿敵があなたの株を買えるようになる。条件：年の利益 {0} 以上・創業2年以上', [yen(3e8 * s.nom())]))),
             _wrap([
-              _apBtn(ctl, tr('投資家から集める（{0}・全員の割合−10%）', [yen(s.cap * .1)]), () => ctl.act(s.vcRaise), k: 'vc'),
+              _apBtn(ctl, tr('投資家から集める（{0}・全員の割合−10%）', [yen(s.cap * .1 * s.vcF())]), () => ctl.act(s.vcRaise), k: 'vc'),
               if (s.unitsOn)
                 Btn(tr('上場の準備を見る'), () => ctl.setStockSeg('ipo'), small: true, more: true, key: const ValueKey('to-ipo'))
               else

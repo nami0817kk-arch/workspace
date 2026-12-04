@@ -649,6 +649,8 @@ extension GameUnits on Game {
       b.lic = ri(10, 30);
       // 根回し上手がいると、役所の許可が早く下りる（1.1.0+33）
       if (trBlockF() < 1) b.lic = math.max(4, (b.lic * trBlockF()).round());
+      // 政界・役所の人脈があると、許可が早く下りる（1.1.0+45）
+      if (licF() < 1) b.lic = math.max(4, (b.lic * licF()).round());
       return;
     }
     // 1.1.0+44 から、ネット型は小さく始める（サーバー5,000人分・利用者はその半分ほど。元手の残りはサービスを作るのに使った分）

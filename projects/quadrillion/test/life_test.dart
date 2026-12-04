@@ -173,7 +173,9 @@ void main() {
     expect(a.pres.age, 22);
     expect(b.pres.age, 27);
     expect(b.cash, greaterThan(a.cash));
-    expect(b.net, greaterThan(a.net));
+    // 人脈は 1.1.0+45 から5種類（勤めた業界と銀行の人脈を持って始まる）
+    expect(b.netTotal(), greaterThan(a.netTotal()));
+    expect(b.nwOf('ind'), greaterThan(0));
     expect(b.life.bio!.jobs.single.cat, 'food');
     expect(b.life.bio!.sk, isNotNull);
     final food = IND.firstWhere((i) => i.cat == 'food');
