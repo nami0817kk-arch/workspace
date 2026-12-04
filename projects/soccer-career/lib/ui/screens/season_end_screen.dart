@@ -493,6 +493,14 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                   const Divider(height: 32),
                   Text(tr('契約', 'Contract'), style: theme.textTheme.titleMedium),
                   const SizedBox(height: 2),
+                  // 市場が覚えている悪い季。話の格と年俸が下がっている理由（2026-12-04）。
+                  if (controller.marketMemoryLabel case final memory?) ...[
+                    Text(
+                      memory,
+                      style: muted?.copyWith(color: theme.colorScheme.error),
+                    ),
+                    const SizedBox(height: 2),
+                  ],
                   // 1行に押し込むと「手数料 5…」で切れていた。折り返す。
                   Text(
                     tr('代理人 ${state.agent.name}（${state.agent.description}）', 'Agent ${state.agent.name} (${state.agent.description})'),

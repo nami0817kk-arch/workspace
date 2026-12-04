@@ -37,6 +37,8 @@ import '../game/promises.dart';
 import '../models/traits.dart';
 import '../models/look.dart';
 import '../models/physique.dart';
+import '../models/comeback.dart';
+import '../game/market_memory.dart';
 import '../models/player.dart';
 import '../models/role.dart';
 import '../models/season.dart';
@@ -1328,6 +1330,16 @@ class CareerController extends ChangeNotifier {
     if (state.rehabWatch > 0) state.rehabWatch--;
     _applyCards(state, result);
     _updateMood(state, result);
+    // **残って課題をこなす道**（2026-12-04）。出られない日々を、
+    // 練習で見せる。信頼は毎節少しずつ戻るが、気持ちは削れる。
+    if (state.frozenOut &&
+        state.comeback == Comeback.stay &&
+        result.isLeague) {
+      state.relations = state.relations.bump(
+        manager: Formulas.comebackStayTrust,
+      );
+      state.morale = state.morale.bump(Formulas.comebackStayMorale);
+    }
     _publish(state, Newsroom.afterMatch(state, result));
 
     // 出たポジションの適性と、相方との呼吸が伸びる。
@@ -1982,6 +1994,24 @@ class CareerController extends ChangeNotifier {
     state.autoRestBelow = condition.clamp(0, 100);
     await _persist();
   }
+
+  /// 構想外から、どう戻るかを決める（2026-12-04）。構想外のあいだだけ。
+  /// **決め直せない**——迷っているあいだも季は進む。
+  Future<void> setComeback(Comeback path) async {
+    final state = _state;
+    if (state == null || !state.frozenOut || state.comeback != null) return;
+    state.comeback = path;
+    await _persist();
+  }
+
+  /// 市場が覚えている悪い季の一文。無ければ null。
+  String? get marketMemoryLabel =>
+      _state == null
+          ? null
+          : MarketMemory.of(
+              _state!,
+              relegatedNow: fate == ClubFate.relegated,
+            ).label;
 
   Future<void> setLifestyle(int level) async {
     final state = _state;

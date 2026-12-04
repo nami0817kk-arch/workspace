@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../scene_art.dart';
+import '../../models/comeback.dart';
 import '../../models/attributes.dart';
 import '../../models/role.dart';
 import '../../game/eligibility.dart';
@@ -442,6 +443,11 @@ class _MatchTab extends StatelessWidget {
         ],
         if (!state.squadStatus.canPlay) ...[
           _OutOfSquadCard(state: state),
+          const SizedBox(height: 16),
+        ],
+        // 構想外。どう戻るかを選ぶ（2026-12-04）。
+        if (state.frozenOut) ...[
+          _ComebackCard(state: state, controller: controller),
           const SizedBox(height: 16),
         ],
         if (state.injured) ...[
@@ -2529,6 +2535,16 @@ class _ClubLifeCard extends StatelessWidget {
                     Text(controller.transferWindowLabel, style: muted),
                     const SizedBox(height: 4),
                     Text(controller.transferReachLabel, style: muted),
+                    // 市場が覚えている悪い季（2026-12-04）。
+                    if (controller.marketMemoryLabel case final memory?) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        memory,
+                        style: muted?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                     if (manager != null) ...[
                       const SizedBox(height: 8),
                       Text(
@@ -5666,6 +5682,76 @@ class _OutOfSquadCard extends StatelessWidget {
                 color: theme.colorScheme.onErrorContainer,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// **構想外から、どう戻るか**（2026-12-04、1.3.0 の B）。
+///
+/// 以前は監督交代か移籍を待つだけで、選ぶものが無かった。3つの道を置き、
+/// どれにも代償を付ける。選んだら決め直せない（迷っているあいだも季は進む）。
+class _ComebackCard extends StatelessWidget {
+  const _ComebackCard({required this.state, required this.controller});
+
+  final CareerState state;
+  final CareerController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final on = theme.colorScheme.onErrorContainer;
+    final chosen = state.comeback;
+    return Card(
+      color: theme.colorScheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              tr('構想外', 'Out of the plans'),
+              style: theme.textTheme.titleSmall?.copyWith(color: on),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              chosen == null
+                  ? tr('この監督の下では使われない。どう戻るかを決める。',
+                      'This manager will not use you. Decide how you come back.')
+                  : tr('決めた道: ${chosen.label}。${chosen.detail}',
+                      'Your path: ${chosen.label}. ${chosen.detail}'),
+              style: theme.textTheme.bodySmall?.copyWith(color: on),
+            ),
+            if (chosen == null) ...[
+              const SizedBox(height: 12),
+              for (final path in Comeback.values) ...[
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    alignment: Alignment.centerLeft,
+                    side: BorderSide(color: on),
+                  ),
+                  onPressed: () => controller.setComeback(path),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(path.label, style: TextStyle(color: on)),
+                        Text(
+                          path.detail,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: on,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
           ],
         ),
       ),

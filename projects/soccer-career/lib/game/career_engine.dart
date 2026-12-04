@@ -31,6 +31,8 @@ import 'competitions.dart';
 import 'eligibility.dart';
 import 'person.dart';
 import 'formulas.dart';
+import 'market_memory.dart';
+import '../models/comeback.dart';
 import 'newsroom.dart';
 import 'world.dart';
 
@@ -751,8 +753,13 @@ class CareerEngine {
     if (state.onLoan) return _buyOutOffers(state);
 
     final offers = <TransferOffer>[];
+    // 構想外から戻る道を決めていれば、その道の話が必ず来る（2026-12-04）。
+    offers.addAll(_comebackOffers(state));
     // 出番の無い若手には、試合に出るためのローンの話が来る。
-    offers.addAll(_loanOffers(state));
+    // 期限付きの道を選んでいれば、上で必ず1件来ているので重ねない。
+    if (!(state.frozenOut && state.comeback == Comeback.loan)) {
+      offers.addAll(_loanOffers(state));
+    }
 
     final clause = clauseTriggered(state);
     // **使われていない選手は、契約が残っていても話が動く。** 登録外か構想外なら
@@ -793,6 +800,83 @@ class CareerEngine {
       if (stats.averageRating < Formulas.transferOfferRating) return offers;
     }
     return [...offers, ..._marketOffers(state)];
+  }
+
+  /// **構想外から戻る道の話**（2026-12-04、1.3.0 の B）。
+  ///
+  /// 冬の移籍はまだ無いので、話がまとまるのは季末。構想外のまま季を
+  /// 終えたときだけ出す（残って戻り切った選手には要らない）。
+  List<TransferOffer> _comebackOffers(CareerState state) {
+    final path = state.comeback;
+    if (path == null || !state.frozenOut || path == Comeback.stay) {
+      return const [];
+    }
+    final country = World.byId(state.club.countryId);
+    final overall = state.player.overall;
+    // 自分より下の、主力でいられるクラブ。今の国の1部か2部から探す。
+    final below = [
+      for (var tier = state.club.tier; tier <= min(country.tiers, state.club.tier + 1); tier++)
+        ...World.buildLeague(country.id, tier).where(
+          (c) =>
+              c.id != state.club.id &&
+              c.strength <= overall - 3 &&
+              c.strength >= overall - 14,
+        ),
+    ]..sort((a, b) => b.strength.compareTo(a.strength));
+    if (below.isEmpty) return const [];
+    final club = below.first;
+    if (path == Comeback.loan) {
+      return [
+        TransferOffer(
+          club: club,
+          reason: tr(
+            '代理人が期限付きの行き先を見つけてきた。${club.name}は毎試合使うと言っている。',
+            'Your agent found a loan. ${club.name} say you will play every week.',
+          ),
+          salary: _round(state.salary * 0.85),
+          role: tr('主力として使う', 'Used as a first choice'),
+          years: 1,
+          loan: true,
+          // 結果を出せば、そのまま買い取られる道も残す。
+          buyOption: _round(max(state.reputation.marketValue * 1.1, 300)),
+        ),
+      ];
+    }
+    final salary = _round(
+      salaryFor(
+            overall: overall,
+            tier: club.tier,
+            prestige: country.prestige,
+          ) *
+          Formulas.comebackDropSalary,
+    );
+    final eligibility = Eligibility.report(
+      nationality: state.player.nationality,
+      club: club,
+      origin: country,
+      caps: state.caps,
+      professionalYears: state.professionalYears,
+      marketValue: state.reputation.marketValue,
+      continentalExperience: state.continentalExperience,
+      year: state.year,
+      known: state.acquaintances,
+    );
+    if (!eligibility.canJoin) return const [];
+    return [
+      TransferOffer(
+        club: club,
+        reason: tr(
+          '${club.name}の監督が、構想外のあなたを欲しがっている。最初から使うつもりだ。',
+          'The ${club.name} manager wants you, plans and all. You would start from day one.',
+        ),
+        salary: salary,
+        role: _roleFor(overall, club),
+        years: extras.rollContractYears(),
+        eligibility: eligibility,
+        fee: _round(state.reputation.marketValue * 0.5),
+        releaseClause: releaseClauseFor(state.reputation.marketValue),
+      ),
+    ];
   }
 
   /// ローン先が買い取りに動くか。
@@ -870,11 +954,18 @@ class CareerEngine {
   List<TransferOffer> _marketOffers(CareerState state) {
     // **名前が届く先を広げる。** 総合力と代理人だけで決めていたので、
     // 代表でも大陸カップでも「華がある」でも、行ける先は1つも増えなかった。
+    // **市場は悪い季を覚えている**（2026-12-04）。構想外・無出場・降格・
+    // 低い評価の季が残っているあいだ、声がかかる先が下がり、年俸も低く出る。
+    final memory = MarketMemory.of(
+      state,
+      relegatedNow: fateOf(state) == ClubFate.relegated,
+    );
     final reach =
         (state.player.overall * Formulas.transferReachFactor +
                 state.reputation.fame * Formulas.fameReach)
             .round() +
-        state.agent.reach;
+        state.agent.reach -
+        memory.reachPenalty;
     final origin = World.byId(state.club.countryId);
     final candidates = <TransferOffer>[];
     // 移籍金は値札そのもの。契約が短いほど安く買われる。
@@ -941,7 +1032,8 @@ class CareerEngine {
                 club.strength,
                 state.player.overall,
               ) *
-              (1 + state.agent.negotiation * 0.03),
+              (1 + state.agent.negotiation * 0.03) *
+              memory.salaryFactor,
         );
         candidates.add(
           TransferOffer(
@@ -1218,6 +1310,9 @@ class CareerEngine {
       overall: state.player.overall,
       promiseLabel: state.promise?.label,
       promiseKept: state.promiseKept ?? false,
+      // 市場が覚える悪い季（2026-12-04）。
+      frozenOut: state.frozenOut,
+      relegated: fateOf(state) == ClubFate.relegated,
     );
 
     final league = _leagueContaining(accepted.club);
@@ -1305,8 +1400,19 @@ class CareerEngine {
     if (movedClub || managerLeaves(state)) {
       if (state.relations.manager >= 75) mentorManager = manager.name;
       manager = Manager.roll(_random);
+      // **来た経緯で、新しい監督の信頼が変わる**（2026-12-04）。
+      // 構想外・登録外のまま逃げるように来た選手は疑われて始まり、
+      // 格下へ移る道を選んで来た選手は、向こうが欲しがった選手として始まる。
+      final unused = state.frozenOut || !state.squadStatus.canPlay;
+      final trust = !movedClub
+          ? 50
+          : unused && state.comeback == Comeback.drop && !accepted.loan
+          ? Formulas.comebackDropTrust
+          : unused
+          ? Formulas.fledTrust
+          : 50;
       relations = Relations(
-        manager: 50,
+        manager: trust,
         teammates: movedClub ? 45 : relations.teammates,
       );
     } else {
@@ -1799,6 +1905,9 @@ class CareerEngine {
       overall: state.player.overall,
       promiseLabel: state.promise?.label,
       promiseKept: state.promiseKept ?? false,
+      // 市場が覚える悪い季（2026-12-04）。
+      frozenOut: state.frozenOut,
+      relegated: fateOf(state) == ClubFate.relegated,
     );
     return CareerState(
       player: state.player,

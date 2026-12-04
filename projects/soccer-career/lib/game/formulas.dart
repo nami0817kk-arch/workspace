@@ -1195,6 +1195,39 @@ class Formulas {
   /// 読まれなくなる。18 なら警告と落下のあいだが 10 に縮まる。
   static const int frozenOutTrust = 18;
 
+  // ---- 落ちてから戻るまで（2026-12-04、1.3.0 の B） ----
+
+  /// 市場が悪い季を覚える季数（今季を含む）。
+  static const int stainSeasons = 2;
+
+  /// 30歳からは長く覚える。歳を取るほど、悪い季は取り返しにくい。
+  static const int stainSeasonsLong = 3;
+  static const int stainLongAge = 30;
+
+  /// 悪い季1つで、声がかかる先がいくつ下がるか（総合力の物差し）。
+  static const int stainReach = 3;
+  static const int stainReachMax = 8;
+
+  /// 悪い季1つで、年俸がどれだけ低く出るか。
+  static const double stainSalary = 0.08;
+
+  /// 「低い評価」の季の線（出場が [transferOfferAppearances] 以上のときだけ）。
+  static const double stainRating = 6.5;
+
+  /// **逃げるように来た選手**（構想外・登録外のまま移った）を迎える
+  /// 新しい監督の信頼。ふつうは 50 から始まる。
+  static const int fledTrust = 40;
+
+  /// 格下へ移る道を選んだときの、新しい監督の信頼。向こうが欲しがった選手。
+  static const int comebackDropTrust = 58;
+
+  /// 格下へ移る道の年俸の倍率。
+  static const double comebackDropSalary = 0.85;
+
+  /// 残って課題をこなす道で、毎節戻る監督の信頼と、削れる気持ち。
+  static const int comebackStayTrust = 2;
+  static const int comebackStayMorale = -2;
+
   /// これを下回ったら、構想外が近いことを画面で知らせる。
   ///
   /// 予告なしに落とすと、理不尽になる。落ちる前に必ず見えていること。
