@@ -106,7 +106,7 @@
   function table(h, rows, gk) {
     const th = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:10.5px;color:var(--sub);font-weight:800` }, v);
     const td = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:11.5px` }, v);
-    return h('div', { style: 'overflow-x:auto' },
+    return h('div', { class: 'comptbl', style: 'overflow-x:auto' },
       h('div', { class: 'row', style: 'gap:4px' }, th('年', 30, true), th('大会', 128, true), th('出場', 30), gk ? th('完封', 30) : th('得点', 30), gk ? null : th('アシ', 30), th('採点', 32), th('最優秀', 38)),
       ...rows.map((c) => h('div', { class: 'row', style: 'gap:4px;border-top:1px solid var(--line);padding:1px 0' }, td(`高${c.g9}`, 30, true), td(c.c, 128, true), td(c.n, 30), gk ? td(c.cs, 30) : td(c.gl, 30), gk ? null : td(c.as, 30), td(c.n ? (c.rs / c.n).toFixed(2) : '-', 32), td(c.mom || '', 38))));
   }

@@ -40,11 +40,10 @@ void main() {
     expect('</script>'.allMatches(out).length, 1);
   });
 
-  test('Info.plist: 横向き固定・暗号化の質問に答え済み・AdMob のアプリIDがある', () {
+  test('Info.plist: 縦向き固定（2026-12-04）・暗号化の質問に答え済み・AdMob のアプリIDがある', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
-    expect(plist, contains('UIInterfaceOrientationLandscapeLeft'));
-    expect(plist, contains('UIInterfaceOrientationLandscapeRight'));
-    expect(plist, isNot(contains('UIInterfaceOrientationPortrait')));
+    expect(plist, contains('UIInterfaceOrientationPortrait'));
+    expect(plist, isNot(contains('UIInterfaceOrientationLandscape')));
     expect(RegExp(r'<key>ITSAppUsesNonExemptEncryption</key>\s*<false/>').hasMatch(plist), isTrue);
     expect(plist, contains('GADApplicationIdentifier'));
     expect(plist, contains('SKAdNetworkItems'));
