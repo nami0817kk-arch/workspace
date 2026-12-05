@@ -1,0 +1,141 @@
+# 取材メモ（2026年12月5日）3番手キーパー、38歳のウルライヒが6つのセーブ。けが人だらけのバイエルンがパダーボルンに1-0で勝ち、首位へ（ニュースのショート。見せ方 Y＝ウルライヒ本人の言葉から始める）
+# 取材: 2026-12-05。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401884718、12/4 19:30 UTC、アリアンツ・アレーナ）: バイエルン 1-0 パダーボルン。11分 オリーズ（カールのスルーパス）。
+#       ウルライヒは先発・交代なし、セーブ6。85分 伊藤洋輝がブラウンに代わって入る。
+#   ・ESPN の順位表（ger.1 standings、12/5 取得）: バイエルン 12試合 勝ち点26 1位／ドルトムント 11試合 勝ち点24 2位。→ 首位に立ったが、ドルトムントは1試合少ない。
+#   ・ESPN 記事 50687523（WebFetch で読んだ）: 主力10人を欠いた（ノイアー・ケインを含む）。ノイアーと控えのウルビヒがけが（ウルビヒはヘルタ戦で頭の打撲）。38歳。セーブ6でマン・オブ・ザ・マッチ。
+#       コンパニ（英語）"It's probably one of the positions where we're fortunate to have a bit of luxury in terms of experience" "What Sven did today is what he does every day in training."
+#       記事はドルトムントに2差で、週末の残りの試合の前、と書く。
+#   ・ブンデスリーガ公式 40281（試合記事、全文）: ウルビヒのけがでウルライヒが代役。前半にツァイトラー2本・マリノ1本、後半にバティスタ・マイヤーとフィリップを止めた。「少なくとも一時的に」首位。マン・オブ・ザ・マッチは投票の77%。
+#   ・WELT（全文）: 38歳はチームで最年長。2025年8月、6歳の息子レンさんが長く重い病気の末に亡くなったと夫妻が公表していた。
+#       Sky でのウルライヒ「Ich hatte heute einen zweiten Mann mit im Tor, der mir geholfen hat, die Bälle zu halten」「Das war keine einfache Zeit für uns in den letzten Jahren. Deswegen freue ich mich, dass meine Familie heute da sein konnte.」
+#       契約は来夏まで。「Wir werden dann im Winter bestimmt mal darüber sprechen.」
+#   ・FOCUS（全文）: 同じ Sky の言葉を別の言い回しで載せている（ich glaube… an meiner Seite）。ブンデスリーガの出場は3月以来。
+#       コンパニ（ドイツ語）「Ich bin nicht überrascht. Was er gemacht hat, macht er jeden Tag im Training. Auf der Position haben wir wirklich einen Luxus.」
+#   ・kicker: 見出しだけ（「Emotionaler Ulreich: "Ich hatte heute einen zweiten Mann im Tor"」「Hexer Ulreich verhindert Bayerns nächsten Patzer」）。本文は読めなかった。
+#   ・サッカーキング 2234788（全文）: 第12節、伊藤洋輝は85分から3試合ぶりに途中出場。リーグ戦3試合ぶりの白星。次は8日のCLスラヴィア・プラハ戦。
+# 本人の言葉: あり（Sky のインタビュー。WELT・FOCUS が載せた。台本の言葉はドイツ語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・本人の言葉は媒体で言い回しが違う（WELT は「zweiten Mann mit im Tor, der mir geholfen hat, die Bälle zu halten」、FOCUS は「ich glaube … an meiner Seite … abzuwehren」、kicker の見出しは「heute einen zweiten Mann im Tor」）。
+#     3つとも重なる「今日、ゴールにもう1人いた」「ボールを止めるのを助けてくれた」だけを使う。
+#   ・コンパニの「Der Luxus, den wir haben」は、見出しを見ると試合の前日の会見の言葉（「Das ist ein Luxus, den wir haben」）。試合後は「Auf der Position haben wir wirklich einen Luxus」（FOCUS）。台本は試合後の言葉で書く。
+#   ・首位は「少なくとも一時的に」（ブンデス公式）。ドルトムントは1試合少ない → 「首位に立った」とだけ言い、「首位を固めた」とは言わない。
+#   ・亡くなった息子の話は、本人が言葉の意味として語ったことと、夫妻が公表した事実（2025年8月・6歳・病気）だけ。名前と病名は言わない。脚色しない。
+#   ・サッカーキングは「パーダーボルン」と書くが、チャンネルの表記はパダーボルン。
+#   ・前の回 20261202_pavlovic_hattrick_hertha（ヘルタ戦で60分にウルビヒ→ウルライヒ）。今回はその話は「ヘルタ戦で頭を打ったウルビヒ」の一言だけ。
+# 写真（目で見た）: 02＝FOCUS の主写真（IMAGO、腕を上げるウルライヒ）、04＝Schwarzwälder Bote の主写真（dpa、12/1、親指を立てる）、05＝SZ の主写真（Imago、12/4 パダーボルン戦で跳ぶウルライヒ。顔が小さいので 05.jpg をそのまま横に使う）。
+#   外したもの: WELT の主写真（Getty）、ESPN の主写真（出どころ不明）、ブンデス公式の動画サムネ（伊藤とオリーズで本人ではない）、Transfermarkt（切ったらウルビヒ）。サッカーキングの写真は Getty。
+#   写真の記事: https://www.schwarzwaelder-bote.de/sport/ex-keeper-des-vfb-stuttgart-und-ploetzlich-steht-sven-ulreich-wieder-im-tor-des-fc-bayern-79812475.html
+#             https://www.sueddeutsche.de/sport/bayern-muenchen-sven-ulreich-paderborn-bundesliga-li.3591141
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: bundesliga
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [ウルライヒ, バイエルン, パダーボルン, コンパニ監督, ノイアー, ウルビヒ, オリーズ, 伊藤洋輝, ドルトムント]
+
+short_style: Y
+short_hook_quote: 今日は、ゴールにもう1人いました。
+short_photos:
+  - assets/images/20261205_ulreich_bayern_top/02_v.jpg
+  - assets/images/20261205_ulreich_bayern_top/05_v.jpg
+  - assets/images/20261205_ulreich_bayern_top/04_v.jpg
+short_question: 38歳のウルライヒ、来季もバイエルンのゴールを守ってほしいと思いますか。
+short_telops: []
+
+theme:
+  id: ulreich_bayern_top
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: ウルライヒ、38歳の3番手キーパーが試合後に明かした「ゴールのもう1人」
+  hook: ""
+  question: 3番手のキーパーは、どうやってバイエルンを首位に押し上げたのか
+  takeaway: ノイアーもウルビヒもいない夜、3番手の38歳が6つのセーブで1点を守った。監督は「驚いていない、毎日の練習でやっていること」と言った
+
+thumbnail:
+  layout: face
+  line1: ウルライヒ 6セーブで首位へ
+  line2: 38歳の3番手キーパー
+  tags: [ウルライヒ, バイエルン]
+  photo: assets/images/20261205_ulreich_bayern_top/02_w.jpg
+  short_photo: assets/images/20261205_ulreich_bayern_top/02_v.jpg
+
+answer: オリーズの1点を、6つのセーブで最後まで守った
+watch: 契約が切れる来夏の先。本人は「冬のうちに話し合う」
+
+sections:
+  - id: what
+    main: true
+    heading: 3番手のキーパー、ウルライヒが試合の後に語ったこと
+    tier: 報道
+    telop: ウルライヒ「今日は、ゴールにもう1人いました」
+    say:
+      - text: 6つのセーブで1対0を守り、バイエルンを首位に立たせた3番手キーパー、38歳のウルライヒ。
+      - voice: ウルライヒ
+        text: 今日は、ゴールにもう1人いました。
+        emph: true
+      - voice: ウルライヒ
+        text: ボールを止めるのを、助けてくれたんです。
+        cont: true
+      - text: ウルライヒは去年の8月、6歳の息子を病気で亡くしています。
+      - voice: ウルライヒ
+        text: ここ数年は、家族にとって簡単な時間ではありませんでした。
+      - voice: ウルライヒ
+        text: だから今日、家族がスタジアムに来られたことがうれしいです。
+        cont: true
+      - text: 出番が来たのは、正キーパーのノイアーも、控えのウルビヒもけがで出られなかったからです。
+        image: assets/images/20261205_ulreich_bayern_top/04_w.jpg
+      - text: この日のバイエルンは、けがなどでケインを含む10人が出られませんでした。
+      - text: 11分にFWオリーズが決めた1点を、ウルライヒが最後まで守り切りました。
+        emph: true
+        image: assets/images/20261205_ulreich_bayern_top/05.jpg
+        card: {type: stats, title: ウルライヒのパダーボルン戦, items: [["6", セーブ, 失点0で1対0の勝利], ["38", 歳, チームで最年長]], focus: 0}
+      - text: その1点を守った終盤、85分からは伊藤洋輝もピッチに立っていました。
+        card: none
+        image: assets/images/20261205_ulreich_bayern_top/02_w.jpg
+    official: false
+    sources:
+      - https://www.welt.de/sport/fussball/bundesliga/fc-bayern-muenchen/article6b1329cc4daecedcb9c4b73b/fc-bayern-zweiter-mann-im-tor-sven-ulreichs-bewegende-worte-an-seinen-toten-sohn.html
+      - https://www.focus.de/sport/fussball/hatte-zweiten-mann-im-tor-sven-ulreich-wegen-verstorbenem-sohn-tief-bewegt_81adb2d0-bd42-4892-8c4f-4353663dad30.html
+      - https://www.bundesliga.com/en/bundesliga/news/bayern-munich-paderborn-match-report-highlights-matchday-12-40281
+      - https://www.bundesliga.com/de/bundesliga/news/fc-bayern-muenchen-sc-paderborn-07-spieltag-12-spielbericht-highlights-40279
+      - https://www.espn.com/soccer/story/_/id/50687523/ulreich-heroics-send-depleted-bayern-top-bundesliga
+      - https://www.espn.com/soccer/match/_/gameId/401884718
+      - https://www.soccer-king.jp/news/world/ger/20261205/2234788.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings
+  - id: coach
+    heading: コンパニ監督は、3番手のキーパーをどう見ているのか
+    tier: 報道
+    telop: コンパニ監督「毎日の練習でやっていること」
+    say:
+      - text: コンパニ監督は、ウルライヒについてこう話しました。
+      - voice: コンパニ監督
+        text: 驚いてはいません。
+      - voice: コンパニ監督
+        text: 今日やったことは、彼が毎日の練習でやっていることです。
+        cont: true
+      - voice: コンパニ監督
+        text: このポジションは、本当にぜいたくな状態です。
+        cont: true
+      - text: ノイアー、ウルビヒ、ウルライヒと、経験のあるキーパーがそろっている、という意味です。
+    official: false
+    sources:
+      - https://www.focus.de/sport/fussball/hatte-zweiten-mann-im-tor-sven-ulreich-wegen-verstorbenem-sohn-tief-bewegt_81adb2d0-bd42-4892-8c4f-4353663dad30.html
+      - https://www.espn.com/soccer/story/_/id/50687523/ulreich-heroics-send-depleted-bayern-top-bundesliga
+  - id: view
+    viewpoint: true
+    heading: 3月以来のリーグ戦で、38歳が見せたもの
+    tier: 報道
+    telop: リーグ戦の出場は3月以来。契約は来夏まで
+    say:
+      - text: 見立てです。ウルライヒがリーグ戦に出たのは、3月以来でした。
+      - voice: ウルライヒ
+        text: 年は上でも、まだいい状態です。毎日ピッチに立つのが楽しい。
+      - text: 契約は来年の夏まで。本人は「冬のうちに話し合う」と話しています。
+        card: none
+    official: false
+    sources:
+      - https://www.focus.de/sport/fussball/hatte-zweiten-mann-im-tor-sven-ulreich-wegen-verstorbenem-sohn-tief-bewegt_81adb2d0-bd42-4892-8c4f-4353663dad30.html
+      - https://www.welt.de/sport/fussball/bundesliga/fc-bayern-muenchen/article6b1329cc4daecedcb9c4b73b/fc-bayern-zweiter-mann-im-tor-sven-ulreichs-bewegende-worte-an-seinen-toten-sohn.html

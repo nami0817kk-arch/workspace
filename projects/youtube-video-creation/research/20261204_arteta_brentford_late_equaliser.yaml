@@ -1,0 +1,155 @@
+# 取材メモ（2026年12月4日）アーセナルがブレントフォードに88分の同点弾で追いつかれ 1-1。アルテタ監督が試合後に「話し合ったのにやらなかったこと」に腹を立てた（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出し・各社の一覧・arsenal.com のサイトマップだけ）。
+# 題材の元: Sky Sports のアーセナルのライブブログの見出し「Arsenal latest: Arteta 'p***** off' at late Brentford equaliser」（ブログ本文は「currently unavailable」で読めなかった）。
+#   代わりに同じ Sky Sports の試合記事（report/559566、2026-12-02 22:17 UK、Sam Blitz）の本文で発言を確かめた。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401878750、12/2 20:15 UTC、Full Time）: ブレントフォード 1-1 アーセナル。
+#       29分 エゼ（アーセナル、左足）／88分 ワタラ（ブレントフォード、左足、ファビオ・カルヴァーリョのスルーパス。カルヴァーリョは88分に途中出場）。
+#   ・アルテタ監督の言葉（Sky Sports の試合記事と ESPN の記事 James Olley 12/3 00:26 UTC の2つで一字一句同じ。arsenal.com の会見全文は言葉をやわらげて載せている）:
+#       "Very frustrating, and you could see the faces of the players in the early moments after the whistle."
+#       "...but I think we are very, very disappointed in the manner that we have conceded the goal because we know, and it's something that we have trained this morning."
+#       "So it's not a coincidence, it's not bad luck, it's something that we knew that it could happen because they are so good at that and we give them the chance to do it."
+#       "We practise everything that we can practise. This is not basketball. Before the training you can do 500 shots. It doesn't work like this because there are risks for you to get injured."
+#       "...It's clear the margin should have been bigger. But again, I'm more p****d off about the things that we discussed and we didn't do."（ESPN は伏せ字なしで "pissed off"）
+#       → 品のない語は日本語で「腹が立つ」にした。比べの「more」（決めきれなかったことより）は直前の語りで言い、引用は「腹が立つのは、話し合ったのに、やらなかったことです」にした（ショートの冒頭で「それより」が宙に浮くため）。意味（決めきれなかったことより、話し合ったのにやらなかったことに怒っている）は変えていない。
+#   ・arsenal.com「Arteta on two lost points against Brentford」（12/2 23:39 UTC）: "we lost two points, it's clear." ／ベンチ入り停止でスタンド（directors' box）から見ていた。
+#       "You see everything in slow-motion. It's so easy to see, to adjust, and obviously the reality on the pitch is very different."
+#   ・失点の形: ESPN「winning the ball back from a Gunners throw-in」（ティンバーのスローインをハヴァーツへ→ヤネルトとダムスゴーの寄せで奪われ→カルヴァーリョ→ワタラ）。
+#       Sky の分析は「Kai Havertz gave the ball away cheaply」。誰が失ったかの書き方が2社で少し違うので、台本では「自分たちのスローインから奪われ」までにした（人の名前は言わない）。
+#   ・ESPN: 先月のニューカッスル戦の 2-2 でも自分たちのスローインから失点（Sky の分析も同じ）。
+#   ・首位の差: Sky・ESPN とも「4ポイントに縮まった」。公式戦4試合続けて引き分け（Sky「fourth successive draw」、arsenal.com「drawn four games in a row now in all competitions」）。
+#   ・ESPN の日程（teams/359/schedule）: 次は 2026-12-06 16:30 UTC トッテナム戦（敵地）。
+# 気をつけた点:
+#   ・xG は ESPN 3.16・Sky 3.18 で食い違う → 数字は言わない。
+#   ・4試合の引き分けの相手の1つはマンC（11/30 にハンドの回を出した）→ 相手の名前は並べない。ハンドの話はしない。
+#   ・順位は「首位の差が4に縮まった」の1行だけ（引き分けの重みとして）。
+#   ・サリバの2枚目のイエローの場面（Sky）は題に答えないので使わない。
+# 前の本との重なり: scripts/20261130_arsenal_city_gyokeres_handball（マンC戦・ハンド）／20261125_arsenal_dortmund_gyokeres。→ 今回の初出はブレントフォード戦とアルテタの「話し合ったのにやらなかった」。
+# 本人の言葉: あり（上の英語）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（目で見た。_pool.png）: 4枚ともアーセナル公式（arsenal.com）の記事の写真。URL・説明に代理店の表記なし（ファイル名は撮影説明の形）。xl_landscape（1800x1200）で取った。
+#   01＝スタンドで見るアルテタ（ブレントフォード戦、ベンチ入り停止）/ 02＝試合後にファンへ手をたたくアルテタ / 03＝先制点を喜ぶエゼ（10番）とメリーノ / 04＝試合前の会見のアルテタ（12/1、ロンドン・コルニー）。
+#   01_v・03_v は顔の検出が別人に寄ったので、手で本人中心に切り直した。
+# 【言わないこと】媒体の名前／xG／マンC戦／誰がボールを失ったか。
+slot: premier
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [アルテタ監督, アーセナル, ブレントフォード, エゼ, ワタラ, トッテナム]
+
+short_style: Y
+short_hook_quote: 腹が立つのは、話し合ったのに、やらなかったことです。
+short_photos:
+  - assets/images/20261204_arteta_brentford_late_equaliser/02_v.jpg
+  - assets/images/20261204_arteta_brentford_late_equaliser/03_v.jpg
+  - assets/images/20261204_arteta_brentford_late_equaliser/01_v.jpg
+  - assets/images/20261204_arteta_brentford_late_equaliser/04_v.jpg
+short_question: アーセナルは、日曜のトッテナム戦で勝ちに戻れると思いますか。
+short_telops: []
+
+theme:
+  id: arteta_brentford_late_equaliser
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: アルテタ監督が88分の同点弾に「腹が立つ」。外したシュートより許せなかったこと
+  hook: ""
+  question: ブレントフォードに追いつかれたアルテタ監督は、何に腹を立てたのか
+  takeaway: 決めきれなかったチャンスではなく、その朝の練習で確かめたのにやらなかったこと。88分の失点は自分たちのスローインから奪われた形で、偶然でも不運でもないと話した
+
+thumbnail:
+  layout: face
+  line1: アルテタ 88分の同点弾
+  line2: 腹が立つのは「やらなかったこと」
+  tags: [アルテタ, アーセナル]
+  photo: assets/images/20261204_arteta_brentford_late_equaliser/02_w.jpg
+  short_photo: assets/images/20261204_arteta_brentford_late_equaliser/02_v.jpg
+
+answer: 決めきれなかったことより、練習で話し合ったのにやらなかったことに腹を立てた
+watch: 12月6日のトッテナム戦（アウェー）
+
+sections:
+  - id: what
+    main: true
+    heading: ブレントフォードに追いつかれたアルテタ監督は、何に腹を立てたのか
+    tier: 報道
+    telop: アルテタ監督「腹が立つのは、やらなかったこと」
+    say:
+      - text: 終盤に追いつかれたアーセナル。監督は、決めきれなかったことより怒っていました。
+      - voice: アルテタ監督
+        text: 腹が立つのは、話し合ったのに、やらなかったことです。
+        emph: true
+      - text: ブレントフォード戦は、29分にエゼのゴールで先制。
+      - text: そのあともチャンスを重ねていました。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/03_w.jpg
+      - text: ところが88分。勝ちまで、あと2分でした。
+      - text: 自分たちのスローインからボールを奪われ、ワタラに決められます。
+      - text: 1対1の引き分けです。
+      - voice: アルテタ監督
+        text: 失点の形には、本当にがっかりしています。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/02_w.jpg
+      - voice: アルテタ監督
+        text: 今朝の練習で、やったことなんです。
+        cont: true
+      - voice: アルテタ監督
+        text: 偶然でも、運が悪かったわけでもありません。
+        cont: true
+      - text: アルテタ監督はこの試合、ベンチに入れない処分で、スタンドから見ていました。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/01_w.jpg
+      - voice: アルテタ監督
+        text: 上から見ると、全部がスローモーションです。
+      - voice: アルテタ監督
+        text: でもピッチの上は、まるで違います。
+        cont: true
+    official: false
+    sources:
+      - https://www.skysports.com/football/brentford-vs-arsenal/report/559566
+      - https://www.espn.com/soccer/story/_/id/50668399/mikel-arteta-arsenal-brentford-premier-league
+      - https://www.arsenal.com/news/arteta-on-two-lost-points-against-brentford-abgXW9v9zrgP
+      - https://www.arsenal.com/news/every-word-from-artetas-post-brentford-presser-aw7QA3J0g69Q
+  - id: chances
+    heading: 決めきれなかったチャンスを、アルテタ監督はどう見たのか
+    tier: 報道
+    telop: アルテタ監督「バスケットボールではない」
+    say:
+      - text: 追加点を取れなかったことを聞かれると、アルテタ監督はこう答えました。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/04_w.jpg
+      - voice: アルテタ監督
+        text: これはバスケットボールではありません。
+      - voice: アルテタ監督
+        text: 練習の前に、シュートを500本打つ。
+        cont: true
+      - voice: アルテタ監督
+        text: そういうわけには、いかないんです。
+        cont: true
+      - voice: アルテタ監督
+        text: けがをする危険があります。
+        cont: true
+      - voice: アルテタ監督
+        text: 本当は、もっと差をつけられたはずです。
+        cont: true
+    official: false
+    sources:
+      - https://www.skysports.com/football/brentford-vs-arsenal/report/559566
+      - https://www.espn.com/soccer/story/_/id/50668399/mikel-arteta-arsenal-brentford-premier-league
+  - id: view
+    viewpoint: true
+    heading: アーセナルのこの失点は、一度きりの形なのか
+    tier: 報道
+    telop: 先月のニューカッスル戦でも、同じ形の失点
+    say:
+      - text: 見立てです。気になるのは、この失点が一度きりの形ではないことです。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/02_w.jpg
+      - text: 同じ形の失点は、先月のニューカッスル戦でもありました。
+      - text: 引き分けは、公式戦で4試合続きました。
+      - text: 首位アーセナルと2位の差は、勝ち点4に縮まりました。
+        image: assets/images/20261204_arteta_brentford_late_equaliser/01_w.jpg
+      - voice: アルテタ監督
+        text: 勝ち点2を落としました。はっきりしています。
+      - text: 次は12月6日、トッテナムとの敵地でのロンドンダービーです。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50668399/mikel-arteta-arsenal-brentford-premier-league
+      - https://www.skysports.com/football/brentford-vs-arsenal/report/559566
+      - https://www.arsenal.com/news/report-brentford-1-1-arsenal-a3KXX6b5woiR
+      - https://www.arsenal.com/news/arteta-on-two-lost-points-against-brentford-abgXW9v9zrgP

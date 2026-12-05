@@ -1,0 +1,111 @@
+# 取材メモ（2026年12月5日）レアルはエンドリッキの1月の放出を認めず、本人もそれを知っている、とASが報道（ニュースのショート。見せ方 X＝冒頭に強い一言。確度は報道どまり）
+# 取材: 2026-12-05。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと as.com のニュース用サイトマップだけ）。
+# 題材の元: AS 2026-12-04 20:30（スペイン時間）「Endrick ya sabe que no hay opción a su salida en enero del Real Madrid」José Félix Díaz（全文）。
+#   副題: Mourinho está convencido de que va a jugar un papel importante en lo que queda de temporada.
+#   ・レアルは幹部（dirigentes）とモウリーニョ本人を通じて、本人と代理人に「冬の放出はしない」と伝えた。
+#   ・12か月前は、2025-26シーズンの終わりまでリヨンへ期限付き移籍した。今回はそれを繰り返す可能性に対して「ノー」。
+#   ・ここ数日の話し合いのあと、メッセージは「はっきりと、直接」。監督はエンドリッキを戦力と考え、残りのシーズンで大事な役割を果たすと確信している。理由は監督の意向。
+#   ・ミラン（モドリッチのいるミラン）など多くのクラブが接触したが、レアルのスポーツ部門の答えは「エンドリッキは今季レアルを出ない」（AS が引いた、名前の無いクラブ側の答え。発表ではない）。
+#   ・1か月前は売却の話も出たが、決定は残留。少なくとも2027年6月30日までバルデベバスに残る。
+#   ・ここ数試合、ベンチから入り、多くは右のウイングで出番が増えていた。11月21日のセルタ戦でのけがで流れが止まった。復帰はかなり近い。
+#   ・本人はクラブとモウリーニョに放出の検討を求めていた。「正式な決定は残留」（AS の地の文の言い方。クラブの公式発表ではない）。
+#   ・レアルは10年ほど冬の市場を避けてきた。将来を決めるのは春の終わり（AS の見立て）。
+# 写真の説明（alt）: 「Endrick, con Mourinho.」代理店の名前は説明にもURLにも無い。
+# 同じ線の見出し（中身は読んでいない。根拠にしない）: RPP「Mourinho le cierra la puerta de salida a Endrick… según prensa española」・KarloBag（まとめ）。
+# 前の日の回: scripts/20261204_endrick_milan_wish（ロマーノ「レアルが1月の放出を認めるなら、行き先はミラン」・ミランは買い戻し条項つきでも・160分と代表248分）。
+#   → 今回は前置き1行だけ。出場時間・額・買い戻し条項は繰り返さない。今回の初出は「レアルが1月の放出を認めない」「監督の意向」「ミランへの答え」「2027年6月まで」「1年前のリヨン」。
+# 11/26 の回は「23日に左脚の内転筋を痛めた」（11/23 のクラブの発表の日）。AS は「11月21日のセルタ戦でのけが」。ESPN の日程でセルタ戦は 11/21。→ 台本では日付を言わず「11月のけが」とだけ言う。
+# レアル公式のセルタ戦の記事（11/21）: 「89分、エンドリッキの枠内シュートをGKラドゥが止めた」。分は台本では使わない。
+# ESPN のレアルの日程（12/5 取得）: 次は 12/6 敵地のアスレティック戦（リーガ）。
+# 本人・クラブ・監督の言葉: 今回の件で、名前の出た人の新しい言葉は無い（ASの中の「今季レアルを出ない」は名前の無いスポーツ部門の答えの伝聞。監督の会見はアスレティック戦の前日＝12/5 スペイン時間の昼で、取材の時点ではまだ）。X。
+# 写真（目で見た）: 01＝AS の主写真（原寸 1400x1400、エンドリッキとモウリーニョが並ぶ。左がエンドリッキ）／02＝レアル公式 セルタ戦（11/21）の写真集 42_JT13007（背番号9のエンドリッキがドリブル。顔は小さめ）／
+#   03＝レアル公式 12/4 の練習の写真集 _MJ10453（モウリーニョ監督ひとり。監督の意向を言う行に使う）。
+#   12/4 の回の写真（セビージャ戦 028_HE13507・クラブのけがの発表の写真・Commons のパルメイラス時代）は使っていない。
+#   photopool はセルタ戦の記事の主写真（カルロス・エスピの喜ぶ姿＝別人）を04として拾ったので外した。ショート用に NN_v を NN_w_v として隣に置いた（02_w_v は 562x1000 で1.92倍）。
+#   残った×: preview4 の本編4.8秒で、01_w の右端の第三者の顎にテロップの帯が13%かかる（本編は作らない no_main。ショートは✓）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [エンドリッキ, レアル・マドリード, モウリーニョ監督, ミラン, リヨン]
+
+short_style: X
+short_hook_word: 1月の放出はなし
+short_photos:
+  - assets/images/20261205_endrick_no_january_exit/01_v.jpg
+  - assets/images/20261205_endrick_no_january_exit/02_v.jpg
+  - assets/images/20261205_endrick_no_january_exit/03_v.jpg
+short_question: エンドリッキは、夏までにレアルで出番をつかめると思いますか。
+short_telops: []
+
+theme:
+  id: endrick_no_january_exit
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: エンドリッキの1月のミラン行き、レアルが認めない理由
+  hook: ""
+  question: ミラン行きを望むと報じられたエンドリッキに、レアルはどう答えたのか
+  takeaway: 1年前の冬はリヨンへ期限付きで出たが、今回はモウリーニョ監督が戦力と考え、レアルは1月の放出を認めないと報じられた。少なくとも2027年6月まで残る見込み。クラブの発表は無い
+
+thumbnail:
+  layout: face
+  line1: エンドリッキ
+  line2: 1月の放出は認めず
+  tags: [エンドリッキ, レアル・マドリード]
+  photo: assets/images/20261205_endrick_no_january_exit/01_w.jpg
+  short_photo: assets/images/20261205_endrick_no_january_exit/01_v.jpg
+
+answer: レアルは1月の放出は無いと本人と代理人に伝えたと報道。理由は監督が戦力と考えていること
+watch: 春以降の移籍の動き（クラブの発表は無い）
+
+sections:
+  - id: what
+    main: true
+    heading: レアルがエンドリッキに伝えたこと
+    tier: 報道
+    telop: レアル、エンドリッキの1月の放出を認めずと報道
+    say:
+      - text: 出場時間を求めて、この冬のミラン移籍を願っているとされたエンドリッキ。
+      - text: レアルは、その1月の放出を認めない方針だと報じられました。
+        emph: true
+      - text: クラブの幹部とモウリーニョ監督が、本人と代理人に直接伝えたといいます。
+        image: assets/images/20261205_endrick_no_january_exit/03_w.jpg
+      - text: 理由は、モウリーニョが残りのシーズンの大事な戦力と考えているからです。
+        image: assets/images/20261205_endrick_no_january_exit/03_w.jpg
+    official: false
+    sources:
+      - https://as.com/futbol/primera/endrick-ya-sabe-que-no-hay-opcion-a-su-salida-en-enero-del-real-madrid-f202612-n/
+  - id: milan
+    heading: ミランへの答えと、残る期間
+    tier: 報道
+    telop: ミランにも「今季は出さない」。2027年6月まで残る見込み
+    say:
+      - text: 獲得を探っていたミランにも、レアルは、今季は出さないと答えたという報道です。
+        image: assets/images/20261205_endrick_no_january_exit/02_w.jpg
+      - text: エンドリッキは、少なくとも2027年6月まではレアルに残る見込みです。
+        image: assets/images/20261205_endrick_no_january_exit/02_w.jpg
+    official: false
+    sources:
+      - https://as.com/futbol/primera/endrick-ya-sabe-que-no-hay-opcion-a-su-salida-en-enero-del-real-madrid-f202612-n/
+  - id: view
+    viewpoint: true
+    heading: 1年前の冬と、何が違うのか
+    tier: 報道
+    telop: 1年前の冬はリヨンへ。今回は春まで動かない見込み
+    say:
+      - text: 見立てです。1年前の冬、エンドリッキはリヨンへ移りました。
+        image: assets/images/20261205_endrick_no_january_exit/01_w.jpg
+        card: none
+      - text: シーズンの終わりまでの、期限付きの移籍でした。
+      - text: 今回は、そうはならない見込みです。
+      - text: 11月のけがの前は、途中出場の右ウイングで出番を増やしていました。
+        image: assets/images/20261205_endrick_no_january_exit/02_w.jpg
+      - text: 移籍の話がまた動くとすれば、シーズン終盤の春以降です。
+        image: assets/images/20261205_endrick_no_january_exit/03_w.jpg
+      - text: レアルからの正式な発表は、出ていません。
+    official: false
+    sources:
+      - https://as.com/futbol/primera/endrick-ya-sabe-que-no-hay-opcion-a-su-salida-en-enero-del-real-madrid-f202612-n/
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/cronicas/cronica-real-madrid-celta-j13-liga-21-11-2026

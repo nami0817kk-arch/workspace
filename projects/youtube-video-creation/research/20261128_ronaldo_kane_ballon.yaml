@@ -1,0 +1,123 @@
+# 取材メモ（2026年11月28日）ロナウド（ブラジル）が、ケインのバロンドールに「ふさわしい」「9番が帰ってきた」（ニュースのショート。見せ方 Y＝ロナウドの一言から）
+# 取材: 2026-11-28。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 題材の元: ESPN「Ronaldo on Harry Kane's 'deserved' Ballon d'Or: 'The No. 9 is back'」（2026-11-27 10:57Z、記事API now.core.api.espn.com/v1/sports/news/50610076 で全文）。
+#   場: 「Speaking on the Stick to Football podcast on Disney+」。ジェイミー・キャラガーの問いに答えた。収録・配信の日付は記事に無い → 日付は言わない。
+#   原文（英語）:
+#     "It was nice and well deserved for him, I think.
+#      "And I was happy for him and for me too because the No. 9 is back. I'm so happy. [It's been a] long time without the No. 9 winning something important. And then he's also very nice guy. So well deserved. I was very, very happy for him."
+#     キャラガー「ブラジルではどれだけ大事な賞か」への答え: "Well, for us it's very important. Everywhere it's important. Maybe in England because you won only with Michael Owen last time, now it's important again with Harry Kane."
+#       "... There is still not transparency about how the criteria to put the best players in the world. We know that the captains vote and the journalists vote, but for sure he's the best striker."
+#     （後半の「守られていなかった世代」の話は題から離れるので使わない）
+#   → 台本の言葉はこの英語を私が日本語にしたもの。[It's been a] は記事の補い。「当然」とは言っておらず "well deserved"＝「ふさわしい」と訳した。
+#   地の文: ロナウドは 1997年と2002年にバロンドール。先月ロンドン・パラディウムの授賞式でケインを受賞者として読み上げた。ケインは33歳、昨季73点、イングランド人で5人目・2001年オーウェン以来。
+#     2位以下にエムバペとヤマル。ベンゼマ（2022年）以来のストライカーの受賞。ケインはその後、左足首の靭帯を断裂。
+# ケインの受賞の事実（第70回＝2026年のバロンドール。ケインは初受賞。10/27 の取材メモ research/20261027_kane_ballon_dor.yaml を引き継ぎ、ESPN 2026-10-27 の記事で確かめたもの）:
+#   2026年のバロンドール。授賞式は 10月26日（月）ロンドン・パラディウム。1位ケイン、2位エムバペ、3位ヤマル。ケインは初めての受賞。
+# 歴代（背景、英語版 Wikipedia「Ballon d'Or」の受賞者の表で 11/28 に確かめた）: 1997 ロナウド(1)／2001 オーウェン／2002 ロナウド(2)／2022 ベンゼマ／2023 メッシ／2024 ロドリ／2025 デンベレ／2026 ケイン。2026年は第70回、10月26日。
+#   ロナウドは 1997・2002 の2回。→ 表は「年・受賞者」だけ。位置の分類は ESPN の「first recognised striker since Benzema」だけを根拠に、語りでは「ベンゼマ以来のストライカー」と言う。
+# 前の本との重なり: 10/27 ケインの受賞（壇上の言葉・貸し出しの経歴）／11/20 ベンゼマへの敬意／11/21〜22 足首の靭帯・手術。→ 今回はロナウドの言葉だけ。ケガの話・貸し出しの話は入れない。過去回には触れない。
+# 写真（目で見た）: ESPN の写真は AFP・Getty → 使わない。01＝ロナウド（Commons「Ronaldo Luís Nazário de Lima 2019 (3x4 cropped).jpg」CC BY 2.0 Web Summit、2019年11月。portrait は Wikidata の被写体が無く止まったので、説明文の名前と目で確かめて取り込んだ。01_w は顔が切れるので使わない）、
+#   11・12・13＝ケイン（Commons Bryan Berlin、CC BY-SA 4.0）、pair/01＝ロナウド（左）＋ケイン（右）。2025年の SBT News の写真は説明がルラ大統領なので外した。
+#   旧: ケイン＝Commons（Bryan Berlin、2026年6月 W杯 イングランド代表、CC BY-SA 4.0）。今回の発言の場・授賞式の写真ではない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: overseas
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [ロナウド, ハリー・ケイン, キャラガー, ベンゼマ, オーウェン]
+
+short_style: Y
+short_hook_quote: 9番が帰ってきた。本当にうれしいよ。
+short_photos:
+  - assets/images/20261128_ronaldo_kane_ballon/01_v.jpg
+  - assets/images/20261128_ronaldo_kane_ballon/11_v.jpg
+  - assets/images/20261128_ronaldo_kane_ballon/pair/01_v.jpg
+short_question: ケインは、来年もバロンドールを取れると思いますか。
+short_telops: []
+
+theme:
+  id: ronaldo_kane_ballon
+  league: england
+  league_name: ""
+  prefix: ""
+  title: ロナウド、ケインのバロンドールに「9番が帰ってきた」。何年待ったのか
+  hook: ""
+  question: ロナウドは、ケインのバロンドールをどう見ているのか
+  takeaway: バロンドールの受賞者は、2022年のベンゼマのあと、メッシ、ロドリ、デンベレと続き、2026年のケインで再びストライカーに戻った。9番として2度取ったロナウドは、その4年を「長い時間」と呼んだ
+
+thumbnail:
+  line1: ロナウドがケインに
+  line2: 9番が帰ってきた
+  tags: [ロナウド, ハリー・ケイン]
+  photo: assets/images/20261128_ronaldo_kane_ballon/01.jpg
+  short_photo: assets/images/20261128_ronaldo_kane_ballon/01_v.jpg
+
+answer: 「ふさわしい受賞。9番が帰ってきた」。9番が大事な賞を取らない時間が長かったから、自分のこともうれしいと話した
+watch: ""
+sections:
+  - id: what
+    main: true
+    heading: ロナウドは、ケインのバロンドールをどう見ているのか
+    tier: 報道
+    telop: ロナウド「9番が帰ってきた」
+    say:
+      - text: ケインのバロンドールについて、ブラジルのロナウドが番組で語りました。
+      - voice: ロナウド
+        text: ふさわしい受賞だったと思う。
+      - voice: ロナウド
+        text: 9番が帰ってきた。本当にうれしいよ。
+        emph: true
+      - voice: ロナウド
+        text: 9番が大事な賞を取れない時間が、長く続いていたからね。
+        cont: true
+      - text: バロンドールは、その年の世界最高の選手に贈られる賞。
+        image: assets/images/20261128_ronaldo_kane_ballon/11_w.jpg
+      - text: 10月26日に発表された第70回で、ケインは初めて選ばれました。
+      - text: 9番とは、前線の真ん中で点を取るストライカーのこと。
+      - text: ストライカーの受賞は、2022年のベンゼマ以来でした。
+      - text: ロナウド自身も9番として、1997年と2002年にこの賞を取りました。
+        image: assets/images/20261128_ronaldo_kane_ballon/pair/01.jpg
+      - text: その元9番は、ケインをこう言い表しています。
+      - voice: ロナウド
+        text: 彼が最高のストライカーなのは間違いない。
+        image: assets/images/20261128_ronaldo_kane_ballon/12_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50610076/ronaldo-harry-kane-ballon-dor-stick-football-disney+
+      - https://now.core.api.espn.com/v1/sports/news/50610076
+  - id: owen
+    heading: イングランドにとって、ケインの受賞はどんな意味があったのか
+    tier: 報道
+    telop: イングランドの選手は5人目。2001年のオーウェン以来
+    say:
+      - text: 番組の聞き手、キャラガーは、イングランドにとっての意味も聞きました。
+      - voice: ロナウド
+        text: イングランドでは、前回がマイケル・オーウェンだった。
+      - voice: ロナウド
+        text: ケインで、また大事な賞になったね。
+        cont: true
+      - text: ケインは、イングランドの選手で5人目。
+        image: assets/images/20261128_ronaldo_kane_ballon/13_w.jpg
+      - text: オーウェンが取った2001年から、25年がたっていました。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50610076/ronaldo-harry-kane-ballon-dor-stick-football-disney+
+  - id: view
+    viewpoint: true
+    heading: ロナウドの言う「長い時間」は、何年だったのか
+    tier: 背景
+    telop: ストライカーの受賞は2022年のベンゼマ以来
+    say:
+      - text: 見立てです。ここ5年のバロンドールを並べてみます。
+        card: {type: table, title: バロンドールの受賞者, columns: [年, 受賞者], rows: [[2022, ベンゼマ], [2023, メッシ], [2024, ロドリ], [2025, デンベレ], [2026, ケイン]], highlight_row: 0}
+      - text: 2022年のベンゼマのあと、メッシ、ロドリ、デンベレと続きました。
+        card: {type: table, title: バロンドールの受賞者, columns: [年, 受賞者], rows: [[2022, ベンゼマ], [2023, メッシ], [2024, ロドリ], [2025, デンベレ], [2026, ケイン]], highlight_row: 3}
+      - text: そして2026年のケイン。間の3回は、ストライカー以外の受賞でした。
+        card: {type: table, title: バロンドールの受賞者, columns: [年, 受賞者], rows: [[2022, ベンゼマ], [2023, メッシ], [2024, ロドリ], [2025, デンベレ], [2026, ケイン]], highlight_row: 4}
+      - text: ロナウドの言う「長い時間」は、ベンゼマから数えて4年でした。
+        card: {type: table, title: バロンドールの受賞者, columns: [年, 受賞者], rows: [[2022, ベンゼマ], [2023, メッシ], [2024, ロドリ], [2025, デンベレ], [2026, ケイン]], highlight_row: 4}
+        emph: true
+    official: false
+    sources:
+      - https://now.core.api.espn.com/v1/sports/news/50610076
+      - https://en.wikipedia.org/wiki/Ballon_d%27Or

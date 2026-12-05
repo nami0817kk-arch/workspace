@@ -1,0 +1,134 @@
+# 取材メモ（2026年11月29日）旗手怜央が9試合ぶりのアシストで決勝点。バーンリーはセレスティーニ監督の就任6試合目で初勝利（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-11-29。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# リーグの確認: イングランド2部（EFLチャンピオンシップ）。ESPN の eng.2 にある（題材の一覧の「リーグを確かめる」に答えた）。
+# ESPN の試合データ（site.api.espn.com eng.2 summary event=401880132、2026-11-28 15:00 UTC）: ミルウォール 0-1 バーンリー。
+#   59分 バネル（左足、エリア左から、旗手のアシスト）。バネルは45分にアムドゥニと交代で入っていた。旗手は先発、75分にラグベールと交代。
+# BBC（live c51k9vrkmrlmt、11/28、全文）: 「Reo Hatate fed Banel」、バネルの左足のシュートが当たってコースが変わりファーサイドへ。バーンリーは今季リーグ2勝目、セレスティーニ監督の初勝利。
+#   順位は1つ上がって22位、残留圏まで勝ち点2。ラマザニのシュートはポストに当たった。
+#   セレスティーニ監督（BBC Radio Lancashire に。BBC の記事に全文）:
+#     "It is very important for us, for our confidence, to come one time out of the game and say 'OK, now it's good, we have the three points'."
+#     → 台本の訳「自信のために、とても大事です。一度でいいから、試合を終えて『よし、勝ち点3が取れた』と言えることが。」（語順はなぞらず、意味は変えていない）
+# フットボールチャンネル post1059758（11/29、全文）: チャンピオンシップ第18節。59分、旗手が相手DFクーパーのクリアボールをカットし、後半から入ったバネルへ。バネルはドリブルで持ち込み左足、相手DFテイラーに当たってゴール。
+#   旗手は10月10日のワトフォード戦（1ゴール1アシスト）以来、リーグ戦9試合ぶりのアシスト。今季リーグ戦は1ゴール3アシスト。
+#   バーンリーは10月10日のワトフォード戦で今季リーグ初勝利のあと8試合勝てず。10月下旬に就任したセレスティーニ監督の6試合目で初勝利。次は12月6日、ホームでプレストン戦。
+# ESPN（eng.2 event=401880235、2026-10-10）: ワトフォード 0-4 バーンリー。13分 ブルーン・ラーセン（旗手のアシスト）／25分 旗手（右足）。→ 1ゴール1アシストを確かめた。
+# ESPN 順位表（eng.2、11/29 取得）: バーンリー 22位 18試合2勝8分8敗 勝ち点14。21位リンカーン・20位ワトフォードは勝ち点16 → 残留圏まで2（BBC と一致）。
+# 日本代表: ja.wikipedia「旗手怜央」の表で日本代表（A代表）2022年〜 11試合0得点。→ 「日本代表でも11試合に出ている」と背景で一言。
+# 食い違い（気をつけた点）:
+#   ・監督の表記: フットボールチャンネルは「チェレスティーニ」、10/30 の回（20261030_hatate_burnley_coach）は「セレスティーニ」→ 本数をまたいでそろえるため「セレスティーニ」。
+#   ・ゴールは相手に当たってコースが変わった（BBC・フットボールチャンネル）。ESPN の記録はバネルのゴール・旗手のアシスト → 「バネルのシュートは相手に当たってゴールへ」と言い、得点者はバネル。
+#   ・「新体制で初勝利」＝セレスティーニ監督の6試合目（フットボールチャンネル）。BBC も「first win in charge」。
+# 自分で数えたもの: バーンリーの今季リーグ戦の勝ちは2つ（ESPN 順位表 2勝）。その2つ（ワトフォード 4-0、ミルウォール 1-0）の両方で旗手が得点に絡んでいる（ESPN 2試合）。
+# 前の本との重なり: 10/11 hatate_goal（初ゴール）／10/15 hatate_burnley（ワトフォード戦の評価）／10/30 hatate_burnley_coach（監督交代）。
+#   → 今回の初出はミルウォール戦のアシスト・監督の初勝利・22位。ワトフォード戦は見立ての表の1行だけ。過去回には触れない。
+# 【言わないこと】ヴァーディの欠場の話（題から離れる）／移籍の噂／「魔法を失った」などの批判記事／ホーム24戦未勝利（題から離れる）。
+# 本人の言葉: 見つからず（フットボールチャンネル・BBC の試合記事、Google/Bing ニュースの見出しを当たった。試合後の旗手本人のコメントの記事は無い）。→ X。
+# 写真（目で見た）: バーンリーでの写真は代理店（PA・Getty・Shutterstock）しか無く使わない。Commons のセルティック時代の3枚:
+#   01＝Celtic-20240722-037 (cropped)（CC BY-SA 4.0 Hameltion、2024年、顔の寄り。縦長なので本編の行には置かずショート・サムネのショート用）／
+#   02＝Reo Hatate 1（CC0 Keiteay、2024年、腰に手を当てて立つ旗手。右に相手チームの選手）／03＝Reo Hatate 3（CC0 Keiteay、2024年、背番号41 REO の背中）。
+#   04＝Celtic-20240722-037（元の横長、CC BY-SA 4.0 Hameltion、2024年。01 の切り出し元。練習着の旗手）。03 は横に切るとショートで2.3倍に伸びるので台本では使わない。
+#   01・02 は 10/30 の回でも使った（30日前）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [旗手怜央, バーンリー, ミルウォール, バネル, セレスティーニ監督]
+
+short_style: X
+short_hook_word: 奪って届けた決勝点
+short_photos:
+  - assets/images/20261129_hatate_burnley_assist/01_v.jpg
+  - assets/images/20261129_hatate_burnley_assist/02_v.jpg
+  - assets/images/20261129_hatate_burnley_assist/03_v.jpg
+short_question: 旗手怜央は、12月6日のプレストン戦でも得点に絡むと思いますか。
+short_telops: []
+
+theme:
+  id: hatate_burnley_assist
+  league: england
+  league_name: イングランド2部
+  prefix: ""
+  title: 旗手怜央、9試合ぶりのアシストで決勝点。新しい監督に贈った1勝の中身
+  hook: ""
+  question: 旗手怜央は、ミルウォール戦の決勝点にどう絡んだのか
+  takeaway: バーンリーの今季リーグ戦の勝ちは、ワトフォード戦とこのミルウォール戦の2つだけ。その2つとも、旗手が得点に絡んでいる
+thumbnail:
+  layout: face
+  line1: 旗手怜央 決勝点をアシスト
+  line2: 監督に初めての勝利
+  tags: [旗手怜央, バーンリー]
+  photo: assets/images/20261129_hatate_burnley_assist/04_w.jpg
+  short_photo: assets/images/20261129_hatate_burnley_assist/01_v.jpg
+
+answer: 相手のクリアを途中で奪い、後半から入ったバネルへつないだ。そのシュートが決勝点になった
+watch: 12月6日のプレストン戦（ホーム）
+sections:
+  - id: what
+    main: true
+    heading: 旗手怜央は、ミルウォール戦の決勝点にどう絡んだのか
+    tier: 報道
+    telop: ミルウォール 0-1 バーンリー。旗手が59分の決勝点をアシスト
+    say:
+      - text: バーンリーの旗手怜央が、決勝点をアシスト。
+      - text: 就任から5試合勝てなかったセレスティーニ監督は、初勝利のあとこう語りました。
+      - voice: セレスティーニ監督
+        text: 自信のために、とても大事です。
+      - voice: セレスティーニ監督
+        text: 一度でいいから、試合を終えて、
+        cont: true
+      - voice: セレスティーニ監督
+        text: 『よし、勝ち点3が取れた』と言えることが。
+        cont: true
+      - text: 決勝点の場面です。舞台はイングランド2部、敵地のミルウォール戦。
+        image: assets/images/20261129_hatate_burnley_assist/02_w.jpg
+      - text: スコアが動かないまま迎えた59分でした。
+        image: assets/images/20261129_hatate_burnley_assist/04_w.jpg
+      - text: 相手のディフェンダーがクリアしたボールを、先発の旗手が途中で奪います。
+        image: assets/images/20261129_hatate_burnley_assist/03_w.jpg
+        emph: true
+      - text: そのまま、後半から入ったバネルへパス。
+      - text: バネルのシュートは相手に当たってコースが変わり、ゴールへ。
+        image: assets/images/20261129_hatate_burnley_assist/02_w.jpg
+      - text: これが決勝点。バーンリーは1対0で逃げ切りました。
+        image: assets/images/20261129_hatate_burnley_assist/04_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401880132
+      - https://www.bbc.com/sport/football/live/c51k9vrkmrlmt
+      - https://www.footballchannel.jp/2026/11/29/post1059758/
+  - id: record
+    heading: このアシストで、旗手の今季の数字はどうなったのか
+    tier: 報道
+    telop: リーグ戦9試合ぶりのアシスト。今季は1ゴール3アシスト
+    say:
+      - text: 旗手のアシストは、10月10日のワトフォード戦以来。リーグ戦では9試合ぶりです。
+        image: assets/images/20261129_hatate_burnley_assist/03_w.jpg
+        card: {type: stats, title: 旗手怜央 今季のリーグ戦, items: [[1, ゴール, ""], [3, アシスト, ""]], focus: 1}
+      - text: 日本代表で11試合に出た旗手は、今季のリーグ戦で1ゴール3アシスト。
+        card: none
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/11/29/post1059758/
+      - https://ja.wikipedia.org/wiki/%E6%97%97%E6%89%8B%E6%80%9C%E5%A4%AE
+  - id: view
+    viewpoint: true
+    heading: 苦しむバーンリーの勝ち星に、旗手はどれだけ関わっているのか
+    tier: 報道
+    telop: 今季のリーグ戦2勝。その2つとも旗手が得点に絡んだ
+    say:
+      - text: 見立てです。バーンリーの今季のリーグ戦は、18試合で2勝8分8敗。
+        card: {type: table, title: バーンリーの今季リーグ戦の勝利, columns: [日付, スコア, 旗手], rows: [[10月10日, ワトフォードに4-0, 1ゴール1アシスト], [11月28日, ミルウォールに1-0, 決勝点をアシスト]], highlight_row: 0}
+      - text: その2つの勝ちの両方で、旗手が得点に絡んでいます。
+        emph: true
+        card: {type: table, title: バーンリーの今季リーグ戦の勝利, columns: [日付, スコア, 旗手], rows: [[10月10日, ワトフォードに4-0, 1ゴール1アシスト], [11月28日, ミルウォールに1-0, 決勝点をアシスト]], highlight_row: 1}
+      - text: チームは24チーム中22位で、まだ降格圏。21位とは勝ち点2の差です。
+        card: none
+      - text: 次は12月6日、ホームのプレストン戦。23位との直接対決です。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401880132
+      - https://www.espn.com/soccer/match/_/gameId/401880235
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings
+      - https://www.bbc.com/sport/football/live/c51k9vrkmrlmt
+      - https://www.footballchannel.jp/2026/11/29/post1059758/

@@ -1,0 +1,150 @@
+# 取材メモ（2026年11月30日）ベリンガム、アラベス戦の退場に反論。SNS で「接触は100%あった」。それでも「責任は全部自分に」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-30。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出し）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（esp.1 summary event=401882789、2026-11-28 20:00 UTC、ベルナベウ）: レアル・マドリード 1-2 アラベス。
+#       22分 トニ・マルティネス／61分 アンヘル・ペレス（マリアーノのアシスト）／69分 エムバペ（ベリンガムのアシスト、CK の流れ）／
+#       74分 ベリンガムに警告／88分 ベリンガムに2枚目の警告で退場。ベリンガムは先発、フル出場の予定が88分で退場。
+#   ・BBC 11/29「Jude Bellingham: Real Madrid midfielder denies diving after being sent off v Alaves」（全文）: 74分に異議（dissent）で警告、
+#       88分にPKを得たと思った場面で倒れ、ダイブとして2枚目の警告。11試合ぶりの負け。3位、水曜のレアル・ソシエダ戦は出場停止。23歳。
+#       本人の SNS の投稿（英語・原文）:
+#       "Gutted about yesterday's result and feel as if I cost the team the chance to properly fight for the comeback in the remaining minutes of the game by being sent off,"
+#       "Regarding the incident, I'm 100% sure there was contact on my knee and thigh and the angle from behind proves it in my opinion. I'm not quite sure why that angle wasn't shown on the screen to the referee.
+#       "Perhaps after seeing that angle the referee would decide that there is contact but it's not enough for a penalty, which is fair enough, but it's unlikely that he gives me a second yellow card for 'diving' and therefore miss the important match at Sociedad this week.
+#       "I just wanted to share my perspective without any intention of blaming anyone or creating a drama and I take full responsibility for putting myself in two silly situations which resulted in a red card."
+#   ・A Bola 11/29（ポルトガル語・全文）: 同じ投稿のポルトガル語訳。主審はセサル・ソト・グラード。VAR を使って2枚目。10試合無敗が止まった。
+#   ・AS 11/29「¿Fue o no penalti a Bellingham?」（全文）: 相手はバレンティーニ。主審は VAR と話して PK を取り消した（判定を直した）。読者投票の記事（結果は使わない）。
+#   ・クラブ公式の試合レポート（realmadrid.com）: 88分、主審はベリンガムへの反則で PK を指したが、VAR の進言で映像を確かめて取り消し、2枚目の警告（11/29 のメモで確認済み）。
+#   ・ESPN 順位表（11/30 取得）: 1位バルセロナ 14試合 39、2位アトレティコ 14試合 34、3位レアル・マドリード 14試合 33。→ 首位との差6（バルサは 11/29 に勝った後）。
+#   ・ESPN の日程（team 86）: 次は 12/2（水）アウェーのレアル・ソシエダ戦。
+# 本人の言葉: あり（上の英語、BBC。SNS の投稿）。Y。訳は語順をなぞらず日本語として通るように直した。
+# 【言わないこと】ベリンガムが「ダイブした」と地の文で言い切らない（語りは「ダイブと判定され」＝主審の判定として言うだけ）／主審個人を責める言い方／モウリーニョ監督の主審批判（11/29 の回で扱った）／
+#   「10連勝が止まった」「ホームで初めての負け」（11/29 の回で言った。今回は言わない）／読者投票の結果。
+# 前の本との重なり: 20261127_bellingham_reporter（記者を止めた一言）／20261129_mourinho_alaves_restrained（同じ試合の監督。ベリンガムの PK 取り消しに少し触れた）。
+#   → 今回の初出は、本人の投稿（接触の確信・映されなかった角度・自分の責任）と、ソシエダ戦の出場停止。
+# 写真（目で見た）: どれもクラブ公式（realmadrid.com）のアラベス戦の試合レポートのギャラリー。01＝ベリンガム（足を振り上げてボールに触る、07_MJ21349）／02＝ベリンガム（背番号5、シュートの瞬間、37_AV11294）／
+#   03＝ベリンガム（タッチライン際でボールを守る、02_AV29795）。顔と背番号で本人と確かめた。透かしは無い。11/29 の回で使った 30_AV10655 は使っていない。
+#   外した: BBC の主写真（ページに Getty の表記）、A Bola の主写真（IMAGO）、クラブ公式の主写真（ヴィニシウスが主役で、ベリンガムが写っていない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [ベリンガム, レアル・マドリード, アラベス, エムバペ, レアル・ソシエダ]
+
+short_style: Y
+short_hook_quote: 接触は、100%あったと確信しています。
+short_photos:
+  - assets/images/20261130_bellingham_dive_red/02_v.jpg
+  - assets/images/20261130_bellingham_dive_red/01_v.jpg
+  - assets/images/20261130_bellingham_dive_red/03_v.jpg
+short_question: ベリンガムへの2枚目の警告、あなたは妥当だったと思いますか。
+short_telops: []
+
+theme:
+  id: bellingham_dive_red
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  opening_image: assets/images/20261130_bellingham_dive_red/01_w.jpg
+  title: ベリンガム、退場に反論「接触は100%あった」。それでも背負った2つの場面の責任
+  hook: ""
+  question: アラベス戦で退場したベリンガムは、翌日に何を語ったのか
+  takeaway: ベリンガムは「接触は100%あった」と反論しつつ、2つの場面の責任は自分にあると認めた。出場停止で水曜のレアル・ソシエダ戦には出られず、マドリードは首位と6差の3位
+
+thumbnail:
+  layout: face
+  line1: ベリンガムが退場に反論
+  line2: 「接触は100%あった」
+  tags: [ベリンガム, レアル・マドリード]
+  focus_x: 0.72
+  photo: assets/images/20261130_bellingham_dive_red/02_w.jpg
+  short_photo: assets/images/20261130_bellingham_dive_red/03_v.jpg
+
+answer: 膝と太ももに接触はあった。PKに足りないなら納得するが、ダイブの警告は違う。それでも責任は自分にある
+watch: 12月2日（水）、アウェーのレアル・ソシエダ戦（ベリンガムは出場停止）
+
+sections:
+  - id: what
+    main: true
+    heading: 退場の翌日、ベリンガムが自分の言葉で語ったこと
+    tier: 報道
+    telop: ベリンガム「接触は100%あった」
+    say:
+      - text: アラベス戦で、ダイブと判定されて退場したベリンガムが反論しました。
+      - text: 試合の翌日、自分の投稿でこう書いています。
+      - voice: ベリンガム
+        text: 膝と太ももへの接触は、100%あったと確信しています。
+        emph: true
+        image: assets/images/20261130_bellingham_dive_red/01_w.jpg
+      - voice: ベリンガム
+        text: 後ろからの角度の映像が、それを証明していると思います。
+        cont: true
+      - voice: ベリンガム
+        text: なぜその角度が、主審の画面に映されなかったのか。
+        cont: true
+      - voice: ベリンガム
+        text: よく分かりません。
+        cont: true
+      - text: 退場までには、2つの場面がありました。1つ目は74分、抗議による警告です。
+        image: assets/images/20261130_bellingham_dive_red/03_w.jpg
+      - text: 2つ目が88分。ペナルティエリアで倒れ、主審は一度PKを与えます。
+      - text: ところが主審は映像を確かめて、PKを取り消しました。
+      - text: 反則を受けたふりをした、つまりダイブと判定され、2枚目のイエローカードで退場です。
+        emph: true
+      - voice: ベリンガム
+        text: 接触はあってもPKには足りない、という判断なら納得できます。
+        image: assets/images/20261130_bellingham_dive_red/01_w.jpg
+      - voice: ベリンガム
+        text: それなら、ダイブで2枚目の警告は、まず出なかったはずです。
+        cont: true
+      - text: それでも最後に、ベリンガムは自分の責任も認めています。
+        image: assets/images/20261130_bellingham_dive_red/02_w.jpg
+      - voice: ベリンガム
+        text: 誰かを責めたり、騒ぎを起こしたりするつもりはありません。
+      - voice: ベリンガム
+        text: 退場につながった、2つのばかな場面。
+        cont: true
+        image: assets/images/20261130_bellingham_dive_red/03_w.jpg
+      - voice: ベリンガム
+        text: その責任は、すべて私にあります。
+        cont: true
+    official: false
+    sources:
+      - https://www.bbc.co.uk/sport/football/articles/cqx2xrx3ex90o
+      - https://www.abola.pt/noticias/bellingham-nega-simulacao-apos-expulsao-houve-contacto-2026112917274197654
+      - https://as.com/futbol/primera/fue-o-no-penalti-a-bellingham-f202611-n/
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/cronicas/cronica-real-madrid-alaves-j14-liga-28-11-2026
+  - id: game
+    heading: アラベスに1対2。ベリンガムのアシストで1点差に迫った後の退場
+    tier: 報道
+    telop: レアル・マドリード 1-2 アラベス。88分にベリンガム退場
+    say:
+      - text: 試合は2点を追う展開。69分、ベリンガムのアシストからエムバペが決めて1点差に迫りました。
+        card: {type: table, title: レアル・マドリード 1-2 アラベス, columns: [分, できごと], rows: [[22分, トニ・マルティネス（アラベス）], [61分, アンヘル・ペレス（アラベス）], [69分, エムバペ（アシスト ベリンガム）], [88分, ベリンガム 2枚目の警告で退場]], highlight_row: 3}
+      - voice: ベリンガム
+        text: 退場で、チームから機会を奪ってしまったと感じています。
+        card: none
+      - voice: ベリンガム
+        text: 残りの時間で、逆転をしっかり狙う機会です。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882789
+      - https://www.bbc.co.uk/sport/football/articles/cqx2xrx3ex90o
+  - id: view
+    viewpoint: true
+    heading: 出場停止のベリンガムと、首位との差が開いたマドリード
+    tier: 報道
+    telop: ベリンガムはソシエダ戦に出場停止。首位と6差の3位
+    say:
+      - text: 見立てです。ベリンガムは出場停止で、水曜のレアル・ソシエダ戦に出られません。
+        emph: true
+      - text: レアル・マドリードは3位。翌日にバルセロナが勝ち、首位との勝ち点差は6に広がりました。
+        card: {type: table, title: ラ・リーガ 上位（14試合）, columns: [順位, クラブ, 勝ち点], rows: [[1位, バルセロナ, 39], [2位, アトレティコ, 34], [3位, レアル・マドリード, 33]], highlight_row: 2}
+      - text: ベリンガム抜きで、首位との差を詰められるかが問われます。
+        card: none
+    official: false
+    sources:
+      - https://www.bbc.co.uk/sport/football/articles/cqx2xrx3ex90o
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://www.espn.com/soccer/match/_/gameId/401882789

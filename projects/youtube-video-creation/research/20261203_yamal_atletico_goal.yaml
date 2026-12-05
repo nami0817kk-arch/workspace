@@ -1,0 +1,126 @@
+# 取材メモ（2026年12月3日）ヤマルがアトレティコ戦でPKを呼び込み、自分でも2点目。そのあと交代を求めて退いた。監督「疲れている、けがではない」（ニュースのショート。見せ方 X＝冒頭に強い一言。言葉はフリック監督のものだけ）
+# 取材: 2026-12-03。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: kicker「Barcelona - Atl. Madrid: Tor zum 2:0 durch Lamine Yamal in der 50. Minute」（403 で本文は読めない。見出しだけ）／Foot Mercato「L'action extraordinaire de Lamine Yamal face à l'Atlético」（全文）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401882700、12/2 20:30 UTC キックオフ、Full Time）: バルセロナ 2-1 アトレティコ・マドリード。
+#       27分 ハフィーニャのPK（左足、ゴール左下）／32分 ヤマルに警告／50分 ヤマル（左足、エリア中央からゴール左下。オルモのアシスト、速攻）／
+#       61分 ヤマルのけがで中断／62分 ヤマルに代えてアデイェミ（"replaces Lamine Yamal because of an injury"）／88分 ジョナサン・デイヴィッド（アルバレスのアシスト）。
+#   ・ESPN 順位表（esp.1 standings、12/3 取得）: 1位バルセロナ 15試合14勝1敗 勝ち点42／2位レアル・マドリード 15試合 36／3位アトレティコ 15試合 34。
+#     試合前（12/2 の同じ表）: バルセロナ 14試合 39／レアル 15試合 36／アトレティコ 14試合 34。→ 2位との差は3から6へ。
+#   ・ESPN のバルセロナの日程: 次は 12/5 ホームのセルタ戦、12/8 ホームでチャンピオンズリーグのマンチェスター・シティ戦。
+#   ・MARCA「Lamine Yamal: provoca un penalti, marca y... se retira lesionado」: 26分ごろ、ハンツコをかわし、グリマルドの股を抜き、コケにも競り勝って、そのコケにエリア内で倒された→PK。50分に2点目、今季12点目（アシストは11）。
+#       60分ごろ自分で交代を求めた。右脚を気にしていた。医師が手当てし、フリックが交代を命じた。そのままロッカールームへ。これから検査を受ける。
+#   ・Mundo Deportivo: 交代を求める仕草のあと2プレー続けたが、60分に倒れ込んだ。15分後にはベンチに戻って座っていた（地の文の観察）。→ 台本では使わない（けがの部位も推測なので言わない）。
+#   ・MARCA「Hansi Flick: "Lamine está cansado, no lesionado"」（試合後の監督の言葉。スペイン語）:
+#       "Hemos sufrido en el tramo final, pero pudimos marcar el tercer gol y hubiésemos estado más cómodos. Estoy muy feliz son tres puntos muy importantes".
+#       "Está cansado, no es una lesión".
+#       "Son muchos partidos en poco tiempo, quería probar con cuatro defensas y me ha salido bien".
+#     → 台本の言葉は、このスペイン語を私が日本語にしたもの。3つ目（試合が多い・4バック）は布陣の話で、ヤマルの交代の話ではないので使わない。
+#   ・Cadena SER: バルセロナはアトレティコと8差、レアルと6差。
+# 自分で数えたもの: 2位との勝ち点差 3（試合前）→ 6（試合後）。次の2試合は 12/5 と 12/8 の4日間で2試合（どちらもホーム）。
+# 気をつけた点:
+#   ・ESPN の交代の理由は "because of an injury"、監督は「けがではない」。食い違うので、事実としては「交代を求めて62分に退いた」だけを言い、けがかどうかは監督の言葉で出す。部位・診断は言わない（クラブの発表は無い）。
+#   ・分は ESPN の試合データで取った（PK 27分・ゴール50分・交代62分）。MARCA の「26分」「60分ごろ」は使わない。
+#   ・12/2 の scripts/20261202_yamal_laliga_mvp_2nd（最優秀選手・ゴールに絡むペース）とは重ねない。今季の数字は「今季12点目」の一言だけ。
+#   ・ヤマル本人の言葉は、12/3 07:55（日本時間）の時点で見つからなかった（クラブ公式・MARCA・Mundo Deportivo を当たった）。X にした。
+# 写真（目で見た）: どれもバルセロナ公式の試合の写真集「The win at home to Atlético in photos」から。01・03＝ゴールのあとの横顔、02＝両腕を広げるヤマル、04＝シュートの場面（相手は22番グリマルド）、05＝両手を上げるヤマル。
+#   記事の写真（MARCA・Foot Mercato）は撮影の出どころが書いていないので使わない。
+# 本人の言葉: 無し（監督の言葉はあり）。X。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [ヤマル, バルセロナ, アトレティコ・マドリード, フリック監督, ハフィーニャ, オルモ, アデイェミ, コケ]
+
+short_style: X
+short_hook_word: けがではない
+short_photos:
+  - assets/images/20261203_yamal_atletico_goal/02_v.jpg
+  - assets/images/20261203_yamal_atletico_goal/01_v.jpg
+  - assets/images/20261203_yamal_atletico_goal/04_v.jpg
+  - assets/images/20261203_yamal_atletico_goal/03_v.jpg
+short_question: ヤマルは、土曜のセルタ戦に出られると思いますか。
+short_telops: []
+
+theme:
+  id: yamal_atletico_goal
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: ヤマル、アトレティコ戦で先制点を呼び込み2点目も。途中で退いた理由を監督が明かす
+  hook: ""
+  question: アトレティコ戦で2点に絡んだヤマルは、なぜ62分で退いたのか
+  takeaway: バルセロナは勝ち点42で、2位との差を試合前の3から6に広げた。次はセルタ戦とマンチェスター・シティ戦で、4日間に2試合が続く
+
+thumbnail:
+  layout: face
+  line1: ヤマル 2点に絡んで途中交代
+  line2: 監督「けがではない」
+  tags: [ヤマル, バルセロナ]
+  photo: assets/images/20261203_yamal_atletico_goal/02_w.jpg
+  short_photo: assets/images/20261203_yamal_atletico_goal/02_v.jpg
+
+answer: 監督は「疲れている。けがではない」と話した
+watch: 12月5日 ホームのセルタ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 2点に絡んだヤマルは、なぜ62分で退いたのか
+    tier: 報道
+    telop: フリック監督「疲れている。けがではない」
+    say:
+      - text: バルセロナのヤマルが、2点目を決めたあと、自分から交代を求めました。
+      - voice: フリック監督
+        text: 疲れています。けがではありません。
+        emph: true
+      - text: まずは前半27分。ヤマルが次々と相手をかわし、エリアの中で倒されました。
+        image: assets/images/20261203_yamal_atletico_goal/04_w.jpg
+      - text: このペナルティーキックを、ハフィーニャが決めて先制。
+      - text: 後半50分には、オルモのパスから自分で左足のシュート。今季12点目です。
+        image: assets/images/20261203_yamal_atletico_goal/01_w.jpg
+      - text: ところが61分、右足を気にしてプレーが止まり、62分にアデイェミと交代しました。
+        image: assets/images/20261203_yamal_atletico_goal/03_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882700
+      - https://www.marca.com/futbol/barcelona/2026/12/02/hansi-flick-lamine-cansado-lesionado.html
+      - https://www.marca.com/futbol/barcelona/2026/12/02/lamine-yamal-provoca-penalti-marca-retira-lesionado.html
+      - https://www.footmercato.net/a3225168337161323798-laction-extraordinaire-de-lamine-yamal-fa
+      - https://www.fcbarcelona.com/en/football/first-team/news/4611873/lamine-yamal-takes-his-place-in-history
+  - id: game
+    heading: 終盤に1点を返されて2対1
+    tier: 報道
+    telop: バルセロナ 2-1 アトレティコ
+    say:
+      - text: 試合は2対1でバルセロナの勝ち。ヤマルが退いたあとの88分に、1点を返されました。
+        image: assets/images/20261203_yamal_atletico_goal/05_w.jpg
+        card: {type: table, title: バルセロナ 2-1 アトレティコ, columns: [分, 得点], rows: [[27分, ハフィーニャ（PK）], [50分, ヤマル], [88分, ジョナサン・デイヴィッド]], highlight_row: 1}
+      - voice: フリック監督
+        text: 終盤は苦しみました。
+      - voice: フリック監督
+        text: とてもうれしいです。本当に大事な勝ち点3です。
+        cont: true
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882700
+      - https://www.marca.com/futbol/barcelona/2026/12/02/hansi-flick-lamine-cansado-lesionado.html
+  - id: view
+    viewpoint: true
+    heading: この勝利で首位のバルセロナはどれだけ離したか、ヤマルの次の試合はいつか
+    tier: 背景
+    telop: 2位との差 3→6。次は4日間で2試合
+    say:
+      - text: 見立てです。試合前、2位レアル・マドリードとの差は勝ち点3でした。
+        card: {type: table, title: ラ・リーガ 上位, columns: [順位, クラブ, 試合, 勝ち点], rows: [["1", バルセロナ, "15", "42"], ["2", レアル・マドリード, "15", "36"], ["3", アトレティコ, "15", "34"]], highlight_row: 0}
+      - text: この勝利で、その差は6に広がりました。
+        emph: true
+      - text: 次は12月5日のセルタ戦、8日はチャンピオンズリーグのマンチェスター・シティ戦。
+        card: none
+      - text: 4日間で2試合。ヤマルがどちらに出るかが、次の焦点です。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/83/schedule?fixture=true

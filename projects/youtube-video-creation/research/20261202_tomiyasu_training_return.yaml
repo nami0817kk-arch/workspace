@@ -1,0 +1,132 @@
+# 取材メモ（2026年12月2日）冨安健洋がクリスタル・パレスのチーム練習に合流。フランク監督「次の試合はまだ早いが、とても前向き」（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-02。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 題材の元: サッカーキング 2233517（12/01、全文）「2カ月離脱中の冨安健洋がチーム練習に合流！…指揮官『非常に前向きな状況』」。11月30日にクラブ公式サイトがコメントを伝えた、と書いている。
+#   ゲキサカ 464366（全文）: 「フランク監督が11月30日、次節チェルシー戦に向けた記者会見で明かした」。9月20日のリーズ戦以降、2か月以上離脱。今季は公式戦5試合に出場。
+#   フットボール・トライブ 362090（題だけ見た）「実戦復帰が近づいている」「回復は順調に進んでいる」。
+# 一次（クラブ公式 cpfc.co.uk、2026-11-30 16:43 UTC 公開、全文を読んだ）「The Manager on Tomiyasu fitness & Mateta return」:
+#   https://www.cpfc.co.uk/news/first-team/frank-on-tomiyasu-fitness-mateta-return/
+#   地の文: "Thomas Frank says Takehiro Tomiyasu is nearing a return to action ... ahead of Wednesday night's trip to face Chelsea at Stamford Bridge."
+#           "The Japan international has been out of action since late September through injury"
+#   監督（試合前の会見）: "He's been training with the team."
+#                         "It's probably too early to join the team for tomorrow, but he's progressing, so that's very positive."
+#   → 台本の訳「冨安は、チームと一緒に練習しています。」「次の試合に加わるのは、たぶんまだ早い。でも回復は進んでいて、とても前向きです。」
+#     （"tomorrow" は会見の言い方のまま訳さず「次の試合」にした。記事はチェルシー戦＝12/2 水曜と明記。会見の日付は記事の公開日 11/30 とゲキサカの「11月30日」に合わせる）
+#   日本の記事の「非常に前向きな状況」は原文では "that's very positive"。台本は原文から訳す。
+#   英国の地元紙（Croydon Advertiser・football.london など）の会見記事は URL が見つからず読めていない。クラブ公式の会見の書き起こしだけで足りる。
+# 前の監督の言葉（どちらもクラブ公式。11/20・11/30 の回の取材メモで全文を読んだ）:
+#   ・11/19（就任後初の会見）: "I can say that Tomiyasu will be back training next week."
+#     https://www.cpfc.co.uk/news/first-team/team-news-frank-gives-first-update-as-palace-manager/
+#   ・11/25（ソシエダ戦の前日会見）: "Takehiro Tomiyasu is getting closer to training with the team,"
+#     https://www.cpfc.co.uk/news/first-team/team-news-frank-provides-an-update-ahead-of-real-sociedad/
+# ESPN（site.api.espn.com eng.1）:
+#   ・冨安の最後のリーグ戦の出場は 9/20 のリーズ戦（11/30 の回の取材メモで各試合の名簿を確かめた。ゲキサカの「9月20日のリーズ戦以降」と一致）。
+#   ・scoreboard 2026-12-02: Crystal Palace at Chelsea 19:30 UTC（日本時間 12/3 4:30）。まだ試合前。
+#   ・teams/384/schedule fixture: 12/2 チェルシー（敵地）→ 12/5 アストン・ヴィラ（敵地）→ 12/13 マンチェスター・ユナイテッド（ホーム）→ 12/20 サンダーランド（敵地）。
+#   ・standings（12/2 取得）: パレス 20位 12試合 勝ち点7（11/30 の回で言ったので繰り返さない）。
+# 自分で数えたもの: 監督の言葉は11日で3段階（11/19「来週から練習」→ 11/25「チームと練習できるところまで近づいている」→ 11/30「チームと練習している」）。
+#   最後の出場 9/20 から 12/2 まで 73日。
+# 食い違い（気をつけた点）:
+#   ・「チェルシー戦の欠場を明言」（ゲキサカ）は言い過ぎ。原文は "probably too early"（たぶん早い）。台本は「たぶんまだ早い」と言い、欠場とは言い切らない。
+#   ・ふくらはぎ（サッカーキング・ゲキサカ）や「別の負傷」（サッカーキング）はクラブ公式の会見に無い。言わない（11/30 の回と同じ扱い）。
+#   ・トライブの「実戦復帰が近づいている」は地の文の "nearing a return to action" と合う。
+# 前の本との重なり: 20261120_tomiyasu_frank_fitness（19日の「来週から練習」）／20261130_tomiyasu_palace_struggle（25日の「近づいている」・6連敗・20位・最後の出場はリーズ戦・次はチェルシー戦）。
+#   → 今回の初出は、チーム練習に加わったこと・チェルシー戦は「たぶんまだ早い」・「とても前向き」。19日・25日の言葉は3段階の表の中で1回ずつだけ。6連敗・順位・ハル戦は言わない。
+# 【言わないこと】ふくらはぎ・別の負傷／チェルシー戦を欠場すると言い切る／復帰の日付の予想／冨安が戻れば勝てる／6連敗と順位（前の回）／マテタ・ピノの復帰（脇役）。
+# 本人の言葉: 無し（クラブ公式・日本の3記事のどれにも冨安本人の発言は無い）→ X。監督の言葉を入れる。
+# 写真（_pool.png を目で見た）: photopool の4枚のうち 04（ゲキサカの主写真）は画像の右下に「©Getty Images」→ 外した。01〜03 はクラブ公式のフランク監督（1200px、ショートで2.8倍に伸びる）→ 使わない。
+#   使うのは 11/30 の回と同じ3枚をこのフォルダへ写したもの: t/01（Commons「Takehiro Tomiyasu 2026.JPG」CC BY-SA 4.0 Hans Reefman、アヤックス時代）、f05・f06（クラブ公式 11/19 の会見のフランク監督、原寸）。パレスでの冨安の写真で代理店の表記が無いものは見つからなかった。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [冨安健洋, クリスタル・パレス, フランク監督, チェルシー, アストン・ヴィラ]
+
+short_style: X
+short_hook_word: ついに練習合流
+short_photos:
+  - assets/images/20261202_tomiyasu_training_return/t/01_v.jpg
+  - assets/images/20261202_tomiyasu_training_return/f05_v.jpg
+  - assets/images/20261202_tomiyasu_training_return/f06_v.jpg
+short_question: 冨安健洋は、年内にピッチへ戻れると思いますか。
+short_telops: []
+
+theme:
+  id: tomiyasu_training_return
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 冨安健洋がチーム練習に合流。チェルシー戦に間に合うのか
+  hook: ""
+  question: チーム練習に戻った冨安健洋は、いつピッチに戻れるのか
+  takeaway: 監督の言葉は11日で3段階進んだ。19日は「来週から練習」、25日は「近づいている」、30日に「チームと練習している」。最後の出場から73日、チェルシー戦は「たぶんまだ早い」とされ、その先にアストン・ヴィラ戦とマンチェスター・ユナイテッド戦が続く
+
+thumbnail:
+  layout: face
+  line1: 冨安健洋 チーム練習に合流
+  line2: 監督「とても前向き」
+  tags: [冨安健洋, クリスタル・パレス]
+  photo: assets/images/20261202_tomiyasu_training_return/t/01_w.jpg
+  short_photo: assets/images/20261202_tomiyasu_training_return/t/01_v.jpg
+
+answer: チェルシー戦はたぶんまだ早い。でも回復は進んでいて、監督は「とても前向き」と話した
+watch: 12月5日のアストン・ヴィラ戦、13日のマンチェスター・ユナイテッド戦のメンバー
+sections:
+  - id: what
+    main: true
+    heading: チーム練習に戻った冨安健洋について、フランク監督が話したこと
+    tier: 報道
+    telop: フランク監督「冨安はチームと練習している。とても前向き」
+    say:
+      - text: 9月から離脱していた冨安健洋が、クリスタル・パレスのチーム練習に戻りました。
+      - voice: フランク監督
+        text: 冨安は、チームと一緒に練習しています。
+        emph: true
+        image: assets/images/20261202_tomiyasu_training_return/f05_w.jpg
+      - text: 11月30日、チェルシー戦に向けた会見で、フランク監督が明かしました。
+        image: assets/images/20261202_tomiyasu_training_return/t/01_w.jpg
+      - voice: フランク監督
+        text: 次の試合に加わるのは、たぶんまだ早い。
+        image: assets/images/20261202_tomiyasu_training_return/f06_w.jpg
+      - voice: フランク監督
+        text: でも回復は進んでいて、とても前向きです。
+        cont: true
+    official: false
+    sources:
+      - https://www.cpfc.co.uk/news/first-team/frank-on-tomiyasu-fitness-mateta-return/
+      - https://www.soccer-king.jp/news/world/eng/20261201/2233517.html
+      - https://web.gekisaka.jp/news/world/detail/?464366-464366-fl
+      - https://football-tribe.com/japan/2026/12/01/362090/
+  - id: absence
+    heading: 冨安健洋がピッチを離れて、どれだけたったのか
+    tier: 報道
+    telop: 9月20日のリーズ戦から73日
+    say:
+      - text: 今季クリスタル・パレスに加わった冨安は、公式戦5試合に出場。
+      - text: 9月20日のリーズ戦を最後に、試合から離れて73日がたちました。
+        image: assets/images/20261202_tomiyasu_training_return/t/01_w.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464366-464366-fl
+      - https://www.cpfc.co.uk/news/first-team/frank-on-tomiyasu-fitness-mateta-return/
+  - id: view
+    viewpoint: true
+    heading: フランク監督の言葉で追う、冨安健洋の11日間
+    tier: 報道
+    telop: 監督の言葉は11日で3段階
+    say:
+      - text: 見立てです。冨安についての監督の言葉は、11月19日の「来週から練習」から、
+        card: {type: table, title: フランク監督の言葉 冨安健洋について, columns: [日付, 監督の言葉], rows: [[11月19日, 来週から練習に戻る], [11月25日, チーム練習に近づいている], [11月30日, チームと練習している]], highlight_row: 0}
+      - text: 25日の「近づいている」を経て、30日は「チームと練習している」に変わりました。
+        card: {type: table, title: フランク監督の言葉 冨安健洋について, columns: [日付, 監督の言葉], rows: [[11月19日, 来週から練習に戻る], [11月25日, チーム練習に近づいている], [11月30日, チームと練習している]], highlight_row: 2}
+      - text: チェルシー戦はまだ早いとしても、次は12月5日、アウェーのアストン・ヴィラ戦。
+        card: none
+        image: assets/images/20261202_tomiyasu_training_return/f05_w.jpg
+      - text: 13日には、ホームでマンチェスター・ユナイテッドを迎えます。
+        image: assets/images/20261202_tomiyasu_training_return/f06_w.jpg
+    official: false
+    sources:
+      - https://www.cpfc.co.uk/news/first-team/team-news-frank-gives-first-update-as-palace-manager/
+      - https://www.cpfc.co.uk/news/first-team/team-news-frank-provides-an-update-ahead-of-real-sociedad/
+      - https://www.cpfc.co.uk/news/first-team/frank-on-tomiyasu-fitness-mateta-return/
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/384/schedule?fixture=true

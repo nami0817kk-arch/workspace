@@ -1,0 +1,119 @@
+# 取材メモ（2026年12月4日）ヤマルが右太ももの裏を痛め、年明けまで離脱。クラブが発表（ニュースのショート。見せ方 X＝ヤマル本人の言葉は見つからなかった）
+# 取材: 2026-12-04。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 一次情報: バルセロナ公式「Lamine Yamal medical update」／「Comunicado médico de Lamine Yamal」（ニュース 4618367、全文）:
+#   英語「First team player Lamine Yamal has a mild right hamstring injury. He is expected to rejoin first team training after the break for the festive season.」
+#   スペイン語「tiene una pequeña lesión en el bíceps femoral del muslo derecho. Está previsto que se reincorpore a los entrenamientos con el equipo después del parón navideño.」
+#   → 台本は「右太ももの裏の軽いけが」「練習への合流は年末年始の休みのあとの見込み」。期間の日数・週数はクラブは言っていないので言わない。
+# BBC（c5y4jg8dymdko、全文）: アトレティコ戦の61分に退いた（50分に決勝点）。12/8 のマンチェスター・シティ戦（CL）、12/12 マラガ戦、12/19 レアル・ソシエダ戦を欠く。
+#   次の試合は1月3日の敵地エスパニョール戦。今季は20試合のうち19試合に出場。
+# ESPN（50674952、WebFetch で読んだ）: 12/3 の検査で確認。欠場はセルタ戦（土曜）・シティ戦・マラガ戦・ソシエダ戦・国王杯のベスト32。1月初めのエスパニョール戦の前に練習へ戻る見込み。
+#   フリック監督は試合直後「筋肉の疲れであってほしい」と話していた。
+# ESPN のバルセロナの日程（12/4 取得）: 12/5 セルタ（ホーム）／12/8 マンチェスター・シティ（CL・ホーム）／12/12 マラガ（敵地）／12/19 レアル・ソシエダ（ホーム）／1/3 エスパニョール（敵地）。国王杯の日は ESPN の日程に無い。
+# 前の日の回: scripts/20261203_yamal_atletico_goal（試合の2点・62分の交代・フリック「けがではない」）。今回はその話は前置き1行だけにする。
+#   フリックの「Está cansado, no es una lesión」は12/3 の取材メモで MARCA の全文から確かめたもの。
+# 自分で数えたもの: 年内に残る試合はリーグ3つと CL1つの4試合（ESPN の日程）。国王杯を入れると5試合（ESPN の記事）。
+# 気をつけた点:
+#   ・ESPN の試合データは交代を62分、BBC は「61分に退いた」。前置きでは分を言わない。
+#   ・「1か月」（BBC の見出し）はクラブの言葉ではない → 言わない。クラブの言葉は「年末年始の休みのあと」。
+#   ・12/2 の回（最優秀選手・ゴールに絡むペース）と12/3 の回（今季12点目）と重ねないよう、今季の得点・アシストの数は言わない。出場の数（20試合中19試合）だけ。
+#   ・レアル・ソシエダ戦は久保の所属クラブだが、久保の話はしない。
+# 写真（目で見た）: どれもバルセロナ公式。02＝けがの発表に付いた写真（12/2、ヤマルの正面）、04・06＝「Lamine Yamal and Raphinha, a deadly duo」（12/3、ハフィーニャと抱き合う）、07＝「Lamine Yamal takes his place in history」（11/29、横向き）。
+#   BBC の主写真は Getty、ESPN の写真（フリックと抱き合う）は出どころ不明で使わない。12/3 の回で使ったアトレティコ戦の写真集とは別の写真。06 は小さい（1200x750）ので使わない。
+# 本人の言葉: 無し（クラブ公式・BBC・ESPN を当たった。ヤマルの投稿の記事も見つからなかった）。X。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [ヤマル, バルセロナ, フリック監督, マンチェスター・シティ, マラガ, レアル・ソシエダ, セルタ, エスパニョール]
+
+short_style: X
+short_hook_word: 年明けまで離脱
+short_photos:
+  - assets/images/20261204_yamal_hamstring_january/02_v.jpg
+  - assets/images/20261204_yamal_hamstring_january/04_v.jpg
+  - assets/images/20261204_yamal_hamstring_january/07_v.jpg
+short_question: ヤマルのいない4試合、バルセロナは首位を守れると思いますか。
+short_telops: []
+
+theme:
+  id: yamal_hamstring_january
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: ヤマル、右太ももの裏を痛めて年明けまで離脱。バルセロナが失う年内の試合
+  hook: ""
+  question: けがのヤマルは、どの試合に出られないのか
+  takeaway: ヤマルは今季20試合のうち19試合に出ていた。年内に残るリーグ3試合とチャンピオンズリーグのシティ戦は、ヤマル抜きで戦うことになる
+
+thumbnail:
+  layout: face
+  line1: ヤマル 年明けまで離脱
+  line2: シティ戦も出られない
+  tags: [ヤマル, バルセロナ]
+  photo: assets/images/20261204_yamal_hamstring_january/02_w.jpg
+  short_photo: assets/images/20261204_yamal_hamstring_january/02_v.jpg
+
+answer: セルタ戦・マンチェスター・シティ戦・マラガ戦・レアル・ソシエダ戦の4試合と、国王杯のベスト32
+watch: 1月3日のエスパニョール戦に間に合うか
+
+sections:
+  - id: what
+    main: true
+    heading: ヤマルのけがについて、バルセロナは何を発表したのか
+    tier: 確定
+    telop: ヤマル、右太ももの裏を痛めて年明けまで離脱
+    say:
+      - text: アトレティコ戦の後、監督は「疲れている、けがではない」と話していたヤマル。
+      - text: しかし検査の結果、バルセロナはヤマルのけがを発表しました。
+        emph: true
+      - text: 右太ももの裏の、軽いけがです。
+        image: assets/images/20261204_yamal_hamstring_january/07_w.jpg
+      - text: 年内に残る試合には、出られないことになります。
+        image: assets/images/20261204_yamal_hamstring_january/04_w.jpg
+        card: {type: table, title: ヤマルが出られない年内の試合, columns: [日付, 相手, 大会], rows: [[12月5日, セルタ, リーグ戦], [12月8日, マンチェスター・シティ, チャンピオンズリーグ], [12月12日, マラガ, リーグ戦], [12月19日, レアル・ソシエダ, リーグ戦]], highlight_row: 1}
+      - text: 12月8日には、チャンピオンズリーグでマンチェスター・シティを迎えます。
+        emph: true
+        card: {type: table, title: ヤマルが出られない年内の試合, columns: [日付, 相手, 大会], rows: [[12月5日, セルタ, リーグ戦], [12月8日, マンチェスター・シティ, チャンピオンズリーグ], [12月12日, マラガ, リーグ戦], [12月19日, レアル・ソシエダ, リーグ戦]], highlight_row: 1}
+      - text: その前後に、セルタ、マラガ、レアル・ソシエダとのリーグ戦が続きます。
+        card: {type: table, title: ヤマルが出られない年内の試合, columns: [日付, 相手, 大会], rows: [[12月5日, セルタ, リーグ戦], [12月8日, マンチェスター・シティ, チャンピオンズリーグ], [12月12日, マラガ, リーグ戦], [12月19日, レアル・ソシエダ, リーグ戦]], highlight_row: 3}
+      - text: 国王杯のベスト32にも、出られない見込みです。
+        card: none
+        image: assets/images/20261204_yamal_hamstring_january/02_w.jpg
+    official: true
+    sources:
+      - https://www.fcbarcelona.com/en/football/first-team/news/4618367/lamine-yamal-medical-update
+      - https://www.fcbarcelona.com/es/futbol/primer-equipo/noticias/4618367/comunicado-medico-de-lamine-yamal
+      - https://www.bbc.co.uk/sport/football/articles/c5y4jg8dymdko
+      - https://www.espn.com/soccer/story/_/id/50674952/lamine-yamal-hamstring-barcelona-january
+  - id: back
+    heading: ヤマルは、いつ戻ってくるのか
+    tier: 報道
+    telop: 練習に戻るのは年末年始の休みのあとの見込み
+    say:
+      - text: クラブによると、チームの練習に戻るのは年末年始の休みのあとの見込みです。
+        image: assets/images/20261204_yamal_hamstring_january/04_w.jpg
+      - text: 年明け最初の試合は、1月3日、敵地でのエスパニョール戦。
+      - text: その試合の前には、練習に戻れる見込みです。
+    official: false
+    sources:
+      - https://www.fcbarcelona.com/en/football/first-team/news/4618367/lamine-yamal-medical-update
+      - https://www.espn.com/soccer/story/_/id/50674952/lamine-yamal-hamstring-barcelona-january
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/teams/83/schedule?fixture=true
+  - id: view
+    viewpoint: true
+    heading: ほぼ全試合に出てきたヤマルが抜ける重さ
+    tier: 報道
+    telop: ヤマルは今季20試合のうち19試合に出場
+    say:
+      - text: 見立てです。ヤマルは今季、20試合のうち19試合に出てきました。
+        card: {type: stats, title: ヤマルの今季と離脱, items: [["19", 試合, 今季20試合のうち出場], ["4", 試合, 年内に出られない試合]], focus: 1}
+      - text: そのヤマルが、年内に残る4試合すべてを欠きます。
+        emph: true
+        image: assets/images/20261204_yamal_hamstring_january/07_w.jpg
+      - text: 首位のバルセロナは、ヤマル抜きで年内の4試合を戦います。
+        card: none
+    official: false
+    sources:
+      - https://www.bbc.co.uk/sport/football/articles/c5y4jg8dymdko
+      - https://www.espn.com/soccer/story/_/id/50674952/lamine-yamal-hamstring-barcelona-january

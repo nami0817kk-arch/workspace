@@ -1,0 +1,152 @@
+# 取材メモ（2026年12月5日）日本代表のコーチに、スペイン人のクリスティアン・カテナ氏（39）。バルセロナの下部組織で14年。大岩監督「僕自身がひかれた」（ニュースのショート。見せ方 X＝カテナ氏本人の言葉は見つからなかった）
+# 取材: 2026-12-05。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS と Yahoo!ニュースの検索結果の見出しだけ）。
+# 一次情報: JFA 公式「SAMURAI BLUE コーチにクリスティアン・カテナ氏が就任」（2026/12/04、ニュース 00037108、全文）:
+#   氏名 クリスティアン・カテナ（Cristian CATENA）／生年月日 1987年11月20日／国籍 スペイン
+#   指導歴 2003〜2008 FCバルセロナ 育成年代コーチ／2008〜09 U-7 アシスタントコーチ／2009〜10 U-16 アシスタントコーチ／2010〜11 U-7 監督／2011〜12 U-9 監督／
+#          2012〜13 U-10 監督／2013〜14 U-11 監督／2014〜2017 U-15 監督／2025〜2026 ワシントン・スピリット（アメリカ）アシスタントコーチ
+#   資格 2023年 UEFA Proライセンス。→ 発表文にカテナ氏本人のコメントは無い。
+# 報道（全文を読んだ）:
+#   ・サッカーキング 2234502（題材の元）／2234554「日本にすごくリスペクトある人」: 山本昌邦技術委員長のブリーフィング。大岩剛監督と旧知。「ブンデスリーガやプレミアリーグで監督をやってるような方からもかなりオファーはもらってる方」。
+#     拠点はスペインのバルセロナ。「基本はスペインに住んで活動…活動期間中はもちろん来日」。次の2030年W杯はスペイン・ポルトガル・モロッコの共催で「4年後を見据えて…ベース作りということも、力になってもらえる」。
+#   ・ゲキサカ 464551（経緯）: JFA によると、カテナ氏は2010年に日本で開かれたサッカーキャンプで久保建英の存在を知った。翌11年に久保がバルセロナの下部組織に入ったときは、その下の年代の監督。
+#     久保が U-14 で FIFA の規定により公式戦に出られなかった時期、カテナ氏が率いる U-15 の練習に参加した。U-21 日本代表の11月のスペイン戦の手配にもカテナ氏の協力があった。
+#     山本委員長「カテナ氏がヘッドコーチとして基本的にA代表を担当」。ゲキサカ 464545: エリック・ガルシア、シャビ・シモンズらを指導。
+#   ・FOOTBALL ZONE（Yahoo f3fb0d1e…）: 大岩監督（12/4、国立競技場で FC東京対川崎F を視察後の囲み取材）「まずはしっかり決まってもらえて良かったなっていうのを一つ安心した。比較的人気銘柄なので本当に決まって良かった」
+#     「彼の経験上から来るサッカー観というか、フットボールに対する知識も含めて、ものすごく僕自身が惹かれたというのが一番。人間性も含めて」。2人の出会いは2年前、大岩監督のバルセロナでの研修。
+#     役割は「何人かいるコーチの中の一人という立場になると思う」。
+#   ・日刊スポーツ（Yahoo 31ded76e…）: 大岩監督「人気銘柄だったので、本当に決まって良かった」「サッカー観、知識がものすごい。僕自身がひかれたというのが一番、人間性も含めて」。
+#   ・スポーツ報知（Yahoo de41f7dd…）: プロ選手の経験は無い。大岩監督は森保監督の後任で、3月から日本代表とU-22（ロサンゼルス五輪世代）を兼任。
+#   ・スポニチ（Yahoo c3cf3e6e…）: 「ヘッドコーチ格」「MF久保も指導」。
+# 気をつけた食い違い:
+#   ・「久保も指導」（スポニチ）→ ゲキサカの JFA の説明では、カテナ氏は久保の1つ下の年代の監督で、久保は公式戦に出られない時期にカテナ氏の U-15 の練習に加わった。→ 「指導した」とは言わず「練習に加わった」と言う。
+#   ・役割: 山本委員長は「ヘッドコーチとして基本的にA代表」、大岩監督は「何人かいるコーチの中の一人」。→ 「ヘッドコーチ」とは言わない。「主にA代表を見る」も言わない（監督と委員長で言い方が違う）。
+#   ・バルセロナでの年数: ゲキサカ「20年以上」、報知「14年間」、JFA の指導歴は 2003〜2017。→ JFA どおり「2003年から2017年まで」＝自分で数えて14年。
+#   ・ワシントン・スピリットは アメリカの女子のクラブ（NWSL）。女子サッカーは扱わない決まりなので、台本では触れない（経歴の表にも入れない）。
+#   ・プレミア・ブンデスの「監督からオファー」は山本委員長の言葉どおり「プレミアやブンデスリーガの監督からも声がかかっていた人」。
+# 本人の言葉: 無し（JFA の発表文・サッカーキング・ゲキサカ・FOOTBALL ZONE・日刊スポーツ・報知・スポニチを当たった。カテナ氏のコメントはどこにも無い。本人の X・Instagram の記事も見つからなかった）→ X。
+#   大岩監督の言葉は日本語の囲み取材そのもの（2社が同じ中身）なので代弁で入れる。
+# 写真（photopool、_pool.png を目で見た）: 01＝ゲキサカの主写真（カテナ氏の正面の写真、出どころの表記なし）、02＝スポーツ報知の主写真（カテナ氏、JFA提供）。
+#   03・04＝大岩剛監督（日刊スポーツの主写真＝2026年9月撮影、FOOTBALL ZONE の主写真＝撮影 徳原隆元）。大岩監督が話す行に出す（話す人も画面に出す決まり）。
+#   05＝サッカーキングの主写真は Getty Images の表記があり、しかも髪の無い別人に見えたので外した。透かしは01〜04に無し。
+#   どれも小さい（01 1080x810・04 900x600）ので、ショートの縦は 02_v・03_v だけ使う（01_v・04_v は2倍超に伸びる）。カテナ氏の写真は01・02の2枚だけで、同じ撮影の顔写真に見える。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [クリスティアン・カテナ, 大岩剛, 久保建英, 日本代表, バルセロナ]
+
+short_style: X
+short_hook_word: スペイン人コーチ入閣
+short_photos:
+  - assets/images/20261205_catena_japan_coach/02_v.jpg
+  - assets/images/20261205_catena_japan_coach/03_v.jpg
+short_question: スペイン人のカテナコーチの入閣で、日本代表は2030年のW杯へどう変わると思いますか。
+short_telops: []
+
+theme:
+  id: catena_japan_coach
+  league: japan
+  league_name: 日本代表
+  prefix: ""
+  title: 日本代表の新コーチにスペイン人。大岩監督が「ひかれた」39歳とは
+  hook: ""
+  question: 日本代表のコーチになったカテナ氏は、どんな人なのか
+  takeaway: カテナ氏はバルセロナの下部組織で2003年から2017年までの14年。次のW杯はスペインも開催国の2030年で、日本サッカー協会はスペインでの拠点づくりにもその人脈を期待している
+
+thumbnail:
+  layout: face
+  line1: 日本代表に新コーチ
+  line2: バルサ育ちの39歳
+  tags: [日本代表]
+  photo: assets/images/20261205_catena_japan_coach/01_w.jpg
+  short_photo: assets/images/20261205_catena_japan_coach/02_v.jpg
+
+answer: バルセロナの下部組織で14年、各年代の監督を務めた39歳。久保建英もその練習に加わったことがある
+watch: 3月に始まる大岩ジャパン
+
+sections:
+  - id: what
+    main: true
+    heading: 日本代表のコーチに、だれが決まったのか
+    tier: 確定
+    telop: 日本代表のコーチに、スペイン人のカテナ氏
+    say:
+      - text: 日本代表のコーチに、スペイン人のカテナ氏が就くと発表されました。
+        emph: true
+      - text: 大岩剛監督は、こう話しています。
+        image: assets/images/20261205_catena_japan_coach/03_w.jpg
+      - voice: 大岩剛
+        text: 比較的人気銘柄なので、本当に決まって良かった。
+      - voice: 大岩剛
+        text: サッカー観、知識がものすごい。
+        image: assets/images/20261205_catena_japan_coach/04_w.jpg
+      - voice: 大岩剛
+        text: 僕自身がひかれたというのが一番、人間性も含めて。
+        image: assets/images/20261205_catena_japan_coach/06_w.jpg
+        cont: true
+      - text: 39歳のカテナ氏は、バルセロナの下部組織で14年、各年代の監督を務めてきた人です。
+        image: assets/images/20261205_catena_japan_coach/02_w.jpg
+      - text: 2人が出会ったのは2年前。大岩監督がバルセロナで研修を受けたときでした。
+        image: assets/images/20261205_catena_japan_coach/03_w.jpg
+      - text: 次のワールドカップはスペインも開催国。協会はカテナ氏の人脈にも期待しています。
+        image: assets/images/20261205_catena_japan_coach/06_w.jpg
+        short_only: true
+    official: true
+    sources:
+      - https://www.jfa.jp/samuraiblue/news/00037108/
+      - https://www.soccer-king.jp/news/japan/national/20261204/2234502.html
+      - https://www.soccer-king.jp/news/japan/national/20261204/2234554.html
+      - https://news.yahoo.co.jp/articles/f3fb0d1e28a267b187476544d81fa1e362ed4b03
+      - https://news.yahoo.co.jp/articles/31ded76e4d265692be4637bbf3777671d70f7b49
+    quotes_from: [FOOTBALL ZONE, 日刊スポーツ]
+  - id: career
+    heading: カテナ氏は、バルセロナでどんな道を歩んできたのか
+    tier: 報道
+    telop: バルセロナの下部組織で2003年から2017年まで
+    say:
+      - text: カテナ氏に、プロの選手としての経歴はありません。10代で指導者の道に入りました。
+        image: assets/images/20261205_catena_japan_coach/01_w.jpg
+        card: none
+      - text: バルセロナでは、7歳以下から15歳以下まで、各年代のチームを任されました。
+        image: assets/images/20261205_catena_japan_coach/02_w.jpg
+        card: none
+      - text: プレミアリーグやブンデスリーガの監督からも、声がかかっていた人だといいます。
+        image: assets/images/20261205_catena_japan_coach/01_w.jpg
+        card: none
+      - text: 久保建英がバルセロナの下部組織にいたころ、カテナ氏は1つ下の年代の監督でした。
+        image: assets/images/20261205_catena_japan_coach/07_w.jpg
+      - text: 国際サッカー連盟の規定で、久保には公式戦に出られない時期がありました。
+        image: assets/images/20261205_catena_japan_coach/08_w.jpg
+      - text: そのころ久保は、カテナ氏が率いる15歳以下のチームの練習に加わっています。
+        image: assets/images/20261205_catena_japan_coach/02_w.jpg
+    official: false
+    sources:
+      - https://www.jfa.jp/samuraiblue/news/00037108/
+      - https://web.gekisaka.jp/news/japan/detail/?464551-464551-fl
+      - https://web.gekisaka.jp/news/japan/detail/?464545-464545-fl
+      - https://news.yahoo.co.jp/articles/de41f7dd3fd7bd20a2b298a0f4f1f28b39c19ff9
+      - https://www.soccer-king.jp/news/japan/national/20261204/2234554.html
+  - id: view
+    viewpoint: true
+    heading: 2030年のW杯へ、カテナ氏の何が日本代表の力になるのか
+    tier: 報道
+    telop: 次のW杯は2030年。スペイン・ポルトガル・モロッコの共同開催
+    say:
+      - text: 見立てです。次のワールドカップは2030年。
+        emph: true
+        image: assets/images/20261205_catena_japan_coach/01_w.jpg
+      - text: スペイン、ポルトガル、モロッコの共同開催です。
+        image: assets/images/20261205_catena_japan_coach/03_w.jpg
+      - text: カテナ氏は、その開催国スペインのバルセロナに住み続けます。
+      - text: そこから、ヨーロッパでプレーする日本の選手を見て回る形です。
+        image: assets/images/20261205_catena_japan_coach/02_w.jpg
+      - text: 協会は、スペインでの練習場所や、大会の拠点選びにも力を借りたい考えです。
+      - text: その人脈は、もう動いています。
+        image: assets/images/20261205_catena_japan_coach/04_w.jpg
+      - text: 11月、21歳以下の日本代表とスペインの試合も、カテナ氏の協力で組まれました。
+        image: assets/images/20261205_catena_japan_coach/06_w.jpg
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261204/2234554.html
+      - https://web.gekisaka.jp/news/japan/detail/?464551-464551-fl

@@ -4370,5 +4370,917 @@
  "20261114_reijnders_hattrick_greece_short": {
   "at": "2026-11-14T11:42:17+09:00",
   "digest": "fad40e1c75c2999c"
+ },
+ "20261115_suzuki_zion_vini_two_goals_short": {
+  "at": "2026-11-15T07:46:43+09:00",
+  "digest": "43fec79fdacf4385"
+ },
+ "20261115_kubo_brazil_goal_words_short": {
+  "at": "2026-11-15T08:51:45+09:00",
+  "digest": "883abf28be0dc454"
+ },
+ "20261115_sakamoto_brazil_winner_words_short": {
+  "at": "2026-11-15T08:52:04+09:00",
+  "digest": "8015c0d1febf07ec"
+ },
+ "20261115_nakamura_brazil_double_words_short": {
+  "at": "2026-11-15T08:52:26+09:00",
+  "digest": "b2f11457c169a67d"
+ },
+ "20261115_doan_brazil_captain_words_short": {
+  "at": "2026-11-15T08:52:46+09:00",
+  "digest": "72182bc7d348bdd9"
+ },
+ "20261115_moriyasu_brazil_world_top_short": {
+  "at": "2026-11-15T08:53:04+09:00",
+  "digest": "e05d86cb7f0776d3"
+ },
+ "20261115_raphinha_red_card_words_short": {
+  "at": "2026-11-15T08:53:24+09:00",
+  "digest": "3e3dac4dc54d0451"
+ },
+ "20261115_scaloni_no_messi_short": {
+  "at": "2026-11-15T08:53:43+09:00",
+  "digest": "bb1647f6205e1053"
+ },
+ "20261115_portugal_no7_ronaldo_short": {
+  "at": "2026-11-15T08:54:02+09:00",
+  "digest": "214ee990d5fa3b7a"
+ },
+ "20261115_haaland_norway_win_short": {
+  "at": "2026-11-15T08:54:25+09:00",
+  "digest": "cd31c172f50d3c7a"
+ },
+ "20261116_fukuda_shio_first_call_short": {
+  "at": "2026-11-16T07:39:37+09:00",
+  "digest": "b05fe4ed3c44e32e"
+ },
+ "20261116_england_spain_streak_short": {
+  "at": "2026-11-16T07:43:08+09:00",
+  "digest": "6012e0b6b8f0d9ae"
+ },
+ "20261116_ogawa_paraguay_short": {
+  "at": "2026-11-16T07:43:23+09:00",
+  "digest": "a9469d1651724bb6"
+ },
+ "20261116_ito_last_match_short": {
+  "at": "2026-11-16T07:50:55+09:00",
+  "digest": "f5b586d85c8a2823"
+ },
+ "20261116_minamino_tackle_machida_short": {
+  "at": "2026-11-16T07:51:11+09:00",
+  "digest": "75babb07e543f652"
+ },
+ "20261116_hayakawa_vinicius_short": {
+  "at": "2026-11-16T07:51:26+09:00",
+  "digest": "5b30edd6d482eaca"
+ },
+ "20261116_matsuki_paraguay_short": {
+  "at": "2026-11-16T07:51:44+09:00",
+  "digest": "18e110c03fd7e4ed"
+ },
+ "20261116_ronaldinho_ravenna_short": {
+  "at": "2026-11-16T07:59:00+09:00",
+  "digest": "3af0e461396627be"
+ },
+ "20261116_belgium_italy_comeback_short": {
+  "at": "2026-11-16T07:59:15+09:00",
+  "digest": "f5c68b236b743d12"
+ },
+ "20261116_lazio_gattuso_unbeaten_short": {
+  "at": "2026-11-16T07:59:29+09:00",
+  "digest": "87e0f63c4d22cb68"
+ },
+ "20261117_moriyasu_last_changes_short": {
+  "at": "2026-11-17T07:29:09+09:00",
+  "digest": "f4d187b22d5c09c7"
+ },
+ "20261117_minamino_thanks_moriyasu_short": {
+  "at": "2026-11-17T07:34:34+09:00",
+  "digest": "cb21306607e387df"
+ },
+ "20261117_moriyasu_thunder_practice_short": {
+  "at": "2026-11-17T07:34:45+09:00",
+  "digest": "0109f5faed22abba"
+ },
+ "20261117_lukaku_retire_short": {
+  "at": "2026-11-17T07:42:44+09:00",
+  "digest": "e59a913a6c15ee54"
+ },
+ "20261117_germany_netherlands_wirtz_short": {
+  "at": "2026-11-17T07:43:04+09:00",
+  "digest": "38858f6517b25d5f"
+ },
+ "20261117_palace_frank_short": {
+  "at": "2026-11-17T07:52:46+09:00",
+  "digest": "9fe4085039adb0f0"
+ },
+ "20261117_klopp_fifa_infantino_short": {
+  "at": "2026-11-17T07:53:05+09:00",
+  "digest": "1ab07f186c42152a"
+ },
+ "20261117_bellingham_smile_short": {
+  "at": "2026-11-17T07:53:25+09:00",
+  "digest": "a4f728412656ebfd"
+ },
+ "20261117_rice_arsenal_contract_short": {
+  "at": "2026-11-17T07:53:44+09:00",
+  "digest": "4ad0d9eb44027d13"
+ },
+ "20261118_kubo_moriyasu_words_short": {
+  "at": "2026-11-18T08:29:09+09:00",
+  "digest": "8fd80b2adc760935"
+ },
+ "20261118_fukuda_debut_goal_words_short": {
+  "at": "2026-11-18T08:29:34+09:00",
+  "digest": "df3b1d38d4a16506"
+ },
+ "20261118_doan_captain_words_short": {
+  "at": "2026-11-18T08:29:48+09:00",
+  "digest": "41ecc1c0486cdc37"
+ },
+ "20261118_ito_most_caps_words_short": {
+  "at": "2026-11-18T08:30:04+09:00",
+  "digest": "b619a5ad062725c2"
+ },
+ "20261118_tanaka_ao_speech_short": {
+  "at": "2026-11-18T08:30:19+09:00",
+  "digest": "5f74a6d45d0188eb"
+ },
+ "20261118_moriyasu_last_words_short": {
+  "at": "2026-11-18T08:30:35+09:00",
+  "digest": "d69da0c0ab556a7b"
+ },
+ "20261118_vinicius_hattrick_brazil_short": {
+  "at": "2026-11-18T08:30:53+09:00",
+  "digest": "eb6259f4ba87fee1"
+ },
+ "20261118_haaland_world_cup_changed_short": {
+  "at": "2026-11-18T08:31:08+09:00",
+  "digest": "e548a9e90ee19c3b"
+ },
+ "20261118_mbappe_racism_sentence_short": {
+  "at": "2026-11-18T08:31:26+09:00",
+  "digest": "cf4e1402bd653497"
+ },
+ "20261118_messi_afa_break_short": {
+  "at": "2026-11-18T08:31:42+09:00",
+  "digest": "23ccd2fd6d7bc3a9"
+ },
+ "20261119_minamino_box_short": {
+  "at": "2026-11-19T07:42:00+09:00",
+  "digest": "db988a07eddf49e1"
+ },
+ "20261119_moriyasu_job_hunt_short": {
+  "at": "2026-11-19T07:52:42+09:00",
+  "digest": "89e3a5700d1e7735"
+ },
+ "20261119_sano_longest_short": {
+  "at": "2026-11-19T07:57:32+09:00",
+  "digest": "86bcfb711f602845"
+ },
+ "20261119_goto_dream_short": {
+  "at": "2026-11-19T08:02:13+09:00",
+  "digest": "0d37d0f38ff2f190"
+ },
+ "20261119_suzuki_junnosuke_life_short": {
+  "at": "2026-11-19T08:06:36+09:00",
+  "digest": "205f2f295e236ef5"
+ },
+ "20261119_suzuki_yuito_trequartista_short": {
+  "at": "2026-11-19T08:11:20+09:00",
+  "digest": "32e0fb2657cf0fad"
+ },
+ "20261119_bruno_30_goals_short": {
+  "at": "2026-11-19T08:18:32+09:00",
+  "digest": "bd82dbdf6e9d1429"
+ },
+ "20261119_nico_paz_two_goals_short": {
+  "at": "2026-11-19T08:21:02+09:00",
+  "digest": "323e18c6c2dc97ca"
+ },
+ "20261119_pulisic_bicycle_short": {
+  "at": "2026-11-19T08:23:26+09:00",
+  "digest": "8726c4006b52ec96"
+ },
+ "20261119_mata_retires_short": {
+  "at": "2026-11-19T08:30:10+09:00",
+  "digest": "d3dd8c3b1ce6ec3a"
+ },
+ "20261120_ito_usage_moriyasu_short": {
+  "at": "2026-11-20T07:29:53+09:00",
+  "digest": "229954104d1c1239"
+ },
+ "20261120_tanaka_ao_seven_clubs_short": {
+  "at": "2026-11-20T07:32:36+09:00",
+  "digest": "ca6a386b0b925d05"
+ },
+ "20261120_kubo_unexpected_plays_short": {
+  "at": "2026-11-20T07:42:02+09:00",
+  "digest": "03ff8637e658116f"
+ },
+ "20261120_ueda_lille_stadium_short": {
+  "at": "2026-11-20T07:42:18+09:00",
+  "digest": "d757b7fced6265d2"
+ },
+ "20261120_tomiyasu_frank_fitness_short": {
+  "at": "2026-11-20T07:42:35+09:00",
+  "digest": "211ffee9cb90221c"
+ },
+ "20261120_suzuki_zion_miss_2027_short": {
+  "at": "2026-11-20T07:42:58+09:00",
+  "digest": "853f98a8715f7c8c"
+ },
+ "20261120_pochettino_manutd_first_words_short": {
+  "at": "2026-11-20T07:48:58+09:00",
+  "digest": "d45744aba82f8155"
+ },
+ "20261120_kane_benzema_admirer_short": {
+  "at": "2026-11-20T07:49:16+09:00",
+  "digest": "46bbd169d2a016ed"
+ },
+ "20261120_nico_paz_messi_mother_short": {
+  "at": "2026-11-20T07:49:32+09:00",
+  "digest": "c0f396a3c9ac341b"
+ },
+ "20261121_tajima_fifa_words_short": {
+  "at": "2026-11-21T11:25:15+09:00",
+  "digest": "473bcfeedd05fd5c"
+ },
+ "20261121_kubo_interest_fee_short": {
+  "at": "2026-11-21T12:10:33+09:00",
+  "digest": "898a5b0da3f36eac"
+ },
+ "20261121_sano_psv_old_coach_short": {
+  "at": "2026-11-21T12:10:50+09:00",
+  "digest": "cf4276a41e82e9d1"
+ },
+ "20261121_kane_ankle_ligament_short": {
+  "at": "2026-11-21T12:11:07+09:00",
+  "digest": "5711e5bc91b4739c"
+ },
+ "20261121_ronaldo_986_penalty_short": {
+  "at": "2026-11-21T12:11:20+09:00",
+  "digest": "ad98d4834850ed89"
+ },
+ "20261121_zidane_unl_spain_short": {
+  "at": "2026-11-21T12:11:36+09:00",
+  "digest": "7a5e4a022ee254e6"
+ },
+ "20261121_mbappe_other_madrid_short": {
+  "at": "2026-11-21T12:11:51+09:00",
+  "digest": "cd67f42741dfc751"
+ },
+ "20261121_vandijk_future_words_short": {
+  "at": "2026-11-21T12:12:10+09:00",
+  "digest": "70a18b56fa0c1604"
+ },
+ "20261121_saka_out_four_weeks_short": {
+  "at": "2026-11-21T12:25:16+09:00",
+  "digest": "be7af7fb4eebebac"
+ },
+ "20261127_player_132098": {
+  "at": "2026-11-21T17:27:53+09:00",
+  "digest": "7b51fbc52e32bac9"
+ },
+ "20261127_kamamoto_kunishige_legend": {
+  "at": "2026-11-21T17:28:52+09:00",
+  "digest": "1ed40f8c3fed41dc"
+ },
+ "20261127_compare_937958_709187": {
+  "at": "2026-11-21T17:29:38+09:00",
+  "digest": "f8900935580f7ed0"
+ },
+ "20261127_mystery_japan_germany": {
+  "at": "2026-11-21T17:30:23+09:00",
+  "digest": "e89bebffaa9fa7ac"
+ },
+ "20261127_stadium_dortmund": {
+  "at": "2026-11-21T17:31:17+09:00",
+  "digest": "54c1d8d6f6535339"
+ },
+ "20261128_sa_juventus": {
+  "at": "2026-11-21T17:31:51+09:00",
+  "digest": "2997580f65b0e265"
+ },
+ "20261128_team_senegal": {
+  "at": "2026-11-21T17:32:21+09:00",
+  "digest": "49559324b8d9934f"
+ },
+ "20261128_manager_amorim": {
+  "at": "2026-11-21T17:32:55+09:00",
+  "digest": "0a0e4fc2daa10b88"
+ },
+ "20261128_finance_feyenoord": {
+  "at": "2026-11-21T17:33:40+09:00",
+  "digest": "bc18f1e5d6e88aec"
+ },
+ "20261128_bale_legend": {
+  "at": "2026-11-21T17:34:23+09:00",
+  "digest": "cf735f3db61fff75"
+ },
+ "20261129_player_357565": {
+  "at": "2026-11-21T17:35:22+09:00",
+  "digest": "e6e6861bb9aaf4f9"
+ },
+ "20261129_ihara_masami_legend": {
+  "at": "2026-11-21T17:36:10+09:00",
+  "digest": "6deea98957aed2d8"
+ },
+ "20261129_compare_108390_105470": {
+  "at": "2026-11-21T17:36:56+09:00",
+  "digest": "2e1c9a4e7e50d257"
+ },
+ "20261129_kit_ajax": {
+  "at": "2026-11-21T17:37:42+09:00",
+  "digest": "a21011c7ce97c7d7"
+ },
+ "20261129_stadium_psg": {
+  "at": "2026-11-21T17:38:26+09:00",
+  "digest": "a46f3245a9cac87d"
+ },
+ "20261130_sa_roma": {
+  "at": "2026-11-21T17:38:58+09:00",
+  "digest": "f1fad824864f0a6f"
+ },
+ "20261130_team_egypt": {
+  "at": "2026-11-21T17:39:33+09:00",
+  "digest": "f2c00cc10d557287"
+ },
+ "20261130_manager_postecoglou": {
+  "at": "2026-11-21T17:40:08+09:00",
+  "digest": "093c34d2be577d8a"
+ },
+ "20261130_finance_psv": {
+  "at": "2026-11-21T17:40:54+09:00",
+  "digest": "7b7236de14b8fd5f"
+ },
+ "20261130_hazard_legend": {
+  "at": "2026-11-21T17:41:42+09:00",
+  "digest": "81b62f0607ba1b9a"
+ },
+ "20261122_ueda_lille_return_short": {
+  "at": "2026-11-22T07:28:03+09:00",
+  "digest": "1f00187b60bbf348"
+ },
+ "20261122_sakamoto_coventry_goal_short": {
+  "at": "2026-11-22T07:33:33+09:00",
+  "digest": "dd56e21add14d66e"
+ },
+ "20261122_ito_genk_assists_short": {
+  "at": "2026-11-22T07:36:48+09:00",
+  "digest": "8efb6a846cbd3007"
+ },
+ "20261122_alonso_chelsea_fragile_short": {
+  "at": "2026-11-22T07:40:03+09:00",
+  "digest": "540d26e83267bdaf"
+ },
+ "20261122_real_celta_mbappe_pk_short": {
+  "at": "2026-11-22T07:54:15+09:00",
+  "digest": "e43803c527c2ada5"
+ },
+ "20261122_kane_surgery_words_short": {
+  "at": "2026-11-22T07:56:35+09:00",
+  "digest": "ea8cf76a9b6a04ce"
+ },
+ "20261122_musiala_fifpro_short": {
+  "at": "2026-11-22T08:03:02+09:00",
+  "digest": "53cb854fe0b50e33"
+ },
+ "20261122_tanaka_leeds_third_short": {
+  "at": "2026-11-22T08:08:01+09:00",
+  "digest": "e0d29746ea32ac66"
+ },
+ "20261122_doue_knee_luisenrique_short": {
+  "at": "2026-11-22T08:10:36+09:00",
+  "digest": "76ebd5abd276f298"
+ },
+ "20261122_malen_roma_four_short": {
+  "at": "2026-11-22T08:13:03+09:00",
+  "digest": "7eb1b8deb2f8ef9d"
+ },
+ "20261127_mystery_japan_cb": {
+  "at": "2026-11-22T19:07:35+09:00",
+  "digest": "8b288638eacd405b"
+ },
+ "20261123_suzuki_zion_villa_easy_short": {
+  "at": "2026-11-23T08:10:06+09:00",
+  "digest": "20856a78c79669fd"
+ },
+ "20261123_kubo_racing_loss_short": {
+  "at": "2026-11-23T08:17:09+09:00",
+  "digest": "abd7049dc03cd85e"
+ },
+ "20261123_mitoma_return_two_weeks_short": {
+  "at": "2026-11-23T08:44:20+09:00",
+  "digest": "03d921d29974e5cb"
+ },
+ "20261123_maikuma_first_league_goal_short": {
+  "at": "2026-11-23T08:44:52+09:00",
+  "digest": "a0eeb7c7cc232464"
+ },
+ "20261123_oiwa_spanish_coach_short": {
+  "at": "2026-11-23T08:46:41+09:00",
+  "digest": "1cf4b23948b2b864"
+ },
+ "20261123_doan_salary_second_short": {
+  "at": "2026-11-23T08:49:45+09:00",
+  "digest": "3fb3884953adb67e"
+ },
+ "20261123_williams_barnett_yamal_short": {
+  "at": "2026-11-23T09:05:12+09:00",
+  "digest": "d8354afd3a7e2828"
+ },
+ "20261123_yamal_pk_comeback_short": {
+  "at": "2026-11-23T09:13:22+09:00",
+  "digest": "f6a939ea39389b43"
+ },
+ "20261123_bruno_painful_19th_short": {
+  "at": "2026-11-23T09:13:41+09:00",
+  "digest": "351cf21f7aae6276"
+ },
+ "20261123_atalanta_inter_44_short": {
+  "at": "2026-11-23T09:14:00+09:00",
+  "digest": "9815039a39deddfb"
+ },
+ "20261124_itakura_sd_criticism_short": {
+  "at": "2026-11-24T07:48:36+09:00",
+  "digest": "2e4c180df414eb7c"
+ },
+ "20261124_mitoma_december_short": {
+  "at": "2026-11-24T08:04:42+09:00",
+  "digest": "b67eb6017abf6338"
+ },
+ "20261124_tanaka_leeds_2030_short": {
+  "at": "2026-11-24T08:10:51+09:00",
+  "digest": "92e2d7e3cfd28549"
+ },
+ "20261124_shiogai_season_out_short": {
+  "at": "2026-11-24T08:23:52+09:00",
+  "digest": "69b7aeebcda3c43f"
+ },
+ "20261124_ando_first_goal_short": {
+  "at": "2026-11-24T08:30:58+09:00",
+  "digest": "1da0cac6b4b63f49"
+ },
+ "20261124_debruyne_guilty_verdict_short": {
+  "at": "2026-11-24T08:39:51+09:00",
+  "digest": "983d434c72e25f5d"
+ },
+ "20261124_mourinho_vinicius_mvp_short": {
+  "at": "2026-11-24T08:40:16+09:00",
+  "digest": "1f314ca1971a597f"
+ },
+ "20261124_yamal_sabah_rest_short": {
+  "at": "2026-11-24T08:53:46+09:00",
+  "digest": "28a901d0693ff54e"
+ },
+ "20261124_wirtz_manutd_finish_short": {
+  "at": "2026-11-24T08:54:11+09:00",
+  "digest": "60f88b8392b5379f"
+ },
+ "20261124_dezerbi_scapegoat_short": {
+  "at": "2026-11-24T08:59:39+09:00",
+  "digest": "38514f56bb7836a7"
+ },
+ "20261125_maeda_yang_miss_short": {
+  "at": "2026-11-25T08:01:55+09:00",
+  "digest": "12ab16e5cd44b191"
+ },
+ "20261125_simeone_345_wins_short": {
+  "at": "2026-11-25T08:09:01+09:00",
+  "digest": "d12f6e81eef6fe67"
+ },
+ "20261125_suzuki_zion_galatasaray_short": {
+  "at": "2026-11-25T08:15:41+09:00",
+  "digest": "4f3207e4069276d4"
+ },
+ "20261125_sano_bernabeu_short": {
+  "at": "2026-11-25T08:24:46+09:00",
+  "digest": "17dfa4d728db502e"
+ },
+ "20261125_kokubo_stvv_extension_short": {
+  "at": "2026-11-25T08:27:53+09:00",
+  "digest": "26d204932969f260"
+ },
+ "20261125_sugawara_southampton_exit_short": {
+  "at": "2026-11-25T08:33:24+09:00",
+  "digest": "4c708a213e67707c"
+ },
+ "20261125_bruno_sporting_return_short": {
+  "at": "2026-11-25T08:39:50+09:00",
+  "digest": "809d3bbcd0bcf216"
+ },
+ "20261125_debruyne_etihad_short": {
+  "at": "2026-11-25T08:43:19+09:00",
+  "digest": "0cbaf6862d7f3435"
+ },
+ "20261125_shinkawa_stvv_red_short": {
+  "at": "2026-11-25T08:59:57+09:00",
+  "digest": "7e1350b8d9d20c04"
+ },
+ "20261125_arsenal_dortmund_gyokeres_short": {
+  "at": "2026-11-25T09:00:19+09:00",
+  "digest": "6e1324a57716207d"
+ },
+ "20261126_doan_ballwin_club_short": {
+  "at": "2026-11-26T07:34:22+09:00",
+  "digest": "2a8ccd912fa52fdf"
+ },
+ "20261126_ueda_bayern_equalizer_short": {
+  "at": "2026-11-26T07:40:02+09:00",
+  "digest": "44b17e753e9d699c"
+ },
+ "20261126_miyashiro_laspalmas_4th_short": {
+  "at": "2026-11-26T07:45:43+09:00",
+  "digest": "e98710a478047dd2"
+ },
+ "20261126_nakamura_gq_award_short": {
+  "at": "2026-11-26T07:50:58+09:00",
+  "digest": "6cfd4d69da7e4e7f"
+ },
+ "20261126_endrick_milan_70m_short": {
+  "at": "2026-11-26T08:00:03+09:00",
+  "digest": "3228aa4c1b7d5664"
+ },
+ "20261126_guardiola_italy_declined_short": {
+  "at": "2026-11-26T08:04:21+09:00",
+  "digest": "fbf9937be633d461"
+ },
+ "20261126_gordon_baku_goal_short": {
+  "at": "2026-11-26T08:09:51+09:00",
+  "digest": "d21c6e4e721da58f"
+ },
+ "20261126_bruno_sporting_double_short": {
+  "at": "2026-11-26T08:15:04+09:00",
+  "digest": "2d3b7b184b84110c"
+ },
+ "20261126_liverpool_brugge_isak_double_short": {
+  "at": "2026-11-26T08:18:00+09:00",
+  "digest": "99bf01d90625f6a6"
+ },
+ "20261126_psg_roma_draw_short": {
+  "at": "2026-11-26T08:35:18+09:00",
+  "digest": "de368431bd78b0be"
+ },
+ "20261127_milan_olympiacos_comeback_short": {
+  "at": "2026-11-27T07:30:08+09:00",
+  "digest": "bdba4d0e600c2f4b"
+ },
+ "20261127_suzuki_yuito_first_assist_short": {
+  "at": "2026-11-27T07:33:21+09:00",
+  "digest": "0dfcb1613dc18de9"
+ },
+ "20261127_minamino_hearts_winner_short": {
+  "at": "2026-11-27T07:44:22+09:00",
+  "digest": "ff72b0086968f8aa"
+ },
+ "20261127_benfica_plzen_0_4_short": {
+  "at": "2026-11-27T08:10:46+09:00",
+  "digest": "00ebaac6ff0e9598"
+ },
+ "20261127_kamada_palace_comeback_short": {
+  "at": "2026-11-27T08:13:42+09:00",
+  "digest": "2c90e43d171c2844"
+ },
+ "20261127_shinkawa_stvv_goal_short": {
+  "at": "2026-11-27T08:20:19+09:00",
+  "digest": "4ada1358b9567aa1"
+ },
+ "20261127_sakamoto_best_eleven_short": {
+  "at": "2026-11-27T08:23:38+09:00",
+  "digest": "e41caa63d404c6b2"
+ },
+ "20261127_hasebe_uefa_a_license_short": {
+  "at": "2026-11-27T08:31:46+09:00",
+  "digest": "62dee2463e6b0843"
+ },
+ "20261127_kimmich_musiala_short": {
+  "at": "2026-11-27T08:37:26+09:00",
+  "digest": "d39ae5341d389054"
+ },
+ "20261127_bellingham_reporter_short": {
+  "at": "2026-11-27T08:42:47+09:00",
+  "digest": "1b2979090e92eeb9"
+ },
+ "20261128_ueda_feyenoord_farewell_short": {
+  "at": "2026-11-28T08:13:41+09:00",
+  "digest": "6e3f5c1818865b68"
+ },
+ "20261128_kubo_bench_sociedad_short": {
+  "at": "2026-11-28T08:16:49+09:00",
+  "digest": "cc6aa05ec567a731"
+ },
+ "20261128_tanaka_ao_leeds_2029_short": {
+  "at": "2026-11-28T08:19:02+09:00",
+  "digest": "41e5b91bc8f481b0"
+ },
+ "20261128_sano_brothers_tulio_short": {
+  "at": "2026-11-28T08:20:51+09:00",
+  "digest": "88aa5045c5c06385"
+ },
+ "20261128_ronaldo_kane_ballon_short": {
+  "at": "2026-11-28T08:25:09+09:00",
+  "digest": "dc3ca70f8dc85b9e"
+ },
+ "20261128_messi_tevez_farewell_short": {
+  "at": "2026-11-28T08:27:05+09:00",
+  "digest": "0c6f6723dca99ed8"
+ },
+ "20261128_bournemouth_ten_wins_short": {
+  "at": "2026-11-28T08:29:20+09:00",
+  "digest": "e3f89ad7a14acfdb"
+ },
+ "20261128_maresca_haaland_unhappy_short": {
+  "at": "2026-11-28T08:31:49+09:00",
+  "digest": "5ad238f6d7e19095"
+ },
+ "20261128_chelsea_forest_fofana_short": {
+  "at": "2026-11-28T08:33:55+09:00",
+  "digest": "55ea21f4d65241b0"
+ },
+ "20261128_gladbach_bremen_3_3_short": {
+  "at": "2026-11-28T08:35:59+09:00",
+  "digest": "4436f979baf936d8"
+ },
+ "20261129_suzuki_zion_ipswich_draw_short": {
+  "at": "2026-11-29T07:50:55+09:00",
+  "digest": "d084247c1a3e9ad9"
+ },
+ "20261129_tanaka_sakamoto_leeds_derby_short": {
+  "at": "2026-11-29T07:58:57+09:00",
+  "digest": "3395ef4313b32ac1"
+ },
+ "20261129_manutd_brentford_0_4_short": {
+  "at": "2026-11-29T08:05:00+09:00",
+  "digest": "9359001027cb5bb1"
+ },
+ "20261129_ueda_backheel_lille_short": {
+  "at": "2026-11-29T08:07:58+09:00",
+  "digest": "498b5e9a65f432d3"
+ },
+ "20261129_hatate_burnley_assist_short": {
+  "at": "2026-11-29T08:15:49+09:00",
+  "digest": "9a9ab2f16bc58222"
+ },
+ "20261129_ito_atsuki_bolton_winner_short": {
+  "at": "2026-11-29T08:24:13+09:00",
+  "digest": "b5a59ff058c83c50"
+ },
+ "20261129_kimmich_red_hair_short": {
+  "at": "2026-11-29T08:28:59+09:00",
+  "digest": "aec9fbf9c952d119"
+ },
+ "20261129_nakamura_sota_seko_le_havre_short": {
+  "at": "2026-11-29T08:36:32+09:00",
+  "digest": "29e476760cb094ca"
+ },
+ "20261129_mourinho_alaves_restrained_short": {
+  "at": "2026-11-29T08:41:14+09:00",
+  "digest": "9a464cdd43dd416e"
+ },
+ "20261129_sima_five_goals_short": {
+  "at": "2026-11-29T08:45:57+09:00",
+  "digest": "26c97085bda7aa23"
+ },
+ "20261130_moriyasu_next_club_short": {
+  "at": "2026-11-30T07:44:52+09:00",
+  "digest": "120b946d74a8744c"
+ },
+ "20261130_tomiyasu_palace_struggle_short": {
+  "at": "2026-11-30T07:50:03+09:00",
+  "digest": "b6ce6ec8e3ad1635"
+ },
+ "20261130_nakamura_keito_lyon_first_goal_short": {
+  "at": "2026-11-30T08:05:06+09:00",
+  "digest": "62b8cbecabfa2ed8"
+ },
+ "20261130_taniguchi_ito_stvv_genk_short": {
+  "at": "2026-11-30T08:10:00+09:00",
+  "digest": "54e2dc8772c406e6"
+ },
+ "20261130_suzuki_yuito_freiburg_leipzig_short": {
+  "at": "2026-11-30T08:12:31+09:00",
+  "digest": "543b35d8fe202917"
+ },
+ "20261130_bellingham_dive_red_short": {
+  "at": "2026-11-30T08:16:40+09:00",
+  "digest": "b059510ff4dd0b35"
+ },
+ "20261130_raphinha_hattrick_barca_short": {
+  "at": "2026-11-30T08:19:24+09:00",
+  "digest": "aa04e5ac9e900ba6"
+ },
+ "20261130_neuer_retirement_hint_short": {
+  "at": "2026-11-30T08:25:23+09:00",
+  "digest": "9236dbf6080028ba"
+ },
+ "20261130_lautaro_messi_number10_short": {
+  "at": "2026-11-30T08:27:45+09:00",
+  "digest": "d0ad5effd85bb495"
+ },
+ "20261130_arsenal_city_gyokeres_handball_short": {
+  "at": "2026-11-30T08:34:39+09:00",
+  "digest": "6f71304134c6b209"
+ },
+ "20261201_kolo_muani_juve_fine_short": {
+  "at": "2026-12-01T07:40:01+09:00",
+  "digest": "d1e455fe4cfae2c1"
+ },
+ "20261201_kubo_sevilla_criticism_short": {
+  "at": "2026-12-01T07:43:07+09:00",
+  "digest": "155b2a158063a2eb"
+ },
+ "20261201_endo_liverpool_timing_short": {
+  "at": "2026-12-01T08:06:57+09:00",
+  "digest": "8e00bd8343cb33d1"
+ },
+ "20261201_tanaka_ao_leeds_home_record_short": {
+  "at": "2026-12-01T08:22:26+09:00",
+  "digest": "a256b01e7f2cd85f"
+ },
+ "20261201_sato_ryunosuke_valencia_short": {
+  "at": "2026-12-01T08:22:43+09:00",
+  "digest": "55822c7decc92bbd"
+ },
+ "20261201_suzuki_junnosuke_celtic_short": {
+  "at": "2026-12-01T08:22:58+09:00",
+  "digest": "8da9ccefbe79ccd5"
+ },
+ "20261201_maddison_corner_goal_short": {
+  "at": "2026-12-01T08:44:41+09:00",
+  "digest": "f5fd392f85568467"
+ },
+ "20261201_cagliari_gk_milan_short": {
+  "at": "2026-12-01T08:44:58+09:00",
+  "digest": "f77e40199bec38ae"
+ },
+ "20261201_lecce_atalanta_8min_short": {
+  "at": "2026-12-01T08:45:14+09:00",
+  "digest": "1d229b61051ef8c4"
+ },
+ "20261201_sano_kaishu_mainz_comeback_short": {
+  "at": "2026-12-01T08:52:48+09:00",
+  "digest": "ecd0193c9fa7896d"
+ },
+ "20261202_ueda_feyenoord_return_short": {
+  "at": "2026-12-02T07:46:05+09:00",
+  "digest": "5f848dcc2a3799d8"
+ },
+ "20261202_tomiyasu_training_return_short": {
+  "at": "2026-12-02T07:46:25+09:00",
+  "digest": "778ecfdcc89e29eb"
+ },
+ "20261202_neymar_barca_mbappe_short": {
+  "at": "2026-12-02T08:07:57+09:00",
+  "digest": "abe411a10d3912f8"
+ },
+ "20261202_yamal_laliga_mvp_2nd_short": {
+  "at": "2026-12-02T08:08:18+09:00",
+  "digest": "83e037783ce68e6e"
+ },
+ "20261202_pavlovic_hattrick_hertha_short": {
+  "at": "2026-12-02T08:08:37+09:00",
+  "digest": "7261f9976e355fb0"
+ },
+ "20261202_sakamoto_coventry_ipswich_short": {
+  "at": "2026-12-02T08:18:46+09:00",
+  "digest": "25a792df40715580"
+ },
+ "20261202_minamino_monaco_70pct_short": {
+  "at": "2026-12-02T08:19:05+09:00",
+  "digest": "d4e801f38368bdb2"
+ },
+ "20261202_itakura_gladbach_pokal_out_short": {
+  "at": "2026-12-02T08:19:22+09:00",
+  "digest": "2e6165da8526f495"
+ },
+ "20261202_musiala_injury_8weeks_short": {
+  "at": "2026-12-02T08:24:10+09:00",
+  "digest": "f776780abd46b45e"
+ },
+ "20261202_dejong_injury_barca_short": {
+  "at": "2026-12-02T08:40:51+09:00",
+  "digest": "941fe7d814c5448b"
+ },
+ "20261203_kubo_real_no_minutes_short": {
+  "at": "2026-12-03T07:34:42+09:00",
+  "digest": "393ce979f3b2ea73"
+ },
+ "20261203_endo_liverpool_4games_out_short": {
+  "at": "2026-12-03T07:35:23+09:00",
+  "digest": "4d28dc94fd408cf2"
+ },
+ "20261203_suzuki_yuito_freiburg_solo_short": {
+  "at": "2026-12-03T07:55:06+09:00",
+  "digest": "7d3b80b2cadd36f6"
+ },
+ "20261203_sekine_kiel_pokal_short": {
+  "at": "2026-12-03T07:55:25+09:00",
+  "digest": "24519671aca1f8cc"
+ },
+ "20261203_sano_koudai_psv_words_short": {
+  "at": "2026-12-03T07:55:43+09:00",
+  "digest": "b814d93c1aad0645"
+ },
+ "20261203_frankfurt_bvb_pokal_short": {
+  "at": "2026-12-03T08:04:44+09:00",
+  "digest": "43922fd4722e7925"
+ },
+ "20261203_haaland_178_city_short": {
+  "at": "2026-12-03T08:14:44+09:00",
+  "digest": "45aa63295a8d2430"
+ },
+ "20261203_yamal_atletico_goal_short": {
+  "at": "2026-12-03T08:15:06+09:00",
+  "digest": "5fad4a2f306b8178"
+ },
+ "20261203_hakimi_caf_award_short": {
+  "at": "2026-12-03T08:24:57+09:00",
+  "digest": "c1f5e51f9f4b9da8"
+ },
+ "20261203_manu_newcastle_relegation_short": {
+  "at": "2026-12-03T08:25:15+09:00",
+  "digest": "91289e9837c9051f"
+ },
+ "20261204_suzuki_zion_villa_ck_short": {
+  "at": "2026-12-04T07:49:18+09:00",
+  "digest": "2f5599ec9111cb63"
+ },
+ "20261204_ueda_lille_signings_fail_short": {
+  "at": "2026-12-04T07:54:58+09:00",
+  "digest": "69e8c559c14445c2"
+ },
+ "20261204_sansebastian_wc2030_short": {
+  "at": "2026-12-04T08:00:08+09:00",
+  "digest": "ca1776b909a1ea58"
+ },
+ "20261204_miyoshi_bochum_pokal_goal_short": {
+  "at": "2026-12-04T08:03:39+09:00",
+  "digest": "55eb55463de8063e"
+ },
+ "20261204_yamal_hamstring_january_short": {
+  "at": "2026-12-04T08:06:51+09:00",
+  "digest": "0d2b9b1bc02c9553"
+ },
+ "20261204_bellingham_appeal_mourinho_short": {
+  "at": "2026-12-04T08:34:32+09:00",
+  "digest": "8e2fa5f12624d554"
+ },
+ "20261204_bruno_fourth_official_short": {
+  "at": "2026-12-04T08:34:56+09:00",
+  "digest": "dee9315c7b68057f"
+ },
+ "20261204_endrick_milan_wish_short": {
+  "at": "2026-12-04T08:35:26+09:00",
+  "digest": "ce01abe2745e801a"
+ },
+ "20261204_jackman_coowner_short": {
+  "at": "2026-12-04T08:35:46+09:00",
+  "digest": "330701d10af64a9b"
+ },
+ "20261204_arteta_brentford_late_equaliser_short": {
+  "at": "2026-12-04T08:38:43+09:00",
+  "digest": "356d20fcae70ba73"
+ },
+ "20261205_ferran_psg_ten_wins_short": {
+  "at": "2026-12-05T12:58:01+09:00",
+  "digest": "1bec0279572404b6"
+ },
+ "20261205_mitoma_no_return_2026_short": {
+  "at": "2026-12-05T13:06:17+09:00",
+  "digest": "64f3fe2bfa164fb8"
+ },
+ "20261205_catena_japan_coach_short": {
+  "at": "2026-12-05T13:14:35+09:00",
+  "digest": "f45c6648c7148536"
+ },
+ "20261205_skorupski_penalty_record_short": {
+  "at": "2026-12-05T13:22:38+09:00",
+  "digest": "cbb57b3c14f46380"
+ },
+ "20261205_sato_ryunosuke_cup_return_short": {
+  "at": "2026-12-05T13:27:53+09:00",
+  "digest": "f059a545cb8e0a58"
+ },
+ "20261205_valverde_2031_short": {
+  "at": "2026-12-05T13:33:25+09:00",
+  "digest": "58da1d47166d7834"
+ },
+ "20261205_takai_stvv_unhappy_short": {
+  "at": "2026-12-05T13:39:17+09:00",
+  "digest": "1d1030812b2cdd2d"
+ },
+ "20261205_endrick_no_january_exit_short": {
+  "at": "2026-12-05T13:46:30+09:00",
+  "digest": "a6dc173afe169caf"
+ },
+ "20261205_yamal_star_gk_short": {
+  "at": "2026-12-05T13:50:11+09:00",
+  "digest": "236bcbbb68df0513"
+ },
+ "20261205_nico_paz_premier_short": {
+  "at": "2026-12-05T13:53:00+09:00",
+  "digest": "733b1bc9566d6bf6"
  }
 }

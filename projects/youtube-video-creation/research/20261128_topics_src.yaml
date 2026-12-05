@@ -1,0 +1,86 @@
+title: 11月28日のショート題材
+lead: 海外フィード約450件と日本語の海外組ニュースから10件をClaudeが選びました（日本人5件・海外5件）。取材で前提が崩れたら次点に差し替えます。
+note: 土曜（28日）の朝7時に集めました。昨夜の欧州は試合が少なく（ブンデス1・プレミア1ほか）、日本人の題は5件にしました。シリーズ5本が11:00〜17:00に入っており、日本人の題を置ける9〜17時の空きが4〜5枠しかないためです。次点：ブルーノ・フェルナンデスの契約延長オプション行使（11）、ムシアラの肉離れで4〜6週間離脱（12）。外した：鎌田大地の起訴報道（法的な話）、U-17W杯（年代別）、中村敬斗のプラダ姿（11/26 に GQ の回を作成済み）、南野・新川・鈴木唯人（11/27 作成済み）、毎熊晟矢のAZ逆転（毎熊は77分から出場で得点に絡まず）、イサクの覚醒（11/26 作成済み）、森保ジャパンのベストマッチ5選（まとめ記事）、Jリーグ・女子・MLS（対象外）。
+items:
+- num: 1
+  slot: 日本人（代表）
+  head: 田中碧がリーズと2029年夏まで契約延長。本人「プレーするのが本当に楽しいし、とても幸せ」
+  why: 条件：代表MF・本人の言葉（Y）。11/24 の「2030年まで延長合意か」の続報で、公式発表は2029年夏（報道と年が違う点を台本で触れる）。
+  src: リーズ公式 / ゲキサカ・サッカーキング（11/27）
+  url: https://www.soccer-king.jp/news/world/eng/20261127/2232236.html
+  fmt: news
+- num: 2
+  slot: 日本人（代表）
+  head: 久保建英がスタメン落ち。ソシエダ監督「タケがチャンスを失っているわけではない」
+  why: 条件：大物の名前・監督の言葉。11/27 のパレス戦の回は鎌田が主役で、久保の扱いは新しい事実。
+  src: フットボールチャンネル / 現地紙（11/27）
+  url: https://www.footballchannel.jp/
+  fmt: news
+- num: 3
+  slot: 日本人（代表）
+  head: ボルシアMG、町野修斗が先発・板倉滉と宇野禅斗も出場。3-1から終盤に追いつかれブレーメンと3-3
+  why: 条件：日本人3人・90+2分の同点。町野・板倉の言葉があればY。
+  src: ESPN 試合データ（11/27）
+  url: https://www.espn.com/soccer/match/_/gameId/401884720
+  fmt: news
+- num: 4
+  slot: 日本人（代表）
+  head: フェイエノールトが上田綺世のお別れセレモニーを発表。29日のダービー前に
+  why: 条件：代表FW・大物の名前。今はリールに所属（11/22・11/26 の回の続き）。本人・クラブの言葉があればY。
+  src: フェイエノールト公式 / サッカーキング（11/27）
+  url: https://www.soccer-king.jp/news/world/ned/20261127/2232250.html
+  fmt: news
+- num: 5
+  slot: 日本人（代表）
+  head: 佐野海舟・航大の兄弟ボランチに闘莉王氏「どちらも遠藤航のタイプ」
+  why: 条件：日本代表の話・元代表の言葉（本人ではない）。遠藤航の代表引退後の中盤の話。
+  src: Football Tribe（11/27）・闘莉王TV（11/19）
+  url: https://football-tribe.com/japan/2026/11/27/361878/
+  fmt: news
+- num: 6
+  slot: 海外
+  head: ボーンマスが公式戦10連勝。クラブ史上初、イングランドのクラブとしても初の記録
+  why: 条件：記録。監督・選手の言葉があればY。
+  src: ゲキサカ / サッカーキング（11/27）
+  url: https://web.gekisaka.jp/news/uel/detail/?464090-464090-fl
+  fmt: news
+- num: 7
+  slot: 海外
+  head: ロナウド（ブラジル）がケインのバロンドールに「当然。9番が帰ってきた」
+  why: 条件：大物2人・本人の言葉（Y）。
+  src: ESPN（11/27）
+  url: https://www.espn.com/soccer/story/_/id/50610076/ronaldo-harry-kane-ballon-dor-stick-football-disney+
+  fmt: news
+- num: 8
+  slot: 海外
+  head: メッシがテベスの引退試合に出場へ。テベスは「メッシとロナウドを一緒に」
+  why: 条件：大物の名前・本人の言葉（テベス）。
+  src: ESPN / A Bola / Foot Mercato（11/27）
+  url: https://www.espn.com/soccer/story/_/id/50610683/lionel-messi-play-carlos-tevez-farewell-match-argentina
+  fmt: news
+- num: 9
+  slot: 海外
+  head: マレスカ監督「ハーランドは満足していない」。アーセナル戦の前に
+  why: 条件：大物の名前・監督の言葉。発言の前後を原文で確かめる。
+  src: Marca / Sky Sports（11/27）
+  url: https://www.marca.com/futbol/premier-league/2026/11/27/maresca-haaland-contento.html
+  fmt: news
+- num: 10
+  slot: 海外
+  head: チェルシーがフォレストに2-3で敗戦。フォファナは自軍のファンにブーイングされ、警告のあと交代
+  why: 条件：大物クラブ・不振。試合の分はESPNで確かめる。
+  src: ESPN / BBC（11/27）
+  url: https://www.espn.com/soccer/story/_/id/50614098/wesley-fofana-chelsea-nottingham-forest-booing
+  fmt: news
+- num: 11
+  slot: 海外（次点）
+  head: マンUがブルーノ・フェルナンデスの契約を1年延長するオプションを行使（2028年まで）
+  why: 次点。大物。11/25・11/26 はスポルティングの話で別の出来事。
+  src: Sky Sports / ESPN（11/27）
+  url: https://www.skysports.com/football/news/11661/13617215/bruno-fernandes-man-utd-activate-captains-12-month-option-to-extend-contract-which-now-ends-in-2028
+- num: 12
+  slot: 海外（次点）
+  head: ムシアラが右ハムストリングの肉離れ。4〜6週間の離脱か
+  why: 次点。11/27 のキミッヒの回の続報。
+  src: サッカーキング（11/28）
+  url: https://www.soccer-king.jp/news/world/ger/20261128/2232266.html

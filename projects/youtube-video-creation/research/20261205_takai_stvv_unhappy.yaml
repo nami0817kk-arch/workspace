@@ -1,0 +1,161 @@
+# 取材メモ（2026年12月5日）高井幸大、シント＝トロイデンでの序盤を「10点満点で5点」。それでも夢はトッテナム（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-05。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS と Yahoo!ニュースの検索結果の見出しだけ）。
+# 題材の元: Football Tribe 362246「元川崎DF高井幸大がSTVVで不満！…トッテナム復帰熱望も構想外」（12/5 8:23 JST、全文）。
+# 本人の言葉の出どころ: ベルギー紙 Het Belang van Limburg（HBvL）の12/3〜4 のインタビュー。
+#   ・HBvL の見出し（Google ニュースの RSS、12/3 23:59 UTC）:「"Daar doorbreken blijft mijn grote droom": STVV-huurling Kota Takai droomt nog steeds van Tottenham」
+#     → HBvL の本文は requests・WebFetch とも 403 で読めなかった（hbvl.be は自動の取得を弾く）。
+#   ・同じインタビューを引いた記事（全文を読んだ）:
+#     VoetbalFocus（12/4、オランダ語）: "Ik geef mezelf maar een vijf op tien voor mijn eerste maanden" ／ "Dat was geen ideale binnenkomer. Toen de club daarna van coach veranderde,
+#       moest ik me opnieuw bewijzen aan de nieuwe trainer. Ik denk dat ik gewoon een beetje tijd nodig had om te wennen aan de competitie." ／
+#       "Ik kijk naar al hun wedstrijden en ben blij dat ze het opnieuw goed doen. Op een dag zal ik er terugkeren en ook spelen. Dat is nog altijd mijn grootste droom."
+#       ※この記事は末尾に「記事と画像は AI の助けで作った」と書いてある。地の文（「昨季はけがでトッテナムに出ていない」など）は使わず、HBvL を引いた鉤括弧の言葉だけを、ほかの2本と突き合わせて使う。画像も使わない。
+#     Football Tribe（日本語訳）: 「最初の数か月は、10点満点で5点しか付けられない」「デビュー戦でオウンゴールをしてしまった。理想的な入り方ではなかった。その後、監督交代で、新監督に自分の実力をもう一度証明しなければならなかった。
+#       ベルギーリーグに慣れるための時間が少し必要だったのだと思う」「幸いなことに、日本人のチームメイトの支えを頼りにできる。自分の言葉を話す人が周りにいることは、常に助けになる。その点で、STVVより良い場所はない。生活面もここが一番心地よい」
+#       「昨シーズンは8試合しかプレーできなかった。クラブは残留争いをしていたため、監督はより経験のある選手を好んだ」「トッテナムの試合はすべて見ている。いつかそこへ戻って、自分もプレーする。それが今も最大の夢だ」
+#     スパーズジャパン（spurs.sc、12/5、日本語。元は football.london 35010624 で、その元が HBvL）: 昨季後半はボルシアMGに期限付きで「全部で8試合だけ」「難しいシーズンだった」。
+#       「10点満点で5点しか付けられない」「同じ言葉を話す人がいるのは、いつも助けになる」「今の自分にとって、STVVほど良い場所はない」「それが今も一番の夢だ」。
+#       今季は全大会で424分。2025年7月に川崎フロンターレからトッテナムへ。トッテナムの公式戦にはまだ出ていない。北中米W杯の日本代表メンバーに入れなかった。
+#       STVV への期限付きに買い取りオプションは無く、契約は2030年まで（Tribe も同じ）。football.london は WebFetch で取れなかった。
+#   → 台本の本人の言葉は、オランダ語の鉤括弧（VoetbalFocus）を私が日本語にし、Tribe・スパーズジャパンの訳と中身が同じことを確かめたもの。3本が同じ1つのインタビュー（HBvL）から来ているので、出どころは実質1本。確度は 報道。
+# ESPN（site.api.espn.com bel.1・uefa.europa.conf、STVV＝teams/936）で確かめたこと（ESPN の日程は9月の一部が抜けている）:
+#   ・10/11 メヘレン戦 先発、5分に警告、24分にオウンゴール（ESPN で見える最初の出場）。10/22 ミッティラン戦・10/25 ブルッヘ戦・11/1 ルーヴェン戦 先発（3試合続けて先発＝Tribe と一致）。
+#   ・11/8 ズルテ・ワレヘム戦・11/21 シャルルロワ戦・11/26 ハイデュク・スプリト戦（カンファレンスリーグ）はベンチで出番なし。11/29 ヘンク戦は71分から出場（スパーズジャパンの「約4週間ぶりに出場」と一致）。
+# 気をつけた食い違い:
+#   ・「STVVで不満」（Tribe の見出し）: 本人は自分の出来に厳しい点を付けたが、STVV の環境は「これ以上の場所はない」と言っている。→ クラブへの不満の話にしない。「自分に5点」と「夢はトッテナム」の2つで組む。
+#   ・「構想外」（Tribe の見出し）: 元は英国のファンサイト Football FanCast の見立て（11/17）。スパーズジャパンは逆に「買い取りオプションが無い＝来夏に戻して判断するための貸し出し」と書く。→ 構想外とは言わない。言うのは事実（買い取りオプション無し・契約は2030年まで・トッテナムの公式戦は出場なし）だけ。
+#   ・昨季の8試合: Tribe は「（トッテナムとボルシアMGで過ごした）昨季」と括弧を足しているが、スパーズジャパンはボルシアMGで8試合。→ 本人の言葉「昨季は8試合しか出られなかった」だけを使い、どこで何試合かの内訳は言わない。
+#   ・VoetbalFocus の「昨季はけがでトッテナムに出られなかった」は AI 作成の地の文なので使わない。
+#   ・デビュー戦のオウンゴール: 本人の言葉。ESPN では 10/11 メヘレン戦の24分にオウンゴール（ESPN の日程では9月の試合が一部抜けているので、それがデビュー戦かは ESPN では確かめきれない）。→ 日付は言わず、本人の言葉のまま。
+# 前の本との重なり: research に高井の回は無い（ショートで扱うのは初めて）。
+# 【言わないこと】構想外・売却の可能性（ファンサイトの見立て）／移籍金／「不満」／トッテナムのCBの序列の話（スパーズジャパンの解説）。
+# 本人の言葉: あり（HBvL のインタビュー。上の3本で同じ中身を確かめた）。Y。
+# 写真（目で見た）: 01＝STVV 公式の加入発表（9/1）の主写真（スタンドに座る高井、STVV のユニフォーム）。02＝サッカーダイジェストWeb 198844 の主写真（(C) STVV、カンファレンスリーグの試合中、800x533 と小さい）。
+#   使えなかったもの: Tribe の主写真＝アフロ／VoetbalFocus の主写真＝AI で作った画像（本人ではない顔）／スパーズジャパンの主写真3枚＝どれもイラスト（1枚は別の選手の絵）／
+#   Commons の Category:Kota Takai＝天皇杯の表彰式の集合写真と五輪の円陣で、高井を1人に特定できない／theWORLD・フットボールチャンネル・サッカーダイジェストの別記事＝Getty。
+#   → 本人の写真は2枚だけ。ショートの縦は 01_v だけ（02 は小さく、縦に切ると3倍以上に伸びるので、ショートに入らない節にだけ置いた）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [高井幸大, シント＝トロイデン, トッテナム, ボルシアMG]
+
+short_style: Y
+short_hook_quote: いつかあそこに戻って、プレーする。
+short_photos:
+  - assets/images/20261205_takai_stvv_unhappy/01_v.jpg
+short_question: 高井幸大は、いつかトッテナムのピッチに立てると思いますか。
+short_telops: []
+
+theme:
+  id: takai_stvv_unhappy
+  league: japan
+  league_name: ベルギー・プロリーグ
+  prefix: ""
+  title: 高井幸大、ベルギーでの数か月に付けた点数。それでも語った「いちばんの夢」
+  hook: ""
+  question: シント＝トロイデンで出番をつかみきれない高井幸大は、何を語ったのか
+  takeaway: 3試合続けて先発したあと、11月はベンチが続き、出たのはヘンク戦の後半だけ。期限付き移籍に買い取りの条件は無く、トッテナムとの契約は2030年まで残っている
+
+thumbnail:
+  layout: face
+  line1: 高井幸大 自己採点は
+  line2: 10点満点で5点
+  tags: [高井幸大]
+  photo: assets/images/20261205_takai_stvv_unhappy/01_w.jpg
+  short_photo: assets/images/20261205_takai_stvv_unhappy/01_v.jpg
+
+answer: 序盤の自分は10点満点で5点。それでも、いつかトッテナムに戻ってプレーするのが今もいちばんの夢
+watch: 冬の中断明けのシント＝トロイデンの試合で、先発に戻れるか
+
+sections:
+  - id: what
+    main: true
+    heading: 高井幸大は、ベルギーでの数か月をどう振り返ったのか
+    tier: 報道
+    telop: 高井幸大「最初の数か月は、10点満点で5点」
+    say:
+      - text: トッテナムからベルギーへ期限付きで移った高井幸大が、自分に点を付けました。
+      - voice: 高井幸大
+        text: 最初の数か月は、10点満点で5点しか付けられません。
+        emph: true
+        card: {type: stats, title: 高井幸大 シント＝トロイデンでの今季, items: [["5", 点, 序盤の自己採点（10点満点）], ["6", 試合, 公式戦の出場], ["424", 分, 出場時間]], focus: 0}
+      - voice: 高井幸大
+        text: デビュー戦で、オウンゴールをしてしまった。
+      - voice: 高井幸大
+        text: 理想的な入り方ではなかった。
+        cont: true
+      - voice: 高井幸大
+        text: そのあと監督が代わりました。
+        image: assets/images/20261205_takai_stvv_unhappy/02_w.jpg
+      - voice: 高井幸大
+        text: 新しい監督にも、もう一度、力を見せなければならなかった。
+        cont: true
+      - voice: 高井幸大
+        text: リーグに慣れるのに、少し時間が必要だったんだと思います。
+        cont: true
+      - text: 一方で、チームには日本人の選手が何人もいます。
+        card: none
+      - voice: 高井幸大
+        text: 同じ言葉を話す人がいるのは、いつも助けになる。
+      - voice: 高井幸大
+        text: 今の自分にとって、ここより良い場所はありません。
+        image: assets/images/20261205_takai_stvv_unhappy/02_w.jpg
+        cont: true
+      - text: それでも、目はトッテナムに向いています。
+        image: assets/backgrounds/cut_トッテナム.png
+      - voice: 高井幸大
+        text: トッテナムの試合は、全部見ています。
+        image: assets/images/20261205_takai_stvv_unhappy/01_w.jpg
+      - voice: 高井幸大
+        text: いつかあそこに戻って、プレーする。
+        emph: true
+      - voice: 高井幸大
+        text: それが今も、いちばんの夢です。
+        image: assets/images/20261205_takai_stvv_unhappy/02_w.jpg
+        cont: true
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362246/
+      - https://spurs.sc/2026/12/05/kota-takai-stvv-interview-spurs-dream-20261204/
+      - https://voetbalfocus.be/kota-takai-stvv-start-droom-tottenham/
+    quotes_from: [Het Belang van Limburg]
+  - id: season
+    heading: 高井幸大は、今季どれだけピッチに立っているのか
+    tier: 報道
+    telop: 3試合続けて先発のあと、11月はベンチが続く
+    say:
+      - text: 今季の出場は、公式戦6試合で424分。
+      - text: 10月の終わりから3試合続けて先発。しかし11月は、ベンチが続きました。
+        image: assets/images/20261205_takai_stvv_unhappy/02_w.jpg
+        card: {type: table, title: 高井幸大 10月末からのシント＝トロイデン, columns: [日付, 相手, 高井], rows: [[10月22日, ミッティラン, 先発], [10月25日, ブルッヘ, 先発], [11月1日, ルーヴェン, 先発], [11月8日, ズルテ・ワレヘム, 出番なし], [11月21日, シャルルロワ, 出番なし], [11月26日, ハイデュク・スプリト, 出番なし], [11月29日, ヘンク, 71分から]], highlight_row: 6}
+      - text: 11月29日のヘンク戦で、71分から久しぶりに出場しました。
+        card: {type: table, title: 高井幸大 10月末からのシント＝トロイデン, columns: [日付, 相手, 高井], rows: [[10月22日, ミッティラン, 先発], [10月25日, ブルッヘ, 先発], [11月1日, ルーヴェン, 先発], [11月8日, ズルテ・ワレヘム, 出番なし], [11月21日, シャルルロワ, 出番なし], [11月26日, ハイデュク・スプリト, 出番なし], [11月29日, ヘンク, 71分から]], highlight_row: 6}
+      - text: 昨季の後半は、ドイツのボルシアMGに期限付きで移っていました。
+        card: none
+      - voice: 高井幸大
+        text: 昨季は、8試合しかプレーできなかった。
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362246/
+      - https://spurs.sc/2026/12/05/kota-takai-stvv-interview-spurs-dream-20261204/
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/teams/936/schedule
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/936/schedule
+  - id: view
+    viewpoint: true
+    heading: 高井幸大とトッテナムの関係は、どこまで続くのか
+    tier: 報道
+    telop: 期限付きに買い取りの条件なし。契約は2030年まで
+    say:
+      - text: 見立てです。シント＝トロイデンへの期限付き移籍に、買い取りの条件は付いていません。
+        image: assets/images/20261205_takai_stvv_unhappy/01_w.jpg
+      - text: トッテナムとの契約は2030年まで。今季が終われば、一度トッテナムに戻ります。
+        emph: true
+      - text: 2025年の夏に加わってから、高井幸大のトッテナムの公式戦の出場は、まだ0です。
+      - text: シント＝トロイデンは12月10日、カンファレンスリーグでアヤックスを迎えます。
+      - text: 夢の続きは、ここからの出場時間にかかっています。
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362246/
+      - https://spurs.sc/2026/12/05/kota-takai-stvv-interview-spurs-dream-20261204/
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/936/schedule?fixture=true

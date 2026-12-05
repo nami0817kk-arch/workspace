@@ -1,0 +1,107 @@
+# 取材メモ（2026年12月4日）エンドリッキが今冬のミラン行きを希望と報道。ミランはレアルの買い戻し条項つきでも獲る用意（ニュースのショート。見せ方 X＝冒頭に強い一言。確度は報道どまり）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: サッカーキング 2026-12-04「エンドリッキは今冬のミラン行き希望？…ロッソネリは不利な条件でも実現に全力へ」（全文）。
+#   移籍に詳しいロマーノ記者（12/3）の言葉として:「エンドリッキは、もし1月の移籍市場でレアル・マドリードが自身の放出を認める場合、移籍先としてミランを希望している」
+#   「ミランは買い戻し条項付きの完全移籍という形であっても、この移籍を実現させる準備がある」（金額の言及なし）。
+#   地の文: 今季は2度の負傷もあり、公式戦の出場は160分（8試合）。監督との関係は良好で、監督は残留を望む。カカが仲介役（報道）。
+#   写真は Getty（キャプションに Getty Images）→ 使わない。
+# イタリアの元記事: Sportmediaset 2026-12-03「Endrick, chiesta la cessione a Mourinho per andare al Milan…」（全文。ガゼッタ・デッロ・スポルトの記事として紹介）
+#   ・エンドリッキはモウリーニョ監督に、1月にレアルを出てミランへ行きたいと伝えた。
+#   ・ミランの提示は約6000万ユーロ＋ボーナス、レアルの買い戻し条項（2027年夏かその翌年の夏に使える）、本人の年俸は約500万ユーロ（すべて報道）。
+#   ・レアルの公式戦19試合のうち出られる状態だったのは13試合、出場は8試合・160分、先発は1度だけ（10/18 ホームのセビージャ戦 4-1）。
+#   ・ブラジル代表では9〜11月の親善試合5試合すべてに出場（先発2）、計248分。
+#   ・ミラン側: 会長カルディナーレが前から評価。
+# 食い違い:
+#   ・額: 11/26 の回は「およそ7000万ユーロ」（スペインのカデナ・セール 11/23）。今回のガゼッタは「約6000万＋ボーナス」。→ 額は台本で言わない（取材の段階で揺れているため。題は希望と条件）。
+#   ・「希望」の言い方: サッカーキング（ロマーノ）は「レアルが放出を認めるなら、行き先はミラン」。ガゼッタは「放出を監督に願い出た」。→ 台本はロマーノの条件つきの言い方を主にし、ガゼッタは「イタリアでは〜とも報じられています」と1行。
+#   ・クラブ（ミラン・レアル）の発表は無い。確度は報道。
+# 自分で数えたもの: 160÷8＝1試合あたり20分。代表の248分 − レアルの160分 ＝ 88分（代表の5試合のほうが、レアルの8試合より88分長い）。
+# 前の本との重なり: scripts/20261126_endrick_milan_70m（7000万のオファー・本人の「レアルで一生を」・監督の「レアルには彼が必要」・内転筋の負傷）／20261111_endrick_january_words／20261113_endrick_japan_wary。
+#   → 今回の初出: 本人がミランを望んでいるという報道・買い戻し条項つきの完全移籍・160分と代表の248分の比べ。前回の本人と監督の言葉・7000万は繰り返さない。
+# 本人の言葉: 今回の件について新しい言葉は無い（11/17 の言葉は前回使った）。X。
+# 写真（目で見た）: 02＝Sportmediaset の主写真（675px でショートに2.8倍の引き伸ばしになるので使わない）／05＝レアル公式「Parte médico de Endrick」（11/23）の主写真の原寸（1920x1080。11/26 の回と同じ1枚）／03＝レアル公式のセビージャ戦（10/18、今季ただ1度の先発）のギャラリー 028_HE13507（背番号9のエンドリッキ）／
+#   _c/01＝Commons「Endrick-Palmeiras-Liverpool-abr24.jpg」CC BY-SA 4.0 NullReason（2024年パルメイラス時代。11/26 の回と同じ1枚なので本文の1行だけ）。
+#   外した: サッカーキングの主写真（Getty）、セビージャ戦ギャラリーの 036_AV27300（背番号10＝エムバペだった）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [エンドリッキ, レアル・マドリード, ミラン, モウリーニョ監督, ブラジル代表]
+
+short_style: X
+short_hook_word: 行き先はミラン
+short_photos:
+  - assets/images/20261204_endrick_milan_wish/03_v.jpg
+  - assets/images/20261204_endrick_milan_wish/05_v.jpg
+  - assets/images/20261204_endrick_milan_wish/_c/01_v.jpg
+short_question: エンドリッキは、この冬にミランへ移ると思いますか。
+short_telops: []
+
+theme:
+  id: endrick_milan_wish
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: エンドリッキが望む冬の行き先。ミランがのむという、レアル有利の条件
+  hook: ""
+  question: エンドリッキはなぜミランを望み、ミランはどんな条件をのもうとしているのか
+  takeaway: レアルでの今季の出場は8試合160分で、ブラジル代表の5試合248分より88分短い。出番を求める20歳に、ミランはレアルが買い戻せる条項つきの完全移籍でも獲る構えと報じられた。クラブの発表は無い
+
+thumbnail:
+  layout: face
+  line1: エンドリッキ
+  line2: 冬の行き先はミランか
+  tags: [エンドリッキ, ミラン]
+  photo: assets/images/20261204_endrick_milan_wish/03_w.jpg
+  short_photo: assets/images/20261204_endrick_milan_wish/03_v.jpg
+
+answer: レアルが認めるなら行き先はミラン、と報じられた。ミランは買い戻し条項つきの完全移籍でも獲る用意。理由は出場時間
+watch: 1月の移籍市場（クラブの発表は無い）
+
+sections:
+  - id: what
+    main: true
+    heading: エンドリッキがミランを望む理由
+    tier: 報道
+    telop: エンドリッキ、冬の行き先はミランを希望と報道
+    say:
+      - text: エンドリッキが、この冬のミラン行きを望んでいると報じられました。
+      - text: レアルが、1月の放出を認めればの話です。
+      - text: イタリアでは、本人が監督に放出を願い出たとも伝えられています。
+        image: assets/images/20261204_endrick_milan_wish/_c/01_w.jpg
+      - text: 理由は出場時間です。今季のレアルでは8試合で160分。1試合あたり20分です。
+        image: assets/images/20261204_endrick_milan_wish/03_w.jpg
+      - text: 先発は、10月のセビージャ戦の1度だけでした。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ita/20261204/2234309.html
+      - https://www.sportmediaset.mediaset.it/mercato/milan/endrick-calciomercato-milan-real-madrid-mourinho-gennaio_119690699-202602k.shtml
+  - id: milan
+    heading: ミランがのむという条件
+    tier: 報道
+    telop: レアルの買い戻し条項つきでも獲る構え
+    say:
+      - text: ミランの側も、エンドリッキのためなら条件にはこだわらない構えです。
+        image: assets/images/20261204_endrick_milan_wish/05_w.jpg
+      - text: レアルがあとで買い戻せる条項つきの完全移籍でも、用意がある、という報道です。
+        emph: true
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ita/20261204/2234309.html
+      - https://www.sportmediaset.mediaset.it/mercato/milan/endrick-calciomercato-milan-real-madrid-mourinho-gennaio_119690699-202602k.shtml
+  - id: view
+    viewpoint: true
+    heading: レアルと代表で、エンドリッキの出場時間はどれだけ違うか
+    tier: 背景
+    telop: レアル8試合160分、代表5試合248分
+    say:
+      - text: 見立てです。エンドリッキはブラジル代表では、9月からの5試合すべてに出て248分。
+        card: {type: table, title: エンドリッキ 今季の出場時間, columns: [チーム, 試合, 出場], rows: [[レアル・マドリード, "8", 160分], [ブラジル代表, "5", 248分]], highlight_row: 1}
+      - text: 代表の5試合のほうが、レアルの8試合より88分も長いのです。
+      - text: 動くとすれば1月の移籍市場。クラブの発表は、まだありません。
+        card: none
+    official: false
+    sources:
+      - https://www.sportmediaset.mediaset.it/mercato/milan/endrick-calciomercato-milan-real-madrid-mourinho-gennaio_119690699-202602k.shtml
+      - https://www.soccer-king.jp/news/world/ita/20261204/2234309.html

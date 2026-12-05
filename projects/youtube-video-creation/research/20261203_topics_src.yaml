@@ -1,0 +1,95 @@
+title: 12月3日のショート題材
+lead: 海外フィード約420件と日本語の海外組ニュースから10件をClaudeが選びました（日本人6件・海外4件）。取材で前提が崩れたら次点に差し替えます。
+note: 木曜（3日）の朝7時に集めました。水曜夜のプレミア（マンC対リーズ・リヴァプール対サンダーランド・チェルシー対パレス・ニューカッスル対マンU）、ラ・リーガ（ソシエダ対レアル・バルサ対アトレティコ）、ポカール（フライブルク・キール）までが出そろった時点です。この日は予約済みのシリーズ枠が無いので、日本人の題は9〜17時、海外の題は18時以降に置きます。外した：11/30〜12/2 に作成済みの話の繰り返し（坂元達裕の評価・上田綺世・板倉滉・冨安健洋・ネイマールの退団理由・鈴木彩艶）、鎌田大地とパレスの7連敗（起訴の件があるため）、小川航基の代表落選の本音と中村敬斗のパラグアイ戦欠場・久保建英の移籍報道（10〜11月の古い記事）、U-17W杯（育成年代）、ACLE と Jリーグ（対象外）、C・ロナウドの息子（サウジ）、ジョルジーニョのドーピング（ブラジル）。同じ試合から出た題は1件に絞った（マンC戦はハーランド、リヴァプール戦は遠藤航、ソシエダ戦は久保建英）。
+items:
+- num: 1
+  slot: 日本人（代表・ゴール）
+  head: 鈴木唯人が約50mの独走ドリブルから先制ゴール。公式戦4試合ぶりの今季6点目
+  why: 条件：代表。本人の言葉が取れればY、無ければX。
+  src: フットボールチャンネル（12/3）・ESPN 試合データ
+  url: https://www.footballchannel.jp/2026/12/03/post1060469/
+  fmt: news
+- num: 2
+  slot: 日本人（代表）
+  head: 関根大輝がフル出場、2部キールがケルンを破って2年連続のポカール8強
+  why: 条件：代表（関根）・記録（2年連続の1部喰い）。本人の言葉が取れればY、無ければX。
+  src: サッカーキング（12/2）・ESPN 試合データ
+  url: https://www.soccer-king.jp/news/world/ger/20261202/2233799.html
+  fmt: news
+- num: 3
+  slot: 日本人（代表・本人の言葉）
+  head: 佐野航大がPSVでチームメートとの距離を縮めた方法、日本代表にも言及
+  why: 条件：代表・本人の言葉→Y。
+  src: フットボール・トライブ（12/2）
+  url: https://football-tribe.com/japan/2026/12/02/362135/
+  fmt: news
+- num: 4
+  slot: 日本人（代表）
+  head: 遠藤航は公式戦4試合続けてメンバー外。リヴァプールはバルコラの後半AT弾で勝利
+  why: 条件：代表の主将・大物の名前。12/1 の去就の回の続報で、新しい事実（4試合メンバー外）。監督の言葉があればX。
+  src: ゲキサカ（12/3）・ESPN 試合データ
+  url: https://web.gekisaka.jp/news/world/detail/?464473-464473-fl
+  fmt: news
+- num: 5
+  slot: 日本人（代表）
+  head: 久保建英、レアル戦は出番なし。ソシエダは0-4で公式戦4連敗
+  why: 条件：大物の名前（久保）。監督の説明があればX。12/1 の酷評の回とは別の試合。
+  src: ゲキサカ（12/3）・ESPN 試合データ
+  url: https://web.gekisaka.jp/news/world/detail/?464467-464467-fl
+  fmt: news
+- num: 6
+  slot: 日本人（代表・記録）
+  head: 114試合で173人を招集。森保ジャパンの8年半を数字で振り返る
+  why: 条件：日本代表・W杯。数字が強い→X。11/30 の森保監督の次の仕事の回とは別の話。
+  src: ゲキサカ（12/2）
+  url: https://web.gekisaka.jp/news/japan/detail/?464428-464428-fl
+  fmt: news
+- num: 7
+  slot: 海外（ラ・リーガ）
+  head: ヤマルがアトレティコ戦でゴール。バルサが首位攻防を制す
+  why: 条件：大物の名前（ヤマル）。本人の言葉があればY、無ければX。12/2 の最優秀選手の回とは別の話（試合）。
+  src: kicker・ESPN 試合データ（12/2）
+  url: https://www.kicker.de/barcelona-atl-madrid-tor-zum-2-0-durch-lamine-yamal-in-der-50-minute
+  fmt: news
+- num: 8
+  slot: 海外（プレミア・記録）
+  head: ハーランドがマンCの通算178点目、クラブ歴代単独2位に。チームは6試合ぶり白星
+  why: 条件：大物の名前・記録。本人の言葉があればY、無ければX。
+  src: フットボールチャンネル（12/3）・ESPN 試合データ
+  url: https://www.footballchannel.jp/2026/12/03/post1060473/
+  fmt: news
+- num: 9
+  slot: 海外（リーグ・アン・本人の言葉）
+  head: ハキミが再びアフリカ年間最優秀選手に。W杯イヤーの受賞
+  why: 条件：大物の名前・W杯。受賞の言葉があればY。
+  src: Foot Mercato（12/2）
+  url: https://www.footmercato.net/a8159204407217008637-caf-awards-2026-achraf-hakimi-remporte-en
+  fmt: news
+- num: 10
+  slot: 海外（プレミア）
+  head: マンUがニューカッスルに敗戦、降格圏から抜けられず。FD退任の翌日
+  why: 条件：大物クラブ。監督の言葉があればX。12/2 は次点にとどめた話の続き（新しい事実＝試合）。
+  src: Sky Sports・ESPN 試合データ（12/2）
+  url: https://www.skysports.com/football/news/11661/13619080/man-utd-director-of-football-search
+  fmt: news
+- num: 11
+  slot: 次点（ラ・リーガ）
+  head: ギュレルが1ゴール2アシスト、モウリーニョ「もうギュレルを代えない」
+  why: 久保の題と同じ試合なので次点。
+  src: MARCA（12/2）
+  url: https://www.marca.com/futbol/real-madrid/2026/12/02/gueler-exhibe-magistral-zurda-dos-pase
+  fmt: news
+- num: 12
+  slot: 次点（プレミア）
+  head: リーズ田中碧は好守備連発も前半で交代
+  why: ハーランドの題と同じ試合なので次点。
+  src: ゲキサカ（12/3）
+  url: https://web.gekisaka.jp/news/world/detail/?464470-464470-fl
+  fmt: news
+- num: 13
+  slot: 次点（ブンデス）
+  head: フランクフルトがドルトムントをポカールから落とす。エブヌタリブがハットトリック
+  why: 日本人の出場を確かめてから。
+  src: kicker（12/2）
+  url: https://www.kicker.de/dreierpack-ebnoutalib-frankfurt-kegelt-bvb-aus-dem-pokal-spaeter-elf
+  fmt: news

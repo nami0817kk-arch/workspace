@@ -1,0 +1,151 @@
+# 取材メモ（2026年12月1日）PSGの20歳MFザイール・エメリがクラブ公式戦200試合。クラブ最年少（それまではラビオの23歳）。本人は「いつかマルキーニョスを超えたい」（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-01。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社の一覧だけ）。
+# 手がかり: サッカーキング 2233131（11/29、全文）: 20歳の若さでクラブ通算200試合出場。リーグ・アン第12節（現地28日）ロリアン戦に先発し、PSGでの公式戦通算200試合。
+#   20歳265日での記録で、これまでラビオ（現ミラン）の23歳3日のクラブ最年少到達記録を大幅に塗り替えた。2006年3月8日生まれ、2014年にPSGの下部組織、2022年8月6日に16歳151日でトップデビュー。
+#   キングの記事の本人の言葉（「200試合も出場できるなんて…パリは私の心のクラブだ」）は元の媒体が書かれておらず、元の仏語の原文も見つけられなかったので使わない。
+# PSG公式「200e match avec Paris pour Warren Zaïre-Emery !」（仏語・英語版とも全文）: 11月28日（土）パルク・デ・プランス、ロリアンに2-0の試合で公式戦200試合目。
+#   リーグ・アン125試合（8得点9アシスト）、チャンピオンズリーグ47試合、フランス杯14、クラブW杯7、スーペル・コップ（トロフェ・デ・シャンピオン）4、UEFAスーパーカップ2。
+#   2014年夏に8歳で入団。リーグ・アン優勝 2023〜2026（4回）、チャンピオンズリーグとUEFAスーパーカップ 2025・2026 など。
+# ESPN の試合データ（site.api.espn.com fra.1 summary event=401876387、2026-11-28 19:45 UTC）: PSG 2-0 ロリアン。32分 マユル（左足、エリア右から左上）／67分 デンベレ（左足、エリア外から左下）／85分 ロリアンのPK失敗。
+#   ザイール・エメリ: 先発・交代なし（フル出場）、シュート3・枠内2・得点0。チーム: PSG シュート26（枠内12）・保持65.4%／ロリアン シュート6（枠内1）。
+# ESPN の順位表（12/1 取得）: PSG 1位 勝ち点29（9勝2分1敗）、2位パリFC 勝ち点23 → 差6。
+# Les Titis du PSG（PSGの下部組織を追う仏語サイト）:
+#   ・「Tous les chiffres clés après PSG-Lorient (2-0)」（全文）: PSGはリーグ・アン9連勝。ザイール・エメリは公式戦200試合目、うちリーグ・アン125試合目。
+#     「20歳8か月で、リーグ・アンのクラブで公式戦200試合に届いた史上最年少。それまではオセールのバジル・ボリ（21歳4か月）」。
+#     「20歳265日での125試合は、この80年で3番目の若さ」。
+#   ・「Warren Zaïre-Emery va boucler 200 matchs」（試合前、全文）: 出場すれば PSG 史上最年少の200試合で、アドリアン・ラビオを抜く。
+#   ・「« J'espère un jour dépasser Marquinhos » : Zaïre-Emery après son 200e match au PSG」（11/28 22:55 UTC、全文）: PSGの最多出場はマルキーニョスの533試合。
+#     試合後のミックスゾーンで本人: « Je pense que ça va vite. On ne voit pas le temps passer quand on prend du plaisir, gagne des trophées »
+#       → 台本の訳「早いと思います。」「楽しんで、タイトルを取っていると、時間がたつのが分かりません。」
+#     « Atteindre 200 matchs dans cette équipe c'est un plaisir. J'espère continuer encore et un jour dépasser Marquinhos »
+#       → 台本の訳「このチームで200試合に届いたのは、うれしいです。」「これからも続けて、いつかマルキーニョスを超えたいです。」
+#     Ligue 1+ のマイクに: 「まだ伸びしろは大きく、直すことはたくさんある。毎日、最高の自分になるために練習する用意がある」（« qu'il y a encore une grande marge de progression et j'ai encore beaucoup de choses à améliorer. Je suis prêt à travailler chaque jour pour être le meilleur possible »）
+#       → 台本の訳「まだ伸びしろは大きいです。」「毎日、いちばんいい自分になるために練習します。」
+#   ・「Dembélé, Godts, Mayulu, fin du match, Zaïre-Emery... Luis Enrique au micro !」（全文）: ルイス・エンリケ監督
+#     « Un joueur très important, même s'il aimerait jouer tous les matchs. C'est un joueur vital. Ce n'est pas normal d'arriver à 200 matchs à cet âge. Félicitations à lui. »
+#       → 台本の訳「この年で200試合に届くのは、普通ではありません。」（言葉はこの1文だけ使う）
+#   （PSG公式にルイス・エンリケの会見の動画ページはあるが、文字の全文は無い。言葉は Les Titis の書き起こしで使う）
+# 自分で数えたもの: 2006年3月8日から2026年11月28日まで＝20歳265日（キング・Les Titis と一致）。マルキーニョスの533試合まで、あと333試合。
+#   デビュー（2022-08-06）から200試合目（2026-11-28）まで約4.31年＝1年に約46試合。333÷46≒7.2年 → 27歳ごろ（見立て。けが・移籍は入れていない）。
+#   ラビオ 23歳3日 → ザイール・エメリ 20歳265日 の差は約2年3か月（キングの記事の数字から計算。ラビオの到達日は記事に無いので「約2年早い」とだけ言う）。
+# 食い違い（気をつけた点）:
+#   ・「最年少」の範囲: キングは「クラブ最年少到達記録」（PSGの中）。Les Titis の数字の記事は「リーグ・アンのクラブで公式戦200試合の史上最年少、それまではバジル・ボリ（21歳4か月）」。
+#     → 台本では PSG の中の記録（ラビオ）を主にし、リーグ・アンのクラブ全体の話はボリの名前と年齢だけで1行。「フランス史上」とは言わない。
+#   ・本人の言葉: キングの日本語の引用と、Les Titis の仏語の書き起こしは別の場面の言葉。→ 原文が読める Les Titis のほうだけ使う。
+# 【言わないこと】キングの引用（元が読めない）／「フランス史上最年少」／ラビオの到達日・ボリの到達日。
+# 本人の言葉: あり。→ Y（「いつか、マルキーニョスを超えたいです。」）
+# 写真（目で見た）: どれも PSG 公式サイト（media.psg.fr）の写真を f_jpg で取り込み。代理店の表記なし。いつの試合かは不明（この試合の写真とは言わない）。
+#   01＝200試合目の記事の主写真（パルクでボールを持つ背番号33、3454x2303）／Golden Boy 最終候補の記事の主写真は 1365x768 と小さくショートで2.5倍に伸びるので外した／
+#   03＝マルセイユ戦後の医療情報の記事の主写真（ヴェロドロームで蹴る背番号33。右の白いユニフォームは相手選手なので縦は --center 0.22 で切った）／04＝01 から顔の周りを縦・横に切ったもの。_w_v は縦版の写し（ショートで横の写真の代わりに敷く）。
+#   サッカーキングの主写真は「[写真]=Getty Images」、Les Titis の主写真は文字入りの合成画像なので使わない。Commons（File:Zaire asse psg 2425.png）は 534x829 と小さく外した。
+# 反応: 0件（作らない）。
+slot: other_1
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [ザイール・エメリ, パリ・サンジェルマン, ラビオ, マルキーニョス, ルイス・エンリケ監督, ロリアン]
+
+short_style: Y
+short_hook_quote: これからも続けて、いつかマルキーニョスを超えたいです。
+short_photos:
+  - assets/images/20261201_zaire_emery_psg_200/04_v.jpg
+  - assets/images/20261201_zaire_emery_psg_200/03_v.jpg
+  - assets/images/20261201_zaire_emery_psg_200/01_v.jpg
+short_question: ザイール・エメリは、マルキーニョスの533試合を超えられると思いますか。
+short_telops: []
+
+theme:
+  id: zaire_emery_psg_200
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: ザイール・エメリ、20歳でPSG200試合。本人が次に口にした名前
+  hook: ""
+  question: 20歳のザイール・エメリは、200試合目に何を語ったのか
+  takeaway: 20歳265日での200試合は、ラビオの23歳3日を2年以上早めたPSGの最年少記録。本人が次に名前を挙げたのは、クラブ最多533試合のマルキーニョスで、その差はあと333試合
+thumbnail:
+  layout: face
+  line1: ザイール・エメリ 20歳
+  line2: PSG公式戦200試合
+  tags: [ザイール・エメリ, パリ・サンジェルマン]
+  photo: assets/images/20261201_zaire_emery_psg_200/04_w.jpg
+  short_photo: assets/images/20261201_zaire_emery_psg_200/04_v.jpg
+
+answer: 「いつかマルキーニョスを超えたい」。クラブ最多は533試合で、あと333試合
+watch: 次の試合と、マルキーニョスの533試合
+sections:
+  - id: what
+    main: true
+    heading: 20歳のザイール・エメリは、200試合目に何を語ったのか
+    tier: 報道
+    telop: PSG 2-0 ロリアン。ザイール・エメリがPSGの公式戦200試合目
+    say:
+      - text: パリ・サンジェルマンで公式戦200試合目の、20歳ザイール・エメリ。
+      - text: 試合後、こう話しました。
+      - voice: ザイール・エメリ
+        text: このチームで200試合に届いたのは、うれしいです。
+      - voice: ザイール・エメリ
+        text: これからも続けて、いつかマルキーニョスを超えたいです。
+        emph: true
+      - text: クラブで最も多く出ているのは、マルキーニョスの533試合です。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+        card: {type: stats, title: PSGの公式戦, items: [[200, 試合, ザイール・エメリ（20歳）], [533, 試合, マルキーニョス（クラブ最多）]], focus: 1}
+      - text: 20歳265日での到達は、クラブの最年少記録です。
+        image: assets/images/20261201_zaire_emery_psg_200/01_w.jpg
+        card: {type: table, title: PSGで公式戦200試合に届いた年齢, columns: [選手, 年齢], rows: [[ザイール・エメリ, 20歳265日], [ラビオ（これまでの最年少）, 23歳3日]], highlight_row: 0}
+      - text: それまでのラビオの23歳3日を、2年以上早めました。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+        emph: true
+      - text: 監督のルイス・エンリケも、こう話しました。
+        image: assets/images/20261201_zaire_emery_psg_200/04_w.jpg
+        card: none
+      - voice: ルイス・エンリケ監督
+        text: この年で200試合に届くのは、普通ではありません。
+    official: false
+    sources:
+      - https://www.psg.fr/content/200e-match-officiel-pour-warren-zaire-emery-avec-le-paris-saint-germain-fc-lorient-ligue-1-2026-2027
+      - https://www.soccer-king.jp/news/world/fra/20261129/2233131.html
+      - "https://www.lestitisdupsg.fr/a-la-une/%f0%9f%8e%99%ef%b8%8f12j-l1-jespere-un-jour-depasser-marquinhos-zaire-emery-apres-son-200e-match-au-psg-ligue-1/"
+      - "https://www.lestitisdupsg.fr/a-la-une/%f0%9f%8e%99%ef%b8%8f12j-l1-dembele-godts-mayulu-fin-du-match-zaire-emery-luis-enrique-au-micro/"
+  - id: road
+    heading: 200試合は、どんな歩みで積み上がったのか
+    tier: 報道
+    telop: 8歳で入団、16歳でデビュー。リーグ・アン125試合・チャンピオンズリーグ47試合
+    say:
+      - text: ザイール・エメリは8歳で下部組織に入り、16歳でトップチームへ。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+        card: {type: timeline, title: ザイール・エメリの歩み, rows: [[2014年, 8歳でPSGの下部組織へ], [2022年, 16歳でトップチームにデビュー], [2026年, 20歳で公式戦200試合]], focus: 2022年}
+      - text: 公式戦の内訳は、リーグ・アンが125試合、チャンピオンズリーグが47試合です。
+        image: assets/images/20261201_zaire_emery_psg_200/01_w.jpg
+        card: {type: stats, title: 公式戦200試合の内訳, items: [[125, 試合, リーグ・アン], [47, 試合, チャンピオンズリーグ], [14, 試合, フランス杯]], focus: 0}
+      - text: リーグ・アンのクラブで200試合に届いた、いちばん若い選手にもなりました。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+        card: none
+      - text: これまでは、オセールにいたバジル・ボリの21歳4か月でした。
+        image: assets/images/20261201_zaire_emery_psg_200/01_w.jpg
+    official: false
+    sources:
+      - https://www.psg.fr/content/200e-match-officiel-pour-warren-zaire-emery-avec-le-paris-saint-germain-fc-lorient-ligue-1-2026-2027
+      - https://www.soccer-king.jp/news/world/fra/20261129/2233131.html
+      - "https://www.lestitisdupsg.fr/a-la-une/%f0%9f%93%8812j-l1-tous-les-chiffres-cles-apres-psg-lorient-2-0/"
+  - id: view
+    viewpoint: true
+    heading: マルキーニョスの533試合までは、あとどれだけあるのか
+    tier: 報道
+    telop: クラブ最多まで、あと333試合
+    say:
+      - text: 見立てです。ザイール・エメリがクラブ最多に並ぶには、あと333試合。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+        card: {type: calc, title: マルキーニョスまで, terms: [[533, クラブ最多], [200, ザイール・エメリ], [333, 残り]], ops: [−, ＝]}
+      - text: デビューからの4年あまりは、1年に約46試合のペースでした。
+      - text: 同じペースなら、あと7年ほど。届くのは27歳ごろの計算です。
+        image: assets/images/20261201_zaire_emery_psg_200/01_w.jpg
+      - text: 本人も、まだ伸びしろは大きく、毎日練習すると話しました。
+        card: none
+      - text: この日もフル出場でシュート3本。チームはリーグ・アン9連勝で首位です。
+        image: assets/images/20261201_zaire_emery_psg_200/03_w.jpg
+    official: false
+    sources:
+      - "https://www.lestitisdupsg.fr/a-la-une/%f0%9f%8e%99%ef%b8%8f12j-l1-jespere-un-jour-depasser-marquinhos-zaire-emery-apres-son-200e-match-au-psg-ligue-1/"
+      - "https://www.lestitisdupsg.fr/a-la-une/%f0%9f%93%8812j-l1-tous-les-chiffres-cles-apres-psg-lorient-2-0/"
+      - https://www.espn.com/soccer/match/_/gameId/401876387

@@ -1,0 +1,131 @@
+# 取材メモ（2026年12月5日）三笘薫の復帰、新しい時期は示されず。ヒュルツェラー監督「リハビリで小さな問題があった」。地元では年内は難しいとの見方（ニュースのショート。見せ方 X＝三笘本人の言葉は見つからなかった）
+# 取材: 2026-12-05。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS と Yahoo!ニュースの検索結果の見出しだけ）。
+# 題材の元: Football Tribe 362242「三笘薫、年内の復帰絶望的…ブライトン監督「2度後退」「スピードに頼るので…」」（12/5 7:52 JST、全文）。
+#   ・WeAreBrighton（12/4）が「少なくとも2027年までは、ブライトンのユニフォーム姿の三笘を見ることはない」と伝えた、と書く。
+#   ・ヒュルツェラー監督（フォレスト戦の前日会見）「リハビリで2回ほど後退があった」「リハビリに小さな問題はいくつかあるが、心配するようなものではない…」
+#   ・「今回の指揮官の発言では新たな復帰時期は示されておらず、全体トレーニングに戻る時期も未定のまま」。
+# 同じ会見を訳した別の記事（全文を読んだ）:
+#   ・FOOTBALL ZONE 688918（12/5 10:22 JST）: 出どころは地元「Sussex World」。監督「順調だよ。もちろんリハビリの中でいくつか小さな問題はあるが、我々が懸念するようなものではない。
+#     リハビリ過程では起こり得ると分かっていることだし、メディカルチームが彼に対して素晴らしい仕事をしてくれている」。地の文「復帰の時期はわずかに後ろ倒しとなった」（Sussex World の見立て）。
+#   ・GOAL（Yahoo!ニュース 21abe92e…、12/5 0:17）: 監督「順調だよ。リハビリの過程で小さな問題は生じているが、懸念するようなことではない。リハビリにはつきものだからね。メディカルチームが素晴らしい仕事をしてくれているよ」
+#     「これほど大きなケガをした後、自分の体に対する信頼を完全に取り戻すのは簡単じゃない。カオルに関して、我々が今取り組んでいる主な課題はまさにその点だ」
+#     「彼は非常に足が速く、フィジカルも強く、スピードを武器にするタイプの選手。だからこそ、自分の体に対する完全な信頼が必要なんだ。ある瞬間、パチリと噛み合うはず。そうなれば、彼はすぐに本来のスピードを取り戻してピッチに戻ってくるだろう」
+# 英語の原文には届かなかった: Sussex World（sussexexpress.co.uk）は requests・WebFetch とも 403。WeAreBrighton の記事はサイトの一覧・サイトマップから引けず URL が取れなかった。
+#   The Argus のフォレスト戦前日会見の速報（matchdaylive 26788198）は本文が JS で出ず読めなかった。ブライトン公式サイトも JS で一覧が出なかった。
+#   → 11/23 の回と同じ扱いで、監督の言葉は代弁（voice）にせず、地の文で「〜と話しました」と言う。確度は 報道。
+# 気をつけた食い違い:
+#   ・「2回後退」（Tribe）: GOAL・ZONE の訳はどちらも「（いくつか）小さな問題」で、「2回」という数は無い。英語の "a couple of" を「2回」と訳した可能性があり、回数は言わない。
+#     → 題も台本も「リハビリで小さな問題があった」。「2回」「後退」は使わない。
+#   ・「年内の復帰は絶望的」（Tribe の見出し）は監督の言葉ではなく、地元のブライトン専門サイトの見方。→ 「地元では、年内の復帰は難しいとの見方も出ています」と報道の形で、見立てとして言う。「絶望的」とは言わない。
+#   ・Tribe はブルーム会長の発言を「11月20日」と書くが、元の The Argus は 11/19（11/24 の回の取材メモで確かめた）。→ 前置きでは日付を言わない。
+#   ・11/27 の会見の「次の2週間でチーム全体のトレーニングに戻れると思う」は Tribe の訳だけで原文を見ていない → 使わない。
+# ESPN（site.api.espn.com、eng.1 teams/331/schedule?fixture=true と uefa.europa.conf）: 12/5 17:30 UTC フォレスト（敵地）／12/10 モナコ（ホーム、カンファレンスリーグ）／12/13 エヴァートン（ホーム）／
+#   12/17 パナシナイコス（敵地、カンファレンスリーグ）／12/20 イプスウィッチ（ホーム）／12/26 フラム（敵地）／12/29 トッテナム（敵地）／1/2 マンチェスター・ユナイテッド（ホーム）。
+# 自分で数えたもの: フォレスト戦のあと、年内に残る公式戦は6試合（リーグ4・カンファレンスリーグ2）。フォレスト戦を入れると7試合。
+# 前の本との重なり: 11/23 mitoma_return_two_weeks（監督の「あと1、2週間」・ハル戦）／11/24 mitoma_december（会長の「2、3週間」・12月の試合の幅）。
+#   → 前置きは会長の「2、3週間」を1行だけ。今回の初出: 新しい時期が示されなかったこと・「小さな問題」・「体への信頼」・年内は難しいとの見方・年内に残る6試合。11/24 の「12月の幅の3試合」は繰り返さない。
+# 【言わないこと】「年内は無理」と言い切ること（監督は時期を言っていない）／「2回後退」／契約年・移籍の話／W杯の欠場の話（何度も出している）。
+# 本人の言葉: 三笘本人の言葉は無い（Tribe・ZONE・GOAL・Sussex World の見出しにも無し。本人のインスタグラムの記事も見つからなかった）→ X。
+# 写真: 11/24 の置き場（assets/images/20261124_mitoma_december）から三笘の4枚を写した。01・03＝2026-01-24 フラム戦（CC0、Timmy96）、02＝同日のスタジアム到着（CC0）、05＝2022年のブライトン戦（CC BY 2.0、jamesboyes）。
+#   写したときに混ざっていたブルーム会長の写真（04）は外した。記事の主写真は Tribe・ZONE ともアフロ（AFLO）、GOAL はゲッティ系なので使わない。_pool は目で見た: 4枚とも三笘本人、透かし無し。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [三笘薫, ブライトン, ヒュルツェラー監督, ブルーム会長, ノッティンガム・フォレスト]
+
+short_style: X
+short_hook_word: 三笘、復帰は未定
+short_photos:
+  - assets/images/20261205_mitoma_no_return_2026/03_v.jpg
+  - assets/images/20261205_mitoma_no_return_2026/05_v.jpg
+  - assets/images/20261205_mitoma_no_return_2026/02_v.jpg
+  - assets/images/20261205_mitoma_no_return_2026/01_v.jpg
+short_question: 三笘薫は、年内にピッチへ戻ってこられると思いますか。
+short_telops: []
+
+theme:
+  id: mitoma_no_return_2026
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 三笘薫の復帰、監督が示さなかった次の時期。「リハビリで小さな問題があった」
+  hook: ""
+  question: ヒュルツェラー監督は、三笘薫の復帰についてどう話したのか
+  takeaway: 会長が「あと2、3週間」と話してから2週間あまり。監督は新しい時期を示さなかった。年内に残るブライトンの公式戦は、フォレスト戦のあと6試合
+
+thumbnail:
+  layout: face
+  line1: 三笘薫 復帰の時期は
+  line2: 監督も示さず
+  tags: [三笘薫, ブライトン]
+  photo: assets/images/20261205_mitoma_no_return_2026/03_w.jpg
+  short_photo: assets/images/20261205_mitoma_no_return_2026/03_v.jpg
+
+answer: リハビリで小さな問題はあったが心配はない。課題は体への信頼。新しい時期は示さなかった
+watch: 年内に残る6試合（12月10日のモナコ戦から29日のトッテナム戦まで）
+
+sections:
+  - id: what
+    main: true
+    heading: フォレスト戦の前日、監督は三笘薫について何を話したのか
+    tier: 報道
+    telop: 三笘薫の復帰、新しい時期は示されず
+    say:
+      - text: 今季まだ出場の無い三笘薫。会長は11月、「あと2、3週間」と話していました。
+        short_only: true
+      - text: しかし、フォレスト戦の前日の会見で、監督は新しい復帰の時期を示しませんでした。
+        image: assets/images/20261205_mitoma_no_return_2026/02_w.jpg
+        emph: true
+      - text: ヒュルツェラー監督は、リハビリの途中で小さな問題がいくつかあったと明かしました。
+        image: assets/images/20261205_mitoma_no_return_2026/01_w.jpg
+      - text: ただ、心配するようなものではない、リハビリではよく起きることだ、とも話しています。
+        image: assets/images/20261205_mitoma_no_return_2026/05_w.jpg
+      - text: 監督が課題に挙げたのは、大けがのあとで、自分の体への信頼を取り戻すことでした。
+        image: assets/images/20261205_mitoma_no_return_2026/02_w.jpg
+      - text: 三笘は足が速く、スピードを武器にする選手です。
+      - text: だから、体を完全に信じられる状態が必要だ、という説明です。
+        image: assets/images/20261205_mitoma_no_return_2026/05_w.jpg
+      - text: その信頼が戻れば、すぐにピッチに戻ってくるだろう、とも話しました。
+        image: assets/images/20261205_mitoma_no_return_2026/03_w.jpg
+      - text: チーム全体の練習に戻る日も、まだ決まっていません。
+        image: assets/images/20261205_mitoma_no_return_2026/02_w.jpg
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362242/
+      - https://www.football-zone.net/archives/688918
+      - https://news.yahoo.co.jp/articles/21abe92e4032968eb3b51d8949cd5c2669d19c2e
+  - id: outlook
+    heading: 三笘薫の復帰は、地元でどう見られているのか
+    tier: 報道
+    telop: 地元では「年内の復帰は難しい」との見方も
+    say:
+      - text: 地元のブライトン専門サイトは、年内に三笘薫の姿は見られない、と伝えました。
+        image: assets/images/20261205_mitoma_no_return_2026/01_w.jpg
+      - text: 地元紙も、三笘薫の復帰の時期は少し後ろにずれた、と書いています。
+        image: assets/images/20261205_mitoma_no_return_2026/05_w.jpg
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362242/
+      - https://www.football-zone.net/archives/688918
+  - id: view
+    viewpoint: true
+    heading: 三笘薫の復帰を待つあいだに、ブライトンの年内の試合はいくつ残るのか
+    tier: 報道
+    telop: フォレスト戦のあと、年内の公式戦は6試合
+    say:
+      - text: 見立てです。会長の見通しなら、12月の初めには戻っている計算でした。
+        image: assets/images/20261205_mitoma_no_return_2026/02_w.jpg
+      - text: その12月に入っても、三笘薫の復帰の日は、まだ誰も口にしていません。
+      - text: フォレスト戦のあと、ブライトンに年内に残る公式戦は6試合。
+        image: assets/images/20261205_mitoma_no_return_2026/03_w.jpg
+        card: {type: table, title: ブライトン 年内に残る公式戦, columns: [日付, 相手, 大会], rows: [[12月10日, モナコ, カンファレンスリーグ], [12月13日, エヴァートン, リーグ戦], [12月17日, パナシナイコス, カンファレンスリーグ], [12月20日, イプスウィッチ, リーグ戦], [12月26日, フラム, リーグ戦], [12月29日, トッテナム, リーグ戦]], highlight_row: 0}
+      - text: 欧州の大会、カンファレンスリーグのモナコ戦から、29日のトッテナム戦までです。
+        card: {type: table, title: ブライトン 年内に残る公式戦, columns: [日付, 相手, 大会], rows: [[12月10日, モナコ, カンファレンスリーグ], [12月13日, エヴァートン, リーグ戦], [12月17日, パナシナイコス, カンファレンスリーグ], [12月20日, イプスウィッチ, リーグ戦], [12月26日, フラム, リーグ戦], [12月29日, トッテナム, リーグ戦]], highlight_row: 5}
+    official: false
+    sources:
+      - https://football-tribe.com/japan/2026/12/05/362242/
+      - https://www.football-zone.net/archives/688918
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/331/schedule?fixture=true
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/teams/331/schedule?fixture=true

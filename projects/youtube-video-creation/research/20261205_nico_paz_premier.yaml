@@ -1,0 +1,137 @@
+# 取材メモ（2026年12月5日）ニコ・パス（コモ）にプレミアの3クラブ。マンUの動きをレアル・マドリードは笑って見ている、と報じられる（ニュースのショート。見せ方 X＝本人の言葉は無い。伝聞の回）
+# 取材: 2026-12-05。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 確度: 全部「報道」。移籍は何も決まっていない。クラブの発表・本人の言葉は無い。台本では「〜と報じられています」「〜といいます」で結び、確定と言わない。
+# 出どころ:
+#   ・ESPN「Transfer rumors, news」（id 50682709、12/4。見出しは途中で Tillman に差し替わった。本文は ESPN の news API で全文を読んだ）:
+#       「Manchester United, Manchester City and Arsenal are in regular contact with the representatives of Como midfielder Nico Paz, TEAMtalk has revealed.」
+#       来夏の獲得を探っている。レアル・マドリードは €80 million の買い戻しの条項を持つ。22歳。2024年にマドリードを出た。
+#       同じ記事の別の項: マンUはポチェッティーノの下でプレミア19位。
+#   ・Sky Sports「Paper Talk」（13620148、12/5）: 「Real Madrid are amused by Manchester United's interest in Nico Paz. The Spanish champions hold a reported €80m (£66m) buy-back clause. - The Sun」
+#   ・London Evening Standard（b1307701、12/4）: パスはポチェッティーノ監督と同じ代理人事務所。マンUは年明けに動きを強めると広く報じられている。
+#       2024年に約500万ポンドでマドリードからコモへ。買い戻し €80m、売却時の50%もマドリード。マドリード側はマンUが19位なので「amused」。
+#   ・Goal（blt35af4e599bdcefd6、12/4）: 買い戻しは来夏に使える。売却額の50%もマドリード。マドリードの中の人は、マンUの関心を安堵、むしろ面白がって見ている。理由の一つはマンUが19位。
+# 気をつけた食い違い:
+#   ・「笑って見ている」の元はイギリスのタブロイド紙（The Sun）。Sky・Standard・Goal が同じ話を引いている。台本は「〜と報じられています」の伝聞にとどめ、「確定」と言わない。
+#   ・買い戻しの額は €80m で各社一致。ポンド換算は £66m（Sky）と £67m（Standard・The Sun）で割れるので、ユーロだけ言う。
+#   ・今季の数字: Goal は「17試合で7点9アシスト」、Standard は「18試合で7点9アシスト」。試合数が割れるので言わない。
+#     ESPN の選手データ（athletes/337970）: セリエA 4点4アシスト・CL 3点5アシスト＝計7点9アシスト。台本は「セリエAとチャンピオンズリーグで、7点9アシスト」。
+#   ・3クラブが「代理人と連絡」は ESPN（TEAMtalk の話を引いた形）。マドリードが「笑う」は別の報道。2つを1つの記事の話のように混ぜない。
+# 自分で確かめた数字（ESPN）:
+#   ・プレミア順位表（12/5）: アーセナル1位 勝ち点30／マンC 2位 26／マンU 19位 8（13試合）。
+#   ・セリエA順位表: コモ5位 勝ち点29（13試合）。
+#   ・CL 2026-10-21 コモ 4-1 マンU（event 401915395）: 2分 パス（左足）／49分 ドゥヴィカス（パスのスルーパスから）／57分 パス（左足）／76分 ハコボ・ラモン／90+1分 ジルクゼー。パスは2得点1アシスト、80分に交代。
+# コモ公式「Club Statement Nico Paz」（2026-06-29）: 「Real Madrid C.F., Como 1907 and Nico Paz have reached an agreement for the player to continue playing for the Italian club in the 2026–27 season. The agreement, concluded at the player's request, also provides that Real Madrid retains a unilateral buy-back option on Nico Paz's registration rights for the 2027–2028 season.」
+#   → 買い戻しの権利があること・来季（2027-28）に向けたものであることはクラブの発表で確かめた。額（8000万ユーロ）と売却時の50%は報道。
+# コモ公式の試合記事（2026-10-21）: コモ 4-1 マンU、2分と57分にパス、49分のドゥヴィカスの得点はパスのスルーパスから。ESPN と一致。
+# 写真（目で見た）: 4枚ともコモ公式サイトの記事の主写真（credit は Como 1907）。01＝2026年6月の発表に付いた写真（顔を手で覆う）、02＝2025年11月「The making of Nico Paz」、03＝2025年2月（背番号79）、04＝2024年12月のローマ戦の決勝点の記事。
+#   どれも本人。透かし無し。今季の写真ではない（古いものもある）。ESPN の主写真は Getty（Lars Baron）、Standard の主写真は Getty 風の番号のファイル名で出どころが分からないので使わない。Commons の1枚（CC0）は小さく遠いので使わない。
+# Standard: マンUは19位で、来季の CL 出場は（優勝しない限り）厳しい → 「19位では来季のCLに出るのも難しいと見られています」の根拠。
+# 本人の言葉: 無し（今回の報道に本人の発言は付いていない。11/30 の Goal の見出し「Nico Paz sends clear message」は本文を読めず、日付も今回の報道より前なので使わない）。X。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: other
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [ニコ・パス, コモ, レアル・マドリード, マンチェスター・ユナイテッド, マンチェスター・シティ, アーセナル, ポチェッティーノ監督]
+
+short_style: X
+short_hook_word: マドリードは笑う
+short_photos:
+  - assets/images/20261205_nico_paz_premier/04_v.jpg
+  - assets/images/20261205_nico_paz_premier/02_v.jpg
+  - assets/images/20261205_nico_paz_premier/01_v.jpg
+  - assets/images/20261205_nico_paz_premier/03_v.jpg
+short_question: ニコ・パスは来夏、マドリードに戻ると思いますか。それともプレミアへ行くと思いますか。
+short_telops: []
+
+theme:
+  id: nico_paz_premier
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: ニコ・パスにプレミア3クラブ。マンUの動きをマドリードが笑って見ている理由
+  hook: ""
+  question: プレミアの3クラブが狙うニコ・パスを、なぜレアル・マドリードは笑って見ていられるのか
+  takeaway: パスの行き先を握っているのは、コモでもプレミアのクラブでもなく、8000万ユーロの買い戻しの条項を持つマドリード。来夏、マドリードが条項を使うかどうかで決まる
+
+thumbnail:
+  layout: face
+  line1: ニコ・パスにプレミア3クラブ
+  line2: マドリードは笑う
+  tags: [ニコ・パス, コモ]
+  photo: assets/images/20261205_nico_paz_premier/04_w.jpg
+  short_photo: assets/images/20261205_nico_paz_premier/04_v.jpg
+
+answer: マドリードが8000万ユーロで買い戻せる条項を持ち、しかもマンUはプレミア19位にいるから（と報じられている）
+watch: 来夏、マドリードが買い戻しの条項を使うか
+
+sections:
+  - id: what
+    main: true
+    heading: ニコ・パスを狙うプレミアの3クラブと、マドリードの反応
+    tier: 報道
+    telop: ニコ・パスにプレミア3クラブ。マドリードは「笑って見ている」
+    say:
+      - text: 2024年にレアル・マドリードからコモへ移った、ニコ・パス。
+      - text: そのパスに、プレミアの3クラブが動いていると報じられています。
+      - text: マンチェスター・ユナイテッド、マンチェスター・シティ、アーセナルの3つです。
+        card: {type: table, title: ニコ・パスを狙うと報じられたクラブ, columns: [クラブ, プレミアの順位], rows: [[アーセナル, 1位], [マンチェスター・シティ, 2位], [マンチェスター・ユナイテッド, 19位]], highlight_row: 2}
+      - text: 3クラブとも、パスの代理人と連絡を取り合っているとされます。
+        card: {type: table, title: ニコ・パスを狙うと報じられたクラブ, columns: [クラブ, プレミアの順位], rows: [[アーセナル, 1位], [マンチェスター・シティ, 2位], [マンチェスター・ユナイテッド, 19位]], highlight_row: 2}
+      - text: ユナイテッドのポチェッティーノ監督は、パスと同じ代理人事務所に所属しています。
+        card: none
+        image: assets/images/20261205_nico_paz_premier/02_w.jpg
+      - text: ところが、マドリードはユナイテッドの動きを笑って見ている、という報道が出ました。
+        emph: true
+      - text: 理由とされるのは2つ。1つは、獲得に動くユナイテッドが、いまプレミアで19位にいることです。
+      - text: 19位では、来季のチャンピオンズリーグに出るのも難しいと見られています。
+      - text: パスは10月21日のチャンピオンズリーグで、そのユナイテッドから2点を奪い、1点をアシストしました。
+        image: assets/images/20261205_nico_paz_premier/03_w.jpg
+        card: none
+      - text: もう1つは、マドリードが8000万ユーロでパスを買い戻せる条項を持っていることです。
+        card: none
+        image: assets/images/20261205_nico_paz_premier/01_w.jpg
+      - text: どこが手を挙げても、先に決められるのは条項を持つマドリードです。
+        emph: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50682709/transfer-rumors-news-premier-league-united-city-arsenal-paz
+      - https://www.skysports.com/football/transfer-paper-talk/13620148/nico-paz-transfer-real-madrid-left-amused-by-man-utd-boss-mauricio-pochettinos-interest-in-como-star-paper-talk
+      - https://www.standard.co.uk/sport/football/man-utd-transfer-news-nico-paz-pochettino-b1307701.html
+      - https://www.goal.com/en/news/pochettino-s-gamble-is-in-real-madrid-s-hands-can-manchester-united-sign-nico-paz/blt35af4e599bdcefd6
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.espn.com/soccer/match/_/gameId/401915395
+      - https://www.comofootball.com/en/como-1907-manchester-united-4-1-match-report-uefa-champions-league/
+  - id: clause
+    heading: マドリードが握る、パスの2つの条項
+    tier: 報道
+    telop: 買い戻しは8000万ユーロ。売るときの半分もマドリードへ
+    say:
+      - text: コモは今年6月、パスが本人の希望で今季もコモに残ると発表しました。
+      - text: その発表には、マドリードが買い戻しの権利を持ち続けることも書かれています。
+        image: assets/images/20261205_nico_paz_premier/04_w.jpg
+      - text: さらにマドリードは、パスが売られるときの代金の半分を受け取る権利も持つとされています。
+        card: {type: table, title: マドリードが持つと報じられる条項, columns: [条項, 中身], rows: [[買い戻し, 8000万ユーロ], [売るときの取り分, 代金の50%]], highlight_row: 0}
+      - text: 権利は来季に向けたもので、使えるのは来年の夏です。
+        card: none
+    official: false
+    sources:
+      - https://www.comofootball.com/en/club-statement-nico-paz/
+      - https://www.standard.co.uk/sport/football/man-utd-transfer-news-nico-paz-pochettino-b1307701.html
+      - https://www.goal.com/en/news/pochettino-s-gamble-is-in-real-madrid-s-hands-can-manchester-united-sign-nico-paz/blt35af4e599bdcefd6
+  - id: view
+    viewpoint: true
+    heading: 22歳のニコ・パスの行き先を決めるのは誰か
+    tier: 報道
+    telop: 今季7ゴール9アシスト。行き先を握るのはマドリード
+    say:
+      - text: 見立てです。22歳のパスは今季、セリエAとチャンピオンズリーグで7ゴール、9アシスト。コモはセリエA5位です。
+        card: {type: stats, title: ニコ・パスの今季, items: [["7", 点, セリエAとCLの合計], ["9", アシスト, セリエAとCLの合計]], focus: 1}
+      - text: パスの行き先は、来年の夏、マドリードが条項を使うかどうかで決まります。
+        card: none
+        image: assets/images/20261205_nico_paz_premier/04_w.jpg
+    official: false
+    sources:
+      - https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/337970/overview
+      - https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings
+      - https://www.goal.com/en/news/pochettino-s-gamble-is-in-real-madrid-s-hands-can-manchester-united-sign-nico-paz/blt35af4e599bdcefd6

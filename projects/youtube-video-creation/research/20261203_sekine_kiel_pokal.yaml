@@ -1,0 +1,122 @@
+# 取材メモ（2026年12月3日）関根大輝がフル出場、ドイツ2部のキールが1部ケルンに5-2。ドイツ杯で2年続けてベスト8（ニュースのショート。見せ方 X＝関根の試合後の言葉は見つからなかった）
+# 取材: 2026-12-03。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社・クラブの一覧だけ）。
+# 題材の元: サッカーキング 2233799（12/2、全文）「関根大輝フル出場！ 2部キールがまたも“1部喰い”…ケルンを破り2年連続のDFBポカール8強入り」。
+#   キールは2部で2勝5分6敗の17位。1回戦で1860ミュンヘンに2-0、2回戦で1部ホッフェンハイムにPK戦で勝利。関根は先発・フル出場。前半は関根の粘り強い1対1の対応もあり、とある。準々決勝は2027年2月の予定。
+# ESPN の試合データ（site.api.espn.com ger.dfb_pokal summary event=401932919、2026-12-01 17:00 UTC、キールのホーム、2026-27 German Cup, Round of 16）: キール 5-2 ケルン。
+#   7分 デ・レフト／9分 テルケルセン／17分 エル・マラ（PK、ケルン）／50分 マイナ（ケルン）／63分 デ・レフト／68分 デ・レフト／87分 ハーレス（PK）。
+#   関根: 先発・交代なし（フル出場）。チーム: キール 保持54%・シュート13（枠内8）／ケルン 保持46%・シュート13（枠内2）。
+# ホルシュタイン・キール公式の試合報告（der-naechste-magische-pokalabend-52-erfolg-gegen-den-1-fc-koeln、全文）: 観客 11,700（満員）。並びは Weiner – Rosenboom, Sekine, Madsen, Tolkin（関根は4人の最終ラインの1人）。
+#   「クラブの歴史で6度目の準々決勝」。準々決勝の組み合わせの抽選は12月13日。試合後の声はデ・レフト・メッファート・ヴァイナー・トルキンの4人（関根の言葉は無い）。
+#   （デ・レフトの言葉は、関根が主役の回で他人の声が山場に入るので使わないことにした）デ・レフト（独語）「Ich hatte bisher noch kein Tor für Holstein erzielt … Aber natürlich habe ich nicht damit gerechnet, gleich drei Treffer zu erzielen. Das ist natürlich ein sehr schönes Gefühl.」
+# NDR（12/1 21:55、全文）: キールは2部の下から2番目。デ・レフト「Ich habe noch nicht für diesen Club getroffen, und nun gleich drei - das ist ein richtig gutes Gefühl. Ich habe noch nie einen Hattrick in meiner Profikarriere erzielt.」
+#   クニアト監督（就任3週間、2025年にアルミニア・ビーレフェルトで決勝まで）。
+# sportschau（12/1 22:00、全文）: キールが1部チームを杯から出したのはホッフェンハイムに続いて2つ目。「Schon im Vorjahr war Holstein ins Viertelfinale vorgestoßen」＝昨季もベスト8。土曜13時にカールスルーエ戦（アウェー）。
+#   50分の同点はマイナの低いシュートが関根の股の間を抜けた（各社）→ 選手を小さく見せる言い方になるので台本では言わない。
+# ESPN 2部順位表（12/3 取得）: キール 17位 13試合2勝5分6敗 勝ち点11。ESPN scoreboard 2026-12-05: Holstein Kiel at Karlsruher SC。
+# 食い違い（気をつけた点）:
+#   ・2部の順位: サッカーキング「17位」、NDR・sportschau「下から2番目（Vorletzter）」、ESPN 17位（18チーム）→ 一致。「2部で17位」と言う。
+#   ・デ・レフトの言葉: NDR とクラブ公式で言い回しが少し違う → クラブ公式・NDR に共通の「まだこのクラブで点を取っていなかった／いきなり3点／いい気分」だけを使う。
+# 本人の言葉: 無し（クラブ公式の試合後の声・NDR・sportschau・サッカーキングの本文に関根の言葉は無かった。日本語の記事はサッカーキングの1本だけ）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 前の本との重なり: 関根の回は直近30日に無い（scripts を名前で引いた）。
+# 【言わないこと】50分の失点の場面の関根／試合後のスタンドの騒ぎ（Kieler Nachrichten の見出し）／賞金の額／媒体の名前。
+# 写真（目で見る）: ホルシュタイン・キール公式の試合報告に載ったクラブの写真のうち、ファイル名に Sekine が入った2枚（説明の文字は無い。写っているのが関根かを目で確かめる）。
+#   ほかの写真は各社 Getty・dpa・imago（使わない）。
+slot: japanese
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [関根大輝, ホルシュタイン・キール, ケルン, デ・レフト, テルケルセン, ハーレス, カールスルーエ]
+
+short_style: X
+short_hook_word: 2部が1部に5発
+short_photos:
+  - assets/images/20261203_sekine_kiel_pokal/01_v.jpg
+  - assets/images/20261203_sekine_kiel_pokal/02_v.jpg
+  - assets/images/20261203_sekine_kiel_pokal/03_v.jpg
+short_question: 関根のキールは、ドイツ杯の準々決勝も勝ち抜けると思いますか。
+short_telops: []
+
+theme:
+  id: sekine_kiel_pokal
+  league: germany
+  league_name: ドイツ杯
+  prefix: ""
+  title: 関根がフル出場。2部17位のキールは、1部ケルンからどう5点を奪ったのか
+  hook: ""
+  question: 2部で17位のキールは、1部のケルンをどう破ったのか
+  takeaway: キールは2部で13試合2勝の17位。それでもドイツ杯では1部のホッフェンハイムに続いてケルンも破り、2年続けてベスト8に入った。同点に追いつかれたあと、13分で2点を取り直した
+
+thumbnail:
+  layout: face
+  line1: 関根大輝 フル出場
+  line2: 2部17位が1部に5発
+  tags: [関根大輝, ホルシュタイン・キール]
+  photo: assets/images/20261203_sekine_kiel_pokal/01_w.jpg
+  short_photo: assets/images/20261203_sekine_kiel_pokal/01_v.jpg
+
+answer: 開始9分で2点、50分に追いつかれたが、63分と68分にデ・レフトが決めて突き放し、87分のPKで5対2
+watch: 12月5日のカールスルーエ戦（アウェー）と、12月13日の準々決勝の抽選
+
+sections:
+  - id: what
+    main: true
+    heading: 2部のキールは、1部のケルンからどうやって5点を奪ったのか
+    tier: 報道
+    telop: キール 5-2 ケルン。関根がフル出場、ドイツ杯ベスト8へ
+    say:
+      - text: 関根のキールが、ドイツ杯のベスト16で1部のケルンに5対2で勝ちました。
+      - text: キールはドイツ2部で17位。関根も先発で、試合終了まで戦い抜きました。
+        card: {type: table, title: キール 5-2 ケルン, columns: [分, できごと], rows: [[7分・9分, キールが2点], [17分, ケルンがPK], [50分, ケルンが同点], [63分・68分, デ・レフトが2点], [87分, ハーレスのPK]], highlight_row: 0}
+      - text: 開始9分までに、デ・レフトとテルケルセンが決めて2点のリード。
+        image: assets/images/20261203_sekine_kiel_pokal/02_w.jpg
+      - text: しかしPKと50分のゴールで、2対2に追いつかれます。
+        card: {type: table, title: キール 5-2 ケルン, columns: [分, できごと], rows: [[7分・9分, キールが2点], [17分, ケルンがPK], [50分, ケルンが同点], [63分・68分, デ・レフトが2点], [87分, ハーレスのPK]], highlight_row: 2}
+      - text: そこから63分と68分、デ・レフトが続けて決めてハットトリックです。
+        image: assets/images/20261203_sekine_kiel_pokal/01_w.jpg
+        emph: true
+        card: {type: table, title: キール 5-2 ケルン, columns: [分, できごと], rows: [[7分・9分, キールが2点], [17分, ケルンがPK], [50分, ケルンが同点], [63分・68分, デ・レフトが2点], [87分, ハーレスのPK]], highlight_row: 3}
+      - text: 87分にはPKで5点目。キールは2年続けて、ベスト8に入りました。
+        image: assets/images/20261203_sekine_kiel_pokal/02_w.jpg
+        card: {type: table, title: キール 5-2 ケルン, columns: [分, できごと], rows: [[7分・9分, キールが2点], [17分, ケルンがPK], [50分, ケルンが同点], [63分・68分, デ・レフトが2点], [87分, ハーレスのPK]], highlight_row: 4}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932919
+      - https://www.soccer-king.jp/news/world/ger/20261202/2233799.html
+      - https://www.holstein-kiel.de/news-profis/der-naechste-magische-pokalabend-52-erfolg-gegen-den-1-fc-koeln/
+  - id: sekine
+    heading: 関根は、この試合でどんな役目を担ったのか
+    tier: 報道
+    telop: 関根は4人で組む守備の最終ラインでフル出場
+    say:
+      - text: 関根が入ったのは、4人で組む守備の最終ラインです。
+        image: assets/images/20261203_sekine_kiel_pokal/01_w.jpg
+        card: none
+      - text: 前半は相手の攻撃を1対1で粘り強く止め、ケルンにチャンスを増やさせませんでした。
+      - text: 枠をとらえたシュートは、キールが8本、ケルンは2本でした。
+        card: {type: table, title: キール 対 ケルン, columns: [項目, キール, ケルン], rows: [[シュート, "13本", "13本"], [枠内, "8本", "2本"], [ボールを持った割合, "54%", "46%"]], highlight_row: 1}
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ger/20261202/2233799.html
+      - https://www.holstein-kiel.de/news-profis/der-naechste-magische-pokalabend-52-erfolg-gegen-den-1-fc-koeln/
+      - https://www.espn.com/soccer/match/_/gameId/401932919
+  - id: view
+    viewpoint: true
+    heading: リーグで苦しむキールが、杯では1部を2つ続けて破った
+    tier: 報道
+    telop: 2部では13試合2勝。杯では1部を2つ続けて破った
+    say:
+      - text: 見立てです。関根のキールは、リーグ戦で13試合2勝の17位。
+        image: assets/images/20261203_sekine_kiel_pokal/02_w.jpg
+        card: {type: table, title: キールのドイツ杯, columns: [回戦, 相手, 結果], rows: [[1回戦, 1860ミュンヘン, 2-0], [2回戦, ホッフェンハイム（1部）, PK戦で勝ち], [ベスト16, ケルン（1部）, 5-2]], highlight_row: 2}
+      - text: それでも杯では、1部のホッフェンハイムに続いて、ケルンも破りました。
+        emph: true
+      - text: 準々決勝の組み合わせは、12月13日に決まります。
+        card: none
+      - text: その前に12月5日、敵地でのカールスルーエ戦があります。
+        image: assets/images/20261203_sekine_kiel_pokal/01_w.jpg
+    official: false
+    sources:
+      - https://www.sportschau.de/fussball/dfbpokal/kiel-erlebt-grossen-pokalabend-gegen-koeln,spielbericht-dfb-pokal-hoelstein-kiel-fc-koeln-100.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings
+      - https://www.soccer-king.jp/news/world/ger/20261202/2233799.html

@@ -1,0 +1,137 @@
+# 取材メモ（2026年12月1日）レッチェ 1-2 アタランタ。開始8分で3点、勝ち点3制のセリエAで3度目（ニュースのショート。見せ方 X＝冒頭に強い一言）
+# 取材: 2026-12-01。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 候補 id: endstand_schon_nach・lecce_atalanta_gelbe（kicker の動画。kicker は 403。Football Italia・Fantacalcio・Gazzetta・Sky の本文で確かめた）
+# ESPN の試合データ（site.api.espn.com ita.1 summary event=401875095、2026-11-30 17:30 UTC）: レッチェ 1-2 アタランタ。
+#   5分 エルマス（アシスト ザレフスキ）／6分 クルストヴィッチ（アシスト ザレフスキの頭での折り返し）／8分 ベリシャ（エリアの外から右足、CKの流れ）／
+#   78分 ケシエのPK失敗（"just a bit too high"）。90+12分 終了。
+# 記録（Fantacalcio 11-30「Lecce-Atalanta decisa nei primi 8' minuti: evento rarissimo, il dato」、OptaPaolo の数字として）:
+#   "è solo il terzo in Serie A nell'era dei tre punti a vittoria con almeno tre gol segnati nei primi 8' di partita"
+#   前の2回は ローマ対チェゼーナ（2012年1月21日）と シエナ対ユベントス（2006年4月30日）。
+#   → 「勝ち点3制になってから、開始8分までに3点以上はセリエAで3度目」。報道（Opta の数字を伝えた記事）。
+# Football Italia（11-30 19:34）: 3点は4分のあいだに。5分にザレフスキの左からのクロスをエルマスがファーで／その1分あまりあとにザレフスキが頭で折り返しクルストヴィッチ（古巣相手）／
+#   2分後にレッチェが返す。アタランタは勝ち点18、レッチェは15位で勝ち点10。
+# 採点: Gazzetta の見出し「Zalewski, assist e non solo (7)」、Sky Sport「Zalewski è il migliore in campo」。→ 「この試合の最高評価はザレフスキ」。点数・媒体名は台本で言わない。
+# サッリ監督の試合後（calcionews24 11-30 21:46）:
+#   "Abbiamo giocato un buon primo tempo, creando grandi opportunità sulle fasce. Il secondo tempo è stato più sofferto, abbiamo avuto due volte la possibilità di chiudere la partita senza riuscirci e sbagliando anche un calcio di rigore. I ragazzi sono stati bravi a restare in partita, credo che la vittoria sia meritata".
+#   → 訳: 「前半はいい試合でした。サイドから大きなチャンスを作れました」「後半はもっと苦しみました。PKも外しています」「それでも選手たちは、よく試合に踏みとどまりました。勝利はふさわしいと思います」
+# ESPN 順位表（12/1）: 1位ラツィオ35／10位アタランタ18／15位レッチェ10。ESPN の日程: アタランタの次は12月6日、アウェーのラツィオ戦（サッリの古巣＝calcionews24 の本人の言葉）。
+# 食い違い:
+#   ・Football Italia の本文はレッチェの得点者を「Maleh」と書くが、マレーは62分の途中出場（ESPN）。ESPN・Fantacalcio・calcionews24 はベリシャ → ベリシャ。
+#   ・ベリシャの得点の分: ESPN 8分、Fantacalcio の試合記事は 9分。→ 試合データ（ESPN）の8分。記録の記事（Opta）も「8分まで」。
+# 前の本との重なり: 20261123_atalanta_inter_44（前節の4-4）。この試合は初出。
+# 本人の言葉: 題の主役は試合の記録（人ではない）。ザレフスキ本人の言葉は見つからなかった（Google ニュースの見出しを当たった）。サッリ監督の言葉はある → X。
+# 写真（_pool.png を目で見た）: 04＝喜ぶアタランタの選手（背番号59ザレフスキの背中、Football Italia）／03＝ボールを運ぶザレフスキ（59、Gazzetta）／01＝レッチェの選手とアタランタの選手（Fantacalcio。誰かは特定しない＝台本で名前を言う行に置かない）／02＝サッリ監督（calcionews24、8月の写真）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: seriea
+date: "2026年12月1日"
+format: news
+no_main: true
+people: [レッチェ, アタランタ, ザレフスキ, エルマス, クルストヴィッチ, ベリシャ, サッリ監督, ケシエ]
+
+short_style: X
+short_hook_word: 8分で3点
+short_photos:
+  - assets/images/20261201_lecce_atalanta_8min/03_v.jpg
+  - assets/images/20261201_lecce_atalanta_8min/04_v.jpg
+  - assets/images/20261201_lecce_atalanta_8min/01_v.jpg
+  - assets/images/20261201_lecce_atalanta_8min/02_v.jpg
+short_question: 開始8分で3点の試合、そのあと点が入らなかったのはなぜだと思いますか。
+short_telops: []
+
+theme:
+  id: lecce_atalanta_8min
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: レッチェ対アタランタ、開始8分で3点。セリエAで何度目だったのか
+  hook: ""
+  question: レッチェ対アタランタの開始8分の3点は、セリエAでどれだけ珍しいのか
+  takeaway: 5分エルマス、6分クルストヴィッチ、8分ベリシャ。勝ち点3制になってからのセリエAで、開始8分までに3点以上が入ったのは3度目で、前は2006年と2012年。ところが、そのあと90分近く点は入らず、アタランタがPKも外して1対2のまま終わった
+thumbnail:
+  layout: number
+  number: 8分で3点
+  line1: レッチェ対アタランタ
+  line2: セリエAで●度目
+  tags: [レッチェ, アタランタ]
+  photo: assets/images/20261201_lecce_atalanta_8min/03_w.jpg
+  short_photo: assets/images/20261201_lecce_atalanta_8min/03_v.jpg
+
+answer: 勝ち点3制のセリエAで3度目。前は2006年シエナ対ユベントス、2012年ローマ対チェゼーナ
+watch: 12月6日 ラツィオ対アタランタ
+sections:
+  - id: what
+    main: true
+    heading: レッチェ対アタランタの開始8分の3点は、どれだけ珍しいのか
+    tier: 報道
+    telop: レッチェ 1-2 アタランタ。3点は全部、開始8分まで
+    say:
+      - text: レッチェ対アタランタ、開始8分でもう3点。勝ったアタランタのサッリ監督は、前半をこう話しました。
+        image: assets/images/20261201_lecce_atalanta_8min/04_w.jpg
+      - voice: サッリ監督
+        text: 前半はいい試合でした。サイドから大きなチャンスを作れました。
+      - text: この8分の3点が、セリエAではめったに無いことでした。
+        image: assets/images/20261201_lecce_atalanta_8min/04_w.jpg
+      - text: 5分、ザレフスキの左からのクロスを、エルマスが合わせて先制。
+        image: assets/images/20261201_lecce_atalanta_8min/03_w.jpg
+        card: {type: table, title: レッチェ 1-2 アタランタ, columns: [分, 得点], rows: [[5分, エルマス（アタランタ）], [6分, クルストヴィッチ（アタランタ）], [8分, ベリシャ（レッチェ）]], highlight_row: 0}
+      - text: 6分、今度はザレフスキが頭で折り返し、古巣相手のクルストヴィッチが押し込みます。
+        image: assets/images/20261201_lecce_atalanta_8min/04_w.jpg
+        card: {type: table, title: レッチェ 1-2 アタランタ, columns: [分, 得点], rows: [[5分, エルマス（アタランタ）], [6分, クルストヴィッチ（アタランタ）], [8分, ベリシャ（レッチェ）]], highlight_row: 1}
+      - text: 8分、レッチェもコーナーキックの流れから、ベリシャがエリアの外から決めて1点を返します。
+        image: assets/images/20261201_lecce_atalanta_8min/03_w.jpg
+        card: {type: table, title: レッチェ 1-2 アタランタ, columns: [分, 得点], rows: [[5分, エルマス（アタランタ）], [6分, クルストヴィッチ（アタランタ）], [8分, ベリシャ（レッチェ）]], highlight_row: 2}
+      - text: 勝ちが勝ち点3になってから、開始8分までに3点以上が入ったのは、セリエAで3度目です。
+        image: assets/images/20261201_lecce_atalanta_8min/01_w.jpg
+        emph: true
+        card: {type: table, title: 開始8分までに3点以上（勝ち点3制のセリエA）, columns: [日付, 試合], rows: [[2006年4月30日, シエナ対ユベントス], [2012年1月21日, ローマ対チェゼーナ], [2026年11月30日, レッチェ対アタランタ]], highlight_row: 2}
+      - text: 前の2回は、2006年のシエナ対ユベントスと、2012年のローマ対チェゼーナでした。
+        image: assets/images/20261201_lecce_atalanta_8min/02_w.jpg
+      - text: ところが、ここから先は90分近く、どちらも点が入りませんでした。
+        image: assets/images/20261201_lecce_atalanta_8min/04_w.jpg
+        card: none
+      - text: 78分のアタランタのPKも、ケシエがゴールの上へ外しました。
+        image: assets/images/20261201_lecce_atalanta_8min/01_w.jpg
+        emph: true
+    official: false
+    sources:
+      - https://www.fantacalcio.it/news/calcio-italia/30_11_2026/lecce-atalanta-decisa-nei-primi-8-minuti-evento-rarissimo-il-dato-501368
+      - https://football-italia.net/serie-a-lecce-1-2-atalanta-hectic-start/
+      - https://www.espn.com/soccer/match/_/gameId/401875095
+  - id: zalewski
+    heading: 開始8分の3点のうち2点を作ったのは、誰だったのか
+    tier: 報道
+    telop: ザレフスキ、2分あまりで2アシスト。この試合の最高評価
+    say:
+      - text: レッチェ戦の開始8分で2点を作ったザレフスキは、地元の採点でもこの試合の最高評価でした。
+        image: assets/images/20261201_lecce_atalanta_8min/03_w.jpg
+      - text: サッリ監督は、後半をこう振り返りました。
+        image: assets/images/20261201_lecce_atalanta_8min/02_w.jpg
+      - voice: サッリ監督
+        text: 後半はもっと苦しみました。PKも外しています。
+      - voice: サッリ監督
+        text: それでも選手たちは、よく試合に踏みとどまりました。
+      - voice: サッリ監督
+        text: 勝利はふさわしいと思います。
+        cont: true
+        emph: true
+    official: false
+    sources:
+      - https://www.gazzetta.it/Calcio/Serie-A/Lecce/30-11-2026/lecce-atalanta-le-pagelle-i-voti-gazzetta.shtml
+      - https://sport.sky.it/calcio/serie-a/2026/11/30/lecce-atalanta-pagelle
+      - https://www.calcionews24.com/sarri-parole-post-lecce-atalanta-serie-a-2026-27/
+  - id: view
+    viewpoint: true
+    heading: 開始8分の勝ち点3で、アタランタの次はどうなるのか
+    tier: 背景
+    telop: アタランタは勝ち点18で10位。次は首位ラツィオ
+    say:
+      - text: 見立てです。開始8分の2点で拾った勝ち点3で、アタランタは勝ち点18の10位。
+      - text: 敗れたレッチェは、勝ち点10の15位のままです。
+        card: {type: table, title: セリエA 13試合終了, columns: [順位, クラブ, 勝ち点], rows: [[1, ラツィオ, 35], [10, アタランタ, 18], [15, レッチェ, 10]], highlight_row: 1}
+      - text: 次は12月6日、勝ち点35で首位のラツィオとのアウェー戦。サッリ監督にとっては古巣です。
+        emph: true
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings
+      - https://www.calcionews24.com/sarri-parole-post-lecce-atalanta-serie-a-2026-27/

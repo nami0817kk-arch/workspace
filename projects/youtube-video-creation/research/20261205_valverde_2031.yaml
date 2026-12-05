@@ -1,0 +1,124 @@
+# 取材メモ（2026年12月5日）レアル・マドリードが主将バルベルデとの契約を2031年6月30日まで延長（公式発表 12/4）（ニュースのショート。見せ方 X＝バルベルデ本人の言葉は見つからなかった）
+# 取材: 2026-12-05。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・レアル・マドリード公式「Comunicado Oficial: renovación de Valverde」（12/4、スペイン語の全文）:
+#       「El Real Madrid C. F. y Fede Valverde han acordado la ampliación del contrato de nuestro capitán, que queda vinculado al club hasta el 30 de junio de 2031.」
+#       「llegó al Real Madrid en 2016, con tan solo 18 años. En sus nueve temporadas … ha disputado 391 partidos, … 45 goles y … 14 títulos:
+#        2 Champions League, 3 Mundiales de Clubes, 2 Supercopas de Europa, 3 Ligas, 1 Copa del Rey y 3 Supercopas de España.」「Es internacional con Uruguay, … 78 partidos」
+#   ・ゲキサカ 464553: 見出しだけ読めた（「R・マドリーが主将バルベルデとの契約延長を発表…新たな契約は31年6月まで」）。本文は取れなかった。
+#   ・ESPN 50683595（WebFetch）: 公式の数字と同じ。28歳。主将になったのは今季の前の夏、カルバハルが去ったあと。本人の言葉は載っていない。
+#   ・MARCA（全文）: それまでの契約は2029年まで（2023年に2027→2029へ延ばしていた）。今回でさらに2年。
+#   ・SPORT（全文）: 2023年に結んだ契約に2シーズン足す。ペニャロールから来て4度目の延長。デビューは2018年10月23日のCLプルゼニ戦。
+#       クラブの歴史でいちばん多く試合に出たウルグアイ人（2025年11月にサンタマリアの337試合を抜いた）。今年5月、カルバハルが最後のベルナベウの試合で腕章を渡した。
+#       1度目の延長は2019年で、2025年までの契約だった。違約金の額・年俸の話も載るが、クラブは発表していないので使わない。
+#   ・la diaria（ウルグアイ、全文）: 最近の6試合は右サイドバックで出ている。2016年にペニャロールへ500万ユーロ（使わない）。
+#   ・Wikidata Q19509544: 生年月日 1998-07-22 → 2031年6月30日には32歳（自分で数えた）。
+# 本人の言葉: 無し（公式の発表・ESPN・MARCA・SPORT・la diaria・GOAL を当たった。延長についての本人の動画・投稿の言葉は見つからなかった。GOAL にある本人の言葉は11月の監督についての話で、延長の話ではないので使わない）。X。
+# 気をつけた食い違い:
+#   ・試合数: 公式スペイン語は391、公式英語版（AI訳と断り書き）は390、MARCA は387試合43点。→ 公式スペイン語の391・45を使う。
+#   ・MARCA は「最低でも33歳まで」と書くが、生年月日から数えると2031年6月30日は32歳。→ 32歳と言う（自分で数えた）。
+#   ・今季の得点は GOAL が3、SPORT が4（12/4 時点）で食い違う → 今季の得点は言わない。
+#   ・前の回 20260923_valverde・20261024_tchouameni_valverde と重ならないよう、チュアメニとの件は言わない。
+# 写真（目で見た）: 01＝レアル公式の選手ページ「Fede Valverde, hasta 2031」の写真（喜ぶバルベルデ、腕章）、02＝AS の主写真（AS の撮影者 Jesús Álvarez Orihuela。指を立てるバルベルデ）、03＝レアル公式の延長発表の主写真（胸のエンブレムを指す）。
+#   外したもの: ゲキサカの主写真（右下に ©Getty Images の透かし）、ESPN の主写真（出どころ不明）、SPORT の主写真（動画の1コマ＝放送映像）、la diaria（子どもたちが主役）、bein（Reuters）・W Radio（Getty）。
+#   写真の記事: https://www.realmadrid.com/es-ES/futbol/primer-equipo/jugadores/federico-valverde
+#             https://as.com/futbol/primera/oficial-valverde-hasta-2031-f202612-n/
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [バルベルデ, レアル・マドリード, カルバハル, ペニャロール, ウルグアイ]
+
+short_style: X
+short_hook_word: 主将は2031年まで
+short_photos:
+  - assets/images/20261205_valverde_2031/03_v.jpg
+  - assets/images/20261205_valverde_2031/01_v.jpg
+  - assets/images/20261205_valverde_2031/02_v.jpg
+short_question: バルベルデは、2031年までずっとレアルの主将でいると思いますか。
+short_telops: []
+
+theme:
+  id: valverde_2031
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: バルベルデ、レアルと2031年まで契約延長。18歳で来た主将が積み上げたもの
+  hook: ""
+  question: 主将バルベルデの延長は、どんな契約なのか
+  takeaway: 18歳で来て9シーズン、391試合45ゴール14タイトル。2031年6月、バルベルデは32歳になっている
+
+thumbnail:
+  layout: face
+  line1: バルベルデ 2031年まで
+  line2: 主将が積み上げた14冠
+  tags: [バルベルデ, レアル・マドリード]
+  photo: assets/images/20261205_valverde_2031/03_w.jpg
+  short_photo: assets/images/20261205_valverde_2031/03_v.jpg
+
+answer: 2031年6月30日まで。それまでの2029年から2年延びた
+watch: 右サイドバックでの起用が続くか
+
+sections:
+  - id: what
+    main: true
+    heading: レアル・マドリードは、バルベルデとどんな契約を結んだのか
+    tier: 確定
+    telop: バルベルデ、2031年6月30日まで契約延長
+    say:
+      - text: レアル・マドリードが、主将バルベルデとの契約を2031年6月30日まで延ばしたと発表しました。
+        emph: true
+      - text: 報道では、これまでの契約は2029年まで。2年延びて、契約が切れる2031年6月には32歳です。
+        image: assets/images/20261205_valverde_2031/01_w.jpg
+      - text: 振り返ると、バルベルデは2016年、18歳でウルグアイのペニャロールから来ました。
+      - text: ここまで9シーズンで、公式戦391試合に出て45ゴール。
+        image: assets/images/20261205_valverde_2031/02_w.jpg
+        card: none
+      - text: 取ったタイトルは14。そのうちチャンピオンズリーグは2回です。
+        card: none
+        image: assets/images/20261205_valverde_2031/01_w.jpg
+      - text: レアルの歴史で、いちばん多く試合に出たウルグアイ人選手でもあります。
+        card: none
+        image: assets/images/20261205_valverde_2031/03_w.jpg
+    official: true
+    sources:
+      - https://www.realmadrid.com/es-ES/noticias/club/comunicados/comunicado-oficial-renovacion-de-valverde-04-12-2026
+      - https://www.realmadrid.com/ja-JP/news/club/announcements/comunicado-oficial-renovacion-de-valverde-04-12-2026
+      - https://us.marca.com/soccer/la-liga/2026/12/04/real-madrid-blinda-valverde-2031-capitan-firma-cinco-temporadas-mas.html
+      - https://www.sport.es/es/noticias/real-madrid/real-madrid-ata-halcon-fede-136657059
+      - https://web.gekisaka.jp/news/world/detail/?464553-464553-fl
+  - id: captain
+    heading: 主将になったバルベルデは、いまどこでプレーしているのか
+    tier: 報道
+    telop: 今年5月、カルバハルから腕章を受け継いだ
+    say:
+      - text: バルベルデが主将を継いだのは、今年5月です。
+        image: assets/images/20261205_valverde_2031/01_w.jpg
+      - text: 昨季かぎりでレアルを去った、前の主将カルバハル。
+      - text: 本拠地での最後の試合で、キャプテンの腕章をバルベルデに渡しました。
+        image: assets/images/20261205_valverde_2031/02_w.jpg
+      - text: 本来は中盤のバルベルデが、今季はカルバハルが長く守った右サイドバックも任されています。
+        image: assets/images/20261205_valverde_2031/01_w.jpg
+      - text: 最近の6試合は、その右サイドバックで出ています。
+        image: assets/images/20261205_valverde_2031/02_w.jpg
+    official: false
+    sources:
+      - https://www.sport.es/es/noticias/real-madrid/real-madrid-ata-halcon-fede-136657059
+      - https://ladiaria.com.uy/deporte/articulo/2026/12/federico-valverde-renovo-contrato-con-el-real-madrid/
+      - https://www.espn.com/soccer/story/_/id/50683595/real-madrid-federico-valverde-new-deal-2031
+  - id: view
+    viewpoint: true
+    heading: 延長を重ねるたびに、バルベルデの契約はどう延びてきたのか
+    tier: 報道
+    telop: 4度目の延長。1度目は2025年まで、今回は2031年まで
+    say:
+      - text: 見立てです。ペニャロールから来て、契約を延ばすのはこれで4度目。
+      - text: 1度目の延長は2019年で、そのときは2025年までの契約でした。
+      - text: 2025年までだった契約は、4度の延長で2031年まで、6年延びたことになります。
+        emph: true
+    official: false
+    sources:
+      - https://www.sport.es/es/noticias/real-madrid/real-madrid-ata-halcon-fede-136657059
+      - https://www.realmadrid.com/es-ES/noticias/club/comunicados/comunicado-oficial-renovacion-de-valverde-04-12-2026
+      - https://www.wikidata.org/wiki/Q19509544

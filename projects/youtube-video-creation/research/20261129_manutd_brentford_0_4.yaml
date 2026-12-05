@@ -1,0 +1,159 @@
+# 取材メモ（2026年11月29日）マンUがホームでブレントフォードに0-4。ポチェッティーノ監督の初のホーム戦で、リーグ戦は2試合続けて0-4。本人「思っていたより難しいか？もちろんだ」（ニュースのショート。見せ方 Y＝監督本人の言葉から始める）
+# 取材: 2026-11-29。WebFetch と requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはクラブ公式・ESPN のニュース一覧と Google ニュースの RSS 見出し）。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401879226、2026-11-28 15:00 UTC、オールド・トラッフォード）:
+#   マンU 0-4 ブレントフォード。19分 カラム・ウィルソン（ウアタラのアシスト）／32分 ウィルソン（ウアタラ）／82分 アイエル（CK、ウアタラ）／90+1分 シャーデ（カヨデのスルーパス）。
+#   シュート マンU 25本・枠内8本／ブレントフォード 12本・枠内4本。ボール保持 マンU 59.2%。ブレントフォードのGKケレハーがセーブ5。
+# ポチェッティーノ監督の言葉（試合後）:
+#   ・ESPN 2026-11-28「Mauricio Pochettino warns Man United that 'history' won't prevent relegation」（content.core.api.espn.com news 50623568 で全文）:
+#       "Maybe you say to me, 'tougher than you expect?' Of course, yes, because we never expect this type of result. But that is the reality and we need to accept the reality. We are here for that."
+#       "We need to know our reality. That is our circumstance and our reality. Okay, we are Manchester United, but you cannot win only with the badge and with the history."
+#   ・スカイスポーツ 2026-11-28 19:10「Mauricio Pochettino admits Manchester United job tougher than expected...」:
+#       Asked whether the job had proved tougher than expected: "Of course, yes."
+#       "We are disappointed; it's so painful the result. Four shots on target, four goals. We need to keep the pain inside. But we need to lift the players."
+#       "Sometimes we have to feel pain. Now is the moment; from here, we must go up. That is the truth."
+#   ・マンU公式「Every word from Pochettino's press conference」にも同じ趣旨の全文（"Okay, we are Manchester United, but you can't win with [that] history."）。
+#   → 台本の言葉は、この英語を私が日本語にしたもの。訳は声に出して通るように整えた。
+# 記録（報道の本文で確かめたもの。ESPN 50623674「Man United's survival hopes under Pochettino hinge on December」）:
+#   "Brentford won at Old Trafford for the first time since 1937." → ブレントフォードのオールド・トラッフォードでの勝利は1937年以来。
+#   "United have failed to keep a clean sheet in their first 12 games of a top-flight season for the first time since 1930-31" → 1部の開幕12試合で無失点が1度も無いのは1930-31年以来。
+#   "Both of his league games in charge have now ended in 4-0 defeats"（ESPN 50623568）。前の試合は 11/22 リヴァプール戦 0-4（ESPN の日程で確かめた）。
+#   【使わない】talkSPORT の見出し「horror Premier League record smashed」は本文を読めていないので使わない。「プレミア創設以来」の言い方はしない。
+# 自分で数えたもの（ESPN のマンUの日程、eng.1 teams/360）: 最後のリーグ戦の勝利は 8/30 ホームのイプスウィッチ戦 5-2。そのあと10試合で5分5敗（未勝利）。
+#   ESPN 順位表（11/29 取得）: 19位 12試合1勝5分6敗 勝ち点8 得点14 失点27。20位パレス 勝ち点7（11試合、29日にハルと試合）。
+# 次: スカイスポーツの日程 12月2日（水）敵地のニューカッスル戦。
+# 前の本との重なり: 11/20 pochettino_manutd_first_words（就任の言葉）／11/24 wirtz_manutd_finish（リヴァプール 4-0 マンU）／11/16 manager_pochettino。
+#   → 今回の初出は ブレントフォード戦・ホーム初戦・「思っていたより難しい」・枠内4本で4失点・1937年以来・10戦未勝利。リヴァプール戦の中身は繰り返さない（0-4 だったことだけ）。
+# 写真: 3枚（すべてマンU公式の試合記事・監督の記事の写真。配信は scoreplay＝クラブの写真庫）。01＝ポチェッティーノ監督（ベンチ前で指示）、02＝試合後にピッチを歩く監督、03＝試合の場面（マンUの選手とブレントフォードの18番）。
+#   ESPN の写真は credit が via Getty Images なので使っていない。_check_v.png・_check_w.png を目で見た: 監督本人、透かし無し。03 の選手名は確かめていないので台本では名前を言わない。
+# 本人の言葉: あり（ポチェッティーノ監督）→ Y。
+# 反応: 0件（作らない）。
+slot: overseas
+date: "2026年11月29日"
+format: news
+no_main: true
+people: [ポチェッティーノ監督, マンU, ブレントフォード, カラム・ウィルソン, ニューカッスル]
+
+short_style: Y
+short_hook_quote: 思っていたより難しいか？　もちろん、そうです。
+short_photos:
+  - assets/images/20261129_manutd_brentford_0_4/01_v.jpg
+  - assets/images/20261129_manutd_brentford_0_4/03_v.jpg
+  - assets/images/20261129_manutd_brentford_0_4/02_v.jpg
+short_question: マンUは、次のニューカッスル戦で11試合ぶりにリーグ戦で勝てると思いますか。
+short_telops: []
+
+theme:
+  id: manutd_brentford_0_4
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: マンU、ブレントフォードにも0対4。ポチェッティーノ監督が認めた「難しさ」
+  hook: ""
+  question: 2試合続けて0対4のマンUで、ポチェッティーノ監督は何を語ったのか
+  takeaway: 枠内に飛んだ4本が、そのまま4失点。マンUはリーグ戦10試合勝ちがなく、1部の開幕12試合で無失点が1度も無いのは1930-31年以来
+
+thumbnail:
+  layout: face
+  line1: マンU 2試合続けて0対4
+  line2: 監督「もちろん難しい」
+  tags: [マンU, ブレントフォード]
+  photo: assets/images/20261129_manutd_brentford_0_4/01.jpg
+  short_photo: assets/images/20261129_manutd_brentford_0_4/01_v.jpg
+
+answer: 「思っていたより難しい」と認め、「名前と歴史だけでは勝てない」と言った
+watch: 12月2日（水）、敵地のニューカッスル戦
+
+sections:
+  - id: what
+    main: true
+    heading: 2試合続けて0対4。ポチェッティーノ監督は何を語ったのか
+    tier: 報道
+    telop: ポチェッティーノ監督「思っていたより難しい？もちろん」
+    say:
+      - text: マンUがホームでブレントフォードに0対4の敗戦。監督はこう認めました。
+        image: assets/images/20261129_manutd_brentford_0_4/01_w.jpg
+      - voice: ポチェッティーノ監督
+        text: 思っていたより難しいか？　もちろん、そうです。
+        emph: true
+      - voice: ポチェッティーノ監督
+        text: こんな結果は、誰も予想していませんでした。
+        image: assets/images/20261129_manutd_brentford_0_4/02_w.jpg
+        cont: true
+      - voice: ポチェッティーノ監督
+        text: でも、それが現実です。受け入れなければなりません。
+        image: assets/images/20261129_manutd_brentford_0_4/01_w.jpg
+        cont: true
+      - text: ポチェッティーノ監督にとって、就任後初めてのホームの試合でした。
+      - text: 試合は19分と32分に、カラム・ウィルソンが2点。
+        image: assets/images/20261129_manutd_brentford_0_4/03_w.jpg
+      - text: 後半にもコーナーキックとスルーパスから2点を奪われました。
+        image: assets/images/20261129_manutd_brentford_0_4/02_w.jpg
+      - text: 前の試合のリヴァプール戦も0対4の負けでした。
+      - text: マンUはこれでリーグ戦10試合勝ちがなく、順位は19位。
+        image: assets/images/20261129_manutd_brentford_0_4/03_w.jpg
+      - text: 監督は、クラブの名前に頼れないことも口にしました。
+        image: assets/images/20261129_manutd_brentford_0_4/01_w.jpg
+      - voice: ポチェッティーノ監督
+        text: 自分たちの現実を知らなければいけません。
+      - voice: ポチェッティーノ監督
+        text: 私たちはマンチェスター・ユナイテッドです。
+        cont: true
+      - voice: ポチェッティーノ監督
+        text: でも、エンブレムと歴史だけでは勝てません。
+        image: assets/images/20261129_manutd_brentford_0_4/02_w.jpg
+        cont: true
+    official: false
+    quotes_from: [ESPN, スカイスポーツ]
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50623568/mauricio-pochettino-man-united-history-relegation
+      - https://www.skysports.com/football/news/11661/13617771/mauricio-pochettino-admits-manchester-united-job-tougher-than-expected-after-second-successive-4-0-premier-league-thrashing
+      - https://www.manutd.com/en/news/every-word-from-pochettinos-press-conference-brentford-28-nov-2026
+      - https://www.espn.com/soccer/match/_/gameId/401879226
+  - id: shots
+    heading: マンUは、どれだけシュートを打っていたのか
+    tier: 報道
+    telop: シュート25本のマンUが0点、枠内4本のブレントフォードが4点
+    say:
+      - text: シュートの数は、マンUの25本に対して、ブレントフォードは12本。
+        image: assets/images/20261129_manutd_brentford_0_4/03_w.jpg
+        card: {type: table, title: マンU 0-4 ブレントフォード, columns: [項目, マンU, ブレントフォード], rows: [[シュート, 25本, 12本], [枠内, 8本, 4本], [得点, 0, 4]], highlight_row: 0}
+      - text: ゴールの枠に飛んだのは、マンUが8本、ブレントフォードは4本でした。
+        card: {type: table, title: マンU 0-4 ブレントフォード, columns: [項目, マンU, ブレントフォード], rows: [[シュート, 25本, 12本], [枠内, 8本, 4本], [得点, 0, 4]], highlight_row: 1}
+      - voice: ポチェッティーノ監督
+        text: 枠内のシュート4本で、4失点。本当につらい結果です。
+        image: assets/images/20261129_manutd_brentford_0_4/01_w.jpg
+        card: none
+      - voice: ポチェッティーノ監督
+        text: 痛みを感じなければいけない時もあります。
+        cont: true
+      - voice: ポチェッティーノ監督
+        text: ここから、上がっていくしかない。
+        cont: true
+      - text: ブレントフォードがマンUの本拠地で勝つのは、1937年以来です。
+    official: false
+    quotes_from: [スカイスポーツ]
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879226
+      - https://www.skysports.com/football/news/11661/13617771/mauricio-pochettino-admits-manchester-united-job-tougher-than-expected-after-second-successive-4-0-premier-league-thrashing
+      - https://www.espn.com/soccer/story/_/id/50623674/manchester-united-pochettino-relegation-december
+  - id: view
+    viewpoint: true
+    heading: マンUのリーグ戦は、いつから勝てていないのか
+    tier: 報道
+    telop: マンU リーグ戦10試合勝ちなし。1勝で19位
+    say:
+      - text: 見立てです。マンUのリーグ戦の勝利は、ポチェッティーノ監督が来る前の8月30日。
+        image: assets/images/20261129_manutd_brentford_0_4/02_w.jpg
+      - text: イプスウィッチに5対2で勝ってから、5分け5敗です。
+        emph: true
+        card: {type: stats, title: マンU 今季のリーグ戦（12試合）, items: [[10, 試合, 最後の勝利から勝ちなし], [1, 勝, 12試合で], [19, 位, 勝ち点8]], focus: 0}
+      - text: 開幕から12試合、無失点の試合はまだ1つもありません。
+      - text: 1部でこうなるのは、1930年から31年のシーズン以来です。
+      - text: 次は12月2日の水曜日。敵地でニューカッスルと戦います。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360/schedule?season=2026
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.espn.com/soccer/story/_/id/50623674/manchester-united-pochettino-relegation-december
+      - https://www.skysports.com/football/news/11661/13617771/mauricio-pochettino-admits-manchester-united-job-tougher-than-expected-after-second-successive-4-0-premier-league-thrashing

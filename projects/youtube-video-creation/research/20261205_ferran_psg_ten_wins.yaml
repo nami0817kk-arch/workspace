@@ -1,0 +1,136 @@
+# 取材メモ（2026年12月5日）PSG がトゥールーズに2-0、リーグ10連勝。フェラン・トーレスが1得点＋先制点に絡む、マユル退場で64分から10人（ニュースのショート。見せ方 Y＝フェラン本人の言葉から始める）
+# 取材: 2026-12-05。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 出発点: サッカーキング 2234792「PSGがリーグ戦10連勝！ 後半途中から10人も…トゥールーズに2発完勝」（全文）。
+#   15分 ゴッツのクロス→GKレステが弾いた球がマッケンジーに当たり、マッケンジーがクリア、最後はフェランが押し込んだが「その前にラインを割っていたとして、オウンゴール」。
+#   30分 ヌーノ・メンデスの折り返しをフェランが合わせて2点目。64分 マユルが2枚目のイエローで退場。首位PSGはリーグ戦10連勝。
+# ESPN の試合データ（site.api.espn.com fra.1 summary event=401876378、Toulouse 0-2 PSG、12/4 19:45 UTC、トゥールーズの本拠地）:
+#   15分 マッケンジーのオウンゴール／30分 フェラン（右足、ゴール左下、アシスト ヌーノ・メンデス）／56分 マユル警告／64分 マユル2枚目で退場／59分 デンベレ→アクリウシュ／81分 フェラン→ドロ・フェルナンデス。
+#   フェランの得点は1（totalGoals 1）。PSG は先発に入っている＝フェランは PSG 所属（PSG 公式の先発表にも「Ferran (Dro, 81')」、「the Parisian No. 9」）。
+# 気をつけた食い違い: kicker の動画の見出しは「Doppelpack Ferran Torres」（2得点）、Tu Futbolero も「scores twice」。
+#   しかし ESPN の試合データ・サッカーキング・L'Équipe の見出し（「un missile inutile」＝1点目は記録上ムダになった）はどれも1点目をオウンゴールとする。
+#   → 台本は「フェランの得点は1。1点目は押し込んだが記録はオウンゴール」。「2得点」「2発」とは言わない。題もそう組む。
+# PSG 公式（psg.fr）:
+#   ・試合の記事「Ten in a row as Paris win in Toulouse!」: リーグ10連勝。フェランは先制点を呼び込み（precipitated the opener）、30分に2点目。マン・オブ・ザ・マッチ。
+#   ・「Luis Enrique: The team has the ability to stay focused」（ルイス・エンリケ監督と得点者フェランが PSG TV に話した）。フェランの言葉（英語、全文）:
+#       "I'm happy for the victory. It was difficult with one man less, and the important thing is how we work as a team. It was an important victory to get confidence for Tuesday. This was good preparation. Tuesday is gonna be a tough game against a Premier League team. It's always very difficult, but we are more than ready to go. It's great to get the MVP award, I'm happy to get another one and looking forward to the next game."
+#     → 台本の言葉は、この英語を私が日本語にしたもの。語順はなぞらず、日本語として通るように直した。
+# ESPN 順位表（fra.1 standings、12/5 取得）: PSG 13試合10勝2分1敗 勝ち点32 首位／2位パリFC 12試合 勝ち点23（1試合少ない）。差は勝ち点9（beIN の見出し「nine points clear」と一致）。
+# ESPN の PSG の日程: 9/4 モナコ戦 1-2 で負けた後、9/13 ブレスト戦からトゥールーズ戦まで10勝（自分で数えた）。
+# ESPN の PSG の日程（fixture）: 12/12 Paris FC at Paris Saint-Germain（リーグ・アン、ホーム）＝2位との直接対決。
+# ESPN の CL scoreboard 2026-12-08: Paris Saint-Germain at Aston Villa（火曜）＝フェランの言う「火曜のプレミアのチーム」。
+# フェランの移籍（背景）: El Desmarque の見出し「El Barcelona cierra el traspaso de Ferran Torres al PSG」（2026-08）。台本では「今季バルセロナから加わった」とだけ言う。
+# 本人の言葉: あり（PSG 公式、PSG TV）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（目で見た）: どれも PSG 公式の写真集・試合記事（L. Valroff/PSG）。01＝試合後に最優秀選手のトロフィーを持つフェラン、02＝得点後に駆け出す（縦）、03＝ヌーノ・メンデスと喜ぶ、04＝得点後の指さし、05＝背番号9 FERRAN が仲間と集まる（背中）。透かし無し。
+#   サッカーキングの主写真は Getty なので使わない。photopool は PSG の画像が AVIF で取り込めなかったので、同じ写真を jpg で pressphoto に渡して facecrop で切った。
+slot: other
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [フェラン・トーレス, パリ・サンジェルマン, トゥールーズ, マユル, ヌーノ・メンデス, ルイス・エンリケ監督, アストン・ヴィラ]
+
+short_style: Y
+short_hook_quote: 1人少なくて、難しい試合でした。
+short_photos:
+  - assets/images/20261205_ferran_psg_ten_wins/04_v.jpg
+  - assets/images/20261205_ferran_psg_ten_wins/02_v.jpg
+  - assets/images/20261205_ferran_psg_ten_wins/03_v.jpg
+  - assets/images/20261205_ferran_psg_ten_wins/01_v.jpg
+short_question: 10人でも勝ち切ったPSG、火曜のアストン・ヴィラ戦も勝てると思いますか。
+short_telops: []
+
+theme:
+  id: ferran_psg_ten_wins
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: フェラン・トーレス、10人で勝ち切った試合のあとに語ったこと
+  hook: ""
+  question: 10人になったトゥールーズ戦を勝ち切ったフェラン・トーレスは、試合後に何を語ったのか
+  takeaway: PSGは9月にモナコに負けたあと、リーグ戦を10試合続けて勝っている。2位との差は勝ち点9。次は火曜、チャンピオンズリーグで敵地のアストン・ヴィラ戦
+
+thumbnail:
+  layout: face
+  line1: フェラン弾でPSG10連勝
+  line2: 64分から10人でも勝ち切る
+  tags: [フェラン・トーレス, パリ・サンジェルマン]
+  photo: assets/images/20261205_ferran_psg_ten_wins/02_w.jpg
+  short_photo: assets/images/20261205_ferran_psg_ten_wins/04_v.jpg
+
+answer: 1人少なくて難しかった。大事なのはチームとしての戦い方。火曜のプレミアのチームとの試合へ自信になる勝利
+watch: 12月8日（火）のアストン・ヴィラ戦（チャンピオンズリーグ・敵地）
+
+sections:
+  - id: what
+    main: true
+    heading: 10人になって勝ち切った試合のあと、フェランが語ったこと
+    tier: 報道
+    telop: フェラン「1人少なくて、難しい試合でした」
+    say:
+      - text: 退場者を出しながらトゥールーズに勝ったパリ。点を取ったフェラン・トーレスは、こう話しました。
+      - voice: フェラン・トーレス
+        text: 1人少なくて、難しい試合でした。
+        emph: true
+      - voice: フェラン・トーレス
+        text: 大事なのは、チームとしてどう戦うかです。
+        cont: true
+      - text: 試合では、15分の先制点をフェランが押し込みました。
+        image: assets/images/20261205_ferran_psg_ten_wins/03_w.jpg
+      - text: ただ、押し込む前にボールがゴールラインを越えていたとして、記録は相手の選手のオウンゴールになりました。
+        image: assets/images/20261205_ferran_psg_ten_wins/03_w.jpg
+      - text: 30分、ヌーノ・メンデスのゴール前へのパスを、フェランが右足で直接決めて2点目。
+        card: {type: table, title: トゥールーズ 0-2 パリSG, columns: [分, 出来事], rows: [[15分, オウンゴール（マッケンジー）], [30分, フェラン・トーレス], [64分, マユル退場（2枚目の警告）]], highlight_row: 1}
+      - text: 64分には、パリのマユルがこの試合2枚目のイエローカードを受けて退場。
+        card: {type: table, title: トゥールーズ 0-2 パリSG, columns: [分, 出来事], rows: [[15分, オウンゴール（マッケンジー）], [30分, フェラン・トーレス], [64分, マユル退場（2枚目の警告）]], highlight_row: 2}
+        image: assets/images/20261205_ferran_psg_ten_wins/03_w.jpg
+      - text: パリは残りの時間を10人で守り切り、2対0。リーグ10連勝です。
+        card: none
+        image: assets/images/20261205_ferran_psg_ten_wins/05_w.jpg
+      - text: フェランは、この試合の最優秀選手にも選ばれました。
+      - voice: フェラン・トーレス
+        text: また最優秀選手に選ばれて、うれしいです。
+        image: assets/images/20261205_ferran_psg_ten_wins/01_w.jpg
+      - text: 次は12月8日の火曜、チャンピオンズリーグで、イングランドのアストン・ヴィラと戦います。
+        image: assets/images/20261205_ferran_psg_ten_wins/04_w.jpg
+      - voice: フェラン・トーレス
+        text: 火曜に向けて、自信をつける大事な勝利でした。
+    official: false
+    sources:
+      - https://www.psg.fr/en/content/luis-enrique-lequipe-a-cette-capacite-a-etre-connectee-reactions-toulouse-fc-paris-saint-germain-ligue-1-2026-2027
+      - https://www.psg.fr/en/content/dix-a-la-suite-pour-paris-victorieux-a-toulouse-compte-rendu-toulouse-fc-paris-saint-germain-ligue-1-2026-2027
+      - https://www.psg.fr/en/content/diaporama-paris-lemporte-a-toulouse-saison-2026-2027
+      - https://www.soccer-king.jp/news/world/fra/20261205/2234792.html
+      - https://www.espn.com/soccer/match/_/gameId/401876378
+  - id: next
+    heading: フェランが見すえる、火曜のプレミアのチームとの試合
+    tier: 報道
+    telop: アストン・ヴィラ戦へ「準備はできています」
+    say:
+      - text: パリにとっては、ヴィラの本拠地ヴィラ・パークに乗り込む一戦です。
+        image: assets/images/20261205_ferran_psg_ten_wins/02_w.jpg
+      - voice: フェラン・トーレス
+        text: 火曜はプレミアのチームとの、厳しい試合になります。
+      - voice: フェラン・トーレス
+        text: いつだってとても難しい。でも、準備はできています。
+        cont: true
+    official: false
+    sources:
+      - https://www.psg.fr/en/content/luis-enrique-lequipe-a-cette-capacite-a-etre-connectee-reactions-toulouse-fc-paris-saint-germain-ligue-1-2026-2027
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261208
+  - id: view
+    viewpoint: true
+    heading: フェランが点を取ったパリは、モナコに負けてから何試合勝ち続けているか
+    tier: 報道
+    telop: 9月のモナコ戦で負けてから、リーグ戦10連勝
+    say:
+      - text: 見立てです。パリは9月4日にモナコに負けてから、リーグ戦を10試合続けて勝っています。
+        card: {type: stats, title: パリ・サンジェルマンのリーグ戦, items: [["10", 連勝, モナコ戦の負けのあと], ["9", 点差, 2位パリFCとの勝ち点の差]], focus: 0}
+      - text: 2位につける同じパリのクラブ、パリFCとの差は、勝ち点9に広がりました。
+        emph: true
+      - text: フェランたちの次のリーグ戦は12月12日。そのパリFCとの直接対決です。
+        card: none
+        image: assets/images/20261205_ferran_psg_ten_wins/03_w.jpg
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/160/schedule?fixture=true

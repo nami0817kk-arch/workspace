@@ -1,0 +1,154 @@
+# 取材メモ（2026年11月30日）アーセナル 2-2 マンチェスター・シティ。終了間際、グヴァルディオルのヘディングがギェケレシュの腕に当たってもPKにならず、シティが審判の組織に説明を求める声明（ニュースのショート。見せ方 Y＝マレスカ監督の言葉から始める）
+# 日本人の題の代わり（a〜d が弱かったため。日本人以外の題）。
+# 取材: 2026-11-30。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401878753、2026-11-29 16:30 UTC）: アーセナル 2-2 マンチェスター・シティ。
+#   34分 ハーランド（右足、アシスト グヴァルディオル）／40分 ハヴァーツ（頭、アシスト メリーノ）／48分 エンソ・フェルナンデス（右足、アシスト ブアディ、速攻）／
+#   58分 ギェケレシュ途中出場（ウーデゴールと交代）／83分 ティンバー（CKから。「Goal confirmed following VAR Review」）／90+8分 終了。
+#   ESPN の keyEvents には終了間際のハンドの場面は載っていない（PKにならなかったため）。分はプレミアリーグ公式の「Incident - 90+6min」を使う。
+# ESPN 順位表（11/30 取得）: アーセナル 1位 勝ち点29（12試合）／シティ 2位 勝ち点23（12試合）。差は6。
+# プレミアリーグ公式「MW12 VAR decisions explained: Why Gyokeres handball was not awarded」（api.premierleague.com content id 4772129）:
+#   Incident - 90+6min: シティのグヴァルディオルのCKからのゴールに向かうヘディングが、アーセナルのギェケレシュの腕に当たる。ハンドは取られず、VAR は確認を勧めず。
+#   Premier League Match Centre: "The referee’s call of no penalty to Manchester City for a potential handball offence by Gyökeres was checked and confirmed by VAR."
+#     "REF: 'It may hit a hand - I don't think it's deliberate.'" "VAR: 'It’s the left hand, left hand, tucked in.'"
+#   Incident - 83min: エゼのCKをティンバーがファーで。直前にガブリエルがドンナルンマに競る。"checked and confirmed by VAR, with it deemed there was no foul on the goalkeeper and no conclusive evidence of a handball offence by Timber."
+# マンチェスター・シティ公式「Club statement on Arsenal game」（2026-11-29）全文:
+#   "Manchester City are very disappointed in a number of decisions made by the officials during today’s match against Arsenal.
+#    The Club will be writing formally to Pro Ref on Monday to request a full explanation of the key decisions in the game, including both the on-field decision-making processes and the application of VAR.
+#    We expect a detailed response, and we will continue to represent and defend the interests of the Club, our players and our supporters."
+# シティ公式「Performance at Arsenal shows improvements - Maresca」: マレスカ監督の試合後の言葉
+#   “At the end I ran inside the pitch to the referee because I’ve been a player for 20 years,”
+#   “When you make an effort like the players did tonight, and you see some decision that you do not agree, you are frustrated.
+#    “So I understand. We’re going to wait for the apology now. After the Man United game they apologised so we’re going to see if they apologise.”
+#   Asked if he would contact the Premier League: “It’s not my job.”
+#   → 台本の訳「選手があれだけ力を尽くして、納得できない判定を見たら、苛立つものです。」「だから、気持ちは分かります。」「あとは、謝罪を待ちます。」（英語の言葉を私が日本語にした。意味は変えていない）
+# ESPN（James Olley、11/29）アルテタ監督: "With the penalty, I was obviously super worried because there was no time left after that, and I hope the referee has made the right decision."
+#   → 訳「PKの場面は、とても心配でした。あのあと、もう時間がありませんでしたから。」「審判が正しい判断をしたことを願っています。」
+#   ギェケレシュについて「He hits the post」（ポストに当てた）とも話した。
+# Sky Sports（11/29 18:49 UK）: 主審ジョン・ブルックス、VAR ダレン・イングランド。主審は流し、VAR は「腕は自然な位置」として判定を変えず。
+# 気をつけた点:
+#   ・分: Sky の中継の言葉は「97分」、公式は「90+6分」。→ 公式の「90+6分」を使う。
+#   ・VAR の理由: Sky/ESPN は「腕は自然な位置（natural position）」、公式の音声は「left hand, tucked in」。→ 公式の音声の言葉を「左手は体に寄せていた」と訳す（「たたまれていた」は耳で分かりにくいと流れの点検で出た）。
+#   ・ハンドが右手か左手か: 識者（イアン・ライト）は右手だと言うが、識者の見方。台本には入れない。
+#   ・「Pro Ref」は審判の組織の名。中身の説明は一次情報で取れていないので「審判の組織」とだけ言う。
+#   ・マレスカの「マンU戦のあとは謝罪があった」は本人の言葉の中の話で、こちらで裏を取っていない → 台本に入れない。
+#   ・ハーランドの SNS 投稿の件は見出ししか見ていない → 入れない。
+#   ・シティ公式は「ティンバーがドクの髪を引いた」との訴えも退けられたと書くが、公式の判定説明に無い → 入れない。
+# 前の本との重なり: 11/28 maresca_haaland_unhappy（試合前の会見、ハーランドの話）／11/27〜 arsenal_dortmund_gyokeres（CL のゴール）。今回はこの試合の判定と声明で、初出。
+# 【言わないこと】PKが入っていたかどうか（入ったとは言わない）・識者の評価・右手か左手か・謝罪の前例・媒体名。
+# 本人の言葉: マレスカ監督（シティ公式の試合後の言葉）・アルテタ監督（ESPN）。ギェケレシュ本人の言葉は見つからなかった（Sky・ESPN・シティ公式・Google ニュースの見出しを当たった）。→ Y（マレスカ監督）。
+# 写真（目で見た。_pool.png）: 01 のマレスカ監督は頭が写真の上端すれすれで、ショートでは節の帯に頭が隠れたので台本では使わない。 すべてシティ公式（mancity.com）の記事内の写真。01＝マレスカ監督／02＝先制点を喜ぶシティの選手（背番号17が前）／03＝グヴァルディオルのヘディングの場面（シティ公式の声明の主写真）／04＝グヴァルディオルの突破／06＝ブアディらが喜ぶ／07＝エンソ・フェルナンデスが膝で滑る。
+#   ESPN の主写真（ギェケレシュ）は説明に Getty とあったので外した（04 の番号は差し替え）。プレミアリーグ公式の写真は道具が放送局扱いで止めた。アーセナル公式は 503 で読めず。ギェケレシュ本人の使える写真は無い → 台本で「ギェケレシュの写真」とは言わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [アーセナル, マンチェスター・シティ, ギェケレシュ, グヴァルディオル, マレスカ監督, アルテタ監督, ティンバー, ハーランド]
+
+short_style: Y
+short_hook_quote: あとは、謝罪を待ちます。
+short_photos:
+  - assets/images/20261130_arsenal_city_gyokeres_handball/03_v.jpg
+  - assets/images/20261130_arsenal_city_gyokeres_handball/02_v.jpg
+  - assets/images/20261130_arsenal_city_gyokeres_handball/07_v.jpg
+  - assets/images/20261130_arsenal_city_gyokeres_handball/04_v.jpg
+short_question: ギェケレシュの腕に当たった場面は、PKにするべきだったと思いますか。
+short_telops: []
+
+theme:
+  id: arsenal_city_gyokeres_handball
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  opening_image: assets/images/20261130_arsenal_city_gyokeres_handball/02_w.jpg
+  title: ギェケレシュの腕にボール、PKはなし。シティが説明を求めた判定
+  hook: ""
+  question: ギェケレシュの腕に当たったヘディングは、なぜPKにならなかったのか
+  takeaway: 90+6分、グヴァルディオルのヘディングがギェケレシュの腕に当たったが、主審は「わざとではない」、VARは「左手は体に寄せていた」としてPKにしなかった。シティは審判の組織に正式に説明を求めると声明を出し、マレスカ監督は「謝罪を待つ」と話した
+thumbnail:
+  layout: scene
+  line1: ギェケレシュの腕に当たった
+  line2: シティが説明を求めた判定
+  tags: [ギェケレシュ, マンチェスター・シティ]
+  photo: assets/images/20261130_arsenal_city_gyokeres_handball/03_w.jpg
+  short_photo: assets/images/20261130_arsenal_city_gyokeres_handball/03_v.jpg
+
+answer: 主審は「わざとではない」、VARは「左手は体に寄せていた」。シティは説明を求める
+watch: 審判の組織からシティへの回答／12月2日 シティ対リーズ
+sections:
+  - id: what
+    main: true
+    heading: 終了間際のシティのPKの訴えは、なぜ通らなかったのか
+    tier: 報道
+    telop: アーセナル 2-2 シティ。終了間際、シティのPKの訴えは通らず
+    say:
+      - text: アーセナル戦の終了間際、相手の腕に当たってもPKなし。マレスカ監督は話しました。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/06_w.jpg
+      - voice: マレスカ監督
+        text: 選手があれだけ力を尽くしたあとに、
+      - voice: マレスカ監督
+        text: 納得できない判定を見たら、苛立つものです。
+        cont: true
+      - voice: マレスカ監督
+        text: あとは、謝罪を待ちます。
+        emph: true
+      - text: 首位アーセナルとシティ、2対2の同点で迎えた90+6分。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/03_w.jpg
+      - text: シティのグヴァルディオルが、コーナーキックから頭で合わせます。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/03_w.jpg
+      - text: ボールは、アーセナルのギェケレシュの腕に当たります。
+      - text: 主審の判断は「手に当たったかもしれないが、わざとではない」。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/02_w.jpg
+      - text: ビデオ判定の担当も「左手は体に寄せていた」として、見直しを勧めませんでした。
+        emph: true
+      - text: シティは声明で、審判の組織に正式に説明を求めると発表しました。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/07_w.jpg
+    official: true
+    sources:
+      - https://www.premierleague.com/en/news/4772129
+      - https://www.mancity.com/news/mens/club-statement-arsenal-game-referee-decisions-63931579
+      - https://www.mancity.com/news/mens/enzo-maresca-arsenal-2-2-city-reaction-63931576
+      - https://www.skysports.com/football/news/11661/13618120/man-city-denied-by-shocking-var-decision-over-handball-in-thrilling-draw-at-arsenal
+      - https://www.espn.com/soccer/match/_/gameId/401878753
+  - id: flow
+    heading: 終了間際の場面の前に、試合はどう動いていたのか
+    tier: 報道
+    telop: シティが2度リード。83分にティンバーが追いついた
+    say:
+      - text: シティは34分にハーランド、48分にフェルナンデスが決めて2度リード。
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/04_w.jpg
+        card: {type: table, title: アーセナル 2-2 シティ, columns: [分, できごと], rows: [[34分, ハーランドが先制], [40分, ハヴァーツが同点], [48分, フェルナンデスが勝ち越し], [83分, ティンバーが同点], [90+6分, PKの訴えは通らず]], highlight_row: 2}
+      - text: 83分、アーセナルはティンバーが押し込んで追いつきます。
+        card: {type: table, title: アーセナル 2-2 シティ, columns: [分, できごと], rows: [[34分, ハーランドが先制], [40分, ハヴァーツが同点], [48分, フェルナンデスが勝ち越し], [83分, ティンバーが同点], [90+6分, PKの訴えは通らず]], highlight_row: 3}
+      - text: アルテタ監督は、90+6分の場面をこう振り返りました。
+        card: none
+        image: assets/images/20261130_arsenal_city_gyokeres_handball/02_w.jpg
+      - voice: アルテタ監督
+        text: PKの場面は、とても心配でした。
+      - voice: アルテタ監督
+        text: あのあと、もう時間がありませんでしたから。
+        cont: true
+      - voice: アルテタ監督
+        text: 審判が正しい判断をしたことを願っています。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401878753
+      - https://www.premierleague.com/en/news/4772129
+      - https://www.espn.com/soccer/story/_/id/50636048/mikel-arteta-arsenal-man-city-gyokeres
+  - id: view
+    viewpoint: true
+    heading: この判定は、首位争いの勝ち点にどう響いたのか
+    tier: 背景
+    telop: アーセナルは勝ち点29で首位、シティは23で2位。差は6のまま
+    say:
+      - text: 見立てです。この引き分けで、首位アーセナルとシティの勝ち点の差は6のまま。
+        card: {type: table, title: プレミアリーグ, columns: [順位, クラブ, 勝ち点], rows: [[1, アーセナル, 29], [2, シティ, 23]], highlight_row: 1}
+      - text: PKが与えられて決まっていれば、差は3まで縮まっていました。
+        emph: true
+      - text: 次は、シティが求めた説明に、審判の組織がどう答えるかです。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.mancity.com/news/mens/enzo-maresca-arsenal-2-2-city-reaction-63931576

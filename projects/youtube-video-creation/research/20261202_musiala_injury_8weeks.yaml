@@ -1,0 +1,166 @@
+# 取材メモ（2026年12月2日）ムシアラの右太ももの筋肉のけが。離脱が最大8週間に延びる可能性（報道）と、コンパニ監督の言葉（ニュースのショート。見せ方 Y＝監督の言葉から始める）
+# 取材: 2026-12-02。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: サッカーキング 2026-12-02「ハムストリング負傷のムシアラ、離脱期間が長期化か…最大8週間の戦線離脱の可能性」→ 元はドイツの Sky Sport の報道（12/1 と書くが、Sky の記事は 11/30 18:50）。
+# 「最大8週間」は誰の言葉か（確度を分けた）:
+#   ・クラブの発表（11/27 金 午後。fcbayern.com は時間切れで読めず、WELT が全文2文を引用、SZ・bundesliga.com 公式も同じ中身）:
+#       „Die medizinische Abteilung des FC Bayern hat bei Jamal Musiala am heutigen Freitag eine Muskelverletzung im rechten Oberschenkel diagnostiziert. Damit fällt Musiala bis auf Weiteres aus.“
+#       bundesliga.com（公式）: "diagnosed Jamal Musiala with a muscle injury in his right thigh on Friday, ruling the German playmaker out until further notice."
+#     → 確定はここまで。「右の太ももの筋肉のけが」「当面のあいだ離脱」。期間・けがの種類（肉離れ）はクラブは言っていない（WELT「Der FC Bayern bestätigte nicht die genaue Art der Verletzung」）。
+#   ・Sky Sport（Florian Plettenberg、11/30 18:50「Bayern bangt um Musiala: Ausfall droht länger als gedacht zu werden」。WebFetch で要約のみ取得）: 右太ももの Muskelfaserriss が再発、MRT で確認。「bis zu acht Wochen」。最初は4〜6週間と見られていた。リハビリの最初は国外へ。
+#     n-tv 11/30 18:45 と 12/1 06:11 が同じ Sky の報道を本文で伝える: „Nach Sky-Informationen könnte der 23-Jährige mit seinem Muskelfaserriss im rechten Oberschenkel bis zu acht Wochen ausfallen. Zunächst war von vier bis sechs Wochen die Rede gewesen.“
+#       „Der Nationalspieler plant nach Sky-Informationen, kurzfristig zu verreisen und seine Reha außerhalb Münchens zu beginnen.“
+#       „Wann genau er … auf den Rasen zurückkehren kann, soll sich dem Pay-TV-Sender zufolge bei weiteren Untersuchungen in der kommenden Woche zeigen.“
+#     → 「最大8週間」「最初は4〜6週間」「リハビリは国外から」は報道（tier: 報道）。台本では「報道です。クラブは期間を出していません」と分けて言う。
+# 「ハムストリング」について: クラブの言葉は「右の太ももの筋肉」。英語圏（AFP 系）は hamstring と書くが、一次の言葉に合わせて台本は「右の太ももの筋肉のけが」とする（病名を狭めない決まり）。
+# ESPN の試合データ（復帰後の2試合）:
+#   ・ger.1 event=401884736（2026-11-20 19:30 UTC）バイエルン 1-1 ケルン。70分 ムシアラ（ライマーと交代で出場）。
+#   ・uefa.champions event=401915377（2026-11-25 20:00 UTC）リール 2-1 バイエルン。76分 ムシアラ（ビショフと交代で出場）。
+#   → SZ「In beiden Partien wurde er 20 beziehungsweise 15 Minuten vor dem Schlusspfiff eingewechselt」と一致。
+# 前のけが（背景・報道）:
+#   ・WELT 11/27: 9月、ネーションズリーグのオランダ戦（1-1）の前のウォーミングアップで Muskelfaserriss。公式戦9試合を欠場。
+#     „da Musiala für die Reha der Verletzung an derselben Stelle vor zwei Monaten auch schon acht statt der ursprünglich geplanten vier Wochen brauchte.“
+#   ・n-tv 11/30: „an derselben Stelle verletzt. Nach rund acht Wochen Pause gab er am 20. November … sein Comeback.“ „Dort [Lille] brach die alte Verletzung wieder auf.“
+#   → 「前回も同じ場所。最初は4週間の見込みが、戻るまで約8週間」は報道として見立てに使う。
+# コンパニ監督の言葉（ハンブルク戦 11/28 のころ。FCBinside 11/29 がドイツ語で全文、Bavarian Football Works 11/29 が英語で同じ中身（@iMiaSanMia 経由）。どの場で話したかは記事に書いていないので台本でも言わない）:
+#   „Es ist eine neue Phase, eine neue Situation, eine neue Realität. Wir müssen dem jungen Mann einfach etwas Zeit geben. Jamal braucht jetzt etwas Ruhe und Stille, damit er seinen Weg finden kann. Schauen wir uns die Person hinter dem Fußballer an“
+#   „Vielleicht könnt auch ihr dazu beitragen, damit wir wieder mehr über Fußball reden können. Natürlich kann ich nicht vorschreiben, was andere tun. Aber das wäre sicherlich mein Wunsch“
+#   英語（BFW）: "It's a new phase, a new situation, a new reality. We simply have to give the young man a little time. Jamal needs some calm and quiet now so that he can find his way. Let's look at the person behind the footballer."
+#   → 台本の言葉は、ドイツ語を私が日本語にしたもの。語順はなぞらず日本語として通るようにした。
+#   11/30 の会見（Merkur）: „Dann ist es schwer zu sagen, ob erst Ismael Saibari oder Jamal Musiala zurückkommen.“ → 使わない（順番の話で題から外れる）。
+# エベール（スポーツ担当の取締役）: ハンブルク戦 0-0 のあと（n-tv 11/30）„Wir geben ihm jetzt einfach mal Ruhe“ → 使わない（監督の言葉と同じ中身で二度になる）。
+# 前の本との重なり: scripts/20261127_kimmich_musiala（キミッヒの批判・ドレーゼンの返事・契約と検査の日付・神経の病気）／11/22 musiala_fifpro。
+#   → 今回は、けがの期間（クラブの発表と報道の差）と監督の言葉。キミッヒ・幹部の発言・契約・病気の話はしない。
+#   scripts/20261202_pavlovic_hattrick_hertha（同日、バイエルン 6-1 ヘルタ）→ ヘルタ戦の話は1字も入れない。
+# 【言わないこと】神経の病気の中身／幹部の発言・給与／国外のリハビリ先（報道に地名なし）／「ハムストリング」の断定。
+# 写真: 01＝fcbinside.de の主写真（リール戦のベンチのムシアラ。キャプション「Foto: IMAGO」、透かしなし）。c_musiala＝Commons CC BY-SA 4.0（Bryan Berlin、2026-06-25 W杯。11/27 の回と同じファイルなので行の入れ替え用にだけ使う）。
+#   pair＝コンパニ（Commons CC0、Timmy96、2023年）とムシアラを pairphoto で並べた1枚（監督の言葉の行用）。WELT の写真はファイル名が gyi-（Getty）なので外した。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: world
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [ムシアラ, バイエルン, コンパニ監督]
+
+short_style: Y
+short_hook_quote: サッカー選手の向こうにいる、ひとりの人間を見ましょう。
+short_photos:
+  - assets/images/20261202_musiala_injury_8weeks/01_v.jpg
+  - assets/images/20261202_musiala_injury_8weeks/c_musiala/01_v.jpg
+  - assets/images/20261202_musiala_injury_8weeks/pair/01_v.jpg
+short_question: ムシアラは、年明けにどんな姿で戻ってくると思いますか。
+short_telops: []
+
+theme:
+  id: musiala_injury_8weeks
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: ムシアラ、離脱が最大8週間に延びる可能性。コンパニ監督が求めたこと
+  hook: ""
+  question: ムシアラのけがは、どれくらい長引くと伝えられているのか
+  takeaway: クラブの発表は「当面のあいだ離脱」だけで、期間は書いていない。最大8週間は報道。前回も同じ場所のけがで、最初の4週間の見込みが約8週間かかっていた
+
+thumbnail:
+  layout: face
+  line1: ムシアラ 離脱は最大8週間か
+  line2: 監督「人間を見よう」
+  tags: [ムシアラ, バイエルン]
+  photo: assets/images/20261202_musiala_injury_8weeks/01_w.jpg
+  short_photo: assets/images/20261202_musiala_injury_8weeks/01_v.jpg
+
+answer: 最初は4〜6週間と伝えられていたが、最大8週間になる可能性があると報じられた。クラブは期間を発表していない
+watch: 次の検査で、戻る時期が見えてくる
+
+sections:
+  - id: what
+    main: true
+    heading: ムシアラの離脱は、どれくらい長引くと伝えられているのか
+    tier: 報道
+    telop: ムシアラ、離脱は最大8週間の可能性（報道）
+    say:
+      - text: 復帰したばかりのムシアラ。離脱は最大8週間の可能性と報じられました。
+        image: assets/images/20261202_musiala_injury_8weeks/01_w.jpg
+      - text: コンパニ監督は、こう話しています。
+      - voice: コンパニ監督
+        text: サッカー選手の向こうにいる、ひとりの人間を見ましょう。
+        emph: true
+        image: assets/images/20261202_musiala_injury_8weeks/pair/02.jpg
+      - voice: コンパニ監督
+        text: 若い彼に、少し時間をあげないといけない。
+        cont: true
+      - text: そのけがの発表は11月27日。クラブは、右の太ももの筋肉のけがと伝えました。
+        image: assets/images/20261202_musiala_injury_8weeks/c_musiala/01_w.jpg
+      - text: チャンピオンズリーグのリール戦で、また同じ場所を痛めたと伝えられています。
+        short_only: true
+      - text: 発表には、当面は試合に出られない、とだけ書かれていて、期間はありません。
+        image: assets/images/20261202_musiala_injury_8weeks/c_musiala/01_w.jpg
+      - text: 当初、離脱は4週間から6週間と伝えられていました。
+        emph: true
+      - text: 9月の同じ場所のけがでは、戻るまでに約8週間かかっていました。
+        image: assets/images/20261202_musiala_injury_8weeks/01_w.jpg
+        short_only: true
+      - text: リハビリの最初は、国外で行う予定だとも報じられています。
+        image: assets/images/20261202_musiala_injury_8weeks/c_musiala/01_w.jpg
+      - text: ムシアラを焦らせないために、監督は報じる側にもこう呼びかけています。
+        image: assets/images/20261202_musiala_injury_8weeks/01_w.jpg
+      - voice: コンパニ監督
+        text: 皆さんにも、力を貸してほしいんです。
+        image: assets/images/20261202_musiala_injury_8weeks/pair/01.jpg
+      - voice: コンパニ監督
+        text: また、サッカーの話ができるように。
+        cont: true
+      - voice: コンパニ監督
+        text: 人のすることを、私が決めることはできません。
+        cont: true
+      - voice: コンパニ監督
+        text: でも、それが私の願いです。
+        cont: true
+    official: false
+    quotes_from: [FCBinside, Bavarian Football Works]
+    sources:
+      - https://www.welt.de/sport/fussball/bundesliga/article6b0989826a4ea151d91c2886/fc-bayern-musiala-faellt-bis-auf-weiteres-aus-wortkarge-pressemitteilung.html
+      - https://www.bundesliga.com/en/bundesliga/news/jamal-musiala-sidelined-thigh-injury-bayern-munich-40165
+      - https://sport.sky.de/fussball/artikel/bayern-bangt-um-musiala-ausfall-droht-laenger-als-gedacht-zu-werden/13618435/34130
+      - https://www.n-tv.de/sport/fussball/transfermarkt/Transfer-Ticker-Jamal-Musiala-koennte-dem-FC-Bayern-bis-zu-acht-Wochen-fehlen-id31595521.html
+      - https://fcbinside.de/2026/11/29/kompany-ueber-musiala-drama-braucht-jetzt-ruhe-und-stille/
+      - https://www.bavarianfootballworks.com/bayern-munich-injuries/287449/vincent-kompany-asks-for-patience-as-jamal-musiala-recovers-from-injury
+      - https://www.espn.com/soccer/match/_/gameId/401915377
+  - id: comeback
+    heading: 復帰から2試合目で、何が起きたのか
+    tier: 報道
+    telop: 復帰2試合目のリール戦で再発
+    say:
+      - text: ムシアラが試合に戻ったのは11月20日、ケルン戦の70分から、途中出場でした。
+        card: {type: timeline, title: ムシアラ 復帰からの1週間, rows: [[11月20日, ケルン戦 70分から出場], [11月25日, リール戦 76分から出場], [11月27日, クラブがけがを発表]], highlight_row: 0}
+      - text: 5日後のリール戦も、76分から途中出場。
+        card: {type: timeline, title: ムシアラ 復帰からの1週間, rows: [[11月20日, ケルン戦 70分から出場], [11月25日, リール戦 76分から出場], [11月27日, クラブがけがを発表]], highlight_row: 1}
+      - text: この試合で、同じ場所のけがが再発したと伝えられています。
+        card: {type: timeline, title: ムシアラ 復帰からの1週間, rows: [[11月20日, ケルン戦 70分から出場], [11月25日, リール戦 76分から出場], [11月27日, クラブがけがを発表]], highlight_row: 1}
+      - text: 2日後の検査で、けがが分かりました。
+        card: {type: timeline, title: ムシアラ 復帰からの1週間, rows: [[11月20日, ケルン戦 70分から出場], [11月25日, リール戦 76分から出場], [11月27日, クラブがけがを発表]], highlight_row: 2}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884736
+      - https://www.espn.com/soccer/match/_/gameId/401915377
+      - https://www.n-tv.de/sport/fussball/transfermarkt/Transfer-Ticker-Jamal-Musiala-koennte-dem-FC-Bayern-bis-zu-acht-Wochen-fehlen-id31595521.html
+      - https://www.sueddeutsche.de/sport/fc-bayern-musiala-verletzung-oberschenkeoe-li.3587348
+  - id: view
+    viewpoint: true
+    heading: 前回の同じ場所のけがと比べると、何が見えるのか
+    tier: 報道
+    telop: 前回は4週間の見込みが、約8週間
+    say:
+      - text: 見立てです。ムシアラの前回のけがも、同じ右の太ももでした。
+        card: {type: table, title: ムシアラ 右太もものけがの見込み, columns: [時期, 最初の見込み, 実際・報道], rows: [[9月, 4週間, 約8週間で復帰], [11月, 4〜6週間, 最大8週間（報道）]], highlight_row: 0}
+      - text: 9月は最初4週間の見込みが、戻るまで約8週間。公式戦9試合を欠場しました。
+      - text: 今回報じられた最大8週間は、前回、実際に戻るまでにかかった長さと同じです。
+        card: {type: table, title: ムシアラ 右太もものけがの見込み, columns: [時期, 最初の見込み, 実際・報道], rows: [[9月, 4週間, 約8週間で復帰], [11月, 4〜6週間, 最大8週間（報道）]], highlight_row: 1}
+      - text: 8週間なら、戻るのは1月下旬ごろ。今年の試合には間に合いそうにありません。
+        emph: true
+        card: none
+      - text: 戻る時期は、来週の検査を待って決まりそうです。
+    official: false
+    sources:
+      - https://www.welt.de/sport/fussball/bundesliga/article6b0989826a4ea151d91c2886/fc-bayern-musiala-faellt-bis-auf-weiteres-aus-wortkarge-pressemitteilung.html
+      - https://www.n-tv.de/sport/fussball/Jamal-Musiala-faellt-wohl-laenger-aus-als-befuerchtet-id31596632.html
+      - https://www.espn.com/soccer/match/_/gameId/401884736

@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月3日）ハキミが2年連続でアフリカ年間最優秀選手（CAF Awards 2026）。受賞の場で語ったこと（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-03。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: Foot Mercato「CAF Awards 2026 : Achraf Hakimi remporte encore le Ballon d'Or africain」（全文）／VI「Saibari grijpt naast eretitel: Hakimi opnieuw Afrikaans Speler van het Jaar」（全文）。
+# 出典で確かめたこと:
+#   ・CAF 公式（cafonline.com「Achraf Hakimi and Temwa Chawinga crowned African Players of the Year…」）＝一次情報:
+#       2026-12-02、ナイジェリアのラゴスで発表。男子の年間最優秀選手 Achraf Hakimi (Morocco / Paris Saint-Germain)。"retained his title"。
+#       PSG は2026年にチャンピオンズリーグとリーグ・アンを連覇（"defended both their UEFA Champions League title and their Ligue 1 crown in 2026"）。
+#       同じ夜にモロッコは代表チーム賞・監督賞（ワフビ）・GK賞（ブヌ）も。
+#   ・Hespress English: 最終候補5人＝ハキミ、ブラヒム・ディアス、サイバリ（モロッコ）、マネ、パプ・ゲイェ（セネガル）。2025年に続く2年連続。
+#   ・Foot Mercato: 2026年（暦年）は7得点18アシスト、計25は暦年で自己最多（年はまだ終わっていない）。ワールドカップ2026はベスト8。
+#       2年連続で取った選手として エトー、ヤヤ・トゥーレ、サラー、ディウフ を挙げる。歴代の受賞者の一覧も載る（2001・2002 ディウフ／2003〜2005 エトー／2011〜2014 ヤヤ・トゥーレ／2017・2018 サラー）。
+#   ・Yabiladi: 2年続けて取ったモロッコ人は初めてで、アフリカ全体では5人目（"le premier Marocain à conserver cette distinction deux années de suite et le cinquième à l'échelle continentale"）。
+#   ・VI: PSG で仏リーグとCL、モロッコでワールドカップのベスト8。
+#   ・Le360 Sport（受賞の言葉。フランス語で全文を読んだ）:
+#       «Je n'ai pas les mots pour décrire ce moment, mais j'aimerais commencer par remercier Allah de m'avoir donné l'opportunité d'être ici une nouvelle fois. Après une longue saison marquée par une grosse blessure, je remercie encore Allah de me permettre d'être debout ici aujourd'hui».
+#       «Je conclurai avec mes parents, dont certains sont présents ici, mon frère et ma sœur. Sans votre soutien, je ne serais pas là. Je pense aussi à ma mère, qui n'a pas pu venir. Je sais d'ailleurs qu'elle me regarde. Je t'aime, maman».
+#       （国王・PSG の会長と監督・代表への感謝もあるが、今回は使わない）
+#       地の文: モロッコにとって6つ目のアフリカ最優秀選手。ファラス1975、ティムミ1985、ザキ1986、ハッジ1998、ハキミ2025。2度取ったモロッコ人は初めて。
+#       → 台本の言葉は、このフランス語を私が日本語にしたもの（本人が話した言語の原文は取れていない。フランス語の記事の訳を、さらに日本語にした）。
+# 自分で数えたもの: モロッコの受賞（le360 の一覧）。1975〜2024年の50年で4回、ハキミは2025・2026年の2年で2回。
+#   2年連続の5人（Foot Mercato の一覧から）: ディウフ 2001・2002／エトー 2003〜2005／ヤヤ・トゥーレ 2011〜2014／サラー 2017・2018／ハキミ 2025・2026。
+#   （マネは2019と2022で、間の2年は表彰が無い。Foot Mercato・Yabiladi とも「連続」に数えていないので、こちらも数えない）
+# 写真（目で見た）: 記事の写真は使えるものが無かった（CAF の主写真はドログバ、le360 は AFP、Foot Mercato の主写真の出どころは epa＝代理店、Yabiladi は代表チームの画像）。
+#   Commons の本人の写真2枚（01＝2024年 CC BY-SA 4.0 MFonzatti、元の大きさ 3110x3101／03＝2023年 CC BY-SA 4.0 Nawfel Ajari）と、01の上半身を寄せて切った05。どれもモロッコ代表のユニフォーム。
+#   （03を寄せて切った04はショートで2.7倍に伸びるので使わない。03はショートの写真の入れ替え（_v）と次の節だけ）
+# 気をつけた点:
+#   ・「アフリカ年間最優秀選手」は CAF の賞。報道の言う「アフリカのバロンドール」は呼び名なので、台本では CAF の名前で言う。
+#   ・le360 の写真は AFP なので使わない（写真の出どころから外す）。
+#   ・「大きなけが」は本人の言葉の中だけ。けがの中身は確かめていないので、地の文では触れない。
+# 前の本との重なり: 公開済みにハキミの回は無い（scripts を名前で引いた）。
+# 本人の言葉: あり（上のフランス語）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: other
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [ハキミ, パリ・サンジェルマン, モロッコ, ディウフ, エトー, ヤヤ・トゥーレ, サラー]
+
+short_style: Y
+short_hook_quote: この瞬間を言い表す言葉がありません。
+short_photos:
+  - assets/images/20261203_hakimi_caf_award/01_v.jpg
+  - assets/images/20261203_hakimi_caf_award/03_v.jpg
+  - assets/images/20261203_hakimi_caf_award/05_v.jpg
+short_question: ハキミは、来年3年連続でアフリカの最優秀選手に選ばれると思いますか。
+short_telops: []
+
+theme:
+  id: hakimi_caf_award
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: ハキミ、2年連続のアフリカ年間最優秀選手。受賞の言葉の最後に呼んだ人
+  hook: ""
+  question: 2年連続でアフリカの最優秀選手に選ばれたハキミは、受賞の場で何を語ったのか
+  takeaway: モロッコの受賞は1975年から2024年までの50年で4回。ハキミは2025年と2026年の2年で2回を加え、2年連続で取った5人目になった
+
+thumbnail:
+  layout: face
+  line1: ハキミ アフリカ最優秀選手
+  line2: 2年連続で5人目
+  tags: [ハキミ, モロッコ]
+  photo: assets/images/20261203_hakimi_caf_award/01_w.jpg
+  short_photo: assets/images/20261203_hakimi_caf_award/01_v.jpg
+
+answer: 言葉にならない、と始め、最後に家族と、会場に来られなかった母に呼びかけた
+watch: PSG の次のリーグ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 2年連続のアフリカ最優秀選手。ハキミが受賞の場で語ったこと
+    tier: 報道
+    telop: ハキミ「この瞬間を言い表す言葉がありません」
+    say:
+      - text: パリ・サンジェルマンのハキミが、去年に続いて受賞。壇上での第一声です。
+      - voice: ハキミ
+        text: この瞬間を言い表す言葉がありません。
+        emph: true
+      - voice: ハキミ
+        text: 大きなけがのあった、長いシーズンでした。
+      - voice: ハキミ
+        text: 今日またここに立たせてくれた神に、感謝しています。
+        cont: true
+      - text: 2年続けての受賞は、史上5人目です。
+        image: assets/images/20261203_hakimi_caf_award/04_w.jpg
+      - text: 受賞の言葉の最後に、ハキミは家族の名前を挙げました。
+        image: assets/images/20261203_hakimi_caf_award/03_w.jpg
+      - voice: ハキミ
+        text: みんなの支えがなければ、ここにはいませんでした。
+      - voice: ハキミ
+        text: 来られなかった母のことも思っています。きっと見てくれている。
+        image: assets/images/20261203_hakimi_caf_award/05_w.jpg
+      - voice: ハキミ
+        text: 大好きだよ、母さん。
+        cont: true
+        emph: true
+    official: false
+    sources:
+      - https://www.cafonline.com/news/achraf-hakimi-and-temwa-chawinga-crowned-african-players-of-the-year-at-a-star-studded-2026-caf-awards-ceremony-in-lagos/
+      - https://sport.le360.ma/football/lions-atlas/caf-awards-2026-la-reaction-dachraf-hakimi-apres-son-deuxieme-ballon-dor-africain_4ENEC7JB75DJROP6JZGDT5YXKI/
+      - https://en.hespress.com/150403-achraf-hakimi-wins-2026-caf-african-player-of-the-year-award-for-second-consecutive-time.html
+      - https://www.yabiladi.com/articles/details/209487/awards-2026-hakimi-ballon-d-or.html
+      - https://www.footmercato.net/a8159204407217008637-caf-awards-2026-achraf-hakimi-remporte-encore-le-ballon-dor-africain
+  - id: history
+    heading: 前の4人と、ハキミの2026年
+    tier: 報道
+    telop: 2年以上続けて受賞した5人
+    say:
+      - text: 発表は12月2日、ナイジェリアのラゴス。アフリカサッカー連盟の表彰の場でした。
+        image: assets/images/20261203_hakimi_caf_award/01_w.jpg
+      - text: 2年以上続けて取ったのは、ディウフ、エトー、ヤヤ・トゥーレ、サラー、そしてハキミ。
+        image: assets/images/20261203_hakimi_caf_award/04_w.jpg
+        card: {type: table, title: 2年以上続けて受賞した選手, columns: [選手, 国, 受賞の年], rows: [[ディウフ, セネガル, "2001・2002"], [エトー, カメルーン, "2003〜2005"], [ヤヤ・トゥーレ, コートジボワール, "2011〜2014"], [サラー, エジプト, "2017・2018"], [ハキミ, モロッコ, "2025・2026"]], highlight_row: 4}
+      - text: 2026年、ハキミはパリ・サンジェルマンでチャンピオンズリーグを連覇。
+        image: assets/images/20261203_hakimi_caf_award/03_w.jpg
+        card: none
+      - text: ヨーロッパのクラブ王者を決める大会です。フランスのリーグ・アンも連覇しました。
+      - text: モロッコ代表では、ワールドカップのベスト8でした。
+        image: assets/images/20261203_hakimi_caf_award/04_w.jpg
+      - text: 1年の数字は、ここまで7得点18アシスト。ハキミにとって自己最多です。
+    official: false
+    sources:
+      - https://www.cafonline.com/news/achraf-hakimi-and-temwa-chawinga-crowned-african-players-of-the-year-at-a-star-studded-2026-caf-awards-ceremony-in-lagos/
+      - https://www.footmercato.net/a8159204407217008637-caf-awards-2026-achraf-hakimi-remporte-encore-le-ballon-dor-africain
+  - id: view
+    viewpoint: true
+    heading: モロッコの受賞の歴史の中で、ハキミの2年はどれだけ大きいか
+    tier: 背景
+    telop: モロッコの受賞 50年で4回→ハキミは2年で2回
+    say:
+      - text: 見立てです。モロッコの受賞は、1975年から2024年までの50年で4回。
+        card: {type: table, title: モロッコの受賞, columns: [年, 選手], rows: [["1975", ファラス], ["1985", ティムミ], ["1986", ザキ], ["1998", ハッジ], ["2025", ハキミ], ["2026", ハキミ]], highlight_row: 5}
+      - text: ハキミは、そこへ2年で2回を加えました。
+        emph: true
+      - text: 来年も選ばれれば、3年連続はエトー、ヤヤ・トゥーレに続いて3人目になります。
+        card: none
+    official: false
+    sources:
+      - https://sport.le360.ma/football/lions-atlas/caf-awards-2026-la-reaction-dachraf-hakimi-apres-son-deuxieme-ballon-dor-africain_4ENEC7JB75DJROP6JZGDT5YXKI/
+      - https://www.yabiladi.com/articles/details/209487/awards-2026-hakimi-ballon-d-or.html
+      - https://www.footmercato.net/a8159204407217008637-caf-awards-2026-achraf-hakimi-remporte-encore-le-ballon-dor-africain

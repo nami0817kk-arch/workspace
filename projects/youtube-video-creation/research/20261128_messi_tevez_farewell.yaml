@@ -1,0 +1,142 @@
+# 取材メモ（2026年11月28日）メッシがテベスの引退試合（12/20、ボンボネーラ）に出場へ。テベスは「メッシとクリスティアーノを一緒に」と望む（ニュースのショート。見せ方 Y＝テベス本人の言葉から）
+# 取材: 2026-11-28。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと、各紙のトップページのリンクだけ）。
+# 出典で確かめたこと:
+#   ・ESPN 2026-11-27「Lionel Messi to play in Carlos Tevez farewell match in Argentina」（ESPN のニュース API で本文を読んだ）:
+#       テベスは2022年に引退。12月20日にボカの本拠地ラ・ボンボネーラで引退試合。メッシの出場は confirmed。
+#       2人は代表で2005〜2015年に一緒にプレーし、2006年と2010年のW杯を一緒に戦った。
+#       メッシにとっては、10月6日のベナンとの親善試合（代表最後の試合）以来のアルゼンチンでの試合になる。
+#       ほかにリオ・ファーディナンド、ブッフォン、パレルモ、アグエロも参加を確かめている。
+#   ・ESPN の試合データ（fifa.friendly summary event=401921408、2026-10-06 23:00 UTC、エスタディオ・マス・モヌメンタル、ブエノスアイレス）: アルゼンチン 3-0 ベナン。メッシは先発・フル出場、48分と61分にアシスト、71分にPKでゴール。
+#   ・Clarín 11/26「Tevez confirmó que Messi estará en su despedida…」（全文）: 催しの名前は「El Último Baile（最後のダンス）」。12月20日（日）、ボンボネーラ。メッシの参加は木曜（11/26）に主催者が発表（SNS で「¡Leo Messi, la Bombonera te espera!」）。
+#       テベスは10月末にリオ・ファーディナンドとの対談で「メッシもリケルメもプレーする」と先に話していた。テベスは2022年6月、38歳で引退。ESPN が中継。クリスティアーノ・ロナウドは確定していない。
+#   ・Olé 11/26「Tevez: el sueño de traer a Cristiano a su despedida…」（全文）: テベスは TyC Sports のインタビューで、クリスティアーノはまだ公式にできないが来てほしいのが夢だ、と（Olé の地の文）。
+#       実現すればメッシとクリスティアーノが同じチームでプレーするのは初めて（Olé の地の文）。
+#       テベスの言葉（スペイン語の原文）: "Lo que me voy a reír cuando Messi o Cristiano lo pasen al Flaco Schiavi. No los ve. Le digo 'Flaco, preparate porque no los va a poder ni ver a esos. …'"
+#         → 台本はこれを日本語にしたもの（「メッシかクリスティアーノがスキアビを抜いていくのを見たら、大笑いするだろうな」「あいつには2人が見えないよ」）。後半の下品な言い回し（Culo para arriba…）は使わない。
+#         Flaco＝ロランド・スキアビ（元ボカのDF）。
+#       監督は「ボカ側はビアンチ、友人側はマンチーニ」（テベスの言葉）。
+#   ・A Bola 11/27（全文）: テベスはメッシとクリスティアーノを同じチームで並べたい。メッシは確定、クリスティアーノ（マンチェスター・ユナイテッドの元同僚）はこれから説得。同じ言葉をポルトガル語で引いている（Olé と同じ発言）。
+#   ・Foot Mercato 11/27（見出し）「Tevez veut réunir Messi et Cristiano Ronaldo pour son jubilé」。
+# 確度: メッシの出場＝主催者の発表を Clarín・ESPN が伝えた（報道）。ロナウド＝未定（テベスの希望。報道）。
+#   Olé の「12/20 はアル・ナスルがスーパーカップ準決勝」は ESPN の日程で確かめられなかったので使わない。
+# 自分で数えたもの: メッシの代表最後の試合（10/6）から引退試合（12/20）まで75日。代表で一緒だった期間 2005〜2015年＝10年（ESPN）。
+# 前の本との重なり: 20261118_messi_afa_break（協会への書面）／20261120_nico_paz_messi_mother（代表最後の試合の楽屋）／20261115_scaloni_no_messi。テベスの題は posted・scripts に無し。
+#   → 今回の初出: テベスの引退試合・メッシの出場・ロナウドへの望み。代表最後の試合は「以来」の一言だけ。
+# 【言わないこと】ロナウドの出場を決まったように言う／アル・ナスルの日程（未確認）／テベスの言葉の下品な部分。
+# 本人の言葉: あり（テベス。TyC Sports のインタビューを Olé・A Bola が引用。スペイン語を日本語にした）。Y。
+# 写真（目で見た。_pool.png）: 01＝テベスとコラピント（Olé の記事の写真）／03＝テベス（Foot Mercato の主写真、インデペンディエンテの会見の場）／06＝代表でハイタッチするメッシとテベス（Clarín の主写真、説明「Tevez y Messi en la Selección.」）。
+#   外した: 02（01 と同じ写真）、04・05・07（主催者の告知の画像。文字入りの合成）、08（A Bola。記事に IMAGO の表記があり、ロナウドの後ろ姿）。Olé の記事のうち「(Reuters)」「(Foto: EFE)」の説明の写真は取り込んでいない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: other
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [テベス, メッシ, クリスティアーノ・ロナウド, ボカ・ジュニアーズ, スキアビ]
+
+short_style: Y
+short_hook_quote: メッシかクリスティアーノが、スキアビを抜いていくのを見たら、
+short_photos:
+  - assets/images/20261128_messi_tevez_farewell/09_v.jpg
+  - assets/images/20261128_messi_tevez_farewell/06_v.jpg
+  - assets/images/20261128_messi_tevez_farewell/02_v.jpg
+short_question: メッシとクリスティアーノ・ロナウドが同じチームで並ぶところ、見たいですか。
+short_telops: []
+
+theme:
+  id: messi_tevez_farewell
+  league: england
+  league_name: アルゼンチン
+  prefix: ""
+  title: テベスの引退試合にメッシが出場へ。テベスがもう1人呼びたい選手とは
+  hook: ""
+  opening_image: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+  question: メッシの出場が決まったテベスの引退試合で、テベスはほかに誰を望んでいるのか
+  takeaway: メッシは代表最後の試合から75日で、アルゼンチンのピッチに戻る。テベスが望むクリスティアーノ・ロナウドはまだ決まっておらず、実現すれば2人が同じチームに並ぶのは初めてと報じられている
+
+thumbnail:
+  layout: face
+  photo: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+  line1: テベスの引退試合にメッシ
+  line2: もう1人は誰？
+  tags: [テベス, メッシ]
+  short_photo: assets/images/20261128_messi_tevez_farewell/06_v.jpg
+
+answer: テベスはクリスティアーノ・ロナウドも呼び、メッシと同じチームで並べたいと望んでいる。ただし、まだ決まっていない
+watch: 12月20日、ボンボネーラでの引退試合
+
+sections:
+  - id: what
+    main: true
+    heading: メッシが出るテベスの引退試合で、テベスが望むこと
+    tier: 報道
+    telop: テベスの引退試合にメッシ。テベスはクリスティアーノも望む
+    say:
+      - text: テベスの引退試合に、メッシの出場が決まりました。
+      - text: テベスは、クリスティアーノ・ロナウドも呼びたいと話しています。
+        image: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+      - voice: テベス
+        text: メッシかクリスティアーノが、スキアビを抜いていくのを見たら、
+        emph: true
+        image: assets/images/20261128_messi_tevez_farewell/09_w.jpg
+      - voice: テベス
+        text: 大笑いするだろうな。
+        cont: true
+      - voice: テベス
+        text: あいつには、2人が見えないよ。
+        cont: true
+      - text: スキアビは、ボカの元ディフェンダー。
+      - text: ロナウドは、テベスのマンチェスター・ユナイテッド時代の同僚です。
+        image: assets/images/20261128_messi_tevez_farewell/02_w.jpg
+      - text: ただ、ロナウドの参加は、まだ発表されていません。
+      - text: まだ公式にはできないが、来てくれるのが夢だ、とテベスは言います。
+        emph: true
+      - text: 実現すれば、メッシとロナウドが同じチームに並ぶのは初めてだと報じられています。
+        image: assets/images/20261128_messi_tevez_farewell/09_w.jpg
+      - text: 引退試合は12月20日、ボカの本拠地ボンボネーラで行われます。
+        image: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+    official: false
+    sources:
+      - https://www.ole.com.ar/boca-juniors/tevez-tecnicos-partido-despedida-messi-cristiano-ronaldo-visita-fuerte-apache_0_QbfhQWngeJ.html
+      - https://www.abola.pt/noticias/tevez-ansioso-por-ver-messi-e-ronaldo-juntos-vao-deixar-te-estendido-no-chao-2026112719034409418
+      - https://www.clarin.com/deportes/tevez-confirmo-messi-despedida-quiere-invitados-conozcan-fuerte-apache-suma-cristiano-ronaldo_0_PjKSJmXBpA.html
+      - https://www.footmercato.net/a6933978971310729812-tevez-veut-reunir-messi-et-cristiano-ronaldo-pour-son-jubile
+      - https://www.ole.com.ar/boca-juniors/figuras-despedida-carlos-tevez_0_VbZ1wphUiK.html
+      - https://www.tycsports.com/boca-juniors/tevez-colapinto-y-una-posible-patada-de-schiavi-el-ano-que-viene-no-corre-boludo-id773114.html
+  - id: guests
+    heading: メッシのほかに、引退試合に来る人
+    tier: 報道
+    telop: ブッフォン、ファーディナンド、パレルモ、アグエロも参加
+    say:
+      - text: メッシの参加は11月26日に発表。ほかの顔ぶれも決まっています。
+        image: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+      - text: ファーディナンドやブッフォンなど、テベスの元同僚も参加します。
+        card: {type: table, title: テベスの引退試合（12月20日 ボンボネーラ）, columns: [参加, テベスとの関わり], rows: [[メッシ, アルゼンチン代表], [アグエロ, アルゼンチン代表], [リオ・ファーディナンド, マンチェスター・ユナイテッド], [ブッフォン, ユベントス], [パレルモ, ボカ]], highlight_row: 0}
+      - text: チームは、ボカの仲間と、代表やヨーロッパの友人の2つに分かれます。
+        card: none
+      - text: 監督は、ボカ側がビアンチ、友人側がマンチーニ。どちらもテベスの元監督です。
+        card: none
+        image: assets/images/20261128_messi_tevez_farewell/09_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50610683/lionel-messi-play-carlos-tevez-farewell-match-argentina
+      - https://www.clarin.com/deportes/tevez-confirmo-messi-despedida-quiere-invitados-conozcan-fuerte-apache-suma-cristiano-ronaldo_0_PjKSJmXBpA.html
+  - id: view
+    viewpoint: true
+    heading: メッシにとって、何日ぶりのアルゼンチンでの試合か
+    tier: 報道
+    telop: 代表最後の試合から75日。代表で並んだのは10年
+    say:
+      - text: 見立てです。メッシとテベスは、代表で2005年から10年、一緒にプレーしました。
+        image: assets/images/20261128_messi_tevez_farewell/06_w.jpg
+      - text: 2006年と2010年のワールドカップも、一緒に戦っています。
+      - text: メッシがアルゼンチンで試合をするのは、10月6日の代表最後の試合以来。
+        card: {type: stats, title: メッシ アルゼンチンのピッチに戻るまで, items: [[10, 年, 代表でテベスと一緒（2005〜2015年）], [75, 日, 代表最後の試合から引退試合まで], [12/20, 日曜, ボンボネーラ]], focus: 1}
+      - text: その日から75日で、メッシはテベスのために、母国のピッチに戻ります。
+        emph: true
+      - text: ロナウドが加わるかは、12月20日までの見どころです。
+        card: none
+        image: assets/images/20261128_messi_tevez_farewell/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50610683/lionel-messi-play-carlos-tevez-farewell-match-argentina
+      - https://www.espn.com/soccer/match/_/gameId/401921408

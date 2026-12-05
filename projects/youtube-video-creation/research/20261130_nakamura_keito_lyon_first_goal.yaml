@@ -1,0 +1,140 @@
+# 取材メモ（2026年11月30日）中村敬斗がリヨンでリーグ戦初ゴールも終盤に負傷交代。終了間際の同点弾は VAR で取り消され、南野拓実のモナコに 1-3 で逆転負け（ニュースのショート。見せ方 Y＝中村本人の試合後の言葉から始める）
+# 取材: 2026-11-30。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュース・Bing ニュースの RSS 見出しだけ）。
+# ESPN の試合データ（site.api.espn.com fra.1 summary event=401876389、2026-11-29 19:45 UTC）: リヨン 1-3 モナコ。
+#   15分 中村（右足、エリア中央から左下。アシスト アブネル・ヴィニシウス）／23分 アブリーヌ（モナコ）／71分 ヴァンデルソン（モナコ、左足で至近距離）／
+#   83分 中村が痛めて試合が止まる／84分 南野が痛めて試合が止まる／85分 南野→スベイル／86分 中村→ナルテイ（ESPN「because of an injury」）／
+#   90+1分「GOAL OVERTURNED BY VAR」（リヨンのゴールが VAR の確認で取り消し、1-2 のまま）／90+10分 バログン（速攻、左足）。
+#   中村: 先発、シュート2・枠内1・1得点。南野: 先発、シュート2・枠内1・得点0・アシストの記録0。
+#   チーム: リヨン シュート13（枠内2）・保持60.1%／モナコ シュート16（枠内6）。
+#   ESPN の実況（commentary）: 71分「Attempt saved. 南野の左足のシュートを GK グライフが止める」の直後に「ヴァンデルソンのゴール」。
+# フットボールチャンネル post1059948（11/30 06:56、全文）: リーグ・アン第12節。中村は先発し今季リーグ戦初ゴール、終盤に負傷交代。南野も先発で日本人対決。
+#   15分 エリア手前でアブネルからパス→ドリブルで中央へ→右足で低いシュートを逆サイドへ。リーグ戦出場8試合目での初ゴール。9月16日の EL アンデルレヒト戦以来 74日ぶりのクラブでの得点、公式戦11試合ぶりの今季2点目。
+#   85分 南野が交代、直後の86分 中村も足をつったような様子で交代。担架は使わず自分の足でピッチを後に。AT にタグリアフィコがネットを揺らすも VAR で取り消し。最後にバログン。
+#   リヨンは 6勝2分4敗 勝ち点20、モナコは7試合ぶりの白星で 5勝5分2敗 勝ち点20 で並ぶ。
+# Foot Mercato（仏語、全文）「OL : la déception de Nakamura après le revers contre Monaco」: 試合後、中村が Ligue 1+ のマイクに。
+#   « Je pense que nous avions eu des occasions. Il nous a manqué de la qualité pour finir les actions. On a perdu le contrôle. On a concédé ce but qui nous a fait mal »
+#   → 台本の訳「チャンスはあったと思います。」「攻撃を仕上げる質が、足りませんでした。」「試合の主導権を失いました。」「あの失点が、痛かったです。」（仏語の記事に載った言葉を私が日本語にした。語順はなぞらず、意味は変えていない）
+# Foot Mercato の試合記事（全文）: 中村はワンツーで中央で受け、2度シュートの構えで外してから逆へ。71分はアブリーヌの速攻→エリアに走った南野が GK より先に触って折り返し→ヴァンデルソンが決めた。
+#   AT のゴールは「ナルテイのゴール」で、タグリアフィコの腕に当たっていたとして取り消し。モナコは第5節以来のリーグ戦勝利。
+# Foot Mercato の採点: 中村 6（前半はリヨンでいちばん目立った。後半はモナコがボールを握って苦しんだ）、南野 5.5（ヴァンデルソンへのアシスト）。
+# 食い違い（気をつけた点）:
+#   ・71分の2点目: Foot Mercato は「南野のアシスト」、ESPN は「南野のシュートを GK が止め、そのあとヴァンデルソン」でアシストの記録なし。→「南野が持ち込んだボールを、ヴァンデルソンが押し込んだ」だけ言う。「アシスト」とは言わない。
+#   ・取り消されたゴール: フットボールチャンネルと ESPN は「タグリアフィコ」、Foot Mercato は「ナルテイのシュートがタグリアフィコの腕に当たった」。→ 決めた人の名前と取り消しの理由は言わない。「リヨンのゴールが VAR で取り消し」まで。
+#   ・中村のゴールの位置: ESPN「エリア中央から左下隅」、フットボールチャンネル「エリア手前で受けてドリブルで中央へ」。→「ペナルティエリアの手前で受け、中へ切り込んで」（受けた位置と運んだ向き。打った位置は言わない）。
+#   ・リヨンの順位: Foot Mercato は6位、ESPN 順位表（11/30 取得）は7位（勝ち点20で3チーム並び）。→ 順位は言わず「勝ち点20で並んだ」。
+#   ・中村のけが: ESPN は injury、フットボールチャンネルは「足をつったような様子」。程度はクラブ発表が無い → けがの中身は言わない。「痛めて交代、自分の足で歩いて出た」まで。
+# 自分で数えたもの: リヨンの枠内シュートは2本で、うち1本が中村の得点（ESPN）。モナコは枠内6本で3点。中村の出場は先発から86分まで。
+# 前の本との重なり: 11/26 nakamura_gq_award（GQ の賞）／11/15 nakamura_brazil_double_words（代表）／11/27 minamino_hearts_winner（南野の EL の決勝点）。→ 今回の初出はリヨンでのリーグ戦初ゴールと日本人対決の結末。
+# 【言わないこと】けがの程度／取り消したゴールの決めた人と理由／リヨンの順位／南野の「アシスト」。
+# 本人の言葉: あり（Foot Mercato が引いた Ligue 1+ での試合後の言葉）。→ Y。
+# 写真（目で見た）: 01＝Foot Mercato の主写真（リヨンのユニフォームの中村。いつの試合かは不明・透かし無し）。Foot Mercato の2枚目は別人（リヨンの別の選手）だったので外した。
+#   01 は元が 1200x675 でショートやサムネでは2倍超に伸びるため、本編・ショートでは使わず、左右に並べた _pair の左半分だけに使った。
+#   02・03＝ゲキサカ自社撮影（©Koki NAGAHAMA/GEKISAKA、11月の日本代表。11/26 の本で取り込んだものの流用。03 は久保と抱き合う中村）。
+#   04＝サッカーキングの南野（日本代表の練習、11/19 の本で取り込んだものの流用）。_pair/01＝01 と 04 を左右に並べた1枚（tools/pairphoto.py）。
+#   この試合の写真は、フットボールチャンネル（Getty）以外に使えるものが見つからなかった。台本で「この試合の写真」とは言わない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [中村敬斗, リヨン, モナコ, 南野拓実, ヴァンデルソン, バログン]
+
+short_style: Y
+short_hook_quote: 攻撃を仕上げる質が、足りませんでした。
+short_photos:
+  - assets/images/20261130_nakamura_keito_lyon_first_goal/02_v.jpg
+  - assets/images/20261130_nakamura_keito_lyon_first_goal_pair/01_v.jpg
+  - assets/images/20261130_nakamura_keito_lyon_first_goal/03_v.jpg
+  - assets/images/20261130_nakamura_keito_lyon_first_goal/04_v.jpg
+short_question: 中村敬斗は、12月6日のトロワ戦に出られると思いますか。
+short_telops: []
+
+theme:
+  id: nakamura_keito_lyon_first_goal
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 中村敬斗、リヨンで初ゴールも逆転負け。本人が語った足りなかったもの
+  hook: ""
+  question: 中村敬斗の初ゴールのあと、リヨンはなぜ逆転されたのか
+  takeaway: 中村は15分にリヨンでのリーグ戦初ゴール。だがリヨンの枠内シュートは2本だけで、うち1本が中村の点だった。モナコは南野が絡んだ71分の勝ち越し点など3点を奪い、中村は86分に痛めて交代した
+thumbnail:
+  layout: face
+  line1: 中村敬斗 リヨンで初ゴール
+  line2: 南野のモナコに逆転負け
+  tags: [中村敬斗, 南野拓実]
+  photo: assets/images/20261130_nakamura_keito_lyon_first_goal/02_w.jpg
+  short_photo: assets/images/20261130_nakamura_keito_lyon_first_goal/02_v.jpg
+
+answer: リヨンの枠内シュートは2本だけで、1本は中村の点。モナコに3点を奪われ、中村も「仕上げる質が足りなかった」と話した
+watch: 12月6日のトロワ戦（アウェー）
+sections:
+  - id: what
+    main: true
+    heading: 中村敬斗の初ゴールのあと、リヨンに何が起きたのか
+    tier: 報道
+    telop: リヨン 1-3 モナコ。中村がリーグ戦初ゴール、試合は逆転負け
+    say:
+      - text: リヨンでリーグ戦初ゴールの中村敬斗。
+      - text: 南野拓実のモナコに逆転負けし、こう話しました。
+      - voice: 中村敬斗
+        text: チャンスはあったと思います。
+      - voice: 中村敬斗
+        text: 攻撃を仕上げる質が、足りませんでした。
+        emph: true
+      - voice: 中村敬斗
+        text: 試合の主導権を失い、あの失点が痛かったです。
+        cont: true
+      - text: 15分、中村はペナルティエリアの手前で受けて中へ切り込みます。
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal/03_w.jpg
+        card: {type: table, title: リヨン 1-3 モナコ, columns: [分, できごと], rows: [[15分, 中村が先制], [23分, アブリーヌが同点], [71分, ヴァンデルソンが勝ち越し], [90+10分, バログンが3点目]], highlight_row: 0}
+      - text: 右足でゴール左隅へ。加入して、リーグ戦8試合目の初ゴールでした。
+        emph: true
+      - text: しかし23分、モナコのアブリーヌに追いつかれます。
+        card: {type: table, title: リヨン 1-3 モナコ, columns: [分, できごと], rows: [[15分, 中村が先制], [23分, アブリーヌが同点], [71分, ヴァンデルソンが勝ち越し], [90+10分, バログンが3点目]], highlight_row: 1}
+      - text: 71分には、南野が持ち込んだボールをヴァンデルソンが押し込み、モナコが勝ち越し。
+        card: none
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal/04_w.jpg
+      - text: 中村は83分に痛めて倒れ、86分に交代。自分の足で歩いてピッチを出ました。
+        card: none
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal_pair/01.jpg
+      - text: 終了間際、リヨンのゴールはビデオ判定で取り消し。
+      - text: 最後はモナコのバログンに3点目を決められました。
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876389
+      - https://www.footballchannel.jp/2026/11/30/post1059948/
+      - https://www.footmercato.net/a2675247129430412060-ol-la-deception-de-nakamura-apres-le-revers-contre-monaco
+      - https://www.footmercato.net/a5143291051860463727-ligue-1-lol-chute-a-domicile-contre-las-monaco-et-laisse-filer-le-podium
+  - id: record
+    heading: この1点は、中村にとってどれだけ待ったゴールだったのか
+    tier: 報道
+    telop: クラブでの得点は74日ぶり。今季2点目
+    say:
+      - text: 今夏、スタッド・ランスからリヨンに移った中村。
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal/03_w.jpg
+        card: {type: stats, title: 中村敬斗 リヨンでの今季, items: [[8, リーグ戦の試合目で初ゴール, ""], [74, 日ぶりのクラブでの得点, ""]], focus: 1}
+      - text: クラブでのゴールは9月以来、74日ぶり。公式戦では今季2点目です。
+        card: none
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/11/30/post1059948/
+      - https://www.espn.com/soccer/match/_/gameId/401876389
+  - id: view
+    viewpoint: true
+    heading: 中村の言う「足りなかったもの」は、数字にも出ていたのか
+    tier: 報道
+    telop: リヨンの枠内シュートは2本。そのうち1本が中村の得点
+    say:
+      - text: 見立てです。リヨンはボールを6割持ちながら、枠に飛んだシュートは2本だけ。
+        card: {type: table, title: 枠内シュート, columns: [チーム, 本数, 得点], rows: [[リヨン, 2, 1], [モナコ, 6, 3]], highlight_row: 0}
+      - text: そのうち1本が中村のゴール。本人の言う「仕上げる質」が、数字にも出ていました。
+        emph: true
+      - text: 次は12月6日、アウェーのトロワ戦。86分に痛めた中村が、そこに間に合うかです。
+        card: none
+        image: assets/images/20261130_nakamura_keito_lyon_first_goal_pair/01.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876389
+      - https://www.footmercato.net/a2675247129430412060-ol-la-deception-de-nakamura-apres-le-revers-contre-monaco

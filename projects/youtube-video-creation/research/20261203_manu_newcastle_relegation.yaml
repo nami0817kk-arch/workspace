@@ -1,0 +1,125 @@
+# 取材メモ（2026年12月3日）マンUがニューカッスルに1-2で敗戦、19位のまま降格圏から抜けられず。前日にウィルコックスFDの退任（ニュースのショート。見せ方 X＝冒頭に強い一言）
+# 取材: 2026-12-03。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: ESPN「Premier League live updates: Barnes gives Newcastle lead over Man United」（ライブの記事は 202 で本文が取れなかった）／Sky Sports「Man Utd director of football search…」（全文）。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401879217、12/2 20:15 UTC キックオフ、Full Time）: ニューカッスル 2-1 マンU。
+#       30分 バーンズ（右足、エリア中央からゴール右下。チアウのスルーパス、速攻）／85分 バーンズ（右足、エリア中央からゴール右下。エランガのアシスト）／88分 ショー（マンU、ヘディング。ムベウモのクロス）。
+#   ・ESPN 順位表（eng.1 standings、12/3 取得）: 17位フラム 12試合 勝ち点11／18位サンダーランド 13試合 9／19位マンU 13試合 1勝5分7敗 勝ち点8 得失点-14／20位パレス 13試合 7。
+#   ・ESPN のマンUの日程（teams/360/schedule）: 今季のリーグ戦の結果（8/22 ハル 0-2 から 11/28 ブレントフォード 0-4 まで12試合）。次は 12/5 ホームのコヴェントリー戦。
+#   ・Sky Sports 2026-12-01 16:43「Jason Wilcox leaves Man Utd…」: ウィルコックスFDがクラブを去った（キャリック監督の解任から3週間足らず）。2024年4月に技術ディレクターで来て、昨年6月にFDに。
+#     Sky Sports 2026-12-02「Man Utd director of football search…」: 後任を探している。補強での役割がサポーターの不満の的だった。ポチェッティーノはヘッドコーチ。
+#   ・ニューカッスル公式の試合記事（Newcastle United 2 Manchester United 1）: バーンズはプレミア250試合目で、各ハーフに1点（今季7点目と8点目）。ポチェッティーノはキャリックの後任で、まだプレミアで勝ち点を取れていない。
+#     ニューカッスルはホームでマンUに5シーズン続けて勝利。ニューカッスルは9位に。
+#   ・写真: 01＝ポチェッティーノ監督（クラブ公式の記事）／02・03＝マンUの練習（クラブ公式）／04＝クラブのエンブレム（クラブ公式、ウィルコックスの声明の記事）／05＝この試合の場面（ニューカッスル公式の試合記事。手前はマンUの選手）。代理店の表記は無い。
+#   ・ポチェッティーノ監督の初戦はリヴァプール戦（Guardian の見出し「Liverpool hand Pochettino nightmare Manchester United start」、11/22）。
+# 自分で数えたもの（ESPN の結果から）:
+#   ・ポチェッティーノ監督の3試合: リヴァプール 0-4／ブレントフォード 0-4／ニューカッスル 1-2 → 3連敗、得点1・失点10。
+#   ・3.3÷1.9＝約1.7倍。
+#   ・その前の10試合: 1勝5分4敗、得点14・失点19（1試合あたり失点1.9）。ポチェッティーノの3試合は1試合あたり失点3.3。
+#   ・残留圏（17位フラム 勝ち点11）との差は3。フラムは1試合少ない。
+# 気をつけた点:
+#   ・試合後のポチェッティーノ監督の言葉は、12/3 07:30（日本時間）の時点で見つからなかった（クラブ公式・Sky・BBC・MEN を当たった）。言葉は使わず X にした。
+#   ・FD（フットボール・ディレクター）は、補強を受け持つ役職として一言で説明する。解任の理由は報道の言い方（補強が不満の的）にとどめる。
+#   ・「最下位」とは言わない（19位。最下位はパレス）。
+# 前の本との重なり: scripts/20261129_manutd_brentford_0_4（ブレントフォード戦・監督の「難しい」）／20261120_pochettino_manutd_first_words／20261108_man_united_relegation_zone。
+#   → 今回の初出: ニューカッスル戦・ウィルコックスの退任・3試合の失点の数え。前回の監督の言葉は繰り返さない。
+# 本人の言葉: 無し。X。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [マンU, ニューカッスル, バーンズ, ショー, ポチェッティーノ監督, ウィルコックス]
+
+short_style: X
+short_hook_word: 降格圏のまま
+short_photos:
+  - assets/images/20261203_manu_newcastle_relegation/05_v.jpg
+  - assets/images/20261203_manu_newcastle_relegation/01_v.jpg
+  - assets/images/20261203_manu_newcastle_relegation/04_v.jpg
+  - assets/images/20261203_manu_newcastle_relegation/03_v.jpg
+short_question: マンUは、土曜のコヴェントリー戦で降格圏を抜け出せると思いますか。
+short_telops: []
+
+theme:
+  id: manu_newcastle_relegation
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: マンU、ニューカッスルにも敗れ19位のまま。監督交代のあとで増えた数字
+  hook: ""
+  question: ニューカッスルに敗れたマンUは、なぜ降格圏から抜け出せないのか
+  takeaway: ポチェッティーノ監督の3試合は失点10で、1試合あたり3.3。監督交代の前の10試合は1.9だった。残留圏のフラムとの差は勝ち点3
+
+thumbnail:
+  layout: scene
+  line1: マンU 監督交代後3連敗
+  line2: 19位、降格圏から抜けられず
+  tags: [マンU, ニューカッスル]
+  photo: assets/images/20261203_manu_newcastle_relegation/05_w.jpg
+  short_photo: assets/images/20261203_manu_newcastle_relegation/05_v.jpg
+
+answer: 監督が替わってから3試合で失点10。守りが立て直せず、19位のまま
+watch: 12月5日 ホームのコヴェントリー戦
+
+sections:
+  - id: what
+    main: true
+    heading: ニューカッスルに1対2。マンUは19位のまま
+    tier: 報道
+    telop: マンU、ニューカッスルに1-2。19位のまま
+    say:
+      - text: マンUが、ニューカッスルに1対2で敗戦。19位のまま、降格圏から抜けられません。
+      - text: 前半30分、速攻からバーンズに決められて先制を許しました。
+        card: {type: table, title: ニューカッスル 2-1 マンU, columns: [分, 得点], rows: [[30分, バーンズ], [85分, バーンズ], [88分, ショー（マンU）]], highlight_row: 0}
+      - text: 85分にも、バーンズに2点目。プレミア250試合目の選手に、2点を許しました。
+        card: {type: table, title: ニューカッスル 2-1 マンU, columns: [分, 得点], rows: [[30分, バーンズ], [85分, バーンズ], [88分, ショー（マンU）]], highlight_row: 1}
+      - text: マンUは88分、ショーのヘディングで1点を返しました。
+        image: assets/images/20261203_manu_newcastle_relegation/04_w.jpg
+        card: {type: table, title: ニューカッスル 2-1 マンU, columns: [分, 得点], rows: [[30分, バーンズ], [85分, バーンズ], [88分, ショー（マンU）]], highlight_row: 2}
+      - text: ポチェッティーノ監督に替わってから、リーグ戦は3連敗。3試合で失点は10です。
+        image: assets/images/20261203_manu_newcastle_relegation/01_w.jpg
+        card: none
+      - text: ピッチの外でも、試合の前日に動きがありました。
+      - text: 補強を受け持つフットボール・ディレクターのウィルコックスが、クラブを去ったのです。
+        image: assets/images/20261203_manu_newcastle_relegation/04_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879217
+      - https://www.skysports.com/football/news/13618720/jason-wilcox-leaves-man-utd-director-of-football-sacked-but-what-now-for-mauricio-pochettino-key-questions-answered
+      - https://www.skysports.com/football/news/11661/13619080/man-utd-director-of-football-search
+      - https://www.manutd.com/en/news/mauricio-pochettino-names-side-to-face-newcastle
+      - https://www.newcastleunited.com/en/news/man-united-h-report-26-27
+      - https://www.skysports.com/football/news/13618521/man-utd-boss-mauricio-pochettino-wants-to-rid-old-trafford-of-toxic-thinking-and-create-different-reality
+  - id: table
+    heading: 残留圏までの勝ち点の差は3
+    tier: 報道
+    telop: 残留圏の17位まで勝ち点3
+    say:
+      - text: マンUは13試合で1勝5分7敗。勝ち点は8です。
+        image: assets/images/20261203_manu_newcastle_relegation/03_w.jpg
+        card: {type: table, title: プレミアリーグ 下位, columns: [順位, クラブ, 試合, 勝ち点], rows: [["17", フラム, "12", "11"], ["18", サンダーランド, "13", "9"], ["19", マンU, "13", "8"], ["20", パレス, "13", "7"]], highlight_row: 2}
+      - text: 残留圏の17位フラムとは、勝ち点3の差。フラムは1試合少ない状態です。
+        image: assets/images/20261203_manu_newcastle_relegation/02_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+  - id: view
+    viewpoint: true
+    heading: 監督が替わって、マンUの失点はどう変わったか
+    tier: 背景
+    telop: 1試合あたりの失点 1.9→3.3
+    say:
+      - text: 見立てです。監督交代の前の10試合、マンUの失点は19。1試合あたり1.9でした。
+        image: assets/images/20261203_manu_newcastle_relegation/05_w.jpg
+        card: {type: table, title: マンU リーグ戦の失点, columns: [期間, 試合, 失点, 1試合あたり], rows: [[交代の前, "10", "19", "1.9"], [ポチェッティーノ監督, "3", "10", "3.3"]], highlight_row: 1}
+      - text: ポチェッティーノ監督の3試合は、1試合あたり3.3。交代前の1.7倍です。
+        image: assets/images/20261203_manu_newcastle_relegation/01_w.jpg
+        emph: true
+      - text: 次は12月5日、ホームでコヴェントリーを迎えます。
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/team/schedule/_/id/360
+      - https://www.espn.com/soccer/match/_/gameId/401879217

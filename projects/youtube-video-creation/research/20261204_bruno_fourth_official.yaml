@@ -1,0 +1,131 @@
+# 取材メモ（2026年12月4日）マンUのブルーノ・フェルナンデス、ニューカッスル戦のあと第4審判に詰め寄る。ネヴィル「ここが良くない」、FAは処分しない見込み（ニュースのショート。見せ方 X＝冒頭に強い一言）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: A Bola 2026-12-03「«Bruno Fernandes não está bem da cabeça!»」（全文）／A Bola 動画 2026-12-02「Bruno Fernandes trava-se de razões com o 4.º árbitro…」（説明文: 引き返して第4審判のボビー・マドリーと言い合った）。
+# 「não está bem da cabeça」は誰の言葉か → **ゲーリー・ネヴィル（元マンUの主将、Sky Sports の解説）**。A Bola はネヴィルの英語をポルトガル語に訳したもの。本人（ブルーノ）の言葉ではない。
+#   英語の原文（Independent 2026-12-03 10:26 UTC、"Neville told Sky Sports"）:
+#     "He's in really poor form, he played poorly tonight, he was really frustrating, he gave the ball away. He was throwing his arms around, he was back doing this again"
+#     "He gets booked, at the end he was arguing with the referee, right into the tunnel. I don't know if he's got another yellow card, probably hasn't. He was really poor tonight. He's been poor all season. Something is not right there."
+#     "It looks like he's not quite, he's not right up here, definitely not right up here, he's not right on the pitch either."
+#   → 「not right up here」は頭を指した言い方（A Bola は「da cabeça＝頭が」と訳した）。台本は「頭の中が、どう見ても本調子じゃない」（音声だけだと「ここ」では何を指すか分からないため。流れの点検の指摘）。「頭がおかしい」とは訳さない（選手を小さく見せない／原文より強くしない）。
+# 詰め寄った場面と処分（Yahoo Sports＝Manchester Evening News の配信、2026-12-03「FA land upon Bruno Fernandes charge…」全文）:
+#   試合後、タッチライン沿いで第4審判ボビー・マドリーと激しく言い合った。一度トンネルへ向かってから引き返した。マドリーは "Go inside now, go inside now!" と命じていた。
+#   審判団の報告書に載らなかったため、FA は処分しない（MEN の取材）。土曜のコヴェントリー戦に出られる。
+#   前例: マグワイアは3月のボーンマス戦のあと第4審判と揉めて1試合の出場停止と罰金3万ポンド（→ 使わない。題から離れる）。
+#   後半に異議で警告（"a yellow card for dissent during the second half"）。
+# ESPN の試合データ（summary event=401879217）: ニューカッスル 2-1 マンU。63分 ブルーノ・フェルナンデスに警告。
+# ESPN 日程: 次は 12/5 ホームのコヴェントリー戦。
+# 気をつけた点:
+#   ・12/3 にマンUの降格圏の回（scripts/20261203_manu_newcastle_relegation）を出したので、試合結果は前置きの1行だけ。得点の表・順位・失点の数え・ウィルコックスは繰り返さない。
+#   ・ブルーノ本人の試合後の言葉は見つからなかった（Sky・Independent・MEN の配信・A Bola を当たった）。X にした。
+#   ・ネヴィルは名前と出どころ（テレビの解説）が特定できる識者なので、言葉として引く。媒体名は台本で言わない。
+#   ・マドリーの「中に入れ」は、聞こえたと報じられた言葉。「と報じられています」を付ける。
+#   ・昨季の PFA 年間最優秀選手（A Bola・Independent）は、言い過ぎを避けるために「昨季は選手が選ぶ年間最優秀選手」とだけ言う。
+# 前の本との重なり: scripts/20261203_manu_newcastle_relegation（試合経過・失点・順位）／20261123_bruno_painful_19th／20261114_bruno_rejects_second_offer。
+#   → 今回の初出: 試合後の第4審判との言い合い・ネヴィルの評価・FA が処分しない見込み。
+# 本人の言葉: 無し。X。
+# 写真（目で見た）: 04＝A Bola の記事の主写真（マンUのユニフォームのブルーノ。630px で本編1.7倍・ショート3倍の引き伸ばしになるので使わない）／
+#   _c/01＝Commons「Bruno Fernandes USMNT v Portugal Mar 31 2026-27 (cropped).jpg」CC BY-SA 4.0 Bryan Berlin（2026年、ポルトガル代表のジャージ）／_n/01＝Commons「Gary Neville 2014 (cropped).jpg」CC BY 2.0 University of Salford Press Office（2014年。他に自由な写真が無い）／_pair/01＝ネヴィル（左）＋ブルーノ（右）を横に並べた1枚（語る人を画面に出す決まり）。ショート用の _pair/01_v は上下に割ると頭が切れて字幕が顔にかかったので、ネヴィル1人の縦切り（_n/01_v と同じ）に差し替えた。
+#   外した: Yahoo の主写真（Sky Sports の放送の静止画）、A Bola の動画の静止画（放送の字幕入り）、Independent の主写真（別人のリサンドロ・マルティネス。説明に PA）、Commons の2018年のポルトガル代表（顔が検出できない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [ブルーノ・フェルナンデス, マンU, ネヴィル, マドリー, ニューカッスル, コヴェントリー]
+
+short_style: X
+short_hook_word: 審判に詰め寄った主将
+short_photos:
+  - assets/images/20261204_bruno_fourth_official/_c/01_v.jpg
+  - assets/images/20261204_bruno_fourth_official/_pair/01_v.jpg
+  - assets/images/20261204_bruno_fourth_official/_n/01_v.jpg
+short_question: ブルーノ・フェルナンデスは、次のコヴェントリー戦で立て直せると思いますか。
+short_telops: []
+
+theme:
+  id: bruno_fourth_official
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: ブルーノ・フェルナンデス、試合後に審判へ詰め寄る。元主将ネヴィルが見た異変
+  hook: ""
+  question: 試合後に第4審判へ詰め寄ったブルーノに、何が起きているのか
+  takeaway: 主将のブルーノは後半に異議で警告を受け、試合後には引き返してまで第4審判に詰め寄った。ネヴィルは「今季ずっと良くない。何かがおかしい」と見る。報告書に載らず処分は無い見込みで、土曜のコヴェントリー戦には出られる
+
+thumbnail:
+  layout: face
+  line1: ブルーノ・フェルナンデス
+  line2: 試合後に審判へ詰め寄る
+  tags: [ブルーノ・フェルナンデス, マンU]
+  photo: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+  short_photo: assets/images/20261204_bruno_fourth_official/_c/01_v.jpg
+
+answer: 苛立ちが試合中から続き、試合後に第4審判へ詰め寄った。ネヴィルは「何かがおかしい」と見る。処分は無い見込み
+watch: 12月5日（土）、ホームのコヴェントリー戦
+
+sections:
+  - id: what
+    main: true
+    heading: 試合後、ブルーノが第4審判に詰め寄った場面
+    tier: 報道
+    telop: ブルーノ、試合後に第4審判へ詰め寄る
+    say:
+      - text: 敗戦の直後、第4審判へ向かっていった主将ブルーノ。元主将ネヴィルはこう見ます。
+        image: assets/images/20261204_bruno_fourth_official/_pair/01.jpg
+      - voice: ネヴィル
+        text: 今夜は本当に悪かったし、今季はずっと良くない。
+      - voice: ネヴィル
+        text: 何かがおかしい。
+        emph: true
+        cont: true
+      - voice: ネヴィル
+        text: 頭の中が、どう見ても本調子じゃない。ピッチの上でもそうだ。
+        cont: true
+      - text: その場面は、ニューカッスルに1対2で敗れた直後でした。
+        image: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+      - text: ブルーノは一度トンネルへ向かいながら、引き返します。
+      - text: そしてベンチ脇に立つ第4審判、マドリー氏に言葉をぶつけました。
+        image: assets/images/20261204_bruno_fourth_official/_pair2/01.jpg
+      - text: マドリー氏は「中に入れ、今すぐ中に入れ」と命じた、と報じられています。
+      - text: ブルーノは後半63分にも、異議で警告を受けていました。
+        image: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+      - voice: ネヴィル
+        text: 腕を振り回して、また前の癖が出ていた。
+        image: assets/images/20261204_bruno_fourth_official/_pair/01.jpg
+    official: false
+    sources:
+      - https://www.abola.pt/noticias/bruno-fernandes-nao-esta-bem-da-cabeca-2026120315162392216
+      - https://www.abola.pt/video/bruno-fernandes-trava-se-de-razoes-com-o-4o-arbitro-apos-o-newcastle-man-united-2026120223321629093
+      - https://www.independent.co.uk/sport/football/manchester-united-bruno-fernandes-gary-neville-contract-b3095970.html
+      - https://sports.yahoo.com/soccer/articles/fa-land-upon-bruno-fernandes-212428384.html
+      - https://www.espn.com/soccer/match/_/gameId/401879217
+  - id: ban
+    heading: 処分はあるのか
+    tier: 報道
+    telop: 報告書に載らず、処分は無い見込み
+    say:
+      - text: ただ、この言い合いは審判団の報告書に載らなかったといいます。
+        image: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+      - text: そのためイングランドサッカー協会は、処分をしない見込みです。
+        image: assets/images/20261204_bruno_fourth_official/_pair2/01.jpg
+      - text: ブルーノは、次の試合にも出られます。
+        image: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+    official: false
+    sources:
+      - https://sports.yahoo.com/soccer/articles/fa-land-upon-bruno-fernandes-212428384.html
+  - id: view
+    viewpoint: true
+    heading: 昨季の最優秀選手と、今季の苛立ち
+    tier: 背景
+    telop: 昨季の年間最優秀選手、今季は苦しむ
+    say:
+      - text: 見立てです。ブルーノは昨季、選手が選ぶ年間最優秀選手でした。
+        image: assets/images/20261204_bruno_fourth_official/_c/01_w.jpg
+      - text: その主将が、試合中も試合後も苛立ちを抑えられない。
+      - text: ネヴィルが見た異変は、ここにあります。
+        image: assets/images/20261204_bruno_fourth_official/_pair/01.jpg
+      - text: 次は12月5日、ホームのコヴェントリー戦です。
+    official: false
+    sources:
+      - https://www.independent.co.uk/sport/football/manchester-united-bruno-fernandes-gary-neville-contract-b3095970.html
+      - https://www.espn.com/soccer/team/schedule/_/id/360

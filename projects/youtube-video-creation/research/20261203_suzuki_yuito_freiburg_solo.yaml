@@ -1,0 +1,134 @@
+# 取材メモ（2026年12月3日）鈴木唯人がドイツ杯ベスト16で、約50mを走り切って先制ゴール。フライブルクは2部カイザースラウテルンに2-1でベスト8（ニュースのショート。見せ方 X＝本人の試合後の言葉は見つからなかった）
+# 取材: 2026-12-03。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社・クラブの一覧だけ）。
+# 題材の元: フットボールチャンネル post1060469（12/3 05:32、全文）「約50mの独走ドリブルから先制ゴール！ 公式戦4試合ぶりの今季6得点目」。
+#   42分、相手の攻撃をしのいでカウンター。グリフォが自陣ペナルティエリアの左付近からハーフウェーライン付近へ浮き球、鈴木が相手DFを振り切ってドリブルで敵陣へ、GK クラールと1対1、ゴール左下へ流し込んだ。24日ぶりの今季公式戦6得点目。
+#   シュスター監督は前節から先発6人を変更、鈴木は先発。後藤啓介・山本理仁はベンチから。54分カナテに同点弾、71分グリフォのFKにマタノヴィッチが頭。準々決勝へ。
+# ESPN の試合データ（site.api.espn.com ger.dfb_pokal summary event=401932917、2026-12-02 17:00 UTC、カイザースラウテルンのホーム、2026-27 German Cup, Round of 16）: カイザースラウテルン 1-2 フライブルク。
+#   42分 鈴木唯人／54分 カナテ／71分 マタノヴィッチ（64分に途中出場）。鈴木: 先発、85分に後藤啓介と交代。シュート3（枠内2）。グリフォはアシスト2。
+#   チーム: フライブルク 保持54%・シュート17（枠内6）／カイザースラウテルン 保持46%・シュート8（枠内3）。
+# 今季の得点（自分で数えた。ESPN の各試合データの得点の記録から）: 8/30 ブレーメン戦 3点（29・48・55分）／9/19 フランクフルト戦 1点／11/8 ウニオン戦 1点／12/2 カイザースラウテルン戦 1点 ＝ 6点。
+#   11/8 のあと 11/21 エルフェアスベルク戦（途中出場）・11/26 トゥエンテ戦（カンファレンスリーグ）・11/29 ライプツィヒ戦は得点なし → 公式戦4試合ぶり（見出しどおり）。11/8→12/2 は24日（本文どおり）。
+#   （北海道新聞の見出しに 11/30「鈴木唯人、今季5点目」があったが本文は読んでいない。ESPN・ゲキサカ写真ニュース 463026「今季5得点目」は 11/8 の回。数は ESPN の6で合う）
+# sportschau（SWR、12/2 21:56、全文）: 2部のカイザースラウテルン、観客は約5万人。23分に鈴木の9mのボレーをラスムセンが頭でかき出す。
+#   42分「Vincenzo Grifo schickte den Stürmer mit einem langen Pass auf die Reise, Rasmussen kam nicht hinterher. Per Flachschuss netzte der Japaner links unten ein」。フライブルクは公式戦8試合負けなし。土曜 15:30 にホームでホッフェンハイム。
+# SC フライブルク公式の試合報告（viertelfinaleinzug-auf-dem-betzenberg、全文）: グリフォが「自陣のペナルティエリアの端から」長い浮き球、鈴木は最後の守備の列を走り抜け、GK クラールの前で落ち着いて決めた（42.）。
+#   公式の「試合後の声」（die-stimmen-zum-pokalspiel-in-kaiserslautern）はエンゲルハルト・ギンター・マタノヴィッチ・シュスター監督の4人。鈴木の言葉は無い。
+# Football ZONE 688478（12/3 06:30、全文）: データサイト Sofascore が採点8.0でマッチレポートの最優秀に選んだ、など。→ 題（1本の問い）に要らないので使わない。「4回戦進出」と書いているが、ESPN・クラブ・sportschau はベスト16→準々決勝 → 「ベスト8」と言う。
+#   シュートの足: Football ZONE「右足で低いシュート」、sportschau「低いシュートで左下」 → 足は言わず「左下へ流し込む」。
+# 3日前（11/29 ライプツィヒ戦）: scripts/20261130_suzuki_yuito_freiburg_leipzig（取材メモ research/20261130_… の ESPN 401884724・クラブ・フットボールチャンネル post1059930）。59分、自陣からの長いドリブルで GK と1対1、止められた。
+#   11/30 のメモは「約70メートル」を目測として使わないと決めている → 今回も言わず「自陣から相手ゴール前まで」。今回の「約50m」は題材の見出しの言葉（フットボールチャンネル）なので「およそ50メートル」と幅を持たせて使う。
+#   → 今回の初出は「同じ1対1を、今度は決めた」。11/30 の題の言い回し（独走からキーパーと1対1）は繰り返さない。11/30 の表・90+3分の話は出さない。
+# ESPN scoreboard 2026-12-05: TSG Hoffenheim at SC Freiburg（土曜、ホーム）。
+# 本人の言葉: 無し（クラブ公式の試合後の声・sportschau・フットボールチャンネル・Football ZONE の本文に鈴木の言葉は無かった）。→ X。
+# 反応: 0件（サッカーダイジェストが SNS の声をまとめているが、元の投稿までは当たっていない。作らない。approve は --no-voices）。
+# 【言わないこと】媒体の名前／採点・MVP／11/30 の回の言い回し／シュートの足。
+# 写真（目で見る）: ゲキサカ自社撮影（Photo by 長濱耕樹）の写真ニュース 463307（11月の日本代表の練習）で、説明が「MF 鈴木唯人 (フライブルク)」の写真。11/27・11/30 に使った 14・22 枚目は外し、1・5・16・19・21 枚目から取る。
+#   日本代表の練習の写真＝この試合の写真ではない。台本で「この試合の写真」とは言わない。この試合の写真は各社 Getty・AFLO（使わない）。
+#   https://web.gekisaka.jp/photonews/japan/detail/?463307-463307-pn&photo_no=1
+#   https://web.gekisaka.jp/photonews/japan/detail/?463307-463307-pn&photo_no=5
+#   https://web.gekisaka.jp/photonews/japan/detail/?463307-463307-pn&photo_no=16
+#   https://web.gekisaka.jp/photonews/japan/detail/?463307-463307-pn&photo_no=19
+#   https://web.gekisaka.jp/photonews/japan/detail/?463307-463307-pn&photo_no=21
+slot: japanese
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [鈴木唯人, フライブルク, カイザースラウテルン, グリフォ, マタノヴィッチ, カナテ, 後藤啓介, ホッフェンハイム]
+
+short_style: X
+short_hook_word: 約50mを走り切った
+short_photos:
+  - assets/images/20261203_suzuki_yuito_freiburg_solo/01_v.jpg
+  - assets/images/20261203_suzuki_yuito_freiburg_solo/02_v.jpg
+  - assets/images/20261203_suzuki_yuito_freiburg_solo/03_v.jpg
+short_question: 鈴木唯人は、12月5日のホッフェンハイム戦で2試合続けて点を取ると思いますか。
+short_telops: []
+
+theme:
+  id: suzuki_yuito_freiburg_solo
+  league: germany
+  league_name: ドイツ杯
+  prefix: ""
+  title: 鈴木唯人が約50mを走り切って先制点。3日前に止められた1対1と、違ったのは
+  hook: ""
+  question: ドイツ杯で先制点を決めた鈴木唯人は、3日前と何が違ったのか
+  takeaway: 3日前のライプツィヒ戦では、自陣から運んだ1対1をキーパーに止められた。今回は長いボール1本で抜け出し、約50mを運んで、キーパーの左下へ流し込んだ。公式戦4試合ぶり、今季6点目
+
+thumbnail:
+  layout: face
+  line1: 鈴木唯人 約50mの先制点
+  line2: 3日前に止められた1対1
+  tags: [鈴木唯人, フライブルク]
+  photo: assets/images/20261203_suzuki_yuito_freiburg_solo/01_w.jpg
+  short_photo: assets/images/20261203_suzuki_yuito_freiburg_solo/01_v.jpg
+
+answer: 3日前は1対1を止められたが、今回は長いボールで抜け出して約50mを運び、キーパーの左下へ流し込んだ
+watch: 12月5日のホッフェンハイム戦（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: 鈴木唯人の先制点は、どんな形で生まれたのか
+    tier: 報道
+    telop: カイザースラウテルン 1-2 フライブルク。鈴木唯人が42分に先制点
+    say:
+      - text: フライブルクの鈴木唯人が、ドイツ杯のベスト16で先制ゴールです。
+      - text: 相手はドイツ2部のカイザースラウテルンです。
+        card: {type: table, title: カイザースラウテルン 1-2 フライブルク, columns: [分, できごと], rows: [[42分, 鈴木唯人が先制], [54分, カナテが同点], [71分, マタノヴィッチが頭で勝ち越し]], highlight_row: 0}
+      - text: フライブルクは2対1で勝ち、ベスト8に進みました。
+      - text: 42分、相手の攻撃をしのいだ直後でした。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/02_w.jpg
+      - text: グリフォが自陣のペナルティエリアの端から、前へ長いボールを送ります。
+      - text: 鈴木は相手の守備を振り切り、中央からドリブルで一気に運びました。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/03_w.jpg
+        emph: true
+        card: none
+      - text: 走った距離は、およそ50メートル。最後はキーパーと1対1です。
+      - text: 鈴木は落ち着いて、ゴールの左下へ流し込みました。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/01_w.jpg
+      - text: 3日前のライプツィヒ戦では、同じ1対1を止められていました。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932917
+      - https://www.footballchannel.jp/2026/12/03/post1060469/
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/viertelfinaleinzug-auf-dem-betzenberg/
+      - https://www.sportschau.de/regional/swr/swr-freiburg-joker-matanovic-beendet-lauterns-pokaltraeume-100.html
+  - id: game
+    heading: 鈴木の先制点のあと、試合はどう動いたのか
+    tier: 報道
+    telop: 54分に同点、71分に勝ち越し。鈴木は85分まで出場
+    say:
+      - text: 54分に追いつかれましたが、71分にマタノヴィッチが頭で決めて勝ち越しました。
+        card: {type: table, title: カイザースラウテルン 1-2 フライブルク, columns: [分, できごと], rows: [[42分, 鈴木唯人が先制], [54分, カナテが同点], [71分, マタノヴィッチが頭で勝ち越し]], highlight_row: 2}
+      - text: 鈴木は85分まで出場し、同じ日本人の後藤啓介と交代しています。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/02_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932917
+      - https://www.footballchannel.jp/2026/12/03/post1060469/
+      - https://www.scfreiburg.com/aktuell/nachrichten/profis/spielberichte/2026/27-1/viertelfinaleinzug-auf-dem-betzenberg/
+      - https://www.sportschau.de/regional/swr/swr-freiburg-joker-matanovic-beendet-lauterns-pokaltraeume-100.html
+  - id: view
+    viewpoint: true
+    heading: 3日前に止められた1対1と、今回の1対1
+    tier: 報道
+    telop: 3日前は止められた1対1。今回は決めて、今季6点目
+    say:
+      - text: 見立てです。3日前は、自陣からひとりでドリブルで運んでのシュートでした。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/03_w.jpg
+      - text: 今回は長いボール1本で、守備の裏へ抜け出してからのドリブルです。
+      - text: 違ったのは、走り出す前の1本のパスです。
+        emph: true
+      - text: 相手の守備は追いつけないまま、鈴木はキーパーと向き合いました。
+      - text: これで公式戦4試合ぶりの、今季6点目です。
+        card: {type: table, title: 鈴木唯人 今季のゴール, columns: [日付, 相手, 得点], rows: [[8月30日, ブレーメン, 3点], [9月19日, フランクフルト, 1点], [11月8日, ウニオン, 1点], [12月2日, カイザースラウテルン, 1点]], highlight_row: 3}
+      - text: 次は12月5日、ホームでのホッフェンハイム戦です。
+        image: assets/images/20261203_suzuki_yuito_freiburg_solo/01_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932917
+      - https://www.espn.com/soccer/match/_/gameId/401884724
+      - https://www.espn.com/soccer/match/_/gameId/401884741
+      - https://www.footballchannel.jp/2026/12/03/post1060469/

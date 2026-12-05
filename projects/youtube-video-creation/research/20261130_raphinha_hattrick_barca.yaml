@@ -1,0 +1,141 @@
+# 取材メモ（2026年11月30日）デポルティーボ 1-5 バルセロナ。ラフィーニャが後半だけでハットトリック（今季3度目）。本人「点を取れない試合は、いつもより悔しい」（ニュースのショート。見せ方 Y＝本人の言葉から）
+# 取材: 2026-11-30。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 大会の確かめ: ESPN の試合データは esp.1（ラ・リーガ）の event=401882794。ESPN の記事も「LaLiga の14試合目」。国王杯ではない。
+# 出典で確かめたこと:
+#   ・ESPN の試合データ（esp.1 summary event=401882794、2026-11-29 15:15 UTC、リアソール）: デポルティーボ 1-5 バルセロナ。
+#       2分 ヤマル（ペドリのアシスト）／9分 オーバメヤン（デポルティーボ）／20分 ダニ・オルモ（頭、ゴードンのアシスト）／
+#       50分 ラフィーニャ（頭、ヤマルのクロス）／83分 ラフィーニャ（右足のボレー）／90+1分 ラフィーニャ（左足、ヤマルのアシスト）。
+#       ラフィーニャ・ヤマルは先発でフル出場。ヤマル 1得点2アシスト。
+#   ・ESPN 11/29「Flick in awe of Raphinha's 'hunger' after third hat trick of season for Barça」（Sam Marsden、WebFetch）:
+#       今季3度目のハットトリック、3点とも後半、右足・左足・頭。公式戦22点、ラ・リーガは13試合18点（昨季のバルサの誰のリーグ38試合の数より多い）。
+#       フリック監督（英語で伝えたもの）: "He has this hunger to score these goals. He's in the zone where there is danger." "And, of course, he has players who can deliver for him, so it's a good moment for him."
+#         "We are now five points ahead of Atlético, so the next match is important." "But today was only the 14th match [in LaLiga]," "it's 24 matches more to go and a lot of points to win."
+#       ラフィーニャ（DAZN に）: "I think playing as a striker has given me a bit of a taste for scoring goals," "And, to be honest, things are going really well for me. I'm really enjoying it."
+#         "I think that when I don't score in a match, maybe I feel a bit more annoyed than usual." "But, regardless of that, the most important thing is always the team's victory, and I'm always there to help them."
+#   ・ESPN の試合データで自分で数えた: ラフィーニャのハットトリックは 9/16 ラシン・サンタンデール戦（7-2）・9/19 セビージャ戦（3-1）・11/29 デポルティーボ戦。3つともラ・リーガ。
+#       ラ・リーガの出場13試合で18点（ESPN の記事と一致）。CL は4試合4点。
+#   ・ESPN 順位表（11/30 取得）: 1位バルセロナ 14試合 13勝1敗 56得点16失点 勝ち点39／2位アトレティコ 14試合 34／3位レアル・マドリード 14試合 33。
+#   ・ESPN の日程（team 83）: 10/25 クラシコ 1-2 の負けのあと、アラベス 6-1・アストン・ヴィラ 3-0（CL）・アトレティコ 2-1・ビジャレアル 3-2・サバー 4-1（CL）・デポルティーボ 5-1 → 公式戦6連勝（自分で数えた）。
+#       次は 12/2（水）ホームのアトレティコ戦。
+# 本人の言葉: あり（上の英語、ESPN。DAZN への言葉）。Y。訳は語順をなぞらず日本語として通るように直した。監督の言葉も英語から訳した（スペイン語の原文は読んでいない）。
+# 【言わないこと】デ・ヨングのけが（題から外れる）／「完璧なハットトリック」という呼び名（言い方の飾り。右足・左足・頭とだけ言う）／昨季の誰との比べ（ESPN の地の文だけで、自分で確かめていない）。
+# 前の本との重なり: 20261023_raphinha_nine（ウイングから9番へ、10試合14点）／20261115_raphinha_red_card_words（代表の退場）。
+#   → 今回の初出はデポルティーボ戦の3点・今季3度目・本人の「点を取れないと悔しい」・6連勝と首位の差。「9番への変身」の話は繰り返さない（本人の言葉の1行だけ）。
+# 食い違い: 2点目の分。ESPN 83分・クラブ公式の試合レポート 84分 → ESPN の83分。
+#   クラブ公式（fcbarcelona.com 4616231）: 「完璧なハットトリック」、1点目が「リーグ16点目」（→ 3点で18点、ESPN と一致）。
+# 写真（目で見た）: どれもクラブ公式（fcbarcelona.com）のデポルティーボ戦のギャラリー（4616256）。01＝ラフィーニャ（背中、RAPHINHA 11）／02＝ラフィーニャ（ピッチにかがむ、主将の腕章）／
+#   03＝ラフィーニャ（ヤマルと手を合わせて笑う）／04＝ラフィーニャ（走る、腕章）／05＝ヤマルとラフィーニャ（抱き合う）／06＝フリック監督（ベンチの前）。透かしは無い。
+#   外した: ESPN の主写真（代理店の表記が確かめられない）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年11月30日"
+format: news
+no_main: true
+people: [ラフィーニャ, バルセロナ, デポルティーボ, ヤマル, フリック監督, アトレティコ]
+
+short_style: Y
+short_hook_quote: 点を取れない試合は、いつもより少し悔しく感じるんです。
+short_photos:
+  - assets/images/20261130_raphinha_hattrick_barca/03_v.jpg
+  - assets/images/20261130_raphinha_hattrick_barca/02_v.jpg
+  - assets/images/20261130_raphinha_hattrick_barca/04_v.jpg
+  - assets/images/20261130_raphinha_hattrick_barca/05_v.jpg
+short_question: ラフィーニャは、今季ラ・リーガで何点まで伸ばすと思いますか。
+short_telops: []
+
+theme:
+  id: raphinha_hattrick_barca
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  opening_image: assets/images/20261130_raphinha_hattrick_barca/02_w.jpg
+  title: ラフィーニャ、後半だけでハットトリック。バルサの主将が明かした「悔しさ」
+  hook: ""
+  question: 後半だけで3点を取ったラフィーニャは、試合後に何を語ったのか
+  takeaway: ラフィーニャは後半だけで3点、今季3度目のハットトリック。ラ・リーガは13試合で18点になった。バルサは公式戦6連勝、14試合56得点で首位、2位アトレティコと5差。次はそのアトレティコ戦
+
+thumbnail:
+  layout: face
+  line1: ラフィーニャ 後半だけで3点
+  line2: 今季3度目のハットトリック
+  tags: [ラフィーニャ, バルセロナ]
+  photo: assets/images/20261130_raphinha_hattrick_barca/02_w.jpg
+  short_photo: assets/images/20261130_raphinha_hattrick_barca/03_v.jpg
+
+answer: ストライカーになって点を取る味を覚えた。点を取れないと、いつもより悔しい
+watch: 12月2日（水）、ホームのアトレティコ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 後半だけで3点。ラフィーニャが試合後に語ったこと
+    tier: 報道
+    telop: ラフィーニャ、後半だけでハットトリック
+    say:
+      - text: バルサのラフィーニャが、5対1で勝ったデポルティーボ戦の後半に3ゴール。
+      - text: 首位を走るバルサの主将は、試合後にこう語りました。
+      - voice: ラフィーニャ
+        text: ストライカーをやるようになって、点を取る味を少し覚えました。
+      - voice: ラフィーニャ
+        text: 点を取れない試合は、いつもより少し悔しく感じるんです。
+        emph: true
+        image: assets/images/20261130_raphinha_hattrick_barca/04_w.jpg
+      - voice: ラフィーニャ
+        text: でも、いちばん大事なのは、いつもチームの勝利です。
+        image: assets/images/20261130_raphinha_hattrick_barca/03_w.jpg
+      - voice: ラフィーニャ
+        text: 僕はそのために、いつもいます。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50634597/flick-awe-raphinha-third-hat-trick-barcelona
+      - https://www.espn.com/soccer/match/_/gameId/401882794
+      - https://www.fcbarcelona.com/es/futbol/primer-equipo/noticias/4616231/deportivo-fc-barcelona-manita-y-mas-lideres-1-5
+  - id: goals
+    heading: 頭、右足、左足。ラフィーニャの3点と監督の言葉
+    tier: 報道
+    telop: 50分・83分・90+1分。ラフィーニャの3点
+    say:
+      - text: ラフィーニャの1点目は50分。ヤマルのクロスを頭で。
+        image: assets/images/20261130_raphinha_hattrick_barca/01_w.jpg
+        card: {type: table, title: ラフィーニャの3点（デポルティーボ 1-5 バルセロナ）, columns: [分, 決め方], rows: [[50分, 頭（ヤマルのクロス）], [83分, 右足（浮き球を直接）], [90+1分, 左足（ヤマルのアシスト）]], highlight_row: 0}
+      - text: 2点目は83分、浮いたボールを右足で直接。
+        card: {type: table, title: ラフィーニャの3点（デポルティーボ 1-5 バルセロナ）, columns: [分, 決め方], rows: [[50分, 頭（ヤマルのクロス）], [83分, 右足（浮き球を直接）], [90+1分, 左足（ヤマルのアシスト）]], highlight_row: 1}
+      - text: そして終了間際、ヤマルのパスを左足で押し込みました。
+        image: assets/images/20261130_raphinha_hattrick_barca/05_w.jpg
+        card: {type: table, title: ラフィーニャの3点（デポルティーボ 1-5 バルセロナ）, columns: [分, 決め方], rows: [[50分, 頭（ヤマルのクロス）], [83分, 右足（浮き球を直接）], [90+1分, 左足（ヤマルのアシスト）]], highlight_row: 2}
+      - text: 点を取り続ける主将を、フリック監督はこう評しています。
+        card: none
+        image: assets/images/20261130_raphinha_hattrick_barca/06_w.jpg
+      - voice: フリック監督
+        text: 彼には、点を取ることへの飢えがあります。
+      - voice: フリック監督
+        text: 危険な場所に、いつもいるんです。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50634597/flick-awe-raphinha-third-hat-trick-barcelona
+      - https://www.espn.com/soccer/match/_/gameId/401882794
+  - id: view
+    viewpoint: true
+    heading: 今季3度目のハットトリックと、首位バルサの次の一戦
+    tier: 報道
+    telop: ラ・リーガ13試合18点。バルサは公式戦6連勝で首位
+    say:
+      - image: assets/images/20261130_raphinha_hattrick_barca/02_w.jpg
+        text: 見立てです。ラフィーニャのハットトリックは、これで今季3度目。
+      - text: 9月のラシン・サンタンデール戦とセビージャ戦に続き、3つともリーグ戦で決めています。
+      - text: スペインのリーグ戦、ラ・リーガでは出場13試合で18点です。
+        card: {type: stats, title: ラフィーニャとバルサ（ラ・リーガ）, items: [[18, 点, ラフィーニャ 出場13試合], [56, 得点, バルサ 14試合], [5, 差, 2位アトレティコとの勝ち点]], focus: 0}
+      - text: チームは14試合で56得点。10月にレアル・マドリードに負けたあと、公式戦6連勝で首位を走ります。
+      - text: 2位アトレティコとは勝ち点5差、3位レアル・マドリードとは6差です。
+      - text: そして次の試合は水曜、ホームで2位アトレティコとの直接対決です。
+        card: none
+        image: assets/images/20261130_raphinha_hattrick_barca/03_w.jpg
+        emph: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50634597/flick-awe-raphinha-third-hat-trick-barcelona
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://www.espn.com/soccer/match/_/gameId/401882859
+      - https://www.espn.com/soccer/match/_/gameId/401882871

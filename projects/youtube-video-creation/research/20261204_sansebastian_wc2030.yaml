@@ -1,0 +1,138 @@
+# 取材メモ（2026年12月4日）サン・セバスティアン（レアル・ソシエダの本拠地アノエタ）が2030年W杯の開催地を辞退（ニュースのショート。見せ方 X＝選手本人の言葉は無い題。言葉は市長のものだけ）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 題材の元: フットボールチャンネル 2026-12-04「久保建英所属のレアル・ソシエダにも影響？ サン・セバスティアンが2030年W杯の開催地を辞退」（全文。EFE の3日の報道を元にした記事）。
+# 一次情報: サン・セバスティアン市の公式発表 donostia.eus「El alcalde traslada a la FIFA que Donostia no va a ser sede del Mundial de fútbol de 2030」（2026-12-03 掲載、全文）と、
+#   同じページから落とせる市長の演説の全文 PDF「LA FORTALEZA DE DECIDIR」（joninsausti_fifa_cas-pdf、6ページ、全文を読んだ）。
+# 出典で確かめたこと:
+#   ・市の発表: ジョン・インサウスティ市長が、W杯の開催地にならないことを FIFA に伝えた。理由は5つの柱＝FIFA の要求・資金の裏づけが無い・法律の面・街の暮らし方への影響・大会のあとに残るものが無い。
+#     「3万人の住民に、30日を超える規制と閉鎖」（アマラ地区。病院への道も含む）。FIFA は最初の試合の30日前から最後に使った7日後まで、スタジアムを独占して使うことを求める。
+#     FIFA は費用も投資も出さないと伝えてきた。スペイン政府からの具体的な拠出も無い。費用は3600万ユーロを超える見込み（まだ確かな額は無い）。FIFA は市の税金・手数料を払わないことを求めた。
+#     大会は6月と7月の書き入れ時。ホテルの稼働はここ数年およそ90%。
+#     市長の言葉（スペイン語）:「Como alcalde, no voy a comprometer a la ciudad a asumir un gasto de esta magnitud sin saber cuánto cuesta, quién paga y con qué garantías」
+#       「¿Qué le quedaría a Donostia cuando se jugara el último partido?」「Hoy ganamos las y los donostiarras」
+#     → 台本の言葉は、このスペイン語を私が日本語にしたもの。
+#   ・演説の PDF: 5月にサン・セバスティアン・ビルバオ・バスク州政府・両県・レアル・ソシエダ・アスレティックの連名で、FIFA に「2つの街で1つの開催地、各スタジアム2試合」を出した。FIFA は断った。
+#     11月の視察で FIFA が伝えた基準は「開催地として採算が合うには6試合が要る」。市長はレアル・ソシエダとも話したうえで決めた、と言っている。
+#   ・フットボールチャンネル（EFE）: レアル・ソシエダは今回の決定を理解し、尊重している（市長の話として）。クラブは W杯を見すえて収容人数を少し増やしていた。ビルバオを含むビスカヤ県の議会は驚きを示した。
+#   ・見出しだけ（RSS）: El País・Cadena SER・El Diario Vasco など各社が12/3に同じ発表を報じている。ビルバオは候補に残っている（El Diario Vasco の見出し「Bilbao mantiene su candidatura」）。
+# 自分で数えたもの: 出した案は各スタジアム2試合 → FIFA の基準は6試合。3倍の差。
+# 気をつけた点:
+#   ・久保建英本人はこの件に何も言っていない。台本では「久保が所属するソシエダの本拠地」という結びつきだけを言い、久保がどう思うか・影響があるかは言わない（元記事の題の「影響？」も使わない）。
+#   ・ソシエダ自身の声明は見つからなかった（クラブ公式のニュース一覧に無い）。「理解し尊重」は市長の話として報道どまりで出す。
+#   ・費用「3600万ユーロを超える」は見込み。確かな額ではないと市長自身が言っている →「3600万ユーロを超える見込み」と言う。円の換算は言わない。
+#   ・スペイン連盟（RFEF）が「残念だが尊重」と言ったのは見出しだけ（本文を読めていない）→ 使わない。
+#   ・11/13 のシリーズ（scripts/20261113_stadium_realsociedad、アノエタの席を足す工事）とは重ねない。席を足した話は言わない。
+# 写真（目で見た）: 01＝市の発表に付いた会見の写真（市長本人、市の公式）。02〜04＝Commons のアノエタ（レアレ・アレーナ）の外観 CC BY-SA 4.0（2020年。昼・夜・丘から）。
+#   Commons の「Anoeta airetik」などの空撮は同名の町アノエタの写真だったので外した。市長の写真は小さい（980x737）ので、ショートの縦には使わず本編の行だけ。
+#   元記事（フットボールチャンネル）の写真は Getty なので使わない。
+# 本人の言葉: 選手の言葉は無し（市長の言葉はあり）。X。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [サン・セバスティアン, インサウスティ市長, レアル・ソシエダ, アノエタ, FIFA, ビルバオ, 久保建英]
+
+short_style: X
+short_hook_word: W杯を断った街
+short_photos:
+  - assets/images/20261204_sansebastian_wc2030_pair1/01_v.jpg
+  - assets/images/20261204_sansebastian_wc2030/02_v.jpg
+  - assets/images/20261204_sansebastian_wc2030/04_v.jpg
+short_question: サン・セバスティアンの決断は、正しかったと思いますか。
+short_telops: []
+
+theme:
+  id: sansebastian_wc2030
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: 久保のソシエダの本拠地が、2030年W杯の開催を辞退。市長が挙げた理由
+  hook: ""
+  question: レアル・ソシエダの本拠地サン・セバスティアンは、なぜW杯の開催を断ったのか
+  takeaway: 街が出した案は各スタジアム2試合。FIFA が求めたのは6試合。費用を誰が払うかも決まらないまま、市長は開催しないと決めた
+
+thumbnail:
+  layout: face
+  line1: ソシエダの本拠地がW杯を辞退
+  line2: 市長「誰が払うか分からない」
+  tags: [レアル・ソシエダ, 久保建英]
+  photo: assets/images/20261204_sansebastian_wc2030_pair1/01.jpg
+  short_photo: assets/images/20261204_sansebastian_wc2030_pair1/01_v.jpg
+
+answer: 30日を超える規制と閉鎖が3万人の住民にかかり、3600万ユーロを超える費用を誰が払うかの保証も無かったから
+watch: 同じバスクのビルバオが候補に残るかどうか
+
+sections:
+  - id: what
+    main: true
+    heading: サン・セバスティアンは、なぜW杯の開催を断ったのか
+    tier: 報道
+    telop: サン・セバスティアン、2030年W杯の開催地を辞退
+    say:
+      - text: 久保建英が所属するレアル・ソシエダの本拠地、サン・セバスティアン。
+      - text: この街が、2030年W杯の開催を断りました。
+        emph: true
+      - voice: インサウスティ市長
+        image: assets/images/20261204_sansebastian_wc2030_pair1/01.jpg
+        text: いくらかかり、誰が払い、何が保証されるのか。
+      - voice: インサウスティ市長
+        text: それが分からないまま、街にこれほどの出費は負わせません。
+        cont: true
+      - text: 市長は、開催しないことをフィファに伝えたと発表しました。
+      - text: 試合会場の候補は、ソシエダのホーム、アノエタでした。
+        image: assets/images/20261204_sansebastian_wc2030/02_w.jpg
+      - text: 周りの地区に住むのは、およそ3万人。
+        card: {type: stats, title: 市が挙げた開催の負担, items: [["3万", 人, スタジアムの周りの住民], ["30", 日超, 交通の規制や施設の閉鎖], ["3600万", ユーロ超, 費用の見込み]], focus: 2}
+      - text: 大会の間、30日を超える交通の規制や施設の閉鎖がかかると、市は見積もりました。
+      - text: フィファは最初の試合の30日前から、スタジアムを独占して使うことを求めていました。
+        image: assets/images/20261204_sansebastian_wc2030/03_w.jpg
+      - text: 費用は3600万ユーロを超える見込みです。
+        image: assets/images/20261204_sansebastian_wc2030_pair1/01.jpg
+      - text: それでもフィファは費用を出さず、国からの具体的なお金も決まっていません。
+        emph: true
+      - text: フィファは、市の税金や手数料を払わないことも求めていました。
+    official: false
+    sources:
+      - https://www.donostia.eus/es/actualidad/decision-donostia-mundial
+      - https://www.donostia.eus/documents/d/asset-library-194671/joninsausti_fifa_cas-pdf
+      - https://www.footballchannel.jp/2026/12/04/post1060681/
+  - id: match_count
+    heading: 街が出した案と、FIFAが求めた試合の数
+    tier: 報道
+    telop: 出した案は各2試合。FIFAの基準は6試合
+    say:
+      - text: 5月、この街は隣のビルバオと組み、2つの街で1つの開催地を提案しました。
+        card: {type: table, title: 開催地の試合の数, columns: [誰の案, 試合の数], rows: [[2つの街の案, 各スタジアム2試合], [FIFAの基準, 6試合]], highlight_row: 1}
+      - text: 各スタジアムで2試合ずつ。街の暮らしに合わせた形でした。
+      - text: しかしフィファは断り、11月の視察で、採算が合うには6試合が要ると伝えてきました。
+      - text: 大会は6月と7月。ホテルの稼働がおよそ9割になる、街の書き入れ時です。
+        card: none
+        image: assets/images/20261204_sansebastian_wc2030/04_w.jpg
+      - voice: インサウスティ市長
+        text: 最後の試合が終わったとき、この街には何が残るのか。
+    official: false
+    sources:
+      - https://www.donostia.eus/documents/d/asset-library-194671/joninsausti_fifa_cas-pdf
+      - https://www.donostia.eus/es/actualidad/decision-donostia-mundial
+      - https://www.footballchannel.jp/2026/12/04/post1060681/
+  - id: view
+    viewpoint: true
+    heading: ソシエダの受け止めと、残ったビルバオ
+    tier: 報道
+    telop: ソシエダは決定を理解し尊重。ビルバオは候補に残る
+    say:
+      - text: 見立てです。街の案は各2試合、フィファの基準は6試合。3倍の開きです。
+        card: {type: table, title: 開催地の試合の数, columns: [誰の案, 試合の数], rows: [[2つの街の案, 各スタジアム2試合], [FIFAの基準, 6試合]], highlight_row: 1}
+      - text: 市長は、レアル・ソシエダもこの決定を理解し、尊重していると明かしました。
+        card: none
+        image: assets/images/20261204_sansebastian_wc2030/02_w.jpg
+      - text: 同じバスクのビルバオは、まだ候補に残っています。
+      - voice: インサウスティ市長
+        image: assets/images/20261204_sansebastian_wc2030_pair1/01.jpg
+        text: 今日、勝ったのはサン・セバスティアンの市民です。
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/12/04/post1060681/
+      - https://www.donostia.eus/es/actualidad/decision-donostia-mundial
+      - https://www.donostia.eus/documents/d/asset-library-194671/joninsausti_fifa_cas-pdf

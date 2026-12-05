@@ -1,0 +1,160 @@
+# 取材メモ（2026年12月4日）鈴木彩艶、エヴァートン戦でまたコーナーキックから失点。それでもリヴァプールの名GKグロベラーは「将来、世界最高のGKの1人になる」。ヴィラは17歳マジョの投入54秒のかかと弾で公式戦8試合ぶりの白星（ニュースのショート。見せ方 X＝鈴木本人の新しい言葉は無し）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと Sport Witness の WordPress 検索だけ）。
+# 題材の元:
+#   ・ゲキサカ 12/3 07:20「鈴木彩艶アストンビラ、またもCKから失点も17歳FWのヒール弾でエバートンに逆転勝利!!」（全文）:
+#     前半7分、エヴァートンのCK。FWバリーが鈴木の前に立って動きを封じ、ガーナーのボールに鈴木が出るもパンチングで大きく弾けず、真上に上がったボールをバリーがヘッド、最後はオブライエンが頭で押し込む。
+#     「アストン・ビラは弱点とされているコーナーキックでまたも失点」。後半15分ゴメス同点、後半30分 CK のこぼれ球からブエンディアのダイレクトクロスに途中出場の17歳マジョがヒールでプレミア初ゴール。
+#     「引き分けが続いていたビラが8試合ぶりの勝ち点3」。鈴木はフル出場、失点以外は安定したセービング。
+#   ・ゲキサカ 12/3 10:14「鈴木彩艶がまたもCKから失点…足もとの技術を評価する英紙が指摘した弱点」（全文。英『ガーディアン』の評の要約）:
+#     ガーナーのゴールに向かう軌道の CK、飛び出した鈴木より先にブランスウェイトが触り、混戦から最後はオブライエンの頭。
+#     英紙は「優れた配球能力を発揮し、ここまで概して好印象」と評価しつつ「ここ数週間は相手チームにクロスボールへの対応という弱点を突かれている」。
+#     10月31日フルハム戦でイウォビの CK をキャッチしきれずに失点、11月8日マンU戦でブルーノ・フェルナンデスの CK を処理できず後半ATに同点ゴール。
+#     マジョは投入からわずか54秒でヒールの決勝点、クラブ史上最年少のプレミア得点記録。ヴィラは公式戦8試合ぶりの勝利。
+#     （ガーディアンの原文は 403・WebFetch も不可で読めなかった。台本ではゲキサカの要約の範囲だけを言う。「英紙」と言い、媒体名は言わない）
+#   ・食い違い: 失点の場面、ゲキサカ1本目は「鈴木のパンチングが弾けず→バリーの頭→オブライエン」、2本目は「鈴木より先にブランスウェイトが触る→混戦→オブライエン」。
+#     ESPN は "O'Brien header ... Assisted by Thierno Barry following a corner"（VAR の確認で得点を認めた）。→ 台本は「鈴木が飛び出したが弾けず、混戦から最後はオブライエンの頭」までにして、誰が先に触ったかは言わない。
+#   ・Football Tribe 12/3「リバプールのレジェンドが鈴木彩艶を絶賛！」→ 元の Sport Witness 12/1 "He's going to be one of the best – Liverpool legend backs Aston Villa signing"（本文を読んだ）:
+#     グロベラーはビルバオの映画祭（ダルグリッシュのドキュメンタリー）で訪れたスペインで、スペイン紙 AS（火曜の紙面）のインタビュー。好きなGKにアリソン・ドンナルンマ・ウナイ・シモン・ラヤを挙げ、そのうえで鈴木。
+#     "I think Suzuki at Aston Villa is going to be one of the best in the future, because he catches the ball and knows how to command his area."
+#     → 台本の訳「アストン・ヴィラの鈴木は、将来、世界最高のGKの1人になると思う」「ボールをしっかりつかんで、自分のエリアを支配するすべを知っているからだ」
+#     （Sport Witness の別の文 "I think he's going to be one of the best in the world in the future" と合わせて「世界最高の1人」。AS の原文は当たれていない。確度は報道）
+#     グロベラー: 1980年代のリヴァプールの GK（628試合・リーグ優勝6回は Sport Witness の地の文）。ジンバブエ代表（Football Tribe）。1984年の欧州チャンピオンズカップ決勝の PK 戦の「揺れる足」は言わない（説明が長い）。
+# 公式（avfc.co.uk、本文を読んだ）:
+#   ・試合記事 12/2: マジョは途中出場の最初のタッチ、75分、ブエンディアの低いクロスをかかとで。クラブ史上最年少のプレミア得点者（マッギンの談話記事: 17歳324日）。ゴメスは2試合続けての得点。リーグ戦9試合無敗、リーグ戦は4つ引き分けのあとの勝利。
+#     前半のジャクソンのゴールはわずかなオフサイドで取り消し。
+#   ・エメリ監督の試合後（12/2）: "Today, this victory after we are not achieving good results at home ... can help us." 鈴木への言及は無し。
+#   ・マッギン（12/3）: "I thought the subs were outstanding." 鈴木への言及は無し。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401878751、2026-12-02 20:15 UTC、ヴィラ・パーク）:
+#   アストン・ヴィラ 2-1 エヴァートン。7分 オブライエン（CK から、VAR 確認のうえ得点）／60分 ジョアン・ゴメス／75分 マジョ（74分にジャクソンと交代で入る、アシストはブエンディア、CK の流れ）。
+#   鈴木: 先発フル出場、セーブ2・失点1。チーム: ヴィラ 保持56.4%・シュート14（枠内4）・CK9／エヴァートン 43.6%・14（枠内3）・CK6。
+# 8試合ぶりの数え方（ESPN all/teams/362/schedule）: 前の勝利は 10/24 マンC戦 2-1。そのあと 10/28 ボーンマス 0-3（リーグ杯）・10/31 フルハム 1-1・11/3 バルセロナ 0-3・11/8 マンU 4-4・11/21 サンダーランド 0-0・11/24 ガラタサライ 0-1・11/28 イプスウィッチ 2-2 の7試合勝ち無し → 8試合目で勝利。ゲキサカの「公式戦8試合ぶり」と一致。
+# ESPN 順位表（12/4 取得）: ヴィラ 12位 勝ち点18（13試合）。順位は台本で言わない（材料にしない）。
+# 次の試合（ESPN schedule fixture=true）: 2026-12-05 15:00 UTC ホームでクリスタル・パレス戦（日本時間6日0時）。12/8 は CL でホームの PSG 戦（avfc の日程）。
+# 前の本との重なり: 20261107_suzuki_best_save_nominee（フルハム戦の CK をこぼしてオウンゴール、を一言）・20261125（ガラタサライ戦の CK の混戦）・20261129_suzuki_zion_ipswich_draw（CK のこぼれ球で同点）。
+#   → 今回の初出は、エヴァートン戦の CK の失点・英紙の「配球は好評、クロスが弱点」・CK の失点の3試合の並び・グロベラーの言葉・17歳マジョの54秒弾と8試合ぶりの白星。グロベラーは過去の台本に無し（grep で確かめた）。
+# 【言わないこと】媒体の名前／「致命的」「大惨事」など他の日本語記事の見出しの言葉（原文まで当たっていない）／PSG 移籍が破談になった話／順位。
+# 本人の言葉: 無し（エヴァートン戦の後に鈴木が話した記事は見つからなかった。11月の代表活動の言葉は 11/14・11/15 の回で使用済み）→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（_pool.png と縦切りを目で見た）: 4枚ともアストン・ヴィラ公式の試合後ギャラリー（12/3「Back to winning ways at VP」、エヴァートン戦当日）。代理店の表記なし。
+#   01＝ゴールのネットに両手をかける鈴木（黄色のGKユニ、顔が見える）／02＝試合前の練習の鈴木（黒の練習着）／03＝背中に「ZION 1」、ゴール前で両手を広げる鈴木（顔は写らない。CK の場面の画面に使う）／04＝背番号39 MADJO の背中と喜ぶ味方（マジョの顔は写らない）。
+#   photopool はゲキサカ2本（主写真は Getty の配信の恐れ）と Sport Witness（ヴィラ・パークの全景で人なし）しか拾えず、使っていない。ギャラリーは名前の説明が無いので、一覧（51枚）を目で見て選んだ。
+#   01・03 は顔が検出できず facecrop を手で（01 --center 0.52 --top 0.05、03 --center 0.47 --top 0.2）。04_v は背番号側へ寄せた（--center 0.36）。
+slot: japanese
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [鈴木彩艶, アストン・ヴィラ, エヴァートン, グロベラー, マジョ, リヴァプール]
+
+short_style: X
+short_hook_word: またCKから失点
+short_photos:
+  - assets/images/20261204_suzuki_zion_villa_ck/02_v.jpg
+  - assets/images/20261204_suzuki_zion_villa_ck/01_v.jpg
+  - assets/images/20261204_suzuki_zion_villa_ck/03_v.jpg
+short_question: 鈴木彩艶は、コーナーキックの弱点を乗り越えられると思いますか。
+short_telops: []
+
+theme:
+  id: suzuki_zion_villa_ck
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 鈴木彩艶、またCKで失点。それでもリヴァプールの名GKが絶賛した理由
+  hook: ""
+  question: コーナーキックで失点が続く鈴木彩艶を、なぜリヴァプールの名GKは「世界最高の1人になる」と言うのか
+  takeaway: 英紙は配球を評価しつつ、クロスへの対応を弱点と書いた。コーナーキックからの失点は3試合目。一方でグロベラーが褒めたのは、まさにボールをつかむ力とエリアの支配だった。評価は、いちばん大事なところで割れている
+
+thumbnail:
+  layout: face
+  line1: 鈴木彩艶 またCKから失点
+  line2: それでも「世界最高の1人に」
+  tags: [鈴木彩艶, アストン・ヴィラ]
+  photo: assets/images/20261204_suzuki_zion_villa_ck/01_w.jpg
+  short_photo: assets/images/20261204_suzuki_zion_villa_ck/02_v.jpg
+
+answer: 名GKはボールをつかむ力を褒め、英紙は同じクロスの場面を弱点と書いた
+watch: 日本時間6日0時、ホームのクリスタル・パレス戦
+
+sections:
+  - id: what
+    main: true
+    heading: またコーナーキックから失点した鈴木彩艶を、リヴァプールの名GKはどう見ているのか
+    tier: 報道
+    telop: 鈴木彩艶、またコーナーキックから失点
+    say:
+      - text: コーナーキックの失点が続く鈴木彩艶。リヴァプールの名GKは、こう見ています。
+      - voice: グロベラー
+        text: アストン・ヴィラの鈴木は、
+      - voice: グロベラー
+        text: 将来、世界最高のGKの1人になると思う。
+        cont: true
+      - voice: グロベラー
+        text: ボールをしっかりつかんで、
+        cont: true
+      - voice: グロベラー
+        text: 自分のエリアを支配するすべを知っているからだ。
+        cont: true
+      - text: 話したのは、1980年代のリヴァプールでゴールを守ったグロベラー。
+        image: assets/images/20261204_suzuki_zion_villa_ck/02_w.jpg
+      - text: スペインの新聞のインタビューでした。
+      - text: ところが12月2日のエヴァートン戦。7分、相手のコーナーキックです。
+        image: assets/images/20261204_suzuki_zion_villa_ck/03_w.jpg
+      - text: 鈴木が飛び出しますが、ボールを大きく弾けません。
+      - text: 混戦から、最後はオブライエンに頭で押し込まれました。
+      - text: イギリスの新聞は、鈴木が味方へボールを配る力は評価しています。
+      - text: そのうえで「ここ数週間、クロスへの対応という弱点を突かれている」と書きました。
+        emph: true
+        card: {type: table, title: 鈴木彩艶 コーナーキックからの失点, columns: [日付, 相手, 場面], rows: [[10月31日, フルハム, キャッチしきれず], [11月8日, マンU, 後半ATに同点弾], [12月2日, エヴァートン, 弾けず混戦から]], highlight_row: 2}
+      - text: グロベラーが褒めたのは、ボールをつかむ力。
+        image: assets/images/20261204_suzuki_zion_villa_ck/01_w.jpg
+        card: none
+      - text: 新聞が弱点と書いたのは、クロスへの対応。ゴール前の守りで、評価が分かれています。
+    official: false
+    sources:
+      - https://sportwitness.co.uk/hes-going-to-be-one-of-the-best-liverpool-legend-backs-aston-villa-signing-to-be-world-class/
+      - https://football-tribe.com/japan/2026/12/03/362180/
+      - https://web.gekisaka.jp/news/world/detail/?464490-464490-fl
+      - https://web.gekisaka.jp/news/world/detail/?464485-464485-fl
+      - https://www.espn.com/soccer/match/_/gameId/401878751
+  - id: comeback
+    heading: 先に失点したヴィラは、どうやって逆転したのか
+    tier: 確定
+    telop: 17歳マジョ、投入54秒のかかとで決勝点
+    say:
+      - text: 1点を追うヴィラは、後半に入って60分、ジョアン・ゴメスが同点ゴール。
+        image: assets/images/20261204_suzuki_zion_villa_ck/04_w.jpg
+      - text: そして75分。入ったばかりの17歳、マジョです。
+      - text: 最初のタッチで、かかとで流し込みました。
+        emph: true
+      - text: ピッチに入ってから、わずか54秒。
+      - text: 17歳324日。クラブ史上最年少の、プレミアリーグのゴールです。
+        card: {type: stats, title: アストン・ヴィラ 2-1 エヴァートン, items: [["54", 秒, マジョの投入から決勝点まで], ["17", 歳, クラブ最年少の得点], ["8", 試合, 公式戦で勝ちから遠ざかった数]], focus: 0}
+      - text: 鈴木はこのあと失点せず、ヴィラは公式戦8試合ぶりに勝ちました。
+        image: assets/images/20261204_suzuki_zion_villa_ck/02_w.jpg
+        card: none
+    official: true
+    sources:
+      - https://www.avfc.co.uk/news/2026/december/02/report-aston-villa-everton/
+      - https://www.avfc.co.uk/news/2026/december/03/interview-postmatch-mcginn-praises-second-half-fightback/
+      - https://web.gekisaka.jp/news/world/detail/?464490-464490-fl
+      - https://www.espn.com/soccer/match/_/gameId/401878751
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/362/schedule
+  - id: view
+    viewpoint: true
+    heading: 評価が割れる鈴木彩艶は、次に何を見せればいいのか
+    tier: 報道
+    telop: 褒められたのも、突かれたのも、ボールをつかむ場面
+    say:
+      - text: 見立てです。グロベラーは、好きなGKも挙げています。
+        image: assets/images/20261204_suzuki_zion_villa_ck/01_w.jpg
+        card: none
+      - text: アリソン、ドンナルンマ、ウナイ・シモン、ラヤ。
+      - text: その並びに、24歳の鈴木を加えました。
+      - text: 褒められたのも、弱点と言われたのも、ゴール前でボールをつかむ場面。
+      - text: 次はホームでのクリスタル・パレス戦。日本時間6日の午前0時です。
+      - text: コーナーキックを止められるかが、見どころになります。
+        image: assets/images/20261204_suzuki_zion_villa_ck/03_w.jpg
+    official: false
+    sources:
+      - https://sportwitness.co.uk/hes-going-to-be-one-of-the-best-liverpool-legend-backs-aston-villa-signing-to-be-world-class/
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/362/schedule?fixture=true

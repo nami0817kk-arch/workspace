@@ -1,0 +1,128 @@
+# 取材メモ（2026年12月4日）俳優ヒュー・ジャックマンが英2部ノリッジの共同オーナーへ。筆頭株主「かなり近い。今月中にまとめたい」（ニュースのショート。見せ方 Y＝ジャックマン本人の言葉から始める）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: ゲキサカ 2026-12-03「ハリウッド俳優ヒュー・ジャックマン氏、英2部クラブの共同オーナーへ」（全文。英『サン』を元に「株式取得に乗り出しているようだ」）。
+# クラブ: ノリッジ・シティ。**イングランド2部（チャンピオンシップ）であることを確かめた**（BBC「the Championship side」、ESPN の eng.2＝2026-27 English League Championship の順位表で18試合 勝ち点26の12位）。
+# 一次に近いもの（クラブの株主総会での筆頭株主の言葉。クラブの公式発表はまだ無い）:
+#   ・BBC 2026-12-02（全文）: 筆頭株主マーク・アタナシオが株主総会で "His energy and love for the team is tangible, we are very close, I hope to get it done this month."
+#     "The idea is for him to be an owner. However he wants to be involved we'd be delighted and I think that will evolve."
+#     "I reached out to his agent. We had a brunch in New York and that went well. He'll fit so well with the type of ownership we want to put together. It's getting very close to being finalised."
+#     ジャックマンはオーストラリア育ち、母グレースがノリッジ生まれで今もノリッジに住む。
+#   ・ピンク・アン（ノリッジの地元紙）2026-12-02（全文）: "Well, I think we're done talking about it and we're documenting it, which is really gratifying." "Yes, we're close. We're very, very close."
+#     投資の話が最初に出たのは9月。
+#   → クラブの公式発表は無い。確度は報道（筆頭株主の言葉を報じた記事）。「共同オーナーになった」とは言わず「なる見通し」。
+# ジャックマン本人の言葉:
+#   ・2024年に BBC の番組で（BBC 2026-12-02 の記事内）: "We haven't won a lot... We won the Milk Cup" "It's OK. I'm here for the long run"
+#   ・ファンになった経緯（Yahoo Sports＝First for Sports の配信 2026-12-03 が引く。ゲキサカも同じ話を日本語で）:
+#     "I said, 'Mom, where are you from?'" "She went, 'Norwich.' I went, 'Is there a football team in Norwich?' She went, 'Yep.' I said, 'That's my team.'"
+#   ・9月の talkSPORT（同じ Yahoo の配信が引用。talkSPORT の本文は読めなかった＝bot 確認で止まる）: "very, very interested, and talking about it right now."
+#   → 台本の頭は、ファンになった経緯の言葉（本人の言葉で、題の「なぜノリッジか」に答える）。訳は私が英語から日本語にしたもの。
+#   → 2011年に一度断った話（"Sometimes I make big mistakes"）は Yahoo の配信の孫引きなので使わない。
+# 同じ2部のレクサム: ライアン・レイノルズとロブ・マケルヘニーが共同オーナー（ゲキサカ）。ESPN の eng.2 順位表でレクサムは18試合 勝ち点25の14位。
+#   ESPN の日程: 12/5 15:00 UTC、ノリッジ（ホーム）対レクサム。
+#   ※ Yahoo の配信はレクサムを「Premier League team」と書いているが誤り（ESPN の順位表で2部）。ジャックマンの年齢も Yahoo は57歳、ゲキサカは58歳（1968年10月生まれなので58歳）。→ 年齢は台本で言わない。
+# 自分で数えたもの: 勝ち点の差 26−25＝1。
+# 写真: 俳優の写真は Commons の自由な写真（CC BY / BY-SA）を `portrait` で取る。報道の記事の写真（BBC は放送局なので落ちる、Yahoo は ZUMA/MEGA＝代理店）は使わない。
+# 前の本との重なり: 無し（scripts にジャックマン・ノリッジ・レクサムの回は無い）。
+# 本人の言葉: あり（上の英語）。Y。
+# 写真（目で見た）: _c/01＝Commons「Hugh Jackman Is This Thing On-68 (cropped).jpg」CC BY-SA 4.0 Bryan Berlin（2025年）／_c2/01＝Commons「Hugh Jackman by Gage Skidmore 3.jpg」CC BY-SA 3.0 Gage Skidmore（2024年）／_c3/01＝Commons「Hugh Jackman Is This Thing On-69.jpg」CC BY-SA 4.0 Bryan Berlin（2025年、横長。サムネに使う）／
+#   04＝ピンク・アンの記事の主写真（630px で引き伸ばしが大きいので使わない）。**自由に使える俳優の写真は Commons に2025年のものがある**。
+#   外した: ゲキサカの主写真（右下に ©Getty Images）、BBC（放送局）、Yahoo（ZUMA/MEGA＝代理店）、Commons のアタナシオ（2012年・407px で小さすぎる）、Commons の2014年の1枚（853px で小さい）。アタナシオの言葉の行はジャックマンの写真のまま（筆頭株主の写真が無い）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: other
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [ヒュー・ジャックマン, ノリッジ, アタナシオ, レクサム, ライアン・レイノルズ]
+
+short_style: Y
+short_hook_quote: それが、僕のチームだ。
+short_photos:
+  - assets/images/20261204_jackman_coowner/_c/01_v.jpg
+  - assets/images/20261204_jackman_coowner/_c2/01_v.jpg
+  - assets/images/20261204_jackman_coowner/_c3/01_v.jpg
+short_question: ハリウッド俳優どうしの2部対決、あなたはどちらを応援しますか。
+short_telops: []
+
+theme:
+  id: jackman_coowner
+  league: england
+  league_name: イングランド2部
+  prefix: ""
+  title: ヒュー・ジャックマン、英2部ノリッジの共同オーナーへ。7歳で決めた「僕のチーム」
+  hook: ""
+  question: ヒュー・ジャックマンは、なぜノリッジのオーナーになろうとしているのか
+  takeaway: 筆頭株主は「かなり近い。今月中にまとめたい」と話した。ジャックマンは母の故郷ノリッジを7歳のころから応援してきた。同じ2部のレクサムは俳優が共同オーナーで、両クラブは勝ち点1差。12月5日に直接対決がある
+
+thumbnail:
+  layout: face
+  line1: ヒュー・ジャックマン
+  line2: 英2部ノリッジのオーナーへ
+  tags: [ノリッジ]
+  photo: assets/images/20261204_jackman_coowner/_c3/01_w.jpg
+  short_photo: assets/images/20261204_jackman_coowner/_c/01_v.jpg
+
+answer: 母の故郷のクラブを7歳から応援してきた。筆頭株主は「かなり近い。今月中に」と話し、オーナーになる見通し
+watch: 12月5日（土）、ホームのレクサム戦
+
+sections:
+  - id: what
+    main: true
+    heading: ジャックマンがノリッジのオーナーになる理由
+    tier: 報道
+    telop: ヒュー・ジャックマン、ノリッジの共同オーナーへ
+    say:
+      - text: 俳優ヒュー・ジャックマンが、2部ノリッジの共同オーナーになる見込み。本人はこう語ります。
+        image: assets/images/20261204_jackman_coowner/_c/01_w.jpg
+      - voice: ヒュー・ジャックマン
+        text: 母さんに「どこの出身？」と聞いたら、「ノリッジよ」と。
+      - voice: ヒュー・ジャックマン
+        text: 「ノリッジにサッカーのチームはある？」「あるわよ」。
+        cont: true
+        image: assets/images/20261204_jackman_coowner/_c2/01_w.jpg
+      - voice: ヒュー・ジャックマン
+        text: それが、僕のチームだ。
+        emph: true
+      - text: オーストラリアで育ったジャックマンが選んだのは、母の故郷のクラブでした。
+        image: assets/images/20261204_jackman_coowner/_c3/01_w.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464506-464506-fl
+      - https://www.bbc.co.uk/news/articles/cr3wg72nzjq7o
+      - https://sports.yahoo.com/sports-business/articles/hugh-jackman-very-close-owning-154617707.html
+  - id: owner
+    heading: 筆頭株主が明かした、合意までの距離
+    tier: 報道
+    telop: 筆頭株主「かなり近い。今月中にまとめたい」
+    say:
+      - text: ジャックマンの参加について、筆頭株主アタナシオは株主総会でこう明かしました。
+        image: assets/images/20261204_jackman_coowner/_c3/01_w.jpg
+      - voice: アタナシオ
+        text: 彼の熱意とチームへの愛は、はっきり伝わってきます。
+      - voice: アタナシオ
+        text: 話し合いは終わり、いまは書面にしているところです。
+      - voice: アタナシオ
+        text: かなり近い。今月中にまとめたい。
+        cont: true
+        image: assets/images/20261204_jackman_coowner/_c2/01_w.jpg
+        cont: true
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464506-464506-fl
+      - https://www.bbc.co.uk/news/articles/cr3wg72nzjq7o
+      - https://www.pinkun.com/sport/interviews/26784212.norwich-city-owner-attanasio-confirms-jackman-investment/
+      - https://sports.yahoo.com/sports-business/articles/hugh-jackman-very-close-owning-154617707.html
+  - id: view
+    viewpoint: true
+    heading: 同じ2部の俳優オーナー、レクサムとの差はどれだけか
+    tier: 背景
+    telop: ノリッジ12位、レクサム14位。勝ち点差は1
+    say:
+      - text: 見立てです。同じ2部のレクサムも、俳優ライアン・レイノルズたちが共同オーナー。
+      - text: 順位はノリッジが12位、レクサムが14位。勝ち点の差は、わずか1です。
+        card: {type: table, title: イングランド2部（18試合）, columns: [順位, クラブ, 勝ち点], rows: [["12", ノリッジ, "26"], ["14", レクサム, "25"]], highlight_row: 0}
+      - text: ジャックマンのノリッジとレクサムは、12月5日にノリッジのホームでぶつかります。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings
+      - https://web.gekisaka.jp/news/world/detail/?464506-464506-fl

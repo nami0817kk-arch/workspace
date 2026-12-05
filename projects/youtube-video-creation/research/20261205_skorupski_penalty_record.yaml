@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月5日）ボローニャ 1-0 ローマ。スコルプスキがマレンのPKを止め、ここ10シーズンの欧州5大リーグでPKを止めた数が最多タイの14本に（ニュースのショート。見せ方 Y＝スコルプスキ本人の言葉から始める）
+# 取材: 2026-12-05。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401874984、12/4 19:45 UTC、レナート・ダッラーラ）: ボローニャ 1-0 ローマ。
+#       44分 ポベガ（左足、エリアの外から、セットプレーの流れ）。45分 マレンがカストロに代わって入る。53分 マレンの右足のPKをスコルプスキが止める。スコルプスキのセーブ4。
+#   ・ESPN のローマの日程（12/5 取得）: リーグ14試合で10勝3分1敗。この負けがリーグ戦の初黒星。直前は カリアリ4-2・ウディネーゼ5-2・サッスオーロ3-0・パルマ5-1・モンツァ4-0 の5連勝（自分で数えた）。
+#       ESPN 順位表: ラツィオ 35（13試合）・ローマ 33（14試合）・インテル 32 …ボローニャ 22 で7位。次はボローニャが12/12 コモ（敵地）、ローマが12/13 ラツィオ戦。
+#   ・Football Italia（全文）: 見出し「Skorupski the best penalty saver in Europe's top five leagues」。本文は「2016-17 以降、Opta によれば14本。同じ数に届いたのはホッフェンハイムのバウマンだけ」。ボローニャは7位へ。
+#   ・Gazzetta（全文）: 見出し「Nessuno come Skorupski … il pararigori numero 1 degli ultimi 10 anni」。本文「Serie A で初めて止めた 2016-17 から14本、バウマンと並んで5大リーグの記録」。
+#       キャリア通算（全大会）で17本。今季のセリエAでは10/31 のクトローネに続く2本目。マレンは「セリエA 30試合で27点」。この負けはガスペリーニにとってセリエAで243日ぶりの黒星。
+#       本人「Rigore parato? Mi fa piacere perché so che con il duro lavoro poi succede questo: si aiuta la squadra a vincere」
+#   ・TuttoMercatoWeb（全文）: キャリア17本目（78本中）、今季2本目。マレンはイタリアでまだPKを外していなかった。はじいて、2度目で押さえた。
+#   ・sosfanta / fcinter1908（DAZN でのスコルプスキ。WebFetch で原文を引いた）:
+#       「Io non mi sento il migliore. Tutta la squadra è stata la migliore」「Se uno sbaglia, lo aiutiamo, lottiamo uno per l'altro」
+#       「Mi fa piacere perché so che con il duro lavoro poi succede questo.」「Con il duro lavoro arrivano sempre i frutti, si parano questi rigori e si aiuta la squadra」
+#   ・bolognasportnews（全文）: パッラディーノ監督「Skorupski? Ha fatto l'ennesimo miracolo, sarei rimasto felice anche in caso di pareggio.」
+#   ・laroma24（全文）: ガスペリーニのローマでの無敗は20試合で止まった（全大会。台本では使わない。リーグ戦の初黒星と5連勝だけ言う）。
+# 話者名は「ルカシュ・スコルプスキ」（「スコルプスキ」だとパッラディーノ監督と同じ声 style 99 になるため。config は触らない）。
+# 本人の言葉: あり（DAZN。台本の言葉はイタリア語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・「欧州最高のPKストッパー」は Football Italia の見出し。本文と Gazzetta は「14本でバウマンと並ぶ」。→ 台本は「最多タイ」「並ぶのはバウマンだけ」と言い、単独1位とは言わない。
+#     数え方は「2016-17シーズンから、欧州5大リーグで、Opta の数字」。17本はキャリア通算（全大会）で別の数字。混ぜない。
+#   ・PKの方向は ESPN が「bottom left corner」と書くだけで、どちらから見た左か分からない → 方向は言わない。
+#   ・「連勝・無敗が止まる」: リーグ戦では初黒星（13試合負けなし）と5連勝の止まり（ESPN の日程で数えた）。20試合無敗は全大会の数字なので言わない。
+#   ・Gazzetta の「27点」は「セリエA 30試合で」。今季の数ではない。台本では使わない（数え方を説明しきれない）。
+#   ・前の回 20261122_malen_roma_four（マレン）・20261126_psg_roma_draw・20261130_sa_roma と重ならないよう、マレンの得点の話はしない。
+# 写真（目で見た）: 01＝TMW の主写真（imagephotoagency、舌を出すスコルプスキ）、02＝11contro11 の主写真（2025年、オレンジのユニフォームで笑う）、04＝Gazzetta の主写真（LaPresse、叫ぶスコルプスキ）、05＝TMW のパッラディーノ監督（imagephotoagency）。
+#   監督の言葉の行は 05（左）＋02（右）を並べた assets/images/20261205_skorupski_pair/01.jpg。
+#   外したもの: Football Italia の写真（Getty。URLに名前が無く photopool を通ってしまったので手で外した）、bolognasportnews のパッラディーノ（ページに Getty の表記）。virgilio・calciomercato は Getty。
+#   監督の写真の記事: https://www.tuttomercatoweb.com/serie-a/bologna-palladino-oggi-promessa-manterro-calciatori-vanno-stimolati-2300541
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: seriea
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [スコルプスキ, ルカシュ・スコルプスキ, ボローニャ, ローマ, マレン, ポベガ, パッラディーノ監督, ガスペリーニ監督, バウマン]
+
+short_style: Y
+short_hook_quote: 努力すれば、こういうことが起きると分かっていました。
+short_photos:
+  - assets/images/20261205_skorupski_penalty_record/04_v.jpg
+  - assets/images/20261205_skorupski_penalty_record/01_v.jpg
+  - assets/images/20261205_skorupski_penalty_record/02_v.jpg
+short_question: スコルプスキの前に立ったら、あなたはPKをどこへ蹴りますか。
+short_telops: []
+
+theme:
+  id: skorupski_penalty_record
+  league: italy
+  league_name: セリエA
+  prefix: ""
+  title: スコルプスキ、ローマを止めたPKストップ。欧州5大リーグで並ぶのは1人だけ
+  hook: ""
+  question: スコルプスキのPKストップは、どんな記録になったのか
+  takeaway: 2016-17シーズンから、欧州5大リーグで止めたPKは14本。並ぶのはバウマンだけ。その1本が、リーグ戦で負けていなかったローマを止めた
+
+thumbnail:
+  layout: face
+  line1: スコルプスキ PKストップ
+  line2: 欧州5大リーグ最多タイ
+  tags: [スコルプスキ, ボローニャ]
+  photo: assets/images/20261205_skorupski_penalty_record/04_w.jpg
+  short_photo: assets/images/20261205_skorupski_penalty_record/04_v.jpg
+
+answer: 2016-17シーズンからの欧州5大リーグで14本。バウマンと並ぶ最多
+watch: 12月12日、敵地のコモ戦
+
+sections:
+  - id: what
+    main: true
+    heading: マレンのPKを止めたスコルプスキが、試合後に語ったこと
+    tier: 報道
+    telop: スコルプスキ「努力すれば、こういうことが起きる」
+    say:
+      - text: リーグ戦無敗のローマを1対0で破ったボローニャ。PKを止めたスコルプスキはこう話しました。
+      - voice: ルカシュ・スコルプスキ
+        text: 努力すれば、こういうことが起きると分かっていました。
+        emph: true
+      - voice: ルカシュ・スコルプスキ
+        text: だから、PKを止められてうれしいです。
+        cont: true
+      - text: 試合を振り返ると、前半44分にポベガが決めて、ボローニャが先に1点。
+        image: assets/images/20261205_skorupski_penalty_record/01_w.jpg
+      - text: 53分、ローマにPK。蹴ったのは、イタリアではまだPKを外していなかったマレンです。
+        image: assets/images/20261205_skorupski_penalty_record/02_w.jpg
+      - text: スコルプスキは一度はじき、こぼれたボールも押さえました。
+        emph: true
+        image: assets/images/20261205_skorupski_penalty_record/04_w.jpg
+      - text: 2016-17シーズンから、イングランドやイタリアなど欧州の5大リーグで止めたPKは、これで14本。
+        card: none
+        image: assets/images/20261205_skorupski_penalty_record/01_w.jpg
+      - text: 同じ数に並ぶのは、ドイツ・ホッフェンハイムのキーパー、バウマンだけです。
+        image: assets/images/20261205_skorupski_penalty_record/04_w.jpg
+      - voice: ルカシュ・スコルプスキ
+        text: 自分がいちばんだとは思いません。チーム全員が最高でした。
+        card: none
+        image: assets/images/20261205_skorupski_penalty_record/02_w.jpg
+    official: false
+    sources:
+      - https://www.gazzetta.it/Calcio/Serie-A/Bologna/05-12-2026/skorupski-il-para-rigori-nessuno-come-lui-negli-ultimi-10-anni.shtml
+      - https://football-italia.net/skorupski-the-best-penalty-saver-in-europe/
+      - https://www.tuttomercatoweb.com/serie-a/ibra-lautaro-tocca-malen-17-rigore-parato-skorupski-2-2300511
+      - https://www.sosfanta.com/news/skorupski-girato-ginocchio-sembra-ok-rigore-parato/
+      - https://www.fcinter1908.it/news/interviste/bologna-skorupski-rigori-parati-lautaro/
+      - https://www.bolognasportnews.it/news/549736346050/bologna-roma-palladino-orgoglioso-dei-miei-ragazzi-alhassane-non-avevo-mai-fatto-una-cosa-del-genere
+      - https://www.espn.com/soccer/match/_/gameId/401874984
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/104/schedule?season=2026
+      - https://11contro11.it/skorupski-serata-da-mvp-para-il-rigore-a-malen-e-trascina-il-bologna/
+  - id: roma
+    heading: スコルプスキに止められたローマは、何を失ったのか
+    tier: 報道
+    telop: ローマはリーグ戦で初めての負け。連勝は5で止まった
+    say:
+      - text: ローマは、リーグ戦14試合目で初めての負け。連勝も5で止まりました。
+        card: none
+        image: assets/images/20261205_skorupski_penalty_record/04_w.jpg
+      - text: ローマを止めたこの夜、ボローニャのパッラディーノ監督は、スコルプスキをこう話しています。
+      - voice: パッラディーノ監督
+        text: スコルプスキは、またしても奇跡を起こしてくれました。
+        card: none
+        image: assets/images/20261205_skorupski_pair/01.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401874984
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/104/schedule?season=2026
+      - https://www.bolognasportnews.it/news/549736346050/bologna-roma-palladino-orgoglioso-dei-miei-ragazzi-alhassane-non-avevo-mai-fatto-una-cosa-del-genere
+  - id: view
+    viewpoint: true
+    heading: キャリア17本のうち、今季のセリエAで止めたのは何本目か
+    tier: 報道
+    telop: 今季のセリエAで2本目。キャリア通算は17本
+    say:
+      - text: 見立てです。スコルプスキが今季のセリエAでPKを止めたのは、10月31日にクトローネのPKを止めたのに続いて2本目。
+        image: assets/images/20261205_skorupski_penalty_record/04_w.jpg
+      - text: キャリア全体では17本目。止めた相手には、イブラヒモビッチや、インテルのラウタロ・マルティネスもいます。
+      - text: ボローニャは7位に上がり、次は12月12日、敵地でコモと戦います。
+    official: false
+    sources:
+      - https://www.gazzetta.it/Calcio/Serie-A/Bologna/05-12-2026/skorupski-il-para-rigori-nessuno-come-lui-negli-ultimi-10-anni.shtml
+      - https://www.tuttomercatoweb.com/serie-a/ibra-lautaro-tocca-malen-17-rigore-parato-skorupski-2-2300511
+      - https://site.api.espn.com/apis/v2/sports/soccer/ita.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/107/schedule?fixture=true

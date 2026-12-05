@@ -1,0 +1,130 @@
+# 取材メモ（2026年12月2日）板倉滉が59分に頭で同点弾も、ボルシアMGはドイツ杯ベスト16で2部のダルムシュタットに1-2で敗退。町野修斗も先発フル出場（ニュースのショート。見せ方 X＝板倉・監督の試合後の言葉は見つからなかった）
+# 取材: 2026-12-02。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社・クラブの一覧だけ）。
+# 題材の元: kicker「Herbe Enttäuschung: Gladbach scheidet gegen Zweitligist Darmstadt aus」→ kicker は requests も WebFetch も 403 で読めなかった（記事一覧も 403）。代わりに下の4本を全文で読んだ。
+# ESPN の試合データ（site.api.espn.com ger.dfb_pokal summary event=401932915、2026-12-01 19:45 UTC、ボルシアMGのホーム、2026-27 German Cup, Round of 16）: ボルシアMG 1-2 ダルムシュタット。
+#   50分 スミット（ダルムシュタット）／59分 板倉／83分 ラーケンマッハー（ダルムシュタット）。
+#   板倉: 先発・交代なし（フル出場）。町野: 先発・交代なし（フル出場）。宇野禅斗: 先発、86分に交代。古川陽介（ダルムシュタット）: 控え・出場なし。
+#   チーム: ボルシアMG 保持66.7%・シュート20（枠内2）／ダルムシュタット 保持33.3%・シュート7（枠内5）。
+# sportschau（12/1 22:45、全文）: 2部15位のダルムシュタットが、ブンデス最下位のボルシアMGに 1:2。観客 35,828。ダルムシュタットは 2013年（3部）・2022年（2部）にもボルシアMGを杯で破っている。
+#   31分 キューンが奪ったボールから町野がフリーで打つも GK シューエンが好守。50分 宇野のパスが乱れ、スミットが走り込んで左上へ。
+#   59分「Joe Scally flankte aus dem rechten Halbfeld und Itakura nutzte seinen überraschend großen Freiraum sieben Meter vor dem Tor für einen platzierten Kopfball.」
+#   そのあとスカリーの突破から町野→シュテーガーがポスト。モヒャのゴールは VAR の確認でオフサイド（68.）。83分 ヴァイスハウプトのクロスを、ペナルティスポットでフリーのラーケンマッハーが頭で右隅へ。
+#   次の抽選は 12月13日。ボルシアMGはリーグ戦でレヴァークーゼン、ダルムシュタットはブラウンシュヴァイク。
+# RP Online（gladbach-scheidet-im-dfb-pokal-…_aid-159316719、全文）: 板倉は出場停止のザンダーに代わってセンターバックで先発。前節 3:3（ブレーメン）から先発4人を入れ替え。
+#   59分 コーナーの跳ね返りをキューン→スカリー、フリーの板倉がスカリーのクロスを決めて 1:1。モヒャの勝ち越しは VAR で取り消し（町野が起点の場面でオフサイドの位置）。敗退で約200万ユーロの収入を逃した。
+# dpa（Die Rheinpfalz「Schon wieder Darmstadt: Gladbach scheitert unglücklich」全文）: ダルムシュタットは39年ぶりのベスト8。3度目の杯の対戦で3度目の勝利。モヒャの取り消しは 67分。板倉は「ヘディングで同点」。
+# GladbachLive（gladbach-gegen-darmstadt-kommentator-schimpft-nach-var-entscheid、全文）: モヒャの取り消しは 67分。中継の解説が「理解できない」と怒ったが、元主審の解説者は「規則上はオフサイド」。
+# ESPN 順位表（12/2 取得）: ボルシアMG ブンデス18位 勝ち点5（1勝2分8敗）。ESPN scoreboard 2026-12-05: ボルシアMG at レヴァークーゼン。
+# 食い違い（気をつけた点）:
+#   ・取り消されたゴールの分: sportschau 68分、dpa・GladbachLive 67分 →「60分台の後半」と言う。
+#   ・先制点の前のミス: 各社が宇野のパスミスと書くが、日本人選手のミスを名指しすると小さく見せる言い方になる →「ボルシアMGのパスがそれたところから」とも言わず、スミットの一撃だけ言う。
+#   ・取り消しの理由: 町野がオフサイドの位置にいた、と各社。→ 町野の名前は出さず「VAR の確認でオフサイド」まで。判定の是非も言わない。
+#   ・板倉の同点弾: sportschau「右の中ほどからのスカリーのクロス」「ゴールの7メートル前でフリー」、RP「コーナーの跳ね返りから」→「右からのスカリーのクロスに、フリーの板倉が頭で合わせた」。
+# 本人の言葉: 無し（kicker は読めず。sportschau・RP・dpa・GladbachLive・t-online・hessenschau の本文にも、板倉・ブレッシン監督の試合後の言葉は無かった。ボルシアMG公式サイトはニュースが JavaScript で読めなかった）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 前の本との重なり: scripts/20261124_itakura_sd_criticism（SD がテレビで語ったこと）。→ 今回は杯の試合の話だけ。SD・不調の話は繰り返さない。
+# 古川陽介はベンチ入り・出場なし（ESPN）。題に答えないので台本には入れない。
+# 【言わないこと】ミスをした選手の名前／取り消しで誰がオフサイドだったか／判定の是非／収入の額／SD の話／媒体の名前。
+# 写真（目で見た）: ゲキサカ自社撮影（©Koki NAGAHAMA/GEKISAKA）の写真ニュース 463309（11月の日本代表の練習）で、写真の説明が「DF 板倉滉（ボルシアMG）」の3枚（4・19・17枚目）。
+#   どの本でもまだ使っていない（11/24 の本は 463416 の2・6枚目と Commons）。日本代表の練習の写真＝この試合の写真ではない。台本で「この試合の写真」とは言わない。
+#   ボルシアMGのこの試合の写真は、RP Online・t-online が dpa（通信社）で、使わない。
+slot: japanese
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [板倉滉, ボルシアMG, ダルムシュタット, 町野修斗, スカリー, スミット, ラーケンマッハー, レヴァークーゼン]
+
+short_style: X
+short_hook_word: 同点弾も敗退
+short_photos:
+  - assets/images/20261202_itakura_gladbach_pokal_out/01_v.jpg
+  - assets/images/20261202_itakura_gladbach_pokal_out/02_v.jpg
+  - assets/images/20261202_itakura_gladbach_pokal_out/03_v.jpg
+short_question: 板倉滉のボルシアMGは、12月5日のレヴァークーゼン戦で勝ち点を取れると思いますか。
+short_telops: []
+
+theme:
+  id: itakura_gladbach_pokal_out
+  league: germany
+  league_name: ドイツ杯
+  prefix: ""
+  title: 板倉滉が頭で同点ゴール。そこから24分、ボルシアMGのドイツ杯に起きたこと
+  hook: ""
+  question: 板倉滉の同点ゴールのあと、ボルシアMGはなぜ2部のチームに敗れたのか
+  takeaway: シュートはボルシアMGの20本に対し、ダルムシュタットは7本。それでも枠に飛んだのは2本と5本で、ボルシアMGの枠内の1本は板倉の頭だった。勝ち越しは取り消され、83分に1本で決められた
+
+thumbnail:
+  layout: face
+  line1: 板倉滉 頭で同点ゴール
+  line2: それでもドイツ杯で敗退
+  tags: [板倉滉, ボルシアMG]
+  photo: assets/images/20261202_itakura_gladbach_pokal_out/01_w.jpg
+  short_photo: assets/images/20261202_itakura_gladbach_pokal_out/01_v.jpg
+
+answer: 板倉の頭で追いついたが、勝ち越しのゴールはVARで取り消され、83分にフリーのヘディングで決められた
+watch: 12月5日のレヴァークーゼン戦（アウェー）
+
+sections:
+  - id: what
+    main: true
+    heading: 板倉の同点ゴールのあと、ボルシアMGに何が起きたのか
+    tier: 報道
+    telop: ボルシアMG 1-2 ダルムシュタット。板倉が同点弾もベスト16で敗退
+    say:
+      - text: 板倉滉が同点ゴール。それでもボルシアMGは、ドイツ杯のベスト16で敗退です。
+      - text: 相手はドイツ2部のダルムシュタット。1対2の負けでした。
+      - text: 50分、ダルムシュタットのスミットが、遠めから打ち抜いて先制します。
+        card: {type: table, title: ボルシアMG 1-2 ダルムシュタット, columns: [分, できごと], rows: [[50分, スミットが先制], [59分, 板倉が頭で同点], [60分台後半, 勝ち越しがVARで取り消し], [83分, ラーケンマッハーに決められる]], highlight_row: 0}
+      - text: 59分、右からのスカリーのクロスに、フリーの板倉が頭で合わせました。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/02_w.jpg
+        emph: true
+        card: {type: table, title: ボルシアMG 1-2 ダルムシュタット, columns: [分, できごと], rows: [[50分, スミットが先制], [59分, 板倉が頭で同点], [60分台後半, 勝ち越しがVARで取り消し], [83分, ラーケンマッハーに決められる]], highlight_row: 1}
+      - text: 60分台の後半には、ボルシアMGが一度は勝ち越します。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/03_w.jpg
+        card: {type: table, title: ボルシアMG 1-2 ダルムシュタット, columns: [分, できごと], rows: [[50分, スミットが先制], [59分, 板倉が頭で同点], [60分台後半, 勝ち越しがVARで取り消し], [83分, ラーケンマッハーに決められる]], highlight_row: 2}
+      - text: しかしビデオでの確認の結果、オフサイドの判定でゴールは認められません。
+      - text: そして83分、フリーになったラーケンマッハーに、頭で決められました。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/01_w.jpg
+        card: {type: table, title: ボルシアMG 1-2 ダルムシュタット, columns: [分, できごと], rows: [[50分, スミットが先制], [59分, 板倉が頭で同点], [60分台後半, 勝ち越しがVARで取り消し], [83分, ラーケンマッハーに決められる]], highlight_row: 3}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932915
+      - https://www.sportschau.de/fussball/dfbpokal/darmstadt-wirft-moenchengladbach-aus-dem-pokal,spielbericht-dfb-pokal-borussia-moenchengladbach-sv-darmstadt-100.html
+      - https://rp-online.de/sport/fussball/borussia/gladbach-scheidet-im-dfb-pokal-gegen-sv-darmstadt-98-aus_aid-159316719
+      - https://www.rheinpfalz.de/sport/fussball_artikel,-schon-wieder-darmstadt-gladbach-scheitert-ungl%C3%BCcklich-_arid,5954156.html
+  - id: japanese
+    heading: 板倉と町野は、この試合でどんな役目を担ったのか
+    tier: 報道
+    telop: 板倉は出場停止の選手に代わって先発。町野も先発フル出場
+    say:
+      - text: 板倉滉は、出場停止の選手に代わって守備の中央に入り、フル出場でした。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/02_w.jpg
+        card: none
+      - text: 町野修斗も先発で最後まで出場。31分にGKと向き合いましたが、止められました。
+    official: false
+    sources:
+      - https://rp-online.de/sport/fussball/borussia/gladbach-scheidet-im-dfb-pokal-gegen-sv-darmstadt-98-aus_aid-159316719
+      - https://www.espn.com/soccer/match/_/gameId/401932915
+      - https://www.sportschau.de/fussball/dfbpokal/darmstadt-wirft-moenchengladbach-aus-dem-pokal,spielbericht-dfb-pokal-borussia-moenchengladbach-sv-darmstadt-100.html
+  - id: view
+    viewpoint: true
+    heading: シュート20本のボルシアMGは、なぜ7本の相手に敗れたのか
+    tier: 報道
+    telop: シュートは20本対7本。枠内は2本対5本
+    say:
+      - text: 見立てです。シュートはボルシアMGが20本、ダルムシュタットは7本。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/03_w.jpg
+        card: {type: table, title: ボルシアMG 対 ダルムシュタット, columns: [項目, ボルシアMG, ダルムシュタット], rows: [[シュート, "20本", "7本"], [枠内, "2本", "5本"], [ボールを持った割合, "67%", "33%"]], highlight_row: 1}
+      - text: ところが枠に飛んだのは、2本と5本でした。
+        emph: true
+      - text: ボルシアMGの枠内の2本のうち、1本が板倉滉の頭でした。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/02_w.jpg
+      - text: ダルムシュタットは、39年ぶりのベスト8です。
+        card: none
+      - text: ボルシアMGの次は12月5日、敵地でのレヴァークーゼン戦です。
+        image: assets/images/20261202_itakura_gladbach_pokal_out/03_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932915
+      - https://www.rheinpfalz.de/sport/fussball_artikel,-schon-wieder-darmstadt-gladbach-scheitert-ungl%C3%BCcklich-_arid,5954156.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings

@@ -1,0 +1,145 @@
+# 取材メモ（2026年12月3日）佐野航大が、PSVでチームメートとの距離を縮めた方法と、日本代表への思いを語った（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-03。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各社の一覧だけ）。
+# 題材の元: Football Tribe Japan 362135（12/2 11:09 UTC、全文）。元は ESPN のオランダ版のインタビュー。
+# 元のインタビュー: ESPN.nl「Sano verrast zichzelf bij PSV: "Dacht dat het moeilijker zou zijn om me aan te passen"」（12/2 09:30、Thijs Zwagerman・Joep Timmermans）。
+#   requests は 202 で本文が空。WebFetch で本文を読んだ（発言はオランダ語のまま抜き出させた）。PSVFans の2本（全文、ESPN の発言をそのまま引用）と一字一句突き合わせて合っている所だけ使う。
+#   ・"Ik ben blij dat ik hier ben. Ik dacht dat het moeilijker zou zijn om me aan te passen aan een nieuwe club. Maar wat we hier doen lijkt op N.E.C. Hoog drukzetten, balbezit houden."
+#   ・"Mauro (Júnior, red.) nodigde me uit. Dat hielp. Ik zit altijd aan die tafel. Met Guus (Til, red.), Sven (Mijnans, red.), Bommel, Sam (Lammers, red.). We praten over van alles, niet alleen over voetbal. Maar na een wedstrijd praten we over voetbal en over het spel. Daar kan ik veel van leren. Het is nog steeds moeilijk om alles te begrijpen."
+#   ・"Daarom is het goed voor me om met Mauro, Guus en de anderen te praten." "Het maakt het makkelijk voor me om te spelen. Ook in de training."
+#   ・ボス監督について "Ik zeg hem altijd gedag in het Japans en vraag hoe het gaat. Hij spreekt maar een beetje, maar het heeft me wel geholpen."（地の文: ボスは選手時代にジェフユナイテッド市原で55試合）
+#   ・代表 "In het nationale team zitten, is altijd goed en speciaal. Als ik zo blijf spelen, dan moet ik altijd bij het nationale team zitten. Ik ben pas iets van vijf keer opgeroepen, dus ik denk niet dat ze veel van me verwachten. Maar ik denk dat het wel een beetje anders is, omdat ik nu voor een topclub in Nederland speel."
+#   ・地の文: PSVFans「hij zat dan ook al snel aan de tafel met de ervaren spelers」（経験のある選手たちのテーブル）。今季すでに1,600分以上（代表を含む）。
+#   → 台本の言葉は、このオランダ語を私が日本語にしたもの。語順はなぞらず、日本語として通るように直した。
+# 食い違い（気をつけた点）:
+#   ・代表の出場数: ESPN の地の文（WebFetch の要約）は「PSV 加入前2試合→いま6試合」、PSVFans は「PSV 移籍後に4試合」→ 数は言わず、本人の「呼ばれたのは5回くらい」だけを使う。
+#   ・Football Tribe は「主力選手として定着」「ボス監督の信頼をつかみ」と書く → 地の文にしか無い評価なので使わない。
+# ESPN 順位表（ned.1、12/3 取得）: PSV 14試合 勝ち点32 で首位 → 題に答えないので使わない。
+# ESPN scoreboard 2026-12-05（現地）: PSV Eindhoven at AZ Alkmaar。
+# 前の本との重なり: scripts/20261121_sano_psv_old_coach（古巣ナイメヘン監督の言葉）／20261125_sano_bernabeu（CL のレアル戦）／20261128_sano_brothers_tulio（兄弟）／20261119_sano_longest（代表の出場時間）。
+#   → 今回の初出は「テーブルに誘われた話」と「代表への思い」。同じインタビューの CL・ベリンガム・アンセムの話は 11/25 の回とぶつかるので使わない。
+# 本人の言葉: あり（上のオランダ語、ESPN.nl）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 【言わないこと】媒体の名前／順位／代表の出場数／CL の話。
+# 写真（目で見る）: ゲキサカ自社撮影（Photo by 長濱耕樹）の写真ニュース。説明が「MF 佐野航大 (PSV)」の写真。11/19・11/21・11/25・11/28 の回で使った 463406・462539・462540・462938 とは別の写真ニュースから取る。
+#   日本代表の練習・試合の写真＝PSV の写真ではない。台本で「PSV での写真」とは言わない。Football Tribe の主写真は AFLO（使わない）。
+#   https://web.gekisaka.jp/photonews/japan/detail/?463309-463309-pn&photo_no=9
+#   https://web.gekisaka.jp/photonews/japan/detail/?463309-463309-pn&photo_no=18
+#   https://web.gekisaka.jp/photonews/japan/detail/?463309-463309-pn&photo_no=24
+#   https://web.gekisaka.jp/photonews/japan/detail/?463134-463134-pn&photo_no=5
+#   https://web.gekisaka.jp/photonews/japan/detail/?463418-463418-pn&photo_no=11
+slot: japanese
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [佐野航大, PSV, マウロ・ジュニオール, ギュス・ティル, スヴェン・マイナンス, ボス監督, NEC, AZ]
+
+short_style: Y
+short_hook_quote: マウロが誘ってくれて、いつもあのテーブルに座っています。
+short_photos:
+  - assets/images/20261203_sano_koudai_psv_words/01_v.jpg
+  - assets/images/20261203_sano_koudai_psv_words/02_v.jpg
+  - assets/images/20261203_sano_koudai_psv_words/03_v.jpg
+short_question: 佐野航大は、これからいつも日本代表に呼ばれると思いますか。
+short_telops: []
+
+theme:
+  id: sano_koudai_psv_words
+  league: netherlands
+  prefix: ""
+  title: 佐野航大がPSVで明かした「いつものテーブル」。仲間との距離を縮めたきっかけ
+  hook: ""
+  question: PSVに来た佐野航大は、どうやってチームメートとの距離を縮めたのか
+  takeaway: 佐野が挙げたのは、マウロ・ジュニオールに誘われた食事のテーブル。サッカー以外の話もしながら、試合の後はプレーの話をする。ボス監督とは日本語であいさつを交わす。慣れるのは難しいと思っていたクラブで、慣れの早さに自分で驚いている
+
+thumbnail:
+  layout: face
+  line1: 佐野航大 PSVで明かした
+  line2: いつものテーブル
+  tags: [佐野航大, PSV]
+  photo: assets/images/20261203_sano_koudai_psv_words/01_w.jpg
+  short_photo: assets/images/20261203_sano_koudai_psv_words/01_v.jpg
+
+answer: マウロに誘われ、経験のある選手たちのテーブルにいつも座る。そこでの会話でプレーが楽になった
+watch: 12月5日のAZ戦（アウェー）
+
+sections:
+  - id: what
+    main: true
+    heading: 佐野航大は、PSVでどうやって仲間との距離を縮めたのか
+    tier: 報道
+    telop: 佐野航大「マウロが誘ってくれて、いつもあのテーブルに」
+    say:
+      - text: PSVの佐野航大が、新しいクラブになじんだきっかけを明かしました。
+      - voice: 佐野航大
+        text: マウロが誘ってくれて、いつもあのテーブルに座っています。
+        emph: true
+      - voice: 佐野航大
+        text: それが助けになりました。
+        cont: true
+      - text: マウロ・ジュニオールに誘われて座ったのは、経験のある選手たちのテーブルでした。
+        image: assets/images/20261203_sano_koudai_psv_words/02_w.jpg
+      - text: 同じテーブルには、チームメートのギュス・ティルやスヴェン・マイナンスもいます。
+      - text: サッカー以外の話もしますが、試合の後はプレーの中身を話し合うそうです。
+        image: assets/images/20261203_sano_koudai_psv_words/03_w.jpg
+      - voice: 佐野航大
+        text: そこから、多くを学べます。
+      - voice: 佐野航大
+        text: おかげでプレーしやすくなりました。練習でもそうです。
+        cont: true
+        image: assets/images/20261203_sano_koudai_psv_words/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.nl/voetbal/artikel/_/id/17586018/psv-kodai-sano-japan-eredivisie-champions-league
+      - https://www.psvfans.nl/kodai-sano-klikt-met-psvers-moeilijk-om-alles-te-begrijpen/
+      - https://football-tribe.com/japan/2026/12/02/362135/
+  - id: coach
+    heading: 佐野航大は、ボス監督とどう距離を縮めたのか
+    tier: 報道
+    telop: 佐野航大は、ボス監督にいつも日本語であいさつ
+    say:
+      - text: 佐野は、ボス監督にいつも日本語であいさつして、調子を聞いているといいます。
+        image: assets/images/20261203_sano_koudai_psv_words/02_w.jpg
+      - text: ボス監督は選手時代、ジェフユナイテッド市原で55試合に出ています。
+      - voice: 佐野航大
+        text: 監督が話せるのは少しだけです。
+      - voice: 佐野航大
+        text: それでも、力になってくれました。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.nl/voetbal/artikel/_/id/17586018/psv-kodai-sano-japan-eredivisie-champions-league
+      - https://www.psvfans.nl/kodai-sano-klikt-met-psvers-moeilijk-om-alles-te-begrijpen/
+  - id: view
+    viewpoint: true
+    heading: 慣れは難しいと思っていたPSVで、佐野が驚いたこと
+    tier: 報道
+    telop: 前のNECとやり方が似ていて、思ったより早く慣れた
+    say:
+      - text: 見立てです。佐野が驚いたのは、自分がなじむ早さでした。
+        image: assets/images/20261203_sano_koudai_psv_words/03_w.jpg
+      - voice: 佐野航大
+        text: 新しいクラブに慣れるのは、もっと難しいと思っていました。
+      - text: 理由に挙げたのは、前に所属したNECナイメヘンとやり方が似ていることです。
+      - text: 高い位置から奪いにいき、ボールを持つサッカーです。
+      - text: 代表も含めて、今季はすでに1600分以上ピッチに立っています。
+        image: assets/images/20261203_sano_koudai_psv_words/01_w.jpg
+      - text: 昨季もほぼ全部の時間に出ていたので、いまも戦える感覚がある、と本人は話しています。
+      - text: 代表への思いも、口にしています。
+      - voice: 佐野航大
+        text: 代表に呼ばれたのは、まだ5回くらいです。
+      - voice: 佐野航大
+        text: だから、大きく期待されているとは思っていません。
+        cont: true
+      - voice: 佐野航大
+        text: でも今は、オランダのトップクラブにいます。
+        cont: true
+      - voice: 佐野航大
+        text: 見られ方は、少し違うのかもしれません。
+        cont: true
+      - text: 次は12月5日、オランダリーグのAZとの敵地での試合です。
+        image: assets/images/20261203_sano_koudai_psv_words/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.nl/voetbal/artikel/_/id/17586018/psv-kodai-sano-japan-eredivisie-champions-league
+      - https://www.psvfans.nl/kodai-sano-op-zijn-plek-bij-psv-dacht-dat-het-moeilijker-zou-zijn/
+      - https://football-tribe.com/japan/2026/12/02/362135/

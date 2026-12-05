@@ -1,0 +1,151 @@
+# 取材メモ（2026年12月4日）レアル・マドリードがベリンガムの退場への異議を2度出したが、どちらも退けられた。ソシエダ戦のあと、モウリーニョ監督「罪もないのに監獄にいた」（ニュースのショート。見せ方 Y＝モウリーニョ監督の言葉から始める）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: BBC 2026-12-02「Real Madrid: Jude Bellingham 'was in prison' after losing appeal against ban - Jose Mourinho」（全文）。
+#   "There are people in prison who aren't guilty, aren't there?" "Judges make mistakes. Witnesses lie. Jude was in prison today, and he wasn't guilty."（会見の英訳）
+#   88分、PKの判定 → VAR の介入でモニターを見て取り消し → ダイブ（simulation）で2枚目の警告。1枚目は74分の異議。出場停止1試合でソシエダ戦に出られず。
+# 原文（スペイン語の会見）: 2社で書き起こしが少しずつ違う。
+#   ・カデナ・セール 2026-12-02 20:46 UTC（全文）: "Hay gente que ha estado en la cárcel y no ha sido culpable. La historia está llena de casos como este. Jueces que se equivocan, testigos que mienten. Gatos escondidos. Jude hoy ha estado en la cárcel sin ser culpable"
+#     "¿Quién es el realizador de la televisión? ¿Cómo elige y con qué criterio elige las imágenes que pasan, porque luego las usa el VAR?"
+#     "No somos el equipo que perdió contra el Alavés, somos el equipo que ganó diez partidos seguidos. Eso les dije antes del partido."
+#   ・ラ・バングアルディア 2026-12-02 21:43 CET（全文）: "Hay gente en la cárcel que no es culpable, ¿no? Hay jueces que se equivocan. Testigos que mienten, gatos escondidos… Esto pasa muchas veces. Jude ha estado en la cárcel, pero no es culpable"
+# 一次情報: レアル・マドリード公式「rueda-de-prensa-mourinho-post-real-sociedad-rm-02-12-2026」に会見の書き起こし（スペイン語、全文）。
+#   "Hay mucha gente en la cárcel que no es culpable. Puede pasar alguna vez, la historia está llena de casos como este. Jueces que se equivocan, testigos que mienten, gatos escondidos… Bellingham hoy está en la cárcel y no es culpable."
+#   "se equivocaron una vez en el Bernabéu, la segunda en la primera reunión y la tercera vez en la segunda reunión que ha sido en la puerta de al lado"（ベルナベウで1度、1度目の会合で2度、2度目の会合で3度目の間違い）
+#   "nosotros no somos el equipo que ha perdido contra el Alavés, somos el equipo que ha ganado 10 partidos seguidos"
+#   → 台本の言葉はこの公式の書き起こしに合わせた（報道2社と細部が違うときは公式を採る）。映像の選び方への疑問（realizador）は、題（異議と処分）から離れるので今回は使わない。
+#   → 台本は2社に共通する部分だけを使う（「罪がないのに監獄にいる人がいる」「裁判官は間違える。証人はうそをつく」「ジュードは今日、罪もないのに監獄にいた」）。
+#     「隠れた猫（gatos escondidos）」は監督が前から使う言い回しで、一度聞いただけでは分からないので使わない。訳は私がスペイン語から日本語にしたもの。
+# 異議の流れ:
+#   ・カデナ・セール 2026-12-01 17:35 UTC: 規律委員会（Comité de Disciplina）が退けた。「主審の報告と映像に、明らかな誤りは無い」。レアルは上訴委員会へ。
+#   ・AS 2026-12-02 13:52 CET: 上訴委員会（Comité de Apelación）も退けた。ソシエダ戦はスタンドで見ることに。
+#   → 「2度とも退けられた」。BBC は「スペインサッカー連盟が退けた」とだけ書く。
+# ESPN の試合データ（site.api.espn.com summary event=401882698、12/2 18:00 UTC）: レアル・ソシエダ 0-4 レアル・マドリード。
+#   51分 カマヴィンガ（ディオマンデのアシスト）／65分 リュディガー（ヘディング、ギュレルのCK）／71分 ギュレル（直接FK）／76分 ヴィニシウス（ギュレルのアシスト）。
+# ESPN 順位表（esp.1、12/4 取得）: 1位バルセロナ 15試合 勝ち点42／2位レアル・マドリード 15試合 36／3位アトレティコ 34。
+# ESPN 日程: 次は 12/6 アウェーのアスレティック・クラブ戦。
+# 自分で数えたもの: 首位との差 42−36＝6。
+# 気をつけた点:
+#   ・「監獄」は監督のたとえ。ベリンガムが実際に何かされたわけではないので、「たとえて」と一言添える。
+#   ・審判の名前は出さない。媒体名も出さない。
+# 前の本との重なり: scripts/20261130_bellingham_dive_red（本人の「接触は100%あった」・アラベス戦の得点の表・責任を認めた言葉）。
+#   → 今回の初出: 異議が2度退けられたこと・モウリーニョ監督の「監獄」・映像を選ぶ人への疑問・ベリンガム抜きの4-0。本人の言葉とアラベス戦の表は繰り返さない。退場の場面は前置きの1〜2行だけ。
+#   scripts/20261129_mourinho_alaves_restrained（アラベス戦後の監督）とも言葉は重ならない。
+# 本人の言葉: モウリーニョ監督の言葉あり（上のスペイン語）。Y。
+# 写真（目で見た）: 01＝カデナ・セールの主写真（モウリーニョの顔のアップ。1200px でショートに2.8倍の引き伸ばしになるので使わない）／04＝ラ・バングアルディアの主写真（アノエタのタッチライン際のモウリーニョ）／05＝ASの主写真（アラベス戦で倒れたベリンガム。828px で2.3倍の引き伸ばしになるので使わない）／
+#   06＝レアル公式の会見記事の主写真（ソシエダ戦のモウリーニョ、AV16158）／08＝レアル公式のアラベス戦ギャラリー（ベリンガム、37_AV11294。11/30 の回と同じ1枚なのでサムネには使わない）。
+#   外した: カデナ・セールの判定の場面（NurPhoto）、BBC（放送局・審判の写真に C SPORT の印）、レアル公式の Getty の札の付いた写真、Commons のベリンガム（2020年のドルトムント）。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [ベリンガム, モウリーニョ監督, レアル・マドリード, レアル・ソシエダ, アラベス, ギュレル]
+
+short_style: Y
+short_hook_quote: ベリンガムは今日、罪もないのに監獄にいました。
+short_photos:
+  - assets/images/20261204_bellingham_appeal_mourinho/04_v.jpg
+  - assets/images/20261204_bellingham_appeal_mourinho/08_v.jpg
+  - assets/images/20261204_bellingham_appeal_mourinho/06_v.jpg
+short_question: ベリンガムへの処分、あなたは妥当だったと思いますか。
+short_telops: []
+
+theme:
+  id: bellingham_appeal_mourinho
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  opening_image: assets/images/20261204_bellingham_appeal_mourinho/04_w_v.jpg
+  title: ベリンガムの異議、2度とも却下。モウリーニョ監督「罪もないのに監獄にいた」
+  hook: ""
+  question: ベリンガムの退場への異議が通らなかったあと、モウリーニョ監督は何を語ったのか
+  takeaway: レアルの異議は規律委員会と上訴委員会の2度とも退けられ、ベリンガムは出場停止。監督は処分を「罪のない人の監獄」にたとえ、判定は3度まちがえたと数えた。チームはベリンガム抜きで4対0と勝ち、首位と6差の2位
+
+thumbnail:
+  layout: face
+  line1: モウリーニョ監督 処分に反発
+  line2: 「罪もないのに監獄にいた」
+  tags: [ベリンガム, モウリーニョ]
+  photo: assets/images/20261204_bellingham_appeal_mourinho/04_w.jpg
+  short_photo: assets/images/20261204_bellingham_appeal_mourinho/04_v.jpg
+
+answer: 異議は2度とも退けられ、ベリンガムは出場停止。監督は「罪もないのに監獄にいた」とたとえ、映像の選び方を問題にした
+watch: 12月6日（土）、アウェーのアスレティック・クラブ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 異議が通らなかったあと、モウリーニョ監督が語ったこと
+    tier: 報道
+    telop: モウリーニョ監督「罪もないのに監獄にいた」
+    say:
+      - text: ベリンガムの退場への異議は通らず、モウリーニョ監督は処分を監獄にたとえました。
+      - voice: モウリーニョ監督
+        text: 罪がないのに、監獄に入っている人はたくさんいます。
+        image: assets/images/20261204_bellingham_appeal_mourinho/04_w.jpg
+      - voice: モウリーニョ監督
+        text: 裁判官は間違えるし、証人はうそをつく。
+        cont: true
+      - voice: モウリーニョ監督
+        text: ベリンガムは今日、罪もないのに監獄にいました。
+        emph: true
+        image: assets/images/20261204_bellingham_appeal_mourinho/06_w.jpg
+      - text: 発端は11月28日、本拠地ベルナベウでのアラベス戦。
+      - text: 88分、ベリンガムが倒れました。
+        image: assets/images/20261204_bellingham_appeal_mourinho/08_w.jpg
+      - text: 判定は、一度はPKでした。
+      - text: ところが主審はビデオ判定の映像を見て取り消し、ダイブとして2枚目の警告。退場です。
+      - text: レアルの異議は、連盟の規律委員会に続き、試合当日の上訴委員会でも退けられました。
+        image: assets/images/20261204_bellingham_appeal_mourinho/04_w.jpg
+      - text: 監督は、間違いは3度あったと数えています。
+        image: assets/images/20261204_bellingham_appeal_mourinho/06_w.jpg
+      - voice: モウリーニョ監督
+        text: ベルナベウで1度。最初の審理で2度目。
+      - voice: モウリーニョ監督
+        text: そして2度目の審理で、3度目です。
+        cont: true
+    official: false
+    sources:
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/rueda-de-prensa-mourinho-post-real-sociedad-rm-02-12-2026
+      - https://www.bbc.co.uk/sport/football/articles/crd91zpll9gpo
+      - https://cadenaser.com/nacional/2026/12/02/mourinho-explota-por-la-sancion-a-bellingham-hoy-ha-estado-en-la-carcel-sin-ser-culpable-cadena-ser/
+      - https://www.lavanguardia.com/deportes/real-madrid/20261202/11699359/mourinho-continua-viendo-gatos-escondidos-bellingham-estuvo-carcel-culpable.html
+      - https://cadenaser.com/nacional/2026/12/01/disciplina-rechaza-el-recurso-del-real-madrid-y-mantiene-la-sancion-a-jude-bellingham-ante-la-real-sociedad-cadena-ser/
+      - https://as.com/futbol/primera/apelacion-desestima-el-recurso-del-madrid-por-bellingham-f202612-n/
+  - id: game
+    heading: ベリンガム抜きで、レアルはソシエダに4対0
+    tier: 報道
+    telop: レアル・ソシエダ 0-4 レアル・マドリード
+    say:
+      - text: ベリンガムがスタンドで見たソシエダ戦、レアルは後半だけで4点を奪いました。
+        card: {type: table, title: レアル・ソシエダ 0-4 レアル・マドリード, columns: [分, 得点], rows: [[51分, カマヴィンガ], [65分, リュディガー], [71分, ギュレル（直接FK）], [76分, ヴィニシウス]], highlight_row: 2}
+      - voice: モウリーニョ監督
+        text: 私たちは、アラベスに負けたチームではない。
+        card: none
+        image: assets/images/20261204_bellingham_appeal_mourinho/06_w.jpg
+      - voice: モウリーニョ監督
+        text: 10試合続けて勝ったチームだ。
+        cont: true
+      - voice: モウリーニョ監督
+        text: 試合の前に、選手たちにそう伝えました。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882698
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/rueda-de-prensa-mourinho-post-real-sociedad-rm-02-12-2026
+      - https://cadenaser.com/nacional/2026/12/02/mourinho-explota-por-la-sancion-a-bellingham-hoy-ha-estado-en-la-carcel-sin-ser-culpable-cadena-ser/
+  - id: view
+    viewpoint: true
+    heading: 処分のあと、レアルは首位とどれだけ離れているか
+    tier: 背景
+    telop: 首位バルセロナと勝ち点6差の2位
+    say:
+      - text: 見立てです。ベリンガムを欠いて勝ったレアルは、15試合で勝ち点36の2位。
+        image: assets/images/20261204_bellingham_appeal_mourinho/08_w.jpg
+        card: {type: table, title: ラ・リーガ 上位（15試合）, columns: [順位, クラブ, 勝ち点], rows: [["1", バルセロナ, "42"], ["2", レアル・マドリード, "36"], ["3", アトレティコ, "34"]], highlight_row: 1}
+      - text: 首位バルセロナとは6差。ベリンガムは次の土曜、アスレティック戦から戻れます。
+        card: none
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://www.espn.com/soccer/team/schedule/_/id/86

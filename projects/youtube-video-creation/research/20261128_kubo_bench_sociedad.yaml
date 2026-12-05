@@ -1,0 +1,157 @@
+# 取材メモ（2026年11月28日）ヨーロッパリーグ第5節 クリスタル・パレス 2-1 レアル・ソシエダ（11/26）。久保建英はベンチ入りしたが出番なし。マタラッツォ監督「久保がチャンスを失っている、という意味ではない」（ニュースのショート。見せ方 Y＝監督の言葉から始める）
+# 取材: 2026-11-28。WebFetch と requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# ESPN の試合データ（site.api.espn.com uefa.europa summary event=401915504、2026-11-26 20:00 UTC、セルハースト・パーク）: クリスタル・パレス 2-1 レアル・ソシエダ。
+#   66分 ママドゥ・サール（右足、オチエングのアシスト）／71分 ジョン・マルティンが2枚目のイエローで退場／73分 マテタがPKで同点／81分 マクニール（左足、ストランド・ラーセンのアシスト）／90+3分 ピノのPKをGKマレーロが止める。
+#   久保建英: 控え、出場なし（appearances 0）。ソシエダの5人目の交代は87分（オチエング→スチッチ）。オチエングは右（RM）で先発。
+#   鎌田大地（パレス）: 先発（LM）、交代なし。
+#   順位（ESPN standings、11/28 取得）: ソシエダ 27位 1勝2分2敗 勝ち点5。24位マルセイユは勝ち点6。1位はボーンマス（5戦全勝）。
+#   次: ESPN 日程 2026-11-29 20:00 UTC（日本時間30日午前5時）ホームのセビージャ戦（ラ・リーガ）。
+# 一次に近いもの（監督の会見の原文）:
+#   ・FútbolFantasy 2026-11-27「Matarazzo analiza la derrota, la expulsión de Jon Martín, las opciones europeas y su apuesta por Ochieng en lugar de Kubo」（試合後の会見の書き起こし） https://www.futbolfantasy.com/laliga/noticias/155611-matarazzo-analiza-la-derrota-la-expulsion-de-jon-martin
+#       "Pusimos a Job Ochieng y no es una decisión en contra de Takefusa Kubo ni de ningún otro jugador. Job Ochieng tenía el perfil que buscábamos hoy: buscábamos fijar con dos jugadores que corren al espacio. Por eso Job Ochieng estuvo en el campo y creo que demostró que está listo para jugar más. Pero eso no significa que Takefusa Kubo esté perdiendo oportunidades ni nada de eso; todos tienen que estar listos y, cuando están en el campo, es el momento de rendir."
+#       "Teníamos el objetivo de quedar entre los ocho primeros, pero siempre existe el segundo camino, que es clasificar entre los 24 mejores y tener que jugar una ronda extra. Queremos continuar, queremos llegar lejos en este torneo."
+#       → 台本の言葉は、このスペイン語を私が日本語にしたもの。
+#   ・レアル・ソシエダ公式「Dolorosa derrota」（試合記事・出場選手） https://www.realsociedad.eus/es/noticias/detalle/dolorosa-derrota-2 ／「El penalti lo ha condicionado todo」（会見の動画のページ） https://www.realsociedad.eus/es/noticias/detalle/el-penalti-lo-ha-condicionado-todo
+#       公式の記事: 66分 オチエングのクロスをサールが決めた。交代の分は公式と ESPN で1〜4分ずれる（例 ゲデス→オスカルソン 公式71分・ESPN 68分）→ 交代の分は台本で言わない（87分の5人目だけは両方一致）。
+# 報道（日本語）:
+#   ・フットボールチャンネル 2026-11-27「ソシエダMF久保建英、EL2戦連続出番なし…」 https://www.footballchannel.jp/2026/11/27/post1059423/
+#       久保は公式戦2試合続けてベンチスタート。出番なしは5日のリヨン戦以来。8日のラージョ戦は先発、22日のラシン戦は途中出場で22分。「直近の公式戦6試合で先発1、合計99分」。
+#   ・日刊スポーツ 2026-11-27「【EL】久保建英今季６度目の出番なし」 https://www.nikkansports.com/soccer/world/news/202611270000812.html
+#       「今季6度目の出場機会なし。公式戦12試合（先発6）、480分、1得点1アシスト」。監督の試合後の言葉は判定について（マルカ経由）。写真はロイターなので使わない。
+#   ・日刊スポーツ 2026-11-27「日本人対決は鎌田大地のクリスタルパレスが逆転勝利」 https://www.nikkansports.com/soccer/world/news/202611270000029.html 「後半42分に5人目の交代を行い、久保の出番はなくなった」（ESPN の87分と一致）
+# 食い違い:
+#   ・題材の一覧では「スタメン落ち」とあったが、ESPN と各社で、久保はベンチ入りしたが出場なし。→ 台本は「出番はありませんでした」。
+#   ・監督の言葉の日本語の見出し（サッカーキング・FOOTBALL ZONE）は「タケが」。原文は "Takefusa Kubo" とフルネーム。→ 台本は「久保が」。
+#   ・試合後の会見で、判定についての言葉（日刊スポーツ）もあるが、題（久保の起用）に答えないので使わない。
+# 自分で数えたもの: ソシエダ 27位・勝ち点5 → 24位との差は1。リーグフェーズは8試合で、残り3試合。
+# 前の本との重なり: 11/23 kubo_racing_loss（ラシン戦の途中出場とスペイン紙の評価）／11/21 kubo_interest_fee（トルコの関心）。→ 今回の初出はパレス戦・オチエングの起用・監督の説明。スペイン紙の採点は繰り返さない。
+# 【言わないこと】「出番激減」「序列が下がった」など久保を小さく見せる言い方／直近6試合99分（言い方次第で小さく見せるので数字は今季の通算だけ）／判定への不満／移籍の噂。
+# 本人の言葉: 見つからず（フットボールチャンネル・日刊スポーツ・FútbolFantasy・レアル・ソシエダ公式の試合記事を当たった。本人のSNSはブラウザの道具を使わない決まりで当たっていない）。→ 監督の言葉で Y。
+# 写真: 4枚（ゲキサカの日本代表の写真ギャラリー 463287（11/14 ブラジル戦、©Koki NAGAHAMA/GEKISAKA）の5・8・13・27枚目。過去の回で使っていない番号（1・6は使用済み）） https://web.gekisaka.jp/photonews/japan/detail/?463287-463287-pn
+#   パレス戦の写真は使えるものが無かった: photopool が拾ったのは FútbolFantasy の主写真＝マタラッツォ監督の会見の画面（映像から切り出したように見えるので外した）。日刊スポーツはロイター、レアル・ソシエダ公式の試合記事は主写真1枚（久保ではない）。
+#   → 代表の写真で組む（クラブのユニフォームではない）。台本で「この試合の写真」とは言わない。切り抜き（_v・_w）を目で見た: 4枚とも本人、透かしは撮影者表記だけ。03 は顔が検出できず --center 0.38 で切った。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年11月28日"
+format: news
+no_main: true
+people: [久保建英, レアル・ソシエダ, マタラッツォ監督, オチエング, 鎌田大地, クリスタル・パレス, サール, マテタ, マクニール, ジョン・マルティン]
+
+short_style: Y
+short_hook_quote: でもそれは、久保がチャンスを失っているという意味ではない。
+short_photos:
+  - assets/images/20261128_kubo_bench_sociedad/01_v.jpg
+  - assets/images/20261128_kubo_bench_sociedad/02_v.jpg
+  - assets/images/20261128_kubo_bench_sociedad/04_v.jpg
+  - assets/images/20261128_kubo_bench_sociedad/03_v.jpg
+short_question: 久保建英は、次のセビージャ戦でピッチに立つと思いますか。
+short_telops: []
+
+theme:
+  id: kubo_bench_sociedad
+  league: spain
+  league_name: ヨーロッパリーグ
+  prefix: ""
+  title: 久保建英、パレス戦は出番なし。マタラッツォ監督が説明した起用の理由
+  hook: ""
+  question: マタラッツォ監督は、なぜパレス戦で久保建英ではなくオチエングを先発させたのか
+  takeaway: 監督の説明は、この試合で求めた形（裏へ走る2人）に合う選手を選んだというもの。久保について「チャンスを失っているという意味ではない」と話した。ソシエダは27位で、24位までとの差は勝ち点1
+thumbnail:
+  layout: face
+  line1: 久保建英 出番なし
+  line2: 監督が語った理由
+  tags: [久保建英, レアル・ソシエダ]
+  photo: assets/images/20261128_kubo_bench_sociedad/01_w.jpg
+  short_photo: assets/images/20261128_kubo_bench_sociedad/01_v.jpg
+
+answer: 裏へ走る2人で相手を押し込む形に、オチエングが合っていたから。久保に反対する決断ではない、と監督は話した
+watch: 日本時間30日午前5時、ホームのセビージャ戦
+sections:
+  - id: what
+    main: true
+    heading: マタラッツォ監督は、なぜ久保建英を使わなかったのか
+    tier: 報道
+    telop: マタラッツォ監督「久保に反対する決断ではない」
+    say:
+      - text: ヨーロッパリーグのパレス戦、久保建英はベンチ入りしたものの、出番はなし。
+        image: assets/images/20261128_kubo_bench_sociedad/01_w.jpg
+      - text: 試合後、マタラッツォ監督はこう話しています。
+      - voice: マタラッツォ監督
+        text: オチエングを先発させた。
+        image: assets/images/20261128_kubo_bench_sociedad/02_w.jpg
+      - voice: マタラッツォ監督
+        text: それは、久保や、ほかの誰かに反対する決断ではない。
+        cont: true
+      - voice: マタラッツォ監督
+        text: きょうは、裏へ走る2人で、相手の守備をくぎ付けにしたかった。
+        image: assets/images/20261128_kubo_bench_sociedad/04_w.jpg
+      - voice: マタラッツォ監督
+        text: オチエングは、その形に合っていた。
+        cont: true
+      - voice: マタラッツォ監督
+        text: でもそれは、久保がチャンスを失っているという意味ではない。
+        image: assets/images/20261128_kubo_bench_sociedad/04_w.jpg
+        emph: true
+      - voice: マタラッツォ監督
+        text: 全員が準備をしておく。ピッチに立ったときが、力を出すときだ。
+        cont: true
+      - text: 右で先発したオチエングは、66分にクロスを上げ、サールの先制点をアシスト。
+        image: assets/images/20261128_kubo_bench_sociedad/03_w.jpg
+        card: {type: table, title: クリスタル・パレス 2-1 ソシエダ, columns: [分, できごと], rows: [[66分, サールが先制（オチエングのアシスト）], [71分, ジョン・マルティンが退場], [73分, マテタのPKで同点], [81分, マクニールが決勝点]], highlight_row: 0}
+    official: false
+    quotes_from: [FútbolFantasy]
+    sources:
+      - https://www.futbolfantasy.com/laliga/noticias/155611-matarazzo-analiza-la-derrota-la-expulsion-de-jon-martin
+      - https://www.espn.com/soccer/match/_/gameId/401915504
+      - https://www.realsociedad.eus/es/noticias/detalle/dolorosa-derrota-2
+      - https://www.footballchannel.jp/2026/11/27/post1059423/
+  - id: game
+    heading: リードしたソシエダは、どうやって逆転されたのか
+    tier: 報道
+    telop: 退場とPKで追いつかれ、81分に逆転される
+    say:
+      - text: 先制した直後の71分、ジョン・マルティンが2枚目のイエローカードで退場。
+        image: assets/images/20261128_kubo_bench_sociedad/02_w.jpg
+        card: {type: table, title: クリスタル・パレス 2-1 ソシエダ, columns: [分, できごと], rows: [[66分, サールが先制（オチエングのアシスト）], [71分, ジョン・マルティンが退場], [73分, マテタのPKで同点], [81分, マクニールが決勝点]], highlight_row: 1}
+      - text: その場面で与えたペナルティキックを、73分にマテタが決めて同点。
+        card: {type: table, title: クリスタル・パレス 2-1 ソシエダ, columns: [分, できごと], rows: [[66分, サールが先制（オチエングのアシスト）], [71分, ジョン・マルティンが退場], [73分, マテタのPKで同点], [81分, マクニールが決勝点]], highlight_row: 2}
+      - text: 10人になったソシエダは、81分にマクニールに決められ、逆転を許しました。
+        card: {type: table, title: クリスタル・パレス 2-1 ソシエダ, columns: [分, できごと], rows: [[66分, サールが先制（オチエングのアシスト）], [71分, ジョン・マルティンが退場], [73分, マテタのPKで同点], [81分, マクニールが決勝点]], highlight_row: 3}
+      - text: ソシエダは87分に5人目の交代を使い切り、久保の出番は来ないまま終わります。
+        card: none
+        image: assets/images/20261128_kubo_bench_sociedad/01_w.jpg
+      - text: パレスでは鎌田大地が先発していましたが、日本人どうしの対戦は実現しませんでした。
+        image: assets/images/20261128_kubo_bench_sociedad/04_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915504
+      - https://www.realsociedad.eus/es/noticias/detalle/dolorosa-derrota-2
+      - https://www.nikkansports.com/soccer/world/news/202611270000029.html
+  - id: view
+    viewpoint: true
+    heading: この負けで、ソシエダと久保建英はどこに立っているのか
+    tier: 報道
+    telop: ソシエダは27位。24位までは勝ち点1差
+    say:
+      - text: 見立てです。この負けで、ソシエダは1勝2分2敗の勝ち点5。36チーム中27位です。
+        image: assets/images/20261128_kubo_bench_sociedad/03_w.jpg
+        emph: true
+        card: {type: table, title: ヨーロッパリーグ 5試合のあと, columns: [順位, クラブ, 勝ち点], rows: [[24位, マルセイユ, 6], [27位, レアル・ソシエダ, 5]], highlight_row: 1}
+      - text: 36チームのうち、24位までが次のラウンドに進めます。
+      - text: その24位とは、勝ち点1の差です。
+      - text: リーグ戦の形で戦う試合は、残り3つです。
+      - voice: マタラッツォ監督
+        text: 目標は8位以内だったが、24位以内に入る道もある。
+      - voice: マタラッツォ監督
+        text: この大会で、遠くまで行きたい。
+        cont: true
+      - text: 監督の言葉どおり、久保に次の出番は来るのか。
+        card: none
+        image: assets/images/20261128_kubo_bench_sociedad/02_w.jpg
+      - text: ソシエダの次の試合は、日本時間30日の午前5時。ホームでセビージャと戦います。
+    official: false
+    quotes_from: [FútbolFantasy]
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/uefa.europa/standings
+      - https://www.futbolfantasy.com/laliga/noticias/155611-matarazzo-analiza-la-derrota-la-expulsion-de-jon-martin
+      - https://www.nikkansports.com/soccer/world/news/202611270000812.html

@@ -1,0 +1,145 @@
+# 取材メモ（2026年12月3日）遠藤航、公式戦4試合続けてメンバー外。けが人の一覧に名前は無いのに、20人に入らなかった。リヴァプールはサンダーランドに後半ATのバルコラ弾で2-1（ニュースのショート。見せ方 X＝遠藤本人・監督の遠藤についての言葉は無し）
+# 取材: 2026-12-03。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと This Is Anfield の WordPress 検索だけ）。
+# 題材の元: ゲキサカ 2026-12-03 06:30「リバプールはバルコラ後半ATプレミアリーグ初弾で2戦ぶり勝利…遠藤航は公式戦4試合メンバー外に」（全文）
+#   ・今季まだ出場がない遠藤は、11月22日の第11節マンU戦から公式戦4試合連続でメンバー外。
+#   ・リヴァプールは前節終了時点で勝ち点22の4位、エヴァートンと1-1。中2日の今節は先発4人を変更。サンダーランドは今季2勝で18位。
+#   ・前半9分ヴィルツ（VARの確認のうえ認められた）、33分イシドル、後半ATにマック・アリスターのシュートが当たって変わったボールをバルコラが決めて 2-1。前半のシュート14本・枠内2本。
+# ESPN の試合データ（site.api.espn.com eng.1 summary event=401879219、2026-12-02 19:30 UTC、アンフィールド）:
+#   リヴァプール 2-1 サンダーランド。9分 ヴィルツ／33分 イシドル／90+5分 バルコラ。
+#   63分に3人同時交代（マック・アリスター←ニョニ、ケルケズ←ツィミカス、バルコラ←ングモハ）。バルコラは63分から出て決勝点。
+#   リヴァプールの20人（先発11＋控え9）に遠藤の名前は無い。控えの中盤はマコネルとマック・アリスター。
+#   チーム: リヴァプール 保持69.2%・シュート27（枠内7）／サンダーランド 30.8%・10（枠内2）。
+# 4試合の数え方: 11/22 マンU戦・11/25 ブルージュ戦（CL）・11/29 エヴァートン戦は、12/1 の取材メモ（各試合の ESPN summary の名簿で数えた）でメンバー外。12/2 は上の名簿で確かめた。→ ゲキサカの「公式戦4試合連続」と一致。
+# This Is Anfield（本文を読んだ。サイトは 403 なので WordPress の API で本文を取った）:
+#   ・2026-12-02 07:00「Liverpool FC team news vs. Sunderland: 6 out and 2 suspension risks」:
+#     使えない選手は6人（フラーフェンベルフ・ガクポ・レオーニ・ブラッドリー・エキティケ・ヤロシュ）。遠藤は入っていない。
+#     "Liverpool's available squad vs. Sunderland ... Midfielders: Mac Allister, Szoboszlai, Wirtz, Nyoni, McConnell, Endo"
+#     → 使える中盤6人のうち、20人に入らなかったのは遠藤だけ（ESPN の名簿と突き合わせて自分で数えた）。
+#     "less than three days before facing Chelsea on Saturday lunchtime"
+#   ・2026-12-02 22:06「Liverpool 2-1 Sunderland: 5 talking points」:
+#     試合前のイラオラ監督 "also thinking we need some good players for the second half and a change of pace if we need it."
+#     → 台本の訳「後半に、良い選手が必要になるとも考えている。流れを変える力がね」（遠藤についての言葉ではない。交代の狙いとして使う）
+#     "It's clear in games like this that Liverpool are still searching for midfield balance." "you get the impression that it's an area in which he would like extra options."
+#     → 地元の記者の見方として「中盤の釣り合いはまだ探している途中」とだけ言う。監督の言葉にはしない。
+#   ・2026-12-01「Andoni Iraola: 'Liverpool working on January transfers – not my priority!'」: 冬の補強は監督の優先ではない、という会見。
+#     遠藤については記者の地の文で「契約満了で離れる見通し」「シニアの枠が空かない」→ 12/1 の回と重なるので使わない。
+# ESPN 順位表（12/3 取得）: リヴァプール 3位 勝ち点25（13試合 7勝4分2敗）。
+# 次の試合（ESPN schedule fixture=true）: 2026-12-05 12:30 UTC、敵地でチェルシー戦（日本時間5日21時30分）。
+# 監督は誰か: アンドニ・イラオラ（今季からの新監督。This Is Anfield 各記事・12/1 の取材メモと一致）。
+# 前の本との重なり: scripts/20261201_endo_liverpool_timing（11試合ベンチ入りで0分・直近3試合メンバー外・7月1日の契約満了・地元紙の「1月に手放す」案）。
+#   20261020_endo_no_minutes（10試合で出番ゼロ）。
+#   → 今回の初出は、4試合目のメンバー外・けが人の一覧に名前が無い・使える中盤6人で外れたのは1人・3人同時交代からの決勝点・中盤の釣り合いの見方。
+#     ベンチ入りの数・契約満了・冬の放出の話は繰り返さない。
+# 【言わないこと】契約満了・退団の見通し・冬の放出／Jリーグや他クラブの関心（出どころが弱い）／「構想外」と言い切ること／媒体の名前。
+# 本人の言葉: 無し（12/2 前後に遠藤本人が今の立場を語った記事は見つからなかった。AERA の「小学生向け留学支援」の記事は 2025-12 の再掲、子育ての記事はクラブの話ではない）。
+#   イラオラ監督が遠藤について話した新しい言葉も無い（9月の「ワタも気に入っている選手」は 9/15 の回で使用済み）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（_pool.png と横切りを目で見た）: ゲキサカのフォト 453153「スパイク姿で登場の遠藤航、全体練習参加も『途中まで』(6枚)」（2026年6月、日本代表の練習、©Koki NAGAHAMA/JMPA）の 1・2・4・6枚目＝01〜04。
+#   4枚とも遠藤本人（日本代表の練習着）。リヴァプールの写真ではない。半年前の写真なので、台本で「この試合」「いま」の写真とは言わない。
+#   リヴァプールの今季の写真は、ゲキサカの南野の回（456728）が Getty で使えない。過去の回は Commons（12/1・10/20）。今回は使っていない写真にした。
+#   切り方: facecrop.py の既定（顔の位置から）。02・03 は顔のアップ、01・04 は全身。
+slot: japanese
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [遠藤航, リヴァプール, サンダーランド, イラオラ監督, バルコラ, チェルシー]
+
+short_style: X
+short_hook_word: 4試合連続メンバー外
+short_photos:
+  - assets/images/20261203_endo_liverpool_4games_out/02_v.jpg
+  - assets/images/20261203_endo_liverpool_4games_out/01_v.jpg
+  - assets/images/20261203_endo_liverpool_4games_out/03_v.jpg
+  - assets/images/20261203_endo_liverpool_4games_out/04_v.jpg
+short_question: 遠藤航は、土曜のチェルシー戦でメンバーに戻ると思いますか。
+short_telops: []
+
+theme:
+  id: endo_liverpool_4games_out
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 遠藤航、4試合続けてメンバー外。けが人ではない33歳に起きていること
+  hook: ""
+  question: けがをしていない遠藤航は、なぜリヴァプールの20人に入れないのか
+  takeaway: けが人の一覧に遠藤の名前は無く、使える中盤6人のうち20人から外れたのは遠藤だけ。監督は後半に流れを変える交代を考えていて、その役にはマック・アリスターとバルコラが選ばれた
+
+thumbnail:
+  layout: face
+  line1: 遠藤航 4試合連続メンバー外
+  line2: けがは無いのに
+  tags: [遠藤航, リヴァプール]
+  photo: assets/images/20261203_endo_liverpool_4games_out/02_w.jpg
+  short_photo: assets/images/20261203_endo_liverpool_4games_out/02_v.jpg
+
+answer: けが人ではないが、使える中盤6人のうち遠藤だけが20人から外れた。監督は後半の交代で流れを変える形を選んでいる
+watch: 土曜のチェルシー戦（敵地）
+
+sections:
+  - id: what
+    main: true
+    heading: けがは無いのに、遠藤航はなぜ20人から外れたのか
+    tier: 報道
+    telop: 遠藤航、公式戦4試合続けてメンバー外
+    say:
+      - text: 遠藤航が、12月2日のサンダーランド戦でもメンバー外。試合前、監督はこう話していました。
+      - voice: イラオラ監督
+        text: 後半に、良い選手が必要になるとも考えている。
+      - voice: イラオラ監督
+        text: 流れを変える力がね。
+        cont: true
+      - text: 試合に登録できるのは20人。そこに遠藤の名前はなく、これで公式戦4試合続けてです。
+        image: assets/images/20261203_endo_liverpool_4games_out/01_w.jpg
+      - text: 試合前に出たけが人の一覧は6人。そこにも遠藤は入っていません。
+      - text: 使える中盤の選手は6人。そのうち20人から外れたのは、遠藤だけでした。
+        emph: true
+        card: {type: verdict, title: サンダーランド戦 使える中盤の6人, columns: [選手, 20人に, 役割], rows: [[ヴィルツ, ○, 先発], [ニョニ, ○, 先発], [ソボスライ, ○, 先発], [マック・アリスター, ○, 控え], [マコネル, ○, 控え], [遠藤航, ×, メンバー外]], highlight_row: 5}
+      - text: 63分、監督は3人を同時に入れ替えます。そこで入ったのが、中盤のマック・アリスターとバルコラでした。
+        image: assets/images/20261203_endo_liverpool_4games_out/03_w.jpg
+        card: none
+      - text: そして後半のアディショナルタイム。マック・アリスターのシュートが相手に当たります。
+      - text: こぼれたボールを、バルコラが決めて2対1。遠藤がいない試合で、交代の2人が勝ち点3を運びました。
+        image: assets/images/20261203_endo_liverpool_4games_out/04_w.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464473-464473-fl
+      - https://www.espn.com/soccer/match/_/gameId/401879219
+      - https://www.thisisanfield.com/2026/12/liverpool-predicted-xi-vs-sunderland-team-news-suspension/
+      - https://www.thisisanfield.com/2026/12/liverpool-2-1-sunderland-5-talking-points-bradley-barcola/
+  - id: streak
+    heading: 遠藤が外れた4試合で、リヴァプールに何があったのか
+    tier: 報道
+    telop: 11月22日のマンU戦から、4試合続けてメンバー外
+    say:
+      - text: 遠藤航のメンバー外が始まったのは、11月22日のマンU戦。
+      - text: チャンピオンズリーグのベルギーのブルージュ戦、エヴァートンとのダービーと続きました。
+        image: assets/images/20261203_endo_liverpool_4games_out/02_w.jpg
+        card: {type: table, title: 遠藤航 直近の公式戦, columns: [日付, 相手, 遠藤], rows: [[11月22日, マンU, メンバー外], [11月25日, ブルージュ, メンバー外], [11月29日, エヴァートン, メンバー外], [12月2日, サンダーランド, メンバー外]], highlight_row: 0}
+      - text: そして4試合目のサンダーランド戦。遠藤のいない中盤から、9分にヴィルツが先制しました。
+        card: {type: table, title: 遠藤航 直近の公式戦, columns: [日付, 相手, 遠藤], rows: [[11月22日, マンU, メンバー外], [11月25日, ブルージュ, メンバー外], [11月29日, エヴァートン, メンバー外], [12月2日, サンダーランド, メンバー外]], highlight_row: 3}
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464473-464473-fl
+      - https://www.espn.com/soccer/match/_/gameId/401879219
+  - id: view
+    viewpoint: true
+    heading: 中盤に課題が残るリヴァプールで、遠藤の出番は戻るのか
+    tier: 報道
+    telop: 中盤の釣り合いは「まだ探している途中」
+    say:
+      - text: 見立てです。地元の記者は、遠藤航が外れている中盤を「釣り合いはまだ探している途中」と書きました。
+        image: assets/images/20261203_endo_liverpool_4games_out/01_w.jpg
+        card: none
+      - text: ボールを持った割合は69%、シュートは27本。それでも決勝点は、終了間際の1本でした。
+        card: {type: stats, title: リヴァプール 2-1 サンダーランド, items: [["69", "%", ボールを持った割合], ["27", 本, シュート], ["7", 本, 枠内]], focus: 2}
+      - text: この勝利で、リヴァプールは4位から3位に上がりました。
+      - text: 中盤に課題が残っても、遠藤はまだ20人の外です。
+        card: none
+      - text: 遠藤が20人に戻れるか。次は日本時間5日の夜、敵地でのチェルシー戦です。
+        image: assets/images/20261203_endo_liverpool_4games_out/03_w.jpg
+    official: false
+    sources:
+      - https://www.thisisanfield.com/2026/12/liverpool-2-1-sunderland-5-talking-points-bradley-barcola/
+      - https://www.espn.com/soccer/match/_/gameId/401879219
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/364/schedule?fixture=true

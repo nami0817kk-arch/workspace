@@ -1,0 +1,163 @@
+# 取材メモ（2026年12月2日）ネイマールがブラジルのテレビ番組で明かした、バルセロナを出た理由とパリでのムバッペとの溝（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-02。WebFetch（marca・as は弾かれた）と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 題材の元: MARCA 2026-12-01 19:39 CET「Neymar desvela el verdadero motivo por el que se fue del Barcelona: "No querían pagarme"」（全文）／
+#   MARCA 2026-12-01 19:30 CET「Neymar admite su bronca con Mbappé antes de irse del PSG」（全文）。
+# どこで話したか: ブラジルのテレビ局 Band（Bandeirantes）の番組「Os Donos da Bola」（司会は元選手のネト）。UOL「nesta terça-feira (1º)」＝12月1日（火）の放送。
+#   MARCA・O Globo・UOL とも同じ番組名。→ 語りでは「ブラジルのテレビ番組で」とだけ言う（番組名・媒体名は出さない）。
+# 本人の言葉（ポルトガル語の原文。UOL 2026-12-01「Neymar detalha briga com Mbappé, saída do PSG e quase ida ao City」より）:
+#   "A gente estava em uma briga meio jurídica com a diretoria, não estavam querendo me pagar, eu tinha um contrato que tinha uma meta, eu atingi, eles não queriam, e foram dificultando tudo. Eu fiquei chateado, até expliquei para o Messi. Eu ficaria (se tivessem cumprido). Eu não queria sair num primeiro momento, não queria mesmo."
+#     （括弧の「se tivessem cumprido」は UOL の補足。本人の言葉としては使わない。MARCA のスペイン語訳は「Me habría quedado, no quería irme al principio, de verdad que no quería」「Si no hubiera sido por eso, no me habría ido」）
+#   "Se eu ficasse no Barcelona, mesmo que fizessem tudo 100%, o salário não era igual. Um ano no PSG eram quatro no Barcelona. É difícil."
+#   "Queria ter ficado no PSG. Mas o PSG não me queria. Sentei com o Luis Enrique e com o diretor, e ele falou que precisavam renovar o elenco e eu não iria jogar."
+#   ムバッペ（O Globo 2026-12-01「Neymar admite briga com Mbappé no PSG」より）:
+#   "Teve um pouco. É uma das tristezas que eu tenho na minha carreira de amizade. Porque o Mbappé, no começo, foi um dos meus melhores amigos no futebol, a gente se conectou muito bem. Depois que o Messi vai para Paris teve um burburinho, foram vindo atitudes e a gente começou a ter esse atrito. Nos afastamos, brigamos, até mesmo por causa do pênalti, e aconteceu o que aconteceu. Ele ficou no Paris e eu tive que sair"
+#   （UOL の同じ場面: レオナルド（当時の PSG の幹部）に「キリアンの近くにいて、面倒を見てやってくれ」と頼まれた、と本人が話している）
+#   → 台本の言葉は、このポルトガル語を私が日本語にしたもの。語順はなぞらず、日本語として通るように直した。
+# 出典で確かめたこと:
+#   ・MARCA: ネイマールは2013年夏にサントスからバルセロナへ。4季で公式戦186試合105得点。2017年8月に PSG が契約解除金2億2200万ユーロを払って移籍（→ 移籍金は 20261009_transfer_neymar で扱ったので、今回は読まない）。
+#       どの目標（ボーナス）か、額はいくらかは本人が明かしていない（MARCA「no especificó」）。→ 台本でも中身を決めつけない。
+#   ・O Globo: ペナルティキックの件は2022年8月、リーグ・アンのモンペリエ戦。ムバッペがPKを外し、2本目をネイマールが蹴ったことにムバッペが苛立った。ネイマールは決めた。
+#   ・UOL・O Globo: 2023年に PSG を出るとき、ルイス・エンリケ監督と幹部から「メンバーを入れ替える。君は出ない」と言われた。マンチェスター・シティ行きはお金の面で流れ、アル・ヒラルへ。
+#   ・今はサントスの選手（MARCA「El actual jugador del Santos」）。
+# 気をつけた点:
+#   ・候補の要約「払いたがらなかった」は、本人の言葉では「目標を達成したのに払おうとしなかった」。何の支払いかは言っていない。
+#   ・番組の放送日は UOL の「12月1日（火）」。11/29 付けの記事（TVI）が予告の切り出しを出しているが、台本では日付を言わない。
+#   ・シティ・アル・ヒラル・アンチェロッティ・ジョルジ・ジェズスの話は題（バルサとムバッペ）から離れるので入れない。
+# 前の本との重なり: scripts/20261009_transfer_neymar（2億2200万ユーロの移籍金・解除条項・決着までの3日間）。→ 今回の初出は、本人が9年後に語った「出たくなかった」理由と給料の差、ムバッペとの溝。移籍金の額は読まない。
+# 在籍: バルセロナ 2013〜2017年の4季（MARCA）、PSG 2017年8月〜2023年の6季（UOL・O Globo の「2023年に PSG を出た」から数えた）。
+# 写真（目で見た）: 04＝バルセロナ時代（Commons CC BY 2.0）／05＝PSG の入団発表（Commons CC BY-SA 2.0）／06＝PSG のムバッペ・メッシ・ネイマール（Commons CC BY-SA 4.0、ネイマールは右）。
+#   外した: MARCA のムバッペと並ぶ写真（説明に LA PRESSE＝通信社）、O Globo の写真（説明に AFP）、MARCA の入団の写真（1200x675 でショートに小さい）、テレビ番組の画面（放送）、Commons のサントスの写真（小さくぼやける）。
+# 本人の言葉: あり（上のポルトガル語）。Y。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月2日"
+format: news
+no_main: true
+people: [ネイマール, バルセロナ, メッシ, パリ・サンジェルマン, ムバッペ]
+
+short_style: Y
+short_hook_quote: 最初は、本当に出ていきたくなかったんです。
+short_photos:
+  - assets/images/20261202_neymar_barca_mbappe/04_v.jpg
+  - assets/images/20261202_neymar_barca_mbappe/05_v.jpg
+  - assets/images/20261202_neymar_barca_mbappe/06_v.jpg
+short_question: ネイマールがバルセロナに残っていたら、どんな選手人生になっていたと思いますか。
+short_telops: []
+
+theme:
+  id: neymar_barca_mbappe
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: ネイマール、バルセロナを出たくなかったと告白。パリでムバッペとの間に起きたこと
+  hook: ""
+  question: ネイマールは、なぜバルセロナを出て、パリではムバッペと何があったのか
+  takeaway: ネイマールが挙げたのは、契約の目標を達成したのに支払いでもめたことと、パリでの1年がバルセロナの4年分になる給料の差。パリを出たときもクラブに外され、本人はバルセロナにもパリにも残りたかったと語った
+
+thumbnail:
+  layout: face
+  line1: ネイマール バルサを出た理由
+  line2: 本当は出たくなかった
+  tags: [ネイマール, バルセロナ]
+  photo: assets/images/20261202_neymar_barca_mbappe/04_w.jpg
+  short_photo: assets/images/20261202_neymar_barca_mbappe/04_v.jpg
+
+answer: 目標を達成したのに払ってもらえず、こじれた。パリではムバッペと溝ができ、自分が出た
+watch: ""
+
+sections:
+  - id: what
+    main: true
+    heading: ネイマールが明かした、バルセロナを出た本当の理由
+    tier: 報道
+    telop: ネイマール「最初は、本当に出ていきたくなかった」
+    say:
+      - text: 2017年、バルセロナからパリ・サンジェルマンへ移ったネイマール。
+        image: assets/images/20261202_neymar_barca_mbappe/04_w.jpg
+      - text: その本当の理由を、テレビ番組で明かしました。
+      - voice: ネイマール
+        text: 最初は、本当に出ていきたくなかったんです。
+        emph: true
+      - voice: ネイマール
+        text: あのころ、クラブの上層部とは、法廷で争うような状態でした。
+      - voice: ネイマール
+        text: 契約には目標があって、僕はそれを達成しました。
+        cont: true
+      - voice: ネイマール
+        text: それなのに、払おうとしなかったんです。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+        cont: true
+      - voice: ネイマール
+        text: それで、何もかもが難しくなっていきました。
+        cont: true
+      - text: 何の支払いだったのか、額がいくらだったのかは、ネイマールは明かしていません。
+        image: assets/images/20261202_neymar_barca_mbappe/04_w.jpg
+      - text: ただ、このことは当時のチームメート、メッシにも話していたといいます。
+      - text: もう一つ、ネイマールが挙げたのが、パリとの給料の差でした。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+      - voice: ネイマール
+        text: バルセロナが全部きちんとしてくれても、
+      - voice: ネイマール
+        text: 給料は同じになりませんでした。
+        cont: true
+      - voice: ネイマール
+        text: パリでの1年が、バルセロナの4年分だったんです。
+        image: assets/images/20261202_neymar_barca_mbappe/04_w.jpg
+        cont: true
+        emph: true
+    official: false
+    sources:
+      - https://www.marca.com/futbol/2026/12/01/neymar-desvela-verdadero-motivo-barcelona-querian-pagarme.html
+      - https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/01/neymar-detalha-briga-mbappe-saida-psg-quase-ida-city.htm
+  - id: mbappe
+    heading: ネイマールが語った、パリでのムバッペとの溝
+    tier: 報道
+    telop: ネイマール「ムバッペとはPKのことでも言い争った」
+    say:
+      - text: パリでの最後の時期については、ムバッペとの関係が変わったことも語っています。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+      - voice: ネイマール
+        text: ムバッペは最初、サッカーの世界でいちばんの親友の一人でした。
+      - voice: ネイマール
+        text: でも、メッシがパリに来てから、周りがざわつき始めた。
+        image: assets/images/20261202_neymar_barca_mbappe/06_w.jpg
+      - voice: ネイマール
+        text: 少しずつ、態度が変わっていったんです。
+        cont: true
+      - voice: ネイマール
+        text: 距離ができて、ペナルティキックのことでも言い争いました。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+      - voice: ネイマール
+        text: 彼はパリに残り、僕は出ていくしかなかった。
+        cont: true
+        emph: true
+      - text: ペナルティキックの件は、2022年8月、リーグ戦のモンペリエとの試合。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+      - text: ムバッペが1本目を外し、2本目はネイマールが蹴って決めました。
+    official: false
+    sources:
+      - https://oglobo.globo.com/esportes/noticia/2026/12/01/neymar-admite-briga-com-mbappe-no-psg-e-uma-das-tristezas-que-eu-tenho-na-minha-carreira.ghtml
+      - https://www.marca.com/futbol/2026/12/01/neymar-admite-bronca-mbappe-irse-psg-me-di-cuenta-actitudes-suyas.html
+      - https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/01/neymar-detalha-briga-mbappe-saida-psg-quase-ida-city.htm
+  - id: view
+    viewpoint: true
+    heading: バルセロナとパリ、2つのクラブをネイマールはどう去ったのか
+    tier: 背景
+    telop: バルセロナもパリも、本人は残るつもりだった
+    say:
+      - text: 見立てです。2023年にパリを出たときも、来季は使わないと告げられていました。
+        image: assets/images/20261202_neymar_barca_mbappe/05_w.jpg
+      - voice: ネイマール
+        text: パリにも残りたかった。
+      - voice: ネイマール
+        text: でも、クラブが僕を望んでいなかったんです。
+        cont: true
+      - text: バルセロナに4シーズン、パリにはそれより長い6シーズン。
+        image: assets/images/20261202_neymar_barca_mbappe/04_w.jpg
+      - text: どちらのクラブも、ネイマールは残るつもりのまま出ていったことになります。
+        emph: true
+    official: false
+    sources:
+      - https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/01/neymar-detalha-briga-mbappe-saida-psg-quase-ida-city.htm
+      - https://oglobo.globo.com/esportes/noticia/2026/12/01/neymar-admite-briga-com-mbappe-no-psg-e-uma-das-tristezas-que-eu-tenho-na-minha-carreira.ghtml
+      - https://www.marca.com/futbol/2026/12/01/neymar-desvela-verdadero-motivo-barcelona-querian-pagarme.html

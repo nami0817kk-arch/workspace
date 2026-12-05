@@ -1,0 +1,123 @@
+# 取材メモ（2026年12月4日）三好康児がドイツ杯ベスト16で先制点（今季公式戦3点目）。自分で起点になったカウンターから。ボーフムは1部アウクスブルクに1-2で逆転負け（ニュースのショート。見せ方 X＝三好の試合後の言葉は見つからなかった）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 題材の元: ゲキサカ 464487（12/3 09:25、全文）「三好康児がカウンターから今季3ゴール目! ボーフムは逆転負けでベスト16敗退」。
+#   0-0の前半14分、自身も絡んだカウンターから左サイドのホルトマンがグラウンダーで折り返し、ペナルティエリア中央で受けて、GKに寄せられながら左足で決めた。先発フル出場。後半に2失点で1-2。
+# ESPN の試合データ（site.api.espn.com ger.dfb_pokal summary event=401932918、2026-12-02 19:45 UTC、ボーフムのホーム）: ボーフム 1-2 アウクスブルク。
+#   14分 三好（ホルトマンのアシスト）／54分 グレゴリッチ（アウクスブルク）／88分 リーダーのPK（アウクスブルク）。
+#   三好: 先発・交代なし（フル出場）、シュート1本・枠内1本・1点。ボーフムの枠内シュートは三好の1本だけ。
+#   チーム: ボーフム 保持44%・シュート7（枠内1）／アウクスブルク 保持56%・シュート15（枠内5）。
+# sportschau（12/2 23:07、全文）: 三好が左のホルトマンへ出し、ホルトマンが1人かわして低いボールを中へ。アウクスブルクのブラッケルマンが滑り、三好がもう一度ボールを受けて12メートルから決めた。
+#   54分 ベーレンスの左からのクロスをグレゴリッチが頭で。88分 ヴィテックのファウルで、主審が映像を見てPK。リーダーが左隅へ。
+#   後半の追加時間にホフマンが同点のゴールを決めたが、主審はホフマンのファウルを取って認めなかった。準々決勝の抽選は12月13日。ボーフムは土曜13時に敵地でニュルンベルク戦。
+# VfL ボーフム公式「Bitteres Pokal-Aus gegen Augsburg」: 「お手本のようなカウンターを三好が決めて1-0」（einen mustergültigen Konter verwertete Koji Miyoshi zum 1:0）。
+#   公式「Stimmen: Am Ende nicht das Matchglück」: 試合後の声はレスラー監督・バウム監督・ホルン主将・ホフマン・ヴィテックの5人。三好の言葉は無い。
+#   ホルン主将（独語）「Wir hatten eine Riesenchance auf das Viertelfinale, darüber sind wir echt enttäuscht.」→ 主役の三好の回で他人の声が山場に入るので使わない。
+# ESPN のボーフムの日程: ドイツ杯は1回戦 フュルト 2-1（敵地）、2回戦 1部マインツ 2-0（ホーム）、ベスト16 アウクスブルク 1-2。
+# ESPN 2部順位表（12/4 取得）: ボーフム 9位 13試合5勝2分6敗 勝ち点17。
+# 三好の今季の点: 9/5 のドレスデン戦で2点（ESPN・sportschau 見出し「Miyoshi-Doppelpack」）＋今回 → 公式戦3点目（ゲキサカ・サッカーキングの見出しと一致）。
+# 気をつけた点:
+#   ・「3回戦」（ゲキサカの試合の札）＝ラウンド16（ESPN・sportschau「Achtelfinale」）。台本では「ベスト16」と言う。
+#   ・同点ゴールが取り消された場面・PK の判定は、ボーフム側が強く抗議している。台本では判定の良し悪しは言わず、「主審はファウルを取り、認めませんでした」の事実だけ。
+#   ・PK を与えたヴィテック・失点の場面の個人は名指ししない（選手を小さく見せない）。
+# 写真（目で見た）: 01＝クラブ公式の試合報告の写真（12/2、ファイル名に撮影 dustinbialas）の左端の背番号23＝三好を切り出した。04＝同じ写真の左側を16:9で（サムネ用）。
+#   02＝クラブ公式の選手ページの写真。03＝Commons「Koji miyoshi-1682782347 (cropped).jpg」CC BY-SA 4.0（2023年、私服）。
+#   ゲキサカの写真（記事・写真ニュースとも）は Getty、sportschau の写真は dpa・IMAGO・Getty なので使わない。02・03 は小さい（ショートで約2倍）。
+# 本人の言葉: 無し（クラブ公式の試合後の声・sportschau・ゲキサカの本文を当たった。三好の言葉は無かった）。→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 前の本との重なり: 三好の回は scripts に無い（名前で引いた）。
+slot: japanese
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [三好康児, ボーフム, アウクスブルク, ホルトマン, グレゴリッチ, ホフマン, マインツ, ニュルンベルク]
+
+short_style: X
+short_hook_word: 起点も仕上げも三好
+short_photos:
+  - assets/images/20261204_miyoshi_bochum_pokal_goal/04_v.jpg
+  - assets/images/20261204_miyoshi_bochum_pokal_goal/02_v.jpg
+  - assets/images/20261204_miyoshi_bochum_pokal_goal_pair2/01_v.jpg
+short_question: 三好のボーフムは、リーグ戦で上位に迫れると思いますか。
+short_telops: []
+
+theme:
+  id: miyoshi_bochum_pokal_goal
+  league: germany
+  league_name: ドイツ杯
+  prefix: ""
+  title: 三好康児、自ら起点のカウンターで先制弾。1部相手にボーフムが逃した8強
+  hook: ""
+  question: 三好康児の先制点のあと、ボーフムはどうしてベスト8を逃したのか
+  takeaway: ボーフムの枠内シュートは三好の1本だけ。その1本で先制したが、後半にアウクスブルクの頭とPKで2点を返された。2回戦で1部のマインツを破った2部のチームは、もう一つの1部の壁で止まった
+
+thumbnail:
+  layout: face
+  line1: 三好康児 今季3点目
+  line2: 起点も仕上げも自分で
+  tags: [三好康児, ボーフム]
+  photo: assets/images/20261204_miyoshi_bochum_pokal_goal/04.jpg
+  short_photo: assets/images/20261204_miyoshi_bochum_pokal_goal/04_v.jpg
+
+answer: 14分の先制のあと、54分に頭で追いつかれ、88分のPKで逆転された
+watch: 12月5日のニュルンベルク戦（敵地）
+
+sections:
+  - id: what
+    main: true
+    heading: 三好康児は、どうやって先制点を奪ったのか
+    tier: 報道
+    telop: 三好康児、ドイツ杯で今季公式戦3点目
+    say:
+      - text: ボーフムの三好康児が、ドイツ杯のベスト16で先制点。今季の公式戦で3点目です。
+      - text: 相手は1部のアウクスブルク。2部のボーフムのホームでした。
+      - text: 前半14分、カウンターの起点は三好でした。
+        emph: true
+      - text: 左のホルトマンへボールを預けると、自分はゴール前へ走ります。
+        image: assets/images/20261204_miyoshi_bochum_pokal_goal/04.jpg
+      - text: ホルトマンが1人かわして、低いボールを中へ。
+      - text: 受けた三好は、キーパーに寄せられながらも左足で決めました。
+        emph: true
+        image: assets/images/20261204_miyoshi_bochum_pokal_goal_pair2/01.jpg
+      - text: 三好は先発で、最後までピッチに立ちました。
+        image: assets/images/20261204_miyoshi_bochum_pokal_goal/04.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464487-464487-fl
+      - https://www.sportschau.de/fussball/dfbpokal/augsburg-dreht-spiel-in-bochum,spielbericht-dfb-pokal-bochum-augsburg-100.html
+      - https://www.vfl-bochum.de/aktuelles/2026/12/bitteres-pokal-aus-gegen-augsburg/
+      - https://www.espn.com/soccer/match/_/gameId/401932918
+  - id: game
+    heading: 先制したボーフムは、どこで逆転されたのか
+    tier: 報道
+    telop: ボーフム 1-2 アウクスブルク。ベスト16で敗退
+    say:
+      - text: しかし後半54分、グレゴリッチに頭で決められます。
+      - text: 三好の先制点は、1対1の同点に戻されました。
+        card: {type: table, title: ボーフム 1-2 アウクスブルク, columns: [分, できごと], rows: [[14分, 三好が先制], [54分, グレゴリッチが同点], [88分, リーダーのPK], [追加時間, 同点ゴールは取り消し]], highlight_row: 1}
+      - text: 88分には、主審が映像を見てPKを与え、これを決められて1対2と逆転されます。
+        card: {type: table, title: ボーフム 1-2 アウクスブルク, columns: [分, できごと], rows: [[14分, 三好が先制], [54分, グレゴリッチが同点], [88分, リーダーのPK], [追加時間, 同点ゴールは取り消し]], highlight_row: 2}
+      - text: 追加時間にはホフマンがネットを揺らしましたが、主審はファウルの判定。
+      - text: ボーフムは1対2で敗れ、ベスト16で姿を消しました。
+        card: {type: table, title: ボーフム 1-2 アウクスブルク, columns: [分, できごと], rows: [[14分, 三好が先制], [54分, グレゴリッチが同点], [88分, リーダーのPK], [追加時間, 同点ゴールは取り消し]], highlight_row: 3}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932918
+      - https://www.sportschau.de/fussball/dfbpokal/augsburg-dreht-spiel-in-bochum,spielbericht-dfb-pokal-bochum-augsburg-100.html
+  - id: view
+    viewpoint: true
+    heading: 枠内シュート1本で先制したボーフムと、1部の壁
+    tier: 報道
+    telop: ボーフムの枠内シュートは三好の1本だけ
+    say:
+      - text: 見立てです。ボーフムの枠内シュートは、三好の1本だけでした。
+        card: {type: table, title: ボーフム 対 アウクスブルク, columns: [項目, ボーフム, アウクスブルク], rows: [[シュート, "7本", "15本"], [枠内, "1本", "5本"], [ボールを持った割合, "44%", "56%"]], highlight_row: 1}
+      - text: その1本を、三好は確実に仕留めていました。
+        emph: true
+        image: assets/images/20261204_miyoshi_bochum_pokal_goal_pair2/01.jpg
+      - text: ボーフムは2回戦で1部のマインツを破りましたが、2つ目の1部の相手で止まりました。
+        card: none
+      - text: 次は12月5日、敵地でのニュルンベルク戦です。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932918
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.2/standings

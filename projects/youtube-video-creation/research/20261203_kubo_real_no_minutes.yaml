@@ -1,0 +1,151 @@
+# 取材メモ（2026年12月3日）久保建英、古巣レアル・マドリード戦は出番なし。ソシエダは5人を代えて0-4、公式戦4連敗。交代では下部組織の若手がデビュー（ニュースのショート。見せ方 X＝久保本人の言葉は無し）
+# 取材: 2026-12-03。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各紙のレアル・ソシエダの一覧だけ）。
+# 題材の元: ゲキサカ 2026-12-03 04:53「久保建英、R・マドリー相手に出番なし…ソシエダ屈辱的大敗、ギュレル1G2Aで圧巻ワンサイドゲーム」（全文）
+#   ・第23節の前倒し（両チームが来年2月上旬のスーペルコパに出るため）。久保は2試合ぶりのベンチスタート、右にオチエング、左にパブロ・マリンが先発。
+#   ・後半6分カマヴィンガ、20分リュディガー（ギュレルのCK）、26分ギュレルの直接FK、31分ヴィニシウス（ギュレルのスルーパス）。ギュレルは1G2A。
+#   ・久保は最後まで出番なし。4点差以上のホームでの負けは 2021年3月21日のバルセロナ戦（1-6）以来、約5年8か月ぶり。公式戦4連敗。
+#   フットボールチャンネル post1060461 は本文を読んでいない（ゲキサカと ESPN で足りた）。
+# ESPN の試合データ（site.api.espn.com esp.1 summary event=401882698、2026-12-02 18:00 UTC、ソシエダのホーム）:
+#   レアル・ソシエダ 0-4 レアル・マドリード。51分 カマヴィンガ／65分 リュディガー（頭、ギュレルのCK）／71分 ギュレル（直接FK）／76分 ヴィニシウス（ギュレルのアシスト）。
+#   久保: 控え・出場なし。ソシエダの交代は5人（59分 ゲデス・スベルディア・セルヒオ・ゴメス／80分 ザハリャン・ルバルビエ）。
+#   チーム: ソシエダ 保持43.7%・シュート8（枠内3）／レアル 56.3%・16（枠内9）。
+#   食い違い: ゲキサカは「後半6分」「20分」「26分」「31分」、ESPN は 51・65・71・76分 → 同じ（後半の分を足した形）。台本は 51分などの通しの分で言う。
+# 試合前の監督（エル・ディアリオ・バスコ 2026-12-02「Matarazzo defiende sus seis cambios: «No tenemos ningún once B»」本文を読んだ。Movistar+ の中継で話したもの）:
+#   ・セビージャ戦から先発を6人入れ替え。「Hemos estado cambiando durante muchos partidos, tenemos muchos encuentros en varios días. Creo que es importante rotar, tener piernas frescas en el campo. Tenemos un día menos de descanso que el Real Madrid esta semana」
+#   ・「Tenemos un equipo que está listo para competir. No tenemos ningún once B y es el mejor equipo que tenemos」
+#   ・オチエングとパブロ・マリンが両サイド（守備の仕事が多い試合と見ている）。
+#   → 台本の訳（私が訳した。語順はなぞらず意味は変えていない）:
+#     「何試合も入れ替えてきました。短い間に試合がたくさんある」「新しい脚をピッチに置くことが大事です」「控え組の先発ではありません。いまのいちばんのチームです」
+# 試合後の監督（マルカ 2026-12-02「Matarazzo: "El gol tan pronto en la segunda parte nos hizo mucho daño"」、ムンド・デポルティーボ「Matarazzo: "No estoy preocupado"」本文を読んだ）:
+#   ・「No, no estoy preocupado. Hemos perdido los últimos cuatro partidos, obviamente no podemos estar contentos, pero veo a los jugadores centrados.」
+#   ・主力の不調について聞かれて「Esto es normal en el fútbol, en una temporada tienes distintas fases, distintos estados de forma」→ 久保を名指しした問いではないので、久保の話として使わない。
+#   ・次のビジャレアル戦を「el partido más importante de la temporada」と呼んだ（マルカ）。
+#   ・久保について試合後に話した言葉は、読めた記事（マルカ2本・ムンド・デポルティーボ・エル・ディアリオ・バスコ）には無い。
+# マルカ「Lebarbier debutó con la Real en Primera」（本文を読んだ）: 下部組織（サンセ）の中盤、アレックス・ルバルビエが10回目の招集でトップチームと1部のデビュー。16人を使ったうちの1人。
+#   → 「交代5人のうち1人は、この試合がデビューの若手」と言う（ESPN の交代80分と一致）。年齢は言わない（記事に無い）。
+# ESPN 順位表（12/3 取得）: ソシエダ 6位 勝ち点22（15試合 7勝1分7敗）。
+# 4連敗の内訳と久保（12/1 の取材メモの ESPN の名簿の控え＋今回の名簿）:
+#   11/22 ラシン戦 途中出場（負け）／11/26 パレス戦（EL）出場なし（負け）／11/29 セビージャ戦 先発73分（2-4 負け）／12/2 レアル戦 出場なし（0-4 負け）。
+#   → 4連敗のうち、久保が出られなかったのは2試合（自分で数えた）。
+# 次の試合（ESPN schedule fixture=true）: 2026-12-05 17:30 UTC、敵地でビジャレアル戦（日本時間6日の午前2時30分）。
+# 前の本との重なり: scripts/20261128_kubo_bench_sociedad（パレス戦は出番なし・「久保に反対する決断ではない」）／20261201_kubo_sevilla_criticism（セビージャ戦の先発・採点の酷評・ダニ・ディアス）。
+#   → 今回の初出は、古巣レアル戦の出番なし・6人の入れ替えと監督の「控え組ではない」・5人の交代とルバルビエのデビュー・4連敗。パレス戦の監督の言葉・採点・ダニ・ディアスは繰り返さない。
+# 【言わないこと】「序列が低い」と言い切ること（ゲキサカの地の文。こちらは数えた事実だけ）／移籍の話／採点／ギュレルらの細かい得点の場面（題から離れる）／媒体の名前。
+# 本人の言葉: 無し（久保の試合後の発言は、読めた記事のどれにも無い）→ X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（_pool.png と横切りを目で見た）: ゲキサカの日本代表フォト 463287（11/14 ブラジル戦、©Koki NAGAHAMA/GEKISAKA）の 2・7・11・18枚目＝01〜04。4枚とも久保本人（背番号20）。
+#   この試合の写真ではない（ソシエダのレアル戦で代理店表記の無い写真は見つからなかった）。台本で「この試合の写真」とは言わない。
+#   11/23・11/28・12/1 の回はこのギャラリーの 1・5・6・8・13・14・16・22・25・27 を使った。今回は使っていない番号だけ。
+slot: japanese
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [久保建英, レアル・ソシエダ, レアル・マドリード, マタラッツォ監督, オチエング, ルバルビエ, ビジャレアル]
+
+short_style: X
+short_hook_word: 古巣戦で出番なし
+short_photos:
+  - assets/images/20261203_kubo_real_no_minutes/02_v.jpg
+  - assets/images/20261203_kubo_real_no_minutes/04_v.jpg
+  - assets/images/20261203_kubo_real_no_minutes/01_v.jpg
+  - assets/images/20261203_kubo_real_no_minutes/03_v.jpg
+short_question: 久保建英は、ビジャレアル戦で先発に戻ると思いますか。
+short_telops: []
+
+theme:
+  id: kubo_real_no_minutes
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: 久保建英、古巣レアル戦は出番なし。5人の交代で、最後まで呼ばれなかった夜
+  hook: ""
+  question: 古巣レアル・マドリードとの試合で、久保建英はなぜピッチに立てなかったのか
+  takeaway: 監督は先発を6人入れ替え、右にはオチエングを置いた。0対4で5人を代え、うち1人はデビューの若手だったが、久保は呼ばれなかった。ソシエダは公式戦4連敗で、そのうち2試合で久保は出番が無い
+
+thumbnail:
+  layout: face
+  line1: 久保建英 古巣レアル戦
+  line2: 5人交代でも出番なし
+  tags: [久保建英, レアル・ソシエダ]
+  photo: assets/images/20261203_kubo_real_no_minutes/02_w.jpg
+  short_photo: assets/images/20261203_kubo_real_no_minutes/02_v.jpg
+
+answer: 監督は日程を理由に6人を入れ替え、右はオチエング。0対4の展開で5人を代えたが、久保の名前は呼ばれなかった
+watch: 日本時間6日のビジャレアル戦（敵地）
+
+sections:
+  - id: what
+    main: true
+    heading: 古巣との試合で、久保はなぜ呼ばれなかったのか
+    tier: 報道
+    telop: ソシエダ 0-4 レアル。久保はベンチのまま
+    say:
+      - text: 久保建英が、古巣のレアル・マドリードとの試合でベンチのまま。監督は、事前にこう言い切りました。
+      - voice: マタラッツォ監督
+        text: 控え中心の11人ではありません。
+      - voice: マタラッツォ監督
+        text: いまの、いちばんのチームです。
+        cont: true
+      - text: マタラッツォ監督は、先発11人のうち6人を、前の試合から入れ替えました。
+      - text: 右のサイドには、久保ではなくオチエングを置いています。
+        image: assets/images/20261203_kubo_real_no_minutes/04_w.jpg
+      - text: 入れ替えの理由は、詰まった日程です。
+      - voice: マタラッツォ監督
+        text: 短い間に、試合がたくさんある。
+      - voice: マタラッツォ監督
+        text: 新しい脚をピッチに置くことが大事です。
+        cont: true
+      - text: 前半の45分は失点0。ところが51分からの25分で、4点を奪われました。0対4の負けです。
+        image: assets/images/20261203_kubo_real_no_minutes/01_w.jpg
+        card: {type: table, title: ソシエダ 0-4 レアル・マドリード, columns: [分, できごと], rows: [[51分, カマヴィンガが先制], [59分, ソシエダが3人を交代], [65分, リュディガーが頭で2点目], [71分, ギュレルの直接FK], [76分, ヴィニシウスが4点目], [80分, ソシエダが2人を交代]], highlight_row: 0}
+      - text: 監督は59分に3人、80分に2人を代えました。
+      - text: 80分に入った1人は、下部組織からこの日デビューした若手です。
+        emph: true
+        card: {type: table, title: ソシエダ 0-4 レアル・マドリード, columns: [分, できごと], rows: [[51分, カマヴィンガが先制], [59分, ソシエダが3人を交代], [65分, リュディガーが頭で2点目], [71分, ギュレルの直接FK], [76分, ヴィニシウスが4点目], [80分, ソシエダが2人を交代]], highlight_row: 5}
+      - text: 5人の交代枠を使い切っても、久保の名前は最後まで呼ばれませんでした。
+        image: assets/images/20261203_kubo_real_no_minutes/03_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464467-464467-fl
+      - https://www.espn.com/soccer/match/_/gameId/401882698
+      - https://www.diariovasco.com/real-sociedad/matarazzo-defiende-seis-cambios-ningun-once-20261202183556-nt.html
+      - https://www.marca.com/futbol/real-sociedad/2026/12/02/lebarbier-debuto-real-primera.html
+  - id: after
+    heading: 4連敗のあと、監督は何を語ったのか
+    tier: 報道
+    telop: 公式戦4連敗。監督「心配はしていない」
+    say:
+      - text: 久保建英のソシエダは、これで公式戦4連敗。ホームで4点以上の差の負けは、2021年3月以来です。
+        image: assets/images/20261203_kubo_real_no_minutes/02_w.jpg
+        card: none
+      - text: 試合後、マタラッツォ監督はこう話しました。
+      - voice: マタラッツォ監督
+        text: 心配はしていません。4つ続けて負けて、うれしいはずはない。
+      - voice: マタラッツォ監督
+        text: でも、選手たちは集中しています。
+        cont: true
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464467-464467-fl
+      - https://www.marca.com/futbol/real-sociedad/2026/12/02/matarazzo-gol-pronto-segunda-parte-hizo-dano.html
+      - https://www.mundodeportivo.com/futbol/real-madrid/20261202/1004258514/matarazzo-no-preocupado.html
+  - id: view
+    viewpoint: true
+    heading: 4連敗の中で、久保建英の出番はどう変わったか
+    tier: 報道
+    telop: 4連敗のうち2試合は出番なし
+    say:
+      - text: 見立てです。4連敗の4試合で、久保建英が出たのは2試合。残りの2試合は、ベンチのままでした。
+        image: assets/images/20261203_kubo_real_no_minutes/04_w.jpg
+        card: {type: table, title: ソシエダの4連敗と久保建英, columns: [日付, 相手, 久保], rows: [[11月22日, ラシン, 途中出場], [11月26日, パレス, 出場なし], [11月29日, セビージャ, 先発], [12月2日, レアル・マドリード, 出場なし]], highlight_row: 3}
+      - text: ソシエダは6位。次は日本時間6日の未明、敵地でのビジャレアル戦です。
+        card: none
+      - text: 監督はこの試合を、今季いちばん大事な試合と話しています。
+      - text: そこで、久保建英に出番は来るのか。
+        image: assets/images/20261203_kubo_real_no_minutes/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882698
+      - https://www.marca.com/futbol/real-sociedad/2026/12/02/matarazzo-gol-pronto-segunda-parte-hizo-dano.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings

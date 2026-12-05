@@ -1,0 +1,154 @@
+# 取材メモ（2026年12月3日）DFBポカール ベスト16、フランクフルト 5-2 ドルトムント。エブヌタリブがハットトリック（ニュースのショート。見せ方 Y＝本人の試合後の言葉あり）
+# 取材: 2026-12-03。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しと各サイトの一覧ページ）。
+# 題材の元: kicker 見出し「Dreierpack Ebnoutalib: Frankfurt kegelt BVB aus dem Pokal - Später Elfmeter rettet Augsburg」
+#   （https://www.kicker.de/dreierpack-ebnoutalib-frankfurt-kegelt-bvb-aus-dem-pokal-spaeter-elfmeter-rettet-augsburg-1276472/artikel）
+#   本文は requests・WebFetch とも 403 で読めなかった。見出しだけ使う（エブヌタリブ3点・フランクフルトがドルトムントを大会から落とした）。
+#   as.com の fotorelato（eintracht-frankfurt-el-equipo-que-resucita-delanteros-f2）も 403 で読めなかった → 使わない。
+# ESPN（site.api.espn.com ger.dfb_pokal summary event=401932916、2026-12-02 19:45 UTC、Deutsche Bank Park）:
+#   フランクフルト 5-2 ドルトムント。15' ブルクハルト（PK）／52' ファビオ・シウバ／67' エブヌタリブ／81' エブヌタリブ／86' エンメチャ／90+2' シャイビ／90+4' エブヌタリブ。
+#   チーム: フランクフルト 保持42.1%・シュート16（枠内9）／ドルトムント 57.9%・17（枠内6）。
+#   エブヌタリブは先発（CF-L）、G3。ブルクハルトはA1・G1、クナウフ A1、ウズン A2（途中出場）。
+#   分のずれ: dpa（absolutfussball・zdfheute）は PK を16分・2点目を68分、hessenschau はシャイビを90+3分と書く。
+#   → 台本では ESPN の分を使い、ずれのある PK の分とシャイビの分は言わない（PKは「前半」、最後の2点は「アディショナルタイム」）。67分は ESPN と hessenschau が一致。81分・90+4分はどこも一致。
+# 堂安律: ESPN の20人（先発11＋控え9）に名前が無い。hessenschau・zdfheute「前の試合で足首を打って欠場」。→ 指示どおり台本では触れない。
+#   （控えに小杉啓太の名前はあるが出場なし。題材の外なので触れない）
+# 本人の言葉（dpa。absolutfussball 2026-12-02 22:58「„Krass gespielt“: Frankfurt und Ebnoutalib werfen BVB raus」と zdfheute で同じ全文。ARD に話した）:
+#   „Ich schwöre: Das ist unbeschreiblich", sagte Ebnoutalib als Mann des Abends der ARD. „In meiner Heimatstadt drei Tore zu machen und dass wir so krass gespielt haben:
+#   Als Mannschaft, als Team sind wir einfach sehr gut aufgetreten. Wir haben es verdient!"
+#   → 訳「誓って言います。言葉にできません」「地元の街で3点を取れて、チームもあれだけすごい試合ができた」「チームとして、本当によく戦えました。勝って当然です！」
+#   切れていない全文。Heimatstadt＝地元の街（試合はフランクフルトのホーム）。
+# 監督（ヒュッター）の試合後の言葉: 見つからなかった（eintracht.de の会見記事は JS で本文が取れない）。使わない。
+# そのほかの事実（どれも見出し・本文から）:
+#   ・大会はベスト16（Achtelfinale）。勝ったフランクフルトは準々決勝へ（hessenschau・zdfheute・marca「octavos de final」）。
+#   ・ドルトムントはブンデスリーガ首位（dpa「Bundesliga-Tabellenführer」。ESPN 順位表 12/3: 1位 勝ち点24／フランクフルト 7位 勝ち点16、どちらも11試合）。
+#   ・フランクフルトは前の年、ポカールの2回戦でドルトムントに敗れていた（dpa）。hessenschau「2007年以降、ポカールでドルトムントに4度敗れ、直近は2025年10月」。
+#   ・フランクフルトは公式戦6試合負けなし。最後の負けは10月24日、ドルトムントとのリーグ戦 0-1（dpa）。
+#   ・ドルトムントは2連敗（前の試合はリーグでレバークーゼンに1-2）。観客59,600人（dpa）。
+#   ・67分の得点はクナウフがシウバを振り切ってゴールラインから戻したボール（hessenschau・dpa）。81分は角度のないところから（hessenschau・dpa）。86分はエンメチャのミドル（dpa「Schlenzer」）。
+# 次の試合（ESPN schedule fixture=true）: 2026-12-05 17:30 UTC、ホームでブレーメン戦（日本時間6日 2時30分）。ブレーメンは6位 勝ち点19。
+# 【言わないこと】年齢（記事の見出しに無く、生年月日を確かめていない）・代表歴の中身・移籍の噂（Sport1・BILD の「残るべき」「ドルトムントが見ている」は題の外）・スポーツディレクターの退任（marca）・媒体の名前・堂安律。
+# 反応: 0件（作らない。探していない分も含め、台本に反応の節は置かない）。
+# 写真（縦横の切り抜きを目で見た。3枚ともフランクフルトの11番＝エブヌタリブ、この試合の写真）:
+#   01 zdfheute の主写真（Quelle: ddp、3840x2160 の版を取った）笑顔の上半身、後ろにベンセバイニ。説明「Nationalspieler Younes Ebnoutalib war gegen Dortmund mit drei Toren der Matchwinner」。
+#   03 absolutfussball の主写真と同じ dpa の写真（説明「Ebnoutalib (l) im Kopfballduell mit Nico Schlotterbeck」© Florian Wiegand/dpa）。大きい版（2048x1365）を sueddeutsche.de の dpa 記事から取った。ヘディングの競り合い。
+#   05 TAG24 の記事中の写真（© Florian Wiegand/dpa）説明「Es war allerdings ein Pokalabend, der vor allem Younes Ebnoutalib noch lange im Gedächtnis bleiben wird」膝で滑って喜ぶ。1200x800 しか無く、ショートでは2.8倍に伸びるのでショートに切り出す山場（main）には置かず、山場のあとの2つの節にだけ置いた（ショートに入るなら伸びるので、precheck の判定で確かめる）。
+#   外した写真: hessenschau の2枚（Imago Images。precheck が代理店として止める）、TAG24 の AFP の写真（見出しの写真を含む）、op-online の IMAGO。
+#   どれが何点目の場面かは確かめていない → 台本で「この場面が◯点目」とは言わない。Getty / AFLO / AFP / ロイター / AP / PA / IMAGO の表記なし。
+slot: germany
+date: "2026年12月3日"
+format: news
+no_main: true
+people: [エブヌタリブ, フランクフルト, ドルトムント, ブルクハルト, シャイビ, エンメチャ, クナウフ, ブレーメン]
+
+short_style: Y
+short_hook_quote: 誓って言います。言葉にできません。
+short_photos:
+  - assets/images/20261203_frankfurt_bvb_pokal/01_v.jpg
+  - assets/images/20261203_frankfurt_bvb_pokal/03_v.jpg
+short_question: エブヌタリブは、次のブレーメン戦でも点を取ると思いますか。
+short_telops: []
+
+theme:
+  id: frankfurt_bvb_pokal
+  league: germany
+  league_name: DFBポカール
+  prefix: ""
+  title: エブヌタリブ、首位ドルトムントから3発。試合後に口にした言葉
+  hook: ""
+  question: 首位ドルトムントから3点を奪ったエブヌタリブは、試合後に何を語ったのか
+  takeaway: リーグ7位のフランクフルトが、勝ち点で8上の首位ドルトムントを5対2で破った。ボールを持ったのはドルトムントだったが、枠内シュートは9本対6本でフランクフルトが上回り、そのうち5本が点になった
+
+thumbnail:
+  layout: face
+  line1: エブヌタリブ 首位から3発
+  line2: 地元で言葉にならない
+  tags: [エブヌタリブ, フランクフルト]
+  photo: assets/images/20261203_frankfurt_bvb_pokal/01_w.jpg
+  short_photo: assets/images/20261203_frankfurt_bvb_pokal/01_v.jpg
+
+answer: 「誓って言います。言葉にできません」。地元の街での3得点を、チームとしての勝利と語った
+watch: 日本時間6日未明 フランクフルト対ブレーメン
+
+sections:
+  - id: what
+    main: true
+    heading: 首位から3点を奪ったエブヌタリブは、何を語ったのか
+    tier: 報道
+    telop: フランクフルト 5-2 ドルトムント。エブヌタリブが3得点
+    say:
+      - text: フランクフルトが、リーグ首位のドルトムントを5対2で破りました。
+        image: assets/images/20261203_frankfurt_bvb_pokal/01_w.jpg
+      - text: 3点を決めたエブヌタリブは、試合のあとこう話しています。
+      - voice: エブヌタリブ
+        text: 誓って言います。言葉にできません。
+        emph: true
+      - voice: エブヌタリブ
+        text: 地元の街で3点を取れて、チームもあれだけすごい試合ができた。
+        cont: true
+      - voice: エブヌタリブ
+        text: チームとして、本当によく戦えました。勝って当然です！
+        cont: true
+      - text: 試合はドイツのカップ戦、ポカールのベスト16。前半にPKで先制します。
+        image: assets/images/20261203_frankfurt_bvb_pokal/03_w.jpg
+      - text: 52分に追いつかれたあと、67分。エブヌタリブが勝ち越し点を決めます。
+        image: assets/images/20261203_frankfurt_bvb_pokal/01_w.jpg
+      - text: 81分には、角度のないところから2点目。リードを2点に広げます。
+        image: assets/images/20261203_frankfurt_bvb_pokal/03_w.jpg
+      - text: 86分に1点を返されても、後半のアディショナルタイムに2点。
+        image: assets/images/20261203_frankfurt_bvb_pokal/01_w.jpg
+      - text: 味方のシャイビの4点目の直後、エブヌタリブがこの日3点目。
+        image: assets/images/20261203_frankfurt_bvb_pokal/03_w.jpg
+        emph: true
+    official: false
+    sources:
+      - https://www.kicker.de/dreierpack-ebnoutalib-frankfurt-kegelt-bvb-aus-dem-pokal-spaeter-elfmeter-rettet-augsburg-1276472/artikel
+      - https://www.absolutfussball.com/dfb-pokal/krass-gespielt-frankfurt-und-ebnoutalib-werfen-bvb-raus-zr-94619871.html
+      - https://www.zdfheute.de/sport/fussball-frankfurt-dortmund-dfb-pokal-achtelfinale-100.html
+      - https://www.hessenschau.de/sport/fussball/eintracht-frankfurt/viertelfinale-eintracht-frankfurt-nimmt-pokal-revanche-am-bvb-v1,sge-bvb-144.html
+      - https://www.espn.com/soccer/match/_/gameId/401932916
+    quotes_from: [dpa https://www.absolutfussball.com/dfb-pokal/krass-gespielt-frankfurt-und-ebnoutalib-werfen-bvb-raus-zr-94619871.html]
+  - id: revenge
+    heading: フランクフルトにとって、ドルトムントに勝つ意味は何だったのか
+    tier: 報道
+    telop: ポカールでは、ドルトムントに4度敗れていた
+    say:
+      - text: フランクフルトは2007年から、ポカールでドルトムントに4度敗れていました。
+        image: assets/images/20261203_frankfurt_bvb_pokal/05_w.jpg
+        card: {type: table, title: フランクフルト対ドルトムント, columns: [時期, 大会, 結果], rows: [[2025年10月, ポカール2回戦, 敗退], [2026年10月24日, リーグ戦, 0対1で負け], [2026年12月2日, ポカール ベスト16, 5対2で勝利]], highlight_row: 0}
+      - text: 最後は前の年の2回戦。そこで大会を去っていました。
+        card: {type: table, title: フランクフルト対ドルトムント, columns: [時期, 大会, 結果], rows: [[2025年10月, ポカール2回戦, 敗退], [2026年10月24日, リーグ戦, 0対1で負け], [2026年12月2日, ポカール ベスト16, 5対2で勝利]], highlight_row: 0}
+      - text: 今季もリーグ戦で0対1。この黒星のあと、公式戦は6試合負けていません。
+        card: {type: table, title: フランクフルト対ドルトムント, columns: [時期, 大会, 結果], rows: [[2025年10月, ポカール2回戦, 敗退], [2026年10月24日, リーグ戦, 0対1で負け], [2026年12月2日, ポカール ベスト16, 5対2で勝利]], highlight_row: 1}
+      - text: そして今回、5対2で準々決勝へ。
+        card: {type: table, title: フランクフルト対ドルトムント, columns: [時期, 大会, 結果], rows: [[2025年10月, ポカール2回戦, 敗退], [2026年10月24日, リーグ戦, 0対1で負け], [2026年12月2日, ポカール ベスト16, 5対2で勝利]], highlight_row: 2}
+      - text: 大会の借りを返す5点のうち、3点はエブヌタリブでした。
+        emph: true
+    official: false
+    sources:
+      - https://www.hessenschau.de/sport/fussball/eintracht-frankfurt/viertelfinale-eintracht-frankfurt-nimmt-pokal-revanche-am-bvb-v1,sge-bvb-144.html
+      - https://www.absolutfussball.com/dfb-pokal/krass-gespielt-frankfurt-und-ebnoutalib-werfen-bvb-raus-zr-94619871.html
+      - https://www.kicker.de/dreierpack-ebnoutalib-frankfurt-kegelt-bvb-aus-dem-pokal-spaeter-elfmeter-rettet-augsburg-1276472/artikel
+      - https://www.espn.com/soccer/match/_/gameId/401932916
+  - id: view
+    viewpoint: true
+    heading: 首位を相手に5点、フランクフルトはなぜ勝ち切れたのか
+    tier: 報道
+    telop: 枠内シュートは9本対6本
+    say:
+      - text: 見立てです。リーグでは首位と7位、勝ち点で8の差がある2チームでした。
+        image: assets/images/20261203_frankfurt_bvb_pokal/05_w.jpg
+        card: none
+      - text: 支配率では、ドルトムントが58%と上回っています。
+        card: {type: stats, title: フランクフルト 5-2 ドルトムント, items: [["58", "%", ドルトムントの保持], ["6", 本, ドルトムントの枠内], ["9", 本, フランクフルトの枠内]], focus: 0}
+      - text: それでも枠に飛んだシュートは、フランクフルトが9本、ドルトムントは6本。
+        card: {type: stats, title: フランクフルト 5-2 ドルトムント, items: [["58", "%", ドルトムントの保持], ["6", 本, ドルトムントの枠内], ["9", 本, フランクフルトの枠内]], focus: 2}
+      - text: そのうち5本がゴール。決めきる力の差が、スコアに出ました。
+        emph: true
+      - text: エブヌタリブの次の試合は、日本時間6日の未明、ブレーメン戦です。
+        image: assets/images/20261203_frankfurt_bvb_pokal/03_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401932916
+      - https://site.api.espn.com/apis/v2/sports/soccer/ger.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/125/schedule?fixture=true

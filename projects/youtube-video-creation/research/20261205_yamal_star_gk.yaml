@@ -1,0 +1,146 @@
+# 取材メモ（2026年12月5日）元スペイン代表GKカニサレス「フリックこそラ・リーガのスター。ヤマル以上に」（ニュースのショート。見せ方 Y＝話した本人カニサレスの言葉から始める）
+# 取材: 2026-12-05。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS 見出しだけ）。
+# 出発点: サッカーキング 2234329「元スペイン代表GKが絶賛『ヤマルよりもスターだ』」（requests で本文が読めた）。
+#   → 「ヤマルよりもスター」と言われたのは**選手ではなくフリック監督**。言ったのはサンティアゴ・カニサレス（元GK。バレンシアなど）。
+#   主役はフリック監督にした。ヤマルの話（12/2・12/3・12/4 の回）は重ねない。ヤマルの名前は発言の中の1回だけ。
+# 元の記事: MARCA 2026-12-03 08:20 UTC「Cañizares esboza las diferencias entre el Barcelona y el Atlético: "Tiene mejor equipo y mejor entrenador"」（全文）。
+#   発言の場はラジオ番組「El Partidazo de COPE」（司会 Juanma Castaño）。バルサ 2-1 アトレティコの後。
+#   原文: "Si coges un equipo y coges el otro... No hay ninguna duda de que el Barça es mejor equipo, pero para mí además es que tiene al mejor entrenador. Esa es la clave. Hansi Flick es la estrella de LaLiga por encima de Lamine Yamal"
+#         "yo no discuto que el Atlético no tenga plantilla, pero la del Barcelona es mejor"
+#   → 台本の言葉は、このスペイン語を私が日本語にしたもの。語順はなぞらず、日本語として通るように直した。「...」の切れ目は補っていない。
+#   同じ発言を SPORT・El Desmarque・OkDiario・Tribuna も12/3〜12/4 に報じている（見出しだけ確認）。発言は12/2〜3 の新しいもの（古い発言の焼き直しではない）。
+# 試合の日: 12/2（ESPN）。台本では「アトレティコに勝った夜」とだけ言う。
+# 前提の確認: 中身が薄くないか → 発言そのものは短いが、バルセロナ公式が12/3 に出した記録（下）で「監督が鍵」という見立てを数字で裏づけられるので作った。
+# バルセロナ公式「Record-setting league start」（ニュース 4618239、12/3）:
+#   ・リーグ戦の最初の15節で14勝はクラブ史上2度目。2012-13（ティト・ビラノバ監督）に並ぶ。
+#   ・最初の15節で58得点はクラブ最多。これまでは1950-51の53点（2012-13は50点）。
+#   ・フリックのチームはリーグ戦で50試合引き分けなし（最後の引き分けは2025年8月31日のラージョ戦 1-1）。その間43勝7敗。
+#     あと1試合（勝っても負けても）で、1890〜1892年のアストン・ヴィラが持つ51試合の記録に並ぶ。
+# ESPN（12/5 取得）: 試合 event 401882700、12/2 バルセロナ 2-1 アトレティコ（27分 ハフィーニャのPK、50分 ヤマル、88分 ジョナタン・デイヴィッド）。
+#   順位表: バルセロナ 15試合14勝1敗 勝ち点42 首位、得失点差+41／アトレティコ 3位 勝ち点34。
+#   次の試合: 12/5 20:00 UTC ホームのセルタ戦（日本時間6日朝。この台本の時点では未開催）。
+# 気をつけた食い違い・重なり:
+#   ・サッカーキングは「ラ・リーガ第23節」と書くが、ESPN・バルセロナ公式では15節目。節の番号は言わない。
+#   ・12/3 の回（ヤマルの2点に絡んだ試合）と同じ試合だが、試合の中身（得点の分・交代）は言わない。勝ち点差（12/3 の回の見立て）も言わない。
+#   ・カニサレスは4月にフリックを批判したこともある（COPE の見出し）が、今回の題と別の話なので入れない。
+# 写真（目で見た）: 01〜03 はバルセロナ公式の記事の主写真（フリック本人。01＝12/2 アトレティコ戦の後に手を挙げる、02＝12/4 の会見、03＝12/1 の会見）。透かし無し。
+#   カニサレスの写真は Commons「Santiago Cañizares 24sept2006 (cropped).jpg」（CC BY-SA 3.0 / Darz Mol、2006年のバレンシア時代＝20年前）。新しい写真は見つからなかった。
+#   語る人（カニサレス）が話す行は、カニサレス（左）＋フリック（右）を並べた assets/images/20261205_yamal_star_gk_pair/01.jpg。
+#   サッカーキングの主写真は Getty なので使わない。MARCA の主写真は番組の映像の切り出しと思われるので使わない。
+# 本人の言葉: あり（話した本人カニサレスの言葉、MARCA の全文）。Y。フリック自身はこの発言に答えていない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: laliga
+date: "2026年12月5日"
+format: news
+no_main: true
+people: [フリック監督, カニサレス, バルセロナ, アトレティコ・マドリード, セルタ, アストン・ヴィラ]
+
+short_style: Y
+short_hook_quote: ハンジ・フリックこそ、ラ・リーガのスターだ。
+short_photos:
+  - assets/images/20261205_yamal_star_gk/02_v.jpg
+  - assets/images/20261205_yamal_star_gk_pair/01_v.jpg
+  - assets/images/20261205_yamal_star_gk/01_v.jpg
+  - assets/images/20261205_yamal_star_gk/03_v.jpg
+short_question: フリック監督はラ・リーガのスターだと思いますか。
+short_telops: []
+
+theme:
+  id: yamal_star_gk
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: フリック監督を元スペイン代表GKが絶賛。ヤマルと比べて口にした一言
+  hook: ""
+  question: 元スペイン代表GKのカニサレスは、なぜフリック監督を「ヤマル以上のスター」と呼んだのか
+  takeaway: フリックのバルセロナはリーグ戦50試合で43勝7敗、引き分けは0。最初の15試合で14勝・58得点はクラブの記録。次のセルタ戦でも引き分けなければ、51試合引き分けなしの最長記録に並ぶ
+
+thumbnail:
+  layout: face
+  line1: フリック監督を絶賛
+  line2: 「ヤマル以上のスター」
+  tags: [フリック監督, バルセロナ]
+  photo: assets/images/20261205_yamal_star_gk/02_w.jpg
+  short_photo: assets/images/20261205_yamal_star_gk/02_v.jpg
+
+answer: バルサは選手もアトレティコより上だが、それ以上に最高の監督がいる。それが鍵だから
+watch: 12月5日 ホームのセルタ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 元スペイン代表GKカニサレスは、フリック監督を何と呼んだのか
+    tier: 報道
+    telop: カニサレス「フリックこそ、ラ・リーガのスターだ」
+    say:
+      - text: 首位バルセロナがアトレティコに勝った夜、元スペイン代表のGKカニサレスはこう言いました。
+        image: assets/images/20261205_yamal_star_gk/02_w.jpg
+      - voice: カニサレス
+        text: ハンジ・フリックこそ、ラ・リーガのスターだ。
+        emph: true
+      - voice: カニサレス
+        text: ラミン・ヤマル以上にね。
+        cont: true
+      - text: バルサとアトレティコの違いを聞かれると、ラジオ番組でこう続けています。
+        image: assets/images/20261205_yamal_star_gk_pair/01.jpg
+      - voice: カニサレス
+        text: 2チームを比べれば、バルサが上なのは間違いない。
+      - voice: カニサレス
+        text: それ以上に、バルサには最高の監督がいる。
+        cont: true
+      - voice: カニサレス
+        text: それが鍵だ。
+        image: assets/images/20261205_yamal_star_gk/01_w.jpg
+        cont: true
+      - voice: カニサレス
+        text: アトレティコに選手がいないとは言わない。
+        image: assets/images/20261205_yamal_star_gk_pair/01.jpg
+      - voice: カニサレス
+        text: でも、バルサの選手層のほうが上だ。
+        image: assets/images/20261205_yamal_star_gk/02_w.jpg
+        cont: true
+      - text: フリック監督のバルセロナは、今季のリーグ戦で負けが1つだけです。
+        image: assets/images/20261205_yamal_star_gk/01_w.jpg
+    official: false
+    sources:
+      - https://www.marca.com/futbol/barcelona/2026/12/03/canizares-esboza-diferencias-barcelona-atletico-mejor-equipo-mejor-entrenador-video.html
+      - https://www.soccer-king.jp/news/world/esp/20261204/2234329.html
+      - https://www.espn.com/soccer/match/_/gameId/401882700
+      - https://www.fcbarcelona.com/en/football/first-team/news/4617962/hansi-flick-what-the-team-is-doing-is-incredible
+  - id: record
+    heading: フリックのバルセロナは、どんな記録を作っているのか
+    tier: 確定
+    telop: 15試合で14勝・58得点。クラブの記録
+    say:
+      - text: フリック監督のもと、最初の15試合で14勝。クラブの歴史で2度目です。
+        image: assets/images/20261205_yamal_star_gk/02_w.jpg
+        card: none
+      - text: クラブの発表では、前に達成したのは2012年に始まったシーズンでした。
+        image: assets/images/20261205_yamal_star_gk/01_w.jpg
+        card: none
+      - text: 15試合で58得点も、クラブ最多。これまでは1950年に始まったシーズンの53得点でした。
+        image: assets/images/20261205_yamal_star_gk/03_w.jpg
+        card: none
+    official: true
+    sources:
+      - https://www.fcbarcelona.com/en/football/first-team/news/4618239/record-setting-league-start
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+  - id: view
+    viewpoint: true
+    heading: フリック監督のチームは、どれだけ引き分けていないのか
+    tier: 確定
+    telop: リーグ戦50試合で43勝7敗。引き分けは0
+    say:
+      - text: 見立てです。フリックのチームは、リーグ戦のここ50試合で43勝7敗。引き分けが1つもありません。
+        card: {type: stats, title: リーグ戦 ここ50試合, items: [["43", 勝, フリックのバルセロナ], ["7", 敗, 同じ50試合], ["0", 分け, 2025年8月31日が最後]], focus: 2}
+        image: assets/images/20261205_yamal_star_gk/03_w.jpg
+      - text: 最後に引き分けたのは、1年以上前の2025年8月31日です。
+        card: none
+      - text: クラブによると、引き分けなしの最長記録は51試合。
+      - text: 1890年代に、イングランドのアストン・ヴィラが作りました。
+      - text: 12月5日のセルタ戦でも引き分けなければ、その記録に並びます。
+        emph: true
+    official: true
+    sources:
+      - https://www.fcbarcelona.com/en/football/first-team/news/4618239/record-setting-league-start
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205

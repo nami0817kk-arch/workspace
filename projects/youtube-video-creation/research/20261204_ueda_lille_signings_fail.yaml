@@ -1,0 +1,145 @@
+# 取材メモ（2026年12月4日）リールの夏の補強に、フランスのラジオの解説者が「根本的な問題」と批判。そのなかで「良いのは上田綺世だけ」。リーグ戦はリヨン・ル・マンに連敗、会長の声明にも批判（ニュースのショート。見せ方 X＝上田本人のこの話題への言葉は無し）
+# 取材: 2026-12-04。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Le Petit Lillois の WordPress API の検索だけ）。
+# 題材の元: Football Tribe 12/3「上田綺世活躍も『リールの補強は失敗』仏メディア猛批判！」
+#   → 仏の元記事 Le Petit Lillois 2026-12-02「Jean-Louis Tourre (RMC) : « Le recrutement est le problème fondamental du LOSC »」（本文を API で読んだ）。
+#   【食い違い】Football Tribe は「仏メディア『ル・プティ・リロワ』が指摘・切り捨てた」と書くが、原文では発言の主はラジオ局 RMC の番組（After Foot）の解説者ジャン＝ルイ・トゥール。
+#     Le Petit Lillois はそれを伝えた側。会長への「下級幹部の古典的な手口」も Le Petit Lillois ではなく、元フランス代表ジェローム・ロタン（RMC の番組）の言葉。
+#     → 台本は「フランスのラジオの解説者」「元フランス代表のロタン」と言い、媒体の名は言わない。確度は報道。
+#   トゥールの言葉（原文）:
+#     « Le recrutement est le problème fondamental de Lille » → 「補強こそ、リールの根本的な問題だ」
+#     « Il y a eu beaucoup de rentrées d'argent. Tout n'a pas été réinvesti. Le LOSC a eu l'habitude de faire des miracles avec peu, mais là, il y a toujours peu mais il n'y a pas de miracle »
+#       → 「お金はたくさん入った。でも全部は使い直していない」「少ないもので奇跡を起こしてきたクラブだが、今は少ないまま、奇跡もない」
+#     « Bakwa, Önal, Kjaergaard sont des recrues qui n'apportent pas grand-chose. Ueda est le seul dans les recrues de cet été qui est bon. »
+#       → 「バクワ、オナル、ケアゴーは大したものをもたらしていない」「この夏に来た選手で、良いのは上田だけだ」
+#     « il n'y a pas de latéraux pour remplacer Tiago Santos qui est blessé » → けがのチアゴ・サントスの代わりのサイドバックがいない（台本では使わない）
+#   ロタン（Le Petit Lillois 12/1 の記事も本文を読んだ）: « Au lieu de reconnaître ses erreurs, il va parler d'état d'esprit… Le truc classique du dirigeant de bas étage »
+#     « c'est dur de reconnaître que tu t'es trompé sur le recrutement de certains ? » → 「何人かの補強で間違えたと認めるのは、難しいのか」
+#     「21 points en 12 matchs」（12試合で勝ち点21）。
+#   レタン会長の声明（ル・マン戦の翌日にクラブが出した）: « Quand vous êtes prévenus et que vous réalisez ce type de performance, il est nécessaire d'alerter tout le monde et dès maintenant pour que certains se réveillent vite… très vite. Nous devons faire beaucoup plus et beaucoup mieux »
+#     → 「全員に警鐘を鳴らす必要がある。今すぐだ」「もっと多く、もっと良くしなければならない」。12/1 の記事では敗戦を「受け入れられない」とも。
+# Le Petit Lillois 12/1「Des recrues en difficulté ? Rien n'a véritablement évolué au LOSC en 2 mois」（本文を読んだ。自分で数えた数字ではなく記事の集計）:
+#   夏の新加入7人の出場時間の合計 2,521分＝夏に補強したリーグ・アンのクラブで最も少ない（CL の分も含めた数字）。中央値は3,370分、多いのはストラスブール6,897分・リヨン6,535分。
+#   内訳: バクワ739分（14試合）／上田594分（9試合、1か月の離脱があっても）／ニアンズー505分（7試合）／ケアゴー333分（11試合）／オナル260分（8試合）／ギル90分（1試合）／スルダノヴィッチ0分。4人で2,171分（86%）。
+#   → 台本はこの数字を「現地の集計」として言う（確度は報道）。順位は「最も少ない」とだけ言う。
+# Le Petit Lillois 12/3「Ayase Ueda « se sent de mieux en mieux » au LOSC」: 上田は9試合で5点（記事の地の文）。フェイエノールトのお別れの言葉が中心 → 12/2 の回と重なるので使わない。
+# Le Petit Lillois 12/1「Le casse-tête Ayase Ueda déjà résolu pour Davide Ancelotti ?」: 1か月離脱→バイエルン戦・ル・マン戦で得点、どちらも取り消された点が1つずつ。
+#   アンチェロッティ監督（バイエルン戦後）« C'est quelqu'un qui n'a pas besoin de beaucoup d'opportunités pour marquer » → 「多くのチャンスがなくても点を取れる選手だ」
+#   上田本人（バイエルン戦後、日本の記者に）「体の状態は少しずつ良くなっている…もうすぐリズムを取り戻せる」（仏語訳でしか読めていない。日本語の原文に当たれていないので使わない）。
+# ESPN の試合データ（site.api.espn.com fra.1 / uefa.champions summary、リールの全17試合の得点者と名簿で数えた）:
+#   上田の得点: 9/3 トゥールーズ戦73分・9/8 ベティス戦12分（CL）・9/20 ニース戦79分・11/25 バイエルン戦62分（CL、同点弾）・11/28 ル・マン戦61分 → 公式戦5点。記事の「9試合で5点」と一致。
+#   10/17〜11/8 のリーグ4試合と CL の 10/21・11/3 は名簿に名前なし（約1か月の離脱）。
+#   11/21 リヨン戦 0-1（上田は途中出場）、11/28 ル・マン戦 1-2（上田先発・同点弾）→ リーグ戦2連敗。11/25 CL バイエルン戦 2-1（上田の同点弾の3分後にパヴロヴィッチのオウンゴール）。
+#   順位表（12/4 取得）: リール 5位 勝ち点21（12試合 6勝3分3敗）。ル・マンは13位（今季昇格）。
+#   次の試合: 2026-12-05 16:15 UTC ホームのオセール戦（日本時間6日1時15分）。オセールは16位。
+# 前の本との重なり: 20261126_ueda_bayern_equalizer（バイエルン戦の同点弾の場面）・20261129_ueda_backheel_lille（ル・マン戦の頭の同点弾・取り消し・公式戦5点目）・20261202_ueda_feyenoord_return（お別れの言葉）。
+#   → 今回の初出は、ラジオの解説者の補強批判と「良いのは上田だけ」・新加入7人の出場時間の集計・会長の声明とロタンの批判。ゴールの場面の描写は繰り返さず、「2試合続けてゴール」とだけ言う。
+# 【言わないこと】会長の声明とロタンの反論（主役の名前が出ない節になるので落とした）／媒体の名前／フェイエノールトのお別れ／ゴールの場面の細かい描写（過去回で使用済み）／「失敗」を言い切ること（言ったのは解説者）／チアゴ・サントスのけが・サイドバックの話（主役から離れる）。
+# 本人の言葉: この話題への上田の言葉は無し。バイエルン戦後の体の状態の言葉は仏語訳だけで日本語の原文に当たれていない → X。
+# 反応: 0件（作らない。approve は --no-voices）。
+# 写真（photopool の _pool.png と切った絵を目で見た。2枚とも Le Petit Lillois の記事の主写真、代理店の表記なし。写真の表記は Le Petit Lillois の撮影者）:
+#   03＝リールの練習着（背番号18）の上田（Ayase-Ueda-LOSC-1、2048x1365。12/2 トゥールの記事の主写真）／05＝ル・マン戦で頭で合わせる上田（Ayase-Ueda-LOSC-LMFC、2048x1366。11/29 の採点記事の主写真）。
+#   外した: 上田がバイエルン戦で喜ぶ写真（1600x900 でショートで2.13倍に伸びる）・オナルの写真（同じく1600x900）・レタン会長（会長の節を落とした）・バクワの背中の写真（1620x1080 で、ショートに入ると2.11倍に伸びる）。
+#   03・05 は顔が検出できない／主役が中央にいないので facecrop を手で（03 --center 0.33、05 --center 0.49）。
+slot: japanese
+date: "2026年12月4日"
+format: news
+no_main: true
+people: [上田綺世, リール, トゥール, ロタン, レタン会長, アンチェロッティ監督, ル・マン, オセール]
+
+short_style: X
+short_hook_word: 良いのは上田だけ
+short_photos:
+  - assets/images/20261204_ueda_lille_signings_fail/03_v.jpg
+  - assets/images/20261204_ueda_lille_signings_fail/05_v.jpg
+short_question: リールは、冬に補強をするべきだと思いますか。
+short_telops: []
+
+theme:
+  id: ueda_lille_signings_fail
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 上田綺世だけが「良い補強」。リールの夏の補強に、フランスで厳しい声が上がる理由
+  hook: ""
+  question: リールの夏の補強は、なぜフランスで「根本的な問題」と言われているのか
+  takeaway: 夏の新加入7人の出場時間は、現地の集計で夏に補強したリーグ・アンのクラブで最も少ない。そのなかで上田は1か月の離脱があっても2番目に長く出て、公式戦5点。批判の的は補強そのもので、上田はその外にいる
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 リールの補強で
+  line2: 「良いのは上田だけ」
+  tags: [上田綺世, リール]
+  photo: assets/images/20261204_ueda_lille_signings_fail/03_w.jpg
+  short_photo: assets/images/20261204_ueda_lille_signings_fail/03_v.jpg
+
+answer: 新加入が力になっていないと見られている。例外は上田だった
+watch: 日本時間6日1時15分、ホームのオセール戦
+
+sections:
+  - id: what
+    main: true
+    heading: リールの夏の補強は、なぜ「根本的な問題」と言われたのか
+    tier: 報道
+    telop: リールの補強に厳しい声。例外は上田綺世
+    say:
+      - text: リールの夏の新加入を、フランスのラジオの解説者がこう斬りました。
+      - voice: トゥール
+        text: 補強こそ、リールの根本的な問題だ。
+      - voice: トゥール
+        text: この夏に来た選手で、良いのは上田だけだ。
+        cont: true
+      - text: 名前を挙げられたのは、バクワ、オナル、ケアゴー。
+        image: assets/images/20261204_ueda_lille_signings_fail/05_w.jpg
+      - text: その顔ぶれを「大したものをもたらしていない」とまで言いました。
+      - voice: トゥール
+        text: お金はたくさん入った。でも、全部を再び投資したわけではない。
+      - text: きっかけは、リーグ戦の2連敗。リヨンに0対1。
+      - text: そして今季1部に上がったばかりのル・マンにも、1対2の敗戦でした。
+      - text: 一方の上田は、負けたル・マン戦でも、チームでただ1人ゴールを決めていました。
+        image: assets/images/20261204_ueda_lille_signings_fail/03_w.jpg
+    official: false
+    sources:
+      - https://lepetitlillois.com/2026/12/02/tourre-rmc-recrutement-probleme-losc/
+      - https://lepetitlillois.com/2026/12/01/recrues-difficultes-rien-evolue-losc/
+      - https://football-tribe.com/japan/2026/12/03/362167/
+      - https://www.espn.com/soccer/match/_/gameId/401876390
+      - https://www.espn.com/soccer/match/_/gameId/401876402
+  - id: minutes
+    heading: 夏に来た選手たちは、どれだけ試合に出ているのか
+    tier: 報道
+    telop: 夏の新加入7人の出場時間は、リーグ・アンで最少
+    say:
+      - text: 現地の集計では、夏に来た7人の出場時間は合わせて2521分。
+        image: assets/images/20261204_ueda_lille_signings_fail/05_w.jpg
+      - text: 夏に補強したリーグ・アンのクラブで、いちばん少ない数字です。
+        emph: true
+        card: {type: table, title: リール 夏の新加入の出場時間, columns: [選手, 出場時間, 試合], rows: [[バクワ, 739分, 14], [上田綺世, 594分, 9], [ニアンズー, 505分, 7], [ケアゴー, 333分, 11], [オナル, 260分, 8]], highlight_row: 1}
+      - text: その中で上田は、けがで1か月離れても2番目に長く出て、公式戦5点。
+        image: assets/images/20261204_ueda_lille_signings_fail/03_w.jpg
+        card: none
+    official: false
+    sources:
+      - https://lepetitlillois.com/2026/12/01/recrues-difficultes-rien-evolue-losc/
+      - https://www.espn.com/soccer/match/_/gameId/401876390
+  - id: view
+    viewpoint: true
+    heading: 補強が批判されるリールで、上田綺世は何を求められているのか
+    tier: 報道
+    telop: 戻ってからの2試合で、2試合続けてゴール
+    say:
+      - text: 見立てです。戻ってから先発した2試合で、上田は2試合続けてゴール。
+        image: assets/images/20261204_ueda_lille_signings_fail/05_w.jpg
+      - text: それでもチームは、1勝1敗でした。
+      - text: リールのアンチェロッティ監督は、上田についてこう話しています。
+      - voice: アンチェロッティ監督
+        text: 多くのチャンスがなくても、点を取れる選手だ。
+        card: none
+      - text: リールは12試合で勝ち点21の5位。
+      - text: 次は日本時間6日の午前1時15分、ホームで16位のオセールと戦います。
+        image: assets/images/20261204_ueda_lille_signings_fail/03_w.jpg
+    official: false
+    sources:
+      - https://lepetitlillois.com/2026/12/01/ayase-ueda-resolu-davide-ancelotti-losc/
+      - https://www.espn.com/soccer/match/_/gameId/401915377
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/166/schedule?fixture=true
