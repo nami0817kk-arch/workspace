@@ -1,0 +1,267 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも真田幸村が家康を討っていたら、徳川の天下はどうなった？（scripts/nobushige-if-story.yaml）。chiso/storymain.py が読む。
+# 12-04 前半担当が作成（12/10 12:00 公開予定）。toshiie_if_main_look.yaml を写した下書き。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい Gemini の絵は S01〜S16 と T01（サムネ用）。後半の担当が作る。置き場：out/story/nobushige-if/main/ に S01.png のように置く。
+#   全部の絵に共通の指示（Gemini に必ず書く）：時代は慶長20年（1615年）の大坂夏の陣のころの日本。季節は旧暦5月＝初夏（新緑・草いきれ）。
+#     雪・紅葉・桜・枯れ木・洋風のランプやガラスの灯・西洋の建物を描かない。灯は行灯か燭台。文字・家紋（六文銭・三つ葉葵ほか）・旗の字を描かない。
+#   S01=信繁（想像図）。赤い甲冑の40代の武将の横顔、兜の下でまっすぐ前を見る。初夏の陣中、背景は新緑の丘と陣幕（紋なし）
+#   S02=茶臼山の陣。小高い丘に並ぶ赤い旗と陣幕（字・紋なし）、初夏の朝の光、遠くに大坂城の天守（人物は小さな遠景）
+#   S03=初夏の朝もやの中の大坂城の天守を、城下の町屋ごしに見上げる遠景（人物なし）
+#   S04=土煙の中の本陣。陣幕が乱れ、大きな旗竿が傾く（字・紋なし）。武者の後ろ姿が小さく散る遠景（顔は見えない）
+#   S05=行灯の灯のもとの文机に広げた書状と筆・硯（読めない筆の跡。夜）
+#   S06=土煙を上げて初夏の野を突き進む赤い甲冑の騎馬武者の一団（遠景、顔は見えない）
+#   S07=初夏の野に広がる大軍の旗の列と槍の林（昼の遠景、字・紋なし）
+#   S08=山あいの屋敷の縁側。文箱と、たたまれた書状（人物なし、初夏の庭の新緑）
+#   S09=小さな神社の境内。木陰の石段と小さな社（夕方、人物なし）
+#   S10=夜空を焦がして炎と煙に包まれる大坂城の天守の遠景（人物なし）
+#   S11=駿府の城下と川の流れ、遠くの山並み（初夏の昼、人物なし。富士山は描かない）
+#   S12=家康（想像図）。陣幕の前の床几に座る、70代の大柄な老将。甲冑に陣羽織、遠くを見る（初夏、紋なし）
+#   S13=陣中の軍議。床几に座る武将たちが、広げた絵図をのぞき込む（顔は見えない、紋なし）
+#   S14=戦のあとの野。倒れた旗と折れた槍、立ちのぼる煙（人物なし・亡骸なし）
+#   S15=文机に積まれた古い和本と、頁を開いた一冊（灯は行灯。研究・記録の場面、人物なし）
+#   S16=終了画面用。夕暮れの大坂の空と、遠くの城の天守（右半分を空けた構図）
+#   T01=サムネ用（後半の担当が決める）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（信繁 S01・家康 S12）だけ。討死・自害・首の場面そのものは描かない。
+#   shots の ai:S.. は後半の担当が絵を見て並べ替えてよい（行と合わない所は直す）。frame:/part: は実在の絵。
+script: scripts/nobushige-if-story.yaml
+out: nobushige_if_story_main
+art_dir: out/story/nobushige-if/ph
+main_art_dir: out/story/nobushige-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 家康を討っていたら、天下は？, now: 慶長20年5月, dates: {}}
+  1: {label: 第1章 幸村と呼ばれた男の、最後の手紙, now: null, dates: {20: 慶長19年, 22: 慶長20年正月, 24: 慶長20年3月, 27: 慶長20年5月}}
+  2: {label: 第2章 秀頼は、来なかった, now: 慶長20年5月6日, dates: {33: 慶長20年5月7日}}
+  3: {label: 第3章 家康の本陣で、何が起きたのか, now: 慶長20年5月7日, dates: {}}
+  4: {label: 第4章 信繁は、どこで討たれたのか, now: 慶長20年5月7日, dates: {68: 慶長20年5月8日}}
+  5: {label: 第5章 分岐1・家康が討たれた、その日の戦場, now: 慶長20年5月7日, dates: {}}
+  6: {label: 第6章 分岐2・大坂城と秀頼は、助かったのか, now: 慶長20年5月8日, dates: {}}
+  7: {label: 第7章 分岐3・家康のいない天下, now: 慶長10年, dates: {100: 元和2年4月, 105: 慶長20年5月}}
+  8: {label: まとめ もしも家康が討たれていたら, now: null, dates: {}}
+
+references:
+  - "堀智博「大坂落城間際の戦況報告―長崎奉行長谷川藤正書状の紹介―」（東京大学史料編纂所研究紀要35・2025）・「豊臣家中からみた大坂の陣」（共立女子大学文芸学部紀要63・2017）"
+  - "笠谷和比古『論争 大坂の陣』（新潮選書 2025）・丸島和洋（三田評論オンライン 2025）・黒田基樹（福井県文書館研究紀要15・2018）・平山優『真田信繁』（角川選書 2015）・高橋圭一の書評（2015）・濱田浩一郎（2023）"
+  - "『三河物語』（Wikisource の翻刻）・『津藩史稿』第6巻（三重県立図書館の翻刻）・『史料綜覧』巻15・『国史叢書』（国立国会図書館デジタルコレクション）・島津家の書状（『旧記雑録』後編四）"
+  - "大阪市（大阪夏の陣越前兵首取状の解説）・静岡県立中央図書館・静岡市・真田宝物館（長野市）の真田信繁書状の解題・文春オンライン（2016）"
+no_tag_from: 117
+
+ai:
+  S01: {scene: 信繁（想像図）。赤い甲冑の40代の武将の横顔、初夏の陣中, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 茶臼山の陣。丘に並ぶ赤い旗と陣幕、遠くに大坂城, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 初夏の朝もやの大坂城の天守を城下から見上げる遠景, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 土煙の中の本陣。乱れた陣幕と傾く旗竿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 行灯の灯のもとの文机に広げた書状と筆・硯, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], desk: [1.7, 0.55, 0.7]}}   # desk は窓の外の新緑が消えきらなかったので使っていない（12-05）
+  S06: {scene: 土煙を上げて初夏の野を突き進む赤い甲冑の騎馬武者の一団（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S07: {scene: 初夏の野に広がる大軍の旗の列と槍の林（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 山あいの屋敷の縁側。文箱とたたまれた書状（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 小さな神社の境内。木陰の石段と小さな社（夕方、人物なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 炎と煙に包まれる大坂城の天守の遠景（夜）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 駿府の城下と川の流れ、遠くの山並み（初夏）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 家康（想像図）。陣幕の前の床几に座る70代の老将, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S13: {scene: 陣中の軍議。広げた絵図をのぞき込む武将たち（顔は見えない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 戦のあとの野。倒れた旗と折れた槍、立ちのぼる煙（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S16: {scene: 終了画面用。夕暮れの大坂の空と遠くの天守（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.3, 0.615, 0.5]}
+
+credits:
+  paintings/sanada_yukimura_portrait.jpg: 《真田信繁像》江戸時代
+  paintings/sekigahara_tokugawa_ieyasu.jpg: 《徳川家康像》17世紀
+  paintings/sanada_tokugawa_hidetada_portrait.jpg: 《徳川秀忠像》17世紀
+  paintings/yodo_hideyori_portrait.jpg: 《豊臣秀頼像》（養源院蔵）
+  paintings/ieyasu_okubo_hikozaemon_yoshitoshi.jpg: 月岡芳年《皇国二十四功 大久保彦左衛門》1881年
+  paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg: 歌川芳虎《三方ヶ原の戦い》1874年
+  paintings/sanada_osaka_summer_screen_cropped.jpg: 《大坂夏の陣図屏風》黒田家本の部分（17世紀）
+  paintings/sanada_osaka_summer_screen_crop2.jpg: 《大坂夏の陣図屏風》左隻の部分（17世紀）
+  paintings/sanada_osaka_summer_screen_crop3.jpg: 《大坂夏の陣図屏風》左隻の部分（17世紀）
+  paintings/yodo_natsunojin_byobu.jpg: 《大坂夏の陣図屏風》17世紀前半（大阪城天守閣蔵）
+  paintings/ieyasu_osaka_summer_screen_kuroda.jpg: 《大坂夏の陣図屏風》右隻（黒田屏風、大阪城天守閣蔵、17世紀）
+  paintings/nene_osaka_castle_summer_screen_detail.jpg: 《大坂夏の陣図屏風》大坂城の部分（江戸時代）
+  paintings/sanada_osaka_summer_wul_i17_trim.jpg: 《大坂夏之陣》絵図（江戸時代、早稲田大学図書館蔵）
+  paintings/sanada_osaka_summer_keicho20_wul_trim.jpg: 《慶長廿乙卯摂州大坂夏御陳図》（江戸時代、早稲田大学図書館蔵）
+  paintings/sanada_osaka_abe_battle_wul_trim.jpg: 《大坂安部之合戦之図》（江戸時代、早稲田大学図書館蔵）
+  paintings/sanada_osaka_rakujo_wul_trim.jpg: 《大阪落城図》（江戸時代、早稲田大学図書館蔵）
+  paintings/ieyasu_osaka_haichi_map.jpg: 《大坂冬夏の陣配置図》（江戸時代）
+  paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: 歌川広重《東海道五十三次之内 府中 安部川》1833年ごろ
+  paintings/ieyasu_kunozan_kunitsuna_1863.jpg: 歌川国綱《東海道名所之内 久能山》1863年
+
+shots:
+  # 序章（0〜10）
+  - 0 ai:S12 wide
+  - 1 ai:S06 wide
+  - 2 ai:S04 wide
+  - 3 part:paintings/sanada_osaka_summer_screen_cropped.jpg
+  - 4 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 5 ai:S02 wide
+  - 6 frame:paintings/sanada_yukimura_portrait.jpg
+  - 7 ai:S01 wide
+  - 8 ai:S03 wide
+  - 9 ai:S07 wide
+  - 10 ai:S05 wide
+  # 第1章（11〜27）
+  - 11 ai:S15 wide
+  - 12 ai:S15 left
+  - 13 ai:S01 left
+  - 14 ai:S15 right
+  - 15 ai:S05 left
+  - 16 ai:S01 right
+  - 17 ai:S15 wide
+  - 18 ai:S15 left
+  - 19 frame:paintings/sanada_yukimura_portrait.jpg
+  # 20〜26 は慶長19年冬〜20年3月の話。新緑の絵（S01・S03・S08）を避け、絵図・肖像・夜の室内に（12-05 後半担当、季節の食い違い）
+  - 20 part:paintings/ieyasu_osaka_haichi_map.jpg
+  # 22・25・26 は S05 の desk 切り出しでも窓の外の新緑が残った（12-05 確認）ので、季節の出ない絵図と肖像に替えた。
+  # 額（frame）は直前の AI 絵（S15・S05）をぼかした下地に緑が出るので、21・24・25 は part（肖像そのものをぼかした下地）にした
+  - 21 part:paintings/sanada_yukimura_portrait.jpg
+  - 22 part:paintings/ieyasu_osaka_haichi_map.jpg right
+  - 23 part:paintings/sanada_osaka_summer_keicho20_wul_trim.jpg
+  - 24 part:paintings/sanada_yukimura_portrait.jpg
+  - 25 part:paintings/sanada_osaka_summer_wul_i17_trim.jpg   # 肖像は 658x630 で、left の寄りだと顔が上に切れたので絵図に
+  - 27 ai:S03 left
+  # 第2章（28〜40）
+  - 28 ai:S05 left
+  - 29 ai:S07 wide
+  - 30 ai:S15 wide
+  - 31 ai:S13 wide
+  - 32 ai:S13 left
+  - 33 part:paintings/sanada_osaka_summer_wul_i17_trim.jpg
+  - 34 ai:S02 wide
+  - 35 ai:S07 left
+  - 36 ai:S03 right
+  - 37 ai:S02 left
+  - 38 frame:paintings/yodo_hideyori_portrait.jpg
+  - 39 ai:S03 wide
+  - 40 part:paintings/yodo_natsunojin_byobu.jpg
+  # 第3章（41〜58）
+  - 41 ai:S06 wide
+  - 42 ai:S04 wide
+  - 43 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+  - 44 ai:S04 left
+  - 45 ai:S06 left
+  - 46 ai:S15 wide
+  - 47 frame:paintings/ieyasu_okubo_hikozaemon_yoshitoshi.jpg
+  - 48 ai:S04 right
+  - 49 ai:S04 wide
+  - 50 part:paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg
+  - 51 ai:S12 wide
+  - 52 ai:S12 left
+  - 53 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 54 ai:S15 left
+  - 55 part:paintings/sanada_osaka_abe_battle_wul_trim.jpg
+  - 56 ai:S06 right
+  - 57 part:paintings/sanada_osaka_summer_screen_crop2.jpg
+  - 58 ai:S14 wide
+  # 第4章（59〜70）
+  - 59 ai:S05 wide
+  - 60 ai:S07 right
+  - 61 ai:S09 wide
+  - 62 ai:S09 left
+  - 63 ai:S14 left
+  - 64 ai:S15 right
+  - 65 ai:S14 wide
+  - 66 ai:S05 right
+  - 67 ai:S15 wide
+  - 68 ai:S10 wide
+  - 69 ai:S10 left
+  - 70 ai:S01 wide
+  # 第5章 分岐1（71〜84）
+  - 71 part:paintings/sanada_osaka_summer_keicho20_wul_trim.jpg
+  - 72 part:paintings/ieyasu_osaka_haichi_map.jpg
+  - 73 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 74 ai:S13 wide
+  - 75 ai:S04 wide
+  - 76 ai:S12 wide
+  - 77 ai:S04 left
+  - 78 ai:S07 wide
+  - 79 ai:S06 wide
+  - 80 ai:S03 wide
+  - 81 frame:paintings/yodo_hideyori_portrait.jpg
+  - 82 ai:S03 left
+  - 83 ai:S07 left
+  - 84 ai:S03 right
+  # 第6章 分岐2（85〜95）
+  - 85 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 86 ai:S13 wide
+  - 87 ai:S07 right
+  - 88 ai:S03 wide
+  - 89 ai:S13 left
+  - 90 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 91 part:paintings/sanada_osaka_summer_screen_crop3.jpg
+  - 92 ai:S03 left
+  - 93 ai:S10 wide
+  - 94 part:paintings/sanada_osaka_rakujo_wul_trim.jpg
+  - 95 ai:S11 wide
+  # 第7章 分岐3（96〜112）
+  - 96 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 97 ai:S11 left
+  - 98 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg
+  - 99 ai:S13 wide
+  - 100 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+  - 101 part:paintings/ieyasu_kunozan_kunitsuna_1863.jpg
+  - 102 ai:S11 right
+  - 103 ai:S15 wide
+  - 104 ai:S13 right
+  - 105 ai:S12 wide
+  - 106 ai:S11 wide
+  - 107 ai:S12 left
+  - 108 ai:S07 wide
+  - 109 ai:S13 left
+  - 110 ai:S15 left
+  - 111 ai:S07 left
+  - 112 ai:S02 wide
+  # まとめ（113〜120）
+  - 113 ai:S04 wide
+  - 114 ai:S06 wide
+  - 115 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg
+  - 116 ai:S13 wide
+  - 117 ai:S14 wide
+  - 118 ai:S10 wide
+  - 119 ai:S01 wide
+  - 120 ai:S16 wide
+  - end ai:S16 left
+
+figures: []
+
+focus: {}
+
+fx:
+  S04: {smoke: {region: [0, 0.1, 1, 0.6]}}
+  S05: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S06: {smoke: {region: [0, 0.3, 1, 0.8]}}
+  S10: {fire: {region: [0.25, 0.25, 0.8, 0.6]}, smoke: {region: [0.3, 0.1, 0.9, 0.4]}}
+  S14: {smoke: {region: [0.2, 0.1, 0.9, 0.5]}}
+  S15: {lamp: {region: [0.6, 0.1, 0.95, 0.5]}}
+
+paint_fx: {}
+
+parts:
+  - {type: quote, from: 2, to: 2, label: 史料, text: 旗はにげたる, source: 大久保忠教『三河物語』（元和8年・1622年）}
+  - {type: names, from: 6, to: 8, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[真田信繁, のちに幸村と呼ばれる, paintings/sanada_yukimura_portrait.jpg, [0.5, 0.35]],
+             [徳川家康, 大御所, paintings/sekigahara_tokugawa_ieyasu.jpg, [0.5, 0.3]],
+             [徳川秀忠, 将軍, paintings/sanada_tokugawa_hidetada_portrait.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 11, to: 11, label: 要点, text: 幸村の名は確実な史料に見えない, source: 高橋圭一の書評（2015）が紹介する小林計一郎『真田幸村』}
+  - {type: quote, from: 25, to: 25, label: 史料, text: 一日先のことは、分からない, source: 真田信繁書状 3月19日付 小山田茂誠ら宛（真田宝物館蔵）の解題}
+  - {type: quote, from: 29, to: 29, label: 史料, text: 付城を被成、九月迄御置候て, source: 長谷川藤正書状 慶長20年5月6日付（堀智博 2025 の翻刻）}
+  - {type: versus3, from: 35, to: 35, items: [[徳川方, 15万5千], [豊臣方, 5万5千], [差, およそ3倍]], every: 2.0}
+  - {type: quote, from: 50, to: 50, label: 史料, text: 味方が原にて一度御旗のくづれ申, source: 大久保忠教『三河物語』}
+  - {type: quote, from: 85, to: 85, label: 要点, text: 秀頼切腹は家康の命令ではない, source: 丸島和洋「徳川家康と大坂の陣」（三田評論オンライン 2025）}
+  - {type: quote, from: 104, to: 104, label: 要点, text: 徳川家の立場は未だ盤石ではなく, source: 堀智博「大坂落城間際の戦況報告」（2025）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 2, note: 序章 引用札 三河物語}
+  - {line: 7, note: 序章 覚えてほしい名前}
+  - {line: 11, note: 引用札 幸村の名}
+  - {line: 18, note: 図 信繁の生まれた年は説で違う}
+  - {line: 25, note: 引用札 一日先}
+  - {line: 29, note: 引用札 付城}
+  - {line: 35, note: 兵数の箱}
+  - {line: 45, note: 図 本陣で何が起きたか（1行）}
+  - {line: 50, note: 引用札 味方が原}
+  - {line: 54, note: 図 本陣で何が起きたか（3行）}
+  - {line: 63, note: 図 信繁の最期は記録で違う}
+  - {line: 83, note: もしもの表 分岐1}
+  - {line: 94, note: もしもの表 分岐2}
+  - {line: 111, note: もしもの表 分岐3}
+  - {end: true, note: 終了画面の空き}

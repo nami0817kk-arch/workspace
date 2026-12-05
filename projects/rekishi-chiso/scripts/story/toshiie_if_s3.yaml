@@ -1,0 +1,173 @@
+# 物語完結型ショート 利家if s3（2026-12-04）。本編 scripts/toshiie-if-story.yaml（12/9 12:00 公開、video_id Ia15LlfdDo0）の第3章から。12/10 13:30 に予約。
+# 形式は hideyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 前田利家_facts_20261204.yaml）だけ。
+# 絵：本編の AI 絵（out/story/toshiie-if/main/ S01〜S16）の切り出しと、実在の絵。史料に無い様子は足さない（経帷子の場面の「笑って」は本編と同じく使わない）。
+# 切り口：形見分けで、まつ（芳春院）は「利長を子に持つから金は要らない」と言って300枚だけ受け取った（『国祖遺言』）。利家は死の2日前、経帷子を「わしは要らぬ、そなたが後から着て来い」（『利家夜話』）。
+# 数え直し：経帷子の場面は『陳善録』の閏3月朔日条＝死（閏3月3日）の2日前。500枚のうち300枚はカード toshiie10-58 の claim。
+title: まつは形見分けで｜何と言った？
+yt_title: 前田利家の形見分けで、妻のまつは何と言ったのか　『国祖遺言』と『利家夜話』が伝える最期の言葉
+description: '慶長4年3月15日から、前田利家の病は重くなり、形見分けの書置の下書きが作られた、と加賀藩に伝わる『国祖遺言』は書きます。領地と城、大坂の屋敷、金沢の道具まで、残らず長男の利長に渡す中身でした。
+
+
+  妻の芳春院、つまりまつは、利長を子に持っているから金は要らない、と言って300枚だけを受け取った、とあります。『利家夜話』によれば、亡くなる2日前、死に装束の経帷子をめぐって、利家はまつに、わしは要らぬ、そなたが後から着て来い、と言いました。
+
+
+  本編では、もしも前田利家があと10年生きていたら豊臣家はどうなったのかを、3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#前田利家'
+- '#まつ'
+- '#芳春院'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/toshiie-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: toshiie_if_story_s3
+header:
+  tag: まつ（前田利家の妻・芳春院）
+  title: 形見分けで、まつは《何》と言った？
+now:
+- at: 3月15日
+  text: 慶長4年3月15日　大坂
+  point: 0
+- at: 亡くなる2日前
+  text: 慶長4年閏3月1日　大坂
+  point: 0
+- at: 閏3月3日
+  text: 慶長4年閏3月3日　大坂
+  point: 0
+timeline:
+- label: '1599'
+shots:
+  MAT:
+    kind: real
+    image: paintings/toshiie_portrait_matsu_hoshunin_1892.jpg
+    crop: [0.0, -0.12, 1.0, 1.0]
+    focus: [0.5, 0.35]
+    move: in
+    credit: 《芳春院（まつ）像》1892年の模写
+    must: まつの肖像
+    text_box: true
+  OSK:
+    kind: real
+    image: paintings/toshiie_osaka_zu_crop.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《豊臣期大坂図屏風》の部分、1607〜1615年ごろ（エッゲンベルク城蔵）
+    must: 大坂の町
+    text_box: true
+  S05w:
+    kind: ai
+    file: toshiie-if/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 文机の書状と筆
+  S12c:
+    kind: ai
+    file: toshiie-if/main/S12.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 加賀の城下
+  S02c:
+    kind: ai
+    file: toshiie-if/main/S02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 座敷（無人）
+  S05r:
+    kind: ai
+    file: toshiie-if/main/S05.jpg
+    focus: [0.65, 0.5]
+    move: left
+    must: 書状の寄り
+  S01c:
+    kind: ai
+    file: toshiie-if/main/S01.jpg
+    focus: [0.36, 0.5]
+    move: in
+    must: 晩年の利家（想像図）
+  S04c:
+    kind: ai
+    file: toshiie-if/main/S04.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 屋敷の廊下と障子
+  TOS:
+    kind: real
+    image: paintings/toshiie_portrait_toshiie_1.jpg
+    crop: [0.0, -0.25, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《前田利家像》江戸時代
+    must: 利家の肖像
+    text_box: true
+lines:
+  # fact: toshiie10-58
+- 語り: "前田利家の形見分け。｜妻のまつは、金は要らない、と言ったと伝わる。"
+  shots: [TOS, MAT]
+  tone: 強調
+  pause: 0.15
+  # fact: toshiie10-30
+- 語り: "慶長4年3月15日。この日から、利家の病は重くなる。加賀藩に伝わる、『国祖遺言』の記録だ。"
+  shot: OSK
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-30
+- 語り: "形見分けの書置の、下書きが作られる。｜書いたのは、まつに仕える書き手だった。"
+  shots: [S05w, S05r]
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-39
+- 語り: "領地と金沢の城、それに大坂の屋敷や、金沢の道具まで、残らず長男の利長に渡す。"
+  shot: S12c
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-58
+- 語り: "次男の利政には、金1000枚と、能登の1万5千石。"
+  shot: S02c
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-58
+- 語り: "まつは、利長を子に持っているから、金は要らない、と言い、金は300枚だけを受け取った、とある。"
+  shot: MAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-60, toshiie10-83
+- 語り: "亡くなる2日前。『利家夜話』によれば、死に装束の経帷子をめぐって、利家はまつに言う。"
+  shot: S01c
+  tone: 重い
+  pause: 0.12
+  # fact: toshiie10-60
+- 語り: "わしは要らぬ。｜そなたが後から着て来い。"
+  shots: [S04c, S05r]
+  tone: しみじみ
+  pause: 0.15
+  # fact: toshiie10-105, toshiie10-102
+- 語り: "閏3月3日、利家は、大坂で亡くなる。数え62歳だった。"
+  shot: OSK
+  tone: 重い
+  pause: 0.12
+- 語り: "金も、経帷子も、要らないと言った二人。あなたには、どう聞こえますか。"
+  shot: MAT
+  tone: 疑問
+  pause: 0.15
