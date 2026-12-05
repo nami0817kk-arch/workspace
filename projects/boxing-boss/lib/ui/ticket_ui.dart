@@ -5,6 +5,7 @@ import '../game/lang.dart';
 import '../game/scout.dart';
 import '../store/purchase_service.dart';
 import 'controller.dart';
+import 'odds_ui.dart';
 import 'scout_reveal.dart';
 import 'theme.dart';
 
@@ -39,6 +40,7 @@ class MentorBox extends StatelessWidget {
               // 確率は数字で出す（Apple 3.1.1）。怪物級の率は実測（mentorMonsterPct）
               Text(tr('★5 100%（うち怪物級 約$mentorMonsterPct%）・契約金 ${yen(ScoutWork.mentorBonus)}（ゲーム内のお金）', '5★ 100% (about $mentorMonsterPct% are monsters) · Bonus ${yen(ScoutWork.mentorBonus)} (in-game cash)'),
                   style: ts(10, w: FontWeight.w700, c: C.gold)),
+              const OddsButton(),
               if (block != null && t.count > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text(block, style: ts(11, w: FontWeight.w700, c: C.warn))),
               const SizedBox(height: 8),
               Row(children: [
@@ -124,7 +126,8 @@ class _TicketShopState extends State<TicketShop> {
                 Text(tr('スカウトチケット', 'Scout tickets'), style: ts(17, w: FontWeight.w700)),
                 Text(tr('1枚で「名伯楽の紹介」に1回。必ず★5の子が1人来て、必ず入門する。いま${t.count}枚', 'One ticket = one master trainer\'s referral. Always a 5★ kid who always signs. You have ${t.count}'),
                     style: ts(12, c: C.sub, h: 1.45)),
-                const SizedBox(height: 10),
+                const OddsButton(),
+                const SizedBox(height: 4),
                 for (final p in Product.ticketPacks)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
