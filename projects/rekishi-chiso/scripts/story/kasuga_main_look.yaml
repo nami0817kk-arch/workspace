@@ -1,0 +1,256 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：春日局のその後（scripts/kasuga-story.yaml）。chiso/storymain.py が読む。
+# 12-04 作成（12/10 19:00 公開予定、前半担当）。muneshige_sonogo_main_look.yaml の形を写した。絵は後半担当が Gemini で作る（T01〜T25・REND、16:9）。
+#
+# ■ 絵の方針：AI 絵（Gemini）。時代は戦国時代末〜江戸時代初め（1579〜1643）。場面ごとに季節を書いた（月日は旧暦。旧暦1〜3月＝春・4〜6月＝夏・7〜9月＝秋・10〜12月＝冬）。
+#   洋風のランプ・ろうそく立て・ガラス窓は描かない（灯は行灯）。季節違いの雪・桜・紅葉は描かない。家紋・字・署名・旗の紋は描かせない。
+#   春日局（お福）・家光・天皇・後水尾天皇は顔を出さず後ろ姿か遠景（肖像と称する絵は出さない）。処刑・さらし首・刺殺・殉死の場面は描かない。
+#   実在の建物（真如堂・麟祥院・御所・江戸城）は「を思わせる」想像の絵でよい。
+# 図：台本の stats 3つ（処刑の場所・乳母になった筋・位）＋ この look で地図4つ（黒井と美濃・山崎と堅田・駿府・小田原と佐倉）。
+# 部品：要点・史料の札と、47年をつなぐ versus3。
+script: scripts/kasuga-story.yaml
+out: kasuga_story_main
+art_dir: out/story/kasuga/main
+main_art_dir: out/story/kasuga/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 逆臣の娘は誰の前に出た？, now: null, dates: {5: 1579年}}
+  1: {label: 第1章 父はどこで最期を迎えた？, now: 1582年6月, dates: {17: 2026年4月, 18: 1568年, 19: null}}
+  2: {label: 第2章 逆臣の娘は誰に嫁いだ？, now: null, dates: {28: 1597年, 29: null}}
+  3: {label: 第3章 乳母にはどうやって選ばれた？, now: 1604年7月, dates: {38: null, 39: 1686年, 41: null, 47: 1888年, 48: null}}
+  4: {label: 第4章 夫とはいつ別れた？, now: null, dates: {59: 1628年9月, 61: null}}
+  5: {label: 第5章 お福はなぜ駿府へ？, now: 1615年, dates: {66: null}}
+  6: {label: 第6章 お福は何を断った？, now: null, dates: {77: 1629年, 78: null}}
+  7: {label: 第7章 御所で何が起きた？, now: 1629年10月, dates: {88: 1629年11月, 90: null, 93: 1632年, 94: null}}
+  8: {label: 第8章 大奥を作ったのは春日局？, now: null, dates: {97: 1618年, 98: null, 99: 1632年, 100: 1634年1月, 101: null, 104: 1635年, 105: 1637年, 106: 1638年ごろ, 108: 1639年9月, 110: null, 111: 1640年, 113: 2012年10月, 114: 1640年, 115: 1641年, 116: 1643年}}
+  9: {label: 第9章 最期に薬を飲んだのか？, now: 1643年8月, dates: {120: 1643年9月, 121: null, 124: 1643年9月, 128: null}}
+  10: {label: 第10章 子や孫はその後どうなった？, now: null, dates: {137: 1634年, 139: 1658年, 140: null, 141: 1651年, 143: 1684年8月, 145: null}}
+  11: {label: まとめ 逆臣の娘は誰の前に出た？, now: null, dates: {}}
+no_tag_from: 156
+
+references:
+  - "『春日局譜略』（稲葉正則 1686）・『春日局別記』・『大日本史料』・『史料綜覧』（東京大学史料編纂所）・『徳川実紀』・『寛政重修諸家譜』・『武功雑記』・『日本外史』・『野史』・『江戸名所図会』（いずれも国立国会図書館デジタルコレクション）"
+  - "細川潤次郎『春日局補伝』（1913）・池田晃淵『徳川時代史』（1916）・藤井譲治（岩波新書）・福田千鶴（吉川弘文館 2021・ミネルヴァ書房 2017）・呉座勇一の記事・熊本日日新聞（2026）・日本経済新聞（2012）・nippon.com（2021）・サライ.jp"
+  - "岐阜県博物館・文化庁（文化遺産オンライン）・文京区の発表と解説・真如堂と麟祥院の寺伝・辞典（日本大百科全書・世界大百科事典・ブリタニカ国際大百科事典・山川日本史小辞典・日本人名大辞典）"
+
+credits: {}
+ai:
+  T01: {scene: 丹波の山の上の城と、山すその館と村（戦国時代末、天正7年の秋＝旧暦8月。遠景。雪・桜・紅葉の盛りは描かない。旗・紋・字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T02: {scene: 京の町並みと寺の大きな屋根、曇り空（戦国時代末〜江戸初め、夏＝旧暦6月。遠景。人物は小さく後ろ姿。看板・字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T03: {scene: 琵琶湖のほとりの小さな漁村と舟（戦国時代末、夏。遠景。人物は描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T04: {scene: 京の寺の本堂と石畳、葉の茂った桜の木（江戸時代初め、夏。花は咲いていない。人物なし。額の字なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T05: {scene: 絵師の画室。床に広げた紙と筆と絵の具皿、行灯の灯（安土桃山時代、夜。洋風のランプ・ろうそく立ては描かない。紙の絵柄・字はぼかす）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T06: {scene: 古い書状を広げた文机の手元（江戸時代、和室、昼の障子の光。字は描かない。手は着物の袖）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T07: {scene: 美濃の広い平野と川、遠くに山城（戦国時代、初夏、晴れ。遠景。旗・紋なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T08: {scene: 武家屋敷の縁側に座る打掛の若い女性の後ろ姿（安土桃山時代〜江戸初め、秋の庭、紅葉は控えめ。顔は見せない。家紋なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T09: {scene: 江戸城の奥の座敷で、産着の赤ん坊を抱く乳母の後ろ姿（江戸時代初め、慶長9年の秋＝旧暦7月。障子越しの昼の光。顔は見せない）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T10: {scene: 京の町の通りの呉服屋の店先と、行き交う人々の後ろ姿（江戸時代初め、秋。のれん・看板の字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T11: {scene: 和綴じの古い本と巻物が積まれた蔵の文庫、薄暗い光（江戸時代。本の題・字はぼかす。洋風の本棚・ランプは描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T12: {scene: 東海道の松並木を進む駕籠と少人数の供の一行（江戸時代初め、元和元年の秋。遠景。後ろ姿。旗・紋なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T13: {scene: 堀と石垣に囲まれた大きな城（江戸時代初め、秋の晴れ。遠景。天守は白壁。人物なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T14: {scene: 屏風に囲まれた寝所の病床と、そばで手を合わせる女性の後ろ姿（江戸時代初め、行灯の灯、夜。病人の顔は見せない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T15: {scene: 神社の社殿の前で祈る女性の後ろ姿（江戸時代初め、常緑の木々、曇り。社殿の額の字なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T16: {scene: 京の御所の門と白い築地塀（江戸時代初め、寛永6年の冬＝旧暦10月、晴れ。雪なし。遠景。人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T17: {scene: 御所の板の間で、御簾の前に平伏する女性の後ろ姿（江戸時代初め、冬＝旧暦10月。御簾の奥の人物は描かない。顔は見せない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T18: {scene: 江戸城の奥の長い畳の廊下と、打掛の女中たちの後ろ姿（江戸時代初め、行灯の灯。季節の花は描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T19: {scene: 城の広間で、年配の女性の後ろ姿と、向き合って座る3人の裃の武士（江戸時代初め、寛永16年の秋＝旧暦9月。顔は小さく。家紋なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T20: {scene: 湯島の台地の寺の山門と本堂、石段（江戸時代初め、秋の朝。遠景。山門の額の字なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T21: {scene: 屋敷の座敷で手紙を書く、頭巾をかぶった年配の尼姿の女性の手元（江戸時代初め、行灯。字は描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T22: {scene: 広間へ進む、産着の赤ん坊を抱いた年配の女性の後ろ姿と付き添う女房たち（江戸時代初め、寛永18年の秋。顔は見せない）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T23: {scene: 屋敷の寝所の病床と、見舞いに来た立派な装束の武士の後ろ姿（江戸時代初め、寛永20年の秋＝旧暦8月、行灯。病人の顔は見せない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T24: {scene: 寺の墓所の古い石塔、四方に丸い穴の開いた墓石（江戸時代、秋の朝。遠景。字・家紋なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T25: {scene: 海に近い城と城下町（江戸時代初め、小田原を思わせる。秋の晴れ。遠景。桜は描かない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND: {scene: 終了画面。夕暮れの寺の山門と石段（江戸時代、秋。右半分に余白。字なし）, pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:T09 wide
+- 1 ai:T02 wide
+- 2 ai:T16 wide
+- 3 ai:T17 wide
+- 4 ai:T11 wide
+- 5 ai:T08 wide
+- 6 ai:T01 wide
+- 7 ai:T01 left
+- 8 ai:T02 left
+- 9 ai:T02 right
+- 10 ai:T02 wide
+- 11 ai:T03 wide
+- 12 ai:T02 left
+- 13 ai:T02 right
+- 14 ai:T04 wide
+- 15 ai:T06 left
+- 16 ai:T06 right
+- 17 ai:T07 wide
+- 18 ai:T11 left
+- 19 ai:T08 wide
+- 20 ai:T11 right
+- 21 ai:T08 left
+- 22 ai:T08 right
+- 23 ai:T07 left
+- 24 ai:T11 right
+- 25 ai:T08 wide
+- 26 ai:T07 right
+- 27 ai:T11 wide
+- 28 ai:T08 left
+- 29 ai:T08 right
+- 30 ai:T11 left
+- 31 ai:T06 right
+- 32 ai:T09 left
+- 33 ai:T09 right
+- 34 ai:T09 wide
+- 35 ai:T11 right
+- 36 ai:T09 left
+- 37 ai:T18 wide
+- 38 ai:T10 wide
+- 39 ai:T11 wide
+- 40 ai:T06 wide
+- 41 ai:T11 left
+- 42 ai:T10 left
+- 43 ai:T10 right
+- 44 ai:T05 wide
+- 45 ai:T10 wide
+- 46 ai:T11 right
+- 47 ai:T11 wide
+- 48 ai:T10 left
+- 49 ai:T08 wide
+- 50 ai:T08 left
+- 51 ai:T11 left
+- 52 ai:T08 right
+- 53 ai:T11 right
+- 54 ai:T13 wide
+- 55 ai:T08 wide
+- 56 ai:T11 wide
+- 57 ai:T08 left
+- 58 ai:T11 left
+- 59 ai:T13 wide
+- 60 ai:T18 left
+- 61 ai:T12 wide
+- 62 ai:T12 left
+- 63 ai:T12 right
+- 64 ai:T11 right
+- 65 ai:T06 left
+- 66 ai:T13 left
+- 67 ai:T13 right
+- 68 ai:T06 right
+- 69 ai:T11 wide
+- 70 ai:T18 right
+- 71 ai:T14 wide
+- 72 ai:T14 left
+- 73 ai:T15 right
+- 74 ai:T14 right
+- 75 ai:T11 left
+- 76 ai:T20 wide
+- 77 ai:T14 right
+- 78 ai:T15 right
+- 79 ai:T16 left
+- 80 ai:T16 right
+- 81 ai:T17 left
+- 82 ai:T06 wide
+- 83 ai:T11 right
+- 84 ai:T02 wide
+- 85 ai:T17 right
+- 86 ai:T17 wide
+- 87 ai:T16 wide
+- 88 ai:T16 left
+- 89 ai:T17 left
+- 90 ai:T11 wide
+- 91 ai:T11 left
+- 92 ai:T11 right
+- 93 ai:T16 right
+- 94 ai:T18 wide
+- 95 ai:T18 left
+- 96 ai:T11 wide
+- 97 ai:T18 right
+- 98 ai:T19 wide
+- 99 ai:T25 wide
+- 100 ai:T14 left
+- 101 ai:T20 left
+- 102 ai:T20 right
+- 103 ai:T11 left
+- 104 ai:T09 left
+- 105 ai:T18 wide
+- 106 ai:T06 left
+- 107 ai:T06 right
+- 108 ai:T19 left
+- 109 ai:T19 right
+- 110 ai:T18 left
+- 111 ai:T21 left
+- 112 ai:T21 right
+- 113 ai:T06 wide
+- 114 ai:T12 wide
+- 115 ai:T22 wide
+- 116 ai:T23 left
+- 117 ai:T23 right
+- 118 ai:T23 wide
+- 119 ai:T23 left
+- 120 ai:T22 left
+- 121 ai:T23 right
+- 122 ai:T06 left
+- 123 ai:T11 right
+- 124 ai:T24 wide
+- 125 ai:T11 wide
+- 126 ai:T18 right
+- 127 ai:T11 left
+- 128 ai:T15 right
+- 129 ai:T11 right
+- 130 ai:T20 wide
+- 131 ai:T20 left
+- 132 ai:T24 left
+- 133 ai:T24 right
+- 134 ai:T24 wide
+- 135 ai:T20 right
+- 136 ai:T11 wide
+- 137 ai:T25 left
+- 138 ai:T25 right
+- 139 ai:T19 wide
+- 140 ai:T11 left
+- 141 ai:T18 wide
+- 142 ai:T19 left
+- 143 ai:T13 left
+- 144 ai:T11 right
+- 145 ai:T20 wide
+- 146 ai:T20 left
+- 147 ai:T11 wide
+- 148 ai:T16 wide
+- 149 ai:T16 left
+- 150 ai:T08 right
+- 151 ai:T09 right
+- 152 ai:T12 left
+- 153 ai:T17 right
+- 154 ai:T16 right
+- 155 ai:T17 wide
+- 156 ai:T20 right
+- 157 ai:T20 wide
+- end ai:REND wide
+focus: {}
+fx:
+  T05: {lamp: {region: [0.05, 0.05, 0.5, 0.55]}}
+  T14: {lamp: {region: [0.0, 0.0, 0.45, 0.6]}}
+  T21: {lamp: {region: [0.0, 0.0, 0.45, 0.6]}}
+  T23: {lamp: {region: [0.0, 0.0, 0.45, 0.6]}}
+figures:
+- {from: 6, to: 7, spec: {type: map, title: 丹波の黒井と美濃, bounds: [134.6, 137.2, 34.6, 35.9], places: [[黒井, 135.09, 35.18], [美濃, 136.62, 35.47]], reveal: true}}
+- {from: 11, to: 11, spec: {type: map, title: 山崎から堅田へ, bounds: [134.9, 136.5, 34.3, 35.5], places: [[山崎, 135.68, 34.89], [堅田, 135.92, 35.12]], reveal: true}}
+- {from: 63, to: 63, spec: {type: map, title: 駿府の家康のもとへ, bounds: [136.0, 140.5, 34.3, 36.2], places: [[駿府, 138.38, 34.98]], reveal: true}}
+- {from: 137, to: 141, spec: {type: map, title: 孫たちの城, bounds: [138.6, 140.8, 34.9, 36.1], places: [[小田原, 139.15, 35.25], [佐倉, 140.22, 35.72]], reveal: true}}
+figure_extend: []
+parts:
+- {type: quote, from: 40, to: 40, label: 史料, text: 民部卿局の奏によって／乳母として育てた, source: 『春日局譜略』（稲葉正則、1686）を今の言葉に}
+- {type: quote, from: 54, to: 54, label: 史料, text: これは我らに得させよ／其方には別に妻をとらすべし, source: 由緒書・軍記（池田晃淵『徳川時代史』1916 所引）}
+- {type: quote, from: 56, to: 56, label: 要点, text: どちらが本当か／疑いを残すほかない, source: 細川潤次郎『春日局補伝』（1913）}
+- {type: quote, from: 73, to: 73, label: 史料, text: 自分の命に代えて／主君を無事に, source: 松浦鎮信『武功雑記』を今の言葉に}
+- {type: quote, from: 81, to: 81, label: 史料, text: 特に召して天盃を賜い／名を「春日」と賜う, source: 『史料綜覧』寛永6年10月10日条}
+- {type: quote, from: 85, to: 85, label: 要点, text: 位も官もない者が天皇の前に／出るのは受け入れがたかった, source: 藤井譲治（岩波新書）}
+- {type: quote, from: 107, to: 107, label: 史料, text: 春日局に様子を伝えたところ／あなたに自害せよとの答え, source: 細川忠利の書状（熊本日日新聞 2026 の読み）}
+- {type: quote, from: 108, to: 108, label: 要点, text: これからは奥のことまで／老中が万事取り計らう, source: 『徳川実紀』寛永16年9月1日条}
+- {type: quote, from: 127, to: 127, label: 史料, text: 世に伝ふること多けれども／まことしからぬこと多く, source: 『徳川実紀』寛永20年9月条}
+- {type: versus3, from: 154, to: 154, items: [[父の処刑, 1582年], [乳母に, 1604年], [御所で「春日」の名, 1629年]], every: 1.2}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 7, note: 黒井と美濃の地図}
+- {line: 13, note: 処刑の場所の食い違い}
+- {line: 47, note: 乳母になった筋の食い違い}
+- {line: 92, note: 位の食い違い}
+- {line: 139, note: 孫たちの城の地図}
+- {line: 154, note: 47年}
+- {end: true, note: 終了画面}

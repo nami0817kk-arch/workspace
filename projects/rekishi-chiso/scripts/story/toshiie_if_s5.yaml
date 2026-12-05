@@ -1,0 +1,190 @@
+# 物語完結型ショート 利家if s5（2026-12-04）。本編 scripts/toshiie-if-story.yaml（12/9 12:00 公開、video_id Ia15LlfdDo0）の序章・第6章（分岐3）・第7章から。12/10 18:30 に予約。
+# 形式は hideyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 前田利家_facts_20261204.yaml）だけ。
+# 絵：本編の AI 絵（out/story/toshiie-if/main/ S01〜S16）の切り出しと、実在の絵。合戦・自害の場面そのものは描かない。
+# 切り口：もしも利家があと10年（慶長14年まで）生きても、家康のほうが7年長く生きる。もしもの部分は「もしも」と言ってから、推論と明かす。
+# 数え直し（自分で計算）：利家 天文7年（1538）生まれ→慶長14年（1609）で数え72。家康 天文11年（1542）生まれ→元和2年（1616）没で数え75。1609→1616＝7年。
+#   秀頼 文禄2年（1593）生まれ→1609年で数え17。大坂冬の陣 慶長19年（1614）＝1609年の5年後。秀頼の死 慶長20年（1615）＝利家の死（1599）の16年後。
+#   秀吉の死（慶長3年8月18日）→利家の死（慶長4年閏3月3日）＝閏月を入れて7か月と15日＝約7か月半（本編の計算と合う）。
+title: あと10年生きても｜間に合った？
+yt_title: もしも前田利家があと10年生きていたら、豊臣家は守れたのか　それでも家康のほうが7年長く生きる計算
+description: '前田利家は慶長4年閏3月3日、秀吉の死から7か月半ほどあとに、大坂で亡くなりました。秀吉の遺児・秀頼の守り役でした。
+
+
+  もしも利家の病が治り、慶長14年まで生きていたら、利家は数え72歳。それでも家康は元和2年まで生き、そこから7年長く生きる計算です。豊臣家の最後の戦い、大坂の陣は、慶長14年からさらに5年先でした。利家の死で政局が張りつめ関ヶ原へ進んだ、と書いた研究者はいますが、利家が生きていれば関ヶ原は起きなかった、と言い切る研究者の文は、今回の調べでは見つかりませんでした。もしもの部分は推論です。
+
+
+  本編では、3つの分かれ道から、豊臣家と前田家のその後を考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#前田利家'
+- '#豊臣秀頼'
+- '#徳川家康'
+- '#もしも'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。もしもの部分は推論です。
+art_dir: out/story/toshiie-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed:
+  しみじみ: 1.45
+  重い: 1.47
+  強調: 1.43
+  疑問: 1.28
+voice:
+  speed: 1.38
+  intonation: 1.1
+  tone_strength: 0.75
+  max_intonation: 1.3
+  max_speed: 1.5
+out: toshiie_if_story_s5
+header:
+  tag: 前田利家（秀頼の守り役）
+  title: もしも利家が、あと《10年》生きたら？
+now:
+- at: 慶長4年
+  text: 慶長4年　大坂
+  point: 0
+- at: 慶長14年まで
+  text: もしも　慶長14年
+  point: 1
+- at: 元和2年
+  text: 元和2年　家康の死
+  point: 3
+- at: 慶長20年
+  text: 慶長20年　大坂城
+  point: 2
+timeline:
+- label: '1599'
+- label: '1609'
+- label: '1615'
+- label: '1616'
+shots:
+  TOS:
+    kind: real
+    image: paintings/toshiie_portrait_toshiie_1.jpg
+    crop: [0.0, -0.25, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《前田利家像》江戸時代
+    must: 利家の肖像
+    text_box: true
+  IEY:
+    kind: real
+    image: paintings/ieyasu_portrait_toshodaigongen.jpg
+    crop: [0.12, 0.28, 0.88, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+    must: 家康の肖像
+    text_box: true
+  HYR:
+    kind: real
+    image: paintings/yodo_hideyori_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.35]
+    move: in
+    credit: 《豊臣秀頼像》（養源院蔵）
+    must: 秀頼の肖像
+    text_box: true
+  S01c:
+    kind: ai
+    file: toshiie-if/main/S01.jpg
+    focus: [0.36, 0.5]
+    move: in
+    must: 晩年の利家（想像図）
+  OSK:
+    kind: real
+    image: paintings/toshiie_osaka_zu_crop.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《豊臣期大坂図屏風》の部分、1607〜1615年ごろ（エッゲンベルク城蔵）
+    must: 大坂の町と城
+    text_box: true
+  SKG:
+    kind: real
+    image: paintings/ieyasu_sekigahara_zubyobu.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: right
+    credit: 《関ヶ原合戦図屏風》江戸時代
+    must: 関ヶ原の屏風
+    text_box: true
+  S05w:
+    kind: ai
+    file: toshiie-if/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 文机の書状
+  KRD:
+    kind: real
+    image: paintings/ieyasu_osaka_summer_screen_kuroda.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: right
+    credit: 《大坂夏の陣図屏風》右隻（黒田屏風、大阪城天守閣蔵、17世紀）
+    must: 大坂夏の陣の屏風
+    text_box: true
+  S02c:
+    kind: ai
+    file: toshiie-if/main/S02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 大坂城の座敷（無人）
+lines:
+  # fact: toshiie10-101, toshiie10-105
+- 語り: "もしも前田利家が、あと10年生きていたら。｜それでも、家康のほうが7年長く生きる計算だ。"
+  shots: [TOS, IEY]
+  tone: 強調
+  pause: 0.15
+  # fact: toshiie10-105, toshiie10-102
+- 語り: "利家は慶長4年、大坂で亡くなった。秀吉の死から、わずか7か月半あとだった。"
+  shot: OSK
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-100, toshiie10-105
+- 語り: "利家は、秀吉の遺児、秀頼の守り役だった。"
+  shot: HYR
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-102
+- 語り: "もしも病が治り、慶長14年まで生きたら。利家は、数え72歳になる。"
+  shot: S01c
+  tone: 疑問
+  pause: 0.12
+  # fact: toshiie10-95
+- 語り: "その年、秀頼は数え17歳。大坂の陣という、豊臣家の最後の戦いは、さらに5年先だ。"
+  shot: S02c
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-101
+- 語り: "家康が亡くなるのは、元和2年。慶長14年から、7年後だった。"
+  shot: IEY
+  tone: 重い
+  pause: 0.12
+  # fact: toshiie10-104
+- 語り: "研究者の岩沢愿彦さんは、利家の死で政局が急に張りつめ、関ヶ原へ進んだ、と書く。"
+  shot: SKG
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-104
+- 語り: "ただ、利家がいれば関ヶ原は起きなかった、と言い切る研究者の文は、今回の調べでは見つからなかった。"
+  shot: S05w
+  tone: しみじみ
+  pause: 0.12
+  # fact: toshiie10-100
+- 語り: "利家の死から16年後の、慶長20年。秀頼は、大坂城で母とともに自害する。"
+  shot: KRD
+  tone: 重い
+  pause: 0.12
+- 語り: "利家がいたら、豊臣家は、どこまで持ちこたえたと思いますか。"
+  shot: TOS
+  tone: 疑問
+  pause: 0.15
