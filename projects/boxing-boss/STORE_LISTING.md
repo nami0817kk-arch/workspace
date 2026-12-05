@@ -8,7 +8,7 @@
   見出しは【】、箇条書きは「・」。markdown の `*` を貼らない。
 - **団体・選手・ジムの名前は架空**（世界の4団体 UBC・GBA・IPBF・WBL も架空）。実在の団体（WBC など）・選手・ジムの名前を、掲載文・画像・キーワードに入れない（審査 5.2）。
 - 同じ名義のサッカー・野球・バスケのアプリと名前と説明が似ないようにする（審査 4.3）。「育成シミュレーション」「選手物語」「一代記」「クラブ経営」は見出しに使わない。
-- 課金は「広告を消す」370円（買い切り）と「スカウトチケット」300円・800円・2,400円（消耗型）。チケットは運で中身が変わる品ではない（必ず最高の素質の子が1人来て、必ず入門する）。
+- 課金は「広告を消す」370円（買い切り）と「スカウトチケット」300円・800円・2,400円（消耗型）。チケットは必ず最高の素質の子が1人来て必ず入門するが、階級・型・性格などは抽選。**確率を買う前に見せる**（Apple 3.1.1。lib/ui/odds_ui.dart）。「運ではない」とは書かない。
 - 画面は日本語と英語（端末の言語で決まり、設定で切り替えられる）。
 
 ## 名前・サブタイトル・キーワード
@@ -25,7 +25,7 @@
 ## カテゴリ・年齢
 
 ゲーム ＞ スポーツ（主）、ゲーム ＞ シミュレーション（副）。
-年齢区分の質問票：リアルな暴力は「まれ／軽度」（試合は文字の実況と様子の図。「まぶたから出血」など傷は文字で伝えるが、血や傷の絵は無い）。**疑似ギャンブルは「なし」**（賭ける手は無い。チケットも運で中身が変わらない）。広告は「はい」。出てきた区分をそのまま使う。
+年齢区分の質問票：リアルな暴力は「まれ／軽度」（試合は文字の実況と様子の図。「まぶたから出血」など傷は文字で伝えるが、血や傷の絵は無い）。**疑似ギャンブルは「なし」**（賭ける手は無い）。**ルートボックスは「はい」**（2026-12-05 ユーザー決定）。広告は「はい」。出てきた区分をそのまま使う。
 
 ## プロモーションテキスト（170字まで・審査なしで差し替えられる）
 
@@ -61,7 +61,7 @@ Run a tiny gym in old Tokyo and work the corner yourself. Find raw kids, plan th
 ・日本語と英語に対応
 ・オフラインで遊べます（広告と購入には通信が必要）
 ・広告つき。「広告を消す」（買い切り）で全画面広告が出なくなります。ゲームが有利になるものではありません
-・「スカウトチケット」（1枚・3枚・10枚）は、名伯楽の紹介で最高の素質の子が必ず1人入門します。運で中身が変わる品ではありません。消耗型のため、アプリを削除すると残りの枚数は戻りません
+・「スカウトチケット」（1枚・3枚・10枚）は、名伯楽の紹介で最高の素質の子が必ず1人入門します。階級・型・性格などは抽選で、確率は購入前にアプリの中で見られます。消耗型のため、アプリを削除すると残りの枚数は戻りません
 
 ## Description (English)
 
@@ -90,7 +90,7 @@ Balance membership fees, sponsors and purses. Hire coaches, add equipment, move 
 - Japanese and English
 - Plays offline (ads and purchases need a connection)
 - Ad-supported. "Remove Ads" (one-time) stops full-screen ads. It gives no gameplay advantage
-- "Scout Tickets" (1, 3 or 10) each bring one top-talent kid through a master trainer's referral, and he always signs. Not a random item. They are consumable, so any tickets left are lost if you delete the app
+- "Scout Tickets" (1, 3 or 10) each bring one top-talent kid through a master trainer's referral, and he always signs. His weight class, style and personality are random, with the odds shown before purchase. They are consumable, so any tickets left are lost if you delete the app
 
 ## 審査メモ（App Review Information、英文で入れる）
 
@@ -101,8 +101,8 @@ Fights are shown as text commentary with simple status graphics. Cuts are mentio
 Ads: Google AdMob full-screen interstitials only (content limited to all ages, no tracking permission requested). One may appear when tapping "Next week" on the Home tab, at most once every 13 in-game weeks, never in the first in-game year and never right after one of your fights. No rewarded videos, no banners.
 In-app purchases:
 1. "Remove Ads" (non-consumable, boxing_boss_remove_ads): Gym tab > gear icon (top right) > "Remove ads". It only removes the full-screen ads. "Restore purchases" is in the same sheet.
-2. "Scout Tickets" (consumable, boxing_boss_scout_ticket_1 / _3 / _10): Scout tab > "A Master Trainer's Referral" box > "Buy tickets". One ticket = one "master trainer's referral": exactly one kid with top talent (5 stars) always joins. It is not a random item; the content is fixed and shown before purchase. Tickets cannot be earned in game or by ads.
-No gambling, betting, cash prizes or random paid items.
+2. "Scout Tickets" (consumable, boxing_boss_scout_ticket_1 / _3 / _10): Scout tab > "A Master Trainer's Referral" box > "Buy tickets". One ticket = one "master trainer's referral": exactly one kid with top talent (5 stars) always joins. The talent (5 stars) is fixed; weight class, style, personality, growth type, stance and age are random. All odds are shown before purchase: tap "See the odds" in the same box or in the purchase sheet. Tickets cannot be earned in game or by ads.
+No gambling, betting or cash prizes.
 Before release, AdMob may not deliver production ads, so you may not see an ad during review. Purchases can be tested in the Sandbox.
 ```
 

@@ -9,6 +9,7 @@ import 'package:boxing_boss/game/lang.dart';
 import 'package:boxing_boss/store/purchase_service.dart';
 import 'package:boxing_boss/store/tickets.dart';
 import 'package:boxing_boss/ui/controller.dart';
+import 'package:boxing_boss/ui/odds_ui.dart';
 import 'package:boxing_boss/ui/theme.dart';
 import 'package:boxing_boss/ui/ticket_ui.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +84,20 @@ void main() {
         final png = await img.toByteData(format: ui.ImageByteFormat.png);
         Directory(out).createSync(recursive: true);
         File('$out/ticket_review_${ja ? 'ja' : 'en'}.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+    for (final ja in [true, false]) {
+      Lang.ja = ja;
+      final key = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: MaterialApp(debugShowCheckedModeBanner: false, theme: buildTheme(), home: const Scaffold(body: Align(alignment: Alignment.bottomCenter, child: MentorOddsSheet()))),
+      ));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 3);
+        final png = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$out/odds_${ja ? 'ja' : 'en'}.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
     }
     tester.view.reset();
