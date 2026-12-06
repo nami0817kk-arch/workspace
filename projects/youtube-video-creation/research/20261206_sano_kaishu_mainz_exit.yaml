@@ -1,0 +1,130 @@
+# 取材メモ（2026年12月6日）佐野海舟、練習を抑えた週にライプツィヒ戦へ先発し後半ATまで。マインツが今季初の連勝（ニュースのショート。見せ方 X＝強い一言から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS の見出しだけ）。
+# 【移籍の話は使わない（判断）】
+#   入口の Football Tribe 362262（12/5）は「海外メディア『Mazultala』が5日に伝えた」として、ハイデル氏（記事は「スポーツディレクター」。実際の肩書はマインツのスポーツ担当役員）の
+#   「近い将来、彼がビッグクラブへ移籍することは間違いありません」「日本人の代理人から…先に連絡してくるケースが大幅に増えています」などを載せている。
+#   ・元のドイツ語の報道（Bild・kicker・Allgemeine Zeitung・SWR・FAZ・sportschau 等）を Google ニュースの RSS（de/DE）で「Heidel Sano」「Heidel japanische Berater」「Heidel Kawasaki letzten Japaner」等で引いたが、12月の発言は見つからなかった。
+#     見つかったハイデル氏の Sano 発言は 5月（「値札は付けない」）・7〜8月（「99%残る」「売る必要はない」）のもので、題材の「移籍は間違いない」とは中身が違う。
+#   ・「加入2週間で2年いたように溶け込んだ」は 2025年1月の記事（Allgemeine Zeitung「Vom Zufalls- zum Volltreffer」・Goal 日本語版「佐野海舟の獲得は“偶然”？」）と同じ筋で、古い発言の再掲の疑いがある。
+#   ・「Mazultala」という媒体はどの検索でも見つからない。記事の写真はアフロ。
+#   → 発言が「いつ・どこで」言われたか確かめられないので、移籍・後釜・代理人の話は台本に一切入れない。題材は試合の話だけにした。
+# 試合（ESPN 401884717）: 12/5 ライプツィヒ 1-3 マインツ（ブンデス第12節）。2分 ティーツ（ポッシュのクロス）、10分 ライツ（マクシモヴィッチのクロスをかかとで）、82分 イ・ジェソン、85分 フィンクグレーフェのオウンゴール。
+#   佐野は先発、90+2分にマローニと交代。川﨑颯太はベンチ外（サッカーキング）。
+#   【食い違い】イ・ジェソンの得点: ESPN 82分、dpa（Wochenblatt Reporter）83分 → ESPN の82分を採る。ティーツの先制: ESPN 2分、dpa「127秒」、クラブのライブ記事「3分」→ 2分。
+#   【日付】サッカーキングは「5日」。ESPN 14:30 UTC＝現地 12/5。
+# 試合前（12/3 の会見。マインツ公式 vorbericht-leipzig-hinrunde-2627）: フィッシャー監督「Wir haben das eine oder andere Fragezeichen. Phillipp Mwene und Kaishu Sano konnten nur reduziert trainieren.」
+#   dpa（n-tv 12/3・Wochenblatt Reporter 12/3）も「佐野とムウェネの出場には疑問符」。ライプツィヒはこの試合までホーム5戦5勝・23得点2失点（dpa）。
+#   理由（けが・体調）は公式も dpa も書いていない → 台本では「練習を抑えていた」とだけ言い、けがとは言わない。
+# 試合後（マインツ公式 stimmen-aus-leipzig）: マルテル「Das Zusammenspiel und die Abstimmung mit Kaishu im Zentrum funktionieren richtig gut」。
+#   ブンゲルト（スポーツディレクター）「Gerade nach den letzten Wochen können wir heute genießen」。
+# 佐野の場面: サッカーキング「26分、ボックス中央で収めた佐野が…ボックス右のマルテルにラストパス→相手DFのゴールカバーに阻まれた」。
+#   マインツ公式のライブ記事も「アミリが浮き球で佐野へ、佐野がマルテルへ、ライツがライン手前でクリア」（分は書いていない）→ 台本は「前半」とだけ言う（分はサッカーキングの26分で、ESPN の記録に無いので言わない）。
+# 連勝: サッカーキング「今季初のリーグ連勝」（前節 11/28 ウニオン 2-1）。次節 12/13 フライブルク（ホーム、ESPN）。
+# 12/1 の回（20261201_sano_kaishu_mainz_comeback）はウニオン戦の逆転。その回の締めの問いが「ライプツィヒ戦で勝ち点を取れるか」で、今回はその答え。ウニオン戦の中身は繰り返さない。
+# 反応: 0件（日本語のまとめ・X は当たっていない／移籍の記事への反応は話が違うので使わない）。
+# 写真: 01 n-tv（dpa 配信、フィッシャー監督の資料写真）／02 Wochenblatt Reporter（dpa、イ・ジェソンの得点を喜ぶマインツの選手）／03 マインツ公式の試合の写真（同じ場面）／04 マインツ公式の写真（佐野、11/28 ウニオン戦。12/1 の回の 07 を写した）。
+#   サッカーキングの写真（get…＝Getty）は外した。この試合で佐野が写った代理店以外の写真は見つからなかったので、佐野の顔は 04 の1枚だけ（12/1 の回と同じ写真）。
+# 本人の言葉: 無し（試合後の佐野のコメントは見つからなかった）。X。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [佐野海舟, マインツ, ライプツィヒ, マルテル, フィッシャー監督, ティーツ, イ・ジェソン]
+
+short_style: X
+short_hook_word: 練習制限からの先発
+short_photos:
+  - assets/images/20261206_sano_kaishu_mainz_exit/04_v.jpg
+  - assets/images/20261206_sano_kaishu_mainz_exit/01_v.jpg
+  - assets/images/20261206_sano_kaishu_mainz_exit/03_v.jpg
+short_question: 佐野海舟のマインツは、この勢いで順位を上げられると思いますか。
+short_telops: []
+
+theme:
+  id: sano_kaishu_mainz_exit
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: 佐野海舟、出場に疑問符が付いた週。ライプツィヒ戦で任された仕事
+  hook: ""
+  question: 練習を抑えていた佐野海舟は、ライプツィヒ戦で何をしたのか
+  takeaway: 試合前の会見で監督が「練習は抑えた」と話した佐野が先発し、後半ATまでプレー。ホーム5戦5勝のライプツィヒに3-1で勝ち、マインツは今季はじめて連勝した
+
+thumbnail:
+  layout: face
+  line1: 佐野海舟 後半ATまで
+  line2: ライプツィヒのホーム全勝を止めた
+  tags: [佐野海舟, マインツ]
+  photo: assets/images/20261206_sano_kaishu_mainz_exit/04_w.jpg
+  short_photo: assets/images/20261206_sano_kaishu_mainz_exit/04_v.jpg
+
+answer: 先発して後半ATまで中盤に立ち、前半には決定機も作った。チームは3-1で勝った
+watch: 12月13日のフライブルク戦（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: 出場が危ぶまれた佐野海舟は、ライプツィヒ戦でどうだったのか
+    tier: 報道
+    telop: ライプツィヒ 1-3 マインツ。佐野は先発し後半ATまで
+    say:
+      - text: 佐野海舟のマインツが、ホームで負けなしのライプツィヒに勝利。実は2日前、監督はこう話していました。
+      - voice: フィッシャー監督
+        text: いくつか疑問符がある。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/01_w.jpg
+      - voice: フィッシャー監督
+        text: ムウェネと佐野は、練習を抑えてしかできなかった。
+        cont: true
+      - text: それでも佐野は先発。任されたのは中盤の真ん中で、チームメイトのマルテルと並びました。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/04_w.jpg
+      - text: 2分、ティーツのゴールで先制。10分に追いつかれます。
+        card: {type: table, title: ライプツィヒ 1-3 マインツ, columns: [分, できごと], rows: [[2分, ティーツが先制], [10分, ライツが同点], [82分, イ・ジェソンが勝ち越し], [85分, オウンゴールで3点目]], highlight_row: 0}
+      - text: 82分、途中から入ったイ・ジェソンが勝ち越し。85分にはオウンゴールで3点目。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/03_w.jpg
+        card: {type: table, title: ライプツィヒ 1-3 マインツ, columns: [分, できごと], rows: [[2分, ティーツが先制], [10分, ライツが同点], [82分, イ・ジェソンが勝ち越し], [85分, オウンゴールで3点目]], highlight_row: 2}
+      - text: 佐野は試合終了間際のアディショナルタイムまでプレーして、ベンチに下がりました。
+        emph: true
+        card: none
+      - text: 試合のあと、中盤で組んだマルテルはこう話しました。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/04_w.jpg
+      - voice: マルテル
+        text: カイシュウとの中盤での連係は、本当にうまくいっている。
+    official: false
+    quotes_from: [マインツ公式]
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401884717
+      - https://www.mainz05.de/news/vorbericht-leipzig-hinrunde-2627-fischer-das-gilt-es-weiterzufuehren
+      - https://www.mainz05.de/news/stimmen-aus-leipzig-koennen-heute-geniessen
+      - https://www.mainz05.de/news/joker-stechen-spaet-fsv-siegt-in-leipzig
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235076.html
+      - https://www.n-tv.de/regionales/rheinland-pfalz-und-saarland/Mainz-05-will-Trend-in-Leipzig-fortsetzen-Sano-fraglich-id31607409.html
+  - id: home
+    heading: 佐野海舟たちは、強い相手にどう挑んだのか
+    tier: 報道
+    telop: ホーム5戦5勝・23得点2失点のライプツィヒに初黒星
+    say:
+      - text: 前半には、佐野のパスからマルテルがゴール前で打ち、相手がライン手前でかき出しました。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/04_w.jpg
+      - text: ライプツィヒはこの試合まで、今季のホームで5戦5勝。23点を取り、失点はわずか2でした。
+        card: {type: stats, title: ライプツィヒ 今季のホーム（この試合の前）, items: [["5", 戦5勝, 負けなし], ["23", 得点, ""], ["2", 失点, ""]], focus: 0}
+      - text: その相手に、今季はじめてホームで土を付けました。
+    official: false
+    sources:
+      - https://www.wochenblatt-reporter.de/rheinhessen/c-sport/auswaertssieg-fuer-mainz-31-bei-rb-leipzig_a963313
+      - https://www.n-tv.de/regionales/rheinland-pfalz-und-saarland/Mainz-05-will-Trend-in-Leipzig-fortsetzen-Sano-fraglich-id31607409.html
+      - https://www.espn.com/soccer/match/_/gameId/401884717
+  - id: view
+    viewpoint: true
+    heading: マインツの連勝は、佐野にとって何を意味するのか
+    tier: 報道
+    telop: 4連敗のあと、今季はじめての連勝
+    say:
+      - text: 見立てです。マインツは4連敗のあと、ウニオン、ライプツィヒと2つ続けて勝ちました。今季はじめての連勝です。
+        image: assets/images/20261206_sano_kaishu_mainz_exit/02_w.jpg
+      - text: 練習を抑えた週でも、佐野は最後まで中盤を任されました。
+        emph: true
+      - text: 次は12月13日、ホームでフライブルクと戦います。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/ger/20261206/2235076.html
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/teams/2950/schedule?fixture=true

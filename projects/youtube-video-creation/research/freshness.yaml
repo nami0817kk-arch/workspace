@@ -4,18 +4,6 @@ observed:
   max: 4698606
   at: 2026-08-30T15:41
 - site: skysports.com
-  max: 13608255
-  at: 2026-11-05T17:13
-  exact: true
-- site: espn.com
-  max: 50361539
-  at: 2026-11-05T17:32
-  exact: true
-- site: kicker.de
-  max: 1268939
-  at: 2026-11-06T00:33
-  exact: true
-- site: skysports.com
   max: 13608662
   at: 2026-11-06T08:05
   exact: true
@@ -319,12 +307,12 @@ observed:
   max: 13279317
   at: 2026-11-22T06:31
   exact: true
-- site: espn.com
-  max: 50550461
-  at: 2026-11-22T06:56
-  exact: true
 - site: kicker.de
   max: 5223921
+  at: 2026-11-22T06:56
+  exact: true
+- site: espn.com
+  max: 50550461
   at: 2026-11-22T06:56
   exact: true
 - site: skysports.com
@@ -339,12 +327,12 @@ observed:
   max: 13615413
   at: 2026-11-23T05:25
   exact: true
-- site: espn.com
-  max: 50563684
-  at: 2026-11-23T06:57
-  exact: true
 - site: kicker.de
   max: 1274103
+  at: 2026-11-23T06:57
+  exact: true
+- site: espn.com
+  max: 50563684
   at: 2026-11-23T06:57
   exact: true
 - site: espn.com
@@ -572,6 +560,14 @@ observed:
   at: 2026-12-05T08:27
   exact: true
 - site: espn.com
+  max: 50676731
+  at: 2026-12-05T10:08
+  exact: true
+- site: espn.com
   max: 50663565
   at: 2026-12-05T11:05
+  exact: true
+- site: kicker.de
+  max: 1278279
+  at: 2026-12-06T06:54
   exact: true
