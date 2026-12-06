@@ -1,0 +1,160 @@
+# 物語完結型ショート 信繁if s4（2026-12-05）。本編 scripts/nobushige-if-story.yaml（12/10 12:00 公開、video_id pJ2YKf6zvE8）の第4章から。12/11 16:30 に予約。
+# 形式は toshiie_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 真田信繁if_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/nobushige-if/main/）の切り出しと、実在の絵。討死の場面そのものは描かない。S09（神社の境内）は「安居神社」の絵ではなく、通説の場面の想像として使う。
+# 切り口：信繁の最期は記録で3つに割れる（通説＝安居神社で休んでいた／松平文庫＝西尾が勝負を挑み、生玉と勝鬘のあいだ／真田家の側の記録＝馬上の勝負で落馬）。記録の食い違い②。
+# 数え直し：3750÷14629＝0.256→「4分の1あまり」（大阪市は約26%）。首取状は5月8日〜閏6月15日（ここでは言わない）。
+# 『真武内伝』の名は、どう渡しても切れる（本編の読み合わせ）ので「真田家の側の記録」と言う。
+title: 信繁は｜どこで討たれた？
+yt_title: 真田幸村はどこで討たれたのか　「安居神社で休んでいた」と越前の記録・真田家の記録で割れる最期
+description: '慶長20年5月7日、真田信繁は、越前の松平家の家臣、西尾仁左衛門に討たれました。
+
+
+  よく知られた話では、信繁は安居神社で休んでいたところを見つかります。けれど越前の松平家に伝わる松平文庫の記録では、西尾が勝負を挑んで討ち取り、場所は生玉と勝鬘のあいだとされます。真田家の側の記録では、馬の上で勝負をし、落馬したところを討たれた、とされます。夏の陣で徳川方が取った豊臣方の首1万4629のうち、3750を越前の兵が取りました。
+
+
+  本編では、もしも真田幸村が家康を討っていたら、徳川の天下はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#真田信繁'
+- '#大坂の陣'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像と絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/nobushige-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobushige_if_story_s4
+header:
+  tag: 真田信繁（のちに幸村と呼ばれる）
+  title: 信繁は、どこで《討たれた》？
+now:
+- {at: 5月7日, text: 慶長20年5月7日　天王寺, point: 0}
+- {at: 大阪城天守閣, text: いま　大阪城天守閣, point: 1}
+timeline:
+- {label: '1615'}
+- {label: いま}
+shots:
+  YUK:
+    kind: real
+    image: paintings/sanada_yukimura_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《真田信繁像》江戸時代
+    must: 信繁の肖像
+    text_box: true
+  ABE:
+    kind: real
+    image: paintings/sanada_osaka_abe_battle_wul_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: up
+    credit: 《大坂安部之合戦之図》（江戸時代、早稲田大学図書館蔵）
+    must: 天王寺・安部の合戦の絵図
+    text_box: true
+  WUL:
+    kind: real
+    image: paintings/sanada_osaka_summer_wul_i17_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《大坂夏之陣》絵図（江戸時代、早稲田大学図書館蔵）
+    must: 大坂の陣の絵図
+    text_box: true
+  S09c:
+    kind: ai
+    file: nobushige-if/main/S09.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 小さな神社の境内、木陰の石段（人物なし）
+  KEI:
+    kind: real
+    image: paintings/sanada_osaka_summer_keicho20_wul_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: down
+    credit: 《慶長廿乙卯摂州大坂夏御陳図》（江戸時代、早稲田大学図書館蔵）
+    must: 慶長20年の大坂の絵図
+    text_box: true
+  S06c:
+    kind: ai
+    file: nobushige-if/main/S06.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 赤い甲冑の騎馬武者の一団（遠景、顔は見えない）
+  S14c:
+    kind: ai
+    file: nobushige-if/main/S14.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 戦のあとの野（倒れた旗・煙、人物なし）
+  S15c:
+    kind: ai
+    file: nobushige-if/main/S15.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 文机の古い和本（記録）
+  YUKr:
+    kind: real
+    image: paintings/sanada_yukimura_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.55, 0.5]
+    move: out
+    credit: 《真田信繁像》江戸時代
+    must: 信繁の肖像（引き）
+    text_box: true
+lines:
+  # fact: nobushige-if-19
+- 語り: "真田幸村の名で知られる信繁は、どこで討たれたのか。｜記録は、3つに割れる。"
+  shot: YUK
+  tone: 強調
+  pause: 0.15
+  # fact: nobushige-if-18
+- 語り: "慶長20年5月7日、信繁は討たれた。細川忠興の手紙は、越前の兵が討ち取った、とだけ書く。"
+  shot: ABE
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-19, nobushige-if-04
+- 語り: "討ったのは、越前の松平家の家臣、西尾仁左衛門だ。"
+  shot: WUL
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-19
+- 語り: "よく知られた話では、信繁は、安居神社で休んでいたところを、見つかる。"
+  shot: S09c
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-18, nobushige-if-19
+- 語り: "けれど、越前の松平家に伝わる松平文庫の記録では、西尾が勝負を挑んで、討ち取る。場所は、生玉と勝鬘のあいだ、とされる。"
+  shot: KEI
+  tone: 強調
+  pause: 0.12
+  # fact: nobushige-if-19
+- 語り: "一方、真田家の側の記録では、信繁は、馬の上で勝負をし、落馬したところを、討たれた、とされる。"
+  shot: S06c
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-22
+- 語り: "夏の陣で、徳川方が取った豊臣方の首は、1万4629。そのうち3750を、越前の兵が取った。4分の1あまりだ。"
+  shot: S14c
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-22
+- 語り: "越前の兵が手柄を届け出た首取状、60通は、いまも大阪城天守閣に残る。"
+  shot: S15c
+  tone: しみじみ
+  pause: 0.12
+- 語り: "休んでいたのか、勝負を挑まれたのか。あなたは、どの最期を信じますか。"
+  shot: YUKr
+  tone: 疑問
+  pause: 0.15

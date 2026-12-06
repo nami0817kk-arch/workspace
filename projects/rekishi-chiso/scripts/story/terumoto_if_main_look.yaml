@@ -1,0 +1,256 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも毛利輝元が大坂城から出陣していたら、毛利家はどうなった？（scripts/terumoto-if-story.yaml）。chiso/storymain.py が読む。
+# 12-05 前半担当が作成（12/11 12:00 公開予定）。nobushige_if_main_look.yaml を写した下書き。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい Gemini の絵は S01〜S16 と T01（サムネ用）。後半の担当が作る。置き場：out/story/terumoto-if/main/ に S01.png のように置く。
+#   全部の絵に共通の指示（Gemini に必ず書く）：時代は慶長5年（1600年）の関ヶ原の戦いのころの日本。季節は旧暦7〜9月＝秋（すすき・色づき始めた木・澄んだ空や朝霧）。
+#     雪・桜・新緑・洋風のランプやガラスの灯・西洋の建物・天守の洋風の窓を描かない。灯は行灯か燭台。文字・家紋（一文字三つ星・三つ葉葵・桐ほか）・旗の字・偽の書の文字を描かない。
+#   S01=輝元（想像図）。40代後半の武将、城の御殿の座敷の上座に座り、思い悩むように前を見る。肩衣と袴、刀は脇に置く（秋の昼、障子ごしの光、紋なし）
+#   S02=秋の夕方、城下の町屋ごしに見上げる大坂城の天守の遠景（人物は小さな遠景）
+#   S03=秋の朝、瀬戸内の海を進む大きな和船（関船）の一団と島影（帆に字・紋なし）
+#   S04=秋の朝霧の山の斜面に並ぶ陣幕と旗（字・紋なし）。兵は座って待ち、動かない（遠景、顔は見えない）
+#   S05=行灯の灯のもとの文机に広げた書状と筆・硯（読めない筆の跡。秋の夜）
+#   S06=秋の伊予の海辺。浜に着いた小舟から上陸する武者たちの遠景（顔は見えない）
+#   S07=秋の朝霧の関ヶ原の野。旗の列と槍の林の大軍（遠景、字・紋なし）
+#   S08=城の御殿の広間で、絵図を囲んで向き合う武将たち（顔は見えない、秋、紋なし）
+#   S09=旅姿の使いの者が帯の内側に書状を縫い込む手元の大写し（顔は映さない、秋の夜の行灯）
+#   S10=金蒔絵の豪華な箱と、たたまれた古い文書（人物なし、柔らかい灯）
+#   S11=穏やかな海に面した小高い山の下の城と城下の遠景（季節の出ない昼、雪・桜なし）
+#   S12=家康（想像図）。陣幕の前の床几に座る、60歳ほどの老将。甲冑に陣羽織、遠くを見る（秋、紋なし）
+#   S13=文机に積まれた古い和本と、頁を開いた一冊（灯は行灯。研究・記録の場面、人物なし）
+#   S14=吉川広家（想像図）。40歳ほどの武将、秋の山の陣幕の中で腕を組み、考え込む（紋なし）
+#   S15=戦のあとの秋の野。倒れた旗と折れた槍、立ちのぼる煙（人物なし・亡骸なし）
+#   S16=終了画面用。夕暮れの瀬戸内の海と遠くの島影（右半分を空けた構図）
+#   T01=サムネ用（後半の担当が決める）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（輝元 S01・家康 S12・広家 S14）だけ。処刑・自害・首の場面そのものは描かない。
+#   shots の ai:S.. は後半の担当が絵を見て並べ替えてよい（行と合わない所は直す）。frame:/part: は実在の絵。
+#   第4章の後半（10月の行 62〜69）は旧暦で冬。秋の色の絵（S04・S07・S15）は置いていない。
+script: scripts/terumoto-if-story.yaml
+out: terumoto_if_story_main
+art_dir: out/story/terumoto-if/ph
+main_art_dir: out/story/terumoto-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 輝元が出ていたら、毛利家は？, now: 慶長5年9月, dates: {6: 慶長5年9月15日}}
+  1: {label: 第1章 広島から、船で大坂へ, now: 慶長5年7月15日, dates: {14: 慶長5年7月26日, 16: 慶長5年8月8日, 20: 慶長5年8月10日}}
+  2: {label: 第2章 毛利の兵は、四国と九州へ, now: 慶長5年9月, dates: {27: 慶長5年9月13日, 30: 慶長5年8月10日, 34: 慶長5年9月12日, 36: 慶長5年9月15日}}
+  3: {label: 第3章 輝元は、なぜ出なかったのか, now: 慶長5年8月17日, dates: {40: 慶長5年9月14日, 45: 慶長5年9月15日}}
+  4: {label: 第4章 総大将とされた輝元は、どうなったのか, now: 慶長5年9月17日, dates: {57: 慶長5年9月19日, 58: 慶長5年9月25日, 61: 慶長5年9月23日, 62: 慶長5年10月1日, 63: 慶長5年10月8日, 65: 慶長5年10月10日}}
+  5: {label: 第5章 分岐1・輝元が出ていたら、関ヶ原は, now: 慶長5年9月15日, dates: {}}
+  6: {label: 第6章 分岐2・秀頼が出ていたら、大坂城は, now: 慶長5年9月, dates: {}}
+  7: {label: 第7章 分岐3・毛利家は、どうなったのか, now: 慶長5年10月, dates: {98: 慶長9年, 99: 慶長5年9月}}
+  8: {label: まとめ もしも輝元が出陣していたら, now: null, dates: {}}
+
+references:
+  - "岐阜関ケ原古戦場記念館『関ケ原研究会寄稿集 関ケ原研究最前線』（2024。光成準治・水野伍貴・笠谷和比古・中井均・小和田哲男・太田浩司）"
+  - "堀越祐一「豊臣政権と毛利氏」（國學院大學校史・学術資産研究8・2016）・「関ヶ原合戦における石田三成と毛利輝元」（同12・2020）・林千寿「慶長五年の戦争と戦後領国体制の創出」（熊本大学 博士論文）"
+  - "黒田基樹『羽柴家崩壊』（平凡社、PRESIDENT Online の抜粋 2023）・高橋陽介『シン・関ヶ原』（講談社現代新書 2025、現代ビジネスの抜粋）・徳富猪一郎『近世日本国民史 家康時代 上巻 関原役』（1925、国立国会図書館デジタルコレクション）"
+  - "毛利博物館（収蔵品の解説・令和7年度企画展）・山口県文書館・愛媛人物博物館・観光庁 多言語解説文データベース・広島市（広島城関係略年表）・岐阜県観光連盟"
+no_tag_from: 110
+
+ai:
+  S01: {scene: 輝元（想像図）。40代後半の武将、御殿の座敷の上座, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 秋の夕方の大坂城の天守を城下から見上げる遠景, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 秋の朝、瀬戸内の海を進む和船の一団と島影, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 秋の朝霧の山の斜面に並ぶ陣幕と旗。兵は動かない, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 行灯の灯のもとの文机に広げた書状と筆・硯（秋の夜）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 秋の伊予の海辺。小舟から上陸する武者たちの遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S07: {scene: 秋の朝霧の関ヶ原の野。旗の列と槍の林の大軍（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 御殿の広間で絵図を囲む武将たち（顔は見えない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 使いの者が帯の内側に書状を縫い込む手元（秋の夜の行灯）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 金蒔絵の豪華な箱とたたまれた古い文書（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 海に面した小高い山の下の城と城下の遠景（季節の出ない昼）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 家康（想像図）。陣幕の前の床几に座る60歳ほどの老将（秋）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S13: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 吉川広家（想像図）。秋の山の陣幕の中で腕を組む40歳ほどの武将, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: 戦のあとの秋の野。倒れた旗と折れた槍、立ちのぼる煙（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S16: {scene: 終了画面用。夕暮れの瀬戸内の海と遠くの島影（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.3, 0.615, 0.5]}
+
+credits:
+  paintings/sekigahara_mori_terumoto.jpg: 《毛利輝元像》江戸初期
+  paintings/sekigahara_kikkawa_hiroie.jpg: 《吉川広家像》江戸時代
+  paintings/sekigahara_toyotomi_hideyori.jpg: 《豊臣秀頼像》江戸時代（17世紀）
+  paintings/sekigahara_tokugawa_ieyasu.jpg: 《徳川家康像》江戸前期（17世紀）
+  paintings/sekigahara_ishida_mitsunari.jpg: 《石田三成像》18〜19世紀ごろ
+  paintings/mitsunari_mashita_nagamori_portrait.jpg: 《増田長盛像》
+  paintings/sekigahara_ii_naomasa.jpg: 《井伊直政像》江戸時代
+  paintings/sekigahara_honda_tadakatsu.jpg: 《本多忠勝像》
+  paintings/mitsunari_kuroda_nagamasa_yoshitora.jpg: 歌川芳虎《黒田長政》
+  paintings/mitsunari_fukushima_masanori_portrait.jpg: 《福島正則像》
+  paintings/mitsunari_kato_yoshiaki_portrait.jpg: 《加藤嘉明像》
+  paintings/sekigahara_kobayakawa_hideaki_portrait.jpg: 《小早川秀秋像》17世紀前半
+  paintings/sekigahara_screen_gifu.jpg: 《関ヶ原合戦図屏風》（江戸後期、岐阜市歴史博物館蔵）
+  paintings/sekigahara_zubyobu.jpg: 《関ヶ原合戦図屏風》（江戸時代）
+  paintings/ieyasu_sekigahara_screen_1854_replica.jpg: 《関ヶ原合戦図屏風》（1854年の模写）
+  paintings/sekigahara_map_1926.jpg: 関ヶ原の戦いの布陣図（1926年）
+  paintings/hideyoshi_osaka_zu_byobu.jpg: 《大坂図屏風》（1607〜1615年ごろ）
+
+shots:
+  # 序章（0〜10）
+  - 0 ai:S06 wide
+  - 1 ai:S08 wide
+  - 2 ai:S12 wide
+  - 3 ai:S01 wide
+  - 4 ai:S04 wide
+  - 5 ai:S15 wide
+  - 6 part:paintings/sekigahara_screen_gifu.jpg
+  - 7 frame:paintings/sekigahara_mori_terumoto.jpg
+  - 8 ai:S07 wide
+  - 9 ai:S02 wide
+  - 10 ai:S03 wide
+  # 第1章（11〜23）
+  - 11 ai:S03 left
+  - 12 ai:S05 wide
+  - 13 ai:S13 wide
+  - 14 ai:S08 left
+  - 15 ai:S13 left
+  - 16 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+  - 17 ai:S12 left
+  - 18 ai:S09 wide
+  - 19 frame:paintings/sekigahara_kikkawa_hiroie.jpg
+  - 20 ai:S02 left
+  - 21 frame:paintings/sekigahara_mori_terumoto.jpg
+  - 22 ai:S08 right
+  - 23 ai:S01 left
+  # 第2章（24〜37）
+  - 24 ai:S06 wide
+  - 25 frame:paintings/mitsunari_kato_yoshiaki_portrait.jpg
+  - 26 ai:S06 left
+  - 27 ai:S15 wide
+  - 28 ai:S07 wide
+  - 29 ai:S05 left
+  - 30 frame:paintings/sekigahara_ishida_mitsunari.jpg
+  - 31 ai:S05 right
+  - 32 ai:S13 left
+  - 33 ai:S01 right
+  - 34 part:paintings/sekigahara_map_1926.jpg
+  - 35 part:paintings/sekigahara_zubyobu.jpg
+  - 36 frame:paintings/sekigahara_kobayakawa_hideaki_portrait.jpg
+  - 37 ai:S02 wide
+  # 第3章（38〜54）
+  - 38 frame:paintings/mitsunari_kuroda_nagamasa_yoshitora.jpg
+  - 39 frame:paintings/sekigahara_kikkawa_hiroie.jpg
+  - 40 ai:S14 wide
+  - 41 frame:paintings/sekigahara_ii_naomasa.jpg
+  - 42 ai:S01 wide
+  - 43 ai:S14 left
+  - 44 ai:S13 wide
+  - 45 ai:S04 wide
+  - 46 ai:S14 right
+  - 47 ai:S04 right
+  - 48 ai:S02 left
+  - 49 ai:S13 right
+  - 50 frame:paintings/mitsunari_mashita_nagamori_portrait.jpg
+  - 51 ai:S05 wide
+  - 52 part:paintings/sekigahara_screen_gifu.jpg
+  - 53 ai:S13 left
+  - 54 ai:S15 wide
+  # 第4章（55〜70）
+  - 55 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg
+  - 56 ai:S14 right
+  - 57 ai:S05 left
+  - 58 ai:S08 wide
+  - 59 ai:S02 wide
+  - 60 frame:paintings/mitsunari_mashita_nagamori_portrait.jpg
+  - 61 ai:S05 right
+  - 62 ai:S13 wide
+  - 63 ai:S05 wide
+  - 64 frame:paintings/mitsunari_mashita_nagamori_portrait.jpg
+  - 65 ai:S10 wide
+  - 66 frame:paintings/sekigahara_mori_terumoto.jpg
+  - 67 ai:S10 left
+  - 68 ai:S10 right
+  - 69 ai:S11 wide
+  - 70 ai:S03 wide
+  # 第5章 分岐1（71〜81）
+  - 71 part:paintings/sekigahara_map_1926.jpg
+  - 72 ai:S08 wide
+  - 73 part:paintings/sekigahara_zubyobu.jpg
+  - 74 ai:S04 wide
+  - 75 ai:S12 wide
+  - 76 ai:S07 wide
+  - 77 ai:S04 left
+  - 78 ai:S14 wide
+  - 79 ai:S12 left
+  - 80 ai:S07 left
+  - 81 ai:S02 wide
+  # 第6章 分岐2（82〜92）
+  - 82 part:paintings/hideyoshi_osaka_zu_byobu.jpg
+  - 83 frame:paintings/mitsunari_mashita_nagamori_portrait.jpg
+  - 84 ai:S13 wide
+  - 85 frame:paintings/mitsunari_kuroda_nagamasa_yoshitora.jpg
+  - 86 frame:paintings/sekigahara_toyotomi_hideyori.jpg
+  - 87 ai:S08 left
+  - 88 ai:S07 right
+  - 89 ai:S02 left
+  - 90 ai:S15 wide
+  - 91 ai:S08 right
+  - 92 ai:S01 wide
+  # 第7章 分岐3（93〜105）
+  - 93 ai:S05 wide
+  - 94 frame:paintings/sekigahara_mori_terumoto.jpg
+  - 95 ai:S13 left
+  - 96 ai:S02 right
+  - 97 ai:S08 wide
+  - 98 ai:S11 wide
+  - 99 ai:S07 wide
+  - 100 ai:S01 right
+  - 101 ai:S11 left
+  - 102 ai:S08 right
+  - 103 ai:S13 wide
+  - 104 ai:S15 wide
+  - 105 ai:S06 wide
+  # まとめ（106〜113）
+  - 106 ai:S06 left
+  - 107 ai:S04 wide
+  - 108 ai:S12 wide
+  - 109 ai:S07 wide
+  - 110 ai:S05 wide
+  - 111 ai:S11 wide
+  - 112 ai:S10 wide
+  - 113 ai:S16 wide
+  - end ai:S16 left
+
+figures:
+  # 12-06 後半：台本の stats は4項目だが draw_stats は3項目までしか描かない（19日が出なかった）。光成・太田を1つにまとめて3つに
+  - {from: 13, to: 13, spec: {type: stats, title: 輝元が大坂に着いた日・西の丸に入った日, items: [[笠谷和比古, 16日の夜, 大坂に着く], [光成準治・太田浩司, 17日, 着く・西の丸へ], [高橋陽介, 19日, 西の丸に入る]], upto: 3}}
+
+focus: {}
+
+fx:
+  S04: {mist: {region: [0, 0.1, 1, 0.6]}}
+  S05: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S07: {mist: {region: [0, 0.2, 1, 0.7]}}
+  S09: {lamp: {region: [0.6, 0.1, 0.95, 0.5]}}
+  S13: {lamp: {region: [0.6, 0.1, 0.95, 0.5]}}
+  S15: {smoke: {region: [0.2, 0.1, 0.9, 0.5]}}
+
+paint_fx: {}
+
+parts:
+  - {type: names, from: 6, to: 8, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[毛利輝元, 西軍の総大将とされる, paintings/sekigahara_mori_terumoto.jpg, [0.5, 0.3]],
+             [吉川広家, 毛利の一族, paintings/sekigahara_kikkawa_hiroie.jpg, [0.5, 0.35]],
+             [豊臣秀頼, 大坂城の主, paintings/sekigahara_toyotomi_hideyori.jpg, [0.5, 0.3]]]}
+  - {type: quote, from: 11, to: 11, label: 史料, text: 今日十五日出舟候, source: 毛利輝元書状写 加藤清正宛（林千寿の博士論文が引く）}
+  - {type: quote, from: 17, to: 17, label: 史料, text: 輝元如兄弟申合候間、不審存候処, source: 徳川家康書状 8月8日付 黒田長政宛（『吉川家文書』、堀越祐一 2020 の翻刻）}
+  - {type: quote, from: 31, to: 31, label: 史料, text: 家康ほとの者十人上り候共／可御心安候, source: 石田三成書状 8月10日付 真田昌幸ら宛（『浅野家文書』、堀越祐一 2020 の翻刻）}
+  - {type: quote, from: 38, to: 38, label: 史料, text: 安国寺一人之才覚と／内府公も被思召候, source: 黒田長政書状 8月17日付 吉川広家宛（『吉川家文書』、堀越祐一 2016 の引用）}
+  - {type: quote, from: 47, to: 47, label: 要点, text: 輝元不在では、／密約があろうとなかろうと, source: 光成準治「関ケ原における毛利家」（岐阜関ケ原古戦場記念館 寄稿集 2024）}
+  - {type: quote, from: 68, to: 68, label: 要点, text: 江戸時代を通じて／長州藩存続の決め手, source: 毛利博物館 令和7年度企画展（徳川家康起請文 慶長5年10月10日付）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 7, note: 序章 覚えてほしい名前}
+  - {line: 11, note: 引用札 今日十五日出舟候}
+  - {line: 13, note: 図 西の丸に入った日（4行）}
+  - {line: 17, note: 引用札 兄弟}
+  - {line: 31, note: 引用札 家康ほとの者}
+  - {line: 38, note: 引用札 安国寺一人之才覚}
+  - {line: 44, note: 図 約束を知っていたか（2行）}
+  - {line: 47, note: 引用札 輝元不在}
+  - {line: 53, note: 図 秀頼は出る話だったのか（3行）}
+  - {line: 68, note: 引用札 長州藩存続}
+  - {line: 80, note: もしもの表 分岐1}
+  - {line: 91, note: もしもの表 分岐2}
+  - {line: 104, note: もしもの表 分岐3}
+  - {end: true, note: 終了画面の空き}

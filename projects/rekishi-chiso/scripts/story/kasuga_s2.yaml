@@ -1,0 +1,160 @@
+# 物語完結型ショート 春日局のその後 s2（2026-12-05）。本編 scripts/kasuga-story.yaml（12/10 19:00 公開、video_id IZ51qIqsEek）の第3章から。12/11 12:30 に予約。
+# 形式は muneshige_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 春日局のその後_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/kasuga/main/）の切り出しだけ。
+# 切り口：お触れに応じて乳母になった、という話は本当か。孫の家の記録『春日局譜略』は民部卿局の推薦、『野史』は友松らが所司代に薦めた、明治の読み物は自分から願い出た（記録の食い違い①）。
+# hook＝お福は本当に、お触れに応じて乳母になったのか（答えはこのショートの中：家の記録は推薦。江戸時代のお触れの文言の記録は確かめられない）
+# tease＝乳母になるとき、夫と別れたのが先か、乳母になったのが先か（本編 第4章：稲葉家譜と由緒書・軍記で順番が逆）
+# 数え直し：生年 1579 → 1604 で数え26（尺のため語りでは言わない）。『春日局譜略』1686 − 死 1643＝43年後。明治21年＝1888。
+# 呉服商の名（後藤縫殿）は読みが割れやすいので言わない（「京の呉服商を通じて」）。所司代の名の食い違い（周防守／勝重）は言わない（本編で扱う）。
+title: "春日局｜乳母はお触れで？"
+yt_title: "春日局は、お触れに応じて家光の乳母になったのか　孫が書いた家の記録『春日局譜略』は推薦と書く"
+description: |-
+  1604年7月17日、徳川秀忠に男の子が生まれました。のちの3代将軍、家光です。『徳川実紀』は、乳を付けたのは稲葉正成の妻、のちの春日局（お福）だと書きます。
+  お福は、乳母を求めるお触れに応じた、とよく語られます。ところが、孫の稲葉正則が1686年に書いた家の記録『春日局譜略』は、民部卿局の推薦で選ばれたと書きます。幕末の『野史』は、絵師の海北友松らが所司代に薦めたと書き、自分から願い出たという形は明治21年の読み物に見えます。
+  本編では、本能寺の変で父が逆臣となった娘が、47年後、誰の前に出たのかを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#春日局"
+- "#徳川家光"
+- "#乳母"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/kasuga
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kasuga_story_s2
+header:
+  tag: "春日局（家光の乳母）"
+  title: "乳母は《お触れ》で選ばれた？"
+now:
+- {at: "1604年", text: "1604年7月　江戸", point: 0}
+- {at: "1686年", text: "1686年　家の記録", point: 1}
+- {at: "幕末", text: "幕末『野史』", point: 2}
+- {at: "明治21年", text: "1888年　読み物", point: 3}
+timeline:
+- {label: "1604"}
+- {label: "1686"}
+- {label: "幕末"}
+- {label: "1888"}
+shots:
+  T09_1:
+    kind: "ai"
+    file: "kasuga/main/T09.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "赤ん坊を抱く乳母の後ろ姿"
+  T09_2:
+    kind: "ai"
+    file: "kasuga/main/T09.jpg"
+    focus: [0.45, 0.45]
+    move: "left"
+    must: "赤ん坊を抱く乳母（別の寄り）"
+  T06_3:
+    kind: "ai"
+    file: "kasuga/main/T21.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "筆を持つ手元（T06 の墨のにじみは血に見えるので使わない）"
+    text_box: true
+  T10_4:
+    kind: "ai"
+    file: "kasuga/main/T10.jpg"
+    focus: [0.55, 0.5]
+    move: "right"
+    must: "京の町の呉服屋の店先"
+  T11_5:
+    kind: "ai"
+    file: "kasuga/main/T11.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "和綴じの本が積まれた文庫"
+  T11_6:
+    kind: "ai"
+    file: "kasuga/main/T11.jpg"
+    focus: [0.4, 0.5]
+    move: "left"
+    must: "和綴じの本（別の寄り）"
+  T05_7:
+    kind: "ai"
+    file: "kasuga/main/T05.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "絵師の画室の紙と筆"
+  T12_8:
+    kind: "ai"
+    file: "kasuga/main/T12.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "松並木の街道（T10 の左の棚の染みは血に見えるので使わない）"
+  T21_9:
+    kind: "ai"
+    file: "kasuga/main/T21.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "筆を持つ手元"
+  T08_10:
+    kind: "ai"
+    file: "kasuga/main/T08.jpg"
+    focus: [0.6, 0.5]
+    move: "in"
+    must: "縁側に座る女性の後ろ姿"
+lines:
+  # fact: kasuga-21, kasuga-14
+- 語り: "春日局は、本当に、お触れに応じて、家光の乳母になったのか。家の記録は、違う筋を書く。"
+  shot: T09_1
+  tone: 強調
+  pause: 0.12
+  # fact: kasuga-15
+- 語り: "1604年7月17日。徳川秀忠に、男の子が生まれた。のちの3代将軍、家光だ。"
+  shot: T09_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: kasuga-102, kasuga-15
+- 語り: "『徳川実紀』は、乳を付けたのは、稲葉正成の妻、と書く。のちの春日局、お福だ。"
+  shot: T06_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: kasuga-21
+- 語り: "よく語られるのは、乳母を求めるお触れが出て、お福が、それに応じた、という話だ。"
+  shot: T10_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: kasuga-13, kasuga-14
+- 語り: "ところが、孫の稲葉正則が、1686年に書いた家の記録、『春日局譜略』は、民部卿局の推薦で選ばれた、と書く。"
+  shot: T11_5
+  tone: 強調
+  pause: 0.12
+  # fact: kasuga-19
+- 語り: "幕末の『野史』は、また別の筋だ。"
+  shot: T11_6
+  tone: 疑問
+  pause: 0.12
+  # fact: kasuga-19, kasuga-44
+- 語り: "お福の父と親しかった絵師、海北友松らが、京の呉服商を通じて、所司代の板倉に、お福を薦めた、と。"
+  shot: T05_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: kasuga-21
+- 語り: "自分から所司代に願い出た、という形は、明治21年の読み物に見える。"
+  shot: T12_8
+  tone: しみじみ
+  pause: 0.12
+  # fact: kasuga-21
+- 語り: "お触れの文言を写した、江戸時代の記録は、確かめられなかった。"
+  shot: T21_9
+  tone: 重い
+  pause: 0.12
+  # fact: kasuga-17
+- 語り: "では、お福は、夫と別れてから乳母になったのか。乳母になってから別れたのか。"
+  shot: T08_10
+  tone: 疑問
+  pause: 0.12

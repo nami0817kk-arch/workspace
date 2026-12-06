@@ -1,0 +1,172 @@
+# 物語完結型ショート 信繁if s5（2026-12-05）。本編 scripts/nobushige-if-story.yaml（12/10 12:00 公開、video_id pJ2YKf6zvE8）の序章・第5章〜第7章から。12/11 18:30 に予約。
+# 形式は toshiie_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 真田信繁if_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/nobushige-if/main/）の切り出しと、実在の肖像・浮世絵。合戦・自害の場面そのものは描かない。
+# 切り口：もしも家康を討っていても、将軍は10年前から秀忠。もしもの部分は「ここから、もしもの話」と言ってから、推論と明かす。記録の行（史実）はその前に並べ、混ぜない。
+# 数え直し（自分で計算）：秀忠の将軍 慶長10年（1605）4月→夏の陣 慶長20年（1615）5月＝10年。駿府へ移る＝その2年後（1607）。
+#   夏の陣 慶長20年5月7日→家康の死 元和2年4月17日＝閏6月を挟んで12か月と10日→「およそ1年」（本編と同じ）。家康の数えは言わない。
+title: 家康を討っても｜将軍は？
+yt_title: もしも真田幸村が家康を討っていたら　そのとき将軍は、10年前から秀忠だった
+description: 'もしも真田幸村が、大坂夏の陣で家康を討っていたら。実はそのとき、将軍は家康ではありませんでした。秀忠が将軍になったのは慶長10年の4月、大坂の陣の10年前です。大名を動かす命令は、信濃から東は江戸の秀忠、東海から西は駿府の家康から出た、と静岡県立中央図書館の資料は書きます。
+
+
+  5月7日、家康の本陣は襲われましたが、将軍の秀忠も大坂に軍を進めていました。翌日、秀頼の切腹を指示したのは家康ではなく秀忠だった、と丸島和洋さんは書きます。史実の家康は翌年4月17日に亡くなり、政権は秀忠のもとに一本化しました。家康が討たれていたらどうなったかは、記録から言い切れません。後半の「もしも」の部分は推論です。
+
+
+  本編では、その日の戦場・大坂城と秀頼・家康のいない天下の3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#徳川家康'
+- '#徳川秀忠'
+- '#もしも'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像と浮世絵・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/nobushige-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobushige_if_story_s5
+header:
+  tag: 徳川秀忠（2代将軍）
+  title: 家康を討っても、《将軍》は？
+now:
+- {at: 慶長10年, text: 慶長10年4月　秀忠が将軍に, point: 0}
+- {at: 5月7日, text: 慶長20年5月7日　大坂, point: 1}
+- {at: 4月17日, text: 元和2年4月17日　家康の死, point: 2}
+- {at: もしもの話, text: ここから　もしもの話（推論）, point: 1}
+timeline:
+- {label: '1605'}
+- {label: '1615'}
+- {label: '1616'}
+shots:
+  S12c:
+    kind: ai
+    file: nobushige-if/main/S12.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 家康（想像図）、床几に座る老将
+  HDT:
+    kind: real
+    image: paintings/sanada_tokugawa_hidetada_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《徳川秀忠像》17世紀
+    must: 秀忠の肖像
+    text_box: true
+  FUC:
+    kind: real
+    image: paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: left
+    credit: 歌川広重《東海道五十三次之内 府中 安部川》1833年ごろ
+    must: 駿府（府中）の安部川
+    text_box: true
+  S11c:
+    kind: ai
+    file: nobushige-if/main/S11.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 駿府の城下と川（人物なし）
+  S04c:
+    kind: ai
+    file: nobushige-if/main/S04.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 土煙の本陣、傾く旗竿
+  HDTr:
+    kind: real
+    image: paintings/sanada_tokugawa_hidetada_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: out
+    credit: 《徳川秀忠像》17世紀
+    must: 秀忠の肖像（引き）
+    text_box: true
+  IEY:
+    kind: real
+    image: paintings/sekigahara_tokugawa_ieyasu.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《徳川家康像》17世紀
+    must: 家康の肖像
+    text_box: true
+  S07c:
+    kind: ai
+    file: nobushige-if/main/S07.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 大軍の旗の列と槍の林（遠景）
+  EDO:
+    kind: real
+    image: paintings/ieyasu_edo_keicho_ezu_1608.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《慶長江戸図》1608年（東京都立中央図書館蔵）
+    must: 江戸の絵図
+    text_box: true
+  S01c:
+    kind: ai
+    file: nobushige-if/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 信繁（想像図）、赤い甲冑の武将の横顔
+lines:
+  # fact: nobushige-if-35, nobushige-if-06
+- 語り: "もしも真田幸村が、家康を討っていたら。｜そのとき、将軍は、家康ではなかった。"
+  shot: S12c
+  tone: 強調
+  pause: 0.15
+  # fact: nobushige-if-35
+- 語り: "秀忠は、慶長10年に、将軍になった。大坂夏の陣の、10年前だ。"
+  shot: HDT
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-35
+- 語り: "家康は、その2年後に駿府へ移り、大御所として、幕府を支えた。"
+  shot: FUC
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-35
+- 語り: "大名への命令は、信濃から東は江戸の秀忠、東海から西は駿府の家康から出た。"
+  shot: S11c
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-15, nobushige-if-06
+- 語り: "慶長20年5月7日、家康の本陣は、襲われた。けれど、将軍の秀忠も、大坂に軍を進めていた。"
+  shot: S04c
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-23
+- 語り: "翌日、秀頼の切腹を指示したのは、家康ではなく、秀忠だった、と丸島和洋さんは書く。"
+  shot: HDTr
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-36
+- 語り: "史実の家康は、翌年の4月17日に亡くなり、政権は、秀忠のもとに一本化した。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+- 語り: "ここから、もしもの話。家康が討たれても、将軍と軍は残る。豊臣方が勝ちきるのは、難しかったと考えられる。"
+  shot: S07c
+  tone: 疑問
+  pause: 0.12
+- 語り: "命令は、秀忠ひとりに集まり、一本化が、およそ1年早まる。ただ、大名の揺れは、記録からは分からない。"
+  shot: EDO
+  tone: しみじみ
+  pause: 0.12
+- 語り: "家康を討てば、天下は変わったのか。あなたは、どう思いますか。"
+  shot: S01c
+  tone: 疑問
+  pause: 0.15
