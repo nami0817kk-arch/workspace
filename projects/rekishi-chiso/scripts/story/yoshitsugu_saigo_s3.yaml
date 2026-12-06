@@ -1,0 +1,149 @@
+# 物語完結型ショート 大谷吉継の最期 s3（2026-12-06）。本編 scripts/yoshitsugu-saigo-story.yaml（12/11 19:00 公開、video_id yJZ5c0NZHtQ）の第2章から。12/12 15:30 に予約。
+# 形式は kasuga_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（大谷吉継の最期_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/yoshitsugu_saigo/main/）の切り出しだけ。吉継の頭の布は浅葱（白い頭巾の絵は使わない）。署名・字は絵に無い。
+# 切り口：吉継は秀吉の死後、手紙に「刑部少輔入道」、そして「白頭」と署名した（石畑匡基2024）。白頭の最後は慶長5年7月30日付の真田家文書＝関ヶ原のおよそ1か月半前。
+#   垂井で三成に呼び出された話は『慶長見聞書』（1651年、カード29）。日付が無いので、白頭の最後の手紙との前後は言わない。秀吉の没年（カードに無い）は言わない。
+# hook＝吉継は、手紙に何と署名したのか（答えはこのショートの中：刑部少輔入道、そして白頭）
+# tease＝関ヶ原の吉継は、どんな姿で戦場にいたのか（本編 第3章：乗物・馬・袋・輿と本ごとに違う）
+# 数え直し：1651−1600＝51年（半世紀あと）。慶長4年＝1599年、慶長5年＝1600年。7月30日 → 9月15日＝約45日（およそ1か月半）。天正11年は西暦に直さない（カードに無いため）。
+title: "大谷吉継｜白頭と署名した"
+yt_title: "大谷吉継は手紙に「白頭」と署名していた　関ヶ原のおよそ1か月半前の真田家の手紙"
+description: |-
+  秀吉の死後、慶長4年（1599年）10月から、大谷吉継の手紙の署名は「刑部少輔入道」に変わります。研究者の石畑匡基さん（2024年）によれば、この署名は慶長5年7月29日付まで5通に残ります。
+  吉継は「白頭」という署名も使っていました。残るのは天正11年と慶長5年の文書だけで、最後は慶長5年7月30日付、真田家に伝わる手紙です。外岡慎一郎さんは、若いころからの体の特徴による名乗りだろうと見ています。その、およそ1か月半後、吉継は関ヶ原で亡くなりました。
+  本編では、関ヶ原の吉継の姿と、その首の行方を、のちの時代の本がどう書いたのかを、書かれた順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#大谷吉継"
+- "#関ヶ原の戦い"
+- "#古文書"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/yoshitsugu_saigo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshitsugu_saigo_story_s3
+header:
+  tag: "大谷吉継（関ヶ原の武将）"
+  title: "手紙に、何と《署名》した？"
+now:
+- {at: "大谷吉継は", text: "慶長5年7月　手紙", point: 1}
+- {at: "秀吉の死後", text: "慶長4年（1599）", point: 0}
+- {at: "天正11年", text: "天正11年と慶長5年の文書", point: 1}
+- {at: "7月30日付", text: "慶長5年7月30日　手紙", point: 1}
+- {at: "1651年", text: "1651年の記録　垂井", point: 1}
+- {at: "関ヶ原で", text: "慶長5年9月15日　関ヶ原", point: 2}
+timeline:
+- {label: "1599"}
+- {label: "1600年7月"}
+- {label: "9月"}
+shots:
+  Y10_1:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y10.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "行灯のそばで書状に向かう手元"
+  Y13_2:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y13.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "書院で書状を広げる武士たちの後ろ姿"
+  Y11_4:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y11.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "浅葱の布で頭を包み文机に向かう武将の後ろ姿"
+  Y05_5:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y05.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "古い本と巻物"
+  Y10_6:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y10.jpg"
+    focus: [0.62, 0.5]
+    move: "left"
+    must: "書状の手元（別の寄り）"
+  Y11_7:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y11.jpg"
+    focus: [0.4, 0.45]
+    move: "in"
+    must: "浅葱の布の武将の後ろ姿（別の寄り）"
+  Y14_8:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y14.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "中山道の宿場町と街道"
+  Y01_8:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y01.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "関ヶ原の山あいの戦場の遠景"
+  Y16_9:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y16.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "四方の開いた輿を担ぐ近習の後ろ姿"
+lines:
+  # fact: yoshitsugu-saigo-28
+- 語り: "大谷吉継は、関ヶ原のおよそ1か月半前、手紙に白頭と署名していた。"
+  shot: Y10_1
+  tone: 強調
+  pause: 0.12
+  # fact: yoshitsugu-saigo-28
+- 語り: "秀吉の死後、吉継の手紙の署名が、変わる。慶長4年、1599年の10月からは、刑部少輔入道。"
+  shot: Y13_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-28
+- 語り: "そして、もう1つ。吉継は、白い頭、と書く、白頭という署名も、使っていた。"
+  shot: Y11_4
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-28
+- 語り: "研究者の石畑匡基さんによれば、白頭の署名が残るのは、天正11年と、慶長5年の文書だけ。"
+  shot: Y05_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-28
+- 語り: "最後は、慶長5年7月30日付。真田の家に伝わる手紙だ。"
+  shot: Y10_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-28
+- 語り: "外岡慎一郎さんは、若いころからの、体の特徴による、名乗りと見ている。"
+  shot: Y11_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-29
+- 語り: "合戦から半世紀あとの、1651年にまとめられた記録は、吉継が、会津へ下る途中、垂井で、三成に呼び出された、と書く。日付は、書かれていない。"
+  shot: Y14_8
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-01, yoshitsugu-saigo-28
+- 語り: "白頭の署名から、およそ1か月半後。吉継は、関ヶ原で亡くなった。"
+  shot: Y01_8
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-04, yoshitsugu-saigo-12, yoshitsugu-saigo-13
+- 語り: "では、関ヶ原の吉継は、どんな姿で、戦場にいたのか。"
+  shot: Y16_9
+  tone: 疑問
+  pause: 0.12
