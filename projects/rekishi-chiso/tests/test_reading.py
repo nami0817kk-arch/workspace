@@ -956,7 +956,7 @@ MISREADS = [
     ("sekigahara-map-story", "下野の宇都宮", "しもつけのうつのみや", "シモツケ"),
     ("sekigahara-map-story", "有馬豊氏", "ありまとようじ", "ヨオジ"),
     ("sekigahara-map-story", "松平家清", "まつだいらいえきよ", "イエ"),
-    ("sekigahara-map-story", "宗瑞と名乗り", "そうずい", "ズイ"),
+    ("sekigahara-map-story", "宗瑞と名乗り", "ソーズイ", "ズイ"),
     ("sekigahara-map-story", "秋田実季がいました", "あきたさねすえ", "サネ"),
     ("sekigahara-map-story", "刈田郡だけ", "かったぐん", "カッ"),
     ("sekigahara-map-story", "日向の佐土原", "ひゅうがのさどわら", "ヒュウガ"),
