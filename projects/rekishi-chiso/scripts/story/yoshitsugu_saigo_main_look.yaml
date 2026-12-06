@@ -1,0 +1,234 @@
+# 物語型の本編の見た目と絵の割り当て：大谷吉継の最期（scripts/yoshitsugu-saigo-story.yaml）。chiso/storymain.py が読む。
+# 12-05 前半担当が作成（12/11 19:00 公開予定）。gracia_saigo_main_look.yaml・muneshige_sonogo_main_look.yaml を写した。絵は後半担当が Gemini で作る（Y01〜Y24・IEND、16:9）。
+#
+# ■ 絵の方針（後半担当へ）
+#   ・時代は安土桃山〜慶長（関ヶ原は慶長5年9月15日＝旧暦で秋）。各 scene に年と季節を書いた。雪・桜・洋風のランプ・偽の家紋・旗の字・題箋や書状の文字・署名を描かない。
+#   ・関ヶ原の当日の霧・雨は台本で語らないので描かない（空は薄曇りか晴れ）。首・血・遺体・切腹・介錯の場面は描かない。首を埋める場面も描かない（田・泥・山のきわは人物なしの風景）。
+#   ・吉継・五助・高刑・家康の顔は作らない（後ろ姿・手元・遠景）。吉継の頭の布は浅葱色（白にしない。台本で「白ではなく浅葱」と言うため）。肖像は実在の絵（落合芳幾の武者絵、想像図）だけ。
+#   ・毛利・大坂城は同日12時の別の回の題材なので、大坂城を描かない（Y07 の大坂の町も城なし）。
+script: scripts/yoshitsugu-saigo-story.yaml
+out: yoshitsugu_saigo_story_main
+art_dir: out/story/yoshitsugu_saigo/main
+main_art_dir: out/story/yoshitsugu_saigo/main
+ai_disclosure: この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。亡くなる場面そのものは描いていません。
+chapters:
+  0:
+    label: 序章 その首は、どこへ消えたのか
+    now: null
+    dates: {}
+  1:
+    label: 第1章 大坂の噂と、眼の病の手紙
+    now: 天正13年
+    dates:
+      9: 天正14年
+      15: 文禄3年10月
+      18: null
+  2:
+    label: 第2章 「白頭」と署名した刑部少輔
+    now: 慶長4年
+    dates:
+      26: 慶長4年10月
+      28: 慶長5年7月
+      31: null
+  3:
+    label: 第3章 頭巾か、輿か、馬の上か
+    now: null
+    dates: {}
+  4:
+    label: 第4章 京都の日記は「討死」
+    now: 慶長5年9月14日
+    dates:
+      49: null
+      55: 慶長5年9月15日
+      58: 慶長5年9月17日
+      60: null
+  5:
+    label: 第5章 呪いと辞世は、いつ書かれたのか
+    now: null
+    dates: {}
+  6:
+    label: 第6章 首はどこへ　泥の中、田の中、山のきわ
+    now: null
+    dates: {}
+  7:
+    label: 第7章 その後　藤堂家が建てたといわれる墓
+    now: null
+    dates: {}
+  8:
+    label: まとめ 吉継の首は、どこへ消えたのか
+    now: null
+    dates: {}
+no_tag_from: 100
+references:
+- 白峰旬「在京公家・僧侶などの日記における関ヶ原の戦い関係等の記載について（その1・その2）」（2016年、別府大学）／同「関ヶ原の戦いにおける石田三成方軍勢の布陣位置についての新解釈」（2016年）／同「大谷吉継の南宮山下布陣説について」（2025年）
+- 外岡慎一郎「乱世に義を貫く－名将大谷吉継の実像－」（『福井県文書館研究紀要』14号、2017年）／石畑匡基「豊臣奉行発給文書の基礎的研究」（2024年）
+- 『本朝通鑑』第十五（国書刊行会本）・宮川尚古『関原軍記大成』（国史研究会本）・湯浅常山『常山紀談』（明治10年刊本）・『宇野主水記』（『史籍集覧』25）・木村徳衛『直江兼続伝』（1944年）・参謀本部『日本戦史 関原役』補伝・『現在の大垣市誌』（1930年）（いずれも国立国会図書館デジタルコレクション）
+- 岐阜関ケ原古戦場記念館「大谷吉継コース」・狭川真一講演の案内（2025年）／岐阜県「関ヶ原古戦場」
+credits:
+  paintings/sanada_otani_yoshitsugu_yoshiiku.jpg: 大谷吉継（落合芳幾筆、幕末の武者絵・想像図）
+  paintings/sekigahara_map_1926.jpg: 関ヶ原の戦い 地図（藤井治左衛門、1926年）
+  paintings/sekigahara_screen_gifu.jpg: 《関ヶ原合戦図屏風》（江戸後期、岐阜市歴史博物館蔵）
+ai:
+  Y01: {scene: "秋の関ヶ原の山あいの戦場の遠景。慶長5年（1600年）旧暦9月＝秋、草は枯れ色、陣幕と旗（紋・字なし）、人物は小さな遠景だけ、空は薄曇り", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y02: {scene: "秋の刈り入れのあとの田と、ぬかるんだ泥のあぜ道。山すそ。人物なし。慶長5年旧暦9月＝秋", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y03: {scene: "山のきわ、木立の根元の黒い土と落ち葉。人物なし。旧暦9月＝秋（紅葉は控えめ）", pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y04: {scene: "四方の開いた輿に乗る戦国の武将の後ろ姿。頭から顔を薄い青緑（浅葱色）の布の袋で包む。担ぐ近習は後ろ姿。顔は描かない。慶長5年・秋の野", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y05: {scene: "江戸時代の書庫に積まれた和綴じの古い本と巻物（字・題箋の文字は描かない）。行灯のやわらかい光", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y06: {scene: "京都の神社の社務所で、神官が筆で日記を書く手元（字は描かない）。慶長5年旧暦9月＝秋、障子越しの昼の光", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y07: {scene: "安土桃山の大坂の町並みと人の行き交う通り（天正13〜14年＝1585〜86年、旧暦の春）。城は描かない", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y08: {scene: "安土桃山の町の辻で、ひそひそと噂する町人たちの後ろ姿（天正14年＝1586年、旧暦の春）", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y09: {scene: "山あいの湯治場、湯けむりの立つ湯畑と素朴な宿（文禄3年＝1594年、旧暦10月＝冬の初め、雪は描かない）。人物なし", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y10: {scene: "行灯のそばで、書状の末に黒い印を押す武将の手元（字は描かない。花押も描かない）。文禄3年（1594年）旧暦10月＝冬の初めの夜", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y11: {scene: "障子を閉めた座敷で、文机に向かって座る武将の後ろ姿。頭は浅葱色（うすい青緑）の布で包む。顔は描かない。安土桃山〜慶長、窓・庭は描かない（季節を出さない）", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y12: {scene: "公家の書斎で日記を書く手元（字は描かない）。窓の外・庭は描かない（季節を出さない）。安土桃山〜慶長", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y13: {scene: "伏見の武家屋敷の書院で、書状を広げて話し合う武士たちの後ろ姿（慶長4年＝1599年、旧暦の秋）", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y14: {scene: "中山道の宿場町（垂井を思わせる）、街道と宿の並び、遠くに山（慶長5年旧暦7月＝秋の初め、稲穂が出はじめた田。雪・桜なし）。人物は小さく", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y15: {scene: "街道を西へ進む戦国の軍勢の遠景（旗の紋・字なし）。慶長5年旧暦8〜9月＝秋", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y16: {scene: "四方を取り払った簡素な乗物（輿）を、野で担ぐ近習たちの後ろ姿。乗る人の顔は見えない。慶長5年・秋", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y17: {scene: "鳥の羽の飾りの兜をかぶり馬に乗る戦国の武将の後ろ姿（家紋・旗の字なし）。秋の野", pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y18: {scene: "戦国の本陣の陣幕の内、床几の前で平伏する若い武士の後ろ姿（上座の人物の顔は描かない。陣幕の紋は無地）。慶長5年・秋", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y19: {scene: "衣桁に掛けた、練り絹の白い小袖と、蝶の群れを墨で描いた鎧直垂。人物なし。座敷の薄明かり", pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y20: {scene: "江戸時代の初め、年配の医者が文机で書き物をする後ろ姿（字は描かない）", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y21: {scene: "夜の陣地、篝火と陣幕と柵（慶長5年旧暦9月14日の夜＝秋）。人物は小さな影だけ", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y22: {scene: "美濃の平野の向こうの山すそと野の遠景（南宮山を思わせる山）。慶長5年旧暦9月＝秋、人物なし", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y23: {scene: "奈良の春日社を思わせる参道と石灯籠の列（慶長5年旧暦9月＝秋、鹿は描いてもよい、人物なし）", pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y24: {scene: "山の木立の中の、苔むした小さな五輪塔の墓（銘・字なし）。晩秋、落ち葉。人物なし", pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IEND: {scene: "秋の関ヶ原の夕暮れの野と山並み（人物なし。右半分は空ける）", pan: h, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:Y01 wide
+- 1 ai:Y02 wide
+- 2 ai:Y18 wide
+- 3 ai:Y06 wide
+- 4 ai:Y03 wide
+- 5 ai:Y05 wide
+- 6 ai:Y23 wide
+- 7 frame:paintings/sanada_otani_yoshitsugu_yoshiiku.jpg
+- 8 ai:Y07 wide
+- 9 ai:Y07 right
+- 10 ai:Y08 wide
+- 11 ai:Y08 left
+- 12 frame:paintings/sanada_otani_yoshitsugu_yoshiiku.jpg
+- 13 ai:Y08 right
+- 14 ai:Y05 right
+- 15 ai:Y09 wide
+- 16 ai:Y10 wide
+- 17 ai:Y10 right
+- 18 ai:Y05 wide
+- 19 ai:Y11 wide
+- 20 ai:Y05 left
+- 21 ai:Y12 wide
+- 22 frame:paintings/sanada_otani_yoshitsugu_yoshiiku.jpg
+- 23 ai:Y11 left
+- 24 ai:Y13 wide
+- 25 ai:Y13 left
+- 26 ai:Y10 left
+- 27 ai:Y11 right
+- 28 ai:Y10 wide
+- 29 ai:Y11 wide
+- 30 ai:Y10 right
+- 31 ai:Y14 wide
+- 32 ai:Y13 right
+- 33 ai:Y15 wide
+- 34 ai:Y01 left
+- 35 ai:Y04 wide
+- 36 ai:Y04 right
+- 37 ai:Y11 wide
+- 38 ai:Y16 wide
+- 39 ai:Y17 wide
+- 40 ai:Y19 wide
+- 41 ai:Y05 left
+- 42 ai:Y20 wide
+- 43 ai:Y17 left
+- 44 ai:Y05 left
+- 45 ai:Y12 wide
+- 46 ai:Y05 wide
+- 47 ai:Y01 right
+- 48 ai:Y21 wide
+- 49 frame:paintings/sekigahara_map_1926.jpg
+- 50 ai:Y22 wide
+- 51 ai:Y05 right
+- 52 ai:Y01 wide
+- 53 ai:Y01 left
+- 54 ai:Y05 left
+- 55 ai:Y06 wide
+- 56 ai:Y06 right
+- 57 ai:Y05 wide
+- 58 ai:Y12 wide
+- 59 ai:Y12 right
+- 60 ai:Y23 wide
+- 61 ai:Y05 wide
+- 62 ai:Y01 right
+- 63 frame:paintings/sanada_otani_yoshitsugu_yoshiiku.jpg
+- 64 ai:Y05 left
+- 65 ai:Y05 right
+- 66 ai:Y12 right
+- 67 ai:Y03 left
+- 68 ai:Y21 left
+- 69 ai:Y21 right
+- 70 ai:Y05 left
+- 71 ai:Y12 left
+- 72 ai:Y05 right
+- 73 ai:Y02 left
+- 74 ai:Y18 wide
+- 75 ai:Y18 right
+- 76 ai:Y02 wide
+- 77 ai:Y01 left
+- 78 ai:Y02 right
+- 79 ai:Y03 right
+- 80 ai:Y05 wide
+- 81 ai:Y03 wide
+- 82 ai:Y03 left
+- 83 ai:Y18 left
+- 84 ai:Y05 left
+- 85 ai:Y05 right
+- 86 ai:Y05 wide
+- 87 ai:Y02 wide
+- 88 ai:Y22 left
+- 89 ai:Y24 wide
+- 90 ai:Y24 right
+- 91 ai:Y03 wide
+- 92 ai:Y05 left
+- 93 ai:Y24 right
+- 94 ai:Y03 left
+- 95 frame:paintings/sanada_otani_yoshitsugu_yoshiiku.jpg
+- 96 ai:Y10 wide
+- 97 ai:Y06 wide
+- 98 ai:Y05 right
+- 99 ai:Y05 wide
+- 100 ai:Y02 wide
+- 101 ai:Y10 right
+- 102 ai:Y01 right
+- end ai:IEND wide
+focus: {}
+fx:
+  Y21: {type: fire, region: [0.0, 0.45, 1.0, 1.0]}
+figures: []
+figure_extend: []
+parts:
+- {type: quote, from: 13, to: 13, label: 史料, text: "大谷の仕業という風聞は／一円の雑談なり", source: "宇野主水の日記（天正14年）"}
+- {type: quote, from: 16, to: 16, label: 史料, text: "眼を患っているので／失礼ながら、印判で申し上げる", source: "大谷吉継の手紙（文禄3年10月1日、直江兼続宛）"}
+- {type: quote, from: 36, to: 36, label: 史料, text: "浅葱の絹の袋に顔さし入れ／四方取り放したる乗物に乗って", source: "関原軍記大成（1713年）"}
+- {type: quote, from: 56, to: 56, label: 史料, text: "大谷は討死／小早川の反逆による　巳の刻", source: "舜旧記（慶長5年9月15日の条。白峰旬2016の訳）"}
+- {type: quote, from: 65, to: 65, label: 史料, text: "祟りをなしたりといへるも／おおかた偽りなるべし", source: "関原軍記大成（1713年）"}
+- {type: quote, from: 81, to: 81, label: 史料, text: "山際へ埋め候は／主人刑部少輔の首なり", source: "平尾氏剳記（参謀本部『日本戦史 関原役』補伝が引く）"}
+- {type: quote, from: 90, to: 90, label: 要点, text: "吉継の墓は藤堂家により／建てられたといわれる", source: "岐阜関ケ原古戦場記念館の案内"}
+stills:
+- line: 0
+  note: 冒頭
+- line: 16
+  note: 眼の病の手紙
+- line: 36
+  note: 浅葱の袋
+- line: 46
+  note: 姿の表
+- line: 61
+  note: 死の表
+- line: 86
+  note: 首の行方の表
+- line: 99
+  note: まとめの表
+- line: 100
+  note: 余韻
+- end: true
+  note: 終了画面

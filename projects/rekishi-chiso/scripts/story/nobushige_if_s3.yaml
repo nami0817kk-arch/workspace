@@ -1,0 +1,162 @@
+# 物語完結型ショート 信繁if s3（2026-12-05）。本編 scripts/nobushige-if-story.yaml（12/10 12:00 公開、video_id pJ2YKf6zvE8）の第2章・第4章の終わりから。12/11 13:30 に予約。
+# 形式は toshiie_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 真田信繁if_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/nobushige-if/main/）の切り出しと、実在の絵。5月7日〜8日の場面なので初夏の AI 絵でよい。
+# 切り口：5月7日の朝、信繁は先に合戦を始めたいと城へ伝えたが、大野治長は「秀頼の出馬を合図に」と返し、出馬は一度も無かった（浅井一政の記録、堀 2017）。翌8日に落城。
+# 数え直し：15万5千÷5万5千＝2.8→「およそ3倍」（本編と同じ）。浅井一政の名は「覚書を書いた家臣」と言い、名前は言わない（本編と同じ）。
+title: 秀頼は｜来なかった
+yt_title: 大坂夏の陣の決戦の朝、真田幸村は先に戦を始めたいと城へ伝えた　豊臣秀頼の出馬は、一度も無かった
+description: '慶長20年5月7日。茶臼山に陣を取った真田信繁は、先に合戦を始めたい、と城へ伝えました。けれど大野治長は、秀頼の出馬を合図に始めると堅く決めた通りだ、と返します。豊臣方で戦った家臣の覚書に残る場面です。
+
+
+  秀頼の出馬は、最後まで一度もありませんでした。共立女子大学の紀要で、堀智博さんは2017年にそう書いています。翌5月8日、大坂城は落ち、秀頼と淀殿は自害しました。
+
+
+  本編では、もしも真田幸村が家康を討っていたら、徳川の天下はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#豊臣秀頼'
+- '#大坂の陣'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像と屏風・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/nobushige-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobushige_if_story_s3
+header:
+  tag: 豊臣秀頼（大坂城の主）
+  title: 秀頼は、《来なかった》
+now:
+- {at: 5月7日, text: 慶長20年5月7日　茶臼山, point: 0}
+- {at: 2017年, text: 2017年　堀智博さんの論文, point: 1}
+- {at: 5月8日, text: 慶長20年5月8日　大坂城, point: 0}
+timeline:
+- {label: '1615'}
+- {label: '2017'}
+shots:
+  HID:
+    kind: real
+    image: paintings/yodo_hideyori_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《豊臣秀頼像》（養源院蔵）
+    must: 秀頼の肖像
+    text_box: true
+  S02c:
+    kind: ai
+    file: nobushige-if/main/S02.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 茶臼山の陣、赤い旗と陣幕、遠くの大坂城
+  S07c:
+    kind: ai
+    file: nobushige-if/main/S07.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 大軍の旗の列と槍の林（遠景）
+  NAT:
+    kind: real
+    image: paintings/yodo_natsunojin_byobu.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: left
+    credit: 《大坂夏の陣図屏風》17世紀前半（大阪城天守閣蔵）
+    must: 夏の陣の屏風
+    text_box: true
+  S01c:
+    kind: ai
+    file: nobushige-if/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 信繁（想像図）、赤い甲冑の武将の横顔
+  S03c:
+    kind: ai
+    file: nobushige-if/main/S03.jpg
+    focus: [0.5, 0.5]
+    move: up
+    must: 朝もやの大坂城の天守
+  WUL:
+    kind: real
+    image: paintings/sanada_osaka_summer_wul_i17_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《大坂夏之陣》絵図（江戸時代、早稲田大学図書館蔵）
+    must: 大坂の陣の絵図
+    text_box: true
+  HIDr:
+    kind: real
+    image: paintings/yodo_hideyori_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: out
+    credit: 《豊臣秀頼像》（養源院蔵）
+    must: 秀頼の肖像（引き）
+    text_box: true
+  S10c:
+    kind: ai
+    file: nobushige-if/main/S10.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 炎と煙に包まれる大坂城の天守（遠景、人物なし）
+lines:
+  # fact: nobushige-if-39
+- 語り: "大坂夏の陣、決戦の朝。｜真田信繁が待った、豊臣秀頼の出馬は、一度も無かった。"
+  shot: HID
+  tone: 強調
+  pause: 0.15
+  # fact: nobushige-if-06, nobushige-if-40
+- 語り: "慶長20年5月7日。信繁は、大坂の茶臼山に陣を取り、越前の松平忠直の軍と、向き合った。"
+  shot: S02c
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-21
+- 語り: "大阪市の文化財の解説では、この日の決戦は、徳川方15万5千、豊臣方5万5千。およそ3倍の相手だ。"
+  shot: S07c
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-39
+- 語り: "豊臣方で戦った家臣が、のちに書き残した覚書に、この朝の場面が残る。"
+  shot: NAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-39
+- 語り: "信繁は、先に合戦を始めたい、と城へ伝えた。"
+  shot: S01c
+  tone: 強調
+  pause: 0.12
+  # fact: nobushige-if-39
+- 語り: "けれど大野治長は、秀頼の出馬を合図に始める、と堅く決めた通りだ、と返す。"
+  shot: S03c
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-39
+- 語り: "秀頼の出馬は、最後まで、一度も無かった。共立女子大学の紀要で、堀智博さんは、2017年にそう書いている。"
+  shot: HIDr
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-39
+- 語り: "わけは、徳川方のはかりごとと、豊臣家の中の、まとまりの無さにあった、とされる。"
+  shot: WUL
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-23
+- 語り: "翌5月8日。大坂城は落ち、秀頼と、母の淀殿は、自害した。"
+  shot: S10c
+  tone: 重い
+  pause: 0.15
+- 語り: "もしも秀頼が出ていたら、戦は変わったのか。あなたは、どう思いますか。"
+  shot: HID
+  tone: 疑問
+  pause: 0.15

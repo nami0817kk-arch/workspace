@@ -1,0 +1,166 @@
+# 物語完結型ショート 信繁if s1（2026-12-05）。本編 scripts/nobushige-if-story.yaml（12/10 12:00 公開、video_id pJ2YKf6zvE8）の序章・第1章から。12/11 9:00 に予約。
+# 形式は toshiie_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 真田信繁if_facts_20261204.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/nobushige-if/main/）の切り出しと、実在の肖像・絵図。慶長19年冬〜20年3月の行は、新緑の AI 絵（S01・S03・S05・S08・S15）を使わない（本編の後半担当と同じ判断）。
+# 切り口：今に残る信繁の最後の書状（3月19日付、小山田茂誠・之知父子宛、真田宝物館）。「一日先のことは分からない」「この世にいないものと思ってほしい」。
+# 数え直し：3月19日→5月7日。慶長20年の閏月は6月なので間に閏月なし。4月19日で1か月、5月7日まで18日＝1か月18日→「1か月半あまり」（本編と同じ）。
+# 「小山田茂誠と」はどう渡しても切れる（本編の読み合わせ）ので名前は言わず「姉の夫と、その子」。黒田基樹の正月の書状の紹介は原文未確認なので「そう読んでいる」と言う。
+title: 真田信繁｜最後の手紙
+yt_title: 真田幸村こと信繁の最後の手紙　「一日先のことは分からない」　討たれる1か月半あまり前
+description: '真田幸村の名で知られる真田信繁。確かな史料に見える名は、信繁です。
+
+
+  慶長20年3月19日付で、信繁が姉の夫とその子に宛てた書状は、今に残る信繁の書状の最後のもので、長野の真田宝物館にあります。今年のうちに戦が無ければまた会いたい。けれど、一日先のことは分からない。自分はこの世にいないものと思ってほしい、と書いています。
+
+
+  その1か月半あまりのち、5月7日に信繁は討たれました。本編では、もしも信繁が家康を討っていたら、徳川の天下はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#真田信繁'
+- '#大坂の陣'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像と絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/nobushige-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobushige_if_story_s1
+header:
+  tag: 真田信繁（のちに幸村と呼ばれる）
+  title: 最後の手紙に、《何》を書いた？
+now:
+- {at: 慶長19年, text: 慶長19年　大坂城に入る, point: 0}
+- {at: 正月, text: 慶長20年正月　姉への書状, point: 1}
+- {at: 3月19日, text: 慶長20年3月19日　最後の書状, point: 1}
+- {at: 5月7日, text: 慶長20年5月7日　大坂, point: 1}
+timeline:
+- {label: '1614'}
+- {label: '1615'}
+shots:
+  YUK:
+    kind: real
+    image: paintings/sanada_yukimura_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《真田信繁像》江戸時代
+    must: 信繁の肖像
+    text_box: true
+  YUKr:
+    kind: real
+    image: paintings/sanada_yukimura_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.55, 0.5]
+    move: out
+    credit: 《真田信繁像》江戸時代
+    must: 信繁の肖像（引き）
+    text_box: true
+  HAI:
+    kind: real
+    image: paintings/ieyasu_osaka_haichi_map.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.45, 0.5]
+    move: left
+    credit: 《大坂冬夏の陣配置図》江戸時代
+    must: 大坂城と陣の配置
+    text_box: true
+  HAIr:
+    kind: real
+    image: paintings/ieyasu_osaka_haichi_map.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.7, 0.5]
+    move: right
+    credit: 《大坂冬夏の陣配置図》江戸時代
+    must: 陣の配置（別の寄り）
+    text_box: true
+  WUL:
+    kind: real
+    image: paintings/sanada_osaka_summer_wul_i17_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《大坂夏之陣》絵図（江戸時代、早稲田大学図書館蔵）
+    must: 大坂の陣の絵図
+    text_box: true
+  KEI:
+    kind: real
+    image: paintings/sanada_osaka_summer_keicho20_wul_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: up
+    credit: 《慶長廿乙卯摂州大坂夏御陳図》（江戸時代、早稲田大学図書館蔵）
+    must: 慶長20年の大坂の絵図
+    text_box: true
+  MAT:
+    kind: real
+    image: paintings/sanada_matsushiro_castle_146_ndl_trim.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 『日本古城絵図』信州松城図（江戸時代、国立国会図書館蔵）
+    must: 信濃の松代（真田宝物館のある所）の城の絵図
+    text_box: true
+lines:
+  # fact: nobushige-if-26, nobushige-if-31, nobushige-if-32
+- 語り: "真田幸村の名で知られる、真田信繁。｜今に残る最後の手紙に、自分は、この世にいないものと思ってほしい、と書いた。"
+  shot: YUK
+  tone: 強調
+  pause: 0.15
+  # fact: nobushige-if-26
+- 語り: "確かな史料に見える名は、幸村ではなく、信繁だ。"
+  shot: YUKr
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-30
+- 語り: "慶長19年、信繁は、豊臣方として、大坂城に入った。"
+  shot: HAI
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-33
+- 語り: "冬の陣が終わった、慶長20年の正月。信繁は、姉の村松殿に、書状を送る。"
+  shot: HAIr
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-33
+- 語り: "明日は、どうなるか分からない。研究者の黒田基樹さんは、その書状を、そう読んでいる。"
+  shot: YUK
+  tone: 重い
+  pause: 0.12
+  # fact: nobushige-if-31
+- 語り: "そして、3月19日付。姉の夫と、その子に宛てた書状が、今に残る信繁の書状の、最後のものだ。"
+  shot: WUL
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-31
+- 語り: "長野の真田宝物館に、いまも残る。"
+  shot: MAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-32
+- 語り: "今年のうちに、戦が無ければ、また会いたい。けれど、定めの無い浮き世で、一日先のことは、分からない。"
+  shot: YUKr
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobushige-if-32
+- 語り: "自分は、この世にいないものと、思ってほしい。"
+  shot: YUK
+  tone: 重い
+  pause: 0.15
+  # fact: nobushige-if-18
+- 語り: "その書状から、1か月半あまり。5月7日、信繁は、大坂で討たれた。"
+  shot: KEI
+  tone: 重い
+  pause: 0.12
+- 語り: "一日先のことは、分からない。あなたなら、最後の手紙に、何と書きますか。"
+  shot: YUKr
+  tone: 疑問
+  pause: 0.15
