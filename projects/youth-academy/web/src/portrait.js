@@ -23,6 +23,8 @@
   .home-left,.home-mid{width:auto!important;min-width:0!important;flex:none!important;overflow:visible!important}
   .home .kband{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;overflow:visible!important}
   .home .kband>:first-child{grid-column:1 / -1}
+  .home .kband>span.sub{grid-column:1 / -1;white-space:normal}
+  .home .kband .kfree{max-width:none!important}
   .home .kband>*{min-width:0}
 
   /* ===== 選手・練習（担当A がここに書く） ===== */
