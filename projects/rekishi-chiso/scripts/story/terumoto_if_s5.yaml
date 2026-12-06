@@ -1,0 +1,168 @@
+# 物語完結型ショート 輝元if s5（2026-12-06）。本編 scripts/terumoto-if-story.yaml（12/11 12:00 公開、video_id X8RAUaABxmI）の序章・第5章（分岐1）から。12/12 18:30 に予約。
+# 形式は nobushige_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 毛利輝元if_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/terumoto-if/main/）の切り出しと、実在の肖像。7〜9月の場面（旧暦で秋）なので秋の AI 絵でよい。
+# 切り口：笠谷和比古の見方（家康が秀忠を待たずに決着を急いだのは、輝元が秀頼を奉じて出馬してくるのを恐れたから。熊本大学の博士論文が紹介）。
+#   もしもの部分は「ここから、もしもの話」と言ってから、本編の第5章の推論（南宮山は動けた見込み／9月14日の約束は抑えられたか分からない／家康が先に始める道／勝ち負けは言えない）だけ。記録の行（史実）はその前に並べ、混ぜない。
+# 9月12日付の三成書状（松尾山の件）は真偽の疑い（カード16）があるので使わない。数え年は言わない。
+title: もしも輝元が｜出陣していたら
+yt_title: もしも毛利輝元が秀頼を連れて大坂城から出陣していたら　家康が関ヶ原の決戦を急いだ理由とみる研究者も
+description: 'もしも毛利輝元が、豊臣秀頼を連れて大坂城から出陣していたら。家康が子の秀忠を待たずに関ヶ原の決着を急いだのは、輝元が秀頼を連れて出てくるのを恐れたからだ、とみる研究者がいます。
+
+
+  史実の輝元は、大坂城の西の丸から出ませんでした。9月15日、南宮山の毛利の兵は戦いに加わらず、光成準治さんは、全軍を動かせるただ一人の輝元がいなかったからだ、とみます。輝元が出ていたらどうなったかは、記録から言い切れません。後半の「もしも」の部分は推論です。
+
+
+  本編では、関ヶ原の戦場・大坂城と秀頼・毛利家の行く末の3つの分かれ道から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#毛利輝元'
+- '#関ヶ原の戦い'
+- '#豊臣秀頼'
+- '#もしも'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/terumoto-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: terumoto_if_story_s5
+header:
+  tag: 毛利輝元（西軍の総大将とされる）
+  title: 輝元が出ていたら、関ヶ原は《どう》なった？
+now:
+- {at: 決戦を急いだ, text: 慶長5年9月　関ヶ原, point: 0}
+- {at: 大坂城を出なかった, text: 慶長5年9月　大坂城, point: 0}
+- {at: 9月15日, text: 慶長5年9月15日　関ヶ原 南宮山, point: 0}
+- {at: 光成準治, text: 慶長5年9月15日　大坂城, point: 0}
+- {at: ここから, text: もしも（推論）, point: 0}
+timeline:
+- {label: '1600'}
+shots:
+  S12:
+    kind: ai
+    file: terumoto-if/main/S12.jpg
+    focus: [0.6, 0.45]
+    move: in
+    must: 家康（想像図）、床几に座る老将
+  HDY:
+    kind: real
+    image: paintings/sekigahara_toyotomi_hideyori.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《豊臣秀頼像》江戸時代（17世紀）
+    must: 秀頼の肖像
+    text_box: true
+  IEY:
+    kind: real
+    image: paintings/sekigahara_tokugawa_ieyasu.jpg
+    crop: [0.0, 0.30, 1.0, 1.0]
+    focus: [0.42, 0.4]
+    move: in
+    credit: 《徳川家康像》江戸前期（17世紀）
+    must: 家康の肖像
+    text_box: true
+  TER:
+    kind: real
+    image: paintings/sekigahara_mori_terumoto.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《毛利輝元像》江戸初期
+    must: 輝元の肖像
+    text_box: true
+  S04:
+    kind: ai
+    file: terumoto-if/main/S04.jpg
+    focus: [0.76, 0.55]
+    move: in
+    must: 朝霧の山の斜面の陣幕と旗、動かない兵
+  S01:
+    kind: ai
+    file: terumoto-if/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 輝元（想像図）、御殿の座敷の上座
+  S07:
+    kind: ai
+    file: terumoto-if/main/S07.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 朝霧の関ヶ原の野、旗の列と槍の林（遠景）
+  S14:
+    kind: ai
+    file: terumoto-if/main/S14.jpg
+    focus: [0.42, 0.35]
+    move: in
+    must: 吉川広家（想像図）、陣幕の中で腕を組む武将
+  S12r:
+    kind: ai
+    file: terumoto-if/main/S12.jpg
+    focus: [0.6, 0.45]
+    move: left
+    must: 家康（想像図、別の寄り）
+  S07r:
+    kind: ai
+    file: terumoto-if/main/S07.jpg
+    focus: [0.35, 0.5]
+    move: left
+    must: 関ヶ原の大軍（別の寄り）
+lines:
+  # fact: terumoto-if-10
+- 語り: "家康が、関ヶ原の決戦を急いだのは、毛利輝元が、秀頼を連れて出てくるのを、恐れたからだ。｜そうみる研究者がいる。"
+  shot: S12
+  tone: 強調
+  pause: 0.15
+  # fact: terumoto-if-10
+- 語り: "笠谷和比古さんは、家康が、秀忠の軍を待たずに急いだ理由を、そうみる。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-36, terumoto-if-39
+- 語り: "けれど輝元は、大坂城を出なかった。"
+  shot: TER
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-42, terumoto-if-35
+- 語り: "9月15日、関ヶ原。南宮山の毛利の兵は、戦いに加わらなかった。"
+  shot: S04
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-09
+- 語り: "光成準治さんは、全軍を動かせるただ一人、輝元がいなかったからだ、とみる。"
+  shot: S01
+  tone: しみじみ
+  pause: 0.12
+- 語り: "ここから、もしもの話。もしも、輝元が秀頼を連れて、大坂城を出ていたら。"
+  shot: HDY
+  tone: 疑問
+  pause: 0.15
+- 語り: "南宮山の毛利の兵は、輝元のもとで、動けたと考えられる。"
+  shot: S07
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-07
+- 語り: "ただし、毛利の一族の、吉川広家たちの、戦わない約束は、前の日に結ばれている。輝元が、広家を抑えられたかは、分からない。"
+  shot: S14
+  tone: しみじみ
+  pause: 0.12
+- 語り: "輝元が着く前に、家康が戦いを始める道も、考えられる。"
+  shot: S12r
+  tone: しみじみ
+  pause: 0.12
+- 語り: "毛利の兵が動く見込みは高まる。けれど、勝ち負けは、記録からは言えない。"
+  shot: S07r
+  tone: 重い
+  pause: 0.12
+- 語り: "あなたが輝元なら、秀頼を連れて、大坂城を出ますか。"
+  shot: TER
+  tone: 疑問
+  pause: 0.15

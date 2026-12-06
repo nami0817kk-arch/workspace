@@ -1,0 +1,266 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも伊達政宗が小田原に行かなかったら、伊達家はどうなった？（scripts/dateif-story.yaml）。chiso/storymain.py が読む。
+# 12-06 前半担当が作成（12/12 12:00 公開予定）。terumoto_if_main_look.yaml を写した下書き。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい Gemini の絵は S01〜S16 と T01（サムネ用）。後半の担当が作る。置き場：out/story/dateif/main/ に S01.png のように置く。
+#   全部の絵に共通の指示（Gemini に必ず書く）：時代は天正17〜18年（1589〜1590年）・天正19年（1591年）・慶長5年（1600年）ごろの日本（戦国の終わり、豊臣の天下）。
+#     洋風のランプやガラスの灯・西洋の建物・天守の洋風の窓を描かない。灯は行灯か燭台。文字・家紋（竹に雀・桐・三つ鱗ほか）・旗の字・偽の書の文字を描かない。
+#   季節（旧暦。1〜3月春・4〜6月夏・7〜9月秋・10〜12月冬）：第1章 天正17年6月の摺上原＝夏／第2〜3章 4〜6月の黒川・甲府・小田原＝夏（青葉・強い日差し。桜・雪・紅葉なし）
+#     第5章 8月の会津＝秋／第6章 10〜11月の一揆＝冬（枯れ野・霜。深い雪にはしない）、閏1月〜2月の上洛＝春（梅は可、桜なし）、7月の佐沼・9月の岩出山＝秋。
+#   白装束の政宗・金の磔柱・鶺鴒の花押・杖で首を叩く場面は描かない（台本で「記録に無い／後の話」と言う所。絵にすると事実に見える）。
+#   S01=政宗（想像図）。20代前半の武将、城の御殿の座敷の上座に座り前を見る。眼帯は付けない（右目は髪と影で目立たせない）。肩衣と袴、紋なし（夏の昼、障子ごしの光）
+#   S02=夏の会津の盆地。青い田と、遠くの大きな山（磐梯山）を背にした平城と城下の遠景（人物は小さな遠景）
+#   S03=夏の山道を進む百騎ほどの騎馬の列の遠景（旗に字・紋なし、顔は見えない）
+#   S04=行灯の灯のもとの文机に広げた書状と筆・硯（読めない筆の跡。夏の夜、宿所の座敷）
+#   S05=夏の小田原。海を背にした大きな城と、それを幾重にも囲む陣の遠景（旗に字・紋なし）
+#   S06=陣屋の座敷で、二人の使者の前に座る若い武将の後ろ姿（使者の顔は見えない、夏、紋なし）
+#   S07=秀吉（想像図）。50代半ばの小柄な老将、陣幕の前の床几に座り、手に杖。陣羽織（夏、紋なし）
+#   S08=草庵の茶室。炉と釜・茶碗だけ（人物なし、柔らかい光）
+#   S09=文机に積まれた古い和本と、頁を開いた一冊（灯は行灯。研究・記録の場面、人物なし）
+#   S10=秋の会津の城下に入る大きな軍勢の行列の遠景（すすき・色づき始めた木、旗に字・紋なし）
+#   S11=初冬の陸奥の枯れ野。遠くの村から立ちのぼる煙と、駆ける武者の小さな遠景（霜、深い雪なし、亡骸なし）
+#   S12=春の京の大路を進む長い行列の遠景（梅は可、桜なし。磔柱・旗の字なし）
+#   S13=秋の山あいの小さな山城と麓の町の遠景（岩出山。色づいた木）
+#   S14=川を見下ろす山の上で、縄を張って城の普請を始める人々の遠景（季節の出ない昼、雪・桜なし）
+#   S15=もしもの場面用。夕暮れの城の櫓と、遠くの尾根に連なる大軍の旗の列（字・紋なし、季節の出ない色、戦の場面そのものは描かない）
+#   S16=終了画面用。夕暮れの川と山の上の城跡の遠景（右半分を空けた構図）
+#   T01=サムネ用（後半の担当が決める。台本の thumbnail は face で土佐光貞の肖像）。
+#   12-06 後半：S01〜S16 を Gemini（/u/1/）で作成。T01・T02 は out/story/dateif/thumb/。S12 は奥の電柱を霞で消した（元は S12_orig.png）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（政宗 S01・秀吉 S07）だけ。処刑・討ち取り・首の場面そのものは描かない。
+#   A01.jpg＝S05 の写し（冒頭0行目の frame の下地。storymain は最初の ai より前の frame の下地を A01 と決め打ちしているため）。
+#   shots の ai:S.. は後半の担当が絵を見て並べ替えてよい（行と合わない所は直す）。frame:/part: は実在の絵。
+#   第6章 87〜89 は旧暦10〜11月で冬。90〜98 は閏1月〜2月で春。99 から秋（12-06 後半：99・100 の S03・S02 は夏の緑だったので S10・S15 に替えた）。
+script: scripts/dateif-story.yaml
+out: dateif_story_main
+art_dir: out/story/dateif/ph
+main_art_dir: out/story/dateif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 政宗が行かなかったら、伊達家は？, now: 天正18年, dates: {5: 天正18年6月5日}}
+  1: {label: 第1章 会津を取った政宗に、何が届いたのか, now: 天正17年, dates: {13: 天正17年11月10日, 19: 天正18年2月}}
+  2: {label: 第2章 出発の前に、何が起きたのか, now: 天正18年4月5日, dates: {36: 天正18年4月15日, 37: 天正18年5月9日}}
+  3: {label: 第3章 政宗は、なぜ甲府で待ったのか, now: 天正18年5月27日, dates: {45: 天正18年6月5日, 50: 天正18年6月7日, 54: 天正18年6月9日, 57: 天正18年6月14日}}
+  4: {label: 第4章 白装束の話は、どこから来たのか, now: null, dates: {}}
+  5: {label: 第5章 行かなかった大名と、行った政宗, now: 天正18年8月, dates: {}}
+  6: {label: 第6章 伊達家は、どこへ移ったのか, now: 天正18年10月, dates: {90: 天正19年閏1月, 92: 天正19年2月4日, 99: 天正19年7月, 101: 天正19年9月, 103: 慶長5年}}
+  7: {label: 分岐1 行かなかったら、伊達家の領地は, now: 天正18年, dates: {}}
+  8: {label: 分岐2 行かなかったら、仙台の町は, now: 慶長5年, dates: {}}
+  9: {label: まとめ もしも政宗が小田原に行かなかったら, now: null, dates: {}}
+
+references:
+  - "仙台市博物館（収蔵品の解説・伊達政宗の手紙）・仙台市（仙台城の年表・せんだいのあゆみ）・宮城県・福島県・石巻市博物館・石巻市教育委員会"
+  - "佐藤憲一「伊達政宗の小田原参陣」ほか（『埼玉県立文書館紀要』2013）・長谷川成一『近世国家と東北大名』（1998）ほか"
+  - "萩原大輔（2022）・松本和也「豊臣政権の惣無事」（2018）・『貞山公治家記録』（1703）・関屋政春覚書（1669〜71）"
+  - "頼山陽『日本外史』（1827）・『蒲生軍記』（1695）・『名将言行録』（明治初め）"
+no_tag_from: 137
+
+ai:
+  S01: {scene: 政宗（想像図）。20代前半の武将、御殿の座敷の上座（夏・眼帯なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 夏の会津の盆地。磐梯山を背にした平城と城下の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 夏の山道を進む百騎ほどの騎馬の列の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 行灯の灯のもとの文机に広げた書状と筆・硯（夏の夜）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 夏の小田原。海を背にした城と、囲む陣の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 陣屋の座敷で二人の使者の前に座る若い武将の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S07: {scene: 秀吉（想像図）。陣幕の前の床几に座る杖を持った老将（夏）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 草庵の茶室。炉と釜・茶碗（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 秋の会津の城下に入る大きな軍勢の行列の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 初冬の陸奥の枯れ野。遠くの村の煙と駆ける武者の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 春の京の大路を進む長い行列の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S13: {scene: 秋の山あいの小さな山城と麓の町の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 川を見下ろす山の上で縄を張り城の普請を始める人々の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: もしもの場面。夕暮れの城の櫓と遠くの尾根に連なる大軍の旗, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S16: {scene: 終了画面用。夕暮れの川と山の上の城跡の遠景（右半分を空けた構図）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.3, 0.615, 0.5]}
+
+credits:
+  paintings/masamune_portrait_yasunobu.jpg: 狩野安信《伊達政宗像》江戸時代（仙台市博物館蔵）
+  paintings/masamune_portrait_mitsusada.jpg: 土佐光貞《伊達政宗像》江戸時代（仙台市博物館蔵）
+  paintings/hideyoshi_portrait_date_1599.jpg: 《豊臣秀吉像》1599年（宇和島伊達文化保存会蔵）
+  paintings/hideyoshi_portrait_seisho_1599.jpg: 《豊臣秀吉像》1599年
+  paintings/mitsunari_asano_nagamasa_portrait.jpg: 《浅野長政像》
+  paintings/hidenaga_rikyu_tohaku.jpg: 長谷川等伯《千利休像》（春屋宗園賛、1595年）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》江戸前期（17世紀）
+  paintings/toshiie_odawara_castle_ndl75_trim.jpg: 《相州小田原城図》（日本古城絵図、国立国会図書館蔵。江戸時代）
+  paintings/mitsunari_odawara_hiroshige.jpg: 歌川広重《東海道五拾三次之内 小田原》1838年ごろ
+  paintings/shingen_kofu_fuchu_castletown_map.jpg: 《甲府城下絵図》（江戸時代）
+  paintings/masamune_sendai_castle_map_edo.jpg: 《仙台城絵図》江戸時代（宮城県図書館蔵）
+  paintings/masamune_sendai_castletown_1789.jpg: 《仙台城下絵図》1789年ごろ（仙台市博物館蔵）
+  paintings/masamune_sendai_castle_hasui_1933.jpg: 川瀬巴水《仙台城の櫓》1933年（国立国会図書館蔵）
+
+shots:
+  # 序章（0〜9）
+  - 0 frame:paintings/masamune_portrait_yasunobu.jpg
+  - 1 ai:S02 wide
+  - 2 ai:S04 wide
+  - 3 ai:S09 wide
+  - 4 ai:S01 wide
+  - 5 part:paintings/toshiie_odawara_castle_ndl75_trim.jpg
+  - 6 ai:S02 left
+  - 7 ai:S09 left
+  - 8 part:paintings/masamune_sendai_castletown_1789.jpg
+  - 9 ai:S01 left
+  # 第1章（10〜21）
+  - 10 ai:S03 wide
+  - 11 ai:S02 wide
+  - 12 ai:S01 right
+  - 13 ai:S04 left
+  - 14 ai:S09 right
+  - 15 frame:paintings/hideyoshi_portrait_date_1599.jpg
+  - 16 ai:S09 wide
+  - 17 ai:S09 left
+  - 18 ai:S04 right
+  - 19 ai:S04 wide
+  - 20 ai:S06 right   # 12-06 後半：天正18年2月（春）に青田の S02 は合わない
+  - 21 ai:S01 wide
+  # 第2章（22〜38）
+  - 22 ai:S09 wide
+  - 23 ai:S04 left
+  - 24 ai:S02 left
+  - 25 ai:S09 right
+  - 26 ai:S02 wide
+  - 27 ai:S04 right
+  - 28 ai:S09 left
+  - 29 ai:S02 right   # 12-06 後半：S09 が22秒続くのを切る
+  - 30 ai:S04 wide
+  - 31 ai:S09 right
+  - 32 ai:S01 wide    # 12-06 後半：S09 が21秒続くのを切る（right は頭が切れる）
+  - 33 ai:S09 left    # 12-06 後半：S13 は秋の絵・S02 は会津で、あきる野の寺の話に合わないので S09
+  - 34 ai:S04 left
+  - 35 ai:S01 left
+  - 36 ai:S03 wide
+  - 37 ai:S03 left
+  - 38 ai:S03 right
+  # 第3章（39〜60）
+  - 39 part:paintings/shingen_kofu_fuchu_castletown_map.jpg
+  - 40 ai:S04 wide
+  - 41 ai:S04 left
+  - 42 frame:paintings/mitsunari_asano_nagamasa_portrait.jpg
+  - 43 ai:S09 wide
+  - 44 part:paintings/mitsunari_odawara_hiroshige.jpg
+  - 45 ai:S05 wide
+  - 46 ai:S04 right
+  - 47 ai:S05 left
+  - 48 ai:S09 left
+  - 49 ai:S09 right
+  - 50 ai:S06 wide
+  - 51 ai:S06 left
+  - 52 frame:paintings/hidenaga_rikyu_tohaku.jpg
+  - 53 ai:S05 right
+  - 54 ai:S07 wide
+  - 55 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 56 ai:S07 left
+  - 57 ai:S04 wide
+  - 58 ai:S09 left    # 12-06 後半：S04 が22秒続くのを切る
+  - 59 ai:S01 wide
+  - 60 ai:S09 wide
+  # 第4章（61〜73）
+  - 61 ai:S07 right
+  - 62 ai:S09 left
+  - 63 ai:S06 wide
+  - 64 frame:paintings/hideyoshi_portrait_seisho_1599.jpg
+  - 65 ai:S09 wide
+  - 66 ai:S09 right
+  - 67 ai:S04 wide
+  - 68 ai:S09 left
+  - 69 ai:S09 wide
+  - 70 ai:S08 wide
+  - 71 ai:S08 left
+  - 72 ai:S09 right
+  - 73 part:paintings/toshiie_odawara_castle_ndl75_trim.jpg
+  # 第5章（74〜86）
+  - 74 ai:S04 wide
+  - 75 ai:S09 right   # 12-06 後半：8月（秋）に青田の S02 は合わない
+  - 76 ai:S13 left    # 12-06 後半：同上（秋の山あいの町）
+  - 77 ai:S10 wide
+  - 78 ai:S10 left
+  - 79 ai:S15 wide
+  - 80 ai:S09 wide
+  - 81 ai:S10 right
+  - 82 ai:S15 right   # 12-06 後半：8月（秋）に夏の緑の S03 は合わない
+  - 83 ai:S09 left
+  - 84 ai:S05 wide
+  - 85 ai:S01 wide
+  - 86 ai:S15 left    # 12-06 後半：同上（季節の出ない S15）
+  # 第6章（87〜107）87〜89 冬・90〜98 春・99〜 秋
+  - 87 ai:S11 wide
+  - 88 ai:S11 left
+  - 89 ai:S15 right   # 12-06 後半：S11 が30秒続くのを切る（季節の出ない S15）
+  - 90 ai:S06 wide
+  - 91 ai:S04 wide
+  - 92 ai:S12 wide
+  - 93 ai:S12 left
+  - 94 ai:S09 wide
+  - 95 ai:S04 left
+  - 96 ai:S04 right
+  - 97 ai:S09 left
+  - 98 ai:S12 right
+  - 99 ai:S10 wide    # 12-06 後半：天正19年7月（秋）に夏の緑の S03 は合わない
+  - 100 ai:S15 left   # 12-06 後半：同上（青田の S02 を外す）
+  - 101 ai:S13 wide
+  - 102 ai:S13 left
+  - 103 ai:S14 wide
+  - 104 part:paintings/masamune_sendai_castle_map_edo.jpg
+  - 105 ai:S13 right
+  - 106 ai:S14 left
+  - 107 ai:S01 left
+  # 分岐1（108〜121）
+  - 108 ai:S09 wide
+  - 109 ai:S10 wide
+  - 110 ai:S02 wide
+  - 111 ai:S15 wide
+  - 112 ai:S15 left
+  - 113 ai:S03 wide
+  - 114 ai:S02 left
+  - 115 ai:S15 right
+  - 116 ai:S13 wide
+  - 117 ai:S09 left
+  - 118 ai:S02 right
+  - 119 ai:S15 wide
+  - 120 part:paintings/masamune_sendai_castletown_1789.jpg
+  - 121 ai:S14 wide
+  # 分岐2（122〜130）
+  - 122 ai:S14 left
+  - 123 ai:S13 wide
+  - 124 ai:S13 left
+  - 125 ai:S15 wide
+  - 126 ai:S11 wide
+  - 127 part:paintings/masamune_sendai_castle_map_edo.jpg
+  - 128 frame:paintings/masamune_sendai_castle_hasui_1933.jpg
+  - 129 ai:S03 wide
+  - 130 ai:S04 wide
+  # まとめ（131〜138）
+  - 131 ai:S15 wide
+  - 132 ai:S02 wide
+  - 133 ai:S15 left
+  - 134 ai:S05 wide
+  - 135 frame:paintings/masamune_portrait_mitsusada.jpg
+  - 136 ai:S04 wide
+  - 137 ai:S05 left
+  - 138 ai:S16 wide
+  - end ai:S16 left
+
+figures: []
+
+focus: {}
+
+fx:
+  S04: {lamp: {region: [0.1, 0.2, 0.5, 0.75]}}
+  S09: {lamp: {region: [0.6, 0.1, 0.95, 0.5]}}
+  S11: {smoke: {region: [0.2, 0.1, 0.9, 0.5]}}
+
+paint_fx:
+  paintings/masamune_portrait_mitsusada.jpg: {crop: [0.0, 0.30, 1.0, 0.95]}    # 上の空いた絹地を外す（masamune_main_look と同じ）
+
+parts:
+  - {type: names, from: 7, to: 8, title: この物語で覚えてほしい名前, every: 0.7,
+     items: [[伊達政宗, 奥州の大名・23歳, paintings/masamune_portrait_yasunobu.jpg, [0.48, 0.42]],
+             [豊臣秀吉, 小田原の北条を囲む, paintings/hideyoshi_portrait_date_1599.jpg, [0.5, 0.3]],
+             [浅野長政, 秀吉の側の取次, paintings/mitsunari_asano_nagamasa_portrait.jpg, [0.5, 0.3]]]}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 7, note: 序章 覚えてほしい名前}
+  - {line: 45, note: 第3章 9日後}
+  - {line: 69, note: 第4章 見つかりませんでした}
+  - {line: 109, note: 分岐1 もしもの表}
+  - {line: 119, note: 分岐1 推論の表}
+  - {end: true, note: 終了画面の空き}

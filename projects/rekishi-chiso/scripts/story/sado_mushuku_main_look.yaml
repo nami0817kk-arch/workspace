@@ -1,0 +1,218 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：佐渡金山の無宿人（scripts/sado-mushuku-story.yaml）。chiso/storymain.py が読む。
+# 12-06 作成（12/12 19:00 公開予定）。八丈島の流人の rujin_main_look.yaml を写した。台本には手を入れない（承認のあと）。
+# 絵の方針：AI 絵（Gemini、12-06、/u/0 の1つの会話）。ダウンロードが止まったので、ページ上の絵を原寸（1376x768）で写して 1920x1080 に広げた（out/story/sado_mushuku/main/<名>.jpg）。
+#   江戸時代の佐渡・相川：手掘りの坑道・木の支柱・素焼きの小皿の灯明（魚油）・目籠・谷間の竹矢来の小屋。電灯・レール・ヘルメット・ガラスのランプは描かない。字・紋は描かない。実在の人物の顔は描かない。
+#   季節：秋か季節の出ない絵だけ。秋の草木が出る絵（S02・S03・S05・S08・S20）は、月の分かる夏・冬・春の行（1778年4月の命令・天保の4月15日の出立・2月の火事と争い・春の風邪・4月の供養祭）に当てない。
+#   S10 は紅葉を消して作り直した（2月の火事）。S16（追手の船）は2度作っても洋式の銃・オール・洋船が出たので使わない。S04 は紋の目立たない無地と別々の顔で作り直した。S08 の右奥の金属の煙突と S21 の右奥の不気味な人影は、切り出しでは外せない（寄りは1.32倍まで）ので、煙突・人影を描かない指定で Gemini で作り直した。S02 は奥に煙を出す四角い塔（煙突に見える）が出たので、塔・櫓・煙なしの指定で作り直した。「漁船で島抜け」の行（87・90・93）は護送船の S06 をやめ、月夜の浜から漁船が逃げる S23 を新しく作って当てた。S13（鍛冶小屋）は西洋の金床・ふいご・肌着が出たので使わない。S01・S11 以外の灯明は壺形に近いものがあるので小さく映す。
+#   CEND は S22 を左右反転して作った（人物・字が無い風景なので反転してよい）。T1・T2 はサムネ用（動画では使わない。本命は T2＝左端のガラスのランプを切り落としたもの）。S07 は作らなかった。
+script: scripts/sado-mushuku-story.yaml
+out: sado_mushuku_story_main
+art_dir: out/story/sado_mushuku/main
+main_art_dir: out/story/sado_mushuku/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 罪のない無宿を送れ, now: null, dates: {1: 1778年, 3: null}}
+  1: {label: 第1章 なぜ佐渡へ送られたのか, now: null, dates: {10: 1637年, 11: 1636年, 12: null, 15: 1777年, 16: null, 22: 1778年4月, 24: 1777年, 25: null}}
+  2: {label: 第2章 どうやって佐渡へ運ばれたのか, now: null, dates: {31: 1778年, 34: null, 35: 1779年, 36: null, 39: 1828年, 41: 1792年, 42: null}}
+  3: {label: 第3章 どこに住まわされたのか, now: null, dates: {46: 1840年, 47: null, 51: 1782年2月, 53: 1796年, 54: 1825年, 55: null}}
+  4: {label: 第4章 水替とは、どんな仕事だったのか, now: null, dates: {66: 1781年, 67: 1794年, 68: null, 69: 1791年, 70: null}}
+  5: {label: 第5章 本当に罪人ではなかったのか, now: null, dates: {75: 1788年, 76: 1790年, 78: 1830年, 79: 1798年, 80: null, 81: 1823年, 83: 1830年, 84: null}}
+  6: {label: 第6章 逃げた者は、どうなったのか, now: null, dates: {86: 1780年6月, 88: null, 89: 1822年7月, 91: 1823年7月, 93: null, 95: 1826年, 96: 1806年, 98: null, 99: 1809年, 100: 1810年2月, 101: null}}
+  7: {label: 第7章 小屋から出られたのか, now: null, dates: {104: 1785年, 106: null, 108: 1808年, 109: 1807年, 110: 1809年, 111: null, 112: 1818年, 113: 1821年, 114: 1823年, 115: 1814年, 118: null}}
+  8: {label: 第8章 生きて帰れなかったのか, now: null, dates: {124: 1824年, 125: null, 126: 1853年, 128: 1854年7月, 130: null, 133: 1973年, 134: null}}
+  9: {label: まとめ 佐渡金山の無宿人は、どう暮らしたのか, now: null, dates: {}}
+no_tag_from: 135
+
+references:
+  - "『佐渡年代記』中巻・下巻（佐渡郡教育会、1935〜1938）・岩木拡『相川町誌』（1927）"
+  - "『古事類苑』法律部（鑛山役夫・寄場人足）・『安永撰要類集』・『大赦調書』・『七十冊物類集』・勝海舟 編『吹塵録』余録・『川路聖謨文書』"
+  - "橋本賢一「佐渡金銀山への水上輪導入と水学宗甫」（國學院雑誌 122巻4号、2021）"
+  - "観光庁 多言語解説文（宗太夫坑）・新潟県観光協会「無宿人の墓」・新潟日報（2024・2025）"
+
+credits: {}
+ai:
+  S01: {scene: 坑道の底で桶を手渡して水を汲み上げる水替たち, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S02: {scene: 相川の金銀山の割れた山と谷あいの小屋（秋）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 江戸の裏路地にしゃがみ込む無宿の男たち（秋）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S04: {scene: 座敷で閉じた書状を前に向き合う役人2人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S05: {scene: 目籠に入れられ街道を担がれていく一行（秋）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 荒れた海を佐渡へ渡る一枚帆の和船, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S08: {scene: 谷間の竹矢来に囲まれた水替小屋（秋の夕暮れ）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S09: {scene: 夜の水替小屋の中で雑魚寝する男たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 夜に燃える小屋場（木々なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S11: {scene: 坑道の土の棚の素焼きの小皿の灯明, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S12: {scene: 請船の箱から箱へ桶で汲み移す手繰, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S14: {scene: 鏨と槌で鉱石を掘る坑夫, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S15: {scene: 夜の磯で漁船を押し出して逃げる男たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S17: {scene: 小屋の前の通りに立つ無地の捨札, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S18: {scene: 紙漉き小屋で紙を漉く元の水替, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S19: {scene: 夕暮れの鉱山町で妻と家へ向かう坑夫の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S20: {scene: 山あいの苔むした古い墓（字なし・秋）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S21: {scene: 煙が満ちていく坑道と灯明, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S22: {scene: 夕暮れの相川の海と港町（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S23: {scene: 月夜の浜から沖へ遠ざかる2艘の漁船（籠・帆なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの相川の海（S22 の左右反転、右に余白）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:S01 wide
+- 1 ai:S04 wide
+- 2 ai:S09 left
+- 3 ai:S12 wide
+- 4 ai:S08 wide
+- 5 ai:S19 wide
+- 6 ai:S04 right
+- 7 ai:S06 wide
+- 8 ai:S02 wide
+- 9 ai:S01 right
+- 10 ai:S12 left
+- 11 ai:S06 right
+- 12 ai:S12 wide
+- 13 ai:S02 left
+- 14 ai:S03 wide
+- 15 ai:S04 left
+- 16 ai:S04 right
+- 17 ai:S04 wide
+- 18 ai:S09 left
+- 19 ai:S01 left
+- 20 ai:S14 wide
+- 21 ai:S06 left
+- 22 ai:S04 wide
+- 23 ai:S17 wide
+- 24 ai:S03 left
+- 25 ai:S04 right
+- 26 ai:S02 wide
+- 27 ai:S05 left
+- 28 ai:S05 wide
+- 29 ai:S05 right
+- 30 ai:S05 wide
+- 31 ai:S06 wide
+- 32 ai:S06 left
+- 33 ai:S02 wide
+- 34 ai:S01 wide
+- 35 ai:S06 right
+- 36 ai:S04 left
+- 37 ai:S06 wide
+- 38 ai:S03 right
+- 39 ai:S05 left
+- 40 ai:S05 right
+- 41 ai:S06 left
+- 42 ai:S08 right
+- 43 ai:S08 wide
+- 44 ai:S08 left
+- 45 ai:S11 wide
+- 46 ai:S17 left
+- 47 ai:S09 wide
+- 48 ai:S04 left
+- 49 ai:S08 wide
+- 50 ai:S09 right
+- 51 ai:S10 wide
+- 52 ai:S09 left
+- 53 ai:S17 right
+- 54 ai:S17 wide
+- 55 ai:S02 wide
+- 56 ai:S20 wide
+- 57 ai:S06 right
+- 58 ai:S12 right
+- 59 ai:S01 wide
+- 60 ai:S01 left
+- 61 ai:S01 right
+- 62 ai:S12 wide
+- 63 ai:S12 left
+- 64 ai:S01 wide
+- 65 ai:S09 wide
+- 66 ai:S01 right
+- 67 ai:S11 wide
+- 68 ai:S21 left
+- 69 ai:S14 left
+- 70 ai:S09 right
+- 71 ai:S11 wide
+- 72 ai:S14 wide
+- 73 ai:S06 wide
+- 74 ai:S04 right
+- 75 ai:S17 left
+- 76 ai:S04 wide
+- 77 ai:S03 left
+- 78 ai:S04 right
+- 79 ai:S03 wide
+- 80 ai:S02 left
+- 81 ai:S09 wide
+- 82 ai:S12 wide
+- 83 ai:S09 left
+- 84 ai:S08 right
+- 85 ai:S15 wide
+- 86 ai:S15 left
+- 87 ai:S23 left
+- 88 ai:S17 wide
+- 89 ai:S15 wide
+- 90 ai:S23 wide
+- 91 ai:S11 wide
+- 92 ai:S15 left
+- 93 ai:S23 right
+- 94 ai:S04 right
+- 95 ai:S17 wide
+- 96 ai:S03 left
+- 97 ai:S02 left
+- 98 ai:S09 left
+- 99 ai:S17 right
+- 100 ai:S09 wide
+- 101 ai:S08 wide
+- 102 ai:S04 wide
+- 103 ai:S08 left
+- 104 ai:S04 left
+- 105 ai:S14 wide
+- 106 ai:S06 right
+- 107 ai:S19 left
+- 108 ai:S22 wide
+- 109 ai:S18 wide
+- 110 ai:S19 wide
+- 111 ai:S19 right
+- 112 ai:S06 wide
+- 113 ai:S04 right
+- 114 ai:S12 left
+- 115 ai:S04 wide
+- 116 ai:S01 wide
+- 117 ai:S20 left
+- 118 ai:S08 right
+- 119 ai:S20 wide
+- 120 ai:S21 wide
+- 121 ai:S20 right
+- 122 ai:S09 right
+- 123 ai:S05 wide
+- 124 ai:S09 left
+- 125 ai:S14 right
+- 126 ai:S20 wide
+- 127 ai:S21 left
+- 128 ai:S21 wide
+- 129 ai:S11 wide
+- 130 ai:S20 left
+- 131 ai:S01 left
+- 132 ai:S22 left
+- 133 ai:S11 wide
+- 134 ai:S04 wide
+- 135 ai:S02 wide
+- 136 ai:S05 wide
+- 137 ai:S15 wide
+- 138 ai:S19 wide
+- 139 ai:S01 wide
+- 140 ai:S20 wide
+- 141 ai:S22 right
+- end ai:CEND wide
+focus: {}
+fx:
+  S11: {lamp: {region: [0.3, 0.5, 0.5, 0.72]}}
+  S21: {lamp: {region: [0.33, 0.7, 0.47, 0.88]}, smoke: {region: [0.3, 0.1, 0.8, 0.8]}}
+  S10: {fire: {region: [0.3, 0.0, 0.85, 0.7]}}
+  S22: {water: {region: [0.0, 0.36, 0.65, 0.65]}}
+  S06: {water: {region: [0.0, 0.5, 1.0, 1.0]}}
+  S23: {water: {region: [0.15, 0.27, 1.0, 0.7]}, fire: {region: [0.8, 0.7, 0.86, 0.84]}}
+figures: []
+parts: []   # 史料の札は原文を確かめたものだけ。今回は台本の card で足りるので出さない
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 26, note: 送り始めた年の数直線}
+- {line: 31, note: 江戸から佐渡への地図}
+- {line: 38, note: 道中の病死の棒グラフ}
+- {line: 56, note: 送られた総数の表}
+- {line: 130, note: 墓と町誌の表}
+- {end: true, note: 終了画面}

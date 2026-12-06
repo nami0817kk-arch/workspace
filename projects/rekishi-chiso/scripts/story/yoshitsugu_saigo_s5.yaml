@@ -1,0 +1,149 @@
+# 物語完結型ショート 大谷吉継の最期 s5（2026-12-06）。本編 scripts/yoshitsugu-saigo-story.yaml（12/11 19:00 公開、video_id yJZ5c0NZHtQ）の第5章から。12/12 19:30 に予約。
+# 形式は kasuga_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（大谷吉継の最期_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/yoshitsugu_saigo/main/）の切り出しだけ。秀秋・吉継の顔は無い絵だけ。死の場面は描かない。
+# 切り口：小早川秀秋への「人面獣心」「3年のあいだに祟りをなさん」は、1713年の関原軍記大成が「俗本」の話として引き、すぐあとで尚古自身が「おおかた偽り」と退けた。
+#   辞世「契りあらば」は今回たどった中では1739年の常山紀談。1670年の本朝通鑑には平塚の使いだけで歌は無い。
+#   カード15には「自害のとき」「小早川の陣へ向かって」が無いので言わない（本編 第5章の1行目はこれを言っている。報告に書いた）。歌の下の句はカードに無いので読まない。
+#   「俗本」は1713年より前の本だが、年は分からない → 締めは「今回たどった本で」と範囲を言う。
+# hook＝小早川への呪いの言葉は、どの本に書かれていたのか（答えはこのショートの中：1713年の関原軍記大成が俗本から引き、偽りと退けた）
+# tease＝首を隠した家臣、湯浅五助の話は、本ごとに、どう変わったのか（本編 第6章：泥の中／田の中／山のきわ・約束）
+# 数え直し：1713−1600＝113年後、1739−1600＝139年後（どちらも「100年以上あと」）。
+title: "大谷吉継｜呪いと辞世の出どころ"
+yt_title: "大谷吉継が小早川秀秋に残した「祟りをなさん」　その話を載せた軍記の書き手は、偽りと退けていた"
+description: |-
+  大谷吉継が小早川秀秋に「人面獣心なり、3年のあいだに祟りをなさん」と言った、という話はよく知られています。この話を載せる1713年の『関原軍記大成』は、世間に出回っていた本（俗本）の話として引き、すぐあとで、秀秋の死は病によるもので、祟りの話はおおかた偽りだろう、と退けています。
+  辞世として知られる「契りあらば六つのちまたに」の歌は、今回たどった中では、1739年の『常山紀談』に出てきます。味方の平塚為広が送った歌に、吉継が甥の僧、祐玄に書かせて返した、という形です。1670年の『本朝通鑑』には平塚の使いは出てきますが、歌はありません。
+  本編では、吉継の首の行方を、のちの時代の本がどう書いたのかを、書かれた順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#大谷吉継"
+- "#小早川秀秋"
+- "#関ヶ原の戦い"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。亡くなる場面そのものは描いていません。"
+art_dir: out/story/yoshitsugu_saigo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshitsugu_saigo_story_s5
+header:
+  tag: "大谷吉継（関ヶ原の武将）"
+  title: "小早川への《呪い》、出どころは？"
+now:
+- {at: "1713年", text: "1713年　関原軍記大成", point: 1}
+- {at: "1739年", text: "1739年　常山紀談", point: 2}
+- {at: "1670年", text: "1670年　本朝通鑑", point: 0}
+- {at: "今回たどった本で", text: "関ヶ原から100年以上あと", point: 2}
+timeline:
+- {label: "1670"}
+- {label: "1713"}
+- {label: "1739"}
+shots:
+  Y01_1:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y01.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "関ヶ原の山あいの戦場の遠景"
+  Y01_2:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y01.jpg"
+    focus: [0.62, 0.5]
+    move: "left"
+    must: "戦場の陣幕と旗（別の寄り）"
+  Y05_3:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y05.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "江戸の書庫の和綴じの本"
+  Y05_4:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y05.jpg"
+    focus: [0.38, 0.5]
+    move: "right"
+    must: "古い本（別の寄り）"
+  Y22_5:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y22.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "美濃の平野と山すその遠景"
+  Y18_6:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y18.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "陣幕の内で平伏する若い武士の後ろ姿"
+  Y12_7:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y12.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "書斎で書き物をする手元"
+  Y05_8:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y05.jpg"
+    focus: [0.62, 0.5]
+    move: "in"
+    must: "古い本（別の寄り）"
+  Y03_9:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y03.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "山のきわの木立の根元と落ち葉"
+lines:
+  # fact: yoshitsugu-saigo-15
+- 語り: "大谷吉継は、小早川に、呪いの言葉を残した、と伝わる。その話を載せた軍記の書き手は、自分で、偽りだと退けていた。"
+  shot: Y01_1
+  tone: 強調
+  pause: 0.12
+  # fact: yoshitsugu-saigo-15
+- 語り: "吉継は、小早川秀秋に、人面獣心なり、3年のあいだに、祟りをなさん、と言った。"
+  shot: Y01_2
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-15
+- 語り: "この話を載せるのは、1713年の関原軍記大成。ただし、世間に出回っていた本、俗本の話として引いている。"
+  shot: Y05_3
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-15
+- 語り: "そして、次の頁で、秀秋の死は病によるとし、祟りの話は、おおかた偽りだろう、と退ける。"
+  shot: Y05_4
+  tone: 強調
+  pause: 0.12
+  # fact: yoshitsugu-saigo-19
+- 語り: "辞世として知られる、契りあらば、六つのちまたに、と始まる歌。"
+  shot: Y22_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-19
+- 語り: "この歌は、1739年の常山紀談に出てくる。味方の平塚為広が送った歌への返しの歌だ。"
+  shot: Y18_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-19
+- 語り: "1670年の本朝通鑑には、平塚の使いは出てくるが、歌は無い。"
+  shot: Y12_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-15, yoshitsugu-saigo-19
+- 語り: "今回たどった本で、呪いも、辞世も、出てくるのは、関ヶ原から、100年以上あとの本だった。"
+  shot: Y05_8
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-11, yoshitsugu-saigo-16, yoshitsugu-saigo-17, yoshitsugu-saigo-18
+- 語り: "では、首を隠した家臣、湯浅五助の話は、本ごとに、どう変わっていったのか。"
+  shot: Y03_9
+  tone: 疑問
+  pause: 0.12

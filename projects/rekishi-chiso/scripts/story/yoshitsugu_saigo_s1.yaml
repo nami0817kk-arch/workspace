@@ -1,0 +1,145 @@
+# 物語完結型ショート 大谷吉継の最期 s1（2026-12-06）。本編 scripts/yoshitsugu-saigo-story.yaml（12/11 19:00 公開、video_id yJZ5c0NZHtQ）の第4章から。12/12 09:30 に予約。
+# 形式は kasuga_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（大谷吉継の最期_facts_20261205.yaml、yoshitsugu-saigo-NN）だけ。史料にない様子（霧・雨・声）は足さない。
+# 絵：本編の AI 絵（out/story/yoshitsugu_saigo/main/ Y01〜Y24）の切り出しだけ。慶長5年9月＝旧暦の秋（季節は言わない）。死の場面は描かない。
+# 切り口：合戦の当日、京都の神官の日記『舜旧記』が吉継の討死を書きとめた。2日後の『時慶記』は14日・赤坂と書き、奈良の『中臣祐範記』は切腹とも討死とも書く（記録の食い違い）。
+# hook＝京都の日記は、吉継の死を、その日に何と書いたのか（答えはこのショートの中：討死、小早川の反逆による）
+# tease＝馬の上で腹を切った、という話は、いつ、どの本に出てくるのか（本編 第3章：慶長年中卜斎記 1655年までに・本朝通鑑 1670年）
+# 数え直し：9月15日 → 9月17日＝2日後。巳の刻＝午前10時ごろ（カードの白峰訳の注）。
+title: "大谷吉継｜京の日記はその日に"
+yt_title: "大谷吉継の死を、京都の日記は合戦の当日に書きとめていた　舜旧記・時慶記・中臣祐範記で割れる書き方"
+description: |-
+  関ヶ原で敗れた大谷吉継。京都の神官、梵舜の日記『舜旧記』は、慶長5年9月15日の条に「大谷は討死。小早川の反逆による。巳の刻」と書きとめています（白峰旬2016の現代語訳による）。
+  2日後の公家の日記『時慶記』は「去る14日、赤坂の方で合戦があり、大谷が討死した」と、日付と場所がずれた形で伝え、奈良の『中臣祐範記』は、切腹したとも、討死したとも書いています。
+  本編では、吉継の首の行方を、のちの時代の本がどう書いたのかを、書かれた順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#大谷吉継"
+- "#関ヶ原の戦い"
+- "#小早川秀秋"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。亡くなる場面そのものは描いていません。"
+art_dir: out/story/yoshitsugu_saigo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshitsugu_saigo_story_s1
+header:
+  tag: "大谷吉継（関ヶ原の武将）"
+  title: "京の日記は、《その日》に何と？"
+now:
+- {at: "9月15日", text: "慶長5年9月15日　京都", point: 0}
+- {at: "公家の日記", text: "慶長5年9月17日　京都", point: 1}
+- {at: "奈良の春日社", text: "慶長5年9月（日は不明）　奈良", point: 1}
+- {at: "馬の上", text: "のちの時代の本", point: 1}
+timeline:
+- {label: "9月15日"}
+- {label: "9月17日"}
+shots:
+  Y01_1:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y01.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "関ヶ原の山あいの戦場の遠景"
+  Y06_2:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y06.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "京都の神社で神官が日記を書く手元"
+  Y06_3:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y06.jpg"
+    focus: [0.4, 0.5]
+    move: "left"
+    must: "神官の手元（別の寄り）"
+  Y05_4:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y05.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "書庫の和綴じの本と巻物"
+  Y01_5:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y01.jpg"
+    focus: [0.62, 0.5]
+    move: "right"
+    must: "戦場の陣幕と旗（別の寄り）"
+  Y12_6:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y12.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "公家の書斎で日記を書く手元"
+  Y22_7:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y22.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "美濃の平野と山すその遠景"
+  Y23_8:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y23.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "奈良の春日社を思わせる参道と石灯籠"
+  Y17_9:
+    kind: "ai"
+    file: "yoshitsugu_saigo/main/Y17.jpg"
+    focus: [0.5, 0.45]
+    move: "in"
+    must: "馬に乗る武将の後ろ姿"
+lines:
+  # fact: yoshitsugu-saigo-01
+- 語り: "大谷吉継の死を、京都の神官は、合戦のその日の日記に、書きとめていた。"
+  shot: Y01_1
+  tone: 強調
+  pause: 0.12
+  # fact: yoshitsugu-saigo-01
+- 語り: "慶長5年9月15日。関ヶ原の合戦の日だ。京都の神官、梵舜の日記、舜旧記は、その日の条に、こう書く。"
+  shot: Y06_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-01
+- 語り: "大谷は討死。小早川の反逆による。時は、巳の刻、いまの午前10時ごろ、と。"
+  shot: Y06_3
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-01
+- 語り: "研究者の白峰旬さんの調べでは、京都と奈良の、4つの日記に、吉継の討死が出てくる。"
+  shot: Y05_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-01
+- 語り: "一方で、三成が討死した、宇喜多秀家が自害した、という記事は、誤った知らせだった。"
+  shot: Y01_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-03
+- 語り: "公家の日記、時慶記は、2日後の17日に、こう書く。去る14日、赤坂の方で合戦があり、大谷が討死した。"
+  shot: Y12_6
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-03
+- 語り: "日付も、場所も、ずれて伝わっていた。"
+  shot: Y22_7
+  tone: 重い
+  pause: 0.12
+  # fact: yoshitsugu-saigo-02
+- 語り: "奈良の春日社の、中臣祐範の日記は、同じ吉継の死を、切腹した、とも、討死した、とも書く。"
+  shot: Y23_8
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshitsugu-saigo-04, yoshitsugu-saigo-11
+- 語り: "では、吉継が、馬の上で腹を切った、という話は、いつ、どの本に出てくるのか。"
+  shot: Y17_9
+  tone: 疑問
+  pause: 0.12
