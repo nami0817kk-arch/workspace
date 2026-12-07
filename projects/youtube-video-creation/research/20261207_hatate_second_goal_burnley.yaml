@@ -1,0 +1,153 @@
+# 取材メモ（2026年12月7日）旗手怜央が今季リーグ戦2ゴール目。バーンリーはプレストンと1-1で、降格圏の22位のまま（ニュースのショート。見せ方 X。旗手本人の言葉は無し）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# リーグの確認: イングランド2部（EFLチャンピオンシップ）第19節。ESPN は eng.2。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com eng.2 summary event=401880122、2026-12-06 12:00 UTC、ターフ・ムーア）: バーンリー 1-1 プレストン・ノース・エンド。
+#       17分 旗手怜央（右足、ゴールエリアの右から。セットプレーの流れ、アシスト ルーカス・ピレス）／63分 旗手に警告／66分 ディヴァインのPK／73分 旗手→ヴァーディ、バネル→ラムジー。
+#       シュート バーンリー22本（枠内6）・プレストン13本（枠内3）。支配率 62.8% 対 37.2%。旗手は先発（シュート2・枠内1）。
+#   ・ESPN 順位表（eng.2、12/7 取得）: バーンリー 22位 19試合2勝9分8敗 勝ち点15。20位ワトフォード・21位リンカーンは勝ち点16 → 残留圏まで1。23位プレストン 勝ち点14。24チーム中、下の3つが降格圏。
+#   ・ESPN 日程（eng.2 scoreboard）: 次は 12/9（水）敵地サウサンプトン戦（20:00 UTC）、12/12 敵地シェフィールド・ユナイテッド戦。
+#   ・サッカーキング 2235326（入口、全文）: 第19節。旗手はカレンと中盤でコンビ。17分、ピレスのFKに旗手が「わずかに触れ」てゴール。PKは65分と書く。73分にヴァーディ投入。1-1。
+#   ・BBC（live cmy0xpwwn9klt、試合リポートと試合後の言葉、全文）:
+#       「The midfielder's barely noticeable flick sent Lucas Pires' low free-kick into the bottom left corner」
+#       「Lucas Pires was initially credited with Burnley's goal, but it was eventually given to Reo Hatate following a barely noticeable deflection」
+#       「Burnley's winless league run at home stretched to 25 matches」「Without a home league win since they beat Leeds United 2-0 in the top flight on 18 October, 2025」（見出しは 414-day）
+#       「The result leaves both teams in relegation places, with Burnley now one point behind Lincoln」「equaliser from a highly debatable penalty」（主審マドリー。ピレスがクラークを引き倒したという判定）
+#       セレスティーニ監督（BBC Radio Lancashire）: "I think if one team was to win today, it was us." "We should have been two or three zero in the first half, but football is like that."
+#       主将カレン（Sky Sports に。BBC が掲載）: "I haven't seen it back but from what I'm hearing it's very soft. … if everyone has seen it and is saying it's not a penalty then we've been hard done by today to concede that." "But we had enough chances to win the game as well so we've got to look at ourselves."
+#   ・Burnley Express（MSN 転載の本文）: 「first home league win in 414 days」になるはずだった。セレスティーニ「if one team was to win, if it's honest, it must be Burnley」「We must accept and work hard for Wednesday」。シュート21本と書く（ESPN は22本）。
+#   ・スポーティングニュース日本版（12/7）: Burnley Express の採点で旗手は10点満点の7点。GKワイス、DFアフメドホジッチ、MFカレンと並ぶチーム最高点。
+#       採点の原文（Burnley Express の採点の一覧）は MSN の転載に本文が無く、直接は読めなかった → 点数だけを言い、寸評の言葉は引かない。
+#   ・前の回 20261129_hatate_burnley_assist のメモ（ESPN で確かめ済み）: 今季リーグ戦の2勝は 10/10 ワトフォード戦（敵地 0-4、旗手1ゴール1アシスト）と 11/28 ミルウォール戦（敵地 0-1、旗手アシスト）。どちらも敵地。11/29 時点で今季リーグ戦1ゴール3アシスト → この日で2ゴール3アシスト。
+# 本人の言葉: 旗手の試合後の言葉は見つからなかった（BBC・サッカーキング・Burnley Express・スポーティングニュース、ニュース検索の見出しを当たった。クラブ公式は本文が読めず、動画は監督とローレントだけ）。→ X。監督と主将の言葉はある。
+# 気をつけた食い違い:
+#   ・PKの分: サッカーキングは65分、ESPN と BBC は66分 → 66分。
+#   ・シュート: Burnley Express は21本、ESPN は22本 → ESPN の22本。
+#   ・得点の記録: はじめピレスの得点、あとで旗手に改められた（BBC）。ESPN の記録は旗手のゴール・ピレスのアシスト。
+#   ・監督の表記: サッカーキングは触れず。過去の回（10/30・11/29）にそろえて「セレスティーニ」。
+#   ・「ホーム25試合勝ちなし・414日」は BBC と Burnley Express で一致。最後のホーム勝利は 2025年10月18日のリーズ戦（プレミアリーグ）。FAカップのミルウォール戦（1月）はリーグ戦ではない。
+#   ・次の試合: カレンと監督は「水曜」。ESPN は 12/9 20:00 UTC のサウサンプトン戦 → 「9日、敵地でサウサンプトン戦」。
+#   ・前の回 11/29（アシストと監督の初勝利）と重ならないよう、ミルウォール戦の中身は言わない。今季の2勝がどちらも敵地、という見立ての1行だけ。
+# 【言わないこと】ヴァーディの話／BBC の「勝っている状態から落とした勝ち点27」（いつからの数字か書いていない）／移籍の噂。
+# 写真（目で見た。バーンリー公式のニュース一覧にあった、この試合の写真）:
+#   01＝ゴールを喜ぶ場面。背中に「REO 5」の旗手と、向き合う背番号23のピレス、手前に笑う味方（1200x800。縦に切ると450pxなのでショートの並びには入れず、行の写真に使う）／
+#   02＝ボールを運ぶルーカス・ピレス（説明に Lucas Pires Preston North End）／03＝ベンチ前で手をたたくセレスティーニ監督（説明に Fabio Celestini Preston North End）／
+#   04＝ドリブルするバネル。後ろに背番号5の旗手（説明に Jaydon Banel Preston North End）。
+#   顔のはっきり見える旗手の写真はこの試合のものが取れず、ショートの冒頭には 11/29 の回の Commons の写真（Celtic-20240722-037 (cropped)、CC BY-SA 4.0 Hameltion、2024年セルティック時代）を使う。
+#   外したもの: サッカーキング（Getty）、スポーティングニュース（Getty・AP の表記）、BBC（Getty）、クラブ公式の監督インタビュー動画の絵（動画の静止画かもしれないので使わない）、クラブ公式の PA- で始まる写真。
+#   写真の記事: https://www.burnleyfootballclub.com/news
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [旗手怜央, バーンリー, プレストン, セレスティーニ監督, ピレス, カレン]
+
+short_style: X
+short_hook_word: かすかに触れた先制点
+short_photos:
+  - assets/images/20261129_hatate_burnley_assist/01_v.jpg
+  - assets/images/20261207_hatate_second_goal_burnley/02_v.jpg
+  - assets/images/20261207_hatate_second_goal_burnley/04_v.jpg
+  - assets/images/20261207_hatate_second_goal_burnley/03_v.jpg
+short_question: 旗手怜央のバーンリーは、次のサウサンプトン戦で降格圏を抜け出せると思いますか。
+short_telops: []
+
+theme:
+  id: hatate_second_goal_burnley
+  league: england
+  league_name: イングランド2部
+  prefix: ""
+  title: 旗手怜央が今季2ゴール目。それでも降格圏を出られない理由
+  hook: ""
+  question: 旗手怜央が先制点を決めたのに、バーンリーはなぜ降格圏を抜け出せなかったのか
+  takeaway: シュート22本で、得点は旗手の1点だけ。バーンリーはホームのリーグ戦で25試合勝てていない。今季の2勝はどちらも敵地で、どちらも旗手が点に絡んだ試合だった
+
+thumbnail:
+  layout: face
+  line1: 旗手怜央 今季2ゴール目
+  line2: それでも降格圏
+  tags: [旗手怜央, バーンリー]
+  photo: assets/images/20261207_hatate_second_goal_burnley/01_w.jpg
+  short_photo: assets/images/20261129_hatate_burnley_assist/01_v.jpg
+
+answer: シュート22本で1点。PKで追いつかれ、勝ち点1の差で降格圏の22位のまま
+watch: 9日、敵地でのサウサンプトン戦
+
+sections:
+  - id: what
+    main: true
+    heading: 旗手怜央の今季2ゴール目は、どんな形だったのか
+    tier: 報道
+    telop: セレスティーニ監督「勝つチームがあるとすれば、うちだった」
+    say:
+      - text: イングランド2部のバーンリーで、旗手怜央が先制点。
+      - text: それでもホームのプレストン戦は1対1の引き分け。監督はこう話しました。
+      - voice: セレスティーニ監督
+        text: きょう勝つチームがあるとすれば、それはうちでした。
+        emph: true
+        image: assets/images/20261207_hatate_second_goal_burnley/03_w.jpg
+      - text: 得点は前半17分。味方のDFピレスが、低いフリーキックを蹴ります。
+        image: assets/images/20261207_hatate_second_goal_burnley/02_w.jpg
+      - text: ゴール前にいた旗手が、右足でかすかに触れてコースを変え、ボールはゴールの隅へ。
+        image: assets/images/20261207_hatate_second_goal_burnley/01_w.jpg
+      - text: あまりにわずかな接触で、はじめは蹴ったピレスの得点とされ、あとから旗手のゴールに改められました。
+        emph: true
+      - text: ところが後半の66分、ゴール前のもみ合いでPKを取られ、同点にされます。
+        image: assets/images/20261207_hatate_second_goal_burnley/04_w.jpg
+      - text: 旗手は73分に交代。追加点は奪えませんでした。
+      - text: シュート22本で1点。ホームのリーグ戦は25試合勝てず、降格圏のままです。
+        short_only: true
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401880122
+      - https://www.bbc.com/sport/football/live/cmy0xpwwn9klt
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235326.html
+  - id: why
+    heading: 旗手怜央が先制したバーンリーは、なぜ勝ちきれなかったのか
+    tier: 報道
+    telop: 主将カレン「勝てるだけのチャンスはあった」
+    say:
+      - text: 旗手の先制点のあと、同点にされたPKについて、主将のカレンはこう話しています。
+        image: assets/images/20261207_hatate_second_goal_burnley/02_w.jpg
+      - voice: カレン
+        text: みんながPKではないと言うなら、きょうの僕らは不運でした。
+      - voice: カレン
+        text: でも、勝てるだけのチャンスはありました。
+        cont: true
+      - voice: カレン
+        text: 自分たちを見つめ直さないといけません。
+        cont: true
+      - text: シュートはバーンリーが22本、プレストンが13本。それでも2点目は生まれませんでした。
+        image: assets/images/20261207_hatate_second_goal_burnley/01_w.jpg
+        card: {type: stats, title: バーンリー 対 プレストン, items: [["1-1", "", 旗手が17分に先制], ["22", 本, バーンリーのシュート], ["13", 本, プレストンのシュート]], focus: 1}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401880122
+      - https://www.bbc.com/sport/football/live/cmy0xpwwn9klt
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235326.html
+      - https://www.burnleyexpress.net/sport/football/burnley-fc/fabio-celestini-burnley-pne-penalty-controversy-9488838
+  - id: view
+    viewpoint: true
+    heading: 旗手怜央が決めても、バーンリーはなぜ降格圏のままなのか
+    tier: 報道
+    telop: ホームのリーグ戦は25試合勝ちなし
+    say:
+      - text: 見立てです。バーンリーは19試合で勝ち点15の22位。
+        card: none
+        image: assets/images/20261207_hatate_second_goal_burnley/03_w.jpg
+      - text: 24チームのうち下位3チームが降格圏で、残留圏とは勝ち点1の差です。
+      - text: ホームのリーグ戦は、これで25試合続けて勝ちなし。最後に勝ったのは、プレミアリーグにいた去年10月です。
+      - text: 押し込んでも2点目が取れず、ホームで勝ちきれない。それがいまのバーンリーです。
+      - text: 旗手自身は、地元紙の採点で10点満点の7点。チームでいちばん高い評価に並んでいます。
+        image: assets/images/20261207_hatate_second_goal_burnley/01_w.jpg
+      - text: 今季の2勝はどちらも敵地で、どちらも旗手が点に絡んだ試合でした。
+      - text: 次は9日、敵地でサウサンプトンと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.2/standings
+      - https://www.bbc.com/sport/football/live/cmy0xpwwn9klt
+      - https://www.burnleyexpress.net/sport/football/burnley-fc/burnley-player-ratings-vs-preston-north-end-9488825
+      - https://www.sportingnews.com/jp/soccer/news/20261207-reo-hatate-burnley-goal-preston/93b00a002983b47dbdd0c741
+      - https://www.espn.com/soccer/match/_/gameId/401880132
+      - https://www.espn.com/soccer/match/_/gameId/401880235

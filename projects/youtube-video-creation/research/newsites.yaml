@@ -3,7 +3,7 @@
 #   python -m src.cli sources --new
 sites:
 - host: derbyderbyderby.it
-  seen: 59
+  seen: 60
   days:
   - '2026-09-02'
   - '2026-09-03'
@@ -41,6 +41,7 @@ sites:
   - '2026-11-28'
   - '2026-11-29'
   - '2026-12-03'
+  - '2026-12-06'
   examples:
   - https://www.derbyderbyderby.it/calcio-italiano/monza-juric-dopo-la-vittoria-sul-torino-se-ci-salviamo-sara-un-grande-risultato/?intcmp=gazzanet-derbyderbyderby
   - https://www.derbyderbyderby.it/calcio-estero/monza-ecco-zeballos-in-italia-per-il-mito-di-maradona-e-i-consigli-di-paredes/?intcmp=gazzanet-derbyderbyderby
@@ -144,7 +145,7 @@ sites:
   - https://www.fcinter1908.it/cronaca-live/youth-league-real-madrid-inter/?intcmp=gazzanet-fcinter1908
   - https://www.fcinter1908.it/partite/conferenze-stampa/fabregas-roma-inter-como-frosinone/?intcmp=gazzanet-fcinter1908
 - host: calcionapoli1926.it
-  seen: 20
+  seen: 21
   days:
   - '2026-09-02'
   - '2026-09-03'
@@ -161,6 +162,7 @@ sites:
   - '2026-11-17'
   - '2026-11-19'
   - '2026-11-25'
+  - '2026-12-06'
   examples:
   - https://www.calcionapoli1926.it/ultimissime-calcio-napoli/mazzocchi-laddio-al-napoli-e-da-brividi-sono-stato-un-napoletano-con-quella-maglia-addosso/?intcmp=gazzanet-calcionapoli1926
   - https://www.calcionapoli1926.it/altro/jorginho-agente-santos-proposte-serie-a/?intcmp=gazzanet-calcionapoli1926
@@ -244,7 +246,7 @@ sites:
   - https://www.genoaoggi.it/notizie/genoa-de-rossi-pari-frosinone/?intcmp=gazzanet-genoaoggi
   - https://www.genoaoggi.it/coppa-italia/de-rossi-promuove-il-genoa-risposte-positive-traore-ed-el-shaarawy-possono-fare-la-differenza/?intcmp=gazzanet-genoaoggi
 - host: fantamagazine.com
-  seen: 15
+  seen: 16
   days:
   - '2026-09-08'
   - '2026-09-13'
@@ -259,6 +261,7 @@ sites:
   - '2026-11-28'
   - '2026-11-29'
   - '2026-12-05'
+  - '2026-12-06'
   examples:
   - https://www.fantamagazine.com/news/cagliari-lecce-1-0-di-francesco-poco-cattivi-e-determinati-cosi-non-possiamo-permettercelo/
   - https://www.fantamagazine.com/news/verso-lecce-monza-di-francesco-avverte-non-possiamo-ripetere-la-gara-di-cagliari/
@@ -380,6 +383,18 @@ sites:
   - https://www.juvenews.eu/news/bremer-voglio-lasciare-il-segno-nella-storia-della-juventus/?intcmp=gazzanet-juvenews
   - https://www.juvenews.eu/news/dia-sulla-juventus-non-si-puo-parlare-di-crisi/?intcmp=gazzanet-juvenews
   - https://www.juvenews.eu/news/tacchinardi-svela-il-retroscena-ho-chiesto-a-conte-di-tornare-alla-juve/?intcmp=gazzanet-juvenews
+- host: atalantaoggi.it
+  seen: 6
+  days:
+  - '2026-09-13'
+  - '2026-09-26'
+  - '2026-10-23'
+  - '2026-10-30'
+  - '2026-12-06'
+  examples:
+  - https://www.atalantaoggi.it/notizie/atalanta-sarri-cagliari-partita-sarri/?intcmp=gazzanet-atalantaoggi
+  - https://www.atalantaoggi.it/notizie/de-ketelaere-conferma-il-psg-si-e-mosso-per-me-ma-non-si-e-fatto-nulla/?intcmp=gazzanet-atalantaoggi
+  - https://www.atalantaoggi.it/notizie/ajax-atalanta-2-0-sarri-troppi-errori-nelle-ripartenze-ma-non-dobbiamo-uscire-sconfortati/?intcmp=gazzanet-atalantaoggi
 - host: espn.co.uk
   seen: 5
   days:
@@ -395,17 +410,6 @@ sites:
   examples:
   - https://www.the42.ie/london-city-lionesses-man-united-match-report-7153066-Sep2026/
   - https://www.the42.ie/psg-marseille-4-7168133-Sep2026/
-- host: atalantaoggi.it
-  seen: 5
-  days:
-  - '2026-09-13'
-  - '2026-09-26'
-  - '2026-10-23'
-  - '2026-10-30'
-  examples:
-  - https://www.atalantaoggi.it/notizie/atalanta-sarri-cagliari-partita-sarri/?intcmp=gazzanet-atalantaoggi
-  - https://www.atalantaoggi.it/notizie/de-ketelaere-conferma-il-psg-si-e-mosso-per-me-ma-non-si-e-fatto-nulla/?intcmp=gazzanet-atalantaoggi
-  - https://www.atalantaoggi.it/notizie/ajax-atalanta-2-0-sarri-troppi-errori-nelle-ripartenze-ma-non-dobbiamo-uscire-sconfortati/?intcmp=gazzanet-atalantaoggi
 - host: ilmilanista.it
   seen: 4
   days:
@@ -443,6 +447,17 @@ sites:
   - https://www.leeds-live.co.uk/sport/leeds-united/how-joe-rodons-injury-impact-34569429
   - https://www.leeds-live.co.uk/sport/leeds-united/brighton-hove-albion-vs-34571891
   - https://www.leeds-live.co.uk/sport/leeds-united/leeds-united-newcastle-injuries-gruev-34612373
+- host: toronews.net
+  seen: 4
+  days:
+  - '2026-09-18'
+  - '2026-09-20'
+  - '2026-11-20'
+  - '2026-12-06'
+  examples:
+  - https://www.toronews.net/mondo-granata/ex-toro-tomas-rincon-appende-gli-scarpini-al-chiodo-il-calcio-fara-sempre-parte-di-me/?intcmp=gazzanet-toronews
+  - https://www.toronews.net/mondo-granata/susanna-egri-in-memoria-di-mazzola-ricordo-quel-bambino-che-correva-a-porta-nuova/?intcmp=gazzanet-toronews
+  - https://www.toronews.net/mondo-granata/toro-nuovo-tifoso-alle-atp-finals-big-foe-veste-granata/?refresh_ce&intcmp=gazzanet-toronews
 - host: leedsunited.com
   seen: 3
   days:
@@ -504,16 +519,6 @@ sites:
   - https://www.france24.com/en/live-news/20260904-winner-fernandez-fundamental-to-maresca-s-man-city-rebuild
   - https://www.france24.com/en/sport/20260920-torres-strikes-again-as-psg-beat-bitter-rivals-marseille-2-1
   - https://www.france24.com/en/live-news/20261014-psg-got-lucky-to-win-man-city-thriller-says-luis-enrique
-- host: toronews.net
-  seen: 3
-  days:
-  - '2026-09-18'
-  - '2026-09-20'
-  - '2026-11-20'
-  examples:
-  - https://www.toronews.net/mondo-granata/ex-toro-tomas-rincon-appende-gli-scarpini-al-chiodo-il-calcio-fara-sempre-parte-di-me/?intcmp=gazzanet-toronews
-  - https://www.toronews.net/mondo-granata/susanna-egri-in-memoria-di-mazzola-ricordo-quel-bambino-che-correva-a-porta-nuova/?intcmp=gazzanet-toronews
-  - https://www.toronews.net/mondo-granata/toro-nuovo-tifoso-alle-atp-finals-big-foe-veste-granata/?refresh_ce&intcmp=gazzanet-toronews
 - host: mylondon.news
   seen: 2
   days:
