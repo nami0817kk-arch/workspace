@@ -81,7 +81,7 @@
   .pre-top .opp{order:3;flex:1 1 100%}
   .pre-body{flex-direction:column;flex:none;min-height:auto}
   .boardwrap{width:auto;min-width:0;max-width:none}
-  .board.tall{flex:none;width:100%;aspect-ratio:74 / 99}
+  .board.tall{flex:none;width:100%;aspect-ratio:74 / 64.35} /* ui.js の TALL_K=0.65 に合わせる */
   .boardwrap .fm-row{flex-wrap:nowrap}
   .boardwrap .fm-row .btn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pre .panel{flex:none;min-height:auto}
@@ -118,7 +118,7 @@
   .sheet-top .chip{margin-right:auto}
   .sheet-top>.btn{min-height:40px}
   .sheet-body{flex-direction:column;flex:1 1 0%!important;min-width:0;min-height:auto!important} /* 包みの div が横の flex なので幅はここで決める */
-  .sheet .board.tall{width:min(100%,calc(52vh * 74 / 99));align-self:center} /* 止めたときは小タブの中身が早く見えるよう少し小さく */
+  .sheet .board.tall{width:min(100%,calc(52vh * 74 / 64.35));align-self:center} /* 止めたときは小タブの中身が早く見えるよう少し小さく */
   .sheet .panel{flex:none;min-height:auto}
   .sheet .panel>.pbody{flex:none;overflow:visible}
   /* 交代：下げる選手（ピッチ）と入れる選手（ベンチ）を上下に（2列だと名字が1字に切れていた） */
