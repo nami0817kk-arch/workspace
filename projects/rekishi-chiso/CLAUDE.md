@@ -125,6 +125,11 @@ YouTube チャンネル「歴史の地層｜日本史・世界史を聞き流し
   「公開してよい水準」と出るまで回す（マリーの回は3回）。`check` の × も0に。`build` / `shorts` は `approve` の控え（台本のハッシュ）が要る
 - **読みの確認も関門**（10-10）：kana を全行確かめたら `reading-ok`（台本と readings.yaml のハッシュを approvals/x.reading.json に）。
   `approve` はこの控えが無いか合わないと止まる。readings.yaml を変えると全台本の控えが外れる（それでよい）。予約・公開済みの回（posted.json に main）は対象外
+- **言い過ぎの照合も関門**（12-07。予約済みの本編で3日続けて、語りが事実カードの claim（調べた人のまとめ）や思い込みに合わせて書かれ、原文の引用に無い「いつ・どこで・誰に・様子・言い切り・数字」が足されていた。注意書きでは止まらなかった。ユーザー「類似が起こらないように仕組み化して」）：一番上に `facts:` がある台本は、`quote-sheet` が語りの全行を原文の引用（sources[].quote）と並べた用紙を research/<台本>_quotes.yaml に書く（repo は public なので repo に置かない）。**台本を書いていない別の Agent** が1行ずつ verdict（ok／つなぎ）・extra（引用に無い語。無ければ「なし」）・calc（数字の出どころ・計算式）を埋め、`quote-ok` が通ると approvals/x.quotes.json に控える。`approve` は、この控えが無い・台本かカードが変わっていると止まる。facts: の無い台本・ショート・予約済みの回は対象外。**機械が見るのは数字・引用の無いカード・fact の無い行の数字と年だけ**で、判定は埋める人。全行を ok と書けば通ってしまうので、埋める担当には claim ではなく quotes と比べさせ、extra を書き出した行の一覧を報告させる
+- **主要語の読みも関門**（12-07。題名にも出る「無宿人」をエンジンが全行「ムシュクジン」と読んだまま予約した。何十回も出る語ほど kana の目視で素通りする）：`story: true` の本編は、主要語（題名の語・語りに5回以上出る語。`terms` で一覧）の辞典の読みと辞典の名前を approvals/x.terms.yaml に書く（エンジンのカナを写さない）。`reading-ok` が、その語の出る行のエンジンのカナと突き合わせ、合わない行があると止まる（エンジンに繋がらなくても止まる）。4回以下の語・1字の語は対象外なので、kana の全行目視と別の目は続ける
+- 主要語には、固有名詞（人名・地名・組織）を含む語で2回以上出るものも入る（12-07。仙台の旧名「千代」＝せんだい をチヨと読んだ。3回しか出ず、5回以上の語に入らなかった）
+- **参考文献の照合も関門**（12-07。予約済みの伊達if本編の参考文献が、著者の取り違え・題と年の違う別の本・使っていない館が載り使った館が抜けていた。ユーザー「差し替え。今後そうならないようにして」）：look の `references:` の1件ずつ（括弧の外の「・」で切る）を、台本の `# fact:` でつながる事実カードの出どころ（sources の who と title）と突き合わせる。著者と題の両方を書いた件は同じ出どころの両方、片方だけの件はその片方が合わないと ×。使ったのに載っていない出どころは !（止めない）。`story-main <look>` の一覧に出て、`--build` は × があると書き出さない。載せたい資料がカードに無ければ、カードに足して # fact: でつなぐ（別の欄の逃げ道は無い）。件は「著者『題』（年）」の形で書く（「〜の本・記事・講演」のような書き方は切れて × になる）。**年は機械が見ないので、カードの year と自分で照らす**
+- **絵の点検表も関門**（12-07。1590年の小田原城が白い五重天守・6月の茶の湯に炉。過去にも洋風ランプ・夏の雪・冬の新緑。手伝いに見させる決まりは、抜けても止まらなかった）：`images scripts/x.yaml` が、look の使う絵（AI 絵と実在の絵）の一覧とひな形を approvals/x.images.yaml に書く（sha256・出る行・look の日付は自動）。画像を見る手伝いが1枚ずつ when（その場面の年・月か季節・場所。使い回す絵は全部の場面）・seen（見えた物）・verdict（ok）を書く。`story-main <look> --build` は、表に無い・ok でない・when か seen が空・絵を差し替えた（sha256 が違う）絵があると止まる（300秒までの `--limit` の試し書きと preview は止めない）。絵を差し替えたら images を打ち直す。**look の shots を並べ替えて別の季節の行に回したときは、判定は外れないので、自分で見直す**
 - **投稿の前に本番の動画を見せる**。`upload` は承認（台本）と `screen`（動画のハッシュ）の両方が無いと動かない
 - Google Cloud は**サッカーと別のプロジェクト「rekishi-chiso」**（API の枠を分ける。10-04）。鍵と許可は `dev/output/rekishi-chiso/secrets/`。`whoami` でチャンネルを確かめる。控えは `posted.json`
 - **本編は1日2本。昼（12時）＝B作品（if）、夜（19時）＝A作品（掘り下げ）**（10-15 ユーザー「昼間にif夜に通常を出す流れにしたい」。10-08〜14 は12時・19時ともA）。**ショートは本編の翌日の11・12・13・14・16・17・18・19・20・21時に10本**（10-06。15時は空ける）。1日2本からは**1題材5本ずつ**（ショートは1日10本までしか配られないため）
@@ -237,7 +242,7 @@ YouTube チャンネル「歴史の地層｜日本史・世界史を聞き流し
 
 ## 3. 作り方とコマンド
 
-手順（スキル rekishi-video）：下調べ → 台本 → kana → check → 自分の確認（事実2・流れ1を同時に）→ reading-ok → approve（直後に voice を背景で）→ preview → コマ点検3人 → 直し → build（1回）→ デコード検査 → shorts → thumb --variants → describe --keywords → 見せる → screen → upload
+手順（スキル rekishi-video）：下調べ → 台本 → kana → check → 自分の確認（事実2・流れ1を同時に）→ quote-sheet → 別の Agent が用紙を埋める → 直す → quote-ok → terms（主要語の辞典の読みを書く）→ reading-ok → approve（直後に voice を背景で）→ preview → コマ点検3人 → 直し → build（1回）→ デコード検査 → shorts → thumb --variants → describe --keywords → 見せる → screen → upload
 
 ```
 python -m chiso.cli check    scripts/x.yaml     # 作る前の点検。止める(×)→直すと効く(!)→参考(・)の順、同じ種類は1件にまとめる
@@ -245,6 +250,10 @@ python -m chiso.cli kana     scripts/x.yaml     # 全行の読みをカタカナ
 python -m chiso.cli voice    scripts/x.yaml     # 音声だけ（抑揚の確認）
 python -m chiso.cli draft    scripts/x.yaml [--lines 40]   # 確認用の動画（右上に「確認用」）。最後に段ごとの時間が出る
 python -m chiso.cli qc       scripts/x.yaml [--video out/x_draft.mp4]   # 出来上がった動画の点検（20秒ごとの一覧・画面の替わり方・音・無音）
+python -m chiso.cli quote-sheet scripts/x.yaml  # 言い過ぎの照合の用紙（research/x_quotes.yaml。全行と原文の引用を並べる。facts: のある台本）
+python -m chiso.cli quote-ok scripts/x.yaml     # 埋めた用紙を確かめて控える（facts: のある台本は approve の前に要る）
+python -m chiso.cli terms    scripts/x.yaml     # 主要語の一覧と控えのひな形（approvals/x.terms.yaml）。辞典の読みを書いてから reading-ok
+python -m chiso.cli images   scripts/x.yaml     # look が使う絵の一覧と点検表のひな形（approvals/x.images.yaml）。1枚ずつ when・seen・verdict を書いてから story-main --build
 python -m chiso.cli reading-ok scripts/x.yaml   # kana を全行確かめたあとの控え（approve の前に要る）
 python -m chiso.cli approve  scripts/x.yaml     # 自分の確認を回しきったあとだけ
 python -m chiso.cli build    scripts/x.yaml     # 本番

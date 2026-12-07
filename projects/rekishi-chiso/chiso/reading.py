@@ -92,3 +92,84 @@ def notes(sc, readings: dict[str, str], src=None) -> tuple[list[str], list[str]]
     if src is not None and hasattr(src, "save"):
         src.save()
     return rep.lines()
+
+
+# --- 5. 主要語の読みの照合（12-07）-----------------------------------------------------------
+# 題名にも出る「無宿人」を、エンジンが全行「ムシュクジン」と読んだまま予約した（辞典は むしゅくにん）。何十回も出る語ほど
+# kana の目視で慣れて素通りするので、主要語だけは辞典の読みを控え（approvals/<台本>.terms.yaml）に書かせ、
+# reading-ok がエンジンのカナと機械で突き合わせる（cli.py の terms・cmd_reading_ok）。
+
+TERM_MIN = 5                                              # 語りにこの回数以上出る語は主要語
+_KANJI = "[一-鿿々]"
+
+
+PROPER_MIN = 2                                            # 固有名詞（人名・地名・組織）はこの回数から（仙台の旧名「千代」＝せんだい をチヨ。3回しか出なかった）
+
+
+def _noun_runs(text: str, proper: bool = False) -> list[str]:
+    """名詞が続く所を1語にしたもの（「無宿」＋「人」→「無宿人」）。数字では切る。漢字の接頭辞・接尾辞はつなぐ。
+    proper=True は、fugashi が固有名詞と見た語を含むまとまりだけ。"""
+    import re
+    out, run, prop, end = [], "", False, -1
+    for t in yomi.tokens(text):
+        noun = (t.pos[0] == "名詞" and t.pos[1] != "数詞") or (
+            (t.pos[0] == "接頭辞" or t.pos[:2] == ("接尾辞", "名詞的")) and re.search(_KANJI, t.surface))
+        if not (noun and t.start == end):
+            out.append((run, prop))
+            run, prop = "", False
+        if noun:
+            run, prop = run + t.surface, prop or t.pos[1] == "固有名詞"
+        end = t.end
+    return [r for r, p in out + [(run, prop)] if len(r) > 1 and re.search(_KANJI, r) and (p or not proper)]
+
+
+def main_terms(sc) -> dict[str, int]:
+    """主要語 {語: 語りに出る回数}：題名に出る語と、語りに TERM_MIN 回以上出る語（漢字を含む名詞のまとまり。1字は除く）、
+    固有名詞を含むまとまりは PROPER_MIN 回以上。"""
+    from collections import Counter
+    count = Counter(r for line in sc.lines for r in _noun_runs(strip(line.text)))
+    proper = {r for line in sc.lines for r in _noun_runs(strip(line.text), True)}
+    often = [w for w, n in count.items() if n >= TERM_MIN or (n >= PROPER_MIN and w in proper)]
+    return {w: count[w] for w in dict.fromkeys(_noun_runs(strip(sc.title)) + often)}
+
+
+def _kana_only(s: str) -> str:
+    """区切り・アクセントの記号を外したカタカナ。"""
+    import re
+    return re.sub("[^ァ-ヶー]", "", yomi.kata(s))
+
+
+def term_read_ok(kana: str, reading: str, times: int = 1) -> bool:
+    """エンジンのカナ（1行ぶん）に、控えの読みが times 回以上入っているか。読みが場面で変わる語は「／」で並べる。
+    控えは「トーキョー」「トウキョウ」「トオキョオ」のどれで書いてもよい（エンジンは「トオキョオ」）。"""
+    hay = yomi.norm(_kana_only(kana))
+    needles = {yomi.norm(_kana_only(r), long) for r in reading.split("／") for long in (False, True)} - {""}
+    return sum(hay.count(n) for n in needles) >= times
+
+
+def term_problems(sc, terms: dict, readings: dict[str, str], src=None) -> list[str]:
+    """主要語の読みの照合で reading-ok を止める理由。terms は控え {語: {yomi, src}}、src は kana(文) を持つもの。
+    見るのは、その語が名詞のまとまりとして出る行（「水替小屋」の中の「小屋」＝ゴヤは「小屋」として見ない）。"""
+    from collections import Counter
+    if not yomi.available():
+        return ["主要語を拾えません（fugashi・unidic-lite が入っていない）"]
+    main = main_terms(sc)
+    got = {w: {k: str((terms.get(w) or {}).get(k) or "").strip() for k in ("yomi", "src")} for w in main}
+    blank = [w for w in main if not got[w]["yomi"] or not got[w]["src"]]
+    out = []
+    if blank:
+        out.append("主要語の読み（yomi）か辞典の名前（src）が控えにありません。terms で一覧を出し、辞典で確かめて "
+                   f"approvals/{sc.path.stem if sc.path else 'x'}.terms.yaml に書く：" + "・".join(blank))
+    for label, text in items(sc):
+        hits = {w: n for w, n in Counter(_noun_runs(strip(text))).items() if w in main and w not in blank}
+        if not hits:
+            continue
+        kana = src.kana(spoken(text, readings)) if src is not None else None
+        if kana is None:
+            out.append("VOICEVOX に繋がらないので、主要語の読みを確かめられません（エンジンを起動して打ち直す）")
+            break
+        out += [f"{label}「{w}」は {got[w]['yomi']}（{got[w]['src']}）のはずが、エンジンは {kana}"
+                for w, n in hits.items() if not term_read_ok(kana, got[w]["yomi"], n)]
+    if src is not None and hasattr(src, "save"):
+        src.save()
+    return out

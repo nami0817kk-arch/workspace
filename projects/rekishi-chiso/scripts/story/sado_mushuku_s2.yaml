@@ -1,0 +1,144 @@
+# 物語完結型ショート 佐渡金山の無宿人 s2（2026-12-07）。本編 scripts/sado-mushuku-story.yaml（12/12 19:00 公開、video_id uz4kEWNm1WI）の第2章から。12/13 12:30 に予約。
+# 形式は yoshitsugu_saigo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（佐渡金山の無宿人_facts_20261206.yaml、sado-NN）だけ。史料にない様子（天気・声・表情）は足さない。
+# 絵：本編の AI 絵（out/story/sado_mushuku/main/ S01〜S23）の切り出しだけ。秋の草木の出る絵（S02・S03・S05・S08・S20）は、月の分かる春・夏・冬の行に当てない。
+# 切り口：無宿は目籠（人を入れて運ぶ籠）に入れて運ばれた。25人に担ぎ手104人（七十冊物類集、年は「子年」とだけ）。最初の一団60人のうち2人が道中で死に、相川で目籠を打ち破った（佐渡年代記 安永7年の条）。
+# hook＝無宿は、何に入れて運ばれたのか（答えはこのショートの中：目籠）
+# tease＝海を渡った無宿は、どんな小屋で寝起きしたのか（本編 第3章：竹矢来で囲んだ谷間の小屋・風呂屋が1軒）
+# 数え直し：安永7年＝1778。60−2＝58人。最初の一団が小木に着いたのは閏7月5日（旧暦の秋）なので、秋の絵（S05・S02）を当ててよい。月日は言わない。
+title: "佐渡金山の無宿人｜目籠で運ばれた"
+yt_title: "佐渡金山へ送られた無宿は「目籠」で運ばれた　ある年は25人に担ぎ手104人、最初の60人のうち2人は道中で死んだ"
+description: |-
+  佐渡金山へ送られた江戸の無宿は、目籠（めかご）という、人を入れて運ぶ籠に入れられました。町奉行所の帳面には、牢屋敷で月代を剃らせ、目籠に入れて千住か板橋の宿場まで運んだことが残っています。ある年の帳面（『七十冊物類集』）では、無宿25人に担ぎ手が104人でした。
+  『佐渡年代記』によると、安永7年（1778年）、江戸を出た無宿60人の最初の一団が、越後の出雲崎から佐渡の小木の湊に着きました。2人は道中で死に、相川に着いたのは58人。役人は金銀山の中で目籠を打ち破り、掟を言い聞かせて小屋に入れ、10日ほど休ませてから、1日おきに水替をさせました。
+  本編では、佐渡金山へ送られた無宿人が、どう運ばれ、どこに住み、どんな毎日を送ったのかを、佐渡奉行所の記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#佐渡金山"
+- "#無宿人"
+- "#江戸時代"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/sado_mushuku
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: sado_mushuku_story_s2
+header:
+  tag: "佐渡金山の無宿人（水替人足）"
+  title: "無宿は、《何に入れて》運ばれた？"
+now:
+- {at: "佐渡金山へ送られた", text: "江戸から佐渡へ", point: 0}
+- {at: "江戸を出るとき", text: "江戸　牢屋敷から宿場へ", point: 0}
+- {at: "1778年", text: "1778年　佐渡 小木の湊", point: 1}
+- {at: "佐渡年代記によると", text: "1778年　佐渡 相川", point: 1}
+timeline:
+- {label: "江戸"}
+- {label: "佐渡"}
+shots:
+  S05_1:
+    kind: "ai"
+    file: "sado_mushuku/main/S05.jpg"
+    focus: [0.35, 0.5]
+    move: "in"
+    must: "棒でつった目籠と中の男"
+  S04_2:
+    kind: "ai"
+    file: "sado_mushuku/main/S04.jpg"
+    focus: [0.65, 0.5]
+    move: "in"
+    must: "座敷の巻物と役人"
+  S05_3:
+    kind: "ai"
+    file: "sado_mushuku/main/S05.jpg"
+    focus: [0.65, 0.5]
+    move: "left"
+    must: "目籠の行列と付き添いの役人"
+  S05_4:
+    kind: "ai"
+    file: "sado_mushuku/main/S05.jpg"
+    focus: [0.4, 0.5]
+    move: "right"
+    must: "目籠と担ぎ手（別の寄り）"
+  S06_5:
+    kind: "ai"
+    file: "sado_mushuku/main/S06.jpg"
+    focus: [0.35, 0.5]
+    move: "in"
+    must: "目籠を積んで海を渡る一枚帆の和船"
+  S06_6:
+    kind: "ai"
+    file: "sado_mushuku/main/S06.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "和船のへさきと島影"
+  S02_7:
+    kind: "ai"
+    file: "sado_mushuku/main/S02.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "相川の金銀山の割れた山と小屋"
+    bright: 1.5
+  S01_8:
+    kind: "ai"
+    file: "sado_mushuku/main/S01.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "坑道の底で桶を手渡す水替"
+    bright: 1.25
+    text_y: 0.78
+  S08_9:
+    kind: "ai"
+    file: "sado_mushuku/main/S08.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "谷間の竹矢来の小屋"
+    bright: 1.4
+lines:
+  # fact: sado-12, sado-19
+- 語り: "佐渡金山へ送られた江戸の無宿は、人を入れて運ぶ籠、目籠に入れられて、運ばれた。"
+  shot: S05_1
+  tone: 強調
+  pause: 0.12
+  # fact: sado-19
+- 語り: "江戸を出るときの様子は、のちの町奉行所の帳面に残る。牢屋敷で月代を剃らせ、｜目籠に入れて、人足に担がせ、千住か、板橋の宿場まで運んだ。"
+  shots: [S04_2, S05_3]
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-19
+- 語り: "ある年の帳面には、無宿25人を、千住の宿場まで運ぶのに、担ぎ手が、104人、とある。"
+  shot: S05_4
+  tone: 強調
+  pause: 0.12
+  # fact: sado-12
+- 語り: "1778年、安永7年。江戸を出た無宿60人の、最初の一団が、越後の出雲崎から、佐渡の小木の湊に着いた。"
+  shot: S06_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-12
+- 語り: "60人のうち、2人は、道中で死んでいた。金銀山のある相川に着いたのは、58人だ。"
+  shot: S06_6
+  tone: 重い
+  pause: 0.12
+  # fact: sado-13
+- 語り: "佐渡年代記によると、役人は、相川の金銀山の中で、目籠を打ち破り、掟を言い聞かせて、小屋に入れた。"
+  shot: S02_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-13
+- 語り: "10日ほど休ませてから、1日おきに、坑道へ入れて、水替をさせた。"
+  shot: S01_8
+  tone: 重い
+  pause: 0.12
+  # fact: sado-45, sado-46
+- 語り: "では、海を渡った無宿たちは、どんな小屋で、寝起きしたのか。"
+  shot: S08_9
+  tone: 疑問
+  pause: 0.12
