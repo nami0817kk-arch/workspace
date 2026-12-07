@@ -1,0 +1,162 @@
+# 物語完結型ショート 輝元if s3（2026-12-06）。本編 scripts/terumoto-if-story.yaml（12/11 12:00 公開、video_id X8RAUaABxmI）の第3章・第4章から。12/12 13:30 に予約。
+# 形式は nobushige_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 毛利輝元if_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/terumoto-if/main/）の切り出しと、実在の肖像・屏風。10月の行（旧暦で冬）には秋の色の AI 絵（S04・S07・S15）を使わない。9月の行は秋でよい。
+# 切り口：10月10日付の家康の起請文（毛利博物館蔵・重要文化財）。父子の身の安全と防長2か国。江戸時代を通じて長州藩存続の決め手とされ、金蒔絵の納箱に。
+#   その前に、広家が「本領を削らない」起請文と引き換えに人質を出した（9月17日に輝元へ知らせる。高橋陽介 2025 の紹介）。
+# 数え直し：9月17日→10月10日＝23日（慶長5年9月が小の月でも大の月でも1か月に満たない）→「1か月足らず」（本編と同じ言い方）。
+# 「中国地方の大半」は本編と同じ言い方（カード37 の「九か国、112万石」の数は言わない）。
+title: 家康の起請文｜毛利家に残った約束
+yt_title: 毛利の領地を削らない約束から1か月足らずで2か国に　毛利輝元に出された家康の起請文は、今も金蒔絵の箱に
+description: '関ヶ原の戦いのあと、毛利の一族、吉川広家は、毛利の領地を削らない、という起請文と引き換えに人質を出した、と毛利輝元に知らせました。
+
+
+  輝元は大坂城の西の丸を明け渡します。そして10月10日、家康は輝元と子の秀就に起請文を出しました。父と子の身の安全を約束し、周防と長門の2か国を与える、という中身です。中国地方の大半を持っていた毛利家は、2か国に減らされました。この起請文は江戸時代を通じて長州藩が続く決め手とされ、今も金蒔絵の箱に納められて毛利博物館に残ります。
+
+
+  本編では、もしも輝元が大坂城から出陣していたら、毛利家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#毛利輝元'
+- '#関ヶ原の戦い'
+- '#毛利家'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/terumoto-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: terumoto_if_story_s3
+header:
+  tag: 毛利輝元（西軍の総大将とされる）
+  title: 領地を削らない約束は、《どう》なった？
+now:
+- {at: 9月15日, text: 慶長5年9月15日　関ヶ原, point: 0}
+- {at: 9月17日, text: 慶長5年9月17日　大坂城, point: 0}
+- {at: 9月25日, text: 慶長5年9月25日　大坂城, point: 0}
+- {at: 10月10日, text: 慶長5年10月10日　家康の起請文, point: 0}
+- {at: 今も, text: いま　毛利博物館, point: 0}
+timeline:
+- {label: '1600'}
+shots:
+  TER:
+    kind: real
+    image: paintings/sekigahara_mori_terumoto.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《毛利輝元像》江戸初期
+    must: 輝元の肖像
+    text_box: true
+  S04:
+    kind: ai
+    file: terumoto-if/main/S04.jpg
+    focus: [0.68, 0.55]
+    move: in
+    must: 朝霧の山の斜面の陣幕と旗、動かない兵
+  S14:
+    kind: ai
+    file: terumoto-if/main/S14.jpg
+    focus: [0.45, 0.45]
+    move: in
+    must: 吉川広家（想像図）、陣幕の中で腕を組む武将
+  S02:
+    kind: ai
+    file: terumoto-if/main/S02.jpg
+    focus: [0.5, 0.3]
+    move: out
+    must: 城下から見上げる大坂城の天守
+  HIR:
+    kind: real
+    image: paintings/sekigahara_kikkawa_hiroie.jpg
+    crop: [0.2, 0.0, 0.8, 0.7]
+    focus: [0.5, 0.3]
+    move: out
+    credit: 《吉川広家像》江戸時代
+    must: 広家の肖像
+    text_box: true
+  S02r:
+    kind: ai
+    file: terumoto-if/main/S02.jpg
+    focus: [0.5, 0.3]
+    move: in
+    must: 大坂城の天守（別の寄り）
+  IEY:
+    kind: real
+    image: paintings/sekigahara_tokugawa_ieyasu.jpg
+    crop: [0.0, 0.30, 1.0, 1.0]
+    focus: [0.42, 0.4]
+    move: in
+    credit: 《徳川家康像》江戸前期（17世紀）
+    must: 家康の肖像
+    text_box: true
+  S10:
+    kind: ai
+    file: terumoto-if/main/S10.jpg
+    focus: [0.52, 0.5]
+    move: in
+    must: 金蒔絵の箱とたたまれた古い文書
+  S10r:
+    kind: ai
+    file: terumoto-if/main/S10.jpg
+    focus: [0.55, 0.55]
+    move: in
+    must: 金蒔絵の箱（別の寄り）
+lines:
+  # fact: terumoto-if-24, terumoto-if-32, terumoto-if-35, terumoto-if-38
+- 語り: "領地は、削らない。そう書かれた起請文から、1か月足らず。｜毛利家は、2か国に減らされた。"
+  shot: TER
+  tone: 強調
+  pause: 0.15
+  # fact: terumoto-if-42, terumoto-if-35
+- 語り: "9月15日、関ヶ原。南宮山の毛利の兵は、戦いに加わらなかった。"
+  shot: S04
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-07
+- 語り: "前の日、毛利の一族、吉川広家と、重臣の福原広俊が、東軍の側と、戦わない約束を結んでいた。"
+  shot: S14
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-24
+- 語り: "9月17日。大坂城の輝元に、城を明け渡す話が持ち込まれる。"
+  shot: S02
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-24
+- 語り: "広家は、領地を削らない、という起請文と引き換えに、人質を出した、と輝元に知らせた。"
+  shot: HIR
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-13
+- 語り: "9月25日、大坂城は開かれた。"
+  shot: S02r
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-32
+- 語り: "そして10月10日。家康は、輝元と、その子の秀就に、起請文を出す。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-32
+- 語り: "父と子の身の安全を約束し、周防と長門の2か国を与える、という中身だった。"
+  shot: S10
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-33
+- 語り: "それでも、この起請文は、江戸時代を通じて、長州藩が続く決め手とされた。今も、金蒔絵の豪華な箱に納められている。"
+  shot: S10r
+  tone: しみじみ
+  pause: 0.12
+- 語り: "家を削った約束が、家を残す約束にもなった。あなたなら、この起請文を、恨みますか。"
+  shot: TER
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,172 @@
+# 物語完結型ショート 輝元if s4（2026-12-06）。本編 scripts/terumoto-if-story.yaml（12/11 12:00 公開、video_id X8RAUaABxmI）の序章・第3章から。12/12 16:30 に予約。
+# 形式は nobushige_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 毛利輝元if_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/terumoto-if/main/）の切り出しと、実在の肖像。9月の場面（旧暦で秋）なので秋の AI 絵でよい。
+# 切り口：関ヶ原の南宮山の毛利の兵は、なぜ動かなかったのか。9月14日の約束（井伊・本多の起請文、家康本人のではない）と、輝元が知っていたかの割れ（光成＝黙認／水野＝広家の独断）。
+#   光成は、先頭は広家ではなく恵瓊で、全軍を動かせる唯一の輝元がいなければ約束があってもなくても動けなかった、とみる（寄稿集 2024）。記録の食い違い②。
+# 戦いのあとは毛利博物館の解説（広家らの判断で加わらなかったが、総大将の責めを問われた）だけ言う。
+title: 南宮山の毛利は｜なぜ動かない？
+yt_title: 関ヶ原で南宮山の毛利の兵は、なぜ動かなかったのか　前の日の約束か、総大将・毛利輝元がいなかったからか
+description: '慶長5年9月15日、関ヶ原。南宮山には、毛利輝元の名代として毛利秀元が陣を構えていました。けれど、毛利の兵は戦いに加わりませんでした。
+
+
+  前の日、毛利の一族の吉川広家と重臣の福原広俊は、東軍の側と戦わない約束を結んでいます。起請文を出したのは井伊直政と本多忠勝で、家康本人ではありませんでした。輝元がこの約束を知っていたかは、研究者の見方が分かれます。光成準治さんは、全軍を動かせるただ一人の輝元がいなければ、約束があってもなくても毛利の兵は動けなかった、とみます。
+
+
+  本編では、もしも輝元が大坂城から出陣していたら、毛利家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#毛利輝元'
+- '#関ヶ原の戦い'
+- '#吉川広家'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/terumoto-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: terumoto_if_story_s4
+header:
+  tag: 毛利の兵（関ヶ原の南宮山）
+  title: 毛利の兵は、なぜ《動かなかった》？
+now:
+- {at: 9月15日, text: 慶長5年9月15日　関ヶ原 南宮山, point: 0}
+- {at: 大坂城にいた, text: 慶長5年9月15日　大坂城, point: 0}
+- {at: 9月14日, text: 慶長5年9月14日　関ヶ原, point: 0}
+- {at: 知っていたのか, text: いま　研究者の見方, point: 0}
+- {at: 戦いのあと, text: 慶長5年　戦いのあと, point: 0}
+timeline:
+- {label: '1600'}
+shots:
+  S04:
+    kind: ai
+    file: terumoto-if/main/S04.jpg
+    focus: [0.68, 0.55]
+    move: in
+    must: 朝霧の山の斜面の陣幕と旗、動かない兵
+  S04r:
+    kind: ai
+    file: terumoto-if/main/S04.jpg
+    focus: [0.35, 0.5]
+    move: left
+    must: 山の陣幕と旗（別の寄り）
+  TER:
+    kind: real
+    image: paintings/sekigahara_mori_terumoto.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《毛利輝元像》江戸初期
+    must: 輝元の肖像
+    text_box: true
+  S14:
+    kind: ai
+    file: terumoto-if/main/S14.jpg
+    focus: [0.45, 0.45]
+    move: in
+    must: 吉川広家（想像図）、陣幕の中で腕を組む武将
+  IIN:
+    kind: real
+    image: paintings/sekigahara_ii_naomasa.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.6]
+    move: in
+    credit: 《井伊直政像》江戸時代
+    must: 井伊直政の肖像
+    text_box: true
+  S01:
+    kind: ai
+    file: terumoto-if/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 輝元（想像図）、御殿の座敷の上座
+  S13:
+    kind: ai
+    file: terumoto-if/main/S13.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 文机に積まれた古い和本（研究・記録の場面）
+  HIR:
+    kind: real
+    image: paintings/sekigahara_kikkawa_hiroie.jpg
+    crop: [0.2, 0.0, 0.8, 0.7]
+    focus: [0.5, 0.3]
+    move: out
+    credit: 《吉川広家像》江戸時代
+    must: 広家の肖像
+    text_box: true
+  S07:
+    kind: ai
+    file: terumoto-if/main/S07.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 朝霧の関ヶ原の野、旗の列と槍の林（遠景）
+  S11:
+    kind: ai
+    file: terumoto-if/main/S11.jpg
+    focus: [0.5, 0.5]
+    move: out
+    must: 城の天守と石垣（減封後の毛利の居城の想像図）
+lines:
+  # fact: terumoto-if-42, terumoto-if-35
+- 語り: "慶長5年9月15日、関ヶ原。南宮山の毛利の兵は、戦いに加わらなかった。"
+  shot: S04
+  tone: 強調
+  pause: 0.15
+  # fact: terumoto-if-42
+- 語り: "南宮山には、輝元の名代、毛利秀元がいた。"
+  shot: S04r
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-36, terumoto-if-39
+- 語り: "西軍の総大将とされる輝元は、大坂城にいた。"
+  shot: TER
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-07
+- 語り: "前の日の9月14日。毛利の一族の、吉川広家たちは、東軍の側と、戦わない約束を結ぶ。"
+  shot: S14
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-07
+- 語り: "起請文を出したのは、井伊直政と本多忠勝。家康本人ではなかった。"
+  shot: IIN
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-08
+- 語り: "輝元は、この約束を、知っていたのか。研究者の見方は、分かれる。"
+  shot: S01
+  tone: 疑問
+  pause: 0.12
+  # fact: terumoto-if-08
+- 語り: "光成準治さんは、輝元は黙って認めていた、と考える。広家の話は、九州まで届いていたからだ。"
+  shot: S13
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-08
+- 語り: "水野伍貴さんは、通説どおり、広家の独断だった、とみる。"
+  shot: HIR
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-09
+- 語り: "光成さんによれば、毛利の兵の先頭は、恵瓊だった。そして全軍を動かせるただ一人、輝元がいなければ、約束があっても、約束がなくても、兵は動けなかった。"
+  shot: S07
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-35
+- 語り: "戦いのあと、輝元は、総大将としての責めを問われる。"
+  shot: S11
+  tone: 重い
+  pause: 0.12
+- 語り: "約束か。総大将の不在か。あなたは、どちらだと思いますか。"
+  shot: TER
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,186 @@
+# 物語完結型ショート 輝元if s1（2026-12-06）。本編 scripts/terumoto-if-story.yaml（12/11 12:00 公開、video_id X8RAUaABxmI）の第1章・第3章・第4章から。12/12 9:00 に予約。
+# 形式は nobushige_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 毛利輝元if_facts_20261205.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/terumoto-if/main/）の切り出しと、実在の肖像・屏風。10月の行（旧暦で冬）には秋の色の AI 絵（S04・S07・S15）を使わない。
+# 切り口：家康の8月8日付 黒田長政宛の書状（『吉川家文書』146号）。押紙に「広家の使いが帯の内に縫い込んで関所を通った」。
+#   「輝元は知らない」は、8月17日の長政の書状（同147号「安国寺一人の才覚」）と、10月8日の最上義光の書状（輝元は恵瓊が勝手に進めたと釈明）にも出る。
+# 季節の語は言わない（月で言う）。月日に西暦は付けない。
+title: 毛利輝元｜帯に縫い込んだ手紙
+yt_title: 関ヶ原の前、家康の書状は使いの帯に縫い込まれて関所を越えた　毛利輝元は「知らない」と書かれていた
+description: '関ヶ原の戦いの年、慶長5年。毛利輝元は7月15日に広島から船を出し、大坂城の西の丸に入りました。
+
+
+  8月8日付で、家康は黒田長政に書状を送ります。輝元とは兄弟のように約束していたので不審に思っていたが、輝元は知らないことだと聞いて満足した。この書状は、吉川広家の使いが帯の内側に縫い込んで関所を通った、と貼られた紙に書かれ、今も『吉川家文書』に残ります。
+
+
+  戦いのあと、輝元は、恵瓊が勝手に進めたことだ、と釈明したと最上義光の書状は伝えます。本編では、もしも輝元が大坂城から出陣していたら、毛利家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#毛利輝元'
+- '#関ヶ原の戦い'
+- '#徳川家康'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/terumoto-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: terumoto_if_story_s1
+header:
+  tag: 毛利輝元（西軍の総大将とされる）
+  title: 帯の中の手紙に、《何》が？
+now:
+- {at: 家康の書状が, text: 慶長5年8月　家康の書状, point: 0}
+- {at: 7月15日, text: 慶長5年7月15日　広島から大坂へ, point: 0}
+- {at: 8月8日, text: 慶長5年8月8日　家康の書状, point: 0}
+- {at: 8月17日, text: 慶長5年8月17日　長政の書状, point: 0}
+- {at: 10月1日, text: 慶長5年10月1日　京都, point: 0}
+- {at: 10月8日, text: 慶長5年10月8日　最上義光の書状, point: 0}
+- {at: 周防と長門, text: 慶長5年　戦いのあと, point: 0}
+timeline:
+- {label: '1600'}
+shots:
+  S09:
+    kind: ai
+    file: terumoto-if/main/S09.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 帯の内側に書状を縫い込む手元（顔は映さない）
+  S03:
+    kind: ai
+    file: terumoto-if/main/S03.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 瀬戸内の海を進む和船の一団
+  IEY:
+    kind: real
+    image: paintings/sekigahara_tokugawa_ieyasu.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《徳川家康像》江戸前期（17世紀）
+    must: 家康の肖像
+    text_box: true
+  S12:
+    kind: ai
+    file: terumoto-if/main/S12.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 家康（想像図）、床几に座る老将
+  S09r:
+    kind: ai
+    file: terumoto-if/main/S09.jpg
+    focus: [0.38, 0.45]
+    move: in
+    must: 帯に縫い込む手元（別の寄り）
+  KUR:
+    kind: real
+    image: paintings/mitsunari_kuroda_nagamasa_yoshitora.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.3]
+    move: in
+    credit: 歌川芳虎《黒田長政》
+    must: 黒田長政の絵
+    text_box: true
+  S05:
+    kind: ai
+    file: terumoto-if/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 行灯の灯の文机に広げた書状
+  S13:
+    kind: ai
+    file: terumoto-if/main/S13.jpg
+    focus: [0.35, 0.55]
+    move: right
+    must: 文机に積まれた古い和本（記録の場面。場所を示さない）
+  S05r:
+    kind: ai
+    file: terumoto-if/main/S05.jpg
+    focus: [0.4, 0.65]
+    move: right
+    must: 文机に広げた書状（別の寄り）
+  S01:
+    kind: ai
+    file: terumoto-if/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 輝元（想像図）、御殿の座敷の上座
+  S11:
+    kind: ai
+    file: terumoto-if/main/S11.jpg
+    focus: [0.5, 0.5]
+    move: out
+    must: 城の天守と石垣（減封後の毛利の居城の想像図）
+  TER:
+    kind: real
+    image: paintings/sekigahara_mori_terumoto.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.5, 0.4]
+    move: out
+    credit: 《毛利輝元像》江戸初期
+    must: 輝元の肖像
+    text_box: true
+lines:
+  # fact: terumoto-if-18
+- 語り: "家康の書状が、使いの帯に縫い込まれて、関所を越えた。｜書かれていたのは、毛利輝元のことだ。"
+  shot: S09
+  tone: 強調
+  pause: 0.15
+  # fact: terumoto-if-01
+- 語り: "慶長5年7月15日。輝元は、広島から、大坂へ船を出す。"
+  shot: S03
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-18
+- 語り: "8月8日付で、家康は、黒田長政に書状を送った。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-18
+- 語り: "輝元とは、兄弟のように約束していたので、不審に思っていた。輝元は知らないことだ、と聞いて、満足した。"
+  shot: S12
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-18
+- 語り: "貼られた紙には、毛利の一族、吉川広家の使いが、帯の内側に縫い込んで、関所を通った、とある。"
+  shot: S09r
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-19
+- 語り: "8月17日、黒田長政は、広家に書く。輝元は、知らないはず。"
+  shot: KUR
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-19
+- 語り: "毛利の僧、安国寺恵瓊、一人のはかりごとだと、家康も思っている。"
+  shot: S05
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-26
+- 語り: "10月1日。恵瓊は、京都の六条河原で、処刑された。"
+  shot: S13
+  tone: 重い
+  pause: 0.12
+  # fact: terumoto-if-27
+- 語り: "10月8日付の、最上義光の書状。｜輝元は、恵瓊が勝手に進めた、と釈明したという。"
+  shots: [S05r, S01]
+  tone: しみじみ
+  pause: 0.12
+  # fact: terumoto-if-14
+- 語り: "輝元の毛利家は、周防と長門の、2か国に減らされた。"
+  shot: S11
+  tone: 重い
+  pause: 0.12
+- 語り: "知らなかったのか。知らないことにしたのか。あなたは、どちらだと思いますか。"
+  shot: TER
+  tone: 疑問
+  pause: 0.15
