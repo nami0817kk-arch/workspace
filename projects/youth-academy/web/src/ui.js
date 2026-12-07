@@ -286,14 +286,17 @@
   // ---------- 布陣ボード（指で動かす・升目に吸い付く） ----------
   // 横向き（右へ攻める）。左サイドが上。相手陣の奥（92m より先）は使わないので切り落として、そのぶん大きく見せる
   const VIEW_LEN = 92;
+  const TALL_K = 0.65, TALL_S = 0.8;
   function boardEl(t, opts) {
     // 縦画面（2026-12-04 縦だけにした）では縦長のピッチ（上が相手ゴール）に描く。芝と線は横の絵を回して描き、
     // 選手・名前・位置の札は回さずに縦の座標へ置く（字が横倒しにならない）。jsdom など matchMedia が無いときは横のまま
     const tall = !!(globalThis.matchMedia && globalThis.matchMedia('(orientation:portrait)').matches);
+    // 縦のピッチは縦方向を TALL_K に詰める（2026-12-07「フォーメーションが大きすぎる」：幅いっぱいで高さ約500px→約300px）。丸と字は TALL_S 倍
+    const K = tall ? TALL_K : 1;
     const wrap = h('div', { class: 'board' + (tall ? ' tall' : '') });
-    const svg = s('svg', { viewBox: tall ? `-3 0 ${W + 6} ${VIEW_LEN + 7}` : `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
+    const svg = s('svg', { viewBox: tall ? `-3 0 ${W + 6} ${(VIEW_LEN + 7) * K}` : `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
     // 横の絵の座標 (長さ方向, 幅方向) → 縦の絵：(幅方向, VIEW_LEN − 長さ方向)
-    const pitch = tall ? s('g', { transform: `matrix(0 -1 1 0 0 ${VIEW_LEN})` }) : svg;
+    const pitch = tall ? s('g', { transform: `matrix(0 ${-K} 1 0 0 ${VIEW_LEN * K})` }) : svg;
     if (tall) svg.append(pitch);
     const stripes = 9;
     for (let i = 0; i < stripes; i++) pitch.append(s('rect', { x: -3 + ((VIEW_LEN + 3) / stripes) * i, y: -3, width: (VIEW_LEN + 3) / stripes + 0.1, height: W + 6, fill: i % 2 ? '#2f9a5f' : '#37a869' }));
@@ -302,7 +305,7 @@
     pitch.append(s('rect', Object.assign({ x: 0, y: 13.84, width: 16.5, height: 40.32 }, ln)), s('rect', Object.assign({ x: 0, y: 24.84, width: 5.5, height: 18.32 }, ln)));
     svg.append(tall ? s('text', { x: W, y: 3.6, 'text-anchor': 'end', fill: 'rgba(255,255,255,.8)', 'font-size': 3, 'font-weight': 800 }, '▲ 攻める方向') : s('text', { x: VIEW_LEN - 1, y: 2.4, 'text-anchor': 'end', fill: 'rgba(255,255,255,.8)', 'font-size': 3, 'font-weight': 800 }, '攻める方向 ▶'));
     // 横の位置 x（0=左サイド）と縦の位置 y（0=自陣ゴール）→ 画面の座標（縦は上が相手ゴール）
-    const at = tall ? (x, y) => ({ sx: x * W, sy: VIEW_LEN - (4 + y * 78) }) : (x, y) => ({ sx: 4 + y * 78, sy: x * W });
+    const at = tall ? (x, y) => ({ sx: x * W, sy: K * (VIEW_LEN - (4 + y * 78)) }) : (x, y) => ({ sx: 4 + y * 78, sy: x * W });
     // 置ける立ち位置（定番の布陣の位置を集めたもの）。動かしている間だけ、ポジション名つきで見える
     const grid = s('g', { opacity: 0.0, id: 'gridDots' });
     for (const sp of spots()) {
@@ -364,7 +367,7 @@
         const p15 = YA.pos15OfSlot(sl, i);
         const grade = YA.aptGrade(p.apt ? p.apt[p15] : 17);
         const sel = opts.selected && opts.selected() === i;
-        const g = s('g', { transform: `translate(${sx} ${sy})`, style: 'cursor:grab' });
+        const g = s('g', { transform: `translate(${sx} ${sy})${tall ? ` scale(${TALL_S})` : ''}`, style: 'cursor:grab' });
         if (sel) g.append(s('circle', { r: 6.6, fill: 'none', stroke: '#ffd54a', 'stroke-width': 1.2 }));
         // 適性が合っていない枠は、丸のふちを黄（△）・赤（×）にする
         const ring = grade === '×' ? '#ff4d4d' : grade === '△' ? '#ffd54a' : '#fff';
@@ -413,7 +416,7 @@
           drag.sp = best;
           drag.moved = true;
           const a3 = at(best.x, best.y);
-          g.setAttribute('transform', `translate(${a3.sx} ${a3.sy})`);
+          g.setAttribute('transform', `translate(${a3.sx} ${a3.sy})${tall ? ` scale(${TALL_S})` : ''}`);
         });
         const up = () => {
           if (!drag || drag.i !== i) return;
