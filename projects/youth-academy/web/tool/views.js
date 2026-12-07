@@ -833,7 +833,8 @@ async function clearEvents() {
     w.YA._ui.render();
     const sv = d.querySelector('.board.tall svg');
     const vb = sv ? sv.getAttribute('viewBox').split(' ').map(Number) : [];
-    ok(!!sv && vb[3] > vb[2], '縦画面の布陣ボードは縦長 ' + vb.join(' '));
+    // 2026-12-07「フォーメーションが大きすぎる」で縦を詰めたので、幅より低い。縦の描き方（上が相手ゴール）かは viewBox の起点で見る
+    ok(!!sv && vb[0] === -3 && vb[1] === 0 && vb[3] < 70, '縦画面の布陣ボードは縦の描き方で、高さを詰めてある ' + vb.join(' '));
     const gs = sv ? [...sv.querySelectorAll('g[style*="grab"]')] : [];
     const ty = (g) => +(/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform')) || [0, 0, 0])[2];
     const T = w.YA._ui.newOurs();
