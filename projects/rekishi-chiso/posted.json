@@ -4548,12 +4548,6 @@
   "publish_at": "2026-12-09 17:30"
  },
  {
-  "key": "toshiie-if-story:main",
-  "video_id": "Ia15LlfdDo0",
-  "title": "もしも前田利家があと10年生きていたら、豊臣家はどうなった？",
-  "publish_at": "2026-12-09 12:00"
- },
- {
   "key": "muneshige-sonogo-story:main",
   "video_id": "LunMKB47Lqo",
   "title": "立花宗茂のその後。関ヶ原で領地を失った『西国無双』は、20年でどこまで戻ったのか",
@@ -4734,12 +4728,6 @@
   "publish_at": "2026-12-12 13:30"
  },
  {
-  "key": "terumoto-if-story:short:s4",
-  "video_id": "bdA7orEkwcE",
-  "title": "関ヶ原で南宮山の毛利の兵は、なぜ動かなかったのか　前の日の約束か、総大将・毛利輝元がいなかったからか",
-  "publish_at": "2026-12-12 16:30"
- },
- {
   "key": "terumoto-if-story:short:s5",
   "video_id": "K1nTZ5aXSNc",
   "title": "もしも毛利輝元が秀頼を連れて大坂城から出陣していたら　家康が関ヶ原の決戦を急いだ理由とみる研究者も",
@@ -4828,5 +4816,35 @@
   "video_id": "n_lkrHQ0FeA",
   "title": "伊達政宗は小田原まで2日の甲府で足を止めた　本人の書状では小田原に着いたのは8日後　待っていたのは浅野長政の返事",
   "publish_at": "2026-12-13 11:00"
+ },
+ {
+  "key": "toshiie-if-story:main",
+  "video_id": "w2iJKJFWOto",
+  "title": "もしも前田利家があと10年生きていたら、豊臣家はどうなった？",
+  "publish_at": "2026-12-09 12:00"
+ },
+ {
+  "key": "terumoto-if-story:short:s4",
+  "video_id": "UIaflnM0KrQ",
+  "title": "関ヶ原で南宮山の毛利の兵は、なぜ動かなかったのか　前の日の約束か、総大将・毛利輝元がいなかったからか",
+  "publish_at": "2026-12-12 16:30"
+ },
+ {
+  "key": "ieyasu-if-story:main",
+  "video_id": "AYTTbY0C8IY",
+  "title": "もしも徳川家康が秀吉に従わなかったら、徳川家はどうなった？",
+  "publish_at": "2026-12-13 12:00"
+ },
+ {
+  "key": "dateif-story:main",
+  "video_id": "kYx4WU0tHUg",
+  "title": "もしも伊達政宗が小田原に行かなかったら、伊達家はどうなった？",
+  "publish_at": "2026-12-12 12:00"
+ },
+ {
+  "key": "kudoyama-story:main",
+  "video_id": "KR_DxMtK_yU",
+  "title": "九度山に流された真田昌幸・幸村は、どんな毎日だった？「壺に焼酎を詰めて」と頼んだ手紙が残っていた",
+  "publish_at": "2026-12-13 19:00"
  }
 ]
