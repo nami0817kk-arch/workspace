@@ -1,0 +1,177 @@
+# 物語完結型ショート 伊達if s5（2026-12-07）。本編 scripts/dateif-story.yaml（もしも伊達政宗が小田原に行かなかったら。12/12 12:00 予約、video_id wxgEaoqOaz0）の第5章・第7章（行かなかった大名と、分岐1）から。12/13 18:30 に予約。
+# 形式は terumoto_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 伊達政宗if_facts_20261206.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/dateif/main/）の切り出しと、実在の肖像・絵図。政宗の想像図は差し替え後の S01.jpg（油彩風・眼帯）。S01_photo（写真調）は使わない。白装束・磔柱・杖で首をつつく場面の絵は使わない。
+#   人物の絵（S01・浅野長政像）は move: left/right＋zoom で寄せる（横長の絵は高さいっぱいに切られ、頭が上の帯と「いま」の札の下に入るため）。
+#   「いま」の札は短く（年表のバーと同じ段に並ぶ。長いと重なる）。
+# 季節の語は言わない（月で言う）。月日に西暦は付けない。旧暦で 4〜6月＝夏・7〜9月＝秋・10〜12月＝冬・閏1月〜2月＝春（絵の季節を合わせる）。
+# 切り口：小田原へ来なかった大名の領地は取り上げられた（仙台市博物館 dateif-13）。長谷川成一（1988）は「不参の罪で、安東氏のように宇都宮へ秀吉が着く前に参陣しなければ、和賀氏等のように改易」と書く（本文 p.20 を 12-07 に確かめた。カード11）。
+#   安東氏は小田原へ行けなかったが、会津へ向かう秀吉の陣に参じて従った（dateif-11）。行った政宗も会津を失った（dateif-13・秀吉の朱印状 dateif-10）。摺上原は天正17年＝1589年＝小田原の前の年。
+#   もしもは「ここからは、もしもの話だ」と言ってから。本編の第7章の推論（秀吉が宇都宮に着く7月26日までに参じなければ、米沢などの本来の領地を1590年のうちに失った見込みが高い）だけ。新しい推論を足さない。
+#   8月の会津は秋（S10）。6月の小田原は夏（S05）。安東は出羽なので「いま」の札は奥羽。
+#   最後の問い（伊達家が残らなかったら仙台の町は生まれていたか）の答えは本編の第8章（分岐2）にあり、このショートでは言わない。
+title: もしも政宗が｜小田原に行かなかったら
+yt_title: もしも伊達政宗が小田原に行かなかったら　来なかった奥州の大名の多くは領地を失い、行った政宗も会津を失った
+description: '天正18年6月5日、伊達政宗は、秀吉が北条を囲む小田原の陣に着きました。秀吉の朱印状には、伊達は詫びを入れ、近年、力で取った土地をすべて差し出した、とあります。前の年に取った会津は取り上げられ、蒲生氏郷に与えられました。
+
+
+  一方、陸奥の和賀氏などは、参じなかった罪で領地を失った例に挙げられています。出羽の安東氏は、小田原へは行けませんでしたが、会津へ向かう秀吉の陣に参じて従っています。
+
+
+  もしも政宗が小田原へ行かず、会津にとどまっていたら。ここから先は推論です。本編では、伊達家の領地と仙台の町がどうなったかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#伊達政宗'
+- '#歴史のif'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/dateif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: dateif_story_s5
+header:
+  tag: 伊達政宗（奥州の大名）
+  title: 行かなかったら、《伊達家》は？
+now:
+- {at: 小田原へ来なかった, text: 天正18年　奥州, point: 0}
+- {at: 天正18年6月5日, text: 6月5日　小田原, point: 0}
+- {at: 前の年に取った, text: 天正18年8月　会津, point: 0}
+- {at: 研究者の長谷川, text: 天正18年　奥羽, point: 0}
+- {at: ここからは, text: もしもの話（推論）, point: 0}
+timeline:
+- {label: '1590'}
+shots:
+  MAS2:
+    kind: real
+    image: paintings/masamune_portrait_mitsusada.jpg
+    crop: [0.0, 0.2, 1.0, 0.95]
+    focus: [0.47, 0.4]
+    move: in
+    credit: 土佐光貞《伊達政宗像》江戸時代（仙台市博物館蔵）
+    must: 政宗の肖像（別の絵）
+    text_box: true
+  S10:
+    kind: ai
+    file: dateif/main/S10.jpg
+    focus: [0.45, 0.6]
+    move: left
+    must: 秋の会津の城下に入る軍勢の行列
+  S05:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.63, 0.5]
+    move: left
+    must: 夏の小田原。城を囲む陣
+  S04:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.55, 0.55]
+    move: in
+    must: 文机に広げた書状（朱印状のたとえ）
+  S10r:
+    kind: ai
+    file: dateif/main/S10.jpg
+    focus: [0.6, 0.5]
+    move: right
+    must: 秋の会津の館と町
+  S09:
+    kind: ai
+    file: dateif/main/S09.jpg
+    focus: [0.6, 0.5]
+    move: left
+    must: 文机の古い和本（研究）
+  S10c:
+    kind: ai
+    file: dateif/main/S10.jpg
+    focus: [0.3, 0.5]
+    move: in
+    must: 秋の会津へ進む軍勢（別の寄り）
+  S01:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: left
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S01m:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: in
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S15:
+    kind: ai
+    file: dateif/main/S15.jpg
+    focus: [0.77, 0.5]
+    move: left
+    must: 夕暮れの尾根に連なる軍の旗（秀吉の軍のたとえ）
+    zoom: 0.6
+    bright: 1.3
+  S01r:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: right
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S13:
+    kind: ai
+    file: dateif/main/S13.jpg
+    focus: [0.47, 0.5]
+    move: out
+    must: 山あいの城と麓の町（城下の町のたとえ）
+lines:
+  # fact: dateif-13, dateif-11
+- 語り: "小田原へ来なかった奥州の大名の多くは、この年、領地を失った。｜行った伊達政宗でさえ、会津を失っている。"
+  shots: [MAS2, S10]
+  tone: 強調
+  pause: 0.15
+  # fact: dateif-04, dateif-15
+- 語り: "天正18年6月5日。秀吉が北条を囲む、小田原の陣に、政宗は着いた。"
+  shot: S05
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-10
+- 語り: "秀吉の朱印状には、伊達は詫びを入れ、近年奪った土地を、すべて差し出した、とある。"
+  shot: S04
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-13, dateif-31
+- 語り: "前の年に取った会津は、取り上げられ、蒲生氏郷に与えられた。"
+  shot: S10r
+  tone: 重い
+  pause: 0.12
+  # fact: dateif-11
+- 語り: "研究者の長谷川成一さんは、陸奥の和賀氏などを、参じなかった罪で領地を失った例に挙げる。"
+  shot: S09
+  tone: 重い
+  pause: 0.12
+  # fact: dateif-11
+- 語り: "出羽の安東氏は、小田原へは、行けなかったが、会津へ向かう秀吉の陣に参じて、従った。"
+  shot: S10c
+  tone: しみじみ
+  pause: 0.12
+- 語り: "ここからは、もしもの話だ。｜もしも政宗が、小田原へ行かず、会津にとどまっていたら。"
+  shots: [S01, S01m]
+  tone: 疑問
+  pause: 0.12
+  # fact: dateif-13, dateif-11, dateif-35
+- 語り: "来た政宗でさえ、会津は失った。秀吉が宇都宮に着く7月26日までに参じなければ、｜米沢などの本来の領地まで、この年のうちに失った見込みが高い。これは推論だ。"
+  shots: [S15, S01r]
+  tone: 重い
+  pause: 0.12
+- 語り: "では、伊達家が残らなかったら、仙台の町は、生まれていたのか。"
+  shot: S13
+  tone: 疑問
+  pause: 0.15

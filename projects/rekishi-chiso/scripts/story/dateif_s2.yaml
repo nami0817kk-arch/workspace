@@ -1,0 +1,212 @@
+# 物語完結型ショート 伊達if s2（2026-12-07）。本編 scripts/dateif-story.yaml（もしも伊達政宗が小田原に行かなかったら。12/12 12:00 予約、video_id wxgEaoqOaz0）の第3章（甲府から小田原）から。12/13 11:00 に予約。
+# 形式は terumoto_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 伊達政宗if_facts_20261206.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/dateif/main/）の切り出しと、実在の肖像・絵図。政宗の想像図は差し替え後の S01.jpg（油彩風・眼帯）。S01_photo（写真調）は使わない。白装束・磔柱・杖で首をつつく場面の絵は使わない。
+#   人物の絵（S01・浅野長政像）は move: left/right＋zoom で寄せる（横長の絵は高さいっぱいに切られ、頭が上の帯と「いま」の札の下に入るため）。
+#   「いま」の札は短く（年表のバーと同じ段に並ぶ。長いと重なる）。
+# 季節の語は言わない（月で言う）。月日に西暦は付けない。旧暦で 4〜6月＝夏・7〜9月＝秋・10〜12月＝冬・閏1月〜2月＝春（絵の季節を合わせる）。
+# 切り口：5月28日付の浅野長政（当時は長吉。本編と同じく長政と言う）宛の政宗の書状（杉浦家文書。佐藤貴浩 2013）。甲府着 5月27日→小田原着 6月5日＝8日後（天正18年5月は30日まで。甲府にいた日数ではない）。
+#   「2日もあれば十分」「ずいぶん長く待っていた」「長吉は政宗のために奔走する意思は希薄（戸谷穂高氏の指摘を引く）」は佐藤 2013 の本文（文書館紀要26）で 12-07 に確かめた（事実カードには写されていない）。
+#   長政を「取次」と呼ぶ文はカード・論文に見当たらないので「秀吉の家臣」と言う。
+#   最後の問い（6月7日に問いただしに来たのは誰か）の答え（浅野長政・施薬院全宗たち）は本編の第3章にあり、このショートでは言わない。
+title: 伊達政宗｜甲府で足を止めた理由
+yt_title: 伊達政宗は小田原まで2日の甲府で足を止めた　本人の書状では小田原に着いたのは8日後　待っていたのは浅野長政の返事
+description: '天正18年。秀吉が北条を囲む小田原へ、伊達政宗は5月9日、百騎ほどの家臣と会津の黒川を発ちました。北条の領地を避けて、越後・信濃・甲斐を回る道です。
+
+
+  5月27日に甲府に着いた政宗は、翌28日、秀吉の家臣の浅野長政に書状を書きます。あなたは武州口の陣にいると聞いたので、ひとまずここにとどまる。返事がありしだい参陣する。この書状は、埼玉県立文書館に預けられた杉浦家文書の中にあります。
+
+
+  政宗の書状では、小田原に着いたのは6月5日でした。本編では、もしも政宗が小田原へ行かなかったら伊達家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#伊達政宗'
+- '#小田原征伐'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/dateif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: dateif_story_s2
+header:
+  tag: 伊達政宗（奥州の大名）
+  title: 政宗は、なぜ《甲府》で止まった？
+now:
+- {at: 小田原まで, text: 天正18年5月　甲府, point: 0}
+- {at: 本人の書状では, text: 6月5日　小田原, point: 0}
+- {at: 天正18年秀吉は, text: 天正18年　小田原, point: 0}
+- {at: 政宗は5月9日, text: 5月9日　会津・黒川, point: 0}
+- {at: 北条の領地を, text: 5月　甲斐へ, point: 0}
+- {at: 5月27日, text: 5月27日　甲府, point: 0}
+- {at: 翌28日, text: 5月28日　甲府, point: 0}
+- {at: 6月5日政宗は, text: 6月5日　小田原, point: 0}
+- {at: では6月7日, text: 6月7日　小田原, point: 0}
+timeline:
+- {label: '1590'}
+shots:
+  KOFU:
+    kind: real
+    image: paintings/shingen_kofu_fuchu_castletown_map.jpg
+    crop: [0.3, 0.28, 0.8, 0.9]
+    focus: [0.49, 0.45]
+    move: in
+    credit: 《甲府城下絵図》（江戸時代）
+    must: 甲府の城下の絵図（色見本・札は切る）
+    text_box: true
+    text_y: 0.74
+  S05:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.63, 0.5]
+    move: left
+    must: 夏の小田原。城を囲む陣の遠景
+  S05r:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.45, 0.5]
+    move: right
+    must: 小田原の陣（別の寄り）
+  S03:
+    kind: ai
+    file: dateif/main/S03.jpg
+    focus: [0.35, 0.6]
+    move: right
+    must: 夏の山道を進む騎馬の列
+  S03r:
+    kind: ai
+    file: dateif/main/S03.jpg
+    focus: [0.6, 0.5]
+    move: left
+    must: 騎馬の列（奥の折り返し）
+  KOFUr:
+    kind: real
+    image: paintings/shingen_kofu_fuchu_castletown_map.jpg
+    crop: [0.3, 0.28, 0.8, 0.9]
+    focus: [0.45, 0.45]
+    move: out
+    credit: 《甲府城下絵図》（江戸時代）
+    must: 甲府の城下の絵図（色見本・札は切る）
+    text_box: true
+    text_y: 0.74
+  ASA:
+    kind: real
+    image: paintings/mitsunari_asano_nagamasa_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.48, 0.2]
+    move: left
+    credit: 《浅野長政像》
+    must: 浅野長政の肖像（顔〜胸の寄り）
+    text_box: true
+    zoom: 1.0
+  S04:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.55, 0.55]
+    move: in
+    must: 行灯の灯の文机に広げた書状
+  S04r:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.3, 0.5]
+    move: right
+    must: 行灯と書状（別の寄り）
+  S09:
+    kind: ai
+    file: dateif/main/S09.jpg
+    focus: [0.6, 0.5]
+    move: left
+    must: 文机の古い和本（研究・記録）
+  S03c:
+    kind: ai
+    file: dateif/main/S03.jpg
+    focus: [0.5, 0.55]
+    move: in
+    must: 山道を進む騎馬の列（道のり）
+  ASAr:
+    kind: real
+    image: paintings/mitsunari_asano_nagamasa_portrait.jpg
+    crop: [0.0, 0.0, 1.0, 1.0]
+    focus: [0.48, 0.2]
+    move: right
+    credit: 《浅野長政像》
+    must: 浅野長政の肖像（顔〜胸の寄り）
+    text_box: true
+    zoom: 1.0
+  S01:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: left
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S05c:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.55, 0.5]
+    move: out
+    must: 小田原の陣（引き）
+lines:
+  # fact: dateif-03, dateif-04
+- 語り: "小田原まで2日の甲府で、伊達政宗は足を止めた。｜本人の書状では、小田原に着いたのは、8日後だ。"
+  shots: [KOFU, S05]
+  tone: 強調
+  pause: 0.15
+  # fact: dateif-02
+- 語り: "天正18年、秀吉は、小田原の北条を囲んでいた。｜政宗は5月9日、百騎ほどの家臣と、会津の黒川を発つ。"
+  shots: [S05r, S03]
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-02
+- 語り: "北条の領地を避けて、越後から信濃、甲斐へと回る道だ。"
+  shot: S03r
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-03
+- 語り: "5月27日、甲府に着く。翌28日、政宗は、｜秀吉の家臣、浅野長政に、書状を書いた。"
+  shots: [KOFUr, ASA]
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-03
+- 語り: "あなたは今、武州口の陣にいると聞いた。ひとまず、ここにとどまる。"
+  shot: S04
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-03
+- 語り: "執り成しを頼む。返事しだい参陣する。政宗は、そう書いた。"
+  shot: S04r
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-03
+- 語り: "佐藤貴浩さんは、論文でこうみる。政宗は、長政が小田原に戻るのを、甲府で待っていた。"
+  shot: S09
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-03
+- 語り: "甲府から小田原までは、2日もあれば十分な道のりだという。"
+  shot: S03c
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-07
+- 語り: "その長政は、政宗のために動く気が薄かった、とも佐藤さんは書く。"
+  shot: ASAr
+  tone: 重い
+  pause: 0.12
+  # fact: dateif-04
+- 語り: "6月5日、政宗は、小田原の陣に着いた、と自分の書状に書いている。"
+  shot: S01
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、6月7日、政宗を問いただしに来たのは、誰だったのか。"
+  shot: S05c
+  tone: 疑問
+  pause: 0.15

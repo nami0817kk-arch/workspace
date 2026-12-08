@@ -4,11 +4,15 @@
     python -m chiso.cli voice   scripts/x.yaml          # 音声だけ作って1本にする（抑揚の確認用）
     python -m chiso.cli draft   scripts/x.yaml          # 確認用の動画（右上に「確認用」と出る）。承認は要らない
     python -m chiso.cli reading-ok scripts/x.yaml       # 全行の kana を1行ずつ確かめたあとの控え（approve の前に要る）
-    python -m chiso.cli approve scripts/x.yaml          # 台本の承認を控える（自分の確認を回しきったあとだけ。reading-ok が要る）
+    python -m chiso.cli terms   scripts/x.yaml          # 主要語（題名の語・5回以上出る語）の一覧と控えのひな形（approvals/x.terms.yaml。reading-ok の前に辞典の読みを書く）
+    python -m chiso.cli quote-sheet scripts/x.yaml      # 言い過ぎの照合の用紙（全行と原文の引用を並べる。research/x_quotes.yaml。facts: のある台本）
+    python -m chiso.cli quote-ok scripts/x.yaml         # 埋めた用紙を確かめて控える（facts: のある台本は approve の前に要る）
+    python -m chiso.cli approve scripts/x.yaml          # 台本の承認を控える（自分の確認を回しきったあとだけ。reading-ok と quote-ok が要る）
     python -m chiso.cli build   scripts/x.yaml          # 本番の動画。承認した台本の中身と一致しないと動かない
     python -m chiso.cli shorts  scripts/x.yaml [--draft]  # short: を付けた行からショートを全部作る
     python -m chiso.cli story-short scripts/story/x.yaml [--kana]   # 物語完結型のショート（10-22。絵は tools/gen_story_art.py）
-    python -m chiso.cli story-main scripts/story/x_main_look.yaml  # 物語型の本編（横）の見た目の静止画（10-24。chiso/storymain.py）
+    python -m chiso.cli story-main scripts/story/x_main_look.yaml  # 物語型の本編（横）の見た目の静止画（10-24。chiso/storymain.py）。参考文献の照合と絵の点検表も出す（--build は × で止まる）
+    python -m chiso.cli images  scripts/x.yaml          # look が使う絵の一覧と点検表のひな形（approvals/x.images.yaml。story-main --build の前に1枚ずつ判定を書く）
     python -m chiso.cli describe scripts/x.yaml [--keywords]   # 概要欄（章・クレジット・絵の出典。--keywords で扱う語）
     python -m chiso.cli assign  scripts/x.yaml --assets research/x_assets.md   # 絵の割り当ての下書き（out/x_assign.md）
     python -m chiso.cli keywords "織田信長" [--all]      # YouTube の検索候補でよく続く語・題名とタグの候補
@@ -141,10 +145,238 @@ def reading_ok_problem(path: Path, root: Path | None = None) -> str | None:
     return None
 
 
-def cmd_reading_ok(args) -> int:
-    """全行の kana を1行ずつ確かめたあとだけ打つ。台本と readings.yaml のハッシュを控える。"""
+# --- 言い過ぎの照合・主要語の読み（12-07。同じ種類の誤りが予約済みの本編で3日続いたので、approve の前で機械で止める）---
+
+def research_dir(override: str = "") -> Path:
+    """事実カードと照合の用紙の置き場（repo の外。fact-check と同じ決まり）。"""
+    return Path(override) if override else assets_dir(load_config()).parent / "research"
+
+
+def quote_cards(path: Path, research: Path | None = None) -> Path | None:
+    """台本の一番上の facts: のカード。facts: の無い台本（旧台本・ショート・ひな形）は None＝照合の対象外。"""
+    from . import factcheck
+    text = Path(path).read_text(encoding="utf-8")
+    if factcheck.cards_path(text, Path()) is None:
+        return None
+    return factcheck.cards_path(text, research or research_dir())
+
+
+def quotes_ok_path(path: Path, root: Path | None = None) -> Path:
+    return (root or ROOT) / "approvals" / f"{path.stem}.quotes.json"
+
+
+def quote_ok_problem(path: Path, root: Path | None = None, research: Path | None = None) -> str | None:
+    """言い過ぎの照合の控えが使えないときの理由（使えるなら None）。facts: の無い台本と予約・公開済みの回は見ない。"""
+    root = root or ROOT
+    if is_posted(path, root):
+        return None
+    cards = quote_cards(path, research)
+    if cards is None:
+        return None
+    a = quotes_ok_path(path, root)
+    if not a.exists():
+        return "言い過ぎの照合の控えがありません。quote-sheet → 用紙を（台本を書いていない人が）埋める → quote-ok を打ってください"
+    got = json.loads(a.read_text(encoding="utf-8"))
+    if got.get("sha256") != script_mod.digest(path):
+        return "言い過ぎの照合のあとで台本が変わっています。quote-sheet を打ち直し、変わった行を埋めて quote-ok を打ち直してください"
+    if got.get("cards_sha256") != _file_sha(cards):
+        return "言い過ぎの照合のあとで事実カードが変わっています。quote-sheet を打ち直し、変わった行を埋めて quote-ok を打ち直してください"
+    return None
+
+
+def _quote_setup(args):
+    """quote-sheet・quote-ok の共通：(台本, 今の台本から作った用紙の行, 用紙の場所, カードの場所)。対象外・カード無しは行が None。"""
+    from . import factcheck
     path = Path(args.script)
-    script_mod.load(path)
+    sc = script_mod.load(path)
+    research = research_dir(args.research)
+    cards = quote_cards(path, research)
+    if cards is None:
+        print("台本の一番上に facts: がありません（言い過ぎの照合の対象外）")
+        return path, None, None, None
+    if not cards.exists():
+        print(f"事実カードの YAML が見つかりません: {cards}")
+        return path, None, None, cards
+    rows = factcheck.quote_rows(sc, path.read_text(encoding="utf-8"), factcheck.load_cards(cards))
+    return path, rows, research / f"{path.stem}_quotes.yaml", cards
+
+
+def cmd_quote_sheet(args) -> int:
+    """言い過ぎの照合の用紙を research のフォルダに書く（repo は public なので引用を repo に置かない）。"""
+    from . import factcheck
+    path, rows, sheet, cards = _quote_setup(args)
+    if rows is None:
+        return 2 if cards else 0
+    kept = factcheck.write_sheet(sheet, rows)
+    for r in rows:
+        if r["hint"]:
+            print(f"  {r['n']}行目 {'／'.join(r['hint'])}｜{r['text'][:40]}")
+    print(f"用紙を書きました: {sheet}（{len(rows)}行。前の用紙から引き継ぎ {kept}行・手がかりのある行 "
+          f"{sum(bool(r['hint']) for r in rows)}行）。台本を書いていない人が埋めてから quote-ok")
+    return 0
+
+
+def cmd_quote_ok(args) -> int:
+    """埋めた用紙を確かめ、通れば台本・用紙・カードのハッシュを控える（approve の前に要る）。"""
+    from . import factcheck
+    path, rows, sheet, cards = _quote_setup(args)
+    if rows is None:
+        return 2 if cards else 0
+    if not sheet.exists():
+        print(f"用紙がありません: {sheet}（先に quote-sheet）")
+        return 2
+    bad = factcheck.quote_problems(rows, factcheck.sheet_rows(sheet))
+    if bad:
+        for b in bad:
+            print(f"  × {b}")
+        print(f"言い過ぎの照合：{len(bad)}件。台本か用紙を直して打ち直してください（台本を直したら quote-sheet から）")
+        return 2
+    a = quotes_ok_path(path)
+    a.parent.mkdir(exist_ok=True)
+    a.write_text(json.dumps({"script": path.name, "sha256": script_mod.digest(path), "sheet_sha256": _file_sha(sheet),
+                             "cards_sha256": _file_sha(cards)}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"言い過ぎの照合を控えました: {a.name}（台本かカードを変えたら照合し直し）")
+    return 0
+
+
+TERMS_HEAD = ("# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。\n"
+              "# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。\n")
+
+
+def terms_path(path: Path) -> Path:
+    return ROOT / "approvals" / f"{path.stem}.terms.yaml"
+
+
+def load_terms(path: Path) -> dict:
+    p = terms_path(path)
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None
+    return data if isinstance(data, dict) else {}
+
+
+def cmd_terms(args) -> int:
+    """主要語（題名の語・語りに5回以上出る語）の一覧を出し、控えに無い語を空のまま足す。"""
+    from . import reading
+    path = Path(args.script)
+    sc = script_mod.load(path)
+    readings, src = load_readings(ROOT / "readings.yaml"), kana_source(load_config())
+    terms = load_terms(path)
+    for w, n in reading.main_terms(sc).items():
+        have = terms.setdefault(w, {"yomi": "", "src": ""}) or {}
+        print(f"  {n:3}回 {w}　エンジン：{src.kana(reading.spoken(w, readings)) or '？（繋がらない）'}"
+              f"　控え：{have.get('yomi') or '（まだ）'}")
+    src.save()
+    p = terms_path(path)
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(TERMS_HEAD + yaml.safe_dump(terms, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    print(f"控え: {p.name}（空の yomi・src を辞典で確かめて埋めてから reading-ok）")
+    return 0
+
+
+# --- 物語型の本編の書き出しの前：参考文献の照合・絵の点検表（12-07。予約済みの本編で、参考文献の著者の取り違え・別の本・館の過不足と、
+#     絵の時代・季節の食い違い（1590年の小田原城が白い五重天守・6月の茶の湯に炉）が後から見つかった。手伝いに見させる決まりは抜けても止まらなかった）---
+
+IMAGES_HEAD = ("# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。\n"
+               "# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）\n"
+               "# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）\n"
+               "# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。\n")
+
+
+def images_path(path: Path) -> Path:
+    return ROOT / "approvals" / f"{path.stem}.images.yaml"
+
+
+def _image_table(path: Path) -> dict:
+    p = images_path(path)
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) if p.exists() else None
+    return {k: v for k, v in data.items() if isinstance(v, dict)} if isinstance(data, dict) else {}
+
+
+def _image_sha(p: Path) -> str:
+    import hashlib
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else ""
+
+
+def image_problems(used: dict, table: dict) -> list[str]:
+    """絵の点検表で書き出しを止める理由。機械が見るのは「使う絵の全部に、今のファイルに対する判定があるか」だけ（絵の中身は人が見る）。
+    used は storymain.used_images、table は approvals/<台本>.images.yaml の中身。"""
+    out = []
+    for name, u in used.items():
+        row, sha = table.get(name) or {}, _image_sha(u["path"])
+        if not sha:
+            out.append(f"{name}（絵のファイルが無い）")
+        elif not row:
+            out.append(f"{name}（表に無い）")
+        elif row.get("sha256") != sha:
+            out.append(f"{name}（絵を差し替えた。見直す）")
+        elif str(row.get("verdict") or "").strip() != "ok":
+            out.append(f"{name}（verdict が ok でない：{str(row.get('verdict') or '').strip() or '空'}）")
+        elif not str(row.get("when") or "").strip() or not str(row.get("seen") or "").strip():
+            out.append(f"{name}（when か seen が空）")
+    return out
+
+
+def look_checks(look_path: Path) -> tuple[list[str], list[str]]:
+    """物語型の本編の look の関門：(止めるもの, 知らせるもの)。予約・公開済みの回は見ない。
+    参考文献（look の references:）は、facts: のカードがある台本だけ。絵の点検表は story: true の本編だけ。"""
+    from . import factcheck, storymain
+    look = yaml.safe_load(Path(look_path).read_text(encoding="utf-8"))
+    path = ROOT / look["script"]
+    if is_posted(path):
+        return [], []
+    errors, warns = [], []
+    cards = quote_cards(path)
+    if cards is not None and cards.exists() and look.get("references"):
+        errors, warns = factcheck.reference_problems(look["references"], path.read_text(encoding="utf-8"),
+                                                     factcheck.load_cards(cards))
+    sc = script_mod.load(path)
+    if sc.story:
+        bad = image_problems(storymain.used_images(look, sc, assets_dir(load_config())), _image_table(path))
+        if bad:
+            errors.append(f"絵の点検表：{len(bad)}枚に、今の絵に対する判定がありません。python -m chiso.cli images {look['script']} でひな形 → "
+                          "手伝いに1枚ずつ見せて when（その場面の年・月か季節・場所）と seen（見えた物）と verdict を書く：" + "・".join(bad))
+    return errors, warns
+
+
+def cmd_images(args) -> int:
+    """look が使う絵の一覧と、点検表のひな形（approvals/<台本>.images.yaml）。sha256 と、look の日付から分かる when は自動。
+    絵が変わっていない行の seen・verdict は残し、差し替えた絵は空に戻す。"""
+    from . import storymain
+    path = Path(args.script)
+    look_path = storymain.look_for(path)
+    if look_path is None:
+        print("この台本の look（scripts/story/*_main_look.yaml の script:）がありません")
+        return 2
+    look = yaml.safe_load(look_path.read_text(encoding="utf-8"))
+    used = storymain.used_images(look, script_mod.load(path), assets_dir(load_config()))
+    old, table = _image_table(path), {}
+    for name, u in used.items():
+        row, sha = old.get(name) or {}, _image_sha(u["path"])
+        keep = bool(sha) and row.get("sha256") == sha
+        table[name] = {"when": str(row.get("when") or u["when"]), "lines": u["lines"],
+                       "seen": str(row.get("seen") or "") if keep else "",
+                       "verdict": str(row.get("verdict") or "") if keep else "", "sha256": sha}
+        print(f"  {name}　{u['path']}　{'ファイルなし' if not sha else '判定 ' + table[name]['verdict'] if table[name]['verdict'] else '未判定'}")
+    p = images_path(path)
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(IMAGES_HEAD + yaml.safe_dump(table, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
+    left = image_problems(used, table)
+    print(f"点検表: {p.name}（使う絵 {len(used)}枚・判定の要る絵 {len(left)}枚）。1枚ずつ見て when・seen・verdict を書く")
+    return 0
+
+
+def cmd_reading_ok(args) -> int:
+    """全行の kana を1行ずつ確かめたあとだけ打つ。台本と readings.yaml のハッシュを控える。
+    物語型の本編（story: true。予約・公開済みは除く）は、主要語の読みが控えの辞典の読みと合わないと止まる（12-07）。"""
+    path = Path(args.script)
+    sc = script_mod.load(path)
+    if sc.story and not is_posted(path):
+        from . import reading
+        bad = reading.term_problems(sc, load_terms(path), load_readings(ROOT / "readings.yaml"), kana_source(load_config()))
+        if bad:
+            for b in bad:
+                print(f"  × {b}")
+            print(f"主要語の読み：{len(bad)}件。readings.yaml か控え（{terms_path(path).name}）を直して打ち直してください")
+            return 2
     a = reading_ok_path(path)
     a.parent.mkdir(exist_ok=True)
     a.write_text(json.dumps({"script": path.name, "sha256": script_mod.digest(path),
@@ -157,7 +389,7 @@ def cmd_reading_ok(args) -> int:
 def cmd_approve(args) -> int:
     path = Path(args.script)
     script_mod.load(path)  # 壊れた台本は承認しない
-    why = reading_ok_problem(path)
+    why = reading_ok_problem(path) or quote_ok_problem(path)
     if why:
         print(why)
         return 2
@@ -640,7 +872,13 @@ def cmd_story_main(args) -> int:
     shots: から全カットの表（out/<名前>_shotlist.md）も。"""
     from . import storymain
     config = load_config()
+    errors, warns = look_checks(Path(args.look)) if not args.frames and not 0 < args.limit <= 300 else ([], [])
+    for row in [f"× {e}" for e in errors] + [f"! {w}" for w in warns]:   # 参考文献の照合・絵の点検表（12-07。5分までの試し書きと --frames は見ない）
+        print(f"  {row}")
     if args.build:
+        if errors:
+            print(f"  × 参考文献・絵の点検表の × が {len(errors)}件あるので書き出しません")
+            return 2
         if not ensure_disk(config) or disk_free_gb() < 30:
             print("  × ディスクの空きが30GB未満なので書き出しません")
             return 2
@@ -1478,9 +1716,13 @@ def main(argv=None) -> int:
     s.add_argument("--variants", action="store_true", help="3案（a・b・c）と一覧の大きさの確認用を作る")
     s.add_argument("--out", help="書き出す場所（省けば out/）")
     s.set_defaults(fn=cmd_thumb)
-    for name, fn in [("kana", cmd_kana), ("check", cmd_check), ("screen", cmd_screen), ("reading-ok", cmd_reading_ok)]:
+    for name, fn in [("kana", cmd_kana), ("check", cmd_check), ("screen", cmd_screen), ("reading-ok", cmd_reading_ok),
+                     ("terms", cmd_terms), ("quote-sheet", cmd_quote_sheet), ("quote-ok", cmd_quote_ok),
+                     ("images", cmd_images)]:
         s = sub.add_parser(name)
         s.add_argument("script")
+        if name.startswith("quote-"):
+            s.add_argument("--research", default="", help="カードと用紙の置き場（省けば assets_dir の隣の research/）")
         s.set_defaults(fn=fn)
     s = sub.add_parser("qc")
     s.add_argument("script")
