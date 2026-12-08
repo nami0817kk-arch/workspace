@@ -1407,7 +1407,9 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
   ok(!mz.kd && mz.kHist.slice(-1)[0].r === 'miss' && !mz.awake, '気づきの場面で正しい手を選べないまま終わると、気づけずに終わる');
   // 本人の言葉は、面談なしで届く（入団から2〜3か月。簡素化 2026-12-09）
   const tz = ps.find((p) => p.kc && !p.kc.self && !p.kd);
-  w0.year = 1; w0.week = 15; w0.forced = [];
+  // （覚醒した子は手がかりが新しくなり、そこから2〜3か月後。ほかの子は上の週送りでもう届いている）
+  ok(ps.filter((p) => p.kc && p.kc.self).length >= 25, '本人の言葉は面談なしで全員に届く ' + ps.filter((p) => p.kc && p.kc.self).length);
+  w0.year = 1; w0.week = Math.max(15, tz.kSelfAt - 40); w0.forced = [];
   YA.kadaiWeek(w0);
   ok(!!tz.kc.self, '本人の言葉は面談なしで手がかりに加わる ' + tz.kc.self);
   ok(YA.kadaiRec(w0, tz) && YA.kadaiRec(w0, tz).t, 'コーチのおすすめがある');
