@@ -477,6 +477,7 @@
   };
 
   // ---------- 毎週（core.js の awakeWeek から呼ぶ）----------
+  YA.KADAI_TRUST_WEEK = 0.8;
   YA.kadaiWeek = function (w) {
     const now = wk(w);
     for (const p of all(w)) {
@@ -489,10 +490,12 @@
         p._memScout = true;
         if (!(p.mem || []).some((m) => m.k === 'scout')) { p.mem = p.mem || []; p.mem.unshift({ y: w.year, w: w.week, g: p.grade, k: 'scout', c: null, q: p.scoutNote.hunch.text, ok: p.scoutNote.hunch.true }); }
       }
+      // 本人の言葉は、入団から2〜3か月たつと全員に自動で届く（2026-12-09 簡素化：面談と働きかけをなくした）
+      if (p.kc && !p.kc.self && now >= p.kSelfAt) revealSelf(w, p, 'diary');
       const k = p.kd;
       if (!k) continue;
-      // 課題中の子は、日誌に本人の言葉が出る（入団から2〜3か月たってから）
-      if (p.kc && !p.kc.self && now >= p.kSelfAt) revealSelf(w, p, 'diary');
+      // 課題に取り組んでいるあいだ、信頼が毎週少し積み上がる（2026-12-09。前は面談と働きかけで動かしていた）
+      YA.addTr(w, p, YA.KADAI_TRUST_WEEK);
       const e = now - k.w0;
       const d = DEF(k.t);
       // 前半（苦しむ時期）：自信が少し下がる。2週目に本人の弱音

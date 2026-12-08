@@ -203,7 +203,7 @@
         if (!sec) return el;
         const add = (txt, css) => { const d = doc.createElement('div'); d.className = 'ovinfo'; d.style.cssText = 'font-size:11.5px;line-height:1.45' + (css ? ';' + css : ''); d.textContent = txt; sec.append(d); return d; };
         const lv = lvOf(p);
-        add('信頼で開くもの：' + YA.TRUST_UNLOCK.map((u) => (lv >= u.lv ? `✓${u.t}` : `（信頼${u.lv}で）${u.t}`)).join('／'), 'color:var(--sub)');
+        add('信頼で開くもの：' + YA.TRUST_UNLOCK.filter((u) => !/^acts/.test(u.k)).map((u) => (lv >= u.lv ? `✓${u.t}` : `（信頼${u.lv}で）${u.t}`)).join('／'), 'color:var(--sub)');
         if (YA.trustOpen(p, 'honest')) {
           const wish = YA.WISH_WORD ? YA.WISH_WORD[YA.wishOf(p)] : null;
           const worry = p.mind ? YA.MIND[p.mind.k].name : p.unrest > 1.5 ? '出番のこと' : p.inj > 0 ? '怪我のこと' : 'とくになし';

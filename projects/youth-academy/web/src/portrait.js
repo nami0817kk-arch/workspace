@@ -36,7 +36,7 @@
   .ptable .prow .face,.ptable .prow img{flex:none}
   .plhead .btn{flex:none}
   /* 詳しい画面：小タブ4つは横1列で同じ幅、押せる高さ */
-  .ptabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px!important;overflow:visible!important;flex:none}
+  .ptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px!important;overflow:visible!important;flex:none}
   .ptabs .btn{min-width:0!important;min-height:38px!important;padding:0 2px!important;font-size:12px!important;white-space:normal!important;line-height:1.15;justify-content:center;text-align:center}
   .pdetail{overflow-y:auto;-webkit-overflow-scrolling:touch}
   /* プロフィール：1列に積んだので、横画面で1行に切っていた文は折り返して全部読む */

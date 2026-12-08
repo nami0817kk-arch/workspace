@@ -936,12 +936,11 @@
   }
 
   // ---------- 画面の枠（左の縦タブ） ----------
-  const TABS = [['home', 'ホーム', '⌂'], ['players', '選手', '☺'], ['train', '練習', '✎'], ['match', '試合', '⚽'], ['club', 'クラブ', '▦'], ['lineage', '記録', '❖']];
+  // 2026-12-09 簡素化：「練習」と「？」（この画面のガイド）を外し、ホーム・選手・試合・クラブ・記録・ほかの6つ。やり残しの赤い点もなくした
+  const TABS = [['home', 'ホーム', '⌂'], ['players', '選手', '☺'], ['match', '試合', '⚽'], ['club', 'クラブ', '▦'], ['lineage', '記録', '❖']];
   function renderRail() {
     const rail = document.getElementById('rail');
-    let todoTabs = null;
-    try { todoTabs = app.w && app.view !== 'play' && YA.todoTabs ? YA.todoTabs(app.w) : null; } catch (er) { todoTabs = null; }
-    rail.replaceChildren(h('div', { class: 'logo' }, 'ユースの', h('br'), '系譜'), ...TABS.map(([k, n, ic]) => h('button', { class: 'tab' + (app.tab === k ? ' on' : ''), onclick: () => { if (app.view === 'play') return; if (k === 'players') app.pOpen = false; app.tab = k; render(); } }, h('i', { class: 'ic ic-' + k }, ic), n, todoTabs && todoTabs.has(k) && app.tab !== k ? h('b', { class: 'tdot', 'aria-label': 'やり残しあり' }) : null)), app.w && app.view !== 'play' ? h('button', { class: 'tab tiphelp', style: 'margin-top:auto;min-height:30px', 'aria-label': 'この画面のガイド', onclick: () => (YA.showGuide ? YA.showGuide() : YA.coachTipAgain()) }, h('i', { class: 'ic ic-help', style: 'font-size:15px' }, '？')) : null, h('button', { class: 'tab' + (app.tab === 'more' ? ' on' : ''), style: (app.w && app.view !== 'play' ? '' : 'margin-top:auto'), onclick: () => { if (app.view === 'play') return; app.tab = 'more'; render(); } }, h('i', { class: 'ic ic-more' }, '☰'), 'ほか')); // 2026-11-16 案A：中は名鑑・記録・Bチーム・実績と引退・用語集・設定なので「ほか」に
+    rail.replaceChildren(h('div', { class: 'logo' }, 'ユースの', h('br'), '系譜'), ...TABS.map(([k, n, ic]) => h('button', { class: 'tab' + (app.tab === k ? ' on' : ''), onclick: () => { if (app.view === 'play') return; if (k === 'players') app.pOpen = false; app.tab = k; render(); } }, h('i', { class: 'ic ic-' + k }, ic), n)), h('button', { class: 'tab' + (app.tab === 'more' ? ' on' : ''), style: 'margin-top:auto', onclick: () => { if (app.view === 'play') return; app.tab = 'more'; render(); } }, h('i', { class: 'ic ic-more' }, '☰'), 'ほか')); // 2026-11-16 案A：中は名鑑・記録・Bチーム・実績と引退・用語集・設定なので「ほか」に
   }
   // ボードの札に出す役割の短い名前（5字まで。切れ字の「…」を出さない）
   YA.ROLE_SHORT = { ゴールキーパー: 'GK', スイーパーキーパー: 'SWキーパー', センターディフェンダー: 'CB', ボールプレイングDF: '組立DF', ノーナンセンスCB: '堅実CB', ワイドCB: 'ワイドCB', フルバック: 'FB', インバーテッドフルバック: '偽SB', ウイングバック: 'WB', インバーテッドウイングバック: '偽WB', プレイメイキングウイングバック: '組立WB', アンカーマン: 'アンカー', ディフェンシブMF: '守備MF', ボール奪取MF: '奪取MF', ハーフバック: 'HB', ディープライイングプレイメーカー: '底の司令塔', セグンドボランチ: '2列目ボラ', セントラルMF: 'CM', ボックス・トゥ・ボックスMF: 'BtoB', アドバンスドプレイメーカー: '前の司令塔', メッツァラ: 'メッツァラ', ローミングプレイメーカー: '動く司令塔', ワイドMF: 'ワイドMF', ディフェンシブウインガー: '守備WG', ワイドプレイメーカー: '外の司令塔', インサイドフォワード: '内FW', インサイドウイング: '内WG', ラウムドイター: '空間屋', アタッキングMF: '攻撃MF', エンガンチェ: 'エンガンチェ', シャドーストライカー: 'シャドー', トレクァルティスタ: 'トレクァ', フリーロール: '自由', ディープライイングフォワード: '下がるFW', フォルスナイン: '偽9番', アドバンスドフォワード: '裏抜けFW', コンプリートフォワード: '万能FW', ポーチャー: 'ポーチャー', プレッシングフォワード: '守備FW', ターゲットフォワード: '的FW' };
@@ -998,7 +997,6 @@
     // 案内と重なるときは、コーチの一言を先に出す（縦が狭いので1本ずつ）
     const ct = ct0;
     // 一度出した一言は、別の画面へ移ったら「見た」にする（2026-11-18 ユーザビリティ5：開くたびに高さ40を取っていた）。
-    // 読み返したいときは左の「？」
     const ckey = app.w && YA.coachKey ? YA.coachKey(app.tab) : app.tab;
     if (app.w && lastTipKey && lastTipKey !== ckey) { app.w.coachSeen = app.w.coachSeen || {}; app.w.coachSeen[lastTipKey] = 1; }
     lastTipKey = ct ? ckey : null;
