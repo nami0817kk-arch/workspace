@@ -92,14 +92,9 @@ const w = dom.window;
 const d = w.document;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const btn = (t, scope) => [...(scope || d).querySelectorAll('button')].find((b) => b.textContent.includes(t) && !b.disabled);
-// 記録タブ（旧 系譜）の小タブは3つの群（卒業生・実績・年表・監督）に分かれている（2026-11-18）。群を切り替えながら探して押す
+// 記録タブの小タブは 卒業生・クラブの歩み・監督 の3つ（2026-12-09 簡素化。前は3つの群に7つ）
 const ltab = (label) => {
-  const find = () => [...d.querySelectorAll('#main .tabs button:not(.grp)')].find((b) => b.textContent.trim() === label);
-  for (const g of ['卒業生', 'クラブの歴史', '監督']) {
-    if (find()) break;
-    const gb = [...d.querySelectorAll('#main .tabs button.grp')].find((x) => x.textContent.trim() === g);
-    if (gb) gb.click();
-  }
+  const find = () => [...d.querySelectorAll('#main .tabs button')].find((b) => b.textContent.trim() === label);
   const b = find();
   if (b) b.click();
   return !!b;
@@ -173,9 +168,9 @@ async function clearEvents() {
   ok(!A.w.firstSel && Object.values(A.w.players).filter((p) => p.grade === 1).length === 11, '始めた時点で高1が11人いる');
   ok(!!btn('スカウトに出る'), '4月はホームにスカウトに出る案内がある');
   btn('スカウトに出る').click();
-  ok(A.tab === 'club' && A.ct === 'scout' && txt().includes('スカウトに出る') && txt().includes('内部昇格') && txt().includes('セレクション'), 'スカウトの画面に暦と行き先が出る');
-  btn('地元の中学・クラブ').click();
-  ok(A.w.scouting.cands.some((c) => c.kind === 'scout') && txt().includes('今月あと'), '行き先を選ぶとスカウトに出られる');
+  ok(A.tab === 'club' && A.ct === 'intake' && txt().includes('スカウトの報告') && txt().includes('内部昇格') && txt().includes('セレクション'), '入団の画面に3つの報告が出る');
+  // 2026-12-09 簡素化：行き先を選んで出かける操作は無い。担当が回って、会った子が報告に並ぶ
+  ok(!btn('地元の中学・クラブ') && !btn('見に行く') && !btn('見送る') && !btn('先に会う') && txt().includes('担当のスカウトが毎月まわっています'), 'スカウトに出かける・見に行く・見送る操作が無い');
   A.ct = 'over'; A.tab = 'home'; rail('ホーム');
   // ホーム
   ok(txt().includes('1年目') && txt().includes('4月第1週') && txt().includes('リーグ'), 'ホームに年と週');
@@ -566,76 +561,109 @@ async function clearEvents() {
   }
   btn('Bに回す') || btn('Aに上げる');
   rail('クラブ');
-  // 2026-11-25 クラブは3つの群（クラブ・人・大会）
-  const cgrp = (n) => { const b = [...d.querySelectorAll('#main .tabs button.grp')].find((x) => x.textContent.trim().startsWith(n)); if (b) b.click(); return !!b; };
-  const csub = (n) => { const find = () => [...d.querySelectorAll('#main .tabs button:not(.grp)')].find((x) => x.textContent.trim() === n); if (!find()) for (const g of ['クラブ', '人', '大会']) { cgrp(g); if (find()) break; } const b = find(); if (b) b.click(); return !!b; };
-  ok(['クラブ', '人', '大会'].every((n) => [...d.querySelectorAll('#main .tabs button.grp')].some((b) => b.textContent.trim().startsWith(n))), 'クラブの3つの群');
+  // 2026-12-09 簡素化：クラブの小タブは 概要・入団・大会 の3つ（群なし）
+  const csub = (n) => { const b = [...d.querySelectorAll('#main .tabs button')].find((x) => x.textContent.trim() === n); if (b) b.click(); return !!b; };
+  { const ts = [...d.querySelectorAll('#main .tabs button')].map((b) => b.textContent.trim()); ok(ts.join('・') === '概要・入団・大会' && !d.querySelector('#main .tabs button.grp'), 'クラブの小タブは3つ（概要・入団・大会） ' + ts.join('・')); }
   csub('概要');
-  ok(txt().includes('トップチーム'), 'クラブの概要にトップの順位（ホームから移した）');
-  ok(txt().includes('チームの雰囲気') && /の輪/.test(txt()) && !!btn('チーム全員で話す'), 'クラブの概要にチームの雰囲気と仲良しの輪（2026-11-20）');
-  btn('チーム全員で話す').click();
-  { const tb = [...d.querySelectorAll('#main button')].find((b) => b.textContent === 'チーム全員で話す'); ok(txt().includes('空気が少し明るくなった') && !/雰囲気\+/.test(txt()) && !!tb && tb.disabled && /月1回/.test(tb.dataset.why || ''), 'チームへの働きかけは月1回 ' + (tb && [tb.disabled, tb.dataset.why].join('|'))); }
-  ok(txt().includes('信頼度') && txt().includes('今年の目標') && !txt().includes('undefined'), 'クラブの概要（信頼度の名前が出る）');
-  // 2026-11-28 機能の整理：指導の方針と中長期の計画は概要から外した。方針は選ばなくても中立で動く
-  ok(txt().includes('強化部長') && txt().includes('評価の履歴') && txt().includes('クラブの要望') && !txt().includes('指導の方針') && !txt().includes('中長期の計画') && !txt().includes('流儀'), 'クラブの概要に方針と計画が無い（強化部長・評価・要望は残る）');
+  ok(txt().includes('トップチーム') && /第\d+節 \d+位/.test(txt()) && txt().includes('生え抜き') && /トップの\d+番手/.test(txt()), 'クラブの概要にトップチームの様子（順位・生え抜き・ユースの上位との差）');
+  { const tr = [...d.querySelectorAll('#main .topreq')].map((e) => e.textContent); ok(tr.length >= 1 && tr.length <= 2 && /^監督 /.test(tr[0]), '監督の注文はトップの様子の中に1〜2行 ' + tr.join('|')); }
+  ok(txt().includes('信頼度') && txt().includes('評判') && txt().includes('今年の目標') && txt().includes('評価の履歴') && txt().includes('強化部長') && !txt().includes('undefined'), 'クラブの概要（順位・信頼度・目標と評価）');
+  // なくしたもの：スタッフの雇用・施設への投資・育成基金・雰囲気への働きかけ・予算の数字・方針と計画
+  ok(!btn('チーム全員で話す') && !txt().includes('チームの雰囲気') && !btn('採用') && !txt().includes('スタッフ候補') && !txt().includes('今年の予算') && !txt().includes('育成基金') && !txt().includes('施設レベル') && !d.querySelector('#main .fundcard') && !d.querySelector('#main input[type=range]') && !/\d万円/.test(txt()) && !txt().includes('指導の方針') && !txt().includes('中長期の計画'), 'クラブの概要に、スタッフ・施設・基金・雰囲気の操作と予算の数字が無い');
   {
     const pol = w.YA.policyOf(A.w);
-    ok(Object.values(pol).every((v) => v === null) && !w.YA.todoList(A.w).some((x) => x.id === 'policy') && !w.YA.GUIDE['club:over'].ops.join('').includes('方針'), '方針は選ばなければ中立（null）・やり残しとガイドに方針が無い');
+    ok(Object.values(pol).every((v) => v === null) && !w.YA.GUIDE['club:over'].ops.join('').includes('方針'), '方針は選ばなければ中立（null）・ガイドに方針が無い');
   }
-  // 群の札は既存の部品（.btn.sm）で、選んでいる群は .on。白い地を直に書かない（2026-11-28 夜の見た目で白く浮いていた）
+  // 前の小タブの名前で来ても開ける（ほかの画面のボタン・前の版のセーブ）
+  for (const [o, n] of [['money', 'over'], ['staff', 'over'], ['top', 'over'], ['scout', 'intake'], ['int', 'intake'], ['sel', 'intake'], ['table', 'comp'], ['sched', 'comp']]) { A.ct = o; w.YA._ui.render(); ok(A.ct === n && errors.length === 0, '前の小タブ ' + o + ' は ' + n + ' で開く'); }
+  // スタッフと基金は自動：年度はじめに腕が動き、辞めても知らせない・基金は週のはじめに使われる
   {
-    const gs = [...d.querySelectorAll('#main .tabs button.grp')];
-    ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => b.classList.contains('btn') && b.classList.contains('sm') && !/background|color/.test(b.getAttribute('style') || '')), 'クラブの群の札に直に書いた色が無い ' + gs.map((b) => b.getAttribute('style')).join('|'));
+    const Y = w.YA;
+    const w2 = Y.newWorld(31);
+    const ab0 = w2.club.staff.map((x) => x.ab).join(',');
+    Y.staffAuto(w2);
+    ok(w2.club.staff.map((x) => x.ab).join(',') === ab0, '1年目（評価がまだ無い）はスタッフの腕を動かさない');
+    w2.club.eval.push({ year: 1, letter: 'S', goals: [], rank: 1 }); w2.club.rep = 95; w2.club.total = 9000;
+    const sum = () => w2.club.staff.reduce((t, x) => t + x.ab, 0);
+    const s0 = sum(); for (let y = 2; y < 8; y++) { w2.year = y; Y.staffAuto(w2); }
+    const up = sum();
+    ok(up > s0 && w2.club.staff.every((x) => x.salary === Y.salaryOf(x.ab)), '評判と評価が高いと、スタッフの腕が年ごとに少しずつ上がる ' + s0 + '→' + up);
+    w2.club.eval.push({ year: 8, letter: 'D', goals: [], rank: 12 }); w2.club.rep = 5;
+    for (let y = 8; y < 20; y++) { w2.year = y; Y.staffAuto(w2); }
+    ok(sum() < up, '評判と評価が落ちると下がりもする ' + up + '→' + sum());
+    const n0 = (w2.inbox || []).length;
+    Y.staffLeave(w2, w2.club.staff[0], '試し');
+    ok(w2.club.staff.length === 7 && (w2.inbox || []).length === n0, 'スタッフが入れ替わっても知らせを出さない');
+    w2.fund = 5000; Y.intakeAuto(w2);
+    ok(w2.fund < 5000, '育成基金は画面に出さず、週のはじめに自動で使う ' + w2.fund);
   }
-  // 2026-11-21：クラブのやり残しは、どの小タブかに赤い点
+  // 入団：報告を1つの画面に。内部昇格・スカウト・セレクションを切り替える
+  csub('入団');
+  await sleep(10);
+  ok(txt().includes('来年の高1') && ['内部昇格', 'スカウト', 'セレクション'].every((n) => [...d.querySelectorAll('#main .seasongrid button')].some((b) => b.textContent.includes(n))) && txt().includes('ポジション別の人数'), '入団の画面（3つの報告の切り替えとポジション別の人数）');
+  ok(!txt().includes('スカウトに出る') && !txt().includes('スカウト経費') && !btn('セレクションを実施する') && !/\d万円/.test(txt()), '入団の画面に、出かける操作・テストを組む操作・お金の数字が無い');
+  // 見出しと注記が横に並んで1文字ずつ縦に崩れない（2026-11-21 品質）
+  { const tall = [...d.querySelectorAll('#main .sub, #main b')].filter((e) => /^(見えている度合い|ポジション別の人数)/.test(e.textContent) && e.getBoundingClientRect().height > 30); ok(!tall.length, '入団の見出しが縦に崩れない ' + tall.map((e) => e.textContent.slice(0, 10)).join('/')); }
+  // 年3回の報告：11月 内部昇格・11月まで スカウト（返事は12月）・1月 セレクション。期限まで選ばなければ担当が決める
   {
-    const subs = w.YA.todoSubs(A.w);
-    const SUBN = { int: '内部昇格', sel: 'セレクション', scout: 'スカウト', over: '概要' };
-    const GN = { int: '人', sel: '人', scout: '人', over: 'クラブ' };
-    const dotsIn = (g) => { cgrp(g); return [...d.querySelectorAll('#main .tabs .btn')].filter((b) => b.querySelector('.subdot')).map((b) => b.textContent.trim()); };
-    ok(Object.keys(subs).every((k) => dotsIn(GN[k]).includes(SUBN[k]) || A.ct === k), 'クラブのやり残しの小タブに赤い点 ' + Object.keys(subs).join(','));
-    csub('概要');
+    const Y = w.YA;
+    const keepW = A.w;
+    const wi = Y.newWorld(77);
+    const held = (k) => wi.scouting.cands.filter((c) => c.kind === k && (c.status === 'signed' || c.status === 'offered')).length;
+    wi.week = 5;
+    ok(Y.intakeDue(wi) === null, '選ぶ時期でなければ YA.intakeDue は null');
+    Y.intakeAuto(wi);
+    ok(wi.scouting.cands.some((c) => c.kind === 'scout') && !(wi.forced || []).some((e) => e.id === 'meet'), '週のはじめに担当のスカウトが自動で回る');
+    const n1 = wi.scouting.cands.length; Y.intakeAuto(wi);
+    ok(wi.scouting.cands.length === n1, '同じ週に2度は回らない');
+    wi.week = 25; Y.openInternal(wi, true);
+    const due = Y.intakeDue(wi);
+    ok(due && due.tab === 'club' && due.sub === 'intake' && /内部昇格とスカウトの報告/.test(due.text) && due.kinds.join() === 'int,scout', '11月は内部昇格とスカウトの報告を選べる ' + (due && due.text));
+    A.w = wi; A.tab = 'club'; A.ct = due.sub; A.it = null; w.YA._ui.render();
+    ok(A.it === 'int' && txt().includes('内部昇格の報告') && !!btn('昇格させる') && !!d.querySelector('#main .ctabs .subdot'), '入団を開くと、いま選べる報告（内部昇格）が出て、小タブに赤い点');
+    btn('昇格させる').click();
+    ok(held('int') === 1 && /スカウトの報告/.test(Y.intakeDue(wi).text) && !/内部昇格/.test(Y.intakeDue(wi).text), '1人選ぶと、その報告は知らせから外れる');
+    [...d.querySelectorAll('#main .seasongrid button')].find((b) => b.textContent.includes('スカウト')).click();
+    ok(txt().includes('スカウトの報告') && !!btn('声をかける') && txt().includes('見えている度合い') && !btn('見に行く'), 'スカウトの報告から声をかける子を選ぶ（見に行く操作は無い）');
+    for (let i = 0; i < 3; i++) { const b = btn('声をかける'); if (b) b.click(); }
+    ok(held('scout') === 3 && !(wi.forced || []).some((e) => e.id === 'meet') && !(wi.events || []).some((e) => e.id === 'meet'), '声をかけるのは3人まで・家族に会って口説く場面は出ない ' + held('scout'));
+    { const b = [...d.querySelectorAll('#main button')].find((x) => x.textContent === '声をかける'); if (b) { b.click(); ok(held('scout') === 3, '4人目には声をかけられない'); } }
+    // 返事は自動：評判と担当の腕で決まる
+    const off = wi.scouting.cands.filter((c) => c.status === 'offered');
+    wi.week = 28; Y.resolveOffers(wi);
+    ok(off.every((c) => (c.status === 'signed' || c.status === 'declined') && [1, 0.3, -0.3].includes(c.pitchFit) && !c.pitch), '12月に返事が自動で届く（口説き方は選ばない）');
+    { const c = off[0]; const lo = Object.assign({}, wi, { club: Object.assign({}, wi.club, { rep: 5, staff: wi.club.staff.map((x) => (x.role === 'スカウト' ? Object.assign({}, x, { ab: 4 }) : x)) }) }); const hi = Object.assign({}, wi, { club: Object.assign({}, wi.club, { rep: 95, staff: wi.club.staff.map((x) => (x.role === 'スカウト' ? Object.assign({}, x, { ab: 18 }) : x)) }) });
+      let nl = 0, nh = 0; for (let i = 0; i < 200; i++) { const cc = { id: 'cx' + i }; if (Y.autoPitchFit(lo, cc) === 1) nl++; if (Y.autoPitchFit(hi, cc) === 1) nh++; }
+      ok(nh > nl * 2 && Y.autoPitchFit(wi, c) === Y.autoPitchFit(wi, c), '評判と担当の腕が高いほど来てくれやすい（選手ごとの乱数で、毎回同じ） ' + nl + '/' + nh); }
+    // セレクション：テストは担当が組む
+    wi.week = 31; Y.openSelection(wi);
+    ok(wi.scouting.testsDone && /セレクションの報告/.test(Y.intakeDue(wi).text), '1月はセレクションの報告（テストは担当が組む）');
+    A.it = null; w.YA._ui.render();
+    ok(A.it === 'sel' && !!btn('合格にする') && !btn('セレクションを実施する'), 'セレクションの報告から合格にする子を選ぶ');
+    for (let i = 0; i < 4; i++) { const b = btn('合格にする'); if (b) b.click(); }
+    ok(held('sel') <= 3 && held('sel') >= 1, '合格は3人まで ' + held('sel'));
+    // 期限まで1人も選ばなければ、担当が決める
+    const wj = Y.newWorld(78);
+    wj.week = 8; Y.intakeAuto(wj);
+    wj.week = 25; Y.openInternal(wj, true);
+    const heldJ = (k) => wj.scouting.cands.filter((c) => c.kind === k && (c.status === 'signed' || c.status === 'offered')).length;
+    wj.week = 26; Y.intakeAuto(wj);
+    ok(heldJ('int') === 0 && heldJ('scout') === 0, '期限の前の週は、担当は決めない');
+    wj.week = 27; Y.intakeAuto(wj);
+    ok(heldJ('int') === 5 && heldJ('scout') >= 1 && Y.intakeDue(wj) === null, '期限の週まで選ばなければ、担当が内部昇格とスカウトを決める ' + heldJ('int') + '/' + heldJ('scout'));
+    wj.week = 31; Y.openSelection(wj); wj.week = 34; Y.intakeAuto(wj);
+    ok(heldJ('sel') >= 1 && heldJ('sel') <= 3, '期限の週まで選ばなければ、担当がセレクションの合格を決める ' + heldJ('sel'));
+    ok(errors.length === 0, '入団の報告で例外なし: ' + errors.slice(0, 2).join('|'));
+    A.w = keepW; A.tab = 'club'; A.ct = 'intake'; A.it = 'sel'; w.YA._ui.render();
   }
-  for (const k of ['予算と施設', 'スタッフ', 'スカウト', '順位表', '日程と結果', '概要']) {
-    csub(k);
-    await sleep(10);
-    if (k === '予算と施設') ok(txt().includes('今年の予算') && txt().includes('施設レベル') && /育成基金 /.test(txt()) && !!d.querySelector('#main .fundcard'), '予算の画面（育成基金も。2026-11-28 記録から移した）');
-    if (k === 'スタッフ') ok(txt().includes('技術コーチ') && txt().includes('スタッフ候補') && txt().includes('監督との関係') && txt().includes('得意は'), 'スタッフの画面（性格・得意・関係が出る）');
-    if (k === 'スタッフ') { const fx = [...d.querySelectorAll('#main .staff-fx')].map((e) => e.textContent); ok(fx.length === 5 && fx.every((t) => /^効き方：/.test(t)) && fx.some((t) => t.includes('技術')) && fx.some((t) => t.includes('疲れ')), 'スタッフの行に練習のコーチとトレーナーの効き方（2026-11-28 練習のコーチの小タブから）' + fx.length); }
-    if (k === 'スカウト') ok(txt().includes('来年の高1') && txt().includes('スカウトに出る'), 'スカウトの画面');
-    // 見出しと注記が横に並んで1文字ずつ縦に崩れない（2026-11-21 品質）
-    if (k === 'スカウト') { const tall = [...d.querySelectorAll('#main .sub, #main b')].filter((e) => /^(見えている度合い|ポジション別の人数)/.test(e.textContent) && e.getBoundingClientRect().height > 30); ok(!tall.length, 'スカウトの見出しが縦に崩れない ' + tall.map((e) => e.textContent.slice(0, 10)).join('/')); }
-    if (k === '順位表') ok(txt().includes('プレミアリーグ') || txt().includes('プリンスリーグ') || txt().includes('県リーグ'), '順位表');
-    if (k === '順位表') ok(/今年の日程（いま\d+月第\d+週）/.test(txt()) && txt().includes('セレクション') && txt().includes('卒業式') && [...d.querySelectorAll('#main .chip')].some((c) => c.textContent === '今'), '今年の日程は表で、今週の行に印（2026-11-16）');
-    if (k === 'スタッフ') ok(/（いま .+・能力\d+）/.test(txt()) && /[+-]?\d+・給料[+−]/.test(txt()), 'スタッフ候補は役ごとに、いまのスタッフとの差を1行で（2026-11-18）');
-    // 2026-11-17：お金は YA.yen（「万」だけの表示をしない）
-    if (k === '予算と施設' || k === 'スタッフ' || k === 'スカウト') { const mt = d.getElementById('main').textContent; ok(!/\d万(?![円人回])/.test(mt), 'お金の表示に「万」だけが出ない（' + k + '） ' + ((mt.match(/.{0,8}\d万(?![円人回]).{0,4}/) || [''])[0])); }
-  }
-  // スタッフの採用：確かめてから入れ替え、結果を知らせる（2026-11-17）
-  {
-    const t0 = A.w.club.trust;
-    A.w.club.trust = 95;
-    csub('スタッフ');
-    await sleep(10);
-    const hb = btn('採用');
-    if (hb) {
-      const role = hb.closest('.pitem').dataset.role;
-      const before = A.w.club.staff.find((x) => x.role === role);
-      hb.click();
-      const sh = d.querySelector('.sheet');
-      ok(!!sh && /入れ替えますか|迎えますか/.test(sh.textContent) && A.w.club.staff.find((x) => x.role === role) === before, '採用を押すと確認が出て、まだ入れ替わらない');
-      const yes = sh && (btn('入れ替える', sh) || btn('迎える', sh));
-      ok(!!yes && (!before || yes.classList.contains('danger')), '確認の確定は動詞（入れ替える／迎える）、入れ替えは赤');
-      if (yes) yes.click();
-      await sleep(10);
-      const t = d.getElementById('ya-toast');
-      ok(!d.querySelector('.sheet') && !!t && /迎えました/.test(t.textContent) && A.w.club.staff.find((x) => x.role === role) !== before, '採用すると結果の文が出る ' + (t && t.textContent));
-    } else ok(false, '採用のボタンが無い');
-    A.w.club.trust = t0;
-  }
+  csub('大会');
+  await sleep(10);
+  ok(txt().includes('プレミアリーグ') || txt().includes('プリンスリーグ') || txt().includes('県リーグ'), '大会：順位表');
+  ok(/今年の日程（いま\d+月第\d+週）/.test(txt()) && txt().includes('セレクション') && txt().includes('卒業式') && [...d.querySelectorAll('#main .chip')].some((c) => c.textContent === '今'), '今年の日程は表で、今週の行に印（2026-11-16）');
+  ok(txt().includes('次の試合') && txt().includes('Aチームの結果') && txt().includes('Bチームの結果'), '大会：日程と結果も同じ画面');
   // ポジション別の人数：足りない位置は「不足」の札、字は11px以上
   {
-    csub('セレクション');
+    csub('入団');
     await sleep(10);
     const cells = [...d.querySelectorAll('#main .poscount')];
     ok(cells.length === 15 && cells.every((c) => [...c.children].every((e) => parseFloat(e.style.fontSize) >= 11)), 'ポジション別の人数の字は11px以上 ' + cells.length);
@@ -1100,25 +1128,28 @@ async function clearEvents() {
     // 2段目その1：系譜タブ（決定139）
     {
       rail('記録');
-      ok(A.tab === 'lineage' && ['名鑑', '殿堂'].every((x) => txt().includes(x)) && ['卒業生', 'クラブの歴史', '監督'].every((x) => !!btn(x, d.querySelector('#main .tabs'))), '記録タブは3つの群（卒業生・クラブの歴史・監督。2026-11-25）');
-      ok(ltab('実績と図鑑') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && txt().includes('覚醒の図鑑'), 'クラブの歴史の群に実績と図鑑（上に次の実績。2026-11-28 1つに）');
-      ok(ltab('クラブの歩み') && txt().includes('年表') && txt().includes('主な記録') && txt().includes('リーグの履歴') && txt().includes('クラブ史'), 'クラブの歩み＝年表とクラブ史（2026-11-28 1つに）');
-      { const gs = [...d.querySelectorAll('#main .tabs button.grp')]; ok(gs.length === 3 && gs.filter((b) => b.classList.contains('on')).length === 1 && gs.every((b) => !/background|color/.test(b.getAttribute('style') || '')), '記録の群の札に直に書いた色が無い'); }
-      ok(ltab('監督の経歴') && txt().includes('年ごとの評価') && txt().includes('指導者'), '監督の群に監督の経歴');
-      // 2026-11-21「系譜の画面はいらない」：系譜図の小タブとホームの系譜の小窓を外した
-      ok(!ltab('系譜図') && !d.querySelector('.lin-svg') && ![...d.querySelectorAll('#rail button')].some((b) => b.textContent.includes('系譜')), '系譜図が無く、左の帯は「記録」');
-      // 2026-11-17：系譜の小タブは「監督の注文」「移籍先クラブ」（クラブ＞トップ・左の帯のクラブと中身が違うので）
-      const ltabs = [];
-      for (const g of ['卒業生', 'クラブの歴史', '監督']) { btn(g, d.querySelector('#main .tabs')).click(); ltabs.push(...[...d.querySelectorAll('#main .tabs button:not(.grp)')].map((b) => b.textContent.trim())); }
-      ok(ltabs.join('・') === '名鑑・便り・クラブの歩み・実績と図鑑・監督の経歴・ライバル・移籍', '記録の小タブは7つ（2026-11-28 12 → 7。殿堂・移籍先クラブ・育成基金なし） ' + ltabs.join('・'));
-      for (const n of ['ライバル', '移籍']) {
-        const label = { トップ: '監督の注文', クラブ: '移籍先クラブ' }[n] || n;
-        ltab(label);
-        ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
-        if (n === 'ライバル') ok(txt().includes('名物のライバル監督') && txt().includes('対戦成績'), 'ライバル監督の画面');
-        if (n === 'トップ') ok(txt().includes('トップ監督の注文'), 'トップ監督の注文の画面');
-        if (n === '移籍') ok(txt().includes('クラブ移籍'), 'クラブ移籍の画面');
-        if (n === 'クラブ') ok(txt().includes('移籍先のクラブ（367・38リーグ）') && txt().includes('ロイヤル・マドリード') && txt().includes('リーグの水準'), '移籍先のクラブと強さの画面');
+      // 2026-12-09 簡素化：記録の小タブは 卒業生・クラブの歩み・監督 の3つ。便り・ライバル監督・移籍の画面は無い
+      { const ts = [...d.querySelectorAll('#main .tabs button')].map((b) => b.textContent.trim()); ok(A.tab === 'lineage' && ts.join('・') === '卒業生・クラブの歩み・監督' && !d.querySelector('#main .tabs button.grp') && txt().includes('殿堂'), '記録の小タブは3つ（卒業生・クラブの歩み・監督） ' + ts.join('・')); }
+      ok(ltab('クラブの歩み') && txt().includes('年表') && txt().includes('主な記録') && txt().includes('リーグの履歴') && txt().includes('クラブ史') && /実績 \d+\/\d+/.test(txt()) && txt().includes('次の実績') && txt().includes('覚醒の図鑑') && errors.length === 0, 'クラブの歩み＝年表・クラブ史・実績・図鑑を1つに ' + errors.slice(0, 2).join('|'));
+      ok(!txt().includes('育成基金'), 'クラブの歩みに育成基金の数字が無い');
+      ok(ltab('監督') && txt().includes('監督の経歴') && txt().includes('年ごとの評価') && txt().includes('指導者') && txt().includes('送り出した卒業生') && errors.length === 0, '監督＝経歴（年ごとの評価・送り出した卒業生）');
+      ok(!ltab('系譜図') && !d.querySelector('.lin-svg') && ![...d.querySelectorAll('#rail button')].some((b) => b.textContent.includes('系譜')), '系譜図が無く、帯は「記録」');
+      ok(!ltab('便り') && !ltab('ライバル') && !ltab('移籍') && !txt().includes('名物のライバル監督') && !txt().includes('クラブ移籍'), '便り・ライバル監督・移籍の画面が無い');
+      for (const [o, n] of [['letters', 'alumni'], ['rival', 'career'], ['move', 'career'], ['achdex', 'story'], ['chron', 'story']]) { A.lt = o; w.YA._ui.render(); ok(A.lt === n && errors.length === 0, '前の小タブ ' + o + ' は ' + n + ' で開く'); }
+      // 卒業生の窓は読むだけ（追う・連絡する・観に行く操作は無い）
+      {
+        ltab('卒業生');
+        ok(!btn('追っている子', d.getElementById('main')) && !/追う・連絡/.test(txt()), '名鑑の絞り込みに「追っている子」が無い');
+        const row = d.querySelector('#main .alrow');
+        if (row) {
+          row.click();
+          const sh = [...d.querySelectorAll('.sheet')].pop();
+          ok(!!sh && !!btn('経歴をまとめて見る', sh) && !btn('この子を追う', sh) && !btn('連絡する', sh) && !btn('試合を観に行く', sh) && sh.textContent.includes('その後の年表'), '卒業生の窓は読むだけ（経歴のページへは行ける）');
+          btn('経歴をまとめて見る', sh).click();
+          const sh2 = [...d.querySelectorAll('.sheet')].pop();
+          ok(sh2 !== sh && sh2.textContent.includes('ユース時代') && errors.length === 0, '名鑑から経歴のページが開く');
+          for (const x of [...d.querySelectorAll('.sheet')]) x.remove();
+        } else console.log('  （卒業生がまだいないので、窓の点検は飛ばす）');
       }
       // 卒業生の成績の表：得点・アシスト・出場とバロンドール。GK は完封（2026-11-15）
       {
@@ -1174,7 +1205,7 @@ async function clearEvents() {
         const sh = [...d.querySelectorAll('.sheet')].pop();
         ok(sh && sh.textContent.includes('この週で締め切られるもの') && sh.textContent.includes('内部昇格は決められなくなり') && tw.week === 27, '締め切りの週は「次の週へ」の前に一度止まる');
         btn('戻って決める', sh).click();
-        ok(A.tab === 'club' && A.ct === 'int' && !d.querySelector('.sheet'), '「戻って決める」でその画面へ');
+        ok(A.tab === 'club' && A.ct === 'intake' && A.it === 'int' && !d.querySelector('.sheet'), '「戻って決める」でその画面へ');
         A.tab = 'home'; w.YA._ui.render();
         btn('次の週へ').click();
         btn('このまま進む', [...d.querySelectorAll('.sheet')].pop()).click();
@@ -1239,7 +1270,7 @@ async function clearEvents() {
         A.w = keepW; A.tab = keepTab; w.YA._ui.render();
         ok(errors.length === 0, 'やり残しで例外なし: ' + errors.slice(0, 2).join('|'));
       }
-      for (const n of ['実績と図鑑', 'クラブの歩み', '便り', '監督の経歴', '名鑑']) {
+      for (const n of ['クラブの歩み', '監督', '卒業生']) {
         ok(ltab(n), n + 'の小タブがある');
         ok(errors.length === 0, n + 'の画面で例外なし: ' + errors.slice(0, 2).join('|'));
       }
@@ -1253,32 +1284,19 @@ async function clearEvents() {
         ok(A.lt === 'alumni' && A.af === 'hall' && errors.length === 0, '前の小タブ（殿堂）を覚えていても名鑑の殿堂へ');
         A.lt = 'fund'; w.YA._ui.render();
         ok(A.lt === 'story' && errors.length === 0, '前の小タブ（育成基金）を覚えていても開ける');
-        A.af = 'all'; ltab('名鑑');
+        A.af = 'all'; ltab('卒業生');
       }
-      // 育成基金：お金は YA.yen、使う前に確かめ、結果を知らせる（2026-11-17）。2026-11-28 クラブ → 予算と施設へ
       {
-        const f0 = A.w.fund;
-        A.w.fund = 12000;
-        A.tab = 'club'; A.ct = 'money'; w.YA._ui.render();
-        ok(txt().includes('育成基金 1.2億円') && !/\d万(?![円人回])/.test(txt()), '育成基金の額は YA.yen（12000万円 → 1.2億円）');
-        btn('使う', d.getElementById('main')).click();
-        const sh = d.querySelector('.sheet');
-        ok(!!sh && /使いますか/.test(sh.textContent) && A.w.fund === 12000, '育成基金を使う前に確認が出る ' + (sh && sh.textContent.slice(0, 80)) + ' ' + A.w.fund);
-        if (sh) btn('使う', sh).click();
-        await sleep(10);
-        const t = d.getElementById('ya-toast');
-        ok(A.w.fund < 12000 && !!t && /使いました/.test(t.textContent) && /残り/.test(t.textContent), '使うと結果の文が出る ' + (t && t.textContent));
-        A.w.fund = f0;
         rail('記録');
-        ltab('実績と図鑑');
+        ltab('クラブの歩み');
         ok(![...d.querySelectorAll('#main .card[title]')].some((c) => c.getAttribute('title')), '図鑑の手がかりは title ではなく本文に');
         ok(d.querySelectorAll('#main .chip[data-tip]').length > 0 && !d.querySelector('#main .chip[title]'), '実績の銅銀金の札は押すと名前が出る');
       }
-      ltab('実績と図鑑');
+      ltab('クラブの歩み');
       ok(txt().includes('覚醒の図鑑 ') && txt().includes('/80') && txt().includes('？'), '図鑑：80種が並び、未発見は？');
       ok(txt().includes('/72') && txt().includes('銅'), '実績は72個の銅銀金');
-      ok(d.querySelectorAll('#main .plist > .pitem').length === 24, '実績は銅銀金を1行にまとめて24行（2026-11-16。11-20 に図鑑の40/60/80種を足した）');
-      { const g = [...d.querySelectorAll('#main .scroll')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(3'), '図鑑は札・80種（2026-11-20。11-28 実績と並べて3列）'); }
+      ok(d.querySelectorAll('#main .st-ach .plist > .pitem').length === 24, '実績は銅銀金を1行にまとめて24行（2026-11-16。11-20 に図鑑の40/60/80種を足した）');
+      { const g = [...d.querySelectorAll('#main .st-dex div')].find((e) => e.style.display === 'grid'); ok(!!g && g.children.length === 80 && g.style.gridTemplateColumns.includes('repeat(3'), '図鑑は札・80種（2026-11-20。11-28 実績と並べて3列）'); }
       rail('ホーム');
       ok(!txt().includes('系譜図') && !d.querySelector('.lin-svg') && !txt().includes('次の実績'), 'ホームに系譜の小窓も次の実績も無い（2026-11-25 次の実績は記録へ）');
       rail('ほか');
@@ -1381,11 +1399,15 @@ async function clearEvents() {
       const Y = w.YA;
       const app = Y._ui.app;
       // どの画面・小タブにもガイドがある
-      const keys = ['home', 'players', 'train', 'pre', 'play', 'result', 'club:money', 'club:over', 'club:staff', 'club:top', 'club:int', 'club:scout', 'club:sel', 'club:table', 'lineage:alumni', 'more:howto', 'more:rec', 'more:bteam', 'more:ach', 'more:help', 'set:disp', 'set:notice', 'set:name', 'set:save'];
+      const keys = ['home', 'players', 'train', 'pre', 'play', 'result', 'club:over', 'club:intake', 'club:comp', 'lineage:alumni', 'lineage:story', 'lineage:career', 'more:howto', 'more:rec', 'more:bteam', 'more:ach', 'more:help', 'set:disp', 'set:notice', 'set:name', 'set:save'];
       const miss = keys.filter((k) => { const g = Y.GUIDE[k]; return !g || !g.t || !g.what; });
       ok(!miss.length, 'ガイド: 全画面に見出しと説明: ' + miss.join(','));
-      ok(Y.guideKey({ tab: 'club', ct: 'scout' }) === 'club:scout' && Y.guideKey({ tab: 'more', mt: 'set', st: 'save' }) === 'set:save' && Y.guideKey({ tab: 'match', view: 'pre' }) === 'pre', 'ガイド: 小タブまで鍵を作る');
+      ok(Y.guideKey({ tab: 'club', ct: 'intake' }) === 'club:intake' && Y.guideKey({ tab: 'more', mt: 'set', st: 'save' }) === 'set:save' && Y.guideKey({ tab: 'match', view: 'pre' }) === 'pre', 'ガイド: 小タブまで鍵を作る');
       ok(Y.guideOf({ tab: 'lineage', lt: 'rival' }) === Y.GUIDE.lineage, 'ガイド: 個別が無い小タブはタブのガイド');
+      // 2026-12-09 簡素化：無くした操作がガイドと遊び方に残っていない
+      { const gt = JSON.stringify([Y.GUIDE['club:over'], Y.GUIDE['club:intake'], Y.GUIDE['club:comp'], Y.GUIDE.lineage, Y.GUIDE['lineage:alumni'], Y.GUIDE['lineage:story'], Y.GUIDE['lineage:career']]) + JSON.stringify(Y.HOWTO.filter((x) => ['クラブ運営', '系譜', '進路と卒業'].includes(x[0])));
+        const bad = ['出かける', '見に行く', '口説', '雇う', '入れ替える', '予算の配分', '育成基金', '働きかけ', '便り', 'ライバル', '追う', '連絡する', '観に行く'].filter((x) => gt.includes(x));
+        ok(!bad.length && !Y.GUIDE['club:scout'] && !Y.GUIDE['club:staff'] && !Y.GUIDE['club:money'], 'ガイド: クラブ・入団・記録の無くした操作の記述が無い ' + bad.join(',')); }
       // 左の「？」でいまの画面のガイドが開く（どのタブでも出る）
       for (const [tb, title] of [['ホーム', 'ホーム'], ['練習', '練習'], ['クラブ', 'クラブ ―']]) {
         rail(tb);

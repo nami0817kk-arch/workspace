@@ -64,11 +64,9 @@
   YA.signCand = function (w, id) {
     const r = sign0.apply(this, arguments);
     const c = w.scouting && w.scouting.cands.find((x) => x.id === id);
-    if (r && r.ok && c && c.kind === 'scout' && c.status === 'offered' && !c.pitch) {
-      YA.candMeta(w, c);
-      w.forced = (w.forced || []).concat([{ id: 'meet', cid: c.id, pid: null, x: null, week: w.week, year: w.year }]);
-      r.msg += '。会う場面で、口説き方を選びます';
-    }
+    // 2026-12-09 簡素化：家族に会って口説く場面（出来事 meet）はなくした。来るかどうかは評判と担当の腕から自動で決まる（YA.autoPitchFit）。
+    // 出来事の定義は、前の版のセーブに残った場面を開けるように残してある
+    if (r && r.ok && c && c.kind === 'scout' && c.status === 'offered') YA.candMeta(w, c);
     return r;
   };
   YA.EVENTS.push({ id: 'meet', name: '声かけ', weight: 0, pick: () => null, text: () => '', opts: [] });
@@ -103,18 +101,24 @@
 
   // 返事：口説き方が合っていれば決めてくれやすい。断られたら理由が分かる。取り逃した子は相手のクラブへ
   const WHY = { pro: 'もっと条件のいいクラブを選んだ', free: '迷っているうちに、返事の期限が過ぎた', worry: '家族が寮の暮らしを心配して反対した', poor: '他クラブの奨学金の条件がよかった', grand: '祖父母が首を縦に振らなかった', self: '本人が「高校サッカーで全国に出たい」と言った', jhcoach: '中学の監督が別のクラブを勧めた', busy: '家から通えるクラブを選んだ', bro: '兄と同じクラブを選んだ', fan: '最後の電話で、心変わりした', abroad: '家族で海外へ移ることになった' };
+  // 口説きの手応えを自動で（2026-12-09）：担当のスカウトの腕とクラブの評判が高いほど、家に合う話ができる。選手ごとの乱数（id から）で、ゲームの乱数は引かない
+  YA.autoPitchFit = function (w, c) {
+    const p = clamp(0.2 + (YA.staffAb(w, 'スカウト') - 8) * 0.04 + (w.club.rep - 50) / 250, 0.1, 0.75);
+    const r = (YA.hash(c.id + 'apf') % 1000) / 1000;
+    return r < p ? 1 : r < p + 0.3 ? 0.3 : -0.3;
+  };
   const ro0 = YA.resolveOffers;
   YA.resolveOffers = function (w) {
     const offered = w.scouting.cands.filter((c) => c.status === 'offered');
     const keep = new Map();
-    for (const c of offered) { keep.set(c, c.amb); if (c.pitchFit) c.amb = c.amb - c.pitchFit * 10; }
+    for (const c of offered) { if (c.pitchFit == null) c.pitchFit = YA.autoPitchFit(w, c); keep.set(c, c.amb); if (c.pitchFit) c.amb = c.amb - c.pitchFit * 10; }
     const r = ro0.apply(this, arguments);
     for (const [c, a] of keep) c.amb = a;
     for (const c of offered) {
       YA.candMeta(w, c);
       if (c.status === 'declined') {
         const to = c.rival ? (YA.rivalOf ? (YA.rivalOf(w) || {}).club : null) : null;
-        YA.noteTier(w, 2, `${c.p.name}が断ってきた理由：${c.pitchFit < 0 ? '口説き方が家の気持ちに合わなかった' : WHY[c.home]}`);
+        YA.noteTier(w, 2, `${c.p.name}が断ってきた理由：${c.pitch && c.pitchFit < 0 ? '口説き方が家の気持ちに合わなかった' : WHY[c.home]}`);
         if (to) (w.lostKids = w.lostKids || []).push({ name: c.p.name, pos: c.p.pos, to, y: w.year, pot: c.p.pot });
       } else if (c.status === 'signed' && c.pitch) {
         // 口説いたときの約束を、その子の記憶の最初の1件に
@@ -183,6 +187,62 @@
     v.region = YA.SCOUT_REGIONS[c.region][0];
     return v;
   };
+  // ---------- 簡素化（2026-12-09）C：入団は報告から選ぶだけ・クラブの運営は自動 ----------
+  const heldK = (w, kind) => w.scouting.cands.filter((c) => (c.status === 'signed' || c.status === 'offered') && (!kind || c.kind === kind)).length;
+  // セレクションのテストは担当が組む（内容を選ぶ操作をなくした）
+  const os0 = YA.openSelection;
+  YA.openSelection = function (w) {
+    const r = os0.apply(this, arguments);
+    if (w.scouting.selOpen && !w.scouting.testsDone) YA.runSelection(w, ['紅白戦', '面接']);
+    return r;
+  };
+  // 週のはじめ：担当のスカウトが回る・育成基金は自動で使う・期限の週まで1人も選んでいない報告は担当が決める
+  YA.INTAKE_LAST = { int: 27, scout: 27, sel: 34 };
+  YA.intakeAuto = function (w) {
+    const S = w.scouting;
+    if (!S || w.retired) return;
+    if (YA.fundAuto) YA.fundAuto(w);
+    if (YA.scoutAutoOut) YA.scoutAutoOut(w);
+    const pick = (kind, n) => { if (w.week !== YA.INTAKE_LAST[kind] || heldK(w, kind)) return; for (const c of YA.intakeBest(w, kind).slice(0, n)) YA.signCand(w, c.id); };
+    pick('int', 5); pick('scout', 3); pick('sel', 3);
+  };
+  const swC = YA.startWeek;
+  YA.startWeek = function (w) { YA.intakeAuto(w); return swC.apply(this, arguments); };
+  // いま選べる報告（ホームの「手を打つ知らせ」の1行に使う）。無ければ null。1人でも選んだ報告は知らせない
+  YA.intakeDue = function (w) {
+    const S = w && w.scouting;
+    if (!S || w.retired || heldK(w) >= (YA.GRADE_N || 11)) return null;
+    const wn = YA.scoutWindow(w);
+    const open = (k) => !heldK(w, k) && S.cands.some((c) => c.kind === k && c.status === 'open' && !c.next);
+    const kinds = [];
+    if (wn.int && open('int')) kinds.push('int');
+    if (wn.scout && w.week >= 25 && open('scout')) kinds.push('scout');
+    if (wn.sel && open('sel')) kinds.push('sel');
+    if (!kinds.length) return null;
+    const NAME = { int: '内部昇格', scout: 'スカウト', sel: 'セレクション' };
+    return { text: `${kinds.map((k) => NAME[k]).join('と')}の報告が届いています。入れる子を選べます（${YA.wkName(YA.INTAKE_LAST[kinds[0]])}まで。選ばなければ担当が決めます）`, tab: 'club', sub: 'intake', kinds };
+  };
+  // スタッフの腕は、年度はじめにクラブの評判と去年の評価に合わせて少しずつ動く（雇う・入れ替える操作をなくした）。
+  // 1年目は動かさない。スタッフごとの乱数（名前と年から）。給料の合計は予算の6割まで
+  YA.staffAuto = function (w) {
+    const c = w.club;
+    const last = c && c.eval && c.eval[c.eval.length - 1];
+    if (!last || !c.staff) return;
+    const target = clamp(7 + c.rep * 0.08 + ({ S: 1.5, A: 1, B: 0, C: -0.5, D: -1.5 }[last.letter] || 0), 6, 17);
+    let sal = c.staff.reduce((s, x) => s + x.salary, 0);
+    for (const s of c.staff) {
+      const hs = YA.hash(s.name + 'auto' + w.year) % 3;
+      let ab = s.ab;
+      if (s.ab < target - 0.5 && hs !== 0) ab++;
+      else if (s.ab > target + 1.5 && hs === 0) ab--;
+      const ns = YA.salaryOf(ab);
+      if (ab === s.ab || (ab > s.ab && sal - s.salary + ns > c.total * 0.6)) continue;
+      sal += ns - s.salary; s.ab = ab; s.salary = ns;
+    }
+  };
+  const ysC = YA.yearStart;
+  YA.yearStart = function (w) { const r = ysC.apply(this, arguments); YA.staffAuto(w); return r; };
+
   const sh0 = YA.scoutHint;
   YA.scoutHint = function (w) {
     const h = sh0.apply(this, arguments);

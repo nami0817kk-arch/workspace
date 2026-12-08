@@ -68,21 +68,34 @@
     }
   };
   // スカウト：暦に合わせて、既定の数だけ自動で決める（4〜11月は月3回出て、11月に有望な子へ声をかける／11月に内部昇格／1月にセレクション）
+  // 候補を良い順に（おまかせと、期限までに選ばなかったときの担当の決め方）
+  YA.intakeBest = (w, kind) => w.scouting.cands.filter((x) => x.kind === kind && x.status === 'open').sort((a, b) => (YA.ovr(b.p) + (b.p.pot - YA.abSum(b.p)) / 60) - (YA.ovr(a.p) + (a.p.pot - YA.abSum(a.p)) / 60));
+  // 担当のスカウトが回る（2026-12-09 簡素化：出かける操作をなくした。画面で遊ぶときも毎週ここを通る＝scout2.js の YA.intakeAuto）。
+  // 同じ週に2度は出ない（おまかせ進行は autoScout と週の進行の両方から呼ぶ）
+  YA.scoutAutoOut = function (w) {
+    const S = w.scouting;
+    if (!S) return;
+    const key = w.year * 100 + w.week;
+    if (S.autoWk === key) return;
+    S.autoWk = key;
+    const wn = YA.scoutWindow(w);
+    const bud = YA.budget(w).scoutBase; // 予備は合宿にも回すので、担当のスカウトは配分の分まで
+    if (!wn.scout && wn.explore && YA.scoutActsLeft(w) === YA.SCOUT_PER_MONTH) YA.scoutOut(w, 'local'); // 冬は月1回、残りの予算で下見
+    if (wn.scout) {
+      for (let i = 0; i < 3 && YA.scoutActsLeft(w) > 0 && w.club.spent.scout < bud * 0.7; i++) {
+        const open = YA.intakeBest(w, 'scout');
+        if (open.length >= 12) YA.passCand(w, open[open.length - 1].id); // 候補がいっぱいなら、いちばん下を見送って枠を空ける
+        if (!YA.scoutOut(w, YA.DEST_ORDER[(w.week + i) % 3]).ok) break;
+      }
+    }
+  };
   YA.autoScout = function (w) {
     const S = w.scouting;
     if (!S) return;
     const wn = YA.scoutWindow(w);
-    const best = (kind) => S.cands.filter((x) => x.kind === kind && x.status === 'open').sort((a, b) => (YA.ovr(b.p) + (b.p.pot - YA.abSum(b.p)) / 60) - (YA.ovr(a.p) + (a.p.pot - YA.abSum(a.p)) / 60));
-    const bud = YA.budget(w).scoutBase; // 予備は合宿にも回すので、おまかせのスカウトは配分の分まで
-    if (!wn.scout && wn.explore && YA.scoutActsLeft(w) === YA.SCOUT_PER_MONTH) YA.scoutOut(w, 'local'); // 冬は月1回、残りの予算で下見
-    if (wn.scout) {
-      for (let i = 0; i < 3 && YA.scoutActsLeft(w) > 0 && w.club.spent.scout < bud * 0.7; i++) {
-        const open = best('scout');
-        if (open.length >= 12) YA.passCand(w, open[open.length - 1].id); // 候補がいっぱいなら、いちばん下を見送って枠を空ける
-        if (!YA.scoutOut(w, YA.DEST_ORDER[(w.week + i) % 3]).ok) break;
-      }
-      if (w.week === 27) for (const c of best('scout').slice(0, 3)) YA.signCand(w, c.id);
-    }
+    const best = (kind) => YA.intakeBest(w, kind);
+    YA.scoutAutoOut(w);
+    if (wn.scout && w.week === 27) for (const c of best('scout').slice(0, 3)) YA.signCand(w, c.id);
     if (wn.int) for (const c of best('int').slice(0, 5)) YA.signCand(w, c.id);
     if (wn.sel) {
       if (S.selOpen && !S.testsDone) YA.runSelection(w, ['紅白戦', '面接']);

@@ -930,16 +930,19 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
       const cd = YA._genCand(wk, r8, 'scout', 'strong');
       cd.next = false; cd.status = 'open';
       const sg = YA.signCand(wk, cd.id);
-      const me = (wk.forced || []).find((x) => x.id === 'meet' && x.cid === cd.id);
-      ok(sg.ok && !!me && Object.keys(YA.HOME).length === 11 && !YA.HOME.edu, '声をかけると、本人と家族に会う場面になる（家の型11・勉強の型はない）');
-      const mv = YA.eventView(wk, me);
-      ok(mv && /家は「/.test(mv.text) && mv.opts.length === 3, '会う場面：家の型と口説き方3つが出る');
-      const fitIdx = YA.pitchOptions(wk, cd).findIndex((k) => YA.HOME[cd.home].fit.indexOf(k) >= 0);
-      YA.resolveEvent(wk, me, fitIdx);
-      ok(cd.pitch && cd.pitchFit === 1, '家に合う口説き方を選ぶと手応えがある');
+      // 2026-12-09 簡素化：声をかけても、家族に会って口説く場面は出ない。来るかどうかは評判と担当の腕から自動で決まる
+      ok(sg.ok && cd.status === 'offered' && !(wk.forced || []).some((x) => x.id === 'meet') && Object.keys(YA.HOME).length === 11 && !YA.HOME.edu, '声をかけても、家族に会う場面は出ない（家の型11・勉強の型はない）');
+      {
+        // 前の版のセーブに残った「会う場面」は開いて選べる
+        const me = { id: 'meet', cid: cd.id, pid: null, x: null, week: wk.week, year: wk.year };
+        const mv = YA.eventView(wk, me);
+        ok(mv && /家は「/.test(mv.text) && mv.opts.length === 3, '前の版のセーブに残った会う場面は開ける');
+      }
+      const rs0 = YA.rngOf(5)();
       cd.amb = 0; wk.club.rep = 90;
+      const g0 = JSON.stringify(wk.rng || null);
       YA.resolveOffers(wk);
-      ok(cd.status === 'signed' && cd.p.mem && cd.p.mem[0].k === 'pitch', '入団したら、口説いたときの約束が記憶の最初に残る');
+      ok(cd.status === 'signed' && [1, 0.3, -0.3].includes(cd.pitchFit) && !cd.pitch && !(cd.p.mem || []).some((m) => m.k === 'pitch') && JSON.stringify(wk.rng || null) === g0 && YA.rngOf(5)() === rs0, '返事は自動で決まり（評判と担当の腕）、口説きの約束は残らない・ゲームの乱数を引かない');
       const cv = YA.candView(wk, cd);
       ok(cv.region && cv.home, '候補の画面に地域と家の型が出る');
       JSON.parse(JSON.stringify(wk));
