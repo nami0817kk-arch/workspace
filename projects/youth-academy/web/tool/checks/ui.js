@@ -44,10 +44,10 @@ module.exports = (YA, ok) => {
     ok(v.includes("'この週で行く ▶'") && !v.includes('練習を確定して週を進める') && !v.includes('今月の練習のまま週を進める'), 'ui: 週を進めるボタンは「この週で行く ▶」にそろう');
     const intro = JSON.stringify(YA.INTRO || []) + JSON.stringify(YA.COACH_TIPS || {});
     ok(intro.includes('この週で行く') && !/練習を確定して週を進める|週を進める」/.test(intro), 'ui: 最初の説明とコーチの一言も「この週で行く」');
-    // ホームと練習で同じ大きさ（同じ定数を使う）
-    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length >= 2 && /WEEK_GO_STYLE = 'min-height:42px;font-size:14px'/.test(v), 'ui: 「この週で行く」はホームと練習で同じ大きさ（42px・14px）');
-    // 「先週と同じ」は先週が無ければ押せず、理由がある
-    ok(/disabled: !w\.lastPlan, why: 'まだ先週の練習がありません/.test(v) && (v.match(/sameAsLast\(w\)/g) || []).length >= 2, 'ui: 「先週と同じ」は先週が無いと押せず理由が付く（1枚の画面と細かい画面の両方）');
+    // 練習の画面はなくした（簡素化 2026-12-09）。ホームの1か所だけで、大きさは同じ定数
+    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length === 1 && /WEEK_GO_STYLE = 'min-height:42px;font-size:14px'/.test(v), 'ui: 「この週で行く」はホームの1か所だけ（42px・14px）');
+    // 練習は常におまかせ。「先週と同じ」「練習を組む」のボタンは無い（簡素化 2026-12-09）
+    ok(!/sameAsLast|先週と同じ|'練習を組む/.test(v) && v.includes('YA.autoPlan(w)'), 'ui: 練習を組むボタン・「先週と同じ」は無く、週を進めるとおまかせで組む');
   }
   // 系譜の小タブの名前が、クラブの小タブ（トップ）や左の帯（クラブ）と重ならない
   {

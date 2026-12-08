@@ -1538,6 +1538,7 @@
   YA.autoPlan = function (w) {
     // 練習を週ごとに回し、弱点を自動で重点に。疲れている子は軽めに
     const plan = { days: YA.autoPlanDays(w) };
+    if (w.plan && w.plan.teamFocus) plan.teamFocus = w.plan.teamFocus; // チームの重点は変えるまで続く（2026-12-09）
     for (const p of Object.values(w.players)) {
       // 方針を決めてある子はそのまま、決めていない子はポジションの弱点を
       if (p.train.policy && p.train.policy !== 'manual') p.train.focus = YA.focusByPolicy(p, p.train.policy);

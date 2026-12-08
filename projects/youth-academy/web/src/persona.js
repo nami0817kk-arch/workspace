@@ -204,7 +204,7 @@
         const vis = Object.entries(YA.persVisible(p)).filter(([, t]) => t !== 'ふつう');
         for (const [, t] of vis) add(`${t}：${YA.PERS_NOTE[t] || ''}`);
         const hid = YA.persHidden(p).length;
-        if (hid) add(`まだ見えていない性格が${hid}つある（試合・面談・一緒に過ごす時間で見えてくる）`, 'color:var(--sub)');
+        if (hid) add(`まだ見えていない性格が${hid}つある（試合と、一緒に過ごす時間で見えてくる）`, 'color:var(--sub)');
         if (!vis.length && !hid) add('目立った癖のない、おだやかな子');
         for (const c of p.persCh || []) add(`${c.y}年目に「${c.from}」→「${c.to}」（${c.why}）`, 'color:#6b4e00');
         const cb = YA.compatBest(w, p);

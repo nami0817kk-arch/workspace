@@ -329,3 +329,120 @@
     return r;
   };
 })();
+
+// ============================================================================================
+// 簡素化（2026-12-09 ユーザー「やることが多く複雑化している」→ 会話で決めた。A：中身・ホーム・選手・練習・下の帯）
+//   ・出来事は大きいものだけ（YA.EVENT_KEEP の許可リスト。出来事を選ぶ入口 YA.rollEvents で止める。作る側のコードは消していない）
+//   ・強化部長の年末の評価と、他クラブからの誘いは出来事で届く（お知らせの一覧をなくしたため）
+//   ・ホームの上の1行に出す「手を打つ知らせ」（YA.actNotice）
+// src の最後に読む（ほかのファイルが足した出来事の包みの外側で止めるため）
+// ============================================================================================
+(function () {
+  'use strict';
+  const YA = globalThis.YA;
+  if (!YA || !YA.rollEvents) return;
+
+  // ---------- 出来事の許可リスト ----------
+  // 残す：課題まわり（最初の話 ms/star・気づきの場面 kizuki・覚醒の窓 awake）／進路（進路面談 path・トップ昇格の打診 early・
+  //   海外移籍の相談 abroaddeal）／退団の申し出 quit／入学式と卒業式（scene の enter・grad）／強化部長の評価 dir・他クラブからの誘い moveoffer。
+  //   meet（入団の場面）は C の担当が扱う。ほかの担当が出来事を足すときは、このファイルより前で YA.EVENT_KEEP に id を足す
+  YA.EVENT_KEEP = (YA.EVENT_KEEP || []).concat(['ms', 'kizuki', 'awake', 'path', 'early', 'abroaddeal', 'quit', 'scene', 'meet', 'dir', 'moveoffer']);
+  YA.EVENT_KEEP_MS = ['star']; // 節目の会話は、課題を出したときの最初の話だけ（初出場・壁・この一年・卒業式の前の日はなくした）
+  YA.EVENT_KEEP_SCENE = ['enter', 'grad']; // 節目の場面は入学式と卒業式だけ（夏合宿・大会の決勝前はなくした）
+  YA.eventKept = function (w, e) {
+    if (!e || YA.EVENT_KEEP.indexOf(e.id) < 0) return false;
+    if (e.id === 'ms') return YA.EVENT_KEEP_MS.indexOf(e.ms) >= 0;
+    if (e.id === 'scene') return YA.EVENT_KEEP_SCENE.indexOf(e.sc) >= 0;
+    return true;
+  };
+  // 退団とトップ昇格の打診は、課題中でない子の分も自分で選ぶ（前はコーチに任せてお知らせだけだった。お知らせの一覧をなくしたので、知らないうちに去らないように）
+  YA.EV_AUTO_NONSTAR = ['career'];
+  // 止めた出来事のうち、選ばないと先へ進まないもの・本人に起きること（進路・代表の招集・夏の決勝）だけ後始末をする
+  function dropped(w, e) {
+    try {
+      // 卒業する高3の進路の相談：コーチのおすすめで決める（進路面談 path を受けた子には来ない）
+      if (e.id === 'career') { const v = YA.eventView(w, e); if (v) YA.resolveEvent(w, e, Math.min(YA.autoChoice ? YA.autoChoice('career') : 0, v.opts.length - 1)); }
+      // 年代別代表の招集は、選ばせずに送り出す（代表の回数が増え、1週間離れる）
+      if (e.id === 'natcall') YA.resolveEvent(w, e, 0);
+      // 夏の大会の決勝は、前は決勝前の場面のあとに決まっていた
+      if (e.id === 'scene' && e.sc === 'cup' && e.cup === 'summer' && YA.summerFinal) YA.summerFinal(w);
+    } catch (er) { /* 後始末に失敗しても週は進める */ }
+  }
+  const roll0 = YA.rollEvents;
+  YA.rollEvents = function (w) {
+    const out = roll0.apply(this, arguments) || [];
+    delete w._moveAccept;
+    const keep = [];
+    for (const e of out) { if (YA.eventKept(w, e)) keep.push(e); else dropped(w, e); }
+    return keep;
+  };
+
+  // ---------- 強化部長の年末の評価・他クラブからの誘い：出来事で届ける ----------
+  const run = (label, fn) => ({ label, kind: null, run: (w) => fn(w) });
+  const DIR_OPTS = [
+    run('受け止めて、新しい一年へ', () => ({ line: '面談を終えて、グラウンドへ戻った。', small: '' })),
+    run('「今年は、結果で見せます」と返す', () => ({ line: '強化部長は、黙ってうなずいた。', small: '' })),
+  ];
+  const MOVE_OPTS = [
+    run('断って、このクラブで続ける', (w) => { w.moveOffer = Object.assign({}, w.moveOffer, { no: true }); return { line: 'ていねいに断った。このクラブで、続きをやる。', small: '' }; }),
+    run('受ける（選手・スタッフ・施設は置いていく。元に戻せません）', (w) => { w._moveAccept = true; return { line: '打診を受けた。卒業生の名鑑と実績を持って、新しいクラブへ移る。', small: '' }; }), // 世界の差し替えは画面（views.js の showEvent）が YA.clubMove で行う
+  ];
+  YA.EVENTS.push({ id: 'dir', name: '強化部長との面談', weight: 0, pick: () => null, text: () => '', opts: DIR_OPTS });
+  YA.EVENTS.push({ id: 'moveoffer', name: '他クラブからの誘い', weight: 0, pick: () => null, text: () => '', opts: MOVE_OPTS });
+  YA.EVENT_ABOUT.dir = '去年の評価と、今年クラブが求めていることです。評価は信頼度に響きます。';
+  YA.EVENT_ABOUT.moveoffer = '別のクラブからの監督の打診です。受けると、卒業生の名鑑・実績・評判だけを持って移ります。課題中の子は卒業生の枠に残ります。';
+  if (YA.AUTO_FIXED) YA.AUTO_FIXED.push('dir', 'moveoffer'); // おまかせ進行は面談を受け止め、誘いは断る（1つ目）
+  function prep(w, e) {
+    if (e.id === 'dir') YA.EVENTS.find((x) => x.id === 'dir').text = () => e.t || '';
+    if (e.id === 'moveoffer') {
+      const o = w.moveOffer;
+      if (!o || o.no) return false;
+      YA.EVENTS.find((x) => x.id === 'moveoffer').text = () => `${o.club}（${YA.TIER_NAME ? YA.TIER_NAME[o.tier] : ''}）から、監督就任の打診が来た。${o.note || ''}`;
+    }
+    return true;
+  }
+  const view0 = YA.eventView;
+  YA.eventView = function (w, e) { if (e && !prep(w, e)) return null; return view0.apply(this, arguments); };
+  const res0 = YA.resolveEvent;
+  YA.resolveEvent = function (w, e) { if (e) prep(w, e); return res0.apply(this, arguments); };
+  const push = (w, ev) => { w.forced = (w.forced || []).concat([Object.assign({ pid: null, x: null, week: w.week, year: w.year }, ev)]); };
+  const ys0 = YA.yearStart;
+  YA.yearStart = function (w) {
+    const n0 = w.inboxN || 0;
+    const r = ys0.apply(this, arguments);
+    // 強化部長の面談（club5.js がお知らせに書いた文）を、そのまま出来事にする
+    const d = (w.inbox || []).filter((n) => (n.n || 0) > n0 && /^強化部長.*との面談。/.test(n.text)).pop();
+    if (d && !(w.forced || []).some((f) => f.id === 'dir')) push(w, { id: 'dir', t: d.text });
+    return r;
+  };
+  const mo0 = YA.moveOfferCheck;
+  if (mo0) YA.moveOfferCheck = function (w) {
+    const o = mo0.apply(this, arguments);
+    if (o && !o.ev) { o.ev = 1; push(w, { id: 'moveoffer' }); }
+    return o;
+  };
+
+  // ---------- ホームの上の1行：その週に手を打つ必要がある知らせだけ ----------
+  // お知らせの一覧（YA.openNotices）とやり残しの欄はなくした。読むだけの知らせ（卒業生の近況・練習日誌・月のまとめ など）は画面に出さない。
+  // 中の記録（w.inbox）は点検と新聞が使うので、作るのは続ける。
+  // 出すもの：A の登録の子・課題中の子の怪我（3週以上）と出場停止、退団、去った子。今週と先週に届いた「必ず止める」の段のものから
+  YA.ACT_NOTE = [/怪我/, /退場|出場停止/, /退団|去った|去りました/];
+  YA.ACT_NOTE_NOT = /復帰|卒業生|治っ|癒え/;
+  YA.actNotices = function (w) {
+    if (!w || !w.inbox) return [];
+    const now = w.year * 40 + w.week;
+    const out = [];
+    for (const n of w.inbox) {
+      if ((n.year || 0) * 40 + (n.week || 0) < now - 1 || n.tier !== 1 || typeof n.text !== 'string') continue;
+      if (YA.ACT_NOTE_NOT.test(n.text) || !YA.ACT_NOTE.some((re) => re.test(n.text))) continue;
+      const p = n.pid && w.players[n.pid];
+      // 怪我・出場停止は、いまも出られない主力（A の子か課題中の子）だけ。治った子・B の子の分は出さない
+      if (/怪我|退場|出場停止/.test(n.text) && !/退団|去/.test(n.text)) {
+        if (!p || !(p.team === 'A' || p.star)) continue;
+        if (/怪我/.test(n.text) && !(p.inj > 0)) continue;
+      }
+      out.push(n);
+    }
+    return out;
+  };
+})();

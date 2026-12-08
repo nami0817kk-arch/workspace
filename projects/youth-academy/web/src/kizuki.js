@@ -465,6 +465,7 @@
     return describe(w, e, role, kind, null);
   };
   // 反映する。戻り値：{ kind, head, text, say, tag }
+  YA.KZ_TRUST = { awake: 4, clue: 4, bad: -4 };
   YA.kizukiSettle = function (w, e, role) {
     const p = w.players[e.pid];
     if (!p || !p.kd) return { kind: 'gone', head: '', text: '', say: '', tag: '' };
@@ -493,6 +494,8 @@
       x = { clue, ab: ns[0] || null };
       YA.noteTier(w, 2, `${p.num}番 ${p.name}（課題「${YA.kadaiLabel(w, k.t, k.c)}」）：正しい手を選べたが、何かが違うようだ。${clue ? `手がかり「${clue}」` : ''}`, p.id);
     } else if (kind === 'bad') p.conf = clamp((p.conf || 50) - 4, 0, 100);
+    // 信頼：正しい手を選べば上がり、間違えば下がる（2026-12-09 簡素化。覚醒のときは core.js の awaken が別に +10）
+    if (YA.addTr && YA.KZ_TRUST[kind]) YA.addTr(w, p, YA.KZ_TRUST[kind], kind === 'bad' ? '気づきの場面で間違えた' : '気づきの場面で正しい手を選んだ');
     // 記録（点検と、あとで見返すため）
     w.kzLog = (w.kzLog || []).concat([{ y: e.year, w: e.week, pid: p.id, at: e.at, tp: e.tp, role, kind, fit: k.fit }]).slice(-60);
     return describe(w, e, role, kind, x);

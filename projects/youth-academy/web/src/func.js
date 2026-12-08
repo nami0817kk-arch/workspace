@@ -538,7 +538,7 @@
     ['覚醒の図鑑', '目覚めた形の一覧。接し方（寄り添う・厳しく・背中を押す・任せる）で出やすい形が変わる'],
     ['信頼（5段階）', '課題を出した子との信頼。高いほど本音を話して手がかりが早く見え、卒業後の絆も深くなる。課題が終わっても残る'],
     ['絆', '卒業生との結びつき（0〜6）。高いと便りが温かく、コーチとして戻ったり、中学生を紹介したりする'],
-    ['事情', 'その子の背景。面談や出来事で少しずつ分かり、出来事の中身が変わる'],
+    ['事情', 'その子の背景。信頼が深まると少しずつ分かる'],
     ['続き物', '2話にわたる出来事。どう向き合ったかで結末が変わる。条件がそろうと思わぬ結末も'],
     ['浸透', '同じ戦い方を続けるほど、チームが型どおりに動く（12週で最大）'],
     ['役割と任務', '選手ごとの動き方。役割は何をするか、任務は攻撃・守備のどちらに重心を置くか。その子の得意な役割か、位置の決まった役割が自動で当たる'],
@@ -571,16 +571,6 @@
       const acts = YA.scoutActsLeft(w);
       if (monthEnds && wn.explore && acts > 0) out.push({ id: 'scoutact', tab: 'club', go: toClub('scout'), t: `スカウトに出る（今月あと${acts}回）`, left: 0, hard: false, tag: '今月まで' });
     }
-    // 年度はじめ（4週まで）：課題中の子の育成計画（指導の方針は 2026-11-28 に画面ごとなくした）
-    if (wk <= 4) {
-      const np = all(w).filter((p) => p.star && !(p.yplan && p.yplan.y === w.year));
-      if (np.length) out.push({ id: 'yplan', tab: 'players', go: toPlayer(np[0].id, 'grow'), t: `課題中の子の育成計画を立てる（まだ${np.length}人）`, left: 4 - wk, hard: false });
-    }
-    // 面談は1人と月1回：月の最後の週に、まだ話していない課題中の子
-    if (monthEnds && YA.canTalk) {
-      const nt = all(w).filter((p) => p.star && YA.canTalk(w, p));
-      if (nt.length) out.push({ id: 'talk', tab: 'players', go: toPlayer(nt[0].id, 'talk'), t: `課題中の子と今月の面談（まだ${nt.length}人）`, left: 0, hard: false, tag: '今月まで' });
-    }
     return out.sort((a, b) => a.left - b.left || (b.hard ? 1 : 0) - (a.hard ? 1 : 0));
   };
   // 今週やれること（2026-11-25「やり残しが何も出ない」→ 期限ものの下に足す。ユーザー決定）。
@@ -603,28 +593,10 @@
       const c = ps.filter((p) => !YA.kadaiWhy(w, p)).sort((a, b) => YA.coachStars(w, b) - YA.coachStars(w, a) || a.grade - b.grade)[0];
       if (c) out.push({ id: 'kadai', tab: 'players', go: (app) => { app.tab = 'players'; app.pSel = c.id; app.pTab = 'rep'; app.pOpen = true; }, t: `課題を出す（枠があと${YA.kadaiLeft(w)}つ）`, soft: true, tag: '今週' });
     }
-    // 今月まだ面談していない課題中の子（月末の週は期限ものの「今月の面談」が出る）
-    if (!due.has('talk') && YA.canTalk) {
-      const nt = ps.filter((p) => p.star && YA.canTalk(w, p));
-      if (nt.length) out.push({ id: 'talkw', tab: 'players', go: toPlayer(nt[0].id, 'grow'), t: `課題中の子と面談する（今月まだ${nt.length}人）`, soft: true, tag: '今月' });
-    }
-    // 課題中の子と過ごす働きかけの残り
-    if (YA.starActLeft) {
-      const st = ps.filter((p) => p.star && p.inj <= 0);
-      const left = YA.starActLeft(w);
-      const can = YA.starActWhy && YA.STAR_ACTS ? st.find((p) => YA.STAR_ACTS.some((a) => !YA.starActWhy(w, p, a.k))) : st[0];
-      if (st.length && left > 0 && can) out.push({ id: 'staract', tab: 'players', go: toPlayer(can.id, 'grow'), t: `課題中の子と過ごす（今週あと${left}回）`, soft: true, tag: '今週' });
-    }
     // 今週の試合の先発に、けが・疲れの大きい子（練習のあと、試合の前）
     if (w.phase === 'match' && YA.matchOf && YA.matchOf(w)) {
       const bad = (w.lineupA || []).map((s) => w.players[s.pid]).filter((p) => p && (p.inj > 0 || p.fat >= 70));
       if (bad.length) out.push({ id: 'xi', tab: 'match', go: (app) => { app.tab = 'match'; }, t: `先発に${bad[0].inj > 0 ? 'けが' : '疲れの大きい'}子（${bad.map((p) => p.name.split(' ')[0]).slice(0, 3).join('・')}${bad.length > 3 ? 'ほか' : ''}）`, soft: true, tag: '試合前' });
-    }
-    // 練習の強さが疲れに合っていない（疲れ70以上が2人以上で休ませていないのに、きつい日がある）
-    if (w.phase === 'plan' && w.plan && w.plan.days) {
-      const hard = w.plan.days.filter((d) => d.int === 'hard' && YA.MENUS[d.menu] && YA.MENUS[d.menu].fat > 0).length;
-      const tired = ps.filter((p) => p.inj <= 0 && p.fat >= 70 && p.rest !== 'rest');
-      if (hard && tired.length >= 2) out.push({ id: 'plan', tab: 'train', go: (app) => { app.tab = 'train'; app.trt = 'plan'; }, t: `練習を見直す（疲れ70以上が${tired.length}人・きつい日が${hard}日）`, soft: true, tag: '今週' });
     }
     return out;
   };
