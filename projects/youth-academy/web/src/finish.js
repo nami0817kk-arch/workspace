@@ -357,11 +357,13 @@
   };
   // 退団とトップ昇格の打診は、課題中でない子の分も自分で選ぶ（前はコーチに任せてお知らせだけだった。お知らせの一覧をなくしたので、知らないうちに去らないように）
   YA.EV_AUTO_NONSTAR = ['career'];
-  // 止めた出来事のうち、選ばないと先へ進まないものだけ後始末をする
+  // 止めた出来事のうち、選ばないと先へ進まないもの・本人に起きること（進路・代表の招集・夏の決勝）だけ後始末をする
   function dropped(w, e) {
     try {
       // 卒業する高3の進路の相談：コーチのおすすめで決める（進路面談 path を受けた子には来ない）
       if (e.id === 'career') { const v = YA.eventView(w, e); if (v) YA.resolveEvent(w, e, Math.min(YA.autoChoice ? YA.autoChoice('career') : 0, v.opts.length - 1)); }
+      // 年代別代表の招集は、選ばせずに送り出す（代表の回数が増え、1週間離れる）
+      if (e.id === 'natcall') YA.resolveEvent(w, e, 0);
       // 夏の大会の決勝は、前は決勝前の場面のあとに決まっていた
       if (e.id === 'scene' && e.sc === 'cup' && e.cup === 'summer' && YA.summerFinal) YA.summerFinal(w);
     } catch (er) { /* 後始末に失敗しても週は進める */ }
@@ -369,6 +371,7 @@
   const roll0 = YA.rollEvents;
   YA.rollEvents = function (w) {
     const out = roll0.apply(this, arguments) || [];
+    delete w._moveAccept;
     const keep = [];
     for (const e of out) { if (YA.eventKept(w, e)) keep.push(e); else dropped(w, e); }
     return keep;
@@ -376,10 +379,13 @@
 
   // ---------- 強化部長の年末の評価・他クラブからの誘い：出来事で届ける ----------
   const run = (label, fn) => ({ label, kind: null, run: (w) => fn(w) });
-  const DIR_OPTS = [run('受け止めて、新しい一年へ', () => ({ line: '面談を終えて、グラウンドへ戻った。', small: '' }))];
+  const DIR_OPTS = [
+    run('受け止めて、新しい一年へ', () => ({ line: '面談を終えて、グラウンドへ戻った。', small: '' })),
+    run('「今年は、結果で見せます」と返す', () => ({ line: '強化部長は、黙ってうなずいた。', small: '' })),
+  ];
   const MOVE_OPTS = [
     run('断って、このクラブで続ける', (w) => { w.moveOffer = Object.assign({}, w.moveOffer, { no: true }); return { line: 'ていねいに断った。このクラブで、続きをやる。', small: '' }; }),
-    run('受ける（選手・スタッフ・施設は置いていく。元に戻せません）', (w) => { const nw = YA.clubMove(w); if (nw) YA._movedWorld = nw; return { line: nw ? '打診を受けた。卒業生の名鑑と実績を持って、新しいクラブへ移る。' : '話はまとまらなかった。', small: '' }; }),
+    run('受ける（選手・スタッフ・施設は置いていく。元に戻せません）', (w) => { w._moveAccept = true; return { line: '打診を受けた。卒業生の名鑑と実績を持って、新しいクラブへ移る。', small: '' }; }), // 世界の差し替えは画面（views.js の showEvent）が YA.clubMove で行う
   ];
   YA.EVENTS.push({ id: 'dir', name: '強化部長との面談', weight: 0, pick: () => null, text: () => '', opts: DIR_OPTS });
   YA.EVENTS.push({ id: 'moveoffer', name: '他クラブからの誘い', weight: 0, pick: () => null, text: () => '', opts: MOVE_OPTS });

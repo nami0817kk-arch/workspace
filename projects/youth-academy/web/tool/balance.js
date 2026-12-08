@@ -146,7 +146,8 @@ ok(pro >= 1.2 && pro <= 4, `プロ級の割合が決定75の目安（11人中2�
 ok(share((m) => m.trustAfter >= 99 || m.trustAfter <= 1) <= 0.4, '信頼度が上限・下限に張り付いていない');
 // 60 評価：育成の目標は部と施設に合わせ、約束の目標はおまかせでも届くことがある（B に偏らない）
 const minutes = mean((m) => m.minutesPerWeek);
-ok(minutes >= 1.5 && minutes <= 10, `1週の想定時間が目標（8〜10分以内）: ${minutes.toFixed(1)}分`);
+// 2026-12-09 簡素化：実測 4.4分（前は約6.7分）。目安を 8〜10分以内 → 6分以内 に下げた
+ok(minutes >= 1.5 && minutes <= 6, `1週の想定時間が目標（6分以内）: ${minutes.toFixed(1)}分`);
 ok(mean((m) => m.growthAvg) >= 8 && mean((m) => m.growthAvg) <= 40, `成長の速さが妥当: +${mean((m) => m.growthAvg).toFixed(1)}/年`);
 ok(mean((m) => m.injuries) >= 1 && mean((m) => m.injuries) <= 30, `怪我の件数が妥当: ${mean((m) => m.injuries).toFixed(1)}件/年`);
 
@@ -164,7 +165,7 @@ if (years >= 8) {
 // 44 疲れ：たまる（平均が張り付かない）が、上限に張り付きもしない。疲れの出来事は年に数回
 const fatAvg = G.fat.reduce((a, b) => a + b, 0) / G.fat.length;
 ok(fatAvg >= 15 && fatAvg <= 50, `疲れの平均が妥当: ${fatAvg.toFixed(1)}`);
-ok(G.tired / n >= 0.3 && G.tired / n <= 8, `疲れの出来事は年に数回: ${(G.tired / n).toFixed(1)}回/年`);
+ok(G.tired === 0, `疲れの出来事は来ない（2026-12-09 簡素化：出来事は大きいものだけ。疲れた子はおまかせの練習が休ませる）: ${(G.tired / n).toFixed(1)}回/年`);
 // 48 怪我：試合でも起き、まれに長い怪我がある
 const mInj = yrs.reduce((a, x) => a + x.matchInj, 0), longInj = yrs.reduce((a, x) => a + x.injLong, 0);
 ok(mInj / n >= 1 && longInj >= 1, `試合の怪我 ${(mInj / n).toFixed(1)}件/年・長い怪我（8週以上）${longInj}件`);
@@ -175,7 +176,8 @@ const qn = Object.values(qr).reduce((a, b) => a + b, 0);
 if (qn >= 8) ok(Math.max(...Object.values(qr)) / qn <= 0.85, '退団の理由が1つに偏らない ' + JSON.stringify(qr));
 // おまかせの接し方が1つに偏らない
 const kn = Object.values(G.kinds).reduce((a, b) => a + b, 0);
-ok(kn > 0 && Math.max(...Object.values(G.kinds)) / kn <= 0.6 && Object.keys(G.kinds).length >= 3, 'おまかせの接し方が偏らない ' + JSON.stringify(G.kinds));
+// 2026-12-09 簡素化：接し方を選ぶ出来事は課題の最初の話だけになった（前は3種類以上・最大6割まで）
+ok(kn > 0 && Math.max(...Object.values(G.kinds)) / kn <= 0.9 && Object.keys(G.kinds).length >= 2, 'おまかせの接し方が1つに張り付かない ' + JSON.stringify(G.kinds));
 // 52 信頼度が上に張り付かない
 ok(share((m) => m.trustAfter >= 85) <= 0.25, `信頼度が85以上に張り付かない（${(share((m) => m.trustAfter >= 85) * 100).toFixed(0)}%）`);
 // 51 育成基金がたまる一方にならない

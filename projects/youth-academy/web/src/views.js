@@ -248,7 +248,7 @@
       const choose = (i) => {
         if (e.id === 'moveoffer' && i === 1 && !e._sure) return YA.confirmBox('このクラブを離れて、新しいクラブへ移ります。選手・スタッフ・施設は置いていきます。元には戻せません。', () => { e._sure = 1; choose(i); }, { yes: '移る', danger: true });
         const r = YA.resolveEvent(w, e, i);
-        if (YA._movedWorld) { const nw = YA._movedWorld; YA._movedWorld = null; close(); U().app.w = nw; U().app.tab = 'home'; U().app.view = 'pre'; YA.saveWorld(true); return rerender(); }
+        if (w._moveAccept) { delete w._moveAccept; const nw = YA.clubMove(w); if (nw) { close(); U().app.w = nw; U().app.tab = 'home'; U().app.view = 'pre'; YA.saveWorld(true); return rerender(); } }
         // 日常の会話で覚醒したら、今の覚醒の窓をすぐ次に見せる
         if (r.kz && r.kz.kind === 'awake') { const a = YA.kizukiTakeAwake(w, e.pid); if (a) Q.splice(1, 0, a); if (YA.kzFlash) YA.kzFlash(); }
         box.replaceChildren(

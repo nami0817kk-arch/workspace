@@ -125,7 +125,7 @@ const a0 = playYear(w, { talk: true, camp: 'domestic', scout: true });
 console.log('1年目 能力の合計の平均', a0.startAvg.toFixed(0), '->', a0.endAvg.toFixed(0), '出来事', a0.events, '怪我', a0.injuries);
 ok(a0.endAvg > a0.startAvg + 3, '1年で能力が伸びる'); // 2026-11-17：卒業時の平均を90前後に戻したので、1年の伸びは前の半分ほど
 ok(w.year === 2 && w.week === 1, '卒業式で次の年へ');
-ok(w.alumni.length >= 12, '卒業生が名鑑へ');
+ok(w.alumni.length >= 11, '卒業生が名鑑へ'); // 2026-12-09 簡素化：出番の不満などの出来事をなくしたので、1年目に退団が出ない年もある
 const cnt2 = { 1: 0, 2: 0, 3: 0 };
 Object.values(w.players).forEach((p) => cnt2[p.grade]++);
 ok(cnt2[1] === 11 && cnt2[3] >= 9, '学年が上がり新しい高1 ' + JSON.stringify(cnt2));
@@ -1325,11 +1325,10 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
   for (let k = 0; k < 8 && YA.rating(q) < YA.YOUTH_NAT[1][1]; k++) for (const n of YA.AB_FIELD) q.ab[n] = Math.min(20, q.ab[n] + 1);
   ok(!!YA.natTeamOf(q), '選考ラインを超えた ' + YA.rating(q));
   wn2.week = YA.NAT_WEEKS[0]; wn2.phase = 'plan'; YA.startWeek(wn2);
-  const ev = wn2.events.find((e) => e.id === 'natcall');
-  ok(!!ev && wn2._natCall.indexOf(q.id) >= 0, '活動の週に招集が届く');
-  const v = YA.eventView(wn2, ev); ok(v && v.text.indexOf(YA.natTeamOf(q)[0]) >= 0 && !/U-1[67]/.test(v.text) && !/undefined|null|NaN/.test(v.text), '招集の文 ' + (v && v.text));
-  YA.resolveEvent(wn2, ev, 0);
-  ok(q.youthCaps === 1 && q.away === 1, '送り出すと代表の回数が増え、1週間離れる');
+  // 2026-12-09 簡素化：招集は出来事として選ばせず、自動で送り出す（finish.js の出来事の許可リスト）
+  ok(!wn2.events.some((e) => e.id === 'natcall') && wn2._natCall.indexOf(q.id) >= 0, '活動の週に招集が届く（出来事では止めない）');
+  { const v = YA.eventView(wn2, { id: 'natcall', pid: null, week: wn2.week, year: wn2.year }); ok(v && v.text.indexOf(YA.natTeamOf(q)[0]) >= 0 && !/U-1[67]/.test(v.text) && !/undefined|null|NaN/.test(v.text), '招集の文 ' + (v && v.text)); }
+  ok(q.youthCaps === 1 && q.away === 1, '自動で送り出され、代表の回数が増え、1週間離れる');
   const a = YA.alumniEntry(wn2, q, 'test'); ok(a.nat === 0 && a.youthCaps === 1, '卒業生の日本代表（A代表）に、ユース年代の回数は混ぜない');
 }
 // 課題（2026-11-26 ★と覚醒の鍵をやめて置き換えた）：全員に合う課題・同時5人まで・合えば覚醒・外れればあきらめ・4週あけ
@@ -1406,11 +1405,11 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
   // （上の週送りで、試合のないまま期間が過ぎていることもある）
   if (mz.kd) { const ml = mz.kd.len; for (let i = 1; i <= ml + 1 && mz.kd; i++) { w0.week = 2 + i; w0.forced = []; YA.kadaiWeek(w0); } }
   ok(!mz.kd && mz.kHist.slice(-1)[0].r === 'miss' && !mz.awake, '気づきの場面で正しい手を選べないまま終わると、気づけずに終わる');
-  // 面談で本人の言葉が出る（入団から2〜3か月）
+  // 本人の言葉は、面談なしで届く（入団から2〜3か月。簡素化 2026-12-09）
   const tz = ps.find((p) => p.kc && !p.kc.self && !p.kd);
-  w0.year = 1; w0.week = 15; tz.talk = -99;
-  const tr = YA.talk(w0, tz.id, 'listen');
-  ok(tr.ok && tz.kc.self && /手がかり/.test(tr.extra || ''), '面談で本人の言葉が手がかりに加わる ' + tz.kc.self);
+  w0.year = 1; w0.week = 15; w0.forced = [];
+  YA.kadaiWeek(w0);
+  ok(!!tz.kc.self, '本人の言葉は面談なしで手がかりに加わる ' + tz.kc.self);
   ok(YA.kadaiRec(w0, tz) && YA.kadaiRec(w0, tz).t, 'コーチのおすすめがある');
   // 年度末：課題中の高1・高2との「この一年」の節目の会話
   const wn = YA.newWorld(9);
@@ -1811,7 +1810,7 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
     // 課題は autoScout（おまかせの暦）が毎週出す（面談の対象）
   }
   console.log('節目の場面', [...kinds].join(','), '／面談の選択', paths.join(','), '／遅咲き', w3.alumni.filter((a) => a.late).length, '／path2', w3.alumni.filter((a) => a.path2).map((a) => a.path2 + ':' + a.status).join(','));
-  ok(kinds.has('enter') && kinds.has('grad') && kinds.has('camp'), '入学式・夏合宿・卒業式の場面が出る');
+  ok(kinds.has('enter') && kinds.has('grad') && !kinds.has('camp') && !kinds.has('final'), '入学式と卒業式の場面だけが出る（夏合宿・決勝前は出ない）');
   ok(paths.length >= 1, '進路面談が出る');
   ok(w3.alumni.filter((a) => a.path2).every((a) => (a.path2 !== 'corp' && a.path2 !== 'quit') || a.status === 'amateur'), '社会人・やめる道は卒業の形に反映される');
   // 大学のおすすめに沿えば遅咲きの印が付き、余分に伸びる
@@ -1912,7 +1911,7 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
   while (wv.year < 4 && gv++ < 300) YA.simulate(wv, { until: 'week', stopOnImportant: false });
   ok(wv.letters && Object.keys(wv.letters).length >= 1 && Object.values(wv.letters).every((l) => l.length >= 1), '卒業生の便りが年ごとに貯まる');
   ok((wv.inbox || []).some((n) => /卒業生の便りが\d+件/.test(n.text)), '便りが届いたと知らされる');
-  ok(wv.alumni.some((a) => a.visits >= 1), '卒業生がオフに顔を出す（2年目以降）');
+  ok(wv.alumni.every((a) => !a.visits), '卒業生がオフに顔を出す出来事では止めない（簡素化 2026-12-09）');
   ok(!!YA.visitor(wv), '顔を出す卒業生が選べる');
   ok(JSON.parse(JSON.stringify(wv)).letters, '便りが保存される');
   const mk = YA.clubMarks(wv);
