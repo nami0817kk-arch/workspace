@@ -943,8 +943,9 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
       const g0 = JSON.stringify(wk.rng || null);
       YA.resolveOffers(wk);
       ok(cd.status === 'signed' && [1, 0.3, -0.3].includes(cd.pitchFit) && !cd.pitch && !(cd.p.mem || []).some((m) => m.k === 'pitch') && JSON.stringify(wk.rng || null) === g0 && YA.rngOf(5)() === rs0, '返事は自動で決まり（評判と担当の腕）、口説きの約束は残らない・ゲームの乱数を引かない');
-      const cv = YA.candView(wk, cd);
-      ok(cv.region && cv.home, '候補の画面に地域と家の型が出る');
+      const cv0 = YA.candView(wk, Object.assign({}, cd, { persSeen: false }));
+      const cv = YA.candView(wk, Object.assign({}, cd, { persSeen: true }));
+      ok(cv.region && cv.home && cv0.region && !cv0.home, '候補の画面に地域が出る。家の型は性格まで見えた子だけ');
       JSON.parse(JSON.stringify(wk));
       // 5段目：ライバル監督・強化部長・練習
       const w5 = YA.newWorld(53);

@@ -92,8 +92,9 @@
       const cur = w.campChoice || 'none';
       return h('div', { class: 'card', style: 'padding:7px 9px;background:#fff7d6' }, h('div', { class: 'h' }, '夏合宿・遠征の週'), ...opts.map((o) => h('button', { class: 'btn sm' + (cur === o.k ? ' on' : ''), style: 'width:100%;justify-content:space-between;margin-top:3px', disabled: !o.ok, why: o.why || '予算が足りません', onclick: () => { w.campChoice = o.k; save(); rerender(); } }, o.label, h('span', { class: 'sub', style: cur === o.k ? 'color:#fff' : '' }, o.ok ? `費用${YA.yen(o.cost)}` : o.why))));
     }
-    const wn = YA.scoutWindow(w);
-    if (wn.int || wn.sel) return h('div', { class: 'card', style: 'padding:7px 9px;background:#eaf2ff' }, h('div', { class: 'h' }, wn.int ? '内部昇格の時期（11月）' : 'セレクションの時期（1月）'), h('div', { class: 'note' }, 'クラブ → 入団 で、報告から入れる子を選べます。選ばなければ担当が決めます。'), h('button', { class: 'btn sm', onclick: () => { U().app.tab = 'club'; U().app.ct = wn.int ? 'int' : 'sel'; rerender(); } }, wn.int ? '内部昇格を開く' : 'セレクションを開く'));
+    // 入団の報告を選べる時期だけ案内する（2026-12-09 簡素化：YA.intakeDue。1人でも選んだ報告は出さない）
+    const due = YA.intakeDue ? YA.intakeDue(w) : null;
+    if (due) return h('div', { class: 'card intakedue', style: 'padding:7px 9px' }, h('div', { class: 'h' }, '入団の報告'), h('div', { class: 'note' }, due.text), h('button', { class: 'btn sm', onclick: () => { U().app.tab = 'club'; U().app.ct = due.sub; U().app.it = due.kinds[0]; rerender(); } }, '報告を開く'));
     return null;
   };
 
