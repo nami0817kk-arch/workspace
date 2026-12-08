@@ -1,0 +1,183 @@
+# 物語完結型ショート 伊達if s3（2026-12-07）。本編 scripts/dateif-story.yaml（もしも伊達政宗が小田原に行かなかったら。12/12 12:00 予約、video_id wxgEaoqOaz0）の第4章（白装束の話の出どころ）から。12/13 13:30 に予約。
+# 形式は terumoto_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 伊達政宗if_facts_20261206.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/dateif/main/）の切り出しと、実在の肖像・絵図。政宗の想像図は差し替え後の S01.jpg（油彩風・眼帯）。S01_photo（写真調）は使わない。白装束・磔柱・杖で首をつつく場面の絵は使わない。
+#   人物の絵（S01・浅野長政像）は move: left/right＋zoom で寄せる（横長の絵は高さいっぱいに切られ、頭が上の帯と「いま」の札の下に入るため）。
+#   「いま」の札は短く（年表のバーと同じ段に並ぶ。長いと重なる）。
+# 季節の語は言わない（月で言う）。月日に西暦は付けない。旧暦で 4〜6月＝夏・7〜9月＝秋・10〜12月＝冬・閏1月〜2月＝春（絵の季節を合わせる）。
+# 切り口：白装束の話は、政宗の6月14日付の報告の手紙（dateif-15）にも、『治家記録』（1703）の6月9日の条（dateif-16）にも、関屋政春の覚書（1669〜71）の抜き書き（dateif-18）にも無い。
+#   「無い」と言うのはこの3つの範囲だけ。話が作り話だとは言わない。白装束の最初の出どころは見つかっていない（言わない）。
+#   秀吉の絵は使わない（想像図 S07 はにらむ顔・写真調。実在の肖像は白い衣に笏で、この回では白装束・杖に見える）。
+#   最後の問い（小田原へ行った政宗は何を失い、何を守ったか）の答え（会津を失い、本来の領地は無事）は本編の第5章にあり、このショートでは言わない。
+title: 伊達政宗｜白装束はどこから
+yt_title: 伊達政宗の白装束は、本人の報告の手紙にも『治家記録』の対面の日の条にも見つからない　あるのは水引で束ねた髪と茶の湯
+description: '天正18年6月9日、小田原。遅れて着いた伊達政宗は、秀吉の前に出ました。死を覚悟した白装束だった、という話がよく知られています。
+
+
+  けれど、政宗が6月14日付の手紙に書いたのは、9日に出仕し、10日の朝には茶の湯の席に呼ばれた、ということでした。仙台藩が1703年にまとめた『治家記録』の6月9日の条にも、白装束の言葉はありません。あるのは、水引で髪をひとつに束ねさせ、変わった姿に見えた、という一文です。
+
+
+  杖で首をつつかれた話の早い出どころ、加賀藩の関屋政春の覚書の、史料集に抜き書きされた場面にも、装束のことは出てきません。本編では、もしも政宗が小田原へ行かなかったら伊達家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#伊達政宗'
+- '#白装束'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/dateif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: dateif_story_s3
+header:
+  tag: 伊達政宗（奥州の大名）
+  title: 《白装束》の話は、どこから？
+now:
+- {at: 伊達政宗は白装束で, text: 6月9日　小田原, point: 0}
+- {at: 6月14日付, text: 6月14日の手紙, point: 0}
+- {at: 仙台藩が, text: 1703年の記録, point: 2}
+- {at: 秀吉が杖で, text: 6月9日　小田原, point: 0}
+- {at: 早い出どころは, text: 1669年〜　覚書, point: 1}
+- {at: 政宗の手紙にも, text: 手紙と2つの記録, point: 2}
+- {at: では小田原へ, text: 天正18年, point: 0}
+timeline:
+- {label: '1590'}
+- {label: '1669'}
+- {label: '1703'}
+shots:
+  S01:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: left
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S04:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.55, 0.55]
+    move: in
+    must: 文机に広げた手紙
+  S05:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.63, 0.5]
+    move: left
+    must: 夏の小田原。城を囲む陣
+  S04r:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.35, 0.5]
+    move: right
+    must: 行灯と手紙（別の寄り）
+  S08:
+    kind: ai
+    file: dateif/main/S08.jpg
+    focus: [0.42, 0.6]
+    move: in
+    must: 草庵の茶室。炉と釜・茶碗
+    text_y: 0.47
+  S09:
+    kind: ai
+    file: dateif/main/S09.jpg
+    focus: [0.6, 0.5]
+    move: left
+    must: 文机の古い和本
+  S01r:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.505, 0.3]
+    move: right
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S05r:
+    kind: ai
+    file: dateif/main/S05.jpg
+    focus: [0.45, 0.5]
+    move: right
+    must: 小田原の陣（別の寄り）
+  S04l:
+    kind: ai
+    file: dateif/main/S04.jpg
+    focus: [0.5, 0.6]
+    move: left
+    must: 巻いた紙の覚書（別の記録）
+  S09r:
+    kind: ai
+    file: dateif/main/S09.jpg
+    focus: [0.75, 0.55]
+    move: in
+    must: 開いた和本
+    text_y: 0.5
+  S01m:
+    kind: ai
+    file: dateif/main/S01.jpg
+    focus: [0.5, 0.3]
+    move: left
+    must: 政宗（想像図。油彩風・眼帯。胸から上の寄り）
+    zoom: 0.8
+  S02:
+    kind: ai
+    file: dateif/main/S02.jpg
+    focus: [0.48, 0.5]
+    move: out
+    must: 会津の盆地の館
+lines:
+  # fact: dateif-15, dateif-16
+- 語り: "伊達政宗は、白装束で秀吉の前に出た。｜その話は、政宗自身の報告の手紙には、無い。"
+  shots: [S01, S04]
+  tone: 強調
+  pause: 0.15
+  # fact: dateif-06, dateif-15
+- 語り: "天正18年6月9日、小田原。遅れて着いた政宗は、秀吉の前に出た。"
+  shot: S05
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-15
+- 語り: "6月14日付の手紙に、政宗は書く。9日に、秀吉のもとへ出仕。｜10日の朝には、茶の湯の席に呼ばれた。"
+  shots: [S04r, S08]
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-16
+- 語り: "仙台藩が1703年にまとめた、『治家記録』の、その日の条にも、白装束の言葉は無い。"
+  shot: S09
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-16
+- 語り: "あるのは、水引で髪をひとつに束ねさせ、変わった姿に見えた、という一文だ。"
+  shot: S01r
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-18
+- 語り: "秀吉が、杖で政宗の首をつつき、もう少し遅ければ、ここが危なかった、と言った、という話もある。"
+  shot: S05r
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-18
+- 語り: "早い出どころは、加賀藩の関屋政春が、1669年から書きとめた覚書だ。"
+  shot: S04l
+  tone: しみじみ
+  pause: 0.12
+  # fact: dateif-18
+- 語り: "史料集に抜き書きされた、その場面にも、装束のことは出てこない。"
+  shot: S09r
+  tone: 重い
+  pause: 0.12
+  # fact: dateif-15, dateif-16, dateif-18
+- 語り: "政宗の手紙にも、この2つの記録にも、白装束の話は、見つからなかった。"
+  shot: S01m
+  tone: 重い
+  pause: 0.12
+- 語り: "では、小田原へ行った政宗は、何を失い、何を守ったのか。"
+  shot: S02
+  tone: 疑問
+  pause: 0.15

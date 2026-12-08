@@ -1,0 +1,150 @@
+# 物語完結型ショート 佐渡金山の無宿人 s3（2026-12-07）。本編 scripts/sado-mushuku-story.yaml（12/12 19:00 公開、video_id uz4kEWNm1WI）の第4章から。12/13 15:30 に予約。
+# 形式は yoshitsugu_saigo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（佐渡金山の無宿人_facts_20261206.yaml、sado-NN）だけ。史料にない様子（天気・声・表情）は足さない。
+# 絵：本編の AI 絵（out/story/sado_mushuku/main/ S01〜S23）の切り出しだけ。秋の草木の出る絵（S02・S03・S05・S08・S20）は、月の分かる春・夏・冬の行に当てない。
+# 切り口：水替は、坑道の底で一昼夜詰めきりで水を汲み上げる仕事（佐渡年代記）。鉄の輪の桶で請船へ汲み込み、次の箱へ汲み移す（吹塵録 余録）。1日おきの勤め。灯は素焼きの皿の油。
+# hook＝水替は、どれだけ続けて働いたのか（答えはこのショートの中：一昼夜ずつ詰めきり。最初の一団は1日おきに坑道へ＝sado-13 の「隔日ニ敷內え入れて」まで。「次の日は休み」とは言わない）
+# tease＝無宿の水替は、見返りに何を与えられていたのか（本編 第4章の、このショートの外の行：相川町誌「衣食を与えるだけ」）
+# 数え直し：年・月は言わない（季節の絵の縛りなし。坑内と小屋の絵だけ）。油の煙は、カードの言い方「息苦しくなった」に合わせた。
+title: "佐渡金山の無宿人｜水替の一昼夜"
+yt_title: "佐渡金山の水替は、一昼夜、手を放せなかった　坑道の底で水を汲み上げ続けた無宿人の仕事"
+description: |-
+  佐渡金山へ送られた無宿人の仕事は、水替（みずかえ）でした。『佐渡年代記』は、坑道の掘り下げた所に足場を段々に渡し、その上に立ったまま水を汲み上げる、少しでも手を放せば水が増すので、一昼夜ずつ詰めきりで働かせ、食事のあいだだけ交代で休ませる、と書いています。
+  勝海舟がまとめた『吹塵録』余録によると、水替は鉄の輪をはめた桶で「請船」という四角い箱に水を汲み込み、別の水替が次の箱へ汲み移して、流し捨てる所まで送りました。坑道の明かりは素焼きの皿の油の火で、人が大勢入ると油の煙がこもったといいます。
+  本編では、佐渡金山へ送られた無宿人が、どう運ばれ、どこに住み、どんな毎日を送ったのかを、佐渡奉行所の記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- "#佐渡金山"
+- "#無宿人"
+- "#江戸時代"
+- "#日本史"
+ai_images: true
+ai_disclosure: "この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。"
+art_dir: out/story/sado_mushuku
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: sado_mushuku_story_s3
+header:
+  tag: "佐渡金山の無宿人（水替人足）"
+  title: "水替は、《どれだけ》働いた？"
+now:
+- {at: "佐渡金山の水替は", text: "江戸時代　佐渡金山の坑道", point: 0}
+shots:
+  S01_1:
+    kind: "ai"
+    file: "sado_mushuku/main/S01.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "坑道の底で桶を手渡す水替"
+    bright: 1.25
+    text_y: 0.78
+  S12_2:
+    kind: "ai"
+    file: "sado_mushuku/main/S12.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "足場に並んで水を箱へ移す水替"
+    bright: 1.3
+  S01_3:
+    kind: "ai"
+    file: "sado_mushuku/main/S01.jpg"
+    focus: [0.5, 0.5]
+    move: "left"
+    must: "桶を手渡す水替（もう一度）"
+    bright: 1.25
+    text_y: 0.78
+  S12_4:
+    kind: "ai"
+    file: "sado_mushuku/main/S12.jpg"
+    focus: [0.42, 0.5]
+    move: "in"
+    must: "木の箱と桶の寄り"
+    bright: 1.3
+    text_y: 0.82
+  S12_5:
+    kind: "ai"
+    file: "sado_mushuku/main/S12.jpg"
+    focus: [0.5, 0.5]
+    move: "right"
+    must: "箱から箱へ水を移す列"
+    bright: 1.3
+  S09_6:
+    kind: "ai"
+    file: "sado_mushuku/main/S09.jpg"
+    focus: [0.65, 0.5]
+    move: "in"
+    must: "夜の小屋で火のそばに座る男たち"
+  S11_7:
+    kind: "ai"
+    file: "sado_mushuku/main/S11.jpg"
+    focus: [0.35, 0.5]
+    move: "in"
+    must: "土の棚の素焼きの皿の灯明"
+    text_y: 0.82
+  S21_8:
+    kind: "ai"
+    file: "sado_mushuku/main/S21.jpg"
+    focus: [0.42, 0.5]
+    move: "in"
+    must: "煙の満ちる坑道と床の灯明"
+    text_box: true
+  S08_9:
+    kind: "ai"
+    file: "sado_mushuku/main/S08.jpg"
+    focus: [0.5, 0.5]
+    move: "in"
+    must: "谷間の竹矢来の小屋"
+    bright: 1.4
+lines:
+  # fact: sado-33
+- 語り: "佐渡金山の水替は、坑道の底で、一昼夜、水を汲み上げ続ける仕事だった。"
+  shot: S01_1
+  tone: 強調
+  pause: 0.12
+  # fact: sado-33
+- 語り: "佐渡年代記は、こう書く。坑道の掘り下げた所に、足場を段々に渡し、その上に立ったまま、水を汲み上げる。"
+  shot: S12_2
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-33
+- 語り: "少しでも手を放せば、水が増す。だから、一昼夜ずつ、詰めきりで働かせ、食事のあいだだけ、交代で休ませる。"
+  shot: S01_3
+  tone: 重い
+  pause: 0.12
+  # fact: sado-47
+- 語り: "勝海舟がまとめた吹塵録によると、水替は、鉄の輪をはめた桶で、請船という四角い箱に、水を汲み込む。"
+  shot: S12_4
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-47
+- 語り: "それを、別の水替が、次の箱へ汲み移す。これを繰り返して、水を、流し捨てる所まで送った。"
+  shot: S12_5
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-13
+- 語り: "佐渡年代記によると、最初の一団は、1日おきに、坑道へ入れられた。"
+  shot: S09_6
+  tone: 強調
+  pause: 0.12
+  # fact: sado-48
+- 語り: "坑道を照らすのは、素焼きの皿に入れた、油の明かりだった。"
+  shot: S11_7
+  tone: しみじみ
+  pause: 0.12
+  # fact: sado-48
+- 語り: "吹塵録は、人が大勢入ると、油の煙がこもって、息苦しくなる、と書く。"
+  shot: S21_8
+  tone: 重い
+  pause: 0.12
+  # fact: sado-58
+- 語り: "では、無宿の水替は、この仕事の見返りに、何を与えられていたのか。"
+  shot: S08_9
+  tone: 疑問
+  pause: 0.12

@@ -1939,3 +1939,40 @@ def description(plan: "Plan", config: dict) -> str:
         used += len(row) + 1
     body = out + (pics + [""] if rows else []) + tail
     return "\n".join(body).strip() + "\n"
+
+
+def used_images(look: dict, sc, assets: Path) -> dict[str, dict]:
+    """look が使う絵 {名前: {path, when, lines}}（絵の点検表 approvals/<台本>.images.yaml 用。12-07、cli.py の images）。
+    名前は AI 絵が「S01.jpg」、実在の絵が「paintings/x.jpg」。lines はその絵が出る行（look の shots と同じ 0 始まり）、
+    when はそれらの行の左上の札の日付（look の chapters の now・dates）。同じ絵を別の季節の場面に使い回していないかを見るため。"""
+    from .cli import ROOT
+    plan = Plan(look, sc)
+    art, main_art = ROOT / look.get("art_dir", "out/story/oichi3/gem"), ROOT / look.get("main_art_dir", "out/story/oichi3/main")
+    found: dict[str, tuple[Path, list[int]]] = {}
+
+    def add(ref: str, lines) -> None:
+        if ref.startswith("ai:"):                            # Look.ai_image と同じ探し方
+            key = ref[3:]
+            path = next((p for p in (main_art / f"{key}.jpg", art / f"{key}.jpg") if p.exists()), main_art / f"{key}.jpg")
+            ref = f"{key}.jpg"
+        else:
+            path = assets / ref
+        found.setdefault(ref, (path, []))[1].extend(i for i in lines if i not in found[ref][1])
+
+    for c in plan.cuts:                                      # Look.base と同じ分け方
+        if c.kind in ("frame", "part"):
+            add(c.ref, c.lines)
+        if c.kind in ("frame", "chapter"):
+            add(f"ai:{c.backdrop or c.ref}", c.lines)
+        elif c.kind != "part":
+            add(f"ai:{c.ref}", c.lines)
+    for part in look.get("parts") or []:                     # 名札の肖像・史料の頁
+        rows = range(int(part.get("from", 0)), int(part.get("to", part.get("from", 0))) + 1)
+        for ref in [part.get("image")] + [it[2] for it in part.get("items") or [] if isinstance(it, list) and len(it) > 2]:
+            if isinstance(ref, str) and (ref.startswith("ai:") or ref.lower().endswith((".jpg", ".jpeg", ".png"))):
+                add(ref, rows)
+    out = {}
+    for name, (path, lines) in found.items():
+        dates = dict.fromkeys(d for d, bar, _ in (plan.corner(i).partition("｜") for i in sorted(lines)) if bar and d)
+        out[name] = {"path": path, "when": "／".join(dates), "lines": ",".join(str(i) for i in sorted(lines))}
+    return out

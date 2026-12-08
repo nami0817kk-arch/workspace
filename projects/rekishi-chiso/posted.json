@@ -4548,12 +4548,6 @@
   "publish_at": "2026-12-09 17:30"
  },
  {
-  "key": "toshiie-if-story:main",
-  "video_id": "Ia15LlfdDo0",
-  "title": "もしも前田利家があと10年生きていたら、豊臣家はどうなった？",
-  "publish_at": "2026-12-09 12:00"
- },
- {
   "key": "muneshige-sonogo-story:main",
   "video_id": "LunMKB47Lqo",
   "title": "立花宗茂のその後。関ヶ原で領地を失った『西国無双』は、20年でどこまで戻ったのか",
@@ -4734,12 +4728,6 @@
   "publish_at": "2026-12-12 13:30"
  },
  {
-  "key": "terumoto-if-story:short:s4",
-  "video_id": "bdA7orEkwcE",
-  "title": "関ヶ原で南宮山の毛利の兵は、なぜ動かなかったのか　前の日の約束か、総大将・毛利輝元がいなかったからか",
-  "publish_at": "2026-12-12 16:30"
- },
- {
   "key": "terumoto-if-story:short:s5",
   "video_id": "K1nTZ5aXSNc",
   "title": "もしも毛利輝元が秀頼を連れて大坂城から出陣していたら　家康が関ヶ原の決戦を急いだ理由とみる研究者も",
@@ -4770,9 +4758,93 @@
   "publish_at": "2026-12-12 19:00"
  },
  {
+  "key": "sado-mushuku-story:short:s1",
+  "video_id": "h6CVj47-a78",
+  "title": "佐渡金山へ無宿を送る話を、佐渡奉行所は最初ことわっていた　返事は「しかるべからず」",
+  "publish_at": "2026-12-13 09:30"
+ },
+ {
+  "key": "sado-mushuku-story:short:s2",
+  "video_id": "QxPxnFeeNWU",
+  "title": "佐渡金山へ送られた無宿は「目籠」で運ばれた　ある年は25人に担ぎ手104人、最初の60人のうち2人は道中で死んだ",
+  "publish_at": "2026-12-13 12:30"
+ },
+ {
+  "key": "sado-mushuku-story:short:s3",
+  "video_id": "mTtU_E1G-t8",
+  "title": "佐渡金山の水替は、一昼夜、手を放せなかった　坑道の底で水を汲み上げ続けた無宿人の仕事",
+  "publish_at": "2026-12-13 15:30"
+ },
+ {
+  "key": "sado-mushuku-story:short:s4",
+  "video_id": "WgOUfC_JedI",
+  "title": "佐渡金山の小屋から漁船で逃げた無宿は、どうなったのか　船で逃げれば死罪、立て札は小屋の前の通りに",
+  "publish_at": "2026-12-13 17:30"
+ },
+ {
+  "key": "sado-mushuku-story:short:s5",
+  "video_id": "dAu4p47zxYg",
+  "title": "佐渡金山の無宿人には、島から出る道があった　着いた日の掟「精を出せば島から出す」と、5年で許された長次郎",
+  "publish_at": "2026-12-13 19:30"
+ },
+ {
+  "key": "dateif-story:short:s1",
+  "video_id": "R61KSvzqums",
+  "title": "伊達政宗の膳で毒見が血を吐いたとされる日、伊達家の日記は腹の虫と書いた　母が去ったのは4年あととの指摘も",
+  "publish_at": "2026-12-13 09:00"
+ },
+ {
+  "key": "dateif-story:short:s3",
+  "video_id": "z2Puu1py5_U",
+  "title": "伊達政宗の白装束は、本人の報告の手紙にも『治家記録』の対面の日の条にも見つからない　あるのは水引で束ねた髪と茶の湯",
+  "publish_at": "2026-12-13 13:30"
+ },
+ {
+  "key": "dateif-story:short:s4",
+  "video_id": "O9PXAuxTjCE",
+  "title": "伊達政宗の金の磔柱と鶺鴒の花押　1827年と1695年の本に出てくる　同じころの記録に残るのは千人あまりの上洛",
+  "publish_at": "2026-12-13 16:30"
+ },
+ {
+  "key": "dateif-story:short:s5",
+  "video_id": "IMyGi8ufr6M",
+  "title": "もしも伊達政宗が小田原に行かなかったら　来なかった奥州の大名の多くは領地を失い、行った政宗も会津を失った",
+  "publish_at": "2026-12-13 18:30"
+ },
+ {
+  "key": "dateif-story:short:s2",
+  "video_id": "n_lkrHQ0FeA",
+  "title": "伊達政宗は小田原まで2日の甲府で足を止めた　本人の書状では小田原に着いたのは8日後　待っていたのは浅野長政の返事",
+  "publish_at": "2026-12-13 11:00"
+ },
+ {
+  "key": "toshiie-if-story:main",
+  "video_id": "w2iJKJFWOto",
+  "title": "もしも前田利家があと10年生きていたら、豊臣家はどうなった？",
+  "publish_at": "2026-12-09 12:00"
+ },
+ {
+  "key": "terumoto-if-story:short:s4",
+  "video_id": "UIaflnM0KrQ",
+  "title": "関ヶ原で南宮山の毛利の兵は、なぜ動かなかったのか　前の日の約束か、総大将・毛利輝元がいなかったからか",
+  "publish_at": "2026-12-12 16:30"
+ },
+ {
+  "key": "ieyasu-if-story:main",
+  "video_id": "AYTTbY0C8IY",
+  "title": "もしも徳川家康が秀吉に従わなかったら、徳川家はどうなった？",
+  "publish_at": "2026-12-13 12:00"
+ },
+ {
   "key": "dateif-story:main",
-  "video_id": "wxgEaoqOaz0",
+  "video_id": "kYx4WU0tHUg",
   "title": "もしも伊達政宗が小田原に行かなかったら、伊達家はどうなった？",
   "publish_at": "2026-12-12 12:00"
+ },
+ {
+  "key": "kudoyama-story:main",
+  "video_id": "KR_DxMtK_yU",
+  "title": "九度山に流された真田昌幸・幸村は、どんな毎日だった？「壺に焼酎を詰めて」と頼んだ手紙が残っていた",
+  "publish_at": "2026-12-13 19:00"
  }
 ]
