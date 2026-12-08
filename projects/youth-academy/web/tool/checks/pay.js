@@ -70,7 +70,9 @@ module.exports = (YA, ok) => {
     const evs = [{ id: 'early', pid: orig.id, week: w.week, year: w.year }, { id: 'quit', pid: orig.id, week: w.week, year: w.year }, { id: 'early', pid: plain.id, week: w.week, year: w.year }];
     const left = YA.autoNonStar(w, evs);
     ok(left.filter((e) => e.pid === orig.id).length === 2 && w.players[orig.id], '課金: オリジナル選手のプロの話・退団は、コーチに任せず選ばせる');
-    ok(!left.some((e) => e.pid === plain.id), '課金: ほかの課題中でない子は、これまでどおりコーチに任せる');
+    // 簡素化（2026-12-09）：お知らせの一覧をなくしたので、退団とトップ昇格の打診は全員ぶん自分で選ぶ。任せるのは進路の相談（career）だけ
+    ok(left.some((e) => e.pid === plain.id), '課金: 課題中でない子のトップ昇格の打診も、自分で選ぶ');
+    ok(!YA.autoNonStar(w, [{ id: 'career', pid: plain.id, week: w.week, year: w.year }]).length, '課金: 課題中でない子の進路の相談は、コーチに任せる');
   }
 
   // 2026-11-20：点検用の試しの世界の試合では、広告を出す番にしない

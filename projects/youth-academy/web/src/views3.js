@@ -105,7 +105,7 @@
     });
   }
 
-  // ---------- 設定：自動停止・効果音・セーブ枠・書き出し・復元 ----------
+  // ---------- 設定：効果音・セーブ枠・書き出し・復元（試合の自動停止は 2026-12-09 になくした） ----------
   // 最初の説明（決定128）。飛ばせる・設定から読み返せる
   YA.showIntro = function () {
     const app = U().app;
@@ -135,7 +135,6 @@
     if (app.st === 'name') { YA.nameBlock(body); if (!app.w || !app.w.league) body.append(h('div', { class: 'note' }, '遊んでいる枠があると、クラブ名を変えられます')); return; }
     if (app.st === 'save') return saveShop(body);
     body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '最初の説明・コーチの一言'), h('button', { class: 'btn sm', onclick: () => { if (app.w) { app.w.coachSeen = {}; app.w.introSeen = false; YA.saveWorld(); rerender(); } } }, '読み返す')));
-    body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '試合の自動停止（前半終了・得点・失点・残り15分）'), h('button', { class: 'btn sm' + (app.autoStop ? ' on' : ''), onclick: () => { app.autoStop = !app.autoStop; store.set('autoStop', app.autoStop); rerender(); } }, app.autoStop ? 'ON' : 'OFF')));
     body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '効果音'), h('button', { class: 'btn sm' + (YA.sfx.on ? ' on' : ''), onclick: () => { YA.sfx.on = !YA.sfx.on; store.set('sfx', YA.sfx.on); YA.sfx.play('tap'); rerender(); } }, YA.sfx.on ? 'ON' : 'OFF')));
     body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, 'BGM（ホームと試合で曲が変わります）'), h('button', { class: 'btn sm' + (YA.bgm.on ? ' on' : ''), onclick: () => { YA.bgm.setOn(!YA.bgm.on); store.set('bgm', YA.bgm.on); rerender(); } }, YA.bgm.on ? 'ON' : 'OFF')));
     for (const [k, n] of YA.ASK_SKIPS || []) {

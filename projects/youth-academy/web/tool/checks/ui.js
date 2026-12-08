@@ -44,17 +44,21 @@ module.exports = (YA, ok) => {
     ok(v.includes("'この週で行く ▶'") && !v.includes('練習を確定して週を進める') && !v.includes('今月の練習のまま週を進める'), 'ui: 週を進めるボタンは「この週で行く ▶」にそろう');
     const intro = JSON.stringify(YA.INTRO || []) + JSON.stringify(YA.COACH_TIPS || {});
     ok(intro.includes('この週で行く') && !/練習を確定して週を進める|週を進める」/.test(intro), 'ui: 最初の説明とコーチの一言も「この週で行く」');
-    // ホームと練習で同じ大きさ（同じ定数を使う）
-    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length >= 2 && /WEEK_GO_STYLE = 'min-height:42px;font-size:14px'/.test(v), 'ui: 「この週で行く」はホームと練習で同じ大きさ（42px・14px）');
-    // 「先週と同じ」は先週が無ければ押せず、理由がある
-    ok(/disabled: !w\.lastPlan, why: 'まだ先週の練習がありません/.test(v) && (v.match(/sameAsLast\(w\)/g) || []).length >= 2, 'ui: 「先週と同じ」は先週が無いと押せず理由が付く（1枚の画面と細かい画面の両方）');
+    // 練習の画面はなくした（簡素化 2026-12-09）。ホームの1か所だけで、大きさは同じ定数
+    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length === 1 && /WEEK_GO_STYLE = 'min-height:42px;font-size:14px'/.test(v), 'ui: 「この週で行く」はホームの1か所だけ（42px・14px）');
+    // 練習は常におまかせ。「先週と同じ」「練習を組む」のボタンは無い（簡素化 2026-12-09）
+    ok(!/sameAsLast|先週と同じ|'練習を組む/.test(v) && v.includes('YA.autoPlan(w)'), 'ui: 練習を組むボタン・「先週と同じ」は無く、週を進めるとおまかせで組む');
   }
   // 系譜の小タブの名前が、クラブの小タブ（トップ）や左の帯（クラブ）と重ならない
   {
-    const names = (YA.lineageExtraTabs || []).map((x) => x[1]);
-    // 2026-11-28 機能の整理：移籍先クラブの小タブはなくした
-    ok(names.includes('監督の注文') && !names.includes('移籍先クラブ') && !names.includes('トップ') && !names.includes('クラブ'), 'ui: 系譜の小タブは「監督の注文」（移籍先クラブはなくした） ' + names.join('・'));
-    ok(new Set(names).size === names.length, 'ui: 系譜の小タブの名前が重ならない');
+    // 2026-12-09 簡素化：記録の小タブは 卒業生・クラブの歩み・監督 の3つだけ。足しの小タブ（便り・ライバル・移籍・監督の注文）は画面に出さない
+    const lv = src('lineage.js');
+    const vl = lv.slice(lv.indexOf('function viewLineage'));
+    ok(vl.includes("const TABS = [['alumni', '卒業生'], ['story', 'クラブの歩み'], ['career', '監督']];") && !vl.includes('lineageExtraTabs') && !(YA.lineageExtraTabs || []).some((x) => x[0] === 'rival' || x[0] === 'move'), 'ui: 記録の小タブは3つ（卒業生・クラブの歩み・監督）で、足しの小タブを出さない');
+    // クラブの小タブも3つ。監督の注文は概要のトップチームの欄に1〜2行
+    const cv = src('views2.js');
+    ok(cv.includes("const SUBS = [['over', '概要'], ['intake', '入団'], ['comp', '大会']];") && typeof YA.topCoachLines === 'function', 'ui: クラブの小タブは3つ（概要・入団・大会）');
+    { const names = ['卒業生', 'クラブの歩み', '監督', '概要', '入団', '大会']; ok(new Set(names).size === names.length && names.every((n) => vl.includes("'" + n + "'") || cv.includes("'" + n + "'")), 'ui: 記録とクラブの小タブの名前が重ならない'); }
   }
   // 大事な数字の字は11px以上：位置の札（.pos）・ポジション別の人数・能力の1年の伸び・伸びしろの水準名
   {

@@ -294,7 +294,14 @@
     const mv = (w.moves || []).slice().reverse();
     for (const m of mv) body.append(h('div', { class: 'note', style: 'margin-top:3px' }, `${m.y}年目：${m.from} → ${m.to}`));
   }
-  YA.lineageExtraTabs.push(['rival', 'ライバル', rivalTab], ['top', '監督の注文', topTab], ['move', '移籍', moveTab]);
+  // 2026-12-09 簡素化：ライバル監督・移籍の画面はなくした（記録の小タブは 卒業生・クラブの歩み・監督 の3つ。他クラブからの誘いは出来事と契約満了の相談で届く）。
+  // 監督の注文は、クラブ → 概要のトップチームの欄に1〜2行（YA.topCoachLines）
+  void rivalTab; void moveTab;
+  YA.topCoachLines = function (w) {
+    const tc = YA.topCoachOf(w);
+    const q = (w.topReq || []).slice(-1)[0];
+    return [`監督 ${tc.name}（${tasteOf(tc.taste).name}）`, q ? `注文：${YA.posJa(q.pos)}が欲しい（${q.y}年目・${q.res === 'ok' ? '応えた' : q.res === 'ng' ? '応えられず' : '返事待ち'}）` : '注文はまだ来ていません（合う子をトップに送り出すと信頼度が上がります）'];
+  };
   // 監督の注文は 2026-11-25 にクラブ → トップの画面へ移した（記録の小タブからは外した）
   YA.topCoachEl = topTab;
 })();

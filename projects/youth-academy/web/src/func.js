@@ -213,11 +213,31 @@
     };
     M.prototype._condWrapped = true;
   }
+  // ---------- キャプテンは自動（簡素化 2026-12-09：選ぶ画面をなくした）----------
+  // A の試合のチームを作るたびに、先発から決める。課題「主将を任せる」の最中の子が先発にいればその子。
+  // それ以外は、まとめる力（チームワーク・判断・冷静さ）と学年と性格から。重圧に弱い子は選びにくい。
+  // 乱数は使わず、替わっても前の子の自信は下げない（YA.setCaptain は通さない）。副キャプテンは2番目
+  YA.capScore = function (p) {
+    const a = p.ab || {};
+    const ps = p.pers || {};
+    return (a['チームワーク'] || 8) + (a['判断'] || 8) + (a['冷静さ'] || 8) + (p.grade || 1) * 3
+      + (ps['人との関わり'] === 'リーダー気質' ? 6 : ps['人との関わり'] === '世話好き' ? 3 : ps['人との関わり'] === '一匹狼' ? -5 : 0)
+      - (ps['大舞台'] === 'プレッシャーに弱い' || ps['気持ちの強さ'] === '繊細' ? 6 : 0) - (ps['感情の波'] === '短気' ? 3 : 0);
+  };
+  YA.autoCaptain = function (w) {
+    const ps = (w.lineupA || []).map((s) => w.players[s.pid]).filter(Boolean);
+    if (!ps.length) return null;
+    const ord = ps.map((p, i) => ({ p, i, v: (p.kd && p.kd.t === 'captain' ? 1000 : 0) + YA.capScore(p) })).sort((x, y) => y.v - x.v || x.i - y.i);
+    w.captain = ord[0].p.id;
+    w.vice = ord[1] ? ord[1].p.id : null;
+    return w.captain;
+  };
   const tf0 = YA.teamFromWorld;
   // 試合のチームを作るとき、役割は自動で当てる（2026-11-28 選手の指示の小タブをなくした。YA.autoSlotRole：得意な役割か位置の既定）。
   // 名簿の側（w.lineupA/B）にも同じ役割を書き戻して、布陣ボードの札と試合を合わせる。
   // 画面で開いた世界（ui.js の YA.tidyTactics が w.autoRole を付ける）だけ。点検が役割を直に与えて効きを見る世界はそのまま渡す
   if (tf0) YA.teamFromWorld = function (w, which) {
+    if (which === 'A') YA.autoCaptain(w);
     const t = tf0.apply(this, arguments);
     if (t && w.autoRole && YA.autoSlotRole) {
       const src = which === 'A' ? w.lineupA : w.lineupB;
@@ -483,7 +503,7 @@
         h('div', { class: 'plist' },
           h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:11px' }, td(`${a.year}年目`, 44, 1), h('span', { class: 'grow' }, `ユース → ${first}${/大学/.test(firstLg || '') ? '（大学）' : ''}`), td(firstPro ? 'プロ契約' : '―', 90)),
           moves.map((m) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:11px' }, td(`${m.y}年目`, 44, 1), h('span', { class: 'grow', style: 'min-width:0' }, `${m.from} → ${m.to}（${m.toLg}）${m.join ? '・加入' : m.abroad ? '・海外' : ''}`), h('b', { style: 'width:90px;flex:none;text-align:right' }, m.join ? 'プロ契約・0円' : YA.yen(m.fee))))),
-        moves.length ? h('div', { class: 'note' }, `連帯貢献金の合計 ${YA.yen(moves.reduce((t, m) => t + (m.share || 0), 0))}（国をまたぐ移籍だけ。半分が育成基金へ）`) : h('div', { class: 'note' }, (a.transfers || 0) > 0 ? '前の移籍は記録の形が古く、移籍金が残っていません。' : 'まだ移籍していません。')),
+        moves.length ? h('div', { class: 'note' }, `連帯貢献金の合計 ${YA.yen(moves.reduce((t, m) => t + (m.share || 0), 0))}（国をまたぐ移籍だけ）`) : h('div', { class: 'note' }, (a.transfers || 0) > 0 ? '前の移籍は記録の形が古く、移籍金が残っていません。' : 'まだ移籍していません。')),
       (a.titles || []).length || (a.awards || []).length ? sec('タイトルと賞',
         (a.titles || []).length ? h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, count(a.titles).map((x) => h('span', { class: 'chip trait' }, x))) : null,
         (a.awards || []).length ? h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, count(a.awards).map((x) => h('span', { class: 'chip pers' }, x))) : null) : null,
@@ -499,10 +519,8 @@
         box.replaceChildren(
           h('div', { class: 'row' }, h('div', { class: 'h grow' }, `${a.name}（${a.year}年目卒${a.age ? '・' + a.age + '歳' : ''}）`), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
           h('div', { class: 'note' }, `${a.club || ''}${a.league ? '（' + a.league + (YA.clubStr && YA.clubStr(a.club, w) != null ? '・クラブの強さ ' + YA.clubStr(a.club, w) : '') + '）' : ''}・本人 ${YA.rate(a.ovr)}・通算${YA.statLine(a, a.pos === 'GK')}${a.bdBest ? '・バロンドール最高' + a.bdBest + '位' : ''}${a.bond == null ? '' : `・絆 ${a.bond}/6`}`),
+          // 2026-12-09 簡素化：追う・連絡する・観に行く操作はなくした（読むだけの窓）
           h('div', { class: 'row', style: 'gap:5px;flex-wrap:wrap;margin:4px 0' },
-            h('button', { class: 'btn sm' + (a.fav ? ' on' : ''), onclick: () => { a.fav = !a.fav; save(); draw(); } }, a.fav ? '◎ 追っている（外す）' : '○ この子を追う'),
-            h('button', { class: 'btn sm', onclick: () => { const r = YA.alumniContact(w, a); msg.textContent = r.msg; save(); draw(); } }, '連絡する（年1回）'),
-            h('button', { class: 'btn sm', onclick: () => { const r = YA.alumniWatch(w, a); msg.textContent = r.msg; save(); draw(); } }, '試合を観に行く（年1回）'),
             h('button', { class: 'btn sm pri', onclick: () => YA.careerPage(w, a) }, '経歴をまとめて見る')),
           msg,
           YA.alumniStoryEl(w, a),
@@ -538,13 +556,12 @@
     ['覚醒の図鑑', '目覚めた形の一覧。接し方（寄り添う・厳しく・背中を押す・任せる）で出やすい形が変わる'],
     ['信頼（5段階）', '課題を出した子との信頼。高いほど本音を話して手がかりが早く見え、卒業後の絆も深くなる。課題が終わっても残る'],
     ['絆', '卒業生との結びつき（0〜6）。高いと便りが温かく、コーチとして戻ったり、中学生を紹介したりする'],
-    ['事情', 'その子の背景。面談や出来事で少しずつ分かり、出来事の中身が変わる'],
+    ['事情', 'その子の背景。信頼が深まると少しずつ分かる'],
     ['続き物', '2話にわたる出来事。どう向き合ったかで結末が変わる。条件がそろうと思わぬ結末も'],
     ['浸透', '同じ戦い方を続けるほど、チームが型どおりに動く（12週で最大）'],
     ['役割と任務', '選手ごとの動き方。役割は何をするか、任務は攻撃・守備のどちらに重心を置くか。その子の得意な役割か、位置の決まった役割が自動で当たる'],
     ['適性', 'ポジションごとの向き不向き（1〜20）。◎17以上・○14以上・△10以上'],
-    ['連帯貢献金', '卒業生が移籍したとき、育てたクラブに入るお金。半分が育成基金に貯まる'],
-    ['育成基金', 'クラブの予算とは別のお金。施設・遠征・スカウトに使い道を自分で決める'],
+    ['連帯貢献金', '卒業生が国をまたいで移籍したとき、育てたクラブに入るお金。クラブが施設や遠征に回す'],
     ['信頼度（クラブ）', 'クラブからの信頼。高いとスタッフや予算の配分を自分で決められる'],
     ['殿堂', '大きな活躍をした卒業生。条件で候補（銀）、引退のときに生涯の成績で正式に入る（金）'],
     ['系譜', '育てた子のつながり。卒業生の子や、教え子の教え子も系譜に入る'],
@@ -571,16 +588,6 @@
       const acts = YA.scoutActsLeft(w);
       if (monthEnds && wn.explore && acts > 0) out.push({ id: 'scoutact', tab: 'club', go: toClub('scout'), t: `スカウトに出る（今月あと${acts}回）`, left: 0, hard: false, tag: '今月まで' });
     }
-    // 年度はじめ（4週まで）：課題中の子の育成計画（指導の方針は 2026-11-28 に画面ごとなくした）
-    if (wk <= 4) {
-      const np = all(w).filter((p) => p.star && !(p.yplan && p.yplan.y === w.year));
-      if (np.length) out.push({ id: 'yplan', tab: 'players', go: toPlayer(np[0].id, 'grow'), t: `課題中の子の育成計画を立てる（まだ${np.length}人）`, left: 4 - wk, hard: false });
-    }
-    // 面談は1人と月1回：月の最後の週に、まだ話していない課題中の子
-    if (monthEnds && YA.canTalk) {
-      const nt = all(w).filter((p) => p.star && YA.canTalk(w, p));
-      if (nt.length) out.push({ id: 'talk', tab: 'players', go: toPlayer(nt[0].id, 'talk'), t: `課題中の子と今月の面談（まだ${nt.length}人）`, left: 0, hard: false, tag: '今月まで' });
-    }
     return out.sort((a, b) => a.left - b.left || (b.hard ? 1 : 0) - (a.hard ? 1 : 0));
   };
   // 今週やれること（2026-11-25「やり残しが何も出ない」→ 期限ものの下に足す。ユーザー決定）。
@@ -603,28 +610,10 @@
       const c = ps.filter((p) => !YA.kadaiWhy(w, p)).sort((a, b) => YA.coachStars(w, b) - YA.coachStars(w, a) || a.grade - b.grade)[0];
       if (c) out.push({ id: 'kadai', tab: 'players', go: (app) => { app.tab = 'players'; app.pSel = c.id; app.pTab = 'rep'; app.pOpen = true; }, t: `課題を出す（枠があと${YA.kadaiLeft(w)}つ）`, soft: true, tag: '今週' });
     }
-    // 今月まだ面談していない課題中の子（月末の週は期限ものの「今月の面談」が出る）
-    if (!due.has('talk') && YA.canTalk) {
-      const nt = ps.filter((p) => p.star && YA.canTalk(w, p));
-      if (nt.length) out.push({ id: 'talkw', tab: 'players', go: toPlayer(nt[0].id, 'grow'), t: `課題中の子と面談する（今月まだ${nt.length}人）`, soft: true, tag: '今月' });
-    }
-    // 課題中の子と過ごす働きかけの残り
-    if (YA.starActLeft) {
-      const st = ps.filter((p) => p.star && p.inj <= 0);
-      const left = YA.starActLeft(w);
-      const can = YA.starActWhy && YA.STAR_ACTS ? st.find((p) => YA.STAR_ACTS.some((a) => !YA.starActWhy(w, p, a.k))) : st[0];
-      if (st.length && left > 0 && can) out.push({ id: 'staract', tab: 'players', go: toPlayer(can.id, 'grow'), t: `課題中の子と過ごす（今週あと${left}回）`, soft: true, tag: '今週' });
-    }
     // 今週の試合の先発に、けが・疲れの大きい子（練習のあと、試合の前）
     if (w.phase === 'match' && YA.matchOf && YA.matchOf(w)) {
       const bad = (w.lineupA || []).map((s) => w.players[s.pid]).filter((p) => p && (p.inj > 0 || p.fat >= 70));
       if (bad.length) out.push({ id: 'xi', tab: 'match', go: (app) => { app.tab = 'match'; }, t: `先発に${bad[0].inj > 0 ? 'けが' : '疲れの大きい'}子（${bad.map((p) => p.name.split(' ')[0]).slice(0, 3).join('・')}${bad.length > 3 ? 'ほか' : ''}）`, soft: true, tag: '試合前' });
-    }
-    // 練習の強さが疲れに合っていない（疲れ70以上が2人以上で休ませていないのに、きつい日がある）
-    if (w.phase === 'plan' && w.plan && w.plan.days) {
-      const hard = w.plan.days.filter((d) => d.int === 'hard' && YA.MENUS[d.menu] && YA.MENUS[d.menu].fat > 0).length;
-      const tired = ps.filter((p) => p.inj <= 0 && p.fat >= 70 && p.rest !== 'rest');
-      if (hard && tired.length >= 2) out.push({ id: 'plan', tab: 'train', go: (app) => { app.tab = 'train'; app.trt = 'plan'; }, t: `練習を見直す（疲れ70以上が${tired.length}人・きつい日が${hard}日）`, soft: true, tag: '今週' });
     }
     return out;
   };

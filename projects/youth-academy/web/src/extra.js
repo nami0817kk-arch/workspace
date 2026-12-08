@@ -68,21 +68,34 @@
     }
   };
   // スカウト：暦に合わせて、既定の数だけ自動で決める（4〜11月は月3回出て、11月に有望な子へ声をかける／11月に内部昇格／1月にセレクション）
+  // 候補を良い順に（おまかせと、期限までに選ばなかったときの担当の決め方）
+  YA.intakeBest = (w, kind) => w.scouting.cands.filter((x) => x.kind === kind && x.status === 'open').sort((a, b) => (YA.ovr(b.p) + (b.p.pot - YA.abSum(b.p)) / 60) - (YA.ovr(a.p) + (a.p.pot - YA.abSum(a.p)) / 60));
+  // 担当のスカウトが回る（2026-12-09 簡素化：出かける操作をなくした。画面で遊ぶときも毎週ここを通る＝scout2.js の YA.intakeAuto）。
+  // 同じ週に2度は出ない（おまかせ進行は autoScout と週の進行の両方から呼ぶ）
+  YA.scoutAutoOut = function (w) {
+    const S = w.scouting;
+    if (!S) return;
+    const key = w.year * 100 + w.week;
+    if (S.autoWk === key) return;
+    S.autoWk = key;
+    const wn = YA.scoutWindow(w);
+    const bud = YA.budget(w).scoutBase; // 予備は合宿にも回すので、担当のスカウトは配分の分まで
+    if (!wn.scout && wn.explore && YA.scoutActsLeft(w) === YA.SCOUT_PER_MONTH) YA.scoutOut(w, 'local'); // 冬は月1回、残りの予算で下見
+    if (wn.scout) {
+      for (let i = 0; i < 3 && YA.scoutActsLeft(w) > 0 && w.club.spent.scout < bud * 0.7; i++) {
+        const open = YA.intakeBest(w, 'scout');
+        if (open.length >= 12) YA.passCand(w, open[open.length - 1].id); // 候補がいっぱいなら、いちばん下を見送って枠を空ける
+        if (!YA.scoutOut(w, YA.DEST_ORDER[(w.week + i) % 3]).ok) break;
+      }
+    }
+  };
   YA.autoScout = function (w) {
     const S = w.scouting;
     if (!S) return;
     const wn = YA.scoutWindow(w);
-    const best = (kind) => S.cands.filter((x) => x.kind === kind && x.status === 'open').sort((a, b) => (YA.ovr(b.p) + (b.p.pot - YA.abSum(b.p)) / 60) - (YA.ovr(a.p) + (a.p.pot - YA.abSum(a.p)) / 60));
-    const bud = YA.budget(w).scoutBase; // 予備は合宿にも回すので、おまかせのスカウトは配分の分まで
-    if (!wn.scout && wn.explore && YA.scoutActsLeft(w) === YA.SCOUT_PER_MONTH) YA.scoutOut(w, 'local'); // 冬は月1回、残りの予算で下見
-    if (wn.scout) {
-      for (let i = 0; i < 3 && YA.scoutActsLeft(w) > 0 && w.club.spent.scout < bud * 0.7; i++) {
-        const open = best('scout');
-        if (open.length >= 12) YA.passCand(w, open[open.length - 1].id); // 候補がいっぱいなら、いちばん下を見送って枠を空ける
-        if (!YA.scoutOut(w, YA.DEST_ORDER[(w.week + i) % 3]).ok) break;
-      }
-      if (w.week === 27) for (const c of best('scout').slice(0, 3)) YA.signCand(w, c.id);
-    }
+    const best = (kind) => YA.intakeBest(w, kind);
+    YA.scoutAutoOut(w);
+    if (wn.scout && w.week === 27) for (const c of best('scout').slice(0, 3)) YA.signCand(w, c.id);
     if (wn.int) for (const c of best('int').slice(0, 5)) YA.signCand(w, c.id);
     if (wn.sel) {
       if (S.selOpen && !S.testsDone) YA.runSelection(w, ['紅白戦', '面接']);
@@ -156,15 +169,13 @@
   // その週に自分で押せる・選べることの数（1週の手応えの物差し）
   YA.weekActs = function (w) {
     if (!w || w.retired || !w.players) return 0;
-    let n = 1; // 練習の組み方を確かめる
+    let n = 0; // 2026-12-09 簡素化：練習は自動（チームの重点は変えるまで続くので数えない）
     if (YA.matchOf && YA.matchOf(w)) n += 1; // 試合前の先発と戦い方
     const due = YA.todoList ? YA.todoList(w) : [];
     const soft = YA.todoSoft ? YA.todoSoft(w) : [];
     n += due.length;
     for (const x of soft) {
-      if (x.id === 'staract') n += Math.max(1, YA.starActLeft ? YA.starActLeft(w) : 1);
-      else if (x.id === 'talkw') n += Math.min(2, (x.t.match(/まだ(\d+)人/) || [0, 1])[1] * 1);
-      else n += 1;
+      n += 1;
     }
     // 月末の週に期限ものとして出るスカウトは due に入っている。スカウトの窓が開いていて残りがあれば、やり残しに出ていなくても1つ
     if (!due.concat(soft).some((x) => x.id === 'scoutact' || x.id === 'scoutw') && YA.scoutWindow && YA.scoutWindow(w).explore && YA.scoutActsLeft && YA.scoutActsLeft(w) > 0) n += 1;
@@ -316,11 +327,11 @@
     if (w.yearIntro) return '最初に、クラブの目標とチームの約束事を決めます。難しい目標は評価が高く出ますが、信頼度が低いと変えられません。';
     const ph = w.phase;
     if (ph === 'plan') return w.week === 1
-      ? '① 今週の練習を確かめます。「練習」タブで月〜金のメニューとチームの重点を決めます（「おまかせ」でも大丈夫）。決まったら「この週で行く」。「選手」タブで手がかりを見て、課題を出す子も選びましょう。'
-      : '練習を組んで、週を進めましょう。「選手」タブで面談（月1回まで）もできます。';
+      ? '① チームの重点を1つ選んで「この週で行く」。練習の中身はコーチが組みます。「選手」タブで手がかり（コーチの報告）を見て、課題を出す子も選びましょう。'
+      : '「この週で行く」で週を進めましょう。「選手」タブのコーチの報告から、課題を出せます（同時に5人まで）。';
     if (ph === 'event') return '② 出来事が起きました。選手に言葉をかけて、どう対応するかを選びます。同じ言葉でも、性格で反応が変わります。';
-    if (ph === 'match') return '③ 試合です。「試合へ」で布陣と戦い方を決めてキックオフ。試合中は「止める」で交代・指示・声かけができます。見ずに結果だけ見ることもできます。';
-    return '④ 結果を見たら「次の週へ」。伸びた能力はホームの「今週の伸び」で分かります。1か月たつと、この案内は自動で消えます。';
+    if (ph === 'match') return '③ 試合です。「試合へ」で布陣と戦い方を決めてキックオフ。試合中は「止める」で交代と戦い方の切り替えができます。見ずに結果だけ見ることもできます。';
+    return '④ 結果を見たら「次の週へ」。伸びた能力は「選手」の一覧の「今週」で分かります。1か月たつと、この案内は自動で消えます。';
   };
 
   // ---------- セーブ枠（決定78）：無料2枠。書き出し・復元・控え ----------
