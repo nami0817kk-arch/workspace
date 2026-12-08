@@ -213,11 +213,31 @@
     };
     M.prototype._condWrapped = true;
   }
+  // ---------- キャプテンは自動（簡素化 2026-12-09：選ぶ画面をなくした）----------
+  // A の試合のチームを作るたびに、先発から決める。課題「主将を任せる」の最中の子が先発にいればその子。
+  // それ以外は、まとめる力（チームワーク・判断・冷静さ）と学年と性格から。重圧に弱い子は選びにくい。
+  // 乱数は使わず、替わっても前の子の自信は下げない（YA.setCaptain は通さない）。副キャプテンは2番目
+  YA.capScore = function (p) {
+    const a = p.ab || {};
+    const ps = p.pers || {};
+    return (a['チームワーク'] || 8) + (a['判断'] || 8) + (a['冷静さ'] || 8) + (p.grade || 1) * 3
+      + (ps['人との関わり'] === 'リーダー気質' ? 6 : ps['人との関わり'] === '世話好き' ? 3 : ps['人との関わり'] === '一匹狼' ? -5 : 0)
+      - (ps['大舞台'] === 'プレッシャーに弱い' || ps['気持ちの強さ'] === '繊細' ? 6 : 0) - (ps['感情の波'] === '短気' ? 3 : 0);
+  };
+  YA.autoCaptain = function (w) {
+    const ps = (w.lineupA || []).map((s) => w.players[s.pid]).filter(Boolean);
+    if (!ps.length) return null;
+    const ord = ps.map((p, i) => ({ p, i, v: (p.kd && p.kd.t === 'captain' ? 1000 : 0) + YA.capScore(p) })).sort((x, y) => y.v - x.v || x.i - y.i);
+    w.captain = ord[0].p.id;
+    w.vice = ord[1] ? ord[1].p.id : null;
+    return w.captain;
+  };
   const tf0 = YA.teamFromWorld;
   // 試合のチームを作るとき、役割は自動で当てる（2026-11-28 選手の指示の小タブをなくした。YA.autoSlotRole：得意な役割か位置の既定）。
   // 名簿の側（w.lineupA/B）にも同じ役割を書き戻して、布陣ボードの札と試合を合わせる。
   // 画面で開いた世界（ui.js の YA.tidyTactics が w.autoRole を付ける）だけ。点検が役割を直に与えて効きを見る世界はそのまま渡す
   if (tf0) YA.teamFromWorld = function (w, which) {
+    if (which === 'A') YA.autoCaptain(w);
     const t = tf0.apply(this, arguments);
     if (t && w.autoRole && YA.autoSlotRole) {
       const src = which === 'A' ? w.lineupA : w.lineupB;

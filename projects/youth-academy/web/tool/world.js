@@ -378,8 +378,26 @@ for (const p of Object.values(w.players)) ok(YA.abSum(p) <= p.pot + 6, '伸び�
   YA.setCaptain(w9, lead.id, 'captain');
   YA.setCaptain(w9, ps[1].id, 'vice');
   ok(w9.captain === lead.id && w9.vice === ps[1].id, 'キャプテンを指名できる');
+  // 簡素化（2026-12-09）：キャプテンは選ぶ画面をなくして自動。A の試合のチームを作るたびに先発から決め直す（乱数は使わない）
   const t = YA.teamFromWorld(w9, 'A');
-  ok(Object.values(t.players).some((p) => p.isCap) || !t.players[lead.id], 'キャプテンの印が試合に渡る');
+  {
+    const ids = w9.lineupA.map((s) => s.pid);
+    const best = ids.map((id) => w9.players[id]).sort((a, b) => YA.capScore(b) - YA.capScore(a))[0];
+    const caps = Object.values(t.players).filter((p) => p.isCap);
+    ok(caps.length === 1 && caps[0].id === w9.captain && ids.includes(w9.captain) && YA.capScore(w9.players[w9.captain]) === YA.capScore(best), 'キャプテンは先発から自動で決まり、印が試合に渡る');
+    ok(!!w9.vice && w9.vice !== w9.captain && ids.includes(w9.vice), '副キャプテンも先発から自動で決まる');
+    const c1 = w9.captain; YA.teamFromWorld(w9, 'A');
+    ok(w9.captain === c1, '同じ先発なら、作り直してもキャプテンは同じ');
+    const other = w9.players[ids.find((id) => id !== c1)];
+    const kd0 = other.kd; other.kd = { t: 'captain', c: null, w0: w9.year * 40 + w9.week, len: 12, fit: 'half' };
+    YA.teamFromWorld(w9, 'A');
+    ok(w9.captain === other.id, '課題「主将を任せる」の子が先発にいれば、その子がキャプテン');
+    if (kd0) other.kd = kd0; else delete other.kd;
+    YA.teamFromWorld(w9, 'A');
+    const c2 = w9.captain; w9.captain = null; YA.teamFromWorld(w9, 'B');
+    ok(w9.captain === null, 'B のチームを作ってもキャプテンは決め直さない');
+    w9.captain = c2;
+  }
   // ポジション変更
   const mf = ps.find((p) => p.pos === 'MF');
   let changed = null;

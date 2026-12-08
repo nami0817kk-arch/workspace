@@ -687,22 +687,39 @@ async function clearEvents() {
   ok(txt().includes('試合へ'), '試合へのボタン');
   btn('試合へ（').click();
   ok(txt().includes('キックオフ') && txt().includes('vs') && txt().includes('結果まで'), '今週の試合の前の画面');
-  // 2026-11-28 機能の整理：試合前は 戦術・役割の担当・相手。上に A／B の切り替え。フリー対戦・選手の指示・つまみ・攻める方向・クロス・型の保存はなくした
-  const pretab = (n) => { const b = [...d.querySelectorAll('#main .tabs button')].find((x) => x.textContent.trim() === n); if (b) b.click(); return !!b; };
-  { const names = [...d.querySelectorAll('#main .tabs button')].map((b) => b.textContent.trim()); ok(['戦術', '役割の担当', '相手'].every((n) => names.includes(n)) && !names.includes('選手の指示') && !names.includes('セットプレー'), '試合前の小タブ3つ ' + names.join('/')); }
+  // 簡素化（2026-12-09）：試合前は小タブなしの1画面。残すのは 先発の入れ替え（おまかせ編成）・布陣・戦い方の型1つ。
+  // キッカー・PK 戦の順番・キャプテン・展開ごとの指示・相手の小タブ・A／B の切り替えはなくした（自動）
+  { const names = [...d.querySelectorAll('#main .tabs button')].map((b) => b.textContent.trim()); ok(names.length === 0 && !d.querySelector('#main .pre .tabs'), '試合前に小タブが無い ' + names.join('/')); }
   ok(!btn('フリー対戦') && !btn('今週の試合へ戻る') && !txt().includes('フリー対戦'), '試合前にフリー対戦が無い');
-  ok(!!btn('Aチーム') && !!btn('Bチーム') && !!btn('キックオフ') && !!btn('結果まで'), '試合前に A／B の切り替え・キックオフ・結果まで');
-  ok(txt().includes('ベンチ（9人）') && txt().includes('戦い方の型') && txt().includes('展開ごとの指示'), '戦術の小タブに先発の入れ替え・戦い方の型・展開ごとの指示');
+  ok(!btn('Aチーム') && !btn('Bチーム') && !d.querySelector('#main .abtog') && !!btn('キックオフ') && !!btn('結果まで'), '試合前に A／B の切り替えが無く、キックオフ・結果まで');
+  ok(txt().includes('ベンチ（9人）') && txt().includes('戦い方の型') && !!btn('おまかせ編成') && !!btn('布陣：') && !!d.querySelector('#main .board'), '試合前の1画面に ピッチ・布陣とおまかせ編成・戦い方の型・ベンチ');
+  ok(['展開ごとの指示', 'セットプレーのキッカー', 'PK戦の順番', 'キャプテン', '相手の分析', 'Bチームの指揮'].every((x) => !txt().includes(x)) && d.querySelectorAll('#main select').length === 0, '試合前にキッカー・PK 戦の順番・キャプテン・展開ごとの指示・相手の分析が無い');
+  { // 並び順：上から キックオフ → 相手 → ピッチ → 布陣とおまかせ編成 → 戦い方の型 → ベンチ → 控え外
+    const pos = (el) => (el ? [...d.querySelectorAll('#main *')].indexOf(el) : -1);
+    const seq = [btn('キックオフ'), d.querySelector('#main .board'), btn('おまかせ編成'), d.querySelector('#main .tacrow'), d.querySelector('#main .sqgrid')].map(pos);
+    ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])) && !!d.querySelector('#main .pre-top .opp') && d.querySelector('#main .pre-top .opp').textContent.includes('vs'), '試合前の並び：キックオフ・相手 → ピッチ → 布陣とおまかせ編成 → 戦い方の型 → ベンチ ' + seq.join(','));
+  }
   ok(!d.querySelector('#main input[type=range]') && ![...d.querySelectorAll('#main .h, .sheet .h')].some((e) => /攻める方向|クロスの種類/.test(e.textContent)) && ![...d.querySelectorAll('#main button')].some((b) => /^型/.test(b.textContent.trim()) || b.textContent.trim() === '役割'),'戦術につまみ・攻める方向・クロス・型の保存・役割の表示が無い');
-  {
-    const cs = d.querySelector('#main select[data-cond="lose"]');
-    cs.value = 'ハイプレス';
-    cs.dispatchEvent(new w.Event('change', { bubbles: true }));
-    ok(A.w.cond && A.w.cond.lose === 'ハイプレス', '展開ごとの指示を試合前に決められる');
-    const t0 = w.YA.teamFromWorld(A.w, 'A');
-    ok(t0._cond.lose === 'ハイプレス', '展開ごとの指示が試合のチームに入る');
-    cs.value = '';
-    cs.dispatchEvent(new w.Event('change', { bubbles: true }));
+  { // 前の保存に展開ごとの指示・キッカー・PK 戦の順番・B チームの指揮が残っていても、読み込みの片付けで消えて効かない
+    const Y = w.YA, W = A.w;
+    const ids = W.lineupA.map((s) => s.pid);
+    const tac0 = W.tactic;
+    W.cond = { lose: 'ハイプレス', win: '堅守' }; W.tactic = Object.assign(Y.plainTactic(W.tactic), { fk: ids[5], ck: ids[6], pk: ids[7] }); W.pkOrder = ids.slice(1, 6); W.bCtl = { form: '4-4-2', tactic: 'カウンター', policy: 'manual', formKept: '4-4-2' }; W.simpV = 0;
+    w.YA._ui.render();
+    const t0 = Y.teamFromWorld(W, 'A');
+    ok(!W.cond.lose && !W.cond.win && !(t0._cond && (t0._cond.lose || t0._cond.win)), '古い保存の展開ごとの指示は効かない（中立）');
+    ok(W.tactic.fk == null && W.tactic.ck == null && W.tactic.pk == null && t0.tactic.fk == null && W.pkOrder.length === 0 && Y.pkBonus(W) === 0, '古い保存のキッカーと PK 戦の順番は消える（自動）');
+    ok(!W.bCtl && Y.teamFromWorld(W, 'B').tactic.type === t0.tactic.type && W.simpV === 1, '古い保存の B チームの指揮は消える（B は自動・戦い方は A と同じ）');
+    // キャプテンは自動：試合のチームを作るたびに先発から決まる。課題「主将を任せる」の子が先発にいればその子
+    W.captain = null; W.vice = null;
+    const t1 = Y.teamFromWorld(W, 'A');
+    const capP = Object.values(t1.players).filter((p) => p.isCap);
+    ok(!!W.captain && !!W.vice && W.captain !== W.vice && ids.includes(W.captain) && capP.length === 1 && capP[0].id === W.captain, 'キャプテンは先発から自動で決まり、試合のチームに印が付く');
+    const best = ids.map((id) => W.players[id]).sort((a, b) => Y.capScore(b) - Y.capScore(a))[0];
+    ok(Y.capScore(W.players[W.captain]) === Y.capScore(best), 'キャプテンはまとめる力のいちばん高い先発');
+    const kid = W.players[ids.find((id) => id !== W.captain && !W.players[id].kd)];
+    if (kid) { const c0 = kid.conf, o0 = W.players[W.captain].conf; kid.kd = { t: 'captain', c: null, w0: W.year * 40 + W.week, len: 12, fit: 'half' }; const oldCap = W.captain; Y.teamFromWorld(W, 'A'); ok(W.captain === kid.id && kid.conf === c0 && W.players[oldCap].conf === o0, '課題「主将を任せる」の子が先発にいればキャプテン（替わっても自信は動かない）'); delete kid.kd; Y.teamFromWorld(W, 'A'); }
+    if (!tac0) W.tactic = tac0;
   }
   // 役割は自動：得意な役割がその位置で使えればそれ、なければ位置の既定
   {
@@ -710,23 +727,9 @@ async function clearEvents() {
     const bad = t0.lineup.filter((s, i) => { const p = t0.players[s.pid]; const rs = w.YA.rolesAt(s, i); return s.role !== (p.favRole && rs.includes(p.favRole) ? p.favRole : rs[0]) || s.duty !== w.YA.defaultDuty(s.role); });
     ok(bad.length === 0 && A.w.lineupA.every((s, i) => s.role === t0.lineup[i].role), '役割は得意な役割か位置の既定で自動に当たる ' + bad.length);
   }
-  pretab('役割の担当');
-  ok(txt().includes('セットプレーのキッカー') && txt().includes('PK戦の順番') && txt().includes('キャプテン') && d.querySelectorAll('#main select').length === 5, '役割の担当の小タブにキッカー・キャプテン・PK 戦の順番');
-  {
-    const cap = d.querySelector('#main select[data-cap="captain"]');
-    const opt = [...cap.options].find((o2) => o2.value && o2.value !== A.w.captain && o2.value !== A.w.vice);
-    cap.value = opt.value;
-    cap.dispatchEvent(new w.Event('change', { bubbles: true }));
-    ok(A.w.captain === opt.value && d.querySelector('#main select[data-cap="captain"]').value === opt.value, '役割の担当でキャプテンを決められる');
-    const vc = d.querySelector('#main select[data-cap="vice"]');
-    ok(![...vc.options].some((o2) => o2.value === A.w.captain), '副キャプテンの候補にキャプテンは出ない');
-  }
-  pretab('相手');
-  await sleep(10);
-  // 2026-11-16 相手の分析：先発に位置の札（分析の担当がいれば）と要注意の印
-  ok(txt().includes('先発（') && (w.YA.analysisLevel(A.w) < 1 || (d.querySelectorAll('#main .plist .pos').length >= 11 && txt().includes('要注意'))), '相手の分析に先発の位置と要注意');
+  // 相手の特徴は上の2行だけ（相手の小タブ・先発の一覧はなくした）
+  ok(!d.querySelector('#main .opplist') && !txt().includes('要注意') && d.querySelectorAll('#main .pre-top .opp').length === 1, '相手は上の帯だけ（先発の一覧・要注意の印は無い）');
   // 編成（FM風）：先発・ベンチ・控え外を、タップ→タップで入れ替える
-  pretab('戦術');
   // おまかせ編成：押すと11人がそろい、適性の合わない先発が減る
   {
     btn('おまかせ編成').click();
@@ -735,7 +738,6 @@ async function clearEvents() {
     ok(lu.length === 11 && new Set(lu.map((s) => s.pid)).size === 11 && A.w.players[lu[0].pid].pos === 'GK', 'おまかせ編成で11人とGKがそろう');
     const off = lu.filter((s, i) => A.w.players[s.pid].apt[d.defaultView.YA.pos15OfSlot(s, i)] < 14).length;
     ok(off <= 1, 'おまかせ編成では、適性の合わない先発がほとんどいない（Aに本職がいないときだけ） ' + off);
-    pretab('戦術');
   }
   ok(txt().includes('ベンチ（9人）') && txt().includes('控え外') && d.querySelectorAll('.pitem.sq').length >= 9, '編成の画面');
   {
@@ -782,7 +784,6 @@ async function clearEvents() {
       ok(new Set(A.w.lineupA.map((s) => s.pid).concat(A.w.benchA)).size === 20, '控え外から入れたあとも重複なし');
     }
   }
-  pretab('戦術');
   ok(txt().includes('浸透') && txt().includes('相性'), '戦術に相性と浸透');
   // 型は1つのボタンから一覧で選ぶ。選ぶと型の既定値（つまみの値は型どおり）
   {
@@ -795,13 +796,6 @@ async function clearEvents() {
     btn('ポゼッション', d.querySelector('.sheet')).click();
     ok(A.w.tactic.type === 'ポゼッション', '型を戻せる');
   }
-  pretab('役割の担当');
-  const fkSel = d.querySelectorAll('#main select')[0];
-  fkSel.value = fkSel.options[2].value;
-  fkSel.dispatchEvent(new w.Event('change', { bubbles: true }));
-  ok(A.w.tactic.fk === fkSel.options[2].value, 'キッカーの指定が保存される');
-  { const before = (A.w.pkOrder || []).length; const pb = [...d.querySelectorAll('#main .pkrow button')].find((b) => !b.classList.contains('on')); pb.click(); ok((A.w.pkOrder || []).length === before + 1, '役割の担当で PK 戦の順番に入れられる'); }
-  pretab('戦術');
   // 布陣は「布陣：」のボタンから一覧で選ぶ。変えたら「元に戻す」で1回戻せる（2026-11-17）
   for (const f of ['4-4-2', '3-5-2', '4-2-3-1', '5-3-2', '4-3-3']) {
     btn('布陣：').click();
@@ -818,7 +812,7 @@ async function clearEvents() {
     A.w.lineupA[5].role = 'なにか古い役割'; A.w.lineupA[5].duty = 'xx';
     w.YA.tidyTactics(A.w);
     const W = A.w;
-    ok(W.tactic.type === '堅守' && W.tactic.tempo === w.YA.TACTICS['堅守'].tempo && !W.tactic.dir && !W.tactic.crossType && W.tactic.fk === save.tactic.fk, '古い保存のつまみ・方向・クロスは型の既定値に戻る（キッカーは残る）');
+    ok(W.tactic.type === '堅守' && W.tactic.tempo === w.YA.TACTICS['堅守'].tempo && !W.tactic.dir && !W.tactic.crossType && W.tactic.fk == null, '古い保存のつまみ・方向・クロスは型の既定値に戻る（キッカーの指定も消える）');
     ok(w.YA.rolesAt(W.lineupA[5], 5).includes(W.lineupA[5].role) && !!w.YA.ROLE_DEF[W.lineupA[5].role], '古い保存の役割も自動に直る');
     ok(errors.length === 0, '古い保存で例外が出ない ' + errors.slice(0, 2).join('|'));
     A.tab = 'match'; A.view = 'pre';
@@ -851,7 +845,8 @@ async function clearEvents() {
   btn('キックオフ').click();
   await sleep(300);
   ok(!d.querySelector('.stage canvas') && !!d.querySelector('.feed') && !!d.querySelector('.mstat') && !!d.querySelector('.scoreboard'), '試合の画面（図は出さず、実況の流れと数字）');
-  ok(txt().includes('止める') && txt().includes('自動停止') && txt().includes('結果まで'), '止めるボタン・自動停止・結果まで');
+  ok(txt().includes('止める') && !txt().includes('自動停止') && txt().includes('結果まで'), '止めるボタン・結果まで（自動停止のボタンは無い）');
+  ok(A.match.settings.autoStop === false && A.match.settings.stopOnScore === false, '試合は勝手に止まらない（自動停止は切ってある）');
   ok([...d.querySelectorAll('.scoreboard .tn')].every((e) => [...e.textContent].length <= 5) && w.YA.clipName('ノースウィンド学院高校', 5) === 'ノースウ…' && w.YA.clipName('鹿島北', 5) === '鹿島北', '上の帯のチーム名は5字までに切る（「止める」が画面の外に出ない）');
   ok(!!d.querySelector('.feed .fl') && txt().includes('ボール保持'), '実況の流れに開始の1行・右に試合の数字');
   ok(d.querySelectorAll('.mrate .rrow').length === 11 && /^\d+\.\d$/.test(d.querySelector('.mrate .rrow b').textContent), '試合中に選手ごとの採点が11人ぶん出る');
@@ -866,18 +861,27 @@ async function clearEvents() {
   let n = 0;
   while (!d.querySelector('.sheet') && n++ < 100) await sleep(50);
   ok(!!d.querySelector('.sheet'), '止めたら操作パネルが開く');
-  // 2026-11-28 試合中の小タブは 交代・布陣・戦い方・指示・声かけ の4つ（指示と声かけを1つに、役割の選択・つまみは外した）
-  { const names = [...d.querySelectorAll('.sheet .tabs button')].map((b) => b.textContent.trim()); ok(names.join('/') === '交代/布陣/戦い方/指示・声かけ', '試合中の小タブ4つ ' + names.join('/')); }
-  for (const k of ['交代', '布陣', '戦い方', '指示・声かけ']) {
+  // 簡素化（2026-12-09）：止めたら 交代・戦い方 の2つだけ。布陣（ボード）・役割・指示・声かけ・キッカーは無い
+  { const names = [...d.querySelectorAll('.sheet .tabs button')].map((b) => b.textContent.trim()); ok(names.join('/') === '交代/戦い方', '止めたら交代と戦い方だけ ' + names.join('/')); }
+  ok(!d.querySelector('.sheet .board') && !d.querySelector('.sheet svg') && ![...d.querySelectorAll('.sheet button')].some((b) => /^布陣|おまかせ編成|元に戻す/.test(b.textContent.trim())), '止めたパネルに布陣ボードも布陣のボタンも無い');
+  { // 「▶ 再開」はスクロールする欄の外（上の帯）にある＝中身が長くても画面の外へ流れない
+    const rb = btn('▶ 再開', d.querySelector('.sheet'));
+    ok(!!rb && !!rb.closest('.sheet-top') && !rb.closest('.stopbody') && !!d.querySelector('.sheet.stopsheet .sheet-in > .stopbody .pbody') && /\.stopsheet \.sheet-in\{overflow:hidden\}/.test(d.documentElement.innerHTML) && /\.stopsheet \.sheet-in>\.stopbody\{[^}]*overflow-y:auto/.test(d.documentElement.innerHTML), '「▶ 再開」は上の帯に固定で、スクロールするのは小タブの中身だけ');
+  }
+  for (const k of ['交代', '戦い方']) {
     [...d.querySelectorAll('.sheet .tabs button')].find((b) => b.textContent.trim() === k).click();
     await sleep(10);
-    if (k === '布陣') ok(!d.querySelector('.sheet .rolegrid') && !txt().includes('任務') && txt().includes('役割は「'), '試合中の布陣に役割の選択が無い（自動の役割を一言）');
-    if (k === '戦い方') ok(!d.querySelector('.sheet input[type=range]') && ![...d.querySelectorAll('#main .h, .sheet .h')].some((e) => /攻める方向|クロスの種類/.test(e.textContent)) && txt().includes('セットプレーのキッカー'), '試合中の戦い方につまみが無く、キッカーは残る');
-    if (k === '指示・声かけ') {
-      ok(txt().includes('激励') && txt().includes('仕掛けろ'), '指示・声かけに声かけと指示の両方');
-      const ib = [...d.querySelectorAll('.sheet button')].find((b) => b.textContent.trim() === '仕掛けろ');
-      ok(ib.disabled && !!ib.dataset.why, 'チーム全体を選んでいるときの指示は押せず、理由がある');
-    }
+    const st = d.querySelector('.sheet').textContent;
+    if (k === '戦い方') ok(!d.querySelector('.sheet input[type=range]') && !d.querySelector('.sheet select') && ['セットプレーのキッカー', '攻める方向', 'クロスの種類', '激励', '仕掛けろ', '付かせる', '役割は「'].every((x) => !st.includes(x)) && d.querySelectorAll('.sheet .tacrow button').length === Object.keys(w.YA.TACTICS).length, '止めたときの戦い方は型の切り替えだけ（キッカー・指示・声かけは無い）');
+    if (k === '交代') ok(st.includes('下げる選手') && st.includes('入れる選手') && !st.includes('激励'), '止めたときの交代');
+  }
+  { // 型の切り替えは試合に入る
+    btn('戦い方', d.querySelector('.sheet .tabs')).click();
+    const cur0 = A.match.home.tactic.type;
+    const other = Object.keys(w.YA.TACTICS).find((n) => n !== cur0);
+    [...d.querySelectorAll('.sheet .tacrow button')].find((b) => b.textContent.trim().startsWith(other)).click();
+    ok(A.match.home.tactic.type === other, '止めて戦い方の型を切り替えられる ' + cur0 + '→' + other);
+    [...d.querySelectorAll('.sheet .tacrow button')].find((b) => b.textContent.trim().startsWith(cur0)).click();
   }
   btn('交代', d.querySelector('.sheet .tabs')).click();
   const items = [...d.querySelectorAll('.sheet .pitem')];
@@ -885,19 +889,14 @@ async function clearEvents() {
   items.filter((b) => b.querySelector('.pos.FW'))[3].click();
   const subBtn = btn('交代する'); // 試合の進み具合で交代の画面が出ないことがある（時間任せの試験）ので、あるときだけ押す
   if (subBtn) subBtn.click();
-  btn('指示・声かけ', d.querySelector('.sheet .tabs')).click();
-  btn('激励').click();
-  ok(txt().includes('チーム全体に「激励」'), '声かけの反応');
-  {
-    const pb = [...d.querySelectorAll('.sheet .fm-row button')].find((b) => /^\d+ /.test(b.textContent.trim()));
-    pb.click();
-    const ib = [...d.querySelectorAll('.sheet button')].find((b) => b.textContent.trim() === '仕掛けろ');
-    ok(!ib.disabled, '1人を選ぶと指示を出せる');
-    ib.click();
-    ok(d.querySelector('.sheet .msglog') && d.querySelector('.sheet .msglog').textContent.length > 0, '指示の反応が出る');
-  }
-  btn('再開', d.querySelector('.sheet')).click();
+  btn('▶ 再開', d.querySelector('.sheet')).click();
   ok(!d.querySelector('.sheet'), '再開でパネルが閉じる');
+  { // 勝手に止まらない：前半終了・失点・残り15分を越えても、操作パネルは開かない（止まるのは「止める」と気づきの場面だけ）
+    const m = A.match; let g = 0, stops = 0;
+    const m2 = new w.YA.Match({ seed: 4242, home: w.YA.teamFromWorld(A.w, 'A'), away: w.YA.makeOpponent(w.YA.opponentOf(A.w), 9), settings: Object.assign({}, m.settings) });
+    while (!m2.finished && g++ < 5000) { if (m2.step().type === 'stop') stops++; }
+    ok(m2.finished && stops === 0, '試合と同じ設定で最後まで回しても、自動では1回も止まらない ' + stops);
+  }
   btn('結果まで').click();
   ok(txt().includes('結果まで進めますか'), '結果までは確かめてから進む');
   // 2026-11-21「確認タブ毎回出るの面倒」：やめると試合は止まる前の状態に戻り、「次回から聞かない」を選べる
@@ -922,14 +921,20 @@ async function clearEvents() {
     [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.textContent.trim() === '概要').click();
     ok(!d.querySelector('#main .np') && [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.classList.contains('on')).textContent.trim() === '概要', '新聞の画面：「概要」で数字のページへ切り替わる');
   }
-  { const names = [...d.querySelectorAll('#main .rtabs2 button')].map((b) => b.textContent.trim()); ok(names.join('/') === '新聞/概要/選手/チームと流れ' && txt().includes('気づき') && txt().includes('採点') && txt().includes('得点'), '試合後の画面（新聞・概要・選手・チームと流れ） ' + names.join('/')); }
+  { const names = [...d.querySelectorAll('#main .rtabs2 button')].map((b) => b.textContent.trim()); ok(names.join('/') === '新聞/概要' && txt().includes('気づき') && txt().includes('採点') && txt().includes('得点'), '試合後の小タブは 新聞・概要 の2つ ' + names.join('/')); }
   // 気づき：効いた特性は子ごとに1行（同じ子が2行に出ない）。不満などの指摘が先（2026-11-21 品質）
   { const ip = [...d.querySelectorAll('[data-insight-player] b')].map((e) => e.textContent); ok(new Set(ip).size === ip.length && !/回効いた/.test(txt()), '気づきは子ごとに1行 ' + ip.join('/'));
     const all = [...d.querySelectorAll('.insight')], fb = all.findIndex((e) => e.classList.contains('bad')), fp = all.findIndex((e) => e.hasAttribute('data-insight-player')); ok(fb < 0 || fp < 0 || fb < fp, '気づき：大事な指摘が上'); }
-  { const rt = (n) => [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.textContent.trim() === n).click();
-    rt('選手'); ok(d.querySelectorAll('#main .plist .pitem').length >= 11 && txt().includes('タックル') && txt().includes('セーブ'), '試合後の選手：全員の採点と数字');
-    rt('チームと流れ'); ok(['ボール保持', 'パス成功率', 'CK', 'ファウル', 'イエロー'].every((x) => txt().includes(x)) && !d.querySelector('#main svg') && txt().includes('見どころ') && txt().includes('実況') && !!d.querySelector('#main .tfpane'), '試合後のチームと流れ：数字の比較と見どころ・実況（図は出さない）');
-    rt('概要'); }
+  // 簡素化（2026-12-09）：選手ごとの採点は概要の中。「選手」「チームと流れ」のページは無い
+  ok(!!d.querySelector('#main .ovpane .plpane') && d.querySelectorAll('#main .plpane .plrows .pitem').length >= 11 && txt().includes('選手ごとの採点') && txt().includes('タックル') && txt().includes('セーブ') && txt().includes('試合の経験'), '試合後の概要に選手ごとの採点と数字・試合の経験');
+  ok(!d.querySelector('#main .tfpane') && !d.querySelector('#main svg') && !txt().includes('見どころ') && !txt().includes('攻めた方向'), '試合後に「チームと流れ」の中身（数字の比較・見どころ・実況）は無い');
+  { const bs = [...d.querySelectorAll('#main .plpane > .row button')]; bs[1].click(); ok(d.querySelectorAll('#main .plpane .plrows .pitem').length >= 11 && !txt().includes('試合の経験') && [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.classList.contains('on')).textContent.trim() === '概要', '概要の採点は相手チームにも切り替えられる'); [...d.querySelectorAll('#main .plpane > .row button')][0].click(); }
+  { // 新聞が無い試合（A の公式戦でない）は概要だけで、小タブの帯も出さない
+    const pm0 = w.YA.paperOfMatch; w.YA.paperOfMatch = () => null; w.YA._ui.render();
+    ok(!d.querySelector('#main .rtabs2') && !d.querySelector('#main .np') && !!d.querySelector('#main .ovpane .plpane') && txt().includes('気づき'), '新聞が無い試合のあとは概要だけ（小タブなし）');
+    w.YA.paperOfMatch = pm0; w.YA._ui.render();
+    [...d.querySelectorAll('#main .rtabs2 button')].find((b) => b.textContent.trim() === '概要').click();
+  }
   ok(A.w.phase === 'after' && A.w.rec.w + A.w.rec.d + A.w.rec.l === 1, '試合の結果が名簿の世界に入る');
   // 段4 新聞：載った記事は選手の「経歴」に残り、そこから紙面を開ける。卒業生の経歴のページにも出る
   {
@@ -1079,11 +1084,7 @@ async function clearEvents() {
     ok(txt().includes('先週と同じ') && txt().includes('おまかせ') && txt().includes('疲れの高い子'), '練習に一括ボタン');
     ok(!!A.w.lastPlan && !!btn('先週と同じ'), '週を進めたあとは「先週と同じ」を押せる');
     rail('試合');
-    btn('Bチーム', d.querySelector('#main .abtog')).click();
-    ok(txt().includes('Bチームの指揮') && txt().includes('起用方針'), 'Bチームの指揮は試合前の A／B の切り替え');
-    btn('下級生を優先').click();
-    ok(A.w.bCtl && A.w.bCtl.policy === 'young', 'Bの起用方針を選べる');
-    btn('Aチーム', d.querySelector('#main .abtog')).click();
+    ok(!d.querySelector('#main .abtog') && !btn('Bチーム') && !txt().includes('Bチームの指揮') && !txt().includes('起用方針') && !A.w.bCtl, 'Bチームの指揮は無い（B は先発も戦い方も自動）');
     rail('ほか');
     btn('引退', d.querySelector('#main .tabs')).click();
     ok(txt().includes('実績') && txt().includes('引退する') && !txt().includes('リーグ優勝を1回'), '引退の画面（実績の一覧は系譜へ）');
