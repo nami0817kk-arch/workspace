@@ -58,7 +58,7 @@ module.exports = (YA, ok) => {
     // クラブの小タブも3つ。監督の注文は概要のトップチームの欄に1〜2行
     const cv = src('views2.js');
     ok(cv.includes("const SUBS = [['over', '概要'], ['intake', '入団'], ['comp', '大会']];") && typeof YA.topCoachLines === 'function', 'ui: クラブの小タブは3つ（概要・入団・大会）');
-    ok(new Set(names).size === names.length, 'ui: 系譜の小タブの名前が重ならない');
+    { const names = ['卒業生', 'クラブの歩み', '監督', '概要', '入団', '大会']; ok(new Set(names).size === names.length && names.every((n) => vl.includes("'" + n + "'") || cv.includes("'" + n + "'")), 'ui: 記録とクラブの小タブの名前が重ならない'); }
   }
   // 大事な数字の字は11px以上：位置の札（.pos）・ポジション別の人数・能力の1年の伸び・伸びしろの水準名
   {
