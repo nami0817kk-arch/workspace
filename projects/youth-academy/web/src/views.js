@@ -117,8 +117,8 @@
       h('div', { class: 'note' }, `${YA.weekLabel(w) || '育成の週'} ／ ${YA.levelNames(w)[w.league.level - 1]} ${YA.myRank(w)}位 ／ ${w.rec.w}勝${w.rec.d}分${w.rec.l}敗`));
     const ex = YA.homeExtra();
     const act = h('div', { style: 'display:flex;flex-direction:column;gap:5px' });
+    act.append(focusEl(w)); // 週の途中でも変えられる（同じ月は「次の週へ」で練習の段を通らないので、いつも出す）
     if (w.phase === 'plan') {
-      act.append(focusEl(w));
       act.append(h('button', { class: 'btn pri', style: WEEK_GO_STYLE, onclick: () => { runWeek(); } }, WEEK_GO));
     } else if (w.phase === 'event') {
       act.append(h('button', { class: 'btn pri', style: 'min-height:42px', onclick: () => rerender() }, '出来事を確認する'));
