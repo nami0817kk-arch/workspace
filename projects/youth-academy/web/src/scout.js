@@ -48,8 +48,7 @@
     const wn = YA.scoutWindow(w);
     if (wn.int) return '内部昇格を決める（11月）';
     if (wn.sel) return 'セレクションの合否を決める（1月）';
-    if (wn.explore) return YA.scoutActsLeft(w) > 0 ? `スカウトに出る（${wn.scout ? '' : '来年度の下見・'}今月あと${YA.scoutActsLeft(w)}回）` : 'スカウトの報告を見る（今月は出終わり）';
-    return null;
+    return null; // 2026-12-09 簡素化：スカウトは担当が自動で回る（出かける操作はない）
   };
 
   // スカウトの行き先（栄冠ナイン風：行き先を選んで出る。月3回まで）
@@ -146,7 +145,7 @@
     const r = YA.rngOf(w.seed * 37 + w.year * 17);
     const n = 14 + Math.floor(w.club.rep / 8);
     for (let i = 0; i < n; i++) genCand(w, r, 'sel');
-    YA.noteTier(w, 1, `セレクションの応募が${n}人ありました。1月のうちに、テストの内容を決めて入れる子を選んでください（クラブ→スカウト）`);
+    YA.noteTier(w, 1, `セレクションの応募が${n}人ありました。1月のうちに、報告から合格にする子を選んでください（クラブ→入団）`);
   };
   // 中3の練習参加（11月の初め・25週）：内部昇格の候補20人がA・Bの練習に混ざる。実際に動きを見られるので見えている度合いが上がる。26週に指導者の申し送りで残りが見える
   YA.openInternal = function (w, junior) {
@@ -166,8 +165,8 @@
     for (let i = 0; i < YA.INT_CANDS; i++) genCand(w, r, 'int');
     if (junior) {
       for (const c of S.cands) if (c.kind === 'int') c.seen = Math.min(3, c.seen + 1);
-      YA.noteTier(w, 1, '11月です。中3の20人が練習に参加しました。内部昇格の候補として動きを見られます。8人まで決められます（クラブ→スカウト）');
-    } else YA.noteTier(w, 1, 'U-15の指導者から、内部昇格の候補20人の申し送りが届きました（クラブ→スカウト）');
+      YA.noteTier(w, 1, '11月です。中3の20人が練習に参加しました。内部昇格の候補として動きを見られます。8人まで決められます（クラブ→入団）');
+    } else YA.noteTier(w, 1, 'U-15の指導者から、内部昇格の候補20人の申し送りが届きました（クラブ→入団）');
   };
   // 11月の終わり：内部昇格が決まる。12月の初め：スカウトの返事。1月の終わり：セレクションの合否が決まる
   YA.closeInternal = function (w) {
@@ -911,7 +910,7 @@
       w.scouting = YA.newScouting();
     }
     // 入団の暦：4月 スカウトが始まる／11月 内部昇格／12月 スカウトの返事／1月 セレクション
-    if (w.week === 1) YA.noteTier(w, 2, `新しい入団の季節です。スカウトは月${YA.SCOUT_PER_MONTH}回まで出られ、声をかけられるのは4月〜11月（返事は12月）。内部昇格は11月、セレクションは1月に決めます。決めた子は来年の高1になります`);
+    if (w.week === 1) YA.noteTier(w, 2, `新しい入団の季節です。スカウトは担当が回って報告します。声をかける子を選ぶのは11月まで（返事は12月）。内部昇格は11月、セレクションは1月に決めます。決めた子は来年の高1になります`);
     if (w.week === 25) YA.openInternal(w, true);
     if (w.week === 26) YA.openInternal(w);
     if (w.week === YA.SCOUT_RESULT_WEEK) {

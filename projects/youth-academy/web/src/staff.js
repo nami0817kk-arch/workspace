@@ -98,7 +98,7 @@
     YA.staffInfo(n);
     c.staff[i] = n;
     (w.exStaff = w.exStaff || []).push({ name: s.name, role: s.role, y: w.year, why: why || '', pers: s.pers });
-    YA.noteTier(w, 1, `${s.role}の${s.name}がクラブを去りました${why ? '（' + why + '）' : ''}。後任は${n.name}です`);
+    // 2026-12-09 簡素化：スタッフの入れ替わりは自動で、知らせを出さない
     return n;
   };
   // 年度はじめ：在籍年数・新人の成長・関係が冷えきった人は辞める

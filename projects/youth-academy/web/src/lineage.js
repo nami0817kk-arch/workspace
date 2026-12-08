@@ -31,7 +31,7 @@
     ['wc', 2, 'W杯に出た卒業生が{n}人', [1, 5, 15], (w) => cnt(w.alumni, (a) => wcN(a) > 0)],
     ['hof', 2, '殿堂入りが{n}人', [1, 3, 8], (w) => cnt(w.alumni, (a) => a.hof === 'full')],
     ['years', 3, '{n}年指導する', [3, 10, 20], (w) => Math.max(0, w.year - 1)],
-    ['fund', 3, '育成基金に累計{n}万円', [500, 2000, 7500], (w) => w.fundIn || 0],
+    ['fund', 3, '卒業生がクラブに残したお金 累計{n}万円', [500, 2000, 7500], (w) => w.fundIn || 0],
     ['fac', 3, '施設レベル{n}', [1, 3, 6], (w) => YA.facilityLevel(w)],
     ['clubs', 3, '{n}つのクラブを指導する', [2, 3, 5], (w) => ((w.club && w.club.careerClubs) || []).length + 1],
     ['long', 4, '10年以上プレーした卒業生が{n}人', [1, 3, 8], (w) => cnt(w.alumni, (a) => (a.seasons || []).length >= 10)],
@@ -294,7 +294,7 @@
     const na = YA.nextAchievement(w);
     if (!na) return h('span', {});
     return h('div', { class: 'card', style: 'padding:6px 8px;margin-top:6px' },
-      h('div', { class: 'row' }, h('div', { class: 'h grow' }, '次の実績'), h('button', { class: 'btn sm', onclick: () => { U().app.tab = 'lineage'; U().app.lt = 'achdex'; rerender(); } }, '開く')),
+      h('div', { class: 'row' }, h('div', { class: 'h grow' }, '次の実績'), null),
       h('div', { class: 'note', style: 'margin-top:2px' }, `${na.name}（${Math.min(na.cur, na.goal)}/${na.goal}）`));
   };
   function achTab(body, w) {
@@ -351,9 +351,7 @@
   const leanHint = (f) => { const ks = Object.keys(YA.FORM_LEAN || {}).filter((k) => YA.FORM_LEAN[k].includes(f.k)); return ks.length ? ks.map((k) => YA.KIND_LABEL[k]).join('か') + '接し方で育てた子に出やすい' : ''; };
   function dexTab(body, w) {
     const n = YA.dexCount(w), all = YA.AWAKE_FORMS;
-    body.append(h('div', { class: 'h' }, `覚醒の図鑑 ${n}/${all.length}`), h('div', { class: 'note' }, '課題で子が覚醒すると、その形が載ります。形は位置と能力に加えて、節目や出来事でどう接してきたか（寄り添う・厳しく・背中を押す・任せる）で出やすさが変わります。5種から10種ごとに（5・10・20・30・40・50・60・70・80種）育成基金のごほうび（300万円〜4000万円）。'));
-    const next = [5, 10, 20].find((x) => x > n);
-    if (next) body.append(h('div', { class: 'note', style: 'margin-top:3px' }, `次のごほうびまで あと${next - n}種（${YA.DEX_REWARD[next]}万円）`));
+    body.append(h('div', { class: 'h' }, `覚醒の図鑑 ${n}/${all.length}`), h('div', { class: 'note' }, '課題で子が覚醒すると、その形が載ります。形は位置と能力に加えて、節目や出来事でどう接してきたか（寄り添う・厳しく・背中を押す・任せる）で出やすさが変わります。'));
     // 札にして、見つけた形を金色で先に（2026-11-16 見つけた形が一覧のいちばん下にあった）。2026-11-28 実績と並べたので3列
     const sorted = all.slice().sort((x, y) => (!!(w.dex || {})[y.k]) - (!!(w.dex || {})[x.k]));
     body.append(h('div', { class: 'scroll', style: 'margin-top:5px;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:5px;align-content:start' }, sorted.map((f) => {
@@ -387,64 +385,48 @@
     body.append(h('div', { class: 'h', style: 'margin-top:8px' }, '年ごとの評価'));
     const ev = (c.eval || []).slice().reverse();
     body.append(ev.length ? h('div', { class: 'plist' }, ev.map((e) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'chip ' + (e.letter <= 'A' ? 'trait' : 'gray'), style: 'font-size:13px;min-width:26px;justify-content:center' }, e.letter), h('span', { class: 'sub', style: 'width:52px' }, `${e.year}年目`), h('span', { class: 'grow', style: 'font-size:11.5px' }, e.goals.map((g) => `${g.label}${g.ok ? '○' : g.score ? '△' : '×'}`).join(' ')), h('span', { class: 'sub' }, `${e.rank}位`)))) : h('div', { class: 'note' }, 'まだ評価はありません（年度末に出ます）'));
+    // これまでのクラブ（移った記録。2026-12-09 移籍の画面をなくしたので、ここに）
+    for (const m of (w.moves || []).slice().reverse()) body.append(h('div', { class: 'note', style: 'color:var(--ink)' }, `${m.y}年目：${m.from} → ${m.to}`));
     const al = (w.alumni || []).length;
-    body.append(h('div', { class: 'note', style: 'margin-top:6px;color:var(--ink)' }, `送り出した卒業生 ${al}人` + (al ? `（プロ ${(w.alumni || []).filter((a) => a.pro || a.club).length}人）` : '')));
+    body.append(h('div', { class: 'h', style: 'margin-top:8px' }, '送り出した卒業生'), h('div', { class: 'note', style: 'color:var(--ink)' }, `送り出した卒業生 ${al}人` + (al ? `（プロ ${(w.alumni || []).filter((a) => a.pro || a.club).length}人）` : '')));
   }
   // 2列の入れ物（左右それぞれがスクロールする）
   const cols = (a, b, fa, fb) => h('div', { class: 'lcols', style: 'flex:1;min-height:0;display:flex;gap:8px' },
     h('div', { style: `flex:${fa || 1};min-width:0;min-height:0;display:flex;flex-direction:column` }, a),
     h('div', { style: `flex:${fb || 1};min-width:0;min-height:0;display:flex;flex-direction:column` }, b));
   const colBox = () => h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column' });
-  // クラブの歩み：年表（左）とクラブ史（右。「ほか」の 'rec' の中身を借りる）
+  // クラブの歩み（2026-12-09 簡素化）：年表・クラブ史（「ほか」の 'rec' の中身を借りる）・実績・覚醒の図鑑を1つの画面に、上から順に
   function storyTab(body, w) {
     const ui = U().app;
-    const l = colBox(), r = colBox();
-    chronTab(l, w);
+    const part = (k) => h('div', { class: 'card stpart st-' + k, style: 'padding:8px 10px;margin:0 0 6px;display:flex;flex-direction:column;flex:none' });
+    const a = part('chron'); chronTab(a, w);
     const mt0 = ui.mt; ui.mt = 'rec';
     const inner = colBox(); YA.views.more(inner); ui.mt = mt0;
     const c2 = inner.querySelector('.card');
-    if (c2) { c2.classList.remove('pbody'); c2.style.cssText = 'flex:1;min-height:0;overflow:auto;padding:8px 10px;margin:0'; r.append(h('div', { class: 'h' }, 'クラブ史'), c2); } else r.append(inner);
-    body.append(cols(l, r, 1, 1.1));
-  }
-  // 実績と図鑑：実績（左。上に次の実績）と覚醒の図鑑（右）
-  function achDexTab(body, w) {
-    const l = colBox(), r = colBox();
-    if (YA.lineageMiniCard) l.append(YA.lineageMiniCard(w));
-    const al = h('div', { class: 'scroll', style: 'flex:1;min-height:0;display:flex;flex-direction:column' });
-    achTab(al, w);
-    l.append(al);
-    dexTab(r, w);
-    body.append(cols(l, r, 1, 1));
+    const b = part('rec'); b.append(h('div', { class: 'h' }, 'クラブ史'));
+    if (c2) b.append(...c2.childNodes); else b.append(inner);
+    const c = part('ach');
+    if (YA.lineageMiniCard) c.append(YA.lineageMiniCard(w));
+    achTab(c, w);
+    const d = part('dex'); dexTab(d, w);
+    for (const x of [a, b, c, d]) for (const sc of x.querySelectorAll('.scroll')) { sc.classList.remove('scroll'); sc.style.flex = 'none'; sc.style.minHeight = 'auto'; }
+    body.append(h('div', { class: 'scroll', style: 'flex:1;min-height:0' }, a, b, c, d));
   }
   function viewLineage(main) {
     const w = U().app.w;
     const ui = U().app;
-    // 系譜図は 2026-11-21「系譜の画面はいらない」で外した。タブの名前は「記録」、開くと卒業生名鑑
-    // 2026-11-28 機能の整理（ユーザー決定）：小タブ 12 → 7。
-    //   卒業生（名鑑・便り。殿堂は名鑑の絞り込みへ、移籍先クラブはなくした）／クラブの歴史（クラブの歩み＝年表＋クラブ史・実績と図鑑。育成基金はクラブ → 予算と施設へ）／監督（監督の経歴・ライバル・移籍）
-    const OLD = { hall: 'alumni', clubs: 'alumni', chron: 'story', hist: 'story', ach: 'achdex', dex: 'achdex', fund: 'story', top: 'career' };
+    // 2026-12-09 簡素化（ユーザー決定）：小タブは 卒業生（名鑑と経歴のページ）・クラブの歩み（年表・実績・図鑑）・監督（経歴）の3つ。
+    //   便り・ライバル監督・移籍の画面はなくした。前の小タブの名前で来ても開ける
+    const OLD = { hall: 'alumni', clubs: 'alumni', letters: 'alumni', chron: 'story', hist: 'story', ach: 'story', dex: 'story', achdex: 'story', fund: 'story', top: 'career', rival: 'career', move: 'career' };
     if (ui.lt === 'hall') ui.af = 'hall';
     ui.lt = OLD[ui.lt] || ui.lt || 'alumni';
-    const EXTRA = YA.lineageExtraTabs || [];
-    const extra = (k) => EXTRA.find((x) => x[0] === k);
-    const TABS = [['alumni', '名鑑'], ['letters', '便り'], ['story', 'クラブの歩み'], ['achdex', '実績と図鑑'], ['career', '監督の経歴'], ['rival', 'ライバル'], ['move', '移籍']].filter(([k]) => ['alumni', 'story', 'achdex', 'career'].indexOf(k) >= 0 || extra(k));
-    // 群ごとに最後に見た小タブを覚える（2026-11-18 ユーザビリティ7）
-    const GRP = [['alumni', '卒業生', ['alumni', 'letters']], ['rec', 'クラブの歴史', ['story', 'achdex']], ['coach', '監督', ['career', 'rival', 'move']]];
-    const grpOf = (k) => (GRP.find((g) => g[2].indexOf(k) >= 0) || GRP[0])[0];
+    const TABS = [['alumni', '卒業生'], ['story', 'クラブの歩み'], ['career', '監督']];
     if (!TABS.some((x) => x[0] === ui.lt)) ui.lt = 'alumni';
-    const g0 = grpOf(ui.lt);
-    ui.ltg = ui.ltg || {};
-    ui.ltg[g0] = ui.lt;
     const tabs = h('div', { class: 'tabs ltabs', style: 'gap:3px;max-width:100%;align-items:center' },
-      // 群の札は既存の部品で、選んでいる群は青い台（.on）（2026-11-28：直に書いた色をやめた）
-      h('div', { class: 'row grps', style: 'gap:3px;flex:none' }, ...GRP.map(([gk, gn, ks]) => h('button', { class: 'btn sm grp' + (g0 === gk ? ' on' : ''), style: 'flex:none', onclick: () => { const first = TABS.find((x) => grpOf(x[0]) === gk); ui.lt = (ui.ltg[gk] && TABS.some((x) => x[0] === ui.ltg[gk]) && ui.ltg[gk]) || (first && first[0]) || ks[0]; rerender(); } }, gn))),
-      h('span', { style: 'width:6px;flex:none' }),
-      ...TABS.filter(([k]) => grpOf(k) === g0).map(([k, n]) => h('button', { class: 'btn' + (ui.lt === k ? ' on' : ''), onclick: () => { ui.lt = k; rerender(); } }, n)));
+      ...TABS.map(([k, n]) => h('button', { class: 'btn' + (ui.lt === k ? ' on' : ''), onclick: () => { ui.lt = k; rerender(); } }, n)));
     const body = h('div', { class: 'card pbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column' });
     if (ui.lt === 'story') storyTab(body, w);
-    else if (ui.lt === 'achdex') achDexTab(body, w);
     else if (ui.lt === 'career') careerTab(body, w);
-    else if (extra(ui.lt)) extra(ui.lt)[2](body, w);
     else { ui.mt = 'alumni'; const inner = h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column' }); YA.views.more(inner); const card = inner.querySelector('.card'); body.append(card || inner); if (inner.querySelector('.tabs')) inner.querySelector('.tabs').remove(); }
     main.append(h('div', { class: 'linv', style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, tabs, body));
   }
