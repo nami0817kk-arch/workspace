@@ -329,6 +329,8 @@
       // 名前と位置の札の重なりを避ける（2026-11-16「西村」と「岡田」などが重なっていた）。
       // 名前は丸の上が基本。すぐ上に別の子がいれば丸の下へ。位置の札は丸の右が基本で、右に近い子がいれば名前と反対側の下か上へ
       const pts = t.lineup.map((sl) => at(sl.x, sl.y));
+      // 縦のボードは縦を詰めてあるので、縦に並ぶ子（GK・3バックの真ん中の CB・DM など）の丸が重なる。下の子から順に、重なる子を描く位置だけ上へずらす（2026-12-09）
+      if (tall) { const D = 2 * 4.6 * TALL_S + 0.6, done = []; pts.map((q, j) => j).sort((x, y) => pts[y].sy - pts[x].sy).forEach((j) => { for (const k of done) if (Math.abs(pts[j].sx - pts[k].sx) < D && pts[j].sy > pts[k].sy - D) pts[j] = { sx: pts[j].sx, sy: Math.max(3.5, pts[k].sy - D) }; done.push(j); }); }
       // 名前・札の重なりは丸の中の座標（縦は TALL_S 倍で描く）で比べる。画面の座標のままだと縦のボードで札どうしが重なった（2026-12-09）
       const Z = tall ? TALL_S : 1, ptsL = pts.map((q) => ({ sx: q.sx / Z, sy: q.sy / Z }));
       const overlays = [];
@@ -349,25 +351,31 @@
         nm[i].dx -= sgn * gap / 2; nm[j].dx += sgn * gap / 2;
       }
       // 名前が隣の子の位置の札（丸の右の「CB◎20」）に重なるときも、上下を替えるか横へ逃がす
-      const posBox = (j) => (near(j, (dx, dy) => dx > 0 && dx < 17 && Math.abs(dy) < 6) ? null : { x0: ptsL[j].sx + 5.1, x1: ptsL[j].sx + 16.5, y0: ptsL[j].sy - 1.4, y1: ptsL[j].sy + 1.8 });
+      const posBox = (j) => (tall || near(j, (dx, dy) => dx > 0 && dx < 17 && Math.abs(dy) < 6) ? null : { x0: ptsL[j].sx + 5.1, x1: ptsL[j].sx + 16.5, y0: ptsL[j].sy - 1.4, y1: ptsL[j].sy + 1.8 });
       const onPos = (i, j) => { const q = posBox(j); if (!q) return false; const cx = ptsL[i].sx + nm[i].dx, cy = ptsL[i].sy + nm[i].off; return cx + nm[i].w / 2 > q.x0 && cx - nm[i].w / 2 < q.x1 && cy > q.y0 - 0.6 && cy - 3 < q.y1; };
       // ぶつかる数がいちばん少ない置き場所（上か下・左右に少しずらす）を選ぶ。ぶつからなければ動かさない
-      const clash = (i) => nm.reduce((c, x, k) => c + (k !== i && (hit(i, k) || onPos(i, k)) ? 1 : 0), 0);
+      // 縦のボードは、名前がほかの子の丸に乗るのもぶつかりに数える
+      const onCirc = (i, k) => tall && Math.abs(ptsL[i].sx + nm[i].dx - ptsL[k].sx) < nm[i].w / 2 + 4.6 && Math.abs(ptsL[i].sy + nm[i].off - 1.2 - ptsL[k].sy) < 1.9 + 4.6;
+      const clash = (i) => nm.reduce((c, x, k) => c + (k !== i && (hit(i, k) || onPos(i, k) || onCirc(i, k)) ? 1 : 0), 0);
       for (let r = 0; r < 2; r++) for (let i = 0; i < nm.length; i++) {
         if (!clash(i)) continue;
         const o0 = nm[i].off, d0 = nm[i].dx;
         let best = null;
-        for (const off of [o0, o0 === NAME_UP ? NAME_DOWN : NAME_UP]) for (const dd of [0, -3, 3, -6, 6, -9, 9]) {
-          nm[i].off = off; nm[i].dx = d0 + dd;
+        // 縦のボードは丸の横（左右）にも置ける
+        const side = 5.2 + nm[i].w / 2, cand = [];
+        for (const off of [o0, o0 === NAME_UP ? NAME_DOWN : NAME_UP]) for (const dd of [0, -3, 3, -6, 6, -9, 9]) cand.push([off, d0 + dd]);
+        if (tall) cand.push([1.2, side], [1.2, -side]);
+        for (const [off, dx] of cand) {
+          nm[i].off = off; nm[i].dx = dx;
           const c = clash(i);
-          if (!best || c < best.c) best = { c, off, dx: d0 + dd };
+          if (!best || c < best.c) best = { c, off, dx };
           if (!c) break;
         }
         nm[i].off = best.off; nm[i].dx = best.dx;
       }
       t.lineup.forEach((sl, i) => {
         const p = t.players[sl.pid];
-        const { sx, sy } = at(sl.x, sl.y);
+        const { sx, sy } = pts[i];
         const nameBelow = nm[i].off === NAME_DOWN;
         const posAlt = near(i, (dx, dy) => dx > 0 && dx < 17 && Math.abs(dy) < 6);
         const pos = YA.posOfSlot(sl, i);
@@ -386,7 +394,8 @@
         // （左にも近い子がいれば、丸の上か下へ）
         const edgeR = tall && !posAlt && sx > W - 12;
         const posLeft = edgeR && !near(i, (dx, dy) => dx < 0 && dx > -17 && Math.abs(dy) < 6);
-        if (p15 !== 'GK' || grade === '△' || grade === '×') g.append(s('text', Object.assign({ x: 5.3, y: 1.1, 'text-anchor': 'start', fill: ring === '#fff' ? '#fff6c2' : ring, 'font-size': 2.8, 'font-weight': 900, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.8, 'paint-order': 'stroke' }, posAlt || (edgeR && !posLeft) ?{ x: 0, y: nameBelow ? -5.6 : 8.2, 'text-anchor': 'middle' } : posLeft ? { x: -5.3, 'text-anchor': 'end' } : {}),YA.POS_LABEL[p15] + (p15 === 'GK' ? grade : YA.aptLabel(p.apt ? p.apt[p15] : 17))));
+        // 縦のボードは位置の札を出さない（2026-12-09 札どうしが重なった。位置と適性は入れ替えの一覧に出る。合わない枠は丸のふちの色）
+        if (!tall && (p15 !== 'GK' || grade === '△' || grade === '×')) g.append(s('text', Object.assign({ x: 5.3, y: 1.1, 'text-anchor': 'start', fill: ring === '#fff' ? '#fff6c2' : ring, 'font-size': 2.8, 'font-weight': 900, stroke: 'rgba(0,0,0,.55)', 'stroke-width': 0.8, 'paint-order': 'stroke' }, posAlt || (edgeR && !posLeft) ?{ x: 0, y: nameBelow ? -5.6 : 8.2, 'text-anchor': 'middle' } : posLeft ? { x: -5.3, 'text-anchor': 'end' } : {}),YA.POS_LABEL[p15] + (p15 === 'GK' ? grade : YA.aptLabel(p.apt ? p.apt[p15] : 17))));
         // 役割は 2026-11-28 から自動（選ぶ画面をなくした）なので、ボードには出さない（showRole を渡したときだけ）
         if (opts.showRole && opts.showRole()) {
           // 役割の札は濃い下地を敷いて、隣の子の名前と重なっても読めるように（2026-11-16「ゴールキ…・守」が名前に重なっていた）
