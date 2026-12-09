@@ -1329,7 +1329,7 @@ async function clearEvents() {
     ok(txt().includes('総合力') && txt().includes('別の子と比べる'), '2人の比較が出る');
     if (btn('閉じる')) btn('閉じる').click();
     rail('ほか');
-    btn('遊び方', d.querySelector('#main .tabs')).click(); ok(!txt().includes('用語集') && txt().includes('手がかり') && !txt().includes('覚醒の鍵'), '遊び方に用語集は無い');
+    btn('遊び方', d.querySelector('#main .tabs')).click(); ok(!txt().includes('用語集') && !!d.querySelector('#main .howto') && !txt().includes('覚醒の鍵'), '遊び方に用語集は無い');
     // ---------- ガイド（2026-11-19「各操作や画面のガイドを充実させて」） ----------
     {
       const Y = w.YA;
