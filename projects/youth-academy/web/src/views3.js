@@ -59,7 +59,7 @@
     const bak = store.get(key + '_bak', null);
     const bakOk = bak && bak.v >= YA.SAVE_V && bak.players && bak.lineupA;
     const box = h('div', { class: 'card', style: 'margin:auto;max-width:520px;padding:16px;display:flex;flex-direction:column;gap:8px' });
-    box.append(h('div', { class: 'h', style: 'font-size:16px' }, 'セーブを読めませんでした'), h('div', { class: 'note', style: 'color:var(--ink)' }, `枠${(app.slot || 0) + 1}のセーブが壊れているか、読めない形でした。年度はじめの控えに戻すか、新しく始めるかを選んでください。書き出したセーブがあれば、新しく始めたあと設定の「復元する」で戻せます。`));
+    box.append(h('div', { class: 'h', style: 'font-size:16px' }, 'セーブを読めませんでした'), h('div', { class: 'note', style: 'color:var(--ink)' }, `枠${(app.slot || 0) + 1}のセーブが壊れているか、読めない形でした。年度はじめの控えに戻すか、新しく始めるかを選んでください。`));
     box.append(h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' },
       h('button', { class: 'btn pri', disabled: !bakOk, why: 'この枠には年度はじめの控えがありません', onclick: () => { app.loadErr = null; app.w = bak; app.tab = 'home'; app.view = 'pre'; YA.saveWorld(true); rerender(); } }, bakOk ? `控え（年度はじめ）に戻す：${YA.slotSummary(bak) || ''}` : '控え（年度はじめ）に戻す'),
       h('button', { class: 'btn', onclick: () => confirmBox('新しく始めますか（読めなかったセーブは、新しく始めた時点で上書きされます）', () => { app.loadErr = null; rerender(); }, { yes: '新しく始める', danger: true }) }, '新しく始める')));
@@ -124,44 +124,29 @@
     draw();
     main.append(sheet);
   };
+  // 2026-12-09 ユーザー「他画面をシンプルに」：小タブなしの1画面（文字の大きさ・効果音・BGM・セーブ枠・最初からやり直す・引退）。
+  //   お知らせの重さ・名前の書き換え・書き出しと復元・読み返す はなくした
   YA.settingsBlock = function (body) {
     const app = U().app;
     const store = U().store;
-    // 1本の長い画面だったので4つに分ける（2026-11-18 ユーザビリティ16）
-    const ST = [['disp', '表示と音'], ['notice', 'お知らせ'], ['name', '名前'], ['save', 'セーブ']]; // ショップは 2026-11-25 に「ほか」の小タブへ
-    app.st = ST.some((x) => x[0] === app.st) ? app.st : 'disp';
-    body.append(h('div', { class: 'row', style: 'gap:6px' }, h('div', { class: 'h' }, '設定'), h('div', { class: 'tabs settabs', style: 'flex:1;min-width:0' }, ST.map(([k, n]) => h('button', { class: 'btn sm' + (app.st === k ? ' on' : ''), onclick: () => { app.st = k; rerender(); } }, n)))));
-    if (app.st === 'notice') { fontAndNotices(body, 'notice'); return; }
-    if (app.st === 'name') { YA.nameBlock(body); if (!app.w || !app.w.league) body.append(h('div', { class: 'note' }, '遊んでいる枠があると、クラブ名を変えられます')); return; }
-    if (app.st === 'save') return saveShop(body);
-    body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '最初の説明・コーチの一言'), h('button', { class: 'btn sm', onclick: () => { if (app.w) { app.w.coachSeen = {}; app.w.introSeen = false; YA.saveWorld(); rerender(); } } }, '読み返す')));
+    body.append(h('div', { class: 'h' }, '設定'));
+    fontAndNotices(body, 'font');
     body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '効果音'), h('button', { class: 'btn sm' + (YA.sfx.on ? ' on' : ''), onclick: () => { YA.sfx.on = !YA.sfx.on; store.set('sfx', YA.sfx.on); YA.sfx.play('tap'); rerender(); } }, YA.sfx.on ? 'ON' : 'OFF')));
     body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, 'BGM（ホームと試合で曲が変わります）'), h('button', { class: 'btn sm' + (YA.bgm.on ? ' on' : ''), onclick: () => { YA.bgm.setOn(!YA.bgm.on); store.set('bgm', YA.bgm.on); rerender(); } }, YA.bgm.on ? 'ON' : 'OFF')));
+    // 「次回から聞かない」にした確認は、戻せるように出さないにしたものだけ並べる
     for (const [k, n] of YA.ASK_SKIPS || []) {
-      const on = store.get('ask.' + k, true) !== false;
-      body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, n), h('button', { class: 'btn sm' + (on ? ' on' : ''), 'data-ask': k, onclick: () => { store.set('ask.' + k, !on); rerender(); } }, on ? '出す' : '出さない')));
+      if (store.get('ask.' + k, true) !== false) continue;
+      body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, n), h('button', { class: 'btn sm', 'data-ask': k, onclick: () => { store.set('ask.' + k, true); rerender(); } }, '出さない')));
     }
-    fontAndNotices(body, 'font');
-  };
-  function saveShop(body) {
-    const app = U().app;
-    const store = U().store;
-    // セーブ枠（ショップは 2026-11-25 に「ほか」→ ショップへ移した）
     YA.slotBlock(body);
     // 最後に保存できた時刻（保存に失敗し続けていないかを見られるように）
     const ss = YA.saveState || {};
     const hm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
     body.append(h('div', { class: 'note', style: 'margin-top:2px' + (ss.lastFail && (!ss.lastOk || ss.lastFail > ss.lastOk) ? ';color:#b02020' : '') }, ss.lastOk ? `最後に保存できた時刻：${hm(ss.lastOk)}` + (ss.lastFail && ss.lastFail > ss.lastOk ? `（${hm(ss.lastFail)}に保存できませんでした）` : '') : ss.lastFail ? `保存できていません（${hm(ss.lastFail)}）` : 'この起動ではまだ保存していません'));
-    // 書き出し・復元・控え
-    body.append(h('div', { class: 'h', style: 'margin-top:8px' }, '書き出し・復元'), h('div', { class: 'row', style: 'gap:5px;flex-wrap:wrap;margin-top:3px' },
-      h('button', { class: 'btn sm', onclick: exportBox }, '書き出す（コピーして保管）'),
-      h('button', { class: 'btn sm', onclick: importBox }, '復元する（貼り付け）'),
-      store.get(YA.slotKey(app.slot) + '_bak', null) ? h('button', { class: 'btn sm', onclick: () => confirmBox('年度はじめの控えに戻しますか（いまの進み具合は消えます。' + ORIG_NOTE + '）', () => { app.w = store.get(YA.slotKey(app.slot) + '_bak', null); YA.saveWorld(true); rerender(); }, { yes: '控えに戻す', danger: true }) }, '控え（年度はじめ）に戻す') : null));
     if (YA.devOn()) testBlock(body);
     body.append(h('div', { class: 'h', style: 'margin-top:10px' }, 'この枠を最初からやり直す'), h('div', { class: 'note' }, '33人も成績も消えて、新しい指導者から始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#b02020', onclick: () => confirmBox('本当に最初からやり直しますか', () => { app.w = null; app.ng = null; store.set(YA.slotKey(app.slot), null); rerender(); }, { yes: 'やり直す', danger: true, note: '33人も成績も消えて、元に戻せません。' }) }, '最初からやり直す'));
+    if (app.w && !app.w.retired) YA.achBlock(body, { retireOnly: true });
   };
-  // 控えに戻す・復元で、予約したオリジナル選手がどうなるか
-  const ORIG_NOTE = '予約したオリジナル選手も戻ります（使ったチケットは戻りません）';
   // セーブ枠の一覧（設定と、引退後の画面から）
   YA.slotBlock = function (body) {
     const app = U().app;
@@ -227,42 +212,25 @@
     next();
   }
   // ---------- 文字の大きさ・お知らせの3段（決定76） ----------
-  function fontAndNotices(body, part) {
-    const app = U().app;
+  function fontAndNotices(body) {
     const store = U().store;
     const cur = store.get('fs', 1);
-    if (part !== 'notice') body.append(h('div', { class: 'h', style: 'margin-top:10px' }, '文字の大きさ'), h('div', { class: 'row', style: 'gap:5px;margin-top:3px' },
+    body.append(h('div', { class: 'h', style: 'margin-top:10px' }, '文字の大きさ'), h('div', { class: 'row', style: 'gap:5px;margin-top:3px' },
       ...YA.FONT_SCALES.map(([name], i) => h('button', { class: 'btn sm' + (cur === i ? ' on' : ''), onclick: () => { store.set('fs', i); YA.applyFontScale(i); rerender(); } }, name))));
-    if (!app.w || part === 'font') return;
-    const w = app.w;
-    w.noticeTier = w.noticeTier || {};
-    body.append(h('div', { class: 'row', style: 'margin-top:8px' }, h('div', { class: 'h grow' }, 'お知らせの重さ'), h('button', { class: 'btn sm', disabled: !Object.keys(w.noticeTier).length, why: 'いまは全部おすすめ（お知らせ）のままです', onclick: () => { w.noticeTier = {}; YA.saveWorld(true); rerender(); if (YA.toast) YA.toast('お知らせの重さを、全部おすすめに戻しました'); } }, '全部おすすめに戻す')), h('div', { class: 'note' }, '項目ごとに選べます。「必ず止める」はおまかせ進行でも止まります。「記録だけ」は出来事の記録にだけ残ります。'));
-    const kinds = YA.NOTICE_KINDS.map((x) => x[0]).concat(['そのほか']);
-    const grid = h('div', { class: 'ntgrid', style: 'display:grid;grid-template-columns:1fr 1fr;gap:3px 14px' });
-    body.append(grid);
-    for (const k of kinds) {
-      const t = w.noticeTier[k] || 2;
-      grid.append(h('div', { class: 'row', style: 'gap:3px' }, h('span', { class: 'grow', style: 'font-size:11.5px' }, k),
-        ...[1, 2, 3].map((n) => h('button', { class: 'btn sm' + (t === n ? ' on' : ''), style: 'padding:3px 8px;min-height:34px;font-size:11.5px', onclick: () => { w.noticeTier[k] = n; YA.saveWorld(true); rerender(); } }, YA.NOTICE_TIER_NAME[n]))));
-    }
   }
 
   // ---------- 実績と引退（決定51） ----------
   YA.achBlock = function (body, o) {
     const app = U().app;
     const w = app.w;
-    if (o && o.retireOnly) {
-      // 実績の一覧は系譜タブの「記録」にある。ここは引退だけ
-      const done = YA.achievements(w).filter((a) => a.done).length;
-      body.append(h('div', { class: 'row' }, h('div', { class: 'h grow' }, `実績 ${done}/${YA.achievements(w).length}`), h('button', { class: 'btn sm', onclick: () => { app.tab = 'lineage'; app.lt = 'ach'; rerender(); } }, '記録タブで実績を見る')));
-    } else body.append(h('div', { class: 'h' }, '実績'));
+    if (!(o && o.retireOnly)) body.append(h('div', { class: 'h' }, '実績'));
     if (!(o && o.retireOnly)) for (const a of YA.achievements(w)) {
       body.append(h('div', { class: 'pitem', style: 'cursor:default;gap:6px' },
         h('span', { class: 'chip ' + (a.done ? 'trait' : 'gray') }, a.done ? '達成' : '未達'),
         h('span', { class: 'grow', style: 'font-size:12px' }, a.name + (a.goal ? `（${Math.min(a.cur, a.goal)}/${a.goal}）` : '')),
         a.note ? h('span', { class: 'note' }, a.note) : null));
     }
-    body.append(h('div', { class: 'h', style: 'margin-top:10px' }, '引退'), h('div', { class: 'note' }, '指導者を引退して、ここまでの歩みをまとめます。引退すると続きは遊べません（書き出しで残せます）。'),
+    body.append(h('div', { class: 'h', style: 'margin-top:10px' }, '引退'), h('div', { class: 'note' }, '指導者を引退して、ここまでの歩みをまとめます。引退すると続きは遊べません。'),
       h('button', { class: 'btn', style: 'margin-top:5px;color:#b02020', onclick: () => confirmBox('指導者を引退しますか', () => { YA.retire(w); YA.saveWorld(true); rerender(); }, { yes: '引退する', danger: true, note: '引退すると、この指導者の人生はここで終わります。' }) }, '引退する'));
   };
   YA.views = YA.views || {};
@@ -289,8 +257,7 @@
     box.append(h('div', { class: 'row', style: 'margin-top:8px;gap:6px' },
       h('button', { class: 'btn', onclick: () => { app.retBrowse = 'more'; app.mt = 'alumni'; rerender(); } }, '名鑑・記録を見る'),
       h('button', { class: 'btn', onclick: () => V().modal((close) => { const bx = h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(560px,96%);max-height:94%;padding:12px;gap:6px;overflow:auto' }); YA.slotBlock(bx); bx.append(h('button', { class: 'btn', onclick: close }, '閉じる')); return bx; }) }, 'セーブ枠'),
-      h('button', { class: 'btn', onclick: exportBox }, 'セーブを書き出す'),
-      h('button', { class: 'btn pri', onclick: () => confirmBox(`枠${(app.slot || 0) + 1}のセーブを消して新しく始めますか（この指導者人生の記録はこの枠から消えます。残したいときは先に「セーブを書き出す」か、別の枠で始めてください）`, () => { const st = U().store; st.set(YA.slotKey(app.slot), null); app.w = null; app.ng = null; app.retBrowse = null; rerender(); }) }, '新しく始める')));
+      h('button', { class: 'btn pri', onclick: () => confirmBox(`枠${(app.slot || 0) + 1}のセーブを消して新しく始めますか（この指導者人生の記録はこの枠から消えます。残したいときは、別の枠で始めてください）`, () => { const st = U().store; st.set(YA.slotKey(app.slot), null); app.w = null; app.ng = null; app.retBrowse = null; rerender(); }) }, '新しく始める')));
     main.append(box);
   };
   // ---------- 名前の書き換え（決定52・54） ----------
@@ -387,41 +354,5 @@
     app.tab = 'home';
     app.view = 'pre';
     rerender();
-  }
-  function exportBox() {
-    const app = U().app;
-    const text = YA.exportWorld(app.w);
-    V().modal((close) => {
-      const ta = h('textarea', { readonly: true, style: 'width:100%;height:150px;font:10px monospace;border:1px solid #b9c7de;border-radius:8px;padding:6px' });
-      ta.value = text;
-      const msg = h('div', { class: 'note' }, `${(text.length / 1024).toFixed(0)}KB。全部選んでコピーして、メモなどに貼って保管してください。`);
-      return h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(680px,97%);padding:12px;gap:6px' }, h('div', { class: 'h' }, 'セーブデータの書き出し'), ta, msg,
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { ta.select(); try { if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (msg.textContent = 'コピーしました')).catch(() => document.execCommand('copy')); else document.execCommand('copy'); } catch (e) {} } }, 'コピー'), h('button', { class: 'btn pri', onclick: close }, '閉じる')));
-    });
-  }
-  function importBox() {
-    const app = U().app;
-    V().modal((close) => {
-      const ta = h('textarea', { placeholder: '書き出したセーブデータを貼り付けます', style: 'width:100%;height:130px;font:10px monospace;border:1px solid #b9c7de;border-radius:8px;padding:6px' });
-      const msg = h('div', { class: 'note' }, 'いまの枠のデータは、置き換わります。');
-      return h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(680px,97%);padding:12px;gap:6px' }, h('div', { class: 'h' }, 'セーブデータの復元'), ta, msg,
-        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: close }, 'やめる'), h('button', { class: 'btn pri', onclick: () => {
-          const r = YA.importWorld(ta.value.trim());
-          if (!r.ok) { msg.textContent = r.msg; return; }
-          // いまの進み具合を上書きする前に確かめる
-          confirmBox(`枠${(app.slot || 0) + 1}を、貼り付けたセーブ（${YA.slotSummary(r.world) || ''}）で置き換えますか（いまの進み具合は消えます。${ORIG_NOTE}）`, () => {
-            // 書き出しの時点で予約していたオリジナル選手は、チケットの使用の記録と合うものだけ戻す（同じチケットで二度迎えない）
-            const before = (r.world.originals || []).length;
-            r.world.originals = YA.origFilter ? YA.origFilter(r.world.originals, YA.ent, false) : [];
-            const dropped = before - r.world.originals.length;
-            app.w = r.world;
-            app.loadErr = null;
-            YA.saveWorld(true);
-            close();
-            rerender();
-            if (dropped > 0) { try { YA.toast(`予約していたオリジナル選手のうち${dropped}人は、チケットの記録と合わないので戻しませんでした`); } catch (e) { /* 画面なし */ } }
-          }, { yes: '置き換える', danger: true });
-        } }, '復元する')));
-    });
   }
 })();

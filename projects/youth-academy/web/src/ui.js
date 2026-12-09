@@ -290,7 +290,7 @@
   // ---------- 布陣ボード（指で動かす・升目に吸い付く） ----------
   // 横向き（右へ攻める）。左サイドが上。相手陣の奥（92m より先）は使わないので切り落として、そのぶん大きく見せる
   const VIEW_LEN = 92;
-  const TALL_K = 0.65, TALL_S = 0.8;
+  const TALL_K = 0.4, TALL_S = 0.72; // 2026-12-09「フォーメーション画面もう少し小さく」→ 3分の1小さく（高さ約300px→約200px）
   function boardEl(t, opts) {
     // 縦画面（2026-12-04 縦だけにした）では縦長のピッチ（上が相手ゴール）に描く。芝と線は横の絵を回して描き、
     // 選手・名前・位置の札は回さずに縦の座標へ置く（字が横倒しにならない）。jsdom など matchMedia が無いときは横のまま
@@ -298,7 +298,7 @@
     // 縦のピッチは縦方向を TALL_K に詰める（2026-12-07「フォーメーションが大きすぎる」：幅いっぱいで高さ約500px→約300px）。丸と字は TALL_S 倍
     const K = tall ? TALL_K : 1;
     const wrap = h('div', { class: 'board' + (tall ? ' tall' : '') });
-    const svg = s('svg', { viewBox: tall ? `-3 0 ${W + 6} ${(VIEW_LEN + 7) * K}` : `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
+    const svg = s('svg', { viewBox: tall ? `-3 0 ${W + 6} ${VIEW_LEN * K + 4.6}` : `-3 -3 ${VIEW_LEN + 3} ${W + 6}`, preserveAspectRatio: 'xMidYMid meet' });
     // 横の絵の座標 (長さ方向, 幅方向) → 縦の絵：(幅方向, VIEW_LEN − 長さ方向)
     const pitch = tall ? s('g', { transform: `matrix(0 ${-K} 1 0 0 ${VIEW_LEN * K})` }) : svg;
     if (tall) svg.append(pitch);
@@ -688,13 +688,48 @@
       st.msgs = [msg];
     }
     const samePick = (a, x) => a.k === x.k && a.i === x.i && a.id === x.id;
+    // 2026-12-09 ユーザー「スタメンと控えが変えにくい」：ピッチの子を押すと、入れ替える相手（ベンチと控え外）の一覧が下から出る。
+    // 並びはその位置に向いている順（力×適性）。今の先発より上の子に ▲。押すとそのまま入れ替わる
+    function openSwap(i) {
+      if (!YA._v || !YA._v.modal || !app.w || app.view !== 'pre') return;
+      const p15 = YA.pos15OfSlot(t.lineup[i], i);
+      const cur = t.players[t.lineup[i].pid];
+      const gk = slotIsGK(i);
+      const inSq = new Set(t.lineup.map((s2) => s2.pid).concat(t.bench));
+      const base = YA.slotValue(cur, p15);
+      const cands = t.bench.map((id) => [t.players[id], { k: 'B', id }, 'ベンチ'])
+        .concat(Object.values(app.w.players).filter((p) => !inSq.has(p.id)).map((p) => [p, { k: 'R', id: p.id }, p.team === 'B' ? '控え外B' : '控え外']))
+        .filter(([p]) => p && (p.pos === 'GK') === gk)
+        .sort((a, b) => (a[0].inj > 0) - (b[0].inj > 0) || YA.slotValue(b[0], p15) - YA.slotValue(a[0], p15));
+      const row = ([p, x, tag]) => {
+        const a = p.apt ? p.apt[p15] : null;
+        const f = p.form || 0;
+        const tired = Math.round(p.fat || 0);
+        return h('button', { class: 'pitem swaprow', style: 'min-height:38px;padding:3px 6px;gap:4px;font-size:11.5px', onclick: () => handlePick(x) },
+          h('b', { class: 'swapup', style: 'width:13px;flex:none;color:#7fd99b' }, !(p.inj > 0) && YA.slotValue(p, p15) > base + 0.01 ? '▲' : ''),
+          posChip(p), h('span', { class: 'num' }, p.num), h('span', { class: 'nm grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:2.6em;text-align:left' }, surname(p)), gtag(p),
+          h('span', { class: 'sub', style: 'font-size:10.5px;flex:none' }, tag),
+          a != null ? h('span', { class: 'chip ' + (a >= 14 ? 'trait' : 'gray'), style: 'font-size:10.5px' }, YA.aptLabel(a)) : null,
+          h('b', { style: 'width:26px;text-align:right' }, YA.rating(p)),
+          h('b', { style: `width:13px;text-align:center;color:${f >= 1 ? '#7fd99b' : f <= -1 ? '#ff8a7a' : 'var(--sub)'}` }, f >= 1 ? '↑' : f <= -1 ? '↓' : '→'),
+          p.inj > 0 ? h('span', { class: 'fit bad' }, '怪') : h('div', { class: 'bar stam', style: 'width:22px' }, h('i', { style: `width:${100 - tired}%;background:${tired > 60 ? '#d63a3a' : tired > 40 ? '#f0a020' : '#1a9d57'}` })));
+      };
+      const shut = (keep) => { if (st.swapClose) st.swapClose(); st.swapClose = null; if (!keep) { st.pick = null; renderBody(); board.redraw(); } };
+      st.swapClose = YA._v.modal(() => h('div', { class: 'sheet-in swapsheet', style: 'flex:none;align-self:flex-end;width:100%;max-height:74%;padding:8px;gap:4px' },
+        h('div', { class: 'row', style: 'gap:6px' }, posChip(cur), h('b', { class: 'grow', style: 'min-width:0' }, `${cur.num} ${surname(cur)} と入れ替える`), h('span', { class: 'sub' }, `${YA.POS_LABEL[p15]} ${YA.aptLabel(cur.apt ? cur.apt[p15] : 17)}・${YA.rating(cur)}`), h('button', { class: 'btn sm', onclick: () => shut() }, 'やめる')),
+        h('div', { class: 'note' }, 'この位置に向いている順。▲は今の先発より上。右は 適性・力・調子・疲れ。'),
+        h('div', { class: 'swaplist', style: 'flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px' }, cands.map(row)),
+        h('button', { class: 'btn sm', onclick: () => shut(true) }, 'ピッチの選手どうしで入れ替える')));
+    }
     function handlePick(x) {
       const a = st.pick;
+      if (st.swapClose) { st.swapClose(); st.swapClose = null; }
       if (!a) {
         st.pick = x;
         if (x.k === 'L') st.sel = x.i;
         renderBody();
         board.redraw();
+        if (x.k === 'L') openSwap(x.i);
         return;
       }
       if (samePick(a, x)) {
@@ -919,7 +954,7 @@
       home: ['ホーム', '今週やること・お知らせ・会話・日程。「次の週へ」「次の試合まで」で進めます。'],
       train: ['練習', '曜日ごとのメニュー、選手ごとの重点と特性練習、休ませる、練習試合。'],
       club: ['クラブ', '予算・スタッフ・施設・信頼度・契約・トップ・スカウトとセレクション・U-15。'],
-      more: ['ほか', '名鑑・記録・年表・ショップ・設定。'],
+      more: ['ほか', 'ショップ・設定・遊び方。'],
     }[app.tab];
     main.append(h('div', { class: 'card big-note grow' }, h('div', { class: 'h', style: 'font-size:16px' }, info[0]), h('p', {}, info[1]), h('p', { class: 'sub' }, 'この試作は「試合」だけを遊べます。ほかの画面は、試合が面白いと分かってから作ります。'), h('button', { class: 'btn pri', onclick: () => { app.tab = 'match'; render(); } }, '試合へ')));
   }

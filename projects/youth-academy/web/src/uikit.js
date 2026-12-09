@@ -7,10 +7,11 @@
   const u = (k) => (K[k] ? `url("${K[k]}")` : 'none');
   // ボタンの台：縁の厚み（絵の px → 画面の px）
   const plate = (k) => `border-style:solid;border-color:transparent;border-image:${u(k)} 18 24 24 24 fill / 8px 10px 10px 10px stretch;background:none`;
+  // 2026-12-09 ユーザー「画面もう少し明るくして」→ 紺のまま、地・札・字を一段ずつ明るくした
   const css = `
 :root{
-  --bg:#0a1324; --paper:#13233f; --ink:#e8eef9; --sub:#9db0cf; --line:rgba(214,178,92,.30);
-  --gold:#e8c264; --gold-l:#f7dc8c; --gold-d:#a8822e; --night:#0d1a31; --night2:#172b4d;
+  --bg:#13213f; --paper:#1e3560; --ink:#f2f6fd; --sub:#b3c2de; --line:rgba(214,178,92,.30);
+  --gold:#e8c264; --gold-l:#f7dc8c; --gold-d:#a8822e; --night:#172a50; --night2:#23406f;
   --shadow:0 3px 10px rgba(0,0,0,.45); --shadow-s:0 2px 6px rgba(0,0,0,.4);
 }
 html,body{background:var(--bg)}
@@ -19,13 +20,13 @@ html,body{background:var(--bg)}
 body{background:
   radial-gradient(120% 70% at 18% -10%,rgba(255,236,170,.16),transparent 55%),
   radial-gradient(120% 70% at 82% -10%,rgba(190,215,255,.14),transparent 55%),
-  linear-gradient(180deg,#0f1d38 0%,#0a1324 55%,#08101f 100%)}
+  linear-gradient(180deg,#1c315a 0%,#13213f 55%,#0f1b35 100%)}
 #app{background:inherit}
 
 /* 左の帯：紺の金属と金のアイコン */
-#rail{background:linear-gradient(180deg,#101f3b,#081226);box-shadow:inset -1px 0 0 rgba(232,194,100,.45),3px 0 10px rgba(0,0,0,.5)}
+#rail{background:linear-gradient(180deg,#1a2e55,#101d3a);box-shadow:inset -1px 0 0 rgba(232,194,100,.45),3px 0 10px rgba(0,0,0,.5)}
 #rail .logo{color:var(--gold-l);text-shadow:0 1px 0 #000}
-#rail button.tab{color:#a9b7d2}
+#rail button.tab{color:#bdc9e0}
 #rail button.tab i.ic{display:block;width:24px;height:24px;font-size:0;background-position:center;background-size:contain;background-repeat:no-repeat;opacity:.62;filter:saturate(.75)}
 #rail button.tab.on{background:linear-gradient(180deg,rgba(232,194,100,.22),rgba(232,194,100,.06));color:#fff;box-shadow:inset 0 0 0 1px rgba(232,194,100,.55),0 0 12px rgba(232,194,100,.18)}
 #rail button.tab.on::before{background:linear-gradient(180deg,var(--gold-l),var(--gold-d))}
@@ -34,27 +35,27 @@ body{background:
 ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((k) => `#rail i.ic-${k}{background-image:${u('ic_' + k)}}`).join('\n')}
 
 /* カード：濃紺の板＋金の縁（角の飾り）。縁の絵は中身に少し重ねる */
-.card{background:linear-gradient(180deg,rgba(29,52,94,.94),rgba(13,26,50,.96));border:3px solid transparent;border-image:${u('card')} 34 / 15px stretch;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:var(--ink)}
+.card{background:linear-gradient(180deg,rgba(42,72,124,.94),rgba(24,44,82,.96));border:3px solid transparent;border-image:${u('card')} 34 / 15px stretch;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.45);color:var(--ink)}
 /* 試合中・試合後（実況・採点・数字・時計） */
-.feed,.mrate,.mstat,.clock,.comm,.logpop{background:linear-gradient(180deg,rgba(25,45,82,.95),rgba(12,24,46,.96));border:1px solid rgba(232,194,100,.32);color:var(--ink)}
-.feed .fl{color:#b4c2dc}.feed .fl.key,.fhead,.fbeats,.mrate .rrow,.mstat .srow b,.mstat .shead,.mstat .sgoals,.mrate .rdet b,.comm,.fcard .tag{color:var(--ink)}
+.feed,.mrate,.mstat,.clock,.comm,.logpop{background:linear-gradient(180deg,rgba(36,62,108,.95),rgba(22,40,74,.96));border:1px solid rgba(232,194,100,.32);color:var(--ink)}
+.feed .fl{color:#c6d2e8}.feed .fl.key,.fhead,.fbeats,.mrate .rrow,.mstat .srow b,.mstat .shead,.mstat .sgoals,.mrate .rdet b,.comm,.fcard .tag{color:var(--ink)}
 .feed .fl b,.fhead b,.comm .min{background:rgba(232,194,100,.22);color:var(--gold-l)}
 .fcard{background:rgba(70,130,240,.12);border-color:rgba(110,160,255,.4)}.fcard.ag{background:rgba(214,58,58,.12);border-color:rgba(240,110,100,.45)}
 .fcard .tag{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
-.mrate .rtabs button{background:rgba(255,255,255,.06);color:#b4c2dc;border-color:rgba(232,194,100,.25)}
+.mrate .rtabs button{background:rgba(255,255,255,.06);color:#c6d2e8;border-color:rgba(232,194,100,.25)}
 .mrate .rtabs button.on{background:linear-gradient(180deg,var(--gold-l),var(--gold));color:#3a2700;border-color:var(--gold)}
 .mrate .rrow.on,.mrate .rdet{background:rgba(232,194,100,.1)}
 .mrate .rrow b.hi{color:#5fd98f}.mrate .rrow b.lo{color:#ff8a7a}
 .mstat .sgoals .ag{color:#ff8a7a}
 .scoreboard,.res-score,.speeds{background:linear-gradient(180deg,#1a2f57,#0b1630);border:1px solid rgba(232,194,100,.45)}
-.tag{background:#13233f;color:var(--ink)}
+.tag{background:#1e3560;color:var(--ink)}
 .tl .it.goal{background:rgba(232,194,100,.16);border-color:rgba(232,194,100,.5)}.tl .it.ogoal{background:rgba(214,58,58,.16);border-color:rgba(240,110,100,.45)}
 .msglog{color:var(--ink)}.msglog div{background:rgba(80,140,240,.14)}
 .nsay{background:rgba(232,194,100,.14);color:#f3e6c0}
 .aptchip{background:rgba(255,255,255,.06)}.aptchip.cur{background:rgba(232,194,100,.2)}.aptchip.best{background:rgba(60,200,120,.18)}
 .gline.tip{background:rgba(232,194,100,.12)}
 .ovstats>div{background:rgba(255,255,255,.05)}.ovstats b{color:var(--gold-l)}
-.stars .on{color:var(--gold-l)}.stars .mid{color:#8d97ab}.stars .off{color:#4f5a70}
+.stars .on{color:var(--gold-l)}.stars .mid{color:#a3adc0}.stars .off{color:#4f5a70}
 /* 黄色の札の上の星（伸びしろ）は濃い字のまま */
 .chip .stars .on{color:#3a2700}.chip .stars .mid{color:#8a6a1a}.chip .stars .off{color:rgba(58,39,0,.32)}
 .np-item{color:#1b1712}
@@ -93,7 +94,7 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 .bar{background:rgba(255,255,255,.1)}
 .sheet{background:rgba(3,8,18,.7)}
 .sheet-in{background:linear-gradient(180deg,#13254a,#0a1426);border:1px solid rgba(232,194,100,.35)}
-.subdot{box-shadow:0 0 0 2px #0d1a31}
+.subdot{box-shadow:0 0 0 2px #172a50}
 [data-tip]{text-decoration-color:rgba(255,255,255,.35)}
 
 .card.todo{border:1px solid rgba(232,194,100,.5)!important;border-image:none!important}

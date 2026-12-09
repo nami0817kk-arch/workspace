@@ -389,7 +389,7 @@
     const one = (el, fs) => { if (!el) return el; const t = el.textContent; el.style.cssText += `;font-size:${fs || 10.5}px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0`; if (t) el.setAttribute('data-tip', t); return el; };
     const col = () => h('div', { class: 'pcol', style: 'display:flex;flex-direction:column;gap:4px;min-width:0' });
     // 1列目：能力の表
-    box.append(tight(h('div', { class: 'psec ovsec' }, h('div', { class: 'ovh' }, '能力'), abTable(p))));
+    const abSec = tight(h('div', { class: 'psec ovsec' }, h('div', { class: 'ovh' }, '能力'), abTable(p)));
     // 2列目：伸び方と隠れた力（札1行）・プロフィール・ポジション
     const c2 = col();
     {
@@ -431,24 +431,11 @@
         pos.remove();
       } else if (pos) { tight(pos); c2.append(pos); }
     }
-    box.append(c2);
     // 3列目：状態（8週のグラフは低く）・試合（1行）・特性・性格と相性・課題中のこの子と
     const c3 = col();
     {
-      const st = tight(by('状態'));
-      if (st) {
-        // 状態の札は1行の言葉に（気になるもの＝bad を先に、赤字で）。全部は押すと出る
-        const sc = st.querySelector('.ovchips');
-        if (sc) {
-          const fs = [...sc.querySelectorAll('.fit')].sort((a, b) => b.classList.contains('bad') - a.classList.contains('bad'));
-          const line = h('div', { class: 'ovchips1', style: 'font-size:10.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', 'data-tip': fs.map((f) => f.textContent).join('・') }, ...fs.map((f, i) => h('span', { style: f.classList.contains('bad') ? 'color:#ff8a7a;font-weight:800' : f.classList.contains('good') ? 'color:#7fd99b' : '' }, (i ? '・' : '') + f.textContent)));
-          sc.replaceWith(line);
-        }
-        for (const x of st.querySelectorAll('.ovinfo')) one(x, 10.5);
-        const g = st.querySelector('svg.wk8');
-        if (g) { g.setAttribute('preserveAspectRatio', 'none'); g.style.cssText = 'display:block;width:100%;height:34px;margin-top:2px'; const lg = g.querySelector('text'); if (lg) { g.setAttribute('data-tip', lg.textContent); lg.remove(); g.setAttribute('viewBox', '0 0 160 46'); } }
-        c3.append(st);
-      }
+      // 2026-12-09 ユーザー「プロフィールの状態は不要」：状態（調子・疲れ・8週のグラフ）は出さない
+      const st = by('状態'); if (st) st.remove();
       const gm = tight(by('試合'));
       if (gm) {
         const hd = gm.querySelector(':scope > .ovh');
@@ -512,7 +499,9 @@
       const used = new Set([...c2.querySelectorAll('.ovsec'), ...c3.querySelectorAll('.ovsec'), ...c2.children, ...c3.children]);
       for (const s of secs) if (!used.has(s) && s.parentNode && !s.parentNode.closest('.ovsec')) { tight(s); for (const x of s.querySelectorAll('.ovinfo, .ovtext')) one(x, 10.5); c3.append(s); }
     }
-    box.append(c3);
+    // 2026-12-09 ユーザー「ポジションと能力さき」：プロフィールとポジション → 能力 → 伸び方 → 特性 → 性格と相性 → 試合 → 残り
+    const rank = (s) => { const x = s.querySelector('.ovh'); const t = x ? x.textContent : ''; return s === abSec ? 1 : t.startsWith('プロフィール') ? 0 : /^(伸び方|隠れた力)/.test(t) ? 2 : t.startsWith('特性') ? 3 : t.startsWith('性格') ? 4 : t.startsWith('試合') ? 5 : 6; };
+    box.append(...[abSec, ...c2.children, ...c3.children].map((s, i) => [rank(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]));
     return box;
   }
   // プロフィールの2列目と3列目の背をならす balanceProf は、2026-12-04 の縦画面で1列に積んだのでやめた（列がないので、ならす必要がない）

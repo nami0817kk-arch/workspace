@@ -9,7 +9,7 @@
   #app{flex-direction:column}
   #main{order:1;padding:calc(6px + var(--sat)) calc(8px + var(--sar)) 6px calc(8px + var(--sal))}
   #rail{order:2;width:auto;height:auto;flex:none;flex-direction:row;gap:0;align-items:stretch;padding:2px calc(2px + var(--sar)) calc(2px + var(--sab)) calc(2px + var(--sal));
-    background:linear-gradient(180deg,#13254a,#081226);box-shadow:inset 0 1px 0 rgba(232,194,100,.5),0 -4px 12px rgba(0,0,0,.55)}
+    background:linear-gradient(180deg,#1d3462,#101d3a);box-shadow:inset 0 1px 0 rgba(232,194,100,.5),0 -4px 12px rgba(0,0,0,.55)}
   #rail .logo{display:none}
   #rail button.tab{flex:1;min-width:0;margin:2px 1px;min-height:52px;padding:5px 0 3px;font-size:10.5px;border-radius:10px}
   #rail button.tab i.ic{width:26px;height:26px}
@@ -80,7 +80,7 @@
   .pre-top .opp{order:3;flex:1 1 100%}
   .pre-body{flex-direction:column;flex:none;min-height:auto}
   .boardwrap{width:auto;min-width:0;max-width:none}
-  .board.tall{flex:none;width:100%;aspect-ratio:74 / 64.35} /* ui.js の TALL_K=0.65 に合わせる */
+  .board.tall{flex:none;width:100%;aspect-ratio:74 / 41.4} /* ui.js の TALL_K=0.4（下の余白 4.6 は詰めない＝GK の名前が切れないように） に合わせる */
   .boardwrap .fm-row{flex-wrap:nowrap}
   .boardwrap .fm-row .btn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pre .panel{flex:none;min-height:auto}

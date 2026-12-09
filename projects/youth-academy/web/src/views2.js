@@ -365,11 +365,11 @@
     const w = W();
     const ui = U().app;
     // 卒業生名鑑と実績は系譜タブにまとめた（2026-11-18 ユーザビリティ7：2つのタブに同じ画面があった）。名鑑は系譜タブがここを借りて出す
-    // 2026-11-25 画面の構成の作り直し（ユーザー決定）：ショップ・設定・遊び方（用語集も）・引退。
+    // 2026-12-09「他画面をシンプルに」：小タブは ショップ・設定・遊び方 の3つ（引退は設定の一番下・用語集はなくした）。
     // クラブ史は記録 → クラブの歴史へ、Bチームは試合前の A／B の切り替えへ移した（記録がクラブ史を借りて出すので 'rec' の中身は残す）
-    if (U().app.tab === 'more' && (!ui.mt || ['rec', 'bteam', 'help'].indexOf(ui.mt) >= 0 || (ui.mt === 'alumni' && !(w && w.retired)))) ui.mt = ui.mt === 'help' ? 'howto' : 'set';
+    if (U().app.tab === 'more' && (!ui.mt || ['rec', 'bteam', 'help', 'ach'].indexOf(ui.mt) >= 0 || (ui.mt === 'alumni' && !(w && w.retired)))) ui.mt = ui.mt === 'help' ? 'howto' : 'set';
     ui.mt = ui.mt || 'set';
-    const tabs = h('div', { class: 'tabs' }, [['shop', 'ショップ'], ['set', '設定'], ['howto', '遊び方'], ['ach', '引退']].map(([k, n]) => h('button', { class: 'btn' + (ui.mt === k ? ' on' : ''), onclick: () => { ui.mt = k; rerender(); } }, n)));
+    const tabs = h('div', { class: 'tabs' }, [['shop', 'ショップ'], ['set', '設定'], ['howto', '遊び方']].map(([k, n]) => h('button', { class: 'btn' + (ui.mt === k ? ' on' : ''), onclick: () => { ui.mt = k; rerender(); } }, n)));
     const body = h('div', { class: 'card pbody', style: 'flex:1;min-height:0' });
     if (ui.mt === 'alumni') {
       // 絞り込み：全員・プロ・海外・代表・タイトル
@@ -414,7 +414,6 @@
       if (YA.shopBlock) YA.shopBlock(body);
     } else if (ui.mt === 'howto') {
       if (YA.howtoEl) body.append(YA.howtoEl());
-      if (YA.glossaryEl) body.append(h('div', { class: 'h', style: 'margin-top:10px' }, '用語集'), YA.glossaryEl());
     } else if (ui.mt === 'help') {
       if (YA.glossaryEl) body.append(YA.glossaryEl());
     } else if (ui.mt === 'bteam') {
