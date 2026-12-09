@@ -75,6 +75,15 @@ docs/topic-types.md の「型ごとの本編 5 章の並べ方」の表を使う
 
 ## 測り直すとき（「型を測り直して」「他チャンネルを調べて」）
 
+**まずは `tools/topicscan.py`（2026-12-09、下の道具をつないだもの）**。手順は `docs/topic-queue.md` の冒頭:
+
+```
+python tools/topicscan.py scan 語.txt 出力フォルダ     # 検索→チャンネル選び→約90本ずつ→家族ごとの当てたチャンネル数（report.md）
+python tools/topicscan.py report 出力フォルダ          # FAMILIES を直したあと、取り直さずに表だけ作り直す
+python tools/topicscan.py check 候補.txt              # 候補ごとの直近3か月の先行（上位3本）と、うちの同じ回
+```
+題材の順番待ちは `docs/topic-queue.md`（○× はユーザー）。下は個別の道具（型の測り直しに使う）。
+
 道具は `projects/naze/tools/`。YouTube のページを読むだけで、API キーは要らない。作業は scratchpad でやり、JSON は git に入れない。
 
 ```

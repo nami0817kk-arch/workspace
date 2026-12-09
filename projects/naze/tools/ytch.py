@@ -39,29 +39,34 @@ def next_token(d):
     for c in find(d, "continuationItemRenderer", []):
         t = find(c, "token", [])
         if t: return t[0]
-names = [l.strip() for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
-pages = int(sys.argv[3]) if len(sys.argv) > 3 else 3
-res = {}
-for name in names:
-    try:
-        d, _, _ = page("https://www.youtube.com/results?search_query=" + urllib.parse.quote(name) + "&sp=EgIQAg%3D%3D")
-        ch = find(d, "channelRenderer", [])
-        c = next((x for x in ch if name[:5] in x["title"]["simpleText"]), ch[0])
-        base = c["navigationEndpoint"]["browseEndpoint"].get("canonicalBaseUrl") or "/channel/" + c["channelId"]
-        v, key, ver = page("https://www.youtube.com" + base + "/videos")
-        new = rows_of(v); tok = next_token(v)
-        for _ in range(pages - 1):
-            if not tok: break
-            x = cont(tok, key, ver); new += rows_of(x); tok = next_token(x); time.sleep(0.4)
-        pop = []
-        chips = find(v, "chipViewModel", [])
-        pc = next((ch_ for ch_ in chips if "人気" in ch_.get("text", "")), None)
-        if pc:
-            t = find(pc, "token", [])
-            if t: pop = rows_of(cont(t[0], key, ver))
-        res[c["title"]["simpleText"]] = dict(base=base, subs=c.get("videoCountText", {}).get("simpleText", ""), new=new, pop=pop)
-        print(name, len(new), len(pop), flush=True)
-    except Exception as e:
-        print("err", name, repr(e)[:120], flush=True)
-    time.sleep(0.6)
-json.dump(res, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+def channels(names, pages=3):
+    """チャンネル名ごとに、新しい順(pages ページ)と人気順を取る。"""
+    res = {}
+    for name in names:
+        try:
+            d, _, _ = page("https://www.youtube.com/results?search_query=" + urllib.parse.quote(name) + "&sp=EgIQAg%3D%3D")
+            ch = find(d, "channelRenderer", [])
+            c = next((x for x in ch if name[:5] in x["title"]["simpleText"]), ch[0])
+            base = c["navigationEndpoint"]["browseEndpoint"].get("canonicalBaseUrl") or "/channel/" + c["channelId"]
+            v, key, ver = page("https://www.youtube.com" + base + "/videos")
+            new = rows_of(v); tok = next_token(v)
+            for _ in range(pages - 1):
+                if not tok: break
+                x = cont(tok, key, ver); new += rows_of(x); tok = next_token(x); time.sleep(0.4)
+            pop = []
+            chips = find(v, "chipViewModel", [])
+            pc = next((ch_ for ch_ in chips if "人気" in ch_.get("text", "")), None)
+            if pc:
+                t = find(pc, "token", [])
+                if t: pop = rows_of(cont(t[0], key, ver))
+            res[c["title"]["simpleText"]] = dict(base=base, subs=c.get("videoCountText", {}).get("simpleText", ""), new=new, pop=pop)
+            print(name, len(new), len(pop), flush=True)
+        except Exception as e:
+            print("err", name, repr(e)[:120], flush=True)
+        time.sleep(0.6)
+    return res
+
+
+if __name__ == "__main__":
+    res = channels([l.strip() for l in open(sys.argv[1], encoding="utf-8") if l.strip()], int(sys.argv[3]) if len(sys.argv) > 3 else 3)
+    json.dump(res, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
