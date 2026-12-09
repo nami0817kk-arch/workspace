@@ -1,6 +1,6 @@
 """見た目を数字で見比べる(2026-12-09)。手本の動画と新しい動画を渡すと、色・輪郭・ぼけ・絵の動きを並べた表と、コマを並べた絵を出す。
 
-python tools/lookdiff.py 手本.mp4 新しい.mp4 [出力.png]
+python tools/lookdiff.py 手本.mp4 新しい.mp4 [出力.png]     … どちらも、コマの画像を入れたフォルダでもよい(動きと切り替えは出ない)
 
 見るだけの道具。qc の関門には入れていない。手本はうちで OK をもらった動画を使う(他チャンネルの見た目はまねない)。
 数字は目で確かめる: 出た絵を必ず見る(測る道具のほうが間違うことがある)。
@@ -21,6 +21,12 @@ ROWS = ("明るさ", "コントラスト", "彩度", "真っ黒%", "輪郭%", "�
 
 
 def frames(video: Path) -> np.ndarray:
+    if video.is_dir():                                        # コマの画像のフォルダ(他チャンネルの回は、再生した画面を撮ったコマで測る)
+        imgs = [cv2.imdecode(np.fromfile(str(q), np.uint8), cv2.IMREAD_COLOR) for q in sorted(video.glob("*.png")) + sorted(video.glob("*.jpg"))]
+        if not imgs:
+            raise SystemExit(f"コマの画像が無い: {video}")
+        h = round(imgs[0].shape[0] * W / imgs[0].shape[1] / 2) * 2
+        return np.stack([cv2.resize(x, (W, h), interpolation=cv2.INTER_AREA) for x in imgs])
     from naze.config import ffmpeg
     p = subprocess.run([ffmpeg(), "-loglevel", "error", "-i", str(video), "-vf", f"fps={FPS},scale={W}:-2", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
                        capture_output=True, check=True)
@@ -76,8 +82,12 @@ def sheet(a: np.ndarray, b: np.ndarray, out: Path, n: int = 6) -> None:
 def main(ref: str, new: str, out: str = "lookdiff.png") -> None:
     a, b = frames(Path(ref)), frames(Path(new))
     ma, mb = measure(a), measure(b)
+    still = [k for k in ROWS[6:] if Path(ref).is_dir() or Path(new).is_dir()]   # 飛び飛びのコマでは動きと切り替えは測れない
     print(f"{'':<10}{'手本':>9}{'新しい':>9}{'差':>9}")
     for k in ROWS:
+        if k in still:
+            print(f"{k:<10}{'コマの画像では測れない':>20}")
+            continue
         print(f"{k:<10}{ma[k]:>10.1f}{mb[k]:>10.1f}{mb[k] - ma[k]:>+10.1f}")
     sheet(a, b, Path(out))
     print(f"並べた絵: {out}(上=手本 下=新しい)。数字は絵を見て確かめる")
