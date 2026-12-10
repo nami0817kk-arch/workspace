@@ -1,0 +1,189 @@
+# 物語完結型ショート 家康if s5（2026-12-10）。本編 scripts/ieyasu-if-story.yaml（もしも徳川家康が秀吉に従わなかったら。12/13 12:00 予約、video_id AYTTbY0C8IY）の第6章・第8章・まとめ（分岐1・分岐3）から。12/14 18:30 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 徳川家康if_facts_20261207.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ieyasuif/main/）と実在の絵図・肖像。S16・S17（もしもの場面。季節の出ない夕暮れ）・S05（書状）・S01（家康の想像図）・S06（和本）。
+#   土佐国絵図（1837年）・越中富山城図（江戸時代）・相州小田原城図（江戸時代）・北条氏政像は、場所・人を示すため（当時の姿としては出さない）。
+# 切り口：天正14年11月4日付 上杉景勝あて秀吉直書＝家康が上洛しなければ、用心のため秀吉が三河の境目へ動座し、北国衆と近江の者を「宰相」に付けて関東へ差し向けると決めていた（ieyasuif-51）。
+#   戦って降伏した大名のその後：長宗我部元親＝土佐1国（ieyasuif-57）／佐々成政＝新川郡だけ（ieyasuif-59）／島津義久＝義久に薩摩、義弘に大隅と日向の一部（鹿児島県 ieyasuif-61）／
+#   北条＝21万とも22万ともいわれる軍に囲まれ、およそ3か月で城を開いた（4月3日→7月5日＝89〜92日）、関東を失った（ieyasuif-63・68）。
+#   推論は本編の第8章・まとめのまま（早く降伏すれば三河など、もとの国のいくつかを残された見込み／長く抗えば5か国すべてを失ったかもしれない）。「ここからは推論だ」と言ってから。新しい推論を足さない。
+#   最後の問い（史実で上洛が決まった日、家臣の日記に何と書かれたか）の答え（「殿様、御上洛に、相定まり候」）は本編の第4章とまとめにあり、このショートでは言わない。
+title: もしも家康が｜秀吉に従わなかったら
+yt_title: もしも徳川家康が秀吉に従わなかったら　秀吉は三河の境目まで出向くと書いていた　戦って降伏した長宗我部・佐々・島津・北条のその後
+description: '天正14年11月4日付の上杉景勝あての書状に、秀吉は、家康が上洛しなければ、自分が三河の境目まで出向き、北国の軍勢と近江の者たちを関東へ差し向けると決めていた、と書いています。
+
+
+  同じころ秀吉と戦って降伏した大名は、長宗我部元親が土佐1国、佐々成政が越中の新川郡だけ、島津は薩摩と大隅・日向の一部を残され、およそ3か月こもった北条は関東を失いました。ここから先は推論です。もしも家康が戦っていたら、徳川家は5か国を保てなかった見込みが高いと考えられます。
+
+
+  本編では、もしも家康が秀吉に従わなかったら徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#徳川家康'
+- '#歴史のif'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/ieyasuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ieyasuif_story_s5
+header:
+  tag: 徳川家康（もしもの話）
+  title: 従わなかったら、徳川家は《残った》？
+now:
+- {at: もしも徳川家康が, text: 天正14年　もしも, point: 1}
+- {at: 天正14年11月4日, text: 天正14年11月　書状, point: 1}
+- {at: 四国の, text: 天正13年　四国, point: 0}
+- {at: 越中の, text: 天正13年　越中, point: 0}
+- {at: 九州の, text: 天正15年　九州, point: 2}
+- {at: 小田原の, text: 天正18年　小田原, point: 3}
+- {at: ここからは推論, text: もしも, point: 1}
+timeline:
+- {label: '1585'}
+- {label: '1586'}
+- {label: '1587'}
+- {label: '1590'}
+shots:
+  S17:
+    kind: ai
+    file: ieyasuif/main/S17.jpg
+    focus: [0.3, 0.35]
+    move: in
+    must: 櫓の上から遠くの軍勢を見る武将の後ろ姿（もしも）
+  S01:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: right
+    must: 家康（想像図）
+    zoom: 0.8
+  S05:
+    kind: ai
+    file: ieyasuif/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 書状と朱の印
+  S16:
+    kind: ai
+    file: ieyasuif/main/S16.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 国境の川と対岸の大軍の篝火（もしも）
+  S06:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 和本
+  TOSA:
+    kind: real
+    image: paintings/ryoma_tosa_kuniezu_1837.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《土佐国絵図》（1837年）
+    must: 土佐の国絵図
+    text_box: true
+  TOYAMA:
+    kind: real
+    image: paintings/toshiie_toyama_castle_ndl226_trim.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 『日本古城絵図』越中富山城図の部分（江戸時代、国立国会図書館蔵）
+    must: 越中の城の絵図
+    text_box: true
+  S06r:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.72, 0.55]
+    move: right
+    must: 開いた本
+  ODA:
+    kind: real
+    image: paintings/toshiie_odawara_castle_ndl75_trim.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《相州小田原城図》（日本古城絵図、国立国会図書館蔵。江戸時代）
+    must: 小田原城の絵図
+    text_box: true
+  S16r:
+    kind: ai
+    file: ieyasuif/main/S16.jpg
+    focus: [0.7, 0.5]
+    move: left
+    must: 対岸の大軍の篝火（もしも）
+  S17r:
+    kind: ai
+    file: ieyasuif/main/S17.jpg
+    focus: [0.3, 0.35]
+    move: out
+    must: 櫓の上の武将の後ろ姿（もしも）
+  S01r:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: left
+    must: 家康（想像図）
+    zoom: 0.8
+lines:
+  # fact: ieyasuif-51, ieyasuif-57, ieyasuif-59, ieyasuif-61, ieyasuif-63
+- 語り: "もしも徳川家康が、秀吉に従わなかったら。｜徳川家は、5か国を保てなかった、と考えられる。"
+  shots: [S17, S01]
+  tone: 強調
+  pause: 0.15
+  # fact: ieyasuif-51
+- 語り: "天正14年11月4日付の書状で、秀吉は書いている。家康が上洛しなければ、自分が三河との境目まで出向く。"
+  shot: S05
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-51
+- 語り: "北国の軍勢と、近江の者たちを、関東へ差し向ける。そう決めていた、と。"
+  shot: S16
+  tone: 重い
+  pause: 0.12
+- 語り: "同じころ、秀吉と戦って降伏した大名は、どうなったか。"
+  shot: S06
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-57
+- 語り: "四国の長宗我部元親。残されたのは、土佐1国。"
+  shot: TOSA
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-59
+- 語り: "越中の佐々成政。残されたのは、新川郡だけ。"
+  shot: TOYAMA
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-61
+- 語り: "九州の島津。義久に薩摩。弟の義弘に、大隅と日向の一部。"
+  shot: S06r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-63, ieyasuif-68
+- 語り: "小田原の北条は、およそ3か月こもって城を開き、関東を失った。"
+  shot: ODA
+  tone: 重い
+  pause: 0.12
+- 語り: "ここからは推論だ。早く降伏すれば、三河など、もとの国のいくつかは、残された見込みがある。"
+  shot: S16r
+  tone: しみじみ
+  pause: 0.12
+- 語り: "長く抗えば、北条のように、5か国すべてを失ったかもしれない。"
+  shot: S17r
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-41
+- 語り: "では史実で、家康の上洛が決まった日。家臣の日記には、何と書かれたのか。"
+  shot: S01r
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,186 @@
+# 物語完結型ショート 九度山の真田 s1（2026-12-10）。本編 scripts/kudoyama-story.yaml（九度山に流された真田昌幸・幸村の毎日。12/13 19:00 予約、video_id KR_DxMtK_yU）の第6章（焼酎の手紙）から。12/14 9:30 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 九度山の真田_facts_20261207.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/kudoyama/main/）の切り出しと、実在の肖像（真田信繁像）。六文銭・甲冑の絵は使わない。
+# 季節の語は言わない（6月23日付は年不明の書状。季節の出ない絵だけ）。
+# 切り口：（年未詳）6月23日付、署名「真好白信繁」、宛名「左京殿」の自筆書状（蓮華定院蔵。kudoyama-52・53・54）。
+#   本文＝この壺に焼酎を詰めてください／今無ければ次にあるときに／面倒でも口をよく詰め、その上を貼って。追伸＝壺を2つ遣わす・焼酎のこと頼む・あればこのほかにも。
+#   結び＝これしきの物だが湯帷子を1つ進上・お暇の折にふと下っておいでください（kudoyama-53）。宛名は苗字なし、蓮華定院は河原左京宛と説明（kudoyama-54）。
+#   流された年と場所は kudoyama-01・02・10（1600年、高野山へ、のち九度山村へ）。
+# 理解テスト：①真田幸村（信繁）が九度山から焼酎を頼んだ手紙の話 ②1600年、関ヶ原のあと高野山へ流され九度山で暮らした。手紙は6月23日付・年不明
+#   ③壺を2つ届けて焼酎を詰めてほしいと頼み、口をよく詰めて貼るよう念を押し、湯帷子を贈った ④手紙は今も高野山の蓮華定院に伝わる
+# 最後の問い（父と子はどうやって食べていたのか）の答え（国元の仕送りと借金40両あまり）は本編の第2章にあり、このショートでは言わない。
+title: 真田幸村｜焼酎を頼んだ手紙
+yt_title: 真田幸村は九度山から「壺に焼酎を詰めて」と手紙で頼んでいた　口をよく詰めて貼って、とまで書いた自筆の書状
+description: '関ヶ原のあと、父の昌幸と高野山へ流され、ふもとの九度山で暮らした真田信繁（幸村）。
+
+
+  6月23日付、署名は好白、信繁。高野山の蓮華定院に伝わる自筆の手紙には、この壺に焼酎を詰めてください、いま無ければ次にあるときに、とあります。口をよく詰めて、その上を貼ってください、とまで書き、追伸には、壺を2つ届けます、焼酎のこと頼みます、とあります。年は書かれていません。
+
+
+  本編では、九度山の父と子が、何で食べ、どこまで出歩き、どうやって九度山を出たのかを、本人たちの書状と寺の書付でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#真田信繁'
+- '#九度山'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kudoyama
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kudoyama_story_s1
+header:
+  tag: 真田幸村（信繁）
+  title: 流された幸村は、《何》を頼んだ？
+now:
+- {at: 九度山に流された, text: 九度山, point: 0}
+- {at: 1600年, text: 1600年　関ヶ原のあと, point: 0}
+- {at: 手紙には, text: 九度山の手紙　年は不明, point: 0}
+- {at: 6月23日付, text: 6月23日付　年は不明, point: 0}
+- {at: 高野山の蓮華定院, text: 高野山　蓮華定院, point: 0}
+- {at: 九度山の父と, text: 九度山, point: 0}
+timeline:
+- {label: '1600'}
+- {label: '1614'}
+shots:
+  YUK:
+    kind: real
+    image: paintings/sanada_yukimura_portrait.jpg
+    crop: [0.0, -0.22, 1.0, 1.0]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《真田信繁像》江戸時代
+    must: 信繁の肖像
+    text_box: true
+  K01:
+    kind: ai
+    file: kudoyama/main/K01.jpg
+    focus: [0.3, 0.5]
+    move: in
+    must: 文机の素焼きの壺2つと巻紙の書状
+  K06:
+    kind: ai
+    file: kudoyama/main/K06.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 冬の山道を登っていく一行の後ろ姿（流される父と子）
+  K02:
+    kind: ai
+    file: kudoyama/main/K02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 紀伊の山あいの村と川（九度山）
+  K01r:
+    kind: ai
+    file: kudoyama/main/K01.jpg
+    focus: [0.3, 0.5]
+    move: out
+    must: 壺と書状（別の寄り）
+  K19:
+    kind: ai
+    file: kudoyama/main/K19.jpg
+    focus: [0.4, 0.5]
+    move: in
+    must: 口を紙で貼って紐で締めた素焼きの壺2つ
+  K18:
+    kind: ai
+    file: kudoyama/main/K18.jpg
+    focus: [0.6, 0.5]
+    move: left
+    must: 頭を丸めた男が文机で筆を止める（信繁の想像図）
+  K19w:
+    kind: ai
+    file: kudoyama/main/K19.jpg
+    focus: [0.62, 0.5]
+    move: out
+    must: たたんだ白い湯帷子と壺
+  K05:
+    kind: ai
+    file: kudoyama/main/K05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 高野山の杉木立の参道と宿坊の門
+  K20:
+    kind: ai
+    file: kudoyama/main/K20.jpg
+    focus: [0.6, 0.5]
+    move: right
+    must: 頭を丸めた男が手紙を読む横顔（信繁の想像図）
+  K05r:
+    kind: ai
+    file: kudoyama/main/K05.jpg
+    focus: [0.36, 0.5]
+    move: out
+    must: 高野山の宿坊の門（別の寄り）
+  K28:
+    kind: ai
+    file: kudoyama/main/K28.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 文机の巻いた書状と硯・筆
+  K08:
+    kind: ai
+    file: kudoyama/main/K08.jpg
+    focus: [0.44, 0.5]
+    move: in
+    must: 小判を並べ帳面を前に考え込む浪人
+lines:
+  # fact: kudoyama-52, kudoyama-53
+- 語り: "九度山に流された真田幸村は、｜壺を2つ届けて、焼酎を詰めてほしい、と手紙で頼んでいた。"
+  shots: [YUK, K01]
+  tone: 強調
+  pause: 0.15
+  # fact: kudoyama-01, kudoyama-02, kudoyama-10
+- 語り: "幸村の名で知られる、真田信繁。1600年、関ヶ原のあと、父と高野山へ流され、｜ふもとの九度山で暮らした。"
+  shots: [K06, K02]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-52
+- 語り: "手紙には、こうある。この壺に、焼酎を詰めてください。いま無ければ、次にあるときに、お願いします。"
+  shot: K01r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-52
+- 語り: "お手数でも、口をよく詰め、その上を、貼ってください、とまで書いた。"
+  shot: K19
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-53
+- 語り: "追伸は、こうだ。壺を2つ、届けます。焼酎のこと、頼みます。あれば、このほかにも、いただきたい。"
+  shot: K18
+  tone: 強調
+  pause: 0.12
+  # fact: kudoyama-53
+- 語り: "結びには、湯帷子を1つ、差し上げます、とある。ゆかたの、もとの名だ。"
+  shot: K19w
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-53
+- 語り: "お暇なときに、下っておいでください、とも書く。"
+  shot: K05
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-52
+- 語り: "6月23日付。署名は、好白、信繁。年は、書かれていない。"
+  shot: K20
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-52, kudoyama-54
+- 語り: "高野山の蓮華定院に伝わる、自筆の手紙だ。｜宛名は左京殿。寺は、兄の信之の家臣、河原左京に宛てた、と説明している。"
+  shots: [K05r, K28]
+  tone: しみじみ
+  pause: 0.12
+- 語り: "九度山の父と子は、どうやって、食べていたのか。"
+  shot: K08
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,180 @@
+# 物語完結型ショート 家康if s3（2026-12-10）。本編 scripts/ieyasu-if-story.yaml（もしも徳川家康が秀吉に従わなかったら。12/13 12:00 予約、video_id AYTTbY0C8IY）の第4章（上洛の決定と『三河物語』）から。12/14 13:30 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 徳川家康if_facts_20261207.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ieyasuif/main/）と実在の肖像・絵図。S01（家康の想像図。季節の物なし）・S06（和本と日記）。天正14年9月＝秋。岡崎城の絵図（江戸時代。場所を示すため）。
+#   大久保忠教の絵は月岡芳年《皇国二十四功 大久保彦左衛門》1881年（本編と同じ）。大政所は《大政所像》江戸時代。酒井忠次像（江戸時代）は本編と同じ。
+# 切り口：『家忠日記』天正14年9月26日条（『岡崎市史』の引用）＝「殿様御上洛に相定候」と使いの名だけ（ieyasuif-41）。
+#   「我一人腹を切て万民をたすけべし」の出どころは『三河物語』（元和8年＝1622年。1622−1586＝36年あと。この話の一番古い出どころ）ieyasuif-42。止めたのは「左衛門督をはじめ各々」（酒井忠次たち ieyasuif-71）。
+#   酒井忠次は、エンジンが名の中で「タダ／ツグ」と区切る（読み替えでも直らない。12-10 試した）ので、語りでは「家臣たち」と言う。
+#   言い置きの食い違い：『三河物語』＝腹を切ることになったら大政所を害せ・女共は助けて帰せ／『徳川実紀』附録（天保14年＝1843年ごろ。出典は「逸話」）＝大政所も御台所も速やかに京へ返せ（ieyasuif-43）。
+#   大政所＝秀吉の母（『史料綜覧』大政所を質とする約束 ieyasuif-41）。御台所＝家康の妻（秀吉の妹）。本編も「妻」と言う。
+#   最後の問い（大坂で秀吉は家康をどう迎えたか）の答えは本編の第5章（待ちかねてその夜に宿へ・関白の酌で盃）にあり、このショートでは言わない。
+title: 家康の上洛｜腹を切る覚悟の出どころ
+yt_title: 徳川家康の「自分ひとりが腹を切って万民を助ける」は、上洛が決まった日の家臣の日記には無い　出てくるのは36年あとの『三河物語』
+description: '天正14年9月26日。徳川の家臣、松平家忠は、岡崎城に出仕して、日記に「殿様、御上洛に、相定まり候」と書きました。『岡崎市史』が引くこの日の日記にあるのは、このひと言と使いの名で、家臣が止めた話も、家康の言葉もありません。
+
+
+  「自分ひとりが腹を切って、万民を助ける」という家康の言葉が出てくるのは、大久保忠教の『三河物語』です。成立は1622年、上洛の年から36年あとです。留守への言い置きも、『三河物語』と『徳川実紀』の附録とで食い違います。
+
+
+  本編では、もしも家康が秀吉に従わなかったら徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#徳川家康'
+- '#三河物語'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/ieyasuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ieyasuif_story_s3
+header:
+  tag: 徳川家康（秀吉への上洛）
+  title: 腹を切る覚悟は、《どの記録》に？
+now:
+- {at: 徳川家康のこの言葉, text: 天正14年9月, point: 0}
+- {at: 天正14年9月26日, text: 天正14年9月　岡崎, point: 0}
+- {at: 大久保忠教, text: 1622年　三河物語, point: 1}
+- {at: 1843年, text: 1843年ごろ　徳川実紀, point: 2}
+- {at: 大坂で待つ, text: 天正14年10月　大坂, point: 0}
+timeline:
+- {label: '1586'}
+- {label: '1622'}
+- {label: '1843'}
+shots:
+  S01:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: left
+    must: 家康（想像図）
+    zoom: 0.8
+  S06:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本と開いた日記
+  OKA:
+    kind: real
+    image: paintings/mikata_okazaki_castle_ndl_41.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 〔日本古城絵図〕三州岡崎城図（江戸時代、国立国会図書館蔵）
+    must: 岡崎城の絵図（場所を示す）
+    text_box: true
+  S06r:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.72, 0.55]
+    move: right
+    must: 開いた日記
+  OKUBO:
+    kind: real
+    image: paintings/ieyasu_okubo_hikozaemon_yoshitoshi.jpg
+    crop: [0.0, 0.1, 1.0, 0.85]
+    focus: [0.5, 0.4]
+    move: out
+    credit: 月岡芳年《皇国二十四功 大久保彦左衛門》1881年
+    must: 大久保忠教（彦左衛門）の錦絵
+    text_box: true
+  S01w:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 家康（想像図。脇の兜まで）
+  S06b:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.25, 0.5]
+    move: right
+    must: 和本
+  S01r:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: right
+    must: 家康（想像図）
+    zoom: 0.8
+  OMAN:
+    kind: real
+    image: paintings/hidenaga_omandokoro.jpg
+    crop: [0.0, 0.1, 1.0, 0.75]
+    focus: [0.5, 0.4]
+    move: in
+    credit: 《大政所像》江戸時代（秀吉の母）
+    must: 大政所の肖像
+    text_box: true
+  S06w:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.35, 0.5]
+    move: left
+    must: 積んだ和本
+  S13:
+    kind: ai
+    file: ieyasuif/main/S13.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 初冬の街道を西へ進む行列
+lines:
+  # fact: ieyasuif-42, ieyasuif-41
+- 語り: "自分ひとりが腹を切って、万民を助ける。｜徳川家康のこの言葉は、上洛が決まった日の、家臣の日記には無い。"
+  shots: [S01, S06]
+  tone: 強調
+  pause: 0.15
+  # fact: ieyasuif-41
+- 語り: "天正14年9月26日。家臣の松平家忠は、岡崎城に出仕して、日記に書いた。"
+  shot: OKA
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-41
+- 語り: "殿様、御上洛に、相定まり候。殿様のご上洛が、決まった。"
+  shot: S06r
+  tone: 強調
+  pause: 0.12
+  # fact: ieyasuif-41
+- 語り: "この日の日記にあるのは、このひと言と、使いの名。家臣が止めた話も、家康の言葉も無い。"
+  shot: S06w
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-42
+- 語り: "その言葉は、大久保忠教の、『三河物語』にある。成立は1622年。上洛から、36年あとだ。"
+  shot: OKUBO
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-42, ieyasuif-71
+- 語り: "家臣たちが、上洛は思いとどまるべきだ、と止める。家康は答える。"
+  shot: S01w
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-42
+- 語り: "自分ひとりが腹を切って、万民を助ける。上洛しなければ、手切れになる。"
+  shot: S01r
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-43, ieyasuif-41
+- 語り: "留守への言い置きも違う。『三河物語』では、腹を切ることになったら、人質の秀吉の母、大政所を害せ。"
+  shot: OMAN
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-43
+- 語り: "1843年ごろの、『徳川実紀』の附録は、逆だ。大政所も妻も、すみやかに京へ返せ。"
+  shot: S06b
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、大坂で待つ秀吉は、家康を、どう迎えたのか。"
+  shot: S13
+  tone: 疑問
+  pause: 0.15

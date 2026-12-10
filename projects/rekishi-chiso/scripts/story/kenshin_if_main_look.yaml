@@ -1,0 +1,287 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも上杉謙信が急死しなかったら、上杉家はどうなった？（scripts/kenshin-if-story.yaml）。chiso/storymain.py が読む。
+# 12-10 後半担当が作成（12/14 12:00 公開予定）。ieyasu_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：Gemini の画像枠が1枚目で切れたため、新しい AI 絵は S01（謙信の想像図。油彩風・白い頭巾。サムネと同じ絵）と S07（もしもの場面。夕暮れの白い頭巾の後ろ姿、Cloudflare FLUX）の2枚だけ。
+#   残りは過去の回の AI 絵の流用（置き場 out/story/kenshinif/main/ に写した）：
+#   R01=kenshin K01 雪の残る山城（春日山の想像。天正6年3月の行に）／R06=kenshin K07 秋の山城を囲む陣（七尾城。天正5年9月）／R07=kenshin K11 雪の峠を進む軍勢（もしも：3月の関東への出陣）／
+#   R09=kenshin KEND 夕暮れの山と海（終了画面）／R10=ieyasuif S05 行灯の文机と書状・朱印／R11=ieyasuif S06 和本と日記（辞典・研究者の行）／
+#   R12=ieyasuif S16 夕暮れの川と対岸の陣の篝火（枯れ草＝冬。天正6年10月の月岡野と、もしもの織田との対峙）／R13=dateif S05 海を背にした城と囲む陣（夏。魚津城の籠城＝天正10年4〜6月）／
+#   R14=dateif S15 夕暮れの櫓と尾根の軍勢（もしも）／R16=uesugi U06 大坂城の広間で平伏（天正14年の上洛）／R17=uesugi U01 秋の米沢盆地に入る列（慶長6年）／R20=honnouji-if H12 山の斜面の陣幕と無地の旗（季節の物なし）。
+#   使わない（12-10 画像の手伝いの点検）：kenshin K06（行灯が電気スタンド風）・K17（2人がにらみ合う）・K14（掛軸の字・旗の紋）・K18／katsuyori-if K16（近世の天守）／fukushima F19（洋風の机）／katsuyori-if H08（洋風の鞄）／FLUX の S02・S05・S06・S08（近代の兜・西洋のランタン・破綻）。
+#   実在の人物の顔は、実在の肖像（額）か、この回の想像図（謙信 S01）だけ。過去の回の謙信の写真調の顔（kenshin K02・K05 ほか）は使わない（サムネの顔とそろえるため）。
+#   if の場面（もしも）は、章の札「もしも」と、もしも専用の夕暮れの絵（S07・R12・R14）・謙信の想像図 S01 で見分ける。史実の絵と混ぜない。
+#   魚津城の落城の日は割れるので、左上の札は「天正10年6月」まで（日を出さない）。手取川は落首の検証だけ。信長本人と戦った絵にしない（川中島の絵は使わない）。
+script: scripts/kenshin-if-story.yaml
+out: kenshinif_story_main
+art_dir: out/story/kenshinif/main
+main_art_dir: out/story/kenshinif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 謙信が生きていたら、上杉家は？, now: null, dates: {6: 天正6年3月13日}}
+  1: {label: 第1章 謙信は、どこへ向かうはずだったのか, now: null, dates: {10: 天正元年か2年, 11: 天正4年5月, 13: 天正5年, 15: 天正6年正月, 19: 天正6年3月13日}}
+  2: {label: 第2章 跡継ぎは、決まっていたのか, now: null, dates: {28: 天正6年3月, 30: 天正3年, 33: null, 37: 天正6年3月24日, 39: 天正6年3月}}
+  3: {label: 第3章 謙信の死のあと、越後で何が起きたのか, now: 天正6年3月, dates: {43: 天正6年5月, 49: 天正7年3月17日, 50: 天正7年3月24日, 52: 天正7年, 53: 天正8年, 54: null, 58: 天正9年, 59: 天正15年, 60: null}}
+  4: {label: 第4章 織田は、どこまで迫ったのか, now: 天正6年10月4日, dates: {63: null, 65: 天正6年, 66: 天正8年, 67: 天正9年, 68: 天正10年3月, 69: 天正10年3月23日, 70: 天正10年, 71: 天正10年4月23日, 74: 天正10年5月1日, 78: 天正10年6月2日, 79: 天正10年6月, 83: null}}
+  5: {label: 第5章 謙信なら、信長に勝てたのか, now: null, dates: {}}
+  6: {label: もしも 謙信が生きていたら、跡継ぎは？, now: 天正6年3月, dates: {}}
+  7: {label: もしも 織田との戦いは、どうなったのか, now: 天正6年, dates: {118: 天正6年10月, 125: 天正8年, 128: 天正10年3月, 130: null, 135: 天正10年, 136: 天正10年6月2日, 137: null}}
+  8: {label: もしも 上杉家は、その先どうなったのか, now: 天正10年, dates: {140: 天正14年, 141: 天正15年, 143: 慶長3年, 144: 慶長6年, 145: null, 146: 天正10年, 152: 天正14年, 153: null}}
+  9: {label: 結び もしも謙信が急死しなかったら, now: null, dates: {}}
+
+references:
+  - "太田牛一『信長公記』（Wikisource の翻刻）・木村徳衛『直江兼続伝』（1944）・栗岩英治『素描上杉謙信』（1937）・栗岩英治『飛将謙信』（1943）・高橋義彦編『越佐史料』巻6（1931）・渡辺世祐『日本中世史の研究』（1946）・『倒叙日本史』（1913）・『遺穂集』（写本）・『藤林年表』（写本）（いずれも国立国会図書館デジタルコレクションほか）"
+  - "藤木久志『日本大百科全書』「上杉謙信」「上杉景勝」・田辺久子『日本大百科全書』「上杉憲政」・柴辻俊六『日本大百科全書』「武田勝頼」・北西弘『日本大百科全書』「顕如」・北島万次『日本大百科全書』「本能寺の変」・小学館『日本大百科全書』「佐々成政」「上杉氏」「越後国」（いずれもコトバンク）"
+  - "阿部洋輔『改訂新版 世界大百科事典』「上杉謙信」「上杉景勝」・岩沢愿彦『改訂新版 世界大百科事典』「本能寺の変」・平凡社『改訂新版 世界大百科事典』「御館の乱」「織田信長」「北条氏政」「武田勝頼」「越後国」・平凡社『世界大百科事典』（旧版）「越後国」「米沢［市］」・平凡社『百科事典マイペディア』「御館の乱」・平凡社『日本歴史地名大系』「新潟湊」「新発田城跡」（いずれもコトバンク）"
+  - "講談社『デジタル版 日本人名大辞典+Plus』「上杉謙信」「上杉景虎」「武田勝頼」「新発田重家」「大儀院」・講談社『日本の城がわかる事典』「五十公野城」・山川出版社『山川 日本史小辞典 改訂新版』「上杉謙信」「上杉景勝」「上杉憲政」・小学館『デジタル大辞泉』「上杉謙信」・ブリタニカ『ブリタニカ国際大百科事典 小項目事典』「上杉景虎」「上杉憲政」・『加賀藩』（コトバンク）"
+  - "乃至政彦『謙信の跡目を争った二人』（SYNCHRONOUS、2025）・乃至政彦『上杉謙信は後継者を指名していた』（SYNCHRONOUS、2025）・乃至政彦『北陸を制し勢いに乗る上杉謙信』（2024）・乃至政彦（PRESIDENT Online の連載）・今福匡『越後揚北衆と上杉謙信』（戎光祥出版）"
+  - "辻明人『上杉謙信はまさに戦国最強だった！』（和樂web）・Dyson尚子『弾薬も城兵も尽きた絶望の80日間』（和樂web、2020）・末原美裕（サライ.jp の記事、2026ほか）・『上杉景勝の生涯』（サライ.jp、2023）・まなナビ編集室『京都をまるごと屏風に！』（サライ.jp、2017）・藤田達生（サライ.jp、2021）・昼間たかし（PRESIDENT Online、2026）・『歴史街道』「本能寺の変、その時、真田は…」（2016）・新潟日報『もしも、越後の戦国武将「上杉謙信」が長生きしたら』（2023）"
+  - "文化庁（国指定文化財等データベース）・上越市（上杉景勝書状の解説）・新潟県新発田市公式ホームページ『歴史と概要』・魚津市（魚津城と松倉城）・『史料解説』（秋田県 adeac）・日本史研究のための史料と資料の部屋（慶長三年大名帳）"
+
+no_tag_from: 165
+
+ai:
+  S01: {scene: 謙信（想像図）。白い頭巾に黒衣の僧形の武将、障子の光の座敷に座る（季節の物なし・油彩風）, pan: h, crops: {wide: [1.12, 0.5, 0.42], left: [1.18, 0.62, 0.4], right: [1.18, 0.72, 0.4]}}
+  S07: {scene: もしもの場面。夕暮れの山並みを見る白い頭巾の武将の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 雪の残る山城（春日山の想像）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 秋の山城を囲む陣の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 雪の峠を進む軍勢, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 終了画面用。夕暮れの山と海, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+  R10: {scene: 行灯の文机に広げた書状と朱の印（夜・人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 文机に積まれた和本と開いた一冊（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 夕暮れの川原と対岸の陣の篝火（枯れ草）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 海を背にした城と、囲む陣の遠景（夏）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: もしもの場面。夕暮れの櫓と尾根に連なる軍勢の旗, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 大坂城の広間で平伏する武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 秋の米沢盆地と城下に入る家臣と家族の列, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R20: {scene: 霧の山の斜面に連なる陣幕と無地の旗, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+
+credits:
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）
+  paintings/nobunaga_honnoji_yoshitoshi.jpg: 月岡芳年《大日本名将鑑》織田信長（1878年）
+  paintings/shingen_kenshin_yoshitoshi.jpg: 月岡芳年《芳年武者无類 上杉謙信》1883年    # 長い題は出典の字が年の途中で折り返す（12-10 コマ点検）
+  paintings/shingen_kenshin_rinsenji.jpg: 《上杉謙信像》（林泉寺蔵とされる）
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/akechi_rakuchu_rakugai_uesugi_right.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）右隻
+  paintings/toshiie_hiroshige_noto_takinoura.jpg: 歌川広重《六十余州名所図会 能登 滝之浦》1853年
+  paintings/toshiie_hiroshige_etchu_34.jpg: 歌川広重《六十余州名所図会 越中》1853年
+  paintings/toshiie_odawara_castle_ndl75_trim.jpg: 《相州小田原城図》（日本古城絵図、国立国会図書館蔵。江戸時代）
+  paintings/shingen_hojo_ujimasa_portrait.jpg: 《北条氏政像》
+  paintings/shingen_katsuyori_portrait.jpg: 《武田勝頼像》16世紀後半
+  paintings/oichi_katsuie_portrait.jpg: 《柴田勝家像》桃山〜江戸初期
+  paintings/mitsunari_naoe_kanetsugu_portrait.jpg: 《直江兼続像》
+  paintings/hanbei_araki_yoshiiku.jpg: 落合芳幾《太平記英勇伝 荒木摂津守村重》1867年（後世の想像図）
+  paintings/hideyoshi_portrait_osaka_city_1600.jpg: 《豊臣秀吉像》1600年ごろ（大阪城天守閣蔵）
+
+shots:
+  # 序章（0〜8）
+  - 0 ai:S01 wide
+  - 1 ai:R01 wide
+  - 2 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 3 ai:R13 wide
+  - 4 frame:paintings/nobunaga_honnoji_yoshitoshi.jpg
+  - 5 ai:R10 wide
+  - 6 ai:R11 wide    # 右上の札が S01 の頭巾にかかる（12-10 コマ点検）
+  - 7 ai:R01 right
+  - 8 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+  # 第1章（9〜23）天正元年〜天正6年3月
+  - 9 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 10 part:paintings/akechi_rakuchu_rakugai_uesugi_right.jpg
+  - 11 ai:R10 left
+  - 12 ai:R11 wide
+  - 13 ai:R06 wide
+  - 14 ai:R11 left    # 15 の額の下地を紅葉の R06 にしない（天正6年正月＝春。12-10 絵の点検）
+  - 15 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 16 ai:S01 right
+  - 17 ai:R11 right
+  - 18 ai:R10 wide
+  - 19 ai:R01 left
+  - 20 ai:R10 right
+  - 21 ai:R11 wide
+  - 22 ai:R01 wide
+  - 23 ai:R01 right
+  # 第2章（24〜40）天正3年〜天正6年3月
+  - 24 part:paintings/toshiie_odawara_castle_ndl75_trim.jpg
+  - 25 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 26 ai:R11 wide
+  - 27 ai:R10 left
+  - 28 ai:R01 wide
+  - 29 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 30 ai:R10 wide
+  - 31 ai:R11 left
+  - 32 ai:S01 left
+  - 33 ai:R11 right
+  - 34 ai:R10 right    # 右上の札が S01 の頭巾にかかる（12-10 コマ点検）
+  - 35 ai:R11 left
+  - 36 ai:R10 wide
+  - 37 ai:R10 left
+  - 38 ai:R11 wide
+  - 39 ai:R01 right
+  - 40 ai:R20 wide
+  # 第3章（41〜60）天正6年3月〜天正15年
+  - 41 ai:R01 left
+  - 42 ai:R10 right
+  - 43 ai:R20 wide
+  - 44 ai:R11 wide
+  - 45 ai:R10 wide
+  - 46 ai:R11 right
+  - 47 frame:paintings/shingen_hojo_ujimasa_portrait.jpg
+  - 48 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 49 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 50 ai:R10 left
+  - 51 ai:R01 right
+  - 52 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 53 ai:R20 left
+  - 54 ai:R11 wide
+  - 55 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+  - 56 ai:R10 wide
+  - 57 ai:R11 left
+  - 58 ai:R10 left    # 新潟の湊の絵が無い。山の陣は出さない（12-10 コマ点検）
+  - 59 ai:R20 wide
+  - 60 part:paintings/toshiie_hiroshige_etchu_34.jpg
+  # 第4章（61〜84）天正6年10月〜天正10年6月
+  - 61 ai:R11 wide    # 天正6年10月（冬）に青い山の越中の錦絵を出さない（12-10 コマ点検）
+  - 62 ai:R12 wide
+  - 63 ai:R11 wide
+  - 64 frame:paintings/oichi_katsuie_portrait.jpg
+  - 65 part:paintings/toshiie_hiroshige_noto_takinoura.jpg
+  - 66 ai:R11 left
+  - 67 ai:R11 right
+  - 68 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 69 ai:R20 wide
+  - 70 ai:R13 wide
+  - 71 frame:paintings/mitsunari_naoe_kanetsugu_portrait.jpg
+  - 72 ai:R13 right
+  - 73 ai:R10 wide
+  - 74 ai:R10 left
+  - 75 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 76 ai:R10 right
+  - 77 ai:R13 left
+  - 78 frame:paintings/nobunaga_honnoji_yoshitoshi.jpg
+  - 79 ai:R13 right
+  - 80 ai:R11 wide
+  - 81 ai:R10 left
+  - 82 ai:R13 wide
+  - 83 ai:S07 wide
+  - 84 ai:S01 wide    # 85 の史実の額の下地を、もしもの S07 にしない（12-10 絵の点検）
+  # 第5章（85〜104）語られてきた話を確かめる
+  - 85 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+  - 86 ai:R11 wide
+  - 87 ai:R11 left
+  - 88 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 89 ai:R10 wide
+  - 90 ai:R11 right
+  - 91 ai:R10 left
+  - 92 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 93 ai:R11 wide
+  - 94 ai:R10 right
+  - 95 ai:S01 wide
+  - 96 ai:R10 wide
+  - 97 ai:R11 left
+  - 98 ai:R10 left
+  - 99 ai:R20 wide
+  - 100 ai:R11 right
+  - 101 ai:R07 wide
+  - 102 ai:R11 wide
+  - 103 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+  - 104 ai:S07 wide
+  # もしも1（105〜116）
+  - 105 ai:R07 wide
+  - 106 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 107 ai:R11 wide
+  - 108 ai:S01 wide
+  - 109 frame:paintings/shingen_hojo_ujimasa_portrait.jpg
+  - 110 ai:S07 left
+  - 111 ai:R10 wide
+  - 112 ai:R11 left
+  - 113 ai:R20 wide
+  - 114 ai:R11 right
+  - 115 ai:S01 left
+  - 116 ai:R14 wide    # もしもの章で史実の月岡野の絵（R12）を出さない（12-10 コマ点検）
+  # もしも2（117〜137）
+  - 117 ai:S07 wide
+  - 118 ai:R12 left
+  - 119 frame:paintings/hanbei_araki_yoshiiku.jpg
+  - 120 ai:R14 wide
+  - 121 ai:R11 wide
+  - 122 ai:R07 left
+  - 123 frame:paintings/oichi_katsuie_portrait.jpg
+  - 124 ai:R12 right
+  - 125 ai:R10 wide
+  - 126 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 127 ai:R11 left
+  - 128 ai:R20 wide
+  - 129 ai:R11 right
+  - 130 ai:R10 left
+  - 131 ai:R11 right    # 孝久さんの言葉の行に謙信の顔を出さない（12-10 コマ点検）
+  - 132 ai:R14 left
+  - 133 ai:S07 left
+  - 134 ai:R11 wide
+  - 135 ai:R14 wide    # 136（6月）の額の下地を枯れ草の R12 にしない（12-10 絵の点検）
+  - 136 frame:paintings/nobunaga_honnoji_yoshitoshi.jpg
+  - 137 ai:S07 wide
+  # もしも3（138〜157）
+  - 138 ai:R11 wide    # 史実の行の下地に、もしもの S07 を出さない（12-10 絵の点検）
+  - 139 ai:R20 wide
+  - 140 ai:R16 wide
+  - 141 ai:R20 left
+  - 142 ai:R11 wide
+  - 143 ai:R10 wide
+  - 144 ai:R17 wide
+  - 145 ai:R17 left
+  - 146 ai:S07 wide
+  - 147 ai:S01 wide
+  - 148 ai:R14 wide
+  - 149 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 150 ai:R14 right
+  - 151 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 152 ai:S01 left
+  - 153 ai:R11 wide
+  - 154 ai:R11 left
+  - 155 ai:R12 wide
+  - 156 ai:S07 left
+  - 157 ai:R13 wide
+  # 結び（158〜167）
+  - 158 ai:S01 wide
+  - 159 ai:R01 wide
+  - 160 ai:R20 wide
+  - 161 part:paintings/toshiie_hiroshige_etchu_34.jpg
+  - 162 ai:R12 wide
+  - 163 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 164 ai:S07 wide
+  - 165 ai:R13 wide
+  - 166 ai:S01 left
+  - 167 ai:R09 wide
+  - end ai:R09 left
+
+figures:    # 魚津城の落城の日：最後の説（6月2日）だけ朱にしない＝答えに見せない（12-10 コマ点検。台本の図と同じ中身で focus だけ外す。3つ目の見出しは語りの「古い写本」で出るように）
+  - {from: 79, to: 79, spec: {type: stats, title: 魚津城が落ちた日 記録の違い, items: [[和樂webなど, 6月3日], [藤田達生さん（2021年）, 本能寺の変の当日], [古い写本（遺穂集）, 6月2日の落城で討ち死に]], upto: 1, focus: 9}}
+  - {from: 80, to: 80, spec: {type: stats, title: 魚津城が落ちた日 記録の違い, items: [[和樂webなど, 6月3日], [藤田達生さん（2021年）, 本能寺の変の当日], [古い写本（遺穂集）, 6月2日の落城で討ち死に]], upto: 2, grow_from: 1, focus: 9}}
+  - {from: 81, to: 81, spec: {type: stats, title: 魚津城が落ちた日 記録の違い, items: [[和樂webなど, 6月3日], [藤田達生さん（2021年）, 本能寺の変の当日], [古い写本（遺穂集）, 6月2日の落城で討ち死に]], upto: 3, grow_from: 2, focus: 9}}
+
+focus: {}
+
+fx:
+  R10: {lamp: {region: [0.22, 0.34, 0.38, 0.54]}}    # ieyasu_if の S05 と同じ絵・同じ位置
+  R11: {lamp: {region: [0.06, 0.22, 0.22, 0.47]}}    # ieyasu_if の S06 と同じ絵・同じ位置
+
+parts:
+  - {type: names, from: 22, to: 23, title: 跡を争う2人の養子, every: 0.7,
+     items: [[上杉景勝, 謙信の姉の子, paintings/mitsunari_uesugi_kagekatsu_armor.jpg, [0.5, 0.3]],
+             [上杉景虎, 北条氏康の子, ""]]}
+  - {type: quote, from: 73, to: 73, label: 史料, text: 此上の儀者、各滅亡と存じ定め候,
+     source: 魚津城の将12人の書状（天正10年4月23日）}
+  - {type: quote, from: 75, to: 76, label: 史料, text: 六十餘州、以越後一國相支、遂一戰可令滅亡事、死後之思出,
+     source: 上杉景勝の書状（天正10年5月1日）}
+  - {type: quote, from: 87, to: 87, label: 落首, text: 上杉に　逢うては織田も　手取川　はねる謙信　逃げるとぶ長,
+     source: サライ.jp の記事が紹介（初出は不明）}
+  - {type: quote, from: 165, to: 165, label: 史料, text: 此上の儀者、各滅亡と存じ定め候,
+     source: 魚津城の将12人の書状（天正10年4月23日）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 22, note: 序章 跡を争う2人}
+  - {line: 73, note: 第4章 魚津城の手紙}
+  - {line: 97, note: 第5章 勢力の書き方}
+  - {line: 114, note: もしも1 表}
+  - {line: 155, note: もしも3 表}
+  - {end: true, note: 終了画面の空き}
