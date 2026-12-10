@@ -231,6 +231,9 @@ def chapter_card(backdrop: Image.Image, label: str, title: str, font_of, serif) 
     d = ImageDraw.Draw(img, "RGBA")
     d.text((MW / 2, MH * 0.36), label, font=font_of(40), fill=S.YELLOW + (255,), anchor="mm")
     d.line([(MW / 2 - 60, MH * 0.36 + 44), (MW / 2 + 60, MH * 0.36 + 44)], fill=S.RED + (255,), width=4)
+    if label and title.startswith(f"「{label}"):     # 12-10 島津if「分岐1」が小札と章題で重なった → 章題の頭からは外す
+        title = "「" + title[len(label) + 1:].lstrip(" 　")
+
     def fits(rs, s):
         return max(serif(s).getlength(r) for r in rs) <= MW * 0.8
 

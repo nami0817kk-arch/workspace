@@ -6,6 +6,7 @@
     figure: {type: map, title: 花嫁の旅, bounds: [-2, 16, 46, 51],     # 経度・緯度の範囲（西, 東, 南, 北）
              places: [[ウィーン, 16.37, 48.21], [ストラスブール, 7.75, 48.58], [ヴェルサイユ, 2.13, 48.80]],
              route: [ウィーン, ストラスブール, ヴェルサイユ], note: 約3週間}
+    # 細かい水辺は water: [[[経度, 緯度], …], …]（塗る）・moats: [[[経度, 緯度], …]]（城の堀の閉じた線）で足せる（12-10）
     figure: {type: pie, title: 1788年の支出, parts: [[借金の返済と利息, 46], [そのほか, 54]], unit: "%"}
     figure: {type: bars, title: 首飾りの値段, bars: [[日雇いの日当, 1], [首飾り, 1100000]], note: …}
     figure: {type: people, title: 首飾り事件, nodes: [[ジャンヌ, 詐欺を考えた], [ロアン枢機卿, だまされた], …],
@@ -262,6 +263,10 @@ def _map(painter, img, spec, t):
         if not any(lon0 <= x <= lon1 and lat0 <= y <= lat1 for x, y in line):
             continue
         ld.line([P(x, y) for x, y in line], fill=(150, 168, 170, 220), width=2)
+    for poly in spec.get("water", []):      # 50m の陸地に出ない細かい水辺（江戸湾の岸など）を海の色で塗る（12-10）
+        ld.polygon([P(x, y) for x, y in poly], fill=SEA + (255,), outline=COAST + (255,))
+    for ring in spec.get("moats", []):      # 城の堀：閉じた線を水の色で（12-10）
+        ld.line([P(x, y) for x, y in ring + ring[:1]], fill=SEA + (255,), width=7, joint="curve")
     from PIL import ImageChops
     mask = Image.new("L", img.size, 0)
     ImageDraw.Draw(mask).rectangle(box, fill=255)

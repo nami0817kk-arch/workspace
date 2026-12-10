@@ -1,0 +1,280 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも島津義久が秀吉に降伏しなかったら、島津家はどうなった？（scripts/shimazu-if-story.yaml）。chiso/storymain.py が読む。
+# 12-10 前半担当が作成（12/15 12:00 公開予定）。kenshin_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は Cloudflare FLUX の7枚（Y01 義久の想像図・Y02 泰平寺の想像・Y03 根白坂の夜討ち・Y04 高城・Y05 桜島・Y06 降伏の場面・YEND 終了画面）。どれも未点検（画像の手伝いが見る）。
+#   残りは過去の回の AI 絵の流用（置き場 out/story/shimazuif/main/ に R01〜R19 として写した。元の回は ai: の scene の括弧）。
+#   島津義久の実在の肖像は手元に無い（mitsunari_shimazu_yoshihiro_yoshitora.jpg は出どころ不明なので使わない）。義久の顔は Y01 だけ。
+#   もしも（分岐1〜3）の行は、もしも専用の夕暮れの絵（R12）と夜の陣（R07）で見分ける。史実の絵と混ぜない。R07 はもしもの行だけ。
+#   季節：九州攻めは天正15年3〜6月（春から初夏）。雪・紅葉・炉のある絵は使わない。
+#   12-10 後半担当：点検表の ng 11枚を直した。Y02・Y03・Y04・Y06・YEND は FLUX で作り直し、R09・R13・R17・Y05・朱印状の写真（日付が別の書状）は手持ちの ok の絵に、広重の桜島（満開の桜）は季節を言わない行（134・142・152〜154）だけに。
+script: scripts/shimazu-if-story.yaml
+out: shimazuif_story_main
+art_dir: out/story/shimazuif/main
+main_art_dir: out/story/shimazuif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini・FLUX ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 義久が降伏しなかったら、島津家は？, now: null, dates: {6: 天正15年5月8日}}
+  1: {label: 第1章 島津家は、なぜ命令をはねつけたのか, now: 天正13年, dates: {12: 天正14年正月23日, 18: null, 20: 天正14年, 24: 天正14年10月15日, 26: 天正15年}}
+  2: {label: 第2章 秀吉の大軍は、どこまで迫ったのか, now: 天正15年3月, dates: {27: 天正15年3月1日, 29: 天正15年2月, 30: null, 33: 天正15年3月, 34: 天正15年4月, 37: 天正6年, 38: 天正15年4月, 39: 天正15年4月17日, 44: null}}
+  3: {label: 第3章 義久は、どうやって降ったのか, now: 天正15年4月22日, dates: {47: null, 50: 天正15年5月4日, 51: 天正15年5月7日, 52: 天正15年5月8日, 57: 天正15年5月29日, 58: null, 60: null}}
+  4: {label: 第4章 秀吉は、なぜ島津を許したのか, now: 天正15年5月9日, dates: {64: null, 65: 天正15年5月15日, 70: 天正15年5月29日, 72: 天正15年6月1日, 75: 天正13年, 76: null, 77: 天正15年6月, 78: 天正15年6月15日, 79: null}}
+  5: {label: 第5章 降伏のあとも、従わなかった人々, now: 天正15年5月, dates: {87: 天正15年5月26日, 88: null, 94: 天正15年5月, 95: null, 99: 天正15年5月, 103: 天正15年6月5日, 104: null}}
+  6: {label: 分岐1 もしも降伏しなかったら、秀吉はどう攻めたか, now: 天正15年5月8日, dates: {}}
+  7: {label: 分岐2 秀吉に逆らった家は、どうなったか, now: null, dates: {125: 天正18年, 126: 天正18年7月11日, 128: null, 129: 天正15年, 132: 天正16年閏5月14日, 133: 天正15年, 135: 天正20年, 136: 天正20年7月, 138: null, 139: 天正15年5月8日}}
+  8: {label: 分岐3 降伏した島津家は、何を残したのか, now: 天正15年5月25日, dates: {146: null, 152: 文禄4年, 154: null, 157: 天正15年, 158: 天正15年5月8日}}
+  9: {label: 結び もしも島津義久が降伏しなかったら, now: null, dates: {}}
+
+references:
+  - "参謀本部 編『日本戦史 九州役』（1911）・国民精神文化研究所 編『国史資料集 第3巻上』（1943。上井覚兼日記・九州御動座記・妙満寺文書・本願寺文書を所収）・山鹿素行『武家事紀 中巻』（1918）・得能通昭『西藩野史』（1896）・東京大学史料編纂所 編『史料綜覧 巻12』（1953）・徳富猪一郎『近世日本国民史 第5 豊臣氏時代 乙篇』（1921）・帝国大学編年史編纂掛 編『史徴墨宝考証』（1889）・宮崎県 編『日向古文書集成』（1938）・鹿児島県歴史美術センター黎明館『鹿児島県史料 旧記雑録拾遺 神社調二』（2023）（いずれも国立国会図書館デジタルコレクションほか）"
+  - "喜田貞吉『日向国史 下巻』（1930）・有川天涙『軍神島津義弘公』（1918）・高城村史実保存会 編『鹿児島県薩摩郡高城村沿革史』（1931）・鹿児島県立川内中学校 編『川内地方を中心とせる郷土史と伝説』（1936）・池内宏『文禄慶長の役 正編 第1』（1914）・一色重熈『続日本史 巻7』（1882）・『戦国時代史論』（1910）・『近世日本国民史朝鮮役史料展覧会陳列書籍解題』（1922）"
+  - "新名一仁『島津家久・豊久父子と日向国』（2018）・新名一仁『島津義久は「朝鮮出兵の失敗」を見抜き秀吉に謀反?』（歴史街道、2022）・黒嶋敏『島津義久文書の基礎的研究』（東京大学史料編纂所研究紀要25号、2015）・黒嶋敏『琉球王国と戦国大名』（2021）・尾下成敏『九州停戦命令をめぐる政治過程』（史林93巻1号、2010）・小野恭一『豊臣秀吉自筆書状にみる明国征服構想の変化』（2022）・遠藤珠紀『700年の歴史を伝える国宝「島津家文書」刀狩令から見える秀吉の権力』（UTokyo FOCUS、2026）"
+  - "三木靖『日本大百科全書』「島津義久」「島津義弘」・三木靖『改訂新版 世界大百科事典』「島津義久」「上井覚兼日記」・森山恒雄『改訂新版 世界大百科事典』「九州征伐」「肥後一揆」「秋月種実」・紙屋敦之『改訂新版 世界大百科事典』「梅北一揆」・佐脇栄智『改訂新版 世界大百科事典』「北条氏直」・三鬼清一郎『改訂新版 世界大百科事典』「太閤検地」・池上裕子『日本大百科全書』「北条氏政」「北条氏直」・森山恒雄『日本大百科全書』「佐々成政」・藤木久志『日本大百科全書』「惣無事令」（いずれもコトバンク）"
+  - "平凡社『日本歴史地名大系』「雪窓院跡」「心岳寺跡」「富隈城跡」・平凡社『百科事典マイペディア』「九州征伐」「島津義久」・講談社『デジタル版 日本人名大辞典+Plus』「亀寿」「伊集院忠棟」「島津家久」「島津歳久」・山川出版社『山川 日本史小辞典 改訂新版』「島津義久」「惣無事令」・ブリタニカ『ブリタニカ国際大百科事典 小項目事典』「新納忠元」・小学館『デジタル大辞泉プラス』「泰平寺」（いずれもコトバンク）"
+  - "濱田浩一郎『＜豊臣秀吉 VS 薩摩の島津義久＞九州征伐で秀長が和睦を頼んだ意外な人物とは？』（婦人公論.jp、2026）・香原斗志『PRESIDENT Online 秀吉の朝鮮出兵の記事』（2026）・昼間たかし『PRESIDENT Online 秀長と九州攻めの記事』（2026）・簑輪諒『文春オンライン 戦国コラム第6回（島津歳久）』（2023）・簑輪諒『文春 本の話』（2023）・小和田哲男『サライ.jp 島津氏と九州征伐の解説』（2026）・末原美裕『サライ.jp 九州平定と島津義久の降伏の記事』（2026）・一乗谷かおり『サライ.jp 九州征伐の記事』（2026）・三鷹れい『サライ.jp 小田原攻めの記事』（2023）・藤田達生『半島をゆく』（サライ.jp、2019）・NHK『英雄たちの選択「激突!秀吉vs.島津兄弟」』（2022）・デイリースポーツ『「豊臣兄弟!」で話題の小一郎秀長が大活躍した「九州平定」』（2026）・熊本日日新聞（2026）"
+  - "木城町教育委員会『第二次高城合戦（根白坂古戦場跡）』・木城町教育委員会『高城城跡』・木城町『歴史探訪コース』・鹿児島県『秀吉の九州遠征』・霧島市『指定文化財の概要【隼人】富隈城跡』・鹿児島市教育委員会『鹿児島市の文化財（心岳寺跡）』・伊佐市『広報いさ』（2010）・国土交通省 九州地方整備局 川内川河川事務所『史跡虎居城』・文化庁『文化遺産オンライン』（佐敷城跡・隈部氏館跡・豊臣秀吉領知宛行状〈九州国立博物館蔵〉）・鹿児島県教育委員会（2020）"
+
+no_tag_from: 169
+
+ai:
+  Y01: {scene: 義久（想像図）。剃った頭に墨染めの衣と袈裟、伏し目、障子の光（油彩風。12-10 Gemini に差し替え、サムネと同じ顔）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y02: {scene: 初夏の川べりの古い寺と、軒の白い幕（泰平寺の想像。FLUX、12-10 作り直し）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y03: {scene: 夜の山腹の木の砦と篝火、斜面を登る兵（根白坂の夜討ちの想像。FLUX、12-10 作り直し）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y04: {scene: 緑の丘の上の柵と小屋の山城と、平地に並ぶ白い陣幕（高城の想像。宮之城の行にも。FLUX、12-10 作り直し）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y05: {scene: 錦江湾ごしの桜島と帆の小舟、初夏の雲（FLUX）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y06: {scene: 寺の広間で、剃った頭に黒衣の男と家臣たちが後ろ姿で座して礼をする（降伏の場面の想像。上座の人物は描かない。FLUX、12-10 作り直し）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 秀吉（想像図）。陣幕の前の床几に座る杖を持った老将（夏。dateif S07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 行灯の文机に広げた書状と朱の印（夜・人物なし。kenshinif R10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた和本と開いた一冊（人物なし。kenshinif R11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 霧の山の斜面に連なる陣幕と無地の旗（kenshinif R20）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 海沿いの峠道を南へ進む軍勢の遠景（muneshige T05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 海辺の丘の城を囲む陣、夜の篝火の遠景（muneshige T21。もしもの行だけ）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 城の大広間で平伏する武士の後ろ姿（muneshige T14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 肥前名護屋の浜に並ぶ大きな船と普請の足場（hidenaga-if S07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 海を渡る船団の遠景（hidenaga-if S08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 夏の小田原。海を背にした城と囲む陣の遠景（dateif S05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: もしもの場面。夕暮れの城の櫓と尾根に連なる大軍の旗（dateif S15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 街道を急ぐ使者（chosokabe-if H08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 寺の本堂と石畳（muneshige T19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 木立の中の小さな神社の社殿と鳥居（muneshige T16）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 行灯のそばで書状を書く武将の手元（muneshige T04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 陣幕の内で地図を前に言い争う3人の武将（chosokabe-if C06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R18: {scene: 肥後の川沿いの小さな町と川港の遠景（muneshige T07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R19: {scene: 京の町の路地と町家、朝もや（muneshige T11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  YEND: {scene: 終了画面用。夕暮れの海と左の火山、船なし（右半分を空けた構図。FLUX、12-10 作り直し）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/ryoma_satsuma_hiroshige_bonoura.jpg: 歌川広重《薩摩 坊ノ浦 双剣石》1856年
+  paintings/okubo_satsuma_sakurajima_crop.jpg: 二代歌川広重《諸国六十八景 大隅 桜島》1862年（部分）
+  paintings/hidenaga_hideyoshi_yoshitoshi_kokoku24.jpg: 月岡芳年《皇国二十四功 羽柴筑前守秀吉》1887年
+  paintings/hideyoshi_portrait_osaka_city_1600.jpg: 《豊臣秀吉像》1600年ごろ（大阪市立美術館蔵）
+  paintings/hidenaga_portrait_shungakuin.jpg: 豊臣秀長の肖像（奈良・春岳院蔵とされる、江戸時代）
+  paintings/hidenaga_todo_takatora.jpg: 《藤堂高虎像》1907年の模写
+  paintings/toshiie_odawara_castle_ndl75_trim.jpg: 《相州小田原城図》（日本古城絵図、国立国会図書館蔵。江戸時代）
+  paintings/shingen_hojo_ujimasa_portrait.jpg: 《北条氏政像》
+  paintings/hideyoshi_nagoya_castle_screen.jpg: 伝 狩野光信《肥前名護屋城図屏風》（1590年代）
+
+shots:
+  # 序章（0〜8）
+  - 0 ai:Y01 wide
+  - 1 ai:R01 wide
+  - 2 ai:R02 wide
+  - 3 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  - 4 ai:R05 wide
+  - 5 ai:R03 wide
+  - 6 ai:Y02 wide
+  - 7 ai:R16 wide
+  - 8 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  # 第1章 天正13年〜14年（9〜26）
+  - 9 ai:R05 right
+  - 10 ai:R02 left
+  - 11 ai:R02 right
+  - 12 ai:R03 wide
+  - 13 ai:R08 wide
+  - 14 ai:R03 right
+  - 15 ai:R16 wide
+  - 16 ai:R16 left
+  - 17 ai:R16 right
+  - 18 ai:R03 left
+  - 19 ai:R03 right
+  - 20 ai:R02 left
+  - 21 ai:R02 wide
+  - 22 ai:R02 right
+  - 23 ai:R08 left
+  - 24 ai:R03 left
+  - 25 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  - 26 frame:paintings/hidenaga_hideyoshi_yoshitoshi_kokoku24.jpg
+  # 第2章 天正15年3月〜4月 日向（27〜45）
+  - 27 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 28 ai:R03 wide
+  - 29 frame:paintings/hidenaga_portrait_shungakuin.jpg
+  - 30 ai:R04 wide
+  - 31 ai:R04 left
+  - 32 ai:R04 left
+  - 33 ai:R05 wide
+  - 34 ai:Y04 wide
+  - 35 ai:R04 right
+  - 36 ai:Y04 left
+  - 37 ai:Y04 right
+  - 38 ai:R05 left
+  - 39 ai:Y03 wide
+  - 40 frame:paintings/hidenaga_todo_takatora.jpg
+  - 41 ai:Y03 left
+  - 42 ai:Y03 right
+  - 43 ai:Y04 wide
+  - 44 ai:Y03 right
+  - 45 ai:Y01 left
+  # 第3章 天正15年4月〜5月 泰平寺（46〜61）
+  - 46 ai:R04 wide
+  - 47 ai:R03 wide
+  - 48 ai:R03 left
+  - 49 ai:R03 right
+  - 50 ai:Y02 wide
+  - 51 ai:R04 left
+  - 52 ai:Y01 wide
+  - 53 ai:R14 wide
+  - 54 ai:Y06 wide
+  - 55 ai:R19 left
+  - 56 ai:R19 wide
+  - 57 ai:R02 wide
+  - 58 ai:Y01 right
+  - 59 ai:R03 wide
+  - 60 ai:R14 right
+  - 61 ai:R01 wide
+  # 第4章 天正15年5月〜6月（62〜83）
+  - 62 ai:R02 left
+  - 63 ai:R02 wide
+  - 64 ai:R03 wide
+  - 65 ai:R16 wide
+  - 66 ai:R16 right
+  - 67 ai:R02 right
+  - 68 ai:R10 wide
+  - 69 ai:R01 wide
+  - 70 ai:R16 left
+  - 71 ai:R10 left
+  - 72 ai:R02 left
+  - 73 ai:R19 right
+  - 74 ai:R10 right
+  - 75 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 76 ai:R03 right
+  - 77 ai:R01 left
+  - 78 ai:R02 wide
+  - 79 ai:R03 wide
+  - 80 ai:Y01 left
+  - 81 ai:R01 left
+  - 82 ai:R10 wide
+  - 83 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  # 第5章 天正15年5月〜6月（84〜105）
+  - 84 ai:R05 wide
+  - 85 ai:R08 wide
+  - 86 ai:R04 right
+  - 87 ai:R08 left
+  - 88 ai:R03 wide
+  - 89 ai:R03 left
+  - 90 ai:R14 wide
+  - 91 ai:R14 right
+  - 92 ai:R03 right
+  - 93 ai:R14 left
+  - 94 ai:R05 left
+  - 95 ai:R05 right
+  - 96 ai:R05 wide
+  - 97 ai:R03 wide
+  - 98 ai:R03 left
+  - 99 ai:Y02 left
+  - 100 frame:paintings/hidenaga_todo_takatora.jpg
+  - 101 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg
+  - 102 ai:R02 wide
+  - 103 ai:R14 wide
+  - 104 ai:R03 right
+  - 105 ai:R12 wide
+  # 分岐1 もしも（106〜122）
+  - 106 ai:R12 wide
+  - 107 ai:Y02 left
+  - 108 ai:R01 wide
+  - 109 ai:Y03 wide
+  - 110 ai:R04 wide
+  - 111 ai:R12 left
+  - 112 ai:R12 right
+  - 113 ai:Y04 wide
+  - 114 ai:Y04 right
+  - 115 ai:R12 wide
+  - 116 ai:R10 wide
+  - 117 ai:R07 wide
+  - 118 ai:R02 wide
+  - 119 ai:R07 left
+  - 120 ai:R12 left
+  - 121 ai:R12 right
+  - 122 frame:paintings/toshiie_odawara_castle_ndl75_trim.jpg
+  # 分岐2 北条・肥後・梅北（123〜142）
+  - 123 ai:R03 wide
+  - 124 ai:R11 right
+  - 125 ai:R11 wide
+  - 126 frame:paintings/shingen_hojo_ujimasa_portrait.jpg
+  - 127 frame:paintings/toshiie_odawara_castle_ndl75_trim.jpg
+  - 128 ai:R11 left
+  - 129 ai:R18 wide
+  - 130 ai:R18 left
+  - 131 ai:R02 wide
+  - 132 ai:R14 right
+  - 133 ai:R08 wide
+  - 134 frame:paintings/okubo_satsuma_sakurajima_crop.jpg
+  - 135 frame:paintings/hideyoshi_nagoya_castle_screen.jpg
+  - 136 ai:R15 wide
+  - 137 ai:R15 left
+  - 138 ai:R15 right
+  - 139 ai:R12 wide
+  - 140 ai:R07 wide
+  - 141 ai:R12 left
+  - 142 frame:paintings/okubo_satsuma_sakurajima_crop.jpg
+  # 分岐3（143〜163）
+  - 143 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  - 144 ai:R01 wide
+  - 145 ai:R08 wide
+  - 146 ai:R05 wide
+  - 147 ai:R08 left
+  - 148 ai:Y01 right
+  - 149 ai:R10 left
+  - 150 ai:R02 right
+  - 151 frame:paintings/hideyoshi_nagoya_castle_screen.jpg
+  - 152 frame:paintings/okubo_satsuma_sakurajima_crop.jpg
+  - 153 frame:paintings/okubo_satsuma_sakurajima_crop.jpg
+  - 154 frame:paintings/okubo_satsuma_sakurajima_crop.jpg
+  - 155 ai:R02 wide
+  - 156 ai:R03 left
+  - 157 ai:R02 left
+  - 158 ai:R12 wide
+  - 159 ai:R12 left
+  - 160 ai:R10 right
+  - 161 ai:Y01 wide
+  - 162 ai:R12 right
+  - 163 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  # 結び（164〜172）
+  - 164 ai:Y01 wide
+  - 165 ai:R01 wide
+  - 166 ai:R16 wide
+  - 167 ai:Y06 wide
+  - 168 ai:R15 wide
+  - 169 ai:R12 wide
+  - 170 ai:R02 wide
+  - 171 ai:Y02 wide
+  - 172 ai:YEND wide
+  - end ai:YEND left
+
+# 12-10 後半：コマ目視の直し。図の項目は、語りがその名前を言った瞬間に出る（storymain.Plan.fig_runs）。名前は語りの字に合わせた。
+figures:
+  # 国分けの図は 21 だけ（22〜26 は義昭・日記の終わり・芳年の秀吉の行）
+  - {from: 22, to: 26, spec: null}
+  # 47〜49「義久はいつ降ったのか」：2つ目は 48「新名さんは」、3つ目は 49「5月8日にも」で出す
+  - {from: 47, to: 49, spec: {type: stats, title: 義久はいつ降ったのか　記録の違い, items: [[史料綜覧（4月21日）, 秀長を通じて降る], [新名さん（4月22日）, 忠棟が赦免を願う], [史料綜覧と辞典（5月8日）, 泰平寺で秀吉に会う]]}}
+  # 95〜97：2つ目は 97「西藩野史です」で出す
+  - {from: 95, to: 97, spec: {type: stats, title: 歳久の家臣は秀吉の軍に何をしたか　記録の違い, items: [[文政10年の書上げ, 牛尾の渡しまで追う], [西藩野史（伝え）, 駕籠を射て 矢が6本]]}}
+  # 146「義久は薩摩を、義弘は大隅と日向の一部を」
+  - {from: 146, to: 146, spec: {type: map, title: 天正15年5月 島津家に残された国, bounds: [129.9, 131.9, 30.95, 32.45], places: [[薩摩（義久）, 130.4, 31.8], [大隅（義弘）, 130.9, 31.4], [日向の一部（義弘）, 131.05, 31.85]], reveal: true, note: 鹿児島県の解説による}}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 30, note: 第2章 軍勢の数の違い}
+  - {line: 49, note: 第3章 降伏の日の違い}
+  - {line: 96, note: 第5章 襲撃の話の違い}
+  - {line: 119, note: 分岐1 表}
+  - {line: 161, note: 分岐3 表}
+  - {end: true, note: 終了画面の空き}

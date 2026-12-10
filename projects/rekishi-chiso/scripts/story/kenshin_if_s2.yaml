@@ -1,0 +1,191 @@
+# 物語完結型ショート 謙信if s2（2026-12-10）。本編 scripts/kenshin-if-story.yaml（もしも上杉謙信が急死しなかったら。12/14 12:00 公開、video_id QpCH1tUfB8g）の第4章（魚津城の将12人の手紙）から。12/15 11:00 に予約。
+# 形式は ieyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 上杉謙信if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/kenshinif/main/）と実在の肖像・名所絵。R13＝海を背にした城と囲む陣（夏。天正10年4〜6月の魚津）・R10＝書状（季節の物なし）・S01＝謙信の想像図・R20＝霧の山腹の陣。
+#   柴田勝家像・武田勝頼像・直江兼続像は本人を示すため。歌川広重の越中（1853年）は越中の土地を示すため。芳年の本能寺（1878年）は本能寺の変の信長を示すため（当時の姿としては出さない）。
+# 切り口：天正6年の謙信の死と2人の養子の争い（kenshinif-01・03）→ 栗岩英治（1937＝昭和12年）：謙信の生前は柴田勝家らは加賀で守るほか無かった／内乱のあと能登をほとんど失い、越中も魚津城と松倉城の線（18）
+#   → 天正10年3月 武田家が滅びる（27）→ 柴田勝家らの織田軍が魚津城を囲む（73）→ 4月23日付 城将12人が直江兼続へ（17）「壁際まで・昼夜40日・今日まで持ちこたえ・おのおの滅亡と覚悟」→ 6月2日 本能寺の変（94）。
+# 計算：1937年＝昭和12年。
+# 理解テスト：①上杉方の魚津城の将12人の話 ②天正10年4月23日、越中の魚津城が織田の大軍に囲まれて40日 ③城を守り続け、直江兼続に手紙で覚悟を書き送った（謙信の死のあとの内乱で上杉家は越中の端まで押し込まれていた）
+#   ④おのおの滅亡と覚悟を決めた。その1か月あまりあと、本能寺の変が起きる
+# 最後の問い（魚津城が落ちたのはいつか）の答え（当日とも次の日とも。写本は6月2日）は本編の第4章にあり、このショートでは言わない。
+title: 魚津城の12人｜おのおの滅亡と覚悟
+yt_title: 魚津城の将12人は「おのおの滅亡と覚悟」と書き送った　上杉謙信の死から4年、織田の大軍に囲まれて昼も夜も40日
+description: '天正10年4月23日。越中の魚津城を守る上杉方の将12人は、直江兼続に手紙を書きました。城の壁際まで攻め寄せられ、昼も夜も40日になる。それでも今日まで持ちこたえている。この上は、おのおの滅亡と覚悟を決めた。
+
+
+  謙信が生きていたころ、織田方の柴田勝家たちは加賀で陣を守るほかなかった、と昭和12年の本は書きます。それが、謙信の死のあとの内乱で、上杉家は能登をほとんど失い、越中も魚津城と松倉城の線を守るだけになりました。
+
+
+  本編では、もしも上杉謙信が急死しなかったら上杉家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#上杉謙信'
+- '#魚津城'
+- '#上杉景勝'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・錦絵は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kenshinif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinif_story_s2
+readings: {昭和12年: ショウワ、ジュウニネン}   # ショオワジュウ／ニネンに割れる
+header:
+  tag: 魚津城の将12人（上杉方）
+  title: 囲まれた城の将は、《何を》書いた？
+now:
+- {at: 魚津城を守る, text: 天正10年4月　越中 魚津, point: 1}
+- {at: 天正6年, text: 天正6年　越後, point: 0}
+- {at: 謙信が生きていたころ, text: 天正6年まで　加賀, point: 0}
+- {at: 能登をほとんど, text: 天正6年から　越中, point: 0}
+- {at: 天正10年3月, text: 天正10年3月　甲斐, point: 1}
+- {at: 魚津城は, text: 天正10年　越中 魚津, point: 1}
+- {at: 4月23日, text: 天正10年4月23日　魚津, point: 1}
+- {at: 6月2日, text: 天正10年6月2日　京都, point: 1}
+timeline:
+- {label: '1578'}
+- {label: '1582'}
+shots:
+  R13:
+    kind: ai
+    file: kenshinif/main/R13.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 海を背にした城と囲む陣（夏の魚津）
+  R10:
+    kind: ai
+    file: kenshinif/main/R10.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 行灯の文机の書状
+  S01:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: in
+    must: 謙信（想像図。白い頭巾に黒衣）
+  KATSUIE:
+    kind: real
+    image: paintings/oichi_katsuie_portrait.jpg
+    focus: [0.42, 0.74]
+    move: in
+    credit: 《柴田勝家像》桃山〜江戸初期
+    must: 柴田勝家の肖像
+    text_box: true
+  ETCHU:
+    kind: real
+    image: paintings/toshiie_hiroshige_etchu_34.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 歌川広重《六十余州名所図会 越中》1853年
+    must: 越中の土地
+    text_box: true
+  KATSU:
+    kind: real
+    image: paintings/shingen_katsuyori_portrait.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 《武田勝頼像》16世紀後半
+    must: 武田勝頼の肖像
+  R13r:
+    kind: ai
+    file: kenshinif/main/R13.jpg
+    focus: [0.3, 0.5]
+    move: right
+    must: 城を囲む陣（夏の魚津）
+  NAOE:
+    kind: real
+    image: paintings/mitsunari_naoe_kanetsugu_portrait.jpg
+    focus: [0.5, 0.3]
+    move: down
+    credit: 《直江兼続像》
+    must: 直江兼続の肖像
+  R10r:
+    kind: ai
+    file: kenshinif/main/R10.jpg
+    focus: [0.35, 0.5]
+    move: right
+    must: 書状の寄り
+  R13w:
+    kind: ai
+    file: kenshinif/main/R13.jpg
+    focus: [0.7, 0.5]
+    move: out
+    must: 海を背にした城（夏の魚津）
+  HONNOJI:
+    kind: real
+    image: paintings/nobunaga_honnoji_yoshitoshi.jpg
+    focus: [0.5, 0.4]
+    move: in
+    credit: 月岡芳年《大日本名将鑑》織田信長（1878年）
+    must: 本能寺の変の信長（明治の錦絵）
+    text_box: true
+lines:
+  # fact: kenshinif-17
+- 語り: "魚津城を守る12人の将は、｜おのおの滅亡と、覚悟を決めた、と書き送った。"
+  shots: [R13, R10]
+  tone: 強調
+  pause: 0.15
+  # fact: kenshinif-01, kenshinif-03
+- 語り: "天正6年、上杉謙信が亡くなると、2人の養子が、越後を2つに割って争った。"
+  shot: S01
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-18
+- 語り: "昭和12年の本で、栗岩英治は書く。謙信が生きていたころ、織田方の柴田勝家たちは、加賀で陣を守るほかなかった。"
+  shot: KATSUIE
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-18
+- 語り: "それが、内乱のあとは、能登をほとんど失い、越中も、魚津城と松倉城の線を守るだけになった、と。"
+  shot: ETCHU
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-27
+- 語り: "天正10年3月、景勝と手を結んでいた武田家が、滅びる。"
+  shot: KATSU
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-73
+- 語り: "越中の魚津城は、柴田勝家らの、織田の大軍に囲まれていた。"
+  shot: R13r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-17
+- 語り: "4月23日。城を守る12人の将が、直江兼続に手紙を書く。"
+  shot: NAOE
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-17
+- 語り: "城の壁際まで攻め寄せられ、昼も夜も、40日になる。"
+  shot: R10r
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-17
+- 語り: "それでも、今日まで、持ちこたえている。"
+  shot: R13w
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-17
+- 語り: "この上は、おのおの、滅亡と覚悟を決めた。"
+  shot: R10
+  tone: 重い
+  pause: 0.2
+  # fact: kenshinif-94
+- 語り: "そして6月2日。京都で、本能寺の変が起きる。"
+  shot: HONNOJI
+  tone: 強調
+  pause: 0.12
+- 語り: "では、魚津城が落ちたのは、いつだったのか。"
+  shot: R13
+  tone: 疑問
+  pause: 0.15

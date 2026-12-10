@@ -1,0 +1,229 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：江戸の伊賀者（scripts/igamono-story.yaml）。chiso/storymain.py が読む。
+# 12-10 前半担当が作成（12/15 19:00 公開予定）。rujin_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：G01〜G15 は Gemini（Chrome の web 版、1344x756）。12-10 後半担当が、点検で ng だった FLUX の G01〜G09 と流用の R03・R07・R11・R13・R15・R16・R17 を作り直し・差し替えた。
+#   頼む文：江戸時代・時代考証・絵画調・電柱電線ガラス洋風の物文字なし。番の武士は月代と髷・地味な羽織袴・大小、黒装束にしない、後ろ姿で顔を見せない。
+#   R は過去の回の AI 絵の流用で、点検で ok だったものだけ（置き場 out/story/igamono/main/ に写した。元は scene の括弧）。
+#   G06（芝居の黒装束）は芝居・黒装束の話の行だけ。実際の伊賀者の場面に黒装束の絵は使わない。
+#   原城：R12 は島原の回の流用（台地と石垣）、G14 は冬の夜の篝火の想像。どちらも原城そのものの絵ではない。
+#   95〜98 行（1789年の甲賀古士〜幕末）は台本の節が島原のため check が場所違いを出すが、look では江戸の絵（G11・R09・R06・G09）にしてある。
+script: scripts/igamono-story.yaml
+out: igamono_story_main
+art_dir: out/story/igamono/main
+main_art_dir: out/story/igamono/main
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 黒装束ではなく、門の番, now: null, dates: {}}
+  1: {label: 第1章 伊賀の者は、なぜ江戸にいたのか, now: null, dates: {12: 1582年, 13: null, 15: 1590年, 16: null, 22: 1596年, 23: null}}
+  2: {label: 第2章 伊賀者は、何を守っていたのか, now: null, dates: {31: 1764年ごろ, 32: 1757年, 33: null}}
+  3: {label: 第3章 大奥の門番, now: null, dates: {}}
+  4: {label: 第4章 本当の隠密は、誰だったのか, now: null, dates: {}}
+  5: {label: 第5章 甲賀の者は、どこにいたのか, now: null, dates: {76: 1602年, 77: null, 80: 1862年, 81: null}}
+  6: {label: 第6章 本当に忍び込んだ忍び, now: null, dates: {82: 1638年, 84: null, 93: 1667年, 94: 1676年, 95: 1789年, 97: null}}
+  7: {label: 第7章 黒船を探った伊賀者, now: null, dates: {99: 1853年, 100: null}}
+  8: {label: 第8章 黒装束は、どこから来たのか, now: null, dates: {107: 1681年, 108: null}}
+  9: {label: 第9章 忍者という言葉は、いつからか, now: null, dates: {128: 1913年, 129: 1920年, 130: 1958年, 131: 1960年代, 132: null}}
+  10: {label: まとめ 江戸の忍びは、どう暮らしたのか, now: null, dates: {}}
+no_tag_from: 140
+
+references:
+  - "高尾善希『忍者の末裔 江戸城に勤めた伊賀者たち』（2017）・高尾善希『徳川幕府御家人伊賀者の制度史的研究』（2023）"
+  - "国立国会図書館『本の万華鏡 第33回』・山田雄司『忍者・忍術学講座 第2回「島原・天草一揆と忍者」』（2021）・ニッポンドットコム『「忍び」の本領』（2023）"
+  - "山本博文『時代劇用語指南』（2009）・北原章男『世界大百科事典』・村井益男『世界大百科事典』・北原章男『日本大百科全書』"
+  - "宮内庁『皇居東御苑』・観光庁『多言語解説文データベース』・新宿区『新宿区史年表』・千代田区観光協会"
+  - "深井雅海『江戸城御庭番』（2018）・藤田和敏『〈甲賀忍者〉の実像』（2011）・吉丸雄哉『忍者とは何か』（2022）・中日新聞（2021）・伊賀流忍者観光推進協議会・和樂web（小学館）"
+  - "三田村鳶魚『江戸ばなし 其2』（1943）・東京都公文書館『東京市史稿 産業篇第五十七 解読の手引き』（2016）・小林明『大奥の謎』（2022）・日本銀行金融研究所 貨幣博物館『江戸時代の1両は今のいくら？』"
+  - "菊地浩之『服部半蔵の謎』（2025）・加来耕三（日刊ゲンダイ、2025）・慶應義塾『三田評論』（2024）・『屋敷願吟味帳』・『町方書上』・国立国会図書館サーチ"
+
+credits: {}
+ai:
+  G01: {scene: 朝の江戸城の門の脇で番をする武士2人の後ろ姿（月代・羽織袴・大小）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 大奥の御広敷の御門と格子窓の長屋の番所、座って見張る武士の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 人の住まない武家屋敷の閉じた長屋門と土塀、見回る武士の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 江戸城の石垣の脇の長い一階建ての番所と、火縄銃を立てて並ぶ陣笠の足軽（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 江戸城の石垣の積み直しの普請場と、脇で見回る武士の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 芝居小屋の木の舞台で黒装束の忍者の役者が身構え、手前に客席の影（芝居の忍者の行だけ）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 春、つつじの咲く下級武士の組屋敷の土の小道（人物なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 夕方、坂道に並ぶ下級武士の家の木戸門と土塀、帰る武士の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 湾に停まる黒い外輪の蒸気帆船と、近づく小舟の武士の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 夜、行灯のもとの文机に積まれた和綴じの帳面と巻紙（人物なし・字なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 天守の見えない江戸城の大手門と石垣、出迎える裃の武士の列（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G12: {scene: 1590年ごろの江戸、入り江と茅葺きの村、土塁と板葺きの館、道を進む武士の一行（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G13: {scene: 初夏の深い山道を急いで越える武士の一行の後ろ姿（刀は鞘）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G14: {scene: 冬の夜、海辺の台地の城跡を遠く囲む篝火（1638年の島原の想像）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G15: {scene: 江戸城の書院で巻紙と帳面を前に話し合う年配の武士たち（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 夜明けの御殿の長い板廊下（人物なし。ooku O01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 廊下に並んで平伏する女中たち（後ろ姿。ooku O03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 包みを抱えて城の門を出る女性（後ろ姿。ooku O17）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 江戸城の松の襖絵の長い廊下（人なし。kaieki K19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 江戸の武家屋敷の通りを歩く旗本（kaieki K22）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 江戸の武家屋敷の白壁と門（人物なし。sankin P04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 帳面と算盤の机（人物なし。sankin P06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 米俵の蔵（人物なし。sankin P08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 夜明けの海に突き出す台地と古い石垣の遠景（人物なし。shimabara P01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 灯のもとの文机と、開いた書状の巻物（人物なし。shimabara P10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの江戸の町並みと川、天守なし、右は空の余白（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:G01 wide
+- 1 ai:G02 wide
+- 2 ai:G03 right
+- 3 ai:G06 wide
+- 4 ai:R10 wide
+- 5 ai:G10 wide
+- 6 ai:G13 wide
+- 7 ai:G13 left
+- 8 ai:G13 right
+- 9 ai:R06 wide
+- 10 ai:G10 left
+- 11 ai:R14 left
+- 12 ai:R09 wide
+- 13 ai:R14 right
+- 14 ai:R06 right
+- 15 ai:G12 wide
+- 16 ai:G12 right
+- 17 ai:G01 left
+- 18 ai:G01 right
+- 19 ai:G10 right
+- 20 ai:G01 wide
+- 21 ai:G08 wide
+- 22 ai:G15 wide
+- 23 ai:G15 left
+- 24 ai:R08 wide
+- 25 ai:G08 left
+- 26 ai:R06 left
+- 27 ai:R09 wide
+- 28 ai:G02 left
+- 29 ai:G01 wide
+- 30 ai:G03 wide
+- 31 ai:G10 wide
+- 32 ai:R08 wide
+- 33 ai:G10 left
+- 34 ai:G08 right
+- 35 ai:G05 wide
+- 36 ai:G05 left
+- 37 ai:R14 left
+- 38 ai:R09 left
+- 39 ai:R14 wide
+- 40 ai:R05 wide
+- 41 ai:R01 wide
+- 42 ai:G02 wide
+- 43 ai:G02 right
+- 44 ai:R02 wide
+- 45 ai:R05 left
+- 46 ai:G02 left
+- 47 ai:R04 wide
+- 48 ai:R10 wide
+- 49 ai:R10 left
+- 50 ai:G10 right
+- 51 ai:R06 wide
+- 52 ai:R09 wide
+- 53 ai:R14 wide
+- 54 ai:R14 left
+- 55 ai:R09 left
+- 56 ai:R09 right
+- 57 ai:G10 wide
+- 58 ai:R05 right
+- 59 ai:G15 wide
+- 60 ai:G11 wide
+- 61 ai:G11 right
+- 62 ai:G15 left
+- 63 ai:G15 right
+- 64 ai:R06 wide
+- 65 ai:R06 right
+- 66 ai:G15 left
+- 67 ai:G10 left
+- 68 ai:G01 left
+- 69 ai:G02 wide
+- 70 ai:G04 left
+- 71 ai:G04 wide
+- 72 ai:G04 right
+- 73 ai:G04 left
+- 74 ai:G11 wide
+- 75 ai:G11 left
+- 76 ai:G08 wide
+- 77 ai:G07 right
+- 78 ai:G07 left
+- 79 ai:G07 wide
+- 80 ai:G04 wide
+- 81 ai:G14 wide
+- 82 ai:R12 wide
+- 83 ai:G14 left
+- 84 ai:R14 wide
+- 85 ai:G14 right
+- 86 ai:R12 left
+- 87 ai:R14 left
+- 88 ai:R12 right
+- 89 ai:G14 wide
+- 90 ai:G14 left
+- 91 ai:R12 wide
+- 92 ai:R06 left
+- 93 ai:R14 wide
+- 94 ai:G10 wide
+- 95 ai:G11 right
+- 96 ai:R09 wide
+- 97 ai:R06 right
+- 98 ai:G09 left
+- 99 ai:G09 wide
+- 100 ai:G09 right
+- 101 ai:R14 left
+- 102 ai:G15 wide
+- 103 ai:G09 left
+- 104 ai:R14 right
+- 105 ai:G10 right
+- 106 ai:G06 wide
+- 107 ai:G10 left
+- 108 ai:R14 wide
+- 109 ai:G06 left
+- 110 ai:R06 wide
+- 111 ai:G03 right
+- 112 ai:G06 wide
+- 113 ai:G06 right
+- 114 ai:R14 wide
+- 115 ai:G06 left
+- 116 ai:R09 wide
+- 117 ai:G10 wide
+- 118 ai:R14 left
+- 119 ai:G06 wide
+- 120 ai:R09 left
+- 121 ai:G10 right
+- 122 ai:G06 right
+- 123 ai:R14 wide
+- 124 ai:R09 wide
+- 125 ai:R14 left
+- 126 ai:G10 left
+- 127 ai:R09 right
+- 128 ai:G10 wide
+- 129 ai:G06 wide
+- 130 ai:R14 wide
+- 131 ai:R14 left
+- 132 ai:G01 right
+- 133 ai:G08 wide
+- 134 ai:G01 wide
+- 135 ai:G02 wide
+- 136 ai:G04 wide
+- 137 ai:G08 left
+- 138 ai:G15 wide
+- 139 ai:G06 wide
+- 140 ai:G01 left
+- 141 ai:G10 wide
+- 142 ai:G01 wide
+- end ai:CEND wide
+focus: {}
+fx:
+  G10: {lamp: {region: [0.0, 0.0, 1.0, 1.0]}}
+figures: []
+parts:
+- {type: quote, from: 32, to: 32, label: 史料, text: 拝領屋敷四谷内藤宿番衆町百坪／右屋敷明屋敷番伊賀者相勤候節宝暦七丑年九月拝領仕候, source: 『屋敷願吟味帳』（明和元〜3年。国立国会図書館デジタルコレクション）}
+- {type: quote, from: 50, to: 50, label: 史料, text: 御台様御広敷…組伊賀者高橋太兵衛／高三拾俵弐人扶持, source: 『屋敷願吟味帳』（明和元〜3年。国立国会図書館デジタルコレクション）}
+- {type: quote, from: 108, to: 108, label: 要点, text: 茶色・柿色・黒色・紺色, source: 『正忍記』（天和元年＝1681。国立国会図書館「本の万華鏡」が紹介）}
+- {type: versus3, from: 88, to: 89, items: [[甲賀市の解説, 忍び込みに成功], [これまでの研究, 落とし穴に落ちた]], every: 3}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 11, note: 江戸の地図}
+- {line: 32, note: 屋敷願吟味帳の札}
+- {line: 48, note: 手当ての棒グラフ}
+- {line: 72, note: 百人番所}
+- {line: 89, note: 島原の食い違い}
+- {line: 128, note: 忍者の姿の数直線}
+- {end: true, note: 終了画面}
