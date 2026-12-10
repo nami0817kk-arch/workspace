@@ -48,6 +48,7 @@ now:
 - {at: 手紙には, text: 九度山の手紙　年は不明, point: 0}
 - {at: 6月23日付, text: 6月23日付　年は不明, point: 0}
 - {at: 高野山の蓮華定院, text: 高野山　蓮華定院, point: 0}
+- {at: 九度山の父と, text: 九度山, point: 0}
 timeline:
 - {label: '1600'}
 - {label: '1614'}
@@ -64,8 +65,8 @@ shots:
   K01:
     kind: ai
     file: kudoyama/main/K01.jpg
-    focus: [0.4, 0.5]
-    move: left
+    focus: [0.3, 0.5]
+    move: in
     must: 文机の素焼きの壺2つと巻紙の書状
   K06:
     kind: ai
@@ -83,7 +84,7 @@ shots:
     kind: ai
     file: kudoyama/main/K01.jpg
     focus: [0.3, 0.5]
-    move: in
+    move: out
     must: 壺と書状（別の寄り）
   K19:
     kind: ai
