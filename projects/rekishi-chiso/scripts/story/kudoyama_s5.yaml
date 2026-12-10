@@ -1,0 +1,113 @@
+# 物語完結型ショート 九度山の真田 s5（2026-12-10）。本編 scripts/kudoyama-story.yaml（12/13 19:00 予約、video_id KR_DxMtK_yU）の第7章（酒の話）から。12/14 19:30 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 九度山の真田_facts_20261207.yaml）だけ。
+# 切り口：酒で村人を酔わせて抜け出す話（俗説）を書くのは『武辺咄聞書』（1680年ごろ成立とされる。kudoyama-84）。『翁物語』は逆で、村人が承知で送り出し、追手に庄屋がうそを答える（kudoyama-85。成立年は未確認なのでどちらが古いかは言わない）。
+#   今回読んだ『駿府記』と崇伝の日記の前後の記事に酒の話は無く、伝えるのは大坂城に入ったという知らせ（kudoyama-78・20・81）。
+#   計算：1680−1614＝66年（およそ66年あと）。1614−1600＝14年。
+#   九度山を出た月：本編と同じ「1614年10月」（高野春秋10月7日・通説10月9日。九度山町の3月18日は言わない。kudoyama-82）。
+# 理解テスト：①真田幸村（信繁）が九度山を出た方法の話 ②1614年10月、九度山から大坂城へ ③1680年ごろの本は村人を酔わせて抜け出したと書き、別の本では村人が承知で送り出した
+#   ④当時の記録が伝えるのは大坂城に入った知らせで、酒の話は無い
+# 最後の問い（屋敷の跡はどうなったか）の答え（広い野原になった、たたりの話）は本編の第8章にあり、このショートでは言わない。
+title: 真田幸村｜酒で村人を酔わせて脱出？
+yt_title: 真田幸村は村人を酒で酔わせて九度山を抜け出したのか　その話を書く本と、村人が送り出したと書く本がある
+description: '1614年10月、真田信繁（幸村）は九度山を出て、大坂城へ向かいました。
+
+
+  村人たちを招いて酒をふるまい、酔いつぶれたすきに村を出た、という有名な話を書くのは、1680年ごろの成立とされる武辺咄聞書です。ところが、翁物語という本では話が逆で、事情を聞いた村人たちが、夜中にこっそり出ていったと答えておけば大した罪にはならない、少しでも早く大坂へ、と送り出し、追ってきた紀州の侍に庄屋がうそを答えます。今回読んだ駿府記と崇伝の日記の、この前後の記事に、酒の話はありません。
+
+
+  本編では、九度山の父と子のおよそ14年を、本人たちの書状と寺の書付でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#真田信繁'
+- '#九度山'
+- '#大坂の陣'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。酒盛りの絵は、のちの時代の本の話を描いたものです。
+art_dir: out/story/kudoyama
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kudoyama_story_s5
+header:
+  tag: 真田幸村（信繁）
+  title: 村人を酔わせて、《脱出》した？
+now:
+- {at: 1614年10月, text: 1614年10月　九度山, point: 0}
+- {at: 武辺咄聞書, text: 1680年ごろの本, point: 1}
+- {at: 翁物語, text: 別の本（年は不明）, point: 0}
+- {at: 今回読んだ, text: 1614年10月の記録, point: 0}
+timeline:
+- {label: '1614'}
+- {label: '1680'}
+shots:
+  YUK: {kind: real, image: paintings/sanada_yukimura_portrait.jpg, crop: [0.0, -0.22, 1.0, 1.0], focus: [0.5, 0.5], move: in, credit: 《真田信繁像》江戸時代, must: 信繁の肖像, text_box: true}
+  K22: {kind: ai, file: kudoyama/main/K22.jpg, focus: [0.5, 0.5], move: left, must: 農家の座敷の夜の酒盛り（のちの本の話）}
+  K21: {kind: ai, file: kudoyama/main/K21.jpg, focus: [0.5, 0.5], move: right, must: 夜、村はずれの道を荷を付けた馬と出ていく一行（遠景）}
+  K28: {kind: ai, file: kudoyama/main/K28.jpg, focus: [0.5, 0.5], move: in, must: 文机の巻いた書状と硯・筆}
+  K22r: {kind: ai, file: kudoyama/main/K22.jpg, focus: [0.8, 0.5], move: in, must: 酒盛りで寝込む百姓（別の寄り）}
+  K14: {kind: ai, file: kudoyama/main/K14.jpg, focus: [0.5, 0.5], move: left, must: 村はずれで道の先を見る百姓たち}
+  K22w: {kind: ai, file: kudoyama/main/K22.jpg, focus: [0.4, 0.5], move: out, must: 酒盛りの座敷（引き）}
+  K14r: {kind: ai, file: kudoyama/main/K14.jpg, focus: [0.62, 0.5], move: in, must: 百姓たち（別の寄り）}
+  K21r: {kind: ai, file: kudoyama/main/K21.jpg, focus: [0.62, 0.5], move: in, must: 夜の道の一行（別の寄り）}
+  K23: {kind: ai, file: kudoyama/main/K23.jpg, focus: [0.62, 0.5], move: right, must: 街道を走る飛脚（知らせ）}
+  K28r: {kind: ai, file: kudoyama/main/K28.jpg, focus: [0.62, 0.5], move: in, must: 書状と行灯（別の寄り）}
+  K02: {kind: ai, file: kudoyama/main/K02.jpg, focus: [0.5, 0.5], move: in, must: 紀伊の山あいの村と川（九度山）}
+lines:
+  # fact: kudoyama-84, kudoyama-85
+- 語り: "真田幸村は、村人を酒で酔わせ、九度山を抜け出した。｜そう書く本と、逆の話を書く本がある。"
+  shots: [YUK, K22]
+  tone: 強調
+  pause: 0.15
+  # fact: kudoyama-82, kudoyama-20
+- 語り: "1614年10月、真田信繁は、流されていた九度山を出て、大坂城へ向かった。"
+  shot: K21
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-84
+- 語り: "酔わせて抜け出す筋を書くのは、1680年ごろの成立とされる、武辺咄聞書。九度山を出た1614年から、およそ66年あとの本だ。"
+  shot: K28
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-84
+- 語り: "近くの庄屋や百姓を残らず招いて酒を無理に飲ませ、酔って寝た百姓の馬に、荷を付けて出た。"
+  shot: K22r
+  tone: 重い
+  pause: 0.12
+  # fact: kudoyama-84
+- 語り: "百姓たちは、頭をかいて悔やんだ、とある。"
+  shot: K14
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-85
+- 語り: "ところが、翁物語では、話が逆だ。"
+  shot: K28
+  tone: 強調
+  pause: 0.12
+  # fact: kudoyama-85
+- 語り: "酒の席で事情を聞いた村人たちは、夜中に忍んで出た、と答えれば大した罪にはならない、早く大坂へ、と勧める。"
+  shot: K22w
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-85
+- 語り: "追ってきた紀州の侍に、庄屋は、真田殿は昨夜発った、とうそを答える。"
+  shot: K21r
+  tone: 重い
+  pause: 0.12
+  # fact: kudoyama-78, kudoyama-20, kudoyama-81
+- 語り: "今回読んだ駿府記と崇伝の日記の、この前後に、酒の話は無い。｜あるのは、大坂城に入った、という知らせだ。"
+  shots: [K28r, K23]
+  tone: しみじみ
+  pause: 0.12
+- 語り: "信繁が去った九度山の屋敷は、どうなったのか。"
+  shot: K02
+  tone: 疑問
+  pause: 0.15

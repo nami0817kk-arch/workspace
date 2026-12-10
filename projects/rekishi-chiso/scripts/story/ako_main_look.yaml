@@ -1,0 +1,238 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：赤穂浪士の御預け（scripts/ako-story.yaml）。chiso/storymain.py が読む。
+# 12-10 作成（12/14 19:00 公開予定）。後半担当。rujin_main_look.yaml・kudoyama_main_look.yaml を写した。台本には手を入れない（承認のあと）。
+# 絵の方針：AI 絵（Gemini、12-10）。A01〜A16 は1つ目のアカウント、A17〜A28・AEND・TH1 は1つ目の上限のあと2つ目のアカウントで作った（out/story/ako/main/<名>.jpg）。
+#   元禄15〜16年の江戸の大名屋敷。季節は旧暦12月〜2月（冬〜春の初め）。雪・梅・桜は描かない。切腹の場（白い幕・刃・血）は描かない。字・紋は描かない。
+#   実在の人物の顔は描かない（綱利・内蔵助らは名指さない人物の想像図。世話役の老侍は堀内を思わせるが、顔は想像）。
+#   12-10 絵の点検で、写しの RK01・RK04（家紋・字）と RG13（写真調）を外して A29〜A31 を作った。A20・A23・A25 は字の線・窓の外の雪で作り直した（3つ目のアカウント）。
+script: scripts/ako-story.yaml
+out: ako_story_main
+art_dir: out/story/ako/main
+main_art_dir: out/story/ako/main
+ai_disclosure: この動画の情景と人物の画像は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 牢屋ではなく、大名の屋敷へ, now: null, dates: {}}
+  1: {label: 第1章 討ち入りの翌日、どこへ連れて行かれたのか, now: 元禄15年12月15日, dates: {}}
+  2: {label: 第2章 着いたその夜、殿様は何と言ったのか, now: 元禄15年12月15日, dates: {35: null, 36: 元禄16年1月5日, 37: null, 38: 元禄15年12月21日, 39: null}}
+  3: {label: 第3章 毎日、何を食べていたのか, now: null, dates: {51: 元禄16年1月, 52: null}}
+  4: {label: 第4章 何を着て、どう眠ったのか, now: null, dates: {60: 元禄15年12月17日, 61: null, 63: 元禄16年1月26日, 64: null}}
+  5: {label: 第5章 厳しい家と、やさしい家は、本当にあったのか, now: null, dates: {}}
+  6: {label: 第6章 なぜ、罪人をもてなしたのか, now: 元禄15年12月15日, dates: {85: null, 88: 元禄16年1月12日, 89: null}}
+  7: {label: 第7章 待つあいだ、浪士は何を話したのか, now: 元禄16年, dates: {96: null, 103: 元禄15年12月, 104: null}}
+  8: {label: 第8章 2月4日、何が言い渡されたのか, now: null, dates: {115: 元禄16年2月2日, 116: 元禄16年2月3日, 117: null, 118: 元禄16年2月4日}}
+  9: {label: 第9章 浪士が去ったあと、何が残ったのか, now: 元禄16年2月4日, dates: {138: null, 139: 元禄16年2月6日, 141: 元禄16年, 143: null}}
+  10: {label: まとめ 赤穂浪士の50日は、どんな毎日だったのか, now: null, dates: {}}
+no_tag_from: 153
+
+references:
+  - "堀内伝右衛門重勝『浅野内匠頭様御家来十七人御預之節覚書』（1703。続史籍集覧所収）・其蜩翁「堀内伝右衛門覚書への註」（1790。同）"
+  - "中央義士会編、渡辺世祐校『赤穂義士史料』中巻（1931。細川家御預始末記・熊本細川家譜・久松家赤穂御預人始末記・水野家御預記録・柳営日記書抜を収める）"
+  - "景浦直孝『伊予史精義』（1924）・福本日南『元禄快挙録』下篇（1940年版。初版1909）・有馬祐政、鳥野幸次編『義士伝』（1919）・鍋田三善編『赤穂義人纂書』補遺（1911）"
+  - "国立天文台 暦計算室「暦月・節月データベース」・東京都教育庁『東京都の文化財 港区』（2015）・港区『港区歴史観光ガイドブック』・熊本県教育委員会「赤穂義士と山鹿」・熊本県観光連盟「忠臣蔵と肥後」"
+  - "『改訂新版 世界大百科事典』（平凡社）・『日本大百科全書』（小学館）・『ブリタニカ国際大百科事典』・『精選版 日本国語大辞典』・近藤正高「3月20日は赤穂浪士切腹の日です」（文春オンライン、2017）"
+
+credits: {}
+ai:
+  A01: {scene: 大名屋敷の座敷、行灯の夜、膳を前に2列に正座する浪士たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A02: {scene: 黒漆の膳の静物（汁椀2つと小皿・小鉢、ご飯）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A03: {scene: 畳の上にたたんで重ねた新しい小袖と帯（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A04: {scene: 夜の座敷の火鉢・こたつ・枕屏風（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A05: {scene: 冬の夜、提灯の長屋門へ入っていく浪士たちの後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A06: {scene: 冬の夜の江戸の通りを進む駕籠の行列（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A07: {scene: 冬の朝の江戸の禅寺の山門と境内（人は遠く小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A08: {scene: 夜の座敷、上座の60歳くらいの殿様と平伏する浪士たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A09: {scene: 行灯の下で静かに話す白髪の老侍と浪士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A10: {scene: 玄米の飯と焼いた鰯2匹の質素な食事（静物）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A12: {scene: 武家屋敷の湯殿、木の湯船と湯気（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A13: {scene: 夜の座敷で枕元に小屏風を立てて眠る浪士たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A14: {scene: 障子を開けた座敷と冬枯れの小さな庭（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A16: {scene: 夜の廊下に丸腰で正座して番をする侍2人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A17: {scene: 冬の昼、戸と障子に板を打ちつけた長屋の外側（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A20: {scene: 行灯の下の文机で覚書を書く白髪の老侍, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A21: {scene: 冬の昼、町家の戸口で老侍を迎える白髪の母, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A22: {scene: 町家の座敷で老侍が幼い男の子に人形を差し出す, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A23: {scene: 座敷で浪士たちが紙に包んだ菓子を少年に手渡す, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A24: {scene: 夜の座敷で浪士3人と老侍が盃を交わす, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A25: {scene: 昼の大広間、書状を読み上げる幕府の役人と平伏する浪士たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A26: {scene: 閉じたふすまの手前で耳を傾ける白髪の老侍, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A27: {scene: 畳の上の旅の支度の静物（金の包み・着物・薬・干菓子の箱）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A28: {scene: 冬の朝、武家屋敷の門へ歩く2人の侍の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A29: {scene: 冬枯れの寺の墓所、字の無い小さな石塔と線香の煙（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A30: {scene: 昼の大広間に集めた家臣に語る殿様, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A31: {scene: 江戸城の書院で話し合う幕府の重役3人（書付は白紙）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A32: {scene: 秋の街道を行く旅姿の老侍と供の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  AEND: {scene: 終了画面。夕暮れの寺の大屋根と松（右半分は空の余白・人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:A01 wide
+- 1 ai:A02 wide
+- 2 ai:A03 wide
+- 3 ai:A05 wide
+- 4 ai:A01 left
+- 5 ai:A13 wide
+- 6 ai:A20 wide
+- 7 ai:A05 left
+- 8 ai:A08 wide
+- 9 ai:A07 wide
+- 10 ai:A31 right
+- 11 ai:A07 right
+- 12 ai:A28 wide
+- 13 ai:A28 left
+- 14 ai:A31 wide
+- 15 ai:A31 left
+- 16 ai:A01 right
+- 17 ai:A31 right
+- 18 ai:A01 wide
+- 19 ai:A28 right
+- 20 ai:A05 right
+- 21 ai:A06 wide
+- 22 ai:A06 left
+- 23 ai:A06 right
+- 24 ai:A05 wide
+- 25 ai:A08 left
+- 26 ai:A08 right
+- 27 ai:A08 wide
+- 28 ai:A08 left
+- 29 ai:A16 wide
+- 30 ai:A20 left
+- 31 ai:A08 right
+- 32 ai:A01 right
+- 33 ai:A20 wide
+- 34 ai:A02 left
+- 35 ai:A14 wide
+- 36 ai:A08 left
+- 37 ai:A01 left
+- 38 ai:A08 right
+- 39 ai:A02 wide
+- 40 ai:A09 wide
+- 41 ai:A01 wide
+- 42 ai:A02 wide
+- 43 ai:A24 left
+- 44 ai:A09 wide
+- 45 ai:A10 wide
+- 46 ai:A09 left
+- 47 ai:A09 right
+- 48 ai:A02 left
+- 49 ai:A02 right
+- 50 ai:A01 right
+- 51 ai:A02 wide
+- 52 ai:A03 left
+- 53 ai:A12 wide
+- 54 ai:A03 wide
+- 55 ai:A04 wide
+- 56 ai:A12 left
+- 57 ai:A12 right
+- 58 ai:A13 wide
+- 59 ai:A13 left
+- 60 ai:A04 left
+- 61 ai:A12 wide
+- 62 ai:A13 right
+- 63 ai:A14 wide
+- 64 ai:A09 left
+- 65 ai:A16 wide
+- 66 ai:A16 left
+- 67 ai:A16 right
+- 68 ai:A20 right
+- 69 ai:A28 wide
+- 70 ai:A04 wide
+- 71 ai:A17 wide
+- 72 ai:A06 left
+- 73 ai:A05 left
+- 74 ai:A17 left
+- 75 ai:A20 wide
+- 76 ai:A14 left
+- 77 ai:A14 wide
+- 78 ai:A02 wide
+- 79 ai:A02 right
+- 80 ai:A01 left
+- 81 ai:A17 wide
+- 82 ai:A01 wide
+- 83 ai:A31 wide
+- 84 ai:A31 left
+- 85 ai:A31 right
+- 86 ai:A01 right
+- 87 ai:A20 wide
+- 88 ai:A09 left
+- 89 ai:A31 wide
+- 90 ai:A31 left
+- 91 ai:A28 wide
+- 92 ai:A01 left
+- 93 ai:A13 wide
+- 94 ai:A20 left
+- 95 ai:A20 wide
+- 96 ai:A21 left
+- 97 ai:A20 right
+- 98 ai:A21 right
+- 99 ai:A09 wide
+- 100 ai:A22 wide
+- 101 ai:A22 left
+- 102 ai:A21 wide
+- 103 ai:A23 wide
+- 104 ai:A23 left
+- 105 ai:A01 right
+- 106 ai:A09 left
+- 107 ai:A09 right
+- 108 ai:A07 wide
+- 109 ai:A09 left
+- 110 ai:A20 left
+- 111 ai:A31 left
+- 112 ai:A20 wide
+- 113 ai:A08 left
+- 114 ai:A01 left
+- 115 ai:A24 wide
+- 116 ai:A24 left
+- 117 ai:A20 right
+- 118 ai:A14 wide
+- 119 ai:A31 wide
+- 120 ai:A25 left
+- 121 ai:A25 right
+- 122 ai:A26 wide
+- 123 ai:A26 left
+- 124 ai:A09 wide
+- 125 ai:A09 right
+- 126 ai:A14 left
+- 127 ai:A26 right
+- 128 ai:A14 wide
+- 129 ai:A27 wide
+- 130 ai:A27 left
+- 131 ai:A14 right
+- 132 ai:A14 wide
+- 133 ai:A30 right
+- 134 ai:A07 wide
+- 135 ai:A29 wide
+- 136 ai:A14 left
+- 137 ai:A14 right
+- 138 ai:A28 right
+- 139 ai:A30 wide
+- 140 ai:A30 left
+- 141 ai:A32 wide
+- 142 ai:A20 right
+- 143 ai:A32 right
+- 144 ai:A14 wide
+- 145 ai:A01 wide
+- 146 ai:A13 left
+- 147 ai:A01 left
+- 148 ai:A02 wide
+- 149 ai:A17 wide
+- 150 ai:A08 wide
+- 151 ai:A28 left
+- 152 ai:A25 wide
+- 153 ai:A14 right
+- 154 ai:A20 wide
+- 155 ai:A07 right
+- end ai:AEND wide
+
+focus: {}
+fx:
+  A20: {lamp: {region: [0.0, 0.0, 0.35, 0.6]}}
+figures: []
+# 12-10 コマ点検：74行目の長屋の絵は71行目（水野家）と同じなので、毛利家の話だと分かる要点の札を足した
+parts:
+- {type: quote, from: 74, to: 74, label: 要点, text: 毛利家の長屋は、往来に向いた窓を板で打ちつけた, source: 福本日南『元禄快挙録』が書く話（毛利家の記録は未確認）}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 15, note: 4つの家の棒グラフ}
+- {line: 21, note: 受け取りの行列の表}
+- {line: 42, note: 二汁五菜の表}
+- {line: 118, note: 50日の計算}
+- {end: true, note: 終了画面}

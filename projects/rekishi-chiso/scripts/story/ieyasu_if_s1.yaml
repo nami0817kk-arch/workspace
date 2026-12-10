@@ -1,0 +1,165 @@
+# 物語完結型ショート 家康if s1（2026-12-10）。本編 scripts/ieyasu-if-story.yaml（もしも徳川家康が秀吉に従わなかったら。12/13 12:00 予約、video_id AYTTbY0C8IY）の第1章（秀吉の準備）から。12/14 9:00 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 徳川家康if_facts_20261207.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ieyasuif/main/）の切り出しだけ（真田昌幸像・秀吉像は頭や顔が帯と字幕に隠れたので外した。12-10 コマ点検）。S01＝家康・S02＝秀吉の想像図（季節の物なし）。天正13年11月は冬。S03（大垣城と船着き）・S04（蔵）・S05（書状）は季節の出ない絵。
+# 切り口：天正13年11月18日の一柳あて朱印状（蔵の5千俵の古米の入れ替え・兵糧／船着きの蔵と堀・舟）ieyasuif-03・04、19日の真田あて書状（家康を成敗・出馬は正月15日より前・「彼悪逆人」）ieyasuif-05・08、数正 11月13日 ieyasuif-06。
+#   計算：13日→18日＝5日後。18日→29日（地震）＝11日後（天正13年11月は30日まで）。大垣城が崩れて焼けた＝『一柳家記』（ieyasuif-25。成立年は 1631/1641 で決められないので言わない）。
+#   一柳直末は9月から大垣城（ieyasuif-01）。「あの悪逆人」は本編の言い方のまま。成敗に手間はかからない「と読める」は本編のまま（「程有間敷」）。
+#   最後の問い（攻められる側の徳川は何をしていたか）の答えは本編の第2章（城の修築・本證寺・北条の誓約・大水・徳政令）にあり、このショートでは言わない。
+title: 秀吉の家康攻め｜大垣の5千俵
+yt_title: 豊臣秀吉は徳川家康を「あの悪逆人」と書き、出馬の時期まで決めていた　大垣の蔵の5千俵と船着きの蔵、その11日後に大地震
+description: '天正13年11月。徳川家康の重臣、石川数正が秀吉の側へ移った5日後、秀吉は、美濃の大垣城の一柳直末に朱印状で命じました。蔵にある5千俵は古い米を入れ替え、兵たちの兵糧にする。5千俵ほど入る蔵を川端の船着きに建て、舟で運べるようにせよ。
+
+
+  翌日の真田昌幸あての書状で、秀吉は、軍勢を出して家康を成敗すると決め、自分の出馬は正月15日より前にする、と書き、家康を「あの悪逆人」と呼びました。ところが、蔵の指図から11日後の夜、大垣城は大地震で崩れて焼けた、と『一柳家記』は書きます。
+
+
+  本編では、もしも家康が秀吉に従わなかったら徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#徳川家康'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/ieyasuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ieyasuif_story_s1
+header:
+  tag: 豊臣秀吉と徳川家康
+  title: 家康攻めの準備は、《どこまで》？
+now:
+- {at: 悪逆人, text: 天正13年11月, point: 0}
+- {at: 天正13年11月, text: 天正13年11月　三河, point: 0}
+- {at: 5日後の18日, text: 天正13年11月　大垣, point: 0}
+- {at: 真田昌幸あて, text: 11月19日　書状, point: 0}
+- {at: 11日後, text: 11月29日　大垣, point: 0}
+- {at: 攻められる側, text: 天正13年　三河, point: 0}
+timeline:
+- {label: '1585'}
+- {label: '1586'}
+shots:
+  S02:
+    kind: ai
+    file: ieyasuif/main/S02.jpg
+    focus: [0.5, 0.35]
+    move: left
+    must: 秀吉（想像図。書状を前に座る）
+    zoom: 0.8
+  S01:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: right
+    must: 家康（想像図。脇に歯朶の前立の兜）
+    zoom: 0.8
+  S03:
+    kind: ai
+    file: ieyasuif/main/S03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 大垣城と川端の船着き（季節の出ない曇り）
+  S04:
+    kind: ai
+    file: ieyasuif/main/S04.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 蔵に積まれた米俵
+  S03r:
+    kind: ai
+    file: ieyasuif/main/S03.jpg
+    focus: [0.3, 0.6]
+    move: left
+    must: 川端の船着きと舟
+  S05:
+    kind: ai
+    file: ieyasuif/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 行灯のもとの書状と朱の印
+  S02r:
+    kind: ai
+    file: ieyasuif/main/S02.jpg
+    focus: [0.5, 0.35]
+    move: right
+    must: 秀吉（想像図。書状を前に座る）
+    zoom: 0.8
+  S05r:
+    kind: ai
+    file: ieyasuif/main/S05.jpg
+    focus: [0.35, 0.5]
+    move: left
+    must: 書状の寄り
+  S09:
+    kind: ai
+    file: ieyasuif/main/S09.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 冬の夜の大地震のあと（崩れた石垣と櫓、火の手）
+  S01r:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: left
+    must: 家康（想像図）
+    zoom: 0.8
+lines:
+  # fact: ieyasuif-08, ieyasuif-05
+- 語り: "秀吉は、徳川家康を、あの悪逆人、と書いた。｜自分が出馬する時期まで、決めていた。"
+  shots: [S01, S02]
+  tone: 強調
+  pause: 0.15
+  # fact: ieyasuif-06
+- 語り: "天正13年11月。家康の重臣、石川数正が、秀吉の側へ移った。"
+  shot: S01r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-03, ieyasuif-01
+- 語り: "5日後の18日。秀吉は、美濃の大垣城の一柳に、朱印状で命じた。"
+  shot: S03
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-03
+- 語り: "蔵にある5千俵は、古い米を入れ替えよ。兵たちの兵糧にする。"
+  shot: S04
+  tone: 強調
+  pause: 0.12
+  # fact: ieyasuif-04
+- 語り: "5千俵ほど入る蔵を、川端の船着きに建て、まわりに堀を掘れ。舟で運べるようにせよ。"
+  shot: S03r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-05
+- 語り: "翌19日、真田昌幸あての書状。軍勢を出して、家康を成敗すると決めた。"
+  shot: S05
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-05
+- 語り: "自分の出馬は、今年はもう日が無いので、正月15日より前にする。"
+  shot: S02r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-08
+- 語り: "攻めれば、成敗の手間は、かからないだろう、と読める一文もある。"
+  shot: S05r
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-25, ieyasuif-03
+- 語り: "ところが、蔵の指図から11日後の夜。大垣城は、大きな地震で崩れ、焼けた、と『一柳家記』は書く。"
+  shot: S09
+  tone: 重い
+  pause: 0.12
+- 語り: "では、攻められる側の徳川は、何をしていたのか。"
+  shot: S01
+  tone: 疑問
+  pause: 0.15

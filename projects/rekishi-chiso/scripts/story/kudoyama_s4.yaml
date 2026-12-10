@@ -1,0 +1,121 @@
+# 物語完結型ショート 九度山の真田 s4（2026-12-10）。本編 scripts/kudoyama-story.yaml（12/13 19:00 予約、video_id KR_DxMtK_yU）の第6章後半（歯の抜けた手紙）と第8章（原本の発見）から。12/14 17:30 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 九度山の真田_facts_20261207.yaml）だけ。
+# 切り口：2月8日付、署名「真好白 信繁」、宛名「壱岐守殿」（姉・村松殿の夫 小山田茂誠）の書状（kudoyama-55・56）。年始の祝儀に鮭二尺の礼。
+#   久々かような住居なので、どこからも見舞いの便りが来るとは思わなかった／とにかく年の寄ったことが口惜しい／去年よりにわかに年寄り、ことのほか病者に／歯も抜け、ひげも黒いところはあまりない／もはやお目にかかることはないのでしょうか（結び）。
+#   年：真田宝物館・丸島和洋＝1614年2月（九度山）／北川央＝1612〜13年ごろ（kudoyama-57）。原本：1914年に影写のあと所在不明、2016年におよそ100年ぶりに確認（kudoyama-58。2016−1914＝102）。
+#   年齢：真田系譜稿（松代藩）の1567年生まれで、1614年は数え48（1614−1567＋1）。ほかの説（1570・1572）でも40代（kudoyama-70）。
+# 季節：2月は旧暦の春。鮭の絵 K09 は雪の無い縁側（季節の語は言わない）。
+# 理解テスト：①真田幸村（信繁）が九度山で老いを嘆いた手紙の話 ②2月8日付、宝物館は1614年と推定、九度山 ③姉の夫への鮭の礼状に、歯も抜けひげも白いと書き、もう会えないのかと結んだ
+#   ④原本は1914年のあと行方不明、2016年におよそ100年ぶりに確認された
+# 最後の問い（兄の信之は手紙で何をたずねていたか）の答え（9月20日付：そちらの暮らしの様子を知らせよ）は本編の第5章にあり、このショートでは言わない。
+title: 真田幸村｜歯も抜けました
+yt_title: 真田幸村は九度山からの手紙に「歯も抜けました」と書いた　ひげも黒いところはあまりない　原本は100年ぶりに見つかった
+description: '関ヶ原のあと、父の昌幸と高野山へ流され、ふもとの九度山で暮らした真田信繁（幸村）。
+
+
+  2月8日付で姉の夫に宛てた、鮭の礼状があります。長いことこのような住まいにいるので、どこからも見舞いの便りが来るとは思わなかった。去年から急に年をとり、病気がちになった。歯も抜けた。ひげも黒いところはあまりない。結びは、もうお目にかかることはないのでしょうか、です。年は書かれておらず、真田宝物館は1614年と推定しています。原本は1914年に写しが取られたあと行方が分からなくなり、2016年におよそ100年ぶりに確かめられました。
+
+
+  本編では、九度山の父と子の毎日を、本人たちの書状と寺の書付でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#真田幸村'
+- '#真田信繁'
+- '#九度山'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kudoyama
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kudoyama_story_s4
+header:
+  tag: 真田幸村（信繁）
+  title: 幸村は、手紙で《何》を嘆いた？
+now:
+- {at: 九度山の真田幸村, text: 九度山, point: 0}
+- {at: 1600年, text: 1600年　関ヶ原のあと, point: 0}
+- {at: 2月8日付, text: 2月8日付　年は不明, point: 1}
+- {at: 真田宝物館は, text: 1614年2月か, point: 1}
+- {at: 原本は, text: 1914年と2016年, point: 1}
+timeline:
+- {label: '1600'}
+- {label: '1614'}
+shots:
+  YUK: {kind: real, image: paintings/sanada_yukimura_portrait.jpg, crop: [0.0, -0.22, 1.0, 1.0], focus: [0.5, 0.5], move: in, credit: 《真田信繁像》江戸時代, must: 信繁の肖像, text_box: true}
+  K20: {kind: ai, file: kudoyama/main/K20.jpg, focus: [0.64, 0.5], move: left, must: 頭を丸めた白いものの混じるひげの男が手紙を読む（信繁の想像図）}
+  K06: {kind: ai, file: kudoyama/main/K06.jpg, focus: [0.5, 0.5], move: right, must: 冬の山道を登っていく一行の後ろ姿}
+  K02: {kind: ai, file: kudoyama/main/K02.jpg, focus: [0.5, 0.5], move: in, must: 紀伊の山あいの村と川（九度山）}
+  K09: {kind: ai, file: kudoyama/main/K09.jpg, focus: [0.72, 0.5], move: in, must: 縁側に届いた藁で巻いた鮭2匹, text_y: 0.84}
+  K02r: {kind: ai, file: kudoyama/main/K02.jpg, focus: [0.62, 0.5], move: left, must: 九度山の村（別の寄り）}
+  K18: {kind: ai, file: kudoyama/main/K18.jpg, focus: [0.6, 0.5], move: in, must: 頭を丸めた男が文机で筆を止める（信繁の想像図）}
+  K20r: {kind: ai, file: kudoyama/main/K20.jpg, focus: [0.64, 0.5], move: in, must: 手紙を読む横顔（寄り）}
+  K28: {kind: ai, file: kudoyama/main/K28.jpg, focus: [0.5, 0.5], move: right, must: 文机の巻いた書状と硯・筆}
+  YUKr: {kind: real, image: paintings/sanada_yukimura_portrait.jpg, crop: [0.0, -0.22, 1.0, 1.0], focus: [0.55, 0.5], move: out, credit: 《真田信繁像》江戸時代, must: 信繁の肖像（引き）, text_box: true}
+  K28r: {kind: ai, file: kudoyama/main/K28.jpg, focus: [0.62, 0.5], move: in, must: 書状と行灯（別の寄り）}
+  K18r: {kind: ai, file: kudoyama/main/K18.jpg, focus: [0.64, 0.5], move: out, must: 文机の男（引き）}
+  NOB: {kind: real, image: paintings/sanada_nobuyuki_portrait.jpg, focus: [0.5, 0.4], move: in, credit: 《真田信之像》江戸時代後期, must: 兄・信之の肖像, text_box: true}
+lines:
+  # fact: kudoyama-55
+- 語り: "九度山の真田幸村は、手紙に、歯も抜けた、｜ひげも、黒いところは、あまりない、と書いた。"
+  shots: [YUK, K20]
+  tone: 強調
+  pause: 0.15
+  # fact: kudoyama-01, kudoyama-02, kudoyama-10
+- 語り: "幸村の名で知られる、真田信繁。1600年、関ヶ原のあと、｜父と、九度山へ流された。"
+  shots: [K06, K02]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-55, kudoyama-56
+- 語り: "2月8日付。年始に鮭を2匹くれた、姉の夫への礼状だ。"
+  shot: K09
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-56
+- 語り: "長いこと、このような住まいにおりますので、どこからも、見舞いの便りが来るとは、思いませんでした。"
+  shot: K02r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-55
+- 語り: "とにかく、年をとったことが悔しい。去年から急に年をとり、病気がちになりました。"
+  shot: K18
+  tone: 重い
+  pause: 0.12
+  # fact: kudoyama-55
+- 語り: "歯も、抜けました。ひげも、黒いところは、あまりありません。"
+  shot: K20r
+  tone: 重い
+  pause: 0.12
+  # fact: kudoyama-57
+- 語り: "年は書かれていないが、真田宝物館は、1614年と推定している。"
+  shot: K28
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-70
+- 語り: "1614年なら、松代藩の系譜で数えて、48歳。"
+  shot: YUKr
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-58
+- 語り: "原本は、1914年に写されたあと、行方知れずになり、2016年に、およそ100年ぶりに見つかった。"
+  shot: K28r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kudoyama-56
+- 語り: "最後は、こう結ぶ。もう、お目にかかることは、ないのでしょうか。"
+  shot: K18r
+  tone: 重い
+  pause: 0.15
+- 語り: "その信繁に、兄の信之は、何をたずねていたのか。"
+  shot: NOB
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,171 @@
+# 物語完結型ショート 家康if s2（2026-12-10）。本編 scripts/ieyasu-if-story.yaml（もしも徳川家康が秀吉に従わなかったら。12/13 12:00 予約、video_id AYTTbY0C8IY）の第3章（天正地震）から。12/14 11:00 に予約。
+# 形式は dateif_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 徳川家康if_facts_20261207.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/ieyasuif/main/）。S09（冬の夜の大地震のあと）・S03（大垣城。季節なし）・S04（蔵）・S06（和本）・S02（秀吉の想像図）・S01（家康の想像図）。実在の絵は岡崎城の絵図（江戸時代。場所を示すため）。
+#   天正13年11月29日の夜＝冬（西暦1586年1月18日）。季節の語は言わない。月日に西暦は付けない。
+# 切り口：大垣城は震度7（松浦 2011、ieyasuif-24）。『一柳家記』＝ことごとく崩れ、火が出て城中一軒も残らず焼けた（ieyasuif-25）。蔵の指図（11月18日）から11日後（ieyasuif-03）。
+#   岡崎城は記録が割れる：岐阜県の資料＝大破／松浦＝家忠の日記では普請が淡々と続き、被害はとくに深刻ではなかった（ieyasuif-17）。
+#   出馬を止めたか：鎌田浩毅＝地震の被害で討伐をやめた／渡邊大門＝正月8日にも準備、地震だけに求められない（ieyasuif-32）。正月の出馬は行われなかった（ieyasuif-33・35）。
+#   計算：天正13年11月29日→天正14年10月27日＝10か月と28日（本編の「11か月近く」）。
+#   最後の問い（家康はなぜすぐに従わなかったのか）の答えは本編の第4章（縁組の使者・真田攻め・『当代記』の秀吉の言い分）にあり、このショートでは言わない。
+title: 天正地震｜家康攻めの城が崩れた夜
+yt_title: 秀吉が家康攻めの兵糧を蓄えさせた大垣城は、11日後の大地震で崩れて焼けた　徳川の岡崎城の被害は記録が割れる
+description: '天正13年11月29日の夜。中部から近畿を、天正地震が襲いました。秀吉が、家康を攻めるための兵糧を蓄えさせた大垣城は、震度7と見積もられ、『一柳家記』は、ことごとく崩れ、火が出て、城の中は一軒も残らず焼けた、と書きます。蔵の指図から11日後でした。
+
+
+  徳川の岡崎城は、岐阜県の資料は大破とし、松浦律子さんは、家忠の日記では普請が淡々と続いていて、被害はとくに深刻ではなかったと判断しています。地震が秀吉の出馬を止めたのかも、見方が分かれます。
+
+
+  本編では、もしも家康が秀吉に従わなかったら徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#天正地震'
+- '#徳川家康'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/ieyasuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ieyasuif_story_s2
+header:
+  tag: 天正地震と徳川家康
+  title: 大地震は、《家康》を救った？
+now:
+- {at: 秀吉が, text: 天正13年11月　大垣, point: 0}
+- {at: 岐阜県の防災, text: 天正13年11月　岡崎, point: 0}
+- {at: 正月8日, text: 天正14年正月, point: 1}
+- {at: 家康が大坂城, text: 天正14年10月　大坂, point: 1}
+timeline:
+- {label: '1585'}
+- {label: '1586'}
+shots:
+  S09:
+    kind: ai
+    file: ieyasuif/main/S09.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 冬の夜の大地震のあと（崩れた石垣と櫓、火の手）
+  S03:
+    kind: ai
+    file: ieyasuif/main/S03.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 大垣城と船着き（季節の出ない曇り）
+  S09r:
+    kind: ai
+    file: ieyasuif/main/S09.jpg
+    focus: [0.7, 0.45]
+    move: right
+    must: 遠くの火の手と煙
+  S09l:
+    kind: ai
+    file: ieyasuif/main/S09.jpg
+    focus: [0.3, 0.55]
+    move: left
+    must: 崩れた石垣
+  OKA:
+    kind: real
+    image: paintings/mikata_okazaki_castle_ndl_41.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 〔日本古城絵図〕三州岡崎城図（江戸時代、国立国会図書館蔵）
+    must: 岡崎城の絵図（場所を示す）
+    text_box: true
+  S06:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 文机の和本と日記
+  S02:
+    kind: ai
+    file: ieyasuif/main/S02.jpg
+    focus: [0.5, 0.35]
+    move: left
+    must: 秀吉（想像図）
+    zoom: 0.8
+  S06r:
+    kind: ai
+    file: ieyasuif/main/S06.jpg
+    focus: [0.7, 0.55]
+    move: right
+    must: 開いた日記
+  S05:
+    kind: ai
+    file: ieyasuif/main/S05.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 書状
+  S15:
+    kind: ai
+    file: ieyasuif/main/S15.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 大坂城の大広間の対面（後ろ姿。天正14年10月＝初冬）
+  S01:
+    kind: ai
+    file: ieyasuif/main/S01.jpg
+    focus: [0.5, 0.33]
+    move: right
+    must: 家康（想像図）
+    zoom: 0.8
+lines:
+  # fact: ieyasuif-25, ieyasuif-03
+- 語り: "秀吉が、家康攻めの兵糧を蓄えさせた大垣城は、｜11日後、大きな地震で崩れて焼けた。"
+  shots: [S03, S09]
+  tone: 強調
+  pause: 0.15
+  # fact: ieyasuif-24
+- 語り: "時は天正13年。11月29日の夜、中部から近畿を、天正地震が襲った。"
+  shot: S09r
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-24
+- 語り: "松浦律子さんの論文は、大垣城の揺れを、震度7と見積もる。"
+  shot: S06
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-25
+- 語り: "『一柳家記』は書く。ことごとく崩れ、火が出て、城の中は一軒も残らず焼けた。"
+  shot: S09l
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-17
+- 語り: "一方、徳川の岡崎城。岐阜県の防災の資料は、大破、と書く。"
+  shot: OKA
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-17
+- 語り: "松浦さんは、徳川の家臣の日記で普請が淡々と続いていることから、被害はとくに深刻ではなかった、と判断した。"
+  shot: S06r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-32
+- 語り: "地震は、秀吉の出馬を止めたのか。鎌田浩毅さんは、被害で戦どころではなくなり、討伐をやめた、と書く。"
+  shot: S02
+  tone: 重い
+  pause: 0.12
+  # fact: ieyasuif-32
+- 語り: "渡邊大門さんは、秀吉が正月8日にも準備を進めていたとして、理由を地震だけには求められない、と書く。"
+  shot: S05
+  tone: しみじみ
+  pause: 0.12
+  # fact: ieyasuif-33, ieyasuif-49
+- 語り: "正月の出馬は、行われなかった。｜けれど、家康が大坂城で秀吉に会うのは、地震から11か月近くあとの、10月27日だ。"
+  shots: [S03, S15]
+  tone: しみじみ
+  pause: 0.12
+- 語り: "家康は、なぜ、すぐには従わなかったのか。"
+  shot: S01
+  tone: 疑問
+  pause: 0.15
