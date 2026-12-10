@@ -1,0 +1,177 @@
+# 物語完結型ショート 謙信if s5（2026-12-10）。本編 scripts/kenshin-if-story.yaml（もしも上杉謙信が急死しなかったら。12/14 12:00 公開、video_id QpCH1tUfB8g）の序章・分岐1・分岐2・まとめから。12/15 18:30 に予約。
+# 形式は ieyasu_if_s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 上杉謙信if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の AI 絵（out/story/kenshinif/main/）と実在の肖像・名所絵。もしもの場面は本編と同じく S07・R12・R14（夕暮れ。季節の物は弱い）と謙信の想像図 S01 だけ。史実の行は R01（残雪の山城＝天正6年3月）・R20（霧の山腹の陣）。
+#   広重の越中（1853年）は越中の土地を示すため、柴田勝家像は本人を示すため（当時の姿としては出さない）。
+# 切り口：史実＝天正6年3月13日、関東へ出陣する（3月15日）2日前に死去（kenshinif-01・29）→ 2人の養子が越後を割り、景虎は1年あまりのちに自害（03・58）
+#   → 乱のあと能登をほとんど失い越中も魚津の線まで（18）。
+#   もしも（本編の分岐1・分岐2・まとめの推論のまま。新しい推論を足さない）：跡継ぎの争いは少なくとも天正6年には起きない／越後の兵が内乱で割かれない／
+#   柴田勝家らが加賀で守るほかなかったのなら能登と越中は史実より長く持ちこたえたかもしれない（18）／天正10年に武田家が滅びれば（27・77）西の越中と南の信濃・上野から織田に向き合う／武田家しだいで言い切れない。
+# 計算：3月13日 → 3月15日＝2日前。天正6年3月13日 → 天正7年3月24日＝1年と11日（「1年あまり」）。
+# 理解テスト：①上杉謙信が急死しなかったらという、もしもの話 ②史実は天正6年3月、関東へ出陣する2日前に謙信が亡くなり、2人の養子が越後を割った
+#   ③もしも謙信が生きていれば、跡継ぎの争いが起きず、越後の兵が割かれず、能登と越中は長く持ちこたえたかもしれない ④それでも天正10年には三方から織田と向き合うことになり、先は言い切れない
+# 最後の問い（謙信を失った史実の上杉家は、どこへ行き着いたのか）の答え（会津120万石から米沢30万石へ、明治まで約270年）は本編の分岐3にあり、このショートでは言わない。
+title: もしも上杉謙信が｜急死しなかったら
+yt_title: もしも上杉謙信が急死しなかったら　関東へ出陣する2日前の死、2人の養子が割った越後　上杉家は織田とどう向き合ったか
+description: '史実の上杉謙信は、天正6年3月13日、関東へ出陣する2日前に亡くなりました。そのあと2人の養子が越後を割って争い、上杉家は能登をほとんど失い、越中も魚津城の線まで押し込まれました。
+
+
+  ここから先は推論です。もしも謙信が生きていれば、跡継ぎの争いは少なくとも天正6年には起きず、越後の兵が内乱で割かれることもなかったと考えられます。ただ、天正10年に武田家が滅びれば、上杉家は西の越中と南の信濃・上野から織田に向き合うことになり、その先は言い切れません。
+
+
+  本編では、もしも上杉謙信が急死しなかったら上杉家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#上杉謙信'
+- '#歴史のif'
+- '#上杉家'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）ほかで作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・錦絵は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kenshinif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinif_story_s5
+readings: {昭和12年: ショウワ、ジュウニネン}   # ショオワジュウ／ニネンに割れる
+header:
+  tag: 上杉謙信（もしもの話）
+  title: 謙信が生きていたら、《上杉家》は？
+now:
+- {at: もしも上杉謙信が, text: 天正6年　もしも, point: 0}
+- {at: 史実の謙信は, text: 天正6年3月　春日山, point: 0}
+- {at: 能登をほとんど, text: 天正7年から　越中, point: 0}
+- {at: ここからは, text: 天正6年　もしも, point: 0}
+- {at: 天正10年に, text: 天正10年　もしも, point: 1}
+timeline:
+- {label: '1578'}
+- {label: '1582'}
+shots:
+  S07:
+    kind: ai
+    file: kenshinif/main/S07.jpg
+    focus: [0.6, 0.5]
+    move: in
+    must: 夕暮れの山並みを見る白い頭巾の後ろ姿（もしも）
+  S01:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: right
+    must: 謙信（想像図）
+  R01:
+    kind: ai
+    file: kenshinif/main/R01.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 残雪の山城（春日山の想像）
+  R20:
+    kind: ai
+    file: kenshinif/main/R20.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 霧の山腹の陣（越後の分裂）
+  ETCHU:
+    kind: real
+    image: paintings/toshiie_hiroshige_etchu_34.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 歌川広重《六十余州名所図会 越中》1853年
+    must: 越中の土地
+    text_box: true
+  S07r:
+    kind: ai
+    file: kenshinif/main/S07.jpg
+    focus: [0.64, 0.5]
+    move: right
+    must: 白い頭巾の後ろ姿（もしも）
+  R14:
+    kind: ai
+    file: kenshinif/main/R14.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 夕暮れの櫓と尾根の軍勢（もしも）
+  KATSUIE:
+    kind: real
+    image: paintings/oichi_katsuie_portrait.jpg
+    focus: [0.42, 0.74]
+    move: in
+    credit: 《柴田勝家像》桃山〜江戸初期
+    must: 柴田勝家の肖像
+    text_box: true
+  R12:
+    kind: ai
+    file: kenshinif/main/R12.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 夕暮れの川と対岸の陣の篝火（もしもの織田との対峙）
+  R14r:
+    kind: ai
+    file: kenshinif/main/R14.jpg
+    focus: [0.7, 0.5]
+    move: right
+    must: 尾根に連なる軍勢の旗（もしも）
+  S01r:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: in
+    must: 謙信（想像図）
+lines:
+  # fact: kenshinif-03, kenshinif-18
+- 語り: "もしも上杉謙信が、｜急死しなかったら。上杉家は、国を割らずに、織田と向き合えた、と考えられる。"
+  shots: [S07, S01]
+  tone: 強調
+  pause: 0.15
+  # fact: kenshinif-01, kenshinif-29
+- 語り: "史実の謙信は、天正6年3月13日、関東へ出陣する、2日前に亡くなった。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-03, kenshinif-58
+- 語り: "そのあと、2人の養子が、越後を割って争った。"
+  shot: R20
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-18
+- 語り: "乱のあと、上杉家は能登をほとんど失い、越中も、魚津城の線まで押し込まれた。"
+  shot: ETCHU
+  tone: しみじみ
+  pause: 0.12
+- 語り: "ここからは、もしもだ。謙信が生きていれば、天正6年の跡継ぎの争いは、起きなかったと考えられる。"
+  shot: S07r
+  tone: 強調
+  pause: 0.12
+- 語り: "越後の兵が、内乱で割かれることも、ない。"
+  shot: R14
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-18
+- 語り: "謙信が生きていたころ、柴田勝家たちは、加賀で陣を守るほかなかった、と昭和12年の本は書く。"
+  shot: KATSUIE
+  tone: しみじみ
+  pause: 0.12
+- 語り: "それなら、能登と越中は、史実より長く、持ちこたえたかもしれない。"
+  shot: R12
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-27, kenshinif-77
+- 語り: "ただ、天正10年に武田家が滅びれば、上杉家は、西の越中と、南の信濃と上野から、織田に向き合う。"
+  shot: R14r
+  tone: 重い
+  pause: 0.12
+- 語り: "この流れまで変えられたかは、武田家しだいで、言い切れない。"
+  shot: S07
+  tone: 重い
+  pause: 0.12
+- 語り: "では、謙信を失った史実の上杉家は、どこへ行き着いたのか。"
+  shot: S01r
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,185 @@
+# 物語完結型ショート 謙信if s1（2026-12-10）。本編 scripts/kenshin-if-story.yaml（もしも上杉謙信が急死しなかったら。12/14 12:00 公開、video_id QpCH1tUfB8g）の第2章・第3章（跡継ぎと御館の乱）から。12/15 9:00 に予約。
+# 形式は ieyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 上杉謙信if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 既出のショート kenshin_s4（遺言の書き方の食い違い）と重ねない：遺言は「遺言だとして」の1行だけ。
+# 絵：本編の AI 絵（out/story/kenshinif/main/）と実在の肖像・絵図。R01＝残雪の山城（天正6年3月・天正7年3月＝春）・R20＝霧の山腹の陣（季節の物は弱い）・R11＝和本・S01＝謙信の想像図。
+#   小田原城図（江戸時代）は景虎の生家の北条を示すため、景勝像（17世紀）・勝頼像は本人を示すため（当時の姿としては出さない）。
+# 切り口：天正6年3月13日（kenshinif-01）→ 景勝は遺言と称して本丸、景虎は御館（08）→ 5月から御館の乱（09）→ はじめ景虎が優勢、勝頼が景勝と和睦（10・56）
+#   → 天正7年3月17日 御館が落ち、鮫ヶ尾城へ、裏切られて3月24日自刃（58）。
+# 計算：天正6年3月13日 → 天正7年3月24日＝1年と11日（本編と同じ）。
+# 理解テスト：①謙信の養子・上杉景虎の話 ②天正6年3月、謙信の死のあと越後の春日山で、2人の養子が割れて御館の乱。天正7年3月、御館が落ちる
+#   ③景虎は御館に移って戦い、落ちると鮫ヶ尾城へ逃れた ④裏切られて3月24日に自害。謙信の死から1年と11日後
+# 最後の問い（勝った景勝の上杉家に乱は何を残したか）の答え（新発田重家の離反・領国がいったん崩れた・能登をほとんど失う）は本編の第3章・第4章にあり、このショートでは言わない。
+title: 御館の乱｜謙信の養子、景虎の最期
+yt_title: 上杉謙信の死から1年と11日、養子の景虎は自ら命を絶った　もう1人の養子・景勝と越後を2つに割った御館の乱
+description: '天正6年3月13日、上杉謙信は春日山城の中で亡くなりました。謙信の養子は2人。北条氏康の子の景虎と、謙信の姉の子の景勝です。
+
+
+  景勝は遺言だとして春日山城の本丸に入り、二ノ丸にいた景虎は御館に移りました。5月に始まった御館の乱は、はじめ景虎が優勢でしたが、景虎を助けに出た武田勝頼が景勝と和睦します。天正7年3月17日に御館が落ち、景虎は鮫ヶ尾城へ逃れ、裏切られて3月24日に自ら命を絶ちました。
+
+
+  本編では、もしも上杉謙信が急死しなかったら上杉家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#上杉謙信'
+- '#上杉景虎'
+- '#御館の乱'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・絵図は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kenshinif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinif_story_s1
+header:
+  tag: 上杉景虎（謙信の養子）
+  title: 謙信の死のあと、《景虎》に何が？
+now:
+- {at: 謙信の養子, text: 天正6年〜7年　越後, point: 0}
+- {at: 天正6年3月13日, text: 天正6年3月　春日山, point: 0}
+- {at: 5月, text: 天正6年5月　越後, point: 0}
+- {at: 天正7年3月, text: 天正7年3月　御館, point: 1}
+- {at: 鮫ヶ尾城へ, text: 天正7年3月　鮫ヶ尾城, point: 1}
+timeline:
+- {label: '1578'}
+- {label: '1579'}
+shots:
+  S01:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: in
+    must: 謙信（想像図。白い頭巾に黒衣）
+  R20:
+    kind: ai
+    file: kenshinif/main/R20.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 霧の山腹の陣幕と無地の旗
+  R01:
+    kind: ai
+    file: kenshinif/main/R01.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 残雪の山城（春日山の想像）
+  S01r:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: right
+    must: 謙信（想像図）
+  ODA:
+    kind: real
+    image: paintings/toshiie_odawara_castle_ndl75_trim.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 《相州小田原城図》（日本古城絵図、国立国会図書館蔵。江戸時代）
+    must: 小田原城の絵図（景虎の生家の北条）
+    text_box: true
+  KAGE:
+    kind: real
+    image: paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）
+    must: 上杉景勝の肖像
+  R01r:
+    kind: ai
+    file: kenshinif/main/R01.jpg
+    focus: [0.3, 0.5]
+    move: right
+    must: 残雪の山城（春日山の想像）
+  R11:
+    kind: ai
+    file: kenshinif/main/R11.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本（百科事典の行）
+  KATSU:
+    kind: real
+    image: paintings/shingen_katsuyori_portrait.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 《武田勝頼像》16世紀後半
+    must: 武田勝頼の肖像
+  R20r:
+    kind: ai
+    file: kenshinif/main/R20.jpg
+    focus: [0.7, 0.5]
+    move: right
+    must: 霧の山腹の陣（御館の落城・鮫ヶ尾城）
+  KAGEr:
+    kind: real
+    image: paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+    focus: [0.5, 0.35]
+    move: in
+    credit: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）
+    must: 上杉景勝の肖像
+lines:
+  # fact: kenshinif-01, kenshinif-58
+- 語り: "謙信の養子、景虎は、｜謙信の死から1年と11日後、自ら命を絶った。"
+  shots: [S01, R20]
+  tone: 強調
+  pause: 0.15
+  # fact: kenshinif-01
+- 語り: "天正6年3月13日。上杉謙信は、春日山城の中で亡くなった。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-03
+- 語り: "謙信には、養子が2人いた。"
+  shot: S01r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-06
+- 語り: "1人は景虎。北条氏康の子で、北条と手を結んだとき、謙信の養子に入った。"
+  shot: ODA
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-07
+- 語り: "もう1人は景勝。越後の長尾政景の子で、母は、謙信の姉だ。"
+  shot: KAGE
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-08
+- 語り: "謙信が亡くなると、景勝は、遺言だとして、春日山城の本丸に入った。"
+  shot: R01r
+  tone: 強調
+  pause: 0.12
+  # fact: kenshinif-08, kenshinif-09
+- 語り: "二ノ丸にいた景虎は、御館に移る。5月、御館の乱が始まった。"
+  shot: R20
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-10
+- 語り: "はじめは、謙信の旗本衆の多くが支えた景虎が、優勢だった。"
+  shot: R11
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-10, kenshinif-56
+- 語り: "ところが、景虎を助けに出た武田勝頼が、景勝と和睦する。"
+  shot: KATSU
+  tone: 強調
+  pause: 0.12
+  # fact: kenshinif-58
+- 語り: "天正7年3月、御館が落ちた。景虎は鮫ヶ尾城へ逃れ、裏切られて、3月24日、自ら命を絶った。"
+  shot: R20r
+  tone: 重い
+  pause: 0.12
+  # fact: kenshinif-01, kenshinif-58
+- 語り: "謙信の死から、1年と11日後のことだった。"
+  shot: S01
+  tone: 重い
+  pause: 0.12
+- 語り: "では、勝った景勝の上杉家に、この乱は、何を残したのか。"
+  shot: KAGEr
+  tone: 疑問
+  pause: 0.15

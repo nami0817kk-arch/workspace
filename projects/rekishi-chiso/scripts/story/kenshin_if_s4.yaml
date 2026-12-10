@@ -1,0 +1,170 @@
+# 物語完結型ショート 謙信if s4（2026-12-10）。本編 scripts/kenshin-if-story.yaml（もしも上杉謙信が急死しなかったら。12/14 12:00 公開、video_id QpCH1tUfB8g）の第5章（謙信なら信長に勝てたのか）から。12/15 16:30 に予約。
+# 形式は ieyasu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 上杉謙信if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 既出のショート kenshin_s2（手取川は『信長公記』にあるか）と重ねない：手取川の名・落首は言わない。加賀で織田軍を破った1行だけ。
+# 絵：本編の AI 絵（out/story/kenshinif/main/）と実在の絵。S01＝謙信の想像図・R06＝紅葉の山城を囲む陣（天正5年9月の七尾城＝秋）・R11＝和本・R10＝書状・R20＝霧の山腹の陣。
+#   月岡芳年の謙信（1883年）・林泉寺蔵とされる謙信像は本人を示すため。広重の越中（1853年）は越中の土地を示すため（当時の姿としては出さない）。能登の広重は桜（春）なので使わない。
+# 切り口：謙信の勢力圏の辞典の書き方（kenshinif-89）：山川日本史小辞典＝ほぼ越後一国／日本人名大辞典＝越中・加賀・能登まで／日本大百科全書「越後国」＝全盛時は12か国の一部まで。
+#   世界大百科事典（阿部洋輔）：家臣＝国人の独立性が強かった（92）・分国法も検地もしていない（24）。
+#   日本大百科全書（藤木久志）：死の直後から2人の養子が越後を二分、豪族連合的な支配の形は一変（03）。天正5年に加賀で織田軍を破った（05）。
+# 理解テスト：①上杉謙信の勢力の広さの話 ②天正5年に北陸で織田軍を破った謙信の力を、辞典がどう書いているか ③辞典は、ほぼ越後一国から12か国の一部まで割れ、国人の独立性が強く、分国法も検地もしていないと書く
+#   ④謙信が亡くなると越後は2つに割れ、支配の形は一変した
+# 最後の問い（加賀で謙信が破った織田軍に、信長の本隊はいたのか）の答え（信長が率いる本隊は加わっていない＝サライの記事）は本編の第5章にあり、このショートでは言わない。
+title: 上杉謙信の勢力｜越後一国か、12か国か
+yt_title: 上杉謙信の勢力は「ほぼ越後一国」か「12か国の一部まで」か　辞典で書き方が割れる　分国法も検地もしなかった謙信
+description: '天正5年、上杉謙信は加賀で織田軍を打ち破りました。では、謙信の力はどこまで届いていたのか。辞典の書き方は割れています。山川日本史小辞典は、勢力圏はほぼ越後一国にとどまった。日本人名大辞典は、越中・加賀・能登までを勢力範囲とした。日本大百科全書の越後国の項は、全盛時には12か国の一部にまで支配を広めた。
+
+
+  世界大百科事典は、謙信は分国法の制定も領内の検地もしておらず、国人の独立性が強かった、と書きます。謙信が亡くなると、2人の養子が越後を2つに割り、謙信の支配の形は一変しました。
+
+
+  本編では、もしも上杉謙信が急死しなかったら上杉家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#上杉謙信'
+- '#越後'
+- '#戦国時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像・錦絵は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/kenshinif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinif_story_s4
+readings: {日本大百科全書の: にほん大百科全書の}   # 本編と同じ読み（ニッポンにしない）
+header:
+  tag: 上杉謙信（越後の戦国大名）
+  title: 謙信の力は、《どこまで》届いた？
+now:
+- {at: 上杉謙信の勢力は, text: 天正5年ごろ　北陸, point: 0}
+- {at: 天正5年, text: 天正5年　加賀, point: 0}
+- {at: 七尾城, text: 天正5年　能登 七尾城, point: 0}
+- {at: 山川出版社, text: 辞典の書き方, point: 0}
+- {at: 謙信が亡くなると, text: 天正6年　越後, point: 1}
+timeline:
+- {label: '1577'}
+- {label: '1578'}
+shots:
+  S01:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: in
+    must: 謙信（想像図。白い頭巾に黒衣）
+  R11:
+    kind: ai
+    file: kenshinif/main/R11.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 和本（辞典の行）
+  YOSHI:
+    kind: real
+    image: paintings/shingen_kenshin_yoshitoshi.jpg
+    focus: [0.5, 0.4]
+    move: in
+    credit: 月岡芳年《芳年武者无類 上杉謙信》1883年
+    must: 馬上の謙信（明治の錦絵）
+    text_box: true
+  R06:
+    kind: ai
+    file: kenshinif/main/R06.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 紅葉の山城を囲む陣（天正5年秋の七尾城）
+  R11r:
+    kind: ai
+    file: kenshinif/main/R11.jpg
+    focus: [0.72, 0.55]
+    move: right
+    must: 開いた本
+  ETCHU:
+    kind: real
+    image: paintings/toshiie_hiroshige_etchu_34.jpg
+    focus: [0.5, 0.5]
+    move: in
+    credit: 歌川広重《六十余州名所図会 越中》1853年
+    must: 越中の土地
+    text_box: true
+  RIN:
+    kind: real
+    image: paintings/shingen_kenshin_rinsenji.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 《上杉謙信像》（林泉寺蔵とされる）
+    must: 謙信の肖像
+  R10:
+    kind: ai
+    file: kenshinif/main/R10.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 行灯の文机の書状
+  R20:
+    kind: ai
+    file: kenshinif/main/R20.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 霧の山腹の陣（越後の分裂）
+  S01r:
+    kind: ai
+    file: kenshinif/main/S01.jpg
+    focus: [0.74, 0.42]
+    move: left
+    must: 謙信（想像図）
+lines:
+  # fact: kenshinif-89
+- 語り: "上杉謙信の勢力は、｜越後一国か、12か国の一部までか。辞典で、書き方が割れている。"
+  shots: [S01, R11]
+  tone: 強調
+  pause: 0.15
+  # fact: kenshinif-05
+- 語り: "天正5年、謙信は、加賀で織田軍を打ち破った。"
+  shot: YOSHI
+  tone: 強調
+  pause: 0.12
+  # fact: kenshinif-05
+- 語り: "越中から能登に進んで七尾城を落とし、北陸で、信長と接するようになっていた。"
+  shot: R06
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-89
+- 語り: "山川出版社の日本史小辞典は、謙信の勢力圏は、ほぼ越後一国にとどまった、と書く。"
+  shot: R11r
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-89
+- 語り: "日本人名大辞典は、越中、加賀、能登までを、勢力の範囲とした、と書く。"
+  shot: ETCHU
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-89
+- 語り: "日本大百科全書の越後国の項は、全盛のときには、12か国の一部にまで、支配を広めた、と書く。"
+  shot: RIN
+  tone: 強調
+  pause: 0.12
+  # fact: kenshinif-92
+- 語り: "越後の中も、一枚岩ではなかった。世界大百科事典は、家臣となった国人の独立性が強かった、と見る。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-24
+- 語り: "謙信は、ほかの戦国大名のような、分国法も、領内の検地も、していない。"
+  shot: R11
+  tone: しみじみ
+  pause: 0.12
+  # fact: kenshinif-03
+- 語り: "謙信が亡くなると、2人の養子が越後を2つに割り、豪族の連合のような謙信の支配の形は、一変した。"
+  shot: R20
+  tone: 重い
+  pause: 0.12
+- 語り: "では、加賀で謙信が破った織田軍に、信長の本隊は、いたのか。"
+  shot: S01r
+  tone: 疑問
+  pause: 0.15
