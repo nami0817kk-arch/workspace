@@ -1,0 +1,148 @@
+# 取材メモ（2026年12月9日）チャンピオンズリーグ第6節アーセナル戦の前日会見で、モウリーニョ監督がエムバペについて「感触は良い。ただ、24時間あればいろいろ変わる」（ニュースのショート。見せ方 Y＝監督の言葉から始める。試合前の話で、結果は予想しない）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・レアル・マドリード公式「Mourinho: "Es un partido decisivo para nosotros"」（12/8、エミレーツ・スタジアムの会見室での前日会見、スペイン語の全文）:
+#       「Mbappé y el departamento médico son quienes deben decidir si está apto para competir. Los servicios médicos son determinantes y las sensaciones del futbolista también.
+#         Hoy se ha encontrado mejor que el día previo al choque en Bilbao y también mejor que al término de aquel encuentro. Las sensaciones son positivas, pero en estos casos de duda 24 horas dan para mucho.
+#         Veremos cómo amanece mañana. Yo quiero contar con él y solo se quedará fuera si me da una señal negativa que hoy no he visto.」
+#       「Llevan veinte partidos sin caer en Europa. … si nos centramos en el curso actual, somos nosotros quienes tenemos 15 de 15 puntos y estamos en una situación privilegiada para, por primera vez desde que existe este formato, evitar el playoff」
+#       「hay algo por lo que siento una envidia tremenda hacia él. Son siete años en el Arsenal frente a cinco meses en el Real Madrid. Mañana sobre el césped veremos un proyecto de siete años de trabajo fantástico de Arteta contra otro de cinco meses」
+#       キックオフは「miércoles, 21:00 h」（スペイン時間）。
+#   ・ESPN（12/8、ニュースの API content.core.api.espn.com/v1/sports/news/50723998 で本文を読んだ）: エムバペは日曜のビルバオ戦はベンチスタート。月曜は別メニュー、火曜はチームの練習に戻ってからロンドンへ。
+#       会見は渋滞で1時間遅れた。レアルは5試合で勝ち点15の首位、アーセナルは勝ち点11。エムバペは今季のチャンピオンズリーグ6点で得点ランキング1位タイ。
+#   ・レアル・マドリード公式「Convocatoria del Real Madrid frente al Arsenal」（12/8）: 遠征メンバーの FW に「Mbappé」。
+#   ・ESPN の試合データ（uefa.champions event=401915367）: 12/9 20:00 UTC（日本時間12月10日 午前5時）、エミレーツ・スタジアム、アーセナル対レアル・マドリード。予定（未開催）。
+# 本人（監督）の言葉: あり（前日会見、スペイン語を私が日本語にしたもの）。Y。
+# 気をつけた点:
+#   ・結果・出場は予想しない。「出る」とは言わない（監督の言葉どおり「明日の朝の様子を見る」まで）。
+#   ・題材の一覧の言葉（「感触は良い」）は、原文「Las sensaciones son positivas」から引き直した。
+#   ・ESPN の英語版は「24 hours are 24 hours」、レアル公式のスペイン語は「24 horas dan para mucho」→ 公式の原文で訳す（「24時間あれば、いろいろ変わる」）。
+#   ・会見のうち、ネグレイラの件・マンC の件・判定の話・記者との言い合いは入れない（法的な問題・12/7 の回と重なる）。エムバペの誘拐計画の逮捕の話も入れない。
+#   ・12/7 の回（ビルバオ戦の退場と監督の不満）と重ねないよう、ビルバオ戦は「ベンチスタートだった」の1行だけ。
+#   ・「20試合負けていない」はモウリーニョ監督の言葉として言う（こちらで数えていない）。
+# 写真（目で見た）: 01＝エムバペの顔（OkDiario の主写真。色を加工したイラスト風の絵。撮影者・通信社の表記なし）／02＝モウリーニョ監督、会見の写真（レアル・マドリード公式の会見記事の主写真＝この会見）／
+#   05＝ボールを運ぶエムバペ、白いユニフォーム（レアル・マドリード公式の遠征メンバーの記事の主写真。チャンピオンズリーグ第5節PSV戦）。
+#   外した: 03＝ESPN（Getty Images）、04＝ABC（会見の映像から切った絵＝放送映像は使わない）、06＝El Correo（O. del Pozo / AFP）、07＝クルトワ・08＝アレクサンダー＝アーノルド（別人）。
+#   12/7 の回で使ったモウリーニョの写真（COPE・El Futbolero・El Español）とは別の写真。
+# 反応: 0件（作らない）。
+slot: laliga
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [モウリーニョ監督, エムバペ, レアル・マドリード, アーセナル, アルテタ監督]
+
+short_style: Y
+short_hook_quote: 感触は、ポジティブです。
+short_photos:
+  - assets/images/20261209_mourinho_mbappe_arsenal/02_v.jpg
+  - assets/images/20261209_mourinho_mbappe_arsenal/05_v.jpg
+  - assets/images/20261209_mourinho_mbappe_arsenal/01_v.jpg
+short_question: エムバペは、アーセナル戦のピッチに立つと思いますか。
+short_telops: []
+
+theme:
+  id: mourinho_mbappe_arsenal
+  league: spain
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: モウリーニョ監督「感触はポジティブ」。エムバペはアーセナル戦に立てるのか
+  hook: ""
+  question: アーセナル戦の前日、モウリーニョ監督はエムバペについて何を話したのか
+  takeaway: 感触は良いが、決めるのはエムバペ本人と医療班で、最後は試合当日の朝。レアルは5戦全勝の勝ち点15で首位、相手のアーセナルは勝ち点11。エムバペは今季6点で得点ランキング1位タイ
+
+thumbnail:
+  layout: face
+  line1: モウリーニョ監督
+  line2: エムバペの感触は
+  tags: [モウリーニョ, エムバペ]
+  photo: assets/images/20261209_mourinho_mbappe_arsenal/02_w.jpg
+  short_photo: assets/images/20261209_mourinho_mbappe_arsenal/02_v.jpg
+
+answer: 感触は良い。ただ、出るかどうかは本人と医療班が決め、試合当日の朝の様子を見る
+watch: 日本時間12月10日の午前5時、アーセナル対レアル・マドリード
+
+sections:
+  - id: what
+    main: true
+    heading: モウリーニョ監督は、エムバペについて何を話したのか
+    tier: 確定
+    telop: モウリーニョ監督「感触はポジティブ。でも24時間あれば…」
+    say:
+      - text: 筋肉の問題を抱えるエムバペについて、アーセナル戦の前日会見での言葉です。
+        image: assets/images/20261209_mourinho_mbappe_arsenal/02_w.jpg
+      - voice: モウリーニョ監督
+        text: 感触は、ポジティブです。
+        emph: true
+      - voice: モウリーニョ監督
+        text: ただ、こういうときは、24時間あればいろいろ変わります。
+        cont: true
+      - voice: モウリーニョ監督
+        text: 出られるかを決めるのは、エムバペ本人と医療班です。
+      - text: エムバペは、日曜のビルバオ戦がベンチスタート。
+        image: assets/images/20261209_mourinho_mbappe_arsenal/05_w.jpg
+      - text: 月曜は別メニューで、火曜にチームの練習へ戻りました。
+      - voice: モウリーニョ監督
+        image: assets/images/20261209_mourinho_mbappe_arsenal/02_w.jpg
+        text: 今日は、ビルバオ戦の前の日よりも調子が良かった。
+      - voice: モウリーニョ監督
+        text: 私は、彼を使いたい。
+      - voice: モウリーニョ監督
+        text: 外れるのは、彼から悪い合図があったときだけ。
+        cont: true
+      - voice: モウリーニョ監督
+        text: 今日は、それを見ていません。
+        cont: true
+      - text: エムバペは、アーセナル戦のメンバーには入っています。
+        image: assets/images/20261209_mourinho_mbappe_arsenal/01_w.jpg
+      - voice: モウリーニョ監督
+        text: 明日の朝、彼がどんな様子か見てみましょう。
+    official: true
+    sources:
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-08-12-2026
+      - https://www.espn.com/soccer/story/_/id/50723998/mourinho-kylian-mbappe-injury-arsenal
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/entrenamientos/el-real-madrid-se-esta-entrenando-08-12-2026
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/convocatorias/convocatoria-del-real-madrid-frente-al-arsenal-08-12-2026
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/entrenamientos/el-equipo-se-esta-entrenando-07-12-2026
+      - https://okdiario.com/diariomadridista/real-madrid/mbappe-esta-listo-arsenal-21361284
+      - https://www.goal.com/es/noticias/ausencia-inesperada-en-el-entrenamiento-del-real-madrid-y-mbappe-disipa-las-dudas-antes-del-duelo-ante-el-arsenal/blt51afd95a654fffdc
+      - https://www.elcorreo.com/deportes/futbol/liga-campeones/mbappe-incognita-real-madrid-quiere-mantener-pleno-20261208140442-ntrc_amp.html
+      - https://www.eldesmarque.com/futbol/champions-league/20261208/mourinho-mbappe-engancha-periodista-matematico_18_020916236.html
+  - id: arteta
+    heading: モウリーニョ監督は、相手のアーセナルをどう見ているのか
+    tier: 確定
+    telop: 「7年の仕事と、5か月の仕事の対戦」
+    say:
+      - text: 相手のアーセナルについては、アルテタ監督の名前を挙げました。
+      - voice: モウリーニョ監督
+        text: アルテタ監督には、ものすごく嫉妬していることがあります。
+      - voice: モウリーニョ監督
+        text: 彼はアーセナルで7年。私はレアルで5か月です。
+        cont: true
+      - voice: モウリーニョ監督
+        text: アーセナルはヨーロッパで20試合、負けていない。
+      - voice: モウリーニョ監督
+        text: でも今季、勝ち点15を全部取っているのは私たちです。
+        cont: true
+    official: true
+    sources:
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-08-12-2026
+      - https://www.abc.es/deportes/futbol/mourinho-manana-jugara-equipo-siete-anos-trabajo-20261208220459-nt.html
+  - id: view
+    viewpoint: true
+    heading: エムバペとレアルは、どんな状況でアーセナル戦を迎えるのか
+    tier: 報道
+    telop: レアルは勝ち点15で首位。エムバペは6点で1位タイ
+    say:
+      - text: 見立てです。今季のレアルは、モウリーニョ監督の言葉どおり5戦全勝で首位。
+      - text: 相手のアーセナルは、勝ち点11です。
+        card: {type: table, title: アーセナル戦の前の数字, columns: [項目, 数字], rows: [[レアルの勝ち点, "15（5戦全勝）"], [アーセナルの勝ち点, "11"], [エムバペの今季の得点, "6点（1位タイ）"]], highlight_row: 2}
+      - text: エムバペは、今季のチャンピオンズリーグで6点。得点ランキングで1位に並んでいます。
+      - text: チャンピオンズリーグは今、36チームが1つの順位表で争います。
+      - text: 8位までに入れば、プレーオフを飛ばして16強へ進めます。
+        card: none
+      - text: 試合は日本時間12月10日の午前5時、アーセナルのホームで始まります。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/story/_/id/50723998/mourinho-kylian-mbappe-injury-arsenal
+      - https://www.espn.com/soccer/match/_/gameId/401915367
+      - https://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/ruedas-de-prensa/mourinho-08-12-2026

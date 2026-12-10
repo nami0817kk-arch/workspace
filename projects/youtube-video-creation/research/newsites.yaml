@@ -3,7 +3,7 @@
 #   python -m src.cli sources --new
 sites:
 - host: derbyderbyderby.it
-  seen: 59
+  seen: 61
   days:
   - '2026-09-02'
   - '2026-09-03'
@@ -41,12 +41,14 @@ sites:
   - '2026-11-28'
   - '2026-11-29'
   - '2026-12-03'
+  - '2026-12-06'
+  - '2026-12-08'
   examples:
   - https://www.derbyderbyderby.it/calcio-italiano/monza-juric-dopo-la-vittoria-sul-torino-se-ci-salviamo-sara-un-grande-risultato/?intcmp=gazzanet-derbyderbyderby
   - https://www.derbyderbyderby.it/calcio-estero/monza-ecco-zeballos-in-italia-per-il-mito-di-maradona-e-i-consigli-di-paredes/?intcmp=gazzanet-derbyderbyderby
   - https://www.derbyderbyderby.it/calcio-italiano/lunione-che-non-ti-aspetti-haslem-con-la-maglia-del-frosinone/?intcmp=gazzanet-derbyderbyderby
 - host: forzaroma.info
-  seen: 31
+  seen: 32
   days:
   - '2026-09-02'
   - '2026-09-05'
@@ -68,6 +70,7 @@ sites:
   - '2026-11-30'
   - '2026-12-02'
   - '2026-12-03'
+  - '2026-12-09'
   examples:
   - https://www.forzaroma.info/news-as-roma/rodrigo-mora-gasperini-fondamentale-nella-mia-scelta-e-un-sogno-giocare-con-dybala/?intcmp=gazzanet-forzaroma
   - https://www.forzaroma.info/news-as-roma/fenerbahce-guendouzi-squalificato-salta-la-roma-greenwood-ci-sara-ecco-perche/?intcmp=gazzanet-forzaroma
@@ -97,8 +100,30 @@ sites:
   - https://www.tuttobolognaweb.it/mercato/tedesco/?intcmp=gazzanet-tuttobolognaweb
   - https://www.tuttobolognaweb.it/news/dovbyk-emozionato-per-il-gol-ma-dobbiamo-migliorare/?intcmp=gazzanet-tuttobolognaweb
   - https://www.tuttobolognaweb.it/mercato/il-ritorno-di-theate-oggi-il-bologna-e-diverso-tedesco-grande-mister/?intcmp=gazzanet-tuttobolognaweb
+- host: fcinter1908.it
+  seen: 23
+  days:
+  - '2026-09-05'
+  - '2026-09-09'
+  - '2026-09-19'
+  - '2026-09-23'
+  - '2026-09-26'
+  - '2026-10-17'
+  - '2026-10-21'
+  - '2026-10-22'
+  - '2026-10-30'
+  - '2026-11-11'
+  - '2026-11-16'
+  - '2026-11-26'
+  - '2026-12-04'
+  - '2026-12-09'
+  - '2026-12-10'
+  examples:
+  - https://www.fcinter1908.it/news/interviste/sneijder-inter-triplete-ausilio-chivu-dumfries/?intcmp=gazzanet-fcinter1908
+  - https://www.fcinter1908.it/cronaca-live/youth-league-real-madrid-inter/?intcmp=gazzanet-fcinter1908
+  - https://www.fcinter1908.it/partite/conferenze-stampa/fabregas-roma-inter-como-frosinone/?intcmp=gazzanet-fcinter1908
 - host: mondoudinese.it
-  seen: 21
+  seen: 22
   days:
   - '2026-09-04'
   - '2026-09-05'
@@ -119,32 +144,13 @@ sites:
   - '2026-11-24'
   - '2026-11-26'
   - '2026-11-28'
+  - '2026-12-09'
   examples:
   - https://www.mondoudinese.it/udinese/news-udinese/udinese-unai-gomez-voglio-migliorare-e-aumentare-i-miei-numeri/?intcmp=gazzanet-mondoudinese
   - https://www.mondoudinese.it/udinese/news-udinese/conferenza-runjaic-bayo-puo-giocare-titolare-ma-non-vi-diro-lundici/?intcmp=gazzanet-mondoudinese
   - https://www.mondoudinese.it/udinese/news-udinese/palma-il-posto-da-titolare-me-lo-dovro-riguadagnare/?intcmp=gazzanet-mondoudinese
-- host: fcinter1908.it
-  seen: 21
-  days:
-  - '2026-09-05'
-  - '2026-09-09'
-  - '2026-09-19'
-  - '2026-09-23'
-  - '2026-09-26'
-  - '2026-10-17'
-  - '2026-10-21'
-  - '2026-10-22'
-  - '2026-10-30'
-  - '2026-11-11'
-  - '2026-11-16'
-  - '2026-11-26'
-  - '2026-12-04'
-  examples:
-  - https://www.fcinter1908.it/news/interviste/sneijder-inter-triplete-ausilio-chivu-dumfries/?intcmp=gazzanet-fcinter1908
-  - https://www.fcinter1908.it/cronaca-live/youth-league-real-madrid-inter/?intcmp=gazzanet-fcinter1908
-  - https://www.fcinter1908.it/partite/conferenze-stampa/fabregas-roma-inter-como-frosinone/?intcmp=gazzanet-fcinter1908
 - host: calcionapoli1926.it
-  seen: 20
+  seen: 22
   days:
   - '2026-09-02'
   - '2026-09-03'
@@ -161,6 +167,8 @@ sites:
   - '2026-11-17'
   - '2026-11-19'
   - '2026-11-25'
+  - '2026-12-06'
+  - '2026-12-09'
   examples:
   - https://www.calcionapoli1926.it/ultimissime-calcio-napoli/mazzocchi-laddio-al-napoli-e-da-brividi-sono-stato-un-napoletano-con-quella-maglia-addosso/?intcmp=gazzanet-calcionapoli1926
   - https://www.calcionapoli1926.it/altro/jorginho-agente-santos-proposte-serie-a/?intcmp=gazzanet-calcionapoli1926
@@ -244,7 +252,7 @@ sites:
   - https://www.genoaoggi.it/notizie/genoa-de-rossi-pari-frosinone/?intcmp=gazzanet-genoaoggi
   - https://www.genoaoggi.it/coppa-italia/de-rossi-promuove-il-genoa-risposte-positive-traore-ed-el-shaarawy-possono-fare-la-differenza/?intcmp=gazzanet-genoaoggi
 - host: fantamagazine.com
-  seen: 15
+  seen: 16
   days:
   - '2026-09-08'
   - '2026-09-13'
@@ -259,10 +267,28 @@ sites:
   - '2026-11-28'
   - '2026-11-29'
   - '2026-12-05'
+  - '2026-12-06'
   examples:
   - https://www.fantamagazine.com/news/cagliari-lecce-1-0-di-francesco-poco-cattivi-e-determinati-cosi-non-possiamo-permettercelo/
   - https://www.fantamagazine.com/news/verso-lecce-monza-di-francesco-avverte-non-possiamo-ripetere-la-gara-di-cagliari/
   - https://www.fantamagazine.com/news/como-parma-2-1-cuesta-abbiamo-creato-piu-occasioni-ma-non-e-bastato-dobbiamo-essere-piu-precisi/
+- host: cittaceleste.it
+  seen: 15
+  days:
+  - '2026-09-10'
+  - '2026-09-12'
+  - '2026-09-14'
+  - '2026-09-24'
+  - '2026-10-14'
+  - '2026-11-15'
+  - '2026-11-18'
+  - '2026-11-19'
+  - '2026-12-01'
+  - '2026-12-09'
+  examples:
+  - https://www.cittaceleste.it/news/lazio-fabiani-leuropa-e-lobiettivo-mercato-i-voti-a-fine-anno-lanno-scorso/?refresh_ce
+  - https://www.cittaceleste.it/news/lazio-pinamonti-gattuso-molto-esigente-a-immobile-chiederei/
+  - https://www.cittaceleste.it/news/lazio-diogo-leite-primi-minuti-e-adesso/
 - host: transfermarkt.co.uk
   seen: 14
   days:
@@ -274,22 +300,6 @@ sites:
   - https://www.transfermarkt.co.uk/folarin-balogun-transfer-to-everton-collapses-monaco-miss-out-on-euro-45m-fee-plus-add-ons/view/news/486066
   - https://www.transfermarkt.co.uk/barcola-4th-rodri-19th-cucurella-29th-top-50-most-expensive-transfers-this-summer-ranked/view/news/483667
   - https://www.transfermarkt.co.uk/club-record-sale-why-arsenal-were-right-to-sell-gabriel-martinelli-to-al-hilal/view/news/484606
-- host: cittaceleste.it
-  seen: 14
-  days:
-  - '2026-09-10'
-  - '2026-09-12'
-  - '2026-09-14'
-  - '2026-09-24'
-  - '2026-10-14'
-  - '2026-11-15'
-  - '2026-11-18'
-  - '2026-11-19'
-  - '2026-12-01'
-  examples:
-  - https://www.cittaceleste.it/news/lazio-fabiani-leuropa-e-lobiettivo-mercato-i-voti-a-fine-anno-lanno-scorso/?refresh_ce
-  - https://www.cittaceleste.it/news/lazio-pinamonti-gattuso-molto-esigente-a-immobile-chiederei/
-  - https://www.cittaceleste.it/news/lazio-diogo-leite-primi-minuti-e-adesso/
 - host: blog.domesoccer.jp
   seen: 11
   days:
@@ -303,16 +313,8 @@ sites:
   - https://blog.domesoccer.jp/archives/60253571.html
   - https://blog.domesoccer.jp/archives/60253934.html
   - https://blog.domesoccer.jp/archives/60253949.html
-- host: samuraigoal.doorblog.jp
-  seen: 10
-  days:
-  - '2026-09-04'
-  - '2026-09-05'
-  examples:
-  - https://samuraigoal.doorblog.jp/archives/63437489.html
-  - https://samuraigoal.doorblog.jp/archives/63450028.html
 - host: milanistichannel.com
-  seen: 10
+  seen: 11
   days:
   - '2026-09-16'
   - '2026-11-05'
@@ -323,10 +325,19 @@ sites:
   - '2026-11-28'
   - '2026-11-29'
   - '2026-12-04'
+  - '2026-12-09'
   examples:
   - https://www.milanistichannel.com/news-milan/riconoscimento-importante-per-franco-baresi-il-suo-nome-nel-famedio-di-milano/?intcmp=gazzanet-milanistichannel
   - https://www.milanistichannel.com/cronaca-live/live-milan-futuro-piacenza-si-gioca-oggi-il-recupero-del-match-sospeso-il-14-ottobre/?intcmp=gazzanet-milanistichannel
   - https://www.milanistichannel.com/news-milan/esclusiva-mc-giuliano-terraneo-maignan-e-un-calciatore-vero-con-personalita-e-determinazione/?intcmp=gazzanet-milanistichannel
+- host: samuraigoal.doorblog.jp
+  seen: 10
+  days:
+  - '2026-09-04'
+  - '2026-09-05'
+  examples:
+  - https://samuraigoal.doorblog.jp/archives/63437489.html
+  - https://samuraigoal.doorblog.jp/archives/63450028.html
 - host: cagliaricalcio-news.it
   seen: 9
   days:
@@ -342,6 +353,19 @@ sites:
   - https://www.cagliaricalcio-news.it/notizie/interviste/cagliari-pisacane-coppa-italia-fiducia-ragazzi/?intcmp=gazzanet-cagliaricalcionews
   - https://www.cagliaricalcio-news.it/notizie/pisacane-cagliari-atalanta-romano/?intcmp=gazzanet-cagliaricalcionews
   - https://www.cagliaricalcio-news.it/notizie/cagliari-pisacane-maldini-mendy-adopo/?intcmp=gazzanet-cagliaricalcionews
+- host: juvenews.eu
+  seen: 7
+  days:
+  - '2026-09-16'
+  - '2026-09-17'
+  - '2026-10-23'
+  - '2026-11-19'
+  - '2026-12-04'
+  - '2026-12-09'
+  examples:
+  - https://www.juvenews.eu/news/bremer-voglio-lasciare-il-segno-nella-storia-della-juventus/?intcmp=gazzanet-juvenews
+  - https://www.juvenews.eu/news/dia-sulla-juventus-non-si-puo-parlare-di-crisi/?intcmp=gazzanet-juvenews
+  - https://www.juvenews.eu/news/tacchinardi-svela-il-retroscena-ho-chiesto-a-conte-di-tornare-alla-juve/?intcmp=gazzanet-juvenews
 - host: bbc.co.uk
   seen: 6
   days:
@@ -368,18 +392,18 @@ sites:
   - https://www.sportsmole.co.uk/football/barcelona/race-for-the-la-liga-title/predicted-lineups/any-changes-for-flick-how-barca-could-line-up-against-valencia_604504.html
   - https://www.sportsmole.co.uk/football/arsenal/league-cup/news/far-too-good-dowman-breaks-arsenal-record-as-gunners-reach-next-round_605207.html
   - https://www.sportsmole.co.uk/football/real-madrid/race-for-the-la-liga-title/news/mourinho-rant-real-boss-on-justice-after-atletico-defeat-as-barca-pull-away_605532.html
-- host: juvenews.eu
+- host: atalantaoggi.it
   seen: 6
   days:
-  - '2026-09-16'
-  - '2026-09-17'
+  - '2026-09-13'
+  - '2026-09-26'
   - '2026-10-23'
-  - '2026-11-19'
-  - '2026-12-04'
+  - '2026-10-30'
+  - '2026-12-06'
   examples:
-  - https://www.juvenews.eu/news/bremer-voglio-lasciare-il-segno-nella-storia-della-juventus/?intcmp=gazzanet-juvenews
-  - https://www.juvenews.eu/news/dia-sulla-juventus-non-si-puo-parlare-di-crisi/?intcmp=gazzanet-juvenews
-  - https://www.juvenews.eu/news/tacchinardi-svela-il-retroscena-ho-chiesto-a-conte-di-tornare-alla-juve/?intcmp=gazzanet-juvenews
+  - https://www.atalantaoggi.it/notizie/atalanta-sarri-cagliari-partita-sarri/?intcmp=gazzanet-atalantaoggi
+  - https://www.atalantaoggi.it/notizie/de-ketelaere-conferma-il-psg-si-e-mosso-per-me-ma-non-si-e-fatto-nulla/?intcmp=gazzanet-atalantaoggi
+  - https://www.atalantaoggi.it/notizie/ajax-atalanta-2-0-sarri-troppi-errori-nelle-ripartenze-ma-non-dobbiamo-uscire-sconfortati/?intcmp=gazzanet-atalantaoggi
 - host: espn.co.uk
   seen: 5
   days:
@@ -395,17 +419,6 @@ sites:
   examples:
   - https://www.the42.ie/london-city-lionesses-man-united-match-report-7153066-Sep2026/
   - https://www.the42.ie/psg-marseille-4-7168133-Sep2026/
-- host: atalantaoggi.it
-  seen: 5
-  days:
-  - '2026-09-13'
-  - '2026-09-26'
-  - '2026-10-23'
-  - '2026-10-30'
-  examples:
-  - https://www.atalantaoggi.it/notizie/atalanta-sarri-cagliari-partita-sarri/?intcmp=gazzanet-atalantaoggi
-  - https://www.atalantaoggi.it/notizie/de-ketelaere-conferma-il-psg-si-e-mosso-per-me-ma-non-si-e-fatto-nulla/?intcmp=gazzanet-atalantaoggi
-  - https://www.atalantaoggi.it/notizie/ajax-atalanta-2-0-sarri-troppi-errori-nelle-ripartenze-ma-non-dobbiamo-uscire-sconfortati/?intcmp=gazzanet-atalantaoggi
 - host: ilmilanista.it
   seen: 4
   days:
@@ -443,6 +456,17 @@ sites:
   - https://www.leeds-live.co.uk/sport/leeds-united/how-joe-rodons-injury-impact-34569429
   - https://www.leeds-live.co.uk/sport/leeds-united/brighton-hove-albion-vs-34571891
   - https://www.leeds-live.co.uk/sport/leeds-united/leeds-united-newcastle-injuries-gruev-34612373
+- host: toronews.net
+  seen: 4
+  days:
+  - '2026-09-18'
+  - '2026-09-20'
+  - '2026-11-20'
+  - '2026-12-06'
+  examples:
+  - https://www.toronews.net/mondo-granata/ex-toro-tomas-rincon-appende-gli-scarpini-al-chiodo-il-calcio-fara-sempre-parte-di-me/?intcmp=gazzanet-toronews
+  - https://www.toronews.net/mondo-granata/susanna-egri-in-memoria-di-mazzola-ricordo-quel-bambino-che-correva-a-porta-nuova/?intcmp=gazzanet-toronews
+  - https://www.toronews.net/mondo-granata/toro-nuovo-tifoso-alle-atp-finals-big-foe-veste-granata/?refresh_ce&intcmp=gazzanet-toronews
 - host: leedsunited.com
   seen: 3
   days:
@@ -504,16 +528,6 @@ sites:
   - https://www.france24.com/en/live-news/20260904-winner-fernandez-fundamental-to-maresca-s-man-city-rebuild
   - https://www.france24.com/en/sport/20260920-torres-strikes-again-as-psg-beat-bitter-rivals-marseille-2-1
   - https://www.france24.com/en/live-news/20261014-psg-got-lucky-to-win-man-city-thriller-says-luis-enrique
-- host: toronews.net
-  seen: 3
-  days:
-  - '2026-09-18'
-  - '2026-09-20'
-  - '2026-11-20'
-  examples:
-  - https://www.toronews.net/mondo-granata/ex-toro-tomas-rincon-appende-gli-scarpini-al-chiodo-il-calcio-fara-sempre-parte-di-me/?intcmp=gazzanet-toronews
-  - https://www.toronews.net/mondo-granata/susanna-egri-in-memoria-di-mazzola-ricordo-quel-bambino-che-correva-a-porta-nuova/?intcmp=gazzanet-toronews
-  - https://www.toronews.net/mondo-granata/toro-nuovo-tifoso-alle-atp-finals-big-foe-veste-granata/?refresh_ce&intcmp=gazzanet-toronews
 - host: mylondon.news
   seen: 2
   days:

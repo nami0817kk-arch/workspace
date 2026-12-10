@@ -1,0 +1,111 @@
+# 取材メモ（2026年12月10日）森保監督がW杯オランダ戦の鎌田大地の同点弾を振り返る（ニュースのショート。見せ方 Y＝森保監督の言葉から）
+# 取材: 2026-12-10。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 当たった出どころ:
+#   ・サッカーキング 2236064（12/9、全文）: 12/9、東京の日本橋三越本店の報道写真展。森保監督の言葉「本人は狙ったと言うかもしれないですけど（笑）、偶然のようなことも起こって…」「この前に実は鎌田がすごくいいブロックをして、そこからゴールシーンにつながっているので…最後彼が勝ち取ったゴールだと思います」。
+#   ・TBS NEWS DIG（Yahoo! b4e0b4b0…、全文）: 「最後に鎌田が勝ち取ったゴールだと思います。ただ、小川航基は自分のゴールだと思っていると思います（笑）」。
+#   ・サッカーキング（Yahoo! 732dbef9…、6/15、全文）: 鎌田「触ってというか当たっちゃったぐらいの感じなので、すごいラッキーだなと思いましたね」「航基がすごい喜んでたんで、そこに行く感じでした」。
+#   ・サッカーキング／ゲキサカ 463060（11月、scripts/20261113 の回の出典）: 鎌田は代表継続の意向を明言。
+#   ・ESPN fifa.world event=760425（6/14 20:00 UTC）: オランダ 2-2 日本。89分 鎌田（小川のアシスト、CKから）。記事は88分・後半44分 → 分は言わず「終了間際」。
+# 言わないこと: アジアカップの中止と戦争の話（依頼で外す）。
+# 前の本との重なり: 11/14 kamada_wc1000_uniform（ユニフォームの展示）・12/6 のパレス戦とは別の話。写真も別。
+# 本人の言葉: 森保監督と鎌田の言葉あり。反応: 0件。
+# 写真（目で見た）: 01〜03=ゲキサカ 463283（11月のブラジル戦、森保監督、©Koki NAGAHAMA/GEKISAKA）／04=Commons の2025年アメリカ戦の鎌田（背番号15と名前）。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [森保一, 鎌田大地, 小川航基, オランダ]
+
+short_style: Y
+short_hook_quote: 最後に鎌田が勝ち取ったゴールだと思います
+short_photos:
+  - assets/images/20261210_moriyasu_kamada/03_v.jpg
+  - assets/images/20261210_moriyasu_kamada/04_v.jpg
+  - assets/images/20261210_moriyasu_kamada/01_v.jpg
+short_question: 今年のW杯で、いちばん覚えている日本のゴールはどれですか。
+short_telops: []
+
+theme:
+  id: moriyasu_kamada
+  league: japan
+  league_name: 日本代表
+  prefix: ""
+  title: 鎌田大地の同点弾は偶然か。森保監督が明かした、直前のプレー
+  hook: ""
+  question: オランダ戦の鎌田大地の同点弾を、森保監督はどう振り返ったのか
+  takeaway: 森保監督は、鎌田大地がゴールの直前にいいブロックをしていたと指摘し、最後に鎌田が勝ち取ったゴールだと話した。鎌田本人は6月の試合後に「当たっちゃったぐらいの感じ」と語っていた
+
+thumbnail:
+  layout: face
+  line1: 鎌田大地の同点弾
+  line2: 森保監督が見た直前の一手
+  tags: [鎌田大地, 森保一]
+  photo: assets/images/20261210_moriyasu_kamada/01_w.jpg
+  short_photo: assets/images/20261210_moriyasu_kamada/03_v.jpg
+
+answer: 直前のいいブロックから生まれた、鎌田が勝ち取ったゴール
+watch: 来年3月に始まる大岩監督の日本代表
+
+sections:
+  - id: what
+    main: true
+    heading: 森保監督が振り返った、鎌田大地の同点弾
+    tier: 報道
+    telop: 森保監督「鎌田が勝ち取ったゴール」
+    say:
+      - text: 鎌田大地のW杯同点弾を、森保監督が写真展で振り返りました。
+        image: assets/images/20261210_moriyasu_kamada/01_w.jpg
+      - voice: 森保一
+        text: 最後に鎌田が勝ち取ったゴールだと思います。
+        emph: true
+      - text: 6月のオランダ戦、1点を追う終了間際。
+      - text: 右コーナーから小川航基がヘディング。ボールが鎌田の頭に当たり、2対2の同点。
+        image: assets/images/20261210_moriyasu_kamada/04_w.jpg
+        emph: true
+      - text: 鎌田は試合の後、こう話していました。
+      - voice: 鎌田大地
+        text: 当たっちゃったぐらいの感じなので、
+      - voice: 鎌田大地
+        text: すごいラッキーだなと思いましたね。
+        cont: true
+      - text: ところが森保監督が見ていたのは、その直前のプレーでした。
+        image: assets/images/20261210_moriyasu_kamada/03_w.jpg
+      - voice: 森保一
+        text: この前に実は鎌田がすごくいいブロックをして、
+      - voice: 森保一
+        text: そこからゴールシーンにつながっている。
+        cont: true
+    official: false
+    quotes_from:
+      - サッカーキング https://www.soccer-king.jp/news/japan/national/20261209/2236064.html
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261209/2236064.html
+      - https://news.yahoo.co.jp/articles/732dbef9c3850b753f59d921da97ad615d935f7b
+      - https://www.espn.com/soccer/match/_/gameId/760425
+  - id: ogawa
+    heading: ヘディングした小川航基について
+    tier: 報道
+    telop: 森保監督「小川は自分のゴールだと思っている」
+    say:
+      - text: 写真展の会場で、森保監督はこうも言って笑いを誘いました。
+        image: assets/images/20261210_moriyasu_kamada/02_w.jpg
+      - voice: 森保一
+        text: 小川航基は自分のゴールだと思っていると思います。
+      - text: 途中から出た小川を、監督は「本当に同じレギュラー」とたたえています。
+    official: false
+    sources:
+      - https://news.yahoo.co.jp/articles/b4e0b4b056c40b46b7b74f27bb2631824def77c1
+  - id: view
+    viewpoint: true
+    heading: 偶然に見えたゴールの手前にあったもの
+    tier: 背景
+    telop: 直前のブロックから生まれた同点弾
+    say:
+      - text: 見立てです。鎌田本人はラッキーと言い、森保監督はその前の駆け引きを見ていました。
+        image: assets/images/20261210_moriyasu_kamada/04_w.jpg
+      - text: 鎌田は代表を続ける意向です。次は来年3月、後任の大岩剛監督の下で始まります。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261209/2236064.html
+      - https://web.gekisaka.jp/news/japan/detail/?463060-463060-fl
+      - https://news.yahoo.co.jp/articles/732dbef9c3850b753f59d921da97ad615d935f7b
