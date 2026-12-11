@@ -1,0 +1,162 @@
+# 取材メモ（2026年12月6日）上田綺世がPKで公式戦3試合連続ゴール。リールはオセールと1-1で連敗を止めたが、リーグ戦3試合で勝ち点1。本人は「チームが勝てていないので、もっと点を取らないといけない」（ニュースのショート。見せ方 Y＝上田本人の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（summary event=401876384、12/5 16:15 UTC、Decathlon Arena - Stade Pierre-Mauroy）: リール 1-1 オセール。
+#       11分 アーチャー（VARで認められる）／67分 上田綺世のPK（右足、ゴールの左下）／85分 上田→ジルー。
+#       リールはシュート32本・枠内5本・支配率70.2%（ESPN のチームの数字）。上田は先発、85分まで。
+#   ・3試合の内訳（ESPN の試合データで1試合ずつ確かめた）:
+#       11/25 CL リーグフェーズ リール 2-1 バイエルン（event 401915377）: 62分 上田（右足、ンゴイのスルーパス）で1-1の同点。65分 パヴロヴィッチのオウンゴールで2-1。上田は77分に交代。
+#       11/28 リーグ・アン ル・マン 2-1 リール（event 401876390）: 61分 上田（頭、ンゴイのスルーパス）で1-1の同点。88分に失点して負け。
+#       12/5 リーグ・アン リール 1-1 オセール（上）: 67分 上田のPK。
+#   ・ESPN のリールの日程: リーグ戦は 11/21 リヨン 0-1・11/28 ル・マン 1-2・12/5 オセール 1-1 → リーグ戦3試合で勝ち点1、連敗は2で止まった。
+#   ・ESPN 順位表（12/6 取得）: リール 13試合 勝ち点22 4位（6勝4分3敗）、首位 PSG 勝ち点32。
+#   ・サッカーキング 2235116（入口）: PKで公式戦3試合連続、リーグ・アン2戦連発。48分の1対1は枠の外。次は12/9 CL 敵地のシュトゥットガルト戦。
+#   ・Le Petit Lillois「« Je dois encore marquer davantage »」（全文。ミックスゾーンで日本の記者に話したのを同紙が聞き取り、フランス語にしたもの）:
+#       「Le fait de marquer des buts est évidemment positif … Mais l'équipe ne gagne pas, donc je me dis que je dois encore marquer davantage.」
+#       「J'ai bien sûr confiance en moi sur les penalties. On m'a confié cette responsabilité, donc je suis content d'avoir réussi à marquer.」
+#       「Aujourd'hui encore, alors que j'ai eu deux ou trois occasions, je n'ai réussi à concrétiser que le penalty. Je pense donc que j'ai également ma part de responsabilité là-dedans.」
+#   ・Le Petit Lillois（試合の記事、全文）: 31本のシュートで枠内5本。90+2分にジルーがクロスバー、続けてケアゴーもクロスバー。PKはアンドレが得たもの。リールは今季、先に失点したリーグ戦で一度も勝っていない。
+#   ・LOSC 公式「Les réactions après LOSC-Auxerre」（全文）: アンチェロッティ監督
+#       「Ayase (Ueda) est un joueur de haut niveau et intelligent dans le jeu, il a eu une adaptation rapide et aujourd'hui c'est un joueur très important pour nous …」
+#       「On joue dans un système dans lequel il n'y a qu'un seul attaquant et comme il marque en ce moment, il continue à être titulaire.」
+#   ・Le Petit Lillois（アンチェロッティ監督の会見、全文）: 「Les stats ne sont pas la chose la plus importante. La chose la plus importante, c'est d'avoir la détermination pour mettre le ballon dans le but.」
+#   ・ニュース検索の見出し（サッカーダイジェスト）: 「公式戦３試合連発の今季６点目」「出場10試合６得点」。→ ESPN で数えたリールでの公式戦の得点（9/3 トゥールーズ・9/8 ベティス・9/20 ニース・11/25 バイエルン・11/28 ル・マン・12/5 オセール）の6点と一致。
+# 本人の言葉: あり（日本の記者へのミックスゾーンの言葉。Le Petit Lillois がフランス語で載せた）。Y。
+#   台本の言葉は、フランス語を私が日本語に戻したもの。もとの日本語そのものではないので、言い回しは強めず、意味だけを取った。
+# 気をつけた食い違い:
+#   ・今季の得点数: サッカーキングは「今季公式戦通算9点目」、サッカーダイジェストの見出しは「今季6点目」。ESPN で数えたリールでの公式戦は6点。→ 台本は「リールでの公式戦6点目」と言う（9点目は使わない。フェイエノールトでの夏の得点を足した数かもしれないが確かめられなかった）。
+#   ・先制点の分: ESPN は11分、Le Petit Lillois は14分。→ ESPN を採る（台本では分は言わない）。
+#   ・PKの分: サッカーキングは「65分にファウル」、ESPN は67分に決めた → 決めたのは67分。
+#   ・シュート数: Le Petit Lillois は31本、会見の記者の質問は32本、ESPN は32本 → ESPN の32本。
+#   ・前の回 20261126_ueda_bayern_equalizer（バイエルン戦の同点弾）・20261129_ueda_backheel_lille（ル・マン戦）・20261204_ueda_lille_signings_fail（補強の批判）と重ならないよう、前の2点は表の1行ずつと一言だけ。
+# 写真（目で見た）: 01＝Le Petit Lillois 12/1 の主写真（バイエルン戦のゴールのあと、両手を耳に当てる上田）、02＝同 12/5 の主写真（ル・マン戦のアップ、上田）、03＝同 12/3 の主写真（白いユニフォームで走る上田）、04＝同 12/5 のアンチェロッティ監督（横顔。顔の検出が取れず 04_w は facecrop --top 0.05 で切り、目で見た）。
+#   監督の言葉の行は 04（左）＋01（右）を並べた assets/images/20261206_ueda_pair/01.jpg。
+#   外したもの: Le Petit Lillois の試合記事の主写真（アンドレとオセールの選手で上田ではない）、サッカーキング（Getty）。前の回（11/20〜12/4）で使った Le Petit Lillois の上田の写真は使っていない。
+#   写真の記事: https://lepetitlillois.com/2026/12/03/ayase-ueda-se-sent-de-mieux-en-mieux-au-losc/
+#             https://lepetitlillois.com/2026/12/01/ayase-ueda-resolu-davide-ancelotti-losc/
+#             https://lepetitlillois.com/2026/12/05/choses-negatives-reaction-ancelotti-losc-aj-auxerre/
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [上田綺世, リール, オセール, アンチェロッティ監督, バイエルン, ル・マン, ジルー]
+
+short_style: Y
+short_hook_quote: 点を取れているのは、もちろんいいことです。
+short_photos:
+  - assets/images/20261206_ueda_lille_three_straight/01_v.jpg
+  - assets/images/20261206_ueda_lille_three_straight/02_v.jpg
+  - assets/images/20261206_ueda_lille_three_straight/03_v.jpg
+short_question: 上田綺世は、次のシュトゥットガルト戦で4試合連続ゴールを決めると思いますか。
+short_telops: []
+
+theme:
+  id: ueda_lille_three_straight
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 上田綺世、公式戦3試合連続ゴール。それでも本人が満足しなかった理由
+  hook: ""
+  question: 3試合続けて決めた上田綺世は、なぜ満足していないのか
+  takeaway: バイエルン戦、ル・マン戦、オセール戦と3試合続けてゴール。それでもリールはリーグ戦3試合で勝ち点1。32本のシュートで1点の夜に、本人は「自分にも責任がある」と言った
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 3試合連続ゴール
+  line2: それでも満足しない
+  tags: [上田綺世, リール]
+  photo: assets/images/20261206_ueda_lille_three_straight/01_w.jpg
+  short_photo: assets/images/20261206_ueda_lille_three_straight/01_v.jpg
+
+answer: チームが勝てていないから。2、3回あったチャンスで、決めたのはPKだけだった
+watch: 12月9日、チャンピオンズリーグ。敵地のシュトゥットガルト戦
+
+sections:
+  - id: what
+    main: true
+    heading: PKで3試合連続ゴールの上田綺世は、試合のあと何を語ったのか
+    tier: 報道
+    telop: 上田綺世「チームが勝てていない。もっと点を取らないと」
+    say:
+      - text: リールの上田綺世が、オセール戦のPKで3試合続けてのゴール。試合のあと、こう話しました。
+        image: assets/images/20261206_ueda_lille_three_straight/02_w.jpg
+      - voice: 上田綺世
+        text: 点を取れているのは、もちろんいいことです。
+      - voice: 上田綺世
+        text: でも、チームが勝てていない。
+        cont: true
+      - voice: 上田綺世
+        text: だから、もっと点を取らないといけない。
+        cont: true
+        emph: true
+      - text: オセール戦は、0対1で追う67分。上田がPKをゴールの左下に決めて追いつきます。
+        image: assets/images/20261206_ueda_lille_three_straight/03_w.jpg
+      - text: 試合は、そのまま1対1の引き分けでした。
+        image: assets/images/20261206_ueda_lille_three_straight/02_w.jpg
+      - voice: 上田綺世
+        text: PKには、もちろん自信があります。
+      - voice: 上田綺世
+        text: 任された役目を果たせて、うれしいです。
+        cont: true
+      - text: ただ、リールはこの日シュート32本で1点。最後は2本続けてクロスバーに当たりました。
+        image: assets/images/20261206_ueda_lille_three_straight/03_w.jpg
+        emph: true
+      - voice: 上田綺世
+        text: 2、3回チャンスがあって、決められたのはPKだけ。
+        image: assets/images/20261206_ueda_lille_three_straight/01_w.jpg
+      - voice: 上田綺世
+        text: 自分にも責任があると思います。
+        cont: true
+      - text: ここまでの3試合を振り返ると、始まりはヨーロッパの大会、チャンピオンズリーグのバイエルン戦。
+        card: {type: table, title: 上田綺世 3試合連続ゴール, columns: [日付, 相手, 結果, 上田のゴール], rows: [["11月25日", バイエルン, 2対1の勝ち, 62分 同点ゴール], ["11月28日", ル・マン, 1対2の負け, 61分 頭で同点], ["12月5日", オセール, 1対1の引き分け, 67分 PK]], highlight_row: 0}
+      - text: 続くル・マン戦は、頭で決めていました。
+        card: {type: table, title: 上田綺世 3試合連続ゴール, columns: [日付, 相手, 結果, 上田のゴール], rows: [["11月25日", バイエルン, 2対1の勝ち, 62分 同点ゴール], ["11月28日", ル・マン, 1対2の負け, 61分 頭で同点], ["12月5日", オセール, 1対1の引き分け, 67分 PK]], highlight_row: 2}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876384
+      - https://www.espn.com/soccer/match/_/gameId/401915377
+      - https://www.espn.com/soccer/match/_/gameId/401876390
+      - https://lepetitlillois.com/2026/12/05/marquer-davantage-losc-aj-auxerre/
+      - https://lepetitlillois.com/2026/12/05/losc-frustre-aj-auxerre-ligue-1/
+      - https://www.soccer-king.jp/news/world/fra/20261206/2235116.html
+  - id: coach
+    heading: アンチェロッティ監督は、3試合連続の上田綺世をどう見ているのか
+    tier: 報道
+    telop: アンチェロッティ監督「いま点を取っているから、先発を続ける」
+    say:
+      - text: リールのアンチェロッティ監督は、上田綺世についてこう話しました。
+        card: none
+        image: assets/images/20261206_ueda_pair/01.jpg
+      - voice: アンチェロッティ監督
+        text: アヤセは高いレベルの選手で、プレーの頭がいい。
+      - voice: アンチェロッティ監督
+        text: すぐにチームに慣れました。
+        cont: true
+      - voice: アンチェロッティ監督
+        text: いまは、私たちにとってとても大事な選手です。
+        cont: true
+      - voice: アンチェロッティ監督
+        text: フォワードが1人の形で戦っています。
+      - voice: アンチェロッティ監督
+        text: いま点を取っているから、先発を続けています。
+        cont: true
+        cont: true
+    official: false
+    sources:
+      - https://www.losc.fr/actualites/2026-12-05/les-reactions-apres-losc-auxerre
+  - id: view
+    viewpoint: true
+    heading: 3試合連続の上田綺世は、リールでどこまで点を重ねたのか
+    tier: 報道
+    telop: 上田はリールで公式戦6点目。リールはリーグ戦3試合で勝ち点1
+    say:
+      - text: 見立てです。この1点で、上田綺世のリールでの公式戦のゴールは6点目。リーグ戦では4点目です。
+        image: assets/images/20261206_ueda_lille_three_straight/03_w.jpg
+      - text: 一方のリールは、リーグ戦で2連敗のあとの引き分け。直近3試合で勝ち点1、順位は4位です。
+      - text: 次は12月9日、チャンピオンズリーグ。敵地でシュトゥットガルトと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/166/schedule?season=2026
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings
+      - https://www.soccer-king.jp/news/world/fra/20261206/2235116.html

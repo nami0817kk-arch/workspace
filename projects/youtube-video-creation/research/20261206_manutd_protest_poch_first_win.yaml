@@ -1,0 +1,140 @@
+# 取材メモ（2026年12月6日）マンチェスター・ユナイテッド 3-1 コヴェントリー。サポーターがチームバスを止めてキックオフが95分遅れた日に、ポチェッティーノ監督が就任後初勝利（ニュースのショート。見せ方 Y＝ポチェッティーノ本人の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しと各社の RSS だけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401879210、オールド・トラッフォード）: マンチェスター・ユナイテッド 3-1 コヴェントリー。キックオフ 2026-12-05T16:35Z（＝英国時間16時35分）。
+#       8分 クーニャ（右足、ブルーノ・フェルナンデスのスルーパス、速攻）。10分 クーニャ（ブルーノのアシスト）。30分 ブルーノ・フェルナンデス（ダロトのアシスト）。53分 ルドニのPK。
+#       4分 ヨロが負傷でデ・リフトと交代。坂元達裕（コヴェントリー）は先発で交代なし＝フル出場。
+#   ・ESPN のユナイテッドの日程（自分で数えた）: 8/30 イプスウィッチ戦 5-2 のあと、リーグ戦11試合勝ちなし（9/6 エヴァートン戦〜12/2 ニューカッスル戦）。この勝利が12試合ぶり。
+#       ESPN 順位表（12/6 取得）: ユナイテッドは14試合で勝ち点11の18位。コヴェントリーは14位。
+#   ・Sky Sports「Poch vows to build bridges with fans…」（全文）: 試合は午後3時の予定、選手がオールド・トラッフォードに着いたのは3時半すぎ、キックオフは4時35分。「Kick-off was delayed by 95 minutes」。
+#       ポチェッティーノ「I'm going to try to work and try to build a bridge between the team and the fans and the club and the fans. And I think it's important. It's going to be my responsibility.」
+#       「I want to say thank you to all the security people, the police …」
+#   ・Sky Sports の試合リポート（全文）: 11試合勝ちなしを止めた。95分遅れ。ポチェッティーノの初勝利。
+#       クーニャ「I'm Brazilian, you know, so for me, I see this and it looks quite common, but of course it's not the time to smile about these kind of things.」
+#       「I know this is not directed to us [the players], but I feel the frustration of the fans is completely right. We didn't give them what they needed.」
+#       ポチェッティーノ「We spent more than three-and-a-half, yes, nearly three-and-a-half hours in between coach and van」
+#   ・Manchester Evening News（全文2本）: クーニャは笑いながら話した。バスは3度目でようやく練習場を出た。警察が道を開けてバスを送った。「delayed by one hour and 35 minutes」。
+#   ・ESPN「How Man United fans delayed game vs. Coventry and why they are protesting」（WebFetch）: 約100人がキャリントンの練習場の前に集まり、バスが出られないようにした。抗議の中身はオーナーからファンの扱いまで。
+#   ・フットボールチャンネル（全文）: 95分遅れ・3-1・リーグ戦12試合ぶりの白星・就任後初勝利（就任後5試合目）。15時予定が16時35分に。
+# 本人の言葉: あり（試合後の会見。台本の言葉は英語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・遅れ: 日本語記事・Sky は「95分」、MEN は「1時間35分」。同じ長さ（15時→16時35分）。ESPN の試合データのキックオフ 16:35Z とも合う → 「95分」と言う。
+#   ・Sky の会見の書き起こしは2本で食い違う（ニュース記事「After two and a half years」、試合リポート「after two weeks and a half」）→ その一文は使わない。
+#   ・練習場にいた時間: ポチェッティーノは「3時間半近く」（Sky・MEN）。台本では「3時間半近く」とだけ言う。
+#   ・「就任後5試合目」はフットボールチャンネルだけの数字 → 言わない（初勝利だけ言う）。
+#   ・前の回 20261120_pochettino_manutd_first_words・20261129_manutd_brentford_0_4 と重ならないよう、就任の経緯・ブレントフォード戦の話はしない。
+# 写真（目で見た）: 01＝MEN の主写真（笑うクーニャ）、02＝クラブ公式の試合リポートの主写真（叫ぶクーニャ）、03＝クラブ公式「Everything Pochettino said」の主写真（ポチェッティーノ）、04＝クラブ公式のクーニャの記事の主写真（ゴールのあと走るクーニャ）、05＝クラブ公式「credits players」の主写真（指示を出すポチェッティーノ）。
+#   外したもの: フットボールチャンネル・MEN の Getty の写真（URL に GettyImages）、Independent（PA）、Sky（放送局）、ESPN（出どころ不明）。
+# 坂元達裕（コヴェントリー）はフル出場（ESPN）。流れの点検で「脈絡なく入る」と出たので台本からは外した。
+# 反応: 0件（作らない）。
+slot: premier
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [ポチェッティーノ監督, マンチェスター・ユナイテッド, コヴェントリー, クーニャ, ブルーノ・フェルナンデス]
+
+short_style: Y
+short_hook_quote: チームとファン、クラブとファンの間に橋をかけようと思います。
+short_photos:
+  - assets/images/20261206_manutd_protest_poch_first_win/05_v.jpg
+  - assets/images/20261206_manutd_protest_poch_first_win/03_v.jpg
+  - assets/images/20261206_manutd_protest_poch_first_win/04_v.jpg
+  - assets/images/20261206_manutd_protest_poch_first_win/01_v.jpg
+short_question: 抗議でバスを止めたファンの気持ち、あなたは分かりますか。
+short_telops: []
+
+theme:
+  id: manutd_protest_poch_first_win
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: ポチェッティーノ、ファンにバスを止められた日の初勝利。試合のあとに語ったこと
+  hook: ""
+  question: 抗議でキックオフが遅れた日、ユナイテッドに何が起きたのか
+  takeaway: ファンにバスを止められ、キックオフは95分遅れた。それでも前半30分で3点、リーグ戦12試合ぶりの勝利。監督は「ファンとの間に橋をかける」と話した
+
+thumbnail:
+  layout: face
+  line1: ポチェッティーノ 初勝利
+  line2: キックオフは95分遅れ
+  tags: [ポチェッティーノ監督, マンチェスター・ユナイテッド]
+  photo: assets/images/20261206_manutd_protest_poch_first_win/05_w.jpg
+  short_photo: assets/images/20261206_manutd_protest_poch_first_win/05_v.jpg
+
+answer: 95分遅れで始まった試合を3-1で勝ち、リーグ戦12試合ぶりの白星。監督の初勝利
+watch: 12月13日、敵地のクリスタル・パレス戦
+
+sections:
+  - id: what
+    main: true
+    heading: バスを止められた日に初勝利したポチェッティーノ監督は、何を語ったのか
+    tier: 報道
+    telop: ポチェッティーノ「ファンとの間に橋をかける」
+    say:
+      - text: 抗議で95分遅れた試合で、コヴェントリーに3対1で勝ったマンチェスター・ユナイテッド。
+      - voice: ポチェッティーノ監督
+        text: チームとファン、クラブとファンの間に橋をかけようと思います。
+        emph: true
+      - voice: ポチェッティーノ監督
+        text: それが、私の責任です。
+        cont: true
+      - text: この日、クラブの経営に抗議する約100人のサポーターが、練習場の前でチームバスを止めました。
+        image: assets/images/20261206_manutd_protest_poch_first_win/03_w.jpg
+      - text: 監督と選手は、3時間半近く練習場から出られませんでした。
+        emph: true
+      - text: それでも試合が始まると、前半8分と10分に、クーニャが続けて決めます。
+        image: assets/images/20261206_manutd_protest_poch_first_win/04_w.jpg
+      - text: 30分にはブルーノ・フェルナンデスも決めて、3点リードで前半を終えます。
+      - text: 後半にPKで1点を返されましたが、そのまま勝ちきりました。
+        card: none
+      - text: リーグ戦では8月30日以来、12試合ぶりの白星。
+      - text: ポチェッティーノ監督にとっては、就任して初めての勝利です。
+        emph: true
+        image: assets/images/20261206_manutd_protest_poch_first_win/05_w.jpg
+    official: false
+    sources:
+      - https://www.skysports.com/football/news/11095/13620580/mauricio-pochettino-expresses-desire-to-build-bridges-between-man-utd-and-fans-after-training-ground-protest
+      - https://www.skysports.com/football/manchester-united-vs-coventry-city/report/559580
+      - https://www.espn.com/soccer/story/_/id/50692410/man-united-fan-protests-glazers-coventry-premier-league
+      - https://www.espn.com/soccer/match/_/gameId/401879210
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/360/schedule?season=2026
+      - https://www.footballchannel.jp/2026/12/06/post1061155/
+      - https://www.manchestereveningnews.co.uk/sport/football/mauricio-pochettino-explains-how-manchester-35015831
+      - https://www.manutd.com/en/news/everything-mauricio-pochettino-said-after-coventry
+      - https://www.manutd.com/en/news/maurico-pochettino-credits-players-on-a-difficult-day
+      - https://www.manutd.com/en/news/match-report-manchester-united-3-coventry-1
+  - id: cunha
+    heading: 2点を決めたクーニャは、抗議をどう見ていたのか
+    tier: 報道
+    telop: クーニャ「ファンの不満は、まったく正しい」
+    say:
+      - text: 2点を決めたクーニャは、笑いながら、抗議についてこう話しています。
+        image: assets/images/20261206_manutd_protest_poch_first_win/01_w.jpg
+      - voice: クーニャ
+        text: 僕はブラジル人だから、こういうのはよくあることに見えるんです。
+      - voice: クーニャ
+        text: でも、ファンの不満はまったく正しいと思います。
+        cont: true
+      - voice: クーニャ
+        text: 僕たちは、ファンが求めるものを返せていませんでした。
+        cont: true
+    official: false
+    sources:
+      - https://www.skysports.com/football/manchester-united-vs-coventry-city/report/559580
+      - https://www.manchestereveningnews.co.uk/sport/football/football-news/man-united-protest-coventry-cunha-35016599
+      - https://www.manutd.com/en/news/matheus-cunha-describes-different-but-positive-feeling-after-man-utd-win-over-coventry
+      - https://www.espn.com/soccer/match/_/gameId/401879210
+  - id: view
+    viewpoint: true
+    heading: 12試合ぶりに勝ったユナイテッドは、いま何位にいるのか
+    tier: 報道
+    telop: 勝っても18位。次は敵地のクリスタル・パレス戦
+    say:
+      - text: 見立てです。ポチェッティーノ監督の初勝利でも、ユナイテッドは14試合で勝ち点11。降格圏の18位です。
+        image: assets/images/20261206_manutd_protest_poch_first_win/03_w.jpg
+      - text: 3点を取ったこの日の前半を、続けられるかどうかです。
+      - text: 次のリーグ戦は12月13日、敵地でクリスタル・パレスと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.footballchannel.jp/2026/12/06/post1061155/

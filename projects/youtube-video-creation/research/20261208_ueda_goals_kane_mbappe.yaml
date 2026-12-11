@@ -1,0 +1,115 @@
+# 取材メモ（2026年12月8日）上田綺世、昨季開幕から欧州トップ10リーグのリーグ戦で32点。これより多いのはケイン・エムバペ・ハーランド・パヴリディス・スアレスの5人だけ（ニュースのショート。見せ方 Y＝上田本人の言葉から始める）
+# 取材: 2026-12-08。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・Football ZONE 689128（入口、全文）: レキップ紙が Opta の集計をもとに「昨季開幕以降に欧州トップ10リーグで上田（32得点）を上回るゴール数を記録しているのは、
+#       ケイン（40）、エムバペ（39）、ハーランド（38）、パヴリディス（38）、ルイス・スアレス（37）の5人のみ」と紹介。「リーグ戦で4得点、リールの単独トップの得点源」。
+#   ・レキップの原文: lequipe.fr は requests で 403（Access Denied）。原文までは当たれなかった。
+#     → ニュース検索の見出しで THE DIGEST（12/7）も「昨シーズンの開幕から欧州トップ10リーグで上田よりも多くのゴールを決めているのは、ケイン、エムバペ、ハーランドら５人だけ」。2社で一致（どちらもレキップ経由）。確度は報道。
+#   ・ESPN の試合データ（fra.1 summary event=401876384、12/5 16:15 UTC）: リール 1-1 オセール。11分 アーチャー／67分 上田のPK（右足、ゴール左下）。上田は先発、85分にジルーと交代。
+#   ・ESPN の個人記録（athlete 274277 の gamelog、リーグ別）で自分で数えた32の内訳:
+#       2025-26 エールディビジ（フェイエノールト）31試合 25点／2026-27 エールディビジ 4試合 3点（夏の移籍の前）／2026-27 リーグ・アン 7試合 4点。→ 25＋3＋4＝32。Opta の32と一致。
+#       今季のリーグ戦は 11試合で7点（オランダ4試合3点＋フランス7試合4点）。
+#   ・ESPN の名簿: パヴリディス＝ベンフィカ（por.1 の名簿）、ルイス・スアレス＝スポルティング（por.1 の名簿。ウルグアイのスアレスではない）。
+#   ・Le Petit Lillois 2026-12-07「LOSC : Ueda veut "davantage" de connexion avec ses coéquipiers」（全文）: 12/5 のミックスゾーンで日本の記者の問いに答えた言葉を、同紙がフランス語にしたもの。
+#       「Quand j'arrive dans un nouveau club, je veux réussir à exprimer mes qualités et réfléchir à la manière de jouer pour m'intégrer au collectif. C'est justement un travail que je suis encore en train de faire actuellement.」
+#       「Il faut, pour que ce processus fonctionne, que mes coéquipiers connaissent mes points forts, car c'est cela qui mène aux résultats. C'est comme ça que de nouvelles combinaisons peuvent progressivement se mettre en place et aboutir à des buts」
+#       → 台本の言葉は、このフランス語を私が日本語に戻したもの。もとの日本語そのものではないので、言い回しは強めず意味だけを取った。
+# 本人の言葉: あり（上）。Y。12/6 の回で使った言葉（「もっと点を取らないと」「PKには自信」「自分にも責任」）は使っていない。
+# 前の本との重なり: 20261206_ueda_lille_three_straight（同じ試合のPK・3試合連続・シュート32本・アンチェロッティ監督の言葉）。
+#   → 今回は記録（誰と並ぶか）が軸。オセール戦は前置きの1行だけ。3試合連続・シュート32本・次のシュトゥットガルト戦は言わない。
+# 【言わないこと】レキップの「報酬は妥当だった」（媒体の評価で、記録と別の話）／順位（12/6 で言った）／上田より上の5人の今季の数字（調べていない）。
+# 写真（_pool.png を目で見た。どれも Le Petit Lillois の主写真。代理店の表記は URL に無い）:
+#   01＝拍手する上田（2026/09/Ayase-Ueda-5.jpg。10/17・11/20・11/22 の回でも使ったが直近3日には無い）
+#   02＝白いジャージで入場する上田（2026/12/Ueda-entree-LOSC-Le-Mans-J12.jpg。初めて使う）
+#   03＝両手を耳に当てる上田（2026/11/Ayase-Ueda-2.jpg。11/29 の回で使った。12/6 の 01 は同じ場面の寄りの別写真）
+#   外したもの: 04・05（ンゴイで上田ではない）、06（ぬいぐるみ）、Football ZONE の主写真（ロイター）。
+# 画面: 行の image: は _w。ショートは隣の NN_w_v.jpg（＝NN_v.jpg の写し）に差し替わる。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月8日"
+format: news
+no_main: true
+people: [上田綺世, リール, ケイン, エムバペ, ハーランド, パヴリディス, スアレス]
+
+short_style: Y
+short_hook_quote: 仲間に自分の強みを知ってもらうことが、結果につながる。
+short_photos:
+  - assets/images/20261208_ueda_goals_kane_mbappe/02_v.jpg
+  - assets/images/20261208_ueda_goals_kane_mbappe/01_v.jpg
+  - assets/images/20261208_ueda_goals_kane_mbappe/03_v.jpg
+short_question: 上田綺世は、ケインやエムバペの数字にどこまで近づくと思いますか。
+short_telops: []
+
+theme:
+  id: ueda_goals_kane_mbappe
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 上田綺世、昨季からリーグ戦32点。ヨーロッパで上回るのは、あの5人だけ
+  hook: ""
+  question: 昨季の開幕から、ヨーロッパで上田綺世より多く決めているのは誰か
+  takeaway: 昨季の開幕から欧州の主要10リーグで32点。上にいるのはケイン、エムバペ、ハーランド、パヴリディス、スアレスの5人だけ。今季もオランダとフランスの11試合で7点を積んでいる
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 昨季から32点
+  line2: 上はケインら5人だけ
+  tags: [上田綺世, リール]
+  photo: assets/images/20261208_ueda_goals_kane_mbappe/02_w.jpg
+  short_photo: assets/images/20261208_ueda_goals_kane_mbappe/02_v.jpg
+
+answer: ケイン40点、エムバペ39点、ハーランドとパヴリディスが38点、スアレス37点。上田の32点より多いのは、この5人だけ
+watch: 12月9日、チャンピオンズリーグ
+
+sections:
+  - id: what
+    main: true
+    heading: 昨季の開幕から、ヨーロッパで上田綺世より多く決めているのは誰か
+    tier: 報道
+    telop: 上田綺世より多く決めているのは5人だけ
+    say:
+      - text: リールの上田綺世は、オセール戦のPKでリーグ戦4点目。
+      - text: この1点で、ある記録の中の位置が分かりました。
+      - text: データ会社オプタの集計では、昨季の開幕から、ヨーロッパの主要10リーグで決めたリーグ戦のゴールは32。
+      - text: これより多く決めている選手は、5人しかいません。
+        emph: true
+        image: assets/images/20261208_ueda_goals_kane_mbappe/01_w.jpg
+      - text: ケインが40点、エムバペが39点、ハーランドが38点。
+        card: {type: table, title: 昨季開幕からのリーグ戦ゴール, columns: [選手, 得点], rows: [[ケイン, 40], [エムバペ, 39], [ハーランド, 38], [パヴリディス, 38], [スアレス, 37], [上田綺世, 32]], highlight_row: 0}
+      - text: ベンフィカのパヴリディスが38点、スポルティングのスアレスが37点。
+        card: {type: table, title: 昨季開幕からのリーグ戦ゴール, columns: [選手, 得点], rows: [[ケイン, 40], [エムバペ, 39], [ハーランド, 38], [パヴリディス, 38], [スアレス, 37], [上田綺世, 32]], highlight_row: 4}
+      - text: そして、その次に上田の名前があります。
+        card: {type: table, title: 昨季開幕からのリーグ戦ゴール, columns: [選手, 得点], rows: [[ケイン, 40], [エムバペ, 39], [ハーランド, 38], [パヴリディス, 38], [スアレス, 37], [上田綺世, 32]], highlight_row: 5}
+      - text: 点を取り続けるために何をしているのか。上田は、こう話しています。
+        card: none
+        image: assets/images/20261208_ueda_goals_kane_mbappe/02_w.jpg
+      - voice: 上田綺世
+        text: 新しいクラブに来たら、自分の良さを出して、チームに溶け込む戦い方を考えたい。
+      - voice: 上田綺世
+        text: いまも、まさにその途中です。
+        cont: true
+      - voice: 上田綺世
+        text: 仲間に自分の強みを知ってもらうことが、結果につながる。
+        emph: true
+      - voice: 上田綺世
+        text: そうやって新しい連係が少しずつできて、ゴールになっていくんです。
+        cont: true
+    official: false
+    sources:
+      - https://www.football-zone.net/archives/689128
+      - https://lepetitlillois.com/2026/12/07/ayase-ueda-losc-connecter-partenaires/
+      - https://www.espn.com/soccer/match/_/gameId/401876384
+  - id: view
+    viewpoint: true
+    heading: 上田綺世の32点は、どこで、どう積み上がったのか
+    tier: 背景
+    telop: 32点＝フェイエノールト25点＋今季7点
+    say:
+      - text: 見立てです。32点のうち25点は、昨季のフェイエノールトで決めたもの。
+        image: assets/images/20261208_ueda_goals_kane_mbappe/03_w.jpg
+      - text: 今季はオランダで3点、移籍したフランスで4点。リーグが替わっても、11試合で7点を積んでいます。
+      - text: 5番目のスアレスとの差は5点。上田がこの5人に追いつけるか、数字で追いかけていきます。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/player/_/id/274277
+      - https://www.football-zone.net/archives/689128

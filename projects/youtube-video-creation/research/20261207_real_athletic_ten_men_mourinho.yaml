@@ -1,0 +1,159 @@
+# 取材メモ（2026年12月7日）レアル・マドリードは10人でアスレティック・ビルバオと1-1。モウリーニョ監督はチュアメニの退場を「正しい」と認めたうえで、「エルチェ戦と同じビデオ判定の担当なのが不思議だ」と話した（ニュースのショート。見せ方 Y＝モウリーニョ本人の言葉から始める）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（summary event=401882785、12/6 15:15 UTC、サン・マメス）: アスレティック 1-1 レアル・マドリード。
+#       30〜33分 ゲレナバレナ（アスレティック）の治療と中断 → 33分 チュアメニにレッドカード／51分 ラポルテ（頭、ベレンゲルのCK）／56分 ハウセン（左足、エリア中央から。CKの流れ）／
+#       71分 ヴィニシウス→エムバペ、ギュレル→ドゥンフリース。
+#       ファウル: アスレティック27・レアル8。イエロー: アスレティック6・レアル2。シュート: 18本対9本。支配率 59.3% 対 40.7%。
+#   ・サッカーキング 2235341（入口）: 30分のチュアメニのタックルに主審は当初イエロー。オンフィールドレビューで足裏が相手の足首を捉えていたと確認され、レッドに変更。エムバペはベンチスタートで70分から。次は 12/13 ホームのオサスナ戦。
+#   ・Bernabéu Digital「José Mourinho, en rueda de prensa」（会見の一問一答、全文）:
+#       退場について「Sí, me ha parecido justa, pero me parece raro que es el mismo del VAR del partido del Elche, que hubo dos expulsiones a favor nuestro y no interviene para ayudar a su árbitro. …
+#         Hoy el VAR ha hecho su trabajo, la cosa extraña es que no lo hace cuando hablamos de situaciones claras en otro partido … creo que ya no es extraño」
+#       数的不利の時間の数字を聞かれて「… la expulsión de hoy es naif, de un chico que estaba jugando muy bien … Si es otro equipo y el VAR estaba tomando su café como Elche... pero hoy ha decidido bien. …
+#         ya he entendido que cuando uno habla hay mucha gente a la que no le gusta, hay gente a la que le gusta vivir en la paz podrida … parece que no hay respeto por este club」
+#       前半について「… estar en desventaja exige una fuerza psicológica más grande. Honestamente estoy orgulloso del trabajo de los jugadores」
+#       8差について「A lo mejor se ha ido antes de empezar, pero no lo acepto. … El árbitro … Será internacional dentro de poco tiempo según mis informaciones y le deseo lo mejor」
+#   ・El Español（Alberto Marcos、全文）: 「Me ha parecido justa. Lo que me ha parecido extraño es que es el mismo VAR del partido contra el Elche donde hubo dos expulsiones para jugadores de Elche y él nunca ha intervenido para ayudar a su árbitro a no cometer el error.」
+#       「Creo que si es otro equipo, el VAR sigue con su cafecito como estaba en Elche, pero hoy ha decidido bien」「a veces parece que no existe mucho respeto por un club gigante」
+#   ・Cadena SER（Marcos Gómez-Díaz、全文）: 同じ言葉。レアルは首位バルセロナと8差。主審はガルシア・ベルドゥラ。エムバペは20分ほどしか出られない状態だった。
+#   ・ESPN の 9/15 の試合データ（event=401882872）: エルチェ 2-3 レアル・マドリード。この試合にレッドカードは出ていない（監督の言う「退場が2つあるはずだった」は監督の主張）。
+#   ・ESPN 順位表（12/7 取得）: 1位バルセロナ 16試合 勝ち点45、2位レアル・マドリード 16試合 12勝1分3敗 勝ち点37。差は8。
+# 本人の言葉: あり（試合後の会見。スペイン語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・退場の分: サッカーキングは「30分のタックル」、ESPN はレッドカードが33分（30分から中断）→ 台本は「前半33分に退場」。
+#   ・題材の一覧の「レアルへの敬意がない」: 原文は「parece que no hay respeto por este club」（敬意がないように見える）→ 言い切りにせず「ないように見えます」。
+#   ・「エルチェ戦で相手に退場が2つあるはずだった」は監督の主張で、事実として言わない（語りは「監督が持ち出したのは」と主語を付ける）。
+#   ・「レアルが今季10人で戦った時間は、バルセロナの過去4季より長い」は記者の質問に出た数字で、確かめられないので使わない。
+#   ・主審への皮肉（「近いうちに国際審判になるそうだ」）と「腐った平和」は、強い言い回しなので使わない（煽りは足さない）。
+#   ・チュアメニの次の試合の出場停止は、処分の発表を確かめていないので言わない。
+#   ・前の回 20261204_bellingham_appeal_mourinho（ベリンガムの異議・「監獄」）と重ならないよう、アラベス戦とベリンガムの話は言わない。首位との差は、その回の6から8に広がった。
+# 写真（目で見た。6枚ともモウリーニョ本人。11/24〜12/6 の回の写真と重なっていない＝平均ハッシュで比べた）:
+#   01＝COPE の主写真（横顔のアップ）、02＝Bernabéu Digital（© realmadrid.com。練習場の会見。この試合ではない）、03＝Defensa Central（サン・マメスの会見場、この試合のあと）、
+#   04＝El Futbolero（指をさす姿、スタンドは赤白）、05＝El Español（Efe。この試合のタッチライン）、06＝Cadena SER（Europa Press Sports。会見のアップ）。使うのは 04・05・01。04 は 1200x630 でショートでは約3倍に伸びるが、顔が画面の上にあり、冒頭の大きな一言（見せ方 Y）が顔にかからないのはこの写真だけだった（03 は顔が真ん中より下で下見が ×、01 は横顔で冒頭に顔が見つからず ×、05 は頭が上端すれすれ）。
+#   ページの説明に Getty・AFP・ロイター・AP・PA の表記は無い（01・03・04 は撮影者の表記そのものが見つからなかった）。
+#   外した: サッカーキング（Getty）、Madridista Real（Getty）、El País（AP）。
+# 反応: 0件（作らない）。
+slot: laliga
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [モウリーニョ監督, レアル・マドリード, アスレティック・ビルバオ, チュアメニ, ハウセン, ラポルテ, バルセロナ]
+
+short_style: Y
+short_hook_quote: ええ、退場は正しいと思います。
+short_photos:
+  - assets/images/20261207_real_athletic_ten_men_mourinho/04_v.jpg
+  - assets/images/20261207_real_athletic_ten_men_mourinho/05_v.jpg
+  - assets/images/20261207_real_athletic_ten_men_mourinho/01_v.jpg
+short_question: モウリーニョ監督の言う「不思議」、あなたはどう思いますか。
+short_telops: []
+
+theme:
+  id: real_athletic_ten_men_mourinho
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: モウリーニョ監督「退場は正しい」。10人のレアルで、それでも口にした不満
+  hook: ""
+  question: 退場を「正しい」と認めたモウリーニョ監督は、何に不満を言ったのか
+  takeaway: 退場そのものは認めた。不満は、同じビデオ判定の担当が9月のエルチェ戦では主審を助けなかったという点。レアルは10人でおよそ60分を戦い、首位バルセロナとの差は6から8に広がった
+
+thumbnail:
+  layout: face
+  line1: モウリーニョ監督
+  line2: 退場は正しい、でも
+  tags: [モウリーニョ, レアル・マドリード]
+  photo: assets/images/20261207_real_athletic_ten_men_mourinho/04_w.jpg
+  short_photo: assets/images/20261207_real_athletic_ten_men_mourinho/04_v.jpg
+
+answer: 判定そのものではなく、同じビデオ判定の担当がエルチェ戦では介入しなかったこと
+watch: 12月13日、ホームのオサスナ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 10人で引き分けたレアルのモウリーニョ監督は、退場をどう語ったのか
+    tier: 報道
+    telop: モウリーニョ監督「退場は正しい。不思議なのは…」
+    say:
+      - text: レアルは10人で引き分け。退場を、モウリーニョ監督はこう語りました。
+        image: assets/images/20261207_real_athletic_ten_men_mourinho/04_w.jpg
+      - voice: モウリーニョ監督
+        text: ええ、退場は正しいと思います。
+      - voice: モウリーニョ監督
+        text: 不思議なのは、ビデオ判定の担当です。
+        cont: true
+      - voice: モウリーニョ監督
+        text: エルチェ戦と、同じ人でした。
+        cont: true
+        emph: true
+      - text: 退場は、ビルバオ戦の前半33分。
+        image: assets/images/20261207_real_athletic_ten_men_mourinho/05_w.jpg
+      - text: チュアメニのタックルに、主審は一度イエローカードを出しました。
+      - text: しかし映像を見直し、足の裏が相手の足首に入ったとして、レッドカードに変えています。
+      - text: 監督が持ち出したのは、9月のエルチェ戦。
+        image: assets/images/20261207_real_athletic_ten_men_mourinho/01_w.jpg
+      - text: 相手に退場が2つあるはずなのに、ビデオ判定が入らなかった。
+      - text: 監督が、そう主張してきた試合です。
+      - voice: モウリーニョ監督
+        text: あの日は、主審を助けに入らなかった。
+      - voice: モウリーニョ監督
+        text: 別のチームなら、ビデオ判定はコーヒーを飲んでいたでしょう。
+        cont: true
+      - text: 試合は10人のレアルが51分に失点。それでも5分後、ハウセンが押し込んで同点。
+        image: assets/images/20261207_real_athletic_ten_men_mourinho/05_w.jpg
+        emph: true
+      - text: レアルは1人少ないまま、およそ60分。
+        image: assets/images/20261207_real_athletic_ten_men_mourinho/04_w.jpg
+      - text: ファウルはビルバオの27に対し、レアルは8でした。
+        card: {type: table, title: ビルバオ対レアル 試合の数字, columns: [項目, ビルバオ, レアル], rows: [[ファウル, "27", "8"], [イエローカード, "6", "2"], [シュート, "18本", "9本"]], highlight_row: 0}
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882785
+      - https://www.bernabeudigital.com/portada/jose-mourinho-rueda-prensa-comparecencia-349431
+      - https://www.elespanol.com/deportes/futbol/20261206/mourinho-vuelve-carga-expulsion-tchouameni-gente-prefiere-vivir-paz-podrida/1003744485852_0.html
+      - https://cadenaser.com/nacional/2026/12/06/mourinho-tras-empatar-contra-el-athletic-hay-gente-a-la-que-le-gusta-vivir-en-esta-realidad-podrida-cadena-ser/
+      - https://www.soccer-king.jp/news/world/esp/20261207/2235341.html
+      - https://www.espn.com/soccer/match/_/gameId/401882872
+      - https://defensacentral.com/real-madrid-noticias/jose-mourinho-var-ha-hecho-bien-su-trabajo-liga-vez-se-fue-antes-empezarla_347561_102.html
+      - https://www.elfutbolero.es/real-madrid/mourinho-admite-la-roja-a-tchouameni-pero-su-dardo-al-var-apunta-a-otro-partido-20261206.html
+      - https://www.cope.es/programas/tiempo-de-juego/audios/mourinho-vemos-expulsiones-hemos-tenido-expulsiones-otros-equipos-no-han-tenido-he-entendido-habla-final-hay-gente-no-le-gusta-20261206_3489158.html
+  - id: players
+    heading: モウリーニョ監督は、10人で戦った選手たちに何と言ったのか
+    tier: 報道
+    telop: 「選手たちの仕事を誇りに思う」
+    say:
+      - text: 監督は、10人で追いついた選手たちをこうたたえました。
+      - voice: モウリーニョ監督
+        text: 1人少ないと、より強い心が要ります。
+      - voice: モウリーニョ監督
+        text: 正直に言って、選手たちの仕事を誇りに思います。
+        cont: true
+      - text: そのうえで、判定の話にもう一度戻っています。
+      - voice: モウリーニョ監督
+        text: このクラブへの敬意が、ないように見えます。
+    official: false
+    sources:
+      - https://www.bernabeudigital.com/portada/jose-mourinho-rueda-prensa-comparecencia-349431
+      - https://www.elespanol.com/deportes/futbol/20261206/mourinho-vuelve-carga-expulsion-tchouameni-gente-prefiere-vivir-paz-podrida/1003744485852_0.html
+  - id: view
+    viewpoint: true
+    heading: 10人で引き分けたレアルは、首位バルセロナとどれだけ離れたのか
+    tier: 報道
+    telop: 勝ち点37で2位。首位バルセロナとの差は6から8に
+    say:
+      - text: 見立てです。レアルは16試合で勝ち点37の2位。
+      - text: 首位バルセロナとの差は、6から8に広がりました。
+      - text: 優勝争いについて聞かれた監督は、こう答えています。
+      - voice: モウリーニョ監督
+        text: リーグは、始まる前に終わっていたのかもしれない。
+      - voice: モウリーニョ監督
+        text: でも、私は受け入れません。
+        cont: true
+      - text: 次は12月13日、ホームでオサスナと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://www.bernabeudigital.com/portada/jose-mourinho-rueda-prensa-comparecencia-349431
+      - https://cadenaser.com/nacional/2026/12/06/mourinho-tras-empatar-contra-el-athletic-hay-gente-a-la-que-le-gusta-vivir-en-esta-realidad-podrida-cadena-ser/
+      - https://www.soccer-king.jp/news/world/esp/20261207/2235341.html

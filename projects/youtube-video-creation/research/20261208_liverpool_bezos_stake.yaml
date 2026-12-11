@@ -1,0 +1,118 @@
+# 取材メモ（2026年12月8日）リヴァプール、1892ホールディングス（ベゾス氏らが参加）の少数株出資が規制当局・プレミアリーグの承認を得た（ニュースのショート。見せ方 Y＝バティア氏の言葉から始める）
+# 取材: 2026-12-08。WebFetch と python requests（ブラウザUA）だけ。検索AI要約・ブラウザの道具は使っていない。
+# 当たった出どころ:
+#   ・クラブ公式「Strategic minority investment in Liverpool FC receives regulatory approvals」（全文。一次情報）:
+#       「Liverpool FC can confirm the strategic minority investment by 1892 Holdings has received the necessary regulatory approvals.」
+#       「The consortium investing in the club is led and managed by Amit Bhatia, with investments from Amit Bhatia and the Mittal Family Trusts, K5 Sports (a K5 Global Fund), with Jeff Bezos as the lead investor in the K5 Sports fund, and EE Capital, the family office of Elaine and Eduardo Saverin.」
+#       「approval from the Independent Football Regulator (IFR), the Premier League and WSL Football, enabling the transaction announced earlier this year to move towards completion.」
+#       「Fenway Sports Group will continue to retain majority ownership and operational control of Liverpool FC」
+#       マイク・ゴードン（FSG president）:「We are pleased to have received the necessary approvals and to formally welcome Amit and the consortium as partners in Liverpool Football Club.」
+#       バティア:「Receiving these approvals is an important milestone and we are delighted to be taking this next step in our partnership with Liverpool Football Club.」
+#                「We have great respect for FSG, for the way they continue to lead the club and for everything they have achieved during their ownership.」
+#     **公式は割合・金額を書いていない。**
+#   ・Sky Sports（Kaveh Solhekol、12/7 14:22）「Liverpool: Key questions answered as Jeff Bezos consortium wins IFR approval…」:
+#       「The £2bn Bezos Bhatia Saverin deal to buy a 38-per-cent stake in Liverpool gives the club a record valuation of £5.3bn.」
+#       「after they bought the club for £300m in 2010.」
+#       「they have an option which they can exercise over the next 12 months to get majority control … But that is not a commitment. That is just an option.」
+#       「Jim Ratcliffe and INEOS paid £1.25bn for a 27.7-per-cent stake in Manchester United」
+#       「This deal was actually agreed back in August」
+#   ・ESPN（12/7）「Liverpool confirm Jeff Bezos-backed consortium to buy 38% of club」: 38%、「worth around £2 billion ($2.6 billion), sources told ESPN」。承認は IFR・プレミアリーグ・WSL Football。
+#   ・サッカーキング（12/7）: 38%、20億ポンド以上（約4300億円）は BBC などの報道として。バティア氏の言葉の日本語訳もある（台本の訳は公式の英語から私が訳した）。
+# 気をつけた食い違い:
+#   ・評価額: Sky の小見出しは「$7 billion (£5.2bn)」、本文は「£5.3bn」。→ 評価額は言わない。
+#   ・金額: Sky「£2bn」、ESPN「around £2 billion」、サッカーキング「20億ポンド以上」→「およそ20億ポンド」。円は言わない（換算は二次情報）。
+#   ・FSG の買値: Sky は本文で「£300m in 2010」と言い切り、別の所で「around £300 million, if I'm not mistaken」。→「およそ3億ポンド」と言う。6倍以上は 20億÷3億＝6.7 を私が割った。
+#   ・承認した所: 公式は IFR・プレミアリーグ・WSL Football の3つ。女子の話は扱わないので、台本は「規制当局とプレミアリーグ」とだけ言う（嘘にはならない。3つ目を言わないだけ）。
+#   ・ベゾス氏の立場: 公式は「K5 Sports のファンドの筆頭の出資者」。コンソーシアムを率いるのはバティア氏。→ 台本で「ベゾス氏が買った」とは言わない。
+# 【言わないこと】評価額／円の換算／「世界3位の富豪」（Sky の言い方。順位は動く）／補強に使えるお金が増えるか（Sky の記者の見立てで、事実ではない）／副会長就任・取締役の人事（サッカーキングの「見通し」「予定」）／優先交渉権（サッカーキングが BBC の報道として書いたもの。原文を当たれなかった）。
+# 前の本との重なり: 12/5〜12/7 にリヴァプールの経営・ベゾスの回は無い（grep で確かめた）。12/7 のマンCの判断書の回とは別の話。
+# 本人の言葉: あり（バティア氏・ゴードン氏。どちらもクラブ公式）。Y。ベゾス氏本人の言葉は見つからなかった（公式・Sky・ESPN に無い）。
+# 写真（目で見た。5枚。全部 Wikimedia Commons。報道の写真は使っていない。ESPN の主写真は合成で出どころが書いていないので外した。サッカーキングの写真は Getty）:
+#   01＝ベゾス氏、マイクを持って座る（File:Jeff Bezos talking.jpg、Public domain、Van Ha、2017）。サムネと冒頭の縦。
+#   02＝ベゾス氏、黒い地に立つ（File:Jeff Bezos Unveils Blue Origin Lunar Lander.jpg、CC BY 4.0、Daniel Oberhaus、2019）。
+#   03＝アンフィールドの中、試合前（File:Matchday at Anfield – 3 - geograph.org.uk - 8244014.jpg、CC BY-SA 2.0、Alan Murray-Rust、2026-01-17）。人は特定できない。
+#   04＝ベゾス氏の顔の寄り（2018、923x1343 と小さい）は控え。使っていない。
+#   05＝アンフィールドの中、空の客席（File:Anfield Football Stadium - geograph.org.uk - 6297560.jpg、CC BY-SA 2.0、Christine Matthews、2019）。
+#   外したもの: ベゾス氏を批判する貼り紙の写真（Commons の検索で出た）、Kop の外観（子供の顔が写っている）。バティア氏・ゴードン氏の使える写真は Commons に無かった。
+#   **ベゾス氏の写真はどれもリヴァプールとは関係のない場面**。台本で「この日の写真」とは言わない。
+# 確度: 山場の節は「確定」（承認・顔ぶれ・FSG が運営を続けることはクラブ公式）。38%・20億ポンドは報道で、その行は「報道では」と言って入る。
+# 反応: 0件（作らない）。
+slot: premier
+date: "2026年12月8日"
+format: news
+no_main: true
+people: [リヴァプール, ジェフ・ベゾス, アミット・バティア, マイク・ゴードン]
+
+short_style: Y
+short_hook_quote: 大事な節目です。
+short_photos:
+  - assets/images/20261208_liverpool_bezos_stake/03_v.jpg
+  - assets/images/20261208_liverpool_bezos_stake/01_v.jpg
+  - assets/images/20261208_liverpool_bezos_stake/02_v.jpg
+  - assets/images/20261208_liverpool_bezos_stake/05_v.jpg
+short_question: ベゾス氏らの出資で、リヴァプールはどう変わると思いますか。
+short_telops: []
+
+theme:
+  id: liverpool_bezos_stake
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: リヴァプールにベゾス氏らの出資が承認。それでもクラブを動かすのは
+  hook: ""
+  question: ベゾス氏らが株を持っても、リヴァプールを動かすのは誰か
+  takeaway: 株の38%をおよそ20億ポンドで手にするが、過半数と運営は FSG のまま。2010年のクラブの買値およそ3億ポンドの6倍以上で、12か月のうちに買い足す選択肢も報じられている
+
+thumbnail:
+  layout: face
+  line1: リヴァプールの株38%
+  line2: ベゾス氏らの手に
+  tags: [リヴァプール]
+  photo: assets/images/20261208_liverpool_bezos_stake/01_w.jpg
+  short_photo: assets/images/20261208_liverpool_bezos_stake/01_v.jpg
+
+answer: 運営は今のオーナー FSG が続ける
+watch: 報道では、12か月のうちに株を買い足して過半数を握る選択肢がある
+
+sections:
+  - id: what
+    main: true
+    heading: リヴァプールの株は、誰がどれだけ持つのか
+    tier: 確定
+    telop: リヴァプール、出資の承認を発表
+    say:
+      - voice: アミット・バティア
+        text: この承認は、大事な節目です。
+        emph: true
+        image: assets/images/20261208_liverpool_bezos_stake/03_w.jpg
+      - text: リヴァプールは12月7日、新しい出資が、規制当局とプレミアリーグの承認を得たと発表しました。
+      - text: 出資するのは、アミット・バティア氏が率いるグループ。アマゾンの創業者ジェフ・ベゾス氏も、参加するファンドのいちばんの出資者です。
+        image: assets/images/20261208_liverpool_bezos_stake/01_w.jpg
+      - text: 報道では、手にするのは株の38%。金額はおよそ20億ポンドです。
+        emph: true
+        image: assets/images/20261208_liverpool_bezos_stake/02_w.jpg
+      - text: それでも、株の過半数とクラブの運営は、今のオーナーFSGが持ち続けます。
+        image: assets/images/20261208_liverpool_bezos_stake/05_w.jpg
+      - voice: アミット・バティア
+        text: FSGが、クラブを率いてきたやり方に、深い敬意を持っています。
+      - voice: マイク・ゴードン
+        text: アミットと仲間たちを、正式にパートナーとして迎えます。
+    official: true
+    sources:
+      - https://www.liverpoolfc.com/news/strategic-minority-investment-in-liverpool-fc-receives-regulatory-approvals
+      - https://www.skysports.com/football/news/11661/13621190/liverpool-key-questions-answered-as-jeff-bezos-consortium-wins-ifr-approval-to-buy-reds-stake
+      - https://www.espn.com/soccer/story/_/id/50713223/liverpool-jeff-bezos
+      - https://www.soccer-king.jp/news/world/eng/20261207/2235742.html
+  - id: view
+    viewpoint: true
+    heading: 38%で20億ポンドは、どれほどの値段か
+    tier: 報道
+    telop: 2010年の買値のおよそ6倍以上
+    say:
+      - text: 見立てです。FSGがクラブを買ったのは2010年、およそ3億ポンドでした。
+        image: assets/images/20261208_liverpool_bezos_stake/03_w.jpg
+      - text: 株の4割に満たない分で、その6倍以上の値が付いたことになります。
+      - text: 報道では、新しいグループには、この先12か月のうちに株を買い足して過半数を握る選択肢があります。ただ、約束ではなく、あくまで選択肢です。
+    official: false
+    sources:
+      - https://www.skysports.com/football/news/11661/13621190/liverpool-key-questions-answered-as-jeff-bezos-consortium-wins-ifr-approval-to-buy-reds-stake

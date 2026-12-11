@@ -1,0 +1,111 @@
+# 取材メモ（2026年12月10日）三笘薫がW杯直前の大けがをNHKスペシャル（12/13）で語る。番組の紹介文と本人の公開済みの言葉だけで組む（ニュースのショート。見せ方 Y）
+# 取材: 2026-12-10。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュースの見出し一覧だけ）。nhk.jp は 403 なので番組ページは読んでいない。
+# 当たった出どころ:
+#   ・サッカーキング 2236278（12/9、全文）: 12/13（日）21時15分 NHK総合『NHKスペシャル 独白・三笘薫 あの日の真相 W杯の裏で…苦闘の物語』。NHKの紹介文「陰で熱狂の舞台を見つめた思い、再起を支えた盟友・田中碧との誓い」。田中碧も出演、語りは仲野太賀。
+#   ・MANTANWEB（Yahoo! c1086f2d…、12/8、全文）: 題は『独白・三笘薫 あの日の願い』。三笘の言葉「諦めないといけない気持ちと、それでもいけるんじゃいかなという気持ち。いろんな感情でした」（原文のまま。誤字らしい所があるので「いろんな感情でした」だけ声にする）。
+#   ・THE ANSWER 762054（12/8、全文）: NHKのXなどの予告編で三笘「自分がピッチに立っていたら、どうなっていたかな」「怪我した試合の日に戻れるものなら戻りたい」。
+#   ・ESPN eng.1 event=740946（2026-05-09）: ブライトン 3-0 ウルヴァーハンプトン。三笘は58分に負傷交代。
+#   ・スポーツ報知（Yahoo! 6df32610…、5/26、全文）: クラブが26日に左ハムストリングの手術を公表、「来シーズンの復帰を目指している」。15日発表の代表メンバーから外れた。
+#   ・デイリースポーツ（Yahoo! bf111f02…、5/31）・スポーツ報知（3dc4c982…、5/30）: 背番号7を継いだ田中碧が、三笘から「お前しかいないだろ」と言われたと明かした。
+# 気をつけた点: 番組名の副題は媒体で違う（「あの日の真相」「あの日の願い」）→「独白・三笘薫」だけ言う。番組の中身は推測しない。田中碧のブラジル戦の場面（番組紹介にある）は選手を小さく見せるので入れない。
+# 前の本との重なり: 11/23・11/24・12/5 の三笘の回は復帰の時期の話。この回は W杯直前のけがと番組だけ。写真も重ねない。
+# 本人の言葉: あり（予告編・番組紹介の記事）。反応: 0件。
+# 写真（目で見た）: 01=Commons Kaoru Mitoma.jpg（2025年の代表戦）／02=2022年のブライトンの試合（Commons）／04=田中碧（Commons、2025年のリーズ）。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [三笘薫, 田中碧, ブライトン]
+
+short_style: Y
+short_hook_quote: 怪我した試合の日に戻れるものなら戻りたい
+short_photos:
+  - assets/images/20261210_mitoma_nhk/01_v.jpg
+  - assets/images/20261210_mitoma_nhk/02_v.jpg
+  - assets/images/20261210_mitoma_nhk/04_v.jpg
+short_question: 13日の番組で、三笘薫のどんな話を聞きたいですか。
+short_telops: []
+
+theme:
+  id: mitoma_nhk
+  league: japan
+  league_name: 日本代表
+  prefix: ""
+  title: 三笘薫がW杯直前の大けがを初めて語る。「戻れるものなら戻りたい」
+  hook: ""
+  question: W杯直前の大けがについて、三笘薫は何を語ったのか
+  takeaway: 三笘薫は5月の試合で左の太もも裏を痛め、手術を受けてW杯を欠場した。予告編では「怪我した試合の日に戻れるものなら戻りたい」と話している。NHKスペシャルは13日の放送
+
+thumbnail:
+  layout: face
+  line1: 三笘薫が初めて語る
+  line2: W杯直前の大けが
+  tags: [三笘薫, 日本代表]
+  photo: assets/images/20261210_mitoma_nhk/01_w.jpg
+  short_photo: assets/images/20261210_mitoma_nhk/01_v.jpg
+
+answer: 「怪我した試合の日に戻れるものなら戻りたい」と話した
+watch: 12月13日、夜9時15分からのNHKスペシャル
+
+sections:
+  - id: what
+    main: true
+    heading: W杯直前の大けがを、三笘薫が語ります
+    tier: 報道
+    telop: 三笘薫「戻れるものなら戻りたい」
+    say:
+      - text: 三笘薫が、離脱の舞台裏をカメラの前で明かします。
+        image: assets/images/20261210_mitoma_nhk/01_w.jpg
+      - text: 番組の予告編で、こう話しています。
+      - voice: 三笘薫
+        text: 自分がピッチに立っていたら、どうなっていたかな。
+      - voice: 三笘薫
+        text: 怪我した試合の日に戻れるものなら戻りたい。
+        emph: true
+      - text: 5月9日のプレミアリーグ、ウルヴァーハンプトン戦。
+        image: assets/images/20261210_mitoma_nhk/02_w.jpg
+      - text: 三笘は左の太もも裏を痛め、途中で交代しました。
+      - text: 6日後に発表されたW杯の日本代表に、三笘の名前はありませんでした。
+      - text: その後、26日にクラブが手術を発表しています。
+      - text: 背番号7を引き継いだのは、幼なじみの田中碧。
+        image: assets/images/20261210_mitoma_nhk/04_w.jpg
+      - text: 三笘から「お前しかいないだろ」と言われたと、大会前に明かしています。
+      - text: 放送は13日の夜9時15分から。田中も出演します。
+        image: assets/images/20261210_mitoma_nhk/01_w.jpg
+    official: false
+    quotes_from:
+      - THE ANSWER https://the-ans.jp/news/762054/
+    sources:
+      - https://the-ans.jp/news/762054/
+      - https://www.soccer-king.jp/news/japan/national/20261209/2236278.html
+      - https://www.espn.com/soccer/match/_/gameId/740946
+      - https://news.yahoo.co.jp/articles/bf111f021da7f2064ac0eda0f5447df46cb4bd7b
+  - id: program
+    heading: 番組の紹介で明かされていること
+    tier: 報道
+    telop: 田中碧との「誓い」も描かれる
+    say:
+      - text: 離脱が決まったころを、三笘はこう振り返っています。
+      - voice: 三笘薫
+        text: いろんな感情でした。
+        image: assets/images/20261210_mitoma_nhk/02_w.jpg
+      - text: 番組では、陰でW杯を見つめた思いと、田中との誓いが描かれます。
+        image: assets/images/20261210_mitoma_nhk/01_w.jpg
+    official: false
+    sources:
+      - https://news.yahoo.co.jp/articles/c1086f2dd5b94dd95f3cedda067191b94f21a21d
+      - https://news.yahoo.co.jp/articles/6df32610fa5b234d64fedc9566e36f22f9d59bd8
+      - https://www.soccer-king.jp/news/japan/national/20261209/2236278.html
+  - id: view
+    viewpoint: true
+    heading: 放送の前に分かっていること
+    tier: 背景
+    telop: 放送は12月13日、夜9時15分から
+    say:
+      - text: 見立てです。次は13日の放送です。
+        image: assets/images/20261210_mitoma_nhk/04_w.jpg
+      - text: 三笘薫が離脱をどう乗り越えようとしたのかは、そこで分かります。
+        image: assets/images/20261210_mitoma_nhk/02_w.jpg
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261209/2236278.html
