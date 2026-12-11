@@ -1,0 +1,265 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも斎藤道三が長良川で息子に勝っていたら、斎藤家はどうなった？（scripts/dosan-if-story.yaml）。chiso/storymain.py が読む。
+# 12-11 後半担当が作成（12/16 12:00 公開予定）。shimazu_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は Gemini の12枚（D01 道三の想像図・D02 前の日に手紙を書く道三・D03 初夏の朝の長良川を渡る兵・D04 義龍の想像図・
+#   D05 稲葉山（天守・石垣の無い山城）・D06 夜、町に火をかけて川を越え退く兵・D08 信長のしんがりと舟1艘・
+#   M01〜M04 もしもの場面（金色のセピアがかった夢の光で、史実の絵と見分ける）・DEND 終了画面）。
+#   残りは過去の回の点検済みの AI 絵の流用（置き場 out/story/dosanif/main/ に写した。元の回は ai: の scene の括弧）。
+#   もしも（分岐1〜3・まとめのもしもの行）は M01〜M04 だけで出す。M の絵は史実の行に使わない。
+#   季節：長良川の戦いは弘治2年4月＝旧暦の夏。弟殺しは弘治元年10〜11月（冬）なので D06 は季節の出ない夜。稲葉山の落城（永禄10年）は秋なので D05（緑）は使わず古図に。
+#   道三の古い肖像（常在寺蔵とされる）は額で（paint_fx で胸から上に切り出し）。義龍の実在の肖像は手元に無いので D04 だけ。
+#   12-11 絵の点検で ng：流用の T07（白い天守）・Y04（ぼかし跡・正方形）・R16（ガラスの小瓶）・R08（実写風・紋）・S03（実写風）・dateif S04（実写風・茶筅）と
+#   Gemini の弟殺しの座敷（実写風・刀）を外した。M02〜M04 は史実の絵と見分けにくかったので金色を強めた（元の版はスクラッチ）。
+#   コマ点検の直し：兵の数の図の見出しを短く・分岐1の表を 125 へ・分岐2の表の行見出し・史料の札を2行に・105 の後ろの燃える町を外す。
+#   Gemini の上限（12-11 16:50 ごろ）で、弟殺し・鷺山の館の絵は作れず、記録の絵（R02・R03）と広間（IY15）で代えた。
+script: scripts/dosan-if-story.yaml
+out: dosanif_story_main
+art_dir: out/story/dosanif/main
+main_art_dir: out/story/dosanif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。金色がかった絵は「もしも」の場面の想像です。
+
+chapters:
+  0: {label: 序章 道三が勝っていたら、斎藤家は？, now: null, dates: {5: 弘治2年4月20日, 6: null}}
+  1: {label: 第1章 道三は、なぜ息子と戦うことになったのか, now: 天文23年, dates: {11: 天文13年9月22日, 12: null, 13: 天文23年, 15: null, 18: null, 22: 弘治元年10月, 27: null, 29: 弘治2年4月18日}}
+  2: {label: 第2章 長良川で、道三はなぜ負けたのか, now: 弘治2年4月18日, dates: {32: 弘治2年4月20日, 35: null, 40: 弘治2年4月20日, 44: null, 46: 天保8年, 47: 弘治2年4月20日, 50: null, 51: 弘治2年4月, 53: 弘治元年12月, 54: 弘治2年4月19日}}
+  3: {label: 第3章 前の日に書いた手紙には、何があったのか, now: 弘治2年4月19日, dates: {63: null, 68: 天文17年, 69: 天文18年2月24日, 70: null, 74: 天文21年か22年, 77: null}}
+  4: {label: 第4章 父を討った義龍は、美濃をどう治めたのか, now: 弘治2年, dates: {79: null, 85: 永禄元年, 86: 永禄2年8月, 88: 永禄2年, 89: 永禄3年, 90: 永禄3年7月21日, 92: null, 95: 永禄4年5月11日, 97: null}}
+  5: {label: 第5章 信長は、どうやって美濃を取ったのか, now: 永禄4年, dates: {101: 永禄9年, 102: 永禄10年, 106: null, 107: 永禄10年, 109: 天正元年8月14日, 110: null}}
+  6: {label: 分岐1 もしも道三が勝っていたら、家臣は従ったのか, now: null, dates: {}}
+  7: {label: 分岐2 もしも道三が勝っていたら、譲り状は生きたのか, now: null, dates: {}}
+  8: {label: 分岐3 もしも道三が勝っていたら、斎藤家はどうなったか, now: null, dates: {}}
+  9: {label: まとめ もしも斎藤道三が長良川で勝っていたら, now: null, dates: {}}
+
+references:
+  - "太田牛一『信長公記 首巻』（甫喜山景雄 編、我自刊我書本、1881）・岐阜市『岐阜市史』（1928。斎藤道三遺言状・斎藤義龍禁制の翻刻）・黒川真道『美濃国諸旧記』（国史叢書、1915）・小瀬甫庵『信長記』（1622）・長瀬寛二『岐阜志略』（1885）・伊東実臣『美濃明細記』（1932）（いずれも国立国会図書館デジタルコレクション・Wikisource ほか）"
+  - "谷口研語『斎藤道三とは何者なのか』（WEB歴史街道、2020）・安田清人『国盗り物語で描かれた斎藤道三の美濃国譲り状』（サライ.jp、2020）・安田清人『麒麟がくるでは描かれなかった道三の美濃国譲り状』（サライ.jp、2020）・サライ編集部『麒麟がくる 満喫リポート』（サライ.jp、2020）・辻明人『マムシの子・斎藤義龍の数奇な生涯に迫る』（和樂web、2020）・黒田直美『濃姫の記事』（和樂web、2020）・Japaaan（2022）"
+  - "橋場日月『斎藤義龍の「弟殺害」と伊達政宗の「毒殺未遂」事件』（WEB歴史街道、2026）・香原斗志『なぜ信長の横にいるのは妹の市なのか』（PRESIDENT Online、2026）・昼間たかし『城も領国も失ったのに｢打倒信長｣を諦めなかった』（PRESIDENT Online、2026）・昼間たかし『今川に勝ったのに､斎藤に敗れ』（PRESIDENT Online、2026）・末原美裕『斎藤龍興とはどのような人物だったのか』（サライ.jp、2026）・nippon.com『織田信長が天下を望んだ「岐阜城」』（2022）"
+  - "谷口研語『日本大百科全書』「斎藤道三」「斎藤義龍」・小和田哲男『日本大百科全書』「稲葉山城」・勝俣鎮夫『改訂新版 世界大百科事典』「岐阜城」・今谷明『改訂新版 世界大百科事典』「斎藤氏」・講談社『デジタル版 日本人名大辞典+Plus』（「斎藤道三」「斎藤義竜」「斎藤竜興」「濃姫」「織田信行」「織田信安」）・講談社『日本の城がわかる事典』「小牧山城」・山川出版社『山川 日本史小辞典 改訂新版』（「斎藤道三」「斎藤竜興」）・『ブリタニカ国際大百科事典 小項目事典』「斎藤龍興」・小学館『精選版 日本国語大辞典』「斎藤義龍」（いずれもコトバンク）"
+  - "岐阜市『岐阜城の歴代城主』『市の歴史』『道三塚』『常在寺』『岐阜市内の国指定文化財一覧』・岐阜市『史跡岐阜城跡保存活用計画』（2021）・岐阜市『岐阜市文化財保存活用地域計画』（2020）・岐阜市『令和7年度鷺山市場遺跡発掘調査について』（2025）・岐阜市歴史博物館『博物館だより No.121』（2025）・岐阜県歴史資料館『斎藤利政（道三）感状写』『斎藤義龍肖像』・岐阜県『絹本著色斎藤道三像 斎藤義竜像』・岐阜県『稲葉一鉄の墓』『安東伊賀守守就戦死の地』・岐阜県観光公式サイト『岐阜の旅ガイド』（「岐阜城」「常在寺」「道三塚」「崇福寺」「大良の戦い」）・各務原市『襲来！「織田信長」』・観光庁『多言語解説文データベース』（岐阜城山上部「岐阜城の歴代城主」、2018）・文化庁『文化遺産オンライン』「絹本著色斎藤道三像」・文化庁 日本遺産ポータルサイト『「信長公のおもてなし」が息づく戦国城下町・岐阜』・山口県文書館『織田信長・豊臣秀吉による統一事業』・愛知県観光協会『戦国時代のヒロイン』（Aichi Now）"
+
+no_tag_from: 160
+
+ai:
+  D01: {scene: 道三（想像図）。剃った頭・白まじりのあごひげの60歳ほどの入道が、山城の板の間に正座して考えこむ（油彩風。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D02: {scene: 戦いの前の夜、陣中の小屋で行灯のもと筆で手紙を書く道三（想像図。背後に具足。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D03: {scene: 初夏の朝もやの広い浅い川を、槍を立てて丸く固まって渡る足軽の一隊、対岸に白い幟（長良川の戦いの想像。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D04: {scene: 義龍（想像図）。30歳ほどの大柄な武将が、黒い具足で初夏の陣幕の前に立つ（Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D05: {scene: 川のほとりの木々の茂る急な山に、木の柵と板葺きの小屋・櫓（天守なし）、ふもとの城下。初夏の昼（稲葉山の想像。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D06: {scene: 夜、川の向こうで燃える城下町と、松明を持って川を渡る兵の列（町に火をかけて退く場面の想像。季節の物なし。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  D08: {scene: 初夏の夕方の大きな川の岸。兵と馬が先に舟で渡り、手前に小舟1艘と黒い具足の若い武将の後ろ姿（信長のしんがりの想像。Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M01: {scene: もしもの場面（金色のセピアの光）。勝ったあとの河原で、馬上から川を見下ろす老いた道三と白い幟の兵（Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M02: {scene: もしもの場面（金色のセピアの光）。広間で老いた道三が巻いた書状を若い武将（信長の想像）に差し出す（Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M03: {scene: もしもの場面（金色のセピアの光）。上座の道三と、平伏しながら横の者と目を合わせる家臣たちの後ろ姿（Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M04: {scene: もしもの場面（金色のセピアの光）。京の寺の山門を見上げる少年と供の老侍の後ろ姿（Gemini 12-11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 行灯の灯る部屋、文机に広げた書状と朱の印（人物なし。shimazuif R02＝kenshinif R10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた和本と開いた一冊（人物なし。shimazuif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R19: {scene: 朝もやの京の路地と町家、奥に寺の屋根（shimazuif R19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K16: {scene: 金地の障壁画の大広間、上段の男と平伏する武士（kenshinif R16。将軍の相伴衆の行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S19: {scene: 曇りの昼、土塀と堀に囲まれた寺の本堂と門（ieyasuif S19。常在寺・妙覚寺・聖徳寺の行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IY15: {scene: 金地に松の障壁画の大広間に並んで座る肩衣の武将の後ろ姿（ieyasuif S15。宿老・家臣の行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KR14: {scene: 夕日の山の板張りの物見櫓と柵、尾根に白い旗の騎馬の列（kenshinif R14。鶴山の陣・信長が攻め込む行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K18: {scene: 夜の板の間で、白まじりのひげの男が文机に向かい筆を持つ（kudoyama K18。六角承禎が書状を送る行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  DEND: {scene: 終了画面用。夕暮れの広い川と左の山、右半分は空と川面だけ（Gemini 12-11）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/hanbei_dosan_portrait.jpg: 《斎藤道三像》（常在寺蔵とされる、16世紀）
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/hanbei_tatsuoki_yoshiiku.jpg: 落合芳幾《太平記英勇伝 斎藤竜興》1867年（後世の想像図）
+
+shots:
+  # 序章（0〜10）
+  - 0 ai:D01 wide
+  - 1 ai:D02 wide
+  - 2 ai:D01 left
+  - 3 ai:R19 wide
+  - 4 ai:D02 right
+  - 5 ai:D03 wide
+  - 6 frame:paintings/hanbei_dosan_portrait.jpg
+  - 7 ai:R03 wide
+  - 8 ai:R02 wide
+  - 9 ai:D05 left
+  - 10 ai:D01 right
+  # 第1章 天文13年〜弘治2年4月 稲葉山（11〜30）
+  - 11 ai:D05 wide
+  - 12 ai:D05 left
+  - 13 ai:D01 wide
+  - 14 ai:R03 left
+  - 15 ai:R02 wide
+  - 16 ai:R03 right
+  - 17 ai:D01 wide
+  - 18 ai:D04 wide
+  - 19 ai:D01 left
+  - 20 ai:R02 left
+  - 21 ai:R02 right
+  - 22 ai:R03 wide
+  - 23 ai:D01 right
+  - 24 ai:IY15 left
+  - 25 ai:R03 wide
+  - 26 ai:D06 wide
+  - 27 ai:R03 left
+  - 28 ai:D04 left
+  - 29 ai:KR14 wide
+  - 30 ai:D03 left
+  # 第2章 弘治2年4月 長良川（31〜55）
+  - 31 ai:KR14 right
+  - 32 ai:D03 wide
+  - 33 ai:D03 right
+  - 34 ai:D04 wide
+  - 35 ai:R03 wide
+  - 36 ai:D03 left
+  - 39 ai:D04 right
+  - 40 ai:D03 wide
+  - 41 frame:paintings/hanbei_dosan_portrait.jpg
+  - 42 ai:D03 right
+  - 43 ai:R03 left
+  - 44 frame:paintings/hanbei_dosan_portrait.jpg
+  - 45 ai:S19 left
+  - 46 ai:S19 wide
+  - 47 ai:D08 wide
+  - 48 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 49 ai:D08 right
+  - 50 ai:D08 left
+  - 51 ai:D04 wide
+  - 52 ai:R03 wide
+  - 53 ai:R02 wide
+  - 54 ai:D02 wide
+  - 55 ai:D02 right
+  # 第3章 弘治2年4月19日 遺言状（56〜78）
+  - 56 ai:R02 wide
+  - 57 ai:R03 wide
+  - 58 ai:D02 left
+  - 59 ai:R19 wide
+  - 60 ai:D02 wide
+  - 61 ai:D01 wide
+  - 62 ai:D02 right
+  - 63 ai:R19 right
+  - 64 ai:R02 wide
+  - 65 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 66 ai:R03 right
+  - 67 ai:D01 left
+  - 68 ai:D05 wide
+  - 69 ai:R02 left
+  - 70 ai:R03 right
+  - 71 ai:R02 right
+  - 72 ai:D05 right
+  - 73 ai:R03 wide
+  - 74 ai:S19 wide
+  - 75 frame:paintings/nobunaga_portrait_chokoji.jpg
+  - 76 frame:paintings/hanbei_dosan_portrait.jpg
+  - 77 ai:D01 right
+  - 78 ai:D04 wide
+  # 第4章 弘治2年〜永禄4年（79〜98）
+  - 79 ai:D05 wide
+  - 80 ai:R03 wide
+  - 81 ai:IY15 wide
+  - 82 ai:IY15 left
+  - 83 ai:D04 right
+  - 84 ai:IY15 right
+  - 85 ai:K16 wide
+  - 86 ai:R02 wide
+  - 87 ai:D04 left
+  - 88 ai:R19 wide
+  - 89 ai:D08 wide
+  - 90 ai:K18 wide
+  - 91 ai:R02 left
+  - 92 ai:R02 right
+  - 93 ai:R19 left
+  - 94 ai:S19 right
+  - 95 ai:D04 wide
+  - 96 ai:S19 left
+  - 97 ai:R03 right
+  - 98 ai:D05 right
+  # 第5章 永禄4年〜天正元年（99〜112）
+  - 99 frame:paintings/hanbei_tatsuoki_yoshiiku.jpg
+  - 100 ai:D08 left
+  - 101 ai:KR14 wide
+  - 102 frame:paintings/hanbei_gifu_castle_zu.jpg
+  - 103 ai:IY15 wide
+  - 104 ai:R03 wide
+  - 105 frame:paintings/hanbei_gifu_castle_zu.jpg b
+  - 106 ai:R02 wide
+  - 107 frame:paintings/hanbei_tatsuoki_yoshiiku.jpg b
+  - 108 ai:R03 wide
+  - 109 frame:paintings/hanbei_tatsuoki_yoshiiku.jpg
+  - 110 ai:R03 left
+  - 111 ai:D05 wide
+  - 112 ai:M01 wide
+  # 分岐1 もしも（113〜126）。もしもの行は M、史実を言う行は史実の絵
+  - 113 ai:M01 wide
+  - 114 ai:M01 right
+  - 115 ai:D04 wide
+  - 116 ai:D03 left
+  - 117 ai:M03 wide
+  - 118 ai:D01 wide
+  - 119 ai:R03 wide
+  - 120 ai:M03 left
+  - 121 ai:D02 left
+  - 122 ai:M03 right
+  - 123 ai:M04 wide
+  - 124 ai:D04 right
+  - 125 ai:M01 left
+  - 126 ai:R02 wide
+  # 分岐2（127〜140）
+  - 127 ai:M02 wide
+  - 128 ai:D02 wide
+  - 129 ai:M01 right
+  - 130 ai:M02 left
+  - 131 ai:M02 right
+  - 132 ai:D08 wide
+  - 133 ai:R03 wide
+  - 134 ai:M02 wide
+  - 135 ai:R03 left
+  - 136 ai:R02 left
+  - 137 ai:M02 left
+  - 138 ai:R03 right
+  - 139 ai:M03 wide
+  - 140 ai:M03 right
+  # 分岐3（141〜154）
+  - 141 ai:D05 wide
+  - 142 frame:paintings/hanbei_tatsuoki_yoshiiku.jpg
+  - 143 ai:S19 wide
+  - 144 frame:paintings/hanbei_dosan_portrait.jpg
+  - 145 ai:R19 wide
+  - 146 ai:S19 left
+  - 147 ai:M01 wide
+  - 148 ai:M03 wide
+  - 149 ai:M04 wide
+  - 150 ai:M02 wide
+  - 151 ai:D05 wide
+  - 152 ai:D04 wide
+  - 153 ai:M02 right
+  - 154 ai:D02 wide
+  # まとめ（155〜162）
+  - 155 ai:M02 left
+  - 156 ai:D02 right
+  - 157 ai:D06 wide
+  - 158 ai:D04 right
+  - 159 frame:paintings/hanbei_tatsuoki_yoshiiku.jpg
+  - 160 ai:D03 wide
+  - 161 ai:D02 left
+  - 162 ai:DEND wide
+  - end ai:DEND left
+
+figures:
+  # 12-11 コマ点検：見出しが長くくっついて読めなかったので短く。2つ目は 37「諸旧記」、3つ目は 38「和樂web」で出る
+  - {from: 36, to: 38, spec: {type: stats, title: 長良川の戦いの兵の数　記録の違い, items: [[信長公記, 総数なし], [諸旧記, 義龍1万7500余 道三2700余], [和樂web（2020年）, 道三2000余 義龍は10倍近く]]}}
+  - {from: 43, to: 43, spec: {type: stats, title: 道三の首を取ったのは　記録の違い, items: [[信長公記, 小牧源太 長良川の河原], [諸旧記, 林主水 城田寺の渡し場]]}}
+  # 123 は M04（寺へ行く末の子）を見せたいので、分岐1の表は 125 に移す
+  - {from: 123, to: 123, spec: null}
+  - {from: 125, to: 125, spec: {type: table, title: 分岐1 もしも道三が勝っていたら（推論）, cols: [史実, もしも], rows: [[長良川, 義龍が勝つ, 道三が勝つ, 前提], [家臣, 皆、義龍の側へ, 背いた家臣を治め直す, 高い], [跡継ぎ, 義龍から龍興へ, 寺へ行くはずの子か 一族の誰か, ありうる]], note: もしもは推論。右の札は見込みの高さ}}
+  # 137 の行見出し「信長の美濃取り」だけ字が縮んだので短く
+  - {from: 137, to: 137, spec: {type: table, title: 分岐2 もしも道三が勝っていたら（推論）, cols: [史実, もしも], rows: [[譲り状, 書かれたが 残っていない, 道三の死後に生きる, ありうる], [美濃取り, 信長が力で7年, 早まる, ありうる], [美濃の家臣, 三人衆が信長に通じる, 受け入れるか 割れるか, 分からない]], note: もしもは推論。右の札は見込みの高さ}}
+
+paint_fx:
+  paintings/hanbei_dosan_portrait.jpg: {crop: [0.12, 0.44, 0.88, 0.80], bright: 1.2}
+
+parts:
+  - {type: quote, from: 58, to: 58, label: 史料, text: 美濃の国は、ついには信長に任せる／その譲り状を、信長に渡した, source: 斎藤道三の遺言状（弘治2年4月19日。『岐阜市史』1928 の翻刻を今の言葉に）}
+  - {type: quote, from: 91, to: 91, label: 史料, text: 父と義絶し、弟たちを自殺させ、／ついには父と戦い、親の首を取った, source: 六角承禎の書状（永禄3年7月21日。谷口研語 2020 の紹介を今の言葉に）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 37, note: 第2章 兵の数の違い}
+  - {line: 58, note: 第3章 遺言状の引用札}
+  - {line: 113, note: 分岐1 もしもの絵}
+  - {line: 152, note: 分岐3 表}
+  - {end: true, note: 終了画面の空き}

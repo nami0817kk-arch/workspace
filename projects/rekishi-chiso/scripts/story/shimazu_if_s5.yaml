@@ -1,0 +1,173 @@
+# 物語完結型ショート 島津if s5（2026-12-11）。本編 scripts/shimazu-if-story.yaml（もしも島津義久が秀吉に降伏しなかったら。12/15 12:00 公開）の第5章（末の弟・家久）から。12/16 18:30 に予約。
+# 形式は kenshin_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 島津義久if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 毒殺は辞典が「という」の伝えの形で書くだけ（shimazuif-27）。言い切らない。病死の見方（カード61の claim）は引用に無いので言わない。
+# 絵：本編の絵（out/story/shimazuif/main/。点検表で全部 ok）。義久の想像図（Y01）は家久本人に見えるので使わない（12-11 手伝いの点検）。R04＝霧の山の陣・R14＝霧の寺の本堂・Y03＝夜の砦と篝火（根白坂）・R03＝和本・Y02＝初夏の川べりの寺（泰平寺の想像）・
+#   R02＝書状と朱の印・R19＝京の町の路地（上洛のうわさ）・R08＝大広間の家臣たち。藤堂高虎像（1907年の模写）は本人を示すため（当時の姿としては出さない）。
+# 切り口：天正15年4月17日 根白坂で島津軍が破れる（shimazuif-52・100）→ 家久の降り方は記録で違う：世界大百科＝5月8日に兄たちとともに泰平寺で（17）／新名＝藤堂高虎の説得に応じて（58）
+#   → 5月26日の朱印状で佐土原の城と知行を取り上げるつもりはない（59）→ 上洛を望むうわさに懸念（60）→ 6月5日 佐土原に戻って41歳で急死（61）→ 日本人名大辞典は秀長の陣所で毒殺されたという、と伝えの形（27）。
+# 計算：天正15年＝1587年。家久は1547年生まれ（日本人名大辞典）→ 1587年に数え41（新名の享年41と合う）。
+# 理解テスト：①島津義久の末の弟・家久の話 ②天正15年4月、根白坂で島津軍が破れ、家久も秀吉方に降った ③降り方は記録で違う（兄たちと泰平寺で／藤堂高虎の説得で）
+#   ④佐土原の城は取り上げられないとされたが、6月5日、41歳で急に亡くなった（毒殺されたという伝えもある）
+# 最後の問い（降伏のあと島津の家臣たちを握っていたのは誰か）の答え（新名＝義久。政権は義弘を表向きの当主にした）は本編の第6章・第8章にあり、このショートでは言わない。
+title: 島津家久｜降伏のあとの急死
+yt_title: 島津家久は秀吉に降ったあと41歳で急に亡くなった　島津義久の末の弟　秀長の陣所で毒殺されたという伝えも
+description: '天正15年、1587年の4月17日。日向の根白坂で、島津軍は秀長の軍に破れました。島津義久の末の弟・家久の降り方は、記録で違います。世界大百科事典は、5月8日に兄たちとともに泰平寺で秀吉に下ったと書き、新名一仁さんは、秀長の家臣だった藤堂高虎の説得に応じて降ったようだ、と見ます。
+
+
+  秀吉は5月26日の朱印状で、佐土原の城と知行を取り上げるつもりはない、としました。ところが、家久が上洛を望んでいるといううわさに、懸念が示されていました。6月5日、佐土原に戻った家久は、41歳で急に亡くなります。日本人名大辞典は、秀長の陣所で毒殺されたという伝えを載せています。
+
+
+  本編では、もしも島津義久が秀吉に降伏しなかったら島津家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#島津家久'
+- '#島津義久'
+- '#九州攻め'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、画像生成AI（Google Gemini・FLUX ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/shimazuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shimazuif_story_s5
+header:
+  tag: 島津家久（義久の末の弟）
+  title: 降った末の弟、《家久》に何が？
+now:
+- {at: 島津家久は, text: 天正15年　日向 佐土原, point: 0}
+- {at: 天正15年, text: 天正15年4月17日　根白坂, point: 0}
+- {at: 世界大百科事典は, text: 天正15年5月8日　川内 泰平寺, point: 1}
+- {at: 一方, text: 天正15年　日向 佐土原, point: 0}
+- {at: 5月26日, text: 天正15年5月26日　薩摩, point: 1}
+- {at: 6月5日, text: 天正15年6月5日　佐土原, point: 2}
+timeline:
+- {label: 4月}
+- {label: 5月}
+- {label: 6月}
+shots:
+  R04:
+    kind: ai
+    file: shimazuif/main/R04.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 霧の山の陣幕と無地の旗（九州攻め）
+  R14:
+    kind: ai
+    file: shimazuif/main/R14.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 霧の寺の本堂と石畳（急死）
+  Y03:
+    kind: ai
+    file: shimazuif/main/Y03.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 夜の山の砦と篝火（根白坂）
+  R03:
+    kind: ai
+    file: shimazuif/main/R03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本（記録の違い）
+  Y02:
+    kind: ai
+    file: shimazuif/main/Y02.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 初夏の川べりの寺（泰平寺の想像）
+  TODO:
+    kind: real
+    image: paintings/hidenaga_todo_takatora.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 《藤堂高虎像》1907年の模写
+    must: 藤堂高虎の肖像
+  R02:
+    kind: ai
+    file: shimazuif/main/R02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 書状と朱の印（5月26日の朱印状）
+  R19:
+    kind: ai
+    file: shimazuif/main/R19.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 京の町の路地（上洛のうわさ）
+  R14r:
+    kind: ai
+    file: shimazuif/main/R14.jpg
+    focus: [0.65, 0.5]
+    move: right
+    must: 霧の寺の本堂（佐土原に戻った家久の死）
+  R03r:
+    kind: ai
+    file: shimazuif/main/R03.jpg
+    focus: [0.35, 0.5]
+    move: right
+    must: 和本の寄り（辞典の伝え）
+  R08:
+    kind: ai
+    file: shimazuif/main/R08.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 大広間の家臣たち
+lines:
+  # fact: shimazuif-61, shimazuif-17
+- 語り: "島津家久は、義久の末の弟。｜降伏したあと、41歳で、急に亡くなった。"
+  shots: [R04, R14]
+  tone: 強調
+  pause: 0.15
+  # fact: shimazuif-52, shimazuif-100
+- 語り: "天正15年、1587年の4月17日。日向の根白坂で、島津軍は、秀長の軍に破れる。"
+  shot: Y03
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-17, shimazuif-58
+- 語り: "家久の降り方は、記録で違う。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-17
+- 語り: "世界大百科事典は、5月8日、兄たちとともに、泰平寺で秀吉に下った、と書く。"
+  shot: Y02
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-58
+- 語り: "一方、新名一仁さんは、秀長の家臣だった藤堂高虎の説得に応じて、降ったようだ、と見る。"
+  shot: TODO
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-59
+- 語り: "秀吉は、5月26日の朱印状で、佐土原の城と知行を、取り上げるつもりはない、とした。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-60
+- 語り: "ところが、家久が上洛を望んでいる、といううわさに、懸念が示されていた。"
+  shot: R19
+  tone: 強調
+  pause: 0.12
+  # fact: shimazuif-61
+- 語り: "6月5日。佐土原に戻った家久は、41歳で、急に亡くなる。"
+  shot: R14r
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-27
+- 語り: "秀長の陣所で毒殺されたという伝えを、日本人名大辞典は載せている。"
+  shot: R03r
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、降伏のあと、島津の家臣たちを握っていたのは、誰だったのか。"
+  shot: R08
+  tone: 疑問
+  pause: 0.15

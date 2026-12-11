@@ -1,0 +1,174 @@
+# 物語完結型ショート 島津if s2（2026-12-11）。本編 scripts/shimazu-if-story.yaml（もしも島津義久が秀吉に降伏しなかったら。12/15 12:00 公開）の第3章・第4章（義久の降伏と秀吉の朱印状）から。12/16 11:00 に予約。
+# 形式は kenshin_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 島津義久if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/shimazuif/main/。点検表で全部 ok）。Y01＝義久の想像図・R01＝秀吉の想像図（夏の陣幕）・Y03＝夜の砦と篝火（根白坂の夜討ちの想像）・R04＝霧の山の陣・
+#   広重の坊ノ浦（薩摩の海。季節の物なし）・Y02＝初夏の川べりの寺（泰平寺の想像）・R02＝行灯の書状と朱の印・R10＝海を渡る船団・R12＝もしもの夕暮れの大軍（もしもの行だけ）。
+# 切り口：天正15年4月17日 根白坂の夜討ちが破れる（shimazuif-52・100）→ 5日後の4月22日 伊集院忠棟が秀長の陣で赦免を願う（53）→ 5月7日 義弘が降伏を止めようとする（82）
+#   → 5月8日 剃髪して泰平寺で秀吉に会う（17・01）→ 5月15日の朱印状「島津の首をはねるところで…走り入った」（73）→ 同じ朱印状に「高麗国へ人数を遣わす」（74）。
+# 12-11 初版が59.0秒で上限ぎりぎりだったので、御動座記の家老の黒衣の行を外した。
+# 計算：天正15年＝1587年。4月17日 → 4月22日＝5日後。5月8日 → 5月15日＝7日＝1週間後（本編と同じ）。
+# 理解テスト：①薩摩の島津義久の話 ②天正15年4月、根白坂で島津軍の夜討ちが破れ、5月8日、川内の泰平寺で秀吉に会った ③頭を剃って秀吉の前に出た（降伏を選んだ。弟の義弘は止めようとした）
+#   ④秀吉は「首をはねるところだった」と書き、その1週間後の手紙で、もう朝鮮へ兵を送ると書いた
+# 最後の問い（もしも泰平寺へ行かなかったら）の答え（秀吉の言葉のとおり討ち果たしに進んだおそれが大きい・推論）は本編の第6章にあり、このショートでは言わない。
+title: 島津義久の降伏｜首をはねるところ
+yt_title: 「島津の首をはねるところ」と秀吉は書いた　頭を剃って泰平寺に入った島津義久　その1週間後、秀吉の目はもう朝鮮へ
+description: '天正15年、1587年の4月17日。日向の根白坂で、島津軍の夜討ちが破れます。5日後、島津家の筆頭の老中・伊集院忠棟が秀長の陣に入り、義久の赦しを願い出ました。5月8日、島津義久は頭を剃り、川内の泰平寺で秀吉に会います。
+
+
+  5月15日、秀吉は家臣への朱印状に書きました。島津の首をはねるところで、義久が髪を剃り、命を捨てて走り入った。同じ朱印状には、もう「高麗国へ人数を遣わす」とあります。義久が降って、わずか1週間後の手紙でした。
+
+
+  本編では、もしも島津義久が秀吉に降伏しなかったら島津家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#島津義久'
+- '#豊臣秀吉'
+- '#九州攻め'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、画像生成AI（Google Gemini・FLUX ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。名所絵は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/shimazuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shimazuif_story_s2
+header:
+  tag: 島津義久（薩摩の大名）
+  title: 降った義久を、《秀吉》は何と書いた？
+now:
+- {at: 薩摩の島津義久は, text: 天正15年　薩摩, point: 0}
+- {at: 4月17日, text: 天正15年4月17日　日向 根白坂, point: 0}
+- {at: 5日後, text: 天正15年4月22日　日向, point: 0}
+- {at: 5月7日, text: 天正15年5月7日, point: 1}
+- {at: 5月8日, text: 天正15年5月8日　川内 泰平寺, point: 1}
+- {at: 5月15日, text: 天正15年5月15日　薩摩, point: 1}
+- {at: もしも義久が, text: 天正15年5月　もしも, point: 1}
+timeline:
+- {label: 4月}
+- {label: 5月}
+shots:
+  Y01:
+    kind: ai
+    file: shimazuif/main/Y01.jpg
+    focus: [0.62, 0.4]
+    move: in
+    must: 義久（想像図。剃った頭に墨染めの衣）
+  R01:
+    kind: ai
+    file: shimazuif/main/R01.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 秀吉（想像図。陣幕の前の床几）
+  Y03:
+    kind: ai
+    file: shimazuif/main/Y03.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 夜の山の砦と篝火（根白坂の夜討ちの想像）
+  R04:
+    kind: ai
+    file: shimazuif/main/R04.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 霧の山の陣幕と無地の旗（秀長の陣）
+  BONO:
+    kind: real
+    image: paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+    focus: [0.5, 0.5]
+    move: down
+    credit: 歌川広重《六十余州名所図会 薩摩 坊ノ浦 双剣石》1856年
+    must: 薩摩の海（義弘の行。季節の物なし）
+    text_box: true
+  Y02:
+    kind: ai
+    file: shimazuif/main/Y02.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 初夏の川べりの寺（泰平寺の想像）
+  R02:
+    kind: ai
+    file: shimazuif/main/R02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 行灯の書状と朱の印（朱印状）
+  R02r:
+    kind: ai
+    file: shimazuif/main/R02.jpg
+    focus: [0.35, 0.5]
+    move: right
+    must: 朱印状の寄り（「首をはねるところ」の行。主語は義久なので秀吉の絵は出さない）
+  R10:
+    kind: ai
+    file: shimazuif/main/R10.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 海を渡る船団（高麗国へ人数を遣わす）
+  Y01r:
+    kind: ai
+    file: shimazuif/main/Y01.jpg
+    focus: [0.58, 0.45]
+    move: right
+    must: 義久（想像図）
+  R12:
+    kind: ai
+    file: shimazuif/main/R12.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: もしもの場面（夕暮れの城と大軍の旗）
+lines:
+  # fact: shimazuif-01, shimazuif-73
+- 語り: "薩摩の島津義久は、頭を剃って、秀吉の前に出た。｜秀吉は、首をはねるところだった、と書いている。"
+  shots: [Y01, R01]
+  tone: 強調
+  pause: 0.15
+  # fact: shimazuif-52, shimazuif-100
+- 語り: "天正15年、1587年の4月17日。日向の根白坂で、島津軍の夜討ちが、破れる。"
+  shot: Y03
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-53
+- 語り: "5日後、島津家の筆頭の老中、伊集院忠棟が、秀長の陣に入り、義久の赦しを願い出る。"
+  shot: R04
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-82
+- 語り: "5月7日。弟の義弘は、義久が秀吉に降るのを、止めさせようとした。"
+  shot: BONO
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-17, shimazuif-01
+- 語り: "次の日、5月8日。義久は、頭を剃り、川内の泰平寺で、秀吉に会った。"
+  shot: Y02
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-73
+- 語り: "5月15日。秀吉は、家臣への朱印状に、こう書く。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-73, shimazuif-93
+- 語り: "島津の首をはねるところで、義久が髪を剃り、命を捨てて、走り入った。"
+  shot: R02r
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-74
+- 語り: "同じ朱印状には、もう、高麗国へ人数を遣わす、とある。高麗国は、朝鮮のことだ。"
+  shot: R10
+  tone: 強調
+  pause: 0.12
+  # fact: shimazuif-74
+- 語り: "義久が降って、わずか1週間後の手紙だった。"
+  shot: Y01r
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも義久が、泰平寺へ行かなかったら、島津家は、どうなっていたのか。"
+  shot: R12
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,106 @@
+# 物語完結型ショート 江戸の伊賀者 s2（2026-12-11）。本編 scripts/igamono-story.yaml（12/15 19:00 公開）の第4章（本当の隠密は、誰だったのか　紀州から来た御庭番）から。12/16 12:30 に予約。
+# 形式は ako_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の伊賀者_facts_20261210.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/igamono/main/）の切り出しだけ。吉宗・御庭番の顔は描いていない（後ろ姿・遠景）。R06 は右下に落書きのような署名があるので左に寄せて切る。
+# 切り口：imidas「鉄砲の弾薬詰めを行う10石の薬込役や5石の馬の口取りなどの下級武士」「当初17家あり、江戸時代後期には21家に増えた」（igamono-44）／
+#   「幕府の身分の上では御広敷伊賀者とされるが、実質的には伊賀組とは別の組織」「御側御用取次の命で内密御用」「老中以下幕府役人の素行調査、諸藩の動静や江戸市中の探索」「まさに幕府隠密としての活動」（igamono-45）／
+#   GetNavi「将軍直属の情報収集役人として密命を帯びて行動」（igamono-45）／深井雅海『江戸城御庭番：徳川将軍の耳と目』（コロンの後ろ＝副題。igamono-45）。
+# 理解テスト：①御庭番（江戸幕府の隠密）の話 ②8代将軍吉宗のとき、紀州から連れてきた薬込役・馬の口取りが始まり（はじめ17家、のち21家）
+#   ③身分の上では御広敷伊賀者だが、伊賀組とは別の組織で、御側御用取次の命で役人の行いや諸藩・江戸の町を探った ④将軍の耳と目と呼ばれる隠密になった
+# 最後の問い（伊賀組の伊賀者は江戸城で何を守っていたのか）の答え（大奥の出入り口・空き屋敷・工事の現場・山里門）は本編の第2・3章にあり、このショートでは言わない。
+title: 御庭番｜将軍の耳と目
+yt_title: 江戸の本当の隠密は、伊賀者ではなかった　徳川吉宗が紀州から連れてきた御庭番、10石の薬込役と5石の馬の口取り
+description: '江戸幕府で、将軍の密命を受けて探った隠密は、伊賀組の伊賀者ではなく、御庭番でした。
+
+
+  始まりは、8代将軍の徳川吉宗が、紀州から連れてきた、10石の薬込役や、5石の馬の口取りといった身分の低い武士たち。はじめは17家、江戸時代の後半には21家になりました。幕府の身分の上では御広敷伊賀者とされましたが、実際は伊賀組とは別の組織で、御側御用取次の命令を受けて、役人の行いや諸藩、江戸の町を探りました。
+
+
+  本編では、江戸の伊賀者と甲賀者の毎日を、屋敷の帳面や研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#忍者'
+- '#御庭番'
+- '#徳川吉宗'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/igamono
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: igamono_story_s2
+header:
+  tag: 御庭番（江戸幕府の隠密）
+  title: 本当の隠密は、《伊賀者》ではなかった
+now:
+- {at: 将軍の密命で, text: 江戸城, point: 0}
+- {at: 8代将軍, text: 吉宗のころ, point: 0}
+- {at: 江戸時代の後半, text: 江戸時代の後半, point: 1}
+timeline:
+- {label: 吉宗のころ}
+- {label: 江戸時代の後半}
+shots:
+  G15: {kind: ai, file: igamono/main/G15.jpg, focus: [0.28, 0.5], move: in, must: 書院で向き合う武士たちの後ろ姿}
+  G01: {kind: ai, file: igamono/main/G01.jpg, focus: [0.76, 0.5], move: right, must: 城の門の脇で番をする武士2人の後ろ姿}
+  G11: {kind: ai, file: igamono/main/G11.jpg, focus: [0.8, 0.5], move: in, must: 行列の馬と馬上の武士・傘}
+  G04: {kind: ai, file: igamono/main/G04.jpg, focus: [0.71, 0.5], move: in, must: 火縄銃を立てて並ぶ陣笠の足軽の後ろ姿}
+  G11h: {kind: ai, file: igamono/main/G11.jpg, focus: [0.76, 0.5], move: left, must: 行列の馬と駕籠（別の寄り）}
+  G08: {kind: ai, file: igamono/main/G08.jpg, focus: [0.59, 0.5], move: right, must: 夕方の坂道を帰る武士の後ろ姿}
+  G10: {kind: ai, file: igamono/main/G10.jpg, focus: [0.3, 0.5], move: in, must: 文机と床に積まれた和綴じの帳面（人物なし）}
+  G02: {kind: ai, file: igamono/main/G02.jpg, focus: [0.37, 0.5], move: left, must: 番所で見張る武士2人の後ろ姿}
+  G15r: {kind: ai, file: igamono/main/G15.jpg, focus: [0.78, 0.5], move: left, must: 書院の年配の武士たちと帳面}
+  R14: {kind: ai, file: igamono/main/R14.jpg, focus: [0.47, 0.5], move: in, must: 灯のもとの文机と開いた巻物（白紙・人物なし）}
+  G02g: {kind: ai, file: igamono/main/G02.jpg, focus: [0.76, 0.5], move: in, must: 番所の外の御門（人なし）}
+lines:
+  # fact: igamono-45
+- 語り: "将軍の密命で探った、本当の隠密は、｜伊賀組の伊賀者では、なかった。"
+  shots: [G15, G01]
+  tone: 強調
+  pause: 0.15
+  # fact: igamono-44
+- 語り: "8代将軍、徳川吉宗。紀州藩の藩主から、将軍になった吉宗は、紀州から、身分の低い武士たちを、連れてきた。"
+  shot: G11
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-44
+- 語り: "鉄砲の弾薬を詰める、10石の薬込役。｜5石の、馬の口取り。これが、御庭番の始まりだ。"
+  shots: [G04, G11h]
+  tone: 強調
+  pause: 0.12
+  # fact: igamono-44
+- 語り: "御庭番は、はじめ17家。江戸時代の後半には、21家に増えた。"
+  shot: G08
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-45
+- 語り: "御庭番は、幕府の身分の上では、御広敷伊賀者とされた。｜けれども、実際は、伊賀組とは別の組織だった。"
+  shots: [G10, G02]
+  tone: 疑問
+  pause: 0.12
+  # fact: igamono-45
+- 語り: "御庭番は、御側御用取次の命令を受けて、老中から下の役人の行いを調べ、諸藩や、江戸の町を探った。"
+  shot: G15r
+  tone: 重い
+  pause: 0.12
+  # fact: igamono-45
+- 語り: "歴史学者の深井雅海さんの、御庭番の本の副題は、徳川将軍の耳と目、だ。"
+  shot: R14
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-45, igamono-17
+- 語り: "名前は、同じ伊賀者。でも、将軍の密命で探る役は、紀州から来た、御庭番だった。"
+  shot: G15
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、伊賀組の伊賀者は、江戸城で、毎日、何を守っていたのか。"
+  shot: G02g
+  tone: 疑問
+  pause: 0.15

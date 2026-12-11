@@ -1,0 +1,233 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：山田浅右衛門（scripts/asaemon-story.yaml）。chiso/storymain.py が読む。
+# 12-11 後半担当が作成（12/16 19:00 公開予定）。igamono_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：残酷な絵は使わない（処刑・首・血・死体を見せない）。刀・刀剣書・町並み・奉行所・薬・帳面で語る。
+#   G01〜G17 は Gemini（Chrome の web 版）。頼む文：江戸時代中〜後期（明治の絵は明治初め）・時代考証・油彩風の絵画調・写真や実写風にしない・
+#   現代の俳優の顔にしない・にらまない・電柱電線ガラス洋風の物（明治の絵を除く）・文字・家紋なし。
+#   R は過去の回の AI 絵の流用（置き場 out/story/asaemon/main/ に写した。元は scene の括弧）。
+#   111 行（麹町平河町）は鍬形蕙斎「江戸名所之絵」（1803、パブリックドメイン）を額で。
+script: scripts/asaemon-story.yaml
+out: asaemon_story_main
+art_dir: out/story/asaemon/main
+main_art_dir: out/story/asaemon/main
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 幕府の役人ではなく、浪人, now: null, dates: {}}
+  1: {label: 第1章 浪人が、なぜ将軍の刀を試せたのか, now: null, dates: {14: 1843年, 16: null, 20: 1665年, 21: null, 25: 1720年, 26: null}}
+  2: {label: 第2章 首を斬るのは、誰の役目だったのか, now: null, dates: {}}
+  3: {label: 第3章 将軍の御用の褒美は、いくらだったのか, now: null, dates: {50: 1843年, 54: 1844年, 56: null}}
+  4: {label: 第4章 お金は、どこから来たのか, now: null, dates: {}}
+  5: {label: 第5章 懐に入る、刀の格付け, now: null, dates: {75: 1797年, 78: null, 83: 1805年, 84: 1830年, 87: null}}
+  6: {label: 第6章 浅右衛門の薬とは、何だったのか, now: null, dates: {94: 1863年, 95: null}}
+  7: {label: 第7章 浅右衛門の名は、どう継がれたのか, now: null, dates: {104: 1837年, 105: null, 106: 1825年, 107: 1737年, 109: null}}
+  8: {label: 第8章 首斬りの家は、どう終わったのか, now: null, dates: {117: 1870年, 118: 1873年, 119: null, 121: 1877年, 122: 1875年, 123: null, 124: 1879年, 125: null, 127: 1882年, 128: null, 129: 1884年, 130: null}}
+  9: {label: まとめ 首斬りの家は、なぜ大金持ちだったのか, now: null, dates: {}}
+no_tag_from: 139
+
+references:
+  - "江戸町奉行所『明和撰要集』・江戸町奉行所『天明撰要類集』・町奉行 鳥居甲斐守『天保撰要類集』（1843）・町奉行所『享保撰要類集』（1737）・南町奉行所『南撰要類集』（1825）・町奉行所『市中取締類集』（1844）・町奉行所『旧記拾葉集』・北町奉行所 年番方『牢屋 6巻』・町奉行所『諸事留帳』（1837）・町奉行所『御様一件』・町奉行所『炎上一件』（1844）・『臨時入用御褒美御手留』"
+  - "加藤英明『改訂新版 世界大百科事典』（2014）・平凡社『世界大百科事典（旧版）』・講談社『デジタル版 日本人名大辞典+Plus』（2015）・稲垣史生『日本大百科全書（ニッポニカ）』・小学館『精選版 日本国語大辞典』・旺文社『旺文社日本史事典 三訂版』・ブリタニカ国際大百科事典『試斬』・デジタル大辞泉『旧刑法』（2024）・太田亮『姓氏家系大辞典』"
+  - "山本博文『時代劇用語指南』（2010）・氏家幹人『増補 大江戸死体考 人斬り浅右衛門の時代』（2016）・篠田鉱造『明治百話』（1996）・森まゆみ『明治百話』解説（1998）・緒方裕理『山田浅右衛門、死刑執行人の仕事とは。』（2020）・永田憲史（関西大学法学論集、2021）・藤井慎二『戦前に開催された「犯罪防止展覧会」の驚きの光景』（2026）・黒澤雄太『山田家代々の人々』（2026）・柏艪舎『老楼快悔』（2019）"
+  - "三田村鳶魚『江戸ばなし 其2』（1943）・三田村鳶魚『捕物の話』（1934）・田中祐吉『変態風俗の研究』（1927）・内閣記録局『法規分類大全』（1891）・山口豊山『夢跡集』（1900）・経済雑誌社『日本社会事彙』（1902）・佐久間長敬『刑罪詳説』・神宮司庁『古事類苑 法律部』（1914）・国書刊行会『史籍雑纂 第三』（1911）・成瀬関次『臨戦刀術』（1944）・東京市『東京市史稿 皇城篇 第3』（1912）・山田椿庭『椿庭随筆』（1863）・杉原夷山『吉田松陰 偉人言行録』（1910）"
+  - "剣話会『剣話録』（1912）・桑原羊次郎『装剣金工談』（1930）・中央刀剣会本部『九段刀剣談叢』（1926）・藤代義雄『日本刀工辞典 新刀篇』（1937）・釈瓢斎『声前句後』（1936）・山田家『刀劔押形』・国立国会図書館『重鐫懐寶劍尺』（1805）・国立国会図書館『古今鍛冶備考』（1830）・雄山閣出版『古今鍛冶備考 犬養木堂注記本』（1975）・国立国会図書館『Web NDL Authorities』"
+  - "司法省明法寮『憲法類編』（1873）・維新史料編纂事務局『維新史料綱要』（1940）・国立公文書館『太政類典』（1870）・『官令沿革表』（1879）・『公布類聚』（1875）・内務省地理局『公布索引』（1877）・東京警視本署『東京警視本署達全書』（1886）・警視庁『警視類聚規則』（1879）・田中信顕『本朝民鑑』（1880）・『刑法（明治13年太政官布告第36号）』（1880）・『警察博覧会誌』（1935）"
+  - "東京国立博物館『e国宝』・文化遺産オンライン『刀 銘 長曽弥虎徹入道興里』・東京富士美術館『刀 銘 藤原清人作』・名古屋刀剣博物館『截断銘とは』・名古屋刀剣博物館『業物と書籍「懐宝剣尺」「古今鍛冶備考」』・刀剣ワールド『日本刀の試し斬り』・日本銀行金融研究所 貨幣博物館『江戸時代の1両は今のいくら？』・国立国会図書館『近世以前の物価・貨幣価値を調べる』（2023）・祥雲寺『墓所』・勝興寺『公式サイト』・コトバンク『山田吉利』・国立公文書館デジタルアーカイブ『斬罪ノ遺躰ヨリ人胆等ヲ取リ密売買并刀剣利鈍ヲ様シ禁止ノ儀申立』（1870）"
+
+credits:
+  paintings/kira_edo_birdseye_keisai_1803.jpg: 鍬形蕙斎「江戸名所之絵」（1803）
+ai:
+  G01: {scene: 江戸の町の通りを歩く浪人の武士の後ろ姿（月代・地味な羽織袴・大小）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 町奉行所の黒い長屋門と、門の前の同心の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 座敷で白鞘の刀を両手で捧げ持つ武士の手もと（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 三方に載せた小判の包みと、差し出す手（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 三方に載せた銀の包み3つ（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 杉並木の街道を進む大名行列の遠景（日光への行列の想像）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 江戸の町なかの板塀と木戸門の屋敷、出入りする門弟の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 城の書院の刀掛けに並ぶ拵えの刀（人物なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 行灯のもとで刀身を光にかざして見る年配の武士の横顔（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 座敷で刀袋の刀を差し出す武士と受け取る武士（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 白木の台に置いた刀の茎の金象嵌の刻み（字は読めない）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G12: {scene: 文机に広げた小さな蛇腹の折本と筆（字は読めない）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G13: {scene: 文机の和綴じの本7冊と、墨で写した刀の茎の形の紙（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G14: {scene: 薬研・薬の包み・小さな壺の並ぶ薬の棚（人物なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G15: {scene: 寺の墓所の苔むした石の供養塔と線香の煙（字なし・人物なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G16: {scene: 明治初めの東京の官庁の門と、洋装の巡査の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G17: {scene: 明治初めの役所の机の法令の冊子と石油ランプ（字は読めない）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G18: {scene: 屋敷の板敷きの稽古場で木刀の素振りをする門弟たち（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G19: {scene: 明治末の座敷で、老人の昔話を帳面に書き取る男の後ろ姿（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G20: {scene: 行灯のもとの文机の帳面と算盤（人物なし・字なし）（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G21: {scene: 江戸の町家の病床（顔は見せない）と枕元の薬の包みと湯呑（Gemini）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 夜、行灯のもとの文机に積まれた和綴じの帳面と巻紙（人物なし・字なし。igamono G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 書院で巻紙と帳面を前に話し合う年配の武士たち（igamono G15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 江戸城の大手門と石垣、出迎える裃の武士の列（igamono G11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 米俵の蔵（人物なし。igamono R10＝sankin P08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 堀と練塀に囲まれた牢屋敷の表門（朝。rouyashiki B01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 格子の外の通路を、鍵と提灯を持って歩く同心の後ろ姿（rouyashiki B03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 江戸の町家の普請場で木材を削る大工たちの後ろ姿（nagaya_if B03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 木の盆の上の銭の束と銀の小粒、小判1枚（nagaya_if B06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの江戸の町並みと川、天守なし、右は空の余白（igamono CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:G01 wide
+- 1 ai:G03 wide
+- 2 ai:G06 wide
+- 3 ai:G04 wide
+- 4 ai:G10 wide
+- 5 ai:G05 wide
+- 6 ai:G04 left
+- 7 ai:R09 wide
+- 8 ai:G07 wide
+- 9 ai:G08 wide
+- 10 ai:G07 right
+- 11 ai:R01 wide
+- 12 ai:G03 left
+- 13 ai:R03 left
+- 14 ai:G20 wide
+- 15 ai:G08 left
+- 16 ai:G01 right
+- 17 ai:G01 left
+- 18 ai:R03 wide
+- 19 ai:G20 left
+- 20 ai:G11 wide
+- 21 ai:R01 left
+- 22 ai:G13 left
+- 23 ai:G03 right
+- 24 ai:R04 wide
+- 25 ai:R07 wide
+- 26 ai:R03 left
+- 27 ai:G08 right
+- 28 ai:G18 wide
+- 29 ai:G18 left
+- 30 ai:G02 left
+- 31 ai:G02 wide
+- 32 ai:R01 right
+- 33 ai:G02 right
+- 34 ai:G17 wide
+- 35 ai:R08 wide
+- 36 ai:G15 left
+- 37 ai:G20 right
+- 38 ai:G02 wide
+- 39 ai:R08 left
+- 40 ai:G05 left
+- 41 ai:R08 right
+- 42 ai:G10 left
+- 43 ai:G05 right
+- 44 ai:R01 wide
+- 45 ai:G05 wide
+- 46 ai:G20 wide
+- 47 ai:G05 left
+- 48 ai:R09 wide
+- 49 ai:R09 left
+- 50 ai:R03 wide
+- 51 ai:G06 wide
+- 52 ai:R01 left
+- 53 ai:G04 wide
+- 54 ai:R04 wide
+- 55 ai:G20 left
+- 56 ai:G04 left
+- 57 ai:R06 wide
+- 58 ai:R10 wide
+- 59 ai:G07 wide
+- 60 ai:G04 right
+- 61 ai:G10 wide
+- 62 ai:G10 left
+- 63 ai:G13 wide
+- 64 ai:R01 left
+- 65 ai:G10 right
+- 66 ai:G11 wide
+- 67 ai:G11 left
+- 68 ai:G09 wide
+- 69 ai:G03 right
+- 70 ai:G08 left
+- 71 ai:G09 left
+- 72 ai:G09 right
+- 73 ai:G14 wide
+- 74 ai:G12 wide
+- 75 ai:G12 wide
+- 76 ai:G12 left
+- 78 ai:G09 wide
+- 79 ai:G11 right
+- 80 ai:G12 right
+- 81 ai:G12 wide
+- 82 ai:R03 right
+- 83 ai:G20 right
+- 84 ai:G13 wide
+- 85 ai:G12 right
+- 86 ai:G11 right
+- 87 ai:R01 wide
+- 88 ai:G20 wide
+- 89 ai:G13 wide
+- 90 ai:G09 wide
+- 91 ai:G12 right
+- 92 ai:R01 right
+- 93 ai:G14 wide
+- 94 ai:R01 wide
+- 95 ai:G14 wide
+- 96 ai:G21 wide
+- 97 ai:G14 left
+- 98 ai:G14 right
+- 99 ai:G21 left
+- 100 ai:G04 wide
+- 101 ai:G14 wide
+- 102 ai:G07 wide
+- 103 ai:G01 right
+- 104 ai:G20 wide
+- 105 ai:G01 left
+- 106 ai:G20 right
+- 107 ai:G07 left
+- 108 ai:G18 right
+- 109 ai:R01 wide
+- 110 ai:G07 right
+- 111 frame:paintings/kira_edo_birdseye_keisai_1803.jpg
+- 112 ai:G15 wide
+- 113 ai:G15 right
+- 114 ai:R07 wide
+- 115 ai:R07 right
+- 116 ai:G15 right
+- 117 ai:G17 wide
+- 118 ai:G17 wide
+- 119 ai:G16 wide
+- 120 ai:G17 right
+- 121 ai:G16 left
+- 122 ai:G20 wide
+- 123 ai:G16 right
+- 124 ai:G17 wide
+- 125 ai:G19 wide
+- 126 ai:G19 left
+- 127 ai:G17 left
+- 128 ai:G16 wide
+- 129 ai:R01 wide
+- 130 ai:G15 left
+- 131 ai:G11 wide
+- 132 ai:G01 wide
+- 133 ai:G04 wide
+- 134 ai:G01 left
+- 135 ai:G05 wide
+- 136 ai:G10 wide
+- 137 ai:G14 wide
+- 138 ai:G17 wide
+- 139 ai:G15 wide
+- 140 ai:G15 right
+- end ai:CEND wide
+focus: {}
+fx:
+  R01: {lamp: {region: [0.0, 0.0, 1.0, 1.0]}}
+figures:
+- {from: 76, to: 76, spec: {type: bars, title: 懐宝剣尺の刀工の数（ほかに混合65工・全228工）, bars: [[最上大業物, 12], [大業物, 21], [良業物, 50], [業物, 80]], labels: [12工, 21工, 50工, 80工], upto: 1}}
+- {from: 77, to: 77, spec: {type: bars, title: 懐宝剣尺の刀工の数（ほかに混合65工・全228工）, bars: [[最上大業物, 12], [大業物, 21], [良業物, 50], [業物, 80]], labels: [12工, 21工, 50工, 80工]}}
+parts:
+- {type: quote, from: 11, to: 11, label: 史料, text: 一　浪人山田浅右衛門／御様御用相勤候, source: 『明和撰要集』（江戸町奉行所の記録）}
+- {type: quote, from: 45, to: 45, label: 史料, text: 町奉行え銀三枚 山田朝右衛門／右御様御用相勤候付為御褒美被下候, source: 『南撰要類集』（江戸町奉行所の記録）}
+- {type: quote, from: 52, to: 52, label: 史料, text: 為冥加金三百両上納之儀／願之通申付候, source: 『天保撰要類集』（天保14年＝1843）}
+- {type: quote, from: 118, to: 118, label: 要点, text: 刑のあとの体で刀剣を試すこと／人胆などの密売を禁じる, source: 『憲法類編』第十八（明治6年＝1873）}
+- {type: versus3, from: 22, to: 22, items: [[天保14年の書付, 山野家の代役（手代り）], [ニッポニカ, 山野家に入門]], every: 3}
+- {type: versus3, from: 89, to: 89, items: [[国立国会図書館の書誌, 著者は山田吉睦], [1975年の複製本, 伝 柘植平助]], every: 3}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 11, note: 明和撰要集の札}
+- {line: 22, note: 始まりの食い違い}
+- {line: 53, note: お金の棒グラフ}
+- {line: 76, note: 懐宝剣尺の刀工の数}
+- {line: 89, note: 著者の食い違い}
+- {line: 111, note: 麹町の額}
+- {end: true, note: 終了画面}
