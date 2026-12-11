@@ -249,8 +249,10 @@ def test_main_terms_take_proper_nouns_from_two_uses(tmp_path):
     """仙台の旧名「千代」（せんだい）をチヨと読んだ。3回しか出ず、5回以上の主要語に入らなかった（12-07）。"""
     terms = reading.main_terms(_story(tmp_path, ("政宗は千代に入りました。", "千代は川のそばです。", "手紙を書き、手紙を送りました。")))
     assert terms["千代"] == 2                                        # 固有名詞は2回から
-    assert "手紙" not in terms and "政宗" not in terms               # ふつうの名詞の2回・固有名詞の1回は入らない
+    assert "手紙" not in terms                                       # ふつうの名詞の2回は入らない
+    assert terms["政宗"] == 1                                        # 人名は1回から（12-11 深井雅海＝まさうみ をマサミ）
     assert reading._noun_runs("千代の町と手紙", proper=True) == ["千代"]
+    assert reading._noun_runs("歴史学者の深井雅海さんは、江戸城の本に", person=True) == ["深井雅海"]
 
 
 # --- 3. 参考文献の照合 -------------------------------------------------------------------
