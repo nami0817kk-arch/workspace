@@ -1,0 +1,117 @@
+# 物語完結型ショート 江戸の伊賀者 s1（2026-12-11）。本編 scripts/igamono-story.yaml（江戸幕府の伊賀者・甲賀者の毎日。12/15 19:00 公開）の第3章（大奥の門番、30俵2人扶持）から。12/16 9:30 に予約。
+# 形式は ako_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の伊賀者_facts_20261210.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/igamono/main/）の切り出しだけ。番の武士は後ろ姿で顔なし。黒装束の絵（G06）は使わない。
+# 切り口：御広敷の御錠口から入れる男は9歳以下の子ども・許しのある医師・普請の大工など、女性は届け出て出入りでき、その出入りを見張るのが伊賀者番所（igamono-27 村井益男・世界大百科）。
+#   昼夜詰切りの交代（igamono-28）・女中の外出の付き添い（igamono-29）・添番100俵（およそ40石）と伊賀者30俵2人扶持（およそ15石）（igamono-19）・御目見以下の御家人（igamono-18）。
+# 計算（自分でやり直した）：15石→米1石をおよそ1両の目安（igamono-72）で15両＝銀900匁（1両＝60匁、igamono-71）→大工の日当5匁4分を今の1万円（igamono-71）として 900÷5.4＝166.7日分→「年に170万円ほど」。本編と同じ。
+#   40÷15＝2.67（本編は「2倍半あまり」。このショートでは倍率を言わず、40石と15石を並べるだけ）。
+# 理解テスト：①江戸幕府の伊賀者（御広敷の伊賀者）の話 ②江戸城の大奥の御広敷で、出入りする女性を見張った
+#   ③交代で昼も夜も詰め、女中の外出に付き添った ④手当ては30俵2人扶持（およそ15石・年に170万円ほど）、将軍に会えない御家人だった
+# 最後の問い（将軍の密命で動いた本当の隠密は誰か）の答え（紀州から来た御庭番）は本編の第4章にあり、このショートでは言わない。
+title: 伊賀者｜大奥の門番だった忍び
+yt_title: 江戸幕府の伊賀者は、大奥の出入り口を見張る門番だった　手当ては30俵2人扶持、年に170万円ほど
+description: '江戸幕府に仕えた伊賀者の持ち場の1つは、江戸城の大奥でした。
+
+
+  大奥の御広敷の御門には、伊賀者の詰所がありました。男が大奥に入れるのは、9歳以下の子どもや、許しを得た医師、大工などに限られ、女の人は届け出て出入りしました。その出入りを見張るのが、伊賀者番所の役目です。手当ては30俵2人扶持、およそ15石。将軍に直接会うことのできない御家人でした。
+
+
+  本編では、江戸の伊賀者と甲賀者の毎日を、屋敷の帳面や研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#忍者'
+- '#伊賀者'
+- '#大奥'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/igamono
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: igamono_story_s1
+header:
+  tag: 伊賀者（江戸幕府の役職）
+  title: 忍びの勤めは、《大奥の門番》？
+now:
+- {at: 江戸幕府に仕えた, text: 江戸城　大奥の御広敷, point: 0}
+- {at: 手当ては, text: 伊賀者の手当て, point: 1}
+timeline:
+- {label: 大奥の門}
+- {label: 手当てと身分}
+shots:
+  G02: {kind: ai, file: igamono/main/G02.jpg, focus: [0.37, 0.5], move: in, must: 番所に座って見張る武士2人の後ろ姿}
+  G02g: {kind: ai, file: igamono/main/G02.jpg, focus: [0.76, 0.5], move: in, must: 番所の外の御門（人なし）}
+  R05: {kind: ai, file: igamono/main/R05.jpg, focus: [0.5, 0.5], move: right, must: 金地に松の襖絵の長い廊下（人なし）}
+  G01: {kind: ai, file: igamono/main/G01.jpg, focus: [0.76, 0.5], move: in, must: 城の門の脇で番をする武士2人の後ろ姿}
+  R05r: {kind: ai, file: igamono/main/R05.jpg, focus: [0.7, 0.5], move: left, must: 襖絵の廊下（別の寄り）}
+  R02b: {kind: ai, file: igamono/main/R02.jpg, focus: [0.25, 0.5], move: in, must: 廊下に座る女中たちの後ろ姿（手前）}
+  G02r: {kind: ai, file: igamono/main/G02.jpg, focus: [0.4, 0.5], move: left, must: 番所の武士（別の寄り）}
+  R02: {kind: ai, file: igamono/main/R02.jpg, focus: [0.54, 0.5], move: in, must: 廊下に並んで座る女中たちの後ろ姿}
+  R10: {kind: ai, file: igamono/main/R10.jpg, focus: [0.5, 0.5], move: in, must: 蔵に積まれた米俵（人物なし）}
+  R09: {kind: ai, file: igamono/main/R09.jpg, focus: [0.5, 0.5], move: in, must: 帳面と算盤と小判の机（人物なし）}
+  R05l: {kind: ai, file: igamono/main/R05.jpg, focus: [0.3, 0.5], move: right, must: 江戸城の御殿の襖絵の廊下（人なし）}
+  G15r: {kind: ai, file: igamono/main/G15.jpg, focus: [0.78, 0.5], move: in, must: 書院で帳面を前にした年配の武士たち}
+lines:
+  # fact: igamono-27, igamono-17
+- 語り: "江戸幕府に仕えた伊賀者は、｜大奥の出入り口を、見張っていた。"
+  shots: [G02, G02g]
+  tone: 強調
+  pause: 0.15
+  # fact: igamono-46, igamono-27
+- 語り: "江戸城の大奥には、男の役人が詰める、御広敷という場所があった。"
+  shot: R05
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-27
+- 語り: "御広敷の御門の長屋に、伊賀者の詰所があった。"
+  shot: G01
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-27
+- 語り: "大奥に入れる男は、9歳以下の子どもや、許しを得た医師、大工などに、限られていた。"
+  shot: R05r
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-27
+- 語り: "女の人は、届け出れば、出入りできた。｜その出入りを見張るのが、伊賀者番所の役目だった。"
+  shots: [R02b, G02r]
+  tone: 強調
+  pause: 0.12
+  # fact: igamono-28
+- 語り: "番は、交代で、昼も夜も、詰め切りで勤めた。"
+  shot: G02g
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-29
+- 語り: "大奥の女中が、外へ出るときには、伊賀者が付き添いもした。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-19
+- 語り: "伊賀者の手当ては、30俵2人扶持。およそ15石だった。同じ御広敷の添番は、100俵、およそ40石。"
+  shot: R10
+  tone: 重い
+  pause: 0.12
+  # fact: igamono-72, igamono-71
+- 語り: "米1石を、およそ1両とする目安で、15石は15両ほど。大工の日当を今の1万円とすると、年に170万円ほどだ。"
+  shot: R09
+  tone: しみじみ
+  pause: 0.12
+  # fact: igamono-18
+- 語り: "身分は、御目見以下。将軍に、直接会うことのできない、御家人だった。"
+  shot: R05l
+  tone: 重い
+  pause: 0.12
+- 語り: "では、将軍の密命で動いた、本当の隠密は、誰だったのか。"
+  shot: G15r
+  tone: 疑問
+  pause: 0.15

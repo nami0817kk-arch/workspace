@@ -83,6 +83,10 @@ def test_rules_hit():
     assert _rule("お市の方") == ["名前＋の方"]
     assert _rule("表のことは秀長") == ["表＋の/に/と"]
     assert _rule("表と内の二本柱") == ["表＋の/に/と"]
+    for text in ("秀吉に降った", "義久が降らなければ", "家久の降り方", "秀吉に降る前の年"):   # 12-11 島津if
+        assert _rule(text) == ["降る＝くだる（降伏）"], text
+    for text in ("雨が降った", "雪の降る夜", "雨も降らず"):
+        assert _rule(text) == [], text
 
 
 @needs_fugashi

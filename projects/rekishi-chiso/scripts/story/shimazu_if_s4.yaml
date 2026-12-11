@@ -1,0 +1,178 @@
+# 物語完結型ショート 島津if s4（2026-12-11）。本編 scripts/shimazu-if-story.yaml（もしも島津義久が秀吉に降伏しなかったら。12/15 12:00 公開）の第2章（高城と根白坂）から。12/16 16:30 に予約。
+# 形式は kenshin_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 島津義久if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/shimazuif/main/。点検表で全部 ok）。Y04＝緑の丘の上の山城と平地の白い陣幕（高城の想像。初夏）・R04＝霧の山の陣・Y03＝夜の山の砦と篝火（根白坂の夜討ちの想像）・
+#   R05＝海沿いの道を進む軍勢・Y06＝寺の広間で礼をする剃髪の男たち・R12＝もしもの夕暮れの大軍（もしもの行だけ）。秀長の肖像（春岳院、江戸時代）は本人を示すため（当時の姿としては出さない）。
+#   1578年の行は、耳川の戦い（天正6年）の高城の囲みが旧暦10〜11月（冬）なので、夏の緑の Y04 ではなく季節の出ない霧の陣（R04）にした（12-11 手伝いの点検）。
+# 切り口：1578年 4万の大友の軍に囲まれて落ちず（shimazuif-50）→ 9年後の天正15年4月6日 秀長の軍が高城を囲む（48）・十万あまり（48）→ 守る兵は300とも1,300余りとも（49）
+#   → 木城町の解説では2万の救援（51）→ 4月17日夜 根白坂の夜討ち、多くの被害を出して破れ、朝方に火を放ちながら退く（52・100）→ それでも高城は島津が降伏するまで落ちず（50）→ 5月8日 義久が降る（17）。
+# 計算：天正15年＝1587年。1578年 → 1587年＝9年（本編と同じ）。4月6日 → 5月8日＝32日。
+# 理解テスト：①日向の島津方の城・高城の話 ②1578年に大友の4万、1587年4月に秀長の十万あまりに囲まれた ③城は守り続けた（救援の島津軍は根白坂の夜討ちで破れても）
+#   ④2度とも落ちなかった。5月8日、義久が秀吉に降った
+# 最後の問い（もしも義久が降らず城が持ちこたえていたら）の答え（戦いが長引くこともありうるが、秀吉は力で押し切ろうとしたとも・推論）は本編の第6章にあり、このショートでは言わない。
+title: 高城｜2度囲まれて落ちなかった城
+yt_title: 日向の高城は4万の大友軍にも十万あまりの秀長軍にも落ちなかった　根白坂の夜討ちが破れても、島津の降伏まで守った城
+description: '日向の高城は、1578年、4万の大友の軍に囲まれて落ちませんでした。9年後の天正15年、1587年の4月6日。秀吉の弟・秀長の軍が高城を囲みます。その数は、のちに秀吉が家康に送った書状によれば、十万あまり。城を守る島津方の兵は、300とも1,300余りとも、書き手で違います。
+
+
+  4月17日の夜、高城を救おうとした島津軍は、根白坂の砦に夜討ちをかけ、多くの被害を出して破れました。それでも高城は、島津が降伏するまで落ちませんでした。5月8日、島津義久は頭を剃って秀吉に降ります。
+
+
+  本編では、もしも島津義久が秀吉に降伏しなかったら島津家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#高城'
+- '#根白坂の戦い'
+- '#島津義久'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像の一部は、画像生成AI（Google Gemini・FLUX ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。肖像は実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/shimazuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shimazuif_story_s4
+header:
+  tag: 高城（日向の島津方の城）
+  title: 2度囲まれた城、《高城》は？
+now:
+- {at: 日向の高城は, text: 1578年〜1587年　日向 高城, point: 0}
+- {at: 1578年, text: 1578年　日向 高城, point: 0}
+- {at: 9年後の, text: 天正15年4月　日向 高城, point: 1}
+- {at: 4月17日, text: 天正15年4月17日　根白坂, point: 1}
+- {at: それでも, text: 天正15年4月　日向 高城, point: 1}
+- {at: 5月8日, text: 天正15年5月8日　川内 泰平寺, point: 1}
+- {at: もしも義久が, text: 天正15年5月　もしも, point: 1}
+timeline:
+- {label: '1578'}
+- {label: '1587'}
+shots:
+  Y04:
+    kind: ai
+    file: shimazuif/main/Y04.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 緑の丘の上の山城（高城の想像）
+  R04:
+    kind: ai
+    file: shimazuif/main/R04.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 霧の山の陣幕と無地の旗（囲む軍）
+  HIDENAGA:
+    kind: real
+    image: paintings/hidenaga_portrait_shungakuin.jpg
+    focus: [0.5, 0.35]
+    move: down
+    credit: 豊臣秀長の肖像（奈良・春岳院蔵とされる、江戸時代）
+    must: 豊臣秀長の肖像
+  R04w:
+    kind: ai
+    file: shimazuif/main/R04.jpg
+    focus: [0.7, 0.5]
+    move: left
+    must: 霧の山に連なる陣（十万あまり）
+  Y04r:
+    kind: ai
+    file: shimazuif/main/Y04.jpg
+    focus: [0.65, 0.4]
+    move: right
+    must: 丘の上の山城（守る兵）
+  R05:
+    kind: ai
+    file: shimazuif/main/R05.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 道を進む軍勢（救援の島津軍）
+  Y03:
+    kind: ai
+    file: shimazuif/main/Y03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 夜の山の砦と篝火（根白坂の夜討ちの想像）
+  Y03r:
+    kind: ai
+    file: shimazuif/main/Y03.jpg
+    focus: [0.65, 0.5]
+    move: right
+    must: 夜の砦の篝火（退く島津軍）
+  Y04b:
+    kind: ai
+    file: shimazuif/main/Y04.jpg
+    focus: [0.5, 0.4]
+    move: out
+    must: 丘の上の山城（落ちなかった高城）
+  Y06:
+    kind: ai
+    file: shimazuif/main/Y06.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 寺の広間で礼をする剃髪の男たち（降伏の想像）
+  R12:
+    kind: ai
+    file: shimazuif/main/R12.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: もしもの場面（夕暮れの城と大軍の旗）
+lines:
+  # fact: shimazuif-50
+- 語り: "日向の高城は、9年をへだてて、2度、大軍に囲まれた。｜2度とも、城は落ちなかった。"
+  shots: [Y04, Y04r]
+  tone: 強調
+  pause: 0.15
+  # fact: shimazuif-50
+- 語り: "1578年。高城は、4万の大友の軍に囲まれて、落ちなかった。"
+  shot: R04
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-48
+- 語り: "9年後の天正15年、1587年の4月6日。秀吉の弟、秀長の軍が、高城を囲む。"
+  shot: HIDENAGA
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-48
+- 語り: "その数は、のちに秀吉が家康に送った書状によれば、十万あまり。"
+  shot: R04w
+  tone: 強調
+  pause: 0.12
+  # fact: shimazuif-49
+- 語り: "城を守る島津方の兵は、300とも、1,300余りとも、書き手で違う。"
+  shot: Y04r
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-51
+- 語り: "木城町の解説では、島津は、2万の軍勢で、高城を救いに向かった。"
+  shot: R05
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-52, shimazuif-100
+- 語り: "4月17日の夜。島津軍は、根白坂の砦に夜討ちをかけ、多くの被害を出して、破れる。"
+  shot: Y03
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-52
+- 語り: "朝方、島津軍は、あたりに火を放ちながら、退いた。"
+  shot: Y03r
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-50
+- 語り: "それでも、高城は、島津が降伏するまで、落ちなかった。"
+  shot: Y04b
+  tone: 強調
+  pause: 0.12
+  # fact: shimazuif-17
+- 語り: "5月8日、義久は、頭を剃って、秀吉に降った。"
+  shot: Y06
+  tone: しみじみ
+  pause: 0.12
+- 語り: "もしも義久が降らず、島津の城が1つずつ持ちこたえていたら、戦いは、どうなっていたのか。"
+  shot: R12
+  tone: 疑問
+  pause: 0.15

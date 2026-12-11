@@ -1,0 +1,166 @@
+# 物語完結型ショート 島津if s1（2026-12-11）。本編 scripts/shimazu-if-story.yaml（もしも島津義久が秀吉に降伏しなかったら。12/15 12:00 公開）の第5章・第7章（歳久）から。12/16 9:00 に予約。
+# 形式は kenshin_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 島津義久if_facts_20261210.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/shimazuif/main/。点検表 approvals/shimazu-if-story.images.yaml で全部 ok）。Y04＝緑の丘の山城（本編で宮之城の行にも）・Y06＝寺の広間で礼をする剃髪の男たち（降伏の想像）・
+#   R05＝海沿いの道を進む軍勢・R03＝和本・R10＝海を渡る船団・R04＝霧の山の陣（追手）・R18＝川沿いの町（肥後）・R15＝木立の小さな社（歳久の最期の地は今の平松神社）・R12＝もしもの夕暮れの大軍（もしもの行だけ）。
+#   12-11 手伝いの点検：義久の想像図（Y01）を歳久の最期の行に出すと本人に見えるので外した。
+# 切り口：天正15年5月8日 義久が泰平寺で降る（shimazuif-17・01）→ 宮之城の歳久は病と称して会いに来ない（63）→ 帰り道に歳久の家臣が秀吉の軍を襲ったといわれる（64）
+#   → 空の駕籠に矢6本の話と『西藩野史』の著者の断り（90）→ 天正20年 梅北一揆（30）・歳久の家臣が多く加わる（29・106）→ 7月18日 義久の追手に追いつめられて自害（66）。
+# 計算：天正15年＝1587年、天正20年＝1592年。1587年5月 → 1592年7月＝5年あまり（「5年後」。本編と同じ）。
+# 理解テスト：①島津義久の弟・歳久の話 ②天正15年5月、兄の義久が泰平寺で秀吉に降った。天正20年、梅北一揆 ③歳久は病と言って秀吉に会わなかった（家臣は秀吉の軍を襲ったといわれる）
+#   ④一揆に家臣が多く加わり、兄の追手に追いつめられて自ら命を絶った
+# 最後の問い（もしも島津家そのものが降伏しなかったら）の答え（北条家と同じく当主が腹を切らされ領地を失ったおそれ・推論）は本編の第7章にあり、このショートでは言わない。
+title: 島津歳久｜秀吉に会わなかった弟
+yt_title: 島津歳久は、兄の義久が降伏しても秀吉に会わなかった　5年後、兄の追手に追いつめられて自ら命を絶つ
+description: '天正15年、1587年の5月8日。島津義久は頭を剃り、泰平寺で豊臣秀吉に降りました。ところが、宮之城にいた弟の歳久は、病だと言って、最後まで秀吉に会いに来ませんでした。秀吉の帰り道、歳久の家臣が秀吉の軍を襲ったといわれます。空の駕籠に矢が6本立っていたという話は『西藩野史』に載りますが、著者自身が、この書を必ずしも信じるなと断っています。
+
+
+  5年後の天正20年、島津の家臣・梅北国兼が一揆を起こし、歳久の家臣が多く加わっていました。7月18日、歳久は兄・義久の追手に追いつめられ、自ら命を絶ちました。
+
+
+  本編では、もしも島津義久が秀吉に降伏しなかったら島津家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#島津歳久'
+- '#島津義久'
+- '#九州攻め'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini・FLUX ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/shimazuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shimazuif_story_s1
+header:
+  tag: 島津歳久（義久の弟）
+  title: 会わなかった弟、《歳久》の最期は？
+now:
+- {at: 島津義久の弟, text: 天正15年〜20年　薩摩, point: 0}
+- {at: 天正15年, text: 天正15年5月　川内 泰平寺, point: 0}
+- {at: 宮之城にいた, text: 天正15年5月　宮之城, point: 0}
+- {at: 秀吉の帰り道, text: 天正15年5月　薩摩, point: 0}
+- {at: 天正20年, text: 天正20年6月　肥後, point: 1}
+- {at: 7月18日, text: 天正20年7月　鹿児島, point: 1}
+- {at: もしも島津家, text: 天正15年5月　もしも, point: 0}
+timeline:
+- {label: '1587'}
+- {label: '1592'}
+shots:
+  Y04:
+    kind: ai
+    file: shimazuif/main/Y04.jpg
+    focus: [0.5, 0.45]
+    move: in
+    must: 緑の丘の上の山城（宮之城の想像）
+  Y06:
+    kind: ai
+    file: shimazuif/main/Y06.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 寺の広間で礼をする剃髪の男たち（降伏の想像）
+  Y04r:
+    kind: ai
+    file: shimazuif/main/Y04.jpg
+    focus: [0.3, 0.45]
+    move: right
+    must: 丘の上の山城（宮之城の想像）
+  R05:
+    kind: ai
+    file: shimazuif/main/R05.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 海沿いの道を進む軍勢（秀吉の帰り道）
+  R03:
+    kind: ai
+    file: shimazuif/main/R03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本（『西藩野史』の話）
+  R10:
+    kind: ai
+    file: shimazuif/main/R10.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 海を渡る船団（朝鮮へ渡る途中）
+  R04:
+    kind: ai
+    file: shimazuif/main/R04.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 霧の山の陣幕と無地の旗（一揆）
+  R18:
+    kind: ai
+    file: shimazuif/main/R18.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 川沿いの町（肥後。梅北一揆）
+  R15:
+    kind: ai
+    file: shimazuif/main/R15.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 木立の中の小さな社（歳久の最期の地。今は平松神社。名は言わない）
+  R12:
+    kind: ai
+    file: shimazuif/main/R12.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: もしもの場面（夕暮れの城と大軍の旗）
+lines:
+  # fact: shimazuif-28, shimazuif-63, shimazuif-66
+- 語り: "島津義久の弟、歳久は、秀吉に最後まで会わなかった。｜5年後、兄の追手に追いつめられ、自ら命を絶つ。"
+  shots: [Y04, R04]
+  tone: 強調
+  pause: 0.15
+  # fact: shimazuif-17, shimazuif-01
+- 語り: "天正15年、1587年の5月8日。兄の島津義久は、頭を剃り、泰平寺で、秀吉に降った。"
+  shot: Y06
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-63
+- 語り: "ところが、宮之城にいた弟の歳久は、病だと言って、秀吉に会いに来なかった。"
+  shot: Y04r
+  tone: 強調
+  pause: 0.12
+  # fact: shimazuif-64
+- 語り: "秀吉の帰り道、歳久の家臣が、秀吉の軍を襲った、といわれる。"
+  shot: R05
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-90
+- 語り: "空の駕籠に、矢が6本立っていた、という話も伝わる。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-90
+- 語り: "ただ、その話を載せた西藩野史の著者は、この書を必ずしも信じるな、と断っている。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-30
+- 語り: "5年後の天正20年、1592年。島津の家臣、梅北国兼が、朝鮮へ渡る途中で、一揆を起こす。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: shimazuif-29, shimazuif-106
+- 語り: "一揆には、歳久の家臣が、多く加わっていた。"
+  shot: R18
+  tone: 重い
+  pause: 0.12
+  # fact: shimazuif-66, shimazuif-29
+- 語り: "7月18日。歳久は、兄の義久の追手に追いつめられ、自ら命を絶った。"
+  shot: R15
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも島津家そのものが、秀吉に降伏しなかったら、どうなっていたのか。"
+  shot: R12
+  tone: 疑問
+  pause: 0.15

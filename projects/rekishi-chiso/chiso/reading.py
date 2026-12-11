@@ -104,11 +104,12 @@ _KANJI = "[一-鿿々]"
 
 
 PROPER_MIN = 2                                            # 固有名詞（人名・地名・組織）はこの回数から（仙台の旧名「千代」＝せんだい をチヨ。3回しか出なかった）
+# 人名は1回でも主要語（12-11。研究者「深井雅海」＝まさうみ を、出どころの無い readings.yaml の登録のままマサミと読んで予約した。1回しか出なかった）
 
 
-def _noun_runs(text: str, proper: bool = False) -> list[str]:
+def _noun_runs(text: str, proper: bool = False, person: bool = False) -> list[str]:
     """名詞が続く所を1語にしたもの（「無宿」＋「人」→「無宿人」）。数字では切る。漢字の接頭辞・接尾辞はつなぐ。
-    proper=True は、fugashi が固有名詞と見た語を含むまとまりだけ。"""
+    proper=True は、fugashi が固有名詞と見た語を含むまとまりだけ。person=True は、人名を含むまとまりだけ。"""
     import re
     out, run, prop, end = [], "", False, -1
     for t in yomi.tokens(text):
@@ -118,18 +119,19 @@ def _noun_runs(text: str, proper: bool = False) -> list[str]:
             out.append((run, prop))
             run, prop = "", False
         if noun:
-            run, prop = run + t.surface, prop or t.pos[1] == "固有名詞"
+            run, prop = run + t.surface, prop or (t.pos[1] == "固有名詞" and (not person or t.pos[2] == "人名"))
         end = t.end
-    return [r for r, p in out + [(run, prop)] if len(r) > 1 and re.search(_KANJI, r) and (p or not proper)]
+    return [r for r, p in out + [(run, prop)] if len(r) > 1 and re.search(_KANJI, r) and (p or not (proper or person))]
 
 
 def main_terms(sc) -> dict[str, int]:
     """主要語 {語: 語りに出る回数}：題名に出る語と、語りに TERM_MIN 回以上出る語（漢字を含む名詞のまとまり。1字は除く）、
-    固有名詞を含むまとまりは PROPER_MIN 回以上。"""
+    固有名詞を含むまとまりは PROPER_MIN 回以上、人名を含むまとまりは1回から。"""
     from collections import Counter
     count = Counter(r for line in sc.lines for r in _noun_runs(strip(line.text)))
     proper = {r for line in sc.lines for r in _noun_runs(strip(line.text), True)}
-    often = [w for w, n in count.items() if n >= TERM_MIN or (n >= PROPER_MIN and w in proper)]
+    person = {r for line in sc.lines for r in _noun_runs(strip(line.text), person=True)}
+    often = [w for w, n in count.items() if n >= TERM_MIN or (n >= PROPER_MIN and w in proper) or w in person]
     return {w: count[w] for w in dict.fromkeys(_noun_runs(strip(sc.title)) + often)}
 
 
