@@ -1,0 +1,118 @@
+# 物語完結型ショート 山田浅右衛門 s5（2026-12-12）。本編 scripts/asaemon-story.yaml（12/16 19:00 公開）の第8章（首斬りの家は、どう終わったのか）から。12/17 19:30 に予約。
+# 形式は igamono_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（山田浅右衛門_facts_20261211.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵の切り出しだけ。処刑・首・血・死体の絵は使わない。安政の大獄・高橋お伝の刑の話は入れない（残酷な細部を避ける）。
+# 計算：明治3年＝1870年、明治10年＝1877年、明治13年＝1880年、明治15年＝1882年、明治17年＝1884年。吉利 1813年生→1884年に享年72（数え）。本編と同じ。
+# 理解テスト：①江戸で将軍の刀の試しを務めた山田家（山田浅右衛門）の話 ②1870年、刑のあとの体で刀を試すことと人の胆などの売り買いが禁じられた
+#   ③1877年には山田吉亮が囚獄署の首を斬る役の専務（等外一等出仕）として名が出る ④1882年施行の刑法で死刑は絞首だけになり、首を斬る刑は法から消えた
+# 最後の問い（なぜ豊かだったのか）の答え（大名・旗本からの刀の試しと鑑定、薬。第4〜6章・まとめ）は本編にあり、このショートでは言わない。
+title: 山田浅右衛門｜首斬りの家の終わり
+yt_title: 山田浅右衛門の家業は、明治に終わった　試し斬りの禁止、警視本署の「首を斬る役」、1882年の刑法
+description: '江戸で将軍の刀の試しを務めた山田家の家業は、明治に終わりました。
+
+
+  明治3年（1870年）、刑のあとの体で刀を試すことと、人の胆などの売り買いが禁じられます。明治10年（1877年）の東京警視本署の達しには、山田吉亮が囚獄署の首を斬る役の専務として名が出てきます。そして明治15年（1882年）に施行された刑法は、死刑を絞首だけにしました。首を斬る刑は、法から消えたのです。
+
+
+  本編では、浪人の山田家が、なぜ大金持ちだったのかを、町奉行所の記録や辞典でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#山田浅右衛門'
+- '#明治時代'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/asaemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: asaemon_story_s5
+header:
+  tag: 山田浅右衛門（首斬り役の家）
+  title: 首斬りの家は、《どう終わった》？
+now:
+- {at: 江戸で, text: 江戸　山田家, point: 0}
+- {at: 明治3年, text: 1870年　禁止, point: 1}
+- {at: 明治10年, text: 1877年　警視本署, point: 2}
+- {at: 新しい刑法, text: 1882年　刑法, point: 3}
+timeline:
+- {label: 江戸}
+- {label: 1870年}
+- {label: 1877年}
+- {label: 1882年}
+shots:
+  G08: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.5, 0.5], move: in, must: 刀掛けに並ぶ拵えの刀（人物なし）}
+  G17: {kind: ai, file: asaemon/main/G17.jpg, focus: [0.5, 0.5], move: in, must: 明治初めの役所の机の法令の冊子と石油ランプ}
+  G09: {kind: ai, file: asaemon/main/G09.jpg, focus: [0.5, 0.5], move: in, must: 行灯のそばで刀身を見る年配の武士}
+  G10: {kind: ai, file: asaemon/main/G10.jpg, focus: [0.5, 0.5], move: in, must: 刀袋の刀を差し出す武士と受け取る武士}
+  G17r: {kind: ai, file: asaemon/main/G17.jpg, focus: [0.7, 0.5], move: left, must: 法令の冊子（別の寄り）}
+  R10: {kind: ai, file: asaemon/main/R10.jpg, focus: [0.5, 0.5], move: in, must: 盆の上の銭と銀と小判}
+  G16: {kind: ai, file: asaemon/main/G16.jpg, focus: [0.5, 0.5], move: in, must: 明治初めの官庁の門と洋装の巡査の後ろ姿}
+  G16r: {kind: ai, file: asaemon/main/G16.jpg, focus: [0.65, 0.5], move: left, must: 官庁の門の巡査（別の寄り）}
+  G17l: {kind: ai, file: asaemon/main/G17.jpg, focus: [0.3, 0.5], move: right, must: 法令の冊子とランプ（別の寄り）}
+  G15: {kind: ai, file: asaemon/main/G15.jpg, focus: [0.5, 0.5], move: in, must: 寺の墓所の供養塔と線香の煙}
+  G15r: {kind: ai, file: asaemon/main/G15.jpg, focus: [0.7, 0.5], move: left, must: 墓所の石塔（別の寄り）}
+  G07: {kind: ai, file: asaemon/main/G07.jpg, focus: [0.5, 0.5], move: in, must: 板塀の木戸門と門弟の後ろ姿}
+lines:
+  # fact: asaemon-08
+- 語り: "江戸で、将軍の刀の試しを務めた、山田家。｜その家業は、《明治》に終わった。"
+  shots: [G09, G08]
+  tone: 強調
+  pause: 0.15
+  # fact: asaemon-78
+- 語り: "明治3年、1870年。罪人の体で刀を試すのは、残酷なことだとして、禁じるよう、申し立てが出される。"
+  shot: G17
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-44
+- 語り: "この年、刑のあとの体で刀を試すことと、人の胆などの売り買いが、禁じられた。"
+  shot: G17r
+  tone: 重い
+  pause: 0.12
+  # fact: asaemon-45
+- 語り: "和樂webは、これで、浅右衛門の収入は、激減した、と書く。"
+  shot: R10
+  tone: 重い
+  pause: 0.12
+  # fact: asaemon-80
+- 語り: "明治10年、1877年。東京警視本署の達しに、山田吉亮の名が出てくる。"
+  shot: G16
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-80
+- 語り: "囚獄署の、首を斬る役の専務、等外一等出仕。"
+  shot: G16r
+  tone: 強調
+  pause: 0.12
+  # fact: asaemon-80
+- 語り: "浪人の家の仕事が、役所の、役の名前になっていた。"
+  shot: G07
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-86, asaemon-87
+- 語り: "新しい刑法は、1880年に公布され、施行は、1882年。死刑は、絞首だけに。"
+  shot: G17l
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-87
+- 語り: "首を斬る刑は、法から、消えたのだ。"
+  shot: G15
+  tone: 重い
+  pause: 0.12
+  # fact: asaemon-77, asaemon-103
+- 語り: "7代目の吉利は、明治17年、1884年の12月29日に、亡くなった。享年72。"
+  shot: G15r
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、山田家は、なぜ、大名に比べられるほど、豊かだったのか。"
+  shot: G10
+  tone: 疑問
+  pause: 0.15

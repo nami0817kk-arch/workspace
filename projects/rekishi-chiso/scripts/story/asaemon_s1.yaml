@@ -1,0 +1,115 @@
+# 物語完結型ショート 山田浅右衛門 s1（2026-12-12）。本編 scripts/asaemon-story.yaml（山田浅右衛門の家の暮らしとお金。12/16 19:00 公開）の序章・第2章（首打ちは誰の役目か）から。12/17 9:30 に予約。
+# 形式は igamono_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（山田浅右衛門_facts_20261211.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/asaemon/main/）の切り出しだけ。処刑・首・血・死体の絵は使わない。斬り方の細部は言わない。
+# 理解テスト：①山田浅右衛門（山田家の当主が代々名乗った名）の話 ②江戸で、首打役は本来は町奉行所の同心の役目だった
+#   ③同心との相対（取り決め）で浅右衛門が代わりに打つこともあり、役人も黙認した ④頼んだ同心は、浅右衛門から礼金を受け取る側だった
+# 最後の問い（礼金はどこから出たか）の答え（大名や旗本から頼まれた試し斬りの礼金。asaemon-19）は本編の第2章にあり、このショートでは言わない。
+title: 山田浅右衛門｜首斬り役は、浪人だった
+yt_title: 首斬り浅右衛門と呼ばれた山田浅右衛門は、幕府の役人ではなく浪人だった　首を打つのは、本来は町奉行所の同心の役目
+description: '「首斬り浅右衛門」と呼ばれた山田浅右衛門は、幕府の役人ではなく、浪人でした。
+
+
+  罪人の首を打つ首打役は、本来は町奉行所の同心の役目です。けれども、同心との取り決めで、浅右衛門が代わりに打つこともあり、役人も黙って認めていました。頼んだ側の同心は、浅右衛門からも礼金を受け取っていた、と歴史学者の山本博文さんは説明しています。
+
+
+  本編では、浪人の山田家が、なぜ大金持ちだったのかを、町奉行所の記録や辞典でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#山田浅右衛門'
+- '#首斬り浅右衛門'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/asaemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: asaemon_story_s1
+header:
+  tag: 山田浅右衛門（首斬り役の家）
+  title: 首を打つのは、《誰の役目》？
+now:
+- {at: 山田浅右衛門は, text: 江戸　山田家, point: 0}
+- {at: 罪人の首を打つ, text: 江戸　町奉行所, point: 1}
+- {at: 首を切る役の同心には, text: 同心と浅右衛門, point: 2}
+timeline:
+- {label: 浪人の家}
+- {label: 首打役は同心}
+- {label: 礼金}
+shots:
+  G01: {kind: ai, file: asaemon/main/G01.jpg, focus: [0.5, 0.5], move: in, must: 町家の通りを歩く浪人の武士の後ろ姿}
+  G07: {kind: ai, file: asaemon/main/G07.jpg, focus: [0.5, 0.5], move: in, must: 板塀の木戸門と門弟の後ろ姿}
+  G02: {kind: ai, file: asaemon/main/G02.jpg, focus: [0.5, 0.5], move: in, must: 長屋門の前の同心の後ろ姿}
+  R01: {kind: ai, file: asaemon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と帳面の山（字なし）}
+  G09: {kind: ai, file: asaemon/main/G09.jpg, focus: [0.5, 0.5], move: in, must: 行灯のそばで刀身を見る年配の武士}
+  G08: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.5, 0.5], move: right, must: 刀掛けに並ぶ拵えの刀（人物なし）}
+  R03: {kind: ai, file: asaemon/main/R03.jpg, focus: [0.5, 0.5], move: left, must: 書院で話し合う武士たちの後ろ姿}
+  R08: {kind: ai, file: asaemon/main/R08.jpg, focus: [0.62, 0.5], move: in, must: 提灯と鍵を持つ同心の後ろ姿}
+  R07: {kind: ai, file: asaemon/main/R07.jpg, focus: [0.5, 0.5], move: right, must: 牢屋敷の長屋門と堀}
+  R10: {kind: ai, file: asaemon/main/R10.jpg, focus: [0.5, 0.5], move: in, must: 盆の上の銭と銀と小判}
+  G04: {kind: ai, file: asaemon/main/G04.jpg, focus: [0.5, 0.5], move: in, must: 三方の小判の包みと差し出す手}
+  G10: {kind: ai, file: asaemon/main/G10.jpg, focus: [0.5, 0.5], move: in, must: 刀袋の刀を差し出す武士と受け取る武士}
+lines:
+  # fact: asaemon-08
+- 語り: "山田浅右衛門は、｜幕府の役人ではなく、《浪人》だった。"
+  shots: [G01, G07]
+  tone: 強調
+  pause: 0.15
+  # fact: asaemon-48
+- 語り: "首斬り浅右衛門とも呼ばれたこの名は、1人の名前ではない。山田家の当主が、代々名乗った名前だ。"
+  shot: G09
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-17
+- 語り: "罪人の首を打つ首打役は、本来は、町奉行所の同心の役目だった。"
+  shot: G02
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-17
+- 語り: "弘化2年、1845年の通牒には、こうある。首打ち役は、組の同心が務めるもの。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-17, asaemon-08
+- 語り: "浅右衛門の本来の仕事は、将軍の刀の試し、御様御用だった。"
+  shot: G08
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-18
+- 語り: "けれども、同心との相対、つまり当人どうしの取り決めで、浅右衛門に打たせることも、あった。"
+  shot: R08
+  tone: 強調
+  pause: 0.12
+  # fact: asaemon-18
+- 語り: "明治33年、1900年に出た墓所の本は、検使などの役人も、それを黙って認めていた、と書く。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-17
+- 語り: "歴史学者の山本博文さんによると、切り慣れていない同心が、浅右衛門に、代わりを頼んだ。"
+  shot: R07
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-35
+- 語り: "首を切る役の同心には、金2分の手当てが出た。ところが、浅右衛門に頼むと、浅右衛門からも、礼金があった。"
+  shot: R10
+  tone: 重い
+  pause: 0.12
+  # fact: asaemon-35
+- 語り: "頼んだ側の同心が、お金を、受け取っていたのだ。"
+  shot: G04
+  tone: 重い
+  pause: 0.12
+- 語り: "では、浅右衛門の礼金は、どこから、出ていたのか。"
+  shot: G10
+  tone: 疑問
+  pause: 0.15

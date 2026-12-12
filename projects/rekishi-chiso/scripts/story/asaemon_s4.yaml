@@ -1,0 +1,97 @@
+# 物語完結型ショート 山田浅右衛門 s4（2026-12-12）。本編 scripts/asaemon-story.yaml（12/16 19:00 公開）の第5章（懐に入る、刀の格付け）から。12/17 17:30 に予約。
+# 形式は igamono_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（山田浅右衛門_facts_20261211.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵の切り出しだけ。試しの中身（何を斬ったか）は言わない。
+# 計算：寛政9年＝1797年、文化2年＝1805年、文政13年＝1830年。1830−1797＝33年。吉睦の没年1823→刊行1830＝7年前。本編と同じ。
+# 理解テスト：①山田家の5代目・吉睦の名で出た刀の格付けの本の話 ②1797年、懐宝剣尺。刀工を切れ味で4つに分け、228工を載せた
+#   ③懐に入る小さな折本で、吉睦1人の本ではなく何人もが集め・撰び・校した ④1830年の古今鍛冶備考で246工に増えたが、著者とされる吉睦は7年前に亡くなっていた
+# 最後の問い（もう1つのお金の出どころ）の答え（薬。asaemon-36・40）は本編の第5章の終わり・第6章にあり、このショートでは言わない。
+title: 山田浅右衛門｜刀の切れ味の格付け表
+yt_title: 首斬りの家、山田家の名で出た刀の格付け表『懐宝剣尺』　228の刀工を切れ味で4つに分けた、懐に入る折本
+description: '寛政9年（1797年）、山田家の5代目・吉睦の名で、『懐宝剣尺』という本が出ました。
+
+
+  刀工を切れ味で、最上大業物・大業物・良業物・業物の4つに分け、228の刀工を載せた本です。縦16.7センチ、横6センチ。折りたたみの、小さな格付け表でした。33年後の1830年には『古今鍛冶備考』が出て、246工に増えます。ところが、著者とされる吉睦は、その7年前に亡くなっていました。
+
+
+  本編では、浪人の山田家が、なぜ大金持ちだったのかを、町奉行所の記録や刀の本でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#山田浅右衛門'
+- '#日本刀'
+- '#刀剣'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/asaemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: asaemon_story_s4
+header:
+  tag: 山田浅右衛門（試し斬りの家）
+  title: 刀の切れ味を、《4つに格付け》？
+now:
+- {at: 寛政9年, text: 1797年　懐宝剣尺, point: 0}
+- {at: 文化2年, text: 1805年　書誌, point: 1}
+- {at: 33年後, text: 1830年　古今鍛冶備考, point: 2}
+timeline:
+- {label: 1797年}
+- {label: 1805年}
+- {label: 1830年}
+shots:
+  G09: {kind: ai, file: asaemon/main/G09.jpg, focus: [0.5, 0.5], move: in, must: 行灯のそばで刀身を見る年配の武士}
+  G12: {kind: ai, file: asaemon/main/G12.jpg, focus: [0.5, 0.5], move: in, must: 座卓に広げた蛇腹の折本（字は読めない）}
+  G08: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.5, 0.5], move: right, must: 刀掛けに並ぶ拵えの刀（人物なし）}
+  G08l: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.3, 0.5], move: in, must: 刀掛けの刀（別の寄り）}
+  G12r: {kind: ai, file: asaemon/main/G12.jpg, focus: [0.68, 0.5], move: left, must: 蛇腹の折本（別の寄り）}
+  R03: {kind: ai, file: asaemon/main/R03.jpg, focus: [0.5, 0.5], move: left, must: 書院で帳面を前にした武士たち}
+  G13: {kind: ai, file: asaemon/main/G13.jpg, focus: [0.5, 0.5], move: in, must: 文机の和綴じの本7冊と茎の押形の紙}
+  G13r: {kind: ai, file: asaemon/main/G13.jpg, focus: [0.3, 0.5], move: right, must: 和綴じの本（別の寄り）}
+lines:
+  # fact: asaemon-53, asaemon-56
+- 語り: "寛政9年、1797年。山田家の5代目、吉睦の名で、｜刀の格付けの本、《懐宝剣尺》が出る。"
+  shots: [G09, G12]
+  tone: 強調
+  pause: 0.15
+  # fact: asaemon-59
+- 語り: "刀工を、切れ味で、4つの位に分けた本だ。"
+  shot: G08
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-60
+- 語り: "最上大業物は12工、大業物は21工。全部で、228の刀工が、載った。"
+  shot: G08l
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-57
+- 語り: "文化2年の版の書誌では、縦は16.7センチ。横は6センチ。折りたたみの、小さな格付け表だった。"
+  shot: G12r
+  tone: 強調
+  pause: 0.12
+  # fact: asaemon-58
+- 語り: "書誌には、吉睦ともう1人が集め、別の人が撰び、3人が校した、とある。吉睦1人の本では、なかった。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-64, asaemon-61
+- 語り: "33年後の1830年。7冊の古今鍛冶備考が出て、刀工は、246工に増えた。"
+  shot: G13
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-65
+- 語り: "国立国会図書館の書誌は、著者を吉睦とする。ところが吉睦は、刊行の7年前、1823年に亡くなっている。"
+  shot: G13r
+  tone: 重い
+  pause: 0.12
+- 語り: "では、この家の、もう1つのお金の出どころは、何だったのか。"
+  shot: G09
+  tone: 疑問
+  pause: 0.15
