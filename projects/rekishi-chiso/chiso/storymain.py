@@ -196,7 +196,9 @@ def draw_card(lay: Image.Image, head: str, body: str, font_of) -> None:
     while size > 32 and font_of(size).getlength(head) > (x1 - x0) - 40:
         size -= 4
     bf = font_of(26)
-    rows = S._wrap_text(body, bf, (x1 - x0) - 40)[:2] if body else []
+    parts = body.split("　") if body else []                       # 12-12 龍造寺if「境は高／瀬川」：全角の空白があればそこで折る
+    rows = parts[:2] if len(parts) == 2 and all(bf.getlength(r) <= (x1 - x0) - 40 for r in parts) else \
+        (S._wrap_text(body, bf, (x1 - x0) - 40)[:2] if body else [])
     h = 26 + size + 24 + 36 * len(rows) + 16
     d.rounded_rectangle([x0, y0, x1, y0 + h], radius=16, fill=(10, 8, 6, 160))
     cx = (x0 + x1) / 2
@@ -238,7 +240,7 @@ def chapter_card(backdrop: Image.Image, label: str, title: str, font_of, serif) 
         return max(serif(s).getlength(r) for r in rs) <= MW * 0.8
 
     size = 92
-    rows = [title]
+    rows = title.split("\n") if "\n" in title else [title]     # look の title は改行で2行に組める（12-12）
     while size > 56 and not fits(rows, size):
         size -= 4
     if not fits(rows, size):                       # 11-06 北条if のまとめ（33字）が両端で切れた → 2行に割り、まだ長ければ縮める
@@ -706,8 +708,8 @@ class Look:
         info = {"t": round(t, 1), "cut": i, "kind": c.kind, "ref": c.ref, "crop": c.crop, "dim": c.dim}
         if c.kind == "chapter":
             sec = self.sc.sections[c.section]
-            label = ((self.look.get("chapters") or {}).get(c.section) or {}).get("label", "").split(" ", 1)
-            img = chapter_card(img, label[0], sec.title, self.font_of, self.serif)
+            ch = (self.look.get("chapters") or {}).get(c.section) or {}
+            img = chapter_card(img, ch.get("label", "").split(" ", 1)[0], ch.get("title") or sec.title, self.font_of, self.serif)
             return img, info
         img = img.convert("RGBA")
         if c.kind == "end":
@@ -1015,8 +1017,8 @@ class Video:
                 back = picture(lk.ai_image(c.backdrop or c.ref), 0.5, "in", "wide")
                 img = Grade(band_on=False)(back, i)
                 sec = lk.sc.sections[c.section]
-                label = ((lk.look.get("chapters") or {}).get(c.section) or {}).get("label", "").split(" ", 1)
-                img = chapter_card(img, label[0], sec.title, lk.font_of, lk.serif)
+                ch = (lk.look.get("chapters") or {}).get(c.section) or {}   # look の title で章題カードの題を上書きできる（台本を変えると承認が外れるため。12-12）
+                img = chapter_card(img, ch.get("label", "").split(" ", 1)[0], ch.get("title") or sec.title, lk.font_of, lk.serif)
             elif c.kind == "frame":
                 back = picture(lk.ai_image(c.backdrop), 0.5, "in", "wide")
                 img = Grade(band_on=False)(framed(back, None if c.dim else lk.painting(c.ref), 0.5, c.crop), i)

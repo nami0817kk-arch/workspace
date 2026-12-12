@@ -1,0 +1,267 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも龍造寺隆信が沖田畷で勝っていたら、龍造寺家はどうなった？（scripts/ryuzoji-if-story.yaml）。chiso/storymain.py が読む。
+# 12-12 後半担当が作成（12/17 12:00 公開予定）。dosan_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は Gemini の20枚（T01 隆信の想像図・T02 沖田畷の田と木戸・T03 木戸の戦い・T05 丘の床几の隆信と小姓・T06 少年の僧・
+#   T07 筑後へ落ちる一行・T08 宴の席・T09 首実検で合掌する義久（首は見せない）・T10 榎津の渡しの使者・T11 高瀬の寺の古い石塔・
+#   T12 佐嘉の平城（天守・石垣なし）・T13 直茂の想像図・T14 高房（屋内だけ）・T15 化け猫の芝居の舞台・T16 日記を書く覚兼・
+#   M01〜M04 もしもの場面（金色のセピアの光で、史実の絵と見分ける）・TH サムネ用）。
+#   残りは過去の回の点検済みの AI 絵の流用（R02・R03・IY15・S19 は dosanif、YEND は shimazuif。置き場 out/story/ryuzojiif/main/ に写した）。
+#   もしも（分岐1〜3・まとめのもしもの行）は M だけで出す。M の絵は史実の行に使わない。
+#   季節：沖田畷は天正12年3月＝旧暦の春（T02〜T05・T09・T10・T11 は春、桜なし）。高房の死は慶長12年9月（秋）なので T14 は屋内だけ。
+#   隆信・直茂の実在の肖像は手元に無いので AI の想像図だけ（Commons から新しく取っていない）。秀吉の朱印状の絵は別の朱印状（イメージ）。
+#   12-12 目視の指摘で T03（丸い盾）・T09（洋風の四本脚の卓）を Gemini で作り直し、T04（田に踏み込んで動けない兵）を足した（41）。
+#   コマ点検の直し：125・128・109 の絵、81 の朱印状の切り出し、49 の比べ札、66 の史料の札の折り返し、第5章の章題を2行、分岐1の章題の背景を M01。
+script: scripts/ryuzoji-if-story.yaml
+out: ryuzojiif_story_main
+art_dir: out/story/ryuzojiif/main
+main_art_dir: out/story/ryuzojiif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。金色がかった絵は「もしも」の場面の想像です。
+
+chapters:
+  0: {label: 序章 隆信が勝っていたら、龍造寺家は？, now: null, dates: {5: 天正12年3月24日, 6: null}}
+  1: {label: 第1章 肥前の熊は、どうやって九州の三強になったのか, now: 享禄2年, dates: {11: 享禄2年, 13: 天文19年, 14: 天文20年, 16: 天文22年, 17: null, 18: 元亀元年, 19: null, 20: 天正8年, 21: null, 23: 弘治2年, 24: null, 26: 天正6年, 27: 天正9年, 28: 天正11年10月, 29: 天正12年3月}}
+  2: {label: 第2章 沖田畷で、隆信はなぜ討たれたのか, now: 天正12年3月24日, dates: {52: null, 53: 天正12年3月}}
+  3: {label: 第3章 首は、なぜ受け取られなかったのか, now: 天正12年3月, dates: {57: 天正12年3月24日, 60: 天正12年3月25日, 61: 天正12年3月26日, 62: 天正12年3月27日, 63: 天正12年3月, 68: null, 69: 天正12年, 73: 天正16年, 74: 明治, 75: null}}
+  4: {label: 第4章 国は、なぜ家臣の手に移ったのか, now: 天正12年, dates: {79: 天正15年, 81: 天正18年正月8日, 86: 天正18年, 87: null, 89: 慶長5年, 91: 慶長5年3月1日, 92: null}}
+  5: {label: 第5章 化け猫の話は、どこから来たのか, title: "「化け猫の話は、どこから来たのか」\n慶長12年から嘉永6年 佐嘉・江戸", now: 慶長12年3月, dates: {97: 慶長12年9月, 99: 慶長12年10月2日, 101: 慶長12年, 104: null, 111: 嘉永6年, 115: null}}
+  6: {label: 分岐1 もしも隆信が勝っていたら、島津とどうなったか, now: null, dates: {}}
+  7: {label: 分岐2 もしも隆信が勝っていたら、秀吉の前でどうなったか, now: null, dates: {}}
+  8: {label: 分岐3 もしも隆信が勝っていたら、国を守れたか, now: null, dates: {}}
+  9: {label: まとめ もしも龍造寺隆信が沖田畷で勝っていたら, now: null, dates: {}}
+
+references:
+  - "馬渡俊継『北肥戦誌』（肥前史談会 編『肥前叢書 第2輯』1939 所収）・上井覚兼『上井覚兼日記』（新名一仁 編『現代語訳 上井覚兼日記2』2021）・内田鉄洲『葉隠の精神』（1937）（いずれも下の和樂web の記事の引用で読んだもの）"
+  - "Dyson尚子『殿の首を受け取り拒否!? 戦国武将・龍造寺隆信の壮絶な最期…からの数奇な運命』（和樂web、2024）・末原美裕『豊臣秀吉・島津義久像』（サライ.jp）"
+  - "鍋島報效会『龍造寺高房宛て豊臣秀吉朱印状写』（文化遺産オンライン）・長崎と天草地方の潜伏キリシタン関連遺産保存活用実行委員会『キリスト教文化遺産群 沖田畷古戦場跡』（観光庁 多言語解説文データベース）"
+  - "太田順三『日本大百科全書』「龍造寺隆信」・小学館『日本大百科全書』（「龍造寺氏」「鍋島直茂」「鍋島氏」「鍋島騒動」「佐賀藩」）・平凡社『改訂新版 世界大百科事典』（「竜造寺隆信」「竜造寺政家」「鍋島騒動」「猫騒動物」）・平凡社『日本歴史地名大系』（「上井覚兼日記」「北肥戦誌」）・平凡社『百科事典マイペディア』（「竜造寺隆信」「鍋島氏」「鍋島騒動」）"
+  - "講談社『デジタル版 日本人名大辞典+Plus』（「竜造寺政家」「鍋島直茂」「慶誾尼」「多久安順」）・小学館『デジタル大辞泉』「竜造寺隆信」・『ブリタニカ国際大百科事典 小項目事典』「龍造寺隆信」・山川出版社『山川 日本史小辞典』「佐賀藩」・日外アソシエーツ『歌舞伎・浄瑠璃外題よみかた辞典』（いずれもコトバンク）"
+
+no_tag_from: 163
+
+ai:
+  T01: {scene: 隆信（想像図）。大柄で太った50歳ほどの武将が、城の板の間で床几に腰掛ける（油彩風。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T02: {scene: 春の朝の島原。水を張った泥田に挟まれたあぜ道と、道をふさぐ丸太の木戸、遠くの山（沖田畷の想像。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T03: {scene: 春の沖田畷。木戸と林から矢と鉄砲の煙、あぜ道に押し寄せる兵（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T04: {scene: 春の沖田畷。あぜ道の左右の泥田に踏み込み、膝まで沈んでもがく足軽（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T05: {scene: 春の小高い丘で床几に座る具足の隆信と、片膝をつく少年の小姓、後ろに山駕籠（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T06: {scene: 薄暗い寺の本堂で経を読む少年の僧、奥に老僧（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T07: {scene: 曇りの川沿いの道を急ぐ、馬上の若い武将と供の侍（筑後へ逃れる一行の想像。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T08: {scene: 行灯の夜の広間の宴。膳を前に並ぶ武士、上座は影（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T09: {scene: 春の白い陣幕の内で、白布で覆った白木の低い台を前に合掌する武将と家臣（首実検の想像。首は見せない。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T10: {scene: 春の曇りの大きな川の渡し。白布の箱を抱えた使者たちと、向かいの侍たち、小舟と葦（榎津の想像。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T11: {scene: 小さな古い寺の境内の苔むした石塔（首塚の伝承の想像。人物なし。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T12: {scene: 幾重もの堀に囲まれた平城と屋敷、堀端の大木、小舟（佐嘉の城の想像。天守・石垣なし。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T13: {scene: 直茂（想像図）。紺の肩衣の細面の武将が、書院で巻いた書状を持って座る（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T14: {scene: 行灯ひとつの暗い座敷で、白い着物の若い武士がうつむいて座る（高房の想像。屋内だけ。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T15: {scene: 江戸の芝居小屋の夜の舞台。障子に映る大きな猫の影と驚く役者、手前に客席（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T16: {scene: 陣中の小屋で行灯のもと日記を書く武士、後ろに具足（覚兼の想像。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M01: {scene: もしもの場面（金色のセピアの光）。勝ったあと丘に立つ隆信と、開いた木戸・勝ちどきの兵（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M02: {scene: もしもの場面（金色のセピアの光）。金屏風の大広間の奥の人物に向かって正座する隆信の後ろ姿（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M03: {scene: もしもの場面（金色のセピアの光）。上座の隆信と、下座で書状を差し出す細面の家臣（直茂の想像。Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M04: {scene: もしもの場面（金色のセピアの光）。縁側の老いた隆信が、庭で木刀を振る少年を見守る（Gemini 12-12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 行灯の灯る部屋、文机に広げた書状と朱の印（人物なし。dosanif R02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた和本と開いた一冊（人物なし。dosanif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IY15: {scene: 金地に松の障壁画の大広間に並んで座る肩衣の武将の後ろ姿（dosanif IY15。家臣・一門の行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S19: {scene: 曇りの昼、土塀と堀に囲まれた寺の本堂と門（dosanif S19。龍泰寺・宗龍寺・高伝寺の行に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  YEND: {scene: 終了画面用。夕暮れの海と左の火山、右半分は空と海（shimazuif YEND）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ
+  paintings/mitsunari_hideyoshi_letter_shuin.jpg: 豊臣秀吉の朱印状（桃山時代。この動画の朱印状とは別の文書のイメージ）
+  paintings/sekigahara_screen_gifu.jpg: 《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）
+  paintings/sakoku_nagasaki_bay_keiga_1820.jpg: 川原慶賀《長崎港図》1820年ごろ（江戸時代の長崎）
+
+paint_fx:
+  # 12-12 コマ点検：行81 で「五月十八日」「関白殿」（別の朱印状の日付とあて名）が読めた → 左の端を外す
+  paintings/mitsunari_hideyoshi_letter_shuin.jpg: {crop: [0.20, 0.02, 1.0, 0.90]}
+
+figures:
+  # 12-12 コマ点検：3列目の見出しがはみ出し、下段の字が小さかった → 見出しを短く、中身を短く（台本の図の言い換えではなく同じ中身の短縮）
+  - {from: 46, to: 46, spec: {type: stats, title: 隆信の最期　記録の違い, items: [[北肥戦誌, 名乗って討死], [肥陽軍記など, 辞世のあと首を取られる], [日本大百科・ブリタニカ, 自刃]], upto: 1}}
+  - {from: 47, to: 48, spec: {type: stats, title: 隆信の最期　記録の違い, items: [[北肥戦誌, 名乗って討死], [肥陽軍記など, 辞世のあと首を取られる], [日本大百科・ブリタニカ, 自刃]], upto: 2}}
+  - {from: 49, to: 49, spec: {type: stats, title: 隆信の最期　記録の違い, items: [[北肥戦誌, 名乗って討死], [肥陽軍記など, 辞世のあと首を取られる], [日本大百科・ブリタニカ, 自刃]], upto: 3}}
+
+shots:
+  # 序章（0〜10）
+  - 0 ai:T05 wide
+  - 1 ai:T01 wide
+  - 2 ai:T10 wide
+  - 3 frame:paintings/mitsunari_hideyoshi_letter_shuin.jpg
+  - 4 ai:T15 wide
+  - 5 ai:T02 wide
+  - 6 ai:T01 left
+  - 7 ai:IY15 wide
+  - 8 ai:T01 right
+  - 9 ai:T02 left
+  - 10 ai:T06 wide
+  # 第1章 享禄2年〜天正12年 肥前（11〜30）
+  - 11 ai:T06 left
+  - 12 ai:T06 right
+  - 13 ai:R03 wide
+  - 14 ai:T07 wide
+  - 15 ai:T07 left
+  - 16 ai:T12 left
+  - 17 ai:T08 wide
+  - 18 ai:T01 left
+  - 19 ai:T12 wide
+  - 20 ai:R02 wide
+  - 21 ai:T05 left
+  - 22 ai:T13 wide
+  - 23 ai:R03 wide
+  - 24 ai:T13 left
+  - 25 ai:IY15 left
+  - 26 ai:R02 left
+  - 27 ai:R03 right
+  - 28 ai:R02 right
+  - 29 ai:T02 wide
+  - 30 ai:T02 right
+  # 第2章 天正12年3月24日 沖田畷（31〜54）
+  - 31 ai:T02 wide
+  - 32 ai:T05 left
+  - 33 ai:T03 left
+  - 34 ai:T02 right
+  - 35 ai:T02 left
+  - 36 ai:T03 right
+  - 37 ai:T02 wide
+  - 38 ai:T03 wide
+  - 39 ai:T05 wide
+  - 40 ai:T03 left
+  - 41 ai:T04 wide
+  - 42 ai:T05 wide
+  - 43 ai:T05 right
+  - 44 ai:R03 wide
+  - 45 ai:T03 wide
+  - 46 ai:T05 left
+  - 50 ai:R03 left
+  - 51 ai:T01 right
+  - 52 frame:paintings/sakoku_nagasaki_bay_keiga_1820.jpg
+  - 53 ai:T09 wide
+  - 54 ai:T10 wide
+  # 第3章 天正12年3月 肥後・筑後（55〜76）
+  - 55 ai:T16 wide
+  - 56 ai:R03 left
+  - 57 ai:T16 left
+  - 58 ai:T02 left
+  - 59 ai:T03 wide
+  - 60 ai:T16 right
+  - 61 ai:T09 left
+  - 62 ai:T09 wide
+  - 63 ai:T09 right
+  - 64 ai:T10 wide
+  - 65 ai:T10 right
+  - 66 ai:T13 wide
+  - 67 ai:T13 left
+  - 68 ai:R03 wide
+  - 69 ai:T10 left
+  - 70 ai:T10 wide
+  - 71 ai:R02 wide
+  - 72 ai:T11 wide
+  - 73 ai:S19 wide
+  - 74 ai:R03 right
+  - 75 ai:T12 wide
+  - 76 ai:T12 right
+  # 第4章 天正12年〜天正18年 佐嘉（77〜95）
+  - 77 ai:IY15 wide
+  - 78 ai:T13 wide
+  - 79 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 80 ai:T13 left
+  - 81 frame:paintings/mitsunari_hideyoshi_letter_shuin.jpg
+  - 82 ai:T12 wide
+  - 85 ai:R02 wide
+  - 86 ai:IY15 left
+  - 87 ai:R03 wide
+  - 88 ai:T12 left
+  - 89 frame:paintings/sekigahara_screen_gifu.jpg
+  - 90 ai:T13 right
+  - 91 ai:S19 wide
+  - 92 ai:R03 left
+  - 93 ai:R02 left
+  - 94 ai:T14 left
+  - 95 ai:T12 right
+  # 第5章 慶長12年 佐嘉／化け猫（96〜119）
+  - 96 ai:T14 wide
+  - 97 ai:T14 right
+  - 98 ai:R03 wide
+  - 99 ai:S19 left
+  - 100 ai:T12 wide
+  - 101 ai:T13 wide
+  - 102 ai:R03 right
+  - 103 ai:S19 wide
+  - 104 ai:R02 right
+  - 105 ai:T15 wide
+  - 106 ai:R03 wide
+  - 107 ai:R03 left
+  - 108 ai:T15 left
+  - 109 ai:R03 right
+  - 110 ai:T15 right
+  - 111 ai:T15 wide
+  - 112 ai:R03 left
+  - 113 ai:T15 left
+  - 115 ai:R03 wide
+  - 116 ai:R02 wide
+  - 117 ai:T14 wide
+  - 118 ai:M01 wide
+  - 119 ai:M01 right
+  # 分岐1（120〜132）。もしもの行は M、史実を言う行は史実の絵
+  - 120 ai:M01 left
+  - 121 ai:M01 wide
+  - 122 ai:T02 right
+  - 123 ai:M01 right
+  - 124 ai:R03 wide
+  - 125 ai:R02 left
+  - 126 ai:M01 right
+  - 127 frame:paintings/sakoku_nagasaki_bay_keiga_1820.jpg
+  - 128 ai:R02 wide
+  - 129 ai:M01 wide
+  - 130 ai:T01 wide
+  - 131 ai:R02 wide
+  - 132 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  # 分岐2（133〜141）
+  - 133 ai:M02 wide
+  - 134 ai:IY15 wide
+  - 135 ai:R03 wide
+  - 136 ai:M02 left
+  - 137 frame:paintings/mitsunari_hideyoshi_letter_shuin.jpg
+  - 138 ai:M03 wide
+  - 139 ai:M02 right
+  - 140 ai:T12 wide
+  - 141 ai:M03 left
+  # 分岐3（142〜157）
+  - 142 ai:IY15 wide
+  - 143 ai:IY15 left
+  - 144 ai:R03 wide
+  - 145 ai:T12 wide
+  - 146 ai:T13 right
+  - 147 ai:T13 wide
+  - 148 ai:R03 right
+  - 149 ai:M03 wide
+  - 150 ai:M03 right
+  - 151 ai:T10 right
+  - 152 ai:IY15 right
+  - 153 ai:T12 left
+  - 154 ai:M03 left
+  - 155 ai:T12 wide
+  - 156 ai:M04 wide
+  - 157 ai:T10 wide
+  # まとめ（158〜165）
+  - 158 ai:M01 wide
+  - 159 ai:R02 wide
+  - 160 frame:paintings/mitsunari_hideyoshi_letter_shuin.jpg
+  - 161 ai:T14 wide
+  - 162 ai:T15 wide
+  - 163 ai:T02 wide
+  - 164 ai:T09 wide
+  - 165 ai:YEND wide
+  - end ai:YEND left
+
+parts:
+  - {type: quote, from: 44, to: 44, label: 史料, text: 日ごろの御恩に報いるため、／せめて目の前で討死するのを御覧ください, source: 『北肥戦誌』（和樂web 2024 の引用を今の言葉に）}
+  - {type: quote, from: 66, to: 66, label: 史料, text: 不運の首を、／こちらへ受け取っても、／無益なことだ, source: 『直茂公譜』（和樂web 2024 の引用を今の言葉に）}
+  - {type: quote, from: 148, to: 148, label: 家訓, text: 利発は分別の花、／花咲き実らざること多し, source: 鍋島直茂の家訓（日本人名大辞典「鍋島直茂」より）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 46, note: 第2章 最期の記録の違い}
+  - {line: 66, note: 第3章 直茂公譜の引用札}
+  - {line: 121, note: 分岐1 もしもの絵}
+  - {line: 154, note: 分岐3 表}
+  - {end: true, note: 終了画面の空き}

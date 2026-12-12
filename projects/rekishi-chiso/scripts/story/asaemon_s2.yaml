@@ -1,0 +1,117 @@
+# 物語完結型ショート 山田浅右衛門 s2（2026-12-12）。本編 scripts/asaemon-story.yaml（12/16 19:00 公開）の第1章（浪人が、なぜ将軍の刀を試せたのか）から。12/17 12:30 に予約。
+# 形式は igamono_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（山田浅右衛門_facts_20261211.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵の切り出しだけ。処刑・首・血・死体の絵は使わない。試しの中身（二つ胴など）は言わない。
+# 理解テスト：①山田家（山田浅右衛門）の話 ②江戸で、浪人のまま将軍の刀の試し（御様御用）を務めた。腰物奉行が立ち会った
+#   ③天保14年（1843）の書付：代替わりは腰物奉行の指図、戸籍は町方。先祖は大名の家来から浪人になり、山野勘十郎の手代り（代役）をした
+#   ④宝永のころは大名の下屋敷などで、享保5年（1720）から牢屋敷で行うようになった
+# 最後の問い（難しい試しにどう備えたか）の答え（門人を集めて稽古する土地を願い出て、当分の拝借地が認められた。asaemon-24・25）は本編の第1章の終わりにあり、このショートでは言わない。
+title: 山田浅右衛門｜浪人が将軍の刀を試した
+yt_title: 浪人の山田家は、なぜ将軍の刀を試せたのか　御様御用と腰物奉行、戸籍は町方の家だった
+description: '将軍の刀を試す「御様御用」を、江戸の山田家は浪人のまま務めていました。
+
+
+  試しは、将軍家の刀剣を管理する腰物奉行の立会いのもとで行われました。天保14年（1843年）の町奉行所の書付によると、山田家は、代替わりのときは腰物奉行の指図を受け、戸籍は町方の支配でした。先祖は大名の家来から浪人になった人で、御様御用を務めていた山野勘十郎の代役をした、と書かれています。
+
+
+  本編では、浪人の山田家が、なぜ大金持ちだったのかを、町奉行所の記録や辞典でたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#山田浅右衛門'
+- '#日本刀'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/asaemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: asaemon_story_s2
+header:
+  tag: 山田浅右衛門（試し斬りの家）
+  title: 浪人が、《将軍の刀》を試せた？
+now:
+- {at: 江戸の, text: 江戸　山田家, point: 0}
+- {at: 天保14年, text: 1843年　書付, point: 1}
+- {at: 宝永, text: 宝永のころ, point: 1}
+- {at: 享保5年, text: 1720年　牢屋敷, point: 2}
+timeline:
+- {label: 御様御用}
+- {label: 1843年の書付}
+- {label: 1720年}
+shots:
+  G08: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.5, 0.5], move: right, must: 刀掛けに並ぶ拵えの刀（人物なし）}
+  R01: {kind: ai, file: asaemon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と帳面の山（字なし）}
+  G08l: {kind: ai, file: asaemon/main/G08.jpg, focus: [0.3, 0.5], move: in, must: 刀掛けの刀（別の寄り）}
+  R03: {kind: ai, file: asaemon/main/R03.jpg, focus: [0.5, 0.5], move: in, must: 書院で帳面を前にした武士たち}
+  G20: {kind: ai, file: asaemon/main/G20.jpg, focus: [0.5, 0.5], move: in, must: 文机の帳面と算盤（人物なし）}
+  G01: {kind: ai, file: asaemon/main/G01.jpg, focus: [0.5, 0.5], move: in, must: 町家の通りを歩く武士の後ろ姿}
+  G01r: {kind: ai, file: asaemon/main/G01.jpg, focus: [0.65, 0.5], move: left, must: 町の通りの武士（別の寄り）}
+  R03r: {kind: ai, file: asaemon/main/R03.jpg, focus: [0.7, 0.5], move: left, must: 書院の武士たち（別の寄り）}
+  R04: {kind: ai, file: asaemon/main/R04.jpg, focus: [0.5, 0.5], move: right, must: 石垣と櫓門、武士の列}
+  R07: {kind: ai, file: asaemon/main/R07.jpg, focus: [0.5, 0.5], move: in, must: 牢屋敷の長屋門と堀}
+  G09: {kind: ai, file: asaemon/main/G09.jpg, focus: [0.5, 0.5], move: in, must: 行灯のそばで刀身を見る年配の武士}
+lines:
+  # fact: asaemon-08
+- 語り: "江戸の《浪人》、山田家は、｜将軍の刀を試す御用を、務めていた。"
+  shots: [G09, G08]
+  tone: 強調
+  pause: 0.15
+  # fact: asaemon-08
+- 語り: "町奉行所の記録、明和撰要集には、こうある。浪人、山田浅右衛門、御様御用を務める。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-14, asaemon-15
+- 語り: "御様御用は、腰物奉行の立会いのもとで、行われた。腰物奉行は、将軍家の刀剣を管理する役だ。"
+  shot: G08l
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-09
+- 語り: "天保14年、1843年。町奉行所の書付に、この家の立場が、書かれている。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-09
+- 語り: "代替わりのときは、腰物奉行の指図。けれども、人別、つまり戸籍は、町方の支配。"
+  shot: G20
+  tone: 強調
+  pause: 0.12
+  # fact: asaemon-09
+- 語り: "将軍の御用を務めながら、戸籍は、町の側にある家だった。"
+  shot: G01
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-11
+- 語り: "同じ書付によると、先祖の浅右衛門は、ある大名の家来で、浪人になった人だった。"
+  shot: G01r
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-11
+- 語り: "そして、御様御用を務めていた、山野勘十郎の手代り、つまり代役をした、とある。"
+  shot: R03r
+  tone: 重い
+  pause: 0.12
+  # fact: asaemon-13
+- 語り: "御様御用は、宝永のころは、大名の下屋敷や、吹上でも務めた。"
+  shot: R04
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-13
+- 語り: "享保5年からは、牢屋敷で務めた。1720年のことだ。"
+  shot: R07
+  tone: しみじみ
+  pause: 0.12
+  # fact: asaemon-25, asaemon-24
+- 語り: "では、腰物奉行に命じられる難しい試しに、山田家は、どう備えたのか。"
+  shot: R03
+  tone: 疑問
+  pause: 0.15

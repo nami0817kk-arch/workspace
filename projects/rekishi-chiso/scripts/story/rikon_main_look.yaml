@@ -1,0 +1,226 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：江戸の離婚と三行半（scripts/rikon-story.yaml）。chiso/storymain.py が読む。
+# 12-12 後半担当が作成（12/17 19:00 公開予定）。rujin・asaemon の look を写した。台本の行の番号（0 始まり）で並べてある。台本には手を入れない（承認のあと）。
+# 絵の方針：G は Gemini（Chrome の web 版）。頼む文：江戸時代・油彩風の絵画調・写真や実写風にしない・現代の俳優の顔にしない・にらまない・顔は寄せない・文字・家紋なし。
+#   R は過去の回の AI 絵の流用（置き場に写した。元は scene の括弧）。
+#   実在：三淵忠彦の写真（Wikimedia Commons、パブリックドメイン）と、穂積重遠『離縁状と縁切寺』（1942）口絵の離縁状の写真（国立国会図書館デジタルコレクション、保護期間満了）。
+#   口絵の離縁状はお滝の去状ではないので、お滝の本文を読む行（13〜14・138〜139）には出さない。
+script: scripts/rikon-story.yaml
+out: rikon_story_main
+art_dir: out/story/rikon/main
+main_art_dir: out/story/rikon/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す三淵忠彦の写真と離縁状の写真は、実物の写真です（下の出典のとおり）。
+
+chapters:
+  0: {label: 序章 三行半は、追い出すだけの紙ではない, now: null, dates: {6: 1926年, 9: null}}
+  1: {label: 第1章 三行半には、何が書いてあるのか, now: 1686年11月, dates: {16: null, 22: 1771年, 24: 2010年, 26: 1696年, 27: 2023年, 28: 1667年, 29: null, 31: 1924年, 32: null}}
+  2: {label: 第2章 出さなかった夫は、どうなったのか, now: 1742年, dates: {45: null, 50: 1940年, 51: 1924年, 52: null}}
+  3: {label: 第3章 持参金は、誰のものか, now: 1741年7月, dates: {61: 1702年, 64: null, 68: 1923年, 70: 1941年, 72: null}}
+  4: {label: 第4章 夫を嫌った妻は、どうしたのか, now: null, dates: {86: 1886年, 87: null}}
+  5: {label: 第5章 夫が勝手に追い出せた、は本当か, now: null, dates: {102: 2023年, 104: null, 105: 1899年, 108: 1926年, 111: null}}
+  6: {label: 第6章 江戸の人は、どれだけ別れたのか, now: null, dates: {115: 1716〜1870年, 118: null, 119: 1884〜1888年, 120: 2002年, 121: 2020年, 122: 1883年, 123: 1888年, 124: null, 125: 1883〜1886年, 126: 1899年, 128: null}}
+  7: {label: まとめ 三行半は、誰のための紙だったのか, now: null, dates: {134: 1742年, 135: null}}
+no_tag_from: 138
+
+references:
+  - "江戸幕府『御定書百ケ条』（公事方御定書 下巻、1889年の刊本）・江戸幕府『御触書 四十四 公事訴訟并借金』（1702、写本）・司法省『徳川禁令考』（1931年刊）・福富恭礼『徳川政府律令要略』（1888）・福富恭礼『律令要略』（1888）・『国治誠秘書』（1935年刊）・『法制類聚』・司法省調査課『徳川時代民事慣例集』（1934）"
+  - "『日本婚姻法論略』（1886）・『民法対照：旧法典古代法現行法伺指令判決例』（1898）・大沢岳太郎『日本婦人待遇論』（1899）・野口保興『家事の新研究』（1916）・中田薫『徳川時代の文学と私法』（1923）・穂積重遠『離婚制度の研究』（1924）・三淵忠彦『日常生活と民法』（1926）・佐藤紅霞『日本性的風俗辞典』（1929）・小峰研究所『財団法人小峰研究所紀要 第7巻』（1940）・中山太郎『歴史と民俗』（1941）・高野岩三郎『社会統計学史研究』（1947）"
+  - "福井県文書館『文書館ふくい No.5』（2010）・福井県文書館『学校向けアーカイブズガイド 三行半（離縁状）』（2023）・Satomi Kurosu『Divorce in Early Modern Rural Japan』（2011）・Satomi Kurosu, Miyuki Takahashi『Marriage and Household in Early Modern Northeastern Japan』（2012）・Nobuyuki Hanaki, Satomi Kurosu『Marriage Relationships Among Households in the mid 19th Century Tama, Japan』（2009）・厚生労働省『離婚に関する統計』（2022）・『人口統計資料集』"
+  - "高木侃『改訂新版 世界大百科事典』・平凡社『世界大百科事典（旧版）』・石井良助『日本大百科全書（ニッポニカ）』・小学館『日本大百科全書（ニッポニカ）・ブリタニカ国際大百科事典』（2024）・小学館『デジタル大辞泉』・小学館『精選版 日本国語大辞典』（2006）・平凡社『百科事典マイペディア』・日外アソシエーツ『20世紀日本人名事典』"
+
+credits:
+  paintings/rikon_mibuchi_tadahiko.jpg: 三淵忠彦の写真（パブリックドメイン）
+  paintings/rikon_rienjo_hozumi_1942.jpg: 離縁状の写真（穂積重遠『離縁状と縁切寺』1942年の口絵）
+ai:
+  G01: {scene: 江戸の町家の座敷で、夫が畳んだ白い紙を妻の前に置く（昼）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 冬の越前の山あいの村。雪の茅葺きの家並み（夕方）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 冬の農家の囲炉裏端で、使いから畳んだ紙を受け取る父と大人の娘の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 江戸の町家の二階、行灯のもとで短冊に句を書き合う町人たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 江戸城の書院で帳面を広げて法令をまとめる裃の役人たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 秋の村はずれ、道祖神の前を荷を背負って去る男の後ろ姿（所払い）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 江戸の町の木戸の外へ出される男と、運び出される家財（江戸払い）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 髪を短くした若い女が親元の戸口に帰る後ろ姿と、迎える母（夕方）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 町家の座敷で、畳んだ紙を前に話し合う親類と町の年寄り, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 秋の田舎道を進む昼の嫁入り行列（駕籠・長持・箪笥）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G12: {scene: 座敷に並んだ嫁入り道具（長持・箪笥・着物）と三方の小判の包み, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G13: {scene: 江戸の辻の高札場を見上げる町人たちの後ろ姿（字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G14: {scene: 秋の田舎道を、風呂敷包みを抱えて実家へ歩く妻の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G16: {scene: 江戸の質屋の帳場で、女物の着物の包みを差し出す男の手もと, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G17: {scene: 鎌倉の山あいの尼寺の山門へ石段を駆け上がる女の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G18: {scene: 寺の役所の座敷で、寺役人の前に頭を下げる町人の男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G19: {scene: 東北の農村の名主の家、床置きの行灯のそばで和綴じの帳面を読む年配の男（字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G20: {scene: 晩秋の東北の山あいの農村（刈り取りの終わった田と茅葺き）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G22: {scene: 明治20年ごろの地方の役場で帳簿に数字を書く男の役人たち（石油ランプ）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 行灯の光の下の和紙の古い証文と硯と筆（字は読めない。nagaya B05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 江戸の町奉行所の長屋門と門の前の武士の後ろ姿（asaemon G02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 明治初めの役所の机の法令の冊子と石油ランプ（asaemon G17）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 明治末の座敷で、老人の話を帳面に書き取る男（asaemon G19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 江戸の町屋敷の帳場、帳面とそろばん、座る人の後ろ姿（nagaya B04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 木の盆の上の銭の束・銀の小粒・小判（nagaya B06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T01: {scene: 明るい昼の町家の縁側で、畳んだ白い紙を胸に持つ若い女と、奥の座敷の夫の後ろ姿（サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。冬の越前の村（G02 の左右反転、右に余白）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:G01 wide
+- 1 ai:T01 wide
+- 2 ai:G06 wide
+- 3 ai:G12 wide
+- 4 ai:R01 wide
+- 5 ai:G01 right
+- 6 frame:paintings/rikon_mibuchi_tadahiko.jpg a
+- 7 frame:paintings/rikon_mibuchi_tadahiko.jpg b
+- 8 ai:R04 wide
+- 9 ai:R02 wide
+- 10 ai:R01 left
+- 11 ai:G02 wide
+- 12 ai:G03 wide
+- 13 ai:R01 right
+- 14 ai:G03 right
+- 15 ai:G03 wide
+- 16 frame:paintings/rikon_rienjo_hozumi_1942.jpg b
+- 17 ai:R01 wide
+- 18 ai:R05 wide
+- 19 ai:R01 left
+- 20 ai:G01 wide
+- 21 ai:R05 right
+- 22 ai:G04 wide
+- 23 ai:G04 right
+- 24 frame:paintings/rikon_rienjo_hozumi_1942.jpg b
+- 25 ai:G02 left
+- 26 ai:G02 right
+- 27 ai:R01 left
+- 28 ai:R01 wide
+- 29 ai:G03 left
+- 30 frame:paintings/rikon_rienjo_hozumi_1942.jpg a
+- 31 frame:paintings/rikon_rienjo_hozumi_1942.jpg b
+- 32 ai:G01 right
+- 33 ai:G07 right
+- 34 ai:R02 left
+- 35 ai:G05 wide
+- 36 ai:G05 left
+- 37 ai:R01 right
+- 38 ai:G06 wide
+- 39 ai:G06 left
+- 40 ai:G07 wide
+- 41 ai:G07 right
+- 42 ai:G08 wide
+- 43 ai:G10 wide
+- 44 ai:G10 left
+- 45 ai:R01 left
+- 46 ai:R02 right
+- 47 ai:T01 left
+- 48 ai:G14 left
+- 49 ai:G10 right
+- 50 ai:G10 wide
+- 51 ai:R03 left
+- 52 ai:G10 left
+- 53 ai:T01 right
+- 54 ai:R06 wide
+- 55 ai:G11 wide
+- 56 ai:R02 wide
+- 57 ai:R01 left
+- 58 ai:G12 wide
+- 59 ai:G14 wide
+- 60 ai:G12 left
+- 61 ai:G13 wide
+- 62 ai:G13 left
+- 63 ai:R02 right
+- 64 ai:R01 left
+- 65 ai:G12 right
+- 66 ai:G14 right
+- 67 ai:G20 wide
+- 68 ai:R04 wide
+- 69 ai:R04 right
+- 70 ai:R05 wide
+- 71 ai:R06 wide
+- 72 ai:G12 wide
+- 73 ai:G12 left
+- 74 ai:G11 left
+- 75 ai:G10 wide
+- 76 ai:R01 right
+- 77 ai:R02 left
+- 78 ai:G01 right
+- 79 ai:G13 right
+- 80 ai:G14 wide
+- 81 ai:G14 right
+- 82 ai:G14 left
+- 83 ai:G14 wide
+- 84 ai:G10 wide
+- 85 ai:G20 left
+- 86 ai:R03 wide
+- 87 ai:G14 right
+- 88 ai:G16 wide
+- 89 ai:G16 left
+- 90 ai:R01 wide
+- 91 ai:R01 left
+- 92 ai:G16 right
+- 93 ai:G17 wide
+- 94 ai:G17 left
+- 95 ai:G18 wide
+- 96 ai:G17 right
+- 97 ai:G01 wide
+- 98 ai:R05 wide
+- 99 ai:R01 wide
+- 100 ai:R01 left
+- 101 ai:R05 right
+- 102 ai:R01 right
+- 103 frame:paintings/rikon_rienjo_hozumi_1942.jpg a
+- 104 ai:G10 wide
+- 105 ai:R04 wide
+- 106 ai:G01 left
+- 107 ai:R03 left
+- 108 frame:paintings/rikon_mibuchi_tadahiko.jpg a
+- 109 ai:G17 left
+- 110 frame:paintings/rikon_mibuchi_tadahiko.jpg b
+- 111 ai:T01 wide
+- 112 ai:G20 wide
+- 113 ai:G19 wide
+- 114 ai:G19 left
+- 115 ai:G20 left
+- 116 ai:G19 right
+- 117 ai:G20 right
+- 118 ai:G22 wide
+- 119 ai:G22 left
+- 120 ai:G22 left
+- 121 ai:G22 right
+- 122 ai:R04 wide
+- 123 ai:R03 wide
+- 124 ai:R05 left
+- 125 ai:G22 left
+- 126 ai:G22 right
+- 127 ai:R03 right
+- 128 ai:G22 wide
+- 129 ai:R04 right
+- 130 ai:G20 wide
+- 131 ai:T01 left
+- 132 ai:G01 left
+- 133 ai:T01 right
+- 134 ai:G06 wide
+- 135 ai:G12 wide
+- 136 ai:G17 wide
+- 137 ai:G07 wide
+- 138 ai:G02 wide
+- 139 ai:G03 wide
+- 140 ai:G02 right
+- 141 ai:G02 left
+- end ai:CEND wide
+focus: {}
+fx:
+  R01: {lamp: {region: [0.66, 0.2, 0.82, 0.6]}}
+  G04: {lamp: {region: [0.66, 0.4, 0.8, 0.75]}}
+  G19: {lamp: {region: [0.1, 0.48, 0.26, 0.9]}}
+figures: []
+parts:
+- {type: quote, from: 14, to: 14, label: 史料, text: 今から後 どこへ縁づいても／少しも構わない, source: 貞享3年（1686）の去状（福井県文書館の翻刻）}
+- {type: quote, from: 23, to: 23, label: 史料, text: ほねが折れましたと渡す離縁状, source: 『柳多留』（1771。日本国語大辞典が例に引く）}
+- {type: quote, from: 46, to: 46, label: 史料, text: 離縁状も無い女を 示し合わせて／引き取った男は 重い過料か追放, source: 『律令要略』}
+- {type: versus3, from: 90, to: 91, items: [[裁きの決まりの写し, 妻の心しだい], [律令要略の刊本, 舅の心しだい], [明治19年の本が引く写し, 妻の親の心しだい]], every: 3}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 7, note: 三淵忠彦の額}
+- {line: 14, note: 去状の本文}
+- {line: 15, note: 離縁状の写真}
+- {line: 28, note: いちばん古い離縁状}
+- {line: 44, note: 御定書の決まり}
+- {line: 90, note: 写本の食い違い}
+- {line: 119, note: 離婚の件数}
+- {end: true, note: 終了画面}
