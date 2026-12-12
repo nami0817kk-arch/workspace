@@ -1,0 +1,106 @@
+# 取材メモ（2026年12月10日）大橋祐紀が途中出場の3分後に今季リーグ戦初ゴール。ブラックバーンは2点差を追いついた（ニュースのショート。見せ方 X＝強い一言から始める。大橋本人の言葉は取れていない）
+# 取材: 2026-12-10 午前（日本時間）。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（eng.2 summary event=401880111、2026-12-08 19:45 UTC）: ブラックバーン 2-2 ノリッジ。5分 ダーリング／50分 マクリーン／57分 森下投入／67分 大橋投入／70分 大橋（右足）／72分 バラジ。大橋はシュート2・枠内2・1得点。
+#   ・ゲキサカ 464829: 今季リーグ戦初ゴール。最終ラインからのフィードに走り込み、相手のバックパスが弱くなったところを右足で。
+#   ・Lancashire Telegraph の戦評（全文）: ロングボールを追ってGKの前に入り滑り込んで1点目。2-2 の後にも反転シュートをGKに防がれた。
+#   ・フットボールチャンネル post1061725: 地元紙の採点で大橋は最高点の8。「今季の最も印象的な試合」。フットボールゾーン 689691 も8点。→ 採点の原文は読んでいない（2社の紹介）。
+#   ・ESPN の選手成績（athlete 283613）: 2024-25 チャンピオンシップ 9点、2025-26 10点。2026-27 はリーグ戦の先発0（すべて途中出場）・1点。
+#     サッカーキング 2236011 も「36試合9ゴール／46試合10ゴール」「今季のリーグは全試合が途中出場」。
+# 本人の言葉: 取れていない。ゲキサカ・サッカーキング・フットボールチャンネル・フットボールゾーン・地元紙の戦評・クラブ公式（本文が取れない）・日英のニュース検索の見出しを当たった。
+#   フットボールゾーンの見出し「諦めずに追い、奪った」は地元紙の採点の文で、**本人の言葉ではない**。→ X。
+# 食い違い: 順位はゲキサカ11位・ESPN 12位 → 順位は言わない。「今季公式戦初ゴール」（サッカーキング）と「今季リーグ戦初ゴール」（ゲキサカ）→ 狭いほうの「リーグ戦初」。
+# 【言わないこと】監督の事情（両クラブとも監督が健康上の理由で不在。サッカーキングは「辞任」と書き食い違う。人の健康は扱わない）／順位／得点が減った・出番が無いと小さく見せる言い方。
+# 前の本との重なり: 大橋の回は直近に無い（20261129_ito_atsuki_bolton_winner に名前が出るだけ）。
+# 写真（_pool.png を目で見た。3枚とも Wikimedia Commons、CC0、2026年3月14日撮影。背番号23とブラックバーンのエンブレム。**この試合の写真ではない**）:
+#   01＝「Yūki Ōhashi 14032026 (3)」／02＝「同 (7)」（試合前の表情）／03＝「Eiran Cashin and Yūki Ōhashi 14032026 (1)」。
+#   この試合の写真は Getty・CameraSport・PA・AFLO しか見つからず使わない。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [大橋祐紀, ブラックバーン, ノリッジ, 森下龍矢]
+
+short_style: X
+short_hook_word: 投入3分で追撃弾
+short_photos:
+  - assets/images/20261210_ohashi_first_goal/01_v.jpg
+  - assets/images/20261210_ohashi_first_goal/02_v.jpg
+  - assets/images/20261210_ohashi_first_goal/03_v.jpg
+short_question: 大橋祐紀は、次の試合でもゴールを決めると思いますか。
+short_telops: []
+
+theme:
+  id: ohashi_first_goal
+  league: england
+  league_name: イングランド2部
+  prefix: ""
+  title: 大橋祐紀に今季初ゴール。投入3分、2点を追う試合で起きたこと
+  hook: ""
+  question: 大橋祐紀が投入されたあと、2点差の試合はどう変わったのか
+  takeaway: 大橋祐紀は投入の3分後に今季リーグ戦初ゴール。その2分後に同点となり、ブラックバーンは2点差を追いついた。一昨季9点、昨季10点の大橋に、今季の1点目がついた
+
+thumbnail:
+  layout: face
+  line1: 大橋祐紀 今季初ゴール
+  line2: 投入3分で流れが動く
+  tags: [大橋祐紀, ブラックバーン]
+  photo: assets/images/20261210_ohashi_first_goal/01_w.jpg
+  short_photo: assets/images/20261210_ohashi_first_goal/01_v.jpg
+
+answer: 大橋のゴールの2分後に同点となり、2対2で引き分けた
+watch: 次はホームのダービー・カウンティ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 大橋祐紀が投入されたあと、2点差の試合はどう変わったのか
+    tier: 報道
+    telop: 大橋祐紀、投入3分で今季初ゴール
+    say:
+      - text: イングランド2部、ブラックバーンの大橋祐紀が投入3分でゴール。
+        image: assets/images/20261210_ohashi_first_goal/01_w.jpg
+      - text: ノリッジに2点をリードされた後半22分、出番が来ました。
+      - text: 後ろから届いた長いボールを、大橋は諦めずに追いかけます。
+        image: assets/images/20261210_ohashi_first_goal/03_w.jpg
+      - text: 相手の戻したボールが弱くなったところへ、右足を伸ばして1点差。
+        emph: true
+      - text: その2分後に味方のバラジが決めて、2対2の引き分けになりました。
+        card: {type: table, title: ブラックバーン 2-2 ノリッジ, columns: [分, できごと], rows: [[50分, ノリッジが2点目], [67分, 大橋が出場], [70分, 大橋のゴール], [72分, バラジが同点]], highlight_row: 3}
+        image: assets/backgrounds/stadium.png
+      - text: 2部で一昨季9点、昨季10点の大橋に、待望の今季1点目です。
+        image: assets/images/20261210_ohashi_first_goal/01_w.jpg
+        card: none
+      - text: 地元紙の採点で、大橋はチーム最高の8点でした。
+        card: none
+        image: assets/images/20261210_ohashi_first_goal/01_w.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/world/detail/?464829-464829-fl
+      - https://www.espn.com/soccer/match/_/gameId/401880111
+      - https://www.footballchannel.jp/2026/12/09/post1061725/
+  - id: past
+    heading: 大橋祐紀の今季は、ここまでどんな出番だったのか
+    tier: 報道
+    telop: 大橋祐紀、今季はリーグ戦の交代出場が続く
+    say:
+      - text: 大橋はケガの影響もあり、今季のリーグ戦で交代出場が続いていました。
+        image: assets/images/20261210_ohashi_first_goal/03_w.jpg
+      - text: 今季ここまでの先発は、カップ戦の2試合でした。
+    official: false
+    sources:
+      - https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/283613/stats?league=eng.2
+      - https://www.soccer-king.jp/news/world/eng/20261209/2236011.html
+  - id: view
+    viewpoint: true
+    heading: 大橋祐紀の次の出番は、どこが見どころなのか
+    tier: 背景
+    telop: 次の試合の起用に注目
+    say:
+      - text: 見立てです。大橋は投入3分で、2点を追う試合を動かしました。
+        image: assets/images/20261210_ohashi_first_goal/01_w.jpg
+      - text: 次はダービー・カウンティ戦。この1点が起用につながるかに注目です。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/world/eng/20261209/2236011.html

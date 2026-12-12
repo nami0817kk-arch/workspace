@@ -1,0 +1,157 @@
+# 取材メモ（2026年12月6日）鈴木彩艶のヴィラと鎌田大地のパレスが3-3。前半0-3、パレスは最後のプレーで追いつかれ、連敗は7で止まる。現地メディアは鈴木を「3失点はどれも彼の責任ではない」とかばった（ニュースのショート。見せ方 Y＝エメリ監督の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401879215、12/5 15:00 UTC、ヴィラ・パーク）: アストン・ヴィラ 3-3 クリスタル・パレス。
+#       13分 マテタ（エリアの外から右足、右下の隅。アシスト ディサシ）／35分 ピノ（右足）／42分 マテタ（頭、ピノのクロス）
+#       45分 ヴィラ アリソン（マンザンビ）・ムバイェ（キャッシュ）／60分 ゴレツカ・マジョ／77〜78分 パレスはピノ・チルウェル・マテタを下げる
+#       79分 アリソン（角度のない右から）／84分 マジョ（頭、ムバイェのクロス）／90+5分 ムバイェ（コーナーキックの流れから右足）
+#       鈴木彩艶（ヴィラ）先発・交代なし・セーブ1。鎌田大地（パレス）先発・交代なし。
+#   ・ESPN 順位表（12/6 取得）: ヴィラ 14試合 勝ち点19 12位（4勝7分3敗）。パレス 14試合 勝ち点8 20位（最下位）。
+#   ・フットボールチャンネル 1061165（入口）: The False 9 が鈴木に6点「3失点はいずれも彼の責任ではない」、Birmingham Live が5点「マテタの1点目を防ぐためにできることはほとんどなかった」。76分にマテタのハットトリックを阻止。
+#   ・サッカーキング 2235078（入口）: パレスは連敗を7で止めたが最下位のまま。冨安はベンチ外。ムバイェは加入後初ゴール。
+#   ・The False 9（英語の元記事、全文）: 「Zion Suzuki 6: Mateta's opener was fired low into the bottom corner and the other two came from inside the box, so none of the three are on him. He came quickly off his line to deny Mateta a hat-trick in the second half, which kept the door open for what followed.」
+#       パレス側の採点: 「Daichi Kamada 6. Shielded the back three alongside Wharton while Villa had the ball. That was the job, and he did it until Villa's substitutes changed the game.」
+#       パレスのシュート5本、ヴィラ22本。ヴィラのコーナーキック12本、パレス0本。
+#   ・Birmingham Live（Yahoo 転載、全文）: 「Little he could have done to prevent Mateta's first. … Prevented Mateta from scoring his hat-trick in the 76th minute. 5」
+#   ・BBC（試合後、全文）: エメリ監督「I told them it was the worst moment I have had here with them.」「We were so close to losing today.」ヴィラはプレミアリーグで10試合負けなし（4勝6分）。3点差を追いかけて負けなかったのはプレミアリーグで初めて。
+#   ・ヴィラ公式（試合レポート）: 1点目は「leave Zion Suzuki with no chance」。後半に「Suzuki had to race off his line to deny Mateta」。リーグ10試合負けなしは2023年初め以来。
+#   ・パレス公式（フランク監督、Palace TV）: 「This should have been three points in the bag, after that performance during the whole match, no doubt about that.」「In the first-half, we were exceptionally good.」先発に Kamada。
+#   ・The Straits Times（ロイター配信の文）: パレスは14試合で勝ち点8の最下位。フランク監督は就任からリーグ4試合で勝ち点1。水曜のチェルシー戦も90分を過ぎて逆転負け。
+#   ・BBC（試合前日の会見、全文）: エメリ監督は鈴木について「We have to protect him」。→ 12/4 の回（コーナーキック）と重なるので台本では使わない。
+# 本人の言葉: 鈴木・鎌田の試合後の言葉は見つからなかった。監督の言葉（エメリ監督・フランク監督）はある。Y（エメリ監督）。
+# 気をつけた食い違い:
+#   ・どちらがどちらのクラブか: 鈴木＝アストン・ヴィラ（ホーム）、鎌田＝クリスタル・パレス（アウェー）。ESPN の名簿で確かめた。
+#   ・同点ゴールの時間: ESPN は 90+5分、Birmingham Live は「96th minute」、The False 9 は「4分の追加時間が過ぎて57秒後」。台本は「最後のプレー」「後半のアディショナルタイム」とだけ言い、分は言わない。
+#   ・ムバイェの表記: サッカーキングは「エンバイェ」、フットボールチャンネルは「ムバイェ」。チャンネルの過去の台本は「ムバイェ」。
+#   ・「3失点はどれも彼の責任ではない」は The False 9 の採点の文。Birmingham Live は5点で「1点目は防げなかった」とだけ書く（2点目・3点目には触れていない）。→ 「どれも」は The False 9 の言葉として言う。
+#   ・76分の飛び出し: フットボールチャンネル・サッカーキング・Birmingham Live が76分、ESPN の出来事には無い（ESPN のセーブは1）。分は報道として言う。
+#   ・パレスの監督はトーマス・フランク（就任4試合目。サージュ監督の後任）。
+#   ・前の回 20261204_suzuki_zion_villa_ck（エヴァートン戦のCK失点・グロベラーの絶賛・マジョの最年少ゴール）。今回はCKの話をしない。マジョは「途中出場の2人」に入れるだけ。
+# 写真（目で見た）: 01＝パレス公式のフランク監督（試合後の記事の主写真）、02＝ヴィラ公式の試合前日のギャラリー（説明に「Zion Suzuki training in the gym」、背番号1）、03＝ヴィラ公式の試合レポートの写真（鎌田大地がボールを追う）、04＝同（同点ゴールのあと叫ぶムバイェ、後ろに座り込む鎌田）、05＝ヴィラ公式のエメリ監督（試合後の記事の主写真）。
+#   鈴木の試合中の写真は見つからなかった（ヴィラ公式の試合レポートの写真4枚に鈴木はいない）。
+#   外したもの: The False 9 の写真2枚（別の選手・観客）、パレス公式の試合写真（誰か特定できない）、The Straits Times（ロイター）、Birmingham Live（PA）、サッカーキング（Getty）、BBC（ロゴの絵）。
+#   ヴィラ公式の画像は Content-Type が image/jpg で pressphoto が受け付けないため、scratchpad の小さな包み（IMAGE_TYPES に image/jpg を足すだけ）で pressphoto.main を呼んで取り込んだ。
+#   写真の記事: https://www.avfc.co.uk/news/2026/december/04/prematch-gallery-final-preparations-for-palace/
+#   写真の記事: https://www.avfc.co.uk/news/2026/december/05/report-aston-villa-v-crystal-palace/
+#             https://www.avfc.co.uk/news/2026/december/05/postmatch-unai-emery-post-crystal-palace/
+#             https://www.cpfc.co.uk/news/match-reports/report-highlights-palace-draw-at-villa-after-hosts-late-fightback/
+#             https://www.cpfc.co.uk/news/match-reaction/frank-gives-his-verdict-after-late-blow-at-villa-park/
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [鈴木彩艶, 鎌田大地, アストン・ヴィラ, クリスタル・パレス, エメリ監督, フランク監督, マテタ, ピノ, アリソン, マジョ, ムバイェ]
+
+short_style: Y
+short_hook_quote: ここに来てから、いちばん最悪の時間だ。
+short_photos:
+  - assets/images/20261206_suzuki_kamada_villa_palace/02_v.jpg
+  - assets/images/20261206_suzuki_kamada_villa_palace/03_v.jpg
+  - assets/images/20261206_suzuki_kamada_villa_palace/04_v.jpg
+  - assets/images/20261206_suzuki_kamada_villa_palace/05_v.jpg
+short_question: 前半で3点を失った鈴木彩艶。あなたなら、この試合に何点を付けますか。
+short_telops: []
+
+theme:
+  id: suzuki_kamada_villa_palace
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 鈴木彩艶、前半だけで3失点。鎌田大地との日本人対決で、現地が下した評価
+  hook: ""
+  question: 前半に3点を失った鈴木彩艶を、なぜ現地のメディアはかばったのか
+  takeaway: 1点目は隅への低いシュート、残り2点はエリアの中から。76分にマテタのハットトリックを止めた1本が、その後の3点につながった。鎌田のパレスは連敗を7で止めたが、3点のリードを最後のプレーで失った
+
+thumbnail:
+  layout: face
+  line1: 鈴木彩艶 前半3失点も
+  line2: 現地の採点は
+  tags: [鈴木彩艶, 鎌田大地]
+  photo: assets/images/20261206_suzuki_kamada_villa_palace/02_w.jpg
+  short_photo: assets/images/20261206_suzuki_kamada_villa_palace/02_v.jpg
+
+answer: 3失点はどれも彼の責任ではない。76分の飛び出しが反撃の扉を開けたままにした
+watch: 8日、ヴィラはホームでパリ・サンジェルマンとのチャンピオンズリーグ
+
+sections:
+  - id: what
+    main: true
+    heading: 鈴木彩艶と鎌田大地の日本人対決で、何が起きたのか
+    tier: 報道
+    telop: エメリ監督「ここに来てから、いちばん最悪の時間だ」
+    say:
+      - text: GK鈴木彩艶のヴィラと鎌田大地のパレスは、3対3の引き分け。0対3の前半のあと、ヴィラの監督はこう伝えました。
+      - voice: エメリ監督
+        text: ここに来てから、いちばん最悪の時間だ。
+        emph: true
+        image: assets/images/20261206_suzuki_kamada_villa_palace/05_w.jpg
+      - text: パレスは13分にマテタ、35分にピノ、42分にもマテタ。3点はすべて前半です。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/02_w.jpg
+      - text: 1点目はペナルティーエリアの外から隅への低いシュート、残りの2点はエリアの中からでした。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/03_w.jpg
+      - text: 鈴木に10点満点で6点を付けたイギリスの採点は、こう書いています。「3失点は、どれも彼の責任ではない」。
+        emph: true
+        image: assets/images/20261206_suzuki_kamada_villa_palace/02_w.jpg
+      - text: 76分、鈴木はゴールから素早く飛び出し、マテタのハットトリックを止めます。
+      - text: そこから79分、84分と、途中から入った2人が決めて1点差。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/05_w.jpg
+      - text: そして最後のプレー。コーナーキックの流れから、ムバイェが同点ゴールを決めました。
+        emph: true
+        image: assets/images/20261206_suzuki_kamada_villa_palace/04_w.jpg
+        card: {type: stats, title: アストン・ヴィラ 対 クリスタル・パレス, items: [["3-3", "", 前半は0対3], ["22", 本, ヴィラのシュート], ["5", 本, パレスのシュート]], focus: 0}
+      - text: 鎌田大地のパレスは、リーグ戦の連敗を7で止めましたが、3点のリードを守り切れませんでした。
+        card: none
+        image: assets/images/20261206_suzuki_kamada_villa_palace/03_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879215
+      - https://thefalse9.com/2026/12/aston-villa-player-ratings-vs-crystal-palace-3-3-mbaye-5-december.html
+      - https://uk.sports.yahoo.com/news/aston-villa-player-ratings-8s-170554054.html
+      - https://www.bbc.com/sport/football/articles/cj3vg71xp345o
+      - https://www.footballchannel.jp/2026/12/06/post1061165/
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235078.html
+      - https://www.straitstimes.com/sport/football/palace-suffer-more-late-pain-to-leave-emotional-frank-still-without-win
+  - id: kamada
+    heading: 鎌田大地のパレスは、なぜ3点差を守れなかったのか
+    tier: 報道
+    telop: フランク監督「勝ち点3は手の中にあったはず」
+    say:
+      - text: 鈴木彩艶と向き合った鎌田大地は、フル出場でした。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/03_w.jpg
+      - text: 同じ採点は鎌田にも6点。味方のMFウォートンと並び「最終ラインの前で守った」。
+      - text: ただし「ヴィラの交代選手が試合を変えるまでは」とも書いています。
+      - text: パレスのフランク監督は、試合のあとこう話しました。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/01_w.jpg
+      - voice: フランク監督
+        text: あの内容なら、勝ち点3は手の中にあったはずです。
+      - voice: フランク監督
+        text: 前半は、本当に素晴らしかった。
+        cont: true
+      - text: パレスは14試合で勝ち点8。最下位のままです。
+        card: none
+        image: assets/images/20261206_suzuki_kamada_villa_palace/04_w.jpg
+    official: false
+    sources:
+      - https://thefalse9.com/2026/12/crystal-palace-player-ratings-vs-aston-villa-3-3-mateta-5-december.html
+      - https://www.cpfc.co.uk/news/match-reaction/frank-gives-his-verdict-after-late-blow-at-villa-park/
+      - https://www.straitstimes.com/sport/football/palace-suffer-more-late-pain-to-leave-emotional-frank-still-without-win
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+  - id: view
+    viewpoint: true
+    heading: 3点を失った鈴木彩艶の1本は、試合の何を変えたのか
+    tier: 報道
+    telop: 76分の飛び出しが、残りの3点につながった
+    say:
+      - text: 見立てです。話を鈴木彩艶に戻すと、地元バーミンガムの採点は10点満点で5点。
+      - text: それでも「1点目は、ほとんど防ぎようがなかった」としています。
+      - text: 76分の飛び出しを、6点を付けた採点はこう書きました。
+      - text: 「そのあとの反撃の扉を、開けたままにした」。
+        image: assets/images/20261206_suzuki_kamada_villa_palace/02_w.jpg
+      - text: ヴィラはこれで、リーグ戦10試合負けなし。
+      - text: 次は8日、ヨーロッパの大会チャンピオンズリーグで、ホームにパリ・サンジェルマンを迎えます。
+    official: false
+    sources:
+      - https://thefalse9.com/2026/12/aston-villa-player-ratings-vs-crystal-palace-3-3-mbaye-5-december.html
+      - https://uk.sports.yahoo.com/news/aston-villa-player-ratings-8s-170554054.html
+      - https://www.avfc.co.uk/news/2026/december/05/report-aston-villa-v-crystal-palace/

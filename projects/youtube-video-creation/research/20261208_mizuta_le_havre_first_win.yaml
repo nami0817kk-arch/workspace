@@ -1,0 +1,22 @@
+slot: japanese
+date: "2026年12月8日"
+format: news
+no_main: true
+people: [水多海斗, ル・アーヴル, ランス]
+theme:
+  id: mizuta_le_havre_first_win
+  league: france
+  title: x
+sections:
+  - id: what
+    heading: x
+    tier: 報道
+    say:
+      - text: x
+    sources:
+      - https://hac.football/fr/posts/rc-lens-hac-0-1-enfin
+      - https://hac.football/fr/posts/rc-lens-hac-0-1-le-resume-de-la-rencontre
+      - https://hac.football/fr/posts/apres-rc-lens-hac-0-1-les-reactions
+      - https://www.football-zone.net/archives/689234
+      - https://www.football-zone.net/archives/689137
+      - https://www.football-zone.net/archives/689367

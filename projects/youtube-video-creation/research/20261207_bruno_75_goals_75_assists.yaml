@@ -1,0 +1,144 @@
+# 取材メモ（2026年12月7日）ブルーノ・フェルナンデスがプレミアリーグ通算で得点・アシストともに75以上に。史上8人目（ニュースのショート。見せ方 X。記録についての本人の言葉は無し）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com eng.1 summary event=401879210、2026-12-05、オールド・トラッフォード）: マンチェスター・ユナイテッド 3-1 コヴェントリー。
+#       8分 クーニャ（アシスト ブルーノ・フェルナンデス、スルーパス）／10分 クーニャ（アシスト ブルーノ）／30分 ブルーノ（右足、ゴールエリア右から右上へ。アシスト ダロト）／53分 ルドニのPK。
+#       ブルーノはこの試合 1ゴール2アシスト（ESPN の選手の数字）。
+#   ・マンチェスター・ユナイテッド公式「Bruno joins exclusive Premier League club」（全文）:
+#       「he is one of just eight players in the English top-flight to register both 75 goals and 75 assists, joining fellow United legends Ryan Giggs, Wayne Rooney and Teddy Sheringham」
+#       「Other illustrious names include Saturday's opposition manager, Frank Lampard, and his former England team-mate Steven Gerrard, as well as Mohammed Salah and Dennis Bergkamp.」
+#       「he's only played in the Premier League for six years … compared to others on the list who played almost their whole careers at this level」
+#       「the 10th time that Fernandes has scored or assisted three or more goals in a Premier League fixture, becoming only the second player to do so, with Wayne Rooney top of that particular list」
+#       次は火曜にホームでライプツィヒ戦、リーグはクリスタル・パレス戦（敵地）。
+#   ・同じ記事に埋め込まれた Squawka（Opta のデータを使う統計の発信元）の投稿: 「Bruno Fernandes is only the 8th player in Premier League history to reach 75 goals AND 75 assists.」
+#       ギグス 109G 162A／ルーニー 208G 103A／ランパード 177G 102A／ベルカンプ 87G 94A／サラー 193G 94A／ジェラード 102G 92A／（シェリンガム以下は埋め込みで切れている）
+#   ・サッカーキング 2235186（入口、全文）: プレミアリーグ通算243試合目で76ゴール76アシスト。「プレミアリーグ公式Xによると」史上8人目。
+#       一覧: ルーニー 208/103、サラー 193/94、ランパード 177/102、シェリンガム 146/75、ジェラード 120/92、ギグス 109/162、ベルカンプ 87/94。
+#       TNT Sports: プレミアリーグ通算150ゴール関与（計152）は、ユナイテッドの選手でルーニー、ギグス、スコールズに次ぐ4人目。
+#   ・Sports Mole（12/5、全文）: 「Opta data reveals that he has become the 35th player in Premier League history to make it to 150 Premier League goal involvements, with the attacker having scored 76 goals and provided 76 assists.」
+#   ・ESPN 順位表（eng.1、12/7 取得）: ユナイテッド 19位 14試合2勝5分7敗 勝ち点11（12/6 の回のときは18位。日曜の試合で1つ下がった）。
+#   ・ESPN 日程: 12/8 チャンピオンズリーグ ホームのライプツィヒ戦、12/13 敵地クリスタル・パレス戦。
+#   ・プレミアリーグ公式サイトの選手の数字のページは、本文が後から読み込まれる作りで requests では数字が読めなかった。8人の名前はクラブ公式、76と76は Opta（Sports Mole）とサッカーキングで確かめた。
+# 本人の言葉: 記録についての本人の言葉は見つからなかった（クラブ公式の記事・サッカーキング・Sports Mole・ニュース検索の見出しを当たった）。
+#   試合前に抗議の遅れを相手に謝った言葉はあるが、記録の話ではなく、12/6 の回（抗議とポチェッティーノ初勝利）と重なるので使わない。→ X。
+# 気をつけた食い違い:
+#   ・8人の顔ぶれ: クラブ公式・Squawka・サッカーキングは同じ7人＋ブルーノ。Tribal Football だけ「デ・ブライネ、ダビド・シルバ」を挙げていて食い違う → クラブ公式の7人を採る。
+#   ・ジェラードの得点: サッカーキングは120、Squawka の投稿は102 → 台本では数字を言わない。シェリンガムのアシスト（サッカーキング 75）も Squawka の側が切れていて突き合わせられない → 言わない。
+#       数字を言うのは2つの出どころで一致したルーニー（208と103）・ギグス（109と162）・ベルカンプ（87と94）だけ。画面の表は名前だけにする。
+#   ・「6年」: クラブ公式の言い方（six years）。台本は「6年あまり」。
+#   ・「3点以上に絡んだ試合が10回目、上はルーニーだけ」はクラブ公式の文。The Peoples Person は「1試合で得点とアシストの両方」と書き換えていて中身が違う → クラブ公式の文で言う。
+#   ・自分で数えたもの: 76＋76＝152。152÷243＝0.626 → 「1試合あたり0.63」。8人のうちアシストが得点より多いのはギグス（109と162）とベルカンプ（87と94）だけ（ジェラード・シェリンガムはどちらの数字でも得点のほうが多い）。同じ数で並ぶのはブルーノだけ。
+#   ・前の回 12/4 bruno_fourth_official（第4審判）・12/6 manutd_protest_poch_first_win（抗議・初勝利・クーニャの言葉）と重ならないよう、抗議・遅れ・監督の初勝利・12試合ぶりの話はしない。試合は「3対1で勝ったコヴェントリー戦」とだけ言う。
+# 写真（目で見た。すべてマンチェスター・ユナイテッド公式の記事の主写真）:
+#   03＝この試合でゴールを喜んで叫ぶブルーノ（「Bruno joins exclusive Premier League club」の主写真）／04＝この試合の得点のあとの輪。背番号19ムベウモの背中と、右に背番号8のブルーノ（「Who was our Player of the Match」の主写真）／
+#   05＝練習着のブルーノ（11月末の練習の記事）／06＝青いパーカーのブルーノの顔（11月のスポルティング戦の前の記事。縦に切ると450pxなのでショートの並びには入れない）／07＝ホームのユニフォームでボールを持つブルーノ、背番号8（11月の主将の話の記事。同じく縦は小さい）。
+#   外したもの: Sports Mole の主写真（Iconsport / ActionPlus の表記＝代理店）、試合リポートの主写真（クーニャ。12/6 の回でも使った）、サッカーキング（Getty）、Tribal Football（REUTERS の表記）。
+#   12/4 の回の Commons の写真（ポルトガル代表）・12/6 の回の写真（クーニャ、ポチェッティーノ）とは重ねていない。
+# 反応: 0件（作らない。approve は --no-voices）。
+slot: premier
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [ブルーノ・フェルナンデス, マンチェスター・ユナイテッド, コヴェントリー, ランパード監督, ルーニー, ギグス]
+
+short_style: X
+short_hook_word: 得点もアシストも76
+short_photos:
+  - assets/images/20261207_bruno_75_goals_75_assists/05_v.jpg
+  - assets/images/20261207_bruno_75_goals_75_assists/03_v.jpg
+  - assets/images/20261207_bruno_75_goals_75_assists/04_v.jpg
+short_question: ブルーノ・フェルナンデスは、ゴールとアシストをそれぞれ100まで伸ばせると思いますか。
+short_telops: []
+
+theme:
+  id: bruno_75_goals_75_assists
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: ブルーノ・フェルナンデスが史上8人目の記録。相手のベンチにいた先輩とは
+  hook: ""
+  question: ブルーノ・フェルナンデスが届いた「史上8人目」は、どんな記録なのか
+  takeaway: 243試合で76ゴール76アシスト。合わせて152を試合数で割ると1試合あたり0.63。8人のうち、得点とアシストが同じ数で並ぶのはブルーノだけ
+
+thumbnail:
+  layout: face
+  line1: ブルーノ・フェルナンデス
+  line2: プレミア史上8人目
+  tags: [ブルーノ・フェルナンデス, マンチェスター・ユナイテッド]
+  photo: assets/images/20261207_bruno_75_goals_75_assists/05_w.jpg
+  short_photo: assets/images/20261207_bruno_75_goals_75_assists/05_v.jpg
+
+answer: プレミアリーグ通算で得点とアシストがともに75以上。ルーニー、ギグス、相手の監督ランパードらに続く8人目
+watch: 8日、チャンピオンズリーグのライプツィヒ戦（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: ブルーノ・フェルナンデスは、どんな記録に届いたのか
+    tier: 報道
+    telop: 通算の得点とアシストが、ともに75以上
+    say:
+      - text: マンUの主将ブルーノが、プレミアリーグの歴史で8人しかいない記録に届きました。
+      - text: 通算の得点とアシストが、どちらも75以上です。
+      - text: 5日のコヴェントリー戦。開始10分までに2つのアシスト、30分には自分でも決めます。
+        image: assets/images/20261207_bruno_75_goals_75_assists/03_w.jpg
+      - text: 3対1で勝ったこの試合、チームの3点すべてに絡みました。
+      - text: これで通算243試合、76ゴール76アシスト。
+        emph: true
+        card: {type: stats, title: ブルーノ・フェルナンデス プレミアリーグ通算, items: [["76", ゴール, ""], ["76", アシスト, ""], ["243", 試合, ""]], focus: 1}
+      - text: 両方が75を超えた選手は、プレミアリーグの歴史でブルーノのほかに7人です。
+        card: none
+        image: assets/images/20261207_bruno_75_goals_75_assists/04_w.jpg
+      - text: ルーニー、ギグス、サラー、ジェラード、ベルカンプ、シェリンガム。
+        card: {type: points, title: 得点とアシストがともに75以上, items: [ルーニー, ギグス, サラー, ジェラード, ベルカンプ, シェリンガム]}
+      - text: そしてもう1人が、この日の相手コヴェントリーを率いていたランパード監督でした。
+        emph: true
+        card: none
+        image: assets/images/20261207_bruno_75_goals_75_assists/05_w.jpg
+    official: false
+    sources:
+      - https://www.manutd.com/en/news/bruno-fernandes-joins-exclusive-club-after-match-winning-display
+      - https://www.espn.com/soccer/match/_/gameId/401879210
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235186.html
+      - https://www.sportsmole.co.uk/football/man-utd/relegation-battle/news/exclusive-company-fernandes-joins-pl-list-and-shows-why-he-must-stay-in-january_610608.html
+  - id: speed
+    heading: ブルーノ・フェルナンデスの記録は、ほかの7人とどこが違うのか
+    tier: 報道
+    telop: プレミアリーグでプレーして6年あまり
+    say:
+      - text: ブルーノがプレミアリーグでプレーしたのは、まだ6年あまりです。
+        card: none
+        image: assets/images/20261207_bruno_75_goals_75_assists/07_w.jpg
+      - text: クラブの公式サイトは、ほかの7人を「キャリアのほとんどをこのリーグで過ごした選手」と書いています。
+      - text: 1試合で3点以上に絡んだのは、これが10回目。ブルーノより多いのはルーニーだけです。
+      - text: ゴールとアシストの合計が150を超えたのは、ユナイテッドの選手で4人目。
+      - text: 前の3人は、ルーニー、ギグス、スコールズです。
+    official: false
+    sources:
+      - https://www.manutd.com/en/news/bruno-fernandes-joins-exclusive-club-after-match-winning-display
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235186.html
+  - id: view
+    viewpoint: true
+    heading: ブルーノ・フェルナンデスの76と76は、8人の中でどう見えるのか
+    tier: 報道
+    telop: 得点とアシストが同じ数なのは、ブルーノだけ
+    say:
+      - text: 見立てです。76と76を足すと152。243試合で割ると、1試合あたり0.63です。
+      - text: ほぼ3試合に2回、得点に絡んできた計算になります。
+        card: {type: calc, title: 1試合あたり何点に絡んだか, terms: [["152", ゴール＋アシスト], ["243", 試合], ["0.63", 1試合あたり]], ops: [÷, ＝]}
+      - text: 8人のうち、アシストが得点より多いのはギグスとベルカンプの2人。
+        card: none
+        image: assets/images/20261207_bruno_75_goals_75_assists/06_w.jpg
+      - text: ギグスは109ゴールに162アシスト。ルーニーは208ゴールに103アシストでした。
+      - text: 得点とアシストがちょうど同じ数で並ぶのは、ブルーノだけです。
+        emph: true
+      - text: 一方でチームは、14試合で勝ち点11の19位。降格圏にいます。
+      - text: 主将のこの数字を、順位につなげられるかどうかです。
+      - text: 次は8日、ヨーロッパの大会チャンピオンズリーグで、ドイツのライプツィヒをホームに迎えます。
+    official: false
+    sources:
+      - https://www.manutd.com/en/news/bruno-fernandes-joins-exclusive-club-after-match-winning-display
+      - https://www.soccer-king.jp/news/world/eng/20261206/2235186.html
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://www.manutd.com/en/news/who-was-man-utd-player-of-the-match-v-coventry-dec-2026
+      - https://www.manutd.com/en/news/match-report-manchester-united-3-coventry-1

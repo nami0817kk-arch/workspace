@@ -1,0 +1,135 @@
+# 取材メモ（2026年12月6日）伊藤洋輝、バイエルンで「ひそかな勝ち組」。Sky の記者が左サイドバックでの出来を評価（ニュースのショート。見せ方 X＝強い一言から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS の見出しだけ）。
+# 題材の元: Football Tribe 362271（12/5 20:23 JST）「伊藤洋輝が評価を高める『バイエルンの陰の立役者』」。
+# 元のドイツ語の記事: FCBinside（バイエルンを追うファン向けのニュースサイト。クラブ公式ではない）12/4 12:00 UTC
+#   「Heimlicher Gewinner beim FC Bayern: Hiroki Ito spielt sich in den Vordergrund」
+#   https://fcbinside.de/2026/12/04/heimlicher-gewinner-beim-fc-bayern-hiroki-ito-spielt-sich-in-den-vordergrund/
+#   【言葉の食い違い】見出しの「Heimlicher Gewinner」は「ひそかな勝ち組（陰の勝者）」。Tribe の「陰の立役者」は意訳。台本は「ひそかな勝ち組」と訳す。
+#   誰が言ったか: 評価の言葉は Sky の記者フロリアン・プレッテンベルク氏。ポッドキャスト「Mia san vier」で:
+#     „Ito ist jemand, der gerade auch Chancen nutzt, der gestern für mich als Linksverteidiger ein richtig ordentliches Spiel gemacht hat"
+#     → 「伊藤は今、チャンスをしっかり生かしている。昨日は左サイドバックとして、本当にしっかりした試合をしたと思う」。
+#     Tribe の「与えられたチャンスを確実に生かす選手」は少し強い。台本は原文に寄せる。
+#     ポッドキャストそのものは聞いていない（FCBinside の引用だけ）。左足でビルドアップできる点・セットプレーの守備で高さが武器になる点は、FCBinside の地の文（プレッテンベルク氏の見方の要約）なので、鉤括弧にしない。
+#   FCBinside の地の文: ライマーがけがで離脱、ウパメカノはヘルタ戦で膝の問題で交代。伊藤は左サイドバックとセンターバックの両方ができる。冬の中断まで過密日程。長くけがで出られなかった。
+# 試合（ESPN）:
+#   ・12/1 DFBポカール ラウンド16 バイエルン 6-1 ヘルタ（ESPN 401932935）。伊藤は先発し、交代の記録なし（フル出場）。ウパメカノは67分に得点、85分にビンダーと交代。
+#     【日付】Tribe は「12月2日」（日本時間）。ESPN 19:45 UTC＝現地 12/1。プレッテンベルク氏の「昨日」とも合う。台本は現地の日付で「12月1日」。
+#   ・12/4 ブンデス第12節 バイエルン 1-0 パーダーボルン（ESPN 401884718）。伊藤は85分にブラウンと交代で出場。11分オリーズの得点。
+#   12/5 の回（20261205_ulreich_bayern_top）でパーダーボルン戦は扱った（伊藤は85分から、の1行だけ）。今回はポカールの先発と評価が中心で、ウルライヒの話はしない。
+# 本人の言葉: 見つからなかった（FCBinside・Tribe とも本人のコメント無し）。X。
+# 反応: 0件。
+# 写真（2026-12-06 に全部差し替えた）: 前の3枚は FCBinside の記事の主写真で、表記が IMAGO（写真代理店）だったので外し、置き場からも消した。
+#   01＝ゲキサカの写真ニュース（11月17日の日本代表のパラグアイ戦、背番号21。表記 ©Koki NAGAHAMA/GEKISAKA＝ゲキサカの撮影）。顔がはっきり写るのでサムネに使う。
+#   02＝ゲキサカの写真ニュース（11月の日本代表のブラジル戦、背番号21。縦は伊藤に寄せて手で切った。左の黄色いユニフォームはブラジルの選手）。
+#   03＝ゲキサカの写真ニュース（パラグアイ戦、背番号21がボールを蹴る場面）。
+#   04＝Commons「Hiroki Ito VfB Stuttgart.jpg」（CC BY 3.0 / Jeollo von VfB-exklusiv.de、伊藤洋輝本人と明記。2021年のシュトゥットガルト時代）。
+#   背番号21＝伊藤洋輝は、ゲキサカの同じ写真ニュースの先発・交代の一覧（ブラジル戦 DF21 伊藤洋輝／パラグアイ戦 46分→DF21 伊藤洋輝）で確かめた。
+#   バイエルン公式（fcbayern.com）は今回も requests が時間切れで取れなかった。バイエルンでの写真は1枚も無い（4枚とも日本代表かシュトゥットガルト時代）。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [伊藤洋輝, バイエルン, ヘルタ, プレッテンベルク, ライマー, ウパメカノ, コンパニ監督]
+
+short_style: X
+short_hook_word: ひそかな勝ち組
+short_photos:
+  - assets/images/20261206_ito_hiroki_bayern_unsung/01_v.jpg
+  - assets/images/20261206_ito_hiroki_bayern_unsung/02_v.jpg
+  - assets/images/20261206_ito_hiroki_bayern_unsung/03_v.jpg
+  - assets/images/20261206_ito_hiroki_bayern_unsung/04_v.jpg
+short_question: 伊藤洋輝は、このままバイエルンの先発に定着できると思いますか。
+short_telops: []
+
+theme:
+  id: ito_hiroki_bayern_unsung
+  league: germany
+  league_name: ブンデスリーガ
+  prefix: ""
+  title: 伊藤洋輝、バイエルンの「ひそかな勝ち組」。ドイツの記者が挙げた理由
+  hook: ""
+  question: 伊藤洋輝は、なぜバイエルンで評価を上げているのか
+  takeaway: ライマーがけがで離れ、ウパメカノも膝で交代した週に、ポカールで左サイドバックとしてフル出場。左右どちらの守備の位置もできることが、過密日程で効く
+
+thumbnail:
+  layout: face
+  line1: 伊藤洋輝 バイエルンで
+  line2: ひそかな勝ち組
+  tags: [伊藤洋輝, バイエルン]
+  photo: assets/images/20261206_ito_hiroki_bayern_unsung/01_w.jpg
+  short_photo: assets/images/20261206_ito_hiroki_bayern_unsung/01_v.jpg
+
+answer: 出番が来た試合で結果を出していること。ヘルタ戦は左サイドバックでフル出場した
+watch: 冬の中断までの過密日程で、伊藤が先発を続けられるか
+
+sections:
+  - id: what
+    main: true
+    heading: 伊藤洋輝は、バイエルンでどう評価されているのか
+    tier: 報道
+    telop: 伊藤洋輝はバイエルンの「ひそかな勝ち組」
+    say:
+      - text: けが人が続くバイエルンで、伊藤洋輝が「ひそかな勝ち組」と書かれました。ドイツの記者はこう話します。
+      - voice: プレッテンベルク
+        text: 伊藤は今、チャンスをしっかり生かしている。
+        emph: true
+      - voice: プレッテンベルク
+        text: 昨日は左サイドバックとして、
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/03_w.jpg
+        cont: true
+      - voice: プレッテンベルク
+        text: 本当にしっかりした試合をしたと思う。
+        cont: true
+      - text: 昨日とは、12月1日のドイツカップ、ヘルタ戦。伊藤は左サイドバックで先発し、最後までプレーしました。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/02_w.jpg
+        card: {type: table, title: 伊藤洋輝 今週のバイエルン, columns: [日付, 大会, 相手, 結果, 伊藤], rows: [[12月1日, ドイツカップ, ヘルタ, 6-1 勝ち, フル出場], [12月4日, リーグ, パーダーボルン, 1-0 勝ち, 85分から]], highlight_row: 0}
+      - text: 記者は、左足でボールを運べることも挙げています。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/01_w.jpg
+      - text: コーナーキックなどのセットプレーの守りでは、高さが武器になるといいます。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/03_w.jpg
+        card: none
+      - text: けが人が続く守備陣で、左サイドバックとセンターバックの両方ができる伊藤。先発に定着できるかが注目です。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/02_w.jpg
+        emph: true
+    official: false
+    quotes_from: [FCBinside]
+    sources:
+      - https://fcbinside.de/2026/12/04/heimlicher-gewinner-beim-fc-bayern-hiroki-ito-spielt-sich-in-den-vordergrund/
+      - https://football-tribe.com/japan/2026/12/05/362271/
+      - https://www.espn.com/soccer/match/_/gameId/401932935
+  - id: why
+    heading: なぜ今、伊藤洋輝の出番が大事なのか
+    tier: 報道
+    telop: ライマーは離脱、ウパメカノは膝で交代
+    say:
+      - text: バイエルンの守備では、主力にけが人が続いています。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/03_w.jpg
+      - text: 守備の主力のライマーは、けがで離脱中。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/02_w.jpg
+      - text: センターバックのウパメカノも、ヘルタ戦で膝の問題を抱え、85分に交代しました。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/01_w.jpg
+      - text: その穴を埋める選手として、伊藤の名前が挙がっています。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/04_w.jpg
+    official: false
+    sources:
+      - https://fcbinside.de/2026/12/04/heimlicher-gewinner-beim-fc-bayern-hiroki-ito-spielt-sich-in-den-vordergrund/
+      - https://www.espn.com/soccer/match/_/gameId/401932935
+      - https://www.espn.com/soccer/match/_/gameId/401884718
+  - id: view
+    viewpoint: true
+    heading: 伊藤洋輝は、この冬に先発をつかめるのか
+    tier: 報道
+    telop: けがに泣いた時間を越えて、冬の過密日程へ
+    say:
+      - text: 見立てです。伊藤はバイエルンに来てから、長くけがで試合に出られませんでした。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/01_w.jpg
+        card: none
+      - text: いまは、その伊藤に出番が回ってきています。冬の中断までは、試合が詰まっています。
+        image: assets/images/20261206_ito_hiroki_bayern_unsung/03_w.jpg
+      - text: 左サイドバックとセンターバック、2つの位置を任せられる選手は、監督にとって大きな助けです。
+      - text: 12月4日のリーグ戦では、終盤の85分から出場しました。
+      - text: ライマーが戻るまでに、出番を増やせるかが次の焦点です。
+    official: false
+    sources:
+      - https://fcbinside.de/2026/12/04/heimlicher-gewinner-beim-fc-bayern-hiroki-ito-spielt-sich-in-den-vordergrund/
+      - https://football-tribe.com/japan/2026/12/05/362271/

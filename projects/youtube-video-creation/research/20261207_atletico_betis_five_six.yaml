@@ -1,0 +1,158 @@
+# 取材メモ（2026年12月7日）ラ・リーガ第15節 アトレティコ・マドリード 5-6 ベティス。2対0→2対4→5対4→5対5→99分に5対6（ニュースのショート。見せ方 Y＝決勝点のエザルズリ本人の言葉から始める）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは各社の一覧ページとニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401882784、リヤド・エア・メトロポリターノ、12/6 20:00 UTC）: アトレティコ 5-6 ベティス（前半 2-1）。
+#       6分 プビル（イ・ガンインのCKから）。31分 ジュリアーノ・シメオネ（デイヴィッドの頭の落とし）。39分 イスコ（ベジェリンから）→ 前半 2-1。
+#       46分 エザルズリ（デオッサから、速攻）。51分 クチョ・エルナンデス。55分 デオッサ（エリアの外から）→ 2-4。
+#       56分 アトレティコが3人交代（フリアン・アルバレス、コケ、メンドーサ）。58分 イスコ→セバージョス。
+#       64分 バエナ。67分 デイヴィッド。81分 グリマルドのPK → 5-4。86分 パロット（セバージョスのスルーパス）→ 5-5。
+#       90+9分 エザルズリ（アントニーから、速攻）→ 5-6。78分 バルトラに警告、90+5分 セバージョスに警告。
+#   ・marca の試合記事「Abde liquida un partido inolvidable」（全文）:「11 dianas y diez goleadores」（11点・得点者10人）。
+#       2-0、2-4、5-4 と動いた。グリマルドのPKは「un penalti repetido tras fallarlo」（1本目は外し、やり直し）。最後はアトレティコのCKのあと、バエナが失ったところからの速攻。
+#   ・marca「Abde, el héroe de una noche de locura」（全文、Movistar での言葉）:
+#       「Yo sabía que Antony siempre que está ahí me busca. No podía más, pero tenía que dar esa última carrera. Lo he dado todo, me ha visto, ni me lo he pensado, lo he puesto al segundo palo como siempre y gracias a Dios que ha entrado」
+#       「Sobre todo euforia. Estoy muy cansado y no me da para pensar ahora, ha sido una locura.」「Nos afianzamos ahí con el cuarto puesto, nos acercamos al Atlético de Madrid」
+#   ・marca「Pellegrini: "Hace mucho tiempo que no veía un partido de esta categoría"」（全文、Movistar）: ベティスの監督はマヌエル・ペジェグリーニ（「Manuel Pellegrini, técnico del Betis」）。
+#       「Fue un partido para cansarse mentalmente y físicamente. Hace mucho tiempo que no veía un partido de esta categoría, con este marcador. Ninguno de los dos equipos merecía perder. Felicitar al Atlético y a Simeone」
+#       やり直しのPK:「si Bartra entró antes y el árbitro decidió que había que repetirlo, no había nada que hacer」。次は水曜のCLコモ戦。
+#   ・AS の試合記事「Ganó el Betis en la oda al fútbol」（全文）: 3位と4位の対戦。後半開始16秒で同点。PKは1本目をGKバジェスが止めたが、バルトラがエリアの線を踏んでいてやり直し。追加タイムは9分。アトレティコの監督はシメオネ（「Los de Diego Simeone」）。
+#   ・ムンド・デポルティーボの試合記事（全文）: 観客 67,006人。「Tres goles en nueve minutos. 2-4」。最後は「con córner a favor en el último segundo」からの速攻。後半開始「17秒」。
+#   ・Esto es Atleti「Koke estalla tras la derrota…」（全文、Movistar Plus）:
+#       「Fue un partido loco, teníamos dos goles ganado el partido y no puede ser lo que nos ha pasado. … No nos puede pasar lo que ha pasado hoy. Nos han marcado cuatro goles, hemos dado la vuelta al partido y nos lo han vuelto a dar la vuelta. No puede pasar」
+#       「El miércoles tenemos una final en Eindhoven」
+#   ・ESPN 順位表（12/7 取得）: 1位バルセロナ 16試合 勝ち点45、2位レアル・マドリード 37、3位アトレティコ 16試合 34、4位ベティス 15試合 30。
+#   ・ESPN の日程: 12/9 CL アトレティコは敵地でPSV、ベティスはホームでコモ。
+# 本人の言葉: あり（エザルズリ・ペジェグリーニ監督・コケ。どれも Movistar。台本の言葉はスペイン語を私が日本語にしたもの。語順はなぞらず、意味は変えていない）。Y。
+#   **シメオネ監督の試合後の言葉は見つからなかった**（marca のアトレティコの一覧・ムンド・デポルティーボ・AS・Esto es Atleti・ニュース検索の見出しを当たった。載っていたのは試合前日の会見と、試合前の一言だけ。アトレティコ公式サイトは 403）。→ 台本ではシメオネの言葉を使っていない。
+# 気をつけた食い違い:
+#   ・得点の分: AS の記録は全部 ESPN より1分早い（5・30・38・45・50・54・63・66・80・85・98分）。ムンド・デポルティーボは ESPN と同じ（2点目のエザルズリだけ 47分）。→ ESPN を正とした。
+#     後半の最初の得点は ESPN「46分」、AS「16秒」、ムンド・デポルティーボ「17秒」→ 台本は「後半が始まってすぐ」と言い、秒は言わない。
+#   ・最後の得点: ESPN「90+9分」、marca・AS「99分」「98分」→ 台本は「99分」（ESPN の 90+9）。
+#   ・コケの言葉: 見出しに「dos veces ganado（2回勝ちかけた）」とする媒体もあるが、本文は「teníamos dos goles ganado el partido（2点差で勝っていた）」→ 本文のほうで訳した。
+#   ・「9分間で3点」: ESPN の 46・51・55分（ムンド・デポルティーボも「nueve minutos」）。
+#   ・得点者10人は自分でも数えた: プビル、ジュリアーノ、イスコ、エザルズリ（2点）、クチョ、デオッサ、バエナ、デイヴィッド、グリマルド、パロット。
+# 【言わないこと】最初の2点の分（6分・31分。ショートの尺に締めの言葉を入れるため行をまとめた）／得点者が10人いたこと／「ラ・リーガで11点の試合は何年ぶり」等の記録（どの原文にも書いていない）／「ベティスがアトレティコの本拠地で2勝目」（marca の書き方が曖昧）／期待値（xG）／シメオネ監督の今週の発言をめぐる騒ぎ（この試合の話ではない）／オフサイドで取り消されたイ・ガンインのオーバーヘッド。
+# 前の本との重なり: 12/3 yamal_atletico_goal（バルセロナ 2-1 アトレティコ。「差は6に広がりました」）・12/6 inter_frosinone_four_four（1対4から4対4、「〜夜。〜が見たもの」の題、キヴ監督の言葉から入る組み立て）。
+#   → こちらは選手本人の言葉から入り、点の動きを4行で追い、負けた側の主将の言葉で締める。題の結びも変えた。
+# 写真（目で見た。7枚。**全部 Wikimedia Commons**。12/7 に親の指示で、通信社 EFE の配信だった試合の写真（marca・AS 掲載）と、クラブ公式SNS（@Atleti）が出どころのコケの写真を全部外して取り直した）:
+#   01＝エザルズリの顔の大写し（File:Abdessamad Ezzalzouli Morocco v Norway 7 June 2026-38.jpg、CC BY-SA 4.0、Bryan Berlin、2026-06-07。下に写っていた子供は切った）。
+#   02＝エザルズリの上半身（同 -12.jpg、CC BY-SA 4.0、Bryan Berlin）。 03＝ドリブルするエザルズリ、背番号17（同 -76.jpg、CC BY-SA 4.0、Bryan Berlin）。
+#     **3枚ともモロッコ代表の姿（2026年6月のノルウェー戦）で、ベティスの姿でも、この試合の写真でもない。**Commons にベティスの姿の写真は無い。被写体は `portrait` が Wikidata で照合（アブデ・エザルズリ）。
+#   04＝ベンチに座るペジェグリーニ監督、ベティスの上着（File:Manuel Pellegrini 2022.jpg、CC BY-SA 3.0、Vyacheslav Evdokimov、2022-02-17）。
+#   05＝コケ、アトレティコの練習着（File:Koke 2019.jpg、CC BY-SA 3.0、Анна Нэсси、2019-10-01。**7年前**。元が 1081x1119 と小さく、縦で約1.7倍）。**コケの言葉の行だけに使う。**08 は 05 の写し（ショートは前の行と同じ写真の指定を外して主役の写真に戻すので、2行目に別名で指定するため）。
+#   06＝メトロポリターノの中、空の客席（File:Estadio Metropolitano - Atlético de Madrid - Septiembre 2022 (2).jpg、CC BY-SA 4.0、Cabeza2000）。
+#   07＝メトロポリターノの中、試合中の全景（File:Wanda Metropolitano inside.jpg、CC BY-SA 4.0、Event、2017-09-23。**この試合ではない**。選手は豆粒で人は特定できない）。
+#   CC BY / BY-SA の表示は credits.json に控えてある（概要欄に出る）。この試合の写真は1枚も無いので、台本で「この試合の写真」とは言わない。
+#   「パロットが同点」の行は、人ではなくスタジアム（07）にした。
+# 画面: 行の image: は _w。ショートは隣の NN_w_v.jpg（＝NN_v.jpg の写し）に差し替わる。ただし**冒頭に上がるエザルズリの言葉の2行は差し替えが効かず、_w の真ん中がそのまま縦に切られる**ので、顔が左右の真ん中にあって引きの 02_w を置いた（01_w だと顔が大きすぎて額と目しか映らなかった）（4コマで確かめた）。
+#   得点の表は入れていない（縦の画面では表が顔にかかるため。draft の「表を出していません」のヒントは承知のうえ）。
+#   言葉の節はコケ → ペジェグリーニ監督の順（ショートは締めの「チャンネル登録」の行が前の行の写真を引き継ぐ。コケを最後に置くとコケの写真がそこに出るので、監督を最後にした）。
+# 反応: 0件（作らない）。
+slot: laliga
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [エザルズリ, ベティス, アトレティコ・マドリード, ペジェグリーニ監督, コケ, イスコ, パロット]
+
+short_style: Y
+short_hook_quote: もう限界でした。
+short_photos:
+  - assets/images/20261207_atletico_betis_five_six/02_v.jpg
+  - assets/images/20261207_atletico_betis_five_six/01_v.jpg
+  - assets/images/20261207_atletico_betis_five_six/03_v.jpg
+short_question: 5点取って負けたアトレティコ。いちばん痛かった失点は、どれだと思いますか。
+short_telops: []
+
+theme:
+  id: atletico_betis_five_six
+  league: spain
+  league_name: ラ・リーガ
+  prefix: ""
+  title: ベティスがアトレティコに6対5。99分に走ったエザルズリが語ったこと
+  hook: ""
+  question: 5点を取ったアトレティコは、なぜ本拠地で負けたのか
+  takeaway: アトレティコは2点差を9分間でひっくり返され、5対4にしたあとも86分と99分に失点した。首位バルセロナとは勝ち点11差、1試合少ない4位ベティスとは4差になった
+
+thumbnail:
+  layout: face
+  line1: ベティスが6対5
+  line2: 99分の6点目
+  tags: [ベティス, アトレティコ・マドリード]
+  photo: assets/images/20261207_atletico_betis_five_six/02_w.jpg
+  short_photo: assets/images/20261207_atletico_betis_five_six/02_v.jpg
+
+answer: 2点差を9分間で逆転され、5対4にしたあとも86分と99分に決められた
+watch: 12月9日、チャンピオンズリーグ。アトレティコはPSV戦、ベティスはコモ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 5点を取ったアトレティコは、どうやって負けたのか
+    tier: 報道
+    telop: アトレティコ 5-6 ベティス。決勝点は99分
+    say:
+      - text: ラ・リーガで両チーム合わせて11点。最後の1点は99分、ベティスのエザルズリでした。
+        image: assets/images/20261207_atletico_betis_five_six/01_w.jpg
+      - voice: エザルズリ
+        text: もう限界でした。
+        emph: true
+        image: assets/images/20261207_atletico_betis_five_six/02_w.jpg
+      - voice: エザルズリ
+        text: でも、あの最後のひと走りだけは、やらないといけなかった。
+        cont: true
+      - text: 先に2点を取ったのはアトレティコ。ベティスは39分、イスコが1点を返します。
+        image: assets/images/20261207_atletico_betis_five_six/07_w.jpg
+      - text: 後半は始まってすぐ同点。55分までにさらに2点を取り、2対4と逆転します。
+        image: assets/images/20261207_atletico_betis_five_six/03_w.jpg
+      - text: アトレティコも64分、67分、81分のペナルティーキックで、5対4と再び前に出ました。
+        image: assets/images/20261207_atletico_betis_five_six/06_w.jpg
+      - text: ところが86分、ベティスのパロットが同点。
+        image: assets/images/20261207_atletico_betis_five_six/07_w.jpg
+      - text: そして99分。相手のコーナーキックから一気に走ったエザルズリが、6点目を決めました。
+        emph: true
+        image: assets/images/20261207_atletico_betis_five_six/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401882784
+      - https://www.marca.com/futbol/primera-division/cronica/2026/12/06/abde-liquida-partido-inolvidable.html
+      - https://www.marca.com/futbol/betis/2026/12/06/abde-heroe-noche-locura-podia-tenia-dar-ultima-carrera.html
+      - https://as.com/futbol/gano-el-betis-en-la-oda-al-futbol-f202612-n/
+      - https://www.mundodeportivo.com/futbol/atletico-madrid/20261206/1004260032/betis-reina-atletico-noche-loca-caotica-surrealista-e-historica.html
+      - https://www.marca.com/futbol/atletico/2026/12/06/lamine-tampoco-isco.html
+  - id: words
+    heading: 6対5のあと、ベティスの監督とアトレティコの主将は何と言ったか
+    tier: 報道
+    telop: ペジェグリーニ監督「どちらも負けに値しなかった」
+    say:
+      - text: アトレティコの主将コケは、こう話しています。
+        image: assets/images/20261207_atletico_betis_five_six/05_w.jpg
+      - voice: コケ
+        text: 2点差で勝っていた試合です。
+      - voice: コケ
+        text: 今日のようなことは、あってはいけません。
+        cont: true
+        image: assets/images/20261207_atletico_betis_five_six/08_w.jpg
+      - voice: ペジェグリーニ監督
+        text: こんな試合は、長いこと見ていませんでした。
+        image: assets/images/20261207_atletico_betis_five_six/04_w.jpg
+      - voice: ペジェグリーニ監督
+        text: どちらも、負けに値しなかった。
+        cont: true
+    official: false
+    sources:
+      - https://www.marca.com/futbol/betis/2026/12/06/pellegrini-veia-partido-categoria.html
+      - https://www.estoesatleti.es/noticias/koke-estalla-derrota-atletico-real-betis/20261206231410043877.html
+  - id: view
+    viewpoint: true
+    heading: エザルズリの6点目で、アトレティコとベティスの差はどうなったか
+    tier: 報道
+    telop: アトレティコは首位と11差。ベティスが4差に
+    say:
+      - text: 見立てです。エザルズリの1点で、3位アトレティコは首位バルセロナと勝ち点11差に。
+        image: assets/images/20261207_atletico_betis_five_six/02_w.jpg
+      - text: 4位ベティスは1試合少ないまま、アトレティコまで4差に迫りました。
+      - text: 次は12月9日のチャンピオンズリーグ。アトレティコは敵地オランダへ、ベティスはホームでコモを迎えます。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/esp.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261209

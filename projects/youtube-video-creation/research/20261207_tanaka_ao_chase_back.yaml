@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月7日）田中碧が自陣まで全力で追いかけてカウンターを止めた場面と、地元2紙の採点（ニュースのショート。見せ方 X。田中本人の試合後の言葉は無し）
+# 取材: 2026-12-07。WebFetch と python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 【日付の確認】試合は 2026-12-05（プレミアリーグ第14節、リーズ 2-1 イプスウィッチ、エランド・ロード）。入口のゲキサカ 464672 は 12/6 10:58 公開で、この試合の記事。
+#   もう1本の入口、フットボール・トライブ 362323（12/6 17:51 公開）は、MOT Leeds News の「How James Trafford and other Leeds players have reacted to Ao Tanaka contract announcement」を紹介する記事で、
+#   その元記事は 11/27 公開（Yahoo Sports 転載の日付で確かめた）。トラッフォード・ロドンの反応も、インスタグラムの「リーズのために走る」も 11/27 の話 → 12/5〜12/6 の出来事ではないので、台本には入れない。
+#   代わりに「仲間」の話は、12/5 の試合後の場面（クラブ公式）を使う。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com eng.1 summary event=401879211、2026-12-05 15:00 UTC、エランド・ロード、観客36,724）: リーズ 2-1 イプスウィッチ。
+#       4分 カルバート・ルーウィン（左足）／68分 フロレンティーノ（アシスト ジャック・クラーク）／90+1分 カルバート・ルーウィン（頭、アシスト ヌメチャ）。
+#       64分 イサハク→前田大然／75分 エメルソン→フレミング／76分 田中碧→ハリー・ウィルソン、ジャスティン→ヌメチャ。田中は先発（CM）。
+#       シュート リーズ10本（枠内3）・イプスウィッチ6本（枠内1）。支配率 57.8% 対 42.2%。
+#       ※ESPN の実況には守備（タックル）の記録が無く、追走の場面の分は ESPN では確かめられない。
+#   ・ゲキサカ 464672（入口、全文）: 第14節、2-1。田中は「後半31分まで」（＝76分、ESPN と一致）。「ホームで先発した公式戦の連続無敗記録を31試合(27勝4分)に」。
+#       「先制して迎えた前半9分、相手FWエメルソンにカウンターを仕掛けられると、田中は全力で追走。自陣ペナルティエリア付近まで戻ってボールを奪い返した。同26分にもサイドでMFアブドゥル・ファタウ・イサハクの突破を阻む」。
+#       ヨークシャー・イブニング・ポスト 7点、ヨークシャー・ポスト 6点。
+#   ・ヨークシャー・イブニング・ポスト（Lee Sobot の採点、12/5。MSN 転載 AA2iWcGM。採点は写真の説明に1人ずつ。8番目＝田中）:
+#       "7 - Very strong in the middle of the park with two very strong pieces of defending tracking back to win the ball back which the crowd loved. Tougher after the break."
+#   ・ヨークシャー・ポスト（採点、12/5。MSN 転載 AA2iVjnd、全文）:
+#       "Ao Tanaka – one excellent defensive run in the first half to track Emersonn all the way back into his penalty area and tackle him, but his substitution showed that like many of his team-mates, he did not really do enough 6"
+#       同じ記事: カルバート・ルーウィンの2点で "moved Leeds up to fifth in the Premier League"。
+#   ・Leeds Live（採点、12/5。MSN 転載 AA2iWcHT）: 田中 6。"Won possession using his strength multiple times. … Good pass forward in build-up to Calvert-Lewin's fantastic chance on 76 minutes"（台本では使わない。控え）。
+#   ・リーズ公式「Tarik's special guests, Japan reunion and off-camera moments from Leeds 2-1 Ipswich」（12/6）:
+#       "A gleeful Ao Tanaka running 10 yards to leap onto the back of Dominic Calvert-Lewin as they walked around the pitch at full-time. Tanaka then had a sit down and a chat in the tunnel area with Japan team-mate Daizen Maeda of Ipswich."
+#   ・リーズ公式「Graham Smyth's Ipswich Town Verdict」（12/6）: "on the rare occasion they got forward both Tarik Muharemović and Ao Tanaka raced back to snuff out slight hints of danger"。
+#   ・ESPN 順位表（eng.1、12/7 取得）: リーズ 5位 14試合6勝5分3敗 勝ち点23。
+#   ・ESPN 日程: 次は 12/12 15:00 UTC（日本時間13日0時）敵地リヴァプール戦。その次のホームは 12/19 フラム戦。
+# 本人の言葉: 田中の試合後の言葉は見つからなかった（リーズ公式の試合後の記事は監督とカルバート・ルーウィンだけ。ゲキサカ・地元3紙・ニュース検索の見出しを当たった）。→ X。
+# 気をつけた食い違い・扱い:
+#   ・追走の場面の「前半9分」「26分」はゲキサカだけ。ESPN で確かめられないので、台本では分を言わず「先制した直後の前半」とする（先制は ESPN で4分、ヨークシャー・ポストも in the first half）。
+#   ・地元紙の評は英語の原文から訳した（ゲキサカの要約を写していない）。媒体名は読み上げない（「地元紙」「別の地元紙」）。
+#   ・Leeds Live は "fourth win in four games" と書くが、12/2 に敵地マンチェスター・シティ戦で負けている（11/29・12/1 の回のメモ）。使わない。
+#   ・読み（VOICEVOX の audio_query の kana で確かめた）: 「カルバート＝ルーウィン」は「＝」で切れるので、ゲキサカと同じ「カルバート・ルーウィン」と書く。「そのあと通路では」は「アトツウロ」とつながるので読点を入れた。追走＝ツイソオ、自陣＝ジジン、地元2紙＝ジモトニシ。
+#   ・エメルソンの綴りは ESPN・英紙とも Emersonn。日本語はゲキサカの「エメルソン」。
+#   ・契約延長（11/28 の回）、ホーム無敗とジャイルズ（12/1 の回）、タックル3位（11/22）、手袋（11/29）は繰り返さない。ホームの記録は「30→31試合になった」の1行だけ。
+#   ・ヨークシャー・ポストの he did not really do enough は「like many of his team-mates」と並べて書かれている → 「チーム全体と同じく、もうひと押しを求める評価」と伝える（田中を小さく見せる言い方にしない。点検の「物足りな」も避けた）。
+#   ・「後半は苦しくなった」はヨークシャー・イブニング・ポストの Tougher after the break。ヨークシャー・ポストは時間帯を書いていないので「後半で分かれた」とは言わない。
+#   ・地元紙の評の「2度（two very strong pieces of defending）」は読み上げない。2度目（ゲキサカは26分のイサハクへの守備）を ESPN で確かめられず、言えば「もう1度は何か」が残るため（流れの点検②）。
+# 写真（_pool.png と切った絵を目で見た。4枚ともリーズ公式サイトの写真。透かし・代理店の表記なし）:
+#   01＝田中碧（9月のブライトン戦。体を伸ばしてボールに届く場面。腕で顔は隠れている。追走の行に使う）／02＝田中碧（10月のマンチェスター・ユナイテッド戦。顔がはっきり見える。冒頭と採点の行）／
+#   03＝両手を広げて喜ぶカルバート・ルーウィン（この試合）／04＝試合後にスタンドへ拍手するカルバート・ルーウィン（この試合）。
+#   この試合の田中の写真は、クラブ公式（試合後の記事7本）に無かった。ゲキサカの主写真はこの試合の田中だが右下に ©Getty Images の透かし → 使わない。地元紙の採点の写真も Getty／AFP／PA の表記 → 使わない。
+#   02 は 11/24 の回（20261124_tanaka_leeds_2030/03）と同じ元写真の、切り方が違うもの。ほかに顔の見えるリーズの田中の写真（代理店でないもの・過去の回で未使用）は見つからなかった。
+#   ショートでは、同じ写真が8秒を超えると書き出しの側が冒頭の写真（02）を自動で挟む（下見で確かめた。最長は締めの約15秒、冒頭は7秒で替わる）。
+# 反応: 0件（作らない。U-NEXT の投稿は放送局のアカウントなので反応に入れない）。
+slot: japanese
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [田中碧, リーズ, イプスウィッチ, カルバート・ルーウィン, 前田大然, エメルソン]
+
+short_style: X
+short_hook_word: 自陣まで全力で追走
+short_photos:
+  - assets/images/20261207_tanaka_ao_chase_back/02_v.jpg
+  - assets/images/20261207_tanaka_ao_chase_back/01_v.jpg
+  - assets/images/20261207_tanaka_ao_chase_back/03_v.jpg
+  - assets/images/20261207_tanaka_ao_chase_back/04_v.jpg
+short_question: 田中碧の守備と攻撃、あなたはどちらをもっと見たいですか。
+short_telops: []
+
+theme:
+  id: tanaka_ao_chase_back
+  league: england
+  prefix: ""
+  title: 田中碧が自陣まで全力で追走。地元2紙の採点が7点と6点に分かれた理由
+  hook: ""
+  question: 田中碧の全力の追走を、地元の2紙はどう採点したのか
+  takeaway: 自陣のペナルティエリアまで追いかけてボールを奪い返した守備は、地元の2紙がそろって評価した。差が付いたのは、追走のほかの時間の見方。田中がホームで先発した公式戦は、30試合から31試合負けなしに伸びた
+
+thumbnail:
+  layout: face
+  line1: 田中碧 全力の追走
+  line2: 採点は7点と6点
+  tags: [田中碧, リーズ]
+  photo: assets/images/20261207_tanaka_ao_chase_back/02_w.jpg
+  short_photo: assets/images/20261207_tanaka_ao_chase_back/02_v.jpg
+
+answer: 追走の守備は2紙とも評価。それ以外の時間の見方で7点と6点に分かれた
+watch: 12日、敵地でのリヴァプール戦
+
+sections:
+  - id: what
+    main: true
+    heading: 田中碧は、どんな守備でスタンドを沸かせたのか
+    tier: 報道
+    telop: 自陣のペナルティエリアまで追いかけて奪い返した
+    say:
+      - text: イングランドのリーズで、田中碧の守備に本拠地のスタンドが沸きました。
+      - text: 5日、ホームのイプスウィッチ戦。リーズが先制した直後の前半です。
+        image: assets/images/20261207_tanaka_ao_chase_back/03_w.jpg
+      - text: 相手のフォワード、エメルソンがカウンターで抜け出します。
+      - text: 田中は全力で追いかけ、自陣のペナルティエリアまで戻ってボールを奪い返しました。
+        emph: true
+        image: assets/images/20261207_tanaka_ao_chase_back/01_w.jpg
+      - text: 地元紙は10点満点の7点。力強い守備を観客が喜んだ、と書きました。
+        image: assets/images/20261207_tanaka_ao_chase_back/02_w.jpg
+      - text: 別の地元紙は6点。こちらも追走を「見事な守備の走り」とたたえています。
+        image: assets/images/20261207_tanaka_ao_chase_back/01_w.jpg
+      - text: そのうえで、チーム全体と同じく、もうひと押しを求める評価でした。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879211
+      - https://web.gekisaka.jp/news/world/detail/?464672-464672-fl
+      - https://www.yorkshireeveningpost.co.uk/sport/football/leeds-united/leeds-united-lee-sobot-player-ratings-ipswich-town-9443965
+      - https://www.yorkshirepost.co.uk/sport/football/leeds-united/leeds-united-player-ratings-as-so-so-marks-reflect-home-teams-performance-9488158
+  - id: after
+    heading: 試合のあと、田中碧は誰のもとへ走ったのか
+    tier: 報道
+    telop: 2得点の味方の背中に飛び乗った
+    say:
+      - text: 田中碧は76分までプレー。リーズは終了間際の決勝点で、2対1の勝利です。
+        image: assets/images/20261207_tanaka_ao_chase_back/03_w.jpg
+      - text: ここからは、クラブが伝えた試合後の場面です。
+      - text: 田中は、2得点のカルバート・ルーウィンに駆け寄り、背中に飛び乗りました。
+        emph: true
+        image: assets/images/20261207_tanaka_ao_chase_back/04_w.jpg
+      - text: そのあと、通路では、イプスウィッチの前田大然と座って話し込んでいました。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879211
+      - https://www.leedsunited.com/en/news/tariks-special-guests-japan-reunion-and-off-camera-moments-from-leeds-2-1-ipswich
+  - id: view
+    viewpoint: true
+    heading: 田中碧の採点は、なぜ7点と6点に分かれたのか
+    tier: 報道
+    telop: 追走の守備は、2紙ともたたえた
+    say:
+      - text: 見立てです。採点は7点と6点。追走の守備は、どちらの新聞もたたえています。
+        image: assets/images/20261207_tanaka_ao_chase_back/02_w.jpg
+        card: none
+      - text: 差が付いたのは、それ以外の時間の見方でした。
+      - text: 7点を付けた側も、後半は苦しくなったと書いています。
+      - text: イプスウィッチのシュートは6本で、枠に飛んだのは1本。リーズは10本でした。
+      - text: 田中碧がホームで先発した公式戦は、30試合から31試合負けなしに伸びています。
+        image: assets/images/20261207_tanaka_ao_chase_back/01_w.jpg
+      - text: リーズは勝ち点23で5位。次は12日、敵地でリヴァプールと戦います。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879211
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://web.gekisaka.jp/news/world/detail/?464672-464672-fl
+      - https://www.leedsunited.com/en/news/christmas-shopping-a-tug-of-war-and-turboman-graham-smyths-ipswich-town-verdict
