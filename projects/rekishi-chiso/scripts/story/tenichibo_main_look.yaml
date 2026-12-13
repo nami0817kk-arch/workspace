@@ -1,0 +1,199 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：天一坊事件（scripts/tenichibo-story.yaml）。chiso/storymain.py が読む。
+# 12-13 後半担当が作成（12/18 19:00 公開予定）。rikon の look を写した。台本の行の番号（0 始まり）で並べてある。台本には手を入れない（承認のあと）。
+# 絵の方針：G・T は Gemini（Chrome の web 版）。頼む文：江戸時代中期（享保）・油彩風の絵画調・写真や実写風にしない・現代の俳優の顔にしない・にらまない・顔は寄せない・文字・家紋なし（葵の紋も描かない）。
+#   R は過去の回の AI 絵の流用（置き場に写した。元は scene の括弧）。
+#   実在：大岡忠相の肖像（国立国会図書館蔵、Wikimedia Commons、パブリックドメイン）と、役者が演じる大岡忠相の錦絵（1880年、Wikimedia Commons、パブリックドメイン）。
+#   2枚は、その絵自身をぼかした下地に額で置いた1枚（tenichibo_board_*.jpg）を part: で出す（AI 絵の下地だと、実在の絵に「AI生成画像」の札が出るため）。
+#   錦絵は講談・芝居の大岡を語る行だけに出す（本人の顔として出さない）。
+script: scripts/tenichibo-story.yaml
+out: tenichibo_story_main
+art_dir: out/story/tenichibo/main
+main_art_dir: out/story/tenichibo/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す大岡忠相の肖像と錦絵は、実在の絵です（下の出典のとおり）。
+
+chapters:
+  0: {label: 序章 天一坊は、本当に将軍の子だったのか, now: null}
+  1: {label: 第1章 お尋ね申したき子細あり, now: 1729年3月}
+  2: {label: 第2章 吉の字を大切に, now: 1699年, dates: {30: null, 37: 1721年, 38: null, 39: 1727年, 41: null}}
+  3: {label: 第3章 御三家と同じ大名になられる, now: null, dates: {46: 1728年4月, 47: null}}
+  4: {label: 第4章 見破ったのは大岡越前、は本当か, now: null, dates: {62: 1875年, 63: null, 65: 1729年4月, 66: null}}
+  5: {label: 第5章 もう1枚の判決文と、2人の天一坊, now: 1728年8月, dates: {76: null}}
+  6: {label: 第6章 死罪の上、獄門, now: 1729年4月}
+  7: {label: まとめ 天一坊は、何者だったのか, now: null}
+no_tag_from: 108
+
+references:
+  - "成島司直ほか『徳川実紀 有徳院殿御実紀』（1904）・東京市『東京市史稿』（1934）・駒井乗邨『鶯宿雑記』・神沢杜口『翁草』・司法省『徳川禁令考』（1890）"
+  - "内藤耻叟『徳川十五代史』（1893）・池田晃淵『大日本時代史 徳川時代史 下』（1907）・明治書院『大岡越前守』（1929）・小山松吉『名判官物語』（1941）"
+  - "三田村鳶魚『芝居の裏おもて』（1920）・三田村鳶魚『公方様の話』（1924）・三田村鳶魚『芝居ばなし 第1編』（1926）・牧野菊之助『回顧録』（1932）・田中香涯『医事を背景に史実の種々相』（1936）・北垣恭次郎『大国史美談』（1943）・竹内英典『御落胤 顛末録』（1978）・小玉祥子『アートな時間 舞台 通し狂言 名高大岡越前裁』"
+  - "斎藤洋一『改訂新版 世界大百科事典』・平凡社『改訂新版 世界大百科事典』・平凡社『世界大百科事典（旧版）』・延広真治『日本大百科全書』・松井俊諭『日本大百科全書』・小学館『日本大百科全書』・小学館『デジタル大辞泉』・講談社『デジタル版 日本人名大辞典+Plus』・日外アソシエーツ『367日誕生日大事典』"
+
+credits:
+  paintings/tenichibo_board_portrait.jpg: 実在の絵　大岡忠相の肖像（国立国会図書館蔵）
+  paintings/tenichibo_board_kabuki.jpg: 実在の絵　役者が演じる大岡忠相（1880年の錦絵）
+ai:
+  T01: {scene: 山伏の家の座敷、一段高い畳の上に白い小袖と白無垢の男、手前に頭を下げる浪人たち（サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G01: {scene: 夜の行灯の下、黒漆の小箱の上の和紙の小さな包み（へその緒の包み。字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 夕方の品川宿、海沿いの街道の町家と旅籠、砂浜と沖の帆掛け船, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 武家屋敷の玄関の式台、頭を下げる浪人と応対する年配の用人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 紀州の海辺の町家の縁側で赤ん坊を抱く若い母, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 夜の行灯の町家の座敷、10歳ほどの男の子に言い聞かせる母, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 江戸の小さな寺の部屋、布団から身を起こした老僧と、聞く男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 夜の座敷、酒に酔って声を上げる若い山伏と、なだめる年配の山伏, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 町家の座敷で浪人たちに身を乗り出して語る40代の山伏, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G12: {scene: 町家の広い座敷、帳面を読み上げる山伏の前で順に頭を下げる浪人たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G13: {scene: 江戸時代後期の寄席、張り扇を振り上げる講談師と客の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G14: {scene: 評定所の座敷に並ぶ裃の役人と、白洲の筵に縄をかけられて座る男の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 山伏の家の門へ向かう裃の用人と配下の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 一段高く畳を上げた座敷と蒔絵の道具（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 武家屋敷の座敷で向き合って座る裃の役人と白い小袖の男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G15: {scene: 白木の台の上の、和紙に包んだ5つの銀の包み, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G16: {scene: 海沿いの街道を進む駕籠2丁と役人の一行, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G17: {scene: 牢の揚屋にうつむいて座る浪人たちと山伏, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G18: {scene: 大火の翌朝の江戸の町、焼け跡に立つ僧の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G19: {scene: 深川の掘割、低い町家と小舟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G20: {scene: 若狭の海辺の町、砂浜の漁船, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G21: {scene: 昼の文机の和綴じの本と書付, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 行灯の光の下の和紙の古い帳面と硯と筆（rikon R01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 江戸の河岸の米蔵と米俵を積んだ舟（meireki K17）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 寺の堂で書見台に向かう剃髪の少年と奥の老僧（ryuzojiif T06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 江戸城の書院で話し合う裃の重役3人（ako A31）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 町奉行所の長屋門と武士の後ろ姿（asaemon G02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 白洲の筵に縛られた男の後ろ姿と、縁に並ぶ裃の役人（rouyashiki B14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 江戸の長屋の前の浪人たち（kaieki K14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.5, 0.67, 0.4]}}
+  R15: {scene: 松林の浜辺の漁村（紀州の海辺として。tsukiyama T09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。品川宿の海辺（G02 と同じ絵、右が海と空）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:T01 wide
+- 1 ai:G01 wide
+- 2 ai:G12 wide
+- 3 ai:T01 left
+- 4 part:paintings/tenichibo_board_kabuki.jpg wide
+- 5 part:paintings/tenichibo_board_portrait.jpg wide
+- 6 ai:G02 wide
+- 7 ai:R01 wide
+- 8 ai:G03 wide
+- 9 ai:G02 left
+- 10 ai:R01 left
+- 11 ai:G03 right
+- 12 ai:G11 wide
+- 13 ai:G03 left
+- 14 ai:G02 right
+- 15 ai:G04 wide
+- 16 ai:G05 wide
+- 17 ai:G05 left
+- 18 ai:T01 right
+- 19 ai:T01 left
+- 20 ai:G16 wide
+- 21 ai:G06 wide
+- 22 ai:G17 wide
+- 23 ai:R01 wide
+- 24 ai:G06 left
+- 25 ai:R15 wide
+- 26 ai:R01 right
+- 27 ai:G01 left
+- 28 ai:G07 wide
+- 29 ai:G07 right
+- 30 ai:R04 wide
+- 31 ai:R01 left
+- 32 ai:G08 wide
+- 33 ai:G08 right
+- 34 ai:R09 wide
+- 35 ai:G21 wide
+- 36 ai:R07 wide
+- 37 ai:G18 wide
+- 38 ai:G09 wide
+- 39 ai:R01 right
+- 40 ai:G09 right
+- 41 ai:G01 wide
+- 42 ai:G02 left
+- 43 ai:G19 wide
+- 44 ai:G10 wide
+- 45 ai:G10 right
+- 46 ai:G02 right
+- 47 ai:G12 right
+- 48 ai:G11 wide
+- 49 ai:G11 right
+- 50 ai:G12 wide
+- 51 ai:G12 left
+- 52 ai:G12 right
+- 53 ai:G21 right
+- 54 ai:T01 wide
+- 55 ai:R01 right
+- 56 ai:G14 wide
+- 57 part:paintings/tenichibo_board_kabuki.jpg wide
+- 58 ai:G13 wide
+- 59 ai:G13 left
+- 60 part:paintings/tenichibo_board_portrait.jpg wide
+- 61 ai:G13 right
+- 62 part:paintings/tenichibo_board_kabuki.jpg wide
+- 63 ai:R01 wide
+- 64 ai:G06 right
+- 65 ai:G14 wide
+- 66 ai:G21 left
+- 67 ai:R09 wide
+- 68 ai:G14 left
+- 69 ai:R10 wide
+- 70 part:paintings/tenichibo_board_portrait.jpg wide
+- 71 ai:R10 right
+- 72 ai:G21 wide
+- 73 ai:R01 wide
+- 74 ai:R11 right
+- 75 ai:R10 wide
+- 76 ai:G21 right
+- 77 ai:T01 right
+- 78 ai:R01 left
+- 79 ai:R09 wide
+- 80 ai:R09 right
+- 81 ai:R01 right
+- 82 ai:R11 right
+- 83 ai:G13 wide
+- 84 ai:G01 wide
+- 85 ai:G21 left
+- 86 ai:G13 left
+- 87 ai:G13 right
+- 88 ai:T01 wide
+- 89 ai:G14 wide
+- 90 ai:G14 left
+- 91 ai:G11 right
+- 92 ai:R12 right
+- 93 ai:G02 wide
+- 94 ai:G10 right
+- 95 ai:G15 wide
+- 96 ai:G02 right
+- 97 ai:G20 wide
+- 98 ai:G21 wide
+- 99 ai:R15 right
+- 100 ai:G14 right
+- 101 ai:T01 right
+- 102 ai:G08 wide
+- 103 ai:G01 wide
+- 104 ai:G11 wide
+- 105 ai:G09 wide
+- 106 ai:G14 wide
+- 107 ai:G12 wide
+- 108 ai:G08 right
+- 109 ai:T01 wide
+- end ai:CEND wide
+focus: {}
+fx:
+  R01: {lamp: {region: [0.66, 0.2, 0.82, 0.6]}}
+figures:
+  # 12-13：台本の表は、見出しと中身が1列ずれて描かれる（table は 項目＋2列）ので、同じ中身を並べ直す
+  - {from: 51, to: 51, spec: {type: table, title: 品川にできた「家中」の役, cols: [就いた者, 内わけ], rows: [[家老, 常楽院, 赤川大膳と名乗る], [用人, 浪人, 2人], [番頭など, 浪人たち, 旗奉行・槍の大将も], [大目付, 浪人たち, 町奉行も]]}}
+  - {from: 79, to: 79, spec: {type: table, title: 松平伊豆守の役目, cols: [西暦, 役目], rows: [[享保13年, 1728年, 奏者番], [享保14年, 1729年2月, 大坂城代], [享保15年, 1730年7月, 老中]]}}
+  - {from: 84, to: 84, spec: {type: table, title: 2人の天一坊, cols: [宝沢, 改行], rows: [[申し渡し, 享保13年8月, 享保14年4月], [出どころ, 徳川禁令考, 幕府の記録], [年齢, 24歳, 31歳], [生まれ, 1705年, 1699年]]}}
+  - {from: 94, to: 94, spec: {type: table, title: 享保14年4月21日の申し渡し, cols: [誰に, 仕置き], rows: [[天一坊, 改行（源氏坊天一）, 死罪の上 獄門], [山伏, 常楽院（赤川大膳）, 遠島], [浪人, 本多源左衛門ら3人, 遠島], [浪人, 集まった13人, 江戸払い], [名主, 品川の名主, 役を取り上げ], [師匠, 堯仙院, 70日の戸締め]]}}
+parts:
+- {type: quote, from: 33, to: 33, label: 史料, text: 吉の字を 大切にして 用いなさい, source: 男の申し立ての写し（『鶯宿雑記』）}
+- {type: quote, from: 90, to: 90, label: 申し渡し（今の言葉）, text: 偽りを申し立て 浪人を集めた／死罪の上 獄門, source: 享保14年4月21日の申し渡しの控え（『東京市史稿』が引く）}
+- {type: quote, from: 31, to: 31, label: 母が亡くなったとき, text: 申し立ての写し：10歳／池田晃淵が引く記録：11歳}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 5, note: 大岡忠相の額}
+- {line: 18, note: 白無垢の男}
+- {line: 51, note: 偽の家中の表}
+- {line: 84, note: 2人の天一坊の表}
+- {line: 94, note: 申し渡しの表}
+- {end: true, note: 終了画面}

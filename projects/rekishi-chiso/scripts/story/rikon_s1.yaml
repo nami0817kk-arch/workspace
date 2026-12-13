@@ -1,0 +1,126 @@
+# 物語完結型ショート 江戸の離婚 s1（2026-12-12）。本編 scripts/rikon-story.yaml（江戸の離婚と三行半。12/17 19:00 公開）の序章・第1章（三行半には、何が書いてあるのか）から。12/18 9:30 に予約。
+# 形式は asaemon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の離婚_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/rikon/main/）の切り出しと、離縁状の写真（穂積重遠 1942 の口絵。お滝の去状ではないので、一般の話の行だけに出す）。
+# 理解テスト：①江戸の離縁状（三行半）、お滝の去状の話 ②貞享3年（1686）11月、福井（越前）で、ある男がお滝と父に去状を出した
+#   ③夫は離婚の理由を書かず、「今後誰と再婚しても構わない」と書いた（再婚許可の文言） ④受け渡しで夫婦とも再婚でき、離縁状の無い再婚は罰を受けることもあった
+# 最後の問い（いま最古とされる離縁状はいつのものか）の答え（2014年に分かった寛文7年＝1667年の山梨の離縁状。rikon-10）は本編の第1章にあり、このショートでは言わない。
+# 計算：貞享3年＝1686年。
+title: 江戸の離婚｜三行半のいちばん大事な一文
+yt_title: 江戸の三行半で、いちばん大事な一文は「誰と再婚しても構わない」だった　1686年、お滝に宛てた去状
+description: '江戸の離縁状、三行半で、いちばん大事な一文は「今後、誰と再婚しても構わない」でした。
+
+
+  福井県文書館には、貞享3年（1686年）の日付がある、お滝という女性とその父に宛てた去状の写しが残っています。離婚の理由は1文字も書かれていません。福井県文書館の解説によると、江戸時代は、離縁状の受け渡しによって、夫婦ともに再婚することができ、離縁状の無い再婚は、罰を受けることもありました。
+
+
+  本編では、離縁状を出さなかった夫への罰や持参金の行方を、幕府の裁きの決まりや研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#三行半'
+- '#江戸時代'
+- '#日本史'
+- '#離縁状'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。離縁状の写真は、穂積重遠『離縁状と縁切寺』（1942年）の口絵です。創作の台詞は入れていません。
+art_dir: out/story/rikon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: rikon_story_s1
+header:
+  tag: 江戸の三行半（離縁状）
+  title: 三行半の、《いちばん大事な一文》？
+now:
+- {at: 江戸の離縁状, text: 江戸　離縁状, point: 0}
+- {at: 貞享3年, text: 1686年　福井, point: 1}
+- {at: 2023年の解説, text: 2023年の解説, point: 2}
+timeline:
+- {label: 1686年}
+- {label: 再婚許可}
+- {label: 夫婦とも再婚}
+shots:
+  T01: {kind: ai, file: rikon/main/T01.jpg, focus: [0.7, 0.5], move: in, must: 縁側で畳んだ白い紙を胸に持つ若い女}
+  G02: {kind: ai, file: rikon/main/G02.jpg, focus: [0.5, 0.5], move: right, must: 雪の山あいの村の茅葺きの家並み}
+  G03: {kind: ai, file: rikon/main/G03.jpg, focus: [0.27, 0.5], move: in, must: 囲炉裏端で使いから畳んだ紙を受け取る父と娘}
+  R01: {kind: ai, file: rikon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と文机の和綴じの帳面（字は読めない）}
+  R01b: {kind: ai, file: rikon/main/R01.jpg, focus: [0.75, 0.5], move: left, must: 灯る行灯（別の寄り）}
+  Rien:
+    kind: real
+    image: paintings/rikon_rienjo_hozumi_1942.jpg
+    focus: [0.75, 0.5]
+    move: left
+    text_box: true
+    credit: "離縁状の写真（穂積重遠『離縁状と縁切寺』1942年の口絵）"
+    must: 墨書きの離縁状の写真（お滝の去状ではない）
+  T01b: {kind: ai, file: rikon/main/T01.jpg, focus: [0.66, 0.45], move: in, must: 紙を胸に持つ女（別の寄り）}
+  G01: {kind: ai, file: rikon/main/G01.jpg, focus: [0.5, 0.5], move: in, must: 町家の座敷で夫が畳んだ白い紙を妻の前に置く}
+  G06: {kind: ai, file: rikon/main/G06.jpg, focus: [0.4, 0.5], move: right, must: 村はずれを荷を背負って去る男の後ろ姿}
+  G02b: {kind: ai, file: rikon/main/G02.jpg, focus: [0.3, 0.5], move: in, must: 雪の村（別の寄り）}
+lines:
+  # fact: rikon-09
+- 語り: "江戸の離縁状、三行半。｜いちばん大事な一文は、《誰と再婚しても構わない》、だった。"
+  shot: T01
+  tone: 強調
+  pause: 0.15
+  # fact: rikon-10
+- 語り: "福井県文書館には、貞享3年、1686年の日付がある、離縁状の写しが残っている。"
+  shot: G02
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-10
+- 語り: "ある男が、お滝という女性と、その父親に、宛てたものだ。"
+  shot: G03
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-10
+- 語り: "題は、去状之事。本文は、こうだ。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-09, rikon-10
+- 語り: "私の妻は、今から後、どこへ縁づいても、またどんなことがあっても、少しも構わない。よって、去状は、このとおり。"
+  shot: R01b
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-09
+- 語り: "離婚の理由は、1文字も、書かれていない。"
+  shot: G03
+  tone: 強調
+  pause: 0.12
+  # fact: rikon-09
+- 語り: "福井県文書館の解説によると、理由が全く書かれない離縁状も、多いという。"
+  shot: Rien
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-09
+- 語り: "誰と再婚しても構わない、という一文は、《再婚許可の文言》と呼ばれる。"
+  shot: T01b
+  tone: 強調
+  pause: 0.12
+  # fact: rikon-01
+- 語り: "2023年の解説は、江戸時代は、離縁状の受け渡しによって、夫婦ともに、再婚できた、と書く。"
+  shot: G01
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-01
+- 語り: "離縁状の無い再婚は、罰を受けることも、あった。"
+  shot: G06
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-10
+- 語り: "お滝の去状は、2010年には、いちばん古い三くだり半と、考えられていた。"
+  shot: G02b
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、いま最古とされるのは、いつの離縁状なのか。"
+  shot: R01
+  tone: 疑問
+  pause: 0.15
