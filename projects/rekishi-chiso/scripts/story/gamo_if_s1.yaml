@@ -1,0 +1,174 @@
+# 物語完結型ショート 蒲生氏郷if s1（2026-12-13）。本編 scripts/gamo-if-story.yaml（もしも蒲生氏郷が40歳で死ななかったら。12/18 12:00 公開）の第3章（医者は、なぜ10に9つ大事と見たのか）から。12/19 9:00 に予約。
+# 形式は ryuzoji_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（蒲生氏郷if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/gamoif/main/。点検表 approvals/gamo-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/gamoif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：1593 名護屋で下血（gamoif-17・18）→ 堺の医者が治した（18）→ 玄朔が見た顔（18）→ 12/1 秀吉が問う（19）→ 9人の医者（19）→ 12/5 10に9つ大事（20）→ ほかの見立て（20）→ 2/7 死去（01）。
+# 『医学天正記』は花見朔巳『日本近世史説』（1926）の引用で読んだもの（概要欄に書く）。「医者の手が尽きた」「愈」＝いったん治った、の範囲だけ。
+# 計算：文禄2＝1593、文禄3＝1594、文禄4＝1595。12月5日→2月7日＝約2か月。
+# 理解テスト：①蒲生氏郷の話 ②1593年に名護屋で下血を病み、1594年12月に9人の医者が集まった ③秀吉に問われ、家康と利家が医者を集めた（玄朔は「10に9つは大事」と答えた） ④約2か月後の2月7日、40歳で亡くなった
+# 最後の問いの答え（会津を取り上げられる理由は弱まる・推論）は本編の分岐1。
+title: 蒲生氏郷｜10に9つは、大事
+yt_title: 蒲生氏郷の脈を見た医者の答えは「10に9つは大事」　死の2か月前、9人の医者が集まった
+description: '蒲生氏郷は、会津を治めた戦国大名です。文禄2年、1593年、肥前の名護屋の陣で、下血を病みました。翌年の12月、秀吉の命令で、徳川家康と前田利家が医者を集めます。
+
+
+  医者の曲直瀬玄朔は「10に9つは大事」と答えた、と自分の診療の記録『医学天正記』に書いています。氏郷は、約2か月後の2月7日、40歳で亡くなりました。（『医学天正記』は、花見朔巳『日本近世史説』1926年の引用で読んだものです）
+
+
+  本編では、もしも蒲生氏郷が40歳で死ななかったら蒲生家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#蒲生氏郷'
+- '#曲直瀬玄朔'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/gamoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: gamoif_story_s1
+header:
+  tag: 蒲生氏郷（会津の大名）
+  title: 医者の答えは、《10に9つ》
+now:
+- {at: 蒲生氏郷が, text: 文禄3年12月　伏見, point: 1}
+- {at: 文禄2年, text: 文禄2年　肥前 名護屋, point: 0}
+- {at: その後, text: その後, point: 0}
+- {at: 文禄3年, text: 文禄3年12月1日　伏見, point: 1}
+- {at: 12月5日, text: 文禄3年12月5日　伏見, point: 1}
+- {at: 年が明けて, text: 文禄4年2月7日　伏見, point: 2}
+- {at: もしも氏郷が, text: 文禄4年　もしも, point: 2}
+timeline:
+- {label: '1593'}
+- {label: '1594'}
+- {label: '1595'}
+shots:
+  G02:
+    kind: ai
+    file: gamoif/short/G02.jpg
+    focus: [0.67, 0.0]
+    move: left
+    must: 病床の氏郷の脈を見る医者
+  G03:
+    kind: ai
+    file: gamoif/short/G03.jpg
+    focus: [0.45, 0.0]
+    move: in
+    must: 行灯のもとで記録を書く医者（玄朔の想像）
+  NAG:
+    kind: ai
+    file: gamoif/short/NAG.jpg
+    focus: [0.45, 0.0]
+    move: left
+    must: 肥前名護屋の浜と船
+  R03:
+    kind: ai
+    file: gamoif/short/R03.jpg
+    focus: [0.33, 0.0]
+    move: in
+    must: 行灯と和本（医者の記録）
+  G02a:
+    kind: ai
+    file: gamoif/short/G02.jpg
+    focus: [0.36, 0.0]
+    move: in
+    must: 病床の氏郷の顔
+    text_y: 0.44
+  HID:
+    kind: real
+    image: paintings/hidenaga_hideyoshi_portrait_1600.jpg
+    crop: [0.16, 0.2, 0.84, 0.87]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 実在の絵　《豊臣秀吉像》1600年ごろ
+    text_box: true
+    must: 秀吉の肖像（玄朔らに問う）
+  G10:
+    kind: ai
+    file: gamoif/short/G10.jpg
+    focus: [0.62, 0.0]
+    move: left
+    must: 座敷に集められた医者と、上座の2人（家康と利家の想像）
+  G03a:
+    kind: ai
+    file: gamoif/short/G03.jpg
+    focus: [0.42, 0.0]
+    move: left
+    must: 玄朔（答えを自分で書く）
+  G10a:
+    kind: ai
+    file: gamoif/short/G10.jpg
+    focus: [0.4, 0.0]
+    move: right
+    must: 並ぶ医者たち
+  FUS:
+    kind: ai
+    file: gamoif/short/FUS.jpg
+    focus: [0.62, 0.0]
+    move: in
+    must: 夕暮れの伏見城の遠景（氏郷の死）
+  M01:
+    kind: ai
+    file: gamoif/short/M01.jpg
+    focus: [0.42, 0.0]
+    move: in
+    must: もしもの場面（金色の光。重臣に語る氏郷）
+lines:
+  # fact: gamoif-20
+- 語り: "蒲生氏郷が死ぬ2か月前、脈を見た医者は、《10に9つは、大事だ》、と答えた。｜その答えは、医者の記録に残っている。"
+  shots: [G02, G03]
+  tone: 強調
+  pause: 0.15
+  # fact: gamoif-17, gamoif-18
+- 語り: "文禄2年、1593年。会津の大名、氏郷は、肥前の名護屋の陣で、下血を病む。"
+  shot: NAG
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-18
+- 語り: "堺の医者の手当てで、いったんは治った、と医学天正記は書く。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-18
+- 語り: "その後、医者の曲直瀬玄朔が見ると、首の横の肉はやせ落ち、目の下が、わずかにむくんでいた。"
+  shot: G02a
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-19
+- 語り: "文禄3年、1594年の12月1日。秀吉は、玄朔らを呼んで、氏郷の具合を問う。"
+  shot: HID
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-19
+- 語り: "秀吉の命令で、徳川家康と前田利家が、医者を集めた。全部で、9人。"
+  shot: G10
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-20
+- 語り: "12月5日。玄朔は、10に9つは、大事だ、と答えた。"
+  shot: G03a
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-20
+- 語り: "10に5つ、10に7つか8つ、と答えた医者もいた。"
+  shot: G10a
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-01, gamoif-20
+- 語り: "年が明けて、2月7日。氏郷は、亡くなった。40歳だった。"
+  shot: FUS
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも氏郷が死ななかったら、会津は、蒲生の領地のままだったのか。"
+  shot: M01
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,110 @@
+# 物語完結型ショート 天一坊事件 s3（2026-12-13）。本編 scripts/tenichibo-story.yaml（12/18 19:00 公開）の第3章（御三家と同じ大名になられる）から。12/19 15:30 に予約。
+# 形式は rikon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（天一坊事件_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/tenichibo/main/）の切り出しと、大岡忠相の実在の絵（paintings/tenichibo_vboard_*.jpg。本編の額を、縦の画面で帯に隠れない高さに置き直したもの）。
+# 理解テスト：①将軍の隠し子を名乗った天一坊と、山伏の常楽院 ②享保13年（1728年）4月から、品川の常楽院の家で ③常楽院は「将軍の落胤で、大名になる」と触れ回り、浪人たちに家老・用人・町奉行などの役を付けた ④役を付けられた者は30人から40人に及んだという
+# 最後の問いの答え（申し渡したのは大目付と勘定奉行（書き付けの写し）。tenichibo-02,03,31。本編の第4章）は、このショートでは言わない。
+# 計算：享保13年＝1728年。
+title: 天一坊事件｜町奉行までいた偽の家中
+yt_title: 品川の山伏の家に、町奉行の役まである「偽の家中」ができていた　将軍の隠し子を名乗った天一坊と、30人あまりの浪人
+description: '江戸の品川の山伏の家に、家老から町奉行まで役をそろえた「偽の家中」ができていました。
+
+
+  『大岡越前守』（明治書院、1929年）によると、山伏の常楽院は、家に置いた天一坊を将軍の落胤だと触れ回り、自ら家老になって、浪人たちに用人・番頭・旗奉行・大目付・町奉行などの役を付けました。その数は30人から40人に及んだといいます。
+
+
+  本編では、男の申し立ての写しや幕府の記録をたどり、言えることと言えないことを分けています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#天一坊'
+- '#大岡越前'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。ただし、額に入れて出す大岡忠相の錦絵は、実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/tenichibo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: tenichibo_story_s3
+header:
+  tag: 天一坊（将軍の子を名乗った男）
+  title: 天一坊の、《偽の家来》たち？
+now:
+- {at: 品川の山伏, text: 江戸　品川, point: 0}
+- {at: 1728年, text: 1728年　品川, point: 0}
+- {at: 自ら家老に, text: 品川　偽の家中, point: 1}
+- {at: 講談で, text: 講談の天一坊, point: 2}
+timeline:
+- {label: 1728年4月}
+- {label: 偽の家中}
+- {label: 講談}
+shots:
+  G02: {kind: ai, file: tenichibo/main/G02.jpg, focus: [0.3, 0.5], move: right, must: 海沿いの品川の町家}
+  G12: {kind: ai, file: tenichibo/main/G12.jpg, focus: [0.78, 0.5], move: left, must: 帳面を読み上げる山伏}
+  T01: {kind: ai, file: tenichibo/main/T01.jpg, focus: [0.71, 0], move: in, must: 一段高い畳に座る白無垢の男}
+  G10: {kind: ai, file: tenichibo/main/G10.jpg, focus: [0.33, 0], move: right, must: 酒に酔った若い山伏}
+  G11: {kind: ai, file: tenichibo/main/G11.jpg, focus: [0.3, 0.5], move: in, must: 浪人たちに語る山伏}
+  R04: {kind: ai, file: tenichibo/main/R04.jpg, focus: [0.35, 0.5], move: right, must: 江戸の河岸の米蔵と米俵}
+  T01b: {kind: ai, file: tenichibo/main/T01.jpg, focus: [0.36, 0], move: right, must: 頭を下げる浪人たち}
+  G11b: {kind: ai, file: tenichibo/main/G11.jpg, focus: [0.62, 0.5], move: left, must: 話を聞く浪人たち}
+  G12b: {kind: ai, file: tenichibo/main/G12.jpg, focus: [0.35, 0.5], move: right, must: 順に頭を下げる浪人たち}
+  KB: {kind: real, image: paintings/tenichibo_vboard_kabuki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: "実在の絵　役者が演じる大岡忠相（1880年の錦絵）", must: 役者が演じる大岡の錦絵（額）}
+  G14: {kind: ai, file: tenichibo/main/G14.jpg, focus: [0.35, 0], move: in, must: 評定所の白洲に座る男の後ろ姿と役人}
+lines:
+  # fact: tenichibo-23
+- 語り: "品川の山伏の家に、｜《町奉行》の役まである、偽の家中が、できた。"
+  shots: [G02, G12]
+  tone: 強調
+  pause: 0.15
+  # fact: tenichibo-21, tenichibo-07
+- 語り: "中心にいたのは、将軍の隠し子を名乗った、天一坊。享保13年、1728年の4月から、山伏、常楽院の家に、置かれていた。"
+  shot: T01
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-20
+- 語り: "酒に酔うと、由緒を誇って暴れるので、師匠が持て余し、預けた、という。"
+  shot: G10
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-22
+- 語り: "1929年の、大岡越前の伝記によると、常楽院は、こう触れ回った。"
+  shot: G11
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-22
+- 語り: "天一は、将軍の落胤だ。1万俵の米が下され、｜やがて、《御三家と同じような大名》に、取り立てられる。"
+  shots: [R04, T01b]
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-23
+- 語り: "常楽院は、自ら家老になり、赤川大膳と、名を改めた。"
+  shot: G12
+  tone: 重い
+  pause: 0.12
+  # fact: tenichibo-23
+- 語り: "浪人たちには、用人に、番頭に、旗奉行。槍の大将に、大目付。そして、町奉行。"
+  shot: G11b
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-23
+- 語り: "役を付けられた者は、《30人から40人》に、及んだ、という。"
+  shot: G12b
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-33
+- 語り: "町奉行といえば、講談で、天一坊の嘘を見抜く、大岡越前の役だ。"
+  shot: KB
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、天一坊を、本当に裁いたのも、大岡越前だったのか。"
+  shot: G14
+  tone: 疑問
+  pause: 0.15

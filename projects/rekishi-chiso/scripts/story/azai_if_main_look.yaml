@@ -1,0 +1,264 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも浅井長政が信長を裏切らなかったら、浅井家はどうなった？（scripts/azai-if-story.yaml）。chiso/storymain.py が読む。
+# 12-13 後半担当が作成（12/19 12:00 公開予定）。gamo_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は Gemini の13枚（A01〜A06・A12・A16・A23・M01・M02・M04・M05。頼む文は scratchpad の prompts.md）＋サムネ用 TH。長政の顔は A01（油彩風・ふくよかな丸顔・大柄・細い口ひげと短いあごひげ・濃紺の直垂。肖像2つと香原斗志の「ふくよか」に寄せた）にそろえた。
+#   小谷城・金ヶ崎城は木の柵と板葺きの山城（天守・瓦・石垣なし）。安土城・大坂城・江戸城の天守は出さない。
+#   流用（点検済みの AI 絵）は ai: の scene に元の回と名前を書いた。C03 は奥の天守、MT4 は机のびん、K11 は谷の明かりを、写しのほうだけ消してある（元の回の絵は変えていない）。
+#   もしも（分岐1〜3・まとめのもしもの行）は金色のセピアの M を主に出す。M の絵は史実の行に使わない。
+#   季節（旧暦）：元亀元年4月＝夏（A02・A06・S03）・6月＝夏（MT3）・永禄11年9月＝秋（Y15）・元亀元年の冬（A12・M04）・天正元年8月末＝秋だが紅葉の前（A04・A23）・寛永9年9月＝秋（I16）。
+script: scripts/azai-if-story.yaml
+out: azaiif_story_main
+art_dir: out/story/azaiif/main
+main_art_dir: out/story/azaiif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。金色がかった絵は「もしも」の場面の想像です。
+
+chapters:
+  0: {label: 序章 長政が裏切らなかったら、浅井家は？, now: null, dates: {5: 元亀元年4月, 7: null}}
+  1: {label: 第1章 信長は、なぜ妹を長政に嫁がせたのか, now: 天文14年, dates: {13: null, 15: 永禄2年, 16: 永禄3年, 18: 永禄4年, 19: null, 24: 永禄11年, 25: null}}
+  2: {label: 第2章 長政は、なぜ信長を裏切ったのか, now: 元亀元年2月18日, dates: {28: 元亀元年4月, 32: null, 40: 永禄3年, 42: null, 45: 元亀元年7月10日, 46: null}}
+  3: {label: 第3章 浅井家は、なぜ3年あまりで滅びたのか, now: 元亀元年6月28日, dates: {56: 元亀元年 冬, 58: 元亀元年12月13日, 59: 元亀2年2月24日, 60: 元亀2年, 61: 天正元年8月, 62: 天正元年8月27日, 63: 天正元年8月28日, 64: 天正元年8月, 65: null}}
+  4: {label: 分岐1 もしも金ヶ崎で裏切らなかったら, now: null, dates: {78: 天正3年12月, 79: null}}
+  5: {label: 分岐2 もしも和睦して、信長に従っていたら, now: null, dates: {}}
+  6: {label: 分岐3 もしも小谷城を出ていたら, now: null, dates: {103: 天正元年9月7日, 104: null, 105: 天正2年4月14日, 106: null}}
+  7: {label: 第4章 長政の血は、どこへ続いたのか, now: null, dates: {114: 文禄4年, 115: 元和9年, 116: null, 120: 文禄3年, 122: 元和7年, 123: 寛永9年9月15日, 127: null}}
+  8: {label: まとめ もしも浅井長政が信長を裏切らなかったら, now: null, dates: {}}
+
+references:
+  - "太田牛一『信長公記（史籍集覧 19）』（1921）・国書刊行会 編『当代記（史籍雑纂 第二）』（1911）・『毛利家文書』（翻刻）"
+  - "黒田惟信 編『東浅井郡志 巻2』（1927。島記録・資勝卿記などはこの本の引用で読んだもの）"
+  - "香原斗志「｢豊臣兄弟!｣に騙されてはいけない…ドラマでは｢細身イケメン｣に描かれた浅井長政の記録に残る本当の姿」（プレジデントオンライン、2026。太田浩司・柴裕之の本はこの記事の引用で読んだもの）・菊地浩之「浅井長政でも松永久秀でもない､NHK大河ではわからない部下に何度も裏切られた信長が本当に許せなかった相手」（プレジデントオンライン、2026）"
+  - "濱田浩一郎「｢豊臣兄弟｣が描く浅井長政の最期はありえない…信長が小谷城を落とした後､長政に与えた｢最大限の屈辱｣」（プレジデントオンライン、2026）・本郷和人「なぜ信長は｢3万人vs1.5万人｣の優勢でさっさと逃げたのか…｢金ケ崎の退き口｣の“真相“」（プレジデントオンライン、2026）"
+  - "渡邊大門「織田信長を絶体絶命に追い込んだ浅井長政――裏切りの真相に迫る」（Yahoo!ニュース エキスパート、2026）・小学館「どうする家康 満喫リポート 14」（サライ.jp、2023）"
+  - "小和田哲男「浅井長政」（日本大百科全書）・細溝典彦「浅井長政」（改訂新版 世界大百科事典）・細溝典彦「宮部継潤」（改訂新版 世界大百科事典）・ブリタニカ「姉川の戦い」（ブリタニカ国際大百科事典）"
+  - "小学館（日本大百科全書・デジタル大辞泉「姉川の戦い」「崇源院」「徳川家光」「明正天皇」「養源院」「徳川家綱」「徳川綱吉」「徳川吉宗」）・講談社（日本人名大辞典・日本の城がわかる事典「磯野員昌」「阿閉貞征」「長浜城」「朝倉景鏡」「蒲生賢秀」「水野信元」「京極高次」）"
+  - "平凡社（世界大百科事典・日本歴史地名大系・マイペディア「浅井三代記」「当代記」「島記録」「松永久秀」「蒲生氏」「朽木元綱」「長浜」「京極高次」「東福門院」「徳川家宣」）・コトバンク「徳川家継」"
+
+no_tag_from: 135
+
+ai:
+  A01: {scene: 長政（想像図）。山城の板の間で床几に腰掛ける、ふくよかな丸顔の大柄な武将、開けた障子の向こうに夏の山と湖（油彩風。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A02: {scene: 信長（想像図）。夏の野の陣で、使者の知らせに信じられないという顔をする（金ヶ崎の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A03: {scene: 小谷城の想像。夏の緑の尾根に連なる木の柵と板葺きの山城、麓の村と田、遠くに琵琶湖（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A04: {scene: 初秋の夕暮れ、軍勢に囲まれ細い煙の上がる尾根の山城（小谷落城の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A05: {scene: 山城の館の座敷で並んで語り合う長政とお市（想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A06: {scene: 夏の敦賀の海に突き出た岬の山城と、進む大軍の遠景（金ヶ崎の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A12: {scene: 冬の山城の座敷、火鉢のそばで書状を前に迷う長政（想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A16: {scene: 1560年、家を譲る35歳の父の久政と16歳の長政（想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A23: {scene: 初秋の夜明け、山城の門から坂を下りる母と幼い娘たちの後ろ姿（お市と三姉妹の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M01: {scene: もしもの場面（金色のセピアの光）。城の広間、上座の信長と、家臣の列の先頭に座る長政（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M02: {scene: もしもの場面（金色のセピアの光）。山城の櫓から田と湖を見渡す長政（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M04: {scene: もしもの場面（金色のセピアの光）。冬の座敷で使者から和睦の書状を受け取る長政（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M05: {scene: もしもの場面（金色のセピアの光）。山城の木の門から歩み出る長政と家臣（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 行灯の灯る部屋、文机に広げた書状と朱の印（人物なし。gamoif R02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし。gamoif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IY15: {scene: 金地に松の障壁画の大広間に並んで座る肩衣の武将の後ろ姿（gamoif IY15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GG4: {scene: 城の広間で手をついて座る少年、奥の上座の主君は影（蒲生氏郷の人質の想像。gamoif G04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GG1: {scene: 蒲生氏郷（想像図）。城の板の間で床几に腰掛ける黒い甲冑の武将（gamoif G01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T03: {scene: 琵琶湖のほとりの小さな漁村と舟（夏。kasuga T03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T04: {scene: 京の寺の本堂と石畳（養源院の想像。kasuga T04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  RK5: {scene: 江戸城の松の襖絵の長い廊下（人物なし。igamono R05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  I16: {scene: 秋の京都御所の築地塀と門（ii I16）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KUG: {scene: 文机で書き物をする烏帽子の公家の後ろ姿（ashigaru_if A08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S03: {scene: 夏の山道を進む騎馬の列の遠景（dateif S03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K18: {scene: 夜の板の間で、剃髪で白まじりのひげの男が文机に向かい筆を持つ（六角義賢が文を書く行に。dosanif K18）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S10: {scene: 座敷で赤子を抱く白と紅の打掛の母と、幼い娘と乳母（江の想像。senhime S10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  S06: {scene: 座敷で二人の使者の前に座る武将の後ろ姿（水野信元の想像。dateif S06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K11: {scene: 夜の山道を進む松明の隊列の遠景（katsuyori-if K11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y15: {scene: 秋の枯れ野の街道を進む軍勢の遠景（yoshitsugu_saigo Y15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  C03: {scene: 長い鑓をそろえてぶつかる足軽の列（ashigaru_if C03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MT3: {scene: 細い川をはさんで向かい合う2つの軍勢の遠景（姉川の想像。muneshige T03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MT4: {scene: 行灯のそばで巻紙に書状を書く武将の手元（字なし。muneshige T04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END: {scene: 終了画面用。夕暮れの湖と山並み、右半分は空と湖面だけ（gamoif END）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/nobunaga_anegawa_screen.jpg: 実在の絵　《姉川合戦図屏風》（部分、江戸時代）
+  paintings/oichi_odani_castle_map.jpg: 実在の絵　《小谷城図》江戸時代
+  paintings/oichi_odani_castle_ezu.jpg: 実在の絵　《小谷城跡絵図》江戸時代
+  paintings/oichi_nagamasa_portrait_full.jpg: 実在の絵　《浅井長政像》（高野山持明院蔵）1580年代
+  paintings/oichi_nagamasa_portrait2.jpg: 実在の絵　《浅井長政像》（長浜城歴史博物館蔵）
+  paintings/oichi_portrait_jimyoin_bust.jpg: 実在の絵　《お市の方像》（持明院蔵）16世紀後半
+  paintings/mikata_asakura_yoshikage_portrait.jpg: 実在の絵　《朝倉義景像》17世紀ごろ
+  paintings/nobunaga_portrait_kobe.jpg: 実在の絵　《織田信長像》（神戸市立博物館蔵）
+  paintings/nobunaga_chokoji_bust.jpg: 実在の絵　狩野宗秀《織田信長像》（長興寺蔵）1583年
+  paintings/akechi_yoshiaki_portrait.jpg: 実在の絵　《足利義昭像》江戸時代
+  paintings/oichi_isono_kuniyoshi.jpg: 実在の絵　歌川国芳 磯野員昌の武者絵 1847〜50年ごろ
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 実在の絵　《豊臣秀吉像》1600年ごろ
+  paintings/hideyoshi_shizugatake_screen_1.jpg: 実在の絵　《賤ヶ岳合戦図屏風》江戸時代
+  paintings/oichi_kyogoku_takatsugu.jpg: 実在の絵　《京極高次像》江戸時代
+  paintings/oichi_hatsu_jokoin.jpg: 実在の絵　《常高院（初）像》江戸時代
+  paintings/oichi_go_sugenin.jpg: 実在の絵　《崇源院（江）像》17世紀
+  paintings/yodo_portrait_detail.jpg: 実在の絵　伝《淀殿像》17〜18世紀
+
+paint_fx:
+  paintings/nobunaga_anegawa_screen.jpg: {crop: [0.0, 0.1, 1.0, 0.69]}   # 右下の血を流す武者を外し、16:9 に
+  paintings/oichi_nagamasa_portrait_full.jpg: {crop: [0.0, 0.42, 1.0, 0.86]}
+  paintings/nobunaga_portrait_kobe.jpg: {crop: [0.0, 0.42, 1.0, 0.92]}
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: {crop: [0.12, 0.42, 0.88, 0.85]}
+  paintings/oichi_hatsu_jokoin.jpg: {crop: [0.0, 0.4, 1.0, 0.9]}
+
+figures:
+  - {from: 22, to: 22, spec: {type: map, title: 岐阜と京都のあいだの浅井, note: 信長は浅井の領地を通って京都へ, bounds: [135.0, 137.3, 34.4, 36.2], places: [[小谷, 136.28, 35.46], [佐和山, 136.27, 35.28], [京都, 135.77, 35.01], [岐阜, 136.76, 35.42]], route: [岐阜, 佐和山, 京都]}}
+  - {from: 29, to: 29, spec: {type: map, title: 元亀元年4月 金ヶ崎, note: 前に朝倉、後ろに浅井, bounds: [135.0, 137.3, 34.4, 36.2], places: [[金ヶ崎, 136.07, 35.67], [小谷, 136.28, 35.46], [京都, 135.77, 35.01], [一乗谷, 136.29, 35.99]], route: [京都, 金ヶ崎]}}
+  - {from: 30, to: 30, spec: null}   # 信長の心の内の行は、信長の顔を見せる
+  - {from: 64, to: 64, spec: {type: stats, title: 長政の死んだ日（記録で違う）, focus: 0, items: [[信長公記, 8月28日], [信長記, 8月29日], [浅井三代記ほか, 9月1日]]}}
+  - {from: 88, to: 90, spec: {type: stats, title: 信長に従った浅井の家臣, items: [[宮部継潤, 5万石余, 鳥取城主になる], [磯野員昌, 6万石, のちに出奔], [阿閉貞征, 2万5000石, 光秀について死ぬ]]}}
+  - {from: 117, to: 118, spec: {type: stats, title: 家光の血筋の将軍, items: [[長政の孫, 三代 家光], [長政のひ孫, 四代 家綱 五代 綱吉], [その下の代, 六代 家宣 七代 家継]]}}
+
+shots:
+  # 序章（0〜11）
+  - 0 ai:A01 wide
+  - 1 ai:A05 wide
+  - 2 ai:A04 wide
+  - 3 ai:S10 wide
+  - 4 ai:MT4 wide
+  - 5 ai:A06 wide
+  - 6 ai:A02 wide
+  - 7 frame:paintings/nobunaga_chokoji_bust.jpg
+  - 8 ai:T04 wide
+  - 9 ai:A01 left
+  - 10 ai:Y15 wide
+  - 11 ai:A05 left
+  # 第1章 天文14年〜永禄11年 小谷・岐阜・京都（12〜26）
+  - 12 ai:A03 wide
+  - 13 ai:T03 wide
+  - 14 ai:K18 wide
+  - 15 ai:A16 right
+  - 16 ai:A16 wide
+  - 17 ai:C03 wide
+  - 18 ai:A16 left
+  - 19 frame:paintings/oichi_nagamasa_portrait_full.jpg
+  - 20 frame:paintings/oichi_nagamasa_portrait2.jpg
+  - 21 ai:A03 left
+  - 22 ai:T03 left
+  - 23 ai:A05 wide
+  - 24 ai:Y15 wide
+  - 25 ai:A01 wide
+  - 26 ai:A02 left
+  # 第2章 元亀元年 金ヶ崎・京都（27〜51）
+  - 27 ai:T04 wide
+  - 28 ai:S03 wide
+  - 28.2 ai:A06 wide
+  - 29 ai:A06 left
+  - 30 ai:A02 wide
+  - 31 ai:S03 left
+  - 32 frame:paintings/oichi_portrait_jimyoin_bust.jpg
+  - 33 ai:R03 wide
+  - 34 ai:A01 wide
+  - 35 ai:A05 right
+  - 36 ai:R03 left
+  - 37 ai:R02 wide
+  - 38 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 39 ai:A16 wide
+  - 40 ai:K18 wide
+  - 41 ai:K18 left
+  - 42 ai:A03 wide
+  - 43 frame:paintings/nobunaga_chokoji_bust.jpg
+  - 44 ai:A06 right
+  - 45 ai:MT4 wide
+  - 46 ai:A01 right
+  - 47 ai:R03 right
+  - 48 ai:Y15 left
+  - 49 ai:A05 left
+  - 50 ai:MT4 left
+  - 51 ai:A01 left
+  # 第3章 元亀元年〜天正元年 姉川・小谷・佐和山（52〜67）
+  - 52 ai:MT3 wide
+  - 53 part:paintings/nobunaga_anegawa_screen.jpg wide
+  - 54 ai:MT3 left
+  - 55 ai:C03 left
+  - 56 ai:A12 wide
+  - 57 ai:A12 left
+  - 58 frame:paintings/akechi_yoshiaki_portrait.jpg
+  - 59 frame:paintings/oichi_isono_kuniyoshi.jpg
+  - 60 ai:R02 left
+  - 61 ai:A04 wide
+  - 62 ai:K11 wide
+  - 63 ai:A04 left
+  - 64 ai:A04 right
+  - 65 part:paintings/oichi_odani_castle_ezu.jpg wide
+  - 66 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 67 ai:A03 wide
+  # 分岐1（68〜82）。もしもの行は M、史実を言う行は史実の絵
+  - 68 ai:M02 wide
+  - 69 ai:M01 wide
+  - 70 ai:S03 wide
+  - 71 ai:A01 wide
+  - 72 ai:T03 wide
+  - 73 ai:GG4 wide
+  - 74 ai:GG1 wide
+  - 75 ai:S03 left
+  - 76 ai:M01 left
+  - 77 ai:R02 wide
+  - 78 ai:S06 wide
+  - 79 ai:T03 left
+  - 80 ai:A03 left
+  - 81 ai:A12 left
+  - 82 ai:M04 wide
+  # 分岐2（83〜97）
+  - 83 ai:M02 wide
+  - 84 ai:R03 wide
+  - 85 ai:A12 wide
+  - 86 ai:M04 wide
+  - 87 ai:A03 left
+  - 88 ai:A03 wide
+  - 91 ai:R02 left
+  - 92 ai:IY15 wide
+  - 93 ai:IY15 left
+  - 94 ai:M04 right
+  - 95 ai:A03 wide
+  - 96 ai:A04 wide
+  - 97 ai:M05 wide
+  # 分岐3（98〜112）
+  - 98 frame:paintings/oichi_odani_castle_map.jpg
+  - 99 ai:A04 left
+  - 100 ai:R03 left
+  - 101 frame:paintings/nobunaga_portrait_kobe.jpg
+  - 102 ai:A04 right
+  - 103 ai:MT4 wide
+  - 104 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 105 ai:K11 left
+  - 106 ai:M05 left
+  - 107 part:paintings/hideyoshi_shizugatake_screen_1.jpg wide
+  - 108 frame:paintings/oichi_kyogoku_takatsugu.jpg
+  - 109 frame:paintings/oichi_hatsu_jokoin.jpg
+  - 110 ai:A04 wide
+  - 111 ai:A23 wide
+  - 112 ai:A23 left
+  # 第4章 文禄3年〜寛永9年 京都・江戸（113〜128）
+  - 113 frame:paintings/oichi_go_sugenin.jpg
+  - 114 ai:S10 wide
+  - 115 ai:IY15 wide
+  - 116 ai:I16 wide
+  - 117 ai:IY15 left
+  - 119 ai:RK5 wide
+  - 120 frame:paintings/yodo_portrait_detail.jpg
+  - 121 ai:T04 wide
+  - 122 frame:paintings/oichi_go_sugenin.jpg
+  - 123 ai:I16 left
+  - 124 ai:RK5 left
+  - 125 ai:I16 right
+  - 126 ai:KUG wide
+  - 126.2 frame:paintings/oichi_nagamasa_portrait_full.jpg
+  - 127 ai:T04 left
+  - 128 ai:A03 wide
+  # まとめ（129〜136）
+  - 129 ai:M01 wide
+  - 130 ai:GG1 wide
+  - 131 ai:A01 right
+  - 132 ai:A12 wide
+  - 133 ai:A04 wide
+  - 134 ai:S10 wide
+  - 135 ai:IY15 wide
+  - 136 ai:A01 wide
+  - end ai:END left
+
+parts:
+  - {type: quote, from: 45, to: 45, label: 史料, text: 近年、特に家来にして、／深く、へだてもなかった, source: 『毛利家文書』信長の覚書（元亀元年7月10日、今の言葉に）}
+  - {type: quote, from: 84, to: 84, label: 史料, text: 和睦に応じていれば、／一族が滅びる災いは免れただろう, source: 『東浅井郡志 巻2』（1927、今の言葉に）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 29, note: 第2章 地図}
+  - {line: 45, note: 第2章 覚書の札}
+  - {line: 80, note: 分岐1 表}
+  - {line: 110, note: 分岐3 表}
+  - {end: true, note: 終了画面の空き}

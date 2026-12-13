@@ -1,0 +1,163 @@
+# 物語完結型ショート 蒲生氏郷if s2（2026-12-13）。本編 scripts/gamo-if-story.yaml（もしも蒲生氏郷が40歳で死ななかったら。12/18 12:00 公開）の第4章（毒の噂は、どこから来たのか）から。12/19 11:00 に予約。
+# 形式は ryuzoji_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（蒲生氏郷if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/gamoif/main/。点検表 approvals/gamo-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/gamoif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：毒殺の噂と、本ごとに違う名指し → 1595/2/7 死去（gamoif-01）→ 会津四家合考＝秀吉（23）→ 蒲生軍記など＝三成・瀬田掃部の茶会（22）→ 今の辞典も割れる（04）→ 医者の記録の長い病（17・18・19・20）→ 花見 1926（21）。
+# 毒殺は確かめられていない説。断定しない（「噂」「本によれば」）。
+# 計算：1595→1662（寛文2）＝67年。大正15＝1926。
+# 理解テスト：①蒲生氏郷の毒殺の噂の話 ②1595年2月7日に伏見で亡くなった ③江戸の本は、秀吉、石田三成と、名指す人が違う ④今の辞典は確証はない・明らかでないとし、医者の記録には長い病が残る
+# 最後の問いの答え（同じ形では起きなかった、とも考えられる・推論）は本編の分岐2。
+title: 蒲生氏郷｜毒殺の噂と、違う名指し
+yt_title: 蒲生氏郷の毒殺の噂　名指されたのは豊臣秀吉か、石田三成か　本によって違う「下手人」
+description: '蒲生氏郷は、文禄4年、1595年の2月7日、伏見で亡くなりました。40歳でした。その死には、毒を盛られた、という噂が残ります。江戸時代の『会津四家合考』は秀吉、『蒲生軍記』などは石田三成と、名指す人が本によって違います。
+
+
+  今の辞典は、毒殺説を「確証はない」「明らかでない」と書きます。医者の記録には、名護屋の陣から続く病の様子が残っています。（江戸時代の本と医者の記録は、花見朔巳『日本近世史説』1926年の引用で読んだものです）
+
+
+  本編では、もしも蒲生氏郷が40歳で死ななかったら蒲生家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#蒲生氏郷'
+- '#石田三成'
+- '#豊臣秀吉'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/gamoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: gamoif_story_s2
+header:
+  tag: 蒲生氏郷（会津の大名）
+  title: 毒殺の噂、《名指し》が違う
+now:
+- {at: 蒲生氏郷には, text: 江戸時代の本から, point: 1}
+- {at: 氏郷が, text: 文禄4年2月7日　伏見, point: 0}
+- {at: 67年後, text: 寛文2年　会津, point: 1}
+- {at: 一方, text: 江戸時代の本から, point: 1}
+- {at: 今の辞典も, text: 今の辞典, point: 2}
+- {at: 医者の, text: 文禄2年から4年, point: 0}
+- {at: 大正15年, text: 大正15年の本, point: 2}
+- {at: もしも氏郷が, text: 慶長5年　もしも, point: 0}
+timeline:
+- {label: '1595'}
+- {label: '1662'}
+- {label: '1926'}
+shots:
+  G12:
+    kind: ai
+    file: gamoif/short/G12.jpg
+    focus: [0.6, 0.0]
+    move: left
+    must: 薄暗い茶室で茶碗を差し出す茶人と武将（毒の噂の想像）
+  R03:
+    kind: ai
+    file: gamoif/short/R03.jpg
+    focus: [0.33, 0.0]
+    move: in
+    must: 行灯と和本（本によって違う）
+  FUS:
+    kind: ai
+    file: gamoif/short/FUS.jpg
+    focus: [0.62, 0.0]
+    move: in
+    must: 夕暮れの伏見城の遠景
+  HID:
+    kind: real
+    image: paintings/hidenaga_hideyoshi_portrait_1600.jpg
+    crop: [0.16, 0.2, 0.84, 0.87]
+    focus: [0.5, 0.5]
+    move: in
+    credit: 実在の絵　《豊臣秀吉像》1600年ごろ
+    text_box: true
+    must: 秀吉の肖像（ねたんだと書かれた）
+  R03a:
+    kind: ai
+    file: gamoif/short/R03.jpg
+    focus: [0.72, 0.0]
+    move: left
+    must: 和本（蒲生軍記など）
+  R03b:
+    kind: ai
+    file: gamoif/short/R03.jpg
+    focus: [0.5, 0.0]
+    move: right
+    must: 積まれた和本（花見朔巳の本）
+  G12a:
+    kind: ai
+    file: gamoif/short/G12.jpg
+    focus: [0.33, 0.0]
+    move: right
+    must: 茶室の茶人（茶会に招く）
+  R02:
+    kind: ai
+    file: gamoif/short/R02.jpg
+    focus: [0.5, 0.0]
+    move: in
+    must: 文机の書き物（今の辞典の説）
+  G03:
+    kind: ai
+    file: gamoif/short/G03.jpg
+    focus: [0.45, 0.0]
+    move: in
+    must: 記録を書く医者（長い病）
+  M02:
+    kind: ai
+    file: gamoif/short/M02.jpg
+    focus: [0.63, 0.0]
+    move: in
+    must: もしもの場面（櫓の上の氏郷）
+lines:
+  # fact: gamoif-04, gamoif-22, gamoif-23
+- 語り: "蒲生氏郷には、毒殺された、という噂がある。｜ところが、毒を盛ったと名指される人は、本によって違う。"
+  shots: [G12, R03]
+  tone: 強調
+  pause: 0.15
+  # fact: gamoif-01
+- 語り: "氏郷が、伏見で亡くなったのは、1595年の2月7日。40歳だった。"
+  shot: FUS
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-23
+- 語り: "67年後の本、会津四家合考は、秀吉が、氏郷の才をねたんで毒殺した、という噂を、本当のことだ、と書く。"
+  shot: HID
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-22
+- 語り: "一方、蒲生軍記などの本では、毒を盛ったのは、石田三成だ。"
+  shot: R03a
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-22
+- 語り: "仲間の瀬田掃部の屋敷に、茶会だと言って招き、ひそかに毒を盛った、という。"
+  shot: G12a
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-04
+- 語り: "今の辞典も、挙げる名前が分かれる。ただ、確証はない、明らかでない、と書く。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-17, gamoif-18, gamoif-20
+- 語り: "医者の記録に残るのは、名護屋の陣での下血から、死ぬまでの、病の様子だ。"
+  shot: G03
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-21
+- 語り: "大正15年の、花見朔巳の本は、毒だとすれば、効き目が遅すぎる、と書いた。"
+  shot: R03b
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも氏郷が生きていたら、関ヶ原の戦いは、同じ形で起きたのか。"
+  shot: M02
+  tone: 疑問
+  pause: 0.15

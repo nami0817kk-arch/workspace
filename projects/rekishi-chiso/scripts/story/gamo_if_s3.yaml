@@ -1,0 +1,169 @@
+# 物語完結型ショート 蒲生氏郷if s3（2026-12-13）。本編 scripts/gamo-if-story.yaml（もしも蒲生氏郷が40歳で死ななかったら。12/18 12:00 公開）の第4章（毒の噂は、どこから来たのか）の茶杓の話から。12/19 13:30 に予約。
+# 形式は ryuzoji_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（蒲生氏郷if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/gamoif/main/。点検表 approvals/gamo-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/gamoif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：家康が掃部の茶杓を折らせて捨てさせた（gamoif-26）→ 掃部は利休の高弟・大きな茶杓（27）→ 理由は「毒殺の噂を憎んだのだろう」と人々が言い合った（26）→ 氏郷の死 2/7（01）→ 同じ年の7月、掃部は秀次の事件に連座（27）→ 確証はない（04）・長い病の記録（17〜20）。
+# 附録は『天元実記』から引く（出どころ1つ）→「徳川実紀の附録にある話」と言う。茶杓の数は「6本か7本」。
+# 理解テスト：①徳川家康と、茶人の瀬田掃部の茶杓の話 ②氏郷が亡くなったのは1595年2月、掃部の処刑は同じ年の7月 ③掃部が氏郷を毒殺した、という噂があり、家康はそれを憎んだのだろう、と人々が言い合った ④茶杓は折って捨てさせた。毒殺は確証はない
+# 最後の問いの答え（孫の代で絶えていたかもしれない・推論）は本編の分岐3とまとめ。
+title: 徳川家康｜折らせた茶杓
+yt_title: 徳川家康が茶杓を折らせて捨てさせた話　削った茶人・瀬田掃部には、蒲生氏郷を毒殺したという噂があった
+description: '江戸幕府がまとめた『徳川実紀』の附録に、徳川家康が、茶人の瀬田掃部が削った茶杓を、節の所から1本ずつ折らせ、捨てさせた、という話があります。掃部が、豊臣家の内々の意を受けて、蒲生氏郷を毒殺した、という噂があったので、それを憎んだのだろう、と人々は言い合った、と附録は書きます。
+
+
+  毒殺は、世界大百科事典が「確証はない」と書く説です。医者の記録には、氏郷の長い病の様子が残っています。
+
+
+  本編では、もしも蒲生氏郷が40歳で死ななかったら蒲生家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#徳川家康'
+- '#蒲生氏郷'
+- '#瀬田掃部'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/gamoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: gamoif_story_s3
+header:
+  tag: 徳川家康と瀬田掃部
+  title: 家康が、《茶杓》を折らせた
+now:
+- {at: 徳川家康は, text: 徳川実紀の附録から, point: 0}
+- {at: 氏郷が, text: 文禄4年2月　伏見, point: 0}
+- {at: その年の7月, text: 文禄4年7月, point: 0}
+- {at: ただ, text: 今の辞典, point: 0}
+- {at: 医者の, text: 文禄2年から4年, point: 0}
+- {at: もしも氏郷が, text: もしも, point: 0}
+timeline:
+- {label: '1595'}
+shots:
+  G13:
+    kind: ai
+    file: gamoif/short/G13.jpg
+    focus: [0.45, 0.0]
+    move: in
+    must: 竹の茶杓を折る両手
+  G12:
+    kind: ai
+    file: gamoif/short/G12.jpg
+    focus: [0.33, 0.0]
+    move: right
+    must: 茶室の茶人（瀬田掃部の想像）
+  G13a:
+    kind: ai
+    file: gamoif/short/G13.jpg
+    focus: [0.66, 0.0]
+    move: left
+    must: 竹筒と茶杓
+  CHA:
+    kind: ai
+    file: gamoif/short/CHA.jpg
+    focus: [0.6, 0.0]
+    move: left
+    must: 草庵の茶室の茶碗と茶筅（掃部は茶人）
+  G12a:
+    kind: ai
+    file: gamoif/short/G12.jpg
+    focus: [0.6, 0.0]
+    move: left
+    must: 茶人が武将に茶碗を差し出す（毒の噂の想像）
+  IEY:
+    kind: real
+    image: paintings/ieyasu_portrait_toshodaigongen.jpg
+    focus: [0.42, 0.5]
+    move: in
+    credit: 実在の絵　伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+    text_box: true
+    must: 家康の肖像
+  FUS:
+    kind: ai
+    file: gamoif/short/FUS.jpg
+    focus: [0.62, 0.0]
+    move: in
+    must: 夕暮れの伏見城の遠景（氏郷の死）
+  R02:
+    kind: ai
+    file: gamoif/short/R02.jpg
+    focus: [0.5, 0.0]
+    move: in
+    must: 文机の書状と朱の印（秀次の事件の処刑）
+  R03:
+    kind: ai
+    file: gamoif/short/R03.jpg
+    focus: [0.33, 0.0]
+    move: in
+    must: 行灯と和本（辞典）
+  G02:
+    kind: ai
+    file: gamoif/short/G02.jpg
+    focus: [0.42, 0.0]
+    move: left
+    must: 病床の氏郷
+    text_y: 0.44
+  M03:
+    kind: ai
+    file: gamoif/short/M03.jpg
+    focus: [0.36, 0.0]
+    move: in
+    must: もしもの場面（金色の光。老いた氏郷）
+lines:
+  # fact: gamoif-26
+- 語り: "徳川家康は、茶杓を1本ずつ折らせて、捨てさせた、と伝わる。｜削ったのは、瀬田掃部という茶人だった。"
+  shots: [G13, G12]
+  tone: 強調
+  pause: 0.15
+  # fact: gamoif-26
+- 語り: "徳川実紀の附録にある話だ。筒に入っていた、6本か7本を、節の所から折らせた、という。"
+  shot: G13a
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-27
+- 語り: "掃部は、千利休の高弟で、大きな茶杓を使ったことで知られる。"
+  shot: CHA
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-26
+- 語り: "その掃部には、豊臣家の内々の意を受けて、蒲生氏郷を毒殺した、という噂があった。"
+  shot: G12a
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-26
+- 語り: "家康は、それを憎んだのだろう、と人々は言い合った、と附録は書く。"
+  shot: IEY
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-01
+- 語り: "氏郷が、40歳で亡くなったのは、1595年の2月。"
+  shot: FUS
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-27
+- 語り: "その年の7月には、掃部も、秀次の事件に連座して、処刑されている。"
+  shot: R02
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-04
+- 語り: "ただ、氏郷の毒殺に、確証はない、と世界大百科事典は書く。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-17, gamoif-18, gamoif-20
+- 語り: "医者の記録に残っているのは、長く続いた、氏郷の病の様子だ。"
+  shot: G02
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも氏郷が死ななかったら、蒲生家は、どうなっていたのか。"
+  shot: M03
+  tone: 疑問
+  pause: 0.15

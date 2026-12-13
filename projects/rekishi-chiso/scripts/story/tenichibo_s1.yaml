@@ -1,0 +1,110 @@
+# 物語完結型ショート 天一坊事件 s1（2026-12-13）。本編 scripts/tenichibo-story.yaml（12/18 19:00 公開）の第1章（お尋ね申したき子細あり）から。12/19 09:30 に予約。
+# 形式は rikon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（天一坊事件_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/tenichibo/main/）の切り出しだけ。
+# 理解テスト：①将軍の隠し子を名乗った天一坊 ②享保14年（1729年）3月、品川の山伏の家 ③浪人が関東郡代の屋敷に「本当に将軍の子か」と尋ねた ④調べで作りごとと分かり、5日後に牢の揚屋に入った
+# 最後の問いの答え（へその緒の包みの上書き・焼けた由緒書・母の言葉。tenichibo-13,17,18。本編の第2章）は、このショートでは言わない。
+# 計算：享保14年＝1729年。3月5日→3月10日＝5日後（同じ月の中）。
+title: 天一坊事件｜捕まったきっかけは浪人の一問
+yt_title: 将軍の隠し子を名乗った天一坊は、1人の浪人の問い合わせで捕まった　1729年、品川の5日間
+description: '将軍の隠し子を名乗った天一坊は、1人の浪人の問い合わせがきっかけで捕まりました。
+
+
+  享保14年（1729年）3月5日、剣術を教える浪人が、関東郡代の伊奈半左衛門の屋敷を訪ね、品川の山伏の家にいる人物は本当に将軍の子なのか、と尋ねました。池田晃淵『徳川時代史』（1907年）が引く記録と、『徳川禁令考』によります。
+
+
+  本編では、男の申し立ての写しや幕府の記録をたどり、言えることと言えないことを分けています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#天一坊'
+- '#江戸時代'
+- '#日本史'
+- '#徳川吉宗'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/tenichibo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: tenichibo_story_s1
+header:
+  tag: 天一坊（将軍の子を名乗った男）
+  title: 天一坊は、《なぜ捕まった》？
+now:
+- {at: 将軍の隠し子を, text: 江戸　品川, point: 0}
+- {at: 1729年, text: 1729年3月5日, point: 0}
+- {at: 配下を連れて, text: 品川　山伏の家, point: 1}
+- {at: 牢に入ったのは, text: 1729年3月10日, point: 2}
+timeline:
+- {label: 3月5日}
+- {label: 品川へ}
+- {label: 3月10日}
+shots:
+  T01: {kind: ai, file: tenichibo/main/T01.jpg, focus: [0.71, 0], move: in, must: 一段高い畳に座る白無垢の男}
+  G03: {kind: ai, file: tenichibo/main/G03.jpg, focus: [0.33, 0.5], move: in, text_y: 0.80, must: 武家屋敷の玄関で頭を下げる浪人}
+  G03c: {kind: ai, file: tenichibo/main/G03.jpg, focus: [0.4, 0.5], move: right, text_y: 0.80, must: 屋敷を訪ねた浪人（別の寄り）}
+  G03b: {kind: ai, file: tenichibo/main/G03.jpg, focus: [0.74, 0.5], move: left, text_y: 0.80, must: 応対する年配の用人}
+  G04: {kind: ai, file: tenichibo/main/G04.jpg, focus: [0.55, 0.5], move: in, must: 山伏の家へ向かう用人と配下の後ろ姿}
+  G05: {kind: ai, file: tenichibo/main/G05.jpg, focus: [0.8, 0.5], move: left, must: 一段高く畳を上げた座敷と蒔絵の道具}
+  T01c: {kind: ai, file: tenichibo/main/T01.jpg, focus: [0.66, 0], move: left, must: 白無垢の男（別の寄り）}
+  G16: {kind: ai, file: tenichibo/main/G16.jpg, focus: [0.52, 0.5], move: left, text_y: 0.80, must: 海沿いの街道を進む駕籠}
+  G17: {kind: ai, file: tenichibo/main/G17.jpg, focus: [0.6, 0.5], move: in, must: 牢の揚屋に座る山伏と浪人}
+  G17b: {kind: ai, file: tenichibo/main/G17.jpg, focus: [0.4, 0.5], move: right, must: 牢の揚屋（別の寄り）}
+  G01: {kind: ai, file: tenichibo/main/G01.jpg, focus: [0.42, 0.5], move: in, must: 小箱の上の和紙の包みと書き物（字は読めない）}
+lines:
+  # fact: tenichibo-08, tenichibo-30
+- 語り: "将軍の隠し子を名乗った男は、｜1人の浪人の問い合わせで、《捕まった》。"
+  shots: [T01, G03]
+  tone: 強調
+  pause: 0.15
+  # fact: tenichibo-08
+- 語り: "享保14年、1729年の3月5日。関東郡代、伊奈半左衛門の屋敷を、剣術を教える浪人が、訪ねた。"
+  shot: G03c
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-08
+- 語り: "明治の本が引く記録によると、浪人は、こう尋ねた。品川の山伏の家にいる、源氏坊天一は、将軍のご落胤だと聞いた。これは、本当か。"
+  shot: G03
+  tone: 疑問
+  pause: 0.12
+  # fact: tenichibo-09
+- 語り: "伊奈の用人は、そんな疑わしい者がいるとは、いま初めて聞いた、捨ててはおけない、と答えた。"
+  shot: G03b
+  tone: 重い
+  pause: 0.12
+  # fact: tenichibo-10
+- 語り: "用人は、配下を連れて、山伏の家へ向かう。"
+  shot: G04
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-10
+- 語り: "道具には、花葵の紋の、蒔絵。座敷には、《一段高く》、畳を上げた所が、あった。"
+  shot: G05
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-11
+- 語り: "男は、白い小袖に、白無垢で、現れた。役所へご同道を、と頼まれると、心得た、と答え、｜刀を渡して、駕籠に乗った。"
+  shots: [T01c, G16]
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-12
+- 語り: "しかし、一味を調べると、すべて《作りごと》だと、分かった。"
+  shot: G17
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-12
+- 語り: "牢に入ったのは、3月10日。浪人が訪ねてから、5日後だった。"
+  shot: G17b
+  tone: 重い
+  pause: 0.12
+- 語り: "では、男は、将軍の子だという証しに、何を、挙げたのか。"
+  shot: G01
+  tone: 疑問
+  pause: 0.15

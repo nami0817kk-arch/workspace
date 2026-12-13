@@ -1,0 +1,103 @@
+# 物語完結型ショート 天一坊事件 s4（2026-12-13）。本編 scripts/tenichibo-story.yaml（12/18 19:00 公開）の第4章（天一坊を見破ったのは、大岡越前は本当か）から。12/19 17:30 に予約。
+# 形式は rikon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（天一坊事件_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/tenichibo/main/）の切り出しと、大岡忠相の実在の絵（paintings/tenichibo_vboard_*.jpg。本編の額を、縦の画面で帯に隠れない高さに置き直したもの）。
+# 理解テスト：①天一坊と大岡越前 ②享保14年（1729年）4月21日、評定所で申し渡し ③講談では大岡が見抜くが、幕府の記録で捕らえたのは関東郡代の伊奈半左衛門 ④仕置きを言い渡したのは大目付と勘定奉行。町奉行も立ち会ったが、大岡だったかは分からない
+# 最後の問いの答え（『徳川禁令考』の宝沢の申し渡しは、俗な読み物の作り話を写したもの、と沼田1929が見た。tenichibo-35,37,38。本編の第5章）は、このショートでは言わない。
+# 計算：享保14年＝1729年。
+title: 天一坊事件｜捕らえたのは大岡越前ではない
+yt_title: 天一坊を捕らえたのは、大岡越前ではなかった　幕府の正史『徳川実紀』に残る、別の役人の名
+description: '将軍の隠し子を名乗った天一坊を捕らえたのは、大岡越前ではありませんでした。
+
+
+  幕府の正史『徳川実紀』で男を捕らえるのは、関東郡代の伊奈半左衛門です。東京市『東京市史稿』が引く当時の書き付けの写しには、享保14年（1729年）4月21日、大目付と勘定奉行の稲生下野守が仕置きを言い渡した、とあります。町奉行が立ち会ったという記録もありますが、それが大岡だったのかは分かりません。
+
+
+  本編では、男の申し立ての写しや幕府の記録をたどり、言えることと言えないことを分けています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#大岡越前'
+- '#天一坊'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。ただし、額に入れて出す大岡忠相の肖像と錦絵は、実在の絵です。創作の台詞は入れていません。
+art_dir: out/story/tenichibo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: tenichibo_story_s4
+header:
+  tag: 大岡越前と天一坊
+  title: 裁いたのは、《大岡越前》？
+now:
+- {at: 大岡越前は, text: 江戸　天一坊, point: 0}
+- {at: 講談や芝居, text: 講談・芝居, point: 0}
+- {at: 徳川実紀, text: 幕府の記録, point: 1}
+- {at: 1729年, text: 1729年4月21日, point: 2}
+timeline:
+- {label: 講談}
+- {label: 幕府の記録}
+- {label: 申し渡し}
+shots:
+  PT: {kind: real, image: paintings/tenichibo_vboard_portrait.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: "実在の絵　大岡忠相の肖像（国立国会図書館蔵）", must: 大岡忠相の肖像（額）}
+  G04: {kind: ai, file: tenichibo/main/G04.jpg, focus: [0.55, 0.5], move: in, must: 山伏の家へ向かう用人と配下の後ろ姿}
+  KB: {kind: real, image: paintings/tenichibo_vboard_kabuki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: "実在の絵　役者が演じる大岡忠相（1880年の錦絵）", must: 役者が演じる大岡の錦絵（額）}
+  G13: {kind: ai, file: tenichibo/main/G13.jpg, focus: [0.35, 0], move: in, must: 寄席の講談師}
+  G06: {kind: ai, file: tenichibo/main/G06.jpg, focus: [0.72, 0], move: in, must: 白い小袖の男が役人と向き合う}
+  G14: {kind: ai, file: tenichibo/main/G14.jpg, focus: [0.35, 0], move: in, must: 評定所の白洲に座る男の後ろ姿と役人}
+  R10: {kind: ai, file: tenichibo/main/R10.jpg, focus: [0.35, 0.5], move: in, must: 町奉行所の長屋門}
+  G14b: {kind: ai, file: tenichibo/main/G14.jpg, focus: [0.65, 0], move: left, must: 評定所に並ぶ役人}
+  G21: {kind: ai, file: tenichibo/main/G21.jpg, focus: [0.45, 0.5], move: in, must: 文机の和綴じの本}
+lines:
+  # fact: tenichibo-02
+- 語り: "大岡越前は、｜天一坊を、《捕らえていなかった》。"
+  shots: [PT, G04]
+  tone: 強調
+  pause: 0.15
+  # fact: tenichibo-33
+- 語り: "講談や芝居では、将軍の隠し子を名乗る天一坊を、町奉行の大岡越前が、人相を見て、偽者だと見抜く。"
+  shot: KB
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-40
+- 語り: "初代、神田伯山の講談で、評判になり、伯山は、天一坊で蔵を建て、とまで言われた。"
+  shot: G13
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-02
+- 語り: "しかし、幕府の正史『徳川実紀』で、男を捕らえるのは、《関東郡代の伊奈半左衛門》だ。"
+  shot: G06
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-03
+- 語り: "1729年の4月21日、評定所。当時の書き付けの写しには、大目付と、勘定奉行の稲生下野守が、仕置きを言い渡した、とある。"
+  shot: G14
+  tone: 重い
+  pause: 0.12
+  # fact: tenichibo-32
+- 語り: "将軍家に関わる事件は、町奉行1人では、裁けなかった。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-31
+- 語り: "ただし、別の記録には、《町奉行が立ち会った》、とある。"
+  shot: G14b
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-31
+- 語り: "このとき、町奉行は2人。立ち会ったのが、大岡だったのかは、分からない。"
+  shot: PT
+  tone: 重い
+  pause: 0.12
+- 語り: "では、大岡越前の名が書かれた、天一坊の判決文が、残っているのは、なぜか。"
+  shot: G21
+  tone: 疑問
+  pause: 0.15
