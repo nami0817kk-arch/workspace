@@ -52,8 +52,9 @@ shots:
   T05:
     kind: ai
     file: ryuzojiif/main/T05.jpg
-    focus: [0.62, 0.5]
-    move: in
+    focus: [0.6, 0.0]
+    zoom: 0.5
+    move: left
     must: 春の丘の床几に座る隆信と小姓（想像図）
   T02:
     kind: ai
@@ -76,8 +77,9 @@ shots:
   T05l:
     kind: ai
     file: ryuzojiif/main/T05.jpg
-    focus: [0.68, 0.45]
-    move: in
+    focus: [0.6, 0.0]
+    zoom: 0.5
+    move: left
     must: 床几の隆信（先へ進めずいらだつ）
   T03l:
     kind: ai
@@ -94,7 +96,8 @@ shots:
   T05r:
     kind: ai
     file: ryuzojiif/main/T05.jpg
-    focus: [0.62, 0.5]
+    focus: [0.6, 0.0]
+    zoom: 0.5
     move: left
     must: 丘の隆信と小姓（名乗って討死）
   R03:
@@ -106,8 +109,9 @@ shots:
   M01:
     kind: ai
     file: ryuzojiif/main/M01.jpg
-    focus: [0.4, 0.3]
-    move: in
+    focus: [0.4, 0.0]
+    zoom: 0.5
+    move: left
     must: もしもの場面（金色の光。勝ったあと丘に立つ隆信）
 lines:
   # fact: ryuzojiif-10, ryuzojiif-15, ryuzojiif-18
