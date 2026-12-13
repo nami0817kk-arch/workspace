@@ -1,0 +1,176 @@
+# 物語完結型ショート 龍造寺if s3（2026-12-12）。本編 scripts/ryuzoji-if-story.yaml（もしも龍造寺隆信が沖田畷で勝っていたら。12/17 12:00 公開）の第1章（肥前の熊はどうやって九州の三強になったのか）から。12/18 13:30 に予約。
+# 形式は dosan_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 龍造寺隆信if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 恩人の跡継ぎを討った話は和樂web の記事だけ（ryuzojiif-45、出どころ1つ）なので「と伝わる」「と記事は書く」。宴の様子（毒・斬り合いなど）は足さない。「窮地を救った」は記事の言い方の範囲（「命を救った」とは言わない）。
+# 絵：本編の絵（out/story/ryuzojiif/main/。点検表 approvals/ryuzoji-if-story.images.yaml で全部 ok）。T08＝行灯の夜の宴（本編も同じ行）・T01＝隆信の想像図・T06＝寺の少年の僧・T07＝筑後へ逃れる一行・
+#   T12＝佐嘉の平城・IY15＝大広間の家臣・T02＝春の沖田畷・M04＝もしもの場面（老いた隆信が少年を見守る。もしもの行だけ）。
+# 切り口：享禄2年生まれ、7歳で寺に入り中納言円月（ryuzojiif-10・12）→ 還俗して水ヶ江の家を継ぐ（12）→ 1550 大内義隆から一字（44）→ 翌年 家臣の企みで筑後へ（44）→ 柳河の蒲池鑑盛を頼る（45）
+#   → 1553 佐嘉の城を取り戻す（44）→ のちに恩人の跡継ぎ鎮漣を宴に誘い出して討つ、娘を嫁がせた相手（45）→ 島津・大友と並ぶ五州の太守（11）→ 天正12年3月24日 沖田畷で敗れて死ぬ、56歳（10・21）。
+# 計算：享禄2年＝1529年、天文20年＝1551年（1550年の翌年）、天正12年＝1584年。1529生 → 1584 数え56（和樂の享年56と合う）。7歳＝数えで1535年ごろ（年は言わない）。
+# 理解テスト：①龍造寺隆信の話 ②1529年生まれ。寺の僧から家を継ぎ、1551年に筑後へ逃れ、1553年に佐嘉の城を取り戻した ③窮地を救った恩人の跡継ぎを、のちに宴の席に誘い出して討った（と伝わる）
+#   ④九州の三強の一人になったが、1584年、沖田畷で敗れて死んだ
+# 最後の問い（勝っていたら龍造寺家はどうなったか）の答え（家臣に国を渡す日は遅れただけかもしれない・推論）は本編の第6〜8章とまとめにあり、このショートでは言わない。
+title: 龍造寺隆信｜恩人の跡継ぎを討った男
+yt_title: 龍造寺隆信は、窮地を救ってくれた恩人の跡継ぎを、宴の席で討ったと伝わる　寺の少年が「肥前の熊」になるまで
+description: '龍造寺隆信は、享禄2年、1529年の生まれ。7歳で寺に入り、中納言円月と名乗る僧でした。のちに家を継ぎますが、家臣たちの企みで、一時、筑後へ逃れます。そのとき頼ったのが、柳河の城主、蒲池鑑盛でした。
+
+
+  ところが隆信は、のちに、その恩人の跡継ぎ、蒲池鎮漣を、宴の席に誘い出して討った、と伝わります。自分の娘を嫁がせた相手でした。隆信は、島津・大友と並ぶ五州の太守になりますが、天正12年、1584年、沖田畷で敗れて死にます。
+
+
+  本編では、もしも龍造寺隆信が沖田畷で勝っていたら龍造寺家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#龍造寺隆信'
+- '#肥前の熊'
+- '#戦国時代'
+- '#九州'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/ryuzojiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ryuzojiif_story_s3
+header:
+  tag: 龍造寺隆信（肥前の熊）
+  title: 寺の少年は、《恩人》の子を討った
+now:
+- {at: 龍造寺隆信は, text: 戦国時代　肥前, point: 0}
+- {at: 享禄2年, text: 享禄2年　肥前, point: 0}
+- {at: 1550年, text: 天文19年　肥前, point: 0}
+- {at: 翌年, text: 天文20年　筑後, point: 0}
+- {at: 1553年に, text: 天文22年　肥前 佐嘉, point: 1}
+- {at: のちに隆信は, text: のち, point: 1}
+- {at: 島津・大友と, text: 天正年間　九州, point: 1}
+- {at: 天正12年, text: 天正12年3月24日　沖田畷, point: 2}
+- {at: もしも隆信が, text: 天正12年3月　もしも, point: 2}
+timeline:
+- {label: '1529'}
+- {label: '1553'}
+- {label: '1584'}
+shots:
+  T08:
+    kind: ai
+    file: ryuzojiif/main/T08.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 行灯の夜の広間の宴（上座は影）
+  T01:
+    kind: ai
+    file: ryuzojiif/main/T01.jpg
+    focus: [0.67, 0.0]
+    zoom: 0.5
+    move: left
+    must: 隆信の想像図（板の間の床几）
+  T06:
+    kind: ai
+    file: ryuzojiif/main/T06.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 寺の本堂で経を読む少年の僧（7歳で寺に入る）
+  T06r:
+    kind: ai
+    file: ryuzojiif/main/T06.jpg
+    focus: [0.62, 0.5]
+    move: left
+    must: 寺の本堂（のちに寺を出て家を継ぐ）
+  T07:
+    kind: ai
+    file: ryuzojiif/main/T07.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 川沿いの道を急ぐ馬上の若い武将と供（筑後へ逃れる）
+  T07l:
+    kind: ai
+    file: ryuzojiif/main/T07.jpg
+    focus: [0.63, 0.5]
+    move: in
+    must: 馬上の若い武将（柳河の蒲池鑑盛を頼る）
+  T12:
+    kind: ai
+    file: ryuzojiif/main/T12.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 堀に囲まれた佐嘉の平城（取り戻す）
+  T08l:
+    kind: ai
+    file: ryuzojiif/main/T08.jpg
+    focus: [0.38, 0.5]
+    move: right
+    must: 宴の膳と並ぶ武士（恩人の跡継ぎを誘い出す）
+  IY15:
+    kind: ai
+    file: ryuzojiif/main/IY15.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 大広間に並ぶ家臣の後ろ姿（五州の太守）
+  T02:
+    kind: ai
+    file: ryuzojiif/main/T02.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 春の沖田畷の田と木戸
+  M04:
+    kind: ai
+    file: ryuzojiif/main/M04.jpg
+    focus: [0.32, 0.45]
+    move: in
+    must: もしもの場面（金色の光。老いた隆信が庭の少年を見守る）
+lines:
+  # fact: ryuzojiif-45
+- 語り: "龍造寺隆信は、窮地を救ってくれた恩人の跡継ぎを、宴の席で討った、と伝わる。｜自分の娘を、嫁がせた相手だった。"
+  shots: [T08, T01]
+  tone: 強調
+  pause: 0.15
+  # fact: ryuzojiif-10, ryuzojiif-12
+- 語り: "隆信は、享禄2年、1529年の生まれ。7歳で寺に入り、中納言円月と名乗る僧だった。"
+  shot: T06
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-12, ryuzojiif-44
+- 語り: "のちに寺を出て、水ヶ江の家を継ぐ。1550年、大内義隆から一字をもらい、隆信と名乗る。"
+  shot: T06r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-44
+- 語り: "翌年、家臣たちの企みで、隆信は、一時、筑後へ逃れる。"
+  shot: T07
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-45
+- 語り: "和樂webの記事によれば、そのとき頼ったのは、柳河の城主、蒲池鑑盛だった。"
+  shot: T07l
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-44
+- 語り: "隆信は、1553年に、佐嘉の城を取り戻す。"
+  shot: T12
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-45
+- 語り: "のちに隆信は、その恩人の跡継ぎ、蒲池鎮漣を、宴の席に誘い出して、討った、と記事は書く。"
+  shot: T08l
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-11
+- 語り: "隆信は、島津・大友と並ぶ、五州の太守になった、と世界大百科事典は書く。"
+  shot: IY15
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-10, ryuzojiif-21
+- 語り: "天正12年、1584年。隆信は、沖田畷で、島津と有馬の軍に敗れて死んだ。56歳だった。"
+  shot: T02
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも隆信が沖田畷で勝っていたら、龍造寺家は、どうなっていたのか。"
+  shot: M04
+  tone: 疑問
+  pause: 0.15

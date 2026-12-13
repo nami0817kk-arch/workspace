@@ -1,0 +1,174 @@
+# 物語完結型ショート 龍造寺if s2（2026-12-12）。本編 scripts/ryuzoji-if-story.yaml（もしも龍造寺隆信が沖田畷で勝っていたら。12/17 12:00 公開）の第3章（首はなぜ受け取られなかったのか）から。12/18 11:00 に予約。
+# 形式は dosan_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 龍造寺隆信if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 記録の言葉（上井覚兼日記・直茂公譜）は、本編と同じく出どころを言ってから今の言葉で読む。断ったのが誰かは分かれる（母の慶誾とも直茂とも）と言う。首が重くなった話は「言い伝え」。
+# 首そのものは絵に出さない（T09 は白布で覆った台、T10 は白布の箱）。
+# 絵：本編の絵（out/story/ryuzojiif/main/。点検表 approvals/ryuzoji-if-story.images.yaml で全部 ok）。T10＝春の榎津の渡しの使者・T05＝春の丘の隆信・T16＝日記を書く覚兼・T09＝首実検で合掌する義久（首は見せない）・
+#   T13＝直茂の想像図・R03＝和本・T11＝古い寺の石塔（首塚）・M03＝もしもの場面（上座の隆信と書状を差し出す直茂。もしもの行だけ）。
+# 切り口：天正12年3月24日 沖田畷で討たれる（ryuzojiif-10）→ 覚兼日記：26日 首が有馬から届く（22）→ 27日 義久が首実検、床几でしばらく合掌（22）→ 首は龍造寺へ返されることに（24）
+#   → 使者が筑後の榎津に着く（24）→ 直茂の返事：不運の首、受け取っても無益（24）→ 断ったのは母の慶誾とも直茂とも（24）→ 言い伝え：高瀬で首が重くなり願行寺の僧を頼る、今も首塚（26）。
+# 計算：天正12年＝1584年。直茂は隆信の母・慶誾尼の再婚相手（鍋島清房）の子（13）＝「義弟」は和樂web の書き方（24）。
+# 理解テスト：①龍造寺隆信の首の話 ②天正12年（1584年）3月、沖田畷で討たれた隆信の首が、島津の側から筑後の榎津まで返されてきた ③龍造寺の側は受け取らなかった（直茂の返事は「不運の首、無益」）
+#   ④首は肥後の高瀬の願行寺に首塚として残る（言い伝え）
+# 最後の問い（勝っていたら直茂はどうしていたか）の答え（分岐3：主君の義理の弟で家臣のまま・首の場面は起きない・推論）は本編の第8章にあり、このショートでは言わない。
+title: 龍造寺隆信｜受け取られなかった首
+yt_title: 龍造寺隆信の首は、なぜ受け取られなかったのか　沖田畷のあと送り返された首と「不運の首」の返事
+description: '天正12年、1584年の3月24日。龍造寺隆信は、島原の沖田畷で討たれました。島津の側の上井覚兼の日記によれば、27日、島津義久は首実検を行い、しばらく合掌していました。
+
+
+  その首が、筑後の榎津まで返されてきたとき、龍造寺の側は、受け取らなかったと伝わります。直茂公譜によれば、鍋島直茂の返事は「不運の首を受け取っても、無益なことだ」という中身でした。断ったのが誰かは、母の慶誾とも、直茂とも、分かれます。
+
+
+  本編では、もしも龍造寺隆信が沖田畷で勝っていたら龍造寺家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#龍造寺隆信'
+- '#鍋島直茂'
+- '#沖田畷の戦い'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/ryuzojiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ryuzojiif_story_s2
+header:
+  tag: 龍造寺隆信（肥前の熊）
+  title: 送り返された首を、《受け取らず》
+now:
+- {at: 沖田畷で討たれた, text: 天正12年　筑後, point: 0}
+- {at: 天正12年, text: 天正12年3月24日　沖田畷, point: 0}
+- {at: 島津の老中, text: 天正12年3月26日, point: 0}
+- {at: 27日, text: 天正12年3月27日, point: 0}
+- {at: そのあと, text: 天正12年　筑後 榎津, point: 0}
+- {at: 言い伝えでは, text: 言い伝え　肥後 高瀬, point: 0}
+- {at: ではもしも, text: 天正12年3月　もしも, point: 0}
+timeline:
+- {label: '1584'}
+shots:
+  T10:
+    kind: ai
+    file: ryuzojiif/main/T10.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 春の大きな川の渡し、白布の箱を抱えた使者と向かいの侍（首は見せない）
+  T05:
+    kind: ai
+    file: ryuzojiif/main/T05.jpg
+    focus: [0.6, 0.0]
+    zoom: 0.5
+    move: left
+    must: 春の沖田畷の丘の隆信（想像図）
+  T02:
+    kind: ai
+    file: ryuzojiif/main/T02.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 春の沖田畷の田と木戸
+  T16:
+    kind: ai
+    file: ryuzojiif/main/T16.jpg
+    focus: [0.62, 0.5]
+    move: in
+    must: 陣中で日記を書く覚兼（想像図）
+  T09:
+    kind: ai
+    file: ryuzojiif/main/T09.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 白い陣幕の内で、白布で覆った台を前に合掌する武将（首実検。首は見せない）
+  T10l:
+    kind: ai
+    file: ryuzojiif/main/T10.jpg
+    focus: [0.38, 0.5]
+    move: right
+    must: 白布の箱を抱えた使者（首を返しに来る）
+  T10r:
+    kind: ai
+    file: ryuzojiif/main/T10.jpg
+    focus: [0.62, 0.5]
+    move: left
+    must: 向かいの侍たち（龍造寺の側）
+  T13:
+    kind: ai
+    file: ryuzojiif/main/T13.jpg
+    focus: [0.68, 0.0]
+    zoom: 0.5
+    move: left
+    must: 直茂の想像図（返事）
+  R03:
+    kind: ai
+    file: ryuzojiif/main/R03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本（断ったのが誰かは記録で分かれる）
+  T11:
+    kind: ai
+    file: ryuzojiif/main/T11.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 古い寺の苔むした石塔（願行寺の首塚の想像）
+  M03:
+    kind: ai
+    file: ryuzojiif/main/M03.jpg
+    focus: [0.64, 0.5]
+    move: in
+    must: もしもの場面（金色の光。上座の隆信と書状を差し出す直茂）
+lines:
+  # fact: ryuzojiif-10, ryuzojiif-24
+- 語り: "沖田畷で討たれた龍造寺隆信の首が、送り返されてきた。｜龍造寺の側は、それを受け取らなかった、と伝わる。"
+  shots: [T10, T05]
+  tone: 強調
+  pause: 0.15
+  # fact: ryuzojiif-10
+- 語り: "天正12年、1584年の3月24日。隆信は、島原の沖田畷で、島津と有馬の軍に討たれた。"
+  shot: T02
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-22
+- 語り: "島津の老中、上井覚兼の日記によれば、26日、隆信の首が、有馬から届く。"
+  shot: T16
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-22
+- 語り: "27日、島津義久は、首実検を行い、床几に座って、しばらく合掌していた。"
+  shot: T09
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-24
+- 語り: "そのあと、島津の使者が、首を返しに、筑後の榎津まで運んだ。"
+  shot: T10l
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-24, ryuzojiif-13
+- 語り: "龍造寺の使者が伝えたのは、隆信の義弟、鍋島直茂の返事だった。"
+  shot: T10r
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-24
+- 語り: "直茂公譜によれば、不運の首を受け取っても、無益なことだ、という中身だった。"
+  shot: T13
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-24
+- 語り: "ただ、受け取りを断ったのは、隆信の母の慶誾とも、直茂とも、いわれる。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-26
+- 語り: "言い伝えでは、使者は、肥後の高瀬で首が急に重くなって動けず、願行寺の僧を頼った。願行寺には、今も首塚がある。"
+  shot: T11
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも隆信が勝っていたら、直茂は、どんな立場にいたのか。"
+  shot: M03
+  tone: 疑問
+  pause: 0.15

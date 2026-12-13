@@ -1,0 +1,105 @@
+# 物語完結型ショート 江戸の離婚 s4（2026-12-12）。本編 scripts/rikon-story.yaml（12/17 19:00 公開）の第4章（夫を嫌った妻は、どうしたのか）から。12/18 17:30 に予約。
+# 形式は asaemon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の離婚_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/rikon/main/）の切り出しだけ。
+# 理解テスト：①夫と別れたい江戸の妻の話 ②律令要略（寛保元年＝1741年の序）に、実家に帰って3、4年たつと夫の訴えは通らない、とある
+#   ③妻は実家に帰るか、尼寺に駆け込んで3年勤めた。夫の方から3、4年行き来が無ければ、離縁状が無くても再婚できた
+#   ④尼寺で3年勤めて訴え出れば、親元に引き取らせた。東慶寺では寺の役人が夫を呼び出して離縁を申し渡した（三淵忠彦 1926）
+# 最後の問い（夫が妻の着物を勝手に質に入れたら、別れるかどうかを決めたのは誰か）の答え（写本によって妻・舅・妻の親。夫ではない。rikon-17）は本編の第4章にあり、このショートでは言わない。
+# 計算：寛保元年＝1741年。
+title: 江戸の離婚｜夫を嫌った妻の逃げ道
+yt_title: 実家に帰った江戸の妻が3、4年たつと、夫の訴えは通らなくなった　尼寺に駆け込む道も
+description: '江戸時代、妻が実家に帰ったまま3、4年たつと、夫が訴え出ても、その願いは通りませんでした。
+
+
+  律令要略という本には、親元に帰って3、4年たってからの夫の訴えは遅すぎて通らない、離縁状を出していなくても、夫の方から3、4年行き来が無ければ、妻がほかへ嫁いでも前の夫の申し立ては通らない、とあります。夫を嫌って尼寺に駆け込み、3年勤めて訴え出た妻は、親元に引き取らせる決まりでした。
+
+
+  本編では、離縁状を出さなかった夫への罰や持参金の行方を、幕府の裁きの決まりや研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#縁切寺'
+- '#江戸時代'
+- '#日本史'
+- '#三行半'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/rikon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: rikon_story_s4
+header:
+  tag: 江戸の離婚（妻の側の道）
+  title: 夫を嫌った妻は、《どうした》？
+now:
+- {at: 江戸時代, text: 江戸　実家, point: 0}
+- {at: 律令要略, text: 律令要略, point: 1}
+- {at: 尼寺に駆け込み, text: 尼寺, point: 2}
+timeline:
+- {label: 実家へ帰る}
+- {label: 3、4年}
+- {label: 尼寺で3年}
+shots:
+  G14: {kind: ai, file: rikon/main/G14.jpg, focus: [0.5, 0.5], move: in, must: 風呂敷包みを抱えて実家へ歩く妻の後ろ姿}
+  G20: {kind: ai, file: rikon/main/G20.jpg, focus: [0.5, 0.5], move: right, must: 晩秋の山あいの農村}
+  R01: {kind: ai, file: rikon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と文机の和綴じの帳面（字は読めない）}
+  G14b: {kind: ai, file: rikon/main/G14.jpg, focus: [0.3, 0.5], move: left, must: 茅葺きの家へ歩く妻（別の寄り）}
+  G10: {kind: ai, file: rikon/main/G10.jpg, focus: [0.5, 0.5], move: in, must: 畳んだ紙を囲んで考え込む男たち}
+  G20b: {kind: ai, file: rikon/main/G20.jpg, focus: [0.7, 0.5], move: left, must: 晩秋の村（別の寄り）}
+  G17: {kind: ai, file: rikon/main/G17.jpg, focus: [0.5, 0.5], move: up, must: 尼寺の山門へ石段を駆け上がる女の後ろ姿}
+  G18: {kind: ai, file: rikon/main/G18.jpg, focus: [0.5, 0.5], move: in, must: 寺の役所で寺役人の前に頭を下げる町人の男}
+  G17b: {kind: ai, file: rikon/main/G17.jpg, focus: [0.5, 0.3], move: in, must: 茅葺きの山門（別の寄り）}
+  G16: {kind: ai, file: rikon/main/G16.jpg, focus: [0.5, 0.5], move: in, must: 質屋の帳場で女物の着物の包みを差し出す男}
+lines:
+  # fact: rikon-15
+- 語り: "江戸時代、妻が実家に帰ったまま、3年か4年たつと、｜夫の訴えは、《通らなかった》。"
+  shots: [G14, G20]
+  tone: 強調
+  pause: 0.15
+  # fact: rikon-15
+- 語り: "律令要略という本には、こうある。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-15
+- 語り: "妻が、親元に帰ったまま、3年か4年たってから、夫が訴え出ても、遅すぎて、通らない。"
+  shot: G14b
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-15
+- 語り: "ただし、離縁状を取らずにおくのも、よくないので、夫に、離縁状を渡させる。"
+  shot: G10
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-16
+- 語り: "離縁状を出さなくても、夫の方から、3年か4年、行き来が無ければ、妻がほかへ嫁いでも、《前の夫の申し立ては、通らない》。"
+  shot: G20b
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-19
+- 語り: "もう1つの道も、あった。夫を嫌って家を出た妻が、尼寺に駆け込み、3年勤めて、暇が出て、訴え出たなら、親元に引き取らせる。"
+  shot: G17
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-29
+- 語り: "三淵忠彦は、1926年の本で、鎌倉の東慶寺について、こう書いた。尼寺で辛抱していると、寺の役人が、夫を呼び出して、離縁を申し渡す。"
+  shot: G18
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-29
+- 語り: "三淵は、縁切寺を、厳しい離婚の決まりを、《ゆるめる方法》だった、と見ている。"
+  shot: G17b
+  tone: 強調
+  pause: 0.12
+- 語り: "では、夫が、妻の着物を勝手に質に入れたら、別れるかどうかを決めたのは、誰だったのか。"
+  shot: G16
+  tone: 疑問
+  pause: 0.15

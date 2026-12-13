@@ -1,0 +1,109 @@
+# 物語完結型ショート 江戸の離婚 s2（2026-12-12）。本編 scripts/rikon-story.yaml（12/17 19:00 公開）の第2章（出さなかった夫は、どうなったのか）から。12/18 12:30 に予約。
+# 形式は asaemon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の離婚_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/rikon/main/）の切り出しだけ。
+# 理解テスト：①江戸の離縁状（三行半）を渡さなかった夫の話 ②1742年の公事方御定書（下巻＝御定書百箇条）に、離縁状を渡さずに後妻を迎えた者は所払い、と決めた
+#   ③欲得ずくなら家財を取り上げて江戸払い。妻の側も、離縁状を取らずに嫁げば髪を剃って親元へ、親元・引き取った男・取り持った者は過料 ④罰は夫の側にも向いていた
+# 最後の問い（離縁状を渡せば、それで全部終わったのか）の答え（親類や五人組が預かって復縁させようとした・送りが要ったらしい。rikon-27）は本編の第2章にあり、このショートでは言わない。
+# 計算：寛保2年＝1742年、明治22年＝1889年。
+title: 江戸の離婚｜離縁状を出さない夫は所払い
+yt_title: 三行半を渡さずに新しい妻を迎えた江戸の夫は、村や町を追われる決まりだった　1742年の公事方御定書
+description: '江戸時代、離縁状（三行半）を渡さずに新しい妻を迎えた夫は、住んでいた村や町を追われる決まりでした。
+
+
+  寛保2年（1742年）にできた幕府の裁きの決まり、公事方御定書の下巻（御定書百箇条）には、離縁状を渡さずに後妻を迎えた者は所払い、欲得ずくなら家財を取り上げて江戸払い、とあります。妻の側にも、離縁状を取らずにほかへ嫁いだ女は髪を剃って親元へ帰す、という決まりがありました。
+
+
+  本編では、持参金の行方や、夫を嫌った妻の逃げ道を、幕府の裁きの決まりや研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#三行半'
+- '#江戸時代'
+- '#日本史'
+- '#公事方御定書'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/rikon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: rikon_story_s2
+header:
+  tag: 江戸の三行半（離縁状）
+  title: 出さなかった夫は、《どうなった》？
+now:
+- {at: 江戸時代, text: 江戸　離縁状, point: 0}
+- {at: 寛保2年, text: 1742年　御定書, point: 1}
+- {at: 妻の側にも, text: 妻の側の決まり, point: 2}
+timeline:
+- {label: 1742年}
+- {label: 夫は所払い}
+- {label: 妻は親元へ}
+shots:
+  G01: {kind: ai, file: rikon/main/G01.jpg, focus: [0.5, 0.5], move: in, must: 町家の座敷で夫が畳んだ白い紙を妻の前に置く}
+  G06: {kind: ai, file: rikon/main/G06.jpg, focus: [0.4, 0.5], move: right, must: 村はずれを荷を背負って去る男の後ろ姿}
+  G05: {kind: ai, file: rikon/main/G05.jpg, focus: [0.5, 0.5], move: in, must: 書院で帳面を広げる役人たち}
+  R02: {kind: ai, file: rikon/main/R02.jpg, focus: [0.5, 0.5], move: in, must: 町奉行所の長屋門と武士の後ろ姿}
+  R01: {kind: ai, file: rikon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と文机の和綴じの帳面（字は読めない）}
+  G06b: {kind: ai, file: rikon/main/G06.jpg, focus: [0.3, 0.5], move: left, must: 道祖神と去る男（別の寄り）}
+  G07: {kind: ai, file: rikon/main/G07.jpg, focus: [0.5, 0.5], move: in, must: 町の木戸の外へ出される男と運び出される家財}
+  G08: {kind: ai, file: rikon/main/G08.jpg, focus: [0.5, 0.5], move: in, must: 髪を短くした女が親元の戸口に帰る}
+  G10: {kind: ai, file: rikon/main/G10.jpg, focus: [0.5, 0.5], move: in, must: 畳んだ紙を囲んで考え込む男たち}
+  G01b: {kind: ai, file: rikon/main/G01.jpg, focus: [0.35, 0.5], move: left, must: 夫と紙（別の寄り）}
+lines:
+  # fact: rikon-02
+- 語り: "江戸時代、離縁状を渡さずに、新しい妻を迎えた夫は、｜住んでいた村や町を、《追われる》決まりだった。"
+  shots: [G01, G06]
+  tone: 強調
+  pause: 0.15
+  # fact: rikon-02
+- 語り: "寛保2年、1742年。幕府の裁きの決まり、公事方御定書が、できあがる。"
+  shot: G05
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-02
+- 語り: "下巻は、俗に、御定書百箇条とも呼ばれた。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-02
+- 語り: "明治22年に出た、その刊本には、こうある。離縁状を渡さずに、後妻を迎えた者は、《所払い》。"
+  shot: R01
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-02
+- 語り: "所払いとは、住んでいた村や町に、立ち入ることを禁じる刑だ。"
+  shot: G06b
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-06
+- 語り: "ただし書きが続く。欲得ずくで、そうしたのなら、家財を取り上げたうえで、《江戸払い》。"
+  shot: G07
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-05
+- 語り: "妻の側にも、決まりがあった。離縁状を取らずに、ほかへ嫁いだ女は、髪を剃って、親元へ帰す。"
+  shot: G08
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-05, rikon-07
+- 語り: "その縁組を取り持った者も、離縁状の無い女を嫁がせた親元も、引き取った男も、過料。"
+  shot: G10
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-02, rikon-06
+- 語り: "罰は、離縁状を出さなかった、夫の側にも、向いていたのだ。"
+  shot: G01b
+  tone: 強調
+  pause: 0.12
+- 語り: "では、離縁状を渡せば、それで全部、終わったのか。"
+  shot: G10
+  tone: 疑問
+  pause: 0.15

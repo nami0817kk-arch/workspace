@@ -1,0 +1,161 @@
+# 物語完結型ショート 龍造寺if s1（2026-12-12）。本編 scripts/ryuzoji-if-story.yaml（もしも龍造寺隆信が沖田畷で勝っていたら。12/17 12:00 公開）の第2章（沖田畷で隆信はなぜ討たれたのか）から。12/18 9:00 に予約。
+# 形式は dosan_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 龍造寺隆信if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 兵の数は本編どおり 観光庁の2万5千（和樂の2万5千〜6万は言わない）。伝言・湿田の話は和樂web の記事（「と記事は書く」）。最期は北肥戦誌（名乗って討死）と辞典（自刃）の2つを並べる（肥陽軍記の辞世は時間の都合で外す）。
+# 絵：本編の絵（out/story/ryuzojiif/main/。点検表 approvals/ryuzoji-if-story.images.yaml で全部 ok）。T05＝春の丘の床几の隆信と小姓・T02＝春の沖田畷の田と木戸・T03＝木戸の戦い・
+#   T04＝泥田に沈む足軽・T01＝隆信の想像図（屋内）・R03＝和本（記録の違い）・M01＝もしもの場面（勝ったあと丘に立つ隆信。もしもの行だけ）。
+# 切り口：天正12年3月24日 沖田畷（ryuzojiif-10）→ 2万5千 対 1万未満（15）→ 木戸と左右の湿田（17）→ いらだって馬廻りに様子を探らせる（18）→ 命を惜しまず進めと告げて回る（18）
+#   → 怒った先陣が田へ踏み込み討たれる（18）→ 北肥戦誌：名乗って討死、56歳（19・21）→ 辞典：自刃（10・20）。
+# 計算：天正12年＝1584年。隆信 1529生 → 1584 数え56（和樂の享年56と合う）。
+# 理解テスト：①龍造寺隆信の話 ②天正12年（1584年）3月24日、島原の沖田畷で島津・有馬の軍と戦った ③先へ進めずいらだち、馬廻りの者に様子を探りに行かせた（その者が「命を惜しまず進め」と告げて回った）
+#   ④怒った先陣が田に踏み込んで討たれ、隆信も死んだ（名乗って討死とも、自刃とも）
+# 最後の問い（田に踏み込まなければ勝てたか）の答え（分岐1：数で勝る龍造寺が押し切った、とも考えられる・推論）は本編の第6章にあり、このショートでは言わない。
+title: 龍造寺隆信｜沖田畷の伝言
+yt_title: 龍造寺隆信は2万5千の大軍で、なぜ沖田畷で討たれたのか　田んぼへ踏み込ませた一つの伝言
+description: '天正12年、1584年の3月24日。龍造寺隆信の軍は、島原の沖田畷で、島津と有馬の軍とぶつかりました。龍造寺の軍は2万5千（観光庁の多言語解説）。島津と有馬は、合わせても1万に満たなかった、と和樂webの2024年の記事は書きます。
+
+
+  同じ記事によれば、隆信が命じたかのように「命を惜しまずに進め」と告げて回った者がいました。怒った先陣は、道の左右の湿った田んぼへ踏み込み、討たれていきます。隆信の最期の形は、記録によって分かれます。
+
+
+  本編では、もしも龍造寺隆信が沖田畷で勝っていたら龍造寺家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#龍造寺隆信'
+- '#沖田畷の戦い'
+- '#島津'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/ryuzojiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ryuzojiif_story_s1
+header:
+  tag: 龍造寺隆信（肥前の熊）
+  title: 沖田畷、《ひとつの伝言》
+now:
+- {at: 龍造寺隆信は, text: 天正12年3月24日　島原, point: 0}
+- {at: 天正12年, text: 天正12年3月24日　沖田畷, point: 0}
+- {at: もしも先陣が, text: 天正12年3月　もしも, point: 0}
+timeline:
+- {label: '1584'}
+shots:
+  T05:
+    kind: ai
+    file: ryuzojiif/main/T05.jpg
+    focus: [0.62, 0.5]
+    move: in
+    must: 春の丘の床几に座る隆信と小姓（想像図）
+  T02:
+    kind: ai
+    file: ryuzojiif/main/T02.jpg
+    focus: [0.5, 0.5]
+    move: left
+    must: 春の沖田畷の泥田とあぜ道、奥の木戸
+  T03:
+    kind: ai
+    file: ryuzojiif/main/T03.jpg
+    focus: [0.5, 0.5]
+    move: right
+    must: 木戸と林から矢と鉄砲の煙、押し寄せる兵（2万5千と1万の戦）
+  T02r:
+    kind: ai
+    file: ryuzojiif/main/T02.jpg
+    focus: [0.62, 0.5]
+    move: in
+    must: 道をふさぐ木戸と左右の田
+  T05l:
+    kind: ai
+    file: ryuzojiif/main/T05.jpg
+    focus: [0.68, 0.45]
+    move: in
+    must: 床几の隆信（先へ進めずいらだつ）
+  T03l:
+    kind: ai
+    file: ryuzojiif/main/T03.jpg
+    focus: [0.38, 0.5]
+    move: left
+    must: あぜ道の兵（命を惜しまず進めと告げて回る）
+  T04:
+    kind: ai
+    file: ryuzojiif/main/T04.jpg
+    focus: [0.76, 0.66]
+    move: in
+    must: 泥田に踏み込み沈む足軽
+  T05r:
+    kind: ai
+    file: ryuzojiif/main/T05.jpg
+    focus: [0.62, 0.5]
+    move: left
+    must: 丘の隆信と小姓（名乗って討死）
+  R03:
+    kind: ai
+    file: ryuzojiif/main/R03.jpg
+    focus: [0.5, 0.5]
+    move: in
+    must: 和本（辞典は自刃と書く・記録で分かれる）
+  M01:
+    kind: ai
+    file: ryuzojiif/main/M01.jpg
+    focus: [0.4, 0.3]
+    move: in
+    must: もしもの場面（金色の光。勝ったあと丘に立つ隆信）
+lines:
+  # fact: ryuzojiif-10, ryuzojiif-15, ryuzojiif-18
+- 語り: "龍造寺隆信は、2万5千の大軍を率いて、沖田畷で討たれた。｜先陣を田んぼへ踏み込ませたのは、ひとつの伝言だった、と伝わる。"
+  shots: [T05, T02]
+  tone: 強調
+  pause: 0.15
+  # fact: ryuzojiif-10
+- 語り: "天正12年、1584年の3月24日。島原の沖田畷で、隆信の軍は、島津と有馬の軍とぶつかった。"
+  shot: T03
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-15
+- 語り: "島津と有馬は、合わせても1万に満たなかった、という。"
+  shot: T03l
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-17
+- 語り: "真ん中の道には、大きな木戸。道の左右は、湿った田んぼだった。"
+  shot: T02r
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-18
+- 語り: "先へ進めないことにいらだった隆信は、馬廻りの者に、先陣の様子を探りに行かせた。"
+  shot: T05l
+  tone: しみじみ
+  pause: 0.12
+  # fact: ryuzojiif-18
+- 語り: "ところがその者は、隆信の命令のように、命を惜しまずに進め、と告げて回った、と記事は書く。"
+  shot: T02
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-18
+- 語り: "侮辱だと怒った先陣は、田んぼへ踏み込み、身動きが取れずに、討たれていった。"
+  shot: T04
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-19, ryuzojiif-21
+- 語り: "北肥戦誌によれば、隆信は、大きな声で名を名乗り、討死した。56歳だった。"
+  shot: T05r
+  tone: 重い
+  pause: 0.12
+  # fact: ryuzojiif-10, ryuzojiif-20
+- 語り: "一方、日本大百科全書とブリタニカは、自ら命を絶った、と書く。最期の形は、記録で分かれる。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも先陣が田んぼに踏み込まなかったら、隆信は勝てたのか。"
+  shot: M01
+  tone: 疑問
+  pause: 0.15

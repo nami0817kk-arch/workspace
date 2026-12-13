@@ -1,0 +1,272 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも蒲生氏郷が40歳で死ななかったら、蒲生家はどうなった？（scripts/gamo-if-story.yaml）。chiso/storymain.py が読む。
+# 12-13 後半担当が作成（12/18 12:00 公開予定）。ryuzoji_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は Gemini の21枚（G01 氏郷の想像図（油彩風・燕尾形の兜は脇に置く）・G02 冬の伏見の病床で脈を見る医者・G03 行灯のもとで記録を書く医者・
+#   G04 広間で手をつく人質の少年（上座は影）・G05 冬の雪の山道の輿の行列（上の城は切り出しで外す）・G06 夏の夜の山城の門で一行を迎える侍・
+#   G07 会津の城と城下・G08 新しい城下町の通り・G10 冬の座敷に並ぶ9人の医者と上座の武将・G11 春の山風に散る山桜・G12 薄暗い茶室・G13 茶杓を折る手・
+#   G14 肖像画に賛を書く禅僧・G15 少年の大名の前で言い争う重臣・G16 曇りの街道を移る行列・G17 仏間で手を合わせる老いた尼・
+#   M01〜M03 もしもの場面（金色のセピアの光で、史実の絵と見分ける）・TH サムネ用・END 終了画面）。
+#   流用（点検済みの AI 絵）：R03＝dateif S09（和本）・R02＝ryuzojiif R02（書状と朱の印）・IY15＝ryuzojiif IY15（金地の大広間）・AZ10＝dateif S10（秋の会津に入る軍勢）・
+#   CHA＝dateif S08（草庵の茶室）・BYO＝hidenaga-if S04（人のいない病床の間）・NAG＝hidenaga-if S07（名護屋の浜と船）・FUS＝hidenaga-if S12（夕暮れの伏見城の遠景）。
+#   もしも（分岐1〜3・まとめのもしもの行）は M を主に出す。M の絵は史実の行に使わない。
+#   季節：永禄12年の冬（G05）・天正10年6月＝夏（G06）・文禄3年10〜12月＝冬（G02・G10）・文禄4年2月＝春（G11・FUS）。ほかは季節の物なし。
+#   氏郷の顔は G01（油彩風・細面・月代に髷・細い口ひげ）にそろえた（G02・M01〜M03・TH は G01 を添えて作った）。
+script: scripts/gamo-if-story.yaml
+out: gamoif_story_main
+art_dir: out/story/gamoif/main
+main_art_dir: out/story/gamoif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。金色がかった絵は「もしも」の場面の想像です。
+
+chapters:
+  0: {label: 序章 氏郷が死ななかったら、蒲生家は？, now: null, dates: {5: 文禄4年2月7日, 6: null}}
+  1: {label: 第1章 信長は、なぜ人質の少年を娘婿にしたのか, now: 弘治2年, dates: {14: 永禄11年, 17: 永禄12年 冬, 19: null, 20: 天正11年, 21: 天正10年, 24: null}}
+  2: {label: 第2章 会津92万石は、なぜ氏郷に任されたのか, now: 天正12年, dates: {27: 天正16年, 28: null, 29: 天正18年, 31: null, 35: 文禄元年, 37: null}}
+  3: {label: 第3章 医者は、なぜ10に9つ大事と見たのか, now: 文禄2年, dates: {44: null, 49: 文禄3年 冬, 52: 文禄3年12月1日, 55: 文禄3年12月5日, 58: 文禄4年正月, 59: null, 60: 文禄4年2月7日, 61: null}}
+  4: {label: 第4章 毒の噂は、どこから来たのか, now: null, dates: {69: 寛文2年, 70: null, 80: 文禄4年7月, 81: null, 90: 文禄4年2月9日}}
+  5: {label: 第5章 蒲生家は、なぜ39年で絶えたのか, now: 文禄4年2月9日, dates: {96: 文禄4年, 97: 慶長3年, 100: 慶長5年, 101: 慶長17年, 102: 寛永4年, 103: 寛永11年8月18日, 105: 寛永18年, 106: null}}
+  6: {label: 分岐1 もしも氏郷が生きていたら、会津を取り上げられたか, now: null, dates: {}}
+  7: {label: 分岐2 もしも氏郷が生きていたら、関ヶ原はどうなったか, now: null, dates: {}}
+  8: {label: 分岐3 もしも氏郷が生きていたら、家は続いたか, now: null, dates: {}}
+  9: {label: まとめ もしも蒲生氏郷が40歳で死ななかったら, now: null, dates: {}}
+
+references:
+  - "曲直瀬玄朔『医学天正記』（1607）・国枝清軒『近世軍記』（1680）・江戸幕府『東照宮御実紀附録』（1849）（いずれも、下の本・翻刻の引用で読んだもの）"
+  - "花見朔巳『日本近世史説』（1926）・柴田勇『蒲生城誌』（1915）・会津若松市立会津図書館『蒲生氏郷公墓』（1915）"
+  - "池崎忠孝『概説石田三成』（1942）・汎日本協会出版部『歴史資料珍奇集 第3輯』（1922）・松井広吉、川崎紫山 編『日本百傑伝』（1893）・徳富猪一郎『近世日本国民史 家康時代 上巻 関原役』（1925）"
+  - "葉山美知子「『醫学天正記』とそのカルテに登場する人物について：蒲生氏郷の場合と玄朔」"
+  - "小林清治「蒲生氏郷」「蒲生氏」（日本大百科全書・世界大百科事典）・池享「蒲生氏」（日本大百科全書）・湯沢典子、矢数道明「医学天正記」（世界大百科事典・日本大百科全書）"
+  - "講談社『デジタル版 日本人名大辞典+Plus』（「蒲生氏郷」「織田冬姫」「蒲生賢秀」「蒲生秀行」「蒲生忠郷」「蒲生忠知」「瀬田掃部」「振姫」）・講談社『日本の城がわかる事典』「日野城」"
+  - "平凡社『改訂新版 世界大百科事典』（「若松」「会津藩」「上杉景勝」）・平凡社『日本歴史地名大系』「会津四家合考」・山川出版社『山川 日本史小辞典』「蒲生氏郷」・小学館『デジタル大辞泉』「徳川実紀」（いずれもコトバンク）"
+
+no_tag_from: 143
+
+ai:
+  G01: {scene: 氏郷（想像図）。城の板の間で床几に腰掛ける黒い甲冑の30代後半の武将、脇に燕尾形の兜（油彩風。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.3, 0.38, 0.4], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 冬の伏見の屋敷。病床の氏郷の手首で脈を見る坊主頭の医者、火鉢（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 夜、行灯のもとで帳面に書き留める坊主頭の医者、薬箪笥と薬研（玄朔の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 城の広間で手をついて座る少年、奥の上座の主君は影（人質の少年の想像。Gemini 12-13）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.6, 0.55]}}
+  G05: {scene: 冬の雪の山道を進む輿と供の行列（婚礼の想像。上の城は切り出しで外す。Gemini 12-13）, pan: h, crops: {wide: [1.5, 0.5, 0.72], left: [1.6, 0.42, 0.74], right: [1.6, 0.58, 0.74]}}
+  G06: {scene: 夏の夜の山城の門。松明の侍が輿と女たちの一行を迎え入れる（日野城の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 曇りの日の会津の城（石垣と多層の天守）と城下の遠景（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 新しい城下町の通り。町家と店、荷を運ぶ人々（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 冬の伏見の座敷。並んで頭を下げる9人の医者と上座の武将たち、火鉢（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 春の山。山風に舞い散る山桜の花びら（人物なし。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G12: {scene: 薄暗い茶室。坊主頭の茶人が客の武将に黒い茶碗を差し出す（毒の噂の場面の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G13: {scene: 手元。竹の茶杓を折る両手、畳の竹筒と茶杓（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G14: {scene: 寺の書院で、掛けた武将の肖像画の上に筆で賛を書く老いた禅僧（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G15: {scene: 城の広間。上座の少年の大名の前で言い争う重臣二人（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G16: {scene: 曇りの街道を平野の城下へ移る荷車・駕籠・侍の行列の遠景（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G17: {scene: 寺の仏間で仏壇に手を合わせる老いた尼（冬姫の想像。Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M01: {scene: もしもの場面（金色のセピアの光）。城の広間の上座で重臣たちに語る40代の氏郷（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M02: {scene: もしもの場面（金色のセピアの光）。櫓の上から遠くの陣を見下ろす具足の氏郷（Gemini 12-13）。右の洋風のテントは絵のファイルごと切り落とした, pan: h, crops: {wide: [1.12, 0.5, 0.4], left: [1.18, 0.4, 0.4], right: [1.18, 0.62, 0.4]}}
+  M03: {scene: もしもの場面（金色のセピアの光）。縁側で幼い男の子を見守る白髪の老いた氏郷（Gemini 12-13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 行灯の灯る部屋、文机に広げた書状と朱の印（人物なし。ryuzojiif R02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし。dateif S09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IY15: {scene: 金地に松の障壁画の大広間に並んで座る肩衣の武将の後ろ姿（ryuzojiif IY15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  AZ10: {scene: 秋の会津の城下に入る大きな軍勢の行列の遠景（dateif S10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CHA: {scene: 草庵の茶室。風炉と釜・茶碗（人物なし。dateif S08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BYO: {scene: 病床の間。几帳と薬の器、差し込む朝の光（人物なし。hidenaga-if S04）。左の洋風のランプは切り出しで外す, pan: v, crops: {wide: [1.5, 0.66, 0.5]}, lock: [1.5, 0.66, 0.5]}
+  NAG: {scene: 肥前名護屋の浜に並ぶ大きな船と普請の足場（遠景。hidenaga-if S07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  FUS: {scene: 夕暮れの伏見城の遠景（人物なし。hidenaga-if S12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END: {scene: 終了画面用。夕暮れの山並みと湖、右半分は空と湖面だけ（Gemini 12-13）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+credits:
+  paintings/akechi_nobunaga_chokoji_1583.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/hidenaga_rikyu_tohaku.jpg: 長谷川等伯《千利休像》（春屋宗園賛、1595年）
+  paintings/nobunaga_honnoji_yoshitoshi.jpg: 月岡芳年《大日本名将鑑》織田信長（1878年）
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ
+  paintings/akechi_tadaoki_portrait.jpg: 《細川忠興像》（江戸時代）
+  paintings/hidenaga_komaki_nagakute_screen.jpg: 《小牧長久手合戦図屏風》18世紀
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期
+  paintings/toshiie_portrait_toshiie_1.jpg: 《前田利家像》江戸時代
+  paintings/mitsunari_naoe_kanetsugu_portrait.jpg: 《直江兼続像》
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）
+  paintings/ieyasu_sekigahara_zubyobu.jpg: 《関ヶ原合戦図屏風》（江戸時代）
+  paintings/hideyoshi_nagoya_castle_screen.jpg: 伝 狩野光信《肥前名護屋城図屏風》（1590年代）
+
+figures:
+  # 12-13 コマ点検：2列目の見出しが長く列をまたいだ → 見出しを短く（中身は台本の図と同じ）
+  - {from: 37, to: 39, spec: {type: stats, title: 会津の氏郷の石高　記録の違い, items: [[大辞泉・山川, 42万石 のち92万石], [日本大百科・世界大百科, 73万石 文禄の検地で92万石], [近世軍記, 合わせて120万石]]}}
+  # 57：語りの「ほかの医者」の答えが出なかった → 56 は玄朔だけ、57 で2列（中身は台本の図と同じ）
+  - {from: 56, to: 56, spec: {type: stats, title: 医者たちの見立て（医学天正記）, items: [[曲直瀬玄朔, 10に9つ大事]]}}
+  - {from: 57, to: 57, spec: {type: stats, title: 医者たちの見立て（医学天正記）, items: [[曲直瀬玄朔, 10に9つ大事], [ほかの医者たち, 10に5つ・10に7つか8つ]]}}
+  # 66〜73：台本の表は5項目だが、stats は3列までしか出ず、蒲生軍記・続武者物語が画面に出なかった → 今の辞典と江戸の本の2つの表に分ける（中身は同じ）
+  - {from: 66, to: 67, spec: {type: stats, title: 毒を盛ったのは誰とされたか　今の辞典, items: [[世界大百科事典, 秀吉 確証はない], [山川日本史小辞典, 石田三成 明らかでない]]}}
+  - {from: 68, to: 69, spec: null}   # 今の辞典の表が古い3列の形で残っていた
+  - {from: 70, to: 71, spec: {type: stats, title: 毒を盛ったのは誰とされたか　江戸時代の本, items: [[会津四家合考, 秀吉], [蒲生軍記など, 石田三成]]}}
+  - {from: 73, to: 73, spec: null}   # 兼続も毒を盛ったように読めるので表を出さない
+  # 72・74 は語りの人物（直江兼続・上杉景勝）の肖像を出すため図を外す
+  - {from: 72, to: 72, spec: null}
+  - {from: 74, to: 74, spec: null}
+  # 116・126：行見出しの字が縮み、「分からない」の札が端に触れた → 短く
+  - {from: 116, to: 116, spec: {type: table, title: 分岐1 もしも氏郷が生きていたら（推論）, cols: [史実, もしも], rows: [[当主, 13歳の秀行, 氏郷のまま, 前提], [慶長3年, 争いを理由に取り上げ, 取り上げの理由が弱まる, ありうる], [会津の主, 上杉景勝, 氏郷が残るか, 不明]], note: もしもは推論。右の札は見込みの高さ}}
+  - {from: 126, to: 126, spec: {type: table, title: 分岐2 もしも氏郷が生きていたら（推論）, cols: [史実, もしも], rows: [[会津, 上杉景勝が挙兵, 氏郷の領地, ありうる], [縁組, 秀行と振姫, 無かったかもしれない, ありうる], [関ヶ原, いない, どちらにつくか, 不明]], note: もしもは推論。右の札は見込みの高さ}}
+  # 130：列ごとに字の大きさが割れた → 中身の長さをそろえる（跡継ぎなしは語りで言う）
+  - {from: 130, to: 130, spec: {type: stats, title: 蒲生家の当主が亡くなった年齢, items: [[蒲生秀行, 30歳 1612年], [蒲生忠郷, 25歳 1627年], [蒲生忠知, 30歳 1634年]]}}
+
+shots:
+  # 序章（0〜12）
+  - 0 ai:G01 wide
+  - 1 ai:G07 wide
+  - 2 ai:G12 wide
+  - 3 ai:G02 wide
+  - 4 ai:G03 wide
+  - 5 ai:G01 left
+  - 6 ai:G17 wide
+  - 7 frame:paintings/akechi_nobunaga_chokoji_1583.jpg
+  - 8 ai:G07 left
+  - 9 frame:paintings/hidenaga_rikyu_tohaku.jpg
+  - 10 ai:G03 left
+  - 11 ai:G04 wide
+  # 第1章 弘治2年〜天正10年 日野・岐阜（13〜25）
+  - 13 ai:G08 left
+  - 14 ai:G04 left
+  - 15 ai:R03 wide
+  - 16 ai:G04 right
+  - 17 ai:G05 wide
+  - 19 ai:R03 left
+  - 20 ai:R02 wide
+  - 21 frame:paintings/nobunaga_honnoji_yoshitoshi.jpg
+  - 22 ai:G06 wide
+  - 23 ai:G06 right
+  - 24 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 25 ai:G07 wide
+  # 第2章 天正12年〜文禄元年 松坂・会津（26〜41）
+  - 26 part:paintings/hidenaga_komaki_nagakute_screen.jpg wide
+  - 27 ai:G08 wide
+  - 28 ai:G01 right
+  - 29 ai:AZ10 wide
+  - 30 ai:AZ10 left
+  - 31 ai:R03 wide
+  - 32 ai:IY15 wide
+  - 33 frame:paintings/akechi_tadaoki_portrait.jpg
+  - 34 ai:R03 right
+  - 35 ai:G07 wide
+  - 36 ai:G08 left
+  - 37 ai:G07 right
+  - 40 ai:NAG wide
+  - 41 ai:G02 left
+  # 第3章 文禄2年〜文禄4年 名護屋・伏見（42〜64）
+  - 42 part:paintings/hideyoshi_nagoya_castle_screen.jpg wide
+  - 43 ai:G03 wide
+  - 44 ai:R03 wide
+  - 45 ai:G03 left
+  - 46 ai:G03 right
+  - 47 ai:G02 wide
+  - 48 ai:G02 left
+  - 49 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 50 ai:R03 left
+  - 51 ai:G02 right
+  - 52 ai:G10 wide
+  - 53 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 54 ai:G10 left
+  - 55 frame:paintings/toshiie_portrait_toshiie_1.jpg
+  - 56 ai:G10 right
+  - 58 ai:BYO wide
+  - 59 ai:G02 wide
+  - 60 ai:FUS wide
+  - 61 ai:G11 wide
+  - 62 ai:G11 left
+  - 63 ai:R03 wide
+  - 64 ai:G12 wide
+  # 第4章 毒の噂（65〜91）
+  - 65 ai:R03 right
+  - 66 ai:R02 wide
+  - 68 ai:R03 wide
+  - 69 ai:R03 left
+  - 70 ai:G12 left
+  - 71 ai:G12 wide
+  - 72 frame:paintings/mitsunari_naoe_kanetsugu_portrait.jpg
+  - 73 ai:G12 right
+  - 74 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 75 ai:R03 wide
+  - 76 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 77 ai:G13 wide
+  - 78 ai:G13 left
+  - 79 ai:G12 left
+  - 80 ai:CHA wide
+  - 81 ai:G14 left
+  - 82 ai:G14 wide
+  - 83 ai:G12 right
+  - 84 ai:R03 left
+  - 85 ai:G14 wide
+  - 86 ai:G02 wide
+  - 87 ai:G03 wide
+  - 88 ai:G11 wide
+  - 89 ai:G02 left
+  - 90 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 91 ai:G07 left
+  # 第5章 文禄4年〜寛永18年 会津・宇都宮（92〜108）
+  - 92 ai:R02 wide
+  - 93 ai:R02 left
+  - 94 ai:G15 left
+  - 95 ai:G15 wide
+  - 96 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 97 ai:G16 wide
+  - 98 ai:R03 wide
+  - 99 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 100 part:paintings/ieyasu_sekigahara_zubyobu.jpg wide
+  - 101 ai:BYO wide
+  - 102 ai:G15 left
+  - 103 ai:IY15 left
+  - 104 ai:G07 right
+  - 105 ai:G17 wide
+  - 106 ai:G17 left
+  - 107 ai:M01 wide
+  - 108 ai:M01 right
+  # 分岐1（109〜118）。もしもの行は M、史実を言う行は史実の絵
+  - 109 ai:M01 left
+  - 110 ai:M01 wide
+  - 111 ai:G15 wide
+  - 112 ai:R02 wide
+  - 113 ai:M01 right
+  - 114 ai:M01 left
+  - 115 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+  - 116 ai:M01 wide
+  - 117 ai:M02 wide
+  - 118 ai:M02 right
+  # 分岐2（119〜128）
+  - 119 ai:M01 right
+  - 120 part:paintings/ieyasu_sekigahara_zubyobu.jpg wide
+  - 121 ai:M02 wide
+  - 122 ai:R02 left
+  - 123 ai:M01 wide
+  - 124 ai:M02 left
+  - 125 ai:R03 wide
+  - 126 ai:R03 right
+  - 127 ai:M03 wide
+  - 128 ai:IY15 wide
+  # 分岐3（129〜136）
+  - 129 ai:M03 left
+  - 130 ai:IY15 right
+  - 131 ai:M03 wide
+  - 132 ai:BYO left
+  - 133 ai:M03 left
+  - 134 ai:M01 left
+  - 135 ai:M03 right
+  - 136 ai:G03 wide
+  # まとめ（137〜144）
+  - 137 ai:M01 wide
+  - 138 ai:G17 wide
+  - 139 ai:G07 left
+  - 140 ai:G12 wide
+  - 141 ai:G03 left
+  - 142 ai:M02 wide
+  - 143 ai:G11 wide
+  - 144 ai:G01 wide
+  - end ai:END left
+
+parts:
+  - {type: quote, from: 46, to: 46, label: 史料, text: 会津の宰相、氏郷。年30余り。／肥前の名護屋で、下血を患った, source: 『医学天正記』（花見朔巳『日本近世史説』1926 の引用を今の言葉に）}
+  - {type: quote, from: 48, to: 48, label: 史料, text: 腹が張り、手足がむくめば、／必ず大事になる, source: 『医学天正記』（花見朔巳『日本近世史説』1926 の引用を今の言葉に）}
+  - {type: quote, from: 61, to: 62, label: 辞世, text: 限りあれば　吹かねど花は／散るものを／心みじかき　春の山風, source: 氏郷の辞世として伝わる歌}
+  - {type: quote, from: 82, to: 82, label: 史料, text: 惜しむべし、／談笑の中に、鴆毒を置く, source: 南禅寺の僧の賛（花見朔巳『日本近世史説』1926 が引く『会津四家合考』より）}
+  - {type: quote, from: 93, to: 93, label: 史料, text: 跡は、幼いけれど、／息子にそのまま継がせる, source: 秀吉の書状（柴田勇『蒲生城誌』1915 の写しを今の言葉に）}
+  - {type: quote, from: 94, to: 94, label: 史料, text: 争いが起きたら、／息子の側の勝ちにせよ, source: 秀吉の書状（柴田勇『蒲生城誌』1915 の写しを今の言葉に）}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 38, note: 第2章 石高の記録の違い}
+  - {line: 46, note: 第3章 医学天正記の札}
+  - {line: 71, note: 第4章 毒の下手人の表}
+  - {line: 116, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

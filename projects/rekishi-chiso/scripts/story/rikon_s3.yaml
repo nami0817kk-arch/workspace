@@ -1,0 +1,110 @@
+# 物語完結型ショート 江戸の離婚 s3（2026-12-12）。本編 scripts/rikon-story.yaml（12/17 19:00 公開）の第3章（持参金は、誰のものか）から。12/18 15:30 に予約。
+# 形式は asaemon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の離婚_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/rikon/main/）の切り出しだけ。
+# 理解テスト：①江戸の夫婦が別れるときの、妻の持参金の話 ②寛保元年（1741）7月、江戸の町奉行所が書き抜いた裁きの例（徳川禁令考）
+#   ③夫の側から離縁したなら30日を限りに返させ、妻の側から帰ったなら当人どうしの話し合いしだい。元禄15年（1702）の町の触れも同じで「前々からの通り」
+#   ④持参金は、夫の側から別れれば妻の側へ戻るお金だった
+# 最後の問い（ほかの女を後妻にしようと離縁した夫はどうなったか）の答え（その女を妻にすることを差し止めた。rikon-13）は本編の第3章にあり、このショートでは言わない。
+# 計算：寛保元年＝1741年。元禄15年＝1702年。（受取書の20両は年が分からないので使わない）
+title: 江戸の離婚｜持参金は30日で返す
+yt_title: 江戸の夫が自分から妻と別れたら、持参金は30日のうちに返させた　1741年、江戸の町奉行所の裁きの例
+description: '江戸時代、夫の側から妻と別れたなら、妻が嫁ぐときに持ってきた持参金は、30日を限りに返させる。そんな裁きの例が残っています。
+
+
+  寛保元年（1741年）7月、江戸の町奉行所が書き抜いた裁きの例（徳川禁令考に収録）には、養父や夫の側から離縁したなら30日を限りに返すよう申し付け、妻の側から帰ったなら当人どうしの話し合いしだい、とあります。元禄15年（1702年）の江戸の町の触れにも同じ考え方があり、「前々からの通り」と書き添えられています。
+
+
+  本編では、離縁状を出さなかった夫への罰や、夫を嫌った妻の逃げ道を、幕府の裁きの決まりや研究者の調べでたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#持参金'
+- '#江戸時代'
+- '#日本史'
+- '#三行半'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/rikon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: rikon_story_s3
+header:
+  tag: 江戸の離婚（持参金）
+  title: 持参金は、《誰のもの》？
+now:
+- {at: 江戸時代, text: 江戸　持参金, point: 0}
+- {at: 寛保元年, text: 1741年　町奉行所, point: 1}
+- {at: 元禄15年, text: 1702年　江戸の町, point: 2}
+timeline:
+- {label: 30日で返す}
+- {label: 1741年}
+- {label: 1702年}
+shots:
+  G12: {kind: ai, file: rikon/main/G12.jpg, focus: [0.5, 0.5], move: in, must: 座敷の嫁入り道具と三方の小判の包み}
+  G11: {kind: ai, file: rikon/main/G11.jpg, focus: [0.5, 0.5], move: right, must: 秋の田舎道を進む嫁入り行列}
+  R02: {kind: ai, file: rikon/main/R02.jpg, focus: [0.5, 0.5], move: in, must: 町奉行所の長屋門と武士の後ろ姿}
+  R01: {kind: ai, file: rikon/main/R01.jpg, focus: [0.5, 0.5], move: in, must: 行灯と文机の和綴じの帳面（字は読めない）}
+  R06: {kind: ai, file: rikon/main/R06.jpg, focus: [0.5, 0.5], move: in, must: 木の盆の上の銭の束・銀・小判}
+  G14: {kind: ai, file: rikon/main/G14.jpg, focus: [0.5, 0.5], move: left, must: 風呂敷包みを抱えて実家へ歩く妻の後ろ姿}
+  G13: {kind: ai, file: rikon/main/G13.jpg, focus: [0.5, 0.5], move: right, must: 江戸の辻の高札場を見上げる町人たち}
+  G01: {kind: ai, file: rikon/main/G01.jpg, focus: [0.5, 0.5], move: in, must: 町家の座敷で夫が畳んだ白い紙を妻の前に置く}
+  G12b: {kind: ai, file: rikon/main/G12.jpg, focus: [0.7, 0.55], move: left, must: 三方の小判の包み（別の寄り）}
+  G01b: {kind: ai, file: rikon/main/G01.jpg, focus: [0.35, 0.5], move: left, must: 夫と紙（別の寄り）}
+lines:
+  # fact: rikon-12
+- 語り: "江戸時代、夫の側から妻と別れたなら、｜妻の持参金は、《30日のうちに》返させた。"
+  shots: [G12, G11]
+  tone: 強調
+  pause: 0.15
+  # fact: rikon-12
+- 語り: "寛保元年、1741年の7月。江戸の町奉行所が、裁きの例を書き抜いた書付がある。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-12
+- 語り: "幕府の法令を集めた、徳川禁令考という本に、収められている。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-12
+- 語り: "養子や嫁の持参金。養父や夫の側から、離縁したのなら、《30日を限りに》、返すよう申し付ける。"
+  shot: R06
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-12
+- 語り: "妻の側から、実家へ帰ったのなら、当人どうしの、話し合いしだい。"
+  shot: G14
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-30
+- 語り: "この考え方は、もっと古い。元禄15年、1702年。江戸の町に出された触れにも、こうある。"
+  shot: G13
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-30
+- 語り: "夫の方から、妻に暇を取らせたなら、持参金を返すこと。妻の方から暇を取ったなら、持参金は、話し合いしだい。"
+  shot: G01
+  tone: 重い
+  pause: 0.12
+  # fact: rikon-30
+- 語り: "そしてこの決まりは、前々からの通りだ、と書き添えられている。"
+  shot: G13
+  tone: しみじみ
+  pause: 0.12
+  # fact: rikon-12, rikon-30
+- 語り: "持参金は、夫の側から別れれば、《妻の側へ戻る》お金だったのだ。"
+  shot: G12b
+  tone: 強調
+  pause: 0.12
+- 語り: "では、ほかの女を後妻にしようと、妻と別れた夫は、どうなったのか。"
+  shot: G01b
+  tone: 疑問
+  pause: 0.15
