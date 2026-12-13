@@ -42,7 +42,9 @@ def _plain(s: str) -> str:
 # この版より前の決まりで点検した結果では、投稿の関門(gate)を通さない。決まりを変えたら版を上げる。
 RULES = "2026-11-19"
 ANSWER_FROM = 0.7                       # ショート・単発の本編は、答えの行を後ろ 3 割に置く(冒頭で言わない)
-OPEN_KINDS = ("scene", "belief")        # 冒頭の 1 行目の印: 場面から入る / 見る人の思い込みから入る
+OPEN_KINDS = ("scene", "belief", "fact")   # 冒頭の 1 行目の印: 場面 / 見る人の思い込み / 驚く数字・事実(2026-12-13)
+ASK = re.compile(r"なぜ|どうして|でしょうか|のか[。、？?]|のか$|[？?]")   # 問い
+ASK_BY, TWIST_BY = 20.0, 35.0           # 本編の冒頭: 問いは 20 秒まで、「ところが」は 35 秒まで(伸びた 8 本の冒頭から。2026-12-13)
 DAIBEN = re.compile(r"よね[。、]?\s*ええ|^ええ、|。ええ、|じゃないの[？?]|じゃない[？?]")   # 見る人の声の代弁(しない)
 LONG_MIN = 480.0                        # 本編は 8 分以上(long.py が見る)
 CUTS_MIN = 6.0                          # 絵の切り替え(1 分あたり)。伸びているチャンネル 8 本は 7〜12 回(2026-11-19 に数えた)
@@ -74,7 +76,7 @@ def rules(ep: dict) -> tuple[list, list]:
     if pos in ("short", "only", "first"):
         o = body[0].get("open")
         if o not in OPEN_KINDS:
-            fails.append(f"冒頭の印が無い [{body[0]['id']}] 1 行目に open=\"scene\"(場面)か open=\"belief\"(思い込み)を付ける(docs/writing.md)")
+            fails.append(f"冒頭の印が無い [{body[0]['id']}] 1 行目に open=\"scene\"(場面)・\"belief\"(思い込み)・\"fact\"(驚く数字・事実)のどれかを付ける(docs/writing.md)")
         elif o == "belief" and not any(TWIST.search(d["text"]) for d in body[:5]):
             fails.append("思い込みから入ったのに、5 行目までに「ところが・しかし・実は」で裏切っていない")
     # 答え: 最後まで引っ張る
@@ -96,6 +98,18 @@ def rules(ep: dict) -> tuple[list, list]:
     if re.search(r"\d", whole) and not COMPARE.search(whole):
         fails.append("数字を身近な物に置き換えていない(倍・個分・杯分・歩いて○分・〜と同じ など)")
     return fails, warns
+
+
+def opening(ep: dict, tl: dict) -> list:
+    """本編の冒頭の時刻を見る(声のあと)。問いと「ところが」が遅ければ △。"""
+    if position(ep) not in ("only", "first"):
+        return []
+    text = {d["id"]: d["text"] for d in ep["lines"]}
+    out = []
+    for pat, by, name in ((ASK, ASK_BY, "問い"), (TWIST, TWIST_BY, "「ところが・実は」")):
+        if not any(l["start"] <= by and pat.search(text[l["id"]]) for l in tl["lines"]):
+            out.append(f"冒頭 {by:.0f} 秒までに{name}が無い")
+    return out
 
 
 def script(ep: dict, tl: dict) -> tuple[list, list]:
@@ -125,7 +139,7 @@ def script(ep: dict, tl: dict) -> tuple[list, list]:
         warns.append(f"数字が少ない {nums} 個({nums / (dur_body / 60):.1f}/分、目安 {NUMS_PER_MIN}/分)")
     rf, rw = rules(ep)                    # 2026-11-19 の決まり(冒頭・答え・代弁・比べ)。冒頭の「数字で言い切る」と比べの △ はこちらに置き換えた
     fails += rf
-    warns += rw
+    warns += rw + opening(ep, tl)
     if not TWIST.search(whole):
         warns.append("思い込みの切り返しが無い(普通は〜のはず、ところが〜)")
     last = ep.get("cta", True)            # 本編の途中の章(cta=False)には結びの型を求めない

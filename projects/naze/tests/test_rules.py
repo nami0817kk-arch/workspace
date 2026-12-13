@@ -100,3 +100,18 @@ def test_gate_rejects_old_rules(tmp_path):
         qc.gate(v)
     (tmp_path / "qc.json").write_text(json.dumps(dict(base, rules=qc.RULES)), encoding="utf-8")
     qc.gate(v)                                                     # 今の決まりで通っていれば通す
+
+
+def test_fact_open_passes(tmp_path):
+    ls = _good()
+    ls[0] = dict(ls[0], open="fact")
+    assert qc.rules(_short(tmp_path, ls))[0] == []
+
+
+def test_opening_times(tmp_path):
+    ep = _short(tmp_path, _good())
+    tl = lambda step: dict(lines=[dict(id=d["id"], start=i * step, end=(i + 1) * step) for i, d in enumerate(_good())])
+    assert qc.opening(ep, tl(15.0)) == []                          # ショートは見ない
+    (tmp_path / "s1" / "ep.py").write_text("EP = dict(aspect='landscape', lines=[])\n", encoding="utf-8")
+    assert qc.opening(ep, tl(5.0)) == []                           # 問い 10 秒・ところが 5 秒
+    assert [("問い" in w) for w in qc.opening(ep, tl(15.0))] == [True]   # 問い 30 秒 → △、ところが 15 秒は通る
