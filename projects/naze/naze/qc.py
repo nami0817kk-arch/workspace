@@ -25,7 +25,6 @@ from .config import ASPECT, FPS, H, W, ffmpeg
 
 CPS_WARN, CPS_FAIL = 8.5, 10.0          # 語りの速さ(字/秒、句読点を除く)
 SENT_MAX = 25                           # 一文の字数(docs/writing.md)
-NUMS_PER_MIN = 4.0                      # 数字の数(1 分あたり)
 COMPARE = re.compile(r"倍|個分|杯分|歩いて|階建て|ぶん|分の|同じくらい|と同じ|ほどの")   # 身近な比べ
 TWIST = re.compile(r"実は|ところが|しかし|でも、|ではなく|多くの人|と思いますか|思うかもしれません")   # 思い込みの切り返し
 HANDOFF = re.compile(r"見てください|思い出してください|見たら|立ったら|通ったら|乗ったら|見上げたら")   # 暮らしへの渡し
@@ -133,10 +132,6 @@ def script(ep: dict, tl: dict) -> tuple[list, list]:
         for s in re.split(r"[。？！?!]", d["text"]):
             if len(_plain(s)) > SENT_MAX + 8:
                 warns.append(f"一文が長い [{d['id']}] {len(_plain(s))}字「{s[:18]}…」(目安 {SENT_MAX} 字)")
-    dur_body = max(1.0, tl["lines"][len(body) - 1]["end"])
-    nums = len(re.findall(r"\d+", whole))
-    if nums / (dur_body / 60) < NUMS_PER_MIN:
-        warns.append(f"数字が少ない {nums} 個({nums / (dur_body / 60):.1f}/分、目安 {NUMS_PER_MIN}/分)")
     rf, rw = rules(ep)                    # 2026-11-19 の決まり(冒頭・答え・代弁・比べ)。冒頭の「数字で言い切る」と比べの △ はこちらに置き換えた
     fails += rf
     warns += rw + opening(ep, tl)
