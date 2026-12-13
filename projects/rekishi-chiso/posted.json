@@ -5136,12 +5136,6 @@
   "publish_at": "2026-12-17 19:00"
  },
  {
-  "key": "ryuzoji-if-story:short:s1",
-  "video_id": "q6TE2AArN_U",
-  "title": "龍造寺隆信は2万5千の大軍で、なぜ沖田畷で討たれたのか　田んぼへ踏み込ませた一つの伝言",
-  "publish_at": "2026-12-18 09:00"
- },
- {
   "key": "gamo-if-story:main",
   "video_id": "6PuUbLGU7WE",
   "title": "もしも蒲生氏郷が40歳で死ななかったら、蒲生家はどうなった？",
@@ -5206,5 +5200,11 @@
   "video_id": "2_A9UPaSOtU",
   "title": "天一坊事件｜将軍吉宗の隠し子を名乗った男は、本物だったのか？捕らえた記録に、大岡越前の名はなかった",
   "publish_at": "2026-12-18 19:00"
+ },
+ {
+  "key": "ryuzoji-if-story:short:s1",
+  "video_id": "iN9Z5Gfon-Y",
+  "title": "龍造寺隆信は2万5千の大軍で、なぜ沖田畷で討たれたのか　田んぼへ踏み込ませた一つの伝言",
+  "publish_at": "2026-12-18 09:00"
  }
 ]
