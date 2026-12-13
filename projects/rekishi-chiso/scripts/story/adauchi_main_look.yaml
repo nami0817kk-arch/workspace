@@ -3,23 +3,23 @@
 # 絵の方針：G は Gemini（Chrome の web 版）。油彩風の絵画調・写真や実写風にしない・現代の俳優の顔にしない・にらまない・顔は寄せない・文字・家紋なし・血や斬る場面なし。
 #   鉄蔵＝紺の着物・月代の小さな髷・丸みのある日焼けした顔（1820年 21歳／1824年 25歳）、門次郎＝柿色の着物・前髪（12歳／16歳）。1739年の兄弟・土佐の若者・久米・臼井は別の人。
 #   R は過去の回の AI 絵の流用（置き場に写した。元は scene の括弧）。
-#   実在：歌川広重の小田原の浮世絵（ウィキメディア・コモンズ、パブリックドメイン）と、勝海舟の写真（同、パブリックドメイン）。
-#   2枚は、その絵自身をぼかした下地に額で置いた1枚（adauchi_board_*.jpg）を part: で出す（AI 絵の下地だと、実在の絵に「AI生成画像」の札が出るため）。
+#   実在：浮世絵8枚と古い写真4枚（ウィキメディア・コモンズ、パブリックドメイン）。出典は credits:
+#   どれも、その絵自身をぼかした下地に額で置いた1枚（adauchi_board_*.jpg）を part: で出す（AI 絵の下地だと、実在の絵に「AI生成画像」の札が出るため）。
 script: scripts/adauchi-story.yaml
 out: adauchi_story_main
 art_dir: out/story/adauchi/main
 main_art_dir: out/story/adauchi/main
-ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す小田原の浮世絵と勝海舟の写真は、実在のものです（下の出典のとおり）。
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す浮世絵と古い写真は、実在のものです（下の出典のとおり）。
 
 chapters:
   0: {label: 序章 江戸の敵討ちは、勝手に斬ってよかったのか, now: null}
   1: {label: 第1章 牢を抜けたなら、正気に戻ったのだろう, now: 1818年7月, dates: {13: 1820年春, 19: 1820年8月, 20: null}}
   2: {label: 第2章 帳面には、載せられない, now: 1739年2月, dates: {32: 1739年3月, 33: 1739年4月, 37: 1740年3月, 42: null, 43: 1840年, 44: null}}
-  3: {label: 第3章 10両と、いくつもの条件, now: 1820年8月, dates: {55: 1828年, 56: null, 58: 1820年8月}}
+  3: {label: 第3章 10両と、いくつもの条件, now: 1820年8月, dates: {55: 1828年, 56: null, 58: 1820年8月, 62: null}}
   4: {label: 第4章 路銀が、無い, now: 1820年, dates: {65: 1821年, 69: null, 73: 1823年, 77: 1863年, 81: 1824年3月}}
   5: {label: 第5章 その夜は、見合わせた, now: 1824年4月, dates: {88: 1824年4月26日, 91: 1824年4月27日, 94: null, 95: 1824年4月27日, 96: null, 97: 1824年4月, 100: 1824年5月, 102: null}}
-  6: {label: 第6章 41年目の、かたき, now: 1817年12月, dates: {105: 1828年, 108: 1857年, 110: null, 111: 1853年, 112: null, 118: 1865年, 120: null}}
-  7: {label: 第7章 敵討ちが、罪になった日, now: 1873年2月, dates: {127: 1868年5月, 128: 1880年12月, 129: 1881年1月, 130: null}}
+  6: {label: 第6章 41年目の、かたき, now: 1817年12月, dates: {105: null, 106: 1828年, 108: 1857年, 110: null, 111: 1853年, 112: null, 118: 1865年, 120: null}}
+  7: {label: 第7章 敵討ちが、罪になった日, now: 1873年2月, dates: {127: 1868年5月, 128: 1880年12月, 130: null}}
   8: {label: まとめ なぜ「届け出と金」だったのか, now: null}
 no_tag_from: 139
 
@@ -29,89 +29,80 @@ references:
   - "平凡社『改訂新版 世界大百科事典』（2014）・小学館『精選版 日本国語大辞典』"
 
 credits:
-  paintings/adauchi_board_odawara.jpg: 実在の絵　歌川広重「東海道五拾三次 小田原」（1838年ごろ）
+  paintings/adauchi_board_odawara.jpg: 実在の絵　歌川広重　東海道の小田原（1838年ごろ）
   paintings/adauchi_board_kaishu.jpg: 実在の写真　勝海舟（明治時代）
+  paintings/adauchi_board_ryogoku.jpg: 実在の絵　奥村政信　両国橋の夕涼み（1748年ごろ）
+  paintings/adauchi_board_oyama.jpg: 実在の絵　葛飾北斎　相州大山の滝（1833年ごろ）
+  paintings/adauchi_board_komuso.jpg: 実在の絵　鈴木春信　虚無僧姿の若者（18世紀）
+  paintings/adauchi_board_komuso2.jpg: 実在の絵　奥村政信　虚無僧姿の若者（1740年代前半）
+  paintings/adauchi_board_satta.jpg: 実在の絵　歌川貞秀　東海道 薩埵峠（1862年）
+  paintings/adauchi_board_dogo.jpg: 実在の写真　道後温泉（1894年）
+  paintings/adauchi_board_etchu.jpg: 実在の絵　歌川広重「越中 富山船橋」（1853年）
+  paintings/adauchi_board_dajokan.jpg: 実在の絵　井上安治　赤坂の太政官（1885年）
+  paintings/adauchi_board_usui.jpg: 実在の写真　臼井六郎（1907年刊『人物画伝』より）
+  paintings/adauchi_board_keishi.jpg: 実在の写真　警視庁の庁舎（1874〜82年）
 ai:
-  G01: {scene: 江戸の役所の座敷、帳面を前に手のひらで止める裃の役人と、旅支度の鉄蔵・門次郎, pan: h, crops: {wide: [1.32, 0.45, 0.0], left: [1.32, 0.45, 0.0], right: [1.32, 0.45, 0.0]}}
+  G01: {scene: 江戸の役所の座敷、帳面を前に手のひらで止める裃の役人と、旅支度の鉄蔵・門次郎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G02: {scene: 大きな帳面に筆で書き入れる役人の手, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G03: {scene: 藩の座敷、白い包み2つを前に手をつく鉄蔵と門次郎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G04: {scene: 辻堂の軒下で野宿する巡礼姿の鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G05: {scene: 早朝の小田原、松並木を行く兄弟の後ろ姿と城, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G06: {scene: 夜の漁村、松の陰から灯り1つの家をうかがう兄弟, pan: h, crops: {wide: [1.32, 0.36, 1.0], left: [1.32, 0.36, 1.0], right: [1.32, 0.36, 1.0]}}
+  G05: {scene: 早朝の小田原の海辺、松並木を行く兄弟の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 夜の漁村、松の陰から灯り1つの家をうかがう兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G07: {scene: 1739年の鉄砲洲、髪油を売る兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G08: {scene: 1857年、仙台領の浜に立つ久米幸太郎の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G09: {scene: 明治の末の研究者の書斎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G11: {scene: 口上書を書く鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G12: {scene: 小田原の足軽長屋の前の鉄蔵と門次郎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G13: {scene: 足軽長屋へ駆けつける足軽たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G15: {scene: 破られた牢の格子（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G17: {scene: 笠で顔を隠して逃げる男の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G18: {scene: 畳んだ書付と笠と草鞋と脇差の静物, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G19: {scene: 夜中の漁村、役人に書付を差し出す兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G20: {scene: 1739年の町奉行所で手をつく若い武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G22: {scene: 江戸時代後期の芝居小屋、青竹の矢来の中の敵討ちの場面, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G23: {scene: 藩の座敷、白い包み2つを前に手をつく鉄蔵と門次郎（寄り）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G25: {scene: 1740年の築地、巡礼姿の男の前に立つ兄弟の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G27: {scene: 足軽長屋の部屋、旅支度の兄弟と母, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G28: {scene: 刀と白い包みの小判, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G29: {scene: 街道の松の陰から兄弟に付いていく足軽4人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G27: {scene: 足軽長屋の部屋、旅支度の兄弟と母, pan: h, crops: {wide: [1.28, 0.5, 0.0], left: [1.28, 0.5, 0.0], right: [1.28, 0.5, 0.0]}}
   G31: {scene: 江戸の町家の戸口、門次郎を預ける鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G32: {scene: 山の社の堂で手を合わせる鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G33: {scene: 富士の見える海沿いの道の虚無僧, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G34: {scene: 寺の門を出る虚無僧3人の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G35: {scene: 房総の海の見える寺の石段を上る巡礼姿の鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G36: {scene: 宿を断られる巡礼姿の鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G37: {scene: 江戸の駕籠屋の土間、包みを手渡す鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G38: {scene: 月夜の裏庭で竹の棒を振る鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G39: {scene: 行灯の座敷で主人に問われる鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G40: {scene: 1863年の道後の宿、空の財布を逆さにする若者, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G43: {scene: 町医者の家で手紙を読む鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G46: {scene: 初夏の那珂湊の港町, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G47: {scene: 宿の部屋、布団に寝る門次郎と出かける鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G47: {scene: 宿の部屋、布団に寝る門次郎と出かける鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 1.0], left: [1.12, 0.5, 1.0], right: [1.12, 0.5, 1.0]}}
   G48: {scene: 日暮れ前の磯浜の漁村, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G49: {scene: 夜の松の山から村の灯りを見る兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G50: {scene: 昼前の松の山でうなだれる兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G51: {scene: 渡し船の上、門次郎の腕を押さえる鉄蔵, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G52: {scene: 夜の家の前で刀を納めて待つ兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G54: {scene: 裃を着て座る鉄蔵と門次郎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G56: {scene: 1828年の越後、旅立つ久米の兄弟と叔父の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G59: {scene: 1865年の北陸の城下、屋敷を出る兄弟の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G60: {scene: 1873年ごろの役所で書面を差し出す男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G62: {scene: 1880年の冬の東京の官庁街, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G63: {scene: 1880年の警察署で頭を下げる若い男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G83: {scene: 明け方の江戸の裏通り、奉公先を抜け出す鉄蔵の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G84: {scene: 1740年ごろの江戸の町の遠景, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G85: {scene: 1873年ごろの役所の門, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G86: {scene: 1873年ごろの役所の机の冊子と石油ランプ, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G87: {scene: 1868年の夜の武家屋敷の門（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G88: {scene: 昭和の初めの書斎の机と洋とじの本, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   G89: {scene: 1739年の屋敷、願書を押し戻す主人と手をつく若い武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  G90: {scene: 小田原の城を背に旅立つ兄弟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R01: {scene: 行灯の光の下の古い帳面と硯と筆（流用 tenichibo_R01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R02: {scene: 昼の文机の和綴じの本と書付（流用 tenichibo_G21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R03: {scene: 町奉行所の長屋門と武士の後ろ姿（流用 asaemon_G02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R04: {scene: 江戸城の大手門と石垣（流用 igamono_G11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R06: {scene: 薄暗い長屋の木戸と路地（人物なし）（流用 nagaya_if_B01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  R08: {scene: 江戸の町を歩く武士の後ろ姿（流用 asaemon_G01）, pan: h, crops: {wide: [1.2, 0.3, 0.45], left: [1.2, 0.3, 0.45], right: [1.2, 0.3, 0.45]}}
+  R08: {scene: 江戸の町を歩く武士の後ろ姿（流用 asaemon_G01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R09: {scene: 堀と塀に囲まれた牢屋敷の表門（流用 rouyashiki_B01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R10: {scene: 牢の格子の外の通路を歩く同心の後ろ姿（流用 rouyashiki_B03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R11: {scene: くぐり戸から牢に入る男の後ろ姿（流用 rouyashiki_B08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R12: {scene: 白洲の筵に座る男の後ろ姿と縁の役人（流用 rouyashiki_B14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  R13: {scene: 京の町並みの遠景（流用 kasuga_T02）, pan: h, crops: {wide: [1.28, 0.66, 0.45], left: [1.28, 0.66, 0.45], right: [1.28, 0.66, 0.45]}}
+  R13: {scene: 京の町並みの遠景（流用 kasuga_T02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R15: {scene: 夕暮れの松並木の街道と遠ざかる旅人（流用 ise_B28）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R16: {scene: 雪の越後の平城と堀端の駕籠（流用 kaieki_K06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R17: {scene: 晩秋の東北の山あいの農村（流用 rikon_G20）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  R18: {scene: 山あいの古い墓（字なし）（流用 sado_mushuku_S20）, pan: h, crops: {wide: [1.32, 0.36, 1.0], left: [1.32, 0.36, 1.0], right: [1.32, 0.36, 1.0]}}
+  R18: {scene: 山あいの古い墓（字なし）（流用 sado_mushuku_S20）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R19: {scene: 明治の東京の町を歩く2人の後ろ姿（流用 atsuhime_A20）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R23: {scene: 帆を上げた乗合船と港（流用 ise_B14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R24: {scene: 書院で帳面を広げて話し合う役人たち（流用 rikon_G05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
-  R27: {scene: 高札場を見上げる町人たちの後ろ姿（流用 rikon_G13）, pan: h, crops: {wide: [1.2, 0.64, 0.5], left: [1.2, 0.64, 0.5], right: [1.2, 0.64, 0.5]}}
+  R27: {scene: 高札場を見上げる町人たちの後ろ姿（流用 rikon_G13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
   R28: {scene: 山道を行く笠の旅人（流用 nakasendo_N15）, pan: h, crops: {wide: [1.25, 0.62, 0.35], left: [1.25, 0.62, 0.35], right: [1.25, 0.62, 0.35]}}
   CEND: {scene: 終了画面。日暮れの海辺の松（右が空と海）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5]}, lock: [1.0, 0.5, 0.5]}
 paint_fx: {}
 shots:
 - 0 ai:G01 wide
 - 1 ai:G02 wide
-- 2 ai:G03 wide
+- 2 ai:G23 wide
 - 3 ai:G04 wide
 - 4 ai:G05 wide
 - 5 ai:G06 wide
@@ -120,23 +111,23 @@ shots:
 - 8 ai:G09 wide
 - 9 ai:G11 wide
 - 10 ai:G12 wide
-- 11 ai:G13 wide
+- 11 ai:R06 wide
 - 12 ai:R11 wide
-- 13 ai:G15 wide
+- 13 ai:R10 left
 - 14 ai:R01 wide
 - 15 ai:G12 right
 - 16 ai:R03 wide
-- 17 ai:G15 right
+- 17 ai:R09 wide
 - 18 ai:G03 right
 - 19 ai:G02 left
 - 20 ai:G02 right
 - 21 ai:R04 wide
-- 22 ai:G17 wide
+- 22 ai:R28 wide
 - 23 ai:G18 wide
 - 24 ai:G19 wide
 - 25 ai:R02 wide
 - 26 ai:G20 wide
-- 27 ai:G84 wide
+- 27 part:paintings/adauchi_board_ryogoku.jpg wide
 - 28 ai:R06 wide
 - 29 ai:R01 right
 - 30 ai:G89 wide
@@ -158,27 +149,27 @@ shots:
 - 46 ai:G02 wide
 - 47 part:paintings/adauchi_board_odawara.jpg wide
 - 48 ai:G03 left
-- 49 ai:G03 wide
+- 49 ai:G23 wide
 - 50 ai:G27 wide
 - 51 ai:G18 right
 - 52 ai:R04 right
 - 53 ai:G18 left
 - 54 ai:G03 right
-- 55 ai:G28 wide
+- 55 ai:G18 wide
 - 56 ai:R24 wide
 - 57 ai:R27 wide
-- 58 ai:G29 left
-- 59 ai:G29 wide
-- 60 ai:G90 wide
-- 61 ai:G28 right
+- 58 ai:R24 left
+- 59 ai:R15 wide
+- 60 ai:G05 wide
+- 61 ai:G03 left
 - 62 ai:G11 right
 - 63 ai:R23 wide
 - 64 ai:R23 left
 - 65 ai:G31 wide
-- 66 ai:G32 wide
-- 67 ai:G33 wide
-- 68 ai:G34 wide
-- 69 ai:G33 left
+- 66 part:paintings/adauchi_board_oyama.jpg wide
+- 67 part:paintings/adauchi_board_komuso.jpg wide
+- 68 part:paintings/adauchi_board_komuso2.jpg wide
+- 69 part:paintings/adauchi_board_satta.jpg wide
 - 70 ai:G35 wide
 - 71 ai:G36 wide
 - 72 ai:G04 wide
@@ -186,16 +177,16 @@ shots:
 - 74 ai:G38 wide
 - 75 ai:G39 wide
 - 76 ai:G39 right
-- 77 ai:G34 right
-- 78 ai:G40 wide
+- 77 part:paintings/adauchi_board_komuso.jpg wide
+- 78 part:paintings/adauchi_board_dogo.jpg wide
 - 79 part:paintings/adauchi_board_kaishu.jpg wide
 - 80 ai:G18 right
 - 81 ai:G43 wide
-- 82 ai:G43 right
-- 83 ai:G83 wide
+- 82 ai:R01 wide
+- 83 ai:G43 right
 - 84 ai:G37 right
 - 85 ai:G18 wide
-- 86 ai:G46 wide
+- 86 ai:R23 wide
 - 87 ai:G47 wide
 - 88 ai:G48 wide
 - 89 ai:G06 wide
@@ -214,9 +205,9 @@ shots:
 - 102 ai:G54 right
 - 103 ai:R15 wide
 - 104 ai:R16 wide
-- 105 ai:G56 wide
-- 106 ai:G56 right
-- 107 ai:G28 left
+- 105 ai:G02 left
+- 106 ai:R28 right
+- 107 ai:R24 wide
 - 108 ai:G08 wide
 - 109 ai:G08 right
 - 110 ai:R17 wide
@@ -227,22 +218,22 @@ shots:
 - 115 ai:G18 right
 - 116 ai:R28 wide
 - 117 ai:R18 wide
-- 118 ai:G59 wide
-- 119 ai:G59 right
+- 118 part:paintings/adauchi_board_etchu.jpg wide
+- 119 part:paintings/adauchi_board_etchu.jpg wide
 - 120 ai:R19 wide
 - 121 ai:R19 left
-- 122 ai:G85 wide
-- 123 ai:G86 wide
-- 124 ai:G86 right
+- 122 ai:G60 right
+- 123 part:paintings/adauchi_board_dajokan.jpg wide
+- 124 ai:G22 right
 - 125 ai:G60 wide
-- 126 ai:G60 right
-- 127 ai:G87 wide
-- 128 ai:G62 wide
+- 126 ai:G60 left
+- 127 part:paintings/adauchi_board_usui.jpg wide
+- 128 part:paintings/adauchi_board_keishi.jpg wide
 - 129 ai:G63 wide
-- 130 ai:G88 wide
+- 130 ai:G22 left
 - 131 ai:G54 left
 - 132 ai:G63 right
-- 133 ai:G17 right
+- 133 ai:R15 left
 - 134 ai:R09 right
 - 135 ai:G18 wide
 - 136 ai:R10 wide
@@ -270,6 +261,9 @@ stills:
 - {line: 0, note: 冒頭（0秒）}
 - {line: 47, note: 小田原の額}
 - {line: 53, note: 申し渡しの表}
+- {line: 67, note: 虚無僧の額}
 - {line: 79, note: 勝海舟の額}
+- {line: 123, note: 布告の引用と額}
+- {line: 127, note: 臼井の額}
 - {line: 111, note: 年の比べ}
 - {end: true, note: 終了画面}
