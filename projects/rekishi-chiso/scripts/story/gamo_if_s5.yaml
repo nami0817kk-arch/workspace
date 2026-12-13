@@ -1,0 +1,182 @@
+# 物語完結型ショート 蒲生氏郷if s5（2026-12-13）。本編 scripts/gamo-if-story.yaml（もしも蒲生氏郷が40歳で死ななかったら。12/18 12:00 公開）の第5章（蒲生家は、なぜ39年で絶えたのか）から。12/19 18:30 に予約。
+# 形式は ryuzoji_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（蒲生氏郷if_facts_20261212.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/gamoif/main/。点検表 approvals/gamo-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/gamoif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：39年で絶えた（gamoif-01・08）→ 1595 秀行13歳が継ぐ（07・28）→ 秀吉の書状（28）→ 1598 重臣の争いで宇都宮へ（07）→ 1601 60万石で会津に戻る（07）→ 1612 秀行30歳（07）→ 忠郷10歳で継ぎ1627年25歳（08）→ 忠知 伊予の松山・1634年30歳（08）→ 氏郷の妻が見届けた（02）。
+# 計算：1595（氏郷の死）→1634（孫の忠知の死・断絶）＝39年。1595→1598＝3年。慶長6＝1601、慶長17＝1612、寛永4＝1627、寛永11＝1634。
+# 松山の行に会津の城の絵を出さない（人のいない大広間の絵）。
+# 理解テスト：①会津92万石の蒲生家の話 ②1595年に氏郷が死に、1598年に宇都宮へ移され、1601年に会津へ戻った ③子の秀行30歳、孫の忠郷25歳・忠知30歳と、続けて若く亡くなり、最後に跡継ぎがいなかった ④氏郷の死から39年、1634年に絶えた
+# 最後の問いの答え（孫の代で絶えていたかもしれない・推論）は本編の分岐3とまとめ。
+title: 蒲生家｜39年で絶えた92万石
+yt_title: 会津92万石の蒲生家は、なぜ氏郷の死から39年で絶えたのか　30歳、25歳、30歳で亡くなった跡継ぎたち
+description: '会津92万石の大名、蒲生氏郷は、文禄4年、1595年に40歳で亡くなりました。跡を継いだ秀行は13歳。3年後、重臣どうしの争いを理由に、会津を取り上げられ、宇都宮へ移されます。
+
+
+  関ヶ原の戦いのあと、60万石で会津に戻りますが、秀行は30歳、孫の忠郷は25歳、忠知は30歳で亡くなり、跡継ぎがなく、蒲生家は寛永11年、1634年に絶えました。
+
+
+  本編では、もしも蒲生氏郷が40歳で死ななかったら蒲生家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#蒲生氏郷'
+- '#会津'
+- '#蒲生秀行'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/gamoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: gamoif_story_s5
+header:
+  tag: 蒲生家（会津92万石）
+  title: 92万石の家が、《39年》で絶えた
+now:
+- {at: 会津92万石の, text: 文禄4年　会津, point: 0}
+- {at: 1595年, text: 文禄4年　会津, point: 0}
+- {at: 3年後, text: 慶長3年　会津から宇都宮, point: 0}
+- {at: 関ヶ原の, text: 慶長5年　関ヶ原, point: 1}
+- {at: けれど秀行は, text: 慶長17年　会津, point: 1}
+- {at: 跡を継いだ忠郷, text: 寛永4年　会津, point: 2}
+- {at: 弟の忠知, text: 寛永11年　伊予 松山, point: 2}
+- {at: 氏郷の妻, text: 寛永18年まで, point: 2}
+- {at: もしも氏郷が, text: もしも, point: 0}
+timeline:
+- {label: '1595'}
+- {label: '1601'}
+- {label: '1634'}
+shots:
+  G07:
+    kind: ai
+    file: gamoif/short/G07.jpg
+    focus: [0.36, 0.0]
+    move: in
+    must: 会津の城と城下
+  BYO:
+    kind: ai
+    file: gamoif/short/BYO.jpg
+    focus: [0.67, 0.0]
+    move: in
+    must: 人のいない病床の間（若くして亡くなる）
+  G15:
+    kind: ai
+    file: gamoif/short/G15.jpg
+    focus: [0.37, 0.0]
+    move: in
+    must: 上座の少年の大名と重臣たち（13歳の秀行の想像）
+    text_y: 0.42
+  R02:
+    kind: ai
+    file: gamoif/short/R02.jpg
+    focus: [0.5, 0.0]
+    move: in
+    must: 文机の書状と朱の印（秀吉の書状の想像）
+  G15a:
+    kind: ai
+    file: gamoif/short/G15.jpg
+    focus: [0.5, 0.0]
+    move: in
+    must: 言い争う重臣二人
+    text_y: 0.42
+  G16:
+    kind: ai
+    file: gamoif/short/G16.jpg
+    focus: [0.5, 0.0]
+    move: left
+    must: 曇りの街道を移る行列（宇都宮へ）
+  SEK:
+    kind: real
+    image: paintings/ieyasu_sekigahara_zubyobu.jpg
+    focus: [0.4, 0.5]
+    move: left
+    credit: 実在の絵　《関ヶ原合戦図屏風》（江戸時代）
+    text_box: true
+    must: 関ヶ原合戦図屏風
+  BYOa:
+    kind: ai
+    file: gamoif/short/BYO.jpg
+    focus: [0.7, 0.0]
+    move: left
+    must: 人のいない病床の間（秀行の死）
+  G07a:
+    kind: ai
+    file: gamoif/short/G07.jpg
+    focus: [0.5, 0.0]
+    move: right
+    must: 会津の城と城下（取り上げられる）
+  IY15:
+    kind: ai
+    file: gamoif/short/IY15.jpg
+    focus: [0.5, 0.0]
+    move: in
+    must: 金地の大広間に並ぶ家臣の後ろ姿（忠知の代）
+  G17:
+    kind: ai
+    file: gamoif/short/G17.jpg
+    focus: [0.6, 0.0]
+    move: in
+    must: 仏間で手を合わせる老いた尼（氏郷の妻の想像）
+  M03:
+    kind: ai
+    file: gamoif/short/M03.jpg
+    focus: [0.4, 0.0]
+    move: left
+    must: もしもの場面（金色の光。孫を見守る老いた氏郷）
+lines:
+  # fact: gamoif-01, gamoif-03, gamoif-08
+- 語り: "会津92万石の蒲生家は、氏郷の死から、39年で絶えた。｜跡を継いだ息子と孫が、次々と、若くして亡くなった。"
+  shots: [G07, BYO]
+  tone: 強調
+  pause: 0.15
+  # fact: gamoif-07, gamoif-28
+- 語り: "1595年、氏郷が40歳で死ぬ。息子の秀行は、13歳だった。"
+  shot: G15
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-28
+- 語り: "秀吉は、隣の国の大名たちに、争いが起きたら、息子の側の勝ちにせよ、と書き送る。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-07
+- 語り: "3年後。重臣どうしの争いを理由に、秀行は、会津を取り上げられ、｜宇都宮へ移された。"
+  shots: [G15a, G16]
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-07
+- 語り: "関ヶ原の戦いでは東軍につき、1601年、60万石で、会津に戻る。"
+  shot: SEK
+  tone: しみじみ
+  pause: 0.12
+  # fact: gamoif-07
+- 語り: "けれど秀行は、1612年、30歳で亡くなる。"
+  shot: BYOa
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-08
+- 語り: "跡を継いだ忠郷も、1627年、25歳で亡くなり、会津は、取り上げられた。"
+  shot: G07a
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-08
+- 語り: "弟の忠知は、伊予の松山に移り、1634年、30歳で亡くなる。跡継ぎは、いなかった。"
+  shot: IY15
+  tone: 重い
+  pause: 0.12
+  # fact: gamoif-02
+- 語り: "氏郷の妻は、信長の娘。蒲生家が絶えるのを見届けた、と日本人名大辞典は書く。"
+  shot: G17
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも氏郷が生きていたら、蒲生家は、絶えずに済んだのか。"
+  shot: M03
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,111 @@
+# 物語完結型ショート 天一坊事件 s2（2026-12-13）。本編 scripts/tenichibo-story.yaml（12/18 19:00 公開）の第2章（吉の字を大切に）から。12/19 12:30 に予約。
+# 形式は rikon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（天一坊事件_facts_20261212.yaml）の quote にあることだけ。
+# 絵：本編の AI 絵（out/story/tenichibo/main/）の切り出しだけ。
+# 理解テスト：①将軍の隠し子を名乗った天一坊（半之助）②元禄12年（1699年）、紀州の田辺で生まれ、江戸の浅草で育った ③母に「吉の字を大切に」「由緒のある方の子だ」と言われて育ったと申し立てた ④由緒の書き物は享保6年に焼け、叔父は享保12年に「江戸を立ち去るな」と言い残して死んだ
+# 最後の問いの答え（山伏の常楽院（沼田1929・小山1941）。実紀は男自身が偽ったと書く。tenichibo-22,27。本編の第3章・まとめ）は、このショートでは言わない。
+# 計算：元禄12年＝1699年・享保6年＝1721年・享保12年＝1727年。
+title: 天一坊事件｜母の言葉「吉の字を大切に」
+yt_title: 天一坊の母は「吉の字を大切に」と言い聞かせていた　将軍の隠し子を名乗った男が語った生い立ち
+description: '将軍の隠し子を名乗った天一坊は、母に「吉の字を大切に」と言い聞かされていた、と申し立てました。
+
+
+  男の申し立ての写し（『鶯宿雑記』）によると、生まれは元禄12年（1699年）6月7日、幼い名は半之助。母は紀州の家中に奉公して身ごもったといいます。ただし、明治の『徳川十五代史』は、吉の字の話を叔父の遺言だと書いています。
+
+
+  本編では、男の申し立ての写しや幕府の記録をたどり、言えることと言えないことを分けています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#天一坊'
+- '#徳川吉宗'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/tenichibo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: tenichibo_story_s2
+header:
+  tag: 天一坊（将軍の子を名乗った男）
+  title: 天一坊の、《母の言葉》とは？
+now:
+- {at: 将軍の隠し子を, text: 江戸　天一坊, point: 0}
+- {at: 1699年, text: 1699年　紀州, point: 0}
+- {at: 4歳で江戸へ, text: 江戸　浅草, point: 0}
+- {at: 1721年, text: 1721年　火事, point: 1}
+- {at: 1727年, text: 1727年　江戸, point: 2}
+timeline:
+- {label: 1699年}
+- {label: 1721年}
+- {label: 1727年}
+shots:
+  T01: {kind: ai, file: tenichibo/main/T01.jpg, focus: [0.71, 0], move: in, must: 一段高い畳に座る白無垢の男}
+  G08: {kind: ai, file: tenichibo/main/G08.jpg, focus: [0.48, 0], move: in, must: 男の子に言い聞かせる母}
+  G01: {kind: ai, file: tenichibo/main/G01.jpg, focus: [0.42, 0.5], move: in, must: 小箱の上の和紙の包みと書き物（字は読めない）}
+  G07: {kind: ai, file: tenichibo/main/G07.jpg, focus: [0.55, 0.5], move: in, must: 紀州の海辺で赤ん坊を抱く母}
+  R01: {kind: ai, file: tenichibo/main/R01.jpg, focus: [0.68, 0.5], move: in, bright: 1.6, must: 行灯の下の古い書き付け（字は読めない）}
+  R04: {kind: ai, file: tenichibo/main/R04.jpg, focus: [0.35, 0.5], move: right, must: 江戸の河岸の米蔵と米俵}
+  G08b: {kind: ai, file: tenichibo/main/G08.jpg, focus: [0.5, 0], move: left, must: 母と男の子（別の寄り）}
+  G09: {kind: ai, file: tenichibo/main/G09.jpg, focus: [0.42, 0], move: in, must: 布団から身を起こした老僧}
+  G18: {kind: ai, file: tenichibo/main/G18.jpg, focus: [0.55, 0.5], move: in, must: 大火のあとの焼け跡に立つ僧}
+  G09b: {kind: ai, file: tenichibo/main/G09.jpg, focus: [0.45, 0], move: left, must: 男に言い残す老僧（別の寄り）}
+  G11: {kind: ai, file: tenichibo/main/G11.jpg, focus: [0.3, 0.5], move: in, must: 浪人たちに語る山伏}
+lines:
+  # fact: tenichibo-17
+- 語り: "将軍の隠し子を名乗った、天一坊。｜母は、《吉の字を大切に》、と言い聞かせていた、という。"
+  shots: [T01, G08]
+  tone: 強調
+  pause: 0.15
+  # fact: tenichibo-13
+- 語り: "男の申し立ての写しによると、へその緒の包みには、元禄12年、1699年の6月7日に生まれた、半之助、と書かれていた。"
+  shot: G01
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-14
+- 語り: "母は、紀州の家中に奉公して、身ごもり、紀州の田辺で、産んだ、という。"
+  shot: G07
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-14
+- 語り: "明治の本が引く記録では、相手は、家中の《何某》。名前は、ない。"
+  shot: R01
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-15, tenichibo-16
+- 語り: "4歳で江戸へ。男が、10歳か11歳のとき、母は、亡くなった。"
+  shot: R04
+  tone: 重い
+  pause: 0.12
+  # fact: tenichibo-17
+- 語り: "母は、いつも、お前は由緒のある方の子だ、と言っていた、という。"
+  shot: G08b
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-07, tenichibo-17
+- 語り: "吉の字は、将軍、吉宗の名にもある。ただし、『徳川十五代史』では、吉の字の話は、叔父の遺言だ。"
+  shot: G09
+  tone: しみじみ
+  pause: 0.12
+  # fact: tenichibo-18
+- 語り: "由緒を書いた物は、享保6年、1721年の火事で、《焼けた》、という。"
+  shot: G18
+  tone: 強調
+  pause: 0.12
+  # fact: tenichibo-19
+- 語り: "叔父は、1727年に死ぬ前、お尋ねの方が来るはずだ、江戸を立ち去るな、と言い残した。"
+  shot: G09b
+  tone: 重い
+  pause: 0.12
+- 語り: "では、この男を、将軍の落胤だと、触れ回ったのは、誰だったのか。"
+  shot: G11
+  tone: 疑問
+  pause: 0.15
