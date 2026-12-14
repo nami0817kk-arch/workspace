@@ -362,7 +362,7 @@
     const head = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('div', { class: 'h', style: 'margin-right:4px' }, `選手（${filtered.length}人）`), sorts, chips);
     const card = h('div', { class: 'card pbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px;gap:4px' }, head, lhead, list);
     main.append(h('div', { style: 'flex:1;min-height:0;display:flex' }, card));
-    if (ui._plistTop) list.scrollTop = ui._plistTop;
+    if (ui._plistTop) { list.scrollTop = ui._plistTop; ui._plistTop = 0; } // 一度きり：残すと、上へ戻してから並べ替えたときに前の位置へ戻る
   }
   // 能力の数字の表（FM のプロフィール：技術・頭・体の3列。GK は GK の能力）
   function abTable(p) {

@@ -916,13 +916,14 @@
     const main = document.getElementById('main');
     // 同じ画面のまま作り直すとき（ボタンを押した直後など）は、スクロール位置を覚えておいて戻す
     const sameView = renderKey === app.tab + '|' + app.view + '|' + (app.ct || '');
-    const scrollers = () => [...main.querySelectorAll('.pbody, .scroll, .plist, .sheet-in')].filter((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+    // スクロールした欄は class を並べて決め打ちにせず、動いている欄を全部ひろう（2026-12-14「スクロールが戻る」：縦画面で足した .home・.pre・.ngview が抜けていた）。窓の中は別の窓に替わることがあるので除く
+    const same = (c) => [...main.querySelectorAll('*')].filter((e) => e.className === c && !e.closest('.sheet'));
     // 小タブ・一覧と詳しい画面が替わったら戻さない（前は別の画面に前の位置を当てて、開いたときにスクロール済みになっていた）
-    const sig = () => [...main.querySelectorAll('.tabs .btn.on')].map((b) => b.textContent).join(',') + '|' + scrollers().map((e) => e.className).join(',');
+    const sig = () => [...main.querySelectorAll('.tabs .btn.on')].map((b) => b.textContent).join(',');
     const sig0 = sameView ? sig() : null;
-    const keep = sameView ? scrollers().map((e) => e.scrollTop) : [];
+    const keep = sameView ? [...main.querySelectorAll('*')].filter((e) => e.scrollTop > 0 && !e.closest('.sheet')).map((e) => ({ c: e.className, i: same(e.className).indexOf(e), top: e.scrollTop })) : [];
     renderKey = app.tab + '|' + app.view + '|' + (app.ct || '');
-    const restore = () => { if (keep.length && sig() === sig0) scrollers().forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); };
+    const restore = () => { if (keep.length && sig() === sig0) for (const k of keep) { const e = same(k.c)[k.i]; if (e) e.scrollTop = k.top; } };
     main.replaceChildren();
     cleanupPlay();
     // 新しく始めた・復元した世界にも、役割の自動と戦い方の既定値を当てる（読み込み時の loadCfg を通らないので）
@@ -1137,7 +1138,9 @@
     // 実況の流れ：新しいものを上に足す。見どころは札（playScene が作る）で出すので、ここでは飛ばす
     let logShown = 0;
     const scorers = [];
-    const feedAdd = (el) => { feed.prepend(el); while (feed.children.length > 60) feed.lastChild.remove(); };
+    // 読み返しているあいだ（先頭から離れている）は、上に行が増えたぶんだけ送って、見ている行を動かさない
+    const keepRead = (fn) => { const top = feed.scrollTop; const h0 = feed.scrollHeight; fn(); if (top > 8) feed.scrollTop = top + feed.scrollHeight - h0; };
+    const feedAdd = (el) => { keepRead(() => feed.prepend(el)); while (feed.children.length > 60) feed.lastChild.remove(); };
     const statRow = (name, a, b) => h('div', { class: 'srow' }, h('b', {}, String(a)), h('span', {}, name), h('b', {}, String(b)));
     const updText = () => {
       for (; logShown < m.log.length; logShown++) {
@@ -1235,7 +1238,6 @@
         // 見どころの札：実況が1行ずつ足されていく。終わっても流れの中に残る
         S.card = h('div', { class: 'fcard' + (sc.side === 'away' ? ' ag' : '') }, h('div', { class: 'fhead' }, h('b', {}, (sc.ml || sc.minute) + "'"), (sc.side === 'home' ? m.home.short : m.away.short) + 'の' + sc.typeName), h('div', { class: 'fbeats' }), h('div', { class: 'tagrow' }));
         feedAdd(S.card);
-        feed.scrollTop = 0;
         S.tags = fxToShow(sc);
         return;
       }
@@ -1259,7 +1261,7 @@
         const asp = sc.assist ? (sc.side === 'home' ? m.home : m.away).players[sc.assist] : null;
         if (textMode) {
           scorers.push({ side: sc.side, text: (sc.ml || sc.minute) + "' " + surname(sp) + (asp ? '（' + surname(asp) + '）' : '') });
-          S.card.append(h('div', { class: 'fgoal' }, h('b', {}, sc.side === 'home' ? 'GOAL!' : '失点'), `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : '')));
+          keepRead(() => S.card.append(h('div', { class: 'fgoal' }, h('b', {}, sc.side === 'home' ? 'GOAL!' : '失点'), `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : ''))));
         } else bannerBox.replaceChildren(h('div', { class: 'banner' + (sc.side === 'away' ? ' opp' : '') }, h('div', { class: 'big' }, sc.side === 'home' ? 'GOAL!' : '失点'), h('div', { class: 'small' }, `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : ''))));
         S.hold = (YA.MOVE.celeb || 2.6) - 0.4; // 得点の喜び（render の celeb）が終わるまで次へ進まない
         YA.sfx.play(sc.side === 'home' ? 'goal' : 'concede');
@@ -1331,12 +1333,13 @@
           runR(dt * speedK());
           const sc = S.sc;
           // 実況の進み
-          for (let i = S.beatShown + 1; i < sc.beats.length; i++) if (R.t >= sc.beats[i].at) { setComm(sc.ml || sc.minute, sc.beats[i].text); S.beatShown = i; if (textMode) S.card.querySelector('.fbeats').append(h('div', { class: i === sc.beats.length - 1 ? 'last' : '' }, sc.beats[i].text)); }
+          for (let i = S.beatShown + 1; i < sc.beats.length; i++) if (R.t >= sc.beats[i].at) { setComm(sc.ml || sc.minute, sc.beats[i].text); S.beatShown = i; if (textMode) keepRead(() => S.card.querySelector('.fbeats').append(h('div', { class: i === sc.beats.length - 1 ? 'last' : '' }, sc.beats[i].text))); }
           // 効いた特性・性格の札（少し遅れて出す）
           const row = (textMode ? S.card : sceneHead).querySelector('.tagrow');
           while (S.tagShown < S.tags.length && R.t >= 1.3 + S.tagShown * 0.55) {
             const f = S.tags[S.tagShown++];
-            row.append(h('div', { class: 'tag' }, h('span', { class: 'chip ' + f.kind }, f.kind === 'trait' ? '特性' : f.kind === 'gold' ? '金特性' : f.kind === 'awake' ? '覚醒' : f.kind === 'pers' ? '性格' : f.kind === 'habit' ? '癖' : f.kind === 'combo' ? '組み合わせ' : '指示'), h('span', {}, f.tag), h('small', {}, `${f.num}番 ${surname({ name: f.name })}` + (f.text ? `：${f.text}` : ''))));
+            const tag = h('div', { class: 'tag' }, h('span', { class: 'chip ' + f.kind }, f.kind === 'trait' ? '特性' : f.kind === 'gold' ? '金特性' : f.kind === 'awake' ? '覚醒' : f.kind === 'pers' ? '性格' : f.kind === 'habit' ? '癖' : f.kind === 'combo' ? '組み合わせ' : '指示'), h('span', {}, f.tag), h('small', {}, `${f.num}番 ${surname({ name: f.name })}` + (f.text ? `：${f.text}` : '')));
+            if (textMode) keepRead(() => row.append(tag)); else row.append(tag);
           }
           if (R.t >= sc.dur) endScene();
         } else {
