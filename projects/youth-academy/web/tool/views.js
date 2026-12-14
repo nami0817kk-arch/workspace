@@ -101,7 +101,7 @@ const ltab = (label) => {
 };
 // 画面に出ている文字だけを見る（ページに埋め込んだスクリプトの文字を拾うと、何でも通ってしまう）
 // 実在の大会・リーグ・賞の名前が画面に出ていないか（scout.js の YA.shown）。文字を見るたびに確かめ、最後にまとめて判定
-const REAL = /高円宮|プレミアリーグ|プリンスリーグ|クラブユース選手権|Jユース|J[123]|天皇杯|ルヴァン|ACL|チャンピオンズリーグ|バロンドール|ゴールデンシュー|コパ・|ヤシン|W杯|ラ・リーガ|ブンデスリーガ|セリエ[AB]|リーグ・アン|エールディビジ/;
+const REAL = /高円宮|プレミアリーグ|プリンスリーグ|クラブユース選手権|Jユース|J[123]|天皇杯|ルヴァン|ACL|チャンピオンズリーグ|バロンドール|ゴールデンシュー|コパ・|ヤシン|W杯|ラ・リーガ|ブンデスリーガ|セリエ[AB]|リーグ・アン|エールディビジ|(学院|第一|[東南北]|工業|大付属|商業)高校/;
 const realHits = new Set();
 const txt = () => { const t = d.getElementById('app').textContent; const m = REAL.exec(t); if (m) realHits.add(t.slice(Math.max(0, m.index - 15), m.index + 25)); return t; };
 const rail = (k) => btn(k, d.getElementById('rail')).click();
@@ -1540,7 +1540,7 @@ async function clearEvents() {
     ok(!realHits.size, '実在の大会・リーグ・賞の名前が画面に出ない ' + [...realHits].slice(0, 5).join(' ｜ '));
     { const S = w.YA.shown, all = w.YA.ABROAD_LEAGUES.map((x) => S(x[1]));
       ok(all.every((x) => /[12]部$/.test(x)) && new Set(all).size === all.length, '海外のリーグはどれも「国名＋部」で重ならない');
-      ok(S('高円宮杯U-18 プレミアリーグEAST') === 'U-18 全国リーグ EAST' && S('プレミアリーグ優勝') === 'イングランド1部優勝' && S('オーストリア・ブンデスリーガ') === 'オーストリア1部' && S('バロンドール 4位') === '世界最優秀選手賞 4位', '名前の置き換え（長い名前が先）'); }
+      ok(S('高円宮杯U-18 プレミアリーグEAST') === 'U-18 全国リーグ EAST' && S('プレミアリーグ優勝') === 'イングランド1部優勝' && S('オーストリア・ブンデスリーガ') === 'オーストリア1部' && S('バロンドール 4位') === '世界最優秀選手賞 4位' && S('前橋商業高校') === '前橋凛央高校' && S('八王子大付属高校') === '八王子煌陵高校', '名前の置き換え（長い名前が先）'); }
     console.log(fails ? '失敗 ' + fails : '画面の点検: すべて通過');
     process.exit(fails ? 1 : 0);
   }

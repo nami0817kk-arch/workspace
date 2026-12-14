@@ -221,7 +221,7 @@
 
   // ---------- 選手の表示 ----------
   // 長い名前を n 字までに切る（はみ出す分は「…」）。試合の上の帯で使う
-  YA.clipName = (s, n) => { const a = [...String(s || '')]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
+  YA.clipName = (s, n) => { const a = [...YA.shown(s || '')]; return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
   // 名字だけ。外国籍の子（「ジャック・ウィルソン」のように中黒でつなぐ名前）は最後の部分（2026-11-16 ボードで長く出て重なっていた）
   const surname = (p) => { const n = p.name.split(' ')[0]; return n.includes('・') ? n.split('・').pop() : n; };
   // 学年の印（自分のチームの選手だけ。相手は学年を持たない）
