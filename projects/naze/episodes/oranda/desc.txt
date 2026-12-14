@@ -1,0 +1,23 @@
+オランダは、国土のおよそ4分の1が海より低い国です。
+「海を干して広げたから」と聞いたことがあるかもしれません。ところが、20世紀に干した海を地図に塗ると、低い土地の6分の1にしかなりません。
+海が上がった、海を干した、湖を抜いた。3つの説を1つずつ地図で試して、最後に残る謎を確かめます。
+
+{chapters}
+
+■ 出典
+標高: AHN（オランダ政府、PDOK）。海より低い面積の割合・地点の高さは、この標高から自分で計測
+空中写真: Beeldmateriaal.nl（PDOK、CC BY 4.0）
+市町村の境: Kadaster（PDOK）／東京の標高・空中写真: 国土地理院
+千年の沈下・泥炭: Erkens, van der Meulen, Middelkoop (2016) Hydrogeology Journal 24, 551-568
+いまの沈下の速さ: Wageningen University & Research 報告 3420 (2025)
+ポンプを止めた場合の計算: Vernooij & Vermaat (2009) Landschap 26(2)
+締切大堤防・1953年の高潮・最低地点: Rijkswaterstaat／干拓地・人口: CBS
+スホクラント島: Canon van Nederland／キンデルダイク: kinderdijk.nl
+ハールレム湖: ASME・クルキウス博物館／ホルムの柱: Great Fen
+東京の低い土地: 東京都港湾局・東京都環境局・江東区・環境省・国土交通省
+「イメージ（AI で作成）」と出ている絵は、AI（FLUX.1 schnell）で作った想像図です。
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
+
+#オランダ #地理 #地図
