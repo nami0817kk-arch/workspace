@@ -41,10 +41,6 @@ if __name__ == "__main__":
     O.mkdir(parents=True, exist_ok=True)
     b = Image.open(Path(__file__).parent / "assets" / "thumb.jpg").convert("RGB").resize((TW, TH), Image.LANCZOS)
     im = Image.fromarray(vivid(np.asarray(b), 1.3, 1.12)).convert("RGBA")
-    d = ImageDraw.Draw(im)
-    for x in range(0, 860, 44):                                    # 海面の高さを、家の側まで延ばす
-        d.line([(x, 336), (x + 28, 336)], fill=(20, 10, 10), width=13)
-        d.line([(x, 336), (x + 28, 336)], fill=(255, 45, 45), width=8)
     word(im, (12, 4), "オランダ", 186, WHITE, ((10, 20, 60), (10, 20, 60)), 18, 18)
     word(im, (8, 520), "なぜ", 132, WHITE, (RED, RED), 18, 18, 0)
     word(im, (300, 496), "海より低い", 178, YEL, (RED, WHITE), 24, 14, 0)
