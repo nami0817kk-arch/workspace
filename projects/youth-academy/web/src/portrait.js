@@ -11,7 +11,7 @@
   #rail{order:2;width:auto;height:auto;flex:none;flex-direction:row;gap:0;align-items:stretch;padding:2px calc(2px + var(--sar)) calc(2px + var(--sab)) calc(2px + var(--sal));
     background:linear-gradient(180deg,#1d3462,#101d3a);box-shadow:inset 0 1px 0 rgba(232,194,100,.5),0 -4px 12px rgba(0,0,0,.55)}
   #rail .logo{display:none}
-  #rail button.tab{flex:1;min-width:0;margin:2px 1px;min-height:52px;padding:5px 0 3px;font-size:10.5px;border-radius:10px}
+  #rail button.tab{flex:1;min-width:0;margin:2px 1px;min-height:52px;padding:5px 0 3px;font-size:12px;border-radius:10px}
   #rail button.tab i.ic{width:26px;height:26px}
   #rail button.tab.on::before{left:10px;right:10px;top:-2px;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
   #rail button.tiphelp{margin-top:0!important;min-height:52px!important}
@@ -37,15 +37,16 @@
   .plhead .btn{flex:none}
   /* 詳しい画面：小タブ4つは横1列で同じ幅、押せる高さ */
   .ptabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px!important;overflow:visible!important;flex:none}
-  .ptabs .btn{min-width:0!important;min-height:38px!important;padding:0 2px!important;font-size:12px!important;white-space:normal!important;line-height:1.15;justify-content:center;text-align:center}
+  .ptabs .btn{min-width:0!important;min-height:38px!important;padding:0 2px!important;font-size:13.5px!important;white-space:normal!important;line-height:1.15;justify-content:center;text-align:center}
   .pdetail{overflow-y:auto;-webkit-overflow-scrolling:touch}
   /* プロフィール：1列に積んだので、横画面で1行に切っていた文は折り返して全部読む */
-  .pprof .ovsec,.pprof .ovsec *{white-space:normal!important;text-overflow:clip!important}
+  .pprof .ovsec,.pprof .ovsec *{white-space:normal!important;text-overflow:clip!important}.pprof .ovsec .ovrow .k{white-space:nowrap!important;width:42px!important}
   .pprof .ovsec{overflow:visible!important}
   .pprof .phid{flex-wrap:wrap!important}
   .pprof .ovstats1,.pprof .ovchips1,.pprof .ovinfo,.pprof .ovtext{overflow:visible!important;display:block}
-  .pdetail .abtable{gap:0 10px!important}
-  .pdetail .abrow{font-size:12px!important;line-height:1.6!important}
+  .pdetail .abtable{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 16px!important}
+  .pdetail .abtable>:first-child{grid-row:span 2}
+  .pdetail .abrow{font-size:13.5px!important;line-height:1.6!important}
   .pdetail .abrow span{overflow:visible!important;text-overflow:clip!important}
   /* コーチの報告：長所と課題・事情・伸びの札は折り返す */
   .prep .ovpc>*{white-space:normal!important;overflow:visible!important}
@@ -140,7 +141,7 @@
   .np-sc small{font-size:12px;white-space:normal}
   .np-sub{font-size:12.5px}
   .np-rr{grid-template-columns:30px minmax(0,1fr) 34px minmax(0,1.3fr);font-size:12.5px;line-height:1.5}
-  .np-rr small{font-size:11.5px}
+  .np-rr small{font-size:12px}
   .np-bh{font-size:12px}
   .np-mast{flex-wrap:wrap;row-gap:2px}
   .np-date{flex:1 1 100%;margin-left:0;white-space:normal}
@@ -159,17 +160,17 @@
   .plpane .plhd>:nth-child(8),.plpane .plrows>.pitem>:nth-child(9){grid-area:2 / 7}
   .plpane .plhd>:nth-child(9),.plpane .plrows>.pitem>:nth-child(10){grid-area:1 / 5}
   .plpane .plrows>.pitem>:nth-child(1){grid-area:1 / 1;justify-self:start}
-  .plpane .plrows>.pitem>:nth-child(2){grid-area:1 / 2 / 2 / 5;font-size:12.5px!important}
-  .plpane .plrows>.pitem>:nth-child(4){font-size:13px!important}
-  .plpane .plhd>*{font-size:10.5px!important;letter-spacing:-.3px}
+  .plpane .plrows>.pitem>:nth-child(2){grid-area:1 / 2 / 2 / 5;font-size:14px!important}
+  .plpane .plrows>.pitem>:nth-child(4){font-size:14.5px!important}
+  .plpane .plhd>*{font-size:12.5px!important;letter-spacing:-.3px}
   .exppane .pitem{flex-wrap:wrap;row-gap:2px}
 
   /* 覚醒の演出・課題の場面（finish.js の .fxov）：狭い幅で字が収まるように。特性は札と名前を2段、課題の場面は顔を上に */
   .awk-in{max-width:100%}
   .awk-form{font-size:22px;line-height:1.3}
-  .awk-trait{flex-direction:column;align-items:center;gap:2px;font-size:17px}
+  .awk-trait{flex-direction:column;align-items:center;gap:2px;font-size:18px}
   .awk-say{max-width:100%}
-  .awk-say span{font-size:15px}
+  .awk-say span{font-size:16.5px}
   .kzs-in{flex-direction:column;align-items:stretch;text-align:center;gap:8px;padding:14px;border-left:0;border-top:6px solid #f0a020;max-width:100%}
   .kzs.gaveup .kzs-in{border-top-color:#7a8aa6}
   .kzs-in .face{align-self:center}
@@ -184,7 +185,7 @@
   .kzpitch .kznm{font-size:15px}
   .kzpitch .kzlt{font-size:17px}
   .kzside{width:auto!important;flex:none;overflow:visible}
-  .kzopt{min-height:42px;font-size:13.5px}
+  .kzopt{min-height:42px;font-size:15px}
   .kzres{flex:none;overflow:visible}
   .kzlockmsg{position:static;flex:none;margin:0 8px;max-width:none} /* 下の A〜D を隠さないよう、箱のいちばん下に */
 
@@ -256,7 +257,7 @@
   .cpstats .cprow .cptitle.none{display:none}
   /* ユース時代の成績（大会ごと。records.js）：大会の列を残りの幅に。342px あって 338px の枠から少しはみ出していた */
   .comptbl{overflow-x:visible!important}
-  .comptbl .row>span:nth-child(2){width:auto!important;flex:1 1 0!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .comptbl .row>span:nth-child(2){width:auto!important;flex:1 1 0!important;min-width:0;white-space:normal!important}
 
   /* 窓：幅は画面いっぱい近くまで。中身が長ければ窓の中でスクロール */
   .sheet .sheet-in{max-width:100%}

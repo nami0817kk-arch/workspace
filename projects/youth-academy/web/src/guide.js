@@ -51,8 +51,8 @@
     if (!g || !YA._v) return;
     const tip = YA.coachTipText ? YA.coachTipText(app) : null;
     YA._v.modal((close) => h('div', { class: 'sheet-in guide', style: 'flex:none;align-self:center;margin:auto;width:min(620px,96%);max-height:94%;padding:12px 14px;gap:6px;overflow:auto' },
-      h('div', { class: 'row ghead', style: 'gap:6px' }, h('span', { class: 'chip trait' }, 'ガイド'), h('div', { class: 'h grow', style: 'font-size:16px' }, g.t), h('button', { class: 'btn sm', onclick: () => { close(); app.tab = 'more'; app.mt = 'howto'; U().render(); } }, '遊び方を章ごとに読む'), h('button', { class: 'btn sm pri', onclick: close }, 'わかった')),
-      h('div', { style: 'font-size:13px;line-height:1.55' }, g.what),
+      h('div', { class: 'row ghead', style: 'gap:6px' }, h('span', { class: 'chip trait' }, 'ガイド'), h('div', { class: 'h grow', style: 'font-size:17px' }, g.t), h('button', { class: 'btn sm', onclick: () => { close(); app.tab = 'more'; app.mt = 'howto'; U().render(); } }, '遊び方を章ごとに読む'), h('button', { class: 'btn sm pri', onclick: close }, 'わかった')),
+      h('div', { style: 'font-size:14.5px;line-height:1.55' }, g.what),
       g.ops.length ? h('div', { class: 'h', style: 'margin-top:4px' }, 'できること') : null,
       ...g.ops.map((o) => h('div', { class: 'gline' }, '・' + o)),
       g.tips.length ? h('div', { class: 'h', style: 'margin-top:4px' }, 'コツ') : null,
@@ -89,7 +89,7 @@
     const [t, ps] = app.hw === YA.HOWTO.length ? scr : YA.HOWTO[app.hw] || YA.HOWTO[0];
     return h('div', { class: 'row howto', style: 'align-items:flex-start;gap:10px' },
       h('div', { class: 'col', style: 'flex:none;width:118px;display:flex;flex-direction:column;gap:3px' }, ...YA.HOWTO.concat([scr]).map(([n], i) => h('button', { class: 'btn sm' + (app.hw === i ? ' on' : ''), style: 'text-align:left;justify-content:flex-start', onclick: () => { app.hw = i; U().render(); } }, `${i + 1}. ${n}`))),
-      h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'h', style: 'font-size:15px' }, t), ...ps.map((p) => h('p', { class: 'gpara' }, p)),
+      h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'h', style: 'font-size:16.5px' }, t), ...ps.map((p) => h('p', { class: 'gpara' }, p)),
         app.hw < YA.HOWTO.length ? h('button', { class: 'btn sm', onclick: () => { app.hw++; U().render(); } }, `次へ：${(YA.HOWTO[app.hw + 1] || scr)[0]}`) : null));
   };
 

@@ -222,7 +222,7 @@ async function clearEvents() {
   }
   // 週を進めるボタン：言葉は1つ、ホームと練習で同じ大きさ
   const goHome = btn('この週で行く');
-  ok(!!goHome && goHome.style.minHeight === '42px' && goHome.style.fontSize === '14px' && !btn('週を進める'), 'ホームの「この週で行く」（42px・14px、ほかの言い方が無い）');
+  ok(!!goHome && goHome.style.minHeight === '42px' && goHome.style.fontSize === '15.5px' && !btn('週を進める'), 'ホームの「この週で行く」（42px・15.5px、ほかの言い方が無い）');
   // 練習（2026-12-09 簡素化）：「練習」タブ・月〜金のマス・個人の欄をなくした。選ぶのはホームのチームの重点1つだけ（変えるまで続く）
   {
     const tabs = [...d.querySelectorAll('#rail button.tab')].map((b) => b.textContent.replace(/[^ぁ-んァ-ヶー一-龠]/g, ''));
@@ -1519,6 +1519,29 @@ async function clearEvents() {
       btn('セーブ枠').click();
       ok(d.querySelector('.sheet') && /セーブ枠（いま/.test(d.querySelector('.sheet').textContent), '引退後にセーブ枠を開ける');
       btn('閉じる', d.querySelector('.sheet')).click();
+    }
+    // 描き直してもスクロールの位置が戻らない（2026-12-14）：縦画面でスクロールする欄ごとに、下げてから描き直す
+    {
+      const was = { w: A.w, tab: A.tab, view: A.view, pOpen: A.pOpen };
+      A.w = w.YA.newWorld(4217, w.YA.makeStart({ name: '高瀬', career: 'grind', club: 2 }));
+      const kept = (sel, set) => {
+        set(); w.YA._ui.render();
+        const a = d.querySelector('#main ' + sel);
+        if (a) { a.scrollTop = 120; w.YA._ui.render(); }
+        const b = d.querySelector('#main ' + sel);
+        ok(!!a && a !== b && b.scrollTop === 120, '描き直してもスクロールが戻らない: ' + sel);
+      };
+      kept('.home', () => { A.tab = 'home'; A.view = 'pre'; });
+      kept('.plist', () => { A.tab = 'players'; A.pOpen = false; });
+      d.querySelector('#main .plist').scrollTop = 300;
+      d.querySelector('#main .plist .pitem').click();
+      A.pOpen = false; w.YA._ui.render();
+      ok(d.querySelector('#main .plist').scrollTop === 300, '選手を見て戻ると、一覧は元の位置');
+      d.querySelector('#main .plist').scrollTop = 0; w.YA._ui.render();
+      ok(d.querySelector('#main .plist').scrollTop === 0, '一覧を上へ戻したあと、前の位置に飛ばない');
+      kept('.pre', () => { A.tab = 'match'; A.view = 'pre'; A.w.phase = 'match'; });
+      kept('.ngview', () => { A.w = null; });
+      A.w = was.w; A.tab = was.tab; A.view = was.view; A.pOpen = was.pOpen; w.YA._ui.render();
     }
     // 見た目の部品「夜のスタジアム」（2026-11-28。uikit.js）：部品の絵が全部あり、左の帯のアイコン・直書きの明るい地の読み替えが効く
     {

@@ -179,7 +179,7 @@
     line('c', '#1a9d57');
     line('f', '#f0a020');
     xs.forEach((x, i) => { if (x.r != null) svg.append(s('circle', { cx: X(i), cy: Y(clamp((x.r - 4) / 5, 0, 1) * 100), r: 2.2, fill: '#1f6feb' })); });
-    svg.append(s('text', { x: 2, y: H + 8, 'font-size': 6.5, fill: '#4a5a72' }, '8週：緑＝自信 橙＝疲れ 青＝採点 赤＝怪我 紫＝心'));
+    svg.append(s('text', { x: 2, y: H + 8, 'font-size': 6.5, fill: '#d3dff5' }, '8週：緑＝自信 橙＝疲れ 青＝採点 赤＝怪我 紫＝心'));
     return svg;
   };
   const ov0 = YA.playerOverview;
@@ -190,7 +190,7 @@
         const doc = el.ownerDocument;
         const sec = Array.from(el.querySelectorAll('.ovsec')).find((s) => s.querySelector('.ovh') && s.querySelector('.ovh').textContent === '状態');
         if (sec) {
-          if (p.mind) { const d = doc.createElement('div'); d.className = 'ovinfo'; d.style.cssText = 'font-size:11.5px;color:#5a2a8a'; d.textContent = `${YA.MIND[p.mind.k].name}：${YA.MIND[p.mind.k].about}`; sec.append(d); }
+          if (p.mind) { const d = doc.createElement('div'); d.className = 'ovinfo'; d.style.cssText = 'font-size:13.5px;color:#5a2a8a'; d.textContent = `${YA.MIND[p.mind.k].name}：${YA.MIND[p.mind.k].about}`; sec.append(d); }
           const g = YA.wk8El(p, doc);
           if (g) sec.append(g);
         }

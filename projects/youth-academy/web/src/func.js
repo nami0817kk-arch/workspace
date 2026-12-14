@@ -73,7 +73,7 @@
           const nx = +x, ny = +y;
           const low = k === '疲れ'; // 疲れは少ないほうが良い
           const bx = !isNaN(nx) && !isNaN(ny) && (low ? nx < ny : nx > ny), by = !isNaN(nx) && !isNaN(ny) && (low ? ny < nx : ny > nx);
-          return h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('b', { style: `width:80px;text-align:right;${bx ? 'color:#1a9d57' : ''}` }, String(x)), h('span', { class: 'grow', style: 'text-align:center;font-size:11.5px' }, k), h('b', { style: `width:80px;${by ? 'color:#1a9d57' : ''}` }, String(y)));
+          return h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('b', { style: `width:80px;text-align:right;${bx ? 'color:#1a9d57' : ''}` }, String(x)), h('span', { class: 'grow', style: 'text-align:center;font-size:13.5px' }, k), h('b', { style: `width:80px;${by ? 'color:#1a9d57' : ''}` }, String(y)));
         })), h('button', { class: 'btn sm', onclick: () => draw(null) }, '別の子と比べる'));
       };
       draw(null);
@@ -428,7 +428,7 @@
     const n = (re) => aw.filter((x) => re.test(x)).length;
     const big = [['バロンドール', n(/^バロンドール$/)], ['ゴールデンシュー', n(/ゴールデンシュー/)], ['ヤシン・トロフィー', n(/ヤシン/)], ['コパ・トロフィー', n(/コパ・トロフィー/)], ['得点王', n(/得点王$/)], ['アシスト王', n(/アシスト王$/)], ['最優秀GK', n(/最優秀GK$/)], ['年間MVP', n(/年間MVP$/)], ['ベストイレブン', n(/ベストイレブン$/)]].filter((x) => x[1]);
     const cell = (v, wd) => h('span', { style: `width:${wd || 38}px;text-align:right;flex:none` }, v);
-    const head = (v, wd) => h('span', { style: `width:${wd || 38}px;text-align:right;flex:none;font-size:11px;color:var(--sub);font-weight:800` }, v);
+    const head = (v, wd) => h('span', { style: `width:${wd || 38}px;text-align:right;flex:none;font-size:12.5px;color:var(--sub);font-weight:800` }, v);
     return h('div', {},
       h('div', { class: 'h', style: 'margin-top:4px' }, '成績'),
       h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' },
@@ -440,8 +440,8 @@
         a.bdBest ? h('span', { class: 'chip pers' }, a.bdBest === 1 ? `バロンドール ${n(/^バロンドール$/)}回` : `バロンドール 最高${a.bdBest}位`) : null,
         ...big.filter((x) => x[0] !== 'バロンドール').map((x) => h('span', { class: 'chip pers' }, x[0] + (x[1] > 1 ? ` ×${x[1]}` : '')))),
       h('div', { class: 'plist', style: 'margin-top:4px' },
-        h('div', { class: 'pitem', style: 'cursor:default;background:none;gap:4px' }, h('span', { style: 'width:44px;flex:none;font-size:11px;color:var(--sub);font-weight:800' }, '年'), h('span', { class: 'grow', style: 'font-size:11px;color:var(--sub);font-weight:800' }, 'クラブ'), head('出場'), ...(gk ? [head('完封')] : [head('得点'), head('アシスト', 44)]), head('バロンドール', 70)),
-        ss.slice().reverse().map((x) => h('div', { class: 'pitem', style: 'cursor:default;gap:4px;font-size:11.5px' },
+        h('div', { class: 'pitem', style: 'cursor:default;background:none;gap:4px' }, h('span', { style: 'width:44px;flex:none;font-size:12.5px;color:var(--sub);font-weight:800' }, '年'), h('span', { class: 'grow', style: 'font-size:12.5px;color:var(--sub);font-weight:800' }, 'クラブ'), head('出場'), ...(gk ? [head('完封')] : [head('得点'), head('アシスト', 44)]), head('バロンドール', 70)),
+        ss.slice().reverse().map((x) => h('div', { class: 'pitem', style: 'cursor:default;gap:4px;font-size:13.5px' },
           h('span', { class: 'sub', style: 'width:44px;flex:none' }, `${x.y}年目`),
           h('span', { class: 'grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${x.club}（${x.league}）`),
           cell(x.apps), ...(gk ? [cell(x.cleans != null ? x.cleans : '―')] : [cell(x.goals), cell(x.assists != null ? x.assists : '―', 44)]),
@@ -454,7 +454,7 @@
     const gk = a.pos === 'GK';
     const count = (list) => { const m = {}; for (const x of list || []) m[x.name] = (m[x.name] || 0) + 1; return Object.entries(m).map(([k, n]) => k + (n > 1 ? ` ×${n}` : '')); };
     const sec = (t, ...kids) => h('div', { style: 'display:flex;flex-direction:column;gap:4px;margin-top:6px' }, h('div', { class: 'h' }, t), ...kids);
-    const th = (v, wd, left) => h('span', { style: `width:${wd}px;flex:none;text-align:${left ? 'left' : 'right'};font-size:11px;color:var(--sub);font-weight:800` }, v);
+    const th = (v, wd, left) => h('span', { style: `width:${wd}px;flex:none;text-align:${left ? 'left' : 'right'};font-size:12.5px;color:var(--sub);font-weight:800` }, v);
     const td = (v, wd, left) => h('span', { style: `width:${wd}px;flex:none;text-align:${left ? 'left' : 'right'}` }, v);
     const ss = (a.seasons || []).filter((x) => x.apps != null);
     const moves = a.moves || [];
@@ -467,7 +467,7 @@
     YA._v.modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(860px,98%);max-height:96%;padding:12px;gap:4px;overflow:auto' },
       h('div', { class: 'row', style: 'gap:6px' },
         h('span', { class: 'pos ' + a.pos }, (YA.POS_LABEL && YA.POS_LABEL[a.main]) || a.pos),
-        h('b', { style: 'font-size:16px' }, a.name),
+        h('b', { style: 'font-size:17px' }, a.name),
         h('span', { class: 'sub grow' }, `${a.year}年目卒・${a.age != null ? a.age + '歳' : ''}・いま ${status}`),
         h('button', { class: 'btn sm', onclick: close }, '閉じる')),
       h('div', { class: 'note' }, `総合力 ${YA.rate(a.ovr)}（${YA.levelOf ? YA.levelOf(YA.rate(a.ovr)) : ''}）` + (a.status === 'pro' && !a.retired ? `・市場価値 ${YA.yen(val)}` : '') + (a.valueMax ? `・最高 ${YA.yen(a.valueMax)}` : '') + (a.hof ? `・${a.hof === 'full' ? '殿堂入り' : '殿堂候補'}` : '')),
@@ -491,23 +491,23 @@
         (a.traits || []).length ? h('div', { class: 'row', style: 'flex-wrap:wrap;gap:3px' }, a.traits.map((t) => h('span', { class: 'chip trait' }, t))) : null),
       sec('年ごとの成績',
         ss.length ? h('div', { class: 'cpstats', style: 'overflow-x:auto' }, h('div', { class: 'plist', style: 'min-width:640px' },
-          h('div', { class: 'pitem cphead', style: 'cursor:default;background:none;gap:4px' }, th('年', 44, 1), th('年齢', 32, 1), h('span', { class: 'grow cpclub', style: 'font-size:11px;color:var(--sub);font-weight:800' }, 'クラブ（リーグ）'), th('出場', 32), ...(gk ? [th('完封', 32), th('', 40)] : [th('得点', 32), th('アシスト', 40)]), th('市場価値', 64), h('span', { class: 'cptitle' }, th('タイトル・賞', 180, 1))),
-          ss.slice().reverse().map((x) => h('div', { class: 'pitem cprow', style: 'cursor:default;gap:4px;font-size:11px' },
+          h('div', { class: 'pitem cphead', style: 'cursor:default;background:none;gap:4px' }, th('年', 44, 1), th('年齢', 32, 1), h('span', { class: 'grow cpclub', style: 'font-size:12.5px;color:var(--sub);font-weight:800' }, 'クラブ（リーグ）'), th('出場', 32), ...(gk ? [th('完封', 32), th('', 40)] : [th('得点', 32), th('アシスト', 40)]), th('市場価値', 64), h('span', { class: 'cptitle' }, th('タイトル・賞', 180, 1))),
+          ss.slice().reverse().map((x) => h('div', { class: 'pitem cprow', style: 'cursor:default;gap:4px;font-size:12.5px' },
             td(`${x.y}年目`, 44, 1), td(`${x.age}歳`, 32, 1),
             h('span', { class: 'grow cpclub', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${x.club}（${x.league}）`),
             td(x.apps, 32), ...(gk ? [td(x.cleans != null ? x.cleans : '―', 32), td('', 40)] : [td(x.goals, 32), td(x.assists != null ? x.assists : '―', 40)]),
             td(x.value ? YA.yen(x.value) : '―', 64),
-            h('span', { class: 'cptitle' + ((x.titles || []).length || (x.awards || []).length ? '' : ' none'), style: 'width:180px;flex:none;font-size:11px' }, (x.titles || []).concat(x.awards || []).join('・') || '―')))))
+            h('span', { class: 'cptitle' + ((x.titles || []).length || (x.awards || []).length ? '' : ' none'), style: 'width:180px;flex:none;font-size:12.5px' }, (x.titles || []).concat(x.awards || []).join('・') || '―')))))
           : h('div', { class: 'note' }, 'まだ記録はありません。卒業から1年たつと、ここに年ごとの成績が並びます。')),
       sec('移籍の歴史',
         h('div', { class: 'plist' },
-          h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:11px' }, td(`${a.year}年目`, 44, 1), h('span', { class: 'grow' }, `ユース → ${first}${/大学/.test(firstLg || '') ? '（大学）' : ''}`), td(firstPro ? 'プロ契約' : '―', 90)),
-          moves.map((m) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:11px' }, td(`${m.y}年目`, 44, 1), h('span', { class: 'grow', style: 'min-width:0' }, `${m.from} → ${m.to}（${m.toLg}）${m.join ? '・加入' : m.abroad ? '・海外' : ''}`), h('b', { style: 'width:90px;flex:none;text-align:right' }, m.join ? 'プロ契約・0円' : YA.yen(m.fee))))),
+          h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:12.5px' }, td(`${a.year}年目`, 44, 1), h('span', { class: 'grow' }, `ユース → ${first}${/大学/.test(firstLg || '') ? '（大学）' : ''}`), td(firstPro ? 'プロ契約' : '―', 90)),
+          moves.map((m) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:12.5px' }, td(`${m.y}年目`, 44, 1), h('span', { class: 'grow', style: 'min-width:0' }, `${m.from} → ${m.to}（${m.toLg}）${m.join ? '・加入' : m.abroad ? '・海外' : ''}`), h('b', { style: 'width:90px;flex:none;text-align:right' }, m.join ? 'プロ契約・0円' : YA.yen(m.fee))))),
         moves.length ? h('div', { class: 'note' }, `連帯貢献金の合計 ${YA.yen(moves.reduce((t, m) => t + (m.share || 0), 0))}（国をまたぐ移籍だけ）`) : h('div', { class: 'note' }, (a.transfers || 0) > 0 ? '前の移籍は記録の形が古く、移籍金が残っていません。' : 'まだ移籍していません。')),
       (a.titles || []).length || (a.awards || []).length ? sec('タイトルと賞',
         (a.titles || []).length ? h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, count(a.titles).map((x) => h('span', { class: 'chip trait' }, x))) : null,
         (a.awards || []).length ? h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, count(a.awards).map((x) => h('span', { class: 'chip pers' }, x))) : null) : null,
-      (a.mem || []).some((m) => m.q) ? sec('ユースでの思い出', h('div', { class: 'plist' }, a.mem.filter((m) => m.q).slice(0, 6).map((m) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:11px' }, td(`${m.y}年目`, 44, 1), h('span', { class: 'grow' }, `${(YA.MEM_NAME || {})[m.k] || ''}：「${m.q}」`))))) : null));
+      (a.mem || []).some((m) => m.q) ? sec('ユースでの思い出', h('div', { class: 'plist' }, a.mem.filter((m) => m.q).slice(0, 6).map((m) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:12.5px' }, td(`${m.y}年目`, 44, 1), h('span', { class: 'grow' }, `${(YA.MEM_NAME || {})[m.k] || ''}：「${m.q}」`))))) : null));
   };
   YA.alumniModal = function (w, a) {
     if (YA.fixClubNames) YA.fixClubNames(w);
@@ -528,7 +528,7 @@
           (a.news || []).length ? h('div', { class: 'h', style: 'margin-top:4px' }, '最近の知らせ') : null,
           (a.news || []).length ? h('div', { class: 'plist' }, a.news.slice(-8).reverse().map((x) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'sub', style: 'width:104px;flex:none' }, YA.ywName(x.y, x.w)), h('span', {}, x.t)))) : null,
           h('div', { class: 'h', style: 'margin-top:4px' }, 'その後の年表'),
-          h('div', { class: 'plist' }, YA.alumniTimeline(w, a).map((x) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'sub', style: 'width:54px' }, `${x.y}年目`), h('span', { class: 'grow', style: 'font-size:11.5px' }, x.t)))));
+          h('div', { class: 'plist' }, YA.alumniTimeline(w, a).map((x) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'sub', style: 'width:54px' }, `${x.y}年目`), h('span', { class: 'grow', style: 'font-size:13.5px' }, x.t)))));
       };
       draw();
       return box;
@@ -634,13 +634,13 @@
     const when = (x) => x.tag || (x.left <= 0 ? '今週まで' : `あと${x.left + 1}週`);
     // スカウトに出る行には、担当スカウトの見る癖をひとこと添える（2026-11-28 前はホームの別の行だった）
     const pf = YA.scoutPref ? YA.scoutPref(w) : null;
-    const sub = (x) => ((x.id === 'scoutw' || x.id === 'scoutact') && pf ? h('div', { class: 'sub tsay', style: 'font-size:11px;line-height:1.3' }, `担当の${String(pf.name).split(' ')[0]}は、${pf.label}のある子を高く見る癖がある`) : null);
+    const sub = (x) => ((x.id === 'scoutw' || x.id === 'scoutact') && pf ? h('div', { class: 'sub tsay', style: 'font-size:12.5px;line-height:1.3' }, `担当の${String(pf.name).split(' ')[0]}は、${pf.label}のある子を高く見る癖がある`) : null);
     return h('div', { class: 'card todo', style: 'padding:5px 8px;background:#fff8e1;border-color:#f0d58a;box-shadow:none;flex:none' },
-      bare ? null : h('div', { class: 'row', style: 'gap:5px' }, h('b', { style: 'font-size:12px;color:#7a5a00' }, 'やり残し'), h('span', { class: 'sub', style: 'font-size:11px' }, '押すとその画面へ')),
+      bare ? null : h('div', { class: 'row', style: 'gap:5px' }, h('b', { style: 'font-size:13.5px;color:#7a5a00' }, 'やり残し'), h('span', { class: 'sub', style: 'font-size:12.5px' }, '押すとその画面へ')),
       h('div', { style: 'display:flex;flex-direction:column;gap:3px;margin-top:3px' }, list.slice(0, max).map((x) => h('button', { class: 'pitem', 'data-todo': x.id, style: 'min-height:34px;padding:3px 6px;gap:5px;background:#fff', onclick: () => { x.go(app); rer(); } },
-        h('span', { class: 'grow', style: 'font-size:12px;text-align:left;line-height:1.35' }, x.t, sub(x)),
-        h('span', { class: 'chip', style: 'flex:none;font-size:11px;' + (x.soft ? 'background:#eceef1;color:#6b7280' : x.hard && x.left <= 0 ? 'background:#d63a3a;color:#fff' : 'background:#fde7c4;color:#8a5a00') }, when(x))))),
-      list.length > max ? h('div', { class: 'sub', style: 'font-size:11px;margin-top:2px' }, `ほか${list.length - max}件`) : null);
+        h('span', { class: 'grow', style: 'font-size:13.5px;text-align:left;line-height:1.35' }, x.t, sub(x)),
+        h('span', { class: 'chip', style: 'flex:none;font-size:12.5px;' + (x.soft ? 'background:#eceef1;color:#6b7280' : x.hard && x.left <= 0 ? 'background:#d63a3a;color:#fff' : 'background:#fde7c4;color:#8a5a00') }, when(x))))),
+      list.length > max ? h('div', { class: 'sub', style: 'font-size:12.5px;margin-top:2px' }, `ほか${list.length - max}件`) : null);
   };
   // 「次の週へ」の前の確かめ：この週で締め切られるものが残っていたら、一度だけ止める
   YA.todoGate = function (w, go) {
@@ -651,7 +651,7 @@
     const app = YA._ui.app;
     YA._v.modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(560px,96%);padding:12px;gap:6px' },
       h('div', { class: 'h' }, 'この週で締め切られるものがあります'),
-      h('div', { class: 'plist' }, due.map((x) => h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;flex-direction:column;gap:1px' }, h('b', { style: 'font-size:12.5px' }, x.t), h('span', { class: 'sub', style: 'font-size:11.5px' }, '進むと、' + x.after)))),
+      h('div', { class: 'plist' }, due.map((x) => h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;flex-direction:column;gap:1px' }, h('b', { style: 'font-size:14px' }, x.t), h('span', { class: 'sub', style: 'font-size:13.5px' }, '進むと、' + x.after)))),
       h('div', { class: 'row', style: 'gap:6px;margin-top:4px' },
         h('button', { class: 'btn pri grow', style: 'min-height:42px', onclick: () => { close(); due[0].go(app); rer(); } }, '戻って決める'),
         h('button', { class: 'btn grow', style: 'min-height:42px', onclick: () => { w.todoPassed = key; save(); close(); go(); } }, 'このまま進む'))));
@@ -737,13 +737,13 @@
     const h = H();
     const st = YA.alumniStory(w, a);
     return h('div', { class: 'card story', style: 'padding:7px 10px;margin:2px 0;background:#f8f6ef;box-shadow:none;display:flex;flex-direction:column;gap:4px' },
-      h('div', {}, h('b', { style: 'font-size:11.5px;color:var(--sub)' }, 'どんな子だったか'), h('div', { style: 'font-size:12.5px;line-height:1.65' }, st.youth)),
-      st.after ? h('div', {}, h('b', { style: 'font-size:11.5px;color:var(--sub)' }, '卒業してから'), h('div', { style: 'font-size:12.5px;line-height:1.65' }, st.after)) : null);
+      h('div', {}, h('b', { style: 'font-size:13.5px;color:var(--sub)' }, 'どんな子だったか'), h('div', { style: 'font-size:14px;line-height:1.65' }, st.youth)),
+      st.after ? h('div', {}, h('b', { style: 'font-size:13.5px;color:var(--sub)' }, '卒業してから'), h('div', { style: 'font-size:14px;line-height:1.65' }, st.after)) : null);
   };
 
   YA.glossaryEl = function () {
     const h = H();
-    return h('div', {}, h('div', { class: 'h' }, '用語集'), h('div', { class: 'plist', style: 'margin-top:4px' }, YA.GLOSSARY.map(([k, v]) => h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;gap:6px' }, h('b', { style: 'width:110px;flex:none' }, k), h('span', { class: 'grow', style: 'font-size:11.5px' }, v)))));
+    return h('div', {}, h('div', { class: 'h' }, '用語集'), h('div', { class: 'plist', style: 'margin-top:4px' }, YA.GLOSSARY.map(([k, v]) => h('div', { class: 'pitem', style: 'cursor:default;align-items:flex-start;gap:6px' }, h('b', { style: 'width:110px;flex:none' }, k), h('span', { class: 'grow', style: 'font-size:13.5px' }, v)))));
   };
   // ---------- 選手の概要（2026-11-19「能力値とかはいらない。FM の選手概要欄を参考にして」） ----------
   // 選手を開いて最初に出る小タブ。能力の数字は出さず、コーチの見立て（文と長所・短所）・プロフィール・
@@ -887,7 +887,7 @@
       h('div', { class: 'ovstats' }, h('div', {}, h('b', {}, cs.apps), h('small', {}, 'A出場')), isGK ? null : h('div', {}, h('b', {}, cs.goals), h('small', {}, '得点')), isGK ? null : h('div', {}, h('b', {}, cs.assists), h('small', {}, 'アシスト')), rl.length ? h('div', {}, h('b', {}, (rl.reduce((a, x) => a + x.r, 0) / rl.length).toFixed(1)), h('small', {}, '採点')) : null),
       rl.length
         ? h('div', { class: 'ovform' }, ...rl.map((x) => h('div', { class: 'fbar', tip: `${YA.ywName(x.y, x.w)}（${x.t}）${x.o ? '・' + x.o : ''}${x.g ? `・${x.g}得点` : ''}${x.a ? `・${x.a}アシスト` : ''}` }, h('i', { style: `height:${Math.round(clamp((x.r - 4) / 5, 0.08, 1) * 100)}%;background:${x.r >= 7.5 ? '#1a9d57' : x.r >= 6.5 ? '#7dbf3f' : x.r >= 5.8 ? '#f2b84c' : '#e06a5a'}` }), h('span', {}, x.r.toFixed(1)), h('small', {}, x.t))))
-        : h('div', { class: 'sub', style: 'font-size:11.5px' }, 'まだ記録した試合がありません（これからの試合が5つまで並びます）'));
+        : h('div', { class: 'sub', style: 'font-size:13.5px' }, 'まだ記録した試合がありません（これからの試合が5つまで並びます）'));
     // 課題中の子：信頼と課題の進み
     let star = null;
     if (p.star && YA.kadaiState) {

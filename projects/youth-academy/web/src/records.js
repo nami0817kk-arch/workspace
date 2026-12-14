@@ -104,8 +104,8 @@
     return list.slice().sort((a, b) => a.y - b.y || (a.c === 'Bチーム') - (b.c === 'Bチーム'));
   };
   function table(h, rows, gk) {
-    const th = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:10.5px;color:var(--sub);font-weight:800` }, v);
-    const td = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:11.5px` }, v);
+    const th = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:12.5px;color:var(--sub);font-weight:800` }, v);
+    const td = (v, wd, l) => h('span', { style: `width:${wd}px;flex:none;text-align:${l ? 'left' : 'right'};font-size:13.5px` }, v);
     return h('div', { class: 'comptbl', style: 'overflow-x:auto' },
       h('div', { class: 'row', style: 'gap:4px' }, th('年', 30, true), th('大会', 128, true), th('出場', 30), gk ? th('完封', 30) : th('得点', 30), gk ? null : th('アシ', 30), th('採点', 32), th('最優秀', 38)),
       ...rows.map((c) => h('div', { class: 'row', style: 'gap:4px;border-top:1px solid var(--line);padding:1px 0' }, td(`高${c.g9}`, 30, true), td(c.c, 128, true), td(c.n, 30), gk ? td(c.cs, 30) : td(c.gl, 30), gk ? null : td(c.as, 30), td(c.n ? (c.rs / c.n).toFixed(2) : '-', 32), td(c.mom || '', 38))));
@@ -142,14 +142,14 @@
       svg.append(s('polyline', { points: hs.map((p) => `${X(p.t).toFixed(1)},${YH(p.h).toFixed(1)}`).join(' '), fill: 'none', stroke: '#9aa8bd', 'stroke-width': 1, 'stroke-dasharray': '2 2' }));
     }
     svg.append(s('text', { x: 2, y: 9, 'font-size': 7, fill: '#1f6feb' }, String(pts[0].r)), s('text', { x: W - 18, y: Y(pts[pts.length - 1].r) - 2, 'font-size': 7, fill: '#1f6feb', 'font-weight': 700 }, String(pts[pts.length - 1].r)));
-    svg.append(s('text', { x: 2, y: H + 8, 'font-size': 6.5, fill: '#4a5a72' }, `総合力の推移（青）・身長（点線 ${hs.length ? hs[0].h + '→' + hs[hs.length - 1].h + 'cm' : ''}）`));
+    svg.append(s('text', { x: 2, y: H + 8, 'font-size': 6.5, fill: '#d3dff5' }, `総合力の推移（青）・身長（点線 ${hs.length ? hs[0].h + '→' + hs[hs.length - 1].h + 'cm' : ''}）`));
     return svg;
   };
   YA.scenesEl = function (x) {
     const U = YA._ui;
     if (!U || !(x.scenes || []).length) return null;
     const h = U.h;
-    return h('div', { style: 'display:flex;flex-direction:column;gap:1px' }, x.scenes.slice().reverse().slice(0, 8).map((e) => h('div', { style: 'font-size:11.5px' }, h('span', { class: 'sub' }, `${e.y}年目 高${e.g} `), e.t)));
+    return h('div', { style: 'display:flex;flex-direction:column;gap:1px' }, x.scenes.slice().reverse().slice(0, 8).map((e) => h('div', { style: 'font-size:13.5px' }, h('span', { class: 'sub' }, `${e.y}年目 高${e.g} `), e.t)));
   };
   const ov0 = YA.playerOverview;
   if (ov0) {

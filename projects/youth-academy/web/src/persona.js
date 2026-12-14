@@ -200,7 +200,7 @@
         hd.className = 'ovh';
         hd.textContent = '性格と相性';
         sec.append(hd);
-        const add = (txt, cls) => { const d = doc.createElement('div'); d.className = 'ovinfo'; d.style.cssText = 'font-size:11.5px;line-height:1.45' + (cls ? ';' + cls : ''); d.textContent = txt; sec.append(d); };
+        const add = (txt, cls) => { const d = doc.createElement('div'); d.className = 'ovinfo'; d.style.cssText = 'font-size:13.5px;line-height:1.45' + (cls ? ';' + cls : ''); d.textContent = txt; sec.append(d); };
         const vis = Object.entries(YA.persVisible(p)).filter(([, t]) => t !== 'ふつう');
         for (const [, t] of vis) add(`${t}：${YA.PERS_NOTE[t] || ''}`);
         const hid = YA.persHidden(p).length;
