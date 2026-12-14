@@ -424,6 +424,15 @@ void main() {
     expect(sent.any((m) => m['ev'] == 'prices'), isTrue);
   });
 
+  test('橋：設定のリンクは自分の公開ページの3つだけ開く', () async {
+    final opened = <Uri>[];
+    final b = MonetizationBridge(prefs: await SharedPreferences.getInstance(), ads: FakeAds(), purchases: FakeStore(), send: (_) {}, openUrl: (u) async => opened.add(u));
+    for (final p in ['privacy', 'terms', 'support', '../evil', 'https://example.com/']) {
+      expect(await b.handle(jsonEncode({'cmd': 'open', 'page': p})), isTrue);
+    }
+    expect(opened.map((u) => '$u'), ['privacy', 'terms', 'support'].map((p) => 'https://youth-academy.pages.dev/$p.html'));
+  });
+
   test('橋：全画面広告は、広告を消した人には出さず、読み込みもしない', () async {
     await bridge.handle('{"cmd":"adPrep"}');
     await bridge.handle('{"cmd":"ad","kind":"interstitial","tag":0}');

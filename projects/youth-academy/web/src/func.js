@@ -673,7 +673,7 @@
     return a;
   };
   const posWord = (a) => (YA.POS_LABEL && YA.POS_LABEL[a.main]) || a.pos;
-  const lgShort = (lg) => String(lg || '').replace(/リーグ$/, '').split('・')[0];
+  const lgShort = (lg) => YA.shown(lg || '');
   YA.alumniStory = function (w, a) {
     const gk = a.pos === 'GK';
     const y = [];

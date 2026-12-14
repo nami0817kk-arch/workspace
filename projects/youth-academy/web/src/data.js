@@ -650,9 +650,9 @@
   ];
 
   YA.OPPONENTS = [
-    { id: 'kouhoku', name: '港北学院高校', short: '港北学院', color: '#c0392b', lvl: 12.3, formation: '4-4-2', tactic: 'ハイプレス', desc: '強豪の高校。体が強く、前から奪いにくる', style: 'power' },
+    { id: 'kouhoku', name: '港北蒼嶺高校', short: '港北蒼嶺', color: '#c0392b', lvl: 12.3, formation: '4-4-2', tactic: 'ハイプレス', desc: '強豪の高校。体が強く、前から奪いにくる', style: 'power' },
     { id: 'bluewing', name: 'ブルーウィング東京ユース', short: 'ブルーウィング', color: '#2c3e50', lvl: 12.4, formation: '4-3-3', tactic: 'ポゼッション', desc: 'プロのユース。つないで崩す技術派', style: 'tech' },
-    { id: 'hokuryo', name: '北陵高校', short: '北陵', color: '#7f8c8d', lvl: 11.5, formation: '5-3-2', tactic: '堅守', desc: '堅守速攻の高校。一発の裏抜けに注意', style: 'defend' },
+    { id: 'hokuryo', name: '燈嶺高校', short: '燈嶺', color: '#7f8c8d', lvl: 11.5, formation: '5-3-2', tactic: '堅守', desc: '堅守速攻の高校。一発の裏抜けに注意', style: 'defend' },
   ];
 
   const STYLE_TRAITS = {

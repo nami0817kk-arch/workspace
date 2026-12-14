@@ -146,6 +146,9 @@
     if (YA.devOn()) testBlock(body);
     body.append(h('div', { class: 'h', style: 'margin-top:10px' }, 'この枠を最初からやり直す'), h('div', { class: 'note' }, '33人も成績も消えて、新しい指導者から始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#b02020', onclick: () => confirmBox('本当に最初からやり直しますか', () => { app.w = null; app.ng = null; store.set(YA.slotKey(app.slot), null); rerender(); }, { yes: 'やり直す', danger: true, note: '33人も成績も消えて、元に戻せません。' }) }, '最初からやり直す'));
     if (app.w && !app.w.retired) YA.achBlock(body, { retireOnly: true });
+    // 公開ページは端末のブラウザで開く（App Store の審査で、アプリの中から開けることが要る）
+    body.append(h('div', { class: 'h', style: 'margin-top:10px' }, 'このアプリについて'), h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:4px' },
+      [['privacy', 'プライバシーポリシー'], ['terms', '利用規約'], ['support', 'サポート・広告の報告']].map(([page, n]) => h('button', { class: 'btn sm', 'data-page': page, disabled: !YA.native.has(), why: 'アプリでだけ開けます', onclick: () => YA.native.post({ cmd: 'open', page }) }, n))));
   };
   // セーブ枠の一覧（設定と、引退後の画面から）
   YA.slotBlock = function (body) {

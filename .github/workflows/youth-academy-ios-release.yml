@@ -1,9 +1,9 @@
-# ユースの系譜（仮題）の TestFlight 用 iOS ビルド（hikari7-ios-release.yml を写して、広告・法務ページ・課金を外したもの）。
+# ユースの系譜（仮題）の TestFlight 用 iOS ビルド（hikari7-ios-release.yml が手本）。
 #
 # サカマネ・護送ボート・ひかりの指名と同じチームなので、配信用証明書（IOS_DIST_CERT_*）・チームID・
 # App Store Connect API キーは共用。アプリごとに違うのはプロビジョニングプロファイルだけ
 # （YOUTH_ACADEMY_IOS_PROVISIONING_PROFILE_BASE64、プロファイル名「Youth Academy AppStore」）。
-# 試作に広告・課金は入れていない。ゲーム本体（web/src）はビルドの前に web/tool/build.js が1枚にまとめる。
+# 広告は YOUTH_ADMOB_* の Secrets が3つそろえば本物、無ければ Google のテスト用。ゲーム本体（web/src）はビルドの前に web/tool/build.js が1枚にまとめる。
 name: Build ユースの系譜 (iOS Release)
 
 on:
@@ -208,6 +208,11 @@ jobs:
           if [ -n "$ADMOB_APP_ID" ] && [ -n "$ADMOB_REWARDED" ] && [ -n "$ADMOB_INTERSTITIAL" ]; then
             echo "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$' || { echo "::error::YOUTH_ADMOB_APP_ID_IOS がアプリIDの形ではありません。"; exit 1; }
             [ "$ADMOB_REWARDED" != "$ADMOB_INTERSTITIAL" ] || { echo "::error::動画と全画面に同じ広告ユニットIDが入っています。"; exit 1; }
+            # 法務ページと app-ads.txt が外から見えないうちは、ストアへ出せる版を作らない
+            for p in privacy.html terms.html support.html; do
+              curl -fsSL "https://youth-academy.pages.dev/$p" | grep "ユースの系譜" > /dev/null || { echo "::error::https://youth-academy.pages.dev/$p が開けません。"; exit 1; }
+            done
+            bash ../../../scripts/check-app-site.sh youth-academy.pages.dev pub-6409014819339195
             plutil -replace GADApplicationIdentifier -string "$ADMOB_APP_ID" ios/Runner/Info.plist
             [ "$(plutil -extract GADApplicationIdentifier raw -o - ios/Runner/Info.plist)" = "$ADMOB_APP_ID" ] || { echo "::error::Info.plist のアプリIDが Secret と一致しません。"; exit 1; }
             EXTRA="$EXTRA --dart-define=ADMOB_REWARDED_IOS=$ADMOB_REWARDED --dart-define=ADMOB_INTERSTITIAL_IOS=$ADMOB_INTERSTITIAL"
