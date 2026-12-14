@@ -36,7 +36,7 @@
   YA.achievements = function (w) {
     const al = w.alumni;
     const list = [
-      { k: 'champ', name: 'プレミアリーグで優勝', note: '1部（高円宮杯U-18 プレミアリーグ）で1位', done: (w.leagueHist || []).some((x) => x.level === 1 && x.rank === 1) },
+      { k: 'champ', name: 'U-18 全国リーグで優勝', note: '1部（高円宮杯U-18 プレミアリーグ）で1位', done: (w.leagueHist || []).some((x) => x.level === 1 && x.rank === 1) },
       { k: 'summer', name: '日本クラブユース選手権で優勝', done: (w.trophies || []).some((t) => t.name === '夏の全国大会' || t.name === YA.CUP_NAME.summer) },
       { k: 'winter', name: 'Jユースカップで優勝', done: (w.trophies || []).some((t) => t.name === '冬のカップ戦' || t.name === YA.CUP_NAME.winter) },
       { k: 'nat10', name: '代表経験者を10人出す', cur: al.filter((a) => a.nat > 0).length, goal: 10 },

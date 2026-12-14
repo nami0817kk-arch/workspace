@@ -58,12 +58,12 @@
       else if (k === 'style') e.style.cssText = v;
       else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
       else if (k === 'html') e.innerHTML = v;
-      else if (k === 'why') e.dataset.why = v;
+      else if (k === 'why') e.dataset.why = YA.shown(v);
       // 押すと下に説明を出す（title の長押しは iPhone で見えない。2026-11-17 点検）
-      else if (k === 'tip') { if (v) { e.dataset.tip = v; e.setAttribute('aria-label', v); } }
+      else if (k === 'tip') { if (v) { e.dataset.tip = YA.shown(v); e.setAttribute('aria-label', YA.shown(v)); } }
       else e.setAttribute(k, v === true ? '' : v);
     }
-    for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(YA.shown(c)));
     return e;
   }
   // 短い知らせ（画面の下に2.5秒）
@@ -71,7 +71,7 @@
     try {
       let t = document.getElementById('ya-toast');
       if (!t) { t = document.createElement('div'); t.id = 'ya-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:86%;background:rgba(20,32,58,.94);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .25s;pointer-events:none;text-align:center;line-height:1.45'; document.body.append(t); }
-      t.textContent = msg;
+      t.textContent = YA.shown(msg);
       t.style.opacity = '1';
       clearTimeout(YA._toastT);
       YA._toastT = setTimeout(() => { t.style.opacity = '0'; }, 3500);
@@ -98,7 +98,7 @@
   function s(tag, attrs, ...kids) {
     const e = document.createElementNS(svgNS, tag);
     for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
-    for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(YA.shown(c)));
     return e;
   }
 

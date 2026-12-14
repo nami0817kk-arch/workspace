@@ -409,7 +409,7 @@
     for (const n of YA.AB_FIELD.concat(YA.AB_GK)) ab[n] = 9;
     const st = { name: '', pos: 'CM', foot: 'R', stars: 3, fut: 150, ab, traits: [], form: null, face: null, pers: {}, msg: '' };
     const PERS = YA.PERS_W || {};
-    const lv = (v) => YA.levelOf(v).replace(/（.*）/, '');
+    const lv = (v) => YA.shown(YA.levelOf(v)).replace(/（.*）/, '');
     YA._v.modal((close) => {
       const box = h('div', { class: 'sheet-in origmk', style: 'flex:none;align-self:center;margin:auto;width:min(720px,98%);max-height:96%;padding:10px 12px;gap:6px;overflow:auto' });
       const draw = () => {

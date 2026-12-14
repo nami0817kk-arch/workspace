@@ -100,7 +100,10 @@ const ltab = (label) => {
   return !!b;
 };
 // 画面に出ている文字だけを見る（ページに埋め込んだスクリプトの文字を拾うと、何でも通ってしまう）
-const txt = () => d.getElementById('app').textContent;
+// 実在の大会・リーグ・賞の名前が画面に出ていないか（scout.js の YA.shown）。文字を見るたびに確かめ、最後にまとめて判定
+const REAL = /高円宮|プレミアリーグ|プリンスリーグ|クラブユース選手権|Jユース|J[123]|天皇杯|ルヴァン|ACL|チャンピオンズリーグ|バロンドール|ゴールデンシュー|コパ・|ヤシン|W杯|ラ・リーガ|ブンデスリーガ|セリエ[AB]|リーグ・アン|エールディビジ/;
+const realHits = new Set();
+const txt = () => { const t = d.getElementById('app').textContent; const m = REAL.exec(t); if (m) realHits.add(t.slice(Math.max(0, m.index - 15), m.index + 25)); return t; };
 const rail = (k) => btn(k, d.getElementById('rail')).click();
 // 2026-11-25 選手の画面は一覧が全面。選手を押すと詳しい画面（小タブ プロフィール・育成・コーチの報告・成績・経歴）
 const pOpen = (id) => { const rows = [...d.querySelectorAll('#main .ptable .prow')]; if (id) { const A0 = w.YA._ui.app; A0.pSel = id; A0._pSeen = id; A0.pOpen = true; w.YA._ui.render(); return; } if (rows[0]) rows[0].click(); };
@@ -626,7 +629,7 @@ async function clearEvents() {
   }
   csub('大会');
   await sleep(10);
-  ok(txt().includes('プレミアリーグ') || txt().includes('プリンスリーグ') || txt().includes('県リーグ'), '大会：順位表');
+  ok(txt().includes('U-18 全国リーグ') || txt().includes('U-18 地域リーグ') || txt().includes('県リーグ'), '大会：順位表');
   ok(/今年の日程（いま\d+月第\d+週）/.test(txt()) && txt().includes('セレクション') && txt().includes('卒業式') && [...d.querySelectorAll('#main .chip')].some((c) => c.textContent === '今'), '今年の日程は表で、今週の行に印（2026-11-16）');
   ok(txt().includes('次の試合') && txt().includes('Aチームの結果') && txt().includes('Bチームの結果'), '大会：日程と結果も同じ画面');
   // ポジション別の人数：足りない位置は「不足」の札、字は11px以上
@@ -1104,7 +1107,7 @@ async function clearEvents() {
       {
         const fa = { pos: 'FW', apps: 60, goals: 20, assists: 9, titles: [], awards: [{ y: 3, name: 'バロンドール 4位' }, { y: 3, name: 'ラ・リーガ アシスト王' }], bdBest: 4, seasons: [{ y: 3, club: 'ロイヤル・マドリード', league: 'ラ・リーガ', apps: 30, goals: 12, assists: 5, bd: 4, titles: [], awards: [] }] };
         const e1 = w.YA.alumniStats(A.w, fa).textContent;
-        ok(['出場 60', '得点 20', 'アシスト 9', 'バロンドール 最高4位', 'アシスト王', 'ロイヤル・マドリード'].every((x) => e1.includes(x)), '卒業生の成績の表（得点・アシスト・バロンドール）');
+        ok(['出場 60', '得点 20', 'アシスト 9', '世界最優秀選手賞 最高4位', 'アシスト王', 'ロイヤル・マドリード'].every((x) => e1.includes(x)), '卒業生の成績の表（得点・アシスト・バロンドール）');
         const gk = { pos: 'GK', apps: 40, goals: 0, assists: 0, cleans: 14, titles: [], awards: [], seasons: [{ y: 3, club: 'FCバルセロナ', league: 'ラ・リーガ', apps: 30, goals: 0, assists: 0, cleans: 11, titles: [], awards: [] }] };
         const e2 = w.YA.alumniStats(A.w, gk).textContent;
         ok(e2.includes('完封 14') && !e2.includes('得点') && !e2.includes('アシスト'), 'GK の成績は完封で、得点・アシストを出さない');
@@ -1119,9 +1122,9 @@ async function clearEvents() {
         const sheets = d.querySelectorAll('.sheet');
         const e3 = sheets[sheets.length - 1].textContent;
         ok(errors.length === 0 && sheets.length === before + 1, '経歴のページが開く: ' + errors.slice(0, 2).join('|'));
-        ok(['ユース時代', '高1 70', 'Aの公式戦 40試合', '覚醒：点取り屋', '年ごとの成績', '市場価値', '9億円', '移籍の歴史', '川崎 フロンティエラ → ロイヤル・マドリード', '5.2億円', '移籍金の合計 5.2億円', 'タイトルと賞', 'ユースでの思い出', 'ここで一番になる', 'バロンドール 最高4位'].every((x) => e3.includes(x)), '経歴のページに、ユース時代・年ごとの成績・市場価値・移籍金・賞・思い出が出る');
+        ok(['ユース時代', '高1 70', 'Aの公式戦 40試合', '覚醒：点取り屋', '年ごとの成績', '市場価値', '9億円', '移籍の歴史', '川崎 フロンティエラ → ロイヤル・マドリード', '5.2億円', '移籍金の合計 5.2億円', 'タイトルと賞', 'ユースでの思い出', 'ここで一番になる', '世界最優秀選手賞 最高4位'].every((x) => e3.includes(x)), '経歴のページに、ユース時代・年ごとの成績・市場価値・移籍金・賞・思い出が出る');
         // 卒業生の紹介文（2026-11-18「概要欄が薄い、もっと文章で」）：経歴のページの上に2段落
-        ok(e3.includes('どんな子だったか') && e3.includes('卒業してから') && e3.includes('「点取り屋」に目覚めた') && e3.includes('高1で70だった総合力') && e3.includes('ロイヤル・マドリード（ラ・リーガ）へ移った'), '経歴のページに、ユース時代とその後の紹介文が出る');
+        ok(e3.includes('どんな子だったか') && e3.includes('卒業してから') && e3.includes('「点取り屋」に目覚めた') && e3.includes('高1で70だった総合力') && e3.includes('ロイヤル・マドリード（スペイン1部）へ移った'), '経歴のページに、ユース時代とその後の紹介文が出る');
         sheets[sheets.length - 1].remove();
         {
           const sa = Object.assign({}, ca, { route: 'セレクション', joinY: 2, pers: ['寡黙'], bg: 'bropro', capt: true, awY: 3, youthCaps: 2, bond: 5,
@@ -1533,6 +1536,10 @@ async function clearEvents() {
       ok(t.style.backgroundColor !== 'rgb(255, 248, 225)' && t.style.color !== 'rgb(122, 90, 0)', '直書きの明るい地と暗い字を夜の色に: ' + t.getAttribute('style'));
       ok(k.style.backgroundColor === 'rgb(253, 231, 196)', '札（chip）は明るいまま');
     }
+    ok(!realHits.size, '実在の大会・リーグ・賞の名前が画面に出ない ' + [...realHits].slice(0, 5).join(' ｜ '));
+    { const S = w.YA.shown, all = w.YA.ABROAD_LEAGUES.map((x) => S(x[1]));
+      ok(all.every((x) => /[12]部$/.test(x)) && new Set(all).size === all.length, '海外のリーグはどれも「国名＋部」で重ならない');
+      ok(S('高円宮杯U-18 プレミアリーグEAST') === 'U-18 全国リーグ EAST' && S('プレミアリーグ優勝') === 'イングランド1部優勝' && S('オーストリア・ブンデスリーガ') === 'オーストリア1部' && S('バロンドール 4位') === '世界最優秀選手賞 4位', '名前の置き換え（長い名前が先）'); }
     console.log(fails ? '失敗 ' + fails : '画面の点検: すべて通過');
     process.exit(fails ? 1 : 0);
   }
