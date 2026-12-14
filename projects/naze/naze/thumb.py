@@ -70,9 +70,11 @@ def word(img, xy, s, size, fill, edge, w2=26, w1=12, slant=-3.0):
             q = cv2.morphologyEx(q, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
         L.paste(col + (255,), (0, 0), Image.fromarray(q))
     L = L.crop(L.getbbox()).rotate(-slant, expand=True, resample=Image.BICUBIC)
-    sh = Image.new("RGBA", L.size, (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 190), (0, 0), L.split()[3])
-    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)), (xy[0] + 10, xy[1] + 14))
+    sh = Image.new("L", img.size, 0)                              # 字の大きさの枠でぼかすと、影が四角く切れる
+    sh.paste(L.split()[3], (xy[0] + 10, xy[1] + 14))
+    dark = Image.new("RGBA", img.size, (0, 0, 0, 255))
+    dark.putalpha(sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v: v * 190 // 255))
+    img.alpha_composite(dark)
     img.alpha_composite(L, xy)
 
 
