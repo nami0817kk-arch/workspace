@@ -1,0 +1,45 @@
+1908年6月30日の朝、シベリアの奥地で大きな爆発が起き、東京都と同じくらいの広さで、森の木がなぎ倒されました。ところが、隕石の大きな穴は、どこにも見つかりません。
+倒れた木の向き、沼の丸いくぼみ、あやしい湖、消えた本体。4つの手がかりを順に調べると、真ん中に立ったまま残った木が、答えを教えてくれます。
+
+{chapters}
+
+■ 出典
+・Longo et al.(2005, 2007)：木が倒れた範囲 2,150±50km²、倒れた向きのデータの数(Ol'khovatov 2021 arXiv:2110.15193 の引用で確認)
+・Boyarkina et al.(1964)：1か所で約100本の向きを測った調査(同上)
+・国土地理院 全国都道府県市区町村別面積調：東京都の広さ
+・NASA Earth Observatory(2025年6月30日)：爆発の日時と場所、高さ 6〜10km、1929年の写真、いまの衛星写真
+・セミョーノフの手紙(1930年)：村から見た爆発の様子(証言集の紹介文で確認)
+・Ol'khovatov(2023) arXiv:2310.14917：村までの距離
+・Jenniskens et al.(2019) Icarus 327：森にいた人の数、けがと死者(要旨で確認)
+・Whipple(1930) Quarterly Journal of the Royal Meteorological Society：イギリスの気圧計の記録
+・クーリクの調査の記録：1927年からの探検、沼のくぼみ、切り株、1938年の空からの撮影(Krinov 1966 Giant Meteorites の紹介文で確認)
+・Gasperini et al.(2007, 2009) Terra Nova、Collins et al.(2008) Terra Nova、Rogozin et al.(2017)：チェコ湖が隕石の穴だという説と、その反論
+・Whipple(1934)、Royal Museums Greenwich：彗星の説、明るい夜の記録
+・Vasilyev(1998)：爆発の前から続いた明るい夜(Ol'khovatov 2025 arXiv:2502.01645 の引用で確認)
+・Sekanina(1983)、Chyba, Thomas and Zahnle(1993) Nature 361：彗星・岩・鉄がくずれる高さの計算
+・Khrennikov et al.(2020) Monthly Notices of the Royal Astronomical Society：鉄が空気をかすめて宇宙へ帰ったという計算
+・Kvasnytsya et al.(2013) Planetary and Space Science、Nature News(2013)：沼の泥の粒と、年代への疑問
+・Zotkin and Tsikulin(1966)：棒と火薬のひもの実験(紹介文で確認)
+・Boslough and Crawford(2008)、Boslough(2014)、Brown et al.(2013) Nature：空の爆発の計算、チェリャビンスクの岩、千年に一度ほどという見積もり
+・NASA Ames の会議報告(Morrison 2018)：岩の大きさ 50〜80m
+・Svetsov(1996) Nature 383：かけらが空で燃えつきる計算
+・画面の出典の短い書き方：Longo ほか 2005、Whipple 1930、Vasilyev 1998、概念図（Zotkin・Tsikulin 1966 をもとに）、1930年の手紙
+・イギリスまでの約5,700km、東京駅から熊谷までの約61km は、地図の位置から求めた、この動画の計算です
+・森・断面・沼・湖・気圧計・明るい夜・実験の図は、説明のための概念図です。木の大きさや穴の深さは誇張していて、木1本は何百本ぶんの印です。倒れた範囲の形は、公表された地図を簡単にしたものです
+・本体が何だったのか、チェコ湖が穴なのかは、いまも議論が続いています
+
+■ 写真(切り抜き・拡大・色の調整・文字入れをしています)
+・倒れた森：クーリクの探検隊 1929年、パブリックドメイン
+https://commons.wikimedia.org/wiki/File:Tunguska_Ereignis-1.jpg
+・クーリクの切手：ソ連の切手 1958年、パブリックドメイン
+https://commons.wikimedia.org/wiki/File:1958_CPA_2196.jpg
+・チェリャビンスクの雲：Nikita Plekhanov、CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:Chelyabinsk_meteor_trace_15-02-2013.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+・衛星写真：NASA Earth Observatory / USGS(Landsat 8)
+https://earthobservatory.nasa.gov/images/154488/a-cosmic-explosion-over-siberia
+・地図：NASA Blue Marble、Terrain Tiles
+・サムネイルの絵は、AI(Gemini)による生成画像です。実際の写真ではありません
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
