@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import cv2
+import numba
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -75,17 +76,33 @@ def ease(u: float) -> float:
 _VIG = None
 
 
+@lru_cache(maxsize=4)
+def _grain(seed: int) -> np.ndarray:
+    return np.random.default_rng(seed).normal(0, 0.012, (H, W)).astype(np.float32)
+
+
+@numba.njit(cache=True)
+def _grade(a, v, n, vig):
+    out = np.empty((a.shape[0], a.shape[1], 3), np.uint8)
+    for i in range(a.shape[0]):
+        for j in range(a.shape[1]):
+            r = min(max((a[i, j, 0] / 255 - 0.5) * 1.12 + 0.5, 0.0), 1.0)
+            g = min(max((a[i, j, 1] / 255 - 0.5) * 1.12 + 0.5, 0.0), 1.0)
+            b = min(max((a[i, j, 2] / 255 - 0.5) * 1.12 + 0.5, 0.0), 1.0)
+            m = (r + g + b) / 3
+            k, q = 1 - vig * v[i, j], n[i, j]
+            out[i, j, 0] = int(min(max((r - 0.03 + 0.065 * m) * k + q, 0.0), 1.0) * 255)
+            out[i, j, 1] = int(min(max((g + 0.01) * k + q, 0.0), 1.0) * 255)
+            out[i, j, 2] = int(min(max((b + 0.035 - 0.065 * m) * k + q, 0.0), 1.0) * 255)
+    return out
+
+
 def grade(a: np.ndarray, vig: float = 0.32, seed: int = 0) -> np.ndarray:
     global _VIG
-    x = a[..., :3].astype(np.float32) / 255
-    x = np.clip((x - 0.5) * 1.12 + 0.5, 0, 1)
-    l = x.mean(2, keepdims=True)
-    x = x + (1 - l) * np.array([-0.03, 0.01, 0.035]) + l * np.array([0.035, 0.01, -0.03])
     if _VIG is None:
         yy, xx = np.mgrid[0:H, 0:W]
         _VIG = np.clip(np.hypot((xx - W / 2) / (W / 2), (yy - H / 2) / (H / 2)) - 0.45, 0, 1) ** 1.6
-    x = x * (1 - vig * _VIG)[..., None] + np.random.default_rng(seed).normal(0, 0.012, (H, W, 1))
-    return (np.clip(x, 0, 1) * 255).astype(np.uint8)
+    return _grade(a, _VIG, _grain(seed), vig)
 
 
 def cover(img: np.ndarray, w: int = W, h: int = H, cx: float = 0.5) -> np.ndarray:
