@@ -433,8 +433,8 @@
         const abRow = (n) => {
           const val = h('b', { style: 'width:20px;text-align:right;flex:none' }, String(st.ab[n]));
           return h('label', { class: 'orab', style: 'display:flex;align-items:center;gap:4px;min-width:0' },
-            h('span', { style: 'width:86px;flex:none;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, n),
-            h('input', { type: 'range', min: 1, max: 20, step: 1, value: st.ab[n], 'data-ab': n, style: 'flex:1;min-width:60px', oninput: (e) => { st.ab[n] = +e.target.value; val.textContent = e.target.value; sync(); } }),
+            h('span', { style: 'width:112px;flex:none;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, n),
+            h('input', { type: 'range', min: 1, max: 20, step: 1, value: st.ab[n], 'data-ab': n, style: 'flex:1;min-width:74px', oninput: (e) => { st.ab[n] = +e.target.value; val.textContent = e.target.value; sync(); } }),
             val);
         };
         // まとめて決めたときは、将来がいまより低くならないよう将来も上げる（「全部20」のあと将来150のままで迎えられなかった）
@@ -445,9 +445,9 @@
           h('div', { class: 'row' }, h('div', { class: 'h grow' }, 'オリジナル選手を作る'), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
           h('div', { class: 'note' }, '来年度の新入生として入ります。能力・将来の総合力・特性・覚醒の形を自分で決められます。高校の3年間で伸びる量には上限があるので、将来に届くのは卒業してからのこともあります。'),
           h('div', { class: 'row', style: 'gap:6px' }, h('span', {}, '名前'), h('input', { type: 'text', value: st.name, maxlength: 12, style: 'flex:1;padding:5px;border:1px solid var(--line);border-radius:6px', oninput: (e) => { st.name = e.target.value; } })),
-          h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, h('span', { class: 'sub', style: 'width:60px' }, 'ポジション'), ...YA.ORIG_POS.map((p) => h('button', { class: 'btn sm' + (st.pos === p ? ' on' : ''), onclick: () => { st.pos = p; draw(); } }, (YA.POS_LABEL && YA.POS_LABEL[p]) || p))),
-          h('div', { class: 'row', style: 'gap:4px' }, h('span', { class: 'sub', style: 'width:60px' }, '利き足'), ...[['R', '右'], ['L', '左']].map(([k, n]) => h('button', { class: 'btn sm' + (st.foot === k ? ' on' : ''), onclick: () => { st.foot = k; draw(); } }, n))),
-          FN ?h('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:60px' }, '顔'), h('button', { class: 'btn sm' + (st.face == null ? ' on' : ''), onclick: () => { st.face = null; draw(); } }, 'おまかせ'), ...Array.from({ length: Math.min(FN, 8) }, (_, i) => h('button', { class: 'btn sm' + (st.face === i ? ' on' : ''), onclick: () => { st.face = i; draw(); } }, YA.faceEl ? YA.faceEl(w, { id: 'x' + i, name: '', pos: YA.GROUP[st.pos], face: i }, 30) || String(i + 1) : String(i + 1)))) : null,
+          h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, h('span', { class: 'sub', style: 'width:74px' }, 'ポジション'), ...YA.ORIG_POS.map((p) => h('button', { class: 'btn sm' + (st.pos === p ? ' on' : ''), onclick: () => { st.pos = p; draw(); } }, (YA.POS_LABEL && YA.POS_LABEL[p]) || p))),
+          h('div', { class: 'row', style: 'gap:4px' }, h('span', { class: 'sub', style: 'width:74px' }, '利き足'), ...[['R', '右'], ['L', '左']].map(([k, n]) => h('button', { class: 'btn sm' + (st.foot === k ? ' on' : ''), onclick: () => { st.foot = k; draw(); } }, n))),
+          FN ?h('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:74px' }, '顔'), h('button', { class: 'btn sm' + (st.face == null ? ' on' : ''), onclick: () => { st.face = null; draw(); } }, 'おまかせ'), ...Array.from({ length: Math.min(FN, 8) }, (_, i) => h('button', { class: 'btn sm' + (st.face === i ? ' on' : ''), onclick: () => { st.face = i; draw(); } }, YA.faceEl ? YA.faceEl(w, { id: 'x' + i, name: '', pos: YA.GROUP[st.pos], face: i }, 30) || String(i + 1) : String(i + 1)))) : null,
           // 能力
           h('div', { class: 'row', style: 'margin-top:4px;gap:6px;flex-wrap:wrap' }, h('div', { class: 'h' }, `能力（1〜20・${abList.length}個）`), h('span', { class: 'sub' }, 'いまの総合力'), nowEl,
             h('button', { class: 'btn sm', onclick: () => setAll(() => 9) }, '高1並みにそろえる'),
@@ -462,10 +462,10 @@
           ...Object.keys(YA.TRAIT_GROUPS).map((g) => {
             const ts = YA.TRAIT_GROUPS[g].filter((t) => okTr.indexOf(t) >= 0);
             if (!ts.length) return null;
-            return h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:96px;font-size:11.5px' }, g), ...ts.map((t) => {
+            return h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:106px;font-size:13.5px' }, g), ...ts.map((t) => {
               const on = st.traits.indexOf(t) >= 0;
               const full = !on && st.traits.length >= YA.ORIG_TRAITS;
-              return h('button', { class: 'btn sm' + (on ? ' on' : ''), 'data-tr': t, disabled: full, why: `特性は${YA.ORIG_TRAITS}つまでです。ほかを外してから選んでください`, style: 'padding:2px 6px;min-height:26px;font-size:11px', onclick: () => { st.traits = on ? st.traits.filter((x) => x !== t) : st.traits.concat([t]); draw(); } }, t);
+              return h('button', { class: 'btn sm' + (on ? ' on' : ''), 'data-tr': t, disabled: full, why: `特性は${YA.ORIG_TRAITS}つまでです。ほかを外してから選んでください`, style: 'padding:2px 6px;min-height:26px;font-size:12.5px', onclick: () => { st.traits = on ? st.traits.filter((x) => x !== t) : st.traits.concat([t]); draw(); } }, t);
             }));
           }),
           // 覚醒の形
@@ -473,7 +473,7 @@
           h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('button', { class: 'btn sm' + (!st.form ? ' on' : ''), onclick: () => { st.form = null; draw(); } }, 'おまかせ'), ...forms.map((f) => h('button', { class: 'btn sm' + (st.form === f.k ? ' on' : ''), 'data-form': f.k, onclick: () => { st.form = f.k; draw(); } }, f.trait))),
           h('div', { class: 'note' }, fsel ? `${fsel.name}：特性「${fsel.trait}」（${fsel.as.join('・')}）。目覚めると${fsel.abs.join('・')}がまとめて上がります。` : 'おまかせなら、育ち方と接し方で形が決まります。'),
           h('div', { class: 'h', style: 'margin-top:4px' }, '性格（選ばなければ「ふつう」）'),
-          ...Object.keys(PERS).map((g) => h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:96px;font-size:11.5px' }, g), ...Object.keys(PERS[g]).map((t) => h('button', { class: 'btn sm' + ((st.pers[g] || 'ふつう') === t ? ' on' : ''), style: 'padding:2px 6px;min-height:26px;font-size:11px', onclick: () => { st.pers[g] = t; draw(); } }, t)))),
+          ...Object.keys(PERS).map((g) => h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, h('span', { class: 'sub', style: 'width:106px;font-size:13.5px' }, g), ...Object.keys(PERS[g]).map((t) => h('button', { class: 'btn sm' + ((st.pers[g] || 'ふつう') === t ? ' on' : ''), style: 'padding:2px 6px;min-height:26px;font-size:12.5px', onclick: () => { st.pers[g] = t; draw(); } }, t)))),
           h('div', { class: 'row', style: 'gap:6px;margin-top:6px' }, h('button', { class: 'btn pri', onclick: () => {
             // 上限・入力・チケットを、チケットを使う前に全部確かめる
             const r = YA.origValid(w, st) || (YA.ent.tickets < 1 ? 'チケットがありません' : null) || (YA.native.has() ? null : 'アプリ版でのみ作れます');

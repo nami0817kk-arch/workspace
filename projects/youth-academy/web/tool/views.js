@@ -222,7 +222,7 @@ async function clearEvents() {
   }
   // 週を進めるボタン：言葉は1つ、ホームと練習で同じ大きさ
   const goHome = btn('この週で行く');
-  ok(!!goHome && goHome.style.minHeight === '42px' && goHome.style.fontSize === '14px' && !btn('週を進める'), 'ホームの「この週で行く」（42px・14px、ほかの言い方が無い）');
+  ok(!!goHome && goHome.style.minHeight === '42px' && goHome.style.fontSize === '15.5px' && !btn('週を進める'), 'ホームの「この週で行く」（42px・15.5px、ほかの言い方が無い）');
   // 練習（2026-12-09 簡素化）：「練習」タブ・月〜金のマス・個人の欄をなくした。選ぶのはホームのチームの重点1つだけ（変えるまで続く）
   {
     const tabs = [...d.querySelectorAll('#rail button.tab')].map((b) => b.textContent.replace(/[^ぁ-んァ-ヶー一-龠]/g, ''));

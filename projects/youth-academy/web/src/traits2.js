@@ -289,7 +289,7 @@
         if (lines.length) {
           const d = doc.createElement('div');
           d.className = 'ovinfo trx';
-          d.style.cssText = 'display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.4;margin-top:3px';
+          d.style.cssText = 'display:flex;flex-direction:column;gap:1px;font-size:12.5px;line-height:1.4;margin-top:3px';
           for (const t of lines) { const x = doc.createElement('div'); x.textContent = t; if (/^癖/.test(t)) x.style.color = '#8a2a20'; d.append(x); }
           sec.append(d);
         }
