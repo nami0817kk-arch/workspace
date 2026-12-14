@@ -1,0 +1,23 @@
+{
+ "h1.jpg": {
+  "by": "理の書",
+  "site": "scene.py の図",
+  "url": ""
+ },
+ "h2.jpg": {
+  "by": "理の書",
+  "site": "scene.py の図",
+  "url": ""
+ },
+ "h3.jpg": {
+  "by": "理の書",
+  "site": "scene.py の図",
+  "url": ""
+ },
+ "thumb.jpg": {
+  "by": "Gemini",
+  "site": "Gemini",
+  "url": "",
+  "ai": true
+ }
+}

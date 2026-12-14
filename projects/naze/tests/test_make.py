@@ -43,6 +43,18 @@ def test_key_changes_only_for_the_edited_chapter(tmp_path):
     assert make.key(tmp_path, dict(lines=[1])) == a != make.key(tmp_path, dict(lines=[2]))
 
 
+def test_key_ignores_the_thumbnail_art(tmp_path):
+    (tmp_path / "assets").mkdir()
+    src = tmp_path / "assets" / "sources.json"
+    src.write_text("{}", encoding="utf-8")
+    k = make.key(tmp_path, dict(title="a"))
+    (tmp_path / "assets" / "thumb.jpg").write_bytes(b"1")
+    src.write_text('{"thumb.jpg": {"by": "Gemini"}}', encoding="utf-8")
+    assert make.key(tmp_path, dict(title="a")) == k
+    (tmp_path / "assets" / "a.jpg").write_bytes(b"1")
+    assert make.key(tmp_path, dict(title="a")) != k
+
+
 def test_lint_stops_a_script_that_will_not_pass_ten_minutes(tmp_path, capsys):
     f = tmp_path / "episodes" / "y"
     new.main(f, ["題", "なぜ？", "一", "二", "三"])

@@ -30,9 +30,10 @@ def key(folder: Path, ep: dict) -> str:
             h.update(p.read_bytes())
     src = folder / "assets" / "sources.json"
     if src.exists():
-        h.update(src.read_bytes())
+        h.update(repr({k: v for k, v in json.loads(src.read_text(encoding="utf-8")).items() if not k.startswith("thumb")}).encode())
     for f in sorted((folder / "assets").glob("*.jpg")):
-        h.update(f"{f.name}{f.stat().st_size}".encode())
+        if not f.name.startswith("thumb"):                       # サムネの下地は動画に出ない(足すと点検のやり直しになっていた、2026-12-14)
+            h.update(f"{f.name}{f.stat().st_size}".encode())
     return h.hexdigest()[:16]
 
 
