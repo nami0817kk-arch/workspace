@@ -18,7 +18,7 @@
   function goodPosRow(p) {
     const list = YA.goodPositions(p).filter((q) => q === p.main || (p.subs && p.subs.indexOf(q) >= 0) || (p.bestKnown && q === p.best));
     if (list.indexOf(p.main) < 0) list.unshift(p.main);
-    return h('span', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, list.map((q) => h('span', { class: 'aptchip' + (q === p.main ? ' cur' : ''), style: 'padding:1px 6px;font-size:11.5px' }, YA.POS_LABEL[q], h('b', {}, YA.aptLabel(p.apt[q])))));
+    return h('span', { class: 'row', style: 'gap:3px;flex-wrap:wrap' }, list.map((q) => h('span', { class: 'aptchip' + (q === p.main ? ' cur' : ''), style: 'padding:1px 6px;font-size:13.5px' }, YA.POS_LABEL[q], h('b', {}, YA.aptLabel(p.apt[q])))));
   }
   function aptBlock(p) {
     if (p.pos === 'GK') return h('div', { class: 'note' }, 'GK（ほかのポジションの適性は、この版では見ません）');
@@ -70,7 +70,7 @@
   YA.toast = function (msg) {
     try {
       let t = document.getElementById('ya-toast');
-      if (!t) { t = document.createElement('div'); t.id = 'ya-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:86%;background:rgba(20,32,58,.94);color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:700;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .25s;pointer-events:none;text-align:center;line-height:1.45'; document.body.append(t); }
+      if (!t) { t = document.createElement('div'); t.id = 'ya-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:86%;background:rgba(20,32,58,.94);color:#fff;padding:9px 14px;border-radius:10px;font-size:14.5px;font-weight:700;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .25s;pointer-events:none;text-align:center;line-height:1.45'; document.body.append(t); }
       t.textContent = YA.shown(msg);
       t.style.opacity = '1';
       clearTimeout(YA._toastT);
@@ -253,8 +253,8 @@
     const bar = h('div', { class: 'bar', style: 'position:relative' }, h('i', { style: `width:${(v / 20) * 100}%;background:${c}` }));
     if (pg > 0.05) bar.append(h('i', { style: `position:absolute;left:${(v / 20) * 100}%;top:0;height:100%;width:${(pg / 20) * 100}%;background:#9bdcb4;border-radius:0 3px 3px 0` }));
     return h('div', { class: 'ab' }, h('b', {}, name), bar, h('em', { style: `color:${v >= 15 ? '#1a9d57' : 'inherit'}` }, v),
-      gain ? h('span', { style: 'color:#1a9d57;font-weight:900;font-size:11px;width:20px' }, '+' + gain) : h('span', { style: 'width:20px' }),
-      yr ? h('span', { style: 'color:#7b879b;font-weight:700;font-size:11px;width:22px' }, (yr > 0 ? '+' : '') + yr) : h('span', { style: 'width:22px' }));
+      gain ? h('span', { style: 'color:#1a9d57;font-weight:900;font-size:12.5px;width:20px' }, '+' + gain) : h('span', { style: 'width:20px' }),
+      yr ? h('span', { style: 'color:#7b879b;font-weight:700;font-size:12.5px;width:22px' }, (yr > 0 ? '+' : '') + yr) : h('span', { style: 'width:22px' }));
   }
   // 金の特性に近いもの（効いた試合の数と能力）。世界の選手だけ（trUse を持つ。p.tu は戦術理解なので別名）
   function goldHint(p) {
@@ -608,7 +608,7 @@
     // 布陣を変える前の並びを1回分だけ覚えて「元に戻す」で戻す（選手ごとに位置を戻すので、交代のあとでも崩れない）
     const snap = () => ({ formation: t.formation, by: Object.fromEntries(t.lineup.map((x) => [x.pid, { x: x.x, y: x.y }])) });
     const short11 = () => t.lineup.length < 11;
-    const BTN = 'min-height:34px;font-size:11px;padding:2px 6px';
+    const BTN = 'min-height:34px;font-size:12.5px;padding:2px 6px';
     function renderFm() {
       fmRow.replaceChildren(
         h('button', { class: 'btn sm pri', style: BTN, disabled: short11(), why: '退場者がいるので、おまかせ編成は使えません', onclick: () => { st.undo = snap(); autoSquad(t); st.pick = null; st.msgs = ['おまかせで11人を決めました（力とポジションの適性から）']; if (app.w) { render(); return; } onChange(); board.redraw(); } }, 'おまかせ編成'),
@@ -647,7 +647,7 @@
           return;
         }
         body.append(h('div', { class: 'h' }, '戦い方の型'), h('div', { class: 'fm-row tacrow', style: 'margin:3px 0 4px;flex-wrap:wrap' }, Object.keys(YA.TACTICS).map((n) => h('button', { class: 'btn sm' + (cur0 === n ? ' on' : ''), onclick: () => setType(n) }, n + ' ' + YA.tacticFitOf(t, n).mark))));
-        if (pf) body.append(h('div', { class: 'insight', style: 'margin-bottom:4px;padding:4px 8px;font-size:11px;line-height:1.4' }, h('b', {}, `先発との相性 ${cur.mark}`), '　' + why));
+        if (pf) body.append(h('div', { class: 'insight', style: 'margin-bottom:4px;padding:4px 8px;font-size:12.5px;line-height:1.4' }, h('b', {}, `先発との相性 ${cur.mark}`), '　' + why));
         body.append(h('div', { class: 'note', style: 'margin-top:4px' }, `戦い方の浸透 ${Math.round(rep * 100)}%（同じ戦い方を続けるほど型どおりに動く。変えると下がる）`));
       }
       if (st.tab === 'tactic') {
@@ -680,8 +680,8 @@
           const ok = !outP15 || (q.pos === 'GK') === outGK;
           const aptv = outP15 && q.apt ? q.apt[outP15] : null;
           // 一度下げた子は灰色で押せない（2026-11-17：前はもう一度出られた）
-          li.append(h('button', { class: 'pitem' + (st.subIn === q.id ? ' on' : ''), style: q.off ? 'opacity:.35;background:#e3e7ee' : ok ? '' : 'opacity:.35', disabled: !!q.off, why: q.sentOff ? '退場した選手は出られません' : '一度下げた選手は、もう出られません', onclick: () => { st.subIn = q.id; renderBody(); } }, posChip(q), h('span', { class: 'num' }, q.num), h('span', { class: 'nm grow' }, surname(q)), gtag(q), q.off ? h('span', { class: 'chip gray', style: 'font-size:10.5px' }, '交代済み') : null,
-            aptv != null ? h('span', { class: 'chip ' + (aptv >= 14 ? 'trait' : 'gray'), style: 'font-size:10.5px' }, '適' + aptv) : h('span', { class: 'sub', style: 'font-size:10.5px' }, q.traits.slice(0, 1).join('')),
+          li.append(h('button', { class: 'pitem' + (st.subIn === q.id ? ' on' : ''), style: q.off ? 'opacity:.35;background:#e3e7ee' : ok ? '' : 'opacity:.35', disabled: !!q.off, why: q.sentOff ? '退場した選手は出られません' : '一度下げた選手は、もう出られません', onclick: () => { st.subIn = q.id; renderBody(); } }, posChip(q), h('span', { class: 'num' }, q.num), h('span', { class: 'nm grow' }, surname(q)), gtag(q), q.off ? h('span', { class: 'chip gray', style: 'font-size:12.5px' }, '交代済み') : null,
+            aptv != null ? h('span', { class: 'chip ' + (aptv >= 14 ? 'trait' : 'gray'), style: 'font-size:12.5px' }, '適' + aptv) : h('span', { class: 'sub', style: 'font-size:12.5px' }, q.traits.slice(0, 1).join('')),
             q.inj > 0 ? h('span', { class: 'fit bad' }, '怪') : null));
         });
         cols.append(lo, li);
@@ -717,11 +717,11 @@
         const a = p.apt ? p.apt[p15] : null;
         const f = p.form || 0;
         const tired = Math.round(p.fat || 0);
-        return h('button', { class: 'pitem swaprow', style: 'min-height:38px;padding:3px 6px;gap:4px;font-size:11.5px', onclick: () => handlePick(x) },
+        return h('button', { class: 'pitem swaprow', style: 'min-height:38px;padding:3px 6px;gap:4px;font-size:13.5px', onclick: () => handlePick(x) },
           h('b', { class: 'swapup', style: 'width:13px;flex:none;color:#7fd99b' }, !(p.inj > 0) && YA.slotValue(p, p15) > base + 0.01 ? '▲' : ''),
           posChip(p), h('span', { class: 'num' }, p.num), h('span', { class: 'nm grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:2.6em;text-align:left' }, surname(p)), gtag(p),
-          h('span', { class: 'sub', style: 'font-size:10.5px;flex:none' }, tag),
-          a != null ? h('span', { class: 'chip ' + (a >= 14 ? 'trait' : 'gray'), style: 'font-size:10.5px' }, YA.aptLabel(a)) : null,
+          h('span', { class: 'sub', style: 'font-size:12.5px;flex:none' }, tag),
+          a != null ? h('span', { class: 'chip ' + (a >= 14 ? 'trait' : 'gray'), style: 'font-size:12.5px' }, YA.aptLabel(a)) : null,
           h('b', { style: 'width:26px;text-align:right' }, YA.rating(p)),
           h('b', { style: `width:13px;text-align:center;color:${f >= 1 ? '#7fd99b' : f <= -1 ? '#ff8a7a' : 'var(--sub)'}` }, f >= 1 ? '↑' : f <= -1 ? '↓' : '→'),
           p.inj > 0 ? h('span', { class: 'fit bad' }, '怪') : h('div', { class: 'bar stam', style: 'width:22px' }, h('i', { style: `width:${100 - tired}%;background:${tired > 60 ? '#d63a3a' : tired > 40 ? '#f0a020' : '#1a9d57'}` })));
@@ -836,9 +836,10 @@
       const compat = !st.pick || st.pick.k !== 'L' || slotIsGK(st.pick.i) === (p.pos === 'GK');
       const aptv = p15 && p.apt ? p.apt[p15] : null;
       const tired = Math.round(p.fat || 0);
+      // 適性を出すあいだは横に入らないので、学年の札を外す
       return h('button', { class: 'pitem sq' + (on ? ' on' : ''), style: compat ? '' : 'opacity:.3', onclick: () => handlePick(x) },
-        posChip(p), h('span', { class: 'num' }, p.num), h('span', { class: 'nm grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:2.6em' }, surname(p)), gtag(p),
-        aptv != null ? h('span', { class: 'chip ' + (aptv >= 14 ? 'trait' : 'gray'), style: 'font-size:10.5px' }, YA.aptLabel(aptv)) : null,
+        posChip(p), h('span', { class: 'num' }, p.num), h('span', { class: 'nm grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:2.6em' }, surname(p)), aptv != null ? null : gtag(p),
+        aptv != null ? h('span', { class: 'chip ' + (aptv >= 14 ? 'trait' : 'gray'), style: 'font-size:12.5px;padding:1px 4px' }, YA.aptLabel(aptv)) : null,
         h('b', { style: 'width:26px;text-align:right' }, YA.rating(p)),
         p.inj > 0 ? h('span', { class: 'fit bad' }, '怪') : h('div', { class: 'bar stam', style: 'width:22px' }, h('i', { style: `width:${100 - tired}%;background:${tired > 60 ? '#d63a3a' : tired > 40 ? '#f0a020' : '#1a9d57'}` })));
     }
@@ -849,8 +850,8 @@
       const top = h('div', { class: 'card', style: 'padding:5px 8px;margin-bottom:5px;background:#f5f8fd' });
       if (pp) {
         const sl2 = pk.k === 'L' ? t.lineup[pk.i] : null;
-        top.append(h('div', { class: 'row', style: 'gap:6px' }, posChip(pp), h('b', {}, `${pp.num} ${pp.name}`), gtag(pp), h('span', { class: 'sub' }, `能力${YA.rating(pp)}／疲れ${Math.round(pp.fat || 0)}`), sl2 ? h('span', { class: 'sub' }, '位置 ' + YA.POS_LABEL[YA.pos15OfSlot(sl2, pk.i)] + ' ' + YA.aptLabel(pp.apt ? pp.apt[YA.pos15OfSlot(sl2, pk.i)] : 17)) : null, h('span', { class: 'grow' }),
-          h('button',{ class: 'btn sm', onclick: () => { st.pick = null; renderBody(); board.redraw(); } }, '解除')));
+        top.append(h('div', { class: 'row', style: 'gap:2px 6px;flex-wrap:wrap' }, posChip(pp), h('b', {}, `${pp.num} ${pp.name}`), gtag(pp), h('span', { class: 'sub' }, `能力${YA.rating(pp)}／疲れ${Math.round(pp.fat || 0)}`), sl2 ? h('span', { class: 'sub' }, '位置 ' + YA.POS_LABEL[YA.pos15OfSlot(sl2, pk.i)] + ' ' + YA.aptLabel(pp.apt ? pp.apt[YA.pos15OfSlot(sl2, pk.i)] : 17)) : null, h('span', { class: 'grow' }),
+          h('button',{ class: 'btn sm', style: 'flex:none;white-space:nowrap', onclick: () => { st.pick = null; renderBody(); board.redraw(); } }, '解除')));
         top.append(h('div', { class: 'note', style: 'margin-top:2px' }, '入れ替える相手（ピッチの選手・ベンチ・控え外）をタップ'));
       } else top.append(h('div', { class: 'note' }, '1人タップ → 入れ替える相手をタップ（ピッチ・ベンチ・控え外）。迷ったら「おまかせ編成」。'));
       const off = offPos(t);
@@ -916,13 +917,14 @@
     const main = document.getElementById('main');
     // 同じ画面のまま作り直すとき（ボタンを押した直後など）は、スクロール位置を覚えておいて戻す
     const sameView = renderKey === app.tab + '|' + app.view + '|' + (app.ct || '');
-    const scrollers = () => [...main.querySelectorAll('.pbody, .scroll, .plist, .sheet-in')].filter((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+    // スクロールした欄は class を並べて決め打ちにせず、動いている欄を全部ひろう（2026-12-14「スクロールが戻る」：縦画面で足した .home・.pre・.ngview が抜けていた）。窓の中は別の窓に替わることがあるので除く
+    const same = (c) => [...main.querySelectorAll('*')].filter((e) => e.className === c && !e.closest('.sheet'));
     // 小タブ・一覧と詳しい画面が替わったら戻さない（前は別の画面に前の位置を当てて、開いたときにスクロール済みになっていた）
-    const sig = () => [...main.querySelectorAll('.tabs .btn.on')].map((b) => b.textContent).join(',') + '|' + scrollers().map((e) => e.className).join(',');
+    const sig = () => [...main.querySelectorAll('.tabs .btn.on')].map((b) => b.textContent).join(',');
     const sig0 = sameView ? sig() : null;
-    const keep = sameView ? scrollers().map((e) => e.scrollTop) : [];
+    const keep = sameView ? [...main.querySelectorAll('*')].filter((e) => e.scrollTop > 0 && !e.closest('.sheet')).map((e) => ({ c: e.className, i: same(e.className).indexOf(e), top: e.scrollTop })) : [];
     renderKey = app.tab + '|' + app.view + '|' + (app.ct || '');
-    const restore = () => { if (keep.length && sig() === sig0) scrollers().forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); };
+    const restore = () => { if (keep.length && sig() === sig0) for (const k of keep) { const e = same(k.c)[k.i]; if (e) e.scrollTop = k.top; } };
     main.replaceChildren();
     cleanupPlay();
     // 新しく始めた・復元した世界にも、役割の自動と戦い方の既定値を当てる（読み込み時の loadCfg を通らないので）
@@ -971,7 +973,7 @@
       club: ['クラブ', '予算・スタッフ・施設・信頼度・契約・トップ・スカウトとセレクション・U-15。'],
       more: ['ほか', 'ショップ・設定・遊び方。'],
     }[app.tab];
-    main.append(h('div', { class: 'card big-note grow' }, h('div', { class: 'h', style: 'font-size:16px' }, info[0]), h('p', {}, info[1]), h('p', { class: 'sub' }, 'この試作は「試合」だけを遊べます。ほかの画面は、試合が面白いと分かってから作ります。'), h('button', { class: 'btn pri', onclick: () => { app.tab = 'match'; render(); } }, '試合へ')));
+    main.append(h('div', { class: 'card big-note grow' }, h('div', { class: 'h', style: 'font-size:17px' }, info[0]), h('p', {}, info[1]), h('p', { class: 'sub' }, 'この試作は「試合」だけを遊べます。ほかの画面は、試合が面白いと分かってから作ります。'), h('button', { class: 'btn pri', onclick: () => { app.tab = 'match'; render(); } }, '試合へ')));
   }
 
   // ---------- 選手一覧 ----------
@@ -1000,7 +1002,7 @@
       top.append(h('div', { class: 'opp on', style: 'cursor:default;min-width:0' }, h('b', { style: 'display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis' }, YA.emblemEl(app.w, opp.name, 20) || h('span', { class: 'sw', style: 'background:' + opp.color }), `${opp.kindLabel || ''}  ${opp.home ? 'ホーム' : 'アウェイ'}  vs ${opp.name}`), h('span', {}, opp.desc)));
     } else top.append(h('div', { class: 'opp on', style: 'cursor:default;min-width:0' }, h('b', {}, '今週の試合はありません'), h('span', {}, noWhy + '。布陣と戦い方はここで整えておけます。')));
     const kick = h('div', { class: 'kick' },
-      h('button', { class: 'btn pri', style: 'flex:1;font-size:14px', disabled: !sched, why: noWhy, onclick: () => { persistTeam(t); startMatch(t, oppTeam, opp, sched); } }, 'キックオフ'),
+      h('button', { class: 'btn pri', style: 'flex:1;font-size:15.5px', disabled: !sched, why: noWhy, onclick: () => { persistTeam(t); startMatch(t, oppTeam, opp, sched); } }, 'キックオフ'),
       // 見ずに結果まで進める。試合中の「結果まで」と名前をそろえ、確かめてから進める（2026-11-17）
       h('button', { class: 'btn sm', style: 'margin-left:10px', disabled: !sched, why: noWhy, onclick: () => { persistTeam(t); YA.confirmBox('試合を見ずに、結果まで進めますか？（交代はできません）', () => simulateAll(t, oppTeam, opp, sched), { yes: '結果まで進める', skip: 'skipmatch' }); } }, '結果まで'));
     top.append(kick);
@@ -1104,7 +1106,7 @@
     const commTx = h('span', { class: 'tx' }, koText);
     // 1つ前の実況も小さく残す（2026-11-21「今の形を向上」：最新の1行だけで、少し前が見返せなかった）
     const commPrev = h('span', { class: 'prev' }, '');
-    const comm = h('div', { class: 'comm' }, commMin, h('div', { class: 'cl' }, commTx, commPrev), h('span', { class: 'sub', style: 'font-size:11px;flex:none' }, 'タップで経過'));
+    const comm = h('div', { class: 'comm' }, commMin, h('div', { class: 'cl' }, commTx, commPrev), h('span', { class: 'sub', style: 'font-size:12.5px;flex:none' }, 'タップで経過'));
     if (textMode) wrap.append(top, stage);
     else wrap.append(top, stage, comm);
     main.append(wrap);
@@ -1137,7 +1139,9 @@
     // 実況の流れ：新しいものを上に足す。見どころは札（playScene が作る）で出すので、ここでは飛ばす
     let logShown = 0;
     const scorers = [];
-    const feedAdd = (el) => { feed.prepend(el); while (feed.children.length > 60) feed.lastChild.remove(); };
+    // 読み返しているあいだ（先頭から離れている）は、上に行が増えたぶんだけ送って、見ている行を動かさない
+    const keepRead = (fn) => { const top = feed.scrollTop; const h0 = feed.scrollHeight; fn(); if (top > 8) feed.scrollTop = top + feed.scrollHeight - h0; };
+    const feedAdd = (el) => { keepRead(() => feed.prepend(el)); while (feed.children.length > 60) feed.lastChild.remove(); };
     const statRow = (name, a, b) => h('div', { class: 'srow' }, h('b', {}, String(a)), h('span', {}, name), h('b', {}, String(b)));
     const updText = () => {
       for (; logShown < m.log.length; logShown++) {
@@ -1235,7 +1239,6 @@
         // 見どころの札：実況が1行ずつ足されていく。終わっても流れの中に残る
         S.card = h('div', { class: 'fcard' + (sc.side === 'away' ? ' ag' : '') }, h('div', { class: 'fhead' }, h('b', {}, (sc.ml || sc.minute) + "'"), (sc.side === 'home' ? m.home.short : m.away.short) + 'の' + sc.typeName), h('div', { class: 'fbeats' }), h('div', { class: 'tagrow' }));
         feedAdd(S.card);
-        feed.scrollTop = 0;
         S.tags = fxToShow(sc);
         return;
       }
@@ -1259,7 +1262,7 @@
         const asp = sc.assist ? (sc.side === 'home' ? m.home : m.away).players[sc.assist] : null;
         if (textMode) {
           scorers.push({ side: sc.side, text: (sc.ml || sc.minute) + "' " + surname(sp) + (asp ? '（' + surname(asp) + '）' : '') });
-          S.card.append(h('div', { class: 'fgoal' }, h('b', {}, sc.side === 'home' ? 'GOAL!' : '失点'), `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : '')));
+          keepRead(() => S.card.append(h('div', { class: 'fgoal' }, h('b', {}, sc.side === 'home' ? 'GOAL!' : '失点'), `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : ''))));
         } else bannerBox.replaceChildren(h('div', { class: 'banner' + (sc.side === 'away' ? ' opp' : '') }, h('div', { class: 'big' }, sc.side === 'home' ? 'GOAL!' : '失点'), h('div', { class: 'small' }, `${sp.num}番 ${sp.name}` + (asp ? `（アシスト ${surname(asp)}）` : ''))));
         S.hold = (YA.MOVE.celeb || 2.6) - 0.4; // 得点の喜び（render の celeb）が終わるまで次へ進まない
         YA.sfx.play(sc.side === 'home' ? 'goal' : 'concede');
@@ -1331,12 +1334,13 @@
           runR(dt * speedK());
           const sc = S.sc;
           // 実況の進み
-          for (let i = S.beatShown + 1; i < sc.beats.length; i++) if (R.t >= sc.beats[i].at) { setComm(sc.ml || sc.minute, sc.beats[i].text); S.beatShown = i; if (textMode) S.card.querySelector('.fbeats').append(h('div', { class: i === sc.beats.length - 1 ? 'last' : '' }, sc.beats[i].text)); }
+          for (let i = S.beatShown + 1; i < sc.beats.length; i++) if (R.t >= sc.beats[i].at) { setComm(sc.ml || sc.minute, sc.beats[i].text); S.beatShown = i; if (textMode) keepRead(() => S.card.querySelector('.fbeats').append(h('div', { class: i === sc.beats.length - 1 ? 'last' : '' }, sc.beats[i].text))); }
           // 効いた特性・性格の札（少し遅れて出す）
           const row = (textMode ? S.card : sceneHead).querySelector('.tagrow');
           while (S.tagShown < S.tags.length && R.t >= 1.3 + S.tagShown * 0.55) {
             const f = S.tags[S.tagShown++];
-            row.append(h('div', { class: 'tag' }, h('span', { class: 'chip ' + f.kind }, f.kind === 'trait' ? '特性' : f.kind === 'gold' ? '金特性' : f.kind === 'awake' ? '覚醒' : f.kind === 'pers' ? '性格' : f.kind === 'habit' ? '癖' : f.kind === 'combo' ? '組み合わせ' : '指示'), h('span', {}, f.tag), h('small', {}, `${f.num}番 ${surname({ name: f.name })}` + (f.text ? `：${f.text}` : ''))));
+            const tag = h('div', { class: 'tag' }, h('span', { class: 'chip ' + f.kind }, f.kind === 'trait' ? '特性' : f.kind === 'gold' ? '金特性' : f.kind === 'awake' ? '覚醒' : f.kind === 'pers' ? '性格' : f.kind === 'habit' ? '癖' : f.kind === 'combo' ? '組み合わせ' : '指示'), h('span', {}, f.tag), h('small', {}, `${f.num}番 ${surname({ name: f.name })}` + (f.text ? `：${f.text}` : '')));
+            if (textMode) keepRead(() => row.append(tag)); else row.append(tag);
           }
           if (R.t >= sc.dur) endScene();
         } else {
@@ -1383,7 +1387,7 @@
     const win = summary.score.home > summary.score.away;
     const draw = summary.score.home === summary.score.away;
     wrap.append(
-      h('div', { class: 'res-top' }, h('div', { class: 'res-score' }, YA.emblemEl(app.w, m.home.name, 24), h('span', {}, m.home.short), h('b', {}, `${summary.score.home} - ${summary.score.away}`), h('span', {}, m.away.short), YA.emblemEl(app.w, m.away.name, 24)), h('div', { class: 'h grow', style: 'font-size:15px' }, win ? '勝利' : draw ? '引き分け' : '敗戦'), m.scheduled ? h('button', { class: 'btn pri', style: 'min-width:110px', onclick: () => { app.view = 'pre'; preState = null; app.tab = 'home'; render(); } }, 'ホームへ（次の週へ）') : h('button', { class: 'btn', onclick: () => { app.view = 'pre'; preState = null; render(); } }, '試合前の画面へ')),
+      h('div', { class: 'res-top' }, h('div', { class: 'res-score' }, YA.emblemEl(app.w, m.home.name, 24), h('span', {}, m.home.short), h('b', {}, `${summary.score.home} - ${summary.score.away}`), h('span', {}, m.away.short), YA.emblemEl(app.w, m.away.name, 24)), h('div', { class: 'h grow', style: 'font-size:16.5px' }, win ? '勝利' : draw ? '引き分け' : '敗戦'), m.scheduled ? h('button', { class: 'btn pri', style: 'min-width:110px', onclick: () => { app.view = 'pre'; preState = null; app.tab = 'home'; render(); } }, 'ホームへ（次の週へ）') : h('button', { class: 'btn', onclick: () => { app.view = 'pre'; preState = null; render(); } }, '試合前の画面へ')),
     );
     const NB = YA.matchNumbers ? YA.matchNumbers(m) : null;
     const hasExp = !!(m.scheduled && app.w);
@@ -1407,10 +1411,10 @@
       const box = h('div', { style: 'display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap' });
       const left = h('div', { style: 'flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px' });
       const goals = m.scenes.filter((sc) => sc.goal).map((sc) => { const t = sc.side === 'home' ? m.home : m.away; const sp = t.players[sc.scorer]; const ap = sc.assist ? t.players[sc.assist] : null; return { side: sc.side, k: sc.ml || sc.minute, t: sp ? `${surname(sp)}${ap ? `（${surname(ap)}）` : ''}` : 'オウンゴール' }; });
-      left.append(h('div', { class: 'h' }, '得点'), goals.length ? h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:2px 12px' }, h('div', {}, goals.filter((g) => g.side === 'home').map((g) => h('div', { style: 'font-size:12.5px' }, h('b', {}, g.k + "' "), g.t))), h('div', { style: 'text-align:right' }, goals.filter((g) => g.side === 'away').map((g) => h('div', { style: 'font-size:12.5px;color:#a83224' }, g.t, h('b', {}, ' ' + g.k + "'"))))) : h('div', { class: 'note' }, '得点はありませんでした'));
+      left.append(h('div', { class: 'h' }, '得点'), goals.length ? h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:2px 12px' }, h('div', {}, goals.filter((g) => g.side === 'home').map((g) => h('div', { style: 'font-size:14px' }, h('b', {}, g.k + "' "), g.t))), h('div', { style: 'text-align:right' }, goals.filter((g) => g.side === 'away').map((g) => h('div', { style: 'font-size:14px;color:#a83224' }, g.t, h('b', {}, ' ' + g.k + "'"))))) : h('div', { class: 'note' }, '得点はありませんでした'));
       const all = Object.values(m.home.players).concat(Object.values(m.away.players)).filter((p) => p.st && p.st.minutes > 0).sort((a, b) => b.st.rating - a.st.rating);
       const mom = all[0];
-      if (mom) { const mine = !!m.home.players[mom.id]; left.append(h('div', { class: 'h', style: 'margin-top:4px' }, 'この試合の最優秀'), h('div', { class: 'row', style: 'gap:6px' }, posChip(mom), h('b', {}, `${mom.num} ${mom.name}`), h('span', { class: 'sub' }, mine ? m.home.short : m.away.short), h('b', { style: 'margin-left:auto;font-size:15px' }, mom.st.rating.toFixed(1)))); }
+      if (mom) { const mine = !!m.home.players[mom.id]; left.append(h('div', { class: 'h', style: 'margin-top:4px' }, 'この試合の最優秀'), h('div', { class: 'row', style: 'gap:6px' }, posChip(mom), h('b', {}, `${mom.num} ${mom.name}`), h('span', { class: 'sub' }, mine ? m.home.short : m.away.short), h('b', { style: 'margin-left:auto;font-size:16.5px' }, mom.st.rating.toFixed(1)))); }
       const right = h('div', { style: 'width:300px;max-width:100%;display:flex;flex-direction:column;gap:4px' });
       right.append(h('div', { class: 'h' }, '気づき（コーチの一言）'));
       for (const n of summary.notes) right.append(h('div', { class: 'insight bad' }, n.text));
@@ -1442,12 +1446,12 @@
       app.rside = app.rside === 'away' ? 'away' : 'home';
       const t = app.rside === 'away' ? m.away : m.home;
       box.append(h('div', { class: 'row', style: 'gap:4px;margin-bottom:4px' }, ...[['home', m.home.short], ['away', m.away.short]].map(([k, n]) => h('button', { class: 'btn sm' + (app.rside === k ? ' on' : ''), onclick: () => { app.rside = k; show(); } }, n))));
-      const th = (tx, wd) => h('b', { style: `width:${wd}px;flex:none;text-align:right;font-size:11px` }, tx);
-      box.append(h('div', { class: 'pitem plhd', style: 'cursor:default;gap:5px;background:#f5f8fd' }, h('span', { class: 'grow', style: 'font-size:11px;font-weight:800' }, '選手'), th('分', 26), th('採点', 30), th('パス', 58), th('シュート', 48), th('タックル', 52), th('カット', 34), th('セーブ', 34), th('札', 20)));
+      const th = (tx, wd) => h('b', { style: `width:${wd}px;flex:none;text-align:right;font-size:12.5px` }, tx);
+      box.append(h('div', { class: 'pitem plhd', style: 'cursor:default;gap:5px;background:#f5f8fd' }, h('span', { class: 'grow', style: 'font-size:12.5px;font-weight:800' }, '選手'), th('分', 26), th('採点', 30), th('パス', 58), th('シュート', 48), th('タックル', 52), th('カット', 34), th('セーブ', 34), th('札', 20)));
       const ps = Object.values(t.players).filter((p) => p.st && p.st.minutes > 0).sort((a, b) => b.st.rating - a.st.rating);
-      const td = (tx, wd) => h('span', { style: `width:${wd}px;flex:none;text-align:right;font-size:11px` }, tx);
+      const td = (tx, wd) => h('span', { style: `width:${wd}px;flex:none;text-align:right;font-size:12.5px` }, tx);
       const cardOf = (p) => { const cs = (m.cards || []).filter((c) => c.pid === p.id); return cs.some((c) => c.kind !== 'Y') ? '退' : cs.length ? '黄' : ''; };
-      box.append(h('div', { class: 'plist plrows' }, ps.map((p) => { const x = p.st; const pct = x.pa ? Math.round(((x.pc || 0) / x.pa) * 100) + '%' : '-'; const c = cardOf(p); return h('div', { class: 'pitem', style: 'cursor:default;gap:5px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px' }, `${p.num} ${surname(p)}`), td(Math.round(x.minutes), 26), h('b', { style: 'width:30px;flex:none;text-align:right;font-size:11px' }, x.rating.toFixed(1)), td(x.pa ? `${x.pc || 0}/${x.pa} ${pct}` : '-', 58), td((x.shots || 0) + (x.goals ? `（${x.goals}点）` : ''), 48), td(x.ta ? `${x.tk || 0}/${x.ta}` : x.tk || 0, 52), td(x.ic || 0, 34), td(x.saves || 0, 34), h('span', { style: 'width:20px;flex:none;text-align:right;font-size:11px;font-weight:900;color:' + (c === '退' ? '#d62828' : '#b08a00') }, c)); })));
+      box.append(h('div', { class: 'plist plrows' }, ps.map((p) => { const x = p.st; const pct = x.pa ? Math.round(((x.pc || 0) / x.pa) * 100) + '%' : '-'; const c = cardOf(p); return h('div', { class: 'pitem', style: 'cursor:default;gap:5px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px' }, `${p.num} ${surname(p)}`), td(Math.round(x.minutes), 26), h('b', { style: 'width:30px;flex:none;text-align:right;font-size:12.5px' }, x.rating.toFixed(1)), td(x.pa ? `${x.pc || 0}/${x.pa} ${pct}` : '-', 58), td((x.shots || 0) + (x.goals ? `（${x.goals}点）` : ''), 48), td(x.ta ? `${x.tk || 0}/${x.ta}` : x.tk || 0, 52), td(x.ic || 0, 34), td(x.saves || 0, 34), h('span', { style: 'width:20px;flex:none;text-align:right;font-size:12.5px;font-weight:900;color:' + (c === '退' ? '#d62828' : '#b08a00') }, c)); })));
       if (hasExp && t === m.home) box.append(expPane());
       return box;
     }
@@ -1458,7 +1462,7 @@
       const rows = Object.keys(m.home.players).map((id) => app.w.players[id]).filter((p) => p && p.lm && p.lm.y === app.w.year && p.lm.w === app.w.week).sort((a, b) => b.lm.mins - a.lm.mins || b.lm.rating - a.lm.rating);
       if (!rows.length) box.append(h('div', { class: 'note' }, '経験の記録がありません'));
       const sg = (v, u) => (v > 0 ? '+' : '') + v + (u || '');
-      box.append(h('div', { class: 'plist' }, rows.map((p) => h('div', { class: 'pitem', style: 'cursor:default;gap:5px;font-size:11px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${p.num} ${surname(p)}`), h('span', { class: 'sub', style: 'width:34px' }, p.lm.mins + '分'), h('b', { style: 'width:26px' }, p.lm.rating.toFixed(1)), h('span', { class: 'chip trait', style: 'font-size:11px' }, '頭 +' + p.lm.xp), h('span', { class: 'sub', style: 'width:50px' }, '自信' + sg(p.lm.conf)), h('span', { class: 'sub', style: 'width:54px' }, '戦術' + sg(p.lm.tu)), p.lm.state ? h('span', { class: 'fit ' + (p.lm.state === 'peak' ? 'good' : 'bad') }, p.lm.state === 'peak' ? '伸び盛り' : '壁') : null))));
+      box.append(h('div', { class: 'plist' }, rows.map((p) => h('div', { class: 'pitem', style: 'cursor:default;gap:5px;font-size:12.5px' }, posChip(p), h('span', { class: 'nm grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${p.num} ${surname(p)}`), h('span', { class: 'sub', style: 'width:34px' }, p.lm.mins + '分'), h('b', { style: 'width:26px' }, p.lm.rating.toFixed(1)), h('span', { class: 'chip trait', style: 'font-size:12.5px' }, '頭 +' + p.lm.xp), h('span', { class: 'sub', style: 'width:50px' }, '自信' + sg(p.lm.conf)), h('span', { class: 'sub', style: 'width:54px' }, '戦術' + sg(p.lm.tu)), p.lm.state ? h('span', { class: 'fit ' + (p.lm.state === 'peak' ? 'good' : 'bad') }, p.lm.state === 'peak' ? '伸び盛り' : '壁') : null))));
       return box;
     }
     show();

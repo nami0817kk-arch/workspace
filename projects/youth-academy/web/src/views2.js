@@ -33,15 +33,15 @@
     const why = [badEval ? '直近の評価がD' : '', lowTrust ? `信頼度が${Math.round(w.club.trust)}（30未満）` : ''].filter(Boolean).join('・');
     const rec = refuse ? 1 : 0; // おすすめ：更新できるなら更新
     V().modal(() => box([
-      h('div', { class: 'h', style: 'font-size:17px' }, '3年の契約が終わりました'),
+      h('div', { class: 'h', style: 'font-size:18px' }, '3年の契約が終わりました'),
       h('div', { class: 'note', style: 'color:var(--ink)' }, `${w.clubName}との契約が満了しました。直近の評価 ${last ? last.letter : '-'}・クラブからの信頼度 ${Math.round(w.club.trust)}。下のどれか1つを選ぶと、次の年度が始まります。`),
       // 1. 更新
       h('div', { class: 'card', style: 'padding:8px 10px;border:2px solid ' + (refuse ? '#d0d6e2' : '#1f6feb') },
-        h('div', { class: 'row' }, h('b', { class: 'grow', style: 'font-size:14px' }, `① ${w.clubName}で続ける（3年）`), !refuse ? h('span', { class: 'chip trait' }, 'おすすめ') : null),
+        h('div', { class: 'row' }, h('b', { class: 'grow', style: 'font-size:15.5px' }, `① ${w.clubName}で続ける（3年）`), !refuse ? h('span', { class: 'chip trait' }, 'おすすめ') : null),
         h('div', { class: 'note' }, 'いまの33人とクラブをそのまま引き継ぎます。'),
         refuse
           ? h('div', { class: 'note', style: 'color:#c0392b;font-weight:700;margin-top:4px' }, `クラブが更新を断っています（${why}）。②の誘いから選んでください。`)
-          : h('button', { class: 'btn pri', style: 'width:100%;padding:10px;margin-top:5px;font-size:14px', onclick: () => { YA.renewContract(w); save(); rerender(); } }, `${w.clubName}と更新する`)),
+          : h('button', { class: 'btn pri', style: 'width:100%;padding:10px;margin-top:5px;font-size:15.5px', onclick: () => { YA.renewContract(w); save(); rerender(); } }, `${w.clubName}と更新する`)),
       // 2. 移る
       h('div', { class: 'h', style: 'margin-top:4px' }, `② ほかのクラブへ移る${refuse ? '（いずれかを選んでください）' : ''}`),
       h('div', { class: 'note' }, '移ると、選手33人・スタッフ・施設は新しいクラブのものになります。指導者の評判・卒業生の名鑑・実績は持っていけます。'),
@@ -54,7 +54,7 @@
   function coachModal() {
     const w = W();
     V().modal(() => box([
-      h('div', { class: 'h', style: 'font-size:16px' }, '指導者としての成長'),
+      h('div', { class: 'h', style: 'font-size:17px' }, '指導者としての成長'),
       h('div', { class: 'note' }, `指導者の経験が積み上がりました（いま${YA.licenseOf(w)}）。伸ばす力を1つ選んでください。`),
       ...YA.COACH_ABS.map(([k, n, note]) => h('button', { class: 'btn', style: 'justify-content:space-between;padding:9px', onclick: () => { w.coach[k] = Math.min(20, w.coach[k] + 1); w.pendingCoach = false; save(); rerender(); } }, h('span', {}, h('b', {}, n), '　', h('span', { class: 'sub', style: 'font-weight:600' }, note)), h('b', {}, `${w.coach[k]} → ${w.coach[k] + 1}`))),
     ]));
@@ -67,7 +67,7 @@
       const draw = () => {
         const lv = YA.trustLevel(w);
         bx.replaceChildren(
-          h('div', { class: 'h', style: 'font-size:16px' }, `${w.year}年目の始まり：クラブの目標と、チームの約束事`),
+          h('div', { class: 'h', style: 'font-size:17px' }, `${w.year}年目の始まり：クラブの目標と、チームの約束事`),
           h('div', { class: 'note' }, `${w.clubName}（${YA.TIER_NAME[c.tier]}・${YA.levelNames(w)[w.league.level - 1]}）。信頼度は${YA.CLUB_TRUST_NAME[lv]}（${Math.round(c.trust)}）。目標を変えられる数：あと${c.goalChanges}つ`),
           ...c.goals.map((g, i) => h('div', { class: 'card', style: 'padding:4px 10px;display:flex;align-items:center;gap:6px' }, h('span', { class: 'chip trait' }, YA.GOAL_DEF[g.k].label), h('span', { class: 'grow', style: 'font-weight:700' }, YA.goalText(g)), h('button', { class: 'btn sm', disabled: c.goalChanges <= 0, why: '目標を変えられる回数が残っていません（信頼度が上がると増えます）', onclick: () => { YA.changeGoal(w, i, -1); draw(); } }, '易しく'), h('button', { class: 'btn sm', disabled: c.goalChanges <= 0, why: '目標を変えられる回数が残っていません（信頼度が上がると増えます）', onclick: () => { YA.changeGoal(w, i, 1); draw(); } }, '難しく'))),
           h('div', { class: 'note', style: c.goalChanges <= 0 ? 'color:#c0392b;font-weight:700' : '' }, c.goalChanges <= 0 ? `いまは目標を変えられません（変えられる数が0。信頼度が「${YA.CLUB_TRUST_NAME[lv]}」のため）。このまま「この1年を始める」を押してください。` : '難しい目標を達成すると評価が上がります。信頼度が低いと、目標はそのまま受け入れるしかありません。'),
@@ -119,7 +119,7 @@
   }
   // 日程と結果（2026-11-25）：A と B の試合の結果。2026-12-09 から「大会」の順位表の下
   function sched(body, w) {
-    const res = (xs, title0) => card(title(title0), xs.length ? h('div', { class: 'plist', style: 'gap:2px' }, xs.map((r) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:12px;min-height:0;padding:3px 8px' }, h('span', { class: 'sub', style: 'width:110px;flex:none' }, YA.ywName(r.year, r.week)), h('span', { class: 'chip ' + (r.gf > r.ga ? 'trait' : r.gf < r.ga ? 'gray' : 'pers'), style: 'flex:none;font-size:11px' }, r.gf > r.ga ? '勝' : r.gf < r.ga ? '負' : '分'), h('b', { style: 'width:44px;flex:none;text-align:center' }, r.gf + '-' + r.ga), h('span', { class: 'grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, r.opp + (r.kind ? '（' + r.kind + '）' : ''))))) : h('div', { class: 'note' }, 'まだ試合がありません'));
+    const res = (xs, title0) => card(title(title0), xs.length ? h('div', { class: 'plist', style: 'gap:2px' }, xs.map((r) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px;font-size:13.5px;min-height:0;padding:3px 8px' }, h('span', { class: 'sub', style: 'width:100px;flex:none' }, YA.ywName(r.year, r.week)), h('span', { class: 'chip ' + (r.gf > r.ga ? 'trait' : r.gf < r.ga ? 'gray' : 'pers'), style: 'flex:none;font-size:12.5px' }, r.gf > r.ga ? '勝' : r.gf < r.ga ? '負' : '分'), h('b', { style: 'width:44px;flex:none;text-align:center' }, r.gf + '-' + r.ga), h('span', { class: 'grow', style: 'min-width:0;' }, r.opp + (r.kind ? '（' + r.kind + '）' : ''))))) : h('div', { class: 'note' }, 'まだ試合がありません'));
     const A = (w.results || []).filter((r) => r.year === w.year).slice().reverse();
     const B = (w.resultsB || []).filter((r) => r.year === w.year).slice().reverse();
     const opp = YA.matchOf(w) ? YA.opponentOf(w) : null;
@@ -137,7 +137,7 @@
     const mrow = (label, v, color) => h('div', { class: 'row', style: 'gap:6px;margin-top:3px' }, h('span', { class: 'note', style: 'width:150px;flex:none;color:var(--ink)' }, label), h('div', { class: 'grow' }, meter(v, color)));
     const left = h('div', { style: 'flex:1;min-width:0' });
     left.append(
-      card(h('div', { class: 'row' }, h('b', { class: 'grow' }, w.clubName), h('span', { class: 'chip gray' }, `${YA.TIER_NAME[c.tier]} / ${YA.levelNames(w)[w.league.level - 1]}・いま${rank}位`)),
+      card(h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('b', { style: 'flex:1 0 auto;white-space:nowrap' }, w.clubName), h('span', { class: 'chip gray' }, `${YA.TIER_NAME[c.tier]} / ${YA.levelNames(w)[w.league.level - 1]}・いま${rank}位`)),
         mrow(`信頼度：${YA.CLUB_TRUST_NAME[lv]}（${Math.round(c.trust)}）`, c.trust, c.trust >= 70 ? 'var(--ok)' : c.trust >= 40 ? 'var(--blue)' : 'var(--red)'),
         mrow(`評判：${Math.round(c.rep)}`, c.rep, 'var(--yellow-d)'),
         h('div', { class: 'note', style: 'margin-top:4px' }, `契約 あと${c.contract.left}年・指導者 ${YA.licenseOf(w)}。スタッフと施設はクラブが整えます（成績と評判が上がるほど良くなります）`),
@@ -146,13 +146,13 @@
       card(title(`今年の目標（${w.year}年目）`),
         ...c.goals.map((g) => {
           const now = g.k === 'result' ? `いま${rank}位` : g.k === 'develop' ? `いま平均+${avg.toFixed(1)}` : `いま${Math.round(g1)}分`;
-          return h('div', { class: 'row', style: 'padding:1px 0' }, h('span', { class: 'chip trait' }, YA.GOAL_DEF[g.k].label), h('span', { class: 'grow', style: 'font-size:11.5px' }, YA.goalText(g)), h('span', { class: 'sub' }, now));
+          return h('div', { class: 'row', style: 'padding:1px 0' }, h('span', { class: 'chip trait' }, YA.GOAL_DEF[g.k].label), h('span', { class: 'grow', style: 'font-size:13.5px' }, YA.goalText(g)), h('span', { class: 'sub' }, now));
         }),
         c.reqYoung > 0 ? h('div', { class: 'note', style: 'margin-top:3px' }, `クラブとの約束：若手を使う（あと${c.reqYoung}週）`) : null));
     const right = h('div', { style: 'flex:1;min-width:0' });
     // 評価の履歴は直近3年（それより前は 記録 → 監督）
     const ev = c.eval.slice().reverse();
-    right.append(card(title('評価の履歴'), ...(ev.length ? ev.slice(0, 3).map((e) => h('div', { class: 'row', style: 'padding:1px 0' }, h('span', { class: 'chip ' + (e.letter <= 'A' ? 'trait' : 'gray'), style: 'font-size:13px;min-width:26px;justify-content:center' }, e.letter), h('span', { class: 'sub' }, `${e.year}年目`), h('span', { class: 'grow', style: 'font-size:11px' }, e.goals.map((g) => `${g.label}${g.ok ? '○' : g.score ? '△' : '×'}`).join(' ')), h('span', { class: 'sub' }, `${e.rank}位`))) : [h('div', { class: 'note' }, 'まだ評価はありません（年度末に出ます）')]),
+    right.append(card(title('評価の履歴'), ...(ev.length ? ev.slice(0, 3).map((e) => h('div', { class: 'row', style: 'padding:1px 0' }, h('span', { class: 'chip ' + (e.letter <= 'A' ? 'trait' : 'gray'), style: 'font-size:14.5px;min-width:26px;justify-content:center' }, e.letter), h('span', { class: 'sub' }, `${e.year}年目`), h('span', { class: 'grow', style: 'font-size:12.5px' }, e.goals.map((g) => `${g.label}${g.ok ? '○' : g.score ? '△' : '×'}`).join(' ')), h('span', { class: 'sub' }, `${e.rank}位`))) : [h('div', { class: 'note' }, 'まだ評価はありません（年度末に出ます）')]),
       ev.length > 3 ? h('div', { class: 'note' }, `ほか${ev.length - 3}年分は 記録 → 監督`) : null));
     if (YA.directorOf) right.append(card(h('div', { class: 'row', style: 'gap:6px' }, h('b', { style: 'flex:none' }, '強化部長'), h('span', { class: 'note grow', style: 'color:var(--ink)' }, `${YA.directorOf(w).name}（${YA.directorOf(w).pers}）／あなたとの関係：${YA.STAFF_REL_NAME ? YA.STAFF_REL_NAME[1 + Math.min(4, Math.floor(clamp(YA.directorOf(w).rel, 0, 100) / 20))] : ''}`))));
     body.append(h('div', { class: 'cols2', style: 'display:flex;gap:8px;align-items:flex-start' }, left, right));
@@ -179,7 +179,7 @@
     return h('div', { class: 'card topcard', style: 'padding:9px 11px;margin-bottom:6px' },
       h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, YA.emblemEl(w, w.clubName, 20), h('b', { class: 'grow', style: 'min-width:0' }, 'トップチーム　' + t.name), h('span', { class: 'chip trait' }, `${now.league} 第${now.round}節 ${now.rank}位`)),
       h('div', { class: 'note', style: 'color:var(--ink);margin-top:3px' }, (last ? `昨季 ${YA.J_NAME[last.j]} ${last.rank}位・` : '') + `生え抜き ${sq.filter((x) => x.academy).length}人／${sq.length}人。登録に入れるのは総合力 ${YA.topCutLine(w)} ほどから`),
-      ...tops.map((p) => h('div', { class: 'row', style: 'padding:1px 0;gap:5px;font-size:11.5px' }, h('span', { class: 'pos ' + p.pos }, YA.POS_LABEL[p.main] || p.pos), h('span', { class: 'grow', style: 'min-width:0' }, `${p.name}（高${p.grade}）`), h('b', {}, YA.rating(p)), h('span', { class: 'sub', style: 'white-space:nowrap' }, `トップの${YA.topRankFor(w, p).n}番手`))),
+      ...tops.map((p) => h('div', { class: 'row', style: 'padding:1px 0;gap:5px;font-size:13.5px' }, h('span', { class: 'pos ' + p.pos }, YA.POS_LABEL[p.main] || p.pos), h('span', { class: 'grow', style: 'min-width:0' }, `${p.name}（高${p.grade}）`), h('b', {}, YA.rating(p)), h('span', { class: 'sub', style: 'white-space:nowrap' }, `トップの${YA.topRankFor(w, p).n}番手`))),
       ...(YA.topCoachLines ? YA.topCoachLines(w).map((x) => h('div', { class: 'note topreq', style: 'margin-top:2px' }, x)) : []));
   }
 
@@ -219,10 +219,10 @@
         // 足りない位置は色だけでなく「不足」の札も（2026-11-17 点検）。来年の人数は11px
         const short = r.next <= 0 && ['GK', 'CB', 'LB', 'RB', 'DM', 'CM', 'ST'].indexOf(r.pos) >= 0;
         return h('div', { class: 'poscount' + (short ? ' short' : ''), style: 'text-align:center;border-radius:7px;padding:2px 0;background:' + (short ? '#ffe3e3' : '#f2f6fc') },
-          h('div', { style: 'font-size:11px;font-weight:800;color:var(--sub);white-space:nowrap' }, YA.POS_LABEL[r.pos]),
-          h('div', { style: 'font-size:15px;font-weight:900;line-height:1.1' }, r.now),
-          h('div', { style: 'font-size:11px;font-weight:700;color:' + (r.next < r.now ? '#b02020' : r.next > r.now ? '#16794a' : 'var(--sub)') }, '→' + r.next),
-          short ? h('div', { style: 'font-size:11px;font-weight:900;color:#b02020;line-height:1.2' }, '不足') : null);
+          h('div', { style: 'font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap' }, YA.POS_LABEL[r.pos]),
+          h('div', { style: 'font-size:16.5px;font-weight:900;line-height:1.1' }, r.now),
+          h('div', { style: 'font-size:12.5px;font-weight:700;color:' + (r.next < r.now ? '#b02020' : r.next > r.now ? '#16794a' : 'var(--sub)') }, '→' + r.next),
+          short ? h('div', { style: 'font-size:12.5px;font-weight:900;color:#b02020;line-height:1.2' }, '不足') : null);
       })));
   }
   YA.posCountGrid = posCountGrid;
@@ -242,7 +242,7 @@
     body.append(h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-bottom:6px' }, h('span', { class: 'chip trait' }, `来年の高1 ${heldN()}/${GN}人`), h('span', { class: 'chip gray' }, `内部昇格 ${heldN('int')}/8`), h('span', { class: 'chip gray' }, `スカウト ${heldN('scout')}/3`), h('span', { class: 'chip gray' }, `セレクション ${heldN('sel')}/3`), h('span', { class: 'note', style: 'flex-basis:100%' }, `決めた子は来年の高1です。足りない分は一般入団で埋まります（合わせて${GN}人まで）。期限までに1人も選ばなければ、担当が決めます`)));
     body.append(h('div', { class: 'seasongrid', style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px' }, SEASON.map(([k, n, when, st]) => {
       const now = st(w);
-      return h('button', { class: 'btn' + (k === kind ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;gap:1px;padding:5px 8px;text-align:left;white-space:normal;min-height:48px', onclick: () => { ui.it = k; rerender(); } }, h('b', {}, n), h('span', { style: 'font-size:10.5px;font-weight:600' }, when + '・' + now), due && due.kinds.indexOf(k) >= 0 ? h('b', { class: 'subdot', 'aria-label': '選べます' }) : null);
+      return h('button', { class: 'btn' + (k === kind ? ' on' : ''), style: 'flex-direction:column;align-items:flex-start;gap:1px;padding:6px 8px 10px;text-align:left;white-space:normal;min-height:48px', onclick: () => { ui.it = k; rerender(); } }, h('b', {}, n), h('span', { style: 'font-size:12.5px;font-weight:600' }, when + '・' + now), due && due.kinds.indexOf(k) >= 0 ? h('b', { class: 'subdot', 'aria-label': '選べます' }) : null);
     })));
     body.append(posCountGrid(w));
     const sec = (t, k, list, mk) => { body.append(title(t)); if (k) body.append(h('div', { class: 'note', style: 'margin-bottom:6px' }, k)); list.forEach((c) => body.append(mk(c))); };
@@ -273,13 +273,13 @@
     const L = w.league;
     const left = h('div', { style: 'flex:1.3;min-width:0' });
     left.append(title(`${YA.levelNames(w)[L.level - 1]}　${w.year}年目（${L.done}/22節）`));
-    left.append(h('div', { class: 'pitem', style: 'background:none;font-size:11px;color:var(--sub);font-weight:800' }, h('span', { style: 'width:20px' }, '順'), h('span', { class: 'grow' }, 'チーム'), ...['勝', '分', '敗', '得失', '点'].map((x, i) => h('span', { class: 'tcol c' + i, style: 'width:32px;text-align:right' }, x))));
+    left.append(h('div', { class: 'pitem', style: 'background:none;font-size:12.5px;color:var(--sub);font-weight:800' }, h('span', { style: 'width:20px' }, '順'), h('span', { class: 'grow' }, 'チーム'), ...['勝', '分', '敗', '得失', '点'].map((x, i) => h('span', { class: 'tcol c' + i, style: 'width:32px;text-align:right' }, x))));
     // 自分の行は太字と色、昇格の圏は緑・降格の圏は赤の線（2026-11-18 ユーザビリティ15）
     const nLv = YA.levelNames(w).length;
     for (const r of rows) left.append(h('div', { class: 'pitem' + (r.me ? ' me' : ''), style: 'cursor:default;' + (r.me ? 'background:#fff1b8;border-color:#e0b400;font-weight:900;' : '') + (r.rank <= 2 && L.level > 1 ? 'box-shadow:inset 4px 0 #16a34a;' : '') + (r.rank >= rows.length - 1 && L.level < nLv ? 'box-shadow:inset 4px 0 #d63a3a;' : '') + (r.rank === 2 && L.level > 1 ? 'border-bottom:2px solid #16a34a;' : '') }, h('b', { style: 'width:20px' }, r.rank), YA.emblemEl(w, r.name, 16), h('span', { class: 'nm grow', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, r.name), ...[r.w, r.d, r.l, r.gd, r.p].map((x, i) => h(i === 4 ? 'b' : 'span', { class: 'tcol c' + i, style: 'width:32px;text-align:right' }, x))));
     left.append(h('div', { class: 'note', style: 'margin-top:4px' }, (L.level > 1 ? '緑の線＝上位2チームは翌年に一つ上のリーグへ。' : '') + (L.level < nLv ? '赤の線＝下位2チームは一つ下のリーグへ。' : '') + 'いまの位置は黄色の行。'));
     const right = h('div', { style: 'flex:1;min-width:0' });
-    const cupRow = (name, c) => h('div', { class: 'row', style: 'padding:3px 0' }, h('b', { style: 'width:104px' }, name), h('span', { class: 'grow' }, c.result ? c.result : c.alive ? (c.round ? `${c.round}回戦を突破中` : 'これから') : ''));
+    const cupRow = (name, c) => h('div', { class: 'row', style: 'padding:3px 0' }, h('b', { style: 'width:132px;flex:none' }, name), h('span', { class: 'grow' }, c.result ? c.result : c.alive ? (c.round ? `${c.round}回戦を突破中` : 'これから') : ''));
     right.append(card(title('大会'), cupRow(YA.CUP_NAME.summer, w.cup.summer), cupRow(YA.CUP_NAME.winter, w.cup.winter), h('div', { class: 'note' }, '夏はグループ戦3試合（13〜15週）、上位2つが決勝トーナメントへ。冬は負けたら終わりのトーナメント（27〜30週）。')));
     // 今年の日程：月ごとの縦の表。今週に当たる行に印（2026-11-16 1段落の長い文だった）
     {
@@ -288,14 +288,14 @@
       const rowsS = SCH.map(([s0, s1, t]) => {
         const now = w.week >= s0 && w.week <= s1;
         const m0 = mon(s0), m1 = mon(s1);
-        return h('div', { class: 'pitem', style: 'cursor:default;gap:6px;flex-wrap:wrap;row-gap:0;padding:3px 8px;min-height:0;font-size:11.5px;' + (now ? 'background:#fff7d6;border-color:#f0cf55;font-weight:800' : '') },
+        return h('div', { class: 'pitem', style: 'cursor:default;gap:6px;flex-wrap:wrap;row-gap:0;padding:3px 8px;min-height:0;font-size:13.5px;' + (now ? 'background:#fff7d6;border-color:#f0cf55;font-weight:800' : '') },
           h('span', { style: 'width:62px;flex:none' }, s0 === s1 ? `${s0}週` : `${s0}〜${s1}週`),
           h('span', { class: 'sub', style: 'width:58px;flex:none' }, m0 === m1 ? m0 : `${m0}〜${m1}`),
-          h('span', { class: 'grow', style: 'min-width:110px' }, t), now ? h('span', { class: 'chip trait', style: 'font-size:11px;padding:0 5px' }, '今') : null);
+          h('span', { class: 'grow', style: 'min-width:110px' }, t), now ? h('span', { class: 'chip trait', style: 'font-size:12.5px;padding:0 5px' }, '今') : null);
       });
       right.append(card(title(`今年の日程（いま${YA.wkName(w.week)}）`), h('div', { class: 'plist', style: 'gap:2px' }, rowsS)));
     }
-    right.append(card(title('通算の対戦成績'), ...(Object.keys(w.h2h || {}).length ? Object.entries(w.h2h).slice(-6).map(([n, v]) => h('div', { class: 'row', style: 'padding:2px 0;font-size:11px' }, h('span', { class: 'grow' }, n), h('span', { class: 'sub' }, `${v[0]}勝${v[1]}分${v[2]}敗`))) : [h('div', { class: 'note' }, 'まだありません')])));
+    right.append(card(title('通算の対戦成績'), ...(Object.keys(w.h2h || {}).length ? Object.entries(w.h2h).slice(-6).map(([n, v]) => h('div', { class: 'row', style: 'padding:2px 0;font-size:12.5px' }, h('span', { class: 'grow' }, n), h('span', { class: 'sub' }, `${v[0]}勝${v[1]}分${v[2]}敗`))) : [h('div', { class: 'note' }, 'まだありません')])));
     body.append(h('div', { class: 'cols2', style: 'display:flex;gap:8px;align-items:flex-start' }, left, right));
   }
 
@@ -341,7 +341,7 @@
     const ss = (a.seasons || []).slice().reverse();
     const count = (list) => { const m = {}; for (const x of list) m[x.name] = (m[x.name] || 0) + 1; return Object.entries(m).map(([k, n]) => k + (n > 1 ? ` ×${n}` : '')); };
     V().modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(720px,97%);max-height:96%;padding:10px 12px;gap:6px;overflow:auto' },
-      h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'pos ' + a.pos }, YA.POS_LABEL[a.main] || a.pos), h('b', { style: 'font-size:15px' }, a.name), h('span', { class: 'sub' }, (a.status === 'left' ? `${a.year}年目に退団` : `${a.year}年卒`) + (a.age != null ? `・いま${a.age}歳` : '') + (a.retired ? '（' + YA.retireWord(a) + '）' : '')), h('span', { class: 'grow' }), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
+      h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'pos ' + a.pos }, YA.POS_LABEL[a.main] || a.pos), h('b', { style: 'font-size:16.5px' }, a.name), h('span', { class: 'sub' }, (a.status === 'left' ? `${a.year}年目に退団` : `${a.year}年卒`) + (a.age != null ? `・いま${a.age}歳` : '') + (a.retired ? '（' + YA.retireWord(a) + '）' : '')), h('span', { class: 'grow' }), h('button', { class: 'btn sm', onclick: close }, '閉じる')),
       h('div', { class: 'note' }, a.status === 'left' ? '在学中に退団した子です。' : `いま：${a.club || '-'}${a.league ? '（' + a.league + '）' : ''}　卒業時：${a.note || ''}　総合力 ${YA.rate(a.ovr)}（${YA.levelOf(YA.rate(a.ovr))}）`),
       h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' },
         h('span', { class: 'chip trait' }, a.pos === 'GK' ? `通算 ${a.apps}試合・完封${a.cleans || 0}` : `通算 ${a.apps}試合・${a.goals}得点・${a.assists || 0}アシスト`),
@@ -354,8 +354,8 @@
       (a.awards || []).length ? h('div', {}, h('div', { class: 'h' }, '個人の賞・代表'), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, count(a.awards).map((x) => h('span', { class: 'chip pers' }, x)))) : null,
       h('div', { class: 'h' }, '年ごとの経歴'),
       ss.length ? h('div', { class: 'plist' },
-        h('div', { class: 'pitem', style: 'cursor:default;background:none;font-size:11px;color:var(--sub);font-weight:800' }, h('span', { style: 'width:46px' }, '年'), h('span', { style: 'width:34px' }, '年齢'), h('span', { class: 'grow' }, 'クラブ（リーグ）'), h('span', { style: 'width:36px;text-align:right' }, '出場'), ...(a.pos === 'GK' ? [h('span', { style: 'width:36px;text-align:right' }, '完封'), h('span', { style: 'width:36px' })] : [h('span', { style: 'width:36px;text-align:right' }, '得点'), h('span', { style: 'width:36px;text-align:right' }, 'アシスト')]), h('span', { style: 'width:190px' }, 'タイトル・賞')),
-        ss.map((x) => h('div', { class: 'pitem', style: 'cursor:default;font-size:11px' }, h('span', { style: 'width:46px' }, `${x.y}年目`), h('span', { style: 'width:34px' }, `${x.age}歳`), h('span', { class: 'grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${x.club}（${x.league}）`), h('b', { style: 'width:36px;text-align:right' }, x.apps), ...(a.pos === 'GK' ? [h('b', { style: 'width:36px;text-align:right' }, x.cleans != null ? x.cleans : '―'), h('span', { style: 'width:36px' })] : [h('b', { style: 'width:36px;text-align:right' }, x.goals), h('b', { style: 'width:36px;text-align:right' }, x.assists != null ? x.assists : '―')]), h('span', { style: 'width:190px;font-size:11px' }, x.titles.concat(x.awards).join('・') || '―'))))
+        h('div', { class: 'pitem', style: 'cursor:default;background:none;font-size:12.5px;color:var(--sub);font-weight:800' }, h('span', { style: 'width:46px' }, '年'), h('span', { style: 'width:34px' }, '年齢'), h('span', { class: 'grow' }, 'クラブ（リーグ）'), h('span', { style: 'width:36px;text-align:right' }, '出場'), ...(a.pos === 'GK' ? [h('span', { style: 'width:36px;text-align:right' }, '完封'), h('span', { style: 'width:36px' })] : [h('span', { style: 'width:36px;text-align:right' }, '得点'), h('span', { style: 'width:36px;text-align:right' }, 'アシスト')]), h('span', { style: 'width:190px' }, 'タイトル・賞')),
+        ss.map((x) => h('div', { class: 'pitem', style: 'cursor:default;font-size:12.5px' }, h('span', { style: 'width:46px' }, `${x.y}年目`), h('span', { style: 'width:34px' }, `${x.age}歳`), h('span', { class: 'grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `${x.club}（${x.league}）`), h('b', { style: 'width:36px;text-align:right' }, x.apps), ...(a.pos === 'GK' ? [h('b', { style: 'width:36px;text-align:right' }, x.cleans != null ? x.cleans : '―'), h('span', { style: 'width:36px' })] : [h('b', { style: 'width:36px;text-align:right' }, x.goals), h('b', { style: 'width:36px;text-align:right' }, x.assists != null ? x.assists : '―')]), h('span', { style: 'width:190px;font-size:12.5px' }, x.titles.concat(x.awards).join('・') || '―'))))
         : h('div', { class: 'note' }, 'まだ記録はありません。卒業から1年たつと、ここに年ごとの経歴が並びます。'),
     ));
   }
@@ -397,8 +397,8 @@
       body.append(h('div', { class: 'plist', style: 'margin-top:5px' }, al.map((a) => {
         const top = YA.alumniHighlight(a);
         return h('button', { class: 'pitem alrow', style: 'align-items:flex-start', onclick: () => (YA.alumniModal ? YA.alumniModal(w, a) : alumniCareer(a)) }, h('span', { class: 'pos ' + a.pos }, YA.POS_LABEL[a.main] || a.pos),
-          h('div', { class: 'grow', style: 'text-align:left;min-width:0' }, h('b', {}, a.name), h('div', { class: 'note' }, (a.status === 'left' ? '退団' : `${a.year}年卒・${a.age}歳`) + (a.club ? `・${a.club}` : '') + (a.league && a.status !== 'left' ? `（${a.league}）` : '') + (a.retired ? '・引退' : '')), YA.alumniTagline && YA.alumniTagline(a) ? h('div', { class: 'tagline', style: 'font-size:11.5px;color:var(--ink)' }, YA.alumniTagline(a)) : null),
-          (a.status === 'pro' || a.status === 'univ') && a.apps > 0 ? h('span', { class: 'sub', style: 'font-size:11.5px;white-space:nowrap' }, `通算${YA.statLine(a, a.pos === 'GK')}`) : null, // 卒業したばかりで0試合の子には出さない
+          h('div', { class: 'grow', style: 'text-align:left;min-width:0' }, h('b', {}, a.name), h('div', { class: 'note' }, (a.status === 'left' ? '退団' : `${a.year}年卒・${a.age}歳`) + (a.club ? `・${a.club}` : '') + (a.league && a.status !== 'left' ? `（${a.league}）` : '') + (a.retired ? '・引退' : '')), YA.alumniTagline && YA.alumniTagline(a) ? h('div', { class: 'tagline', style: 'font-size:13.5px;color:var(--ink)' }, YA.alumniTagline(a)) : null),
+          (a.status === 'pro' || a.status === 'univ') && a.apps > 0 ? h('span', { class: 'sub', style: 'font-size:13.5px;white-space:nowrap' }, `通算${YA.statLine(a, a.pos === 'GK')}`) : null, // 卒業したばかりで0試合の子には出さない
           (a.titles || []).length ? h('span', { class: 'chip trait' }, `タイトル${a.titles.length}`) : null,
           top ? h('span', { class: 'chip pers' }, top) : null,
           h('span', { class: 'chip ' + (a.status === 'pro' ? 'trait' : 'gray') }, a.status === 'pro' ? (a.abroad ? '海外' : 'プロ') : a.status === 'univ' ? '大学' : a.status === 'left' ? '退団' : '社会人'));
@@ -425,7 +425,7 @@
     } else {
       body.append(h('div', { class: 'h' }, '設定'));
       body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '試合の自動停止（前半終了・得点・失点・残り15分）'), h('button', { class: 'btn sm' + (ui.autoStop ? ' on' : ''), onclick: () => { ui.autoStop = !ui.autoStop; U().store.set('autoStop', ui.autoStop); rerender(); } }, ui.autoStop ? 'ON' : 'OFF')));
-      body.append(h('div', { class: 'h', style: 'margin-top:12px' }, '最初からやり直す'), h('div', { class: 'note' }, '33人も成績も消えて、新しい世界が始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#b02020', onclick: () => YA.confirmBox('本当に最初からやり直しますか', () => { ui.w = YA.newWorld((Date.now() % 90000) + 7); ui.view = 'pre'; ui.pSel = null; ui.tab = 'home'; save(); rerender(); }, { yes: 'やり直す', danger: true, note: '33人も成績も消えて、元に戻せません。' }) }, '最初からやり直す'));
+      body.append(h('div', { class: 'h', style: 'margin-top:12px' }, '最初からやり直す'), h('div', { class: 'note' }, '33人も成績も消えて、新しい世界が始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#ffb0a4', onclick: () => YA.confirmBox('本当に最初からやり直しますか', () => { ui.w = YA.newWorld((Date.now() % 90000) + 7); ui.view = 'pre'; ui.pSel = null; ui.tab = 'home'; save(); rerender(); }, { yes: 'やり直す', danger: true, note: '33人も成績も消えて、元に戻せません。' }) }, '最初からやり直す'));
     }
     main.append(h('div', { class: 'morev', style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, tabs, body));
   }

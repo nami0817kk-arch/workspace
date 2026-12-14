@@ -2,8 +2,8 @@
 
 このファイルは `growth-loop` ワークフローが自動生成している。手で編集しても次回上書きされる。
 
-- 最終更新: 2026-12-07
-- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅▅▅`
+- 最終更新: 2026-12-14
+- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅▅▅▅`
 - これまでに解決: **123** 件
 - 未対応: **90** 件（ほかに判断待ち 1 件）
 
@@ -39,7 +39,7 @@
 | `workspace/projects/working-holiday` | Python | 75 | ±0 | 4 |
 | `workspace/projects/hikari7` | Flutter | 67 | ±0 | 4 |
 | `workspace/projects/tsuruhashi` | Flutter | 67 | ±0 | 3 |
-| `workspace/projects/youth-academy` | Flutter | 62 | ±0 | 4 |
+| `workspace/projects/youth-academy` | Flutter | 67 | +5 | 4 |
 | `workspace/projects/naze` | Python | 42 | ±0 | 9 |
 | `workspace/projects/yononaka-danmen` | Python | 40 | ±0 | 8 |
 | `workspace/projects/cohabitation-budget` | 雛形のみ | 15 | ±0 | 0 |
@@ -47,18 +47,18 @@
 
 ## 次にやること
 
-1. **[高] 依存パッケージがどこにも書かれていない** — `workspace/projects/naze`
+1. **[高] README が無い** — `workspace/projects/shokan`
+   - README.md に「目的」「動かし方」「構成」の3節を書く。長さは要らない。 参考: workspace/projects/soccer-manager が既に同じことをやっているので、そこから写すのが早い。
+2. **[高] 依存パッケージがどこにも書かれていない** — `workspace/projects/naze`
    - `requirements.txt`（または `pyproject.toml`）を作り、import しているサードパーティを列挙する。
-2. **[高] README が無い** — `workspace/projects/naze`
+3. **[高] README が無い** — `workspace/projects/naze`
    - README.md に「目的」「動かし方」「構成」の3節を書く。長さは要らない。 参考: workspace/projects/soccer-manager が既に同じことをやっているので、そこから写すのが早い。
-3. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/naze`
+4. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/naze`
    - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
-4. **[高] README が無い** — `workspace/projects/shokan`
-   - README.md に「目的」「動かし方」「構成」の3節を書く。長さは要らない。 参考: workspace/projects/soccer-manager が既に同じことをやっているので、そこから写すのが早い。
 5. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/tounoishi`
    - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
 
-詳細と依頼文は `docs/growth/2026-12-07.md` を見る。
+詳細と依頼文は `docs/growth/2026-12-14.md` を見る。
 
 ## あなたの判断が要るもの
 

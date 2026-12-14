@@ -303,7 +303,7 @@
     const all = YA.achievements(w);
     body.append(h('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap' }, h('div', { class: 'h grow' }, `実績 ${all.filter((a) => a.done).length}/${all.length}`), ...['すべて'].concat(YA.ACH_FIELDS).map((n, i) => h('button', { class: 'btn sm' + (ui.af2 === i ? ' on' : ''), onclick: () => { ui.af2 = i; rerender(); } }, n))));
     const list = all.filter((a) => !ui.af2 || a.field === YA.ACH_FIELDS[ui.af2 - 1]);
-    const tcol = { 銅: '#b5733b', 銀: '#8d99ab', 金: '#d9a400' };
+    const tcol = { 銅: '#8a4f1e', 銀: '#56637a', 金: '#8a6400' };
     // 銅・銀・金を1行にまとめる（2026-11-16 69行の縦の一覧だった）。次の段までの進み具合をバーで
     const groups = [];
     for (const a of list) { const g = groups[groups.length - 1]; if (g && g.k === a.k.slice(0, -1)) g.items.push(a); else groups.push({ k: a.k.slice(0, -1), items: [a] }); }
@@ -314,10 +314,10 @@
       const lo = prev ? prev.goal : 0;
       const pct = next ? Math.max(0, Math.min(100, ((Math.min(top.cur, top.goal) - lo) / Math.max(1, top.goal - lo)) * 100)) : 100;
       return h('div', { class: 'pitem', style: 'cursor:default;gap:6px;flex-wrap:wrap' },
-        h('span', { class: 'grow', style: 'font-size:12px;min-width:180px' + (next ? '' : ';font-weight:800') }, top.name),
+        h('span', { class: 'grow', style: 'font-size:13.5px;min-width:180px' + (next ? '' : ';font-weight:800') }, top.name),
         h('div', { class: 'bar', style: 'width:90px;flex:none' }, h('i', { style: `width:${pct}%;background:${next ? '#2f7ed8' : '#d9a400'}` })),
         h('span', { class: 'note', style: 'width:64px;flex:none;text-align:right' }, next ? `${Math.min(top.cur, top.goal).toLocaleString('en-US')}/${top.goal.toLocaleString('en-US')}` : 'すべて達成'),
-        ...g.items.map((a) => h('span', { class: 'chip', tip: a.name + (a.done ? '（達成）' : ''), style: `flex:none;padding:0 6px;${a.done ? `background:${tcol[a.tier]};color:#fff` : 'background:#eef2f8;color:#9aa6b8'}` }, a.tier)));
+        ...g.items.map((a) => h('span', { class: 'chip', tip: a.name + (a.done ? '（達成）' : ''), style: `flex:none;padding:0 6px;${a.done ? `background:${tcol[a.tier]};color:#fff` : 'background:#33456f;color:#d3dff5'}` }, a.tier)));
     })));
   }
   // 殿堂（2026-11-28 機能の整理：小タブをやめ、名鑑の絞り込み「殿堂」で見せる。views2.js の名鑑がここを借りる）
@@ -342,8 +342,8 @@
     for (const r of rows) (byY[r.y] = byY[r.y] || []).push(r);
     const ys2 = Object.keys(byY).map(Number).sort((a, b) => b - a);
     body.append(h('div', { class: 'h' }, '年表'), h('div', { class: 'scroll', style: 'margin-top:5px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, ys2.map((y) => h('div', { class: 'card', style: 'padding:6px 10px;flex:none' + (y === w.year ? ';border-color:#f0cf55' : '') },
-      h('div', { class: 'row', style: 'gap:6px' }, h('b', { style: 'font-size:13px' }, `${y}年目`), y === w.year ? h('span', { class: 'chip trait', style: 'font-size:11px;padding:0 5px' }, 'いま') : null),
-      h('div', { style: 'display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:3px' }, byY[y].map((r) => h('span', { style: 'font-size:12px;' + (r.k ? 'color:#a37b00;font-weight:800' : '') }, '・' + r.t)))))));
+      h('div', { class: 'row', style: 'gap:6px' }, h('b', { style: 'font-size:14.5px' }, `${y}年目`), y === w.year ? h('span', { class: 'chip trait', style: 'font-size:12.5px;padding:0 5px' }, 'いま') : null),
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:3px' }, byY[y].map((r) => h('span', { style: 'font-size:13.5px;' + (r.k ? 'color:#a37b00;font-weight:800' : '') }, '・' + r.t)))))));
     if (rows.length) return;
     body.append(h('div', { class: 'plist', style: 'margin-top:5px' }, rows.map((r) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'sub', style: 'width:54px' }, `${r.y}年目`), h('span', { class: 'grow', style: r.k ? 'font-weight:800;color:#a37b00' : '' }, r.t)))));
     if (!rows.length) body.append(h('div', { class: 'note' }, 'まだ記録はありません。'));
@@ -357,9 +357,9 @@
     body.append(h('div', { class: 'scroll', style: 'margin-top:5px;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:5px;align-content:start' }, sorted.map((f) => {
       const d = (w.dex || {})[f.k];
       return h('div', { class: 'card', style: 'padding:6px 7px;display:flex;flex-direction:column;gap:2px;min-height:74px;flex:none;' + (d ? 'background:linear-gradient(180deg,#fff8d6,#ffefb0);border-color:#e6c200' : 'background:#f3f6fb;opacity:.85') },
-        h('div', { class: 'row', style: 'gap:4px' }, h('span', { style: `font-size:16px;color:${d ? '#c99a00' : '#b9c3d3'}` }, d ? '✦' : '？'), h('b', { style: 'font-size:12px;line-height:1.25' }, d ? f.name : '？？？？')),
-        h('div', { class: 'note', style: 'font-size:11.5px;line-height:1.35' }, d ? `特性「${f.trait}」` : `向く位置：${f.pos.slice(0, 3).map((x) => YA.posJa ? YA.posJa(x) : x).join('・')}`),
-        h('div', { class: 'note', style: 'font-size:11px;line-height:1.35' }, d ? `最初の子 ${d.name}（${d.y}年目）・${d.n}回` : leanHint(f)));
+        h('div', { class: 'row', style: 'gap:4px' }, h('span', { style: `font-size:17px;color:${d ? '#c99a00' : '#b9c3d3'}` }, d ? '✦' : '？'), h('b', { style: 'font-size:13.5px;line-height:1.25' }, d ? f.name : '？？？？')),
+        h('div', { class: 'note', style: 'font-size:13.5px;line-height:1.35' }, d ? `特性「${f.trait}」` : `向く位置：${f.pos.slice(0, 3).map((x) => YA.posJa ? YA.posJa(x) : x).join('・')}`),
+        h('div', { class: 'note', style: 'font-size:12.5px;line-height:1.35' }, d ? `最初の子 ${d.name}（${d.y}年目）・${d.n}回` : leanHint(f)));
     })));
   }
   // 育成基金（2026-11-28 機能の整理：記録の小タブから クラブ → 予算と施設 へ移した。views2.js の money が出す）
@@ -367,7 +367,7 @@
     const box = h('div', { class: 'card fundcard', style: 'padding:9px 11px;margin-bottom:6px' },
       h('div', { class: 'row', style: 'gap:6px' }, h('div', { class: 'h grow' }, `育成基金 ${YA.yen(w.fund || 0)}`)),
       h('div', { class: 'note' }, '卒業生の移籍の連帯貢献金の半分がたまる、予算とは別のお金です（赤字にはできません）。'));
-    for (const u of YA.FUND_USES) box.append(h('div', { class: 'pitem', style: 'cursor:default;gap:6px;margin-top:3px;min-height:0;padding:3px 8px' }, h('div', { class: 'grow', style: 'min-width:0' }, h('b', { style: 'font-size:12px' }, `${u.name}（${YA.yen(u.cost)}）`), h('div', { class: 'note', style: 'line-height:1.3' }, u.note)), h('button', { class: 'btn sm', style: 'flex:none', disabled: !!YA.fundWhy(w, u.k), why: YA.fundWhy(w, u.k) || '', onclick: () => fundAsk(w, u) }, '使う')));
+    for (const u of YA.FUND_USES) box.append(h('div', { class: 'pitem', style: 'cursor:default;gap:6px;margin-top:3px;min-height:0;padding:3px 8px' }, h('div', { class: 'grow', style: 'min-width:0' }, h('b', { style: 'font-size:13.5px' }, `${u.name}（${YA.yen(u.cost)}）`), h('div', { class: 'note', style: 'line-height:1.3' }, u.note)), h('button', { class: 'btn sm', style: 'flex:none', disabled: !!YA.fundWhy(w, u.k), why: YA.fundWhy(w, u.k) || '', onclick: () => fundAsk(w, u) }, '使う')));
     return box;
   };
   // 使う前に確かめ、結果を知らせる（2026-11-17 点検：押すとすぐ減り、結果の文も捨てていた）
@@ -384,7 +384,7 @@
     body.append(h('div', { class: 'note', style: 'color:var(--ink)' }, `いまのクラブ：${w.clubName}（${YA.TIER_NAME[c.tier]}・${w.year}年目）`));
     body.append(h('div', { class: 'h', style: 'margin-top:8px' }, '年ごとの評価'));
     const ev = (c.eval || []).slice().reverse();
-    body.append(ev.length ? h('div', { class: 'plist' }, ev.map((e) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'chip ' + (e.letter <= 'A' ? 'trait' : 'gray'), style: 'font-size:13px;min-width:26px;justify-content:center' }, e.letter), h('span', { class: 'sub', style: 'width:52px' }, `${e.year}年目`), h('span', { class: 'grow', style: 'font-size:11.5px' }, e.goals.map((g) => `${g.label}${g.ok ? '○' : g.score ? '△' : '×'}`).join(' ')), h('span', { class: 'sub' }, `${e.rank}位`)))) : h('div', { class: 'note' }, 'まだ評価はありません（年度末に出ます）'));
+    body.append(ev.length ? h('div', { class: 'plist' }, ev.map((e) => h('div', { class: 'pitem', style: 'cursor:default;gap:6px' }, h('span', { class: 'chip ' + (e.letter <= 'A' ? 'trait' : 'gray'), style: 'font-size:14.5px;min-width:26px;justify-content:center' }, e.letter), h('span', { class: 'sub', style: 'width:52px' }, `${e.year}年目`), h('span', { class: 'grow', style: 'font-size:13.5px' }, e.goals.map((g) => `${g.label}${g.ok ? '○' : g.score ? '△' : '×'}`).join(' ')), h('span', { class: 'sub' }, `${e.rank}位`)))) : h('div', { class: 'note' }, 'まだ評価はありません（年度末に出ます）'));
     // これまでのクラブ（移った記録。2026-12-09 移籍の画面をなくしたので、ここに）
     for (const m of (w.moves || []).slice().reverse()) body.append(h('div', { class: 'note', style: 'color:var(--ink)' }, `${m.y}年目：${m.from} → ${m.to}`));
     const al = (w.alumni || []).length;
