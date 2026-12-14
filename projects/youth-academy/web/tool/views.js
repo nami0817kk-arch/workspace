@@ -910,7 +910,8 @@ async function clearEvents() {
   ok(!d.querySelector('.sheet'), '再開でパネルが閉じる');
   { // 勝手に止まらない：前半終了・失点・残り15分を越えても、操作パネルは開かない（止まるのは「止める」と気づきの場面だけ）
     const m = A.match; let g = 0, stops = 0;
-    const m2 = new w.YA.Match({ seed: 4242, home: w.YA.teamFromWorld(A.w, 'A'), away: w.YA.makeOpponent(w.YA.opponentOf(A.w), 9), settings: Object.assign({}, m.settings) });
+    // 世界は写しを使う：名簿の選手をそのまま使うと、途中の試合の得点・出場時間に混ざり、新聞が作れず時々落ちた
+    const m2 = new w.YA.Match({ seed: 4242, home: w.YA.teamFromWorld(JSON.parse(JSON.stringify(A.w)), 'A'), away: w.YA.makeOpponent(w.YA.opponentOf(A.w), 9), settings: Object.assign({}, m.settings) });
     while (!m2.finished && g++ < 5000) { if (m2.step().type === 'stop') stops++; }
     ok(m2.finished && stops === 0, '試合と同じ設定で最後まで回しても、自動では1回も止まらない ' + stops);
   }
