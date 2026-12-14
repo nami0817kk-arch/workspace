@@ -203,6 +203,9 @@ def qtag(d: ImageDraw.ImageDraw, s: str) -> None:
     ov.BOXES.append(("corner", (x, y, x + w + 64, y + 56), s, 1.0))
 
 
+CREDITS = set()                                               # このプロセスで画面に出した出典(qc が控える)
+
+
 def credit(d: ImageDraw.ImageDraw, s: str) -> None:
     if s:
         x, y = LAY["credit"]
@@ -753,6 +756,7 @@ class Stage:
             cr = sc.get("credit") or s.get("_credit") or (self.media.credit(sc["src"]) if sc.get("src") else "")
             if sc["kind"] == "map" and not cr:
                 cr = "地図: NASA Blue Marble・Natural Earth"
+            CREDITS.add(cr)
             credit(d, cr)
             place(d, sc.get("place"), ease((t - s["start"] - 0.3) / 0.6))
             ms = self.ep.get("meter")

@@ -59,6 +59,11 @@ def main():
     a = ap.parse_args()
     from .qc import gate
     gate(Path(a.video))                    # 点検に通っていない動画は上げない
+    import json
+    from .make import desc_problems
+    bad = desc_problems(Path(a.desc_file).read_text(encoding="utf-8"), json.loads((Path(a.video).parent / "qc.json").read_text(encoding="utf-8")).get("credits", []))
+    if bad:                                # 上げたあとの概要欄はこの鍵では直せない(Studio で手で直すことになる)
+        sys.exit("概要欄を直してから上げる:\n" + "\n".join(bad))
     for w in title_warnings(a.title):
         print("題名の△:", w)
     from googleapiclient.http import MediaFileUpload

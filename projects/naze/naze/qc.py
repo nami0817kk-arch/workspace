@@ -272,6 +272,14 @@ def stage_checks(ep: dict, fr, nf: int) -> tuple[list, list]:
     return f + stage.labels_check(fr, nf), w
 
 
+def credits(ep: dict) -> list:
+    """画面に出した出典の字と、添え書きに出した役所・大学の名前(概要欄に全部あるかを make と upload が見る)。"""
+    if ep.get("kind") != "stage":
+        return []
+    from . import make, stage
+    return sorted(stage.CREDITS) + make.agencies(ep)
+
+
 def run(ep: dict, out: Path, kind_mod, name: str) -> bool:
     tl = json.loads((out / "timeline.json").read_text(encoding="utf-8"))
     video = out / f"{name}.mp4"
@@ -296,7 +304,7 @@ def run(ep: dict, out: Path, kind_mod, name: str) -> bool:
     sh = sheet(ep, tl, fr, out)
     st = video.stat()
     res = dict(passed=not F, rules=RULES, at=datetime.now().isoformat(timespec="seconds"), video=video.name, size=st.st_size, mtime=st.st_mtime,
-               fails=F, warns=Wn, stats={**pst, **sst, "長さ": round(tl["total"], 1)})
+               credits=credits(ep), fails=F, warns=Wn, stats={**pst, **sst, "長さ": round(tl["total"], 1)})
     (out / "qc.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     md = [f"# 点検 {name}({res['at']})", "", f"結果: {'通過' if res['passed'] else '✖ 通らない'}", "",
           "## ✖ 直すもの", *(f"- {x}" for x in F or ["なし"]), "", "## △ 目で確かめるもの", *(f"- {x}" for x in Wn or ["なし"]), "",

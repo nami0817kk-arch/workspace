@@ -31,16 +31,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from naze.kit import HY, IM, C, L, big, m, note, pin  # noqa: E402
 from scene import ll, tokyo_xy  # noqa: E402
-
-
-def L(id, text, scene=None, *fx, **kw):
-    d = dict(id=id, text=text, **kw)
-    if scene:
-        d["scene"] = scene
-    if fx:
-        d["fx"] = list(fx)
-    return d
 
 
 def N(**st):
@@ -49,37 +41,8 @@ def N(**st):
     return dict(kind="custom", fn="nl", st=st, **kw)
 
 
-def C(**st):
-    """断面の場面。"""
-    return dict(kind="custom", fn="cut", st=st)
-
-
 def PT(**st):
     return dict(kind="custom", fn="peat", st=st)
-
-
-def HY(**kw):
-    return dict(kind="custom", fn="hypo", **kw)
-
-
-def IM(name, move="in", place=None):
-    return dict(kind="photo", src=f"assets/{name}.jpg", move=move, **({"place": place} if place else {}))
-
-
-def m(d=1.4, on=None, **st):
-    return dict(k="m", st=st, d=d, **({"on": on} if on else {}))
-
-
-def big(text, sub=None, on=None, **kw):
-    return dict(k="big", text=text, **({"sub": sub} if sub else {}), **({"on": on} if on else {}), **kw)
-
-
-def pin(text, at, on=None, **kw):
-    return dict(k="pin", text=text, ll=at, **({"on": on} if on else {}), **kw)
-
-
-def note(text, at, off=(110, -110), on=None, **kw):
-    return dict(k="note", text=text, ll=at, off=off, **({"on": on} if on else {}), **kw)
 
 
 SCHIPHOL, ZUIDPLAS, KRIMP, KINDER = ll(4.76, 52.31), ll(4.617, 51.985), ll(4.78, 51.97), ll(4.6445, 51.8835)
@@ -353,6 +316,7 @@ P["ch5"] = [
 def ep_for(ch):
     import scene
     g = dict(kind="stage", title=ch, qtag="なぜ、海より低い所に国が？", cta=ch == "ch5", lines=P[ch],
+             hypo=[("海が上がった", "assets/storm.jpg"), ("海を干した", "assets/seabed.jpg"), ("湖を抜いた", "assets/pump.jpg"), ("？", None)],
              colors={"乾かして減った": (255, 190, 90), "掘って燃やした": (150, 120, 100)})
     if ch == "ch5":
         g["map"] = dict(lat0=52, bases=[((-5, 49, 10, 56), 7)])
