@@ -115,8 +115,8 @@ def main(folder: Path, args) -> int:
         elif r.get("rules") != RULES:
             fails.append(f"章を古い決まりで点検している: {part['ep']}(今の決まり {RULES} で qc し直す)")
     total = _duration(ff, final)
-    if total < LONG_MIN:
-        fails.append(f"本編が短い {_stamp(total)}(8 分以上。行を足して伸ばさず、8 分に届かない題材は本編にしない)")
+    if total <= LONG_MIN:
+        fails.append(f"本編が短い {_stamp(total)}(10 分を超える。行を足して伸ばさず、届かない題材は本編にしない)")
     _, warns, stats = sound(final)
     st = final.stat()
     (out / "qc.json").write_text(json.dumps(dict(passed=not fails, rules=RULES, at=datetime.now().isoformat(timespec="seconds"), video=final.name,

@@ -158,7 +158,7 @@ def main(folder: Path, args) -> int:
                 _mark(o, pre=k)
             print(f"{f.name}: {'通過' if not x else '✖ ' + ' / '.join(x)}", *(f"\n   △ {w}" for w in notes(md, "△")) if not x else "")
         total = sum(json.loads((c[1] / "timeline.json").read_text(encoding="utf-8"))["total"] for c in chs) + long.CARD_SEC * (len(chs) - 1)
-        print(f"声の長さ {int(total // 60)}分{int(total % 60):02d}秒(8 分以上)。飛ばした章 {len(chs) - len(todo)}")
+        print(f"声の長さ {int(total // 60)}分{int(total % 60):02d}秒(10 分を超える)。飛ばした章 {len(chs) - len(todo)}")
         pics = [c[1] / "pre_sheet.png" for c in (todo or chs) if (c[1] / "pre_sheet.png").exists()]
         print("目で見る:", *tile(pics, out, "make_pre"), f"\n読みを見る: {kana}")
         return 0 if ok else 1

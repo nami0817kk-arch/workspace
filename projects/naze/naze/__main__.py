@@ -41,9 +41,10 @@ def lint(folder: Path) -> int:
         raise SystemExit(f"{folder} に ep.py が無い")
     os.environ["NAZE_CTA"] = "0"                           # 結びのお願いの行は台本の点検に入れない
     from . import qc
-    bad = 0
+    bad, chars = 0, 0
     for f in folders:
         ep = load(f)
+        chars += sum(len(l["text"]) for l in ep["lines"]) if f.name.startswith("ch") else 0
         F, Wn = qc.rules(ep)
         if ep.get("kind") == "stage":                    # 画面の作りの回は、絵が替わらない文・出典も台本の段階で見る
             from . import stage
@@ -56,6 +57,11 @@ def lint(folder: Path) -> int:
             print("  △", x)
         bad += bool(F)
     print(f"決まり {qc.RULES}: {len(folders) - bad}/{len(folders)} 本が通過")
+    if (folder / "long.py").exists():                      # 声を作ってから短いとわかると、台本の確認からやり直しになる
+        sec = chars / qc.CPS
+        short = sec <= qc.LONG_MIN
+        print(f"{'  ✖' if short else ''} 本編の長さの見込み {int(sec // 60)}分{int(sec % 60):02d}秒({chars} 字)。10 分を超えること(3,700 字くらい)")
+        bad += short
     return 1 if bad else 0
 
 
