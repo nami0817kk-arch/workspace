@@ -41,3 +41,15 @@ def test_key_changes_only_for_the_edited_chapter(tmp_path):
     a = make.key(tmp_path, dict(lines=[1]))
     (tmp_path / "parts.py").write_text("2", encoding="utf-8")
     assert make.key(tmp_path, dict(lines=[1])) == a != make.key(tmp_path, dict(lines=[2]))
+
+
+def test_lint_stops_a_script_that_will_not_pass_ten_minutes(tmp_path, capsys):
+    f = tmp_path / "episodes" / "y"
+    new.main(f, ["題", "なぜ？", "一", "二", "三"])
+    from naze.__main__ import lint
+    p = f / "parts.py"
+    s = p.read_text(encoding="utf-8").replace('P["ch1"] = [\n]', 'P["ch1"] = [L("a1", "あ" * N, M(), open="fact")]')
+    for n, mark in ((3000, True), (3700, False)):
+        p.write_text(s.replace("P = {}", f"P = {{}}\nN = {n}", 1), encoding="utf-8")
+        lint(f)
+        assert ("✖ 本編の長さ" in capsys.readouterr().out) is mark
