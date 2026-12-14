@@ -1,0 +1,26 @@
+地中海の底の、さらに下に、厚い所で2kmを超える塩の層が埋まっています。海を丸ごと干しても、これだけの塩は残りません。
+船が掘り出した石、海の入口、地面の下にかくれた谷、塩の量。4つの手がかりから、約600万年前の地中海に何が起きたのかを追います。
+
+{chapters}
+
+■ 出典
+・Haq et al.(2020) Global and Planetary Change 184、EGU2020-5990：塩の量(82万〜93万km3)、いまの地中海の7〜8杯ぶんの水
+・Ryan(2023) La Rivista del Nuovo Cimento：1970年の掘削のようす、塩の厚さ、ローヌ川とナイル川の谷、シチリア島の鉱山のひび
+・Kühn and Hsü(1974) PANGAEA 711708：塩が出た穴の場所と深さ(2,863m)
+・Krijgsman et al.(1999) Nature 400：海の入口が閉じた時期と理由
+・Aloisi et al.(2024) Nature Communications 15、CNRS の発表(2024年11月)：塩素から調べた水面の下がり方、塩がたまった2つの段階、島への陸の道
+・Gvirtzman et al.(2022) Communications Earth & Environment 3：ナイルの谷から調べた水面の下がり方(約600m)
+・Sternai et al.(2017) Nature Geoscience 10：マグマの活動
+・Garcia-Castellanos et al.(2009) Nature 462：水が戻る速さの計算
+・Micallef et al.(2024) Communications Earth & Environment 5、Micallef et al.(2018) Scientific Reports 8：シチリア島の丘、390kmの溝、2〜16年という見積もり
+・Estrada et al.(2011)：何回かに分けて戻ったという見方(紹介文で確認)
+・画面の出典の短い書き方：Haq ほか 2020、Garcia-Castellanos ほか 2009、Micallef ほか 2024
+・地図：NASA Blue Marble、標高：Terrain Tiles
+・写真：ジブラルタル海峡(NASA Earth Observatory / Wikimedia Commons)、掘削船グローマー・チャレンジャー(アメリカ政府、パブリックドメイン / Wikimedia Commons)
+・日本に敷きつめた高さ(約2.3km)、海を丸ごと干したときの塩の厚さ(約20m)、なくなるまでの年数(約3,000年)、世界の海の塩の25分の1は、この動画の計算です
+・断面の図は、高さを大きく強調した概念図です。海の水面と塩の広がりは、いまの地形に重ねた目安で、約600万年前の地形とは違います
+・水がどこまで下がったか、どう戻ったかは、研究者の間で意見が分かれています
+・サムネイルの絵は AI(Gemini)による生成画像（イメージ）です
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
