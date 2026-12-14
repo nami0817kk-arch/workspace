@@ -23,7 +23,7 @@
 ・Boslough and Crawford(2008)、Boslough(2014)、Brown et al.(2013) Nature：空の爆発の計算、チェリャビンスクの岩、千年に一度ほどという見積もり
 ・NASA Ames の会議報告(Morrison 2018)：岩の大きさ 50〜80m
 ・Svetsov(1996) Nature 383：かけらが空で燃えつきる計算
-・画面の出典の短い書き方：Longo ほか 2005、Whipple 1930、Vasilyev 1998、Zotkin・Tsikulin 1966、1930年の手紙
+・画面の出典の短い書き方：Longo ほか 2005、Whipple 1930、Vasilyev 1998、概念図（Zotkin・Tsikulin 1966 をもとに）、1930年の手紙
 ・イギリスまでの約5,700km、東京駅から熊谷までの約61km は、地図の位置から求めた、この動画の計算です
 ・森・断面・沼・湖・気圧計・明るい夜・実験の図は、説明のための概念図です。木の大きさや穴の深さは誇張していて、木1本は何百本ぶんの印です。倒れた範囲の形は、公表された地図を簡単にしたものです
 ・本体が何だったのか、チェコ湖が穴なのかは、いまも議論が続いています
@@ -31,7 +31,7 @@
 ■ 写真(切り抜き・拡大・色の調整・文字入れをしています)
 ・倒れた森：クーリクの探検隊 1929年、パブリックドメイン
 https://commons.wikimedia.org/wiki/File:Tunguska_Ereignis-1.jpg
-・クーリクの切手：ソ連 1958年、パブリックドメイン
+・クーリクの切手：ソ連の切手 1958年、パブリックドメイン
 https://commons.wikimedia.org/wiki/File:1958_CPA_2196.jpg
 ・チェリャビンスクの雲：Nikita Plekhanov、CC BY-SA 3.0
 https://commons.wikimedia.org/wiki/File:Chelyabinsk_meteor_trace_15-02-2013.jpg
