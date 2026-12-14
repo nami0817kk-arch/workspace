@@ -1,15 +1,10 @@
-"""オランダの回のサムネ(派手め。2026-12-14「もう少し派手に」)。python episodes/oranda/thumb.py → out/oranda/thumb.jpg"""
-import os
-import sys
+"""オランダの回のサムネ(下地は Gemini の絵。2026-12-14「もう少し派手に」「Gemini使って」)。python episodes/oranda/thumb.py → out/oranda/thumb.jpg"""
 from pathlib import Path
 
-os.environ["NAZE_ASPECT"] = "landscape"
 R = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(R), str(Path(__file__).parent)]
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
-import scene as S  # noqa: E402
 
 O = R / "out" / "oranda"
 TW, TH = 1280, 720
@@ -42,15 +37,15 @@ def word(img, xy, s, size, fill, edge, w2=26, w1=12, slant=-3.0):
     img.alpha_composite(L, xy)
 
 
-def text(img):
-    word(img, (14, 10), "オランダ", 176, WHITE, ((10, 20, 60), (10, 20, 60)), 18, 18)
-    word(img, (14, 222), "なぜ", 150, WHITE, (RED, RED), 18, 18)
-    word(img, (8, 440), "海より低い", 196, YEL, (RED, WHITE), 24, 14)
-
-
 if __name__ == "__main__":
     O.mkdir(parents=True, exist_ok=True)
-    a, _ = S.land_map(dict(S.NL0, x=88, y=478, w=205, L=0.0, ex=9), 2.0)
-    im = Image.fromarray(cv2.resize(vivid(a, 1.55, 1.35), (TW, TH), interpolation=cv2.INTER_AREA)).convert("RGBA")
-    text(im)
+    b = Image.open(Path(__file__).parent / "assets" / "thumb.jpg").convert("RGB").resize((TW, TH), Image.LANCZOS)
+    im = Image.fromarray(vivid(np.asarray(b), 1.3, 1.12)).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    for x in range(0, 860, 44):                                    # 海面の高さを、家の側まで延ばす
+        d.line([(x, 336), (x + 28, 336)], fill=(20, 10, 10), width=13)
+        d.line([(x, 336), (x + 28, 336)], fill=(255, 45, 45), width=8)
+    word(im, (12, 4), "オランダ", 186, WHITE, ((10, 20, 60), (10, 20, 60)), 18, 18)
+    word(im, (8, 520), "なぜ", 132, WHITE, (RED, RED), 18, 18, 0)
+    word(im, (300, 496), "海より低い", 178, YEL, (RED, WHITE), 24, 14, 0)
     im.convert("RGB").save(O / "thumb.jpg", quality=93)

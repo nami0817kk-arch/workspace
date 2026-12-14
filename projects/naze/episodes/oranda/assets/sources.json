@@ -145,5 +145,12 @@
   "url": "",
   "ai": true,
   "prompt": "An old Dutch windmill between two parallel canals at clearly different water heights separated by a narrow grass dike, sunny day in the Netherlands, view from the dike"
+ },
+ "thumb.jpg": {
+  "by": "Gemini",
+  "site": "gemini.google.com",
+  "url": "",
+  "ai": true,
+  "prompt": "オランダの干拓地を横から切って見た断面。堤防の右に、家の屋根より高い荒れた海。左に牧草地・赤い屋根の家・風車・牛(サムネ用)"
  }
 }
