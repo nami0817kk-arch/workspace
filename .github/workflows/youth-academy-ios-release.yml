@@ -3,7 +3,7 @@
 # サカマネ・護送ボート・ひかりの指名と同じチームなので、配信用証明書（IOS_DIST_CERT_*）・チームID・
 # App Store Connect API キーは共用。アプリごとに違うのはプロビジョニングプロファイルだけ
 # （YOUTH_ACADEMY_IOS_PROVISIONING_PROFILE_BASE64、プロファイル名「Youth Academy AppStore」）。
-# 広告は YOUTH_ADMOB_* の Secrets が3つそろえば本物、無ければ Google のテスト用。ゲーム本体（web/src）はビルドの前に web/tool/build.js が1枚にまとめる。
+# 広告の ID は公開される値なので、下の Build IPA に直書きする（2026-12-14 に AdMob で作成）。ゲーム本体（web/src）はビルドの前に web/tool/build.js が1枚にまとめる。
 name: Build ユースの系譜 (iOS Release)
 
 on:
@@ -198,28 +198,21 @@ jobs:
       - name: Build IPA
         env:
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
-          ADMOB_APP_ID: ${{ secrets.YOUTH_ADMOB_APP_ID_IOS }}
-          ADMOB_REWARDED: ${{ secrets.YOUTH_ADMOB_REWARDED_IOS }}
-          ADMOB_INTERSTITIAL: ${{ secrets.YOUTH_ADMOB_INTERSTITIAL_IOS }}
+          ADMOB_APP_ID: ca-app-pub-6409014819339195~3533136923
+          ADMOB_REWARDED: ca-app-pub-6409014819339195/8694285068
+          ADMOB_INTERSTITIAL: ca-app-pub-6409014819339195/5968562726
         run: |
           set -euo pipefail
           EXTRA=""
-          # 広告：本物の ID が3つそろっていれば差し替える。無ければ Google のテスト用 ID のまま（TestFlight の試し用。ストアへは出さない）
-          if [ -n "$ADMOB_APP_ID" ] && [ -n "$ADMOB_REWARDED" ] && [ -n "$ADMOB_INTERSTITIAL" ]; then
-            echo "$ADMOB_APP_ID" | grep -Eq '^ca-app-pub-[0-9]{16}~[0-9]{10}$' || { echo "::error::YOUTH_ADMOB_APP_ID_IOS がアプリIDの形ではありません。"; exit 1; }
-            [ "$ADMOB_REWARDED" != "$ADMOB_INTERSTITIAL" ] || { echo "::error::動画と全画面に同じ広告ユニットIDが入っています。"; exit 1; }
-            # 法務ページと app-ads.txt が外から見えないうちは、ストアへ出せる版を作らない
-            for p in privacy.html terms.html support.html; do
-              curl -fsSL "https://youth-academy.pages.dev/$p" | grep "ユースの系譜" > /dev/null || { echo "::error::https://youth-academy.pages.dev/$p が開けません。"; exit 1; }
-            done
-            bash ../../../scripts/check-app-site.sh youth-academy.pages.dev pub-6409014819339195
-            plutil -replace GADApplicationIdentifier -string "$ADMOB_APP_ID" ios/Runner/Info.plist
-            [ "$(plutil -extract GADApplicationIdentifier raw -o - ios/Runner/Info.plist)" = "$ADMOB_APP_ID" ] || { echo "::error::Info.plist のアプリIDが Secret と一致しません。"; exit 1; }
-            EXTRA="$EXTRA --dart-define=ADMOB_REWARDED_IOS=$ADMOB_REWARDED --dart-define=ADMOB_INTERSTITIAL_IOS=$ADMOB_INTERSTITIAL"
-            echo "広告: 本物のIDで作ります"
-          else
-            echo "::warning::広告は Google のテスト用IDのままです（YOUTH_ADMOB_* の3つが未設定）。ストアへ出す前に設定してください。"
-          fi
+          [ "$ADMOB_REWARDED" != "$ADMOB_INTERSTITIAL" ] || { echo "::error::動画と全画面に同じ広告ユニットIDが入っています。"; exit 1; }
+          # 法務ページと app-ads.txt が外から見えないうちは、ストアへ出せる版を作らない
+          for p in privacy.html terms.html support.html; do
+            curl -fsSL "https://youth-academy.pages.dev/$p" | grep "ユースの系譜" > /dev/null || { echo "::error::https://youth-academy.pages.dev/$p が開けません。"; exit 1; }
+          done
+          bash ../../../scripts/check-app-site.sh youth-academy.pages.dev pub-6409014819339195
+          plutil -replace GADApplicationIdentifier -string "$ADMOB_APP_ID" ios/Runner/Info.plist
+          [ "$(plutil -extract GADApplicationIdentifier raw -o - ios/Runner/Info.plist)" = "$ADMOB_APP_ID" ] || { echo "::error::Info.plist のアプリIDの差し替えに失敗しました。"; exit 1; }
+          EXTRA="$EXTRA --dart-define=ADMOB_REWARDED_IOS=$ADMOB_REWARDED --dart-define=ADMOB_INTERSTITIAL_IOS=$ADMOB_INTERSTITIAL"
           if [ -n "$BUILD_NUMBER" ]; then
             # 入力欄の値をそのままシェルに埋め込まない。数字だけ受け付ける
             [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::ビルド番号は数字だけで入れてください。"; exit 1; }
