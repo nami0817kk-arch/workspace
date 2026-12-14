@@ -1,0 +1,41 @@
+エジプト南西のはし、雨がほとんど降らない砂漠の岩に、泳ぐ人のような絵が残っています。サハラには昔、草原と巨大な湖がありました。
+絵は本当に泳ぐ人なのか。水はどれほどあったのか。雨はなぜ来て、なぜ消えたのか。洞くつのごみ、湖の底の泥、地球の首振りから追います。
+
+{chapters}
+
+■ 出典
+・National Geographic History(Gilf Kebir の回)、大英博物館 2013,2034.190：1933年の発見、絵の年代、泳ぐ人と漂う姿の見方
+・ロータート(1952) Libysche Felsbilder、Barta「Swimmers in the Sand」、Förster, Riemer and Kuper(2012)：死者と読む見方、頭のない獣(紹介文で確認)
+・Honoré et al.(2016) Journal of Archaeological Science: Reports 6：13個の小さな手形とオオトカゲの前足
+・Kuper and Kröpelin(2006) Science 313：いまの雨の量、人が砂漠を離れてナイル川へ移った時期
+・Van Neer et al.(2020) PLOS ONE：タカルコリの骨など 17,551点と、魚の割合
+・Sereno et al.(2008) PLOS ONE：ゴベロの墓
+・Armitage et al.(2015) PNAS：メガチャド湖の広さ・深さ・年代
+・Bubenzer and Riemer(2007) Geoarchaeology 22：絵のまわりの昔の雨(最大100mm)、水を追う暮らし
+・Kröpelin(1987)、Linstädter and Kröpelin(2004)：ワディ・バフトの砂丘と泥(紹介文で確認)
+・Kröpelin et al.(2008) Science 320：ヨーア湖の泥と花粉
+・Shanahan et al.(2015)、deMenocal(2015) Nature Geoscience：乾き方の場所ごとの違い
+・Wright(2017) Frontiers in Earth Science：家畜が砂漠化を進めたという説
+・Brierley et al.(2018) Nature Communications：家畜と暮らす人が緑を約500年長く保ったという計算
+・deMenocal and Tierney(2012) Nature Education：夏の日ざしの変化、草原の動物
+・Kutzbach(1981) Science 214：9,000年前の日ざしを入れた計算
+・Tierney et al.(2017) Science Advances：植物と砂ぼこりの後押し
+・Larrasoaña et al.(2013) PLOS ONE：過去800万年の緑の時代
+・国立天文台 暦Wiki：地球が太陽にいちばん近づく時期
+・気象庁：東京の雨の平年値(1,598mm)
+・画面の出典の短い書き方：Armitage ほか 2015 PNAS、Sereno ほか 2008 PLOS ONE、Van Neer ほか 2020 PLOS ONE、Kröpelin ほか 2008 Science、Brierley ほか 2018、Kutzbach 1981 Science、Linstädter・Kröpelin 2004、deMenocal 2015、Honoré ほか 2016、Larrasoaña ほか 2013
+・絵から湖の岸までの約860kmは、地図の標高(325m以下の範囲)から測った、この動画の計算です
+・岩の獣・手形・墓・骨・谷の断面・グラフは、説明のための概念図です。地球の軌道のゆがみは大きく描いています
+・草原の動物の絵と、サムネイルの絵は、AI(Gemini)による生成画像です。サムネイルは、下の岩絵の写真をもとに作ったイメージで、実際の場所や大きさとは違います
+
+■ 写真(Wikimedia Commons。サムネイルにも使用。切り抜き・拡大・色の調整・合成・文字入れをしています。サムネイルの画像も CC BY-SA 3.0 で使えます)
+・WadiSuraSingleSwimmer、WadiSuraSwimmers、WadiSuraHumans、WadiSuraCaves：Roland Unger、CC BY-SA 3.0
+https://commons.wikimedia.org/wiki/File:WadiSuraSwimmers.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+・GilfKebir1：Clemens Schmillen、CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:GilfKebir1.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+・地図：NASA Blue Marble、Terrain Tiles
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社

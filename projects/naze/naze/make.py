@@ -95,9 +95,9 @@ def desc_problems(text: str, credits: list) -> list:
             m = re.search(r"図:\s*(.+?)\s*の(?:計算|資料|データ|図)をもとに", c)
             c = m.group(1) if m else ""
             c = re.sub(r"\s*\d{4}$", "", c)
-        for w in re.split(r"・", c):
-            w = re.sub(r"\(.*?\)", "", w.split(":")[-1]).strip()
-            if w and w not in n and w not in ("標高", "空中写真"):
+        for w in re.split(r"[・／]", c):
+            w = re.sub(r"\(.*?\)| ほか$", "", w.split(":")[-1]).strip()
+            if w and w not in n and w not in ("標高", "空中写真", "緑の範囲は概念図"):
                 bad.append(f"画面の出典が概要欄に無い: {w}")
     return list(dict.fromkeys(bad))
 

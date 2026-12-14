@@ -1,0 +1,55 @@
+{
+ "WadiSuraCaves.jpg": {
+  "by": "Roland Unger（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:WadiSuraCaves.jpg"
+ },
+ "WadiSuraHandHumans.jpg": {
+  "by": "Roland Unger（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:WadiSuraHandHumans.jpg"
+ },
+ "WadiSuraHumans.jpg": {
+  "by": "Roland Unger（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:WadiSuraHumans.jpg"
+ },
+ "WadiSuraSingleSwimmer.jpg": {
+  "by": "Roland Unger（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:WadiSuraSingleSwimmer.jpg"
+ },
+ "WadiSuraSwimmers.jpg": {
+  "by": "Roland Unger（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:WadiSuraSwimmers.jpg"
+ },
+ "GilfKebir1.jpg": {
+  "by": "Clemens Schmillen（CC BY-SA 4.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:GilfKebir1.jpg"
+ },
+ "h1.jpg": {
+  "by": "理の書",
+  "site": "scene.py の図",
+  "url": ""
+ },
+ "h2.jpg": {
+  "by": "Gemini",
+  "site": "savanna.jpg と同じ絵",
+  "url": "",
+  "ai": true
+ },
+ "h3.jpg": {
+  "by": "理の書",
+  "site": "scene.py の図",
+  "url": ""
+ },
+ "savanna.jpg": {
+  "by": "Gemini",
+  "site": "gemini.google.com",
+  "url": "",
+  "ai": true,
+  "prompt": "およそ8000年前の北アフリカ、緑だったサハラ。広い草原にアカシアの木、浅い湖のそばにゾウの群れ、キリン2頭、水辺にカバ3頭。記録映像のような写真。人物・建物・文字なし"
+ }
+}
