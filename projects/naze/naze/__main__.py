@@ -1,5 +1,7 @@
 """python -m naze <手順> <題材のフォルダ>
 
+本編(kind="stage"): new(置き場を作る)→ 台本 → make(声と点検)→ make --go(書き出しから見る用の動画まで)→ usage(使った量)。2026-12-14 から。下の手順は make が中で呼ぶ
+
 手順(地形の回): kana(読みを出す)/ voice(声と時間割)/ prep(標高・色・カメラ)/ stills 1,60,120(確認用のコマ)/ render(全コマ)/ compose(mp4)/ all
 手順(計算の回): kana / voice / compose / all   … 画面は題材の ep.py の frame() が描く
 手順(画面の作りの回 kind="stage"、2026-11-20 から): kana / voice / pre / compose / qc … 画面は naze/stage.py(台本の行に scene と fx)
@@ -71,9 +73,18 @@ def kmod(kind: str):
 
 def main(argv=None) -> int:
     argv = argv or sys.argv[1:]
+    if argv[0] == "usage":                                # この会話で使った量
+        from . import usage
+        return usage.main(argv[1:])
     step, folder = argv[0], Path(argv[1])
     if step == "lint":                                    # 台本だけを今の決まりで見る(声の前。題材のフォルダなら章とショートを全部)
         return lint(folder)
+    if step == "new":
+        from . import new
+        return new.main(folder, argv[2:])
+    if step == "make":                                    # 本編を命令 1 つで(--go で書き出しから)
+        from . import make
+        return make.main(folder, argv[2:])
     if step == "long":
         from . import long
         return long.main(folder, argv[2:])

@@ -105,10 +105,11 @@ def main(folder: Path, args) -> int:
     import json
     from datetime import datetime
     from .qc import LONG_MIN, RULES, sound
-    fails = []
+    fails, credits = [], set()
     for part in L["parts"]:
         q = OUT / f"{folder.name}_{part['ep']}" / "qc.json"
         r = json.loads(q.read_text(encoding="utf-8")) if q.exists() else {}
+        credits |= set(r.get("credits", []))
         if not r.get("passed"):
             fails.append(f"章が点検に通っていない: {part['ep']}")
         elif r.get("rules") != RULES:
@@ -119,7 +120,7 @@ def main(folder: Path, args) -> int:
     _, warns, stats = sound(final)
     st = final.stat()
     (out / "qc.json").write_text(json.dumps(dict(passed=not fails, rules=RULES, at=datetime.now().isoformat(timespec="seconds"), video=final.name,
-                                                 size=st.st_size, mtime=st.st_mtime, fails=fails, warns=warns, stats=stats),
+                                                 size=st.st_size, mtime=st.st_mtime, credits=sorted(credits), fails=fails, warns=warns, stats=stats),
                                             ensure_ascii=False, indent=1), encoding="utf-8")
     print("点検", "通過" if not fails else "✖ " + " / ".join(fails), *warns)
     print(final)

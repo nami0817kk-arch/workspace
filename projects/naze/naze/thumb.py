@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import argparse
 
-from PIL import Image, ImageDraw
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import overlay as ov
 
 TW, TH = 1280, 720
+BOLD = "C:/Windows/Fonts/meiryob.ttc"
 
 
 def make(base: str, out: str, lines, sub: str = "", circle=None, focus=None, zoom: float = 1.0) -> str:
@@ -46,6 +49,54 @@ def make(base: str, out: str, lines, sub: str = "", circle=None, focus=None, zoo
     return out
 
 
+def vivid(a, sat=1.3, con=1.12):
+    """色とコントラストを強くする。"""
+    h = cv2.cvtColor(a, cv2.COLOR_RGB2HSV).astype(np.float32)
+    h[..., 1] *= sat
+    h[..., 2] = (h[..., 2] - 110) * con + 128
+    return cv2.cvtColor(np.clip(h, 0, 255).astype(np.uint8), cv2.COLOR_HSV2RGB)
+
+
+def word(img, xy, s, size, fill, edge, w2=26, w1=12, slant=-3.0):
+    """二重のふち(外は白か黒、内は濃い色)の大きな字を、少し傾けて置く。xy は左上。"""
+    f = ImageFont.truetype(BOLD, size)
+    L = Image.new("RGBA", (TW * 2, size * 2), (0, 0, 0, 0))
+    M = Image.new("L", L.size, 0)
+    ImageDraw.Draw(M).text((60, size * 0.3), s, font=f, fill=255)
+    m = np.asarray(M)
+    for col, w in ((edge[1], w2), (edge[0], w1), (fill, 0)):      # ふちは字の形をふとらせて作る(stroke だと字の中に小さな穴が残った)
+        q = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (w * 2 + 1,) * 2)) if w else m
+        if w:
+            q = cv2.morphologyEx(q, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        L.paste(col + (255,), (0, 0), Image.fromarray(q))
+    L = L.crop(L.getbbox()).rotate(-slant, expand=True, resample=Image.BICUBIC)
+    sh = Image.new("RGBA", L.size, (0, 0, 0, 0))
+    sh.paste((0, 0, 0, 190), (0, 0), L.split()[3])
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)), (xy[0] + 10, xy[1] + 14))
+    img.alpha_composite(L, xy)
+
+
+def bold(base: str, out: str, top: str, ask: str, main_: str) -> str:
+    """派手な型(2026-12-14、オランダの回で決定)。下地は Gemini の迫力のある絵。上に題材の名前、下に「なぜ」と大事な語(黄色)。線や添え書きは足さない。"""
+    b = Image.open(base).convert("RGB")
+    s = max(TW / b.width, TH / b.height)
+    b = b.resize((round(b.width * s), round(b.height * s)), Image.LANCZOS)
+    x, y = (b.width - TW) // 2, (b.height - TH) // 2
+    im = Image.fromarray(vivid(np.asarray(b.crop((x, y, x + TW, y + TH))))).convert("RGBA")
+
+    def fit(t, size, width):
+        return min(size, int(size * width / ImageFont.truetype(BOLD, size).getlength(t)))
+    navy, red, white = (10, 20, 60), (226, 20, 30), (255, 255, 255)
+    word(im, (12, 4), top, fit(top, 186, 1140), white, (navy, navy), 18, 18)
+    a = fit(ask, 132, 300)
+    word(im, (8, 520), ask, a, white, (red, red), 18, 18, 0)
+    left = int(ImageFont.truetype(BOLD, a).getlength(ask)) + 36
+    z = fit(main_, 178, TW - left - 60)
+    word(im, (left, 496 + (178 - z) // 2), main_, z, (255, 226, 0), (red, white), 24, 14, 0)
+    im.convert("RGB").save(out, quality=93)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("base")
@@ -55,7 +106,11 @@ def main():
     ap.add_argument("--circle", default="")
     ap.add_argument("--focus", default="", help="主役の位置 fx,fy(下地の 0〜1)。右寄りに来るように切り出す")
     ap.add_argument("--zoom", type=float, default=1.0)
+    ap.add_argument("--bold", action="store_true", help='派手な型: python -m naze.thumb 絵.jpg out.jpg オランダ なぜ 海より低い --bold')
     a = ap.parse_args()
+    if a.bold:
+        print(bold(a.base, a.out, *a.lines))
+        return
     c = tuple(float(v) for v in a.circle.split(",")) if a.circle else None
     f = tuple(float(v) for v in a.focus.split(",")) if a.focus else None
     print(make(a.base, a.out, a.lines, a.sub, c, f, a.zoom))
