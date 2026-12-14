@@ -100,6 +100,8 @@ async def go():
                 print('ok', name)
             prices = "Y.shopPrices={youth_remove_ads:'¥610',youth_keen_eye:'¥800',youth_save_slot:'¥250',youth_ticket_1:'¥250',youth_ticket_3:'¥610'};"
             await shot('shop', prices + "A.tab='more';A.mt='shop';Y._ui.render();var b=[...document.querySelectorAll('#main .tabs button')].find(e=>e.textContent==='ショップ');b.click();", 1.5, HERE / 'build' / 'iap', True)
+            # 3枚まとめは下にあるので、審査用にもう1枚
+            await shot('shop_ticket3', "[...document.querySelectorAll('#main *')].find(e=>!e.children.length&&/3枚/.test(e.textContent)).scrollIntoView({block:'center'});", 1, HERE / 'build' / 'iap', True)
             print('ok shop')
     finally:
         ss.close_edge(edge, prof)
