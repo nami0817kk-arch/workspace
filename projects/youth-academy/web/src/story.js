@@ -473,12 +473,12 @@
         if (!groups.has(k)) groups.set(k, { a, ts: [] });
         groups.get(k).ts.push(t);
       }
-      const card = hh('div', { class: 'card', style: 'padding:6px 9px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px' }, hh('b', { style: 'font-size:13px' }, `${y}年目の便り`));
+      const card = hh('div', { class: 'card', style: 'padding:6px 9px;margin-bottom:6px;display:flex;flex-direction:column;gap:4px' }, hh('b', { style: 'font-size:14.5px' }, `${y}年目の便り`));
       for (const { a, ts } of groups.values()) {
         const head = a
           ? hh('button', { class: 'pitem', style: 'gap:6px;padding:3px 6px;min-height:30px', onclick: () => YA.alumniModal && YA.alumniModal(w, a) }, hh('span', { class: 'pos ' + a.pos }, (YA.POS_LABEL && YA.POS_LABEL[a.main]) || a.pos), hh('b', {}, a.name), hh('span', { class: 'sub grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, a.club ? `${a.club}` : ''), hh('span', { class: 'sub' }, '開く ›'))
           : hh('b', { class: 'sub' }, 'そのほか');
-        card.append(hh('div', {}, head, ...ts.map((t) => hh('div', { style: 'font-size:12px;line-height:1.5;padding-left:8px' }, '・' + t))));
+        card.append(hh('div', {}, head, ...ts.map((t) => hh('div', { style: 'font-size:13.5px;line-height:1.5;padding-left:8px' }, '・' + t))));
       }
       list.append(card);
     }

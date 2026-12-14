@@ -78,7 +78,7 @@
 
   // 週を進めるボタン（ホームと練習で同じ言葉・同じ大きさ）
   const WEEK_GO = 'この週で行く ▶';
-  const WEEK_GO_STYLE = 'min-height:42px;font-size:14px';
+  const WEEK_GO_STYLE = 'min-height:42px;font-size:15.5px';
   YA.WEEK_GO = WEEK_GO;
   // ---------- ホーム ----------
   // 2026-11-25 ホームは「今週やること」に絞る（ユーザー決定）。2026-11-28「今週気にかけたい子はいらないかな」
@@ -92,15 +92,15 @@
     const go = n.pid && w.players[n.pid];
     return h('div', { class: 'card hact', role: go ? 'button' : null, style: 'flex:none;display:flex;align-items:center;gap:7px;padding:5px 10px;min-height:36px;text-align:left;border:1px solid var(--line)' + (go ? ';cursor:pointer' : ''), onclick: go ? () => { U().app.pSel = n.pid; U().app.pTab = 'rep'; U().app.pOpen = true; U().app.tab = 'players'; rerender(); } : null },
       h('b', { class: 'fit bad', style: 'flex:none' }, '手を打つ'),
-      h('span', { class: 'grow', style: 'min-width:0;font-size:12px;line-height:1.4' }, n.text),
-      list.length > 1 ? h('span', { class: 'sub', style: 'flex:none;font-size:11px' }, `ほか${list.length - 1}件`) : null,
+      h('span', { class: 'grow', style: 'min-width:0;font-size:13.5px;line-height:1.4' }, n.text),
+      list.length > 1 ? h('span', { class: 'sub', style: 'flex:none;font-size:12.5px' }, `ほか${list.length - 1}件`) : null,
       go ? h('b', { style: 'flex:none;color:var(--blue-d)' }, '›') : null);
   }
   // チームの重点（1つ。変えるまで続く）。練習の中身はいつもおまかせで組む
   function focusEl(w) {
     const tf = (w.plan && w.plan.teamFocus) || null;
     return h('div', { class: 'hfocus', style: 'display:flex;flex-direction:column;gap:3px' },
-      h('div', { class: 'sub', style: 'font-size:11px;font-weight:800' }, 'チームの重点', h('span', { style: 'font-weight:600;margin-left:6px' }, tf ? `${YA.TEAM_FOCUS[tf].join('・')} が伸びやすい` : '選ぶと、全員のその分野が少し伸びやすくなる')),
+      h('div', { class: 'sub', style: 'font-size:12.5px;font-weight:800' }, 'チームの重点', h('span', { style: 'font-weight:600;margin-left:6px' }, tf ? `${YA.TEAM_FOCUS[tf].join('・')} が伸びやすい` : '選ぶと、全員のその分野が少し伸びやすくなる')),
       h('div', { class: 'hfocusg', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px' }, ...Object.keys(YA.TEAM_FOCUS).map((k) => h('button', { class: 'btn sm' + (tf === k ? ' on' : ''), style: 'min-height:34px;min-width:0;padding:0 2px', 'aria-pressed': tf === k ? 'true' : 'false', onclick: () => { w.plan.teamFocus = tf === k ? null : k; YA.saveWorld(); rerender(); } }, k))));
   }
   function viewHome(main) {
@@ -113,7 +113,7 @@
     if (al) page.append(al);
     const left = h('div', { class: 'card home-left', style: 'flex:none;padding:8px 10px;display:flex;flex-direction:column;gap:5px' });
     const prom = (w.promises || []).filter((x) => w.players[x.pid]);
-    left.append(h('div', { class: 'row', style: 'gap:6px;flex-wrap:nowrap;min-width:0' }, YA.emblemEl(w, w.clubName, 24), h('div', { class: 'h', style: 'font-size:17px;flex:none;white-space:nowrap' }, `${w.year}年目  ${cal.month}第${cal.nth}週`), h('div', { class: 'sub', style: 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px' }, w.clubName)),
+    left.append(h('div', { class: 'row', style: 'gap:6px;flex-wrap:nowrap;min-width:0' }, YA.emblemEl(w, w.clubName, 24), h('div', { class: 'h', style: 'font-size:18px;flex:none;white-space:nowrap' }, `${w.year}年目  ${cal.month}第${cal.nth}週`), h('div', { class: 'sub', style: 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px' }, w.clubName)),
       h('div', { class: 'note' }, `${YA.weekLabel(w) || '育成の週'} ／ ${YA.levelNames(w)[w.league.level - 1]} ${YA.myRank(w)}位 ／ ${w.rec.w}勝${w.rec.d}分${w.rec.l}敗`));
     const ex = YA.homeExtra();
     const act = h('div', { style: 'display:flex;flex-direction:column;gap:5px' });
@@ -123,14 +123,14 @@
     } else if (w.phase === 'event') {
       act.append(h('button', { class: 'btn pri', style: 'min-height:42px', onclick: () => rerender() }, '出来事を確認する'));
     } else if (w.phase === 'match') {
-      act.append(h('button', { class: 'btn pri', style: 'min-height:42px;font-size:14px', onclick: () => { U().app.tab = 'match'; U().app.view = 'pre'; rerender(); } }, '試合へ（布陣と戦い方を決める）'));
+      act.append(h('button', { class: 'btn pri', style: 'min-height:42px;font-size:15.5px', onclick: () => { U().app.tab = 'match'; U().app.view = 'pre'; rerender(); } }, '試合へ（布陣と戦い方を決める）'));
     } else {
-      act.append(h('div', { class: 'note' }, w.matchDone ? '試合が終わりました。' : '今週はここまで。'), h('button', { class: 'btn pri', style: 'min-height:42px;font-size:14px', onclick: () => endWeek(true) }, w.week >= YA.WEEKS ? '卒業式へ' : '次の週へ ▶'));
+      act.append(h('div', { class: 'note' }, w.matchDone ? '試合が終わりました。' : '今週はここまで。'), h('button', { class: 'btn pri', style: 'min-height:42px;font-size:15.5px', onclick: () => endWeek(true) }, w.week >= YA.WEEKS ? '卒業式へ' : '次の週へ ▶'));
     }
     left.append(act);
     // 今週の試合：相手・大会・相手の型
     left.append(h('div', { class: 'card hmatch', style: 'padding:6px 9px;background:#f5f8fd;box-shadow:none;flex:none' },
-      h('div', { class: 'sub', style: 'font-size:11px;font-weight:800' }, '今週の試合'),
+      h('div', { class: 'sub', style: 'font-size:12.5px;font-weight:800' }, '今週の試合'),
       opp ? h('div', { class: 'row', style: 'gap:5px;margin-top:2px' }, h('span', { class: 'chip ' + (opp.home ? 'pers' : 'gray'), style: 'flex:none' }, opp.home ? 'ホーム' : 'アウェイ'), h('b', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, `vs ${opp.name}`)) : h('div', { class: 'sub' }, '今週は試合なし。育成に集中できます'),
       opp && opp.desc ? h('div', { class: 'note', style: 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }, opp.desc) : null));
     // 約束（退団の引き止めで「A で使う」と約束したとき）と、時期の案内（views2.js の YA.homeExtra）
@@ -181,9 +181,9 @@
       U().app.holdPrompts = true;
       rerender();
       modal((close) => h('div', { class: 'sheet-in', style: 'align-self:center;max-height:92%;flex:none;width:min(640px,96%);margin:auto;padding:12px' },
-        h('div', { class: 'h', style: 'font-size:16px' }, '卒業式'),
+        h('div', { class: 'h', style: 'font-size:17px' }, '卒業式'),
         h('div', { class: 'note', style: 'margin:4px 0' }, `${res.out.length}人が巣立ち、新しい高1の${res.entered}人が入団しました（卒業生は「記録」の名鑑で追えます）` + (res.contrib ? `　連帯貢献金が${YA.yen(res.contrib)}入りました。` : '')),
-        res.eval ? h('div', { class: 'card', style: 'padding:7px 10px;font-size:12px' }, h('b', {}, `今年の評価：${res.eval.letter}`), '　', res.eval.goals.map((g) => `${g.label}：${g.text}（${g.val}）${g.ok ? '達成' : g.score ? '惜しい' : '届かず'}`).join(' ／ ')) : null,
+        res.eval ? h('div', { class: 'card', style: 'padding:7px 10px;font-size:13.5px' }, h('b', {}, `今年の評価：${res.eval.letter}`), '　', res.eval.goals.map((g) => `${g.label}：${g.text}（${g.val}）${g.ok ? '達成' : g.score ? '惜しい' : '届かず'}`).join(' ／ ')) : null,
         res.dismissed ? h('div', { class: 'insight bad' }, `解任されました。${res.dismissed.name}（${YA.TIER_NAME[res.dismissed.tier]}）の指導者になります`) : null,
         h('div', { class: 'pbody scroll', style: 'max-height:210px;padding:4px 6px' }, h('div', { class: 'plist' }, res.out.map((o) => h('div', { class: 'pitem' }, h('span', { class: 'pos ' + o.pos }, YA.POS_LABEL[o.main] || o.pos), h('span', { class: 'nm grow' }, o.name), h('span', { class: 'chip gray' }, '総合力 ' + YA.rate(o.ovr)), h('span', { class: 'sub' }, o.note))))),
         h('button', { class: 'btn pri', style: 'margin-top:8px', onclick: () => { U().app.holdPrompts = false; close(); rerender(); } }, '新しい年度へ')));
@@ -229,15 +229,15 @@
       // 横向きの低い画面に合わせて、左に人と台詞、右に選ぶボタン（2026-11-18 ユーザビリティ10：窓が画面の高さを超え、選ぶボタンが下に隠れていた）
       const render1 = () => {
         const leftCol = h('div', { class: 'scroll', style: 'flex:1.15;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto' },
-          p ? h('div', { class: 'row', style: 'gap:7px' }, YA.faceEl(w, p, 38), h('div', { style: 'min-width:0' }, h('div', { class: 'row', style: 'gap:5px' }, posc(p), h('b', { style: 'white-space:nowrap;font-size:13.5px' }, `${p.num}番 ${p.name}`), h('span', { class: 'sub' }, gradeName(p.grade))), h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap;margin-top:2px' }, U().persChips(p).slice(0, 3)))) : h('div', { class: 'row' }, h('span', { class: 'chip gray' }, w.clubName)),
-          h('div', { class: 'card', style: 'padding:8px 10px;font-size:13px;line-height:1.6;box-shadow:none' }, v.text),
-          v.staffNote ? h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, h('span', { class: 'chip trait', style: 'flex:none' }, 'コーチ'), h('span', { style: 'font-size:12px;line-height:1.5' }, v.staffNote)) : null);
+          p ? h('div', { class: 'row', style: 'gap:7px' }, YA.faceEl(w, p, 38), h('div', { style: 'min-width:0' }, h('div', { class: 'row', style: 'gap:5px' }, posc(p), h('b', { style: 'white-space:nowrap;font-size:15px' }, `${p.num}番 ${p.name}`), h('span', { class: 'sub' }, gradeName(p.grade))), h('div', { class: 'row', style: 'gap:3px;flex-wrap:wrap;margin-top:2px' }, U().persChips(p).slice(0, 3)))) : h('div', { class: 'row' }, h('span', { class: 'chip gray' }, w.clubName)),
+          h('div', { class: 'card', style: 'padding:8px 10px;font-size:14.5px;line-height:1.6;box-shadow:none' }, v.text),
+          v.staffNote ? h('div', { class: 'row', style: 'gap:6px;align-items:flex-start' }, h('span', { class: 'chip trait', style: 'flex:none' }, 'コーチ'), h('span', { style: 'font-size:13.5px;line-height:1.5' }, v.staffNote)) : null);
         const rightCol = h('div', { class: 'scroll', style: 'flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto' },
           v.about ? h('div', { class: 'note' }, v.about) : null,
           ...v.info.map((o, i) => h('button', { class: 'btn', style: 'justify-content:flex-start;text-align:left;padding:7px 10px;gap:6px;flex:none;flex-wrap:wrap', onclick: () => choose(i) },
-            o.kind ? h('span', { class: 'chip gray', style: 'font-size:11px;flex:none' }, YA.KIND_LABEL[o.kind]) : null,
+            o.kind ? h('span', { class: 'chip gray', style: 'font-size:12.5px;flex:none' }, YA.KIND_LABEL[o.kind]) : null,
             h('span', { class: 'grow' }, o.label),
-            o.rec ? h('span', { class: 'chip trait', style: 'flex:none;font-size:11px' }, o.rec) : null,
+            o.rec ? h('span', { class: 'chip trait', style: 'flex:none;font-size:12.5px' }, o.rec) : null,
             o.hint === 'good' ? h('span', { class: 'fit good', style: 'flex:none' }, '響きそう') : o.hint === 'bad' ? h('span', { class: 'fit bad', style: 'flex:none' }, '逆効果かも') : null)),
           p && v.info.some((x) => x.hint) ? h('button', { class: 'note', style: 'text-align:left;text-decoration:underline dotted;align-self:flex-start', onclick: () => YA.toast && YA.toast('「響きそう」「逆効果かも」は、見えている性格からの目安です。同じ言葉でも、性格で受け止め方が変わります。') }, '？「響きそう」の目安とは') : null);
         box.replaceChildren(
@@ -253,7 +253,7 @@
         if (r.kz && r.kz.kind === 'awake') { const a = YA.kizukiTakeAwake(w, e.pid); if (a) Q.splice(1, 0, a); if (YA.kzFlash) YA.kzFlash(); }
         box.replaceChildren(
           r.kz ? h('div', { class: 'h kzhead' + (r.kz.kind === 'awake' ? ' gold' : '') }, `${v.name}　${r.kz.head}`) : h('div', { class: 'h' }, v.name),
-          h('div', { class: 'card evres', style: 'padding:9px 11px;font-size:13px;line-height:1.6' }, r.kz ? r.kz.text + (r.kz.say ? `「${r.kz.say}」` : '') : (p && r.line && !r.line.startsWith(p.name.split(' ')[0]) && !r.line.startsWith(p.name) ? `${p.name.split(' ')[0]}は、` : '') + r.line),
+          h('div', { class: 'card evres', style: 'padding:9px 11px;font-size:14.5px;line-height:1.6' }, r.kz ? r.kz.text + (r.kz.say ? `「${r.kz.say}」` : '') : (p && r.line && !r.line.startsWith(p.name.split(' ')[0]) && !r.line.startsWith(p.name) ? `${p.name.split(' ')[0]}は、` : '') + r.line),
           // 自信・信頼などの数字は出さない（2026-11-27 段5）。残るのは「話は続く」「2週間不在」やクラブの数（予算・評判など）だけ
           r.small ? h('div', { class: 'chip trait', style: 'align-self:flex-start' }, r.small) : null,
           r.leave ? h('div', { class: 'insight bad' }, r.leave) : null,
@@ -324,7 +324,7 @@
     const filtered = playerRows(w, ui);
     const f2 = (p, k) => k === 'all' || k === p.team || k === String(p.grade) || k === p.pos || (k === 'star' && !!p.kd) || (k === 'inj' && p.inj > 0);
     const FILT = [['all', '全員'], ['A', 'Aチーム'], ['B', 'Bチーム'], ['1', '高1'], ['2', '高2'], ['3', '高3'], ['GK', 'GK'], ['DF', 'DF'], ['MF', 'MF'], ['FW', 'FW'], ['star', '課題中'], ['inj', '怪我']];
-    const selStyle = 'padding:3px 4px;min-height:34px;border:1px solid #b9c7de;border-radius:8px;font:inherit;font-size:12px;min-width:0';
+    const selStyle = 'padding:3px 4px;min-height:34px;border:1px solid #b9c7de;border-radius:8px;font:inherit;font-size:13.5px;min-width:0';
     const chips = h('select', { title: '絞り込み', style: selStyle }, ...FILT.map(([k, n]) => h('option', { value: k, selected: ui.pf === k }, (k === 'all' ? '絞り：' : '') + n + (k === 'all' ? '' : `（${all.filter((p) => f2(p, k)).length}）`))));
     chips.addEventListener('change', () => { ui.pf = chips.value; rerender(); });
     chips.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -337,10 +337,10 @@
     //   見出しの列はなくなったので、並べ替えは上の「並び」の札（押すと並べ替え、もう一度で逆順）。
     const SORTS = [['pos', '位置'], ['ovr', '総合'], ['grow', eye ? '将来' : '伸び'], ['form', '調子'], ['fat', '疲れ'], ['mins', '今季'], ['wk', '今週']];
     const lhead = h('div', { class: 'row plhead', style: 'gap:4px;flex-wrap:wrap;padding:1px 0 3px;border-bottom:1px solid var(--line)' },
-      h('span', { class: 'sub', style: 'font-size:11px;flex:none' }, '並び'),
-      SORTS.map(([k, n]) => h('button', { class: 'btn sm phbtn' + (ui.psort === k ? ' on' : ''), style: 'min-height:34px;padding:0 8px;font-size:12px', onclick: () => { if (ui.psort === k) ui.pdesc = ui.pdesc === false; else { ui.psort = k; ui.pdesc = true; } rerender(); } }, n + (ui.psort === k && k !== 'pos' ? (ui.pdesc === false ? '▲' : '▼') : ''))));
-    const marks = (p) => h('span', { class: 'pmarks', style: 'display:inline-flex;gap:2px;flex:none;align-items:center' }, p.kd && YA.kadaiDef ? h('span', { class: 'chip trait kchip', style: 'font-size:10.5px;padding:0 4px;line-height:16px' }, YA.kadaiDef(p.kd.t).short) : null, w.captain === p.id ? h('b', { style: 'color:var(--navy)', title: '' }, 'C') : null, p.inj > 0 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '怪我') : null, p.unrest >= 3 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '不満') : null);
-    const kv = (k, v) => h('span', { style: 'display:inline-flex;align-items:center;gap:3px;flex:none' }, h('span', { class: 'sub', style: 'font-size:10.5px' }, k), v);
+      h('span', { class: 'sub', style: 'font-size:12.5px;flex:none' }, '並び'),
+      SORTS.map(([k, n]) => h('button', { class: 'btn sm phbtn' + (ui.psort === k ? ' on' : ''), style: 'min-height:34px;padding:0 5px;font-size:13.5px', onclick: () => { if (ui.psort === k) ui.pdesc = ui.pdesc === false; else { ui.psort = k; ui.pdesc = true; } rerender(); } }, n + (ui.psort === k && k !== 'pos' ? (ui.pdesc === false ? '▲' : '▼') : ''))));
+    const marks = (p) => h('span', { class: 'pmarks', style: 'display:inline-flex;gap:2px;flex:none;align-items:center' }, p.kd && YA.kadaiDef ? h('span', { class: 'chip trait kchip', style: 'font-size:12.5px;padding:0 4px;line-height:16px' }, YA.kadaiDef(p.kd.t).short) : null, w.captain === p.id ? h('b', { style: 'color:var(--navy)', title: '' }, 'C') : null, p.inj > 0 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '怪我') : null, p.unrest >= 3 ? h('span', { class: 'fit bad', style: 'padding:0 2px' }, '不満') : null);
+    const kv = (k, v) => h('span', { style: 'display:inline-flex;align-items:center;gap:3px;flex:none' }, h('span', { class: 'sub', style: 'font-size:12.5px' }, k), v);
     const list = h('div', { class: 'plist scroll ptable', style: 'flex:1;min-height:0' }, filtered.map((p) => {
       const sa = seasonA(w, p);
       const wg = weekGain(w, p);
@@ -348,12 +348,12 @@
         h('span', { class: 'prow1', style: 'display:flex;align-items:center;gap:6px;min-width:0' },
           YA.faceEl(w, p, 34), posc(p),
           h('span', { class: 'num', style: 'flex:none' }, p.num),
-          h('span', { class: 'nm', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px' }, p.name),
+          h('span', { class: 'nm', style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px' }, p.name),
           marks(p),
-          h('span', { style: 'flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.05' }, h('span', { class: 'sub', style: 'font-size:10.5px' }, '総合'), h('b', { class: 'povr', style: 'font-size:16px' }, YA.rating(p)))),
-        h('span', { class: 'prow2', style: 'display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:11.5px;padding-left:40px' },
-          h('span', { style: 'color:#9fb0cc;flex:none' }, gradeName(p.grade) + ' ' + p.team),
-          kv(eye ? '将来' : '伸び', h('b', { style: 'color:#7a8aa6' }, eye ? '→' + YA.futurePoint(p) : '★' + YA.coachStars(w, p))),
+          h('span', { style: 'flex:none;display:flex;flex-direction:column;align-items:center;line-height:1.05' }, h('span', { class: 'sub', style: 'font-size:12.5px' }, '総合'), h('b', { class: 'povr', style: 'font-size:17px' }, YA.rating(p)))),
+        h('span', { class: 'prow2', style: 'display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:13.5px;padding-left:40px' },
+          h('span', { style: 'color:var(--sub);flex:none' }, gradeName(p.grade) + ' ' + p.team),
+          kv(eye ? '将来' : '伸び', h('b', {}, eye ? '→' + YA.futurePoint(p) : '★' + YA.coachStars(w, p))),
           kv('調子', formArrow(p)),
           kv('疲れ', fatBar(p, 36)),
           sa.gp ? kv('今季', h('span', {}, `${sa.gp}試合 ${sa.g}点${sa.avg != null ? ' ' + sa.avg.toFixed(1) : ''}`)) : null,
@@ -362,18 +362,18 @@
     const head = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('div', { class: 'h', style: 'margin-right:4px' }, `選手（${filtered.length}人）`), sorts, chips);
     const card = h('div', { class: 'card pbody', style: 'flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px;gap:4px' }, head, lhead, list);
     main.append(h('div', { style: 'flex:1;min-height:0;display:flex' }, card));
-    if (ui._plistTop) list.scrollTop = ui._plistTop;
+    if (ui._plistTop) { list.scrollTop = ui._plistTop; ui._plistTop = 0; } // 一度きり：残すと、上へ戻してから並べ替えたときに前の位置へ戻る
   }
   // 能力の数字の表（FM のプロフィール：技術・頭・体の3列。GK は GK の能力）
   function abTable(p) {
     const isGK = p.pos === 'GK';
     const groups = isGK ? [['GK', YA.AB_GK], ['頭', YA.AB_MENTAL], ['体', YA.AB_PHYS]] : [['技術', YA.AB_TECH], ['頭', YA.AB_MENTAL], ['体', YA.AB_PHYS]];
-    const col = (v) => (v >= 16 ? '#1a8a4a' : v >= 12 ? 'var(--navy)' : v >= 8 ? '#5a6a84' : '#c8402f');
+    const col = (v) => (v >= 16 ? '#1a8a4a' : v >= 12 ? 'var(--navy)' : v >= 8 ? 'var(--ink)' : '#c8402f');
     const up = (n) => (YA.growthOf(p).month[n]) || (p.gain && p.gain[n]) || 0;
     return h('div', { class: 'abtable', style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px' }, groups.map(([gn, ns]) => h('div', { class: 'abcol', style: 'min-width:0' },
-      h('div', { style: 'font-size:11px;font-weight:900;color:var(--navy);border-bottom:1px solid var(--line);margin-bottom:2px' }, gn),
+      h('div', { style: 'font-size:12.5px;font-weight:900;color:var(--navy);border-bottom:1px solid var(--line);margin-bottom:2px' }, gn),
       // 名前が切れるときは押すと全部出る（tip）
-      (ns || []).filter((n) => p.ab[n] != null).map((n) => h('div', { class: 'abrow', style: 'display:flex;justify-content:space-between;gap:2px;font-size:10.5px;line-height:1.42' }, h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', 'data-tip': n }, n), h('b', { style: 'flex:none;color:' + col(p.ab[n]) }, String(Math.round(p.ab[n])), up(n) > 0 ? h('small', { style: 'color:#1e6b37;margin-left:1px' }, '▲') : null))))));
+      (ns || []).filter((n) => p.ab[n] != null).map((n) => h('div', { class: 'abrow', style: 'display:flex;justify-content:space-between;gap:2px;font-size:12.5px;line-height:1.42' }, h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', 'data-tip': n }, n), h('b', { style: 'flex:none;color:' + col(p.ab[n]) }, String(Math.round(p.ab[n])), up(n) > 0 ? h('small', { style: 'color:#1e6b37;margin-left:1px' }, '▲') : null))))));
   }
   // プロフィール：3列（能力の表／伸び方・プロフィール・ポジションの図／状態・試合・特性・性格と相性・課題中のこの子と）。
   // 2026-11-28 機能の整理：「直近の試合」はなくした（成績と経歴にある）。概要の「コーチの見立て」はコーチの報告へ、「記録」は成績と経歴へ。
@@ -386,7 +386,7 @@
     const by = (t) => secs.find((s) => { const hd = s.querySelector(':scope > .ovh'); return hd && hd.textContent.startsWith(t); }) || null;
     const tight = (s) => { if (!s) return s; s.style.padding = '3px 7px'; const hd = s.querySelector(':scope > .ovh'); if (hd) hd.style.marginBottom = '1px'; return s; };
     // 1行で切って、全文は押すと出す
-    const one = (el, fs) => { if (!el) return el; const t = el.textContent; el.style.cssText += `;font-size:${fs || 10.5}px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0`; if (t) el.setAttribute('data-tip', t); return el; };
+    const one = (el, fs) => { if (!el) return el; const t = el.textContent; el.style.cssText += `;font-size:${fs || 12.5}px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0`; if (t) el.setAttribute('data-tip', t); return el; };
     const col = () => h('div', { class: 'pcol', style: 'display:flex;flex-direction:column;gap:4px;min-width:0' });
     // 1列目：能力の表
     const abSec = tight(h('div', { class: 'psec ovsec' }, h('div', { class: 'ovh' }, '能力'), abTable(p)));
@@ -400,8 +400,8 @@
         // 「・…ふつう」の札は外して目立つものだけ並べる（全部は押すと出る）
         const all = chips.map((c) => c.textContent);
         const show = chips.filter((c) => !/^・/.test(c.textContent));
-        for (const c of show) c.style.cssText = 'font-size:10.5px;padding:0 5px;line-height:16px;white-space:nowrap;flex:none';
-        const row = h('div', { class: 'ovsec phid', style: 'padding:3px 7px;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap', tip: all.join('／') + (eyeT ? '　' + eyeT : '') }, h('div', { class: 'ovh', style: 'margin-bottom:0;flex:none' }, '伸び方'), ...(show.length ? show : [h('span', { class: 'sub', style: 'font-size:10.5px' }, 'どれもふつう')]));
+        for (const c of show) c.style.cssText = 'font-size:12.5px;padding:0 5px;line-height:16px;white-space:nowrap;flex:none';
+        const row = h('div', { class: 'ovsec phid', style: 'padding:3px 7px;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap', tip: all.join('／') + (eyeT ? '　' + eyeT : '') }, h('div', { class: 'ovh', style: 'margin-bottom:0;flex:none' }, '伸び方'), ...(show.length ? show : [h('span', { class: 'sub', style: 'font-size:12.5px' }, 'どれもふつう')]));
         c2.append(row);
         if (eyeSec) { tight(eyeSec); one(eyeSec.querySelector('.ovtext'), 10.5); c2.append(eyeSec); }
       }
@@ -410,7 +410,7 @@
         for (const r of [...prof.querySelectorAll('.ovrow')]) {
           const k = (r.querySelector('.k') || {}).textContent;
           if (['学年', '利き足', '性格', '事情'].includes(k)) { r.remove(); continue; }
-          r.style.cssText = 'font-size:11px;line-height:1.4;gap:5px';
+          r.style.cssText = 'font-size:12.5px;line-height:1.4;gap:5px';
           const kk = r.querySelector('.k'); if (kk) kk.style.cssText = 'width:34px;flex:none;white-space:nowrap';
           const v = r.querySelector('.v'); if (v) { v.style.cssText = 'min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; v.setAttribute('data-tip', v.textContent); }
         }
@@ -422,7 +422,7 @@
         const svg = pos.querySelector('svg.posmap');
         const dl = prof.querySelector('.ovdl');
         if (svg) svg.style.cssText = 'display:block;width:84px;height:auto';
-        const nt = pos.querySelector('.ovnote'); if (nt) { nt.style.cssText += ';margin-top:0;font-size:10px;justify-content:flex-start;gap:1px'; }
+        const nt = pos.querySelector('.ovnote'); if (nt) { nt.style.cssText += ';margin-top:0;font-size:12.5px;justify-content:flex-start;gap:1px'; }
         const ph = pos.querySelector(':scope > .ovh');
         prof.querySelector(':scope > .ovh').textContent = 'プロフィール・ポジション';
         if (dl) { const lf = h('div', { style: 'flex:1;min-width:0' }); const wd = h('div', { style: 'display:flex;gap:5px;align-items:flex-start' }, lf, h('div', { style: 'flex:none;display:flex;flex-direction:column;gap:1px' }, svg, nt)); dl.replaceWith(wd); lf.append(dl); }
@@ -442,7 +442,7 @@
         const stats = gm.querySelector('.ovstats');
         if (stats) {
           const parts = [...stats.children].map((d) => `${(d.querySelector('small') || {}).textContent || ''} ${(d.querySelector('b') || {}).textContent || ''}`.trim());
-          stats.replaceWith(h('div', { class: 'ovstats1', style: 'font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, parts.join('・')));
+          stats.replaceWith(h('div', { class: 'ovstats1', style: 'font-size:12.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, parts.join('・')));
         }
         for (const x of [...gm.querySelectorAll(':scope > .sub')]) x.remove(); // 「まだ記録した試合がありません」の説明は成績と経歴にある
         if (hd) { hd.style.cssText += ';display:inline;margin-right:5px'; const line = gm.querySelector('.ovstats1'); if (line) { line.style.display = 'inline'; } }
@@ -451,7 +451,7 @@
       }
       const tr = tight(by('特性'));
       if (tr) {
-        for (const c of tr.querySelectorAll('.ovchips .chip')) c.style.cssText += ';font-size:10.5px;padding:0 5px;line-height:16px';
+        for (const c of tr.querySelectorAll('.ovchips .chip')) c.style.cssText += ';font-size:12.5px;padding:0 5px;line-height:16px';
         const trx = tr.querySelector('.trx');
         if (trx) {
           const lines = [...trx.children];
@@ -480,7 +480,7 @@
         for (const x of [...ks.querySelectorAll(':scope > .ovtext')]) { ks.setAttribute('data-tip', x.textContent); x.remove(); }
         for (const x of ks.querySelectorAll(':scope > .ovinfo')) {
           const b = x.querySelector('b');
-          if (b && b.textContent === '日誌') { const ent = [...x.querySelectorAll(':scope > div')]; const all = ent.map((e) => e.textContent).join('／'); x.replaceChildren(h('b', { style: 'font-size:10.5px;margin-right:4px' }, '日誌'), ent[0] ? ent[0].textContent : ''); x.setAttribute('data-tip', '日誌：' + all); x.style.cssText = 'font-size:10.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;padding:0;background:none'; continue; }
+          if (b && b.textContent === '日誌') { const ent = [...x.querySelectorAll(':scope > div')]; const all = ent.map((e) => e.textContent).join('／'); x.replaceChildren(h('b', { style: 'font-size:12.5px;margin-right:4px' }, '日誌'), ent[0] ? ent[0].textContent : ''); x.setAttribute('data-tip', '日誌：' + all); x.style.cssText = 'font-size:12.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:0;padding:0;background:none'; continue; }
           one(x, 10.5);
         }
         // 3行より多いときは、1行目と日誌を残し、あいだを押すと出る1行にまとめる
@@ -537,14 +537,14 @@
     //   3段目＝操作 Bに回す・比べる・◀ N/M ▶）。横に詰めて切るのをやめ、折り返して全部読めるようにした
     const nowrap = 'display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap;min-width:0';
     const row1 = h('div', { class: 'phead1', style: nowrap },
-      posc(sel), h('b', { class: 'pname', style: 'font-size:16px;color:var(--navy);min-width:0;overflow-wrap:anywhere' }, `${sel.num} ${sel.name}`),
+      posc(sel), h('b', { class: 'pname', style: 'font-size:17px;color:var(--navy);min-width:0;overflow-wrap:anywhere' }, `${sel.num} ${sel.name}`),
       h('span', { style: 'flex-basis:100%;height:0' }),
       h('span', { class: 'chip gray', style: 'flex:none' }, `${gradeName(sel.grade)} / ${sel.team}チーム`),
       h('span', { class: 'chip', style: 'flex:none;background:var(--navy);color:#fff;font-weight:800' }, '総合 ' + YA.rating(sel)),
       (YA.ent && YA.ent.eye && YA.futurePoint) ? h('span', { class: 'chip trait', style: 'flex:none', tip: '見抜く目：' + YA.futureRange(w, sel).text }, '将来 ' + YA.futurePoint(sel)) : h('span', { class: 'chip trait', style: 'flex:none', tip: '伸びしろ：' + YA.futureRange(w, sel).text }, '伸びしろ ', YA.starsEl([YA.coachStars(w, sel), YA.coachStars(w, sel)])));
     const info2 = h('span', { class: 'pinfo2', style: nowrap + ';flex:1 1 100%' },
       persTop.length ? h('span', { class: 'chip pers', style: 'flex:none' }, persTop.join('・')) : null,
-      h('span', { class: 'sub', style: 'font-size:11px;flex:none;white-space:nowrap' }, `${sel.foot === 'L' ? '左足' : sel.foot === 'B' ? '両足' : '右足'}・${sel.height}cm`),
+      h('span', { class: 'sub', style: 'font-size:12.5px;flex:none;white-space:nowrap' }, `${sel.foot === 'L' ? '左足' : sel.foot === 'B' ? '両足' : '右足'}・${sel.height}cm`),
       ...flags(sel).filter(Boolean).map((e) => { e.style.flex = 'none'; e.style.whiteSpace = 'nowrap'; return e; }));
     const row2 = h('div', { class: 'phead2', style: nowrap },
       info2,
@@ -553,7 +553,7 @@
         h('button', { class: 'btn sm', style: 'min-height:36px', onclick: () => YA.compareModal(w, sel) }, '比べる'),
         h('span', { style: 'flex:1' }),
         h('button', { class: 'btn sm', style: 'min-height:36px;min-width:40px', 'aria-label': '前の選手', onclick: () => go(-1) }, '◀'),
-        h('span', { class: 'sub', style: 'font-size:11px' }, `${ix + 1}/${rows.length}`),
+        h('span', { class: 'sub', style: 'font-size:12.5px' }, `${ix + 1}/${rows.length}`),
         h('button', { class: 'btn sm', style: 'min-height:36px;min-width:40px', 'aria-label': '次の選手', onclick: () => go(1) }, '▶')));
     const head = h('div', { class: 'phead', style: 'display:flex;flex-direction:column;gap:4px;padding:1px 2px 0;flex:none' },
       h('div', { style: 'display:flex;align-items:flex-start;gap:6px;min-width:0' },
@@ -579,7 +579,7 @@
       const near = YA.rating(sel) >= cut ? 'トップの登録に入れる力があります' : `登録の目安まであと総合力${Math.max(1, Math.round(cut - YA.rating(sel)))}`;
       const path = { abroad: '海外へ挑戦', pro: '他のプロへ', univ: '大学へ', corp: '社会人として続ける', quit: 'サッカーはやめる' }[sel._p2];
       careerEl = (h('div', { class: 'pcareer', style: 'border-top:1px dashed var(--line);padding-top:3px;margin-top:2px' },
-        h('b', { style: 'font-size:12px' }, '進路'),
+        h('b', { style: 'font-size:13.5px' }, '進路'),
         h('div', { class: 'note', style: 'color:var(--ink);line-height:1.35' }, `本人の希望：${wish}／トップへの近さ：${near}${rk ? `（同じポジションで${rk.n}番目くらい／${rk.of}人中）` : ''}${path ? `／選んだ道：${path}` : ''}`)));
     }
 
@@ -599,12 +599,12 @@
         if (hd) hd.style.marginBottom = '1px';
         const tx = r.querySelector('.ovtext');
         // 見立ての文の前半（長所と課題）は下の＋－の並びと同じなので、学年での位置と伸びの見込みの文だけ残す（全文は押すと出る）
-        if (tx) { const full = tx.textContent; const i = full.indexOf('いまは'); if (i > 0) { tx.textContent = full.slice(i); tx.setAttribute('data-tip', full); } tx.style.cssText = 'font-size:11.5px;line-height:1.45'; }
+        if (tx) { const full = tx.textContent; const i = full.indexOf('いまは'); if (i > 0) { tx.textContent = full.slice(i); tx.setAttribute('data-tip', full); } tx.style.cssText = 'font-size:13.5px;line-height:1.45'; }
         const pcx = r.querySelector('.ovpc');
-        if (pcx) { pcx.style.cssText = 'grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;margin-top:2px;font-size:11px;line-height:1.45'; for (const c of pcx.children) c.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; }
+        if (pcx) { pcx.style.cssText = 'grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;margin-top:2px;font-size:12.5px;line-height:1.45'; for (const c of pcx.children) c.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; }
         // いま・将来の行は1行に（総合と伸びしろの星は上の帯にある）
         const ol = r.querySelector('.ovline');
-        if (ol) ol.replaceWith(h('div', { class: 'ovline', style: 'margin-top:2px;padding-top:2px;font-size:11px;gap:4px' }, h('span', { class: 'sub' }, '将来の見立て'), h('b', {}, YA.futureWords(w, sel))));
+        if (ol) ol.replaceWith(h('div', { class: 'ovline', style: 'margin-top:2px;padding-top:2px;font-size:12.5px;gap:4px' }, h('span', { class: 'sub' }, '将来の見立て'), h('b', {}, YA.futureWords(w, sel))));
         rightC.append(r);
       }
       if (YA.diagnoseEl) {
@@ -626,20 +626,20 @@
       const rel = YA.relOf ? YA.relOf(w, sel.id) : [];
       const small = 'padding:3px 7px;min-width:0';
       const head = (t, ...k) => h('div', { style: 'display:flex;align-items:center;gap:4px;min-height:18px' }, h('div', { class: 'ovh', style: 'margin-bottom:0;white-space:nowrap' }, t), ...k);
-      const chip = (t, cls) => h('span', { class: 'chip ' + (cls || 'gray'), style: 'font-size:10.5px;padding:0 5px;line-height:16px;white-space:nowrap' }, t);
+      const chip = (t, cls) => h('span', { class: 'chip ' + (cls || 'gray'), style: 'font-size:12.5px;padding:0 5px;line-height:16px;white-space:nowrap' }, t);
       const cond = h('div', { class: 'ovsec pcond', style: small, tip: 'コーチの一言：' + tip },
-        head('調子と性格', h('span', { class: 'sub', style: 'font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, '押すとコーチの一言')),
+        head('調子と性格', h('span', { class: 'sub', style: 'font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, '押すとコーチの一言')),
         h('div', { style: 'display:flex;flex-wrap:wrap;gap:2px' }, chip(`自信 ${Math.round(sel.conf)}${g(sel.conf, 35, 70) === 'ふつう' ? '' : '（' + g(sel.conf, 35, 70) + '）'}`), chip(`疲れ ${Math.round(sel.fat)}`), sel.unrest > 1.5 ? chip(unrest, 'pers') : null, sel.inj > 0 ? chip(`怪我 あと${sel.inj}週`, 'pers') : null,
-          ...pers.map((t) => chip(t, 'pers')), persNorm && !pers.length ? h('span', { class: 'sub', style: 'font-size:10.5px' }, '性格はどれもふつう') : null,
+          ...pers.map((t) => chip(t, 'pers')), persNorm && !pers.length ? h('span', { class: 'sub', style: 'font-size:12.5px' }, '性格はどれもふつう') : null,
           ...rel.slice(0, 1).map((x) => chip((x.k === 'friend' ? '仲良し ' : 'ライバル ') + x.other.name.split(' ')[0], x.k === 'friend' ? 'trait' : 'instr'))));
       const bgT = YA.bgText ? YA.bgText(w, sel) : '';
       const bg = h('div', { class: 'ovsec pbg', style: small, tip: bgT ? '事情：' + bgT : '' },
         head('事情'),
-        h('div', { style: 'font-size:11px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }, bgT || 'まだ分からない'));
+        h('div', { style: 'font-size:12.5px;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden' }, bgT || 'まだ分からない'));
       const posBox = h('div', { class: 'ovsec ppos', style: small },
-        head('ポジション', h('button', { class: 'btn sm', style: 'min-height:24px;padding:0 6px;font-size:10.5px;margin-left:auto', disabled: sel.pos === 'GK', why: 'GK はポジションを変えられません', onclick: () => posModal(w, sel) }, '変える')),
-        h('div', { style: 'font-size:11px;line-height:1.35;white-space:nowrap' }, `登録 ${YA.POS_LABEL[sel.main]}／向き ${sel.bestKnown || sel.pos === 'GK' ? YA.POS_LABEL[sel.best] : '？'}`),
-        sel.adapt > 0 ? h('span', { class: 'fit bad', style: 'font-size:10.5px' }, `慣れるまで${sel.adapt}週`) : null);
+        head('ポジション', h('button', { class: 'btn sm', style: 'min-height:24px;padding:0 6px;font-size:12.5px;margin-left:auto', disabled: sel.pos === 'GK', why: 'GK はポジションを変えられません', onclick: () => posModal(w, sel) }, '変える')),
+        h('div', { style: 'font-size:12.5px;line-height:1.35;white-space:nowrap' }, `登録 ${YA.POS_LABEL[sel.main]}／向き ${sel.bestKnown || sel.pos === 'GK' ? YA.POS_LABEL[sel.best] : '？'}`),
+        sel.adapt > 0 ? h('span', { class: 'fit bad', style: 'font-size:12.5px' }, `慣れるまで${sel.adapt}週`) : null);
       rep.append(h('div', { class: 'pfoot', style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-items:stretch' }, growthBox(sel), posBox, cond, bg));
       if (careerEl) rep.append(careerEl);
     }
@@ -733,9 +733,9 @@
     dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]); dot.setAttribute('r', '3'); dot.setAttribute('fill', '#1f6feb');
     svg.append(dot);
     const d0 = now - vals[0];
-    box.append(h('div', { style: 'display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap' }, h('div', { class: 'ovh', style: 'margin-bottom:0' }, '伸び'), h('b', {}, `総合力 ${now}`), h('span', { class: 'sub' }, vals.length > 1 ? `（${d0 >= 0 ? '+' : ''}${d0}）` : ''),
-      h('button', { class: 'btn sm', style: 'min-height:22px;padding:0 6px;font-size:10.5px;margin-left:auto', onclick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); levelTable(now); } }, '水準の表')));
-    box.append(h('div', { style: 'display:flex;align-items:center;gap:5px;font-size:11px;line-height:1.35;white-space:nowrap' }, vals.length > 1 ? svg : null,
+    box.append(h('div', { style: 'display:flex;align-items:center;gap:4px;font-size:12.5px;white-space:nowrap' }, h('div', { class: 'ovh', style: 'margin-bottom:0' }, '伸び'), h('b', {}, `総合力 ${now}`), h('span', { class: 'sub' }, vals.length > 1 ? `（${d0 >= 0 ? '+' : ''}${d0}）` : ''),
+      h('button', { class: 'btn sm', style: 'min-height:22px;padding:0 6px;font-size:12.5px;margin-left:auto', onclick: (e) => { if (e && e.stopPropagation) e.stopPropagation(); levelTable(now); } }, '水準の表')));
+    box.append(h('div', { style: 'display:flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.35;white-space:nowrap' }, vals.length > 1 ? svg : null,
       h('span', {}, '今月 ', h('b', { style: 'color:#1a9d57' }, sum(G.month) ? '+' + sum(G.month) : '伸びなし'), '　今年 ', h('b', {}, sum(G.year) ? '+' + sum(G.year) : '伸びなし'))));
     return box;
   }
@@ -829,7 +829,7 @@
     } else {
       body.append(h('div', { class: 'h' }, '設定'));
       body.append(h('div', { class: 'row', style: 'margin:6px 0' }, h('span', { class: 'grow' }, '試合の自動停止（前半終了・得点・失点・残り15分）'), h('button', { class: 'btn sm' + (ui.autoStop ? ' on' : ''), onclick: () => { ui.autoStop = !ui.autoStop; U().store.set('autoStop', ui.autoStop); rerender(); } }, ui.autoStop ? 'ON' : 'OFF')));
-      body.append(h('div', { class: 'h', style: 'margin-top:12px' }, '最初からやり直す'), h('div', { class: 'note' }, '36人も成績も消えて、新しい世界が始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#b02020', onclick: () => modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(420px,95%);padding:12px;gap:8px' }, h('div', { class: 'h' }, '本当に最初からやり直しますか'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: close }, 'やめる'), h('button', { class: 'btn pri', onclick: () => { ui.w = YA.newWorld((Date.now() % 90000) + 7); ui.view = 'pre'; ui.pSel = null; ui.tab = 'home'; YA.saveWorld(); close(); rerender(); } }, 'やり直す')))) }, '最初からやり直す'));
+      body.append(h('div', { class: 'h', style: 'margin-top:12px' }, '最初からやり直す'), h('div', { class: 'note' }, '36人も成績も消えて、新しい世界が始まります。'), h('button', { class: 'btn', style: 'margin-top:5px;color:#ffb0a4', onclick: () => modal((close) => h('div', { class: 'sheet-in', style: 'flex:none;align-self:center;margin:auto;width:min(420px,95%);padding:12px;gap:8px' }, h('div', { class: 'h' }, '本当に最初からやり直しますか'), h('div', { class: 'row' }, h('button', { class: 'btn', onclick: close }, 'やめる'), h('button', { class: 'btn pri', onclick: () => { ui.w = YA.newWorld((Date.now() % 90000) + 7); ui.view = 'pre'; ui.pSel = null; ui.tab = 'home'; YA.saveWorld(); close(); rerender(); } }, 'やり直す')))) }, '最初からやり直す'));
     }
     main.append(h('div', { style: 'flex:1;min-height:0;display:flex;flex-direction:column;gap:6px' }, tabs, body));
   }

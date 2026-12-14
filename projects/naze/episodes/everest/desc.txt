@@ -1,0 +1,36 @@
+エベレストの頂上の石から、ウミユリや三葉虫という、海の底の生き物のかけらが見つかっています。
+「昔は海で、インドがぶつかって持ち上がった」だけでは、年が2億年も合いません。水は来たのか。いつの海か。なぜ沈まず、削られず、焼けずに残ったのか。5つの謎を、ふもとから順に登ります。
+
+{chapters}
+
+■ 出典
+・Myrow et al.(2009) GSA Bulletin 120：頂上の6m下の石のウミユリと三葉虫のかけら、ふもとの同じ層とのつながり(元は Sakai et al. 2005 Island Arc 14)
+・国際地質科学連合 IUGS Geoheritage「The Ordovician rocks of Mount Everest」：頂上の石灰岩は約4億5千万年前の、暖かく浅い海でできた。年代は1970年代に確定
+・Odell(1967) Geological Magazine 104(Gansser 1964 の引用)：1956年にスイス隊が持ち帰った頂上の石と、ウミユリのかけら
+・Merton College, Oxford(Everest timeline)：1924年6月8日のオデルの記録
+・レオナルド・ダ・ビンチの手稿(Richter 編、Project Gutenberg)：貝が1日に進む距離、40日、250マイル、何段にも重なる貝。1日約2m、40日で約100m は、この動画での換算です
+・USGS(アメリカ地質調査所)：氷がすべてとけたときの海面(約70m)、「This Dynamic Earth」のインドの動き
+・アメリカ自然史博物館：三葉虫の絶滅(約2億5千万年前)
+・van Hinsbergen et al.(2012) PNAS：ぶつかったあとに近づいた距離(最大約3,600km)
+・Argand(1924)「La tectonique de l'Asie」、リーズ大学・ミシガン大学の教材：もぐりこむインド、チベットの下の地殻の厚さ(約70km)
+・Scharping(2025) Eos「How to Build the World's Highest Mountain」：石灰岩の層の高さ、年約2mmの上昇、はがれて重なる岩、2つの説、高さの限りという見方
+・ネパールと中国の共同発表(2020年12月8日)：8,848.86m
+・Han et al.(2024) Nature Geoscience 17：川のつながりと、15〜50mの上昇(異論もあります)
+・Dielforder et al.(2020) Nature 582：山の高さと、力のつりあい
+・Corthouts et al.(2016) Lithosphere 8：頂上の石が経験した温度(250℃以上)
+・Searle(1999) Journal of the Geological Society 156、Searle et al.(2003)、Burchfiel et al.(1992)：断層、35km以上のずれ、下の岩の温度と深さ
+・画面の出典の短い書き方：Sakai ほか 2005、Myrow ほか 2009、IUGS、Eos 2025、van Hinsbergen ほか 2012、Dielforder ほか 2020、Han ほか 2024、Searle 1999、Searle ほか 2003
+・論文の一部は、要旨や、ほかの論文での引用で確認しています
+・「頂上の石は、ふた」「だから残った」という言い方は、温度の差と断層のずれの資料をもとにした、この動画でのまとめ方です
+・断面図、化石の図、貝の図、昔のインドの地図は、説明のための概念図です。長さや傾きは、見やすく変えています。石の中の化石は、形の図です。実物の写真ではありません
+・サムネイルは、下の2枚の実物の写真を1つに合わせたイメージです。写っているウミユリの化石は、ドイツのホルツマーデンのもので、エベレストで見つかったものではありません。頂上の石にあるのは、1mmほどのかけらです
+
+■ 写真(動画とサムネイル。Wikimedia Commons。切り抜き・合成・色の調整・文字入れをしています)
+・Mount Everest from Rongbuk / Wikimedia Commons(パブリックドメイン)
+https://commons.wikimedia.org/wiki/File:Mount_Everest_from_Rongbuk_may_2005.JPG
+・Seirocrinus subsingularis, view 2(CC0)
+https://commons.wikimedia.org/wiki/File:Seirocrinus_subsingularis,_view_2,_Jurassic,_Hlzmaden_Black_Shale_Formation,_Holzmaden,_Germany.JPG
+・地図：NASA Blue Marble、Terrain Tiles
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社

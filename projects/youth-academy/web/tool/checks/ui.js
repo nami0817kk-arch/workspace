@@ -45,7 +45,7 @@ module.exports = (YA, ok) => {
     const intro = JSON.stringify(YA.INTRO || []) + JSON.stringify(YA.COACH_TIPS || {});
     ok(intro.includes('この週で行く') && !/練習を確定して週を進める|週を進める」/.test(intro), 'ui: 最初の説明とコーチの一言も「この週で行く」');
     // 練習の画面はなくした（簡素化 2026-12-09）。ホームの1か所だけで、大きさは同じ定数
-    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length === 1 && /WEEK_GO_STYLE = 'min-height:42px;font-size:14px'/.test(v), 'ui: 「この週で行く」はホームの1か所だけ（42px・14px）');
+    ok((v.match(/style: WEEK_GO_STYLE/g) || []).length === 1 && /WEEK_GO_STYLE = 'min-height:42px;font-size:15.5px'/.test(v), 'ui: 「この週で行く」はホームの1か所だけ（42px・15.5px）');
     // 練習は常におまかせ。「先週と同じ」「練習を組む」のボタンは無い（簡素化 2026-12-09）
     ok(!/sameAsLast|先週と同じ|'練習を組む/.test(v) && v.includes('YA.autoPlan(w)'), 'ui: 練習を組むボタン・「先週と同じ」は無く、週を進めるとおまかせで組む');
   }
