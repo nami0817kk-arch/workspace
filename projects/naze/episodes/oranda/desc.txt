@@ -5,9 +5,11 @@
 {chapters}
 
 ■ 出典
-標高: AHN（オランダ政府、PDOK）。海より低い面積の割合・地点の高さは、この標高から自分で計測
+海より低い土地の割合（約26%）: オランダ環境評価庁（PBL）
+標高: AHN（オランダ政府、PDOK）。干した海の割合・地点の高さは、この標高から自分で計測
 空中写真: Beeldmateriaal.nl（PDOK、CC BY 4.0）
 市町村の境: Kadaster（PDOK）／東京の標高・空中写真: 国土地理院
+イギリスの地図: NASA Blue Marble（GIBS）、標高 Terrain Tiles、国境 Natural Earth
 千年の沈下・泥炭: Erkens, van der Meulen, Middelkoop (2016) Hydrogeology Journal 24, 551-568
 いまの沈下の速さ: Wageningen University & Research 報告 3420 (2025)
 ポンプを止めた場合の計算: Vernooij & Vermaat (2009) Landschap 26(2)
