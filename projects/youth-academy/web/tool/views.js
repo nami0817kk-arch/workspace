@@ -1375,6 +1375,8 @@ async function clearEvents() {
       await sleep(10);
       ok(/セーブ枠（いま\d枠・無料は1枠）/.test(txt()), '課金: セーブ枠の見出しは「いまN枠・無料は1枠」');
       ok(/最後に保存できた時刻|まだ保存していません/.test(txt()), '課金: 設定に最後に保存できた時刻');
+      for (const b of d.querySelectorAll('button[data-page]')) b.click();
+      ok(posted.filter((m) => m.cmd === 'open').map((m) => m.page).join() === 'privacy,terms,support', '設定からプライバシーポリシー・利用規約・サポートを開ける');
       btn('ショップ', d.querySelector('#main .tabs')).click();
       await sleep(10);
       ok(txt().includes('ご褒美の動画'), 'ほか → ショップにご褒美の動画（ホームから移した）');

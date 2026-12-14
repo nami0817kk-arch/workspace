@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'boot.dart';
@@ -82,6 +83,7 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
       prefs: widget.prefs,
       ads: createAdService(),
       purchases: createPurchaseService(),
+      openUrl: (u) => launchUrl(u, mode: LaunchMode.externalApplication),
       send: (json) {
         if (!mounted) return;
         unawaited(_web.runJavaScript('window.YAnative && window.YAnative.onMsg(${jsonEncode(json)});'));

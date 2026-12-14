@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
   shared_preferences: ^2.5.5
   webview_flutter: ^4.13.0
+  url_launcher: ^6.3.2
   google_mobile_ads: ^9.1.0
   in_app_purchase: ^3.3.1
   # 端末の購入記録（StoreKit 2 の Transaction.all）を読んで、返金・入れ直しを起動時に照らし合わせる

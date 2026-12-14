@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .chip.gold{background:linear-gradient(180deg,#fff3c4,#f2c94c);color:#5a3d00;border:1px solid #c99a00;font-weight:900}
 .chip.awake{background:linear-gradient(180deg,#ffe58a,#ffc93a);color:#4a3200;border:1px solid #d9a400;font-weight:900}
 .chip.instr{background:#ecdcff;color:#5a2a9a;border:1px solid #c8a8f2}
-.chip.gray{background:#eef2f8;color:var(--sub);border:1px solid var(--line)}
+.chip.gray{background:#eef2f8;color:#3d5275;border:1px solid var(--line)}
 .pos{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 5px;border-radius:10px;color:#fff;font-weight:900;font-size:11px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .pos.GK{background:var(--gk)}.pos.DF{background:var(--df)}.pos.MF{background:var(--mf)}.pos.FW{background:var(--fw)}
 .h{font-weight:900;color:var(--navy);font-size:13px}

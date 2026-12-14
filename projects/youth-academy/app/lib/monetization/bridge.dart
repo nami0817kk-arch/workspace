@@ -11,13 +11,14 @@ import 'purchase_service.dart';
 ///
 /// ページ → こちら：`YouthApp.postMessage('{"cmd":"buy","id":"..."}')`
 ///   cmd: hello（起動の挨拶）／ prices（価格の取り直し）／ buy ／ restore ／ useTicket ／ ticketSpent（serials）
+///        ／ open（page: privacy か terms か support。公開ページをブラウザで開く）
 ///        ／ ad（kind: interstitial か rewarded、tag、reward）／ adPrep（全画面を出す番になった）／ adClaimed（tag）
 /// こちら → ページ：`YAnative.onMsg('{"ev":"ent","v":{...}}')`
 ///   ev: ent（権利）／ prices ／ purchase ／ restore ／ adDone（tag, result, reward）／ adUnclaimed（list）
 ///
 /// 権利を書き込むのはここだけ（ページは読むだけ）。購入は [PurchaseService.onDelivered] で受け取る。
 class MonetizationBridge {
-  MonetizationBridge({required this.prefs, required this.ads, required this.purchases, required this.send}) {
+  MonetizationBridge({required this.prefs, required this.ads, required this.purchases, required this.send, this.openUrl}) {
     ent = Entitlements.load(prefs);
     purchases.onDelivered = _delivered;
     purchases.onRevoked = _revoked;
@@ -30,6 +31,11 @@ class MonetizationBridge {
   /// ページへ送る（JSON 文字列）。ページが開く前は捨ててよい（開いたあと hello で改めて送る）。
   final void Function(String json) send;
   late Entitlements ent;
+
+  /// 端末のブラウザで開く（設定の プライバシーポリシー・利用規約・サポート）。
+  final Future<void> Function(Uri url)? openUrl;
+  static const siteHost = 'youth-academy.pages.dev';
+  static const sitePages = {'privacy', 'terms', 'support'};
 
   /// 見終えたのに、ページがまだ受け取っていないご褒美の控え（ページが読み直されても渡すため）。`ya_` の外に置く。
   static const unclaimedKey = 'ad_unclaimed';
@@ -133,6 +139,10 @@ class MonetizationBridge {
         if (un.isNotEmpty) _emit({'ev': 'adUnclaimed', 'list': un});
       case 'prices':
         _sendPrices();
+      case 'open':
+        // 開けるのは自分の公開ページの3つだけ（URL はページから受け取らない）
+        final page = d['page'];
+        if (sitePages.contains(page)) await openUrl?.call(Uri.https(siteHost, '/$page.html'));
       case 'buy':
         final id = d['id'];
         if (id is! String) return true;
