@@ -71,7 +71,7 @@ ${['home', 'players', 'train', 'match', 'club', 'lineage', 'help', 'more'].map((
 /* ボタン：絵の台。ふつう＝紺、決める＝金、青、取り返せない＝赤 */
 .btn{${plate('btn_navy')};color:#eef3ff;box-shadow:none;text-shadow:0 1px 1px rgba(0,0,0,.6)}
 .btn:active{border-image-source:${u('btn_navy_on')};transform:translateY(1px);box-shadow:none}
-.btn.pri{border-image-source:${u('btn_gold')};color:#3a2700;text-shadow:0 1px 0 rgba(255,240,190,.6);box-shadow:none}
+.btn.pri{border-image-source:${u('btn_gold')};color:#1a1000;text-shadow:none;font-weight:800;box-shadow:none} /* 金の台に茶色の字と明るい影でにじんで読みにくかった（12-15） */
 .btn.pri:active{border-image-source:${u('btn_gold_on')};box-shadow:none}
 .btn.blue,.btn.on{border-image-source:${u('btn_blue')};color:#fff;box-shadow:none}
 .btn.blue:active,.btn.on:active{border-image-source:${u('btn_blue_on')}}
