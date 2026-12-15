@@ -339,8 +339,8 @@ def _stripes(size, mask: Image.Image) -> Image.Image:
     lay = Image.new("L", size, 0)
     d = ImageDraw.Draw(lay)
     W, H = size
-    for x in range(-H, W, 26):
-        d.line([(x, H), (x + H, 0)], fill=255, width=11)
+    for x in range(-H, W, 40):                        # 線の幅は間の半分ほど（前の持ち主の色が地に見えるように）
+        d.line([(x, H), (x + H, 0)], fill=255, width=10)
     return ImageChops.multiply(lay, mask)
 
 
@@ -462,7 +462,7 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
         if hat is not None:
             hc, h = hat
             out = out * (1 - h * 0.92) + np.clip(shade[..., None] * hc * 1.7 + 20, 0, 255) * (h * 0.92)
-    base = Image.fromarray(np.clip(out, 0, 255).astype("uint8"), "RGB").convert("RGBA")
+    base = Image.fromarray(np.clip(out, 0, 255).astype("uint8"), "RGB")    # 不透明（RGBA の紙に描くと半透明が混ざらず上書きになる）
 
     # 国の境（細い線）と、勢力のふち
     dr = ImageDraw.Draw(base, "RGBA")
@@ -495,8 +495,11 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
                 (was[0] + (here[0] - was[0]) * move, was[1] + (here[1] - was[1]) * move)
             x, y = cam(lon, lat)
             w = nf.getlength(power)
-            for dy in (0, 64, -64, 128):                 # 地名の点・肖像に重なれば下へ・上へずらす
-                if not any(abs(px - x) < w / 2 + 24 and abs(py - (y + dy)) < 50 for px, py in spots):
+            plate = taken[0]
+            for dy in (0, 64, -64, 128, -128):           # 地名の点・肖像・年号の札に重なれば下へ・上へずらす
+                yy = y + dy
+                if not any(abs(px - x) < w / 2 + 24 and abs(py - yy) < 50 for px, py in spots) and \
+                        not (x - w / 2 < plate[2] and plate[0] < x + w / 2 and yy - 34 < plate[3] and plate[1] < yy + 34):
                     y += dy
                     break
             if not (80 < x < W - 80 and 60 < y < H * YEAR_BOTTOM - 40) or fade <= 0:
@@ -506,9 +509,14 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
             taken.append((x - w / 2 - 6, y - 34, x + w / 2 + 6, y + 34))
 
     alpha = int(255 * late)
-    for person in cur["people"]:
-        x, y = cam(*_point(person["at"], polys, gaz))
-        _portrait(painter, base, person, x, y - 30, taken, 255 if prev and person in prev["people"] else alpha)
+    for person in cur["people"]:                       # 前の場面にも居た人は、消さずに新しい所へ滑らせる
+        lon, lat = _point(person["at"], polys, gaz)
+        old = next((q for q in (prev or {}).get("people", []) if q["name"] == person["name"]), None)
+        if old:
+            lon0, lat0 = _point(old["at"], polys, gaz)
+            lon, lat = lon0 + (lon - lon0) * move, lat0 + (lat - lat0) * move
+        x, y = cam(lon, lat)
+        _portrait(painter, base, person, x, y - 30, taken, 255 if old else alpha)
     dr = ImageDraw.Draw(base, "RGBA")
     lf = painter.font("gothic", 30)
     for lab in cur["labels"]:
@@ -525,4 +533,4 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
             _year(painter, dr, cur["year"], W, H, int(255 * (move * 2 - 1)))
     elif cur["year"]:
         _year(painter, dr, cur["year"], W, H)
-    img.paste(base.convert(img.mode))
+    img.paste(base.convert(img.mode))       # 下の絵は全部隠れる（画面いっぱいの図）
