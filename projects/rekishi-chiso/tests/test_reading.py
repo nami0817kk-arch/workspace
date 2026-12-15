@@ -59,7 +59,7 @@ MISREADS = [
     ("kanbei-if-story", "木付の城の兵", "キツキ", "キツキ"),
     ("kanbei-if-story", "富来の城", "トミク", "トミク"),
     ("kanbei-if-story", "黒田の先手", "サキテ", "サキテ"),
-    ("kanbei-if-story", "大坂方に付いて", "オオサカガタ", "オオサカガタ"),
+    ("kanbei-if-story", "大坂方に付き", "オオサカガタ", "オオサカガタ"),
     ("kanbei-if-story", "大きな石を投げ", "イシを", "イシオ"),
     ("kanbei-if-story", "石垣原に勝ち", "イシガキバル", "イシガキバル"),
     ("kanbei-if-story", "西軍から土地", "制軍", "セエグン"),
