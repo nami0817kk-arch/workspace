@@ -58,7 +58,7 @@ def hud(img, t, ends):
     d.rectangle([0, 1032, 760, 1072], fill=(0, 0, 0, 110))
     d.text((24, 1052), "海底の形は実測(GMRT)。高さは2.5倍に強調、色と質感は想像です", font=font(24), fill=(255, 255, 255, 190), anchor="lm")
     for (at, _, sub), e in zip(LINES, ends):
-        if at <= t < e + .5:
+        if at <= t < min([e + .5] + [l[0] for l in LINES if l[0] > at]):
             rs = sub.split("\n")
             for i, s in enumerate(rs): rows(ImageDraw.Draw(img), s, 940 - (len(rs) - 1 - i) * 82, 64)
     return img
