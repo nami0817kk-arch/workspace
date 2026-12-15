@@ -556,7 +556,7 @@ void main() {
     // コアが壊されても一族の半分を失って続く・0匹で閉じる
     expect(html, contains('if(g.chron){chCoreLost();return;}'));
     expect(html, contains("var gs=shuffle(g.cr.filter(function(m){return m.gob;})),n=Math.floor(gs.length/2);"));
-    expect(html, contains("&&!g.cr.some(function(m){return m.gob;})&&!g.eggs.length)chClose();"));
+    expect(html, contains("&&!g.cr.some(function(m){return m.gob;})&&!g.eggs.length&&!g.chron.march)chClose();"));
     expect(html, contains("kvSet('tou-chron',JSON.stringify(A));"));
   });
 
@@ -587,7 +587,7 @@ void main() {
     expect(html, contains('function chBreed(){var room=chRoom(),'));
     // v72 で一族の上限は外した（重さのための安全弁 500 だけ）
     expect(html, contains('function chCap(){return 1e9;}'));
-    expect(html, contains('function chRoom(){return Math.max(0,CH_CAP-g.cr.length-chEggN());}'));
+    expect(html, contains('function chRoom(){return Math.max(0,CH_CAP-g.cr.length-chEggN()-(g.chron.march?g.chron.march.ms.length:0));}'));
     expect(html, isNot(contains("return '一族がいっぱい")));
     // 配合は年代記では使わない（ボタンを出さず、コマンドは自動の説明に）
     expect(html, contains("function breedWhy(m){if(g&&g.chron)return '年代記では子は自動で生まれる';"));
@@ -601,7 +601,7 @@ void main() {
     expect(html, contains("ALN=['静か','村のうわさ','領主の見張り','王国の討伐令','諸国の同盟','大討伐']"));
     expect(html, contains('C.alert=((C.alert||0)*0.97)+chGobs().length*0.1'));
     expect(html, contains('g.round=1+Math.floor(g.wave/6)+Math.floor((g.chron.alert||0)/80);'));
-    expect(html, contains('if(chOn()){var ax=Math.min(80,chAlertAdd());'));
+    expect(html, contains("if(chOn()){var ax=Math.floor(Math.min(80,chAlertAdd())*(1-0.15*chMineK('tori')));"));
     expect(html, contains("*(1+al/300),atk:"));
     // 波が片付く前に次の波が来ても、節目はそこで判定する
     expect(html, contains('if(g.chron.evNow&&g.chron.evW<=g.wave)chMile();'));
@@ -631,7 +631,7 @@ void main() {
     expect(html, contains('if(m.chief&&g.chron&&g.chron.st&&g.cr.indexOf(m)>=0){g.cr.splice(g.cr.indexOf(m),1);chSucceed(m);g.cr.push(m);}'));
     expect(html, contains('q=C.sucW==g.wave;C.sucW=g.wave;'));
     // 交渉: 貢ぎ物（警戒を3割下げる・1波に1回）と、同盟の国を寝返らせる
-    expect(html, contains('g.soul-=c;C.tribW=g.wave;C.alert*=0.7;'));
+    expect(html, contains('g.soul-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;'));
     expect(html, contains('if(s1>=4&&s0<4)C.allies=3;'));
     expect(html, contains("C.alert-=(C.alert-floor)/C.allies;C.allies--;"));
     expect(html, contains("else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'));}"));
@@ -682,6 +682,22 @@ void main() {
     expect(html, contains('function chGrowNest(){var gs=chGobs().length,want=45+Math.round(gs*0.5),'));
     expect(html, contains("var gn=C.st?chGrowNest():0;"));
     expect(html, contains("['下の「一族」を開いて「召喚する」から、はぐれゴブリンを呼ぼう'"));
+  });
+
+  test('国取り: 地図・攻める・治める・攻め返される（0.7.59・試作 v78）', () {
+    final html = File(gameAsset).readAsStringSync();
+    expect(html, contains('function chMarch(pc){'));
+    expect(html, contains("if(CHTAB=='nat'){h+=chLandHTML()+chDipHTML()"));
+    expect(html, contains('if(C.st)et+=chLandWave();'));
+    // 隊が出ているあいだは、巣が空でも年代記を閉じない
+    expect(html, contains('&&!g.eggs.length&&!g.chron.march)chClose();'));
+    // 国が滅びた知らせと警戒の下がりは、1つの国につき1度だけ
+    expect(html, contains('if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;'));
+    // 貢ぎ物は続けるほど高くなる
+    expect(html, contains('Math.pow(1.35,C.tribN||0)'));
+    for (final k in ['data-land', 'data-chgen', 'data-chmarch', 'data-chfort']) {
+      expect(html, contains("else if(b=t.closest('[$k]'))"), reason: k);
+    }
   });
 
   test('法務ページへのリンクがあり、外のブラウザで開く', () {
