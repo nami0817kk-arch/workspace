@@ -444,6 +444,7 @@ class Plan:
                 runs[-1]["lines"].append(line.index)
                 continue
             runs.append({"key": key, "lines": [line.index], "spec": {k: v for k, v in spec.items() if k not in ("upto", "grow_from")}})
+        shown: dict[str, int] = {}                      # 同じ図が別の画面をはさんで戻るとき、前に出した項目の数
         for r in runs:
             t0 = self.line_at[r["lines"][0]][0] - 0.3
             t1 = self.line_at[r["lines"][-1]][1] + 0.5
@@ -455,6 +456,8 @@ class Plan:
                 names = [p[0] for p in spec.get("places", [])] if spec.get("reveal") else list(spec.get("route") or [])
             elif kind == "territory":                   # 勢力図：語りが場面の say（省けば年）を言ったら次の場面へ
                 names = [str(st.get("say") or st.get("year") or "") for st in spec.get("steps", [])]
+            elif kind == "rank":                        # ランキングの札：前の棒・後の棒・失った分は、say の語を言ったら
+                names = [str(spec["name"]), *map(str, spec["say"])]
             elif kind in ("stats", "numberline", "bars", "line", "calc"):
                 key = {"bars": "bars", "line": "points", "calc": "terms"}.get(kind, "items")
                 names = [it[0] for it in spec.get(key, [])]
@@ -465,8 +468,14 @@ class Plan:
                 variants = [str(name)] + [v for v in re.split(r"[（）()・]", str(name)) if len(v) >= 1 and v != name]
                 variants += [v.replace("の方", "") for v in variants if v.endswith("の方")]
                 variants += [v[2:] for v in variants if len(v) >= 4 and not v.endswith("天皇")]   # 「徳川和子」→「和子」（語りは名だけで言う）
-                hit = self.word_time(variants, t0, t1) if i else None
-                times.append(t0 + 0.3 if hit is None else hit)
+                hit = self.word_time([str(name)] if kind == "rank" else variants, t0, t1) if i else None
+                times.append((t1 - 1.0 if kind == "rank" else t0 + 0.3) if hit is None else hit)   # rank の数字は語りより先に出さない
+            if kind == "territory":                     # upto の場面まで。前に出し終えた場面は最初から（別の画面をはさむと最後の場面まで一度に出ていた。12-15）
+                uptos = [self.fig(i).get("upto") for i in r["lines"]]
+                cap, done = (max(uptos) if all(uptos) else len(names)), shown.get(r["key"], 0)
+                times = [t0 - 60.0 if i < done else t if i < cap else float("inf") for i, t in enumerate(times)]
+                if all(uptos):
+                    shown[r["key"]] = max(cap, done)
             for i in range(1, len(times)):                  # 前の項目より先には出さない（先頭から順に描く図のため）
                 times[i] = max(times[i], times[i - 1])
             r["names"], r["times"] = names, times
