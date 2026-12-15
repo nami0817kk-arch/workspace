@@ -1,0 +1,138 @@
+# 取材メモ（2026年12月9日）デ・ブライネの父ヘルウィグが、ナポリでベルギーの放送局スポルザの取材に「約束はあったが、実現しなかった」。その夜のブルージュ戦で、デ・ブライネ本人はPKで決勝点（ニュースのショート。見せ方 X。本人の言葉は無し）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# ■ 題材の前提が崩れたところ（いちばん大事）
+#   題材の一覧の見出しは「デ・ブライネがナポリ退団を認める『守られなかった約束があった』」（A Bola）。
+#   ・A Bola の記事は 12/9 に開くと 404（消えていた）。
+#   ・言葉の一次は Sporza の記事「Vader Herwig verdedigt familieman Kevin De Bruyne in Napels」（12/8）で、話したのは**父のヘルウィグ・デ・ブライネ**。Sporza の記者がナポリで父に取材したもの。
+#     Gazzetta・Tuttosport・Eurosport・Sportmediaset・Nieuwsblad・De Telegraaf も、すべて「父の言葉」として Sporza を引いている。
+#   ・本人（ケヴィン）が退団を認めた言葉・取材・番組は見つからなかった（オランダ語・イタリア語の見出しを試合の前後で当たった。試合後の本人の取材も見つからない）。
+#   → 題を「父の発言」に合わせ、本人が退団を認めたとは言わない。父の言葉と本人の言葉を混ぜない（本人の言葉は台本に1つも置かない）。
+# 当たった出どころ:
+#   ・Sporza（12/8、父の取材、全文）:
+#       「Napoli denkt veel te verdedigend」（ナポリの考え方は守備的すぎる）／「Dat is niet zijn manier van voetbal」「Bij Kevin is verdedigen aanvallen.」
+#       ナポリへ来たのは間違いだったか、に「Neen, in principe niet. Maar er zijn beloftes gemaakt dat ze op een andere manier zouden spelen met een meer aanvallende visie. Dat is er niet van gekomen.」
+#       「Kevin doet wat hij kan, maar makkelijk is het niet.」
+#       移籍について「Dichter bij huis spelen is een optie」「Er moet tussen de clubs worden gesproken.」「Ik kan er niets over zeggen, want er is niets definitiefs. Ik hoor veel geruchten over een bod hier of daar, maar er zijn veel onwaarheden.」
+#       地の文: 今季で契約が切れる。PSV が関心と伝えられ、この冬に出ていく可能性もある。デ・ブライネは35歳。
+#   ・Gazzetta（12/8）: 同じ言葉のイタリア語訳。「Erano state fatte delle promesse: si sarebbe giocato in modo diverso, con una filosofia più offensiva.」
+#   ・Sporza「Het is niet de perfecte match gebleken」（12/8）: 軽い筋肉の痛みで2試合欠場からの復帰。ナポリはチャンピオンズリーグで5試合を終えて勝ち点4。最後の契約の年。アレグリ監督は残ってほしいと話していた。
+#   ・ESPN の試合データ（uefa.champions event=401915287、12/8 20:00 UTC、ディエゴ・アルマンド・マラドーナ）: ナポリ 2-1 クラブ・ブルージュ。
+#       10分 ホイルンド（ラングのアシスト、速攻）／36分 トレゾルディ（エリアの外から）／81分 デ・ブライネ PK（右足、ゴール左下）／90+2分 デ・ブライネ→オリベラ。
+#       支配率 ナポリ42.9%・ブルージュ57.1%、シュート 18本対19本、枠内 7本対7本。
+#   ・Sporza の試合後の取材（ブルージュの選手）: トレゾルディ「Het zat een beetje tegen met die penalty」。本人の取材は無し。
+# 本人の言葉: なし（父の言葉だけ）→ X。
+# 気をつけた点:
+#   ・「退団を認めた」とは言わない。父の言葉も「近い場所でプレーするのは選択肢の1つ」「決まったことは何もない」「うわさには本当でないものが多い」までそのまま言う。
+#   ・妻の取材とナポリの報道の対立、クラブの幹部の言葉（「話すより、プレーを」）は家族の話・言い合いになるので入れない。
+#   ・PSV の関心は報道（Sporza の地の文）。確度は「報道」。
+#   ・自分で数えたもの: 5試合で勝ち点4 → この勝利で7。支配率は ESPN の数字（42.9%）。父の「守備的すぎる」とこの夜の数字を並べるだけで、どちらが正しいとは言わない。
+#   ・A Bola（404）を出典に入れない。
+# 写真（目で見た。3枚ともデ・ブライネ本人、ナポリのユニフォーム）: 02＝Tuttosport の主写真（顔のアップ、青いジャージ）／03＝Gazzetta の主写真（水色のユニフォーム、11月の写真）／05＝Sporza の11月の記事の主写真（黒いユニフォーム、目を閉じた表情。顔が検出されず縦は中央で切った＝05_v.check。横は元の 05.jpg が16:9なのでそのまま使う）。
+#   外した: 01＝Sporza の父の記事の主写真（父ヘルウィグがSporzaのマイクの前で話す場面。放送局の取材の映像から切った静止画とみられるので使わない＝放送映像は使わない決まり）、04＝Corriere dello Sport（ページの写真の表記に「Getty Images」）。
+#   父の写真はこれ以外に見つからず、父が話す行も本人の写真のまま。この試合（12/8）の本人の写真は、代理店の表記の無いものが見つからなかった。
+# 反応: 0件（作らない）。
+slot: other
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [デ・ブライネ, ナポリ, クラブ・ブルージュ, アレグリ監督, PSV]
+
+short_style: X
+short_hook_word: 父が語った約束
+short_photos:
+  - assets/images/20261209_de_bruyne_napoli_exit/02_v.jpg
+  - assets/images/20261209_de_bruyne_napoli_exit/03_v.jpg
+  - assets/images/20261209_de_bruyne_napoli_exit/05_v.jpg
+short_question: デ・ブライネは、この冬にナポリを離れると思いますか。
+short_telops: []
+
+theme:
+  id: de_bruyne_napoli_exit
+  league: italy
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: デ・ブライネの父が明かした、ナポリとの約束。その夜に息子が見せたもの
+  hook: ""
+  question: デ・ブライネの父は、ナポリについて何を話したのか
+  takeaway: 父は「もっと攻める約束があった」と話し、移籍は「選択肢の1つだが、決まったことは何もない」。その夜、ボール保持42.9%のナポリで、デ・ブライネはPKで決勝点を決めた。契約は今季まで
+
+thumbnail:
+  layout: face
+  line1: デ・ブライネの父
+  line2: 約束は実現しなかった
+  tags: [デ・ブライネ, ナポリ]
+  photo: assets/images/20261209_de_bruyne_napoli_exit/02_w.jpg
+  short_photo: assets/images/20261209_de_bruyne_napoli_exit/02_v.jpg
+
+answer: 攻撃的に戦うという約束があったのに実現しなかった。移籍は選択肢の1つだが、まだ何も決まっていない
+watch: 契約は今季まで。冬の移籍市場は1月
+
+sections:
+  - id: what
+    main: true
+    heading: デ・ブライネの父は、ナポリについて何を話したのか
+    tier: 報道
+    telop: 父ヘルウィグ「約束はあったが、実現しなかった」
+    say:
+      - text: ナポリのデ・ブライネの父ヘルウィグさんが、ベルギーの放送局の取材に答えました。
+        image: assets/images/20261209_de_bruyne_napoli_exit/02_w.jpg
+      - voice: デ・ブライネの父
+        text: もっと攻撃的に戦う、という約束がありました。
+        emph: true
+      - voice: デ・ブライネの父
+        text: でも、それは実現しませんでした。
+        cont: true
+      - text: ナポリへ来たのは間違いだったか、と聞かれた父は、基本的には違う、と答えています。
+        image: assets/images/20261209_de_bruyne_napoli_exit/05.jpg
+      - voice: デ・ブライネの父
+        text: ナポリの考え方は、守備的すぎます。
+      - voice: デ・ブライネの父
+        text: ケヴィンにとって、守ることは攻めることなんです。
+        cont: true
+      - text: デ・ブライネは35歳。ナポリとの契約は、今季で切れます。
+        image: assets/images/20261209_de_bruyne_napoli_exit/03_w.jpg
+      - text: オランダのクラブ、アイントホーフェンが関心を持っている、と報じられています。
+      - voice: デ・ブライネの父
+        text: 家に近い場所でプレーするのは、選択肢の1つです。
+      - voice: デ・ブライネの父
+        text: でも、決まったことは何もありません。
+        cont: true
+      - text: 父が話したその夜は、チャンピオンズリーグのブルージュ戦。
+        image: assets/images/20261209_de_bruyne_napoli_exit/02_w.jpg
+      - text: 同点の81分、デ・ブライネがPKを決め、ナポリが2対1で勝っています。
+        emph: true
+    official: false
+    sources:
+      - https://sporza.be/nl/2026/12/08/vader-herwig-verdedigt-familieman-kevin-de-bruyne-in-napels-er-zijn-beloftes-gemaakt-maar-die-zijn-er-niet-van-gekomen~1796725705427/
+      - https://www.gazzetta.it/Calcio/Serie-A/Napoli/08-12-2026/de-bruyne-padre-napoli.shtml
+      - https://m.tuttosport.com/amp/news/calcio/serie-a/napoli/2026/12/08-153147559/de_bruyne_via_dal_napoli_un_opzione_il_padre_del_belga_duro_promesse_non_rispettate
+  - id: match
+    heading: 父が話したその夜、デ・ブライネは何をしたのか
+    tier: 報道
+    telop: 81分、デ・ブライネがPKで決勝点
+    say:
+      - text: デ・ブライネにとってこの試合は、軽い筋肉の痛みで2試合休んだあとの先発でした。
+        image: assets/images/20261209_de_bruyne_napoli_exit/03_w.jpg
+      - text: PKは右足で、ゴールの左下へ。試合終了の間際までプレーしました。
+      - text: ナポリはこの勝利で、チャンピオンズリーグの勝ち点を4から7に伸ばしています。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915287
+      - https://sporza.be/nl/2026/12/08/-het-is-niet-de-perfecte-match-gebleken-een-blik-op-het-stroeve-huwelijk-tussen-kevin-de-bruyne-en-napoli~1796716692628/
+      - https://www.corrieredellosport.it/news/calcio/champions-league/2026/12/08-153150660/il_napoli_rialza_la_testa_hojlund_e_de_bruyne_puniscono_il_bruges/
+  - id: view
+    viewpoint: true
+    heading: デ・ブライネとナポリは、この先どうなるのか
+    tier: 報道
+    telop: ボール保持42.9%の夜に、決勝点
+    say:
+      - text: 見立てです。この夜のナポリのボール保持率は42.9%で、相手を下回りました。
+        card: {type: table, title: ナポリ対ブルージュ 試合の数字, columns: [項目, ナポリ, ブルージュ], rows: [[ボール保持率, "42.9%", "57.1%"], [シュート, "18本", "19本"], [枠内シュート, "7本", "7本"]], highlight_row: 0}
+      - text: 父の言う守備的なサッカーの中で、デ・ブライネは決勝点を決めました。
+        card: none
+      - text: 契約は今季まで。冬の移籍市場が開く1月に、動きがあるのかどうかです。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915287
+      - https://sporza.be/nl/2026/12/08/-het-is-niet-de-perfecte-match-gebleken-een-blik-op-het-stroeve-huwelijk-tussen-kevin-de-bruyne-en-napoli~1796716692628/
+      - https://sporza.be/nl/2026/12/08/vader-herwig-verdedigt-familieman-kevin-de-bruyne-in-napels-er-zijn-beloftes-gemaakt-maar-die-zijn-er-niet-van-gekomen~1796725705427/

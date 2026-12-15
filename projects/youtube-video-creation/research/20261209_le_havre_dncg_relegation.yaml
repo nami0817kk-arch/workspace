@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月9日）瀬古歩夢・水多海斗・中村草太のル・アーヴルに、DNCG（フランスのクラブの財務を見る機関）が「今季終了時の暫定の2部降格」などの処分（ニュースのショート。見せ方 X。日本人選手本人の言葉は無し）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しと各サイトの一覧だけ）。
+# 当たった出どころ（一次）:
+#   ・LFP 公式「DNCG : RELEVÉ DE DÉCISIONS DU 8 DÉCEMBRE 2026」（全文）:
+#       「Dans le cadre du réexamen de la situation des clubs au titre de la saison sportive 2026-2027, la Commission de Contrôle des Clubs Professionnels a pris les décisions suivantes en application de l'article 11 du Règlement de la D.N.C.G.」
+#       LIGUE 1 — AS MONACO, STADE RENNAIS FC：Aucune mesure ／ HAVRE AC：「Encadrement de la masse salariale et interdiction de recruter à titre onéreux」「Rétrogradation à titre conservatoire à l'issue de la saison sportive en cours」
+#       LIGUE 2 — ANNECY, METZ, NANTES, DUNKERQUE：Aucune mesure。
+#       末尾:「Le présent relevé … il ne remplace pas la décision intégrale motivée qui est notifiée aux clubs.」（理由の全文はクラブにだけ通知。公開されていない）
+#   ・ル・アーヴル公式（hac.football）「Havre Athletic Club : décision de la DNCG」（12/8、全文）:
+#       「la DNCG a pris à l'égard du HAC les mesures suivantes : encadrement de la masse salariale, interdiction de recrutement et rétrogradation administrative à titre provisoire.」
+#       「Le Havre Athletic Club prend acte de ces décisions liées notamment au contexte du football français et à l'actualité récente du club. Malgré cette décision, Blue Crow Sports Group, propriétaire du HAC, confirme son engagement sur le long terme et garantira financièrement le passage du club devant la DNCG à la fin de la saison permettant ainsi de faire lever ces sanctions.」
+#   ・LFP 公式「DNCG : RELEVÉ DE DÉCISIONS DU 15 NOVEMBRE 2024」: 同じ季の途中の審査で、OLYMPIQUE LYONNAIS に「Encadrement de la masse salariale et interdiction de recruter / Rétrogradation à titre conservatoire à l'issue de la saison sportive en cours」。
+#       このとき HAVRE A.C. は「Encadrement de la masse salariale et interdiction de recruter à titre onéreux」だけ（降格は無し）。
+# 当たった出どころ（報道）: Foot Mercato（12/8、全文。DNCG の声明を引用、ル・アーヴルは12試合勝てず、土曜にランスに 1-0 で勝った、16位トロワと6点差・15位オセールと7点差、冬にお金を払って補強できない）。
+#   RMC Sport・L'Équipe・Ouest-France・Le Parisien・franceinfo・Paris Normandie は見出しだけ（ニュース検索の RSS）。見出しは「à titre conservatoire」「à titre provisoire」「interdit de recruter」で一致。
+# 【精査】（台本の各行を一次と突き合わせた。前 → 後と根拠）
+#   1. 「2部降格が決まった」→「今季が終わった時点での、暫定の2部降格」。LFP の文面は「Rétrogradation à titre conservatoire à l'issue de la saison sportive en cours」＝保全のための（暫定の）降格で、効くのは今季の終わり。今季の途中に2部へ落ちるのではない。クラブの声明も「à titre provisoire」。
+#   2. 「補強禁止」→「お金を払う補強の禁止」。LFP は「interdiction de recruter à titre onéreux」（有償の補強の禁止）。クラブの声明は「interdiction de recrutement」と短く書いている。→ 一次の LFP の言い方に合わせる。「一切の補強が禁止」とは言わない。
+#   3. 「人件費の上限」→「人件費に枠がはめられる」。LFP は「Encadrement de la masse salariale」（人件費の枠付け・管理）。金額は公表されていない → 金額は言わない。
+#   4. 処分の理由: LFP は「理由の全文はクラブにだけ通知」と書く。クラブの声明は「フランスのサッカーの状況と、クラブの最近の出来事にも関係する」とだけ。→ 理由は言い切らない。「赤字」「借金」など中身は言わない。
+#   5. 上訴できるか: LFP の relevé にもクラブの声明にも、上訴の話は無い。クラブの声明は上訴ではなく「シーズン終わりの審査で、オーナーが財政を保証し、処分を外してもらう」と書いている。→「上訴」という言葉は使わない。クラブの言い分としてだけ伝える。
+#   6. いつ効くか: 「à l'issue de la saison sportive en cours」＝今季が終わったとき。人件費の枠と補強の禁止は、いまから（冬の移籍市場も含む。Foot Mercato）。→ 冬の補強の話は「お金を払う補強はできない」とだけ。
+#   7. Foot Mercato は「リヨンが2024年12月に同じ処分」と書くが、LFP の relevé の日付は 2024年11月15日 → 「2024年11月」と言う。リヨンのその後（季の終わりの審査・上訴）は経緯が込み入っていて、今回の一次で確かめていない → 言うのは「リヨンは今季も1部にいる」（ESPN の順位表）だけ。
+# 日本人選手（クラブ公式の選手一覧 players?competition=LI1、12/9 取得）:
+#   15 Ayumu Seko（瀬古歩夢、DF、国籍 日本）／17 Kaito Mizuta（水多海斗、MF、国籍 日本）／30 Sota Nakamura（中村草太、FW、国籍 日本、サンフレッチェ広島からの期限付き）。
+#   ※題材の一覧は「水多・瀬古の2人」だったが、公式の一覧では中村草太も入れて3人。→ 3人とも言う。
+# ESPN の試合データ（fra.1 summary event=401876385、2026-12-05）: ランス 0-1 ル・アーヴル。
+#   10分 サッソ（ル・アーヴル）が頭で決めた。「Assisted by Kaito Mizuta with a cross following a set piece situation.」
+#   水多・瀬古・中村は3人とも先発（中村は79分に交代）。
+# ESPN 順位表（fra.1、12/9 取得）: ル・アーヴル 18位（最下位）13試合 1勝2分10敗 勝ち点5。15位オセール12・16位トロワ11（6点差）・17位アンジェ8。リヨン 4位（13試合 勝ち点23）。
+#   → 今季リーグ戦の1勝はランス戦だけ（ESPN の勝ち数1）。Foot Mercato の「12試合勝てず」と一致。
+# ESPN 日程: 次は 2026-12-12 19:45 UTC（日本時間 13日 4時45分）ホームでル・マン戦。
+# 前の本との重なり: 20261129_nakamura_sota_seko_le_havre（中村の初ゴール・瀬古の初アシスト）。12/8 の mizuta_le_havre_first_win は取材メモだけで出していない。直近3日にル・アーヴルの回は無い。
+#   → 今回の初出は DNCG の処分。ランス戦の勝利は1行の前置きだけ。
+# 【言わないこと】処分の理由の中身／人件費の枠の金額／上訴／「降格が決まった」／リヨンのその後の経緯／ル・アーヴルの監督・会長の交代（題に答えない）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [瀬古歩夢, 水多海斗, 中村草太, ル・アーヴル, DNCG]
+
+short_style: X
+short_hook_word: 暫定の2部降格
+short_photos:
+  - assets/images/20261209_le_havre_dncg_relegation/01_v.jpg
+  - assets/images/20261209_le_havre_dncg_relegation/04_v.jpg
+  - assets/images/20261209_le_havre_dncg_relegation/03_v.jpg
+  - assets/images/20261209_le_havre_dncg_relegation/05_v.jpg
+short_question: ル・アーヴルは、シーズン終わりに処分を外してもらえると思いますか。
+short_telops: []
+
+theme:
+  id: le_havre_dncg_relegation
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: ル・アーヴルに暫定の2部降格処分。瀬古歩夢らのクラブに何が決まったのか
+  hook: ""
+  question: 日本人3人がいるル・アーヴルに、フランスの財務の監査機関は何を決めたのか
+  takeaway: 決まったのは、人件費の枠とお金を払う補強の禁止、そして今季が終わった時点での暫定の2部降格。クラブはシーズン終わりの審査で外してもらうと言う。同じ暫定の降格は2024年11月にリヨンも受けたが、リヨンは今季も1部の4位。ル・アーヴルは13試合で勝ち点5の18位で、16位とは6点差
+
+thumbnail:
+  layout: scene
+  line1: 瀬古・水多・中村のクラブ
+  line2: 暫定の2部降格
+  tags: [ル・アーヴル]
+  photo: assets/images/20261209_le_havre_dncg_relegation/01_w.jpg
+  short_photo: assets/images/20261209_le_havre_dncg_relegation/01_v.jpg
+
+answer: 人件費の枠、お金を払う補強の禁止、今季終了時の暫定の2部降格
+watch: 12月13日（日本時間）ホームのル・マン戦
+
+sections:
+  - id: what
+    main: true
+    heading: 日本人3人がいるル・アーヴルに、何が決まったのか
+    tier: 報道
+    telop: ル・アーヴルに、今季終了時の暫定の2部降格
+    say:
+      - text: 瀬古歩夢、水多海斗、中村草太のル・アーヴルに、暫定の2部降格の処分。
+        image: assets/images/20261209_le_havre_dncg_relegation/01_w.jpg
+      - text: 財務を監査する機関の処分に、クラブはこう答えました。
+      - voice: ル・アーヴル
+        text: クラブはこの決定を受け止めます。
+        image: assets/images/20261209_le_havre_dncg_relegation/05_w.jpg
+      - text: この機関は、フランスのプロクラブのお金の状態を調べています。
+      - text: 処分の中身は3つ。まず、選手などに払う人件費が、機関に管理されます。
+      - text: 次に、お金を払って選手を取る補強が、できなくなります。
+        image: assets/images/20261209_le_havre_dncg_relegation/03_w.jpg
+      - text: そして、今のシーズンが終わった時点での、暫定の2部降格です。
+        emph: true
+      - voice: ル・アーヴル
+        text: オーナーは、長く関わり続けることを約束します。
+        image: assets/images/20261209_le_havre_dncg_relegation/04_w.jpg
+      - voice: ル・アーヴル
+        text: シーズン終わりの審査では、お金の面を保証します。
+        cont: true
+      - voice: ル・アーヴル
+        text: そうして、処分を外してもらえるようにします。
+        cont: true
+    official: true
+    sources:
+      - https://www.lfp.fr/article/dncg-releve-de-decisions-du-8-decembre-2026
+      - https://hac.football/fr/posts/decision-dncg-8-12-2026
+      - https://www.footmercato.net/a7184099509187437079-la-dncg-retrograde-le-havre-a-titre-conservatoire
+      - https://hac.football/fr/posts/rc-lens-hac-0-1-enfin
+      - https://hac.football/fr/posts/apres-rc-lens-hac-0-1-les-reactions
+  - id: why
+    heading: 瀬古歩夢たちのクラブの処分の理由は、どこまで分かっているのか
+    tier: 報道
+    telop: 理由の全文は、クラブにだけ伝えられている
+    say:
+      - text: 瀬古歩夢たちのクラブがなぜ処分を受けたのか、理由の全文は公表されていません。
+        image: assets/images/20261209_le_havre_dncg_relegation/06_w.jpg
+      - text: クラブの声明が書いているのは、ひとつだけ。
+      - text: フランスのサッカーの状況と、クラブの最近の出来事にも関係する、という一文です。
+    official: true
+    sources:
+      - https://www.lfp.fr/article/dncg-releve-de-decisions-du-8-decembre-2026
+      - https://hac.football/fr/posts/decision-dncg-8-12-2026
+  - id: view
+    viewpoint: true
+    heading: 暫定の2部降格は、ここから外れることがあるのか
+    tier: 背景
+    telop: 2024年11月、リヨンにも同じ暫定の降格
+    say:
+      - text: 見立てです。同じ暫定の2部降格は、2024年11月にリヨンも受けています。
+        image: assets/images/20261209_le_havre_dncg_relegation/04_w.jpg
+      - text: そのリヨンは、今季も1部で戦っていて、いまは4位です。
+      - text: 一方の瀬古歩夢たちのル・アーヴルは、土曜のランス戦に3人で先発。
+        image: assets/images/20261209_le_havre_dncg_relegation/01_w.jpg
+      - text: 水多のアシストで、今季リーグ戦の初勝利を挙げました。
+      - text: それでも13試合で勝ち点5。18チームの中の18位です。
+        image: assets/images/20261209_le_havre_dncg_relegation/02_w.jpg
+      - text: 2部との入れ替え戦に回る16位とは、勝ち点で6の差です。
+      - text: 次は日本時間13日の早朝、ホームでル・マンと戦います。
+    official: false
+    sources:
+      - https://www.lfp.fr/article/dncg-releve-de-decisions-du-15-novembre-2024
+      - https://hac.football/fr/posts/decision-dncg-8-12-2026
+      - https://www.footmercato.net/a7184099509187437079-la-dncg-retrograde-le-havre-a-titre-conservatoire

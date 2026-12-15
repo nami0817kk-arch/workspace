@@ -1,0 +1,135 @@
+# 取材メモ（2026年12月6日）前田大然、会見で専属シェフの理由を正直に。「イングリッシュフードは、あまり好きじゃないので」（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しは Google ニュースの RSS の見出しだけ）。
+# 題材の元: まとめサイト footballnet 60161515（12/5）。元はフットボールゾーン 688683（12/4 9:50 JST）。
+# 前提の確認: 依頼では「セルティックの前田」だったが、前田は2026年7月にセルティックからイプスウィッチ・タウン（プレミアリーグ）へ移っている（TWTD・EADT・フットボールゾーンが一致）。台本はイプスウィッチで書く。
+# 元の発言: コベントリー戦（12/1）の前日、11/30 の記者会見。日本語で答え、通訳が英語にした（TWTD「told a press conference in Japanese through an interpreter」、EADT「via an in-person translator」）。
+#   ・TWTD 53294（11/30 17:53、Kallum Brisset）: "We were in Japan together for the match recently. I also hire a chef at home and they're from the same company as Sakamoto, so we talked about stuff like that."
+#     （地の文: スコットランドとイングランドで地元の料理に手を広げたかと聞かれて）"Nothing in particular, but the chef makes really amazing food so it's all good. I didn't eat it and I wanted to eat Japanese food so I had a Japanese food chef. I don't really like English food and I prefer Japanese food."
+#   ・EADT 26775409（11/30）: 質問は「スコットランドにいた頃、スコットランドの料理を食べたか」。Maeda chuckled: "I didn't eat it! I wanted to eat Japanese food. I had a Japanese food chef."
+#   ・フットボールゾーン 688683: 現地記者「シェフに英国料理を作ってもらいましたか？」→ 前田「それを食べないためにシェフを雇って日本食を食べています」「イングリッシュフードはあまり好きじゃないので」。クラブ公式Xが動画で紹介した。
+#   → 日本語の言い回しはフットボールゾーン（日本語の会見の動画の書き起こし）を採る。英語2紙と中身は一致（食べなかった・日本食が食べたい・日本食のシェフ・イングランドの料理はあまり好きではない）。
+#   【食い違い】質問の中身: EADT は「スコットランドの料理」、TWTD は「スコットランドとイングランドで」、ゾーンは「英国料理を作ってもらったか」。→ 台本は「現地の料理について聞かれ」とだけ言い、どの国の料理を聞かれたかは言わない。
+#   【文脈を切らない】同じ会見で、坂元達裕（コベントリー）の話の流れでシェフの話が出た（シェフは坂元のシェフと同じ会社）。笑いながら答えた（EADT chuckled、ゾーン「少し申し訳なさそう」）。悪口ではなく「日本食が食べたい」が主。台本はこの流れのまま、「料理がまずい」とは言わせない。
+#   クラブ公式Xの動画そのものは見ていない（X はブラウザ無しで読めない）。ゾーンの記事にある紹介文だけ。台本では「クラブの公式Xが動画で紹介」とだけ言う。
+# 試合（ESPN）: 12/1 コベントリー 2-0 イプスウィッチ（前田は出番なし）。12/5 リーズ 2-1 イプスウィッチ（前田は64分から出場。68分フロレンティーノが同点、90+1分カルヴァート＝ルーウィンが決勝点）。
+#   【日付】ゾーンは「12月2日のコベントリー戦」（日本時間）。ESPN は 12/1 20:00 UTC。台本は現地の日付で「12月1日」。
+#   TWTD: コベントリー戦の前の時点で、リーグ12試合のうち7試合に先発。初ゴールは10月のマンチェスター・シティ戦（TWTD 53295）。
+# 反応: 実在の投稿3件。
+#   ・TWTD 53294 の読者コメント（11/30 19:04）: "He doesn't like a roast dinner or fish & chips,what on earth is wrong with the man....lol." → 訳して1件（海外の声）。
+#   ・footballnet 60161515（src.cli reactions で取り出し。母数37件）: >>16「まずいとは言ってない 口に合わないだけ」・「ちゃんと申し訳なさそうにしてるじゃん」→ 2件。
+# 写真: 01 EADT 26775409 の主写真（Image: Ross Halls、地元紙の写真。PA ではない）／02 イプスウィッチ公式の加入発表の写真／03 イプスウィッチ公式の日本代表選出の記事の写真（pressphoto で取り込み、facecrop で切った）。
+#   フットボールゾーン（ロイター）と EADT 26785880（PA）の写真は使わない。_pool.png を目で見て3枚とも前田本人。
+# 本人の言葉: あり。Y。
+slot: japanese
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [前田大然, イプスウィッチ, 坂元達裕, コベントリー, リーズ]
+
+short_style: Y
+short_hook_quote: それを食べないために、シェフを雇って、日本食を食べています。
+short_photos:
+  - assets/images/20261206_maeda_british_food/02_v.jpg
+  - assets/images/20261206_maeda_british_food/03_v.jpg
+  - assets/images/20261206_maeda_british_food/01_v.jpg
+short_question: 海外でプレーするなら、日本食のシェフは必要だと思いますか。
+short_telops: []
+
+theme:
+  id: maeda_british_food
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: 前田大然、専属シェフを雇った理由を会見で正直に。「あまり好きじゃないので」
+  hook: ""
+  question: 前田大然は、なぜ日本食のシェフを雇っているのか
+  takeaway: 現地の料理を聞かれ「それを食べないためにシェフを雇った」と笑って答えた。シェフは坂元達裕のシェフと同じ会社。クラブの公式Xも動画で紹介した
+
+thumbnail:
+  layout: face
+  line1: 前田大然 専属シェフの理由
+  line2: 「あまり好きじゃないので」
+  tags: [前田大然, イプスウィッチ]
+  photo: assets/images/20261206_maeda_british_food/03_w.jpg
+  short_photo: assets/images/20261206_maeda_british_food/02_v.jpg
+
+answer: 現地の料理を食べないため。日本食が食べたいので、日本食のシェフを雇っている
+watch: 前田がイプスウィッチで先発に戻れるか
+
+sections:
+  - id: what
+    main: true
+    heading: 前田大然は、会見で何を話したのか
+    tier: 報道
+    telop: 前田大然「イングリッシュフードは、あまり好きじゃないので」
+    say:
+      - text: イングランドのイプスウィッチでプレーする前田大然が、試合の前の会見で、食事の話を正直に明かしました。
+      - text: 家で日本食のシェフを雇っている前田。現地の料理について聞かれ、こう答えました。
+      - voice: 前田大然
+        text: それを食べないために、シェフを雇って、日本食を食べています。
+        emph: true
+      - voice: 前田大然
+        text: イングリッシュフードは、あまり好きじゃないので。
+        cont: true
+      - text: 前田は笑いながら答え、日本食が食べたいのだと話しました。
+        image: assets/images/20261206_maeda_british_food/03_w.jpg
+      - text: シェフは、コベントリーでプレーする坂元達裕のシェフと、同じ会社の人だそうです。
+        image: assets/images/20261206_maeda_british_food/01_w.jpg
+      - voice: 前田大然
+        text: 日本代表で一緒だったとき、そういう話をしました。
+      - text: このやり取りは、クラブの公式Xも動画で紹介しました。
+        emph: true
+      - text: この正直な答えには、こんな声が寄せられました。
+        image: assets/images/20261206_maeda_british_food/02_w.jpg
+      - voice: ネット民
+        text: ローストもフィッシュアンドチップスも好きじゃないなんて、
+        short_voice: true
+      - voice: ネット民
+        text: どうしたんだ、笑
+        cont: true
+      - voice: ネット民
+        text: まずいとは言ってない 口に合わないだけ
+        short_voice: true
+      - voice: ネット民
+        text: ちゃんと申し訳なさそうにしてるじゃん
+    official: false
+    quotes_from: [フットボールゾーン, TWTD, イースト・アングリアン・デイリー・タイムズ]
+    sources:
+      - https://www.football-zone.net/archives/688683
+      - https://www.twtd.co.uk/ipswich-town-news/53294/maeda-the-manager-has-emphasised-unity
+      - https://www.itfc.co.uk/news/2026/july/25/Japan-international-Daizen-Maeda-joins-Ipswich-Town/
+      - https://www.itfc.co.uk/players/daizenmaeda
+      - https://www.eadt.co.uk/sport/26775409.ipswich-town---daizen-maeda-playing-england-celtic-spell/
+      - https://footballnet.2chblog.jp/archives/60161515.html
+  - id: play
+    heading: 会見のあと、前田はピッチに立ったのか
+    tier: 報道
+    telop: コベントリー戦は出番なし。リーズ戦は64分から
+    say:
+      - text: 前田はこの夏、スコットランドのセルティックから加わりました。
+      - text: この会見の時点で、プレミアリーグ12試合のうち7試合に先発しています。
+      - text: 会見の翌日、12月1日のコベントリーとの試合。0対2で敗れ、前田に出番はありませんでした。
+        card: {type: table, title: 会見のあとのイプスウィッチ, columns: [日付, 相手, 結果, 前田], rows: [[12月1日, コベントリー, 0-2 負け, 出番なし], [12月5日, リーズ, 1-2 負け, 64分から]], highlight_row: 0}
+      - text: 12月5日のリーズとの試合は、後半の64分から途中出場しました。
+        card: {type: table, title: 会見のあとのイプスウィッチ, columns: [日付, 相手, 結果, 前田], rows: [[12月1日, コベントリー, 0-2 負け, 出番なし], [12月5日, リーズ, 1-2 負け, 64分から]], highlight_row: 1}
+      - text: チームは一度追いつきましたが、終了間際に決勝点を奪われ、1対2で敗れました。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401879221
+      - https://www.espn.com/soccer/match/_/gameId/401879211
+      - https://www.twtd.co.uk/ipswich-town-news/53294/maeda-the-manager-has-emphasised-unity
+  - id: view
+    viewpoint: true
+    heading: 前田大然にとって、日本食のシェフはなぜ大事なのか
+    tier: 報道
+    telop: 走り続けるための食事
+    say:
+      - text: 見立てです。最後まで走り続ける守備とスピードが、前田の持ち味。食事はその体の土台です。
+        image: assets/images/20261206_maeda_british_food/03_w.jpg
+      - text: 慣れない国で体を保つには、食べ慣れた食事を整えることも、仕事の一部です。
+        emph: true
+      - text: 次は12月12日、ホームでニューカッスルと戦います。
+    official: false
+    sources:
+      - https://www.twtd.co.uk/ipswich-town-news/53295/maeda-i-want-to-give-dreams-and-hopes-to-children-all-over-the-world
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/373/schedule?fixture=true
