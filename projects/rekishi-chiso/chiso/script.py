@@ -272,10 +272,11 @@ def _card(raw, where: str) -> Card | None:
     return Card(head=str(raw["head"]), body=str(raw.get("body", "")))
 
 
-FIGURE_TYPES = ("map", "pie", "bars", "people", "compare", "money", "stats", "calc", "numberline", "line", "versus", "table")
+FIGURE_TYPES = ("map", "pie", "bars", "people", "compare", "money", "stats", "calc", "numberline", "line", "versus", "table",
+                "territory")
 FIGURE_NEEDS = {"stats": ("items",), "calc": ("terms",), "numberline": ("items",), "line": ("points",),
                 "versus": ("left", "right"), "bars": ("bars",), "people": ("nodes",), "compare": ("people",),
-                "pie": ("parts",), "table": ("rows",)}
+                "pie": ("parts",), "table": ("rows",), "territory": ("steps",)}
 
 
 def _bubble(raw, where: str) -> str | None:
@@ -303,6 +304,12 @@ def _figure(raw, where: str) -> str | None:
         raise ScriptError(f"{where}: {raw['type']} には {'・'.join(missing)} が要ります")
     if raw["type"] == "versus" and not all(isinstance(raw[k], dict) and raw[k].get("image") for k in ("left", "right")):
         raise ScriptError(f"{where}: versus の left・right には image（絵）が要ります")
+    if raw["type"] == "territory":
+        from .territory import validate
+        try:
+            validate(raw)
+        except ValueError as e:
+            raise ScriptError(f"{where}: {e}") from None
     if "upto" in raw and (not isinstance(raw["upto"], int) or isinstance(raw["upto"], bool) or raw["upto"] < 1):
         raise ScriptError(f"{where}: upto は1以上の整数です（先頭から何項目を出すか）: {raw['upto']!r}")
     if "grow_from" in raw:

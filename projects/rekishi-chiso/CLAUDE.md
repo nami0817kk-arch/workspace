@@ -202,7 +202,7 @@ YouTube チャンネル「歴史の地層｜日本史・世界史を聞き流し
 |---|---|---|
 | 調子・間・強調 | `tone:`・`pause:`・《語》 | chiso/voice.py |
 | 札・年表・肖像・人物の言葉 | `card:`・`year:`・`portrait:`・`- 人物:`＋`who:` | chiso/script.py の頭 |
-| 図（map・pie・bars・people・compare・money・stats・calc・numberline・line・versus）と `upto:` | `figure:` | chiso/figures.py の頭 |
+| 図（map・pie・bars・people・compare・money・stats・calc・numberline・line・versus・territory＝勢力図）と `upto:` | `figure:` | chiso/figures.py の頭（勢力図は chiso/territory.py の頭） |
 | 絵の一部・赤ペン | `detail:`・`mark:` | chiso/pen.py の頭 |
 | 吹き出し・挿絵 | `bubble:`・`icon:` | chiso/extras.py の頭 |
 | つむぎの寄り | `reaction:` | chiso/reaction.py の頭 |
