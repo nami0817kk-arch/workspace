@@ -1,0 +1,113 @@
+# 物語完結型ショート 江戸の敵討ち s5（2026-12-15）。本編 scripts/adauchi-story.yaml（12/19 19:00 公開）の第5章（その夜は、見合わせた）から。12/20 19:30 に予約。
+# 形式は tenichibo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の敵討_facts_20261213.yaml）の quote にあることだけ。
+# 絵：本編の点検済みの AI 絵（out/story/adauchi/main/）の切り出しだけ。
+# 理解テスト：①小田原藩の足軽の子、鉄蔵と門次郎 ②文政7年（1824年）4月26日〜27日、磯浜村 ③かたきの万助の家を見つけたが、灯りが1つで暗く、その夜は見合わせて松の山で明かした ④翌日の昼前は留守で嘆き、日暮れのあとに本懐を遂げた
+# 最後の問いの答え（旅に持っていた幕府の帳面の写しを役人に渡した。adauchi-33。本編の第5章・まとめ）は、このショートでは言わない。
+# 計算：文政3年（1820年）8月26日に旅立ち → 1824年4月27日＝3年と8か月。
+title: 江戸の敵討ち｜斬らずに引き返した夜
+yt_title: やっと見つけたかたきの家　兄弟は、その夜、踏み込まなかった　1824年、3年8か月の旅の終わり
+description: '3年と8か月の旅の末に、やっと見つけた親のかたきの家。けれど、兄弟は、その夜は踏み込みませんでした。
+
+
+  小田原藩の足軽の子、浅田鉄蔵と門次郎。鉄蔵本人の口上書（平出鏗二郎『敵討』、1909年に収録）によります。水戸藩の小宮山楓軒の聞き書きでは、27日に渡し船でかたきと出会い、鉄蔵が目くばせで弟を押さえた、とあり、記録で違います。月日は当時の暦のものです。
+
+
+  本編では、小田原藩の足軽の兄弟が書き残した口上書と、各地の記録から、敵討ちの届け出とお金をたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#敵討ち'
+- '#仇討ち'
+- '#小田原藩'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/adauchi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: adauchi_story_s5
+header:
+  tag: 浅田鉄蔵・門次郎（小田原藩）
+  title: 兄弟は、《なぜ斬らなかった》？
+now:
+- {at: やっと見つけた, text: 1824年　磯浜村, point: 1}
+- {at: 小田原藩の, text: 1820年　小田原, point: 0}
+- {at: 水戸で, text: 1824年　水戸へ, point: 0}
+- {at: 4月26日, text: 4月26日　日暮れ前, point: 1}
+- {at: 家をのぞくと, text: 4月26日　夜, point: 1}
+- {at: 翌日の昼前, text: 4月27日　昼前, point: 2}
+- {at: 日が暮れて, text: 4月27日　夜, point: 2}
+timeline:
+- {label: 旅立ち}
+- {label: 4月26日}
+- {label: 4月27日}
+shots:
+  G06: {kind: ai, file: adauchi/main/G06.jpg, focus: [0.65, 0.5], move: in, must: 夜の浜、灯り1つの家}
+  G06b: {kind: ai, file: adauchi/main/G06.jpg, focus: [0.28, 0.5], move: in, must: 松の陰からうかがう兄弟}
+  G05: {kind: ai, file: adauchi/main/G05.jpg, focus: [0.45, 0.5], move: in, must: 旅に出る兄弟の後ろ姿}
+  G43: {kind: ai, file: adauchi/main/G43.jpg, focus: [0.6, 0.5], move: in, must: 手紙を読む鉄蔵}
+  G48: {kind: ai, file: adauchi/main/G48.jpg, focus: [0.4, 0.5], move: right, must: 日暮れ前の磯浜の漁村}
+  G06c: {kind: ai, file: adauchi/main/G06.jpg, focus: [0.3, 0.5], move: right, must: 灯り1つの家をうかがう兄弟}
+  G06e: {kind: ai, file: adauchi/main/G06.jpg, focus: [0.64, 0.5], move: left, must: 夜の浜、灯り1つの家（別の寄り）}
+  G49: {kind: ai, file: adauchi/main/G49.jpg, focus: [0.35, 0.5], move: in, must: 松の山で夜を明かす兄弟}
+  G50: {kind: ai, file: adauchi/main/G50.jpg, focus: [0.515, 0.5], move: in, zoom: 0.01, must: 昼の松の山でうなだれる兄弟}
+  G06d: {kind: ai, file: adauchi/main/G06.jpg, focus: [0.6, 0.5], move: left, must: 夜の浜、灯り1つの家（別の寄り）}
+  G52: {kind: ai, file: adauchi/main/G52.jpg, focus: [0.35, 0.5], move: in, must: 家の前で刀を納めて待つ兄弟}
+lines:
+  # fact: adauchi-30
+- 語り: "やっと見つけた、親のかたきの家。｜けれど、兄弟は、その夜、《踏み込まなかった》。"
+  shots: [G06, G06b]
+  tone: 強調
+  pause: 0.15
+  # fact: adauchi-35, adauchi-28
+- 語り: "小田原藩の、足軽の子。鉄蔵と、弟の門次郎。3年と8か月の旅だった。"
+  shot: G05
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-28
+- 語り: "水戸で、かたきの万助を、見かけた者がいる。小田原の母から、知らせが届く。"
+  shot: G43
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-30
+- 語り: "1824年の4月26日、日暮れ前の磯浜村。万助が、《家にいた》。"
+  shot: G48
+  tone: 強調
+  pause: 0.12
+  # fact: adauchi-30
+- 語り: "夜、家をのぞくと、間違いない。すぐに踏み込もうと思った、と、鉄蔵は書いている。"
+  shot: G06c
+  tone: 重い
+  pause: 0.12
+  # fact: adauchi-30
+- 語り: "けれど、灯りは1つだけで、《ひどく暗い》。家が分かったからには、討ちもらすことはない。"
+  shot: G06e
+  tone: 強調
+  pause: 0.12
+  # fact: adauchi-30
+- 語り: "その夜は、見合わせて、小さな松の山で、夜を明かした。"
+  shot: G49
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-30
+- 語り: "ところが、翌日の昼前。万助は、《いなかった》。なぜ、延ばしたのか。2人は、嘆きあう。"
+  shot: G50
+  tone: 強調
+  pause: 0.12
+  # fact: adauchi-30, adauchi-31
+- 語り: "日が暮れて、また、様子を見る。万助は、家にいた。兄弟は、本懐を遂げる。"
+  shot: G06d
+  tone: 重い
+  pause: 0.12
+- 語り: "では、討ったあと、人殺しではないと、どうやって、示したのか。"
+  shot: G52
+  tone: 疑問
+  pause: 0.15

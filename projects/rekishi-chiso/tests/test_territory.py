@@ -100,6 +100,34 @@ def test_draw_paints_owners_hatches_the_taken_land_and_names_unknown_regions(tmp
         figures.draw(p, blank, {**FIG, "steps": [{"view": [130, 134, 33, 35], "own": {"甲": ["北国"]}}]}, 1.0)
 
 
+def test_part_of_a_province_is_overlaid_and_its_border_shows_only_when_owned(tmp_path):
+    p = _painter(tmp_path)
+    path = tmp_path / "maps" / "regions" / "kuni.geojson"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["features"].append({"type": "Feature", "properties": {"name": "西国の南", "part": True},
+                             "geometry": {"type": "Polygon", "coordinates": [SQ(130, 33, 132, 34)]}})
+    path.write_text(json.dumps(data), encoding="utf-8")
+    territory.regions.cache_clear()
+    territory.part_names.cache_clear()
+    blank = Image.new("RGBA", (960, 540), (0, 0, 0, 255))
+    step = lambda own: {"type": "territory", "names": False, "powers": {"甲": "red"}, "steps": [{"view": [130, 134, 33, 35], "own": own}]}
+    x, y = (int(v) for v in territory.Camera([130, 134, 33, 35], (960, 540))(130.5, 34))
+    none = figures.draw(p, blank, step({}), 1.0).convert("RGB")
+    assert len({none.getpixel((x, yy)) for yy in range(y - 4, y + 5)}) == 1        # 塗っていない一部の境は出ない
+    half = figures.draw(p, blank, step({"甲": ["西国の南"]}), 1.0).convert("RGB")
+    north, south = half.getpixel((x, y - 20)), half.getpixel((x, y + 20))
+    assert south[0] > south[2] + 40 and abs(north[0] - north[2]) < 10
+
+
+def test_kuni_table_parts_sit_inside_their_province():
+    import yaml
+    table = yaml.safe_load((Path(__file__).resolve().parent.parent / "kuni.yaml").read_text(encoding="utf-8"))
+    for pref, parts in table["一部"].items():
+        for name, units in parts.items():
+            owners = {next(k for k, us in table[pref].items() if u in us or "*" in us) for u in units}
+            assert len(owners) == 1, (name, owners)
+
+
 def test_credits_only_when_a_territory_map_is_used():
     assert territory.credit_lines([{"type": "map"}, None]) == []
     lines = territory.credit_lines([FIG, FIG])
@@ -112,5 +140,8 @@ def test_dissolve_removes_the_shared_edge_and_keeps_the_outline():
     rings = kuni_regions.dissolve([a, b])
     assert len(rings) == 1 and rings[0][0] == rings[0][-1]
     assert abs(kuni_regions.area(rings[0])) == pytest.approx(2)
+    spur = [(0, 0), (0, 1), (1, 1), (1, 0), (1, 0.1), (1, 0), (1, 0.1), (1, 0), (0, 0)]       # 細い往復のある形
+    three = [(0, 0), (0, 1), (1, 1), (1, 0.1), (1, 0), (1, 0.1), (1, 0), (0, 0)]              # 同じ辺が3回出ても外周は切れない
+    assert [len(kuni_regions.dissolve([r])) for r in (spur, three)] == [1, 1]
     line = [(x / 10, 0.0001 * (x % 2)) for x in range(11)] + [(1, 1), (0, 1), (0, 0)]
     assert len(kuni_regions.simplify(line)) < len(line)                  # 細かい揺れは間引く

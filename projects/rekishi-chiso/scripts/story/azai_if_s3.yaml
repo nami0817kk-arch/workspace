@@ -1,0 +1,214 @@
+# 物語完結型ショート 浅井長政if s3（2026-12-15）。本編 scripts/azai-if-story.yaml（もしも浅井長政が信長を裏切らなかったら。12/19 12:00 公開）の第3章（浅井家は、なぜ3年あまりで滅びたのか）・第5章（分岐2）の「和睦」から。12/20 13:30 に予約。
+# 形式は gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（浅井長政if_facts_20261213.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/azaiif/main/。点検表 approvals/azai-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azaiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：信長から和睦を持ちかけたという見方（azaiif-21）→ 姉川の負け（20）→ 10/17 和田惟政の書状（21）→ 東浅井郡志の読み（21）→ 12/13 和睦（21）→ 落城と自害（26・27）→ 応じていたら（22）→ 理由は分からない（22）。
+# 和睦を持ちかけたのが信長の側、という読みは『東浅井郡志』（1927）の1つだけ →「そう読む本がある」と言う。
+# 計算：1573年8月＝天正元年。昭和2年＝1927。
+# 理解テスト：①浅井長政と信長の和睦の話 ②1570年の姉川の戦いの負けのあと、秋から冬 ③信長の側から持ちかけたが、長政は返事を引き延ばした、と『東浅井郡志』は読む。理由は明らかにできない ④12月に和睦したが続かず、1573年8月に小谷城で自害した
+# 最後の問いの答え（分からない・推論）は本編の分岐2。
+title: 浅井長政｜信長からの和睦
+yt_title: 姉川で勝った信長から、浅井長政に和睦を持ちかけていた？　返事を引き延ばした長政
+description: '元亀元年、1570年の6月、浅井長政は姉川の戦いで敗れました。昭和2年の郷土史『東浅井郡志』は、その秋、信長の側から長政に和睦を持ちかけたのに、長政が返事を引き延ばしていた、と読みます。手がかりは、10月17日付の和田惟政の書状です。（この読み方は、確かめた範囲では『東浅井郡志』のものです）
+
+
+  和睦は12月13日にまとまりますが、戦いは続き、天正元年、1573年の8月、長政は小谷城で自害しました。
+
+
+  本編では、もしも浅井長政が信長を裏切らなかったら浅井家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#浅井長政'
+- '#織田信長'
+- '#姉川の戦い'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/azaiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azaiif_story_s3
+header:
+  tag: 浅井長政（北近江の大名）
+  title: 信長のほうから、《和睦？》
+now:
+- at: 信長は姉川
+  text: 元亀元年　近江
+  point: 0
+- at: 1570年の6月28日
+  text: 元亀元年6月28日　姉川
+  point: 0
+- at: 手がかりは
+  text: 元亀元年10月17日　書状
+  point: 0
+- at: 昭和2年の
+  text: 昭和2年の本『東浅井郡志』
+  point: 2
+- at: 和睦がまとまる
+  text: 元亀元年12月13日
+  point: 0
+- at: けれど戦いは
+  text: 天正元年まで　近江
+  point: 1
+- at: 1573年
+  text: 天正元年8月　近江 小谷
+  point: 1
+- at: 東浅井郡志はこう書く
+  text: 昭和2年の本『東浅井郡志』
+  point: 2
+- at: もしも応じていたら
+  text: もしも
+  point: 0
+timeline:
+- label: '1570'
+- label: '1573'
+- label: '1927'
+shots:
+  NOB:
+    kind: real
+    image: paintings/nobunaga_chokoji_bust.jpg
+    crop:
+    - 0
+    - 0
+    - 1
+    - 1
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　狩野宗秀《織田信長像》1583年（長興寺蔵）
+    text_box: true
+    must: 信長の肖像
+  A12:
+    kind: ai
+    file: azaiif/short/A12.jpg
+    focus:
+    - 0.3
+    - 0.0
+    move: in
+    must: 冬の座敷で、書状を前に腕を組む長政
+  MT3:
+    kind: ai
+    file: azaiif/short/MT3.jpg
+    focus:
+    - 0.45
+    - 0.0
+    move: left
+    must: 川をはさんで向かい合う軍勢（姉川）
+  C03:
+    kind: ai
+    file: azaiif/short/C03.jpg
+    focus:
+    - 0.35
+    - 0.0
+    move: right
+    must: 槍の足軽どうしのぶつかり合い（姉川）
+  R02:
+    kind: ai
+    file: azaiif/short/R02.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 机の上の書状
+  R03:
+    kind: ai
+    file: azaiif/short/R03.jpg
+    focus:
+    - 0.66
+    - 0.0
+    move: left
+    must: 古い本（東浅井郡志）
+  RK5:
+    kind: ai
+    file: azaiif/short/RK5.jpg
+    focus:
+    - 0.6
+    - 0.0
+    move: in
+    must: 金地の襖の長い廊下（将軍と朝廷を通した和睦）
+  A04:
+    kind: ai
+    file: azaiif/short/A04.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 秋の夕暮れ、囲まれた小谷城
+  M04:
+    kind: ai
+    file: azaiif/short/M04.jpg
+    focus:
+    - 0.36
+    - 0.0
+    move: in
+    must: もしもの場面（金色。書状を受け取る長政）
+  A12a:
+    kind: ai
+    file: azaiif/short/A12.jpg
+    focus:
+    - 0.42
+    - 0.0
+    move: left
+    must: 考えこむ長政と火鉢
+  M02:
+    kind: ai
+    file: azaiif/short/M02.jpg
+    focus:
+    - 0.78
+    - 0.0
+    move: left
+    must: もしもの場面（金色の空の下の領地と湖）
+lines:
+  # fact: azaiif-21
+- 語り: "信長は、姉川で破った浅井長政に、《和睦》を持ちかけた。そう読む本がある。｜ところが長政は、返事を引き延ばした。"
+  shots: [NOB, A12]
+  tone: 強調
+  pause: 0.15
+  # fact: azaiif-20
+- 語り: "1570年の6月28日。姉川の戦いで、｜浅井家と、朝倉は、織田と徳川に敗れた。"
+  shots: [MT3, C03]
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-21
+- 語り: "手がかりは、10月17日付の、和田惟政の書状。長政が、いろいろと言い延べている、とある。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-21
+- 語り: "昭和2年の郷土史、東浅井郡志は、信長のほうから、和睦を求めた、と読む。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-21
+- 語り: "和睦がまとまるのは、12月13日。将軍の足利義昭と、朝廷を通してのことだった。"
+  shot: RK5
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-26, azaiif-27
+- 語り: "けれど、戦いは終わらない。｜1573年の8月、小谷城は落ち、長政は自害した。"
+  shot: A04
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-22
+- 語り: "東浅井郡志は、こう書く。和睦の求めに、応じていたら、一族の滅びは、免れただろう、と。"
+  shot: M04
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-22
+- 語り: "応じなかったのは、朝倉への義理か、信長を信じられなかったのか。それは、明らかにできない、とも。"
+  shot: A12a
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも応じていたら、長政は、元の領地を守れたのか。"
+  shot: M02
+  tone: 疑問
+  pause: 0.15

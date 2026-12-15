@@ -1,0 +1,105 @@
+# 物語型の本編（横 16:9）の見た目：信長の領地（scripts/nobunaga-map-story.yaml）。chiso/storymain.py が読む。
+# 12-15 後半担当が作成（12/20 19:00 公開予定）。新しい型：地図（勢力図）が主役。台本の行の番号は 0 始まり。
+# 全面の絵は 0（冒頭）・123〜124（本能寺）・143（結び）と終了画面だけ。ほかは全部、台本の勢力図が画面いっぱいに出る。
+# M0〜M9・MM は勢力図そのものを1枚に描いた地図（AI 絵ではない）。章題カードの背景と、勢力図の下敷き（画面には見えない）に使う。
+#   下敷きを約30秒ごとに替えているのは、同じ下敷きのまま図が45秒続くと storymain が1ブロックだけ図を外すため（DIM_RUN。地図が途切れる）。
+# G01〜G03 は今回の新しい絵（Gemini。G02b は G02 の橋の、街灯に見える灯3つを消した版）。R は過去の回の点検済みの AI 絵の流用（置き場に写した。元は scene の括弧）。
+# 左上の札は章題だけ（年は地図の下の年号の札が受け持つ。2か所に年を出さない）。本能寺の2行だけ年月を出す。
+script: scripts/nobunaga-map-story.yaml
+out: nobumap_story_main
+art_dir: out/story/nobumap/main
+main_art_dir: out/story/nobumap/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。地図は、この動画のために作ったものです（AI の絵ではありません）。地図の上の信長の肖像は、実在の絵（長興寺の織田信長像）です。
+
+chapters:
+  0: {label: 序章 信長の領地は、どうして広がったのか, now: null}
+  1: {label: 第1章 残る2つの郡も、従わない, now: null}
+  2: {label: 第2章 ここへ、家を移せ, now: null}
+  3: {label: 第3章 領地を断った信長, now: null}
+  4: {label: 第4章 琵琶湖を、船でひとまたぎ, now: null}
+  5: {label: 第5章 互いに、磨き合え, title: "「互いに、磨き合え」\n越前の国割り（1575年）", now: null}
+  6: {label: 第6章 茶の湯の道具だけ, now: null}
+  7: {label: 第7章 最大の地図, now: null}
+  8: {label: 第8章 色が、はがれていく, now: null, dates: {123: 1582年6月2日, 125: null}}
+  9: {label: まとめ どうして広がり、どうしてばらけたのか, now: null}
+no_tag_from: 143
+
+references:
+  - "太田牛一『信長公記（我自刊我書本）』（1881）・織田信長『佐久間信盛折檻状』（1580）・久野雅司『織田信長政権の畿内支配』（2020）・金子拓『織田信長〈天下人〉の実像』（2014、講談社の紹介文）・平山優『小牧・長久手合戦』（2025）"
+  - "福井県『福井県史 通史編3』（1994）・小牧市教育委員会『史跡小牧山 主郭地区第7次発掘調査 現地説明会資料』（2015）・滋賀県『びわ活ガイド』（2020）・香原斗志『PRESIDENT WOMAN Online』（2026）・小学館サライ編集部『サライ.jp』（2020）"
+  - "平凡社『改訂新版 世界大百科事典』（2014）・小学館『日本大百科全書』（1994）・旺文社『旺文社日本史事典』（2000）・講談社『日本の城がわかる事典』（2014）・講談社『日本人名大辞典』（2015）・小学館『デジタル大辞泉』（2024）・小学館『精選版 日本国語大辞典』（2006）"
+credits: {}
+
+ai:
+  G01: {scene: 板敷きの広間で、絵地図を扇で指す信長（想像図）と家臣3人, pan: h, crops: {wide: [1.10, 0.5, 0.5]}}
+  G02b: {scene: 夏の夜明け前、松明の軍勢に囲まれた京の寺（本能寺の想像図・遠景）, pan: h, crops: {wide: [1.10, 0.5, 0.5]}}
+  G03: {scene: 尾張の川港（津島の想像図）。夕方の舟と家並み, pan: h, crops: {wide: [1.10, 0.5, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの湖と山並み（右が空と湖。流用 honnouji-if_G19）, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+# <shots>
+shots:
+- 0 ai:G01 wide
+- 1 ai:M0 wide
+- 5 ai:MM wide
+- 7 ai:M1 wide
+- 11 ai:MM wide
+- 15 ai:M1 wide
+- 19 ai:MM wide
+- 22 ai:M2 wide
+- 26 ai:MM wide
+- 30 ai:M2 wide
+- 34 ai:MM wide
+- 38 ai:M2 wide
+- 41 ai:M3 wide
+- 44 ai:MM wide
+- 47 ai:M3 wide
+- 52 ai:MM wide
+- 56 ai:M3 wide
+- 57 ai:M4 wide
+- 60 ai:MM wide
+- 64 ai:M4 wide
+- 68 ai:MM wide
+- 71 ai:M4 wide
+- 74 ai:M5 wide
+- 78 ai:MM wide
+- 82 ai:M5 wide
+- 85 ai:MM wide
+- 88 ai:M6 wide
+- 92 ai:MM wide
+- 96 ai:M6 wide
+- 100 ai:MM wide
+- 104 ai:M6 wide
+- 108 ai:M7 wide
+- 112 ai:MM wide
+- 115 ai:M7 wide
+- 118 ai:MM wide
+- 121 ai:M7 wide
+- 123 ai:G02b wide
+- 125 ai:MM wide
+- 129 ai:M8 wide
+- 133 ai:MM wide
+- 137 ai:M9 wide
+- 140 ai:MM wide
+- 143 ai:G03 wide
+- 144 ai:M9 wide
+- end ai:CEND wide
+# </shots>
+focus: {}
+fx: {}
+figures:
+  # 冒頭の1行目は信長の絵から入る（台本の地図は2行目から）
+  - {from: 0, to: 0, spec: null}
+  # 「あなたの住む町は、この地図の、どの色のところに」＝1582年の春の地図を全国で見せる
+  - from: 144
+    to: 144
+    spec:
+      type: territory
+      powers: {織田: red, 徳川: blue, 宇喜多: orange, 上杉: green, 毛利: teal, 北条: ochre}
+      steps:
+        - {year: "1582", view: [131.0, 146.0, 30.8, 41.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野, 越中, 淡路], 徳川: [三河, 遠江, 駿河], 宇喜多: [備前, 美作], 毛利: [安芸, 備後, 周防, 長門, 石見, 出雲, 備中], 上杉: [越後], 北条: [相模, 武蔵, 伊豆]}}
+parts: []
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 123, note: 本能寺}
+- {line: 143, note: 結び}
+- {end: true, note: 終了画面}
