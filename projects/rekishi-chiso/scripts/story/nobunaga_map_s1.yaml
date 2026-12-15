@@ -1,0 +1,114 @@
+# 物語完結型ショート 織田信長の領地の地図 s1（2026-12-15）。本編 scripts/nobunaga-map-story.yaml（12/20 19:00 公開）の序章・第1章（残る2つの郡も、従わない）から。12/21 9:30 に予約。
+# 形式は azai_if_s1〜s5・adauchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（信長の領地_facts_20261215.yaml）の quote にあることだけ。
+# 絵：地図は chiso/territory.py の draw で縦の画面用に描いた静止画（paintings/nobumap_vmap_*.jpg。国名の字は別に大きく置いた）。AI 絵は点検済みの本編の絵の上に鏡写しの余白を足した版（out/story/nobumap/short/・azaiif/short/）。肖像は額に入れた版（paintings/nobumap_vboard_*.jpg）。
+# 理解テスト：①織田信長の話 ②1555年、尾張の清須 ③清須の織田家を滅ぼして南の4郡の主になったはずが、河内の一郡・知多郡・残る2郡も思うに任せなかった ④1559年に岩倉の城が落ちて尾張が1つになった
+# 最後の問いの答え（敵を1つずつ離す・本拠を移す・人に任せて磨き合わせる）は本編のまとめ。
+# 計算：1555→1559＝4年。斜線は「しっかりとは従っていない」の印。D08 は斎藤道三の回の、1556年の若い信長（川を渡る場面）の絵の使い回し。
+title: 織田信長｜始まりは、尾張の半分
+yt_title: 織田信長の領地は、はじめ尾張の半分だった　その半分さえ従わなかった、と家臣が書いている　地図で見る1555年
+description: |-
+  織田信長の出発点は、いまの愛知県の西側、尾張の国の、そのまた半分でした。1555年、信長は、清須の織田家の当主を滅ぼして、清須の城を手に入れます。
+
+
+  家臣の太田牛一が書いた『信長公記』によると、南の4つの郡は信長が治めるはずでしたが、河内の一郡は服部という坊主が横取りし、知多郡には駿河の軍勢が入りこみ、残る2つの郡も、しっかりとは従っていませんでした。1559年に岩倉の城が落ち、信長は尾張を1つにした、とされます。地図の斜線は、しっかりとは従っていない土地の印です。
+
+
+  本編では、織田信長の領地が、尾張の半分から、どうして日本の半分近くまで広がったのかを、地図を1国ずつ塗りながらたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#尾張'
+- '#戦国時代'
+- '#勢力図'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。地図は、この動画のために作ったものです（AI の絵ではありません）。地図のデータは「国土数値情報（行政区域データ 1920年）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html をもとに、市町村を昔の国に束ねて作成（CC BY 4.0）。地形は NOAA ETOPO 2022・Natural Earth。地図の塗りは国の単位で、実際の支配はまだらでした。創作の台詞は入れていません。
+art_dir: out/story/nobumap
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobumap_story_s1
+header:
+  tag: 織田信長（尾張の大名）
+  title: 信長の始まりは、《尾張の半分》
+now:
+- {at: 織田信長の領地は, text: 1555年　尾張, point: 0}
+- {at: 尾張はいまの, text: 尾張の国, point: 0}
+- {at: 1555年, text: 1555年　清須, point: 0}
+- {at: ところが, text: 信長公記から, point: 0}
+- {at: 清須に移って, text: 1559年　尾張, point: 1}
+- {at: では, text: 1582年　本能寺の前, point: 2}
+timeline:
+- {label: '1555'}
+- {label: '1559'}
+- {label: '1582'}
+shots:
+  D08: {kind: ai, file: nobumap/short/dosanif_D08.jpg, focus: [0.36, 0.0], move: in, must: 川岸に立つ若い信長の後ろ姿（想像図）, text_y: 0.48}
+  HALF: {kind: real, image: paintings/nobumap_vmap_s1_half.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 尾張の南半分が赤い地図}
+  GUN: {kind: real, image: paintings/nobumap_vmap_s1_8gun.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 尾張の8つの郡。北の4郡と南の4郡}
+  SAN: {kind: ai, file: nobumap/short/nobumap_G01.jpg, focus: [0.25, 0.0], move: in, must: 板の間の武士3人（奉行）}
+  YRI: {kind: ai, file: azaiif/short/C03.jpg, focus: [0.35, 0.0], move: left, must: 槍の軍勢のぶつかり合い}
+  GOT: {kind: real, image: paintings/nobumap_vmap_s1_got.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 南の4郡が信長の赤に}
+  KAW: {kind: real, image: paintings/nobumap_vmap_s1_kawachi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 南の4郡が斜線。河内の一郡の印}
+  CHI: {kind: real, image: paintings/nobumap_vmap_s1_chita.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 知多郡へ駿河の軍勢の矢印}
+  KAK: {kind: ai, file: azaiif/short/MT4.jpg, focus: [0.5, 0.0], move: left, must: 夜、筆で書く手元}
+  OWA: {kind: real, image: paintings/nobumap_vmap_s1_1559.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 尾張が1色}
+  ALL: {kind: real, image: paintings/nobumap_vmap_s1_1582.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 1582年の地図}
+lines:
+  # fact: nobumap-02, nobumap-04
+- 語り: "《織田信長》の領地は、はじめ、《尾張の半分》。｜その半分さえ、思いどおりには、ならなかった。"
+  shots: [D08, HALF]
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-01
+- 語り: "尾張は、いまの、愛知県の西側にあった。"
+  shot: GUN
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-01
+- 語り: "北の4つの郡は、岩倉の織田家が治める。南の4つの郡は、清須の織田家が治める。"
+  shot: GUN
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-01
+- 語り: "信長の家は、どちらでもない。清須の織田家に仕える、3人の奉行の、1人だった。"
+  shot: SAN
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-04
+- 語り: "1555年。信長は、叔父と組んで、清須の当主を滅ぼし、城を手に入れる。"
+  shot: YRI
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-02
+- 語り: "これで、南の4つの郡は、信長のもの。《そのはずだった》。"
+  shot: GOT
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-02
+- 語り: "ところが、家臣の太田牛一は、こう書いた。｜河内の一郡は、服部という坊主が、横取りして、従わない。"
+  shots: [KAK, KAW]
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-02
+- 語り: "知多郡には、駿河の軍勢が、入りこんでいる。残る2つの郡も、しっかりとは、従わない、と。"
+  shot: CHI
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-04
+- 語り: "清須に移って、4年あとの、1559年。岩倉の城が落ちて、尾張は、1つになった。"
+  shot: OWA
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-39
+- 語り: "では、そこから、どうして、日本の半分近くまで、広がったのか。"
+  shot: ALL
+  tone: 疑問
+  pause: 0.15

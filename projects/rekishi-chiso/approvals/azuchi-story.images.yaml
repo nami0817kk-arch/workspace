@@ -1,0 +1,430 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+F03.jpg:
+  when: 冒頭・第4章・第5章。1582年6月14〜15日の夜・安土山
+  lines: 0,107,116,120,140
+  seen: 紺の夜空に炎上する天主（上が金・朱の八角）と石垣、左に湖と月明かり。人なし・字・紋なし
+  verdict: ok
+  sha256: f034febdb08dfabf680722645a61de337af58c9048ca90d076ae2aab3d1b4714
+F02.jpg:
+  when: 序章・第4章・第5章。1582年6月14〜15日の火事・安土山の遠景
+  lines: 1,112,129,139
+  seen: 橙の空の下、湖に面した山の上で天主が炎上。ふもとは木々で火は山の上だけ。人なし・季節違いの物なし・字なし
+  verdict: ok
+  sha256: 2faa0c33a98b0f50e36f38d38dd1455712d65d45ffd6823db646ab81a43465d0
+G04.jpg:
+  when: 1579年5月〜1582年の晴れた昼・安土山（眺め・瓦・天主・町・山腹の話）。季節は初夏〜夏
+  lines: 2,30,36,45,46,57,64,72,81,138
+  seen: 湖に突き出す緑の山の上に天主、ふもとに板屋根と草屋根の町と街道、帆の舟。紅葉・雪なし。字・紋なし。天主は想像図と札に出す
+  verdict: ok
+  sha256: 147608b84c79acb376b653502ef849801f9a7ccecdf4fb535387d1dc55db0173
+F01.jpg:
+  when: 序章の予告（1582年6月14〜15日の火事）・第4章の火事・第5章の調べ。6月の夜明け前か夕方・安土山
+  lines: 3,106,118,142,146
+  seen: 石垣の上の天主（上が金・その下が朱の八角・下は白壁と黒い板壁）が炎上、赤い空、奥に湖と山。人なし。紅葉・雪なし。字・紋なし。天主は想像図と札に出す
+  verdict: ok
+  sha256: f445c950581bfc05b2299b0e8faf6bbb1b3d665a3552b10d71a0c02db5a09bb4
+paintings/azuchi_photo_tenshuato.jpg:
+  when: 発掘の話・今の城跡・最後の行
+  lines: 4,115,162
+  seen: 天主台へ上がる石段と石垣、「天主閣址」の立て札。現代の写真（2023年）
+  verdict: ok
+  sha256: 1a9a2563f2f6edd5ee39bbdf8303f00528257e9b1c0cacaf4d08280a4ab46512
+G08.jpg:
+  when: 1582年6月2〜3日・安土城の座敷（女性たちと蒲生賢秀）。想像
+  lines: 5,93,99,100
+  seen: 金地に松の襖の座敷で、長い黒髪・打掛の女性4人が訴え、白まじりの髪の武士（紺の小袖・茶の肩衣）が手のひらを見せて断る。刀は差したまま。着物は右前。字なし
+  verdict: ok
+  sha256: 954d4908a44bf1f39c6bdc667c40dd460afc7ea2ae732d3f0151a9f6d6a13272
+paintings/azuchi_photo_kuroganemon.jpg:
+  when: 焼けた跡が見つかった黒金門／蒲生賢秀が城を預けて去る行（今の跡の写真）
+  lines: 6,101,117
+  seen: 黒金門の跡の石垣と石段、緑の木。人なし。現代の写真（2007年）
+  verdict: ok
+  sha256: e8389611d93206a38c20d0894524a7f7abbf9886262e65d30a9c0c708eb35625
+R02.jpg:
+  when: 1575年11月・岐阜城の広間（家督を譲る場面の予告）
+  lines: '7'
+  seen: 薄い青の衣の若い武士が板の間で礼、黒い衣の信長が座る。金の襖。字・紋なし
+  verdict: ok
+  sha256: 60d38f3ed9b0dd9f25659a0fbf4972af7520c65856fd19f65213d972d904c056
+R01.jpg:
+  when: 1575年11月〜1576年1月・岐阜城（地図の下敷き）。秋〜冬の夕方
+  lines: 8,9,11
+  seen: 金華山の上の小さな天守と長良川、草屋根の町。山は少し色づく。字なし
+  verdict: ok
+  sha256: 35281301a619c57a601b28cc9cf41519099c9415f355a8b672db0f5d42e4f8cb
+R03.jpg:
+  when: 1575年11月・茶の湯の道具（佐久間信盛の家へ移る）
+  lines: '10'
+  seen: 黒い衣の信長が炉の釜と茶碗の前に座る。障子。11月なので炉で合う
+  verdict: ok
+  sha256: 9a47de822d3d81e5401db4a4112391a3eb6611ca29961c6739e79837a2b2aae9
+paintings/azuchi_board_niwa.jpg:
+  when: 1576年1月・工事を任された丹羽長秀
+  lines: '12'
+  seen: 実在の肖像画（黒い衣で座る長秀）。上の字は元の絵のもの
+  verdict: ok
+  sha256: fadeaa03ac50a5374b8bc34b4ff8ff80d75527ac5fe34236fe9fb1009c1aee84
+R05.jpg:
+  when: 1576年春・安土の屋敷の土地の話／1578年1月・火事を調べる話
+  lines: 13,76
+  seen: 板敷きの広間で、緑の肩衣の信長が絵図を扇で指し、家臣3人が見る。障子は閉じ、季節の物なし。字は読めない
+  verdict: ok
+  sha256: 5d9d6f00c4a24d21dece211abdc3669894900e757969d96ffadfc7c62bb4e457
+G07.jpg:
+  when: 1576年1〜4月・安土山の石垣の工事
+  lines: 14,22,37,39,41
+  seen: 自然の石を積む途中の石垣、木の足場、石を割る人、絵図を持つ武士2人の後ろ姿、奥に湖。天主はまだ無い。松と常緑の木。字・紋なし
+  verdict: ok
+  sha256: b18957c3866b6835f19e7b85d22dbd36c157e7e4e4faa4e3e2a5ae50c8e29f57
+R06.jpg:
+  when: 岐阜から京への道（地図の下敷き）／安土と京のあいだの道（地図の下敷き）。季節なし
+  lines: 15,16,17,31
+  seen: 土の街道の松並木と旅人2人の後ろ姿。奥の山がやや秋色だが、どの行も地図で隠れる
+  verdict: ok
+  sha256: afb021be1ce5375510ef6ed6c241aafb73af08eb234894d43144c2421811d6c2
+R08.jpg:
+  when: 八風街道・北陸・伊賀越えの道（地図の下敷き）／税の無くなった道。初夏〜夏
+  lines: 18,28,33,134
+  seen: 青い田の中の松の街道を進む騎馬の後ろ姿。左に低い櫓と水面。旗・紋なし
+  verdict: ok
+  sha256: 4a8b12d230e7106d50ddeb598ab455990d432865123cbb3d560d2d27b9e47821
+R07.jpg:
+  when: 1576〜79年・安土のあたりの湖のほとり
+  lines: 19,24
+  seen: 湖と草屋根の漁村、木の小舟、葦。人なし。字なし
+  verdict: ok
+  sha256: d3ac22f327f8a3b96f9143c36271191b453184e85698bc9d4b6add49cdb0af6b
+R11.jpg:
+  when: 1576年・安土の湊（地図の下敷き）／大船を解かせる話。夏
+  lines: 20,26
+  seen: 木の塀と小さな櫓の湖畔の館、石の船着き場、小舟。大きな天守なし。字なし
+  verdict: ok
+  sha256: b04ac3fe42a66ed335f76cec526ad613ce74f6336f9fdf2615a2cdedeadacbea
+paintings/mitsunari_azuchi_inner_lakes_oldphoto.jpg:
+  when: 当時の安土山が湖に囲まれていた話
+  lines: '21'
+  seen: 1928年ごろの白黒写真。水面に囲まれた山と田。出典に年を出す
+  verdict: ok
+  sha256: a4d68d85602590476aba526cf90fb5b0faa39c49241726fcbf1622ee3117195a
+R09.jpg:
+  when: 信長に滅ぼされた六角氏の観音寺山の城。1576年より前
+  lines: '23'
+  seen: 山道と、山の上の石垣・柵・小さな櫓、薄い煙。壊れた木の柵。人なし。城の形は想像
+  verdict: ok
+  sha256: 1ca19401f49dfc5bbe051661f277587c6586ce3324be7cf4283350b005a36eaa
+R10.jpg:
+  when: 1579年5月・坂本から安土へ渡る舟（湖）
+  lines: '25'
+  seen: 櫓をこぐ男たちの早舟と、黒い衣の武士。島と静かな水面。旗・字なし
+  verdict: ok
+  sha256: c0d3c3f355a8465f7b8d565f75261cc0395b13f69ad1f5a8ade2dd2069adf2cf
+paintings/azuchi_board_yabase.jpg:
+  when: 琵琶湖の船の話（1576年）
+  lines: '27'
+  seen: 広重の近江八景（江戸時代）。帆の船3艘。出典に題を出す
+  verdict: ok
+  sha256: 2d40f6d77c82187bda63581bfd21a029d9ed89d4a800e0955fcb74ba7fce1791
+paintings/azuchi_board_zu.jpg:
+  when: 安土山の眺め・天主の形・城跡の話
+  lines: 29,59,160
+  seen: 江戸時代の終わりごろの安土山の絵図。山と道、上の字は元の絵のもの
+  verdict: ok
+  sha256: 4c1c1d33a25e61e55929f7ddd12283aa9bccd3d684fdbb8131e8193c3d875855
+R12.jpg:
+  when: 1570年代後半・安土と京のあいだの大きな橋。冬の終わり〜早春（時期を言わない行）
+  lines: '32'
+  seen: 川にかかる長い木の橋を渡る馬と人、奥に低い土の城。枯れ草と梅。字なし
+  verdict: ok
+  sha256: 8d719053e6755bb5e68bf9e3a6b92025edf0c8ab75703e52360da6e4bae0c915
+G10.jpg:
+  when: 1580年代の宣教師の手紙・報告（安土と京の道／天主の外観／1582年6月2日の町／1582年の火事の手紙）。季節なし・日本の部屋
+  lines: 34,56,58,96,128
+  seen: 黒い長い服・灰色まじりの短いひげの西洋人が、障子の部屋の文机で羽根ペンで書く。燭台とインク壺。手紙の字は読めない線。他の人なし
+  verdict: ok
+  sha256: c96dd8fd9b8e67774aca83be362de13d0a22e7cda9c7d90e0824955588144a39
+paintings/azuchi_board_nobunaga.jpg:
+  when: 信長の立場の話・天主に住んだ人
+  lines: 35,66
+  seen: 実在の肖像画（長興寺。緑の肩衣の信長）
+  verdict: ok
+  sha256: 4b6ff2ae8f06ffb2b8976dfa21c33adbefb5adc609c033e6c8d15175641414d7
+G06.jpg:
+  when: 1576年4月（初夏）・安土山へ蛇石を引き上げる。想像
+  lines: 38,42,43
+  seen: 縄をかけた大石を木の台と丸太に載せ、鉢巻きの大勢が綱で引く。陣羽織の武士が扇で指図。奥に湖。緑の木。機械なし・字なし
+  verdict: ok
+  sha256: 3e6fdc746996e75d981353e5ef3d7831581803b4b1998062382fe95b5d318041
+R15.jpg:
+  when: 1576年4月・石垣の工事に人を集める／1585年・八幡山に新しい城を築き始める
+  lines: 40,155
+  seen: 山の上で材木と石を並べ、段を造る普請。人は小さい。山桜が残る。天守なし・機械なし
+  verdict: ok
+  sha256: 13ddafddd656ed568256ce81e4affda4959591510bd18eb867354b699f4a9762
+R13.jpg:
+  when: 記録の話（信長公記・天守指図・太閤記）。季節なし
+  lines: 44,62,63,102,123
+  seen: 文机の上の和とじの本と開いた一冊、行灯。字は読めない。人なし
+  verdict: ok
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+R16.jpg:
+  when: 天主の柱と窓の話（1579年）。季節なし
+  lines: 47,48,55
+  seen: 太い木の柱と梁、格子の小窓からの光、板の間。人なし・電灯なし
+  verdict: ok
+  sha256: 03cbef4efad6a5e249f6b969d15040ab1fed5f6688334f1ed6dddf6eaaa23c1b
+paintings/azuchi_board_hinoki.jpg:
+  when: 1579年ごろ・天主の絵を任された狩野永徳
+  lines: '49'
+  seen: 実在の屏風（檜図、1590年ごろ）。天主の絵そのものではないので出典に題と年を出す
+  verdict: ok
+  sha256: d3958384cd891b0872d4adfdccb19cf95eee989983e2176ab9f3e169194c199e
+R17.jpg:
+  when: 1579年ごろ・狩野永徳の絵／屏風を描く話。季節なし
+  lines: 50,157
+  seen: 夜の画室の床に広げた墨の山水、筆と絵の具皿、行灯。人なし・字なし
+  verdict: ok
+  sha256: b79158db2e6e5141f0240e9626823ed842648f26a32b66388b47881125efc356
+G11.jpg:
+  when: 1579年5月・天主のいちばん上の階の部屋（想像図）
+  lines: 51,52,53,54,65
+  seen: 金の壁と天井、竜の巻く金の柱、天井に天人、壁に唐の人物の絵、戸の外に欄干と湖。緑の肩衣の信長の後ろ姿。背中の紋は消してある。ガラスなし
+  verdict: ok
+  sha256: 9353a6e9c0aa5d2604b07e81cc280fc23a34b98e1b279d6811d0a32b4cbe954f
+paintings/azuchi_photo_tenshudai.jpg:
+  when: 発掘と礎石の話・今の城跡
+  lines: 60,114,145,161
+  seen: 天主台の内側に並ぶ礎石と石垣、夏の木。人なし。現代の写真（2023年）
+  verdict: ok
+  sha256: d02f51322cbea343ea06c007d4419ccfce11fb25564fa4e89bcc7819de462063
+R18.jpg:
+  when: 1976年からの研究の話・今の見方。現代
+  lines: 61,130,143
+  seen: 机の上の古い本・虫眼鏡・手帳、奥に本棚と顕微鏡、窓の緑。現代の場面だけに使う
+  verdict: ok
+  sha256: a17f6198ca62307d6a5805e533080d45c05ae185e76009ab06582a17b93431fe
+R19.jpg:
+  when: 1577年6月・安土の町（火事への備え・楽市・町に人を集める話）
+  lines: 67,68,71
+  seen: 町家の並ぶ土の通り、荷を積んだ馬と車、小袖の人々。看板は字なし。天主は写っていない
+  verdict: ok
+  sha256: 7b848351bb58bcd7aafa8d9b6e1be22ebff516be9f673c28e1ca0df60eea3802
+G12.jpg:
+  when: 1577年6月の安土の町のおきて／1583年の信雄のおきて。夏の昼・安土の町
+  lines: 69,70,73,152
+  seen: 板ぶき屋根の町家の通り、馬の売り買い、布・かご・魚・器の店。小袖の町人。奥の山の天主は、どの切り出しでも画面の外（1577年にはまだ無いため）。のれんの紋は消してある
+  verdict: ok
+  sha256: c2b1d1d4429a3c998a8944b06093898b35c6ffac00d1dd460ec58aac5e048c3f
+R20.jpg:
+  when: 1577年6月・火事の決まり（町の人々）／1582年6月2日の朝10時ごろ・安土の町にうわさが届く
+  lines: 74,94
+  seen: くもり空の町家の通りを歩く町人、店。看板は字なし。季節の物なし
+  verdict: ok
+  sha256: 1bee0df66d8b417cb43be180cc14129645a25676584dc5b791e3946b2f8c12e8
+R31.jpg:
+  when: 1578年1月29日・弓の者の家の火事（燃える家だけに寄せる）／1582年6月2日の夜・屋敷を焼く家臣
+  lines: 75,97
+  seen: 燃える草屋根の小さな建物と、桶を持つ人々の影、竹の柵。城・旗・字なし
+  verdict: ok
+  sha256: 5390d88bcba524309c7531d0a17c0254b294e29cd5b66787a872a0f25661eb3d
+R22.jpg:
+  when: 1578年1月・弓の者と馬廻の侍
+  lines: '77'
+  seen: 草屋根の村の道を行く馬上の侍と、槍と無地の旗の足軽2人。紋・字なし。緑は少なめ
+  verdict: ok
+  sha256: 36dfe1f93455a5e4862dc34114c78765777e0d1aba21778687e76b45a7c8600a
+R23.jpg:
+  when: 1578年1月・尾張の弓の者たちの家を焼かせる
+  lines: 78,80
+  seen: 遠くで焼ける村と煙、荒れた野を戻る足軽の列と牛。無地の旗。紅葉・花なし
+  verdict: ok
+  sha256: 8305007cda927aca8a0e297295987a20d08b240f8549649e3d696cd378c50e86
+R24.jpg:
+  when: 1578年1〜2月・妻たちが安土へ来る
+  lines: '79'
+  seen: 葉の落ちた冬の山道を行く、荷を持つ一行の遠景。雪なし。旗なし
+  verdict: ok
+  sha256: 88783aa0e265d6522fc4ffeb89b06da600b9231ff12f186ea8cdbf032dc1b22a
+R25.jpg:
+  when: 1579年7月・天主を見た侍の言葉／1582年元日・年始のあいさつ。室内
+  lines: 82,85
+  seen: 金地に松の襖の大広間に並んで座る肩衣の武士の後ろ姿と、奥の人物。火鉢など季節の物なし・紋なし
+  verdict: ok
+  sha256: f725299bdf2cd32bbc1465c4109f41be228f2319f7b52f7d564dc8cb02e40562
+G05.jpg:
+  when: 1581年7月15日の夜（旧暦・夏）・安土城の堀
+  lines: 83,84
+  seen: 提灯を並べてともした天主、水の上の舟でたいまつを持つ侍、岸で見る町人。夏の衣。花火・電灯なし。字・紋なし
+  verdict: ok
+  sha256: 0fd8020b8b38358f99c0a7d324c2d84c20812acd8e7918df5d7120ffc8100907
+G09.jpg:
+  when: 1582年の元日（冬）・安土城の厩の入口
+  lines: 86,87,90,91
+  seen: 緑の肩衣の信長が、紐に通した銭の束を手で受け取る。列の武士も銭の束を持つ。後ろに厩の馬、葉の落ちた木。足もとに投げた銭。雪・小判・字・紋なし
+  verdict: ok
+  sha256: 04974954019f5ae9c7d0832eccf001ba53ce56426d80969f55e47331e246bc73
+paintings/azuchi_photo_otemichi.jpg:
+  when: 1582年元日の摠見寺への道の話（今の石段）／火事のあとの城
+  lines: 88,147
+  seen: 大手道の石段と青空、緑の木。人なし。現代の写真（2023年）
+  verdict: ok
+  sha256: 00d32c8ec41f6b8579dc5afa5d66ffb1c33d7691e9bdc1cabd25cb1524984933
+R26.jpg:
+  when: 1582年元日・御幸の間（想像）
+  lines: '89'
+  seen: 金の襖と障壁画の座敷、奥に座る人と、手前で頭を下げる武士。季節の物なし・字なし
+  verdict: ok
+  sha256: 1daa164c203a54f9cb1fc47b5150d6a8de7985f0eef3d2e868f45c44cbfe91aa
+R27.jpg:
+  when: 1582年6月2日の夜明け・京の本能寺
+  lines: '92'
+  seen: 堀と塀の寺を囲む松明の軍勢、瓦屋根の京の町、緑の木。寺の形は想像。無地の旗
+  verdict: ok
+  sha256: b2b6c326fac19f0b33d17884514774343af162bc015a13fc0f6c811f31961dfb
+R29.jpg:
+  when: 1582年6月2日・安土の町のうわさ
+  lines: '95'
+  seen: 町家の辻で顔を寄せて話す町人4人。のれんと看板は字なし。季節の物なし
+  verdict: ok
+  sha256: c2ef7d48a42171a957ee9ee7f0a9294e9db0c78d43090f3963a4a5ff666de453
+R32.jpg:
+  when: 1582年6月3日（地図の下敷きで、ほとんど見えない）
+  lines: '98'
+  seen: 夜の木の門で、松明の侍が輿と衣をかぶった女たちを迎える。夏の緑。無地の旗
+  verdict: ok
+  sha256: 84823a1aca222b3edab56fc688c491ec463439313c97ff61624e62b166627609
+R28.jpg:
+  when: 1582年6月5日・6月14日（どちらも地図の下敷きで、ほとんど見えない）
+  lines: 103,124,125
+  seen: 夕方の光の松の街道を馬で急ぐ笠の男の後ろ姿、草屋根の村。旗・字なし
+  verdict: ok
+  sha256: a71f2ececbcd15555f1ffa62870fc67ee030c10f2145292ccb3f76c7c869ec6a
+paintings/azuchi_board_samanosuke.jpg:
+  when: 1582年6月・安土を守った明智秀満（左馬助）（104は地図を外した行）
+  lines: 104,119
+  seen: 江戸時代の刷り物。馬で湖を渡る左馬助。伝説の絵なので出典に実在の絵と出す
+  verdict: ok
+  sha256: 45d126efb939381b07c9b7b440556fab063972761376ddb747f3650cc74064fb
+R38.jpg:
+  when: 1582年6月・山崎と鈴鹿越え（地図の下敷き）／信雄の兵が引き返す
+  lines: 105,132,133
+  seen: 青い田の道を行く足軽の列、白と紺の無地の旗、竹林。夏で合う
+  verdict: ok
+  sha256: 0f37017d6c4ef35c3c699a6700c62d19099922e541a4a51f3f00480ac82089b7
+R33.jpg:
+  when: 1582年6月15日・吉田兼見の日記
+  lines: '108'
+  seen: 烏帽子の公家が文机で和とじの本に書く。外は緑の庭としだ。字は読めない
+  verdict: ok
+  sha256: 2c763a05418473113f4c9eed701b9cd2eec04fc13f6e24918c1cc2042ff8e9e7
+R35.jpg:
+  when: 1582年6月16日ごろ・安土に入った兵たち（109は地図の下敷き）
+  lines: 109,111
+  seen: 夜の篝火のそばの足軽と鎧の侍、槍、無地の旗。紋なし
+  verdict: ok
+  sha256: 79a055c82cb22c201ec4277a02b1d1d7f52e60885ad878b4d94080f60fb36622
+R34.jpg:
+  when: 1582年6月・京の青蓮院（寺の形は想像）
+  lines: '110'
+  seen: 瓦屋根の寺の本堂と石畳、緑の大木。人なし・字なし
+  verdict: ok
+  sha256: be02adcc2073d84cafaa8f8270f8c7dd38f56cbdc7d8da6ee63ba4fb566ee6b9
+paintings/azuchi_board_nobukatsu.jpg:
+  when: 1582〜83年・信長の次男の信雄
+  lines: 113,127,151
+  seen: 実在の肖像画（黒い束帯の信雄）。Commons の題で信雄と確かめた
+  verdict: ok
+  sha256: 18f2d3360fd859571c2238f614b48cdfe58ecb46969f12d15cfe5af92c2df98e
+R14.jpg:
+  when: 記録の話（惟任退治記・系図集・意見の違い）。季節なし
+  lines: 121,136,144
+  seen: 棚に積んだ和とじの本と巻物、窓の光。人なし・字は読めない
+  verdict: ok
+  sha256: 9725b30949539f714f9ab9b8d0859fb4b76143cc1cd41ce8d897c4784fc96de4
+R36.jpg:
+  when: 1582年6月13日夜〜14日の夜明け前・坂本へ向かう秀満の兵
+  lines: '122'
+  seen: 月夜の山道を進む松明の列の遠景。雪なし・字なし
+  verdict: ok
+  sha256: 6d4a3116ff342051d48fd2ade9221e1cb93195a6e8d5eccc8a2b490e8b7deb70
+paintings/azuchi_board_karasaki.jpg:
+  when: 1582年6月14日・安土を出て坂本へ向かう話
+  lines: '126'
+  seen: 1899年の浮世絵。馬で湖を泳ぐ左馬助と唐崎の松。旗の紋は元の絵のもの
+  verdict: ok
+  sha256: 46529dc0f8a2c478fce9712b74ae1d86fb25433f88be5af96750ab56141cf9fe
+R37.jpg:
+  when: 1582年・九州の口之津（フロイスが手紙を出した所）
+  lines: '131'
+  seen: 夕方の港の南蛮船と小舟、草屋根の浜。無地の旗。蒸気船なし
+  verdict: ok
+  sha256: ab97d4b2938910708541aa7a437d3abec9eccdaf5202ed5fb49dc7eaccde4220
+R39.jpg:
+  when: 小川家の記録（江戸時代にまとめた話）。季節なし
+  lines: '135'
+  seen: 行灯のそばで巻紙に筆で書く手もと。紙は白い。字なし
+  verdict: ok
+  sha256: aa79f19ef6377bfd507058f02cccbbdca9008242d97bb2058124e4810a8a17f4
+R40.jpg:
+  when: 1582年6月・京の兼見の日記
+  lines: '137'
+  seen: 文机に向かう烏帽子の公家の後ろ姿、障子、緑の庭。字は読めない
+  verdict: ok
+  sha256: 14a2c11943886826927a73636e9dfb9394f9802b741f957fe6a7aff2e591e6c4
+R41.jpg:
+  when: 1582年6月14日の夜・奈良の日記の雷と大雨
+  lines: '141'
+  seen: 雷雨の夜、縁側に座る僧の後ろ姿。門の兵は切り出しで外した。季節の物なし
+  verdict: ok
+  sha256: 6626a79f5d4b3e8bd8e273631c97c18f4053881f24a2521cdf47bac50235e0ce
+R42.jpg:
+  when: 1582年8〜12月・信長の孫の三法師。室内
+  lines: 148,150
+  seen: 幼い子と、赤い打掛の女性、老いた武士。障子と墨の襖。火鉢・季節の物・紋なし
+  verdict: ok
+  sha256: 16f293881940a6ec4fb349319597ca9f8dbce8728a171fd645e1752d3efe7270
+paintings/azuchi_board_hideyoshi.jpg:
+  when: 1582年8月・丹羽長秀へ手紙を送る秀吉（後の年の肖像。年は出典に出す）
+  lines: '149'
+  seen: 実在の肖像画（白い束帯で冠の秀吉が畳に座る）。画面の外の賛の字は切り出しで入らない
+  verdict: ok
+  sha256: e675795da1cba438473e0cda972ab67fa002b6784591524284194f8a5822f60c
+paintings/azuchi_photo_ninomaru.jpg:
+  when: 1583年に墓を建てた二の丸（今の姿）
+  lines: '153'
+  seen: 二の丸の跡の石の標柱と林の道。人なし。現代の写真（2023年）
+  verdict: ok
+  sha256: 0fb2426875066db68a81fc0814bf65736f5901c3895e18054f9f2ee8f4b200f9
+R44.jpg:
+  when: 1584年12月・三法師が坂本へ移る
+  lines: '154'
+  seen: 刈り田の中の松の街道を行く輿と供の後ろ姿。枯れ草で冬に合う。旗・紋なし
+  verdict: ok
+  sha256: 737474a254ca4982ed62a029ad0cfa486ba173af12ada3849a5178f25e26a9e1
+R46.jpg:
+  when: 1585年ごろ・天主の石垣を崩す（可能性の話）
+  lines: '156'
+  seen: 石垣をくずし、石を運ぶ人夫たち、見る武士。奥に山。天守なし・機械なし
+  verdict: ok
+  sha256: 79484abb22074b17af624571637388aac8997e1e8eae8971e6efef7967387fad
+R47.jpg:
+  when: 1580年ごろの京の内裏（屏風の話）。秋（時期を言わない行）
+  lines: '158'
+  seen: 紅葉と築地塀、木の門、小さな人。字・紋なし
+  verdict: ok
+  sha256: 4b424e643d13f59d7c6e2e342ae034845e60259fbda7f0528877818fac9ebad2
+paintings/azuchi_board_naizen.jpg:
+  when: 屏風が海を渡る話（1582年から）
+  lines: '159'
+  seen: 狩野内膳の南蛮屏風。南蛮船と宣教師・商人。安土山図屏風ではないので出典に題を出す
+  verdict: ok
+  sha256: a61efedd59f172486d2f133426eef3b3c2e0796fdc859fc37c2312f15675983d
+CEND.jpg:
+  when: 終了画面。安土の湖のイメージ。季節なし
+  lines: '163'
+  seen: 夕暮れの湖と山の影。右が空と湖だけ。人・建物・字なし
+  verdict: ok
+  sha256: 38fd7999dc7967c761a23252ad6aa3bb3711d2b17fd31d6f35e1f8875117caab

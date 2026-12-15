@@ -1,0 +1,111 @@
+# 物語完結型ショート 黒田官兵衛if s1（2026-12-15）。本編 scripts/kanbei-if-story.yaml（もしも関ヶ原が1日で終わらなかったら。12/20 12:00 公開）の序章・第2章（官兵衛の手紙）から。12/21 9:00 に予約。
+# 形式は azai_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（黒田官兵衛if_facts_20261215.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/kanbeiif/main/。点検表 approvals/kanbei-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/kanbeiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：広島を取るつもりだ（kanbeiif-09）→ 55歳の隠居（01）→ 9/9 中津を出る（05）→ 藤堂高虎あての手紙の中身（09・13）→ 毛利輝元の城（34・35）→ ご内密に（12）→ 1日で決着（56）。
+# 手紙の日付は9月15日か16日（本で違う。13）。追い書きは『黒田如水伝』（1916）の翻刻だけにあるので「大正時代の伝記にある」と言う。
+# 計算：1546年生まれ→1600年は数え55歳。
+# 理解テスト：①黒田官兵衛の話 ②1600年9月、豊前中津から出陣し、藤堂高虎に手紙を書いた ③豊後の城を片付け、小倉へ出て、加藤清正と話し合い、海を越えて広島を取るつもりだ、と書いた ④関ヶ原は1日で終わった
+# 最後の問いの答え（ありうるが、冬の海と息子の取り成しが立ちはだかる・推論）は本編の分岐2。
+title: 黒田官兵衛｜広島を取る
+yt_title: 黒田官兵衛が「広島を取るつもりだ」と書いた手紙　関ヶ原の合戦と同じころ、ご内密にの追い書き
+description: |-
+  1600年の9月、関ヶ原の合戦と同じころ、九州にいた黒田官兵衛は、大名の藤堂高虎に手紙を書きました。豊後の2つの城を片付けたら、小倉へ出て、加藤清正と話し合い、海峡を越えて広島を取るつもりだ、とあります。
+
+  手紙の日付は、林千寿さんの論文（2011年）では9月15日、金子堅太郎『黒田如水伝』（1916年）では9月16日です。「ご内密に」の追い書きは『黒田如水伝』に載っています。手紙は今の言葉に直して読んでいます。
+
+  本編では、もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えたのかを、本人の手紙と記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#黒田官兵衛'
+- '#関ヶ原の戦い'
+- '#戦国時代'
+- '#日本史'
+- '#広島城'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kanbeiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kanbeiif_story_s1
+header:
+  tag: 黒田官兵衛（豊前中津の隠居）
+  title: 官兵衛の手紙に、《「広島を取る」》
+now:
+- {at: 黒田官兵衛は広島を, text: 慶長5年9月　官兵衛の手紙, point: 1}
+- {at: 1600年の9月, text: 慶長5年9月　豊前 中津, point: 0}
+- {at: 9月の15日か16日, text: 9月　藤堂高虎への手紙, point: 1}
+- {at: 広島は西軍の, text: 安芸　広島城, point: 1}
+- {at: そして追い書き, text: 9月　藤堂高虎への手紙, point: 1}
+- {at: 官兵衛はまだ, text: 慶長5年9月15日　関ヶ原, point: 2}
+- {at: ではもしも, text: もしも, point: 2}
+timeline:
+- {label: '中津'}
+- {label: '手紙'}
+- {label: '関ヶ原'}
+shots:
+  N01: {kind: ai, file: kanbeiif/short/N01.jpg, focus: [0.55, 0.0], move: in, must: 夜、手紙を書く官兵衛（想像）}
+  N11: {kind: ai, file: kanbeiif/short/N11.jpg, focus: [0.66, 0.0], move: in, must: 広島城（1600年の想像）}
+  JOS: {kind: real, image: paintings/kanbei_josui_portrait_color.jpg, crop: [0, 0, 1, 0.85], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田如水像》（崇福寺蔵の肖像の複製）", text_box: true, must: 黒田官兵衛（如水）の肖像}
+  N04: {kind: ai, file: kanbeiif/short/N04.jpg, focus: [0.65, 0.0], move: left, must: 城の門を出る馬上の官兵衛（秋）}
+  TOD: {kind: real, image: paintings/hidenaga_todo_takatora.jpg, crop: [0, 0.31, 1, 0.95], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《藤堂高虎像》1907年の模写", text_box: true, must: 藤堂高虎の肖像}
+  Y15: {kind: ai, file: kanbeiif/short/Y15.jpg, focus: [0.6, 0.0], move: left, must: 街道を進む軍勢（秋）}
+  KIY: {kind: ai, file: kanbeiif/short/KIY.jpg, focus: [0.56, 0.0], move: in, must: 加藤清正（想像）, text_y: 0.76}
+  SF: {kind: ai, file: kanbeiif/short/SF.jpg, focus: [0.45, 0.0], move: right, must: 瀬戸内の海を進む船}
+  N11a: {kind: ai, file: kanbeiif/short/N11.jpg, focus: [0.58, 0.0], move: left, must: 広島城（1600年の想像）}
+  ST: {kind: ai, file: kanbeiif/short/ST.jpg, focus: [0.48, 0.0], move: in, must: 毛利輝元（想像）}
+  SL: {kind: ai, file: kanbeiif/short/SL.jpg, focus: [0.5, 0.0], move: in, must: 灯の下の書状, bright: 1.35}
+  SEK: {kind: real, image: paintings/sekigahara_screen_gifu.jpg, crop: [0.025, 0.07, 0.975, 0.93], focus: [0.5, 0.5], move: left, zoom: 0.04, credit: "実在の絵　《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）", text_box: true, must: 関ヶ原の合戦図屏風}
+  N08: {kind: ai, file: kanbeiif/short/N08.jpg, focus: [0.32, 0.0], move: in, must: もしもの場面（金色。海を渡る官兵衛）}
+lines:
+  # fact: kanbeiif-09
+- 語り: "黒田官兵衛は、《広島》を取るつもりだ、と手紙に書いた。｜関ヶ原の合戦と、同じころのことだ。"
+  shots: [N01, N11]
+  tone: 強調
+  pause: 0.15
+  # fact: kanbeiif-01
+- 語り: "1600年の9月。官兵衛は、数えで55歳。家を、息子の長政に譲った、隠居の身だった。"
+  shot: JOS
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-05
+- 語り: "9月9日、中津を出る。兵は、九千あまり。家康の味方としての、出陣だった。"
+  shot: N04
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-09, kanbeiif-13
+- 語り: "9月の15日か16日、藤堂高虎に手紙を書く。豊後の2つの城は、3日から5日で片付く。"
+  shot: TOD
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-09
+- 語り: "次は、小倉へ出る。｜手が空いたら、加藤清正と話し合い、｜海峡を越えて、《広島》を取る。"
+  shots: [Y15, KIY, SF]
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-34, kanbeiif-35
+- 語り: "広島は、西軍の総大将に立てられた、毛利輝元の城。｜その輝元は、7月に、大坂へ向かっていた。"
+  shots: [N11a, ST]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-12
+- 語り: "そして、追い書きが1つ。この手紙は、どうか、《ご内密に》。大正時代の伝記に、載っている。"
+  shot: SL
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-53, kanbeiif-56
+- 語り: "官兵衛は、まだ結果を知らない。関ヶ原の勝負は、《1日》でつく。"
+  shot: SEK
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも、戦いが長引いていたら、官兵衛は、広島を取れたのか。"
+  shot: N08
+  tone: 疑問
+  pause: 0.15

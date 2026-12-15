@@ -154,3 +154,17 @@ def test_look_figures_add_and_remove_and_reveal_map():
     s2 = M.Plan.fig_upto(r["spec"], 2)
     assert [p[0] for p in s2["places"]] == ["大垣城", "岡崎城"] and "reveal" not in s2
     assert pl.runs() == []
+
+
+def test_figure_is_drawn_from_the_head_of_its_cut():
+    """カットは文の0.2秒前に替わる。その間も図を出す（全画面の地図の前に、下敷きの絵が一瞬見えていた。12/21 安土城）。"""
+    from types import SimpleNamespace as NS
+    from chiso.storymain import Video
+    asked = []
+    v = Video.__new__(Video)
+    v.lk = NS(sc=NS(lines=[NS(index=i) for i in range(4)]), painter=None, credits={})
+    v.pl = NS(line_at={1: (10.0, 14.0), 2: (14.5, 18.0)}, fig=lambda i: asked.append(i))
+    cut = NS(kind="part", ref="x", dim=True, backdrop=None, lines=(1, 2))
+    for line, t in ((0, 9.9), (1, 12.0), (None, 18.4), (3, 18.4)):
+        v._cut_overlays(None, cut, line if line is None else v.lk.sc.lines[line], 1.0, t)
+    assert asked == [1, 1, 2, 2]

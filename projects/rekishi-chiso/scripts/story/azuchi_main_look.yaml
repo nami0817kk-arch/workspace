@@ -1,0 +1,340 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：安土城（scripts/azuchi-story.yaml）。chiso/storymain.py が読む。
+# 12-15 後半担当が作成（12/21 12:00 公開予定）。台本の行の番号（0 始まり）で並べてある。台本には手を入れない。
+# 絵の方針：F・G は Gemini（Chrome の web 版）の今回の新しい絵 12枚。油彩風の絵画調・文字・家紋なし。
+#   天主の姿は想像図でそろえた：いちばん上が金・その下が朱の八角・下の階は白壁と黒い板壁・自然石の石垣。復元案が割れているので、天主の絵の出る所は左上の札に「天主の絵は想像図」と出す。
+#   R は過去の回の AI 絵の流用（置き場に写した。元は scene の括弧）。
+#   実在：安土城の絵図・内湖の古い写真・今の城跡の写真（CC0・パブリックドメイン）・肖像・浮世絵・屏風。出典は credits:
+#   古い絵と肖像は、その絵自身をぼかした下地に額で置いた1枚（azuchi_board_*.jpg）を part: で出す。今の城跡の写真は全面。
+script: scripts/azuchi-story.yaml
+out: azuchi_story_main
+art_dir: out/story/azuchi/main
+main_art_dir: out/story/azuchi/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。安土城の天主の絵も想像図で、復元の案は研究者のあいだで分かれています。額に入れて出す絵と肖像、今の城跡の写真、内湖の古い写真は、実在のものです（下の出典のとおり）。
+
+chapters:
+  0: {label: 序章 安土城を燃やしたのは、誰なのか, now: 天主は想像図, dates: {4: null}}
+  1: {label: 第1章 信長は、なぜ安土を選んだのか, now: null, dates: {10: 1575年11月, 11: 1576年1月, 12: 1576年2月, 14: 1576年4月, 15: null, 24: 1579年5月, 26: 1576年, 27: null, 30: 天主は想像図, 31: null, 36: 天主は想像図, 37: null}}
+  2: {label: 第2章 1万人で、昼も夜も3日, now: 1576年4月, dates: {44: null, 45: 天主は想像図, 46: 1579年・天主は想像図, 47: null, 51: 天主は想像図, 55: null, 57: 天主は想像図, 58: null, 64: 天主は想像図, 65: 1579年5月・天主は想像図, 66: null}}
+  3: {label: 第3章 礼の銭は、100文ずつ, now: 1577年6月, dates: {72: 天主は想像図, 73: 1577年6月, 75: 1578年1月, 81: 1579年7月・天主は想像図, 82: 1579年7月, 83: 1581年7月・天主は想像図, 85: 1582年元日, 92: 1582年6月}}
+  4: {label: 第4章 火をかけて、立ち退くように, now: 1582年6月2日, dates: {98: 1582年6月3日, 102: null, 103: 1582年6月5日, 105: 1582年6月13日, 106: 1582年6月14日・15日・天主は想像図, 107: 天主は想像図, 108: 1582年6月15日, 109: 1582年6月16日, 110: null, 112: 天主は想像図, 113: null}}
+  5: {label: 第5章 安土に、火はかけなかった, now: null, dates: {116: 天主は想像図, 117: null, 118: 天主は想像図, 119: null, 120: 天主は想像図, 121: null, 129: 天主は想像図, 130: null, 138: 天主は想像図, 141: null, 142: 天主は想像図, 143: null, 146: 天主は想像図, 147: null}}
+  6: {label: まとめ 安土城の本当の終わり, now: 1582年8月, dates: {150: 1582年12月, 151: 1583年, 154: 1584年12月, 155: 1585年, 156: null}}
+no_tag_from: 163
+
+references:
+  - '太田牛一『信長公記（我自刊我書本）』（1881）'
+  - '髙木叙子『歴史セミナー「織田信長と城下町」資料』（2026）'
+  - '山村亜希（京都大学大学院教授）『歴史セミナー「織田信長と城下町」資料』（2026）'
+  - '小和田哲男（小学館）『日本大百科全書「安土城」』（1994）'
+  - '宮上茂隆（平凡社）『改訂新版 世界大百科事典「安土城」』（2014）'
+  - 'ルイス・フロイスほか（村上直次郎訳）『耶蘇会の日本年報 第1輯』（1943）'
+  - 'ルイス・フロイス『日本耶蘇会年報（大日本史料の訳）』（1583）'
+  - '小学館『精選版 日本国語大辞典「安土城」』（2006）'
+  - '小学館『精選版 日本国語大辞典「明智秀満」』（2006）'
+  - '小学館『精選版 日本国語大辞典「寛永諸家系図伝」』（2006）'
+  - '小学館『精選版 日本国語大辞典「礎石」』（2006）'
+  - '小学館『日本国語大辞典「太閤記」』（2006）'
+  - '小学館『デジタル大辞泉「座」』'
+  - '小学館『デジタル大辞泉「馬廻り」』'
+  - '菊地浩之『本能寺の3年前､｢神｣になろうとした信長が安土城に運び込み崇拝を強要したもの（PRESIDENT WOMAN Online）』（2026）'
+  - '滋賀県『謎に包まれた安土城「令和の大調査」開始（滋賀プラスワン）』（2023）'
+  - '滋賀県『令和8年6月広報レポート（安土城跡の発掘調査開始）』（2026）'
+  - '岩橋隆浩・松下浩（滋賀県文化財保護課）『「幻の安土城」復元プロジェクト 令和5年度調査成果報告会 資料』（2024）'
+  - '滋賀県文化財保護課『令和7年度 特別史跡安土城跡 天主台周辺地区発掘調査 中間報告』（2025）'
+  - '滋賀県文化財保護課『安土城跡令和8年度の調査をはじめます』（2026）'
+  - '滋賀県文化財保護課『安土山図屏風はどこに？』（2026）'
+  - '松下浩（滋賀県文化財保護課）『記録に残された「安土山図屏風」』（2026）'
+  - '吉田兼見『兼見卿記』（1582）'
+  - '大村由己『惟任退治記（史籍集覧13冊）』（1582）'
+  - '久留島典子（平凡社）『改訂新版 世界大百科事典「大村由己」』（2014）'
+  - '青蓮院の記録『華頂要略』（江戸時代）'
+  - '小瀬甫庵『太閤記』（1625）'
+  - '『織田家譜』（江戸時代）'
+  - '江戸幕府『寛永諸家系図伝（小川長保）』（1643）'
+  - '東京大学史料編纂所『大日本史料 第11編之1』（1927）'
+  - '多聞院英俊『多聞院日記』（1582）'
+  - '渡邊大門『安土城を焼いたのは誰なのか（Yahoo!ニュース エキスパート）』（2026）'
+  - '戦国ヒストリー『なぜ安土城は焼失したのか』'
+credits:
+  paintings/azuchi_board_niwa.jpg: 実在の絵　丹羽長秀の肖像
+  paintings/azuchi_board_nobunaga.jpg: 実在の絵　織田信長像（長興寺、1583年）
+  paintings/azuchi_board_nobukatsu.jpg: 実在の絵　織田信雄の肖像
+  paintings/azuchi_board_hideyoshi.jpg: 実在の絵　豊臣秀吉像（1600年ごろ）
+  paintings/azuchi_board_samanosuke.jpg: 実在の絵　湖を渡る明智左馬助（江戸時代）
+  paintings/azuchi_board_karasaki.jpg: 実在の絵　明智左馬助の湖水渡り（1899年の浮世絵）
+  paintings/azuchi_board_zu.jpg: 実在の絵　近江国蒲生郡安土古城図（江戸時代）
+  paintings/azuchi_board_hinoki.jpg: 実在の絵　狩野永徳「檜図」（1590年ごろ）
+  paintings/azuchi_board_yabase.jpg: 実在の絵　歌川広重「近江八景　矢橋帰帆」
+  paintings/azuchi_board_naizen.jpg: 実在の絵　狩野内膳「南蛮屏風」
+  paintings/mitsunari_azuchi_inner_lakes_oldphoto.jpg: 実在の写真　安土山のまわりの内湖（1928年ごろ）
+  paintings/azuchi_photo_tenshudai.jpg: 実在の写真　安土城の天主台と礎石（2023年）
+  paintings/azuchi_photo_tenshuato.jpg: 実在の写真　安土城の天主台へ上がる石段（2023年）
+  paintings/azuchi_photo_otemichi.jpg: 実在の写真　安土城の大手道（2023年）
+  paintings/azuchi_photo_kuroganemon.jpg: 実在の写真　安土城の黒金門の跡（2007年）
+  paintings/azuchi_photo_ninomaru.jpg: 実在の写真　安土城の二の丸の跡（2023年）
+ai:
+  F01: {scene: 炎上する安土城の天主（想像図）。赤い夜空と湖, pan: v, crops: {wide: [1.10, 0.55, 0.45], left: [1.2, 0.42, 0.5], right: [1.3, 0.75, 0.3]}}
+  F02: {scene: 炎上する安土城の天主の遠景（想像図）。山と湖, pan: h, crops: {wide: [1.10, 0.5, 0.45], left: [1.25, 0.35, 0.5], right: [1.3, 0.72, 0.45]}}
+  F03: {scene: 炎上する安土城の天主（想像図）。夜の紺の空と湖, pan: h, crops: {wide: [1.10, 0.55, 0.45], left: [1.2, 0.4, 0.55], right: [1.3, 0.75, 0.35]}}
+  G04: {scene: 晴れた昼の安土城の天主と、湖に囲まれた山、ふもとの町（想像図）, pan: h, crops: {wide: [1.10, 0.5, 0.45], left: [1.25, 0.3, 0.35], right: [1.28, 0.8, 0.85], face: [1.32, 0.5, 0.4]}}
+  G05: {scene: 提灯をともした夜の天主と、堀の舟のたいまつ、見物の人（想像図）, pan: v, crops: {wide: [1.10, 0.5, 0.45], left: [1.3, 0.3, 0.95], right: [1.3, 0.65, 0.95]}}
+  G06: {scene: 大石（蛇石の想像）を大勢で山へ引き上げる, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.28, 0.35, 0.6], right: [1.28, 0.75, 0.4], face: [1.32, 0.45, 0.5]}}
+  G07: {scene: 安土山の石垣の工事（想像）。絵図を見る2人の武士の後ろ姿, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.28, 0.25, 0.6], right: [1.28, 0.75, 0.4]}}
+  G08: {scene: 城の座敷で、信長の女性たちの訴えを聞き、断る蒲生賢秀（想像図）, pan: h, crops: {wide: [1.10, 0.5, 0.45], left: [1.25, 0.3, 0.45], right: [1.25, 0.7, 0.45]}}
+  G09: {scene: 元日の厩の入口で、銭を自分の手で受け取る信長（想像図）, pan: zoom, crops: {wide: [1.10, 0.5, 0.45], left: [1.15, 0.42, 0.45], right: [1.2, 0.75, 0.42]}}
+  G10: {scene: 文机で手紙を書く宣教師（フロイスの想像図）, pan: h, crops: {wide: [1.10, 0.5, 0.45], left: [1.25, 0.35, 0.45], right: [1.25, 0.65, 0.45]}}
+  G11: {scene: 天主のいちばん上の金の部屋（想像図）に立つ信長の後ろ姿, pan: h, crops: {wide: [1.10, 0.5, 0.45], left: [1.25, 0.3, 0.4], right: [1.25, 0.7, 0.4]}}
+  G12: {scene: 安土の城下の市と馬の売り買い（想像図。奥の天主は切って出さない）, pan: h, crops: {wide: [1.34, 0.5, 1.0], left: [1.5, 0.3, 1.0], right: [1.5, 0.75, 1.0]}}
+  R01: {scene: 夕方の金華山の岐阜城と長良川の城下（流用 honnouji-if_G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.2, 0.65, 0.5]}}
+  R02: {scene: 岐阜城の広間で礼をする若い信忠と座る信長（想像図。流用 honnouji-if_G02）, pan: h, crops: {wide: [1.15, 0.6, 0.5]}}
+  R03: {scene: 茶の湯の道具の前に静かに座る信長（想像図。流用 honnouji-if_G04）, pan: zoom, crops: {wide: [1.05, 1.0, 0.56]}}
+  R05: {scene: 板敷きの広間で絵図を扇で指す信長（想像図）と家臣3人（流用 nobumap_G01）, pan: h, crops: {wide: [1.10, 0.5, 0.5], right: [1.3, 0.75, 0.4]}}
+  R06: {scene: 松並木の街道（流用 tsukiyama_T21）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R07: {scene: 琵琶湖のほとりの小さな漁村と舟（夏。流用 azaiif_T03）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R08: {scene: 夏の松の街道を進む騎馬の一行の後ろ姿（流用 tsukiyama_T08）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R09: {scene: 静かな山道と、薄い煙の流れる山の城跡（流用 mitsunari-kazoku_M05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], right: [1.25, 0.65, 0.45]}}
+  R10: {scene: 島の見える静かな水面を急ぐ早船と漕ぎ手（流用 kanbeiif_N05）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R11: {scene: 湖のほとりの小さな城館と船着き場（夏。流用 tsukiyama_T11）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R12: {scene: 川にかかる木の長い橋を渡る一行の遠景（流用 ieyasuif_S11）, pan: h, crops: {wide: [1.15, 0.45, 0.5]}}
+  R13: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 dosanif_R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], right: [1.25, 0.65, 0.55]}}
+  R14: {scene: 書庫に積まれた古い和綴じの記録と巻物（流用 gracia-saigo_R14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.35, 0.5]}}
+  R15: {scene: 山の上の城の普請。材木と縄張り（流用 katsuyoriif_K15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], right: [1.25, 0.6, 0.65]}}
+  R16: {scene: 天守の中の太い柱と梁（流用 kazumasa_K19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.35, 0.5]}}
+  R17: {scene: 絵師の画室。床に広げた墨の絵と筆（流用 kasuga_T05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.55]}}
+  R18: {scene: 今の研究室の机。古い本と虫眼鏡（流用 tsukiyama_T28）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.6]}}
+  R19: {scene: 新しい城下町の通り。町家と荷を運ぶ人々（流用 gamoif_G08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.35, 0.55], right: [1.25, 0.65, 0.55]}}
+  R20: {scene: 町家の並ぶ通りと行き交う人々（流用 yoshitsugu-saigo_Y07）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R22: {scene: 馬上の侍と供の者（流用 ashigaruif_B02）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R23: {scene: 遠くで村が焼け、引き揚げる一団の遠景（流用 ashigaruif_G01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.35, 0.4]}}
+  R24: {scene: 葉の落ちた冬の山道を行く一行の遠景（流用 kudoyama_K06）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R25: {scene: 金地に松の障壁画の大広間に並んで座る武将の後ろ姿（流用 azaiif_IY15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.35, 0.5]}}
+  R26: {scene: 金地の障壁画の大広間（流用 dosanif_K16）, pan: h, crops: {wide: [1.15, 0.5, 0.5]}}
+  R27: {scene: 夏の夜明け前、松明の軍勢に囲まれた京の寺（本能寺の想像図。流用 nobumap_G02b）, pan: h, crops: {wide: [1.10, 0.5, 0.5]}}
+  R28: {scene: 街道を馬で急ぐ使者（流用 honnouji-if_H08）, pan: h, crops: {wide: [1.12, 0.6, 0.5]}}
+  R29: {scene: 町の辻でひそひそと話す人々の後ろ姿（流用 yoshitsugu-saigo_Y08）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R31: {scene: 夜に燃える小さな建物と人々（流用 sado-mushuku_S10）, pan: h, crops: {wide: [1.2, 0.55, 0.4], right: [1.6, 0.65, 0.12]}}
+  R32: {scene: 夏の夜の山城の門。松明の侍が輿と女たちの一行を迎える（日野城の想像。流用 gamoif_G06）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R33: {scene: 日記を書く公家（流用 toyotomi-sonogo_T09）, pan: h, crops: {wide: [1.12, 0.6, 0.45]}}
+  R34: {scene: 京の寺の本堂と石畳（流用 azaiif_T04）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R35: {scene: 夜、篝火のそばの兵たち（流用 ashigaruif_F02）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R36: {scene: 夜の山道を進む松明の列（遠景。流用 katsuyoriif_K11）, pan: h, crops: {wide: [1.15, 0.5, 0.55]}}
+  R37: {scene: 夕暮れの港の南蛮船と小舟（流用 ashigaruif_G03）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R38: {scene: 夏の田の間の道を行く足軽の列（流用 tsukiyama_T10）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R39: {scene: 行灯のそばで巻紙に筆で書く手もと（流用 muneshige-sonogo_T04）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R40: {scene: 文机で書き物をする烏帽子の公家の後ろ姿（流用 azaiif_KUG）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R41: {scene: 雷雨の夜、縁側に座る僧形の後ろ姿（流用 rikyu_R03）, pan: v, crops: {wide: [1.65, 0.0, 0.3]}}
+  R42: {scene: 城の一室の幼い若君と、侍女と老臣（流用 honnouji-if_G09）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R44: {scene: 枯れた田の中の街道を行く輿と護衛の後ろ姿（流用 honnouji-if_H17）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  R46: {scene: 石垣を崩された城跡と人夫たち（流用 sanada-sonogo_A05）, pan: h, crops: {wide: [1.12, 0.5, 0.6]}}
+  R47: {scene: 京の御所の築地塀と門（秋。流用 azaiif_I16）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの湖と山並み（右が空と湖。流用 honnouji-if_G19）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:F03 wide
+- 1 ai:F02 wide
+- 2 ai:G04 wide
+- 3 ai:F01 right
+- 4 part:paintings/azuchi_photo_tenshuato.jpg wide
+- 5 ai:G08 wide
+- 6 part:paintings/azuchi_photo_kuroganemon.jpg wide
+- 7 ai:R02 wide
+- 8 ai:R01 wide
+- 10 ai:R03 wide
+- 11 ai:R01 left
+- 12 part:paintings/azuchi_board_niwa.jpg wide
+- 13 ai:R05 wide
+- 14 ai:G07 wide
+- 15 ai:R06 wide
+- 18 ai:R08 wide
+- 19 ai:R07 wide
+- 20 ai:R11 wide
+- 21 part:paintings/mitsunari_azuchi_inner_lakes_oldphoto.jpg wide
+- 22 ai:G07 right
+- 23 ai:R09 wide
+- 24 ai:R07 wide
+- 25 ai:R10 wide
+- 26 ai:R11 wide
+- 27 part:paintings/azuchi_board_yabase.jpg wide
+- 28 ai:R08 wide
+- 29 part:paintings/azuchi_board_zu.jpg wide
+- 30 ai:G04 right
+- 31 ai:R06 wide
+- 32 ai:R12 wide
+- 33 ai:R08 wide
+- 34 ai:G10 wide
+- 35 part:paintings/azuchi_board_nobunaga.jpg wide
+- 36 ai:G04 left
+- 37 ai:G07 left
+- 38 ai:G06 face
+- 39 ai:G07 wide
+- 40 ai:R15 wide
+- 41 ai:G07 right
+- 42 ai:G06 wide
+- 43 ai:G06 right
+- 44 ai:R13 wide
+- 45 ai:G04 face
+- 46 ai:G04 wide
+- 47 ai:R16 wide
+- 48 ai:R16 left
+- 49 part:paintings/azuchi_board_hinoki.jpg wide
+- 50 ai:R17 wide
+- 51 ai:G11 left
+- 52 ai:G11 wide
+- 53 ai:G11 right
+- 54 ai:G11 wide
+- 55 ai:R16 wide
+- 56 ai:G10 wide
+- 57 ai:G04 face
+- 58 ai:G10 right
+- 59 part:paintings/azuchi_board_zu.jpg wide
+- 60 part:paintings/azuchi_photo_tenshudai.jpg wide
+- 61 ai:R18 wide
+- 62 ai:R13 wide
+- 63 ai:R13 right
+- 64 ai:G04 wide
+- 65 ai:G11 wide
+- 66 part:paintings/azuchi_board_nobunaga.jpg wide
+- 67 ai:R19 wide
+- 68 ai:R19 right
+- 69 ai:G12 wide
+- 70 ai:G12 right
+- 71 ai:R19 left
+- 72 ai:G04 right
+- 73 ai:G12 left
+- 74 ai:R20 wide
+- 75 ai:R31 right
+- 76 ai:R05 right
+- 77 ai:R22 wide
+- 78 ai:R23 wide
+- 79 ai:R24 wide
+- 80 ai:R23 left
+- 81 ai:G04 wide
+- 82 ai:R25 wide
+- 83 ai:G05 wide
+- 84 ai:G05 right
+- 85 ai:R25 left
+- 86 ai:G09 wide
+- 87 ai:G09 right
+- 88 part:paintings/azuchi_photo_otemichi.jpg wide
+- 89 ai:R26 wide
+- 90 ai:G09 left
+- 91 ai:G09 right
+- 92 ai:R27 wide
+- 93 ai:G08 wide
+- 94 ai:R20 wide
+- 95 ai:R29 wide
+- 96 ai:G10 wide
+- 97 ai:R31 wide
+- 98 ai:R32 wide
+- 99 ai:G08 wide
+- 100 ai:G08 right
+- 101 part:paintings/azuchi_photo_kuroganemon.jpg wide
+- 102 ai:R13 wide
+- 103 ai:R28 wide
+- 104 part:paintings/azuchi_board_samanosuke.jpg wide
+- 105 ai:R38 wide
+- 106 ai:F01 wide
+- 107 ai:F03 wide
+- 108 ai:R33 wide
+- 109 ai:R35 wide
+- 110 ai:R34 wide
+- 111 ai:R35 wide
+- 112 ai:F02 right
+- 113 part:paintings/azuchi_board_nobukatsu.jpg wide
+- 114 part:paintings/azuchi_photo_tenshudai.jpg wide
+- 115 part:paintings/azuchi_photo_tenshuato.jpg wide
+- 116 ai:F03 right
+- 117 part:paintings/azuchi_photo_kuroganemon.jpg wide
+- 118 ai:F01 left
+- 119 part:paintings/azuchi_board_samanosuke.jpg wide
+- 120 ai:F03 wide
+- 121 ai:R14 wide
+- 122 ai:R36 wide
+- 123 ai:R13 wide
+- 124 ai:R28 wide
+- 126 part:paintings/azuchi_board_karasaki.jpg wide
+- 127 part:paintings/azuchi_board_nobukatsu.jpg wide
+- 128 ai:G10 wide
+- 129 ai:F02 wide
+- 130 ai:R18 wide
+- 131 ai:R37 wide
+- 132 ai:R38 wide
+- 133 ai:R38 wide
+- 134 ai:R08 wide
+- 135 ai:R39 wide
+- 136 ai:R14 left
+- 137 ai:R40 wide
+- 138 ai:G04 right
+- 139 ai:F02 left
+- 140 ai:F03 left
+- 141 ai:R41 wide
+- 142 ai:F01 wide
+- 143 ai:R18 wide
+- 144 ai:R14 wide
+- 145 part:paintings/azuchi_photo_tenshudai.jpg wide
+- 146 ai:F01 wide
+- 147 part:paintings/azuchi_photo_otemichi.jpg wide
+- 148 ai:R42 wide
+- 149 part:paintings/azuchi_board_hideyoshi.jpg wide
+- 150 ai:R42 wide
+- 151 part:paintings/azuchi_board_nobukatsu.jpg wide
+- 152 ai:G12 left
+- 153 part:paintings/azuchi_photo_ninomaru.jpg wide
+- 154 ai:R44 wide
+- 155 ai:R15 right
+- 156 ai:R46 wide
+- 157 ai:R17 wide
+- 158 ai:R47 wide
+- 159 part:paintings/azuchi_board_naizen.jpg wide
+- 160 part:paintings/azuchi_board_zu.jpg wide
+- 161 part:paintings/azuchi_photo_tenshudai.jpg wide
+- 162 part:paintings/azuchi_photo_tenshuato.jpg wide
+- 163 ai:CEND wide
+- end ai:CEND wide
+focus:
+  R41: {"日記": [1.0, 0.0, 0.42]}   # 141行：頭が切れず、門の兵も入らない所で止める
+fx: {}
+figures:
+  # 地図の下絵は今の湖岸（内湖の多くは埋め立てられた）なので、湖の眺めを言う行は、江戸時代の絵図・古い写真を見せる。
+  # ほかは、台本の図が次の行まで残るので、話が図から離れる行で外す
+  - {from: 10, to: 10, spec: null}
+  - {from: 12, to: 14, spec: null}
+  - {from: 17, to: 17, spec: null}
+  - {from: 19, to: 19, spec: null}
+  - {from: 21, to: 23, spec: null}
+  - {from: 25, to: 27, spec: null}
+  - {from: 29, to: 30, spec: null}
+  - {from: 32, to: 34, spec: null}
+  - {from: 47, to: 47, spec: null}
+  - {from: 49, to: 49, spec: null}
+  - {from: 104, to: 104, spec: null}
+  - {from: 126, to: 126, spec: null}
+  - {from: 133, to: 133, spec: null}
+  # 台本のこの表は見出しが1列で、表の描き方（2列が要る）で落ちるので、語りの中身のまま2列に並べ直した
+  - {from: 62, to: 62, spec: {type: table, title: 天主の姿　見方の違い, cols: [見たもの, 見立て], rows: [["内藤昌", "天守指図", "1〜4階が吹き抜け"], ["宮上茂隆", "天守指図", "江戸時代の復元図"], ["世界大百科事典", "高さ", "約37メートル"], ["滋賀県の広報", "高さ", "約32メートル"]], upto: 2}}
+  - {from: 63, to: 63, spec: {type: table, title: 天主の姿　見方の違い, cols: [見たもの, 見立て], rows: [["内藤昌", "天守指図", "1〜4階が吹き抜け"], ["宮上茂隆", "天守指図", "江戸時代の復元図"], ["世界大百科事典", "高さ", "約37メートル"], ["滋賀県の広報", "高さ", "約32メートル"]], upto: 4, grow_from: 2}}
+  # 台本の地図は、行のまとまりが切れると段の合図（say）が外れて最後の段まで進んでしまうので、まとまりごとに要る段だけを渡す（前の段の塗り・範囲・年号・肖像は1段めに畳んである）
+  - {from: 8, to: 9, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1575", "view": [135.2, 137.6, 34.5, 36.1], "own": {"織田信長": ["尾張", "美濃", "伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [], "labels": ["岐阜"], "people": [{"at": [136.6, 35.62], "face": [0.47, 0.53, 0.32], "image": "paintings/nobunaga_portrait_chokoji.jpg", "name": "織田信長"}]}, {"labels": ["岐阜"], "own": {"織田信忠": ["尾張", "美濃"]}, "say": "美濃と"}]}}
+  - {from: 11, to: 11, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [135.2, 137.6, 34.5, 36.1], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [["岐阜", "安土"]], "labels": ["岐阜", "安土"], "people": [{"at": [136.2, 35.78], "face": [0.47, 0.53, 0.32], "image": "paintings/nobunaga_portrait_chokoji.jpg", "name": "織田信長"}]}]}}
+  - {from: 15, to: 16, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [135.5, 137.0, 34.75, 35.65], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [["岐阜", [135.76, 35.01]]], "labels": ["岐阜", ["京", 135.76, 35.01]], "people": []}, {"arrows": [["安土", [135.76, 35.01]]], "labels": ["安土", ["京", 135.76, 35.01]], "say": "安土からなら"}]}}
+  - {from: 18, to: 18, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [135.6, 137.1, 34.7, 35.6], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [[[136.88, 35.16], [136.43, 35.05]], [[136.43, 35.05], "安土"]], "labels": ["安土", ["八風街道", 136.43, 35.05], ["清須", 136.842, 35.187]], "people": []}]}}
+  - {from: 20, to: 20, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [135.8, 136.4, 34.95, 35.31], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [], "labels": [["常楽寺の湊（今は陸の中）", 136.125, 35.147]], "people": []}]}}
+  - {from: 24, to: 24, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1579", "view": [135.65, 136.35, 34.93, 35.35], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"]}, "arrows": [[[135.76, 35.01], [135.872, 35.072]], [[135.89, 35.08], [135.945, 35.14]], [[135.95, 35.145], [136.12, 35.185]]], "labels": [["京", 135.76, 35.01], ["坂本", 135.872, 35.072], "安土"], "people": []}]}}
+  - {from: 28, to: 28, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [134.9, 139.0, 34.3, 37.6], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"], "一向一揆": ["加賀"], "上杉": ["越後", "越中"]}, "arrows": [["越後", [136.9, 36.5]]], "labels": ["安土", "岐阜", ["春日山城", 138.205, 37.146]], "people": []}]}}
+  - {from: 31, to: 31, spec: {"type": "territory", "powers": {"一向一揆": "brown", "上杉": "green", "織田信忠": "blue", "織田信長": "red"}, "steps": [{"year": "1576", "view": [135.55, 136.4, 34.74, 35.26], "own": {"織田信忠": ["尾張", "美濃"], "織田信長": ["伊勢", "志摩", "飛騨", "近江", "山城", "摂津", "河内", "和泉", "大和", "若狭", "越前", "南加賀"], "一向一揆": ["加賀"], "上杉": ["越後", "越中"]}, "arrows": [["安土", [135.91, 34.973]], [[135.905, 34.973], [135.765, 35.005]]], "labels": ["安土", ["京", 135.76, 35.01]], "people": []}]}}
+  - {from: 98, to: 98, spec: {"type": "territory", "powers": {"明智": "purple", "織田信雄": "blue", "羽柴と信孝": "orange"}, "steps": [{"year": "6月3日", "view": [135.6, 136.55, 34.8, 35.37], "own": {}, "arrows": [["安土", [136.222, 35.05]]], "labels": ["安土", ["日野", 136.245, 35.015]], "people": []}]}}
+  - {from: 103, to: 103, spec: {"type": "territory", "powers": {"明智": "purple", "織田信雄": "blue", "羽柴と信孝": "orange"}, "steps": [{"year": "6月5日", "view": [135.6, 136.55, 34.8, 35.37], "own": {}, "arrows": [[[135.765, 35.005], [135.905, 34.973]], [[135.91, 34.973], "安土"]], "labels": ["安土", ["京", 135.76, 35.01]], "people": []}]}}
+  - {from: 105, to: 105, spec: {"type": "territory", "powers": {"明智": "purple", "織田信雄": "blue", "羽柴と信孝": "orange"}, "steps": [{"year": "6月13日", "view": [135.45, 136.4, 34.75, 35.32], "own": {}, "arrows": [], "labels": [["山崎", 135.68, 34.89], ["坂本", 135.872, 35.072], "安土"], "people": []}]}}
+  - {from: 109, to: 109, spec: {"type": "territory", "powers": {"明智": "purple", "織田信雄": "blue", "羽柴と信孝": "orange"}, "steps": [{"year": "6月16日", "view": [135.45, 136.4, 34.75, 35.32], "own": {}, "arrows": [[[135.68, 34.89], [135.905, 34.973]], [[135.91, 34.973], "安土"]], "labels": [["山崎", 135.68, 34.89], "安土"], "people": []}]}}
+  - {from: 124, to: 125, spec: {"type": "territory", "powers": {"明智秀満": "purple", "織田信雄": "blue"}, "steps": [{"year": "6月15日", "view": [135.7, 136.4, 34.8, 35.22], "own": {}, "arrows": [], "labels": ["安土", ["坂本", 135.872, 35.072]], "people": []}, {"arrows": [["安土", [135.9, 34.966]], [[135.872, 34.975], [135.868, 35.06]]], "labels": ["安土", ["坂本", 135.872, 35.072]], "say": "14日の", "year": "6月14日"}]}}
+  - {from: 132, to: 132, spec: {"type": "territory", "powers": {"明智秀満": "purple", "織田信雄": "blue"}, "steps": [{"year": "6月13日ごろ", "view": [135.6, 136.93, 34.25, 35.25], "own": {}, "arrows": [[[136.56, 34.61], [136.295, 34.925]]], "labels": [["伊勢", 136.56, 34.61], ["土山", 136.286, 34.935], "安土"], "people": []}]}}
+  - {from: 134, to: 134, spec: {"type": "territory", "powers": {"明智秀満": "purple", "織田信雄": "blue"}, "steps": [{"year": "6月13日ごろ", "view": [135.85, 136.65, 34.75, 35.25], "own": {}, "arrows": [], "labels": [["土山", 136.286, 34.935], "安土"], "people": []}]}}
+parts: []
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 21, note: 内湖の古い写真}
+- {line: 42, note: 蛇石}
+- {line: 52, note: 天主の表}
+- {line: 114, note: 礎石の写真}
+- {line: 142, note: 記録の表}
+- {end: true, note: 終了画面}

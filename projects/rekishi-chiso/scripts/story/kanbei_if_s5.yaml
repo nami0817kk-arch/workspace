@@ -1,0 +1,108 @@
+# 物語完結型ショート 黒田官兵衛if s5（2026-12-15）。本編 scripts/kanbei-if-story.yaml（もしも関ヶ原が1日で終わらなかったら。12/20 12:00 公開）の第1章・第2章（吉川広家あての2通の手紙）から。12/21 18:30 に予約。
+# 形式は azai_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（黒田官兵衛if_facts_20261215.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/kanbeiif/main/。点検表 approvals/kanbei-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/kanbeiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：早く終わって残念だ（14）→ 相手は2度とも吉川広家（06・14）→ 8/20「合戦にはならないだろう。残念だ」（06）→ 9/9 出陣（05）→ 1日で決着（56）→ 10/4 の手紙（14）→ 広家は毛利の一族、力を尽くすよう伝えた（54）。
+# 「残念だ」は原文「残多候」を今の言葉にしたもの。2通とも『吉川家文書之一』。
+# 理解テスト：①黒田官兵衛の話 ②1600年の8月20日と10月4日、吉川広家への手紙 ③合戦にならないだろう、残念だ。中国地方へ攻め上るつもりだったのに、早く家康の勝ちになって残念だ ④同じ手紙で、広家と毛利輝元のために力を尽くすよう、長政たちに伝えた、とも書いた
+# 最後の問いの答え（取り成しは台なし・長政の命が危ない。推論）は本編の分岐2・分岐3。
+title: 黒田官兵衛｜2度の「残念だ」
+yt_title: 黒田官兵衛が2度書いた「残念だ」　関ヶ原が早く終わって、吉川広家に送った手紙
+description: |-
+  1600年の10月4日、黒田官兵衛は、毛利の一族の吉川広家に手紙を書きました。美濃の戦いが今月まで続いていたら、中国地方へ攻め上り、一合戦するつもりだったのに、早く家康の勝ちになって残念だ、とあります。
+
+  同じ広家への8月20日の手紙でも、今度は合戦にはならないだろう、残念だ、と書いていました。どちらも『吉川家文書之一』（大日本古文書）にある手紙で、今の言葉に直して読んでいます。
+
+  本編では、もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えたのかを、本人の手紙と記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#黒田官兵衛'
+- '#吉川広家'
+- '#関ヶ原の戦い'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kanbeiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kanbeiif_story_s5
+header:
+  tag: 黒田官兵衛（豊前中津の隠居）
+  title: 官兵衛が、《2度書いた「残念だ」》
+now:
+- {at: 関ヶ原の戦いが, text: 慶長5年　官兵衛の手紙, point: 2}
+- {at: 1度目は, text: 慶長5年8月20日　手紙, point: 0}
+- {at: ところが合戦は, text: 慶長5年9月9日　豊前 中津, point: 1}
+- {at: 関ヶ原の勝負は, text: 慶長5年9月15日　関ヶ原, point: 1}
+- {at: 2度目は10月4日, text: 慶長5年10月4日　手紙, point: 2}
+- {at: ではもしも, text: もしも, point: 2}
+timeline:
+- {label: '8月'}
+- {label: '9月'}
+- {label: '10月'}
+shots:
+  N10: {kind: ai, file: kanbeiif/short/N10.jpg, focus: [0.72, 0.0], move: in, must: 手紙を膝に置く官兵衛（想像）}
+  JOS: {kind: real, image: paintings/kanbei_josui_portrait_color.jpg, crop: [0, 0, 1, 0.85], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田如水像》（崇福寺蔵の肖像の複製）", text_box: true, must: 黒田官兵衛（如水）の肖像}
+  HI: {kind: ai, file: kanbeiif/short/HI.jpg, focus: [0.4, 0.0], move: in, must: 吉川広家（想像）}
+  N03: {kind: ai, file: kanbeiif/short/N03.jpg, focus: [0.5, 0.0], move: right, must: 中津の城（想像）}
+  N04: {kind: ai, file: kanbeiif/short/N04.jpg, focus: [0.65, 0.0], move: left, must: 城の門を出る馬上の官兵衛（秋）}
+  SEK: {kind: real, image: paintings/sekigahara_screen_gifu.jpg, crop: [0.025, 0.07, 0.975, 0.93], focus: [0.5, 0.5], move: left, zoom: 0.04, credit: "実在の絵　《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）", text_box: true, must: 関ヶ原の合戦図屏風}
+  N01: {kind: ai, file: kanbeiif/short/N01.jpg, focus: [0.55, 0.0], move: in, must: 手紙を書く官兵衛（想像）}
+  SF: {kind: ai, file: kanbeiif/short/SF.jpg, focus: [0.45, 0.0], move: right, must: 瀬戸内の海を進む船}
+  N10a: {kind: ai, file: kanbeiif/short/N10.jpg, focus: [0.66, 0.0], move: left, must: 海の方を見る官兵衛（想像）}
+  HIa: {kind: ai, file: kanbeiif/short/HI.jpg, focus: [0.45, 0.0], move: left, must: 吉川広家（想像）}
+  ST: {kind: ai, file: kanbeiif/short/ST.jpg, focus: [0.48, 0.0], move: in, must: 毛利輝元（想像）}
+  N08: {kind: ai, file: kanbeiif/short/N08.jpg, focus: [0.32, 0.0], move: in, must: もしもの場面（金色。海を渡る官兵衛）}
+lines:
+  # fact: kanbeiif-14
+- 語り: "関ヶ原の戦いが、早く終わって、《残念だ》。｜黒田官兵衛は、手紙に、そう書いた。"
+  shots: [N10, JOS]
+  tone: 強調
+  pause: 0.15
+  # fact: kanbeiif-06, kanbeiif-14
+- 語り: "しかも、残念と書くのは、《2度目》だった。相手は、どちらも、吉川広家。毛利の一族だ。"
+  shot: HI
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-06
+- 語り: "1度目は、1600年の8月20日。今度は、合戦には、ならないだろう。残念だ、と。"
+  shot: N03
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-05, kanbeiif-01
+- 語り: "ところが、合戦は、起きる。9月9日、隠居の官兵衛は、九千あまりの兵で、中津を出た。"
+  shot: N04
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-56
+- 語り: "関ヶ原の勝負は、9月15日、《たった1日》でついた。"
+  shot: SEK
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-14
+- 語り: "2度目は、10月4日。美濃の戦いが、今月まで続いていたら、｜中国地方へ攻め上り、一合戦するつもりだった。"
+  shots: [N01, SF]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-14
+- 語り: "なのに、早く家康の勝ちになって、《残念だ》、と。"
+  shot: N10a
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-54
+- 語り: "広家は、その中国地方の、毛利の一族。｜同じ手紙には、毛利輝元と広家のために、力を尽くせと、長政たちに伝えた、ともある。"
+  shots: [HIa, ST]
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも、本当に攻め上っていたら、家康のそばにいる息子の長政は、どうなったのか。"
+  shot: N08
+  tone: 疑問
+  pause: 0.15

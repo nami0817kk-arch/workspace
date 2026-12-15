@@ -1,0 +1,406 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+N09.jpg:
+  when: 「芝居の中の姿」としての長屋（序・判決に無い・1857年の芝居・まとめ）、夜明け前か夜
+  lines: 0,5,35,86,134,159,164
+  seen: 長屋の板の間に小判5枚、土間のかまど・水がめ・草履、開いた戸の外に去る着物の後ろ姿。季節の物・字なし
+  verdict: ok
+  sha256: 20f30d3459bb5d939d629385507fceef6a9ca0baa5c7f7089d66870825dcb1c3
+N06.jpg:
+  when: 江戸時代後期の夜の博打場（1821年の勘当の前・1832年の判決と白状に出る博打・行155は博打のお守りの話）
+  lines: 1,30,46,85,89,90,92,97,155
+  seen: 行灯と吊り灯明の畳の部屋、白い布と竹のつぼと銭を囲む町人6人。手前は濃紺の着物の後ろ姿。季節の物・字・紋なし
+  verdict: ok
+  sha256: ffce5bb5c97b324f3bebfeb054182f10ba5fa957b99c1b00ddfaf21a2ada3854
+F.jpg:
+  when: 鼠小僧の姿の想像図（季節は限らない。行2・99・129・168）、月夜の屋根
+  lines: 2,99,129,168
+  seen: 瓦屋根に手をつく頬かむり・濃紺・草履の30代の男、こぼれる小判、満月、町の灯と火の見やぐら1つ（洋風の塔は消した版）。千両箱・紋・字なし
+  verdict: ok
+  sha256: c35240f985d3877136702581aa03765314d8c86ed8aca81d4680778e2e9febd4
+R23.jpg:
+  when: 盗んだ金（行3・42・71・72・80）と1857年の芝居の金（行132）
+  lines: 3,42,71,72,80,132
+  seen: 木の盆に銭さし・一分銀らしい銀・小判1枚・帳面・筆。千両箱なし。字は読めない
+  verdict: ok
+  sha256: 1bab3f90e90834bd448a438863db975c34046b1d988bdc311330740fce8dda33
+R22.jpg:
+  when: 1832年ごろの噂と、書き手の笑い（行4・78・79・116・161）、夜の町家
+  lines: 4,78,79,116,161
+  seen: 行灯を囲んで紙を手に笑う町人5人、硯・湯のみ・煙草盆。紙の字は読めない。季節の物なし
+  verdict: ok
+  sha256: 9f60573619ea6be20b21104a2c5ffc47f88686bf3b0e6aea5a88f13a5d2f31d8
+paintings/nezumi_board_ichimura.jpg:
+  when: 1854年の市村座の絵。1857年の芝居（行6・122・166）と、1832年の芝居の話（行111・112）で芝居小屋の例として。出典に1854年と出す
+  lines: 6,111,112,122,166
+  seen: 歌川広重の三枚続。芝居小屋の看板と人だかり。実在の絵の額
+  verdict: ok
+  sha256: 16d178e6b670a8fb070cffba0592603f1ed5dcfede859f15b59b1dfa2ebd270d
+N03.jpg:
+  when: 1832年5月（旧暦・夏）の夜、浜町の屋敷の仏殿の屋根（行7の予告も同じ夜）
+  lines: 7,13,14,18
+  seen: 瓦屋根の端に伏せる頬かむり・濃紺の男、下の青葉の庭で提灯を持つ侍5人、石灯籠。雪・紅葉・字・紋なし
+  verdict: ok
+  sha256: 02eb07dd90dd60cf86493516fee6eccca6c3090e3f4a9bb4ddea6119944873b3
+R19.jpg:
+  when: 江戸の大名屋敷の通り（1832年の行8・26・33・82、行60）、昼
+  lines: 8,26,33,60,82
+  seen: 白壁の塀と黒い門が両側に続く道、供を連れた武士、松。季節の物・紋なし
+  verdict: ok
+  sha256: 96d76cc318a5c3082ac83e8c04a50e6f59b7703892a203aab9a483994b4c729e
+R02.jpg:
+  when: 江戸時代後期、随筆や定めを書く手（1832年・1825年。昼）
+  lines: 9,19,52,64,77,105,119
+  seen: 文机、筆で帳面に書く無地に近い着物の手、硯・水滴・文鎮・和本。字は読めない崩し字風。季節の物なし
+  verdict: ok
+  sha256: 43a51f00735b5a00724994d24dd7decd3d93e0e00db5c6b2d33e83d05e576c60
+N01.jpg:
+  when: 1832年5月（旧暦・夏）の真夜中、浜町の屋敷の女中部屋の外
+  lines: 10,15
+  seen: 濡れ縁と木の雨戸、木の錠を両手でねじる男（黒い手ぬぐいの頬かむり・濃紺の着物・黒い股引・草履）。廊下に行灯、庭は青葉と竹。忍者装束・字・紋なし
+  verdict: ok
+  sha256: a88310c6c8a2ed28c7da5799cfaa9c4377c5bbae06bf5f81f716ee0d8fca2678
+R17.jpg:
+  when: 1832年5月の夜（行11）と、鼠と呼ばれた訳（行36）、女中の部屋
+  lines: 11,36
+  seen: 暗い畳の部屋に座る女中2人の後ろ姿と障子。上の吊り灯りは切り出しで画面に入れていない。季節の物なし
+  verdict: ok
+  sha256: 321edff4f13594fa974c3098302eb8c384654d0888c2400feddde357ee664e40
+R01.jpg:
+  when: 1832年5月の夜（行12）・1825年2月の夜（行50）・盗んだ場の一般（行84）、武家屋敷の外
+  lines: 12,50,84
+  seen: 夜の青い暗さ、瓦の庇と白壁、明かりのともる障子1つ。人は右奥に小さく1人。季節の物なし
+  verdict: ok
+  sha256: df05817b4f14765102a218086a9c63d3fec3b4bbdf085752412085e6fe131f4e
+R40.jpg:
+  when: 1832年5月の夜明け前（行16）と、紀州・彦根の屋敷の話（行74）、武家屋敷の門
+  lines: 16,74
+  seen: 薄明かりの白壁の塀と大きな門、並ぶ字の無い提灯、もや。季節の物・紋なし
+  verdict: ok
+  sha256: 1e8b7a51f5f11804ff6d79ebd83254e883fafccdf6d5a2bcbeb299217d4a86a7
+R08.jpg:
+  when: 1832年5月（行17）と1832年8月（行83）、江戸の町、昼
+  lines: 17,83
+  seen: 曇り空の町家の通り、大小を差した武士の後ろ姿、天秤棒の人や着物の女。青葉。字・紋・洋風の物なし
+  verdict: ok
+  sha256: 5c8bbb6d9c5576f3bbdc8c8ed316933f711bcd9656f5c1f302394afd1bff4caa
+R44.jpg:
+  when: 記録・帳面（行20・47・69・109）、夜の文机
+  lines: 20,47,69,109
+  seen: 行灯に照らされた古い帳面（字は読めない）、硯、箱、たんす。季節の物なし
+  verdict: ok
+  sha256: cb6ac30c1f86357fe6909a6a3b65a59641a5a48718963095063ac3ba7a83b937
+N04.jpg:
+  when: 1832年5月（旧暦・夏）の夜、屋敷の塀の外（馬琴の話）
+  lines: '21'
+  seen: 白壁と石垣の塀、飛び下りてしゃがむ頬かむり・濃紺の男、字の無い提灯を持つ黒羽織に大小の同心。青葉
+  verdict: ok
+  sha256: b1ea1e9883e953905dc6c4efc4fac0c8f990b4ad9de447a609731e8dc1406cc8
+paintings/nezumi_board_bakin.jpg:
+  when: 曲亭馬琴（行22・107・114・161）
+  lines: 22,107,114,161
+  seen: 頭を剃った老人の線描きの肖像。実在の絵の額
+  verdict: ok
+  sha256: 3f0125db99fe58a4ec23bb1cd9d5d6e809a1bd639a9b9c72cee693ffd3c7f2f9
+R18.jpg:
+  when: 1832年5月（行23）、一橋家の屋敷（行39）、土屋家の屋敷（行73）の想像図、昼
+  lines: 23,39,73
+  seen: 瓦屋根の閉じた長屋門と土塀、大小を差した武士の後ろ姿、松と竹の緑。紋・字なし
+  verdict: ok
+  sha256: e4de9fc95931751ebaf5b0c1a0b811b86619bdb563f1af37aff47758998c00a8
+R15.jpg:
+  when: 1832年5月（行24）と、白状の中の住まい（行38）、武家屋敷の無人の座敷、昼
+  lines: 24,38
+  seen: 床の間・違い棚・脇息・座布団・蒔絵の箱、開いた障子の外は青葉。琴は無い（行38は床の間を見せる）
+  verdict: ok
+  sha256: 7e7bf72a458a0a163e4eee147c55e866cf6f93a070b6dde2d4b5213f42d117ba
+R13.jpg:
+  when: 1832年・留守居役たちの相談（行25・63・70・165）、昼
+  lines: 25,63,70,165
+  seen: 無地の裃の年配の武士3人が文机を囲んで話す。白紙と帳面、障子、襖。季節の物・紋なし
+  verdict: ok
+  sha256: 0db7a7799c7a82ec0d66d4359ab24eb7c1bcb31d0fbeb4cf31e6a1bbe2a880cb
+R41.jpg:
+  when: 1832年の牢（行27・91）と1825年に捕まった話（行43）
+  lines: 27,43,91
+  seen: 木の格子の牢、提灯を持つ役人と、白い着物で入る男の後ろ姿。季節の物なし
+  verdict: ok
+  sha256: 05cd0ae52c2f12b5a27419dd32cef7084027a7bacc88c0db947daa8ab35ca8fe
+N05.jpg:
+  when: 次郎吉の幼いころ（年は語らない）・江戸の職人の仕事場、昼
+  lines: '28'
+  seen: 障子の明かりの板の間、箱に鉋をかける年配の職人と、紺の着物の少年。白木の小箱・折敷・のこぎり・木屑。火鉢・洋風の物なし
+  verdict: ok
+  sha256: 634304086ff17a6b033b3e91579dae1255dfeacf832e2132587a2be853e1ca6f
+R33.jpg:
+  when: 次郎吉の若いころの職人（行29）と、文政のころの大工の稼ぎ（行93・94）、昼
+  lines: 29,93,94
+  seen: 板葺きの家の前で木を削る鉢巻き・紺の仕事着の大工5人、鉋・木づち。季節の物・洋風の物なし
+  verdict: ok
+  sha256: bd8456ac4011695a86cbef67791bd6fedf93111159d7fe11c09e229dacd588fb
+R31.jpg:
+  when: 江戸の町の遠景（行31・49・59・110・113）、夕暮れ
+  lines: 31,49,59,110,113
+  seen: 瓦屋根の町並みと富士、夕日、灯りが少し。煙突・洋館なし。季節の物なし
+  verdict: ok
+  sha256: 764e9e6390c75b10689a58667737e15355bb8d1ca3050071332084dfa37b0936
+R24.jpg:
+  when: 町の家（行32、図の下地）、1827年正月の酒屋の帳場（行56）、読み物の酒屋（行143）、昼
+  lines: 32,56,143
+  seen: 帳場で筆を持つ町人の後ろ姿、そろばん・帳面・銭さし・包みの棚。火鉢も季節の物も無い。酒樽は無い（帳場として）
+  verdict: ok
+  sha256: 61e5f6cc27ad10c8c3eafeed877c0cbb814d6d9eed5b5dee7140bc6e5df050f4
+R16.jpg:
+  when: 江戸時代後期の武家屋敷の奥の廊下（行34・41・68）
+  lines: 34,41,68
+  seen: 両側が板戸の長い廊下、逆光に立つ女中1人の影。季節の物・字なし
+  verdict: ok
+  sha256: b2aff9849717f41febf02d0a4907fe2e5e792c352391c365c9301787e522c9ce
+R42.jpg:
+  when: 屋敷の屋根（行37、鼠の名の由来）
+  lines: '37'
+  seen: もやの中の瓦と板の屋根の連なり。人・字・季節の物なし。夜ではないが時刻は語らない行
+  verdict: ok
+  sha256: dd267146d74f3ba0371bb07205fce5bd7661864ef9d938e4c1810770dc3987df
+paintings/nezumi_board_seizan.jpg:
+  when: 松浦静山（行40）
+  lines: '40'
+  seen: 赤い装束に冠、畳に座る武家の肖像。実在の絵の額
+  verdict: ok
+  sha256: bf1d0e34b55e8c2f6a87b63256610bd3395fd6ee4a2166fb537ecc07176d1ad0
+R10.jpg:
+  when: 次郎吉の牢（行44、1825年の話）と1857年の芝居の筋の牢（行132）
+  lines: 44,132
+  seen: 暗い木の格子の通路、提灯と鍵を持つ牢番の後ろ姿、高い窓の光。季節の物なし
+  verdict: ok
+  sha256: e174aa1c800a366b1544cc195b3e4fde6acaeec6b8e4e5d72690bac714602dcb
+R32.jpg:
+  when: 明治の終わり〜昭和の研究（三田村鳶魚の調べ、行45・48・75・137・144）、昼の書斎
+  lines: 45,48,75,137,144
+  seen: 短い髪に着物の男の後ろ姿、本棚、石油ランプ、文机、積んだ本、火の入っていない火鉢。明治以後の場面だけに使う
+  verdict: ok
+  sha256: fbbe349a822ccb2d1cdc34b69d9467242e996ec29d0e6308e3671a61068a5861
+R11.jpg:
+  when: 1825年の裁き（行51、図の下地）と1832年の裁き（行88・160）、白洲、昼
+  lines: 51,88,160
+  seen: 白い砂利、むしろに座って後ろ手に縛られた紺の着物の男の後ろ姿、奥の縁に裃の役人たち。季節の物なし
+  verdict: ok
+  sha256: b7e6c1865fb898f070c4294a877a85bec41c9077a93fa6a8dcf9556565675bd3
+R21.jpg:
+  when: 1825年の追放（行53。月は語らない）、町の木戸、昼
+  lines: '53'
+  seen: 大きな木戸と番小屋、出ていく町人と役人の後ろ姿、奥に荷を運ぶ人。青葉。字なし
+  verdict: ok
+  sha256: 4b50068b2264746f011a766f24285ac9bdeea28fc085de3d559a0e291cc54e9a
+N07.jpg:
+  when: 1825年の追放のあと（月は語らない）の夜、江戸の一室
+  lines: 54,55
+  seen: 斜め後ろ姿の濃紺の着物の男、左の二の腕に藍色の雲と龍の絵の彫り物。手首に刑罰の線は無い。行灯・畳・障子。針・血なし
+  verdict: ok
+  sha256: 2da7e976ca53cb6fb8ae00bbd38cbe89f2623bd2cc374bbaaab26f609832078d
+R09.jpg:
+  when: 1827年正月（行57）、江戸の牢屋敷の外、夕方
+  lines: '57'
+  seen: 白壁と門の大きな屋敷、堀、枯れ木、歩く町人2人の後ろ姿。冬の景色で正月に合う
+  verdict: ok
+  sha256: 451414f02ac0f1042b3e5c2dcff72bad4acad85b0a661b533636a97a67618e3d
+R06.jpg:
+  when: 1827年ごろ（行58）と1832年（行95は図の下地）、江戸の長屋の木戸、夜
+  lines: 58,95
+  seen: 木戸と板葺きの長屋の細い路地、石敷き、明かりなし。人・字・季節の物なし
+  verdict: ok
+  sha256: d1fa5df9406879eff7e3486c5199b7cdbaa368b16327f474c5631e2e04017b61
+R29.jpg:
+  when: 幕府の役人（行61は届けが無かった話・行100は1832年8月の刑の決定）、昼の書院
+  lines: 61,100
+  seen: 文机に向かう役人の後ろ姿、刀掛け、花の無い花入れ、松の襖、障子。火鉢・紋なし
+  verdict: ok
+  sha256: 90051ed9ba69c42d00f8ef2c462cc46605018e205612781bdae23545786d3c7a
+N12.jpg:
+  when: 1832年（捕縛のあと、旧暦の夏）・江戸の奉行所の一室、昼
+  lines: 62,66,67
+  seen: 無地の裃の年配の役人が文机と帳面の前、畳に手をつく無地の裃の武士。開いた障子の外は青葉の庭。火鉢・紋・字なし
+  verdict: ok
+  sha256: e3927ac984f8f56bed2bb6dd8d449ef7605dc24506b109ca3fb43101d891dab5
+R12.jpg:
+  when: 1832年・江戸の幕府の役人の話し合い、昼
+  lines: 65,81,98
+  seen: 畳の座敷、無地の青い裃の役人4人が帳面と硯を囲む。障子の明かり、山水の襖。火鉢・紋なし
+  verdict: ok
+  sha256: f6795f53383f895d7920e846780d9d89e45f721308f7ef79681d96b7aaca2ffd
+R03.jpg:
+  when: 江戸時代後期の記録（1832年と、まとめ前の行158）、昼の文机
+  lines: 76,87,117,118,158
+  seen: 開いた和本（読めない崩し字風）、積んだ和本、巻物、硯、筆。季節の物なし
+  verdict: ok
+  sha256: 1659c6ba7e77248bd05adfdec3fde16b7a7189b45a5bbea3f25e00bca8dd21ee
+R30.jpg:
+  when: 1832年の判決に書かれた酒と食べ物（行85。月日は語らない）、昼の座敷
+  lines: '85'
+  seen: 塗りの膳4つに料理と徳利、床の間の掛け軸と花、庭は松と青葉に色づき始めたかえで。人なし
+  verdict: ok
+  sha256: 5bb99fe48413ad1df2822550793451ab9138f45aba21d2cfe63a95777a0cc184
+R25.jpg:
+  when: 1832年ごろの次郎吉の家の想像図（行96）、長屋、昼
+  lines: '96'
+  seen: 無人の畳の部屋と土間、かまど・水がめ・行灯・古い障子。貧しい家の様子。季節の物なし
+  verdict: ok
+  sha256: 18b85d4c4cd133ff4cd09d3b0f6eda3f508eea30563cff2bf00a118add6be534
+N08B.jpg:
+  when: 1832年8月19日（旧暦・秋）の昼、処刑の日の江戸の町（行101）
+  lines: '101'
+  seen: 町家の前の道の端を埋める見物の男女の後ろ姿と横顔（N08 の手前右を切り出した絵）。字・紋・刑の場面・季節の物なし
+  verdict: ok
+  sha256: a9d06ae8199634365251131c4425cf408f4c5548fc05b78d69f002ed81d87dbf
+N08.jpg:
+  when: 1832年8月19日（旧暦・秋）の昼、江戸の町の引き回し
+  lines: 102,103,106,108
+  seen: 瓦屋根の町家の通り、両側と手前を埋める見物の男女の後ろ姿、遠くに馬上の濃紺の男の後ろ姿と笠の役人。晴れた空。処刑・さらし首なし。のぼりの字は読めない
+  verdict: ok
+  sha256: 97f75ea5d8da0beb0277c85e133a0343a5fd749b57e982d00b5dd3424112e811
+paintings/nezumi_board_nihonbashi.jpg:
+  when: 1830年代の日本橋（行104、1832年8月の引き回しの道筋）
+  lines: '104'
+  seen: 日本橋を渡る行列と魚売り、木戸。1832年と近い年代。実在の絵の額
+  verdict: ok
+  sha256: f190022b555f01fc8746f048c6ca1ec657acf4d2c849bd348c1004ee464c403c
+R38.jpg:
+  when: 1832年の牢（行115。馬琴の話の牢への見舞い）
+  lines: '115'
+  seen: 大牢に並んで座る囚人たち、木の格子、高い窓の光。季節の物・字なし
+  verdict: ok
+  sha256: 88afae1210bc89e5807c4e89ecd5ef1032f7b265f8e47bdd5e601eb380dee4b4
+R36.jpg:
+  when: 江戸の貧しい人たち（行120・163）、長屋、昼
+  lines: 120,163
+  seen: 古い畳の部屋で寝そべる男・碁を打つ男・窓辺の男、板葺きの屋根が見える窓。季節の物なし
+  verdict: ok
+  sha256: 69d6af71318bdc2fa49c8b2e0a9a5dac341fb707932627466536c94b0aeaff7e
+paintings/nezumi_board_kozo.jpg:
+  when: 稲葉幸蔵の役者絵（行121、舞台の上の姿）
+  lines: '121'
+  seen: 手ぬぐいをかけた格子の着物の役者の上半身。実在の絵の額。撮影用の色見本は切り落とした
+  verdict: ok
+  sha256: ff02cc204c4a8e9e933f89330c2f5d97527fa89259063edb3fe562237081b263
+paintings/nezumi_board_mokuami.jpg:
+  when: 河竹黙阿弥（行122・131）
+  lines: 122,131
+  seen: 羽織の老人の古写真（胸から上）。実在の写真の額
+  verdict: ok
+  sha256: bb80cbb192d636b76b02838b503ff5beaadf46b86b3ba535f5b5e9de26b013df
+R14.jpg:
+  when: 松林伯円の講釈（行123・124。江戸の末ごろの想像図。年は語らない）、夜の寄席
+  lines: 123,124
+  seen: 高座で扇子を持つ黒羽織の講釈師（胸に小さな白い点の紋らしき印。読めない）、行灯、着物の客。洋風の物なし
+  verdict: ok
+  sha256: 9274b84de44864815a74ec67881445ffb50f65b1bd0dce21e13d80a80b399bb2
+N10.jpg:
+  when: 1857年正月の芝居の筋の一場面（川辺の橋の夜。史実の場面ではない）
+  lines: '125'
+  seen: 木の橋、うつむく着物の男女2人の後ろ姿、字の無い提灯を持って声をかける黒羽織の男。川と町の灯。雪は無いが芝居の中の季節は語らない
+  verdict: ok
+  sha256: e9b0c138ab8c7dc094866e84c50b6ceaacd9b77fa4228cd5a90c8533f00306b1
+paintings/nezumi_board_machi.jpg:
+  when: 1857年の役者絵（行126、刀屋新助と芸者おもと、幸蔵）
+  lines: '126'
+  seen: 夜の町で向き合う幸蔵と男女2人。語りの3人と合う。実在の絵の額
+  verdict: ok
+  sha256: e19aaf2dcf886945afdbde9ffe47e2dd52695feaa56fcec0b3bc16f02a710738
+paintings/nezumi_board_boat.jpg:
+  when: 1857年の役者絵（行127、幸蔵の言葉）
+  lines: '127'
+  seen: 小舟に乗る2人の役者。名札に左膳実ハ幸蔵・小舟のり長吉。実在の絵の額
+  verdict: ok
+  sha256: 64a5dd2562c6312ad171c654580b5ce8107ef94f21c546bfc915f64a7f20afd0
+paintings/nezumi_board_yuki.jpg:
+  when: 1857年正月の芝居の役者絵（行128）
+  lines: '128'
+  seen: 雪の中で傘を差しかける幸蔵と、女と子。実在の絵の額
+  verdict: ok
+  sha256: c82fa71318ee917223926c12673da4d1cf6942989f6ceee1d43f8fa1801476de
+paintings/nezumi_board_kodanji.jpg:
+  when: 1857年の鼠小僧の役者絵（行130・162）
+  lines: 130,162
+  seen: 障子の前に立つ格子の着物の役者、赤い名札。実在の絵の額
+  verdict: ok
+  sha256: 0f2cab28ba9f879c107b49f8f02963955dc15178ef34621c9b6492e2760b3b01
+paintings/nezumi_board_oyako.jpg:
+  when: 1857年の役者絵（行133、幸蔵の悔い）
+  lines: '133'
+  seen: 座って手を広げる幸蔵と、与惣兵衛・与之助。実在の絵の額
+  verdict: ok
+  sha256: f65605f91c3b11004c45b17ed5c5e593f21c8848b377d6f9f782dd1de8ab74a8
+paintings/nezumi_board_torimono.jpg:
+  when: 1857年の役者絵（行135、幸蔵）
+  lines: '135'
+  seen: 捕手に囲まれて立ち回る幸蔵、竹ばしご。血・処刑なし。実在の絵の額
+  verdict: ok
+  sha256: 4ba276c181807cc19167deb33bbf3f8f4a69ba6e8541825230cc0d883fc605f0
+paintings/nezumi_board_ehon_cover.jpg:
+  when: 『絵本鼠小僧実記』の表紙（行136・162）。出典に1887年と出す
+  lines: 136,162
+  seen: 赤い題簽の和本の表紙。書名が読める。実在の本の額
+  verdict: ok
+  sha256: 8838f81563012529735c5edd6899178db162dbf6400e7d4c42b8d148572f4fef
+paintings/nezumi_board_ehon_hiroi.jpg:
+  when: 同じ本の挿絵（行138、捨て子の幸蔵）
+  lines: '138'
+  seen: 「吉兵衛夫婦拾ひ子幸蔵を寵愛して養育図」の見開き。子と育てる大人。語りと合う
+  verdict: ok
+  sha256: 8d433e8f7a0cc7dfca12ce7a9eba296a495dfc59e505646cd286d330ead8e14f
+paintings/nezumi_board_ehon_yane.jpg:
+  when: 同じ本の挿絵（行139、幸蔵）
+  lines: '139'
+  seen: 屋根の上に立つ男と、下で提灯を持つ人たちの見開き。実在の本の額
+  verdict: ok
+  sha256: b52a127f1fad9b3c3c98513eb7d3699f155d949b4a0007f39d19bdf32d13a701
+paintings/nezumi_board_ehon_hashi.jpg:
+  when: 同じ本の挿絵（行140、恵む幸蔵）
+  lines: '140'
+  seen: 橋のたもとに立つ次郎吉と、頭を下げる2人の見開き。実在の本の額
+  verdict: ok
+  sha256: e335926fefd209b690df7f0616b96a09d36d874de63aa2d611208d98097863a2
+paintings/nezumi_board_ehon_zashiki.jpg:
+  when: 同じ本の挿絵（行141・142）
+  lines: 141,142
+  seen: 座敷で膳を囲む4人の見開き。実在の本の額
+  verdict: ok
+  sha256: 14ebeb6c949bb13ead544aa16ca37b34e771ae3230f23f9418917d5cee4dcc03
+N11.jpg:
+  when: 明治のころ〜1906年・1923年の本の話と今（行167）、両国・回向院の墓の想像図
+  lines: 145,146,147,148,150,151,153,167
+  seen: 三方に壁のように積まれた石塔、真ん中に欠けた墓石、香炉の煙、青葉、瓦屋根のお堂、中折れ帽に着物の男の後ろ姿。墓の字は読めない
+  verdict: ok
+  sha256: 9945865b75b09a33fd5fe7a07889d6b626e652e82381930111c574411a87e504
+paintings/nezumi_board_ekoin.jpg:
+  when: 1842年の回向院境内（行147・152・156）。出典に1842年と出す
+  lines: 147,152,156
+  seen: 歌川広重の三枚続。境内の堂と相撲小屋、人の列。実在の絵の額
+  verdict: ok
+  sha256: 26a0bd0e9216e7e90adbf28f4bf65f04fce53e68507185eb287e285161f4132a
+paintings/nezumi_board_keigetsu.jpg:
+  when: 大町桂月（行149、1906年の本の著者）
+  lines: '149'
+  seen: 山で白い着物に帽子の男の古写真。実在の写真の額
+  verdict: ok
+  sha256: 23758f0b2087150e25de707d49c3f6bbb232cb31fc8968c8319b1a5d231eec36
+R34.jpg:
+  when: 1923年の本の聞き取り（行154、線香場の老人の言葉）、昼の座敷
+  lines: '154'
+  seen: 白ひげの老人が話し、短い髪に着物の男が筆で書き留める。鉄瓶ののった火鉢、外は青葉。月は語らない
+  verdict: ok
+  sha256: f8dd47ae1ecc2be7af63b0c6952b93d2aa5adb7602a198ae119dc694123214be
+R39.jpg:
+  when: 次郎吉の墓の一般（行157。年は語らない）、寺の墓地の想像図
+  lines: '157'
+  seen: 石塔と石灯籠、松、葉の落ちた木、瓦の塀。墓の字は読めない。特定の月は語らない行
+  verdict: ok
+  sha256: 3e1912ccda335e6da53f8d1a448774dd25c0e0abba200392c22f56bed96019b1
+CEND.jpg:
+  when: 終了画面（場面の指定なし）
+  lines: ''
+  seen: 夕暮れの川と橋と町並み、広い空。人・字なし
+  verdict: ok
+  sha256: cf7d1bc8cf81db458defccb07511e6a29defb291f11ed4ddf40b868036e3d46b

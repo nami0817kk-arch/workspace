@@ -1,0 +1,108 @@
+# 物語完結型ショート 黒田官兵衛if s4（2026-12-15）。本編 scripts/kanbei-if-story.yaml（もしも関ヶ原が1日で終わらなかったら。12/20 12:00 公開）の第3章（天下を狙ったという話は、誰が書いた）から。12/21 16:30 に予約。
+# 形式は azai_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（黒田官兵衛if_facts_20261215.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/kanbeiif/main/。点検表 approvals/kanbei-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/kanbeiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：天下の話は息子の遺言から育ったという見方（16・19）→ 1623/8/2（16）→ 遺言のもしも（16）→ あるはずのないこと（16）→ 老中へ申し立てるため（18）→ 子には聞かせるな（18）→ 渡邊大門の見方（19）。
+# 「育った」は決めつけない（渡邊大門の見方）。遺言は今の言葉に直して読む。
+# 計算：1623→1632＝9年（最後の問い）。
+# 理解テスト：①官兵衛の息子、黒田長政の遺言 ②1623年8月2日、亡くなる2日前 ③黒田家の一大事に、家康の天下は父と自分のおかげだと申し立てるため ④渡邊大門さんは、天下を狙った話のもとになった可能性が極めて高いと見る
+# 最後の問いの答え（1632年、藩主の黒田忠之を幕府に訴えた。黒田騒動）は本編の第8章。
+title: 黒田長政の遺言｜天下の話の出どころ
+yt_title: 黒田官兵衛が「天下を狙った」話は、息子の遺言から育った？　長政が「あるはずのないこと」と断った、もしもの話
+description: |-
+  黒田官兵衛が天下を狙った、という有名な話。歴史学者の渡邊大門さんは、息子の長政の遺言がもとになった可能性が極めて高い、と見ます。
+
+  元和9年（1623年）8月2日、亡くなる2日前の遺言で、長政は、もしも自分が大坂方に付き、父と加藤清正が九州から攻め上っていたら、という話をします。そのあとで自分から、これは皆、あるはずのないことだが、と断っています。遺言は『黒田長政遺言』（日本教育文庫）で読み、今の言葉に直しました。
+
+  本編では、もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えたのかを、本人の手紙と記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#黒田官兵衛'
+- '#黒田長政'
+- '#関ヶ原の戦い'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kanbeiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kanbeiif_story_s4
+header:
+  tag: 黒田長政（官兵衛の息子）
+  title: 天下を狙った話は、《息子の遺言》から？
+now:
+- {at: 黒田官兵衛が天下を, text: 天下を狙った、という話, point: 0}
+- {at: 1623年の8月2日, text: 元和9年8月2日　遺言, point: 1}
+- {at: 遺言の中に, text: 遺言の中の、もしも, point: 0}
+- {at: けれど長政は, text: 元和9年8月2日　遺言, point: 1}
+- {at: 歴史学者の, text: 今の研究から, point: 1}
+- {at: では遺言を, text: 寛永9年　福岡, point: 2}
+timeline:
+- {label: '1600'}
+- {label: '1623'}
+- {label: '1632'}
+shots:
+  TH: {kind: ai, file: kanbeiif/short/TH.jpg, focus: [0.62, 0.0], move: in, must: 采配を振る官兵衛（想像）}
+  N06: {kind: ai, file: kanbeiif/short/N06.jpg, focus: [0.36, 0.0], move: in, must: 遺言を渡す晩年の長政（想像）}
+  N06a: {kind: ai, file: kanbeiif/short/N06.jpg, focus: [0.62, 0.0], move: left, must: 遺言を受け取る家老たち（想像）}
+  NAK: {kind: real, image: paintings/hanbei_nagamasa_kuroda.jpg, crop: [0, 0.42, 1, 1], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田長政騎馬像》（部分）江戸時代", text_box: true, must: 馬に乗る黒田長政}
+  N09: {kind: ai, file: kanbeiif/short/N09.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（金色。官兵衛と加藤清正）}
+  SG: {kind: ai, file: kanbeiif/short/SG.jpg, focus: [0.6, 0.0], move: left, must: 秋の野の大軍}
+  NAG: {kind: real, image: paintings/kanbei_nagamasa_kounji.jpg, crop: [0, 0.12, 1, 1], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田長政像》江戸時代（興雲寺蔵）", text_box: true, must: 黒田長政の肖像}
+  RJ: {kind: ai, file: kanbeiif/short/RJ.jpg, focus: [0.42, 0.0], move: in, must: 帳面を前に話し合う老中たち}
+  KAR: {kind: ai, file: kanbeiif/short/KAR.jpg, focus: [0.5, 0.0], move: in, must: 灯のまわりの家老たち, bright: 1.35}
+  SHO: {kind: ai, file: kanbeiif/short/SHO.jpg, focus: [0.48, 0.0], move: in, must: 古い本の積まれた書庫}
+  NI: {kind: ai, file: kanbeiif/short/NI.jpg, focus: [0.3, 0.0], move: right, must: 広間でにらみ合う家臣たち}
+lines:
+  # fact: kanbeiif-16, kanbeiif-19
+- 語り: "黒田官兵衛が、天下を狙った。｜その話は、《息子の遺言》から、育ったのかもしれない。"
+  shots: [TH, N06]
+  tone: 強調
+  pause: 0.15
+  # fact: kanbeiif-16
+- 語り: "1623年の8月2日。息子の長政は、亡くなる2日前に、遺言を残した。"
+  shot: N06a
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-16
+- 語り: "遺言の中に、もしもの話がある。関ヶ原で、もしも、自分が大坂方に付き、｜父と加藤清正も、九州から攻め上っていたら。"
+  shots: [NAK, N09]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-16
+- 語り: "中国地方の軍勢も加わって、《10万騎》。家康1人と戦うのは、玉子の中に、大きな石を投げ込むようなものだ。"
+  shot: SG
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-16
+- 語り: "けれど、長政は、自分から断っている。これは皆、《あるはずのないこと》だが、と。"
+  shot: NAG
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-18
+- 語り: "では、なぜ書いたのか。黒田家の一大事に、家康の天下は、父と自分のおかげだと、老中へ申し立てるためだった。"
+  shot: RJ
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-18
+- 語り: "自分の子には、聞かせるな。家老の家を継ぐ者だけに、密かに伝えよ。"
+  shot: KAR
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-19
+- 語り: "歴史学者の渡邊大門さんは、この遺言が、もとになった可能性が、極めて高い、と見る。"
+  shot: SHO
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、遺言を託された家老の1人は、9年後に、何をしたのか。"
+  shot: NI
+  tone: 疑問
+  pause: 0.15

@@ -1142,6 +1142,8 @@ class Video:
         lk = self.lk
         if c.kind in ("chapter", "end"):
             return
+        if c.dim and c.lines and (line is None or line.index not in c.lines):   # カットは文の CUT_LEAD 秒前に替わる。図もカットに合わせる（下敷きの絵が一瞬見えていた）
+            line = lk.sc.lines[c.lines[0] if t < self.pl.line_at[c.lines[0]][0] else c.lines[-1]]
         spec = self.pl.fig(line.index) if line is not None else None
         if c.dim and spec:
             r = self.pl.run_of(line.index)
