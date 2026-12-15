@@ -29,6 +29,7 @@ upto を grow_from に入れ、新しく増えた項目だけが描き進む（�
 
 地図の形は Natural Earth（パブリックドメイン、クレジット不要）。古地図ふうの色で描く。
 
+ランキングの札と順位表（rank・board。12-15）：書き方は chiso/ranking.py の頭。
 勢力図（12-15、画面いっぱい。暗い海＋灰色の立体の地形に勢力ごとの色。書き方の細部は chiso/territory.py の頭）:
 
     figure: {type: territory, regions: kuni, powers: {毛利: red, 大内: blue, 尼子: ochre},
@@ -236,9 +237,11 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> Image.Image:
     kind = spec.get("type")
     from .extras import draw_compare, draw_money
     from .numbers import draw_calc, draw_line, draw_numberline, draw_stats, draw_table, draw_versus
+    from .ranking import draw_board, draw_rank
     fn = {"map": _map, "pie": _pie, "bars": _bars, "people": _people, "compare": draw_compare,
           "money": draw_money, "stats": draw_stats, "calc": draw_calc, "numberline": draw_numberline,
-          "line": draw_line, "versus": draw_versus, "table": draw_table, "territory": _territory}.get(kind)
+          "line": draw_line, "versus": draw_versus, "table": draw_table, "territory": _territory,
+          "rank": draw_rank, "board": draw_board}.get(kind)
     if fn is None:
         raise ValueError(f"図の種類が分かりません: {kind}")
     img = img.copy()

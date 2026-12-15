@@ -1,0 +1,108 @@
+# 物語完結型ショート 安土城 s2（2026-12-15）。本編 scripts/azuchi-story.yaml（12/21 12:00 公開）の第4章（火をかけて、立ち退くように）から。12/22 11:00 に予約。
+# 形式は kanbei_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（安土城_facts_20261215.yaml）の quote にあることだけ。
+# 絵：本編の点検済みの絵（approvals/azuchi-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azuchi/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。天主の絵は想像図。
+# 切り口：火をかけて退くように、と言ったのは信長の女性たち（28）→ 6/2 知らせ（26）→ 6/3 蒲生賢秀が断る（28）→ 2週間足らずで燃えた（33）。女性たちの言葉と賢秀の返事は『信長公記』の言葉を今の言葉にしたもの（想像の台詞ではない）。
+# 計算：6月3日 → 14日か15日＝11日か12日（2週間足らず）。
+# 理解テスト：①信長の女性たちと、留守を預かる蒲生賢秀 ②1582年6月、安土城 ③城を焼いて退くように言われたが、天下に並ぶもののない城を自分の考えで焼くのは恐れ多い、と断った ④城を人に預けて去ったが、城は燃えた
+# 最後の問いは本編の第5章。
+title: 安土城｜「火をかけて」と言った人たち
+yt_title: "「安土城に、火をかけて」と言ったのは、信長の女性たちだった　断った蒲生賢秀　本能寺の変の次の日"
+description: |-
+  安土城に火をかけて、立ち退くように。そう言ったのは、城にいた、信長の女性たちでした。本能寺の変の、次の日のことです。
+
+  家臣の太田牛一が書いた『信長公記』によると、留守を預かる蒲生賢秀は、信長公が心を尽くして造った城を自分の考えで焼くのは恐れ多い、と断り、木村次郎左衛門に城を預けて去りました。女性たちと賢秀の言葉は、『信長公記』の言葉を今の言葉に直したものです。月日は当時の暦のものです。
+
+  本編では、安土城がなぜ建てられ、誰に燃やされたのかを、記録と発掘を並べてたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#安土城'
+- '#織田信長'
+- '#蒲生賢秀'
+- '#本能寺の変'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。安土城の天主の姿も想像図です。復元の案は研究者のあいだで分かれています。「実在の絵」「実在の写真」と出ているものは、実在のものです。創作の台詞は入れていません。
+art_dir: out/story/azuchi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azuchi_story_s2
+header:
+  tag: 安土城に残された人たち
+  title: 城を焼けと言った、《信長の女性たち》
+now:
+- {at: 安土城に火を, text: 1582年6月　安土城, point: 0}
+- {at: 1582年の6月2日, text: 1582年6月2日　安土, point: 0}
+- {at: 次の日のこと, text: 1582年6月3日　安土城, point: 1}
+- {at: けれどそれから, text: 1582年6月　安土城, point: 2}
+timeline:
+- {label: '6月2日'}
+- {label: '6月3日'}
+- {label: '火事'}
+shots:
+  G08: {kind: ai, file: azuchi/short/G08.jpg, focus: [0.3, 0.0], move: in, must: 訴える女性たちと、断る蒲生賢秀（想像）}
+  G08_b: {kind: ai, file: azuchi/short/G08.jpg, focus: [0.22, 0.0], move: in, must: 訴える女性たちと、断る蒲生賢秀（想像）}
+  R27: {kind: ai, file: azuchi/short/R27.jpg, focus: [0.5, 0.0], move: in, must: 松明の軍勢に囲まれた京の寺（本能寺の想像）}
+  R29: {kind: ai, file: azuchi/short/R29.jpg, focus: [0.6, 0.0], move: in, text_y: 0.76, must: 町の辻でひそひそ話す人々}
+  R29_b: {kind: ai, file: azuchi/short/R29.jpg, focus: [0.42, 0.0], move: in, text_y: 0.76, must: 町の辻でひそひそ話す人々}
+  R31: {kind: ai, file: azuchi/short/R31.jpg, focus: [0.62, 0.0], move: left, must: 夜に燃える小さな建物と人々}
+  G08_c: {kind: ai, file: azuchi/short/G08.jpg, focus: [0.78, 0.0], move: in, must: 訴える女性たちと、断る蒲生賢秀（想像）}
+  G08_d: {kind: ai, file: azuchi/short/G08.jpg, focus: [0.35, 0.0], move: left, must: 訴える女性たちと、断る蒲生賢秀（想像）}
+  G11: {kind: ai, file: azuchi/short/G11.jpg, focus: [0.35, 0.0], move: left, text_y: 0.71, must: 天主のいちばん上の金の部屋と信長の後ろ姿（想像図）}
+  G08_e: {kind: ai, file: azuchi/short/G08.jpg, focus: [0.8, 0.0], move: left, must: 訴える女性たちと、断る蒲生賢秀（想像）}
+  G04: {kind: ai, file: azuchi/short/G04.jpg, focus: [0.5, 0.0], move: in, must: 晴れた昼の天主と湖（想像図）}
+  KUR: {kind: real, image: paintings/azuchi_vboard_kuroganemon.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 実在の写真　安土城の黒金門の跡（2007年）, must: 黒金門の跡の写真}
+  F01: {kind: ai, file: azuchi/short/F01.jpg, focus: [0.72, 0.0], move: in, must: 石垣の上で炎上する天主（想像図）}
+  F03: {kind: ai, file: azuchi/short/F03.jpg, focus: [0.72, 0.0], move: left, must: 夜空に炎上する天主（想像図）}
+lines:
+  # fact: azuchi-28
+- 語り: "安土城に、《火をかけて》、立ち退くように。｜そう言ったのは、《信長の女性たち》だった。"
+  shots: [G08, G08_b]
+  tone: 強調
+  pause: 0.15
+  # fact: azuchi-26
+- 語り: "1582年の6月2日。信長が、京の本能寺で、討たれた。｜朝の10時ごろ、うわさが、安土に届く。｜人々は、目と目を見合わせるばかり。"
+  shots: [R27, R29, R29_b]
+  tone: 重い
+  pause: 0.12
+  # fact: azuchi-26
+- 語り: "その夜、ある家臣は、自分の屋敷を焼いて、自分の城へ、引きあげた。"
+  shot: R31
+  tone: しみじみ
+  pause: 0.12
+  # fact: azuchi-28
+- 語り: "次の日のこと。留守を預かる、蒲生賢秀は、女性と子どもたちを、日野へ、逃がそうとする。"
+  shot: G08_c
+  tone: しみじみ
+  pause: 0.12
+  # fact: azuchi-28
+- 語り: "このとき、女性たちは言った。どうせ、捨てて行く安土。｜天主の金銀や刀を取って、《火をかけて》、退きなさい。"
+  shots: [G08_d, G11]
+  tone: 重い
+  pause: 0.12
+  # fact: azuchi-28
+- 語り: "賢秀は、断る。｜信長公が、心を尽くして造った、天下に並ぶもののない城。｜自分の考えで、焼いてしまうのは、恐れ多い。"
+  shots: [G08_e, G04, G08_c]
+  tone: 強調
+  pause: 0.15
+  # fact: azuchi-28
+- 語り: "金銀を取れば、世の中の、笑いものになる。賢秀は、城を、人に預けて、去った。"
+  shot: KUR
+  tone: しみじみ
+  pause: 0.12
+  # fact: azuchi-33
+- 語り: "けれど、それから、2週間足らずで、安土城は、燃えた。"
+  shot: F01
+  tone: 重い
+  pause: 0.12
+- 語り: "火をつけたのは、いったい、誰だったのか。"
+  shot: F03
+  tone: 疑問
+  pause: 0.15

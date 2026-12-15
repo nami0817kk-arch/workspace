@@ -919,6 +919,11 @@ def render_risks(script, assets: Path) -> tuple[list[str], list[str]]:
         labels = spec.get("labels")
         if labels and any(not isinstance(x, str) for x in labels):
             errors.append(f"{l.index + 1}行目：図「{title}」の labels は文字列にする（数字のままだと描くときに落ちる）")
+        if spec.get("type") == "rank":
+            said = "".join(x.text for x in script.lines if x.figure and base_key(x.figure) == key)
+            lost = [w for w in spec["say"] if str(w) not in said]
+            if lost:
+                errors.append(f"{l.index + 1}行目：順位の札「{spec['name']}」の say が、札の出ている行の語りに無い: {'・'.join(map(str, lost))}")
         if spec.get("type") == "stats":
             for it in spec.get("items", []):
                 if len(it) >= 2 and _is_numlike(it[0]) and not _is_numlike(it[1]):

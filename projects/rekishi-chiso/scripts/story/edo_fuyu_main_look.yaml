@@ -1,0 +1,277 @@
+script: scripts/edo-fuyu-story.yaml
+out: edo_fuyu_story_main
+art_dir: out/story/edo_fuyu/main
+main_art_dir: out/story/edo_fuyu/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す本の頁・さし絵・浮世絵は、実在のものです（下の出典のとおり）。
+# 左上の札：章が進むと夜が進む。時代の違う話（1804年の一茶・1773年・1852年・明治の本）は、その行だけ年を出す
+chapters:
+  0: {label: 序章 暖房のない江戸の冬, now: null}
+  1: {label: 第1章 火鉢ひとつの部屋, now: 暮れ六つ（夕方5時すぎ）, dates: {20: 明治（1886年の本）, 25: 暮れ六つ（夕方5時すぎ）}}
+  2: {label: 第2章 一茶の壁の穴, now: 1804年10月, dates: {30: 1804年11月, 33: 1805年10月, 34: 1804年12月3日, 35: 1773年の冬, 37: 1804年, 39: 暮れ六つ（夕方5時すぎ）}}
+  3: {label: 第3章 冷や飯の夕飯, now: 夕飯どき, dates: {47: 1804年11月, 49: 夕飯どき}}
+  4: {label: 第4章 冬至の柚子湯, now: 日暮れから夜のはじめ, dates: {59: 1852年, 63: 日暮れから夜のはじめ}}
+  5: {label: 第5章 夜明けまで鳴る、冬の拍子木, now: 五つ（夜7時すぎ）, dates: {71: 1852年, 73: 五つ（夜7時すぎ）, 75: 四つ（夜9時半ごろ）, 76: 1648年の町の決まり, 78: 四つ（夜9時半ごろ）, 80: 明治（1905年の本）, 81: 四つ（夜9時半ごろ）}}
+  6: {label: 第6章 風鈴を鳴らす夜鷹そば, now: 四つすぎ（夜10時ごろ）}
+  7: {label: 第7章 袖のある掛け布団, now: 四つすぎ・寝床, dates: {100: 明治（1886年の本）, 101: 四つすぎ・寝床}}
+  8: {label: 第8章 戸が半分の便所, now: 九つ（真夜中の12時前）, dates: {114: 一茶の句　1805年10月, 115: 明治（1886年の本）, 118: 1852年, 119: 1804年の冬, 121: 八つ（午前2時前）}}
+  9: {label: 第9章 いちばん寒い明け方, now: 七つ（午前4時ごろ）, dates: {123: いまの東京の平年値, 125: 七つ（午前4時ごろ）}}
+  10: {label: 第10章 炊きたての飯と、炭団の目玉, now: 明け六つ（朝6時すぎ）}
+  11: {label: まとめ 冬の夜の越し方, now: null, dates: {146: 1804年11月1日}}
+no_tag_from: 149
+
+references:
+  - "喜田川守貞『守貞謾稿』（写本、1853）・小林一茶『一茶叢書 第6編（文化句帖）』（1930）・斎藤月岑『増訂武江年表』（1912、1941）・菊池貴一郎『江戸府内絵本風俗往来』（1905）・鹿島萬兵衛『江戸の夕栄』（1922）・三田村鳶魚『江戸ばなし 其2』（1943）・エドワード・モース『Japanese Homes and Their Surroundings』（1886）"
+  - "濱うらら『19世紀の江戸における冬季の天候復元』（1986）・波多野純『江戸における木戸・番屋の成立と機能』（1995）・中田雅敏『小林一茶の自己俳諧の確立と宗教性』・東京都公文書館『都史紀要34 江戸住宅事情』（1990）・小林明『寛政の改革で混浴禁止に? お江戸銭湯よもやま話』（2021）・日本銀行金融研究所 貨幣博物館『江戸時代の1両は今のいくら？』（2025）"
+  - "国立天文台暦計算室『暦Wiki』・気象庁『過去の気象データ検索：東京 平年値』（2020）・小学館『精選版 日本国語大辞典』（2006）・小学館『デジタル大辞泉』"
+credits:
+  paintings/edo_fuyu_board_ohachi.jpg: 実在の本　『守貞謾稿』のおはち入れ（国会図書館蔵）
+  paintings/edo_fuyu_board_soba.jpg: 実在の本　『守貞謾稿』のそばの屋台（国会図書館蔵）
+  paintings/edo_fuyu_board_chameshi.jpg: 実在の本　『守貞謾稿』の茶飯売り（国会図書館蔵）
+  paintings/edo_fuyu_board_kawaya_edo.jpg: 実在の本　『守貞謾稿』の江戸の惣後架（国会図書館蔵）
+  paintings/edo_fuyu_board_kawaya2.jpg: 実在の本　『守貞謾稿』　左が江戸（国会図書館蔵）
+  paintings/edo_fuyu_board_tadon.jpg: 実在の本　『守貞謾稿』炭団売りの所（国会図書館蔵）
+  paintings/edo_fuyu_board_yagura.jpg: 実在の本　『守貞謾稿』櫓直しの所（国会図書館蔵）
+  paintings/edo_fuyu_board_dotera.jpg: 実在の本　『守貞謾稿』のどてら（国会図書館蔵）
+  paintings/edo_fuyu_board_yogi.jpg: 実在の本　『守貞謾稿』夜着・蒲団の所（国会図書館蔵）
+  paintings/edo_fuyu_board_tentoku.jpg: 実在の本　『守貞謾稿』天徳寺の所（国会図書館蔵）
+  paintings/edo_fuyu_board_meshi.jpg: 実在の本　『守貞謾稿』飯の炊き方の所（国会図書館蔵）
+  paintings/edo_fuyu_board_mokuji.jpg: 実在の本　『守貞謾稿』炭売りの所（国会図書館蔵）
+  paintings/edo_fuyu_board_issa_kabe.jpg: 一茶の日記　10月末（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_issa_kabeana.jpg: 一茶の日記の句（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_issa_sumi.jpg: 一茶の日記　11月20日（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_issa_kori.jpg: 一茶の日記　12月3日（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_issa_sayu.jpg: 一茶の日記の句（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_issa_kogarashi.jpg: 一茶の日記　11月1日（『一茶叢書』第6編、1930年）
+  paintings/edo_fuyu_board_bukou1773.jpg: 実在の本　『増訂武江年表』1773年の冬（1912年）
+  paintings/edo_fuyu_board_bukou1852.jpg: 実在の本　『増訂武江年表』1852年（1941年の版）
+  paintings/edo_fuyu_board_yakiimo.jpg: 実在の本　『江戸府内絵本風俗往来』焼芋（1905年）
+  paintings/edo_fuyu_board_yuya.jpg: 実在の本　『江戸府内絵本風俗往来』風呂屋の二階（1905年）
+  paintings/edo_fuyu_board_yuki.jpg: 実在の本　『江戸府内絵本風俗往来』雪の日（1905年）
+  paintings/edo_fuyu_board_bikuni.jpg: 歌川広重《名所江戸百景 びくにはし雪中》1858年
+  paintings/edo_fuyu_board_yukibare.jpg: 歌川広重《名所江戸百景 日本橋雪晴》1856年
+  paintings/edo_fuyu_board_morse_hibachi.jpg: 実在の本　モースの本の図　火鉢と子ども（1886年）
+  paintings/edo_fuyu_board_morse_hako.jpg: 実在の本　モースの本の図　ふつうの火鉢（1886年）
+  paintings/edo_fuyu_board_morse_hibachi3.jpg: 実在の本　モースの本の図　客に出す火鉢（1886年）
+  paintings/edo_fuyu_board_morse_kotatsu.jpg: 実在の本　モースの本の図　炉と木の枠（1886年）
+  paintings/edo_fuyu_board_morse_makura.jpg: 実在の本　モースの本の図　枕と寝る人（1886年）
+  paintings/edo_fuyu_board_morse_nagaya.jpg: 実在の本　モースの本の図　東京の長屋（1886年）
+
+ai:
+  F1: {scene: 雪の夜の長屋、夜着にくるまって火鉢にあたる男（サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  F2: {scene: 袖のある夜着を掛けて、箱枕で寝る男（サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G01: {scene: 長屋の路地で、炭を升で量って売る炭売り, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 夜の長屋、火鉢を囲んで手をあぶる家族, pan: h, crops: {face: [1.75, 0.54, 0.85], wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 借家の土壁に紙を張る男の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 氷の張った冬の朝の隅田川と両国橋、動けない小舟, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 冷や飯に茶をかける手元と、漬け物, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 湯に浮く輪切りの柚子, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 冬の夜、町の木戸の前で拍子木を打つ番太郎, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 雪の夜、風鈴を吊った夜そばの屋台と客, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 冬の夜明け、長屋のかまどの火と飯を炊く釜, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 雪の朝の道ばたの、炭団の目の大きな雪だるま, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 夕暮れの裏長屋の木戸と路地（流用 nagaya_if_B01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01N: {scene: 夜の裏長屋の木戸と路地（R01 を夜の色に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 九尺二間の長屋の部屋の中（流用 nagaya_if_B02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.3, 0.6], right: [1.18, 0.62, 0.5]}}
+  R02N: {scene: 夜の長屋の部屋、行灯の灯（R02 を夜の色に）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.3, 0.6], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 普請場で木を削る大工たち。地面の道具を切った（流用 nagaya_if_B03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 湯屋の屋根と湯気とのれん。人を切った（流用 nagaya_if_B13）, pan: h, crops: {wide: [1.1, 0.5, 1.0], left: [1.14, 0.4, 1.0], right: [1.14, 0.62, 1.0]}}
+  R05: {scene: 湯屋の洗い場と柘榴口（流用 nagaya_if_B14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 豆腐屋の店先（流用 nagaya_if_B18）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 夜の大火で赤く染まる空（流用 nagaya_if_B21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 江戸の掘割と荷舟。上の建物を切った（流用 nagaya_if_B10）, pan: h, crops: {wide: [1.1, 0.5, 0.0], right: [1.14, 0.62, 0.0]}}
+  R14: {scene: 夜の文机と行灯（流用 tenichibo_R01）, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 夕暮れの江戸の町並み（流用 shorui_N26）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 夜の江戸の通り。字を消した（流用 shorui_N08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 行灯のそばで大きな布団を掛けて寝る人。壁を切った（流用 shorui_N09）, pan: v, crops: {wide: [1.08, 0.0, 0.5]}}
+  R18: {scene: 白くなった江戸の屋根。遠景を切った（流用 shorui_N22）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.7], right: [1.18, 0.62, 0.7]}}
+  R30: {scene: 飯のおひつと壺。台所の奥を切った（流用 shorui_N05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R32: {scene: 明治の末の書斎で本を書く人（流用 adauchi_G09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面：夕暮れの裏長屋（流用 nagaya_if_B24）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+paint_fx: {}
+shots:
+- 0 ai:F1 wide
+- 1 ai:G01 wide
+- 2 ai:F2 wide
+- 3 ai:G06 wide
+- 4 part:paintings/edo_fuyu_board_kawaya_edo.jpg wide
+- 5 ai:R16 wide
+- 6 ai:G09 wide
+- 7 ai:R15 wide
+- 8 ai:R01 wide
+- 9 ai:R15 wide
+- 10 ai:R02 wide
+- 11 ai:R15 right
+- 12 ai:R14 wide
+- 12.2 ai:R18 wide
+- 13 ai:G02 wide
+- 14 part:paintings/edo_fuyu_board_mokuji.jpg wide
+- 15 ai:G01 wide
+- 16 part:paintings/edo_fuyu_board_tadon.jpg wide
+- 17 ai:G01 left
+- 18 ai:R03 wide
+- 19 ai:R02 wide
+- 20 part:paintings/edo_fuyu_board_morse_nagaya.jpg wide
+- 21 part:paintings/edo_fuyu_board_morse_hako.jpg wide
+- 22 part:paintings/edo_fuyu_board_morse_hibachi.jpg wide
+- 23 ai:G02 wide
+- 24 part:paintings/edo_fuyu_board_morse_hibachi3.jpg wide
+- 25 part:paintings/edo_fuyu_board_yagura.jpg wide
+- 26 ai:R02 right
+- 27 ai:R13 wide
+- 28 part:paintings/edo_fuyu_board_issa_kabe.jpg wide
+- 29 ai:G03 wide
+- 30 ai:R18 right
+- 31 part:paintings/edo_fuyu_board_issa_kabeana.jpg wide
+- 32 part:paintings/edo_fuyu_board_issa_sumi.jpg wide
+- 33 ai:G02 face
+- 34 part:paintings/edo_fuyu_board_issa_kori.jpg wide
+- 34.4 ai:G04 wide
+- 35 ai:G04 left
+- 36 part:paintings/edo_fuyu_board_bukou1773.jpg wide
+- 37 ai:R14 left
+- 38 ai:G03 left
+- 39 ai:G02 wide
+- 40 part:paintings/edo_fuyu_board_meshi.jpg wide
+- 41 ai:G05 wide
+- 42 ai:G05 right
+- 43 ai:R30 wide
+- 44.1 part:paintings/edo_fuyu_board_ohachi.jpg wide
+- 46 ai:G05 left
+- 47 ai:G03 right
+- 47.1 part:paintings/edo_fuyu_board_issa_sayu.jpg wide
+- 48 ai:G02 face
+- 49 ai:R04 wide
+- 50 ai:G06 wide
+- 51 ai:R04 left
+- 52 ai:G06 wide
+- 53 ai:R04 wide
+- 54 ai:R05 wide
+- 55 ai:R13 right
+- 56 ai:R04 wide
+- 57 ai:R05 left
+- 58 ai:R16 wide
+- 59 ai:G07 wide
+- 60 ai:R08 wide
+- 61 ai:R05 right
+- 62 ai:R11 wide
+- 63 ai:R16 left
+- 64 ai:R16 right
+- 64.3 ai:R01N left
+- 65 ai:R01N wide
+- 66 ai:G07 wide
+- 67 ai:G07 right
+- 68 ai:R16 wide
+- 70 ai:G07 left
+- 71 ai:R01 left
+- 72 part:paintings/edo_fuyu_board_bukou1852.jpg wide
+- 73 ai:R16 wide
+- 74 ai:R16 right
+- 75 ai:G07 right
+- 76 ai:R14 wide
+- 77 ai:G07 left
+- 78 ai:R01N right
+- 79 part:paintings/edo_fuyu_board_yakiimo.jpg wide
+- 80 ai:R32 wide
+- 81 part:paintings/edo_fuyu_board_yakiimo.jpg left
+- 82 ai:G08 left
+- 83 ai:G08 wide
+- 84 part:paintings/edo_fuyu_board_soba.jpg wide
+- 85 ai:R16 right
+- 86 ai:G08 wide
+- 87 ai:G08 right
+- 88 part:paintings/edo_fuyu_board_bikuni.jpg wide
+- 88.2 ai:G08 left
+- 89 part:paintings/edo_fuyu_board_chameshi.jpg wide
+- 90 ai:R01N left
+- 91 part:paintings/edo_fuyu_board_chameshi.jpg left
+- 92 ai:R16 wide
+- 93 ai:R16 left
+- 94 ai:G08 wide
+- 96 ai:R02N left
+- 98 part:paintings/edo_fuyu_board_yogi.jpg wide
+- 99 ai:R17 wide
+- 100 part:paintings/edo_fuyu_board_morse_makura.jpg wide
+- 101 ai:F2 left
+- 102 ai:R02N wide
+- 103 part:paintings/edo_fuyu_board_tentoku.jpg wide
+- 105 ai:R01N left
+- 106 part:paintings/edo_fuyu_board_tentoku.jpg left
+- 107 ai:R02N left
+- 108 ai:F2 wide
+- 109 ai:R01N wide
+- 110 part:paintings/edo_fuyu_board_kawaya2.jpg wide
+- 111 ai:R01N left
+- 112 part:paintings/edo_fuyu_board_kawaya_edo.jpg wide
+- 113 part:paintings/edo_fuyu_board_kawaya2.jpg wide
+- 114 ai:F1 right
+- 115 part:paintings/edo_fuyu_board_morse_makura.jpg wide
+- 116 part:paintings/edo_fuyu_board_morse_kotatsu.jpg wide
+- 117 ai:R17 wide
+- 118 ai:G07 left
+- 118.2 part:paintings/edo_fuyu_board_bukou1852.jpg wide
+- 119 ai:R11 wide
+- 120 ai:R11 left
+- 120.2 part:paintings/edo_fuyu_board_issa_kori.jpg wide
+- 121 ai:R16 wide
+- 122 ai:R01N wide
+- 123 ai:R15 wide
+- 125 ai:R02N wide
+- 126 ai:F2 left
+- 127 part:paintings/edo_fuyu_board_dotera.jpg wide
+- 128 ai:R17 wide
+- 129 ai:G08 wide
+- 129.2 ai:G07 wide
+- 130 ai:G05 wide
+- 130.3 ai:G09 wide
+- 131 ai:G05 left
+- 131.1 ai:G09 left
+- 132 ai:R30 wide
+- 132.2 ai:G09 wide
+- 133 ai:G07 wide
+- 134 part:paintings/edo_fuyu_board_yukibare.jpg wide
+- 135 ai:R08 wide
+- 136 ai:R30 wide
+- 137 ai:G09 right
+- 138 ai:R30 left
+- 139 ai:G10 wide
+- 140 ai:G10 left
+- 141 ai:F1 wide
+- 142 ai:G02 wide
+- 143 ai:G02 left
+- 143.2 ai:G06 wide
+- 143.3 ai:G08 wide
+- 143.4 ai:F2 wide
+- 144 ai:G09 wide
+- 145 ai:R02 wide
+- 146 ai:G03 wide
+- 146.2 part:paintings/edo_fuyu_board_issa_kogarashi.jpg wide
+- 147 ai:R02N left
+- 148 ai:R01N wide
+- 148.3 ai:R02N wide
+- 149 ai:F1 wide
+- end ai:CEND wide
+focus: {}
+fx:
+  F1: {lamp: {region: [0.32, 0.45, 0.45, 0.72]}}
+  G02: {lamp: {region: [0.45, 0.35, 0.57, 0.6]}}
+  G07: {lamp: {region: [0.38, 0.5, 0.48, 0.72]}}
+  G08: {lamp: {region: [0.54, 0.26, 0.62, 0.43]}}
+  G09: {fire: {region: [0.48, 0.7, 0.6, 0.91]}}
+  G06: {mist: {region: [0.1, 0.0, 0.95, 0.5], alpha: 0.1, speed: 4}}
+figures:
+  - {from: 43, to: 43, spec: null}
+  - {from: 71, to: 72, spec: null}
+  # 見出しを語りの言葉に合わせ、数字が語りより先に出ないようにした（中身は台本の図と同じ）
+  - {from: 9, to: 9, spec: {type: bars, title: 日暮れから夜明けまで（いまの時間）, bars: [[夏至, 8.15], [冬至, 13.07]], labels: [8時間あまり, 13時間あまり]}}
+  - {from: 18, to: 18, spec: {type: stats, title: 1文はいくらか（目安）, items: [[大工の1日, 1万円, と置く], [1文, 17円, ほど], [炭団, 17〜70円, 1文から4文]]}}
+  - {from: 52, to: 52, spec: {type: bars, title: 湯銭（大人・文）, bars: [[ふだん, 8], [冬至, 12]], labels: [8文　140円ほど, 12文　200円ほど]}}
+  - {from: 86, to: 86, spec: {type: bars, title: 夜そばの値段（文）, bars: [[そば1杯, 16], [物を加える, 24], [さらに加える, 32]], labels: [16文　270円ほど, 24文, 32文]}}
+  - {from: 123, to: 123, spec: {type: stats, title: 東京の12月22日　気温の平年値, items: [[いまの東京, 平年値, 12月22日], [夕方5時は, 9.4度, ''], [午前4時は, 5.6度, '']]}}
+  - {from: 124, to: 124, spec: {type: line, title: 東京の12月22日　気温の平年値, points: [[夕方5時, 9.4], [午前4時, 5.6], [朝の7時, 5.2]], unit: 度}}
+parts:
+  - {type: quote, from: 48, to: 48, label: 一茶の句　1804年11月27日, text: 初雪に 白湯すすりても／我が家かな, source: 『一茶叢書 第6編（文化句帖）』}
+  - {type: quote, from: 114, to: 114, label: 一茶の句　1805年10月, text: 炭の火や 夜は目につく／古畳, source: 『一茶叢書 第6編（文化句帖）』}
+  - {type: quote, from: 147, to: 147, label: 一茶の句　1804年11月1日, text: 木がらしに 三尺店も／我が夜なり, source: 『一茶叢書 第6編（文化句帖）』}
+stills:
+- {line: 0, note: 冒頭}

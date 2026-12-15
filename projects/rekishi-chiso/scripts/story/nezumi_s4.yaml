@@ -1,0 +1,106 @@
+# 物語完結型ショート 鼠小僧 s4（2026-12-15）。本編 scripts/nezumi-story.yaml（12/21 19:00 公開）の第7章（市村座の芝居）から。12/22 17:30 に予約。
+# 形式は kanbei_if_s1・nobunaga_map_s1 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（鼠小僧_facts_20261215.yaml）の quote にあることだけ。「配った記録が無い」と「配っていない」を混ぜない。
+# 絵：本編の点検済みの絵（out/story/nezumi/main/）の上に鏡写しの余白を足した版（out/story/nezumi/short/）と、実在の絵の額を縦の画面に置き直した版（paintings/nezumi_vboard_*.jpg）。
+# 理解テスト：①芝居の鼠小僧（稲葉幸蔵）の話 ②1857年正月、江戸の市村座 ③身を投げようとした男女2人を、盗んだ金で助けた ④金の印で、助けた男が牢に入れられ、幸蔵は悔やんだ
+# 最後の問いの答え（配った証拠は見つかっていない。配らなかったとまでも言えない＝第5章・まとめ）は、このショートでは言わない。
+# 計算：1857−1832＝25年。芝居の話と、本物の次郎吉の話を、言葉で分けている
+title: 鼠小僧｜助けた男が牢へ
+yt_title: 芝居の鼠小僧は、助けた相手を牢に入れてしまう　1857年、市村座の大当たり
+description: '1832年に処刑された鼠小僧は、25年後の1857年の正月、江戸の市村座で芝居になりました。河竹黙阿弥の『鼠小紋東君新形』です。
+
+
+  主人公の稲葉幸蔵は、身を投げようとする男女2人を、武家の屋敷から盗んだ金で助けます。ところが、その金の印（極印）から、助けた男は盗みを疑われ、牢に入れられます。この動画の筋と言葉は、芝居のものです。台詞は、今の言葉に直して読んでいます（『黙阿弥全集』第2巻）。
+
+
+  本編では、鼠小僧は貧しい人に金を配ったのかを、判決と、処刑された年の噂と、芝居をくらべて、言える所までたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#鼠小僧'
+- '#歌舞伎'
+- '#江戸時代'
+- '#日本史'
+- '#河竹黙阿弥'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の写真」と出ているものは、著作権の切れた絵と古い写真です。創作の台詞は入れていません。
+art_dir: out/story/nezumi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nezumi_story_s4
+header:
+  tag: 鼠小僧（芝居の名は 稲葉幸蔵）
+  title: 芝居の鼠小僧、《助けた男が牢へ》
+now:
+- {at: 芝居の鼠小僧は, text: 芝居の中の鼠小僧, point: 1}
+- {at: 1832年に処刑, text: 安政4年　江戸の市村座, point: 1}
+- {at: 主人公は, text: 芝居の筋　橋の上, point: 1}
+- {at: ところがその金には, text: 芝居の筋　金の印, point: 1}
+- {at: 幸蔵は悔やむ, text: 芝居の筋　幸蔵の悔い, point: 1}
+- {at: 芝居は大当たり, text: 1857年　正月から3月, point: 1}
+- {at: では本物, text: 本物の鼠小僧は, point: 0}
+timeline:
+- {label: '1832'}
+- {label: '1857'}
+shots:
+  KDJ: {kind: real, image: paintings/nezumi_vboard_kodanji.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　三代豊国　四代市川小団次の鼠小僧　1857年, must: 芝居の鼠小僧の役者絵}
+  R10: {kind: ai, file: nezumi/short/R10.jpg, focus: [0.45, 0.0], move: in, must: 牢の通路を行く牢番の後ろ姿}
+  ICH: {kind: real, image: paintings/nezumi_vboard_ichimura.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　歌川広重《東都繁栄の図》（市村座）1854年, must: 市村座の芝居小屋}
+  KOZ: {kind: real, image: paintings/nezumi_vboard_kozo.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　豊国　役者絵　稲葉幸蔵（国会図書館蔵）, must: 芝居の主人公、稲葉幸蔵の役者絵}
+  N10: {kind: ai, file: nezumi/short/N10.jpg, focus: [0.33, 0.0], move: right, must: 夜の橋の上の男女2人（芝居の筋）}
+  MAC: {kind: real, image: paintings/nezumi_vboard_machi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　歌川国貞　役者絵　刀屋新助・芸者おもと・稲葉幸蔵（1857年、国会図書館蔵）, must: 幸蔵と男女2人の役者絵}
+  R23: {kind: ai, file: nezumi/short/R23.jpg, focus: [0.6, 0.0], move: in, must: 盆の上の銭と金銀}
+  OYA: {kind: real, image: paintings/nezumi_vboard_oyako.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　歌川国貞　役者絵　与惣兵衛・与之助・稲葉幸蔵（1857年、国会図書館蔵）, must: 幸蔵の役者絵（悔いの行）}
+  YUK: {kind: real, image: paintings/nezumi_vboard_yuki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　歌川国貞　役者絵　稲葉幸蔵ほか（1857年、国会図書館蔵）, must: 雪の中で傘を差しかける幸蔵の役者絵}
+  N09: {kind: ai, file: nezumi/short/N09.jpg, focus: [0.55, 0.0], move: in, must: 長屋の板の間の小判と、去っていく後ろ姿（芝居の中の姿）}
+lines:
+  # fact: nezumi-39
+- 語り: "芝居の鼠小僧は、盗んだ金で、人を助けた。｜ところが、助けた男が、《牢》に、入れられてしまう。"
+  shots: [KDJ, R10]
+  tone: 強調
+  pause: 0.15
+  # fact: nezumi-31, nezumi-38
+- 語り: "1832年に処刑された鼠小僧は、25年後の1857年、江戸の市村座で、《芝居》になった。"
+  shot: ICH
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-39
+- 語り: "主人公は、稲葉幸蔵。｜百両を、だまし取られ、身を投げようとする、男女2人に、出会う。"
+  shots: [KOZ, N10]
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-39
+- 語り: "わけを聞いた幸蔵は、武家の屋敷から、金を盗み、《2人の命》を、助けた。"
+  shot: MAC
+  tone: 強調
+  pause: 0.12
+  # fact: nezumi-39, nezumi-58
+- 語り: "ところが、その金には、極印という、印があった。｜助けた男は、盗みを疑われ、《牢》に入れられる。"
+  shots: [R23, R10]
+  tone: 重い
+  pause: 0.12
+  # fact: nezumi-41
+- 語り: "幸蔵は、悔やむ。貧しい者を救うのは、天の道。そう思ったのも、自分の、《得手勝手》だった。"
+  shot: OYA
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-41
+- 語り: "盗んだ金で、人を救っても、また、人に、難儀をかける。"
+  shot: YUK
+  tone: 重い
+  pause: 0.12
+  # fact: nezumi-38
+- 語り: "芝居は、大当たり。正月から3月まで、《90日あまり》、続いたという。"
+  shot: ICH
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、本物の鼠小僧は、貧しい人に、金を配ったのか。"
+  shot: N09
+  tone: 疑問
+  pause: 0.15

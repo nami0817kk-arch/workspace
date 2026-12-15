@@ -1,0 +1,104 @@
+# 物語完結型ショート 鼠小僧 s1（2026-12-15）。本編 scripts/nezumi-story.yaml（12/21 19:00 公開）の第5章（判決）と第6章（噂）から。12/22 9:30 に予約。
+# 形式は kanbei_if_s1・nobunaga_map_s1 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（鼠小僧_facts_20261215.yaml）の quote にあることだけ。「配った記録が無い」と「配っていない」を混ぜない。
+# 絵：本編の点検済みの絵（out/story/nezumi/main/）の上に鏡写しの余白を足した版（out/story/nezumi/short/）と、実在の絵の額を縦の画面に置き直した版（paintings/nezumi_vboard_*.jpg）。
+# 理解テスト：①鼠小僧（次郎吉）の話 ②1832年8月の判決に、盗んだ金の使い道が書いてあった ③酒と食べ物・遊び・博打に使い捨てた ④配ったという言葉は無いが、配らなかった証拠でもない
+# 最後の問いの答え（救われたのは悪党たち（馬琴）・芝居の者（浮世の有様）＝第6章）は、このショートでは言わない。
+# 計算：3121.5両×銀60匁÷大工の1日5.4匁＝34,683日×1万円＝約3億4,683万円。屋敷は判例集98か所・写し99か所＝「100か所近く」
+title: 鼠小僧｜盗んだ金の使い道
+yt_title: 鼠小僧が盗んだ大金は、何に使われたのか　処刑された年の判決に書いてあった使い道
+description: '鼠小僧、次郎吉が盗んだ金は、判決では3121両あまり。処刑された1832年の判決には、その使い道が書かれています。5両と銭700文は捨て、残りは、酒と食べ物、遊び、または博打に、残らず使い捨てた、とあります（『御仕置例類集』天保類集）。
+
+
+  貧しい人に配った、という言葉は判決にありません。ただし、書かれていないことは、配らなかった証拠でもありません。お金の換算は、文政年間の記録にある大工の1日の稼ぎ（銀5匁4分）を今の1万円とし、1両＝銀60匁で計算した目安です。
+
+
+  本編では、鼠小僧は貧しい人に金を配ったのかを、判決と、処刑された年の噂と、芝居をくらべて、言える所までたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#鼠小僧'
+- '#江戸時代'
+- '#日本史'
+- '#義賊'
+- '#江戸の事件'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の写真」と出ているものは、著作権の切れた絵と古い写真です。創作の台詞は入れていません。
+art_dir: out/story/nezumi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nezumi_story_s1
+header:
+  tag: 鼠小僧（江戸の盗賊 次郎吉）
+  title: 鼠小僧の大金、《判決の使い道》
+now:
+- {at: 鼠小僧の大金は, text: 天保3年　鼠小僧の判決, point: 0}
+- {at: 1832年の8月, text: 1832年8月　江戸, point: 0}
+- {at: しかも, text: 曲亭馬琴の書いた噂, point: 1}
+- {at: では救われた, text: 江戸の町, point: 1}
+timeline:
+- {label: 判決}
+- {label: 噂}
+shots:
+  F: {kind: ai, file: nezumi/short/F.jpg, focus: [0.72, 0.0], move: in, must: 月夜の屋根の鼠小僧（想像図）}
+  R23: {kind: ai, file: nezumi/short/R23.jpg, focus: [0.6, 0.0], move: in, must: 盆の上の銭と金銀}
+  R11: {kind: ai, file: nezumi/short/R11.jpg, focus: [0.6, 0.0], move: in, must: 白洲に座る男の後ろ姿}
+  R19: {kind: ai, file: nezumi/short/R19.jpg, focus: [0.5, 0.0], move: in, must: 武家屋敷の白壁が続く通り}
+  R33: {kind: ai, file: nezumi/short/R33.jpg, focus: [0.5, 0.0], move: left, must: 木を削る大工たち}
+  R30: {kind: ai, file: nezumi/short/R30.jpg, focus: [0.42, 0.0], move: in, must: 座敷に並ぶ酒と料理の膳}
+  N06: {kind: ai, file: nezumi/short/N06.jpg, focus: [0.5, 0.0], move: in, text_y: 0.48, must: 夜の博打場}
+  N09: {kind: ai, file: nezumi/short/N09.jpg, focus: [0.55, 0.0], move: in, must: 長屋の板の間の小判と、去っていく後ろ姿（芝居の中の姿）}
+  R02: {kind: ai, file: nezumi/short/R02.jpg, focus: [0.55, 0.0], move: in, must: 帳面に筆で書く手}
+  BAK: {kind: real, image: paintings/nezumi_vboard_bakin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.74, credit: 実在の絵　曲亭馬琴の肖像, must: 曲亭馬琴の肖像}
+  R22: {kind: ai, file: nezumi/short/R22.jpg, focus: [0.5, 0.0], move: in, text_y: 0.46, must: 行灯を囲んで笑う町の男たち}
+  R31: {kind: ai, file: nezumi/short/R31.jpg, focus: [0.5, 0.0], move: left, must: 夕暮れの江戸の町並み}
+lines:
+  # fact: nezumi-10
+- 語り: "鼠小僧の大金は、どこへ消えたのか。｜処刑された年の判決に、《使い道》が、書いてある。"
+  shots: [F, R23]
+  tone: 強調
+  pause: 0.15
+  # fact: nezumi-10, nezumi-31
+- 語り: "1832年の8月。鼠小僧、次郎吉に、裁きが言い渡された。"
+  shot: R11
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-11
+- 語り: "忍び込んだ武家屋敷は、100か所近く。盗んだ金は、《3121両》。"
+  shot: R19
+  tone: 重い
+  pause: 0.12
+  # fact: nezumi-48, nezumi-11
+- 語り: "大工の1日の稼ぎを、今の1万円とすると、3億4千万円を超える。"
+  shot: R33
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-10
+- 語り: "そのうち、5両と、銭700文は、捨てた。｜残りは、酒と食べ物、遊び、｜または、《博打》に、残らず、使い捨てた、とある。"
+  shots: [R23, R30, N06]
+  tone: 重い
+  pause: 0.12
+  # fact: nezumi-10
+- 語り: "貧しい人に、配った。そういう言葉は、判決に、《ない》。"
+  shot: N09
+  tone: 強調
+  pause: 0.12
+- 語り: "ただし、書かれていないだけだ。配らなかった証拠、でもない。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: nezumi-36, nezumi-59
+- 語り: "しかも、作家の曲亭馬琴は、こんな噂を、書き留めた。｜悪党ながら、人の難儀を、たびたび救った、と。"
+  shots: [BAK, R22]
+  tone: 重い
+  pause: 0.12
+- 語り: "では、救われたのは、だれだったのか。"
+  shot: R31
+  tone: 疑問
+  pause: 0.15

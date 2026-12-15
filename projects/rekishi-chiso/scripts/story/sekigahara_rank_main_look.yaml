@@ -1,0 +1,327 @@
+# 物語型の本編（横 16:9）の見た目：関ヶ原の損ランキング（scripts/sekigahara-rank-story.yaml）。chiso/storymain.py が読む。
+# 12-15 後半担当が作成（12/22 12:00 公開予定）。行の番号は 0 始まり。図（rank・board・territory）は台本に入っている。
+# 順位ごとの並び：章題カード（第N位＋名前）→ 順位の札 → 地図（国の単位で塗れる5・6位と上の4人）→ 絵。
+# 2位・1位の名前は、その順位の発表の行より前に、章題カード・左上の札・絵に出さない。
+# TH・N は今回の新しい絵（Gemini、8枚）。R と CEND は過去の回の点検済みの AI 絵の流用（置き場に写した。元は scene の終わり）。
+# 実在の人物の顔は AI で描かず、著作権の切れた肖像（額）だけ。紋・字は描かない。
+script: scripts/sekigahara-rank-story.yaml
+out: sekirank_story_main
+art_dir: out/story/sekirank/main
+main_art_dir: out/story/sekirank/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す肖像・絵図・屏風・古い写真と、『日本戦史』の頁は、実在のものです（下の出典のとおり）。地図と順位の図は、この動画のために作ったものです。
+
+chapters:
+  0: {label: 序章 いちばん損をした大名は誰か, now: null}
+  1: {label: 数え方 前の石高ひく、後の石高, title: 前の石高ひく、後の石高, now: null}
+  2: {label: 第10位 石田三成, title: "石田三成\n西軍の中心でも、20万石に足りない", now: null}
+  3: {label: 第7位 小西行長, title: "小西行長\n関ヶ原の負けを、知らなかった城", now: null}
+  4: {label: 第7位 宮部長熙, title: "宮部長熙\n真夜中に、舟を探した鳥取城主", now: null}
+  5: {label: 第7位 増田長盛, title: "増田長盛\n家康に、情報を送っていた奉行", now: null}
+  6: {label: 第6位 前田利政, title: "前田利政\n二度目の出陣を、断った弟", now: null}
+  7: {label: 第5位 長宗我部盛親, title: "長宗我部盛親\n土佐の半分を、残してほしい", now: null}
+  8: {label: 第4位 佐竹義宣, title: "佐竹義宣\n20万石を残しても、33万石の損", now: null}
+  9: {label: 第3位 宇喜多秀家, title: "宇喜多秀家\n死んだことにされた大名", now: null}
+  10: {label: 第2位 大坂城から、動かなかった大名, title: 大坂城から、動かなかった大名, now: null}
+  11: {label: 第1位 関ヶ原で、いちばん損をした大名, title: "関ヶ原で、いちばん\n損をした大名", now: null}
+  12: {label: まとめ 全部失った7人と、残してもらった3人, title: "全部失った7人と、\n残してもらった3人", now: null}
+no_tag_from: 141
+
+references:
+  - "参謀本部『日本戦史 関原役』（1893）・参謀本部『日本戦史 関原役 附表附図』（1911）・小泉友賢『因幡民談記』（1914、因伯叢書の巻二）・石川県『石川県史』（1928、第2編）・石黒文吉『加賀藩史料』（1933、編外。石黒文吉は発行者）"
+  - "前田土佐守家資料館「前田土佐守家について」（公式サイト）・服部英雄「名古屋城の築城」（名古屋城調査研究センターの基調講演の資料）・昼間たかし「キリスト教徒の女性が祭神？対馬に祀られる小西マリアの悲話と怨霊伝説」（2020、和樂web）・秋田魁新報「2021あきた知事選 立候補者 佐竹敬久」（2021）・秋田魁新報「検証 佐竹県政の16年」（2025）"
+  - "平凡社『改訂新版 世界大百科事典』・小学館『日本大百科全書(ニッポニカ)』・講談社『デジタル版 日本人名大辞典+Plus』・山川出版社『山川 日本史小辞典 改訂新版』・小学館『デジタル大辞泉』・旺文社『旺文社日本史事典 三訂版』・ブリタニカ『ブリタニカ国際大百科事典 小項目事典』・平凡社『日本歴史地名大系』・講談社『日本の城がわかる事典』・平凡社『百科事典マイペディア』（いずれもコトバンク収録）"
+credits:
+  paintings/sekirank_nihonsenshi_table.jpg: 参謀本部『日本戦史 関原役 附表附図』豊臣諸侯表（第3版、1911年。国立国会図書館デジタルコレクション）
+  paintings/sekirank_nihonsenshi_table_mitsunari.jpg: 参謀本部『日本戦史 関原役 附表附図』豊臣諸侯表の一部（第3版、1911年。国立国会図書館デジタルコレクション）
+  paintings/sekirank_nihonsenshi_uto.jpg: 参謀本部『日本戦史 関原役』349頁（1893年。国立国会図書館デジタルコレクション）
+  paintings/sekigahara_ishida_mitsunari.jpg: 実在の絵　《石田三成像》18〜19世紀ごろ
+  paintings/sekigahara_ii_naomasa.jpg: 実在の絵　《井伊直政像》江戸時代
+  paintings/mitsunari_hikone_castle_map_color.jpg: 実在の絵　彦根城の絵図（江戸時代）
+  paintings/kanbei_kato_kiyomasa_portrait.jpg: 実在の絵　《加藤清正像》江戸時代（とされる）
+  paintings/kanbei_tottori_castle_ndl.jpg: 実在の絵　『日本古城絵図』鳥取城図（江戸時代、国立国会図書館蔵）
+  paintings/toshiie_owari_atsuta_zue.jpg: 実在の絵　『尾張名所図会』熱田（江戸時代の終わりの下絵、1880年刊）
+  paintings/ieyasu_okazaki_castle_ryujo_zu.jpg: 実在の絵　《龍城図》岡崎城（江戸時代）
+  paintings/sekigahara_tokugawa_ieyasu.jpg: 実在の絵　《徳川家康像》17世紀
+  paintings/mitsunari_mashita_nagamori_portrait.jpg: 《増田長盛像》栗原信充の模写（19世紀）
+  paintings/ieyasu_osaka_summer_screen_kuroda.jpg: 実在の絵　《大坂夏の陣図屏風》（大阪城天守閣蔵、17世紀）
+  paintings/toshiie_portrait_toshiie_1.jpg: 実在の絵　《前田利家像》江戸時代
+  paintings/toshiie_portrait_toshinaga_1.jpg: 実在の絵　《前田利長像》江戸時代
+  paintings/toshiie_portrait_hoshunin.jpg: 実在の絵　《芳春院像》（まつ）1603年より後
+  paintings/mitsunari_land_survey_book_1673.jpg: 実在の史料　検地帳（1673年。江戸時代の帳面）
+  paintings/sanada_chosokabe_morichika_portrait.jpg: 鈴木松年《長宗我部盛親像》（後世の想像図）
+  paintings/mitsunari_fukushima_masanori_portrait.jpg: 実在の絵　《福島正則像》江戸時代
+  paintings/mitsunari_ukita_hideie_portrait.jpg: 《宇喜多秀家像》（現代の模写）
+  paintings/sekigahara_kobayakawa_hideaki_portrait_trim.jpg: 実在の絵　《小早川秀秋像》17世紀前半
+  paintings/sekigahara_mori_terumoto.jpg: 実在の絵　《毛利輝元像》江戸時代のはじめ
+  paintings/sekigahara_kikkawa_hiroie.jpg: 実在の絵　《吉川広家像》江戸時代
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: 実在の絵　《上杉景勝像》（部分、17世紀。米沢市上杉博物館蔵）
+  paintings/kira_kira_statue_photo_1910.jpg: 実在の写真　吉良義央の木像（1910年より前の撮影）
+  paintings/sekigahara_toyotomi_hideyori.jpg: 実在の絵　《豊臣秀頼像》17世紀
+
+ai:
+  TH: {scene: 破れて欠けた日本の絵図の前で、片手を額に当ててうなだれる戦国の武将（誰とも名指さない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N01: {scene: 夏の終わりの真夜中の浜、松明を掲げて沖を見る侍たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N02: {scene: 囲まれた城の石垣の内側、手紙の付いた矢を開かずに篝火へ入れる足軽たち（晩秋の夕方）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N03: {scene: 秋の書院、鎧を着けた家臣2人を前に、手を出して断る若い武将, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N04: {scene: 質素な座敷で、旅の商人が身ぶりをまじえて話す。前に飯と酒の膳, pan: h, crops: {wide: [1.0, 0.5, 0.0], left: [1.18, 0.4, 0.5], right: [1.0, 0.5, 0.0]}}
+  N05: {scene: 夜の城の座敷、行灯のそばで使いの男に書状を手渡す奉行, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N06: {scene: 秋の板の間、鞘に入った刀を差し出す家臣と、疑って見る役人2人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N07: {scene: 夏の盆地に集まる軍勢を、土塁の上から見下ろす大将の後ろ姿（旗は無地）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 晴れ間の琵琶湖の東、山の上の城と城下の遠景（佐和山を思わせる）。流用 mitsunari_kazoku_M01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 城の座敷で向き合う武士たちの後ろ姿（行灯の光、軍議）。流用 mitsunari_kazoku_M03, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 秋の朝霧の野に並ぶ旗と槍の大軍（関ヶ原の想像・遠景）。流用 terumoto-if_S07, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 霧の朝の関ヶ原の谷を高い所から見る（人物なし）。流用 hideaki_H04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 山の斜面に連なる陣幕と無地の旗の列（遠景）。流用 hideaki_H12, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 夜明けの鴨川の河原（人物なし）。流用 chosokabe-if_C15, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 蔵に積まれた米俵と運ぶ人足の後ろ姿（季節の物なし）。流用 ieyasuif_S04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 古い本を積んで確かめる学者の武士。流用 kaieki_K21, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 蝋燭の下で帳簿に石高を書く手元。流用 fukushima_F14, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 行灯の下で古い本の頁をめくる手。流用 hideaki_H08, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 広間の床に広げた大きな日本の絵図を、囲んで見下ろす武士たち。流用 sekigahara-map_N06, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 本と巻物が積まれた書庫の棚（昼の光）。流用 uesugi_U25, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 遠くの大きな城をながめる、槍を持った兵たちの後ろ姿（曇り）。流用 muneshige_T17, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 城門が開かれ、家臣たちが並ぶ（後ろ姿）。流用 muneshige_T02, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 日本海の波と帆の小舟、曇り空。流用 mitsunari_kazoku_M11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 木立の中の小さな神社の社殿と鳥居（字なし）。流用 muneshige_T16, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R18: {scene: 初秋の街道を東へ進む軍勢の遠景（無地の旗）。流用 ieyasuif_S12, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R20: {scene: 冬の鳥取の城下町。流用 ii_I10, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R21: {scene: 書院で、年配の重臣の前に手をつく武士（昼）。流用 uesugi_U23, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R22: {scene: 残雪の山を背にした、東北の小さな陣屋。流用 kaieki_K13, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R23: {scene: 雪の寺の墓所に並ぶ古い石の墓（昼）。流用 uesugi_U32, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R24: {scene: 秋の夕方の大坂城の天守を城下から見上げる遠景。流用 terumoto-if_S02, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R25: {scene: 大坂城の堀端に並ぶ大軍の旗の列（遠景）。流用 toshiie-if_S11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R26: {scene: 三方に載せた金の包みと、差し出す手（顔なし）。流用 asaemon_G04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R27: {scene: 高野山の杉木立の参道と、奥に見える宿坊の門（霧）。流用 kudoyama_K05, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R29: {scene: 仏壇の前に座る老いた武将（後ろ姿）。流用 fukushima_F10, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R30: {scene: 加賀の城下。堀と石垣と町屋（人物なし）。流用 toshiie-if_S12, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R31: {scene: 夕暮れの山城の遠景。流用 mitsunari_kazoku_M04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R32: {scene: 屋敷の縁側に座る打掛の女性の後ろ姿。流用 muneshige_T10, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R33: {scene: 京の町の路地と町家、朝もや。流用 muneshige_T11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R34: {scene: 夕暮れの金沢の町と空。流用 toshiie-if_S16, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R35: {scene: 海に面した丘の上の浦戸の城と入り江（想像図）。流用 chosokabe-if_C09, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R37: {scene: 海辺の城の門の前で槍を構えて立つ土佐の侍たち。流用 sekigahara-map_N03, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R38: {scene: 秋の山の陣から戦の煙を見下ろす若い大名（後ろ向きの横顔・想像図）。流用 chosokabe-if_C11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R39: {scene: 初夏の川の堤に伏せる槍の兵と、迫る軍勢（大坂夏の陣の想像）。流用 chosokabe-if_C14, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R40: {scene: 秋の山道を進む行列（国替えの旅）。流用 fukushima_F07, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R41: {scene: 大名屋敷の座敷に座る若い藩主の後ろ姿。流用 mitsunari_kazoku_M16, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R42: {scene: 夜の町を松明を掲げて走る武者の一団（遠景）。流用 toshiie-if_S09, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R43: {scene: 川べりで用水を掘り、田を開く武士と人足たち。流用 uesugi_U15, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R44: {scene: 山あいの鉱山の坑口と小屋（17世紀初めの想像）。流用 edosekai_I04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R45: {scene: 北国の武家屋敷の並びと堀の塀（朝）。流用 mitsunari_kazoku_M18, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R46: {scene: 大広間に平伏する大名たち（遠景）。流用 kaieki_K01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R47: {scene: 川沿いに城が立つ岡山の城下の遠景（人物なし）。流用 hideaki_H05, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R48: {scene: 夕暮れの岡山城の遠景（秋・人物なし）。流用 hideaki_H13, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R49: {scene: 霧の朝の山の稜線（人物なし）。流用 hideaki_H01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R50: {scene: 錦江湾の向こうの桜島と帆の舟（昼）。流用 atsuhime_A10, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R51: {scene: 武家屋敷の小さな門と若い武士（後ろ姿）。流用 fukushima_F15, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R52: {scene: 夕暮れの海に浮かぶ八丈島（人物なし）。流用 rujin_R01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R53: {scene: 八丈島の岩の浜で海を見つめる老いた武士の後ろ姿と息子たち。流用 sekigahara-map_N04, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R54: {scene: 秋の静かな寺の境内（人物なし）。流用 hideaki_H14, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R55: {scene: 1600年の秋の広島城。川と堀に面した、黒い板壁の天守。流用 kanbeiif_N11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R59: {scene: 日本海に面した浜辺で城の石垣と堀を築く大勢の人足と武士（萩）。流用 sekigahara-map_N01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R61: {scene: 米俵の蔵（人物なし）。流用 sankin_P08, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R62: {scene: 会津の城（石垣と黒い板壁の高い天守）と城下の遠景。曇り。流用 gamoif_G07, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R63: {scene: 秋の米沢盆地、低い平城と茅葺の町、城下へ入る家臣と家族。流用 uesugi_U01, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R64: {scene: 平野で向かい合う2つの軍勢（旗に紋・字なし、曇り）。流用 muneshige_T03, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R65: {scene: 広間の上段の遠い影と、頭を下げる武士の後ろ姿。流用 uesugi_U06, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R66: {scene: 誰もいない御殿の書院と格天井。流用 kaieki_K08, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R67: {scene: 土塁と広い堀に囲まれた天守の無い平城、木の三階の櫓（米沢）。流用 uesugi_U17, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R68: {scene: 雪の野を荷を背負って茅葺の家へ向かう武士の家族。流用 uesugi_U11, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R70: {scene: 明け渡しの日の城門と天守を見上げる家臣。流用 kaieki_K23, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R72: {scene: 大坂城の広い座敷。上段の間と灯（人物なし）。流用 toshiie-if_S02, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。秋の米沢盆地の夕暮れ（右半分に空）。流用 uesugi_UEND, pan: h, crops: {wide: [1.0, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+shots:
+- 0 ai:TH wide
+- 1 frame:paintings/sekigahara_ishida_mitsunari.jpg
+- 1.1 ai:R46 wide
+- 2 ai:R03 wide
+- 3 ai:N05 wide
+- 3.1 ai:N01 wide
+- 4 ai:TH left
+- 5 ai:R07 wide
+- 6 ai:R12 wide
+- 6.1 ai:R09 wide
+- 7 ai:R12 right
+- 8 ai:R09 right
+- 9 ai:R01 wide
+- 13 ai:R10 wide
+- 13.2 ai:R02 wide
+- 14 ai:R05 wide
+- 15 ai:R06 wide
+- 15.1 frame:paintings/sekigahara_ii_naomasa.jpg
+- 15.2 frame:paintings/mitsunari_hikone_castle_map_color.jpg
+- 16 ai:R11 wide
+- 17 ai:R11 right
+- 18 ai:N02 wide
+- 21 ai:R12 right
+- 22 ai:R06 right
+- 22.1 ai:R13 wide
+- 23 frame:paintings/kanbei_kato_kiyomasa_portrait.jpg
+- 23.1 ai:N02 left
+- 24 ai:N02 wide
+- 24.3 ai:N02 right
+- 25 ai:R13 wide
+- 25.2 ai:R02 wide
+- 26 ai:R15 wide
+- 27 ai:R16 wide
+- 27.2 ai:R17 wide
+- 28 ai:R18 wide
+- 29 ai:N01 wide
+- 30 ai:R20 wide
+- 33 frame:paintings/kanbei_tottori_castle_ndl.jpg
+- 34 ai:R18 wide
+- 35 ai:R10 left
+- 35.1 frame:paintings/toshiie_owari_atsuta_zue.jpg
+- 35.3 ai:N01 wide
+- 37 ai:R05 left
+- 37.1 frame:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg
+- 38 ai:R03 left
+- 39 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+- 39.1 ai:R21 wide
+- 40 ai:R22 wide
+- 40.2 ai:N04 right
+- 41 ai:N04 wide
+- 41.2 ai:R23 wide
+- 42 ai:R24 wide
+- 43 ai:N05 wide
+- 44 ai:R25 wide
+- 47 frame:paintings/mitsunari_mashita_nagamori_portrait.jpg
+- 47.2 ai:N05 wide
+- 48 ai:R24 left
+- 48.1 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+- 49 ai:R26 wide
+- 50 ai:R27 wide
+- 51 part:paintings/ieyasu_osaka_summer_screen_kuroda.jpg wide
+- 52 ai:R29 wide
+- 53 ai:R25 right
+- 54 frame:paintings/toshiie_portrait_toshiie_1.jpg
+- 55 frame:paintings/toshiie_portrait_toshinaga_1.jpg
+- 56 ai:R30 wide
+- 59 ai:R08 right
+- 60 ai:R30 right
+- 62 ai:R31 wide
+- 62.1 ai:N03 wide
+- 63.1 frame:paintings/toshiie_portrait_toshiie_1.jpg
+- 63.3 ai:N03 wide
+- 64 ai:R32 wide
+- 65 ai:R33 wide
+- 66 ai:R30 left
+- 66.1 frame:paintings/toshiie_portrait_hoshunin.jpg
+- 67 ai:R34 wide
+- 67.2 ai:R09 left
+- 68 ai:R35 wide
+- 69 ai:R37 wide
+- 70 ai:R35 wide
+- 73 frame:paintings/mitsunari_land_survey_book_1673.jpg
+- 74 ai:R35 right
+- 76 ai:R38 wide
+- 76.1 frame:paintings/sanada_chosokabe_morichika_portrait.jpg
+- 77 ai:R37 wide
+- 78 ai:R35 left
+- 78.1 ai:R15 wide
+- 79 ai:R39 wide
+- 79.1 ai:R06 wide
+- 80 ai:R37 wide
+- 81 ai:R40 wide
+- 82 ai:R40 wide
+- 86 ai:R11 wide
+- 87 ai:R40 right
+- 89 ai:R41 wide
+- 90 ai:R42 wide
+- 91 ai:R43 wide
+- 91.1 ai:R44 wide
+- 92 ai:R45 wide
+- 93 ai:R46 wide
+- 94 ai:N06 left
+- 95 ai:R47 wide
+- 99 ai:R47 right
+- 101 ai:R49 wide
+- 101.1 ai:N06 wide
+- 102.1 ai:R50 wide
+- 103 ai:R51 wide
+- 104 ai:R52 wide
+- 104.1 ai:R53 wide
+- 105 frame:paintings/sekigahara_kobayakawa_hideaki_portrait_trim.jpg
+- 105.1 ai:R54 wide
+- 106 ai:R48 wide
+- 107 ai:R04 wide
+- 108 ai:R55 wide
+- 112 ai:R55 right
+- 114 frame:paintings/sekigahara_mori_terumoto.jpg
+- 114.1 ai:R24 left
+- 115 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+- 115.1 frame:paintings/sekigahara_kikkawa_hiroie.jpg
+- 116 ai:R09 right
+- 117 ai:R59 wide
+- 117.2 ai:R61 wide
+- 119 ai:R11 left
+- 120 ai:TH right
+- 121 ai:R62 wide
+- 125 ai:R62 right
+- 127 ai:R04 left
+- 127.1 ai:N07 wide
+- 128 frame:paintings/sekigahara_tokugawa_ieyasu.jpg
+- 128.1 ai:R02 right
+- 128.2 ai:R64 wide
+- 129 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+- 129.1 ai:R65 wide
+- 130 ai:R66 wide
+- 130.2 ai:R21 left
+- 131 ai:R67 wide
+- 131.1 frame:paintings/kira_kira_statue_photo_1910.jpg
+- 132 ai:R68 wide
+- 132.1 ai:R67 left
+- 133 ai:R46 right
+- 134 ai:TH wide
+- 135 ai:R11 wide
+- 136 ai:R70 wide
+- 137 ai:R40 right
+- 138 ai:R15 wide
+- 138.1 ai:R63 wide
+- 139 frame:paintings/sekigahara_toyotomi_hideyori.jpg
+- 139.2 ai:R72 wide
+- 140 ai:R08 left
+- 141 ai:N04 wide
+- 142 ai:R63 right
+- 142.1 ai:R67 right
+- 143 ai:TH wide
+- end ai:CEND wide
+
+focus: {}
+fx:
+  N01: {water: {region: [0.3, 0.15, 1.0, 0.6]}}
+  N02: {fire: {region: [0.5, 0.45, 0.68, 0.75]}}
+  N05: {lamp: {region: [0.38, 0.65, 0.5, 0.97]}}
+paint_fx:
+  paintings/kanbei_tottori_castle_ndl.jpg: {crop: [0.075, 0.215, 0.915, 0.772]}
+figures:
+  # 台本の地図は矢印だけだったので、国の一部（kuni.yaml の 秋田と仙北・会津と仙道 ほか）で色を入れる。上杉の範囲は伊達市の公式ページ（会津・中通り・置賜・庄内・刈田・佐渡）、減封後は 伊達・信夫・置賜
+  - from: 87
+    to: 88
+    spec:
+      type: territory
+      powers: {佐竹義宣: purple}
+      steps:
+        - {year: "1600", view: [137.0, 143.4, 33.8, 40.8], own: {佐竹義宣: [常陸]}, labels: [[水戸, 140.47, 36.37]]}
+        - {year: "1602", own: {"": [常陸], 佐竹義宣: [秋田と仙北]}, arrows: [[[140.47, 36.37], [140.12, 39.72]]], labels: [[水戸, 140.47, 36.37], [秋田, 140.12, 39.72]], say: 秋田}
+  - from: 125
+    to: 126
+    spec:
+      type: territory
+      powers: {上杉景勝: blue}
+      steps:
+        - {year: "1600", view: [137.9, 141.6, 35.8, 39.2], own: {上杉景勝: [会津と仙道, 伊達と信夫, 置賜, 庄内, 刈田, 佐渡]}, labels: [[会津若松, 139.93, 37.49]]}
+        - {year: "1601", own: {"": [会津と仙道, 庄内, 刈田, 佐渡]}, arrows: [[[139.93, 37.49], [140.1, 37.9]]], labels: [[会津若松, 139.93, 37.49], [米沢, 140.105, 37.91]], say: 北の米沢}
+parts:
+# 数え方：数の元になった表の頁を見せる／10位：三成の右に並ぶ、三成より大きな大名（4位から上の列は切ってある）
+- {type: doc, from: 6, to: 6, image: paintings/sekirank_nihonsenshi_table.jpg, source: 参謀本部『日本戦史 関原役 附表附図』豊臣諸侯表（1911年）, note: 大名の石高の一覧}
+- {type: doc, from: 14, to: 14, image: paintings/sekirank_nihonsenshi_table_mitsunari.jpg, box: [0.05, 0.0, 0.17, 1.0], source: 参謀本部『日本戦史 関原役 附表附図』豊臣諸侯表（1911年）, note: 赤い枠が三成　右ほど大きい}
+- {type: doc, from: 24, to: 24, image: paintings/sekirank_nihonsenshi_uto.jpg, box: [0.52, 0.18, 0.62, 0.97], source: 参謀本部『日本戦史 関原役』349頁（1893年）, note: 矢の手紙は　火の中へ}
+- {type: versus3, from: 21, to: 21, every: 3, items: [[ある辞典, 14万石], [『日本戦史』, 20万石], [別の辞典, 24万石]]}
+- {type: versus3, from: 38, to: 38, every: 4, items: [[『因幡民談記』, 岡崎に押し込め], [『日本戦史』, 東軍で関ヶ原へ], [ある辞典, 西軍の城攻めに参加]]}
+- {type: names, from: 90, to: 90, every: 1.2, items: [[石田三成, 命を狙われた, paintings/sekigahara_ishida_mitsunari.jpg], [福島正則, 狙った大名の1人, paintings/mitsunari_fukushima_masanori_portrait.jpg]]}
+- {type: versus3, from: 137, to: 138, every: 4, items: [[全部失った7人, 180万5000石], [残してもらった3人, 207万5900石]]}
+stills:
+- {line: 1, note: 冒頭 三成}
+- {end: true, note: 終了画面}
