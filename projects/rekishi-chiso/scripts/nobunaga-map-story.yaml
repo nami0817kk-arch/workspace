@@ -1,0 +1,757 @@
+# 物語型の本編（scripts/_template_story.yaml と adauchi-story.yaml の型）。信長の領地の広がり。2026-12-15 作成。公開の予定は 12/20 19:00（19時枠）。
+# 新しい型：地図が主役（勢力図 figure: {type: territory}。参考は Kingsmap）。地図以外の全面の絵は、本能寺の2行と、結びの2行だけ（figure: null の行）。
+# 1本に1つの「なぜ」＝「どうして広がったのか」。
+#   答え（まとめ）：①敵を一度に相手にせず1つずつ離した ②本拠ごと前へ移り、港・道・琵琶湖を押さえた ③取った国を人に任せ、互いに見張らせた。
+#   冒頭で答えの半分（任せた・本拠ごと動いた）を言い、空けておく席は「なぜ、あっけなくばらけたのか」。答え＝任された者をつなぐのが信長1人だった（越前国掟の「何事も信長申次第」）。
+#   ①〜③のまとめ方と「ただ1本の線」は、この台本の見立て（史料の言葉ではないので「〜からでしょう」「〜かもしれません」で言う）。③の裏づけは世界大百科「柴田勝家」・福井県史・久野雅司2020・佐久間信盛折檻状。
+# 題名：仮題の「天下の半分」は言い切れないので「日本の半分近く」に直した。
+#   数え方（この動画）：66か国（六十余州のうち壱岐・対馬を除く）のうち、信長・家臣・本領のまま従った家の国＝26。
+#     尾張・美濃・伊勢・志摩・伊賀・飛騨（6）、近江・山城・大和・河内・和泉・摂津（6）、若狭・越前・加賀・能登・越中（5）、丹波・丹後・但馬・播磨・因幡・淡路（6）、甲斐・信濃・上野（3）＝26。26÷66＝39%。
+#     徳川（三河・遠江・駿河）3＋宇喜多（備前・美作）2＝5。26＋5＝31。31÷66＝47%。66の半分は33。
+#     越中（上杉と戦いの最中）・淡路（信長公記では主がまだ決まっていない）は斜線。伯耆（南条は1582年に毛利へ降る）・備中・紀伊・丹波の外は数えない。
+#   旺文社日本史事典は「38カ国を支配下」（38÷66＝58%）。数え方の説明は事典に無い。石高は使わない（国別の数の出どころを開いていない）。
+# 国ごとの「いつ・何をもって・出どころ」の表は、作業フォルダの kuni_table.md（親に渡した）。
+# 年の扱い：和暦（旧暦）の月日のまま。西暦は年だけ。計算：1582−1555（清須に移り、尾張の半分の主になった年）＝27年／1559−1555＝4年／1562−1560＝2年／1567−1563＝4年／1570→1580 は数えて11年／
+#   上野・甲斐・信濃は 3月29日の国わり → 6月18日・7月1日で、およそ3か月／6月2日 → 7月1日で、およそ1か月。
+# 記録の食い違い：①国の数（この数え方26・31／旺文社38）②甲斐の一揆（世界大百科＝家康の扇動／日本人名大辞典＝書いていない）③信長は全国統一を目ざしたか（金子拓＝無かったのでは／橋本政宣＝全国制覇を目ざし）
+# 地図の国の境は1920年の郡から作った令制国。塗りは国の単位で、実際の支配はまだら。背景の武田・上杉・北条・毛利・朝倉・三好の塗りは、おおまかな位置を見せるためのもの。
+#   伊勢は 1568年に北だけ（上三重）＝北伊勢、1569年に南伊勢。加賀は 1575年に南加賀（江沼・能美）、1580年に全部。近江は南（1568）と北（1573）。
+# 使わないこと：合戦の名場面（桶狭間・長篠・本能寺の様子は nobunaga.yaml で扱った）／織田家のその後（信雄・天童・柏原は honnouji-if-story.yaml）／石高／長島・比叡山の死者の細かい様子／光秀の動機。
+# facts の引用は信長公記（我自刊我書本。Wikisource の翻刻）とコトバンクほか。1つの出どころだけの話は「『信長公記』によると」「〇〇は、〜といいます」で言う。
+facts: 信長の領地_facts_20261215.yaml
+story: true
+title: 織田信長の領地は、尾張の半分から、どうして日本の半分近くまで広がった？地図で見る、広がった理由と、ばらけた理由
+series: ""
+playlists: [日本史の物語, 戦国時代の物語]
+shorts_playlists: [日本史ショート]
+tags: [織田信長, 信長の領地, 信長の勢力図, 戦国時代, 戦国 地図, 勢力図, 尾張, 清須城, 小牧山城, 岐阜城, 安土城, 本能寺の変, 柴田勝家, 明智光秀, 羽柴秀吉, 滝川一益, 徳川家康, 信長公記, 天下布武, 日本史, 歴史, 聞き流し, 歴史解説]
+
+description_head: |-
+  織田信長は、取った国を人に任せ、自分は、本拠ごと前へ移りながら、領地を広げていきました。
+  始まりは、尾張の半分。その半分さえ、はじめは信長に従っていなかった、と家臣の太田牛一は書き残しています。それが27年後の1582年には、味方の国も合わせて、日本の国の半分近くまで広がり、本能寺のあと、東の端の国は、ひと月ほどで、はがれ落ちました。
+  なぜ、あれほど広がり、なぜ、あっけなくばらけたのか。地図を1国ずつ塗りながら、たどります。
+  この動画でわかること
+  ・信長の出発点が、尾張の半分より、もっと小さかったこと
+  ・清須、小牧山、岐阜、安土と、本拠を動かした理由
+  ・望みしだいの領地を断り、堺と大津と草津を求めた話
+  ・越前の国わりと、「互いに磨き合え」というおきて
+  ・1582年の信長の国の数と、本能寺のあとの甲斐、信濃、上野
+description_note: |-
+  この動画に、想像の台詞や作った話はありません。記録の言葉は、出どころを語りで示してから、今の言葉にして読んでいます。
+  地図の塗りは国（令制国）の単位で、実際の支配はまだらでした。斜線は、取ったばかりか、まだ固まっていない国です。信長の国の数は、この動画の数え方で、信長と家臣、従った家の国が26、同盟の徳川と、宇喜多の国を足して31です。辞典には38か国とするものもあります。
+  おもな出どころ：太田牛一『信長公記』（我自刊我書本）、「佐久間信盛折檻状」、久野雅司「織田信長政権の畿内支配」（2020年）、金子拓『織田信長〈天下人〉の実像』（2014年、講談社の紹介文）、平山優『小牧・長久手合戦』（抜粋）、『福井県史』通史編3、小牧市教育委員会「史跡小牧山 主郭地区第7次発掘調査」説明会資料（2015年）、滋賀県「びわ活ガイド」、香原斗志（PRESIDENT WOMAN Online、2026年）、『日本大百科全書』「織田信長」「織豊政権」、『改訂新版 世界大百科事典』、『旺文社日本史事典』、『日本の城がわかる事典』、『日本人名大辞典』（いずれもコトバンク）。
+  月日は当時の暦のものです。
+  サムネイルと本編の一部の人物像は、AI による想像図です。地図の上の肖像は、長興寺の信長像（パブリックドメイン）です。
+
+en:
+  title: "How Did Oda Nobunaga's Land Grow from Half of One Province to Almost Half of Japan? A Map Story"
+  description: |-
+    Oda Nobunaga expanded his land while handing conquered provinces to others and moving his own home base forward.
+    He began with half of Owari Province, and even that half did not really obey him, according to his retainer Ota Gyuichi. By 1582, 27 years later, the colour, together with his allies' provinces, covered almost half of Japan's provinces. After Honnoji, the easternmost provinces peeled away in about a month.
+    Why did it spread so far, and why did it come apart so easily? We colour the map province by province.
+    In this video you will learn:
+    - Why Nobunaga's starting point was even smaller than half of Owari
+    - Why he moved from Kiyosu to Komakiyama, Gifu and Azuchi
+    - Why he refused land and asked for Sakai, Otsu and Kusatsu
+    - How he divided Echizen and told his men to "polish each other"
+    - How many provinces he held in 1582, and what happened to Kai, Shinano and Kozuke
+    The map is coloured by province; real control was patchier. Dates follow the old Japanese calendar. The thumbnail and some figures are AI-generated illustrations. Japanese-language history video (Japanese audio).
+  chapters:
+    - "Why Did Nobunaga's Land Grow?"
+    - "Even the Last Two Districts Did Not Obey: Owari, 1555-1559"
+    - "Move Your Homes Here: Kiyosu, Komaki, Gifu, 1560-1567"
+    - "He Refused the Land: Sakai, Otsu and Kusatsu, 1568"
+    - "Across Lake Biwa in One Go: Nobunaga Surrounded, 1570-1574"
+    - "Polish Each Other: Dividing Echizen, 1575"
+    - "Only His Tea Utensils: Azuchi and Four Fronts, 1576-1581"
+    - "Sending an Old Man Far Away: The Largest Map, March 1582"
+    - "The Colours Peel Away: Kai, Shinano and Kozuke after Honnoji, June 1582"
+    - "Summary: Why It Grew, and Why It Came Apart"
+
+texture: true
+recap: true
+
+timeline:
+  start: 1550
+  end: 1590
+  events: [[1559, 尾張を1つに], [1567, 岐阜へ移る], [1568, 京へのぼる], [1576, 安土へ移る], [1582, 本能寺の変]]
+
+people: {}
+
+terms:
+  守護代: 国を治める守護に代わって、その国を預かる役
+  奉行: 主人の命令で、仕事を受け持つ役人
+  代官: 主人に代わって、その土地を治める役人
+  一揆: 土地の侍や村人、門徒などが、力を合わせて立つこと
+  目付: 人の働きや行いを見張る役
+  国割り: 取った土地を、家臣たちに分けて与えること
+  関東八州: 相模・武蔵・安房・上総・下総・常陸・上野・下野
+
+# ショートは後で決める
+shorts: {}
+
+# 次回予告は出さない（物語型、10-24 ユーザー決定）。next: は書かない
+
+thumbnail:
+  layout: classic
+  cast: false
+  image: paintings/rujin_ai_landing.jpg
+  crop: [0, 0, 1920, 1080]
+  name: 織田信長の領地
+  lead: 始まりは、尾張の半分
+  main: なぜ広がった？
+  # サムネは後半担当が別に作る。ここは check のための仮（絵も仮）。
+
+
+sections:
+  # ================================================================ 序章
+  - title: 「織田信長の領地は、どうして広がったのか」
+    year: 1555
+    lines:
+      # fact: nobumap-08, nobumap-41
+      - 語り: 織田信長は、取った国を人に任せ、自分は、本拠ごと前へ移りながら、領地を広げていきました。
+        figure:
+          type: territory
+          powers: &p1 {織田: red, 徳川: blue, 宇喜多: orange}
+          steps: &s1
+            - {year: "1555", view: [136.45, 137.35, 34.72, 35.5], own: {織田: [尾張下四郡]}}
+            - {view: [136.0, 139.2, 34.3, 36.0], say: 愛知県の}
+            - {year: "1582", view: [132.6, 140.2, 33.4, 37.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野, 越中, 淡路], 徳川: [三河, 遠江, 駿河], 宇喜多: [備前, 美作]}, arrows: [[美濃, [135.76, 35.01]], [近江, 越前], [山城, 播磨], [美濃, 信濃]], say: "1582年"}
+            - {view: [135.4, 140.4, 34.2, 37.2], own: {"": [甲斐, 信濃, 上野]}, say: ひと月}
+            - {year: "1555", view: [136.0, 139.2, 34.3, 36.0], own: {"": [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野, 越中, 淡路, 三河, 遠江, 駿河, 備前, 美作]}, say: このあと}
+          upto: 1
+      # fact: nobumap-02, nobumap-04
+      - 語り: 1555年、始まりは、尾張の半分。いまの愛知県の西側の、そのまた半分です。
+        figure: {type: territory, powers: *p1, steps: *s1, upto: 2}
+      # fact: nobumap-39
+      - 語り: それが、27年後の1582年には、味方の国も合わせて、日本の国の、半分近くまで広がります。
+        figure: {type: territory, powers: *p1, steps: *s1, upto: 3}
+      # fact: nobumap-43, nobumap-44
+      - 語り: ところが、主を失うと、東のはしの国は、ひと月ほどではがれ落ちました。
+        tone: 重い
+        figure: {type: territory, powers: *p1, steps: *s1, upto: 4}
+      - 語り: なぜ広がり、なぜ、ばらけたのか。地図を1国ずつ塗っていくと、このあと、分かります。
+        tone: 疑問
+        figure: {type: territory, powers: *p1, steps: *s1, upto: 5}
+      # fact: nobumap-02
+      - 語り: しかも、はじめは、その尾張の半分さえ、信長の思いどおりには、なっていませんでした。
+        hook: true
+      # fact: nobumap-02
+      - 語り: 信長の家臣が、そう書き残しています。
+        hook: true
+  # ================================================================ 第1章
+  - title: 「残る2つの郡も、従わない」　尾張の信長（1555年から1559年）
+    lines:
+      # fact: nobumap-01
+      - 語り: 昔の尾張は、8つの郡に分かれていました。北の4つは、岩倉の織田家。南の4つは、清須の織田家が治めます。
+        figure:
+          type: territory
+          powers: &p2 {織田: red, 岩倉の織田家: teal, 清須の織田家: purple, 今川: ochre}
+          steps: &s2
+            - {year: "1550年ごろ", view: [136.45, 137.35, 34.72, 35.5], own: {岩倉の織田家: [尾張上四郡]}, labels: [[岩倉, 136.87, 35.28]]}
+            - {own: {清須の織田家: [尾張下四郡]}, labels: [[清須, 136.842, 35.187]], say: 南の4}
+            - {labels: [[勝幡, 136.73, 35.19]], say: 勝幡}
+            - {arrows: [[[136.7, 35.065], [136.735, 35.175]]], labels: [[津島, 136.735, 35.175], [桑名, 136.7, 35.065]], say: 桑名}
+            - {labels: [[津島, 136.735, 35.175], [熱田, 136.905, 35.125]], say: 熱田}
+            - {year: "1555", own: {織田: [尾張下四郡]}, took: [尾張下四郡], labels: [[清須, 136.842, 35.187]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.58, 35.2], face: [0.47, 0.53, 0.32]}], say: "1555年"}
+            - {view: [136.3, 137.5, 34.6, 35.6], labels: [[清須, 136.842, 35.187]], say: そのはず}
+            - {view: [136.45, 137.35, 34.72, 35.5], own: {今川: [三河, 遠江, 駿河]}, labels: [[河内の一郡, 136.75, 35.12]], say: 河内}
+            - {view: [136.45, 137.35, 34.5, 35.35], arrows: [[[137.25, 34.95], [136.95, 34.92]]], labels: [[知多郡, 136.9, 34.9]], say: 知多}
+            - {view: [136.55, 137.2, 35.06, 35.42], arrows: [[[136.838, 35.185], [136.868, 35.265]]], labels: [[岩倉, 136.87, 35.28], [清須, 136.842, 35.187]], say: 町を}
+            - {year: "1559", view: [136.45, 137.35, 34.72, 35.5], own: {織田: [尾張上四郡]}, took: [尾張上四郡], say: "1559年"}
+            - {view: [136.0, 138.2, 34.4, 35.8], own: {}, took: [尾張上四郡], say: 斜線は}
+          upto: 2
+      # fact: nobumap-01
+      - 語り: 信長の家は、どちらでもありません。清須の織田家に仕える、3人の奉行の1人でした。
+      # fact: nobumap-01
+      - 語り: 信長の家臣、太田牛一の『信長公記』によれば、その城は、尾張の端、勝幡という所です。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 3}
+      # fact: nobumap-03
+      - 語り: ただ、勝幡の織田家には、港がありました。伊勢の桑名と結ぶ港町、津島です。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 4}
+      # fact: nobumap-03
+      - 語り: 世界大百科事典は、信長の父、信秀が、この津島の経済力を背景に、一族の中で抜きんでた、としています。
+      # fact: nobumap-03
+      - 語り: 信秀は、熱田の港も押さえます。信長の出発点には、2つの港があったのです。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 5}
+      # fact: nobumap-04
+      - 語り: 1555年。信長は、清須の城へ移ります。主筋の織田家の当主を、叔父と組んで滅ぼし、手に入れた城です。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 6}
+      # fact: nobumap-02
+      - 語り: これで南の4つの郡、尾張の半分は、信長のもの。そのはずでした。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 7}
+      # fact: nobumap-02
+      - 語り: ところが、『信長公記』は、こう続けます。河内の一郡は、服部という坊主が横取りして、従わない。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 8}
+      # fact: nobumap-02
+      - 語り: 知多郡には、駿河の軍勢が入りこんでいる。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 9}
+      # fact: nobumap-02
+      - 語り: 残る2つの郡さえ、乱世のことで、しっかりとは従わない。信長は、万事、思うに任せない身だった、と。
+        card: {head: "信長公記", body: 残る2郡も　しっかりとは従わず}
+      # fact: nobumap-04
+      - 語り: そこから4年。信長は、岩倉を攻め、町を焼き払って、城を裸にします。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 10}
+      # fact: nobumap-04
+      - 語り: 1559年、岩倉の城は落ち、信長は、尾張を1つにした、とされます。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 11}
+      - 語り: 地図の斜線は、取ったばかりで、まだ固まりきっていない土地の印です。
+        figure: {type: territory, powers: *p2, steps: *s2, upto: 12}
+      # fact: nobumap-50
+      - 語り: やっと、尾張が1色になった。けれど、その東では、3つの国を持つ大名が待っていました。
+        hook: true
+  # ================================================================ 第2章
+  - title: 「ここへ、家を移せ」　清須から小牧、岐阜へ（1560年から1567年）
+    lines:
+      # fact: nobumap-50
+      - 語り: 駿河、遠江、三河。3つの国を治めた、今川義元です。
+        figure:
+          type: territory
+          powers: &p3 {織田: red, 今川: ochre, 斎藤: green, 徳川: blue, 武田: purple}
+          steps: &s3
+            - {year: "1560", view: [135.9, 139.3, 33.9, 36.5], own: {織田: [尾張], 今川: [三河, 遠江, 駿河], 斎藤: [美濃], 武田: [甲斐, 信濃]}, arrows: [[[138.45, 34.9], [137.1, 34.92]]]}
+            - {view: [136.3, 138.0, 34.5, 35.7], labels: [[桶狭間, 136.97, 35.05]], say: 桶狭間}
+            - {year: "1562", own: {徳川: [三河]}, labels: [[岡崎, 137.16, 34.957], [清須, 136.842, 35.187]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.5, 35.0], face: [0.47, 0.53, 0.32]}], say: 家康}
+            - {view: [136.1, 137.7, 34.6, 35.9], arrows: [[[136.92, 35.24], [136.79, 35.42]]], labels: [[清須, 136.842, 35.187]], say: 北の美濃}
+            - {year: "1563", view: [136.6, 137.2, 35.0, 35.4], labels: [[小牧山, 136.913, 35.293]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 清洲, face: [0.47, 0.53, 0.32]}], say: "1563年"}
+            - {arrows: [[清洲, [136.98, 35.334]]], labels: [[二の宮山, 136.98, 35.334]], say: 二の宮山}
+            - {labels: [[小牧山, 136.913, 35.293], [二の宮山, 136.98, 35.334]], say: 言い直し}
+            - {arrows: [[清洲, [136.913, 35.293]]], labels: [[小牧山, 136.913, 35.293]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.86, 35.28], face: [0.47, 0.53, 0.32]}], say: 喜んで}
+            - {view: [136.7, 137.15, 35.1, 35.4], labels: [[小牧山, 136.913, 35.293], [二の宮山, 136.98, 35.334]], say: はじめか}
+            - {year: "1567", view: [136.4, 137.3, 34.98, 35.58], arrows: [[[136.913, 35.293], 稲葉山]], labels: [稲葉山], say: 有力な侍}
+            - {year: "1567", view: [136.0, 137.9, 34.8, 36.2], own: {織田: [美濃]}, took: [美濃], labels: [岐阜], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.52, 35.62], face: [0.47, 0.53, 0.32]}], say: 岐阜と}
+          upto: 1
+      # fact: nobumap-50
+      - 語り: 1560年。その義元が桶狭間で、信長の軍勢に、急に襲われて、倒れます。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 2}
+      # fact: nobumap-05
+      - 語り: 地図の上で大事なのは、このあとです。2年後、信長は、三河の家康と手を結びました。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 3}
+      # fact: nobumap-05
+      - 語り: 東の心配がなくなりました。信長は、北の美濃攻めに本腰を入れます。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 4}
+      # fact: nobumap-05, nobumap-15
+      - 語り: まず、1つの敵と手を打つ。それから、次の1国へ。信長の地図では、このあとも、この順が、何度か出てきます。
+      # fact: nobumap-07
+      - 語り: 1563年、信長は、清須から小牧山へ、本拠を移します。ただし、その移り方が、変わっていました。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 5}
+      # fact: nobumap-06
+      - 語り: 『信長公記』によると、信長は、はじめ、家来たちを連れて、二の宮山という高い山に登ります。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 6}
+      # fact: nobumap-06
+      - 語り: ここに城を造る。みな、ここへ家を移せ。
+      # fact: nobumap-06
+      - 語り: こんな山の中へ引っ越すのか。上も下も、ひどく困りました。
+      # fact: nobumap-06
+      - 語り: すると、信長は、あとから、言い直します。では、小牧山へ越そう。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 7}
+      # fact: nobumap-06
+      - 語り: 小牧山なら、ふもとまで川が続き、家財道具を運びやすい。みな、喜んで移ったといいます。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 8}
+      # fact: nobumap-06
+      - 語り: はじめから小牧山と言っていたら、やはり困られただろう。牛一は、そう書き添えました。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 9}
+      # fact: nobumap-07
+      - 語り: 山のふもとには、清須から移した城下町ができます。城だけでなく、町ごと前へ出たのです。
+      # fact: nobumap-09
+      - 語り: 小牧に移って4年後の、8月。美濃の有力な侍が3人、味方になる、と言ってきます。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 10}
+      # fact: nobumap-09
+      - 語り: 信長は、約束の人質が届くのも待たず、いきなり兵を出しました。
+      # fact: nobumap-09
+      - 語り: 稲葉山の城を落とし、美濃を手に入れます。井口という町の名を岐阜と改め、小牧から引っ越しました。
+        figure: {type: territory, powers: *p3, steps: *s3, upto: 11}
+      # fact: nobumap-08
+      - 語り: 歴史評論家の香原斗志は、こうして本拠を移すのは、ほかの戦国大名には見られない、信長の特徴だ、といいます。
+        figure:
+          type: territory
+          powers: &p4 {織田: red, 徳川: blue, 武田: purple, 上杉: green, 毛利: teal, 北条: ochre}
+          steps: &s4
+            - {year: "1567", view: [131.4, 140.2, 33.6, 37.95], own: {織田: [尾張, 美濃], 徳川: [三河], 武田: [甲斐, 信濃], 上杉: [越後], 毛利: [安芸, 備後, 周防, 長門, 石見, 出雲], 北条: [相模, 武蔵, 伊豆]}, people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.15, 35.95], face: [0.47, 0.53, 0.32]}]}
+            - {labels: [[躑躅ヶ崎館, 138.577, 35.687], [春日山城, 138.205, 37.146], [吉田郡山城, 132.71, 34.67]], say: 信玄}
+            - {view: [135.0, 137.6, 34.4, 36.0], arrows: [[岐阜, [135.8, 35.03]]], labels: [[京, 135.76, 35.01], 岐阜], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.5, 35.62], face: [0.47, 0.53, 0.32]}], say: のちの}
+          upto: 1
+      # fact: nobumap-08
+      - 語り: 武田信玄も、上杉謙信も、毛利元就も、居城を移しませんでした。この中で、地図の上を動いていくのは、信長だけです。
+        figure: {type: territory, powers: *p4, steps: *s4, upto: 2}
+      # fact: nobumap-10
+      - 語り: そして、次の1国を開けたのは、のちの将軍、足利義昭でした。京へのぼる道です。
+        hook: true
+        figure: {type: territory, powers: *p4, steps: *s4, upto: 3}
+  # ================================================================ 第3章
+  - title: 望みしだいの領地を、断った信長　堺・大津・草津（1568年）
+    lines:
+      # fact: nobumap-10
+      - 語り: 1568年の9月。信長は、足利義昭を京へ連れていくために、軍勢を出します。
+        figure:
+          type: territory
+          powers: &p5 {織田: red, 徳川: blue, 浅井: orange, 六角: brown, 三好: purple, 朝倉: teal, 北畠: green}
+          steps: &s5
+            - {year: "1568", view: [134.4, 137.6, 33.8, 36.3], own: {織田: [尾張, 美濃, 北伊勢], 徳川: [三河], 浅井: [北近江], 六角: [南近江], 三好: [山城, 摂津, 河内, 和泉, 大和], 朝倉: [越前], 北畠: [南伊勢]}, people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.75, 35.76], face: [0.47, 0.53, 0.32]}]}
+            - {labels: [小谷], say: お市}
+            - {own: {織田: [南近江]}, took: [南近江], arrows: [[岐阜, [136.157, 35.146]]], labels: [[観音寺城, 136.157, 35.146]], say: 観音寺}
+            - {own: {織田: [山城, 摂津, 河内, 和泉, 大和]}, took: [山城, 摂津, 河内, 和泉, 大和], arrows: [[[136.157, 35.146], [135.78, 35.02]]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [135.76, 35.01], face: [0.47, 0.53, 0.32]}], say: 十日}
+            - {view: [135.0, 136.4, 34.2, 35.2], labels: [堺], say: 全部を}
+            - {labels: [[河内の北, 135.63, 34.75], [河内の南, 135.6, 34.5]], say: 河内}
+            - {labels: [[摂津, 135.35, 34.85]], say: 摂津も}
+            - {labels: [堺, [大津, 135.87, 35.01], [草津, 135.96, 35.02]], people: [], say: 大津}
+            - {view: [134.6, 136.4, 34.2, 35.3], arrows: [[[134.6, 34.5], 堺]], labels: [堺], say: 瀬戸内}
+            - {view: [135.55, 136.35, 34.8, 35.35], arrows: [[[136.1, 35.28], [135.88, 35.03]]], labels: [[大津, 135.87, 35.01]], say: 琵琶湖}
+            - {arrows: [[[136.3, 35.2], [135.98, 35.03]], [[136.25, 34.9], [135.98, 35.01]]], labels: [[草津, 135.96, 35.02]], say: 分かれ}
+            - {year: "1569", view: [135.6, 137.4, 33.8, 35.65], own: {織田: [南伊勢]}, took: [南伊勢], arrows: [[岐阜, 南伊勢]], say: 翌年の}
+            - {arrows: [[[136.7, 35.065], [135.98, 35.02]], [南伊勢, [136.65, 35.0]]], labels: [岐阜, [大津, 135.87, 35.01], [桑名, 136.7, 35.065]], say: 関所}
+            - {view: [134.4, 137.6, 33.8, 36.3], arrows: [[岐阜, [135.8, 35.03]]], labels: [岐阜, [京, 135.76, 35.01]], say: 赤い道}
+          upto: 1
+      # fact: nobumap-52, nobumap-10
+      - 語り: 北近江の浅井長政には、妹のお市を嫁がせ、味方にしてありました。道をふさぐのは、南近江の六角です。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 2}
+      # fact: nobumap-10
+      - 語り: 『信長公記』では、出発を告げたのが9月7日。13日には、もう、六角の観音寺の城に登っていました。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 3}
+      # fact: nobumap-10
+      - 語り: そのまま、京へ入ります。それから十日あまりで、京のまわりの5つの国と、隣の国が従った、とあります。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 4}
+      # fact: nobumap-47
+      - 語り: 地図が一気に赤くなりました。けれど、信長が全部を自分で治めたわけではありません。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 5}
+      # fact: nobumap-47
+      - 語り: たとえば河内は、北と南に分けて、2人の大名に与えました。摂津も、何人かの武将に支配させています。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 7}
+      # fact: nobumap-11
+      - 語り: 将軍になった義昭は、信長に、京のまわりで望みしだいに領地をやろう、と言います。信長は、これを断りました。
+      # fact: nobumap-11
+      - 語り: 代わりに、自分の代官を置いたのが、大津、草津、そして、堺です。
+        card: {head: "領地の代わりに", body: 堺・大津・草津に　代官}
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 8}
+      # fact: nobumap-51
+      - 語り: 堺は、瀬戸内海の、大事な港。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 9}
+      # fact: nobumap-51
+      - 語り: 大津は、琵琶湖の南がわの、港町。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 10}
+      # fact: nobumap-51
+      - 語り: 草津は、のちの東海道と中山道が分かれる所です。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 11}
+      # fact: nobumap-11
+      - 語り: 歴史学者の橋本政宣は、信長が、京のまわりを押さえて、自分だけの力の土台を固めようとしていた、と見ています。
+      # fact: nobumap-12
+      - 語り: 翌年の1569年。信長は、南伊勢の北畠を攻め、次男に、その家を継がせました。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 12}
+      # fact: nobumap-13
+      - 語り: そして、伊勢の国の関所で、通る人から、銭を取ることを、この先ずっと、やめさせます。
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 13}
+      # fact: nobumap-13
+      - 語り: 旅人の悩みになっていたからだ、と『信長公記』はいいます。
+      # fact: nobumap-15
+      - 語り: 岐阜から京へ、赤い道が1本につながった。ところが、その道を、身内が、断ち切りに来ます。
+        hook: true
+        figure: {type: territory, powers: *p5, steps: *s5, upto: 14}
+  # ================================================================ 第4章
+  - title: 琵琶湖を、船でひとまたぎ　囲まれた信長（1570年から1574年）
+    lines:
+      # fact: nobumap-15
+      - 語り: 1570年。信長が越前の朝倉を攻めていた時です。
+        figure:
+          type: territory
+          powers: &p6 {織田: red, 徳川: blue, 浅井: orange, 朝倉: teal, 六角: brown, 三好: purple, 一揆: brown}
+          steps: &s6
+            - {year: "1570", view: [134.4, 137.6, 33.8, 36.3], own: {織田: [尾張, 美濃, 伊勢, 山城, 大和, 摂津, 河内, 和泉, 南近江], 徳川: [三河], 浅井: [北近江], 朝倉: [越前]}, arrows: [[山城, 敦賀]]}
+            - {arrows: [[小谷, 敦賀]], labels: [小谷], say: 浅井長政}
+            - {arrows: [[[134.75, 34.42], [135.4, 34.6]], [[136.3, 34.9], [136.05, 35.08]]], labels: [[大坂本願寺, 135.52, 34.69], [三好, 134.75, 34.42], [六角, 136.3, 34.83]], say: 三好}
+            - {view: [135.75, 136.35, 34.9, 35.25], labels: [[宇佐山, 135.86, 35.03], [永原, 136.02, 35.1], [長光寺, 136.13, 35.115], 安土], say: 宇佐山}
+            - {view: [134.4, 137.6, 33.8, 36.3], labels: [岐阜], say: 和睦}
+            - {year: "1571", view: [135.55, 136.75, 34.88, 35.62], labels: [[佐和山（織田）, 136.269, 35.279]], say: 明けて}
+            - {labels: [[坂本, 135.878, 35.07], [佐和山（織田）, 136.269, 35.279]], say: 比叡山}
+            - {year: "1573", labels: [[坂本, 135.878, 35.07], [佐和山（織田）, 136.269, 35.279]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [136.36, 35.27], face: [0.47, 0.53, 0.32]}], say: "1573年"}
+            - {view: [135.75, 136.45, 34.95, 35.4], labels: [[坂本, 135.878, 35.07], [佐和山（織田）, 136.269, 35.279]], say: "3千人"}
+            - {view: [135.55, 136.75, 34.88, 35.62], arrows: [[[136.2, 35.3], [136.03, 35.23]], [[136.03, 35.23], [135.91, 35.085]]], labels: [[坂本, 135.878, 35.07]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [135.83, 35.2], face: [0.47, 0.53, 0.32]}], say: 湖を渡}
+            - {view: [135.0, 137.9, 34.7, 36.6], own: {織田: [越前, 北近江, 若狭]}, took: [越前, 北近江, 若狭], arrows: [[[136.2, 35.3], 越前]], people: [], say: 朝倉が}
+            - {view: [136.0, 136.65, 35.2, 35.58], arrows: [[小谷, [136.305, 35.385]]], labels: [長浜, 小谷], say: 羽柴秀吉}
+            - {year: のちに, view: [135.55, 136.75, 34.88, 35.62], labels: [[坂本, 135.878, 35.07], 長浜, [大溝, 136.02, 35.3], 安土], say: 大溝}
+            - {year: "1573", view: [135.4, 137.2, 35.0, 36.5], labels: [[一乗谷, 136.295, 35.999]], say: 一度取}
+            - {year: "1574", own: {"": [越前]}, say: 翌年の}
+            - {view: [135.2, 137.6, 35.0, 36.8], own: {一揆: [越前]}, say: 一揆の}
+          upto: 1
+      # fact: nobumap-15
+      - 語り: 背中の北近江で、妹の夫、浅井長政が敵に回りました。縁者のうえに、北近江をまるごと任せていた相手です。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 2}
+      # fact: nobumap-15, nobumap-32
+      - 語り: 南の六角も、三好も、敵に戻る。大坂の本願寺とも、戦いが始まります。赤い色は、いまにもちぎれそうに見えます。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 3}
+      # fact: nobumap-14
+      - 語り: 信長の手は、地味なものでした。近江の道ぞいの城に1つずつ、家臣を残していったのです。宇佐山、永原、長光寺、安土。
+        card: {head: "近江の道ぞいの城", body: 宇佐山・永原・長光寺・安土}
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 4}
+      # fact: nobumap-15
+      - 語り: そして、戦いながら、和睦も使います。11月に六角と。12月にも、敵と話をつけ、年の暮れに岐阜へ帰りました。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 5}
+      # fact: nobumap-16
+      - 語り: 明けて2月。浅井が守っていた、佐和山の城が開きます。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 6}
+      # fact: nobumap-16
+      - 語り: 9月、比叡山を焼いたあと、ふもとの志賀郡を明智光秀に与え、坂本に置きました。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 7}
+      # fact: nobumap-17
+      - 語り: 1573年。将軍の義昭との戦いは、琵琶湖が境目になる。信長は、そう読んで、先に、大船を造らせます。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 8}
+      # fact: nobumap-17
+      - 語り: 3千人でも、5千人でも、一度に渡してしまえる船でした。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 9}
+      # fact: nobumap-17
+      - 語り: 7月6日。信長は、風の吹く中、その船で湖を渡り、坂本へ着きます。
+        card: {head: "琵琶湖の大船", body: 3千から5千人を　一度に}
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 10}
+      # fact: nobumap-53, nobumap-18
+      - 語り: 義昭は、敗れて、将軍の座を追われました。続いて、朝倉が滅び、浅井も滅びます。敵は、1つずつ消えていきました。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 11}
+      # fact: nobumap-18
+      - 語り: 浅井長政の領地は、羽柴秀吉へ。秀吉は、湖のほとりに新しい城を築きます。長浜です。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 12}
+      # fact: nobumap-27
+      - 語り: のちには、安土と大溝も加わります。滋賀県の資料は、城で琵琶湖を囲んで、人と荷物の行き来を強めた、と説明しています。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 13}
+      # fact: nobumap-19
+      - 語り: ところが、一度取って、まるごと失った国があります。越前です。信長は、朝倉の家来だった男に、この国を任せました。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 14}
+      # fact: nobumap-19
+      - 語り: 翌年の1月、その男は、国の侍たちに攻められて、死にます。おごって、仲間に無礼だったからだ、と『信長公記』はいいます。
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 15}
+      # fact: nobumap-19
+      - 語り: 越前は、一揆の国になりました。取ることはできても、任せた先で、失ってしまったのです。
+        tone: 重い
+        figure: {type: territory, powers: *p6, steps: *s6, upto: 16}
+      # fact: nobumap-22
+      - 語り: 次に越前を取った時、信長は、任せ方を変えます。
+        hook: true
+  # ================================================================ 第5章
+  - title: 「互いに、磨き合え」　越前の国割り（1575年）
+    lines:
+      # fact: nobumap-20
+      - 語り: その前に、足もとです。1574年、尾張と伊勢の境、長島の一揆を、数百そうの舟で囲んで滅ぼします。長島の城は、滝川一益に預けました。
+        figure:
+          type: territory
+          powers: &p7 {織田: red, 徳川: blue, 武田: purple, 一揆: brown, 上杉: green}
+          steps: &s7
+            - {year: "1574", view: [136.0, 137.6, 34.4, 35.7], own: {織田: [尾張, 美濃, 伊勢, 志摩, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭], 一揆: [越前, 加賀], 徳川: [三河, 遠江], 武田: [甲斐, 信濃, 駿河], 上杉: [越後, 越中]}, arrows: [[[136.85, 34.85], 長島]], labels: [長島]}
+            - {year: "1575", view: [136.0, 139.2, 34.3, 36.0], arrows: [[美濃, [137.5, 34.97]]], labels: [[長篠, 137.56, 34.92]], say: 長篠}
+            - {view: [135.4, 137.4, 35.0, 36.8], arrows: [[敦賀, 越前]], labels: [敦賀], say: 越前へ}
+            - {own: {織田: [越前, 南加賀]}, took: [越前, 南加賀], arrows: [[[136.08, 35.75], [136.27, 36.3]]], say: 十日}
+            - {view: [135.7, 136.95, 35.3, 36.35], labels: [[柴田勝家, 136.22, 36.06]], say: 柴田勝家}
+            - {labels: [[柴田勝家, 136.22, 36.06], [前田・佐々・不破, 136.17, 35.9]], say: 前田利家}
+            - {labels: [[柴田勝家, 136.22, 36.06], [前田・佐々・不破, 136.17, 35.9], [金森・原, 136.49, 35.98], [武藤, 136.06, 35.65]], say: 残りの}
+            - {arrows: [[[136.17, 35.9], [136.2, 36.04]]], labels: [[柴田勝家, 136.22, 36.06], [前田・佐々・不破, 136.17, 35.9]], say: 目付}
+            - {view: [135.5, 137.1, 35.4, 36.5], labels: [[柴田勝家, 136.22, 36.06], [前田・佐々・不破, 136.17, 35.9]], say: 合う形}
+            - {view: [134.6, 138.4, 34.0, 36.6], arrows: [[岐阜, 越前]], labels: [岐阜], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [137.1, 35.72], face: [0.47, 0.53, 0.32]}], say: 何事も}
+            - {view: [134.6, 137.4, 34.0, 36.0], labels: [[京, 135.76, 35.01]], say: 奉行や}
+            - {view: [135.4, 137.4, 34.9, 36.8], labels: [[柴田勝家, 136.22, 36.06]], people: [], say: 権限を}
+            - {view: [134.6, 138.4, 34.0, 36.6], arrows: [[岐阜, 播磨], [岐阜, 越前]], labels: [岐阜], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: [137.1, 35.72], face: [0.47, 0.53, 0.32]}], say: 任せれ}
+          upto: 1
+      # fact: nobumap-54
+      - 語り: 翌年の5月には、長篠で武田勝頼を破ります。三河と遠江は、家康のもの。家康の長年の愁いが晴れた、といいます。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 2}
+      # fact: nobumap-22
+      - 語り: それから、信長は、ふたたび、越前へ向かいました。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 3}
+      # fact: nobumap-22, nobumap-24
+      - 語り: 『信長公記』によれば、十日あまりで、越前と、加賀の南まで手に入れます。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 4}
+      # fact: nobumap-22
+      - 語り: 問題は、ここからです。今度は、1人には、任せませんでした。まず、柴田勝家に8つの郡。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 5}
+      # fact: nobumap-22
+      - 語り: 前田利家と、佐々成政と、不破光治。この3人には、まとめて、2つの郡。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 6}
+      # fact: nobumap-22
+      - 語り: 残りの郡も、また別の家臣たちに分けました。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 7}
+      # fact: nobumap-22
+      - 語り: そして、書き渡したおきてに、こうあります。3人は、勝家の目付として置く。3人の良し悪しは、勝家から知らせよ。
+        card: {head: "越前の国のおきて", body: 互いに　磨き合え}
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 8}
+      # fact: nobumap-22, nobumap-23
+      - 語り: 互いに磨き合うようにせよ。世界大百科事典は、この見張り合う形に、織田家の治め方の仕組みが表れている、とします。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 9}
+      # fact: nobumap-23
+      - 語り: おきてには、こんな言葉もあります。何事も、信長の言うとおりにせよ。信長のいる方へは、足も向けない、という心がけが大事だ。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 10}
+      # fact: nobumap-41
+      - 語り: 歴史学者の久野雅司は、信長の治め方は2つだった、といいます。1つは、奉行や代官を使って、自分で治める所。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 11}
+      # fact: nobumap-41
+      - 語り: もう1つは、軍を率いる家臣に権限を与えて、その地域を任せる所です。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 12}
+      # fact: nobumap-41, nobumap-23
+      - 語り: 任せれば、信長は、次の国へ向かえたはずです。しかも、任された者どうしが見張り合う。
+        figure: {type: territory, powers: *p7, steps: *s7, upto: 13}
+      # fact: nobumap-25
+      - 語り: その年の11月。信長は、もっと思い切ったものまで、人に渡してしまいます。
+        hook: true
+  # ================================================================ 第6章
+  - title: 「茶の湯の道具だけ」　安土から四方へ（1576年から1581年）
+    lines:
+      # fact: nobumap-25
+      - 語り: 長男の信忠に、家督と一緒に渡したのは、出発点の尾張と、苦労して取った美濃です。
+        figure:
+          type: territory
+          powers: &p8 {織田: red, 徳川: blue, 武田: purple, 上杉: green, 毛利: teal, 北条: ochre, 一揆: brown, 宇喜多: orange}
+          steps: &s8
+            - {year: "1575", view: [135.8, 138.2, 34.5, 36.2], own: {織田: [尾張, 美濃, 伊勢, 志摩, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 南加賀], 一揆: [加賀], 徳川: [三河, 遠江], 武田: [甲斐, 信濃, 駿河], 上杉: [越後, 越中], 毛利: [安芸, 備後, 周防, 長門, 石見, 出雲, 備中, 伯耆], 北条: [相模, 武蔵, 伊豆]}, people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 岐阜, face: [0.47, 0.53, 0.32]}]}
+            - {year: "1576", view: [135.2, 137.4, 34.6, 36.0], arrows: [[岐阜, 安土]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: 翌年の}
+            - {view: [134.6, 139.4, 34.0, 37.7], arrows: [[越後, [136.9, 36.5]]], labels: [[春日山城, 138.205, 37.146], 安土], people: [], say: 越後}
+            - {view: [135.45, 136.85, 34.7, 35.5], labels: [[京, 135.76, 35.01]], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: 京に近}
+            - {view: [133.6, 138.0, 33.5, 36.8], arrows: [[安土, 丹波], [安土, 姫路], [安土, 北ノ庄]], labels: [[明智光秀, 135.3, 35.15], [羽柴秀吉, 134.69, 34.83], [柴田勝家, 136.22, 36.06], [佐久間信盛, 135.5, 34.69], 安土], people: [], say: 四方へ}
+            - {year: "1577", view: [133.8, 136.4, 34.2, 35.9], own: {織田: [播磨, 但馬]}, took: [播磨, 但馬], arrows: [[姫路, 但馬]], labels: [姫路, [竹田城, 134.83, 35.3]], people: [], say: 秀吉は}
+            - {year: "1579", own: {織田: [丹波, 丹後]}, took: [丹波, 丹後], arrows: [[[135.878, 35.07], 丹波], [丹波, 丹後]], say: 光秀は}
+            - {view: [132.4, 136.2, 33.9, 36.0], own: {宇喜多: [備前, 美作]}, say: 宇喜多}
+            - {year: "1580", view: [135.2, 138.2, 35.2, 37.6], own: {織田: [加賀]}, took: [加賀], arrows: [[[136.1, 36.0], [136.42, 36.6]]], say: 勝家が}
+            - {view: [134.6, 136.8, 34.0, 35.6], labels: [大坂], say: 大坂の本願寺}
+            - {view: [133.6, 138.0, 34.0, 37.2], labels: [[明智光秀, 135.3, 35.15]], say: 光秀の}
+            - {labels: [[羽柴秀吉, 134.69, 34.83]], say: 次に}
+            - {labels: [[柴田勝家, 136.22, 36.06]], say: 勝家は}
+            - {view: [134.6, 138.4, 34.0, 36.6], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: かもし}
+            - {year: "1581", view: [133.4, 136.4, 34.2, 36.0], own: {織田: [因幡]}, took: [因幡], arrows: [[姫路, 因幡]], labels: [[鳥取, 134.24, 35.51]], people: [], say: 鳥取}
+            - {view: [135.4, 138.6, 35.4, 37.7], own: {織田: [能登, 越中]}, took: [能登, 越中], labels: [[七尾, 136.98, 37.01], [富山, 137.21, 36.69]], say: 能登}
+            - {view: [134.2, 137.4, 33.9, 35.6], own: {織田: [伊賀, 淡路]}, took: [伊賀, 淡路], labels: [[伊賀, 136.13, 34.75], [岩屋, 135.02, 34.59]], say: 次男の}
+            - {view: [136.0, 140.2, 34.3, 37.2], say: 大きな}
+          upto: 1
+      # fact: nobumap-25
+      - 語り: 手もとに残したのは、茶の湯の道具だけ。『信長公記』は、そう書いています。
+      # fact: nobumap-26
+      - 語り: 身軽になった信長は、翌年の2月、琵琶湖のほとりの安土へ移ります。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 2}
+      # fact: nobumap-26
+      - 語り: なぜ、安土だったのか。『日本の城がわかる事典』によると、越後の上杉謙信にそなえ、北陸の一揆を見張るため。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 3}
+      # fact: nobumap-26
+      - 語り: それに、岐阜よりずっと京に近く、琵琶湖の水運も握れるからでした。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 4}
+      # fact: nobumap-41, nobumap-28, nobumap-29, nobumap-30, nobumap-32
+      - 語り: ここから、地図は、四方へ同時に伸び始めます。西へは、明智光秀と、羽柴秀吉。北へは、柴田勝家。大坂には、佐久間信盛。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 5}
+      # fact: nobumap-29
+      - 語り: 秀吉は、播磨から、すぐに、北の但馬まで攻めて、弟に城を預けます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 6}
+      # fact: nobumap-28
+      - 語り: 光秀は、丹波で、いったん土地の侍に背かれながらも、丹後と合わせて、2つの国をまとめました。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 7}
+      # fact: nobumap-31
+      - 語り: 同じころ、備前の宇喜多が許されて、信長につきます。取り次いだのは、秀吉でした。これは、家臣の国ではないので、色を分けておきます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 8}
+      # fact: nobumap-30, nobumap-24
+      - 語り: 次の年には、勝家が加賀をまとめます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 9}
+      # fact: nobumap-32
+      - 語り: この年、大坂の本願寺も、大坂を退きました。戦いの始まりから、足かけで、11年です。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 10}
+      # fact: nobumap-32
+      - 語り: すると、信長は、この戦を受け持っていた佐久間信盛を、追放してしまいます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 10}
+      # fact: nobumap-32
+      - 語り: 突きつけた長い書状に、こうあります。丹波での光秀の働きは、天下に面目をほどこした。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 11}
+      # fact: nobumap-32
+      - 語り: 次に、秀吉。いくつもの国での働きは、比べるものがない。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 12}
+      # fact: nobumap-32
+      - 語り: 勝家は、それを聞いて、この春、加賀の一国を平らげたのだ、と。
+        card: {head: "信盛を責めた書状", body: 光秀・秀吉・勝家の　働きを並べる}
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 13}
+      # fact: nobumap-32
+      - 語り: 磨き合え、という、あのおきては、越前だけの話ではなかったのかもしれません。任された者は、ほかの者の働きと、比べられていました。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 14}
+      # fact: nobumap-29
+      - 語り: 明くる年、秀吉は鳥取を落として、因幡をまとめます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 15}
+      # fact: nobumap-30, nobumap-42
+      - 語り: 前田利家は能登を、佐々成政は越中をもらいました。ただ、越中の魚津では、このあとも、上杉と激しい戦いが続きます。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 16}
+      # fact: nobumap-33, nobumap-34
+      - 語り: 次男の信雄たちは、伊賀を。淡路島では、岩屋の城が明け渡されました。
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 17}
+      # fact: nobumap-35
+      - 語り: 残る東に、まだ大きな色が並んでいます。まず、武田です。
+        hook: true
+        figure: {type: territory, powers: *p8, steps: *s8, upto: 18}
+  # ================================================================ 第7章
+  - title: 「年をとって、遠い国へやるのは」　最大の地図（1582年3月）
+    lines:
+      # fact: nobumap-35
+      - 語り: 1582年の3月。信長の軍は、武田勝頼を滅ぼします。その月の29日には、取った国の分け方が決まりました。
+        figure:
+          type: territory
+          powers: &p9 {織田: red, 徳川: blue, 武田: purple, 上杉: green, 毛利: teal, 北条: ochre, 宇喜多: orange}
+          steps: &s9
+            - {year: "1582", view: [136.2, 140.0, 34.4, 37.2], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 越中, 淡路], 徳川: [三河, 遠江], 武田: [甲斐, 信濃, 駿河], 宇喜多: [備前, 美作], 毛利: [安芸, 備後, 周防, 長門, 石見, 出雲, 備中], 上杉: [越後], 北条: [相模, 武蔵, 伊豆]}, arrows: [[美濃, 信濃], [信濃, 甲斐]]}
+            - {own: {織田: [甲斐, 信濃, 上野], 徳川: [駿河]}, took: [甲斐, 信濃, 上野, 駿河], say: 取った国の分け}
+            - {labels: [[河尻秀隆, 138.57, 35.67], [森長可, 138.195, 36.566], [滝川一益, 139.06, 36.39]], say: 甲斐は}
+            - {view: [135.8, 140.4, 34.4, 37.4], arrows: [[長島, 厩橋]], labels: [[滝川一益, 139.06, 36.39]], say: 声をか}
+            - {view: [135.8, 141.2, 34.4, 37.4], arrows: [[厩橋, [139.9, 35.8]]], labels: [厩橋], say: 関東}
+            - {view: [136.6, 139.8, 34.8, 37.1], arrows: [[甲斐, 信濃]], labels: [[甲府, 138.57, 35.67]], say: 国のお}
+          upto: 2
+      # fact: nobumap-35
+      - 語り: 甲斐は、河尻秀隆。上野は、滝川一益。信濃は、郡ごとに分けて、森長可たちへ。駿河は、家康へ。
+        figure: {type: territory, powers: *p9, steps: *s9, upto: 3}
+      # fact: nobumap-36
+      - 語り: 一益に、信長は、こう声をかけた、と『信長公記』にあります。
+        figure: {type: territory, powers: *p9, steps: *s9, upto: 4}
+      # fact: nobumap-36
+      - 語り: 年をとって、遠い国へやるのは、痛ましいことだが、関東八州の警固を申しつける。
+        tone: しみじみ
+        figure: {type: territory, powers: *p9, steps: *s9, upto: 5}
+      # fact: nobumap-36
+      - 語り: 老後の誉れに、上野にいてくれ。東国の取り次ぎも任せる、というのです。
+        tone: しみじみ
+      # fact: nobumap-37
+      - 語り: 甲斐と信濃にも、国のおきてが出ます。関所で、銭を取るな。受け持ちの郡では、道を造れ。伊勢でも、ここでも、道でした。
+        card: {head: "甲斐・信濃のおきて", body: 関所で取るな　道を造れ}
+        figure: {type: territory, powers: *p9, steps: *s9, upto: 6}
+      # fact: nobumap-38
+      - 語り: さて、ここで数えてみます。昔の日本は、66の国に、壱岐と対馬を足して、全国としました。
+        figure:
+          type: territory
+          powers: &p10 {織田: red, 徳川: blue, 宇喜多: orange}
+          steps: &s10
+            - {year: "1582", view: [132.6, 140.2, 33.4, 37.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野]}}
+            - {view: [131.0, 146.0, 30.8, 41.6], say: "66の"}
+            - {view: [132.6, 140.2, 33.4, 37.6], own: {織田: [越中, 淡路]}, took: [越中, 淡路], say: 斜線の}
+            - {own: {徳川: [三河, 遠江, 駿河], 宇喜多: [備前, 美作]}, say: 同盟の}
+            - {view: [131.0, 146.0, 30.8, 41.6], say: "38か"}
+            - {view: [133.0, 139.4, 33.6, 37.2], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: すべて}
+            - {view: [134.4, 136.9, 34.0, 35.5], labels: [[京, 135.76, 35.01]], people: [], say: 京を中}
+            - {view: [132.6, 140.2, 33.4, 37.6], say: いっぽ}
+            - {arrows: [[北ノ庄, 魚津], [姫路, 備中高松], [長島, 厩橋]], labels: [[柴田勝家, 137.4, 36.82], [羽柴秀吉, 133.82, 34.69], [滝川一益, 139.06, 36.39]], say: 勝家は}
+            - {view: [134.2, 137.0, 34.0, 35.8], labels: [[明智光秀, 135.3, 35.15], [京, 135.76, 35.01]], say: すぐ隣}
+          upto: 2
+      # fact: nobumap-39, nobumap-48
+      - 語り: 信長とその家臣、それに従った大名の国は、この動画の数え方で、26。まだ固まっていない、斜線の越中と淡路も、入れた数です。
+        card: {head: "1582年の国の数", body: 信長と家臣　26か国}
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 3}
+      # fact: nobumap-39, nobumap-31, nobumap-35, nobumap-54
+      - 語り: これに、同盟の徳川の3か国と、味方についた宇喜多の2か国を足すと、31。66の半分は33ですから、半分近くです。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 4}
+      # fact: nobumap-39
+      - 語り: 旺文社の日本史事典は、38か国を支配した、とします。どこまでを数えるかで変わるのです。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 5}
+      # fact: nobumap-40
+      - 語り: では、信長は、日本のすべてを取るつもりだったのでしょうか。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 6}
+      # fact: nobumap-40
+      - 語り: 歴史学者の金子拓は、当時の天下とは、日本全国ではなく、京を中心とした畿内のことだった、といいます。全国統一の意志は、なかったのではないか、と。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 7}
+      # fact: nobumap-40
+      - 語り: いっぽう、全国制覇を目ざした、と書く百科事典もあります。答えは、分かれたままです。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 8}
+      # fact: nobumap-42, nobumap-36
+      - 語り: ただ、地図を見ると、1つ、気になることがあります。勝家は越中の魚津。秀吉は備中の高松。一益は関東。任された者が、端へ端へと散っています。
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 9}
+      # fact: nobumap-42, nobumap-28
+      - 語り: そして、京のすぐ隣、丹波には、明智光秀がいました。
+        hook: true
+        figure: {type: territory, powers: *p10, steps: *s10, upto: 10}
+  # ================================================================ 第8章
+  - title: 色が、はがれていく　本能寺のあとの甲斐・信濃・上野（1582年6月）
+    lines:
+      # fact: nobumap-42
+      - 語り: 6月2日の、明け方。京の本能寺を、光秀の軍勢が取り囲みます。
+        tone: 重い
+        figure: null
+      # fact: nobumap-42
+      - 語り: 信長が討たれました。ここから、地図に、何が起きたか。
+        tone: 重い
+      # fact: nobumap-44, nobumap-36
+      - 語り: まず、いちばん東の上野。老後の誉れに、と送り出された滝川一益です。
+        figure:
+          type: territory
+          powers: &p11 {織田: red, 徳川: blue, 宇喜多: orange, 北条: ochre, 上杉: green}
+          steps: &s11
+            - {year: "1582年6月", view: [132.6, 140.2, 33.4, 37.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野, 越中, 淡路], 徳川: [三河, 遠江, 駿河], 宇喜多: [備前, 美作], 上杉: [越後], 北条: [相模, 武蔵, 伊豆]}, labels: [[本能寺, 135.76, 35.01]]}
+            - {view: [136.4, 140.2, 34.6, 37.2], labels: [[滝川一益, 139.06, 36.39]], say: 老後の}
+            - {own: {北条: [上野]}, took: [上野], arrows: [[武蔵, 上野]], labels: [[神流川, 139.12, 36.25]], say: 神流川}
+            - {year: 1582年6月から7月, view: [136.0, 140.0, 34.4, 37.0], arrows: [[厩橋, 信濃], [信濃, 長島]], labels: [長島], say: 長島へ}
+            - {year: 1582年6月, view: [136.9, 140.1, 34.3, 36.5], own: {"": [甲斐]}, labels: [[河尻秀隆, 138.57, 35.67]], say: 甲斐}
+            - {arrows: [[駿河, 甲斐]], labels: [[甲府, 138.57, 35.67]], say: 徳川家}
+            - {view: [136.6, 140.0, 34.1, 37.4], own: {"": [信濃]}, labels: [[森長可, 138.195, 36.566]], say: 森長可}
+            - {arrows: [[駿河, 信濃], [越後, 信濃], [武蔵, 信濃]], say: 南から}
+            - {year: 本能寺のあと, own: {徳川: [甲斐, 信濃], 上杉: [北信濃]}, took: [甲斐, 信濃, 北信濃], arrows: [[駿河, 甲斐], [甲斐, 信濃]], labels: [[北は上杉, 138.2, 36.75]], say: 自力で}
+            - {view: [132.6, 140.2, 33.4, 37.6], say: 赤では}
+            - {view: [136.4, 140.2, 34.6, 37.2], labels: [[甲斐, 138.6, 35.6], [信濃, 138.0, 36.2], [上野, 138.9, 36.5]], say: 共通点}
+            - {view: [134.4, 137.8, 34.0, 36.4], labels: [[越前, 136.35, 35.95], [近江, 136.2, 35.15]], say: 反対に}
+          upto: 2
+      # fact: nobumap-44
+      - 語り: 北条の軍勢に、神流川で敗れ、上野を失います。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 3}
+      # fact: nobumap-44
+      - 語り: 信濃を通り、なんとか、もとの領地、伊勢の長島へ帰り着いたのが、7月1日だった、といいます。国をもらって、3か月ほどでした。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 4}
+      # fact: nobumap-43
+      - 語り: 次に甲斐。河尻秀隆は、武田のもとの家臣たちの一揆に襲われます。6月18日、殺されました。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 5}
+      # fact: nobumap-43
+      - 語り: 世界大百科事典は、この一揆を、徳川家康があおったもの、とします。日本人名大辞典は、そこまでは書いていません。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 6}
+      # fact: nobumap-45, nobumap-35
+      - 語り: そして、信濃。北の4つの郡を任された森長可も、退きます。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 7}
+      # fact: nobumap-45
+      - 語り: 空いた信濃を、南から徳川、北から上杉、東から北条が、ねらいました。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 8}
+      # fact: nobumap-46
+      - 語り: 歴史学者の平山優によれば、家康は、北の上杉領をのぞく信濃と、甲斐を、自力で切り取りました。上野は、失われました。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 9}
+      # fact: nobumap-46
+      - 語り: もとは、織田の国。でも、地図の色は、もう赤ではありません。
+        tone: 重い
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 10}
+      # fact: nobumap-35, nobumap-44, nobumap-45
+      - 語り: はがれた国には、共通点があります。どれも、もらって3か月ほど。国の侍となじむには、短すぎたのかもしれません。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 11}
+      # fact: nobumap-22, nobumap-28, nobumap-16, nobumap-18
+      - 語り: 反対に、越前や近江は、任せてから何年もたっています。
+        figure: {type: territory, powers: *p11, steps: *s11, upto: 12}
+      # fact: nobumap-23
+      - 語り: そして、もう1つ。越前のおきてを、覚えているでしょうか。何事も、信長の言うとおりにせよ。
+        hook: true
+  # ================================================================ まとめ
+  - title: まとめ：信長の領地は、どうして広がり、どうして、ばらけたのか
+    lines:
+      # fact: nobumap-05, nobumap-15, nobumap-18
+      - 語り: どうして、広がったのか。地図から見えてくるのは、3つです。1つめは、敵を、1つずつ離したこと。手を結び、和睦をはさみ、順に片づけていきました。
+        figure:
+          type: territory
+          powers: &p12 {織田: red, 徳川: blue, 宇喜多: orange, " ": [212, 205, 190]}
+          steps: &s12
+            - {year: "1562", view: [136.0, 139.2, 34.3, 36.0], own: {織田: [尾張]}, labels: [[清須, 136.842, 35.187]]}
+            - {own: {徳川: [三河]}, arrows: [[尾張, 美濃]], say: 手を結}
+            - {year: "1576", view: [134.9, 137.7, 33.9, 35.9], own: {織田: [尾張, 美濃, 伊勢, 志摩, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 南加賀], 徳川: [遠江]}, arrows: [[清洲, 岐阜], [岐阜, 安土]], labels: [[清須, 136.842, 35.187], [小牧山, 136.913, 35.293], 岐阜], people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: 清須}
+            - {labels: [堺, [大津, 135.87, 35.01], [津島, 136.735, 35.175]], people: [], say: 港と道}
+            - {year: "1582", view: [132.6, 140.2, 33.4, 37.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 甲斐, 信濃, 上野, 越中, 淡路], 徳川: [遠江, 駿河], 宇喜多: [備前, 美作]}, labels: [[柴田勝家, 136.22, 36.06], [羽柴秀吉, 134.69, 34.83], [明智光秀, 135.3, 35.15], [滝川一益, 139.06, 36.39]], say: 取った}
+            - {people: [{name: 織田信長, image: paintings/nobunaga_portrait_chokoji.jpg, at: 安土, face: [0.47, 0.53, 0.32]}], say: 信長の}
+            - {own: {"": [甲斐, 信濃, 上野]}, people: [], say: 切れた}
+          upto: 2
+      # fact: nobumap-08, nobumap-11, nobumap-26, nobumap-27
+      - 語り: 2つめは、自分が動いたこと。清須、小牧、岐阜、安土。本拠ごと前へ出て、港と道と琵琶湖を押さえました。
+        figure: {type: territory, powers: *p12, steps: *s12, upto: 4}
+      # fact: nobumap-22, nobumap-41
+      - 語り: 3つめは、取った国を人に任せ、互いに磨き合わせたこと。だから、四方へ、同時に伸びられたのでしょう。
+        figure: {type: territory, powers: *p12, steps: *s12, upto: 5}
+      # fact: nobumap-23, nobumap-42
+      - 語り: では、なぜ、ばらけたのか。任された者たちをつないでいたのが、何事も信長の言うとおりに、という、ただ1本の線だったからでしょう。
+        figure: {type: territory, powers: *p12, steps: *s12, upto: 6}
+      # fact: nobumap-42
+      - 語り: その1本が切れたのです。
+        tone: 重い
+        figure: {type: territory, powers: *p12, steps: *s12, upto: 7}
+      # fact: nobumap-40
+      - 語り: このあと、赤い国々は、別の者の色に塗り替えられていきます。全国を1つにまとめたのは、豊臣秀吉でした。
+        figure:
+          type: territory          # 年号の札を出さないので別の図（year を空にすると空の札が残る）
+          powers: *p12
+          steps:
+            - {view: [132.6, 140.2, 33.4, 37.6], own: {織田: [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 南加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 越中, 淡路], 徳川: [三河, 遠江, 駿河], 宇喜多: [備前, 美作]}}
+            - {own: {" ": [尾張, 美濃, 伊勢, 志摩, 伊賀, 飛騨, 近江, 山城, 摂津, 河内, 和泉, 大和, 若狭, 越前, 加賀, 南加賀, 能登, 丹波, 丹後, 但馬, 播磨, 因幡, 越中, 淡路]}, say: 別の者}
+          upto: 2
+      # fact: nobumap-02, nobumap-03
+      - 語り: 始まりは、尾張の半分。その半分さえ思うに任せなかった男の足もとに、港が2つ、ありました。地図は、そこから広がったのです。
+        tone: しみじみ
+        figure: null
+      - 語り: あなたの住む町は、この地図の、どの色のところにありましたか。よければ、コメントで教えてください。チャンネル登録も、お願いします。

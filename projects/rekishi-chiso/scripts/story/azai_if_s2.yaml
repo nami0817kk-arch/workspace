@@ -1,0 +1,223 @@
+# 物語完結型ショート 浅井長政if s2（2026-12-15）。本編 scripts/azai-if-story.yaml（もしも浅井長政が信長を裏切らなかったら。12/19 12:00 公開）の第2章（長政は、なぜ信長を裏切ったのか）の「約束」から。12/20 11:00 に予約。
+# 形式は gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（浅井長政if_facts_20261213.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/azaiif/main/。点検表 approvals/azai-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azaiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：約束が破られた、という話（azaiif-10）→ 1570/4 背く（06）→ 浅井三代記の筋（10）→ 本ができたのは約100年後・史料的価値は低い（11）→ 同時代史料なし（11）→ 古いよしみ（12）→ 10年前は親しくなかったという見方（13）→ 定説なし（19）。
+# 約束が「無かった」とは言わない（「確認されていない」まで）。誰の見方かを毎回言う。
+# 計算：長政の死1573→寛文の末（1672ごろ）の献上＝約99年「100年近く」。1560→1570＝10年。
+# 理解テスト：①浅井長政が信長を裏切った理由の話 ②1570年4月に背いた ③信長が約束を破ったからという話は、100年近くあとの本『浅井三代記』に載るもので、同じ時代の史料では確認されていない ④理由に定説はない
+# 最後の問いの答え（史実より早く滅びていたかもしれない・推論）は本編の分岐1。
+title: 浅井長政｜破られた約束は、あったのか
+yt_title: 浅井長政が信長を裏切ったのは「約束を破られたから」？　その話は、100年近くあとの本に載る
+description: '浅井長政が織田信長を裏切ったのは、信長が「朝倉をおろそかにしない」という約束を破ったから、という話があります。載っているのは『浅井三代記』。長政の死から100年近くたって、加賀の殿様に献上された本です。
+
+
+  世界大百科事典は、この本を「史料的価値は低い」とし、歴史学者の渡邊大門さんは、約束を裏付ける同じ時代の史料は、今のところ確認されていない、と言います。裏切りの理由に、定説はありません。
+
+
+  本編では、もしも浅井長政が信長を裏切らなかったら浅井家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#浅井長政'
+- '#織田信長'
+- '#朝倉義景'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/azaiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azaiif_story_s2
+header:
+  tag: 浅井長政（信長の妹の夫）
+  title: 破られた約束は、《あったのか》
+now:
+- at: 浅井長政は
+  text: 裏切りの理由の話
+  point: 1
+- at: 1570年の4月
+  text: 元亀元年4月　越前 敦賀
+  point: 1
+- at: 浅井三代記は
+  text: 江戸の本『浅井三代記』
+  point: 2
+- at: 世界大百科事典は
+  text: 今の辞典と研究から
+  point: 2
+- at: 日本大百科全書は
+  text: 今の辞典と研究から
+  point: 1
+- at: 菊地浩之さんは
+  text: 永禄3年　近江 小谷
+  point: 0
+- at: 理由に定説は
+  text: 今の研究から
+  point: 1
+- at: もしも背かなければ
+  text: もしも
+  point: 1
+timeline:
+- label: '1560'
+- label: '1570'
+- label: 1670ごろ
+shots:
+  A05:
+    kind: ai
+    file: azaiif/short/A05.jpg
+    focus:
+    - 0.49
+    - 0.0
+    move: in
+    must: 長政とお市（信長の妹）の夫婦
+    text_y: 0.72
+  R03:
+    kind: ai
+    file: azaiif/short/R03.jpg
+    focus:
+    - 0.68
+    - 0.0
+    move: left
+    must: 行灯と古い本
+  A06:
+    kind: ai
+    file: azaiif/short/A06.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 夏の敦賀・金ヶ崎の海と軍勢
+  A05a:
+    kind: ai
+    file: azaiif/short/A05.jpg
+    focus:
+    - 0.62
+    - 0.0
+    move: left
+    must: お市（妹の結婚のとき）
+    text_y: 0.72
+  A16:
+    kind: ai
+    file: azaiif/short/A16.jpg
+    focus:
+    - 0.32
+    - 0.0
+    move: in
+    must: 父の久政（茶の着物）
+  R03a:
+    kind: ai
+    file: azaiif/short/R03.jpg
+    focus:
+    - 0.42
+    - 0.0
+    move: right
+    must: 積まれた古い本と行灯（浅井三代記）
+    text_y: 0.45
+  R02:
+    kind: ai
+    file: azaiif/short/R02.jpg
+    focus:
+    - 0.55
+    - 0.0
+    move: in
+    must: 夜の書院の巻物
+  R02a:
+    kind: ai
+    file: azaiif/short/R02.jpg
+    focus:
+    - 0.34
+    - 0.0
+    move: right
+    must: 行灯と、人のいない書院（史料が見つからない）
+  A03:
+    kind: ai
+    file: azaiif/short/A03.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 小谷城の山
+  A16a:
+    kind: ai
+    file: azaiif/short/A16.jpg
+    focus:
+    - 0.7
+    - 0.0
+    move: in
+    must: 裏切りの10年前、家を継いだころの若い長政
+    text_y: 0.76
+  A01:
+    kind: ai
+    file: azaiif/short/A01.jpg
+    focus:
+    - 0.28
+    - 0.0
+    move: in
+    must: 長政の顔
+    text_y: 0.74
+  M02:
+    kind: ai
+    file: azaiif/short/M02.jpg
+    focus:
+    - 0.78
+    - 0.0
+    move: left
+    must: もしもの場面（金色の空の下の領地と湖）
+lines:
+  # fact: azaiif-10, azaiif-11
+- 語り: "浅井長政は、信長に《約束を破られて》、裏切った、という話がある。｜だが、その約束は、確かめられていない。"
+  shots: [A05, R03]
+  tone: 強調
+  pause: 0.15
+  # fact: azaiif-06
+- 語り: "1570年の4月。信長が越前の朝倉を攻めるさなかに、長政は背いた。"
+  shot: A06
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-10
+- 語り: "浅井三代記は、こう書く。信長は、妹の結婚のとき、朝倉をおろそかにしない、と約束した。"
+  shot: A05a
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-10
+- 語り: "それを破ったので、父の久政が怒り、長政に、信長と縁を切らせた、と。"
+  shot: A16
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-11
+- 語り: "だが、この本が献上されたのは、長政の死から、100年近くあとだ。"
+  shot: R03a
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-11
+- 語り: "世界大百科事典は、架空の話が多く、史料の価値は低い、とする。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-11
+- 語り: "渡邊大門さんも、約束を裏付ける、同じ時代の史料は、未確認だ、と言う。"
+  shot: R02a
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-12
+- 語り: "日本大百科全書は、祖父の代からの、朝倉との古いつきあいを、理由に挙げる。"
+  shot: A03
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-13
+- 語り: "菊地浩之さんは、裏切りの10年前は、まだ、それほど親しくなかった、と見る。"
+  shot: A16a
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-19
+- 語り: "理由に、定説はない。｜では、もしも背かなければ、朝倉は、もっと早く滅びていたのか。"
+  shots: [A01, M02]
+  tone: 疑問
+  pause: 0.15

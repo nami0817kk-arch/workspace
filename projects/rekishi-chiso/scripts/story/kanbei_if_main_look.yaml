@@ -1,0 +1,310 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えた？（scripts/kanbei-if-story.yaml）。chiso/storymain.py が読む。
+# 12-15 後半担当が作成（12/20 12:00 公開予定）。azai_if_main_look.yaml の形。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：官兵衛の顔はサムネの TH（細面・白いものの混じる口ひげと短いあごひげ・茶色の陣羽織）にそろえ、兜を脱いだ絵は白い頭巾。新しい絵は N01〜N11。
+#   N08（海を渡る官兵衛）・N09（官兵衛と加藤清正。父子ではない）は「もしも」の場面（金色のセピア）。史実の行に使わない（第4〜6章の推論・もしもの行と、まとめのもしもの行だけ）。
+#   中津・石垣原・小倉の行に天守のある城を出さない。N11（1600年の広島城の想像。黒い下見板の天守）は広島を言う行だけ。KUM（熊本城、1611年の想像）は加藤家が領地を失う行だけ。
+#   季節（旧暦）：慶長5年8〜9月＝秋（N03・N04・N05・N07・Y15・Y21・SF・SG・SA）、10〜11月＝冬（N08・N09・T05）、元和9年8月＝秋（N06）。
+script: scripts/kanbei-if-story.yaml
+out: kanbeiif_story_main
+art_dir: out/story/kanbeiif/main
+main_art_dir: out/story/kanbeiif/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。金色がかった絵は「もしも」の場面の想像です。
+
+chapters:
+  0: {label: 序章 官兵衛は天下を狙えた？, now: null, dates: {}}
+  1: {label: 第1章 隠居の官兵衛は、なぜ9千人も集められた？, now: 慶長5年, dates: {16: 慶長5年8月20日, 18: 慶長5年8月25日, 20: 慶長5年8月12日, 22: 慶長5年9月9日, 23: null}}
+  2: {label: 第2章 官兵衛の手紙に、天下と書いてある？, now: 慶長5年9月, dates: {34: 慶長5年10月4日, 37: null}}
+  3: {label: 第3章 天下を狙ったという話は、誰が書いた？, now: null, dates: {41: 元和9年8月2日, 48: null, 50: 正徳3年（1713）, 52: 元文4年（1739）, 54: null}}
+  4: {label: 分岐1 もしも石垣原で負けていたら, now: null, dates: {58: 慶長5年9月13日, 62: 慶長5年9月15日, 63: null}}
+  5: {label: 分岐2 もしも、もう1か月続いたら, now: null, dates: {70: 慶長5年9月24日ごろ, 71: 慶長5年10月2日, 73: 慶長5年10月, 74: null}}
+  6: {label: 分岐3 もしも、東へ攻め上がったら, now: null, dates: {}}
+  7: {label: 第7章 攻め取った土地は、誰のものになった？, now: 慶長5年9月28日, dates: {94: 慶長5年 冬, 95: 慶長5年11月10日, 96: 慶長5年11月12日, 97: null, 98: 慶長6年2月, 99: 慶長5年11月12日, 101: null}}
+  8: {label: 第8章 黒田家は、このあとどうなった？, now: null, dates: {106: 元和5年（1619）, 107: 寛永9年（1632）, 111: null, 113: 明治4年（1871）}}
+  9: {label: まとめ もしも関ヶ原が1日で終わらなかったら, now: null, dates: {}}
+
+references:
+  - "貝原益軒『黒田家譜（益軒全集 巻之五）』（1704年の成立）・黒田長政『黒田長政遺言（日本教育文庫 家訓篇）』（1623年の遺言）・東京帝国大学史料編纂掛 編『吉川家文書之一（大日本古文書）』（1925）・金子堅太郎『黒田如水伝』（1916）・福本日南『黒田如水』（1911）"
+  - "宮川忍斎『関原軍記大成 巻之四十二（国史叢書）』（1713年の成立）・湯浅常山『常山紀談』（1739年に形ができた本）・作者不詳『古郷物語（国史叢書、解題とも）』（1916）"
+  - "林千寿「慶長五年の戦争と戦後領国体制の創出」（熊本大学 博士論文、2011）・光成準治「関ケ原における毛利家」（『関ケ原研究会寄稿集 関ケ原研究最前線』、2024）・小野寺光「『関ヶ原軍記大全』の構造と主題」（山口大学のリポジトリ）"
+  - "渡邊大門「黒田官兵衛が天下を狙っていたという話は、子の長政の遺言状に書かれた大嘘である」（Yahoo!ニュース エキスパート、2021）・渡邊大門「黒田長政と「恐るべき天才軍師」父・官兵衛との知られざる逸話３選」（Yahoo!ニュース エキスパート、2021）・渡邊大門「関ヶ原の裏で黒田官兵衛は九州を席巻！天下取りを狙ったという説は本当なのか？」（Yahoo!ニュース エキスパート、2026）"
+  - "香原斗志「黒田官兵衛は｢軍師｣ではなかった可能性が高い…それでも関ヶ原合戦前に見せた｢戦略家｣としてのさすがの行動」（プレジデントオンライン、2026）"
+  - "山川 日本史小辞典「黒田長政」「福島正則」「加藤清正」「宇喜多秀家」・日本人名大辞典「宮川忍斎」「大友義統」「栗山大膳」「加藤忠広」「小早川秀秋」・藩名・旧国名がわかる事典「福岡藩」「長州藩」・旺文社日本史事典「黒田騒動」「毛利氏」・世界大百科事典「石垣原」・デジタル大辞泉「常山紀談」・防府市歴史用語集「関ヶ原の戦い」（いずれもコトバンク）"
+
+no_tag_from: 118
+
+ai:
+  TH: {scene: 黒田官兵衛（想像図）。銀のお椀形の兜に茶色の陣羽織、秋の豊前の浜で采配を振り、後ろに兵と沖の船（サムネと同じ絵。Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N01: {scene: 官兵衛（想像図）。秋の夜、陣にした寺の座敷で、白い頭巾の官兵衛が行灯のそばで手紙を書く（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N02: {scene: 板の間の広間に積んだ金銀と、列になって並ぶ浪人たち。奥に座る白い頭巾の官兵衛（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N03: {scene: 中津の城の想像。秋の海辺の平城。石垣と堀と低い櫓だけで、天守はない（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N04: {scene: 秋の朝、城の門を出る軍勢と、馬上の官兵衛（想像。Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N05: {scene: 瀬戸内の海を急ぐ小さな早船と漕ぎ手（秋。Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N06: {scene: 長政の遺言の想像。秋の京の寺の座敷で、床に身を起こした年配の長政が、家老2人に書付を渡す（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N07: {scene: 石垣原の想像。別府の山すその秋の枯れ野でぶつかる2つの足軽の列（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N08: {scene: もしもの場面（金色のセピアの光）。冬の海を渡る船団と、船の舳先に座る官兵衛（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N09: {scene: もしもの場面（金色のセピアの光）。冬の丘から、東へ進む大軍を見下ろす官兵衛と加藤清正（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N10: {scene: 知らせの手紙を膝に置き、残念そうに海の方を見る白い頭巾の官兵衛（想像。旧暦10月。Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N11: {scene: 1600年の広島城の想像。川と堀に面した、黒い下見板の天守と低い櫓（Gemini 12-15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SO: {scene: 秋の夕方の大坂城の天守を城下から見上げる遠景（流用 terumoto-if S02）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SF: {scene: 秋の朝、瀬戸内の海を進む和船の一団と島影（流用 terumoto-if S03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  ST: {scene: 輝元（想像図）。40代後半の武将、御殿の座敷の上座（流用 terumoto-if S01）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SL: {scene: 行灯の灯のもとの文机に広げた書状と筆・硯（秋の夜）（流用 terumoto-if S05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SG: {scene: 秋の朝霧の関ヶ原の野。旗の列と槍の林の大軍（遠景）（流用 terumoto-if S07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SE: {scene: 御殿の広間の畳に広げた絵図と灯（人物なし）（流用 terumoto-if S08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IE: {scene: 家康（想像図）。陣幕の前の床几に座る老将（秋）（流用 terumoto-if S12）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HI: {scene: 吉川広家（想像図）。秋の山の陣幕の中で腕を組む40歳ほどの武将（流用 terumoto-if S14）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SA: {scene: 戦のあとの秋の野。倒れた旗と折れた槍、立ちのぼる煙（人物なし）（流用 terumoto-if S15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END: {scene: 終了画面用。夕暮れの瀬戸内の海と遠くの島影（右半分を空けた構図）（流用 terumoto-if S16）, crops: {left: [1.12, 0.45, 0.5]}, lock: [1.3, 0.615, 0.5]}
+  T05: {scene: 海沿いの峠道を南へ進む軍勢（遠景）（流用 muneshige T05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T08: {scene: 座敷で向き合う2人の武将の後ろ姿（流用 muneshige T08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T22: {scene: 頭巾をかぶり杖をつく老いた武士の後ろ姿（屋敷の廊下）（流用 muneshige T22）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KIY: {scene: 加藤清正（AIの想像図）（流用 kiyomasa K03）, pan: v, crops: {wide: [1.18, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5]}}
+  KUM: {scene: 1611年の熊本城（流用 kiyomasa K11）, pan: v, crops: {wide: [1.18, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5]}}
+  CHO: {scene: 帳簿に石高を書く手元（役所・蝋燭）（流用 fukushima F14）, pan: h, crops: {wide: [1.18, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5], face: [1.3, 0.5, 0.4]}}
+  KAR: {scene: 家老たちが書状を読む（後ろ姿と横顔・灯）（流用 fukushima F19）, pan: h, crops: {wide: [1.18, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5], face: [1.3, 0.5, 0.4]}}
+  GUN: {scene: 江戸前期の書斎の机の上の軍記の巻物と行灯（手元だけ）（流用 hideaki H07）, pan: h, crops: {close: [1.25, 0.45, 0.55], left: [1.18, 0.38, 0.5], right: [1.18, 0.62, 0.5], wide: [1.12, 0.5, 0.5]}}
+  GU2: {scene: 行灯の下で軍記の頁をめくる手（顔なし）（流用 hideaki H08）, pan: h, crops: {close: [1.25, 0.45, 0.55], wide: [1.12, 0.5, 0.5]}}
+  RJ: {scene: 書院で帳面を前に話し合う老中たち（流用 kaieki K04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  NI: {scene: 広間で2組に分かれてにらみ合う家臣たち（流用 kaieki K12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GAK: {scene: 系図の本を積んで確かめる学者の武士（流用 kaieki K21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  U23: {scene: 江戸城の書院で、年配の重臣の前に手をつく武士（昼）（流用 uesugi U23）, pan: h, crops: {wide: [1.18, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5]}}
+  Y15: {scene: 街道を西へ進む戦国の軍勢の遠景（旗の紋・字なし）。慶長5年旧暦8〜9月＝秋（流用 yoshitsugu_saigo Y15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y21: {scene: 夜の陣地、篝火と陣幕と柵（慶長5年旧暦9月14日の夜＝秋）。人物は小さな影だけ（流用 yoshitsugu_saigo Y21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SHO: {scene: 江戸時代の書庫に積まれた和綴じの古い本と巻物（字・題箋の文字は描かない）。行灯のやわらかい光（流用 yoshitsugu_saigo Y05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 文机に積まれた古い和本と頁を開いた一冊（人物なし）（流用 azaiif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MT4: {scene: 行灯のそばで巻紙に書状を書く武将の手元（字なし）（流用 azaiif MT4）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BYO: {scene: 病床の間。几帳と薬の器、差し込む朝の光（人物なし）。左の洋風のランプは切り出しで外す（流用 gamoif BYO）, pan: v, crops: {wide: [1.5, 0.66, 0.5]}, lock: [1.5, 0.66, 0.5]}
+  MG1: {scene: 明治初めの東京の官庁の門と、洋装の巡査の後ろ姿（流用 asaemon G16）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MG2: {scene: 明治の末の研究者の書斎（流用 adauchi G09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KOM: {scene: 蔵に積まれた米俵と運ぶ人足の後ろ姿（季節の物なし）（流用 ieyasuif S04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+
+credits:
+  paintings/kanbei_josui_portrait_color.jpg: 実在の絵　《黒田如水像》（崇福寺蔵の肖像の複製）
+  paintings/kanbei_yoshitaka_detail.jpg: 実在の絵　《黒田孝高像》（部分）
+  paintings/hanbei_nagamasa_kuroda2.jpg: 実在の絵　《黒田長政像》（1911年の模写）
+  paintings/kanbei_nagamasa_kounji.jpg: 実在の絵　《黒田長政像》（興雲寺蔵）江戸時代
+  paintings/hanbei_nagamasa_kuroda.jpg: 実在の絵　《黒田長政騎馬像》（部分）江戸時代
+  paintings/sekigahara_kikkawa_hiroie.jpg: 実在の絵　《吉川広家像》江戸時代
+  paintings/sekigahara_ii_naomasa.jpg: 実在の絵　《井伊直政像》江戸時代
+  paintings/nene_ieyasu_portrait.jpg: 実在の絵　狩野探幽《徳川家康像》17世紀
+  paintings/hidenaga_todo_takatora.jpg: 実在の絵　《藤堂高虎像》1907年の模写
+  paintings/sekigahara_toyotomi_hideyori.jpg: 実在の絵　《豊臣秀頼像》江戸時代
+  paintings/toshiie_portrait_ukita_hideie.jpg: 実在の絵　《宇喜多秀家像》
+  paintings/sekigahara_ishida_mitsunari.jpg: 実在の絵　《石田三成像》18〜19世紀ごろ
+  paintings/sekigahara_screen_gifu.jpg: 実在の絵　《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）
+  paintings/kanbei_otomo_yoshimune_yoshiiku.jpg: 実在の絵　落合芳幾 大友義統（『太平記拾遺』、後世の想像図）
+  paintings/sekigahara_kobayakawa_hideaki_portrait_trim.jpg: 実在の絵　《小早川秀秋像》17世紀（高台寺蔵）
+  paintings/kanbei_kato_kiyomasa_portrait.jpg: 実在の絵　《加藤清正像》江戸時代（とされる）
+  paintings/akechi_tadaoki_portrait.jpg: 実在の絵　《細川忠興像》江戸時代
+  paintings/kanbei_bungo_map_bnf.jpg: 実在の絵　《豊後国古地図》江戸時代（フランス国立図書館蔵）
+  paintings/kanbei_kokura_castle_ndl.jpg: 実在の絵　豊前小倉之城図（『日本古城絵図』江戸時代、国立国会図書館蔵）
+  paintings/kanbei_nakatsu_map_335_trim.jpg: 実在の絵　豊前中津城図（『日本古城絵図』江戸時代、国立国会図書館蔵）
+  paintings/kanbei_fukuoka_castle_306_ndl.jpg: 実在の絵　筑前国福岡城（『日本古城絵図』江戸時代、国立国会図書館蔵）
+  paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg: 実在の絵　歌川広重《六十余州名所図会 筑前》1855年
+
+paint_fx:
+  paintings/kanbei_josui_portrait_color.jpg: {crop: [0.04, 0.04, 0.96, 0.84]}
+  paintings/kanbei_nagamasa_kounji.jpg: {crop: [0.0, 0.33, 1.0, 1.0]}
+  paintings/hanbei_nagamasa_kuroda.jpg: {crop: [0.0, 0.5, 1.0, 1.0]}
+  paintings/sekigahara_ii_naomasa.jpg: {crop: [0.06, 0.42, 0.94, 0.93]}
+  paintings/nene_ieyasu_portrait.jpg: {crop: [0.08, 0.3, 0.92, 0.72]}
+  paintings/hidenaga_todo_takatora.jpg: {crop: [0.0, 0.46, 1.0, 0.92]}
+  paintings/akechi_tadaoki_portrait.jpg: {crop: [0.0, 0.55, 1.0, 0.98]}
+  paintings/sekigahara_screen_gifu.jpg: {crop: [0.025, 0.07, 0.975, 0.93]}
+  paintings/kanbei_bungo_map_bnf.jpg: {crop: [0.13, 0.03, 0.98, 0.78]}
+  paintings/kanbei_kokura_castle_ndl.jpg: {crop: [0.195, 0.11, 0.8, 0.9]}
+  paintings/kanbei_fukuoka_castle_306_ndl.jpg: {crop: [0.155, 0.115, 0.84, 0.88]}
+  paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg: {crop: [0.05, 0.1, 0.95, 0.62]}
+
+figures:
+  # 台本の2つの場面のうち、加藤清正の場面は20行目で出す（9〜10行では名前を言わないので、先に出てしまう）
+  - {from: 9, to: 10, spec: {type: territory, regions: kuni, powers: {黒田: blue, 加藤: green}, steps: [{year: "1600", view: [129.7, 132.9, 31.25, 34.1], own: {黒田: [豊前]}, labels: [[中津, 131.19, 33.61]], say: 中津}]}}
+  - {from: 12, to: 12, spec: null}   # 早船の絵を見せる
+  - {from: 21, to: 21, spec: null}   # 家康の手紙の札を見せる
+  - {from: 28, to: 29, spec: null}   # 広島の城と輝元を見せる
+  - {from: 59, to: 59, spec: null}   # 大友義統の絵
+  - {from: 72, to: 72, spec: null}   # 捕まえた船
+  - {from: 78, to: 78, spec: null}   # 長政と吉川広家
+  # 城の渡った日：台本の図は語りの言い方（「富来の城」）と項目の字が合わず3つ一度に出るので、行ごとに増やす
+  - {from: 70, to: 70, spec: {type: stats, title: 城が官兵衛に渡った日, items: [[安岐城・富来城, 9月24日ごろ, 論文の表]]}}
+  - {from: 71, to: 71, spec: {type: stats, title: 城が官兵衛に渡った日, items: [[安岐城・富来城, 9月24日ごろ, 論文の表], [富来城, 10月2日よりあと, 『黒田家譜』]]}}
+  - {from: 73, to: 73, spec: {type: stats, title: 城が官兵衛に渡った日, items: [[安岐城・富来城, 9月24日ごろ, 論文の表], [富来城, 10月2日よりあと, 『黒田家譜』], [小倉城, 10月19日まで, 論文の表]]}}
+  - {from: 83, to: 83, spec: {type: stats, title: 兵の数をくらべる, items: [[官兵衛, 1万3千あまり, 『黒田家譜』], [毛利, 2万あまり, 近江へ出す手はずの分]]}}
+  - {from: 91, to: 91, spec: null}
+
+shots:
+  # 序章（0〜7）
+  - 0 ai:TH wide
+  - 1 ai:N01 wide
+  - 1.1 ai:N11 wide
+  - 2 ai:SL wide
+  - 3 ai:R03 wide
+  - 4 part:paintings/sekigahara_screen_gifu.jpg wide
+  - 4.1 ai:N10 wide
+  - 5 ai:N08 wide
+  - 6 ai:N03 wide
+  - 7 ai:SE wide
+  # 第1章 慶長5年 中津（8〜23）
+  - 8 frame:paintings/kanbei_josui_portrait_color.jpg
+  - 9 ai:N03 wide
+  - 10 ai:Y21 wide
+  - 11 ai:SF wide
+  - 12 ai:N05 wide
+  - 13 ai:N02 wide
+  - 14 ai:N02 left
+  - 14.2 frame:paintings/kanbei_yoshitaka_detail.jpg
+  - 15 ai:Y15 right
+  - 15.1 ai:N02 right
+  - 16 ai:MT4 wide
+  - 16.1 frame:paintings/sekigahara_kikkawa_hiroie.jpg
+  - 17 ai:N01 left
+  - 18 frame:paintings/sekigahara_ii_naomasa.jpg
+  - 19 ai:IE wide
+  - 20 ai:KIY wide
+  - 21 ai:KIY left
+  - 22 ai:N04 wide
+  - 23 ai:N04 right
+  # 第2章 慶長5年9月・10月 官兵衛の手紙（24〜38）
+  - 24 frame:paintings/hidenaga_todo_takatora.jpg
+  - 25 ai:N01 wide
+  - 25.1 ai:R03 left
+  - 26 ai:Y21 wide
+  - 27 ai:SF left
+  - 28 ai:N11 wide
+  - 28.1 ai:ST wide
+  - 29 ai:SF wide
+  - 30 ai:SL left
+  - 31 frame:paintings/sekigahara_toyotomi_hideyori.jpg
+  - 32 frame:paintings/toshiie_portrait_ukita_hideie.jpg
+  - 33 frame:paintings/hanbei_nagamasa_kuroda2.jpg
+  - 34 ai:N10 wide
+  - 34.1 ai:HI wide
+  - 35 ai:N10 left
+  - 36 frame:paintings/sekigahara_kikkawa_hiroie.jpg
+  - 37 ai:TH right
+  - 37.2 ai:SL wide
+  - 38 ai:R03 wide
+  # 第3章 話の出どころ（39〜56）
+  - 39 ai:SHO wide
+  - 40 frame:paintings/hanbei_nagamasa_kuroda2.jpg
+  - 41 ai:N06 wide
+  - 42 ai:N06 left
+  - 42.1 ai:KIY wide
+  - 43 ai:SG wide
+  - 44 ai:N06 right
+  - 45 ai:RJ wide
+  - 46 ai:KAR wide
+  - 47 ai:KAR left
+  - 48 ai:GUN wide
+  - 49 ai:T08 left
+  - 50 ai:SHO wide
+  - 51 ai:GAK wide
+  - 52 ai:GU2 wide
+  - 52.2 ai:BYO wide
+  - 53 frame:paintings/sekigahara_ishida_mitsunari.jpg
+  - 53.1 ai:BYO wide
+  - 54 frame:paintings/nene_ieyasu_portrait.jpg
+  - 55 frame:paintings/hanbei_nagamasa_kuroda.jpg
+  - 55.2 ai:MG2 wide
+  - 56 ai:N11 left
+  # 分岐1 石垣原（57〜68）
+  - 57 ai:SE left
+  - 58 ai:N07 wide
+  - 59 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 60 ai:N07 wide
+  - 61 ai:N07 left
+  - 61.1 ai:Y15 left
+  - 62 ai:Y21 left
+  - 62.1 ai:TH left
+  - 63 ai:SA wide
+  - 63.1 ai:N03 left
+  - 64 frame:paintings/sekigahara_kobayakawa_hideaki_portrait_trim.jpg
+  - 65 frame:paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg
+  - 66 ai:SA left
+  - 67 frame:paintings/kanbei_nagamasa_kounji.jpg
+  - 68 part:paintings/sekigahara_screen_gifu.jpg right
+  # 分岐2 もう1か月（69〜81）
+  - 69 ai:N01 right
+  - 70 part:paintings/kanbei_bungo_map_bnf.jpg wide
+  - 72 ai:N05 left
+  - 72.1 ai:N05 right
+  - 73 ai:Y15 wide
+  - 74 ai:Y21 right
+  - 75 ai:Y15 wide
+  - 76 ai:SO wide
+  - 76.1 ai:N11 wide
+  - 77 ai:N08 wide
+  - 78 frame:paintings/hanbei_nagamasa_kuroda2.jpg
+  - 78.3 ai:HI left
+  - 79 ai:N08 right
+  - 79.1 ai:SL right
+  - 80 ai:N08 left
+  - 81 ai:N08 wide
+  # 分岐3 東へ（82〜92）
+  - 82 ai:N09 wide
+  - 83 ai:SG left
+  - 84 ai:KIY wide
+  - 84.2 ai:IE left
+  - 85 ai:N09 left
+  - 86 ai:N03 wide
+  - 88 frame:paintings/kanbei_nagamasa_kounji.jpg
+  - 88.2 ai:IE wide
+  - 89 frame:paintings/hanbei_nagamasa_kuroda.jpg
+  - 89.1 ai:GU2 wide
+  - 90 ai:N09 right
+  - 91 ai:N09 wide
+  - 92 ai:MT4 left
+  # 第7章 土地のゆくえ（93〜102）
+  - 93 frame:paintings/sekigahara_ii_naomasa.jpg
+  - 93.2 frame:paintings/kanbei_kokura_castle_ndl.jpg
+  - 94 ai:T05 wide
+  - 95 frame:paintings/kanbei_kato_kiyomasa_portrait.jpg
+  - 96 ai:SL left
+  - 97 frame:paintings/akechi_tadaoki_portrait.jpg
+  - 98 ai:CHO wide
+  - 98.2 frame:paintings/kanbei_nakatsu_map_335_trim.jpg
+  - 99 ai:MT4 wide
+  - 99.3 ai:IE wide
+  - 100 frame:paintings/hanbei_nagamasa_kuroda2.jpg
+  - 101 ai:T22 wide
+  - 102 ai:N10 left
+  - 102.2 frame:paintings/kanbei_nagamasa_kounji.jpg
+  # 第8章 福岡の黒田家（103〜113）
+  - 103 frame:paintings/kanbei_fukuoka_castle_306_ndl.jpg
+  - 104 ai:N08 right
+  - 104.1 frame:paintings/hanbei_nagamasa_kuroda2.jpg
+  - 104.2 frame:paintings/kanbei_josui_portrait_color.jpg
+  - 105 ai:KOM wide
+  - 106 ai:N11 right
+  - 107 ai:KUM wide
+  - 108 ai:NI wide
+  - 109 ai:U23 wide
+  - 110 ai:RJ wide
+  - 111 ai:KAR wide
+  - 112 ai:NI left
+  - 113 frame:paintings/kanbei_fukuoka_castle_306_ndl.jpg
+  - 113.1 ai:MG1 wide
+  # まとめ（114〜119）
+  - 114 ai:N08 wide
+  - 115 ai:N09 left
+  - 115.1 ai:N03 wide
+  - 115.2 frame:paintings/kanbei_nagamasa_kounji.jpg
+  - 116 ai:N06 wide
+  - 117 ai:N01 wide
+  - 118 ai:N04 wide
+  - 118.1 ai:N10 wide
+  - 119 ai:TH wide
+  - end ai:END left
+
+parts:
+  - {type: quote, from: 2, to: 2, label: 史料, text: この手紙は、／どうか、ご内密に, source: 藤堂高虎あての手紙の追い書き（『黒田如水伝』、今の言葉に）}
+  - {type: quote, from: 21, to: 21, label: 史料, text: 肥後と筑後、2つの国を進呈する。／でき次第、治めてよい, source: 家康から加藤清正へ（慶長5年8月12日、今の言葉に）}
+  - {type: quote, from: 44, to: 44, label: 史料, text: これは皆、／あるはずのないことだが, source: 『黒田長政遺言』（元和9年8月2日、今の言葉に）}
+  - {type: versus3, from: 56, to: 56, items: [[長政の遺言, 1623年], [常山紀談, 1739年], [左手の話（確かめた本）, 1911年]], every: 1.2}
+
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 20, note: 第1章 勢力図}
+  - {line: 56, note: 第3章 話の育ち方}
+  - {line: 80, note: 分岐2 表}
+  - {end: true, note: 終了画面の空き}

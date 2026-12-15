@@ -1,0 +1,400 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+TH.jpg:
+  when: 序章・第2章・分岐1・終わり。慶長5年9月の豊前の浜（もしもの想像図）
+  lines: 0,37,62,119
+  seen: 銀のお椀形の兜・茶の陣羽織・黒い鎧の細面で白まじりの細いひげの官兵衛が采配を向け、杖を脇に立てる。浜に松、沖に和船、後ろに赤白の無地の旗の兵。天守なし。字・紋なし。手指に崩れなし。油彩調
+  verdict: ok
+  sha256: 13e7773b5a8a8409bc1bcee2bf0c6e37ceed89b437fe24907c2620299651634f
+N01.jpg:
+  when: 慶長5年8月20日〜9月・秋の夜・陣の座敷（手紙を書く）／まとめ
+  lines: 1,17,18,25,69,117
+  seen: 白い頭巾・細面・白まじりのひげの官兵衛が行灯のそばの文机で巻紙に書く。脇に鎧と銀の兜と杖。障子の外に秋の草。巻紙の字は読めない文字風。紋・透かしなし。手指に崩れなし
+  verdict: ok
+  sha256: ae8444e9fd74ba160887d74e5b94d290a94fc88543b6d770bb1eb5a40a35cada
+N11.jpg:
+  when: 慶長5年9月の広島（毛利輝元の本拠）／元和5年（1619）福島正則の広島。九州ではない
+  lines: 1,28,56,76,106
+  seen: 川と堀に面した石垣の上の黒い下見板の五重の天守と低い櫓、周りに柳・秋の草・村屋根。人なし。字・紋なし。1600年の広島城（天守あり）として合う
+  verdict: ok
+  sha256: 41ffed2824de49bb7b546551ac180619f4e471f5365200a8c9c674c865c35b58
+SL.jpg:
+  when: 慶長5年9月・11月12日（秋〜初冬）・夜の座敷。人物なし
+  lines: 2,30,31,32,33,37,79,96,97
+  seen: 暗い座敷の赤い文机に広げた書状と筆・硯、行灯、床の間の花器にすすき。書状の字は読めない文字風。人なし。洋風の物なし
+  verdict: ok
+  sha256: 8676572ee3fef5be1bfa07a0e43711dd33c499bf70c1e5d73c4548a14edbff73
+R03.jpg:
+  when: 慶長5年9月〜の手紙・伝記の話。季節なし・座敷
+  lines: 3,25,38
+  seen: 暗い座敷の机に積んだ和本と開いた1冊、行灯。字は読めない文字風。人なし。洋風の物なし
+  verdict: ok
+  sha256: cb519a8bde74041559e53c68fea8b55b66de92c08fe00499f050a2c900250ec2
+paintings/sekigahara_screen_gifu.jpg:
+  when: 慶長5年9月15日・関ヶ原（合戦全般）
+  lines: 4,68
+  seen: 関ヶ原合戦図屏風（岐阜）の全景。金地に大軍の合戦・多数の旗と家紋。実在の絵。血や遺体の描写は細かく小さい
+  verdict: ok
+  sha256: 381344908f70d86c1c3a32671610c0bdcb4d917dd2f9967aa4acb0aefa1dbf12
+N10.jpg:
+  when: 慶長5年8月・10月4日の手紙／元和9年・終わり。縁側の海辺（想像・旧暦10月）
+  lines: 4,34,35,36,102,103,118
+  seen: 白い頭巾・白まじりのひげの官兵衛が縁側で書状を膝に広げて海を見る。膝元に杖。浜に松とすすき、沖に和船1艘、夕焼け。字は読めない。手指に崩れなし。雪・桜なし
+  verdict: ok
+  sha256: 0117d769958c5a744f57c77cf96bc3ac8f1de8890c9af88086cb6411e8c7630f
+N08.jpg:
+  when: もしもの場面（冬の海を渡る・分岐2・3・まとめ）。金色のセピア
+  lines: 5,77,78,79,80,81,104,114
+  seen: 銀のお椀形の兜・陣羽織・杖の官兵衛が舳先の床几に座り、後ろに兵2人。波の海に帆の和船団、夕焼け。字・紋なし。天守なし。冬の海として合う
+  verdict: ok
+  sha256: c0bad42c76530aeaca2cd05c943d9c37a97ba99c05acc1ae1bb78334a46b4911
+N03.jpg:
+  when: 慶長5年・中津（豊前）の秋／もしも城を失う（分岐1・3）
+  lines: 6,9,63,64,65,86,87,88,115
+  seen: 秋の海辺の平城を俯瞰。石垣・堀・低い櫓と屋敷の屋根のみで天守なし。黄金の田・茅葺の町家・和船。字・紋なし。1600年の中津として合う
+  verdict: ok
+  sha256: dd2a4d611e7cff385a980aa0b42ea5ff7dca61b6a752226a010814b7b972dc1d
+SE.jpg:
+  when: 慶長5年・序章と分岐1。屋内（広間・灯）。人物なし
+  lines: 7,8,57
+  seen: 御殿の広間の畳に広げた絵図（読めない線画）、行灯3つ、扇・うちわ・茶碗、すすきの花。人なし。洋風の物なし
+  verdict: ok
+  sha256: 90f4ed42dd75773478b4ece1e9f5f0ad956dc854a37e23c05871cf72bc36fd34
+paintings/kanbei_josui_portrait_color.jpg:
+  when: 慶長5年・官兵衛55歳（隠居・如水）
+  lines: 8,104
+  seen: 官兵衛（如水）の着色の肖像。白い頭巾・紺の着物・扇と巻紙・太刀。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 97d300b0fd9011bc968b938f11d399ddf92022e8e2e8262a9e47e2c17e47df51
+Y21.jpg:
+  when: 慶長5年旧暦9月14〜15日・夜の陣（秋）／分岐2の城が粘る場面
+  lines: 10,26,62,74
+  seen: 夜の陣地。篝火3つ・柵・陣幕、落ち葉、遠くに小さな人影。血・遺体なし。字・紋なし
+  verdict: ok
+  sha256: b82398c56fca5fed952e856955d17e8808958c712a1d96627b06fe0e148d6170
+SF.jpg:
+  when: 慶長5年・秋の朝・瀬戸内（鞆・上関の早船の連絡）
+  lines: 11,27,29
+  seen: 朝の瀬戸内に帆の和船3艘と島影。人は小さな影。洋風の物なし。字・紋なし。秋の朝として合う
+  verdict: ok
+  sha256: 39d313d0912829077055959c973f4db07dbe6662fb2a7641aa98b025097f8007
+N05.jpg:
+  when: 慶長5年・早船（連絡船）／10月2日の捕えた船（旧暦では冬の初め）
+  lines: 12,72
+  seen: 瀬戸内を漕ぎ進む和船、10数人の漕ぎ手と鎧の1人。島影、紅葉まじりの緑。字・紋なし。手指に崩れなし（注：10月2日は冬の初めだが、船の絵で季節の主張は弱い）
+  verdict: ok
+  sha256: c0d3c3f355a8465f7b8d565f75261cc0395b13f69ad1f5a8ade2dd2069adf2cf
+N02.jpg:
+  when: 慶長5年・中津の城の板間（金銀を積んで人を雇う）。秋
+  lines: 13,14,15
+  seen: 板の間に大判風の金と銀の塊を積み、浪人が列になり1人が袋を受け取る。奥に白い頭巾・白いひげの官兵衛と脇に杖。開いた戸の外に紅葉。字・紋なし。手指に崩れなし（注：金は大判・小判風の楕円で、慶長6年以前の貨幣として細かくは厳密でない）
+  verdict: ok
+  sha256: 4ea5e38c33a371d026977a502baa1e94b4071b078a84db5bc530d5b5fbf3c962
+paintings/kanbei_yoshitaka_detail.jpg:
+  when: 慶長5年・官兵衛が家来を叱る。肖像
+  lines: '14'
+  seen: 黒田孝高（官兵衛）の肖像の部分。白い頭巾・白い着物・床几と扇。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 8abfb80880745dd4cf80584547a6d58f74d2ef270a2bf936416952472cc61e5b
+Y15.jpg:
+  when: 慶長5年・秋〜初冬の軍勢の行軍（遠景）
+  lines: 15,61,73,75
+  seen: 枯れ野の街道を進む武者の長い列と無地の幟・槍、遠い山、一部紅葉。字・紋なし。天守なし。（注：行15は慶長5年の秋の初めで、枯れ野に少し紅葉の景色はやや進んだ秋だが、兵の行軍の遠景で可）
+  verdict: ok
+  sha256: e9baa5718425747f09eaa3034251d8524614bd4c433f06192ab0901475eee0f7
+MT4.jpg:
+  when: 慶長5年8月20日・11月12日・分岐3。夜の座敷
+  lines: 16,92,93,99
+  seen: 夜の机で書状を書く手元（顔なし）。白紙の巻紙・筆・硯・行灯。字なし。洋風の物なし
+  verdict: ok
+  sha256: d1f1ff15fd62b4ded1e516758729c756a3a517325db6d1d6dcaf9f47cc78abbe
+paintings/sekigahara_kikkawa_hiroie.jpg:
+  when: 慶長5年8月20日・10月4日。吉川広家
+  lines: 16,36
+  seen: 吉川広家の肖像。黒い束帯・笏。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 4d7119530d3e9679338827ab1f40a963ec9a96d64e3f0d47828095fdd8b13275
+paintings/sekigahara_ii_naomasa.jpg:
+  when: 慶長5年8月25日・9月28日。井伊直政
+  lines: 18,93
+  seen: 井伊直政の肖像。黒い束帯。上に賛（江戸時代の実物の筆の字）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: e7f2e64dcece0fb057dd8626c52f51fc761472e7207b03eaa671931412137ec0
+IE.jpg:
+  when: 慶長5年8月25日・分岐3・11月12日。家康（想像図）。秋
+  lines: 19,84,88,89,99,100
+  seen: 陣幕の前の床几に座る壮年の鎧姿の武将（髷）。すすきの野と霧の山。字・紋なし。家康の想像図として年格好は可（注：顔は特徴の薄い想像図）
+  verdict: ok
+  sha256: baa0e50c6111a1c2f6f7470cdf56ff5aa1fd15cb369f8efe8b9245eb66fefaac
+KIY.jpg:
+  when: 慶長5年8月12日・分岐3／元和9年のもしも。加藤清正（想像図）
+  lines: 20,21,42,84
+  seen: 長い黒い兜・黒ひげの加藤清正が長巻を持ち、石垣の前に立つ。石垣の上に屋根の端が少し見える（天守かは判別できない櫓の瓦屋根）。字・紋なし
+  verdict: ok
+  sha256: b939100b36df564712c862fe1c9c804440aaac06fc56a76615cecc48e406cd46
+N04.jpg:
+  when: 慶長5年9月9日・中津の城門から出陣（秋）／終わり
+  lines: 22,23,24,118
+  seen: 銀のお椀形の兜・ひげ・陣羽織・手に杖の官兵衛が馬上、後ろに足軽の列と白・赤の無地の旗。石垣と城門（天守なし）、すすき、海、紅葉。字・紋なし
+  verdict: ok
+  sha256: 383b3bb4ff6ffd7814cbe4c13ff344eff68fc7ab46b8b9adc13d5303c00c4c9c
+paintings/hidenaga_todo_takatora.jpg:
+  when: 慶長5年9月・藤堂高虎あての手紙の話。人物紹介
+  lines: '24'
+  seen: 藤堂高虎の肖像。黒い束帯・笏、上に賛（江戸時代の実物の筆の字）。実在の絵
+  verdict: ok
+  sha256: 641dfbb572bbf09d5cd5e96a95e2a1ebadd9c54f84a9c84e5c9a82725d8cd4de
+ST.jpg:
+  when: 慶長5年7月・毛利輝元（想像図）。座敷
+  lines: '28'
+  seen: 紺の着物で座る40〜50代の武将が座布団の上に座り、後ろに掛け軸・箪笥・行灯、花器にすすき。刀を脇に置く。字なし。写真風。左下の白い円筒は紙の行灯と見える
+  verdict: ok
+  sha256: a7b074975ab41021b1d4255e55731dfbbce94e1aa4873ad756d705e6dc56d35c
+paintings/sekigahara_toyotomi_hideyori.jpg:
+  when: 慶長5年9月・豊臣秀頼
+  lines: '31'
+  seen: 豊臣秀頼の肖像（烏帽子・黒い直垂）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 3750ed6c107be39c5c900189a057d64a33c0ff9a236ce87698d6e0dbed7a96c4
+paintings/toshiie_portrait_ukita_hideie.jpg:
+  when: 慶長5年9月・宇喜多秀家の領地の話
+  lines: '32'
+  seen: 宇喜多秀家の肖像（立烏帽子の黒い装束）、大太刀。右下に落款の印（読めない）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: cb82859835ed703becf01329f5668d0253441dbd9d6d5a6caf08ec2f8f9925fa
+paintings/hanbei_nagamasa_kuroda2.jpg:
+  when: 慶長5年9月・元和9年・10月。黒田長政
+  lines: 33,40,78,100,104
+  seen: 黒田長政の肖像（烏帽子・紺の装束・太刀）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: c7a8768db9354b119e459639325c2ecaff0041ea5ffd56de8d172f52734a4e77
+HI.jpg:
+  when: 慶長5年10月4日の手紙の相手・9月の仲介。吉川広家（想像図）。陣幕の中
+  lines: 34,78
+  seen: 陣幕の中で床几に座り腕を組む40歳ほどの鎧の武将。霧の山、すすき、行灯。字・紋なし。写真風（注：行34は旧暦10月で冬の初めだが、すすきと山の緑は初秋〜晩秋の範囲で目立たない）
+  verdict: ok
+  sha256: a08ee868966f7796a23c0d6532db7c950db1f9b072a8880b5f89edca03910c9f
+SHO.jpg:
+  when: 江戸時代・歴史の書物の話（1713年ほか）。屋内
+  lines: 39,40,50
+  seen: 書庫に積まれた和綴じの本と巻物、行灯。背表紙の字は読めない。人なし
+  verdict: ok
+  sha256: 94b2605c3415f09872d5b6b21f536a1eb8ffc3d3122587d40fc8ecd9aba52948
+N06.jpg:
+  when: 元和9年8月2日・京の寺の座敷（旧暦8月＝秋）。長政の遺言の想像
+  lines: 41,42,44,116
+  seen: 白い寝間着で床に身を起こした年配の長政が、紺の装束の家老2人に書付を渡す。膳に茶碗と徳利、障子の外にすすきと紅葉の枝。字は読めない。手指に崩れなし
+  verdict: ok
+  sha256: 09b5999865d6e4bfba1a13b0ec802995cbfec90b21e1c824cc4f4a5c3070c141
+SG.jpg:
+  when: 慶長5年・関ヶ原の朝霧の野（遠景）。10万騎の話・兵の数
+  lines: 43,83
+  seen: 朝霧の野に旗の列と槍の林の大軍、すすきの白い穂、遠い山。旗は無地。字・紋なし。秋の景色として合う
+  verdict: ok
+  sha256: a9108a8491c97d4a7d34922e47b39bdf37a29a8e81af0151e8a2464abbcbf201
+RJ.jpg:
+  when: 寛永ごろの江戸・老中への申し立て／1632年
+  lines: 45,110
+  seen: 書院で4人の年配の武士が巻物と帳面を前に話す。屏風・刀掛け・行灯。字は読めない。紋は着物の小さな点のみ
+  verdict: ok
+  sha256: a0cf3bed9f7a079858271fcf3bc5c1c8363d22bbba62d5d7084e243258c4b176
+KAR.jpg:
+  when: 元和9年・家老が書状を読む。灯の座敷
+  lines: 46,47,111
+  seen: 後ろ姿の家老たちが灯のそばの机で書状を読む。人物は顔が見えない。字は読めない
+  verdict: ok
+  sha256: bea237a2f8a967984ca28086fa1e57af3091d4acb8e66fb00ecbd6f6e8e033c1
+GUN.jpg:
+  when: 江戸前期・軍記の話。夜の書斎
+  lines: '48'
+  seen: 行灯のそばの机に広げた軍記の巻物と硯、積んだ本。人なし。字は読めない文字風
+  verdict: ok
+  sha256: 670ca2ce36a522e1edbbc15c95b93dec7418ab7f34a8719772896cf61d4cd8a5
+T08.jpg:
+  when: 江戸前期・軍記の「大たわけ」の話。座敷
+  lines: '49'
+  seen: 座敷で卓を挟み、髷の男の後ろ姿と、奥に影の鎧の武士。顔は見えない。洋風の物なし
+  verdict: ok
+  sha256: 4a752dacfa9e838498f3ab12881d33883760a2d4ee955634a406ce9729fd4384
+GAK.jpg:
+  when: 正徳3年（1713）・宮川忍斎。書斎
+  lines: '51'
+  seen: 書斎で本を積んで筆で書く髷の武士、刀掛け、金の松の屏風、行灯。本の字は読めない文字風
+  verdict: ok
+  sha256: 84ff6cf41b4be6ac7f576d6e0f40c8114050be7fa0c65a78d04c8f94cad50e13
+GU2.jpg:
+  when: 元文4年（1739）『常山紀談』／分岐3の引用。灯の下
+  lines: 52,89
+  seen: 行灯の灯で和本をめくる手（顔なし）。開いた頁に合戦の版画風の挿絵と本文（細かく読めない）。洋風の物なし
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+BYO.jpg:
+  when: 元文4年（1739）・病床の官兵衛の話の行52・53。人物なし
+  lines: 52,53,54,55
+  seen: 病床の間。几帳に掛けた着物、枕元の小机に薬の器と洋風のガラス筒の石油ランプ風の灯が左に残る。外に霧の竹。字なし。切り出しで画面の外（コマで確認：行52・53の4コマに洋風ランプなし）
+  verdict: ok
+  sha256: 19bb9ac2678043df7f190136a6ebda6828853efc7269855eb0e50a8a99f5771d
+paintings/sekigahara_ishida_mitsunari.jpg:
+  when: 慶長5年・石田三成の話（元文4年の話の中）
+  lines: '53'
+  seen: 石田三成の肖像（青い肩衣・脇差・扇）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 157226444811cd5fa80ed5380409108cde9083cfcc4dac146a5b9838e198f3cf
+paintings/nene_ieyasu_portrait.jpg:
+  when: 慶長5年・家康が長政の手を取る話
+  lines: '54'
+  seen: 徳川家康の肖像。黒い束帯・笏、背後の紋と帳。実在の絵。語る人物と合う（注：絵の紋は葵の紋で、人物名と合う）
+  verdict: ok
+  sha256: e419d62a1b3b73ce05fdad532d23e85a23c82fea8175ff54eed332db829ba9da
+paintings/hanbei_nagamasa_kuroda.jpg:
+  when: 慶長5年・家康が手を取った話・長政の命。黒田長政
+  lines: 55,89
+  seen: 黒田長政の騎馬像と上の戒名・賛の長い漢文（江戸時代の実物の字）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 2fbc961b271c2f904d718b2cf5aaeb088930fcefa24979d961a66f48242cb43a
+MG2.jpg:
+  when: 明治44年・研究者の書斎（明治の本）
+  lines: '55'
+  seen: 明治末の書斎で和服の研究者が本を開く。本棚・積んだ本・ガラス窓・洋風のランプ。明治の場面として合う（洋風のランプは明治のため可）。字は読めない
+  verdict: ok
+  sha256: fbbe349a822ccb2d1cdc34b69d9467242e996ec29d0e6308e3671a61068a5861
+N07.jpg:
+  when: 慶長5年9月13日・別府の石垣原（秋の枯れ野）
+  lines: 58,59,60,61
+  seen: 別府の山すその枯れ野で、白い旗の足軽の列と青い旗の足軽の列がぶつかる。山と海、湯けむり、すすき。血・遺体なし。字・紋なし。秋の景色として合う
+  verdict: ok
+  sha256: a2d8e4b45d2f9c6e88e06c29efc5ea026af05e44f899a68b7d6a0e40f11e50a5
+paintings/kanbei_otomo_yoshimune_yoshiiku.jpg:
+  when: 慶長5年9月・大友義統（石垣原）
+  lines: '59'
+  seen: 大友義統の錦絵（芳幾か広幸、太平記拾遺）。賛・題の字は実物の字。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 509f644abc1a1966fb17f790de9098a9313b4ceb89cf4e097c33a20c4eeaaf0e
+SA.jpg:
+  when: 分岐1・戦いのあとの野（秋）。人物なし
+  lines: 63,66,67
+  seen: 秋のすすきの野に倒れた旗竿と槍、遠くに立ちのぼる煙、朝の山。人なし。遺体・血なし
+  verdict: ok
+  sha256: 25b11c1bd50a016c1c48f60e3b24f188d51edeffdfedbef46dc3841c24e932d3
+paintings/sekigahara_kobayakawa_hideaki_portrait_trim.jpg:
+  when: 慶長5年・関ヶ原・小早川秀秋の寝返り
+  lines: '64'
+  seen: 小早川秀秋の肖像（黒い装束・笏、松の襖）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: d44a2eae099f622dd46944a9b49672f96c827b5a317a45525e08b6b5731663aa
+paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg:
+  when: 慶長5年・筑前50万石（筥崎）
+  lines: '65'
+  seen: 広重「六十余州名所図会 筑前 筥崎海中ヨリ」。青い海と松と帆舟と鳥居、題字は実物。実在の絵（江戸末期）
+  verdict: ok
+  sha256: ace23a07b53c0fc72c960fb1c3e603d5dddba96a6fbd90bd619f318b1ee95889
+paintings/kanbei_nagamasa_kounji.jpg:
+  when: 慶長5年・黒田長政（関ヶ原・命綱）／まとめ
+  lines: 67,88,102,115
+  seen: 黒田長政の肖像（烏帽子・紺の装束・太刀）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: 52cede87179d78cfaa80f33a4b3202455c12792a51a72d016d6254630bdf7c27
+paintings/kanbei_bungo_map_bnf.jpg:
+  when: 慶長5年9月24日・10月2日・豊後の2つの城（地図）
+  lines: 70,71
+  seen: 豊後周辺の古地図。山・川・城の印、手書きの地名（実物の字）。実在の絵
+  verdict: ok
+  sha256: 76aeecd1f027be4dfada82dcdb7a43d985b3d4fd0430a16087675ffa5c0d7365
+SO.jpg:
+  when: 慶長5年・大坂城下の夕景（毛利輝元）
+  lines: '76'
+  seen: 夕焼けの大坂城の黒と金の五重の天守と石垣、手前に町家の瓦屋根と提灯の小さな人影。大坂城として合う（九州ではない）
+  verdict: ok
+  sha256: 3f9c3564907e86b8fe81125a940606b0d471ebeb575139336e0ae0258b4c1b5d
+N09.jpg:
+  when: もしもの場面（冬の丘から東へ進む大軍）。金色のセピア
+  lines: 82,85,90,91,115
+  seen: 銀のお椀形の兜・陣羽織・杖の官兵衛（後ろ向き）と、長い黒い兜の清正が丘に立ち、海沿いを進む大軍と旗を見下ろす。枯れ木・枯れ草の冬の景色。字・紋なし。史実の行に使っていない（全部「もしも」の行）
+  verdict: ok
+  sha256: 396ac8b28cdb891141aa1271649b9b3ef36e08b26a6a995efdafc92a43d7cd56
+paintings/kanbei_kokura_castle_ndl.jpg:
+  when: 慶長5年9月28日・小倉城（毛利吉成）
+  lines: '93'
+  seen: NDL の「豊前小倉之城図」の絵図。曲輪と堀の線、町の名の手書き。色見本と物差しの帯が付く。実在の絵（江戸時代の城図）
+  verdict: ok
+  sha256: e7f191e061101fd1113002b66f86a704b865df5bfe475d565046285beec000b3
+T05.jpg:
+  when: 慶長5年冬・海沿いの峠道を進む軍勢（夕暮れ・遠景）
+  lines: 94,95
+  seen: 夕暮れの海沿いの崖の道を進む小さな人の列。松、海、島影。字・紋・天守なし
+  verdict: ok
+  sha256: 280645df01ff841cff9b73ee1a1df8eb5a6c33f8a379183d6ead6d877793f350
+paintings/kanbei_kato_kiyomasa_portrait.jpg:
+  when: 慶長5年11月10日・加藤清正
+  lines: '95'
+  seen: 加藤清正の肖像（桔梗紋の着物・白い肩衣・扇）。実在の絵。語る人物と合う
+  verdict: ok
+  sha256: cfa66587d684d63d1c0078548ce0576093f2e2173e169f0cae0c9940b0c83c7a
+paintings/akechi_tadaoki_portrait.jpg:
+  when: 慶長5年・細川忠興（土地の話）
+  lines: '97'
+  seen: 細川忠興（三斎）の肖像と上の長い賛（実物の字）。実在の絵。行97は細川忠興と田中吉政の話で、忠興の肖像として合う
+  verdict: ok
+  sha256: 7a7544a8b8434b6fb8c0b3707d1d03fe655e7658b6c97029e97864f9917d1293
+CHO.jpg:
+  when: 慶長6年2月・細川家の目録（役所・蝋燭）
+  lines: '98'
+  seen: 蝋燭の灯で帳面に筆で書く老いた手元（顔なし）。積んだ帳簿と巻物、硯。字は読めない文字風
+  verdict: ok
+  sha256: d4c1c71666ec8176cef9cca1d6a7850bc5e3dc0dadc94b6e391f59af8e95670e
+paintings/kanbei_nakatsu_map_335_trim.jpg:
+  when: 慶長5年・黒田家のもとの領地（中津城）
+  lines: '98'
+  seen: 中津城の古い絵図（曲輪・堀・川・町の名）。実在の絵。「黒田如水本城」風の手書きの字（実物）
+  verdict: ok
+  sha256: ac86ebc103970fffe59e470c64c113a9e5c996c2313080c36606183493b65a3c
+T22.jpg:
+  when: 慶長5年冬〜・年老いた官兵衛が上方の土地を断る（想像・後ろ姿）
+  lines: '101'
+  seen: 頭に布を巻いた老人が杖をつき、屋敷の廊下を後ろ向きに歩く。夕方の光、庭に紅葉。字・紋なし。顔は見えない（官兵衛の目印は頭巾と杖のみで後ろ姿として可）
+  verdict: ok
+  sha256: 5f627066d6085e3b23b94d31e910d5551c812615753723a6af7ab82bbb38eccc
+paintings/kanbei_fukuoka_castle_306_ndl.jpg:
+  when: 慶長6年〜明治4年・福岡城下の絵図
+  lines: 103,113
+  seen: NDL の福岡城の絵図。濠・町割り・松、色見本と物差しの帯が付く。実在の絵
+  verdict: ok
+  sha256: 53a2212308d7d792901e7ea2a2f23799911a6436e2d13b3bc6f30507e0b3d8a5
+KOM.jpg:
+  when: 慶長5年・米の石高の話。蔵の中（季節なし）
+  lines: '105'
+  seen: 蔵に積まれた米俵と、運ぶ2人の人足の後ろ姿。開いた戸から光。洋風の物なし
+  verdict: ok
+  sha256: 79828900c16dfec0f09717e96040585bbe145707d1756dc471890d2627f4c30f
+KUM.jpg:
+  when: 慶長16年〜寛永9年（1632）・熊本城（加藤家）
+  lines: '107'
+  seen: 石垣の上の黒い天守と櫓を堀越しに見る。松、白い空。熊本城として合う（九州の1600年の行ではない。行107は1632年）
+  verdict: ok
+  sha256: 9fb97ea4a9bd8688794773204e5081bb225ec734affb5a533a433dd49c189000
+NI.jpg:
+  when: 寛永9年（1632）・黒田家の騒動（広間で2組に分かれる）
+  lines: 108,112,113
+  seen: 広間の左右に並んで座る家臣たち。刀を脇に置く。金の屏風。字・紋なし。手指に崩れなし
+  verdict: ok
+  sha256: 375fbff3f6ba138b06a4e4e56a49b0a2d57ddb0e50745f3167b919860b304492
+U23.jpg:
+  when: 寛永9年・江戸城の書院・栗山大膳（昼）
+  lines: '109'
+  seen: 手をつく髷の武士と、座る年配の重臣。障子・掛け軸・茶道具。右下の畳に画家の署名風の細い筆記が焼き込まれる。切り出しで画面の外（コマで確認：行109の2コマに署名なし）
+  verdict: ok
+  sha256: 09066aa96fbbbb50a8395fadac15ff514f6116d94d4c96a621d993faf0a0b9df
+MG1.jpg:
+  when: 明治4年（1871）・東京の官庁の門と巡査
+  lines: '113'
+  seen: 城門風の瓦屋根の門の前に、黒い洋装の巡査の後ろ姿。白壁。字・紋なし。明治の場面として洋装は合う
+  verdict: ok
+  sha256: d3cc8b94e6bbd7a0a0224cb689c613923ab2b1962fc939811187c0f2c754e058
+END.jpg:
+  when: 終了画面（秋の夕方・瀬戸内）
+  lines: ''
+  seen: 夕暮れの海と遠い島影、手前に松とすすき。人なし。字なし
+  verdict: ok
+  sha256: 0d9302801c8be11c9dbcf3807e866f58d65fef5425418970ded9124e281ee756

@@ -12,7 +12,7 @@
 
 - regions：境のデータ（assets/maps/regions/<名前>.geojson。各ポリゴンの properties の name か NAME が国の名前）。
   今は kuni（令制国。tools/kuni_regions.py で作る。北海道・沖縄を除く全国。陸奥・出羽は1つの国）だけ。
-  国の一部も塗れる（尾張上四郡・尾張下四郡・北伊勢・南伊勢・北近江・南近江・南加賀・北信濃。国に重ねるので own では国より後に書く。足すなら kuni.yaml の「一部」）。
+  国の一部も塗れる（尾張上四郡・尾張下四郡・北伊勢・南伊勢・北近江・南近江・南加賀・北信濃。いつも国の上に重ねて塗る。国をまるごと別の勢力に替えるときは、塗ってある一部も書き替える。足すなら kuni.yaml の「一部」）。
   世界の年ごとの国境は、条件の確かめが済んだデータが入ってから
 - powers：勢力の名前→色（red・blue・ochre・green・purple・orange・teal・brown・gray か [R, G, B]）。書いた順に勢力の名前を地図に出す
 - steps の1つ（場面）：
@@ -448,8 +448,10 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
     out = gray * m_land + np.array(SEA, np.float32) * (1 - m_land)
 
     # 勢力の色（陰影を残して掛け合わせる）。前の場面から塗りが移る。取った国は新しい色の斜線
-    def layer(owner):
-        rgb, mk = _fill(size, cam, polys, {k: v for k, v in owner.items() if v}, cols)
+    small = part_names(region_path)
+
+    def layer(owner):                                             # 国の一部は国の上に（台本の own の順は sort_keys で崩れる）
+        rgb, mk = _fill(size, cam, polys, {k: owner[k] for k in sorted(owner, key=small.__contains__) if owner[k]}, cols)
         return np.asarray(rgb, dtype=np.float32), np.asarray(mk, dtype=np.float32)[..., None] / 255
 
     def stripes(st, k):
@@ -475,7 +477,7 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
 
     # 国の境（細い線）と、勢力のふち
     dr = ImageDraw.Draw(base, "RGBA")
-    hidden = part_names(region_path) - set(cur["owner"])             # 国の一部の境は、塗っている時だけ
+    hidden = small - set(cur["owner"])             # 国の一部の境は、塗っている時だけ
     for name, parts in polys.items():
         for poly in parts if name not in hidden else []:
             if _near(poly[0], b, 0.5):

@@ -140,5 +140,8 @@ def test_dissolve_removes_the_shared_edge_and_keeps_the_outline():
     rings = kuni_regions.dissolve([a, b])
     assert len(rings) == 1 and rings[0][0] == rings[0][-1]
     assert abs(kuni_regions.area(rings[0])) == pytest.approx(2)
+    spur = [(0, 0), (0, 1), (1, 1), (1, 0), (1, 0.1), (1, 0), (1, 0.1), (1, 0), (0, 0)]       # 細い往復のある形
+    three = [(0, 0), (0, 1), (1, 1), (1, 0.1), (1, 0), (1, 0.1), (1, 0), (0, 0)]              # 同じ辺が3回出ても外周は切れない
+    assert [len(kuni_regions.dissolve([r])) for r in (spur, three)] == [1, 1]
     line = [(x / 10, 0.0001 * (x % 2)) for x in range(11)] + [(1, 1), (0, 1), (0, 0)]
     assert len(kuni_regions.simplify(line)) < len(line)                  # 細かい揺れは間引く

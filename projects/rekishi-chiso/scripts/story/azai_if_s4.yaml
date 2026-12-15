@@ -1,0 +1,245 @@
+# 物語完結型ショート 浅井長政if s4（2026-12-15）。本編 scripts/azai-if-story.yaml（もしも浅井長政が信長を裏切らなかったら。12/19 12:00 公開）の第5章（分岐2）の「信長に従った浅井の家臣」から。12/20 16:30 に予約。
+# 形式は gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（浅井長政if_facts_20261213.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/azaiif/main/。点検表 approvals/azai-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azaiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：長政の家臣で信長に移った3人（azaiif-23・24・25）→ 磯野員昌（23）→ 宮部継潤（24）→ 阿閉貞征（25）→ 主君の長政の最期（26・27）。
+# 信長に移った家臣が3人だけとは言わない（「そのうち3人」）。磯野の出家は辞典が「という」→「とされる」。
+# 計算：元亀2＝1571、天正6＝1578、天正10＝1582、天正17＝1589、天正元＝1573。姉川1570の翌年＝1571。
+# 理解テスト：①浅井長政の家臣だった3人の話 ②1571年から1573年、主君が滅びる前に信長の側へ移った ③磯野は6万石のあと出奔、宮部は秀吉に仕えて5万石余、阿閉は2万5000石のあと明智光秀についた ④残ったのは宮部だけ大名として、阿閉は殺され、長政は小谷城で自害した
+# 最後の問いの答え（一度は助かった見込み・推論）は本編の分岐2。
+title: 浅井長政の家臣｜信長に移った3人
+yt_title: 浅井長政から信長の側へ移った3人の家臣　6万石で出奔、鳥取城主、光秀について死んだ男
+description: '浅井長政の家臣には、主君が滅びる前に、織田信長の側へ移った者がいます。佐和山城の磯野員昌は6万石を与えられたあと出奔し、宮部継潤はのちに秀吉に仕えて鳥取城主に、山本山城の阿閉貞征は本能寺の変のあと明智光秀について、殺されました。
+
+
+  長政は、天正元年、1573年の8月、小谷城で自害しました。29歳でした。（領地の石高は、磯野と阿閉が昭和2年の『東浅井郡志』、宮部が世界大百科事典によります）
+
+
+  本編では、もしも浅井長政が信長を裏切らなかったら浅井家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#浅井長政'
+- '#織田信長'
+- '#小谷城'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/azaiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azaiif_story_s4
+header:
+  tag: 浅井長政の家臣たち
+  title: 信長についた、《3人》のその後
+now:
+- at: 浅井長政の家臣
+  text: 元亀・天正
+  point: 0
+- at: 1人目は
+  text: 元亀2年
+  point: 0
+- at: 信長は高島郡
+  text: 近江 高島郡
+  point: 0
+- at: けれど1578年
+  text: 天正6年
+  point: 2
+- at: 2人目は
+  text: 元亀2年
+  point: 0
+- at: のちに秀吉に
+  text: 天正10年から
+  point: 3
+- at: 3人目の
+  text: 天正元年
+  point: 1
+- at: だが本能寺
+  text: 天正10年6月
+  point: 3
+- at: 主君の長政は
+  text: 天正元年8月
+  point: 1
+- at: もしも長政が
+  text: もしも
+  point: 0
+timeline:
+- label: '1571'
+- label: '1573'
+- label: '1578'
+- label: '1582'
+shots:
+  A03:
+    kind: ai
+    file: azaiif/short/A03.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 小谷城の山
+  Y15:
+    kind: ai
+    file: azaiif/short/Y15.jpg
+    focus:
+    - 0.55
+    - 0.0
+    move: in
+    must: 遠ざかる軍勢の列
+  ISO:
+    kind: real
+    image: paintings/oichi_isono_kuniyoshi.jpg
+    crop:
+    - 0
+    - 0
+    - 1
+    - 1
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　歌川国芳 磯野員昌の武者絵 1847〜50年ごろ
+    text_box: true
+    must: 磯野員昌の武者絵
+  T03:
+    kind: ai
+    file: azaiif/short/T03.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 湖のほとりの村（高島郡の想像）
+  T04:
+    kind: ai
+    file: azaiif/short/T04.jpg
+    focus:
+    - 0.4
+    - 0.0
+    move: in
+    must: 寺（出家した話）
+  HIE:
+    kind: real
+    image: paintings/nobunaga_hiei_kyosai.jpg
+    crop:
+    - 0.06
+    - 0.05
+    - 0.94
+    - 0.97
+    focus:
+    - 0.4
+    - 0.5
+    move: in
+    credit: 実在の絵　河鍋暁斎《東海道名所之内 比叡山》1863年
+    text_box: true
+    must: 比叡山の絵（もとは比叡山の法師）
+  TOT:
+    kind: real
+    image: paintings/kanbei_tottori_castle_ndl.jpg
+    crop:
+    - 0.1
+    - 0.24
+    - 0.9
+    - 0.82
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　『日本古城絵図』因幡国鳥取城図（江戸時代、国立国会図書館蔵）
+    text_box: true
+    must: 鳥取城の絵図
+  A04:
+    kind: ai
+    file: azaiif/short/A04.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 囲まれた小谷城
+  YAM:
+    kind: real
+    image: paintings/akechi_yamazaki_sadahide_met.jpg
+    crop:
+    - 0.02
+    - 0.04
+    - 0.98
+    - 0.96
+    focus:
+    - 0.52
+    - 0.5
+    move: left
+    credit: 実在の絵　歌川貞秀《山崎大合戦之図》19世紀中ごろ
+    text_box: true
+    must: 山崎の戦いの絵（光秀が敗れた戦い）
+  A01:
+    kind: ai
+    file: azaiif/short/A01.jpg
+    focus:
+    - 0.28
+    - 0.0
+    move: in
+    must: 長政の顔
+    text_y: 0.74
+  M04:
+    kind: ai
+    file: azaiif/short/M04.jpg
+    focus:
+    - 0.36
+    - 0.0
+    move: in
+    must: もしもの場面（金色。書状を受け取る長政）
+lines:
+  # fact: azaiif-23, azaiif-24, azaiif-25
+- 語り: "浅井長政の家臣には、主君が滅びる前に、《信長の側へ》移った者がいる。｜そのうち3人は、別々の道をたどった。"
+  shots: [A03, Y15]
+  tone: 強調
+  pause: 0.15
+  # fact: azaiif-23
+- 語り: "1人目は、佐和山城の磯野員昌。姉川の戦いの翌年、1571年に、城を明け渡した。"
+  shot: ISO
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-23
+- 語り: "信長は、高島郡で、6万石を与える。"
+  shot: T03
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-23
+- 語り: "けれど1578年、員昌は出奔する。高野山で出家した、とされる。"
+  shot: T04
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-24
+- 語り: "2人目は、宮部継潤。もとは、比叡山の法師だった。同じ1571年、信長の側に移る。"
+  shot: HIE
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-24
+- 語り: "のちに秀吉に仕えて、鳥取城主になり、1589年、5万石あまりを得た。"
+  shot: TOT
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-25
+- 語り: "3人目の阿閉貞征は、山本山城の城主。小谷城が落ちる前に降参し、2万5000石を与えられた。"
+  shot: A04
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-25
+- 語り: "だが本能寺の変のあと、明智光秀に味方して、1582年の6月に、殺された。"
+  shot: YAM
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-26, azaiif-27
+- 語り: "主君の長政は、1573年の8月、小谷城で自害した。29歳だった。"
+  shot: A01
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも長政が、早くに信長へ従っていたら、命は助かったのか。"
+  shot: M04
+  tone: 疑問
+  pause: 0.15

@@ -77,10 +77,11 @@ def dissolve(rings: list[list[tuple]]) -> list[list[tuple]]:
         for a, b in zip(pts, pts[1:]):
             if a != b:
                 edges.append((a, b))
-                count[frozenset((a, b))] += 1
+                count[a, b] += 1
     nxt: dict = defaultdict(list)
-    for a, b in edges:
-        if count[frozenset((a, b))] == 1:
+    for a, b in dict.fromkeys(edges):             # 逆向きの辺と打ち消す。細い往復で3回出る辺は1本残す（消すと備前の外周が切れて国ごと無くなった。12-15）
+        n, m = count[a, b], count.get((b, a), 0)
+        if n > m and (n + m) % 2:
             nxt[a].append(b)
     out = []
     while nxt:
@@ -150,7 +151,7 @@ def build(src: Path, table: dict) -> dict:
                     by_kuni[name].extend(rings)
     if unknown:
         raise SystemExit(f"kuni.yaml に無い郡・市: {sorted(unknown)}")
-    feats = []
+    feats, lost = [], []
     for kuni, rings in by_kuni.items():
         outer, holes = [], []
         boxes = [(min(x for x, _ in r), max(x for x, _ in r), min(y for _, y in r), max(y for _, y in r), r) for r in rings]
@@ -172,8 +173,13 @@ def build(src: Path, table: dict) -> dict:
             inside = [p for p in polys if _contains(p[0], hx, hy)]
             if inside:
                 min(inside, key=lambda p: abs(area(p[0]))).append(h)
+        got = sum(abs(area(p[0])) - sum(abs(area(h)) for h in p[1:]) for p in polys)
+        if abs(got / abs(sum(area(r) for r in rings)) - 1) > 0.01:
+            lost.append(kuni)
         feats.append({"type": "Feature", "properties": {"name": kuni, **({"part": True} if kuni in part_names else {})},
                       "geometry": {"type": "MultiPolygon", "coordinates": polys}})
+    if lost:                                  # 外周が閉じずに捨てられると、国が黙って消える
+        raise SystemExit(f"外周がつながらず、面積が元の市町村の合計と1%以上ちがう国: {lost}")
     return {"type": "FeatureCollection", "features": feats}
 
 

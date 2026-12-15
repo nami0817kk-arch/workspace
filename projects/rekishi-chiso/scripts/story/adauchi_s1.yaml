@@ -1,0 +1,111 @@
+# 物語完結型ショート 江戸の敵討ち s1（2026-12-15）。本編 scripts/adauchi-story.yaml（12/19 19:00 公開）の第2章（帳面には、載せられない）から。12/20 09:30 に予約。
+# 形式は tenichibo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（江戸の敵討_facts_20261213.yaml）の quote にあることだけ。
+# 絵：本編の点検済みの AI 絵（out/story/adauchi/main/）の切り出しだけ。
+# 理解テスト：①母を殺された江戸の兄弟（矢内武平次・山下宇内。名は概要欄だけ）②元文4年（1739年）〜翌年3月、江戸 ③主人の屋敷を立ち退いた・1人の願いだった、で帳面に載らないまま、油を売りながら探して討った ④まず牢の揚屋に入り、翌日の昼に構いなしで放された
+# 最後の問いの答え（人を殺してから敵討ちだとごまかす者がいないとも限らないから。adauchi-10。本編の第2章・まとめ）は、このショートでは言わない。
+# 計算：元文4年＝1739年・元文5年＝1740年。討ったのは3月7日、放されたのは8日の昼（翌日）。
+title: 江戸の敵討ち｜討った兄弟は、まず牢へ
+yt_title: 母のかたきを討った兄弟は、まず牢に入れられた　1740年、届け出ていない江戸の敵討ち
+description: '元文5年（1740年）、江戸の築地で母のかたきを討った兄弟は、まず牢の部屋に入れられました。幕府の帳面に、敵討ちの届けが載っていなかったからです。
+
+
+  兄は矢内武平次、弟は山下宇内。2人の口書と当時の聞き書き（『東京市史稿』市街篇第24、1935年に収録）によると、兄は主人の屋敷を立ち退いていたため、弟は1人の願いだったために、帳面に載りませんでした。月日は当時の暦のものです。
+
+
+  本編では、小田原藩の足軽の兄弟が書き残した口上書と、各地の記録から、敵討ちの届け出とお金をたどっています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#敵討ち'
+- '#仇討ち'
+- '#江戸時代'
+- '#日本史'
+- '#歴史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/adauchi
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: adauchi_story_s1
+header:
+  tag: 江戸の敵討ち（届けのない兄弟）
+  title: 敵討ちの兄弟は、《なぜ牢へ》？
+now:
+- {at: 母のかたきを, text: 江戸　築地, point: 2}
+- {at: 1739年, text: 1739年2月, point: 0}
+- {at: 町奉行所は, text: 江戸　町奉行所, point: 0}
+- {at: 鉄砲洲で, text: 江戸　鉄砲洲, point: 1}
+- {at: 翌年の3月, text: 1740年3月, point: 2}
+timeline:
+- {label: 1739年2月}
+- {label: 油売り}
+- {label: 1740年3月}
+shots:
+  G25: {kind: ai, file: adauchi/main/G25.jpg, focus: [0.71, 0.5], move: in, must: 築地の海沿いの道、兄弟の後ろ姿}
+  R10: {kind: ai, file: adauchi/main/R10.jpg, focus: [0.35, 0.5], move: in, must: 牢の通路を歩く同心の後ろ姿}
+  R06: {kind: ai, file: adauchi/main/R06.jpg, focus: [0.5, 0.5], move: in, bright: 1.5, must: 暗い路地（人物なし）}
+  G89: {kind: ai, file: adauchi/main/G89.jpg, focus: [0.66, 0.5], move: left, must: 主人に願い出る若い武士}
+  G20: {kind: ai, file: adauchi/main/G20.jpg, focus: [0.32, 0.5], move: right, must: 書面を手にした町奉行所の役人}
+  G07: {kind: ai, file: adauchi/main/G07.jpg, focus: [0.7, 0.5], move: in, must: 髪の油を売る兄弟}
+  G25b: {kind: ai, file: adauchi/main/G25.jpg, focus: [0.5, 0.5], move: in, must: 巡礼姿の男と、向き合う兄弟の後ろ姿}
+  R10b: {kind: ai, file: adauchi/main/R10.jpg, focus: [0.8, 0.5], move: left, bright: 1.7, must: 牢の格子}
+  R03: {kind: ai, file: adauchi/main/R03.jpg, focus: [0.35, 0.5], move: in, must: 町奉行所の門と武士の後ろ姿}
+  G25c: {kind: ai, file: adauchi/main/G25.jpg, focus: [0.74, 0.5], move: left, must: 海沿いの道、兄弟の後ろ姿（別の寄り）}
+  R09: {kind: ai, file: adauchi/main/R09.jpg, focus: [0.42, 0.5], move: in, must: 牢屋敷の表門}
+lines:
+  # fact: adauchi-08, adauchi-09
+- 語り: "母のかたきを討った兄弟は、｜まず、《牢》に、入れられた。"
+  shots: [G25, R10]
+  tone: 強調
+  pause: 0.15
+  # fact: adauchi-06
+- 語り: "1739年の2月。江戸の兄弟の母が、再婚した夫に、斬り殺された。"
+  shot: R06
+  tone: 重い
+  pause: 0.12
+  # fact: adauchi-06
+- 語り: "兄は、主人に、暇を願い出る。けれど、願書は差し戻された。長引くと思い、屋敷を、立ち退いてしまう。"
+  shot: G89
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-06
+- 語り: "町奉行所は、願いを、もっともだと認める。けれど、主人のもとを立ち退いた者は、《帳面に載せられない》。"
+  shot: G20
+  tone: 強調
+  pause: 0.12
+  # fact: adauchi-07
+- 語り: "弟も、願い出た。すると、1人の願いでは、聞き届けられない。親類一同で、願い出よ。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-08
+- 語り: "届けの無い2人は、鉄砲洲で、《髪の油》を売りながら、かたきを探した。"
+  shot: G07
+  tone: しみじみ
+  pause: 0.12
+  # fact: adauchi-08
+- 語り: "翌年の3月。築地で、巡礼姿のかたきを、見つける。2人は、逃げる相手を追い、本懐を遂げた。"
+  shot: G25b
+  tone: 重い
+  pause: 0.12
+  # fact: adauchi-09
+- 語り: "町奉行の言葉が、残る。帳面に付いて討った者ではないから、まず、牢の中の部屋、《揚屋》へ。"
+  shot: R10b
+  tone: 強調
+  pause: 0.12
+  # fact: adauchi-09
+- 語り: "放されたのは、翌日の昼。お構いなし、だった。"
+  shot: G25c
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、本物の敵討ちでも、なぜ、まず、牢だったのか。"
+  shot: R09
+  tone: 疑問
+  pause: 0.15

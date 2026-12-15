@@ -1,0 +1,226 @@
+# 物語完結型ショート 浅井長政if s1（2026-12-15）。本編 scripts/azai-if-story.yaml（もしも浅井長政が信長を裏切らなかったら。12/19 12:00 公開）の序章・第2章（長政は、なぜ信長を裏切ったのか）から。12/20 9:00 に予約。
+# 形式は gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（浅井長政if_facts_20261213.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/azaiif/main/。点検表 approvals/azai-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azaiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：覚書の「家来」（azaiif-16）→ 1568 先鋒（02）→ 1570/4 背いた知らせ（06）→ うそだろう（07）→ 朽木越え（08）→ 7/10 覚書の中身（16・17）→ 定説なし・太田浩司の見方（18・19）→ 3年後の自害（26・27）。
+# 「家来」は信長の側の言い分。背いた理由は「定説はない」と言ってから、太田浩司の見方として言う（香原斗志の記事の引用で読んだ。概要欄に書く）。
+# 計算：1570→1573＝3年。29歳は数え。
+# 理解テスト：①浅井長政の話 ②1570年4月、信長が越前を攻めているさなかに背いた ③信長は「近年、特に家来にして」と毛利元就あての覚書に書いた。長政は家臣になるのを拒んだ、という見方がある ④3年後、小谷城で自害した
+# 最後の問いの答え（家来の家としてなら残る見込み・推論）は本編の分岐1とまとめ。
+title: 浅井長政｜信長は「家来」と書いた
+yt_title: 織田信長は、裏切った浅井長政を「家来」と書いていた　毛利元就への覚書に残る言葉
+description: '浅井長政は、織田信長の妹を妻にした、北近江の戦国大名です。元亀元年、1570年の4月、信長が越前の朝倉義景を攻めているさなかに、背きました。信長は、その年の7月10日の毛利元就への覚書に、長政を「近年、特に家来にして」いた、と書いています。
+
+
+  長政がなぜ背いたのか、定説はありません。太田浩司さんは、信長の家臣になることを拒むためだった、と見ます。（太田さんの本の言葉は、香原斗志さんの記事の引用で読んだものです）
+
+
+  本編では、もしも浅井長政が信長を裏切らなかったら浅井家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#浅井長政'
+- '#織田信長'
+- '#金ヶ崎'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/azaiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azaiif_story_s1
+header:
+  tag: 浅井長政（北近江の大名）
+  title: 信長が書いた、《「家来」》
+now:
+- at: 信長は浅井長政を
+  text: 元亀元年　信長の覚書
+  point: 1
+- at: 北近江の長政は
+  text: 永禄11年　京都へ
+  point: 0
+- at: 1570年の4月
+  text: 元亀元年4月　越前 敦賀
+  point: 1
+- at: 信長は朽木を
+  text: 元亀元年4月　近江 朽木
+  point: 1
+- at: 7月10日
+  text: 元亀元年7月10日　覚書
+  point: 1
+- at: なぜ背いたのか
+  text: 今の研究から
+  point: 1
+- at: 1573年
+  text: 天正元年8月　近江 小谷
+  point: 2
+- at: もしも背かなければ
+  text: もしも
+  point: 1
+timeline:
+- label: '1568'
+- label: '1570'
+- label: '1573'
+shots:
+  A01:
+    kind: ai
+    file: azaiif/short/A01.jpg
+    focus:
+    - 0.28
+    - 0.0
+    move: in
+    must: 長政の顔（想像）
+    text_y: 0.74
+  MT4:
+    kind: ai
+    file: azaiif/short/MT4.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 夜、覚書を書く手元
+  Y15:
+    kind: ai
+    file: azaiif/short/Y15.jpg
+    focus:
+    - 0.55
+    - 0.0
+    move: left
+    must: 秋の街道を進む軍勢（1568年9月の上洛）
+  A06:
+    kind: ai
+    file: azaiif/short/A06.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: left
+    must: 夏の敦賀・金ヶ崎の海と軍勢
+  A02:
+    kind: ai
+    file: azaiif/short/A02.jpg
+    focus:
+    - 0.35
+    - 0.0
+    move: in
+    must: 夏の海辺の陣の信長
+  S03:
+    kind: ai
+    file: azaiif/short/S03.jpg
+    focus:
+    - 0.45
+    - 0.0
+    move: right
+    must: 夏の山あいの道を行く騎馬の列（朽木越え）
+  MT4a:
+    kind: ai
+    file: azaiif/short/MT4.jpg
+    focus:
+    - 0.36
+    - 0.0
+    move: right
+    must: 覚書の紙と行灯
+  NOB:
+    kind: real
+    image: paintings/nobunaga_chokoji_bust.jpg
+    crop:
+    - 0
+    - 0
+    - 1
+    - 1
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　狩野宗秀《織田信長像》1583年（長興寺蔵）
+    text_box: true
+    must: 信長の肖像
+  R03:
+    kind: ai
+    file: azaiif/short/R03.jpg
+    focus:
+    - 0.62
+    - 0.0
+    move: in
+    must: 行灯と本（定説はない）
+  A01a:
+    kind: ai
+    file: azaiif/short/A01.jpg
+    focus:
+    - 0.36
+    - 0.0
+    move: left
+    must: 長政（拒んだ、という見方）
+    text_y: 0.74
+  A04:
+    kind: ai
+    file: azaiif/short/A04.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 秋の夕暮れ、囲まれた小谷城
+  M01:
+    kind: ai
+    file: azaiif/short/M01.jpg
+    focus:
+    - 0.27
+    - 0.0
+    move: in
+    must: もしもの場面（金色。一段高い所の信長）
+lines:
+  # fact: azaiif-16, azaiif-02
+- 語り: "信長は、浅井長政を、《家来》、と書いた。｜妹を嫁がせた長政に、裏切られた、そのあとのことだ。"
+  shots: [A01, MT4]
+  tone: 強調
+  pause: 0.15
+  # fact: azaiif-02
+- 語り: "北近江の長政は、1568年、京都へ上る信長の、先鋒を務めていた。"
+  shot: Y15
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-06
+- 語り: "1570年の4月。越前の朝倉を攻める信長に、長政が背いた、という知らせが届く。"
+  shot: A06
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-07
+- 語り: "信長公記では、信長は、身内なのだから、うそだろう、と思った。"
+  shot: A02
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-06, azaiif-08
+- 語り: "けれど、知らせは、次々に届く。｜信長は、朽木を越えて、京都へ戻った。"
+  shot: S03
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-16
+- 語り: "7月10日。信長は、毛利元就への覚書に書く。近年、特に家来にして、深く、へだてもなかった、と。"
+  shot: MT4a
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-17
+- 語り: "長政は、もともと小さな身上だから、成敗するのは、物の数ではない、とも書いた。"
+  shot: NOB
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-18, azaiif-19
+- 語り: "なぜ背いたのか、定説はない。太田浩司さんは、｜信長の家臣になるのを拒むためだった、と見る。"
+  shots: [R03, A01a]
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-26, azaiif-27
+- 語り: "1573年の8月。長政は、小谷城で自害した。29歳だった。"
+  shot: A04
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも背かなければ、浅井の家は、家来の家として、残れたのか。"
+  shot: M01
+  tone: 疑問
+  pause: 0.15

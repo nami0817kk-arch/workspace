@@ -1,0 +1,234 @@
+# 物語完結型ショート 浅井長政if s5（2026-12-15）。本編 scripts/azai-if-story.yaml（もしも浅井長政が信長を裏切らなかったら。12/19 12:00 公開）の第7章（長政の血は、どこへ続いたのか）の「中納言」から。12/20 18:30 に予約。
+# 形式は gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（浅井長政if_facts_20261213.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/azaiif/main/。点検表 approvals/azai-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/azaiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：死後の中納言（azaiif-42）→ 1573 自害（26・27）→ 1632 孫の家光（39・42）→ 江の七回忌・東福門院に願う（42）→ 養源院と絵（41・42）→ 見苦しいという理由（42）→ 公家の日記（42）→ 9/15 贈官（42）。
+# 出どころは『東浅井郡志』（1927）が引く公家の日記（資勝卿記）だけ → 語りで「昭和2年の本が引く、公家の日記」と言う。血天井（yodo_s2）・将軍家と天皇の血の話（oichi_s12）は重ねない。画面の長政像は持明院の絵で、養源院の絵ではない（出典の札と概要欄に書く）。
+# 計算：1573→1632＝59年。寛永9＝1632。文禄3＝1594。
+# 理解テスト：①浅井長政の、死んだあとの話 ②1632年9月15日、死の59年後に中納言の位を贈られた ③孫の将軍家光が願い、東福門院が、絵が官位のない烏帽子姿で見苦しい、と上皇に伝えた ④信長に滅ぼされた長政は、従三位権中納言になった
+# 最後の問いの答え（信長の家来の家として残る見込み・推論）は本編のまとめ。
+title: 浅井長政｜死の59年後の、中納言
+yt_title: 浅井長政は、死んで59年後に中納言になった　理由は「絵が見苦しい」　孫の将軍・徳川家光の願い
+description: '織田信長に滅ぼされた浅井長政は、死から59年後の寛永9年、1632年の9月15日、従三位権中納言の位を贈られました。願ったのは、孫の将軍、徳川家光。家光の妹の東福門院は、京都の養源院にある長政の絵が、官位のない烏帽子姿で見苦しい、と上皇に伝えた、といいます。
+
+
+  この話は、公家の日記『資勝卿記』にあり、昭和2年の『東浅井郡志』の引用で読みました。動画に出る長政の肖像は、高野山の持明院に伝わる絵で、養源院の絵ではありません。
+
+
+  本編では、もしも浅井長政が信長を裏切らなかったら浅井家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。'
+hashtags:
+- '#浅井長政'
+- '#徳川家光'
+- '#養源院'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/azaiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: azaiif_story_s5
+header:
+  tag: 浅井長政（将軍家光の祖父）
+  title: 死の59年後に、《中納言》
+now:
+- at: 織田信長に
+  text: 寛永9年　京都
+  point: 2
+- at: 1573年
+  text: 天正元年8月　近江 小谷
+  point: 0
+- at: 1632年長政の孫
+  text: 寛永9年　江戸
+  point: 2
+- at: 母の江の
+  text: 寛永9年　江の七回忌
+  point: 2
+- at: 京都の養源院
+  text: 文禄3年に建った寺　京都
+  point: 1
+- at: 家光の妹の
+  text: 寛永9年　京都
+  point: 2
+- at: その絵は
+  text: 画像は持明院の別の絵
+  point: 2
+- at: 昭和2年の本が
+  text: 公家の日記から
+  point: 2
+- at: 9月15日
+  text: 寛永9年9月15日　京都
+  point: 2
+- at: もしも裏切らなければ
+  text: もしも
+  point: 0
+timeline:
+- label: '1573'
+- label: '1594'
+- label: '1632'
+shots:
+  A01:
+    kind: ai
+    file: azaiif/short/A01.jpg
+    focus:
+    - 0.28
+    - 0.0
+    move: in
+    must: 長政の顔（想像）
+    text_y: 0.74
+  NPF:
+    kind: real
+    image: paintings/oichi_nagamasa_portrait_full.jpg
+    crop:
+    - 0
+    - 0.2
+    - 1
+    - 0.96
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　《浅井長政像》（高野山持明院蔵）1580年代
+    text_box: true
+    must: 烏帽子姿の長政の肖像（養源院の絵ではない。出典の札を消さない）
+  A04:
+    kind: ai
+    file: azaiif/short/A04.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 秋の夕暮れ、囲まれた小谷城
+  IY15:
+    kind: ai
+    file: azaiif/short/IY15.jpg
+    focus:
+    - 0.5
+    - 0.0
+    move: in
+    must: 大広間の将軍と武士たち
+  S10:
+    kind: ai
+    file: azaiif/short/S10.jpg
+    focus:
+    - 0.45
+    - 0.0
+    move: in
+    must: 母の江と赤子の家光（想像）
+    text_y: 0.8
+  IY15a:
+    kind: ai
+    file: azaiif/short/IY15.jpg
+    focus:
+    - 0.36
+    - 0.0
+    move: left
+    must: 大広間（家光が願い出る）
+  T04:
+    kind: ai
+    file: azaiif/short/T04.jpg
+    focus:
+    - 0.35
+    - 0.0
+    move: left
+    must: 京都の寺（養源院の想像）
+  RK5:
+    kind: ai
+    file: azaiif/short/RK5.jpg
+    focus:
+    - 0.6
+    - 0.0
+    move: in
+    must: 金地の襖の長い廊下（東福門院が上皇に伝える）
+  NPFa:
+    kind: real
+    image: paintings/oichi_nagamasa_portrait_full.jpg
+    crop:
+    - 0.1
+    - 0.27
+    - 0.9
+    - 0.88
+    focus:
+    - 0.5
+    - 0.5
+    move: in
+    credit: 実在の絵　《浅井長政像》（高野山持明院蔵）1580年代
+    text_box: true
+    must: 烏帽子姿の長政の肖像に寄る
+  KUG:
+    kind: ai
+    file: azaiif/short/KUG.jpg
+    focus:
+    - 0.45
+    - 0.0
+    move: in
+    must: 日記を書く公家の後ろ姿
+  I16:
+    kind: ai
+    file: azaiif/short/I16.jpg
+    focus:
+    - 0.45
+    - 0.0
+    move: left
+    must: 秋の京都の塀と紅葉（9月15日）
+  M02:
+    kind: ai
+    file: azaiif/short/M02.jpg
+    focus:
+    - 0.78
+    - 0.0
+    move: left
+    must: もしもの場面（金色の空の下の領地と湖）
+lines:
+  # fact: azaiif-42
+- 語り: "織田信長に滅ぼされた浅井長政は、死んで59年後に、《中納言》になった。｜理由に挙がったのは、一枚の絵だった。"
+  shots: [A01, NPF]
+  tone: 強調
+  pause: 0.15
+  # fact: azaiif-26, azaiif-27
+- 語り: "1573年の8月。長政は、小谷城で自害した。29歳だった。"
+  shot: A04
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-39, azaiif-42
+- 語り: "1632年。長政の孫の徳川家光は、江戸幕府の三代将軍になっていた。"
+  shot: IY15
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-39, azaiif-42
+- 語り: "母の江の、七回忌の年だ。｜家光は、祖父の長政に、位を贈りたい、と願い出る。"
+  shots: [S10, IY15a]
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-41, azaiif-42
+- 語り: "京都の養源院は、長政の娘の淀殿が、父のために建てた寺。そこに、長政の絵があった。"
+  shot: T04
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-42
+- 語り: "家光の妹の東福門院は、上皇に伝える。｜その絵は、官位のない烏帽子姿で、見苦しい、と。"
+  shots: [RK5, NPFa]
+  tone: 重い
+  pause: 0.12
+  # fact: azaiif-42
+- 語り: "昭和2年の本が引く、公家の日記に残る話だ。"
+  shot: KUG
+  tone: しみじみ
+  pause: 0.12
+  # fact: azaiif-42
+- 語り: "9月15日。長政に、位が贈られた。｜従三位権中納言だ。"
+  shot: I16
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、もしも裏切らなければ、浅井の家は、どうなっていたのか。"
+  shot: M02
+  tone: 疑問
+  pause: 0.15
