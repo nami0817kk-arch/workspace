@@ -28,6 +28,16 @@ upto を grow_from に入れ、新しく増えた項目だけが描き進む（�
 配置は最後の数で決めるので、項目が増えても前の項目は跳ねない。
 
 地図の形は Natural Earth（パブリックドメイン、クレジット不要）。古地図ふうの色で描く。
+
+勢力図（12-15、画面いっぱい。暗い海＋灰色の立体の地形に勢力ごとの色。書き方の細部は chiso/territory.py の頭）:
+
+    figure: {type: territory, regions: kuni, powers: {毛利: red, 大内: blue, 尼子: ochre},
+             steps: [{year: "1555", view: [131.6, 133.4, 33.8, 35.0], own: {毛利: [安芸], 大内: [周防, 長門]}, labels: [[厳島, 132.32, 34.28]]},
+                     {year: "1557", view: [130.7, 133.5, 33.6, 35.2], own: {毛利: [周防, 長門]}, took: [周防, 長門],
+                      arrows: [[安芸, 周防]]}],
+             upto: 1}        # 次の行で同じ図を upto: 2 にすると、範囲が寄り・引き、塗りが移り、矢印がのび、取った国に斜線
+    # 国の境は assets/maps/regions/kuni.geojson（tools/kuni_regions.py。今は近畿の西〜中国・四国・北九州の25国）、
+    # 陰影は assets/maps/relief/（tools/relief.py）。概要欄の「■ 地図」に出典が自動で出る
 """
 from __future__ import annotations
 
@@ -228,12 +238,17 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> Image.Image:
     from .numbers import draw_calc, draw_line, draw_numberline, draw_stats, draw_table, draw_versus
     fn = {"map": _map, "pie": _pie, "bars": _bars, "people": _people, "compare": draw_compare,
           "money": draw_money, "stats": draw_stats, "calc": draw_calc, "numberline": draw_numberline,
-          "line": draw_line, "versus": draw_versus, "table": draw_table}.get(kind)
+          "line": draw_line, "versus": draw_versus, "table": draw_table, "territory": _territory}.get(kind)
     if fn is None:
         raise ValueError(f"図の種類が分かりません: {kind}")
     img = img.copy()
     fn(painter, img, spec, t)
     return img
+
+
+def _territory(painter, img, spec, t):
+    from . import territory
+    territory.draw(painter, img, spec, t)
 
 
 # --- 地図 -------------------------------------------------------------------

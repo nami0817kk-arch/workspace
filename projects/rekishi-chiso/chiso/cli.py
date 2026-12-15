@@ -982,6 +982,10 @@ def description(sc, config, cues, reserve: int = 0) -> str:
         if len(chs) < 3 or short:
             print(f"  ! 章が YouTube の決まりに合いません（3つ以上・各10秒以上）: 数={len(chs)} 短い節={short}")
         out += ["■ 目次"] + chs + [""]
+    from .territory import credit_lines
+    maps = credit_lines([json.loads(ln.figure) for ln in sc.lines if ln.figure])
+    if maps:                                             # 勢力図の地図データ（12-15）
+        out += ["■ 地図"] + maps + [""]
     out.append("■ 音声")
     out += [f"VOICEVOX:{n}" for n in people.credit_names(config, sc)]
     out += config.get("character_credits", [])

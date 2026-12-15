@@ -453,6 +453,8 @@ class Plan:
                 names = [n[0] for n in spec.get("nodes", [])]
             elif kind == "map":                         # reveal: true の地図は、道のりではなく地点を語る順に1つずつ打つ（被害の範囲など）
                 names = [p[0] for p in spec.get("places", [])] if spec.get("reveal") else list(spec.get("route") or [])
+            elif kind == "territory":                   # 勢力図：語りが場面の say（省けば年）を言ったら次の場面へ
+                names = [str(st.get("say") or st.get("year") or "") for st in spec.get("steps", [])]
             elif kind in ("stats", "numberline", "bars", "line", "calc"):
                 key = {"bars": "bars", "line": "points", "calc": "terms"}.get(kind, "items")
                 names = [it[0] for it in spec.get(key, [])]
@@ -1154,8 +1156,11 @@ class Video:
                     def fig(lay, spec=r["spec"], n=n, q=q):
                         return people_reveal(lk.painter, lay, spec, n, q)
                 else:
-                    p = 1.0 if n == 1 and t - times[0] > 0.6 else min(1.0, max(0.0, (t - times[n - 1]) / 0.6))
-                    q = round(p * 8) / 8
+                    from .territory import MOVE_SECONDS
+                    # 勢力図は範囲の寄り・引きがあるので長く・細かく動かす
+                    dur, qs = (MOVE_SECONDS, 30) if r["spec"].get("type") == "territory" else (0.6, 8)
+                    p = 1.0 if n == 1 and t - times[0] > dur else min(1.0, max(0.0, (t - times[n - 1]) / dur))
+                    q = round(p * qs) / qs
                     s2 = Plan.fig_upto(r["spec"], n)
                     key = ("fig", r["key"], n, q)
 
@@ -1169,8 +1174,8 @@ class Video:
                     from . import figures
                     return figures.draw(lk.painter, lay, s2, 1.0)
             _put(frame, self.ov(key, fig), w)
-        if c.kind in ("ai", "frame") or (c.dim and c.backdrop):
-            _put(frame, self.ov(("ai",), lambda lay: draw_ai_label(lay, lk.font_of)), w)
+        if (c.kind in ("ai", "frame") or (c.dim and c.backdrop)) and not (c.dim and spec and spec.get("type") == "territory"):
+            _put(frame, self.ov(("ai",), lambda lay: draw_ai_label(lay, lk.font_of)), w)   # 勢力図は画面いっぱいで絵が見えない
         if c.kind in ("frame", "part") and not c.dim:
             text = lk.credits.get(c.ref) or Path(c.ref).stem
             _put(frame, self.ov(("credit", c.ref), lambda lay: draw_credit(lay, text, lk.font_of)), w)
@@ -1932,6 +1937,11 @@ def description(plan: "Plan", config: dict) -> str:
             lab = lab.replace("（CC0）", "").rstrip()
         rows.append(f"{lab}　{url}{mark}" if url else f"{lab}{mark}")   # URL のすぐ後ろに字を付けない（リンクが壊れる）
     tail = ["■ 音声"] + [f"VOICEVOX:{n}" for n in voice_names(config, sc)] + ["", f"運営：{config.get('operator', '')}"]
+    from .territory import credit_lines
+    maps = credit_lines([json.loads(ln.figure) for ln in sc.lines if ln.figure] +
+                        [f.get("spec") for f in look.get("figures") or [] if f.get("spec")])
+    if maps:                                             # 勢力図の地図データ（CC BY は出典と加工した旨が要る。12-15）
+        tail = ["■ 地図"] + maps + [""] + tail
     # 11-06 大奥はメトロポリタン美術館の CC0。どこから取ったかは各行に書くので、見出しに Wikimedia Commons と決めて書かない
     head = "■ 画面の絵と出典（著作権の切れた作品" + (f"、写真{cc0}点は CC0）" if cc0 else "）")
     room = DESC_ROOM - len("\n".join(out + tail)) - len(head) - 4
