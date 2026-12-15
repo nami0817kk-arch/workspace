@@ -1,0 +1,110 @@
+# 物語完結型ショート 黒田官兵衛if s3（2026-12-15）。本編 scripts/kanbei-if-story.yaml（もしも関ヶ原が1日で終わらなかったら。12/20 12:00 公開）の第2章（頼みごと）と第7章（攻め取った土地は、誰のものになった）から。12/21 13:30 に予約。
+# 形式は azai_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（黒田官兵衛if_facts_20261215.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/kanbeiif/main/。点検表 approvals/kanbei-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/kanbeiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：家康が笑った（43）→ 攻め取った土地の頼み（10）→ 長政は別の家に（11）→ 長政は筑前50万石余（30）→ 11/12 井伊直政の手紙（43）→ 土地は細川忠興へ（41）→ 家は1つ。
+# 笑ったのは、筑前の中の土地のことを官兵衛が言ってきたから（43）。「願い」「欲しがった」とは言わない。井伊直政の手紙は『黒田如水伝』（1916）の翻刻。
+# 理解テスト：①黒田官兵衛の話 ②1600年の秋から冬、九州で戦っていた ③攻め取った土地をもらい、長政とは別の家にしたいと頼んだ ④土地は細川忠興に渡り、長政の家だけが残った。筑前のことを言ってきた官兵衛を、家康は笑った
+# 最後の問いの答え（仮に足すと、およそ80万石・推論）は本編の第8章。
+title: 黒田官兵衛｜家康が笑った
+yt_title: 黒田官兵衛が家康に笑われた手紙　攻め取った土地と、黒田家を2つにする望みのゆくえ
+description: |-
+  1600年、九州で西軍の城を攻めていた黒田官兵衛は、藤堂高虎への手紙で、攻め取った土地をいただけるようにしてほしい、長政は自分とは別の家として家康に仕えさせたい、と頼んでいました。
+
+  ところが11月12日の井伊直政の手紙には、筑前の中の土地のことを言ってきた官兵衛に、長政が筑前をもらったのを知らずに言ってきたのかと、家康が笑った、とあります。この手紙は、金子堅太郎『黒田如水伝』（1916年）に載っているものを、今の言葉に直して読んでいます。
+
+  本編では、もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えたのかを、本人の手紙と記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#黒田官兵衛'
+- '#徳川家康'
+- '#黒田長政'
+- '#関ヶ原の戦い'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kanbeiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kanbeiif_story_s3
+header:
+  tag: 黒田官兵衛（豊前中津の隠居）
+  title: 官兵衛の知らせに、《家康が笑った》
+now:
+- {at: 黒田官兵衛は家康に, text: 11月　井伊直政の手紙, point: 2}
+- {at: 1600年の秋, text: 慶長5年 秋　豊後, point: 0}
+- {at: 9月藤堂高虎への, text: 9月　藤堂高虎への手紙, point: 0}
+- {at: ところが関ヶ原のあと, text: 関ヶ原のあと, point: 1}
+- {at: 11月12日, text: 慶長5年11月12日, point: 2}
+- {at: 官兵衛が占領した, text: 土地のゆくえ, point: 2}
+- {at: ではもしも, text: もしも, point: 2}
+timeline:
+- {label: '9月'}
+- {label: '関ヶ原'}
+- {label: '11月'}
+shots:
+  IEY: {kind: real, image: paintings/nene_ieyasu_portrait.jpg, crop: [0, 0.14, 1, 0.86], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　狩野探幽《徳川家康像》17世紀", text_box: true, must: 徳川家康の肖像}
+  JOS: {kind: real, image: paintings/kanbei_josui_portrait_color.jpg, crop: [0, 0, 1, 0.85], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田如水像》（崇福寺蔵の肖像の複製）", text_box: true, must: 黒田官兵衛（如水）の肖像}
+  N04: {kind: ai, file: kanbeiif/short/N04.jpg, focus: [0.65, 0.0], move: left, must: 城の門を出る馬上の官兵衛（秋）}
+  N01: {kind: ai, file: kanbeiif/short/N01.jpg, focus: [0.55, 0.0], move: in, must: 手紙を書く官兵衛（想像）}
+  NAK: {kind: real, image: paintings/hanbei_nagamasa_kuroda.jpg, crop: [0, 0.42, 1, 1], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田長政騎馬像》（部分）江戸時代", text_box: true, must: 馬に乗る黒田長政}
+  N03: {kind: ai, file: kanbeiif/short/N03.jpg, focus: [0.5, 0.0], move: right, must: 中津の城（想像）}
+  CHI: {kind: real, image: paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg, crop: [0.05, 0.04, 0.95, 0.97], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　歌川広重《六十余州名所図会 筑前》1855年", text_box: true, must: 筑前の海の絵}
+  MT4: {kind: ai, file: kanbeiif/short/MT4.jpg, focus: [0.6, 0.0], move: in, must: 書状を書く手元}
+  NAO: {kind: real, image: paintings/sekigahara_ii_naomasa.jpg, crop: [0.05, 0.2, 0.95, 0.95], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《井伊直政像》江戸時代", text_box: true, must: 井伊直政の肖像}
+  IEYa: {kind: real, image: paintings/nene_ieyasu_portrait.jpg, crop: [0, 0.14, 1, 0.86], focus: [0.5, 0.5], move: left, zoom: 0.04, credit: "実在の絵　狩野探幽《徳川家康像》17世紀", text_box: true, must: 徳川家康の肖像}
+  KOK: {kind: real, image: paintings/kanbei_kokura_castle_ndl.jpg, crop: [0.195, 0.11, 0.8, 0.9], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　豊前小倉之城図（『日本古城絵図』江戸時代、国立国会図書館蔵）", text_box: true, must: 小倉城の絵図}
+  T22: {kind: ai, file: kanbeiif/short/T22.jpg, focus: [0.7, 0.0], move: in, must: 杖をつく老いた武士の後ろ姿}
+  CHO: {kind: ai, file: kanbeiif/short/CHO.jpg, focus: [0.5, 0.0], move: in, must: 帳面に書き入れる手元}
+lines:
+  # fact: kanbeiif-43
+- 語り: "黒田官兵衛は、家康に、《笑われた》。｜口にした土地が、もう、息子のものに、なっていたからだ。"
+  shots: [IEY, JOS]
+  tone: 強調
+  pause: 0.15
+  # fact: kanbeiif-05, kanbeiif-01
+- 語り: "1600年の秋。官兵衛は、家康の味方として、九州の、豊後の城を、攻めていた。"
+  shot: N04
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-10
+- 語り: "9月、藤堂高虎への手紙で、こう頼む。攻め取った土地を、いただけるように、してほしい。"
+  shot: N01
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-11
+- 語り: "息子の長政は、自分とは《別の家》として、家康に仕えさせたい。｜黒田家を、2つに分ける、望みだった。"
+  shots: [NAK, N03]
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-30
+- 語り: "ところが、関ヶ原のあと、長政に、筑前の国が、与えられる。50万石あまり、だった。"
+  shot: CHI
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-43
+- 語り: "そのあとに、官兵衛が、筑前の中の土地のことを、言ってきた。"
+  shot: MT4
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-43
+- 語り: "11月12日の、井伊直政の手紙によると、｜長政がもらったのを、知らずに言ってきたのか、と、家康は、《笑った》。"
+  shots: [NAO, IEYa]
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-41, kanbeiif-11
+- 語り: "官兵衛が占領した、小倉と、豊後の2つの城の土地は、細川忠興に渡る。｜残ったのは、長政の家、ただ1つだった。"
+  shots: [KOK, T22]
+  tone: 重い
+  pause: 0.12
+- 語り: "では、もしも、黒田家が2つになっていたら、合わせて、何万石に、なったのか。"
+  shot: CHO
+  tone: 疑問
+  pause: 0.15

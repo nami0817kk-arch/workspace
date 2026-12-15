@@ -1,0 +1,115 @@
+# 物語完結型ショート 織田信長の領地の地図 s3（2026-12-15）。本編 scripts/nobunaga-map-story.yaml（12/20 19:00 公開）の第3章（領地を断った信長）から。12/21 15:30 に予約。
+# 形式は azai_if_s1〜s5・adauchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（信長の領地_facts_20261215.yaml）の quote にあることだけ。
+# 絵：地図は chiso/territory.py の draw で縦の画面用に描いた静止画（paintings/nobumap_vmap_*.jpg。国名の字は別に大きく置いた）。AI 絵は点検済みの本編の絵の上に鏡写しの余白を足した版（out/story/nobumap/short/・azaiif/short/）。肖像は額に入れた版（paintings/nobumap_vboard_*.jpg）。
+# 理解テスト：①織田信長と足利義昭の話 ②1568年、京 ③望みしだいに領地をやる、という義昭の申し出を断り、堺・大津・草津に代官を置いた ④橋本政宣は、自分だけの力の土台を固めようとした、と見る
+# 最後の問いの答え（岐阜から京への道・琵琶湖の船・港）は本編の第3〜4章とまとめ。
+# 申し出と代官の話は『日本大百科全書』「織豊政権」（橋本政宣）。草津の「分かれる町」は、のちの東海道と中山道の宿場のこと。堺の絵は1669年ごろ、大津の絵は江戸時代の終わりごろのもの（画面の出典に年を出す）。
+title: 織田信長｜望みの領地を断った
+yt_title: 織田信長は、将軍の「望みしだいに領地を」を断った　代わりに代官を置いた3つの町　堺・大津・草津　1568年
+description: |-
+  1568年、織田信長は、足利義昭を連れて京へ入りました。将軍になった義昭は、京のまわりで望みしだいに領地をやろう、と言いますが、信長は断ります。代わりに代官を置いたのは、堺、大津、草津でした。
+
+
+  堺は瀬戸内海の港、大津は琵琶湖の南の岸の港町、草津は、のちに東海道と中山道が分かれる町です。歴史学者の橋本政宣さんは、信長が、京のまわりを押さえて、自分だけの力の土台を固めようとしていた、と見ています（『日本大百科全書』「織豊政権」）。
+
+
+  本編では、織田信長の領地が、尾張の半分から、どうして日本の半分近くまで広がったのかを、地図を1国ずつ塗りながらたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#足利義昭'
+- '#堺'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。地図は、この動画のために作ったものです（AI の絵ではありません）。地図のデータは「国土数値情報（行政区域データ 1920年）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html をもとに、市町村を昔の国に束ねて作成（CC BY 4.0）。地形は NOAA ETOPO 2022・Natural Earth。地図の塗りは国の単位で、実際の支配はまだらでした。「実在の絵」と出ている絵は、著作権の切れた絵です。創作の台詞は入れていません。
+art_dir: out/story/nobumap
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobumap_story_s3
+readings: {"南の岸の、港町": "南の岸の、ミナトマチ"}
+header:
+  tag: 織田信長（岐阜の大名）
+  title: 望みの領地を、《断った信長》
+now:
+- {at: 望みしだい, text: 1568年　京, point: 1}
+- {at: 1568年の9月, text: 1568年9月　京へ, point: 0}
+- {at: 十日あまりで, text: 1568年　京のまわり, point: 1}
+- {at: 堺, text: 堺・大津・草津, point: 2}
+- {at: 歴史学者の, text: 今の研究から, point: 2}
+timeline:
+- {label: '上洛'}
+- {label: '申し出'}
+- {label: '代官'}
+shots:
+  YOS: {kind: real, image: paintings/nobumap_vboard_yoshiaki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　足利義昭像（江戸時代）", must: 足利義昭の肖像}
+  NOB: {kind: real, image: paintings/nobumap_vboard_nobunaga.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　狩野宗秀《織田信長像》1583年（長興寺蔵）", must: 織田信長の肖像}
+  ROA: {kind: real, image: paintings/nobumap_vmap_s3_road.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 岐阜から京への道と、途中の六角}
+  GUN: {kind: ai, file: azaiif/short/Y15.jpg, focus: [0.55, 0.0], move: left, must: 秋の街道を進む軍勢}
+  FIV: {kind: real, image: paintings/nobumap_vmap_s3_five.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 京のまわりの5つの国が赤い地図}
+  YOS2: {kind: real, image: paintings/nobumap_vboard_yoshiaki.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.72, credit: "実在の絵　足利義昭像（江戸時代）", must: 足利義昭の肖像}
+  NO2: {kind: ai, file: nobumap/short/nobumap_G01.jpg, focus: [0.74, 0.0], move: in, must: 絵地図を扇で指す信長（想像図）}
+  THR: {kind: real, image: paintings/nobumap_vmap_s3_three.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 堺・大津・草津の場所}
+  SAK: {kind: real, image: paintings/nobumap_vboard_sakai.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　モンタヌス『堺の町』の銅版画（1669年ごろ）", must: 堺の港の銅版画}
+  OTS: {kind: real, image: paintings/nobumap_vboard_otsu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　歌川広重《東海道五拾三次 大津》（1833〜34年）", must: 大津の宿場の錦絵}
+  KUS: {kind: real, image: paintings/nobumap_vmap_s3_kusatsu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 草津で2つの道が出合う地図}
+  HON: {kind: ai, file: azaiif/short/R03.jpg, focus: [0.62, 0.0], move: in, must: 行灯と本（研究の話）}
+  THR2: {kind: real, image: paintings/nobumap_vmap_s3_three.jpg, focus: [0.5, 0.5], move: out, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 堺・大津・草津の場所}
+lines:
+  # fact: nobumap-11
+- 語り: "望みしだいに、領地をやろう。｜将軍の申し出を、《織田信長》は、《断った》。"
+  shots: [YOS, NOB]
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-10
+- 語り: "1568年の9月。信長は、足利義昭を、京へ連れていくために、軍勢を出す。"
+  shot: GUN
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-10
+- 語り: "道をふさぐ、南近江の六角を、追いはらい、京へ入った。"
+  shot: ROA
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-10
+- 語り: "十日あまりで、京のまわりの5つの国と、隣の国が従った、と、『信長公記』はいう。"
+  shot: FIV
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-11
+- 語り: "将軍になった義昭は、京のまわりで、望みしだいに領地をやろう、と言う。｜けれど、信長は、断る。"
+  shots: [YOS2, NO2]
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-11
+- 語り: "代わりに、自分の代官を置いたのは、《3つの町》だった。"
+  shot: THR
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-51
+- 語り: "堺は、瀬戸内海の、大事な港。｜大津は、琵琶湖の、南の岸の、港町。"
+  shots: [SAK, OTS]
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-51
+- 語り: "そして、草津は、のちに、東海道と、中山道が、分かれる町だ。"
+  shot: KUS
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-11
+- 語り: "歴史学者の、橋本政宣は、信長が、自分だけの力の土台を、固めようとしていた、と見る。"
+  shot: HON
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、その港と道は、信長の領地を、どう広げたのか。"
+  shot: THR2
+  tone: 疑問
+  pause: 0.15

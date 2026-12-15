@@ -1,0 +1,305 @@
+script: scripts/nezumi-story.yaml
+out: nezumi_story_main
+art_dir: out/story/nezumi/main
+main_art_dir: out/story/nezumi/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。ただし、額に入れて出す浮世絵・版画・肖像・古い写真は、実在のものです（下の出典のとおり）。
+chapters:
+  0: {label: 序章 鼠小僧は、貧しい人に金を配ったのか, now: null}
+  1: {label: 第1章 浜町の屋敷で捕まった夜, now: 1832年5月}
+  2: {label: 第2章 次郎吉の白状, now: 1832年, dates: {28: null, 31: 1832年, 36: null}}
+  3: {label: 第3章 隠した28か所, now: null, dates: {46: 1821年, 48: null, 50: 1825年2月, 52: 1825年, 54: null, 56: 1827年正月, 58: null}}
+  4: {label: 第4章 大名屋敷の口裏合わせ, now: 1832年, dates: {75: null, 76: 1832年}}
+  5: {label: 第5章 判決の、金の使い道, now: 1832年}
+  6: {label: 第6章 処刑の日の江戸, now: 1832年8月19日, dates: {113: null, 114: 1832年, 120: null}}
+  7: {label: 第7章 市村座の鼠小僧, now: 1857年正月, dates: {123: null, 125: 1857年正月, 136: null, 145: 明治のころ}}
+  8: {label: 第8章 回向院の墓, now: 1906年, dates: {153: 1923年, 155: null}}
+  9: {label: まとめ 鼠小僧は、貧しい人に金を配ったのか, now: null}
+no_tag_from: 166
+
+references:
+  - "評定所『御仕置例類集 天保類集』（1839）・神宮司庁『鼠賊白状記（『古事類苑』法律部）』（1914）・著者不詳『浮世の有様 巻2』（国史叢書、1917）・蜂屋茂橘『椎の実筆』（1832）・須藤由蔵『藤岡屋日記 第1巻』（1832）・曲亭馬琴『曲亭雑記 巻4下』（1890）"
+  - "三田村鳶魚『芝居ばなし』（1926）・三田村鳶魚『江戸ばなし』（1943）・長谷川時雨『旧聞日本橋』（1935）・河竹黙阿弥『黙阿弥全集 第2巻』（1924）・河竹繁俊『近世実録全書 第7巻』（1929）・大町桂月『東京遊行記』（1906）・権田保之助『娯楽業者の群』（1923）・回向院『回向院について』（2026）"
+  - "平凡社『改訂新版 世界大百科事典』（2014）・平凡社『世界大百科事典（旧版）』（1988）・平凡社『百科事典マイペディア』（2000）・小学館『デジタル大辞泉』（2012）・小学館『日本大百科全書（ニッポニカ）』（1994）・小学館『精選版 日本国語大辞典』（2006）・講談社『デジタル版 日本人名大辞典＋Plus』（2015）・ブリタニカ・ジャパン『ブリタニカ国際大百科事典』（2014）"
+credits:
+  paintings/nezumi_board_ichimura.jpg: 実在の絵　歌川広重《東都繁栄の図》（市村座）1854年
+  paintings/nezumi_board_mokuami.jpg: 実在の写真　河竹黙阿弥（1893年より前の撮影）
+  paintings/nezumi_board_kodanji.jpg: 実在の絵　三代豊国　四代市川小団次の鼠小僧　1857年
+  paintings/nezumi_board_bakin.jpg: 実在の絵　曲亭馬琴の肖像
+  paintings/nezumi_board_seizan.jpg: 実在の絵　松浦静山（清）の肖像
+  paintings/nezumi_board_boat.jpg: 実在の絵　歌川国貞　役者絵（1857年、国会図書館蔵）
+  paintings/nezumi_board_torimono.jpg: 実在の絵　歌川国貞　役者絵　稲葉幸蔵と捕手（1857年、国会図書館蔵）
+  paintings/nezumi_board_yuki.jpg: 実在の絵　歌川国貞　役者絵　稲葉幸蔵ほか（1857年、国会図書館蔵）
+  paintings/nezumi_board_machi.jpg: 実在の絵　歌川国貞　役者絵　刀屋新助・芸者おもと・稲葉幸蔵（1857年、国会図書館蔵）
+  paintings/nezumi_board_oyako.jpg: 実在の絵　歌川国貞　役者絵　与惣兵衛・与之助・稲葉幸蔵（1857年、国会図書館蔵）
+  paintings/nezumi_board_kozo.jpg: 実在の絵　豊国　役者絵　稲葉幸蔵（国会図書館蔵）
+  paintings/nezumi_board_keigetsu.jpg: 実在の写真　大町桂月（1925年より前の撮影）
+  paintings/nezumi_board_ekoin.jpg: 実在の絵　歌川広重《両国回向院境内全図》1842年
+  paintings/nezumi_board_nihonbashi.jpg: 実在の絵 歌川広重《東海道五拾三次 日本橋》1830年代
+  paintings/nezumi_board_ehon_cover.jpg: 実在の本　『絵本鼠小僧実記』1887年（国会図書館蔵）
+  paintings/nezumi_board_ehon_hiroi.jpg: 実在の本　『絵本鼠小僧実記』1887年（国会図書館蔵）
+  paintings/nezumi_board_ehon_hashi.jpg: 実在の本　『絵本鼠小僧実記』1887年（国会図書館蔵）
+  paintings/nezumi_board_ehon_zashiki.jpg: 実在の本　『絵本鼠小僧実記』1887年（国会図書館蔵）
+  paintings/nezumi_board_ehon_yane.jpg: 実在の本　『絵本鼠小僧実記』1887年（国会図書館蔵）
+
+ai:
+  F: {scene: 月夜の屋根で振り返る鼠小僧と、こぼれる小判（サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.3, 0.5], right: [1.2, 0.7, 0.45]}}
+  N01: {scene: 夏の夜、廊下の雨戸の錠をねじ切ろうとする男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N03: {scene: 仏殿の屋根の端に伏せる男と、庭で提灯を持って探す侍たち, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N04: {scene: 塀の外、飛び下りた男と提灯の同心, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N05: {scene: 木の道具を作る職人の仕事場と、弟子の少年, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N06: {scene: 夜の博打場、つぼを囲む男たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N07: {scene: 二の腕の雲と龍の彫り物, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N08: {scene: 引き回しの行列と、垣根のような見物の人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N08B: {scene: 道の端を埋める見物の人の後ろ姿（N08 の手前を切り出し）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N09: {scene: 長屋の板の間に置かれた小判と、去っていく後ろ姿, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N10: {scene: 夜の橋の上の男女2人と、声をかける男, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N11: {scene: 石塔が壁のように積まれた墓と、明治の末の参拝者, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N12: {scene: 役所の座敷で、1人で問いに答える裃の武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 夜の武家屋敷の外（流用 adauchi_R22）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 帳面に筆で書き入れる手（流用 adauchi_G02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 昼の文机、開いた和本と硯（流用 adauchi_R02）, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 夜の長屋の木戸（流用 adauchi_R06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 江戸の町を歩く武士の後ろ姿（流用 adauchi_R08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 夕暮れの牢屋敷の門と塀（流用 adauchi_R09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 牢の通路を行く牢番の後ろ姿（流用 asaemon_R08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 白洲に座る紺の着物の男の後ろ姿（流用 tenichibo_R11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 座敷で書類を囲む役人たち（流用 adauchi_R24）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 裃の3人の武士の相談（流用 tenichibo_R09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 寄席の高座で語る講釈師と客（流用 tenichibo_G13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 無人の書院の座敷（流用 tenichibo_G05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 奥の長い廊下に立つ女中の影（流用 ooku_O01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 夜の部屋に座る女中2人の後ろ姿（流用 ooku_O05）, pan: h, crops: {wide: [1.3, 0.5, 0.85], left: [1.32, 0.38, 0.85], right: [1.32, 0.62, 0.85]}}
+  R18: {scene: 閉じた長屋門と武士の後ろ姿（流用 igamono_G03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R19: {scene: 武家屋敷の白壁が続く通り（流用 igamono_R06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R21: {scene: 木戸を出ていく2人の後ろ姿（流用 rikon_G07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R22: {scene: 行灯を囲んで笑う町の男たち（流用 rikon_G04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R23: {scene: 盆の上の銭と金銀（流用 ise_B27）, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R24: {scene: 帳場で帳面をつける後ろ姿（流用 nagaya_if_B04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R25: {scene: 無人の長屋の部屋（流用 nagaya_if_B02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R29: {scene: 書院の文机に向かう役人の後ろ姿（流用 ii_I23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R30: {scene: 座敷に並ぶ酒と料理の膳（流用 atsuhime_A15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R31: {scene: 夕暮れの江戸の町並み（流用 shorui_N26）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R32: {scene: 明治の末の研究者の書斎（流用 adauchi_G09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R33: {scene: 木を削る大工たち（流用 asaemon_R09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R34: {scene: 老人の話を書き留める若い男（流用 asaemon_G19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R36: {scene: 長屋の部屋で過ごす男たち（流用 nagaya_if_B15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R38: {scene: 大牢の囚人たち（流用 rouyashiki_B04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R39: {scene: 寺の墓地（流用 ako_A29）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R40: {scene: 明け方の門と塀の道（流用 adauchi_R14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R41: {scene: 牢に入れられる男の後ろ姿（流用 adauchi_R11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R42: {scene: 屋敷の屋根の連なり（流用 ooku_O02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R44: {scene: 夜の文机と古い帳面（流用 tenichibo_R01）, pan: zoom, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面：夕暮れの川と町（流用 igamono_CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}, lock: [1.0, 0.5, 0.5]}
+
+paint_fx: {}
+shots:
+- 0 ai:N09 wide
+- 1 ai:N06 wide
+- 2 ai:F wide
+- 3 ai:R23 wide
+- 4 ai:R22 wide
+- 5 ai:N09 left
+- 6 part:paintings/nezumi_board_ichimura.jpg wide
+- 7 ai:N03 wide
+- 8 ai:R19 wide
+- 9 ai:R02 wide
+- 10 ai:N01 wide
+- 11 ai:R17 wide
+- 12 ai:R01 wide
+- 13 ai:N03 wide
+- 14 ai:N03 left
+- 15 ai:N01 right
+- 16 ai:R40 wide
+- 17 ai:R08 right
+- 18 ai:N03 right
+- 19 ai:R02 left
+- 20 ai:R44 wide
+- 21 ai:N04 wide
+- 22 part:paintings/nezumi_board_bakin.jpg wide
+- 23 ai:R18 wide
+- 24 ai:R15 wide
+- 25 ai:R13 wide
+- 26 ai:R19 left
+- 27 ai:R41 wide
+- 28 ai:N05 wide
+- 29 ai:R33 right
+- 30 ai:N06 left
+- 31 ai:R31 wide
+- 32 ai:R24 wide
+- 33 ai:R19 wide
+- 34 ai:R16 wide
+- 35 ai:N09 left
+- 36 ai:R17 left
+- 37 ai:R42 wide
+- 38 ai:R15 right
+- 39 ai:R18 left
+- 40 part:paintings/nezumi_board_seizan.jpg wide
+- 41 ai:R16 left
+- 42 ai:R23 left
+- 43 ai:R41 left
+- 44 ai:R10 wide
+- 45 ai:R32 wide
+- 46 ai:N06 right
+- 47 ai:R44 wide
+- 48 ai:R32 left
+- 49 ai:R31 left
+- 50 ai:R01 wide
+- 51 ai:R11 wide
+- 52 ai:R02 wide
+- 53 ai:R21 wide
+- 54 ai:N07 wide
+- 55 ai:N07 right
+- 56 ai:R24 wide
+- 57 ai:R09 wide
+- 58 ai:R06 wide
+- 59 ai:R31 right
+- 60 ai:R19 wide
+- 61 ai:R29 wide
+- 62 ai:N12 wide
+- 63 ai:R13 wide
+- 64 ai:R02 left
+- 65 ai:R12 wide
+- 66 ai:N12 right
+- 67 ai:N12 wide
+- 68 ai:R16 wide
+- 69 ai:R44 wide
+- 70 ai:R13 right
+- 71 ai:R23 wide
+- 72 ai:R23 wide
+- 73 ai:R18 wide
+- 74 ai:R40 wide
+- 75 ai:R32 left
+- 76 ai:R03 wide
+- 77 ai:R02 wide
+- 78 ai:R22 left
+- 79 ai:R22 wide
+- 80 ai:R23 left
+- 81 ai:R12 left
+- 82 ai:R19 left
+- 83 ai:R08 wide
+- 84 ai:R01 left
+- 85 ai:R30 wide
+- 85.1 ai:N06 wide
+- 86 ai:N09 wide
+- 87 ai:R03 wide
+- 88 ai:R11 wide
+- 89 ai:N06 wide
+- 91 ai:R41 wide
+- 92 ai:N06 left
+- 93 ai:R33 wide
+- 94 ai:R33 left
+- 95 ai:R06 wide
+- 96 ai:R25 wide
+- 97 ai:N06 right
+- 98 ai:R12 wide
+- 99 ai:F wide
+- 100 ai:R29 left
+- 101 ai:N08B wide
+- 102 ai:N08 left
+- 103 ai:N08 wide
+- 104 part:paintings/nezumi_board_nihonbashi.jpg wide
+- 105 ai:R02 wide
+- 106 ai:N08 left
+- 107 part:paintings/nezumi_board_bakin.jpg wide
+- 108 ai:N08 right
+- 109 ai:R44 left
+- 110 ai:R31 left
+- 111 part:paintings/nezumi_board_ichimura.jpg wide
+- 113 ai:R31 wide
+- 114 part:paintings/nezumi_board_bakin.jpg wide
+- 115 ai:R38 wide
+- 116 ai:R22 left
+- 117 ai:R03 wide
+- 118 ai:R03 left
+- 119 ai:R02 left
+- 120 ai:R36 wide
+- 121 part:paintings/nezumi_board_kozo.jpg wide
+- 122 part:paintings/nezumi_board_ichimura.jpg wide
+- 122.2 part:paintings/nezumi_board_mokuami.jpg wide
+- 123 ai:R14 wide
+- 124 ai:R14 left
+- 125 ai:N10 wide
+- 126 part:paintings/nezumi_board_machi.jpg wide
+- 127 part:paintings/nezumi_board_boat.jpg wide
+- 128 part:paintings/nezumi_board_yuki.jpg wide
+- 129 ai:F wide
+- 130 part:paintings/nezumi_board_kodanji.jpg wide
+- 131 part:paintings/nezumi_board_mokuami.jpg wide
+- 132 ai:R23 wide
+- 132.2 ai:R10 wide
+- 133 part:paintings/nezumi_board_oyako.jpg wide
+- 134 ai:N09 left
+- 135 part:paintings/nezumi_board_torimono.jpg wide
+- 136 part:paintings/nezumi_board_ehon_cover.jpg wide
+- 137 ai:R32 wide
+- 138 part:paintings/nezumi_board_ehon_hiroi.jpg wide
+- 139 part:paintings/nezumi_board_ehon_yane.jpg wide
+- 140 part:paintings/nezumi_board_ehon_hashi.jpg wide
+- 141 part:paintings/nezumi_board_ehon_zashiki.jpg wide
+- 143 ai:R24 wide
+- 144 ai:R32 left
+- 145 ai:N11 wide
+- 146 ai:N11 left
+- 147 part:paintings/nezumi_board_ekoin.jpg wide
+- 147.2 ai:N11 wide
+- 148 ai:N11 right
+- 149 part:paintings/nezumi_board_keigetsu.jpg wide
+- 150 ai:N11 wide
+- 151 ai:N11 left
+- 152 part:paintings/nezumi_board_ekoin.jpg wide
+- 153 ai:N11 right
+- 154 ai:R34 wide
+- 155 ai:N06 wide
+- 156 part:paintings/nezumi_board_ekoin.jpg wide
+- 157 ai:R39 wide
+- 158 ai:R03 wide
+- 159 ai:N09 wide
+- 160 ai:R11 wide
+- 161 ai:R22 wide
+- 161.2 part:paintings/nezumi_board_bakin.jpg wide
+- 162 part:paintings/nezumi_board_kodanji.jpg wide
+- 162.2 part:paintings/nezumi_board_ehon_cover.jpg wide
+- 163 ai:R36 wide
+- 164 ai:N09 wide
+- 165 ai:R13 wide
+- 166 part:paintings/nezumi_board_ichimura.jpg wide
+- 167 ai:N11 wide
+- 168 ai:F wide
+- end ai:CEND wide
+focus: {}
+fx:
+  N04: {lamp: {region: [0.39, 0.5, 0.52, 0.76]}}
+  N07: {lamp: {region: [0.63, 0.36, 0.8, 0.82]}}
+  R44: {lamp: {region: [0.66, 0.25, 0.82, 0.65]}}
+figures:
+  # 気づいたのは誰か：語りが記録の名を言ったときに1つずつ。21行目は同心と飛び下りた男の絵を見せる
+  - {from: 19, to: 20, spec: {type: stats, title: この夜、だれが気づいたか, items: [[浮世の有様, 女が目を覚ます, 殿に告げた], [曲亭馬琴, 殿が目を覚ます, 自分で]]}}
+  - {from: 21, to: 21, spec: null}
+  # 台本の表は、見出しと中身が1列ずれて描かれる（table は 項目＋2列）ので、同じ中身を並べ直す
+  - {from: 32, to: 32, spec: {type: table, title: 次郎吉の白状（鼠賊白状記）, cols: [守り, 中に入れば], rows: [[町の家, 戸締まりが固い, 金は厳重にしまう], [武家屋敷, 外の囲いは厳重, 奥は女中だけ]], upto: 1}}
+  - {from: 33, to: 33, spec: {type: table, title: 次郎吉の白状（鼠賊白状記）, cols: [守り, 中に入れば], rows: [[町の家, 戸締まりが固い, 金は厳重にしまう], [武家屋敷, 外の囲いは厳重, 奥は女中だけ]]}}
+  # 台本の図は「外す」行まで残るので、絵を見せたい行で外す
+  - {from: 34, to: 34, spec: null}
+  - {from: 52, to: 52, spec: null}
+  - {from: 83, to: 83, spec: null}
+  - {from: 142, to: 142, spec: null}
+  # 語る順（戸田→松浦）に出す
+  - {from: 71, to: 72, spec: {type: bars, title: 屋敷ごとの額（椎の実筆・両）, bars: [[戸田采女正, 420], [松浦肥前守, 7]], labels: [420両, 7両]}}
+  - {from: 89, to: 91, spec: {type: bars, title: 盗んだ金の額（両）, bars: [[白状, 3086], [判決, 3121], [曲亭馬琴, 3183], [別の申し立て, 3360], [本人の見当（初めから）, 12000]], labels: [3086両, 3121両, 3183両, 3360両, 1万2千両ほど]}}
+  - {from: 110, to: 110, spec: {type: stats, title: 首がさらされた場所, items: [[判決の写し, 浅草, ''], [曲亭馬琴, 鈴ヶ森, '']]}}
+  - {from: 117, to: 118, spec: {type: stats, title: 1832年の噂で、恩を受けた人, items: [[曲亭馬琴, 悪党たち, ''], [浮世の有様, 芝居の者, '']]}}
+parts:
+- {type: quote, from: 77, to: 77, label: 『浮世の有様』の書き手の歌, text: 金取られ 涙ながらに押し包む／その心根の をかしくぞある, source: 『浮世の有様』}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 20, note: 気づいた人}
+- {line: 33, note: 白状の表}
+- {line: 51, note: 28か所}
+- {line: 72, note: 屋敷ごとの額}
+- {line: 91, note: 額のくらべ}
+- {line: 94, note: 118年分}
+- {line: 110, note: 場所}
+- {line: 117, note: 恩を受けた人}
+- {line: 126, note: 役者絵の額}
+- {line: 141, note: 一実九虚}
+- {end: true, note: 終了画面}

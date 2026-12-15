@@ -1,0 +1,107 @@
+# 物語完結型ショート 織田信長の領地の地図 s4（2026-12-15）。本編 scripts/nobunaga-map-story.yaml（12/20 19:00 公開）の第4章の終わりと第5章（互いに、磨き合え）から。12/21 17:30 に予約。
+# 形式は azai_if_s1〜s5・adauchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（信長の領地_facts_20261215.yaml）の quote にあることだけ。
+# 絵：地図は chiso/territory.py の draw で縦の画面用に描いた静止画（paintings/nobumap_vmap_*.jpg。国名の字は別に大きく置いた）。AI 絵は点検済みの本編の絵の上に鏡写しの余白を足した版（out/story/nobumap/short/・azaiif/short/）。肖像は額に入れた版（paintings/nobumap_vboard_*.jpg）。
+# 理解テスト：①織田信長と柴田勝家たちの話 ②1573年と1575年、越前 ③1人に任せて失ったので、次は家臣たちに分け、3人を勝家の目付に置いた ④「互いに磨き合え」「何事も信長の言うとおりに」というおきてを渡した
+# 最後の問いの答え（越前は別、東の甲斐・信濃・上野がはがれる。つなぐのが信長1人だった）は本編の第8章とまとめ。
+# 「足も向けない」「磨き合え」「何事も信長の言うとおり」は『信長公記』の越前国掟（nobumap-22・23）。前波吉継（桂田長俊）の名は言わない。計算：1573→1574＝翌年。
+title: 柴田勝家｜信長の越前のおきて
+yt_title: 「信長のいる方へは、足も向けるな」　織田信長が柴田勝家たちに渡した、越前のおきて　互いに磨き合え　1575年
+description: |-
+  1575年、織田信長は、取り直した越前を、柴田勝家たちに分けて任せました。その時に渡したおきてには、信長のいる方へは足も向けないという心がけが大事だ、とあります。
+
+
+  越前は、1573年に一度取った国です。任せた朝倉のもとの家来は、翌年の1月、国の侍たちに攻められて死に、越前は一揆の国になりました。2度目は、勝家に8つの郡、前田利家・佐々成政・不破光治の3人に2つの郡と分け、3人を勝家の目付に置いて、互いに磨き合うように、と命じています（『信長公記』）。
+
+
+  本編では、織田信長の領地が、尾張の半分から、どうして日本の半分近くまで広がったのかを、地図を1国ずつ塗りながらたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#柴田勝家'
+- '#前田利家'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。地図は、この動画のために作ったものです（AI の絵ではありません）。地図のデータは「国土数値情報（行政区域データ 1920年）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html をもとに、市町村を昔の国に束ねて作成（CC BY 4.0）。地形は NOAA ETOPO 2022・Natural Earth。地図の塗りは国の単位で、実際の支配はまだらでした。「実在の絵」と出ている絵は、著作権の切れた絵です。創作の台詞は入れていません。
+art_dir: out/story/nobumap
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobumap_story_s4
+header:
+  tag: 柴田勝家（信長の家臣）
+  title: 信長のおきて、《互いに磨き合え》
+now:
+- {at: 信長のいる方へは, text: 1575年　越前のおきて, point: 2}
+- {at: 1573年, text: 1573年　越前, point: 0}
+- {at: 任せたのは, text: 1574年1月　越前, point: 1}
+- {at: 1575年, text: 1575年　越前, point: 2}
+timeline:
+- {label: '1573'}
+- {label: '1574'}
+- {label: '1575'}
+shots:
+  KAK: {kind: ai, file: azaiif/short/MT4.jpg, focus: [0.5, 0.0], move: left, must: 夜、筆で書く手元}
+  KAT: {kind: real, image: paintings/nobumap_vboard_katsuie.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　落合芳幾　柴田勝家の錦絵（幕末）", must: 柴田勝家の錦絵}
+  ECH: {kind: real, image: paintings/nobumap_vmap_s4_1573.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 岐阜から越前への矢印}
+  MAK: {kind: ai, file: nobumap/short/azaiif_S06.jpg, focus: [0.62, 0.0], move: in, must: 暗い広間で、座の高い2人の前に座る武士の後ろ姿}
+  YRI: {kind: ai, file: azaiif/short/C03.jpg, focus: [0.35, 0.0], move: left, must: 槍の軍勢のぶつかり合い}
+  IKK: {kind: real, image: paintings/nobumap_vmap_s4_ikki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 越前が一揆の国に}
+  EC2: {kind: real, image: paintings/nobumap_vmap_s4_1575.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: もう一度、越前へ}
+  WAR: {kind: real, image: paintings/nobumap_vmap_s4_wari.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 越前の郡の分け方}
+  TOS: {kind: real, image: paintings/nobumap_vboard_toshiie.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　前田利家像（江戸時代）", must: 前田利家の肖像}
+  MET: {kind: real, image: paintings/nobumap_vmap_s4_metsuke.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 勝家と3人が見張り合う}
+  NOB: {kind: real, image: paintings/nobumap_vboard_nobunaga.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.72, credit: "実在の絵　狩野宗秀《織田信長像》1583年（長興寺蔵）", must: 織田信長の肖像}
+  HNJ: {kind: ai, file: nobumap/short/nobumap_G02b.jpg, focus: [0.5, 0.0], move: in, must: 夜明け前の京の寺（本能寺の想像図）}
+lines:
+  # fact: nobumap-23, nobumap-22
+- 語り: "信長のいる方へは、《足も向けるな》。｜《織田信長》が、柴田勝家たちに、渡したおきてだ。"
+  shots: [KAK, KAT]
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-18, nobumap-19
+- 語り: "1573年。信長は、朝倉を滅ぼして、越前の国を取った。"
+  shot: ECH
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-19
+- 語り: "任せたのは、朝倉の家来だった男。｜けれど、翌年の1月、国の侍たちに攻められて、死ぬ。"
+  shots: [MAK, YRI]
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-19
+- 語り: "越前は、《一揆の国》になった。取った国を、任せた先で、失ったのだ。"
+  shot: IKK
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-22
+- 語り: "1575年。信長は、ふたたび、越前を取る。今度は、《1人には任せない》。"
+  shot: EC2
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-22
+- 語り: "柴田勝家に、8つの郡。前田利家たち、3人に、2つの郡。残りは、また別の、家臣たちへ。"
+  shot: WAR
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-22
+- 語り: "利家たち3人は、勝家の目付だ。｜そして、おきてには、こうある。《互いに、磨き合え》。"
+  shots: [TOS, MET]
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-23
+- 語り: "何事も、信長の言うとおりにせよ。信長のいる方へは、足も向けない。その心がけが、大事だ、と。"
+  shot: NOB
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、その信長が、いなくなった時、任された国は、どうなったのか。"
+  shot: HNJ
+  tone: 疑問
+  pause: 0.15

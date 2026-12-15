@@ -1,0 +1,108 @@
+# 物語完結型ショート 黒田官兵衛if s2（2026-12-15）。本編 scripts/kanbei-if-story.yaml（もしも関ヶ原が1日で終わらなかったら。12/20 12:00 公開）の第3章（天下を狙ったという話は、誰が書いた）から。12/21 11:00 に予約。
+# 形式は azai_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（黒田官兵衛if_facts_20261215.yaml）だけ。史料にない様子は足さない。
+# 絵：本編の絵（out/story/kanbeiif/main/。点検表 approvals/kanbei-if-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/kanbeiif/short/）。題名の帯と「いま」の帯に頭が隠れないようにするため。focus の y は 0（上端にそろえる）。
+# 切り口：左手の話（25）→ 長政の遺言には家康が手を取った話だけ（26）→ 確かめた中で一番古いのは明治44年の福本日南『黒田如水』（25）→ 渡邊大門は根拠が不詳とする（25）。
+# 「一番古い」は、確かめた範囲のこと、と言う。左手の問いの意味（なぜ討たなかった）は、カードに無いので言わない。
+# 計算：1600→1911＝311年。明治44年＝1911年。
+# 理解テスト：①官兵衛と息子の長政の「左手」の話 ②1600年、関ヶ原のあとの話とされる ③家康が手を取った話は1623年の長政の遺言にあるが、左手は出てこない ④確かめた中で一番古い左手の話は明治44年（1911年）の本
+# 最後の問いの答え（3通の手紙のどこにも天下という言葉はない）は本編の第2章。
+title: 黒田官兵衛｜左手は何をしていた
+yt_title: 「その時、左手は何をしていた」　黒田官兵衛の有名な話は、確かめた中で一番古い本が明治44年だった
+description: |-
+  関ヶ原の戦いのあと、徳川家康が黒田長政の手を取って喜んだ。それを聞いた父の官兵衛が、その時もう一方の手は何をしていた、と問う。有名な話です。
+
+  家康が手を取った話は、長政が1623年に書き残した遺言にあります。けれど、左手は出てきません。今回確かめた中で一番古い左手の話は、明治44年（1911年）の福本日南『黒田如水』でした。もっと古い本が見つかることも、ありえます。渡邊大門さんは、この逸話は根拠が不詳だと書いています。
+
+  本編では、もしも関ヶ原が1日で終わらなかったら、黒田官兵衛は天下を狙えたのかを、本人の手紙と記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#黒田官兵衛'
+- '#黒田長政'
+- '#関ヶ原の戦い'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kanbeiif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kanbeiif_story_s2
+header:
+  tag: 黒田官兵衛と、息子の長政
+  title: 「その時、《左手は何を》？」
+now:
+- {at: その時左手は, text: 有名な「左手」の話, point: 0}
+- {at: 話はこうだ, text: 関ヶ原のあと（話の中）, point: 0}
+- {at: 家康が手を取った話は, text: 元和9年　長政の遺言, point: 1}
+- {at: 今回確かめた中で, text: 明治44年の本『黒田如水』, point: 2}
+- {at: 関ヶ原から311年後, text: 今の研究から, point: 2}
+- {at: では官兵衛本人の, text: 慶長5年9月　官兵衛の手紙, point: 0}
+timeline:
+- {label: '1600'}
+- {label: '1623'}
+- {label: '1911'}
+shots:
+  NAG: {kind: real, image: paintings/kanbei_nagamasa_kounji.jpg, crop: [0, 0.12, 1, 1], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田長政像》江戸時代（興雲寺蔵）", text_box: true, must: 黒田長政の肖像}
+  JOS: {kind: real, image: paintings/kanbei_josui_portrait_color.jpg, crop: [0, 0, 1, 0.85], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　《黒田如水像》（崇福寺蔵の肖像の複製）", text_box: true, must: 黒田官兵衛（如水）の肖像}
+  IEY: {kind: real, image: paintings/nene_ieyasu_portrait.jpg, crop: [0, 0.14, 1, 0.86], focus: [0.5, 0.5], move: in, zoom: 0.04, credit: "実在の絵　狩野探幽《徳川家康像》17世紀", text_box: true, must: 徳川家康の肖像}
+  NAK: {kind: real, image: paintings/hanbei_nagamasa_kuroda.jpg, crop: [0, 0.42, 1, 1], focus: [0.5, 0.5], move: left, zoom: 0.04, credit: "実在の絵　《黒田長政騎馬像》（部分）江戸時代", text_box: true, must: 馬に乗る黒田長政}
+  T08: {kind: ai, file: kanbeiif/short/T08.jpg, focus: [0.3, 0.0], move: right, must: 座敷で向き合う2人（後ろ姿）, bright: 1.3}
+  N06: {kind: ai, file: kanbeiif/short/N06.jpg, focus: [0.36, 0.0], move: in, must: 遺言を渡す晩年の長政（想像）}
+  IEYa: {kind: real, image: paintings/nene_ieyasu_portrait.jpg, crop: [0, 0.14, 1, 0.86], focus: [0.5, 0.5], move: left, zoom: 0.04, credit: "実在の絵　狩野探幽《徳川家康像》17世紀", text_box: true, must: 徳川家康の肖像}
+  R03: {kind: ai, file: kanbeiif/short/R03.jpg, focus: [0.6, 0.0], move: in, must: 行灯と古い本, bright: 1.35}
+  MG2: {kind: ai, file: kanbeiif/short/MG2.jpg, focus: [0.5, 0.0], move: in, must: 明治の書斎（想像）}
+  SHO: {kind: ai, file: kanbeiif/short/SHO.jpg, focus: [0.48, 0.0], move: in, must: 古い本の積まれた書庫}
+  N01: {kind: ai, file: kanbeiif/short/N01.jpg, focus: [0.55, 0.0], move: in, must: 手紙を書く官兵衛（想像）}
+lines:
+  # fact: kanbeiif-25
+- 語り: "その時、《左手》は、何をしていた。｜黒田官兵衛の、この有名な話は、《いつの本》に出てくるのか。"
+  shots: [NAG, JOS]
+  tone: 強調
+  pause: 0.15
+  # fact: kanbeiif-25
+- 語り: "話は、こうだ。1600年、関ヶ原の戦いのあと、家康が、｜官兵衛の息子、長政の手を取って、喜んだ。"
+  shots: [IEY, NAK]
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-25
+- 語り: "それを聞いた官兵衛が、長政に問う。その時、もう一方の手は、何をしていた、と。"
+  shot: T08
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-26, kanbeiif-16
+- 語り: "家康が手を取った話は、古くからある。長政が、1623年に書き残した、《遺言》だ。"
+  shot: N06
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-26
+- 語り: "今度の勝ちは、ひとえに、長政の忠義のおかげだ。家康は、そう言った、とある。"
+  shot: IEYa
+  tone: しみじみ
+  pause: 0.12
+  # fact: kanbeiif-26
+- 語り: "ところが、その遺言に、《左手》は、出てこない。"
+  shot: R03
+  tone: 重い
+  pause: 0.12
+  # fact: kanbeiif-25
+- 語り: "今回、確かめた中で、一番古い左手の話は、《明治44年》の本。福本日南の、黒田如水だ。"
+  shot: MG2
+  tone: 強調
+  pause: 0.12
+  # fact: kanbeiif-25
+- 語り: "関ヶ原から、311年後。歴史学者の渡邊大門さんも、この話の根拠は、分からない、と書く。"
+  shot: SHO
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、官兵衛本人の手紙に、《天下》という言葉は、あるのか。"
+  shot: N01
+  tone: 疑問
+  pause: 0.15

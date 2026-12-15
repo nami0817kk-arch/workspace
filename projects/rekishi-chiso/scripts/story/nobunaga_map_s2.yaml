@@ -1,0 +1,113 @@
+# 物語完結型ショート 織田信長の領地の地図 s2（2026-12-15）。本編 scripts/nobunaga-map-story.yaml（12/20 19:00 公開）の第2章（ここへ、家を移せ）から。12/21 12:30 に予約。
+# 形式は azai_if_s1〜s5・adauchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は事実カード（信長の領地_facts_20261215.yaml）の quote にあることだけ。
+# 絵：地図は chiso/territory.py の draw で縦の画面用に描いた静止画（paintings/nobumap_vmap_*.jpg。国名の字は別に大きく置いた）。AI 絵は点検済みの本編の絵の上に鏡写しの余白を足した版（out/story/nobumap/short/・azaiif/short/）。肖像は額に入れた版（paintings/nobumap_vboard_*.jpg）。
+# 理解テスト：①織田信長と家来たちの話 ②尾張の清須から、1563年に小牧山へ ③先に山の中の二の宮山だと言い、あとから小牧山に言い直した。川続きで荷物を運びやすいので、みな喜んだ ④小牧山のふもとに城下町ができ、1567年には岐阜へ移った
+# 最後の問いの答え（本拠ごと前へ出て、港と道と湖を押さえた）は本編のまとめ。
+# 二の宮山の話は『信長公記』だけ（年月なし）。「わざとだった」とは言わない（牛一の書き添えをそのまま紹介する）。計算：1563→1567＝4年。
+title: 織田信長｜引っ越し先を言い直す
+yt_title: 織田信長は、引っ越し先を、まず山の中だと言った　困った家来たちが、喜んで小牧山へ移った話　信長公記
+description: |-
+  織田信長は1563年、尾張の清須から小牧山へ、本拠を移しました。家臣の太田牛一が書いた『信長公記』によると、信長は、はじめ、二の宮山という高い山に城を造る、と言い出します。清須の家をこんな山の中へ移すのか、と、上も下も困りました。
+
+
+  あとから小牧山に変えると、ふもとまで川が続いていて、家財道具を運びやすい、と、みな喜んで移ったといいます。牛一は、はじめから小牧山だと言っていたら、やはり困られただろう、と書き添えています。
+
+
+  本編では、織田信長の領地が、尾張の半分から、どうして日本の半分近くまで広がったのかを、地図を1国ずつ塗りながらたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#小牧山城'
+- '#信長公記'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。地図は、この動画のために作ったものです（AI の絵ではありません）。地図のデータは「国土数値情報（行政区域データ 1920年）」（国土交通省）https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html をもとに、市町村を昔の国に束ねて作成（CC BY 4.0）。地形は NOAA ETOPO 2022・Natural Earth。地図の塗りは国の単位で、実際の支配はまだらでした。「実在の絵」と出ている絵は、著作権の切れた絵です。創作の台詞は入れていません。
+art_dir: out/story/nobumap
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobumap_story_s2
+readings: {小牧山: コマキヤマ}
+header:
+  tag: 織田信長（尾張の大名）
+  title: 信長が言い直した、《引っ越し先》
+now:
+- {at: 織田信長は, text: 尾張　清須, point: 0}
+- {at: すると信長は, text: 尾張　小牧山, point: 1}
+- {at: これを書いた, text: 信長公記から, point: 1}
+- {at: 1563年, text: 1563年　小牧山, point: 1}
+- {at: 4年後, text: 1567年　岐阜, point: 2}
+timeline:
+- {label: '清須'}
+- {label: '小牧山'}
+- {label: '岐阜'}
+shots:
+  NOB: {kind: ai, file: nobumap/short/nobumap_G01.jpg, focus: [0.74, 0.0], move: in, must: 絵地図を扇で指す信長（想像図）}
+  NIN: {kind: real, image: paintings/nobumap_vmap_s2_ninomiya.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 清須から二の宮山への矢印}
+  KIY: {kind: real, image: paintings/nobumap_vmap_s2_kiyosu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 尾張と清須の地図}
+  YAM: {kind: ai, file: azaiif/short/S03.jpg, focus: [0.5, 0.0], move: right, must: 山あいの道を行く騎馬の列}
+  KOM: {kind: ai, file: nobumap/short/gamoif_G15.jpg, focus: [0.8, 0.0], move: in, must: 広間で言い合う家臣たち}
+  KMK: {kind: real, image: paintings/nobumap_vmap_s2_komaki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 清須から小牧山への矢印}
+  KAW: {kind: ai, file: nobumap/short/nobumap_G03.jpg, focus: [0.36, 0.0], move: left, must: 川岸の家並みと荷舟}
+  KAK: {kind: ai, file: azaiif/short/MT4.jpg, focus: [0.5, 0.0], move: left, must: 夜、筆で書く手元}
+  MAC: {kind: ai, file: nobumap/short/gamoif_G08.jpg, focus: [0.5, 0.0], move: in, must: 城下町の通り。荷車と荷馬}
+  GIF: {kind: real, image: paintings/nobumap_vmap_s2_gifu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 地図　この動画で作成（国土数値情報をもとに加工）, must: 小牧山から岐阜への矢印}
+  NOB2: {kind: real, image: paintings/nobumap_vboard_nobunaga.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.72, credit: "実在の絵　狩野宗秀《織田信長像》1583年（長興寺蔵）", must: 信長の肖像}
+lines:
+  # fact: nobumap-06
+- 語り: "《織田信長》は、引っ越し先を、｜まず、《山の中》だ、と言い出した。"
+  shots: [NOB, NIN]
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-06
+- 語り: "信長が、尾張の、清須の城にいたころの話だ。"
+  shot: KIY
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-06
+- 語り: "『信長公記』によると、信長は、家来たちを連れて、二の宮山という、高い山に登る。ここに、城を造る、と。"
+  shot: YAM
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-06
+- 語り: "清須の家を、こんな山の中へ、移すのか。上も下も、ひどく困った。"
+  shot: KOM
+  tone: 重い
+  pause: 0.12
+  # fact: nobumap-06
+- 語り: "すると、信長は、あとから、言い直す。《小牧山へ越そう》。"
+  shot: KMK
+  tone: 強調
+  pause: 0.15
+  # fact: nobumap-06
+- 語り: "小牧山なら、ふもとまで、川が続いている。家財道具を、運びやすい。みな、喜んで、移ったという。"
+  shot: KAW
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-06
+- 語り: "これを書いた、家臣の太田牛一は、こう添える。はじめから小牧山、と言っていたら、やはり、困られただろう。"
+  shot: KAK
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-07
+- 語り: "1563年に、小牧山へ。そのふもとには、清須から移した、城下町ができた。"
+  shot: MAC
+  tone: しみじみ
+  pause: 0.12
+  # fact: nobumap-09
+- 語り: "その4年後の、1567年。美濃を取ると、今度は、岐阜へ、引っ越した。"
+  shot: GIF
+  tone: しみじみ
+  pause: 0.12
+- 語り: "では、なぜ、信長は、本拠ごと、動き続けたのか。"
+  shot: NOB2
+  tone: 疑問
+  pause: 0.15
