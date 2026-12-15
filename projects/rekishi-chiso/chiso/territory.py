@@ -11,7 +11,8 @@
              upto: 1}
 
 - regions：境のデータ（assets/maps/regions/<名前>.geojson。各ポリゴンの properties の name か NAME が国の名前）。
-  今は kuni（令制国。tools/kuni_regions.py で作る。近畿の西〜中国・四国・北九州の25国。足す県は kuni.yaml に）だけ。
+  今は kuni（令制国。tools/kuni_regions.py で作る。北海道・沖縄を除く全国。陸奥・出羽は1つの国）だけ。
+  国の一部も塗れる（尾張上四郡・尾張下四郡・北伊勢・南伊勢・北近江・南近江・南加賀・北信濃。国に重ねるので own では国より後に書く。足すなら kuni.yaml の「一部」）。
   世界の年ごとの国境は、条件の確かめが済んだデータが入ってから
 - powers：勢力の名前→色（red・blue・ochre・green・purple・orange・teal・brown・gray か [R, G, B]）。書いた順に勢力の名前を地図に出す
 - steps の1つ（場面）：
@@ -161,6 +162,13 @@ def regions(path: str) -> dict[str, list]:
         parts = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
         out.setdefault(str(name), []).extend(parts)
     return out
+
+
+@lru_cache(maxsize=4)
+def part_names(path: str) -> frozenset:
+    """国の一部（尾張上四郡 など。国に重ねて塗る形）の名前。"""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return frozenset(f["properties"]["name"] for f in data["features"] if (f.get("properties") or {}).get("part"))
 
 
 def _area_center(rings: list) -> tuple[float, float]:
@@ -415,7 +423,8 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
     W, H = size
     cam = Camera(view_between(prev["view"], cur["view"], move) if prev else cur["view"], size)
     maps = painter.assets / "maps"
-    polys = regions(str(maps / "regions" / f"{spec.get('regions', 'kuni')}.geojson"))
+    region_path = str(maps / "regions" / f"{spec.get('regions', 'kuni')}.geojson")
+    polys = regions(region_path)
     _check_names(spec, polys, sts)
     cols = colors(spec)
     b = cam.bounds()
@@ -466,8 +475,9 @@ def draw(painter, img: Image.Image, spec: dict, t: float = 1.0) -> None:
 
     # 国の境（細い線）と、勢力のふち
     dr = ImageDraw.Draw(base, "RGBA")
-    for parts in polys.values():
-        for poly in parts:
+    hidden = part_names(region_path) - set(cur["owner"])             # 国の一部の境は、塗っている時だけ
+    for name, parts in polys.items():
+        for poly in parts if name not in hidden else []:
             if _near(poly[0], b, 0.5):
                 for ring in poly:
                     dr.line([cam(x, y) for x, y in ring], fill=(240, 240, 240, 70), width=1)

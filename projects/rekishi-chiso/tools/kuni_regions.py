@@ -131,21 +131,23 @@ def area(ring) -> float:
 def build(src: Path, table: dict) -> dict:
     by_kuni: dict[str, list] = defaultdict(list)
     unknown = set()
+    parts = table.get("一部") or {}                      # 国の一部（尾張上四郡 など。国とは別の形として重ねて出す）
+    part_names = {name for t in parts.values() for name in t}
     for shp in sorted(src.glob("p*/*_AdministrativeBoundary.shp")):
         rows = read_dbf(shp.with_suffix(".dbf"))
         for row, rings in zip(rows, read_shp(shp)):
             pref = row.get("N03_001", "")
             unit = row.get("N03_003") or row.get("N03_004", "")
-            kuni = None
-            for name, units in (table.get(pref) or {}).items():
-                if "*" in units or unit in units:
-                    kuni = name
-                    break
+            if unit in ("", "所属未定"):                # 湖（池田湖は名前が空）・境の決まっていない所（"*" の県でも塗らない）
+                continue
+            kuni = next((name for name, units in (table.get(pref) or {}).items() if "*" in units or unit in units), None)
             if kuni is None:
-                if unit != "所属未定":
-                    unknown.add((pref, unit))
+                unknown.add((pref, unit))
                 continue
             by_kuni[kuni].extend(rings)
+            for name, units in (parts.get(pref) or {}).items():
+                if unit in units:
+                    by_kuni[name].extend(rings)
     if unknown:
         raise SystemExit(f"kuni.yaml に無い郡・市: {sorted(unknown)}")
     feats = []
@@ -170,7 +172,7 @@ def build(src: Path, table: dict) -> dict:
             inside = [p for p in polys if _contains(p[0], hx, hy)]
             if inside:
                 min(inside, key=lambda p: abs(area(p[0]))).append(h)
-        feats.append({"type": "Feature", "properties": {"name": kuni},
+        feats.append({"type": "Feature", "properties": {"name": kuni, **({"part": True} if kuni in part_names else {})},
                       "geometry": {"type": "MultiPolygon", "coordinates": polys}})
     return {"type": "FeatureCollection", "features": feats}
 
