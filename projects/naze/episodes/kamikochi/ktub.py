@@ -25,7 +25,7 @@ def _tub(a, gy, wy, lip, k, t):
             if y > g:
                 de = y - g
                 n = _noise(x * .035, y * .035) * .5 + _noise(x * .16, y * .16) * .35
-                v = 1.0 if x > 1200 else 0.0
+                v = min(max((x - 1150 - .35 * de + 60 * n) / 90, 0.0), 1.0)
                 r0, g0, b0 = 104 + 60 * n + 26 * v, 94 + 54 * n - 8 * v, 84 + 46 * n - 16 * v
                 if de < 12:
                     r0, g0, b0 = 92., 124., 62.
@@ -36,7 +36,7 @@ def _tub(a, gy, wy, lip, k, t):
                 a[y, x, 0], a[y, x, 1], a[y, x, 2] = r0 * e * k + w0 * .96 * (1 - k), g0 * e * k + w0 * (1 - k), b0 * e * k + w0 * 1.04 * (1 - k)
             elif y > wy and lip <= x < 1480:
                 u = min((y - wy) / 420, 1.0)
-                n = .95 + .1 * _noise(x * .02 + t * .6, y * .03)
+                n = 1 + .02 * math.sin(x * .011 + t * .8 + y * .02)
                 a[y, x, 0], a[y, x, 1], a[y, x, 2] = (104 - 62 * u) * n, (190 - 84 * u) * n, (232 - 64 * u) * n
                 if y - wy < 5:
                     a[y, x, 0], a[y, x, 1], a[y, x, 2] = 226., 246., 255.
