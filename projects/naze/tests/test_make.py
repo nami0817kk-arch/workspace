@@ -12,6 +12,7 @@ CR = ["標高: AHN(オランダ政府)・空中写真: Beeldmateriaal.nl", "イ�
 
 def test_desc_passes_only_with_every_source():
     assert make.desc_problems(OK, CR) == []
+    assert make.desc_problems(OK + "\n及川輝樹（2001）の発表", CR + ["出典：及川輝樹（2001）の発表"]) == []
     assert any("環境評価庁" in x for x in make.desc_problems(OK.replace("オランダ環境評価庁", ""), CR))
     assert any("NASA Blue Marble" in x for x in make.desc_problems(OK, CR + ["地図: NASA Blue Marble・Natural Earth"]))
     assert any("chapters" in x for x in make.desc_problems(OK + "{chapters}", CR))

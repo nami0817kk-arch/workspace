@@ -82,6 +82,7 @@ def tile(pics: list, out: Path, stem: str) -> list:
 def desc_problems(text: str, credits: list) -> list:
     """概要欄に足りない物。画面に出した出典の名前が、概要欄に全部あるか(オランダの回で 2 つ抜けて、上げたあとに直した)。"""
     n = text.replace("（", "(").replace("）", ")")
+    plain = re.sub(r"\(.*?\)", "", n)                                   # 画面の側はかっこを外して比べるので、そろえる(「及川輝樹（2001）の発表」)
     bad = [f"まだ入っていない印: {x}" for x in re.findall(r"\{\w+\}", text)]
     if "VOICEVOX" not in text:
         bad.append("VOICEVOX のクレジットが無い")
@@ -97,7 +98,7 @@ def desc_problems(text: str, credits: list) -> list:
             c = re.sub(r"\s*\d{4}$", "", c)
         for w in re.split(r"[・／]", c):
             w = re.sub(r"\(.*?\)| ほか$", "", w.split(":")[-1]).strip()
-            if w and w not in n and w not in ("標高", "空中写真", "緑の範囲は概念図"):
+            if w and w not in n and w not in plain and w not in ("標高", "空中写真", "緑の範囲は概念図"):
                 bad.append(f"画面の出典が概要欄に無い: {w}")
     return list(dict.fromkeys(bad))
 
