@@ -68,14 +68,14 @@ def draw_sec(img, t, c):
                 d.line([lerp(top, a0, i / 20), lerp(top, a0, (i + 1) / 20)], fill=A(WHITE, .9), width=4)
             arrow(d, a0, b0, YEL, 8, 1 - s["tower"], 30)
             o = cl((k - .9) * 10)
-            tx(d, ((top[0] + a0[0]) / 2, top[1] - 30), "1km", 38, WHITE, o, reg="label")
+            tx(d, ((top[0] + a0[0]) / 2, top[1] - 30), "1km", 38, WHITE, o)
             if s["tower"] < .5:
                 tag(d, (a0[0] - e * 140, (a0[1] + b0[1]) / 2 + 20), "約390m" if e == deep else "約320m", 48, YEL, o * (1 - s["tower"]))
     if s["tower"] > .01:
         for e in (-1., 1.):
             b0, a0 = P(e, z0 - .333), P(e, z0)
             tower(d, b0[0], b0[1], (b0[1] - a0[1]) * s["tower"])
-            tx(d, (a0[0], a0[1] - 34), "333m", 44, WHITE, s["tower"], reg="label")
+            tx(d, (a0[0], a0[1] - 34), "333m", 44, WHITE, s["tower"])
     for e, on, nm in ((1, cl(s["side"]), "山形県の側"), (-1, cl(s["side"] - 1), "新潟県の側")):
         if on > .01:
             q, b = P(e * .06, z0 + .03), P(e * .8, hz(e * .8) + .07)
