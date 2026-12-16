@@ -587,8 +587,8 @@ void main() {
 
   test('周りの国の警戒: 一族が増えるほど攻めてくる人数と強さが増す（0.7.54・試作 v72）', () {
     final html = File(gameAsset).readAsStringSync();
-    expect(html, contains("ALN=['静か','村のうわさ','領主の見張り','王国の討伐令','諸国の同盟','大討伐']"));
-    expect(html, contains('C.alert=((C.alert||0)*0.97)+chGobs().length*0.1'));
+    expect(html, contains("ALN=['静か','うわさ','見張り','討伐令','総動員','大討伐']"));
+    expect(html, contains('C.na[o]=C.na[o]*0.97+n*0.1*(1-0.15*chFrSt(o))'));
     expect(html, contains("*(1+al/300),atk:"));
     expect(html, contains('var gap=w.length>12?Math.max(1,48/w.length):4;'));
   });
@@ -614,26 +614,21 @@ void main() {
     // 倒れたら特性の多い大人が跡を継ぐ（同じ波の跡継ぎは年代記に1行だけ）
     expect(html, contains('if(m.chief&&g.chron&&g.chron.st&&g.cr.indexOf(m)>=0){g.cr.splice(g.cr.indexOf(m),1);chSucceed(m);g.cr.push(m);}'));
     expect(html, contains('q=C.sucW==g.wave;C.sucW=g.wave;'));
-    // 交渉: 貢ぎ物（警戒を3割下げる・1波に1回）と、同盟の国を寝返らせる
-    expect(html, contains('C.silver-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;'));
-    expect(html, contains('if(s1>=4&&s0<4)C.allies=3;'));
-    expect(html, contains("C.alert-=(C.alert-floor)/C.allies;C.allies--;"));
-    expect(html, contains("else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'));}"));
+    // 交渉: 贈り物（その国の警戒を下げる・1季に1回・続けると高くなる）
+    expect(html, contains('C.silver-=c;C.gw[o]=g.wave;C.gn[o]++;C.na[o]*=0.65;'));
+    expect(html, contains("else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'),+b.getAttribute('data-o'));}"));
   });
 
   test('村と交易: 品・行商人・銀貨・友好（0.7.56・試作 v75）', () {
     final html = File(gameAsset).readAsStringSync();
-    // 波のはじめに品を作り、ときどき行商人が来る（4波来なければ必ず）
+    // 波のはじめに品を作り、ときどき行商人が来る（3季来なければ必ず）
     expect(html, contains('var made=Math.floor(ad.length/5)+Math.floor(tr/12);'));
-    expect(html, contains('if(g.wave-last>=4||Math.random()<0.3+0.1*fs){C.mer=1;C.merW=g.wave;}'));
+    expect(html, contains('if(g.wave-last>=3||Math.random()<0.4){C.mer=1;C.merW=g.wave;C.mo=o;}'));
     // 売ると銀貨と友好
-    expect(html, contains("FRN=['知らない','取引相手','顔なじみ','友好の村']"));
-    expect(html, contains('C.friend=(C.friend||0)+Math.min(30,n*0.5);'));
-    // 銀貨で武器（一族の攻撃+12%ずつ）と貢ぎ物
+    expect(html, contains("FRN=['知らない','取引相手','顔なじみ','友']"));
+    expect(html, contains('if(o>=0)chFriend(o,Math.min(30,n*0.5));'));
+    // 銀貨で武器（一族の攻撃+12%ずつ）
     expect(html, contains('function atkOf(m){return atkOf0(m)*(m.gob&&g&&g.chron?1+0.12*(g.chron.arms||0):1);}'));
-    expect(html, contains('var c=Math.ceil(chTribCost()/3);'));
-    // 友好が高いほど警戒が上がりにくい・見逃す冒険者・攻めてこない波
-    expect(html, contains('chGobs().length*0.1*(1-0.15*chFrSt());'));
     expect(html, contains("else if(b=t.closest('[data-chtr]'))"));
     expect(html, contains('if(g.chron){chDecoDraw();chMarketDraw();}'));
   });
@@ -642,8 +637,7 @@ void main() {
     final html = File(gameAsset).readAsStringSync();
     // 上: 代と波・資源・警戒と友好のゲージ・≡
     expect(html, contains('<div id="chtop">'));
-    expect(html, contains('id="chalb"'));
-    expect(html, contains('id="chfrb"'));
+    expect(html, contains('id="chn3"'));
     expect(html, contains('<div id="chmenu" hidden>'));
     expect(html, contains("document.getElementById('chpanel').addEventListener('click',cmdClick);"));
     // 年代記のときは前の画面の部品を出さない
@@ -665,8 +659,8 @@ void main() {
     expect(html, contains('function chMarch(pc){'));
     // 国が滅びた知らせと警戒の下がりは、1つの国につき1度だけ
     expect(html, contains('if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;'));
-    // 貢ぎ物は続けるほど高くなる
-    expect(html, contains('Math.pow(1.35,C.tribN||0)'));
+    // 贈り物は続けるほど高くなる
+    expect(html, contains('Math.pow(1.35,C.gn[o])'));
     for (final k in ['data-land', 'data-chgen', 'data-chmarch', 'data-chfort']) {
       expect(html, contains("else if(b=t.closest('[$k]'))"), reason: k);
     }
@@ -695,6 +689,23 @@ void main() {
     for (final k in ['id="tchal"', 'id="chgo"', 'function chMile(', 'data-cht="nest"', 'g.soul-=c;C.tribW']) {
       expect(html, isNot(contains(k)), reason: k);
     }
+  });
+
+  test('国取りの2段目: 3国ごとの付き合いと土地の主（0.7.61・試作 v80）', () {
+    final html = File(gameAsset).readAsStringSync();
+    // 警戒と友好は国ごと。前の版の保存は、1つだった値を3国に写す
+    expect(html, contains('C.na=z(C.alert);C.nf=z(C.friend);'));
+    // 不戦の約束のある国は、巣にも土地にも攻めてこない。こちらからも攻められない
+    expect(html, contains('.filter(function(o){return !chTruce(o);})'));
+    expect(html, contains("if(chTruce(o))return '';"));
+    expect(html, contains("とは不戦の約束がある。');return;}"));
+    // 援軍は友になった国から。呼び戻すと銀貨も友好も戻る
+    expect(html, contains('chNatLeft(o)&&chFrSt(o)>=3;'));
+    expect(html, contains('{C.silver+=HELP_C;chD().nf[C.march.hp]+=10;}'));
+    // 土地の主: 任命・代替わり・土地を奪われると討たれる
+    expect(html, contains('function chLordSet(k){'));
+    expect(html, contains('function chLordHeir(){'));
+    expect(html, contains('var ld=a.lord;a.lord=null;a.me=0;'));
   });
 
   test('法務ページへのリンクがあり、外のブラウザで開く', () {
