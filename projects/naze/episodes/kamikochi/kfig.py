@@ -218,7 +218,7 @@ def draw_dna(img, t, c):
             b = tinted(h, col)
             paste(img, b, x - 34, (y0 + y1) / 2 - h / 2, k)
             d = ImageDraw.Draw(img, "RGBA")
-            tx(d, (x, y1 + 56), nm, 56, col, k, reg="label" if s["kami"] < .5 else None)
+            tx(d, (x, y1 + 56), nm, 56, col, k)
             tx(d, (x, y1 + 98), sub, 30, WHITE, k)
         if up > .01:
             y0 = 630

@@ -172,7 +172,7 @@ def draw_sec(img, t, c):
         d.line([a, m], fill=A((250, 220, 140)), width=10)
         tag(d, (lerp(a, b, .5)[0], lerp(a, b, .5)[1] - 56), "安房トンネル", 48, YEL, cl(s["tun"] * 2 - 1))
     if s["lava"] > .3:
-        for x, dz, nm, col, k in ((7.35, 110, "古い溶岩", (220, 180, 190), cl(s["lava"] * 2 - 1)), (8.75, 182, "川の石の層", (236, 190, 120), cl(s["stones"])), (8.75, 34, "川の石の層", (236, 190, 120), cl(s["stones"]))):
+        for x, dz, nm, col, k in ((7.35, 110, "古い溶岩", (220, 180, 190), cl(s["lava"] * 2 - 1) * cl(3 - s["stones"] * 2)), (8.75, 182, "川の石の層", (236, 190, 120), cl(s["stones"])), (8.75, 34, "川の石の層", (236, 190, 120), cl(s["stones"]))):
             tag(d, P(x, bed(x) + dz), nm, 40, col, k)
     if s["stones"] > 1.01:                                       # 穂高の石を大きく
         k = cl(s["stones"] - 1)
