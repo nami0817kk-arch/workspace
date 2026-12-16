@@ -286,8 +286,8 @@ def draw_walk(img, t, c):
             if q and k > 0 and 100 < q[0] < W - 100 and q[1] < 900:
                 y = q[1] - (60 + 80 * (i % 2)) * k
                 x = q[0] + (-1) ** i * 120
-                d.line([(q[0], q[1]), (x, y)], fill=A(WHITE, k), width=4)
-                tag(d, (x, y - 14), n, 34, YEL, k)
+                d.line([(q[0], q[1]), (x, y)], fill=A(WHITE, k * .8), width=4)
+                tag(d, (x, y - 14), n, 34, YEL, k * cl(1 - (s["prince"] - i - 1) * 3))
     if s["climb"] > .01:
         climb(d, s["climb"])
     if s["side"] > .01:

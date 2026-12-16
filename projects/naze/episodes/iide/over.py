@@ -155,11 +155,11 @@ def over_fx(d, c, s, P, span):
         n = max(2, int(len(p1) * k))
         d.line(p1[:n], fill=A((30, 20, 10), .6), width=16, joint="curve")
         d.line(p1[:n], fill=A(YEL), width=10, joint="curve")
-        tag(d, (p1[44][0] + 190, p1[44][1]), "本道になった道", 40, YEL, k)
+        tag(d, (p1[44][0] + 190, p1[44][1]), "本道になった道", 40, YEL, k * (1 - g))
         p2 = [P(v) for v in curve(PL["sane"], PL["shrine"], (-3.4, -5.4))]
         for i in range(0, len(p2) - 1, 2):
             d.line([p2[i], p2[i + 1]], fill=A((236, 240, 250), .95 - .62 * g), width=9 if g < .5 else 6)
-        tag(d, (p2[16][0] - 190, p2[16][1] + 20), "実川の道" if g < .5 else "かすかな跡だけ", 40, WHITE, k)
+        tag(d, (p2[16][0] - 190, p2[16][1] + 20), "かすかな跡だけ", 40, WHITE, g)
     if s["vill"] > .01:
         v = s["vill"]
         for nm, q, col, on in (("一ノ木村（福島県）", qi, ORG, v), ("実川村（新潟県）", qs, BLUE, v if v < 1.01 else v - 2)):
@@ -167,7 +167,7 @@ def over_fx(d, c, s, P, span):
             for dx, dy, r in ((-34, 4, 20), (0, -8, 26), (36, 6, 18)):
                 d.rectangle([q[0] + dx - r * .7, q[1] + dy, q[0] + dx + r * .7, q[1] + dy + r * .7], fill=A((226, 214, 190), k))
                 d.polygon([(q[0] + dx - r, q[1] + dy), (q[0] + dx, q[1] + dy - r), (q[0] + dx + r, q[1] + dy)], fill=A((86, 66, 54), k), outline=A(WHITE, k))
-            tag(d, (q[0], q[1] + 60), nm, 42, col, k)
+            tag(d, (q[0], q[1] + 50), nm, 42, col, k * (1 - cl(s["link"] - 1)))
     if s["fight"] > .01:                                         # 2 つの村が取り合う
         for a, col in ((qi, ORG), (qs, BLUE)):
             u = .60 + .10 * math.sin(t * 2.4)
@@ -201,7 +201,7 @@ def over_fx(d, c, s, P, span):
                     d.ellipse([q[0] - 15, q[1] - 15, q[0] + 15, q[1] + 15], fill=A(col), outline=A(WHITE), width=4)
                     tag(d, (q[0], q[1] - 52), nm, 42, col)
                     m = lerp(p, q, .52)
-                    tx(d, (m[0], m[1] + dy), dist, 52, WHITE, cl(r - 1) if col == ORG else k, reg="label")
+                    tx(d, (m[0], m[1] + dy), dist, 52, WHITE, cl(r - 1) if col == ORG else k)
         d.ellipse([a[0] - 15, a[1] - 15, a[0] + 15, a[1] + 15], fill=A(YEL), outline=A(WHITE), width=4)
         tag(d, (a[0], a[1] + 56), "津川", 42, YEL, cl(r * 2))
     q = P(PL["tsugawa"] + [2, -3])
@@ -215,7 +215,7 @@ def over_fx(d, c, s, P, span):
         if e > 2:
             k = cl(e - 2)
             arrow(d, lerp(q, b, .2), lerp(q, b, .2 + .58 * k), YEL, 12, k, 40)
-            tag(d, (b[0] + 60, b[1]), "会津の寺へ寄付", 46, YEL, k)
+            tag(d, (min(b[0] + 60, W - 260), b[1] - 60), "会津の寺へ寄付", 46, YEL, k)
     if s["pinch"] > .01:                                         # 急に細くなる所
         q = P(w.on_trail(.25))
         r = 130 - 50 * s["pinch"]

@@ -296,7 +296,10 @@ def draw_years(img, t, c):
             on = abs(now - yr) < .5
             d.line([(q, y), (q, y - up * k)], fill=A(YEL if on else WHITE, k), width=5 if on else 3)
             d.ellipse([q - 14, y - 14, q + 14, y + 14], fill=A(RED if on else WHITE, k), outline=A((20, 20, 20)), width=3)
-            tag(d, (cl(q, 180, W - 180) if on else q, y - up * k), f"{yr}年 {nm}", 40 if on else 30, YEL if on else (206, 210, 218), k if on else k * .75)
+            if on:
+                tag(d, (q, y - up * k), f"{yr}年 {nm}", 40, YEL, k)
+            else:                                                # 過ぎた年は小さく。画面の端では消す
+                tx(d, (q, y - up * k - 22), f"{yr}年 {nm}", 30, (206, 210, 218), .75 * k * cl((min(q, W - q) - 230) / 80))
     r = 22 + 7 * math.sin(c.t * 5)
     d.ellipse([X(now) - r, y - r, X(now) + r, y + r], outline=A(YEL, .8), width=5)
     if s["cut"] * cl(1894.5 - now) > .01:                        # 手紙の束がとぎれる
@@ -467,7 +470,7 @@ def draw_width(img, t, c):
             d.line([e, q], fill=A(WHITE, z), width=4)
             d.ellipse([q[0] - R, q[1] - R, q[0] + R, q[1] + R], fill=A((66, 98, 56)), outline=A(WHITE), width=8)
             h = 1.3 * 62 * z
-            b = math.sqrt(max(R * R - h * h, 0)) - 6
+            b = max(math.sqrt(max(R * R - h * h, 0)) - 6, 1)
             d.rectangle([q[0] - h, q[1] - b, q[0] + h, q[1] + b], fill=A(RED, .9))
             arrow(d, (q[0], q[1]), (q[0] - h + 26, q[1]), WHITE, 7, z, 24)
             arrow(d, (q[0], q[1]), (q[0] + h - 26, q[1]), WHITE, 7, z, 24)
