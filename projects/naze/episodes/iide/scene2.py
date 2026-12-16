@@ -9,12 +9,20 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import world as w
-from base import A, BLUE, GRN, ORG, RED, WHITE, YEL, arrow, cl, end, lerp, paste, rgb, tag, tx
+from base import A, BLUE, GRN, ORG, RED, WHITE, YEL, arrow, cl, end as base_end, lerp, paste, rgb, tag, tx
 from naze import kit
 from naze import stage as sg
 from naze.config import H, W
 from naze.kit import ease, state
 from over import torii
+
+def end(img, c, credit):
+    """紙や図の場面が止まって見えないように、ゆっくり寄り引きしてから、出典と大きな字をのせる。"""
+    t, z = c.t, 1.016 + .012 * math.sin(c.t * .55)
+    m = np.float32([[z, 0, W / 2 * (1 - z) + 7 * math.cos(t * .55)], [0, z, H / 2 * (1 - z)]])
+    img.paste(Image.fromarray(cv2.warpAffine(np.asarray(img), m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)), (0, 0))
+    base_end(img, c, credit)
+
 
 INK, AKA = (44, 36, 30), (196, 54, 40)
 ARC = "出典：新潟県立文書館 古文書解読講座の資料。中身を今の言葉でまとめた図"
@@ -459,8 +467,8 @@ def draw_width(img, t, c):
         d.line(P, fill=A((255, 250, 236)), width=int(wd + 6), joint="curve")
         d.line(P, fill=A(RED), width=int(wd), joint="curve")
         a = cl(u * 4 - 3)
-        tag(d, (P[0][0] + 60, P[0][1] - 60), "御西小屋", 36, WHITE, a)
-        tag(d, (P[-1][0] + 130, P[-1][1] - 20), "三国岳", 36, WHITE, a)
+        tx(d, (P[0][0] + 60, P[0][1] - 60), "御西小屋", 36, WHITE, a)
+        tx(d, (P[-1][0] + 100, P[-1][1] - 20), "三国岳", 36, WHITE, a)
         m = P[99]
         tag(d, (m[0] + 250, m[1] - 70), "約8.5kmに、しきつめる", 48, YEL, a * (1 - cl(s["ruler"] * 2)))
         if s["ruler"] > .01:                                     # 虫めがねの中で幅を見る
