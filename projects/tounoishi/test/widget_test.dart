@@ -22,7 +22,7 @@ void main() {
     expect(html, contains('window.__boot'));
     expect(html, contains('window.__saveNow'));
     for (final k in storeKeys) {
-      expect(html, contains("'$k'"), reason: 'ゲームが $k を保存していない');
+      expect(k == 'shichi-save' ? File('assets/game/shichikoku.html').readAsStringSync() : html, contains("'$k'"), reason: 'ゲームが $k を保存していない');
     }
   });
 

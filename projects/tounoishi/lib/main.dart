@@ -51,6 +51,7 @@ const storeKeys = [
   'tou-brd',
   'tou-combo',
   'tou-chron',
+  'shichi-save', // 七国の玉座（試作）の途中経過
 ];
 
 Future<void> main() async {

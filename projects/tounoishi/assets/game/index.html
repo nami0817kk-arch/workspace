@@ -1922,7 +1922,9 @@ function renderShop(){
  if(APP&&APP.adFree)h='<p class="note">広告なし</p>';
  else h='<div class="row"><button class="btn" id="tbuy"'+(APP&&APP.canBuy===false?' disabled':'')+'>広告を消す'+(APP&&APP.price?'（'+esc(APP.price)+'）':'')+'</button><button class="btn" id="trestore">購入を復元</button></div>';
  if(shopMsg)h+='<p class="note">'+esc(shopMsg)+'</p>';
+ h='<div class="row"><button class="btn" id="tshichi">新作の試作：七国の玉座</button></div>'+h;
  el.innerHTML=h;
+ document.getElementById('tshichi').onclick=function(){location.href='shichikoku.html';};
  var b=document.getElementById('tbuy');if(b)b.onclick=function(){shopMsg='';b.disabled=true;appPost({type:'buy'});};
  var r=document.getElementById('trestore');if(r)r.onclick=function(){shopMsg='';r.disabled=true;appPost({type:'restore'});};
 }
