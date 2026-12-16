@@ -147,13 +147,13 @@ canvas{-webkit-user-select:none;user-select:none}
 @keyframes bnrin{0%{opacity:0;transform:scaleX(.6)}12%{opacity:1;transform:scaleX(1)}80%{opacity:1}100%{opacity:0}}
 .chron{text-align:left;max-height:42vh;overflow:auto;margin:8px 0;padding-left:1.6em;font-size:13px;line-height:1.55}.chron small{color:var(--sub);margin-right:4px}.chrec{text-align:left;margin:6px 0}.chrec summary{cursor:pointer}.btn.fd{display:block;width:100%;text-align:left;margin:6px 0}.btn.fd small{display:block;margin-top:3px}
 
-#chtop,#chlog,#chtabs,#chpanel,#chmenu,.chchip,#chgo{display:none}
-body.chr .wrap>h1,body.chr .bar,body.chr #tabs,body.chr .row,body.chr #msg,body.chr .nav,body.chr .mini{display:none!important}
-body.chr #chtop,body.chr #chlog,body.chr #chtabs{display:block}
-body.chr .chchip:not([hidden]),body.chr #chgo:not([hidden]){display:block}
-body.chr .stage{width:clamp(260px,calc(100dvh - 236px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),100%)}
-body.chr.chopen{--st:clamp(24dvh,calc(100dvh - 640px),100vw)}body.chr.chopen .stage{height:var(--st);overflow:hidden;border-radius:12px 12px 0 0}
-body.chr.chopen #chpanel{display:block}
+#chtop,#chlog,#chtabs,#chpanel,#chmenu,#chact,.chchip{display:none}
+body.chr .wrap>h1,body.chr .bar,body.chr #tabs,body.chr .row,body.chr #msg,body.chr #cmsg,body.chr .nav,body.chr .mini{display:none!important}
+body.chr{padding-block:8px 6px}body.chr .wrap{display:flex;flex-direction:column;height:calc(100dvh - 14px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}body.chr #chtop{display:block;position:relative}
+body.chr .chchip:not([hidden]){display:block}
+body.chr .stage{display:none}body.chr.chnest .stage{display:block;width:min(100%,calc(100dvh - 220px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));margin:auto}
+body.chr:not(.chnest) #chpanel{display:block}
+body:not(.chr) #title:not([hidden])~.wrap{visibility:hidden}
 #chtop{padding:6px 2px 4px}
 .chl1{display:flex;justify-content:space-between;align-items:center;gap:8px}.chl1 b{font-size:16px}
 .chcd{display:flex;gap:6px;align-items:center}.chcd span{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px}
@@ -162,22 +162,24 @@ body.chr.chopen #chpanel{display:block}
 .chg{font-size:12px;display:flex;justify-content:space-between;margin-top:2px}.chg i{font-style:normal;font-weight:600}
 .chgb{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0 3px}.chgb b{display:block;height:100%;border-radius:3px}
 .chchip{position:absolute;z-index:3;background:rgba(10,6,4,.72);color:#f3e6c8;border-radius:10px;padding:4px 9px;font-size:12px;border:1px solid transparent;font-family:inherit;text-align:left}
-#chchief{left:8px;top:8px;border-color:#ffd45a;cursor:pointer}#chchief b{color:#ffd45a;margin-right:4px}
-#chmile{right:8px;top:8px}#chmer{left:8px;bottom:10px;border-color:#b8925a}
+#chbt{left:8px;top:8px;border-color:#d9534f}
 body.chr #zdig{display:none!important}body.chr .zoom{flex-direction:column;bottom:56px;gap:4px}body.chr .zoom button{height:30px;padding:0 9px;font-size:13px;min-width:40px}body.chr .zoom #zdig{margin-right:0}
 body.chr .yubar{top:40px}
-#chgo{position:absolute;z-index:3;left:50%;bottom:10px;transform:translateX(-50%);background:#8b4f1d;color:#fff4dc;border:0;border-radius:16px;padding:8px 18px;font:inherit;font-weight:700;font-size:14px}
 #chlog{display:none}body.chr #chlog{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;font-size:12.5px;color:var(--sub)}
-#chlog span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chlog span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:1.4em}body.chr:not(.chbat) #chlog button{display:none}
+#chact{gap:6px;margin-bottom:6px}body.chr #chact{display:flex}#chact button{flex:1;font:inherit;font-size:15px;padding:12px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}#chact .go{flex:2;background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
 #chlog button{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}#chlog button.on{background:var(--ink);color:var(--bg)}
-body.chr #chtabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;margin-bottom:6px}
+body.chr #chtabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}body.chbat #chtabs{display:none}
 #chtabs button{flex:1;font:inherit;font-size:13px;padding:9px 0;border:0;border-radius:9px;background:transparent;color:var(--ink)}#chtabs button.on{background:var(--ink);color:var(--bg);font-weight:700}
-#chpanel{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:10px 12px;max-height:calc(100dvh - var(--st) - 226px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:150px;box-sizing:border-box;overflow:auto;text-align:left}
-#chpanel h3{margin:2px 0 6px;font-size:15px}#chpanel .btn{display:block;width:100%;text-align:left;margin:5px 0}
+#chpanel{flex:1;min-height:0;padding:2px 0 8px;overflow:auto;text-align:left}
+#chpanel h3{margin:6px 0 4px;font-size:16px}#chpanel h3 small{font-size:12.5px;font-weight:400;color:var(--sub);margin-left:8px}#chpanel .btn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-size:14.5px}#chpanel .btn small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:2px}
 .chchf{border:1px solid #d9b24a;border-radius:10px;padding:8px 10px;margin-bottom:8px}.chchf b{color:#b8860b}
-.chmap{display:block;width:100%;background:var(--bg);border-radius:10px}.chmap line{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:4 3;opacity:.6}.chmap text{text-anchor:middle;font-size:11px;font-weight:700}.chmap .w{fill:#fff}.chmap .l{fill:var(--ink);font-size:10px;font-weight:400}.chmap .m{fill:var(--accent)}.chmap .r,.chwarn{fill:#d9534f;color:#d9534f}.chmap .sel{fill:none;stroke:var(--ink);stroke-width:2}.chmap g{cursor:pointer}
+#chpanel .chron{max-height:none;list-style:none;padding:0}#chpanel .chron li{padding:5px 0;border-bottom:1px solid var(--line)}
+.chgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chmap{display:block;width:100%;max-height:52dvh;background:var(--bg);border-radius:12px;border:1px solid var(--line);box-sizing:border-box}.chmap polygon{stroke:var(--bg);stroke-width:2;cursor:pointer}.chmap polygon.sel{fill:none;stroke:var(--ink);stroke-width:3;pointer-events:none}.chmap line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4;opacity:.45;pointer-events:none}.chmap text{text-anchor:middle;font-size:12px;font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:3;paint-order:stroke}.chmap .d{font-size:10.5px;font-weight:600}.chmap g{cursor:pointer}.chmap .ar{fill:none;stroke-width:4;stroke-dasharray:7 4}
+.chrp{border-left:4px solid var(--line);padding:4px 0 4px 9px;margin:6px 0;font-size:14px;line-height:1.45}.chrp small{display:block;font-size:12.5px;color:var(--sub)}.chrp.bad{border-color:#d9534f}.chrp.big{border-color:#5fa83a}.chgl{font-size:12.5px;color:var(--sub);margin-top:8px}
 .chleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--sub);margin:4px 0 8px}.chleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}.chld{font-size:13.5px;line-height:1.5;margin-bottom:4px}
-.chgen{display:flex;gap:5px;margin:6px 0}.chgen button{flex:1;min-width:0;font:inherit;font-size:12px;padding:6px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.chgen button.on{border:2px solid var(--accent)}.chgen small{display:block;color:var(--sub);font-size:10.5px}
+.chgen{display:flex;gap:6px;margin:4px 0}.chgen.chnum button{border-color:var(--accent)}.chgen b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chgen button{flex:1;min-width:0;font:inherit;font-size:13px;padding:9px 4px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.chgen button.on{border:2px solid var(--accent)}.chgen small{display:block;color:var(--sub);font-size:11.5px}
 #chmenu{position:absolute;right:2px;top:40px;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 body.chr #chmenu:not([hidden]){display:flex;flex-direction:column;gap:4px}#chmenu button{font:inherit;font-size:13px;text-align:left;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
@@ -201,33 +203,31 @@ body.chr #chmenu:not([hidden]){display:flex;flex-direction:column;gap:4px}#chmen
 </div>
 <div class="help" id="spane-help">
 <h3>目的</h3>
-あなたは姿の見えない<b>塔の意志</b>。迷宮を掘って冒険者の通り道を作り、ゴブリンの一族を<b>召喚</b>・<b>配合</b>して、<b>コア</b>（最上階の金の玉）を守ります。冒険者がコアにたどり着くと殴り、コアの体力が0になったら負け。6つの波を守り切ると塔が1階伸び、どこまで高く積めるかに挑みます。
-<h3>操作</h3>
-・<b>見る</b>：1本指でなぞると盤が動く。2本指で拡大・縮小。上の階のボタンで階を切り替え。⏸ ×1 ×2 で時間。「今すぐ迎える」で波を早める（早いほど次の掘る力が増える）。<br>・<b>掘る</b>：右下の「⛏ 掘る」を押して光らせてから、掘ってあるマスの隣の土をなぞる。1マスに掘る力を1使う。<b>掘っても何も生まれない</b>。冒険者の道を長く、枝分かれさせ、罠や強い子の前を通らせる形に作る。<br>・<b>コマンド</b>（下のボタン）：<b>召喚する</b>・<b>配合する</b>。<br>・<b>モンスターをタップ</b>：名前と体力。続けてもう一度で<b>つつく</b>（少し削る・弱った子を間引く）。<br>・<b>長押し</b>：通路なら<b>祭壇を置く</b>（掘る力20・4つまで）・<b>埋め戻す</b>（掘る力2）・<b>ここに集まれ</b>（掘る力5）・<b>罠</b>（掘る力3・5つまで）。ゴブリンなら<b>進化</b>・<b>配合</b>、主役には<b>命令</b>（守れ・攻めろ・自由）。<br>・<b>コアの光</b>：1つの波に1回、コアの周り3マスの冒険者の攻撃を10秒のあいだ半分にする。<b>コアをタップ</b>してから最上階の通路をタップすると、コアを置き直せる。
-<h3>召喚と配合</h3>
-・<b>召喚</b>：祭壇（紫の輪）に来ている、はぐれゴブリン3匹から1匹を選んで呼ぶ（魂4）。気に入らなければ魂1で候補を呼び直せる。呼んだ子は<b>新しい血</b>（祖先は自分）。<br>・<b>ゴブリン</b>：体格（小＝速い・弱い、大＝遅い・固い・強い）と得手（殴る・2マス先へ投げる）、特性（3つまで・段1〜3）、弱点（2つまで）を持つ。<br>・<b>配合</b>：年代記では、波のはじめに大人どうしが自動で組になって卵を産む（魂は要らない）。チャレンジでは2匹を選んで魂3。20秒後に卵がかえる。体格と得手は両親のどちらかから。<b>血の濃さ</b>（両親の祖先の重なり）で受け継ぎ方が変わる。濃い（半分以上）＝両親が同じ特性を持つと段が1上がる・ほかの特性は7割・弱点は半分で残り、まれに新しい弱点。ふつう＝そのまま。薄い（重ならない）＝弱点は4分の1しか残らず、4回に1回新しい特性。<br>・<b>上の技</b>：特性が2つそろうと上の技になる（例：毒＋炎＝爆炎、固い＋再生＝不動）。見つけた技は図鑑に載る。<br>・<b>進化</b>：冒険者を倒すと経験2点、5点で頭に↑。甲＝体力1.7倍、牙＝攻撃1.5倍。<br>・<b>魂</b>：冒険者を倒すと2（面の勇者たち3・宿敵の勇者10）。
-<h3>冒険者</h3>
-・入った時に掘ってあった道を探し、まだ見ていない道が多い方へ進む。行き止まりで戻る。コアを見つけると向かって殴る。<br>
-・MP で技（回復・炎・風・MP吸収・回転斬り・ウォークライ・HP吸収）を使う。魔法使い・僧侶などは魔法に強い。<br>
-・毎周の第6波に<b>勇者</b>が来る。主役を先に狙い、傷つくと逃げ帰って強くなって戻る。
-<h3>掘る力と得点</h3>
-・塔が伸びると掘る力が戻る。コアの体力は波を守るたびに4分の1戻り、塔が伸びると全快して少し増える。<br>
-・得点は 到達階×1000＋周×200＋倒した数×20＋主役×150＋勇者×500＋残りの掘る力×10＋軍。
+ゴブリンの一族を育て、3つの国が分け合う<b>10の土地</b>を切り取る。すべて治めれば<b>天下</b>。血が絶えたら、年代記は閉じる。
+<h3>季節の進め方</h3>
+・地図で攻める土地を押し、率いる将と送る数を選ぶ。<br>・「次の季節へ」を押すと、戦いの結果・出産・実りがまとめて出る。<br>・出せる隊は、1つの季節に1つ。呼び戻すこともできる。
+<h3>土地の実り</h3>
+・<b>村</b>：品　・<b>鉱山</b>と<b>城</b>：銀貨　・<b>森</b>：新しい血の卵　・<b>砦</b>：巣に攻めてくる人数が減る。<br>・取った土地は攻め返される。2季前に知らせが出るので、銀貨で守りを固める。
+<h3>巣の防衛戦</h3>
+・一族が増えると、周りの国の<b>警戒</b>が強まり、巣が攻められる。10季ごとには大軍が来る。<br>・巣にいる大人が自動で戦う。コアを壊されると、一族の半分を失う。<br>・「結果だけ見る」で、戦いを早送りできる。
+<h3>一族</h3>
+・大人どうしは、季節ごとに自動で卵を産む。寿命は5季。族長だけは寿命で死なず、死んだ仲間の特性を受け継ぐ。<br>・特性の多い者ほど、将として強い。<br>・血が濃いと特性は強まるが、弱点が残る。弱点を持つ者は、はやり病に弱い。土地を取ると、新しい血が加わる。
+<h3>交渉と交易</h3>
+・<b>貢ぎ物</b>：銀貨で警戒を3割下げる。<br>・<b>行商人</b>：品を買ってくれる。売るほど人間と友好になる。<br>・<b>武器</b>：銀貨で、隊と巣の強さを上げる。
 </div>
 </div></div>
 <div class="wrap">
-<h1><span>塔の意志 <small id="ver">試作 v78</small></span><button class="snd" id="bsnd">音 ON</button></h1>
+<h1><span>塔の意志 <small id="ver">試作 v79</small></span><button class="snd" id="bsnd">音 ON</button></h1>
 <div class="bar">
  <div class="stat">波<b id="wave">-</b></div>
  <div class="stat">次の波<b id="cd">-</b></div>
  <div class="stat">コアの体力<b id="core">-</b></div>
  <div class="stat">掘る力<b id="dp">-</b><small id="res2" class="res2"></small></div>
 </div>
-<div id="chtop"><div class="chl1"><b id="chgw">第1代 · 第0波</b><div class="chcd"><span id="chcd">次の波 -</span><button id="chmb" aria-label="メニュー">≡</button></div></div>
+<div id="chtop"><div class="chl1"><b id="chgw">1年目 春</b><div class="chcd"><button id="chmb" aria-label="メニュー">≡</button></div></div>
 <div class="chres" id="chres"></div>
-<div class="chg"><span id="chal">警戒</span><i id="chalv" style="color:#d9534f"></i></div><div class="chgb"><b id="chalb" style="background:#d9534f;width:0"></b></div>
-<div class="chg"><span id="chfr">友好</span><i id="chfrv" style="color:#4f9a2a"></i></div><div class="chgb"><b id="chfrb" style="background:#5fa83a;width:0"></b></div>
-<div id="chmenu" hidden><button data-chm="bsnd">音</button><button data-chm="blight">コアの光</button><button data-chm="bhelp">遊び方</button><button data-chm="bdex">図鑑</button><button data-chm="bmenu">タイトルへ</button></div></div>
+<div class="chgs"><div><div class="chg"><span id="chal">警戒</span></div><div class="chgb"><b id="chalb" style="background:#d9534f;width:0"></b></div></div><div><div class="chg"><span id="chfr">友好</span></div><div class="chgb"><b id="chfrb" style="background:#5fa83a;width:0"></b></div></div></div>
+<div id="chmenu" hidden><button data-chm="bsnd">音</button><button data-chm="bhelp">遊び方</button><button data-chm="bdex">図鑑</button><button data-chm="bmenu">タイトルへ</button></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="stage">
 <canvas id="c" aria-label="ダンジョンタワーの1フロア。28マス×28マスの土を掘る"></canvas>
@@ -235,12 +235,13 @@ body.chr #chmenu:not([hidden]){display:flex;flex-direction:column;gap:4px}#chmen
 <div class="yubar" id="yubar" hidden></div>
 <div class="bnr" id="bnr" hidden></div>
 <div class="pop" id="pop" hidden></div>
-<button class="chchip" id="chchief" hidden></button><div class="chchip" id="chmile" hidden></div><div class="chchip" id="chmer" hidden>行商人が来ている</div><button id="chgo" hidden>今すぐ迎える</button>
+<div class="chchip" id="chbt" hidden></div>
 <div class="zoom"><button id="zdig" aria-pressed="false">⛏ 掘る</button><button id="zfit" hidden>全体</button><button id="zout" hidden aria-label="縮小">－</button><button id="zin" aria-label="拡大">＋</button></div>
 </div>
 <div id="chpanel"></div>
 <div id="chlog"><span id="chmsg"></span><button data-chsp="sp0">⏸</button><button data-chsp="sp1">×1</button><button data-chsp="sp2">×2</button></div>
-<div id="chtabs"><button data-cht="nest" class="on">巣</button><button data-cht="clan">一族</button><button data-cht="nat">周りの国</button><button data-cht="trade">交易</button><button data-cht="chron">年代記</button></div>
+<div id="chact"></div>
+<div id="chtabs"><button data-cht="map" class="on">地図</button><button data-cht="clan">一族</button><button data-cht="dip">交渉</button><button data-cht="chron">年代記</button></div>
 <div class="row">
  <button class="btn go" id="go">今すぐ迎える</button>
  <button class="btn" id="blight" disabled>コアの光</button>
@@ -559,7 +560,7 @@ function newGame(diff){
   msg:'準備の時間です(時間は止まっています)。「コマンド」の召喚ではぐれゴブリンを呼び、通路を掘って冒険者の道を長くしよう。',dp:DIFF[diff||'normal'].dp0,calm:{},dung:[],burn:[],illus:[],pher:[],nests:[],circles:[],torches:[],slv:{},roundT0:0,armyStart:0,dug:0,tut:tutDone()?null:0};
  for(f=0;f<F;f++)carve(f,CHNEW?CH_PATH:PATHS[f]);
  g.yu=newYu();g.breed=null;g.exp=null;g.expSel=[];g.soul=START_SOUL;g.bone=0;g.fallen=[];g.loot={sw:2,st:2,ho:2,bo:2};altInit();g.gobv=1;g.sumCand=null;g.fid=0;
- if(CHNEW){g.chron={reach:7,lines:[],gen:1,ev:null,evW:0,evNow:null,lostW:0,miles:0,st:0,cap:0};g.mode='chron';g.msg='始祖を選ぼう。';}
+ if(CHNEW){g.chron={v:2,reach:7,lines:[],gen:1,miles:0,st:0};LSEL=null;LGEN=0;CHTAB='map';g.mode='chron';g.msg='始祖を選ぼう。';}
  over=false;resetGo();setSpeed(0);buildTabs();coreSay('start',true);setDig(false);focusCore();ui();
 }
 // 守り切ったら塔を1階伸ばす。今の階・掘った道・モンスターはそのまま
@@ -671,7 +672,7 @@ var HUN=[0,3,6,7,9];
 function spName(m){var S=SPEC[m.sp];if(S.gob&&m.gob)return (m.evo?(m.evo=='k'?'甲':'牙')+'の':'')+m.gob.nm;return (m.bk?(m.bk=='a'?'弓の':'盾の'):'')+(m.evo?(m.evo=='k'?'甲':'牙')+(m.evo2?(m.evo2=='k'?'甲':'牙'):'')+'の':'')+(S.line=='nut'&&!S.noenv?ENV[m.env].n:'')+spBase(m)+(m.mut?'（'+MUTN[m.mut]+'）':'');}
 // 進化: 経験5点で1回だけ。甲＝体力1.7倍で少し遅く、牙＝攻撃1.5倍で少し速く
 var EVO_XP=5;
-function evoReady(m){return !!m&&!m.evo&&(m.xp||0)>=EVO_XP&&(!m.stage||m.stage=='adult')&&g.cr.indexOf(m)>=0;}
+function evoReady(m){if(chOn())return false;return !!m&&!m.evo&&(m.xp||0)>=EVO_XP&&(!m.stage||m.stage=='adult')&&g.cr.indexOf(m)>=0;}
 function evolve(m,k){if(!evoReady(m))return;m.evo=k;
  if(k=='k'){m.mhp*=1.7;m.hp=Math.min(m.mhp,m.hp*1.7);m.spdk=(m.spdk||1)*1.15;}else{m.atkk=(m.atkk||1)*1.5;m.spdk=(m.spdk||1)*0.85;}
  var d=DEX[m.sp];if(d){d.v=d.v||{};if(!d.v[k]){d.v[k]=1;kvSet('tou-dex',JSON.stringify(DEX));}}
@@ -777,7 +778,7 @@ function trHit(m,e){var l=trLv(m,'doku');
  if(l&&g.en.indexOf(e)>=0){var dp=1+0.8*l;if(cmbLv(m,'kusare')&&e.curse>g.t)dp*=2;e.pdps=Math.max(e.poi>g.t?e.pdps:0,dp);e.poi=Math.max(e.poi||0,g.t+3);e.poiBy=m;}
  l=trLv(m,'hono');if(l){var kb=cmbLv(m,'kaen'),cx=kb?e:m;g.en.filter(function(o){return o!==e&&o.f==cx.f&&man(o,cx)<=1;}).slice(0,4).forEach(function(o){hitEn(o,2+2*l+(kb?3:0),m,'#ff9a50');});}}
 // 受ける傷（固い・不動）
-function dmgTaken(m,ad){if(g.chron&&g.chron.evNow=='plague'&&m.gob&&m.gob.wk&&m.gob.wk.length)ad*=1.5;var l=trLv(m,'kata');if(l)ad*=1-(0.05+0.1*l);if(cmbLv(m,'fudo'))ad*=0.8;return ad;}
+function dmgTaken(m,ad){var l=trLv(m,'kata');if(l)ad*=1-(0.05+0.1*l);if(cmbLv(m,'fudo'))ad*=0.8;return ad;}
 // 1秒ごと: 再生、3秒ごと: 癒し・呪い
 function trSec(m){var l=trLv(m,'sai');if(l&&m.hp<m.mhp)m.hp=Math.min(m.mhp,m.hp+m.mhp*0.015*l*(cmbLv(m,'choro')?2:1));
  m.mj=(m.mj||0)+1;if(m.mj<3)return;m.mj=0;
@@ -815,7 +816,7 @@ function cmbDone(){try{return JSON.parse(kvGet('tou-combo')||'{}')||{};}catch(_)
 function cmbFound(c){var D=cmbDone();if(D[c])return;D[c]=1;try{kvSet('tou-combo',JSON.stringify(D));}catch(_){}
  if(g&&!g.title){banner('上の技「'+CMB[c].n+'」を見つけた！',TR[CMB[c].a].n+'＋'+(CMB[c].b=='@t'?'投げる':TR[CMB[c].b].n)+' · '+CMB[c].d);haptic('medium');logEv('上の技「'+CMB[c].n+'」を見つけた');}}
 function gobLine(d){var G=d.gob||d,trl=d.trl||{},t=(d.tr||[]).map(function(k){var l=trl[k]||1;return TR[k].n+(l>1?l:'');}).join('・'),w=(G.wk||[]).map(function(k){return WK[k].n;}).join('・');
- return SZN[G.sz]+'・'+HDN[G.hd]+(t?' · 特性：'+t:'')+(w?' · 弱点：'+w:'')+(d.gob&&G.gen?' · '+G.gen+'代目':'')+(d.gob&&g&&g.chron?(d.kid?' · 子ども':'')+(d.chief?' · 族長（寿命で死なない）':lifeLeft(d)<=0?' · 次の波を迎えると寿命':' · 寿命あと'+lifeLeft(d)+'波'):'');}
+ return SZN[G.sz]+'・'+HDN[G.hd]+(t?' · 特性：'+t:'')+(w?' · 弱点：'+w:'')+(d.gob&&G.gen?' · '+G.gen+'代目':'')+(d.gob&&g&&g.chron?(d.kid?' · 子ども':'')+(d.chief?' · 族長（寿命で死なない）':lifeLeft(d)<=0?' · 次の季節に寿命':' · 寿命あと'+lifeLeft(d)+'季'):'');}
 function summonPick(a,i){if(g.noSum){say('このチャレンジでは召喚できない。');return null;}if(!a){say('祭壇がありません。');return null;}
  if((g.soul||0)<SUM_COST){say('魂が足りない（'+SUM_COST+'要る）。');return null;}var d=sumCands()[i];if(!d)return null;
  var m=mkCr(gobKey(d.sz,d.hd),landOf(a.f),a.f,a.x,a.y,3,{gob:d,hpk:sumK(),atkk:sumK()});if(!m){say('塔がいっぱいで、呼べなかった（'+CAP+'匹まで）。');return null;}m.home={f:a.f,x:a.x,y:a.y};
@@ -844,7 +845,7 @@ function cmdBrSel(){var sel=g.cmdBr||(g.cmdBr=[]);for(var i=sel.length-1;i>=0;i-
 function cmdBrToggle(id){var sel=g.cmdBr||(g.cmdBr=[]),i=sel.indexOf(id);if(i>=0)sel.splice(i,1);else{if(sel.length>=2)sel.shift();sel.push(id);}}
 function cmdBrGo(){var ms=cmdBrSel();if(ms.length<2){say('配合する2匹を選んでください。');return;}var w=breedWhy(ms[0]);if(w&&w.indexOf('魂')<0){say(spName(ms[0])+'：'+w+'。');return;}
  var n0=g.eggs.length;breedDo(ms[0],ms[1]);if(g.eggs.length>n0)g.cmdBr=[];}
-function cmdBrHTML(){var hh=document.getElementById('cmdbrh');if(hh)hh.textContent=g.chron?'子づくり（自動）':'配合する';if(g.chron)return chBrInfo()+chDipHTML()+chTradeHTML();var cs=cmdBrCand(),ms=cmdBrSel(),sel=g.cmdBr;if(cs.length<2)return '<div class="empty">配合できるゴブリン（育ちきった子）が2匹以上いない。</div>';
+function cmdBrHTML(){var hh=document.getElementById('cmdbrh');if(hh)hh.textContent='配合する';var cs=cmdBrCand(),ms=cmdBrSel(),sel=g.cmdBr;if(cs.length<2)return '<div class="empty">配合できるゴブリン（育ちきった子）が2匹以上いない。</div>';
  var pv=ms.length==2?bloodPreview(ms[0],ms[1]):'';
  return '<div class="empty">2匹を選んで「配合する」。魂'+BREED_COST+'・'+BREED_T+'秒で卵がかえる。親は'+BREED_CD+'秒休む。<b style="color:var(--ink)">血の濃さ</b>で受け継ぎ方が変わる：濃い＝同じ特性の段が上がるが弱点も残る、薄い＝弱点が消えやすく新しい特性がつく。魂 <b style="color:var(--ink)">'+(g.soul||0)+'</b></div>'+
   (pv?'<div class="empty">'+pv+'</div>':'')+
@@ -1199,8 +1200,8 @@ function hitEn(e,dm,m,col){
  if(e.hp<=0)killEn(e,m&&g.cr.indexOf(m)>=0?m:null);
 }
 function killEn(e,killer){
- var i=g.en.indexOf(e);if(i<0)return;g.en.splice(i,1);if(e.clan&&g.chron&&Math.random()<0.5)chCapture(e);
- fxPuff(e.f,e.x,e.y,1.3);if(killer&&cmbLv(killer,'bakuen')){var bl=cmbLv(killer,'bakuen');addFx({k:'ring',f:e.f,x:ccx(e.x),y:ccx(e.y),life:500,c:'255,120,40',r0:4,rad:1.5*CS});g.en.slice().filter(function(o){return o.f==e.f&&man(o,e)<=1;}).forEach(function(o){hitEn(o,5+4*bl,killer,'#ff7040');});}g.kills=(g.kills||0)+1;var sg=e.yu?10:(e.boss||e.title)?3:2;g.soul=(g.soul||0)+sg;g.bone=(g.bone||0)+(e.yu?5:1);if(sg>1)fxNum(e.f,e.x,e.y,'魂+'+sg,'#c8b0ff');g.dp+=e.yu?20+5*(g.giftK||0):1;sfx(e.yu?'yukill':'ekill');if(e.yu)coreSay('yukill',true);
+ var i=g.en.indexOf(e);if(i<0)return;g.en.splice(i,1);
+ fxPuff(e.f,e.x,e.y,1.3);if(killer&&cmbLv(killer,'bakuen')){var bl=cmbLv(killer,'bakuen');addFx({k:'ring',f:e.f,x:ccx(e.x),y:ccx(e.y),life:500,c:'255,120,40',r0:4,rad:1.5*CS});g.en.slice().filter(function(o){return o.f==e.f&&man(o,e)<=1;}).forEach(function(o){hitEn(o,5+4*bl,killer,'#ff7040');});}g.kills=(g.kills||0)+1;var sg=e.yu?10:(e.boss||e.title)?3:2;g.soul=(g.soul||0)+sg;g.bone=(g.bone||0)+(e.yu?5:1);if(sg>1&&!chOn())fxNum(e.f,e.x,e.y,'魂+'+sg,'#c8b0ff');g.dp+=e.yu?20+5*(g.giftK||0):1;sfx(e.yu?'yukill':'ekill');if(e.yu)coreSay('yukill',true);
  if(e.yu){
   var Y=g.yu,amt=30+15*Y.lvl;deposit(e.f,e.x,e.y,amt);depositM(e.f,e.x,e.y,8+4*Y.lvl);g.yuKilled++;
   say(yuName()+'を倒し切った！ 魂10を落とした。次の周からは新しい勇者が来る。');
@@ -1218,7 +1219,7 @@ function killEn(e,killer){
  var lsk=lich?mkCr('skeleton','sp',e.f,e.x,e.y,0,{hpk:1+e.mhp/60}):null;if(lsk)say('リッチが'+enName(e)+'をスケルトンに変えた。');
 
  if(g.core.carrier===e){g.core.carrier=null;g.core.f=e.f;g.core.x=e.x;g.core.y=e.y;g.core.home=false;g.core.dropT=0;g.core.lure=g.t+15;say('運び手を倒した！ コアが落ちた。ほかの冒険者が足跡をたどって取りに来る！');}
- else if(!e.yu&&!g.msgLock)say(enName(e)+'を倒した（魂+2）。');
+ else if(!e.yu&&!g.msgLock)say(enName(e)+'を倒した'+(chOn()?'。':'（魂+2）。'));
  var mate=g.en.filter(function(o){return o.f==e.f&&man(o,e)<=5;})[0];if(mate&&Math.random()<0.7)shout(mate,'ally');
 }
 function man(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
@@ -1385,8 +1386,7 @@ function stepEn(e,dt){
 }
 
 // ---------- 年代記（v68）: 寿命5波・卵→子ども→大人・10波ごとの節目・一族が絶えたら閉じる ----------
-var LIFE=5,CHNEW=0,EVN={yu:'伝承の勇者',clan:'よその一族の襲来',plague:'はやり病'},
- EVD={yu:'とても強い勇者が1人で来る。上の技をそろえて迎えよう',clan:'よその一族の戦士が攻めてくる。倒すと捕まえて、薄い血を一族に迎えられる',plague:'弱点を持つゴブリンが弱り、傷を多く受ける。薄い血を混ぜて弱点を減らそう'},
+var LIFE=5,CHNEW=0,SEAS=['春','夏','秋','冬'],
  CH_PATH=[[10,19],[10,15],[7,15],[7,9],[13,9],[13,4],[10,4],[10,0]];
 function chOn(){return !!(g&&g.chron);}
 function lifeLeft(m){return m.bw==null?LIFE:m.bw+LIFE-g.wave;}
@@ -1394,37 +1394,62 @@ function mkKid(m){m.kid=1;m.mhp*=0.5;m.hp=m.mhp;m.atkk*=0.5;}
 function growUp(m){m.kid=0;m.mhp*=2;m.hp=Math.min(m.mhp,m.hp*2);m.atkk*=2;addFx({k:'num',f:m.f,x:ccx(m.x),y:ccx(m.y)-16,s:'大人に',c:'#ffd45a',life:1200});}
 function chLine(t,w){var C=g.chron;C.lines.push({w:w==null?g.wave:w,t:t});if(C.lines.length>60)C.lines.splice(1,1);}
 function chGen(){var C=g.chron,mx=C.gen||1,old=mx;g.cr.forEach(function(m){if(m.gob&&(m.gob.gen||1)>mx)mx=m.gob.gen;});C.gen=mx;if(mx>old&&C.st&&typeof chDeco=='function'){chDeco(DECOS[mx%DECOS.length]);chDeco(DECOS[(mx*3+1)%DECOS.length]);}return mx;}
-function chEvText(){var C=g.chron;if(!C)return '';if(C.ev&&C.evW>=g.wave)return (C.evW==g.wave?'節目の波：':'次の節目：')+EVN[C.ev]+(C.evW>g.wave?'（あと'+(C.evW-g.wave)+'波）':'');return '次の節目：'+(Math.floor(g.wave/10)+1)*10+'波目';}
+function chWhen(w){return (Math.floor(w/4)+1)+'年目 '+SEAS[w%4];}
+function chLen(w){return Math.floor(w/4)+'年'+(w%4?'と'+w%4+'季':'');}
+// この季節のできごと（地図の下に出す）。k は big=大きな知らせ・bad=悪い知らせ
+function chRep(b,t,k){var C=g.chron;(C.rep=C.rep||[]).push({b:b,t:String(t||'').replace(/冒険者/g,'敵'),k:k||''});if(C.rep.length>12)C.rep.shift();}
 function chTopTr(){var c={},best=null,bn=1;g.cr.forEach(function(m){(m.tr||[]).forEach(function(k){c[k]=(c[k]||0)+1;});});Object.keys(c).forEach(function(k){if(c[k]>bn){bn=c[k];best=k;}});return best;}
-// 波が始まるとき: 卵がかえる・子が大人になる・寿命・節目の始まりと予告
-function chWave(ev){var C=g.chron,died=[],grown=0;if(C.st&&(!C.fire||!C.nest))chHome();
- g.eggs.forEach(function(eg){if(eg.chw)eg.hatch=g.t;});
- g.cr.slice().forEach(function(m){if(!m.gob)return;if(m.bw==null)m.bw=g.wave-1;
+// 次の季節へ: 隊の帰り・攻め返し・寿命・出産・実りをまとめて進める
+function chSeason(){var C=g.chron;if(!C||!C.st||over||C.bt)return false;
+ C.rep=[];g.wave++;g.cd=0;g.t+=1;LSEL=null;CHTAB='map';chAlertUp();g.round=1+Math.floor(g.wave/6)+Math.floor((C.alert||0)/80);
+ if(!C.fire||!C.nest)chHome();
+ var v0=C.goods||0,s0=C.silver||0,egg0=chEggN();chLandWave();
+ var died=[],grown=0;g.eggs.forEach(function(eg){if(eg.chw)eg.hatch=g.t;});stepEggs();
+ g.cr.slice().forEach(function(m){if(!m.gob)return;if(m.bw==null)m.bw=g.wave-1;m.hp=m.mhp;
   if(m.kid&&g.wave-m.bw>=2){growUp(m);grown++;}
   if(g.wave-m.bw>LIFE&&!m.chief)died.push(m);});
- if(C.st&&!chChief())chSucceed(null);chIt=chInherit(died);
- var dn=died.slice(0,3).map(spName);died.forEach(function(m){killCr(m,'old');});
- var ne=C.st?chBreed():0,et=ne?'卵が'+ne+'つ生まれた。':'';
- var gn=C.st?chGrowNest():0;if(gn)et+='巣穴が'+gn+'マス広がった。';
- var mk=C.st?chVillage():0;if(mk)et+='品を'+mk+'つ作った。';if(C.mer)et+='行商人が入口に来た。';
- if(C.st)et+=chLandWave();
- var K=g.core,mx=coreMax();if(K.mhp<mx){K.hp+=mx-K.mhp;K.mhp=mx;}
- if(died.length)say(died.length+'匹が寿命を迎えた（'+dn.join('・')+(died.length>3?'ほか':'')+'）。'+(grown?grown+'匹が大人になった。':'')+et+chIt);
- else if(grown||et||chIt)say((grown?grown+'匹が大人になった。':'')+et+chIt);
- if(ev){C.evNow=ev;C.cap=0;banner('節目：'+EVN[ev],EVD[ev]);haptic('medium');
-  if(ev=='plague'){var sick=0;g.cr.forEach(function(m){if(m.gob&&m.gob.wk&&m.gob.wk.length){m.hp=Math.max(1,m.hp*0.5);sick++;fxNum(m.f,m.x,m.y,'病','#9be07a');}});say('はやり病が洞窟に広がった。弱点を持つ'+sick+'匹が弱っている。この波のあいだ、弱点持ちは傷を多く受ける。');}
-  else if(ev=='clan')say('よその一族が攻めてきた！ 倒した戦士は捕まえて、一族に迎えられることがある。');
-  else say('伝承の勇者が洞窟に来た！');}
- if(g.wave%10==5){var ks=Object.keys(EVN);C.ev=ks[rnd(ks.length)];C.evW=g.wave+5;banner('5波後に節目：'+EVN[C.ev],EVD[C.ev]);}
-}
+ if(!chChief())chSucceed(null);chIt=chInherit(died);
+ died.forEach(function(m){killCr(m,'old');});chPlague();
+ chVillage();var ne=chBreed();chGrowNest();var mx=coreMax();g.core.mhp=mx;g.core.hp=mx;
+ chRep('一族 '+chGobs().length+'匹','生まれた'+egg0+'・大人になった'+grown+'・寿命'+died.length+'・次の卵'+ne);
+ var dv=(C.goods||0)-v0,ds=(C.silver||0)-s0;if(dv||ds||C.mer)chRep('実り',(dv?'品+'+dv:'')+(dv&&ds?'・':'')+(ds?'銀貨+'+ds:'')+(C.mer?(dv||ds?'。':'')+'行商人が来ている（「交渉」で品を売れる）':''));
+ if(chIt)chRep('受け継ぎ',chIt);
+ if(C.siege&&C.siege.w<=g.wave){C.bt={o:C.siege.o,rem:C.siege.rem,big:C.siege.big,n:chSiegeN(C.siege.big)};C.siege=null;chRep(chBtName()+'が巣に着いた',C.bt.n+'人。巣にいる大人'+chAdults().length+'匹で迎え撃つ','bad');sfx('alarm');haptic('medium');}
+ else chSiegePlan();
+ say(chWhen(g.wave)+'になった。');chDead();if(!over){saveGame();if(C.tenka&&!C.tenkaS){C.tenkaS=1;chShowTenka();}}ui();return true;}
+// はやり病: 弱点を持つ者が倒れる（弱点を減らす理由になる）
+function chPlague(){if(g.wave%10!=4||g.wave<10||Math.random()<0.4)return;var n=0;
+ g.cr.slice().forEach(function(m){if(m.gob&&!m.chief&&m.gob.wk&&m.gob.wk.length&&Math.random()<0.35){killCr(m,'old');n++;}});
+ if(n){chRep('はやり病','弱点を持つ'+n+'匹が倒れた','bad');chLine('第'+chGen()+'代、はやり病で'+n+'匹を失った');}}
+// 子を残せる2匹がいなくなったら閉じる
+function chDead(){var C=g.chron;if(C&&C.st&&!over&&chGobs().length<2&&!g.eggs.length&&!C.march)chClose();}
+// ---------- 本拠地の防衛戦 ----------
+function chBtName(){var B=g.chron.bt;return NATN[B.o]+(B.rem?'の残党':'の軍');}
+function chSiegeN(big){return Math.max(3,Math.min(90,Math.round((3+g.wave*0.3+ALX[chAlertSt()]+chGobs().length/8)*(big?1.5:1)*(1-0.1*chFrSt())*(1-0.15*chMineK('tori')))));}
+function chSiegePlan(){var C=g.chron,w=g.wave,st=chAlertSt(),big=w%10==8;if(C.siege){if(big)C.siege.big=1;return;}
+ if(!big&&(st<1||w-(C.sgW||0)<4||Math.random()>=[0,0.1,0.16,0.22,0.28,0.34][st]*(1-0.2*chFrSt())))return;
+ var L=[0,1,2].filter(chNatLeft),o=!L.length?rnd(3):big?L.sort(function(a,b){return chNatLeft(b)-chNatLeft(a);})[0]:L[rnd(L.length)];
+ C.sgW=w;C.siege={o:o,rem:!L.length,big:big?1:0,w:w+2};
+ chRep(NATN[o]+(L.length?'':'の残党')+'が巣を狙っている','2季後に'+(big?'大軍で':'')+'攻めてくる（およそ'+chSiegeN(big)+'人）。巣に大人を残しておこう','bad');haptic('medium');}
+function chBattle(skip){var C=g.chron,B=C.bt,w=[],i,nj=jobsUnlocked();if(!B||over)return;if(skip)C.skip=1;if(B.on){ui();return;}
+ B.on=1;B.t0=g.t;B.g0=chGobs().length;B.k0=g.kills||0;g.waveOn=1;g.wk0=g.kills||0;g.wl0=g.lostN||0;g.en=[];
+ for(i=0;i<B.n;i++)w.push(nj.length&&i%4==3?nj[(i+g.wave)%nj.length]:JOBS[(g.wave+i)%JOBS.length]);
+ var gap=Math.max(0.6,Math.min(3,36/w.length));g.spawnQ=w.map(function(k,j){return {t:g.t+j*gap,k:k};});
+ CHTAB='nest';chUI();focusCore();setSpeed(1);sfx('wave');banner(chBtName(),'巣を守れ。コアを壊されると一族の半分を失う');say('巣の入口に、'+chBtName()+'が入ってくる。');ui();}
+// 勝ち負けのあと、地図に戻る
+function chBattleEnd(win){var C=g.chron,B=C.bt,k=(g.kills||0)-B.k0,l=Math.max(0,B.g0-chGobs().length),nm=chBtName();if(!B)return;
+ g.waveOn=0;C.skip=0;g.en=[];g.spawnQ=[];g.traps=[];C.bt=null;setSpeed(0);CHTAB='map';LSEL=null;g.core.hp=g.core.mhp;g.core.warned=0;g.cr.forEach(function(m){m.hp=m.mhp;});
+ if(win){C.miles=(C.miles||0)+1;C.silver=(C.silver||0)+k;C.alert*=0.85;if(B.big&&C.reach<COREX){C.reach++;TK.key='';chTorch(2);}
+  C.rep=[{b:nm+'を退けた',t:'倒した'+k+'人・失った'+l+'匹。武具を拾って銀貨+'+k+(B.big?'。巣が広がった':''),k:'big'}].concat((C.rep||[]).filter(function(r){return r.b!=nm+'が巣に着いた';}));
+  if(B.big)chLine('第'+chGen()+'代、'+NATN[B.o]+'の大軍を巣で退けた');sfx('grow');say(nm+'を退けた。');}
+ haptic('medium');chDead();if(!over)saveGame();ui();}
 // ---------- 周りの国の警戒（v72・年代記） ----------
 var ALT=[0,20,60,150,300,600],ALN=['静か','村のうわさ','領主の見張り','王国の討伐令','諸国の同盟','大討伐'],
  ALD=['まだ誰も気にしていない。','近くの村で、ゴブリンが増えているとうわさになった。','領主が見張りを置き、兵を混ぜて送ってくる。','王国が討伐を命じた。人数も強さも上がる。','周りの国々が手を組んだ。','国をあげての大討伐が来る。'],
  ALX=[0,1,3,6,10,15];
 function chAlertSt(){var a=(g.chron&&g.chron.alert)||0,i=0;while(i+1<ALT.length&&a>=ALT[i+1])i++;return i;}
 function chAlertUp(){var C=g.chron,s0=chAlertSt();C.alert=((C.alert||0)*0.97)+chGobs().length*0.1*(1-0.15*chFrSt());var s1=chAlertSt();
- if(s1>=4&&s0<4)C.allies=3;if(s1>s0&&s1>(C.alMax||0)){C.alMax=s1;chLine('第'+chGen()+'代、'+ALN[s1]+'。'+ALD[s1].replace(/。$/,''));banner('周りの国の警戒：'+ALN[s1],ALD[s1]);haptic('medium');}}
-function chAlertAdd(){return ALX[chAlertSt()]+Math.floor(chGobs().length/8);}
+ if(s1>=4&&s0<4)C.allies=3;if(s1>s0&&s1>(C.alMax||0)){C.alMax=s1;chLine('第'+chGen()+'代、'+ALN[s1]+'。'+ALD[s1].replace(/。$/,''));chRep('周りの国の警戒：'+ALN[s1],ALD[s1],'bad');haptic('medium');}}
 // ---------- 族長（v74・年代記） ----------
 var CHIEF_TR=8,chIt='';
 function chChief(){return g.cr.filter(function(m){return m.chief;})[0]||null;}
@@ -1444,30 +1469,30 @@ function chSucceed(old){var gs=chGobs().filter(function(m){return !m.kid;});if(!
  var t=old?'族長'+spName(old)+'が倒れ、'+spName(n)+'が跡を継いだ':spName(n)+'が族長になった',C=g.chron,q=C.sucW==g.wave;C.sucW=g.wave;if(!q){chLine('第'+chGen()+'代、'+t);if(old){banner('族長が倒れた',t);haptic('medium');}}say(t+'。');}
 // ---------- 周りの国との交渉（v74） ----------
 function chTribCost(){var C=g.chron||{};return Math.floor((10+(C.alert||0)*0.5)*Math.pow(1.35,C.tribN||0));}
-function chEnvoyCost(){return 30+Math.floor(((g.chron&&g.chron.alert)||0)*0.4);}
+function chEnvoyCost(){return 20+Math.floor(((g.chron&&g.chron.alert)||0)*0.15);}
 function chDip(k){var C=g.chron,st=chAlertSt();if(!C)return;
- if(k=='trib'){if(st<1){say('まだ誰も気にしていない。');return;}if(C.tribW==g.wave){say('貢ぎ物はこの波ではもう送った。');return;}var c=chTribCost();if((g.soul||0)<c){say('魂が足りない（'+c+'要る）。');return;}
-  g.soul-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;var t='周りの村に貢ぎ物を送った（魂-'+c+'）。警戒がやわらいだ：'+ALN[chAlertSt()];say(t);logEv(t);sfx('train');}
- else if(k=='envoy'){if(st<4||!C.allies){say('手を組んでいる国はない。');return;}if(C.envW==g.wave){say('使者はこの波ではもう送った。');return;}var c2=chEnvoyCost();if((g.soul||0)<c2){say('魂が足りない（'+c2+'要る）。');return;}
-  g.soul-=c2;C.envW=g.wave;var floor=ALT[4]-1;C.alert-=(C.alert-floor)/C.allies;C.allies--;if(!C.allies)C.alert=Math.min(C.alert,floor);
-  var t2=C.allies?'使者を送り、1つの国を同盟から離した（残り'+C.allies+'国）':'使者を送り、最後の国を同盟から離した。同盟は崩れた';chLine('第'+chGen()+'代、'+t2);say(t2+'。');banner('交渉',t2);sfx('grow');}
+ if(k=='trib'){if(st<1){say('まだ誰も気にしていない。');return;}if(C.tribW==g.wave){say('貢ぎ物はこの季節ではもう送った。');return;}var c=Math.ceil(chTribCost()/3);if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}
+  C.silver-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;C.friend=(C.friend||0)+2;say('周りの国に貢ぎ物を送った（銀貨-'+c+'）。警戒がやわらいだ：'+ALN[chAlertSt()]);sfx('train');}
+ else if(k=='envoy'){if(st<4||!C.allies){say('手を組んでいる国はない。');return;}if(C.envW==g.wave){say('使者はこの季節ではもう送った。');return;}var c2=chEnvoyCost();if((C.silver||0)<c2){say('銀貨が足りない（'+c2+'要る）。');return;}
+  C.silver-=c2;C.envW=g.wave;var floor=ALT[4]-1;C.alert-=(C.alert-floor)/C.allies;C.allies--;if(!C.allies)C.alert=Math.min(C.alert,floor);
+  var t2=C.allies?'使者を送り、1つの国を同盟から離した（残り'+C.allies+'国）':'使者を送り、最後の国を同盟から離した。同盟は崩れた';chLine('第'+chGen()+'代、'+t2);say(t2+'。');sfx('grow');}
  ui();}
-function chDipHTML(){var C=g.chron,st=chAlertSt(),h='<div class="empty" style="margin-top:8px"><b style="color:var(--ink)">周りの国</b>　警戒：<b style="color:var(--ink)">'+ALN[st]+'</b>（'+Math.round(C.alert||0)+'）'+(st>=4&&C.allies?' · 同盟 '+C.allies+'国':'')+'<br><small>'+ALD[st]+' 一族が増えるほど警戒が強まり、攻めてくる人数と強さが増す。</small></div>';
- var tc=chTribCost(),tw=st<1?'まだ要らない':C.tribW==g.wave?'この波は送った':(g.soul||0)<tc?'魂が足りない':'';
- h+='<button class="btn" data-chdip="trib"'+(tw?' disabled':'')+'>貢ぎ物を送る（魂'+tc+'・警戒を3割下げる）'+(tw?'　'+tw:C.tribN?'　続けると値が上がる':'')+'</button>';
- if(st>=4&&C.allies){var ec=chEnvoyCost(),ew=C.envW==g.wave?'この波は送った':(g.soul||0)<ec?'魂が足りない':'';h+='<button class="btn" data-chdip="envoy"'+(ew?' disabled':'')+'>使者を送って1国を寝返らせる（魂'+ec+'）'+(ew?'　'+ew:'')+'</button>';}
+function chDipHTML(){var C=g.chron,st=chAlertSt(),h='<h3>周りの国</h3><div class="chld">警戒：<b>'+ALN[st]+'</b>（'+Math.round(C.alert||0)+'）'+(st>=4&&C.allies?' · 同盟 '+C.allies+'国':'')+'<br><small>'+ALD[st]+'一族が増えるほど強まり、巣が攻められやすくなる。</small></div>';
+ var tc=Math.ceil(chTribCost()/3),tw=st<1?'まだ要らない':C.tribW==g.wave?'この季節は送った':(C.silver||0)<tc?'銀貨が足りない':'';
+ h+='<button class="btn" data-chdip="trib"'+(tw?' disabled':'')+'>貢ぎ物を送る<small>銀貨'+tc+' · 警戒を3割下げる'+(tw?' · '+tw:C.tribN?' · 続けると値が上がる':'')+'</small></button>';
+ if(st>=4&&C.allies){var ec=chEnvoyCost(),ew=C.envW==g.wave?'この季節は送った':(C.silver||0)<ec?'銀貨が足りない':'';h+='<button class="btn" data-chdip="envoy"'+(ew?' disabled':'')+'>使者を送って1国を寝返らせる<small>銀貨'+ec+(ew?' · '+ew:'')+'</small></button>';}
  return h;}
 // ---------- 村と交易（v75・年代記） ----------
 var FRT=[0,10,40,100],FRN=['知らない','取引相手','顔なじみ','友好の村'],
- FRD=['人間はまだゴブリンの品を知らない。','行商人がときどき品を買っていく。','顔なじみの冒険者は、ときどき見逃して帰っていく。','人間の村と行き来がある。ときどき攻めてこない波がある。'];
+ FRD=['人間はまだゴブリンの品を知らない。','行商人がときどき品を買っていく。','顔なじみの兵は、巣攻めに加わらない。','人間の村と行き来がある。巣が攻められにくい。'];
 function chFrSt(){var a=(g.chron&&g.chron.friend)||0,i=0;while(i+1<FRT.length&&a>=FRT[i+1])i++;return i;}
 function chArmsCost(){var a=(g.chron&&g.chron.arms)||0;return Math.round(30*Math.pow(a+1,2));}
 var ARMS_MAX=10;
 function chPrice(){return 2+chFrSt();}
-// 波のはじめ: 品を作る・行商人が来るか・友好が少し薄れる
+// 季節のはじめ: 品を作る・行商人が来るか・友好が少し薄れる
 function chVillage(){var C=g.chron,ad=chAdults(),tr=ad.filter(function(m){return (m.tr||[]).length;}).length;
  var made=Math.floor(ad.length/5)+Math.floor(tr/12);C.goods=(C.goods||0)+made;C.friend=(C.friend||0)*0.98;
- var fs=chFrSt(),last=C.merW==null?-99:C.merW;C.mer=0;if(C.evNow)return made;
+ var fs=chFrSt(),last=C.merW==null?-99:C.merW;C.mer=0;
  if(g.wave-last>=4||Math.random()<0.3+0.1*fs){C.mer=1;C.merW=g.wave;}
  return made;}
 function chSell(){var C=g.chron;if(!C.mer){say('行商人はいない。');return;}var n=C.goods||0;if(!n){say('売る品がない。');return;}
@@ -1476,13 +1501,9 @@ function chSell(){var C=g.chron;if(!C.mer){say('行商人はいない。');retur
  if(f1>f0){chLine('第'+chGen()+'代、人間と'+FRN[f1]+'になった');banner('人間との友好：'+FRN[f1],FRD[f1]);haptic('medium');}ui();}
 function chArms(){var C=g.chron,c=chArmsCost();if((C.arms||0)>=ARMS_MAX){say('武器はもう'+ARMS_MAX+'段（いちばん上）。');return;}if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;C.arms=(C.arms||0)+1;
  var t='銀貨で一族の武器を良くした（'+C.arms+'段・攻撃+'+(C.arms*12)+'%）';say(t+'。');logEv(t);if(C.arms%3==0)chLine('第'+chGen()+'代、一族の武器が'+C.arms+'段になった');sfx('grow');ui();}
-function chTribSilver(){var C=g.chron,st=chAlertSt();if(st<1){say('まだ誰も気にしていない。');return;}if(C.tribW==g.wave){say('貢ぎ物はこの波ではもう送った。');return;}
- var c=Math.ceil(chTribCost()/3);if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;C.friend=(C.friend||0)+2;
- var t='周りの村に銀貨を贈った（銀貨-'+c+'）。警戒がやわらいだ：'+ALN[chAlertSt()];say(t);logEv(t);sfx('train');ui();}
-function chTradeHTML(){var C=g.chron,fs=chFrSt(),h='<div class="empty" style="margin-top:8px"><b style="color:var(--ink)">村と交易</b>　品 <b style="color:var(--ink)">'+(C.goods||0)+'</b> · 銀貨 <b style="color:var(--ink)">'+(C.silver||0)+'</b> · 友好：<b style="color:var(--ink)">'+FRN[fs]+'</b><br><small>'+FRD[fs]+(C.mer?' 行商人が入口に来ている（次の波のはじめまで）。':' 行商人はときどき来る。')+' 友好が高いほど警戒が上がりにくい。</small></div>';
- if(C.mer)h+='<button class="btn" data-chtr="sell"'+((C.goods||0)?'':' disabled')+'>品を売る（'+(C.goods||0)+'つ×銀貨'+chPrice()+'）</button>';
- var ac=chArmsCost(),amx=(C.arms||0)>=ARMS_MAX;h+='<button class="btn" data-chtr="arms"'+(!amx&&(C.silver||0)>=ac?'':' disabled')+'>'+(amx?'武器は'+ARMS_MAX+'段（いちばん上）':'武器を良くする（銀貨'+ac+'・一族の攻撃+12%・今'+(C.arms||0)+'段）')+'</button>';
- if(chAlertSt()>=1){var tc=Math.ceil(chTribCost()/3),tw=C.tribW==g.wave?'この波は送った':(C.silver||0)<tc?'銀貨が足りない':'';h+='<button class="btn" data-chtr="trib"'+(tw?' disabled':'')+'>銀貨で貢ぎ物（銀貨'+tc+'・警戒を3割下げる）'+(tw?'　'+tw:C.tribN?'　続けると値が上がる':'')+'</button>';}
+function chTradeHTML(){var C=g.chron,fs=chFrSt(),h='<h3 style="margin-top:14px">村と交易</h3><div class="chld">友好：<b>'+FRN[fs]+'</b><br><small>'+FRD[fs]+(C.mer?'行商人が来ている（次の季節まで）。':'行商人はときどき来る。')+'友好が高いほど、品が高く売れ、警戒が上がりにくい。</small></div>';
+ h+='<button class="btn" data-chtr="sell"'+(C.mer&&(C.goods||0)?'':' disabled')+'>品を売る<small>'+(C.mer?(C.goods||0)+'つ × 銀貨'+chPrice()+' ＝ 銀貨+'+(C.goods||0)*chPrice():'行商人がいない（品'+(C.goods||0)+'）')+'</small></button>';
+ var ac=chArmsCost(),amx=(C.arms||0)>=ARMS_MAX;h+='<button class="btn" data-chtr="arms"'+(!amx&&(C.silver||0)>=ac?'':' disabled')+'>武器を良くする（今'+(C.arms||0)+'段）<small>'+(amx?'いちばん上の段':'銀貨'+ac+' · 隊と巣の強さ+12%'+((C.silver||0)<ac?' · 銀貨が足りない':''))+'</small></button>';
  return h;}
 // 市の台・品の山・行商人
 function chMarketDraw(){var C=g.chron,K=g.core;if(!C.trade&&!C.goods&&!C.mer)return;
@@ -1496,18 +1517,18 @@ function chMarketDraw(){var C=g.chron,K=g.core;if(!C.trade&&!C.goods&&!C.mer)ret
   label('行商人',mx,Math.max(8,my-24),'#ffe08a');}}
 // ---------- 国取り（v78・年代記） ----------
 var NATN=['ベルナ伯領','トルガ公国','エルド王国'],NATC=['#3f6fae','#a8701f','#86479a'],OWNC='#3f7d22',
- LK={mura:{n:'村',d:'毎波、品+8'},kou:{n:'鉱山',d:'毎波、銀貨+15'},mori:{n:'森',d:'毎波、卵+3'},tori:{n:'砦',d:'攻めてくる人数が15%減る'},siro:{n:'城',d:'毎波、銀貨+25'}},
+ LK={mura:{n:'村',d:'毎季、品+8'},kou:{n:'鉱山',d:'毎季、銀貨+15'},mori:{n:'森',d:'毎季、新しい血の卵+3'},tori:{n:'砦',d:'巣に攻めてくる人数が15%減る'},siro:{n:'城',d:'毎季、銀貨+25'}},
  // n 名前・k 種類・o もとの国・d 守り・l 隣（-1 は巣）
- LANDS=[{n:'ふもとの村',k:'mura',o:0,d:12,x:62,y:168,l:[-1,1,2]},{n:'霧の森',k:'mori',o:0,d:16,x:150,y:160,l:[-1,0,3,4]},{n:'古い鉱山',k:'kou',o:0,d:32,x:40,y:104,l:[0,3,7]},{n:'川の砦',k:'tori',o:0,d:48,x:118,y:104,l:[1,2,5,7]},
- {n:'麦の村',k:'mura',o:1,d:60,x:232,y:150,l:[1,5,6]},{n:'銀の鉱山',k:'kou',o:1,d:85,x:200,y:92,l:[3,4,6,8]},{n:'谷の城',k:'siro',o:1,d:130,x:294,y:106,l:[4,5,8]},
- {n:'黒い森',k:'mori',o:2,d:110,x:78,y:44,l:[2,3,9]},{n:'北の砦',k:'tori',o:2,d:160,x:250,y:46,l:[5,6,9]},{n:'王の城',k:'siro',o:2,d:260,x:164,y:30,l:[7,8]}],
- MARCH_W=2,LSEL=0,LGEN=0;
+ LANDS=[{n:'ふもとの村',k:'mura',o:0,d:8,x:58,y:238,l:[-1,1,2]},{n:'霧の森',k:'mori',o:0,d:14,x:168,y:228,l:[-1,0,3,4]},{n:'古い鉱山',k:'kou',o:0,d:34,x:42,y:160,l:[0,3,7]},{n:'川の砦',k:'tori',o:0,d:55,x:124,y:160,l:[1,2,5,7]},
+ {n:'麦の村',k:'mura',o:1,d:80,x:262,y:226,l:[1,5,6]},{n:'銀の鉱山',k:'kou',o:1,d:115,x:206,y:146,l:[3,4,6,8]},{n:'谷の城',k:'siro',o:1,d:200,x:298,y:150,l:[4,5,8]},
+ {n:'黒い森',k:'mori',o:2,d:170,x:70,y:78,l:[2,3,9]},{n:'北の砦',k:'tori',o:2,d:250,x:258,y:72,l:[5,6,9]},{n:'王の城',k:'siro',o:2,d:300,x:160,y:46,l:[7,8]}],
+ NX=110,NY=296,MARCH_W=1,LSEL=null,LGEN=0;
 function chLands(){var C=g.chron;if(!C.land)C.land=LANDS.map(function(L){return {me:0,g:L.d};});return C.land;}
 function chMine(){return chLands().filter(function(a){return a.me;}).length;}
 function chMineK(k){var A=chLands();return LANDS.filter(function(L,i){return L.k==k&&A[i].me;}).length;}
 function chReach(i){var A=chLands();return LANDS[i].l.some(function(j){return j<0||A[j].me;});}
-// 守りの力: 人間の土地は波が進むほど固くなる
-function chDef(i){var a=chLands()[i];return Math.round(a.me?a.g:a.g*(1+0.03*g.wave));}
+// 守りの力: 人間の土地は季節が進むほど固くなる（30季まで）
+function chDef(i){var a=chLands()[i];return Math.round(a.me?a.g:a.g*(1+0.03*Math.min(30,g.wave))*(0.5+0.5*DIFF[g.diff||'normal'].hp));}
 function chPow1(m){return ({s:1,m:1.3,l:1.7}[m.gob.sz]||1)*(1+0.12*(g.chron.arms||0));}
 function chLead(m){var s=0;(m.tr||[]).forEach(function(k){s+=trLv(m,k);});return 1+Math.min(0.6,0.05*s);}
 function chOdds(a,d){return a*a/(a*a+d*d);}
@@ -1519,28 +1540,29 @@ function chPartyPow(ms,gen){return ms.reduce(function(s,m){return s+chPow1(m);},
 function chMarch(pc){var C=g.chron,i=LSEL,A=chLands(),G=chGens(),gen=G[Math.min(LGEN,G.length-1)];
  if(C.march){say('いま出ている隊が帰るまで、次の隊は送れない。');return;}if(A[i].me||!chReach(i)){say('そこへは攻め込めない。');return;}if(!gen){say('隊を率いる大人がいない。');return;}
  var ms=chParty(pc,gen),pw=chPartyPow(ms,gen);g.cr=g.cr.filter(function(m){return ms.indexOf(m)<0;});
- C.march={i:i,ms:ms,p:pw,w:g.wave+MARCH_W};var t=spName(gen)+'が'+ms.length+'匹を率いて'+LANDS[i].n+'へ向かった';say(t+'。'+MARCH_W+'波後に着く。');logEv(t);sfx('wave');ui();}
+ C.march={i:i,ms:ms,p:pw,d:chDef(i),w:g.wave+MARCH_W};var t=spName(gen)+'が'+ms.length+'匹を率いて'+LANDS[i].n+'へ向かった';say(t+'。次の季節に着く。');logEv(t);sfx('wave');ui();}
+function chRecall(){var C=g.chron;if(!C.march)return;chHomeCome(C.march.ms);C.march=null;say('隊を呼び戻した。');ui();}
 function chHomeCome(ms){var a0=g.alt&&g.alt[0],K=a0||g.core;ms.forEach(function(m){m.f=K.f;m.x=K.x;m.y=K.y;delete m.rx;delete m.ry;delete m.rf;m.hp=m.mhp;g.cr.push(m);});}
-function chNews(t){var C=g.chron;C.news=[{w:g.wave,t:t}].concat(C.news||[]).slice(0,3);logEv(t);return t+'。';}
+function chNews(t){logEv(t);return t+'。';}
 function chNatLeft(o){var A=chLands();return LANDS.filter(function(L,i){return L.o==o&&!A[i].me;}).length;}
-function chMarchEnd(){var C=g.chron,M=C.march,i=M.i,L=LANDS[i],a=chLands()[i],gen=M.ms[0],D=chDef(i),win=Math.random()<chOdds(M.p,D),r=M.p/D;C.march=null;
+function chMarchEnd(){var C=g.chron,M=C.march,i=M.i,L=LANDS[i],a=chLands()[i],gen=M.ms[0],D=M.d||chDef(i),win=Math.random()<chOdds(M.p,D),r=M.p/D;C.march=null;
  var lost=Math.round(M.ms.length*(win?Math.max(0.08,Math.min(0.5,0.4/r)):0.7)),sv=[gen].concat(shuffle(M.ms.slice(1)));
  if(!win&&Math.random()<0.5)sv.shift();sv=sv.slice(0,Math.max(win?1:0,M.ms.length-lost));
  var who='第'+chGen()+'代、'+spName(gen)+'が',t;
  if(win){var st=Math.floor(sv.length/3);if(st)sv=sv.slice(0,sv.length-st);a.me=1;a.g=Math.max(8,Math.round(st*1.2));C.alert=(C.alert||0)+10;
-  t=who+L.n+'を攻め落とした';if(!a.got){a.got=1;chLine(t);}banner(L.n+'を取った','失ったのは'+lost+'匹。'+st+'匹が住みつき、'+LK[L.k].d);sfx('grow');haptic('medium');
+  t=who+L.n+'を攻め落とした';if(!a.got){a.got=1;chLine(t);}chJoin();chJoin();banner(L.n+'を取った','失ったのは'+lost+'匹。'+st+'匹が住みつき、'+LK[L.k].d+'。はぐれゴブリン2匹が一族に加わった');sfx('grow');haptic('medium');
   if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;var t2=NATN[L.o]+'が滅びた';chLine('第'+chGen()+'代、'+t2);banner(t2,'周りの国の警戒がやわらいだ');C.alert*=0.7;}
   if(chMine()==LANDS.length&&!C.tenka){C.tenka=g.wave;chLine('第'+chGen()+'代、すべての土地を治め、天下を取った');banner('天下を取った','10の土地すべてに、一族の旗が立った');}}
- else{a.g=Math.max(LANDS[i].d*0.5,a.g*(1-0.35*Math.min(1,r)));t=who+L.n+'を攻めて敗れた';banner(L.n+'を落とせなかった','失ったのは'+(M.ms.length-sv.length)+'匹。敵の守りは少し崩れた');haptic('medium');}
+ else{a.g=Math.max(LANDS[i].d*0.5,a.g*(1-0.35*Math.min(1,r)));t=who+L.n+'を攻めて敗れた';chRep(L.n+'を落とせなかった','失ったのは'+(M.ms.length-sv.length)+'匹。敵の守りは少し崩れた','bad');haptic('medium');}
  chHomeCome(sv);return chNews(t);}
 // 攻め返し: 境の国、無ければもとの国の残党が来る
 function chRaidPlan(){var C=g.chron,A=chLands(),me=[];A.forEach(function(a,i){if(a.me)me.push(i);});var big=(g.wave+2)%10==0;if(!me.length||C.raid||(!big&&Math.random()>=0.12+0.03*me.length))return '';
  var i=me[rnd(me.length)],nb=LANDS[i].l.filter(function(j){return j>=0&&!A[j].me;}),o=nb.length?LANDS[nb[rnd(nb.length)]].o:LANDS[i].o,rem=!chNatLeft(o);
- var p=Math.round((10+g.wave*0.9+me.length*3)*(0.7+Math.random()*0.6)*(big?1.8:1)*(rem?0.8:1));C.raid={i:i,o:o,p:p,w:g.wave+2,rem:rem};
- var t=NATN[o]+(rem?'の残党':'')+'が'+LANDS[i].n+'を狙っている（'+(big?'大軍・':'')+'力'+p+'）';banner(LANDS[i].n+'が狙われている','2波後に来る。銀貨で守りを固められる');return chNews(t);}
+ var p=Math.round((10+g.wave*0.9+me.length*3)*(0.7+Math.random()*0.6)*(big?1.8:1)*(rem?0.8:1)*DIFF[g.diff||'normal'].hp);C.raid={i:i,o:o,p:p,w:g.wave+2,rem:rem};
+ var t=NATN[o]+(rem?'の残党':'')+'が'+LANDS[i].n+'を狙っている（'+(big?'大軍・':'')+'力'+p+'）';chRep(LANDS[i].n+'が狙われている',NATN[o]+(rem?'の残党':'')+'が2季後に来る（'+(big?'大軍・':'')+'力'+p+'）。銀貨で守りを固められる','bad');return chNews(t);}
 function chRaidEnd(){var C=g.chron,R=C.raid,a=chLands()[R.i],n=LANDS[R.i].n,by=NATN[R.o]+(R.rem?'の残党':'');C.raid=null;if(!a.me)return '';
  if(Math.random()<chOdds(a.g,R.p)){a.g=Math.max(5,Math.round(a.g*(1-Math.min(0.5,0.3*R.p/a.g))));banner(n+'を守った',by+'を追い返した');return chNews(n+'で'+by+'を追い返した');}
- a.me=0;a.g=Math.round(LANDS[R.i].d*0.7);var t='第'+chGen()+'代、'+by+'に'+n+'を奪われた';if(LANDS[R.i].k=='siro')chLine(t);banner(n+'を奪われた',by+'に攻め落とされた');return chNews(t);}
+ a.me=0;a.g=Math.round(LANDS[R.i].d*0.7);var t='第'+chGen()+'代、'+by+'に'+n+'を奪われた';if(LANDS[R.i].k=='siro')chLine(t);chRep(n+'を奪われた',by+'に攻め落とされた','bad');return chNews(t);}
 function chLandWave(){var C=g.chron,t='';
  var v=chMineK('mura')*8,s=chMineK('kou')*15+chMineK('siro')*25,e=Math.min(chMineK('mori')*3,chRoom());C.goods=(C.goods||0)+v;C.silver=(C.silver||0)+s;
  for(var i=0;i<e;i++){var d=gobCand(),c=chNestCell()||g.core;layEgg(gobKey(d.sz,d.hd),landOf(0),0,c.x,c.y,BREED_T,{gob:d,hpk:sumK(),atkk:sumK()});var le=g.eggs[g.eggs.length-1];le.ox=rnd(11)-5;le.oy=rnd(5);}
@@ -1549,51 +1571,71 @@ function chLandWave(){var C=g.chron,t='';
  if(C.tribN&&C.tribW<g.wave-1)C.tribN--;
  return t+chRaidPlan();}
 function chFortN(){return Math.round(10+chLands()[LSEL].g*0.25);}
-function chFort(){var C=g.chron,a=chLands()[LSEL],n=chFortN(),c=n*3;if(!a.me)return;if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;a.g+=n;var t=LANDS[LSEL].n+'の守りを固めた（守り+'+n+'・銀貨-'+c+'）';say(t+'。');logEv(t);sfx('train');ui();}
-function chMapHTML(){var C=g.chron,A=chLands(),h='<svg class="chmap" viewBox="0 0 340 216" role="group" aria-label="周りの国の地図">',NX=104,NY=200;
+function chFort(){var C=g.chron,a=chLands()[LSEL],n=chFortN(),c=n*3;if(!a||!a.me)return;if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;a.g+=n;var t=LANDS[LSEL].n+'の守りを固めた（守り+'+n+'・銀貨-'+c+'）';say(t+'。');logEv(t);sfx('train');ui();}
+// 地図: 点ごとのなわばりを、となりとの真ん中の線で切り分けて塗る
+var LICO={mura:'M-8 0L0-7L8 0H5.5V6H-5.5V0Z',kou:'M-9 6L-3-6L0.5 0L3-3.5L9 6Z',mori:'M0-9L5-2H3L7 4H1.5V7H-1.5V4H-7L-3-2H-5Z',tori:'M-5 7V-2H-6.5V-7H-3.8V-5H-1.4V-7H1.4V-5H3.8V-7H6.5V-2H5V7Z',siro:'M-9 7V-4H-5V-1H-2.5V-8H2.5V-1H5V-4H9V7Z',nest:'M-9 7A9 12 0 0 1 9 7H4A4 6 0 0 0-4 7Z'};
+var CELLS=null;
+function chCells(){if(CELLS)return CELLS;var P=LANDS.map(function(L){return [L.x,L.y];}).concat([[NX,NY]]);
+ return CELLS=P.map(function(p,i){var q=[[0,0],[340,0],[340,330],[0,330]];
+  P.forEach(function(o,j){if(i==j)return;var mx=(p[0]+o[0])/2,my=(p[1]+o[1])/2,dx=o[0]-p[0],dy=o[1]-p[1],r=[];function f(a){return (a[0]-mx)*dx+(a[1]-my)*dy;}
+   q.forEach(function(a,n){var b=q[(n+1)%q.length],fa=f(a),fb=f(b);if(fa<=0)r.push(a);if((fa<0&&fb>0)||(fa>0&&fb<0)){var t=fa/(fa-fb);r.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}});q=r;});
+  return q.map(function(a){return a[0].toFixed(1)+','+a[1].toFixed(1);}).join(' ');});}
+// 矢印: 攻める隊・狙われた土地・巣攻め
+function chArrow(a,b,c){var dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,x=b[0]-ux*20,y=b[1]-uy*20;
+ return '<path class="ar" stroke="'+c+'" d="M'+(a[0]+ux*18)+' '+(a[1]+uy*18)+'L'+x+' '+y+'"/><path fill="'+c+'" d="M'+(x+ux*8)+' '+(y+uy*8)+'L'+(x-uy*6)+' '+(y+ux*6)+'L'+(x+uy*6)+' '+(y-ux*6)+'Z"/>';}
+function chFrom(i,ok){var best=null,bd=1e9,t=i<0?{x:NX,y:NY}:LANDS[i];LANDS.forEach(function(L,j){if(j==i||!ok(j))return;var d=Math.hypot(L.x-t.x,L.y-t.y);if(d<bd){bd=d;best=[L.x,L.y];}});return best;}
+function chMapHTML(){var C=g.chron,A=chLands(),P=chCells(),NL=LANDS.length,h='<svg class="chmap" viewBox="0 0 340 330" role="group" aria-label="周りの国の地図">',sel=LSEL==null?-9:LSEL<0?NL:LSEL;
+ P.forEach(function(p,i){var me=i==NL||A[i].me;h+='<polygon points="'+p+'" data-land="'+(i==NL?-1:i)+'" fill="'+(me?OWNC:NATC[LANDS[i].o])+'" fill-opacity="'+(me?0.5:0.3)+'"/>';});
  LANDS.forEach(function(L,i){L.l.forEach(function(j){if(j<i)h+='<line x1="'+L.x+'" y1="'+L.y+'" x2="'+(j<0?NX:LANDS[j].x)+'" y2="'+(j<0?NY:LANDS[j].y)+'"/>';});});
- h+='<rect x="'+(NX-20)+'" y="'+(NY-10)+'" width="40" height="20" rx="6" fill="'+OWNC+'"/><text x="'+NX+'" y="'+(NY+4)+'" class="w">巣</text>';
- LANDS.forEach(function(L,i){var a=A[i],m=C.march&&C.march.i==i,r=C.raid&&C.raid.i==i;h+='<g data-land="'+i+'" role="button" tabindex="0" aria-label="'+L.n+'"><circle cx="'+L.x+'" cy="'+L.y+'" r="24" fill="transparent"/>'+(i==LSEL?'<circle cx="'+L.x+'" cy="'+L.y+'" r="17" class="sel"/>':'')+
-  '<circle cx="'+L.x+'" cy="'+L.y+'" r="14" fill="var(--bg)"/><circle cx="'+L.x+'" cy="'+L.y+'" r="14" fill="'+(a.me?OWNC:NATC[L.o])+'"'+(a.me||chReach(i)?'':' opacity=".5"')+'/><text x="'+L.x+'" y="'+(L.y+4)+'" class="w">'+LK[L.k].n.charAt(0)+'</text><text x="'+L.x+'" y="'+(L.y+26)+'" class="l">'+L.n+'</text>'+
-  (m||r?'<text x="'+(L.x+17)+'" y="'+(L.y-8)+'" class="'+(m?'m':'r')+'">'+(m?'攻':'危')+'</text>':'')+'</g>';});
- return h+'</svg><div class="chleg"><span><i style="background:'+OWNC+'"></i>一族 '+chMine()+'/'+LANDS.length+'</span>'+NATN.map(function(n,o){return '<span><i style="background:'+NATC[o]+'"></i>'+n+' '+chNatLeft(o)+'</span>';}).join('')+'</div>';}
-function chLandHTML(){var C=g.chron,i=LSEL,L=LANDS[i],a=chLands()[i],D=chDef(i),h=chMapHTML()+'<div class="chld"><b>'+L.n+'</b>（'+LK[L.k].n+' · '+(a.me?'一族の土地':NATN[L.o])+'）　守り <b>'+D+'</b><br><small>'+LK[L.k].d+'</small>';
- if(C.raid&&C.raid.i==i)h+='<br><small class="chwarn">'+NATN[C.raid.o]+(C.raid.rem?'の残党':'')+'が力'+C.raid.p+'で向かっている（あと'+Math.max(1,C.raid.w-g.wave)+'波・守り切る見込み'+Math.round(chOdds(D,C.raid.p)*100)+'%）</small>';
- h+='</div>';
- if(a.me){var n=chFortN();h+='<button class="btn" data-chfort="1"'+((C.silver||0)>=n*3?'':' disabled')+'>守りを固める（守り+'+n+'・銀貨'+n*3+'）</button>';}
- else if(C.march)h+='<div class="empty">'+esc(spName(C.march.ms[0]))+'の隊（'+C.march.ms.length+'匹）が'+LANDS[C.march.i].n+'へ向かっている。あと'+Math.max(1,C.march.w-g.wave)+'波。</div>';
- else if(!chReach(i))h+='<div class="empty">巣か、一族の土地の隣からしか攻められない。</div>';
- else{var G=chGens(),gi=Math.min(LGEN,G.length-1);if(!G.length)h+='<div class="empty">隊を率いる大人がいない。</div>';
-  else{h+='<div class="chgen">'+G.map(function(m,k){return '<button data-chgen="'+k+'" aria-pressed="'+(k==gi)+'"'+(k==gi?' class="on"':'')+'><b>'+esc(spName(m))+'</b><small>隊の力+'+Math.round((chLead(m)-1)*100)+'%・寿命'+lifeLeft(m)+'波</small></button>';}).join('')+'</div><div class="chgen">'+
-   [25,50,75].map(function(pc){var ms=chParty(pc,G[gi]);return '<button data-chmarch="'+pc+'"><b>'+ms.length+'匹で攻める</b><small>勝ち目'+Math.round(chOdds(chPartyPow(ms,G[gi]),D)*100)+'%</small></button>';}).join('')+'</div><div class="empty"><small>'+MARCH_W+'波のあいだ、送った分だけ巣の守りが薄くなる。</small></div>';}}
- if(C.news&&C.news.length)h+='<div class="empty"><small>'+C.news.map(function(q){return q.w+'波 '+esc(q.t);}).join('<br>')+'</small></div>';
+ if(sel>=0)h+='<polygon class="sel" points="'+P[sel]+'"/>';
+ function pin(i,x,y,c,ic,n,sub){return '<g data-land="'+i+'" role="button" tabindex="0" aria-label="'+n+' '+sub+'"><circle cx="'+x+'" cy="'+y+'" r="16" fill="'+c+'" stroke="#fff" stroke-width="2"/><path transform="translate('+x+' '+y+')" fill="#fff" d="'+LICO[ic]+'"/><text x="'+x+'" y="'+(y+29)+'">'+n+'</text><text class="d" x="'+x+'" y="'+(y+41)+'">'+sub+'</text></g>';}
+ LANDS.forEach(function(L,i){h+=pin(i,L.x,L.y,A[i].me?OWNC:NATC[L.o],L.k,L.n,'守り'+chDef(i));});h+=pin(-1,NX,NY-12,OWNC,'nest','一族の巣','大人'+chAdults().length+'匹');
+ if(C.march){var M=LANDS[C.march.i],fr=LANDS[C.march.i].l.indexOf(-1)>=0?[NX,NY-12]:chFrom(C.march.i,function(j){return A[j].me&&M.l.indexOf(j)>=0;});if(fr)h+=chArrow(fr,[M.x,M.y],OWNC);}
+ if(C.raid){var R=LANDS[C.raid.i],f2=chFrom(C.raid.i,function(j){return !A[j].me&&LANDS[j].o==C.raid.o;});if(f2)h+=chArrow(f2,[R.x,R.y],'#d9382f');}
+ if(C.siege||C.bt){var so=(C.siege||C.bt).o,f3=chFrom(-1,function(j){return !A[j].me&&LANDS[j].o==so;})||[NX,180];h+=chArrow(f3,[NX,NY-12],'#d9382f');}
+ return h+'</svg><div class="chleg"><span><i style="background:'+OWNC+'"></i>一族 '+chMine()+'/'+NL+'</span>'+NATN.map(function(n,o){return '<span><i style="background:'+NATC[o]+'"></i>'+n+' '+chNatLeft(o)+'</span>';}).join('')+'</div>';}
+function chRepHTML(){var C=g.chron,R=C.rep||[],h='<h3>'+chWhen(g.wave)+(g.wave?'のできごと':'')+'</h3>';
+ if(!g.wave)h+='<div class="chld">始祖の夫婦と6匹の仲間が、この巣に住みついた。地図の土地を押して攻める先を決め、「次の季節へ」で時を進めよう。すべての土地を治めれば天下だ。<br><small>大人どうしは季節ごとに自動で子を産む。寿命は'+LIFE+'季。一族が増えるほど、周りの国に警戒される。</small></div>';
+ var O={bad:0,big:1};R.slice().sort(function(a,b){return (O[a.k]==null?2:O[a.k])-(O[b.k]==null?2:O[b.k]);}).forEach(function(r){h+='<div class="chrp '+r.k+'"><b>'+esc(r.b)+'</b>'+(r.t?'<small>'+esc(r.t)+'</small>':'')+'</div>';});return h;}
+function chNestHTML(){var C=g.chron,h='<h3>一族の巣</h3><div class="chld">大人 <b>'+chAdults().length+'</b>匹が守っている。<br><small>巣を荒らされると、一族の半分を失う。隊を出すと、そのぶん守りが薄くなる。</small></div>';
+ if(C.siege)h+='<div class="chrp bad"><b>'+NATN[C.siege.o]+(C.siege.rem?'の残党':'')+'が巣を狙っている</b><small>あと'+Math.max(1,C.siege.w-g.wave)+'季・およそ'+chSiegeN(C.siege.big)+'人</small></div>';
+ return h+'<button class="btn" data-chpeek="1">巣をのぞく</button>';}
+function chLandHTML(){if(LSEL==null)return chRepHTML();if(LSEL<0)return chNestHTML();
+ var C=g.chron,i=LSEL,L=LANDS[i],a=chLands()[i],D=chDef(i),h='<h3>'+L.n+'<small>'+(a.me?'一族の土地':NATN[L.o])+' · 守り'+D+'</small></h3><div class="chld">'+(a.me?'':'取ると、')+LK[L.k].d+'</div>';
+ if(C.raid&&C.raid.i==i)h+='<div class="chrp bad"><b>'+NATN[C.raid.o]+(C.raid.rem?'の残党':'')+'が向かっている</b><small>あと'+Math.max(1,C.raid.w-g.wave)+'季・力'+C.raid.p+'・守り切る見込み'+Math.round(chOdds(D,C.raid.p)*100)+'%</small></div>';
+ if(a.me){var n=chFortN();h+='<button class="btn" data-chfort="1"'+((C.silver||0)>=n*3?'':' disabled')+'>守りを固める<small>守り+'+n+' · 銀貨'+n*3+((C.silver||0)>=n*3?'':' · 銀貨が足りない')+'</small></button>';}
+ else if(C.march)h+='<div class="chrp big"><b>'+LANDS[C.march.i].n+'へ攻める</b><small>'+esc(spName(C.march.ms[0]))+'が'+C.march.ms.length+'匹を率いる・勝ち目'+Math.round(chOdds(C.march.p,C.march.d||chDef(C.march.i))*100)+'%・次の季節に着く</small></div><button class="btn" data-chrecall="1">隊を呼び戻す</button>';
+ else if(!chReach(i))h+='<div class="empty">ここへはまだ道がない。巣か、一族の土地の隣から攻められる。</div>';
+ else{var G=chGens(),gi=Math.min(LGEN,G.length-1);if(!G.length)h+='<div class="empty">隊を率いる大人がいない。子が育つのを待とう。</div>';
+  else{h+='<div class="chgl">率いる将</div><div class="chgen">'+G.map(function(m,k){return '<button data-chgen="'+k+'" aria-pressed="'+(k==gi)+'"'+(k==gi?' class="on"':'')+'><b>'+esc(spName(m))+'</b><small>隊の力+'+Math.round((chLead(m)-1)*100)+'%</small></button>';}).join('')+'</div><div class="chgl">送る数を選ぶと、出発する</div><div class="chgen chnum">'+
+   [25,50,75].map(function(pc){var ms=chParty(pc,G[gi]);return '<button data-chmarch="'+pc+'"><b>勝ち目'+Math.round(chOdds(chPartyPow(ms,G[gi]),D)*100)+'%</b><small>'+ms.length+'匹で攻める</small></button>';}).join('')+'</div>';}}
  return h;}
 // ---------- 年代記の画面（v76） ----------
-var CHTAB='nest',chPLast='';
+var CHTAB='map',chPLast='';
 // 段ごとに同じ長さで区切ったゲージ（段の中の進み具合も足す）
 function chStageW(a,T){var s=0;while(s+1<T.length&&a>=T[s+1])s++;var lo=T[s],hi=T[s+1],fr=hi==null?1:Math.min(1,(a-lo)/(hi-lo));return Math.max(2,Math.round((s+fr)/(T.length-1)*100));}
-function chPanelHTML(){var C=g.chron,h='';
- if(CHTAB=='clan'){var c=chChief();h+='<h3>一族</h3>';if(c)h+='<div class="chchf"><b>族長</b> '+esc(spName(c))+'<br><small>'+esc(gobLine(c))+'</small></div>';
-  h+=chBrInfo()+'<h3 style="margin-top:10px">召喚する</h3>'+cmdSumHTML();}
- else if(CHTAB=='nat'){h+=chLandHTML()+chDipHTML()+'<div class="empty" style="margin-top:8px">'+esc(yuName())+' · 節目のくじで来ることがある</div>';}
- else if(CHTAB=='trade'){h+=chTradeHTML();}
- else if(CHTAB=='chron'){h+='<h3>年代記</h3>'+chLinesHTML((C.lines||[]).slice().reverse());}
- return h;}
-function chSetTab(k){CHTAB=k;chPLast='';document.body.classList.toggle('chopen',k!='nest');[].forEach.call(document.querySelectorAll('#chtabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-cht')==k);});chUI();if(typeof draw=='function')draw();}
-function chUI(){var on=!!(g&&g.chron&&g.chron.st);document.body.classList.toggle('chr',on);if(!on){document.body.classList.remove('chopen');return;}
- var C=g.chron,$=function(i){return document.getElementById(i);};
- $('chgw').textContent='第'+(C.gen||1)+'代 · 第'+g.wave+'波';
- $('chcd').textContent=g.en.length&&g.cd>80?'迎撃中':'次の波 '+Math.max(0,Math.ceil(g.cd))+'秒'+(speed==0?' ⏸':'');
- var rs='魂 <b>'+(g.soul||0)+'</b>　銀貨 <b>'+(C.silver||0)+'</b>　品 <b>'+(C.goods||0)+'</b>　コア <b>'+Math.ceil(g.core.hp)+'</b>';if($('chres').innerHTML!=rs)$('chres').innerHTML=rs;
- var a=C.alert||0,f=C.friend||0;$('chal').textContent='警戒 · '+ALN[chAlertSt()];$('chalv').textContent='段'+chAlertSt()+' / '+(ALT.length-1);$('chalb').style.width=chStageW(a,ALT)+'%';
- $('chfr').textContent='友好 · '+FRN[chFrSt()];$('chfrv').textContent='段'+chFrSt()+' / '+(FRT.length-1);$('chfrb').style.width=chStageW(f,FRT)+'%';
- var c=chChief(),cc=$('chchief');cc.hidden=!c;if(c){var ct='<b>族長</b>'+esc(spName(c))+' · 特性'+(c.tr||[]).length;if(cc.innerHTML!=ct)cc.innerHTML=ct;}
- var ml=$('chmile'),ew=C.ev&&C.evW>=g.wave?C.evW:(Math.floor(g.wave/10)+1)*10;ml.hidden=false;ml.textContent=C.evNow?'節目：'+EVN[C.evNow]:ew<=g.wave&&C.ev?'節目の波：'+EVN[C.ev]:'節目まで'+Math.max(1,ew-g.wave)+'波'+(C.ev&&C.evW>=g.wave?'（'+EVN[C.ev]+'）':'');
- $('chmer').hidden=!C.mer;
- var go=$('go'),cg=$('chgo');cg.hidden=go.hidden||go.disabled||(g.en.length>0&&go.textContent=='今すぐ迎える'&&g.cd>80);cg.textContent=go.textContent;
+function chTrHTML(){var c={},w=0,L=chGobs();L.forEach(function(m){(m.tr||[]).forEach(function(k){c[k]=(c[k]||0)+1;});if(m.gob.wk&&m.gob.wk.length)w++;});
+ var K=Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,6);
+ return '<h3>血筋</h3><div class="chld"><small>'+(K.length?K.map(function(k){return '<b>'+TR[k].n+'</b> '+c[k]+'匹：'+TR[k].d.replace(/冒険者/g,'敵');}).join('<br>'):'特性を持つ者はまだいない')+'<br>弱点を持つ者 '+w+'匹（はやり病に弱い。土地を取って新しい血を迎えると減る）</small></div>';}
+function chPanelHTML(){var C=g.chron,c;
+ if(CHTAB=='clan'){c=chChief();var L=chGobs(),ad=chAdults().length;return '<h3>一族 '+L.length+'匹</h3><div class="chld">大人 <b>'+ad+'</b>・子ども <b>'+(L.length-ad)+'</b>・卵 <b>'+chEggN()+'</b>'+(C.march?'・出ている隊 <b>'+C.march.ms.length+'</b>':'')+'<br><small>大人どうしは季節ごとに組になり、自動で卵を産む。卵は次の季節に子ども、その次に大人になる。寿命は'+LIFE+'季。</small></div>'+(c?'<div class="chchf"><b>族長</b> '+esc(spName(c))+'<br><small>'+esc(gobLine(c))+'</small></div>':'')+chTrHTML();}
+ if(CHTAB=='dip')return chDipHTML()+chTradeHTML();
+ if(CHTAB=='chron')return '<h3>年代記</h3>'+chLinesHTML((C.lines||[]).slice().reverse());
+ return chMapHTML()+chLandHTML();}
+function chSetTab(k){if(g.chron&&g.chron.bt&&g.chron.bt.on)k='nest';CHTAB=k;chPLast='';if(k=='map')LSEL=null;document.getElementById('chpanel').scrollTop=0;chUI();if(k=='nest'){focusCore();draw();}}
+function chUI(){var C=g&&g.chron,on=!!(C&&C.st),B=on&&C.bt&&C.bt.on,$=function(i){return document.getElementById(i);},b=document.body.classList;b.toggle('chr',on);b.toggle('chnest',on&&(B||CHTAB=='nest'));b.toggle('chbat',!!B);if(!on)return;
+ $('chgw').textContent=chWhen(g.wave)+' · 第'+(C.gen||1)+'代';
+ var rs='一族 <b>'+(chGobs().length+(C.march?C.march.ms.length:0))+'</b>'+(C.march?'（隊'+C.march.ms.length+'）':'')+'　銀貨 <b>'+(C.silver||0)+'</b>　品 <b>'+(C.goods||0)+'</b>';if($('chres').innerHTML!=rs)$('chres').innerHTML=rs;
+ var a=C.alert||0,f=C.friend||0;$('chal').textContent='警戒 · '+ALN[chAlertSt()];$('chalb').style.width=chStageW(a,ALT)+'%';
+ $('chfr').textContent='友好 · '+FRN[chFrSt()];$('chfrb').style.width=chStageW(f,FRT)+'%';
+ var bt=$('chbt');bt.hidden=!B;if(B){var q=chBtName()+' 残り'+(g.en.length+g.spawnQ.length)+'人 · コア '+Math.ceil(g.core.hp)+'/'+Math.round(g.core.mhp);if(bt.textContent!=q)bt.textContent=q;}
  var m=$('chmsg');if(m.textContent!==(g.msg||''))m.textContent=g.msg||'';
- [].forEach.call(document.querySelectorAll('#chlog button'),function(b){b.classList.toggle('on',b.getAttribute('data-chsp')=='sp'+speed);});
- if(CHTAB!='nest'){var p=$('chpanel'),ph=chPanelHTML();if(ph!==chPLast){chPLast=ph;var st=p.scrollTop;p.innerHTML=ph;p.scrollTop=st;}}}
+ [].forEach.call(document.querySelectorAll('#chlog button'),function(x){x.classList.toggle('on',x.getAttribute('data-chsp')=='sp'+speed);});
+ [].forEach.call(document.querySelectorAll('#chtabs button'),function(x){x.classList.toggle('on',x.getAttribute('data-cht')==CHTAB);});
+ var ac=B?(C.skip?'<button disabled>戦いの決着を待っている…</button>':'<button data-act="skip">結果だけ見る</button>'):C.bt?'<button class="go" data-act="fight">迎え撃つ</button><button data-act="skip">結果だけ見る</button>':CHTAB=='nest'?'<button class="go" data-act="map">地図へ戻る</button>':'<button class="go" data-act="season">次の季節へ</button>';
+ if($('chact').innerHTML!=ac)$('chact').innerHTML=ac;
+ if(!B&&CHTAB!='nest'){var p=$('chpanel'),ph=chPanelHTML();if(ph!==chPLast){chPLast=ph;var st=p.scrollTop;p.innerHTML=ph;p.scrollTop=st;}}}
+function chAct(k){if(k=='season'){chSeason();document.getElementById('chpanel').scrollTop=0;}else if(k=='map')chSetTab('map');else chBattle(k=='skip');}
 // ---------- 巣穴がひとりでに広がる（v77・年代記） ----------
 function chOpenN(){var n=0;for(var y=0;y<N;y++)for(var x=0;x<N;x++){var c=cellAt(0,x,y);if(c&&c.open)n++;}return n;}
 function chGrowNest(){var gs=chGobs().length,want=45+Math.round(gs*0.5),have=chOpenN(),K=g.core,n=0,lim=Math.min(14,Math.max(2,Math.ceil(gs/12)));
@@ -1611,46 +1653,37 @@ function chGobs(){return g.cr.filter(function(m){return m.gob&&SPEC[m.sp]&&SPEC[
 function chEggN(){return g.eggs.filter(function(e){return e.chw;}).length;}
 function chAdults(){return chGobs().filter(function(m){return !m.kid&&(!m.stage||m.stage=='adult');});}
 function chRoom(){return Math.max(0,CH_CAP-g.cr.length-chEggN()-(g.chron.march?g.chron.march.ms.length:0));}
-function chNextEggs(){return Math.min(Math.floor(chAdults().length/2),chRoom());}
 function chBreed(){var room=chRoom(),L=chAdults().sort(function(){return Math.random()-0.5;}),n=0;
  while(room>0&&L.length>=2){var a=L.shift(),bi=0,bd=1e9;L.forEach(function(o,i){var d=man(a,o)+(o.f!=a.f?100:0);if(d<bd){bd=d;bi=i;}});var b=L.splice(bi,1)[0];
   var ch=breedChild(a,b);if(!ch)continue;var nc=chNestCell()||{x:a.x,y:a.y},nf=chNestCell()?0:a.f;layEgg(gobKey(ch.sz,ch.hd),a.env,nf,nc.x,nc.y,BREED_T,{gob:ch,hpk:sumK(),atkk:sumK()});var le=g.eggs[g.eggs.length-1];le.ox=rnd(11)-5;le.oy=rnd(5);
   addFx({k:'ring',f:a.f,x:ccx(a.x),y:ccx(a.y),life:700,c:'255,170,210',r0:4,rad:24});room--;n++;}
  if(n)logEv('卵が'+n+'つ生まれた');return n;}
-function chBrInfo(){return '<div class="empty">年代記では、波のはじめに大人どうしが組になって<b style="color:var(--ink)">自動で卵を産む</b>（魂は要らない）。卵は次の波で子どもに、その次の波で大人になる。<br>一族 <b style="color:var(--ink)">'+chGobs().length+'</b>匹（卵 '+chEggN()+'） · 次の波で卵 <b style="color:var(--ink)">'+chNextEggs()+'</b>つ</div>';}
-// 節目の波を守り切ったとき
-function chMile(){var C=g.chron,ev=C.evNow,ew=C.evW||g.wave;C.evNow=null;var gen=chGen();
- if(C.lostW>=ew){chLine('第'+gen+'代、'+EVN[ev]+'に敗れ、巣を荒らされた',ew);banner('節目を越えられなかった','巣を荒らされた。洞窟は広がらない');return;}
- var tk=chTopTr(),who='第'+gen+'代'+(tk?'、「'+TR[tk].n+'」の血筋':'')+'が',
-  tx=ev=='yu'?who+'伝承の勇者を退けた':ev=='clan'?who+'よその一族を退けた'+(C.cap?'（'+C.cap+'匹を迎えた）':''):who+'はやり病を生き延びた';
- C.cap=0;chLine(tx,ew);C.miles=(C.miles||0)+1;var gift=DIFF[g.diff||'normal'].dpg;
- if(C.reach<COREX){C.reach++;TK.key='';}g.dp+=gift;chTorch(2);
- banner('節目を越えた！',tx+' · 洞窟が広がった');sfx('grow');haptic('medium');say(tx+'。洞窟が広がり、巣穴を広げられる所が増えた。');saveGame();}
-// よその一族の戦士を捕まえる（薄い血）
-function chCapture(e){var a0=g.alt&&g.alt[0];var d=gobCand();if(!d.tr.length){var k=randTr();d.tr=[k];d.trl={};d.trl[k]=1;}d.nm=e.nm;d.house=String(e.nm).split('家の')[0];
- var m=mkCr(gobKey(d.sz,d.hd),landOf(e.f),e.f,e.x,e.y,3,{gob:d,hpk:sumK(),atkk:sumK()});if(!m)return;m.bw=g.wave;if(a0)m.home={f:a0.f,x:a0.x,y:a0.y};
- g.chron.cap=(g.chron.cap||0)+1;fxPuff(e.f,e.x,e.y,1.2);addFx({k:'ring',f:e.f,x:ccx(e.x),y:ccx(e.y),life:700,c:'200,140,255',r0:4,rad:26});
- say('よその戦士「'+e.nm+'」を捕まえ、一族に迎えた（'+gobLine(m)+'）。祖先が重ならない、薄い血だ。');logEv('よその一族から'+e.nm+'を迎えた');}
+// はぐれゴブリンが加わる（祖先が重ならない、新しい血）
+function chJoin(){var a0=g.alt&&g.alt[0]||g.core,d=gobCand();if(!d.tr.length){var k=randTr();d.tr=[k];d.trl={};d.trl[k]=1;}
+ var m=mkCr(gobKey(d.sz,d.hd),landOf(0),a0.f,a0.x,a0.y,3,{gob:d,hpk:sumK(),atkk:sumK()});if(m){m.bw=g.wave;m.home={f:a0.f,x:a0.x,y:a0.y};}}
 // コアが壊された・持ち去られた: 一族の半分を失って続く
 function chCoreLost(){var C=g.chron;over=false;g.done=false;sfx('lose');haptic('medium');
- var by=String(g.lossBy||'冒険者').replace(/（.*$/,'');g.en=[];g.spawnQ=[];var K=g.core;K.carrier=null;K.home=true;K.f=0;K.x=K.hx==null?COREX:K.hx;K.y=K.hy==null?COREY:K.hy;K.hp=K.mhp;K.warned=0;
+ g.en=[];g.spawnQ=[];var K=g.core;K.carrier=null;K.home=true;K.f=0;K.x=K.hx==null?COREX:K.hx;K.y=K.hy==null?COREY:K.hy;K.hp=K.mhp;K.warned=0;
  var gs=shuffle(g.cr.filter(function(m){return m.gob;})),n=Math.floor(gs.length/2);for(var i=0;i<n;i++)killCr(gs[i],'raid');
  g.eggs=g.eggs.filter(function(){return Math.random()<0.5;});
- C.lostW=g.wave;C.raids=(C.raids||0)+1;C.alert=(C.alert||0)*0.6;chLine('第'+chGen()+'代、'+by+'に巣を荒らされ、一族の半分を失った');
- banner('巣が荒らされた','一族の半分（'+n+'匹）を失った。血が続くかぎり、年代記は終わらない');say('コアが壊され、巣が荒らされた。一族の半分（'+n+'匹）を失った。残った者で立て直そう。');saveGame();}
+ var nm=chBtName();C.raids=(C.raids||0)+1;C.alert=(C.alert||0)*0.6;chLine('第'+chGen()+'代、'+NATN[C.bt.o]+'に巣を荒らされ、一族の半分を失った');
+ chRep('巣を荒らされた',nm+'に、一族の半分（'+n+'匹）を奪われた。血が続くかぎり、年代記は終わらない','bad');say('巣を荒らされた。残った者で立て直そう。');chBattleEnd(0);}
 function chRecs(){try{return JSON.parse(kvGet('tou-chron')||'[]')||[];}catch(_){return [];}}
-function chLinesHTML(L){return '<ol class="chron">'+L.map(function(l){return '<li><small>'+l.w+'波</small>'+esc(l.t)+'</li>';}).join('')+'</ol>';}
+function chLinesHTML(L){return '<ol class="chron">'+L.map(function(l){return '<li><small>'+chWhen(l.w)+'</small>'+esc(l.t)+'</li>';}).join('')+'</ol>';}
 // ゴブリンも卵もいなくなった: 年代記を閉じる
-function chClose(){var C=g.chron;over=true;g.done=true;setSpeed(0);var gen=chGen();chLine('第'+gen+'代で血が絶え、年代記は閉じた');
- var A=chRecs();A.unshift({fd:C.fd||'',gen:gen,w:g.wave,mi:C.miles||0,lines:C.lines.slice(-40),at:Date.now(),d:g.diff||'normal'});if(A.length>20)A.length=20;kvSet('tou-chron',JSON.stringify(A));
+function chClose(win){var C=g.chron;over=true;g.done=true;setSpeed(0);var gen=chGen();chLine('第'+gen+'代'+(win?'、天下を治めたまま、年代記を結んだ':'で血が絶え、年代記は閉じた'));
+ var A=chRecs();A.unshift({tk:C.tenka||0,ld:chMine(),fd:C.fd||'',gen:gen,w:g.wave,mi:C.miles||0,lines:C.lines.slice(-40),at:Date.now(),d:g.diff||'normal'});if(A.length>20)A.length=20;kvSet('tou-chron',JSON.stringify(A));
  var b=bests(),bk='ch_'+(g.diff||'normal');if(g.wave>(b[bk]||0)){b[bk]=g.wave;kvSet('tou-best',JSON.stringify(b));}
- kvSet('tou-save',null);var MG=metaGain();g.result={mg:MG.p,mt:MG.t};sfx('lose');appInter('lose',chShowEnd);}
+ kvSet('tou-save',null);var MG=metaGain();g.result={mg:MG.p,mt:MG.t,win:win?1:0};sfx(win?'grow':'lose');appInter('lose',chShowEnd);}
 function chShowEnd(){var C=g.chron,r=g.result||{},el=document.getElementById('title');
- el.innerHTML='<div class="tbox"><h2>年代記は閉じた</h2><p class="big">'+chGen()+'代 · '+g.wave+'波</p><p class="sub">'+esc(C.fd||'')+'から始まった一族。節目を'+(C.miles||0)+'回越えた。</p>'+chLinesHTML(C.lines)+(r.mg!=null?'<p class="sub" style="color:var(--accent)">塔の記憶 ＋'+r.mg+'（たまった記憶 '+r.mt+'）。タイトルの「記憶の棚」で使えます。</p>':'')+
+ el.innerHTML='<div class="tbox"><h2>'+(r.win?'天下の年代記':'年代記は閉じた')+'</h2><p class="big">'+chGen()+'代 · '+chLen(g.wave)+'</p><p class="sub">'+esc(C.fd||'')+'から始まった一族。治めた土地'+chMine()+'・巣を守り切った戦い'+(C.miles||0)+'回。</p>'+chLinesHTML(C.lines)+(r.mg!=null?'<p class="sub" style="color:var(--accent)">一族の記憶 ＋'+r.mg+'（たまった記憶 '+r.mt+'）。タイトルの「記憶の棚」で使えます。</p>':'')+
   '<div class="row2"><button class="btn go" id="tagain">新しい年代記</button><button class="btn" id="tback">タイトルへ</button></div></div>';
  el.hidden=false;document.getElementById('tback').onclick=showTitle;document.getElementById('tagain').onclick=function(){chStart(g.diff||'normal');};}
+function chShowTenka(){var C=g.chron,el=document.getElementById('title');
+ el.innerHTML='<div class="tbox"><h2>天下を取った</h2><p class="big">'+chWhen(C.tenka)+'</p><p class="sub">'+esc(C.fd||'')+'から始まった一族が、第'+chGen()+'代で10の土地すべてに旗を立てた。</p>'+chLinesHTML(C.lines)+'<button class="btn go" id="tend">年代記を結ぶ<small style="color:inherit;opacity:.85">記録に残して終わる</small></button><button class="btn" id="tkeep">このまま続ける<small>残党が攻めてくる</small></button></div>';
+ el.hidden=false;document.getElementById('tend').onclick=function(){chClose(1);};document.getElementById('tkeep').onclick=function(){el.hidden=true;};}
 function chShowRecs(){var R=chRecs(),el=document.getElementById('title');
- el.innerHTML='<div class="tbox"><h2>閉じた年代記</h2>'+(R.length?R.map(function(r){return '<details class="chrec"><summary><b>'+esc(r.fd||'')+'</b><small> · '+r.gen+'代 · '+r.w+'波 · 節目'+r.mi+'回</small></summary>'+chLinesHTML(r.lines||[])+'</details>';}).join(''):'<p class="sub">まだ閉じた年代記はありません。</p>')+'<button class="btn" id="tback">もどる</button></div>';
+ el.innerHTML='<div class="tbox"><h2>閉じた年代記</h2>'+(R.length?R.map(function(r){return '<details class="chrec"><summary><b>'+esc(r.fd||'')+'</b><small> · '+r.gen+'代 · '+chLen(r.w)+(r.tk?' · 天下':r.ld!=null?' · 土地'+r.ld:'')+'</small></summary>'+chLinesHTML(r.lines||[])+'</details>';}).join(''):'<p class="sub">まだ閉じた年代記はありません。</p>')+'<button class="btn" id="tback">もどる</button></div>';
  el.hidden=false;document.getElementById('tback').onclick=showTitle;}
 // 始める: 盤を作ってから始祖を選ぶ
 function chStart(diff){kvSet('tou-save',null);CHNEW=1;newGame(diff);CHNEW=0;applyMeta();chFounders();}
@@ -1660,8 +1693,8 @@ function chFounders(){var P=[0,1,2].map(function(){return [gobCand(),gobCand()].
  el.hidden=false;el.querySelectorAll('[data-fd]').forEach(function(b){b.onclick=function(){chPick(+b.getAttribute('data-fd'));};});}
 function chPick(i){var P=g.chP||[],p=P[i],a0=g.alt&&g.alt[0],C=g.chron;if(!p||!a0||!C)return false;g.chP=null;
  p.forEach(function(d){d.gen=1;var m=mkCr(gobKey(d.sz,d.hd),landOf(a0.f),a0.f,a0.x,a0.y,3,{gob:d,hpk:sumK()*1.2,atkk:sumK()*1.2,force:1});if(m){m.home={f:a0.f,x:a0.x,y:a0.y};m.bw=0;m.fd=1;}});
- C.fd='始祖'+p[0].nm+'と'+p[1].nm;C.st=1;chMakeChief(g.cr.filter(function(m){return m.fd;})[0],null);chDen();chHome();chTorch(4);chDeco('straw');chDeco('straw');chDeco('bone');chLine(C.fd+'、この洞窟に住みつく');hideTitle();
- say(C.fd+'が洞窟に住みついた。大人どうしは波のはじめに組になって、自動で卵を産む。寿命は'+LIFE+'波。10波ごとに節目が来る。');ui();saveGame();return true;}
+ C.fd='始祖'+p[0].nm+'と'+p[1].nm;C.st=1;chMakeChief(g.cr.filter(function(m){return m.fd;})[0],null);for(var fj=0;fj<6;fj++)chJoin();C.silver=10*(g.silverK||0);chDen();chHome();chTorch(4);chDeco('straw');chDeco('straw');chDeco('bone');chLine(C.fd+'、この洞窟に住みつく');g.tut=null;C.rep=[];hideTitle();
+ say(C.fd+'が洞窟に住みついた。');ui();saveGame();return true;}
 // コアの体力（v61）: 冒険者がたどり着くと殴る。0で負け。波を守るたびに4分の1戻り、塔が伸びると全快
 var CORE_HP=300,START_SOUL=50;
 function coreMax(){return CORE_HP+40*((g&&g.round||1)-1);}
@@ -1719,10 +1752,11 @@ function loadGame(k){
   if(g.grid&&g.grid[0]&&Array.isArray(g.grid[0][0]))g.grid=g.grid.map(function(fl){return fl.map(function(a){var c={env:ENVS[a[0]],nut:a[1],mag:a[2],open:!!a[3],dt:a[4],chest:!!a[5]};if(a[6]>=0)c.spore=ENVS[a[6]];if(a[7])c.sk=1;return c;});});
   var oldTower=!g.alt;if(oldTower)fromOldTower();var gobConv=!g.gobv;if(gobConv)toGoblins();
   g.bub=[];if(g.dp===undefined)g.dp=100;g.calm=g.calm||{};['dung','burn','illus','pher','nests','circles','torches'].forEach(function(k){g[k]=g[k]||[];});g.slv=g.slv||{};if(g.roundT0===undefined){g.roundT0=g.t;g.armyStart=0;}g.chal=null;
+  if(g.chron&&!g.chron.v){g.chron.v=2;g.en=[];g.spawnQ=[];g.waveOn=0;g.core.carrier=null;g.core.home=true;}LSEL=null;CHTAB='map';
   g.en.forEach(function(e){if(e.poiBy)e.poiBy=g.cr.filter(function(m){return m.id===e.poiBy;})[0]||null;});
   var c=g.core.carrier;g.core.carrier=c&&c.__en?g.en.filter(function(e){return e.id===c.__en;})[0]||null:null;
   over=!!g.done;g.title=false;g.moveCore=false;g.tutT=performance.now();g.clineRT=performance.now()-13000;interNext=null;clearTimeout(interT);growPass=false;resetGo();setSpeed(0);buildTabs();sideKey='';
-  say(gobConv?'一族はゴブリンだけになった。前のモンスターは去り、魂'+g.soul+'を渡した。「コマンド」の召喚で、はぐれゴブリンを呼ぼう。':oldTower?'前の版の塔を、新しい仕組み（召喚・配合・コアの体力）に合わせた。祭壇と魂'+g.soul+'・供物を渡し、モンスターは強い順に'+OLD_KEEP+'匹（主役は全員）だけ残した。':(g.chron?'続きから再開しました（年代記・'+g.wave+'波・'+(g.chron.gen||1)+'代・':'続きから再開しました（'+F+'階の塔・'+g.round+'周目・')+DIFF[g.diff||'normal'].n+'）。時間は止まっています。');
+  say(gobConv?'一族はゴブリンだけになった。前のモンスターは去り、魂'+g.soul+'を渡した。「コマンド」の召喚で、はぐれゴブリンを呼ぼう。':oldTower?'前の版の塔を、新しい仕組み（召喚・配合・コアの体力）に合わせた。祭壇と魂'+g.soul+'・供物を渡し、モンスターは強い順に'+OLD_KEEP+'匹（主役は全員）だけ残した。':(g.chron?'続きから再開しました（'+chWhen(g.wave)+'・第'+(g.chron.gen||1)+'代・':'続きから再開しました（'+F+'階の塔・'+g.round+'周目・')+DIFF[g.diff||'normal'].n+'）。'+(g.chron&&!(g.chron.bt&&g.chron.bt.on)?'':'時間は止まっています。'));
   hideTitle();if(g.chron&&!g.chron.st){chFounders();return true;}if(g.done&&!g.party&&!g.chron)showGrow();if(g.done&&g.party)stageClear();return true;
  }catch(_){kvSet(k,null);return false;}
 }
@@ -1746,7 +1780,7 @@ function showResult(){
  var r=g.result,el=document.getElementById('title');
  el.innerHTML='<div class="tbox"><h2>塔は落ちた</h2><p class="big">'+r.sc.toLocaleString()+' 点 <span class="rank">'+(r.rank||'')+'</span>'+(r.nb?' <b class="nb">自己ベスト！</b>':'')+'</p>'+
   '<p class="sub">'+DIFF[g.diff||'normal'].n+'の自己ベスト：'+r.best.toLocaleString()+' 点</p>'+
-  (g.lossBy?'<p class="sub">'+g.round+'周目の第'+g.lossWave+'波で、'+esc(g.lossBy)+'がコアを運び出した。</p>':'')+'<ul class="sc"><li>到達：'+F+'階（'+F*1000+'）</li><li>周：'+(g.round-1)+'周を守った（'+(g.round-1)*200+'）</li><li>倒した冒険者：'+r.k+'人（'+r.k*20+'）</li><li>生まれた主役：'+r.pr+'匹（'+r.pr*150+'）</li><li>倒し切った勇者：'+r.yk+'人（'+r.yk*500+'）</li><li>残った掘る力：'+r.dp+'（'+r.dp*10+'）</li><li>最後の軍：'+r.ar+'</li></ul><p class="sub">コア「'+esc(r.adv||'')+'」</p>'+(r.mg!=null?'<p class="sub" style="color:var(--accent)">塔の記憶 ＋'+r.mg+'（たまった記憶 '+r.mt+'）。タイトルの「記憶の棚」で使えます。</p>':'')+''+
+  (g.lossBy?'<p class="sub">'+g.round+'周目の第'+g.lossWave+'波で、'+esc(g.lossBy)+'がコアを運び出した。</p>':'')+'<ul class="sc"><li>到達：'+F+'階（'+F*1000+'）</li><li>周：'+(g.round-1)+'周を守った（'+(g.round-1)*200+'）</li><li>倒した冒険者：'+r.k+'人（'+r.k*20+'）</li><li>生まれた主役：'+r.pr+'匹（'+r.pr*150+'）</li><li>倒し切った勇者：'+r.yk+'人（'+r.yk*500+'）</li><li>残った掘る力：'+r.dp+'（'+r.dp*10+'）</li><li>最後の軍：'+r.ar+'</li></ul><p class="sub">コア「'+esc(r.adv||'')+'」</p>'+(r.mg!=null?'<p class="sub" style="color:var(--accent)">一族の記憶 ＋'+r.mg+'（たまった記憶 '+r.mt+'）。タイトルの「記憶の棚」で使えます。</p>':'')+''+
   '<div class="row2"><button class="btn go" id="tagain">もう一度（'+DIFF[g.diff||'normal'].n+'）</button><button class="btn" id="tback">タイトルへ</button></div></div>';
  el.hidden=false;document.getElementById('tback').onclick=showTitle;document.getElementById('tagain').onclick=function(){newGame(g.diff||'normal');applyMeta();hideTitle();};
 }
@@ -1754,7 +1788,7 @@ function showResult(){
 var bnrT=0;
 // ---------- 手を出せる操作 ----------
 function closePop(){var p=document.getElementById('pop');if(p&&!p.hidden){p.hidden=true;p.innerHTML='';}}
-function monBtns(m){var h='';
+function monBtns(m){var h='';if(chOn())return h;
  if(evoReady(m))h+='<button data-m="evo_k">進化：甲（体力1.7倍・少し遅く）</button><button data-m="evo_g">進化：牙（攻撃1.5倍・少し速く）</button>';
  var bw=breedWhy(m);if(!g.chron)h+='<button data-m="breed"'+(bw?' disabled':'')+'>'+(bw?'配合する（'+bw+'）':'配合する（魂'+BREED_COST+'・相手をタップ）')+'</button>';
  return h;}
@@ -1766,7 +1800,7 @@ function openPop(kind,f,x,y,cx,cy,m){
   '<button data-x="altar"'+(g.dp<ALT_DP||(g.alt||[]).length>=ALT_MAX||altAt(f,x,y)?' disabled':'')+'>'+((g.alt||[]).length>=ALT_MAX?'祭壇はもう置けない（'+ALT_MAX+'/'+ALT_MAX+'）':'祭壇を置く（掘る力'+ALT_DP+'）')+'</button>'+
   '';}
  else if(kind=='hero'){h='<b>'+esc(fullName(m))+'に命令</b>'+[['guard','守れ（コアのそばにいる）'],['attack','攻めろ（冒険者を追う）'],['','自由']].map(function(a){return '<button data-c="'+a[0]+'"'+((m.cmd||'')==a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+monBtns(m);}
- else if(kind=='mon'){h='<b>'+esc(spName(m))+'</b><small class="pxp">'+(m.evo2?'2回進化ずみ':m.evo?'進化ずみ · 経験 '+Math.min(EVO2_XP,m.xp||0)+'/'+EVO2_XP:'経験 '+Math.min(EVO_XP,m.xp||0)+'/'+EVO_XP)+(m.gob?'<br>'+esc(gobLine(m))+(cmbList(m).length?'<br>上の技：'+cmbList(m).map(function(c){return CMB[c].n;}).join('・'):''):(m.tr&&m.tr.length?'<br>特性：'+trNames(m):''))+'</small>'+monBtns(m);}
+ else if(kind=='mon'){h='<b>'+esc(spName(m))+'</b><small class="pxp">'+(chOn()?'倒した'+(m.kills||0)+'人':m.evo2?'2回進化ずみ':m.evo?'進化ずみ · 経験 '+Math.min(EVO2_XP,m.xp||0)+'/'+EVO2_XP:'経験 '+Math.min(EVO_XP,m.xp||0)+'/'+EVO_XP)+(m.gob?'<br>'+esc(gobLine(m))+(cmbList(m).length?'<br>上の技：'+cmbList(m).map(function(c){return CMB[c].n;}).join('・'):''):(m.tr&&m.tr.length?'<br>特性：'+trNames(m):''))+'</small>'+monBtns(m);}
  el.innerHTML=h+'<button data-a="close">やめる</button>';el.hidden=false;
  var lx=Math.min(st.width-el.offsetWidth-4,Math.max(4,cx-st.left+10)),ly=Math.min(st.height-el.offsetHeight-4,Math.max(4,cy-st.top-10));el.style.left=lx+'px';el.style.top=ly+'px';
  el.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var a=b.getAttribute('data-a');closePop();if(a=='close')return;doAct(a,f,x,y);ui();draw();};});
@@ -1797,7 +1831,7 @@ function doAct(a,f,x,y){
  if(a=='rally'){if(!c.open)return;if(g.dp<5){say('掘る力が足りません（5要る）。');return;}if(g.t<(g.rallyT||0)){say('もう少し待ってから（あと'+Math.ceil(g.rallyT-g.t)+'秒）。');return;}
   g.dp-=5;g.rally={f:f,x:x,y:y,until:g.t+15};g.rallyT=g.t+30;addFx({k:'ring',f:f,x:ccx(x),y:ccx(y),life:900,c:'255,225,120',r0:4,rad:30});sfx('promote');say('この階のモンスターに「ここに集まれ」（15秒）。');return;}
 }
-function banner(t,sub){var b=document.getElementById('bnr');if(!b)return;b.innerHTML='<b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bnrT);bnrT=setTimeout(function(){b.hidden=true;},2600);}
+function banner(t,sub){if(chOn()&&g.chron.st&&!(g.chron.bt&&g.chron.bt.on)){chRep(t,sub,'big');return;}var b=document.getElementById('bnr');if(!b)return;b.innerHTML='<b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'');b.hidden=false;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bnrT);bnrT=setTimeout(function(){b.hidden=true;},2600);}
 function yuBar(){var el=document.getElementById('yubar');if(!el)return;var y=g&&!g.title&&g.en.filter(function(e){return e.yu;})[0];if(!y){if(!el.hidden)el.hidden=true;return;}
  var h=yuName()+'（Lv'+(g.yu.lvl+1)+'）'+(y.flee?' 逃げている！':'')+' · '+(y.f+1)+'階<i><b style="width:'+Math.max(0,Math.round(100*y.hp/y.mhp))+'%"></b></i>';if(el.innerHTML!=h)el.innerHTML=h;el.hidden=false;}
 function alertBadge(){
@@ -1809,18 +1843,18 @@ function alertBadge(){
  if(b.textContent!=txt)b.textContent=txt;b.hidden=false;b.classList.toggle('hot',hot);b.dataset.f=tf;
 }
 document.getElementById('alertb').onclick=function(){var f=+this.dataset.f;if(f>=0){g.view=f;ui();draw();}};
-function saveLabel(k){try{var o=JSON.parse(kvGet(k||'tou-save')),q=o.g;if(q.chron)return '年代記 · '+(q.chron.gen||1)+'代 · '+q.wave+'波（'+DIFF[q.diff||'normal'].n+'）';if(q.mode=='story'||q.mode=='ura')return (q.mode=='ura'?'裏ストーリー':'ストーリー')+' 第'+q.st+'面';if(q.mode=='vs')return 'VS';return (DIFF[q.diff||'normal'].n)+'の塔 · '+o.F+'階 · '+q.round+'周目';}catch(_){return '';}}
+function saveLabel(k){try{var o=JSON.parse(kvGet(k||'tou-save')),q=o.g;if(q.chron)return chWhen(q.wave)+' · 第'+(q.chron.gen||1)+'代（'+DIFF[q.diff||'normal'].n+'）';if(q.mode=='story'||q.mode=='ura')return (q.mode=='ura'?'裏ストーリー':'ストーリー')+' 第'+q.st+'面';if(q.mode=='vs')return 'VS';return (DIFF[q.diff||'normal'].n)+'の塔 · '+o.F+'階 · '+q.round+'周目';}catch(_){return '';}}
 function showTitle(){
  var el=document.getElementById('title'),has=!!kvGet('tou-save')&&(function(){try{var o=JSON.parse(kvGet('tou-save'));return !!(o&&o.g&&o.g.chron);}catch(_){return false;}})(),b=bests(),R=chRecs();
- el.innerHTML='<div class="tbox"><h2>塔の意志</h2><p class="sub">ゴブリンの一族を何代も育て、洞窟のコアを守る年代記。</p>'+
+ el.innerHTML='<div class="tbox"><h2>塔の意志</h2><p class="sub">ゴブリンの一族を何代も育て、周りの国を切り取り、天下を目指す。</p>'+
   (has?'<button class="btn go" id="tcont">続きから<small style="color:inherit;opacity:.85">'+saveLabel()+'</small></button>':'')+
-  '<p class="lbl">新しい年代記を始める</p><div class="drow">'+Object.keys(DIFF).map(function(k){return '<button class="btn" data-d="'+k+'">'+DIFF[k].n+'<small>'+(b['ch_'+k]?'最長 '+b['ch_'+k]+'波':'記録なし')+'</small></button>';}).join('')+'</div>'+
-  '<div class="row2"><button class="btn" id="trec">閉じた年代記<small>'+R.length+'冊</small></button><button class="btn" id="tshelf">記憶の棚<small>塔の記憶 '+meta().pts+' · '+shelfDone()+'段</small></button></div>'+
-  '<p class="lbl">ほかの遊び方</p><div class="row2"><button class="btn" id="tchal">チャレンジ<small>'+Object.keys(chalDone()).length+'/'+CHALS.length+' クリア</small></button><button class="btn" id="tdex">図鑑<small>'+DEXORD.filter(function(k){return DEX[k]&&DEX[k].seen;}).length+'/'+DEXORD.length+'</small></button></div><p class="links"><a href="https://tounoishi.pages.dev/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a> · <a href="https://tounoishi.pages.dev/support.html" target="_blank" rel="noopener">サポート・広告の報告</a> · <a href="https://tounoishi.pages.dev/terms.html" target="_blank" rel="noopener">利用規約</a></p><p class="links" style="margin-top:-4px;opacity:.75">© 2026 つるはし社</p><div class="tshop" id="tshop"></div></div>';
+  '<p class="lbl">新しい年代記を始める</p><div class="drow">'+Object.keys(DIFF).map(function(k){return '<button class="btn" data-d="'+k+'">'+DIFF[k].n+'<small>'+(b['ch_'+k]?'最長 '+chLen(b['ch_'+k]):'記録なし')+'</small></button>';}).join('')+'</div>'+
+  '<div class="row2"><button class="btn" id="trec">閉じた年代記<small>'+R.length+'冊</small></button><button class="btn" id="tshelf">記憶の棚<small>一族の記憶 '+meta().pts+' · '+shelfDone()+'段</small></button></div>'+
+  '<div class="row2" style="grid-template-columns:1fr"><button class="btn" id="tdex">図鑑<small>'+DEXORD.filter(function(k){return DEX[k]&&DEX[k].seen;}).length+'/'+DEXORD.length+'</small></button></div><p class="links"><a href="https://tounoishi.pages.dev/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a> · <a href="https://tounoishi.pages.dev/support.html" target="_blank" rel="noopener">サポート・広告の報告</a> · <a href="https://tounoishi.pages.dev/terms.html" target="_blank" rel="noopener">利用規約</a></p><p class="links" style="margin-top:-4px;opacity:.75">© 2026 つるはし社</p><div class="tshop" id="tshop"></div></div>';
  el.hidden=false;renderShop();
  if(has)document.getElementById('tcont').onclick=function(){if(!loadGame())showTitle();};
  el.querySelectorAll('[data-d]').forEach(function(bt){bt.onclick=function(){chStart(bt.getAttribute('data-d'));};});
- document.getElementById('tdex').onclick=showDex;document.getElementById('tshelf').onclick=showShelf;document.getElementById('tchal').onclick=showChals;document.getElementById('trec').onclick=chShowRecs;
+ document.getElementById('tdex').onclick=showDex;document.getElementById('tshelf').onclick=showShelf;document.getElementById('trec').onclick=chShowRecs;
 }
 function hideTitle(){document.getElementById('title').hidden=true;appPrep();}
 
@@ -1874,21 +1908,21 @@ function brdHTML(){var D=cmbDone();
   '<br><br><b>弱点</b><br>'+Object.keys(WK).map(function(k){return '<b>'+WK[k].n+'</b>：'+WK[k].d;}).join('<br>')+'</div>';}
 function loadDex(){try{return JSON.parse(kvGet('tou-dex')||'{}')||{};}catch(_){return {};}}
 // ---------- 周回の解放: 塔の記憶と記憶の棚 ----------
-var SHELF=[{k:'dp',n:'始めの掘る力',d:'新しい塔の掘る力 ＋10',c:[5,10,15,20,25]},{k:'pool',n:'始めの魂',d:'新しい塔の魂 ＋10',c:[6,12,18]},{k:'rare',n:'良い候補',d:'はぐれゴブリンに特性つきが来やすい',c:[8,16,24]},{k:'train',n:'鍛える上限',d:'主役を鍛えられる回数 ＋1',c:[15,30]},{k:'mul',n:'記憶の上乗せ',d:'落ちたときにたまる記憶 ＋2割',c:[10,20,30]},{k:'mate',n:'始めの仲間',d:'新しい塔に、はぐれゴブリン ＋1匹',c:[6,12,18]},{k:'gift',n:'勇者の置き土産',d:'勇者を倒し切ったときの掘る力 ＋5',c:[10,20]}];
+var SHELF=[{k:'pool',n:'始めの銀貨',d:'新しい年代記の銀貨 ＋10',c:[6,12,18]},{k:'rare',n:'良い候補',d:'始祖とはぐれゴブリンに特性つきが来やすい',c:[8,16,24]},{k:'mul',n:'記憶の上乗せ',d:'年代記を閉じたときにたまる記憶 ＋2割',c:[10,20,30]},{k:'mate',n:'始めの仲間',d:'新しい年代記に、はぐれゴブリン ＋1匹',c:[6,12,18]}];
 function meta(){try{var o=JSON.parse(kvGet('tou-meta')||'null');if(o&&o.lv)return o;}catch(_){}return {pts:0,tot:0,lv:{},soil:''};}
 function metaSave(o){kvSet('tou-meta',JSON.stringify(o));}
 function dexSeen(){return DEXORD.filter(function(k){return DEX[k]&&DEX[k].seen;}).length;}
 function shelfDone(){var M=meta(),a=0,b=0;SHELF.forEach(function(it){a+=M.lv[it.k]||0;b+=it.c.length;});return a+'/'+b;}
 // 新しい塔を始めたときに棚の分を足す
-function applyMeta(){var M=meta(),L=M.lv;g.dp+=10*(L.dp||0);g.soul=(g.soul||0)+10*(L.pool||0);g.rareK=L.rare||0;g.trainMax=5+(L.train||0);g.giftK=L.gift||0;
+function applyMeta(){var M=meta(),L=M.lv;g.dp+=10*(L.dp||0);g.silverK=L.pool||0;g.rareK=L.rare||0;g.trainMax=5+(L.train||0);g.giftK=L.gift||0;
  if(L.mate&&g.alt&&g.alt[0]){var a0=g.alt[0];for(var mi=0;mi<L.mate;mi++){var gm=mkCr(gobKey('m',mi%2?'t':'m'),landOf(a0.f),a0.f,a0.x,a0.y,3,{gob:gobCand(),hpk:sumK(),atkk:sumK()});if(gm)gm.home={f:a0.f,x:a0.x,y:a0.y};}g.sumCand=null;}g.dex0=dexSeen();}
 // 新しい塔が落ちたときに記憶がたまる
-function metaGain(){var M=meta(),nd=Math.max(0,dexSeen()-(g.dex0==null?dexSeen():g.dex0)),p=F+(g.yuKilled||0)*3+nd*2+(g.chron?2*(g.chron.miles||0)+Math.floor(g.wave/5):0);p=Math.round(p*(1+0.2*(M.lv.mul||0)));M.pts+=p;M.tot=(M.tot||0)+p;metaSave(M);return {p:p,t:M.pts,nd:nd};}
+function metaGain(){var M=meta(),nd=Math.max(0,dexSeen()-(g.dex0==null?dexSeen():g.dex0)),p=F+(g.yuKilled||0)*3+nd*2+(g.chron?2*chMine()+(g.chron.miles||0)+(g.chron.tenka?20:0)+Math.floor(g.wave/5):0);p=Math.round(p*(1+0.2*(M.lv.mul||0)));M.pts+=p;M.tot=(M.tot||0)+p;metaSave(M);return {p:p,t:M.pts,nd:nd};}
 function showShelf(){
  var M=meta(),el=document.getElementById('title');
  var h=SHELF.map(function(it){var lv=M.lv[it.k]||0,mx=it.c.length,c=it.c[lv];return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.12)"><div style="flex:1;min-width:0"><b>'+it.n+'</b> <small>'+lv+'/'+mx+'段</small><br><small>'+it.d+'</small></div>'+(lv>=mx?'<button class="btn" disabled>そろった</button>':'<button class="btn" data-k="'+it.k+'"'+(M.pts<c?' disabled':'')+'>上げる<small>記憶 '+c+'</small></button>')+'</div>';}).join('');
  var soil=M.lv.soil?'<p class="lbl">1階目の土</p><div class="row3">'+['rock','water','moss'].map(function(e){return '<button class="btn'+((M.soil||DOM[0])==e?' go':'')+'" data-soil="'+e+'">'+ENV[e].n+'</button>';}).join('')+'</div>':'';
- el.innerHTML='<div class="tbox"><h2>記憶の棚</h2><p class="sub">新しい塔が落ちるたびに「塔の記憶」がたまります（たどり着いた階＋倒し切った勇者×3＋その塔で初めて図鑑に載った種×2。記憶の上乗せの分を掛ける）。棚の分は、新しい塔を始めたときに効きます。</p><p class="big">塔の記憶 '+M.pts+'</p>'+h+soil+'<button class="btn go" id="tback">もどる</button></div>';
+ el.innerHTML='<div class="tbox"><h2>記憶の棚</h2><p class="sub">年代記を閉じるたびに「一族の記憶」がたまります（治めた土地×2＋巣を守り切った回数＋5季ごとに1＋天下で20）。棚の分は、新しい年代記を始めたときに効きます。</p><p class="big">一族の記憶 '+M.pts+'</p>'+h+soil+'<button class="btn go" id="tback">もどる</button></div>';
  el.hidden=false;
  el.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-k'),it=SHELF.filter(function(x){return x.k==k;})[0],M2=meta(),lv=M2.lv[k]||0,c=it.c[lv];if(c==null||M2.pts<c)return;M2.pts-=c;M2.lv[k]=lv+1;if(k=='soil'&&!M2.soil)M2.soil=DOM[0];metaSave(M2);sfx('train');showShelf();};});
  el.querySelectorAll('[data-soil]').forEach(function(b){b.onclick=function(){var M2=meta();M2.soil=b.getAttribute('data-soil');metaSave(M2);showShelf();};});
@@ -1963,10 +1997,10 @@ function jobSkill(e,dt){
   if(got>=4){spawnEn('doll',e.f,e.x,e.y);addFx({k:'ring',f:e.f,x:ccx(e.x),y:ccx(e.y),life:500,c:'200,200,180',r0:4,rad:20});say(enName(e)+'が周りの養分を吸い取り、石人形を呼んだ。');}}
 }
 function monDef(){var a=0;for(var i=0;i<g.cr.length;i++){var s5=g.cr[i].sp;if(s5=='demon')a+=0.03;else if(s5=='d_sleepy')a+=0.12;}return (g.guardOn?0.85:1)*(1-Math.min(0.6,a));}
-function spawnEn(k,f,x,y){var clan=k=='@clan';if(clan)k='sen';
+function spawnEn(k,f,x,y){
  var M=emul();
  var e={k:k,f:f,x:x,y:y,hp:EN[k].hp*0.8*M.hp,mhp:EN[k].hp*0.8*M.hp,atk:EN[k].atk*M.atk,mt:0,at:0,ht:0,stuck:0,spawnT:g.t,id:idc++,yu:false,skT:4,skI:0,nm:ENAMES[rnd(ENAMES.length)],seen:{},stk:[],steps:0,pri:shuffle([0,1,2,3]),digs:k=='kou'?3:0};
- initEn(e);if(clan){e.clan=1;e.spr='gob_clan';e.hp*=1.3;e.mhp*=1.3;e.atk*=1.2;e.nm=GHOUSE[rnd(GHOUSE.length)]+'家の'+GNAME[rnd(GNAME.length)];}g.en.push(e);dexEn(k);return e;
+ initEn(e);g.en.push(e);dexEn(k);return e;
 }
 // 鉱夫: 行き止まりで、まだ見ていない道へ抜ける土を掘る
 function minerDig(e){
@@ -2007,18 +2041,16 @@ function tapCell(x,y,drag){
 function launch(){
  if(g&&!over&&!g.done){g.waveOn=1;g.wk0=g.kills||0;g.wl0=g.lostN||0;}
  if(over||g.done||g.wave>=nW())return;
- if(chOn()){if(g.chron.evNow&&g.chron.evW<=g.wave)chMile();chAlertUp();g.round=1+Math.floor(g.wave/6)+Math.floor((g.chron.alert||0)/80);}var w=g.party?[]:WAVES[chOn()?g.wave%WAVES.length:g.wave].slice(),i;
+ if(chOn())return;
+ var w=g.party?[]:WAVES[g.wave].slice(),i;
  if(g.party){g.party.forEach(function(p,j){g.spawnQ.push({t:g.t+j*(p.gap||6),k:p.k,p:p});});g.wave++;g.cd=0;say('「'+g.party.map(function(p){return p.nm;}).join('」「')+'」が攻めてきた！');sfx(g.party.length>1?'yu':'wave');coreSay('wave',true);if(speed==0)setSpeed(1);return;}
  for(i=0;i<g.round-1;i++)w.push(JOBS[(g.wave+i)%JOBS.length]);
  var D=DIFF[g.diff||'normal'],nj=jobsUnlocked();for(i=0;i<D.cnt;i++)w.push(JOBS[(g.wave+i+1)%JOBS.length]);
  if(nj.length&&g.wave>=1)w.push(nj[(g.wave+g.round)%nj.length]);
- if(chOn()){var ax=Math.floor(Math.min(80,chAlertAdd())*(1-0.15*chMineK('tori')));for(i=0;i<ax;i++)w.push(JOBS[(g.wave+i+2)%JOBS.length]);}
  if(g.wave==nW()-1)w.push('yuu');
- var evNow=chOn()&&g.chron.ev&&g.chron.evW==g.wave+1?g.chron.ev:null;if(evNow=='yu')w.push('yuu');if(evNow=='clan')for(i=0;i<3+Math.floor(g.wave/20);i++)w.push('@clan');
- if(chOn()&&g.chron.st&&!evNow){var fs2=chFrSt(),w0=w.length;if(fs2>=3&&Math.random()<0.3){w=[];g.chron.peace=1;}else{g.chron.peace=0;if(fs2>=2)w=w.filter(function(k){return k=='yuu'||Math.random()>=0.1*fs2;});}g.chron.spared=w0-w.length;}
  var gap=w.length>12?Math.max(1,48/w.length):4;for(i=0;i<w.length;i++)g.spawnQ.push({t:g.t+i*gap,k:w[i]});
  g.wave++;g.cd=(g.wave<nW())?90:0;
- say(g.wave==nW()?'第'+g.wave+'波。最後に「'+yuName()+'」が来る！':chOn()&&g.chron.peace?'第'+g.wave+'波。人間の村から来たのは商人だけだった。':'第'+g.wave+'波、冒険者が入ってくる。'+(chOn()&&g.chron.spared?'（顔なじみの'+g.chron.spared+'人は見逃して帰った）':''));var lastW=g.wave==nW();sfx(lastW?'yu':'wave');coreSay(lastW?'yu':'wave',lastW);if(chOn())chWave(evNow);
+ say(g.wave==nW()?'第'+g.wave+'波。最後に「'+yuName()+'」が来る！':'第'+g.wave+'波、冒険者が入ってくる。');var lastW=g.wave==nW();sfx(lastW?'yu':'wave');coreSay(lastW?'yu':'wave',lastW);
  if(speed==0)setSpeed(1);
 }
 function nW(){return g&&g.party?1:g&&g.chron?1e9:WAVES.length;}
@@ -2029,7 +2061,7 @@ function setSpeed(s){
 
 function step(dt){
  g.t+=dt;var i,f;if(g.core.mhp==null){g.core.mhp=coreMax();g.core.hp=g.core.mhp;}if(!g.alt)altInit();if(!g.loot)g.loot={sw:0,st:0,ho:0,bo:0};
- if(g.wave<nW()){g.cd-=dt;if(g.cd<=0)launch();}
+ if(g.wave<nW()&&!chOn()){g.cd-=dt;if(g.cd<=0)launch();}
  for(i=g.spawnQ.length-1;i>=0;i--){if(g.t>=g.spawnQ[i].t){
   var k=g.spawnQ[i].k,M=emul(),Y=g.yu,yb=k=='yuu'?(1+0.45*Y.lvl)*Y.bonus:0.8,ya=k=='yuu'?(1+0.25*Y.lvl)*Y.bonus:1;if(k!='yuu'){var ne=spawnEn(k,0,ENTX,ENTY);if(g.spawnQ[i].p)applyParty(ne,g.spawnQ[i].p);if(!(g.spawnQ[i].p&&g.spawnQ[i].p.line)&&Math.random()<0.5)shout(ne,'enter');if(!g.msgLock)say(enFull(ne)+'が入ってきた。');g.spawnQ.splice(i,1);continue;}
   g.en.push({k:k,f:0,x:ENTX,y:ENTY,hp:EN[k].hp*yb*M.hp,mhp:EN[k].hp*yb*M.hp,atk:EN[k].atk*ya*M.atk,mt:0,at:0,ht:0,stuck:0,spawnT:g.t,id:idc++,yu:k=='yuu',skT:4,skI:0,nm:ENAMES[rnd(ENAMES.length)],seen:{},stk:[],steps:0,pri:shuffle([0,1,2,3])});
@@ -2040,9 +2072,9 @@ function step(dt){
  g.calmAcc=(g.calmAcc||0)+dt;while(g.calmAcc>=1){g.calmAcc-=1;calmTick();worldTick();}
  if(g.chal&&!over){var CH=CHALS[g.chal.i];if(CH.ok())chalEnd(true);else if(g.t>=CH.lim||(CH.ng&&CH.ng()))chalEnd(false);}
  stepEggs();
- if(chOn()&&g.chron.st&&!over&&!g.cr.some(function(m){return m.gob;})&&!g.eggs.length&&!g.chron.march)chClose();
+ if(chOn()&&g.chron.bt&&g.chron.bt.on&&!over){if(!g.en.length&&!g.spawnQ.length)chBattleEnd(1);else if(g.t-g.chron.bt.t0>300){say('攻めあぐねた敵が引き上げた。');chBattleEnd(1);}if(over)return;}
  g.guardOn=guardOn();
- if(g.waveOn&&!g.en.length&&!g.spawnQ.length&&!over){g.waveOn=0;var CC=g.core;CC.hp=Math.min(CC.mhp,CC.hp+CC.mhp*0.25);CC.warned=0;if(g.exp)expBack();g.cr.forEach(function(h){if(h.hero&&h.bio){h.bio.waves++;heroTitle(h);}});var kk=(g.kills||0)-(g.wk0||0),ll=(g.lostN||0)-(g.wl0||0);saveGame();if(g.wave<nW())say('第'+g.wave+'波を守った（倒した'+kk+'人・失ったゴブリン'+ll+'匹）。次の波まで'+Math.ceil(g.cd)+'秒。');if(chOn()&&g.chron.evNow)chMile();}
+ if(g.waveOn&&!chOn()&&!g.en.length&&!g.spawnQ.length&&!over){g.waveOn=0;var CC=g.core;CC.hp=Math.min(CC.mhp,CC.hp+CC.mhp*0.25);CC.warned=0;if(g.exp)expBack();g.cr.forEach(function(h){if(h.hero&&h.bio){h.bio.waves++;heroTitle(h);}});var kk=(g.kills||0)-(g.wk0||0),ll=(g.lostN||0)-(g.wl0||0);saveGame();if(g.wave<nW())say('第'+g.wave+'波を守った（倒した'+kk+'人・失ったゴブリン'+ll+'匹）。次の波まで'+Math.ceil(g.cd)+'秒。');}
  g.corpses=g.corpses.filter(function(c){return g.t-c.t<180;});
  var cs=g.cr.slice();for(i=0;i<cs.length;i++)if(g.cr.indexOf(cs[i])>=0)stepCr(cs[i],dt);
  var es=g.en.slice();for(i=0;i<es.length;i++)if(g.en.indexOf(es[i])>=0&&!over)stepEn(es[i],dt);
@@ -2237,7 +2269,7 @@ function chHome(){var C=g.chron,a0=g.alt&&g.alt[0];if(!a0)return;if(!C.fire){var
 // 地面の絵の作り置き（階・掘った数・つなぎ目で描き直す）
 var TK={c:document.createElement('canvas'),key:'',t:0};TK.c.width=TK.c.height=N*CS*4;TK.x=TK.c.getContext('2d');
 function terrainKey(){return g.view+'|'+F+'|'+(g.dug||0)+'|'+g.t.toFixed(0)+'|'+Object.keys(TIMG).length;}
-function draw(){
+function draw(){if(chOn()&&g.chron.st&&!document.body.classList.contains('chnest'))return;
  var f=g.view,x,y,i,now=performance.now(),c,W=N*CS;
  ctx.setTransform(4*ZM,0,0,4*ZM,-OX*4*ZM,-OY*4*ZM);ctx.imageSmoothingEnabled=false;
  var torches=[];g.torches.forEach(function(t){if(t.f==f)torches.push([t.x*CS+CS/2,t.y*CS]);});if(g.chron)(g.chron.tch||[]).forEach(function(t){torches.push([t.x*CS+CS/2,t.y*CS]);});
@@ -2442,13 +2474,13 @@ function ui(){
   for(i=0;i<g.en.length;i++)if(g.en[i].f==f)ne++;
   for(i=0;i<g.cr.length;i++)if(g.cr[i].f==f)nm++;
   for(i=0;i<N*N;i++)tot+=g.grid[f][i].nut;
-  if(t){var cn='tab'+(g.view==f?' on':'')+(ne?' alert':'');if(t.className!=cn)t.className=cn;var tl=t.querySelector('.tl'),th=g.chron?'洞窟<small>'+chEvText()+'</small><small>警戒：'+ALN[chAlertSt()]+' · 友好：'+FRN[chFrSt()]+(g.chron.mer?' · 行商人':'')+'</small>':(f+1)+'階<small>敵'+ne+' ゴブ'+nm+'</small>';if(tl&&tl.innerHTML!=th)tl.innerHTML=th;}
+  if(t){var cn='tab'+(g.view==f?' on':'')+(ne?' alert':'');if(t.className!=cn)t.className=cn;var tl=t.querySelector('.tl'),th=g.chron?'洞窟':(f+1)+'階<small>敵'+ne+' ゴブ'+nm+'</small>';if(tl&&tl.innerHTML!=th)tl.innerHTML=th;}
  }
- document.getElementById('wave').textContent=g.chron?g.wave+'波 · '+(g.chron.gen||1)+'代':Math.min(g.wave,nW())+' / '+nW();
+ document.getElementById('wave').textContent=g.chron?chWhen(g.wave):Math.min(g.wave,nW())+' / '+nW();
  document.getElementById('cd').textContent=g.wave<nW()?Math.ceil(g.cd)+' 秒'+(speed==0&&!over?' ⏸':''):(g.en.length?'迎撃中':'-');
  var cte=document.getElementById('core'),ctt=Math.ceil(g.core.hp||0)+' / '+Math.round(g.core.mhp||0);if(cte.textContent!=ctt)cte.textContent=ctt;cte.classList.toggle('low',(g.core.hp||0)<(g.core.mhp||1)*0.5);
  document.getElementById('msg').textContent=g.msg;
- document.getElementById('ver').textContent=(inApp()||window.__shot?'':'試作 v78 · ')+(g.chron?'年代記 · '+(g.chron.gen||1)+'代':'塔'+F+'階 · '+g.round+'周目')+' · '+phase();
+ document.getElementById('ver').textContent=(inApp()||window.__shot?'':'試作 v79 · ')+(g.chron?'第'+(g.chron.gen||1)+'代':'塔'+F+'階 · '+g.round+'周目')+' · '+phase();
  if(g.party&&g.wave==0)document.getElementById('wave').textContent=(g.mode=='vs'?'VS':(g.mode=='ura'?'裏':'')+g.st+'面');
  if(g.chal){document.getElementById('cd').textContent='残り '+Math.max(0,Math.ceil(CHALS[g.chal.i].lim-g.t))+' 秒';document.getElementById('wave').textContent=CHALS[g.chal.i].pg();}
  var wl=document.getElementById('wave').parentNode.firstChild,wlt=g.chal?'目標':'波';if(wl.nodeValue!=wlt)wl.nodeValue=wlt;
@@ -2499,25 +2531,30 @@ function cmdClick(ev){var t=ev.target,b;
  else if(b=t.closest('[data-cbr]')){cmdBrToggle(+b.getAttribute('data-cbr'));}
  else if(b=t.closest('[data-cbrgo]')){cmdBrGo();}
  else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'));}
- else if(b=t.closest('[data-land]')){LSEL=+b.getAttribute('data-land');}
+ else if(b=t.closest('[data-land]')){var ln=+b.getAttribute('data-land');LSEL=ln===LSEL?null:ln;LGEN=0;}
+ else if(t.closest('[data-chrecall]')){chRecall();}
+ else if(t.closest('[data-chpeek]')){chSetTab('nest');}
  else if(b=t.closest('[data-chgen]')){LGEN=+b.getAttribute('data-chgen');}
  else if(b=t.closest('[data-chmarch]')){chMarch(+b.getAttribute('data-chmarch'));}
  else if(b=t.closest('[data-chfort]')){chFort();}
- else if(b=t.closest('[data-chtr]')){var tk=b.getAttribute('data-chtr');if(tk=='sell')chSell();else if(tk=='arms')chArms();else chTribSilver();}
+ else if(b=t.closest('[data-chtr]')){var tk=b.getAttribute('data-chtr');if(tk=='sell')chSell();else chArms();}
  else if(b=t.closest('[data-cbf]')){g.cmdBf=+b.getAttribute('data-cbf');}
  else if(b=t.closest('[data-cbone]')){cmdBoneGo(b.getAttribute('data-cbone'));}
  else if(b=t.closest('[data-cegg]')){var e=g.eggs[+b.getAttribute('data-cegg')];if(e)boneAct('hatch',e.f,e.x,e.y);}
- else return;cmdLast='';chPLast='';sideT=0;side();ui();draw();}
+ else return;cmdLast='';chPLast='';sideT=0;side();ui();draw();if(t.closest('[data-land]')&&LSEL!=null)document.getElementById('chpanel').scrollTop=9999;}
 document.getElementById('spane-cmd').addEventListener('click',cmdClick);
 document.getElementById('chpanel').addEventListener('click',cmdClick);
 document.getElementById('chtabs').addEventListener('click',function(ev){var b=ev.target.closest('[data-cht]');if(b)chSetTab(b.getAttribute('data-cht'));});
 document.getElementById('chlog').addEventListener('click',function(ev){var b=ev.target.closest('[data-chsp]');if(b){document.getElementById(b.getAttribute('data-chsp')).click();chUI();}});
-document.getElementById('chchief').addEventListener('click',function(){chSetTab(CHTAB=='clan'?'nest':'clan');});
-document.getElementById('chgo').addEventListener('click',function(){var go=document.getElementById('go');if(go.onclick)go.onclick();else go.click();chUI();});
+document.getElementById('chact').addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(b)chAct(b.getAttribute('data-act'));});
 document.getElementById('chmb').addEventListener('click',function(){var m=document.getElementById('chmenu');m.hidden=!m.hidden;});
 document.getElementById('chmenu').addEventListener('click',function(ev){var b=ev.target.closest('[data-chm]');if(!b)return;document.getElementById('chmenu').hidden=true;var o=document.getElementById(b.getAttribute('data-chm'));if(o)o.click();});
 document.getElementById('spane-list').addEventListener('click',function(ev){var rb=ev.target.closest('[data-rev]');if(rb){revive(+rb.getAttribute('data-rev'));soulLast='';sideT=0;side();ui();draw();return;}var xd=ev.target.closest('[data-expd]');if(xd){g.expDest=xd.getAttribute('data-expd');expLast='';sideT=0;side();return;}var xb=ev.target.closest('[data-exp]');if(xb){expToggle(+xb.getAttribute('data-exp'));expLast='';sideT=0;side();return;}var xg=ev.target.closest('[data-expgo]');if(xg){expGo();expLast='';sideT=0;side();ui();draw();return;}var lb=ev.target.closest('[data-line]');if(lb){upLine(lb.getAttribute('data-line'));return;}var tb=ev.target.closest('[data-train]');if(tb){train(+tb.getAttribute('data-train'));return;}var b=ev.target.closest('[data-f]');if(!b)return;g.view=+b.getAttribute('data-f');sideKey='';closeSheet();ui();draw();});
-function loop(ts){var dt=Math.min(0.1,(ts-last)/1000);last=ts;if(!over&&speed>0)step(dt*speed);draw();ui();requestAnimationFrame(loop);}
+function loop(ts){var dt=Math.min(0.1,(ts-last)/1000);last=ts;var ch=chOn()&&g.chron.st,B=ch&&g.chron.bt&&g.chron.bt.on;
+ if(!over){if(B&&g.chron.skip){var q=performance.now();while(g.chron.bt&&!over&&performance.now()-q<24)step(0.1);}
+  else if(ch&&!B){if(CHTAB=='nest'&&document.getElementById('title').hidden&&document.getElementById('sheet').hidden)step(dt);}
+  else if(speed>0)step(dt*speed);}
+ draw();ui();requestAnimationFrame(loop);}
 // ---------- v14: 初代の残り ----------
 // 物理と魔法
 var RES={mah:0.3,sou:0.25,ura:0.3,ren:0.2,yuu:0.2},MAGJ={mah:1,sou:1,ura:1,ren:1};
@@ -2546,7 +2583,7 @@ function windSpiral(e,df){
 }
 // 掘ってある所をタップした時: コアを選ぶ・動かす、魔法陣、亡骸、宝箱、モンスターをつつく
 function tapOpen(f,x,y){
- var C=g.core,c=cellAt(f,x,y);if(!c||!c.open)return false;
+ var C=g.core,c=cellAt(f,x,y);if(chOn()){var cm=crAt(f,x,y)[0];if(cm)say(spName(cm)+(cm.gob?'（'+gobLine(cm)+'）':''));return true;}if(!c||!c.open)return false;
  if(g.moveCore){
   g.moveCore=false;
   if(f==C.f&&x==C.x&&y==C.y){say('コアの移動を取りやめた。');return true;}
@@ -3091,7 +3128,7 @@ function coreLight(){if(!lightOk())return;var C=g.core;if(!C.home){say('コア�
  g.lightW=lightKey();es.forEach(function(e){if(!(e.lgtT>g.t))e.atk*=0.5;e.lgtT=g.t+10;fxNum(e.f,e.x,e.y,'ひるむ','#fff0a0');});
  addFx({k:'ring',f:C.f,x:ccx(C.x),y:ccx(C.y),life:900,c:'255,240,160',r0:4,rad:3.5*CS});sfx('promote');haptic('medium');coreSay('light',true);
  say('コアの光！ 周りの冒険者'+es.length+'人の攻撃が10秒のあいだ半分になった。');ui();}
-function coreSay(k,force){var now=performance.now();if(!force&&now-cLast<6000)return;var a=CLINES[k];if(!a||!g)return;var s2=a[rnd(a.length)];if(a.length>1&&s2==g.cline)s2=a[(a.indexOf(s2)+1)%a.length];g.cline=s2;g.clineRT=now;cLast=now;}
+function coreSay(k,force){if(chOn())return;var now=performance.now();if(!force&&now-cLast<6000)return;var a=CLINES[k];if(!a||!g)return;var s2=a[rnd(a.length)];if(a.length>1&&s2==g.cline)s2=a[(a.indexOf(s2)+1)%a.length];g.cline=s2;g.clineRT=now;cLast=now;}
 // 音（その場で合成。最初に触れた時に鳴らせるようになる）
 var SND={on:true,bgm:true,ac:null,last:{}};
 function sndLoad(){try{var sv=localStorage.getItem('tou-snd');SND.on=sv!=='0';SND.bgm=sv!=='2'&&sv!=='0';}catch(_){}}sndLoad();
@@ -3178,7 +3215,7 @@ cv.addEventListener('pointerdown',function(ev){
  if(over||(ev.button&&ev.button>0))return;
  var p=cellOf(ev);path={f:g.view,cells:[],first:p[0]+','+p[1],left:false,cancel:false,pan:!DIG,sx:ev.clientX,sy:ev.clientY,m:logicalOf(ev.clientX,ev.clientY)};
  clearTimeout(lpT);closePop();var lpF=g.view,lpX=ev.clientX,lpY=ev.clientY;lpT=setTimeout(function(){if(!path||pinch||path.left||g.view!=lpF||over)return;var ms=crAt(lpF,p[0],p[1]),c=cellAt(lpF,p[0],p[1]);
-  if(ms.length){HL=ms.filter(function(o){return o.hero;})[0]||ms[0];say(spName(HL)+'：緑＝食べる相手、赤＝食べられる相手');openPop(HL.hero?'hero':'mon',lpF,p[0],p[1],lpX,lpY,HL);}
+  if(ms.length){HL=ms.filter(function(o){return o.hero;})[0]||ms[0];if(!chOn())say(spName(HL)+'：緑＝食べる相手、赤＝食べられる相手');openPop(HL.hero&&!chOn()?'hero':'mon',lpF,p[0],p[1],lpX,lpY,HL);}
   else if(g.chron&&g.chron.st)return;
   else if(c&&!c.open&&!bedrock(lpF,p[0],p[1]))openPop('soil',lpF,p[0],p[1],lpX,lpY);
   else if(c&&c.open)openPop('path',lpF,p[0],p[1],lpX,lpY);
@@ -3236,7 +3273,7 @@ document.getElementById('sp0').onclick=function(){setSpeed(0);};
 document.getElementById('sp1').onclick=function(){setSpeed(1);};
 document.getElementById('blight').onclick=coreLight;
 document.getElementById('sp2').onclick=function(){setSpeed(2);};
-window.__t={chStart:chStart,chMarch:chMarch,chFort:chFort,chReach:chReach,chLands:chLands,chMine:chMine,chDef:chDef,chGens:chGens,chParty:chParty,chPartyPow:chPartyPow,chOdds:chOdds,landSel:function(i){LSEL=i;},LANDS:LANDS,chSetTab:chSetTab,chUI:chUI,chSell:chSell,chArms:chArms,chTribSilver:chTribSilver,chFrSt:chFrSt,chDip:chDip,chChief:chChief,chDipHTML:chDipHTML,chBreed:chBreed,chCap:chCap,chNextEggs:chNextEggs,chBrInfo:chBrInfo,chSumWhy:sumWhy,chBreedWhy:breedWhy,chPick:chPick,chron:function(){return g.chron;},pop:openPop,pick:summonPick,cands:sumCands,reroll:summonReroll,bloodOf:bloodOf,cmbList:cmbList,story:startStory,chal:startChal,chals:function(){return CHALS;},sumAt:summonAt,brDo:breedDo,boneGo:function(k,f){g.cmdBf=f;cmdBoneGo(k);},core:function(){return g.core;},cmd:function(){openSheet('cmd');},bone:boneAct,expChance:expChance,expBack:expBack,spName:spName,brdAdd:brdAdd,brd:function(){return BRD;},showDex:showDex,g:function(){return g;},step:function(d){step(d);},dig:digAt,promote:promote,hall:function(){return HALL;},PROMO:PROMO,view:function(f){g.view=f;},over:function(){return over;},launch:launch,reset:function(d){newGame(d||'normal');hideTitle();},save:saveGame,load:loadGame,dex:function(){return DEX;},cell:cellAt,grow:grow,F:function(){return F;},fx:function(){return fx.length;},tap:tapOpen,story:startStory,vs:startVs,stageClear:stageClear,train:train,carry:carryStep,rebirth:rebirth,army:armyPower,summon:summon,circles:function(){return g.circles;},chal:startChal,plant:plantStep,touches:touchesOpen,calm:calmTick,coreSay:coreSay,draw:function(){draw();},fxn:function(){return fx.length;},zoom:function(z,x,y){if(z===undefined)return [ZM,OX,OY];setZoom(z,x,y);},path:function(){return path;}};
+window.__t={chStart:chStart,chMarch:chMarch,chFort:chFort,chReach:chReach,chLands:chLands,chMine:chMine,chDef:chDef,chGens:chGens,chParty:chParty,chPartyPow:chPartyPow,chOdds:chOdds,landSel:function(i){LSEL=i;},LANDS:LANDS,chSetTab:chSetTab,chUI:chUI,chSell:chSell,chArms:chArms,chFrSt:chFrSt,chDip:chDip,chChief:chChief,chDipHTML:chDipHTML,chBreed:chBreed,chCap:chCap,chSeason:chSeason,chBattle:chBattle,chAct:chAct,chRecall:chRecall,chSiegeN:chSiegeN,chAdults:chAdults,chSumWhy:sumWhy,chBreedWhy:breedWhy,chPick:chPick,chron:function(){return g.chron;},pop:openPop,pick:summonPick,cands:sumCands,reroll:summonReroll,bloodOf:bloodOf,cmbList:cmbList,story:startStory,chal:startChal,chals:function(){return CHALS;},sumAt:summonAt,brDo:breedDo,boneGo:function(k,f){g.cmdBf=f;cmdBoneGo(k);},core:function(){return g.core;},cmd:function(){openSheet('cmd');},bone:boneAct,expChance:expChance,expBack:expBack,spName:spName,brdAdd:brdAdd,brd:function(){return BRD;},showDex:showDex,g:function(){return g;},step:function(d){step(d);},dig:digAt,promote:promote,hall:function(){return HALL;},PROMO:PROMO,view:function(f){g.view=f;},over:function(){return over;},launch:launch,reset:function(d){newGame(d||'normal');hideTitle();},save:saveGame,load:loadGame,dex:function(){return DEX;},cell:cellAt,grow:grow,F:function(){return F;},fx:function(){return fx.length;},tap:tapOpen,story:startStory,vs:startVs,stageClear:stageClear,train:train,carry:carryStep,rebirth:rebirth,army:armyPower,summon:summon,circles:function(){return g.circles;},chal:startChal,plant:plantStep,touches:touchesOpen,calm:calmTick,coreSay:coreSay,draw:function(){draw();},fxn:function(){return fx.length;},zoom:function(z,x,y){if(z===undefined)return [ZM,OX,OY];setZoom(z,x,y);},path:function(){return path;}};
 document.getElementById('bdex').onclick=function(){holdTime();showDex();};document.getElementById('bmenu').onclick=function(){saveGame();setSpeed(0);heldSpeed=0;g.title=true;showTitle();};
 newGame('normal');g.title=true;showTitle();draw();ui();requestAnimationFrame(function(t){last=t;requestAnimationFrame(loop);});
 })();

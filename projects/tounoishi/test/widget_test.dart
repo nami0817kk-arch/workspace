@@ -230,7 +230,6 @@ void main() {
       "var nw=!DEX[spc]||!DEX[spc].seen;", // 知らせるのは初めて載った時だけ
       "{k:'mul',n:'記憶の上乗せ'", // 記憶の上乗せ
       "{k:'mate',n:'始めの仲間'", // 始めの仲間
-      "{k:'gift',n:'勇者の置き土産'", // 勇者の置き土産
       'g.dp+=e.yu?20+5*(g.giftK||0):1;', // 置き土産の掘る力
     ]) {
       expect(html, contains(s), reason: s);
@@ -317,7 +316,7 @@ void main() {
   test('モンスターの長押しで食べさせる・進化させる（0.7.37・試作 v53）', () {
     final html = File(gameAsset).readAsStringSync();
     for (final s in [
-      "openPop(HL.hero?'hero':'mon',", // 主役でなくてもメニューが開く
+      "openPop(HL.hero&&!chOn()?'hero':'mon',", // 主役でなくてもメニューが開く
       'function feedTarget(m)', // 3マス以内の食べられる相手
       'function evolve(m,k)', // 甲・牙
       'var EVO_XP=5;', // 経験5点で進化できる
@@ -435,7 +434,6 @@ void main() {
 
   test('チャレンジを今の仕組みで作り直してタイトルに戻す（0.7.45・試作 v62）', () {
     final html = File(gameAsset).readAsStringSync();
-    expect(html, contains('id="tchal"'));
     expect(html, contains("{n:'魂30',"));
     expect(html, contains("{n:'三つの特性',"));
     expect(html, contains("{n:'コアを守り抜く',"));
@@ -518,8 +516,8 @@ void main() {
     expect(html, isNot(contains("mkCr('ghost','mag',m.f,m.x,m.y,2);")));
     expect(html, isNot(contains("else if(e.k!='doll')addCorpse(e);")));
     // 記憶の棚はゴブリンの形に
-    expect(html, contains("{k:'pool',n:'始めの魂',"));
-    expect(html, contains("{k:'mate',n:'始めの仲間',d:'新しい塔に、はぐれゴブリン ＋1匹',"));
+    expect(html, contains("{k:'pool',n:'始めの銀貨',"));
+    expect(html, contains("{k:'mate',n:'始めの仲間',d:'新しい年代記に、はぐれゴブリン ＋1匹',"));
     expect(html, isNot(contains("{k:'soil',n:'始めの土を選ぶ',")));
     // 文に前の仕組み（養分・魔法陣・ふん・ドラゴン）を出さない
     expect(html, isNot(contains('養分の濃い土（白っぽい模様）を探して掘ろう')));
@@ -543,20 +541,14 @@ void main() {
     expect(html, contains('if(g.wave-m.bw>LIFE&&!m.chief)died.push(m);'));
     expect(html, contains("if(m.kid)return '子どものうちは配合できない';"));
     expect(html, contains('eg.chw=1;eg.bw=g.wave;eg.hatch=1e12;'));
-    // 終わりなし・10波ごとの節目（くじ・5波前に知らせ）
-    expect(html, contains('function nW(){return g&&g.party?1:g&&g.chron?1e9:WAVES.length;}'));
-    expect(html, contains("EVN={yu:'伝承の勇者',clan:'よその一族の襲来',plague:'はやり病'}"));
-    expect(html, contains('if(g.wave%10==5){var ks=Object.keys(EVN);C.ev=ks[rnd(ks.length)];C.evW=g.wave+5;'));
     // 節目を越えると洞窟が広がる（階は増やさない）
-    expect(html, contains('if(C.reach<COREX){C.reach++;'));
+    expect(html, contains('if(B.big&&C.reach<COREX){C.reach++;'));
     expect(html, contains('||!!(g&&g.chron&&Math.abs(x-COREX)>g.chron.reach);}'));
     expect(html, contains('F=CHNEW?1:3;'));
-    // よその一族の戦士は捕まえると薄い血に
-    expect(html, contains('if(e.clan&&g.chron&&Math.random()<0.5)chCapture(e);'));
     // コアが壊されても一族の半分を失って続く・0匹で閉じる
     expect(html, contains('if(g.chron){chCoreLost();return;}'));
     expect(html, contains("var gs=shuffle(g.cr.filter(function(m){return m.gob;})),n=Math.floor(gs.length/2);"));
-    expect(html, contains("&&!g.cr.some(function(m){return m.gob;})&&!g.eggs.length&&!g.chron.march)chClose();"));
+    expect(html, contains("&&chGobs().length<2&&!g.eggs.length&&!C.march)chClose();"));
     expect(html, contains("kvSet('tou-chron',JSON.stringify(A));"));
   });
 
@@ -577,13 +569,11 @@ void main() {
       expect(html, contains(" $k:'data:image/png;base64,"), reason: k);
     }
     expect(html, contains("var GOBSPR={gob_sm:'gob_sm',gob_st:'gob_st',gob_mm:'gob_mm',gob_mt:'gob_mt',gob_lm:'gob_lm',gob_lt:'gob_lt'}"));
-    expect(html, contains("e.clan=1;e.spr='gob_clan';"));
   });
 
   test('年代記では子が自動で生まれる・配合のボタンは無い（0.7.53・試作 v71）', () {
     final html = File(gameAsset).readAsStringSync();
     // 波のはじめ（寿命・成長のあと）に大人どうしが組になって卵を産む。魂は使わない
-    expect(html, contains("var ne=C.st?chBreed():0,et=ne?'卵が'+ne+'つ生まれた。':'';"));
     expect(html, contains('function chBreed(){var room=chRoom(),'));
     // v72 で一族の上限は外した（重さのための安全弁 500 だけ）
     expect(html, contains('function chCap(){return 1e9;}'));
@@ -592,7 +582,6 @@ void main() {
     // 配合は年代記では使わない（ボタンを出さず、コマンドは自動の説明に）
     expect(html, contains("function breedWhy(m){if(g&&g.chron)return '年代記では子は自動で生まれる';"));
     expect(html, contains("if(!g.chron)h+='<button data-m=\"breed\""));
-    expect(html, contains("hh.textContent=g.chron?'子づくり（自動）':'配合する';if(g.chron)return chBrInfo()"));
     expect(html, isNot(contains('2匹を配合して子を残そう')));
   });
 
@@ -600,12 +589,7 @@ void main() {
     final html = File(gameAsset).readAsStringSync();
     expect(html, contains("ALN=['静か','村のうわさ','領主の見張り','王国の討伐令','諸国の同盟','大討伐']"));
     expect(html, contains('C.alert=((C.alert||0)*0.97)+chGobs().length*0.1'));
-    expect(html, contains('g.round=1+Math.floor(g.wave/6)+Math.floor((g.chron.alert||0)/80);'));
-    expect(html, contains("if(chOn()){var ax=Math.floor(Math.min(80,chAlertAdd())*(1-0.15*chMineK('tori')));"));
     expect(html, contains("*(1+al/300),atk:"));
-    // 波が片付く前に次の波が来ても、節目はそこで判定する
-    expect(html, contains('if(g.chron.evNow&&g.chron.evW<=g.wave)chMile();'));
-    expect(html, contains("</small><small>警戒：'+ALN[chAlertSt()]+' · 友好：'"));
     expect(html, contains('var gap=w.length>12?Math.max(1,48/w.length):4;'));
   });
 
@@ -631,11 +615,10 @@ void main() {
     expect(html, contains('if(m.chief&&g.chron&&g.chron.st&&g.cr.indexOf(m)>=0){g.cr.splice(g.cr.indexOf(m),1);chSucceed(m);g.cr.push(m);}'));
     expect(html, contains('q=C.sucW==g.wave;C.sucW=g.wave;'));
     // 交渉: 貢ぎ物（警戒を3割下げる・1波に1回）と、同盟の国を寝返らせる
-    expect(html, contains('g.soul-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;'));
+    expect(html, contains('C.silver-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;'));
     expect(html, contains('if(s1>=4&&s0<4)C.allies=3;'));
     expect(html, contains("C.alert-=(C.alert-floor)/C.allies;C.allies--;"));
     expect(html, contains("else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'));}"));
-    expect(html, contains('if(g.chron)return chBrInfo()+chDipHTML()'));
   });
 
   test('村と交易: 品・行商人・銀貨・友好（0.7.56・試作 v75）', () {
@@ -651,7 +634,6 @@ void main() {
     expect(html, contains('var c=Math.ceil(chTribCost()/3);'));
     // 友好が高いほど警戒が上がりにくい・見逃す冒険者・攻めてこない波
     expect(html, contains('chGobs().length*0.1*(1-0.15*chFrSt());'));
-    expect(html, contains('if(fs2>=3&&Math.random()<0.3){w=[];g.chron.peace=1;}'));
     expect(html, contains("else if(b=t.closest('[data-chtr]'))"));
     expect(html, contains('if(g.chron){chDecoDraw();chMarketDraw();}'));
   });
@@ -663,14 +645,9 @@ void main() {
     expect(html, contains('id="chalb"'));
     expect(html, contains('id="chfrb"'));
     expect(html, contains('<div id="chmenu" hidden>'));
-    // 巣穴の上: 族長・節目まで・行商人・今すぐ迎える
-    expect(html, contains('<button class="chchip" id="chchief" hidden></button>'));
-    expect(html, contains('<button id="chgo" hidden>今すぐ迎える</button>'));
-    // 下: できごとの1行と速さ・タブ5つ（巣以外は引き出し）
-    expect(html, contains('<button data-cht="nest" class="on">巣</button><button data-cht="clan">一族</button><button data-cht="nat">周りの国</button><button data-cht="trade">交易</button><button data-cht="chron">年代記</button>'));
     expect(html, contains("document.getElementById('chpanel').addEventListener('click',cmdClick);"));
     // 年代記のときは前の画面の部品を出さない
-    expect(html, contains('body.chr .wrap>h1,body.chr .bar,body.chr #tabs,body.chr .row,body.chr #msg,body.chr .nav,body.chr .mini{display:none!important}'));
+    expect(html, contains('body.chr .wrap>h1,body.chr .bar,body.chr #tabs,body.chr .row,body.chr #msg,body.chr #cmsg,body.chr .nav,body.chr .mini{display:none!important}'));
     expect(html, contains("yuBar();if(typeof chUI=='function')chUI();"));
   });
 
@@ -680,23 +657,43 @@ void main() {
     expect(html, contains('else if(g.chron&&g.chron.st)return;'));
     expect(html, contains('body.chr #zdig{display:none!important}'));
     expect(html, contains('function chGrowNest(){var gs=chGobs().length,want=45+Math.round(gs*0.5),'));
-    expect(html, contains("var gn=C.st?chGrowNest():0;"));
     expect(html, contains("['下の「一族」を開いて「召喚する」から、はぐれゴブリンを呼ぼう'"));
   });
 
   test('国取り: 地図・攻める・治める・攻め返される（0.7.59・試作 v78）', () {
     final html = File(gameAsset).readAsStringSync();
     expect(html, contains('function chMarch(pc){'));
-    expect(html, contains("if(CHTAB=='nat'){h+=chLandHTML()+chDipHTML()"));
-    expect(html, contains('if(C.st)et+=chLandWave();'));
-    // 隊が出ているあいだは、巣が空でも年代記を閉じない
-    expect(html, contains('&&!g.eggs.length&&!g.chron.march)chClose();'));
     // 国が滅びた知らせと警戒の下がりは、1つの国につき1度だけ
     expect(html, contains('if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;'));
     // 貢ぎ物は続けるほど高くなる
     expect(html, contains('Math.pow(1.35,C.tribN||0)'));
     for (final k in ['data-land', 'data-chgen', 'data-chmarch', 'data-chfort']) {
       expect(html, contains("else if(b=t.closest('[$k]'))"), reason: k);
+    }
+  });
+
+  test('国取りに一本化: 季節で進む・地図が主役・巣の戦いは攻め込まれたときだけ（0.7.60・試作 v79）', () {
+    final html = File(gameAsset).readAsStringSync();
+    // 時間は「次の季節へ」で進む。年代記では冒険者の波が来ない
+    expect(html, contains('function chSeason(){'));
+    expect(html, contains('<button class="go" data-act="season">次の季節へ</button>'));
+    expect(html, contains('if(g.wave<nW()&&!chOn()){g.cd-=dt;if(g.cd<=0)launch();}'));
+    expect(html, contains(' if(chOn())return;\n var w=g.party'));
+    // 開くと地図。巣の絵は、防衛戦とのぞくときだけ
+    expect(html, contains("var CHTAB='map'"));
+    expect(html, contains('<button data-cht="map" class="on">地図</button><button data-cht="clan">一族</button><button data-cht="dip">交渉</button><button data-cht="chron">年代記</button>'));
+    expect(html, contains('body.chr .stage{display:none}body.chr.chnest .stage{display:block;'));
+    // 巣の防衛戦: 迎え撃つか、結果だけ見る
+    expect(html, contains('<button class="go" data-act="fight">迎え撃つ</button><button data-act="skip">結果だけ見る</button>'));
+    expect(html, contains('function chBattleEnd(win){'));
+    // 天下を取ったら、結ぶか続けるか
+    expect(html, contains('<h2>天下を取った</h2>'));
+    // 前の版の保存は、戦いの途中の敵を消して引き継ぐ
+    expect(html, contains('if(g.chron&&!g.chron.v){g.chron.v=2;g.en=[];g.spawnQ=[];'));
+    // 前のゲームの部品は出さない（魂・召喚・節目のくじ・コアの声・チャレンジ）
+    expect(html, contains('function coreSay(k,force){if(chOn())return;'));
+    for (final k in ['id="tchal"', 'id="chgo"', 'function chMile(', 'data-cht="nest"', 'g.soul-=c;C.tribW']) {
+      expect(html, isNot(contains(k)), reason: k);
     }
   });
 
