@@ -175,6 +175,8 @@ body.chr #chtabs{display:flex;background:var(--panel);border:1px solid var(--lin
 #chpanel h3{margin:6px 0 4px;font-size:16px}#chpanel h3 small{font-size:12.5px;font-weight:400;color:var(--sub);margin-left:8px}#chpanel .btn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;font-size:14.5px}#chpanel .btn small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:2px}
 .chchf{border:1px solid #d9b24a;border-radius:10px;padding:8px 10px;margin-bottom:8px}.chchf b{color:#b8860b}
 #chpanel .chron{max-height:none;list-style:none;padding:0}#chpanel .chron li{padding:5px 0;border-bottom:1px solid var(--line)}
+.chn3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;line-height:1.35}.chn3 span{display:block;font-weight:600}.chn3 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.chn3 small{display:block;font-size:11.5px;color:var(--sub)}.chn3 .off{opacity:.45}
+.chnc{border-left:5px solid;border-radius:4px;padding:2px 0 4px 10px;margin:10px 0}.chnc h4{margin:0 0 2px;font-size:14.5px}.chnc h4 small{font-weight:400;color:var(--sub);margin-left:8px;font-size:12.5px}.chgen button:disabled{opacity:.5}
 .chgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .chmap{display:block;width:100%;max-height:52dvh;background:var(--bg);border-radius:12px;border:1px solid var(--line);box-sizing:border-box}.chmap polygon{stroke:var(--bg);stroke-width:2;cursor:pointer}.chmap polygon.sel{fill:none;stroke:var(--ink);stroke-width:3;pointer-events:none}.chmap line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 4;opacity:.45;pointer-events:none}.chmap text{text-anchor:middle;font-size:12px;font-weight:700;fill:var(--ink);stroke:var(--bg);stroke-width:3;paint-order:stroke}.chmap .d{font-size:10.5px;font-weight:600}.chmap g{cursor:pointer}.chmap .ar{fill:none;stroke-width:4;stroke-dasharray:7 4}
 .chrp{border-left:4px solid var(--line);padding:4px 0 4px 9px;margin:6px 0;font-size:14px;line-height:1.45}.chrp small{display:block;font-size:12.5px;color:var(--sub)}.chrp.bad{border-color:#d9534f}.chrp.big{border-color:#5fa83a}.chgl{font-size:12.5px;color:var(--sub);margin-top:8px}
@@ -208,16 +210,18 @@ body.chr #chmenu:not([hidden]){display:flex;flex-direction:column;gap:4px}#chmen
 ・地図で攻める土地を押し、率いる将と送る数を選ぶ。<br>・「次の季節へ」を押すと、戦いの結果・出産・実りがまとめて出る。<br>・出せる隊は、1つの季節に1つ。呼び戻すこともできる。
 <h3>土地の実り</h3>
 ・<b>村</b>：品　・<b>鉱山</b>と<b>城</b>：銀貨　・<b>森</b>：新しい血の卵　・<b>砦</b>：巣に攻めてくる人数が減る。<br>・取った土地は攻め返される。2季前に知らせが出るので、銀貨で守りを固める。
+<h3>土地の主</h3>
+・取った土地には、一族から主を任命できる。固い・再生・癒し・呪い・毒は<b>守り</b>を、ほかの特性は<b>実り</b>を伸ばす。<br>・主は20季で代替わりし、子が特性を受け継ぐ。
 <h3>巣の防衛戦</h3>
 ・一族が増えると、周りの国の<b>警戒</b>が強まり、巣が攻められる。10季ごとには大軍が来る。<br>・巣にいる大人が自動で戦う。コアを壊されると、一族の半分を失う。<br>・「結果だけ見る」で、戦いを早送りできる。
 <h3>一族</h3>
 ・大人どうしは、季節ごとに自動で卵を産む。寿命は5季。族長だけは寿命で死なず、死んだ仲間の特性を受け継ぐ。<br>・特性の多い者ほど、将として強い。<br>・血が濃いと特性は強まるが、弱点が残る。弱点を持つ者は、はやり病に弱い。土地を取ると、新しい血が加わる。
 <h3>交渉と交易</h3>
-・<b>貢ぎ物</b>：銀貨で警戒を3割下げる。<br>・<b>行商人</b>：品を買ってくれる。売るほど人間と友好になる。<br>・<b>武器</b>：銀貨で、隊と巣の強さを上げる。
+・警戒（赤）と友好（緑）は、国ごとに分かれている。土地を奪うと、その国の警戒が上がり、友好が下がる。<br>・<b>贈り物</b>：その国の警戒を下げ、少し仲良くなる。<br>・<b>不戦の約束</b>：顔なじみになると結べる。8季のあいだ、その国は攻めてこない。こちらから破ると、ほかの国も冷たくなる。<br>・<b>援軍</b>：友になった国に、ほかの国を攻めるときに頼める。<br>・<b>行商人</b>：品を売ると、その行商人の国と仲良くなる。<br>・<b>武器</b>：銀貨で、隊と巣の強さを上げる。
 </div>
 </div></div>
 <div class="wrap">
-<h1><span>塔の意志 <small id="ver">試作 v79</small></span><button class="snd" id="bsnd">音 ON</button></h1>
+<h1><span>塔の意志 <small id="ver">試作 v80</small></span><button class="snd" id="bsnd">音 ON</button></h1>
 <div class="bar">
  <div class="stat">波<b id="wave">-</b></div>
  <div class="stat">次の波<b id="cd">-</b></div>
@@ -226,7 +230,7 @@ body.chr #chmenu:not([hidden]){display:flex;flex-direction:column;gap:4px}#chmen
 </div>
 <div id="chtop"><div class="chl1"><b id="chgw">1年目 春</b><div class="chcd"><button id="chmb" aria-label="メニュー">≡</button></div></div>
 <div class="chres" id="chres"></div>
-<div class="chgs"><div><div class="chg"><span id="chal">警戒</span></div><div class="chgb"><b id="chalb" style="background:#d9534f;width:0"></b></div></div><div><div class="chg"><span id="chfr">友好</span></div><div class="chgb"><b id="chfrb" style="background:#5fa83a;width:0"></b></div></div></div>
+<div class="chn3" id="chn3"></div>
 <div id="chmenu" hidden><button data-chm="bsnd">音</button><button data-chm="bhelp">遊び方</button><button data-chm="bdex">図鑑</button><button data-chm="bmenu">タイトルへ</button></div></div>
 <div class="tabs" id="tabs"></div>
 <div class="stage">
@@ -834,7 +838,7 @@ function cmdSumHTML(){var A=g.alt||[],ai=cmdAlI();if(!A.length)return '<div clas
   (A.length>1?'<div class="cfl">'+A.map(function(a,i){return '<button data-cal="'+i+'"'+(i==ai?' class="on"':'')+'>'+(a.f+1)+'階の祭壇</button>';}).join('')+'</div>':'')+
   '<div class="exl">'+C.map(function(d,i){return '<button data-cpick="'+i+'"'+(why?' disabled':'')+'>'+dimg(gobKey(d.sz,d.hd))+'<span><b>'+esc(d.nm)+'</b><br><small>'+esc(gobLine(d))+'</small></span></button>';}).join('')+'</div>'+
   '<button class="btn" data-creroll="1"'+((g.soul||0)<SUM_REROLL?' disabled':'')+'>候補を呼び直す（魂'+SUM_REROLL+'）</button>'+
-  (why?'<div class="empty cwhy">'+why+'</div>':'')+'<div class="empty">'+(g.chron?'一族 '+chGobs().length+'匹（卵 '+chEggN()+'） · 周りの国の警戒：'+ALN[chAlertSt()]:'ゴブリン '+g.cr.length+' / '+CAP+'匹')+'</div>';}
+  (why?'<div class="empty cwhy">'+why+'</div>':'')+'<div class="empty">'+(g.chron?'一族 '+chGobs().length+'匹（卵 '+chEggN()+'）':'ゴブリン '+g.cr.length+' / '+CAP+'匹')+'</div>';}
 // 召喚できない理由（できるなら空）
 function sumWhy(){if(g.noSum)return 'このチャレンジでは召喚できない。';
  if(g.cr.length>=CAP)return '塔がいっぱい（'+g.cr.length+' / '+CAP+'匹）。弱い子を2回タップしてつつき、間引くと呼べる。塔が伸びると上限も増える。';
@@ -1401,7 +1405,7 @@ function chRep(b,t,k){var C=g.chron;(C.rep=C.rep||[]).push({b:b,t:String(t||'').
 function chTopTr(){var c={},best=null,bn=1;g.cr.forEach(function(m){(m.tr||[]).forEach(function(k){c[k]=(c[k]||0)+1;});});Object.keys(c).forEach(function(k){if(c[k]>bn){bn=c[k];best=k;}});return best;}
 // 次の季節へ: 隊の帰り・攻め返し・寿命・出産・実りをまとめて進める
 function chSeason(){var C=g.chron;if(!C||!C.st||over||C.bt)return false;
- C.rep=[];g.wave++;g.cd=0;g.t+=1;LSEL=null;CHTAB='map';chAlertUp();g.round=1+Math.floor(g.wave/6)+Math.floor((C.alert||0)/80);
+ C.rep=[];g.wave++;g.cd=0;g.t+=1;LSEL=null;CHTAB='map';chAlertUp();g.round=1+Math.floor(g.wave/6)+Math.floor((C.alert||0)/80);C.tr.forEach(function(w,o){if(w&&w==g.wave)chRep(NATN[o]+'との不戦の約束が切れた','続けるには、もう一度「交渉」で結ぶ','bad');});
  if(!C.fire||!C.nest)chHome();
  var v0=C.goods||0,s0=C.silver||0,egg0=chEggN();chLandWave();
  var died=[],grown=0;g.eggs.forEach(function(eg){if(eg.chw)eg.hatch=g.t;});stepEggs();
@@ -1412,9 +1416,9 @@ function chSeason(){var C=g.chron;if(!C||!C.st||over||C.bt)return false;
  died.forEach(function(m){killCr(m,'old');});chPlague();
  chVillage();var ne=chBreed();chGrowNest();var mx=coreMax();g.core.mhp=mx;g.core.hp=mx;
  chRep('一族 '+chGobs().length+'匹','生まれた'+egg0+'・大人になった'+grown+'・寿命'+died.length+'・次の卵'+ne);
- var dv=(C.goods||0)-v0,ds=(C.silver||0)-s0;if(dv||ds||C.mer)chRep('実り',(dv?'品+'+dv:'')+(dv&&ds?'・':'')+(ds?'銀貨+'+ds:'')+(C.mer?(dv||ds?'。':'')+'行商人が来ている（「交渉」で品を売れる）':''));
+ var dv=(C.goods||0)-v0,ds=(C.silver||0)-s0;if(dv||ds||C.mer)chRep('実り',(dv?'品+'+dv:'')+(dv&&ds?'・':'')+(ds?'銀貨+'+ds:'')+(C.mer?(dv||ds?'。':'')+(C.mo>=0?NATN[C.mo]+'の':'')+'行商人が来ている（「交渉」で品を売れる）':''));
  if(chIt)chRep('受け継ぎ',chIt);
- if(C.siege&&C.siege.w<=g.wave){C.bt={o:C.siege.o,rem:C.siege.rem,big:C.siege.big,n:chSiegeN(C.siege.big)};C.siege=null;chRep(chBtName()+'が巣に着いた',C.bt.n+'人。巣にいる大人'+chAdults().length+'匹で迎え撃つ','bad');sfx('alarm');haptic('medium');}
+ if(C.siege&&C.siege.w<=g.wave){C.bt={o:C.siege.o,rem:C.siege.rem,big:C.siege.big,n:chSiegeN(C.siege.big,C.siege.o)};C.siege=null;chRep(chBtName()+'が巣に着いた',C.bt.n+'人。巣にいる大人'+chAdults().length+'匹で迎え撃つ','bad');sfx('alarm');haptic('medium');}
  else chSiegePlan();
  say(chWhen(g.wave)+'になった。');chDead();if(!over){saveGame();if(C.tenka&&!C.tenkaS){C.tenkaS=1;chShowTenka();}}ui();return true;}
 // はやり病: 弱点を持つ者が倒れる（弱点を減らす理由になる）
@@ -1425,12 +1429,12 @@ function chPlague(){if(g.wave%10!=4||g.wave<10||Math.random()<0.4)return;var n=0
 function chDead(){var C=g.chron;if(C&&C.st&&!over&&chGobs().length<2&&!g.eggs.length&&!C.march)chClose();}
 // ---------- 本拠地の防衛戦 ----------
 function chBtName(){var B=g.chron.bt;return NATN[B.o]+(B.rem?'の残党':'の軍');}
-function chSiegeN(big){return Math.max(3,Math.min(90,Math.round((3+g.wave*0.3+ALX[chAlertSt()]+chGobs().length/8)*(big?1.5:1)*(1-0.1*chFrSt())*(1-0.15*chMineK('tori')))));}
-function chSiegePlan(){var C=g.chron,w=g.wave,st=chAlertSt(),big=w%10==8;if(C.siege){if(big)C.siege.big=1;return;}
- if(!big&&(st<1||w-(C.sgW||0)<4||Math.random()>=[0,0.1,0.16,0.22,0.28,0.34][st]*(1-0.2*chFrSt())))return;
- var L=[0,1,2].filter(chNatLeft),o=!L.length?rnd(3):big?L.sort(function(a,b){return chNatLeft(b)-chNatLeft(a);})[0]:L[rnd(L.length)];
- C.sgW=w;C.siege={o:o,rem:!L.length,big:big?1:0,w:w+2};
- chRep(NATN[o]+(L.length?'':'の残党')+'が巣を狙っている','2季後に'+(big?'大軍で':'')+'攻めてくる（およそ'+chSiegeN(big)+'人）。巣に大人を残しておこう','bad');haptic('medium');}
+function chSiegeN(big,o){return Math.max(3,Math.min(90,Math.round((3+g.wave*0.3+ALX[chAlertSt(o)]+chGobs().length/8)*(big?1.5:1)*(1-0.1*chFrSt(o))*(1-0.15*chMineK('tori')))));}
+function chSiegePlan(){var C=chD(),w=g.wave,big=w%10==8,live=chLive(),L=(live.length?live:[0,1,2]).filter(function(o){return !chTruce(o);}),o;if(C.siege){if(big)C.siege.big=1;return;}if(!L.length)return;
+ if(big)o=L.sort(function(a,b){return chNatLeft(b)-chNatLeft(a)||C.na[b]-C.na[a];})[0];
+ else{o=L.sort(function(a,b){return C.na[b]*(0.5+Math.random())-C.na[a]*(0.5+Math.random());})[0];var st=chAlertSt(o);if(st<1||w-(C.sgW||0)<4||Math.random()>=[0,0.1,0.16,0.22,0.28,0.34][st]*(1-0.2*chFrSt(o)))return;}
+ C.sgW=w;C.siege={o:o,rem:!live.length,big:big?1:0,w:w+2};
+ chRep(NATN[o]+(live.length?'':'の残党')+'が巣を狙っている','2季後に'+(big?'大軍で':'')+'攻めてくる（およそ'+chSiegeN(big,o)+'人）。巣に大人を残しておこう','bad');haptic('medium');}
 function chBattle(skip){var C=g.chron,B=C.bt,w=[],i,nj=jobsUnlocked();if(!B||over)return;if(skip)C.skip=1;if(B.on){ui();return;}
  B.on=1;B.t0=g.t;B.g0=chGobs().length;B.k0=g.kills||0;g.waveOn=1;g.wk0=g.kills||0;g.wl0=g.lostN||0;g.en=[];
  for(i=0;i<B.n;i++)w.push(nj.length&&i%4==3?nj[(i+g.wave)%nj.length]:JOBS[(g.wave+i)%JOBS.length]);
@@ -1439,17 +1443,24 @@ function chBattle(skip){var C=g.chron,B=C.bt,w=[],i,nj=jobsUnlocked();if(!B||ove
 // 勝ち負けのあと、地図に戻る
 function chBattleEnd(win){var C=g.chron,B=C.bt,k=(g.kills||0)-B.k0,l=Math.max(0,B.g0-chGobs().length),nm=chBtName();if(!B)return;
  g.waveOn=0;C.skip=0;g.en=[];g.spawnQ=[];g.traps=[];C.bt=null;setSpeed(0);CHTAB='map';LSEL=null;g.core.hp=g.core.mhp;g.core.warned=0;g.cr.forEach(function(m){m.hp=m.mhp;});
- if(win){C.miles=(C.miles||0)+1;C.silver=(C.silver||0)+k;C.alert*=0.85;if(B.big&&C.reach<COREX){C.reach++;TK.key='';chTorch(2);}
+ if(win){C.miles=(C.miles||0)+1;C.silver=(C.silver||0)+k;chD().na[B.o]*=0.6;chAvg();if(B.big&&C.reach<COREX){C.reach++;TK.key='';chTorch(2);}
   C.rep=[{b:nm+'を退けた',t:'倒した'+k+'人・失った'+l+'匹。武具を拾って銀貨+'+k+(B.big?'。巣が広がった':''),k:'big'}].concat((C.rep||[]).filter(function(r){return r.b!=nm+'が巣に着いた';}));
   if(B.big)chLine('第'+chGen()+'代、'+NATN[B.o]+'の大軍を巣で退けた');sfx('grow');say(nm+'を退けた。');}
  haptic('medium');chDead();if(!over)saveGame();ui();}
 // ---------- 周りの国の警戒（v72・年代記） ----------
-var ALT=[0,20,60,150,300,600],ALN=['静か','村のうわさ','領主の見張り','王国の討伐令','諸国の同盟','大討伐'],
- ALD=['まだ誰も気にしていない。','近くの村で、ゴブリンが増えているとうわさになった。','領主が見張りを置き、兵を混ぜて送ってくる。','王国が討伐を命じた。人数も強さも上がる。','周りの国々が手を組んだ。','国をあげての大討伐が来る。'],
+var ALT=[0,20,60,150,300,600],ALN=['静か','うわさ','見張り','討伐令','総動員','大討伐'],
+ ALD=['まだ気にしていない。','ゴブリンが増えているとうわさになった。','見張りを置いた。ときどき巣に攻めてくる。','討伐を命じた。攻めてくる人数も強さも上がる。','国じゅうの兵を集めている。','国をあげての大討伐が来る。'],
  ALX=[0,1,3,6,10,15];
-function chAlertSt(){var a=(g.chron&&g.chron.alert)||0,i=0;while(i+1<ALT.length&&a>=ALT[i+1])i++;return i;}
-function chAlertUp(){var C=g.chron,s0=chAlertSt();C.alert=((C.alert||0)*0.97)+chGobs().length*0.1*(1-0.15*chFrSt());var s1=chAlertSt();
- if(s1>=4&&s0<4)C.allies=3;if(s1>s0&&s1>(C.alMax||0)){C.alMax=s1;chLine('第'+chGen()+'代、'+ALN[s1]+'。'+ALD[s1].replace(/。$/,''));chRep('周りの国の警戒：'+ALN[s1],ALD[s1],'bad');haptic('medium');}}
+// 国ごとの付き合い: na 警戒・nf 友好・tr 不戦の約束が切れる季節・gn 続けて贈った数・gw 最後に贈った季節
+function chD(){var C=g.chron;if(!C.na){var z=function(v){return [v||0,v||0,v||0];};C.na=z(C.alert);C.nf=z(C.friend);C.tr=z();C.gn=z();C.gw=z(-9);C.am=z();}return C;}
+function chTier(a,T){var i=0;while(i+1<T.length&&a>=T[i+1])i++;return i;}
+function chAlertSt(o){return chTier(chD().na[o],ALT);}
+function chTruce(o){return Math.max(0,chD().tr[o]-g.wave);}
+function chLive(){return [0,1,2].filter(chNatLeft);}
+// 敵の強さに使う値: 残っている国の警戒の平均
+function chAvg(){var C=chD(),L=chLive();if(!L.length)L=[0,1,2];C.alert=L.reduce(function(a,o){return a+C.na[o];},0)/L.length;}
+function chAlertUp(){var C=chD(),n=chGobs().length;[0,1,2].forEach(function(o){var s0=chAlertSt(o);C.nf[o]*=0.98;C.na[o]=C.na[o]*0.97+n*0.1*(1-0.15*chFrSt(o))*(chTruce(o)?0.5:1);if(C.gn[o]&&C.gw[o]<g.wave-1)C.gn[o]--;var s1=chAlertSt(o);
+  if(s1>s0&&s1>C.am[o]&&chNatLeft(o)){C.am[o]=s1;if(s1>=3)chLine('第'+chGen()+'代、'+NATN[o]+'の'+ALN[s1]);chRep(NATN[o]+'の警戒：'+ALN[s1],ALD[s1],s1>1?'bad':'');if(s1>1)haptic('medium');}});chAvg();}
 // ---------- 族長（v74・年代記） ----------
 var CHIEF_TR=8,chIt='';
 function chChief(){return g.cr.filter(function(m){return m.chief;})[0]||null;}
@@ -1468,40 +1479,43 @@ function chSucceed(old){var gs=chGobs().filter(function(m){return !m.kid;});if(!
  gs.sort(function(a,b){return (b.tr||[]).length-(a.tr||[]).length||Math.random()-0.5;});var n=gs[0];chMakeChief(n,old);
  var t=old?'族長'+spName(old)+'が倒れ、'+spName(n)+'が跡を継いだ':spName(n)+'が族長になった',C=g.chron,q=C.sucW==g.wave;C.sucW=g.wave;if(!q){chLine('第'+chGen()+'代、'+t);if(old){banner('族長が倒れた',t);haptic('medium');}}say(t+'。');}
 // ---------- 周りの国との交渉（v74） ----------
-function chTribCost(){var C=g.chron||{};return Math.floor((10+(C.alert||0)*0.5)*Math.pow(1.35,C.tribN||0));}
-function chEnvoyCost(){return 20+Math.floor(((g.chron&&g.chron.alert)||0)*0.15);}
-function chDip(k){var C=g.chron,st=chAlertSt();if(!C)return;
- if(k=='trib'){if(st<1){say('まだ誰も気にしていない。');return;}if(C.tribW==g.wave){say('貢ぎ物はこの季節ではもう送った。');return;}var c=Math.ceil(chTribCost()/3);if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}
-  C.silver-=c;C.tribW=g.wave;C.tribN=(C.tribN||0)+1;C.alert*=0.7;C.friend=(C.friend||0)+2;say('周りの国に貢ぎ物を送った（銀貨-'+c+'）。警戒がやわらいだ：'+ALN[chAlertSt()]);sfx('train');}
- else if(k=='envoy'){if(st<4||!C.allies){say('手を組んでいる国はない。');return;}if(C.envW==g.wave){say('使者はこの季節ではもう送った。');return;}var c2=chEnvoyCost();if((C.silver||0)<c2){say('銀貨が足りない（'+c2+'要る）。');return;}
-  C.silver-=c2;C.envW=g.wave;var floor=ALT[4]-1;C.alert-=(C.alert-floor)/C.allies;C.allies--;if(!C.allies)C.alert=Math.min(C.alert,floor);
-  var t2=C.allies?'使者を送り、1つの国を同盟から離した（残り'+C.allies+'国）':'使者を送り、最後の国を同盟から離した。同盟は崩れた';chLine('第'+chGen()+'代、'+t2);say(t2+'。');sfx('grow');}
- ui();}
-function chDipHTML(){var C=g.chron,st=chAlertSt(),h='<h3>周りの国</h3><div class="chld">警戒：<b>'+ALN[st]+'</b>（'+Math.round(C.alert||0)+'）'+(st>=4&&C.allies?' · 同盟 '+C.allies+'国':'')+'<br><small>'+ALD[st]+'一族が増えるほど強まり、巣が攻められやすくなる。</small></div>';
- var tc=Math.ceil(chTribCost()/3),tw=st<1?'まだ要らない':C.tribW==g.wave?'この季節は送った':(C.silver||0)<tc?'銀貨が足りない':'';
- h+='<button class="btn" data-chdip="trib"'+(tw?' disabled':'')+'>貢ぎ物を送る<small>銀貨'+tc+' · 警戒を3割下げる'+(tw?' · '+tw:C.tribN?' · 続けると値が上がる':'')+'</small></button>';
- if(st>=4&&C.allies){var ec=chEnvoyCost(),ew=C.envW==g.wave?'この季節は送った':(C.silver||0)<ec?'銀貨が足りない':'';h+='<button class="btn" data-chdip="envoy"'+(ew?' disabled':'')+'>使者を送って1国を寝返らせる<small>銀貨'+ec+(ew?' · '+ew:'')+'</small></button>';}
- return h;}
+var TRUCE=8,HELP_C=40;
+function chGiftC(o){var C=chD();return Math.ceil((6+C.na[o]*0.12)*Math.pow(1.35,C.gn[o]));}
+function chTruceC(o){return 40+Math.round(chD().na[o]*0.3);}
+function chDip(k,o){var C=chD(),n=NATN[o];if(!chNatLeft(o)){say(n+'はもう滅びた。');return;}
+ if(k=='gift'){var c=chGiftC(o);if(C.gw[o]==g.wave){say(n+'には、この季節はもう贈った。');return;}if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}
+  C.silver-=c;C.gw[o]=g.wave;C.gn[o]++;C.na[o]*=0.65;chFriend(o,6);say(n+'に贈り物を届けた（銀貨-'+c+'）。警戒：'+ALN[chAlertSt(o)]);sfx('train');}
+ else if(k=='truce'){var c2=chTruceC(o);if(chTruce(o)){say(n+'とは、もう不戦の約束がある。');return;}if(chFrSt(o)<2){say('顔なじみにならないと、約束は結べない。');return;}if((C.silver||0)<c2){say('銀貨が足りない（'+c2+'要る）。');return;}
+  C.silver-=c2;C.tr[o]=g.wave+TRUCE;if(C.raid&&C.raid.o==o)C.raid=null;if(C.siege&&C.siege.o==o)C.siege=null;chLine('第'+chGen()+'代、'+n+'と不戦の約束を結んだ');say(n+'と、'+TRUCE+'季の不戦の約束を結んだ。');sfx('grow');}
+ else if(k=='break'){if(!chTruce(o))return;C.tr[o]=0;C.nf=C.nf.map(function(f,j){return j==o?0:f*0.6;});C.na[o]+=80;chLine('第'+chGen()+'代、'+n+'との約束を破った');say('約束を破った。'+n+'は怒り、ほかの国も冷たくなった。');sfx('alarm');}
+ chAvg();ui();}
+function chFriend(o,v){var C=chD(),f0=chFrSt(o);C.nf[o]=Math.min(150,C.nf[o]+v);var f1=chFrSt(o);if(f1>f0){chLine('第'+chGen()+'代、'+NATN[o]+'と'+FRN[f1]+'になった');banner(NATN[o]+'との友好：'+FRN[f1],FRD[f1]);haptic('medium');}}
+function chHelper(i){var L=LANDS[i],C=chD();return [0,1,2].filter(function(o){return o!=L.o&&chNatLeft(o)&&chFrSt(o)>=3;}).sort(function(a,b){return C.nf[b]-C.nf[a];})[0];}
+function chDipHTML(){var C=chD(),h='<h3>3つの国</h3><div class="chld"><small>一族が増えるほど、どの国も警戒する。土地を奪った国は、とくに怒る。</small></div>';
+ NATN.forEach(function(n,o){var left=chNatLeft(o),as=chAlertSt(o),fs=chFrSt(o),t=chTruce(o),sv=C.silver||0;h+='<div class="chnc" style="border-color:'+NATC[o]+'"><h4>'+n+'<small>'+(left?'土地 '+left:'滅びた')+(t?' · 不戦の約束 あと'+t+'季':'')+'</small></h4>';
+  if(left){var c=chGiftC(o),w=C.gw[o]==g.wave?'この季節は贈った':sv<c?'銀貨が足りない':'',c2=chTruceC(o),w2=t?'あと'+t+'季':fs<2?'顔なじみになると結べる':sv<c2?'銀貨が足りない':'';
+   h+='<div class="chgs"><div><div class="chg">警戒 · '+ALN[as]+'</div><div class="chgb"><b style="background:#d9534f;width:'+chStageW(C.na[o],ALT)+'%"></b></div></div><div><div class="chg">友好 · '+FRN[fs]+'</div><div class="chgb"><b style="background:#5fa83a;width:'+chStageW(C.nf[o],FRT)+'%"></b></div></div></div>'+
+   '<div class="chgen"><button data-chdip="gift" data-o="'+o+'"'+(w?' disabled':'')+'><b>贈り物</b><small>'+(w||'銀貨'+c+'・警戒-35%')+'</small></button><button data-chdip="truce" data-o="'+o+'"'+(w2?' disabled':'')+'><b>不戦の約束</b><small>'+(w2||'銀貨'+c2+'・'+TRUCE+'季')+'</small></button></div>';}
+  h+='</div>';});return h;}
 // ---------- 村と交易（v75・年代記） ----------
-var FRT=[0,10,40,100],FRN=['知らない','取引相手','顔なじみ','友好の村'],
- FRD=['人間はまだゴブリンの品を知らない。','行商人がときどき品を買っていく。','顔なじみの兵は、巣攻めに加わらない。','人間の村と行き来がある。巣が攻められにくい。'];
-function chFrSt(){var a=(g.chron&&g.chron.friend)||0,i=0;while(i+1<FRT.length&&a>=FRT[i+1])i++;return i;}
+var FRT=[0,10,40,100],FRN=['知らない','取引相手','顔なじみ','友'],
+ FRD=['まだゴブリンの品を知らない。','行商人が品を少し高く買う。','不戦の約束を結べるようになった。','出陣のとき、援軍を頼めるようになった。'];
+function chFrSt(o){return chTier(chD().nf[o],FRT);}
 function chArmsCost(){var a=(g.chron&&g.chron.arms)||0;return Math.round(30*Math.pow(a+1,2));}
 var ARMS_MAX=10;
-function chPrice(){return 2+chFrSt();}
+function chPrice(){var C=g.chron;return 2+(C.mer&&C.mo!=null&&C.mo>=0?chFrSt(C.mo):0);}
 // 季節のはじめ: 品を作る・行商人が来るか・友好が少し薄れる
 function chVillage(){var C=g.chron,ad=chAdults(),tr=ad.filter(function(m){return (m.tr||[]).length;}).length;
- var made=Math.floor(ad.length/5)+Math.floor(tr/12);C.goods=(C.goods||0)+made;C.friend=(C.friend||0)*0.98;
- var fs=chFrSt(),last=C.merW==null?-99:C.merW;C.mer=0;
- if(g.wave-last>=4||Math.random()<0.3+0.1*fs){C.mer=1;C.merW=g.wave;}
+ var made=Math.floor(ad.length/5)+Math.floor(tr/12);C.goods=(C.goods||0)+made;
+ var L=chLive(),o=L.length?L[rnd(L.length)]:-1,last=C.merW==null?-99:C.merW;C.mer=0;
+ if(g.wave-last>=3||Math.random()<0.4){C.mer=1;C.merW=g.wave;C.mo=o;}
  return made;}
 function chSell(){var C=g.chron;if(!C.mer){say('行商人はいない。');return;}var n=C.goods||0;if(!n){say('売る品がない。');return;}
- var p=chPrice(),got=n*p,f0=chFrSt();C.goods=0;C.silver=(C.silver||0)+got;C.friend=(C.friend||0)+Math.min(30,n*0.5);C.trade=(C.trade||0)+1;C.sold=(C.sold||0)+n;
- var t='行商人に品を'+n+'つ売った（銀貨+'+got+'）';say(t+'。');logEv(t);sfx('train');var f1=chFrSt();
- if(f1>f0){chLine('第'+chGen()+'代、人間と'+FRN[f1]+'になった');banner('人間との友好：'+FRN[f1],FRD[f1]);haptic('medium');}ui();}
+ var p=chPrice(),got=n*p,o=C.mo==null?-1:C.mo;C.goods=0;C.silver=(C.silver||0)+got;C.trade=(C.trade||0)+1;C.sold=(C.sold||0)+n;
+ var t=(o>=0?NATN[o]+'の':'流れの')+'行商人に品を'+n+'つ売った（銀貨+'+got+'）';say(t+'。');logEv(t);sfx('train');if(o>=0)chFriend(o,Math.min(30,n*0.5));ui();}
 function chArms(){var C=g.chron,c=chArmsCost();if((C.arms||0)>=ARMS_MAX){say('武器はもう'+ARMS_MAX+'段（いちばん上）。');return;}if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;C.arms=(C.arms||0)+1;
  var t='銀貨で一族の武器を良くした（'+C.arms+'段・攻撃+'+(C.arms*12)+'%）';say(t+'。');logEv(t);if(C.arms%3==0)chLine('第'+chGen()+'代、一族の武器が'+C.arms+'段になった');sfx('grow');ui();}
-function chTradeHTML(){var C=g.chron,fs=chFrSt(),h='<h3 style="margin-top:14px">村と交易</h3><div class="chld">友好：<b>'+FRN[fs]+'</b><br><small>'+FRD[fs]+(C.mer?'行商人が来ている（次の季節まで）。':'行商人はときどき来る。')+'友好が高いほど、品が高く売れ、警戒が上がりにくい。</small></div>';
+function chTradeHTML(){var C=g.chron,h='<h3 style="margin-top:14px">交易</h3><div class="chld">'+(C.mer?'<b>'+(C.mo>=0?NATN[C.mo]:'流れ')+'の行商人</b>が来ている（次の季節まで）。':'行商人はときどき来る。')+'<br><small>品を売ると、行商人の国と仲良くなる。友好が高いほど、品が高く売れ、警戒が上がりにくい。</small></div>';
  h+='<button class="btn" data-chtr="sell"'+(C.mer&&(C.goods||0)?'':' disabled')+'>品を売る<small>'+(C.mer?(C.goods||0)+'つ × 銀貨'+chPrice()+' ＝ 銀貨+'+(C.goods||0)*chPrice():'行商人がいない（品'+(C.goods||0)+'）')+'</small></button>';
  var ac=chArmsCost(),amx=(C.arms||0)>=ARMS_MAX;h+='<button class="btn" data-chtr="arms"'+(!amx&&(C.silver||0)>=ac?'':' disabled')+'>武器を良くする（今'+(C.arms||0)+'段）<small>'+(amx?'いちばん上の段':'銀貨'+ac+' · 隊と巣の強さ+12%'+((C.silver||0)<ac?' · 銀貨が足りない':''))+'</small></button>';
  return h;}
@@ -1525,10 +1539,27 @@ var NATN=['ベルナ伯領','トルガ公国','エルド王国'],NATC=['#3f6fae'
  NX=110,NY=296,MARCH_W=1,LSEL=null,LGEN=0;
 function chLands(){var C=g.chron;if(!C.land)C.land=LANDS.map(function(L){return {me:0,g:L.d};});return C.land;}
 function chMine(){return chLands().filter(function(a){return a.me;}).length;}
+// 土地の主: 特性の段ごとに、守り+8%か実り+12%（だれでも守りと実り+10%から）
+var LD_G=['kata','sai','iyashi','noroi','doku'],LORD_T=20,LPICK=0,LHELP=0;
+function chLordV(m){var a=0,b=0;(m.tr||[]).forEach(function(k){var l=(m.trl&&m.trl[k])||1;if(LD_G.indexOf(k)>=0)a+=l;else b+=l;});return {g:0.1+0.08*a,y:0.1+0.12*b};}
+function chPc(v){return '+'+Math.round(v*100)+'%';}
+function chLordTx(m){var v=chLordV(m);return '守り'+chPc(v.g)+'・実り'+chPc(v.y);}
+function chYield(k){var A=chLands(),n=0;LANDS.forEach(function(L,i){if(L.k==k&&A[i].me)n+=A[i].lord?1+chLordV(A[i].lord).y:1;});return n;}
+function chLordSet(k){var C=g.chron,a=chLands()[LSEL],m=chLordC()[k];if(!a||!a.me||!m)return;g.cr.splice(g.cr.indexOf(m),1);a.lord={nm:spName(m),h:m.gob.house||String(m.gob.nm||'').split('家の')[0],tr:(m.tr||[]).slice(),trl:Object.assign({},m.trl),n:1,w:g.wave};LPICK=0;
+ if(!a.lg){a.lg=1;chLine('第'+chGen()+'代、'+a.lord.nm+'が'+LANDS[LSEL].n+'の主になった');}say(a.lord.nm+'を'+LANDS[LSEL].n+'の主にした（'+chLordTx(a.lord)+'）。');sfx('promote');ui();}
+// 主の候補: 守りがいちばん・実りがいちばん・合わせていちばん
+function chLordC(){var L=chTroop(),r=[];[function(v){return v.g+v.y;},function(v){return v.g;},function(v){return v.y;}].forEach(function(f){var b=null,bv=-1;L.forEach(function(m){if(r.indexOf(m)>=0)return;var v=f(chLordV(m));if(v>bv){bv=v;b=m;}});if(b)r.push(b);});return r;}
+// 20季ごとに子が跡を継ぐ。特性は受け継ぎ、1つだけ深まるか、新しくつく
+function chLordHeir(){var A=chLands();A.forEach(function(a,i){var d=a.lord;if(!a.me||!d||g.wave-d.w<LORD_T)return;var o=d.nm,k=d.tr.length&&Math.random()<0.6?d.tr[rnd(d.tr.length)]:randTr();if(d.tr.indexOf(k)>=0)d.trl[k]=Math.min(3,(d.trl[k]||1)+1);else if(d.tr.length<4){d.tr.push(k);d.trl[k]=1;}
+  d.nm=gobNm(d.h);d.n++;d.w=g.wave;chRep(LANDS[i].n+'の主が代替わりした',o+'の子、'+d.nm+'が跡を継いだ（'+d.n+'代目・'+chLordTx(d)+'）');});
+ var f=A.filter(function(a){return a.me&&!a.lord;}).length;if(f)chRep('主のいない土地が'+f+'つある','地図で一族の土地を押して、主を任命しよう');}
+function chLordHTML(a){var d=a.lord,h='';if(d)h+='<div class="chchf"><b>主</b> '+esc(d.nm)+'<small style="color:var(--sub)">（'+d.n+'代目）</small><br><small>'+chLordTx(d)+(d.tr.length?' · '+d.tr.map(function(k){return TR[k].n+((d.trl[k]||1)>1?d.trl[k]:'');}).join('・'):'')+'</small></div>';
+ if(d&&!LPICK)return h+'<button class="btn" data-chlpick="1">主を替える</button>';
+ var L=chLordC();return h+'<div class="chgl">'+(d?'新しい主（今の主は退く）':'主を任命する（一族から1匹がここに住む）')+'</div>'+(L.length?'<div class="chgen">'+L.map(function(m,k){var v=chLordV(m);return '<button data-chlord="'+k+'"><b>'+esc(spName(m))+'</b><small>守り'+chPc(v.g)+'<br>実り'+chPc(v.y)+'</small></button>';}).join('')+'</div>':'<div class="empty">任せられる大人がいない。</div>');}
 function chMineK(k){var A=chLands();return LANDS.filter(function(L,i){return L.k==k&&A[i].me;}).length;}
 function chReach(i){var A=chLands();return LANDS[i].l.some(function(j){return j<0||A[j].me;});}
 // 守りの力: 人間の土地は季節が進むほど固くなる（30季まで）
-function chDef(i){var a=chLands()[i];return Math.round(a.me?a.g:a.g*(1+0.03*Math.min(30,g.wave))*(0.5+0.5*DIFF[g.diff||'normal'].hp));}
+function chDef(i){var a=chLands()[i];return Math.round(a.me?a.g*(a.lord?1+chLordV(a.lord).g:1):a.g*(1+0.03*Math.min(30,g.wave))*(0.5+0.5*DIFF[g.diff||'normal'].hp));}
 function chPow1(m){return ({s:1,m:1.3,l:1.7}[m.gob.sz]||1)*(1+0.12*(g.chron.arms||0));}
 function chLead(m){var s=0;(m.tr||[]).forEach(function(k){s+=trLv(m,k);});return 1+Math.min(0.6,0.05*s);}
 function chOdds(a,d){return a*a/(a*a+d*d);}
@@ -1536,12 +1567,13 @@ function chTroop(){return chAdults().filter(function(m){return !m.chief;});}
 // 将の候補: 率いる力の高い順に3匹（帰るまで寿命がもつ者）
 function chGens(){return chTroop().filter(function(m){return lifeLeft(m)>=MARCH_W;}).sort(function(a,b){return chLead(b)-chLead(a)||a.id-b.id;}).slice(0,3);}
 function chParty(pc,gen){var L=chTroop().filter(function(m){return m!==gen;}).sort(function(a,b){return a.id-b.id;});return [gen].concat(L.slice(0,Math.max(0,Math.round((L.length+1)*pc/100)-1)));}
+function chHelpOn(i){var h=chHelper(i);return LHELP&&h!=null&&(g.chron.silver||0)>=HELP_C?h:null;}
 function chPartyPow(ms,gen){return ms.reduce(function(s,m){return s+chPow1(m);},0)*chLead(gen);}
 function chMarch(pc){var C=g.chron,i=LSEL,A=chLands(),G=chGens(),gen=G[Math.min(LGEN,G.length-1)];
- if(C.march){say('いま出ている隊が帰るまで、次の隊は送れない。');return;}if(A[i].me||!chReach(i)){say('そこへは攻め込めない。');return;}if(!gen){say('隊を率いる大人がいない。');return;}
- var ms=chParty(pc,gen),pw=chPartyPow(ms,gen);g.cr=g.cr.filter(function(m){return ms.indexOf(m)<0;});
- C.march={i:i,ms:ms,p:pw,d:chDef(i),w:g.wave+MARCH_W};var t=spName(gen)+'が'+ms.length+'匹を率いて'+LANDS[i].n+'へ向かった';say(t+'。次の季節に着く。');logEv(t);sfx('wave');ui();}
-function chRecall(){var C=g.chron;if(!C.march)return;chHomeCome(C.march.ms);C.march=null;say('隊を呼び戻した。');ui();}
+ if(C.march){say('いま出ている隊が帰るまで、次の隊は送れない。');return;}if(A[i].me||!chReach(i)){say('そこへは攻め込めない。');return;}if(!gen){say('隊を率いる大人がいない。');return;}if(chTruce(LANDS[i].o)){say(NATN[LANDS[i].o]+'とは不戦の約束がある。');return;}
+ var ms=chParty(pc,gen),hp=chHelpOn(i),pw=chPartyPow(ms,gen)*(hp!=null?1.25:1);if(hp!=null){C.silver-=HELP_C;chD().nf[hp]-=10;}LHELP=0;g.cr=g.cr.filter(function(m){return ms.indexOf(m)<0;});
+ C.march={i:i,ms:ms,p:pw,hp:hp,d:chDef(i),w:g.wave+MARCH_W};var t=spName(gen)+'が'+ms.length+'匹を率いて'+LANDS[i].n+'へ向かった'+(hp!=null?'（'+NATN[hp]+'の援軍つき）':'');say(t+'。次の季節に着く。');logEv(t);sfx('wave');ui();}
+function chRecall(){var C=g.chron;if(!C.march)return;if(C.march.hp!=null){C.silver+=HELP_C;chD().nf[C.march.hp]+=10;}chHomeCome(C.march.ms);C.march=null;say('隊を呼び戻した。');ui();}
 function chHomeCome(ms){var a0=g.alt&&g.alt[0],K=a0||g.core;ms.forEach(function(m){m.f=K.f;m.x=K.x;m.y=K.y;delete m.rx;delete m.ry;delete m.rf;m.hp=m.mhp;g.cr.push(m);});}
 function chNews(t){logEv(t);return t+'。';}
 function chNatLeft(o){var A=chLands();return LANDS.filter(function(L,i){return L.o==o&&!A[i].me;}).length;}
@@ -1549,27 +1581,26 @@ function chMarchEnd(){var C=g.chron,M=C.march,i=M.i,L=LANDS[i],a=chLands()[i],ge
  var lost=Math.round(M.ms.length*(win?Math.max(0.08,Math.min(0.5,0.4/r)):0.7)),sv=[gen].concat(shuffle(M.ms.slice(1)));
  if(!win&&Math.random()<0.5)sv.shift();sv=sv.slice(0,Math.max(win?1:0,M.ms.length-lost));
  var who='第'+chGen()+'代、'+spName(gen)+'が',t;
- if(win){var st=Math.floor(sv.length/3);if(st)sv=sv.slice(0,sv.length-st);a.me=1;a.g=Math.max(8,Math.round(st*1.2));C.alert=(C.alert||0)+10;
+ if(win){var st=Math.floor(sv.length/3);if(st)sv=sv.slice(0,sv.length-st);a.me=1;a.lord=null;a.g=Math.max(8,Math.round(st*1.2));chD().na[L.o]+=25;C.nf[L.o]*=0.6;
   t=who+L.n+'を攻め落とした';if(!a.got){a.got=1;chLine(t);}chJoin();chJoin();banner(L.n+'を取った','失ったのは'+lost+'匹。'+st+'匹が住みつき、'+LK[L.k].d+'。はぐれゴブリン2匹が一族に加わった');sfx('grow');haptic('medium');
-  if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;var t2=NATN[L.o]+'が滅びた';chLine('第'+chGen()+'代、'+t2);banner(t2,'周りの国の警戒がやわらいだ');C.alert*=0.7;}
+  if(!chNatLeft(L.o)&&!(C.fell=C.fell||{})[L.o]){C.fell[L.o]=1;var t2=NATN[L.o]+'が滅びた';chLine('第'+chGen()+'代、'+t2);banner(t2,'ほかの国は、しばらく様子を見ている');C.na=C.na.map(function(x){return x*0.7;});C.tr[L.o]=0;}chAvg();
   if(chMine()==LANDS.length&&!C.tenka){C.tenka=g.wave;chLine('第'+chGen()+'代、すべての土地を治め、天下を取った');banner('天下を取った','10の土地すべてに、一族の旗が立った');}}
  else{a.g=Math.max(LANDS[i].d*0.5,a.g*(1-0.35*Math.min(1,r)));t=who+L.n+'を攻めて敗れた';chRep(L.n+'を落とせなかった','失ったのは'+(M.ms.length-sv.length)+'匹。敵の守りは少し崩れた','bad');haptic('medium');}
  chHomeCome(sv);return chNews(t);}
 // 攻め返し: 境の国、無ければもとの国の残党が来る
 function chRaidPlan(){var C=g.chron,A=chLands(),me=[];A.forEach(function(a,i){if(a.me)me.push(i);});var big=(g.wave+2)%10==0;if(!me.length||C.raid||(!big&&Math.random()>=0.12+0.03*me.length))return '';
- var i=me[rnd(me.length)],nb=LANDS[i].l.filter(function(j){return j>=0&&!A[j].me;}),o=nb.length?LANDS[nb[rnd(nb.length)]].o:LANDS[i].o,rem=!chNatLeft(o);
+ var i=me[rnd(me.length)],nb=LANDS[i].l.filter(function(j){return j>=0&&!A[j].me;}),o=nb.length?LANDS[nb[rnd(nb.length)]].o:LANDS[i].o,rem=!chNatLeft(o);if(chTruce(o))return '';
  var p=Math.round((10+g.wave*0.9+me.length*3)*(0.7+Math.random()*0.6)*(big?1.8:1)*(rem?0.8:1)*DIFF[g.diff||'normal'].hp);C.raid={i:i,o:o,p:p,w:g.wave+2,rem:rem};
  var t=NATN[o]+(rem?'の残党':'')+'が'+LANDS[i].n+'を狙っている（'+(big?'大軍・':'')+'力'+p+'）';chRep(LANDS[i].n+'が狙われている',NATN[o]+(rem?'の残党':'')+'が2季後に来る（'+(big?'大軍・':'')+'力'+p+'）。銀貨で守りを固められる','bad');return chNews(t);}
 function chRaidEnd(){var C=g.chron,R=C.raid,a=chLands()[R.i],n=LANDS[R.i].n,by=NATN[R.o]+(R.rem?'の残党':'');C.raid=null;if(!a.me)return '';
- if(Math.random()<chOdds(a.g,R.p)){a.g=Math.max(5,Math.round(a.g*(1-Math.min(0.5,0.3*R.p/a.g))));banner(n+'を守った',by+'を追い返した');return chNews(n+'で'+by+'を追い返した');}
- a.me=0;a.g=Math.round(LANDS[R.i].d*0.7);var t='第'+chGen()+'代、'+by+'に'+n+'を奪われた';if(LANDS[R.i].k=='siro')chLine(t);chRep(n+'を奪われた',by+'に攻め落とされた','bad');return chNews(t);}
+ var D=chDef(R.i);if(Math.random()<chOdds(D,R.p)){a.g=Math.max(5,Math.round(a.g*(1-Math.min(0.5,0.3*R.p/D))));banner(n+'を守った',by+'を追い返した');return chNews(n+'で'+by+'を追い返した');}
+ var ld=a.lord;a.lord=null;a.me=0;a.g=Math.round(LANDS[R.i].d*0.7);var t='第'+chGen()+'代、'+by+'に'+n+'を奪われた';if(LANDS[R.i].k=='siro')chLine(t);chRep(n+'を奪われた',by+'に攻め落とされた'+(ld?'。主の'+ld.nm+'は討たれた':''),'bad');return chNews(t);}
 function chLandWave(){var C=g.chron,t='';
- var v=chMineK('mura')*8,s=chMineK('kou')*15+chMineK('siro')*25,e=Math.min(chMineK('mori')*3,chRoom());C.goods=(C.goods||0)+v;C.silver=(C.silver||0)+s;
+ var v=Math.round(chYield('mura')*8),s=Math.round(chYield('kou')*15+chYield('siro')*25),e=Math.min(Math.round(chYield('mori')*3),chRoom());C.goods=(C.goods||0)+v;C.silver=(C.silver||0)+s;
  for(var i=0;i<e;i++){var d=gobCand(),c=chNestCell()||g.core;layEgg(gobKey(d.sz,d.hd),landOf(0),0,c.x,c.y,BREED_T,{gob:d,hpk:sumK(),atkk:sumK()});var le=g.eggs[g.eggs.length-1];le.ox=rnd(11)-5;le.oy=rnd(5);}
  if(C.march&&C.march.w<=g.wave)t+=chMarchEnd();if(C.raid&&C.raid.w<=g.wave)t+=chRaidEnd();
  chLands().forEach(function(a,i){if(!a.me&&a.g<LANDS[i].d)a.g=Math.min(LANDS[i].d,a.g+LANDS[i].d*0.05);});
- if(C.tribN&&C.tribW<g.wave-1)C.tribN--;
- return t+chRaidPlan();}
+ chLordHeir();return t+chRaidPlan();}
 function chFortN(){return Math.round(10+chLands()[LSEL].g*0.25);}
 function chFort(){var C=g.chron,a=chLands()[LSEL],n=chFortN(),c=n*3;if(!a||!a.me)return;if((C.silver||0)<c){say('銀貨が足りない（'+c+'要る）。');return;}C.silver-=c;a.g+=n;var t=LANDS[LSEL].n+'の守りを固めた（守り+'+n+'・銀貨-'+c+'）';say(t+'。');logEv(t);sfx('train');ui();}
 // 地図: 点ごとのなわばりを、となりとの真ん中の線で切り分けて塗る
@@ -1588,27 +1619,28 @@ function chMapHTML(){var C=g.chron,A=chLands(),P=chCells(),NL=LANDS.length,h='<s
  P.forEach(function(p,i){var me=i==NL||A[i].me;h+='<polygon points="'+p+'" data-land="'+(i==NL?-1:i)+'" fill="'+(me?OWNC:NATC[LANDS[i].o])+'" fill-opacity="'+(me?0.5:0.3)+'"/>';});
  LANDS.forEach(function(L,i){L.l.forEach(function(j){if(j<i)h+='<line x1="'+L.x+'" y1="'+L.y+'" x2="'+(j<0?NX:LANDS[j].x)+'" y2="'+(j<0?NY:LANDS[j].y)+'"/>';});});
  if(sel>=0)h+='<polygon class="sel" points="'+P[sel]+'"/>';
- function pin(i,x,y,c,ic,n,sub){return '<g data-land="'+i+'" role="button" tabindex="0" aria-label="'+n+' '+sub+'"><circle cx="'+x+'" cy="'+y+'" r="16" fill="'+c+'" stroke="#fff" stroke-width="2"/><path transform="translate('+x+' '+y+')" fill="#fff" d="'+LICO[ic]+'"/><text x="'+x+'" y="'+(y+29)+'">'+n+'</text><text class="d" x="'+x+'" y="'+(y+41)+'">'+sub+'</text></g>';}
- LANDS.forEach(function(L,i){h+=pin(i,L.x,L.y,A[i].me?OWNC:NATC[L.o],L.k,L.n,'守り'+chDef(i));});h+=pin(-1,NX,NY-12,OWNC,'nest','一族の巣','大人'+chAdults().length+'匹');
+ function pin(i,x,y,c,ic,n,sub,ld){return '<g data-land="'+i+'" role="button" tabindex="0" aria-label="'+n+' '+sub+'"><circle cx="'+x+'" cy="'+y+'" r="16" fill="'+c+'" stroke="#fff" stroke-width="2"/><path transform="translate('+x+' '+y+')" fill="#fff" d="'+LICO[ic]+'"/>'+(ld?'<path transform="translate('+(x+13)+' '+(y-13)+')" fill="#ffcf4a" stroke="#5a3a00" stroke-width="1.2" d="M-7 5V-4L-3.5 -0.5L0 -6L3.5 -0.5L7 -4V5Z"/>':'')+'<text x="'+x+'" y="'+(y+29)+'">'+n+'</text><text class="d" x="'+x+'" y="'+(y+41)+'">'+sub+'</text></g>';}
+ LANDS.forEach(function(L,i){h+=pin(i,L.x,L.y,A[i].me?OWNC:NATC[L.o],L.k,L.n,'守り'+chDef(i),A[i].me&&A[i].lord);});h+=pin(-1,NX,NY-12,OWNC,'nest','一族の巣','大人'+chAdults().length+'匹');
  if(C.march){var M=LANDS[C.march.i],fr=LANDS[C.march.i].l.indexOf(-1)>=0?[NX,NY-12]:chFrom(C.march.i,function(j){return A[j].me&&M.l.indexOf(j)>=0;});if(fr)h+=chArrow(fr,[M.x,M.y],OWNC);}
  if(C.raid){var R=LANDS[C.raid.i],f2=chFrom(C.raid.i,function(j){return !A[j].me&&LANDS[j].o==C.raid.o;});if(f2)h+=chArrow(f2,[R.x,R.y],'#d9382f');}
  if(C.siege||C.bt){var so=(C.siege||C.bt).o,f3=chFrom(-1,function(j){return !A[j].me&&LANDS[j].o==so;})||[NX,180];h+=chArrow(f3,[NX,NY-12],'#d9382f');}
- return h+'</svg><div class="chleg"><span><i style="background:'+OWNC+'"></i>一族 '+chMine()+'/'+NL+'</span>'+NATN.map(function(n,o){return '<span><i style="background:'+NATC[o]+'"></i>'+n+' '+chNatLeft(o)+'</span>';}).join('')+'</div>';}
+ return h+'</svg><div class="chleg"><span><i style="background:'+OWNC+'"></i>一族 '+chMine()+'/'+NL+'</span>'+NATN.map(function(n,o){return '<span><i style="background:'+NATC[o]+'"></i>'+n+' '+chNatLeft(o)+(chTruce(o)&&chNatLeft(o)?'（約束'+chTruce(o)+'季）':'')+'</span>';}).join('')+'</div>';}
 function chRepHTML(){var C=g.chron,R=C.rep||[],h='<h3>'+chWhen(g.wave)+(g.wave?'のできごと':'')+'</h3>';
  if(!g.wave)h+='<div class="chld">始祖の夫婦と6匹の仲間が、この巣に住みついた。地図の土地を押して攻める先を決め、「次の季節へ」で時を進めよう。すべての土地を治めれば天下だ。<br><small>大人どうしは季節ごとに自動で子を産む。寿命は'+LIFE+'季。一族が増えるほど、周りの国に警戒される。</small></div>';
  var O={bad:0,big:1};R.slice().sort(function(a,b){return (O[a.k]==null?2:O[a.k])-(O[b.k]==null?2:O[b.k]);}).forEach(function(r){h+='<div class="chrp '+r.k+'"><b>'+esc(r.b)+'</b>'+(r.t?'<small>'+esc(r.t)+'</small>':'')+'</div>';});return h;}
 function chNestHTML(){var C=g.chron,h='<h3>一族の巣</h3><div class="chld">大人 <b>'+chAdults().length+'</b>匹が守っている。<br><small>巣を荒らされると、一族の半分を失う。隊を出すと、そのぶん守りが薄くなる。</small></div>';
- if(C.siege)h+='<div class="chrp bad"><b>'+NATN[C.siege.o]+(C.siege.rem?'の残党':'')+'が巣を狙っている</b><small>あと'+Math.max(1,C.siege.w-g.wave)+'季・およそ'+chSiegeN(C.siege.big)+'人</small></div>';
+ if(C.siege)h+='<div class="chrp bad"><b>'+NATN[C.siege.o]+(C.siege.rem?'の残党':'')+'が巣を狙っている</b><small>あと'+Math.max(1,C.siege.w-g.wave)+'季・およそ'+chSiegeN(C.siege.big,C.siege.o)+'人</small></div>';
  return h+'<button class="btn" data-chpeek="1">巣をのぞく</button>';}
 function chLandHTML(){if(LSEL==null)return chRepHTML();if(LSEL<0)return chNestHTML();
  var C=g.chron,i=LSEL,L=LANDS[i],a=chLands()[i],D=chDef(i),h='<h3>'+L.n+'<small>'+(a.me?'一族の土地':NATN[L.o])+' · 守り'+D+'</small></h3><div class="chld">'+(a.me?'':'取ると、')+LK[L.k].d+'</div>';
  if(C.raid&&C.raid.i==i)h+='<div class="chrp bad"><b>'+NATN[C.raid.o]+(C.raid.rem?'の残党':'')+'が向かっている</b><small>あと'+Math.max(1,C.raid.w-g.wave)+'季・力'+C.raid.p+'・守り切る見込み'+Math.round(chOdds(D,C.raid.p)*100)+'%</small></div>';
- if(a.me){var n=chFortN();h+='<button class="btn" data-chfort="1"'+((C.silver||0)>=n*3?'':' disabled')+'>守りを固める<small>守り+'+n+' · 銀貨'+n*3+((C.silver||0)>=n*3?'':' · 銀貨が足りない')+'</small></button>';}
+ if(a.me){var n=chFortN();h+=chLordHTML(a)+'<button class="btn" data-chfort="1"'+((C.silver||0)>=n*3?'':' disabled')+'>守りを固める<small>守り+'+n+' · 銀貨'+n*3+((C.silver||0)>=n*3?'':' · 銀貨が足りない')+'</small></button>';}
  else if(C.march)h+='<div class="chrp big"><b>'+LANDS[C.march.i].n+'へ攻める</b><small>'+esc(spName(C.march.ms[0]))+'が'+C.march.ms.length+'匹を率いる・勝ち目'+Math.round(chOdds(C.march.p,C.march.d||chDef(C.march.i))*100)+'%・次の季節に着く</small></div><button class="btn" data-chrecall="1">隊を呼び戻す</button>';
+ else if(chTruce(L.o))h+='<div class="chrp"><b>不戦の約束がある（あと'+chTruce(L.o)+'季）</b><small>破って攻めると、'+NATN[L.o]+'は怒り、ほかの国も冷たくなる</small></div><button class="btn" data-chdip="break" data-o="'+L.o+'">約束を破る</button>';
  else if(!chReach(i))h+='<div class="empty">ここへはまだ道がない。巣か、一族の土地の隣から攻められる。</div>';
  else{var G=chGens(),gi=Math.min(LGEN,G.length-1);if(!G.length)h+='<div class="empty">隊を率いる大人がいない。子が育つのを待とう。</div>';
-  else{h+='<div class="chgl">率いる将</div><div class="chgen">'+G.map(function(m,k){return '<button data-chgen="'+k+'" aria-pressed="'+(k==gi)+'"'+(k==gi?' class="on"':'')+'><b>'+esc(spName(m))+'</b><small>隊の力+'+Math.round((chLead(m)-1)*100)+'%</small></button>';}).join('')+'</div><div class="chgl">送る数を選ぶと、出発する</div><div class="chgen chnum">'+
-   [25,50,75].map(function(pc){var ms=chParty(pc,G[gi]);return '<button data-chmarch="'+pc+'"><b>勝ち目'+Math.round(chOdds(chPartyPow(ms,G[gi]),D)*100)+'%</b><small>'+ms.length+'匹で攻める</small></button>';}).join('')+'</div>';}}
+  else{h+='<div class="chgl">率いる将</div><div class="chgen">'+G.map(function(m,k){return '<button data-chgen="'+k+'" aria-pressed="'+(k==gi)+'"'+(k==gi?' class="on"':'')+'><b>'+esc(spName(m))+'</b><small>隊の力+'+Math.round((chLead(m)-1)*100)+'%</small></button>';}).join('')+'</div>'+(chHelper(i)!=null?'<button class="btn" data-chhelp="1" aria-pressed="'+(chHelpOn(i)!=null)+'"'+((C.silver||0)>=HELP_C?'':' disabled')+'>'+(chHelpOn(i)!=null?'✓ ':'')+NATN[chHelper(i)]+'に援軍を頼む<small>銀貨'+HELP_C+' · 隊の力+25%</small></button>':'')+'<div class="chgl">送る数を選ぶと、出発する</div><div class="chgen chnum">'+
+   [25,50,75].map(function(pc){var ms=chParty(pc,G[gi]);return '<button data-chmarch="'+pc+'"><b>勝ち目'+Math.round(chOdds(chPartyPow(ms,G[gi])*(chHelpOn(i)!=null?1.25:1),D)*100)+'%</b><small>'+ms.length+'匹で攻める</small></button>';}).join('')+'</div>';}}
  return h;}
 // ---------- 年代記の画面（v76） ----------
 var CHTAB='map',chPLast='';
@@ -1626,8 +1658,7 @@ function chSetTab(k){if(g.chron&&g.chron.bt&&g.chron.bt.on)k='nest';CHTAB=k;chPL
 function chUI(){var C=g&&g.chron,on=!!(C&&C.st),B=on&&C.bt&&C.bt.on,$=function(i){return document.getElementById(i);},b=document.body.classList;b.toggle('chr',on);b.toggle('chnest',on&&(B||CHTAB=='nest'));b.toggle('chbat',!!B);if(!on)return;
  $('chgw').textContent=chWhen(g.wave)+' · 第'+(C.gen||1)+'代';
  var rs='一族 <b>'+(chGobs().length+(C.march?C.march.ms.length:0))+'</b>'+(C.march?'（隊'+C.march.ms.length+'）':'')+'　銀貨 <b>'+(C.silver||0)+'</b>　品 <b>'+(C.goods||0)+'</b>';if($('chres').innerHTML!=rs)$('chres').innerHTML=rs;
- var a=C.alert||0,f=C.friend||0;$('chal').textContent='警戒 · '+ALN[chAlertSt()];$('chalb').style.width=chStageW(a,ALT)+'%';
- $('chfr').textContent='友好 · '+FRN[chFrSt()];$('chfrb').style.width=chStageW(f,FRT)+'%';
+ chD();var nh=NATN.map(function(n,o){var lv=chNatLeft(o);return '<div'+(lv?'':' class="off"')+'><span><i style="background:'+NATC[o]+'"></i>'+n+'</span><small>'+(lv?(chTruce(o)?'不戦の約束':'警戒 · '+ALN[chAlertSt(o)]):'滅びた')+'</small><div class="chgb"><b style="background:#d9534f;width:'+(lv?chStageW(C.na[o],ALT):0)+'%"></b></div><div class="chgb"><b style="background:#5fa83a;width:'+(lv?chStageW(C.nf[o],FRT):0)+'%"></b></div></div>';}).join('');if($('chn3').innerHTML!=nh)$('chn3').innerHTML=nh;
  var bt=$('chbt');bt.hidden=!B;if(B){var q=chBtName()+' 残り'+(g.en.length+g.spawnQ.length)+'人 · コア '+Math.ceil(g.core.hp)+'/'+Math.round(g.core.mhp);if(bt.textContent!=q)bt.textContent=q;}
  var m=$('chmsg');if(m.textContent!==(g.msg||''))m.textContent=g.msg||'';
  [].forEach.call(document.querySelectorAll('#chlog button'),function(x){x.classList.toggle('on',x.getAttribute('data-chsp')=='sp'+speed);});
@@ -1666,7 +1697,7 @@ function chCoreLost(){var C=g.chron;over=false;g.done=false;sfx('lose');haptic('
  g.en=[];g.spawnQ=[];var K=g.core;K.carrier=null;K.home=true;K.f=0;K.x=K.hx==null?COREX:K.hx;K.y=K.hy==null?COREY:K.hy;K.hp=K.mhp;K.warned=0;
  var gs=shuffle(g.cr.filter(function(m){return m.gob;})),n=Math.floor(gs.length/2);for(var i=0;i<n;i++)killCr(gs[i],'raid');
  g.eggs=g.eggs.filter(function(){return Math.random()<0.5;});
- var nm=chBtName();C.raids=(C.raids||0)+1;C.alert=(C.alert||0)*0.6;chLine('第'+chGen()+'代、'+NATN[C.bt.o]+'に巣を荒らされ、一族の半分を失った');
+ var nm=chBtName();C.raids=(C.raids||0)+1;chD().na=C.na.map(function(a){return a*0.6;});C.na[C.bt.o]*=0.6;chAvg();chLine('第'+chGen()+'代、'+NATN[C.bt.o]+'に巣を荒らされ、一族の半分を失った');
  chRep('巣を荒らされた',nm+'に、一族の半分（'+n+'匹）を奪われた。血が続くかぎり、年代記は終わらない','bad');say('巣を荒らされた。残った者で立て直そう。');chBattleEnd(0);}
 function chRecs(){try{return JSON.parse(kvGet('tou-chron')||'[]')||[];}catch(_){return [];}}
 function chLinesHTML(L){return '<ol class="chron">'+L.map(function(l){return '<li><small>'+chWhen(l.w)+'</small>'+esc(l.t)+'</li>';}).join('')+'</ol>';}
@@ -2480,7 +2511,7 @@ function ui(){
  document.getElementById('cd').textContent=g.wave<nW()?Math.ceil(g.cd)+' 秒'+(speed==0&&!over?' ⏸':''):(g.en.length?'迎撃中':'-');
  var cte=document.getElementById('core'),ctt=Math.ceil(g.core.hp||0)+' / '+Math.round(g.core.mhp||0);if(cte.textContent!=ctt)cte.textContent=ctt;cte.classList.toggle('low',(g.core.hp||0)<(g.core.mhp||1)*0.5);
  document.getElementById('msg').textContent=g.msg;
- document.getElementById('ver').textContent=(inApp()||window.__shot?'':'試作 v79 · ')+(g.chron?'第'+(g.chron.gen||1)+'代':'塔'+F+'階 · '+g.round+'周目')+' · '+phase();
+ document.getElementById('ver').textContent=(inApp()||window.__shot?'':'試作 v80 · ')+(g.chron?'第'+(g.chron.gen||1)+'代':'塔'+F+'階 · '+g.round+'周目')+' · '+phase();
  if(g.party&&g.wave==0)document.getElementById('wave').textContent=(g.mode=='vs'?'VS':(g.mode=='ura'?'裏':'')+g.st+'面');
  if(g.chal){document.getElementById('cd').textContent='残り '+Math.max(0,Math.ceil(CHALS[g.chal.i].lim-g.t))+' 秒';document.getElementById('wave').textContent=CHALS[g.chal.i].pg();}
  var wl=document.getElementById('wave').parentNode.firstChild,wlt=g.chal?'目標':'波';if(wl.nodeValue!=wlt)wl.nodeValue=wlt;
@@ -2530,8 +2561,11 @@ function cmdClick(ev){var t=ev.target,b;
  else if(b=t.closest('[data-creroll]')){summonReroll();}
  else if(b=t.closest('[data-cbr]')){cmdBrToggle(+b.getAttribute('data-cbr'));}
  else if(b=t.closest('[data-cbrgo]')){cmdBrGo();}
- else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'));}
- else if(b=t.closest('[data-land]')){var ln=+b.getAttribute('data-land');LSEL=ln===LSEL?null:ln;LGEN=0;}
+ else if(b=t.closest('[data-chdip]')){chDip(b.getAttribute('data-chdip'),+b.getAttribute('data-o'));}
+ else if(b=t.closest('[data-land]')){var ln=+b.getAttribute('data-land');LSEL=ln===LSEL?null:ln;LGEN=0;LPICK=0;LHELP=0;}
+ else if(t.closest('[data-chlpick]')){LPICK=1;}
+ else if(b=t.closest('[data-chlord]')){chLordSet(+b.getAttribute('data-chlord'));}
+ else if(t.closest('[data-chhelp]')){LHELP=LHELP?0:1;}
  else if(t.closest('[data-chrecall]')){chRecall();}
  else if(t.closest('[data-chpeek]')){chSetTab('nest');}
  else if(b=t.closest('[data-chgen]')){LGEN=+b.getAttribute('data-chgen');}
@@ -3273,7 +3307,7 @@ document.getElementById('sp0').onclick=function(){setSpeed(0);};
 document.getElementById('sp1').onclick=function(){setSpeed(1);};
 document.getElementById('blight').onclick=coreLight;
 document.getElementById('sp2').onclick=function(){setSpeed(2);};
-window.__t={chStart:chStart,chMarch:chMarch,chFort:chFort,chReach:chReach,chLands:chLands,chMine:chMine,chDef:chDef,chGens:chGens,chParty:chParty,chPartyPow:chPartyPow,chOdds:chOdds,landSel:function(i){LSEL=i;},LANDS:LANDS,chSetTab:chSetTab,chUI:chUI,chSell:chSell,chArms:chArms,chFrSt:chFrSt,chDip:chDip,chChief:chChief,chDipHTML:chDipHTML,chBreed:chBreed,chCap:chCap,chSeason:chSeason,chBattle:chBattle,chAct:chAct,chRecall:chRecall,chSiegeN:chSiegeN,chAdults:chAdults,chSumWhy:sumWhy,chBreedWhy:breedWhy,chPick:chPick,chron:function(){return g.chron;},pop:openPop,pick:summonPick,cands:sumCands,reroll:summonReroll,bloodOf:bloodOf,cmbList:cmbList,story:startStory,chal:startChal,chals:function(){return CHALS;},sumAt:summonAt,brDo:breedDo,boneGo:function(k,f){g.cmdBf=f;cmdBoneGo(k);},core:function(){return g.core;},cmd:function(){openSheet('cmd');},bone:boneAct,expChance:expChance,expBack:expBack,spName:spName,brdAdd:brdAdd,brd:function(){return BRD;},showDex:showDex,g:function(){return g;},step:function(d){step(d);},dig:digAt,promote:promote,hall:function(){return HALL;},PROMO:PROMO,view:function(f){g.view=f;},over:function(){return over;},launch:launch,reset:function(d){newGame(d||'normal');hideTitle();},save:saveGame,load:loadGame,dex:function(){return DEX;},cell:cellAt,grow:grow,F:function(){return F;},fx:function(){return fx.length;},tap:tapOpen,story:startStory,vs:startVs,stageClear:stageClear,train:train,carry:carryStep,rebirth:rebirth,army:armyPower,summon:summon,circles:function(){return g.circles;},chal:startChal,plant:plantStep,touches:touchesOpen,calm:calmTick,coreSay:coreSay,draw:function(){draw();},fxn:function(){return fx.length;},zoom:function(z,x,y){if(z===undefined)return [ZM,OX,OY];setZoom(z,x,y);},path:function(){return path;}};
+window.__t={chStart:chStart,plan:chSiegePlan,chD:chD,chTruce:chTruce,chAlertSt:chAlertSt,chLordSet:chLordSet,chLordC:chLordC,chNatLeft:chNatLeft,chHelper:chHelper,help:function(v){LHELP=v;},chMarch:chMarch,chFort:chFort,chReach:chReach,chLands:chLands,chMine:chMine,chDef:chDef,chGens:chGens,chParty:chParty,chPartyPow:chPartyPow,chOdds:chOdds,landSel:function(i){LSEL=i;},LANDS:LANDS,chSetTab:chSetTab,chUI:chUI,chSell:chSell,chArms:chArms,chFrSt:chFrSt,chDip:chDip,chChief:chChief,chDipHTML:chDipHTML,chBreed:chBreed,chCap:chCap,chSeason:chSeason,chBattle:chBattle,chAct:chAct,chRecall:chRecall,chSiegeN:chSiegeN,chAdults:chAdults,chSumWhy:sumWhy,chBreedWhy:breedWhy,chPick:chPick,chron:function(){return g.chron;},pop:openPop,pick:summonPick,cands:sumCands,reroll:summonReroll,bloodOf:bloodOf,cmbList:cmbList,story:startStory,chal:startChal,chals:function(){return CHALS;},sumAt:summonAt,brDo:breedDo,boneGo:function(k,f){g.cmdBf=f;cmdBoneGo(k);},core:function(){return g.core;},cmd:function(){openSheet('cmd');},bone:boneAct,expChance:expChance,expBack:expBack,spName:spName,brdAdd:brdAdd,brd:function(){return BRD;},showDex:showDex,g:function(){return g;},step:function(d){step(d);},dig:digAt,promote:promote,hall:function(){return HALL;},PROMO:PROMO,view:function(f){g.view=f;},over:function(){return over;},launch:launch,reset:function(d){newGame(d||'normal');hideTitle();},save:saveGame,load:loadGame,dex:function(){return DEX;},cell:cellAt,grow:grow,F:function(){return F;},fx:function(){return fx.length;},tap:tapOpen,story:startStory,vs:startVs,stageClear:stageClear,train:train,carry:carryStep,rebirth:rebirth,army:armyPower,summon:summon,circles:function(){return g.circles;},chal:startChal,plant:plantStep,touches:touchesOpen,calm:calmTick,coreSay:coreSay,draw:function(){draw();},fxn:function(){return fx.length;},zoom:function(z,x,y){if(z===undefined)return [ZM,OX,OY];setZoom(z,x,y);},path:function(){return path;}};
 document.getElementById('bdex').onclick=function(){holdTime();showDex();};document.getElementById('bmenu').onclick=function(){saveGame();setSpeed(0);heldSpeed=0;g.title=true;showTitle();};
 newGame('normal');g.title=true;showTitle();draw();ui();requestAnimationFrame(function(t){last=t;requestAnimationFrame(loop);});
 })();
