@@ -1,0 +1,86 @@
+title: 12月9日のショート題材
+lead: 海外フィード約430件と日本語の海外組ニュースから10件をClaudeが選びました（日本人6件・海外4件）。取材で前提が崩れたら次点に差し替えます。
+note: 水曜（9日）の朝7時に集めました。火曜夜の CL（バイエルン3-5スラビア、ヴィラ1-1PSG、バルサ2-1マンC など）が中心です。試合結果の自動取得（results）は HTTP 401 で失敗したため、分とスコアは取材で ESPN の試合データから確かめます。外した：遠藤航の1月退団の報道（12/1・12/3 に回あり、新しい一次の出どころが無い）、前田大然の出場時間（スコットランドは対象の欧州リーグ外）、中村敬斗のアシスト・旗手怜央（12/7 に回あり）、伊藤洋輝と板倉滉の玉突き移籍の噂（伊藤の回と同じ人・未確認）、大岩ジャパンのスペイン人コーチ（12/5 に回あり）、U-17・U-20日本代表（年代別）、女子W杯の抽選（対象外）、エムバペ誘拐計画の逮捕（事件）、メッシのバービー（MLS）。
+items:
+- num: 1
+  slot: 日本人（代表・記録）
+  head: 伊藤洋輝が今季とCLの初ゴール。ただしバイエルンはスラビア・プラハに3対5
+  why: 条件：代表・記録。12/6 の回とは別の試合の新しい事実。本人の言葉があればY、無ければX。
+  src: フットボールチャンネル（12/9）・kicker
+  url: https://www.footballchannel.jp/2026/12/09/post1061645/
+  fmt: news
+- num: 2
+  slot: 日本人（代表・大物クラブ）
+  head: 鈴木彩艶が欧州王者PSGと1対1。ロングパスで先制の起点に
+  why: 条件：代表・大物の名前。12/6 のパレス戦とは別の試合。本人の言葉があればY。
+  src: フットボールチャンネル（12/9）ほか5媒体
+  url: https://www.footballchannel.jp/2026/12/09/post1061642/
+  fmt: news
+- num: 3
+  slot: 日本人（記録・大物の名前）
+  head: 上田綺世、昨季開幕からのゴール数で上回るのはケイン・エムバペ・ハーランドらだけ
+  why: 条件：代表・記録・大物の名前。12/8 に取材したが出していない題（Opta の集計）。X。
+  src: フットボールゾーン（12/7、レキップ・Opta）
+  url: https://www.football-zone.net/archives/689128
+  fmt: news
+- num: 4
+  slot: 日本人（代表・本人の言葉）
+  head: 森保ジャパン最多の76試合は伊東純也。「今が一番、調子がいい」
+  why: 条件：代表・記録・本人の言葉→Y。12/7 のカップ戦の回とは別の話。12/8 に選んだが出していない題。
+  src: サッカーキング（12/7）
+  url: https://www.soccer-king.jp/news/japan/national/20261207/2235451.html
+  fmt: quote
+- num: 5
+  slot: 日本人（クラブの一大事）
+  head: 水多海斗・瀬古歩夢のル・アーヴル、DNCGが暫定で2部降格の処分
+  why: 日本人2人のクラブの新しい事実（財務監査の処分）。一次（DNCG・クラブの声明）で確かめる。X。
+  src: Foot Mercato（12/8）
+  url: https://www.footmercato.net/a7184099509187437079-la-dncg-retrograde-le-havre-a-titre-conservatoire
+  fmt: news
+- num: 6
+  slot: 日本人（代表・監督の言葉）
+  head: 菅原由勢を使わない理由をカリアリ監督が説明「すぐ変わる」
+  why: 条件：代表。監督の言葉。原文（イタリア語）で引き直す。X。
+  src: Football Tribe（12/9）
+  url: https://football-tribe.com/japan/2026/12/09/362416/
+  fmt: news
+- num: 7
+  slot: 海外（大物・本人の言葉）
+  head: ライスがアーセナルと2031年まで契約延長
+  why: 大物の名前・確定（クラブ発表）・本人の言葉→Y。
+  src: Sky Sports ほか7媒体
+  url: https://www.skysports.com/football/news/11661/13519251/declan-rice-contract-arsenal-midfielder-extends-deal-at
+  fmt: quote
+- num: 8
+  slot: 海外（大物・本人の言葉）
+  head: デ・ブライネがナポリ退団を認める「守られなかった約束があった」
+  why: 大物の名前・本人の言葉→Y。父の発言は本人の言葉と分ける。
+  src: A Bola・Gazzetta（12/8）
+  url: https://www.abola.pt/noticias/de-bruyne-admite-saida-do-napoles-houve-promessas-nao-cumpridas-2026120816564194
+  fmt: quote
+- num: 9
+  slot: 海外（大物の対決）
+  head: バルサがマンCに2対1。ラフィーニャの決勝点、ハーランドはGKのミスを逃さず
+  why: 大物の名前（ハーランド・ラフィーニャ・ロドリの古巣戦）。X。
+  src: MARCA・ESPN（12/8）
+  url: https://www.marca.com/futbol/champions-league/cronica/2026/12/08/raphinha-enfermo-gol.html
+  fmt: news
+- num: 10
+  slot: 海外（大物）
+  head: モウリーニョ「感触は良い」。エムバペは今夜のアーセナル戦へ
+  why: 大物の名前。監督の言葉。12/8 に選んだが出していない題の続報。X。
+  src: ESPN（12/8）
+  url: https://www.espn.com/soccer/story/_/id/50723998/mourinho-kylian-mbappe-injury-arsenal
+  fmt: news
+- num: 11
+  slot: 次点（大物）
+  head: レアル・マドリードのペレス会長がアキレス腱断裂で手術
+  why: 次点。
+  src: ESPN（12/8）
+  url: https://www.espn.com/soccer/story/_/id/50721192/real-madrid-florentino-perez-achilles
+- num: 12
+  slot: 次点（本人の言葉）
+  head: アリソンが契約延長を望む「私の意思は残ること」
+  why: 次点。
+  src: Sky Sports・サッカーキング（12/8）
+  url: https://www.skysports.com/football/live-blog/11661/13025501/liverpool-transfer-news-rumours-and-gossip-live-updates-and-latest-on-deals-signings-loans-and-contracts
