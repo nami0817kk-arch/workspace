@@ -152,6 +152,8 @@ button.card:hover,button.card:focus-visible{transform:translateY(-4px);outline:2
 #cut.go{animation:cut .85s ease-out}#cut.go span{animation:cutl .25s ease-out}#cut.go b{animation:cutr .25s ease-out}@keyframes cut{0%{opacity:0;transform:scaleY(.1)}12%,72%{opacity:1;transform:none}100%{opacity:0}}@keyframes cutl{from{transform:translateX(-220px)}}@keyframes cutr{from{transform:translateX(220px)}}
 summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:pointer;text-align:center}
 #pad[data-evo='1'] button{border-color:#ffd86a}#pad[data-evo='2'] button{border-color:#ff8a3c;box-shadow:0 0 8px rgba(255,138,60,.5)}
+.howto{margin:0;padding:0 4px;list-style:none;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:14px;line-height:1.6;color:var(--muted)}.howto b{color:var(--gold);margin-right:2px}
+#roster{gap:4px}#roster .frow[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:rgba(232,194,90,.16)}#roster .frow .no{font-size:18px}
 .squad{display:flex;gap:2px;justify-content:center;min-height:44px}.squad img{width:44px;height:44px;image-rendering:pixelated}.squad i{width:40px;height:40px;margin:2px;border:1px dashed rgba(232,194,90,.4);border-radius:8px}
 .coins{font-family:var(--display);font-weight:700;color:var(--gold);font-size:18px}
 .rank{display:flex;flex-direction:column;gap:5px;margin:6px 0 10px;text-align:left}
@@ -185,17 +187,24 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
       <div class="forms" id="leads"></div>
       <button class="back" id="same" type="button" hidden></button>
       <h3 id="rosterHead">兵舎から連れて行く（選ばなくてもよい）</h3>
-      <div class="cards" id="roster"></div>
+      <div class="form" id="roster"></div>
       <button class="go" id="start" type="button">出撃</button>
       <p class="small" id="memorial"></p>
-      <h3>カードの解放</h3>
-      <div class="shop" id="locks"></div>
+      <details style="width:100%"><summary id="coinT">工房：コインで基礎を上げる</summary><div class="coins" id="coins"></div><div class="shop" id="shop"></div></details>
       <details style="width:100%"><summary id="bookT"></summary><div class="shop" id="book"></div></details>
-      <h3>工房：コインで基礎を上げる</h3>
-      <div class="coins" id="coins"></div>
-      <div class="shop" id="shop"></div>
-      <p class="small"><b>先頭の仲間の職業で、陣形の技が変わる。</b>敵も隊形を組んで来る。効く技で崩すと、3秒間よく効く。技でたくさん巻き込むと「決まった！」。後ろの仲間が続けて力を使い、次の技へもすぐつなげられる。敵の頭の上に印が出たら、決まった陣形で返す（突→横陣、弓→密集、囲→円陣、盾→楔）。見切ると技の威力が2倍、失敗すると隊列が乱れて技が出せず、先頭の仲間がいちばん傷つく。隣に並べて勝った2人には絆が育つ。倒れた仲間は傷を負い、次の戦いを休ませると治る。傷のまま倒れると、その回は隊を離れて兵舎へ戻る。兵舎に残れるのは15人まで。</p>
-      <p class="small">移動：画面をドラッグ（スマホ）／ WASD・矢印キー（PC）<br>陣形：右下の盤を押す、または真ん中から弾く（PCは 1〜5 キー）。必殺技は盤の右上の丸いボタン（PCは 6 キー）、1戦に1回。たくさん巻き込んで「決まった！」が出ると、待たずに次の技へつなげられる。<br>縦一列で敵をぐるっと囲むと、輪の中の敵をまとめて吹き飛ばせる。</p>
+      <details style="width:100%"><summary>新しい仲間の解放</summary><div class="shop" id="locks"></div></details>
+      <details style="width:100%"><summary>遊び方</summary><ul class="howto">
+        <li><b>進み方</b>　道を選んで7戦。7戦目で魔王が待つ。勝つたびに、仲間を1人加える（満員なら入れ替え）・1人を進化させる・隊を強くする</li>
+        <li><b>動かし方</b>　画面をドラッグ（PCは WASD・矢印キー）</li>
+        <li><b>陣形の技</b>　右下の盤を押して陣形を変えると、その瞬間に技が出る（PCは 1〜5 キー）。技は先頭の仲間の職業で変わる。たくさん巻き込むと「決まった！」で、次の技へすぐつなげられる</li>
+        <li><b>連携技</b>　決まった職業の組み合わせがそろうと、盤の角に丸いボタンが出る。光ったら押す（PCは 7〜9 キー）。2人の技と、3人の大技がある</li>
+        <li><b>必殺技</b>　盤の右上の大きな丸いボタン。1戦に1回（PCは 6 キー）</li>
+        <li><b>敵の構え</b>　敵の頭の上に印が出たら、決まった陣形で返す（突→横陣、弓→密集、囲→円陣、盾→楔）。見切ると技の威力が2倍、失敗すると隊列が乱れる</li>
+        <li><b>敵の隊形</b>　敵も隊形を組んで来る。効く技で崩すと、3秒間よく効く</li>
+        <li><b>囲む</b>　縦一列で敵をぐるっと囲むと、輪の中の敵をまとめて吹き飛ばせる</li>
+        <li><b>絆</b>　隣に並べて勝った2人は絆が育ち、力を貸し合う。4つで絆技を覚える</li>
+        <li><b>傷</b>　倒れた仲間は傷を負い、次の戦いを休ませると治る。傷のまま倒れると、その回は隊を離れて兵舎へ戻る。兵舎に残れるのは15人まで</li>
+      </ul></details>
       <button class="sub" id="reset" type="button">兵舎の記録を消す</button>
     </div>
   </div>
@@ -228,7 +237,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
     </div>
   </div>
   <div class="overlay" id="paused" hidden>
-    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button></div>
+    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button><button class="sub" id="quit" type="button">この回をあきらめて兵舎へ</button></div>
   </div>
   <div class="overlay" id="over" hidden>
     <div class="box">
@@ -390,7 +399,7 @@ function renderLocks(){
     return `<button type="button" disabled style="opacity:${got?1:.7}"><b>${got?'✓ ':''}${CARDS[k].name}（${CARDS[k].job}）</b><span>${got?CARDS[k].desc:'条件：'+l.cond}</span></button>`}).join('');
 }
 function renderShop(){renderLocks();renderBook();
-  $('coins').textContent=`コイン ${SAVE.coins}枚`;
+  $('coinT').textContent=`工房（コイン ${SAVE.coins||0}枚）`;$('coins').textContent=`コイン ${SAVE.coins}枚`;
   $('shop').innerHTML=UPGRADES.map(u=>{const l=up(u.id),done=l>=u.max,c=done?0:u.cost(l);
     return `<button type="button" data-u="${u.id}" ${done||SAVE.coins<c?'disabled':''}><b>${u.name}　Lv ${l}/${u.max}</b><span>${u.desc}</span><em>${done?'最大':`${c}枚`}</em></button>`}).join('');
 }
@@ -423,7 +432,8 @@ $('leads').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 function sameSquad(){const l=SAVE.last;if(!l){showTitle();return}setLead(l.lead);const ids=new Set(SAVE.roster.map(u=>u.uid));selected=new Set(l.ids.filter(id=>ids.has(id)).slice(0,maxSel()));start()}
 $('same').addEventListener('click',sameSquad);
 function renderRoster(){$('rosterHead').hidden=!SAVE.roster.length;
-  $('roster').innerHTML=SAVE.roster.map(u=>unitCard(u,'button',`type="button" data-id="${u.uid}" aria-pressed="${selected.has(u.uid)}"`)).join('');
+  $('roster').innerHTML=SAVE.roster.map(u=>{const c=CARDS[u.type],on=selected.has(u.uid);
+    return `<button type="button" class="frow pick" data-id="${u.uid}" aria-pressed="${on}"><span class="no">${on?'✓':''}</span><img src="${portrait(u.type,c.monster?ENEMY[u.type].color:JOBS[c.job].color)}" alt=""><span><b>${esc(u.name)}</b> <small style="display:inline">${c.name} <span class="gold">${'★'.repeat(u.star)}</span>・倒した ${u.kills}</small><small>技「${SKILLS[u.type].name}」・素質 ${u.known?u.trait:'？？？'}</small></span><span></span></button>`}).join('');
   $('roster').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',selected.has(b.dataset.id)));
   {const n=maxSel()-selected.size;$('start').textContent=n?`仲間を${n}人集める`:'この隊で出撃';}
 }
@@ -503,7 +513,7 @@ const bkey=(a,b)=>[a.uid,b.uid].sort().join('|'),bondOf=(a,b)=>SAVE.bonds[bkey(a
 const bonded=(a,j)=>!!a.bd&&a.bd.includes(j);
 function tickBonds(){G.allies.forEach((a,i)=>{a.bd=[];for(const b of[G.allies[i-1],G.allies[i+1]])if(b&&bondOf(a.u,b.u)>=2)a.bd.push(b.job)})}
 function raiseBonds(){for(let i=1;i<G.allies.length;i++){const a=G.allies[i-1],b=G.allies[i],n=bondOf(a.u,b.u);if(n>=4)continue;SAVE.bonds[bkey(a.u,b.u)]=n+1;
-  if(n+1===2)toast(`${a.u.name}と${b.u.name}に絆が生まれた。隣にいると力を貸し合う`);if(n+1===4)toast(`${a.u.name}と${b.u.name}が二人技「${pairName(a.job,b.job)}」を覚えた`)}}
+  if(n+1===2)toast(`${a.u.name}と${b.u.name}に絆が生まれた。隣にいると力を貸し合う`);if(n+1===4)toast(`${a.u.name}と${b.u.name}が絆技「${pairName(a.job,b.job)}」を覚えた`)}}
 function pairTech(){const ps=[];for(let i=1;i<G.allies.length;i++)if(bondOf(G.allies[i-1].u,G.allies[i].u)>=4)ps.push([G.allies[i-1],G.allies[i]]);if(!ps.length)return;
   const [A,B]=pick(ps);G.pairs=(G.pairs||0)+1;later(.35,()=>{const p=G.player;G.fx.push({type:'skill',x:p.x,y:p.y+26,v:`${A.u.name}と${B.u.name}「${pairName(A.job,B.job)}」`,life:1.6,t:0,color:'#ffd86a'});sfx('win');G.shake=Math.max(G.shake,10);
     const pw=techPow()*.35;for(const a of[A,B]){
@@ -644,13 +654,13 @@ const RELICS={
   bell:{name:'こだまの鐘',desc:'3回に1回、技が少しあとにもう一度起きる'},
   hammer:{name:'崩しの槌',desc:'敵の隊形を崩すと、すべての技がすぐ使えるようになる'},
   feather:{name:'風の羽',desc:'技を出してから1.2秒間、全員が攻撃を受けない'},
-  lamp:{name:'誓いのともし火',desc:'「騎士の誓い」を1つもらう。使った「託された力」は、戦いのたびに戻ってくる'},
+  lamp:{name:'誓いのともし火',desc:'下の紫のボタンで使える守りの力（20秒間、全員の受けるダメージ -50%）をもらう。使っても、次の戦いでまた使える'},
   cup:{name:'渇きの杯',desc:'技に巻き込んだ敵1体につき、主人公の体力が2回復'},
   crown:{name:'背水の冠',desc:'主人公の体力が半分より少ないあいだ、技の待ち時間が半分・威力 +30%'},
 };
 const has=k=>!!(G&&G.relics.includes(k));
 function openRelic(){G.state='level';const ks=shuffle(Object.keys(RELICS).filter(k=>!has(k))).slice(0,3);G.lvOpts=ks.map(k=>({k:'relic',r:k}));
-  $('lvTitle').textContent=G.stage?'勝った！ 宝をひとつ選ぶ':'出発の宝をひとつ選ぶ';$('lvSub').textContent='この回が終わるまで効く。選んだ宝で、戦い方が変わる';
+  $('lvTitle').textContent=G.stage?won()+'宝をひとつ選ぶ':'出発の宝をひとつ選ぶ';$('lvSub').textContent='この回が終わるまで効く。選んだ宝で、戦い方が変わる';
   $('lvOpts').innerHTML=ks.map((k,i)=>`<button type="button" data-i="${i}"><b>${RELICS[k].name}</b><span>${RELICS[k].desc}</span></button>`).join('');
   $('lvCards').innerHTML='';$('lvup').hidden=false;$('lvOpts').querySelector('button').focus()}
 function takeRelic(k){G.relics.push(k);if(k==='lamp'){const w={w:'騎士',from:'いにしえの騎士'};G.wills.push(w);G.willAll.push(w)}toast(`${RELICS[k].name}を手に入れた`);sfx('win');$('lvup').hidden=true;resumePlay()}
@@ -735,7 +745,7 @@ function endBattle(){const w=SAVE.st.won,p=G.player;w[G.road.m]++;if(G.road.dang
   for(const a of G.party)if(!a.was)a.hp=Math.min(a.maxHp,a.hp+a.maxHp*.2);
   G.draw=[];G.rec=!G.freed.length;G.proQ=true;
     G.lvq=G.stage===1&&G.road.m==='hunt'?2:1;G.relicQ=G.stage===1&&G.road.m!=='rescue'||G.road.danger;
-  G.roads=nextOf(G.stage-1,G.road.i).map(j=>G.map[G.stage][j]).sort((x,y)=>x.danger-y.danger);G.road=G.roads[0];if(!G.party.length){G.need=1;G.rec=false}resumePlay();}
+  G.hdr=1;G.roads=nextOf(G.stage-1,G.road.i).map(j=>G.map[G.stage][j]).sort((x,y)=>x.danger-y.danger);G.road=G.roads[0];if(!G.party.length){G.need=1;G.rec=false}resumePlay();}
 // 助けた仲間：1人は隊へ、残りは兵舎へ
 // 戦いの前：道を選び、並びを決める
 const relicLine=()=>G.relics.map(k=>`<b class="gold">${RELICS[k].name}</b>　${RELICS[k].desc}`).join('<br>');
@@ -1263,13 +1273,14 @@ function mixHtml(type,skip){const c=CARDS[type],j=JOBS[c.job],ps=G.party.filter(
   return now.slice(0,4).map(q=>`<small class="on">◎ ${q.big?'3人の大技':'連携技'}「${q.name}」　${q.desc}</small>`).join('')+(soon?`<small>あと${lack(soon)[0]}系1人で、大技「${soon.name}」</small>`:'')+(rest.length?`<small>相性のいい相手：${rest.join('・')}</small>`:'')+
     `<small class="${n===j.need?'on':''}">${n===j.need?`◎ ${c.job}が${j.need}人そろう！　${j.desc}`:n>j.need?`${c.job}は、もうそろっている（${j.desc}）`:`${c.job}${j.need}人で ${j.desc}（今${n-1}人）`}</small>`}
 const squadHtml=()=>`<span class="squad">${G.party.map(a=>`<img src="${portrait(look(a),'#e8c25a')}" alt="${a.c.name}">`).join('')}${'<i></i>'.repeat(Math.max(0,G.need||cap()-G.party.length))}</span>`;
+const won=()=>{const w=G.hdr?'勝った！ ':'';G.hdr=0;return w};
 function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.need>0,full=G.party.length>=cap();
   if(!G.draw.length){const N=first?3:3+up('pick'),ok=t=>CARDS[t].kind!=='heal'||G.party.filter(a=>a.c.kind==='heal').length<2,vs=SAVE.roster.filter(u=>ok(u.type)&&!G.gone.includes(u.uid)&&!(G.out||[]).includes(u.uid)&&!G.party.some(a=>a.u.uid===u.uid)),v=vs.length&&Math.random()<.6?pick(vs):null;if(v)G.draw.push({u:v,old:true});
     const pool=first?humans():[...humans(),...(G.road.danger?['orc','ogre']:['goblin','slime'])];
     for(const t of shuffle(pool.filter(t=>(!v||t!==v.type)&&ok(t))).slice(0,N-(v?1:0))){const u=makeUnit(t,G.draw.map(x=>x.u));u.known=true;if(G.stage>2){u.star=2;u.kills=25}G.draw.push({u})}
     if(first&&![...G.party.map(a=>a.u),...G.draw.map(x=>x.u)].some(u=>u.star>1)){const u=pick(G.draw.filter(x=>!x.old)).u;u.star=2;u.kills=25}checkpoint()}
   const fr=G.draw[0].freed;
-  $('lvTitle').textContent=first?`仲間を選ぶ（あと${G.need}人）`:fr?'助けた仲間を迎える':full?'仲間を入れ替える？':'勝った！ 仲間を1人加える';
+  $('lvTitle').textContent=first?`仲間を選ぶ（あと${G.need}人）`:won()+(fr?'助けた仲間を迎える':full?'仲間を入れ替える？':'仲間を1人加える');
   $('lvSub').innerHTML=squadHtml()+(first?(G.party.length?'勝つたびに、仲間は増えていく':'先頭の職業で、陣形の技が決まる（並び順はあとで変えられる）'):full?`隊は満員（${cap()}人）。入れ替えると、武器・鍛えた分・進化・覚醒を新しい仲間が引き継ぐ`:`隊は${cap()}人まで（今${G.party.length}人）`)+(fr?'<br>選ばなかった仲間は兵舎へ入る':'');
   $('lvOpts').innerHTML=first?'':'<button type="button" class="back" data-skip="1"><b>今の隊のまま進む</b></button>';
   $('lvCards').innerHTML=G.draw.map(({u,old},i)=>{const c=CARDS[u.type],j=JOBS[c.job];
@@ -1290,8 +1301,8 @@ function takeSwap(k){const o=G.lvOpts[0],old=G.party[k];if(!old||o.k!=='swap')re
 // 進化：1勝につき1人。職業を変えるか、今の職業を極めるか
 const PROMO={knight:['heavy','paladin'],lancer:['heavy','paladin'],archer:['hunter','arbalest'],mage:['witch','icemage','thunder'],cleric:['nun','bard'],thief:['assassin','hunter'],slime:['golem','shaman'],goblin:['orc','wraith'],orc:['ogre','golem'],
   heavy:['paladin'],paladin:['heavy'],hunter:['arbalest'],arbalest:['hunter'],witch:['icemage','thunder'],icemage:['witch','thunder'],thunder:['witch','icemage'],nun:['bard'],bard:['nun'],assassin:['hunter'],ogre:['golem'],golem:['ogre'],shaman:['wraith'],wraith:['shaman']};
-function openPromo(){G.state='level';G.lvOpts=[{k:'promo'}];$('lvTitle').textContent='誰を進化させる？';$('lvSub').textContent='1回勝つごとに1人。姿が変わり、攻撃・体力・回復 +40%。次の画面で職業の道を選ぶ';$('lvOpts').innerHTML='';
-  $('lvCards').innerHTML='<div class="form">'+G.party.map((a,k)=>`<button type="button" class="frow pick" data-y="${k}" ${a.pro?'disabled':''}>${formCells(a,k)}<span>${a.pro?'<small>進化ずみ</small>':''}</span></button>`).join('')+'</div>';$('lvup').hidden=false;$('lvup').scrollTop=0}
+function openPromo(){G.state='level';G.lvOpts=[{k:'promo'}];$('lvTitle').textContent=won()+'誰を進化させる？';$('lvSub').textContent='1回勝つごとに1人。姿が変わり、攻撃・体力・回復 +40%。次の画面で職業の道を選ぶ';$('lvOpts').innerHTML='';
+  $('lvCards').innerHTML='<div class="form">'+G.party.map((a,k)=>`<button type="button" class="frow pick" data-y="${k}" ${a.pro?'disabled':''}>${formCells(a,k,a.pro?'進化ずみ':`進める道：${(PROMO[a.u.type]||[]).map(t=>CARDS[t].name).join('・')}、または${a.c.name}を極める`)}<span></span></button>`).join('')+'</div>';$('lvup').hidden=false;$('lvup').scrollTop=0}
 function promoWho(k){const a=G.party[k];if(!a||a.pro)return;const ts=[...(PROMO[a.u.type]||[]),a.u.type];G.lvOpts=[{k:'path',a:k,ts}];$('lvTitle').textContent=`${a.u.name}の進む道`;$('lvSub').textContent=`今は${a.c.name}。どの道でも、攻撃・体力・回復 +40%。職業が変わると、技も変わる`;
   $('lvOpts').innerHTML='<button type="button" class="back" data-back="p"><b>戻る</b></button>';
   $('lvCards').innerHTML=ts.map((t,i)=>{const c=CARDS[t],j=JOBS[c.job],same=t===a.u.type;return `<button type="button" class="cand" style="--jc:${j.color}" data-z="${i}"><img src="${portrait(ART[t+2]?t+2:t,j.color)}" alt=""><span><b>${same?`${c.name}を極める`:c.name}</b><small>${c.desc}</small><small>技「${SKILLS[t].name}」${SKILLS[t].desc}</small>${mixHtml(t,a)}</span></button>`}).join('');$('lvup').scrollTop=0}
@@ -1312,7 +1323,7 @@ function openLevel(){
   if(G.allies.length)opts.push({k:'mend',name:'隊列の手当て',desc:'主人公と仲間全員の体力を半分回復'});
   const head=opts.filter(o=>o.k==='summon'||o.k==='awaken'),rest=shuffle(opts.filter(o=>o.k!=='summon'&&o.k!=='awaken'));
   G.lvOpts=[...head,...rest].slice(0,4);
-  $('lvTitle').textContent='勝った！ 隊が強くなった';$('lvSub').innerHTML=grewHtml()+'次の戦いの前に、ひとつ選ぶ'+(G.lvq>1?`（このあと、もう${G.lvq-1}回）`:'');
+  $('lvTitle').textContent=won()+'隊が強くなった';$('lvSub').innerHTML=grewHtml()+'次の戦いの前に、ひとつ選ぶ'+(G.lvq>1?`（このあと、もう${G.lvq-1}回）`:'');
   $('lvOpts').innerHTML=G.lvOpts.map((o,i)=>`<button type="button" data-i="${i}"><b>${o.name}</b><span>${o.desc}</span></button>`).join('');
   $('lvCards').innerHTML='';$('lvup').hidden=false;$('lvOpts').querySelector('button').focus();
 }
@@ -1343,9 +1354,9 @@ function lvApply(t){const a=G.allies[t],o=G.lvSel;if(!a||!o)return;const k0=a.s.
 $('lvOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.skip){skipRecruit();return}if(b.dataset.back){({r:openRecruit,p:openPromo}[b.dataset.back]||openLevel)();return}lvChoose(+b.dataset.i);});
 $('lvCards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.n!==undefined)takeRecruit(+b.dataset.n);else if(b.dataset.x!==undefined)takeSwap(+b.dataset.x);else if(b.dataset.y!==undefined)promoWho(+b.dataset.y);else if(b.dataset.z!==undefined)promoTo(+b.dataset.z);else if(b.dataset.t!==undefined)lvApply(+b.dataset.t);});
 // 隊列の並べ替え
-function formCells(a,i){const c=a.c,u=portrait(look(a));
-  const lead=G.party.find(x=>!x.rest)===a,pos=a.rest?`休む：勝つと体力が半分戻る${a.wound?'・傷も治る':''}`:a.wound?'<span class="danger">傷：体力 -30%。また倒れると、この回は隊を離れる。休むと治る</span>':lead?'先頭：この職業で陣形の技が決まる':`技が決まると：${SUPPORT[a.job]}`;
-  return `<span class="no">${i+1}</span>${u?`<img src="${u}" alt="">`:'<span></span>'}<span><b>${esc(a.u.name)}</b> <small style="display:inline">${c.name}${'★'.repeat(a.u.star)}${a.tr?` 鍛${a.tr}`:''}${a.aw?' <span style="color:#ffd86a">覚醒</span>':a.wp&&a.pro?' <span style="color:#ffd86a">覚醒できる</span>':''}${a.wp?'・'+WEAPONS[a.wp].name:''}</small><i class="hp"><i style="width:${a.hp/a.maxHp*100}%"></i></i><small class="pos">${pos}</small></span>`}
+function formCells(a,i,note){const c=a.c,u=portrait(look(a));
+  const lead=G.party.find(x=>!x.rest)===a,pos=a.rest?`休む：勝つと体力が半分戻る${a.wound?'・傷も治る':''}`:a.wound?'<span class="danger">傷：体力 -30%。また倒れると、この回は隊を離れる。休むと治る</span>':lead?'先頭：この職業で陣形の技が決まる':`技が決まると：${SUPPORT[a.job]}`;const pos2=note||pos;
+  return `<span class="no">${i+1}</span>${u?`<img src="${u}" alt="">`:'<span></span>'}<span><b>${esc(a.u.name)}</b> <small style="display:inline">${c.name}${'★'.repeat(a.u.star)}${a.tr?` 鍛${a.tr}`:''}${a.aw?' <span style="color:#ffd86a">覚醒</span>':a.wp&&a.pro?' <span style="color:#ffd86a">覚醒できる</span>':''}${a.wp?'・'+WEAPONS[a.wp].name:''}</small><i class="hp"><i style="width:${a.hp/a.maxHp*100}%"></i></i><small class="pos">${pos2}</small></span>`}
 function formIcon(k){const pts={snake:[[30,15],[22,15],[14,15],[6,15]],line:[[32,3],[32,11],[32,19],[32,27]],ring:[[22,3],[33,15],[22,27],[11,15]],wedge:[[34,15],[26,8],[26,22],[18,3],[18,27]],box:[[30,8],[30,22],[14,8],[14,22]]}[k];
   return `<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="4" fill="#e8c25a"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#8fb3e8"/>`).join('')}<path d="M40 15l-4-3v6z" fill="#efe2c2"/></svg>`}
 function renderForms(id){$('techT').textContent=`先頭が「${leadJob()||'なし'}」のときの技`;$(id).innerHTML=Object.entries(FORMS).map(([k,f])=>`<button type="button" data-form="${k}" aria-pressed="${G.form===k}">${formIcon(k)}<b>${f.name}「${techOf(k).name}」${fl(k)?` ${'◆'.repeat(fl(k))}`:''}</b><span style="color:var(--ink)">${techOf(k).desc}</span>${(g=>g.length?`<span class="good">◎ ${g.map(f=>QDEF[f].name).join('・')}に効く</span>`:'')(G.road.f.filter(f=>(GOOD[techOf(k).name]||'').split(' ').includes(f)))}${(q=>q?`<span class="good">返し：「${MV[q].g}」の構えを${MV[q].do}</span>`:'')(Object.keys(MV).find(q=>MV[q].k===k))}<span>ふだん：${f.desc}</span></button>`).join('');}
@@ -1354,7 +1365,7 @@ function renderForm(id){renderForms('formsPrep');renderLinks();const el=$(id);if
   el.innerHTML=G.allies.map((a,i)=>`<div class="frow${a.rest?' resting':''}${a.wound?' hurt':''}">${formCells(a,i)}<span class="mv"><button type="button" class="rest" data-rest="${i}" aria-pressed="${!!a.rest}">${a.rest?'休む':'出る'}</button><button type="button" data-f="${id}" data-up="${i}" ${i?'':'disabled'} aria-label="前へ">↑</button><button type="button" data-f="${id}" data-dn="${i}" ${i<G.allies.length-1?'':'disabled'} aria-label="後ろへ">↓</button></span></div>${bondRow(a)}`).join('');}
 // 次に出る仲間との絆
 function bondRow(a){if(a.rest)return'';const go=G.allies.filter(x=>!x.rest),b=go[go.indexOf(a)+1];if(!b)return'';const n=bondOf(a.u,b.u);
-  return `<div class="bond${n>=2?' on':''}">絆 ${dia(n)}　${n>=4?`二人技「${pairName(a.job,b.job)}」　`:''}${n>=2?`${esc(a.u.name)}：${BOON[b.job]}　${esc(b.u.name)}：${BOON[a.job]}`:`あと${2-n}回 隣で勝つと助け合う`}</div>`}
+  return `<div class="bond${n>=2?' on':''}">絆 ${dia(n)}　${n>=4?`絆技「${pairName(a.job,b.job)}」　`:''}${n>=2?`${esc(a.u.name)}：${BOON[b.job]}　${esc(b.u.name)}：${BOON[a.job]}`:`あと${2-n}回 隣で勝つと助け合う`}</div>`}
 function moveAlly(i,d){const j=i+d;if(j<0||j>=G.allies.length)return;const A=G.allies;[A[i],A[j]]=[A[j],A[i]];}
 for(const id of ['formPrep'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.rest!==undefined){const a=G.allies[+b.dataset.rest];a.rest=!a.rest;renderPrep();return}
@@ -1364,9 +1375,11 @@ for(const id of ['formPrep'])$(id).addEventListener('click',e=>{const b=e.target
 function togglePause(){
   if(!G)return;
   if(G.state==='play'){G.state='pause';
-    $('pauseGoal').textContent=`${MISSIONS[G.road.m].name}：${MISSIONS[G.road.m].desc}。${MISSIONS[G.road.m].hint}`;$('pauseRelic').innerHTML=relicLine();$('paused').hidden=false;}
+    $('pauseGoal').textContent=`${MISSIONS[G.road.m].name}：${MISSIONS[G.road.m].desc}。${MISSIONS[G.road.m].hint}`;$('pauseRelic').innerHTML=relicLine();$('paused').hidden=false;$('quit').textContent='この回をあきらめて兵舎へ';quitArmed=false;}
   else if(G.state==='pause'){$('paused').hidden=true;G.state='play';last=performance.now();}
 }
+let quitArmed=false;$('quit').addEventListener('click',()=>{if(G.state!=='pause')return;if(!quitArmed){quitArmed=true;$('quit').textContent='もう一度押すと、この回は終わる';return}
+  $('paused').hidden=true;gameOver(false,'この回をあきらめた')});
 $('pause').addEventListener('click',togglePause);$('resume').addEventListener('click',togglePause);
 
 function fmt(t){t=Math.max(0,t)|0;return `${t/60|0}:${String(t%60).padStart(2,'0')}`}
@@ -1376,10 +1389,10 @@ function trimRoster(keep){const ks=new Set(SAVE.roster.slice().sort((a,b)=>keep.
 function gameOver(win,why){G.state='over';SAVE.run=null;
   const coins=Math.floor(G.kills/4)+G.stage*20+(win?120:0)+G.bonusCoins;SAVE.coins=(SAVE.coins||0)+coins;G.coins=coins;
   SAVE.runs++;SAVE.last={lead:G.lead,ids:G.party.map(a=>a.u.uid).concat(G.gone)};SAVE.far=Math.max(SAVE.far||0,G.stage);
-  G.left=trimRoster(new Set());
+  G.left=trimRoster(new Set(G.party.map(a=>a.u.uid)));
   const newly=Object.keys(LOCKS).filter(k=>!SAVE.unlocked.includes(k)&&LOCKS[k].ok(SAVE.st));SAVE.unlocked.push(...newly);if(win)SAVE.clears=(SAVE.clears||0)+1;save();
   $('overTitle').textContent=win?'魔王を討ち取った！':why;if(win)sfx('win');
-  $('res').innerHTML=`<dt>主将</dt><dd>${LD().name}</dd><dt>勝った戦い</dt><dd>${G.stage}/${LAST}</dd><dt>かかった時間</dt><dd>${fmt(G.t)}</dd><dt>倒した敵</dt><dd>${G.kills}</dd><dt>陣形の技</dt><dd>${G.techs||0}回（決まった ${G.great||0}回）</dd><dt>崩した敵の隊形</dt><dd>${G.broke||0}隊</dd><dt>敵の構えを見切った</dt><dd>${G.reads||0}回（乱された ${G.misses||0}回）</dd><dt>必殺技</dt><dd>${G.ults||0}回</dd><dt>二人技</dt><dd>${G.pairs||0}回</dd><dt>手に入れた宝</dt><dd>${G.relics.map(k=>RELICS[k].name).join('・')||'なし'}</dd><dt>隊列で囲んだ</dt><dd>${G.loops}回</dd><dt>連携技</dt><dd>${G.combos||0}回（見つけた組 ${(SAVE.st.combos||[]).length}/${COMBOS.length}）</dd><dt>手に入れたコイン</dt><dd>${G.coins}枚（工房で使える）</dd>`;
+  $('res').innerHTML=`<dt>主将</dt><dd>${LD().name}</dd><dt>勝った戦い</dt><dd>${G.stage}/${LAST}</dd><dt>かかった時間</dt><dd>${fmt(G.t)}</dd><dt>倒した敵</dt><dd>${G.kills}</dd>${[['陣形の技',G.techs,`${G.techs}回（決まった ${G.great||0}回）`],['崩した敵の隊形',G.broke,`${G.broke}隊`],['敵の構えを見切った',G.reads||G.misses,`${G.reads||0}回（乱された ${G.misses||0}回）`],['必殺技',G.ults,`${G.ults}回`],['絆技',G.pairs,`${G.pairs}回`],['連携技',G.combos,`${G.combos}回（見つけた組 ${(SAVE.st.combos||[]).length}/${COMBOS.length}）`],['隊列で囲んだ',G.loops,`${G.loops}回`],['手に入れた宝',G.relics.length,G.relics.map(k=>RELICS[k].name).join('・')]].filter(r=>r[1]).map(([k,,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}<dt>手に入れたコイン</dt><dd>${G.coins}枚（工房で使える）</dd>`;
   const sec=(h,list,empty)=>`<h3>${h}</h3><p class="names">${list.length?list.map(esc).join('、'):empty}</p>`;
   const fallenSet=new Set(G.fallen);
   const rows=Object.entries(G.dmgLog).map(([k,r])=>({k,r})).filter(x=>x.r.d>0).sort((a,b)=>b.r.d-a.r.d).slice(0,8),top=rows.length?rows[0].r.d:1;
