@@ -251,7 +251,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
       <h2 id="overTitle">主人公が倒れた</h2>
       <dl class="res" id="res"></dl>
       <div id="runlog"></div>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="go" id="again2" type="button">前と同じ隊でもう一度</button><button class="back" id="again" type="button">兵舎へ戻る</button></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="go" id="again2" type="button" hidden>前と同じ隊でもう一度</button><button class="go" id="again" type="button">最初の画面へ</button></div>
     </div>
   </div>
 </div>
@@ -424,7 +424,7 @@ let selected=new Set();
 function showTitle(){
   save();selected=new Set();
   if(LEADS[SAVE.lead])lead=SAVE.lead;renderLeads();
-  const l=SAVE.last,n=l?Math.min(LEADS[l.lead].cap,LEADS[l.lead].n+up('start'),l.ids.filter(id=>SAVE.roster.some(u=>u.uid===id)).length):0;$('same').hidden=!n;if(n)$('same').textContent=`前の仲間と出る（${LEADS[l.lead].name}と${n}人）`;
+  const l=SAVE.last,n=l?Math.min(LEADS[l.lead].cap,LEADS[l.lead].n+up('start'),l.ids.filter(id=>SAVE.roster.some(u=>u.uid===id)).length):0;$('same').hidden=true;if(n)$('same').textContent=`前の仲間と出る（${LEADS[l.lead].name}と${n}人）`;
   renderShop();
   renderRoster();
   const f=SAVE.fallen;
@@ -438,7 +438,7 @@ function setLead(k){if(!LEADS[k])return;lead=SAVE.lead=k;save();selected=new Set
 $('leads').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLead(b.dataset.l)});
 function sameSquad(){const l=SAVE.last;if(!l){showTitle();return}setLead(l.lead);const ids=new Set(SAVE.roster.map(u=>u.uid));selected=new Set(l.ids.filter(id=>ids.has(id)).slice(0,maxSel()));start()}
 $('same').addEventListener('click',sameSquad);
-function renderRoster(){$('rosterHead').hidden=!SAVE.roster.length;
+function renderRoster(){$('rosterHead').hidden=$('roster').hidden=true;   // 前の回の仲間は連れて行けない（毎回、新しい仲間で始める）
   $('roster').innerHTML=SAVE.roster.map(u=>{const c=CARDS[u.type],on=selected.has(u.uid);
     return `<button type="button" class="frow pick" data-id="${u.uid}" aria-pressed="${on}"><span class="no">${on?'✓':''}</span><img src="${portrait(u.type,c.monster?ENEMY[u.type].color:JOBS[c.job].color)}" alt=""><span><b>${esc(u.name)}</b> <small style="display:inline">${c.name} <span class="gold">${'★'.repeat(u.star)}</span>・倒した ${u.kills}</small><small>技「${SKILLS[u.type].name}」・素質 ${u.known?u.trait:'？？？'}</small><small>連携の相手：${compat(u.type).map(linkName).join('・')}</small>${(t=>t?`<small class="pos">${t}</small>`:'')(bondTxt(u))}</span><span></span></button>`}).join('');
   $('roster').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',selected.has(b.dataset.id)));
