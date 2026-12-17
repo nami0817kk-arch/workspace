@@ -160,12 +160,17 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
 .rank>div{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;font-size:14px;background:var(--panel);border-radius:8px;padding:3px 8px}
 .rank img{width:36px;height:36px;image-rendering:pixelated}.rank b{display:block;font-weight:400}.rank small{margin-left:6px;color:var(--muted);font-size:14px}
 .rank i{display:block;height:5px;background:var(--gold);border-radius:3px;margin-top:3px}.rank .num{text-align:right;color:var(--gold)}.rank .num small{display:block;margin:0}.rank .gone{opacity:.5}
+.hud.bottom{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px));padding-bottom:0}#toast{top:150px}
+.pad{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+#links{right:auto;left:max(12px,env(safe-area-inset-left,0px));grid-template-columns:repeat(2,60px);grid-template-rows:repeat(2,60px)}
+#links button:nth-child(1){grid-area:2/1}#links button:nth-child(2){grid-area:2/2}#links button:nth-child(3){grid-area:1/2}
+#ult{right:auto;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(77px + env(safe-area-inset-bottom,0px))}
 </style>
 
 <div id="app">
   <canvas id="cv"></canvas>
   <div class="hud top">
-    <div class="row"><span class="lv" id="lv">突破</span><div class="bar" id="xpb"><i></i></div><span class="stat" id="time">0:00</span><button id="mute" type="button">音 オン</button><button id="pause" type="button">一時停止</button></div>
+    <div class="row"><span class="lv" id="lv">突破</span><div class="bar" id="xpb"><i></i></div><span class="stat" id="time">0:00</span><button id="pause" type="button" style="margin-left:auto">一時停止</button></div>
     <div class="row"><span class="stat" id="hpt">HP 100</span><div class="bar" id="hpb"><i></i></div><span class="stat" id="kills">撃破 0</span></div>
   </div>
   <div id="toast"></div>
@@ -197,8 +202,8 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
         <li><b>進み方</b>　道を選んで7戦。7戦目で魔王が待つ。勝つたびに、仲間を1人加える（満員なら入れ替え）・1人を進化させる・隊を強くする</li>
         <li><b>動かし方</b>　画面をドラッグ（PCは WASD・矢印キー）</li>
         <li><b>陣形の技</b>　右下の盤を押して陣形を変えると、その瞬間に技が出る（PCは 1〜5 キー）。技は先頭の仲間の職業で変わる。たくさん巻き込むと「決まった！」で、次の技へすぐつなげられる</li>
-        <li><b>連携技</b>　決まった職業の組み合わせがそろうと、盤の角に丸いボタンが出る。光ったら押す（PCは 7〜9 キー）。2人の技と、3人の大技がある</li>
-        <li><b>必殺技</b>　盤の右上の大きな丸いボタン。1戦に1回（PCは 6 キー）</li>
+        <li><b>連携技</b>　決まった職業の組み合わせがそろうと、左下に丸いボタンが出る。光ったら押す（PCは 7〜9 キー）。2人の技と、3人の大技がある</li>
+        <li><b>必殺技</b>　左下の上の段の大きな丸いボタン。1戦に1回（PCは 6 キー）</li>
         <li><b>敵の構え</b>　敵の頭の上に印が出たら、決まった陣形で返す（突→横陣、弓→密集、囲→円陣、盾→楔）。見切ると技の威力が2倍、失敗すると隊列が乱れる</li>
         <li><b>敵の隊形</b>　敵も隊形を組んで来る。効く技で崩すと、3秒間よく効く</li>
         <li><b>囲む</b>　縦一列で敵をぐるっと囲むと、輪の中の敵をまとめて吹き飛ばせる</li>
@@ -220,7 +225,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
       <h3>隊列（先頭の職業で技が変わる）</h3>
       <div class="form" id="formPrep"></div>
       <h3 id="linkT"></h3>
-      <p class="small">戦いの最中、右下の丸いボタンが光ったら押せる。使うと、次の連携技に替わる</p>
+      <p class="small">戦いの最中、左下の丸いボタンが光ったら押せる。使うと、次の連携技に替わる</p>
       <div class="shop" id="linkPrep"></div>
       <h3 id="techT"></h3>
       <p class="small">選んだ陣形で戦いが始まる。技は、戦いの最中にその陣形へ変えた瞬間に出る</p>
@@ -237,7 +242,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
     </div>
   </div>
   <div class="overlay" id="paused" hidden>
-    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button><button class="sub" id="quit" type="button">この回をあきらめて兵舎へ</button></div>
+    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button><button id="mute" type="button">音 オン</button><button class="sub" id="quit" type="button">この回をあきらめて兵舎へ</button></div>
   </div>
   <div class="overlay" id="over" hidden>
     <div class="box">
@@ -654,7 +659,7 @@ const RELICS={
   bell:{name:'こだまの鐘',desc:'3回に1回、技が少しあとにもう一度起きる'},
   hammer:{name:'崩しの槌',desc:'敵の隊形を崩すと、すべての技がすぐ使えるようになる'},
   feather:{name:'風の羽',desc:'技を出してから1.2秒間、全員が攻撃を受けない'},
-  lamp:{name:'誓いのともし火',desc:'下の紫のボタンで使える守りの力（20秒間、全員の受けるダメージ -50%）をもらう。使っても、次の戦いでまた使える'},
+  lamp:{name:'誓いのともし火',desc:'上の紫のボタンで使える守りの力（20秒間、全員の受けるダメージ -50%）をもらう。使っても、次の戦いでまた使える'},
   cup:{name:'渇きの杯',desc:'技に巻き込んだ敵1体につき、主人公の体力が2回復'},
   crown:{name:'背水の冠',desc:'主人公の体力が半分より少ないあいだ、技の待ち時間が半分・威力 +30%'},
 };
@@ -817,7 +822,7 @@ const SKILLS={
   shaman:{name:'呪いの癒やし',cd:14,desc:'周りの仲間の体力を25%回復し、近くの敵の足を3秒遅くする',f:a=>{const hurtA=G.allies.filter(b=>dist2(b,a)<180*180&&b.hp<b.maxHp*.8);if(!hurtA.length)return false;for(const b of hurtA)b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.25);for(const e of near(a,180))e.slowT=3;ring(a,180,'#9cc46a');return true}},
   lich:{name:'魂の刈り取り',cd:15,desc:'周りの敵すべての体力を15%削る（中ボスは3%）',f:a=>{const es=near(a,260);if(es.length<3)return false;for(const e of es)hurt(e,e.maxHp*(e.boss?.03:.15),a);ring(a,260,'#8affb8');return true}},
 };
-// ===== 連携技：決まった仲間が隊にそろうと、右下に光る。押すと放つ。C={P:威力の元, m:放つ仲間} =====
+// ===== 連携技：決まった仲間が隊にそろうと、左下に光る。押すと放つ。C={P:威力の元, m:放つ仲間} =====
 const CO={fire:'255,120,40',ice:'150,215,255',volt:'255,240,120',holy:'255,225,150',dark:'170,90,255',poi:'130,230,90',wind:'150,240,190',blood:'255,70,90',steel:'150,190,255'},SCR=430;
 const gfx=(t,o)=>G.fx.push(Object.assign({type:'@'+t,t:0,life:.5,x:G.player.x,y:G.player.y,c:CO.holy},o));
 const aim=()=>{const t=densest(SCR)||nearest(G.player,SCR);return t?Math.atan2(t.y-G.player.y,t.x-G.player.x):G.hd};
