@@ -153,12 +153,14 @@ def _overlap(a, b) -> float:
     return max(0.0, x1 - x0) * max(0.0, y1 - y0)
 
 
-def layout(frame_fn, nf: int) -> tuple[list, list]:
-    """全コマ(SAMPLE_FPS 間隔)を描いて、札の重なり・はみ出し・字の縮みを数える。"""
+def layout(frame_fn, nf: int, look=None) -> tuple[list, list]:
+    """全コマ(SAMPLE_FPS 間隔)を描いて、札の重なり・はみ出し・字の縮みを数える。look(hashlib)を渡すと、描いたコマの見た目を足す。"""
     hits: dict = {}
     step = max(1, FPS // SAMPLE_FPS)
     for fi in range(1, nf + 1, step):
-        frame_fn(fi)
+        im = frame_fn(fi)
+        if look is not None:
+            look.update(np.asarray(im)[::4, ::4].tobytes())
         t = (fi - 1) / FPS
         bs = list(ov.BOXES)
         for i, (k, b, s, sc) in enumerate(bs):
@@ -338,7 +340,9 @@ def pre(ep: dict, out: Path, kind_mod, name: str) -> bool:
     tl = json.loads((out / "timeline.json").read_text(encoding="utf-8"))
     fr, nf = kind_mod.frame_fn(ep, out)
     F, Wn = [], []
-    for f, w in (script(ep, tl), layout(fr, nf), stage_checks(ep, fr, nf)):
+    import hashlib
+    look = hashlib.sha1((out / "timeline.json").read_bytes() + repr(ep["lines"]).encode())   # 声の長さと読み(say)も印に入れる
+    for f, w in (script(ep, tl), layout(fr, nf, look), stage_checks(ep, fr, nf)):
         F += f
         Wn += w
     mp = getattr(ep["_mod"], "MAP", None)
@@ -356,6 +360,7 @@ def pre(ep: dict, out: Path, kind_mod, name: str) -> bool:
           "## ✖ 直すもの", *(f"- {x}" for x in F or ["なし"]), "", "## △ 目で確かめるもの", *(f"- {x}" for x in Wn or ["なし"]), "",
           f"行ごとのコマ: {p.name}(色の目盛りなど reg=False の字は数えていないので目で見る)"]
     (out / "pre.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / "look.txt").write_text(look.hexdigest()[:16], encoding="utf-8")   # make --go が、見た目の変わらない章の書き出しを飛ばすのに使う
     print("\n".join(md))
     return not F
 

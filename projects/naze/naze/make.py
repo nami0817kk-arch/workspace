@@ -2,7 +2,7 @@
 
 python -m naze make episodes/<題材>        台本の点検 → 声 → 書き出しの前の点検 → 全行のコマを並べた絵(make_pre_1.jpg …)。ここで 1 回だけ目で見る
 python -m naze make episodes/<題材> --go   書き出し → 点検 → つなぐ → 概要欄の出典の点検 → 見る用の動画(miru.mp4、30MB まで)と 3 秒ごとのコマ(make_all_1.jpg …)
-中身が変わっていない章は飛ばす(章の行と、題材の *.py・部品の *.py の中身で見分ける)。✖ があればそこで止まる。
+中身が変わっていない章は飛ばす(章の行と、題材の *.py・部品の *.py の中身で見分ける)。--go は、図のコードを直しても、点検で描いたコマと声が前の書き出しと同じ章は書き出さない。✖ があればそこで止まる。
 """
 from __future__ import annotations
 
@@ -51,6 +51,13 @@ def _run(step: str, folder: Path, log: Path, env: dict) -> int:
     with log.open("ab") as f:
         f.write(f"\n===== {step} {folder.name}\n".encode() + r.stdout)
     return r.returncode
+
+
+def same(st: dict, k: str) -> bool:
+    """書き出し済みの動画をそのまま使えるか。中身の印が同じか、点検で描いたコマと声の印(look)が前の書き出しと同じ。
+    tfig.py を 1 つ直しただけで、年表を使わない章まで書き出し直していた(2026-12-17、鳥取砂丘で 1 時間半)。
+    shortcut: コマは点検の間隔(SAMPLE_FPS)でしか比べず、効果音(sfx_events)のコードの直しは見ない。そこを直したら make.json を消す。"""
+    return st.get("made") == k or bool(st.get("look")) and st.get("look") == st.get("made_look")
 
 
 def notes(md: Path, head: str) -> list:
@@ -157,7 +164,7 @@ def main(folder: Path, args) -> int:
             x = notes(md, "✖") if md.exists() and md.stat().st_mtime >= (o / "timeline.json").stat().st_mtime else ["点検が最後まで動かなかった(make.log)"]
             ok &= not x
             if not x:
-                _mark(o, pre=k)
+                _mark(o, pre=k, look=(o / "look.txt").read_text(encoding="utf-8") if (o / "look.txt").exists() else "")
             print(f"{f.name}: {'通過' if not x else '✖ ' + ' / '.join(x)}", *(f"\n   △ {w}" for w in notes(md, "△")) if not x else "")
         total = sum(json.loads((c[1] / "timeline.json").read_text(encoding="utf-8"))["total"] for c in chs) + long.CARD_SEC * (len(chs) - 1)
         print(f"声の長さ {int(total // 60)}分{int(total % 60):02d}秒(10 分を超える)。飛ばした章 {len(chs) - len(todo)}")
@@ -166,14 +173,15 @@ def main(folder: Path, args) -> int:
         return 0 if ok else 1
     for f, o, env, k, ep in chs:
         video = o / f"{o.name}.mp4"
-        if _state(o).get("made") == k and video.exists():
+        if video.exists() and same(_state(o), k):
+            _mark(o, made=k, made_look=_state(o).get("look", ""))
             continue
         _run("compose", f, log, env)
         passed = _run("qc", f, log, env) == 0 and video.exists()
         if not passed:
             print(f"{f.name}: ✖", " / ".join(notes(o / "qc.md", "✖")) if (o / "qc.md").exists() else f"{log} の終わりを見る")
             return 1
-        _mark(o, made=k)
+        _mark(o, made=k, made_look=_state(o).get("look", ""))
         print(f"{f.name}: 書き出しと点検 通過", *(f"\n   △ {w}" for w in notes(o / "qc.md", "△")))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):

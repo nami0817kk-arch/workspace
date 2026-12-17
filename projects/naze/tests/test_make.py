@@ -66,3 +66,11 @@ def test_lint_stops_a_script_that_will_not_pass_ten_minutes(tmp_path, capsys):
         p.write_text(s.replace("P = {}", f"P = {{}}\nN = {n}", 1), encoding="utf-8")
         lint(f)
         assert ("✖ 本編の長さ" in capsys.readouterr().out) is mark
+
+
+def test_same_skips_chapter_whose_look_did_not_change():
+    assert make.same(dict(made="a"), "a")
+    assert make.same(dict(made="old", look="x", made_look="x"), "new")      # 図のコードだけ変わり、見た目は同じ
+    assert not make.same(dict(made="old", look="y", made_look="x"), "new")  # 見た目が変わった
+    assert not make.same(dict(made="old", look="", made_look=""), "new")    # 印が無いときは書き出す
+    assert not make.same({}, "new")
