@@ -115,8 +115,9 @@ def draw_sec(img, t, c):
         cx, h, wd = IS[1]
         for i in range(7):
             x = cx - 40 + i * 21
-            r = 11 * cl(s["farm"] * 3 - i * .3)
-            d.ellipse([x - r, gy(x) - r * 1.5, x + r, gy(x) + 3], fill=(150, 196, 84))
+            r = 30 * cl(s["farm"] * 3 - i * .3)
+            for e in (-.6, 0, .6):                               # 葉の立った野菜
+                d.line([(x, gy(x) + 2), (x + e * r, gy(x) - r)], fill=(150, 196, 84), width=5)
         tag(d, (cx, 350), "島の上を、畑に", 54, YEL, cl(s["farm"] * 2 - 1))
     if s["dig"] > .01:                                           # 土をはこぶ人
         for i in range(3):
