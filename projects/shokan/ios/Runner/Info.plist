@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>召喚の山札</string>
+	<string>陣形の勇者</string>
 	<!-- 標準の HTTPS 以外の暗号は使っていない（TestFlight・提出のたびに輸出規制の質問に答えずに済む） -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

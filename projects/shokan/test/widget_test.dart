@@ -10,7 +10,7 @@ void main() {
     expect(f.existsSync(), isTrue, reason: '$gameAsset が無い');
     final html = f.readAsStringSync();
     expect(html, contains('<meta charset="utf-8">'));
-    expect(html, contains('召喚の山札'));
+    expect(html, contains('陣形の勇者'));
     expect(html, contains('id="pause"'));
     expect(html, contains('id="paused"'));
     expect(html, contains('id="title"'));

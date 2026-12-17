@@ -1,4 +1,4 @@
-# 召喚の山札（仮題）
+# 陣形の勇者（仮題）
 
 ヴァンパイアサバイバーズ×デッキのゲームの試作を、iPhone の TestFlight で遊ぶための入れ物。
 ゲーム本体は HTML の試作（`assets/game/index.html`）で、Flutter の WebView で全画面に開くだけ。
