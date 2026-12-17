@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>塔の意志</string>
+	<string>七国の玉座</string>
 	<!-- 標準の HTTPS 以外の暗号は使っていない（TestFlight・提出のたびに輸出規制の質問に答えずに済む） -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
