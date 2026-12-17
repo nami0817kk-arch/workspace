@@ -70,9 +70,7 @@ def draw_over(img, t, c):
         r = sc.get("r", 90) + 8 * math.sin(c.t * 4)
         d.ellipse([e[0] - r, e[1] - r * .7, e[0] + r, e[1] + r * .7], outline=A(YEL, s["ring"]), width=8)
     if s["bar"] > .01:
-        g = [(x, 968 - 0) for x in (0,)]
         scale(d, s["bar"])
-        _ = g
     if s["here"] > .01:
         here(d, px, s["here"], span, c.t)
     if s["names"] > .01:
@@ -83,7 +81,7 @@ def draw_over(img, t, c):
 
 def scale(d, a):
     """標高の色の見方。"""
-    x0, y0, ww = 250, 800, 560
+    x0, y0, ww = 250, 700, 560
     for i in range(140):
         h = .0005 + i / 140 * .012
         j = max(k for k in range(len(w.HC)) if w.HC[k, 0] <= h)
@@ -93,7 +91,10 @@ def scale(d, a):
     for h in (2, 5, 10):
         x = x0 + (h / 1000 - .0005) / .012 * ww
         d.line([(x, y0 - 6), (x, y0 + 32)], fill=A(WHITE, a), width=3)
-        tx(d, (x, y0 - 28), f"{h}m", 34, WHITE, a)
+        if a > .6:
+            tx(d, (x, y0 - 28), f"{h}m", 34, WHITE, a)
+    if a < .6:
+        return
     tx(d, (x0 - 60, y0 + 12), "低い", 36, BLUE, a)
     tx(d, (x0 + ww + 60, y0 + 12), "高い", 36, ORG, a)
 

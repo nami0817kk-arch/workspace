@@ -115,8 +115,8 @@ def _draw(Z, W, H, tf, far, pas, hz, out, dep):
                 hz[yi, xi] = q * .985 if hit else (min(q, far) * .985)
                 continue
             sk = max(d[2], 0.0) ** .6; du = K[12]
-            hr, hg, hb = 196. + 56 * du, 214. - 34 * du, 226. - 96 * du
-            sr, sg, sb = hr - (118 + 10 * du) * sk, hg - (88 + 20 * du) * sk, hb - (36 - 20 * du) * sk
+            hr, hg, hb = 196. + 50 * du, 214. - 12 * du, 226. - 66 * du
+            sr, sg, sb = hr - (118 + 8 * du) * sk, hg - (88 - 21 * du) * sk, hb - (36 - 51 * du) * sk
             mir = 0.0
             if hit:
                 x, y, z = p[0] + d[0] * q, p[1] + d[1] * q, p[2] + d[2] * q
@@ -216,12 +216,12 @@ def _draw(Z, W, H, tf, far, pas, hz, out, dep):
                         if gg < 0: hh = True; break
                         qq += max(gg * 1.2, qq * .03 + .003)
                     s2 = min(ez, 1.0) ** .6
-                    m1, m2, m3 = hr - 118 * s2, hg - 88 * s2, hb - 36 * s2
+                    m1, m2, m3 = hr - (118 + 8 * du) * s2, hg - (88 - 21 * du) * s2, hb - (36 - 51 * du) * s2
                     if hh:
                         fg = 1 - np.exp(-(qq / K[0]) ** 1.2); m1 = 62 + (hr - 62) * fg; m2 = 84 + (hg - 84) * fg; m3 = 66 + (hb - 66) * fg
                     k = mir * K[13] * max(1 - max(-d[2], 0.0) * 1.5, 0.25)
                     sr += (m1 * .95 - sr) * k; sg += (m2 * .95 - sg) * k; sb += (m3 * .95 - sb) * k
-                if du > 0: sr *= 1 + .06 * du; sg *= 1 - .16 * du; sb *= 1 - .30 * du
+                if du > 0: sr *= 1 + .03 * du; sg *= 1 - .08 * du; sb *= 1 - .16 * du
                 if K[4] > 0: k = 1 - .5 * K[4]; sr *= k; sg *= k; sb *= k
                 fg = 1 - np.exp(-(q / K[0]) ** 1.2)
                 sr += (hr - sr) * fg; sg += (hg - sg) * fg; sb += (hb - sb) * fg
