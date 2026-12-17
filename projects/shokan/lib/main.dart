@@ -1,4 +1,4 @@
-// 召喚の山札（仮題）— ヴァンサバ×デッキの試作を、iPhone で遊ぶための入れ物。
+// 陣形の勇者（仮題）— ヴァンサバ×デッキの試作を、iPhone で遊ぶための入れ物。
 //
 // ゲーム本体は HTML の試作（assets/game/index.html）で、ここではそれを全画面の
 // WebView で開くだけ。試作の正は claude.ai の Artifact で、更新したら
@@ -44,7 +44,7 @@ class ShokanApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: '召喚の山札',
+      title: '陣形の勇者',
       debugShowCheckedModeBanner: false,
       home: GameScreen(),
     );
