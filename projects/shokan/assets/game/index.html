@@ -433,7 +433,7 @@ function sameSquad(){const l=SAVE.last;if(!l){showTitle();return}setLead(l.lead)
 $('same').addEventListener('click',sameSquad);
 function renderRoster(){$('rosterHead').hidden=!SAVE.roster.length;
   $('roster').innerHTML=SAVE.roster.map(u=>{const c=CARDS[u.type],on=selected.has(u.uid);
-    return `<button type="button" class="frow pick" data-id="${u.uid}" aria-pressed="${on}"><span class="no">${on?'✓':''}</span><img src="${portrait(u.type,c.monster?ENEMY[u.type].color:JOBS[c.job].color)}" alt=""><span><b>${esc(u.name)}</b> <small style="display:inline">${c.name} <span class="gold">${'★'.repeat(u.star)}</span>・倒した ${u.kills}</small><small>技「${SKILLS[u.type].name}」・素質 ${u.known?u.trait:'？？？'}</small></span><span></span></button>`}).join('');
+    return `<button type="button" class="frow pick" data-id="${u.uid}" aria-pressed="${on}"><span class="no">${on?'✓':''}</span><img src="${portrait(u.type,c.monster?ENEMY[u.type].color:JOBS[c.job].color)}" alt=""><span><b>${esc(u.name)}</b> <small style="display:inline">${c.name} <span class="gold">${'★'.repeat(u.star)}</span>・倒した ${u.kills}</small><small>技「${SKILLS[u.type].name}」・素質 ${u.known?u.trait:'？？？'}</small><small>連携の相手：${compat(u.type).map(linkName).join('・')}</small>${(t=>t?`<small class="pos">${t}</small>`:'')(bondTxt(u))}</span><span></span></button>`}).join('');
   $('roster').querySelectorAll('button').forEach(b=>b.classList.toggle('sel',selected.has(b.dataset.id)));
   {const n=maxSel()-selected.size;$('start').textContent=n?`仲間を${n}人集める`:'この隊で出撃';}
 }
@@ -523,7 +523,7 @@ function pairTech(){const ps=[];for(let i=1;i<G.allies.length;i++)if(bondOf(G.al
       else if(a.job==='僧侶')healAll(.2);
       else if(a.job==='盗賊')for(const e of near(p,320).sort((x,y)=>dist2(x,p)-dist2(y,p)).slice(0,6)){G.critNow=true;hurt(e,pw*1.4,a);G.critNow=false;G.fx.push({type:'slash',x:e.x,y:e.y,a:rnd(0,7),life:.25,t:0})}
       else{G.buff.atk=Math.max(G.buff.atk,6);for(const e of near(p,150)){hurt(e,pw,a);push(e,p,40)}ring(p,150,'#ff8a3c')}}})}
-const bondLine=u=>{const l=SAVE.roster.filter(v=>v.uid!==u.uid&&bondOf(u,v)).sort((a,b)=>bondOf(u,b)-bondOf(u,a)).slice(0,2);return l.length?`<span class="t">絆：${l.map(v=>`${esc(v.name)} ${dia(bondOf(u,v))}`).join('　')}</span>`:''};
+const bondTxt=u=>{const l=SAVE.roster.filter(v=>v.uid!==u.uid&&bondOf(u,v)).sort((a,b)=>bondOf(u,b)-bondOf(u,a)).slice(0,2);return l.length?`絆：${l.map(v=>`${esc(v.name)} ${dia(bondOf(u,v))}`).join('　')}`:''},bondLine=u=>(t=>t?`<span class="t">${t}</span>`:'')(bondTxt(u));
 // 強くなるほど姿が変わる。rankOf は見た目の段（勝った数・鍛錬・武器・★の合計）、evo は陣形の技の段
 const GROW_D=1.13,GROW_H=1.08,EVO=['','改・','極・'],evo=()=>G.stage>=5?2:G.stage>=3?1:0;
 const rankOf=a=>G.stage+(a.tr||0)+(a.wp?1:0)+(a.u.star-1),lookN=a=>a.aw?3:a.pro?2:1,heroN=()=>G.stage>=4?3:G.stage>=2?2:1;
@@ -1284,7 +1284,7 @@ function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.ne
   $('lvSub').innerHTML=squadHtml()+(first?(G.party.length?'勝つたびに、仲間は増えていく':'先頭の職業で、陣形の技が決まる（並び順はあとで変えられる）'):full?`隊は満員（${cap()}人）。入れ替えると、武器・鍛えた分・進化・覚醒を新しい仲間が引き継ぐ`:`隊は${cap()}人まで（今${G.party.length}人）`)+(fr?'<br>選ばなかった仲間は兵舎へ入る':'');
   $('lvOpts').innerHTML=first?'':'<button type="button" class="back" data-skip="1"><b>今の隊のまま進む</b></button>';
   $('lvCards').innerHTML=G.draw.map(({u,old},i)=>{const c=CARDS[u.type],j=JOBS[c.job];
-    return `<button type="button" class="cand" style="--jc:${j.color}" data-n="${i}"><img src="${portrait(u.type,j.color)}" alt=""><span><b>${c.name}</b>　${esc(u.name)} <span class="gold">${'★'.repeat(u.star)}</span>${old?' <span class="good">兵舎から</span>':''}<small>${c.desc}${c.kind==='heal'?'。<span class="danger">自分では攻撃しない</span>':''}</small><small>素質：${u.known?`${u.trait}（${TRAITS[u.trait]}）`:'？？？（★2で分かる）'}</small>${G.party.filter(a=>bondOf(a.u,u)).map(a=>`<small class="on">${esc(a.u.name)}との絆 ${dia(bondOf(a.u,u))}</small>`).join('')}${mixHtml(u.type)}</span></button>`}).join('');
+    return `<button type="button" class="cand" style="--jc:${j.color}" data-n="${i}"><img src="${portrait(u.type,j.color)}" alt=""><span><b>${c.name}</b>　${esc(u.name)} <span class="gold">${'★'.repeat(u.star)}</span>${old?' <span class="good">兵舎から</span>':''}<small>${c.desc}${c.kind==='heal'?'。<span class="danger">自分では攻撃しない</span>':''}</small><small style="color:var(--ink)">技「${SKILLS[u.type].name}」${SKILLS[u.type].desc}</small><small>素質：${u.known?`${u.trait}（${TRAITS[u.trait]}）`:'？？？（★2で分かる）'}</small>${G.party.filter(a=>bondOf(a.u,u)).map(a=>`<small class="on">${esc(a.u.name)}との絆 ${dia(bondOf(a.u,u))}</small>`).join('')}${mixHtml(u.type)}</span></button>`}).join('');
   $('lvup').hidden=false;$('lvup').scrollTop=0}
 // 選んだ仲間を兵舎の名簿に載せる。助けた仲間は、選ばなくても全員が載る
 function enlist(u){const has=SAVE.roster.find(x=>x.uid===u.uid);if(has)return has;SAVE.roster.push(u);G.joined.push(u.name);return u}
