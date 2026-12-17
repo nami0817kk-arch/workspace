@@ -1321,7 +1321,7 @@ function mixHtml(type,skip){const c=CARDS[type],j=JOBS[c.job],ps=G.party.filter(
 const squadHtml=()=>`<span class="squad">${G.party.map(a=>`<img src="${portrait(look(a),'#e8c25a')}" alt="${a.c.name}">`).join('')}${'<i></i>'.repeat(Math.max(0,G.need||cap()-G.party.length))}</span>`;
 const won=()=>{const w=G.hdr?'勝った！ ':'';G.hdr=0;return w};
 function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.need>0,full=G.party.length>=cap();
-  if(!G.draw.length){const N=first?3:3+up('pick'),ok=t=>CARDS[t].kind!=='heal'||G.party.filter(a=>a.c.kind==='heal').length<2,vs=SAVE.roster.filter(u=>ok(u.type)&&!G.gone.includes(u.uid)&&!(G.out||[]).includes(u.uid)&&!G.party.some(a=>a.u.uid===u.uid)),v=vs.length&&Math.random()<.6?pick(vs):null;if(v)G.draw.push({u:v,old:true});
+  if(!G.draw.length){const N=first?3:3+up('pick'),ok=t=>CARDS[t].kind!=='heal'||G.party.filter(a=>a.c.kind==='heal').length<2,vs=SAVE.roster.filter(u=>ok(u.type)&&!G.gone.includes(u.uid)&&!(G.out||[]).includes(u.uid)&&!G.party.some(a=>a.u.uid===u.uid)),v=!first&&vs.length&&Math.random()<.6?pick(vs):null;if(v)G.draw.push({u:v,old:true});
     const pool=first?humans():[...humans(),...(G.road.danger?['orc','ogre']:['goblin','slime'])];
     for(const t of shuffle(pool.filter(t=>(!v||t!==v.type)&&ok(t))).slice(0,N-(v?1:0))){const u=makeUnit(t,G.draw.map(x=>x.u));u.known=true;if(G.stage>2){u.star=2;u.kills=25}G.draw.push({u})}
     if(first&&![...G.party.map(a=>a.u),...G.draw.map(x=>x.u)].some(u=>u.star>1)){const u=pick(G.draw.filter(x=>!x.old)).u;u.star=2;u.kills=25}checkpoint()}
