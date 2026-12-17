@@ -214,7 +214,7 @@ function stage(bg,who,ti,war){var b=war&&G.B;return '<div class="stage'+(who?' h
 function nameH(w){return w?'<div class="who">'+WHO[w].n+'<small>'+WHO[w].r+'</small></div>':'';}
 function face(w){return '<div class="fc" style="'+img(w)+'"></div>';}
 function vTitle(){return '<div class="stage"><div class="bg" style="'+img('bg_city')+'"></div></div><div class="box" style="text-align:center;padding-bottom:28px"><h1>七国の玉座</h1><p class="tx" style="margin:6px 0 14px">趙の最初の一年（試作）</p>'+
- (U.sv?'<button class="go" data-a="cont">続きから</button><button class="go w" data-a="new">はじめから</button>':'<button class="go" data-a="new">王になる</button>')+(window.TouStore?'<button class="nx" data-a="tou">塔の意志へ戻る</button>':'')+'</div>';}
+ (U.sv?'<button class="go" data-a="cont">続きから</button><button class="go w" data-a="new">はじめから</button>':'<button class="go" data-a="new">王になる</button>')+'</div>';}
 function vPlay(){var a=G.at,cm=/^court/.test(a),c=cm?COURT[G.se]:null,s=SC[a];if(!cm&&s.fin)return vFin();
  var P=pages(cm?c.tx:val(s.tx)),w=cm?null:val(s.who),pg=Math.min(G.pg,P.length);
  if(cm&&pg>=P.length)return vCourt(c);
@@ -234,7 +234,7 @@ function bgOf(){var s=SC[G.at];return s&&s.bg||'court';}
 // 次の場面が季節の変わり目なら、季節の画面をはさむ
 function onward(){U.R=null;var s=SC[G.at];if(s&&s.season){U.R={got:turn()};U.v='season';}else U.v='play';}
 var ACT={
- 'new':function(){start();U.pk=[];U.R=null;U.v='play';},cont:function(){if(!load()){U.sv=null;U.v='title';}},title:function(){store(null);U.sv=null;G=null;U.v='title';},tou:function(){location.href='index.html';},
+ 'new':function(){start();U.pk=[];U.R=null;U.v='play';},cont:function(){if(!load()){U.sv=null;U.v='title';}},title:function(){store(null);U.sv=null;G=null;U.v='title';},
  next:function(){G.pg++;G.tip=null;},
  pick:function(i){var bg=bgOf(),s=SC[G.at],bt=s.bt,w=val(s.who);G.tip=null;var r=choose(i);if(!r)return;bt=bt&&G.B;
   if(r.t){U.R={bg:bg,bt:bt,i:0,got:r.got,L:pages(r.t).map(function(t){return {t:t,w:w};})};U.v='res';}else{onward();if(U.v=='play')G.tip=r.got;}},

@@ -1,8 +1,7 @@
-// 塔の意志（仮題）— 掘って育てる防衛ゲームの試作を、iPhone で遊ぶための入れ物。
+// 七国の玉座（仮題）を iPhone で遊ぶための入れ物。アプリの登録は塔の意志のものを借りている。
 //
-// ゲーム本体は HTML の試作（assets/game/index.html）で、ここではそれを全画面の
-// WebView で開くだけ。試作の正は game-assets/fukaana/prototype-v*.html にあり、
-// 更新したら tool/sync_game.py で assets へ写す。
+// ゲーム本体は HTML（assets/game/shichikoku.html）で、ここではそれを全画面の
+// WebView で開くだけ。正は game-assets/shichikoku/ にあり、build.py で作って assets へ写す。
 //
 // 保存: ゲームは localStorage にも書くが、WebView のファイル読み込みでは消えることが
 // あるので、TouStore という窓口で同じ値をアプリ側（shared_preferences）にも渡してもらう。
@@ -25,7 +24,7 @@ import 'monetization/monetization.dart';
 import 'monetization/purchase_service.dart';
 
 /// 同梱したゲームの HTML の場所。テストからも参照する。
-const gameAsset = 'assets/game/index.html';
+const gameAsset = 'assets/game/shichikoku.html';
 
 /// WebView の中で開かず、外のブラウザに渡すリンクか（http/https。同梱の HTML は file: なので当たらない）。
 bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith('http://');
@@ -33,26 +32,8 @@ bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith(
 /// 裏に回る時にゲームへ送る JS（止めて保存。古いゲームなら保存だけ）。
 const pauseJs = 'window.__pause ? window.__pause() : (window.__saveNow && window.__saveNow())';
 
-/// ゲームが保存する値の名前（塔の途中経過・ストーリーと VS の途中経過・殿堂・自己ベスト・図鑑・
-/// 面ごとのランク・ストーリー全クリア・チャレンジ・ヒント・音・VS の勇者・塔の記憶と記憶の棚）。
-const storeKeys = [
-  'tou-save',
-  'tou-save-m',
-  'tou-hall',
-  'tou-best',
-  'tou-dex',
-  'tou-srank2',
-  'tou-story2',
-  'tou-chal2',
-  'tou-tut',
-  'tou-snd',
-  'tou-vs',
-  'tou-meta',
-  'tou-brd',
-  'tou-combo',
-  'tou-chron',
-  'shichi-save', // 七国の玉座（試作）の途中経過
-];
+/// ゲームが保存する値の名前。
+const storeKeys = ['shichi-save'];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -73,7 +54,7 @@ class TouNoIshiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '塔の意志',
+      title: '七国の玉座',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8A4B1C))),
       home: GameScreen(money: money),

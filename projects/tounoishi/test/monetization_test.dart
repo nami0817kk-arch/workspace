@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tounoishi/game/bridge.dart';
-import 'package:tounoishi/main.dart' show gameAsset, pauseJs;
 import 'package:tounoishi/monetization/ad_service.dart';
 import 'package:tounoishi/monetization/monetization.dart';
 import 'package:tounoishi/monetization/purchase_service.dart';
@@ -357,34 +356,6 @@ void main() {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       expect(pubspec.contains('app_tracking_transparency'), isFalse);
     });
-
-    test('ゲーム本体が広告・課金の窓口を持ち、負けた時と塔が伸びる時に頼んでいる', () {
-      final html = File(gameAsset).readAsStringSync();
-      for (final name in [
-        'window.TouApp.postMessage',
-        'window.touSetApp=',
-        'window.touInterDone=',
-        'window.touAdShowing=',
-        "type:'inter'",
-        "type:'prepInter'",
-        "type:'buy'",
-        "type:'restore'",
-        "appInter('lose',showResult)",
-        "appInter('grow',",
-        'id="tshop"',
-        '広告を消す',
-        '購入を復元',
-        '広告なし',
-      ]) {
-        expect(html.contains(name), isTrue, reason: name);
-      }
-      // アプリの外（ブラウザ）では何もしない
-      expect(html, contains('function inApp(){try{return !!window.TouApp;}'));
-      // 保存の窓口は残っている
-      expect(html, contains('window.TouStore'));
-      expect(html, contains('window.__boot'));
-      expect(html, contains('window.__saveNow'));
-    });
   });
 
   group('スマホの遊びやすさ（0.4.0）', () {
@@ -397,20 +368,6 @@ void main() {
       await b.handle('{"type":"haptic"}');
       await b.handle('{"type":"haptic","kind":"ありえない"}');
       expect(kinds, ['light', 'medium', 'light', 'light']);
-    });
-
-    test('ゲームが振動を頼み、裏に回る時の停止の口を持っている', () {
-      final html = File(gameAsset).readAsStringSync();
-      // ゲーム側とアプリ側の名前がずれると、黙って振動しない・止まらない
-      expect(html, contains("appPost({type:'haptic'"));
-      expect(html, contains('window.__pause=function'));
-      expect(pauseJs, contains('window.__pause'));
-      // hidden の部品が表示されたままにならない（アプリの HTML には Artifact の既定の CSS が無い）
-      expect(html, contains('[hidden]{display:none!important}'));
-      // 一覧・遊び方は下から出るシートの中にある
-      for (final id in ['id="sheet"', 'id="blist"', 'id="bhelp"', 'id="zin"', 'id="heroes"', 'id="spane-help"']) {
-        expect(html, contains(id), reason: id);
-      }
     });
   });
 }
