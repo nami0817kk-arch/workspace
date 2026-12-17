@@ -4,7 +4,7 @@
 ゲーム本体は HTML で、Flutter 側は全画面の WebView で開くだけ。
 2026-12-17 に前のゲーム「塔の意志」をこのブランチから外した（master と git の履歴には残っている）。
 
-- バンドルID: `com.namiki.tounoishi`（iPhone のみ・縦画面）
+- バンドルID: `com.namiki.tounoishi`（iPhone のみ・横画面）
 - 正: リポジトリの外の `game-assets/shichikoku/`（企画書.md と、国取り版の `kuni/`＝data.js・core.js・ui.*）。`kuni/` で `node sim.js`（釣り合い）・`python build.py`・`python check.py`（通しの確認）を回して作り、`assets/game/shichikoku.html` へ写す
 - 保存: ゲームは `window.TouStore` 経由でアプリ側（shared_preferences）にも保存し、起動時に `window.__boot` で戻す（鍵は `shichi-save`）
 - 下の広告と課金は前のゲームの仕組みで、今のゲームからは呼んでいない（広告なし・国の買い切りと決めた。買い切りを作るときに直す）

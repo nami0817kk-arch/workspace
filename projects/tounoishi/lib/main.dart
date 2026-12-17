@@ -37,7 +37,7 @@ const storeKeys = ['shichi-save'];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   final prefs = await SharedPreferences.getInstance();
   final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
   // 広告SDKとストアの準備は待たずに画面を出す（読み込みは裏で続く）
