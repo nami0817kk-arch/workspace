@@ -1,0 +1,519 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも武田信玄があと5年生きていたら、武田家はどうなった？（scripts/shingen-if-story.yaml）。chiso/storymain.py が読む。
+# 12-19 前半担当が作成（12/23 12:00 公開予定）。azai_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：新しい AI 絵は作っていない。点検済みの AI 絵（kenshin_if・katsuyori_if・azai_if・dosan_if・honnouji_if・ieyasu_if・nobunaga_map・gamo_if）を
+#   out/story/shingenif/main/ に新しい名前で写した（元の回と名前は ai: の scene の末尾）。写しは scratchpad の make_look.py。後半で Gemini の絵に差し替えてよい。
+#   実在の人物の顔は実在の肖像（額）だけ。信玄が文を書く想像は SW1（剃髪・白まじりのひげの男の後ろ寄り。元は六角承禎の行に使った絵）。
+#   もしも（分岐1〜3・まとめのもしもの行）は M1〜M3（もしもの場面の絵）を主に出す。M の絵は史実の行に使わない。M3 は謙信の想像（分岐3 の謙信の行）。
+#   季節（旧暦）：元亀3年10〜12月＝冬（SN1 雪の峠・KG1 雪の残る春日山）・元亀4年1〜3月＝春（MK1 早春の三河・野田城 SG1）・4月＝夏（駒場 KS1・BYO）・
+#   7〜9月＝秋（OD2 初秋の小谷・YK1 秋の街道）。絵の点検表（approvals/shingen-if-story.images.yaml）で季節と場面を確かめる。
+script: scripts/shingen-if-story.yaml
+out: shingenif_story_main
+art_dir: out/story/shingenif/main
+main_art_dir: out/story/shingenif/main
+ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+chapters:
+  0:
+    label: 序章 信玄があと5年生きていたら、武田家は？
+    now: null
+    dates: {2: 元亀3年12月28日, 8: 元亀4年4月12日, 10: null, 14: 元亀3年11月, 15: null}
+  1:
+    label: 第1章 信長は、なぜ信玄を「無道」と呼んだのか
+    now: 元亀3年10月3日
+    dates: {20: null, 23: 元亀3年, 28: 元亀3年11月20日, 32: 元亀3年11月7日, 34: 元亀3年11月20日, 36: null}
+  2:
+    label: 第2章 三方ヶ原に勝った信玄は、なぜ朝倉を責めたのか
+    now: 元亀3年12月22日
+    dates: {41: null, 44: 元亀3年7月29日, 46: null, 48: 元亀3年12月3日, 50: 元亀3年12月28日, 54: 元亀4年1月27日, 57: null, 58: 元亀4年, 60: 元亀4年2月10日, 61: 元亀4年2月16日, 65: null}
+  3:
+    label: 第3章 将軍は、なぜ信玄を頼みに兵を挙げたのか
+    now: null
+    dates: {74: 元亀4年2月, 76: 元亀4年2月26日, 77: null, 79: 元亀4年3月25日, 80: 元亀4年4月3日, 81: 元亀4年4月4日, 82: null, 83: 元亀4年4月7日, 84: 元亀4年4月12日, 85: null}
+  4:
+    label: 第4章 信玄の死は、どう伝わったのか
+    now: 元亀4年
+    dates: {88: 元亀4年2月16日, 90: 元亀4年4月12日, 91: null, 92: 元亀4年4月25日, 94: 元亀4年4月末, 95: 元亀4年3月19日, 99: null}
+  5:
+    label: 第5章 輪は、なぜ4か月あまりで崩れたのか
+    now: null
+    dates: {102: 元亀4年5月22日, 103: 元亀4年7月5日, 104: 元亀4年7月3日, 105: null, 107: 元亀4年7月6日, 108: 元亀4年7月18日, 112: 元亀4年7月28日, 113: 天正元年8月, 114: 天正元年8月13日, 115: 天正元年8月20日, 116: 天正元年8月27日, 117: null, 118: null}
+  6:
+    label: 第6章 信玄は、本当に京都を目指していたのか
+    now: null
+    dates: {}
+  7:
+    label: 分岐1 もしも信玄が生きていたら、将軍と朝倉・浅井は
+    now: null
+    dates: {}
+  8:
+    label: 分岐2 もしも信玄が生きていたら、三河と遠江は
+    now: null
+    dates: {148: 元亀4年5月, 149: 元亀4年7月, 150: null}
+  9:
+    label: 分岐3 もしも5年生きていたら、天正6年に何が
+    now: null
+    dates: {160: 天正6年3月13日, 161: null}
+  10:
+    label: まとめ もしも武田信玄があと5年生きていたら
+    now: null
+    dates: {170: 天正元年9月21日, 172: null}
+references: [渡辺世祐『武田信玄の経綸と修養』（1943）・素行子山鹿高興『武家事紀』（1918）, 鴨川達夫『武田信玄の「西上作戦」を研究する』（2015）・鴨川達夫『元亀年間の武田信玄』（2012）, 太田牛一『信長公記』, 岡崎市『岡崎市史』（1934）・富山市『富山市史』（1936）, 柴辻俊六「武田信玄」（日本大百科全書・改訂新版 世界大百科事典）・藤木久志「上杉謙信」（日本大百科全書）・加藤哲「三方ヶ原の戦い」（日本大百科全書）, 小学館『日本大百科全書』「朝倉義景」・講談社『デジタル版 日本人名大辞典+Plus』（「武田信玄」「朝倉義景」「浅井長政」「上杉謙信」）・講談社『日本の城がわかる事典』「野田城」, 平凡社『改訂新版 世界大百科事典』「上杉謙信」・ブリタニカ・ジャパン『ブリタニカ国際大百科事典 小項目事典』（「三方ヶ原の戦い」「足利義昭」）・小学館『精選版 日本国語大辞典』（「天正」「武田信玄」）・小学館『デジタル大辞泉』「元亀」（いずれもコトバンク）]
+no_tag_from: 172
+ai:
+  LT1:
+    scene: 行灯の文机に広げた書状と朱の印（夜・人物なし）（流用：kenshin_if R10）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  BK1:
+    scene: 文机に積まれた和本と開いた一冊（人物なし）（流用：kenshin_if R11）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  LT2:
+    scene: 巻紙を開く手元と灯（流用：katsuyori_if H03）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  LT3:
+    scene: 机の上の文書と硯（読めない筆の跡）（流用：katsuyori_if H04）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  WR1:
+    scene: 行灯のそばで巻紙に書状を書く武将の手元（字なし。muneshige T04）（流用：azai_if MT4）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  SW1:
+    scene: 夜の板の間で、白まじりのひげの男が文机に向かい筆を持つ（kudoyama K18。六角承禎が書状を送る行に）（流用：dosan_if K18）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  SN1:
+    scene: 雪の峠を進む軍勢（流用：kenshin_if R07）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  NT1:
+    scene: 夜の山道を進む松明の隊列の遠景（katsuyori-if K11）（流用：azai_if K11）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  KAI:
+    scene: 甲斐の城下町と山並み、遠くに富士（人物なし）（流用：katsuyori_if K07）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  CN1:
+    scene: 陣幕の内で地図を囲む、年配の武将たち（想像図）（流用：katsuyori_if K05）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  JN1:
+    scene: 陣幕の内の床几と灯（人物なし）（流用：katsuyori_if H11）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  JN2:
+    scene: 山の斜面に連なる陣幕と無地の旗（流用：katsuyori_if H12）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  SG1:
+    scene: 山あいの川に面した長篠城の城門と、堀を囲む武田の陣幕（遠景）（流用：katsuyori_if K12）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  BYO:
+    scene: 病床の間。几帳と薬の器、差し込む朝の光（人物なし。hidenaga-if S04）。左の洋風のランプは切り出しで外す（流用：gamo_if BYO）
+    pan: v
+    crops:
+      wide: [1.5, 0.66, 0.5]
+    lock: [1.5, 0.66, 0.5]
+  IH1:
+    scene: 寺の堂内の位牌と線香、差し込む光（人物なし）（流用：katsuyori_if K09）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  MS1:
+    scene: 街道を急ぐ使者（流用：katsuyori_if H08）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  RD1:
+    scene: 霧の朝の松並木の街道（人物なし）（流用：katsuyori_if H26）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  KS1:
+    scene: 夜通し進む輿と松明の行列（流用：honnouji_if H18）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.42, 0.55]
+  KY1:
+    scene: 京の御殿の遠景と町屋の屋根（流用：katsuyori_if H19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  KY2:
+    scene: 朝もやの京の路地と町家、奥に寺の屋根（shimazuif R19）（流用：dosan_if R19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  FR1:
+    scene: 夜、川の向こうで燃える城下町と、松明を持って川を渡る兵の列（町に火をかけて退く場面の想像。季節の物なし。Gemini 12-11）（流用：dosan_if D06）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  SH1:
+    scene: 金地の障壁画の大広間、上段の男と平伏する武士（kenshinif R16。将軍の相伴衆の行に）（流用：dosan_if K16）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  IY15:
+    scene: 金地に松の障壁画の大広間に並んで座る肩衣の武将の後ろ姿（gamoif IY15）（流用：azai_if IY15）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  AS1:
+    scene: 長い鑓をそろえてぶつかる足軽の列（ashigaru_if C03）（流用：azai_if C03）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  OD1:
+    scene: 小谷城の想像。夏の緑の尾根に連なる木の柵と板葺きの山城、麓の村と田、遠くに琵琶湖（Gemini 12-13）（流用：azai_if A03）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  OD2:
+    scene: 初秋の夕暮れ、軍勢に囲まれ細い煙の上がる尾根の山城（小谷落城の想像。Gemini 12-13）（流用：azai_if A04）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  YK1:
+    scene: 秋の枯れ野の街道を進む軍勢の遠景（yoshitsugu_saigo Y15）（流用：azai_if Y15）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  NB1:
+    scene: 板敷きの広間で、絵地図を扇で指す信長（想像図）と家臣3人（流用：nobunaga_map G01）
+    pan: h
+    crops:
+      wide: [1.1, 0.5, 0.5]
+  GF1:
+    scene: 夕方の金華山の岐阜城と長良川の城下（流用：honnouji_if G10）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.45]
+  TR1:
+    scene: 三河の一向宗の寺。本堂の大屋根と土塀に囲まれた門前の町の遠景（流用：ieyasu_if S19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  MK1:
+    scene: 早春の三河。川と橋、向こうの平城、橋を渡る使いの一行の遠景（流用：ieyasu_if S11）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  KG1:
+    scene: 雪の残る山城（春日山の想像）（流用：kenshin_if R01）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  M1:
+    scene: もしもの場面。夕暮れの国境の川と対岸に連なる大軍の旗と篝火（流用：ieyasu_if S16）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  M2:
+    scene: もしもの場面。夕暮れの櫓と尾根に連なる軍勢の旗（流用：kenshin_if R14）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  M3:
+    scene: もしもの場面。夕暮れの山並みを見る白い頭巾の武将の後ろ姿（流用：kenshin_if S07）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  SHP:
+    scene: 夏の琵琶湖の岸の造船場で、木の大きな軍船を仕上げる大工たち（遠景。佐和山の大船の想像。Gemini 12-19 新規）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  END:
+    scene: 終了画面用。夕暮れの甲斐の山並みと富士（右半分を空けた構図）（流用：katsuyori_if K18）
+    crops:
+      left: [1.12, 0.45, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/shingen_portrait_edo_seated.jpg: 《武田信玄像》江戸時代, paintings/ieyasu_takeda_shingen_kuniyoshi.jpg: 歌川国芳《武田信玄》江戸時代, paintings/mikata_shingen_departure_yoshitora_1.jpg: 歌川芳虎《武田信玄の出陣》1863年（フランス国立図書館蔵）, paintings/mikata_sekihi_mikatahara_photo.jpg: Saigen Jiro 三方原古戦場碑（現在の写真、2020年）, paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg: 歌川芳虎《三方ヶ原の戦い》1874年, paintings/nobunaga_chokoji_bust.jpg: 狩野宗秀《織田信長像》（長興寺蔵）1583年,
+  paintings/nobunaga_portrait_kobe.jpg: 《織田信長像》（神戸市立博物館蔵）, paintings/akechi_yoshiaki_portrait.jpg: 《足利義昭像》江戸時代, paintings/mikata_asakura_yoshikage_portrait.jpg: 《朝倉義景像》17世紀ごろ, paintings/oichi_nagamasa_portrait_full.jpg: 《浅井長政像》（高野山持明院蔵）1580年代, paintings/shingen_kenshin_rinsenji.jpg: 《上杉謙信像》（林泉寺蔵）, paintings/shingen_katsuyori_portrait.jpg: 《武田勝頼像》16世紀後半, paintings/shingen_hojo_ujimasa_portrait.jpg: 《北条氏政像》,
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ, paintings/oichi_katsuie_portrait.jpg: 《柴田勝家像》桃山〜江戸初期, paintings/mikata_genki_map.jpg: 《元亀元年（1570年）頃の戦国大名版図》（現代の作図）, paintings/mikata_totomi_kuniezu_1838.jpg: 天保国絵図 遠江国（1838年、国立公文書館蔵）, paintings/oichi_odani_castle_ezu.jpg: 《小谷城跡絵図》江戸時代, paintings/mikata_hamamatsu_castle_ndl_46.jpg: 《遠州浜松城図》（日本古城絵図、国立国会図書館蔵）, paintings/sanada_shinano_hiroshige2_1862.jpg: 歌川広重（二代）《諸国六十八景
+    信濃 久米路橋》1862年, paintings/nobunaga_rakuchu_uesugi_right.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）右隻, paintings/akechi_rakuchu_rakugai_uesugi_left.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）左隻, paintings/mikata_okazaki_castle_ndl_41.jpg: 〔日本古城絵図〕三州岡崎城図（江戸時代、国立国会図書館蔵）, paintings/nobunaga_hiei_kyosai.jpg: 河鍋暁斎《東海道名所之内 比叡山》1863年, paintings/mikata_kofuchu_shingen_castle_65.jpg: 《古府中信玄古城絵図》（日本古城絵図、国立国会図書館蔵）, paintings/hanbei_gifu_castle_zu.jpg: 《岐阜城図》（江戸時代）,
+  paintings/shingen_kenshin_yoshitoshi.jpg: 月岡芳年《芳年武者无類 上杉謙信》1883年, paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像（東照大権現像）》江戸前期}
+paint_fx:
+  # 12-19 後半：古城絵図は物差し・色見本・台が映らないよう紙だけに。岐阜城図は横長にして全面に（縦長だと左右がぼかしの下地になった）
+  paintings/mikata_kofuchu_shingen_castle_65.jpg:
+    crop: [0.195, 0.12, 0.79, 0.83]
+  paintings/mikata_hamamatsu_castle_ndl_46.jpg:
+    crop: [0.15, 0.08, 0.895, 0.89]
+  paintings/hanbei_gifu_castle_zu.jpg:
+    crop: [0.0, 0.0, 1.0, 0.78]
+  paintings/oichi_nagamasa_portrait_full.jpg:
+    crop: [0.0, 0.42, 1.0, 0.86]
+  paintings/nobunaga_portrait_kobe.jpg:
+    crop: [0.0, 0.42, 1.0, 0.92]
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg:
+    crop: [0.12, 0.42, 0.88, 0.85]
+
+shots:
+  - 0 ai:SW1 wide
+  - 1 frame:paintings/shingen_portrait_edo_seated.jpg
+  - 2 part:paintings/mikata_sekihi_mikatahara_photo.jpg wide
+  - 3 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 4 ai:LT1 wide
+  - 5 ai:SW1 left
+  - 6 frame:paintings/nobunaga_chokoji_bust.jpg
+  - 7 ai:SN1 wide
+  - 8 ai:KS1 wide
+  - 9 frame:paintings/akechi_yoshiaki_portrait.jpg
+  - 10 ai:JN2 wide
+  - 11 ai:CN1 wide
+  - 12 ai:M2 wide
+  - 13 ai:KAI wide
+  - 14 ai:NB1 wide
+  - 15 frame:paintings/nobunaga_portrait_kobe.jpg
+  - 16 part:paintings/mikata_kofuchu_shingen_castle_65.jpg wide
+  - 17 ai:SN1 wide
+  - 18 ai:WR1 wide
+  - 19 ai:LT2 wide
+  - 20 ai:LT2 wide
+  - 21 ai:BK1 wide
+  - 22 ai:LT1 wide
+  - 23 frame:paintings/ieyasu_takeda_shingen_kuniyoshi.jpg
+  - 24 ai:IY15 wide
+  - 25 part:paintings/mikata_genki_map.jpg wide
+  - 26 part:paintings/mikata_genki_map.jpg left
+  - 27 ai:NB1 left
+  - 28 ai:KG1 wide
+  - 29 frame:paintings/nobunaga_chokoji_bust.jpg
+  - 30 ai:LT1 left
+  - 31 ai:BK1 left
+  - 32 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 33 ai:NB1 right
+  - 34 ai:LT2 left
+  - 35 ai:SN1 left
+  - 36 part:paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg wide
+  - 37 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 38 part:paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg left
+  - 39 ai:AS1 wide
+  - 40 part:paintings/mikata_hamamatsu_castle_ndl_46.jpg wide
+  - 41 part:paintings/mikata_shingen_departure_yoshitora_1.jpg wide
+  - 42 part:paintings/mikata_shingen_departure_yoshitora_1.jpg left
+  - 43 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 44 ai:OD1 wide
+  - 45 ai:OD1 left
+  - 46 ai:SN1 right
+  - 47 ai:NT1 wide
+  - 48 part:paintings/hanbei_gifu_castle_zu.jpg wide
+  - 49 ai:BK1 wide
+  - 50 ai:SW1 wide
+  - 51 ai:WR1 left
+  - 52 ai:LT1 wide
+  - 53 ai:BK1 right
+  - 54 ai:TR1 wide
+  - 55 part:paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg right
+  - 56 part:paintings/mikata_okazaki_castle_ndl_41.jpg wide
+  - 57 ai:CN1 left
+  - 58 ai:MK1 wide
+  - 59 ai:JN2 left
+  - 60 ai:MK1 right
+  - 61 ai:WR1 left
+  - 62 ai:LT2 wide
+  - 63 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 64 ai:JN2 left
+  - 65 ai:TR1 left
+  - 66 ai:MK1 left
+  - 67 ai:JN2 wide
+  - 68 frame:paintings/akechi_yoshiaki_portrait.jpg
+  - 69 ai:LT1 wide
+  - 70 ai:SH1 wide
+  - 71 ai:KY2 wide
+  - 72 ai:BK1 left
+  - 73 ai:NB1 wide
+  - 74 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
+  - 75 ai:AS1 left
+  - 76 frame:paintings/oichi_katsuie_portrait.jpg
+  - 77 frame:paintings/nobunaga_portrait_kobe.jpg
+  - 78 part:paintings/hanbei_gifu_castle_zu.jpg left
+  - 79 part:paintings/hanbei_gifu_castle_zu.jpg right
+  - 80 ai:FR1 wide
+  - 81 part:paintings/akechi_rakuchu_rakugai_uesugi_left.jpg wide
+  - 82 ai:SH1 left
+  - 83 ai:LT1 right
+  - 84 ai:KS1 wide
+  - 85 ai:BYO wide
+  - 86 ai:MS1 wide
+  - 87 ai:CN1 wide
+  - 88 ai:BYO wide
+  - 89 ai:WR1 wide
+  - 90 ai:KS1 left
+  - 91 ai:RD1 wide
+  - 92 ai:MS1 left
+  - 93 ai:LT2 right
+  - 94 ai:LT1 left
+  - 95 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 96 part:paintings/nobunaga_hiei_kyosai.jpg wide
+  - 97 ai:CN1 right
+  - 98 ai:KG1 left
+  - 99 ai:NB1 right
+  - 100 ai:RD1 wide
+  - 101 frame:paintings/nobunaga_chokoji_bust.jpg
+  - 102 ai:SHP wide
+  - 103 ai:SHP left
+  - 104 frame:paintings/akechi_yoshiaki_portrait.jpg
+  - 105 ai:SH1 right
+  - 106 ai:KS1 left
+  - 107 ai:SHP right
+  - 108 ai:AS1 right
+  - 109 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 110 ai:TR1 left
+  - 111 ai:KY2 left
+  - 112 ai:BK1 wide
+  - 113 ai:JN2 right
+  - 114 ai:NT1 left
+  - 115 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 116 part:paintings/oichi_odani_castle_ezu.jpg wide
+  - 117 frame:paintings/oichi_nagamasa_portrait_full.jpg
+  - 118 ai:OD2 wide
+  - 119 ai:OD2 left
+  - 120 frame:paintings/shingen_portrait_edo_seated.jpg
+  - 121 ai:BK1 right
+  - 122 ai:BK1 wide
+  - 123 ai:LT2 left
+  - 124 ai:BK1 left
+  - 125 ai:BYO wide
+  - 126 ai:LT2 wide
+  - 127 frame:paintings/ieyasu_takeda_shingen_kuniyoshi.jpg
+  - 128 ai:TR1 wide
+  - 129 ai:CN1 wide
+  - 130 ai:WR1 right
+  - 131 ai:LT1 wide
+  - 132 ai:IY15 right
+  - 133 ai:BK1 right
+  - 134 ai:KS1 wide
+  - 135 ai:M2 left
+  - 136 ai:M1 wide
+  - 137 part:paintings/hanbei_gifu_castle_zu.jpg wide
+  - 138 ai:M2 wide
+  - 139 ai:M1 left
+  - 140 frame:paintings/akechi_yoshiaki_portrait.jpg
+  - 141 ai:TR1 left
+  - 142 frame:paintings/mikata_asakura_yoshikage_portrait.jpg
+  - 143 ai:LT2 left
+  - 144 ai:M2 right
+  - 145 ai:M1 right
+  - 146 part:paintings/mikata_totomi_kuniezu_1838.jpg wide
+  - 147 ai:RD1 wide
+  - 148 frame:paintings/ieyasu_portrait_toshodaigongen.jpg
+  - 149 ai:AS1 wide
+  - 150 ai:M1 wide
+  - 151 ai:NT1 wide
+  - 152 ai:M2 wide
+  - 153 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+  - 154 ai:LT1 left
+  - 155 ai:M1 left
+  - 156 ai:KAI wide
+  - 157 ai:RD1 left
+  - 158 ai:M1 wide
+  - 159 ai:KAI left
+  - 160 frame:paintings/shingen_kenshin_rinsenji.jpg
+  - 161 ai:BK1 wide
+  - 162 ai:BK1 left
+  - 163 ai:M3 left
+  - 164 ai:M2 right
+  - 165 ai:M3 right
+  - 166 ai:M1 wide
+  - 167 ai:LT1 wide
+  - 168 ai:M2 wide
+  - 169 ai:SW1 wide
+  - 170 ai:LT2 wide
+  - 171 frame:paintings/shingen_katsuyori_portrait.jpg
+  - 172 ai:BK1 wide
+  - 173 ai:LT1 left
+  - 174 ai:END left
+  - end ai:END left
+
+stills:
+  - {line: 1, note: 冒頭}
+  - {line: 22, note: 第1章 表}
+  - {line: 41, note: 第2章 軍勢の数の表}
+  - {line: 127, note: 第6章 論文の表}
+  - {line: 155, note: 分岐2 表}
+  - {end: true, note: 終了画面の空き}

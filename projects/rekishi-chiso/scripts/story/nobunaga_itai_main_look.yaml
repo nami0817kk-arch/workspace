@@ -1,0 +1,193 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：織田信長の遺体（scripts/nobunaga-itai-story.yaml）。chiso/storymain.py が読む。
+# 12-19 前半担当が作成（12/23 19:00 公開予定）。tenichibo の look を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：N は Gemini（Chrome の web 版、12-19）。頼む文：1582年の京都・油彩風の絵画調・写真や実写風にしない・文字・家紋なし・後ろ姿・遠景・残虐な場面は描かない。
+#   変の場面（6月2日）は旧暦6月＝夏。葬儀（N04）は旧暦10月＝秋の終わり。R は過去の回の AI 絵の流用（置き場に写した。元は scene の括弧）。
+#   実在の絵は使っていない。
+script: scripts/nobunaga-itai-story.yaml
+out: nobunaga_itai_story_main
+art_dir: out/story/nobunaga-itai/main
+main_art_dir: out/story/nobunaga-itai/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 織田信長の遺体は、どこへ消えたのか, now: 1582年6月, dates: {1: 1582年10月, 2: 1582年6月}}
+  1: {label: 第1章 前右府、打死, now: null, dates: {14: 1582年6月}}
+  2: {label: 第2章 毛髪も残らず、塵と灰に, now: 1582年6月, dates: {34: 1582年11月, 36: 2020年, 37: 1582年6月}}
+  3: {label: 第3章 上様も殿様も、無事に切り抜けられた, now: 1582年6月, dates: {50: 1582年10月}}
+  4: {label: 第4章 棺の中の仏像, now: 1582年10月, dates: {62: null, 64: 1583年, 66: 1582年10月, 67: null}}
+  5: {label: 第5章 骸骨と思しきものさえ見えず, now: null, dates: {69: 1604年ごろ, 70: null, 73: 1642年, 79: null, 80: 1731年}}
+  6: {label: 第6章 死骸を、敵に渡すな, now: 1731年, dates: {85: 1582年6月, 93: null, 97: 1731年}}
+  7: {label: 第7章 首は、富士のふもとへ, now: null, dates: {102: 1979年, 103: 2000年, 104: null}}
+  8: {label: 第8章 赤く焼けた瓦, now: null, dates: {109: 1591年, 110: 2007年, 111: 2009年, 112: null}}
+  9: {label: まとめ 織田信長の遺体は、どこへ消えたのか, now: null, dates: {124: 1675年, 125: null}}
+no_tag_from: 126
+
+references:
+  - "太田牛一『信長公記』（1598ごろ）・山科言経『言経卿記』（1582）・吉田兼見『兼見卿記』（1582）・岡崎市『岡崎市史』（1934）"
+  - "村上直次郎『耶蘇会の日本年報』（1943）・浅見雅一『キリシタン教会と本能寺の変』（2020）・参謀本部『日本戦史 山崎役』（1911）・大森金五郎『国史読本』（1899）"
+  - "大村由己『惟任退治記』（1582）・小瀬甫庵『太閤記』（1646）・『祖父物語』（1642）・常誉『信長公阿弥陀寺由緒之記録』（1731）・近藤瓶城『史籍集覧』"
+  - "文化庁『文化遺産オンライン』・末原美裕『サライ.jp』（2026）・新晴正『ダイヤモンド・オンライン』（2023）・安部龍太郎『信長の革命と光秀の正義』（2023）・山本雅和『「本能寺の変」を調査する』（2009）"
+  - "渡辺江美子『日本大百科全書』・朝尾直弘『日本大百科全書』・村上学『日本大百科全書』・小学館『精選版 日本国語大辞典』"
+
+credits: {}
+ai:
+  N01: {scene: 夏の夜明け前、京の寺の御殿の奥の廊下。障子の向こうが赤く、白い小袖の武将の後ろ姿（信長の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N02: {scene: 夏の夜明け、寺の御殿の縁側で弓を引く白い小袖の武将の後ろ姿。塀の外に煙と兵の影（信長の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N03: {scene: 夏の早朝、京の町の小さな教会の中。祭服を手に取る宣教師の後ろ姿、窓の外に煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N04: {scene: 旧暦10月（秋の終わり）、大徳寺へ向かう葬儀の行列。金の布で包んだ棺と警固の武士, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N05: {scene: 香木（沈香）の塊から小さな仏像を彫る仏師の手元。灯明皿と障子の光（12-19 後半担当が作り直し：前の版は洋風の蝋燭）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N06: {scene: 夏の夜明け、京の細い道を白い布の包みを抱えて急ぐ僧たちの後ろ姿。遠くに煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N07: {scene: 山あいの寺の境内の奥、杉木立の中の土を盛った塚。木々のすきまに富士山（人物なし・字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N08: {scene: 木箱に並べた、赤く変色した瓦のかけらと焼けた壁土の静物（人物なし・字なし。12-19 後半担当が油彩風に作り直し：前の版は写真のよう）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N09: {scene: 江戸時代初めの座敷で、老人が少年に昔話を語る, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N10: {scene: 夏の朝、京の小さな寺の門と本堂（人物なし・字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N11: {scene: 寺の蔵の棚に並ぶ古い品（手鍵・弓懸・見台。字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N12: {scene: 焼け落ちた寺の跡、焦げた柱と瓦の山（人物なし。季節の分かる草木なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R27: {scene: 夏の夜明け前、松明の軍勢に囲まれた京の寺（本能寺の想像図。流用 azuchi R27＝nobumap G02b）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N13: {scene: 天正10年10月、大徳寺の堂内。金襴をかけた棺の中に沈香の小さな座像の仏像、のぞきこむ僧と武士（12-19 後半担当が Gemini で作成。サムネと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R33: {scene: 日記を書く公家（流用 azuchi R33＝toyotomi-sonogo T09。12-19 後半担当：机の本の字が横書きに見えるので、上半分だけに切り出す）, pan: h, crops: {wide: [1.6, 0.55, 0.32], left: [1.7, 0.5, 0.31], right: [1.7, 0.6, 0.31]}}
+  R40: {scene: 文机で書き物をする烏帽子の公家の後ろ姿（流用 azuchi R40＝azaiif KUG）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 文机で手紙を書く宣教師（流用 azuchi G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R37: {scene: 夕暮れの港の南蛮船と小舟（口之津として。流用 azuchi R37＝ashigaruif G03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 azuchi R13＝dosanif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 夜明け前の京、寺の門から急いで出る武者たち（流用 chosokabe-if G05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 現代の京都の住宅地の発掘現場。石垣の根石と調査員の後ろ姿（流用 hidetsugu H14。12-19 後半担当：右下のトレイの金箔のかけらを外すため上寄りに切り出す）, pan: h, crops: {wide: [1.4, 0.45, 0.36], left: [1.45, 0.4, 0.35], right: [1.45, 0.5, 0.35]}}
+  CEND: {scene: 終了画面。冬の初めの夕暮れの東山、左に寺の屋根と松、右は空と遠い山並み（12-19 後半担当が Gemini で作成。前の版は写真のような湖）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:R27 wide
+- 1 ai:N13 wide
+- 2 ai:R27 left
+- 3 ai:N02 wide
+- 4 ai:N01 wide
+- 5 ai:N02 left
+- 6 ai:N01 right
+- 7 ai:R27 right
+- 8 ai:R13 wide
+- 9 ai:N01 left
+- 10 ai:R13 right
+- 11 ai:R27 wide
+- 12 ai:R13 wide
+- 13 ai:R13 right
+- 14 ai:R40 wide
+- 15 ai:R33 wide
+- 16 ai:R33 right
+- 17 ai:R27 right
+- 18 ai:R40 wide
+- 19 ai:R40 left
+- 20 ai:R27 wide
+- 21 ai:R33 right
+- 22 ai:N03 wide
+- 23 ai:N03 right
+- 24 ai:N03 wide
+- 25 ai:N03 left
+- 26 ai:N03 right
+- 27 ai:R10 wide
+- 28 ai:N01 wide
+- 29 ai:N01 left
+- 30 ai:R13 wide
+- 31 ai:N01 right
+- 32 ai:R27 wide
+- 33 ai:N12 wide
+- 34 ai:R10 wide
+- 35 ai:R37 wide
+- 36 ai:R10 left
+- 37 ai:N03 wide
+- 38 ai:R27 left
+- 39 ai:R05 wide
+- 40 ai:R13 wide
+- 41 ai:R05 right
+- 42 ai:R05 wide
+- 43 ai:R05 right
+- 44 ai:R05 left
+- 45 ai:R13 wide
+- 46 ai:R33 wide
+- 47 ai:R13 right
+- 48 ai:R05 left
+- 49 ai:R27 wide
+- 50 ai:N04 wide
+- 51 ai:R13 wide
+- 52 ai:R13 right
+- 53 ai:N12 wide
+- 54 ai:N12 left
+- 55 ai:N04 wide
+- 56 ai:N04 left
+- 57 ai:N04 right
+- 58 ai:N04 wide
+- 59 ai:N13 wide
+- 60 ai:N05 left
+- 61 ai:N05 right
+- 62 ai:R13 wide
+- 63 ai:N05 wide
+- 64 ai:R13 right
+- 65 ai:N05 right
+- 66 ai:N13 right
+- 67 ai:R13 wide
+- 68 ai:R13 wide
+- 69 ai:R13 right
+- 70 ai:R27 wide
+- 71 ai:R27 left
+- 72 ai:R13 wide
+- 73 ai:N09 wide
+- 74 ai:R27 right
+- 75 ai:N01 wide
+- 76 ai:N01 left
+- 77 ai:R27 wide
+- 78 ai:N09 right
+- 79 ai:R13 right
+- 80 ai:N10 wide
+- 81 ai:N06 wide
+- 82 ai:N10 wide
+- 83 ai:R13 wide
+- 84 ai:N10 left
+- 85 ai:N06 wide
+- 86 ai:R05 wide
+- 87 ai:R05 right
+- 88 ai:R05 left
+- 89 ai:N01 wide
+- 90 ai:R05 wide
+- 91 ai:N06 wide
+- 92 ai:N06 left
+- 93 ai:R27 right
+- 94 ai:N10 right
+- 95 ai:N04 right
+- 96 ai:N04 wide
+- 97 ai:R13 wide
+- 98 ai:N10 wide
+- 99 ai:N07 wide
+- 100 ai:N07 left
+- 101 ai:N07 wide
+- 102 ai:N07 right
+- 103 ai:R13 wide
+- 104 ai:N07 wide
+- 105 ai:N07 left
+- 106 ai:N12 wide
+- 107 ai:R14 wide
+- 108 ai:R14 left
+- 109 ai:R13 right
+- 110 ai:R14 wide
+- 111 ai:R13 wide
+- 112 ai:R14 left
+- 113 ai:N08 wide
+- 114 ai:R14 right
+- 115 ai:N08 left
+- 116 ai:N08 right
+- 117 ai:R13 wide
+- 118 ai:R33 wide
+- 119 ai:N06 wide
+- 120 ai:N07 wide
+- 121 ai:R27 wide
+- 122 ai:N07 right
+- 123 ai:N11 wide
+- 124 ai:N11 left
+- 125 ai:N11 right
+- 126 ai:N01 wide
+- 127 ai:R27 right
+- end ai:CEND wide
+focus: {}
+fx: {}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 59, note: 沈香の仏像}
+- {line: 113, note: 赤く変色した瓦}
+- {end: true, note: 終了画面}

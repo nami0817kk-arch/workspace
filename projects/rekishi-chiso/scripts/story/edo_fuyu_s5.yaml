@@ -1,0 +1,105 @@
+# 物語完結型ショート 江戸の冬の夜 s5（2026-12-19）。本編 scripts/edo-fuyu-story.yaml（12/22 19:00 公開、https://youtu.be/Q0vKwM9bXVY）の第6章（風鈴を鳴らす夜鷹そば）から。12/23 19:30 に予約。
+# 形式は sekirank_s1〜s5・azuchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 江戸の冬の夜_facts_20261215.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵だけ。AI 絵は鏡写しの余白を足した版（out/story/edo_fuyu/short/）、守貞謾稿・絵本風俗往来・広重の頁は縦の画面用に置き直した版（assets/paintings/edo_fuyu_vboard_*.jpg）。
+# hook＝冬の夜の江戸に、なぜ風鈴が鳴ったか（答えはこのショートの中：夜そば売りの屋台に必ず吊った、fuyu-20）。
+# tease＝夜更けの江戸で、そば売りのほかに何が温かい物を売り歩いたか（答えは本編 第6章：おでん売り・茶飯売り、fuyu-22。このショートでは言わない。茶飯売りの絵も使わない）。
+# 計算（自分でやり直した）：大工の1日＝銀5匁4分＝585文（1842年の公定 1両＝銀60匁＝銭6,500文、5.4÷60×6,500）を1万円と置く。1文＝17.09円。16文＝273円＝270円ほど。
+# 二更＝今の夜9時か10時から2時間（辞典）。雪の夜の話の本は1905年（明治38年）の『江戸府内絵本風俗往来』＝「明治に出た、江戸の思い出の本」。
+# 理解テスト：①江戸の夜そば売り（夜鷹そば）の話 ②江戸の終わりごろ（守貞謾稿）、冬の夜の江戸の町 ③屋台に必ず風鈴を吊り、夜9時か10時ごろから夜明けまで回った。1杯16文 ④雪の夜、物音の絶えた町に聞こえたのは風鈴と犬の声と赤ん坊の泣き声
+title: 江戸の冬の夜｜風鈴を鳴らす夜鷹そば
+yt_title: "冬の夜の江戸に、なぜ風鈴が鳴った？　夜鷹そばの屋台は必ず風鈴を吊った　1杯16文"
+description: |-
+  冬の夜の江戸に鳴った風鈴。鳴らしていたのは、夜そば売りでした。『守貞謾稿』によると、江戸の夜そば売りは、屋台に必ず風鈴を一つ吊っていました。呼び名は夜鷹そば。夜だけ街を回り、出るのはいまの夜9時か10時ごろから、終わりは夜明けです。夜鷹は夜の街に立つ遊女のことで、その人たちがよく食べたのでこの名がついた、と守貞は書いています。
+
+  そばは1杯16文。うどんも同じ値段で、京都・大坂でも夜の1杯は16文でした。明治に出た江戸の思い出の本には、雪の夜、物音の絶えた町に、そば売りの風鈴と、犬のほえる声と、赤ん坊の泣き声が聞こえた、とあります。
+
+  お金の目安は、文政年間の記録にある大工の1日の稼ぎを今の1万円とし、1842年の公定の相場（1両＝銀60匁＝銭6,500文）で計算しました。
+  出どころ：喜田川守貞『守貞謾稿』（写本、国立国会図書館）、菊池貴一郎『江戸府内絵本風俗往来』（1905年）。
+
+  本編では、暖房のない江戸の冬の夜を、日暮れから夜明けまで、時刻の順にたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#江戸時代'
+- '#江戸の暮らし'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。「実在の本」「歌川広重」と出ている絵は、実在のものです。創作の台詞は入れていません。
+art_dir: out/story/edo_fuyu
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: edo_fuyu_story_s5
+header:
+  tag: 夜鷹そば（江戸の夜そば売り）
+  title: 冬の夜の江戸に、なぜ《風鈴》？
+now:
+- {at: 冬の夜の江戸に, text: 江戸　冬の夜, point: 0}
+- {at: 呼び名は, text: 夜9時か10時ごろから, point: 1}
+- {at: 明治に出た, text: 1905年の本　雪の夜, point: 2}
+timeline:
+- {label: 風鈴}
+- {label: 夜鷹そば 16文}
+- {label: 雪の夜}
+shots:
+  G08: {kind: ai, file: edo_fuyu/short/G08.jpg, focus: [0.45, 0.5], move: in, zoom: 0.04, text_y: 0.80, must: 雪の夜、風鈴を吊った夜そばの屋台と客}
+  SOBA: {kind: real, image: paintings/edo_fuyu_vboard_soba.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』のそばの屋台（国会図書館蔵）, must: 守貞謾稿の風鈴を吊ったそばの屋台の図}
+  G08_b: {kind: ai, file: edo_fuyu/short/G08.jpg, focus: [0.42, 0.5], move: right, must: 屋台の売り手}
+  R16: {kind: ai, file: edo_fuyu/short/R16.jpg, focus: [0.5, 0.5], move: in, must: 夜の江戸の通り}
+  G08_c: {kind: ai, file: edo_fuyu/short/G08.jpg, focus: [0.7, 0.5], move: left, must: そばをすする客}
+  R16_b: {kind: ai, file: edo_fuyu/short/R16.jpg, focus: [0.62, 0.5], move: right, must: 夜の通りの灯}
+  YUKI: {kind: real, image: paintings/edo_fuyu_vboard_yuki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『江戸府内絵本風俗往来』雪の日（1905年）, must: 絵本風俗往来の雪の日の絵}
+  BIKUNI: {kind: real, image: paintings/edo_fuyu_vboard_bikuni.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 歌川広重《名所江戸百景 びくにはし雪中》1858年, must: 雪の降る江戸の町（犬もいる）}
+  R01N: {kind: ai, file: edo_fuyu/short/R01N.jpg, focus: [0.5, 0.5], move: in, must: 夜更けの町の木戸と路地}
+lines:
+  # fact: fuyu-20
+- 語り: "冬の夜の江戸に、《風鈴》が鳴った。｜鳴らしていたのは、夜そば売りだ。"
+  shots: [G08, SOBA]
+  tone: 強調
+  pause: 0.15
+  # fact: fuyu-20
+- 語り: "『守貞謾稿』によると、江戸の夜そば売りは、屋台に必ず、風鈴を一つ、吊っていた。"
+  shot: SOBA
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-20
+- 語り: "呼び名は、夜鷹そば。夜だけ、街を回る。出るのは、いまの夜9時か、10時ごろから。終わりは、《夜明け》だ。"
+  shot: G08_b
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-20
+- 語り: "夜鷹とは、夜の街に立つ、遊女のこと。その人たちが、よく食べたので、この名がついた、という。"
+  shot: R16
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-20, fuyu-32
+- 語り: "そばは、1杯《16文》。大工の1日の稼ぎを、1万円とすると、270円ほどだ。"
+  shot: G08_c
+  tone: 強調
+  pause: 0.12
+  # fact: fuyu-20
+- 語り: "うどんも、そばも、値段は同じ。京都や大坂でも、夜の1杯は16文。"
+  shot: R16_b
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-21
+- 語り: "明治に出た、江戸の思い出の本は、雪の夜のことを、こう書く。"
+  shot: YUKI
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-21
+- 語り: "物音が絶えた中に、聞こえたのは、そば売りの風鈴と、犬のほえる声と、《赤ん坊の泣き声》だった。"
+  shot: BIKUNI
+  tone: しみじみ
+  pause: 0.15
+  # fact: fuyu-22（答えは本編 第6章：おでん売り・茶飯売り）
+- 語り: "夜更けの江戸で、温かい物を売り歩いたのは、そば売りだけではない。ほかに、何が来たのか。"
+  shot: R01N
+  tone: 疑問
+  pause: 0.15
