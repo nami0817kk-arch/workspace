@@ -87,7 +87,7 @@ def build(spec_path: Path) -> Path:
             card(m.QUESTION, p).save(png)
             a, b = cuts[k], cuts[k + 1]
             seg = out / f"seg_{i:02d}_{k}.mp4"
-            vf = (f"[0:v]crop={CROP[2]}:{CROP[3]}:{CROP[0]}:{CROP[1]},scale={CW}:{CH},setsar=1[c];"
+            vf = (f"[0:v]crop={CROP[2]}:{CROP[3]}:{CROP[0]}:{CROP[1]},scale={CW}:{CH},setsar=1,setpts=PTS-STARTPTS[c];"
                   f"color=c=0x081024:s={W}x{H}:r={FPS}[bg];[bg][c]overlay=0:{CLIP_Y}:shortest=1[v];[v][1:v]overlay=0:0,format=yuv420p")
             subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-ss", f"{st + (a - t0):.3f}", "-t", f"{b - a:.3f}", "-i", str(mp4),
                             "-i", str(png), "-filter_complex", vf, "-r", str(FPS), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(seg)], check=True)
