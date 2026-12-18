@@ -3,7 +3,7 @@ description: "陣形の勇者（仮題） — ヴァンサバ×デッキの試�
 publish_to: 'none'
 
 # ビルド番号（+N）は TestFlight に上げるたびに1つ上げる。同じ番号は二度上げられない
-version: 0.14.1+31
+version: 0.15.0+32
 
 environment:
   sdk: ^3.13.2
