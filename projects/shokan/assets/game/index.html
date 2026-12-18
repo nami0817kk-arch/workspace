@@ -36,7 +36,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #hpb>i{background:var(--danger)} #xpb>i{background:#6fb8ff}
 .stat{font-variant-numeric:tabular-nums;font-size:15px;min-width:64px;text-shadow:0 1px 2px #000}
 .lv{font-family:var(--display);font-weight:700;font-size:18px;color:var(--gold);min-width:52px}
-#pause,#mute{pointer-events:auto;background:var(--panel);color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:15px;padding:5px 10px;cursor:pointer}
+#pause,#mute,#bgm{pointer-events:auto;background:var(--panel);color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:15px;padding:5px 10px;cursor:pointer}
 .bottom{bottom:0;padding-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .deck{display:flex;flex-wrap:wrap;gap:8px;font-size:15px;font-variant-numeric:tabular-nums}
 .deck span{background:var(--panel);border-radius:6px;padding:4px 8px}
@@ -50,7 +50,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #rev{position:absolute;inset:0;z-index:5;background:radial-gradient(circle at 50% 42%,#3a2a10,#060a08 65%);display:flex;align-items:center;justify-content:center;overflow:hidden}#rev[hidden]{display:none}#rev::after{content:'';position:absolute;inset:0;background:#fff8e0;opacity:0;pointer-events:none;animation:rvf .7s .85s}.rv{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:0 20px}.rv .st{position:relative;width:220px;height:220px}.rv .st img{position:absolute;inset:10px;width:200px;height:200px;image-rendering:pixelated}.rv .rays{position:absolute;inset:-60px;border-radius:50%;background:repeating-conic-gradient(rgba(255,220,120,.32) 0 8deg,transparent 8deg 22deg);opacity:0;animation:rvr 1s .9s forwards,spin 12s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}.rv .b{animation:rvb 1s forwards}.rv .a{opacity:0;animation:rva .8s .9s forwards}.rv h2{font-family:var(--display);font-size:24px;color:var(--gold);margin:6px 0 0;opacity:0;animation:rvt .5s 1.3s forwards}.rv p{margin:0;color:var(--ink);font-size:16px;opacity:0;animation:rvt .5s 1.45s forwards}.rv .go{opacity:0;animation:rvt .4s 1.7s forwards;margin-top:10px}@keyframes rvb{55%{filter:brightness(3) saturate(0);transform:scale(1.06)}100%{opacity:0;filter:brightness(7);transform:scale(1.2)}}@keyframes rva{0%{opacity:0;transform:scale(.55);filter:brightness(6)}60%{opacity:1;transform:scale(1.12);filter:brightness(1.7)}100%{opacity:1;transform:scale(1);filter:none}}@keyframes rvf{15%{opacity:.85}100%{opacity:0}}@keyframes rvr{to{opacity:1}}@keyframes rvt{to{opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#rev *,#rev::after{animation:none!important;opacity:1!important}.rv .b,.rv .rays{display:none}}
 #lvCards .cand{grid-template-columns:96px 1fr;background:linear-gradient(90deg,color-mix(in srgb,var(--jc) 26%,transparent),var(--panel) 46%)}#lvCards .cand img{width:116px;height:116px;margin:-14px -10px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}#lvCards .cand small:nth-of-type(n+3){font-size:12.5px;line-height:1.4;opacity:.72}#lvup .frow{grid-template-columns:22px 52px 1fr auto}#lvup .frow img{width:50px;height:50px;margin:-4px 0}
 #intro{position:absolute;left:0;right:0;top:30%;pointer-events:none;display:none}#intro.on{display:block;animation:inx 2.1s forwards}#intro i{display:block;height:130px;background:center/cover;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);border-top:2px solid rgba(232,194,90,.7);border-bottom:2px solid rgba(232,194,90,.7)}#intro div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px 6px #000,0 0 12px #000}#intro small{font-family:var(--display);font-size:17px;color:#fff1c1;letter-spacing:.2em}#intro b{font-family:var(--display);font-size:40px;color:var(--gold);letter-spacing:.12em;line-height:1.15}#intro span{font-size:14px;color:#fff}#pauseRelic{display:flex;flex-direction:column;gap:10px;width:100%;max-width:520px}.ptm{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.ptm>span{display:flex;flex-direction:column;align-items:center;width:58px}.ptm img{width:54px;height:54px;image-rendering:pixelated}.ptm small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:58px}#locks .lk{display:grid;grid-template-columns:60px 1fr;column-gap:10px;align-items:center;opacity:1}#locks .lk img{grid-row:1/3;width:60px;height:60px;image-rendering:pixelated;filter:brightness(0) drop-shadow(0 0 2px rgba(232,194,90,.5))}#locks .lk.got img{filter:none}#locks .lk:not(.got) b{color:var(--muted)}.prl{display:flex;flex-direction:column;gap:6px}.prl>span{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;text-align:left;background:var(--panel);border:1px solid rgba(232,194,90,.3);border-radius:8px;padding:4px 8px}.prl img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.prl b{color:var(--gold);font-size:14px}.prl small{display:block;font-size:13px;color:var(--muted)}#intro.boss i{height:190px;filter:saturate(1.3) brightness(.75) sepia(.3) hue-rotate(-20deg);border-color:#e0566a}#intro.boss b{color:#ff7a6a;font-size:46px}#intro.boss img{width:110px;height:110px;image-rendering:pixelated;margin:-36px 0 -10px;filter:drop-shadow(0 0 14px #ff3a2a)}#intro.boss.on{animation:inx 3s forwards,bshk .45s .1s}@keyframes bshk{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}@keyframes inx{0%{opacity:0;transform:translateX(-30%)}14%{opacity:1;transform:none}78%{opacity:1;transform:none}100%{opacity:0;transform:translateX(12%)}}@media (prefers-reduced-motion:reduce){#intro.on{animation:none;opacity:1}}.lkp{display:flex;align-items:center;gap:2px;margin-bottom:2px}.lkp>span{display:flex;flex-direction:column;align-items:center;min-width:50px}.lkp small{font-size:11px;color:var(--muted);margin-top:-2px}.lkp img{width:44px;height:44px;image-rendering:pixelated;margin:-4px -4px}.lkp img.dim{filter:brightness(.55)}.lkp i{font-style:normal;font-size:12px;border:1px solid rgba(232,194,90,.4);border-radius:6px;padding:2px 5px;color:var(--muted)}.lkp em{font-style:normal;color:var(--gold)}#fall{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:linear-gradient(90deg,rgba(60,20,30,.92),rgba(20,10,14,.92));border:1px solid #e0566a;border-radius:10px;padding:4px 14px 4px 4px;pointer-events:none;min-width:240px;max-width:92%}#fall.on{display:flex;animation:fallx 2.4s forwards}#fall img{width:56px;height:56px;image-rendering:pixelated;filter:grayscale(.7) brightness(.8)}#fall b{display:block;color:#ff8a8a;font-size:17px}#fall span{font-size:13px;color:#ddd}@keyframes fallx{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}10%,80%{opacity:1;transform:translateX(-50%)}100%{opacity:0}}#overPic{position:relative;max-width:520px;margin:0 auto}#overPic .tm{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;flex-wrap:wrap}#overPic .tm img{width:62px;height:62px;aspect-ratio:auto;border-radius:0;box-shadow:none;margin:0 -8px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 6px rgba(255,220,120,.7))}#overPic .tmc{margin:4px 0 0;color:var(--gold);font-family:var(--display);font-size:18px}#overPic>img{width:100%;max-width:520px;aspect-ratio:2/1;object-fit:cover;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.7)}#mvp{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(232,194,90,.22),var(--panel));border:1px solid var(--gold);border-radius:10px;padding:6px 14px 6px 4px;text-align:left}#mvp img{width:96px;height:96px;image-rendering:pixelated;margin:-10px -6px}#mvp small{display:block;color:var(--muted);font-size:13px}#mvp b{font-family:var(--display);font-size:21px;color:var(--gold)}
-#lvOpts .relic{display:grid;grid-template-columns:56px 1fr;column-gap:12px;align-items:center}#lvOpts .relic img{grid-row:1/3;width:52px;height:52px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(232,194,90,.35))}
+#lvOpts .relic{display:grid;grid-template-columns:76px 1fr;column-gap:12px;align-items:center;padding:10px 12px}#lvOpts .relic b{font-size:17px}#lvOpts .relic img{grid-row:1/3;width:72px;height:72px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(232,194,90,.35))}
 @keyframes pulse{50%{box-shadow:0 0 0 3px rgba(232,194,90,.35)}}
 @media (prefers-reduced-motion:reduce){.chip.near,.squad.grew img.up{animation:none}}
 .card .badge{font-size:14px;font-weight:700;background:var(--gold);color:var(--parch-ink);border-radius:4px;padding:2px 6px;align-self:flex-start}
@@ -143,6 +143,9 @@ button.card:hover,button.card:focus-visible{transform:translateY(-4px);outline:2
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;width:100%}
 .shop button{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid rgba(232,194,90,.35);border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer;min-width:0}
 .shop button:disabled{opacity:.45;cursor:default}
+.forms button .crown{color:var(--gold);font-weight:bold;font-size:12px}
+#hardBox{width:100%}#hardRow{display:flex;flex-wrap:wrap;gap:6px}#hardRow button{flex:1 1 60px;background:var(--panel);color:var(--ink);border:1px solid rgba(232,194,90,.3);border-radius:8px;padding:6px 4px;font:inherit;cursor:pointer}
+#hardRow button[aria-pressed="true"]{border-color:#e05a4a;box-shadow:0 0 0 1px #e05a4a inset;background:rgba(224,90,74,.18)}
 .shop button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .shop b{font-size:15px}.shop span{font-size:14px;color:var(--muted)}.shop em{font-style:normal;color:var(--gold);font-size:14px;font-variant-numeric:tabular-nums}
 #leads{grid-template-columns:1fr 1fr}#leads button{display:grid;grid-template-columns:52px 1fr;gap:4px 8px;align-items:center;padding:8px}#leads img{width:64px;height:64px;margin:-4px -8px;image-rendering:pixelated}#leads b{font-family:var(--display);font-weight:700;font-size:18px}#leads span{grid-column:1/-1;font-size:14px;color:var(--ink)}
@@ -199,6 +202,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
       <div id="contBox" hidden><button class="go" id="cont" type="button"></button><p class="small">戦いの前まで自動で保存している。戦いの最中に閉じたときは、その戦いの前から。<br>下から新しく始めると、この続きは消える。</p></div>
       <h3>主将を選ぶ</h3>
       <div class="forms" id="leads"></div>
+      <div id="hardBox" hidden><h3>険しさ</h3><div id="hardRow"></div><p class="small" id="hardSub"></p></div>
       <button class="back" id="same" type="button" hidden></button>
       <h3 id="rosterHead">兵舎から連れて行く（選ばなくてもよい）</h3>
       <div class="form" id="roster"></div>
@@ -256,7 +260,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
   </div>
   <div id="rev" hidden></div>
   <div class="overlay" id="paused" hidden>
-    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button><button id="mute" type="button">音 オン</button><button class="sub" id="quit" type="button">この回をあきらめて兵舎へ</button></div>
+    <div class="box"><h2>一時停止中</h2><p id="pauseGoal"></p><p class="small" id="pauseRelic"></p><button class="go" id="resume" type="button">再開</button><button id="mute" type="button">音 オン</button><button id="bgm" type="button">曲 オン</button><button class="sub" id="quit" type="button">この回をあきらめて兵舎へ</button></div>
   </div>
   <div class="overlay" id="over" hidden>
     <div class="box">
@@ -392,7 +396,27 @@ function sfx(kind){if(!AC||muted)return;const now=AC.currentTime;if(lastSfx[kind
   for(const [f,d,type,vol,delay=0] of SFX[kind]||[]){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,now+delay);
     if(kind==='hit'||kind==='boss'||kind==='fall'||kind==='hurt')o.frequency.exponentialRampToValueAtTime(f*.6,now+delay+d);
     g.gain.setValueAtTime(vol,now+delay);g.gain.exponentialRampToValueAtTime(.0001,now+delay+d);o.connect(g);g.connect(AC.destination);o.start(now+delay);o.stop(now+delay+d+.02);}}
-function setMuteLabel(){$('mute').textContent=muted?'音 オフ':'音 オン'}
+function setMuteLabel(){$('mute').textContent=muted?'音 オフ':'音 オン';$('bgm').textContent=bgmOff?'曲 オフ':'曲 オン'}
+// 曲：8分音符の並び（MIDI の番号、0 は休み）。手元で鳴らすので外の曲は使わない
+let bgmOff=false;try{bgmOff=localStorage.getItem('shokan-bgm')==='0'}catch(e){}
+const SONGS={
+  map:{bpm:92,m:[69,0,72,0,76,0,74,72, 71,0,67,0,69,0,0,0, 65,0,69,0,72,0,71,69, 68,0,64,0,0,0,0,0, 69,0,72,0,76,0,79,77, 76,0,74,0,72,0,71,0, 72,0,71,0,69,0,68,0, 69,0,0,0,0,0,0,0],
+    b:[45,0,52,0,45,0,52,0, 43,0,50,0,43,0,50,0, 41,0,48,0,41,0,48,0, 40,0,47,0,40,0,47,0, 45,0,52,0,45,0,52,0, 48,0,55,0,48,0,55,0, 50,0,57,0,40,0,47,0, 45,0,52,0,45,0,0,0]},
+  battle:{bpm:144,m:[76,0,79,76,74,0,71,0, 72,0,76,72,71,0,67,0, 74,0,78,74,81,0,78,0, 75,0,71,0,75,0,78,0, 76,0,79,0,83,0,81,79, 79,0,76,0,72,0,76,0, 78,0,74,0,78,0,81,0, 78,75,71,75,78,0,0,0],
+    b:[40,40,52,40,40,52,40,52, 36,36,48,36,36,48,36,48, 38,38,50,38,38,50,38,50, 35,35,47,35,35,47,35,47, 40,40,52,40,40,52,40,52, 36,36,48,36,36,48,36,48, 38,38,50,38,38,50,38,50, 35,35,47,35,35,47,35,47]},
+  boss:{bpm:152,m:[74,0,0,77,76,0,74,0, 77,0,0,81,79,0,77,0, 79,0,0,82,81,0,79,77, 76,0,73,0,69,0,0,0, 86,0,0,84,82,0,81,0, 82,0,0,81,77,0,74,0, 79,0,77,0,74,0,70,0, 73,0,76,0,81,0,0,0],
+    b:[38,0,38,50,38,0,38,50, 34,0,34,46,34,0,34,46, 31,0,31,43,31,0,31,43, 33,0,33,45,33,0,33,45, 38,0,38,50,38,0,38,50, 34,0,34,46,34,0,34,46, 31,0,31,43,31,0,31,43, 33,33,45,33,44,0,45,0]}};
+const BGM={cur:null,i:0,next:0,g:null};
+function bgmWant(){if(!AC||muted||bgmOff||document.hidden)return null;if(!$('title').hidden)return'map';if(!G||G.state==='over')return null;
+  if(G.state==='play'||G.state==='pause')return G.road&&G.road.m==='king'?'boss':'battle';return'map'}
+function bgmTick(){const w=bgmWant();if(w!==BGM.cur){if(BGM.g){const g=BGM.g;g.gain.setTargetAtTime(0,AC.currentTime,.05);setTimeout(()=>g.disconnect(),400)}BGM.g=null;BGM.cur=w;BGM.i=0;
+    if(!w)return;BGM.g=AC.createGain();BGM.g.gain.value=1;BGM.g.connect(AC.destination);BGM.next=AC.currentTime+.08}
+  if(!w)return;const S=SONGS[w],st=60/S.bpm/2;if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.05;
+  while(BGM.next<AC.currentTime+.35){const t=BGM.next,i=BGM.i;
+    for(const[n,type,vol,len] of [[S.m[i],'square',.03,.85],[S.b[i],'triangle',.07,.7]]){if(!n)continue;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
+      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+st*len);o.connect(g);g.connect(BGM.g);o.start(t);o.stop(t+st*len+.02)}
+    BGM.next+=st;BGM.i=(i+1)%S.m.length}}
+setInterval(()=>{try{AC&&bgmTick()}catch(e){}},100);
 
 // 兵舎（ブラウザに保存）
 const KEY='shokan-yamafuda-v2';
@@ -437,7 +461,7 @@ function unitCard(u,tag='div',extra=''){
 let selected=new Set();
 function showTitle(){
   save();selected=new Set();
-  if(LEADS[SAVE.lead])lead=SAVE.lead;renderLeads();
+  if(LEADS[SAVE.lead])lead=SAVE.lead;renderLeads();renderHard();
   const l=SAVE.last,n=l?Math.min(LEADS[l.lead].cap,LEADS[l.lead].n+up('start'),l.ids.filter(id=>SAVE.roster.some(u=>u.uid===id)).length):0;$('same').hidden=true;if(n)$('same').textContent=`前の仲間と出る（${LEADS[l.lead].name}と${n}人）`;
   renderShop();
   renderRoster();
@@ -447,7 +471,13 @@ function showTitle(){
   const r=readRun();$('contBox').hidden=!r;if(r)$('cont').textContent=`続きから（第${r.g.stage+1}戦）`;
   $('title').hidden=false;$('over').hidden=true;
 }
-function renderLeads(){$('leads').innerHTML=Object.entries(LEADS).map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${k===lead}"><img src="${portrait(l.pic,'#e8c25a')}" alt=""><b>${l.name}</b><span>${l.desc}</span><span class="good">必殺「${ULTS[k].name}」${ULTS[k].desc}</span></button>`).join('')}
+function renderLeads(){$('leads').innerHTML=Object.entries(LEADS).map(([k,l])=>`<button type="button" data-l="${k}" aria-pressed="${k===lead}"><img src="${portrait(l.pic,'#e8c25a')}" alt=""><b>${l.name}</b><span>${l.desc}</span><span class="good">必殺「${ULTS[k].name}」${ULTS[k].desc}</span>${leadMark(k)}</button>`).join('')}
+function leadMark(k){const n=(SAVE.leadWin||{})[k]||0,h=(SAVE.leadHard||{})[k];return n?`<span class="crown">👑 魔王を討った ${n}回${h?`（険しさ${h}で勝った）`:''}</span>`:'<span class="small">まだ魔王を討っていない</span>'}
+const HARD_MAX=10;
+function renderHard(){const m=Math.min(HARD_MAX,SAVE.hardMax||0);$('hardBox').hidden=!m;if(!m)return;SAVE.hard=Math.min(SAVE.hard||0,m);
+  $('hardRow').innerHTML=Array.from({length:m+1},(_,h)=>`<button type="button" data-h="${h}" aria-pressed="${h===SAVE.hard}">${h?'険しさ'+h:'ふつう'}</button>`).join('');
+  const h=SAVE.hard;$('hardSub').textContent=h?`敵の体力と攻撃 +${h*25}%。手に入るコイン +${h*20}%。勝つと次の段が開く`:'魔王を討つたびに、次の険しさが開く（最大'+HARD_MAX+'）'}
+$('hardRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SAVE.hard=+b.dataset.h;save();renderHard()});
 function setLead(k){if(!LEADS[k])return;lead=SAVE.lead=k;save();selected=new Set([...selected].slice(0,maxSel()));renderLeads();renderRoster()}
 $('leads').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLead(b.dataset.l)});
 function sameSquad(){const l=SAVE.last;if(!l){showTitle();return}setLead(l.lead);const ids=new Set(SAVE.roster.map(u=>u.uid));selected=new Set(l.ids.filter(id=>ids.has(id)).slice(0,maxSel()));start()}
@@ -484,7 +514,7 @@ function moveDir(){
 let G=null;
 function newGame(units){
   const L=LEADS[lead],php=Math.round((100+15*up('hp'))*L.hp);
-  G={lead,need:0,t:0,state:'prep',stage:0,player:{x:0,y:0,r:13,hp:php,maxHp:php,speed:150*L.spd,cd:0},form:'snake',party:[],wills:[],draw:[],
+  G={lead,hard:SAVE.hard||0,need:0,t:0,state:'prep',stage:0,player:{x:0,y:0,r:13,hp:php,maxHp:php,speed:150*L.spd,cd:0},form:'snake',party:[],wills:[],draw:[],
     kills:0,dmgLog:{},syn:{},cnt:{},fallen:[],gone:[],joined:[],stars:[],bonusCoins:0,lvq:0,heroLv:0,loops:0,loopHint:false,hudAcc:0};
   clearField();G.allies=G.party;for(const u of units)spawnAlly(u);
   G.relics=[];G.willAll=[];G.hist=[];G.freed=[];G.path=[];G.map=makeMap();G.roads=G.map[0].slice();G.road=G.roads[0];
@@ -757,7 +787,7 @@ const MISSIONS={
     info(){const L=G.lord,h=Math.max(0,L.hp)/L.maxHp;return{pos:L,k:1-h,text:L.shield?`<b>${QDEF[G.kq.f].name}</b>が魔王を守っている（${Math.ceil(h*100)}%）`:`<b>今だ！</b> 魔王 ${Math.ceil(h*100)}%`}}},
 };
 function startBattle(){const go=G.party.filter(a=>!a.rest);if(!go.length)return;checkpoint();
-  clearField();G.allies=go;G.diff=([.7,.9][G.stage]||.7+.36*G.stage)+(G.road.danger?.2:0);G.bdiff=([.55,1.2][G.stage]||.2+1.6*G.stage)+(G.road.danger?.4:0);G.dmgMul=1.35+.46*G.stage+(G.road.danger?.25:0);
+  clearField();G.allies=go;G.diff=([.7,.9][G.stage]||.7+.36*G.stage)+(G.road.danger?.2:0);G.bdiff=([.55,1.2][G.stage]||.2+1.6*G.stage)+(G.road.danger?.4:0);G.dmgMul=1.35+.46*G.stage+(G.road.danger?.25:0);{const h=1+.25*(G.hard||0);G.diff*=h;G.bdiff*=h;G.dmgMul*=h}
   go.forEach((a,i)=>{a.x=0;a.y=30+i*24;a.sk=undefined;a.cd=rnd(0,.5);a.tauntT=a.invT=a.frenzyT=a.atkT=0});
   G.bs={t:G.t,k:G.kills,d:Object.fromEntries(Object.entries(G.dmgLog).map(([k,v])=>[k,v.d]))};MISSIONS[G.road.m].setup();$('prep').hidden=true;G.state='play';{const I=$('intro'),M=MISSIONS[G.road.m];I.className=G.road.m==='king'?'boss':'';I.innerHTML=G.road.m==='king'?`<i style="background-image:url(${MICHI.s_king})"></i><div><img src="${portrait('maou')}" alt=""><small>最後の戦い</small><b>魔王、現る</b><span>隊形を崩して、すきを突け</span></div>`:`<i style="background-image:url(${MICHI['s_'+G.road.m]})"></i><div><small>第${G.stage+1}戦${G.road.danger&&G.road.m!=='king'?'・危ない道':''}</small><b>${M.name}</b><span>${M.desc}</span></div>`;I.classList.remove('on');void I.offsetWidth;I.classList.add('on');if(G.road.m==='king'){G.shake=Math.max(G.shake||0,10);sfx('boss')}}if(has('lamp'))G.wills=G.willAll.slice();last=performance.now();hud();}
 // この戦いで倒した数・かかった時間・いちばん削った仲間
@@ -1322,7 +1352,7 @@ function update(dt){
 
 // 勝ったあとの強化：加える・鍛える・武器・主人公から選ぶ
 // 途中の保存。戦いの最中の変化が混ざらないよう、その時点の写しを文字列で持つ
-const KEEP=['grew','rec','proQ','out','ults','downs','reads','misses','pairs','gone','lead','need','t','stage','form','formLv','wills','willAll','draw','kills','dmgLog','fallen','joined','stars','bonusCoins','lvq','heroLv','loops','loopHint','relics','hist','freed','path','map','relicQ','techs','great','broke','combos','skills'];
+const KEEP=['hard','grew','rec','proQ','out','ults','downs','reads','misses','pairs','gone','lead','need','t','stage','form','formLv','wills','willAll','draw','kills','dmgLog','fallen','joined','stars','bonusCoins','lvq','heroLv','loops','loopHint','relics','hist','freed','path','map','relicQ','techs','great','broke','combos','skills'];
 function checkpoint(){const g={};for(const k of KEEP)g[k]=G[k];
   SAVE.run=JSON.stringify({v:1,g,hp:G.player.hp,maxHp:G.player.maxHp,roads:G.roads.map(r=>r.i),road:G.road.i,party:G.party.map(a=>({id:a.u.uid,hp:a.hp,rest:!!a.rest,wound:!!a.wound,revived:a.revived,tr:a.tr,wp:a.wp,aw:!!a.aw,pro:!!a.pro})),roster:SAVE.roster,fallen:SAVE.fallen});save()}
 function readRun(){try{const r=JSON.parse(SAVE.run);return r&&r.v===1&&(r.party.length||r.g.need>0)&&r.g.map[r.g.stage]?r:null}catch(e){return null}}
@@ -1460,12 +1490,12 @@ function trimRoster(keep){const ks=new Set(SAVE.roster.slice().sort((a,b)=>keep.
   for(const k in SAVE.bonds)if(!k.split('|').every(id=>ks.has(id)))delete SAVE.bonds[k];return left}
 function fallPop(a,t,sub){const F=$('fall');F.innerHTML=`<img src="${portrait(look(a))}" alt=""><div><b>${esc(t)}</b><span>${sub}</span></div>`;F.classList.remove('on');void F.offsetWidth;F.classList.add('on')}
 function gameOver(win,why){$('fall').classList.remove('on');G.state='over';$('intro').classList.remove('on');SAVE.run=null;
-  const coins=Math.floor(G.kills/4)+G.stage*20+(win?120:0)+G.bonusCoins;SAVE.coins=(SAVE.coins||0)+coins;G.coins=coins;
+  const coins=Math.round((Math.floor(G.kills/4)+G.stage*20+(win?120:0)+G.bonusCoins)*(1+.2*(G.hard||0)));SAVE.coins=(SAVE.coins||0)+coins;G.coins=coins;
   SAVE.runs++;SAVE.last={lead:G.lead,ids:G.party.map(a=>a.u.uid).concat(G.gone)};SAVE.far=Math.max(SAVE.far||0,G.stage);
   G.left=trimRoster(new Set(G.party.map(a=>a.u.uid)));
-  const newly=Object.keys(LOCKS).filter(k=>!SAVE.unlocked.includes(k)&&LOCKS[k].ok(SAVE.st));SAVE.unlocked.push(...newly);if(win)SAVE.clears=(SAVE.clears||0)+1;save();
+  const newly=Object.keys(LOCKS).filter(k=>!SAVE.unlocked.includes(k)&&LOCKS[k].ok(SAVE.st));SAVE.unlocked.push(...newly);if(win){SAVE.clears=(SAVE.clears||0)+1;SAVE.leadWin=SAVE.leadWin||{};SAVE.leadWin[G.lead]=(SAVE.leadWin[G.lead]||0)+1;SAVE.leadHard=SAVE.leadHard||{};SAVE.leadHard[G.lead]=Math.max(SAVE.leadHard[G.lead]||0,G.hard||0);G.opened=(G.hard||0)+1>(SAVE.hardMax||0)&&(G.hard||0)<HARD_MAX;if(G.opened){SAVE.hardMax=(G.hard||0)+1;SAVE.hard=SAVE.hardMax}}save();
   $('overTitle').textContent=win?'魔王を討ち取った！':why;if(win)sfx('win');
-  $('res').innerHTML=`<dt>主将</dt><dd>${LD().name}</dd><dt>勝った戦い</dt><dd>${G.stage}/${LAST}</dd><dt>かかった時間</dt><dd>${fmt(G.t)}</dd><dt>倒した敵</dt><dd>${G.kills}</dd>${[['陣形の技',G.techs,`${G.techs}回（決まった ${G.great||0}回）`],['崩した敵の隊形',G.broke,`${G.broke}隊`],['敵の構えを見切った',G.reads||G.misses,`${G.reads||0}回（乱された ${G.misses||0}回）`],['必殺技',G.ults,`${G.ults}回`],['絆技',G.pairs,`${G.pairs}回`],['連携技',G.combos,`${G.combos}回（見つけた組 ${(SAVE.st.combos||[]).length}/${COMBOS.length}）`],['隊列で囲んだ',G.loops,`${G.loops}回`],['手に入れた宝',G.relics.length,G.relics.map(k=>RELICS[k].name).join('・')]].filter(r=>r[1]).map(([k,,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}<dt>手に入れたコイン</dt><dd>${G.coins}枚（工房で使える）</dd>`;
+  $('res').innerHTML=`<dt>主将</dt><dd>${LD().name}${G.hard?`（険しさ${G.hard}）`:''}</dd>${G.opened?`<dt>新しい険しさ</dt><dd>険しさ${SAVE.hardMax}が開いた</dd>`:''}<dt>勝った戦い</dt><dd>${G.stage}/${LAST}</dd><dt>かかった時間</dt><dd>${fmt(G.t)}</dd><dt>倒した敵</dt><dd>${G.kills}</dd>${[['陣形の技',G.techs,`${G.techs}回（決まった ${G.great||0}回）`],['崩した敵の隊形',G.broke,`${G.broke}隊`],['敵の構えを見切った',G.reads||G.misses,`${G.reads||0}回（乱された ${G.misses||0}回）`],['必殺技',G.ults,`${G.ults}回`],['絆技',G.pairs,`${G.pairs}回`],['連携技',G.combos,`${G.combos}回（見つけた組 ${(SAVE.st.combos||[]).length}/${COMBOS.length}）`],['隊列で囲んだ',G.loops,`${G.loops}回`],['手に入れた宝',G.relics.length,G.relics.map(k=>RELICS[k].name).join('・')]].filter(r=>r[1]).map(([k,,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}<dt>手に入れたコイン</dt><dd>${G.coins}枚（工房で使える）</dd>`;
   const sec=(h,list,empty)=>`<h3>${h}</h3><p class="names">${list.length?list.map(esc).join('、'):empty}</p>`;
   const fallenSet=new Set(G.fallen);
   const rows=Object.entries(G.dmgLog).map(([k,r])=>({k,r})).filter(x=>x.r.d>0).sort((a,b)=>b.r.d-a.r.d).slice(0,8),top=rows.length?rows[0].r.d:1;
@@ -1705,7 +1735,8 @@ function start(){
   newGame(units);$('title').hidden=true;$('over').hidden=true;resize();G.need=Math.max(0,maxSel()-units.length);G.relicQ=true;resumePlay();
 }
 $('start').addEventListener('click',start);
-$('mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('shokan-mute',muted?'1':'0')}catch(e){}setMuteLabel();if(!muted)initAudio();});setMuteLabel();$('again').addEventListener('click',showTitle);
+$('mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('shokan-mute',muted?'1':'0')}catch(e){}setMuteLabel();if(!muted)initAudio();});setMuteLabel();
+$('bgm').addEventListener('click',()=>{bgmOff=!bgmOff;try{localStorage.setItem('shokan-bgm',bgmOff?'0':'1')}catch(e){}setMuteLabel();initAudio();});$('again').addEventListener('click',showTitle);
 $('again2').addEventListener('click',sameSquad);
 Promise.all([ATLAS,ROAD,WAZA,OKI,TAMA,...GROUNDS].map(i=>i.decode())).then(()=>{if(!G)showTitle()});
 })();
