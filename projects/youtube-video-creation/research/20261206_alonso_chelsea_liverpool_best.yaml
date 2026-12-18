@@ -1,0 +1,135 @@
+# 取材メモ（2026年12月6日）チェルシー 3-0 リヴァプール。アロンソ監督が「就任してからいちばん完成度の高い試合」と話した（ニュースのショート。見せ方 Y＝アロンソ本人の言葉から始める）
+# 取材: 2026-12-06。python requests（ブラウザUA）と WebFetch だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しと Sky の RSS だけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（site.api.espn.com summary event=401879213、スタンフォード・ブリッジ、12/5 12:30 UTC）: チェルシー 3-0 リヴァプール。
+#       17分 カイセド（頭、ペドロ・ネトのCKから）。60分 バルコラ（リヴァプール）が2枚目のイエローで退場。82分 エメガ（61分にウェルベックと交代で入った）。87分 エステヴァン（83分にパーマーと交代で入った。アシストはカイセド）。
+#   ・ESPN の 12/2 の試合データ（event=401879222）: チェルシー 2-1 クリスタル・パレス。49分に先制され、90+4分 コルウィル・90+6分 エステヴァンで逆転。
+#   ・ESPN「Alonso calls Chelsea win over Liverpool best of his tenure but demands consistency」（WebFetch）:
+#       「Yes, I would say so … I think it was the most complete game that we have played.」「We needed the win, but as well I felt that we needed to win this way.」
+#       「It's about repeating. It's not about playing just one game. The best teams are the ones that are able to repeat again and again and again.」
+#       「In the bad moments you have to be critical, but in the good moments as well, because we can still do better.」
+#   ・ESPN の見出し（12/1）「Xabi Alonso confident Chelsea form will change amid run of three straight defeats」→ パレス戦の前は3連敗。12/3「Chelsea, Alonso get needed 'release' after dramatic comeback ends slump」。
+#   ・チェルシー公式「Xabi Alonso: 'The game was the most complete we've played'」（全文）: 「The game was the most complete game we have played.」「For sure it's the best game …」
+#       シュートはチェルシー23本・リヴァプール9本、xG 2.73 対 0.65（xG は使わない）。
+#   ・チェルシー公式「Xabi Alonso on Caicedo's role against Liverpool」（試合前）: 水曜はセンターバック、この日は本来の中盤で主将。
+#   ・チェルシー公式の試合リポート（全文）: 17分のカイセドの頭、60分のバルコラの退場、エメガは68分にもネットを揺らしたがオフサイド。
+#   ・Sky Sports「Hits and misses: Caicedo energises Chelsea…」（全文）: アロンソはここ2試合、カイセドを仕方なくセンターバックで使っていた。中盤に戻って試合を支配。
+#       イラオラ監督（リヴァプール）は前半を「今季最悪の45分」と言った。勝てば首位アーセナルに2差まで迫れた。
+#   ・ESPN 順位表（12/6 取得）: チェルシーは14試合 7勝1分6敗 勝ち点22で7位。リヴァプールは勝ち点25で3位。次はチェルシーが12/12 敵地のマンチェスター・シティ戦。
+# 本人の言葉: あり（試合後の会見。台本の言葉は英語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・順位: ESPN の記事は「sixth に上がった」、12/6 に取った ESPN の順位表では勝ち点22で3クラブが並び7位（ほかの試合が終わったあと）→ 台本は「7位」と言い、記事の6位は使わない。
+#   ・「most complete」の訳: ESPN と公式で言い方が少し違う（ESPN「the most complete game that we have played」・公式「the most complete game we have played」）。意味は同じ。
+#   ・エメガの68分のゴールはオフサイドで取り消し（公式）。台本では言わない。
+#   ・前の回 20261122_alonso_chelsea_fragile（リーズに1-4の「脆い時期」）と重ならないよう、リーズ戦と失点の数字は言わない。
+# 写真（目で見た）: 02＝SPORT の主写真（Europa Press。指をさすアロンソ、スタンフォード・ブリッジ）、03＝Mundo Deportivo のパレス戦の主写真（EFE。叫ぶアロンソ）、06＝Mundo Deportivo のこの試合の写真（ANDY RAIN / EFE。ひざをついて喜ぶカイセド、背中から）。
+#   外したもの: ESPN の2枚（キャプションに「Darren Walsh/Chelsea FC via Getty Images」）、チェルシー公式の写真（同じ記事群の画像名が GettyImages-… で、クラブの写真は Getty 経由）、AS の写真（Ben Stansall＝AFP・Dylan Martinez＝ロイターの撮影者）、El Periódico（DPA）。
+# 反応: 0件（作らない）。
+slot: premier
+date: "2026年12月6日"
+format: news
+no_main: true
+people: [アロンソ監督, チェルシー, リヴァプール, カイセド, エメガ, エステヴァン, バルコラ]
+
+short_style: Y
+short_hook_quote: これまででいちばん、完成度の高い試合でした。
+short_photos:
+  - assets/images/20261206_alonso_chelsea_liverpool_best/02_v.jpg
+  - assets/images/20261206_alonso_chelsea_liverpool_best/03_v.jpg
+  - assets/images/20261206_alonso_chelsea_liverpool_best/06_v.jpg
+short_question: アロンソのチェルシーは、この試合を続けられると思いますか。
+short_telops: []
+
+theme:
+  id: alonso_chelsea_liverpool_best
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: アロンソ監督、リヴァプールに完勝した夜に口にした「いちばん」の中身
+  hook: ""
+  question: アロンソ監督は、リヴァプールに3対0で勝った試合をどう見たのか
+  takeaway: 3連敗のあと、2試合続けて勝った。シュートは23本対9本。監督は「いちばんの試合」と言いながら「大事なのは繰り返すこと」と釘を刺した
+
+thumbnail:
+  layout: face
+  line1: アロンソ監督
+  line2: いちばんの試合
+  tags: [アロンソ監督, チェルシー]
+  photo: assets/images/20261206_alonso_chelsea_liverpool_best/02_w.jpg
+  short_photo: assets/images/20261206_alonso_chelsea_liverpool_best/02_v.jpg
+
+answer: 就任してからいちばん完成度の高い試合。ただし、繰り返さなければ意味がない
+watch: 12月12日、敵地のマンチェスター・シティ戦
+
+sections:
+  - id: what
+    main: true
+    heading: リヴァプールに3対0で勝ったアロンソ監督は、何と言ったのか
+    tier: 報道
+    telop: アロンソ監督「いちばん完成度の高い試合」
+    say:
+      - text: リーグ戦3連敗から立て直し、リヴァプールに3対0で勝ったチェルシー。監督はこう話しました。
+      - voice: アロンソ監督
+        text: これまででいちばん、完成度の高い試合でした。
+        emph: true
+      - voice: アロンソ監督
+        text: 勝つことが必要でした。
+        cont: true
+      - voice: アロンソ監督
+        text: でも、こういう勝ち方をすることも必要だったんです。
+        cont: true
+      - text: 試合を振り返ると、先制は前半17分。コーナーキックから、カイセドが頭で決めます。
+        image: assets/images/20261206_alonso_chelsea_liverpool_best/06_w.jpg
+      - text: カイセドは直前の2試合、守備の真ん中、センターバックを任されていました。
+      - text: この日は、本来の中盤に戻っています。
+      - text: 60分、リヴァプールのバルコラが2枚目のイエローカードで退場。
+        image: assets/images/20261206_alonso_chelsea_liverpool_best/03_w.jpg
+      - text: そのあと、途中から入ったエメガが82分、エステヴァンが87分に決めました。
+        emph: true
+      - text: シュートはチェルシーの23本に対し、リヴァプールは9本でした。
+        image: assets/images/20261206_alonso_chelsea_liverpool_best/02_w.jpg
+    official: false
+    sources:
+      - https://www.espn.co.uk/football/story/_/id/50692703/chelsea-xabi-alonso-liverpool-premier-league
+      - https://www.chelseafc.com/en/news/article/xabi-alonso-the-game-was-the-most-complete-weve-played
+      - https://www.chelseafc.com/en/news/article/match-report-chelsea-3-0-liverpool
+      - https://www.chelseafc.com/en/news/article/xabi-alonso-on-caicedos-role-against-liverpool
+      - https://www.skysports.com/football/news/11095/13620207/moises-caicedo-energises-chelsea-as-andoni-iraolas-liverpool-stall-amid-squad-depth-issues-premier-league-hits-and-misses
+      - https://www.espn.com/soccer/match/_/gameId/401879213
+      - https://www.chelseafc.com/en/news/article/moises-caicedo-on-an-amazing-win-and-his-goal-full-of-desire
+      - https://www.chelseafc.com/en/news/article/match-gallery-35-photos-of-the-blues-dismantling-liverpool
+      - https://www.sport.es/es/noticias/premier-league/xabi-pasa-factura-iraola-gana-137215225
+      - https://www.mundodeportivo.com/futbol/premier-league/20261205/1004259493/cheslea-vs-liverpool.html
+  - id: repeat
+    heading: 「いちばん」と言ったアロンソ監督は、何に釘を刺したのか
+    tier: 報道
+    telop: 「大事なのは、繰り返すこと」
+    say:
+      - text: チェルシーは、この週の初めまでリーグ戦で3連敗していました。
+      - text: 水曜日のクリスタル・パレス戦は、0対1から終了間際に2点を取って逆転。
+      - text: それでもアロンソ監督は、こう続けています。
+        image: assets/images/20261206_alonso_chelsea_liverpool_best/03_w.jpg
+      - voice: アロンソ監督
+        text: 大事なのは、繰り返すことです。1試合だけではありません。
+      - voice: アロンソ監督
+        text: いちばんいいチームは、何度も何度も繰り返せるチームです。
+        cont: true
+    official: false
+    sources:
+      - https://www.espn.co.uk/football/story/_/id/50692703/chelsea-xabi-alonso-liverpool-premier-league
+      - https://www.espn.com/soccer/story/_/id/50655173/xabi-alonso-chelsea-premier-league
+      - https://www.espn.com/soccer/match/_/gameId/401879222
+      - https://www.mundodeportivo.com/futbol/premier-league/20261202/1004258506/chelsea-xabi-alonso.html
+  - id: view
+    viewpoint: true
+    heading: 2連勝したチェルシーは、上の順位とどれだけ離れているのか
+    tier: 報道
+    telop: 勝ち点22で7位。3位リヴァプールとは3差
+    say:
+      - text: 見立てです。アロンソ監督のチェルシーは、14試合で7勝1分6敗、勝ち点22で7位。
+      - text: 負かしたリヴァプールは勝ち点25の3位で、勝ち点の差は3まで縮まりました。
+      - text: 次は12月12日、敵地でマンチェスター・シティと戦います。繰り返せるかどうかが、そこで試されます。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/363/schedule?fixture=true

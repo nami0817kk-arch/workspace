@@ -1,0 +1,15 @@
+title: 12月10日のショート題材
+lead: 海外フィードと日本語の海外組ニュースから10件をClaudeが選びました（日本人6件・海外4件）。取材で前提が崩れたら次点に差し替えます。
+note: 木曜（10日）の朝に集めました。水曜夜の CL（シュツットガルト0-1リール、アーセナル2-4レアル、ドルトムント2-1インテル、リバプール1-2ポルトなど）が中心です。分とスコアは ESPN の試合データで確かめます。
+items:
+- {num: 1, slot: 日本人（代表・記録）, head: 上田綺世がCL2戦連発・公式戦4戦連発の決勝ゴール。アンチェロッティ監督が称賛, why: 条件：代表・記録・大物の名前。X。, src: サッカーキング（12/10）, url: "https://www.soccer-king.jp/news/world/cl/20261210/2236513.html", fmt: news}
+- {num: 2, slot: 日本人（代表・W杯）, head: 三笘薫がW杯直前の大けがを初めて語る。NHKスペシャルは13日放送, why: 条件：代表・W杯・大物の名前。X。, src: サッカーキング（12/9）, url: "https://www.soccer-king.jp/news/japan/national/20261209/2236278.html", fmt: news}
+- {num: 3, slot: 日本人（代表・本人の言葉）, head: 森保監督が鎌田大地のW杯オランダ戦同点弾を振り返る, why: 条件：代表・W杯・本人の言葉→Y。, src: サッカーキング（12/9）, url: "https://www.soccer-king.jp/news/japan/national/20261209/2236064.html", fmt: quote}
+- {num: 4, slot: 日本人（代表・本人の言葉）, head: 森保ジャパン最多の76試合は伊東純也。「今が一番、調子がいい」, why: 条件：代表・記録・本人の言葉→Y。, src: サッカーキング（12/7）, url: "https://www.soccer-king.jp/news/japan/national/20261207/2235451.html", fmt: quote}
+- {num: 5, slot: 日本人（代表）, head: 佐野航大がCLフル出場。PSVは終盤の同点弾でアトレティコと1対1, why: 条件：代表。X。, src: ゲキサカ（12/10）, url: "https://web.gekisaka.jp/news/ucl/detail/?464892-464892-fl", fmt: news}
+- {num: 6, slot: 日本人（ゴール）, head: 大橋祐紀が今季リーグ戦初ゴール。ブラックバーンは2点差を追い付いた, why: 新しいゴール。X。, src: サッカーキング（12/9）, url: "https://www.soccer-king.jp/news/world/eng/20261209/2236011.html", fmt: news}
+- {num: 7, slot: 海外（大物・記録）, head: エムバペ2発、レアルがアーセナルに4対2でCL6連勝, why: 大物の名前・記録。監督や本人の言葉があればY。, src: サッカーキング（12/10）ほか, url: "https://www.soccer-king.jp/news/world/cl/20261210/2236471.html", fmt: news}
+- {num: 8, slot: 海外（大物・本人の言葉）, head: エリクセンが34歳で現役引退を発表, why: 大物の名前・本人の言葉→Y。, src: サッカーキング（12/10）, url: "https://www.soccer-king.jp/news/world/world_other/20261210/2236488.html", fmt: quote}
+- {num: 9, slot: 海外（ビッグクラブ）, head: リバプールがポルトに逆転負け。ヴィルツ先制も終盤に2失点, why: 大物クラブ。X。, src: サッカーキング（12/10）, url: "https://www.soccer-king.jp/news/world/cl/20261210/2236481.html", fmt: news}
+- {num: 10, slot: 海外（劇的）, head: ドルトムントが後半アディショナルタイムの一撃でインテルに逆転勝ち, why: 劇的な結末。X。, src: サッカーキング（12/10）, url: "https://www.soccer-king.jp/news/world/cl/20261210/2236496.html", fmt: news}
+- {num: 11, slot: 次点, head: FA杯3回戦でチェルシー対マンU。田中碧と鎌田・冨安の対決も, why: 次点。, src: サッカーキング（12/8）, url: "https://www.soccer-king.jp/news/world/eng/20261208/2235763.html", fmt: news}

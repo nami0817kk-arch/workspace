@@ -1,0 +1,142 @@
+# 取材メモ（2026年12月7日）中村敬斗が今季リーグ戦初アシスト。リヨンはトロワに2-1で勝ち、公式戦3試合ぶりの勝利。ビセンス監督は「2点目のあとの後半には満足していない」（ニュースのショート。見せ方 X＝強い一言から始める。中村本人の言葉は取れていない）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（summary event=401876377、12/6 14:00 UTC、Stade de l'Aube）: トロワ 1-2 リヨン。
+#       23分 ゴメス・ロドリゲス（右足、エリアの外から左上。アシスト トリッソ）／45分 ゴメス・ロドリゲス→ヒンベール／
+#       49分 ヒンベール（至近距離から頭。Assisted by Keito Nakamura）／71分 マロニエ（トロワ、頭）／79分 中村→タグリアフィコ。
+#       シュートはトロワ16本（枠内5）・リヨン9本（枠内4）。支配率 リヨン61.7%。
+#   ・サッカーキング 2235333（入口）: 49分、ヌアマの左サイドからのクロスに中村がダイレクトで合わせ、後半から出たヒンベールが押し込む。今季リーグ戦初アシスト。
+#       40分にはカットインからトリッソへヒールでパス（シュートは枠の外）。次は 12/10 ヨーロッパリーグのユニオン・サン・ジロワーズ戦、12/13 ホームのマルセイユ戦。
+#   ・Olympique & Lyonnais「En souffrance sur la fin de match, l'OL gagne sans briller à Troyes (1-2)」（全文）:
+#       「le Gone était à la réception pour mettre sa tête sur une belle remise de Keito Nakamura (0-2, 49e)」。
+#       ゴメス・ロドリゲスは初先発で先制。2-0 のあとリヨンは受け身になり、終盤はキーパーのグレイフが3度止めた（90分・91分に2度）。前の2試合はホームで勝てていなかった。
+#   ・同「le baromètre du match」（全文）: ゴメス・ロドリゲスは「l'Anglais de 18 ans」「première titularisation」「frappe magnifique de 25 mètres」。55分からトロワが競り合いに勝ち続けた。
+#   ・同「Carlos Vicens « pas content » de la fin de match」（全文。中継 Ligue 1+ でのインタビュー）:
+#       「Oui, c'est une victoire importante. Nous ne sommes pas contents de la deuxième période à partir du moment où on a inscrit le second but.」
+#       「On aurait pu mieux contrôler le match …」
+#       「C'était crucial de gagner. … Dans ces moments délicats, réussir à s'imposer, savoir souffrir, ça renforce la confiance de l'équipe」
+#   ・ESPN のリヨンの日程: 11/21 リール 1-0 勝ち → 11/26 EL リールストローム 0-0（ホーム）→ 11/29 モナコ 1-3 負け（ホーム）→ 12/6 トロワ 2-1 勝ち。公式戦3試合ぶり、リーグ戦2試合ぶりの勝利。
+#   ・ESPN 順位表（12/7 取得）: リヨン 13試合 7勝2分4敗 勝ち点23 4位。2位マルセイユ・3位パリFC が勝ち点24。
+# 本人の言葉: なし（サッカーキング・Olympique & Lyonnais・ニュース検索の見出しに中村のコメントは無い）。X。
+#   台本の監督の言葉は、フランス語を私が日本語にしたもの。
+# 気をつけた食い違い:
+#   ・連続先発: サッカーキングは「リーグ戦4試合連続でスタメン」。ESPN の試合データでは 11/1・11/8・11/21・11/29・12/6 の5試合が先発 → 食い違うので、台本では連続先発の数を言わない。
+#   ・得点者の名前: Rémi Himbert はサッカーキングの表記「ヒンベール」に合わせた（フランス語の読みは「アンベール」に近い）。
+#   ・アシストの形: サッカーキング「ダイレクトで合わせる」、Olympique & Lyonnais「belle remise（落とし・折り返し）」、ESPN「至近距離からの頭」→ 台本は「ダイレクトで折り返し、ヒンベールが頭で押し込む」。どちらの足かは本文に無いので言わない。
+#   ・今季の公式戦の合計（2得点3アシスト）はフットボールチャンネルの見出しだけの数字で、数え直していないので使わない。
+#   ・前の回 20261130_nakamura_keito_lyon_first_goal（初ゴール・モナコ戦）と重ならないよう、モナコ戦の中身は「前の試合の初ゴール」の一言だけ。
+# 写真（目で見た）: 01＝RMC Sport のこの試合の主写真（両手を広げて喜ぶ中村、背番号11。左に味方2人）、03＝Le Progrès 11/10 の記事の主写真（黒いユニフォームでドリブルする中村。別の試合）、06＝Sport News Africa のこの試合の主写真（Photo by Daniel Derajinski/Icon Sport。喜ぶリヨンの選手たち。中村ではない）。
+#   外した: Olympique & Lyonnais の2枚（AFP）、サッカーキング（Getty。しかもトロワの選手）、Le Progrès 12/6 の主写真（ホームのユニフォームで別の試合の集合）。
+#   01 の RMC の写真は、ページに撮影者・配信元の表記が見つからなかった（代理店の配信かどうか確かめられていない）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [中村敬斗, リヨン, トロワ, ビセンス監督, ヒンベール, ゴメス・ロドリゲス, マルセイユ]
+
+short_style: X
+short_hook_word: 2戦連続で得点関与
+short_photos:
+  - assets/images/20261207_nakamura_keito_first_assist/01_v.jpg
+  - assets/images/20261207_nakamura_keito_first_assist/03_v.jpg
+  - assets/images/20261207_nakamura_keito_first_assist/03_v.jpg
+short_question: 中村敬斗は、次のマルセイユ戦でも得点に絡めると思いますか。
+short_telops: []
+
+theme:
+  id: nakamura_keito_first_assist
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 中村敬斗、今季リーグ戦初アシスト。勝った監督が「満足していない」理由
+  hook: ""
+  question: 中村敬斗のアシストで勝ったリヨンの監督は、なぜ満足していないのか
+  takeaway: 中村は初ゴールの1週間後に初アシスト。ただリヨンは2点目のあと押し込まれ、シュートは9本対16本。監督は「後半には満足していない」と言い、それでも「苦しんで勝つことが自信を強くする」と話した
+
+thumbnail:
+  layout: face
+  line1: 中村敬斗 リーグ戦初アシスト
+  line2: 2戦連続で得点に絡む
+  tags: [中村敬斗, リヨン]
+  photo: assets/images/20261207_nakamura_keito_first_assist/01_w.jpg
+  short_photo: assets/images/20261207_nakamura_keito_first_assist/01_v.jpg
+
+answer: 2点目を取ったあと、試合をコントロールできずに押し込まれたから
+watch: 12月10日、ヨーロッパリーグのユニオン・サン・ジロワーズ戦。13日はホームのマルセイユ戦
+
+sections:
+  - id: what
+    main: true
+    heading: 中村敬斗の初アシストで勝ったリヨンの監督は、なぜ満足していないのか
+    tier: 報道
+    telop: 中村敬斗、今季リーグ戦初アシスト。監督「後半には満足していない」
+    say:
+      - text: 中村敬斗が、トロワ戦で2点目をお膳立て。試合後、ビセンス監督はこう話しました。
+        image: assets/images/20261207_nakamura_keito_first_assist/01_w.jpg
+      - voice: ビセンス監督
+        text: 大事な勝利です。
+      - voice: ビセンス監督
+        text: ただ、2点目を取ってからの後半には満足していません。
+        cont: true
+        emph: true
+      - text: 試合は23分、初先発だった18歳のゴメス・ロドリゲスが先制。
+        image: assets/images/20261207_nakamura_keito_first_assist/03_w.jpg
+      - text: 後半が始まってすぐの49分。左からのクロスを、中村がダイレクトで折り返します。
+        image: assets/images/20261207_nakamura_keito_first_assist/01_w.jpg
+      - text: ゴール前のヒンベールが頭で押し込み、リードは2点に。これが決勝点になりました。
+        emph: true
+      - text: 中村にとっては、リーグ戦で今季初めてのアシスト。
+      - text: 前の試合の初ゴールに続き、2試合続けて得点に絡みました。
+      - text: ところが2点目のあと、リヨンは押し込まれます。
+        image: assets/images/20261207_nakamura_keito_first_assist/03_w.jpg
+      - text: 71分に1点を返され、中村は79分に交代。
+      - text: シュートはトロワの16本に対し、リヨンは9本。
+      - text: 最後はキーパーの好セーブで逃げ切りました。
+        image: assets/images/20261207_nakamura_keito_first_assist/01_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401876377
+      - https://www.soccer-king.jp/news/world/fra/20261207/2235333.html
+      - https://www.olympique-et-lyonnais.com/en-souffrance-sur-la-fin-de-match-lol-gagne-sans-briller-a-troyes-1-2,416200.html
+      - https://www.olympique-et-lyonnais.com/troyes-ol-1-2-le-barometre-du-match-ce-quil-faut-retenir,416206.html
+      - https://www.olympique-et-lyonnais.com/troyes-ol-1-2-carlos-vicens-pas-content-de-la-fin-de-match,416220.html
+      - https://www.leprogres.fr/sport/2026/12/06/suivez-troyes-ol-les-lyonnais-veulent-retrouver-le-sourire
+      - https://rmcsport.bfmtv.com/football/ligue-1/direct-troyes-ol-suivez-le-match-de-la-13e-journee-de-ligue-1-en-live_LS-202612060239.html
+      - https://news.footeo.com/2026/12/06/troyes-ol-1-2-alejandro-gomes-rodriguez-et-remi-himbert-portent-lyon-sur-le-podium-19532
+  - id: coach
+    heading: ビセンス監督は、苦しんだ勝利をどう受け止めたのか
+    tier: 報道
+    telop: ビセンス監督「苦しみながら勝ち切ることが、自信を強くする」
+    say:
+      - text: 中村のアシストで勝った試合を、監督はこう締めくくりました。
+      - voice: ビセンス監督
+        text: もっと試合をコントロールできたはずです。
+      - voice: ビセンス監督
+        text: それでも、勝つことが何より大事でした。
+        cont: true
+      - voice: ビセンス監督
+        text: 苦しみながら勝ち切る。それがチームの自信を強くします。
+    official: false
+    sources:
+      - https://www.olympique-et-lyonnais.com/troyes-ol-1-2-carlos-vicens-pas-content-de-la-fin-de-match,416220.html
+  - id: view
+    viewpoint: true
+    heading: 中村敬斗とリヨンは、この勝利でどこまで上がったのか
+    tier: 報道
+    telop: リヨンは公式戦3試合ぶりの勝利。勝ち点23で4位
+    say:
+      - text: 見立てです。リヨンは直前の2試合、ホームで引き分けと負け。
+      - text: 公式戦3試合ぶりの勝利でした。
+        image: assets/images/20261207_nakamura_keito_first_assist/01_w.jpg
+      - text: 中村は11月29日の初ゴールから、1週間で初アシスト。
+      - text: 新しい監督のもとで、結果が続いています。
+      - text: リヨンは勝ち点23で4位。すぐ上の2チームまで、あと1です。
+      - text: 次は12月10日、ヨーロッパで2番目の大会、ヨーロッパリーグ。
+      - text: 13日はホームでマルセイユと戦います。
+    official: false
+    sources:
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/teams/167/schedule?season=2026
+      - https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/teams/167/schedule?season=2026
+      - https://site.api.espn.com/apis/v2/sports/soccer/fra.1/standings
+      - https://www.soccer-king.jp/news/world/fra/20261207/2235333.html
