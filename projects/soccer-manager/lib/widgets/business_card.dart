@@ -34,7 +34,7 @@ class BusinessCard extends StatelessWidget {
               title: Tr.pick('事業', 'Businesses'),
               help: Tr.pick(
                   '始める費用を一度払うと、開業(1〜2季の終わり)から毎月の収入が増えます。「元が取れるまで」は、費用を毎月の収入で割った目安です。収入の額は今の部・評判・商業施設で変わります。',
-                  'Pay once to start; from opening (after one or two season ends) monthly income rises. "Pays back in" is the cost divided by the monthly income. The income depends on your division, reputation and commercial facilities.'),
+                  'Pay once to start. Once it opens (after one or two season ends), monthly income rises. "Pays back in" is the cost divided by the monthly income. The income depends on your division, reputation and commercial facilities.'),
             ),
             for (final p in ClubProject.values) _BusinessRow(project: p),
           ],

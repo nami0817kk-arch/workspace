@@ -137,7 +137,7 @@ class _StaffNegotiationScreenState extends State<StaffNegotiationScreen> {
         if (s.shownSpecialty != StaffSpecialty.balanced)
           kv(Tr.pick('得意分野', 'Speciality'), s.shownSpecialty.label),
         if (widget.renewal)
-          kv(Tr.pick('今の年俸', 'Current salary'), _annual(gs, s.wage)),
+          kv(Tr.pick('今の年俸', 'Current wages'), _annual(gs, s.wage)),
         const SizedBox(height: 6),
         Text(
           Tr.pick('断られるのはあと${StaffTermsEngine.maxRejections - _rejections}回まで',
@@ -150,7 +150,7 @@ class _StaffNegotiationScreenState extends State<StaffNegotiationScreen> {
             child: Text(
               Tr.pick(
                   '${_offer.role.label}は枠がいっぱいです。雇うと${replaced.name}と入れ替わります(違約金${formatMoney(gs.staffSeveranceFor(replaced))})。',
-                  'The ${_offer.role.label}s are full. He replaces ${replaced.name} (severance ${formatMoney(gs.staffSeveranceFor(replaced))}).'),
+                  'The ${_offer.role.label}s are full. He replaces ${replaced.name} (compensation ${formatMoney(gs.staffSeveranceFor(replaced))}).'),
               key: const ValueKey('staff-nego-replaces'),
               style: small.copyWith(
                   color: SemanticColors.ink(context, Colors.orange.shade800)),
@@ -186,7 +186,7 @@ class _StaffNegotiationScreenState extends State<StaffNegotiationScreen> {
       ),
       NegotiationRow(
         key: const ValueKey('staff-term-wage'),
-        label: Tr.pick('年俸', 'Salary'),
+        label: Tr.pick('年俸', 'Wages'),
         note: Tr.pick(
             '要求の9割を割ると断られます。', 'Below 90% of what he asks, he says no.'),
         want: Text(_annual(gs, _ask.weeklyWage), style: want),
@@ -225,7 +225,7 @@ class _StaffNegotiationScreenState extends State<StaffNegotiationScreen> {
         key: const ValueKey('staff-term-bonus'),
         label: Tr.pick('サイン料', 'Signing fee'),
         note: Tr.pick('一度だけ払います。年俸を抑える代わりに積むこともできます。',
-            'Paid once. You can lean on it to keep the salary down.'),
+            'Paid once. You can lean on it to keep the wages down.'),
         want: Text(formatMoney(gs.scaledMoney(_ask.signingBonus)), style: want),
         offer: NegotiationStepper(
           label: formatMoneyCompact(gs.scaledMoney(_offer.signingBonus)),
@@ -252,7 +252,7 @@ class _StaffNegotiationScreenState extends State<StaffNegotiationScreen> {
       info: [
         Text(
             Tr.pick('年俸 ${_annual(gs, _offer.weeklyWage)}',
-                'Salary ${_annual(gs, _offer.weeklyWage)}'),
+                'Wages ${_annual(gs, _offer.weeklyWage)}'),
             style: small),
         Text(
             Tr.pick('総額 ${formatMoney(total)}(${_offer.years}年)',

@@ -105,7 +105,7 @@ class ClubCalendarEngine {
         ClubEvent(
           date: MoneyCalendar.broadcastDates(season)[i],
           kind: ClubEventKind.money,
-          title: Tr.pick('放映権の入金(${i + 1}/4)', 'Broadcast payment (${i + 1}/4)'),
+          title: Tr.pick('放映権の入金(${i + 1}/4)', 'TV money (${i + 1}/4)'),
           detail: Tr.pick('年額の4分の1が入る。', 'A quarter of the annual amount comes in.'),
         ),
       for (var m = 1; m <= dates.length; m++)
@@ -165,9 +165,9 @@ class ClubCalendarEngine {
       ClubEvent(
         date: end,
         kind: ClubEventKind.season,
-        title: Tr.pick('年度末: 株主総会と配当', 'Year end: shareholder meeting and dividend'),
+        title: Tr.pick('年度末: 株主総会と配当', 'Year end: AGM and dividend'),
         detail: Tr.pick('配当・増資・返済を決める。期待が足りなければ叱責される。',
-            'Decide dividends, capital raises and repayments.'),
+            'Decide dividends, capital raises and repayments. Fall short of expectations and you are rebuked.'),
       ),
       ClubEvent(
         date: end,

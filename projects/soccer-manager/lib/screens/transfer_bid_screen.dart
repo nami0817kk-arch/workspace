@@ -181,7 +181,7 @@ class _TransferBidScreenState extends State<TransferBidScreen> {
         const Divider(height: 10),
         kv(Tr.pick('市場価値', 'Value'), formatMoney(p.marketValue)),
         kv(Tr.pick('契約', 'Contract'), ContractEngine.contractLabel(p)),
-        kv(Tr.pick('年俸', 'Salary'), formatMoney(annualFromWeekly(p.wage))),
+        kv(Tr.pick('年俸', 'Wages'), formatMoney(annualFromWeekly(p.wage))),
         if (clause != null)
           kv(Tr.pick('リリース条項', 'Release clause'), formatMoney(clause)),
         if (game.isListedByClub(p))

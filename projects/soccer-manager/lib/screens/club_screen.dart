@@ -207,7 +207,7 @@ class ClubScreen extends StatelessWidget {
                       Text(
                         Tr.pick(
                             'スタッフの年俸 ${formatMoney(annualFromWeekly(gameState.scaledMoney(infra.totalStaffWeeklyWage)))}',
-                            'Staff salaries ${formatMoney(annualFromWeekly(gameState.scaledMoney(infra.totalStaffWeeklyWage)))} a year'),
+                            'Staff wages ${formatMoney(annualFromWeekly(gameState.scaledMoney(infra.totalStaffWeeklyWage)))} a year'),
                         key: const ValueKey('club-staff-summary-wages'),
                         style: TextStyle(
                             fontSize: 12,
@@ -287,7 +287,7 @@ class ClubScreen extends StatelessWidget {
                 title: Tr.pick('チャリティー・学校訪問は「オーナーの仕事」へ',
                     "Charity and school visits: open Owner's work"),
                 note: Tr.pick('オーナーが自分で出向く手(1シーズンに1回ずつ)は、オーナー室にまとめてあります。',
-                    "Things you do in person (once a season each) are in the owner's office."),
+                    "Things you do in person (once a season each) are in the Owner's office."),
                 place: TodoPlaces.ownerCommunityWorks,
               ),
               const SizedBox(height: 8),

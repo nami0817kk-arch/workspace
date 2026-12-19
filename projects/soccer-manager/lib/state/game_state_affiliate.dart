@@ -206,7 +206,7 @@ extension GameStateAffiliate on GameState {
       s.affiliateDeal = null;
       _logNews(
           Tr.pick('$nameとの系列クラブの提携が期間を終えた。続けるなら結び直してください。',
-              'Our affiliate deal with $name has run its course. Sign a new one to carry on.'),
+              'Our feeder club deal with $name has run its course. Sign a new one to carry on.'),
           context: Tr.pick('系列クラブ', 'Affiliate'));
       return;
     }
@@ -220,7 +220,7 @@ extension GameStateAffiliate on GameState {
       s.affiliateDeal = null;
       _logNews(
           Tr.pick('年会費が払えず、系列クラブとの提携が切れた。',
-              'The affiliate partnership lapsed: we could not pay the fee.'),
+              'The feeder club deal lapsed: we could not pay the fee.'),
           context: Tr.pick('系列クラブ', 'Affiliate'));
       return;
     }

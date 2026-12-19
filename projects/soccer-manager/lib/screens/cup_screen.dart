@@ -27,8 +27,8 @@ class CupScreen extends StatelessWidget {
           actions: const [QuickAccessMenuButton()],
           bottom: TabBar(
             tabs: [
-              Tab(text: Tr.pick('国内カップ', 'Domestic Cup')),
-              Tab(text: Tr.pick('大陸カップ', 'Continental Cup')),
+              Tab(text: Tr.pick('国内カップ', 'Domestic cup')),
+              Tab(text: Tr.pick('大陸カップ', 'Continental cup')),
             ],
           ),
         ),

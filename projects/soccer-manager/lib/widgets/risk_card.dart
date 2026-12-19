@@ -29,7 +29,7 @@ class RiskCard extends StatelessWidget {
               title: Tr.pick('備えと保険', 'Safeguards and insurance'),
               help: Tr.pick(
                   'シーズンの終わりに、不祥事・設備故障・災害のどれかが起きることがあります(約35%)。保険は損失の半分を持ち、基金は残りを先に払います。\n\n地域貢献(Lv1以上)を続けている間は、毎月サポーターの期待が+${BoardEngine.communityMonthlyDelta}。レベルを上げるほど不祥事の傷が浅くなります。',
-                  'At season end a scandal, breakdown or disaster may strike (about 35%). Insurance covers half; the fund pays the rest first.\n\nWhile you keep up community work (Lv1 or higher), supporter expectation rises by ${BoardEngine.communityMonthlyDelta} every month. Higher levels soften scandals.'),
+                  'At season end a scandal, breakdown or disaster may strike (about 35%). Insurance covers half; the fund pays the rest first.\n\nWhile you keep up community work (level 1 or higher), supporter expectation rises by ${BoardEngine.communityMonthlyDelta} every month. Higher levels soften scandals.'),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,

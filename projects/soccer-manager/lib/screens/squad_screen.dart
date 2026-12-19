@@ -42,7 +42,7 @@ extension on SquadSortOption {
         SquadSortOption.overall => Tr.pick('総合力', 'Overall'),
         SquadSortOption.age => Tr.pick('年齢(若い順)', 'Age (youngest)'),
         SquadSortOption.potential => Tr.pick('ポテンシャル', 'Potential'),
-        SquadSortOption.wage => Tr.pick('年俸', 'Salary'),
+        SquadSortOption.wage => Tr.pick('年俸', 'Wages'),
         SquadSortOption.fatigue => Tr.pick('疲労が大きい順', 'Most tired'),
         SquadSortOption.sharpness => Tr.pick('実戦感覚が低い順', 'Least sharp'),
         SquadSortOption.happiness => Tr.pick('不満が大きい順', 'Least happy'),
@@ -1171,7 +1171,7 @@ class _SquadSummaryCard extends StatelessWidget {
                   label: Tr.pick('平均年齢', 'Avg age'),
                   value: Tr.pick('$avgAge歳', '$avgAge')),
               _SummaryItem(
-                  label: Tr.pick('年俸の合計', 'Salaries'),
+                  label: Tr.pick('年俸の合計', 'Wages'),
                   value: formatMoney(annualFromWeekly(wageBill))),
               _SummaryItem(
                 label: Tr.pick('負傷', 'Injured'),

@@ -55,7 +55,7 @@ extension GameStateOwner on GameState {
           (s.shareholderExpectation + injectionGoodwill).clamp(0, 100);
     }
     _addTimeline(Tr.pick('オーナーが私財から${formatMoney(amount)}を出資',
-        'The owner put in ${formatMoney(amount)} of his own money'));
+        'The owner put in ${formatMoney(amount)} of their own money'));
     _logNews(
         Tr.pick('オーナーが私財から${formatMoney(amount)}をクラブへ出資した。株主は歓迎している。',
             'You put ${formatMoney(amount)} of your own money into the club. The shareholders approve.'),

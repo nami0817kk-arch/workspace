@@ -53,3 +53,22 @@ flutter build web --base-href /
 - ストア提出は `soccer-manager-v*` タグで `soccer-android-release.yml` /
   `soccer-ios-release.yml` が動く。
   署名鍵・API キーは GitHub Secrets に未登録なので、初回は登録が要る。
+
+## 1.3.0（2026-12-20）
+
+1.2.0（ビルド33）から、遊び方は変えずに次の2つだけ。
+
+- **ビルドを Xcode 27 の像（`runs-on: xcode-27`）にした。** 2027年4月から iOS 27 SDK が
+  必須（ITMS-90725）。Flutter は CI と同じ 3.47.2 に固定。macos-latest に Xcode 27 が来たら戻してよい。
+- **英語版の言葉を本場のサッカー経営ゲームの言い方にそろえた**（約120か所）。年俸は
+  `wages`（`salary` は使わない）、人件費の上限は `wage budget`、放映権料は `TV money`、
+  入場料は `gate receipts`、スタッフ解任の違約金は `compensation`、育成補償は
+  `development fee`、注目リストは `Shortlist`（移籍の「候補」タブは `Targets`）、
+  見出しは Sentence case、インサイドハーフは `Mezzala`・カットインは `Inside Forward`。
+  ニュースの分類（`context:`）の英単語は `news_item.dart` と `news_filter_test.dart` が
+  文字列で照合しているので、変えるなら両方を一緒に直す。
+- 検査を2つ足した: 英語側に日本語・全角・★■ が入っていないか（`tool/i18n/check_en.py`、
+  `localization_coverage_test.dart`）と、ボタンから開く画面（入札・契約・スタッフ交渉・
+  選手詳細・受信箱など）を英語の小さい横画面と iPad、文字1.3倍で描くテスト
+  （`english_pushed_screens_test.dart`）。
+- 掲載画像（英語）は撮り直し、掲載文は 1.2.0 のオーナー型のままで合っていた。

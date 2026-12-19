@@ -71,7 +71,7 @@ class OwnerHistoryEngine {
         OwnerRankRow(Tr.pick('石油のハミルトン', 'Oilman Hamilton'), 190),
         OwnerRankRow(Tr.pick('醸造家ミュラー', 'Brewer Muller'), 140),
         OwnerRankRow(Tr.pick('不動産のデュボワ', 'Property king Dubois'), 100),
-        OwnerRankRow(Tr.pick('地元の名士 サントス', 'Local worthy Santos'), 70),
+        OwnerRankRow(Tr.pick('地元の名士 サントス', 'Local bigwig Santos'), 70),
         OwnerRankRow(Tr.pick('IT長者 ノヴァク', 'Tech founder Novak'), 45),
         OwnerRankRow(Tr.pick('市民クラブの組合', 'The supporters\' trust'), 25),
       ];

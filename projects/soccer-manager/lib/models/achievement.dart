@@ -8,10 +8,10 @@ enum AchievementCategory { title, record, management, squad, career }
 extension AchievementCategoryInfo on AchievementCategory {
   String get label => switch (this) {
         AchievementCategory.title => Tr.pick('タイトル', 'Trophies'),
-        AchievementCategory.record => Tr.pick('通算記録', 'Career Records'),
-        AchievementCategory.management => Tr.pick('クラブ経営', 'Club Management'),
-        AchievementCategory.squad => Tr.pick('選手・育成', 'Players & Development'),
-        AchievementCategory.career => Tr.pick('オーナー歴', 'Owner Career'),
+        AchievementCategory.record => Tr.pick('通算記録', 'Career records'),
+        AchievementCategory.management => Tr.pick('クラブ経営', 'Club management'),
+        AchievementCategory.squad => Tr.pick('選手・育成', 'Players & development'),
+        AchievementCategory.career => Tr.pick('オーナー歴', 'Owner career'),
       };
 }
 

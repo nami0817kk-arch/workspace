@@ -94,7 +94,7 @@ extension StaffSpecialtyInfo on StaffSpecialty {
         StaffSpecialty.defending => Tr.pick('守備に関わる能力を重点的に伸ばす。',
             'Pushes the defensive side of the game.'),
         StaffSpecialty.goalkeeping => Tr.pick('ゴールキーパーの能力を重点的に伸ばす。',
-            'Pushes goalkeeping, and only that.'),
+            'Works on goalkeeping attributes.'),
         StaffSpecialty.physical => Tr.pick('走力・強さ・スタミナを重点的に伸ばす。',
             'Pushes running power, strength and stamina.'),
       };

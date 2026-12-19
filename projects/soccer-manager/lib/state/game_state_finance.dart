@@ -1555,7 +1555,7 @@ extension GameStateFinance on GameState {
           date: d,
           label: Tr.pick(
               '放映権の入金(${MoneyCalendar.broadcastIndexOf(d)! + 1}/4回目)',
-              'Broadcast payment (${MoneyCalendar.broadcastIndexOf(d)! + 1} of 4)'),
+              'TV money (${MoneyCalendar.broadcastIndexOf(d)! + 1} of 4)'),
           amount: broadcastInstallmentOn(d),
         ),
     ];
@@ -2247,7 +2247,7 @@ extension GameStateFinance on GameState {
         _logNews(
           Tr.pick(
               '降格の条項で、選手の年俸が${((1 - f) * 100).round()}%下がりました',
-              'Relegation clauses cut player salaries by ${((1 - f) * 100).round()}%'),
+              'Relegation clauses cut player wages by ${((1 - f) * 100).round()}%'),
           context: Tr.pick('契約', 'Contracts'),
         );
       }
@@ -2267,7 +2267,7 @@ extension GameStateFinance on GameState {
     if (raised > 0) {
       _logNews(
         Tr.pick('昇格の条項で、$raised人の年俸が上がりました',
-            'Promotion clauses raised $raised salaries'),
+            'Promotion clauses raised $raised players\' wages'),
         context: Tr.pick('契約', 'Contracts'),
       );
     }

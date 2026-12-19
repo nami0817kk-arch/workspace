@@ -96,7 +96,7 @@ class PlayerCompareScreen extends StatelessWidget {
           },
         ),
         _NumRow(
-          label: Tr.pick('年俸', 'Salary'),
+          label: Tr.pick('年俸', 'Wages'),
           left: annualFromWeekly(a.wage),
           right: annualFromWeekly(b.wage),
           lowerIsBetter: true,

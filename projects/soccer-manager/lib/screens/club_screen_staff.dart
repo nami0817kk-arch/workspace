@@ -38,7 +38,7 @@ class _StaffTable extends StatelessWidget {
                         flex: 5,
                         child: Text(Tr.pick('名前', 'Name'), style: head)),
                     _cell(Tr.pick('能力', 'Ability'), _StaffCols.ability, head),
-                    _cell(Tr.pick('年俸', 'Salary'), _StaffCols.wage, head),
+                    _cell(Tr.pick('年俸', 'Wages'), _StaffCols.wage, head),
                     _cell(Tr.pick('契約の残り', 'Contract'), _StaffCols.contract,
                         head),
                     const SizedBox(width: _StaffCols.actions),
@@ -335,9 +335,9 @@ class _StaffMemberRow extends StatelessWidget {
         title: Text(Tr.pick('${staff.name}を解任しますか？', 'Dismiss ${staff.name}?')),
         content: Text(severance > 0
             ? Tr.pick('違約金${formatMoney(severance)}を払います(残りの契約の分)。',
-                'You pay ${formatMoney(severance)} in severance for the rest of his contract.')
+                'You pay ${formatMoney(severance)} in compensation for the rest of his contract.')
             : Tr.pick('契約が残っていないので、違約金は掛かりません。',
-                'No severance: his contract has run its course.')),
+                'No compensation: his contract has run its course.')),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -399,7 +399,7 @@ class _CandidateSheet extends StatelessWidget {
                         'There is room (${gs.staffMembersFor(role).length}/${gs.maxStaffFor(role)}). A new hire joins the department.')
                     : Tr.pick(
                         '枠がいっぱいです。雇うと${replaced.name}と入れ替わります(違約金${formatMoney(gs.staffSeveranceFor(replaced))})。',
-                        'The department is full. A new hire replaces ${replaced.name} (severance ${formatMoney(gs.staffSeveranceFor(replaced))}).'),
+                        'The department is full. A new hire replaces ${replaced.name} (compensation ${formatMoney(gs.staffSeveranceFor(replaced))}).'),
                 style: TextStyle(
                     fontSize: 12, color: SemanticColors.subtleText(context)),
               ),
@@ -559,7 +559,7 @@ class _StaffDelegationPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  Tr.pick('年俸の総額の上限', 'Salary ceiling'),
+                  Tr.pick('年俸の総額の上限', 'Staff wage cap'),
                   style: const TextStyle(fontSize: 12.5),
                 ),
               ),
@@ -594,7 +594,7 @@ class _StaffDelegationPanel extends StatelessWidget {
           ),
           Text(
             Tr.pick('いまの年俸の総額 ${annual(total)}(${infra.allStaff.length}人)',
-                'Current salaries ${annual(total)} (${infra.allStaff.length} staff)'),
+                'Current wages ${annual(total)} (${infra.allStaff.length} staff)'),
             style: TextStyle(fontSize: 11, color: subtle),
           ),
         ],

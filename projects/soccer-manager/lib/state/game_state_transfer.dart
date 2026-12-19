@@ -1512,7 +1512,7 @@ extension GameStateTransfer on GameState {
     _logNews(
       Tr.pick(
           'ユースの${player.name}がプロ契約(背番号${terms.squadNumber}・年俸${formatMoney(annualFromWeekly(terms.weeklyWage))}・${terms.years}年)を結び、一軍に昇格しました',
-          '${player.name} signed his first professional contract (no. ${terms.squadNumber}, salary ${formatMoney(annualFromWeekly(terms.weeklyWage))}, ${Tr.plural(terms.years, 'year')}) and joined the first team'),
+          '${player.name} signed his first professional contract (no. ${terms.squadNumber}, wages ${formatMoney(annualFromWeekly(terms.weeklyWage))}, ${Tr.plural(terms.years, 'year')}) and joined the first team'),
       context: Tr.pick('ユース', 'Youth'),
     );
     _notify();
