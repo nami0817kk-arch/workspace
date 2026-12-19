@@ -8,11 +8,17 @@
 
 | 項目 | 日本語 | English (US) |
 |---|---|---|
-| 名前（30字まで） | もじつみ：ひらがな積み上げ ことばパズル（20字） | Moji Stack: Hiragana Tower（26字） |
-| サブタイトル（30字まで） | くっつけて言葉を作る脳トレ バランスゲーム（21字） | Learn Japanese by stacking（26字） |
-| キーワード（100字まで） | 積み木,タワー,物理,文字,単語,言葉遊び,しりとり,脳トレ,暇つぶし,てんびん,バランス,知育,語彙,日本語,オフライン | japanese,kana,romaji,vocabulary,word,puzzle,game,study,language,learning,physics,balance,offline（96字） |
+| 名前（30字まで） | もじつみ：積み上げ 文字パズル ひらがなゲーム（23字） | Moji Stack: Learn Hiragana（26字） |
+| サブタイトル（30字まで） | くっつけて ことばを作る 脳トレ バランスゲーム（24字） | Japanese Vocabulary Word Game（29字） |
+| キーワード（100字まで） | 積み木,タワー,物理,単語,ことば,言葉,言葉遊び,単語パズル,言葉パズル,語彙力,暇つぶし,てんびん,知育,日本語,オフライン | kana,romaji,quiz,puzzle,tower,nihongo,study,beginner,language,practice,letters,alphabet,offline（95字） |
 | ホーム画面の名前 | もじつみ | Moji Stack |
 
+- **2026-12-20（1.2.0）に名前・サブタイトル・キーワードを見直した（ユーザー OK）**。ダウンロードが週に数件で、見つけてもらえていなかった。
+  iTunes Search API で測ると、日本は名前に「積み上げ」があるのに「積み上げゲーム」（上位10の評価数の中央5件）で50位に入らず、
+  「ひらがな積み上げ」とつなげて書くと語として拾われない見込み → **語の間をあける**。「文字パズル」はキーワードだけで23位だったので名前へ。
+  アメリカは Hiragana を名前に入れていても「hiragana」「learn hiragana」で50位外。Google トレンド（過去12か月）で
+  japanese vocabulary 42・learn hiragana 16・japanese word game 14・hiragana game 6 → 名前に Learn Hiragana、サブタイトルに Japanese Vocabulary。
+  katakana・jlpt はゲームに無いので入れない（期待と違うと評価が下がる）。1か月ほどで順位を測り直す
 - 英語の名前は、2026-10-04 に決めた「Moji Stack: Hiragana Word Tower」が31字で30字を超えるため、「Word」を外した（「Word」はサブタイトルとキーワードで拾う）
 - **2026-11-25 英語の欄を「日本語を学ぶ人向け」に書き直した**（ゲームに英語・ローマ字・ことばの英語の意味を入れたため）。
   英語のサブタイトルとキーワードは、ひらがなを読めない人が探す語（learn japanese・romaji・vocabulary・study）に寄せた。
@@ -82,7 +88,7 @@ Hiragana letters drop one at a time. Stack them on the stage, and when touching 
 
 | 順 | 見出し | 中身 |
 |---|---|---|
-| 1 | Stack hiragana, spell Japanese words | ことばができた瞬間（ねこ・neko · cat、字にローマ字） |
+| 1 | Learn hiragana by building words（2026-12-20 に変えた。前は Stack hiragana, spell Japanese words） | ことばができた瞬間（ねこ・neko · cat、字にローマ字） |
 | 2 | Any direction counts | 落とす前の「ねこ neko ?」の案内 |
 | 3 | Tap a word: meaning, kanji and voice | ことば帳で がっこう を押した意味の札 |
 | 4 | Review the words you collected | おさらい（正解を押したところ） |
