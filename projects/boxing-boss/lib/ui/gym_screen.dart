@@ -410,6 +410,17 @@ class _PolicyBox extends StatelessWidget {
 class _StaffBox extends StatelessWidget {
   const _StaffBox({required this.ctl});
   final GameController ctl;
+
+  /// 元選手のスタッフの印と得意
+  static String _knack(Map m) => m['ob'] != 1
+      ? ''
+      : tr('\n元選手・得意：', '\nFormer fighter · knack: ') +
+          switch (m['tg']) {
+            'title' => tr('王座戦の交渉（王座を戦った経験）', 'title-fight deals (he fought for belts)'),
+            'young' => tr('若手の気持ちが分かる（若手のやる気）', 'reads young fighters (lifts the kids)'),
+            'cut' => tr('止血（自分もよく切れた）', 'stopping cuts (he bled plenty himself)'),
+            _ => tr('計量後の戻し（減量を重ねた）', 'rehydration after the weigh-in'),
+          };
   @override
   Widget build(BuildContext context) {
     final g = ctl.game;
@@ -421,7 +432,7 @@ class _StaffBox extends StatelessWidget {
           if (g.staffOf(s) != null)
             Row(children: [
               Expanded(
-                child: Text('${s.label}：${tr('${g.staffOf(s)!['n']}', '${g.staffOf(s)!['ne']}')}（${tr('腕', 'skill')} ${g.staffSkill(s)}・${yen(((g.staffOf(s)!['w'] as num?) ?? 0).toInt())}${s == Staff.cut ? tr('／試合', '/fight') : tr('／週', '/wk')}）',
+                child: Text('${s.label}：${tr('${g.staffOf(s)!['n']}', '${g.staffOf(s)!['ne']}')}（${tr('腕', 'skill')} ${g.staffSkill(s)}・${yen(((g.staffOf(s)!['w'] as num?) ?? 0).toInt())}${s == Staff.cut ? tr('／試合', '/fight') : tr('／週', '/wk')}）${_knack(g.staffOf(s)!)}',
                     style: ts(12, h: 1.5)),
               ),
               TextButton(onPressed: () => ctl.act(() => g.fireStaff(s)), child: Text(tr('辞めてもらう', 'Let go'), style: ts(11, c: C.sub))),

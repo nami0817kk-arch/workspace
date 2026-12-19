@@ -146,7 +146,7 @@ extension MatchMaking on Game {
     if (o.title != null) w *= 1.3; // 王座戦は重い
     if (o.mandatory || o.mandChal) w *= 1.6; // 指名試合は入札で余地が小さい
     final rel = proRel[o.promoter.index];
-    return (0.04 + w + up * 0.04 - gym.reputation / 600 - (bg == Background.salesman ? 0.08 : 0) - rel / 400 - managerSkill / 400).clamp(0.03, 0.9);
+    return (0.04 + w + up * 0.04 - gym.reputation / 600 - (bg == Background.salesman ? 0.08 : 0) - rel / 400 - managerSkill / 400 - (o.title != null && staffKnack(Staff.mgr, 'title') ? 0.05 : 0)).clamp(0.03, 0.9);
   }
 
   /// 交渉の結果：0 流れた・1 通った・2 逆提案（報酬だけ+10%なら受ける）
@@ -487,11 +487,43 @@ extension MatchMaking on Game {
     if (week - f.lastMandatory > 55) return (false, '指名試合が近いので、団体の許可が出ない', 'Your mandatory is due — the sanctioning body says no');
     if (((f.x['uask'] as num?) ?? -99) + 8 > week) return (false, '先日断られたばかり。時期を変えて', 'They just said no. Try again later');
     f.x['uask'] = week;
-    final ok = rng.chance((0.35 + proRel[Promoter.majorIntl.index] / 300 + f.fans / 300 + managerSkill / 500).clamp(0.1, 0.85));
+    final ok = rng.chance((0.35 + proRel[Promoter.majorIntl.index] / 300 + f.fans / 300 + managerSkill / 500 + (staffKnack(Staff.mgr, 'title') ? 0.08 : 0)).clamp(0.1, 0.85));
     if (!ok) return (false, '${champ.fullName}の陣営に断られた', '${champ.fullName}\'s camp turned it down');
     offers.add(Offer(fighterId: f.id, opp: champ, rounds: 12, purse: (purseFor(0, title: b) * 1.3).round(), week: week + 14, expires: week + 3, title: b, fromJa: '${b.ja}王者との統一戦（申し込み）', fromEn: 'Unification with the ${b.en} champion (your request)', weak: Weak.values[rng.range(0, Weak.values.length - 1)])
       ..ox = {'pm': Promoter.majorIntl.index, 'tv': 1, 'hy': 60});
     return (true, '${champ.fullName}の陣営が受けた。統一戦の話が届いた', '${champ.fullName}\'s camp accepted. The unification offer is in');
+  }
+
+  /// 統一王者の指名試合が重なったとき、その団体に延期を頼めるか（1つの指名試合に1度だけ）
+  bool canAskDelay(Offer o) {
+    final f = fighter(o.fighterId);
+    return f != null && offers.contains(o) && o.defense && o.mandatory && o.title != null && o.title!.world && o.ox['dl'] == null && beltsOf(f).where((b) => b.world).length >= 2;
+  }
+
+  /// 延期が通る見込み：格（持っている世界王座・防衛の回数・人気）とプロモーターの付き合い・マネージャー
+  double delayChance(Offer o) {
+    final f = fighter(o.fighterId)!;
+    final belts = beltsOf(f).where((b) => b.world).length;
+    return (0.12 + (belts - 2) * 0.1 + math.min(6, f.defenses) * 0.03 + f.fans / 400 + proRel[o.promoter.index] / 300 + managerSkill / 500 + (staffKnack(Staff.mgr, 'title') ? 0.08 : 0)).clamp(0.1, 0.8);
+  }
+
+  /// 延期を頼む。通れば話は消え、その団体の指名試合は半年ほど後にもう一度来る（警告は付かない）。
+  /// 通らなければ話は残る（受ける・断る・返上は今までどおり）。結果には揺れがある
+  bool askDelay(Offer o) {
+    if (!canAskDelay(o)) return false;
+    final f = fighter(o.fighterId)!;
+    final ok = rng.chance(delayChance(o));
+    o.ox['dl'] = ok ? 1 : 0;
+    if (!ok) {
+      proAdd(o.promoter, -1);
+      note('${o.title!.ja}は延期を認めなかった。指名試合を受けるか、断るか、王座を返上するか', 'The ${o.title!.en} body refused to postpone. Take the mandatory, decline it, or vacate', bad: true);
+      return false;
+    }
+    offers.remove(o);
+    f.lastMandatory = week - 70 + 26; // 半年ほど後に、同じ団体から
+    f.x['mdb'] = o.title!.key;
+    note('${o.title!.ja}が指名試合の延期を認めた。半年ほど後に、もう一度指名される', 'The ${o.title!.en} body agreed to postpone the mandatory. It will come back in about six months', good: true);
+    return true;
   }
 
   // ---------- 試合の後 ----------

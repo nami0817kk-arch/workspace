@@ -277,5 +277,12 @@ extension ScoutPlus on Game {
         add('トレーナー「${f.shortName}の伸びが止まりました。見かけ倒しだったかもしれません」', 'Coach: "${f.shortName} has stalled. He may not be what we thought"', bad: true);
       }
     }
+    // 図鑑：入門した子の今の★と、化けたか（引退・移籍した子は最後の★のまま）
+    for (final m in sc.met.where((m) => m.fid != null)) {
+      final f = fighter(m.fid!);
+      if (f == null) continue;
+      m.nowStar = f.stars;
+      m.bloomed = f.x['bloomed'] == 1;
+    }
   }
 }

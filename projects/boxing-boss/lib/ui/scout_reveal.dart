@@ -152,13 +152,30 @@ Future<void> showScoutBook(BuildContext context, ScoutState sc, int week) => sho
               Wrap(spacing: 10, runSpacing: 4, children: [
                 for (var s = 5; s >= 1; s--) Row(mainAxisSize: MainAxisSize.min, children: [Stars(s, size: 11), Text(' ${sc.met.where((m) => m.stars == s).length}', style: ts(12, w: FontWeight.w700))]),
               ]),
+              if (sc.met.any((m) => m.nowStar != null))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(tr('入門した子は、入門時の見立ての★と今の★を並べる。化けた子 ${sc.met.where((m) => m.bloomed).length}人', 'Signed kids show the star you read at signing and the star now. Bloomed: ${sc.met.where((m) => m.bloomed).length}'),
+                      style: ts(11, c: C.faint, h: 1.4)),
+                ),
               const Divider(height: 20),
               for (final m in sc.met)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(children: [
-                    SizedBox(width: 78, child: Stars(m.stars, size: 11)),
-                    Expanded(child: Text(m.name, style: ts(13, w: m.stars >= 4 ? FontWeight.w700 : FontWeight.w400), overflow: TextOverflow.ellipsis)),
+                    SizedBox(width: 78, child: Stars(m.joinStar ?? m.stars, size: 11)),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(m.name, style: ts(13, w: (m.joinStar ?? m.stars) >= 4 ? FontWeight.w700 : FontWeight.w400), overflow: TextOverflow.ellipsis),
+                        // 入門した子：入門時の見立ての★ → 今の★。化けた子には印
+                        if (m.nowStar != null)
+                          Row(children: [
+                            Text(tr('入門時→今 ', 'Then → now '), style: ts(10, c: C.faint)),
+                            Stars(m.nowStar!, size: 10),
+                            if (m.bloomed) Padding(padding: const EdgeInsets.only(left: 4), child: Chip2(tr('化けた', 'Bloomed'), color: C.gold, fg: const Color(0xFF241A06))),
+                          ]),
+                      ]),
+                    ),
                     Text(Place.values[m.place.clamp(0, Place.values.length - 1)].label, style: ts(10, c: C.faint)),
                     if (m.signed) const Padding(padding: EdgeInsets.only(left: 6), child: Icon(Icons.check_circle, size: 14, color: C.good)),
                   ]),
