@@ -588,10 +588,11 @@ class Pilot {
     final sz = [2, 1, 0].where((i) => s.devCost(b, i) <= s.cash * .2).firstOrNull;
     if (sz == null || s.ap < 1) return;
     where = '商品を作る';
-    // 1.1.0+30：右の帯の高さが月の途中で変わり、この手のボタンが押せる所に来ないことがある（未解決。報告に書いた）。押せないときは打たない
+    // 1.1.0+30 に「右の帯の高さが変わって押せないことがある」として、押せないときは黙って飛ばしていた。1.2.0 で
+    // 4年×6本・20年×2本・5つの画面の大きさで回して一度も起きなかった（+40 で右の帯を作り直した後）ので、飛ばさずに押す。
+    // 押せなければ press が「押せない」と記録し、通しの点検が落ちる
     final grp = await _card(b, 'grow');
     final btn = find.descendant(of: grp, matching: find.textContaining(tr('商品を作る')));
-    if (!_has(btn.hitTestable())) return;
     if (!await press(btn, '事業の「${tr('商品を作る')}」')) return;
     await money('商品', -s.devCost(b, sz), () async {
       await pressText(tr('{0}（元手の{1}倍）', [s.devName(sz), devMults[sz]]));

@@ -95,16 +95,42 @@ void main() {
       expect(ads.interstitials, 2);
     });
 
-    test('起動しただけでは全画面広告を読まない。番の前の月と番の月に読み始める（app-pitfalls 3番）', () async {
+    test('起動しただけでは全画面広告を読まない。番が決まってから読み始める（app-pitfalls 3番・1.2.0）', () async {
       final (m, ads, _) = await make();
       expect(ads.initializes, 1);
       expect(ads.prepares, 0, reason: '3か月に1回しか出ないので起動時には読まない');
       m.afterAdvance(3, 4);
+      m.afterAdvance(4, 5); // 次の月（turn 6）が番でも、まだ読まない（ここでやめる人の分が無駄になる）
       expect(ads.prepares, 0);
-      m.afterAdvance(4, 5); // 次の月（turn 6）が番
-      expect(ads.prepares, 1);
       m.afterAdvance(5, 6); // 番の月
-      expect(ads.prepares, 2);
+      expect(ads.prepares, 1);
+    });
+
+    test('番の月に出せなかったら、頼んでいた読み込みをやめる（後から届いた広告を抱えない。1.2.0）', () async {
+      final (m, ads, _) = await make();
+      ads.interstitialReady = false;
+      m.afterAdvance(5, 6);
+      expect(await m.showDueInterstitial(), isFalse);
+      expect(ads.drops, 1);
+      ads.interstitialReady = true;
+      m.afterAdvance(8, 9);
+      expect(await m.showDueInterstitial(), isTrue);
+      expect(ads.drops, 1, reason: '出せた回は捨てない');
+    });
+
+    test('動画はボタンが出たときだけ読む。使い切った日・広告を始めていない人は読まない（1.2.0）', () async {
+      final (m, ads, _) = await make();
+      expect(ads.rewardPrepares, 0, reason: '起動時には読まない');
+      m.prepareReward();
+      expect(ads.rewardPrepares, 1);
+      for (var i = 0; i < Monetization.rewardsPerDay; i++) {
+        expect(await m.watchForReward(), RewardGate.granted);
+      }
+      m.prepareReward();
+      expect(ads.rewardPrepares, 1, reason: '今日はもう見られないのに読んでいる');
+      final (m2, ads2, _) = await make({Monetization.adFreeKey: true});
+      m2.prepareReward();
+      expect(ads2.rewardPrepares, 0, reason: '広告を消した人は、ボタンを押すまで SDK を始めない');
     });
 
     test('読み込みに失敗・期限切れで手元に無ければ、2秒だけ待って出さずに進む。次の月へは持ち越さない', () async {
@@ -171,7 +197,9 @@ void main() {
       expect(src, contains('Completer'));
       expect(src, contains('Duration(minutes: 55)'), reason: '期限（1時間）より手前で捨てて読み直す');
       // 起動時に全画面広告を読まない（頼まれたときだけ）
-      expect(src, contains('if (_wantInterstitial) _loadInterstitialNow();'));
+      expect(src, contains('if (_wantInterstitial) _load(_interstitialSlot'));
+      // 自分からは読み直さない（1.1.0 は55分ごと・失敗のたびに読み直し、出さない広告のリクエストが積み上がっていた。1.2.0）
+      expect(src.contains('Timer('), isFalse, reason: '時間が来たら勝手に読み直す形に戻っている');
     });
   });
 
@@ -185,7 +213,7 @@ void main() {
       expect(await m.watchForReward(), RewardGate.showFailed);
       ads.rewardedReady = false;
       expect(await m.watchForReward(), RewardGate.unavailable);
-      expect(ads.reloads, greaterThan(0), reason: '読み込めていなければ読み直しを始める');
+      expect(ads.rewardPrepares, greaterThan(0), reason: '読み込めていなければ読み直しを始める');
       expect(m.rewardsToday, 1, reason: '受け取れた回だけ数える');
     });
 

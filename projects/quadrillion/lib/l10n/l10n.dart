@@ -138,11 +138,29 @@ final _ph = RegExp(r'\{(\d+)\}');
 
 String _fill(String t, List args, bool en) {
   if (args.isEmpty) return t;
-  return t.replaceAllMapped(_ph, (m) {
+  return t.replaceAllMapped(en ? _phWord : _ph, (m) {
     final i = int.parse(m.group(1)!);
-    return i < args.length ? _arg(args[i], en) : m.group(0)!;
+    if (i >= args.length) return m.group(0)!;
+    final v = _arg(args[i], en);
+    // 英語で「1 stores」にしない（1.2.0）。数の直後の名詞だけを単数に戻す
+    final w = en ? m.group(2) : null;
+    if (w == null) return v;
+    return '$v ${v == '1' ? (oneOf[w] ?? w) : w}';
   });
 }
+
+final _phWord = RegExp(r'\{(\d+)\}(?: ([a-z]+))?');
+
+/// 英語で数の直後に来る複数形と、その単数形（数が1のときに使う）。動詞（is・has など）は入れない
+const oneOf = {
+  'months': 'month', 'years': 'year', 'yrs': 'yr', 'days': 'day', 'times': 'time', 'businesses': 'business',
+  'sites': 'site', 'countries': 'country', 'users': 'user', 'stores': 'store', 'shares': 'share', 'points': 'point',
+  'letters': 'letter', 'facilities': 'facility', 'contacts': 'contact', 'traits': 'trait', 'titles': 'title',
+  'rivals': 'rival', 'projects': 'project', 'offers': 'offer', 'managers': 'manager', 'locations': 'location',
+  'lines': 'line', 'items': 'item', 'hubs': 'hub', 'factories': 'factory', 'designs': 'design', 'centers': 'center',
+  'people': 'person', 'moves': 'move', 'plants': 'plant', 'shops': 'shop', 'offices': 'office', 'staff': 'staff',
+  'subsidiaries': 'subsidiary', 'products': 'product', 'companies': 'company', 'hours': 'hour', 'loans': 'loan',
+};
 
 String _tag(String s, bool en) {
   final k = s.length > 1 ? s[1] : '';

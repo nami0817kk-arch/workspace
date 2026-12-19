@@ -38,8 +38,11 @@ abstract class AdService {
   /// 動画広告が読み込み中なら、届くまで最大 [max] 待つ。手元に出せる動画があれば true。
   Future<bool> waitForRewarded(Duration max);
 
-  /// 手元に無ければ読み込みを始める（読み込み失敗の後、次に使うときのため）。
+  /// アプリが前面に戻った。頼まれている全画面広告だけ、手元に無ければ読み直す（動画は読まない）。
   void ensureLoaded();
+
+  /// 動画のボタンが画面に出た。手元に無ければ読み始める（**起動時には読まない**。1.2.0）。
+  void prepareRewarded();
 
   /// 動画を見せる。閉じられるまで待つ。
   Future<RewardResult> showRewardedAd();
@@ -78,6 +81,9 @@ class NoOpAdService implements AdService {
   void ensureLoaded() {}
 
   @override
+  void prepareRewarded() {}
+
+  @override
   Future<RewardResult> showRewardedAd() async => RewardResult.unavailable;
 
   @override
@@ -101,6 +107,32 @@ class NoOpAdService implements AdService {
 /// 広告ユニットIDは --dart-define で渡す。既定値は Google が公開している**テスト用ID**。
 /// 本物のIDを渡し忘れたまま配信しても、本物の広告が出ず規約違反にならないようにするため。
 class AdMobAdService implements AdService {
+  /// [rewardedLoader] / [interstitialLoader] はテスト用（SDK の代わりに読み込みを数え、結果を後から返す）。
+  AdMobAdService({
+    @visibleForTesting AdLoader<RewardedAd>? rewardedLoader,
+    @visibleForTesting AdLoader<InterstitialAd>? interstitialLoader,
+  })  : _startRewarded = rewardedLoader ?? _sdkRewarded,
+        _startInterstitial = interstitialLoader ?? _sdkInterstitial,
+        _fake = rewardedLoader != null || interstitialLoader != null;
+
+  final AdLoader<RewardedAd> _startRewarded;
+  final AdLoader<InterstitialAd> _startInterstitial;
+  final bool _fake;
+
+  static Future<void> _sdkRewarded(void Function(RewardedAd) onLoaded, void Function(LoadAdError) onFailed) =>
+      RewardedAd.load(
+        adUnitId: _rewardedUnitId,
+        request: const AdRequest(),
+        rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: onLoaded, onAdFailedToLoad: onFailed),
+      );
+
+  static Future<void> _sdkInterstitial(void Function(InterstitialAd) onLoaded, void Function(LoadAdError) onFailed) =>
+      InterstitialAd.load(
+        adUnitId: _interstitialUnitId,
+        request: const AdRequest(),
+        adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: onLoaded, onAdFailedToLoad: onFailed),
+      );
+
   static const _rewardedUnitId = String.fromEnvironment(
     'ADMOB_REWARDED_IOS',
     defaultValue: 'ca-app-pub-3940256099942544/1712485313',
@@ -115,9 +147,10 @@ class AdMobAdService implements AdService {
   /// 読み込んだ広告は約1時間で出せなくなる（AdMob の仕様）。少し手前で捨てて読み直す。
   static const _maxAge = Duration(minutes: 55);
 
-  /// 読み込みに失敗したら、この間隔を空けて読み直す（在庫切れ・電波なしが続いても叩きすぎない）。
+  /// 読み込みに失敗したら、この間は自分からは読み直さない（在庫切れが続いても叩きすぎない）。
+  /// 利用者が広告を求めた（動画のボタンを押した・全画面広告の番が来た）ときは待たずに読む。
   static const _retryAfter = Duration(seconds: 30);
-  static const _maxRetry = Duration(minutes: 5);
+  static const _maxRetry = Duration(minutes: 4);
 
   /// 表示が終わったことが伝わってこない場合の上限（固まらないように）。
   static const _showTimeout = Duration(minutes: 3);
@@ -147,12 +180,16 @@ class AdMobAdService implements AdService {
   @override
   void prepareInterstitial() {
     _wantInterstitial = true;
-    _interstitialSlot.failures = 0;
-    _loadInterstitial();
+    _loadInterstitial(force: true);
   }
 
   @override
+  void prepareRewarded() => _loadRewarded();
+
+  @override
   Future<bool> waitForInterstitial(Duration max) async {
+    if (_interstitialSlot.ready) return true;
+    _loadInterstitial(force: true); // 期限切れ・失敗のあとなら、ここで読み直す
     if (_interstitialSlot.ready) return true;
     // 読み込みは InterstitialAd.load を await しても待てない（返るのは頼み終えた時点。app-pitfalls 3番）。
     // 届いた・失敗した知らせ（onAdLoaded / onAdFailedToLoad → notify）を Completer で待つ
@@ -167,6 +204,7 @@ class AdMobAdService implements AdService {
 
   @override
   void dropInterstitial() {
+    // 番が過ぎた・広告を消した。持っている分も捨て、次に頼まれるまで読まない
     _wantInterstitial = false;
     _interstitialSlot.clear();
     _interstitialSlot.notify();
@@ -177,50 +215,36 @@ class AdMobAdService implements AdService {
     // 広告を消した後に返金されたときは、もう一度ここから始める
     _disposed = false;
     // 広告の中身は全年齢向け（G）まで。4+ のアプリに合わない広告を出さない（Apple 2.5.18）
-    try {
-      await MobileAds.instance.updateRequestConfiguration(
-        RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
-      );
-      await MobileAds.instance.initialize();
-    } catch (_) {
-      // 準備が失敗しても読み込みは試す（止めたままだと、その起動の間ヒントが一切出せなくなる）
+    if (!_fake) {
+      try {
+        await MobileAds.instance.updateRequestConfiguration(
+          RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+        );
+        await MobileAds.instance.initialize();
+      } catch (_) {
+        // 準備が失敗しても読み込みは試す（止めたままだと、その起動の間ヒントが一切出せなくなる）
+      }
     }
     _initialized = true;
     if (!_ready.isCompleted) _ready.complete();
-    _loadRewarded();
-    _loadInterstitial();
+    // 起動時にはどちらも読まない（1.2.0）。動画はボタンが出たとき、全画面広告は番が来たときに読む。
+    // 起動時に読んで55分ごとに読み直していた 1.1.0 は、出さない広告のリクエストばかりが積み上がっていた
   }
 
-  void _loadRewarded() => _load(_rewardedSlot, _loadRewarded, (onLoaded, onFailed) {
-    return RewardedAd.load(
-      adUnitId: _rewardedUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(onAdLoaded: onLoaded, onAdFailedToLoad: onFailed),
-    );
-  });
+  void _loadRewarded({bool force = false}) => _load(_rewardedSlot, _startRewarded, force: force);
 
-  /// 頼まれているときだけ読む（起動時・期限切れの読み直し・失敗の読み直しも、頼まれていなければ読まない）
-  void _loadInterstitial() {
-    if (_wantInterstitial) _loadInterstitialNow();
+  /// 頼まれているときだけ読む
+  void _loadInterstitial({bool force = false}) {
+    if (_wantInterstitial) _load(_interstitialSlot, _startInterstitial, force: force);
   }
 
-  void _loadInterstitialNow() => _load(_interstitialSlot, _loadInterstitial, (onLoaded, onFailed) {
-    return InterstitialAd.load(
-      adUnitId: _interstitialUnitId,
-      request: const AdRequest(),
-      adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: onLoaded, onAdFailedToLoad: onFailed),
-    );
-  });
-
-  /// 1枠ぶんの読み込み。失敗したら間を空けて読み直し、読み込めたら期限の少し前に読み直す。
-  void _load<T extends AdWithoutView>(
-    _Slot<T> slot,
-    void Function() again,
-    Future<void> Function(void Function(T) onLoaded, void Function(LoadAdError) onFailed) start,
-  ) {
+  /// 1枠ぶんの読み込み。**自分からは読み直さない**（期限切れ・失敗のあとは、次に求められたときに読む）。
+  /// 失敗のあとしばらくは、[force]（利用者が求めた）でなければ読まない。
+  void _load<T extends AdWithoutView>(_Slot<T> slot, AdLoader<T> start, {bool force = false}) {
     if (_disposed || !_initialized || slot.ready) return;
     // 読み込み中でも、返事が来ないまま長く経っていれば読み直す
     if (slot.loadingSince != null && DateTime.now().difference(slot.loadingSince!) < _loadTimeout) return;
+    if (!force && slot.retryAt != null && DateTime.now().isBefore(slot.retryAt!)) return;
     slot.clear();
     final token = Object();
     slot.loadingToken = token;
@@ -230,10 +254,10 @@ class AdMobAdService implements AdService {
       slot.loadingToken = null;
       slot.loadingSince = null;
       slot.notify();
-      // 在庫切れ・通信断は珍しくない。失敗が続くほど間を空けて読み直す（30秒→1分→2分→4分で止める）
+      // 在庫切れ・通信断は珍しくない。失敗が続くほど、自分から読み直さない間を伸ばす（30秒→1分→2分→4分で止める）
       final wait = _retryAfter * (1 << slot.failures.clamp(0, 3));
       slot.failures++;
-      slot.timer = Timer(wait > _maxRetry ? _maxRetry : wait, again);
+      slot.retryAt = DateTime.now().add(wait > _maxRetry ? _maxRetry : wait);
     }
 
     try {
@@ -247,12 +271,9 @@ class AdMobAdService implements AdService {
         slot.ad = ad;
         slot.loadedAt = DateTime.now();
         slot.failures = 0;
+        slot.retryAt = null;
         slot.notify();
-        // 期限が切れる前に、次を読み込んでおく（長く遊んだ後の最初のヒントで失敗しないように）
-        slot.timer = Timer(_maxAge, () {
-          slot.loadedAt = null; // 端末の時計を戻されても、経過時間で必ず読み直す
-          again();
-        });
+        // 期限が切れたら出さない（ready が経過時間で見る）。読み直すのは次に求められたとき
       }, (_) => failed()).catchError((_) => failed());
     } catch (_) {
       failed();
@@ -272,7 +293,7 @@ class AdMobAdService implements AdService {
     try {
       // 起動直後で SDK の準備がまだなら、それも待つ
       if (!_initialized) await _ready.future.timeout(max);
-      _loadRewarded();
+      _loadRewarded(force: true); // ボタンを押した。失敗の直後でも読む
       if (_rewardedSlot.ready) return true;
       if (_rewardedSlot.loadingSince == null) return false;
       final left = until.difference(DateTime.now());
@@ -284,14 +305,7 @@ class AdMobAdService implements AdService {
   }
 
   @override
-  void ensureLoaded() {
-    // 利用者が広告を求めた（アプリに戻った・動画のボタンを押した）ので、延びていた読み直しの間隔を戻してすぐ読む。
-    // 全画面広告は頼まれているときだけ（_loadInterstitial が見る）
-    _rewardedSlot.failures = 0;
-    _interstitialSlot.failures = 0;
-    _loadRewarded();
-    _loadInterstitial();
-  }
+  void ensureLoaded() => _loadInterstitial(); // 頼まれているときだけ。動画はボタンが出たときに読む
 
   /// 全画面の広告を出して、閉じられるまで待つ。出せなければ false。
   ///
@@ -345,15 +359,9 @@ class AdMobAdService implements AdService {
   @override
   Future<RewardResult> showRewardedAd() async {
     final ad = _rewardedSlot.take();
-    if (ad == null) {
-      _loadRewarded();
-      return RewardResult.unavailable;
-    }
-    // 見ている間に次の1本を読み始める（続けてヒントを押したときに待たせない）
-    _loadRewarded();
-    final r = await presentRewarded(ad);
-    _loadRewarded(); // 見ている間の読み込みに失敗していたときのため
-    return r;
+    if (ad == null) return RewardResult.unavailable;
+    // 次の1本は読まない（動画は1か月に1回まで。次はボタンがまた出たときに読む）
+    return presentRewarded(ad);
   }
 
   /// 動画を出して、閉じられるまで待つ。**`show` は表示を頼んだ時点で返り、報酬と閉じる通知は後から届く**
@@ -416,6 +424,9 @@ class AdMobAdService implements AdService {
   }
 }
 
+/// 広告を1本読み込み始める。結果は後から [onLoaded] / [onFailed] で届く（本物の SDK と同じ）。
+typedef AdLoader<T> = Future<void> Function(void Function(T) onLoaded, void Function(LoadAdError) onFailed);
+
 /// 読み込んだ広告1本と、その読み込みの状態。
 class _Slot<T extends AdWithoutView> {
   T? ad;
@@ -425,8 +436,8 @@ class _Slot<T extends AdWithoutView> {
   Object? loadingToken;
   DateTime? loadingSince;
 
-  /// 読み直しの予約（失敗後の再試行、または期限切れの前の読み直し）。
-  Timer? timer;
+  /// 失敗のあと、自分からは読み直さない期限。
+  DateTime? retryAt;
 
   Completer<void>? _changed;
 
@@ -450,7 +461,6 @@ class _Slot<T extends AdWithoutView> {
     if (a != null) {
       ad = null;
       loadedAt = null;
-      timer?.cancel();
     } else if (ad != null) {
       // 期限切れ。読み込み中の分は触らない
       ad!.dispose();
@@ -461,8 +471,6 @@ class _Slot<T extends AdWithoutView> {
   }
 
   void clear() {
-    timer?.cancel();
-    timer = null;
     ad?.dispose();
     ad = null;
     loadedAt = null;
