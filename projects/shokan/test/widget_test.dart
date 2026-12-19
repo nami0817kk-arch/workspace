@@ -27,6 +27,14 @@ void main() {
     expect(html, contains("localStorage.setItem('shokan-mute'"));
   });
 
+  test('タイトルから法務ページを開け、外のブラウザに渡す', () {
+    final html = File(gameAsset).readAsStringSync();
+    expect(html, contains('https://jinkei-no-yusha.pages.dev/privacy.html'));
+    expect(html, contains('https://jinkei-no-yusha.pages.dev/support.html'));
+    expect(isExternalLink('https://jinkei-no-yusha.pages.dev/privacy.html'), isTrue);
+    expect(isExternalLink('file:///x/index.html'), isFalse);
+  });
+
   test('保存の知らせを読み解く', () {
     final r = parseStoreMessage('{"k":"shokan-yamafuda-v2","v":"abc"}');
     expect(r?.key, 'shokan-yamafuda-v2');

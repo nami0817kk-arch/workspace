@@ -19,5 +19,5 @@
 - Dart 側: `lib/monetization/`（ad_service・purchase_service・monetization）と `lib/game/bridge.dart`。購入の受け取りは `onDelivered` の1か所
 - ゲームとの約束: 窓口は JS チャンネル `ShokanApp`（無ければブラウザとみなし何もしない）。ゲームから `{type:'inter',at:'end'|'mid'}`・`prepInter`（戦いの開始）・`buy`・`restore`・`refresh`。アプリから `shkSetApp({adFree,price,canBuy,storeOk,msg?})`・`shkAdShowing()`・`shkInterDone()`。タイトルの `#tshop` に「広告を消す」「購入を復元」
 - AdMob の ID は既定で Google のテスト用。本番は iOS リリースの CI が Secrets `SHOKAN_ADMOB_APP_ID_IOS`・`SHOKAN_ADMOB_INTERSTITIAL_IOS` で差し替える。**今は未登録ならテスト用IDのまま通す**（App Store に出す前に止める形へ戻す）
-- 審査に出す前に要るもの: App Store Connect の課金アイテム、AdMob のアプリと広告ユニット、Secrets、法務ページと app-ads.txt（goso-boat から写す）
+- 公開ページ: https://jinkei-no-yusha.pages.dev（`site/`・`legal/`、`.github/workflows/shokan-site.yml` が master への push で出す。shokan.pages.dev は他人が使用中）。タイトルからプライバシーポリシーとサポートへ外のブラウザで開く
 - 検査は `test/monetization_test.dart`
