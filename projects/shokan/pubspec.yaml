@@ -1,9 +1,9 @@
 name: shokan
-description: "陣形の勇者（仮題） — ヴァンサバ×デッキの試作を WebView で動かす入れ物"
+description: "陣形の勇者 — 陣形を組んで魔王の城へ攻め上がるドット絵ローグライク（WebView で動かす入れ物）"
 publish_to: 'none'
 
 # ビルド番号（+N）は TestFlight に上げるたびに1つ上げる。同じ番号は二度上げられない
-version: 0.16.1+44
+version: 0.16.2+45
 
 environment:
   sdk: ^3.13.2

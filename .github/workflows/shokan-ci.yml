@@ -1,4 +1,4 @@
-# 召喚の山札（仮題）の CI。projects/shokan を触ったときだけ動く。
+# 陣形の勇者（projects/shokan）の CI。projects/shokan を触ったときだけ動く。
 name: shokan CI
 
 on:

@@ -1,9 +1,9 @@
-# 召喚の山札（仮題）の iOS リリースビルド（tounoishi-ios-release.yml を写したもの）。
+# 陣形の勇者（projects/shokan）の iOS リリースビルド（tounoishi-ios-release.yml を写したもの）。
 #
 # 全画面広告と「広告を消す」入り。AdMob の本番IDは Secrets で差し替える（無ければ止まる）。法務ページ・app-ads.txt の検査は無い。
 # App Store に出すときは goso-boat-ios-release.yml の該当部分を写す。
 # 証明書・チームID・API キーは他のアプリと共用。アプリごとに違うのはプロビジョニングプロファイルだけ。
-name: Build 召喚の山札 (iOS Release)
+name: Build 陣形の勇者 (iOS Release)
 
 on:
   push:
