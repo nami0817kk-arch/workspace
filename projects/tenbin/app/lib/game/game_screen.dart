@@ -6,6 +6,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../monetization/monetization.dart';
 import 'bridge.dart';
@@ -33,7 +34,12 @@ class _GameScreenState extends State<GameScreen> {
   @override
   void initState() {
     super.initState();
-    _web = WebViewController()
+    // iOS の WKWebView は既定で「音は人が触ってから」で、触っていない時の読み上げ（speechSynthesis）を黙って捨てる
+    // （ことばができた時の読み上げは遊びの最中に起きる）。ゲームの音と読み上げは全部こちらで鳴らすので、制限を外す
+    final params = WebViewPlatform.instance is WebKitWebViewPlatform
+        ? WebKitWebViewControllerCreationParams(mediaTypesRequiringUserAction: const <PlaybackMediaTypes>{})
+        : const PlatformWebViewControllerCreationParams();
+    _web = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFFF4EDE1))
       ..addJavaScriptChannel('TenbinApp', onMessageReceived: (m) => unawaited(_bridge.handle(m.message)))
