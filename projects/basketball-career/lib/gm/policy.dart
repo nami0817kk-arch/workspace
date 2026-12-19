@@ -1,17 +1,20 @@
+import '../l10n/lang.dart';
 import 'league.dart';
 import 'player.dart';
 
 /// チームの方針の軸(5つ)。どれも3択で、真ん中(1)は「ふつう」(強さを変えない)。
 enum PolicyAxis {
-  pace('展開の速さ', ['じっくり', 'ふつう', '速攻'], [Attr.inside, Attr.passing], [Attr.athletic, Attr.outside]),
-  focus('攻めの重点', ['外のシュート', 'バランス', '中の得点'], [Attr.outside], [Attr.inside]),
-  defense('守り方', ['中を固める', 'ふつう', '前から当たる'], [Attr.rebound, Attr.defense], [Attr.athletic, Attr.defense]),
-  passing('ボールの回し方', ['エース任せ', 'ふつう', 'パス回し'], [Attr.outside, Attr.inside], [Attr.passing]),
-  depth('起用の幅', ['主力集中', 'ふつう', '広く使う'], [], []);
+  pace(Say('展開の速さ', 'Pace'), [Say('じっくり', 'Slow'), Say('ふつう', 'Normal'), Say('速攻', 'Fast break')], [Attr.inside, Attr.passing], [Attr.athletic, Attr.outside]),
+  focus(Say('攻めの重点', 'Offense focus'), [Say('外のシュート', 'Outside shooting'), Say('バランス', 'Balanced'), Say('中の得点', 'Inside scoring')], [Attr.outside], [Attr.inside]),
+  defense(Say('守り方', 'Defense'), [Say('中を固める', 'Protect the paint'), Say('ふつう', 'Normal'), Say('前から当たる', 'Pressure')], [Attr.rebound, Attr.defense], [Attr.athletic, Attr.defense]),
+  passing(Say('ボールの回し方', 'Ball movement'), [Say('エース任せ', 'Star-driven'), Say('ふつう', 'Normal'), Say('パス回し', 'Pass-heavy')], [Attr.outside, Attr.inside], [Attr.passing]),
+  depth(Say('起用の幅', 'Rotation depth'), [Say('主力集中', 'Starters heavy'), Say('ふつう', 'Normal'), Say('広く使う', 'Deep bench')], [], []);
 
-  const PolicyAxis(this.label, this.options, this.low, this.high);
-  final String label;
-  final List<String> options;
+  const PolicyAxis(this._label, this._options, this.low, this.high);
+  final Say _label;
+  final List<Say> _options;
+  String get label => _label.t;
+  List<String> get options => [for (final o in _options) o.t];
 
   /// 選択肢0(左)が合う選手の能力。
   final List<Attr> low;

@@ -7,6 +7,7 @@ import '../../gm/career.dart';
 import '../../gm/difficulty.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../layout.dart';
 import 'common.dart';
 import 'gm_table.dart';
@@ -34,7 +35,7 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
     final car = _league;
     final teams = [...car.teams.where((t) => t.east == _east)]..sort((a, b) => car.strengthRank(a.index).compareTo(car.strengthRank(b.index)));
     return Scaffold(
-      appBar: AppBar(title: const Text('どのチームを任される?')),
+      appBar: AppBar(title: Text(tr('どのチームを任される?', 'Pick your team'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -46,9 +47,9 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
                   Expanded(
                     child: SegmentedButton<bool>(
                       showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: true, label: Text('東地区')),
-                        ButtonSegment(value: false, label: Text('西地区')),
+                      segments: [
+                        ButtonSegment(value: true, label: Text(tr('東地区', 'East'))),
+                        ButtonSegment(value: false, label: Text(tr('西地区', 'West'))),
                       ],
                       selected: {_east},
                       onSelectionChanged: (v) => setState(() => _east = v.first),
@@ -70,7 +71,10 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
                 child: Row(children: [
                   Expanded(
                     child: Text(
-                      'このリーグの始める前の10年: ${[for (final (ch, _) in _league.prehistory) _league.teams[ch].def.short].join('→')}',
+                      tr(
+                        'このリーグの始める前の10年: ${[for (final (ch, _) in _league.prehistory) _league.teams[ch].def.short].join('→')}',
+                        'Champions, last 10 years: ${[for (final (ch, _) in _league.prehistory) _league.teams[ch].def.short].join(', ')}',
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 11.5, color: GmColors.sub),
@@ -83,13 +87,17 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
                       _league = Career.start(seed: _seed);
                     }),
                     icon: const Icon(Icons.casino_rounded, size: 16),
-                    label: const Text('別のリーグにする'),
+                    label: Text(tr('別のリーグにする', 'New league')),
                   ),
                 ]),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
-                child: Text('難しさ「${_diff.label}」: ${_diff.text}始めたあとは変えられない。強いチームほどオーナーの期待が高く、弱いチームは指名権と年俸の空きで立て直す。',
+                child: Text(
+                    tr(
+                      '難しさ「${_diff.label}」: ${_diff.text}始めたあとは変えられない。強いチームほどオーナーの期待が高く、弱いチームは指名権と年俸の空きで立て直す。',
+                      'Difficulty: ${_diff.label}. ${_diff.text} Cannot be changed after you start. Strong teams face higher owner expectations; weak teams rebuild with picks and cap space.',
+                    ),
                     style: const TextStyle(color: GmColors.sub, fontSize: 12, height: 1.4)),
               ),
               Expanded(
@@ -133,7 +141,7 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
                   Expanded(child: Text(t.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold))),
                 ]),
                 const SizedBox(height: 6),
-                Text('${Outlook.of(rank).label}(戦力 30チーム中${rank + 1}位)', style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball)),
+                Text(tr('${Outlook.of(rank).label}(戦力 30チーム中${rank + 1}位)', '${Outlook.of(rank).label} (strength ${ordinal(rank + 1)} of 30)'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball)),
                 Text(Outlook.of(rank).text, style: const TextStyle(color: GmColors.sub, height: 1.5)),
                 const SizedBox(height: 6),
                 // このリーグでのチームの土台と歴史(D-3)
@@ -143,12 +151,12 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
                   final rivals = _league.rivalsOf(t.index);
                   return Text(
                     [
-                      '${marketLabel(b.market)}(収入${b.market.toStringAsFixed(2)}倍)',
-                      'ファンは${b.fans.label}',
-                      '施設は${b.facility >= 2 ? '新しい' : '古い'}',
-                      since == null ? '10年以上優勝なし' : '最後の優勝は$since年前',
-                      if (rivals.isNotEmpty) 'ライバル: ${rivals.map((x) => _league.teams[x].def.short).join('・')}',
-                    ].join('・'),
+                      tr('${marketLabel(b.market)}(収入${b.market.toStringAsFixed(2)}倍)', '${marketLabel(b.market)} (revenue x${b.market.toStringAsFixed(2)})'),
+                      tr('ファンは${b.fans.label}', 'Fans: ${b.fans.label}'),
+                      tr('施設は${b.facility >= 2 ? '新しい' : '古い'}', 'Facilities: ${b.facility >= 2 ? 'new' : 'old'}'),
+                      since == null ? tr('10年以上優勝なし', 'No title in 10+ years') : tr('最後の優勝は$since年前', 'Last title ${plural(since, 'year')} ago'),
+                      if (rivals.isNotEmpty) tr('ライバル: ${rivals.map((x) => _league.teams[x].def.short).join('・')}', 'Rivals: ${rivals.map((x) => _league.teams[x].def.short).join(', ')}'),
+                    ].join(tr('・', ' / ')),
                     style: const TextStyle(fontSize: 12.5, height: 1.5),
                   );
                 }(),
@@ -167,7 +175,7 @@ class _TeamPickScreenState extends State<TeamPickScreen> {
               child: FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, true),
                 icon: const Icon(Icons.badge_rounded),
-                label: Text('${t.def.short}のGMになる'),
+                label: Text(tr('${t.def.short}のGMになる', 'Become ${t.def.short} GM')),
               ),
             ),
           ),
@@ -212,10 +220,10 @@ class _TeamCard extends StatelessWidget {
                 const SizedBox(height: 3),
                 Wrap(spacing: 6, runSpacing: 3, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Tag(o.label, color: color),
-                  Text('戦力${rank + 1}位・平均${age.toStringAsFixed(1)}歳・年俸${money(t.payroll)}', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('戦力${rank + 1}位・平均${age.toStringAsFixed(1)}歳・年俸${money(t.payroll)}', 'Strength #${rank + 1}, avg age ${age.toStringAsFixed(1)}, payroll ${money(t.payroll)}'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                 ]),
                 const SizedBox(height: 3),
-                Text('エース ${star.name}(${star.pos.short}・OVR${shown(star.ovr)})',
+                Text(tr('エース ${star.name}(${star.pos.short}・OVR${shown(star.ovr)})', 'Ace: ${star.name} (${star.pos.short}, OVR ${shown(star.ovr)})'),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ]),
             ),

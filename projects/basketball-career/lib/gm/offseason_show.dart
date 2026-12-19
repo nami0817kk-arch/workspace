@@ -1,4 +1,6 @@
+import '../l10n/lang.dart';
 import 'career.dart';
+import 'names.dart';
 import 'player.dart';
 
 /// オフの契約を「見せる」ための計算(自由契約の日ごとの発表・オフのまとめ)。
@@ -82,7 +84,7 @@ class FaBalance {
   }
   final all = [
     for (final t in c.teams)
-      FaBalance(t.index, gained[t.index] ?? 0, lost[t.index] ?? 0, [for (final m in (names[t.index] ?? <FaMove>[])..sort((a, b) => b.ovr.compareTo(a.ovr))) m.name]),
+      FaBalance(t.index, gained[t.index] ?? 0, lost[t.index] ?? 0, [for (final m in (names[t.index] ?? <FaMove>[])..sort((a, b) => b.ovr.compareTo(a.ovr))) localName(m.name)]),
   ]..sort((a, b) => b.net.compareTo(a.net));
   final win = all.where((x) => x.net > 0).take(n).toList();
   final lose = all.reversed.where((x) => x.net < 0).take(n).toList();
@@ -167,10 +169,10 @@ OffSummary offSummary(Career c) {
         OffChange(
             p: p,
             how: faTo[p.id] == c.mine
-                ? '自由契約'
+                ? tr('自由契約', 'Free agency')
                 : c.draftedIds.contains(p.id) && p.exp <= 1
-                    ? 'ドラフト'
-                    : 'トレード'),
+                    ? tr('ドラフト', 'Draft')
+                    : tr('トレード', 'Trade')),
   ]..sort((a, b) => b.p.ovr.compareTo(a.p.ovr));
   final left = <OffChange>[];
   for (final id in start) {
@@ -179,12 +181,13 @@ OffSummary offSummary(Career c) {
     if (p == null) continue;
     String how;
     if (c.me.twoWay.contains(p)) {
-      how = '2ウェイへ';
+      how = tr('2ウェイへ', 'To two-way');
     } else if (c.freeAgents.contains(p)) {
-      how = '自由契約のまま';
+      how = tr('自由契約のまま', 'Still a free agent');
     } else {
       final t = c.teams.firstWhere((t) => t.roster.contains(p));
-      how = '${faTo[id] == t.index ? '自由契約で' : 'トレードで'}${t.def.short}へ';
+      final viaFa = faTo[id] == t.index;
+      how = tr('${viaFa ? '自由契約で' : 'トレードで'}${t.def.short}へ', '${viaFa ? 'Signed with' : 'Traded to'} ${t.def.short}');
     }
     left.add(OffChange(p: p, how: how));
   }

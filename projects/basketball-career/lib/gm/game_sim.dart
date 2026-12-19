@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
 import 'combos.dart';
 import 'league.dart';
 import 'personality.dart';
@@ -40,15 +41,15 @@ class SimTeam {
     press = policy(PolicyAxis.defense);
     // 細かい能力(画面の35項目のもとの数字)。試合のそれぞれの場面で、対応する項目を使う
     int sub(Player p, String label) => subRatingRaw(p, subRatingByLabel[label]!);
-    s3 = [for (final p in order) sub(p, '3ポイント')];
-    sRim = [for (final p in order) (sub(p, 'レイアップ') + sub(p, 'ゴール下') + sub(p, 'ダンク')) ~/ 3];
-    sFt = [for (final p in order) sub(p, 'フリースロー')];
-    sFoul = [for (final p in order) sub(p, 'ファウルのもらいやすさ')];
-    sSafe = [for (final p in order) sub(p, 'ターンオーバーの少なさ')];
-    sStl = [for (final p in order) sub(p, 'スティール')];
-    sPerD = [for (final p in order) sub(p, '外の守り')];
-    sIntD = [for (final p in order) sub(p, '中の守り')];
-    sStam = [for (final p in order) sub(p, 'スタミナ')];
+    s3 = [for (final p in order) sub(p, '3-pt shooting')];
+    sRim = [for (final p in order) (sub(p, 'Layups') + sub(p, 'Close shots') + sub(p, 'Dunks')) ~/ 3];
+    sFt = [for (final p in order) sub(p, 'Free throws')];
+    sFoul = [for (final p in order) sub(p, 'Drawing fouls')];
+    sSafe = [for (final p in order) sub(p, 'Ball security')];
+    sStl = [for (final p in order) sub(p, 'Steals')];
+    sPerD = [for (final p in order) sub(p, 'Perimeter D')];
+    sIntD = [for (final p in order) sub(p, 'Interior D')];
+    sStam = [for (final p in order) sub(p, 'Stamina')];
     tier = [
       for (final p in order) [for (final a in Attr.values) badgeTierOf(p, a)],
     ];
@@ -59,18 +60,18 @@ class SimTeam {
     final usageExp = const [1.75, 1.4, 1.1][share];
     wUse = [for (var i = 0; i < n; i++) _pow((out[i] + ins[i]) / 2 - 40, usageExp)];
     // ボールを持つ人ほどミスに関わり、ミスの少なさが高いほど減る
-    wTov = [for (var i = 0; i < n; i++) (0.6 + sub(order[i], 'ボール運び') / 100 * (order[i].pos == Pos.pg ? 1.4 : 1.0)) * (1.5 - sSafe[i] / 100)];
+    wTov = [for (var i = 0; i < n; i++) (0.6 + sub(order[i], 'Ball handling') / 100 * (order[i].pos == Pos.pg ? 1.4 : 1.0)) * (1.5 - sSafe[i] / 100)];
     wStl = [for (var i = 0; i < n; i++) _pow(sStl[i] - 35, 1.3)];
-    wBlk = [for (var i = 0; i < n; i++) _pow(sub(order[i], 'ブロック') - 35, 1.4) * _blkPos[order[i].pos]!];
+    wBlk = [for (var i = 0; i < n; i++) _pow(sub(order[i], 'Blocks') - 35, 1.4) * _blkPos[order[i].pos]!];
     // リバウンドの取りやすさ(2026-11-22: 一部の大型に集まりすぎて、リバウンド王が18本ほどになっていた。べき乗と位置の差を弱めた)
-    wOreb = [for (var i = 0; i < n; i++) _pow(sub(order[i], '攻めのリバウンド') - 35, 0.7) * _rebPos[order[i].pos]! * (1 + 0.05 * (tier[i][Attr.rebound.index] + 1))];
+    wOreb = [for (var i = 0; i < n; i++) _pow(sub(order[i], 'Off. rebounding') - 35, 0.7) * _rebPos[order[i].pos]! * (1 + 0.05 * (tier[i][Attr.rebound.index] + 1))];
     wReb = [
       for (var i = 0; i < n; i++)
-        _pow((sub(order[i], '守りのリバウンド') + sub(order[i], 'ボックスアウト')) / 2 - 35, 0.7) * _rebPos[order[i].pos]! * (1 + 0.05 * (tier[i][Attr.rebound.index] + 1)),
+        _pow((sub(order[i], 'Def. rebounding') + sub(order[i], 'Boxing out')) / 2 - 35, 0.7) * _rebPos[order[i].pos]! * (1 + 0.05 * (tier[i][Attr.rebound.index] + 1)),
     ];
     wAst = [
       for (var i = 0; i < n; i++)
-        _pow((sub(order[i], 'パスの正確さ') + sub(order[i], '視野')) / 2 - 35, 1.3) * _astPos[order[i].pos]! * (1 + 0.06 * (tier[i][Attr.passing.index] + 1)),
+        _pow((sub(order[i], 'Pass accuracy') + sub(order[i], 'Court vision')) / 2 - 35, 1.3) * _astPos[order[i].pos]! * (1 + 0.06 * (tier[i][Attr.passing.index] + 1)),
     ];
   }
 
@@ -275,15 +276,16 @@ class PlayEvent {
 
 /// 方針どうしの相性(じゃんけん。2026-11-21 の作り込み B-2)。[edge] は攻める側に足す強さ。
 enum Matchup {
-  packVsInside('中を固める守り は 中の攻め に強い', -1.5),
-  packVsOutside('中を固める守り は 外の攻め に弱い', 1.5),
-  pressVsAce('前から当たる守り は エース任せ に強い', -1.5),
-  pressVsPass('前から当たる守り は パス回し に弱い', 1.5),
-  runVsSlow('速攻 は じっくりの相手 に効く(リバウンドで負けていなければ)', 1.0),
-  runBack('速攻 は リバウンドで負けると逆に走られる', -1.0);
+  packVsInside(Say('中を固める守り は 中の攻め に強い', 'Pack-the-paint defense beats inside offense'), -1.5),
+  packVsOutside(Say('中を固める守り は 外の攻め に弱い', 'Pack-the-paint defense loses to outside offense'), 1.5),
+  pressVsAce(Say('前から当たる守り は エース任せ に強い', 'Pressure defense beats isolation offense'), -1.5),
+  pressVsPass(Say('前から当たる守り は パス回し に弱い', 'Pressure defense loses to ball movement'), 1.5),
+  runVsSlow(Say('速攻 は じっくりの相手 に効く(リバウンドで負けていなければ)', 'Fast pace works against slow teams (if not losing the boards)'), 1.0),
+  runBack(Say('速攻 は リバウンドで負けると逆に走られる', 'Fast pace backfires if you lose the boards'), -1.0);
 
-  const Matchup(this.label, this.edge);
-  final String label;
+  const Matchup(this._label, this.edge);
+  final Say _label;
+  String get label => _label.t;
   final double edge;
 }
 
@@ -331,7 +333,7 @@ typedef LiveStop = (int, int);
 
 /// クォーターの区切り(1Q・前半・3Qの終わり)。ここでは止まって指示と交代ができる(タイムアウトは使わない)。
 /// 2026-11-21、ユーザー「タイムアウトとQごとに指示できる」。前の「4Q残り4分」の止まりは無くし、タイムアウトで代えた。
-const liveBreaks = ['1Q終了', '前半終了', '3Q終了'];
+List<String> get liveBreaks => [tr('1Q終了', 'End of Q1'), tr('前半終了', 'Halftime'), tr('3Q終了', 'End of Q3')];
 
 /// 区切り [k] で止める時刻(次のクォーターの始め)。
 LiveStop breakStop(int k) => (k + 1, 720);
@@ -363,18 +365,20 @@ List<LiveCall> breakCalls(List<GameCall?> perBreak) => [
 
 /// 試合の途中の指示(自分のチームだけ)。
 enum GameCall {
-  outside('外から打つ', '3ポイントを増やす(攻めの重点を外へ)'),
-  inside('中で攻める', 'ゴール下を増やす(攻めの重点を中へ)'),
-  fast('速く攻める', '攻めの回数を増やす(点の取り合いに)'),
-  slow('じっくり攻める', '攻めの回数を減らす(差を守る・追い上げを抑える)'),
-  pressure('前から当たる', 'ボールを奪いにいく(奪えるがファウルと失点の危険も)'),
-  packPaint('中を固める', 'ゴール下を守る(相手の3ポイントは増える)'),
-  stars('主力で押し切る', 'ここから主力5人を出し続ける(疲れとけがが増える)'),
-  bench('控えに任せる', 'ここから控えを出す(主力を休ませる。大差のとき)'),
-  plan('いつもの起用に戻す', '出場時間どおりの入れ替えに戻す');
+  outside(Say('外から打つ', 'Shoot outside'), Say('3ポイントを増やす(攻めの重点を外へ)', 'More 3-pointers (focus the offense outside)')),
+  inside(Say('中で攻める', 'Attack inside'), Say('ゴール下を増やす(攻めの重点を中へ)', 'More shots at the rim (focus the offense inside)')),
+  fast(Say('速く攻める', 'Push the pace'), Say('攻めの回数を増やす(点の取り合いに)', 'More possessions (a shootout)')),
+  slow(Say('じっくり攻める', 'Slow it down'), Say('攻めの回数を減らす(差を守る・追い上げを抑える)', 'Fewer possessions (protect a lead, stop a run)')),
+  pressure(Say('前から当たる', 'Full-court pressure'), Say('ボールを奪いにいく(奪えるがファウルと失点の危険も)', 'Go for steals (risks fouls and easy baskets)')),
+  packPaint(Say('中を固める', 'Pack the paint'), Say('ゴール下を守る(相手の3ポイントは増える)', 'Protect the rim (opponent takes more 3s)')),
+  stars(Say('主力で押し切る', 'Ride the starters'), Say('ここから主力5人を出し続ける(疲れとけがが増える)', 'Keep the top 5 on the floor (more fatigue and injuries)')),
+  bench(Say('控えに任せる', 'Rest the starters'), Say('ここから控えを出す(主力を休ませる。大差のとき)', 'Play the bench from here (for blowouts)')),
+  plan(Say('いつもの起用に戻す', 'Back to normal'), Say('出場時間どおりの入れ替えに戻す', 'Return to the regular minutes plan'));
 
-  const GameCall(this.label, this.help);
-  final String label, help;
+  const GameCall(this._label, this._help);
+  final Say _label, _help;
+  String get label => _label.t;
+  String get help => _help.t;
 }
 
 double _pow(num x, double e) => math.pow(math.max(1, x), e).toDouble();
@@ -407,8 +411,8 @@ String _clock(int period, int left) {
   final q = period < 4
       ? '${period + 1}Q'
       : period == 4
-      ? '延長'
-      : '延長${period - 3}';
+      ? tr('延長', 'OT')
+      : tr('延長${period - 3}', 'OT${period - 3}');
   final m = left ~/ 60, s = left % 60;
   return '$q $m:${s.toString().padLeft(2, '0')}';
 }
@@ -552,7 +556,7 @@ SimResult simulateGame(Team home, Team away, Rng r,
         if (behind >= 8 && (t.focus != 0 || t.press != 2)) {
           t.focus = 0;
           t.press = 2;
-          res.switches.add((period, k, '外から打ち、前から当たってきた'));
+          res.switches.add((period, k, tr('外から打ち、前から当たってきた', 'Switched to outside shooting and full-court pressure')));
         }
       }
     }
@@ -640,7 +644,7 @@ SimResult simulateGame(Team home, Team away, Rng r,
             : 0;
         if (nowLead != 0 && lead != 0 && nowLead != lead) {
           res.leadChanges++;
-          if (record && (period >= 3)) addPlay(period, clock, '逆転');
+          if (record && (period >= 3)) addPlay(period, clock, tr('逆転', 'Lead change'));
         }
         if (nowLead != 0) lead = nowLead;
         res.homeMaxLead = math.max(res.homeMaxLead, hScore - aScore);
@@ -781,8 +785,8 @@ void _possession(SimTeam o, SimTeam d, Rng r, void Function(String)? play, [Play
       if (fouled) freeThrows(1);
       ev?.steps.add(PlayStep(PlayStepKind.shot, shooter, three: three, made: true, fouled: fouled, ftMade: st[_ftm] - ft0, ftTry: fouled ? 1 : 0, assist: by));
       if (play != null) {
-        final kind = three ? '3ポイント' : (fouled ? 'バスケットカウント' : 'シュート');
-        play('${p.name}の$kind${by < 0 ? '' : '(アシスト ${o.order[by].name})'}');
+        final kind = three ? tr('3ポイント', '3-pointer') : (fouled ? tr('バスケットカウント', 'and-one') : tr('シュート', 'shot'));
+        play(tr('${p.name}の$kind${by < 0 ? '' : '(アシスト ${o.order[by].name})'}', '${p.name} $kind${by < 0 ? '' : ' (assist: ${o.order[by].name})'}'));
       }
       return;
     }

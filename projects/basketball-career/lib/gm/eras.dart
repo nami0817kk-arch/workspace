@@ -1,16 +1,19 @@
+import '../l10n/lang.dart';
 import 'combos.dart';
 import 'player.dart';
 
 /// 時代の流行(2026-11-21 の作り込み C-3)。数年ごとに移り、流行に合う型の選手は市場で高く、外れた型は安くなる(逆張りができる)。
 /// 優勝したチームの型を、ほかのチームが真似して広まる(2〜3年かけて)。
 enum Era {
-  three('3ポイントの時代', '外の名手と、外も打てる大型の値打ちが上がる', {Role.shooter, Role.stretch}, Pos.sg),
-  big('大型の時代', 'ゴール下の番人と、中で点を取る選手の値打ちが上がる', {Role.anchor, Role.scorer}, Pos.c),
-  run('走る時代', '切り込み役と司令塔の値打ちが上がる', {Role.slasher, Role.playmaker}, Pos.pg),
-  defense('守りの時代', '守りの職人の値打ちが上がる', {Role.stopper}, Pos.sf);
+  three(Say('3ポイントの時代', 'Three-point era'), Say('外の名手と、外も打てる大型の値打ちが上がる', 'Sharpshooters and bigs who can shoot gain value'), {Role.shooter, Role.stretch}, Pos.sg),
+  big(Say('大型の時代', 'Big-man era'), Say('ゴール下の番人と、中で点を取る選手の値打ちが上がる', 'Rim protectors and inside scorers gain value'), {Role.anchor, Role.scorer}, Pos.c),
+  run(Say('走る時代', 'Pace-and-space era'), Say('切り込み役と司令塔の値打ちが上がる', 'Slashers and playmakers gain value'), {Role.slasher, Role.playmaker}, Pos.pg),
+  defense(Say('守りの時代', 'Defense era'), Say('守りの職人の値打ちが上がる', 'Defensive specialists gain value'), {Role.stopper}, Pos.sf);
 
-  const Era(this.label, this.text, this.roles, this.pos);
-  final String label, text;
+  const Era(this._label, this._text, this.roles, this.pos);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
   final Set<Role> roles;
 
   /// その時代に、ドラフトで豊作になりやすいポジション。

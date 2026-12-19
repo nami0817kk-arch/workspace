@@ -23,8 +23,14 @@ class TeamDef {
 
   /// 短い呼び名。同じ都市に2チームあるときは愛称も付ける。
   /// ロサンゼルスは表で切れないよう「LA」と縮める(LAスクーナーズ)。
-  String get short => teamDefs.where((d) => d.cityJa == cityJa).length > 1 ? '${cityJa == 'ロサンゼルス' ? tr('LA', 'LA ') : tr('$city・', '$city ')}$nick' : city;
+  String get short {
+    if (teamDefs.where((d) => d.cityJa == cityJa).length <= 1) return city;
+    final head = cityJa == _laJa.ja ? tr('LA', 'LA ') : tr('$city・', '$city ');
+    return '$head$nick';
+  }
 }
+
+const _laJa = Say('ロサンゼルス', 'Los Angeles');
 
 /// 30チームのリーグ。都市・地区・色は NBA にそろえ、愛称は元のチームを思わせる題材の別の言葉にする
 /// (実在の愛称はそのまま使わない。商標と審査 5.2)。0 が自分のチーム。
@@ -84,14 +90,15 @@ const playInSeeds = 10;
 
 /// スタッフ(コーチ陣)。段階が上がるほど効くが、給料も高い。保存は番号なので、足すときは後ろに。
 enum Staff {
-  coach('ヘッドコーチ', '試合の采配(チームの強さ)'),
-  trainer('トレーナー', 'けがの少なさ・治りの早さ'),
-  scout('スカウト', 'ドラフトで送れるスカウトの数と、調べた見立ての細かさ'),
-  development('育成コーチ', '若手の伸び・練習の重点');
+  coach(Say('ヘッドコーチ', 'Head coach'), Say('試合の采配(チームの強さ)', 'Game strategy (team strength)')),
+  trainer(Say('トレーナー', 'Trainer'), Say('けがの少なさ・治りの早さ', 'Fewer injuries, faster recovery')),
+  scout(Say('スカウト', 'Scout'), Say('ドラフトで送れるスカウトの数と、調べた見立ての細かさ', 'Number of scouts for the draft and how precise their reports are')),
+  development(Say('育成コーチ', 'Development coach'), Say('若手の伸び・練習の重点', 'Young player growth and practice focus'));
 
-  const Staff(this.label, this.effect);
-  final String label;
-  final String effect;
+  const Staff(this._label, this._effect);
+  final Say _label, _effect;
+  String get label => _label.t;
+  String get effect => _effect.t;
 }
 
 /// スタッフの段階ごとの1シーズンの給料(10万ドル)。名前のあるコーチを雇っていないチームの分。
@@ -158,14 +165,15 @@ void updateWear(List<Player> order, List<int> mins) {
 
 /// チームの考え方。トレードで欲しがるものが変わる。
 enum TeamMode {
-  contend('優勝を狙う', '今すぐ勝てる選手が欲しい'),
-  balanced('上を目指す', '力と年俸の釣り合う選手が欲しい'),
-  rebuild('立て直し中', '若手とドラフトの指名権が欲しい'),
-  cutCost('年俸を減らしたい', '年俸の軽い選手か、契約の短い選手が欲しい');
+  contend(Say('優勝を狙う', 'Win-now'), Say('今すぐ勝てる選手が欲しい', 'Wants players who can win right now')),
+  balanced(Say('上を目指す', 'Rising'), Say('力と年俸の釣り合う選手が欲しい', 'Wants players whose rating matches their salary')),
+  rebuild(Say('立て直し中', 'Rebuilding'), Say('若手とドラフトの指名権が欲しい', 'Wants young players and draft picks')),
+  cutCost(Say('年俸を減らしたい', 'Cost-cutting'), Say('年俸の軽い選手か、契約の短い選手が欲しい', 'Wants cheap players or short contracts'));
 
-  const TeamMode(this.label, this.wants);
-  final String label;
-  final String wants;
+  const TeamMode(this._label, this._wants);
+  final Say _label, _wants;
+  String get label => _label.t;
+  String get wants => _wants.t;
 }
 
 class Team {
@@ -290,7 +298,7 @@ class Team {
   TeamDef get def => teamDefs[index];
   String get city => def.city;
   String get nick => def.nick;
-  String get name => '$city・$nick';
+  String get name => tr('$city・$nick', '$city $nick');
   bool get east => def.east;
 
   int get payroll => roster.fold(0, (s, p) => s + p.salary) + deadCap;
@@ -374,10 +382,10 @@ class Team {
 /// 首位とのゲーム差。
 double gamesBehind(Team leader, Team t) => ((leader.wins - t.wins) + (t.losses - leader.losses)) / 2;
 
-String streakLabel(int s) => s == 0 ? '-' : s > 0 ? '$s連勝' : '${-s}連敗';
+String streakLabel(int s) => s == 0 ? '-' : s > 0 ? tr('$s連勝', 'W$s') : tr('${-s}連敗', 'L${-s}');
 
 /// 勝ち数の見せ方。
-String record(Team t) => '${t.wins}勝${t.losses}敗';
+String record(Team t) => tr('${t.wins}勝${t.losses}敗', '${t.wins}-${t.losses}');
 
 const _weights = [1.0, 1.0, 0.95, 0.9, 0.85, 0.6, 0.45, 0.35, 0.2];
 
@@ -914,7 +922,7 @@ class Series {
   /// 0: プレーイン、1: 1回戦、2: 2回戦、3: 地区決勝、4: ファイナル。
   final int round;
 
-  String get label => const ['プレーイン', '1回戦', '2回戦', '地区決勝', 'ファイナル'][round];
+  String get label => [tr('プレーイン', 'Play-In'), tr('1回戦', 'First Round'), tr('2回戦', 'Conf. Semis'), tr('地区決勝', 'Conf. Finals'), tr('ファイナル', 'Finals')][round];
 
   final int high;
   final int low;

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../gm/block_report.dart';
 import '../../gm/calendar.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'common.dart';
 import 'style.dart';
@@ -81,7 +82,7 @@ class _SimTickerState extends State<_SimTicker> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LinearProgressIndicator(value: done / widget.n, minHeight: 6, borderRadius: BorderRadius.circular(3)),
           const SizedBox(height: 8),
-          Text('$done/${widget.n}試合  この間 $w勝$l敗(通算 ${car.me.wins}勝${car.me.losses}敗)',
+          Text(tr('$done/${widget.n}試合  この間 $w勝$l敗(通算 ${car.me.wins}勝${car.me.losses}敗)', '$done/${widget.n} games  This stretch $w-$l (overall ${car.me.wins}-${car.me.losses})'),
               style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           SizedBox(
@@ -96,7 +97,7 @@ class _SimTickerState extends State<_SimTicker> {
                     TeamBadge(team: opp, size: 18),
                     const SizedBox(width: 6),
                     Expanded(child: Text(car.teams[opp].def.short, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
-                    Text('${mine > theirs ? '勝' : '負'} $mine-$theirs',
+                    Text(tr('${mine > theirs ? '勝' : '負'} $mine-$theirs', '${mine > theirs ? 'W' : 'L'} $mine-$theirs'),
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: mine > theirs ? GmColors.good : GmColors.bad)),
                   ]),
                 ),
@@ -105,8 +106,8 @@ class _SimTickerState extends State<_SimTicker> {
         ]),
       ),
       actions: [
-        TextButton(key: const Key('sim-ticker-stop'), onPressed: () => widget.c.simCancel = true, child: const Text('ここで止める')),
-        FilledButton(key: const Key('sim-ticker-fast'), onPressed: fast ? null : () => setState(() => fast = true), child: const Text('一気に進める')),
+        TextButton(key: const Key('sim-ticker-stop'), onPressed: () => widget.c.simCancel = true, child: Text(tr('ここで止める', 'Stop here'))),
+        FilledButton(key: const Key('sim-ticker-fast'), onPressed: fast ? null : () => setState(() => fast = true), child: Text(tr('一気に進める', 'Sim fast'))),
       ],
     );
   }

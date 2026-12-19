@@ -4,18 +4,22 @@
 /// どれも乱数を使わない(自動で遊ぶGMは返事をしないので、釣り合いは変わらない)。
 library;
 
+import '../l10n/lang.dart';
+import 'names.dart';
+
 enum PromiseKind {
   /// 出番の不満に「先発に入れる」と答えた。2区切りのあいだ先発(上から5人)に置く。
-  starter('先発で使う'),
+  starter(Say('先発で使う', 'Start him')),
 
   /// トレードの希望に「相手を探す」と答えた。次の締め切りまでに出す。
-  trade('トレードで出す'),
+  trade(Say('トレードで出す', 'Trade him')),
 
   /// 記者に「優勝を狙う」と答えた。そのシーズンにプレーオフ(プレーイン抜け)へ進む。
-  playoffs('プレーオフに出る');
+  playoffs(Say('プレーオフに出る', 'Make the playoffs'));
 
-  const PromiseKind(this.label);
-  final String label;
+  const PromiseKind(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 enum PromiseState { open, kept, broken, voided }
@@ -39,11 +43,14 @@ class Promise {
   bool get open => state == PromiseState.open;
 
   /// 画面に出す1行。
-  String get line => switch (kind) {
-    PromiseKind.starter => '$nameを先発で使う',
-    PromiseKind.trade => '$nameのトレード先を探す',
-    PromiseKind.playoffs => '$season年目にプレーオフへ進む',
-  };
+  String get line {
+    final n = localName(name);
+    return switch (kind) {
+      PromiseKind.starter => tr('$nameを先発で使う', 'Start $n'),
+      PromiseKind.trade => tr('$nameのトレード先を探す', 'Find a trade for $n'),
+      PromiseKind.playoffs => tr('$season年目にプレーオフへ進む', 'Make the playoffs in Year $season'),
+    };
+  }
 
   Map<String, dynamic> toJson() => {'k': kind.index, 's': season, 'd': due, if (player != null) 'p': player, 'n': name, 'st': state.index};
 
@@ -67,9 +74,9 @@ double wordScale(int word) => 0.4 + word.clamp(0, 100) / 100 * 1.2;
 
 /// 言葉の重みの呼び名。
 String wordLabel(int word) => word >= 70
-    ? '信用されている'
+    ? tr('信用されている', 'Trusted')
     : word >= 45
-    ? 'ふつう'
+    ? tr('ふつう', 'Normal')
     : word >= 25
-    ? '疑われている'
-    : '信用されていない';
+    ? tr('疑われている', 'Doubted')
+    : tr('信用されていない', 'Not trusted');

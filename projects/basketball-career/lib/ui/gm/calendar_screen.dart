@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../gm/calendar.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'common.dart';
 import 'style.dart';
@@ -30,20 +31,23 @@ class CalendarScreen extends StatelessWidget {
           final awayW = log.where((r) => r[1] == 0 && r[2] > r[3]).length, awayL = log.where((r) => r[1] == 0 && r[2] < r[3]).length;
           return Scaffold(
             appBar: AppBar(
-                title: Text(car.phase == Phase.season ? '日程表(これからの試合を押すと、その手前まで進められる)' : '日程表', style: const TextStyle(fontSize: 16)),
+                title: Text(car.phase == Phase.season ? tr('日程表(これからの試合を押すと、その手前まで進められる)', 'Schedule (tap an upcoming game to sim up to it)') : tr('日程表', 'Schedule'), style: const TextStyle(fontSize: 16)),
                 toolbarHeight: 40),
             body: SafeArea(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                 children: [
                   Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text('${car.me.wins}勝${car.me.losses}敗', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                    Text('ホーム $homeW勝$homeL敗・アウェー $awayW勝$awayL敗', style: const TextStyle(fontSize: 12.5, color: GmColors.sub)),
+                    Text(tr('${car.me.wins}勝${car.me.losses}敗', '${car.me.wins}-${car.me.losses}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                    Text(tr('ホーム $homeW勝$homeL敗・アウェー $awayW勝$awayL敗', 'Home $homeW-$homeL, Away $awayW-$awayL'), style: const TextStyle(fontSize: 12.5, color: GmColors.sub)),
                     if (car.phase == Phase.season)
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         Switch(key: const Key('rest-settled'), value: car.restWhenSettled, onChanged: c.busy ? null : c.setRestWhenSettled),
                         Text(
-                          '順位が決まったら主力を休ませる${car.restWhenSettled && car.standingSettled ? '(いま休ませている)' : ''}',
+                          tr(
+                            '順位が決まったら主力を休ませる${car.restWhenSettled && car.standingSettled ? '(いま休ませている)' : ''}',
+                            'Rest starters once seeding is settled${car.restWhenSettled && car.standingSettled ? ' (resting now)' : ''}',
+                          ),
                           style: const TextStyle(fontSize: 12.5),
                         ),
                       ]),
@@ -52,9 +56,14 @@ class CalendarScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 10, bottom: 4),
                       child: Text(
-                        '$month月(${rounds.length}試合)'
-                        '${deadlineDate(car.season).month == month ? '・${dateLabel(deadlineDate(car.season))}にトレードの締め切りとカップ戦、${dateLabel(allStarDate(car.season))}にオールスター' : ''}'
-                        '${rounds.last == gamesPerSeason - 1 ? '・最終戦のあとプレーオフ' : ''}',
+                        tr(
+                          '$month月(${rounds.length}試合)'
+                              '${deadlineDate(car.season).month == month ? '・${dateLabel(deadlineDate(car.season))}にトレードの締め切りとカップ戦、${dateLabel(allStarDate(car.season))}にオールスター' : ''}'
+                              '${rounds.last == gamesPerSeason - 1 ? '・最終戦のあとプレーオフ' : ''}',
+                          '${_months[month - 1]} (${plural(rounds.length, 'game')})'
+                              '${deadlineDate(car.season).month == month ? ' / ${dateLabel(deadlineDate(car.season))}: trade deadline and Cup, ${dateLabel(allStarDate(car.season))}: All-Star' : ''}'
+                              '${rounds.last == gamesPerSeason - 1 ? ' / Playoffs after the last game' : ''}',
+                        ),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ),
@@ -68,6 +77,8 @@ class CalendarScreen extends StatelessWidget {
           );
         },
       );
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /// 節を月ごとにまとめる((月, 節の番号の一覧)、古い順)。
   static List<(int, List<int>)> _byMonth(int season, int n) {
@@ -86,11 +97,14 @@ class CalendarScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${dateLabel(roundDate(car.season, i))}の${home ? 'ホーム' : 'アウェー'}・${car.teams[opp].def.short}戦の前まで進める?'),
-        content: Text('$n試合を進める。止まる場面(申し込み・けがなど)があれば、そこで止まる。'),
+        title: Text(tr(
+          '${dateLabel(roundDate(car.season, i))}の${home ? 'ホーム' : 'アウェー'}・${car.teams[opp].def.short}戦の前まで進める?',
+          'Sim up to ${home ? 'home' : 'away'} game vs ${car.teams[opp].def.short} on ${dateLabel(roundDate(car.season, i))}?',
+        )),
+        content: Text(tr('$n試合を進める。止まる場面(申し込み・けがなど)があれば、そこで止まる。', 'Sims ${plural(n, 'game')}. Stops early if something comes up (offers, injuries, etc.).')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('やめる')),
-          FilledButton(key: const Key('calendar-go'), onPressed: () => Navigator.pop(ctx, true), child: Text('$n試合進める')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('やめる', 'Cancel'))),
+          FilledButton(key: const Key('calendar-go'), onPressed: () => Navigator.pop(ctx, true), child: Text(tr('$n試合進める', 'Sim ${plural(n, 'game')}'))),
         ],
       ),
     );
@@ -123,7 +137,7 @@ class CalendarScreen extends StatelessWidget {
         Text('${dateShort(roundDate(car.season, i))}${home ? '' : ' @'}', style: const TextStyle(fontSize: 10, color: GmColors.sub)),
         TeamBadge(team: opp, size: 20),
         Text(
-          r == null ? (home ? 'ホーム' : 'アウェー') : '${win ? '勝' : '負'} ${r[2]}-${r[3]}',
+          r == null ? (home ? tr('ホーム', 'Home') : tr('アウェー', 'Away')) : tr('${win ? '勝' : '負'} ${r[2]}-${r[3]}', '${win ? 'W' : 'L'} ${r[2]}-${r[3]}'),
           maxLines: 1,
           style: TextStyle(fontSize: 10, fontWeight: r == null ? null : FontWeight.bold, color: r == null ? GmColors.sub : color),
         ),

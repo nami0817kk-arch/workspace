@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../gm/difficulty.dart';
 import '../../gm/profile.dart';
 import '../../gm/scenario.dart';
+import '../../l10n/lang.dart';
 import '../art/title_art.dart';
 import '../gm_controller.dart';
 import '../howto_screen.dart';
@@ -12,10 +13,10 @@ import 'style.dart';
 import 'team_pick_screen.dart';
 
 /// アプリの名前(ホーム画面とタイトル)。
-const appTitle = 'バスケGM';
+String get appTitle => tr('バスケGM', 'Basuke GM');
 
 /// ストアの名前("バスケGM：球団を勝たせろ")。
-const appFullName = 'バスケGM：球団を勝たせろ';
+String get appFullName => tr('バスケGM：球団を勝たせろ', 'Basuke GM: Win It All');
 
 /// タイトルの画面(横画面)。左に絵と「続きから」「GMに就任する」、右に記録・実績・遊び方・設定。
 class GmHomeScreen extends StatelessWidget {
@@ -28,11 +29,11 @@ class GmHomeScreen extends StatelessWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('新しく任される?'),
-          content: const Text('いまの任期の続きは消える。'),
+          title: Text(tr('新しく任される?', 'Take a new job?')),
+          content: Text(tr('いまの任期の続きは消える。', 'Your current tenure will be erased.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('やめる')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('消して始める')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('やめる', 'Cancel'))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('消して始める', 'Erase and start'))),
           ],
         ),
       );
@@ -55,7 +56,7 @@ class GmHomeScreen extends StatelessWidget {
     final s = await showDialog<Scenario>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('シナリオで始める'),
+        title: Text(tr('シナリオで始める', 'Start a scenario')),
         content: SizedBox(
           width: 480,
           child: SingleChildScrollView(
@@ -66,7 +67,7 @@ class GmHomeScreen extends StatelessWidget {
                   Card(
                     child: ListTile(
                       title: Text(s.label, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('${s.goal}(期限 ${s.years}年)', style: const TextStyle(fontSize: 12.5)),
+                      subtitle: Text(tr('${s.goal}(期限 ${s.years}年)', '${s.goal} (${plural(s.years, 'year')})'), style: const TextStyle(fontSize: 12.5)),
                       onTap: () => Navigator.pop(ctx, s),
                     ),
                   )
@@ -74,15 +75,15 @@ class GmHomeScreen extends StatelessWidget {
                   Card(
                     child: ListTile(
                       enabled: false,
-                      title: const Text('？？？', style: TextStyle(fontWeight: FontWeight.bold)),
+                      title: const Text('???', style: TextStyle(fontWeight: FontWeight.bold)),
                       subtitle: Text('(${scenarioLock(s) ?? ''})', style: const TextStyle(fontSize: 12.5)),
                     ),
                   ),
-              if (c.career != null) const Text('始めると、いまの任期の続きは消える。', style: TextStyle(fontSize: 12, color: GmColors.bad)),
+              if (c.career != null) Text(tr('始めると、いまの任期の続きは消える。', 'Starting erases your current tenure.'), style: TextStyle(fontSize: 12, color: GmColors.bad)),
             ]),
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('やめる'))],
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('やめる', 'Cancel')))],
       ),
     );
     if (s == null || !context.mounted) return;
@@ -112,7 +113,7 @@ class GmHomeScreen extends StatelessWidget {
                   color: Colors.white,
                   shadows: [Shadow(color: Colors.black.withValues(alpha: 0.8), blurRadius: 10)],
                 )),
-            Text('球団を勝たせろ',
+            Text(tr('球団を勝たせろ', 'Win It All'),
                 style: TextStyle(
                   fontSize: 15,
                   color: Colors.white,
@@ -126,21 +127,21 @@ class GmHomeScreen extends StatelessWidget {
         FilledButton.icon(
           onPressed: c.resume,
           icon: const Icon(Icons.play_arrow_rounded),
-          label: Text('続きから(${car.season}年目・${car.me.def.short})', maxLines: 1, overflow: TextOverflow.ellipsis),
+          label: Text(tr('続きから(${car.season}年目・${car.me.def.short})', 'Continue (Year ${car.season}, ${car.me.def.short})'), maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const SizedBox(height: 8),
       ],
       (car == null ? FilledButton.icon : OutlinedButton.icon)(
         onPressed: () => _start(context),
         icon: const Icon(Icons.badge_rounded),
-        label: const Text('GMに就任する'),
+        label: Text(tr('GMに就任する', 'Become a GM')),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
         key: const Key('scenario'),
         onPressed: () => _scenario(context),
         icon: const Icon(Icons.flag_rounded),
-        label: const Text('シナリオで始める'),
+        label: Text(tr('シナリオで始める', 'Start a scenario')),
       ),
     ]);
     final right = ListView(
@@ -150,14 +151,14 @@ class GmHomeScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('これまでの記録', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(tr('これまでの記録', 'Your records'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 8),
               Wrap(spacing: 18, runSpacing: 6, children: [
-                _stat('任期', '${p.careers}回'),
-                _stat('優勝', '${p.titles}回'),
-                _stat('1任期の最多優勝', '${p.bestTitles}回'),
-                _stat('最多勝', '${p.bestWins}勝'),
-                _stat('最高の格', p.bestLevel == 0 ? '-' : 'Lv${p.bestLevel}'),
+                _stat(tr('任期', 'Tenures'), tr('${p.careers}回', '${p.careers}')),
+                _stat(tr('優勝', 'Titles'), tr('${p.titles}回', '${p.titles}')),
+                _stat(tr('1任期の最多優勝', 'Most titles in a tenure'), tr('${p.bestTitles}回', '${p.bestTitles}')),
+                _stat(tr('最多勝', 'Most wins'), tr('${p.bestWins}勝', '${p.bestWins}')),
+                _stat(tr('最高の格', 'Best GM level'), p.bestLevel == 0 ? '-' : 'Lv${p.bestLevel}'),
               ]),
             ]),
           ),
@@ -167,7 +168,7 @@ class GmHomeScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('実績 ${p.done.length}/${Achievement.values.length}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(tr('実績 ${p.done.length}/${Achievement.values.length}', 'Achievements ${p.done.length}/${Achievement.values.length}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 6),
               for (final a in Achievement.values)
                 Padding(
@@ -193,7 +194,7 @@ class GmHomeScreen extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HowToScreen())),
               icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('遊び方'),
+              label: Text(tr('遊び方', 'How to play')),
             ),
           ),
           const SizedBox(width: 10),
@@ -201,7 +202,7 @@ class GmHomeScreen extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(money: c.money))),
               icon: const Icon(Icons.settings_rounded),
-              label: const Text('設定'),
+              label: Text(tr('設定', 'Settings')),
             ),
           ),
         ]),

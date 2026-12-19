@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../gm/career.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../../gm/player.dart';
 import 'common.dart';
 import 'gm_table.dart';
@@ -45,9 +46,9 @@ class NextOpponentCard extends StatelessWidget {
               children: [
                 const Icon(Icons.analytics_rounded, size: 18, color: GmColors.ball),
                 const SizedBox(width: 6),
-                const Text('次の相手の分析', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(tr('次の相手の分析', 'Next opponent'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 const Spacer(),
-                Text(home ? 'ホーム' : 'アウェー', style: const TextStyle(fontSize: 11, color: GmColors.sub)),
+                Text(home ? tr('ホーム', 'Home') : tr('アウェー', 'Away'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
               ],
             ),
             const SizedBox(height: 6),
@@ -61,7 +62,10 @@ class NextOpponentCard extends StatelessWidget {
                     children: [
                       fitText(them.name, style: const TextStyle(fontWeight: FontWeight.bold)),
                       Text(
-                        '${record(them)}・強さ$rank位${r == null || r[0] + r[1] == 0 ? '' : '・通算の対戦 ${r[0]}勝${r[1]}敗'}',
+                        tr(
+                          '${record(them)}・強さ$rank位${r == null || r[0] + r[1] == 0 ? '' : '・通算の対戦 ${r[0]}勝${r[1]}敗'}',
+                          '${record(them)}, strength #$rank${r == null || r[0] + r[1] == 0 ? '' : ', all-time ${r[0]}-${r[1]}'}',
+                        ),
                         style: const TextStyle(fontSize: 11, color: GmColors.sub),
                       ),
                     ],
@@ -79,7 +83,7 @@ class NextOpponentCard extends StatelessWidget {
                         style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: pctColor),
                       ),
                     ),
-                    const Text('勝つ見込み', style: TextStyle(fontSize: 10, color: GmColors.sub)),
+                    Text(tr('勝つ見込み', 'Win chance'), style: const TextStyle(fontSize: 10, color: GmColors.sub)),
                   ],
                 ),
               ],
@@ -110,11 +114,19 @@ class NextOpponentCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               [
-                if (theirEdge.$2 < -0.5) '相手の強みは${theirEdge.$1.label}',
-                if (myEdge.$2 > 0.5) 'こちらは${myEdge.$1.label}で上回る',
-                if (star.isNotEmpty) '要注意は${star.first.name}(${star.first.pos.short}・OVR${shown(star.first.ovr)}・${star.first.stats.gp > 0 ? star.first.stats.line : '今季まだ出場なし'})',
-                if (hurt.isNotEmpty) '相手は${hurt.first.name}${hurt.length > 1 ? 'ら${hurt.length}人' : ''}がけがで欠場',
-              ].join('。'),
+                if (theirEdge.$2 < -0.5) tr('相手の強みは${theirEdge.$1.label}', 'Their edge: ${theirEdge.$1.label}'),
+                if (myEdge.$2 > 0.5) tr('こちらは${myEdge.$1.label}で上回る', 'Your edge: ${myEdge.$1.label}'),
+                if (star.isNotEmpty)
+                  tr(
+                    '要注意は${star.first.name}(${star.first.pos.short}・OVR${shown(star.first.ovr)}・${star.first.stats.gp > 0 ? star.first.stats.line : '今季まだ出場なし'})',
+                    'Watch ${star.first.name} (${star.first.pos.short}, OVR ${shown(star.first.ovr)}, ${star.first.stats.gp > 0 ? star.first.stats.line : 'no games yet this season'})',
+                  ),
+                if (hurt.isNotEmpty)
+                  tr(
+                    '相手は${hurt.first.name}${hurt.length > 1 ? 'ら${hurt.length}人' : ''}がけがで欠場',
+                    'Out for them: ${hurt.first.name}${hurt.length > 1 ? ' and ${hurt.length - 1} more' : ''}',
+                  ),
+              ].join(tr('。', '. ')),
               style: const TextStyle(fontSize: 11, height: 1.5),
             ),
           ],

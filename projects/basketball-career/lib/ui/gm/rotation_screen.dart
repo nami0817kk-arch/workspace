@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../../gm/player.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
@@ -26,7 +27,7 @@ class _RotationScreenState extends State<RotationScreen> {
     final now = orderStrength(_order);
     final auto = teamStrength(car.me.roster);
     return Scaffold(
-      appBar: AppBar(title: const Text('先発と控えの順')),
+      appBar: AppBar(title: Text(tr('先発と控えの順', 'Starters and bench'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -35,10 +36,10 @@ class _RotationScreenState extends State<RotationScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('長押しして上下に動かす。上の5人が先発。上ほど出場時間が長い。',
-                      style: TextStyle(color: GmColors.sub, height: 1.4)),
+                  Text(tr('長押しして上下に動かす。上の5人が先発。上ほど出場時間が長い。', 'Press and hold to drag up or down. The top 5 start; higher means more minutes.'),
+                      style: const TextStyle(color: GmColors.sub, height: 1.4)),
                   const SizedBox(height: 6),
-                  Text('この順の戦力 ${now.toStringAsFixed(1)}(自動なら ${auto.toStringAsFixed(1)})',
+                  Text(tr('この順の戦力 ${now.toStringAsFixed(1)}(自動なら ${auto.toStringAsFixed(1)})', 'Strength in this order ${now.toStringAsFixed(1)} (auto ${auto.toStringAsFixed(1)})'),
                       style: TextStyle(fontWeight: FontWeight.bold, color: now + 0.05 >= auto ? GmColors.good : GmColors.gold)),
                 ]),
               ),
@@ -57,8 +58,8 @@ class _RotationScreenState extends State<RotationScreen> {
                         SizedBox(
                           width: 44,
                           child: Column(children: [
-                            Text(i < 5 ? '先発' : '控え', style: TextStyle(fontSize: 11, color: i < 5 ? GmColors.ball : GmColors.sub)),
-                            Text('$mins分', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(i < 5 ? tr('先発', 'Start') : tr('控え', 'Bench'), style: TextStyle(fontSize: 11, color: i < 5 ? GmColors.ball : GmColors.sub)),
+                            Text(tr('$mins分', '$mins min'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           ]),
                         ),
                         Expanded(child: PlayerRow(p: p, team: car.mine, showMorale: true)),
@@ -76,7 +77,7 @@ class _RotationScreenState extends State<RotationScreen> {
                         widget.c.setRotation(const []);
                         Navigator.pop(context);
                       },
-                      child: const Text('自動に戻す'),
+                      child: Text(tr('自動に戻す', 'Reset to auto')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -86,7 +87,7 @@ class _RotationScreenState extends State<RotationScreen> {
                         widget.c.setRotation([for (final p in _order) p.id]);
                         Navigator.pop(context);
                       },
-                      child: const Text('この順にする'),
+                      child: Text(tr('この順にする', 'Apply')),
                     ),
                   ),
                 ]),

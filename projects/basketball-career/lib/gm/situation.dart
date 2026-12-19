@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'league.dart';
 import 'personality.dart';
@@ -6,26 +7,28 @@ import 'player.dart';
 /// チームの事情(2026-11-21 の作り込み T-2)。事情によって、欲しいものと手放したいものが変わる。
 /// 事情はうわさで知る(受信箱。当たることが多いが外れもある。締め切りの前ほど確か)。
 enum Situation {
-  contend('優勝を狙う', '今すぐ使える選手が欲しい。若手と指名権は安く出す'),
-  rebuild('立て直し中', '若手と指名権が欲しい。高い年俸のベテランを早く手放したい'),
-  cash('お金に困っている', '年俸を減らしたい。年俸を引き取ってくれるなら、良い選手もつける'),
-  hole('ポジションの穴', 'ある位置の選手が急ぎで要る。その位置の選手には上乗せして払う'),
-  feud('選手ともめている', '不満を持つ主力を、安くても出したい');
+  contend(Say('優勝を狙う', 'Win-now'), Say('今すぐ使える選手が欲しい。若手と指名権は安く出す', 'Wants players who help now. Gives up youngsters and picks cheaply')),
+  rebuild(Say('立て直し中', 'Rebuilding'), Say('若手と指名権が欲しい。高い年俸のベテランを早く手放したい', 'Wants youngsters and picks. Eager to dump expensive veterans')),
+  cash(Say('お金に困っている', 'Cost-cutting'), Say('年俸を減らしたい。年俸を引き取ってくれるなら、良い選手もつける', 'Wants to cut payroll. Will add a good player if you absorb salary')),
+  hole(Say('ポジションの穴', 'Position hole'), Say('ある位置の選手が急ぎで要る。その位置の選手には上乗せして払う', 'Urgently needs a position. Pays extra for players there')),
+  feud(Say('選手ともめている', 'Player feud'), Say('不満を持つ主力を、安くても出したい', 'Wants to move an unhappy key player, even cheaply'));
 
-  const Situation(this.label, this.text);
-  final String label, text;
+  const Situation(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// [t] の事情(本当のもの)。(事情, ひとこと)。
 List<(Situation, String)> situationsOf(Team t) {
   final out = <(Situation, String)>[];
-  if (t.mode == TeamMode.contend) out.add((Situation.contend, '優勝を狙っている'));
-  if (t.mode == TeamMode.rebuild) out.add((Situation.rebuild, '立て直しに入っている'));
-  if (t.mode == TeamMode.cutCost || t.payroll > taxLine) out.add((Situation.cash, '年俸を減らしたいらしい'));
+  if (t.mode == TeamMode.contend) out.add((Situation.contend, tr('優勝を狙っている', 'Going for the title')));
+  if (t.mode == TeamMode.rebuild) out.add((Situation.rebuild, tr('立て直しに入っている', 'In a rebuild')));
+  if (t.mode == TeamMode.cutCost || t.payroll > taxLine) out.add((Situation.cash, tr('年俸を減らしたいらしい', 'Reportedly wants to cut salary')));
   final hole = holeOf(t);
-  if (hole != null) out.add((Situation.hole, '${hole.label}が足りないらしい'));
+  if (hole != null) out.add((Situation.hole, tr('${hole.label}が足りないらしい', 'Reportedly short at ${hole.label}')));
   final f = feudOf(t);
-  if (f != null) out.add((Situation.feud, '${f.name}ともめているらしい'));
+  if (f != null) out.add((Situation.feud, tr('${f.name}ともめているらしい', 'Reportedly feuding with ${f.name}')));
   return out;
 }
 
@@ -77,10 +80,10 @@ Rumor? makeRumor(Career c) {
     final fake = Situation.values.where((s) => !real.any((r) => r.$1 == s) && s != Situation.feud && s != Situation.hole).toList();
     if (fake.isNotEmpty) {
       final s = fake[h ~/ 5 % fake.length];
-      return Rumor(t, s, '${team.def.short}は${s.label}らしい', c.season, c.block, false);
+      return Rumor(t, s, tr('${team.def.short}は${s.label}らしい', '${team.def.short}: ${s.label}, reportedly'), c.season, c.block, false);
     }
   }
   if (real.isEmpty) return null;
   final (s, text) = real[h ~/ 7 % real.length];
-  return Rumor(t, s, '${team.def.short}は$text', c.season, c.block, true);
+  return Rumor(t, s, tr('${team.def.short}は$text', '${team.def.short}: $text'), c.season, c.block, true);
 }

@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'league.dart';
 import 'personality.dart';
@@ -5,15 +6,17 @@ import 'player.dart';
 
 /// 選手の望み(2026-11-21 の作り込み C-2)。年齢と立場で移る。望みが満たされるかで、FA の行き先・気持ち・再契約の額が変わる。
 enum Wish {
-  minutes('出番', '試合に出たい。育ててくれるチームへ行きたい'),
-  money('大きな契約', '年俸を大事にする'),
-  star('主役', 'チームの中心になりたい'),
-  ring('優勝', '安くても勝てるチームへ行きたい'),
-  home('古巣で終わりたい', '長くいたチーム(初めのチーム)で終わりたい'),
-  milestone('記録の大台', '通算の大台が近い。出番の多いチームを選ぶ');
+  minutes(Say('出番', 'Playing time'), Say('試合に出たい。育ててくれるチームへ行きたい', 'Wants to play. Prefers a team that develops him')),
+  money(Say('大きな契約', 'Big contract'), Say('年俸を大事にする', 'Values salary')),
+  star(Say('主役', 'Be the star'), Say('チームの中心になりたい', 'Wants to be the face of the team')),
+  ring(Say('優勝', 'Title'), Say('安くても勝てるチームへ行きたい', 'Will take less to join a winner')),
+  home(Say('古巣で終わりたい', 'Finish at home'), Say('長くいたチーム(初めのチーム)で終わりたい', 'Wants to end his career with his longtime (first) team')),
+  milestone(Say('記録の大台', 'Milestone'), Say('通算の大台が近い。出番の多いチームを選ぶ', 'Close to a career milestone. Picks a team with big minutes'));
 
-  const Wish(this.label, this.text);
-  final String label, text;
+  const Wish(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// [p] のいまの望み(年齢・力・価値観・通算の点から。乱数は使わない)。

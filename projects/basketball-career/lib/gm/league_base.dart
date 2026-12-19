@@ -5,13 +5,17 @@
 /// どれもリーグの種とチームから決まる(乱数の列は使わない)。
 library;
 
-enum FanTemper {
-  fair('勝てば戻る', '勝てば人気が上がり、負ければ少し下がる'),
-  loyal('負けても応援する', '負けが続いても、なかなか離れない'),
-  fickle('すぐ離れる', '勝てば大きく上がり、負ければすぐ離れる');
+import '../l10n/lang.dart';
 
-  const FanTemper(this.label, this.text);
-  final String label, text;
+enum FanTemper {
+  fair(Say('勝てば戻る', 'Win them back'), Say('勝てば人気が上がり、負ければ少し下がる', 'Hype rises with wins and dips a little with losses')),
+  loyal(Say('負けても応援する', 'Loyal'), Say('負けが続いても、なかなか離れない', 'Stays with the team even through losing streaks')),
+  fickle(Say('すぐ離れる', 'Fickle'), Say('勝てば大きく上がり、負ければすぐ離れる', 'Hype jumps with wins and drops fast with losses'));
+
+  const FanTemper(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// [team] の土台(リーグ [seed] での)。
@@ -26,10 +30,10 @@ enum FanTemper {
 
 /// 街の大きさの言い方。
 String marketLabel(double m) => m >= 1.15
-    ? '大きな街'
+    ? tr('大きな街', 'Big market')
     : m <= 0.9
-        ? '小さな街'
-        : 'ふつうの街';
+        ? tr('小さな街', 'Small market')
+        : tr('ふつうの街', 'Mid-size market');
 
 /// 始める前の10年の歴史(古い順。(優勝チーム, ファイナルの相手))を、リーグの種と強さの順から作る。
 /// 強いチームほど勝ちやすく、ときどき連覇する(王者)。

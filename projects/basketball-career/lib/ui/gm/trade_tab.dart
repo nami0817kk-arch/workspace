@@ -11,12 +11,16 @@ import '../../gm/career.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
 import '../../gm/trade.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'common.dart';
 import 'gm_table.dart';
 import 'player_card.dart';
 import 'style.dart';
 import 'trade_show_screen.dart';
+
+/// 区切りの「・」。
+String get _dot => tr('・', ' / ');
 
 /// トレードのタブ。相手を選び、出すものと受け取るものを選んで申し込む。相手の反応は申し込む前から見える。
 class TradeTab extends StatefulWidget {
@@ -112,9 +116,9 @@ class _TradeTabState extends State<TradeTab> {
   Future<void> _showBlockOffers(BuildContext context, Career car, Player p) {
     final offers = car.blockOffers(p.id);
     String what(TradeOffer o) => [
-      for (final id in o.get) ...car.teams[o.partner].roster.where((x) => x.id == id).map((x) => '${x.name}(OVR ${shown(x.ovr)}・${x.age}歳・${money(x.salary)})'),
+      for (final id in o.get) ...car.teams[o.partner].roster.where((x) => x.id == id).map((x) => tr('${x.name}(OVR ${shown(x.ovr)}・${x.age}歳・${money(x.salary)})', '${x.name} (OVR ${shown(x.ovr)}, age ${x.age}, ${money(x.salary)})')),
       for (final i in o.getPicks) car.picks[i].label(car.teams, car.season),
-    ].join('・');
+    ].join(_dot);
     return showGmSheet<void>(
       context,
       builder: (ctx) => SafeArea(
@@ -122,8 +126,8 @@ class _TradeTabState extends State<TradeTab> {
           shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
           children: [
-            Text('${p.name}への申し込み', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            Text(offers.isEmpty ? 'いまは、出してくれるチームがない。' : '${offers.length}チームが、これなら出すという。上ほどこちらに値打ちが高い。', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+            Text(tr('${p.name}への申し込み', 'Offers for ${p.name}'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            Text(offers.isEmpty ? tr('いまは、出してくれるチームがない。', 'No team will offer anything right now.') : tr('${offers.length}チームが、これなら出すという。上ほどこちらに値打ちが高い。', '${plural(offers.length, 'team')} would offer these. Best value for you first.'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
             const SizedBox(height: 8),
             for (final o in offers.take(10))
               Card(
@@ -162,15 +166,15 @@ class _TradeTabState extends State<TradeTab> {
                           });
                           WidgetsBinding.instance.addPostFrameCallback((_) => _revealPartner());
                         },
-                        child: const Text('並べる'),
+                        child: Text(tr('並べる', 'Load')),
                       ),
                       TextButton(
                         onPressed: () {
                           Navigator.pop(ctx);
                           final ok = tradeWithShow(context, widget.c, o, () => widget.c.acceptBlockOffer(o));
-                          if (!ok) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('成立しなかった(状況が変わった)')));
+                          if (!ok) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('成立しなかった(状況が変わった)', 'Trade failed (the situation changed)'))));
                         },
-                        child: const Text('受ける'),
+                        child: Text(tr('受ける', 'Accept')),
                       ),
                     ],
                   ),
@@ -203,7 +207,7 @@ class _TradeTabState extends State<TradeTab> {
     String names(Iterable<Player> ps, Iterable<int> picks) => [
       for (final p in ps) p.name,
       for (final i in picks) car.picks[i].label(car.teams, car.season),
-    ].join('・');
+    ].join(_dot);
     final giveNames = names(car.me.roster.where((p) => _give.contains(p.id)), _givePicks);
     final getNames = names(them.roster.where((p) => _get.contains(p.id)), _getPicks);
     return Column(
@@ -220,9 +224,9 @@ class _TradeTabState extends State<TradeTab> {
                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
                   children: [
                     if (!car.canTrade)
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 6),
-                        child: Text('今はトレードできない(シーズン中は締め切りまで。オフの契約・シーズン前はできる)。', style: TextStyle(color: GmColors.bad, fontSize: 12)),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(tr('今はトレードできない(シーズン中は締め切りまで。オフの契約・シーズン前はできる)。', 'Trading is closed (in season, only until the deadline; open in the offseason and preseason).'), style: TextStyle(color: GmColors.bad, fontSize: 12)),
                       ),
                     // 相手チームの調書(トレード画面の向上 2)。たためば今までの1行
                     _dossier(car),
@@ -230,12 +234,12 @@ class _TradeTabState extends State<TradeTab> {
                     if (_give.length == 1) _suitorLine(context, car, suitors),
                     const SizedBox(height: 4),
                     Row(children: [
-                      const Text('絞り込み ', style: TextStyle(fontSize: 11, color: GmColors.sub)),
+                      Text(tr('絞り込み ', 'Filter '), style: TextStyle(fontSize: 11, color: GmColors.sub)),
                       Expanded(child: _posChips()),
                       TextButton.icon(
                         onPressed: o.give.isEmpty && o.get.isEmpty ? null : () => _showAfter(context, car),
                         icon: const Icon(Icons.compare_arrows_rounded, size: 16),
-                        label: const Text('交換後を見る', style: TextStyle(fontSize: 12)),
+                        label: Text(tr('交換後を見る', 'After trade'), style: TextStyle(fontSize: 12)),
                       ),
                     ]),
                     Row(
@@ -245,10 +249,10 @@ class _TradeTabState extends State<TradeTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _rosterTable(context, car, _partner, '受け取る(${them.def.short})', _get, color: GmColors.good),
+                              _rosterTable(context, car, _partner, tr('受け取る(${them.def.short})', 'Receive (${them.def.short})'), _get, color: GmColors.good),
                               const SizedBox(height: 6),
                               _pickTable(car, _partner, _getPicks, give: false),
-                              _swapChips(car, _getSwaps, '相手の1巡目と入れ替えられる権利を受け取る'),
+                              _swapChips(car, _getSwaps, tr('相手の1巡目と入れ替えられる権利を受け取る', 'Receive the right to swap 1st-round picks with them')),
                             ],
                           ),
                         ),
@@ -257,10 +261,10 @@ class _TradeTabState extends State<TradeTab> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _rosterTable(context, car, car.mine, '出す(自分のチーム)', _give, color: GmColors.bad),
+                              _rosterTable(context, car, car.mine, tr('出す(自分のチーム)', 'Give (your team)'), _give, color: GmColors.bad),
                               const SizedBox(height: 6),
                               _pickTable(car, car.mine, _givePicks, give: true),
-                              _swapChips(car, _giveSwaps, '自分の1巡目と入れ替えられる権利を渡す'),
+                              _swapChips(car, _giveSwaps, tr('自分の1巡目と入れ替えられる権利を渡す', 'Give the right to swap your 1st-round picks')),
                             ],
                           ),
                         ),
@@ -291,7 +295,7 @@ class _TradeTabState extends State<TradeTab> {
                       children: [
                         Expanded(
                           child: Text(
-                            giveNames.isEmpty ? '出す: まだ選んでいない' : '出す: $giveNames(${money(gs)})',
+                            giveNames.isEmpty ? tr('出す: まだ選んでいない', 'Give: nothing yet') : tr('出す: $giveNames(${money(gs)})', 'Give: $giveNames (${money(gs)})'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12, color: GmColors.bad, fontWeight: FontWeight.bold),
@@ -300,7 +304,7 @@ class _TradeTabState extends State<TradeTab> {
                         const Icon(Icons.swap_horiz_rounded, size: 16, color: GmColors.sub),
                         Expanded(
                           child: Text(
-                            getNames.isEmpty ? '受け取る: まだ選んでいない' : '受け取る: $getNames(${money(ts)})',
+                            getNames.isEmpty ? tr('受け取る: まだ選んでいない', 'Get: nothing yet') : tr('受け取る: $getNames(${money(ts)})', 'Get: $getNames (${money(ts)})'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.right,
@@ -314,10 +318,15 @@ class _TradeTabState extends State<TradeTab> {
                     if (impact != null) ...[
                       const SizedBox(height: 2),
                       Text(
-                        '強さ ${impact.myBefore.toStringAsFixed(1)}→${impact.myAfter.toStringAsFixed(1)}'
-                        '(見込み ${impact.winsBefore.round()}→${impact.winsAfter.round()}勝)・'
-                        '相手 ${impact.theirBefore.toStringAsFixed(1)}→${impact.theirAfter.toStringAsFixed(1)}'
-                        '${verdict != null && verdict.notes.isNotEmpty ? '・${verdict.notes.first}' : ''}',
+                        tr(
+                            '強さ ${impact.myBefore.toStringAsFixed(1)}→${impact.myAfter.toStringAsFixed(1)}'
+                            '(見込み ${impact.winsBefore.round()}→${impact.winsAfter.round()}勝)・'
+                            '相手 ${impact.theirBefore.toStringAsFixed(1)}→${impact.theirAfter.toStringAsFixed(1)}'
+                            '${verdict != null && verdict.notes.isNotEmpty ? '・${verdict.notes.first}' : ''}',
+                            'Power ${impact.myBefore.toStringAsFixed(1)}->${impact.myAfter.toStringAsFixed(1)}'
+                            ' (proj. ${impact.winsBefore.round()}->${impact.winsAfter.round()} W) / '
+                            'Them ${impact.theirBefore.toStringAsFixed(1)}->${impact.theirAfter.toStringAsFixed(1)}'
+                            '${verdict != null && verdict.notes.isNotEmpty ? ' / ${verdict.notes.first}' : ''}'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -340,7 +349,7 @@ class _TradeTabState extends State<TradeTab> {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: '選んだものを全部外す',
+                      tooltip: tr('選んだものを全部外す', 'Clear selection'),
                       onPressed: o.isEmpty
                           ? null
                           : () => setState(() {
@@ -359,7 +368,7 @@ class _TradeTabState extends State<TradeTab> {
                         // 「何を足せば受ける?」は、申し込んだあとのやり取り(言い返す)に含めた。出すものを選ぶ前だけ「相手に聞く」
                         onPressed: (_get.isEmpty && _getPicks.isEmpty) || _give.isNotEmpty || _givePicks.isNotEmpty || !car.canTrade || c.busy ? null : () => _ask(context, verdict),
                         icon: const Icon(Icons.forum_rounded, size: 18),
-                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('相手に聞く')),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(tr('相手に聞く', 'Ask what they want'))),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -369,7 +378,7 @@ class _TradeTabState extends State<TradeTab> {
                         // 申し込むと、相手とのやり取りになる(受ける・逆の案・打ち切り。T-3・トレード画面の向上 1)
                         onPressed: verdict != null && verdict.ratio > 0 && !c.busy ? () => _talk(context) : null,
                         icon: const Icon(Icons.handshake_rounded),
-                        label: const Text('申し込む'),
+                        label: Text(tr('申し込む', 'Make offer')),
                       ),
                     ),
                   ],
@@ -394,7 +403,7 @@ class _TradeTabState extends State<TradeTab> {
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(32), padding: EdgeInsets.zero),
             onPressed: () => _findPlayer(context, car),
             icon: const Icon(Icons.person_search_rounded, size: 16, color: GmColors.ball),
-            label: const Text('選手から探す', style: TextStyle(fontSize: 12)),
+            label: Text(tr('選手から探す', 'Find player'), style: TextStyle(fontSize: 12)),
           ),
         ),
         Expanded(
@@ -437,7 +446,7 @@ class _TradeTabState extends State<TradeTab> {
                                   ],
                                 ),
                                 Text(
-                                  '${record(car.teams[t])}・${car.teams[t].mode.label}',
+                                  '${record(car.teams[t])}$_dot${car.teams[t].mode.label}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontSize: 9, color: GmColors.sub),
@@ -461,7 +470,7 @@ class _TradeTabState extends State<TradeTab> {
   Widget _suitorLine(BuildContext context, Career car, List<TradeOffer> suitors) {
     final p = car.me.roster.where((x) => x.id == _give.first).firstOrNull;
     if (p == null || !car.canTrade) return const SizedBox.shrink();
-    final names = [for (final s in suitors.take(3)) teamDefs[s.partner].short].join('・');
+    final names = [for (final s in suitors.take(3)) teamDefs[s.partner].short].join(_dot);
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
@@ -470,7 +479,9 @@ class _TradeTabState extends State<TradeTab> {
           const SizedBox(width: 4),
           Expanded(
             child: Text(
-              suitors.isEmpty ? '${p.name}を欲しがるチームは、いまは無い' : '${p.name}を欲しがるチーム: ${suitors.length}チーム($names${suitors.length > 3 ? 'ほか' : ''})',
+              suitors.isEmpty
+                  ? tr('${p.name}を欲しがるチームは、いまは無い', 'No team wants ${p.name} right now')
+                  : tr('${p.name}を欲しがるチーム: ${suitors.length}チーム($names${suitors.length > 3 ? 'ほか' : ''})', 'Teams that want ${p.name}: ${suitors.length} ($names${suitors.length > 3 ? ' and more' : ''})'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: suitors.isEmpty ? GmColors.sub : GmColors.good, fontWeight: FontWeight.bold),
@@ -480,7 +491,7 @@ class _TradeTabState extends State<TradeTab> {
             ActionChip(
               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              label: const Text('出してくれるものを見る', style: TextStyle(fontSize: 11)),
+              label: Text(tr('出してくれるものを見る', 'See offers'), style: TextStyle(fontSize: 11)),
               onPressed: widget.c.busy ? null : () => _showBlockOffers(context, car, p),
             ),
         ],
@@ -499,12 +510,12 @@ class _TradeTabState extends State<TradeTab> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Icon(Icons.campaign_rounded, color: GmColors.ball, size: 15),
-          Text(onBlock.isEmpty ? 'トレードブロック: 出してよい選手を、チームの画面で押して載せる' : 'トレードブロック:', style: const TextStyle(fontSize: 11, color: GmColors.sub)),
+          Text(onBlock.isEmpty ? tr('トレードブロック: 出してよい選手を、チームの画面で押して載せる', 'Trade block: add players you would move from the Team screen') : tr('トレードブロック:', 'Trade block:'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
           for (final p in onBlock)
             ActionChip(
               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              label: Text('${p.name}の申し込みを集める', style: const TextStyle(fontSize: 11)),
+              label: Text(tr('${p.name}の申し込みを集める', 'Gather offers for ${p.name}'), style: const TextStyle(fontSize: 11)),
               onPressed: !car.canTrade || widget.c.busy ? null : () => _showBlockOffers(context, car, p),
             ),
         ],
@@ -536,18 +547,18 @@ class _TradeTabState extends State<TradeTab> {
         GmCol(label, width: width, flex: flex, align: align, sorted: _sort == sort, onTap: () => setState(() => _sort = _sort == sort ? 0 : sort));
     return GmTable(
       title: title,
-      trailing: Text('${chosen.length}人を選択', style: TextStyle(fontSize: 11, color: chosen.isEmpty ? GmColors.sub : color)),
+      trailing: Text(tr('${chosen.length}人を選択', '${chosen.length} selected'), style: TextStyle(fontSize: 11, color: chosen.isEmpty ? GmColors.sub : color)),
       // 横画面では表が左右に2つ並ぶので、名前の欄が狭くなっていた(2026-11-23「名前が見えない」)。
       // 型と位置は名前の下の小さな字に移し、名前の欄を広げる
       rowHeight: 38,
       cols: [
         const GmCol('', width: 22),
-        col('選手・型', 5, flex: 1, align: TextAlign.left),
-        col('歳', 2, width: 24),
+        col(tr('選手・型', 'Player / role'), 5, flex: 1, align: TextAlign.left),
+        col(tr('歳', 'Age'), 2, width: pick(24.0, 30.0)),
         col('OVR', 1, width: 32),
-        const GmCol('伸', width: 34),
-        col('年俸', 3, width: 74, align: TextAlign.right),
-        col('残', 4, width: 22),
+        GmCol(tr('伸', 'POT'), width: 34),
+        col(tr('年俸', 'Salary'), 3, width: 74, align: TextAlign.right),
+        col(tr('残', 'Yrs'), 4, width: pick(22.0, 28.0)),
       ],
       rows: [
         for (final p in players)
@@ -574,7 +585,7 @@ class _TradeTabState extends State<TradeTab> {
                       if (car.tradeBlock.contains(p.id)) const Padding(padding: EdgeInsets.only(left: 3), child: Icon(Icons.campaign_rounded, size: 12, color: GmColors.ball)),
                     ],
                   ),
-                  Text('${p.pos.short}・${roleOf(p).label}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.2)),
+                  Text('${p.pos.short}$_dot${roleOf(p).label}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.2)),
                 ],
               ),
               numCell('${p.age}'),
@@ -603,18 +614,18 @@ class _TradeTabState extends State<TradeTab> {
         if (_farPicks || car.picks[i].season - car.season < 4 || chosen.contains(i)) i,
     ];
     return GmTable(
-      title: '指名権(${all.length}本)',
+      title: tr('指名権(${all.length}本)', 'Draft picks (${all.length})'),
       trailing: near.length < all.length || _farPicks
           ? InkWell(
               onTap: () => setState(() => _farPicks = !_farPicks),
-              child: Text(_farPicks ? '先の年を閉じる' : '先の年も(${all.length - near.length}本)', style: const TextStyle(fontSize: 11, color: GmColors.ball)),
+              child: Text(_farPicks ? tr('先の年を閉じる', 'Hide later years') : tr('先の年も(${all.length - near.length}本)', 'Later years (${all.length - near.length})'), style: const TextStyle(fontSize: 11, color: GmColors.ball)),
             )
           : null,
       rowHeight: 26,
-      cols: const [
-        GmCol('', width: 22),
-        GmCol('指名権', flex: 1, align: TextAlign.left),
-        GmCol('保護', width: 132, align: TextAlign.right),
+      cols: [
+        const GmCol('', width: 22),
+        GmCol(tr('指名権', 'Draft pick'), flex: 1, align: TextAlign.left),
+        GmCol(tr('保護', 'Protection'), width: 132, align: TextAlign.right),
       ],
       rows: [
         for (final i in near)
@@ -637,12 +648,12 @@ class _TradeTabState extends State<TradeTab> {
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(color: GmColors.line),
                               ),
-                              child: Text(n == 0 ? 'なし' : '上位$n', style: const TextStyle(fontSize: 10)),
+                              child: Text(n == 0 ? tr('なし', 'None') : tr('上位$n', 'Top $n'), style: const TextStyle(fontSize: 10)),
                             ),
                           ),
                       ],
                     )
-                  : Text(car.picks[i].protect > 0 ? '上位${car.picks[i].protect}' : '', style: const TextStyle(fontSize: 10, color: GmColors.sub)),
+                  : Text(car.picks[i].protect > 0 ? tr('上位${car.picks[i].protect}', 'Top ${car.picks[i].protect}') : '', style: const TextStyle(fontSize: 10, color: GmColors.sub)),
             ],
             highlight: chosen.contains(i),
             onTap: () => setState(() => chosen.contains(i) ? chosen.remove(i) : chosen.add(i)),
@@ -659,15 +670,22 @@ class _TradeTabState extends State<TradeTab> {
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('入れ替え権:', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+        Text(tr('入れ替え権:', 'Pick swaps:'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
         for (var k = 0; k < 3; k++)
           FilterChip(
             label: Text(
-              '${switch (car.swapFrom + k - car.season) {
-                0 => '今年',
-                1 => '来年',
-                final d => '$d年後',
-              }}の1巡目',
+              tr(
+                '${switch (car.swapFrom + k - car.season) {
+                  0 => '今年',
+                  1 => '来年',
+                  final d => '$d年後',
+                }}の1巡目',
+                '${switch (car.swapFrom + k - car.season) {
+                  0 => 'This year',
+                  1 => 'Next year',
+                  final d => 'In $d yrs',
+                }} 1st',
+              ),
               style: const TextStyle(fontSize: 12),
             ),
             tooltip: note,
@@ -706,18 +724,18 @@ class _TradeTabState extends State<TradeTab> {
       if (add != null) {
         final newP = add.give.where((id) => !_give.contains(id)).toList();
         final newK = add.givePicks.where((i) => !_givePicks.contains(i)).toList();
-        final what = newP.isNotEmpty ? car.me.roster.firstWhere((p) => p.id == newP.first).name : '${car.picks[newK.first].when(car.season)}の${car.picks[newK.first].round}巡目';
+        final what = newP.isNotEmpty ? car.me.roster.firstWhere((p) => p.id == newP.first).name : tr('${car.picks[newK.first].when(car.season)}の${car.picks[newK.first].round}巡目', 'the ${car.picks[newK.first].when(car.season)} ${ordinal(car.picks[newK.first].round)}-rounder');
         setState(() {
           _give.addAll(newP);
           _givePicks.addAll(newK);
         });
-        messenger.showSnackBar(SnackBar(content: Text('${car.teams[_partner].def.short}の答え: 「$whatも付けてくれるなら受ける」(出す側に足した)')));
+        messenger.showSnackBar(SnackBar(content: Text(tr('${car.teams[_partner].def.short}の答え: 「$whatも付けてくれるなら受ける」(出す側に足した)', '${car.teams[_partner].def.short}: "Add $what and we have a deal" (added to your side)'))));
         return;
       }
     }
     final o = car.askPartner(_partner, get: [..._get], getPicks: [..._getPicks]);
     if (o == null) {
-      messenger.showSnackBar(SnackBar(content: Text('${car.teams[_partner].def.short}は、この組み合わせではどう出されても受けない')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('${car.teams[_partner].def.short}は、この組み合わせではどう出されても受けない', '${car.teams[_partner].def.short} will not accept this combination whatever you offer'))));
       return;
     }
     setState(() {
@@ -728,7 +746,7 @@ class _TradeTabState extends State<TradeTab> {
         ..clear()
         ..addAll(o.givePicks);
     });
-    messenger.showSnackBar(SnackBar(content: Text('${car.teams[_partner].def.short}の答え: 「これなら受ける」(出す${o.give.length + o.givePicks.length}件を選んだ)')));
+    messenger.showSnackBar(SnackBar(content: Text(tr('${car.teams[_partner].def.short}の答え: 「これなら受ける」(出す${o.give.length + o.givePicks.length}件を選んだ)', '${car.teams[_partner].def.short}: "We would accept this" (selected ${plural(o.give.length + o.givePicks.length, 'item')} to give)'))));
   }
 
   /// 表の並べ替え(0 先発の順・1 力・2 年齢・3 年俸・4 契約の残り・5 型)と、ポジションの絞り込み。
@@ -750,21 +768,23 @@ class _TradeTabState extends State<TradeTab> {
     final deals = [for (var i = 0; i < car.myTrades.length; i++) if (car.myTrades[i].partner == _partner) i];
     final verdicts = [
       for (final i in deals)
-        switch (tradeVerdict(car, car.myTrades[i])) { null => 'まだ', 1 => '勝ち', 0 => '五分', _ => '負け' },
+        switch (tradeVerdict(car, car.myTrades[i])) { null => tr('まだ', 'Pending'), 1 => tr('勝ち', 'Win'), 0 => tr('五分', 'Even'), _ => tr('負け', 'Loss') },
     ];
     final trust = car.trustLabel(_partner);
+    final trustV = car.trustOf(_partner); // 言語に依らない値で札を選ぶ(trustLabel と同じ ±25 の線)
+    final eye = car.eyeKnown(_partner) ? eyeOf(pr).label : null;
     final head = Row(
       children: [
         TeamBadge(team: _partner, size: 26),
         const SizedBox(width: 6),
         Flexible(child: fitText('${them.name}(${them.mode.label})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
         const SizedBox(width: 6),
-        Icon(trust == '信頼している' ? Icons.sentiment_very_satisfied_rounded : trust == '警戒している' ? Icons.sentiment_very_dissatisfied_rounded : Icons.sentiment_neutral_rounded,
-            size: 16, color: trust == '信頼している' ? GmColors.good : trust == '警戒している' ? GmColors.bad : GmColors.sub),
+        Icon(trustV >= 25 ? Icons.sentiment_very_satisfied_rounded : trustV <= -25 ? Icons.sentiment_very_dissatisfied_rounded : Icons.sentiment_neutral_rounded,
+            size: 16, color: trustV >= 25 ? GmColors.good : trustV <= -25 ? GmColors.bad : GmColors.sub),
         const Spacer(),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: _dossierOpen ? '調書をたたむ' : '調書を開く',
+          tooltip: _dossierOpen ? tr('調書をたたむ', 'Collapse dossier') : tr('調書を開く', 'Expand dossier'),
           icon: Icon(_dossierOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18),
           onPressed: () => setState(() => _dossierOpen = !_dossierOpen),
         ),
@@ -773,14 +793,14 @@ class _TradeTabState extends State<TradeTab> {
     if (!_dossierOpen) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         head,
-        Text('${them.mode.wants}・GM ${pr.name}(${pr.style.label})・年俸 ${money(them.payroll)}・${them.roster.length}人',
+        Text(tr('${them.mode.wants}・GM ${pr.name}(${pr.style.label})・年俸 ${money(them.payroll)}・${them.roster.length}人', '${them.mode.wants} / GM ${pr.name} (${pr.style.label}) / Payroll ${money(them.payroll)} / ${plural(them.roster.length, 'player')}'),
             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
       ]);
     }
     Widget line(String k, String v, {Color? color}) => Padding(
           padding: const EdgeInsets.only(top: 1),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 62, child: Text(k, style: const TextStyle(fontSize: 11, color: GmColors.sub))),
+            SizedBox(width: pick(62.0, 74.0), child: Text(k, style: const TextStyle(fontSize: 11, color: GmColors.sub))),
             Expanded(child: Text(v, style: TextStyle(fontSize: 11.5, color: color))),
           ]),
         );
@@ -789,13 +809,16 @@ class _TradeTabState extends State<TradeTab> {
       decoration: BoxDecoration(color: GmColors.panel, borderRadius: BorderRadius.circular(8), border: Border.all(color: GmColors.line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         head,
-        line('GM', '${pr.name}・${pr.style.label}・話し方 ${temperOf(pr).label}・見る目 ${car.eyeKnown(_partner) ? eyeOf(pr).label : '？'}・こちらを$trust'),
-        line('事情', rumors.isEmpty ? '？(うわさが届くと分かる)・${them.mode.wants}' : rumors.map((r) => '${r.text}(うわさ)').join('・'),
+        line('GM', tr('${pr.name}・${pr.style.label}・話し方 ${temperOf(pr).label}・見る目 ${eye ?? '？'}・こちらを$trust', '${pr.name} / ${pr.style.label} / Tone ${temperOf(pr).label} / Eye ${eye ?? '?'} / Attitude: $trust')),
+        line(tr('事情', 'Status'),
+            rumors.isEmpty
+                ? tr('？(うわさが届くと分かる)・${them.mode.wants}', 'Unknown (rumors will tell) / ${them.mode.wants}')
+                : rumors.map((r) => tr('${r.text}(うわさ)', '${r.text} (rumor)')).join(_dot),
             color: rumors.isEmpty ? null : GmColors.gold),
-        line('欲しい型', want.isEmpty ? 'そろっている' : want.take(3).join('・')),
-        line('弱い位置', hole == null ? 'なし' : '${hole.label}(けが人を除いて1人以下)'),
-        line('税の線まで', room >= 0 ? 'あと${money(room)}' : '${money(-room)}超えている', color: room < 0 ? GmColors.bad : null),
-        line('この相手と', deals.isEmpty ? 'まだ取引していない' : '${deals.length}回(${verdicts.join('・')})'),
+        line(tr('欲しい型', 'Needs'), want.isEmpty ? tr('そろっている', 'Covered') : want.take(3).join(_dot)),
+        line(tr('弱い位置', 'Weak spot'), hole == null ? tr('なし', 'None') : tr('${hole.label}(けが人を除いて1人以下)', '${hole.label} (1 or fewer healthy)')),
+        line(tr('税の線まで', 'To tax line'), room >= 0 ? tr('あと${money(room)}', '${money(room)} room') : tr('${money(-room)}超えている', '${money(-room)} over'), color: room < 0 ? GmColors.bad : null),
+        line(tr('この相手と', 'Past deals'), deals.isEmpty ? tr('まだ取引していない', 'None yet') : tr('${deals.length}回(${verdicts.join('・')})', '${plural(deals.length, 'deal')} (${verdicts.join(', ')})')),
       ]),
     );
   }
@@ -810,13 +833,14 @@ class _TradeTabState extends State<TradeTab> {
     List<String> combosOf(List<Player> top) => [for (final x in combosOfPlayers(top.take(5).toList())) if (known.contains(x)) '${x.good ? '◎' : '×'}${x.label}'];
     int pay(List<Player> ps) => ps.fold(0, (s, p) => s + p.salary);
     int next(List<Player> ps) => ps.where((p) => p.years >= 2).fold(0, (s, p) => s + (p.nextSalary ?? p.salary));
+    final starterMark = tr('先', 'S'), benchMark = tr('控', 'B');
     Widget side(String title, List<Player> ps, {required bool before}) => Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             for (final (k, p) in ps.take(9).indexed)
               Text(
-                '${k < 5 ? '先' : '控'} ${p.pos.short} ${p.name} ${shown(p.ovr)}',
+                '${k < 5 ? starterMark : benchMark} ${p.pos.short} ${p.name} ${shown(p.ovr)}',
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.45,
@@ -829,9 +853,9 @@ class _TradeTabState extends State<TradeTab> {
                 ),
               ),
             const SizedBox(height: 6),
-            Text('年俸の合計 ${money(pay(ps))}(税の線 ${money(taxLine)})', style: TextStyle(fontSize: 11.5, color: pay(ps) > taxLine ? GmColors.bad : GmColors.sub)),
-            Text('来季の年俸 ${money(next(ps))}', style: const TextStyle(fontSize: 11.5, color: GmColors.sub)),
-            if (combosOf(ps).isNotEmpty) Text('組み合わせ: ${combosOf(ps).join('・')}', style: const TextStyle(fontSize: 11.5, color: GmColors.gold)),
+            Text(tr('年俸の合計 ${money(pay(ps))}(税の線 ${money(taxLine)})', 'Payroll ${money(pay(ps))} (tax line ${money(taxLine)})'), style: TextStyle(fontSize: 11.5, color: pay(ps) > taxLine ? GmColors.bad : GmColors.sub)),
+            Text(tr('来季の年俸 ${money(next(ps))}', 'Next season payroll ${money(next(ps))}'), style: const TextStyle(fontSize: 11.5, color: GmColors.sub)),
+            if (combosOf(ps).isNotEmpty) Text(tr('組み合わせ: ${combosOf(ps).join('・')}', 'Combos: ${combosOf(ps).join(', ')}'), style: const TextStyle(fontSize: 11.5, color: GmColors.gold)),
           ]),
         );
     showModalBottomSheet<void>(
@@ -841,10 +865,10 @@ class _TradeTabState extends State<TradeTab> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('交換の前と後', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const Text('抜ける選手は赤、入る選手は緑。組み合わせは図鑑で見つけたものだけ。', style: TextStyle(fontSize: 11.5, color: GmColors.sub)),
+            Text(tr('交換の前と後', 'Before and after'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('抜ける選手は赤、入る選手は緑。組み合わせは図鑑で見つけたものだけ。', 'Players leaving are red, arriving are green. Combos shown only if found in the Codex.'), style: TextStyle(fontSize: 11.5, color: GmColors.sub)),
             const SizedBox(height: 8),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [side('今', now, before: true), const SizedBox(width: 12), side('交換後', after, before: false)]),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [side(tr('今', 'Now'), now, before: true), const SizedBox(width: 12), side(tr('交換後', 'After'), after, before: false)]),
           ]),
         ),
       ),
@@ -856,7 +880,7 @@ class _TradeTabState extends State<TradeTab> {
         for (final p in [null, ...Pos.values])
           ChoiceChip(
             visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-            label: Text(p?.short ?? '全部', style: const TextStyle(fontSize: 11)),
+            label: Text(p?.short ?? tr('全部', 'All'), style: const TextStyle(fontSize: 11)),
             selected: _pos == p,
             onSelected: (_) => setState(() => _pos = p),
           ),
@@ -883,29 +907,29 @@ class _TradeTabState extends State<TradeTab> {
     final pick = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${gm.name}(${car.teams[_partner].def.short}・${temper.label})', style: const TextStyle(fontSize: 16)),
+        title: Text(tr('${gm.name}(${car.teams[_partner].def.short}・${temper.label})', '${gm.name} (${car.teams[_partner].def.short}, ${temper.label})'), style: const TextStyle(fontSize: 16)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('こちらの案: ${_names(car, o)}', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+          Text(tr('こちらの案: ${_names(car, o)}', 'Your offer: ${_names(car, o)}'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
           const SizedBox(height: 8),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(reply.ok ? Icons.sentiment_very_satisfied_rounded : reply.ended ? Icons.sentiment_very_dissatisfied_rounded : Icons.sentiment_neutral_rounded,
                 color: reply.ok ? GmColors.good : reply.ended ? GmColors.bad : GmColors.gold),
             const SizedBox(width: 8),
-            Expanded(child: Text('「${reply.line}」', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, height: 1.4))),
+            Expanded(child: Text(tr('「${reply.line}」', '"${reply.line}"'), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, height: 1.4))),
           ]),
           if (reply.counter != null) ...[
             const SizedBox(height: 8),
-            Text('相手の案: ${_names(car, reply.counter!)}', style: const TextStyle(fontSize: 12.5)),
+            Text(tr('相手の案: ${_names(car, reply.counter!)}', 'Their offer: ${_names(car, reply.counter!)}'), style: const TextStyle(fontSize: 12.5)),
           ],
           const SizedBox(height: 8),
           if (!reply.ok && !reply.ended)
-            Text('話せるのは、あと${reply.roundsLeft.clamp(0, 9)}回(しつこく言い返すと機嫌が下がる)', style: const TextStyle(fontSize: 11.5, color: GmColors.sub)),
+            Text(tr('話せるのは、あと${reply.roundsLeft.clamp(0, 9)}回(しつこく言い返すと機嫌が下がる)', '${plural(reply.roundsLeft.clamp(0, 9), 'round')} of talks left (pushing back too much sours the mood)'), style: const TextStyle(fontSize: 11.5, color: GmColors.sub)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, 'stop'), child: const Text('やめる')),
-          if (reply.counter != null) TextButton(onPressed: () => Navigator.pop(ctx, 'edit'), child: const Text('言い返す(案を直す)')),
-          if (reply.counter != null) FilledButton(onPressed: () => Navigator.pop(ctx, 'take'), child: const Text('相手の案で受ける')),
-          if (reply.ok) FilledButton(onPressed: () => Navigator.pop(ctx, 'deal'), child: const Text('成立させる')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'stop'), child: Text(tr('やめる', 'Walk away'))),
+          if (reply.counter != null) TextButton(onPressed: () => Navigator.pop(ctx, 'edit'), child: Text(tr('言い返す(案を直す)', 'Counter (edit offer)'))),
+          if (reply.counter != null) FilledButton(onPressed: () => Navigator.pop(ctx, 'take'), child: Text(tr('相手の案で受ける', 'Accept their offer'))),
+          if (reply.ok) FilledButton(onPressed: () => Navigator.pop(ctx, 'deal'), child: Text(tr('成立させる', 'Make the deal'))),
         ],
       ),
     );
@@ -935,7 +959,7 @@ class _TradeTabState extends State<TradeTab> {
       for (final id in o.get) ...car.teams[o.partner].roster.where((p) => p.id == id).map((p) => p.name),
       for (final i in o.getPicks) car.picks[i].label(car.teams, car.season),
     ];
-    return '出す ${give.join('・')} / 受け取る ${get.join('・')}';
+    return tr('出す ${give.join('・')} / 受け取る ${get.join('・')}', 'Give ${give.join(', ')} / Get ${get.join(', ')}');
   }
 
   /// 選んでいるものを [o] にする(出すもの・受け取るもの)。
@@ -983,7 +1007,7 @@ class _Reaction extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = verdict;
     if (v == null) {
-      return const Text('欲しい選手と出す選手の行をタップ(名前を押すと詳しく見られる)。相手の反応が出る', style: TextStyle(fontSize: 13, color: GmColors.sub));
+      return Text(tr('欲しい選手と出す選手の行をタップ(名前を押すと詳しく見られる)。相手の反応が出る', 'Tap the players you want and the players you give (tap a name for details). Their reaction shows here'), style: TextStyle(fontSize: 13, color: GmColors.sub));
     }
     if (v.ratio <= 0) {
       return Text(v.reason, style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.bad, fontSize: 13));
@@ -1002,14 +1026,14 @@ class _Reaction extends StatelessWidget {
             ? Icons.sentiment_very_dissatisfied_rounded
             : Icons.sentiment_neutral_rounded;
     final word = lo >= 1
-        ? '悪くない(受けてくれそう)'
+        ? tr('悪くない(受けてくれそう)', 'Sounds fair (likely to accept)')
         : hi < 0.5
-            ? '話にならない'
+            ? tr('話にならない', 'Not even close')
             : hi < 0.8
-                ? 'ふむ…(足りなそう)'
+                ? tr('ふむ…(足りなそう)', 'Hmm... (probably not enough)')
                 : mid >= 0.95
-                    ? 'ふむ…(あと一押しかも)'
-                    : '五分五分';
+                    ? tr('ふむ…(あと一押しかも)', 'Hmm... (maybe one more piece)')
+                    : tr('五分五分', 'Toss-up');
     return Row(
       children: [
         Icon(face, color: color),
@@ -1071,7 +1095,7 @@ class _PlayerFinderState extends State<_PlayerFinder> {
     ]..sort((a, b) => b.$2.ovr.compareTo(a.$2.ovr));
     final list = all.take(60).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('選手から探す')),
+      appBar: AppBar(title: Text(tr('選手から探す', 'Find player'))),
       body: SafeArea(
         child: Column(
           children: [
@@ -1083,13 +1107,13 @@ class _PlayerFinderState extends State<_PlayerFinder> {
                   for (final p in <Pos?>[null, ...Pos.values])
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(visualDensity: VisualDensity.compact, label: Text(p == null ? '全ポジション' : p.short), selected: _pos == p, onSelected: (_) => setState(() => _pos = p)),
+                      child: ChoiceChip(visualDensity: VisualDensity.compact, label: Text(p == null ? tr('全ポジション', 'All positions') : p.short), selected: _pos == p, onSelected: (_) => setState(() => _pos = p)),
                     ),
                   const SizedBox(width: 10),
                   for (final a in const [0, 25, 29])
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(visualDensity: VisualDensity.compact, label: Text(a == 0 ? '年齢は問わない' : '$a歳まで'), selected: _maxAge == a, onSelected: (_) => setState(() => _maxAge = a)),
+                      child: ChoiceChip(visualDensity: VisualDensity.compact, label: Text(a == 0 ? tr('年齢は問わない', 'Any age') : tr('$a歳まで', 'Up to age $a')), selected: _maxAge == a, onSelected: (_) => setState(() => _maxAge = a)),
                     ),
                 ],
               ),
@@ -1098,7 +1122,7 @@ class _PlayerFinderState extends State<_PlayerFinder> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
                 children: [
-                  Text('力の高い順に${list.length}人。押すと、その選手を受け取る形でトレードの画面に戻る。', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('力の高い順に${list.length}人。押すと、その選手を受け取る形でトレードの画面に戻る。', 'Top ${list.length} by OVR. Tap one to return to Trade with him as the target.'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                   const SizedBox(height: 6),
                   for (final (t, p) in list)
                     Padding(
@@ -1110,7 +1134,7 @@ class _PlayerFinderState extends State<_PlayerFinder> {
                           children: [
                             TeamBadge(team: t, size: 18),
                             const SizedBox(width: 4),
-                            Text('${car.teams[t].def.short}(${car.teams[t].mode.label})', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                            Text(tr('${car.teams[t].def.short}(${car.teams[t].mode.label})', '${car.teams[t].def.short} (${car.teams[t].mode.label})'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                           ],
                         ),
                         onTap: () => Navigator.pop(context, (t, p.id)),

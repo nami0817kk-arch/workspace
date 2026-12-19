@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../../gm/player.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
@@ -46,7 +47,7 @@ class _MinutesScreenState extends State<MinutesScreen> {
     final now = _strengthWith(me, Map.of(_m));
     final auto = _strengthWith(me, const {});
     return Scaffold(
-      appBar: AppBar(title: const Text('出場時間')),
+      appBar: AppBar(title: Text(tr('出場時間', 'Minutes'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -55,14 +56,14 @@ class _MinutesScreenState extends State<MinutesScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('合計は240分(5人×48分)。$fatigueLine分を超えると疲れて力が落ち、けがもしやすい。期待より少ない選手は気持ちが下がる。',
-                      style: TextStyle(color: GmColors.sub, height: 1.4)),
+                  Text(tr('合計は240分(5人×48分)。$fatigueLine分を超えると疲れて力が落ち、けがもしやすい。期待より少ない選手は気持ちが下がる。', 'Total is 240 minutes (5 players x 48). Past $fatigueLine minutes players tire, play worse and get hurt more. Players getting fewer minutes than expected lose morale.'),
+                      style: const TextStyle(color: GmColors.sub, height: 1.4)),
                   const SizedBox(height: 6),
                   Row(children: [
-                    Text('合計 $total / $totalMinutes分',
+                    Text(tr('合計 $total / $totalMinutes分', 'Total $total / $totalMinutes min'),
                         style: TextStyle(fontWeight: FontWeight.bold, color: total == totalMinutes ? GmColors.good : GmColors.bad)),
                     const Spacer(),
-                    Text('戦力 ${now.toStringAsFixed(1)}(自動 ${auto.toStringAsFixed(1)})',
+                    Text(tr('戦力 ${now.toStringAsFixed(1)}(自動 ${auto.toStringAsFixed(1)})', 'Strength ${now.toStringAsFixed(1)} (auto ${auto.toStringAsFixed(1)})'),
                         style: TextStyle(fontWeight: FontWeight.bold, color: now + 0.05 >= auto ? GmColors.good : GmColors.gold)),
                   ]),
                 ]),
@@ -84,7 +85,7 @@ class _MinutesScreenState extends State<MinutesScreen> {
                         widget.c.setMinutes(const {});
                         Navigator.pop(context);
                       },
-                      child: const Text('自動に戻す'),
+                      child: Text(tr('自動に戻す', 'Reset to auto')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -97,10 +98,10 @@ class _MinutesScreenState extends State<MinutesScreen> {
                               Navigator.pop(context);
                             },
                       child: Text(total == totalMinutes
-                          ? 'この時間にする'
+                          ? tr('この時間にする', 'Apply')
                           : total < totalMinutes
-                              ? 'あと${totalMinutes - total}分'
-                              : '${total - totalMinutes}分多い'),
+                              ? tr('あと${totalMinutes - total}分', '${totalMinutes - total} min to assign')
+                              : tr('${total - totalMinutes}分多い', '${total - totalMinutes} min over')),
                     ),
                   ),
                 ]),
@@ -127,8 +128,11 @@ class _MinutesScreenState extends State<MinutesScreen> {
               fitText(p.name, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(
                 p.injured > 0
-                    ? 'けがで出られない'
-                    : '${starter ? '先発' : '控え'}・${p.pos.short}・期待 $expected分${tired ? '・疲れる' : short ? '・不満が出る' : ''}',
+                    ? tr('けがで出られない', 'Injured, out')
+                    : tr(
+                        '${starter ? '先発' : '控え'}・${p.pos.short}・期待 $expected分${tired ? '・疲れる' : short ? '・不満が出る' : ''}',
+                        '${starter ? 'Starter' : 'Bench'}, ${p.pos.short}, expects $expected min${tired ? ', tiring' : short ? ', unhappy' : ''}',
+                      ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: tired || short ? GmColors.bad : GmColors.sub),
@@ -141,8 +145,8 @@ class _MinutesScreenState extends State<MinutesScreen> {
             icon: const Icon(Icons.remove_circle_outline_rounded),
           ),
           SizedBox(
-            width: 40,
-            child: Text('$m分',
+            width: pick(40.0, 54.0),
+            child: Text(tr('$m分', '$m min'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: tired ? GmColors.bad : null)),
           ),

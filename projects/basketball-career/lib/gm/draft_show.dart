@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'draft.dart';
 
@@ -57,19 +58,19 @@ int trueRankOf(List<Prospect> pool, Prospect p) {
 ({String grade, String label}) pickGrade(List<Prospect> pool, Prospect p) {
   final no = p.pickNo ?? 0;
   final d = no - trueRankOf(pool, p);
-  if (d >= 10) return (grade: 'A+', label: '大当たり');
-  if (d >= 4) return (grade: 'A', label: '掘り出し物');
-  if (d >= -3) return (grade: 'B', label: '順当');
-  if (d >= -10) return (grade: 'C', label: 'やや早い');
-  return (grade: 'D', label: '早すぎた');
+  if (d >= 10) return (grade: 'A+', label: tr('大当たり', 'Huge hit'));
+  if (d >= 4) return (grade: 'A', label: tr('掘り出し物', 'Steal'));
+  if (d >= -3) return (grade: 'B', label: tr('順当', 'As expected'));
+  if (d >= -10) return (grade: 'C', label: tr('やや早い', 'A bit early'));
+  return (grade: 'D', label: tr('早すぎた', 'Reach'));
 }
 
 /// 指名して分かった本当の力を、見えていた幅と比べる。
 String revealOf(Prospect p) {
   final d = trueScoreOf(p) - p.mid;
-  if (d >= 4) return '見立てより上だった';
-  if (d <= -4) return '見立てより下だった';
-  return 'ほぼ見立てどおり';
+  if (d >= 4) return tr('見立てより上だった', 'Better than projected');
+  if (d <= -4) return tr('見立てより下だった', 'Worse than projected');
+  return tr('ほぼ見立てどおり', 'About as projected');
 }
 
 /// [from] 番目(draftLog の位置)より後の指名。

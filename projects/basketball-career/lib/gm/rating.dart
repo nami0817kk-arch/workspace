@@ -4,10 +4,23 @@
 /// オーナーの目標と黒字は各5。難しさで ×0.7 / ×1 / ×1.5。
 library;
 
+import '../l10n/lang.dart';
+
 /// 各段階に入る通算の点(1段階目は0点から)。
 const ratingFloors = [0, 50, 150, 300, 500, 800, 1200, 1800, 2600, 3600];
 
-const ratingNames = ['新任', '見習い', '一人前', '中堅', '敏腕', '名GM', '名参謀', '辣腕', '伝説', '殿堂'];
+List<String> get ratingNames => [
+      tr('新任', 'Newcomer'),
+      tr('見習い', 'Apprentice'),
+      tr('一人前', 'Competent'),
+      tr('中堅', 'Seasoned'),
+      tr('敏腕', 'Shrewd'),
+      tr('名GM', 'Master GM'),
+      tr('名参謀', 'Mastermind'),
+      tr('辣腕', 'Dealmaker'),
+      tr('伝説', 'Legend'),
+      tr('殿堂', 'Hall of Famer'),
+    ];
 
 /// 通算の点から段階(1〜10)。
 int ratingLevelOf(int points) {

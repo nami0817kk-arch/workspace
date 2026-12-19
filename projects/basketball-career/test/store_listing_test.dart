@@ -70,4 +70,17 @@ void main() {
       expect(texts.contains(w), isFalse, reason: w);
     }
   });
+  test('英語の掲載文: プロモーション170字・説明4000字まで、名前とサブタイトルの語をキーワードに重ねない', () {
+    String block(String head) => md.split(head)[1].split('###').first.split('## ').first.trim();
+    expect(block('### Promotional Text (EN)').length, inInclusiveRange(1, 170));
+    expect(block('### Description (EN)').length, inInclusiveRange(1, 4000));
+    final name = '${cell('名前', 2)} ${cell('サブタイトル', 2)}'.toLowerCase();
+    for (final k in cell('キーワード', 2).split(',')) {
+      expect(name.contains(k), isFalse, reason: k);
+    }
+    // 英語の文面に日本語や全角の記号を混ぜない
+    for (final head in ['### Promotional Text (EN)', '### Description (EN)']) {
+      expect(RegExp(r'[぀-ヿ一-鿿（）、。・「」]').hasMatch(block(head)), isFalse, reason: head);
+    }
+  });
 }

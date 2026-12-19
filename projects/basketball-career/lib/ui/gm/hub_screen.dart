@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/lang.dart';
 import '../../gm/calendar.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
@@ -19,13 +20,14 @@ import 'style.dart';
 import 'trade_tab.dart';
 
 String phaseLabel(Career c) => switch (c.phase) {
-      Phase.preseason => 'シーズン前(${c.season == 1 ? '10月' : offseasonMonths['preseason']})',
-      Phase.season => '${dateLabel(roundDate(c.season, c.roundAt.clamp(0, gamesPerSeason - 1)))}・${c.roundAt}/$gamesPerSeason試合',
-      Phase.playoffs => 'プレーオフ(${offseasonMonths['playoffs']})',
-      Phase.seasonEnd => 'シーズン終了(${offseasonMonths['seasonEnd']})',
-      Phase.draft => 'オフ・ドラフト(${offseasonMonths['draft']})',
-      Phase.contracts => 'オフ・契約(${offseasonMonths['contracts']})',
-      Phase.over => '任期の終わり',
+      Phase.preseason => tr('シーズン前(${c.season == 1 ? '10月' : offseasonMonths['preseason']})', 'Preseason (${c.season == 1 ? 'Oct' : offseasonMonths['preseason']})'),
+      Phase.season => tr('${dateLabel(roundDate(c.season, c.roundAt.clamp(0, gamesPerSeason - 1)))}・${c.roundAt}/$gamesPerSeason試合',
+          '${dateLabel(roundDate(c.season, c.roundAt.clamp(0, gamesPerSeason - 1)))}, game ${c.roundAt}/$gamesPerSeason'),
+      Phase.playoffs => tr('プレーオフ(${offseasonMonths['playoffs']})', 'Playoffs (${offseasonMonths['playoffs']})'),
+      Phase.seasonEnd => tr('シーズン終了(${offseasonMonths['seasonEnd']})', 'Season over (${offseasonMonths['seasonEnd']})'),
+      Phase.draft => tr('オフ・ドラフト(${offseasonMonths['draft']})', 'Draft (${offseasonMonths['draft']})'),
+      Phase.contracts => tr('オフ・契約(${offseasonMonths['contracts']})', 'Contracts (${offseasonMonths['contracts']})'),
+      Phase.over => tr('任期の終わり', 'Tenure over'),
     };
 
 /// 左のメニューの項目の高さ(横画面は縦が短いので、全部が1画面に入る大きさにする)。
@@ -110,9 +112,9 @@ class _TopBand extends StatelessWidget {
           Expanded(
             flex: 3,
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${car.season}年目・${phaseLabel(car)}',
+              Text(tr('${car.season}年目・${phaseLabel(car)}', 'Year ${car.season}, ${phaseLabel(car)}'),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-              Text('${me.def.short}  ${record(me)}・地区${car.confRank}位',
+              Text(tr('${me.def.short}  ${record(me)}・地区${car.confRank}位', '${me.def.short}  ${record(me)}, ${ordinal(car.confRank)} in conf.'),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: GmColors.sub)),
             ]),
           ),
@@ -172,27 +174,27 @@ class _SideMenu extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             child: Column(children: [
-              item(Icons.home_rounded, 'ホーム', on: selected == 0, onTap: () => onSelect(0)),
-              item(Icons.mail_rounded, '受信箱',
+              item(Icons.home_rounded, tr('ホーム', 'Home'), on: selected == 0, onTap: () => onSelect(0)),
+              item(Icons.mail_rounded, tr('受信箱', 'Inbox'),
                   // 数字は返事が要る知らせだけ。読むだけの知らせは小さな点
                   badge: needsReply > 0
                       ? Badge(key: const Key('inbox-badge-reply'), label: Text('$needsReply'), child: const Icon(Icons.mail_rounded, size: 22, color: GmColors.sub))
                       : Badge(key: const Key('inbox-badge-dot'), isLabelVisible: unread > 0, smallSize: 8, backgroundColor: GmColors.sub, child: const Icon(Icons.mail_rounded, size: 22, color: GmColors.sub)),
                   onTap: onInbox),
-              item(Icons.groups_rounded, 'チーム', on: selected == 1, onTap: () => onSelect(1)),
-              item(Icons.swap_horiz_rounded, 'トレード',
+              item(Icons.groups_rounded, tr('チーム', 'Team'), on: selected == 1, onTap: () => onSelect(1)),
+              item(Icons.swap_horiz_rounded, tr('トレード', 'Trade'),
                   on: selected == 2,
                   badge: Badge(
                       isLabelVisible: hasOffer,
                       child: Icon(Icons.swap_horiz_rounded, size: 22, color: selected == 2 ? GmColors.ball : GmColors.sub)),
                   onTap: () => onSelect(2)),
-              item(Icons.person_add_alt_1_rounded, '補強', on: selected == 3, onTap: () => onSelect(3)),
-              item(Icons.leaderboard_rounded, 'リーグ', on: selected == 4, onTap: () => onSelect(4)),
+              item(Icons.person_add_alt_1_rounded, tr('補強', 'FAs'), on: selected == 3, onTap: () => onSelect(3)),
+              item(Icons.leaderboard_rounded, tr('リーグ', 'League'), on: selected == 4, onTap: () => onSelect(4)),
             ]),
           ),
         ),
         const Divider(height: 1, color: GmColors.line),
-        item(Icons.logout_rounded, 'タイトル', onTap: onTitle),
+        item(Icons.logout_rounded, tr('タイトル', 'Title'), onTap: onTitle),
       ]),
     );
   }
@@ -233,13 +235,13 @@ class _HomeTab extends StatelessWidget {
     final hurt = car.me.roster.where((p) => p.injured > 0).toList();
     final items = <(IconData, String, Color, VoidCallback)>[
       if (car.needsReply > 0)
-        (Icons.reply_rounded, '返事を待っている知らせが${car.needsReply}件', GmColors.ball, openInbox)
+        (Icons.reply_rounded, tr('返事を待っている知らせが${car.needsReply}件', '${car.needsReply} awaiting reply'), GmColors.ball, openInbox)
       else if (car.unread > 0)
-        (Icons.mail_rounded, '新しい知らせ${car.unread}件', GmColors.sub, openInbox),
-      if (car.incoming != null) (Icons.swap_horiz_rounded, 'トレードの申し込みが届いている', GmColors.ball, () => goTab(2)),
-      if (hurt.isNotEmpty) (Icons.healing_rounded, 'けが人 ${hurt.length}人(${hurt.map((p) => p.name).take(2).join('・')}${hurt.length > 2 ? 'ほか' : ''})', GmColors.bad, () => goTab(1)),
-      if (car.phase == Phase.season && car.canTrade) (Icons.event_rounded, 'トレードの締め切りまで受け付け中', GmColors.sub, () => goTab(2)),
-      (Icons.person_add_alt_1_rounded, '自由契約 ${car.freeAgents.length}人', GmColors.sub, () => goTab(3)),
+        (Icons.mail_rounded, tr('新しい知らせ${car.unread}件', '${car.unread} new'), GmColors.sub, openInbox),
+      if (car.incoming != null) (Icons.swap_horiz_rounded, tr('トレードの申し込みが届いている', 'Trade offer received'), GmColors.ball, () => goTab(2)),
+      if (hurt.isNotEmpty) (Icons.healing_rounded, tr('けが人 ${hurt.length}人(${hurt.map((p) => p.name).take(2).join('・')}${hurt.length > 2 ? 'ほか' : ''})', 'Injured: ${hurt.map((p) => p.name).take(2).join(', ')}${hurt.length > 2 ? ' +${hurt.length - 2}' : ''}'), GmColors.bad, () => goTab(1)),
+      if (car.phase == Phase.season && car.canTrade) (Icons.event_rounded, tr('トレードの締め切りまで受け付け中', 'Trades open until the deadline'), GmColors.sub, () => goTab(2)),
+      (Icons.person_add_alt_1_rounded, tr('自由契約 ${car.freeAgents.length}人', 'Free agents: ${car.freeAgents.length}'), GmColors.sub, () => goTab(3)),
     ];
     return Container(
       decoration: BoxDecoration(color: GmColors.panel, borderRadius: BorderRadius.circular(8), border: Border.all(color: GmColors.line)),
@@ -268,15 +270,15 @@ class _HomeTab extends StatelessWidget {
     final list = started ? standings(car.teams, east: east) : ([...car.teams.where((t) => t.east == east)]..sort((a, b) => b.strength.compareTo(a.strength)));
     final leader = list.first;
     return GmTable(
-      title: '${east ? '東' : '西'}地区 ${started ? '順位' : '戦力の順'}',
-      trailing: InkWell(onTap: () => goTab(4), child: const Text('リーグへ', style: TextStyle(fontSize: 10.5, color: GmColors.ball))),
+      title: tr('${east ? '東' : '西'}地区 ${started ? '順位' : '戦力の順'}', '${east ? 'East' : 'West'} ${started ? 'standings' : 'by strength'}'),
+      trailing: InkWell(onTap: () => goTab(4), child: Text(tr('リーグへ', 'League'), style: TextStyle(fontSize: 10.5, color: GmColors.ball))),
       rowHeight: 22,
-      cols: const [
-        GmCol('#', width: 26),
-        GmCol('チーム', flex: 4, align: TextAlign.left),
-        GmCol('勝敗', width: 50),
-        GmCol('差', width: 30),
-        GmCol('連', width: 30),
+      cols: [
+        const GmCol('#', width: 26),
+        GmCol(tr('チーム', 'Team'), flex: 4, align: TextAlign.left),
+        GmCol(tr('勝敗', 'W-L'), width: 50),
+        GmCol(tr('差', 'GB'), width: 30),
+        GmCol(tr('連', 'Str'), width: 30),
       ],
       rows: [
         for (final (i, t) in list.indexed)
@@ -293,7 +295,7 @@ class _HomeTab extends StatelessWidget {
                 final gb = gamesBehind(leader, t);
                 return !started || gb == 0 ? '-' : gb.toStringAsFixed(gb == gb.roundToDouble() ? 0 : 1);
               }(), color: GmColors.sub),
-              numCell(t.streak == 0 ? '-' : t.streak > 0 ? '${t.streak}勝' : '${-t.streak}敗',
+              numCell(t.streak == 0 ? '-' : t.streak > 0 ? tr('${t.streak}勝', 'W${t.streak}') : tr('${-t.streak}敗', 'L${-t.streak}'),
                   color: t.streak >= 3 ? GmColors.good : t.streak <= -3 ? GmColors.bad : GmColors.sub),
             ],
             highlight: t.index == car.mine,
@@ -309,16 +311,16 @@ class _HomeTab extends StatelessWidget {
     final order = car.me.order.take(8).toList();
     String one(double v) => v.toStringAsFixed(1);
     return GmTable(
-      title: '主力',
-      trailing: InkWell(onTap: () => goTab(1), child: const Text('チームへ', style: TextStyle(fontSize: 10.5, color: GmColors.ball))),
+      title: tr('主力', 'Core players'),
+      trailing: InkWell(onTap: () => goTab(1), child: Text(tr('チームへ', 'Team'), style: TextStyle(fontSize: 10.5, color: GmColors.ball))),
       rowHeight: 22,
-      cols: const [
-        GmCol('位置', width: 30),
-        GmCol('選手', flex: 4, align: TextAlign.left),
-        GmCol('OVR', width: 32),
-        GmCol('点', width: 34),
-        GmCol('リ', width: 32),
-        GmCol('ア', width: 32),
+      cols: [
+        GmCol(tr('位置', 'Pos'), width: 30),
+        GmCol(tr('選手', 'Player'), flex: 4, align: TextAlign.left),
+        const GmCol('OVR', width: 32),
+        GmCol(tr('点', 'PPG'), width: 34),
+        GmCol(tr('リ', 'RPG'), width: 32),
+        GmCol(tr('ア', 'APG'), width: 32),
       ],
       rows: [
         for (final (i, p) in order.indexed)
@@ -352,7 +354,8 @@ class _GmBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = nextRatingFloor(car.gmPoints);
     return Tooltip(
-      message: '${ratingNameOf(car.gmLevel)}・通算${car.gmPoints}点${next == null ? '' : '(次の段階まで${next - car.gmPoints}点)'}',
+      message: tr('${ratingNameOf(car.gmLevel)}・通算${car.gmPoints}点${next == null ? '' : '(次の段階まで${next - car.gmPoints}点)'}',
+          '${ratingNameOf(car.gmLevel)}, ${car.gmPoints} pts total${next == null ? '' : ' (${next - car.gmPoints} to next level)'}'),
       triggerMode: TooltipTriggerMode.tap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -362,7 +365,7 @@ class _GmBadge extends StatelessWidget {
           border: Border.all(color: GmColors.gold.withValues(alpha: 0.6)),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('GMの格', style: TextStyle(fontSize: 9, color: GmColors.sub)),
+          Text(tr('GMの格', 'GM Lvl'), style: TextStyle(fontSize: 9, color: GmColors.sub)),
           Text('Lv${car.gmLevel}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: GmColors.gold)),
         ]),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/lang.dart';
 
 import '../gm/profile.dart';
 import 'gm/home_screen.dart';
@@ -29,7 +30,7 @@ class _BasketballCareerAppState extends State<BasketballCareerApp> {
       theme: _theme,
       darkTheme: _theme,
       // 幅の広い端末(iPad など)では、画面全体をそのまま大きくする(カードや絵が小さく、余白だらけにならないように)。
-      builder: (context, child) => TabletScale(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => appMediaClamp(context, TabletScale(child: child ?? const SizedBox.shrink())),
       home: FutureBuilder<bool>(
         future: _loaded,
         builder: (context, snap) {
@@ -106,7 +107,7 @@ class AchievementDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AlertDialog(
         icon: const Icon(Icons.emoji_events_rounded, color: GmColors.gold, size: 44),
-        title: Text('実績「${achievement.title}」'),
+        title: Text(tr('実績「${achievement.title}」', 'Achievement: ${achievement.title}')),
         content: Text(
           achievement.text,
           textAlign: TextAlign.center,
@@ -118,6 +119,12 @@ class AchievementDialog extends StatelessWidget {
 /// 画面全体を、[designWidth] / [uiScale] の幅で作って縮めて(iPad では拡大して)出す。押す位置も一緒に変わる。
 /// 作る基準は横向きのスマホ(844x390)。2026-11-14 ユーザー「もう少し文字小さくても良いので、質を上げる」で、
 /// 全体を 0.85 倍で描くようにした(844幅のスマホでは、約990幅の画面として組む。字も余白も一度に小さくなる)。
+/// 端末の「文字を大きく」を 1.15 倍までに抑える(横画面の表は詰まっているので、それ以上は英語でも日本語でも枠から溢れる)。
+Widget appMediaClamp(BuildContext context, Widget child) {
+  final mq = MediaQuery.of(context);
+  return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.15)), child: child);
+}
+
 class TabletScale extends StatelessWidget {
   const TabletScale({super.key, required this.child});
   final Widget child;

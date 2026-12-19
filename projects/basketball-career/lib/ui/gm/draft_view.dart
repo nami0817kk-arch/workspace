@@ -6,6 +6,7 @@ import '../../gm/draft_show.dart';
 import '../../gm/league.dart';
 import '../../gm/personality.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../../monetization/monetization.dart';
 import '../gm_controller.dart';
 import 'common.dart';
@@ -13,6 +14,9 @@ import 'draft_show_screen.dart';
 import 'gm_table.dart';
 import 'motion.dart';
 import 'style.dart';
+
+/// 幅の「〜」。
+String get _to => tr('〜', '-');
 
 /// 候補の並べ方。
 enum _Sort { mock, mid, board }
@@ -117,13 +121,13 @@ class _DraftViewState extends State<DraftView> {
                       if (taken.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         GmTable(
-                          title: 'ここまでの指名(${taken.length})',
+                          title: tr('ここまでの指名(${taken.length})', 'Picks so far (${taken.length})'),
                           rowHeight: 24,
-                          cols: const [
-                            GmCol('順', width: 26),
-                            GmCol('', width: 24),
-                            GmCol('選手', flex: 1, align: TextAlign.left),
-                            GmCol('位', width: 30),
+                          cols: [
+                            GmCol(tr('順', '#'), width: 26),
+                            const GmCol('', width: 24),
+                            GmCol(tr('選手', 'Player'), flex: 1, align: TextAlign.left),
+                            GmCol(tr('位', 'Pos'), width: pick(30.0, 32.0)),
                           ],
                           rows: [
                             for (final (k, p) in taken)
@@ -151,30 +155,35 @@ class _DraftViewState extends State<DraftView> {
   List<Widget> _rumorLine(Career car) {
     final r = car.draftRumors();
     if (r.isEmpty) return const [];
-    String line((int, int, Prospect) x) => '${x.$1}番 ${car.teams[x.$2].def.short}→${x.$3.player.name}${car.workedOut.contains(x.$3.player.id) ? '(ワークアウトの話が漏れた)' : ''}';
+    String line((int, int, Prospect) x) {
+      final leak = car.workedOut.contains(x.$3.player.id);
+      final short = car.teams[x.$2].def.short;
+      final name = x.$3.player.name;
+      return tr('${x.$1}番 $short→$name${leak ? '(ワークアウトの話が漏れた)' : ''}', '#${x.$1} $short: $name${leak ? ' (workout leaked)' : ''}');
+    }
     return [
       InkWell(
         key: const Key('draft-rumors'),
         onTap: () => showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('ドラフトのうわさ'),
+            title: Text(tr('ドラフトのうわさ', 'Draft rumors')),
             content: SizedBox(
               width: 460,
               child: SingleChildScrollView(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  const Text('次のこちらの指名までに、ほかのチームが狙っているらしい候補(当たるとは限らない)。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('次のこちらの指名までに、ほかのチームが狙っているらしい候補(当たるとは限らない)。', 'Prospects other teams reportedly want before your next pick (not guaranteed).'), style: TextStyle(fontSize: 12, color: GmColors.sub)),
                   const SizedBox(height: 6),
-                  for (final x in r) Text('・${line(x)}', style: const TextStyle(fontSize: 13, height: 1.5)),
+                  for (final x in r) Text(tr('・${line(x)}', '- ${line(x)}'), style: const TextStyle(fontSize: 13, height: 1.5)),
                 ]),
               ),
             ),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('閉じる'))],
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('閉じる', 'Close')))],
           ),
         ),
         child: Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Text('うわさ: ${r.take(3).map(line).join('、')}${r.length > 3 ? ' ほか' : ''}',
+          child: Text(tr('うわさ: ${r.take(3).map(line).join('、')}${r.length > 3 ? ' ほか' : ''}', 'Rumors: ${r.take(3).map(line).join(', ')}${r.length > 3 ? ' and more' : ''}'),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: GmColors.gold)),
         ),
       ),
@@ -199,11 +208,13 @@ class _DraftViewState extends State<DraftView> {
               children: [
                 const Icon(Icons.how_to_reg_rounded, color: GmColors.ball, size: 18),
                 const SizedBox(width: 6),
-                Text(pick == null ? 'ドラフト' : '${car.draftAt + 1}番目の指名(${pick.round}巡目)', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(pick == null ? tr('ドラフト', 'Draft') : tr('${car.draftAt + 1}番目の指名(${pick.round}巡目)', 'Pick ${car.draftAt + 1} (Round ${pick.round})'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    myPicks.isEmpty ? 'もう指名権がない。他チームの指名が終わるまで進める' : 'こちらの番: ${myPicks.map((k) => '$k番目').join('・')}',
+                    myPicks.isEmpty
+                        ? tr('もう指名権がない。他チームの指名が終わるまで進める', 'No picks left. Advance until the draft ends')
+                        : tr('こちらの番: ${myPicks.map((k) => '$k番目').join('・')}', 'Your pick: ${myPicks.map((k) => '#$k').join(', ')}'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.gold),
@@ -211,27 +222,27 @@ class _DraftViewState extends State<DraftView> {
                 ),
                 const Icon(Icons.travel_explore_rounded, size: 15, color: GmColors.sub),
                 const SizedBox(width: 4),
-                Text('スカウト 残り${car.scoutsLeft}・ワークアウト 残り${car.workoutsLeft}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                Text(tr('スカウト 残り${car.scoutsLeft}・ワークアウト 残り${car.workoutsLeft}', 'Scouts left ${car.scoutsLeft} / Workouts left ${car.workoutsLeft}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 if (car.lotteryPre.isNotEmpty)
                   TextButton(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => LotteryScreen(c: c))),
-                    child: const Text('くじ', style: TextStyle(fontSize: 12)),
+                    child: Text(tr('くじ', 'Lottery'), style: TextStyle(fontSize: 12)),
                   ),
                 if (car.canAddScouts)
                   TextButton.icon(
                     onPressed: c.busy ? null : () => _moreScouts(context),
                     icon: Icon(c.needsAd ? Icons.smart_display_rounded : Icons.add_rounded, size: 15),
-                    label: Text(c.needsAd ? '動画で+2' : '+2', style: const TextStyle(fontSize: 12)),
+                    label: Text(c.needsAd ? tr('動画で+2', 'Ad: +2') : '+2', style: const TextStyle(fontSize: 12)),
                   ),
               ],
             ),
             Text(
               [
-                if (myPicks.isNotEmpty) '欲しい選手の「指名」を押す(迷ったら予想順位が高い選手)',
-                if (before != null && before > 0) '次の指名までに$before人取られる(予想順位が赤い選手)',
-                if (car.prepScouted > 0) 'シーズン中の下調べで${car.prepScouted}人を調査済み',
-                '契約中 ${car.signedCount}人(オフは$offseasonRoster人まで・開幕までに$maxRoster人)',
-              ].join('・'),
+                if (myPicks.isNotEmpty) tr('欲しい選手の「指名」を押す(迷ったら予想順位が高い選手)', 'Tap "Pick" on the player you want (if unsure, the top mock rank)'),
+                if (before != null && before > 0) tr('次の指名までに$before人取られる(予想順位が赤い選手)', '${plural(before, 'player')} go before your pick (red mock ranks)'),
+                if (car.prepScouted > 0) tr('シーズン中の下調べで${car.prepScouted}人を調査済み', '${plural(car.prepScouted, 'prospect')} pre-scouted in season'),
+                tr('契約中 ${car.signedCount}人(オフは$offseasonRoster人まで・開幕までに$maxRoster人)', 'Signed: ${car.signedCount} (offseason max $offseasonRoster, $maxRoster by opening night)'),
+              ].join(tr('・', ' / ')),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 11, color: GmColors.sub, height: 1.4),
@@ -245,7 +256,7 @@ class _DraftViewState extends State<DraftView> {
                     Expanded(
                       child: Text(car.draftProblem!, style: const TextStyle(color: GmColors.bad, fontSize: 12)),
                     ),
-                    OutlinedButton(onPressed: _pass, child: const Text('この指名を見送る')),
+                    OutlinedButton(onPressed: _pass, child: Text(tr('この指名を見送る', 'Skip this pick'))),
                   ],
                 ),
               ),
@@ -257,12 +268,12 @@ class _DraftViewState extends State<DraftView> {
                   tilePadding: EdgeInsets.zero,
                   visualDensity: const VisualDensity(vertical: -4),
                   minTileHeight: 26,
-                  title: Text('このオフの知らせ(${car.news.length})', style: const TextStyle(fontSize: 12)),
+                  title: Text(tr('このオフの知らせ(${car.news.length})', 'Offseason news (${car.news.length})'), style: const TextStyle(fontSize: 12)),
                   children: [
                     for (final n in car.news)
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Text('・$n', style: const TextStyle(fontSize: 12, height: 1.5)),
+                        child: Text(tr('・$n', '- $n'), style: const TextStyle(fontSize: 12, height: 1.5)),
                       ),
                   ],
                 ),
@@ -281,11 +292,11 @@ class _DraftViewState extends State<DraftView> {
     return ListView(
       children: [
         GmTable(
-          title: _sort == _Sort.board ? '自分のボード(${open.length}人)' : '候補($total人)',
+          title: _sort == _Sort.board ? tr('自分のボード(${open.length}人)', 'My board (${open.length})') : tr('候補($total人)', 'Prospects ($total)'),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final (s, label) in [(_Sort.mock, '予想順'), (_Sort.mid, '見込み順'), (_Sort.board, '注目だけ(${car.board.length})')])
+              for (final (s, label) in [(_Sort.mock, tr('予想順', 'Mock')), (_Sort.mid, tr('見込み順', 'Proj. OVR')), (_Sort.board, tr('注目だけ(${car.board.length})', 'Starred (${car.board.length})'))])
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: ChoiceChip(
@@ -301,12 +312,12 @@ class _DraftViewState extends State<DraftView> {
           ),
           rowHeight: 30,
           cols: [
-            sortCol('予想', _Sort.mock, width: 30),
+            sortCol(tr('予想', 'Mock'), _Sort.mock, width: pick(30.0, 36.0)),
             sortCol('☆', _Sort.board, width: 24),
-            const GmCol('選手', flex: 3, align: TextAlign.left),
-            const GmCol('位', width: 28),
-            const GmCol('歳', width: 24),
-            if (wide) const GmCol('去年 点-リ-ア', width: 86),
+            GmCol(tr('選手', 'Player'), flex: 3, align: TextAlign.left),
+            GmCol(tr('位', 'Pos'), width: pick(28.0, 32.0)),
+            GmCol(tr('歳', 'Age'), width: pick(24.0, 30.0)),
+            if (wide) GmCol(tr('去年 点-リ-ア', 'PPG-RPG-APG'), width: pick(86.0, 104.0)),
             sortCol('OVR', _Sort.mid, width: wide ? 82 : 66),
             GmCol('POT', width: wide ? 82 : 66),
             GmCol('', width: car.myTurn ? 124 : 70, align: TextAlign.right),
@@ -339,7 +350,7 @@ class _DraftViewState extends State<DraftView> {
                           child: fitText(pl.name, style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        if (p.scouted) ...[const SizedBox(width: 4), const PopIn(child: Tag('調査済', color: GmColors.gold))],
+                        if (p.scouted) ...[const SizedBox(width: 4), PopIn(child: Tag(tr('調査済', 'Scouted'), color: GmColors.gold))],
                       ],
                     ),
                     Text(pl.pos.short, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
@@ -352,8 +363,8 @@ class _DraftViewState extends State<DraftView> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (!p.scouted) miniButton('スカウト', car.scoutsLeft > 0 && !c.busy ? () => c.scoutProspect(p) : null),
-                          if (car.myTurn) ...[const SizedBox(width: 4), miniButton('指名', canPick ? () => _pick(p) : null, filled: true)],
+                          if (!p.scouted) miniButton(tr('スカウト', 'Scout'), car.scoutsLeft > 0 && !c.busy ? () => c.scoutProspect(p) : null),
+                          if (car.myTurn) ...[const SizedBox(width: 4), miniButton(tr('指名', 'Pick'), canPick ? () => _pick(p) : null, filled: true)],
                         ],
                       ),
                     ),
@@ -365,13 +376,13 @@ class _DraftViewState extends State<DraftView> {
           ],
         ),
         if (_sort == _Sort.board && open.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
-            child: Text('候補の☆を押すと、ここに並ぶ(押した順)。', style: TextStyle(color: GmColors.sub, fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(tr('候補の☆を押すと、ここに並ぶ(押した順)。', 'Star a prospect to list him here (in the order starred)'), style: TextStyle(color: GmColors.sub, fontSize: 12)),
           ),
-        const Padding(
-          padding: EdgeInsets.only(top: 4),
-          child: Text('OVR・POT は見えている幅(スカウトで狭まる)。行を押すと右に経歴・身体測定・見立て。', style: TextStyle(fontSize: 10, color: GmColors.sub)),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(tr('OVR・POT は見えている幅(スカウトで狭まる)。行を押すと右に経歴・身体測定・見立て。', 'OVR and POT show a range (narrows with scouting). Tap a row for background, measurements and outlook.'), style: TextStyle(fontSize: 10, color: GmColors.sub)),
         ),
       ],
     );
@@ -379,9 +390,9 @@ class _DraftViewState extends State<DraftView> {
 
   Future<void> _moreScouts(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final g = await c.scoutsWithAd(onWaiting: () => messenger.showSnackBar(const SnackBar(content: Text('動画を読み込んでいます…'))));
+    final g = await c.scoutsWithAd(onWaiting: () => messenger.showSnackBar(SnackBar(content: Text(tr('動画を読み込んでいます…', 'Loading ad...')))));
     if (g == RecoverGate.unavailable) {
-      messenger.showSnackBar(const SnackBar(content: Text('動画の準備ができていません。少し待ってからもう一度。')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('動画の準備ができていません。少し待ってからもう一度。', 'Ad not ready. Wait a moment and try again.'))));
     }
   }
 }
@@ -400,7 +411,7 @@ class _RangeCell extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        '${shown(lo.round())}〜${shown(hi.round())}',
+        '${shown(lo.round())}$_to${shown(hi.round())}',
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: GmColors.ovr(hi.round())),
       ),
@@ -484,7 +495,7 @@ class _ProspectPanel extends StatelessWidget {
               lo: lo,
               hi: hi,
               builder: (context, l, h) => Text(
-                '${shown(l.round())}〜${shown(h.round())}',
+                '${shown(l.round())}$_to${shown(h.round())}',
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.ovr(h.round())),
               ),
             ),
@@ -515,15 +526,18 @@ class _ProspectPanel extends StatelessWidget {
               Tag(pl.pos.short),
             ],
           ),
-          Text('${pl.age}歳・${backgroundOf(p)}・予想$rank位', maxLines: 2, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
+          Text(tr('${pl.age}歳・${backgroundOf(p)}・予想$rank位', 'Age ${pl.age} / ${backgroundOf(p)} / Mock #$rank'), maxLines: 2, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
           // 媒体ごとの模擬ドラフト(同じ候補でも順位が違う)
           Text(
-            '各社の予想: ${[for (var m = 0; m < mockMedia.length; m++) '${mockMedia[m]}${mediaRanks(car.prospects, m)[p] ?? '-'}位'].join('・')}',
+            tr(
+              '各社の予想: ${[for (var m = 0; m < mockMedia.length; m++) '${mockMedia[m]}${mediaRanks(car.prospects, m)[p] ?? '-'}位'].join('・')}',
+              'Mock drafts: ${[for (var m = 0; m < mockMedia.length; m++) '${mockMedia[m]} #${mediaRanks(car.prospects, m)[p] ?? '-'}'].join(', ')}',
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 10, color: GmColors.sub),
           ),
-          head('見立て'),
+          head(tr('見立て', 'Outlook')),
           range('OVR', p.ovrLo, p.ovrHi),
           range('POT', p.potLo, p.potHi),
           AnimatedSize(
@@ -547,21 +561,25 @@ class _ProspectPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (p.scouted) ...[
-                    line('得意', good.map((a) => a.label).join('・'), color: GmColors.good),
-                    line('苦手', bad.label, color: GmColors.bad),
-                    line('性格', personalityOf(pl).line, color: GmColors.gold),
+                    line(tr('得意', 'Strengths'), good.map((a) => a.label).join(tr('・', ', ')), color: GmColors.good),
+                    line(tr('苦手', 'Weakness'), bad.label, color: GmColors.bad),
+                    line(tr('性格', 'Personality'), personalityOf(pl).line, color: GmColors.gold),
                     Text(
-                      '${personalityOf(pl).value.text}。${personalityOf(pl).traits.map((t) => t.text).join('。')}。',
+                      tr(
+                        '${personalityOf(pl).value.text}。${personalityOf(pl).traits.map((t) => t.text).join('。')}。',
+                        '${personalityOf(pl).value.text}. ${personalityOf(pl).traits.map((t) => t.text).join('. ')}.',
+                      ),
                       style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4),
                     ),
                   ] else ...[
-                    line('得意・苦手・性格', 'スカウトで分かる'),
+                    line(tr('得意・苦手・性格', 'Strengths / weakness / personality'), tr('スカウトで分かる', 'Revealed by scouting')),
                     Builder(
                       builder: (_) {
                         final k = (car.me.staffLevel(Staff.scout) - 1).clamp(0, 2);
                         final om = (p.ovrLo + p.ovrHi) ~/ 2, pm = (p.potLo + p.potHi) ~/ 2;
+                        final ov = shown(om + scoutOvrHalf[k]) - shown(om), pt = shown(pm + scoutPotHalf[k]) - shown(pm);
                         return Text(
-                          'いまのスカウト(段階${k + 1})なら OVR ±${shown(om + scoutOvrHalf[k]) - shown(om)}・POT ±${shown(pm + scoutPotHalf[k]) - shown(pm)} ほどまで狭まる',
+                          tr('いまのスカウト(段階${k + 1})なら OVR ±$ov・POT ±$pt ほどまで狭まる', 'With your scout (level ${k + 1}), OVR narrows to +/-$ov and POT to +/-$pt'),
                           style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4),
                         );
                       },
@@ -571,13 +589,13 @@ class _ProspectPanel extends StatelessWidget {
               ),
             ),
           ),
-          head('コンバイン(身体測定)'),
-          line('身長・体重', '${h}cm・${w}kg'),
-          line('ウイングスパン', '${span}cm'),
-          line('垂直跳び', '${cb.vertical}cm'),
-          line('4分の3コート', '${cb.sprint}秒'),
-          head('去年の成績(1試合あたり)'),
-          line('得点・リバ・アシ', '${st.ppg}点 ${st.rpg}リ ${st.apg}ア'),
+          head(tr('コンバイン(身体測定)', 'Combine')),
+          line(tr('身長・体重', 'Height / weight'), tr('${h}cm・${w}kg', '${h}cm / ${w}kg')),
+          line(tr('ウイングスパン', 'Wingspan'), '${span}cm'),
+          line(tr('垂直跳び', 'Vertical'), '${cb.vertical}cm'),
+          line(tr('4分の3コート', '3/4-court sprint'), tr('${cb.sprint}秒', '${cb.sprint}s')),
+          head(tr('去年の成績(1試合あたり)', 'Last year (per game)')),
+          line(tr('得点・リバ・アシ', 'PTS / REB / AST'), tr('${st.ppg}点 ${st.rpg}リ ${st.apg}ア', '${st.ppg} / ${st.rpg} / ${st.apg}')),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -586,7 +604,7 @@ class _ProspectPanel extends StatelessWidget {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(30), padding: EdgeInsets.zero),
                   onPressed: c.busy ? null : () => c.toggleBoard(p),
                   icon: PopIcon(on: starred, onIcon: Icons.star_rounded, offIcon: Icons.star_border_rounded, size: 16, onColor: GmColors.gold),
-                  label: Text(starred ? '注目を外す' : '注目する', style: const TextStyle(fontSize: 12)),
+                  label: Text(starred ? tr('注目を外す', 'Unstar') : tr('注目する', 'Star'), style: const TextStyle(fontSize: 12)),
                 ),
               ),
               if (!p.scouted) ...[
@@ -595,7 +613,7 @@ class _ProspectPanel extends StatelessWidget {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(30), padding: EdgeInsets.zero),
                     onPressed: car.scoutsLeft > 0 && !c.busy ? () => c.scoutProspect(p) : null,
-                    child: Text('スカウト(残り${car.scoutsLeft})', style: const TextStyle(fontSize: 12)),
+                    child: Text(tr('スカウト(残り${car.scoutsLeft})', 'Scout (${car.scoutsLeft} left)'), style: const TextStyle(fontSize: 12)),
                   ),
                 ),
               ],
@@ -608,19 +626,19 @@ class _ProspectPanel extends StatelessWidget {
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(30), padding: EdgeInsets.zero),
               onPressed: car.workoutsLeft > 0 && !c.busy ? () => c.workout(p) : null,
               icon: const Icon(Icons.fitness_center_rounded, size: 15),
-              label: Text('ワークアウトに呼ぶ(残り${car.workoutsLeft})・正確に分かるが狙いが漏れる', style: const TextStyle(fontSize: 11.5)),
+              label: Text(tr('ワークアウトに呼ぶ(残り${car.workoutsLeft})・正確に分かるが狙いが漏れる', 'Workout (${car.workoutsLeft} left): exact ratings, leaks your target'), style: const TextStyle(fontSize: 11.5)),
             ),
           ] else if (car.workedOut.contains(p.player.id))
-            const Padding(
-              padding: EdgeInsets.only(top: 6),
-              child: Text('ワークアウト済み: 力は正確。ほかのチームもこの候補を高く見ている', style: TextStyle(fontSize: 11.5, color: GmColors.gold)),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(tr('ワークアウト済み: 力は正確。ほかのチームもこの候補を高く見ている', 'Worked out: ratings exact. Other teams rate him higher too'), style: TextStyle(fontSize: 11.5, color: GmColors.gold)),
             ),
           if (car.myTurn && p.pickedBy == null) ...[
             const SizedBox(height: 6),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(34)),
               onPressed: car.canDraftPick && !c.busy ? () => onPick(p) : null,
-              child: const Text('指名する', style: TextStyle(fontSize: 14)),
+              child: Text(tr('指名する', 'Draft him'), style: TextStyle(fontSize: 14)),
             ),
           ],
         ],

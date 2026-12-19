@@ -4,6 +4,7 @@
 /// 乱数は使わず、シーズンの年(1年目は2026年の秋に開幕)で曜日が決まる。
 library;
 
+import '../l10n/lang.dart';
 import 'league.dart';
 
 /// 開幕の年(1年目は2026年)。
@@ -21,10 +22,14 @@ int roundOffset(int round) {
 /// [season] の [round] 節目の日付。
 DateTime roundDate(int season, int round) => DateTime.utc(seasonYear(season), 10, 21).add(Duration(days: roundOffset(round)));
 
-const _weekdays = ['月', '火', '水', '木', '金', '土', '日'];
+const _weekdays = [Say('月', 'Mon'), Say('火', 'Tue'), Say('水', 'Wed'), Say('木', 'Thu'), Say('金', 'Fri'), Say('土', 'Sat'), Say('日', 'Sun')];
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /// 「11月3日(月)」。
-String dateLabel(DateTime d) => '${d.month}月${d.day}日(${_weekdays[d.weekday - 1]})';
+String dateLabel(DateTime d) {
+  final w = _weekdays[d.weekday - 1];
+  return tr('${d.month}月${d.day}日($w)', '$w, ${_months[d.month - 1]} ${d.day}');
+}
 
 /// 「11/3」。
 String dateShort(DateTime d) => '${d.month}/${d.day}';
@@ -50,10 +55,10 @@ int roundsLeftInMonth(int season, int from) {
 }
 
 /// オフの時期の目安(見出し用)。
-const offseasonMonths = {
-  'playoffs': '4月中旬〜6月',
-  'seasonEnd': '6月',
-  'draft': '6月下旬',
-  'contracts': '7月',
-  'preseason': '9月下旬',
-};
+Map<String, String> get offseasonMonths => {
+      'playoffs': tr('4月中旬〜6月', 'mid-Apr to Jun'),
+      'seasonEnd': tr('6月', 'Jun'),
+      'draft': tr('6月下旬', 'late Jun'),
+      'contracts': tr('7月', 'Jul'),
+      'preseason': tr('9月下旬', 'late Sep'),
+    };

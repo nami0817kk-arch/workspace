@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/links.dart';
+import '../l10n/lang.dart';
 import '../monetization/monetization.dart';
 import '../sound/sound.dart';
 import 'howto_screen.dart';
@@ -57,7 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _openLink(Uri url) async {
     final messenger = ScaffoldMessenger.of(context);
     if (!await Links.open(url)) {
-      messenger.showSnackBar(SnackBar(content: Text('ページを開けなかった: $url')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('ページを開けなかった: $url', 'Could not open the page: $url'))));
     }
   }
 
@@ -85,7 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final m = widget.money;
     return Scaffold(
-      appBar: AppBar(title: const Text('設定')),
+      appBar: AppBar(title: Text(tr('設定', 'Settings'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -99,8 +100,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         SwitchListTile(
                           secondary: const Icon(Icons.volume_up_rounded),
-                          title: const Text('効果音'),
-                          subtitle: const Text('区切りのブザー・契約やトレードの成立音など。'),
+                          title: Text(tr('効果音', 'Sound effects')),
+                          subtitle: Text(tr('区切りのブザー・契約やトレードの成立音など。', 'Buzzers, contract and trade sounds, and more.')),
                           value: Sfx.enabled,
                           onChanged: (v) async {
                             setState(() => Sfx.enabled = v);
@@ -130,7 +131,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       ListTile(
                         leading: const Icon(Icons.help_outline),
-                        title: const Text('遊び方'),
+                        title: Text(tr('遊び方', 'How to play')),
                         onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                                 builder: (_) => const HowToScreen())),
@@ -138,22 +139,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       // プライバシーポリシーはアプリの中からも開けること(Apple 5.1.1)
                       ListTile(
                         leading: const Icon(Icons.privacy_tip_outlined),
-                        title: const Text('プライバシーポリシー'),
+                        title: Text(tr('プライバシーポリシー', 'Privacy policy')),
                         trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                         onTap: () => _openLink(Links.privacy),
                       ),
                       // 不適切な広告を報告できる手段を用意すること(Apple 2.5.18)
                       ListTile(
                         leading: const Icon(Icons.support_agent_rounded),
-                        title: const Text('問い合わせ・広告の報告'),
+                        title: Text(tr('問い合わせ・広告の報告', 'Contact / report an ad')),
                         trailing: const Icon(Icons.open_in_new_rounded, size: 18),
                         onTap: () => _openLink(Links.support),
                       ),
                       ListTile(
                         leading: const Icon(Icons.description_outlined),
-                        title: const Text('ライセンス'),
+                        title: Text(tr('ライセンス', 'Licenses')),
                         onTap: () => showLicensePage(
-                            context: context, applicationName: 'バスケGM'),
+                            context: context, applicationName: tr('バスケGM', 'Basuke GM')),
                       ),
                     ],
                   ),
@@ -199,19 +200,19 @@ class _RemoveAdsCard extends StatelessWidget {
               Icon(adFree ? Icons.check_circle_rounded : Icons.block_rounded, color: adFree ? Colors.green : cs.primary),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(adFree ? '広告を消しています' : '広告を消す', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                child: Text(adFree ? tr('広告を消しています', 'Ads removed') : tr('広告を消す', 'Remove Ads'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
               if (!adFree && price != null)
-                Text('$price・買い切り', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: cs.primary)),
+                Text(tr('$price・買い切り', '$price, one-time'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: cs.primary)),
             ]),
             const SizedBox(height: 8),
             if (adFree)
-              const Text('お買い上げありがとうございます。全画面広告は出ず、スカウトの追加とオーナーの説得も動画なしで使えます。',
-                  style: TextStyle(fontSize: 14, height: 1.4))
+              Text(tr('お買い上げありがとうございます。全画面広告は出ず、スカウトの追加とオーナーの説得も動画なしで使えます。', 'Thank you! No more full-screen ads, and extra scouting and owner persuasion work without videos.'),
+                  style: const TextStyle(fontSize: 14, height: 1.4))
             else ...[
-              line(Icons.tv_off_rounded, '30試合ごとと、新しいシーズンに入るときの全画面広告が出なくなる'),
-              line(Icons.play_disabled_rounded, 'スカウトの追加とオーナーの説得が、動画を見ずに使える(回数は同じ)'),
-              line(Icons.all_inclusive_rounded, '一度買えばずっと。月額ではない'),
+              line(Icons.tv_off_rounded, tr('30試合ごとと、新しいシーズンに入るときの全画面広告が出なくなる', 'No more full-screen ads every 30 games or at the start of a season')),
+              line(Icons.play_disabled_rounded, tr('スカウトの追加とオーナーの説得が、動画を見ずに使える(回数は同じ)', 'Extra scouting and owner persuasion work without videos (same number of uses)')),
+              line(Icons.all_inclusive_rounded, tr('一度買えばずっと。月額ではない', 'Buy once, keep it forever. Not a subscription')),
               if (price != null) ...[
                 const SizedBox(height: 10),
                 FilledButton(
@@ -220,7 +221,7 @@ class _RemoveAdsCard extends StatelessWidget {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                   child: busy
                       ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text('広告を消す($price)', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      : Text(tr('広告を消す($price)', 'Remove Ads ($price)'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ],
             ],
@@ -230,7 +231,7 @@ class _RemoveAdsCard extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: busy ? null : onRestore,
                   icon: const Icon(Icons.restore_rounded, size: 18),
-                  label: Text(adFree ? '購入を復元' : '購入を復元(機種を変えた人はこちら)'),
+                  label: Text(adFree ? tr('購入を復元', 'Restore Purchases') : tr('購入を復元(機種を変えた人はこちら)', 'Restore Purchases (if you changed devices)')),
                 ),
               ),
           ],

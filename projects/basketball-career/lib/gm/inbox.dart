@@ -1,16 +1,19 @@
+import '../l10n/lang.dart';
+
 /// 受信箱に届く知らせ。オーナー・選手・リーグ・スタッフから。返事を選ぶものと、読むだけのものがある。
 enum Sender {
-  owner('オーナー'),
-  player('選手'),
-  league('リーグ'),
-  staff('スタッフ'),
+  owner(Say('オーナー', 'Owner')),
+  player(Say('選手', 'Player')),
+  league(Say('リーグ', 'League')),
+  staff(Say('スタッフ', 'Staff')),
 
   // 保存は番号なので、増やすときは後ろに足す
-  agent('代理人'),
-  press('記者');
+  agent(Say('代理人', 'Agent')),
+  press(Say('記者', 'Press'));
 
-  const Sender(this.label);
-  final String label;
+  const Sender(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// 知らせの種類(返事の効き目が種類ごとに決まる)。

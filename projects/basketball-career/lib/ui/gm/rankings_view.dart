@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import 'common.dart';
 import 'gm_table.dart';
 import 'player_card.dart';
@@ -10,17 +11,18 @@ import 'style.dart';
 
 /// 個人ランキングの項目。
 enum _Cat {
-  pts('得点'),
-  reb('リバウンド'),
-  ast('アシスト'),
-  stl('スティール'),
-  blk('ブロック'),
-  fg('FG%'),
-  tp('3P成功'),
-  ovr('OVR');
+  pts(Say('得点', 'Points')),
+  reb(Say('リバウンド', 'Rebounds')),
+  ast(Say('アシスト', 'Assists')),
+  stl(Say('スティール', 'Steals')),
+  blk(Say('ブロック', 'Blocks')),
+  fg(Say('FG%', 'FG%')),
+  tp(Say('3P成功', '3PM')),
+  ovr(Say('OVR', 'OVR'));
 
-  const _Cat(this.label);
-  final String label;
+  const _Cat(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// リーグのランキング(2026-11-16、ユーザー「リーグ内でのランキングがない」)。
@@ -104,15 +106,17 @@ class _RankingsViewState extends State<RankingsView> {
                   ),
                 ),
               GmTable(
-                title: noStats ? '個人ランキング(OVR。シーズンが始まると成績で並ぶ)' : '個人ランキング($minGp試合以上)',
+                title: noStats
+                    ? tr('個人ランキング(OVR。シーズンが始まると成績で並ぶ)', 'Player rankings (OVR; ranked by stats once the season starts)')
+                    : tr('個人ランキング($minGp試合以上)', 'Player rankings (min. ${plural(minGp, 'game')})'),
                 rowHeight: 26,
                 cols: [
                   const GmCol('#', width: 26),
                   const GmCol('', width: 22),
-                  const GmCol('選手', flex: 1, align: TextAlign.left),
-                  const GmCol('位', width: 26),
-                  const GmCol('歳', width: 24),
-                  const GmCol('試', width: 26),
+                  GmCol(tr('選手', 'Player'), flex: 1, align: TextAlign.left),
+                  GmCol(tr('位', 'Pos'), width: 26),
+                  GmCol(tr('歳', 'Age'), width: 28),
+                  GmCol(tr('試', 'GP'), width: 26),
                   GmCol(cat.label, width: 64, align: TextAlign.right, sorted: true),
                 ],
                 rows: [
@@ -137,7 +141,10 @@ class _RankingsViewState extends State<RankingsView> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    '自分のチームの最上位: ${list[mineBest].$1.name}(${mineBest + 1}位・${_fmt(_value(list[mineBest].$1, cat), cat)})',
+                    tr(
+                      '自分のチームの最上位: ${list[mineBest].$1.name}(${mineBest + 1}位・${_fmt(_value(list[mineBest].$1, cat), cat)})',
+                      'Your top player: ${list[mineBest].$1.name} (#${mineBest + 1}, ${_fmt(_value(list[mineBest].$1, cat), cat)})',
+                    ),
                     style: const TextStyle(fontSize: 11, color: GmColors.ball),
                   ),
                 ),
@@ -159,16 +166,16 @@ class _RankingsViewState extends State<RankingsView> {
     final rows = [...car.teams]..sort((a, b) => keys[_teamSort](b).compareTo(keys[_teamSort](a)));
     GmCol col(String l, int k, double w) => GmCol(l, width: w, sorted: _teamSort == k, onTap: () => setState(() => _teamSort = k));
     return GmTable(
-      title: 'チームの順',
+      title: tr('チームの順', 'Team rankings'),
       rowHeight: 24,
       cols: [
         const GmCol('#', width: 24),
-        const GmCol('チーム', flex: 1, align: TextAlign.left),
-        col('戦力', 0, 40),
-        col('勝率', 1, 42),
-        col('得点', 2, 42),
-        col('若さ', 3, 36),
-        col('年俸', 4, 72),
+        GmCol(tr('チーム', 'Team'), flex: 1, align: TextAlign.left),
+        col(tr('戦力', 'Str'), 0, 40),
+        col(tr('勝率', 'Win%'), 1, 42),
+        col(tr('得点', 'PPG'), 2, 42),
+        col(tr('若さ', 'Youth'), 3, pick(36, 44)),
+        col(tr('年俸', 'Payroll'), 4, 72),
       ],
       rows: [
         for (final (i, t) in rows.indexed)
@@ -181,7 +188,7 @@ class _RankingsViewState extends State<RankingsView> {
                 Expanded(child: Text(t.def.short, maxLines: 1, overflow: TextOverflow.ellipsis)),
               ],
             ),
-            numCell('${car.strengthRank(t.index) + 1}位', color: GmColors.sub),
+            numCell(tr('${car.strengthRank(t.index) + 1}位', '#${car.strengthRank(t.index) + 1}'), color: GmColors.sub),
             numCell(
               t.wins + t.losses == 0
                   ? '-'

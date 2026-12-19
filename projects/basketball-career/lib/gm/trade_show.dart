@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'league.dart';
 import 'player.dart';
@@ -94,17 +95,17 @@ TradeResult tradeResult(Career c, TradeSnap s) {
 
   final ratio = s.valueOut <= 0 ? (s.valueIn > 0 ? 2.0 : 1.0) : s.valueIn / s.valueOut;
   final (grade, label) = ratio >= 1.3
-      ? ('A', '大きく得した')
+      ? ('A', tr('大きく得した', 'Big win'))
       : ratio >= 1.05
-          ? ('B', '少し得した')
+          ? ('B', tr('少し得した', 'Slight win'))
           : ratio >= 0.85
-              ? ('C', '釣り合い')
-              : ('D', '払いすぎ');
+              ? ('C', tr('釣り合い', 'Even'))
+              : ('D', tr('払いすぎ', 'Overpaid'));
   final modeNote = switch (me.mode) {
-    TeamMode.contend => '今勝つ方針で見た値打ち(今の力を重く見る)',
-    TeamMode.rebuild => '立て直しの方針で見た値打ち(若さと指名権を重く見る)',
-    TeamMode.cutCost => '節約の方針で見た値打ち(年俸の安さを重く見る)',
-    TeamMode.balanced => 'バランスの方針で見た値打ち',
+    TeamMode.contend => tr('今勝つ方針で見た値打ち(今の力を重く見る)', 'Value under a win-now approach (current ability weighs more)'),
+    TeamMode.rebuild => tr('立て直しの方針で見た値打ち(若さと指名権を重く見る)', 'Value under a rebuilding approach (youth and picks weigh more)'),
+    TeamMode.cutCost => tr('節約の方針で見た値打ち(年俸の安さを重く見る)', 'Value under a cost-cutting approach (cheap salary weighs more)'),
+    TeamMode.balanced => tr('バランスの方針で見た値打ち', 'Value under a balanced approach'),
   };
   return TradeResult(
     snap: s,

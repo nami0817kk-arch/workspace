@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../gm/career.dart';
 import '../../gm/league.dart';
+import '../../gm/names.dart';
+import '../../l10n/lang.dart';
 import '../../sound/sound.dart';
 import 'common.dart';
 import 'motion.dart';
@@ -62,10 +64,10 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
     final titles = car.champs.where((c) => c[1] == car.mine).length;
     final drafted = [for (final p in me.order.take(9)) if (car.draftedIds.contains(p.id)) p];
     final words = switch (car.ownerType) {
-      OwnerType.winNow => '「これを待っていた。来年も、その次も、頂点に立とう」',
-      OwnerType.steady => '「勝って、しかも帳簿も健全だ。理想の球団になった」',
-      OwnerType.youth => '「若い力で勝ち取った優勝だ。この先が楽しみでならない」',
-      OwnerType.popular => '「街じゅうが沸いている。チケットはもう来季まで売り切れだ」',
+      OwnerType.winNow => tr('「これを待っていた。来年も、その次も、頂点に立とう」', '"This is what we waited for. Let\'s do it again next year, and the year after."'),
+      OwnerType.steady => tr('「勝って、しかも帳簿も健全だ。理想の球団になった」', '"We won, and the books are healthy too. This is the ideal franchise."'),
+      OwnerType.youth => tr('「若い力で勝ち取った優勝だ。この先が楽しみでならない」', '"A title won with young talent. I can\'t wait to see what comes next."'),
+      OwnerType.popular => tr('「街じゅうが沸いている。チケットはもう来季まで売り切れだ」', '"The whole city is buzzing. Tickets are sold out through next season."'),
     };
     return Scaffold(
       backgroundColor: Colors.black,
@@ -101,14 +103,14 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                         _fade(
                           0.1,
                           Text(
-                            '${car.season}年目 優勝',
+                            tr('${car.season}年目 優勝', 'Year ${car.season} Champions'),
                             style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: GmColors.gold, letterSpacing: 2),
                           ),
                         ),
                         _fade(
                           0.15,
                           Text(
-                            '${me.name}${titles > 1 ? '・任期で$titles回目' : ''}',
+                            tr('${me.name}${titles > 1 ? '・任期で$titles回目' : ''}', '${me.name}${titles > 1 ? ', ${ordinal(titles)} title this tenure' : ''}'),
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ),
@@ -118,7 +120,10 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                'ファイナル ${math.max(f.highWins, f.lowWins)}勝${math.min(f.highWins, f.lowWins)}敗 ${car.teams[f.loser].name}を破る',
+                                tr(
+                                  'ファイナル ${math.max(f.highWins, f.lowWins)}勝${math.min(f.highWins, f.lowWins)}敗 ${car.teams[f.loser].name}を破る',
+                                  'Finals ${math.max(f.highWins, f.lowWins)}-${math.min(f.highWins, f.lowWins)} over ${car.teams[f.loser].name}',
+                                ),
                                 style: const TextStyle(fontSize: 12, color: GmColors.sub),
                               ),
                             ),
@@ -136,8 +141,8 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                               ),
                               child: Column(
                                 children: [
-                                  const Text('ファイナルMVP', style: TextStyle(fontSize: 11, color: GmColors.gold, fontWeight: FontWeight.bold)),
-                                  Text(mvp.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                                  Text(tr('ファイナルMVP', 'Finals MVP'), style: const TextStyle(fontSize: 11, color: GmColors.gold, fontWeight: FontWeight.bold)),
+                                  Text(localName(mvp.name), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                                   Text(mvp.line, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
                                 ],
                               ),
@@ -152,7 +157,7 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                     flex: 6,
                     child: ListView(
                       children: [
-                        _fade(0.4, const Text('勝ち上がりの道', style: TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
+                        _fade(0.4, Text(tr('勝ち上がりの道', 'Road to the title'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
                         for (final (i, s) in path.indexed)
                           _fade(
                             0.45 + i * 0.06,
@@ -172,7 +177,7 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                                     ),
                                   ),
                                   Text(
-                                    s.need == 1 ? '勝ち' : '${math.max(s.highWins, s.lowWins)}-${math.min(s.highWins, s.lowWins)}',
+                                    s.need == 1 ? tr('勝ち', 'Win') : '${math.max(s.highWins, s.lowWins)}-${math.min(s.highWins, s.lowWins)}',
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.good),
                                   ),
                                 ],
@@ -180,20 +185,20 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                             ),
                           ),
                         const SizedBox(height: 10),
-                        _fade(0.72, const Text('この年の足跡', style: TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
+                        _fade(0.72, Text(tr('この年の足跡', 'This year\'s story'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
                         _fade(
                           0.75,
                           Text(
                             [
-                              'レギュラーシーズン ${record(me)}(${me.east ? '東' : '西'}地区${car.confRank}位)',
-                              if (car.tradesDone > 0) 'この任期のトレード ${car.tradesDone}回',
-                              if (drafted.isNotEmpty) '自分で指名した主力: ${drafted.map((p) => p.name).join('・')}',
+                              tr('レギュラーシーズン ${record(me)}(${me.east ? '東' : '西'}地区${car.confRank}位)', 'Regular season ${record(me)} (${ordinal(car.confRank)} in the ${me.east ? 'East' : 'West'})'),
+                              if (car.tradesDone > 0) tr('この任期のトレード ${car.tradesDone}回', 'Trades this tenure: ${car.tradesDone}'),
+                              if (drafted.isNotEmpty) tr('自分で指名した主力: ${drafted.map((p) => p.name).join('・')}', 'Core players you drafted: ${drafted.map((p) => p.name).join(', ')}'),
                             ].join('\n'),
                             style: const TextStyle(fontSize: 12, height: 1.6),
                           ),
                         ),
                         const SizedBox(height: 10),
-                        _fade(0.85, Text('オーナー(${car.ownerType.label})', style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
+                        _fade(0.85, Text(tr('オーナー(${car.ownerType.label})', 'Owner (${car.ownerType.label})'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball))),
                         _fade(0.88, Text(words, style: const TextStyle(fontSize: 13, height: 1.5))),
                         const SizedBox(height: 14),
                         _fade(
@@ -201,7 +206,7 @@ class _ChampionScreenState extends State<ChampionScreen> with SingleTickerProvid
                           FilledButton(
                             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(42)),
                             onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('祝勝会を終える'),
+                            child: Text(tr('祝勝会を終える', 'End the celebration')),
                           ),
                         ),
                       ],

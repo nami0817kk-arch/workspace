@@ -34,14 +34,16 @@ const careerSeasons = 10;
 
 /// 任されたときのチームの状態(強さの順位から決まる。0始まり)。
 enum Outlook {
-  contender('優勝候補', '主力がそろい、すぐに優勝を狙える。オーナーの期待も高い。'),
-  playoff('プレーオフ圏', 'プレーオフには届く力。あと一押しで上を狙える。'),
-  bubble('瀬戸際', 'プレーオフに届くかどうか。補強しだいで上にも下にも行く。'),
-  rebuild('立て直し', '下位のチーム。若手を育て、指名権を集めて先を見る。オーナーは気長に待ってくれる。');
+  contender(Say('優勝候補', 'Contender'), Say('主力がそろい、すぐに優勝を狙える。オーナーの期待も高い。', 'The core is in place and ready to win now. The owner expects a lot.')),
+  playoff(Say('プレーオフ圏', 'Playoff team'), Say('プレーオフには届く力。あと一押しで上を狙える。', 'Good enough for the playoffs. One more push and you can aim higher.')),
+  bubble(Say('瀬戸際', 'Bubble team'), Say('プレーオフに届くかどうか。補強しだいで上にも下にも行く。', 'On the playoff bubble. Your moves decide which way it goes.')),
+  rebuild(Say('立て直し', 'Rebuilding'), Say('下位のチーム。若手を育て、指名権を集めて先を見る。オーナーは気長に待ってくれる。', 'A bottom team. Develop the kids, stack picks and play the long game. The owner will be patient.'));
 
-  const Outlook(this.label, this.text);
-  final String label;
-  final String text;
+  const Outlook(this._label, this._text);
+  final Say _label;
+  final Say _text;
+  String get label => _label.t;
+  String get text => _text.t;
 
   static Outlook of(int rank) => rank < 6
       ? Outlook.contender
@@ -54,7 +56,7 @@ enum Outlook {
 
 /// 入場料の段階(ドル)。
 const ticketPrices = [70, 100, 140, 180];
-const ticketLabels = ['安い', 'ふつう', '高い', 'とても高い'];
+List<String> get ticketLabels => [tr('安い', 'Low'), tr('ふつう', 'Normal'), tr('高い', 'High'), tr('とても高い', 'Very high')];
 
 /// 会場の席の数。
 const arenaSeats = 19000;
@@ -64,32 +66,35 @@ final baseIncome = capScaled(900);
 
 /// 売店の値段の段階(ドル)。
 const concessionPrices = [12, 18, 26];
-const concessionLabels = ['安い', 'ふつう', '高い'];
+List<String> get concessionLabels => [tr('安い', 'Low'), tr('ふつう', 'Normal'), tr('高い', 'High')];
 
 /// 収入の種類。
 enum Income {
-  tv('放映料'),
-  gate('入場料'),
-  concession('売店'),
-  merch('グッズ'),
-  sponsor('スポンサー'),
-  playoffs('プレーオフ'),
-  cup('カップ戦');
+  tv(Say('放映料', 'TV')),
+  gate(Say('入場料', 'Tickets')),
+  concession(Say('売店', 'Concessions')),
+  merch(Say('グッズ', 'Merch')),
+  sponsor(Say('スポンサー', 'Sponsors')),
+  playoffs(Say('プレーオフ', 'Playoffs')),
+  cup(Say('カップ戦', 'Cup'));
 
-  const Income(this.label);
-  final String label;
+  const Income(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// 自分のチームの施設(2026-11-14、ユーザー「経営に手をつけて」)。段階1〜3。はじめは1で、お金を払って上げる(下げられない)。
 /// 稼いだお金の使い道で、試合と育成に効く。ほかのチームは段階1のまま(自動で遊ぶGMも上げない=釣り合いは変わらない)。
 enum Facility {
-  training('練習施設', '若手が毎オフ伸びやすい(段階2: 22歳まで+1、段階3: 24歳まで+1。伸びしろの範囲で)'),
-  medical('医療', 'けがが起きにくく、早く治る(段階2: ×0.85、段階3: ×0.7)'),
-  arena('アリーナ', '客が入りやすく、人気が上がる(段階ごとに入り+4%、シーズンの終わりの人気+2)');
+  training(Say('練習施設', 'Practice facility'), Say('若手が毎オフ伸びやすい(段階2: 22歳まで+1、段階3: 24歳まで+1。伸びしろの範囲で)', 'Young players grow more each offseason (Level 2: +1 up to age 22, Level 3: +1 up to age 24, within potential)')),
+  medical(Say('医療', 'Medical'), Say('けがが起きにくく、早く治る(段階2: ×0.85、段階3: ×0.7)', 'Fewer injuries and faster recovery (Level 2: x0.85, Level 3: x0.7)')),
+  arena(Say('アリーナ', 'Arena'), Say('客が入りやすく、人気が上がる(段階ごとに入り+4%、シーズンの終わりの人気+2)', 'Bigger crowds and more hype (+4% attendance and +2 end-of-season hype per level)'));
 
-  const Facility(this.label, this.text);
-  final String label;
-  final String text;
+  const Facility(this._label, this._text);
+  final Say _label;
+  final Say _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// 施設を、その段階へ上げる費用(10万ドル。番号が段階)。上げた分はその(次の)シーズンの支出に入る。
@@ -100,29 +105,32 @@ const facilityUpkeep = [0, 0, 20, 50];
 
 /// オーナーの性格。続けて気に入られると、信頼に上乗せが付く(嫌われて減ることはない)。
 enum OwnerType {
-  winNow('勝利一筋', '勝つことだけを見る。優勝を争える年は信頼が大きく上がる。お金にはおおらか'),
-  steady('堅実', '収支とぜいたく税を見る。黒字で税を払わない年は信頼が上がる'),
-  youth('育成好き', '若手を育てるのを好む。毎年「25歳以下を先発に2人」を目標にし、果たすと信頼が大きく上がる'),
-  popular('人気重視', '人気の上がり下がりを見る。人気が上がった年は信頼が上がる');
+  winNow(Say('勝利一筋', 'Win at all costs'), Say('勝つことだけを見る。優勝を争える年は信頼が大きく上がる。お金にはおおらか', 'Only cares about winning. Trust jumps in title-contending years. Relaxed about money')),
+  steady(Say('堅実', 'Prudent'), Say('収支とぜいたく税を見る。黒字で税を払わない年は信頼が上がる', 'Watches the books and the luxury tax. Trust rises in years with a profit and no tax')),
+  youth(Say('育成好き', 'Player developer'), Say('若手を育てるのを好む。毎年「25歳以下を先発に2人」を目標にし、果たすと信頼が大きく上がる', 'Loves developing youth. Sets "2 starters age 25 or under" every year; meeting it boosts trust a lot')),
+  popular(Say('人気重視', 'Showman'), Say('人気の上がり下がりを見る。人気が上がった年は信頼が上がる', 'Watches hype. Trust rises in years when hype goes up'));
 
-  const OwnerType(this.label, this.text);
-  final String label;
-  final String text;
+  const OwnerType(this._label, this._text);
+  final Say _label;
+  final Say _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// 予算の段階(年俸の合計の目安)。低く約束して守るほど、オーナーに気に入られる。
-const budgetLabels = ['上限まで', 'ぜいたく税の手前まで', '第2の壁まで'];
+List<String> get budgetLabels => [tr('上限まで', 'Up to the cap'), tr('ぜいたく税の手前まで', 'Below the tax'), tr('第2の壁まで', 'Up to the second apron')];
 
 /// オーナーの目標の種類。
 enum GoalKind {
-  wins('勝ち数'),
-  profit('収支を黒字にする'),
-  playoffs('プレーオフに出る'),
-  youth('25歳以下を先発に2人'),
-  noTax('ぜいたく税を払わない');
+  wins(Say('勝ち数', 'Wins')),
+  profit(Say('収支を黒字にする', 'Turn a profit')),
+  playoffs(Say('プレーオフに出る', 'Make the playoffs')),
+  youth(Say('25歳以下を先発に2人', '2 starters age 25 or under')),
+  noTax(Say('ぜいたく税を払わない', 'Stay under the tax'));
 
-  const GoalKind(this.label);
-  final String label;
+  const GoalKind(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// オーナーの目標1つ。[met] はシーズンの終わりに決まる。
@@ -197,27 +205,35 @@ class SeasonRecord {
       );
 }
 
-const resultLabels = ['プレーオフ届かず', '1回戦で敗退', '2回戦で敗退', '地区決勝で敗退', 'ファイナルで敗退', '優勝'];
+List<String> get resultLabels => [
+      tr('プレーオフ届かず', 'Missed playoffs'),
+      tr('1回戦で敗退', 'Lost in First Round'),
+      tr('2回戦で敗退', 'Lost in Second Round'),
+      tr('地区決勝で敗退', 'Lost in Conf. Finals'),
+      tr('ファイナルで敗退', 'Lost in Finals'),
+      tr('優勝', 'Champions'),
+    ];
 
 /// プレーオフの結果ごとに増えるオーナーの信頼。
 const resultTrust = [0, 4, 8, 13, 19, 28];
 
 /// シーズンの表彰。
 enum AwardKind {
-  mvp('MVP'),
-  roy('新人王'),
-  dpoy('最優秀守備選手'),
+  mvp(Say('MVP', 'MVP')),
+  roy(Say('新人王', 'Rookie of the Year')),
+  dpoy(Say('最優秀守備選手', 'Defensive POY')),
   // ここから下は後から足した(保存は番号なので、足すときは後ろに)
-  sixth('シックスマン賞'),
-  mip('躍進賞'),
-  finalsMvp('ファイナルMVP'),
-  allLeague1('オールリーグ1st'),
-  allLeague2('オールリーグ2nd'),
-  allLeague3('オールリーグ3rd'),
-  month('月間MVP');
+  sixth(Say('シックスマン賞', 'Sixth Man')),
+  mip(Say('躍進賞', 'Most Improved')),
+  finalsMvp(Say('ファイナルMVP', 'Finals MVP')),
+  allLeague1(Say('オールリーグ1st', 'All-League 1st')),
+  allLeague2(Say('オールリーグ2nd', 'All-League 2nd')),
+  allLeague3(Say('オールリーグ3rd', 'All-League 3rd')),
+  month(Say('月間MVP', 'Player of the Month'));
 
-  const AwardKind(this.label);
-  final String label;
+  const AwardKind(this._label);
+  final Say _label;
+  String get label => _label.t;
 
   bool get allLeague => this == allLeague1 || this == allLeague2 || this == allLeague3;
 }
@@ -256,12 +272,12 @@ class HallEntry {
 }
 
 /// 練習の強さ(軽め・ふつう・きつい)と、その効き目。
-const trainingLabels = ['軽め', 'ふつう', 'きつい'];
-const trainingNotes = [
-  'けがが少なく、気持ちが少し上がる。30歳を過ぎた選手が落ちにくい',
-  '',
-  '25歳以下が伸びやすい。けがが増え、気持ちが少し下がる',
-];
+List<String> get trainingLabels => [tr('軽め', 'Light'), tr('ふつう', 'Normal'), tr('きつい', 'Hard')];
+List<String> get trainingNotes => [
+      tr('けがが少なく、気持ちが少し上がる。30歳を過ぎた選手が落ちにくい', 'Fewer injuries, morale up a bit. Players over 30 decline less'),
+      '',
+      tr('25歳以下が伸びやすい。けがが増え、気持ちが少し下がる', 'Players 25 and under grow more. More injuries, morale down a bit'),
+    ];
 
 /// オフの成長の記録(自分のチームの1人分)。
 class GrowthLine {
@@ -369,33 +385,37 @@ const faDecideChance = [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0];
 /// 自由契約の選手への申し込み。
 /// 選手を放すときの年俸の残し方。
 enum ReleaseMode {
-  full('全額を払う', '残りの年俸を全部、契約どおりの年に払う'),
-  stretch('ストレッチ', '残りの年俸を、残り年数の2倍＋1年に均して払う。今季の負担は軽いが、長く残る'),
-  buyout('バイアウト', '選手が残りの年俸の3割を諦める。払いは契約どおりの年に、3割少ない');
+  full(Say('全額を払う', 'Pay in full'), Say('残りの年俸を全部、契約どおりの年に払う', 'Pay the rest of the salary in full, on the original schedule')),
+  stretch(Say('ストレッチ', 'Stretch'), Say('残りの年俸を、残り年数の2倍＋1年に均して払う。今季の負担は軽いが、長く残る', 'Spread what is left over twice the remaining years plus 1. Lighter this season, but it lingers')),
+  buyout(Say('バイアウト', 'Buyout'), Say('選手が残りの年俸の3割を諦める。払いは契約どおりの年に、3割少ない', 'The player gives up 30% of what is left. Paid on schedule, 30% less'));
 
-  const ReleaseMode(this.label, this.text);
-  final String label;
-  final String text;
+  const ReleaseMode(this._label, this._text);
+  final Say _label;
+  final Say _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// バード権の段階。
 enum Bird {
-  none('バード権なし'),
-  early('アーリーバード権'),
-  full('フルバード権');
+  none(Say('バード権なし', 'Non-Bird')),
+  early(Say('アーリーバード権', 'Early Bird')),
+  full(Say('フルバード権', 'Full Bird'));
 
-  const Bird(this.label);
-  final String label;
+  const Bird(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// 上限を超えて自由契約の選手を取るのに使う例外枠。
 enum CapException {
-  mle('中くらいの例外枠', mleSalary, 3),
-  taxMle('課税者の中くらいの例外枠', taxMleSalary, 2),
-  biennial('2年ごとの例外枠', biennialSalary, 2);
+  mle(Say('中くらいの例外枠', 'Mid-level exception'), mleSalary, 3),
+  taxMle(Say('課税者の中くらいの例外枠', 'Taxpayer MLE'), taxMleSalary, 2),
+  biennial(Say('2年ごとの例外枠', 'Bi-annual exception'), biennialSalary, 2);
 
-  const CapException(this.label, this.limit, this.maxYears);
-  final String label;
+  const CapException(this._label, this.limit, this.maxYears);
+  final Say _label;
+  String get label => _label.t;
   final int limit;
   final int maxYears;
 }
@@ -572,10 +592,13 @@ class Career {
     fired = false;
     jobOffers = [];
     stints.add([team, season + 1]);
-    _mail(Sender.owner, '${teams[team].name}のGMに就任',
-        '${teams[old].def.short}を離れ、${teams[team].name}のGMになった。オーナーは「${ownerType.label}」。信頼は40から始まる。\n'
-        'チームの状態は「${outlook.label}」。${outlook.text}');
-    _log('GM の交代: ${teams[team].def.short}が新しい GM を迎えた');
+    _mail(Sender.owner, tr('${teams[team].name}のGMに就任', 'New GM of the ${teams[team].name}'),
+        tr(
+            '${teams[old].def.short}を離れ、${teams[team].name}のGMになった。オーナーは「${ownerType.label}」。信頼は40から始まる。\n'
+                'チームの状態は「${outlook.label}」。${outlook.text}',
+            'You left ${teams[old].def.short} to become GM of the ${teams[team].name}. Owner type: "${ownerType.label}". Trust starts at 40.\n'
+                'Team outlook: "${outlook.label}". ${outlook.text}'));
+    _log(tr('GM の交代: ${teams[team].def.short}が新しい GM を迎えた', 'GM change: ${teams[team].def.short} hired a new GM'));
   }
 
   /// 任されたときの強さの順位(0始まり)と、そこから決まるチームの状態。
@@ -611,23 +634,23 @@ class Career {
         final a3 = g.quarters[4] + g.quarters[5] + g.quarters[6];
         final lead3 = g.home == mine ? h3 - a3 : a3 - h3;
         if (diff > 0 && lead3 <= -8) {
-          out.add('逆転勝ち: $opp戦、3Qまで${-lead3}点負けていたが $score');
+          out.add(tr('逆転勝ち: $opp戦、3Qまで${-lead3}点負けていたが $score', 'Comeback win: vs $opp, down ${-lead3} after 3Q, won $score'));
           continue;
         }
         if (diff < 0 && lead3 >= 8) {
-          out.add('逆転負け: $opp戦、3Qまで$lead3点勝っていたが $score');
+          out.add(tr('逆転負け: $opp戦、3Qまで$lead3点勝っていたが $score', 'Blown lead: vs $opp, up $lead3 after 3Q, lost $score'));
           continue;
         }
       }
       if (diff >= 20) {
-        out.add('大勝: $opp戦 $score');
+        out.add(tr('大勝: $opp戦 $score', 'Blowout win: vs $opp $score'));
       } else if (diff <= -20) {
-        out.add('大敗: $opp戦 $score');
+        out.add(tr('大敗: $opp戦 $score', 'Blowout loss: vs $opp $score'));
       } else if (diff.abs() <= 2) {
-        out.add('${diff > 0 ? '接戦を制した' : '接戦を落とした'}: $opp戦 $score');
+        out.add(tr('${diff > 0 ? '接戦を制した' : '接戦を落とした'}: $opp戦 $score', '${diff > 0 ? 'Close win' : 'Close loss'}: vs $opp $score'));
       }
       for (final b in g.box) {
-        if (b.pts >= 40) out.add('${b.name}が${b.pts}点($opp戦)');
+        if (b.pts >= 40) out.add(tr('${b.name}が${b.pts}点($opp戦)', '${b.name} scored ${b.pts} (vs $opp)'));
       }
     }
     return out;
@@ -685,13 +708,17 @@ class Career {
     if (!meetingOpen) return;
     budgetLevel = level.clamp(0, 2);
     meetingSeason = season;
-    _mail(Sender.owner, '予算の面談', '今季の予算は「${budgetLabels[budgetLevel]}」で合意した。${budgetLevel == 2 ? '' : '守れば信頼が上がる。超える補強やトレードは、オーナーが許さない。'}');
+    _mail(
+        Sender.owner,
+        tr('予算の面談', 'Budget meeting'),
+        tr('今季の予算は「${budgetLabels[budgetLevel]}」で合意した。${budgetLevel == 2 ? '' : '守れば信頼が上がる。超える補強やトレードは、オーナーが許さない。'}',
+            'Budget agreed for this season: "${budgetLabels[budgetLevel]}".${budgetLevel == 2 ? '' : ' Stick to it and trust goes up. The owner will block signings or trades that go over.'}'));
   }
 
   /// 予算を超える補強・トレードを止める理由(止めないなら null)。年俸の合計が増えるときだけ。
   String? budgetProblem(int after) {
     if (budgetLevel >= 2 || after <= budgetCap || after <= me.payroll) return null;
-    return 'オーナーとの約束(${budgetLabels[budgetLevel]}=${money(budgetCap)})を超える';
+    return tr('オーナーとの約束(${budgetLabels[budgetLevel]}=${money(budgetCap)})を超える', 'Breaks your budget promise to the owner (${budgetLabels[budgetLevel]} = ${money(budgetCap)})');
   }
   int target = 0;
 
@@ -759,10 +786,12 @@ class Career {
       final was = potentialViewOf(p, 89, miss: m).text;
       _mail(
         Sender.staff,
-        m < 0 ? '${p.name}は見立てを上回った' : '${p.name}は見立てより伸びなかった',
+        m < 0 ? tr('${p.name}は見立てを上回った', '${p.name} beat the projection') : tr('${p.name}は見立てより伸びなかった', '${p.name} fell short of the projection'),
         m < 0
-            ? '長く見てきて分かった。${p.name}の伸びしろは${p.grade}だ。前の見立て($was)より上だった。'
-            : '長く見てきて分かった。${p.name}の伸びしろは${p.grade == '-' ? 'ほとんど無い' : p.grade}。前の見立て($was)ほどは伸びない。',
+            ? tr('長く見てきて分かった。${p.name}の伸びしろは${p.grade}だ。前の見立て($was)より上だった。',
+                'After watching him a long time, we know now: ${p.name} has ${p.grade} potential. Higher than our earlier read ($was).')
+            : tr('長く見てきて分かった。${p.name}の伸びしろは${p.grade == '-' ? 'ほとんど無い' : p.grade}。前の見立て($was)ほどは伸びない。',
+                'After watching him a long time, we know now: ${p.name} has ${p.grade == '-' ? 'almost no' : p.grade} potential. Lower than our earlier read ($was).'),
         player: p.id,
       );
     }
@@ -837,7 +866,8 @@ class Career {
         final before = matchupSeen[x.index];
         matchupSeen[x.index] = math.min(9999, before + g.matchups[x.index]);
         if (before < matchupDiscoverCount && matchupSeen[x.index] >= matchupDiscoverCount) {
-          _mail(Sender.staff, '方針の相性が分かった', '試合で確かめた: ${x.label}。相手の方針を見て、こちらの方針を選びたい。');
+          _mail(Sender.staff, tr('方針の相性が分かった', 'Philosophy matchup found'),
+              tr('試合で確かめた: ${x.label}。相手の方針を見て、こちらの方針を選びたい。', 'Confirmed in games: ${x.label}. Pick our philosophy based on the opponent.'));
         }
       }
     }
@@ -848,8 +878,9 @@ class Career {
       if (before < comboDiscoverSecs && comboSecs[x.index] >= comboDiscoverSecs) {
         _mail(
           Sender.staff,
-          x.good ? '新しい組み合わせを発見: ${x.label}' : '良くない組み合わせが分かった: ${x.label}',
-          '${x.label}が一緒にコートに立つと、${x.text}。${x.good ? '先発や出場時間で、この組み合わせを長く出したい。' : 'この組み合わせは、なるべく避けたい。'}',
+          x.good ? tr('新しい組み合わせを発見: ${x.label}', 'New combo found: ${x.label}') : tr('良くない組み合わせが分かった: ${x.label}', 'Bad combo found: ${x.label}'),
+          tr('${x.label}が一緒にコートに立つと、${x.text}。${x.good ? '先発や出場時間で、この組み合わせを長く出したい。' : 'この組み合わせは、なるべく避けたい。'}',
+              'When ${x.label} share the floor: ${x.text}. ${x.good ? 'Give this combo long minutes through starters and minutes.' : 'Avoid this combo when you can.'}'),
         );
       }
     }
@@ -876,17 +907,20 @@ class Career {
       if (m.kind == MsgKind.scoutFocus && m.needsAnswer) m.answer = f?.index ?? 0;
     }
     final coach = me.coachOf(Staff.scout);
-    final who = coach == null ? 'スカウト' : 'スカウトの${coach.name}';
+    final who = coach == null ? tr('スカウト', 'Scout') : tr('スカウトの${coach.name}', 'Scout ${coach.name}');
     final lines = [
       if (f == null)
-        'ドラフトの候補を見に行きたい。どこを重点に見るか決めてほしい(決めると、区切りごとに下調べが進む)。'
+        tr('ドラフトの候補を見に行きたい。どこを重点に見るか決めてほしい(決めると、区切りごとに下調べが進む)。',
+            'I want to go scout draft prospects. Tell me where to focus (once set, prep work advances every stretch).')
       else
-        '「${f.label}」を見てきた。下調べ ${scoutPrep[f.index]}%(+$gain)。',
+        tr('「${f.label}」を見てきた。下調べ ${scoutPrep[f.index]}%(+$gain)。', 'Scouted "${f.label}". Prep ${scoutPrep[f.index]}% (+$gain).'),
       for (final x in ScoutFocus.values)
-        if (scoutPrep[x.index] > 0) '・${x.label} ${scoutPrep[x.index]}% → ドラフトの初めに${scoutPrep[x.index] ~/ 25}人を調べ済みに',
-      '次はどこを見るか。',
+        if (scoutPrep[x.index] > 0)
+          tr('・${x.label} ${scoutPrep[x.index]}% → ドラフトの初めに${scoutPrep[x.index] ~/ 25}人を調べ済みに',
+              '- ${x.label} ${scoutPrep[x.index]}% -> ${plural(scoutPrep[x.index] ~/ 25, 'prospect')} pre-scouted at the draft'),
+      tr('次はどこを見るか。', 'Where should I look next?'),
     ];
-    _mail(Sender.staff, '$whoの報告', lines.join('\n'), kind: MsgKind.scoutFocus, choices: [for (final x in ScoutFocus.values) x.label]);
+    _mail(Sender.staff, tr('$whoの報告', '$who report'), lines.join('\n'), kind: MsgKind.scoutFocus, choices: [for (final x in ScoutFocus.values) x.label]);
   }
 
   /// ドラフトの初めに、シーズン中の下調べを候補に当てる(乱数を使わない)。
@@ -908,7 +942,11 @@ class Career {
       prepScouted += done;
     }
     scoutPrep = List.filled(ScoutFocus.values.length, 0);
-    if (prepScouted > 0) _mail(Sender.staff, 'シーズン中の下調べ', 'シーズン中の下調べで、$prepScouted人の候補を初めから調べ済みにした(見立ての幅が狭く、性格も分かる)。');
+    if (prepScouted > 0) {
+      _mail(Sender.staff, tr('シーズン中の下調べ', 'In-season scouting'),
+          tr('シーズン中の下調べで、$prepScouted人の候補を初めから調べ済みにした(見立ての幅が狭く、性格も分かる)。',
+              'In-season prep work means ${plural(prepScouted, 'prospect')} start the draft already scouted (narrower ranges, personality known).'));
+    }
   }
 
   /// 通しの区切りの番号(シーズン×4＋区切り)。約束の期限に使う。
@@ -920,7 +958,7 @@ class Career {
   void _promise(PromiseKind kind, int due, {Player? p}) {
     // 同じ選手・同じ種類の約束は重ねない
     promises.removeWhere((x) => x.open && x.kind == kind && x.player == p?.id);
-    promises.insert(0, Promise(kind: kind, season: season, due: due, player: p?.id, name: p?.name ?? ''));
+    promises.insert(0, Promise(kind: kind, season: season, due: due, player: p?.id, name: p?.nameJa ?? ''));
     if (promises.length > 30) promises.removeRange(30, promises.length);
   }
 
@@ -940,17 +978,17 @@ class Career {
         y.morale = (y.morale - (y == p ? 20 : 3)).clamp(0, 100);
       }
     }
-    final who = x.name.isEmpty ? '' : '${x.name}「';
+    final who = x.name.isEmpty ? '' : tr('${x.name}「', '${localName(x.name)}: "');
     final body = switch ((x.kind, kept)) {
-      (PromiseKind.starter, true) => '$who約束どおり先発で使ってくれた。信じてよかった」',
-      (PromiseKind.starter, false) => '$who先発で使うと言ったはずだ。話が違う」(本人の気持ち-20・チームの相性-5)',
-      (PromiseKind.trade, true) => 'トレードの希望に応えた。ほかの選手も、GM は言ったことを守ると見ている。',
-      (PromiseKind.trade, false) => '$who探すと言ったのに、締め切りが過ぎても何も起きなかった」(本人の気持ち-20・チームの相性-5)',
-      (PromiseKind.playoffs, true) => '記者に「優勝を狙う」と言ったとおり、プレーオフに進んだ。人気が上がった。',
-      (PromiseKind.playoffs, false) => '記者に「優勝を狙う」と言ったのに、プレーオフに届かなかった。報道が厳しくなり、人気と信頼が下がった。',
+      (PromiseKind.starter, true) => tr('$who約束どおり先発で使ってくれた。信じてよかった」', '${who}You started me like you promised. Glad I trusted you."'),
+      (PromiseKind.starter, false) => tr('$who先発で使うと言ったはずだ。話が違う」(本人の気持ち-20・チームの相性-5)', '${who}You said I would start. That is not what we agreed." (his morale -20, team chemistry -5)'),
+      (PromiseKind.trade, true) => tr('トレードの希望に応えた。ほかの選手も、GM は言ったことを守ると見ている。', 'You granted his trade request. The rest of the locker room sees a GM who keeps his word.'),
+      (PromiseKind.trade, false) => tr('$who探すと言ったのに、締め切りが過ぎても何も起きなかった」(本人の気持ち-20・チームの相性-5)', '${who}You said you would find me a team. The deadline passed and nothing happened." (his morale -20, team chemistry -5)'),
+      (PromiseKind.playoffs, true) => tr('記者に「優勝を狙う」と言ったとおり、プレーオフに進んだ。人気が上がった。', 'You told the press "we are going for the title" and made the playoffs. Hype went up.'),
+      (PromiseKind.playoffs, false) => tr('記者に「優勝を狙う」と言ったのに、プレーオフに届かなかった。報道が厳しくなり、人気と信頼が下がった。', 'You told the press "we are going for the title" and missed the playoffs. The coverage turned harsh; hype and trust dropped.'),
     };
-    _mail(x.kind == PromiseKind.playoffs ? Sender.press : Sender.player, kept ? '約束を守った: ${x.line}' : '約束を破った: ${x.line}',
-        '$body\nGMの言葉の重み ${kept ? '+$wordKept' : '-$wordBroken'}(いま$word・${wordLabel(word)})', player: x.player);
+    _mail(x.kind == PromiseKind.playoffs ? Sender.press : Sender.player, kept ? tr('約束を守った: ${x.line}', 'Promise kept: ${x.line}') : tr('約束を破った: ${x.line}', 'Promise broken: ${x.line}'),
+        tr('$body\nGMの言葉の重み ${kept ? '+$wordKept' : '-$wordBroken'}(いま$word・${wordLabel(word)})', '$body\nCredibility ${kept ? '+$wordKept' : '-$wordBroken'} (now $word, ${wordLabel(word)})'), player: x.player);
   }
 
   /// 区切りの終わりに、約束の期限と中身を確かめる。
@@ -1088,7 +1126,8 @@ class Career {
     if (m.kind == MsgKind.naming) {
       if (choice == 0 && !namingSold) {
         namingSold = true;
-        arenaName = '${_namingCompanies[(seed + m.season) % _namingCompanies.length]}アリーナ';
+        final company = _namingCompanies[(seed + m.season) % _namingCompanies.length];
+        arenaName = tr('$companyアリーナ', '$company Arena');
         hype = (hype - 4).clamp(0, 100);
       }
       return;
@@ -1128,12 +1167,13 @@ class Career {
         me.chem = (me.chem + 2).clamp(0, 100);
         // 名前と在籍は、送ったときの題と本文から読む(選手はもう引退していて、どこにもいない)
         // 英語の題(Send-off for 名前)からも読む。名前は保存の形(日本語)に戻して比べる
-        final name = rawNameOf(m.title.contains('の引退を') ? m.title.split('の引退を').first : m.title.replaceFirst('Send-off for ', ''));
-        final tenure = int.tryParse(RegExp(r'(?:このチームで|with this team for )(\d+)').firstMatch(m.body)?.group(1) ?? '') ?? 0;
+        // 日本語の目印(「の引退を」「このチームで」)は \u で書く(読み戻す鍵で、画面に出す文ではない)
+        final name = rawNameOf(m.title.contains('\u306e\u5f15\u9000\u3092') ? m.title.split('\u306e\u5f15\u9000\u3092').first : m.title.replaceFirst('Send-off for ', ''));
+        final tenure = int.tryParse(RegExp(r'(?:\u3053\u306e\u30c1\u30fc\u30e0\u3067|with this team for )(\d+)').firstMatch(m.body)?.group(1) ?? '') ?? 0;
         if (m.player != null && !retiredNames.contains(name)) {
           retiredNumbers.add([jerseyOfId(m.player!), season, tenure]);
           retiredNames.add(name);
-          _log('永久欠番: $nameの背番号${jerseyOfId(m.player!)}');
+          _log(tr('永久欠番: $nameの背番号${jerseyOfId(m.player!)}', 'Jersey retired: #${jerseyOfId(m.player!)} of ${localName(name)}'));
         }
       } else {
         hype = (hype + 1).clamp(0, 100);
@@ -1213,16 +1253,17 @@ class Career {
           if (p.age <= 27 && p.ovr < p.pot && r.chance(0.35)) {
             p.ovr = (p.ovr + 1).clamp(35, 99);
             p.lastDelta += 1;
-            notes.add('代表で揉まれて、力が上がった(OVR+1)');
+            notes.add(tr('代表で揉まれて、力が上がった(OVR+1)', 'National team minutes made him better (OVR +1)'));
           }
           if (r.chance(0.18)) {
             p
               ..injured = math.max(p.injured, 4 + r.nextInt(8))
               ..injPart = r.nextInt(injuryParts.length)
               ..injCount = p.injCount + 1;
-            notes.add('代表の試合でけがをした(${p.injuryText})');
+            notes.add(tr('代表の試合でけがをした(${p.injuryText})', 'Got hurt playing for the national team (${p.injuryText})'));
           }
-          _mail(Sender.staff, '${p.name}が代表から戻った', notes.isEmpty ? '大きなけがもなく、元気に戻った。' : notes.join('。'), player: p.id);
+          _mail(Sender.staff, tr('${p.name}が代表から戻った', '${p.name} is back from the national team'),
+              notes.isEmpty ? tr('大きなけがもなく、元気に戻った。', 'Back healthy, no major injuries.') : notes.join(tr('。', '. ')), player: p.id);
         } else {
           p.morale = (p.morale - 6).clamp(0, 100);
         }
@@ -1279,9 +1320,9 @@ class Career {
 
   /// サマーリーグを開けない理由(開けるなら null)。
   String? get summerProblem {
-    if (phase != Phase.contracts) return 'サマーリーグはオフの契約の時期だけ';
-    if (summerSeason == season) return '今年のサマーリーグは済んだ';
-    if (summerPlayers.isEmpty) return '出られる若手(24歳まで・2年目まで)がいない';
+    if (phase != Phase.contracts) return tr('サマーリーグはオフの契約の時期だけ', 'Summer League is only during offseason signings');
+    if (summerSeason == season) return tr('今年のサマーリーグは済んだ', 'Summer League is done for this year');
+    if (summerPlayers.isEmpty) return tr('出られる若手(24歳まで・2年目まで)がいない', 'No eligible young players (age 24 or under, 2nd year or less)');
     return null;
   }
 
@@ -1295,10 +1336,10 @@ class Career {
 
   /// 個人練習に選べない理由(選べるなら null)。
   String? campProblem(Player p) {
-    if (phase != Phase.contracts) return '個人練習はオフの契約の時期だけ';
-    if (!me.roster.contains(p) && !me.twoWay.contains(p)) return '自分のチームの選手だけ';
-    if (expiring.contains(p.id)) return '契約が切れた選手は選べない(再契約してから)';
-    if (!camp.containsKey(p.id) && campUsed >= campSlots) return '枠がいっぱい(練習施設を上げると増える)';
+    if (phase != Phase.contracts) return tr('個人練習はオフの契約の時期だけ', 'Summer workouts are only during offseason signings');
+    if (!me.roster.contains(p) && !me.twoWay.contains(p)) return tr('自分のチームの選手だけ', 'Your own players only');
+    if (expiring.contains(p.id)) return tr('契約が切れた選手は選べない(再契約してから)', 'Expired contracts are not eligible (re-sign first)');
+    if (!camp.containsKey(p.id) && campUsed >= campSlots) return tr('枠がいっぱい(練習施設を上げると増える)', 'No slots left (upgrade the practice facility for more)');
     return null;
   }
 
@@ -1343,11 +1384,12 @@ class Career {
         p.lastDelta += 1;
       }
       p.morale = (p.morale + 3).clamp(0, 100);
-      lines.add('${p.name}(${p.age}歳): ${a.label}+$up${grew ? '・OVR+1' : ''}');
+      lines.add(tr('${p.name}(${p.age}歳): ${a.label}+$up${grew ? '・OVR+1' : ''}', '${p.name} (age ${p.age}): ${a.label} +$up${grew ? ', OVR +1' : ''}'));
     }
     camp = {};
     if (lines.isEmpty) return;
-    _mail(Sender.staff, '夏の個人練習の結果', '${lines.join('\n')}\n練習に付き合ってもらった選手は、気持ちが少し上がった。');
+    _mail(Sender.staff, tr('夏の個人練習の結果', 'Summer workout results'),
+        tr('${lines.join('\n')}\n練習に付き合ってもらった選手は、気持ちが少し上がった。', '${lines.join('\n')}\nPlayers who got the extra work saw their morale rise a little.'));
   }
 
   /// サマーリーグを開く。若手が4試合に出て、出来が良いと少し伸び、気持ちが上がる。出た選手は性格が分かる。
@@ -1379,30 +1421,49 @@ class Career {
         ..lastDelta = p.lastDelta + delta
         ..morale = (p.morale + mood).clamp(0, 100)
         ..traitsKnown = true;
-      summer.add(SummerLine(id: p.id, name: p.name, pts: pts, reb: reb, ast: ast, grade: grade, delta: delta, mood: mood));
+      summer.add(SummerLine(id: p.id, name: p.nameJa, pts: pts, reb: reb, ast: ast, grade: grade, delta: delta, mood: mood));
     }
     if (summerWins >= 3) hype = (hype + 1).clamp(0, 100);
     summerSeason = season;
     final best = ([...summer]..sort((a, b) => b.pts.compareTo(a.pts))).first;
-    _mail(Sender.staff, 'サマーリーグを終えた($summerWins勝${summerGames - summerWins}敗)',
-        '${players.length}人の若手が$summerGames試合に出た。いちばん目立ったのは${best.name}(1試合${best.pts}点)。'
-        '${summer.where((x) => x.delta > 0).isEmpty ? '' : '伸びた選手: ${[for (final x in summer.where((x) => x.delta > 0)) x.name].join('・')}。'}'
-        '出た選手は、性格が分かるようになった。');
+    _mail(
+        Sender.staff,
+        tr('サマーリーグを終えた($summerWins勝${summerGames - summerWins}敗)', 'Summer League wrapped ($summerWins-${summerGames - summerWins})'),
+        tr(
+            '${players.length}人の若手が$summerGames試合に出た。いちばん目立ったのは${best.name}(1試合${best.pts}点)。'
+                '${summer.where((x) => x.delta > 0).isEmpty ? '' : '伸びた選手: ${[for (final x in summer.where((x) => x.delta > 0)) x.name].join('・')}。'}'
+                '出た選手は、性格が分かるようになった。',
+            '${plural(players.length, 'young player')} played ${plural(summerGames, 'game')}. Standout: ${best.name} (${best.pts}-point game).'
+                '${summer.where((x) => x.delta > 0).isEmpty ? '' : ' Improved: ${[for (final x in summer.where((x) => x.delta > 0)) x.name].join(', ')}.'}'
+                ' We now know the personalities of everyone who played.'));
   }
 
   /// オフの出来事(契約の時期の始め。乱数は使わない)。合宿の場所は毎年、代表は2年ごとに力のある選手へ。
   void _offEvents() {
-    _mail(Sender.staff, '夏の合宿をどこでするか',
-        'コーチたちが、シーズン前の合宿の場所を決めてほしいと言っている。\n'
-        '地元で公開練習をすると人気が上がる(+3)。遠くで合宿をするとチームの相性が深まる(+4)。選手を休ませると、全員の気持ちが少し上がる(+3)。',
-        kind: MsgKind.offCamp, choices: const ['地元で公開練習', '遠くで合宿', '選手を休ませる']);
+    _mail(
+        Sender.staff,
+        tr('夏の合宿をどこでするか', 'Where to hold training camp'),
+        tr(
+            'コーチたちが、シーズン前の合宿の場所を決めてほしいと言っている。\n'
+                '地元で公開練習をすると人気が上がる(+3)。遠くで合宿をするとチームの相性が深まる(+4)。選手を休ませると、全員の気持ちが少し上がる(+3)。',
+            'The coaches want you to pick a site for preseason camp.\n'
+                'Open practices at home raise hype (+3). Camp on the road builds chemistry (+4). Resting the players lifts everyone\'s morale a bit (+3).'),
+        kind: MsgKind.offCamp,
+        choices: [tr('地元で公開練習', 'Open practice at home'), tr('遠くで合宿', 'Camp on the road'), tr('選手を休ませる', 'Rest the players')]);
     if (season.isEven) {
       final star = ([for (final p in me.roster) if (p.age <= 32 && shown(p.ovr) >= 70 && !expiring.contains(p.id)) p]..sort((a, b) => b.ovr.compareTo(a.ovr))).firstOrNull;
       if (star != null) {
-        _mail(Sender.league, '${star.name}が代表に呼ばれた',
-            '${star.name}(${star.age}歳・OVR${shown(star.ovr)})が、夏の国際大会の代表に選ばれた。\n'
-            '送り出すと人気(+3)と本人の気持ち(+6)が上がり、揉まれて伸びることもあるが、けがをして帰ってくることもある。断ると本人の気持ちが下がる(-6)。',
-            kind: MsgKind.offNational, choices: const ['送り出す', '休ませたいと断る'], player: star.id);
+        _mail(
+            Sender.league,
+            tr('${star.name}が代表に呼ばれた', '${star.name} called up to the national team'),
+            tr(
+                '${star.name}(${star.age}歳・OVR${shown(star.ovr)})が、夏の国際大会の代表に選ばれた。\n'
+                    '送り出すと人気(+3)と本人の気持ち(+6)が上がり、揉まれて伸びることもあるが、けがをして帰ってくることもある。断ると本人の気持ちが下がる(-6)。',
+                '${star.name} (age ${star.age}, OVR ${shown(star.ovr)}) was picked for a summer international tournament.\n'
+                    'Letting him go raises hype (+3) and his morale (+6), and he may improve, but he could come back hurt. Saying no lowers his morale (-6).'),
+            kind: MsgKind.offNational,
+            choices: [tr('送り出す', 'Let him go'), tr('休ませたいと断る', 'Decline, he needs rest')],
+            player: star.id);
       }
     }
   }
@@ -1413,14 +1474,21 @@ class Career {
     final unhappy = [for (final p in me.roster) if (p.morale < 45 && !expiring.contains(p.id)) p]..sort((a, b) => a.morale.compareTo(b.morale));
     for (final p in unhappy.take(2)) {
       final want = p.morale < 20
-          ? '「正直、ここを出たいと思っている」'
+          ? tr('「正直、ここを出たいと思っている」', '"Honestly, I want out of here."')
           : !top.contains(p) && shown(p.ovr) >= 65
-              ? '「来季はもっと出番がほしい。このままでは力を出せない」'
-              : '「チームがどこへ向かっているのか、聞かせてほしい」';
-      _mail(Sender.player, '${p.name}が話をしたいと言ってきた',
-          '${p.name}(${p.pos.short}・${p.age}歳・OVR${shown(p.ovr)}・気持ち${p.moraleLabel})$want\n'
-          '約束すると気持ちは大きく上がるが、来季に守れないと本人とチームの気持ちが下がる。説明が通じるかは、これまで約束を守ってきたか(言葉の重み)で決まる。',
-          kind: MsgKind.offTalk, choices: const ['来季は先発で使うと約束する', 'トレード先を探すと約束する', 'チームの考えを説明する'], player: p.id);
+              ? tr('「来季はもっと出番がほしい。このままでは力を出せない」', '"I need more minutes next season. I can\'t show what I can do like this."')
+              : tr('「チームがどこへ向かっているのか、聞かせてほしい」', '"Tell me where this team is headed."');
+      _mail(
+          Sender.player,
+          tr('${p.name}が話をしたいと言ってきた', '${p.name} wants to talk'),
+          tr(
+              '${p.name}(${p.pos.short}・${p.age}歳・OVR${shown(p.ovr)}・気持ち${p.moraleLabel})$want\n'
+                  '約束すると気持ちは大きく上がるが、来季に守れないと本人とチームの気持ちが下がる。説明が通じるかは、これまで約束を守ってきたか(言葉の重み)で決まる。',
+              '${p.name} (${p.pos.short}, age ${p.age}, OVR ${shown(p.ovr)}, morale ${p.moraleLabel}) $want\n'
+                  'A promise lifts his morale a lot, but breaking it next season hurts him and the team. Whether an explanation lands depends on your track record (Credibility).'),
+          kind: MsgKind.offTalk,
+          choices: [tr('来季は先発で使うと約束する', 'Promise him a starting role'), tr('トレード先を探すと約束する', 'Promise to find him a trade'), tr('チームの考えを説明する', 'Explain the team plan')],
+          player: p.id);
     }
   }
 
@@ -1443,7 +1511,7 @@ class Career {
         _ => (0, 0),
       };
 
-  static const sponsorLabels = ['なし', '決まった額', '勝ち数で上乗せ', 'プレーオフで上乗せ'];
+  static List<String> get sponsorLabels => [tr('なし', 'None'), tr('決まった額', 'Flat fee'), tr('勝ち数で上乗せ', 'Win bonus'), tr('プレーオフで上乗せ', 'Playoff bonus')];
 
   /// スポンサーの「勝ち数で上乗せ」の目標。方針の宣言やオーナーとの交渉で動く前の、チームの力から決まった勝ち数
   /// (宣言で目標を下げても、スポンサーとの約束は軽くならない)。
@@ -1467,26 +1535,49 @@ class Career {
   /// 命名権で毎シーズン入る額(10万ドル)。
   int get namingIncome => (sponsorUnit * 0.8).round();
 
-  static const _namingCompanies = ['ソラリ通信', 'カザミ電機', 'ナギサ食品', 'ハヤテ自動車', 'ミナモ銀行', 'ツバサ航空', 'イブキ製薬'];
+  static List<String> get _namingCompanies => [
+        tr('ソラリ通信', 'Solari Telecom'),
+        tr('カザミ電機', 'Kazami Electric'),
+        tr('ナギサ食品', 'Nagisa Foods'),
+        tr('ハヤテ自動車', 'Hayate Motors'),
+        tr('ミナモ銀行', 'Minamo Bank'),
+        tr('ツバサ航空', 'Tsubasa Air'),
+        tr('イブキ製薬', 'Ibuki Pharma'),
+      ];
 
   /// シーズン前の、スポンサーと命名権の申し出(乱数は使わない)。
   void _askSponsor() {
     final (a, _) = sponsorTerms(1);
     final (b0, b1) = sponsorTerms(2);
     final (c0, c1) = sponsorTerms(3);
-    _mail(Sender.owner, '$season年目のスポンサーの申し出',
-        '3社から申し出が来ている。開幕までに1つ選ぶ(答えなければ断ったことになる)。\n'
-        '・決まった額: ${money(a)}\n'
-        '・勝ち数で上乗せ: ${money(b0)}、勝ち数の目標に届けば${money(b1)}を上乗せ\n'
-        '・プレーオフで上乗せ: ${money(c0)}、プレーオフに出れば${money(c1)}を上乗せ\n'
-        '入るのはシーズンの終わり(収支に入る)。',
-        kind: MsgKind.sponsor, choices: const ['決まった額', '勝ち数で上乗せ', 'プレーオフで上乗せ', '断る']);
+    _mail(
+        Sender.owner,
+        tr('$season年目のスポンサーの申し出', 'Year $season sponsor offers'),
+        tr(
+            '3社から申し出が来ている。開幕までに1つ選ぶ(答えなければ断ったことになる)。\n'
+                '・決まった額: ${money(a)}\n'
+                '・勝ち数で上乗せ: ${money(b0)}、勝ち数の目標に届けば${money(b1)}を上乗せ\n'
+                '・プレーオフで上乗せ: ${money(c0)}、プレーオフに出れば${money(c1)}を上乗せ\n'
+                '入るのはシーズンの終わり(収支に入る)。',
+            'Three companies made offers. Pick one before opening night (no answer means you declined).\n'
+                '- Flat fee: ${money(a)}\n'
+                '- Win bonus: ${money(b0)}, plus ${money(b1)} if you hit the win target\n'
+                '- Playoff bonus: ${money(c0)}, plus ${money(c1)} if you make the playoffs\n'
+                'Paid at season end (counts toward the books).'),
+        kind: MsgKind.sponsor,
+        choices: [tr('決まった額', 'Flat fee'), tr('勝ち数で上乗せ', 'Win bonus'), tr('プレーオフで上乗せ', 'Playoff bonus'), tr('断る', 'Decline')]);
     if (!namingSold && season >= 2 && season % 3 == 2) {
       final company = _namingCompanies[(seed + season) % _namingCompanies.length];
-      _mail(Sender.owner, 'アリーナの命名権を買いたいという会社がある',
-          '$companyが、アリーナの名前を「$companyアリーナ」にしたいと言っている。\n'
-          '売ると毎シーズン${money(namingIncome)}が入る(ずっと続く)。ただ、古くからのファンは嫌がり、すぐ人気-4。売ったら戻せない。',
-          kind: MsgKind.naming, choices: const ['売る', '売らない']);
+      _mail(
+          Sender.owner,
+          tr('アリーナの命名権を買いたいという会社がある', 'A company wants arena naming rights'),
+          tr(
+              '$companyが、アリーナの名前を「$companyアリーナ」にしたいと言っている。\n'
+                  '売ると毎シーズン${money(namingIncome)}が入る(ずっと続く)。ただ、古くからのファンは嫌がり、すぐ人気-4。売ったら戻せない。',
+              '$company wants to rename the arena "$company Arena".\n'
+                  'Selling brings in ${money(namingIncome)} every season, forever. Longtime fans will hate it: hype -4 right away. It cannot be undone.'),
+          kind: MsgKind.naming,
+          choices: [tr('売る', 'Sell'), tr('売らない', 'Keep the name')]);
     }
   }
 
@@ -1502,8 +1593,12 @@ class Career {
       };
       final v = base + (hit ? bonus : 0);
       _earn(Income.sponsor, v);
-      final cond = d == 2 ? '(目標$sponsorTarget勝に対して${me.wins}勝)' : '';
-      _mail(Sender.owner, 'スポンサーから${money(v)}', '「${sponsorLabels[d]}」の契約。${bonus == 0 ? '' : hit ? '条件を満たし、上乗せが付いた$cond。' : '条件に届かず、上乗せは無かった$cond。'}');
+      final cond = d == 2 ? tr('(目標$sponsorTarget勝に対して${me.wins}勝)', ' (${plural(me.wins, 'win')} vs. target of $sponsorTarget)') : '';
+      _mail(
+          Sender.owner,
+          tr('スポンサーから${money(v)}', '${money(v)} from the sponsor'),
+          tr('「${sponsorLabels[d]}」の契約。${bonus == 0 ? '' : hit ? '条件を満たし、上乗せが付いた$cond。' : '条件に届かず、上乗せは無かった$cond。'}',
+              '"${sponsorLabels[d]}" deal.${bonus == 0 ? '' : hit ? ' Target met, bonus paid$cond.' : ' Target missed, no bonus$cond.'}'));
       sponsorDeal = 0;
     }
     if (namingSold) _earn(Income.sponsor, namingIncome);
@@ -1545,8 +1640,9 @@ class Career {
       used.add(t);
     }
     for (final o in calls) {
-      final give = [for (final id in o.give) me.roster.where((p) => p.id == id).firstOrNull?.name ?? ''].join('・');
-      _mail(Sender.league, '${teams[o.partner].def.short}の GM から電話', '$giveが欲しいという。進行の画面の「他チームからの電話」で中身を見て返事できる。');
+      final give = [for (final id in o.give) me.roster.where((p) => p.id == id).firstOrNull?.name ?? ''].join(tr('・', ', '));
+      _mail(Sender.league, tr('${teams[o.partner].def.short}の GM から電話', 'Call from the ${teams[o.partner].def.short} GM'),
+          tr('$giveが欲しいという。進行の画面の「他チームからの電話」で中身を見て返事できる。', 'They want $give. See the details and reply under "Calls from other teams" on the progress screen.'));
     }
   }
 
@@ -1584,14 +1680,14 @@ class Career {
   /// 1オフに会える大物の数。
   static const pitchMax = 2;
 
-  static const pitchLines = ['優勝を狙えるチームだ', '主役として使う', 'この街で長くやってほしい'];
+  static List<String> get pitchLines => [tr('優勝を狙えるチームだ', 'We can win a title'), tr('主役として使う', 'You will be our star'), tr('この街で長くやってほしい', 'Make this city your home')];
 
   /// 会いに行けない理由(行けるなら null)。
   String? pitchProblem(Player p) {
-    if (phase != Phase.contracts || faDay >= faDays) return '会いに行けるのは、自由契約の日が残っているあいだ';
-    if (!isBigFa(p)) return '会いに行けるのは大物(最低年俸より高く求める選手)だけ';
-    if (pitches.containsKey(p.id)) return 'もう会った';
-    if (pitches.length >= pitchMax) return 'このオフに会えるのは$pitchMax人まで';
+    if (phase != Phase.contracts || faDay >= faDays) return tr('会いに行けるのは、自由契約の日が残っているあいだ', 'Meetings only while free agency days remain');
+    if (!isBigFa(p)) return tr('会いに行けるのは大物(最低年俸より高く求める選手)だけ', 'Only for top free agents (asking above the minimum)');
+    if (pitches.containsKey(p.id)) return tr('もう会った', 'Already met');
+    if (pitches.length >= pitchMax) return tr('このオフに会えるのは$pitchMax人まで', 'Max ${plural(pitchMax, 'meeting')} this offseason');
     return null;
   }
 
@@ -1623,7 +1719,13 @@ class Career {
   /// 会ったときの選手の様子。
   String pitchReaction(Player p) {
     final b = pitchBonus(p);
-    return b >= 14 ? '身を乗り出して聞いていた' : b >= 5 ? 'うなずいていた' : b >= 0 ? '表情を変えなかった' : '首をかしげていた(口だけだと思われた)';
+    return b >= 14
+        ? tr('身を乗り出して聞いていた', 'He leaned in, all ears')
+        : b >= 5
+            ? tr('うなずいていた', 'He nodded along')
+            : b >= 0
+                ? tr('表情を変えなかった', 'He showed no reaction')
+                : tr('首をかしげていた(口だけだと思われた)', 'He looked doubtful (thinks it is just talk)');
   }
 
   /// 大物に会いに行く。乱数は使わない(会わなければ何も変わらない)。
@@ -1644,12 +1746,12 @@ class Career {
 
   /// 指導役を付けられない理由(付けられるなら null)。
   String? mentorProblem(Player vet, Player young) {
-    if (phase != Phase.contracts && phase != Phase.preseason) return '指導役はオフとシーズン前に決める';
-    if (!me.roster.contains(vet) || !me.roster.contains(young)) return '自分のチームの選手だけ';
-    if (!mentorVet(vet)) return '指導役は29歳からの選手';
-    if (!mentorYoung(young)) return '教わるのは24歳までの選手';
-    if (expiring.contains(vet.id) && phase == Phase.contracts) return '契約が切れたベテランは選べない(再契約してから)';
-    if (mentorLive) return 'もう指導役を付けている(外してから)';
+    if (phase != Phase.contracts && phase != Phase.preseason) return tr('指導役はオフとシーズン前に決める', 'Mentors are set in the offseason and preseason');
+    if (!me.roster.contains(vet) || !me.roster.contains(young)) return tr('自分のチームの選手だけ', 'Your own players only');
+    if (!mentorVet(vet)) return tr('指導役は29歳からの選手', 'Mentors must be 29 or older');
+    if (!mentorYoung(young)) return tr('教わるのは24歳までの選手', 'Mentees must be 24 or younger');
+    if (expiring.contains(vet.id) && phase == Phase.contracts) return tr('契約が切れたベテランは選べない(再契約してから)', 'Veterans with expired deals are not eligible (re-sign first)');
+    if (mentorLive) return tr('もう指導役を付けている(外してから)', 'A mentor is already set (remove first)');
     return null;
   }
 
@@ -1687,17 +1789,17 @@ class Career {
     if (young == null || gone) return;
     final r = Rng(seed * 3307 + season * 97 + young.id);
     final chance = vet == null ? 0.45 : mentorChance(vet);
-    final who = vet?.name ?? '指導役';
+    final who = vet?.name ?? tr('指導役', 'The mentor');
     if (young.ovr < young.pot && r.chance(chance)) {
       young
         ..ovr = (young.ovr + 1).clamp(35, 99)
         ..lastDelta = young.lastDelta + 1;
-      news.add('$whoの指導で、${young.name}が伸びた(OVR+1)');
+      news.add(tr('$whoの指導で、${young.name}が伸びた(OVR+1)', '${young.name} improved under $who (OVR +1)'));
     } else if (vet != null && hasTrait(vet, Trait.troublemaker)) {
       young.morale = (young.morale - 5).clamp(0, 100);
-      news.add('$whoの指導は、${young.name}に合わなかった');
+      news.add(tr('$whoの指導は、${young.name}に合わなかった', '$who was a bad fit as mentor for ${young.name}'));
     } else {
-      news.add('$whoが${young.name}に付いたが、目に見える伸びは無かった');
+      news.add(tr('$whoが${young.name}に付いたが、目に見える伸びは無かった', '$who mentored ${young.name}, with no visible progress'));
     }
   }
 
@@ -1707,18 +1809,26 @@ class Career {
   int declared = 0;
   int declaredSeason = 0;
 
-  static const declareLabels = ['宣言しない', '優勝を狙う', '若手を育てる', '立て直す'];
+  static List<String> get declareLabels => [tr('宣言しない', 'No statement'), tr('優勝を狙う', 'Win now'), tr('若手を育てる', 'Develop youth'), tr('立て直す', 'Rebuild')];
 
   /// 今シーズンの宣言(シーズンが違えば 0)。
   int get declaredNow => declaredSeason == season ? declared : 0;
 
   void _askDeclare() {
-    _mail(Sender.owner, '$season年目の方針を宣言するか',
-        'オーナーと記者が、今シーズンの方針を聞いている。開幕までに答える(答えなければ宣言しない)。\n'
-        '・優勝を狙う: すぐ人気+3。プレーオフの2回戦に届けば信頼+5、届かなければ-5\n'
-        '・若手を育てる: 勝ち数の目標が3つ下がる。25歳以下を先発に2人置けば信頼+4、置けなければ-3\n'
-        '・立て直す: 勝ち数の目標が6つ下がり、すぐ人気-3。黒字で終えれば信頼+3',
-        kind: MsgKind.declare, choices: const ['優勝を狙う', '若手を育てる', '立て直す', '宣言しない']);
+    _mail(
+        Sender.owner,
+        tr('$season年目の方針を宣言するか', 'Year $season: state your goal?'),
+        tr(
+            'オーナーと記者が、今シーズンの方針を聞いている。開幕までに答える(答えなければ宣言しない)。\n'
+                '・優勝を狙う: すぐ人気+3。プレーオフの2回戦に届けば信頼+5、届かなければ-5\n'
+                '・若手を育てる: 勝ち数の目標が3つ下がる。25歳以下を先発に2人置けば信頼+4、置けなければ-3\n'
+                '・立て直す: 勝ち数の目標が6つ下がり、すぐ人気-3。黒字で終えれば信頼+3',
+            'The owner and the press want to know your plan for this season. Answer before opening night (no answer = no statement).\n'
+                '- Win now: hype +3 right away. Trust +5 if you reach the Second Round, -5 if not\n'
+                '- Develop youth: win target drops by 3. Trust +4 with 2 starters age 25 or under, -3 if not\n'
+                '- Rebuild: win target drops by 6, hype -3 right away. Trust +3 if you turn a profit'),
+        kind: MsgKind.declare,
+        choices: [tr('優勝を狙う', 'Win now'), tr('若手を育てる', 'Develop youth'), tr('立て直す', 'Rebuild'), tr('宣言しない', 'No statement')]);
   }
 
   /// シーズンの終わりの、宣言の答え合わせ(信頼の増減を返す)。
@@ -1730,7 +1840,8 @@ class Career {
       2 => (goalOk(OwnerGoal(GoalKind.youth)), goalOk(OwnerGoal(GoalKind.youth)) ? 4 : -3),
       _ => (profit >= 0, profit >= 0 ? 3 : 0),
     };
-    _mail(Sender.owner, '「${declareLabels[d]}」の答え合わせ', '${ok ? '宣言どおりのシーズンだった' : '宣言どおりにはいかなかった'}。信頼${delta >= 0 ? '+' : ''}$delta。');
+    _mail(Sender.owner, tr('「${declareLabels[d]}」の答え合わせ', 'Review: "${declareLabels[d]}"'),
+        tr('${ok ? '宣言どおりのシーズンだった' : '宣言どおりにはいかなかった'}。信頼${delta >= 0 ? '+' : ''}$delta。', '${ok ? 'The season went as promised' : 'The season did not go as promised'}. Trust ${delta >= 0 ? '+' : ''}$delta.'));
     declared = 0;
     return delta;
   }
@@ -1756,11 +1867,20 @@ class Career {
     forecastSeason = season;
     forecastBet = 0;
     final rank = forecast.indexOf(mine) + 1;
-    _mail(Sender.press, '記者の順位予想: ${me.east ? '東' : '西'}地区$rank位',
-        '記者たちが$season年目の順位を予想した。${teams[forecast[0]].def.short}が1位、${teams[forecast[1]].def.short}が2位、${teams[forecast[2]].def.short}が3位。'
-        'このチームは$rank位という見立て。\n'
-        '${rank == 1 ? '「期待に応えてみせる」と答えると、1位で終えたとき人気と信頼が上がり、届かなければ人気が下がる。' : '「覆してみせる」と答えると、予想より上で終えたとき人気と信頼が上がり、届かなければ人気が下がる。'}',
-        kind: MsgKind.forecast, choices: rank == 1 ? const ['期待に応えてみせる', '妥当な予想だ'] : const ['予想を覆してみせる', '妥当な予想だ']);
+    _mail(
+        Sender.press,
+        tr('記者の順位予想: ${me.east ? '東' : '西'}地区$rank位', 'Press predictions: ${ordinal(rank)} in the ${me.east ? 'East' : 'West'}'),
+        tr(
+            '記者たちが$season年目の順位を予想した。${teams[forecast[0]].def.short}が1位、${teams[forecast[1]].def.short}が2位、${teams[forecast[2]].def.short}が3位。'
+                'このチームは$rank位という見立て。\n'
+                '${rank == 1 ? '「期待に応えてみせる」と答えると、1位で終えたとき人気と信頼が上がり、届かなければ人気が下がる。' : '「覆してみせる」と答えると、予想より上で終えたとき人気と信頼が上がり、届かなければ人気が下がる。'}',
+            'The press made its Year $season predictions: ${teams[forecast[0]].def.short} 1st, ${teams[forecast[1]].def.short} 2nd, ${teams[forecast[2]].def.short} 3rd. '
+                'They have us finishing ${ordinal(rank)}.\n'
+                '${rank == 1 ? 'Answer "We will live up to it" and finishing 1st raises hype and trust; falling short lowers hype.' : 'Answer "We will prove them wrong" and beating the prediction raises hype and trust; falling short lowers hype.'}'),
+        kind: MsgKind.forecast,
+        choices: rank == 1
+            ? [tr('期待に応えてみせる', 'We will live up to it'), tr('妥当な予想だ', 'A fair prediction')]
+            : [tr('予想を覆してみせる', 'We will prove them wrong'), tr('妥当な予想だ', 'A fair prediction')]);
   }
 
   /// シーズンの終わりに、予想と結果を突き合わせる。
@@ -1770,21 +1890,22 @@ class Career {
     final now = confRank;
     final beat = now < rank;
     // 1位の予想には「期待に応える」と答える(1位で終えたら果たした)
-    final said = rank == 1 ? '期待に応えてみせる' : '覆してみせる';
+    final said = rank == 1 ? tr('期待に応えてみせる', 'We will live up to it') : tr('覆してみせる', 'We will prove them wrong');
     final made = rank == 1 ? now == 1 : beat;
     var note = '';
     if (forecastBet == 1) {
       if (made) {
         hype = (hype + 4).clamp(0, 100);
         trust = (trust + 2).clamp(0, 100);
-        note = '\n「$said」と言ったとおりになった。人気+4・信頼+2。';
+        note = tr('\n「$said」と言ったとおりになった。人気+4・信頼+2。', '\nYou said "$said" and delivered. Hype +4, trust +2.');
       } else {
         hype = (hype - 3).clamp(0, 100);
-        note = '\n「$said」と言ったが、届かなかった。人気-3。';
+        note = tr('\n「$said」と言ったが、届かなかった。人気-3。', '\nYou said "$said" but fell short. Hype -3.');
       }
     }
-    _mail(Sender.press, '予想は$rank位、結果は$now位',
-        '${beat ? '記者の予想を上回った。' : now == rank ? '記者の予想どおりだった。' : '記者の予想を下回った。'}$note');
+    _mail(Sender.press, tr('予想は$rank位、結果は$now位', 'Predicted ${ordinal(rank)}, finished ${ordinal(now)}'),
+        tr('${beat ? '記者の予想を上回った。' : now == rank ? '記者の予想どおりだった。' : '記者の予想を下回った。'}$note',
+            '${beat ? 'Beat the press prediction.' : now == rank ? 'Finished right where the press predicted.' : 'Fell short of the press prediction.'}$note'));
     forecastBet = 0;
   }
 
@@ -1797,23 +1918,44 @@ class Career {
       final p = first((p) => p.years == 1 && p.nextSalary == null && shown(p.ovr) >= 68);
       if (p == null) return;
       storyIds = [...storyIds, p.id];
-      _mail(Sender.player, '${p.name}、契約最終年に燃える',
-          '${p.name}(${p.age}歳・OVR${shown(p.ovr)})は今季で契約が切れる。「ここで結果を出して、このチームに残りたい」と話している。どう伝えるか。',
-          kind: MsgKind.storyContract, choices: const ['残ってほしいと伝える(気持ちが上がる)', '結果を見てからと伝える(気持ちは少し下がるが、延長で上乗せを求めなくなる)'], player: p.id);
+      _mail(
+          Sender.player,
+          tr('${p.name}、契約最終年に燃える', '${p.name} fired up in contract year'),
+          tr('${p.name}(${p.age}歳・OVR${shown(p.ovr)})は今季で契約が切れる。「ここで結果を出して、このチームに残りたい」と話している。どう伝えるか。',
+              '${p.name} (age ${p.age}, OVR ${shown(p.ovr)}) is in the last year of his deal. "I want to produce and stay with this team," he says. What do you tell him?'),
+          kind: MsgKind.storyContract,
+          choices: [
+            tr('残ってほしいと伝える(気持ちが上がる)', 'We want you to stay (morale up)'),
+            tr('結果を見てからと伝える(気持ちは少し下がるが、延長で上乗せを求めなくなる)', 'Let\'s see how you play (morale down a bit, but he won\'t ask for more in an extension)'),
+          ],
+          player: p.id);
     } else if (block == 2) {
       final p = first((p) => draftedIds.contains(p.id) && p.exp <= 1 && p.stats.gp >= 5 && p.stats.ppg < 7);
       if (p == null) return;
       storyIds = [...storyIds, p.id];
-      _mail(Sender.player, '${p.name}、プロの壁',
-          '新人の${p.name}は平均${p.stats.ppg.toStringAsFixed(1)}点と伸び悩み、落ち込んでいる。コーチは「出番か、練習か」と判断を求めている。',
-          kind: MsgKind.storyRookie, choices: const ['出番を増やす(控えの1番手に入れる・気持ちが上がる)', 'じっくり育てる(伸びしろ+2・気持ちは少し下がる)'], player: p.id);
+      _mail(
+          Sender.player,
+          tr('${p.name}、プロの壁', '${p.name} hits the rookie wall'),
+          tr('新人の${p.name}は平均${p.stats.ppg.toStringAsFixed(1)}点と伸び悩み、落ち込んでいる。コーチは「出番か、練習か」と判断を求めている。',
+              'Rookie ${p.name} is stuck at ${p.stats.ppg.toStringAsFixed(1)} PPG and feeling down. The coach wants your call: more minutes, or more practice?'),
+          kind: MsgKind.storyRookie,
+          choices: [
+            tr('出番を増やす(控えの1番手に入れる・気持ちが上がる)', 'More minutes (first off the bench, morale up)'),
+            tr('じっくり育てる(伸びしろ+2・気持ちは少し下がる)', 'Bring him along slowly (potential +2, morale down a bit)'),
+          ],
+          player: p.id);
     } else if (block == blocksPerSeason - 1) {
       final p = first((p) => p.age >= 34);
       if (p == null) return;
       storyIds = [...storyIds, p.id];
-      _mail(Sender.player, '${p.name}、引退を考えている',
-          '${p.age}歳の${p.name}が「今季で区切りをつけるかもしれない」と打ち明けた。若手からの信頼は厚い。',
-          kind: MsgKind.storyVeteran, choices: const ['もう1年やってほしいと頼む(このオフは引退しない)', '本人に任せる'], player: p.id);
+      _mail(
+          Sender.player,
+          tr('${p.name}、引退を考えている', '${p.name} is thinking about retiring'),
+          tr('${p.age}歳の${p.name}が「今季で区切りをつけるかもしれない」と打ち明けた。若手からの信頼は厚い。',
+              '${p.name}, ${p.age}, confided, "This might be my last season." The young guys look up to him.'),
+          kind: MsgKind.storyVeteran,
+          choices: [tr('もう1年やってほしいと頼む(このオフは引退しない)', 'Ask for one more year (no retirement this offseason)'), tr('本人に任せる', 'Leave it up to him')],
+          player: p.id);
     }
   }
 
@@ -1852,7 +1994,8 @@ class Career {
       final tOwner = picks[t].owner;
       picks[t].owner = s[1];
       picks[h].owner = tOwner;
-      _log('入れ替え権: ${teams[s[1]].def.short}が${teams[s[2]].def.short}の1巡目(${pt + 1}番目)と自分の1巡目(${ph + 1}番目)を入れ替えた');
+      _log(tr('入れ替え権: ${teams[s[1]].def.short}が${teams[s[2]].def.short}の1巡目(${pt + 1}番目)と自分の1巡目(${ph + 1}番目)を入れ替えた',
+          'Pick swap: ${teams[s[1]].def.short} swapped its 1st-rounder (No. ${ph + 1}) for ${teams[s[2]].def.short}\'s (No. ${pt + 1})'));
     }
     swaps.removeWhere((x) => x[0] <= season);
   }
@@ -1861,22 +2004,28 @@ class Career {
 
   /// 締め切り日のまとめ(朝・昼・夕・直前の4つに分けて、今季のトレードを時間順に見せる)。乱数は使わない。
   void _deadlineDay() {
-    final prefix = '$season年目 トレード';
+    // ログの頭(「n年目 」/「Year n: 」)。英語で遊んだ回と日本語で遊んだ回が混ざっても、どちらも拾う
+    // 「年目」「トレード」は \u で書く(読み戻す鍵で、画面に出す文ではない)
+    final heads = ['$season\u5e74\u76ee ', 'Year $season: '];
     // ニュースは新しい順。今季のトレードを時間順(古い順)に並べる
-    final trades = [for (final l in log.reversed) if (l.startsWith(prefix)) l.substring('$season年目 '.length)];
-    const slots = ['朝', '昼', '夕', '直前'];
-    final buf = StringBuffer('トレードの締め切り日。動きを時間順に。\n');
+    final trades = [
+      for (final l in log.reversed)
+        for (final h in heads)
+          if (l.startsWith('$h\u30c8\u30ec\u30fc\u30c9') || l.startsWith('${h}Trade')) l.substring(h.length),
+    ];
+    final slots = [tr('朝', 'Morning'), tr('昼', 'Midday'), tr('夕', 'Evening'), tr('直前', 'Final hour')];
+    final buf = StringBuffer(tr('トレードの締め切り日。動きを時間順に。\n', 'Trade deadline day. The moves, in order.\n'));
     for (var i = 0; i < slots.length; i++) {
       final from = trades.length * i ~/ slots.length, to = trades.length * (i + 1) ~/ slots.length;
       final part = trades.sublist(from, to);
-      buf.writeln('\n【${slots[i]}】${part.isEmpty ? '目立った動きはなかった' : ''}');
+      buf.writeln(tr('\n【${slots[i]}】${part.isEmpty ? '目立った動きはなかった' : ''}', '\n[${slots[i]}]${part.isEmpty ? ' Nothing notable' : ''}'));
       for (final t in part.take(3)) {
-        buf.writeln('・$t');
+        buf.writeln(tr('・$t', '- $t'));
       }
-      if (part.length > 3) buf.writeln('・ほか${part.length - 3}件');
+      if (part.length > 3) buf.writeln(tr('・ほか${part.length - 3}件', '- ${part.length - 3} more'));
     }
-    _mail(Sender.league, '締め切り日のまとめ', buf.toString().trim());
-    _log('トレードの締め切りを迎えた(今季のトレード${trades.length}件)');
+    _mail(Sender.league, tr('締め切り日のまとめ', 'Deadline day recap'), buf.toString().trim());
+    _log(tr('トレードの締め切りを迎えた(今季のトレード${trades.length}件)', 'Trade deadline passed (${plural(trades.length, 'trade')} this season)'));
   }
 
   // --- 締め切りの競り合い(2026-11-21 の作り込み T-5) ---
@@ -1897,8 +2046,9 @@ class Career {
           if (t != mine && blockOfferFrom(teams, picks, mine, t, p.id, season, hardness: _hard(t), seen: _eyeFn(t), fashion: fashion) != null) t,
       ].length;
       if (n >= 3) {
-        _mail(Sender.staff, '目玉: ${p.name}に$nチームが関心',
-            '締め切りを前に、${p.name}に$nチームが関心を持っている。トレードブロックに載せて申し込みを集めれば、並べて比べられる。待つと、ほかの選手に乗り換えるチームも出てくる。',
+        _mail(Sender.staff, tr('目玉: ${p.name}に$nチームが関心', 'Hot name: ${plural(n, 'team')} want ${p.name}'),
+            tr('締め切りを前に、${p.name}に$nチームが関心を持っている。トレードブロックに載せて申し込みを集めれば、並べて比べられる。待つと、ほかの選手に乗り換えるチームも出てくる。',
+                'Ahead of the deadline, ${plural(n, 'team')} are interested in ${p.name}. Put him on the trade block and gather offers to compare them. Wait, and some teams will move on to other targets.'),
             player: p.id);
       }
     }
@@ -1918,16 +2068,17 @@ class Career {
       final n = (buyers.length).clamp(2, 6);
       hotTargets[p.id] = (t, n);
       // いちばん高い案のうわさ(優勝を狙うチームのうち、出せる案があるところ)
-      String best = '1巡目と若手くらい';
+      String best = tr('1巡目と若手くらい', 'a 1st-rounder and a young player');
       for (final b in buyers) {
         final o = findPackage(teams, picks, b, t, get: [p.id], nowSeason: season);
         if (o == null) continue;
         final k = o.give.length + o.givePicks.length;
-        best = '${o.givePicks.isNotEmpty ? '指名権' : '選手'}を含めて$k件くらい';
+        best = tr('${o.givePicks.isNotEmpty ? '指名権' : '選手'}を含めて$k件くらい', 'about $k pieces, ${o.givePicks.isNotEmpty ? 'picks' : 'players'} included');
         break;
       }
-      _mail(Sender.league, '締め切りの目玉: ${p.name}(${teams[t].def.short})',
-          '${p.name}に$nチームほどが関心を持っているらしい。今のいちばん高い案は、$bestといううわさだ(外れることもある)。締め切りまでに取らなければ、ほかのチームへ行く。',
+      _mail(Sender.league, tr('締め切りの目玉: ${p.name}(${teams[t].def.short})', 'Deadline target: ${p.name} (${teams[t].def.short})'),
+          tr('${p.name}に$nチームほどが関心を持っているらしい。今のいちばん高い案は、$bestといううわさだ(外れることもある)。締め切りまでに取らなければ、ほかのチームへ行く。',
+              'About ${plural(n, 'team')} are said to be interested in ${p.name}. Word is the best offer so far is $best (rumors can be wrong). If you do not land him by the deadline, he goes elsewhere.'),
           player: p.id);
     }
   }
@@ -1950,7 +2101,7 @@ class Career {
         if (!_keepsPositions(b, o.give, [p]) || !_keepsPositions(from, [p.id], [for (final id in o.give) ...teams[b].roster.where((x) => x.id == id)])) continue;
         _logTrade(b, o);
         applyTrade(teams, picks, b, o);
-        _log('競り合い: ${p.name}は${teams[b].def.short}へ(締め切りの目玉)');
+        _log(tr('競り合い: ${p.name}は${teams[b].def.short}へ(締め切りの目玉)', 'Bidding war: ${p.name} goes to ${teams[b].def.short} (deadline target)'));
         break;
       }
     }
@@ -1965,7 +2116,8 @@ class Career {
 
   /// 締め切り前の最後の区切りの前に、知らせを出す。
   void _deadlineWarning() {
-    _mail(Sender.league, 'トレードの締め切りが近い', 'このあとの区切りでトレードの締め切りを迎える。補強やトレードを動かすなら、いまのうち。');
+    _mail(Sender.league, tr('トレードの締め切りが近い', 'Trade deadline approaching'),
+        tr('このあとの区切りでトレードの締め切りを迎える。補強やトレードを動かすなら、いまのうち。', 'The trade deadline hits during the next stretch. If you want to make a move, now is the time.'));
   }
 
   // ---------------------------------------------------------------- カップ戦
@@ -2007,8 +2159,9 @@ class Career {
       _earn(Income.cup, prize);
       hype = (hype + (champ == mine ? 4 : runnerUp == mine ? 2 : 1)).clamp(0, 100);
     }
-    _log('カップ戦: ${teams[champ].def.short}が優勝(決勝の相手は${teams[runnerUp].def.short})${champ == mine ? '。賞金${money(capScaled(40))}' : ''}');
-    if (champ == mine) _mail(Sender.owner, 'カップ戦の優勝', 'カップ戦で優勝した。賞金と人気が入った。');
+    _log(tr('カップ戦: ${teams[champ].def.short}が優勝(決勝の相手は${teams[runnerUp].def.short})${champ == mine ? '。賞金${money(capScaled(40))}' : ''}',
+        'Cup: ${teams[champ].def.short} won (beat ${teams[runnerUp].def.short} in the final)${champ == mine ? '. Prize ${money(capScaled(40))}' : ''}'));
+    if (champ == mine) _mail(Sender.owner, tr('カップ戦の優勝', 'Cup champions'), tr('カップ戦で優勝した。賞金と人気が入った。', 'We won the Cup. Prize money and hype are in.'));
   }
 
   void _pickAllStars() {
@@ -2025,9 +2178,14 @@ class Career {
     for (final p in mine) {
       p.morale = (p.morale + 10).clamp(0, 100);
     }
-    _log('オールスター: 東西24人が決まった${mine.isEmpty ? '' : '(${me.def.short}から${mine.map((p) => p.name).join('・')})'}');
-    _mail(Sender.league, 'オールスターの選手が決まった',
-        mine.isEmpty ? '今年は${me.def.short}から選ばれた選手はいなかった。' : '${mine.map((p) => p.name).join('・')}が選ばれた。本人たちの気持ちも上がっている。');
+    _log(tr('オールスター: 東西24人が決まった${mine.isEmpty ? '' : '(${me.def.short}から${mine.map((p) => p.name).join('・')})'}',
+        'All-Star: 24 players named${mine.isEmpty ? '' : ' (${me.def.short}: ${mine.map((p) => p.name).join(', ')})'}'));
+    _mail(
+        Sender.league,
+        tr('オールスターの選手が決まった', 'All-Stars announced'),
+        mine.isEmpty
+            ? tr('今年は${me.def.short}から選ばれた選手はいなかった。', 'Nobody from ${me.def.short} was picked this year.')
+            : tr('${mine.map((p) => p.name).join('・')}が選ばれた。本人たちの気持ちも上がっている。', '${mine.map((p) => p.name).join(', ')} made it. Their morale is up.'));
   }
 
   /// 区切りのあとに届く知らせ(出番の不満・トレードの希望・MVP争い・オーナーの声)。
@@ -2041,18 +2199,18 @@ class Career {
     final out = <String>[];
     final st = standings(teams, east: me.east);
     final rank = st.indexWhere((t) => t.index == mine) + 1;
-    if (me.streak >= 5) out.add('${me.def.short}が${me.streak}連勝、勢いが止まらない');
-    if (me.streak <= -4) out.add('${me.def.short}が${-me.streak}連敗、チームに重い空気');
-    if (rank == 1 && roundAt >= 20) out.add('${me.def.short}が${me.east ? '東' : '西'}地区の首位に立つ');
-    if (rank > playInSeeds && roundAt >= 40) out.add('${me.def.short}、プレーオフ圏外で苦しい戦い');
+    if (me.streak >= 5) out.add(tr('${me.def.short}が${me.streak}連勝、勢いが止まらない', '${me.def.short} win ${me.streak} straight and keep rolling'));
+    if (me.streak <= -4) out.add(tr('${me.def.short}が${-me.streak}連敗、チームに重い空気', '${me.def.short} drop ${-me.streak} straight, a heavy mood in the locker room'));
+    if (rank == 1 && roundAt >= 20) out.add(tr('${me.def.short}が${me.east ? '東' : '西'}地区の首位に立つ', '${me.def.short} take 1st in the ${me.east ? 'East' : 'West'}'));
+    if (rank > playInSeeds && roundAt >= 40) out.add(tr('${me.def.short}、プレーオフ圏外で苦しい戦い', '${me.def.short} struggling outside the playoff picture'));
     final star = me.roster.where((p) => p.injured > 0 && p.ovr >= 70).toList()..sort((a, b) => b.ovr.compareTo(a.ovr));
-    if (star.isNotEmpty) out.add('主力の${star.first.name}が${star.first.injuryText.isEmpty ? 'けが' : star.first.injuryText}');
-    if (hype >= 75) out.add('人気が沸騰、チケットは売り切れ続出');
-    if (hype <= 25) out.add('客席に空席目立つ、人気の低迷が続く');
+    if (star.isNotEmpty) out.add(tr('主力の${star.first.name}が${star.first.injuryText.isEmpty ? 'けが' : star.first.injuryText}', 'Key player ${star.first.name}: ${star.first.injuryText.isEmpty ? 'injured' : star.first.injuryText}'));
+    if (hype >= 75) out.add(tr('人気が沸騰、チケットは売り切れ続出', 'Hype is through the roof, sellouts every night'));
+    if (hype <= 25) out.add(tr('客席に空席目立つ、人気の低迷が続く', 'Empty seats everywhere as hype keeps sliding'));
     final unhappy = me.roster.where((p) => p.morale < 25 && p.ovr >= 62).toList();
-    if (unhappy.isNotEmpty) out.add('${unhappy.first.name}に不満の声、移籍の観測も');
-    if (out.isEmpty) out.add('${me.def.short}は${me.wins}勝${me.losses}敗(地区$rank位)、静かな区切り');
-    headlines = [...out.map((h) => '$season年目・$roundAt試合: $h'), ...headlines].take(12).toList();
+    if (unhappy.isNotEmpty) out.add(tr('${unhappy.first.name}に不満の声、移籍の観測も', '${unhappy.first.name} unhappy, trade talk swirling'));
+    if (out.isEmpty) out.add(tr('${me.def.short}は${me.wins}勝${me.losses}敗(地区$rank位)、静かな区切り', '${me.def.short} at ${me.wins}-${me.losses} (${ordinal(rank)} in conf.), a quiet stretch'));
+    headlines = [...out.map((h) => tr('$season年目・$roundAt試合: $h', 'Yr $season, game $roundAt: $h')), ...headlines].take(12).toList();
   }
 
   /// リーグの話題(週ごとのニュース欄)。乱数を使わず、いまの成績から作る。
@@ -2070,11 +2228,14 @@ class Career {
       final top = conf[0], second = conf[1];
       final gap = ((top.wins - top.losses) - (second.wins - second.losses)) / 2;
       final g = gap == gap.roundToDouble() ? '${gap.round()}' : gap.toStringAsFixed(1);
-      out.add('${east ? '東' : '西'}地区: ${top.def.short}が${top.wins}勝${top.losses}敗で首位${gap >= 3 ? '(2位に$gゲーム差)' : gap <= 0 ? '(${second.def.short}と並ぶ)' : '。${second.def.short}が$gゲーム差で追う'}');
+      out.add(tr('${east ? '東' : '西'}地区: ${top.def.short}が${top.wins}勝${top.losses}敗で首位${gap >= 3 ? '(2位に$gゲーム差)' : gap <= 0 ? '(${second.def.short}と並ぶ)' : '。${second.def.short}が$gゲーム差で追う'}',
+          '${east ? 'East' : 'West'}: ${top.def.short} lead at ${top.wins}-${top.losses}${gap >= 3 ? ' ($g GB ahead of 2nd)' : gap <= 0 ? ' (tied with ${second.def.short})' : '. ${second.def.short} trail by $g GB'}'));
     }
     final hot = [for (final t in teams) if (t.streak.abs() >= 5) t]..sort((a, b) => b.streak.abs().compareTo(a.streak.abs()));
     for (final t in hot.take(2)) {
-      out.add(t.streak > 0 ? '${t.def.short}が${t.streak}連勝中。勢いが止まらない' : '${t.def.short}が${-t.streak}連敗。出口が見えない');
+      out.add(t.streak > 0
+          ? tr('${t.def.short}が${t.streak}連勝中。勢いが止まらない', '${t.def.short} have won ${t.streak} straight. Red hot')
+          : tr('${t.def.short}が${-t.streak}連敗。出口が見えない', '${t.def.short} have lost ${-t.streak} straight. No end in sight'));
     }
     final minGp = math.max(3, (roundAt * 0.5).round());
     final all = [
@@ -2086,12 +2247,17 @@ class Career {
       final byPts = [...all]..sort((a, b) => b.$1.stats.ppg.compareTo(a.$1.stats.ppg));
       final (a, at) = byPts[0];
       final (b, bt) = byPts[1];
-      out.add('得点王争い: ${a.name}(${at.def.short})${a.stats.ppg.toStringAsFixed(1)}点、${b.name}(${bt.def.short})${b.stats.ppg.toStringAsFixed(1)}点');
-      if (a.stats.ppg >= 32) out.add('${a.name}が平均${a.stats.ppg.toStringAsFixed(1)}点。歴史に残るペース');
+      out.add(tr('得点王争い: ${a.name}(${at.def.short})${a.stats.ppg.toStringAsFixed(1)}点、${b.name}(${bt.def.short})${b.stats.ppg.toStringAsFixed(1)}点',
+          'Scoring race: ${a.name} (${at.def.short}) ${a.stats.ppg.toStringAsFixed(1)} PPG, ${b.name} (${bt.def.short}) ${b.stats.ppg.toStringAsFixed(1)} PPG'));
+      if (a.stats.ppg >= 32) out.add(tr('${a.name}が平均${a.stats.ppg.toStringAsFixed(1)}点。歴史に残るペース', '${a.name} is averaging ${a.stats.ppg.toStringAsFixed(1)} PPG. A historic pace'));
       final byReb = [...all]..sort((x, y) => y.$1.stats.rpg.compareTo(x.$1.stats.rpg));
-      if (byReb.first.$1.stats.rpg >= 13.5) out.add('${byReb.first.$1.name}がリバウンド平均${byReb.first.$1.stats.rpg.toStringAsFixed(1)}。ゴール下の王');
+      if (byReb.first.$1.stats.rpg >= 13.5) {
+        out.add(tr('${byReb.first.$1.name}がリバウンド平均${byReb.first.$1.stats.rpg.toStringAsFixed(1)}。ゴール下の王', '${byReb.first.$1.name} is pulling ${byReb.first.$1.stats.rpg.toStringAsFixed(1)} RPG. King of the paint'));
+      }
       final byAst = [...all]..sort((x, y) => y.$1.stats.apg.compareTo(x.$1.stats.apg));
-      if (byAst.first.$1.stats.apg >= 10.5) out.add('${byAst.first.$1.name}がアシスト平均${byAst.first.$1.stats.apg.toStringAsFixed(1)}。司令塔ぶりが光る');
+      if (byAst.first.$1.stats.apg >= 10.5) {
+        out.add(tr('${byAst.first.$1.name}がアシスト平均${byAst.first.$1.stats.apg.toStringAsFixed(1)}。司令塔ぶりが光る', '${byAst.first.$1.name} is dishing ${byAst.first.$1.stats.apg.toStringAsFixed(1)} APG. A true floor general'));
+      }
     }
     if (block < tradeDeadlineBlock && roundAt >= 10) {
       final others = [for (final t in teams) if (t.index != mine) t]..sort((a, b) => a.winPct.compareTo(b.winPct));
@@ -2099,7 +2265,8 @@ class Career {
       for (final worst in others.take(3)) {
         final star = ([...worst.roster.where((p) => p.age >= 27)]..sort((a, b) => b.ovr.compareTo(a.ovr))).firstOrNull;
         if (star == null) continue;
-        out.add('うわさ: 不振の${worst.def.short}が${star.name}(${star.age}歳・OVR${shown(star.ovr)})の放出を探っているとの声');
+        out.add(tr('うわさ: 不振の${worst.def.short}が${star.name}(${star.age}歳・OVR${shown(star.ovr)})の放出を探っているとの声',
+            'Rumor: struggling ${worst.def.short} are said to be shopping ${star.name} (age ${star.age}, OVR ${shown(star.ovr)})'));
         break;
       }
     }
@@ -2110,13 +2277,38 @@ class Career {
   List<String> fanPosts = [];
   static const fanLimit = 12;
 
-  static const _fanLines = {
-    2: ['{x}が来るなんて最高! 今年は行ける', 'GMやるじゃん。{x}は大当たり', '{x}を見にチケット取った', 'この動きは歴史に残る。{x}ようこそ'],
-    1: ['{x}、いい動きだと思う', '{x}は地味に効きそう', '悪くない。{x}に期待', '{x}か。チームに合いそう'],
-    0: ['{x}か…様子見かな', '{x}、どんな選手なんだろう', 'まあ、こんなもんか({x})', '{x}の評価は試合を見てから'],
-    -1: ['{x}を出すのはもったいない気がする', 'うーん、{x}の件はよくわからない', 'GMの考えが見えない({x})', '{x}がいなくなるのは寂しい'],
-    -2: ['{x}を手放すなんて信じられない', 'このトレードは失敗だろ…({x})', '{x}を返してくれ', 'GM、{x}の件は説明してほしい'],
-  };
+  static Map<int, List<String>> get _fanLines => {
+        2: [
+          tr('{x}が来るなんて最高! 今年は行ける', 'Getting {x} is huge! This is our year'),
+          tr('GMやるじゃん。{x}は大当たり', 'Nice work, GM. {x} is a home run'),
+          tr('{x}を見にチケット取った', 'Just bought tickets to see {x}'),
+          tr('この動きは歴史に残る。{x}ようこそ', 'A franchise-changing move. Welcome, {x}'),
+        ],
+        1: [
+          tr('{x}、いい動きだと思う', '{x}? I like this move'),
+          tr('{x}は地味に効きそう', '{x} could be a quiet difference-maker'),
+          tr('悪くない。{x}に期待', 'Not bad. Excited to see {x}'),
+          tr('{x}か。チームに合いそう', '{x}, huh. Seems like a good fit'),
+        ],
+        0: [
+          tr('{x}か…様子見かな', '{x}... wait and see, I guess'),
+          tr('{x}、どんな選手なんだろう', 'What kind of player is {x}?'),
+          tr('まあ、こんなもんか({x})', 'Meh, about what I expected ({x})'),
+          tr('{x}の評価は試合を見てから', 'I will judge {x} once I see him play'),
+        ],
+        -1: [
+          tr('{x}を出すのはもったいない気がする', 'Feels like a waste to give up {x}'),
+          tr('うーん、{x}の件はよくわからない', 'Hmm, not sure about the {x} move'),
+          tr('GMの考えが見えない({x})', 'What is the GM thinking? ({x})'),
+          tr('{x}がいなくなるのは寂しい', 'Gonna miss {x}'),
+        ],
+        -2: [
+          tr('{x}を手放すなんて信じられない', 'Cannot believe we let {x} go'),
+          tr('このトレードは失敗だろ…({x})', 'This trade is a disaster... ({x})'),
+          tr('{x}を返してくれ', 'Give us {x} back'),
+          tr('GM、{x}の件は説明してほしい', 'GM, explain the {x} move. Now'),
+        ],
+      };
 
   /// [x] についてのファンの投稿を2つ足す([mood] は -2〜2)。乱数は使わない。
   void _fan(int mood, String x) {
@@ -2147,7 +2339,7 @@ class Career {
         ? -1
         : -2;
     final x = mood >= 0
-        ? (get.isEmpty ? '指名権' : ([...get]..sort((a, b) => b.ovr.compareTo(a.ovr))).first.name)
+        ? (get.isEmpty ? tr('指名権', 'the picks') : ([...get]..sort((a, b) => b.ovr.compareTo(a.ovr))).first.name)
         : ([...give]..sort((a, b) => b.ovr.compareTo(a.ovr))).first.name;
     _fan(mood, x);
   }
@@ -2163,12 +2355,12 @@ class Career {
   String get fanVoice {
     final pct = me.winPct;
     final voices = hype >= 70 && pct >= 0.55
-        ? ['今年は本当にいける気がする!', '毎試合チケットを取るのが大変だよ', 'GMは神様か?']
+        ? [tr('今年は本当にいける気がする!', 'I really think this is our year!'), tr('毎試合チケットを取るのが大変だよ', 'Tickets are impossible to get'), tr('GMは神様か?', 'Is the GM a genius or what?')]
         : pct < 0.4
-            ? ['そろそろ立て直しを見せてほしい', 'いつまで待てばいいんだ…', 'GM、何か手を打ってくれ']
+            ? [tr('そろそろ立て直しを見せてほしい', 'Time to show us a turnaround'), tr('いつまで待てばいいんだ…', 'How long do we have to wait...'), tr('GM、何か手を打ってくれ', 'GM, do something')]
             : hype <= 30
-                ? ['最近、試合を見に行かなくなった', 'もっとワクワクさせてほしい', '若手に期待してるよ']
-                : ['まあまあ楽しませてもらってる', '次の補強に期待', '勝ち越しならファンは満足'];
+                ? [tr('最近、試合を見に行かなくなった', 'I stopped going to games lately'), tr('もっとワクワクさせてほしい', 'Give us something to get excited about'), tr('若手に期待してるよ', 'Counting on the young guys')]
+                : [tr('まあまあ楽しませてもらってる', 'Pretty fun to watch so far'), tr('次の補強に期待', 'Looking forward to the next signing'), tr('勝ち越しならファンは満足', 'A winning record keeps the fans happy')];
     return voices[(seed + season * 7 + roundAt) % voices.length];
   }
 
@@ -2177,11 +2369,13 @@ class Career {
     if ((seed + season * 3 + block) % 3 != 0) return;
     final pct = me.winPct;
     final q = pct >= 0.6
-        ? '好調が続いていますが、今季の目標は優勝ですか?'
+        ? tr('好調が続いていますが、今季の目標は優勝ですか?', 'You keep winning. Is the goal a title this season?')
         : pct < 0.4
-            ? '苦しい戦いが続きます。立て直しの手はありますか?'
-            : 'ここまでのチームをどう評価しますか?';
-    _mail(Sender.press, '記者の質問', q, kind: MsgKind.press, choices: const ['強気に答える(「優勝を狙う」)', '慎重に答える(「一試合ずつ」)', 'はぐらかす']);
+            ? tr('苦しい戦いが続きます。立て直しの手はありますか?', 'It has been a tough stretch. Any plan to turn it around?')
+            : tr('ここまでのチームをどう評価しますか?', 'How would you rate the team so far?');
+    _mail(Sender.press, tr('記者の質問', 'Press question'), q,
+        kind: MsgKind.press,
+        choices: [tr('強気に答える(「優勝を狙う」)', 'Go bold ("we are going for the title")'), tr('慎重に答える(「一試合ずつ」)', 'Play it safe ("one game at a time")'), tr('はぐらかす', 'Dodge the question')]);
   }
 
   void _mailAfterBlock() {
@@ -2190,8 +2384,8 @@ class Career {
     _pressQuestion();
     final race = mvpRace(count: 5);
     if (race.isNotEmpty) {
-      _mail(Sender.league, 'MVP争い($roundAt試合のあと)',
-          [for (var i = 0; i < race.length; i++) '${i + 1}. ${race[i].$1.name}(${teams[race[i].$2].def.short}) ${race[i].$1.stats.line}'].join('\n'));
+      _mail(Sender.league, tr('MVP争い($roundAt試合のあと)', 'MVP race (after ${plural(roundAt, 'game')})'),
+          [for (var i = 0; i < race.length; i++) tr('${i + 1}. ${race[i].$1.name}(${teams[race[i].$2].def.short}) ${race[i].$1.stats.line}', '${i + 1}. ${race[i].$1.name} (${teams[race[i].$2].def.short}) ${race[i].$1.stats.line}')].join('\n'));
     }
     // 出番の不満: 力の順位より2つ以上下で、気持ちが下がってきた選手から1人
     final order = me.order;
@@ -2202,20 +2396,23 @@ class Career {
       final expected = byOvr.indexOf(p);
       if (waiting.contains(p.id) || p.injured > 0) continue;
       if (p.morale < 20) {
-        _mail(Sender.player, '${p.name}がトレードを希望', '${p.name}(OVR${shown(p.ovr)})「このチームでは先が見えない。よそでプレーしたい」',
-            kind: MsgKind.tradeRequest, choices: const ['相手を探すと約束する', '残ってほしいと伝える'], player: p.id);
+        _mail(Sender.player, tr('${p.name}がトレードを希望', '${p.name} requests a trade'),
+            tr('${p.name}(OVR${shown(p.ovr)})「このチームでは先が見えない。よそでプレーしたい」', '${p.name} (OVR ${shown(p.ovr)}): "I do not see a future here. I want to play somewhere else."'),
+            kind: MsgKind.tradeRequest, choices: [tr('相手を探すと約束する', 'Promise to find a trade'), tr('残ってほしいと伝える', 'Ask him to stay')], player: p.id);
         break;
       }
       if (i >= 5 && expected < 5 && p.morale < 50) {
-        _mail(Sender.player, '${p.name}が出番を求めている', '${p.name}(OVR${shown(p.ovr)})「自分は先発で出られるはずだ。もっと出番がほしい」',
-            kind: MsgKind.minutes, choices: const ['先発に入れると約束する', '今の役割を続けてもらう'], player: p.id);
+        _mail(Sender.player, tr('${p.name}が出番を求めている', '${p.name} wants more minutes'),
+            tr('${p.name}(OVR${shown(p.ovr)})「自分は先発で出られるはずだ。もっと出番がほしい」', '${p.name} (OVR ${shown(p.ovr)}): "I should be starting. I want more minutes."'),
+            kind: MsgKind.minutes, choices: [tr('先発に入れると約束する', 'Promise him a starting spot'), tr('今の役割を続けてもらう', 'Keep his current role')], player: p.id);
         break;
       }
     }
     // オーナー: 目標の勝ち数に遠いとき
     final pace = roundAt == 0 ? 0.0 : me.wins / roundAt * gamesPerSeason;
     if (roundAt >= blockStart(2) && pace < target - 6) {
-      _mail(Sender.owner, 'オーナーから', 'このままでは目標の$target勝に届かない(いまの勢いだと${pace.round()}勝)。何か手を打ってほしい。');
+      _mail(Sender.owner, tr('オーナーから', 'From the owner'),
+          tr('このままでは目標の$target勝に届かない(いまの勢いだと${pace.round()}勝)。何か手を打ってほしい。', 'At this rate we will not reach the $target-win target (on pace for ${pace.round()}). Do something.'));
     }
   }
 
@@ -2244,8 +2441,8 @@ class Career {
 
   /// 施設を上げられない理由(上げられるなら null)。
   String? facilityProblem(Facility f) {
-    if (phase != Phase.preseason && phase != Phase.contracts) return 'シーズン前とオフの契約のときに上げられる';
-    if (facilityLevel(f) >= 3) return 'これ以上は上げられない';
+    if (phase != Phase.preseason && phase != Phase.contracts) return tr('シーズン前とオフの契約のときに上げられる', 'Upgrades only in the preseason or offseason signings');
+    if (facilityLevel(f) >= 3) return tr('これ以上は上げられない', 'Already at max level');
     return null;
   }
 
@@ -2462,7 +2659,9 @@ class Career {
         if (n >= 2) p.morale = (p.morale - 8).clamp(0, 100);
         if (t.index == mine && n == 3) {
           wishKnown.add(p.id);
-          _mail(Sender.player, '${p.name}がトレードを望んでいる', '${p.name}は「${wishOf(p).label}」を望んでいる(${wishOf(p).text})。満たされないままなら、契約が切れたら出ていくといううわさもある。',
+          _mail(Sender.player, tr('${p.name}がトレードを望んでいる', '${p.name} wants out'),
+              tr('${p.name}は「${wishOf(p).label}」を望んでいる(${wishOf(p).text})。満たされないままなら、契約が切れたら出ていくといううわさもある。',
+                  '${p.name} wants "${wishOf(p).label}" (${wishOf(p).text}). Word is he will leave when his deal expires if that does not happen.'),
               player: p.id);
         }
       }
@@ -2478,27 +2677,29 @@ class Career {
     final mine = awards.where((a) => a.player == p.id).toList();
     String count(bool Function(Award) f, String label) {
       final n = mine.where(f).length;
-      return n == 0 ? '' : '$label $n回';
+      return n == 0 ? '' : tr('$label $n回', '${n}x $label');
     }
 
     final honors = [
       count((a) => a.kind == AwardKind.mvp, 'MVP'),
-      count((a) => a.kind == AwardKind.finalsMvp, 'ファイナルMVP'),
-      count((a) => a.kind == AwardKind.dpoy, '最優秀守備'),
-      count((a) => a.kind.allLeague, 'オールリーグ'),
-      if (p.allStars > 0) 'オールスター ${p.allStars}回',
-    ].where((s) => s.isNotEmpty).join('・');
-    hall.add(HallEntry(name: p.name, pos: p.pos, season: season, team: team, seasons: p.career.length, line: p.careerTotals.line, honors: honors));
+      count((a) => a.kind == AwardKind.finalsMvp, tr('ファイナルMVP', 'Finals MVP')),
+      count((a) => a.kind == AwardKind.dpoy, tr('最優秀守備', 'DPOY')),
+      count((a) => a.kind.allLeague, tr('オールリーグ', 'All-League')),
+      if (p.allStars > 0) tr('オールスター ${p.allStars}回', '${p.allStars}x All-Star'),
+    ].where((s) => s.isNotEmpty).join(tr('・', ', '));
+    hall.add(HallEntry(name: p.nameJa, pos: p.pos, season: season, team: team, seasons: p.career.length, line: p.careerTotals.line, honors: honors));
     // 自分のチームで4シーズン以上プレーした殿堂入りの選手は、背番号が永久欠番になる
     final withMe = p.career.where((r) => r[1] == this.mine).length;
     if (withMe >= 4) {
       retiredNumbers.add([jerseyOf(p), season, withMe]);
       retiredNames.add(p.nameJa);
-      _log('永久欠番: ${p.name}の背番号${jerseyOf(p)}(自分のチームで$withMeシーズン)');
-      _mail(Sender.owner, '${p.name}の背番号を永久欠番に', '${p.name}は$withMeシーズン、チームでプレーした。背番号${jerseyOf(p)}を永久欠番にする。');
+      _log(tr('永久欠番: ${p.name}の背番号${jerseyOf(p)}(自分のチームで$withMeシーズン)', 'Jersey retired: #${jerseyOf(p)} of ${p.name} (${plural(withMe, 'season')} with us)'));
+      _mail(Sender.owner, tr('${p.name}の背番号を永久欠番に', 'Retiring ${p.name}\'s jersey'),
+          tr('${p.name}は$withMeシーズン、チームでプレーした。背番号${jerseyOf(p)}を永久欠番にする。', '${p.name} played ${plural(withMe, 'season')} for us. His No. ${jerseyOf(p)} goes to the rafters.'));
     }
-    _log('殿堂入り: ${p.name}($honors)');
-    _mail(Sender.league, '${p.name}が殿堂入り', '${p.name}が引退し、殿堂に入った。通算 ${p.careerTotals.line}。$honors');
+    _log(tr('殿堂入り: ${p.name}($honors)', 'Hall of Fame: ${p.name} ($honors)'));
+    _mail(Sender.league, tr('${p.name}が殿堂入り', '${p.name} enters the Hall of Fame'),
+        tr('${p.name}が引退し、殿堂に入った。通算 ${p.careerTotals.line}。$honors', '${p.name} retired and was inducted into the Hall of Fame. Career: ${p.careerTotals.line}. $honors'));
   }
 
   /// 現役の選手の通算成績の上位([key] で並べる)。
@@ -2525,9 +2726,10 @@ class Career {
       final list = cands.toList();
       if (list.isEmpty) return;
       final best = list.reduce((a, b) => score(a) >= score(b) ? a : b);
-      awards.add(Award(season: season, kind: k, player: best.$1.id, name: best.$1.name, team: best.$2.index, line: best.$1.stats.line));
-      _log('${k.label}: ${best.$1.name}(${best.$2.def.short}・${best.$1.stats.line})');
-      _mail(Sender.league, '${k.label}の発表', '${best.$1.name}(${best.$2.def.short})が選ばれた。${best.$1.stats.line}');
+      awards.add(Award(season: season, kind: k, player: best.$1.id, name: best.$1.nameJa, team: best.$2.index, line: best.$1.stats.line));
+      _log(tr('${k.label}: ${best.$1.name}(${best.$2.def.short}・${best.$1.stats.line})', '${k.label}: ${best.$1.name} (${best.$2.def.short}, ${best.$1.stats.line})'));
+      _mail(Sender.league, tr('${k.label}の発表', '${k.label} announced'),
+          tr('${best.$1.name}(${best.$2.def.short})が選ばれた。${best.$1.stats.line}', '${best.$1.name} (${best.$2.def.short}) wins it. ${best.$1.stats.line}'));
     }
 
     give(AwardKind.mvp, pool, mvp);
@@ -2558,12 +2760,14 @@ class Career {
       }
       teamsOf.add(five);
       for (final x in five) {
-        awards.add(Award(season: season, kind: AwardKind.values[AwardKind.allLeague1.index + k], player: x.$1.id, name: x.$1.name, team: x.$2.index, line: x.$1.stats.line));
+        awards.add(Award(season: season, kind: AwardKind.values[AwardKind.allLeague1.index + k], player: x.$1.id, name: x.$1.nameJa, team: x.$2.index, line: x.$1.stats.line));
       }
     }
     if (teamsOf.first.isNotEmpty) {
-      _mail(Sender.league, 'オールリーグの発表', [
-        for (var k = 0; k < teamsOf.length; k++) '${AwardKind.values[AwardKind.allLeague1.index + k].label}: ${teamsOf[k].map((x) => '${x.$1.name}(${x.$2.def.short})').join('・')}',
+      _mail(Sender.league, tr('オールリーグの発表', 'All-League teams announced'), [
+        for (var k = 0; k < teamsOf.length; k++)
+          tr('${AwardKind.values[AwardKind.allLeague1.index + k].label}: ${teamsOf[k].map((x) => '${x.$1.name}(${x.$2.def.short})').join('・')}',
+              '${AwardKind.values[AwardKind.allLeague1.index + k].label}: ${teamsOf[k].map((x) => '${x.$1.name} (${x.$2.def.short})').join(', ')}'),
       ].join('\n'));
     }
   }
@@ -2573,19 +2777,20 @@ class Career {
   static const logLimit = 60;
 
   void _log(String text) {
-    log.insert(0, '$season年目 $text');
+    log.insert(0, tr('$season年目 $text', 'Year $season: $text'));
     if (log.length > logLimit) log.removeRange(logLimit, log.length);
   }
 
-  String _names(List<Player> ps) => ps.map((p) => p.name).join('・');
+  String _names(List<Player> ps) => ps.map((p) => p.name).join(tr('・', ', '));
 
   /// トレードの中身を1行にする。
   String _tradeText(int a, int b, TradeOffer o, List<Player> give, List<Player> get) {
     String side(List<Player> ps, List<int> ix) => [
           if (ps.isNotEmpty) _names(ps),
-          for (final i in ix) '指名権(${picks[i].label(teams, season)})',
-        ].join('・');
-    return 'トレード: ${teams[a].def.short}が${side(give, o.givePicks)}を出し、${teams[b].def.short}から${side(get, o.getPicks)}を獲得';
+          for (final i in ix) tr('指名権(${picks[i].label(teams, season)})', 'pick (${picks[i].label(teams, season)})'),
+        ].join(tr('・', ', '));
+    return tr('トレード: ${teams[a].def.short}が${side(give, o.givePicks)}を出し、${teams[b].def.short}から${side(get, o.getPicks)}を獲得',
+        'Trade: ${teams[a].def.short} send ${side(give, o.givePicks)} to ${teams[b].def.short} for ${side(get, o.getPicks)}');
   }
 
   /// 前のシーズンのぜいたく税で下がった信頼。
@@ -2731,7 +2936,7 @@ class Career {
   bool legendCoachDone = false;
 
   /// [p] の憧れの選手(若手だけ。伝説の選手から決まる)。
-  String? idolOf(Player p) => legendNames.isEmpty || p.age > 23 ? null : legendNames[p.id % legendNames.length];
+  String? idolOf(Player p) => legendNames.isEmpty || p.age > 23 ? null : localName(legendNames[p.id % legendNames.length]);
 
   /// 4つの時代の重み(合わせて1)。はじめはリーグの種で決まる時代が少し強い。
   late List<double> eraWeights = [for (var i = 0; i < Era.values.length; i++) i == seed % Era.values.length ? 0.4 : 0.2];
@@ -2765,7 +2970,9 @@ class Career {
     eraWeights = nextWeights(eraWeights, five);
     eraHistory = [...eraHistory, era.index];
     if (era != before) {
-      _mail(Sender.league, '時代が移った: ${era.label}', '優勝した${teams[champion].def.short}のやり方を、ほかのチームが真似している。${era.text}。流行から外れた型の選手は、安く手に入る。');
+      _mail(Sender.league, tr('時代が移った: ${era.label}', 'A new era: ${era.label}'),
+          tr('優勝した${teams[champion].def.short}のやり方を、ほかのチームが真似している。${era.text}。流行から外れた型の選手は、安く手に入る。',
+              'Teams are copying the champion ${teams[champion].def.short}. ${era.text}. Players whose archetype is out of style come cheap.'));
     }
   }
 
@@ -2833,7 +3040,8 @@ class Career {
     final t = news[(season * 7 + seed) % news.length];
     final p = teamPlans[t];
     if (p == null) return;
-    _mail(Sender.league, 'うわさ: ${teams[t].def.short}の計画', '${teams[t].def.short}は「${p.$1.label}」つもりらしい。${p.$1.text}。');
+    _mail(Sender.league, tr('うわさ: ${teams[t].def.short}の計画', 'Rumor: the ${teams[t].def.short} plan'),
+        tr('${teams[t].def.short}は「${p.$1.label}」つもりらしい。${p.$1.text}。', 'Word is ${teams[t].def.short} are going with "${p.$1.label}". ${p.$1.text}.'));
   }
 
   /// 各チームの考え方を、強さの順と年俸から決める。
@@ -2866,8 +3074,8 @@ class Career {
 
   /// シーズンを始められない理由(始められるなら null)。
   String? get startProblem {
-    if (me.roster.length < minRoster) return '選手が$minRoster人そろっていない(いま${me.roster.length}人)';
-    if (me.roster.length > maxRoster) return '選手が$maxRoster人を超えている(いま${me.roster.length}人)';
+    if (me.roster.length < minRoster) return tr('選手が$minRoster人そろっていない(いま${me.roster.length}人)', 'Need at least ${plural(minRoster, 'player')} (now ${me.roster.length})');
+    if (me.roster.length > maxRoster) return tr('選手が$maxRoster人を超えている(いま${me.roster.length}人)', 'Over the $maxRoster-player limit (now ${me.roster.length})');
     return null;
   }
 
@@ -2886,14 +3094,19 @@ class Career {
     if (!legendCoachDone && legendNames.isNotEmpty && retirees.length < 4) {
       retirees.add([legendNames.first, 74]);
       legendCoachDone = true;
-      _mail(Sender.league, '伝説の選手がコーチに', '${legendNames.first}がコーチとして現場に戻ってきた。前の時代を知る人だ。コーチ陣の候補に入っている。');
+      _mail(Sender.league, tr('伝説の選手がコーチに', 'A legend turns coach'),
+          tr('${legendNames.first}がコーチとして現場に戻ってきた。前の時代を知る人だ。コーチ陣の候補に入っている。',
+              '${localName(legendNames.first)} is back in the game as a coach. He knows the old days. He is now on the list of coaching candidates.'));
     }
     _planRumor();
-    if (season > 1) _mail(Sender.league, 'リーグの流行', '今は「${era.label}」。${era.text}。次は「${nextEra.label}」が来るといううわさもある。');
+    if (season > 1) {
+      _mail(Sender.league, tr('リーグの流行', 'League trends'),
+          tr('今は「${era.label}」。${era.text}。次は「${nextEra.label}」が来るといううわさもある。', 'It is the "${era.label}". ${era.text}. Rumor has it the "${nextEra.label}" is next.'));
+    }
     _settleTrust();
     _tradeAnswers();
     // 今季のあとのドラフトのうわさ(A-5)。指名権の値打ちもその年の顔ぶれで変わる
-    _mail(Sender.staff, 'ドラフトのうわさ', '${draftClassFor(season).rumor}。');
+    _mail(Sender.staff, tr('ドラフトのうわさ', 'Draft buzz'), tr('${draftClassFor(season).rumor}。', '${draftClassFor(season).rumor}.'));
     _aiPolicies();
     refreshPickScales(started: true);
     for (final t in teams) {
@@ -2950,8 +3163,15 @@ class Career {
     allStarIds = [];
     extAsked = [];
     for (final p in me.roster.where((p) => p.years == 1 && p.ovr >= 70 && p.nextSalary == null)) {
-      _mail(Sender.agent, '${p.name}の代理人から', '${p.name}の契約は今季で切れる。延長の話をしたい(チームの画面で選手を押すと申し出られる)。'
-          '求める年俸は${money(extensionAsk(p).salary)}ほど。', player: p.id);
+      _mail(
+          Sender.agent,
+          tr('${p.name}の代理人から', 'From ${p.name}\'s agent'),
+          tr(
+              '${p.name}の契約は今季で切れる。延長の話をしたい(チームの画面で選手を押すと申し出られる)。'
+                  '求める年俸は${money(extensionAsk(p).salary)}ほど。',
+              '${p.name}\'s deal expires after this season. We would like to talk extension (tap the player on the Team screen to offer). '
+                  'He is asking for about ${money(extensionAsk(p).salary)}.'),
+          player: p.id);
     }
     goalStance = 0;
     // 前のシーズンの話し合いが残っていたら、受けたことにして閉じる
@@ -2960,18 +3180,19 @@ class Career {
     }
     _mail(
       Sender.owner,
-      '$season年目の目標の話し合い',
+      tr('$season年目の目標の話し合い', 'Year $season goals talk'),
       [
-        'オーナーからの今シーズンの目標:',
-        for (final g in goals) '・${g.kind == GoalKind.wins ? '$target勝する' : g.kind.label}',
+        tr('オーナーからの今シーズンの目標:', 'The owner\'s goals for this season:'),
+        for (final g in goals) tr('・${g.kind == GoalKind.wins ? '$target勝する' : g.kind.label}', '- ${g.kind == GoalKind.wins ? 'Win ${plural(target, 'game')}' : g.kind.label}'),
         '',
-        '勝ち数の目標は話し合える。最初の区切りを進めるまでに答える(答えなければこのまま受ける)。',
+        tr('勝ち数の目標は話し合える。最初の区切りを進めるまでに答える(答えなければこのまま受ける)。',
+            'The win target is negotiable. Answer before you play the first stretch (no answer means you accept as is).'),
       ].join('\n'),
       kind: MsgKind.ownerGoal,
       choices: [
-        'この目標で受ける',
-        '${target - 5}勝に下げてもらう(すぐ信頼-3、終わりに-5)',
-        '${target + 4}勝を約束する(果たせば信頼+8・格の点+10、外せば信頼-3)',
+        tr('この目標で受ける', 'Accept these goals'),
+        tr('${target - 5}勝に下げてもらう(すぐ信頼-3、終わりに-5)', 'Lower it to ${plural(target - 5, 'win')} (trust -3 now, -5 at season end)'),
+        tr('${target + 4}勝を約束する(果たせば信頼+8・格の点+10、外せば信頼-3)', 'Promise ${plural(target + 4, 'win')} (hit it: trust +8, GM Level pts +10; miss: trust -3)'),
       ],
     );
     block = 0;
@@ -3065,7 +3286,7 @@ class Career {
       default:
         break;
     }
-    _mail(Sender.owner, 'シナリオ: ${s.label}', '${s.goal}。期限は${s.years}年目のシーズンまで。');
+    _mail(Sender.owner, tr('シナリオ: ${s.label}', 'Scenario: ${s.label}'), tr('${s.goal}。期限は${s.years}年目のシーズンまで。', '${s.goal}. Deadline: end of Year ${s.years}.'));
   }
 
   /// シーズンの終わりにシナリオを確かめる。
@@ -3074,17 +3295,19 @@ class Career {
     if (s == null || scenarioResult != 0) return;
     if (mine != scenarioTeamId) {
       scenarioResult = -1;
-      _mail(Sender.owner, 'シナリオ失敗: ${s.label}', '任されたチームを離れたため、お題は果たせなかった。');
+      _mail(Sender.owner, tr('シナリオ失敗: ${s.label}', 'Scenario failed: ${s.label}'), tr('任されたチームを離れたため、お題は果たせなかった。', 'You left the team you were given, so the challenge was not completed.'));
       return;
     }
     if (scenarioDone(this, s, rank: confRank, result: res)) {
       scenarioResult = 1;
       trust = (trust + 10).clamp(0, 100);
       hype = (hype + 10).clamp(0, 100);
-      _mail(Sender.owner, 'シナリオ達成: ${s.label}', '$season年目でお題を果たした(${s.goal})。オーナーの信頼+10・人気+10。');
+      _mail(Sender.owner, tr('シナリオ達成: ${s.label}', 'Scenario complete: ${s.label}'),
+          tr('$season年目でお題を果たした(${s.goal})。オーナーの信頼+10・人気+10。', 'Challenge completed in Year $season (${s.goal}). Owner trust +10, hype +10.'));
     } else if (season >= s.years) {
       scenarioResult = -1;
-      _mail(Sender.owner, 'シナリオ失敗: ${s.label}', '期限の${s.years}年目までに、お題を果たせなかった(${s.goal})。任期はこのまま続けられる。');
+      _mail(Sender.owner, tr('シナリオ失敗: ${s.label}', 'Scenario failed: ${s.label}'),
+          tr('期限の${s.years}年目までに、お題を果たせなかった(${s.goal})。任期はこのまま続けられる。', 'The challenge was not completed by Year ${s.years} (${s.goal}). Your tenure can continue.'));
     }
   }
 
@@ -3220,9 +3443,11 @@ class Career {
     for (final (t, p) in injuries) {
       // けがしがち: 自分の選手がけがをすると分かる(特性らしい出来事)
       if (t == mine && hasTrait(p, Trait.fragile) && traitSeen.add(p.id * 32 + Trait.fragile.index)) {
-        _mail(Sender.staff, '${p.name}はけがしがちだ', 'トレーナーの見立て: ${p.name}は体が強くない。けがが多い(起きやすさ1.6倍)。出場時間を考えたい。', player: p.id);
+        _mail(Sender.staff, tr('${p.name}はけがしがちだ', '${p.name} is injury-prone'),
+            tr('トレーナーの見立て: ${p.name}は体が強くない。けがが多い(起きやすさ1.6倍)。出場時間を考えたい。', 'Trainer\'s view: ${p.name} is not durable. He gets hurt a lot (1.6x injury rate). Watch his minutes.'),
+            player: p.id);
       }
-      if (t == mine || p.ovr >= 76) _log('けが: ${p.name}(${teams[t].def.short})が${p.injured}試合欠場');
+      if (t == mine || p.ovr >= 76) _log(tr('けが: ${p.name}(${teams[t].def.short})が${p.injured}試合欠場', 'Injury: ${p.name} (${teams[t].def.short}) out ${plural(p.injured, 'game')}'));
     }
     injuries.clear();
     if (roundAt < blockStart(block + 1)) return;
@@ -3236,7 +3461,7 @@ class Career {
       final r = makeRumor(this);
       if (r != null) {
         rumors = [r, ...rumors].take(12).toList();
-        _mail(Sender.staff, 'うわさ: ${teams[r.team].def.short}', '${r.text}。(${r.situation.text})');
+        _mail(Sender.staff, tr('うわさ: ${teams[r.team].def.short}', 'Rumor: ${teams[r.team].def.short}'), tr('${r.text}。(${r.situation.text})', '${r.text}. (${r.situation.text})'));
       }
     }
     for (final p in [...me.roster, ...me.twoWay]) {
@@ -3384,7 +3609,7 @@ class Career {
       d += me.training == 2 && hasTrait(p, Trait.grinder) ? 0 : const [1, 0, -1][me.training.clamp(0, 2)];
       final before = p.morale;
       p.morale = (p.morale + d).clamp(0, 100);
-      if (before >= 20 && p.morale < 20) _log('${p.name}(${me.def.short})がトレードを希望');
+      if (before >= 20 && p.morale < 20) _log(tr('${p.name}(${me.def.short})がトレードを希望', '${p.name} (${me.def.short}) requests a trade'));
     }
   }
 
@@ -3401,7 +3626,8 @@ class Career {
         if (o != null) {
           incoming = o;
           final name = me.roster.firstWhere((p) => p.id == id).name;
-          _mail(Sender.league, '${teams[t].def.short}が$nameに申し込み', 'トレードブロックの$nameが欲しいという。進行の画面で中身を見て返事できる。');
+          _mail(Sender.league, tr('${teams[t].def.short}が$nameに申し込み', '${teams[t].def.short} offer for $name'),
+              tr('トレードブロックの$nameが欲しいという。進行の画面で中身を見て返事できる。', 'They want $name off your trade block. See the details and reply on the progress screen.'));
           return;
         }
       }
@@ -3410,7 +3636,8 @@ class Career {
       final o = makeIncomingOffer(teams, picks, mine, t, season, hardness: _hard(t), seen: _eyeFn(t), fashion: fashion);
       if (o != null) {
         incoming = o;
-        _mail(Sender.league, '${teams[t].def.short}からトレードの申し込み', '進行の画面で、出す選手と受け取る選手を見て返事できる。');
+        _mail(Sender.league, tr('${teams[t].def.short}からトレードの申し込み', 'Trade offer from ${teams[t].def.short}'),
+            tr('進行の画面で、出す選手と受け取る選手を見て返事できる。', 'See who goes where and reply on the progress screen.'));
         return;
       }
     }
@@ -3489,9 +3716,9 @@ class Career {
 
   /// サイン＆トレードができない理由(できるなら null)。契約が切れる自分の選手を、再契約したうえでトレードに出す。
   String? signAndTradeProblem(Player p) {
-    if (phase != Phase.contracts) return 'オフの契約の画面だけ';
-    if (!expiring.contains(p.id)) return '契約が切れる選手だけ';
-    if (!canTrade) return '今はトレードできない';
+    if (phase != Phase.contracts) return tr('オフの契約の画面だけ', 'Only during offseason signings');
+    if (!expiring.contains(p.id)) return tr('契約が切れる選手だけ', 'Expiring contracts only');
+    if (!canTrade) return tr('今はトレードできない', 'Trades are not allowed right now');
     return resignProblem(p);
   }
 
@@ -3503,7 +3730,7 @@ class Career {
     final years = math.min(4, askOf(p, me).maxYears);
     resign(id, years);
     if (!tradeBlock.contains(id)) tradeBlock.add(id);
-    _log('サイン＆トレード: ${p.name}と再契約し、トレードブロックに載せた');
+    _log(tr('サイン＆トレード: ${p.name}と再契約し、トレードブロックに載せた', 'Sign-and-trade: re-signed ${p.name} and put him on the trade block'));
     return true;
   }
 
@@ -3555,14 +3782,15 @@ class Career {
           final ppg = (p.stats.pts - b[1]) / gp, rpg = (p.stats.reb - b[2]) / gp, apg = (p.stats.ast - b[3]) / gp;
           final score = ppg + 0.6 * rpg + 0.9 * apg + t.winPct * 10;
           if (best == null || score > best.$3) {
-            best = (p, t, score, '${ppg.toStringAsFixed(1)}点 ${rpg.toStringAsFixed(1)}リ ${apg.toStringAsFixed(1)}ア');
+            best = (p, t, score, tr('${ppg.toStringAsFixed(1)}点 ${rpg.toStringAsFixed(1)}リ ${apg.toStringAsFixed(1)}ア', '${ppg.toStringAsFixed(1)} pts ${rpg.toStringAsFixed(1)} reb ${apg.toStringAsFixed(1)} ast'));
           }
         }
       }
       if (best == null) continue;
-      monthly.add(Award(season: season, kind: AwardKind.month, player: best.$1.id, name: best.$1.name, team: best.$2.index, line: best.$4, block: block));
+      monthly.add(Award(season: season, kind: AwardKind.month, player: best.$1.id, name: best.$1.nameJa, team: best.$2.index, line: best.$4, block: block));
       if (best.$2.index == mine) {
-        _mail(Sender.league, '${best.$1.name}が月間MVP', '${east ? '東' : '西'}地区の月間MVPに選ばれた。${best.$4}');
+        _mail(Sender.league, tr('${best.$1.name}が月間MVP', '${best.$1.name} is Player of the Month'),
+            tr('${east ? '東' : '西'}地区の月間MVPに選ばれた。${best.$4}', 'Named ${east ? 'East' : 'West'} Player of the Month. ${best.$4}'));
         best.$1.morale = (best.$1.morale + 5).clamp(0, 100);
       }
     }
@@ -3713,7 +3941,8 @@ class Career {
     poLive = false;
     _giveAwards();
     _closeSeason();
-    _log('優勝: ${teams[champion].name}(ファイナルで${teams[finals!.loser].def.short}を${finals!.winner == finals!.high ? finals!.highWins : finals!.lowWins}勝${finals!.winner == finals!.high ? finals!.lowWins : finals!.highWins}敗)');
+    _log(tr('優勝: ${teams[champion].name}(ファイナルで${teams[finals!.loser].def.short}を${finals!.winner == finals!.high ? finals!.highWins : finals!.lowWins}勝${finals!.winner == finals!.high ? finals!.lowWins : finals!.highWins}敗)',
+        'Champions: ${teams[champion].name} (beat ${teams[finals!.loser].def.short} ${finals!.winner == finals!.high ? finals!.highWins : finals!.lowWins}-${finals!.winner == finals!.high ? finals!.lowWins : finals!.highWins} in the Finals)'));
     phase = Phase.seasonEnd;
   }
 
@@ -3744,7 +3973,10 @@ class Career {
     final old = records[key];
     if (old != null && v <= old.value) return;
     records[key] = RecordEntry(v, name, season);
-    if (old != null) _log('記録更新: ${recordLabels[key]} ${recordText(key, v)}($name・前は${recordText(key, old.value)})');
+    if (old != null) {
+      _log(tr('記録更新: ${recordLabels[key]} ${recordText(key, v)}($name・前は${recordText(key, old.value)})',
+          'New record: ${recordLabels[key]} ${recordText(key, v)} (${localName(name)}, old mark ${recordText(key, old.value)})'));
+    }
   }
 
   // ---------------------------------------------------------------- ライバル
@@ -3772,7 +4004,7 @@ class Career {
   /// 宿敵との対戦の説明。
   String rivalLine(int opp) {
     final r = h2h[opp] ?? [0, 0, 0, 0];
-    return '通算 ${r[0]}勝${r[1]}敗・プレーオフで${r[2]}回対戦';
+    return tr('通算 ${r[0]}勝${r[1]}敗・プレーオフで${r[2]}回対戦', 'All-time ${r[0]}-${r[1]}, met ${plural(r[2], 'time')} in the playoffs');
   }
 
   /// 自分のチームの試合の、選手の数字から1試合の記録を見る。
@@ -3783,11 +4015,11 @@ class Career {
         _h2h(opp)[g.winner == mine ? 0 : 1]++;
       }
       for (final l in [...g.box, ...g.oppBox]) {
-        _setRecord('g_pts', l.pts.toDouble(), l.name);
-        _setRecord('g_reb', l.reb.toDouble(), l.name);
-        _setRecord('g_ast', l.ast.toDouble(), l.name);
-        _setRecord('g_stl', l.stl.toDouble(), l.name);
-        _setRecord('g_blk', l.blk.toDouble(), l.name);
+        _setRecord('g_pts', l.pts.toDouble(), l.nameJa);
+        _setRecord('g_reb', l.reb.toDouble(), l.nameJa);
+        _setRecord('g_ast', l.ast.toDouble(), l.nameJa);
+        _setRecord('g_stl', l.stl.toDouble(), l.nameJa);
+        _setRecord('g_blk', l.blk.toDouble(), l.nameJa);
       }
     }
     if (me.streak > 0) _setRecord('s_streak', me.streak.toDouble(), me.def.short);
@@ -3800,9 +4032,9 @@ class Career {
       for (final p in t.roster) {
         final s = p.stats;
         if (s.gp < 40) continue;
-        _setRecord('s_ppg', s.pts / s.gp, p.name);
-        _setRecord('s_rpg', s.reb / s.gp, p.name);
-        _setRecord('s_apg', s.ast / s.gp, p.name);
+        _setRecord('s_ppg', s.pts / s.gp, p.nameJa);
+        _setRecord('s_rpg', s.reb / s.gp, p.nameJa);
+        _setRecord('s_apg', s.ast / s.gp, p.nameJa);
       }
     }
   }
@@ -3933,8 +4165,8 @@ class Career {
   int get skillPoints => gmLevel - 1 - skills.fold(0, (a, b) => a + b);
 
   String? skillProblem(Skill s) {
-    if (skillOf(s) >= skillMax) return 'もう最高の段階';
-    if (skillPoints <= 0) return '技能の点が無い(格が上がると1点)';
+    if (skillOf(s) >= skillMax) return tr('もう最高の段階', 'Already maxed out');
+    if (skillPoints <= 0) return tr('技能の点が無い(格が上がると1点)', 'No skill points (1 per GM Level up)');
     return null;
   }
 
@@ -3958,8 +4190,20 @@ class Career {
       if (pts > 0) parts.add(RatingPart(label, pts));
     }
 
-    if (res > 0) add(res == 5 ? '優勝' : res == 4 ? 'ファイナルまで進んだ' : res == 3 ? '地区決勝まで進んだ' : res == 2 ? '2回戦まで進んだ' : 'プレーオフに出た', playoffPoints[res]);
-    if (me.wins > me.losses) add('勝ち越し', 5);
+    if (res > 0) {
+      add(
+          res == 5
+              ? tr('優勝', 'Won the title')
+              : res == 4
+                  ? tr('ファイナルまで進んだ', 'Reached the Finals')
+                  : res == 3
+                      ? tr('地区決勝まで進んだ', 'Reached the Conf. Finals')
+                      : res == 2
+                          ? tr('2回戦まで進んだ', 'Reached the Second Round')
+                          : tr('プレーオフに出た', 'Made the playoffs'),
+          playoffPoints[res]);
+    }
+    if (me.wins > me.losses) add(tr('勝ち越し', 'Winning record'), 5);
     for (final a in awardsOf(season)) {
       if (a.team != mine || !draftedIds.contains(a.player)) continue;
       final raw = switch (a.kind) {
@@ -3968,16 +4212,16 @@ class Career {
         AwardKind.allLeague1 || AwardKind.allLeague2 || AwardKind.allLeague3 => 5,
         _ => 10,
       };
-      if (raw > 0) add('自分で指名した${a.name}が${a.kind.label}', raw);
+      if (raw > 0) add(tr('自分で指名した${a.name}が${a.kind.label}', 'Your draftee ${localName(a.name)}: ${a.kind.label}'), raw);
     }
     for (final g in goals) {
-      if (g.met == true) add('オーナーの目標「${g.kind.label}」', 5);
+      if (g.met == true) add(tr('オーナーの目標「${g.kind.label}」', 'Owner goal: "${g.kind.label}"'), 5);
     }
-    if (lastProfit > 0 && !goals.any((g) => g.kind == GoalKind.profit && g.met == true)) add('黒字', 5);
-    if (goalStance == 2 && me.wins >= target) add('オーナーに約束した$target勝を果たした', 10);
+    if (lastProfit > 0 && !goals.any((g) => g.kind == GoalKind.profit && g.met == true)) add(tr('黒字', 'Profit'), 5);
+    if (goalStance == 2 && me.wins >= target) add(tr('オーナーに約束した$target勝を果たした', 'Hit the ${plural(target, 'win')} promised to the owner'), 10);
     // オフにした約束は、期限の来るシーズン(次のシーズン)の評価で数える
     final keptNow = promises.where((x) => (x.due - 1) ~/ blocksPerSeason == season && x.state == PromiseState.kept).length;
-    if (keptNow > 0) add('選手や記者との約束を守った($keptNow件)', 3 * keptNow.clamp(0, 3));
+    if (keptNow > 0) add(tr('選手や記者との約束を守った($keptNow件)', 'Kept promises to players or press ($keptNow)'), 3 * keptNow.clamp(0, 3));
     final before = gmLevel;
     final total = parts.fold(0, (n, x) => n + x.points);
     gmPoints += total;
@@ -4050,10 +4294,10 @@ class Career {
         }
         _noteLeagueGrowth(GrowthLine(name: p.name, age: p.age, before: start, after: p.ovr, team: t.index));
         if (t.index == mine) {
-          growth.add(GrowthLine(name: p.name, age: p.age, before: start, after: p.ovr, focus: p.focus, parts: [
-            if (byAge != 0) (p.age <= 25 ? '年齢(若さ)' : '年齢', byAge),
-            if (byCoach != 0) ('育成コーチ', byCoach),
-            if (byTraining != 0) ('練習の強さ', byTraining),
+          growth.add(GrowthLine(name: p.nameJa, age: p.age, before: start, after: p.ovr, focus: p.focus, parts: [
+            if (byAge != 0) (p.age <= 25 ? tr('年齢(若さ)', 'Age (youth)') : tr('年齢', 'Age'), byAge),
+            if (byCoach != 0) (tr('育成コーチ', 'Development coach'), byCoach),
+            if (byTraining != 0) (tr('練習の強さ', 'Practice intensity'), byTraining),
             ...extra,
           ]));
         }
@@ -4079,8 +4323,8 @@ class Career {
           }
         }
         if (t.index == mine) {
-          if (d >= 4) news.add('${p.name}が大きく伸びた(OVR ${shown(p.ovr)})');
-          if (d <= -4) news.add('${p.name}の力が落ちた(OVR ${shown(p.ovr)})');
+          if (d >= 4) news.add(tr('${p.name}が大きく伸びた(OVR ${shown(p.ovr)})', '${p.name} made a big jump (OVR ${shown(p.ovr)})'));
+          if (d <= -4) news.add(tr('${p.name}の力が落ちた(OVR ${shown(p.ovr)})', '${p.name} declined (OVR ${shown(p.ovr)})'));
         }
         // もう1年と頼まれた選手は残る(乱数の使い方は変えない)
         if (retires(p, rng) && !(t.index == mine && stayIds.contains(p.id))) retired.add(p);
@@ -4089,7 +4333,7 @@ class Career {
         t.roster.remove(p);
         _toHall(p, t.index);
         _noteRetiree(p);
-        if (t.index == mine) news.add('${p.name}(${p.age}歳)が引退した');
+        if (t.index == mine) news.add(tr('${p.name}(${p.age}歳)が引退した', '${p.name} (age ${p.age}) retired'));
         if (t.index == mine && !retiredNames.contains(p.nameJa) && (p.tenure >= 5 || (p.tenure >= 3 && p.allStars >= 2))) {
           // 題と本文は、答えたときに名前と在籍を読み戻す(上の offRetire)。形を変えるときは両方を直す
           _mail(Sender.owner, tr('${p.name}の引退を、どう送り出すか', 'Send-off for ${p.name}'),
@@ -4099,7 +4343,7 @@ class Career {
                   'Retiring jersey #${jerseyOf(p)} raises fan hype (+4) and team chemistry (+2). Just playing a tribute video raises hype a little (+1).'),
               kind: MsgKind.offRetire, choices: [tr('背番号${jerseyOf(p)}を永久欠番にする', 'Retire jersey #${jerseyOf(p)}'), tr('記念の映像を流す', 'Play a tribute video')], player: p.id);
         }
-        if (p.ovr >= 72 || t.index == mine) _log('引退: ${p.name}(${t.def.short}・${p.age}歳)');
+        if (p.ovr >= 72 || t.index == mine) _log(tr('引退: ${p.name}(${t.def.short}・${p.age}歳)', 'Retired: ${p.name} (${t.def.short}, age ${p.age})'));
       }
     }
     _runMentor();
@@ -4121,14 +4365,14 @@ class Career {
       p.years--;
       if (retires(p, rng)) {
         me.twoWay.remove(p);
-        news.add('${p.name}(${p.age}歳・2ウェイ)が引退した');
+        news.add(tr('${p.name}(${p.age}歳・2ウェイ)が引退した', '${p.name} (age ${p.age}, two-way) retired'));
       } else if (p.years <= 0) {
         me.twoWay.remove(p);
         p.salary = askOf(p, teams[(mine + 1) % teams.length]).salary;
         freeAgents.add(p);
-        news.add('${p.name}の2ウェイ契約が切れた(自由契約へ)');
+        news.add(tr('${p.name}の2ウェイ契約が切れた(自由契約へ)', '${p.name}\'s two-way deal expired (now a free agent)'));
       } else if (p.ovr - start >= 4) {
-        news.add('${p.name}(2ウェイ)が大きく伸びた(OVR ${shown(p.ovr)})');
+        news.add(tr('${p.name}(2ウェイ)が大きく伸びた(OVR ${shown(p.ovr)})', '${p.name} (two-way) made a big jump (OVR ${shown(p.ovr)})'));
       }
     }
     offStartIds = [for (final p in me.roster) p.id];
@@ -4140,7 +4384,8 @@ class Career {
     order = draftOrder(teams, picks, season, inPlayoffs, rng);
     _applySwaps();
     for (final i in conveyedBack) {
-      _log('保護: ${teams[picks[i].from].def.short}の1巡目は上位${picks[i].protect}位に入ったので、${teams[picks[i].from].def.short}に戻った');
+      _log(tr('保護: ${teams[picks[i].from].def.short}の1巡目は上位${picks[i].protect}位に入ったので、${teams[picks[i].from].def.short}に戻った',
+          'Protected: ${teams[picks[i].from].def.short}\'s 1st-rounder landed in the top ${picks[i].protect}, so it stays with ${teams[picks[i].from].def.short}'));
     }
     final main = makeProspects(rng, nextId, order.length + 8, name: _uniqueName, cls: draftClassFor(season));
     // 層を厚くする(2巡目の後半にも選ぶ余地を残す)。リーグの続きをずらさないよう、別の乱数で作る
@@ -4178,7 +4423,9 @@ class Career {
 
   /// 指名できない理由(できるなら null)。
   String? get draftProblem {
-    if (signedCount >= offseasonRoster) return '契約中の選手が$offseasonRoster人いて、これ以上は指名できない。トレードで減らすか、見送る';
+    if (signedCount >= offseasonRoster) {
+      return tr('契約中の選手が$offseasonRoster人いて、これ以上は指名できない。トレードで減らすか、見送る', 'You have ${plural(offseasonRoster, 'player')} under contract and cannot draft more. Trade someone or pass');
+    }
     return null;
   }
 
@@ -4209,7 +4456,7 @@ class Career {
     p.pickedBy = t.index;
     p.pickNo = overall + 1;
     draftLog.add(prospects.indexOf(p));
-    if (overall == 0) _log('ドラフト全体1位: ${p.player.name}(${t.def.short})');
+    if (overall == 0) _log(tr('ドラフト全体1位: ${p.player.name}(${t.def.short})', 'No. 1 overall pick: ${p.player.name} (${t.def.short})'));
     final (sal, yrs) = rookieContract(overall);
     p.player
       ..salary = sal
@@ -4224,7 +4471,7 @@ class Career {
   void pickProspect(Prospect p) {
     if (!canDraftPick || p.pickedBy != null) return;
     final pot = shown(p.player.pot);
-    _fan(pot >= 82 ? 2 : pot >= 74 ? 1 : 0, '${p.player.name}の指名');
+    _fan(pot >= 82 ? 2 : pot >= 74 ? 1 : 0, tr('${p.player.name}の指名', 'drafting ${p.player.name}'));
     _sign(me, p, draftAt);
     draftAt++;
     _advanceDraft();
@@ -4399,7 +4646,8 @@ class Career {
     // 引退した力のある選手が、コーチやスカウトの候補に加わる
     for (final r in retirees) {
       final role = Staff.values[(r[0] as String).length % Staff.values.length];
-      coachPool.add(Coach(name: '${r[0]}(元選手)', role: role, rating: ((r[1] as int) * 0.9).round().clamp(55, 92)));
+      // 名前は保存の形(日本語の「(元選手)」付き)。見せるときに localName が英語に直す
+      coachPool.add(Coach(name: '${r[0]}(\u5143\u9078\u624b)', role: role, rating: ((r[1] as int) * 0.9).round().clamp(55, 92)));
     }
     retirees = [];
   }
@@ -4438,11 +4686,11 @@ class Career {
 
   /// 契約切れの選手と再契約できない理由(できるなら null)。再契約は年俸の上限を超えてもよい(固い上限は無い。ぜいたく税と信頼で重くなる)。
   String? resignProblem(Player p, {int? salary}) {
-    if (p.morale < 20) return '${p.name}は移籍を希望していて、残らない';
+    if (p.morale < 20) return tr('${p.name}は移籍を希望していて、残らない', '${p.name} wants out and will not re-sign');
     final sal = salary ?? askOf(p, me).salary;
     final cap = birdLimit(p);
     if (cap != null && me.payroll - p.salary + sal > salaryCap && sal > cap) {
-      return '${birdOf(p).label}では、上限を超えて再契約できるのは${money(cap)}まで(求める額は${money(sal)})';
+      return tr('${birdOf(p).label}では、上限を超えて再契約できるのは${money(cap)}まで(求める額は${money(sal)})', 'With ${birdOf(p).label} rights you can go over the cap only up to ${money(cap)} (he asks ${money(sal)})');
     }
     return null;
   }
@@ -4487,12 +4735,12 @@ class Career {
 
   /// いま自由契約の選手に出せる年俸の上限と、その元(上限の空き・例外枠・最低年俸)。申し込み中の分は差し引く。
   (int, String) get maxOfferNow {
-    if (phase == Phase.season) return (minSalary, 'シーズン中は最低年俸だけ');
+    if (phase == Phase.season) return (minSalary, tr('シーズン中は最低年俸だけ', 'Minimum only during the season'));
     final base = me.payroll + _bidTotal(mine);
     final room = salaryCap - base;
-    var best = (minSalary, '最低年俸');
-    if (room > best.$1) best = (room, '上限の空き');
-    for (final (amt, label) in [(mleSalary, '中くらいの例外枠'), (taxMleSalary, '課税者の例外枠'), (biennialSalary, '2年ごとの例外枠')]) {
+    var best = (minSalary, tr('最低年俸', 'Minimum'));
+    if (room > best.$1) best = (room, tr('上限の空き', 'Cap space'));
+    for (final (amt, label) in [(mleSalary, tr('中くらいの例外枠', 'MLE')), (taxMleSalary, tr('課税者の例外枠', 'Taxpayer MLE')), (biennialSalary, tr('2年ごとの例外枠', 'Bi-annual'))]) {
       if (amt > best.$1 && exceptionFor(amt, base: base) != null) best = (amt, label);
     }
     return best;
@@ -4576,8 +4824,8 @@ class Career {
 
   /// 同じ条件で残せない理由(残せるなら null)。上限は超えてよいが、登録の人数は守る。
   String? matchProblem() {
-    if (sheet == null || sheetPlayer == null) return 'オファーシートが無い';
-    if (me.roster.length - expiring.length >= offseasonRoster) return '登録がいっぱいで、残せない(先に空ける)';
+    if (sheet == null || sheetPlayer == null) return tr('オファーシートが無い', 'No offer sheet');
+    if (me.roster.length - expiring.length >= offseasonRoster) return tr('登録がいっぱいで、残せない(先に空ける)', 'Roster is full, cannot match (clear a spot first)');
     return null;
   }
 
@@ -4607,10 +4855,10 @@ class Career {
 
   /// 10日契約で取れない理由(取れるなら null)。シーズン中の、最低年俸の選手だけ。同じ選手とは今季2回まで。
   String? tenDayProblem(Player p) {
-    if (phase != Phase.season) return '10日契約はシーズン中だけ';
-    if (me.roster.length - expiring.length >= maxRoster) return '登録が15人いっぱい';
-    if (askOf(p, me).salary > minSalary) return '10日契約は最低年俸の選手だけ';
-    if (p.tenDayCount >= 2) return '10日契約は2回まで。あとは今季の契約だけ';
+    if (phase != Phase.season) return tr('10日契約はシーズン中だけ', '10-day contracts are in-season only');
+    if (me.roster.length - expiring.length >= maxRoster) return tr('登録が15人いっぱい', 'Roster is full (15)');
+    if (askOf(p, me).salary > minSalary) return tr('10日契約は最低年俸の選手だけ', '10-day contracts are for minimum players only');
+    if (p.tenDayCount >= 2) return tr('10日契約は2回まで。あとは今季の契約だけ', 'Max two 10-day contracts. After that, rest of season only');
     return null;
   }
 
@@ -4647,20 +4895,20 @@ class Career {
       freeAgents
         ..add(p)
         ..sort((a, b) => b.ovr.compareTo(a.ovr));
-      _log('10日契約: ${p.name}の契約が切れた(あと${2 - p.tenDayCount}回まで10日契約を結べる)');
+      _log(tr('10日契約: ${p.name}の契約が切れた(あと${2 - p.tenDayCount}回まで10日契約を結べる)', '10-day contract: ${p.name}\'s deal expired (${2 - p.tenDayCount} more 10-day deal(s) allowed)'));
     }
   }
 
   /// 自由契約の選手と契約できない理由。
   String? signProblem(Player p, {int? salary}) {
-    if (!canSign) return '今は契約できない';
-    if (me.roster.length - expiring.length >= maxRoster) return '登録が15人いっぱい';
+    if (!canSign) return tr('今は契約できない', 'Cannot sign right now');
+    if (me.roster.length - expiring.length >= maxRoster) return tr('登録が15人いっぱい', 'Roster is full (15)');
     final ask = askOf(p, me);
     final sal = salary ?? ask.salary;
-    if (phase == Phase.season && ask.salary > minSalary) return 'シーズン中は最低年俸の選手だけ';
-    if (phase == Phase.contracts && ask.salary > minSalary) return '申し込んで、返事を待つ(ほかのチームと競り合う)';
+    if (phase == Phase.season && ask.salary > minSalary) return tr('シーズン中は最低年俸の選手だけ', 'Minimum-salary players only during the season');
+    if (phase == Phase.contracts && ask.salary > minSalary) return tr('申し込んで、返事を待つ(ほかのチームと競り合う)', 'Make an offer and wait for an answer (other teams bid too)');
     if (sal > minSalary && me.payroll + sal > salaryCap && exceptionFor(sal) == null) {
-      return '年俸の上限まで${money(math.max(0, me.capRoom))}しか空きがなく、使える例外枠も無い';
+      return tr('年俸の上限まで${money(math.max(0, me.capRoom))}しか空きがなく、使える例外枠も無い', 'Only ${money(math.max(0, me.capRoom))} of cap space and no exception available');
     }
     if (sal > minSalary) return budgetProblem(me.payroll + sal);
     return null;
@@ -4744,9 +4992,9 @@ class Career {
 
   /// 自由契約で選手が重く見ること(価値観から。代理人から聞ける)。
   String faPriority(Player p) => switch (personalityOf(p).value) {
-        Value.win => '勝てるチーム',
-        Value.money => '年俸の額',
-        Value.loyal => '前のチーム',
+        Value.win => tr('勝てるチーム', 'A winning team'),
+        Value.money => tr('年俸の額', 'The money'),
+        Value.loyal => tr('前のチーム', 'His old team'),
       };
 
   /// 申し込みの額の重み(お金の選手は額を重く、忠誠の選手は軽く見る)。
@@ -4786,14 +5034,14 @@ class Career {
 
   /// 大物に申し込めない理由(できるなら null)。
   String? bidProblem(Player p, {double factor = 1}) {
-    if (phase != Phase.contracts || faDay >= faDays) return '今は申し込めない';
-    if (!isBigFa(p)) return '最低年俸の選手は、そのまま契約できる';
+    if (phase != Phase.contracts || faDay >= faDays) return tr('今は申し込めない', 'Cannot make offers right now');
+    if (!isBigFa(p)) return tr('最低年俸の選手は、そのまま契約できる', 'Minimum players can be signed directly');
     final others = _bidsOf(mine).where((x) => x.$1 != p.id).length;
-    if (me.roster.length - expiring.length + others >= maxRoster) return '登録が15人いっぱい(申し込み中も数える)';
+    if (me.roster.length - expiring.length + others >= maxRoster) return tr('登録が15人いっぱい(申し込み中も数える)', 'Roster is full at 15 (pending offers count)');
     final salary = _offerSalary(p, factor);
     final room = salaryCap - me.payroll - _bidTotal(mine, except: p.id);
     if (salary > room && exceptionFor(salary, base: me.payroll + _bidTotal(mine, except: p.id)) == null) {
-      return '年俸の上限まで${money(math.max(0, room))}しか空きがなく、使える例外枠も無い(申し込み中も数える)';
+      return tr('年俸の上限まで${money(math.max(0, room))}しか空きがなく、使える例外枠も無い(申し込み中も数える)', 'Only ${money(math.max(0, room))} of cap space and no exception available (pending offers count)');
     }
     return budgetProblem(me.payroll + _bidTotal(mine, except: p.id) + salary);
   }
@@ -4846,13 +5094,16 @@ class Career {
       bids.remove(id);
       if (best.team != mine && rfa.contains(p.id) && sheet == null) {
         sheet = [p.id, best.team, best.salary, best.years];
-        _mail(Sender.agent, '${p.name}にオファーシート', '${teams[best.team].name}が${best.years}年 ${money(best.salary)}を出した。同じ条件で残すか、見送るか。答えないまま日が進むと、見送りになる。');
+        _mail(Sender.agent, tr('${p.name}にオファーシート', 'Offer sheet for ${p.name}'),
+            tr('${teams[best.team].name}が${best.years}年 ${money(best.salary)}を出した。同じ条件で残すか、見送るか。答えないまま日が進むと、見送りになる。',
+                'The ${teams[best.team].name} offered ${plural(best.years, 'year')}, ${money(best.salary)}. Match it or let him go? If a day passes with no answer, you let him go.'));
         continue;
       }
       _signBid(p, best);
       if (best.team != mine && list.any((b) => b.team == mine)) {
-        _mail(Sender.agent, '${p.name}は${teams[best.team].def.short}を選んだ',
-            '申し込みに感謝しつつ、${teams[best.team].name}と${best.years}年 ${money(best.salary)}で契約した。');
+        _mail(Sender.agent, tr('${p.name}は${teams[best.team].def.short}を選んだ', '${p.name} chose ${teams[best.team].def.short}'),
+            tr('申し込みに感謝しつつ、${teams[best.team].name}と${best.years}年 ${money(best.salary)}で契約した。',
+                'He thanked you for the offer, but signed with the ${teams[best.team].name} for ${plural(best.years, 'year')}, ${money(best.salary)}.'));
       }
     }
     faDay++;
@@ -4874,16 +5125,22 @@ class Career {
     t.roster.add(p);
     if (b.team == mine) _fanSign(p);
     faMoves.add(FaMove(p.id, p.name, p.ovr, b.team, b.salary, b.years, faDay));
-    final text = '${p.name}(OVR${shown(p.ovr)})が${t.def.short}と${b.years}年 ${money(b.salary)}';
-    faLog.insert(0, '${faDay + 1}日目 $text');
+    final text = tr('${p.name}(OVR${shown(p.ovr)})が${t.def.short}と${b.years}年 ${money(b.salary)}', '${p.name} (OVR ${shown(p.ovr)}) to ${t.def.short}, ${b.years}-yr ${money(b.salary)}');
+    faLog.insert(0, tr('${faDay + 1}日目 $text', 'Day ${faDay + 1}: $text'));
     if (b.team == mine) {
       p.morale = 65;
       if (pitches[p.id] == 1) _promise(PromiseKind.starter, (season + 1) * blocksPerSeason + 2, p: p);
-      _mail(Sender.agent, '${p.name}が契約に合意', '${p.name}が申し込みを受けた。${b.years}年 ${money(b.salary)}。'
-          '${pitches[p.id] == 1 ? '「主役として使う」と言ったので、来季は先発で使う約束になった。' : ''}');
-      _log('移籍: $text');
+      _mail(
+          Sender.agent,
+          tr('${p.name}が契約に合意', '${p.name} agrees to terms'),
+          tr(
+              '${p.name}が申し込みを受けた。${b.years}年 ${money(b.salary)}。'
+                  '${pitches[p.id] == 1 ? '「主役として使う」と言ったので、来季は先発で使う約束になった。' : ''}',
+              '${p.name} accepted your offer: ${plural(b.years, 'year')}, ${money(b.salary)}.'
+                  '${pitches[p.id] == 1 ? ' You told him "You will be our star," so you have promised him a starting role next season.' : ''}'));
+      _log(tr('移籍: $text', 'Signing: $text'));
     } else if (p.ovr >= 70) {
-      _log('移籍: $text');
+      _log(tr('移籍: $text', 'Signing: $text'));
     }
   }
 
@@ -4933,14 +5190,14 @@ class Career {
 
   /// 選手を放せない理由(放せるなら null)。
   String? releaseProblem(Player p, [ReleaseMode mode = ReleaseMode.full]) {
-    if (!me.roster.contains(p)) return '自分の登録選手だけ';
-    if (expiring.contains(p.id)) return '契約が切れる選手は放す必要がない';
-    if (!(phase == Phase.preseason || phase == Phase.season || phase == Phase.contracts)) return '今は放せない';
-    if (phase == Phase.season && me.roster.length - 1 < minRoster) return 'シーズン中は登録を$minRoster人より減らせない';
-    if (mode == ReleaseMode.stretch && p.years < 2) return '残りが1年の契約はストレッチできない(2年以上の契約だけ)';
+    if (!me.roster.contains(p)) return tr('自分の登録選手だけ', 'Your own roster only');
+    if (expiring.contains(p.id)) return tr('契約が切れる選手は放す必要がない', 'Expiring players do not need to be waived');
+    if (!(phase == Phase.preseason || phase == Phase.season || phase == Phase.contracts)) return tr('今は放せない', 'Cannot waive right now');
+    if (phase == Phase.season && me.roster.length - 1 < minRoster) return tr('シーズン中は登録を$minRoster人より減らせない', 'Cannot drop below ${plural(minRoster, 'player')} in season');
+    if (mode == ReleaseMode.stretch && p.years < 2) return tr('残りが1年の契約はストレッチできない(2年以上の契約だけ)', 'Cannot stretch a deal with 1 year left (2+ years only)');
     if (mode == ReleaseMode.buyout) {
-      if (p.years < 2) return 'バイアウトは残りが2年以上の契約だけ';
-      if (p.morale < 45) return '${p.name}は今、年俸を諦める話に乗らない(気持ちが低い)';
+      if (p.years < 2) return tr('バイアウトは残りが2年以上の契約だけ', 'Buyouts need 2+ years left on the deal');
+      if (p.morale < 45) return tr('${p.name}は今、年俸を諦める話に乗らない(気持ちが低い)', '${p.name} will not give up salary right now (low morale)');
     }
     return null;
   }
@@ -4966,7 +5223,7 @@ class Career {
         optionPending.remove(p.id);
         p.tenure = 0;
         t.roster.add(p);
-        _log('ウェーバー: ${p.name}を${t.def.short}が拾った(年俸の負担は残らない)');
+        _log(tr('ウェーバー: ${p.name}を${t.def.short}が拾った(年俸の負担は残らない)', 'Waivers: ${t.def.short} claimed ${p.name} (no dead money left)'));
         return true;
       }
     }
@@ -5004,11 +5261,11 @@ class Career {
 
   /// 2ウェイ契約にできない理由(できるなら null)。若手(リーグでの年数が [twoWayMaxExp] 以下)だけ。
   String? twoWayProblem(Player p) {
-    if (!canSign) return '今は契約できない';
-    if (me.twoWay.length >= twoWayMax) return '2ウェイは$twoWayMax人まで';
-    if (p.exp > twoWayMaxExp) return '2ウェイはリーグ$twoWayMaxExp年目までの若手だけ';
+    if (!canSign) return tr('今は契約できない', 'Cannot sign right now');
+    if (me.twoWay.length >= twoWayMax) return tr('2ウェイは$twoWayMax人まで', 'Max $twoWayMax two-way players');
+    if (p.exp > twoWayMaxExp) return tr('2ウェイはリーグ$twoWayMaxExp年目までの若手だけ', 'Two-way is for players in their first ${plural(twoWayMaxExp, 'year')} only');
     // 求める額が最低年俸より上の選手は、2ウェイでは来ない(競り合いや上限を飛ばせないように)
-    if (freeAgents.contains(p) && askOf(p, me).salary > minSalary) return '最低年俸より上を求める選手は、2ウェイでは来ない';
+    if (freeAgents.contains(p) && askOf(p, me).salary > minSalary) return tr('最低年俸より上を求める選手は、2ウェイでは来ない', 'Players asking above the minimum will not take a two-way deal');
     return null;
   }
 
@@ -5029,10 +5286,10 @@ class Career {
 
   /// 登録の選手を2ウェイに変えられない理由(できるなら null)。契約を結んだままの年俸は払い終えた扱いで、デッドキャップは残らない。
   String? toTwoWayProblem(Player p) {
-    if (!(phase == Phase.draft || phase == Phase.contracts || phase == Phase.preseason)) return 'オフとシーズン前だけ';
-    if (expiring.contains(p.id)) return '契約が切れる選手は、再契約か自由契約で決める';
-    if (optionPending.contains(p.id)) return '選択権を決めてから';
-    if (p.salary > minSalary || p.nextSalary != null) return '2ウェイに下げられるのは、最低年俸の選手だけ';
+    if (!(phase == Phase.draft || phase == Phase.contracts || phase == Phase.preseason)) return tr('オフとシーズン前だけ', 'Offseason and preseason only');
+    if (expiring.contains(p.id)) return tr('契約が切れる選手は、再契約か自由契約で決める', 'Expiring players: re-sign them or let them walk');
+    if (optionPending.contains(p.id)) return tr('選択権を決めてから', 'Decide the team option first');
+    if (p.salary > minSalary || p.nextSalary != null) return tr('2ウェイに下げられるのは、最低年俸の選手だけ', 'Only minimum-salary players can move to two-way');
     return twoWayProblem(p);
   }
 
@@ -5054,8 +5311,8 @@ class Career {
 
   /// 2ウェイの選手を登録に上げられない理由(できるなら null)。
   String? promoteProblem(Player p) {
-    if (!(phase == Phase.preseason || phase == Phase.season || phase == Phase.contracts)) return '今は登録に上げられない';
-    if (me.roster.length - expiring.length >= maxRoster) return '登録が$maxRoster人いっぱい';
+    if (!(phase == Phase.preseason || phase == Phase.season || phase == Phase.contracts)) return tr('今は登録に上げられない', 'Cannot promote right now');
+    if (me.roster.length - expiring.length >= maxRoster) return tr('登録が$maxRoster人いっぱい', 'Roster is full ($maxRoster)');
     return null;
   }
 
@@ -5142,7 +5399,7 @@ class Career {
         t.roster.add(p);
         freeAgents.remove(p);
         if (p.ovr >= 60) faMoves.add(FaMove(p.id, p.name, p.ovr, t.index, p.salary, p.years, faDays));
-        if (p.ovr >= 70) _log('移籍: ${p.name}(OVR${shown(p.ovr)})が${t.def.short}と${p.years}年契約');
+        if (p.ovr >= 70) _log(tr('移籍: ${p.name}(OVR${shown(p.ovr)})が${t.def.short}と${p.years}年契約', 'Signing: ${p.name} (OVR ${shown(p.ovr)}) to ${t.def.short}, ${p.years}-yr deal'));
         break;
       }
     }
@@ -5193,20 +5450,24 @@ class Career {
   // ---------------------------------------------------------------- トレード
 
   TradeVerdict judge(TradeOffer o) {
-    if (!canTrade) return const TradeVerdict(false, '今はトレードできない(締め切りを過ぎた)', 0);
-    if (o.give.any((id) => expiring.contains(id) || optionPending.contains(id))) return const TradeVerdict(false, '契約の話し合い中の選手は出せない', 0);
+    if (!canTrade) return TradeVerdict(false, tr('今はトレードできない(締め切りを過ぎた)', 'No trades right now (deadline has passed)'), 0);
+    if (o.give.any((id) => expiring.contains(id) || optionPending.contains(id))) {
+      return TradeVerdict(false, tr('契約の話し合い中の選手は出せない', 'Players in contract talks cannot be traded'), 0);
+    }
     if (phase == Phase.season && me.roster.length - o.give.length + o.get.length < minRoster) {
-      return const TradeVerdict(false, 'シーズン中は登録を$minRoster人より減らせない', 0);
+      return TradeVerdict(false, tr('シーズン中は登録を$minRoster人より減らせない', 'Cannot drop below ${plural(minRoster, 'player')} in season'), 0);
     }
     if (phase == Phase.draft) {
       final used = {for (var k = 0; k < draftAt && k < order.length; k++) order[k]};
-      if ([...o.givePicks, ...o.getPicks].any(used.contains)) return const TradeVerdict(false, 'その指名権は、もう使った', 0);
+      if ([...o.givePicks, ...o.getPicks].any(used.contains)) return TradeVerdict(false, tr('その指名権は、もう使った', 'That pick has already been used'), 0);
     }
-    if ([...o.giveSwaps, ...o.getSwaps].any((s) => s < swapFrom)) return const TradeVerdict(false, 'その年の入れ替え権は、もう順が決まっている', 0);
+    if ([...o.giveSwaps, ...o.getSwaps].any((s) => s < swapFrom)) {
+      return TradeVerdict(false, tr('その年の入れ替え権は、もう順が決まっている', 'That year\'s draft order is already set, so the swap is locked'), 0);
+    }
     final bp = _tradeBudgetProblem(o);
     if (bp != null) return TradeVerdict(false, bp, 0);
     // 強く警戒している相手は、話に応じない(T-4)
-    if (trustOf(o.partner) <= -60) return TradeVerdict(false, '${teams[o.partner].def.short}は警戒していて、話に応じない', 0);
+    if (trustOf(o.partner) <= -60) return TradeVerdict(false, tr('${teams[o.partner].def.short}は警戒していて、話に応じない', 'The ${teams[o.partner].def.short} are wary of you and will not talk'), 0);
     return judgeTrade(teams, picks, mine, o, season,
         rosterLimit: phase == Phase.season ? maxRoster : offseasonRoster, hardness: _hard(o.partner) * (keenFor(o) ? 0.93 : 1.0), needs: true, seen: _eyeFn(o.partner), cheap: _cheapOf(o.partner), fashion: fashion);
   }
@@ -5313,33 +5574,36 @@ class Career {
         keen: keen,
         roundsLeft: left,
         line: keen
-            ? 'どうしても欲しかった。受けよう'
+            ? tr('どうしても欲しかった。受けよう', 'We really wanted this. Deal')
             : temper == GmTemper.strong
-                ? '…いいだろう。乗った'
-                : 'いい話だ。受けよう',
+                ? tr('…いいだろう。乗った', '...Fine. You have a deal')
+                : tr('いい話だ。受けよう', 'Good offer. We accept'),
       );
     }
     if (v.ratio <= 0) return TalkReply(line: v.reason, roundsLeft: left);
     if (left < 0) {
       // しつこく言い返すと、機嫌が下がる(T-4 の信用)
       _addTrust(o.partner, -3);
-      return TalkReply(ended: true, roundsLeft: 0, line: temper == GmTemper.short ? 'もういい。この話は終わりだ' : 'これ以上は話にならない。また今度にしよう');
+      return TalkReply(
+          ended: true,
+          roundsLeft: 0,
+          line: temper == GmTemper.short ? tr('もういい。この話は終わりだ', 'Enough. We are done here') : tr('これ以上は話にならない。また今度にしよう', 'This is going nowhere. Let us talk another time'));
     }
     var counter = suggestAddition(o);
     // 強気の GM は、最初の返事で1つ多く求める(吹っかける)
     if (counter != null && temper == GmTemper.strong && _talkRounds == 1) counter = _addCheapest(counter) ?? counter;
     final what = counter == null ? '' : _addedText(o, counter);
     final head = keen
-        ? 'この話は前向きに考えたい。'
+        ? tr('この話は前向きに考えたい。', 'We are open to this. ')
         : v.ratio < 0.5
-            ? 'それなら他を当たる。'
+            ? tr('それなら他を当たる。', 'Then we will look elsewhere. ')
             : '';
     final line = counter == null
-        ? '$headどう足されても、この形では受けない'
+        ? tr('$headどう足されても、この形では受けない', '${head}No add-on makes this structure work for us')
         : switch (temper) {
-            GmTemper.strong => '$head$whatも付けるなら、考えてやる',
-            GmTemper.honest => '$head$whatを足してくれれば受ける',
-            GmTemper.short => '$head$what。それで決めてくれ',
+            GmTemper.strong => tr('$head$whatも付けるなら、考えてやる', '${head}Throw in $what and we will think about it'),
+            GmTemper.honest => tr('$head$whatを足してくれれば受ける', '${head}Add $what and we have a deal'),
+            GmTemper.short => tr('$head$what。それで決めてくれ', '$head$what. Take it or leave it'),
           };
     return TalkReply(counter: counter, keen: keen, roundsLeft: left, line: line);
   }
@@ -5366,9 +5630,9 @@ class Career {
       for (final id in to.give)
         if (!from.give.contains(id)) ...me.roster.where((p) => p.id == id).map((p) => p.name),
       for (final i in to.givePicks)
-        if (!from.givePicks.contains(i)) '${picks[i].when(season)}の${picks[i].round}巡目',
+        if (!from.givePicks.contains(i)) tr('${picks[i].when(season)}の${picks[i].round}巡目', '${picks[i].when(season)} ${picks[i].round == 1 ? '1st' : '2nd'}-rounder'),
     ];
-    return names.join('と');
+    return names.join(tr('と', ' and '));
   }
 
   /// 自分のトレードの記録(古い順)。あとで「今の力」で評価する。
@@ -5377,7 +5641,7 @@ class Career {
   void _keepTrade(TradeOffer o) {
     List<(int, String, int)> of(Team t, List<int> ids) => [
           for (final id in ids)
-            if (t.roster.where((p) => p.id == id).firstOrNull case final p?) (p.id, p.name, p.ovr),
+            if (t.roster.where((p) => p.id == id).firstOrNull case final p?) (p.id, p.nameJa, p.ovr),
         ];
     myTrades = [
       ...myTrades,
@@ -5612,12 +5876,12 @@ class Career {
 
   /// 契約の延長ができない理由(できるなら null)。残り1年の自分の選手だけ、シーズン前とシーズン中に申し出られる。
   String? extendProblem(Player p) {
-    if (!(phase == Phase.preseason || phase == Phase.season)) return 'シーズン前かシーズン中だけ';
-    if (!me.roster.contains(p)) return '自分のチームの選手だけ';
-    if (p.years != 1) return '契約の残りが1年の選手だけ';
-    if (p.nextSalary != null) return 'もう延長した';
-    if (extAsked.contains(p.id)) return '今季はもう断られた';
-    if (p.morale < 35) return '${p.name}は今、延長の話に乗らない(気持ちが低い)';
+    if (!(phase == Phase.preseason || phase == Phase.season)) return tr('シーズン前かシーズン中だけ', 'Preseason or in-season only');
+    if (!me.roster.contains(p)) return tr('自分のチームの選手だけ', 'Your own players only');
+    if (p.years != 1) return tr('契約の残りが1年の選手だけ', 'Only players with 1 year left');
+    if (p.nextSalary != null) return tr('もう延長した', 'Already extended');
+    if (extAsked.contains(p.id)) return tr('今季はもう断られた', 'Already turned down this season');
+    if (p.morale < 35) return tr('${p.name}は今、延長の話に乗らない(気持ちが低い)', '${p.name} will not talk extension right now (low morale)');
     return null;
   }
 
@@ -5646,7 +5910,7 @@ class Career {
       ..years = 1 + years.clamp(1, ask.maxYears)
       ..raise = ownRaisePct;
     if (factor > 1) p.morale = (p.morale + 10).clamp(0, 100);
-    _log('延長: ${p.name}(${me.def.short})が$years年延長(来季から${money(p.nextSalary!)})');
+    _log(tr('延長: ${p.name}(${me.def.short})が$years年延長(来季から${money(p.nextSalary!)})', 'Extension: ${p.name} (${me.def.short}) adds ${plural(years, 'year')} (${money(p.nextSalary!)} from next season)'));
     return true;
   }
 
@@ -5674,10 +5938,10 @@ class Career {
 
   /// 信用の言い方(信頼している・ふつう・警戒している)。
   String trustLabel(int team) => trustOf(team) >= 25
-      ? '信頼している'
+      ? tr('信頼している', 'Trusts you')
       : trustOf(team) <= -25
-          ? '警戒している'
-          : 'ふつう';
+          ? tr('警戒している', 'Wary')
+          : tr('ふつう', 'Neutral');
 
   void _addTrust(int team, int d) {
     if (team == mine) return;
@@ -5749,14 +6013,15 @@ class Career {
       tradeLastVerdict[i] = v;
       // 初めての判定が五分なら黙っておく(知らせが多くなりすぎないように)
       if (first && v == 0) continue;
-      final word = v == 1 ? '勝ち' : v == -1 ? '負け' : '五分';
+      final word = v == 1 ? tr('勝ち', 'a win') : v == -1 ? tr('負け', 'a loss') : tr('五分', 'even');
       final ago = season - t.season;
-      final gave = t.give.map((x) => x.$2).join('・');
-      final got = t.get.map((x) => x.$2).join('・');
+      final gave = t.give.map((x) => localName(x.$2)).join(tr('・', ', '));
+      final got = t.get.map((x) => localName(x.$2)).join(tr('・', ', '));
       _mail(
         Sender.staff,
-        'トレードの答え合わせ: $word',
-        '$ago年前の${teams[t.partner].def.short}とのトレード(出した: ${gave.isEmpty ? '指名権' : gave} / もらった: ${got.isEmpty ? '指名権' : got})は、今の力で比べると$wordだ。${first ? '' : '(前の判定から変わった)'}',
+        tr('トレードの答え合わせ: $word', 'Trade review: $word'),
+        tr('$ago年前の${teams[t.partner].def.short}とのトレード(出した: ${gave.isEmpty ? '指名権' : gave} / もらった: ${got.isEmpty ? '指名権' : got})は、今の力で比べると$wordだ。${first ? '' : '(前の判定から変わった)'}',
+            'The trade with ${teams[t.partner].def.short} ${plural(ago, 'year')} ago (sent: ${gave.isEmpty ? 'picks' : gave} / got: ${got.isEmpty ? 'picks' : got}) looks like $word by current ratings.${first ? '' : ' (The verdict has changed.)'}'),
       );
     }
   }
@@ -5778,7 +6043,9 @@ class Career {
         for (var i = 0; i < teams.length; i++) {
           if (i != t.partner) _addTrust(i, -5);
         }
-        _mail(Sender.staff, '$nameの GM が警戒している', '前の季のトレードで、$nameは損をしたと気づいたらしい。しばらくは上乗せを求められ、話を断られることもある。ほかの GM にも話が伝わっている。');
+        _mail(Sender.staff, tr('$nameの GM が警戒している', 'The $name GM is wary of you'),
+            tr('前の季のトレードで、$nameは損をしたと気づいたらしい。しばらくは上乗せを求められ、話を断られることもある。ほかの GM にも話が伝わっている。',
+                'The $name seem to have realized they lost last season\'s trade. Expect them to ask for extras, or refuse to talk, for a while. Word has spread to other GMs too.'));
       } else if (d > -0.15) {
         _addTrust(t.partner, 10);
       }
@@ -6320,16 +6587,17 @@ class AgentReply {
 
 /// まとめて進めるときに止まる場面(保存は番号なので、増やすときは後ろに足す)。
 enum SimStop {
-  offer('トレードの申し込みが届いた'),
-  injury('先発が3試合以上のけがをした'),
-  mail('返事が要る知らせが届いた'),
-  slump('4連敗した'),
-  hot('5連勝した'),
-  tired('疲れが70を超えた選手が出た'),
-  deadline('トレードの締め切りの前(締め切り前の最後の1試合の手前)');
+  offer(Say('トレードの申し込みが届いた', 'A trade offer arrives')),
+  injury(Say('先発が3試合以上のけがをした', 'A starter is out 3+ games')),
+  mail(Say('返事が要る知らせが届いた', 'A message needs an answer')),
+  slump(Say('4連敗した', '4-game losing streak')),
+  hot(Say('5連勝した', '5-game winning streak')),
+  tired(Say('疲れが70を超えた選手が出た', 'A player\'s fatigue tops 70')),
+  deadline(Say('トレードの締め切りの前(締め切り前の最後の1試合の手前)', 'Before the trade deadline (ahead of the last game before it)'));
 
-  const SimStop(this.label);
-  final String label;
+  const SimStop(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 /// 自分のトレードの記録。選手は (id, 名前, そのときの力)。
 class MyTrade {

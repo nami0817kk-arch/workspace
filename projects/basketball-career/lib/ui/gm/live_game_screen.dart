@@ -9,6 +9,7 @@ import '../../gm/policy.dart';
 import '../../gm/game_review.dart';
 import '../../gm/game_sim.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import 'box_score.dart';
 import 'common.dart';
 import 'live_court.dart';
@@ -24,7 +25,7 @@ Future<List<LiveCall>?> showLiveGame(BuildContext context, Career car) =>
 
 /// 見せる速さ(倍)。最後は「結果だけ」(動かさずに区切りまで飛ばす)。
 const _speeds = [1.0, 2.2, 6.0, 0.0];
-const _speedNames = ['じっくり', 'ふつう', '速く', '結果だけ'];
+const _speedNames = [Say('じっくり', 'Slow'), Say('ふつう', 'Normal'), Say('速く', 'Fast'), Say('結果だけ', 'Result')];
 
 /// 選んだ速さ(アプリを開いている間は覚えておく)。
 int _speedPick = 1;
@@ -117,7 +118,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     for (var k = 0; k < liveBreaks.length; k++) {
       if (breakStop(k) == s) return liveBreaks[k];
     }
-    return 'タイムアウト ${clockText(s.$1, s.$2)}';
+    return tr('タイムアウト ${clockText(s.$1, s.$2)}', 'Timeout ${clockText(s.$1, s.$2)}');
   }
 
   void _run({LiveStop? stopAt}) {
@@ -135,7 +136,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
       // 始める前は、最初の攻めの持ち場に並んだところを見せる
       final sc = _script;
       if (sc != null) _frame.value = sc.frameAt(math.min(700, sc.duration));
-      _clock.value = '試合前';
+      _clock.value = tr('試合前', 'Pregame');
       return;
     }
     if (_speeds[_speedPick] == 0) {
@@ -154,7 +155,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
       _script = null;
       // 得点板の時計は短く(区切りの名前か、止めた時刻)。タイムアウトの印は右の欄の見出しに出す
       final st = r.stop;
-      _clock.value = st == null ? '試合終了' : (_isBreak(st) ? _stopName(st) : clockText(st.$1, st.$2));
+      _clock.value = st == null ? tr('試合終了', 'Final') : (_isBreak(st) ? _stopName(st) : clockText(st.$1, st.$2));
       _prepareStop();
       return;
     }
@@ -225,7 +226,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     final prev = _cur > 0 ? res!.events[_cur - 1] : null;
     if (prev != null && prev.period != e.period) {
       for (final (q, k, text) in res!.switches) {
-        if (q == e.period && k == _oppSide) _log.insert(0, ('${clockText(q, q < 4 ? 720 : 300)}  相手が方針を切り替えた: $text', true));
+        if (q == e.period && k == _oppSide) _log.insert(0, (tr('${clockText(q, q < 4 ? 720 : 300)}  相手が方針を切り替えた: $text', '${clockText(q, q < 4 ? 720 : 300)}  Opponent changed game plan: $text'), true));
       }
     }
     // 得点板と同じく、左がアウェー・右がホーム
@@ -298,8 +299,8 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
   String _callLine(LiveCall c) => [
         '${_stopName((c.period, c.clock))}:',
         if (c.call != null) c.call!.label,
-        if (c.five != null) '交代',
-        if (c.call == null && c.five == null) '流れを切る',
+        if (c.five != null) tr('交代', 'Subs'),
+        if (c.call == null && c.five == null) tr('流れを切る', 'Timeout'),
       ].join(' ');
 
   @override
@@ -307,7 +308,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     final g = car.nextMyGame;
     final r = res;
     if (g == null || r == null) {
-      return Scaffold(appBar: AppBar(title: const Text('試合の采配')), body: const Center(child: Text('采配できる試合がない')));
+      return Scaffold(appBar: AppBar(title: Text(tr('試合の采配', 'Coaching'))), body: Center(child: Text(tr('采配できる試合がない', 'No game to coach'))));
     }
     final home = car.teams[g.$1], away = car.teams[g.$2];
     final mineHome = g.$1 == car.mine;
@@ -343,7 +344,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     final run = runOf(r.events, _cur);
     if (run.$2 >= 8) {
       final mine = (run.$1 == 0) == mineHome;
-      return ('${run.$1 == 0 ? homeName : awayName}が${run.$2}-0のラン', mine ? GmColors.good : GmColors.bad);
+      return (tr('${run.$1 == 0 ? homeName : awayName}が${run.$2}-0のラン', '${run.$1 == 0 ? homeName : awayName} run: ${run.$2}-0'), mine ? GmColors.good : GmColors.bad);
     }
     if (_log.isNotEmpty && _log.first.$2) return (_log.first.$1.split('  ')[1], GmColors.gold);
     return null;
@@ -365,7 +366,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
         // 1Qを見ただけなら、やめられる。采配を始めたあとに閉じると、残りは任せて進める(結果を見てからやり直せないように)
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
-          tooltip: !_started ? 'やめる' : '残りを任せて進める',
+          tooltip: !_started ? tr('やめる', 'Quit') : tr('残りを任せて進める', 'Auto-play the rest'),
           onPressed: () => Navigator.of(context).pop(!_started ? null : List<LiveCall>.of(calls)),
         ),
         automaticallyImplyLeading: false,
@@ -424,9 +425,9 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
                   if (_go && !_playing && !done) _oppSoFar(r),
                   const SizedBox(height: 10),
                   if (!_playing && !done)
-                    Text('${_stopName(r.stop!)}・${diff > 0 ? '$diff点リード' : diff < 0 ? '${-diff}点ビハインド' : '同点'}',
+                    Text(tr('${_stopName(r.stop!)}・${diff > 0 ? '$diff点リード' : diff < 0 ? '${-diff}点ビハインド' : '同点'}', '${_stopName(r.stop!)}: ${diff > 0 ? 'up $diff' : diff < 0 ? 'down ${-diff}' : 'tied'}'),
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: diff > 0 ? GmColors.good : diff < 0 ? GmColors.bad : GmColors.text)),
-                  const Text('試合の流れ(上が自分のリード)', style: TextStyle(fontSize: 11, color: GmColors.sub)),
+                  Text(tr('試合の流れ(上が自分のリード)', 'Game flow (up = you lead)'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
                   const SizedBox(height: 2),
                   MomentumBar(
                     diff: flow,
@@ -457,7 +458,10 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Text(
-        '#${jerseyOf(p)} ${p.name}(${p.pos.short})  ${d.pts}点・${d.reb}リバウンド・${d.ast}アシスト・出場$min分${min >= 30 ? '・疲れが出てきた' : ''}',
+        tr(
+          '#${jerseyOf(p)} ${p.name}(${p.pos.short})  ${d.pts}点・${d.reb}リバウンド・${d.ast}アシスト・出場$min分${min >= 30 ? '・疲れが出てきた' : ''}',
+          '#${jerseyOf(p)} ${p.name} (${p.pos.short})  ${d.pts} pts, ${d.reb} reb, ${d.ast} ast, $min min${min >= 30 ? ', getting tired' : ''}',
+        ),
         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
       ),
     );
@@ -516,28 +520,28 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
           ]),
         );
     return [
-      const Text('試合前の相手の調べ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('試合前の相手の調べ', 'Scouting report'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4),
-      const Text('相手のよく使う方針', style: head),
+      Text(tr('相手のよく使う方針', 'Their usual game plan'), style: head),
       Text(
         known
-            ? [for (final a in [PolicyAxis.pace, PolicyAxis.focus, PolicyAxis.passing, PolicyAxis.defense]) '${a.label}: ${_choiceName(a, their[a.index])}'].join('・')
-            : '？(今季まだ対戦していない。試合が進むと打ち方から見えてくる)',
+            ? [for (final a in [PolicyAxis.pace, PolicyAxis.focus, PolicyAxis.passing, PolicyAxis.defense]) '${a.label}: ${_choiceName(a, their[a.index])}'].join(tr('・', ', '))
+            : tr('？(今季まだ対戦していない。試合が進むと打ち方から見えてくる)', '? (not played yet this season. It shows as the game goes on)'),
         style: const TextStyle(fontSize: 12.5, height: 1.4),
       ),
       const SizedBox(height: 4),
-      const Text('相手の中心の型(先発)', style: head),
-      Text(roles.map((x) => x.label).join('・'), style: const TextStyle(fontSize: 12.5)),
+      Text(tr('相手の中心の型(先発)', 'Their core archetypes (starters)'), style: head),
+      Text(roles.map((x) => x.label).join(tr('・', ', ')), style: const TextStyle(fontSize: 12.5)),
       if (hints.isNotEmpty) ...[
         const SizedBox(height: 4),
-        const Text('分かっている相性(図鑑)', style: head),
+        Text(tr('分かっている相性(図鑑)', 'Known matchups (Codex)'), style: head),
         for (final (t, good) in hints)
-          Text('${good ? '有利' : '不利'}: $t', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: good ? GmColors.good : GmColors.bad)),
+          Text(tr('${good ? '有利' : '不利'}: $t', '${good ? 'Advantage' : 'Disadvantage'}: $t'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: good ? GmColors.good : GmColors.bad)),
       ],
       const SizedBox(height: 4),
-      Text('慣れ: +${car.familiarity.toStringAsFixed(1)}(方針を変えずに${car.policyGames}試合。変えるとゼロから)', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+      Text(tr('慣れ: +${car.familiarity.toStringAsFixed(1)}(方針を変えずに${car.policyGames}試合。変えるとゼロから)', 'Familiarity: +${car.familiarity.toStringAsFixed(1)} (${plural(car.policyGames, 'game')} with the same plan; resets if you change it)'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       const SizedBox(height: 4),
-      const Text('こちらの方針(合わせるか、通すか)', style: head),
+      Text(tr('こちらの方針(合わせるか、通すか)', 'Your game plan (counter or stay the course)'), style: head),
       pick(PolicyAxis.focus),
       pick(PolicyAxis.defense),
       const SizedBox(height: 10),
@@ -548,7 +552,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
           _run();
         }),
         icon: const Icon(Icons.sports_basketball_rounded),
-        label: const Text('試合を始める'),
+        label: Text(tr('試合を始める', 'Start game')),
       ),
     ];
   }
@@ -567,10 +571,13 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
       }
     }
     if (att == null || dfn == null || (!_oppKnown && seen < 6)) {
-      return const Text('相手の方針: 見ているところ', style: TextStyle(fontSize: 12, color: GmColors.sub));
+      return Text(tr('相手の方針: 見ているところ', 'Their game plan: still reading it'), style: const TextStyle(fontSize: 12, color: GmColors.sub));
     }
     return Text(
-      '相手の今の方針: ${_choiceName(PolicyAxis.focus, att.focus)}・${_choiceName(PolicyAxis.passing, att.share)}・${_choiceName(PolicyAxis.pace, att.pace)}・守りは${_choiceName(PolicyAxis.defense, dfn.press)}',
+      tr(
+        '相手の今の方針: ${_choiceName(PolicyAxis.focus, att.focus)}・${_choiceName(PolicyAxis.passing, att.share)}・${_choiceName(PolicyAxis.pace, att.pace)}・守りは${_choiceName(PolicyAxis.defense, dfn.press)}',
+        'Their game plan: ${_choiceName(PolicyAxis.focus, att.focus)}, ${_choiceName(PolicyAxis.passing, att.share)}, ${_choiceName(PolicyAxis.pace, att.pace)}, defense: ${_choiceName(PolicyAxis.defense, dfn.press)}',
+      ),
       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.gold),
     );
   }
@@ -592,7 +599,10 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     }
     if (shots == 0) return const SizedBox.shrink();
     return Text(
-      'ここまでの相手: シュート$shots本(3ポイント$threes本・${(threes * 100 / shots).round()}%)・入った${(made * 100 / shots).round()}%・ミス$tov',
+      tr(
+        'ここまでの相手: シュート$shots本(3ポイント$threes本・${(threes * 100 / shots).round()}%)・入った${(made * 100 / shots).round()}%・ミス$tov',
+        'Opponent so far: ${plural(shots, 'shot')} (${plural(threes, 'three')}, ${(threes * 100 / shots).round()}% of shots), ${(made * 100 / shots).round()}% made, ${plural(tov, 'turnover')}',
+      ),
       style: const TextStyle(fontSize: 12, height: 1.4),
     );
   }
@@ -601,15 +611,15 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
   List<Widget> _watching() {
     final to = _toEnd ? null : _nextBreak(_now);
     return [
-        Text(to != null ? '${_stopName(to)}まで見ている' : '最後まで見ている', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-        const Text('丸の数字は背番号。金の縁が自分のチーム。押すと今日の数字', style: TextStyle(fontSize: 11.5, color: GmColors.sub, height: 1.4)),
+        Text(to != null ? tr('${_stopName(to)}まで見ている', 'Watching until ${_stopName(to)}') : tr('最後まで見ている', 'Watching to the end'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+        Text(tr('丸の数字は背番号。金の縁が自分のチーム。押すと今日の数字', 'Circled numbers are jerseys; gold rim is your team. Tap a player for stats so far.'), style: const TextStyle(fontSize: 11.5, color: GmColors.sub, height: 1.4)),
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (var i = 0; i < _speeds.length; i++)
             ChoiceChip(
               // 采配の選択肢と取り違えないよう、印を別にする(同じ場所の選択肢に、速さの印が一瞬残って見えた)
               key: ValueKey('speed-$i'),
-              label: Text(_speedNames[i], style: const TextStyle(fontSize: 12.5)),
+              label: Text(_speedNames[i].t, style: const TextStyle(fontSize: 12.5)),
               selected: _speedPick == i,
               onSelected: (_) {
                 setState(() => _speedPick = i);
@@ -623,17 +633,17 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
           key: const Key('live-timeout'),
           onPressed: _timeoutsLeft > 0 ? _timeout : null,
           icon: const Icon(Icons.pan_tool_rounded),
-          label: Text(_timeoutsLeft > 0 ? 'タイムアウト(あと$_timeoutsLeft回)' : 'タイムアウトは使いきった'),
+          label: Text(_timeoutsLeft > 0 ? tr('タイムアウト(あと$_timeoutsLeft回)', 'Timeout ($_timeoutsLeft left)') : tr('タイムアウトは使いきった', 'No timeouts left')),
         ),
         const SizedBox(height: 6),
         OutlinedButton.icon(
           onPressed: _skip,
           icon: const Icon(Icons.fast_forward_rounded),
-          label: Text(to != null ? '${_stopName(to)}まで飛ばす' : '最後まで飛ばす'),
+          label: Text(to != null ? tr('${_stopName(to)}まで飛ばす', 'Skip to ${_stopName(to)}') : tr('最後まで飛ばす', 'Skip to end')),
         ),
         if (calls.isNotEmpty) ...[
           const SizedBox(height: 8),
-          Text('これまでの采配: ${calls.map(_callLine).join(' / ')}', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+          Text(tr('これまでの采配: ${calls.map(_callLine).join(' / ')}', 'Calls so far: ${calls.map(_callLine).join(' / ')}'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
         ],
       ];
   }
@@ -642,10 +652,10 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     final st = res!.stop!;
     final to = _nextBreak(st);
     return [
-      Text('${_inTimeout ? '' : '采配 '}${_stopName(st)}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-      Text(_inTimeout ? '続けると、3分のあいだ少し強くなる(流れを切る)。' : 'タイムアウトはあと$_timeoutsLeft回(試合の途中で押す)。', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+      Text(tr('${_inTimeout ? '' : '采配 '}${_stopName(st)}', '${_inTimeout ? '' : 'Coaching: '}${_stopName(st)}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(_inTimeout ? tr('続けると、3分のあいだ少し強くなる(流れを切る)。', 'Resuming gives a small boost for 3 minutes (momentum break).') : tr('タイムアウトはあと$_timeoutsLeft回(試合の途中で押す)。', '${plural(_timeoutsLeft, 'timeout')} left (tap during play).'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       const SizedBox(height: 6),
-      const Text('指示(選ばなければ、そのまま)', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+      Text(tr('指示(選ばなければ、そのまま)', 'Orders (none = keep as is)'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       const SizedBox(height: 4),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final c in GameCall.values)
@@ -664,16 +674,16 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
       ..._subs(),
       if (calls.isNotEmpty) ...[
         const SizedBox(height: 6),
-        Text('これまでの采配: ${calls.map(_callLine).join(' / ')}', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+        Text(tr('これまでの采配: ${calls.map(_callLine).join(' / ')}', 'Calls so far: ${calls.map(_callLine).join(' / ')}'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       ],
       const SizedBox(height: 10),
       FilledButton.icon(
         key: const Key('live-next'),
         onPressed: () => _next(),
         icon: const Icon(Icons.play_arrow_rounded),
-        label: Text(to != null ? '${_stopName(to)}まで見る' : '最後まで見る'),
+        label: Text(to != null ? tr('${_stopName(to)}まで見る', 'Play to ${_stopName(to)}') : tr('最後まで見る', 'Play to end')),
       ),
-      TextButton(onPressed: () => _next(toEnd: true), child: const Text('ここからは任せて最後まで')),
+      TextButton(onPressed: () => _next(toEnd: true), child: Text(tr('ここからは任せて最後まで', 'Auto-play to the end'))),
     ];
   }
 
@@ -694,7 +704,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
         key: ValueKey('sub-$i'),
         showCheckmark: false,
         selected: sel,
-        label: Text('#${jerseyOf(p)} ${p.name.split('・').last} ${p.pos.short} $min分 ${ptsAt(me, i)}点${tired ? ' 疲れ' : ''}',
+        label: Text(tr('#${jerseyOf(p)} ${p.name.split('・').last} ${p.pos.short} $min分 ${ptsAt(me, i)}点${tired ? ' 疲れ' : ''}', '#${jerseyOf(p)} ${p.name.split(' ').last} ${p.pos.short} ${min}m ${ptsAt(me, i)}p${tired ? ' tired' : ''}'),
             style: TextStyle(fontSize: 11.5, color: tired ? GmColors.bad : null)),
         onSelected: (_) => setState(() {
           if (onCourt) {
@@ -710,13 +720,13 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     }
 
     return [
-      Text(_swapOut == null ? '交代: コートの選手を押して、次にベンチの選手を押す' : 'ベンチから入れる選手を押す', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+      Text(_swapOut == null ? tr('交代: コートの選手を押して、次にベンチの選手を押す', 'Subs: tap a player on court, then a bench player') : tr('ベンチから入れる選手を押す', 'Tap the bench player to bring in'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       const SizedBox(height: 4),
-      const Text('コートの5人', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: GmColors.gold)),
+      Text(tr('コートの5人', 'On court'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: GmColors.gold)),
       const SizedBox(height: 2),
       Wrap(spacing: 4, runSpacing: 4, children: [for (final i in court) chip(i, onCourt: true)]),
       const SizedBox(height: 6),
-      const Text('ベンチ', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: GmColors.sub)),
+      Text(tr('ベンチ', 'Bench'), style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: GmColors.sub)),
       const SizedBox(height: 2),
       Wrap(spacing: 4, runSpacing: 4, children: [for (final i in bench) chip(i, onCourt: false)]),
     ];
@@ -729,17 +739,17 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
     final effects = callEffectsOf(r, calls, side);
     final stars = starsOf(r, side);
     const head = TextStyle(fontSize: 12, color: GmColors.sub, fontWeight: FontWeight.bold);
-    String star((String, int, int, int) s) => '${s.$1}  ${s.$2}点・${s.$3}リバウンド・${s.$4}アシスト';
+    String star((String, int, int, int) s) => tr('${s.$1}  ${s.$2}点・${s.$3}リバウンド・${s.$4}アシスト', '${s.$1}  ${s.$2} pts, ${s.$3} reb, ${s.$4} ast');
     return [
-        Text('${diff > 0 ? '勝った' : '負けた'}  ${mineHome ? r.home.pts : r.away.pts}-${mineHome ? r.away.pts : r.home.pts}',
+        Text(tr('${diff > 0 ? '勝った' : '負けた'}  ${mineHome ? r.home.pts : r.away.pts}-${mineHome ? r.away.pts : r.home.pts}', '${diff > 0 ? 'Win' : 'Loss'}  ${mineHome ? r.home.pts : r.away.pts}-${mineHome ? r.away.pts : r.home.pts}'),
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: diff > 0 ? GmColors.good : GmColors.bad)),
         const SizedBox(height: 6),
-        Text(diff > 0 ? '勝因' : '敗因', style: head),
-        for (final x in reasons) Text('・${x.text}', style: const TextStyle(fontSize: 13, height: 1.5)),
-        if (reasons.isEmpty) const Text('・大きな差は無かった', style: TextStyle(fontSize: 13, height: 1.5)),
+        Text(diff > 0 ? tr('勝因', 'Why you won') : tr('敗因', 'Why you lost'), style: head),
+        for (final x in reasons) Text(tr('・${x.text}', '- ${x.text}'), style: const TextStyle(fontSize: 13, height: 1.5)),
+        if (reasons.isEmpty) Text(tr('・大きな差は無かった', '- No big difference'), style: const TextStyle(fontSize: 13, height: 1.5)),
         const SizedBox(height: 6),
-        const Text('采配の効き目(その後3分の点)', style: head),
-        if (effects.isEmpty) const Text('采配はしなかった', style: TextStyle(fontSize: 13, height: 1.5)),
+        Text(tr('采配の効き目(その後3分の点)', 'Call impact (next 3 min)'), style: head),
+        if (effects.isEmpty) Text(tr('采配はしなかった', 'No calls made'), style: const TextStyle(fontSize: 13, height: 1.5)),
         for (final e in effects)
           Text('${_callLine(e.call)}  ${e.mine}-${e.theirs}(${e.diff > 0 ? '+' : ''}${e.diff})',
               style: TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.bold, color: e.diff > 0 ? GmColors.good : e.diff < 0 ? GmColors.bad : GmColors.text)),
@@ -748,35 +758,35 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
           final me = side == 0 ? r.home : r.away;
           final found = [
             for (final x in Combo.values)
-              if (car.comboSecs[x.index] < comboDiscoverSecs && car.comboSecs[x.index] + me.comboSecs[x.index] >= comboDiscoverSecs) '組み合わせ: ${x.label}',
+              if (car.comboSecs[x.index] < comboDiscoverSecs && car.comboSecs[x.index] + me.comboSecs[x.index] >= comboDiscoverSecs) tr('組み合わせ: ${x.label}', 'Combo: ${x.label}'),
             for (final x in Matchup.values)
-              if (car.matchupSeen[x.index] < Career.matchupDiscoverCount && car.matchupSeen[x.index] + me.matchups[x.index] >= Career.matchupDiscoverCount) '相性: ${x.label}',
+              if (car.matchupSeen[x.index] < Career.matchupDiscoverCount && car.matchupSeen[x.index] + me.matchups[x.index] >= Career.matchupDiscoverCount) tr('相性: ${x.label}', 'Matchup: ${x.label}'),
           ];
           if (found.isEmpty) return const <Widget>[];
           return [
             const SizedBox(height: 6),
-            const Text('この試合の発見(図鑑に載る)', style: head),
+            Text(tr('この試合の発見(図鑑に載る)', 'Discoveries (added to Codex)'), style: head),
             for (final f in found) Text(f, style: const TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.bold, color: GmColors.gold)),
           ];
         }(),
         const SizedBox(height: 6),
-        const Text('この試合の主役', style: head),
-        Text('自分: ${star(stars.$1)}', style: const TextStyle(fontSize: 13, height: 1.5)),
-        Text('相手: ${star(stars.$2)}', style: const TextStyle(fontSize: 13, height: 1.5, color: GmColors.sub)),
+        Text(tr('この試合の主役', 'Players of the game'), style: head),
+        Text(tr('自分: ${star(stars.$1)}', 'You: ${star(stars.$1)}'), style: const TextStyle(fontSize: 13, height: 1.5)),
+        Text(tr('相手: ${star(stars.$2)}', 'Opp: ${star(stars.$2)}'), style: const TextStyle(fontSize: 13, height: 1.5, color: GmColors.sub)),
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: () => showBoxScore(context, reviewResultOf(r, car.teams[homeId], car.teams[awayId], car.mine), car.mine),
           icon: const Icon(Icons.table_chart_rounded),
-          label: const Text('ボックススコアを見る'),
+          label: Text(tr('ボックススコアを見る', 'Box score')),
         ),
         const SizedBox(height: 6),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop(List<LiveCall>.of(calls)),
           icon: const Icon(Icons.check_rounded),
-          label: const Text('この結果で進める'),
+          label: Text(tr('この結果で進める', 'Accept result')),
         ),
         const SizedBox(height: 4),
-        const Text('進めると、この節のほかの試合も終わる。流れの線の印(金は采配・白は逆転)を押すと、その場面が出る。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+        Text(tr('進めると、この節のほかの試合も終わる。流れの線の印(金は采配・白は逆転)を押すと、その場面が出る。', 'Continuing also finishes the other games this game day. Tap a mark on the flow line (gold = your call, white = lead change) to see that moment.'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       ];
   }
 }

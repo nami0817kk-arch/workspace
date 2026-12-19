@@ -11,16 +11,16 @@
   NBA・実在のチームの愛称・選手の名前を、掲載文・画像・キーワードに入れない(商標、審査 5.2)。「NBA」もキーワードに入れない。
 - 「Basketball GM」は既存のゲームの名前なので使わない。英語の名前は「Basuke GM」(2026-11-23 ユーザー決定。公開ページも同じ)。
 - 野球育成・サカマネ(同じ名義)と名前・説明・画像の作りが似ないようにする(審査 4.3)。「育成」「選手物語」「一代記」「クラブ経営」は使わない。
-- 画面は日本語のみ(英語対応はまだ)。
+- **1.1.0(2026-12-19)で画面を英語に対応した。** 端末の言語が日本語なら日本語、それ以外は英語。英語のページ(English (U.S.))と英語の掲載画像を足す。
 - 課金は「広告を消す」(370円・買い切り)だけ(2026-11-23 ユーザー決定)。
 
 ## 名前・サブタイトル・キーワード
 
-| 項目 | 日本語 | 英語(画面の英語対応のときに入れる。まだ入れない) |
+| 項目 | 日本語 | 英語(1.1.0 で入れる) |
 |---|---|---|
 | 名前(30字まで) | バスケGM：球団を勝たせろ | Basuke GM |
 | サブタイトル(30字まで) | トレードとドラフトで、優勝チームを作れ | Trade and draft to win it all |
-| キーワード(100バイトまで) | バスケットボール,ゼネラルマネージャー,シミュレーション,プレーオフ | basketball,general manager,simulation,salary cap,playoffs,offline |
+| キーワード(100バイトまで) | バスケットボール,ゼネラルマネージャー,シミュレーション,プレーオフ | basketball,general manager,sim,salary cap,playoffs,franchise,front office,hoops,dynasty,offline |
 
 - 日本語のキーワードは96バイト。
 
@@ -70,6 +70,57 @@
 ・オフラインで遊べます(広告と購入の確認には通信が必要)
 ・広告つき。「広告を消す」(買い切り)で、全画面広告が出なくなり、スカウトの追加とオーナーの説得も動画なしで使えます
 
+## 英語の掲載文(1.1.0、2026-12-19。English (U.S.) のローカライズに入れる)
+
+名前・サブタイトル・キーワードは上の表の英語の列。
+
+### Promotional Text (EN)
+
+You're the GM. The players play; you build the winner. Outsmart rival GMs, draft prospects you can only half see, juggle the cap. Lose the owner's trust and you're fired.
+
+### Description (EN)
+
+You are the general manager of a basketball team.
+The players and coaches handle the games. Your job is to put the roster together and build a team that wins.
+
+[A 30-team league, East and West]
+Thirty teams split into two conferences play an 82-game regular season. The top seeds go straight to the playoffs, the next four fight it out in the Play-In. Every round is best-of-seven, and the team that wins the Finals takes the title. There's also an in-season Cup and an All-Star break.
+
+[Trades: read the other GM]
+Contenders want players who help now. Rebuilding teams want young talent and draft picks. Each rival GM has a personality and a wish list, so think about what to give and what to ask for. Use "Ask what they want" to see their reaction before you offer. Sometimes the offers come to you.
+
+[The draft: you won't know until you pick]
+You only see a prospect's rating as a range. Send scouts and bring players in for workouts to narrow it down. Teams that missed the playoffs get a shot in the draft lottery.
+
+[The salary cap and the offseason]
+Payroll has a cap, and going over the luxury tax line makes the owner frown. Re-sign your expiring stars or let them walk. Bid against other teams for the big free agents.
+
+[The owner, the press, and the locker room]
+Set goals with the owner before each season. Keep your promises to reporters and players and your word carries weight; break them and you lose trust. Run out of trust and you're fired. Keep an eye on the morale of players losing minutes.
+
+[Inside the team, and the business]
+Set the rotation, the minutes, and the team's philosophy. Hire coaches and invest in the practice facility, medical staff, and arena. Balance the books with ticket and concession prices. Injuries can take out a star at any time.
+
+[Pick the team you take over]
+Choose from all 30 teams. Take over a contender, or rebuild from the bottom. Three difficulty levels.
+
+- 30 teams, 82 games, Play-In and playoffs, an in-season Cup, the All-Star Game
+- Trades (ask what they want, draft picks, protected picks), the draft (lottery, scouting, workouts), extensions, free agency, luxury tax
+- OVR and potential, detailed ratings, archetypes and badges, a face for every player
+- An inbox (owner, players, agents, reporters, staff), promises, the MVP race, awards, league history
+- Coaches, facilities, ticket prices and finances, GM level and skills
+- All leagues, teams, and players are fictional
+- Plays offline (ads and purchases need a connection)
+- Contains ads. "Remove Ads" (one-time purchase) turns off full-screen ads and lets you use extra scouting and the owner appeal without watching a video
+
+### What's New in 1.1.0
+
+日本語:
+英語に対応しました。端末の言語が英語(日本語以外)なら、画面がすべて英語になります。
+
+English:
+Now in English. If your device language is not Japanese, the whole game is shown in English.
+
 ## スクリーンショット(横画面。iPhone 2622x1206・iPad 13インチ 2752x2064 の2組、各8枚。最初の3枚が検索結果に出る)
 
 `tool/screenshots/review_landscape_test.dart` を `STORE=1` で回す(iPad は `DEVICE=ipad` も付ける)。出力は `build/store_landscape/<端末>/`。
@@ -85,7 +136,7 @@ This is a single-player basketball general manager simulation. No account, login
 Games are simulated automatically; the player manages the roster through trades, the draft, contracts and free agency under a salary cap.
 All leagues, teams and players are fictional. Real city names are used only as locations; no real team names, logos or players are used.
 Ads are served by Google AdMob (limited to content suitable for all ages, no tracking permission requested).
-The only in-app purchase is "Remove Ads" (non-consumable, basketball_career_remove_ads). It is in Settings: on the title screen, tap "設定" (gear icon); during a game, tap "タイトル" at the bottom of the left menu first. "Restore purchases" is in the same box.
+The only in-app purchase is "Remove Ads" (non-consumable, basketball_career_remove_ads). It is in Settings: on the title screen, tap "Settings" ("設定" in Japanese, gear icon); during a game, tap "Title" ("タイトル") at the bottom of the left menu first. "Restore purchases" is in the same box.
 Full-screen ads appear when continuing after every 30 games (never in the first season) and when a new season starts.
 Rewarded videos are optional: extra scouting during each draft, and persuading the owner once per career after being fired.
 No gambling, cash prizes or random paid items.

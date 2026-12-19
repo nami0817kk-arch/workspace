@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../l10n/lang.dart';
 
 import 'common.dart';
 import 'live_playback.dart';
@@ -52,7 +53,7 @@ class LiveScoreboard extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(name, maxLines: 1, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: mine ? GmColors.ball : GmColors.text)),
                     ),
-                    Text(periods.join('・'), style: const TextStyle(fontSize: 10, color: GmColors.sub)),
+                    Text(periods.join(tr('・', ', ')), style: const TextStyle(fontSize: 10, color: GmColors.sub)),
                   ],
                 ),
               ),

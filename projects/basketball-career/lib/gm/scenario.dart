@@ -1,21 +1,24 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'personality.dart';
 import 'player.dart';
 
 /// シナリオ(お題つきの始め方)。チームは同じリーグの中から、お題に合わせて選ぶ。保存は番号なので後ろに足す。
 enum Scenario {
-  rebuild('どん底からの再建', 'リーグでいちばん弱いチームを、3年以内にプレーオフ(地区6位以内)へ', 3),
-  dynasty('優勝候補の重圧', 'いちばん強いチームで、2年以内に優勝する', 2),
-  taxHell('年俸の山', '年俸がいちばん高いチームを、2年以内にぜいたく税の線より下にして、勝ち越す', 2),
+  rebuild(Say('どん底からの再建', 'Rock bottom rebuild'), Say('リーグでいちばん弱いチームを、3年以内にプレーオフ(地区6位以内)へ', 'Take the league\'s weakest team to the playoffs (top 6 in the conference) within 3 years'), 3),
+  dynasty(Say('優勝候補の重圧', 'Pressure of a favorite'), Say('いちばん強いチームで、2年以内に優勝する', 'Win the title within 2 years with the strongest team'), 2),
+  taxHell(Say('年俸の山', 'Mountain of salary'), Say('年俸がいちばん高いチームを、2年以内にぜいたく税の線より下にして、勝ち越す', 'Get the highest payroll under the luxury tax line within 2 years and finish above .500'), 2),
   // ここから下は、遊ぶうちに出てくるお題(2026-11-21 の作り込み D-2。強さに効く特典は無い)
-  legacyMess('伝説の後始末', '主力が年老いて年俸だけ高い強豪を、3年以内にプレーオフ(地区6位以内)へ', 3),
-  noPicks('指名権ゼロ', '先の指名権をすべて出しきったチームを、3年以内に勝ち越しへ', 3),
-  outdated('流行に取り残されたチーム', '流行と逆の型ばかりのチームを、3年以内にプレーオフ(地区6位以内)へ', 3),
-  troubled('問題児だらけ', '不満を抱えた選手の多いチームを、2年以内に相性60以上で勝ち越す', 2),
-  expansion('拡張チーム', '主力を引き抜かれた新しいチームを、4年以内にプレーオフ(地区6位以内)へ', 4);
+  legacyMess(Say('伝説の後始末', 'Legends\' cleanup'), Say('主力が年老いて年俸だけ高い強豪を、3年以内にプレーオフ(地区6位以内)へ', 'Take an old, expensive contender to the playoffs (top 6 in the conference) within 3 years'), 3),
+  noPicks(Say('指名権ゼロ', 'No picks left'), Say('先の指名権をすべて出しきったチームを、3年以内に勝ち越しへ', 'Get a team with all future picks traded away above .500 within 3 years'), 3),
+  outdated(Say('流行に取り残されたチーム', 'Out of style'), Say('流行と逆の型ばかりのチームを、3年以内にプレーオフ(地区6位以内)へ', 'Take a team built on out-of-fashion archetypes to the playoffs (top 6 in the conference) within 3 years'), 3),
+  troubled(Say('問題児だらけ', 'Full of troublemakers'), Say('不満を抱えた選手の多いチームを、2年以内に相性60以上で勝ち越す', 'Get an unhappy team to chemistry 60+ and above .500 within 2 years'), 2),
+  expansion(Say('拡張チーム', 'Expansion team'), Say('主力を引き抜かれた新しいチームを、4年以内にプレーオフ(地区6位以内)へ', 'Take a new team stripped of its stars to the playoffs (top 6 in the conference) within 4 years'), 4);
 
-  const Scenario(this.label, this.goal, this.years);
-  final String label, goal;
+  const Scenario(this._label, this._goal, this.years);
+  final Say _label, _goal;
+  String get label => _label.t;
+  String get goal => _goal.t;
 
   /// 期限(何年目のシーズンまで)。
   final int years;
@@ -68,9 +71,9 @@ bool scenarioDone(Career c, Scenario s, {required int rank, required int result}
 /// お題が出てくる条件(初めからあるお題は null)。[profile] はこれまでの記録。条件の文は、出る前から見せる(D-2)。
 String? scenarioLock(Scenario s) => switch (s) {
       Scenario.rebuild || Scenario.dynasty || Scenario.taxHell => null,
-      Scenario.legacyMess => '一度優勝すると出てくる',
-      Scenario.noPicks => 'トレードで通算10回勝つと出てくる',
-      Scenario.outdated => '1つの任期を5年続けると出てくる',
-      Scenario.troubled => '図鑑で隠れた特性「問題児」を見つけると出てくる',
-      Scenario.expansion => 'レギュラーシーズンで55勝すると出てくる',
+      Scenario.legacyMess => tr('一度優勝すると出てくる', 'Unlocks after you win a title'),
+      Scenario.noPicks => tr('トレードで通算10回勝つと出てくる', 'Unlocks after winning 10 trades overall'),
+      Scenario.outdated => tr('1つの任期を5年続けると出てくる', 'Unlocks after a 5-year tenure'),
+      Scenario.troubled => tr('図鑑で隠れた特性「問題児」を見つけると出てくる', 'Unlocks after finding the hidden trait "Troublemaker" in the Codex'),
+      Scenario.expansion => tr('レギュラーシーズンで55勝すると出てくる', 'Unlocks after a 55-win regular season'),
     };

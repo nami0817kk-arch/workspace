@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'codex.dart';
 import 'legacy.dart';
@@ -6,36 +7,37 @@ import 'scenario.dart';
 
 /// 実績。任期をまたいで端末に残る。
 enum Achievement {
-  firstTitle('はじめての優勝', 'ファイナルで勝って優勝する'),
-  rebuildTitle('どん底からの頂点', '「立て直し」のチームを任されて優勝する'),
-  backToBack('連覇', '2年続けて優勝する'),
-  dynasty('黄金期', '1回の任期で3回優勝する'),
-  bigSeason('圧倒', 'レギュラーシーズンで60勝する'),
-  homegrown('生え抜きのエース', '自分で指名した選手の力が80に届く'),
-  dealer('やり手', '1回の任期でトレードを8回成立させる'),
-  fullTerm('10年の任期', '解任されずに10年を務める'),
-  longHaul('長期政権', '解任されずに20年を務める'),
-  level5('敏腕', 'GM の格が5になる'),
-  level10('殿堂のGM', 'GM の格が10になる'),
-  lottery('くじを引き当てる', 'ドラフトで全体1位の指名権を手にする'),
-  capMaster('身の丈経営', 'ぜいたく税を払わずに優勝する'),
-  mvp('MVPを育てる', '自分のチームの選手がMVPに選ばれる'),
+  firstTitle(Say('はじめての優勝', 'First Title'), Say('ファイナルで勝って優勝する', 'Win the Finals')),
+  rebuildTitle(Say('どん底からの頂点', 'Rock Bottom to Top'), Say('「立て直し」のチームを任されて優勝する', 'Win a title with a rebuilding team')),
+  backToBack(Say('連覇', 'Back-to-Back'), Say('2年続けて優勝する', 'Win the title two years in a row')),
+  dynasty(Say('黄金期', 'Dynasty'), Say('1回の任期で3回優勝する', 'Win 3 titles in one tenure')),
+  bigSeason(Say('圧倒', 'Dominant'), Say('レギュラーシーズンで60勝する', 'Win 60 regular-season games')),
+  homegrown(Say('生え抜きのエース', 'Homegrown Ace'), Say('自分で指名した選手の力が80に届く', 'A player you drafted reaches 80 OVR')),
+  dealer(Say('やり手', 'Wheeler-Dealer'), Say('1回の任期でトレードを8回成立させる', 'Complete 8 trades in one tenure')),
+  fullTerm(Say('10年の任期', '10-Year Tenure'), Say('解任されずに10年を務める', 'Last 10 years without being fired')),
+  longHaul(Say('長期政権', 'Long Reign'), Say('解任されずに20年を務める', 'Last 20 years without being fired')),
+  level5(Say('敏腕', 'Sharp GM'), Say('GM の格が5になる', 'Reach GM Level 5')),
+  level10(Say('殿堂のGM', 'Hall of Fame GM'), Say('GM の格が10になる', 'Reach GM Level 10')),
+  lottery(Say('くじを引き当てる', 'Lottery Luck'), Say('ドラフトで全体1位の指名権を手にする', 'Win the No. 1 pick in the draft')),
+  capMaster(Say('身の丈経営', 'Living Within Means'), Say('ぜいたく税を払わずに優勝する', 'Win a title without paying luxury tax')),
+  mvp(Say('MVPを育てる', 'MVP Maker'), Say('自分のチームの選手がMVPに選ばれる', 'One of your players wins MVP')),
 
   // 縛りの実績(2026-11-15、ユーザー「更に調査」。Basketball GM の「年俸が上限の半分以下で優勝」のような縛りが、
   // 長く遊ぶ目標になっているという声から)。保存は名前なので、並びは変えてよい
-  quickRebuild('3年で頂点', '強さ23位以下のチームを任され、3シーズン以内に優勝する'),
-  threePeat('3連覇', '3年続けて優勝する'),
-  homegrownCore('生え抜きの先発', '自分で指名した選手を先発に3人以上置いて優勝する'),
-  youngTitle('若き王者', '先発5人の平均年齢が25歳以下で優勝する'),
-  veteranTitle('ベテランの意地', '先発5人の平均年齢が31歳以上で優勝する'),
-  underCap('倹約の優勝', '年俸の合計が上限(1.65億ドル)以下のまま優勝する'),
-  sweep('完全制覇', 'プレーオフを1敗もせずに優勝する'),
-  allGoals('オーナーの信頼', 'オーナーの目標を1シーズンで全部果たす'),
-  wordKeeper('有言実行', 'GMの言葉の重みを90まで上げる');
+  quickRebuild(Say('3年で頂点', 'Top in 3 Years'), Say('強さ23位以下のチームを任され、3シーズン以内に優勝する', 'Take over a team ranked 23rd or lower and win a title within 3 seasons')),
+  threePeat(Say('3連覇', 'Three-Peat'), Say('3年続けて優勝する', 'Win the title three years in a row')),
+  homegrownCore(Say('生え抜きの先発', 'Homegrown Core'), Say('自分で指名した選手を先発に3人以上置いて優勝する', 'Win a title with 3+ of your own draftees starting')),
+  youngTitle(Say('若き王者', 'Young Champs'), Say('先発5人の平均年齢が25歳以下で優勝する', 'Win a title with starters averaging 25 or younger')),
+  veteranTitle(Say('ベテランの意地', 'Veteran Pride'), Say('先発5人の平均年齢が31歳以上で優勝する', 'Win a title with starters averaging 31 or older')),
+  underCap(Say('倹約の優勝', 'Frugal Champs'), Say('年俸の合計が上限(1.65億ドル)以下のまま優勝する', 'Win a title with payroll at or under the salary cap')),
+  sweep(Say('完全制覇', 'Perfect Run'), Say('プレーオフを1敗もせずに優勝する', 'Win a title without losing a playoff game')),
+  allGoals(Say('オーナーの信頼', 'Owner\'s Trust'), Say('オーナーの目標を1シーズンで全部果たす', 'Hit all of the owner\'s goals in one season')),
+  wordKeeper(Say('有言実行', 'Man of His Word'), Say('GMの言葉の重みを90まで上げる', 'Raise your Credibility to 90'));
 
-  const Achievement(this.title, this.text);
-  final String title;
-  final String text;
+  const Achievement(this._title, this._text);
+  final Say _title, _text;
+  String get title => _title.t;
+  String get text => _text.t;
 }
 
 /// 端末に残る記録。

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../gm/career.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
 import 'common.dart';
@@ -20,7 +21,7 @@ class TrainingScreen extends StatelessWidget {
           final car = c.career!;
           final me = car.me;
           return Scaffold(
-            appBar: AppBar(title: const Text('練習')),
+            appBar: AppBar(title: Text(tr('練習', 'Practice'))),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -28,7 +29,7 @@ class TrainingScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                     children: [
-                      const SectionTitle('練習の強さ'),
+                      SectionTitle(tr('練習の強さ', 'Practice intensity')),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -42,16 +43,16 @@ class TrainingScreen extends StatelessWidget {
                                 ),
                             ]),
                             const SizedBox(height: 8),
-                            Text(me.training == 1 ? 'けがと伸びは、ふだんどおり。' : trainingNotes[me.training],
+                            Text(me.training == 1 ? tr('けがと伸びは、ふだんどおり。', 'Injuries and growth are normal.') : trainingNotes[me.training],
                                 style: const TextStyle(color: GmColors.sub, height: 1.4)),
                           ]),
                         ),
                       ),
-                      const SectionTitle('選手ごとの重点'),
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 8),
-                        child: Text('オフに、重点の能力が伸びる(ほかの能力が1つ少し落ちる)。OVR は変わらず、試合の数字とバッジに効く。',
-                            style: TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4)),
+                      SectionTitle(tr('選手ごとの重点', 'Player focus')),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(tr('オフに、重点の能力が伸びる(ほかの能力が1つ少し落ちる)。OVR は変わらず、試合の数字とバッジに効く。', 'In the offseason the focus rating grows (another rating dips slightly). OVR is unchanged; it affects game stats and badges.'),
+                            style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4)),
                       ),
                       for (final p in me.order) _row(car, p),
                     ],
@@ -72,7 +73,7 @@ class TrainingScreen extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 fitText(p.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text('${p.pos.short}・${p.age}歳・${p.focus == null ? '得意 ${_best(p).label}' : '${p.focus!.label} ${shown(p.attr(p.focus!))}'}',
+                Text(tr('${p.pos.short}・${p.age}歳・${p.focus == null ? '得意 ${_best(p).label}' : '${p.focus!.label} ${shown(p.attr(p.focus!))}'}', '${p.pos.short}, age ${p.age}, ${p.focus == null ? 'Best: ${_best(p).label}' : '${p.focus!.label} ${shown(p.attr(p.focus!))}'}'),
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ]),
             ),
@@ -80,7 +81,7 @@ class TrainingScreen extends StatelessWidget {
               value: p.focus?.index ?? -1,
               underline: const SizedBox.shrink(),
               items: [
-                const DropdownMenuItem(value: -1, child: Text('重点なし')),
+                DropdownMenuItem(value: -1, child: Text(tr('重点なし', 'No focus'))),
                 for (final a in Attr.values) DropdownMenuItem(value: a.index, child: Text(a.label)),
               ],
               onChanged: c.busy ? null : (v) => c.setFocus(p.id, v == null || v < 0 ? null : Attr.values[v]),

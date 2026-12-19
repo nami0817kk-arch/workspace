@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import 'common.dart';
 import 'gm_table.dart';
 import 'style.dart';
@@ -43,7 +44,7 @@ class _BoxScore extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      g.winner == mine ? '勝ち' : '負け',
+                      g.winner == mine ? tr('勝ち', 'Win') : tr('負け', 'Loss'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: g.winner == mine ? GmColors.good : GmColors.bad),
                     ),
                     const SizedBox(height: 4),
@@ -73,9 +74,10 @@ class _BoxScore extends StatelessWidget {
             BoxTable(team: mine, lines: g.box, detail: detail),
             if (g.oppBox.isNotEmpty) ...[gap, BoxTable(team: opp, lines: g.oppBox, detail: detail)],
             if (detail)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text('FG・3P・FT は成功-試投、奪: スティール、ブ: ブロック、失: ミス、±: 出ているあいだの点差', style: TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4)),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(tr('FG・3P・FT は成功-試投、奪: スティール、ブ: ブロック、失: ミス、±: 出ているあいだの点差', 'FG, 3P, FT are made-attempted. STL steals, BLK blocks, TO turnovers, +/- point margin while on the floor'),
+                    style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4)),
               ),
           ],
         ],
@@ -100,14 +102,15 @@ class _BoxScore extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                '試合の最優秀選手',
+              Text(
+                tr('試合の最優秀選手', 'Player of the game'),
                 style: TextStyle(fontSize: 11, color: GmColors.gold, fontWeight: FontWeight.bold),
               ),
               fitText(b.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
               ),
               Text(
-                '${b.pts}点 ${b.reb}リ ${b.ast}ア・FG ${b.fgm}/${b.fga}${b.tpa > 0 ? '・3P ${b.tpm}/${b.tpa}' : ''}',
+                tr('${b.pts}点 ${b.reb}リ ${b.ast}ア・FG ${b.fgm}/${b.fga}${b.tpa > 0 ? '・3P ${b.tpm}/${b.tpa}' : ''}',
+                    '${b.pts} pts, ${b.reb} reb, ${b.ast} ast, FG ${b.fgm}/${b.fga}${b.tpa > 0 ? ', 3P ${b.tpm}/${b.tpa}' : ''}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: GmColors.sub),
@@ -132,10 +135,10 @@ class _ChanceCard extends StatelessWidget {
     final p = g.chanceOf(mine);
     final won = g.winner == mine;
     final (verdict, color) = switch ((won, p)) {
-      (true, < 0.4) => ('番狂わせの勝ち', GmColors.gold),
-      (false, > 0.6) => ('取りこぼし', GmColors.bad),
-      (true, _) => ('見込みどおりの勝ち', GmColors.good),
-      _ => ('見込みどおりの負け', GmColors.sub),
+      (true, < 0.4) => (tr('番狂わせの勝ち', 'Upset win'), GmColors.gold),
+      (false, > 0.6) => (tr('取りこぼし', 'Upset loss'), GmColors.bad),
+      (true, _) => (tr('見込みどおりの勝ち', 'Expected win'), GmColors.good),
+      _ => (tr('見込みどおりの負け', 'Expected loss'), GmColors.sub),
     };
     return Container(
       padding: const EdgeInsets.all(10),
@@ -145,8 +148,8 @@ class _ChanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                '試合前の見立て',
+              Text(
+                tr('試合前の見立て', 'Pre-game outlook'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.sub),
               ),
               const Spacer(),
@@ -161,16 +164,16 @@ class _ChanceCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '強さ ${g.strOf(mine).toStringAsFixed(1)}${g.home == mine ? '(ホーム)' : ''}',
+                  tr('強さ ${g.strOf(mine).toStringAsFixed(1)}${g.home == mine ? '(ホーム)' : ''}', 'Str ${g.strOf(mine).toStringAsFixed(1)}${g.home == mine ? ' (home)' : ''}'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball),
                 ),
               ),
-              Text('勝つ見込み ${(p * 100).round()}%', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('勝つ見込み ${(p * 100).round()}%', 'Win chance ${(p * 100).round()}%'), style: const TextStyle(fontWeight: FontWeight.bold)),
               Expanded(
                 child: Text(
-                  '${g.home == opp ? '(ホーム)' : ''}強さ ${g.strOf(opp).toStringAsFixed(1)}',
+                  tr('${g.home == opp ? '(ホーム)' : ''}強さ ${g.strOf(opp).toStringAsFixed(1)}', '${g.home == opp ? '(home) ' : ''}Str ${g.strOf(opp).toStringAsFixed(1)}'),
                   textAlign: TextAlign.right,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -199,10 +202,13 @@ class _ChanceCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            '強さ(けが人を除いた力・ポジション・出場時間・方針・相性・HC、ホーム+1)の差が、シュートの入りやすさとミスに効く。'
-            '試合は1回の攻めずつ、コートの5人と打つ人の能力で進め、数字はそこで起きたことをそのまま数えている。',
-            style: TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4),
+          Text(
+            tr(
+                '強さ(けが人を除いた力・ポジション・出場時間・方針・相性・HC、ホーム+1)の差が、シュートの入りやすさとミスに効く。'
+                '試合は1回の攻めずつ、コートの5人と打つ人の能力で進め、数字はそこで起きたことをそのまま数えている。',
+                'The strength gap (healthy players\' ratings, positions, minutes, philosophy, chemistry, HC, home +1) affects shooting and turnovers. '
+                'Games run one possession at a time using the five players on the floor and the shooter\'s skills, and every stat counts what actually happened.'),
+            style: const TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4),
           ),
         ],
       ),
@@ -226,11 +232,11 @@ class _TeamCompare extends StatelessWidget {
       for (final (label, m, at) in <(String, int Function(BoxLine), int Function(BoxLine))>[('FG', (x) => x.fgm, (x) => x.fga), ('3P', (x) => x.tpm, (x) => x.tpa), ('FT', (x) => x.ftm, (x) => x.fta)])
         (label, _pct(sum(a, m), sum(a, at)), _pct(sum(b, m), sum(b, at)), rate(a, m, at), rate(b, m, at)),
       for (final (label, f, lowGood) in <(String, int Function(BoxLine), bool)>[
-        ('リバウンド', (x) => x.reb, false),
-        ('アシスト', (x) => x.ast, false),
-        ('スティール', (x) => x.stl, false),
-        ('ブロック', (x) => x.blk, false),
-        ('ミス', (x) => x.tov, true),
+        (tr('リバウンド', 'Rebounds'), (x) => x.reb, false),
+        (tr('アシスト', 'Assists'), (x) => x.ast, false),
+        (tr('スティール', 'Steals'), (x) => x.stl, false),
+        (tr('ブロック', 'Blocks'), (x) => x.blk, false),
+        (tr('ミス', 'Turnovers'), (x) => x.tov, true),
       ])
         (label, '${sum(a, f)}', '${sum(b, f)}', (lowGood ? -1 : 1) * sum(a, f).toDouble(), (lowGood ? -1 : 1) * sum(b, f).toDouble()),
     ];
@@ -245,7 +251,7 @@ class _TeamCompare extends StatelessWidget {
                 child: fitText(teamDefs[mine].short, style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball),
                 ),
               ),
-              const Text('チームの数字', style: TextStyle(fontSize: 11, color: GmColors.sub)),
+              Text(tr('チームの数字', 'Team stats'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
               Expanded(
                 child: fitText(teamDefs[opp].short, textAlign: TextAlign.right,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -303,16 +309,16 @@ class BoxTable extends StatelessWidget {
     final top = lines.isEmpty ? 0 : lines.map((b) => b.pts).reduce((a, b) => a > b ? a : b);
     GmCol n(String l, [double w = 34]) => GmCol(l, width: w, align: TextAlign.right);
     final cols = [
-      const GmCol('位', width: 28),
-      const GmCol('選手', flex: 1, align: TextAlign.left),
-      n('分'),
-      n('点'),
-      n('リ'),
-      n('ア'),
-      if (detail) ...[n('FG', 50), n('FG%', 46), n('3P', 46), n('FT', 46), n('奪', 30), n('ブ', 30), n('失', 30), n('±', 38)],
+      GmCol(tr('位', 'Pos'), width: pick(28.0, 34.0)),
+      GmCol(tr('選手', 'Player'), flex: 1, align: TextAlign.left),
+      n(tr('分', 'MIN')),
+      n(tr('点', 'PTS')),
+      n(tr('リ', 'REB')),
+      n(tr('ア', 'AST')),
+      if (detail) ...[n('FG', 50), n('FG%', 46), n('3P', 46), n('FT', 46), n(tr('奪', 'STL'), 34), n(tr('ブ', 'BLK'), 34), n(tr('失', 'TO'), 30), n('±', 38)],
     ];
     return GmTable(
-      title: '${teamDefs[team].city}・${teamDefs[team].nick}',
+      title: tr('${teamDefs[team].city}・${teamDefs[team].nick}', '${teamDefs[team].city} ${teamDefs[team].nick}'),
       rowHeight: 24,
       cols: cols,
       rows: [
@@ -373,7 +379,7 @@ class RecentGames extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('最近の試合', style: TextStyle(fontWeight: FontWeight.bold)),
+          Text(tr('最近の試合', 'Recent games'), style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           for (final (b, opp) in rows.take(5))
             Padding(
@@ -388,13 +394,13 @@ class RecentGames extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      '${b.pts}点 ${b.reb}リ ${b.ast}ア${b.fga > 0 ? '・FG ${b.fgm}/${b.fga}' : ''}',
+                      tr('${b.pts}点 ${b.reb}リ ${b.ast}ア${b.fga > 0 ? '・FG ${b.fgm}/${b.fga}' : ''}', '${b.pts} pts, ${b.reb} reb, ${b.ast} ast${b.fga > 0 ? ', FG ${b.fgm}/${b.fga}' : ''}'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  Text('${b.min}分', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('${b.min}分', '${b.min} min'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                 ],
               ),
             ),
@@ -451,7 +457,7 @@ class _QuarterTable extends StatelessWidget {
           Row(
             children: [
               const Expanded(child: SizedBox()),
-              for (final h in ['1Q', '2Q', '3Q', '4Q', for (var k = 0; k < n; k++) k == 0 ? '延長' : '延$k'])
+              for (final h in ['1Q', '2Q', '3Q', '4Q', for (var k = 0; k < n; k++) k == 0 ? tr('延長', 'OT') : tr('延$k', 'OT${k + 1}')])
                 SizedBox(
                   width: 34,
                   child: Text(
@@ -460,12 +466,12 @@ class _QuarterTable extends StatelessWidget {
                     style: const TextStyle(fontSize: 11, color: GmColors.sub),
                   ),
                 ),
-              const SizedBox(
+              SizedBox(
                 width: 46,
                 child: Text(
-                  '計',
+                  tr('計', 'T'),
                   textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 11, color: GmColors.sub),
+                  style: const TextStyle(fontSize: 11, color: GmColors.sub),
                 ),
               ),
             ],
@@ -500,12 +506,12 @@ class GameFlowCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text(
-                '試合の流れ',
+              Text(
+                tr('試合の流れ', 'Game flow'),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.sub),
               ),
               const Spacer(),
-              Text('リードの入れ替わり ${g.leadChanges}回', style: const TextStyle(fontSize: 12)),
+              Text(tr('リードの入れ替わり ${g.leadChanges}回', 'Lead changes: ${g.leadChanges}'), style: const TextStyle(fontSize: 12)),
             ],
           ),
           const SizedBox(height: 6),
@@ -517,11 +523,11 @@ class GameFlowCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                '${teamDefs[mine].short} 最大${myMax > 0 ? '$myMax点' : 'リードなし'}',
+                tr('${teamDefs[mine].short} 最大${myMax > 0 ? '$myMax点' : 'リードなし'}', '${teamDefs[mine].short} max lead ${myMax > 0 ? '$myMax' : 'none'}'),
                 style: const TextStyle(fontSize: 11, color: GmColors.ball, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
-              Text('${teamDefs[g.opponentOf(mine)].short} 最大${oppMax > 0 ? '$oppMax点' : 'リードなし'}', style: const TextStyle(fontSize: 11, color: GmColors.sub)),
+              Text(tr('${teamDefs[g.opponentOf(mine)].short} 最大${oppMax > 0 ? '$oppMax点' : 'リードなし'}', '${teamDefs[g.opponentOf(mine)].short} max lead ${oppMax > 0 ? '$oppMax' : 'none'}'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
             ],
           ),
         ],
@@ -567,6 +573,8 @@ class _FlowPainter extends CustomPainter {
   bool shouldRepaint(covariant _FlowPainter old) => old.f != f;
 }
 
+bool _isLeadChange(String p) => p.contains(tr('逆転', 'Lead change'));
+
 /// 見せ場(終盤の得点と逆転)。
 class _PlaysCard extends StatelessWidget {
   const _PlaysCard({required this.g});
@@ -579,9 +587,9 @@ class _PlaysCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          '終盤の流れ',
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.sub),
+        Text(
+          tr('終盤の流れ', 'Late-game flow'),
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: GmColors.sub),
         ),
         const SizedBox(height: 4),
         for (final p in g.plays)
@@ -589,7 +597,7 @@ class _PlaysCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 1.5),
             child: Text(
               p,
-              style: TextStyle(fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()], fontWeight: p.contains('逆転') ? FontWeight.bold : null, color: p.contains('逆転') ? GmColors.gold : null),
+              style: TextStyle(fontSize: 12, fontFeatures: const [FontFeature.tabularFigures()], fontWeight: _isLeadChange(p) ? FontWeight.bold : null, color: _isLeadChange(p) ? GmColors.gold : null),
             ),
           ),
       ],
