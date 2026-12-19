@@ -509,6 +509,20 @@ const START = `S=newGame('m','normal',null);var c=S.tr.slice();S.sel=c.slice(0,S
   x.run('XMAS_FORCE=true;');
   ok(x.run("fmtKeys().indexOf('xmas')>=0") && /12月だけ/.test(x.run("newTag('xmas')")), '12月はクリスマス公演が選べて、「12月だけ」の札が付く');
   ok(x.run("FORMATS.xmas.fat>0&&FORMATS.xmas.hype===3&&SHOW_IN.xmas.length>=5"), 'クリスマス公演は盛り上がりが最大で、疲れる。本番の入りの文がある');
+  // 新春公演（1.0.3）：1月だけ一覧に出る。強制の旗はクリスマスと同じ形
+  x.run('XMAS_FORCE=false;NY_FORCE=false;');
+  const inJan = x.run('new Date().getMonth()===0');
+  ok(x.run("fmtKeys().indexOf('newyear')>=0") === inJan, '1月のほかは、新春公演は一覧に出ない');
+  x.run('NY_FORCE=true;');
+  ok(x.run("fmtKeys().indexOf('newyear')>=0") && /1月だけ/.test(x.run("newTag('newyear')")), '1月は新春公演が選べて、「1月だけ」の札が付く');
+  ok(x.run("FORMATS.newyear.fat>0&&FORMATS.newyear.hype===3&&FORMATS.newyear.live&&SHOW_IN.newyear.length>=10&&JUDGE_NY.g.length>=8&&JUDGE_NY.b.length>=8"), '新春公演は盛り上がりが最大で、疲れる。本番の入りと先生の言葉の束がある');
+  x.run('NY_FORCE=false;');
+  ok(x.run("fmtKeys().indexOf('newyear')>=0") === inJan && x.run("FORMATS.newyear.t") === '新春公演', '旗を戻すと出なくなり、型そのものは残る（選んだシーズンは月をまたいでも遊べる）');
+  // 新春公演の回で、先生の言葉と本番の入りに差しこみの漏れが無い
+  const ny = boot({ adFree: false, store: {}, owned: {} });
+  ny.run(START + "ROUNDS[1]=Object.assign({},FORMATS.newyear,{key:'newyear',name:'「新春公演」'});S.rnd=1;");
+  const nyTxt = ny.run("var o=[];for(var i=0;i<80;i++){o.push(judgeLine(i%2?90:40,'v'));o.push(showEntry(S,alive(S)[i%alive(S).length],1));}o.join('\\n')");
+  ok(/新春|晴れ着|年|今年|一月|抱負|正月/.test(nyTxt) && !/undefined|NaN|\{[A-Z]+\}/.test(nyTxt), '新春公演の回で、先生の言葉と本番の入りに新春の文が出て、差しこみの漏れが無い');
 }
 
 // エンドロールの最後から結果へ進める（2026-11-25 レビュー「シェア以外反応しない」）
