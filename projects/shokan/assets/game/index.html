@@ -214,6 +214,7 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
       <div class="form" id="roster"></div>
       <button class="go" id="start" type="button">出撃</button>
       <p class="small" id="memorial"></p>
+      <div id="tshop" style="width:100%"></div>
       <details style="width:100%"><summary id="zukanT">図鑑</summary><div id="zukan"></div></details>
       <details style="width:100%"><summary id="coinT">工房：コインで基礎を上げる</summary><div class="coins" id="coins"></div><div class="shop" id="shop"></div></details>
       <details style="width:100%"><summary id="bookT"></summary><div class="shop" id="book"></div></details>
@@ -506,7 +507,7 @@ function unitCard(u,tag='div',extra=''){
 
 // 出撃前の画面
 let selected=new Set();
-function showTitle(){
+function showTitle(){renderShop();
   save();selected=new Set();
   lead=leadOpen(SAVE.lead)?SAVE.lead:'king';renderLeads();renderHard();renderZukan();renderDaily();
   const l=SAVE.last,n=l?Math.min(LEADS[l.lead].cap,LEADS[l.lead].n+up('start'),l.ids.filter(id=>SAVE.roster.some(u=>u.uid===id)).length):0;$('same').hidden=true;if(n)$('same').textContent=`前の仲間と出る（${LEADS[l.lead].name}と${n}人）`;
@@ -865,7 +866,7 @@ const MISSIONS={
       if(G.bt>=G.nextAdd){G.nextAdd=G.bt+(L.hp<L.maxHp*.5?8:11);wave(pick(['bat','goblin','wraith']),7,rnd(0,Math.PI*2))}},
     info(){const L=G.lord,h=Math.max(0,L.hp)/L.maxHp;return{pos:L,k:1-h,text:L.shield?`<b>${QDEF[G.kq.f].name}</b>が魔王を守っている（${Math.ceil(h*100)}%）`:`<b>今だ！</b> 魔王 ${Math.ceil(h*100)}%`}}},
 };
-function startBattle(){const go=G.party.filter(a=>!a.rest);if(!go.length)return;checkpoint();
+function startBattle(){const go=G.party.filter(a=>!a.rest);if(!go.length)return;checkpoint();appPrep();
   clearField();G.allies=go;G.diff=([.7,.9][G.stage]||.7+.36*G.stage)+(G.road.danger?.2:0);G.bdiff=([.55,1.2][G.stage]||.2+1.6*G.stage)+(G.road.danger?.4:0);G.dmgMul=1.35+.46*G.stage+(G.road.danger?.25:0);{const h=(1+.25*(G.hard||0))*(G.stage>=LAST?TOWER_K**(G.stage-LAST+1):1);G.diff*=h;G.bdiff*=h;G.dmgMul*=h}if(has('hammer'))G.dmgMul*=1.15;if(G.curse){G.diff*=1.3;G.bdiff*=1.3;G.dmgMul*=1.3}if(tk('guard'))G.dmgMul*=.75;if(tk('lead2'))for(const a of go)refreshAlly(a);if(G.road.rule==='tough'){G.diff*=1.4;G.bdiff*=1.4}if(G.road.rule==='frail')G.player.hp=Math.min(G.player.hp,G.player.maxHp*.5);
   go.forEach((a,i)=>{a.x=0;a.y=30+i*24;a.sk=undefined;a.cd=rnd(0,.5);a.tauntT=a.invT=a.frenzyT=a.atkT=0});
   G.bs={t:G.t,k:G.kills,d:Object.fromEntries(Object.entries(G.dmgLog).map(([k,v])=>[k,v.d]))};MISSIONS[G.road.m].setup();$('prep').hidden=true;G.state='play';{const I=$('intro'),M=MISSIONS[G.road.m];I.className=G.road.m==='king'?'boss':'';I.innerHTML=G.road.m==='king'?`<i style="background-image:url(${MICHI.s_king})"></i><div><img src="${portrait('maou')}" alt=""><small>${G.stage>=LAST?`奈落の塔 ${G.stage-LAST+1}階`:'最後の戦い'}</small><b>${G.stage>=LAST?'魔王の影':'魔王、現る'}</b><span>隊形を崩して、すきを突け</span></div>`:`<i style="background-image:url(${MICHI['s_'+G.road.m]})"></i><div><small>${G.stage>=LAST?`奈落の塔 ${G.stage-LAST+1}階`:`第${G.stage+1}戦`}${G.road.danger&&G.road.m!=='king'?'・危ない道':''}</small><b>${M.name}</b><span>${M.desc}</span>${G.road.rule?`<span style="color:#ff9c8c;font-weight:bold">決まり「${RULES[G.road.rule][0]}」${RULES[G.road.rule][1]}</span>`:''}</div>`;I.classList.remove('on');void I.offsetWidth;I.classList.add('on');if(G.road.m==='king'){G.shake=Math.max(G.shake||0,10);sfx('boss')}}if(has('lamp'))G.wills=G.willAll.slice();last=performance.now();hud();}
@@ -880,7 +881,7 @@ function endBattle(){const w=SAVE.st.won,p=G.player;G.wsum=winSum();w[G.road.m]+
     if(a.rest){if(a.wound){a.wound=false;toast(`${a.u.name}の傷が治った`)}const h=a.hp;refreshAlly(a);a.hp=Math.min(a.maxHp,h+a.maxHp*.5);a.rest=false;a.was=true}else a.was=false}if(!has('cup'))p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.25);if(LD().regen){for(const a of G.party)a.hp=Math.min(a.maxHp,a.hp+a.maxHp*.3);p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3)}if(tk('heal')){for(const a of G.party)a.hp=a.maxHp;p.hp=p.maxHp}
   G.path.push(G.road.i);if(G.stage>=3&&!G.downs)SAVE.st.flawless=true;
   if(G.stage===LAST&&!G.tower){G.won=true;G.state='ask';$('towerBest').textContent=SAVE.towerBest?`これまでの最高：${SAVE.towerBest}階`:'';$('towerAsk').hidden=false;return}
-  nextLeg()}
+  if(G.stage===4&&!G.tower){G.state='ad';appInter('mid',nextLeg)}else nextLeg()}
 const RULES={fast:['敵が速い','敵の動きが3割速い'],tough:['敵が硬い','敵の体力が1.4倍'],dim:['光が弱い','主人公の光の弾が半分'],frail:['手負い','主人公の体力が半分で始まる']};
 const LASTA=()=>G.party[G.party.length-1],firstNoAw=()=>G.party.find(a=>!a.aw);
 const EVENTS={
@@ -1625,7 +1626,7 @@ $('fall').classList.remove('on');G.state='over';$('intro').classList.remove('on'
     return `<div class="${u&&fallenSet.has(u.name)?'gone':''}"><img src="${img}" alt=""><span><b>${i===0?'👑 ':''}${nm}</b><i style="width:${Math.max(4,Math.round(r.d/top*100))}%"></i></span><span class="num">${Math.round(r.d).toLocaleString()}<small>${r.k}体</small></span></div>`}).join('')+'</div>':'';
   $('overPic').innerHTML=`<img src="${KEKKA[win?'win':'lose']}" alt="">`+(win?`<div class="tm">${[heroLook(),...G.party.map(a=>look(a))].map(t=>`<img src="${portrait(t)}" alt="">`).join('')}</div><p class="tmc">魔王を討った隊</p>`:'');{const m=rows[0];$('mvp').hidden=!m;if(m){const u=m.r.u,c=u&&CARDS[u.type];$('mvp').innerHTML=`<img src="${u?portrait(u.type):portrait(LD().pic)}" alt=""><span><small>この回でいちばん活躍</small><b>${u?esc(u.name):'主人公'}</b><small>${u?c.name:'光の弾'}　与えたダメージ ${Math.round(m.r.d).toLocaleString()}・倒した ${m.r.k}体</small></span>`}}
   $('runlog').innerHTML=rank+sec('新しく仲間になった',G.joined,'なし')+sec('★が上がった',G.stars,'なし')+sec('傷ついて途中で離れた仲間（兵舎に戻っている）',G.fallen,'いない。全員が最後まで隊にいた')+(G.retired.length?sec('名声を残して引退した（弟子が仲間の候補に出る）',G.retired,''):'')+(G.left.length?sec(`兵舎が満員（${ROSTER_MAX}人）で去った`,G.left,''):'')+(newly.length?sec('新しい仲間が候補に出るようになった',newly.map(k=>CARDS[k].name),''):'')+(nl.length?sec('隠れた主将が選べるようになった',nl.map(k=>LEADS[k].name),''):'');
-  $('over').hidden=false;}
+  appInter('end',()=>{$('over').hidden=false});}
 
 function hud(){if(G.state!=='play')return;
   const p=G.player;
@@ -1840,6 +1841,31 @@ function render(){
 }
 
 let last=performance.now();
+// ---------- アプリ(Flutter)の広告・課金の窓口 ----------
+// 窓口は ShokanApp（アプリの中でだけある）。ブラウザで開いたときは何もしない。
+// アプリからの返事: shkSetApp(状態) / shkAdShowing() / shkInterDone()。lib/game/bridge.dart と同じ約束。
+var APP=null,shopMsg='',interNext=null,interT=0,lastInter=0;
+var INTER_GAP=180000; // 前の全画面広告から3分あける
+function inApp(){try{return !!window.ShokanApp}catch(_){return false}}
+function appPost(o){try{if(window.ShokanApp)window.ShokanApp.postMessage(JSON.stringify(o))}catch(_){}}
+function appPrep(){if(inApp()&&!(APP&&APP.adFree))appPost({type:'prepInter'})}
+// 全画面広告を頼み、閉じたら next。アプリの外・広告を消した人・3分たっていないときはすぐ next
+function appInter(at,next){
+  if(!inApp()||(APP&&APP.adFree)||Date.now()-lastInter<INTER_GAP){next();return}
+  if(interNext)return;
+  interNext=next;appPost({type:'inter',at});
+  interT=setTimeout(interFinish,5000); // 表示が始まらないまま返事が無ければ、待たずに進める
+}
+function interFinish(){clearTimeout(interT);const n=interNext;interNext=null;if(n)n()}
+window.shkAdShowing=function(){lastInter=Date.now();clearTimeout(interT);interT=setTimeout(interFinish,90000)};
+window.shkInterDone=interFinish;
+window.shkSetApp=function(o){if(!o)return;APP=APP||{};for(const k in o)if(k!=='msg')APP[k]=o[k];if(o.msg)shopMsg=o.msg;renderShop()};
+// タイトルの「広告を消す」「購入を復元」。値段はストアが返した文字列をそのまま出す
+function renderShop(){const el=$('tshop');if(!el)return;if(!inApp()){el.innerHTML='';return}
+  let h=APP&&APP.adFree?'<p class="small">広告なし</p>':`<button class="back" id="tbuy" type="button"${APP&&APP.canBuy===false?' disabled':''}>広告を消す${APP&&APP.price?'（'+esc(APP.price)+'）':''}</button><button class="back" id="trestore" type="button">購入を復元</button><p class="small">広告を消すと、戦いの区切りに出る全画面広告が出なくなる</p>`;
+  if(shopMsg)h+=`<p class="small">${esc(shopMsg)}</p>`;el.innerHTML=h;
+  const b=$('tbuy');if(b)b.onclick=()=>{shopMsg='';b.disabled=true;appPost({type:'buy'})};
+  const r=$('trestore');if(r)r.onclick=()=>{shopMsg='';r.disabled=true;appPost({type:'restore'})}}
 function frame(now){
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   if(G&&G.state==='play'){if(G.slowT>0){G.slowT-=dt;update(dt*.3)}else update(dt);G.hudAcc+=dt;if(G.hudAcc>.1){G.hudAcc=0;hud();}}
