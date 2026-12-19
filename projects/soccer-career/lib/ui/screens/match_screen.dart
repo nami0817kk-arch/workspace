@@ -17,6 +17,7 @@ import '../fixture_banner.dart';
 import '../pitch_view.dart';
 import '../stat_tile.dart';
 import '../readable_width.dart';
+import '../scene_art.dart';
 
 /// 1試合を進める画面。局面 → 結果 → 次の局面、を繰り返す。
 class MatchScreen extends StatefulWidget {
@@ -316,6 +317,9 @@ class _ScenarioView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // 局面の場面の絵（1.5.0）。**低く置く**——手が画面の外へ押し出される。
+                if (PlayArt.forScenario(scenario.id) case final art?)
+                  InkArt(asset: art, club: match.club, aspectRatio: 4.8),
                 // 局面の絵。文章の中にしか無かった「どこで」を、読まずに分かる形にする。
                 PitchView(
                   spot: scenario.spot,

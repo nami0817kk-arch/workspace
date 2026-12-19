@@ -99,6 +99,8 @@ Future<void> settleImages(WidgetTester tester) async {
 }
 
 Future<void> dump(WidgetTester tester, String name) async {
+  // タブを移ると新しい絵（タブの頭・似顔）が出るので、撮るたびに待つ。
+  await settleImages(tester);
   await tester.runAsync(() async {
     final boundary =
         shotKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;

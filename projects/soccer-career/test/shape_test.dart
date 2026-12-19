@@ -287,6 +287,10 @@ void main() {
           physical: 55,
         ),
       );
+      // タブの頭に絵があるので、既定の 800x600 では一芸の行が画面の下に出る。
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(home: HubScreen(controller: c)));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(Tab, '選手'));

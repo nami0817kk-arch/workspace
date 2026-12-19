@@ -12,6 +12,10 @@
     assets/art/scene/<名前>.webp   出来事の場面 12枚（960x540）
     assets/art/moment/<名前>.webp  節目 6枚（1200x675）
     assets/art/ground.webp         拠点の背景（引退の絵の上半分＝空のスタジアム）
+    assets/art/play/<名前>.webp    試合の局面 12種（960x540、1.5.0）
+    assets/art/tab/<名前>.webp     タブの見出し 4枚（1200x400、1.5.0）
+    assets/art/face/<髪型>_a.webp  似顔の塗り分け（R=肌・G=髪・B=シャツ、不透明、1.5.0）
+    assets/art/face/<髪型>_b.webp  似顔の襟と線（R=襟・G=線、不透明）
 """
 
 from __future__ import annotations
@@ -30,6 +34,13 @@ SCENES = [
     "night", "home", "clinic", "agent", "rehab", "hometown",
 ]
 MOMENTS = ["champion", "promotion", "transfer", "callup", "retire", "debut"]
+PLAYS = [
+    "save", "aerial", "penalty", "finish", "longshot", "freekick",
+    "corner", "pass", "dribble", "tackle", "counter", "shield",
+]
+TABS = ["player", "develop", "club", "record"]
+HAIRS = ["short", "crop", "curly", "long", "bun", "bald"]
+FACE = 256
 
 # 黒さ → アルファ。紙のむら（明るい灰）は透かし、インクのにじみ（暗い灰）は塗り切る。
 LOW, HIGH = 45, 210
@@ -89,6 +100,41 @@ def to_mask(g: Image.Image) -> Image.Image:
     return out
 
 
+def face_masks(name: str) -> tuple[Image.Image, Image.Image]:
+    """色分けした似顔の下絵（肌=赤・髪=緑・シャツ=青・襟=黄・線=黒・背=白）を
+    チャンネルに分ける。
+
+    **可逆の webp で書く**——非可逆だと色差を間引かれて、チャンネル同士がにじむ。
+    線の下はどの塗りにも属さないので、隣の塗りを線の中まで広げておく
+    （縮めたときに、線と塗りの間から背景が透けないように）。
+    """
+    from PIL import ImageChops, ImageFilter
+
+    rgb = Image.open(SRC / f"h_{name}.jpg").convert("RGB")
+    r, g, b = (c.point(lambda v: 255 if v > 128 else 0) for c in rgb.split())
+    inv = ImageChops.invert
+
+    def both(x, y):
+        return ImageChops.multiply(x, y)
+
+    skin = both(both(r, inv(g)), inv(b))
+    hair = both(both(g, inv(r)), inv(b))
+    shirt = both(both(b, inv(r)), inv(g))
+    collar = both(both(r, g), inv(b))
+    ink = both(both(inv(r), inv(g)), inv(b))
+
+    def into_lines(m):
+        grown = m.filter(ImageFilter.MaxFilter(9))
+        return ImageChops.lighter(m, both(grown, ink))
+
+    skin, hair, shirt, collar = (into_lines(m) for m in (skin, hair, shirt, collar))
+    size = (FACE, FACE)
+    a = Image.merge("RGB", (skin, hair, shirt)).resize(size, Image.LANCZOS)
+    blank = Image.new("L", rgb.size, 0)
+    b2 = Image.merge("RGB", (collar, ink, blank)).resize(size, Image.LANCZOS)
+    return a, b2
+
+
 def load(name: str) -> Image.Image:
     path = SRC / f"{name}.jpg"
     assert path.exists(), path
@@ -112,9 +158,22 @@ def main() -> int:
     w, h = g.size
     stands = g.crop((0, 0, w, round(h * 0.52)))
     save(to_mask(cover(stands, (1200, 420), focus_y=0.0)), OUT / "ground.webp")
+    for name in PLAYS:
+        save(to_mask(cover(load(f"p_{name}"), (960, 540))), OUT / "play" / f"{name}.webp")
+    for name in TABS:
+        save(to_mask(cover(load(f"t_{name}"), (1200, 400))), OUT / "tab" / f"{name}.webp")
+    for name in HAIRS:
+        a, b = face_masks(name)
+        for part, img in (("a", a), ("b", b)):
+            path = OUT / "face" / f"{name}_{part}.webp"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            img.save(path, "WEBP", lossless=True, method=6)
+            print(f"{path.relative_to(ROOT)}  {path.stat().st_size // 1024}KB")
     total = sum(p.stat().st_size for p in OUT.rglob("*.webp"))
     print(f"合計 {total // 1024}KB")
-    assert len(list(OUT.rglob("*.webp"))) == len(SCENES) + len(MOMENTS) + 1
+    assert len(list(OUT.rglob("*.webp"))) == (
+        len(SCENES) + len(MOMENTS) + 1 + len(PLAYS) + len(TABS) + 2 * len(HAIRS)
+    )
     return 0
 
 
