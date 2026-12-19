@@ -19,7 +19,7 @@ var SHOTS = [
 ];
 // 英語（日本語を学ぶ人向け）。ローマ字・意味の札・おさらいを見せる
 var SHOTS_EN = [
-  { name: 'en-1', title: 'Stack hiragana,<br>spell Japanese words', sub: 'Romaji on every letter' },
+  { name: 'en-1', title: 'Learn hiragana<br>by building words', sub: 'Romaji, meaning and voice' },
   { name: 'en-2', title: 'Any direction counts', sub: 'See the word before you drop' },
   { name: 'en-3', title: 'Tap a word: meaning,<br>kanji and voice', sub: 'Nearly 4,000 everyday words' },
   { name: 'en-4', title: 'Review the words<br>you collected', sub: 'See the meaning, pick the hiragana' },
