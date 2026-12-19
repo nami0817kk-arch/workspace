@@ -77,6 +77,107 @@ class SceneArt {
   static const String ground = 'assets/art/ground.webp';
 }
 
+/// 試合の局面の絵（1.5.0）。局面の ID から引く。
+///
+/// 約95の局面を12の場面に割る。**全部の局面に絵がある**ことを
+/// `scene_art_test` が見張る。局面を足したら、ここにも足す。
+class PlayArt {
+  PlayArt._();
+
+  static const Map<String, List<String>> _plays = {
+    'save': [
+      'gk-oneonone', 'gk-longshot', 'gk-rebound', 'gk-rain', 'gk-line', //
+      'gk-sweeper', 'df-goalline',
+    ],
+    'aerial': [
+      'gk-cross', 'gk-lastminute', 'gk-corner', 'gk-hold-cross', //
+      'gk-chase-corner', 'fw-cross', 'fw-header', 'fw-chase-corner',
+      'df-cross', 'df-setpiece', 'df-longball', 'df-scramble',
+      'def-hold-box', 'wg-farpost', 'wg-chase-cross', 'am-late-run',
+    ],
+    'penalty': ['gk-pk', 'fw-pk', 'df-penaltybox'],
+    'finish': [
+      'fw-box', 'fw-through', 'fw-lastminute', 'fw-rebound', 'fw-offside', //
+      'fw-chase-narrow', 'am-chase-box', 'am-crowded', 'wg-chase-box',
+      'wg-chase-run',
+    ],
+    'longshot': [
+      'mf-shot', 'mf-longshot', 'mid-chase-second', 'am-second-ball', //
+      'am-chase-edge',
+    ],
+    'freekick': ['mf-freekick', 'gk-hold-wall'],
+    'corner': ['mf-corner'],
+    'pass': [
+      'gk-distribution', 'gk-chase-quick', 'gk-hold-clock', 'gk-backpass', //
+      'mf-build', 'mf-switch', 'mf-late', 'mf-halfspace', 'mf-tempo',
+      'mid-chase-jam', 'mid-hold-keep', 'df-buildup', 'def-hold-clock',
+      'am-pocket',
+    ],
+    'dribble': [
+      'fw-solo', 'wg-1v1', 'wg-cutin', 'wg-byline', 'am-1v1', //
+      'am-hold-carry', 'am-press-escape', 'df-overlap', 'def-chase-overlap',
+    ],
+    'tackle': [
+      'df-duel', 'df-star', 'df-offside', 'df-transition', 'mf-recover', //
+      'mf-press', 'mf-transition', 'mid-hold-stop', 'mid-hold-block',
+      'mid-chase-high', 'def-hold-duel', 'def-hold-stop', 'def-chase-up',
+      'def-chase-line', 'gk-chase-line', 'fw-press', 'fw-chase-press',
+      'am-front-press',
+    ],
+    'counter': ['fw-counter', 'am-counter', 'fw-hold-counter'],
+    'shield': [
+      'fw-hold', 'fw-hold-alone', 'fw-hold-corner', 'am-edge-turn', //
+      'am-hold-corner', 'mid-hold-clock',
+    ],
+  };
+
+  static final Map<String, String> _byScenario = {
+    for (final e in _plays.entries)
+      for (final id in e.value) id: e.key,
+  };
+
+  /// 局面の絵。割り当てが無ければ null（ピッチの図だけを出す）。
+  static String? forScenario(String scenarioId) {
+    final play = _byScenario[scenarioId];
+    return play == null ? null : 'assets/art/play/$play.webp';
+  }
+
+  /// 場面の名前の一覧（テスト用）。
+  static Iterable<String> get plays => _plays.keys;
+
+  /// 割り当てた局面の一覧（テスト用。同じ局面を2つに入れていないかを見る）。
+  static Iterable<String> get scenarioIds => _plays.values.expand((e) => e);
+}
+
+/// タブの見出しの絵（1.5.0）。横 3:1。
+enum TabArt {
+  player,
+  develop,
+  club,
+  record;
+
+  String get asset => 'assets/art/tab/$name.webp';
+}
+
+/// タブの頭に置く横長の絵。**低く置く**（縦横比 4.2）——中身を押し下げすぎない。
+class TabHeaderArt extends StatelessWidget {
+  const TabHeaderArt({super.key, required this.art, required this.club});
+
+  final TabArt art;
+  final Club? club;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: InkArt(
+      asset: art.asset,
+      club: club,
+      aspectRatio: 4.2,
+      borderRadius: BorderRadius.circular(16),
+    ),
+  );
+}
+
 /// 節目の絵。
 enum Moment {
   champion,

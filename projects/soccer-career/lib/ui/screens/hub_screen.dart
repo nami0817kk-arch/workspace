@@ -1187,6 +1187,7 @@ class _PlayerTab extends StatelessWidget {
         key: const PageStorageKey('tab-player'),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
         children: [
+          TabHeaderArt(art: TabArt.player, club: state.club),
           _LevelCard(state: state),
           const SizedBox(height: 16),
           _PlayerCard(state: state),
@@ -1229,6 +1230,7 @@ class _TrainingTab extends StatelessWidget {
         key: const PageStorageKey('tab-training'),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
         children: [
+          TabHeaderArt(art: TabArt.develop, club: state.club),
           _WeekPlanCard(state: state, controller: controller),
           const SizedBox(height: 16),
           if (!state.injured) ...[
@@ -1273,7 +1275,10 @@ class _ClubTab extends StatelessWidget {
       ListView(
         key: const PageStorageKey('tab-club'),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
-        children: [_ClubLifeCard(state: state, controller: controller)],
+        children: [
+          TabHeaderArt(art: TabArt.club, club: state.club),
+          _ClubLifeCard(state: state, controller: controller),
+        ],
       ),
       ListView(
         key: const PageStorageKey('tab-club-world'),
@@ -5032,6 +5037,7 @@ class _CareerTab extends StatelessWidget {
           key: const PageStorageKey('tab-career'),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
           children: [
+            TabHeaderArt(art: TabArt.record, club: state.club),
             // **今季の目標と、その達成を並べる。**
             // 監督の期待と約束は「試合」タブの下のほうに積んであった。
             // 毎週の判断に使うものではなく**今季どう見られているか**なので、

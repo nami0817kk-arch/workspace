@@ -320,8 +320,8 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          tr('顔は描かない。髪と肌と、着ているもので「自分の選手」にする。'
-                          'クラブに入ると、そのクラブの色を着る。', 'No facial features are drawn. Hair, skin and kit are what make this your player. Once you join a club, you wear its colours.'),
+                          tr('髪型と髪の色、肌の色で「自分の選手」にする。'
+                          'クラブに入ると、そのクラブの色を着る。', 'Hairstyle, hair colour and skin tone make this your player. Once you join a club, you wear its colours.'),
                           style: muted,
                         ),
                       ),
