@@ -46,7 +46,7 @@ import 'package:soccer_career/state/career_controller.dart';
 import 'package:soccer_career/ui/app_theme.dart';
 import 'package:soccer_career/ui/club_identity.dart';
 import 'package:soccer_career/ui/screens/create_player_screen.dart';
-import 'package:soccer_career/ui/screens/hall_screen.dart';
+import 'package:soccer_career/ui/screens/retired_screen.dart';
 import 'package:soccer_career/ui/screens/hub_screen.dart';
 import 'package:soccer_career/ui/screens/match_screen.dart';
 import 'package:soccer_career/ui/screens/season_end_screen.dart';
@@ -90,7 +90,9 @@ Map<String, String> get captions => {
   '01-match': tr('サッカー選手の人生を、1試合ずつ選ぶ',
       'A footballer\'s life, one match at a time'),
   '02-create': tr('自分の選手を、ひとりつくる', 'Make a player of your own'),
-  '03-week': tr('今週、何に時間を使うか', 'What you give your week to'),
+  // 1.4.0 から出来事のカード（場面の絵）を撮る。週の使い方はカードの下。
+  '03-week': tr('ピッチの外でも、選ぶことがある',
+      'Off the pitch, the choices are yours too'),
   '04-player': tr('伸びたところが、数字で残る',
       'What you grew shows up in the numbers'),
   '05-develop': tr('狙った技だけが、身につく',
@@ -254,6 +256,22 @@ Future<void> pump(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+  await settleImages(tester);
+}
+
+/// 場面の絵（`Image.asset`）を読み終えるまで待つ（`test/shots.dart` と同じ）。
+///
+/// 画像の読み込みは本物の非同期なので、疑似時計の `pumpAndSettle` では
+/// 終わらない。待たずに撮ると、紙だけで線の無い絵が書き出される。
+Future<void> settleImages(WidgetTester tester) async {
+  final images = find.byType(Image).evaluate().toList();
+  if (images.isEmpty) return;
+  await tester.runAsync(() async {
+    for (final element in images) {
+      await precacheImage((element.widget as Image).image, element);
+    }
+  });
   await tester.pumpAndSettle();
 }
 
@@ -443,7 +461,13 @@ Future<void> capture(WidgetTester tester, Device device) async {
   await tester.pumpAndSettle();
   await dump(tester, device, '02-create');
 
-  // 今週・選手・育成・クラブ。
+  // 今週。**出来事のカード（場面の絵）が来ている週**を撮る（1.4.0）。
+  await controller.simulateMatch();
+  while (controller.pendingEvent == null &&
+      !controller.state!.seasonFinished) {
+    await controller.simulateMatch();
+  }
+  if (controller.pendingEvent == null) fail('出来事が来ない');
   await pump(
     tester,
     device,
@@ -452,6 +476,7 @@ Future<void> capture(WidgetTester tester, Device device) async {
     captions['03-week']!,
   );
   await dump(tester, device, '03-week');
+  await controller.resolveEvent(controller.pendingEvent!.choices.first);
 
   await pump(
     tester,
@@ -512,7 +537,7 @@ Future<void> capture(WidgetTester tester, Device device) async {
   await pump(
     tester,
     device,
-    HallScreen(controller: controller),
+    RetiredScreen(controller: controller),
     theme,
     captions['08-hall']!,
   );

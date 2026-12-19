@@ -1253,6 +1253,7 @@ class CareerController extends ChangeNotifier {
     for (var i = 0; i < limit; i++) {
       final state = _state;
       if (state == null || state.retired) break;
+      autoComeback();
       if (state.seasonFinished) {
         stop = SimStop.seasonEnd;
         break;
@@ -2060,6 +2061,19 @@ class CareerController extends ChangeNotifier {
     if (state == null || !state.frozenOut || state.comeback != null) return;
     state.comeback = path;
     await _persist();
+  }
+
+  /// **自動進行で、構想外から戻る道を選ぶ**（1.4.0、2026-12-19）。
+  ///
+  /// 「区切りまで進める」は戻る道を選ばないので、構想外が長引いていた
+  /// （`recover_sim` で CB のべ 2 → 5季）。人が選んだときを3通り測ると
+  /// 残って課題が一番よく戻る（CB 5 → 0季・CM 5 → 4季、格下へは ST で
+  /// 引退時も構想外が1人）。**人が選んでいれば触らない**。1試合ずつ進める
+  /// ときは呼ばない（選ぶのは遊ぶ人）。
+  void autoComeback() {
+    final state = _state;
+    if (state == null || !state.frozenOut || state.comeback != null) return;
+    state.comeback = Comeback.stay;
   }
 
   /// 市場が覚えている悪い季の一文。無ければ null。

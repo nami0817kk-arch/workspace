@@ -431,6 +431,8 @@ Future<Career> runCareer(
         );
       }
       final wasInjured = state.injured;
+      // 自動進行（区切りまで進める）と同じく、構想外なら戻る道を選ぶ。
+      controller.autoComeback();
       if (onDecision == null && style.pick == null) {
         await controller.simulateMatch();
       } else {

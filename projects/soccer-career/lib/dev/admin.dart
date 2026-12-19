@@ -64,7 +64,10 @@ class AdminImpact {
 
     // 代表の線まであといくつか。招集の判定と同じ数字を見る。
     final toCallUp =
-        Formulas.callUpLineFor(World.byId(state.nationalTeam).prestige) -
+        Formulas.callUpLineFor(
+          World.byId(state.nationalTeam).prestige,
+          player.position,
+        ) -
         player.overall;
     // コンディションが局面の成功率に効く量。判定と同じ関数。
     final condition = MatchInProgress.conditionModifier(player.condition);

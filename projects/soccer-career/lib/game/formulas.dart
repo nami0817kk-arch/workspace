@@ -1503,9 +1503,26 @@ class Formulas {
   /// 2 にすると 81〜73 の幅に収まる。
   static const int callUpPrestigeStep = 2;
 
-  /// その国の代表に呼ばれる最低総合力。
-  static int callUpLineFor(int prestige) =>
-      callUpOverall + (prestige - 3) * callUpPrestigeStep;
+  /// その国の代表に呼ばれる最低総合力。[position] を渡すと、
+  /// そのポジションの緩め（`callUpPositionRelief`）も引く。
+  static int callUpLineFor(int prestige, [Position? position]) =>
+      callUpOverall +
+      (prestige - 3) * callUpPrestigeStep -
+      (position == null ? 0 : callUpPositionRelief(position));
+
+  /// **WG だけ、代表の総合力の線を下げる**（1.4.0、2026-12-19）。
+  ///
+  /// 1.3.0 で WG に自分の局面を持たせたあと、代表が 8ポジションで最下位
+  /// （`position_sim` 25.3、他は 30.6〜35.1）になった。関門ごとに数えると
+  /// （23歳以上の週）、**総合力が線に届く週が WG 58%・AM 72%・ST 66%**で、
+  /// 平均の総合力は AM と同じ（73.9 対 74.1）なのに線を越える週が少ない。
+  /// 評価点と得点関与の関門は、線を越えた週の中ではほぼ同じ割合で通る。
+  /// 走力に重みが寄った WG は、他の能力で一芸の緩めにも届きにくい（83% 対 90%）。
+  /// 世界（他の選手・クラブ）は動かさず、WG の入口だけを開ける。
+  static int callUpPositionRelief(Position position) =>
+      position == Position.wg ? wgCallUpRelief : 0;
+
+  static const int wgCallUpRelief = 2;
 
   /// 代表に招集される最低の直近平均評価点。
   static const double callUpRating = 6.9;
