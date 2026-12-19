@@ -243,7 +243,8 @@ void main() {
       'scouts', 'messages', 'selections', 'contracts', 'levels', 'spots',
     ];
     // 1 にならない数(定数)だけ素で書いてよい
-    const skip = {'gamesPerSeason', 'careerSeasons', 'faDays', 'deepProspects', 'pickYears'};
+    const skip = {'gamesPerSeason', 'careerSeasons', 'faDays', 'deepProspects', 'pickYears', 'rosterLimit', 'fatigueLine', 'names('};
+    // names( は「X steals / blocks / rebounds」(動詞)の実況
     final pattern = RegExp(r'\$(?:\{([^{}]{1,70})\}|([A-Za-z_][A-Za-z0-9_]*)) (' + words.join('|') + r')\b');
     final leaks = <String>[];
     for (final path in _libFiles()) {

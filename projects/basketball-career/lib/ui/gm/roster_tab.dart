@@ -196,18 +196,18 @@ class _RosterTabState extends State<RosterTab> {
                     child: fitText(p.name, style: TextStyle(fontWeight: FontWeight.bold, color: p.injured > 0 ? GmColors.bad : null)),
                   ),
                   const SizedBox(width: 4),
-                  Text(p.pos.short, style: const TextStyle(fontSize: 9.5, color: GmColors.sub)),
-                  for (final (txt, color) in _marks(car, p, slot))
-                    Padding(
-                      padding: const EdgeInsets.only(left: 3),
-                      child: Text(txt, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: color)),
-                    ),
+                  // 英語の印は長いので、入らなければ縮める(日本語は今までどおり)
+                  if (isEn)
+                    Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(mainAxisSize: MainAxisSize.min, children: _markRow(car, p, slot))))
+                  else
+                    ..._markRow(car, p, slot),
                 ]),
                 numCell('${p.age}'),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                // 伸び縮みの数字が付くと狭い欄から溢れていた(日本語でも)。入らなければ縮める
+                FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                   numCell('${shown(p.ovr)}', bold: true, color: GmColors.ovr(p.ovr)),
                   if (d != 0) Text(d > 0 ? '+$d' : '$d', style: TextStyle(fontSize: 9, color: d > 0 ? GmColors.good : GmColors.bad)),
-                ]),
+                ])),
                 numCell(pv.worthShowing ? pv.shortText : '', color: pv.bright ? GmColors.gold : GmColors.sub),
                 numCell(s.gp == 0 ? '-' : one(s.ppg), color: last ? GmColors.sub : null),
                 numCell(s.gp == 0 ? '-' : one(s.rpg), color: last ? GmColors.sub : null),
@@ -293,7 +293,7 @@ class _RosterTabState extends State<RosterTab> {
               child: Row(children: [
                 Icon(icon, size: 16, color: GmColors.ball),
                 const SizedBox(width: 6),
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
                 const SizedBox(width: 6),
                 Expanded(child: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: const TextStyle(fontSize: 10.5, color: GmColors.sub))),
                 const Icon(Icons.chevron_right_rounded, size: 16, color: GmColors.sub),
@@ -302,6 +302,15 @@ class _RosterTabState extends State<RosterTab> {
           ),
         ),
       );
+
+  List<Widget> _markRow(Career car, Player p, Pos? slot) => [
+        Text(p.pos.short, style: const TextStyle(fontSize: 9.5, color: GmColors.sub)),
+        for (final (txt, color) in _marks(car, p, slot))
+          Padding(
+            padding: const EdgeInsets.only(left: 3),
+            child: Text(txt, style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: color)),
+          ),
+      ];
 
   /// 選手の印(けが・不満・今季で契約切れ・トレードブロック・生え抜き)を短い字で。
   List<(String, Color)> _marks(Career car, Player p, Pos? slot) => [

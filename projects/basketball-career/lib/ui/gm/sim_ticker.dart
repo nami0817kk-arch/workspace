@@ -82,7 +82,7 @@ class _SimTickerState extends State<_SimTicker> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           LinearProgressIndicator(value: done / widget.n, minHeight: 6, borderRadius: BorderRadius.circular(3)),
           const SizedBox(height: 8),
-          Text(tr('$done/${widget.n}試合  この間 $w勝$l敗(通算 ${car.me.wins}勝${car.me.losses}敗)', '$done/${widget.n} games  This stretch $w-$l (overall ${car.me.wins}-${car.me.losses})'),
+          Text(tr('$done/${widget.n}試合  この間 $w勝$l敗(通算 ${car.me.wins}勝${car.me.losses}敗)', '$done/${plural(widget.n, 'game')}  This stretch $w-$l (overall ${car.me.wins}-${car.me.losses})'),
               style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           SizedBox(

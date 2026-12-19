@@ -370,7 +370,7 @@ class PromiseBox extends StatelessWidget {
               const SizedBox(width: 4),
               Text(open.isEmpty ? tr('約束', 'Promises') : tr('約束(${open.length})', 'Promises (${open.length})'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               const Spacer(),
-              Text(tr('GMの言葉の重み ', 'GM credibility '), style: TextStyle(fontSize: 10, color: GmColors.sub)),
+              Flexible(child: Text(tr('GMの言葉の重み ', 'Credibility '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: GmColors.sub))),
               Text(tr('$w・${wordLabel(w)}', '$w, ${wordLabel(w)}'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
             ],
           ),

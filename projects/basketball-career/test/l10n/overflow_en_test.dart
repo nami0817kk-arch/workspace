@@ -57,51 +57,55 @@ void main() {
     'playoffs': () => _until(careerAt(7, 3), (c) => c.phase == Phase.playoffs),
   };
 
-  for (final size in const [Size(667, 375), Size(844, 390)]) {
-    for (final big in [false, true]) {
-      final label = '${size.width.toInt()}x${size.height.toInt()}${big ? ' 大きい文字' : ''}';
-      testWidgets('英語で溢れない: $label', (t) async {
-        t.view.physicalSize = size;
-        t.view.devicePixelRatio = 1;
-        t.platformDispatcher.textScaleFactorTestValue = big ? 1.6 : 1.0;
-        addTearDown(t.view.reset);
-        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  // 一番狭いもの(小さい iPhone ＋ 文字を大きく)と、ふつうの大きさ
+  // 日本語のふつうの大きさも見る(英語のために枠をいじって、日本語を崩していないか)
+  for (final (size, big, lang) in const [(Size(667, 375), true, Lang.en), (Size(844, 390), false, Lang.en), (Size(844, 390), false, Lang.ja)]) {
+    final label = '${lang.name} ${size.width.toInt()}x${size.height.toInt()}${big ? ' 大きい文字' : ''}';
+    testWidgets('溢れない: $label', (t) async {
+      setLangForTest(lang);
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = big ? 1.6 : 1.0;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
 
-        final problems = <String>[];
-        final old = FlutterError.onError;
-        var where = '';
-        FlutterError.onError = (d) => problems.add('$where: ${d.exceptionAsString().split('\n').first}');
-        addTearDown(() => FlutterError.onError = old);
+      final problems = <String>[];
+      void collect(String where) {
+        // 1つの画面で溢れが複数あっても、最初の1つだけが残る(直して回すと次が出る)
+        final e = t.takeException();
+        if (e != null) problems.add('$where: ${'$e'.split('\n').first}');
+      }
 
-        Future<void> open(String name, Widget home, {bool app = false}) async {
-          where = name;
-          await t.pumpWidget(app ? home : MaterialApp(
-            theme: gmTheme(),
-            builder: (context, child) => appMediaClamp(context, TabletScale(child: child!)),
-            home: home,
-          ));
-          for (var i = 0; i < 8; i++) {
-            await t.pump(const Duration(milliseconds: 200));
-          }
-          // 画面を出し直すたびに前の木を片付ける(タイマーの持ち越しを避ける)
-          await t.pumpWidget(const SizedBox.shrink());
+      Future<void> open(String name, Widget home, {bool app = false}) async {
+        await t.pumpWidget(app
+            ? home
+            : MaterialApp(
+                theme: gmTheme(),
+                builder: (context, child) => appMediaClamp(context, TabletScale(child: child!)),
+                home: home,
+              ));
+        for (var i = 0; i < 8; i++) {
+          await t.pump(const Duration(milliseconds: 200));
+          collect(name);
         }
+        await t.pumpWidget(const SizedBox.shrink());
+        collect(name);
+      }
 
-        for (final e in states.entries) {
-          final car = e.value();
-          final c = await _with(car);
-          for (var tab = 0; tab < 5; tab++) {
-            if (e.key == 'draft' && tab > 0) continue;
-            await open('${e.key} tab$tab', HubScreen(c: c, initialTab: tab));
-          }
-          await open('${e.key} inbox', InboxScreen(c: c));
+      final cars = await t.runAsync(() async => {for (final e in states.entries) e.key: e.value()});
+      for (final e in cars!.entries) {
+        final c = await _with(e.value);
+        for (var tab = 0; tab < 5; tab++) {
+          if (e.key == 'draft' && tab > 0) continue;
+          await open('${e.key} tab$tab', HubScreen(c: c, initialTab: tab));
         }
-        final (money, _, _) = await mt.open();
-        await open('settings', SettingsScreen(money: money));
-        await open('title', BasketballCareerApp(controller: await _with(null)), app: true);
+        await open('${e.key} inbox', InboxScreen(c: c));
+      }
+      final (money, _, _) = await mt.open();
+      await open('settings', SettingsScreen(money: money));
+      await open('title', BasketballCareerApp(controller: await _with(null)), app: true);
 
-        expect(problems, isEmpty, reason: problems.join('\n'));
-      });
-    }
+      expect(problems, isEmpty, reason: problems.join('\n'));
+    }, timeout: const Timeout(Duration(minutes: 8)));
   }
 }

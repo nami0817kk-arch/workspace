@@ -683,7 +683,7 @@ class _TradeTabState extends State<TradeTab> {
                 '${switch (car.swapFrom + k - car.season) {
                   0 => 'This year',
                   1 => 'Next year',
-                  final d => 'In $d yrs',
+                  final d => 'In ${plural(d, 'yr')}',
                 }} 1st',
               ),
               style: const TextStyle(fontSize: 12),

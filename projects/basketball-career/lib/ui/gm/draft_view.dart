@@ -208,7 +208,7 @@ class _DraftViewState extends State<DraftView> {
               children: [
                 const Icon(Icons.how_to_reg_rounded, color: GmColors.ball, size: 18),
                 const SizedBox(width: 6),
-                Text(pick == null ? tr('ドラフト', 'Draft') : tr('${car.draftAt + 1}番目の指名(${pick.round}巡目)', 'Pick ${car.draftAt + 1} (Round ${pick.round})'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(pick == null ? tr('ドラフト', 'Draft') : tr('${car.draftAt + 1}番目の指名(${pick.round}巡目)', 'Pick ${car.draftAt + 1} (Rd ${pick.round})'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -222,7 +222,7 @@ class _DraftViewState extends State<DraftView> {
                 ),
                 const Icon(Icons.travel_explore_rounded, size: 15, color: GmColors.sub),
                 const SizedBox(width: 4),
-                Text(tr('スカウト 残り${car.scoutsLeft}・ワークアウト 残り${car.workoutsLeft}', 'Scouts left ${car.scoutsLeft} / Workouts left ${car.workoutsLeft}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                Text(tr('スカウト 残り${car.scoutsLeft}・ワークアウト 残り${car.workoutsLeft}', 'Scouts ${car.scoutsLeft} / Workouts ${car.workoutsLeft}'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 if (car.lotteryPre.isNotEmpty)
                   TextButton(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => LotteryScreen(c: c))),

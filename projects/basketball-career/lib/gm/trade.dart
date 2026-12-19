@@ -23,7 +23,7 @@ class DraftPick {
   String when(int nowSeason) => switch (season - nowSeason) {
         0 => tr('今年', 'This year'),
         1 => tr('来年', 'Next year'),
-        final d => tr('$d年後', 'In $d yrs'),
+        final d => tr('$d年後', 'In ${plural(d, 'yr')}'),
       };
 
   String label(List<Team> teams, int nowSeason) {

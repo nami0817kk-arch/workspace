@@ -119,10 +119,11 @@ class AchievementDialog extends StatelessWidget {
 /// 画面全体を、[designWidth] / [uiScale] の幅で作って縮めて(iPad では拡大して)出す。押す位置も一緒に変わる。
 /// 作る基準は横向きのスマホ(844x390)。2026-11-14 ユーザー「もう少し文字小さくても良いので、質を上げる」で、
 /// 全体を 0.85 倍で描くようにした(844幅のスマホでは、約990幅の画面として組む。字も余白も一度に小さくなる)。
-/// 端末の「文字を大きく」を 1.15 倍までに抑える(横画面の表は詰まっているので、それ以上は英語でも日本語でも枠から溢れる)。
+/// 端末の「文字を大きく」は効かせない(1.1.0)。表の行は高さが決まっていて、1.15倍でも縦に溢れた(英語でも日本語でも)。
+/// 文字の大きさは、画面の幅に合わせて全体を拡大・縮小する [TabletScale] に任せる。
 Widget appMediaClamp(BuildContext context, Widget child) {
   final mq = MediaQuery.of(context);
-  return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.15)), child: child);
+  return MediaQuery(data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.0)), child: child);
 }
 
 class TabletScale extends StatelessWidget {
