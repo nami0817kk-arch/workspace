@@ -196,7 +196,7 @@ class _InboxScreenState extends State<InboxScreen> {
                     Expanded(
                       child: Text(
                         Tr.pick('答えを待つものが${actions.length}件(状況の「やること」へ)',
-                            '${actions.length} waiting for your answer (to do list)'),
+                            '${actions.length} waiting for your answer (to-do list)'),
                         maxLines: 2,
                         style: TextStyle(
                             fontSize: 12,

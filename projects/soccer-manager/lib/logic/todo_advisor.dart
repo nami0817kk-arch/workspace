@@ -447,7 +447,7 @@ class TodoAdvisor {
             level: TodoLevel.must,
             title: e.text,
             note: Tr.pick('承認するか断るかを決めます。移籍のオファーのタブにも同じものがあります。',
-                'Accept or turn them down. The same offers are under Transfers.'),
+                'Accept or reject them. The same bids are under Transfers.'),
             place: TodoPlaces.status,
             count: e.count,
             inline: true,

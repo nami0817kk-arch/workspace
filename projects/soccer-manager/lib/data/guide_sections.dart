@@ -140,7 +140,7 @@ List<GuideSection> get guideSections => [
             title: Tr.pick('補強と売却', 'Signings and sales'),
             description: Tr.pick(
                 '監督が挙げた候補を、買うか見送るかで決めます。売却のオファーには、監督の見立てが付きます。移籍には代理人手数料がかかり、値切ると売却条項が付きます。',
-                "Approve or pass on the manager's candidates. Offers for your players come with the manager's view. Signings carry agent fees, and haggling can add a sell-on clause."),
+                "Approve or pass on the manager's candidates. Bids for your players come with the manager's view. Signings carry agent fees, and haggling can add a sell-on clause."),
           ),
           GuideTopic(
             title: Tr.pick('オーナー室', "Owner's office"),
@@ -243,7 +243,7 @@ List<GuideSection> get guideSections => [
           GuideTopic(
             title: Tr.pick('移籍リスト登録', 'Transfer listing'),
             description: Tr.pick('登録すると他クラブからの獲得オファーが届きやすくなる。放出したい選手に活用できる。',
-                'Listing a player makes offers from other clubs arrive more often. Useful for anyone you want off the books.'),
+                'Transfer-listing a player brings in bids from other clubs more often. Useful for anyone you want off the books.'),
           ),
           GuideTopic(
             title: Tr.pick('移籍ウィンドウ', 'Transfer window'),

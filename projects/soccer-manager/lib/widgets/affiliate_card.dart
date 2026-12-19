@@ -267,7 +267,7 @@ class _AffiliateTermsDialogState extends State<_AffiliateTermsDialog> {
                 sw(
                     Tr.pick('若手の育成先', 'Development club'),
                     Tr.pick('提携先に貸した21歳以下の伸びが大きくなります',
-                        '21-and-unders we loan to them develop faster'),
+                        'Under-21s we loan to them develop faster'),
                     _youth,
                     (v) => setState(() => _youth = v)),
                 sw(

@@ -247,7 +247,7 @@ List<GlossaryEntry> get glossaryEntries => [
             'How settled he is in a position that is not his own (0-100). It climbs with minutes there, and gradually eats away at the penalty for playing out of position.'),
       ),
       GlossaryEntry(
-        term: Tr.pick('年俸', 'Salary'),
+        term: Tr.pick('年俸', 'Wages'),
         category: GlossaryCategory.contractTransfer,
         description: Tr.pick(
             '選手に1年で支払う給料。市場価値に応じて決まり(価値が高いほど高い)、毎節その年の節の数で割って支払う。契約更新の交渉で上がり、性格ごとの賃金感応度によって要求額が変わる。',
@@ -512,11 +512,11 @@ List<GlossaryEntry> get glossaryEntries => [
             'Your manager decides how the side plays every week, following his own philosophy. You cannot pick it yourself, so the way you want to play is decided by who you hire. He sets the pressing (harder makes you tighter but tires the side), the defensive line (higher adds to the attack but leaves space behind), the width (wider adds to the attack but thins the middle), the tempo (quicker adds to the attack but tires the side), the tactical style (it works best when it suits the players), whether to shut up shop when ahead late on, the captain (chosen for leadership, age and experience, and picked again at the start of each season and when the manager changes), and the set-piece duties (penalties, direct free kicks, corners and defending them, given each matchday to the starters best at each). An attacking manager plays a high line, presses hard and goes quickly, and keeps going when ahead; a defensive one sits deep, breaks quickly when he wins the ball and sees games out. The better the manager, the more he adjusts the line and style to the opponent. The staff screen shows the philosophy and approach of every manager, candidates included.'),
       ),
       GlossaryEntry(
-        term: Tr.pick('ウォッチリスト', 'Watchlist'),
+        term: Tr.pick('ウォッチリスト', 'Shortlist'),
         category: GlossaryCategory.contractTransfer,
         description: Tr.pick(
             '気になる選手に星印をつけて追いかけるリスト。移籍の画面の「候補」の監督の補強案や「探す」で星を押すと入り、「候補」の「注目」で一覧できる。注目している選手は、どの地域でもスカウトの見え方が毎週少しずつ上がる。注目している選手が得点すると受信箱に届く。',
-            'Star a player to keep an eye on him. Tap the star in the manager\'s signing picks or in Search on the transfer screen, and Watchlist under Shortlist shows them all. Your scouts get a little clearer on a watched player every week, wherever he plays, and when one of them scores it reaches your inbox.'),
+            'Star a player to keep an eye on him. Tap the star in the manager\'s signing picks or in Search on the transfer screen, and Shortlist under Targets shows them all. Your scouts get a little clearer on a watched player every week, wherever he plays, and when one of them scores it reaches your inbox.'),
       ),
       GlossaryEntry(
         term: Tr.pick('試合中の交代', 'Substitutions'),

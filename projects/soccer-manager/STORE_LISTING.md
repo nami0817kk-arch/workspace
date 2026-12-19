@@ -104,6 +104,25 @@
 > **Android(Google Play)には出さない**(2026-09-26 決定)。以下に Play 向けの
 > 記述が残っているのは、出すことになったときのため。当面は iOS だけを見る。
 
+## このバージョンの新機能（1.3.0）
+
+1.2.0（2026-11-26 公開・ビルド33）との差。中身の遊び方は変えていない。
+英語版の言葉の見直しと、Xcode 27（iOS 27 SDK）での作り直しだけ。
+
+### 日本語
+
+```
+英語版の言葉を、本場のサッカー経営ゲームの言い方にそろえました。
+最新の iOS に合わせてアプリを作り直しました。
+```
+
+### 英語
+
+```
+The English text now uses the terms you know from football management games: wages, wage budget, TV money, gate receipts, shortlist and more.
+Rebuilt for the latest iOS.
+```
+
 ## このバージョンの新機能（1.2.0）
 
 **App Store で公開中なのは 1.1.3（2026-10-01 公開。2026-11-23 に lookup で確認）。**

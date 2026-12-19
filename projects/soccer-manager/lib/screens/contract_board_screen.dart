@@ -141,7 +141,7 @@ class ContractBoardScreen extends StatelessWidget {
                                   child: Text(
                                       Tr.pick(
                                           '年俸 ${formatMoney(annualFromWeekly(p.wage))}',
-                                          'Salary ${formatMoney(annualFromWeekly(p.wage))}'),
+                                          'Wages ${formatMoney(annualFromWeekly(p.wage))}'),
                                       style: small),
                                 ),
                                 if (game.canExerciseContractOption(p.id)) ...[
@@ -236,16 +236,16 @@ class ContractBoardScreen extends StatelessWidget {
         spacing: 4,
         runSpacing: 4,
         children: [
-          tile(Tr.pick('選手の年俸の合計', 'Player salaries'),
+          tile(Tr.pick('選手の年俸の合計', 'Player wages'),
               formatMoney(annualFromWeekly(players))),
           tile(Tr.pick('スタッフを含む合計', 'Incl. staff'),
               formatMoney(annualFromWeekly(bill))),
           tile(
-            Tr.pick('理事会の給与の枠', 'Board wage cap'),
+            Tr.pick('理事会の給与の枠', 'Wage budget'),
             cap > 0 ? formatMoney(annualFromWeekly(cap)) : '—',
           ),
           tile(
-            Tr.pick('枠の残り', 'Left under the cap'),
+            Tr.pick('枠の残り', 'Room left'),
             cap > 0
                 ? (room >= 0
                     ? formatMoney(annualFromWeekly(room))
@@ -322,7 +322,7 @@ class ContractBoardScreen extends StatelessWidget {
               Expanded(flex: 5, child: Text(Tr.pick('名前', 'Name'), style: head)),
               SizedBox(
                   width: 64,
-                  child: Text(Tr.pick('年俸', 'Salary'),
+                  child: Text(Tr.pick('年俸', 'Wages'),
                       textAlign: TextAlign.right, style: head)),
               const SizedBox(width: 8),
               SizedBox(
@@ -458,7 +458,7 @@ class ContractBoardScreen extends StatelessWidget {
             for (final c in incoming)
               line(Tr.pick(
                   '${c.playerName}(${c.fromClubName}から)・年俸${formatMoney(annualFromWeekly(c.wage))}・${ContractEngine.untilLabel(c.endYear)}${c.option ? '・延長オプション付き' : ''}',
-                  '${c.playerName} (from ${c.fromClubName}), salary ${formatMoney(annualFromWeekly(c.wage))}, ${ContractEngine.untilLabel(c.endYear)}${c.option ? ', 1-year option' : ''}')),
+                  '${c.playerName} (from ${c.fromClubName}), wages ${formatMoney(annualFromWeekly(c.wage))}, ${ContractEngine.untilLabel(c.endYear)}${c.option ? ', 1-year option' : ''}')),
           ],
           if (outgoing.isNotEmpty) ...[
             line(Tr.pick('出ていく選手', 'Leaving'), color: theme.colorScheme.error),

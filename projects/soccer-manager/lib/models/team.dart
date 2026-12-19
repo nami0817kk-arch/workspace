@@ -24,11 +24,11 @@ enum TeamMentality {
 
 extension TeamMentalityInfo on TeamMentality {
   String get label => switch (this) {
-        TeamMentality.veryDefensive => Tr.pick('超守備的', 'Very Defensive'),
+        TeamMentality.veryDefensive => Tr.pick('超守備的', 'Very defensive'),
         TeamMentality.defensive => Tr.pick('守備的', 'Defensive'),
-        TeamMentality.balanced => Tr.pick('バランス', 'Balance'),
+        TeamMentality.balanced => Tr.pick('バランス', 'Balanced'),
         TeamMentality.attacking => Tr.pick('攻撃的', 'Attacking'),
-        TeamMentality.veryAttacking => Tr.pick('超攻撃的', 'Very Attacking'),
+        TeamMentality.veryAttacking => Tr.pick('超攻撃的', 'Very attacking'),
       };
 
   String get description => switch (this) {
@@ -78,9 +78,9 @@ extension TacticalStyleInfo on TacticalStyle {
         TacticalStyle.flexible => Tr.pick('柔軟', 'Flexible'),
         TacticalStyle.possession => Tr.pick('ポゼッション', 'Possession'),
         TacticalStyle.gegenpress => Tr.pick('ゲーゲンプレス', 'Gegenpress'),
-        TacticalStyle.counter => Tr.pick('カウンター', 'Counter Attack'),
+        TacticalStyle.counter => Tr.pick('カウンター', 'Counter-attack'),
         TacticalStyle.longBall => Tr.pick('ロングボール', 'Direct'),
-        TacticalStyle.wingPlay => Tr.pick('ウイングプレー', 'Wing Play'),
+        TacticalStyle.wingPlay => Tr.pick('ウイングプレー', 'Wing play'),
       };
 
   String get description => switch (this) {

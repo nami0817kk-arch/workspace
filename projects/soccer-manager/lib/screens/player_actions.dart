@@ -218,7 +218,7 @@ class _PlayerActionsSheet extends StatelessWidget {
           label: Tr.pick('延長オプションを行使する', 'Take up the 1-year option'),
           note: Tr.pick(
               '同じ年俸で${ContractEngine.untilLabel(p.contractEndYear + 1)}に延びます',
-              'Extends him on the same salary ${ContractEngine.untilLabel(p.contractEndYear + 1)}'),
+              'Extends his deal on the same wages ${ContractEngine.untilLabel(p.contractEndYear + 1)}'),
           blocked: game.canExerciseContractOption(p.id)
               ? null
               : (p.contractEndYear != Player.contractClockYear
@@ -597,7 +597,7 @@ void showLoanOutDialog(BuildContext context, String playerId) {
                     Text(Tr.pick('出場機会を約束させる', 'Guarantee him playing time')),
                 subtitle: Text(
                   Tr.pick('確実に試合に出るので大きく伸びる。代わりにレンタル料は受け取れない。',
-                      'He is sure to play and comes on a lot. In return you get no loan fee.'),
+                      'He is sure to play and will develop a lot. In return you get no loan fee.'),
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
@@ -629,7 +629,7 @@ void showLoanOutDialog(BuildContext context, String playerId) {
                 );
               }
             },
-            child: Text(Tr.pick('放出する', 'Release')),
+            child: Text(Tr.pick('放出する', 'Confirm')),
           ),
         ],
       ),

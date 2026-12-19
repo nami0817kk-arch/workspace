@@ -699,7 +699,7 @@ class _LeagueOption extends StatelessWidget {
     final r = RegistrationRules.forCountry(t);
     final parts = <String>[
       if (r.homegrownQuota > 0)
-        Tr.pick('国内育成${r.homegrownQuota}人', '${r.homegrownQuota} home-grown'),
+        Tr.pick('国内育成${r.homegrownQuota}人', '${r.homegrownQuota} homegrown'),
       if (r.clubTrainedQuota > 0)
         Tr.pick('うちクラブ育ち${r.clubTrainedQuota}人',
             '${r.clubTrainedQuota} club-trained'),

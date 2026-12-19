@@ -195,7 +195,7 @@ Map<String, (String, String)> get ownerWorkTexts => {
       'charity_match': (
         Tr.pick('チャリティーマッチ', 'Charity match'),
         Tr.pick('収益を寄付する試合。クラブの評判が上がる。',
-            'Donate the proceeds. The club\'s name improves.')
+            'Donate the proceeds. The club\'s reputation grows.')
       ),
       'school_visit': (
         Tr.pick('学校訪問', 'School visits'),
@@ -203,7 +203,7 @@ Map<String, (String, String)> get ownerWorkTexts => {
             'Players visit local schools. Cheap and well liked.')
       ),
       'eco_stadium': (
-        Tr.pick('環境配慮の取り組み', 'Eco-friendly stadium'),
+        Tr.pick('環境配慮の取り組み', 'Green initiative'),
         Tr.pick('省エネとごみ削減。ファンにも株主にも悪くない。',
             'Save energy and cut waste. Good for fans and shareholders.')
       ),

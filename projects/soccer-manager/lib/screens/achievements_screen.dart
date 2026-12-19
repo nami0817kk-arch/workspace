@@ -35,7 +35,7 @@ class AchievementsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(Tr.pick('実績', 'Achievement')),
+        title: Text(Tr.pick('実績', 'Achievements')),
         leading: const BackButton(),
         actions: const [QuickAccessMenuButton()],
       ),

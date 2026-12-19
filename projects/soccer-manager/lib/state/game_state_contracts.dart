@@ -224,7 +224,7 @@ extension GameStateContracts on GameState {
     _logNews(
       Tr.pick(
         '${player.name}(${from.name})と仮契約を結びました。7月1日に移籍金なしで加入します(年俸${formatMoney(annualFromWeekly(contract.wage))}・${ContractEngine.untilLabel(end)})。',
-        'Pre-contract agreed with ${player.name} (${from.name}). He joins on a free on 1 Jul (salary ${formatMoney(annualFromWeekly(contract.wage))}, ${ContractEngine.untilLabel(end)}).',
+        'Pre-contract agreed with ${player.name} (${from.name}). He joins on a free on 1 Jul (wages ${formatMoney(annualFromWeekly(contract.wage))} a year, ${ContractEngine.untilLabel(end)}).',
       ),
       context: Tr.pick('仮契約', 'Pre-contract'),
     );

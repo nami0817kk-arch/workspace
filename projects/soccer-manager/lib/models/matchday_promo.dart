@@ -68,7 +68,7 @@ Map<String, (String, String)> get matchdayPromoTexts => {
       'charity_collect': (
         Tr.pick('募金デー', 'Charity collection day'),
         Tr.pick('募金を呼びかける。評判が上がり、株主にも悪くない。',
-            'A collection drive. Good for the name, and shareholders approve.')
+            'A collection drive. Good for our image, and shareholders approve.')
       ),
     };
 

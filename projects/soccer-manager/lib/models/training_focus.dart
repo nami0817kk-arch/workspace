@@ -16,7 +16,7 @@ extension TrainingFocusLabel on TrainingFocus {
       case TrainingFocus.rest:
         return Tr.pick('休養', 'Rest');
       case TrainingFocus.positionSwitch:
-        return Tr.pick('ポジションコンバート', 'Position Retraining');
+        return Tr.pick('ポジションコンバート', 'Position retraining');
     }
   }
 

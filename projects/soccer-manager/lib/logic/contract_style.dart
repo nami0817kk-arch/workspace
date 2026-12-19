@@ -20,12 +20,12 @@ extension ContractStyleInfo on ContractStyle {
       };
 
   String get summary => switch (this) {
-        ContractStyle.fixed => Tr.pick('年俸は一定。', 'The salary stays the same.'),
+        ContractStyle.fixed => Tr.pick('年俸は一定。', 'Wages stay the same.'),
         ContractStyle.goalBonus => Tr.pick(
             '年俸を1割下げ、リーグ戦で1点取るごとに出来高(年俸の約1%)を払う。点を取る選手ほど高くつく。',
-            'Salary down 10%; a bonus of about 1% of it for every league goal. Costs more for scorers.'),
+            'Wages down 10%; a bonus of about 1% of them for every league goal. Costs more for scorers.'),
         ContractStyle.stepped => Tr.pick('年俸を8%下げ、季が変わるたびに5%上げる。長い契約ほど後で高くつく。',
-            'Salary down 8%, then up 5% every season. Long deals cost more later.'),
+            'Wages down 8%, then up 5% every season. Long deals cost more later.'),
       };
 
   /// 今の週給からの、新しい週給・出来高・昇給率。

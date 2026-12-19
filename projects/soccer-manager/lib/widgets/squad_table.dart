@@ -117,7 +117,7 @@ class _SquadTableState extends State<SquadTable> {
             tip: Tr.pick('調子(直近5試合の採点)', 'Form (last 5 ratings)')),
         _Col('cond', Tr.pick('疲れ', 'Fit'), 44,
             tip: Tr.pick('疲れ/けが・出場停止', 'Fatigue / injury / ban')),
-        _Col('wage', Tr.pick('年俸', 'Salary'), 54),
+        _Col('wage', Tr.pick('年俸', 'Wage'), 54),
         // 列の中身は満了の年(2030 なら 2030年6月まで)。「契約」だと
         // 年数に読めるので「満了」にする(2026-11-23)。
         _Col('term', Tr.pick('満了', 'Ends'), 36),

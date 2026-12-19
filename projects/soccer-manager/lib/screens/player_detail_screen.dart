@@ -280,7 +280,7 @@ class _OverviewTab extends StatelessWidget {
                       Tr.pick('所属なし', 'Free agent')),
             ),
             FmRow(
-              label: Tr.pick('年俸', 'Salary'),
+              label: Tr.pick('年俸', 'Wages'),
               value: formatMoney(annualFromWeekly(p.wage)),
             ),
             FmRow(
@@ -509,10 +509,10 @@ class _StatusChips extends StatelessWidget {
         if (team?.captainId == p.id)
           chip(Tr.pick('キャプテン', 'Captain'), color: Colors.amber),
         if (team?.viceCaptainId == p.id)
-          chip(Tr.pick('副キャプテン', 'Vice Captain'), color: Colors.blueGrey),
+          chip(Tr.pick('副キャプテン', 'Vice captain'), color: Colors.blueGrey),
         // ダイナミクス: 影響力上位のチームリーダー。
         if (mine && team != null && DynamicsEngine.isTeamLeader(team, p.id))
-          chip(Tr.pick('チームリーダー', 'Team Leader'), color: Colors.deepOrange),
+          chip(Tr.pick('チームリーダー', 'Team leader'), color: Colors.deepOrange),
         if (p.academyGraduate)
           chip(Tr.pick('生え抜き', 'Academy graduate'), color: Colors.green),
         if (p.isLoan) chip(Tr.pick('ローン加入中', 'On loan here'), color: Colors.indigo),
@@ -1193,7 +1193,7 @@ class _CharacterTab extends StatelessWidget {
                         '加入のときの約束(${p.promisedStatus!.label})を破られたとして、移籍を願い出ている',
                         'Says you broke the promise made when he joined (${p.promisedStatus!.label}) and wants to leave')
                     : Tr.pick('${p.promisedStatus!.label}として扱うと約束している',
-                        'Promised ${p.promisedStatus!.label} billing'),
+                        'Promised ${p.promisedStatus!.label} status'),
                 style: TextStyle(
                     fontSize: 12,
                     color: p.promiseBroken

@@ -660,7 +660,7 @@ extension GameStateMatch on GameState {
               watched.contains(e.scorerId)) {
             _logNews(
                 Tr.pick('ウォッチ中の${e.scorerName}が今節ゴールを決めた',
-                    '${e.scorerName}, on your watchlist, scored this matchday'),
+                    '${e.scorerName}, on your shortlist, scored this matchday'),
                 context: newsWeek);
           }
         }

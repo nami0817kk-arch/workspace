@@ -110,7 +110,7 @@ class ClubDetailScreen extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall),
           Text(
               Tr.pick('総合力と伸びしろは、スカウトの見え方の幅で出します。星で注目リストに入れられます。',
-                  'Overall and potential are shown as your scouts see them. Tap the star to watch a player.'),
+                  'Overall and potential are shown as your scouts see them. Tap the star to shortlist a player.'),
               style: small),
           for (final p in players) _PlayerRow(player: p, same: same),
         ],
@@ -148,8 +148,8 @@ class _PlayerRow extends StatelessWidget {
           'Overall $ovr, potential $pot, value ${formatMoney(p.marketValue)}, scouted $k%')),
       trailing: IconButton(
         tooltip: watched
-            ? Tr.pick('注目から外す', 'Stop watching')
-            : Tr.pick('注目に入れる', 'Watch'),
+            ? Tr.pick('注目から外す', 'Remove from shortlist')
+            : Tr.pick('注目に入れる', 'Add to shortlist'),
         icon: Icon(watched ? Icons.star : Icons.star_border),
         onPressed: () => gs.toggleWatched(p.id),
       ),

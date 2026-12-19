@@ -309,10 +309,10 @@ extension GameStateWeek on GameState {
         d.poached
             ? Tr.pick(
                 'ユースの${d.player.name}が他クラブに引き抜かれました(育成補償金 ${formatMoney(d.compensation)})',
-                'Academy player ${d.player.name} was poached by another club (compensation ${formatMoney(d.compensation)})')
+                'Academy player ${d.player.name} was poached by another club (development fee ${formatMoney(d.compensation)})')
             : Tr.pick(
                 'ユースの${d.player.name}が出場機会を求めてクラブを去りました(育成補償金 ${formatMoney(d.compensation)})',
-                'Academy player ${d.player.name} left in search of first-team football (compensation ${formatMoney(d.compensation)})'),
+                'Academy player ${d.player.name} left in search of first-team football (development fee ${formatMoney(d.compensation)})'),
         context: Tr.pick('ユース', 'Youth'),
       );
     }

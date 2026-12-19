@@ -121,10 +121,10 @@ class StaffTermsEngine {
           Tr.pick('この条件で合意できます。', 'We have a deal on these terms.'),
         StaffReplyKind.wageLow => Tr.pick(
             '年俸が低すぎます。あと${money(r.shortWeekly)}は上げてください。',
-            'The salary is too low. Add at least ${money(r.shortWeekly)}.'),
+            'The wage offer is too low. Add at least ${money(r.shortWeekly)}.'),
         StaffReplyKind.valueLow => Tr.pick(
             'もう少し出してください(年あたりあと${money(r.shortWeekly)})。年俸かサイン料で。',
-            'A little more, please (${money(r.shortWeekly)} a year), in salary or a signing fee.'),
+            'A little more, please (${money(r.shortWeekly)} a year), in wages or a signing fee.'),
         StaffReplyKind.yearsOff => Tr.pick(
             '期間が希望と違います。その分を上乗せするか、期間を合わせてください(年あたりあと${money(r.shortWeekly)})。',
             'That is not the length he wants. Make up the difference (${money(r.shortWeekly)} a year) or match the length.'),

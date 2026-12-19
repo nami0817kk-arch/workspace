@@ -674,7 +674,7 @@ class _YouthScreenState extends State<YouthScreen> {
                   'Squad number: ${terms.squadNumber}')),
               Text(Tr.pick(
                   '年俸: ${formatMoney(annualFromWeekly(terms.weeklyWage))}',
-                  'Salary: ${formatMoney(annualFromWeekly(terms.weeklyWage))} a year')),
+                  'Wages: ${formatMoney(annualFromWeekly(terms.weeklyWage))} a year')),
               Text(Tr.pick('契約金: ${formatMoney(terms.signingBonus)}(一括)',
                   'Signing bonus: ${formatMoney(terms.signingBonus)} (one-off)')),
               // 契約の長さ(今のシーズンを含めて。18歳未満は3年まで)。
@@ -709,7 +709,7 @@ class _YouthScreenState extends State<YouthScreen> {
                         })
                     : null,
                 title: Text(Tr.pick('クラブ側の1年延長オプションを付ける(年俸+5%)',
-                    'Add a 1-year club option (salary +5%)')),
+                    'Add a 1-year club option (wages +5%)')),
               ),
               // いちばん長い年数を選ぶと、オプションは付けられない。
               if (years >= ContractEngine.capYears(prospect.age))
