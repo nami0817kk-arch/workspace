@@ -1,0 +1,116 @@
+# 物語完結型ショート 織田信長の遺体 s4（2026-12-19）。本編 scripts/nobunaga-itai-story.yaml（12/23 19:00 公開、https://youtu.be/Ns_Ch6wlqNY）の第6章（阿弥陀寺の由緒書）から。12/24 17:30 に予約。
+# 形式は edo_fuyu_s1〜s5・gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（信長の遺体_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/nobunaga-itai-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/nobunaga-itai/short/）。新しい絵は作らない。
+# 由緒書の話であることを1行目と終わりで言う（当時の記録で確かめられない。149年後に寺の側が書いた）。火葬・切腹の様子の細部は足さない。由緒書の筆者（常誉）の名は言わない（本編と同じ。読みを辞典で確かめていない）。
+# 計算：享保16年＝1731年。1731−1582＝149年。
+# 理解テスト：①織田信長の骨のゆくえを書いた阿弥陀寺の由緒書の話 ②1582年6月2日の明け方、京の本能寺（書かれたのは1731年） ③清玉上人が駆けつけ、遺言（死骸を敵に取られるな）を聞いた武士から火葬を引き受け、骨を衣に包んで寺へ運んだ ④骨はひそかに葬られて墓が築かれた。ただし149年後の寺の話で、当時の記録では確かめられない
+# 最後の問いの答え（西山本門寺の首塚の説は1979年に発表）は本編 第7章。このショートでは言わない。
+title: 織田信長｜骨を衣に包んだ僧
+yt_title: 織田信長の骨は、僧が衣に包んで運び出した？　京都・阿弥陀寺の由緒書が書いた本能寺の変の朝　書かれたのは149年後
+description: |-
+  京都の寺町にある阿弥陀寺に伝わる『信長公阿弥陀寺由緒之記録』。寺の古い記録が焼けたため、享保16年（1731年）に寺の20代目の住職が、古老の言い伝えなどを集めて書いたものです。
+
+  話は、こうです。天正10年（1582年）6月2日の明け方、本能寺が攻められたと聞いた清玉上人は、僧を20人ばかり連れて駆けつけ、裏の垣を破って中へ入りました。墓の後ろの藪では、武士が10人あまり、火を焚いていました。「死骸を敵に取られるな、首を敵に渡すな」という信長の遺言だというのです。清玉は火葬を引き受け、骨を集めて衣に包み、寺へ戻って、のちにひそかに葬り、墓を築いた、と由緒書は書きます。
+
+  ただし、これは変から149年後に寺の側が書いた話で、当時の記録で確かめることはできません。
+
+  出どころ：『信長公阿弥陀寺由緒之記録』（『史籍集覧』）。
+
+  本編では、信長の遺体はどこへ消えたのかを、当時の記録を書かれた年の順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#本能寺の変'
+- '#阿弥陀寺'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga-itai
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_itai_story_s4
+header:
+  tag: 織田信長（阿弥陀寺の由緒書）
+  title: 骨は、僧が《衣に包んだ》？
+now:
+- {at: 信長の骨は, text: 1731年 阿弥陀寺, point: 1}
+- {at: 1582年の6月2日, text: 1582年6月 本能寺, point: 0}
+- {at: 火葬を引き受け, text: 1582年 阿弥陀寺, point: 0}
+- {at: ただ, text: 1731年 阿弥陀寺, point: 1}
+- {at: 富士山, text: 富士山のふもと, point: 1}
+timeline:
+- {label: '1582'}
+- {label: '1731'}
+cards:
+  - type: year
+    from: ただ
+    until: 富士山
+    big: 149年後
+    sub: 寺の側が書いた話（1731年）
+    text_y: 0.70
+shots:
+  N06: {kind: ai, file: nobunaga-itai/short/N06.jpg, focus: [0.5, 0.0], move: in, must: 白い布の包みを抱えて急ぐ僧たち}
+  N10: {kind: ai, file: nobunaga-itai/short/N10.jpg, focus: [0.5, 0.0], move: in, must: 京の小さな寺の門と本堂（阿弥陀寺）}
+  R13: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.5, 0.0], move: in, must: 文机の和本（由緒書）}
+  R27: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.5, 0.0], move: left, must: 軍勢に囲まれた夏の夜明けの本能寺}
+  R05b: {kind: ai, file: nobunaga-itai/short/R05.jpg, focus: [0.62, 0.0], move: right, must: 寺の中の武士たち（火を焚く武士）}
+  N01: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.5, 0.0], move: in, must: 白い小袖の武将の後ろ姿（信長の遺言）}
+  N06b: {kind: ai, file: nobunaga-itai/short/N06.jpg, focus: [0.4, 0.0], move: left, must: 包みを抱えて道を行く僧（本能寺の僧をよそおう）}
+  N10b: {kind: ai, file: nobunaga-itai/short/N10.jpg, focus: [0.4, 0.0], move: right, must: 寺の本堂（ひそかに葬った）}
+  R13b: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.65, 0.0], move: right, must: 記録（149年後の寺の話）}
+  N07: {kind: ai, file: nobunaga-itai/short/N07.jpg, focus: [0.5, 0.0], move: in, must: 杉木立の塚と富士山}
+lines:
+  # fact: itai-26
+- 語り: "織田信長の骨は、僧が、《衣に包んで》運び出した。｜京の阿弥陀寺の由緒書は、そう書く。"
+  shots: [N06, N10]
+  tone: 強調
+  pause: 0.15
+  # fact: itai-24
+- 語り: "書かれたのは、1731年。寺の古い記録が焼けたあと、古老の言い伝えなどを集めた。"
+  shot: R13
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-25
+- 語り: "1582年の6月2日の明け方。本能寺が攻められたと聞き、寺の清玉上人は、僧を20人ばかり連れて、駆けつけた。"
+  shot: R27
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-25
+- 語り: "墓の後ろの藪で、武士が10人あまり、火を焚いていた。信長公の遺言だ、という。"
+  shot: R05b
+  tone: 重い
+  pause: 0.12
+  # fact: itai-25
+- 語り: "《死骸を、敵に取られるな。首を、敵に渡すな》。だから、ここで火葬して灰にし、敵に隠す、と。"
+  shot: N01
+  tone: 重い
+  pause: 0.12
+  # fact: itai-26
+- 語り: "清玉は、火葬を引き受け、骨を衣に包んで、本能寺の僧が逃げる様子をよそおい、寺へ戻った。"
+  shot: N06b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-26
+- 語り: "骨は深く隠し、日を置いてから、ひそかに葬って、墓を築いた。"
+  shot: N10b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-24
+- 語り: "ただ、これは、変から149年後に、寺の側が書いた話。当時の記録では、確かめられない。"
+  shot: R13b
+  tone: 重い
+  pause: 0.12
+  # fact: itai-31（答えは本編 第7章：1979年に説が発表）
+- 語り: "富士山のふもとの寺には、信長の首を埋めた、という説もある。その説が出たのは、いつか。"
+  shot: N07
+  tone: 疑問
+  pause: 0.15

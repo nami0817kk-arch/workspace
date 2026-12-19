@@ -1,0 +1,122 @@
+# 物語完結型ショート 織田信長の遺体 s1（2026-12-19）。本編 scripts/nobunaga-itai-story.yaml（織田信長の遺体は、どこへ消えた？ 12/23 19:00 公開、https://youtu.be/Ns_Ch6wlqNY）の第1章・第3章（秀吉の手紙）から。12/24 9:30 に予約。
+# 形式は edo_fuyu_s1〜s5・gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（信長の遺体_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/nobunaga-itai-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/nobunaga-itai/short/）。新しい絵は作らない。
+# 福富平左衛門は読みが割れるので声に出さない（本編と同じ。「もう一人の家臣」と言う）。
+# 計算：6月2日→6月5日＝3日後。6月→10月＝4か月あまり（天正10年の6〜10月に閏月なし。本編の計算と同じ）。
+# 理解テスト：①織田信長の死と羽柴秀吉の手紙の話 ②1582年6月2日に京の本能寺で信長が討たれ、6月5日に秀吉が中川清秀へ手紙を書いた ③秀吉は「上様も殿様も無事に切り抜けた」と書いた ④公家の日記・信長公記と合わない
+# 最後の問いの答え（棺の中は沈香の仏像）は本編 第4章。このショートでは言わない。
+title: 織田信長｜3日後の手紙「上様はご無事」
+yt_title: 本能寺の変の3日後、羽柴秀吉は手紙に「上様（織田信長）はご無事」と書いた　公家の日記は「すぐに討ち死に」
+description: |-
+  天正10年（1582年）6月2日、京の本能寺で、織田信長は明智光秀の軍勢に囲まれました。公家の山科言経の6月2日の日記には「すぐに前右府（信長）、打死」とあります。
+
+  ところが6月5日、羽柴秀吉は武将の中川清秀への返事の手紙に、京から下ってきた者の確かな話として「上様も殿様も、ご無事に切り抜けられ、膳所が崎へ退かれた」と書きました。上様は信長、殿様は長男の信忠です。手紙のこの部分に、そう書いた理由は書かれていません。
+
+  出どころ：羽柴秀吉の中川清秀あて書状（参謀本部『日本戦史 山崎役』1911年）、山科言経『言経卿記』（『岡崎市史』1934年の引用）、太田牛一『信長公記』。
+
+  本編では、信長の遺体はどこへ消えたのかを、当時の記録を書かれた年の順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#羽柴秀吉'
+- '#本能寺の変'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga-itai
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_itai_story_s1
+header:
+  tag: 織田信長（本能寺の変）
+  title: 3日後の手紙に、《上様はご無事》
+now:
+- {at: 本能寺の変から, text: 1582年6月5日, point: 1}
+- {at: 天正10年, text: 1582年6月 本能寺, point: 0}
+- {at: ところが6月5日, text: 1582年6月5日, point: 1}
+- {at: 信長の死を書いた, text: 6月2日と6月5日, point: 1}
+- {at: 4か月後, text: 1582年10月, point: 2}
+timeline:
+- {label: 6月2日}
+- {label: 6月5日}
+- {label: 10月}
+cards:
+  - type: versus
+    from: 信長の死を
+    until: そして4か月後
+    left: {tag: 6月2日 公家の日記, big: 討死, dots: 1, color: red}
+    right: {tag: 6月5日 秀吉の手紙, big: 無事, dots: 1, color: blue}
+    mid: 対
+    text_y: 0.66
+shots:
+  R05: {kind: ai, file: nobunaga-itai/short/R05.jpg, focus: [0.5, 0.0], move: in, must: 夜明けの寺の門から急いで出る武者たち（手紙の言う「切り抜けた」）}
+  R13: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.5, 0.0], move: in, must: 文机の和本（手紙・記録）}
+  R27: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.5, 0.0], move: left, must: 松明の軍勢に囲まれた夏の夜明けの本能寺}
+  R40: {kind: ai, file: nobunaga-itai/short/R40.jpg, focus: [0.5, 0.0], move: in, must: 日記を書く公家の後ろ姿}
+  R13b: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.65, 0.0], move: right, must: 行灯のそばで書く（秀吉の返事の手紙）}
+  R05b: {kind: ai, file: nobunaga-itai/short/R05.jpg, focus: [0.4, 0.0], move: left, must: 寺の門を出る武者（近江へ退いた、という手紙の話）}
+  N01: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.5, 0.0], move: in, must: 白い小袖の武将の後ろ姿（信長の想像図）}
+  R05c: {kind: ai, file: nobunaga-itai/short/R05.jpg, focus: [0.62, 0.0], move: right, must: 武者たち（3度渡り合った家臣）}
+  R13c: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.35, 0.0], move: in, must: 開いた和本（信長公記）}
+  R27b: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.62, 0.0], move: right, must: 本能寺（合わない2つの記録）}
+  N04: {kind: ai, file: nobunaga-itai/short/N04.jpg, focus: [0.5, 0.0], move: in, must: 旧暦10月、金の布で包んだ棺の葬儀の行列}
+lines:
+  # fact: itai-11
+- 語り: "本能寺の変から3日後、羽柴秀吉は、手紙に書いた。｜《上様は、ご無事だ》、と。"
+  shots: [R05, R13]
+  tone: 強調
+  pause: 0.15
+  # fact: itai-05
+- 語り: "天正10年、1582年の6月2日。京の本能寺に、明智光秀の軍勢が押し寄せた。"
+  shot: R27
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-05
+- 語り: "6月2日の、公家の日記には、こうある。すぐに、前の右大臣、つまり信長は、《討ち死に》。"
+  shot: R40
+  tone: 重い
+  pause: 0.12
+  # fact: itai-11
+- 語り: "ところが6月5日。秀吉は、武将の中川清秀に、返事の手紙を書く。"
+  shot: R13b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-11
+- 語り: "京から下ってきた者が、確かに申している。上様も、殿様も、ご無事に切り抜けられ、近江の膳所が崎へ、退かれた。"
+  shot: R05b
+  tone: 重い
+  pause: 0.12
+  # fact: itai-11
+- 語り: "上様は、信長。殿様は、長男の信忠だ。"
+  shot: N01
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-11
+- 語り: "手紙は、もう一人の家臣も、3度も敵と渡り合い、無事だった、と書く。"
+  shot: R05c
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-12
+- 語り: "ところが、信長公記は、この同じ家臣を、二条の御所で、《討ち死に》した者の中に挙げる。"
+  shot: R13c
+  tone: 重い
+  pause: 0.12
+  # fact: itai-05, itai-11
+- 語り: "信長の死を書いた、6月2日の日記と、3日後の秀吉の手紙は、合わない。"
+  shot: R27b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-13, itai-14（答えは本編 第4章：沈香の仏像）
+- 語り: "そして4か月後、秀吉は、信長の葬儀を開く。その棺の中に、納められたものは、何か。"
+  shot: N04
+  tone: 疑問
+  pause: 0.15

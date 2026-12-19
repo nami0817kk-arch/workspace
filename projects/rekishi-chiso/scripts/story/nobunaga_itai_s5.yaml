@@ -1,0 +1,108 @@
+# 物語完結型ショート 織田信長の遺体 s5（2026-12-19）。本編 scripts/nobunaga-itai-story.yaml（12/23 19:00 公開、https://youtu.be/Ns_Ch6wlqNY）の序章・第5章（明智は遺体を探したのか）から。12/24 19:30 に予約。
+# 形式は edo_fuyu_s1〜s5・gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（信長の遺体_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/nobunaga-itai-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/nobunaga-itai/short/）。新しい絵は作らない。
+# 甫庵の『信長記』の文は、のちの寺の由緒書などが引くもの（本編と同じ言い方）。祖父物語の13の首の話は入れない（残虐な細部を避ける）。
+# 計算：甫庵の『信長記』は1604年ごろ成立（日国）→「20年ほどのち」。祖父物語は寛永19年＝1642年の日付→1642−1582＝60年。
+# 理解テスト：①明智光秀が信長の遺体を探した、という話がいつ出てきたか ②1582年6月2日の京の本能寺。話が出るのは1604年ごろの本と1642年の日付の本 ③『信長公記』は探す場面を書かず、あとの本が「探させたが骸骨と思しきものさえ見えなかった」と書く ④あとの本で、話が増えた
+# 最後の問いの答え（森乱丸が畳を5、6枚かぶせた、と申し伝える）は本編 第5章。このショートでは言わない。
+title: 織田信長｜明智は遺体を探したのか
+yt_title: 明智光秀は織田信長の遺体を探した？　「骸骨と思しきものさえ見えず」と書いたのは、変から20年ほどのちの本だった
+description: |-
+  天正10年（1582年）6月2日、京の本能寺。織田信長に仕えた太田牛一の『信長公記』は、信長が御殿の奥へ入って腹を切ったところで終わり、遺体がどうなったのかは書いていません。
+
+  変から20年ほどのちに書かれた小瀬甫庵の『信長記』の文として、のちの寺の由緒書などは、光秀は信長の首を求めたが見つからず、兵に探させたが「骸骨と思しきものさえ」見えなかった、と引いています。寛永19年（1642年）の日付のある『祖父物語』も、明智が本能寺で死骸を探したが見えなかった、と書きます。探す場面は、あとの本で増えた話です。
+
+  出どころ：太田牛一『信長公記』、『信長公阿弥陀寺由緒之記録』が引く小瀬甫庵『信長記』、『祖父物語』（『史籍集覧』）、日本国語大辞典「信長記」。
+
+  本編では、信長の遺体はどこへ消えたのかを、当時の記録を書かれた年の順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#明智光秀'
+- '#本能寺の変'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga-itai
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_itai_story_s5
+header:
+  tag: 織田信長（本能寺の変）
+  title: 明智は、遺体を《探した》のか
+now:
+- {at: 明智は, text: 1582年6月 本能寺, point: 0}
+- {at: 天正10年, text: 1582年6月 本能寺, point: 0}
+- {at: 太田牛一, text: 信長公記, point: 0}
+- {at: 20年ほど, text: 1604年ごろの本, point: 1}
+- {at: もう一つ, text: 1642年の日付の本, point: 2}
+timeline:
+- {label: '1582'}
+- {label: 1604ごろ}
+- {label: '1642'}
+shots:
+  R27: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.5, 0.0], move: in, must: 松明の軍勢に囲まれた夏の夜明けの本能寺}
+  N12: {kind: ai, file: nobunaga-itai/short/N12.jpg, focus: [0.5, 0.0], move: in, must: 本能寺の焼け跡}
+  N01: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.5, 0.0], move: in, must: 御殿の奥へ入る白い小袖の武将の後ろ姿（信長の想像図）}
+  R13: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.5, 0.0], move: in, must: 開いた和本（信長公記）}
+  R13b: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.65, 0.0], move: right, must: 積まれた和本（甫庵の信長記）}
+  R27b: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.38, 0.0], move: left, must: 本能寺を囲む軍勢（光秀が探させた）}
+  R13c: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.35, 0.0], move: in, must: 和本（あとの本で話が増えた）}
+  N09: {kind: ai, file: nobunaga-itai/short/N09.jpg, focus: [0.5, 0.0], move: in, must: 座敷で老人が少年に昔話を語る（祖父物語）, text_y: 0.8}
+  R27c: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.62, 0.0], move: right, must: 本能寺（明智が死骸を探した）}
+  N01b: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.62, 0.0], move: in, must: 御殿の奥（死骸の上にかぶせた物の問い）}
+lines:
+  # fact: itai-19
+- 語り: "明智は、信長の首を探させた。けれど、《骸骨と思しきものさえ》、見えなかった。｜のちの本は、そう書く。"
+  shots: [R27, N12]
+  tone: 強調
+  pause: 0.15
+  # fact: itai-01
+- 語り: "天正10年、1582年の6月2日。京の本能寺で、信長は、御殿の奥深くへ入り、腹を切った。"
+  shot: N01
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-01, itai-04
+- 語り: "太田牛一の、信長公記は、そこで終わる。遺体がどうなったのか、書いていない。"
+  shot: R13
+  tone: 重い
+  pause: 0.12
+  # fact: itai-19, itai-20
+- 語り: "変から20年ほどのちの、小瀬甫庵の『信長記』。その文として、こう引かれる。"
+  shot: R13b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-19
+- 語り: "光秀は、信長の首を求めたが、見つからない。深く怪しんで、兵に、ことのほか探させた。"
+  shot: R27b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-19, itai-01
+- 語り: "『信長公記』に、この探す場面はない。あとの本で、話が一つ、《増えた》のだ。"
+  shot: R13c
+  tone: 強調
+  pause: 0.12
+  # fact: itai-23
+- 語り: "もう一つ。1642年の日付の『祖父物語』。祖父から聞いた話を、孫が書いた本だ。"
+  shot: N09
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-21
+- 語り: "明智は、本能寺を踏み破って、死骸を探した。けれど、見えない。もしや、退かれたのでは、と案じた。"
+  shot: R27c
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-21（答えは本編 第5章：森乱丸が畳を5、6枚かぶせた、と申し伝える）
+- 語り: "信長の死骸の上には、小姓の森乱丸が、何かをかぶせた、と伝わる。何を、かぶせたのか。"
+  shot: N01b
+  tone: 疑問
+  pause: 0.15

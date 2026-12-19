@@ -1,0 +1,430 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも大友宗麟が耳川の戦いで勝っていたら、大友家はどうなった？（scripts/otomo-if-story.yaml）。chiso/storymain.py が読む。
+# 12-19 後半担当が作成（12/24 12:00 公開予定）。shingen_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：場面の絵は Gemini で新しく17枚（O01〜O15・M1・M2）＋終了画面 END。流用は6枚（FRO・MSW・LT1・KOK・HIG・RZJ、元の回は scene の末尾）。
+#   実在の人物の顔は実在の肖像（額）だけ。宗麟は耳川の場にいない（務志賀に残った）ので、耳川の絵（O08）に宗麟を描かない。
+#   もしも（分岐1〜3・まとめのもしもの行）は M1・M2 を主に出す。M の絵は史実の行に使わない。
+#   季節（旧暦）：天正6年7月＝秋（洗礼 O03）・9月＝秋（船出 O04・評定 O06）・10〜11月＝冬（O01・O02・O07・O08・O10）・天正15年5月＝夏（O15）・文禄2年正月＝春だが朝鮮北部の雪（O13・O14）。
+#   O10 は左の窓がガラスに見えたので、ファイルの左 380px を切り落とした（元は scratchpad）。
+script: scripts/otomo-if-story.yaml
+out: otomoif_story_main
+art_dir: out/story/otomoif/main
+main_art_dir: out/story/otomoif/main
+ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+chapters:
+  0:
+    label: 序章 宗麟が耳川で勝っていたら、大友家は？
+    now: 天正6年11月
+    dates: {10: 文禄2年5月, 12: null, 16: 天正6年11月12日, 17: null}
+  1:
+    label: 第1章 宗麟は、なぜ日向へ向かったのか
+    now: 天正5年
+    dates: {23: 天正6年, 26: null, 28: 天正6年2月, 30: 天正6年9月, 32: null}
+  2:
+    label: 第2章 日本とは違う決まりで治める町
+    now: 天正6年7月
+    dates: {38: 天正6年, 43: 天正6年9月, 51: 天正6年, 54: null}
+  3:
+    label: 第3章 高城の囲みで、何が起きたのか
+    now: 天正6年10月
+    dates: {60: null, 64: 天正6年, 71: 天正6年11月12日}
+  4:
+    label: 第4章 敗れた夜、宗麟は何を持って逃げたのか
+    now: 天正6年11月12日
+    dates: {88: 天正6年, 92: 天正6年11月27日, 96: 天正7年}
+  5:
+    label: 第5章 家臣たちは、なぜ離れていったのか
+    now: 天正7年
+    dates: {110: 天正8年, 118: null}
+  6:
+    label: 第6章 豊後の臆病者
+    now: 天正14年
+    dates: {121: 天正15年, 124: 天正15年5月23日, 125: 文禄2年1月, 130: 文禄2年, 134: 文禄2年5月1日, 136: null}
+  7:
+    label: 分岐1 もしも勝っていたら、日向はどうなったか
+    now: null
+    dates: {}
+  8:
+    label: 分岐2 もしも勝っていたら、家臣は離れなかったか
+    now: null
+    dates: {}
+  9:
+    label: 分岐3 もしも勝っていたら、鳳山の日は変わったか
+    now: null
+    dates: {}
+  10:
+    label: まとめ もしも大友宗麟が耳川の戦いで勝っていたら
+    now: null
+    dates: {172: 元禄のはじめ}
+references:
+  - フロイス『耶蘇会士日本通信 豊後篇 下巻』（1578年10月16日の書簡。村上直次郎訳、1936）・カリヤン『耶蘇会士日本通信 豊後篇 下巻』（1579年12月10日の書簡）・メシヤ『耶蘇会士日本通信 豊後篇 下巻』（1580年10月20日の書簡）
+  - 佐藤蔵太郎『鶴賀城戦史』（1926）・宮崎県『日向の聖地伝説と史蹟』（1934）・参謀本部『日本戦史 朝鮮役』（1924）・朝鮮史編修会『朝鮮史 第4編第10巻』（1938）・久多羅木儀一郎『大分県海外交通史』（1935）
+  - 木村忠夫「耳川の戦」「大友宗麟」「大友義統」「大友氏」「田原紹忍」（改訂新版 世界大百科事典）・芥川龍男「大友宗麟」（日本大百科全書）・箭内健次「大友義統」（日本大百科全書）
+  - 『日本大百科全書(ニッポニカ)』「大友氏」・『デジタル版 日本人名大辞典+Plus』（「大友宗麟」「伊東義祐」「大友義統」「大友義孝」）・『山川 日本史小辞典 改訂新版』「大友宗麟」・『ブリタニカ国際大百科事典 小項目事典』「大友宗麟」・『百科事典マイペディア』「耳川の戦」・『デジタル大辞泉』「高家」（いずれもコトバンク）
+no_tag_from: 173
+ai:
+  O01:
+    scene: 天正6年冬の夜、日向・務志賀の本陣。陣幕と篝火、逃げてきた兵、剃髪の大名（宗麟の想像）と黒い僧服の宣教師（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O02:
+    scene: 冬の夜明け前の枯れ野の山道を逃げる小さな一行。剃髪の大名と被衣の夫人、供の武士（雪なし。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O03:
+    scene: 初秋、臼杵の小さな和風の会堂で、宣教師が白い小袖の剃髪の男に洗礼の水を注ぐ（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O04:
+    scene: 臼杵の湾から出る大きな和船。白地に赤い十字の旗、甲板の武士（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O05:
+    scene: 初冬の枯れ野の道を、白髪の老武将が幼い孫3人の手を引き、家来と落ちのびる（伊東義祐の想像。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O06:
+    scene: 秋、豊後の城の板の間の評定。上座の剃髪の大名、並ぶ重臣、手をついて諫める白髪の老臣（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O07:
+    scene: 冬の初め、日向の枯れ野。川の向こうの丘の木の柵と櫓の山城（天守・石垣なし）を囲む陣幕と陣小屋（高城の想像。Gemini 12-19 作り直し）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O08:
+    scene: 冬の枯れ野。大きな川を渡った軍勢の列に、右の林から伏兵が襲いかかる（耳川の想像。遠景・血なし。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O09:
+    scene: 人物なし。和風の小さな会堂の祭壇、十字架のキリスト像とろうそく（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O10:
+    scene: 冬の夜、豊後の会堂の降誕祭のミサ。祭壇の前の司祭、ひざまずく剃髪の大名と夫人の後ろ姿（左の窓はガラスに見えるので切り出しで外す。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+    lock: [1.0, 0.5, 0.5]
+  O11:
+    scene: 豊後の館の座敷。上座の若い当主（義統の想像）、下座で書状を差し出す旅姿の使い（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O12:
+    scene: 座敷で、剃髪の大名が黒い僧服の宣教師と若い供に語る（宗麟と巡察師の想像。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O13:
+    scene: 1593年正月、朝鮮北部。夜明け前、凍った大きな川を渡る日本の軍勢、奥に石の城壁（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O14:
+    scene: 1593年正月、雪の朝鮮の山あいの城。開いた門、人も旗もない（鳳山の想像。Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  O15:
+    scene: 1587年初夏、津久見の海辺の屋敷の病床（顔なし）、枕元の十字架と数珠、宣教師の後ろ姿（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  M1:
+    scene: もしもの場面（金色のセピア）。日向の新しい町の真ん中に十字架を載せた和風の会堂（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  M2:
+    scene: もしもの場面（金色のセピア）。冬の枯れ野の丘で勝った軍勢の後ろ姿と陣幕（Gemini 12-19）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  FRO:
+    scene: 文机で手紙を書く宣教師（フロイスの想像図）（流用：azuchi G10）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  MSW:
+    scene: 南蛮風の部屋で書状をしたためる宣教師（流用：gracia_saigo R16）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  LT1:
+    scene: 行灯の文机に広げた書状と朱の印（夜・人物なし）（流用：shimazuif R02）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  KOK:
+    scene: 江戸城の廊下を進む礼服の役人の列（高家の儀式の場面・後ろ姿）（流用：ujizane U17）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  HIG:
+    scene: 肥後の川沿いの小さな町と川港（遠景）（流用：muneshige T07）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  RZJ:
+    scene: 隆信（想像図）。大柄な50歳ほどの武将が城の板の間で床几に腰掛ける（流用：ryuzojiif T01）
+    pan: h
+    crops:
+      wide: [1.12, 0.5, 0.5]
+      left: [1.18, 0.4, 0.5]
+      right: [1.18, 0.62, 0.5]
+  END:
+    scene: 終了画面用。夕暮れの臼杵の湾、左に松の岬と石垣の櫓、右半分は海と空（Gemini 12-19）
+    crops:
+      left: [1.0, 0.5, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/kanbei_otomo_sorin_portrait.jpg: 《大友宗麟像》（模写、16〜18世紀ごろ）, paintings/kanbei_otomo_francisco_engraving.jpg: カルディム《豊後王フランシスコ》1646年,
+  paintings/kanbei_otomo_yoshimune_yoshiiku.jpg: 落合芳幾《大友義統》（『太平記拾遺』、後世の想像図）, paintings/nobunaga_nanban_mass.png: 狩野内膳《南蛮屏風》（部分、1600年ごろ）,
+  paintings/hidenaga_hideyoshi_portrait_1600.jpg: 《豊臣秀吉像》1600年ごろ, paintings/hideyoshi_osaka_zu_byobu.jpg: 《豊臣期大坂図屏風》17世紀初め　エッゲンベルク城蔵,
+  paintings/chosen_map_korea_northwest.jpg: 《彼我両界万里一覧之図》朝鮮北西部、18世紀,
+  paintings/mitsunari_hideyoshi_letter_shuin.jpg: 秀吉の朱印状（桃山時代。本編の書付とは別の文書）,
+  paintings/kanbei_bungo_kuniezu.jpg: 《慶長国絵図 豊後国》1605年ごろ　臼杵市歴史資料館蔵,
+  paintings/ryoma_satsuma_hiroshige_bonoura.jpg: 広重《六十余州名所図会 薩摩 坊ノ浦 双剣石》1856年}
+
+# 行60〜62 の軍勢の数は記録が4つ（stats は3列までで日向纂記が切れる）。図を外して4つの箱で出す
+figures:
+  - {from: 60, to: 62, spec: null}
+parts:
+  - {type: versus3, from: 60, to: 63, every: 5.5, items: [[フロイスの手紙, およそ6万], [九州記, 5万あまり], [鶴賀城戦史, 4万2千あまり], [日向纂記, はじめ3万5千]]}
+
+shots:
+  - 0 ai:O08 wide
+  - 1 ai:O01 wide
+  - 2 ai:O01 left
+  - 3 ai:O08 right
+  - 4 ai:O01 right
+  - 5 ai:O02 wide
+  - 6 ai:O02 left
+  - 7 ai:O09 wide
+  - 8 ai:O03 wide
+  - 9 ai:O04 wide
+  - 10 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 11 part:paintings/mitsunari_hideyoshi_letter_shuin.jpg wide
+  - 12 ai:O02 right
+  - 13 ai:O08 left
+  - 14 ai:O12 wide
+  - 15 ai:LT1 wide
+  - 16 ai:O07 wide
+  - 17 ai:O04 left
+  - 18 ai:FRO wide
+  - 19 frame:paintings/kanbei_otomo_sorin_portrait.jpg
+  - 20 ai:O05 wide
+  - 21 part:paintings/kanbei_bungo_map_bnf.jpg wide
+  - 22 ai:O05 left
+  - 23 ai:FRO left
+  - 24 ai:O07 left
+  - 25 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 26 ai:LT1 right
+  - 27 ai:O06 wide
+  - 28 ai:O06 left
+  - 29 ai:LT1 wide
+  - 30 ai:O06 right
+  - 31 ai:O06 wide
+  - 32 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 33 ai:MSW wide
+  - 34 ai:O04 right
+  - 35 ai:O03 left
+  - 36 part:paintings/nobunaga_nanban_screen_naizen.png wide
+  - 37 frame:paintings/kanbei_otomo_francisco_engraving.jpg
+  - 38 ai:O12 left
+  - 39 ai:O04 wide
+  - 40 part:paintings/nobunaga_nanban_screen_naizen.png left
+  - 41 ai:MSW left
+  - 42 ai:O09 left
+  - 43 part:paintings/kanbei_bungo_kuniezu.jpg right
+  - 44 ai:O04 wide
+  - 45 ai:O04 right
+  - 46 part:paintings/kanbei_bungo_map_bnf.jpg wide
+  - 47 ai:MSW wide
+  - 48 part:paintings/nobunaga_nanban_screen_naizen.png right
+  - 49 ai:O09 wide
+  - 50 ai:FRO left
+  - 51 ai:LT1 left
+  - 52 part:paintings/kanbei_bungo_map_bnf.jpg left
+  - 53 part:paintings/kanbei_bungo_map_bnf.jpg right
+  - 54 ai:FRO wide
+  - 55 ai:O07 wide
+  - 56 ai:O07 left
+  - 57 ai:O07 right
+  - 58 ai:O01 wide
+  - 59 ai:O06 left
+  - 60 ai:O07 wide
+  - 61 ai:O07 left
+  - 62 ai:O07 right
+  - 63 ai:O08 wide
+  - 64 ai:LT1 wide
+  - 65 ai:LT1 left
+  - 66 ai:O06 right
+  - 67 ai:O08 left
+  - 68 ai:O01 left
+  - 69 ai:O01 right
+  - 70 ai:LT1 right
+  - 71 ai:O07 wide
+  - 72 ai:MSW wide
+  - 73 ai:LT1 left
+  - 74 frame:paintings/ryoma_satsuma_hiroshige_bonoura.jpg
+  - 75 ai:O07 right
+  - 76 ai:O08 wide
+  - 77 ai:MSW left
+  - 78 ai:O06 wide
+  - 79 ai:O01 wide
+  - 80 ai:O01 right
+  - 81 ai:MSW right
+  - 82 ai:O02 wide
+  - 83 ai:O01 left
+  - 84 ai:O02 left
+  - 85 ai:O09 wide
+  - 86 ai:O02 right
+  - 87 ai:O08 left
+  - 88 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 89 ai:O12 wide
+  - 90 ai:O01 right
+  - 91 ai:O09 left
+  - 92 part:paintings/nobunaga_nanban_mass.png wide
+  - 93 ai:O10 wide
+  - 94 part:paintings/nobunaga_nanban_mass.png left
+  - 95 ai:O10 wide
+  - 96 part:paintings/kanbei_bungo_kuniezu.jpg right
+  - 97 ai:O11 wide
+  - 98 ai:HIG wide
+  - 99 ai:RZJ wide
+  - 100 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 101 ai:O11 wide
+  - 102 ai:O11 right
+  - 103 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 104 ai:MSW left
+  - 105 ai:O11 wide
+  - 106 ai:LT1 wide
+  - 107 ai:O11 left
+  - 108 ai:O11 right
+  - 109 part:paintings/kanbei_bungo_map_bnf.jpg right
+  - 110 part:paintings/kanbei_bungo_kuniezu.jpg left
+  - 111 ai:O06 right
+  - 112 frame:paintings/kanbei_otomo_sorin_portrait.jpg
+  - 113 ai:O12 wide
+  - 114 ai:O12 left
+  - 115 ai:O08 wide
+  - 116 ai:O12 right
+  - 117 ai:O09 wide
+  - 118 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 119 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 120 part:paintings/hideyoshi_osaka_zu_byobu.jpg wide
+  - 121 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 122 ai:O04 left
+  - 123 ai:LT1 wide
+  - 124 ai:O15 wide
+  - 125 ai:O13 left
+  - 126 frame:paintings/chosen_map_korea_northwest.jpg
+  - 127 ai:O13 wide
+  - 128 ai:O14 wide
+  - 129 ai:LT1 left
+  - 130 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 131 part:paintings/mitsunari_hideyoshi_letter_shuin.jpg wide
+  - 132 ai:O13 right
+  - 133 part:paintings/mitsunari_hideyoshi_letter_shuin.jpg right
+  - 134 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 135 part:paintings/mitsunari_hideyoshi_letter_shuin.jpg wide
+  - 136 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 137 ai:O08 wide
+  - 138 ai:M2 wide
+  - 139 ai:M2 left
+  - 140 ai:O07 wide
+  - 141 ai:O05 wide
+  - 142 ai:M1 wide
+  - 143 ai:M1 left
+  - 144 ai:O09 right
+  - 145 ai:O08 left
+  - 146 ai:O04 wide
+  - 147 ai:O04 right
+  - 148 ai:M2 wide
+  - 149 ai:HIG wide
+  - 150 ai:M2 left
+  - 151 ai:O11 wide
+  - 152 ai:O12 wide
+  - 153 ai:O12 left
+  - 154 ai:O06 wide
+  - 155 ai:MSW wide
+  - 156 ai:O06 right
+  - 157 part:paintings/kanbei_bungo_kuniezu.jpg wide
+  - 158 part:paintings/kanbei_bungo_kuniezu.jpg left
+  - 159 part:paintings/mitsunari_hideyoshi_letter_shuin.jpg wide
+  - 160 ai:M2 right
+  - 161 part:paintings/hideyoshi_osaka_zu_byobu.jpg left
+  - 162 ai:M2 wide
+  - 163 frame:paintings/hidenaga_hideyoshi_portrait_1600.jpg
+  - 164 ai:O14 wide
+  - 165 ai:O13 wide
+  - 166 frame:paintings/kanbei_otomo_yoshimune_yoshiiku.jpg
+  - 167 ai:O14 left
+  - 168 ai:O13 left
+  - 169 ai:KOK wide
+  - 170 ai:M2 left
+  - 171 ai:O12 wide
+  - 172 ai:KOK wide
+  - 173 ai:KOK left
+  - 174 ai:END left
+  - end ai:END left
+
+stills:
+  - {line: 1, note: 冒頭}
+  - {line: 29, note: 第1章 表}
+  - {line: 61, note: 第3章 軍勢の数}
+  - {line: 93, note: 降誕祭}
+  - {line: 146, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

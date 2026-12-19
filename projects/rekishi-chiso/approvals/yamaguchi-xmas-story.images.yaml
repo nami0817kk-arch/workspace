@@ -1,0 +1,172 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+X01.jpg:
+  when: 1552年12月／1551年／1553年12月
+  lines: 0,4,8,83,91,92,94,99,105,112,122
+  seen: 夜の座敷に和風の台の灯明・火鉢・板戸、外は暗い夜。黒い修道服の修道士が本を読み、町の人が囲む。新緑なし・字紋なし（女性の髪は江戸風の結い髪）
+  verdict: ok
+  sha256: 9bd79d7f75989712f1bbca324c8b5393674b8654f005ff282b419bb2bb016b75
+X02.jpg:
+  when: 1552年12月／1553年12月
+  lines: 1,93,95,96,113,121
+  seen: X01 と同じ夜の座敷。髷の少年が本を読み、修道士は横で座る。崩れなし・字紋なし
+  verdict: ok
+  sha256: 6cb3a1a8501f562f3e65d5ac6d7b96a1d3d80fa7f37c993882dca7d3631fe073
+BURN.jpg:
+  when: 1551年／1551年8月
+  lines: 2,24,45,49,52
+  seen: 夜、松明の笠の兵が川を渡り、向こうの家並みがいくつも燃える。天守・雪・冬木なし、木は緑
+  verdict: ok
+  sha256: a9ff4ba98c656e7f6fe08843ae83fdd61ce3e84dbca36d66d459dd20c850f70c
+X16.jpg:
+  when: 1551年／1551年8月
+  lines: 3,34,38,41,42,89
+  seen: 曇りの城下の通りで町人がひそひそ話す。看板は白、季節の物なし（女性の髪は江戸風）
+  verdict: ok
+  sha256: c2ef7d48a42171a957ee9ee7f0a9294e9db0c78d43090f3963a4a5ff666de453
+X15.jpg:
+  when: 1551年／1552年12月／1550年／1551年8月
+  lines: 5,20,29,73,75,110,115,116
+  seen: 夕暮れの寺の大屋根と五重塔、松と葉の無い木（冬）。字なし
+  verdict: ok
+  sha256: 585f91fa6f5a80cfd63957846142163305f16b17069a893e7d9541526c1c6c60
+DOC.jpg:
+  when: 1552年8月／1551年
+  lines: 6,7,33,57,61,63,64
+  seen: 行灯の座敷、文机に広げた巻物。字はぼかしで読めず朱の印影のみ
+  verdict: ok
+  sha256: 1a0eb98242dbd34b87f6dee2764ca6ce5b7c2229710e06af40d64334391c28d7
+GOA.jpg:
+  when: 1554年
+  lines: 9,10,23,117
+  seen: ''
+  verdict: ''
+  sha256: 174b1851bac30eddf6fabc1633b98545c398ff7cc4a4effa666fcc3978d68749
+X20.jpg:
+  when: 1554年／1570年
+  lines: 11,69,71
+  seen: ヨーロッパの古い本・羽ペン・真鍮の燭台・封蝋。字や紋は読めない
+  verdict: ok
+  sha256: 1815ad28dbf465b9646e7135fba5fc7471d9d679c658df31d6e00dcabb03903b
+BKS.jpg:
+  when: 1554年
+  lines: 12,84,85,86
+  seen: 畳の部屋の文机に糸綴じの和本の山と開いた本、行灯。題箋は白、読める字なし
+  verdict: ok
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+SHIP.jpg:
+  when: 1552年8月／1552年9月／1552年12月
+  lines: 13,14,22,76,77,81
+  seen: 夕日の港に帆船（南蛮船）、笠の人足と具足の武士、小舟・俵・樽、松と板葺きの家、見張り櫓。字・紋なし、雪や花なし
+  verdict: ok
+  sha256: ab97d4b2938910708541aa7a437d3abec9eccdaf5202ed5fb49dc7eaccde4220
+X18.jpg:
+  when: 1552年9月／1552年10月
+  lines: 15,18
+  seen: 紅葉の街道を笠の旅人2人が歩く（秋）
+  verdict: ok
+  sha256: 2435468c184b27fd106dbf1141795d3da84500f5baae474cf8e240470948b0b9
+X19.jpg:
+  when: 1552年9月／1551年／1552年12月
+  lines: 16,17,32,111
+  seen: 町の辻の高札を見上げる町人。高札の字は線だけで読めない（女性の髪は江戸風）
+  verdict: ok
+  sha256: 55aea7aca8bee2f6d815561dd9bb9e057159d851a87d7dd0de90cb00313c2f7b
+X17.jpg:
+  when: 1552年10月／1551年／1551年9月／1552年8月
+  lines: 19,35,37,40,56,65
+  seen: ''
+  verdict: ''
+  sha256: e60cc371a12782361c394264e9ca8fcf3ae549623d76075b77bff8c8de9f1a5d
+X03.jpg:
+  when: 1552年12月
+  lines: 21,74,82,97,98,100,106
+  seen: 夜の座敷の白布の祭壇に木の十字架と小さな燭台2本（ミサの祭壇の燭台として可）。白衣にストラの神父が本の前に立ち、黒い修道服の神父が歌う。字紋なし
+  verdict: ok
+  sha256: f86394d38b89f084f985daa3a498bc63a1615f3631d6b21c085b103d17afe2d2
+X06.jpg:
+  when: 1550年
+  lines: 25,26,27,28,79
+  seen: ''
+  verdict: ''
+  sha256: 387f699c9614f5320c98fec02f6844fa3642b997d237ef7034834af1a6334595
+X07.jpg:
+  when: 1550年
+  lines: 30,31
+  seen: ''
+  verdict: ''
+  sha256: e47104733a305e3106674643d035601896355efbc75d0f00cfb75cd9ff11554b
+MONK.jpg:
+  when: 1551年／1551年8月／1552年12月
+  lines: 36,39,47,107
+  seen: 老僧が一人で静かに書き物をする寺の部屋（宣教師を嫌がる話には弱い）
+  verdict: ok
+  sha256: 778ddef32b28a227941d950b23d3abbc8061bcb64c385310e60af39e93bd68c6
+X08.jpg:
+  when: 1551年8月
+  lines: 43,44,51,62
+  seen: ''
+  verdict: ''
+  sha256: e5beaf1d63bdba1f81cb6c9679c73f7141f19434636aa4bbf6854069fe9ccdfc
+X09.jpg:
+  when: 1551年8月
+  lines: 46,48,50,68
+  seen: ''
+  verdict: ''
+  sha256: 1ce8d0092933dba660b9cce2910f9403ce597e33b4fd6b3c7ad88b411b51dc36
+X11.jpg:
+  when: 1551年9月
+  lines: 53,54
+  seen: 杉林の山寺の門・石灯籠・小さな旅の僧。門の額と石碑に読める字なし
+  verdict: ok
+  sha256: d413bd221fdddb6b722facb102dd3248d9dec59e5f753e68f991016469e1165f
+LET.jpg:
+  when: 1551年9月
+  lines: 55,78,80
+  seen: ''
+  verdict: ''
+  sha256: a2f6d0a905a0a482b6209fbae0ebfeddf29550beefcdea199595f3833344f463
+LORD.jpg:
+  when: 1552年／1556年
+  lines: 58,59,60,120
+  seen: 書院の座敷の上段に若い当主（髷・扇）、前で家臣2人が言い争い、左右に家臣が並ぶ。外は黄葉。字・紋なし
+  verdict: ok
+  sha256: 072fb3494b7469f06825ce2d98f9c6d2853bb551aeeaa24e7c9bad0570e0322c
+X13.jpg:
+  when: ''
+  lines: 66,67,70,72,88
+  seen: ''
+  verdict: ''
+  sha256: 8cb72fd898931a5aec71ff90659e9248388c7f0dcc6ca7ca792a78ec9f67e3f1
+X05.jpg:
+  when: 1552年12月
+  lines: 87,101,108,109
+  seen: 松と茅葺きの町で握り飯を配る人々。雪・新緑・花なし（女性の髪は江戸風）
+  verdict: ok
+  sha256: e6b48a869305f9cc16fe03dc5a02908e3ccecaf1499369f5231c3d195aaecf9c
+RUIN.jpg:
+  when: 1556年
+  lines: 90,118
+  seen: 焼けた町並みと煙、僧の後ろ姿
+  verdict: ok
+  sha256: 2c0dc93a1ad28f995e997a51ed4e85fb8bc0895d41d501a25a42a39feb77c503
+X04.jpg:
+  when: 1552年12月／1553年12月
+  lines: 102,103,104,114
+  seen: ''
+  verdict: ''
+  sha256: 069ec87fae4cc72d88700570515b77558a7f51ec703c7f61e21646c515d4e273
+X14.jpg:
+  when: 1556年
+  lines: '119'
+  seen: ''
+  verdict: ''
+  sha256: 332edaf23fa5f6956c13c15c19920b19b5108f5ea740a62c1c13d5a56af68867
+CEND.jpg:
+  when: ''
+  lines: ''
+  seen: 夕暮れの寺と五重塔、松と葉の無い木（冬）。右半分の上は空
+  verdict: ok
+  sha256: 585f91fa6f5a80cfd63957846142163305f16b17069a893e7d9541526c1c6c60

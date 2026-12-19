@@ -1,0 +1,117 @@
+# 物語完結型ショート 織田信長の遺体 s3（2026-12-19）。本編 scripts/nobunaga-itai-story.yaml（12/23 19:00 公開、https://youtu.be/Ns_Ch6wlqNY）の第2章（教会の報告）から。12/24 15:30 に予約。
+# 形式は edo_fuyu_s1〜s5・gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（信長の遺体_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/nobunaga-itai-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/nobunaga-itai/short/）。新しい絵は作らない。
+# 「本能寺から」：報告の原文は「信長の所より僅に一街を距てた」。本編と同じく本能寺と言う。報告の書き手は「宣教師たちの報告」と言う（フロイスの名の報告だが、本当の執筆者は研究がある＝本編第2章）。
+# 日付：変の日は和暦の6月2日、報告の日付は西暦の1582年11月5日（本編と同じ書き方）。
+# 理解テスト：①織田信長の最期を書いた宣教師の報告の話 ②1582年6月2日の早朝、本能寺から通り一つ隔てた京の教会 ③報告は、背に矢・薙刀・腕に鉄砲の傷と書き、『信長公記』（弓・槍・肘の槍傷）と食い違う ④信長は毛髪も残らず塵と灰になった、と書いた
+# 最後の問いの答え（秀吉の手紙「上様も殿様もご無事」）は本編 第3章。このショートでは言わない。
+title: 織田信長｜毛髪も残らず、塵と灰に
+yt_title: 織田信長は「毛髪も残らず塵と灰に」なった　本能寺から通り一つ先の教会、宣教師たちの報告が書いた最期
+description: |-
+  天正10年（1582年）6月2日の早朝。本能寺から通りを一つ隔てた京の教会で、宣教師はミサのために着替えていました。やがて銃の音が聞こえ、火が上がります。
+
+  宣教師たちの報告は、信長は手と顔を洗い終えたところで背中に矢を受け、薙刀で戦ったが、腕に鉄砲の傷を受けて部屋に入り、戸を閉じた、と書きます。太田牛一の『信長公記』の、弓から槍へ、肘に槍の傷、とは食い違います。そして報告は、信長が「毛髪も残らず、塵と灰に」なった、と書きました。
+
+  この報告は、1582年11月5日の日付で、宣教師のフロイスがイエズス会の総長へ送ったものです。
+
+  出どころ：村上直次郎 訳註『耶蘇会の日本年報』（1943年）、太田牛一『信長公記』。
+
+  本編では、信長の遺体はどこへ消えたのかを、当時の記録を書かれた年の順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#本能寺の変'
+- '#フロイス'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga-itai
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_itai_story_s3
+header:
+  tag: 織田信長（宣教師たちの報告）
+  title: 信長は、《塵と灰》になった
+now:
+- {at: 織田信長は, text: 1582年6月, point: 0}
+- {at: 1582年の6月2日, text: 1582年6月 京の教会, point: 0}
+- {at: やがて, text: 1582年6月 本能寺, point: 0}
+- {at: 宣教師のフロイス, text: 1582年11月5日, point: 1}
+- {at: 3日後, text: 1582年6月5日, point: 0}
+timeline:
+- {label: 6月2日}
+- {label: 11月5日}
+cards:
+  - type: versus
+    from: ところが
+    until: 塵と灰に遺体
+    left: {tag: 宣教師たちの報告（腕の傷）, big: 鉄砲, dots: 1, color: blue}
+    right: {tag: 信長公記（肘の傷）, big: 槍, dots: 1, color: red}
+    mid: 対
+    text_y: 0.66
+shots:
+  N12: {kind: ai, file: nobunaga-itai/short/N12.jpg, focus: [0.5, 0.0], move: in, must: 焼け落ちた寺の跡（塵と灰に）}
+  N03: {kind: ai, file: nobunaga-itai/short/N03.jpg, focus: [0.5, 0.0], move: in, must: 夏の早朝の京の教会、祭服を手に取る宣教師}
+  N03b: {kind: ai, file: nobunaga-itai/short/N03.jpg, focus: [0.4, 0.0], move: left, must: 教会の宣教師}
+  R27: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.5, 0.0], move: right, must: 松明の軍勢に囲まれた本能寺（銃の音と火）}
+  N01: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.5, 0.0], move: in, must: 御殿の奥の白い小袖の武将の後ろ姿（信長の想像図）}
+  N01b: {kind: ai, file: nobunaga-itai/short/N01.jpg, focus: [0.38, 0.0], move: left, must: 部屋に入る信長の後ろ姿}
+  N02: {kind: ai, file: nobunaga-itai/short/N02.jpg, focus: [0.5, 0.0], move: in, must: 縁側で弓を引く武将（信長公記の弓）}
+  N12c: {kind: ai, file: nobunaga-itai/short/N12.jpg, focus: [0.62, 0.0], move: right, must: 焼け跡（何も残らないほど焼けた）}
+  R10: {kind: ai, file: nobunaga-itai/short/R10.jpg, focus: [0.5, 0.0], move: in, must: 文机で手紙を書く宣教師（報告）}
+  R05: {kind: ai, file: nobunaga-itai/short/R05.jpg, focus: [0.5, 0.0], move: in, must: 寺の門から急いで出る武者たち（3日後の手紙の話へ）}
+lines:
+  # fact: itai-09
+- 語り: "織田信長は、《毛髪も残らず、塵と灰に》なった。｜宣教師たちの報告は、そう書いた。"
+  shots: [N12, N03]
+  tone: 強調
+  pause: 0.15
+  # fact: itai-07
+- 語り: "1582年の6月2日、早朝。本能寺から、通りを一つ隔てた京の教会で、宣教師は、ミサのために着替えていた。"
+  shot: N03b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-07
+- 語り: "やがて、銃の音が聞こえ、《火が上がった》。"
+  shot: R27
+  tone: 重い
+  pause: 0.12
+  # fact: itai-08
+- 語り: "報告は、信長の様子も書く。手と顔を洗い終えたところで、その背中に、《矢》が放たれた。"
+  shot: N01
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-08
+- 語り: "信長は、矢を抜き、薙刀で、しばらく戦った。けれど、腕に、鉄砲の傷を受け、部屋に入って、戸を閉じた。"
+  shot: N01b
+  tone: 重い
+  pause: 0.12
+  # fact: itai-01
+- 語り: "ところが、家臣の太田牛一の、信長公記は、弓、次に槍。そして、肘に、槍の傷。"
+  shot: N02
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-09
+- 語り: "そして、塵と灰に。遺体が見つからない、とは書いていない。何も残らないほど、焼けた、と書いたのだ。"
+  shot: N12c
+  tone: 重い
+  pause: 0.12
+  # fact: itai-09, itai-10
+- 語り: "報告は、宣教師のフロイスが、イエズス会の総長へ送ったもの。日付は、1582年11月5日。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-11（答えは本編 第3章：秀吉の手紙）
+- 語り: "ところが3日後、ある武将は、手紙に、まったく逆のことを書く。何と、書いたのか。"
+  shot: R05
+  tone: 疑問
+  pause: 0.15

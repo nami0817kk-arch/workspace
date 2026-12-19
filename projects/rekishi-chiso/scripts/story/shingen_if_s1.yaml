@@ -1,0 +1,104 @@
+# 物語完結型ショート 武田信玄if s1（2026-12-19）。本編 scripts/shingen-if-story.yaml（もしも武田信玄があと5年生きていたら。12/23 12:00 公開、https://youtu.be/5i3qKAeVCJs）の序章・第2章（朝倉を責めた手紙）から。12/24 9:00 に予約。
+# 形式は gamo_if_s1〜s5・edo_fuyu_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（武田信玄if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/shingen-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/shingenif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/shingenif_vboard_*.jpg）。新しい絵は作らない。M の絵（もしもの場面）は「もしも」の行だけ。
+# 切り口：三方ヶ原の6日後、勝ったのに「驚いている」（shingenif-02）→ 12/22 三方ヶ原（33）→ 12/28 の手紙（02）→ 義景は7月に小谷へ（03）→ 12月 信長が引くと越前へ（03・34）→ 信長が滅びる時なのに（02）→ 4/12 駒場で死す（01）→ もしも。
+# 計算：元亀3＝1572、元亀4＝1573。12月22日→28日＝6日。12月28日→4月12日＝約3か月半（元亀4年に閏月なし）。信玄 1521生 → 1573 数え53。
+# 手紙は伊能文書。渡辺世祐 1943 と岡崎市史 1934 に写し（概要欄に書く）。
+# 理解テスト：①武田信玄の話 ②1572年12月、三方ヶ原に勝った6日後、朝倉義景に手紙を書いた ③味方の兵が国へ帰ったことに驚き、信長が滅びる時なのにゆるい備えでは功がない、と責めた ④3か月半後、駒場で53歳で亡くなった
+# 最後の問いの答え（推論）は本編の分岐1。
+title: 武田信玄｜勝った6日後の手紙
+yt_title: 武田信玄は三方ヶ原に勝った6日後、味方に「驚いている」と書いた　朝倉義景の兵は国へ帰っていた
+description: |-
+  元亀3年、1572年の12月22日、武田信玄は、三方ヶ原の戦いで、徳川家康と、織田信長が送った援軍を破りました。その6日後の12月28日、信玄は、味方の朝倉義景に手紙を書きます。
+
+  勝ったことを知らせたあと、信玄は、うわさでは朝倉の兵の半分より多くが国へ帰ったという、驚いている、と書きました。いまこそ信長が滅びる時が来たのに、ゆるい備えでは苦労しても功がない、と。（手紙は伊能文書。渡辺世祐『武田信玄の経綸と修養』1943年と『岡崎市史』1934年に載る写しで読んだものです）
+
+  本編では、もしも武田信玄があと5年生きていたら武田家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#武田信玄', '#朝倉義景', '#三方ヶ原の戦い', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/shingenif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shingenif_story_s1
+header:
+  tag: 武田信玄（甲斐の大名）
+  title: 勝った6日後、《驚いている》
+now:
+- {at: 武田信玄は, text: 元亀3年12月28日, point: 0}
+- {at: 12月22日, text: 12月22日　三方ヶ原, point: 0}
+- {at: その6日後, text: 元亀3年12月28日, point: 0}
+- {at: この年の7月, text: 元亀3年7月　小谷城, point: 0}
+- {at: 12月信長が, text: 元亀3年12月　越前へ, point: 0}
+- {at: けれど, text: 元亀3年12月28日, point: 0}
+- {at: 1573年, text: 元亀4年4月12日　駒場, point: 1}
+- {at: もしも, text: 元亀4年　もしも, point: 1}
+timeline:
+- {label: '1572'}
+- {label: '1573'}
+shots:
+  SW1: {kind: ai, file: shingenif/short/SW1.jpg, focus: [0.5, 0.0], move: in, must: 文机で筆を持つ白まじりのひげの男（手紙を書く信玄の想像）}
+  ASA: {kind: real, image: paintings/shingenif_vboard_asakura.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《朝倉義景像》17世紀ごろ, must: 朝倉義景の肖像（額）}
+  TRI: {kind: real, image: paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg, crop: [0.62, 0.0, 1.0, 1.0], focus: [0.5, 0.5], move: left, text_box: true, credit: 実在の絵　歌川芳虎《三方ヶ原の戦い》1874年, must: 三方ヶ原の戦いの錦絵}
+  LT1: {kind: ai, file: shingenif/short/LT1.jpg, focus: [0.5, 0.0], move: in, must: 行灯の机に広げた書状}
+  WR1: {kind: ai, file: shingenif/short/WR1.jpg, focus: [0.5, 0.0], move: left, must: 巻紙に書状を書く手元}
+  OD1: {kind: ai, file: shingenif/short/OD1.jpg, focus: [0.5, 0.0], move: right, must: 尾根の山城（小谷城の想像）}
+  SN1: {kind: ai, file: shingenif/short/SN1.jpg, focus: [0.5, 0.0], move: left, must: 雪の峠を進む軍勢（越前へ引き返す）}
+  SW1a: {kind: ai, file: shingenif/short/SW1.jpg, focus: [0.35, 0.0], move: right, must: 文机に向かう男（信玄の想像）}
+  KS1: {kind: ai, file: shingenif/short/KS1.jpg, focus: [0.5, 0.15], move: left, must: 夜を進む輿と松明の行列（甲府へ帰る途中の死）}
+  M1: {kind: ai, file: shingenif/short/M1.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（対岸の大軍の旗と篝火）}
+lines:
+  # fact: shingenif-02, shingenif-33
+- 語り: "武田信玄は、三方ヶ原の戦いに勝った6日後、｜味方の朝倉義景に、《驚いている》、と書いた。"
+  shots: [SW1, ASA]
+  tone: 強調
+  pause: 0.15
+  # fact: shingenif-33
+- 語り: "元亀3年、1572年の12月22日。遠江の三方ヶ原で、信玄は、徳川家康と、信長が送った援軍を破った。"
+  shot: TRI
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-02
+- 語り: "その6日後、12月28日。信玄は、朝倉義景に、勝ったことを知らせる手紙を書いた。"
+  shot: LT1
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-02
+- 語り: "ところが、うわさでは、あなたの兵の半分より多くが、国へ帰ったという。驚いている。"
+  shot: WR1
+  tone: 重い
+  pause: 0.12
+  # fact: shingenif-03
+- 語り: "義景は、この年の7月、1万5千ほどの兵で、近江の浅井の小谷城に来ていた。"
+  shot: OD1
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-03, shingenif-34
+- 語り: "12月、信長が近江の北から兵を引き揚げると、義景も、越前へ引き返していた。"
+  shot: SN1
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-02
+- 語り: "けれど、いまこそ信長が滅びる時が来たのに、ゆるい備えでは、苦労しても功がない、と信玄は書いた。"
+  shot: SW1a
+  tone: 重い
+  pause: 0.12
+  # fact: shingenif-01
+- 語り: "手紙から3か月半。1573年の4月12日。信玄は、信濃の駒場で亡くなった。53歳だった。"
+  shot: KS1
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも信玄が生きていたら、朝倉は、また兵を出したのか。"
+  shot: M1
+  tone: 疑問
+  pause: 0.15

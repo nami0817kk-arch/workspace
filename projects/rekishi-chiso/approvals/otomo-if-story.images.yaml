@@ -1,0 +1,220 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+O08.jpg:
+  when: 天正6年11月12日（冬）日向・高城と耳川の戦い（冒頭・本文・もしもの問いで繰り返し）
+  lines: 0,3,13,63,67,76,87,115,137,145
+  seen: 冬の枯れ野、川を渡った軍勢の列が横の林からの伏兵に崩れる、陣笠・騎馬・無地ののぼり、血なし
+  verdict: ok
+  sha256: 56275346dc93b1afa80036f3956f96c6b1792463b5064c741c2464976f4ed837
+O01.jpg:
+  when: 天正6年11月12日の夜（冬）日向・務志賀の宗麟の本陣（46・58・68・69 は同年10〜11月の務志賀、90 は日向での誓い）
+  lines: 1,2,4,58,68,69,79,80,83,90
+  seen: 冬の夜、白い陣幕・篝火・枯れ木、疲れた鎧の兵、剃髪の大名と黒いスータンの宣教師
+  verdict: ok
+  sha256: dc3f0ed3de477a3230a95395f3d1e3c50305e88c570efabb67bd46172fbad049
+O02.jpg:
+  when: 天正6年11月（冬）日向・務志賀から豊後への夜の退却
+  lines: 5,6,12,82,84,86
+  seen: 夜明け前の冬の山道、枯れ木と枯れ草、雪なし、剃髪の大名と被衣の夫人、陣笠の兵
+  verdict: ok
+  sha256: 3b268d005675d0c80895a310b9caf28b162da5a7c79942614146ee3faa6bef8a
+O09.jpg:
+  when: 天正6年9〜11月（秋〜冬）日向・務志賀の会堂の十字架の像／天正8年 豊後（117・119）／もしもの日向（144）
+  lines: 7,42,49,85,91,117,119,121,144
+  seen: 人物なし、板壁の和風の会堂、白布の祭壇、磔刑像の十字架、ろうそく2本
+  verdict: ok
+  sha256: 87611344ddcf12de9997e90129af1f47c98ef2a7914c7fe793c2b6a57ba76b49
+O03.jpg:
+  when: 天正6年7月（秋）豊後・臼杵の会堂での洗礼（8 は冬の務志賀からの振り返り）
+  lines: 8,35,37
+  seen: 板張りの和風の会堂と障子、窓の外に紅葉、黒いスータンの宣教師が白装束の剃髪の男に水を注ぐ、控えの武士
+  verdict: ok
+  sha256: 63c0040978cfdb5f63899de405a1df56212ff0c0bc323a53e977cf0376fdd07e
+O04.jpg:
+  when: 天正6年9月（秋）豊後・臼杵から日向への船出（9・17・122・146・147 は日向の町の計画の話で同じ船出の場面）
+  lines: 9,17,34,39,44,45,122,146,147
+  seen: 白い帆と櫂の大きな船、白地に赤い十字の旗、甲板の武士、湾と島、松
+  verdict: ok
+  sha256: b7016faf980982bc18f1134811d7e44d4a3fd7c2f315fcc3b76c98cc3f4a48bd
+paintings/kanbei_bungo_kuniezu.jpg:
+  when: 豊後の国の地図として（天正6年〜文禄2年5月1日の各場面。季節なし）
+  lines: 10,43,88,96,100,110,118,134,157,158
+  seen: 古い豊後国絵図、山と川、郡の区分、書き込み
+  verdict: ok
+  sha256: b3f4c6c507624bb23f4842dc38eabfc73df90443c52e12ee2ee9c3d63119fcc1
+paintings/mitsunari_hideyoshi_letter_shuin.jpg:
+  when: 文禄2年5月（夏）秀吉の朱印状（この動画で読む書付とは別の文書、と出典に書く）
+  lines: 11,131,133,135,159
+  seen: 草書の箇条書きの書状、五月十八日の日付と朱印
+  verdict: ok
+  sha256: b601662118069f90bb4d4cc423899475af32787f1de126a10ac9bd497a7a8b57
+O12.jpg:
+  when: 天正6年（日向へ行く前）豊後の座敷／天正8年 豊後で巡察師に語る／もしもの章（153・154）とまとめ（172）。室内で季節なし
+  lines: 14,38,89,113,114,116,152,153,171
+  seen: 座敷・障子・違い棚・襖の水墨・茶碗、剃髪の大名が黒いスータンの宣教師と若い供に語る
+  verdict: ok
+  sha256: d886c2707cc28d933008047ec74e813b7da483895d602e5b606b4767a95f8590
+LT1.jpg:
+  when: 書状・記録を読む場面（天正6年の島津の手紙・天正7年の土地の争い・天正15年の辞典・文禄2年の秀吉の書付など）。室内で季節なし
+  lines: 15,26,29,51,64,65,70,73,74,106,123,129,130
+  seen: 薄暗い座敷、行灯、文机の巻物の書状（字はぼかし）と朱の印、筆と硯
+  verdict: ok
+  sha256: 1a0eb98242dbd34b87f6dee2764ca6ce5b7c2229710e06af40d64334391c28d7
+O07.jpg:
+  when: 天正6年10〜11月（冬の初め）日向・高城の囲み（24 は同年秋の日向攻め、140 はもしも）
+  lines: 16,24,25,55,56,57,60,61,62,71,75,140
+  seen: 冬枯れの野と川、丘の上の木柵と櫓の山城（天守・石垣なし）、陣幕・陣小屋・無地ののぼり・焚き火
+  verdict: ok
+  sha256: 8678df1abdc30f43c0f41952ae00ccf4ae186c642bb100c73220bd1717dfae62
+FRO.jpg:
+  when: 宣教師フロイスの1578年の手紙ほか、記録を読む場面（天正5〜6年の出来事）。室内で季節なし
+  lines: 18,19,23,50,54
+  seen: 障子の和室の机で黒いスータンの宣教師が羽根ペンで手紙を書く、ろうそく
+  verdict: ok
+  sha256: c96dd8fd9b8e67774aca83be362de13d0a22e7cda9c7d90e0824955588144a39
+paintings/kanbei_otomo_sorin_portrait.jpg:
+  when: 大友宗麟の肖像（天正5年の最盛期／天正6年の決断／天正8年の政治への復帰）
+  lines: 19,112
+  seen: 剃髪の宗麟の座像、僧衣と袈裟、扇
+  verdict: ok
+  sha256: 30eba594c80ccc056900530b4cca24e80c28bec2905d702d63d3a93f242d44d9
+O05.jpg:
+  when: 天正5年12月（冬）日向から豊後へ落ちる伊東義祐（141 はもしも）
+  lines: 20,22,141
+  seen: 冬枯れの野の道と裸の木、杖をつく白髪の老人と孫3人、荷を担ぐ家来
+  verdict: ok
+  sha256: 7bc2de64480c6c49ef50b164c2749f1d03c3b46d5d34f4c5bb27d588c46b14ee
+paintings/kanbei_bungo_map_bnf.jpg:
+  when: 豊後の地図として（天正5〜7年の場面。季節なし）
+  lines: 21,46,52,53,109
+  seen: 古い豊後の絵図、緑の山並み・川・郡名の札
+  verdict: ok
+  sha256: 76aeecd1f027be4dfada82dcdb7a43d985b3d4fd0430a16087675ffa5c0d7365
+paintings/kanbei_otomo_yoshimune_yoshiiku.jpg:
+  when: 大友義統（天正6年の22歳前後／天正7年の誓いと弁明／文禄2年の臆病の語り／もしもの章の年齢）
+  lines: 25,32,103,136,166
+  seen: 江戸期の錦絵の義統（烏帽子・鎧・錦の陣羽織）、書き込みの文と落款
+  verdict: ok
+  sha256: 509f644abc1a1966fb17f790de9098a9313b4ceb89cf4e097c33a20c4eeaaf0e
+O06.jpg:
+  when: 天正6年2月・9月 豊後の評定／天正6年10〜11月 高城の囲みの軍議と年寄の死／天正7〜8年 豊後の宮廷の家臣／もしも（155・157）。室内で季節なし
+  lines: 27,28,30,31,32,59,66,78,111,112,154,156
+  seen: 板の間の広間、上座の剃髪の大名、左右の重臣、手をついて諫める白髪の老臣
+  verdict: ok
+  sha256: 2db2a9f7007485112b9c8137705ba5215b58775fb18953fddc7cd89255332045
+MSW.jpg:
+  when: 宣教師の手紙（1579年のカリヤン、1580年のメシヤ）を読む場面（天正6〜8年）。夜の室内で季節なし
+  lines: 33,41,47,72,77,81,104,155
+  seen: 夜の板の間、ろうそく、黒い服の宣教師が後ろ向きで文机の巻紙に筆で書く
+  verdict: ok
+  sha256: d7bf54dcbeec9f506e0ac4b34f119acff61ed740cb3b69e49ee8dedc524e0651
+paintings/nobunaga_nanban_screen_naizen.png:
+  when: 天正6年7〜9月（秋）臼杵の洗礼、日向のキリシタンの町、ローマへの思い
+  lines: 36,40,48
+  seen: 狩野内膳の南蛮屏風、黒船・南蛮人・宣教師・南蛮寺・松
+  verdict: ok
+  sha256: 8202b90a2410cd95735c6345be0a592dd75e045be76462df7bbdfc02fbbc7c6c
+paintings/kanbei_otomo_francisco_engraving.jpg:
+  when: 天正6年7月（秋）洗礼名フランシスコ
+  lines: '37'
+  seen: 西洋の銅版画、冠をかぶった豊後の王フランシスコ、ラテン語の題
+  verdict: ok
+  sha256: 749e7a63b3374df9e0263e38cff2d2f13844dcc0fa278a7f9f68daf5c9fb79f1
+paintings/ryoma_satsuma_hiroshige_bonoura.jpg:
+  when: 天正6年11月（冬）薩摩の王（島津）の決心の行で、薩摩の海の景色として
+  lines: '74'
+  seen: 広重の錦絵、薩摩・坊ノ浦の双剣石と舟、松（季節を示す物なし）
+  verdict: ok
+  sha256: e91470c608e8980ccdc66f40a87f1df0466f698f130d10edd156ba1a095bd210
+paintings/nobunaga_nanban_mass.png:
+  when: 天正6年11月末（冬）豊後の会堂での降誕祭のミサ
+  lines: 92,94
+  seen: 屏風の南蛮寺、祭壇の前の祭服の司祭、ひざまずく人々、松と杉
+  verdict: ok
+  sha256: 312e8ea39da764190cc53928d90096c91e956f7a0d207acecf75e214b4af455a
+O10.jpg:
+  when: 天正6年11月末（冬）豊後の会堂での降誕祭のミサ
+  lines: 93,95
+  seen: 夜の会堂、祭壇の磔刑像・ろうそく・常緑の枝、白い祭服の司祭、左端に剃髪の大名と頭巾の夫人、信徒、右に障子（ガラス窓は切り落とした）
+  verdict: ok
+  sha256: 4a05156f0190981ddccc511a3d1a95677bcc08e30acc158ab11f600d129571b4
+O11.jpg:
+  when: 天正7年 豊後の館（肥後の領主の使いが当主の義統に申し入れる）。室内で季節なし
+  lines: 97,101,102,103,105,107,108,151
+  seen: 板の間の広間と上座の畳、髷の若い当主、巻物を差し出す旅姿の使い、左右の家来
+  verdict: ok
+  sha256: 889c7228f71fa96a4198c1b01f8c6a8030afad03036a0dd2d15ee5d31e210f77
+HIG.jpg:
+  when: 天正7年 豊前・筑前・筑後・肥後の国々（季節の指定なし）
+  lines: 98,149
+  seen: 川沿いの町、瓦屋根と白壁の蔵、石の岸、荷舟、緑の山と水田
+  verdict: ok
+  sha256: de4f84449c8bcb74bb7d2852c33c5425b27f420a64cf59802f5fd5fb0a6cfc0f
+RZJ.jpg:
+  when: 天正7年 肥前の龍造寺
+  lines: '99'
+  seen: 板の間で床几に座る太った武将（龍造寺隆信）、髷と髭、茶の着物
+  verdict: ok
+  sha256: 94423fd4a5544d6c6578d7ab98a07625f68e55392a0cd2f4fba9e52d5e8febe0
+paintings/hidenaga_hideyoshi_portrait_1600.jpg:
+  when: 豊臣秀吉（天正8年の章の終わりの問い／文禄2年の書付／もしもの章）
+  lines: 119,121,130,163
+  seen: 慶長5年の賛のある秀吉の座像、烏帽子と白い直衣、金襴の表装
+  verdict: ok
+  sha256: 3139913c3f2c6260bdc47c41d94cefc1f955b52626b376c26ac94cafbaf1f0b7
+paintings/hideyoshi_osaka_zu_byobu.jpg:
+  when: 天正15年 秀吉の九州平定の話（豊臣の大坂の景色として）
+  lines: 120,161
+  seen: 大坂図屏風、大坂城の天守・城下・川・舟、桜
+  verdict: ok
+  sha256: 213c7eb02768f0dfc9781bd3623b66b44c48295a42144381637317005e4c0a49
+O15.jpg:
+  when: 天正15年5月23日（夏）豊後・津久見の宗麟の病床（125 は朝鮮の地図の額の下でぼかして出る）
+  lines: '124'
+  seen: 座敷の布団（顔なし）、枕元の盆に十字架・数珠・碗、黒い服の宣教師の後ろ姿、外に初夏の緑と海
+  verdict: ok
+  sha256: 2a1803e773587be127f173c14417e2c2a0b54abf3266a006a1781b1e2a9fb368
+O13.jpg:
+  when: 文禄2年1月（冬）朝鮮北部、平壌から凍った川を渡る小西軍（132・166〜169 は同じ退却の話）
+  lines: 125,126,127,132,136,165,166,168
+  seen: 雪の川辺、凍った大きな川を陣笠・騎馬・のぼりの列が渡る、奥に石の城壁と門楼、夜明けの空
+  verdict: ok
+  sha256: e3181fbec4cc4a1fad17b7e1c408bfaea9e312e7b3cea171a7255d6da51cae04
+paintings/chosen_map_korea_northwest.jpg:
+  when: 文禄2年1月（冬）朝鮮北部・鳳山
+  lines: '126'
+  seen: 朝鮮の古地図（北彼我両界萬里一覧之圖）、山・川・邑の印
+  verdict: ok
+  sha256: 83b7d700e5767916f8ece251f04b084ee6ccab562db1e209a9bcb4e35924182c
+O14.jpg:
+  when: 文禄2年1月（冬）朝鮮・鳳山の空の城（135・136・165・168 は鳳山を捨てた話）
+  lines: 128,164,167
+  seen: 雪の山あい、石の城壁と瓦屋根の門楼、開いた門、捨てられた荷車と箱、人も旗もない
+  verdict: ok
+  sha256: 94f0d362e07a0742ab175b058e1f8c3ab1523626ed31d023198177a7321048fa
+M2.jpg:
+  when: もしもの行だけ（138・139・148・149・151・161・163・164・171）。冬の枯れ野
+  lines: 138,139,148,150,160,162,163,170
+  seen: 金色のセピア、冬の枯れ野の丘、陣幕と無地ののぼり、騎馬と兵の後ろ姿
+  verdict: ok
+  sha256: 4ab5a86afe5d49126b7a7da4d1ef32123e5a3ab54dfb897a706bb00a1da82437
+M1.jpg:
+  when: もしもの行だけ（142・143）日向のキリシタンの町
+  lines: 142,143
+  seen: 金色のセピアの町並み、十字架を載せた瓦屋根の和風の会堂、町屋、黒い僧服の2人、奥に海
+  verdict: ok
+  sha256: fa6cd15bd2f2de8decc31e03561a97aeba03056197e3f944b0653b49d67f78f6
+KOK.jpg:
+  when: 元禄のはじめ（江戸）高家となった大友家（170 はその前置き）
+  lines: 169,172,173
+  seen: 長い廊下、長裃の武士の列の後ろ姿、襖絵と障子（写真風の絵）
+  verdict: ok
+  sha256: 43a8f2ce4e3728e26344f098a1b9213844774847d881c9a5d01887e66f84f3cf
+END.jpg:
+  when: 締め（季節なし）豊後・臼杵の湾の夕暮れ
+  lines: '174'
+  seen: 夕暮れの湾、左に松の岬と石垣の上の櫓、右半分は海と空だけ
+  verdict: ok
+  sha256: 425a391da9bd0de64f207f3c5b4a4bf23d8bfa3c86183ce10ea7a154c3fe46eb
