@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quadrillion/l10n/l10n.dart';
-import 'package:quadrillion/l10n/lang.dart';
 
 void main() {
   setUp(() => L.lang = 'en');
