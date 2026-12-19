@@ -55,7 +55,10 @@ class CareerExtras {
     // 代表が構造的に消える（実測で 代表12 → 0キャップ）。
     // 線は代表の国の格で動く。小さい国ほど呼ばれやすい。
     final line =
-        Formulas.callUpLineFor(World.byId(state.nationalTeam).prestige) -
+        Formulas.callUpLineFor(
+          World.byId(state.nationalTeam).prestige,
+          state.player.position,
+        ) -
         (Person.standoutOf(state.player) > 0
             ? Formulas.standoutCallUpRelief
             : 0);

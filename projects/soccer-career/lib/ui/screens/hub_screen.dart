@@ -3668,7 +3668,10 @@ class _LevelCard extends StatelessWidget {
     final peak = Ranking.gradeFor(player.potential);
     // 代表の線は国の格で動く。判定（`shouldCallUp`）と同じ数字を引く。
     final national = World.byId(state.nationalTeam);
-    final callUpLine = Formulas.callUpLineFor(national.prestige);
+    final callUpLine = Formulas.callUpLineFor(
+      national.prestige,
+      player.position,
+    );
     final toCallUp = Ranking.toCallUp(player.overall, line: callUpLine);
 
     return Card(

@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:soccer_career/game/formulas.dart';
 import 'package:soccer_career/game/world.dart';
+import 'package:soccer_career/models/attributes.dart';
 
 void main() {
   test('小さい国ほど呼ばれやすい', () {
@@ -33,5 +34,17 @@ void main() {
       expect(line, greaterThanOrEqualTo(65), reason: country.name);
       expect(line, lessThanOrEqualTo(85), reason: country.name);
     }
+  });
+
+  test('WG だけ線が下がり、ほかのポジションは国の線のまま（1.4.0）', () {
+    for (final position in Position.values) {
+      final relief = position == Position.wg ? Formulas.wgCallUpRelief : 0;
+      expect(
+        Formulas.callUpLineFor(3, position),
+        Formulas.callUpLineFor(3) - relief,
+        reason: position.name,
+      );
+    }
+    expect(Formulas.wgCallUpRelief, inInclusiveRange(1, 4));
   });
 }

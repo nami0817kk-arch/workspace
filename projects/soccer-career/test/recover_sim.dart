@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:soccer_career/game/formulas.dart';
 import 'package:soccer_career/models/agent.dart';
 import 'package:soccer_career/models/attributes.dart';
+import 'package:soccer_career/models/comeback.dart';
 import 'package:soccer_career/models/season.dart';
 
 import 'support/career_sim.dart';
@@ -24,6 +25,10 @@ import 'support/career_sim.dart';
 void main() {
   test('落ちてから戻るまで', () async {
     const seeds = 40;
+    const forcedName = String.fromEnvironment('COMEBACK');
+    final forced = Comeback.values
+        .where((c) => c.name == forcedName)
+        .firstOrNull;
 
     for (final position in [Position.st, Position.cm, Position.cb]) {
       var careers = 0;
@@ -65,6 +70,15 @@ void main() {
             agent: Agent.pool.first,
           ),
           seed,
+          // `COMEBACK=stay|drop|loan` で、人が選んだときの戻り方を測る
+          // （自動進行の選び方と並べるため）。
+          onWeekState: forced == null
+              ? null
+              : (c) {
+                  if (c.state!.frozenOut && c.state!.comeback == null) {
+                    c.setComeback(forced);
+                  }
+                },
           onSeason: (state, stats, c) {
             // **構想外は状態なので、季の切れ目だけ見ると取りこぼす。**
             // 季の途中で落ちて季の途中で戻った回は数えられない。

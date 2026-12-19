@@ -167,6 +167,24 @@ void main() {
       expect(c.state!.relations.manager, greaterThan(trust));
     });
 
+    test('区切りまで進めると、構想外なら残って課題を選ぶ。人が選んでいれば触らない', () async {
+      final c = await ui_test.newCareer(age: 26);
+      await c.simulateMatch();
+      expect(c.state!.comeback, isNull, reason: '1試合ずつ進めるときは選ばない');
+      c.state!.relations = const Relations(manager: Formulas.frozenOutTrust - 1);
+      await c.simulateMatch();
+      expect(c.state!.comeback, isNull, reason: '1試合ずつ進めるときは選ばない');
+      await c.simulateUntilEvent(limit: 1);
+      expect(c.state!.comeback, Comeback.stay);
+
+      final chosen = await ui_test.newCareer(age: 26);
+      chosen.state!.relations =
+          const Relations(manager: Formulas.frozenOutTrust - 1);
+      await chosen.setComeback(Comeback.loan);
+      await chosen.simulateUntilEvent(limit: 1);
+      expect(chosen.state!.comeback, Comeback.loan);
+    });
+
     test('保存に乗り、知らない保存データでは「まだ決めていない」', () {
       final s = _career()..comeback = Comeback.loan;
       expect(CareerState.fromJson(s.toJson()).comeback, Comeback.loan);

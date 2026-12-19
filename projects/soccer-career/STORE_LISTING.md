@@ -115,6 +115,22 @@ player / career / football / sim / soccer / RPG を取ってある。
 transfer,manager,club,league,youth,academy,contract,striker,goalkeeper,tactics,offline,simulation
 ```
 
+## 新機能（1.4.0 のリリースノート）
+
+日本語:
+
+```
+・ウイングが代表に呼ばれやすくなりました。ほかのポジションと同じくらい招集されます。
+・自動で「区切りまで」進めているあいだに構想外になったら、「残って課題をこなす」を選んで戻りにいきます。自分で選んだ道はそのまま変わりません。
+```
+
+英語:
+
+```
+- Wingers now get called up to the national team about as often as players in other positions.
+- If you fall out of the manager's plans while playing "To the next break", the game now picks "Stay and do the work" for you. A path you chose yourself is never changed.
+```
+
 ## 新機能（1.2.0 のリリースノート）
 
 日本語:
