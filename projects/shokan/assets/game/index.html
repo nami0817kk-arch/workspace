@@ -286,6 +286,9 @@ summary{font:700 18px var(--display);color:var(--gold);padding:12px 0;cursor:poi
 
 <script>
 (()=>{
+// 遊びの型：同じ職業をこの人数そろえると型が完成し、戦い方が変わる。紋章の宝はその職業を1人多く数える
+const TYPES={'騎士':['盾の型',4,'騎士が受けた攻撃を、ぶつかってきた敵に返す','emK'],'弓兵':['矢の型',4,'矢が敵を2体多く貫く','emA'],'魔法使い':['炎の型',4,'倒した敵が爆ぜて、周りを巻き込む','emM'],'僧侶':['祈りの型',3,'回復しすぎた分が盾になる（体力の上限を3割まで超える）','emP'],'魔物':['獣の型',4,'敵を倒すたび、その戦いのあいだ攻撃が積み上がる（最大 +50%）','emB'],'盗賊':['影の型',3,'崩した敵には必ず会心が出る','emT']};
+const jobCnt=()=>{const c={};for(const a of G.party)c[a.job]=(c[a.job]||0)+1;for(const j in TYPES)if(c[j]&&has(TYPES[j][3]))c[j]++;return c};
 const JOBS={
   '騎士':{color:'#8fb3e8',glyph:'騎',need:3,desc:'受けるダメージ -40%'},
   '弓兵':{color:'#8fd18a',glyph:'弓',need:3,desc:'攻撃の速さ +50%'},
@@ -764,13 +767,19 @@ const RELICS={
   elite:{name:'精鋭の契り',desc:'仲間は3人まで（多いぶんは兵舎へ）。そのかわり全員が覚醒した強さで戦い、技の待ち時間が半分'},
   silent:{name:'沈黙の燭台',desc:'主人公は光の弾を撃てなくなる。そのかわり仲間の攻撃が2倍'},
   fog:{name:'霧の地図',desc:'地図の印と道のもらえるものが見えなくなる。そのかわり毎戦のあとに宝を選べる'},
+  emK:{name:'騎士の紋章',desc:'騎士を1人多く数える（騎士が1人はいるとき）。盾の型が近づく'},
+  emA:{name:'弓兵の紋章',desc:'弓兵を1人多く数える（弓兵が1人はいるとき）。矢の型が近づく'},
+  emM:{name:'魔法使いの紋章',desc:'魔法使いを1人多く数える（魔法使いが1人はいるとき）。炎の型が近づく'},
+  emP:{name:'僧侶の紋章',desc:'僧侶を1人多く数える（僧侶が1人はいるとき）。祈りの型が近づく'},
+  emB:{name:'魔物の紋章',desc:'魔物を1人多く数える（魔物が1人はいるとき）。獣の型が近づく'},
+  emT:{name:'盗賊の紋章',desc:'盗賊を1人多く数える（盗賊が1人はいるとき）。影の型が近づく'},
   drum:{name:'血盟の太鼓',desc:'仲間が倒れるたび、その戦いのあいだ残りの全員の攻撃 +25%（重なる）'},
 };
 // 宝の損。種類：hp=主人公の体力上限を減らす、cd=技の待ち時間が延びる、ほかは各所で見る
 const COST={flag:['主人公の体力上限 -15%','hp',.15],order:['技の待ち時間 +15%','cd',.15],few:['隊は4人まで（多いぶんは兵舎へ）','cap',4],whistle:['光の弾の威力 -30%','shot'],bell:['技の待ち時間 +20%','cd',.2],hammer:['受けるダメージ +15%','dmg'],feather:['技の待ち時間 +20%','cd',.2],lamp:['主人公の体力上限 -15%','hp',.15],cup:['戦いのあと、主人公の体力が戻らない','noheal'],crown:['主人公の体力上限 -20%','hp',.2],elite:['（左のとおり）','cap',3],drum:['主人公の体力上限 -15%','hp',.15]};
 const costTxt=k=>COST[k]&&COST[k][0][0]!=='（'?`<span class="danger">代わりに：${COST[k][0]}</span>`:'';
 const has=k=>!!(G&&G.relics.includes(k));
-function openRelic(){G.state='level';const ks=shuffle(Object.keys(RELICS).filter(k=>!has(k))).slice(0,2);G.lvOpts=[...ks.map(k=>({k:'relic',r:k})),{k:'relicSkip'}];
+function openRelic(){G.state='level';const ks=shuffle(Object.keys(RELICS).filter(k=>!has(k)&&!k.startsWith('em'))).slice(0,2);{const pc={};for(const a of G.party)pc[a.job]=(pc[a.job]||0)+1;const em=shuffle(Object.keys(TYPES).filter(j=>pc[j]>=2&&!has(TYPES[j][3])))[0];if(em)ks[0]=TYPES[em][3]}G.lvOpts=[...ks.map(k=>({k:'relic',r:k})),{k:'relicSkip'}];
   $('lvTitle').textContent=G.stage?won()+'宝をひとつ選ぶ':'出発の宝をひとつ選ぶ';$('lvSub').textContent='この回が終わるまで効く。どの宝にも得と損がある。選ばずにコインをもらってもよい';
   $('lvOpts').innerHTML=ks.map((k,i)=>`<button type="button" class="relic" data-i="${i}"><img src="${TAKARA[k]}" alt=""><b>${RELICS[k].name}</b><span>${RELICS[k].desc}${costTxt(k)?'<br>'+costTxt(k):''}</span></button>`).join('')+`<button type="button" class="back" data-i="${ks.length}"><b>選ばない</b><span>コイン +50</span></button>`;
   $('lvCards').innerHTML='';$('lvup').hidden=false;$('lvOpts').querySelector('button').focus()}
@@ -864,7 +873,7 @@ function winSum(){const b=G.bs;if(!b)return '';let best=null,bd=0;for(const[k,v]
 function winBattle(){if(G.clear>0)return;G.clear=1.6;G.slowT=.6;G.flashT=.3;G.shake=12;sfx('win');toast('勝った！');
   for(const e of G.enemies){if(!e.dead)G.fx.push({type:'ring',x:e.x,y:e.y,r:4,max:26,life:.5,t:0,color:'#e8c25a'});e.dead=true}G.eshots=[];G.pending=[];}
 function endBattle(){const w=SAVE.st.won,p=G.player;G.wsum=winSum();w[G.road.m]++;if(G.road.danger)w.danger++;
-  G.curse=G.intel=G.thin=0;G.sUp=null;if(G.kid>0)G.kid--;G.bonusCoins+=10*G.allies.filter(a=>a.u.trait==='強運').length+(G.road.rule?30:0);
+  G.curse=G.intel=G.thin=0;G.sUp=null;G.beastN=0;for(const a of [G.player,...G.party])a.hp=Math.min(a.hp,a.maxHp);if(G.kid>0)G.kid--;G.bonusCoins+=10*G.allies.filter(a=>a.u.trait==='強運').length+(G.road.rule?30:0);
   raiseBonds();G.allies=G.party;G.grew={a:power(),n:G.party.map(a=>[a.u.uid,lookN(a)]),h:heroN(),e:evo()};G.stage++;p.hp*=1.08;p.maxHp=Math.round(p.maxHp*1.08);for(const a of G.party){refreshAlly(a);if(a.out){a.out=false;refreshAlly(a);a.hp=a.maxHp*.35}
     if(a.rest){if(a.wound){a.wound=false;toast(`${a.u.name}の傷が治った`)}const h=a.hp;refreshAlly(a);a.hp=Math.min(a.maxHp,h+a.maxHp*.5);a.rest=false;a.was=true}else a.was=false}if(!has('cup'))p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.25);if(LD().regen){for(const a of G.party)a.hp=Math.min(a.maxHp,a.hp+a.maxHp*.3);p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3)}if(tk('heal')){for(const a of G.party)a.hp=a.maxHp;p.hp=p.maxHp}
   G.path.push(G.road.i);if(G.stage>=3&&!G.downs)SAVE.st.flawless=true;
@@ -946,6 +955,8 @@ function hurt(e,dmg,src,quiet){
   e.dead=true;G.kills++;if(!e.d.fixed)(SAVE.st.foes||(SAVE.st.foes={}))[e.kind]=1;sfx('kill');if(lg)lg.k++;
   if(!e.d.fixed&&G.fx.length<420)G.fx.push({type:'die',x:e.x,y:e.y,kind:e.kind,col:e.d.color,r:e.r,face:e._face||1,life:.4,t:0});
   if(G.fx.length<420)G.fx.push({type:'burst',x:e.x,y:e.y,color:e.d.color,life:.45,t:0,r:e.r,parts:Array.from({length:e.boss?24:12},()=>[rnd(0,7),rnd(60,e.boss?260:170)])});if(G.fx.length<420)G.fx.push({type:'smoke',x:e.x,y:e.y,r:e.r,life:.55,t:0,parts:Array.from({length:5},()=>[rnd(0,7),rnd(10,30)])});
+  if(G.full&&G.full['魔物'])G.beastN=(G.beastN||0)+1;
+  if(G.full&&G.full['魔法使い']&&!G.inBurst&&!e.d.fixed){G.inBurst=1;const P=e.maxHp*.3;for(const o of near(e,60))hurt(o,P,null,true);G.fx.push({type:'boom',x:e.x,y:e.y,max:60,life:.35,t:0});G.inBurst=0}
   if(G.lead==='boss'&&e.stT>0&&!e.d.fixed){G.bonusCoins+=3;if(G.fx.length<420)G.fx.push({type:'skill',x:e.x,y:e.y-e.r-8,v:'コイン+3',life:.8,t:0,color:'#ffd86a'});if(!G.relicQ&&Math.random()<.03&&Object.keys(RELICS).some(k=>!has(k))){G.relicQ=true;toast('崩した敵が宝を落とした')}}
   if(e===G.gate||e===G.lord)winBattle();
   const u=src&&src.u;
@@ -1332,11 +1343,12 @@ function update(dt){
   p.cd-=dt;
   if(p.cd<=0){let best=null,bd=200*200;for(const e of G.enemies){const d=dist2(e,p);if(d<bd){bd=d;best=e}}
     if(best&&!has('silent')){const l=Math.sqrt(bd)||1;G.shots.push({x:p.x,y:p.y,vx:(best.x-p.x)/l*380,vy:(best.y-p.y)/l*380,dmg:8*(1+.35*G.heroLv)*GROW_D**G.stage*(LD().shot||1)*(G.lead==='maou'?1+.25*Math.max(0,4-G.allies.length):1)*(tk('shot2')?2:1)*(G.road&&G.road.rule==='dim'?.5:1)*(has('whistle')?.7:1),life:.8,color:G.shotC||'#fff1c1',src:p});p.cd=.8/(1+.12*G.heroLv);}}
-  const cnt={};let warden=false;for(const a of G.allies){cnt[a.job]=(cnt[a.job]||0)+1;if(a.u.trait==='守護')warden=true;}
+  const cnt={};let warden=false;for(const a of G.allies){cnt[a.job]=(cnt[a.job]||0)+1;if(a.u.trait==='守護')warden=true;}for(const j in TYPES)if(cnt[j]&&has(TYPES[j][3]))cnt[j]++;
+  G.full=G.full||{};G.fullSeen=G.fullSeen||{};for(const j in TYPES){G.full[j]=(cnt[j]||0)>=TYPES[j][1];if(G.full[j]&&!G.fullSeen[j]){G.fullSeen[j]=1;toast(`「${TYPES[j][0]}」が完成：${TYPES[j][2]}`)}}
   G.cnt=cnt;for(const j in JOBS)G.syn[j]=(cnt[j]||0)>=JOBS[j].need;
   if((cnt['弓兵']||0)>=3)SAVE.st.archer3=true;if((cnt['盗賊']||0)>=2)SAVE.st.thief2=true;
   const rateMul=G.syn['弓兵']?1/1.5:1, aoeMul=G.syn['魔法使い']?1.5:1, healMul=G.syn['僧侶']?2:1;
-  const atkMul=(G.kid>0?1.15:1)*(1+.25*(G.rage||0))*(G.syn['魔物']?1.3:1)*(G.buff.atk>0?1.5:1)*(G.rally>0?1.8:1)*(G.lead==='king'?1+.04*G.allies.length:1);
+  const atkMul=(G.kid>0?1.15:1)*(1+.25*(G.rage||0))*(G.syn['魔物']?1.3:1)*(G.buff.atk>0?1.5:1)*(G.rally>0?1.8:1)*(G.lead==='king'?1+.04*G.allies.length:1)*(G.full['魔物']?1+.02*Math.min(G.beastN||0,25):1);
   G.atkMul=atkMul;
   const guard=(G.featherT>0||G.dashT>0||(G.runT>0&&G.runK==='shadow')?0:G.wallT>0?.2:1)*(G.syn['騎士']?.6:1)*(G.buff.guard>0?.5:1);
   const pguard=guard*(warden?.85:1)*(G.form==='ring'?.5-.1*fl('ring'):1);
@@ -1347,17 +1359,17 @@ function update(dt){
     a.cd-=dt*(a.frenzyT>0?3:1)*(G.buff.song>0?1.3:1)*(bonded(a,'盗賊')?1.25:1);if(bonded(a,'僧侶'))a.hp=Math.min(a.maxHp,a.hp+a.maxHp*.008*dt);a.flash=Math.max(0,a.flash-dt);a.lgT=Math.max(0,(a.lgT||0)-dt);tickSkill(a,dt);
     if(a.cd>0)continue;
     if(c.kind==='heal'){
-      let low=null,lr=.95;for(const t of [p,...G.allies]){if(dist2(t,a)>a.s.range*a.s.range)continue;const r=t.hp/t.maxHp;if(r<lr){lr=r;low=t}}
-      if(low&&a.s.areaHeal){for(const t of [p,...G.allies]){if(dist2(t,a)>a.s.range*a.s.range||t.hp>=t.maxHp)continue;t.hp=Math.min(t.maxHp,t.hp+a.s.heal*healMul*.7);G.fx.push({type:'heal',x:t.x,y:t.y,life:.6,t:0})}
+      let low=null,lr=G.full['僧侶']?1.25:.95;for(const t of [p,...G.allies]){if(dist2(t,a)>a.s.range*a.s.range)continue;const r=t.hp/t.maxHp;if(r<lr){lr=r;low=t}}
+      if(low&&a.s.areaHeal){for(const t of [p,...G.allies]){if(dist2(t,a)>a.s.range*a.s.range||t.hp>=t.maxHp*(G.full['僧侶']?1.3:1))continue;t.hp=Math.min(t.maxHp*(G.full['僧侶']?1.3:1),t.hp+a.s.heal*healMul*.7);G.fx.push({type:'heal',x:t.x,y:t.y,life:.6,t:0})}
         G.fx.push({type:'ring',x:a.x,y:a.y,r:10,max:a.s.range,life:.4,t:0,color:'#9ff0a8'});a.cd=a.s.rate;}
-      else if(low){low.hp=Math.min(low.maxHp,low.hp+a.s.heal*healMul);G.fx.push({type:'heal',x:low.x,y:low.y,life:.6,t:0});a.cd=a.s.rate;}
+      else if(low){low.hp=Math.min(low.maxHp*(G.full['僧侶']?1.3:1),low.hp+a.s.heal*healMul);G.fx.push({type:'heal',x:low.x,y:low.y,life:.6,t:0});a.cd=a.s.rate;}
       if(low)healEvo(a,a.s.areaHeal?a:low,a.s.heal*healMul);
       continue;}
     let tgt=null,bd=Infinity;for(const e of G.enemies){const d=dist2(e,a);if(d<bd){bd=d;tgt=e}}
     if(!tgt)continue;const d=Math.sqrt(bd);
     if(d>a.s.range+tgt.r)continue;
     a.lgT=.16;a.lgA=Math.atan2(tgt.y-a.y,tgt.x-a.x);
-    G.critNow=Math.random()<a.s.crit+(bonded(a,'弓兵')?.15:0)+(G.syn['盗賊']?.25:0)+(G.buff.crit>0?.5:0);
+    G.critNow=(G.full['盗賊']&&tgt.stT>0)||Math.random()<a.s.crit+(bonded(a,'弓兵')?.15:0)+(G.syn['盗賊']?.25:0)+(G.buff.crit>0?.5:0);
     const dmg=(G.critNow?2:1)*(a.atkT>0?1.5:1)*(bonded(a,'魔法使い')?1.25:1)*(bonded(a,'魔物')?1.12:1)*a.s.dmg*atkMul*(isRear(a)?1.3+.15*fl('snake'):1)*(G.form==='line'?1.2+.1*fl('line'):G.form==='ring'?.9:G.form==='wedge'&&c.kind==='melee'?1.15+.1*fl('wedge'):1);
     const n=lookN(a),an0=Math.atan2(tgt.y-a.y,tgt.x-a.x);if(n>1)evoName(a,n);
     if(c.kind==='melee'&&a.job==='盗賊'&&n>1){for(let h=0;h<n;h++)later(h*.08,()=>{if(tgt.dead)return;hurt(tgt,dmg*(n>2?.5:.6),a);G.fx.push({type:'slash',x:tgt.x+rnd(-6,6),y:tgt.y+rnd(-6,6),a:an0+rnd(-1,1),life:.15,t:0})});
@@ -1365,7 +1377,7 @@ function update(dt){
     else if(c.kind==='melee'){hurt(tgt,dmg,a);G.fx.push({type:'slash',x:tgt.x,y:tgt.y,a:an0,life:.18,t:0});a.cd=a.s.rate;
       if(n>1){let k=0;for(const e of G.enemies)if(k<2&&e!==tgt&&!e.dead&&dist2(e,tgt)<46*46){hurt(e,dmg*.55,a);k++}}
       if(n>2)G.shots.push({x:tgt.x,y:tgt.y,vx:Math.cos(an0)*430,vy:Math.sin(an0)*430,dmg:dmg*.45,life:.32,src:a,pierce:4,wave:1});}
-    else if(c.kind==='ranged'){const lk=n>2?'gold':a.s.slow?'ice':'arrow';for(const o of n>1?[-.1,.1]:[0])G.shots.push({x:a.x,y:a.y,vx:Math.cos(an0+o)*460,vy:Math.sin(an0+o)*460,dmg:dmg*(n>1?.65:1),life:.7,color:a.s.slow?'#bfe3ff':'#cfe9b4',src:a,pierce:a.s.pierce,look:lk,pop:n>2});a.cd=a.s.rate*rateMul;}
+    else if(c.kind==='ranged'){const lk=n>2?'gold':a.s.slow?'ice':'arrow';for(const o of n>1?[-.1,.1]:[0])G.shots.push({x:a.x,y:a.y,vx:Math.cos(an0+o)*460,vy:Math.sin(an0+o)*460,dmg:dmg*(n>1?.65:1),life:.7,color:a.s.slow?'#bfe3ff':'#cfe9b4',src:a,pierce:a.s.pierce+(G.full['弓兵']?2:0),look:lk,pop:n>2});a.cd=a.s.rate*rateMul;}
     else if(c.kind==='chain'){let cur=tgt,d0=dmg;const hit=new Set(),pts=[{x:a.x,y:a.y}];
       if(n>2){hurt(tgt,dmg*.5,a);stun(.3)(tgt);G.fx.push({type:'bolt',pts:[{x:tgt.x+rnd(-20,20),y:tgt.y-220},{x:tgt.x,y:tgt.y}],life:.25,t:0})}
       for(let j=0;j<=a.s.chain+(n>1?2:0);j++){hurt(cur,d0,a);hit.add(cur);pts.push({x:cur.x,y:cur.y});d0*=.8;let nx=null,nd=120*120;
@@ -1412,7 +1424,7 @@ function update(dt){
     if(!touch){}
     else if(t===G.cart){t.hp-=e.d.dmg*mult*.5*(G.wallT>0&&dist2(p,t)<170*170?.2:1)*dt;t.flash=.1}
     else if(t===p){p.hp-=e.d.dmg*mult*pguard*dt;sfx('hurt');p.hurtT=.15;}
-    else{t.hp-=e.d.dmg*mult*guard*.6*armorOf(t)*dt;t.flash=.1}
+    else{const dm=e.d.dmg*mult*guard*.6*armorOf(t)*dt;t.hp-=dm;t.flash=.1;if(G.full['騎士']&&t.job==='騎士')hurt(e,dm*3,t,true)}
     for(let k=i+1;k<G.enemies.length;k++){const b=G.enemies[k],ox=b.x-e.x,oy=b.y-e.y;if(Math.abs(ox)>50||Math.abs(oy)>50)continue;const dd=Math.hypot(ox,oy),mn=(e.r+b.r)*(e.q&&b.q&&!e.q.broken&&!b.q.broken?1:1.3);if(dd>0&&dd<mn){const push=(mn-dd)/2;e.x-=ox/dd*push;e.y-=oy/dd*push;b.x+=ox/dd*push;b.y+=oy/dd*push}}
   }
   for(const s of G.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
@@ -1481,7 +1493,7 @@ function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.ne
     if(first&&![...G.party.map(a=>a.u),...G.draw.map(x=>x.u)].some(u=>u.star>1)){const u=pick(G.draw.filter(x=>!x.old)).u;u.star=2;u.kills=25}checkpoint()}
   const fr=G.draw[0].freed;
   $('lvTitle').textContent=first?`仲間を選ぶ（あと${G.need}人）`:won()+(fr?'助けた仲間を迎える':full?'仲間を入れ替える？':'仲間を1人加える');
-  $('lvSub').innerHTML=squadHtml()+(first?(G.party.length?'勝つたびに、仲間は増えていく':'先頭の職業で、陣形の技が決まる（並び順はあとで変えられる）'):full?`隊は満員（${cap()}人）。入れ替えると、武器・鍛えた分・進化・覚醒を新しい仲間が引き継ぐ`:`隊は${cap()}人まで（今${G.party.length}人）`)+(fr?'<br>選ばなかった仲間は兵舎へ入る':'');
+  $('lvSub').innerHTML=squadHtml()+(first?(G.party.length?'勝つたびに、仲間は増えていく':'先頭の職業で、陣形の技が決まる（並び順はあとで変えられる）'):full?`隊は満員（${cap()}人）。入れ替えると、武器・鍛えた分・進化・覚醒を新しい仲間が引き継ぐ`:`隊は${cap()}人まで（今${G.party.length}人）`)+(fr?'<br>選ばなかった仲間は兵舎へ入る':'')+(()=>{const c=jobCnt();return Object.keys(TYPES).filter(j=>(c[j]||0)>=TYPES[j][1]-1&&(c[j]||0)<TYPES[j][1]&&G.draw.some(x=>CARDS[x.u.type].job===j)).map(j=>`<br><span class="good">${j}を入れると「${TYPES[j][0]}」が完成：${TYPES[j][2]}</span>`).join('')})();
   $('lvOpts').innerHTML=first?'':'<button type="button" class="back" data-skip="1"><b>今の隊のまま進む</b></button>';
   $('lvCards').innerHTML=G.draw.map(({u,old},i)=>{const c=CARDS[u.type],j=JOBS[c.job];
     return `<button type="button" class="cand" style="--jc:${j.color}" data-n="${i}"><img src="${portrait(u.type,j.color)}" alt=""><span><b>${c.name}</b>　${esc(u.name)} <span class="gold">${'★'.repeat(u.star)}</span>${old?' <span class="good">兵舎から</span>':''}${u.heir?` <span class="good">${esc(u.heir)}の弟子</span>`:''}<small>${c.desc}${c.kind==='heal'?'。<span class="danger">自分では攻撃しない</span>':''}</small><small style="color:var(--ink)">技「${SKILLS[u.type].name}」${SKILLS[u.type].desc}</small>${(G.roads||[]).filter(r=>r.gift!=='yasumi'&&r.gift!=='jiken'&&foeGood(r.foe,u.type)).map(r=>`<small style="color:${FOE[r.foe].c}">次の${FOE[r.foe].n}でよく効く</small>`).slice(0,1).join('')}${u.heir?`<small class="on">師の技と素質を受け継いだ（攻撃と体力 +10%）</small>`:''}${old&&fameLv(u)?`<small class="on">${fameT(u)}${esc(u.name)}（名声${fameLv(u)}：攻撃と体力 +${fameLv(u)*5}%）</small>`:''}<small>素質：${u.known?`${u.trait}（${TRAITS[u.trait]}）`:'？？？（★2で分かる）'}</small>${G.party.filter(a=>bondOf(a.u,u)).map(a=>`<small class="on">${esc(a.u.name)}との絆 ${dia(bondOf(a.u,u))}</small>`).join('')}${mixHtml(u.type)}</span></button>`}).join('');
@@ -1560,7 +1572,7 @@ $('lvCards').addEventListener('click',e=>{const b=e.target.closest('button');if(
 // 隊列の並べ替え
 function formCells(a,i,note){const c=a.c,u=portrait(look(a));
   const lead=G.party.find(x=>!x.rest)===a,pos=a.rest?`休む：勝つと体力が半分戻る${a.wound?'・傷も治る':''}`:a.wound?'<span class="danger">傷：体力 -30%。また倒れると、この回は隊を離れる。休むと治る</span>':lead?'先頭：この職業で陣形の技が決まる':`技が決まると：${SUPPORT[a.job]}`;const pos2=note||pos;
-  return `<span class="no">${i+1}</span>${u?`<img src="${u}" alt="">`:'<span></span>'}<span><b>${esc(a.u.name)}</b> <small style="display:inline">${c.name}${'★'.repeat(a.u.star)}${a.tr?` 鍛${a.tr}`:''}${a.aw?' <span style="color:#ffd86a">覚醒</span>':a.wp&&a.pro?' <span style="color:#ffd86a">覚醒できる</span>':''}${a.wp?'・'+WEAPONS[a.wp].name:''}</small><i class="hp"><i style="width:${a.hp/a.maxHp*100}%"></i></i><small class="pos">${pos2}</small></span>`}
+  return `<span class="no">${i+1}</span>${u?`<img src="${u}" alt="">`:'<span></span>'}<span><b>${esc(a.u.name)}</b> <small style="display:inline">${c.name}${'★'.repeat(a.u.star)}${a.tr?` 鍛${a.tr}`:''}${a.aw?' <span style="color:#ffd86a">覚醒</span>':a.wp&&a.pro?' <span style="color:#ffd86a">覚醒できる</span>':''}${a.wp?'・'+WEAPONS[a.wp].name:''}</small><i class="hp"><i style="width:${Math.min(100,a.hp/a.maxHp*100)}%"></i></i><small class="pos">${pos2}</small></span>`}
 function formIcon(k){const pts={snake:[[30,15],[22,15],[14,15],[6,15]],line:[[32,3],[32,11],[32,19],[32,27]],ring:[[22,3],[33,15],[22,27],[11,15]],wedge:[[34,15],[26,8],[26,22],[18,3],[18,27]],box:[[30,8],[30,22],[14,8],[14,22]]}[k];
   return `<svg viewBox="0 0 44 30" aria-hidden="true"><circle cx="22" cy="15" r="4" fill="#e8c25a"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#8fb3e8"/>`).join('')}<path d="M40 15l-4-3v6z" fill="#efe2c2"/></svg>`}
 function renderForms(id){$('techT').textContent=`先頭が「${leadJob()||'なし'}」のときの技`;$(id).innerHTML=Object.entries(FORMS).map(([k,f])=>`<button type="button" data-form="${k}" aria-pressed="${G.form===k}">${formIcon(k)}<b>${f.name}「${techOf(k).name}」${fl(k)?` ${'◆'.repeat(fl(k))}`:''}</b><span style="color:var(--ink)">${techOf(k).desc}</span>${(g=>g.length?`<span class="good">◎ ${g.map(f=>QDEF[f].name).join('・')}に効く</span>`:'')(G.road.f.filter(f=>(GOOD[techOf(k).name]||'').split(' ').includes(f)))}${(q=>q?`<span class="good">返し：「${MV[q].g}」の構えを${MV[q].do}</span>`:'')(Object.keys(MV).find(q=>MV[q].k===k))}<span>ふだん：${f.desc}</span></button>`).join('');}
@@ -1617,8 +1629,8 @@ function hud(){if(G.state!=='play')return;
   const p=G.player;
   const I=MISSIONS[G.road.m].info();$('lv').textContent=MISSIONS[G.road.m].name+(G.road.rule?'・'+RULES[G.road.rule][0]:'');$('time').textContent=fmt(G.bt);
   $('xpb').firstElementChild.style.width=Math.max(0,Math.min(1,I.k))*100+'%';
-  $('hpb').firstElementChild.style.width=(p.hp/p.maxHp*100)+'%';
-  $('hpt').textContent='HP '+Math.ceil(p.hp);$('kills').textContent='撃破 '+G.kills;
+  $('hpb').firstElementChild.style.width=Math.min(100,p.hp/p.maxHp*100)+'%';
+  $('hpt').textContent='HP '+Math.ceil(p.hp);$('kills').textContent='撃破 '+G.kills+Object.keys(TYPES).filter(j=>G.full&&G.full[j]).map(j=>'　'+TYPES[j][0]).join('');
   $('goal').innerHTML=I.text;$('na').textContent=G.allies.length;$('will').hidden=!G.wills.length;if(G.wills.length)$('will').textContent=`託された「${WILLS[G.wills[0].w].name}」${G.wills.length>1?` ほか${G.wills.length-1}`:''}`;
   const cnt=G.cnt;
   let html=Object.entries(JOBS).filter(([j])=>cnt[j]).map(([j,d])=>`<span class="chip${G.syn[j]?' on':(cnt[j]||0)===d.need-1?' near':''}"><i style="background:${d.color}"></i>${j} ${cnt[j]||0}/${d.need}<em class="cd">・${d.desc}</em></span>`).join('');
