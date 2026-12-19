@@ -66,6 +66,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # 手元と同じ版に固定する（stable だけだと 3.47 以降の非推奨で analyze が落ちる。hikari7 と同じ）
+          flutter-version: 3.47.2
 
       - name: Install dependencies
         run: flutter pub get
