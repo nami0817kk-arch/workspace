@@ -10,7 +10,7 @@ class FakeAds implements AdService {
   bool rewardedReady = true, interstitialReady = true;
   RewardResult rewardResult = RewardResult.earned;
   Completer<void>? hold;
-  int initializes = 0, rewardeds = 0, interstitials = 0, prepares = 0, drops = 0, reloads = 0;
+  int initializes = 0, rewardeds = 0, interstitials = 0, prepares = 0, drops = 0, reloads = 0, rewardPrepares = 0;
   Duration? waitedInterstitial;
   bool waitResult = false;
 
@@ -24,6 +24,8 @@ class FakeAds implements AdService {
   Future<bool> waitForRewarded(Duration max) async => rewardedReady;
   @override
   void ensureLoaded() => reloads++;
+  @override
+  void prepareRewarded() => rewardPrepares++;
   @override
   Future<RewardResult> showRewardedAd() async {
     if (!rewardedReady) return RewardResult.unavailable;

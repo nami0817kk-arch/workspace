@@ -222,6 +222,7 @@ Widget adHoursRow(GameController ctl) {
   } else if (m.rewardsLeftToday <= 0) {
     body = Muted(tr('動画で時間をもらえるのは1日{0}回までです。また明日どうぞ', [Monetization.rewardsPerDay]), size: 12.5);
   } else {
+    m.prepareReward(); // ボタンが出たときだけ動画を読む（手元にあれば何もしない）
     body = Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
       Btn(tr('動画を見て 社長の時間 +{0}時間（今月だけ）', [Monetization.rewardHours.round()]), () => watchAdForHours(ctl),
           key: const ValueKey('ad-hours'), small: true),

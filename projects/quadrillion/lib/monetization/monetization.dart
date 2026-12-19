@@ -148,9 +148,15 @@ class Monetization extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// アプリが前面に戻ったときに呼ぶ。期限切れの広告を読み直す
+  /// アプリが前面に戻ったときに呼ぶ。番の全画面広告が期限切れなら読み直す
   void refreshAds() {
     if (_adsStarted) ads.ensureLoaded();
+  }
+
+  /// 動画のボタンが画面に出たときに呼ぶ。手元に無ければ読み始める（起動時には読まない。1.2.0）。
+  /// 「広告を消す」を買った人は、ボタンを押すまで SDK を始めない
+  void prepareReward() {
+    if (_adsStarted && rewardsLeftToday > 0) ads.prepareRewarded();
   }
 
   // ===== 全画面広告 =====
@@ -169,13 +175,12 @@ class Monetization extends ChangeNotifier {
   bool _due = false;
   bool get interstitialDue => _due && !adFree;
 
-  /// 月を進めたあとに呼ぶ（進める前と後の turn）。広告の月を通ったら番にし、出しそうなら読み込みを始める
+  /// 月を進めたあとに呼ぶ（進める前と後の turn）。広告の月を通ったら番にし、読み込みを始める（報告を読んでいる間に届く）。
+  /// **番が決まってから読む**。1.1.0 は番の前の月から読んでいて、その月でやめた人・番の月に出せなかった人の分が無駄になっていた
   void afterAdvance(int from, int to) {
     if (adFree || to <= from) return;
     if (crossesAdMonth(from, to)) _due = true;
-    // 番になった・次の月が番なら、いまのうちに読み始める（報告を読んでいる間に届く）。
-    // 起動時には読まない（3か月に1回しか出ないので。app-pitfalls 3番）
-    if (_due || isAdMonth(to + 1)) ads.prepareInterstitial();
+    if (_due) ads.prepareInterstitial();
   }
 
   /// 月の報告の「続ける」で呼ぶ。番なら全画面広告を出し、閉じるまで待つ。出したら true。
@@ -183,6 +188,13 @@ class Monetization extends ChangeNotifier {
   Future<bool> showDueInterstitial() async {
     if (!_due) return false;
     _due = false;
+    final shown = await _showDue();
+    // 出せなかった番は持ち越さないので、頼んでいた読み込みもやめる（後から届いた広告を3か月抱えて期限切れにしない）
+    if (!shown) ads.dropInterstitial();
+    return shown;
+  }
+
+  Future<bool> _showDue() async {
     if (adFree || !_foreground) return false;
     final last = _lastRewardedAt;
     if (last != null && clock().difference(last) < rewardedCooldown) return false;
@@ -216,7 +228,7 @@ class Monetization extends ChangeNotifier {
     await _startAds();
     if (!ads.isRewardedAdReady) {
       // 読み込みに失敗したままにならないよう、ここで読み直しを始める
-      ads.ensureLoaded();
+      ads.prepareRewarded();
       onWaiting?.call();
       if (!await ads.waitForRewarded(const Duration(seconds: 6))) return RewardGate.unavailable;
     }
