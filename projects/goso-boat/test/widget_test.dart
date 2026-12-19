@@ -233,7 +233,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('鬼門の星が足りなければ、舞台7の最後から「次の面へ」を出さない', (tester) async {
+  testWidgets('鬼門の星が足りなくても、舞台7の最後から「次の面へ」で舞台9へ進める', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -261,8 +261,10 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 800));
     expect(find.text('全員護送'), findsOneWidget);
-    expect(find.text('次の面へ'), findsNothing, reason: '鬼門は★200まで開かない');
     expect(find.textContaining('鬼門まで あと★'), findsOneWidget);
+    expect(find.textContaining('舞台9「新人警官」が開いた'), findsOneWidget);
+    expect(find.text('次の面へ'), findsOneWidget, reason: '鬼門は★200まで開かないが、舞台9は開く');
+    expect(progress.unlocked(ls.firstWhere((l) => l.world == 9)), isTrue);
     expect(find.textContaining('全120面'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
   });

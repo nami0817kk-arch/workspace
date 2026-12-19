@@ -57,6 +57,20 @@ void main() {
     expect(p.nextLevel, first8);
   });
 
+  test('舞台9（新人警官）は鬼門が閉じていても、舞台7の最後を解けば開く', () async {
+    final p0 = await open();
+    final last7 = p0.levels.lastWhere((l) => l.world == 7);
+    final first9 = p0.levels.firstWhere((l) => l.world == 9);
+    expect(p0.unlocked(first9), isFalse);
+    final p = await openWith({for (final l in p0.levels.where((l) => l.world <= 7)) 'stars.${l.id}': 1});
+    expect(p.nightmareOpen, isFalse);
+    expect(p.unlocked(first9), isTrue);
+    expect(p.nextLevel, first9);
+    expect(p.unlocked(p.levels.firstWhere((l) => l.id == '9-2')), isFalse);
+    expect(p0.levels.where((l) => l.world == 9), hasLength(15));
+    expect(last7.id, '7-15');
+  });
+
   test('今日の1問: 解いたが星3でない面から選び、その日のあいだは変わらない', () async {
     final p = await openWith({'stars.1-1': 3, 'stars.1-2': 2, 'stars.1-3': 1});
     final day = DateTime(2026, 9, 27);

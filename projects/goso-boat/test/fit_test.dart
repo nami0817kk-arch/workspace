@@ -1,6 +1,6 @@
 // リリース前の最終チェック（2026-09-27）: 画面が端末に収まるか。
 //
-// 全120面を、小さい iPhone・大きい iPhone・iPad、日本語・英語、文字の拡大（上限の1.3倍）で描き、
+// 全面を、小さい iPhone・大きい iPhone・iPad、日本語・英語、文字の拡大（上限の1.3倍）で描き、
 // はみ出し（RenderFlex overflow）や例外が出ないことを確かめる。
 // 字は同梱フォントを読み込んで測る（テストの既定の字は幅が実物と違うため）。
 import 'dart:convert';
@@ -142,7 +142,7 @@ void main() {
           ));
           await tester.pump();
 
-          // 決まりの説明シート（面の右上の「？」）を全120面で開く
+          // 決まりの説明シート（面の右上の「？」）を全面で開く
           for (final l in p.levels) {
             final done = showRules(ctx, l);
             await tester.pump();

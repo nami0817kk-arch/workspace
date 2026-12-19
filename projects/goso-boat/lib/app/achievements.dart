@@ -23,6 +23,7 @@ enum Achievement {
   perfect6,
   perfect7,
   perfect8,
+  perfect9,
   firstTryThree,
   nightmareNoUndo;
 
@@ -48,6 +49,7 @@ enum Achievement {
         perfect6 => _worldPerfect(p, 6),
         perfect7 => _worldPerfect(p, 7),
         perfect8 => _worldPerfect(p, 8),
+        perfect9 => _worldPerfect(p, 9),
         firstTryThree => p.stat('firstTryThree') >= 1,
         nightmareNoUndo => p.stat('nightmareNoUndo') >= 1,
       };

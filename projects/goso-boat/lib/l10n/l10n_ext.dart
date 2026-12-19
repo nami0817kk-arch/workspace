@@ -24,6 +24,7 @@ extension L10nNames on AppLocalizations {
         Role.prisoner => rolePrisoner,
         Role.boss => roleBoss,
         Role.cuffed => roleCuffed,
+        Role.rookie => roleRookie,
       };
 
   String roleDesc(Role r) => switch (r) {
@@ -33,6 +34,7 @@ extension L10nNames on AppLocalizations {
         Role.prisoner => descPrisoner,
         Role.boss => descBoss,
         Role.cuffed => descCuffed,
+        Role.rookie => descRookie,
       };
 
   String achName(Achievement a) => switch (a) {
@@ -54,6 +56,7 @@ extension L10nNames on AppLocalizations {
         Achievement.perfect6 => ach_perfect6,
         Achievement.perfect7 => ach_perfect7,
         Achievement.perfect8 => ach_perfect8,
+        Achievement.perfect9 => ach_perfect9,
         Achievement.firstTryThree => ach_firstTryThree,
         Achievement.nightmareNoUndo => ach_nightmareNoUndo,
       };
@@ -77,13 +80,14 @@ extension L10nNames on AppLocalizations {
         Achievement.perfect6 => achDesc_perfect6,
         Achievement.perfect7 => achDesc_perfect7,
         Achievement.perfect8 => achDesc_perfect8,
+        Achievement.perfect9 => achDesc_perfect9,
         Achievement.firstTryThree => achDesc_firstTryThree,
         Achievement.nightmareNoUndo => achDesc_nightmareNoUndo,
       };
 
   String rankName(int r) => [rank0, rank1, rank2, rank3, rank4, rank5, rank6, rank7, rank8, rank9][r];
 
-  String world(int no) => [world1, world2, world3, world4, world5, world6, world7, world8][no - 1];
-  String introTitle(int no) => [intro1Title, intro2Title, intro3Title, intro4Title, intro5Title, intro6Title, intro7Title, intro8Title][no - 1];
-  String introBody(int no) => [intro1Body, intro2Body, intro3Body, intro4Body, intro5Body, intro6Body, intro7Body, intro8Body][no - 1];
+  String world(int no) => [world1, world2, world3, world4, world5, world6, world7, world8, world9][no - 1];
+  String introTitle(int no) => [intro1Title, intro2Title, intro3Title, intro4Title, intro5Title, intro6Title, intro7Title, intro8Title, intro9Title][no - 1];
+  String introBody(int no) => [intro1Body, intro2Body, intro3Body, intro4Body, intro5Body, intro6Body, intro7Body, intro8Body, intro9Body][no - 1];
 }

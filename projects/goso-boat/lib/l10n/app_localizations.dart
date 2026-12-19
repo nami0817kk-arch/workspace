@@ -470,6 +470,18 @@ abstract class AppLocalizations {
   /// **'2人で見張り2人分。舟の席を2つ使う'**
   String get descCuffed;
 
+  /// No description provided for @roleRookie.
+  ///
+  /// In ja, this message translates to:
+  /// **'新人警官'**
+  String get roleRookie;
+
+  /// No description provided for @descRookie.
+  ///
+  /// In ja, this message translates to:
+  /// **'見張り1人分。舟を漕げる。ただし、ほかの見張りと一緒のときだけ見張れる'**
+  String get descRookie;
+
   /// No description provided for @world1.
   ///
   /// In ja, this message translates to:
@@ -614,6 +626,24 @@ abstract class AppLocalizations {
   /// **'全部の組み合わせを解いて選び抜いた、最難関だけの舞台。\n最短で渡れたら本物。'**
   String get intro8Body;
 
+  /// No description provided for @world9.
+  ///
+  /// In ja, this message translates to:
+  /// **'新人警官'**
+  String get world9;
+
+  /// No description provided for @intro9Title.
+  ///
+  /// In ja, this message translates to:
+  /// **'新人警官が来た'**
+  String get intro9Title;
+
+  /// No description provided for @intro9Body.
+  ///
+  /// In ja, this message translates to:
+  /// **'新人警官は舟を漕げて、見張り1人分。\nでも、ほかの見張り（警官・看守長・警察犬）と一緒のときだけ見張れる。\n新人警官と囚人だけになると、岸でも舟の上でも逃げる。'**
+  String get intro9Body;
+
   /// No description provided for @hintWithAd.
   ///
   /// In ja, this message translates to:
@@ -757,6 +787,30 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'前の面を解くと開く'**
   String get lockedHint;
+
+  /// No description provided for @world9Lock.
+  ///
+  /// In ja, this message translates to:
+  /// **'舞台7を解くと開く'**
+  String get world9Lock;
+
+  /// No description provided for @world9Open.
+  ///
+  /// In ja, this message translates to:
+  /// **'舞台9「新人警官」が開いた！'**
+  String get world9Open;
+
+  /// No description provided for @failRookieBoat.
+  ///
+  /// In ja, this message translates to:
+  /// **'舟の上で 新人警官だけでは見張れない。\n囚人が川へ飛び込んだ。'**
+  String get failRookieBoat;
+
+  /// No description provided for @failRookie.
+  ///
+  /// In ja, this message translates to:
+  /// **'{place}で 新人警官だけでは見張れなかった。'**
+  String failRookie(String place);
 
   /// No description provided for @hintNoAd.
   ///
@@ -1237,6 +1291,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'舞台8「鬼門」の全面を星3で解く'**
   String get achDesc_perfect8;
+
+  /// No description provided for @ach_perfect9.
+  ///
+  /// In ja, this message translates to:
+  /// **'新人教育係'**
+  String get ach_perfect9;
+
+  /// No description provided for @achDesc_perfect9.
+  ///
+  /// In ja, this message translates to:
+  /// **'舞台9「新人警官」の全面を星3で解く'**
+  String get achDesc_perfect9;
 
   /// No description provided for @ach_firstTryThree.
   ///

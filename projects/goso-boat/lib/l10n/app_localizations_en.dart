@@ -245,6 +245,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descCuffed => 'Needs 2 guards. Takes 2 seats.';
 
   @override
+  String get roleRookie => 'Rookie';
+
+  @override
+  String get descRookie =>
+      'Guards 1 and can row, but only counts when another guard is with them.';
+
+  @override
   String get world1 => 'Riverside';
 
   @override
@@ -324,6 +331,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The hardest levels, picked by solving every combination.\nCross in the fewest trips and you\'re the real deal.';
 
   @override
+  String get world9 => 'Rookie';
+
+  @override
+  String get intro9Title => 'A rookie joins';
+
+  @override
+  String get intro9Body =>
+      'The rookie can row and guards 1 prisoner,\nbut only when another guard (officer, warden or dog) is there too.\nLeave a rookie alone with prisoners — on a bank or on the boat — and they escape.';
+
+  @override
   String get hintWithAd => 'Hint\n(watch ad)';
 
   @override
@@ -401,6 +418,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockedHint => 'Clear the previous level to unlock';
+
+  @override
+  String get world9Lock => 'Clear world 7 to unlock';
+
+  @override
+  String get world9Open => 'World 9 \"Rookie\" unlocked!';
+
+  @override
+  String get failRookieBoat =>
+      'On the boat, a rookie can\'t guard alone.\nThe prisoners jumped into the river!';
+
+  @override
+  String failRookie(String place) {
+    return 'On the $place, a rookie couldn\'t guard alone.';
+  }
 
   @override
   String get hintNoAd => 'The video isn\'t ready yet. Try again in a moment.';
@@ -667,6 +699,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achDesc_perfect8 => 'Get 3 stars on every level in world 8';
+
+  @override
+  String get ach_perfect9 => 'Rookie trainer';
+
+  @override
+  String get achDesc_perfect9 => 'Get 3 stars on every level in world 9';
 
   @override
   String get ach_firstTryThree => 'One-shot escort';

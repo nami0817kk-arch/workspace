@@ -39,7 +39,9 @@ jobs:
     # Apple のツールチェーンは macOS でしか動かないため、ここだけ macOS ランナー。
     # このリポジトリは 2026-09-08 から public なので、macOS ランナーも無料枠で動く
     # （非公開だった頃は分単位で消費していた。その前提で書かれた注記を訂正）。
-    runs-on: macos-latest
+    # 2027年4月から iOS 27 SDK（Xcode 27）で作らないと出せない（ITMS-90725）。macos-latest は Xcode 26 のままなので、
+    # Xcode 27 の入った像を使う（選手キャリア・野球育成と同じ。-xlarge は有料なので使わない）。macos-latest に来たら戻してよい。
+    runs-on: xcode-27
     # ハングしたジョブが既定の6時間走り続けるのを防ぐ
     timeout-minutes: 60
     env:
@@ -52,6 +54,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      # 像に入っている Xcode 27 のうち、ベータ・RC を除いた一番新しい正式版を選ぶ
+      - name: Select Xcode 27
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | grep -viE 'beta|_rc' | sort -V | tail -1)"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2

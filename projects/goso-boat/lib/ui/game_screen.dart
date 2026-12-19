@@ -374,6 +374,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
       if (widget.progress.rank > rankBefore) t.rankUp(t.rankName(widget.progress.rank)),
       if (worldDone) t.worldClear(level.world, t.world(level.world), worldLevels.fold(0, (a, l) => a + p.stars(l)), worldLevels.length * 3),
       if (worldDone && level.world == 7 && !p.nightmareOpen) t.nightmareNeed(Progress.nightmareStars - p.starsBeforeNightmare),
+      if (worldDone && level.world == 7) t.world9Open,
       if (daily) t.dailyCleared(p.dailyStreak(now)),
       if (dailyMissed) t.dailyNeedsNoHint,
       for (final a in fresh) t.achUnlocked(t.achName(a)),
@@ -649,7 +650,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
     final ls = widget.progress.levels;
     final i = ls.indexOf(level);
     if (i < 0 || i + 1 >= ls.length) return null;
-    final n = ls[i + 1];
+    var n = ls[i + 1];
+    // 鬼門が閉じていても、舞台7の最後からは舞台9へ進める
+    if (!widget.progress.unlocked(n) && level.world == 7) n = ls.firstWhere((l) => l.world == 9, orElse: () => n);
     return widget.progress.unlocked(n) ? n : null;
   }
 
@@ -688,8 +691,11 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
 
   String _failMessage() {
     final f = s.failure!;
-    if (f.where == null) return t.failBoat(f.guard, f.weight);
+    if (f.where == null) {
+      return f.guard == 0 && s.aboard.any((p) => p.role == Role.rookie) ? t.failRookieBoat : t.failBoat(f.guard, f.weight);
+    }
     final place = t.place(f.where!);
+    if (f.guard == 0 && s.at(f.where!).any((p) => p.role == Role.rookie)) return t.failRookie(place);
     if (f.guard == 0) return t.failAlone(place);
     return t.failBank(place, f.guard, f.weight);
   }
@@ -761,7 +767,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
           left: g.tallyAt(pl).dx,
           top: g.tallyAt(pl).dy,
           child: _Tally(
-            guard: s.at(pl).fold(0, (a, p) => a + p.role.guard),
+            guard: guardPower((r) => s.at(pl).where((p) => p.role == r).length),
             weight: s.at(pl).fold(0, (a, p) => a + p.role.weight),
             label: t.place(pl),
             t: t,
@@ -775,7 +781,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin, 
   Widget _boatTally(_Geo g) {
     final at = _boatOverride ?? g.boatAt(s.boat);
     final riders = s.aboard;
-    final guard = riders.fold(0, (a, p) => a + p.role.guard);
+    final guard = guardPower((r) => riders.where((p) => p.role == r).length);
     final weight = riders.fold(0, (a, p) => a + p.role.weight);
     return AnimatedPositioned(
       duration: _moveDuration,
@@ -979,7 +985,7 @@ class _Geo {
   late double boatW;
   late double boatH;
 
-  static const _guards = [Role.police, Role.chief, Role.dog];
+  static const _guards = [Role.police, Role.rookie, Role.chief, Role.dog];
   static const _captives = [Role.prisoner, Role.boss, Role.cuffed];
 
   int get guardUnits => _guards.fold(0, (a, r) => a + level.count(r));

@@ -2,6 +2,7 @@
 ///
 /// 決まりは1つだけ: **どこでも（岸・中州・渡っている舟の上）、見張りの力が
 /// 囚人の重さ以上でなければ逃げる。** 囚人がいない場所は判定しない。
+/// 見張りの力は [guardPower]（新人警官は1人きりでは数えない）。
 /// 舟は漕げる人（警官・看守長）がいないと出せない。
 library;
 
@@ -23,7 +24,10 @@ enum Role {
   boss(guard: 0, weight: 2, seats: 1, rows: false, label: 'ボス'),
 
   /// 手錠でつながった2人組。離れられず、舟の席も2つ使う。
-  cuffed(guard: 0, weight: 2, seats: 2, rows: false, label: '手錠の2人');
+  cuffed(guard: 0, weight: 2, seats: 2, rows: false, label: '手錠の2人'),
+
+  /// 新人警官。見張り1・舟を漕げるが、ほかの見張りが同じ場所にいるときだけ見張りに数える。
+  rookie(guard: 1, weight: 0, seats: 1, rows: true, label: '新人警官');
 
   const Role({
     required this.guard,
@@ -40,6 +44,13 @@ enum Role {
   final String label;
 
   bool get isGuard => guard > 0;
+}
+
+/// その場所（または舟の上）の見張りの力。[n] は役ごとの人数。
+/// 新人警官は、ほかの見張り（警官・看守長・警察犬）がいるときだけ数える。
+int guardPower(int Function(Role) n) {
+  final others = Role.values.where((r) => r != Role.rookie).fold(0, (s, r) => s + n(r) * r.guard);
+  return others > 0 ? others + n(Role.rookie) * Role.rookie.guard : 0;
 }
 
 /// 場所。中州のない面は left/right だけを使う。
