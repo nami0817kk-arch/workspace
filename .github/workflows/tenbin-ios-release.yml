@@ -40,7 +40,9 @@ jobs:
     # Apple のツールチェーンは macOS でしか動かないため、ここだけ macOS ランナー。
     # このリポジトリは 2026-09-08 から public なので、macOS ランナーも無料枠で動く
     # （非公開だった頃は分単位で消費していた。その前提で書かれた注記を訂正）。
-    runs-on: macos-latest
+    # 2027年4月から iOS 27 SDK（Xcode 27）で作らないと出せない（ITMS-90725）。macos-latest は Xcode 26 のままなので、
+    # Xcode 27 の入った像を使う（ひかりの指名・選手キャリア・野球育成と同じ。-xlarge は有料なので使わない）。macos-latest に来たら戻してよい。
+    runs-on: xcode-27
     # ハングしたジョブが既定の6時間走り続けるのを防ぐ
     timeout-minutes: 60
     env:
@@ -73,6 +75,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # CI（tenbin-tests.yml）と同じ版に固定する（stable だけだと 3.47 以降の非推奨で analyze が落ちる）
+          flutter-version: 3.47.2
 
       - name: Install dependencies
         run: flutter pub get
