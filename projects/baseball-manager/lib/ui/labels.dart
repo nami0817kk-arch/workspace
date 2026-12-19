@@ -4,6 +4,9 @@ import '../game/flavor.dart';
 
 import '../game/career.dart';
 import '../game/exp.dart';
+import '../game/heritage.dart';
+import '../game/talent.dart' show talentStars;
+import '../game/snapshot.dart';
 import '../game/life.dart';
 import '../game/player.dart';
 import '../game/traits.dart';
@@ -145,3 +148,27 @@ Color rankColor(String rank) => switch (rank) {
 
 /// 同梱の日本語フォント。`CustomPaint` の文字は Theme を引き継がないので、明示する。
 const kFont = 'NotoSansJP';
+
+/// 受け継いだもの(選手情報の欄)。
+List<String> heritageLines(Heritage h, String? parentName) {
+  final p = parentName ?? '親';
+  return [
+    if (h.potentialBonus != 0)
+      '$pゆずりの素質 ${h.potentialBonus > 0 ? '+' : ''}${h.potentialBonus}',
+    for (final t in h.parentTraits) '$pから受け継いだ特性「${t.label}」',
+    if (h.giftAbility != null) '$pゆずりの得意「${abilityLabel(h.giftAbility!)}」',
+    if (h.carried != null) '継承ポイントで持たせた特性「${h.carried!.label}」',
+  ];
+}
+
+/// 引退のとき、受け継いだものが効いたところ。
+List<String> heritageEffects(Heritage h, PlayerSnapshot s) => [
+      if (h.potentialBonus > 0)
+        '素質 +${h.potentialBonus} のおかげで、伸びしろが大きかった(才能 ${talentStars(s.potential)})',
+      if (h.giftAbility != null)
+        '得意の「${abilityLabel(h.giftAbility!)}」は ${s.of(h.giftAbility!)} まで伸びた(上げるのに要る経験点が少ない)',
+      for (final t in h.traits)
+        s.traits.contains(t)
+            ? '特性「${t.label}」を最後まで生かした'
+            : '特性「${t.label}」は途中で失った',
+    ];

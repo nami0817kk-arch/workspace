@@ -54,7 +54,8 @@ class CastCard extends StatelessWidget {
             ListTile(
               dense: true,
               title: Text('${m.name}  (${m.kind.label})'),
-              subtitle: Text(_sub(m)),
+              // 殿堂の先輩がコーチのときは肩書きも出す
+              subtitle: Text(m.note == null ? _sub(m) : '${m.note}\n${_sub(m)}'),
               trailing: SizedBox(
                 width: 80,
                 child: LinearProgressIndicator(

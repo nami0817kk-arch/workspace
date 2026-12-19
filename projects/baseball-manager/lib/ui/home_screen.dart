@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../game/calendar.dart';
 import '../game/career.dart';
 import '../game/difficulty.dart';
+import '../game/heritage.dart';
 import '../game/marks.dart';
 import '../game/player.dart';
 import '../game/talent.dart';
@@ -82,6 +83,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final h = [...widget.controller.history];
     if (_byScore) h.sort((a, b) => b.peakOverall.compareTo(a.peakOverall));
     return h;
+  }
+
+  /// その選手のひとつ前の選手(番号がすぐ下の人。消していれば、さらに前の人)。
+  HistoryEntry? _previousOf(HistoryEntry e) {
+    HistoryEntry? best;
+    for (final h in widget.controller.history) {
+      if (h.number < e.number && (best == null || h.number > best.number)) {
+        best = h;
+      }
+    }
+    return best;
   }
 
   Future<void> _confirmDelete(BuildContext context, HistoryEntry e) async {
@@ -374,7 +386,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 4),
                     for (final h in _sortedHistory)
                       _HistoryTile(
-                          entry: h, onDelete: () => _confirmDelete(context, h)),
+                          entry: h,
+                          prev: _previousOf(h),
+                          onDelete: () => _confirmDelete(context, h)),
                   ],
                 ],
               ))),
@@ -455,11 +469,23 @@ class _TitleBook extends StatelessWidget {
 }
 
 class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.entry, this.onDelete});
+  const _HistoryTile({required this.entry, this.prev, this.onDelete});
   final HistoryEntry entry;
+
+  /// ひとつ前の選手(比べて ↑↓ を出す)。1人目は null。
+  final HistoryEntry? prev;
 
   /// 長押しで、殿堂から消す。
   final VoidCallback? onDelete;
+
+  /// 前の選手と比べた差(「前の選手より 最高評価 ↑5・通算本塁打 ↓10」)。
+  String _compare() {
+    final p = prev;
+    final now = entry.snapshot;
+    if (p == null || now == null) return '';
+    final cs = compareWith(now, entry.peakOverall, p.snapshot, p.peakOverall);
+    return '\n前の選手(${p.name})より ${[for (final c in cs) c.text].join('・')}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -483,11 +509,13 @@ class _HistoryTile extends StatelessWidget {
         '金特${e.snapshot!.skills.where((k) => k.gold).length}',
     ];
     return Card(
+      key: Key('history-${e.number}'),
       child: ListTile(
         dense: true,
-        title: Text('${e.name}  ―  ${e.title}'),
+        title: Text('${e.number}人目  ${e.name}  ―  ${e.title}'),
         subtitle: Text('${tags.join(' / ')}   最高評価 ${e.peakOverall}'
-            '${e.summary.isEmpty ? '' : '\n${e.summary}'}'),
+            '${e.summary.isEmpty ? '' : '\n${e.summary}'}'
+            '${_compare()}'),
         isThreeLine: e.summary.isNotEmpty,
         onLongPress: onDelete,
         trailing: e.snapshot == null ? null : const Icon(Icons.chevron_right),
@@ -531,6 +559,7 @@ Future<void> showHelp(BuildContext context) {
           '・才能は星5つで見えます。選手全体の才能と、能力ごとの才能(★が多いほど経験点が少なくて済む)があり、選手ごとに違います。幼少期の出来事で、才能が伸びることもあります。\n'
           '・レア特性は、生まれつき4%、またはプロでタイトルや優勝をしたときの「覚醒」(一生に一度)で手に入ります。持った特性は「特性図鑑」に残ります。\n'
           '・引退のたびに「継承ポイント」が貯まります(称号が高いほど多い)。次の選手を始めるとき、特性図鑑にある良い特性を生まれつき持たせられます(3pt、レアは8pt)。\n'
+          '・殿堂の先輩(プロ入りした歴代の選手)は、次の選手のコーチや球団の監督として出てくることがあります。先輩の通算記録(本塁打・勝利)を超えると知らせます。受け継いだ特性・得意には「受」の印が付きます。\n'
           '・同じ能力を重点に練習を続けると、経験点が少し増え、ときどき「開眼」します。重点を変えると連続は戻ります。\n'
           '・プロでは、シーズン中の成績で月間MVPやオールスターに選ばれ、年の終わりに新人王・ベストナイン・エース賞・三冠王・トリプルスリーなど、実際の野球にもある表彰や大記録があります(アマの大会にも大会優秀選手・最優秀選手があります)。8年目からは一度だけ「FA権」で移籍を決められます。\n'
           '・一生を通した達成は「実績」に残ります。ホームの実績カードから見られます。\n'

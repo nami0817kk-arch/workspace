@@ -8,6 +8,7 @@ import 'records.dart';
 import 'skills.dart';
 import 'traits.dart';
 import 'flavor.dart';
+import 'heritage.dart';
 import 'world.dart';
 
 /// 選手情報の写し。育成中の選手も、殿堂に残った過去の選手も、同じ画面で見られるようにする。
@@ -48,6 +49,7 @@ class PlayerSnapshot {
     this.afterPath,
     this.afterTier,
     this.peakAbility = 0,
+    this.heritage = const Heritage(),
   });
 
   final String name;
@@ -123,6 +125,9 @@ class PlayerSnapshot {
   /// 古い写しは 0(引退時の能力で見る)。
   final int peakAbility;
 
+  /// 受け継いだもの(親ゆずり・継承ポイント)。古い写しは空。
+  final Heritage heritage;
+
   int of(Ability a) => abilities[a] ?? 0;
 
   factory PlayerSnapshot.fromGame(Game g) => PlayerSnapshot(
@@ -150,6 +155,7 @@ class PlayerSnapshot {
         position: g.position,
         overseasTeam: g.overseas ? g.overseasTeam : null,
         parentName: g.parentName,
+        heritage: g.heritage,
         teamSeed: g.teamSeed,
         corporate: g.route == null ? null : g.route == Course.corporate,
         money: g.money,
@@ -188,6 +194,7 @@ class PlayerSnapshot {
         'position': position?.name,
         'overseasTeam': overseasTeam,
         'parentName': parentName,
+        'heritage': heritage.toJson(),
         'teamSeed': teamSeed,
         'corporate': corporate,
         'money': money,
@@ -258,6 +265,9 @@ class PlayerSnapshot {
       position: Pos.parse(j['position'] as String?),
       overseasTeam: j['overseasTeam'] as String?,
       parentName: j['parentName'] as String?,
+      heritage: Heritage.fromJson(j['heritage'] is Map
+          ? (j['heritage'] as Map).cast<String, dynamic>()
+          : null),
       teamSeed: (j['teamSeed'] as num?)?.toInt() ?? 0,
       corporate: j['corporate'] as bool?,
       money: (j['money'] as num?)?.toInt() ?? 0,

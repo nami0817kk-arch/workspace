@@ -441,7 +441,11 @@ void _rankTests() {
     await t.pumpAndSettle();
     expect(c.history, hasLength(1));
     expect(c.history.first.title, 'プロにはなれなかった');
+    expect(c.history.first.number, 1);
     await _dismissMilestones(t);
+    // 引退画面に「1人目の選手」(1.1.0)
+    expect(find.byKey(const Key('lineage'), skipOffstage: false), findsOneWidget);
+    expect(find.text('1人目の選手', skipOffstage: false), findsOneWidget);
     await t.tap(find.byKey(const Key('again')));
     await t.pumpAndSettle();
     expect(find.text('殿堂(これまでの選手)'), findsOneWidget);
@@ -1681,11 +1685,16 @@ void _rankTests() {
       final c = await _start(t);
       final a = HistoryEntry.of(_until((g) => false, seed: 5, potential: 90));
       final b = HistoryEntry.of(_until((g) => false, seed: 6, potential: 40));
-      c.history = [b, a];
+      c.history = numberHistory([b, a]);
       c.notifyListeners();
       await t.pumpAndSettle();
       await t.scrollUntilVisible(find.byKey(const Key('history-sort')), 300,
           scrollable: find.byType(Scrollable).first);
+      // 何人目かと、前の選手と比べた差(1.1.0)
+      await t.scrollUntilVisible(find.byKey(const Key('history-2')), 300,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.textContaining('2人目'), findsOneWidget);
+      expect(find.textContaining('前の選手('), findsOneWidget);
       await t.tap(find.text('評価順'));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('history-sort')), findsOneWidget);

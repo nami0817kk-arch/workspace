@@ -45,7 +45,10 @@ permissions:
 jobs:
   build:
     # Apple のツールチェーンは macOS でしか動かない。
-    runs-on: macos-latest
+    # 2027年4月から iOS 27 SDK（Xcode 27）で作らないと出せない（ITMS-90725）。
+    # macos-latest は Xcode 26 のままなので、Xcode 27 の入った像を使う（選手キャリア・ボクシングと同じ。
+    # 標準サイズは public なら無料、-xlarge は有料なので使わない）。macos-latest に来たら戻してよい。
+    runs-on: xcode-27
     timeout-minutes: 60
     defaults:
       run:

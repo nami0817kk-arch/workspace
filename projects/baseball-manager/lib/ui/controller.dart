@@ -884,7 +884,7 @@ class GameController extends ChangeNotifier {
     haptics = fl.haptics;
     toasts = fl.toasts;
     soundOn = fl.sound;
-    history = await store.loadHistory();
+    history = numberHistory(await store.loadHistory());
     final j = await store.load();
     if (store.loadFailed) {
       toast = '保存データを読み込めませんでした。控えは残してあります。';
@@ -933,7 +933,7 @@ class GameController extends ChangeNotifier {
       // 貼り付けで読み込む前のデータも控えに残す(間違えて上書きしても戻せる)。
       autoBackup('読み込む前');
       game = g;
-      history = h;
+      history = numberHistory(h);
       unlocked = a;
       seenTraits = {
         ...seenTraits,
@@ -1013,6 +1013,7 @@ class GameController extends ChangeNotifier {
         difficulty: difficulty,
         parent: parent,
         carry: use,
+        senpai: senpaiOf(history),
         name: name.trim().isEmpty ? '名無し' : name.trim(),
         role: role,
         // 新規開始画面で引いた生まれがあれば、その見本どおりに始める
@@ -1243,7 +1244,10 @@ class GameController extends ChangeNotifier {
     g.chooseAfterPath(p);
     // 殿堂の最新の記録(この一生のもの)を、選んだ道を含む内容に差し替える。
     if (g.archived && history.isNotEmpty) {
-      history = [HistoryEntry.of(g), ...history.skip(1)];
+      history = [
+        HistoryEntry.of(g, number: history.first.number),
+        ...history.skip(1)
+      ];
       store.saveHistory(history);
     }
     _unlockAchievements(g, append: true);
@@ -1561,7 +1565,9 @@ class GameController extends ChangeNotifier {
     // 引退したら、殿堂に1度だけ書き込む。
     if (g != null && g.phase == Phase.retired && !g.archived) {
       g.archived = true;
-      history = [HistoryEntry.of(g), ...history].take(historyLimit).toList();
+      history = [HistoryEntry.of(g, number: nextNumber(history)), ...history]
+          .take(historyLimit)
+          .toList();
       store.saveHistory(history);
       _unlockAchievements(g);
       autoBackup('${g.player.name}が引退したとき');

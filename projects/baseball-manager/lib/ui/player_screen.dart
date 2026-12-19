@@ -8,6 +8,7 @@ import '../game/career.dart';
 import '../game/exp.dart';
 import '../game/difficulty.dart';
 import '../game/game.dart';
+import '../game/heritage.dart';
 import '../game/life_log.dart';
 import '../game/path.dart' show overall;
 import '../game/player.dart';
@@ -300,6 +301,9 @@ class _ProfileTab extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _Traits(snapshot: s),
+          if (!s.heritage.isEmpty ||
+              (game != null && game!.senpaiRecord != null))
+            _HeritageCard(snapshot: s, game: game),
           _Upbringing(snapshot: s),
           const SizedBox(height: 8),
           Card(
@@ -397,7 +401,9 @@ class _Traits extends StatelessWidget {
                         : Icons.warning_amber_rounded),
                 color: traitIconColor(t),
               ),
-              title: Text(t.rare ? '${t.label}(レア)' : t.label,
+              title: Text(
+                  '${t.rare ? '${t.label}(レア)' : t.label}'
+                  '${snapshot.heritage.traits.contains(t) ? ' 受' : ''}',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(t.description),
             ),
@@ -503,6 +509,7 @@ class _CareerTabState extends State<_CareerTab> {
         'injury' => (Icons.healing, const Color(0xFFE53935)),
         'title' => (Icons.workspace_premium, const Color(0xFFD4AF37)),
         'retire' => (Icons.flag, const Color(0xFF546E7A)),
+        'senpai' => (Icons.groups, const Color(0xFF6D4C41)),
         _ => (Icons.circle, const Color(0xFF90A4AE)),
       };
 
@@ -742,7 +749,10 @@ class _AbilityRow extends StatelessWidget {
                         ? abilityHint(a)
                         : '${abilityHint(a)} 才能: ${giftHint(gift)}',
                     triggerMode: TooltipTriggerMode.tap,
-                    child: Text(abilityLabel(a),
+                    child: Text(
+                        snapshot.heritage.giftAbility == a
+                            ? '${abilityLabel(a)} 受'
+                            : abilityLabel(a),
                         key: Key('gift-${a.name}'),
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 15)),
@@ -830,6 +840,44 @@ class _SkillPill extends StatelessWidget {
           Text(k.label,
               style: TextStyle(
                   color: fg, fontWeight: FontWeight.bold, fontSize: 13)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// 受け継いだもの(親ゆずり・継承ポイント)と、先輩の記録(育成中だけ)。
+class _HeritageCard extends StatelessWidget {
+  const _HeritageCard({required this.snapshot, this.game});
+  final PlayerSnapshot snapshot;
+  final Game? game;
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = heritageLines(snapshot.heritage, snapshot.parentName);
+    final g = game;
+    final r = g?.senpaiRecord;
+    return Card(
+      key: const Key('heritage'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (lines.isNotEmpty) ...[
+            Text('受け継いだもの', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 4),
+            for (final l in lines) Text('・$l'),
+            Text('「受」の印が、受け継いだ特性・得意です。',
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
+          if (g != null && r != null) ...[
+            if (lines.isNotEmpty) const Divider(),
+            Text(
+                '先輩の記録: ${r.label}の'
+                '${recordIsWins(g.player.role) ? '通算${r.wins}勝' : '通算${r.homeRuns}本塁打'}'
+                '(いま ${g.senpaiRecordProgress}${recordIsWins(g.player.role) ? '勝' : '本'}'
+                '${g.senpaiPassed ? '・超えた!' : ''})',
+                key: const Key('senpai-record')),
+          ],
         ]),
       ),
     );
