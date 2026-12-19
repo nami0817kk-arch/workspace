@@ -1,0 +1,109 @@
+# 物語完結型ショート 江戸の冬の夜 s1（2026-12-19）。本編 scripts/edo-fuyu-story.yaml（12/22 19:00 公開、https://youtu.be/Q0vKwM9bXVY）の第7章（寝床）から。12/23 9:30 に予約。
+# 形式は sekirank_s1〜s5・azuchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 江戸の冬の夜_facts_20261215.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/edo-fuyu-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/edo_fuyu/short/。題名の帯と「いま」の帯に顔が隠れないように）、
+#   本の頁は額を縦の画面の帯の下に置き直した版（assets/paintings/edo_fuyu_vboard_*.jpg）。新しい絵は作らない。
+# hook＝江戸の掛け布団に袖があったのか（答えはこのショートの中：夜着、fuyu-23）。
+# tease＝寒い風の夜、夜着の下にもう1枚何を重ねたか（答えは本編 第9章：掻巻、fuyu-24。このショートでは掻巻を言わない）。
+# 重なりを避けた所：nagaya_s1〜s5（家賃・井戸・便所の中身・湯銭・豆腐）。布団は他のショートに無い。
+# 理解テスト：①江戸の人の冬の寝具の話 ②江戸の終わりごろ（守貞謾稿、1837年から）、遠州より東 ③掛けたのは襟と袖のある夜着。京坂は袖のない大きな布団。寝ござ・紙の布団（天徳寺）も ④1886年のモースも、袖のある巨大な着物の形と書いた
+title: 江戸の冬の夜｜掛け布団に袖があった
+yt_title: "江戸の掛け布団には袖があった？　名前は「夜着」　京都・大坂は袖のない布団、紙の布団「天徳寺」も"
+description: |-
+  江戸の人が冬に掛けて寝たのは、「夜着」。襟と袖があり、着物に似た形で、ずっと大きいものでした。江戸と京都・大坂の暮らしを書き留めた『守貞謾稿』によると、夜着を使うのはおおよそ遠州より東。三河より西、京都や大坂では、袖のない大きな布団を掛けました。
+
+  敷くほうは、冬でも布団を敷かず、寝ござで寝る下働きの者もいたといいます。紙の蚊帳に藁くずを詰めて縫った、紙の布団「天徳寺」もありました。1886年には、アメリカ人のモースも、冬の掛け物は大きな袖のある巨大な着物の形だ、と書いています。
+
+  出どころ：喜田川守貞『守貞謾稿』（写本、国立国会図書館）、Edward S. Morse "Japanese Homes and Their Surroundings"（1886年）。
+
+  本編では、暖房のない江戸の冬の夜を、日暮れから夜明けまで、時刻の順にたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#江戸時代'
+- '#江戸の暮らし'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。「実在の本」と出ている頁と図は、実在のものです。創作の台詞は入れていません。
+art_dir: out/story/edo_fuyu
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: edo_fuyu_story_s1
+header:
+  tag: 江戸の冬の寝床（守貞謾稿）
+  title: 江戸の掛け布団に、《袖》があった？
+now:
+- {at: 江戸の掛け布団, text: 江戸の終わりごろ, point: 0}
+- {at: 1886年, text: 1886年　明治の日本, point: 1}
+timeline:
+- {label: 江戸 守貞謾稿}
+- {label: 1886 モースの本}
+shots:
+  F2: {kind: ai, file: edo_fuyu/short/F2.jpg, focus: [0.68, 0.5], move: in, must: 襟と袖のある夜着を掛けて寝る男}
+  YOGI: {kind: real, image: paintings/edo_fuyu_vboard_yogi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』夜着・蒲団の所（国会図書館蔵）, must: 守貞謾稿の夜着蒲団の頁}
+  F2_b: {kind: ai, file: edo_fuyu/short/F2.jpg, focus: [0.76, 0.5], move: right, must: 夜着の袖と身ごろ}
+  R15: {kind: ai, file: edo_fuyu/short/R15.jpg, focus: [0.6, 0.5], move: left, must: 江戸の町並みと富士（東と西の境目の話）}
+  R17: {kind: ai, file: edo_fuyu/short/R17.jpg, focus: [0.36, 0.5], move: in, must: 袖のない大きな布団を掛けて寝る人}
+  R02: {kind: ai, file: edo_fuyu/short/R02.jpg, focus: [0.5, 0.5], move: left, must: 薄い敷物の長屋の部屋}
+  TEN: {kind: real, image: paintings/edo_fuyu_vboard_tentoku.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』天徳寺の所（国会図書館蔵）, must: 守貞謾稿の天徳寺の頁}
+  R02N: {kind: ai, file: edo_fuyu/short/R02N.jpg, focus: [0.5, 0.5], move: right, must: 夜の長屋の部屋}
+  F1: {kind: ai, file: edo_fuyu/short/F1.jpg, focus: [0.56, 0.5], move: in, must: 綿入れで火鉢にあたる長屋の男}
+  MAK: {kind: real, image: paintings/edo_fuyu_vboard_morse_makura.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　モースの本の図　枕と寝る人（1886年）, must: モースの本の寝る人の図}
+  F2_c: {kind: ai, file: edo_fuyu/short/F2.jpg, focus: [0.68, 0.5], move: in, must: 夜着で寝る男（寒い風の夜）}
+lines:
+  # fact: fuyu-23
+- 語り: "江戸の掛け布団には、《袖》があった。｜名前は、夜着だ。"
+  shots: [F2, YOGI]
+  tone: 強調
+  pause: 0.15
+  # fact: fuyu-23, fuyu-34
+- 語り: "襟があり、袖がある。着物に似た形で、ずっと大きい。江戸の終わりの本、『守貞謾稿』にある。"
+  shot: F2_b
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-23
+- 語り: "夜着を使うのは、おおよそ、遠州より東。いまの、静岡県の西部が、境目だ。"
+  shot: R15
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-23
+- 語り: "京都や大坂など、三河より西では、袖のない、《大きな布団》を掛けた。"
+  shot: R17
+  tone: 強調
+  pause: 0.12
+  # fact: fuyu-25
+- 語り: "敷くほうは、もっと差があった。下働きの者には、冬でも布団を敷かず、《寝ござ》で寝る者もいた、という。"
+  shot: R02
+  tone: 重い
+  pause: 0.12
+  # fact: fuyu-26
+- 語り: "紙の布団も、あった。呼び名は、《天徳寺》。"
+  shot: TEN
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-26
+- 語り: "夏に使った、紙の蚊帳を、秋に売る。その中に、藁くずを詰めて、まわりを縫うと、冬の布団になる。"
+  shot: R02N
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-26
+- 語り: "買ったのは、貧しい人や、武家の奉公人。ただ、守貞のころには、貧しい人は、もう使わない、とある。"
+  shot: F1
+  tone: 重い
+  pause: 0.12
+  # fact: fuyu-23
+- 語り: "1886年、アメリカ人のモースも、書いている。冬に出る掛け物は、《大きな袖》のある、巨大な着物の形だ、と。"
+  shot: MAK
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-24（答えは本編 第9章：掻巻）
+- 語り: "では、寒い風の夜。江戸の人は、夜着の下に、もう1枚、何を重ねたのか。"
+  shot: F2_c
+  tone: 疑問
+  pause: 0.15

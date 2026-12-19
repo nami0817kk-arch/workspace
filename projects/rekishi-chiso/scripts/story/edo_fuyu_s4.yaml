@@ -1,0 +1,112 @@
+# 物語完結型ショート 江戸の冬の夜 s4（2026-12-19）。本編 scripts/edo-fuyu-story.yaml（12/22 19:00 公開、https://youtu.be/Q0vKwM9bXVY）の第3章（夕飯　江戸の茶漬けは、なぜ冷や飯なのか）から。12/23 17:30 に予約。
+# 形式は sekirank_s1〜s5・azuchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 江戸の冬の夜_facts_20261215.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵だけ。AI 絵は鏡写しの余白を足した版（out/story/edo_fuyu/short/）、守貞謾稿・日記の頁は縦の画面用に置き直した版（assets/paintings/edo_fuyu_vboard_*.jpg）。
+# hook＝冬の夜なのに夕飯は冷や飯なのか（答えはこのショートの中：江戸は朝に炊くから、fuyu-11）。
+# tease＝冬の朝、京都や大坂の人は冷えた飯をどう食べたか（答えは本編 第9章：茶と塩で炊き直した茶がゆ、fuyu-11。このショートでは言わない）。
+# 重なりを避けた所：nagaya_s5（豆腐）・nagaya_s1（家賃）。飯の炊く時刻は他のショートに無い。
+# 理解テスト：①江戸の家の夕飯の話 ②江戸の終わりごろ（守貞謾稿、1837年から）の江戸と京都・大坂 ③江戸は朝に飯を炊くので、昼と夕方は冷や飯。冷えを防ぐおはち入れ ④夕飯は冷や飯の茶漬け。一茶は白湯の句も残した
+title: 江戸の冬の夜｜夕飯は冷や飯
+yt_title: "寒い冬の夜でも、江戸の夕飯は冷や飯だった？　飯を炊くのは朝　京都・大坂は昼に炊いた"
+description: |-
+  寒い冬の夜でも、江戸の家の夕飯は冷や飯でした。江戸と京都・大坂の暮らしを書き留めた『守貞謾稿』によると、江戸の家が飯を炊くのは朝。味噌汁も朝に合わせ、昼と夕方はもっぱら冷や飯。夕飯は茶漬けに漬け物です。京都と大坂では、飯を炊くのは昼でした。
+
+  冬に飯が冷えるのを防ぐ道具もありました。江戸では「おはち入れ」。飯を入れたおひつを、蓋のついた藁の入れ物にそのまま納める、火を使わない保温の道具です。俳人の小林一茶は、1804年11月27日の日記に「はつ雪に白湯すゝりても我家哉」の句を残しています（月日は当時の暦）。
+
+  出どころ：喜田川守貞『守貞謾稿』（写本、国立国会図書館）、『一茶叢書』第6編「文化句帖」（1930年）、精選版 日本国語大辞典。
+
+  本編では、暖房のない江戸の冬の夜を、日暮れから夜明けまで、時刻の順にたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#江戸時代'
+- '#江戸の暮らし'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面に「AI生成画像」と出しています）。「実在の本」と出ている頁と図、日記の頁は、実在のものです。絵の人物は一茶本人の姿ではありません。創作の台詞は入れていません。
+art_dir: out/story/edo_fuyu
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: edo_fuyu_story_s4
+header:
+  tag: 江戸の夕飯（守貞謾稿）
+  title: 冬の夜なのに、夕飯は《冷や飯》？
+now:
+- {at: 寒い冬の夜でも, text: 江戸　夕飯どき, point: 0}
+- {at: わけは, text: 江戸　朝, point: 1}
+- {at: 京都と大坂では, text: 京都・大坂　昼, point: 1}
+- {at: 冬に飯の冷えるのを, text: 江戸　夕飯どき, point: 0}
+- {at: 1804年, text: 1804年11月　一茶の日記, point: 2}
+timeline:
+- {label: 夕飯 冷や飯}
+- {label: 飯を炊く時刻}
+- {label: 1804 一茶}
+shots:
+  G05: {kind: ai, file: edo_fuyu/short/G05.jpg, focus: [0.45, 0.5], move: in, text_y: 0.84, must: 冷や飯に茶をかける手元}
+  G05_b: {kind: ai, file: edo_fuyu/short/G05.jpg, focus: [0.66, 0.5], move: left, text_y: 0.84, must: 漬け物の皿とおひつ}
+  MESHI: {kind: real, image: paintings/edo_fuyu_vboard_meshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』飯の炊き方の所（国会図書館蔵）, must: 守貞謾稿の飯の炊き方の頁}
+  G09: {kind: ai, file: edo_fuyu/short/G09.jpg, focus: [0.62, 0.5], move: in, must: 朝、長屋のかまどで飯を炊く}
+  R30: {kind: ai, file: edo_fuyu/short/R30.jpg, focus: [0.34, 0.5], move: right, must: おけの冷めた飯}
+  MESHI_b: {kind: real, image: paintings/edo_fuyu_vboard_meshi.jpg, focus: [0.5, 0.5], move: out, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』飯の炊き方の所（国会図書館蔵）, must: 守貞謾稿の飯の炊き方の頁（京坂は昼）}
+  OHACHI: {kind: real, image: paintings/edo_fuyu_vboard_ohachi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』のおはち入れ（国会図書館蔵）, must: 守貞謾稿のおはち入れの図}
+  OHACHI_b: {kind: real, image: paintings/edo_fuyu_vboard_ohachi.jpg, focus: [0.5, 0.5], move: out, zoom: 0.04, text_y: 0.76, credit: 実在の本　『守貞謾稿』のおはち入れ（国会図書館蔵）, must: 守貞謾稿のおはち入れの図（藁の入れ物）}
+  G02: {kind: ai, file: edo_fuyu/short/G02.jpg, focus: [0.37, 0.5], move: in, must: 火鉢の鉄瓶と、手をあぶる男（家族は切り出しの外）}
+  SAYU: {kind: real, image: paintings/edo_fuyu_vboard_issa_sayu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 一茶の日記の句（『一茶叢書』第6編、1930年）, must: はつ雪に白湯すゝりても我家哉}
+  R18: {kind: ai, file: edo_fuyu/short/R18.jpg, focus: [0.5, 0.5], move: right, must: 白くなった冬の朝の屋根}
+lines:
+  # fact: fuyu-11
+- 語り: "寒い冬の夜でも、江戸の家の夕飯は、《冷や飯》だった。｜茶漬けに、漬け物だ。"
+  shots: [G05, G05_b]
+  tone: 強調
+  pause: 0.15
+  # fact: fuyu-34, fuyu-11
+- 語り: "1837年から、江戸と、京都、大坂の暮らしを書き留めた、『守貞謾稿』に、そうある。"
+  shot: MESHI
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-11
+- 語り: "わけは、飯を炊く時刻だ。江戸の家が、飯を炊くのは、《朝》。味噌汁も、朝に合わせる。"
+  shot: G09
+  tone: 強調
+  pause: 0.12
+  # fact: fuyu-11
+- 語り: "昼と、夕方は、もっぱら冷や飯を食べた。"
+  shot: R30
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-11
+- 語り: "ところが、京都と大坂では、飯を炊くのは、《昼》だった。"
+  shot: MESHI_b
+  tone: 強調
+  pause: 0.12
+  # fact: fuyu-12
+- 語り: "冬に、飯の冷えるのを防ぐ道具も、あった。江戸では、《おはち入れ》と呼ぶ。"
+  shot: OHACHI
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-12
+- 語り: "飯を入れたおひつを、蓋のついた、藁の入れ物に、そのまま納める。火を使わない、保温の道具だ。"
+  shot: OHACHI_b
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-39
+- 語り: "俳人の一茶は、茶ではなく、白湯の句を残した。1804年の冬の、日記にある。"
+  shot: G02
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-39
+- 語り: "初雪に、《白湯》すすりても、我が家かな。"
+  shot: SAYU
+  tone: しみじみ
+  pause: 0.15
+  # fact: fuyu-11（答えは本編 第9章：茶がゆ）
+- 語り: "では、冬の朝。京都や大坂の人は、冷えた飯を、どうやって食べたのか。"
+  shot: R18
+  tone: 疑問
+  pause: 0.15

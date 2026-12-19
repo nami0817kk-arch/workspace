@@ -1,0 +1,108 @@
+# 物語完結型ショート 江戸の冬の夜 s3（2026-12-19）。本編 scripts/edo-fuyu-story.yaml（12/22 19:00 公開、https://youtu.be/Q0vKwM9bXVY）の第2章（壁の穴　小林一茶の冬じたく）から。12/23 15:30 に予約。
+# 形式は sekirank_s1〜s5・azuchi_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の # fact:（事実カード 江戸の冬の夜_facts_20261215.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵だけ。AI 絵は鏡写しの余白を足した版（out/story/edo_fuyu/short/）、日記・年表の頁は縦の画面用に置き直した版（assets/paintings/edo_fuyu_vboard_*.jpg）。
+# hook＝冬の借家で、一茶は何を張ったか（答えはこのショートの中：壁と障子、fuyu-06）。
+# tease＝壁と障子を張り終えた次の日（11月1日）、一茶はどんな句を残したか（答えは本編 まとめ：木がらしに三尺店も我夜也、fuyu-07。このショートでは言わない）。
+# 計算（自分でやり直した）：文化元年＝1804年。1804−1773＝31年。月日は当時の暦（文化元年10月28日は今の暦で1804年11月29日ごろ、12月3日は1805年1月3日ごろ。語りでは年を1804年のまま、月日は当時の暦と概要欄で断る）。
+#   10月は30日まで（卅日の記事がある）なので、30日の次の日は11月1日。
+# 言わないこと：一茶の家が長屋だった（書かれていない。竹の植わった整った家らしいと見る研究者もいる）／炭1俵を誰が誰に送ったか（「松井來 炭一俵送ル」で読みが割れる）。
+# 理解テスト：①俳人の小林一茶の話 ②1804年の冬、江戸の本所の借家 ③移った月の終わりに壁と障子を張った。大霜・初雪・両国の川の氷 ④冬は川が凍るほど寒かった。31年前の1773年の冬にも氷で船が通れず物の値が上がった
+title: 江戸の冬の夜｜一茶の借家の冬じたく
+yt_title: "小林一茶は、江戸の借家で冬に何をした？　1804年の日記に3日続けて「壁張」　隅田川に氷が張った冬"
+description: |-
+  1804年、俳人の小林一茶は、江戸の本所の借家へ移りました。その月の終わり、日記には3日続けて「壁張」「壁張」「せうじ張」。壁と障子を張っていたのです。
+
+  11月4日は大霜。14日には「初雪や古郷見ゆる壁の穴」の句。そして12月3日、「両国川氷」。隅田川の両国のあたりに氷が張りました。31年前の1773年の冬にも、川の氷が厚くて船が思うように通れず、物の値段がひどく上がった、と『武江年表』が別の本から引いています。
+
+  月日は当時の暦のものです。一茶の家が長屋だったとは書かれていません。
+  出どころ：『一茶叢書』第6編「文化句帖」（信濃教育会、1930年）、斎藤月岑『増訂武江年表』、中田雅敏「小林一茶の自己俳諧の確立と宗教性」。
+
+  本編では、暖房のない江戸の冬の夜を、日暮れから夜明けまで、時刻の順にたどります。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#小林一茶'
+- '#江戸時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini など）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。絵の人物は一茶本人の姿ではありません。日記と年表の頁は、実在の本のものです。創作の台詞は入れていません。
+art_dir: out/story/edo_fuyu
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.2
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: edo_fuyu_story_s3
+header:
+  tag: 小林一茶（俳人）
+  title: 冬の借家で、一茶は《何を張った》？
+now:
+- {at: 1804年, text: 1804年10月　江戸の本所, point: 0}
+- {at: 11月4日, text: 1804年11月　本所, point: 0}
+- {at: 12月3日, text: 1804年12月3日　両国, point: 0}
+- {at: 1773年, text: 1773年の冬, point: 1}
+- {at: 一茶の家が, text: 1804年　本所, point: 0}
+timeline:
+- {label: 1804 一茶の日記}
+- {label: 1773 川の氷}
+shots:
+  G03: {kind: ai, file: edo_fuyu/short/G03.jpg, focus: [0.36, 0.5], move: in, must: 借家の土壁に紙を張る男の後ろ姿}
+  KABE: {kind: real, image: paintings/edo_fuyu_vboard_issa_kabe.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 一茶の日記　10月末（『一茶叢書』第6編、1930年）, must: 日記の壁張・壁張・せうじ張}
+  R18: {kind: ai, file: edo_fuyu/short/R18.jpg, focus: [0.5, 0.5], move: right, must: 霜で白い屋根（大霜の朝）}
+  ANA: {kind: real, image: paintings/edo_fuyu_vboard_issa_kabeana.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 一茶の日記の句（『一茶叢書』第6編、1930年）, must: 初雪や古郷見ゆる壁の穴}
+  KORI: {kind: real, image: paintings/edo_fuyu_vboard_issa_kori.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 一茶の日記　12月3日（『一茶叢書』第6編、1930年）, must: 両国川氷}
+  G04: {kind: ai, file: edo_fuyu/short/G04.jpg, focus: [0.52, 0.5], move: in, text_y: 0.80, must: 氷の張った冬の隅田川と両国橋}
+  G04_b: {kind: ai, file: edo_fuyu/short/G04.jpg, focus: [0.3, 0.5], move: right, must: 氷の川と橋（1773年の冬）}
+  B1773: {kind: real, image: paintings/edo_fuyu_vboard_bukou1773.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.76, credit: 実在の本　『増訂武江年表』1773年の冬（1912年）, must: 冬厳寒川々の氷厚く}
+  G03_b: {kind: ai, file: edo_fuyu/short/G03.jpg, focus: [0.68, 0.5], move: left, must: 壁の穴と張りかけの紙}
+  R14: {kind: ai, file: edo_fuyu/short/R14.jpg, focus: [0.55, 0.5], move: in, must: 夜の文机と行灯（日記と句）}
+lines:
+  # fact: fuyu-06
+- 語り: "1804年、俳人の小林一茶は、江戸の本所の借家へ、移った。｜その月の終わり、3日続けて張ったのは、《壁》と障子だ。"
+  shots: [G03, KABE]
+  tone: 強調
+  pause: 0.15
+  # fact: fuyu-06
+- 語り: "10月28日、壁張り。29日、壁張り。30日、障子張り。"
+  shot: KABE
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-05
+- 語り: "11月4日は、晴れて、《大霜》。冷え込む朝が、来ていた。"
+  shot: R18
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-07
+- 語り: "14日には、こんな句。初雪や。古郷見ゆる、《壁の穴》。"
+  shot: ANA
+  tone: しみじみ
+  pause: 0.15
+  # fact: fuyu-05
+- 語り: "そして、12月3日。晴れ、《両国川、氷》。｜隅田川の、両国のあたりに、氷が張った。"
+  shots: [KORI, G04]
+  tone: 重い
+  pause: 0.12
+  # fact: fuyu-28
+- 語り: "川の氷は、31年前、1773年の冬にも、記録がある。氷が厚くて、船が、思うように通れない。"
+  shot: G04_b
+  tone: 重い
+  pause: 0.12
+  # fact: fuyu-28
+- 語り: "物の値段が、ひどく上がり、正月の門松を売る商いも、無かった。『武江年表』が、別の本から引く話だ。"
+  shot: B1773
+  tone: 重い
+  pause: 0.12
+  # fact: fuyu-06
+- 語り: "一茶の家が、長屋だったとは、書かれていない。それでも、借家の冬は、壁張りから、始まった。"
+  shot: G03_b
+  tone: しみじみ
+  pause: 0.12
+  # fact: fuyu-07（答えは本編 まとめ：木がらしに三尺店も我夜也）
+- 語り: "では、壁と障子を張り終えた、次の日。一茶は、どんな句を、書き残したのか。"
+  shot: R14
+  tone: 疑問
+  pause: 0.15
