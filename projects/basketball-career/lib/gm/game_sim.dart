@@ -819,7 +819,7 @@ List<BoxLine> boxLinesOf(SimTeam t) => [
 BoxLine boxLineAt(SimTeam t, int i) {
   final s = t.stat[i];
   return BoxLine(
-    t.order[i].name,
+    t.order[i].nameJa,
     t.order[i].pos.short,
     minutesOf(t, i),
     s[_pts],

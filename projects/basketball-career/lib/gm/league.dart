@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
 import 'game_sim.dart';
+import 'names.dart';
 import 'personality.dart';
 import 'player.dart';
 import 'policy.dart';
@@ -8,9 +10,12 @@ import 'rng.dart';
 
 /// チームの決まり。都市は実在、愛称は架空(実在のプロのチームの愛称は使わない)。[color] は絵の色の名前。
 class TeamDef {
-  const TeamDef(this.city, this.nick, this.east, this.color);
-  final String city;
-  final String nick;
+  const TeamDef(this.cityJa, this.nickJa, this.east, this.color, this.cityEn, this.nickEn);
+  final String cityJa, nickJa, cityEn, nickEn;
+
+  /// 今の言語の都市と愛称。
+  String get city => tr(cityJa, cityEn);
+  String get nick => tr(nickJa, nickEn);
 
   /// 東地区か(でなければ西地区)。
   final bool east;
@@ -18,42 +23,42 @@ class TeamDef {
 
   /// 短い呼び名。同じ都市に2チームあるときは愛称も付ける。
   /// ロサンゼルスは表で切れないよう「LA」と縮める(LAスクーナーズ)。
-  String get short => teamDefs.where((d) => d.city == city).length > 1 ? '${city == 'ロサンゼルス' ? 'LA' : '$city・'}$nick' : city;
+  String get short => teamDefs.where((d) => d.cityJa == cityJa).length > 1 ? '${cityJa == 'ロサンゼルス' ? tr('LA', 'LA ') : tr('$city・', '$city ')}$nick' : city;
 }
 
 /// 30チームのリーグ。都市・地区・色は NBA にそろえ、愛称は元のチームを思わせる題材の別の言葉にする
 /// (実在の愛称はそのまま使わない。商標と審査 5.2)。0 が自分のチーム。
 const teamDefs = <TeamDef>[
-  TeamDef('シャーロット', 'スティンガーズ', true, 'teal'),
-  TeamDef('アトランタ', 'カイツ', true, 'red'),
-  TeamDef('ボストン', 'シャムロックス', true, 'green'),
-  TeamDef('ブルックリン', 'ブリッジズ', true, 'navy'),
-  TeamDef('シカゴ', 'バイソンズ', true, 'red'),
-  TeamDef('クリーブランド', 'ナイツ', true, 'purple'),
-  TeamDef('デトロイト', 'モーターズ', true, 'blue'),
-  TeamDef('インディアナ', 'スピードスターズ', true, 'yellow'),
-  TeamDef('マイアミ', 'ブレイズ', true, 'red'),
-  TeamDef('ミルウォーキー', 'スタッグス', true, 'lime'),
-  TeamDef('ニューヨーク', 'エンパイアズ', true, 'orange'),
-  TeamDef('オーランド', 'スペルズ', true, 'blue'),
-  TeamDef('フィラデルフィア', 'ファウンダーズ', true, 'blue'),
-  TeamDef('トロント', 'ダイノス', true, 'purple'),
-  TeamDef('ワシントン', 'ソーサラーズ', true, 'navy'),
-  TeamDef('ダラス', 'アウトローズ', false, 'sky'),
-  TeamDef('デンバー', 'プロスペクターズ', false, 'yellow'),
-  TeamDef('サンフランシスコ', 'センチネルズ', false, 'yellow'),
-  TeamDef('ヒューストン', 'オービッツ', false, 'red'),
-  TeamDef('ロサンゼルス', 'スクーナーズ', false, 'blue'),
-  TeamDef('ロサンゼルス', 'ショータイム', false, 'purple'),
-  TeamDef('メンフィス', 'コディアックス', false, 'sky'),
-  TeamDef('ミネソタ', 'ハウラーズ', false, 'green'),
-  TeamDef('ニューオーリンズ', 'ヘロンズ', false, 'navy'),
-  TeamDef('オクラホマシティ', 'トルネードズ', false, 'sky'),
-  TeamDef('フェニックス', 'フレアーズ', false, 'orange'),
-  TeamDef('ポートランド', 'パスファインダーズ', false, 'red'),
-  TeamDef('サクラメント', 'クラウンズ', false, 'purple'),
-  TeamDef('サンアントニオ', 'ラングラーズ', false, 'navy'),
-  TeamDef('ユタ', 'リズムズ', false, 'lime'),
+  TeamDef('シャーロット', 'スティンガーズ', true, 'teal', 'Charlotte', 'Stingers'),
+  TeamDef('アトランタ', 'カイツ', true, 'red', 'Atlanta', 'Kites'),
+  TeamDef('ボストン', 'シャムロックス', true, 'green', 'Boston', 'Shamrocks'),
+  TeamDef('ブルックリン', 'ブリッジズ', true, 'navy', 'Brooklyn', 'Bridges'),
+  TeamDef('シカゴ', 'バイソンズ', true, 'red', 'Chicago', 'Bison'),
+  TeamDef('クリーブランド', 'ナイツ', true, 'purple', 'Cleveland', 'Knights'),
+  TeamDef('デトロイト', 'モーターズ', true, 'blue', 'Detroit', 'Motors'),
+  TeamDef('インディアナ', 'スピードスターズ', true, 'yellow', 'Indiana', 'Speedsters'),
+  TeamDef('マイアミ', 'ブレイズ', true, 'red', 'Miami', 'Blaze'),
+  TeamDef('ミルウォーキー', 'スタッグス', true, 'lime', 'Milwaukee', 'Stags'),
+  TeamDef('ニューヨーク', 'エンパイアズ', true, 'orange', 'New York', 'Empires'),
+  TeamDef('オーランド', 'スペルズ', true, 'blue', 'Orlando', 'Spells'),
+  TeamDef('フィラデルフィア', 'ファウンダーズ', true, 'blue', 'Philadelphia', 'Founders'),
+  TeamDef('トロント', 'ダイノス', true, 'purple', 'Toronto', 'Dinos'),
+  TeamDef('ワシントン', 'ソーサラーズ', true, 'navy', 'Washington', 'Sorcerers'),
+  TeamDef('ダラス', 'アウトローズ', false, 'sky', 'Dallas', 'Outlaws'),
+  TeamDef('デンバー', 'プロスペクターズ', false, 'yellow', 'Denver', 'Prospectors'),
+  TeamDef('サンフランシスコ', 'センチネルズ', false, 'yellow', 'San Francisco', 'Sentinels'),
+  TeamDef('ヒューストン', 'オービッツ', false, 'red', 'Houston', 'Orbits'),
+  TeamDef('ロサンゼルス', 'スクーナーズ', false, 'blue', 'Los Angeles', 'Schooners'),
+  TeamDef('ロサンゼルス', 'ショータイム', false, 'purple', 'Los Angeles', 'Showtime'),
+  TeamDef('メンフィス', 'コディアックス', false, 'sky', 'Memphis', 'Kodiaks'),
+  TeamDef('ミネソタ', 'ハウラーズ', false, 'green', 'Minnesota', 'Howlers'),
+  TeamDef('ニューオーリンズ', 'ヘロンズ', false, 'navy', 'New Orleans', 'Herons'),
+  TeamDef('オクラホマシティ', 'トルネードズ', false, 'sky', 'Oklahoma City', 'Tornadoes'),
+  TeamDef('フェニックス', 'フレアーズ', false, 'orange', 'Phoenix', 'Flares'),
+  TeamDef('ポートランド', 'パスファインダーズ', false, 'red', 'Portland', 'Pathfinders'),
+  TeamDef('サクラメント', 'クラウンズ', false, 'purple', 'Sacramento', 'Crowns'),
+  TeamDef('サンアントニオ', 'ラングラーズ', false, 'navy', 'San Antonio', 'Wranglers'),
+  TeamDef('ユタ', 'リズムズ', false, 'lime', 'Utah', 'Rhythms'),
 ];
 
 /// 市場の大きさ([teamDefs] と同じ順)。スポンサーとグッズの収入に掛かる(平均はほぼ1)。
@@ -94,8 +99,13 @@ const staffCosts = [10, 30, 60];
 
 /// 名前と力のあるコーチ(自分のチームだけが雇う。ほかのチームは段階だけ)。
 class Coach {
-  const Coach({required this.name, required this.role, required this.rating});
-  final String name;
+  const Coach({required String name, required this.role, required this.rating}) : nameJa = name;
+
+  /// 保存している名前(日本語)。得意な方針はこちらから決める(言語で変えない)。
+  final String nameJa;
+
+  /// 今の言語で見せる名前。
+  String get name => localName(nameJa);
   final Staff role;
 
   /// 力(40〜99)。80以上が一流、65以上が良い。
@@ -110,7 +120,7 @@ class Coach {
   /// 1シーズンの給料(10万ドル)。力が高いほど、ぐっと高くなる。
   int get salary => math.max(5, ((rating - 45) * (rating - 45) / 30).round());
 
-  Map<String, dynamic> toJson() => {'n': name, 'r': role.index, 'v': rating};
+  Map<String, dynamic> toJson() => {'n': nameJa, 'r': role.index, 'v': rating};
   static Coach fromJson(Map<String, dynamic> j) => Coach(
         name: j['n'] as String,
         role: Staff.values[((j['r'] as int?) ?? 0).clamp(0, Staff.values.length - 1)],
@@ -465,9 +475,13 @@ List<Player> lineup(List<Player> roster) {
 /// 1試合の結果。
 /// ボックススコアの1行(自分のチームの試合だけ残す)。
 class BoxLine {
-  const BoxLine(this.name, this.pos, this.min, this.pts, this.reb, this.ast,
+  const BoxLine(this.nameJa, this.pos, this.min, this.pts, this.reb, this.ast,
       {this.fgm = 0, this.fga = 0, this.tpm = 0, this.tpa = 0, this.ftm = 0, this.fta = 0, this.stl = 0, this.blk = 0, this.tov = 0, this.pm = 0});
-  final String name;
+  /// 保存している名前(日本語)。
+  final String nameJa;
+
+  /// 今の言語で見せる名前。
+  String get name => localName(nameJa);
   final String pos;
   final int min, pts, reb, ast;
   final int fgm, fga, tpm, tpa, ftm, fta, stl, blk, tov;
@@ -478,7 +492,7 @@ class BoxLine {
   /// 試合の働き(ゲームスコア。点・シュート・リバウンド・アシスト・スティール・ブロック・ミスから)。試合の最優秀選手を選ぶのに使う。
   double get gameScore => pts + 0.4 * fgm - 0.7 * fga - 0.4 * (fta - ftm) + 0.5 * reb + stl + 0.7 * ast + 0.7 * blk - tov;
 
-  List<Object> toJson() => [name, pos, min, pts, reb, ast, fgm, fga, tpm, tpa, ftm, fta, stl, blk, tov, pm];
+  List<Object> toJson() => [nameJa, pos, min, pts, reb, ast, fgm, fga, tpm, tpa, ftm, fta, stl, blk, tov, pm];
   static BoxLine fromJson(List j) {
     // 前の版の保存は6つだけ
     int at(int i) => i < j.length ? j[i] as int : 0;
@@ -736,7 +750,7 @@ const minutesByOrder = [34, 33, 32, 30, 28, 22, 18, 14, 10, 8, 6, 3, 2, 0, 0];
     if (mins[i] <= 0) continue;
     final sh = shootingOf(order[i], pts[i], r);
     final pm = ((margin + r.nextInt(9) - 4) * mins[i] / 48).round();
-    lines?.add(BoxLine(order[i].name, order[i].pos.short, mins[i], pts[i], reb[i], ast[i],
+    lines?.add(BoxLine(order[i].nameJa, order[i].pos.short, mins[i], pts[i], reb[i], ast[i],
         fgm: sh.fgm, fga: sh.fga, tpm: sh.tpm, tpa: sh.tpa, ftm: sh.ftm, fta: sh.fta, stl: stl[i], blk: blk[i], tov: tov[i], pm: pm));
     if (count) {
       order[i].stats

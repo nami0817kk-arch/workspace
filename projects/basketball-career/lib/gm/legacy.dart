@@ -87,7 +87,7 @@ List<LegendCard> legendsOf(Career c) {
     }
     final pers = personalityOf(p);
     out.add(LegendCard(
-      name: p.name,
+      name: p.nameJa,
       pos: p.pos.short,
       pts: p.careerTotals.pts,
       seasons: withMe.length,

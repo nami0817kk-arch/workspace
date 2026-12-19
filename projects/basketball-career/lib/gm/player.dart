@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
+import 'names.dart';
 import 'rng.dart';
 
 /// ポジション。ガード(PG・SG)、ウイング(SF)、ビッグ(PF・C)。
@@ -190,6 +192,11 @@ const minRoster = 10;
 
 /// 10万ドルを「4900万ドル」「1.4億ドル」のように見せる。
 String money(int m) {
+  // 英語は百万ドル(M)で。単位は10万ドルなので小数1けたで正確に出せる($49M・$1.4M・$200.4M)
+  if (isEn) {
+    final s = (m.abs() / 10).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+    return '${m < 0 ? '-' : ''}\$${s}M';
+  }
   if (m.abs() >= 1000) {
     // 単位は10万ドルなので、小数3けたで正確に出せる(1.95億と2.04億を、どちらも「2億」にしない)
     final s = (m / 1000).toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
@@ -220,7 +227,7 @@ String potentialGrade(int ovr, int pot, int age) {
 class Player {
   Player({
     required this.id,
-    required this.name,
+    required String name,
     required this.pos,
     required this.age,
     required this.ovr,
@@ -250,7 +257,8 @@ class Player {
     List<List<int>>? career,
     this.focus,
     this.traitsKnown = false,
-  })  : career = career ?? [],
+  })  : nameJa = name,
+        career = career ?? [],
         attrs = attrs ?? makeAttrs(pos, _idNoise(id)),
         stats = stats ?? Stats(),
         prev = prev ?? Stats();
@@ -265,7 +273,12 @@ class Player {
   }
 
   final int id;
-  final String name;
+
+  /// 保存している名前(日本語)。名前が重ならないかの判定・永久欠番など、遊びの計算はこちらで見る(言語で結果を変えない)。
+  final String nameJa;
+
+  /// 今の言語で見せる名前。
+  String get name => localName(nameJa);
   final Pos pos;
   int age;
 
@@ -398,7 +411,7 @@ class Player {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'n': name,
+        'n': nameJa,
         'p': pos.index,
         'a': age,
         'o': ovr,

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
+
 import 'combos.dart';
 import 'difficulty.dart';
 import 'eras.dart';
@@ -438,7 +440,7 @@ class Career {
     c.ownerType = OwnerType.values[(seed * 7 + c.mine) % OwnerType.values.length];
     // はじめのコーチ陣はみな「良い」。ヘッドコーチは70ちょうど(強さを変えないので、どのチームを選んでも同じリーグ)
     c.me.coaches = [
-      for (final x in c._makeCoaches(-1, start: true)) x.role == Staff.coach ? Coach(name: x.name, role: x.role, rating: 70) : x,
+      for (final x in c._makeCoaches(-1, start: true)) x.role == Staff.coach ? Coach(name: x.nameJa, role: x.role, rating: 70) : x,
     ];
     c.coachPool = c._makeCoaches(0, start: false);
     c.startRank = c.strengthRank(c.mine);
@@ -1125,8 +1127,9 @@ class Career {
         hype = (hype + 4).clamp(0, 100);
         me.chem = (me.chem + 2).clamp(0, 100);
         // 名前と在籍は、送ったときの題と本文から読む(選手はもう引退していて、どこにもいない)
-        final name = m.title.split('の引退を').first;
-        final tenure = int.tryParse(RegExp(r'このチームで(\d+)シーズン').firstMatch(m.body)?.group(1) ?? '') ?? 0;
+        // 英語の題(Send-off for 名前)からも読む。名前は保存の形(日本語)に戻して比べる
+        final name = rawNameOf(m.title.contains('の引退を') ? m.title.split('の引退を').first : m.title.replaceFirst('Send-off for ', ''));
+        final tenure = int.tryParse(RegExp(r'(?:このチームで|with this team for )(\d+)').firstMatch(m.body)?.group(1) ?? '') ?? 0;
         if (m.player != null && !retiredNames.contains(name)) {
           retiredNumbers.add([jerseyOfId(m.player!), season, tenure]);
           retiredNames.add(name);
@@ -2434,7 +2437,7 @@ class Career {
   void _noteRetiree(Player p) {
     // 望みを満たして長くいた自分の選手は、力が落ちていてもコーチ候補に戻ってくる(C-2)
     final mineLong = me.roster.contains(p) && p.tenure >= 3 && wishMet(this, p, me);
-    if ((p.ovr >= 62 || mineLong) && retirees.length < 4) retirees.add([p.name, math.max(p.ovr, 62)]);
+    if ((p.ovr >= 62 || mineLong) && retirees.length < 4) retirees.add([p.nameJa, math.max(p.ovr, 62)]);
   }
 
   /// 望みが分かっている選手(面談・契約の話し合い・自分のチームにしばらくいる。C-2)。
@@ -2490,7 +2493,7 @@ class Career {
     final withMe = p.career.where((r) => r[1] == this.mine).length;
     if (withMe >= 4) {
       retiredNumbers.add([jerseyOf(p), season, withMe]);
-      retiredNames.add(p.name);
+      retiredNames.add(p.nameJa);
       _log('永久欠番: ${p.name}の背番号${jerseyOf(p)}(自分のチームで$withMeシーズン)');
       _mail(Sender.owner, '${p.name}の背番号を永久欠番に', '${p.name}は$withMeシーズン、チームでプレーした。背番号${jerseyOf(p)}を永久欠番にする。');
     }
@@ -2594,14 +2597,14 @@ class Career {
   /// リーグの中で使っている名前(同じ名前の選手が2人いないように)。
   Set<String> get _usedNames => {
         for (final t in teams)
-          for (final p in t.roster) p.name,
-        for (final p in freeAgents) p.name,
-        for (final p in prospects) p.player.name,
+          for (final p in t.roster) p.nameJa,
+        for (final p in freeAgents) p.nameJa,
+        for (final p in prospects) p.player.nameJa,
       };
 
   /// まだ使われていない名前を作る(20回試して、だめなら重なってもよい)。
   String _uniqueName([List<Player> building = const []]) {
-    final used = {..._usedNames, for (final p in building) p.name};
+    final used = {..._usedNames, for (final p in building) p.nameJa};
     var n = randomName(rng);
     for (var i = 0; i < 20 && used.contains(n); i++) {
       n = randomName(rng);
@@ -4087,11 +4090,14 @@ class Career {
         _toHall(p, t.index);
         _noteRetiree(p);
         if (t.index == mine) news.add('${p.name}(${p.age}歳)が引退した');
-        if (t.index == mine && !retiredNames.contains(p.name) && (p.tenure >= 5 || (p.tenure >= 3 && p.allStars >= 2))) {
-          _mail(Sender.owner, '${p.name}の引退を、どう送り出すか',
-              '${p.name}(${p.age}歳)がこのチームで${p.tenure}シーズンを過ごし、引退した。${p.allStars > 0 ? 'オールスター${p.allStars}回。' : ''}\n'
-              '背番号${jerseyOf(p)}を永久欠番にすると、人気(+4)とチームの相性(+2)が上がる。記念の映像を流すだけなら、人気が少し上がる(+1)。',
-              kind: MsgKind.offRetire, choices: ['背番号${jerseyOf(p)}を永久欠番にする', '記念の映像を流す'], player: p.id);
+        if (t.index == mine && !retiredNames.contains(p.nameJa) && (p.tenure >= 5 || (p.tenure >= 3 && p.allStars >= 2))) {
+          // 題と本文は、答えたときに名前と在籍を読み戻す(上の offRetire)。形を変えるときは両方を直す
+          _mail(Sender.owner, tr('${p.name}の引退を、どう送り出すか', 'Send-off for ${p.name}'),
+              tr('${p.name}(${p.age}歳)がこのチームで${p.tenure}シーズンを過ごし、引退した。${p.allStars > 0 ? 'オールスター${p.allStars}回。' : ''}\n'
+                  '背番号${jerseyOf(p)}を永久欠番にすると、人気(+4)とチームの相性(+2)が上がる。記念の映像を流すだけなら、人気が少し上がる(+1)。',
+                  '${p.name} (age ${p.age}) has retired after playing with this team for ${plural(p.tenure, 'season')}.${p.allStars > 0 ? ' ${plural(p.allStars, 'All-Star selection')}.' : ''}\n'
+                  'Retiring jersey #${jerseyOf(p)} raises fan hype (+4) and team chemistry (+2). Just playing a tribute video raises hype a little (+1).'),
+              kind: MsgKind.offRetire, choices: [tr('背番号${jerseyOf(p)}を永久欠番にする', 'Retire jersey #${jerseyOf(p)}'), tr('記念の映像を流す', 'Play a tribute video')], player: p.id);
         }
         if (p.ovr >= 72 || t.index == mine) _log('引退: ${p.name}(${t.def.short}・${p.age}歳)');
       }
@@ -4139,7 +4145,7 @@ class Career {
     final main = makeProspects(rng, nextId, order.length + 8, name: _uniqueName, cls: draftClassFor(season));
     // 層を厚くする(2巡目の後半にも選ぶ余地を残す)。リーグの続きをずらさないよう、別の乱数で作る
     final deepRng = Rng(seed * 104723 + season * 613 + 29);
-    final used = {..._usedNames, for (final p in main) p.player.name};
+    final used = {..._usedNames, for (final p in main) p.player.nameJa};
     String deepName() {
       var n = randomName(deepRng);
       for (var i = 0; i < 200 && used.contains(n); i++) {
@@ -5787,7 +5793,7 @@ class Career {
     final gm = gmPerson(team);
     final amp = eyeOf(gm).noise;
     var g = 7;
-    for (final u in gm.name.codeUnits) {
+    for (final u in gm.nameJa.codeUnits) {
       g = (g * 31 + u) & 0x7fffffff;
     }
     return (p) {

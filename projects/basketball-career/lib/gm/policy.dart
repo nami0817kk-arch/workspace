@@ -56,7 +56,7 @@ double teamAxisFit(List<Player> top, PolicyAxis axis, int choice) {
 /// ヘッドコーチの得意な方針(軸ごとの選択)。名前から決める(同じコーチなら同じ)。
 List<int> coachFavorite(Coach hc) {
   var h = 7;
-  for (final u in hc.name.codeUnits) {
+  for (final u in hc.nameJa.codeUnits) {
     h = (h * 31 + u) & 0x7fffffff;
   }
   return [for (var i = 0; i < PolicyAxis.values.length; i++) (h ~/ (i * 3 + 1)) % 3];

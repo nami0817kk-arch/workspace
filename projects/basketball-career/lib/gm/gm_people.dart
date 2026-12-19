@@ -31,7 +31,7 @@ enum GmEye {
 /// [p] の見る目(名前から決まる。鋭い3割・ふつう4割半・甘い2割半)。
 GmEye eyeOf(GmPerson p) {
   var h = 17;
-  for (final u in p.name.codeUnits) {
+  for (final u in p.nameJa.codeUnits) {
     h = (h * 131 + u) & 0x7fffffff;
   }
   final x = h % 20;
@@ -59,8 +59,13 @@ GmTemper temperOf(GmPerson p) => switch (p.style) {
 
 /// ほかのチームの GM(名前と型)。
 class GmPerson {
-  const GmPerson(this.name, this.style);
-  final String name;
+  const GmPerson(this.nameJa, this.style);
+
+  /// 名前(日本語)。見る目はこちらから決める(言語で変えない)。
+  final String nameJa;
+
+  /// 今の言語で見せる名前。
+  String get name => localName(nameJa);
   final GmStyle style;
 }
 
