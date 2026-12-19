@@ -82,8 +82,7 @@ class Board {
 
   int at(Place p, Role r) => counts[_i(p, r)];
 
-  int guardAt(Place p) =>
-      Role.values.fold(0, (s, r) => s + at(p, r) * r.guard);
+  int guardAt(Place p) => guardPower((r) => at(p, r));
   int weightAt(Place p) =>
       Role.values.fold(0, (s, r) => s + at(p, r) * r.weight);
 
@@ -171,7 +170,7 @@ Outcome cross(Board b, Move m, {required int capacity, required bool island}) {
   if (!next.safeAt(m.from)) {
     return Escaped(m.from, next.guardAt(m.from), next.weightAt(m.from));
   }
-  final g = m.load.entries.fold(0, (s, e) => s + e.key.guard * e.value);
+  final g = guardPower((r) => m.load[r] ?? 0);
   final w = m.load.entries.fold(0, (s, e) => s + e.key.weight * e.value);
   if (!isSafe(g, w)) return Escaped(null, g, w);
   if (!next.safeAt(m.to)) {

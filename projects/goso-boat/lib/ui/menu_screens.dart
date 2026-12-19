@@ -266,6 +266,8 @@ class _WorldCard extends StatelessWidget {
             Text(
               world.no == 8 && !progress.nightmareOpen
                   ? context.l10n.nightmareLock(Progress.nightmareStars, progress.starsBeforeNightmare)
+                  : world.no == 9
+                  ? context.l10n.world9Lock
                   : context.l10n.lockedHint,
               style: const TextStyle(fontSize: 12, color: Palette.dim, fontWeight: FontWeight.w700),
             ),

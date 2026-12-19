@@ -227,6 +227,8 @@
   "descPrisoner": "見張りが1人分要る",
   "descBoss": "1人で見張りが2人分要る",
   "descCuffed": "2人で見張り2人分。舟の席を2つ使う",
+  "roleRookie": "新人警官",
+  "descRookie": "見張り1人分。舟を漕げる。ただし、ほかの見張りと一緒のときだけ見張れる",
   "world1": "川べり",
   "world2": "看守長",
   "world3": "手錠",
@@ -251,6 +253,9 @@
   "intro7Body": "中州に、看守長も警察犬もボスも手錠の2人も。\nこれまでの決まりを全部使って渡しきる。",
   "intro8Title": "鬼門",
   "intro8Body": "全部の組み合わせを解いて選び抜いた、最難関だけの舞台。\n最短で渡れたら本物。",
+  "world9": "新人警官",
+  "intro9Title": "新人警官が来た",
+  "intro9Body": "新人警官は舟を漕げて、見張り1人分。\nでも、ほかの見張り（警官・看守長・警察犬）と一緒のときだけ見張れる。\n新人警官と囚人だけになると、岸でも舟の上でも逃げる。",
   "hintWithAd": "動画で\nヒント",
   "hintDeclined": "動画を最後まで見るとヒントが出る",
   "removeAds": "広告を消す（{price}）",
@@ -289,6 +294,17 @@
   "newRecord": "新記録！",
   "placeBoat": "舟",
   "lockedHint": "前の面を解くと開く",
+  "world9Lock": "舞台7を解くと開く",
+  "world9Open": "舞台9「新人警官」が開いた！",
+  "failRookieBoat": "舟の上で 新人警官だけでは見張れない。\n囚人が川へ飛び込んだ。",
+  "failRookie": "{place}で 新人警官だけでは見張れなかった。",
+  "@failRookie": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "hintNoAd": "動画の準備ができていません。少し待ってもう一度",
   "daily": "今日の1問（{id}）",
   "@daily": {
@@ -472,6 +488,8 @@
   "achDesc_perfect7": "舞台7「総力戦」の全面を星3で解く",
   "ach_perfect8": "鬼門の達人",
   "achDesc_perfect8": "舞台8「鬼門」の全面を星3で解く",
+  "ach_perfect9": "新人教育係",
+  "achDesc_perfect9": "舞台9「新人警官」の全面を星3で解く",
   "ach_firstTryThree": "一発護送",
   "achDesc_firstTryThree": "1回目の挑戦で星3を取る",
   "ach_nightmareNoUndo": "戻らない勇気",

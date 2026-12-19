@@ -238,6 +238,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get descCuffed => '2人で見張り2人分。舟の席を2つ使う';
 
   @override
+  String get roleRookie => '新人警官';
+
+  @override
+  String get descRookie => '見張り1人分。舟を漕げる。ただし、ほかの見張りと一緒のときだけ見張れる';
+
+  @override
   String get world1 => '川べり';
 
   @override
@@ -310,6 +316,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get intro8Body => '全部の組み合わせを解いて選び抜いた、最難関だけの舞台。\n最短で渡れたら本物。';
+
+  @override
+  String get world9 => '新人警官';
+
+  @override
+  String get intro9Title => '新人警官が来た';
+
+  @override
+  String get intro9Body =>
+      '新人警官は舟を漕げて、見張り1人分。\nでも、ほかの見張り（警官・看守長・警察犬）と一緒のときだけ見張れる。\n新人警官と囚人だけになると、岸でも舟の上でも逃げる。';
 
   @override
   String get hintWithAd => '動画で\nヒント';
@@ -387,6 +403,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get lockedHint => '前の面を解くと開く';
+
+  @override
+  String get world9Lock => '舞台7を解くと開く';
+
+  @override
+  String get world9Open => '舞台9「新人警官」が開いた！';
+
+  @override
+  String get failRookieBoat => '舟の上で 新人警官だけでは見張れない。\n囚人が川へ飛び込んだ。';
+
+  @override
+  String failRookie(String place) {
+    return '$placeで 新人警官だけでは見張れなかった。';
+  }
 
   @override
   String get hintNoAd => '動画の準備ができていません。少し待ってもう一度';
@@ -653,6 +683,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get achDesc_perfect8 => '舞台8「鬼門」の全面を星3で解く';
+
+  @override
+  String get ach_perfect9 => '新人教育係';
+
+  @override
+  String get achDesc_perfect9 => '舞台9「新人警官」の全面を星3で解く';
 
   @override
   String get ach_firstTryThree => '一発護送';

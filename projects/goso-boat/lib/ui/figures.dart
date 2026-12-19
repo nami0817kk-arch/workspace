@@ -59,6 +59,8 @@ class _FigurePainter extends CustomPainter {
         _officer(canvas, chief: false);
       case Role.chief:
         _officer(canvas, chief: true);
+      case Role.rookie:
+        _officer(canvas, chief: false, rookie: true);
       case Role.dog:
         _dog(canvas);
       case Role.prisoner:
@@ -85,9 +87,9 @@ class _FigurePainter extends CustomPainter {
     }
   }
 
-  void _officer(Canvas c, {required bool chief}) {
-    final uniform = chief ? const Color(0xFF1B2F63) : const Color(0xFF2B4FA8);
-    _legs(c, fill(chief ? const Color(0xFF14244D) : const Color(0xFF223F86)));
+  void _officer(Canvas c, {required bool chief, bool rookie = false}) {
+    final uniform = chief ? const Color(0xFF1B2F63) : rookie ? const Color(0xFF4F7FD6) : const Color(0xFF2B4FA8);
+    _legs(c, fill(chief ? const Color(0xFF14244D) : rookie ? const Color(0xFF3A63B0) : const Color(0xFF223F86)));
     final body = RRect.fromRectAndRadius(const Rect.fromLTWH(11, 27, 18, 16), const Radius.circular(5));
     c.drawRRect(body, fill(uniform));
     c.drawRRect(body, _stroke);
@@ -97,6 +99,25 @@ class _FigurePainter extends CustomPainter {
       for (final x in [11.0, 25.0]) {
         c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, 27, 4, 3), const Radius.circular(1)), fill(Palette.gold));
       }
+    } else if (rookie) {
+      // 若葉マーク（警棒はまだ持たない）
+      final leaf = Path()
+        ..moveTo(16, 30)
+        ..lineTo(19, 32)
+        ..lineTo(19, 37)
+        ..lineTo(16, 35)
+        ..close();
+      final leaf2 = Path()
+        ..moveTo(16, 30)
+        ..lineTo(13, 32)
+        ..lineTo(13, 37)
+        ..lineTo(16, 35)
+        ..close();
+      c.drawPath(leaf2, fill(const Color(0xFFF2C400)));
+      c.drawPath(leaf, fill(const Color(0xFF2E9E4F)));
+      c.drawPath(leaf2, _stroke..strokeWidth = 0.8);
+      c.drawPath(leaf, _stroke);
+      _stroke.strokeWidth = 1.5;
     } else {
       // 警棒
       c.save();

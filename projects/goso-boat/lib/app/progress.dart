@@ -25,6 +25,7 @@ const worlds = [
   WorldInfo(6),
   WorldInfo(7, role: Role.boss),
   WorldInfo(8, role: Role.chief),
+  WorldInfo(9, role: Role.rookie),
 ];
 
 WorldInfo worldOf(Level l) => worlds[l.world - 1];
@@ -65,10 +66,12 @@ class Progress extends ChangeNotifier {
   bool get nightmareOpen => unlockAll || starsBeforeNightmare >= nightmareStars;
 
   /// 1つ前の面を解いていれば遊べる。舞台8の1面目だけは星も要る。
+  /// 舞台9（1.1.0 で追加）は鬼門の後ろに並ぶが、1面目は舞台7の最後を解けば開く。
   bool unlocked(Level l) {
     if (unlockAll) return true;
     final i = levels.indexOf(l);
     if (i <= 0) return true;
+    if (l.world == 9 && levels[i - 1].world != 9) return cleared(levels.lastWhere((x) => x.world == 7));
     if (!cleared(levels[i - 1])) return false;
     if (l.world == 8 && levels[i - 1].world != 8) return nightmareOpen;
     return true;

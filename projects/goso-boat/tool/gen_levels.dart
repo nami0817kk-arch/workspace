@@ -11,6 +11,7 @@
 //      （2026-09-26 ユーザー指示「全体的に難易度とステージを増やしたい」で、
 //       6舞台×10面 → 8舞台・120面にし、易しい側の4分の1を使わないようにした）
 //   4. 舞台8「鬼門」は、他の舞台で使っていない組み合わせから最難関だけを集める
+//   5. 舞台9「新人警官」（1.1.0）は鬼門のあとに作る。舞台1〜8は 1.0 と同じ面のまま
 // ignore_for_file: avoid_print
 import 'dart:convert';
 import 'dart:io';
@@ -21,7 +22,7 @@ import 'package:goso_boat/engine/rules.dart';
 
 class World {
   const World(this.no, this.name, this.count, this.accepts,
-      {this.island = false, this.maxPar = 23, this.maxExtras = 2, this.intro = true});
+      {this.island = false, this.maxPar = 23, this.maxExtras = 2, this.intro = true, this.alsoIsland = false});
   final int no;
   final String name;
   final int count;
@@ -34,21 +35,31 @@ class World {
 
   /// 1面目を易しい導入面にするか。
   final bool intro;
+
+  /// 中州なしの面に、中州ありの面（最短 [maxPar] まで）も混ぜて選ぶか。
+  final bool alsoIsland;
 }
 
 int n(Map<Role, int> c, Role r) => c[r] ?? 0;
 bool none(Map<Role, int> c, List<Role> rs) => rs.every((r) => n(c, r) == 0);
 
+// 舞台1〜8は新人警官（1.1.0 で追加）を含めない。1.0 の面をそのまま保つため。
+bool noRookie(Map<Role, int> c) => n(c, Role.rookie) == 0;
+
 final worlds = [
-  World(1, '川べり', 12, (c) => none(c, [Role.chief, Role.dog, Role.boss, Role.cuffed])),
-  World(2, '看守長', 15, (c) => n(c, Role.chief) > 0 && none(c, [Role.dog, Role.boss, Role.cuffed])),
-  World(3, '手錠', 15, (c) => n(c, Role.cuffed) > 0 && none(c, [Role.dog, Role.boss])),
-  World(4, 'ボス', 15, (c) => n(c, Role.boss) > 0 && none(c, [Role.dog, Role.cuffed])),
-  World(5, '警察犬', 15, (c) => n(c, Role.dog) > 0, maxExtras: 3),
-  World(6, '中州', 15, (c) => none(c, [Role.dog, Role.boss]), island: true, maxPar: 26),
-  World(7, '総力戦', 15, (c) => [Role.chief, Role.dog, Role.boss, Role.cuffed].where((r) => n(c, r) > 0).length >= 2,
+  World(1, '川べり', 12, (c) => noRookie(c) && none(c, [Role.chief, Role.dog, Role.boss, Role.cuffed])),
+  World(2, '看守長', 15, (c) => noRookie(c) && n(c, Role.chief) > 0 && none(c, [Role.dog, Role.boss, Role.cuffed])),
+  World(3, '手錠', 15, (c) => noRookie(c) && n(c, Role.cuffed) > 0 && none(c, [Role.dog, Role.boss])),
+  World(4, 'ボス', 15, (c) => noRookie(c) && n(c, Role.boss) > 0 && none(c, [Role.dog, Role.cuffed])),
+  World(5, '警察犬', 15, (c) => noRookie(c) && n(c, Role.dog) > 0, maxExtras: 3),
+  World(6, '中州', 15, (c) => noRookie(c) && none(c, [Role.dog, Role.boss]), island: true, maxPar: 26),
+  World(7, '総力戦', 15, (c) => noRookie(c) && [Role.chief, Role.dog, Role.boss, Role.cuffed].where((r) => n(c, r) > 0).length >= 2,
       island: true, maxPar: 30, maxExtras: 3),
 ];
+
+/// 舞台9「新人警官」（1.1.0）。鬼門のあとに作る（舞台1〜8の選び方と乱数の流れを変えないため）。
+/// 舞台7を解くと開くので、中州の面も混ぜて舞台7に近い難しさまで上げる。
+final rookieWorld = World(9, '新人警官', 15, (c) => n(c, Role.rookie) > 0, maxExtras: 2, alsoIsland: true, maxPar: 26);
 const extremeCount = 18; // 舞台8「鬼門」
 
 class Cand {
@@ -74,14 +85,18 @@ Iterable<Map<Role, int>> casts(int maxExtras) sync* {
   for (var p = 0; p <= 6; p++) {
     for (var k = 0; k <= 2; k++) {
       for (var d = 0; d <= 2; d++) {
-        if (p + k == 0 || p + k + d > 6) continue;
+        if (p + k + d > 6) continue;
         for (var c = 0; c <= 6; c++) {
           for (var bo = 0; bo <= 2; bo++) {
             for (var h = 0; h <= 2; h++) {
               // 囚人側の列は6人分まで（手錠の2人は2人分の幅）
               if (c + bo + h == 0 || c + bo + 2 * h > 6) continue;
-              if ([k, d, bo, h].where((x) => x > 0).length > maxExtras) continue;
-              yield {Role.police: p, Role.chief: k, Role.dog: d, Role.prisoner: c, Role.boss: bo, Role.cuffed: h};
+              // 新人警官は一番内側で回す（0人の並びが 1.0 のときと同じ順になるように）
+              for (var r = 0; r <= 2; r++) {
+                if (p + k + r == 0 || p + k + d + r > 6) continue;
+                if ([k, d, bo, h, r].where((x) => x > 0).length > maxExtras) continue;
+                yield {Role.police: p, Role.chief: k, Role.dog: d, Role.prisoner: c, Role.boss: bo, Role.cuffed: h, Role.rookie: r};
+              }
             }
           }
         }
@@ -138,7 +153,7 @@ List<Cand> solveAll({required bool island, required int maxExtras, required int 
 List<Cand> dedupe(List<Cand> cs) {
   final best = <String, Cand>{};
   for (final c in cs) {
-    final k = '${c.a.par}|${c.cap}|${c.reversals}|${Role.values.map((r) => n(c.cast, r) > 0 ? 1 : 0).join()}';
+    final k = '${c.island}|${c.a.par}|${c.cap}|${c.reversals}|${Role.values.map((r) => n(c.cast, r) > 0 ? 1 : 0).join()}';
     final cur = best[k];
     if (cur == null || c.people < cur.people) best[k] = c;
   }
@@ -163,9 +178,12 @@ void main(List<String> args) {
     }
   }
 
-  for (final w in worlds) {
+  void runWorld(World w) {
     // 迷いやすさの計測は重いので、安い見積もりで上位だけに絞ってから回す
-    final all = dedupe(solveAll(island: w.island, maxExtras: w.maxExtras, maxPar: w.maxPar, accepts: w.accepts))
+    final all = dedupe([
+      ...solveAll(island: w.island, maxExtras: w.maxExtras, maxPar: w.maxPar, accepts: w.accepts),
+      if (w.alsoIsland) ...solveAll(island: true, maxExtras: w.maxExtras, maxPar: w.maxPar, accepts: w.accepts),
+    ])
         .where((c) => !used.contains(c.key)) // 前の舞台で使った組み合わせは使わない
         .toList()
       ..sort((x, y) => x.proxy.compareTo(y.proxy));
@@ -203,10 +221,12 @@ void main(List<String> args) {
     emit(w.no, w.name, picked, all.length);
   }
 
+  worlds.forEach(runWorld);
+
   // 舞台8「鬼門」: まだ使っていない組み合わせから、中州なし・中州ありの最難関を半分ずつ
   final extreme = <Cand>[];
   for (final island in [false, true]) {
-    final all = dedupe(solveAll(island: island, maxExtras: 3, maxPar: island ? 30 : 23))
+    final all = dedupe(solveAll(island: island, maxExtras: 3, maxPar: island ? 30 : 23, accepts: noRookie))
         .where((c) => !used.contains(c.key))
         .toList()
       ..sort((x, y) => y.proxy.compareTo(x.proxy));
@@ -219,6 +239,8 @@ void main(List<String> args) {
   }
   extreme.sort((x, y) => x.score.compareTo(y.score));
   emit(8, '鬼門', extreme, extreme.length);
+
+  runWorld(rookieWorld);
 
   if (!dry) {
     const enc = JsonEncoder.withIndent('  ');

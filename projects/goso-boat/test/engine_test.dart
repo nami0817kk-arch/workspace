@@ -53,6 +53,25 @@ void main() {
       expect(go(b, {Role.police: 1, Role.cuffed: 1}, cap: 2), isA<Refused>().having((e) => e.reason, 'reason', RefuseReason.overCapacity));
     });
 
+    test('新人警官は、ほかの見張りがいるときだけ見張れる', () {
+      // 新人と囚人だけの舟は逃げる
+      final b = Board.start({Role.police: 1, Role.rookie: 1, Role.prisoner: 2});
+      expect(go(b, {Role.rookie: 1, Role.prisoner: 1}), isA<Escaped>().having((e) => e.where, 'where', isNull).having((e) => e.guard, 'guard', 0));
+      // 新人と囚人だけの岸も逃げる（警官が去った岸）
+      final b2 = Board.start({Role.police: 1, Role.rookie: 1, Role.prisoner: 1});
+      expect(go(b2, {Role.police: 1}), isA<Escaped>().having((e) => e.where, 'where', Place.left));
+      // 警官と一緒なら2人分
+      final b3 = Board.start({Role.police: 2, Role.rookie: 1, Role.prisoner: 2});
+      expect(go(b3, {Role.police: 1}), isA<Crossed>(), reason: '残った警官1＋新人1で囚人2を見張れる');
+      // 警察犬と一緒でも数える。新人は漕げるので犬を運べる
+      final b4 = Board.start({Role.rookie: 1, Role.dog: 1, Role.prisoner: 1});
+      expect(go(b4, {Role.rookie: 1, Role.dog: 1}), isA<Escaped>(), reason: '残った囚人は見張りなし');
+      expect(go(b4, {Role.rookie: 1, Role.prisoner: 1}), isA<Escaped>(), reason: '舟は新人だけ');
+      final b5 = Board.start({Role.rookie: 1, Role.dog: 1, Role.prisoner: 2});
+      expect(guardPower((r) => b5.at(Place.left, r)), 2);
+      expect(guardPower((r) => r == Role.rookie ? 3 : 0), 0, reason: '新人だけなら何人いても0');
+    });
+
     test('中州のある面は1区間ずつしか進めない', () {
       final b = Board.start(plain);
       expect(go(b, {Role.police: 1}, island: true), isA<Refused>().having((e) => e.reason, 'reason', RefuseReason.notAdjacent));
@@ -84,10 +103,10 @@ void main() {
     final data = jsonDecode(File('assets/levels.json').readAsStringSync()) as Map<String, Object?>;
     final levels = (data['levels']! as List).map((e) => Level.fromJson(e as Map<String, Object?>)).toList();
 
-    test('8舞台・120面（2026-09-26 に60面から増やした）', () {
-      expect(levels, hasLength(120));
-      expect(levels.map((l) => l.id).toSet(), hasLength(120));
-      final perWorld = {1: 12, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15, 7: 15, 8: 18};
+    test('9舞台・135面（2026-09-26 に60→120面、1.1.0 で舞台9の15面を足した）', () {
+      expect(levels, hasLength(135));
+      expect(levels.map((l) => l.id).toSet(), hasLength(135));
+      final perWorld = {1: 12, 2: 15, 3: 15, 4: 15, 5: 15, 6: 15, 7: 15, 8: 18, 9: 15};
       perWorld.forEach((w, count) => expect(levels.where((l) => l.world == w), hasLength(count), reason: '舞台$w'));
     });
 
@@ -105,7 +124,7 @@ void main() {
 
     test('画面に収まる人数（片側の列が6人分まで）', () {
       for (final l in levels) {
-        final guards = l.count(Role.police) + l.count(Role.chief) + l.count(Role.dog);
+        final guards = l.count(Role.police) + l.count(Role.rookie) + l.count(Role.chief) + l.count(Role.dog);
         final captives = l.count(Role.prisoner) + l.count(Role.boss) + l.count(Role.cuffed) * 2;
         expect(guards, lessThanOrEqualTo(6), reason: l.id);
         expect(captives, lessThanOrEqualTo(6), reason: '${l.id}（手錠の2人は2人分の幅）');
