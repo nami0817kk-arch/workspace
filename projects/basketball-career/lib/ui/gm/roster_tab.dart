@@ -108,11 +108,11 @@ class _RosterTabState extends State<RosterTab> {
       const SizedBox(height: 6),
       _tile(Icons.swap_vert_rounded, tr('先発と控えの順', 'Rotation'), me.rotation.isEmpty ? tr('いまは自動', 'Auto') : tr('自分で決めた順', 'Custom'), () => go(RotationScreen(c: c))),
       _tile(Icons.timer_outlined, tr('出場時間', 'Minutes'), me.minutes.isEmpty ? tr('いまは自動', 'Auto') : tr('自分で決めた時間', 'Custom'), () => go(MinutesScreen(c: c))),
-      _tile(Icons.badge_rounded, tr('コーチ陣', 'Coaching staff'), 'HC ${me.coachOf(Staff.coach)?.name ?? coachLevelLabels[me.staffLevel(Staff.coach) - 1]}', () => go(CoachesScreen(c: c))),
-      _tile(Icons.fitness_center_rounded, tr('練習', 'Practice'), tr('強さ ${trainingLabels[me.training]}・重点 ${me.roster.where((p) => p.focus != null).length}人', 'Load ${trainingLabels[me.training]} / Focus ${me.roster.where((p) => p.focus != null).length}'), () => go(TrainingScreen(c: c))),
+      _tile(Icons.badge_rounded, tr('コーチ陣', 'Coaches'), 'HC ${(isEn ? me.coachOf(Staff.coach)?.name.split(' (').first.split(' ').last : me.coachOf(Staff.coach)?.name) ?? coachLevelLabels[me.staffLevel(Staff.coach) - 1]}', () => go(CoachesScreen(c: c))),
+      _tile(Icons.fitness_center_rounded, tr('練習', 'Practice'), tr('強さ ${trainingLabels[me.training]}・重点 ${me.roster.where((p) => p.focus != null).length}人', trainingLabels[me.training]), () => go(TrainingScreen(c: c))),
       _tile(Icons.groups_rounded, tr('チームの相性', 'Chemistry'), tr('${me.chem}(強さ ${me.chemEffect >= 0 ? '+' : ''}${me.chemEffect.toStringAsFixed(1)})', '${me.chem} (power ${me.chemEffect >= 0 ? '+' : ''}${me.chemEffect.toStringAsFixed(1)})'), () => _chemSheet(context, car)),
       _tile(Icons.tune_rounded, tr('チームの方針', 'Philosophy'), me.policy.every((x) => x == 1) ? tr('いまは全部ふつう', 'All normal') : tr('強さ ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(1)}', 'Power ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(1)}'), () => go(PolicyScreen(c: c))),
-      _tile(Icons.table_chart_rounded, tr('チームの成績', 'Team stats'), tr('シュート・スティールなど', 'Shooting, steals, etc.'), () => go(StatsScreen(c: c))),
+      _tile(Icons.table_chart_rounded, tr('チームの成績', 'Team stats'), tr('シュート・スティールなど', 'Splits'), () => go(StatsScreen(c: c))),
     ]);
     final lineup = _sort == RosterSort.lineup;
     final starters = lineup ? bySlot(order.take(5).toList()) : <(Pos, Player)>[];

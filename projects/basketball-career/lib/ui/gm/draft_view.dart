@@ -350,7 +350,7 @@ class _DraftViewState extends State<DraftView> {
                           child: fitText(pl.name, style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        if (p.scouted) ...[const SizedBox(width: 4), PopIn(child: Tag(tr('調査済', 'Scouted'), color: GmColors.gold))],
+                        if (p.scouted) ...[const SizedBox(width: 4), PopIn(child: isEn ? const Icon(Icons.verified_rounded, size: 16, color: GmColors.gold) : const Tag('調査済', color: GmColors.gold))],
                       ],
                     ),
                     Text(pl.pos.short, style: const TextStyle(fontSize: 11, color: GmColors.sub)),

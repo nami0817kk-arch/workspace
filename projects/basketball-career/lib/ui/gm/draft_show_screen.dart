@@ -162,7 +162,7 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', '${pl.pos.short}, age ${pl.age} ${revealOf(mine)}'), style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(tr('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', '${pl.pos.short}, age ${pl.age} / ${revealOf(mine)}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   Text(
                     tr('本当の力 OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}(見えていた幅 ${shown(mine.ovrLo)}〜${shown(mine.ovrHi)}・${shown(mine.potLo)}〜${shown(mine.potHi)})',
                         'True ratings: OVR ${shown(pl.ovr)}, POT ${shown(pl.pot)} (shown range ${shown(mine.ovrLo)}-${shown(mine.ovrHi)}, ${shown(mine.potLo)}-${shown(mine.potHi)})'),
