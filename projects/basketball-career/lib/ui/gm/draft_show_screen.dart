@@ -200,7 +200,7 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${p.player.name}(${p.player.pos.short})',
+                        tr('${p.player.name}(${p.player.pos.short})', '${p.player.name} (${p.player.pos.short})'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: board.contains(p.player.id) ? GmColors.bad : null),

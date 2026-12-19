@@ -777,7 +777,7 @@ class _TradeTabState extends State<TradeTab> {
       children: [
         TeamBadge(team: _partner, size: 26),
         const SizedBox(width: 6),
-        Flexible(child: fitText('${them.name}(${them.mode.label})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
+        Flexible(child: fitText(tr('${them.name}(${them.mode.label})', '${them.name} (${them.mode.label})'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
         const SizedBox(width: 6),
         Icon(trustV >= 25 ? Icons.sentiment_very_satisfied_rounded : trustV <= -25 ? Icons.sentiment_very_dissatisfied_rounded : Icons.sentiment_neutral_rounded,
             size: 16, color: trustV >= 25 ? GmColors.good : trustV <= -25 ? GmColors.bad : GmColors.sub),

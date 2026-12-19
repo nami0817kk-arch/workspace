@@ -38,7 +38,7 @@ class SkillsScreen extends StatelessWidget {
                         ),
                       ),
                       for (final s in Skill.values) ...[
-                        SectionTitle('${s.label}(${car.skillOf(s)}/$skillMax)'),
+                        SectionTitle('${s.label}${tr('', ' ')}(${car.skillOf(s)}/$skillMax)'),
                         Card(
                           child: Padding(
                             padding: const EdgeInsets.all(12),

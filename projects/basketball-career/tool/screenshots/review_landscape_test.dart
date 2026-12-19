@@ -389,7 +389,7 @@ void main() {
     }
     await _shoot(t, '5b_policy', await _with(mid), act: (t) async {
       await _tap(t, tr('チーム', 'Team'), first: true);
-      await _tap(t, tr('チームの方針', 'Team philosophy'));
+      await _tap(t, tr('チームの方針', 'Philosophy'));
     });
     await _shoot(t, '5c_team_tiles', await _with(mid), act: (t) async {
       await _tap(t, tr('チーム', 'Team'), first: true);

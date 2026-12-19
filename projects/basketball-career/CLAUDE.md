@@ -18,7 +18,7 @@
 - テストは CI(`.github/workflows/basketball-ci.yml`)。**CI の `flutter analyze` は info でも落ちる。** 手元は `W:` から `dart analyze lib test tool` まで。
 - 出す先は iOS のみ。**2026-11-11 に仕様を作り直した**(正は仕様書 https://claude.ai/artifact/TGaLDo2xByJXcikWKagFr2 、画面の見本 https://claude.ai/artifact/9DH5ZE6Mv1FZFxNQxTaeGc )。
   横画面だけ・英語対応・配信147か国・難しさ3段階・課金(仕様書は3種だったが、**2026-11-23 ユーザー決定で最初の公開は「広告を消す」370円だけ**。保存の枠・自分の選手は作らない)などが決まっている。
-  作る順番は仕様書の「作る順番」。**1回目(横画面・左メニュー・新しい名前・難しさ)は実装済み。** 画面は今も日本語のみ(英語は7回目)。
+  作る順番は仕様書の「作る順番」。**1回目(横画面・左メニュー・新しい名前・難しさ)は実装済み。** 英語は 1.1.0(2026-12-19)で入れた(下の「英語(1.1.0)」)。
 
 ## 遊び方(`lib/gm/`)
 
@@ -78,7 +78,7 @@
   `assets/faces/hair/<顔>_h<髪>[g].webp`(234枚、g は白髪)、192px・計3.6MB。書き出しは charmaker の `export_app.py`。顔の型を足すときは `faceTypes` と絵を一緒に足す
   (全部の組み合わせの絵があるかは `player_face_test` が確かめる)。22歳まではひげなし、33歳から白髪(戻らない)。
   効果音は波形をコードで作って鳴らす(`lib/sound/sound.dart`、`Sfx`。再生は `audioplayers`、設定のスイッチ `gmSound`)。**実機では未確認。BGM は素材の権利の確認が要るので未実装。**
-  まだ無い: Game Center・英語・147か国の準備(公開ページ・掲載文・課金の配信国・プライバシーの答え)・永久欠番の絵。
+  まだ無い: Game Center・永久欠番の絵。
 - **約束・目標の話し合い・次の相手**(2026-11-15、ユーザー「2Kのプレイ動画とか調べて、質を近づける」。2K の MyGM のレビュー・開発ブログを調べ、遊ぶ人の不満が「事務所が浅い」「判断が返ってこない」に集まっていたので、判断があとで返る仕組みから入れた):
   受信箱の返事が約束になる(`promise.dart`、`Career.promises`)。「先発に入れる」=2区切り先発に置く、「相手を探す」=次のトレードの締め切りまでに出す、記者に「優勝を狙う」=そのシーズンにプレーオフへ。区切りの終わり(`_checkPromises`)とシーズンの締めで確かめ、守ると本人の気持ち+6・相性+3、破ると本人-20・全員-3・相性-5。
   GM の言葉の重み(`Career.word`、0〜100・はじめ50、守ると+8・破ると-15)が返事の効き目に掛かる(`wordScale`)。受信箱の左下に約束と重み。シーズン初めのオーナーの目標は話し合える(`MsgKind.ownerGoal`、受ける/5勝下げる(すぐ信頼-3・終わりに-5)/4勝上げる(果たせば信頼+8・格の点+10、外せば-3)。最初の区切りを進めると受けたことになる)。
@@ -177,6 +177,25 @@
 - 掲載画像は横画面(2026-11-23)。`STORE=1 flutter test tool/screenshots/review_landscape_test.dart`(iPad は `DEVICE=ipad` も)で iPhone 2622x1206・iPad 2752x2064 に撮り、選んだ8枚を `marketing/screenshots/landscape/` に置いて App Store Connect に上げた。縦の `capture_test.dart` は課金の審査用の1枚(`marketing/iap_review/`)だけに使う。
 - 横画面の点検用は `tool/screenshots/review_landscape_test.dart`(`DEVICE=ipad` で iPad)。`build/review_landscape/` に出る。画面を触ったら撮って目で見る。
 
+## 英語(1.1.0、2026-12-19)
+
+公開中の全アプリを1本ずつ版上げする流れの5本目。本場のアメリカを狙って、画面を英語にした(ストアのレビュー0件・課金なしだった)。
+先例は選手キャリア(`projects/soccer-career/CLAUDE.md` の英語化の節)。
+
+- **言語は端末で決める**(`lib/l10n/lang.dart`): 日本語なら日本語、それ以外は英語。アプリの中の切り替えは無い。`--dart-define=LANG=en` で英語に固定(掲載画像・点検用)。テストの既定は日本語。
+  訳は使う場所に `tr('日本語', 'English')`。const の表・enum の引数は `Say('日本語', 'English')` と getter。数を埋めた英語は `plural()`、順位は `ordinal()`、お金は `money()`(英語は `$49M`)。
+- **名前は保存が日本語のまま、表示で引き直す**(`names.dart` の `localName`。「ダリル・ハーグレイブ」→ Darryl Hargrave、「佐伯 蓮」→ Ren Saeki)。
+  `Player`・`Coach`・`GmPerson`・`BoxLine` は `nameJa`(保存・計算)と `name`(表示)。**名前が重ならないかの判定・永久欠番・見る目と得意な方針(名前の字から決まる)は `nameJa` で見る**(言語で遊びの結果を変えない)。記録に残す名前も `nameJa`、出すときに `localName`。
+  英語の文から名前を読み戻すときは `rawNameOf`(引退の知らせ `Send-off for 名前` と本文の `with this team for N`)。
+  チームは `TeamDef` に英語の都市と愛称(Chicago Bison など。実在の愛称は使わない)。英語のアプリ名は **Basuke GM**(2026-11-23 ユーザー決定。Hoops GM ではない)。
+- **文から読み取る所は両方の言語で動かす**: ニュースの頭 `Year N: `・トレードの行 `Trade: `(`block_report.dart`)、逆転 `Lead change`(`box_score.dart`)。新しく文を比べるときは enum や数で比べる。
+- **見張り**(`test/l10n/lang_test.dart`): tr/Say に包まれていない日本語・英語側の全角記号・数を埋めた複数形・名前の表の長さと読み戻し・**自動で遊ぶGMの結果が日本語と英語で同じ**。
+  `overflow_en_test.dart`: 英語で 667x375 と 844x390、日本語で 844x390 の主な画面(ホーム・チーム・トレード・補強・リーグ・ドラフト・受信箱・設定・はじめ)を5つの局面で開き、溢れを全部集めて落とす。
+  英語で出た溢れはチームの表の名前の行(印が長い)・札の題・ドラフトの見出し・約束の行。チームの表の OVR 欄は日本語でも溢れていた(伸び縮みの数字が付くと)。
+- **端末の「文字を大きく」は効かせない**(`appMediaClamp`)。表の行は高さが決まっていて、1.15倍でも縦に溢れた。大きさは画面の幅で全体を拡大・縮小する `TabletScale` に任せる。
+- 掲載画像は `STORE=1 flutter test tool/screenshots/review_landscape_test.dart --dart-define=LANG=en`(iPad は `DEVICE=ipad`)→ `build/store_landscape_en/<端末>/`。日本語と同じ8枚を `marketing/screenshots/landscape_en/` に置いた。
+- 手元で回すときは subst したドライブから(`subst B: C:\Users\なみ\dev\wt-…`)。作業用の一時ファイルは `C:\Users\Public\bt` に置かない(他のセッションと同じ名前がぶつかる)。
+
 ## 広告と課金(2026-10-19 ユーザー決定: 無料＋広告＋広告を消す370円)
 
 `lib/monetization/`(`ad_service.dart` / `purchase_service.dart` は goso-boat から。`monetization.dart` がこのアプリの決まり)。
@@ -194,4 +213,5 @@
 - **名前は「バスケGM：球団を勝たせろ」**(2026-11-11。ホーム画面は「バスケGM」)。掲載文 `STORE_LISTING.md` は旧名の下書きのまま(書き直す)。App Store Connect のアプリ名も変える。
 - **公開ページ(`legal/`・`site/`)はまだ「バスケデッキ」(カードのゲーム)の説明のまま。** GM のゲームに書き直す(公開になるのでユーザーの OK を取ってから。
   リリースとサイトのワークフローが公開ページの「バスケデッキ」を確かめているので、書き直すときは一緒に直す)。
-- 残り: 公開ページの書き直し → TestFlight → 課金アイテムの登録 → 提出(`ios-app-release` スキル)。配信は日本だけ、プライバシーは Google の開示に合わせた6項目。
+- 2026-11-24 に 1.0(ビルド53)を公開。配信は147か国(EU 27か国と中国本土を除く。STORE_LISTING.md)、プライバシーは Google の開示に合わせた6項目。
+- **1.1.0(英語対応)**: ビルド54。上の「英語(1.1.0)」。

@@ -751,7 +751,7 @@ class _LiveGameScreenState extends State<LiveGameScreen> with SingleTickerProvid
         Text(tr('采配の効き目(その後3分の点)', 'Call impact (next 3 min)'), style: head),
         if (effects.isEmpty) Text(tr('采配はしなかった', 'No calls made'), style: const TextStyle(fontSize: 13, height: 1.5)),
         for (final e in effects)
-          Text('${_callLine(e.call)}  ${e.mine}-${e.theirs}(${e.diff > 0 ? '+' : ''}${e.diff})',
+          Text('${_callLine(e.call)}  ${e.mine}-${e.theirs}${tr('', ' ')}(${e.diff > 0 ? '+' : ''}${e.diff})',
               style: TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.bold, color: e.diff > 0 ? GmColors.good : e.diff < 0 ? GmColors.bad : GmColors.text)),
         // この試合の発見(この試合で分かる組み合わせと方針の相性。B-3 の図鑑に載る)
         ...() {
