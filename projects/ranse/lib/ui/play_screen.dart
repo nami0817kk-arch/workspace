@@ -659,6 +659,26 @@ class _ChoiceButton extends StatelessWidget {
                       child: _ViaTag(via, compact: compact),
                     ),
                   ),
+                // 「この年の心がけ」の手には、伸びやすいものの札（`Choice.grows`、1.2.0）。
+                if (c.grows.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Wrap(
+                      spacing: 3,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '伸びる',
+                          style: TextStyle(
+                            fontSize: compact ? 10 : 11,
+                            color: Pal.muted,
+                          ),
+                        ),
+                        for (final t in c.grows) _ViaTag(t, compact: compact),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

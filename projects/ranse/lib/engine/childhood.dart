@@ -1,5 +1,6 @@
 import 'childhood_focus.dart';
 import 'data.dart';
+import 'focus_grows.dart';
 import 'game.dart';
 import 'rng.dart';
 
@@ -31,8 +32,19 @@ const _martial = [
 
 /// この年の心がけ。
 class FocusDef {
-  FocusDef(this.tag, this.label, this.hint, this.perYear, {this.forced});
+  FocusDef(
+    this.tag,
+    this.label,
+    this.hint,
+    this.perYear, {
+    this.forced,
+    List<String>? grows,
+  }) : grows = grows ?? kFocusGrows[tag] ?? const [];
   final String tag, label, hint;
+
+  /// 伸びやすいものの札（武・知・政・魅・運・体・心・銭・縁ほか。数字は出さない）。
+  /// ふつうは tag から [kFocusGrows] を引く（`focus_grows.dart`）。
+  final List<String> grows;
 
   /// これを選んだ年に必ず起きる岐路（例: 仕官の口を探す → 仕官の場面）。
   final String? forced;
@@ -49,7 +61,7 @@ List<FocusDef> childFocusOptions(Game g) {
       g.l.hp -= 1;
       if (rng.chance(.2) && g.l.bu < 60) g.l.bu++;
       g.j(-1);
-    }),
+    }, grows: const ['銭']),
     FocusDef('learn', '読み書きを覚える', '学べる家の子は伸びる。通えない子には難しい', (g) {
       final p = _lettered.contains(g.l.cls.id)
           ? 1.0

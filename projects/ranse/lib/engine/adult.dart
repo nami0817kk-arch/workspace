@@ -248,7 +248,7 @@ List<FocusDef> _baseFocusOptions(Game g) {
       if (rng.chance(.5)) l.bu = clampInt(l.bu + 1, 0, 99);
       l.merit += rng.range(2, 5);
       l.fav = clampInt(l.fav + rng.range(1, 3), 0, 100);
-    });
+    }, grows: const ['武', '功', '覚え']);
     final war = peaceTime(g) ? drill : FocusDef('war', '戦に備える', '兵を集め、出陣に加わる。手柄も、討死もありうる', (g) {
       // 位が表の外（大名以上）になっていても落ちないよう、いちばん上の位の値を使う。
       final cap = kTroopCap[l.rank.clamp(0, kTroopCap.length - 1)];

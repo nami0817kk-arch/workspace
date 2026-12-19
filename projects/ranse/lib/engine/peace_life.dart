@@ -225,7 +225,7 @@ final _focuses = <_Focus>[
             g.l.gold += g.rng.range(2, 6);
             if (g.rng.chance(.3)) g.l.fame += 1;
             g.l.hp -= 2;
-          }, forced: _forcedFor(g, 'pl_dojo'))
+          }, forced: _forcedFor(g, 'pl_dojo'), grows: const ['銭', '名'])
         : FocusDef('pl_dojo', '町の道場に通い、木刀を振る', '腕は上がる。月謝と生傷は付いて回る', (g) {
             if (g.rng.chance(.6)) g.l.bu = _c(g.l.bu + 1);
             _pay(g, 2);

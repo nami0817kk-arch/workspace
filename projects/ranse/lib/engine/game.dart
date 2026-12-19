@@ -18,6 +18,7 @@ import 'echoes.dart';
 import 'echoes_more.dart';
 import 'echoes_talent.dart';
 import 'family.dart';
+import 'focus_grows.dart';
 import 'famous_ties.dart';
 import 'history.dart';
 import 'illness.dart';
@@ -60,11 +61,12 @@ import 'women_life.dart';
 class Choice {
   Choice(this.label, [this.f, this.cancel = false, this.danger = false])
     : hint = null,
-      via = null;
+      via = null,
+      grows = const [];
 
   /// 岐路の選択肢。[hint] は結果を匂わせる一言（数字は出さない）。
   /// [via] は、能力・特性・持ち物の条件つきで出る手に付ける印（下の [via]）。
-  Choice.h(this.label, this.hint, this.f, {this.via})
+  Choice.h(this.label, this.hint, this.f, {this.via, this.grows = const []})
     : cancel = false,
       danger = false;
 
@@ -83,6 +85,9 @@ class Choice {
   /// 特性は名（`kTraits` の name）、持ち物は名（「鉄砲」など）。画面の札に出るだけで、
   /// 乱数にも結果にも効かない。
   final String? via;
+
+  /// 「この年の心がけ」の手だけ: その重点で伸びやすいもの（[FocusDef.grows]）。画面の札に出るだけ。
+  final List<String> grows;
 }
 
 /// [Choice.via] に書ける能力の字。
@@ -801,17 +806,10 @@ class Game extends ChangeNotifier {
     ask('この年の心がけ', childYearText(this), [
       for (final o in shown)
         Choice.h(o.label, o.hint, () {
-          final before = (l.bu, l.chi, l.net, l.gold);
-          o.perYear(this);
-          l.focus[o.tag] = (l.focus[o.tag] ?? 0) + 1;
+          final res = _runFocus(o);
           _forced = o.forced;
-          final d = <String>[];
-          if (l.bu > before.$1) d.add('武+${l.bu - before.$1}');
-          if (l.chi > before.$2) d.add('知+${l.chi - before.$2}');
-          if (l.net > before.$3) d.add('縁+${l.net - before.$3}');
-          if (l.gold > before.$4) d.add('銭+${l.gold - before.$4}');
-          return '今年は${o.label}。${d.isEmpty ? '' : d.join('・')}';
-        }),
+          return res;
+        }, grows: o.grows),
     ], after: _yearScene);
   }
 
@@ -936,6 +934,18 @@ class Game extends ChangeNotifier {
 
   String? _forced;
 
+  /// いちばん近くに選んだ重点で、その年に伸びたもの（[grownTags]）。テストが札と突き合わせる。
+  List<String> lastGrown = const [];
+
+  /// 重点を1年ぶん流し、結果の一行を返す（「今年は学問に励む。知が伸びた。」。数字は出さない）。
+  String _runFocus(FocusDef o) {
+    final before = growStats(this);
+    o.perYear(this);
+    l.focus[o.tag] = (l.focus[o.tag] ?? 0) + 1;
+    lastGrown = grownTags(before, growStats(this));
+    return '今年は${o.label}。${grownLine(lastGrown, o.grows)}';
+  }
+
   /// 年の始まり。保存はここで行い、「この年の心がけ」を聞く。
   void _beginAdultYear() {
     prompt = null;
@@ -947,25 +957,10 @@ class Game extends ChangeNotifier {
     ask('この年の心がけ', adultYearText(this), [
       for (final o in opts)
         Choice.h(o.label, o.hint, () {
-          final lordF = l.lord == null ? null : fa[l.lord];
-          final p0 = lordF?.power ?? 0;
-          final b = (l.bu, l.chi, l.net, l.gold, l.merit, l.fav, l.troops);
-          o.perYear(this);
-          l.focus[o.tag] = (l.focus[o.tag] ?? 0) + 1;
+          final res = _runFocus(o);
           _forced = o.forced;
-          final d = <String>[];
-          if (l.bu > b.$1) d.add('武+${l.bu - b.$1}');
-          if (l.chi > b.$2) d.add('知+${l.chi - b.$2}');
-          if (l.net > b.$3) d.add('縁+${l.net - b.$3}');
-          if (l.gold > b.$4) d.add('銭+${l.gold - b.$4}');
-          if (l.merit > b.$5) d.add('功+${l.merit - b.$5}');
-          if (l.fav > b.$6) d.add('信頼+${l.fav - b.$6}');
-          if (l.troops > b.$7) d.add('兵+${l.troops - b.$7}');
-          if (lordF != null && l.rank == 8 && lordF.power - p0 >= .5) {
-            d.add('勢力+${(lordF.power - p0).toStringAsFixed(1)}');
-          }
-          return '今年は${o.label}。${d.join('・')}';
-        }),
+          return res;
+        }, grows: o.grows),
     ], after: _adultYearScene);
     _yearPrompt = prompt;
   }
