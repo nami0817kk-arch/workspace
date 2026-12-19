@@ -1,6 +1,6 @@
 # 召喚の山札（仮題）の iOS リリースビルド（tounoishi-ios-release.yml を写したもの）。
 #
-# 全画面広告と「広告を消す」入り。AdMob の本番IDは Secrets があれば差し替える（無ければテスト用IDのまま）。法務ページ・app-ads.txt の検査は無い。
+# 全画面広告と「広告を消す」入り。AdMob の本番IDは Secrets で差し替える（無ければ止まる）。法務ページ・app-ads.txt の検査は無い。
 # App Store に出すときは goso-boat-ios-release.yml の該当部分を写す。
 # 証明書・チームID・API キーは他のアプリと共用。アプリごとに違うのはプロビジョニングプロファイルだけ。
 name: Build 召喚の山札 (iOS Release)
@@ -203,14 +203,9 @@ jobs:
           missing=""
           [ -n "$ADMOB_APP_ID" ]       || missing="$missing SHOKAN_ADMOB_APP_ID_IOS"
           [ -n "$ADMOB_INTERSTITIAL" ] || missing="$missing SHOKAN_ADMOB_INTERSTITIAL_IOS"
-          if [ -n "$missing" ] && [ -n "$ADMOB_APP_ID$ADMOB_INTERSTITIAL" ]; then
-            echo "::error::AdMob の Secrets が片方だけ登録されています:$missing"
-            exit 1
-          fi
           if [ -n "$missing" ]; then
-            # shortcut: AdMob にアプリを作るまでは TestFlight 用にテスト用IDのまま通す。App Store に出す前に exit 1 へ戻す
-            echo "::warning::次の GitHub Secrets が未設定のため、Google のテスト用IDのままビルドします（App Store には出さない）:$missing"
-            exit 0
+            echo "::error::次の GitHub Secrets が未設定です:$missing"
+            exit 1
           fi
           case "$ADMOB_APP_ID$ADMOB_INTERSTITIAL" in
             *ca-app-pub-3940256099942544*)
