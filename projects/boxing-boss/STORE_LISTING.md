@@ -135,13 +135,15 @@ Before release, AdMob may not deliver production ads, so you may not see an ad d
 ```
 ・統一王者に指名試合が重なったとき、団体に「延期を頼む」ことができるようになりました。通るかは王者の格とプロモーターとの付き合いしだいで、断られることもあります。
 ・引退した選手が「マネージャー」「カットマン」としてジムに残れるようになりました。選手時代の歩みで、腕と得意が変わります。
-・スカウトの図鑑に、入門した時の★と今の★が並ぶようになりました。化けた子には印が付きます。
+・スカウトの図鑑に、入門した時の星の数と今の星の数が並ぶようになりました。化けた子には印が付きます。
 ```
+
+（★ は ASC で「無効な文字」と弾かれるので「星の数」にした。英語も star rating と書いた）
 
 English:
 
 ```
 - Unified champions with clashing mandatories can now ask a sanctioning body to postpone. Whether it works depends on the champion's standing and your promoter ties, and they may say no.
 - Retiring fighters can now stay on as your manager or cutman. Their skill and knack reflect the career they had.
-- The scouting log now shows each signed fighter's stars at signing next to their stars today, and marks the ones who bloomed.
+- The scouting log now shows each signed fighter's star rating at signing next to his rating today, and marks the ones who bloomed.
 ```
