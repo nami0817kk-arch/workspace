@@ -15,6 +15,7 @@ import '../game/rival_story.dart';
 import '../game/school.dart';
 import '../game/marks.dart';
 import '../game/goals.dart';
+import '../game/heritage.dart';
 import '../game/game.dart';
 import '../game/missions.dart';
 import '../game/skills.dart';
@@ -1295,7 +1296,12 @@ class _AbilityCard extends StatelessWidget {
                                 FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
-                                    child: Text(abilityLabel(a))),
+                                    // 親ゆずりの得意には「受」の印
+                                    child: Text(controller.game?.heritage
+                                                .giftAbility ==
+                                            a
+                                        ? '${abilityLabel(a)} 受'
+                                        : abilityLabel(a))),
                                 FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
@@ -2443,6 +2449,7 @@ class EndingView extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
+              _LineageCard(controller: controller, game: game),
               if (controller.newlyUnlocked.isNotEmpty) ...[
                 Card(
                   key: const Key('new-achievements'),
@@ -3214,6 +3221,49 @@ class _MissionCard extends StatelessWidget {
                 ),
               ]),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// 引退画面: 何人目の選手か・前の選手と比べて・受け継いだものが効いたところ。
+class _LineageCard extends StatelessWidget {
+  const _LineageCard({required this.controller, required this.game});
+  final GameController controller;
+  final Game game;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = controller.history;
+    // 引退した直後は、殿堂のいちばん上がこの選手
+    if (!game.archived || h.isEmpty) return const SizedBox.shrink();
+    final now = h.first;
+    final prev = h.length >= 2 ? h[1] : null;
+    final snap = PlayerSnapshot.fromGame(game);
+    final effects = heritageEffects(game.heritage, snap);
+    return Card(
+      key: const Key('lineage'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${now.number}人目の選手',
+              style: Theme.of(context).textTheme.titleSmall),
+          if (prev != null)
+            Text(
+                '前の選手(${prev.name})と比べて: ${[
+                  for (final c in compareWith(snap, now.peakOverall,
+                      prev.snapshot, prev.peakOverall))
+                    c.text
+                ].join('・')}',
+                key: const Key('lineage-compare')),
+          if (effects.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            const Text('受け継いだものが効いたところ',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            for (final l in effects)
+              Text('・$l', key: const Key('lineage-effect')),
+          ],
         ]),
       ),
     );

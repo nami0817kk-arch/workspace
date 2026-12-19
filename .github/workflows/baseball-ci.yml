@@ -53,6 +53,9 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # 版を固定する(選手キャリアと同じ)。stable だけだと 3.47 以降の material.dart の非推奨で
+          # 触っていないファイルまで analyze が落ちる(2026-12-19 に38件)。手元の開発も 3.47.2。
+          flutter-version: 3.47.2
 
       - name: Install dependencies
         run: flutter pub get

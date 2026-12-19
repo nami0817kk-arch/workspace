@@ -30,6 +30,7 @@ class Character {
     this.teaches,
     this.tips = 0,
     this.talent = 0,
+    this.note,
   });
 
   final String id;
@@ -49,6 +50,9 @@ class Character {
   /// ライバルの素質 40〜90。強さの頭打ちを決める。
   final int talent;
 
+  /// 殿堂の先輩がコーチになったときの肩書き(「殿堂の先輩・○○(3人目・一流選手)」)。ふつうは null。
+  final String? note;
+
   void addBond(int n) => bond = (bond + n).clamp(0, 100);
 
   Map<String, dynamic> toJson() => {
@@ -60,6 +64,7 @@ class Character {
         'teaches': teaches?.name,
         'tips': tips,
         'talent': talent,
+        if (note != null) 'note': note,
       };
 
   /// 項目を足すときは既定値を置く。
@@ -75,6 +80,7 @@ class Character {
         teaches: Skill.parse((j['teaches'] as String?) ?? ''),
         tips: (j['tips'] as num?)?.toInt() ?? 0,
         talent: (j['talent'] as num?)?.toInt() ?? 0,
+        note: j['note'] as String?,
       );
 }
 

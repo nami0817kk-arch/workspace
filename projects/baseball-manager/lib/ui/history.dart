@@ -1,4 +1,5 @@
 import '../game/game.dart';
+import '../game/heritage.dart';
 import '../game/player.dart';
 import '../game/records.dart';
 import '../game/snapshot.dart';
@@ -17,6 +18,7 @@ class HistoryEntry {
     required this.wasTwoWay,
     this.summary = '',
     this.snapshot,
+    this.number = 0,
   });
 
   final String name;
@@ -35,7 +37,25 @@ class HistoryEntry {
   /// 選手情報の写し(能力・特性・成績・経歴)。古い記録には無い。
   final PlayerSnapshot? snapshot;
 
-  factory HistoryEntry.of(Game g) {
+  /// 何人目の選手か(1から)。古い記録は0で、読み込むときに `numberHistory` が振る。
+  final int number;
+
+  HistoryEntry withNumber(int n) => HistoryEntry(
+        name: name,
+        title: title,
+        role: role,
+        madePro: madePro,
+        proYears: proYears,
+        peakOverall: peakOverall,
+        championships: championships,
+        married: married,
+        wasTwoWay: wasTwoWay,
+        summary: summary,
+        snapshot: snapshot,
+        number: n,
+      );
+
+  factory HistoryEntry.of(Game g, {int number = 0}) {
     final e = g.ending!;
     return HistoryEntry(
       name: g.player.name,
@@ -52,6 +72,7 @@ class HistoryEntry {
               ? '\n通算収入 ${fmtSalary(careerEarnings(g.records))}'
               : ''),
       snapshot: PlayerSnapshot.fromGame(g),
+      number: number,
     );
   }
 
@@ -67,6 +88,7 @@ class HistoryEntry {
         'wasTwoWay': wasTwoWay,
         'summary': summary,
         'snapshot': snapshot?.toJson(),
+        'number': number,
       };
 
   /// 項目を足すときは既定値を置く。
@@ -86,8 +108,30 @@ class HistoryEntry {
             ? PlayerSnapshot.fromJson(
                 (j['snapshot'] as Map).cast<String, dynamic>())
             : null,
+        number: (j['number'] as num?)?.toInt() ?? 0,
       );
 }
 
 /// 殿堂に残す最大件数。
 const historyLimit = 30;
+
+/// 番号の無い古い記録に「何人目」を振る(新しい順の並びで、古いほど小さい)。
+/// 古い記録は番号のある記録より必ず前の一生なので、下から 1, 2, … と振る。
+List<HistoryEntry> numberHistory(List<HistoryEntry> h) => [
+      for (var i = 0; i < h.length; i++)
+        h[i].number > 0 ? h[i] : h[i].withNumber(h.length - i),
+    ];
+
+/// 次の選手の番号。
+int nextNumber(List<HistoryEntry> h) =>
+    h.fold<int>(0, (a, e) => e.number > a ? e.number : a) + 1;
+
+/// 殿堂の先輩(プロ入りした歴代の選手)。次の選手に渡す。
+List<Senpai> senpaiOf(List<HistoryEntry> h) => [
+      for (final e in h)
+        if (e.snapshot != null)
+          if (Senpai.of(e.snapshot!, e.number,
+                  madePro: e.madePro, title: e.title)
+              case final s?)
+            s,
+    ];

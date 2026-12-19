@@ -10,6 +10,7 @@ import 'path.dart';
 import 'player.dart';
 import 'difficulty.dart';
 import 'goals.dart';
+import 'heritage.dart';
 import 'life_log.dart';
 import 'records.dart';
 import 'flavor.dart';
@@ -105,33 +106,43 @@ class Game {
     Difficulty difficulty = Difficulty.normal,
     PlayerSnapshot? parent,
     Trait? carry,
+    List<Senpai> senpai = const [],
   }) {
     // 二世: 親の素質を受け継ぎ(半分は親ゆずり)、良い特性を1つもらえることがある。
+    // 受け継いだぶん(ふつうに生まれたときとの差)は heritage に残して画面に出す。
+    final base = potential ?? 30 + rng.nextInt(61);
     final pot = potential ??
         (parent == null
-            ? 30 + rng.nextInt(61)
-            : ((parent.potential * 0.5 + (30 + rng.nextInt(61)) * 0.5) + 8)
+            ? base
+            : ((parent.potential * 0.5 + base * 0.5) + 8)
                 .round()
                 .clamp(0, 100));
     var traits = rollInnateTraits(rng, role);
+    Trait? fromParent;
     if (parent != null && rng.nextDouble() < 0.6) {
       final cands = [
         for (final t in parent.traits)
           if (t.positive && t.appliesTo(role) && canGain(traits, t)) t
       ];
       if (cands.isNotEmpty) {
-        traits = gain(traits, cands[rng.nextInt(cands.length)]);
+        fromParent = cands[rng.nextInt(cands.length)];
+        traits = gain(traits, fromParent);
       }
     }
     // 継承ポイントで持たせた特性(乱数は使わない)。
+    Trait? carried;
     if (carry != null && canCarry(carry, role) && canGain(traits, carry)) {
       traits = gain(traits, carry);
+      carried = carry;
     }
     traits = rollBirthRare(rng, traits, role);
     final gifts = rollGifts(rng);
+    Ability? giftUp;
     if (parent != null) {
-      final a = inheritedGift(rng, role, parent.gifts);
-      if (a != null) gifts[a] = ((gifts[a] ?? 0) + 1).clamp(giftMin, giftMax);
+      giftUp = inheritedGift(rng, role, parent.gifts);
+      if (giftUp != null) {
+        gifts[giftUp] = ((gifts[giftUp] ?? 0) + 1).clamp(giftMin, giftMax);
+      }
     }
     final p = Player(
       name: name,
@@ -154,6 +165,12 @@ class Game {
     final g = Game._(rng, p, Cast.initial(rng, role, p.skills), difficulty)
       .._wasTwoWay = role == Role.twoWay
       ..parentName = parent?.name
+      ..heritage = Heritage(
+          potentialBonus: parent == null ? 0 : pot.toInt() - base.toInt(),
+          parentTraits: [if (fromParent != null) fromParent],
+          carried: carried,
+          giftAbility: giftUp)
+      ..senpai = List.of(senpai)
       // チーム名・対戦相手の種。生まれ(素質・天賦・特性)と名前から決める(乱数の並びは変えない)。
       // 同じ名前で始めても、生まれが違えば別のチームになる。
       ..teamSeed = 1 +
@@ -457,6 +474,21 @@ class Game {
 
   /// 二世のとき、親の名前(殿堂の選手)。
   String? parentName;
+
+  /// 受け継いだもの(親ゆずり・継承ポイント)。古いセーブは空。
+  Heritage heritage = const Heritage();
+
+  /// 殿堂の先輩(はじめたときの殿堂から。プロ入りした人)。コーチ・監督・記録の相手として出てくる。
+  List<Senpai> senpai = [];
+
+  /// プロの球団の監督になっている先輩(いなければ null)。
+  String? senpaiManager;
+
+  /// 先輩の記録(本塁打か勝利)をもう超えたか。
+  bool senpaiPassed = false;
+
+  /// 目標にする先輩の記録(超えたあとも出す)。
+  Senpai? get senpaiRecord => senpaiRecordHolder(senpai, player.role);
 
   /// 節目の「覚醒」(レア特性に目覚める)をすでに起こしたか。一生に一度。
   bool awakened = false;
@@ -1540,11 +1572,33 @@ class Game {
             ? null
             : rivalDuelLine(rs, player.age, slot, m.line);
     if (duel != null) log.add(duel);
+    _checkSenpaiRecord();
     if (monthlyMvp(m.line, player.name, player.age, slot) && !onFarm) {
       log.add('$slotNameの月間MVPに選ばれた!');
       _note('title', '$slotNameの月間MVP');
       condition = condition.copyWith(morale: condition.morale + 5);
     }
+  }
+
+  /// 先輩の記録(殿堂でいちばんの通算本塁打・勝利)を、プロ通算で超えた月に知らせる。
+  void _checkSenpaiRecord() {
+    final r = senpaiRecord;
+    if (senpaiPassed || r == null || stage != Stage.pro) return;
+    final now = senpaiRecordProgress;
+    final target = recordIsWins(player.role) ? r.wins : r.homeRuns;
+    if (now <= target) return;
+    senpaiPassed = true;
+    final what = recordIsWins(player.role) ? '通算$target勝' : '通算$target本塁打';
+    log.add('殿堂の先輩・${r.name}の$whatを超えた!');
+    _note('senpai', '殿堂の先輩・${r.name}の$whatを超えた');
+    condition = condition.copyWith(morale: condition.morale + 5);
+  }
+
+  /// いまのプロ通算(打者は本塁打、投手は勝利)。今シーズンの途中までを含む。
+  int get senpaiRecordProgress {
+    final l = totalOf(records.where((r) => r.stage == Stage.pro)) +
+        (stage == Stage.pro ? (seasonProgress?.line ?? const Line()) : const Line());
+    return recordIsWins(player.role) ? l.wins : l.homeRuns;
   }
 
   /// シーズン中盤(4か月目)に、ここまでの成績と人気でオールスターに選ばれることがある。
@@ -2037,7 +2091,8 @@ class Game {
           ? '${player.age}歳シーズン開幕。アメリカの$overseasTeamで迎える、プロ${player.age - (proStartAge ?? player.age) + 1}年目のシーズン。'
           : '${player.age}歳シーズン開幕。$proTeam'
               'のスローガンは「${sloganOf(proTeam!, player.age)}」。'
-              '本拠地は${stadiumOf(proTeam!)}。');
+              '本拠地は${stadiumOf(proTeam!)}。'
+              '${senpaiManager == null ? '' : '監督は殿堂の先輩・$senpaiManager。'}');
     }
   }
 
@@ -2047,6 +2102,7 @@ class Game {
     final after = stage;
     if (after != before) {
       cast.rotate(after, rng, player.role, player.skills);
+      _senpaiCoach(after);
       school = School.local;
       // 仲間とコーチは別の人になる(id は使い回される)ので、選んでいた相手・自主練の約束は外す
       final k = socialTarget?.kind;
@@ -2056,6 +2112,30 @@ class Game {
         _note('stage', '${stageNameOf(after)}に進んだ');
       }
     }
+  }
+
+  /// 段階が変わったとき、殿堂の先輩がコーチになることがある(4割)。
+  /// 教える特殊能力・コツの仕組みは同じで、名前と肩書きだけ先輩になる。乱数は使わない。
+  void _senpaiCoach(Stage s) {
+    if (senpai.isEmpty || s == Stage.pathChoice || s == Stage.retired) return;
+    final h = senpaiHash(teamSeed, s.index + 1);
+    if (h % 100 >= 40) return;
+    final sp = senpai[(h ~/ 100) % senpai.length];
+    final i = cast.members.indexWhere((m) => m.kind == Kind.coach);
+    if (i < 0) return;
+    final old = cast.members[i];
+    final parent = sp.name == parentName;
+    cast.members[i] = Character(
+      id: old.id,
+      name: sp.name,
+      kind: Kind.coach,
+      teaches: old.teaches,
+      note: parent ? '親・${sp.label}' : '殿堂の先輩・${sp.label}',
+    );
+    log.add(parent
+        ? '新しいコーチは、親の${sp.name}だった!'
+        : '新しいコーチは、殿堂の先輩・${sp.label}だった!');
+    _note('senpai', '${parent ? '親' : '殿堂の先輩'}・${sp.name}がコーチになった');
   }
 
   void _draft() {
@@ -2084,6 +2164,17 @@ class Game {
       log.add(
           '同期入団: ${[for (final m in mates) '${m.$1}(${m.$2}位)'].join('・')}');
       _note('draft', '$team から$round位指名を受けて、プロ入り');
+      // 引退後に監督になった殿堂の先輩が、入った球団の監督をしていることがある(5割)。乱数は使わない。
+      final managers = [for (final s in senpai) if (s.manager) s];
+      if (managers.isNotEmpty) {
+        final h = senpaiHash(teamSeed, 97);
+        if (h % 2 == 0) {
+          final m = managers[(h ~/ 2) % managers.length];
+          senpaiManager = m.name;
+          log.add('$teamの監督は、殿堂の先輩・${m.label}。「お前の活躍を待っていた」');
+          _note('senpai', '$teamで殿堂の先輩・${m.name}監督のもとでプレーすることに');
+        }
+      }
     } else if (route == null) {
       log.add('ドラフトで指名されなかった。');
       _note('draft', 'ドラフトで指名されなかった');
@@ -2165,6 +2256,10 @@ class Game {
         'overseas': overseas,
         'seasonProgress': seasonProgress?.toJson(),
         'parentName': parentName,
+        'heritage': heritage.toJson(),
+        'senpai': [for (final s in senpai) s.toJson()],
+        'senpaiManager': senpaiManager,
+        'senpaiPassed': senpaiPassed,
         'money': money,
         'invests': {for (final e in invests.entries) e.key.name: e.value},
         'overseasTeam': overseasTeam,
@@ -2312,6 +2407,15 @@ class Game {
     g.position = Pos.parse(j['position'] as String?);
     g.overseas = (j['overseas'] as bool?) ?? false;
     g.parentName = j['parentName'] as String?;
+    final h = j['heritage'];
+    g.heritage =
+        Heritage.fromJson(h is Map ? h.cast<String, dynamic>() : null);
+    g.senpai = [
+      for (final s in (j['senpai'] as List?) ?? const [])
+        if (s is Map) Senpai.fromJson(s.cast<String, dynamic>()),
+    ];
+    g.senpaiManager = j['senpaiManager'] as String?;
+    g.senpaiPassed = (j['senpaiPassed'] as bool?) ?? false;
     final sp = j['seasonProgress'];
     if (sp is Map) {
       g.seasonProgress = LeagueProgress.fromJson(sp.cast<String, dynamic>());
