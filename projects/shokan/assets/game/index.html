@@ -944,7 +944,7 @@ function comboHit(e,A,B){const ka=kindOf(A),kb=kindOf(B);if(!ka||!kb)return;cons
   G.fx.push({type:'skill',x:(A.x+B.x)/2,y:(A.y+B.y)/2-10,v:'合体「'+nm+'」',life:1.2,t:0,color:'#9fe8ff'});sfx('kill')}
 function logOf(src){if(!src)return null;const k=src.u?src.u.uid:src===G.player?'hero':null;if(!k)return null;return G.dmgLog[k]||(G.dmgLog[k]={u:src.u||null,d:0,k:0,aw:false})}
 function hurt(e,dmg,src,quiet){
-  if(e.dead)return;if(e.shield&&!G.sneak)dmg*=.12;if(src&&src.u&&G.road&&G.road.foe&&FOE[G.road.foe].k.includes(e.kind)&&foeGood(G.road.foe,src.u.type)){dmg*=G.intel?2:1.5;G.weakNow=1}if(G.lead==='sorc'&&src&&src!==G.player&&src.u){const dd=Math.hypot(e.x-G.player.x,e.y-G.player.y);dmg*=1+Math.min(.4,Math.max(0,dd-90)/300)}const qm=squadMul(e,src);dmg*=qm;const lg=logOf(src);if(lg){lg.d+=Math.min(dmg,Math.max(0,e.hp));if(src.aw)lg.aw=true}e.hp-=dmg;e.flash=.12;
+  if(e.dead)return;if(e.shield&&!G.sneak)dmg*=.12;if(src&&src.u&&G.road&&G.road.foe&&FOE[G.road.foe].k.includes(e.kind)&&foeGood(G.road.foe,src.u.type)){dmg*=G.intel?2:1.5;G.weakNow=1}if(G.lead==='sorc'&&src&&src!==G.player&&src.u){const dd=Math.hypot(e.x-G.player.x,e.y-G.player.y);dmg*=1+Math.min(.6,Math.max(0,dd-60)/250)}const qm=squadMul(e,src);dmg*=qm;const lg=logOf(src);if(lg){lg.d+=Math.min(dmg,Math.max(0,e.hp));if(src.aw)lg.aw=true}e.hp-=dmg;e.flash=.12;
   if(!quiet&&src&&src.s){if(src.s.slow)e.slowT=2;if(src.s.poison){e.psT=3;e.psD=dmg*src.s.poison/3;e.psSrc=src}}if(src&&src.s&&src.s.ls&&src.hp>0)src.hp=Math.min(src.maxHp,src.hp+dmg*src.s.ls);
   if(!quiet&&src&&src.u&&src.c&&!G.inCmb){const lh=e.lh;e.lh={a:src,t:G.t};if(lh&&lh.a!==src&&lh.a.hp>0&&G.t-lh.t<.6&&G.t>(G.cmbT||0))comboHit(e,lh.a,src)}
   if(!quiet){if(G.fx.length<380)G.fx.push({type:'num',x:e.x+rnd(-6,6),y:e.y-e.r,v:Math.max(1,Math.round(dmg)),life:.7,t:0,big:dmg>=60||G.critNow,weak:G.weakNow,dim:qm<1});
@@ -1337,7 +1337,7 @@ function update(dt){
   const m=moveDir(),spdF=(G.form==='snake'?1.12:G.form==='wedge'?1.08:G.form==='box'?.85:1)*(G.runT>0?G.runK==='shadow'?1.9:1.5:1);p.x+=m.x*p.speed*spdF*dt;p.y+=m.y*p.speed*spdF*dt;
   if(Math.hypot(m.x,m.y)>.15){const ta=Math.atan2(m.y,m.x);let d=ta-G.hd;d=Math.atan2(Math.sin(d),Math.cos(d));G.hd+=d*Math.min(1,dt*6);}
   tickTech(dt);updateTrail();
-  if(G.lead==='sorc'&&!G.clear&&(G.repT=(G.repT||0)-dt)<=0&&near(p,55).length){G.repT=3.5;for(const e of near(p,110)){push(e,p,170);stun(.6)(e)}ring(p,110,'#c9a0ff');sfx('loop')}
+  if(G.lead==='sorc'&&!G.clear&&(G.repT=(G.repT||0)-dt)<=0&&near(p,55).length){G.repT=2.5;for(const e of near(p,110)){push(e,p,170);stun(.6)(e)}ring(p,110,'#c9a0ff');sfx('loop')}
   G.buff.guard=Math.max(0,G.buff.guard-dt);G.buff.atk=Math.max(0,G.buff.atk-dt);G.buff.crit=Math.max(0,G.buff.crit-dt);G.buff.song=Math.max(0,G.buff.song-dt);
   p.cd-=dt;
   if(p.cd<=0){let best=null,bd=200*200;for(const e of G.enemies){const d=dist2(e,p);if(d<bd){bd=d;best=e}}
@@ -1489,6 +1489,7 @@ function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.ne
     const hr=!first&&Math.random()<.5&&(SAVE.heirs||[]).find(h=>ok(h.type)&&(!v||h.type!==v.type));if(hr){const u=makeUnit(hr.type);Object.assign(u,{trait:hr.trait,known:true,star:2,kills:25,heir:hr.of});G.draw.push({u})}
     const pool=first?humans():[...humans(),...(G.road.danger?['orc','ogre']:['goblin','slime'])];
     for(const t of shuffle(pool.filter(t=>(!v||t!==v.type)&&(!hr||t!==hr.type)&&ok(t))).slice(0,N-(v?1:0)-(hr?1:0))){const u=makeUnit(t,G.draw.map(x=>x.u));u.known=true;if(G.stage>2||G.bigDraw){u.star=2;u.kills=25}G.draw.push({u})}
+    if(!first){const c=jobCnt(),js=Object.keys(TYPES).filter(j=>(c[j]||0)>=2&&!(G.full||{})[j]&&!G.draw.some(x=>CARDS[x.u.type].job===j)),j=js.length?pick(js):null,ts=j?pool.filter(t=>CARDS[t].job===j&&ok(t)):[],i=G.draw.map((x,k)=>!x.old&&!x.u.heir?k:-1).filter(k=>k>=0).pop();if(ts.length&&i!=null){const u=makeUnit(pick(ts),G.draw.map(x=>x.u));u.known=true;if(G.stage>2||G.bigDraw){u.star=2;u.kills=25}G.draw[i]={u}}}
     if(first&&![...G.party.map(a=>a.u),...G.draw.map(x=>x.u)].some(u=>u.star>1)){const u=pick(G.draw.filter(x=>!x.old)).u;u.star=2;u.kills=25}checkpoint()}
   const fr=G.draw[0].freed;
   $('lvTitle').textContent=first?`仲間を選ぶ（あと${G.need}人）`:won()+(fr?'助けた仲間を迎える':full?'仲間を入れ替える？':'仲間を1人加える');
