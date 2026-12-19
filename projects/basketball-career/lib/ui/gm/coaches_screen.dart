@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
 import 'common.dart';
@@ -10,7 +11,7 @@ import 'gm_table.dart';
 import 'style.dart';
 
 /// 段階の言葉。
-const coachLevelLabels = ['並', '良い', '一流'];
+List<String> get coachLevelLabels => [tr('並', 'Average'), tr('良い', 'Good'), tr('一流', 'Elite')];
 
 /// コーチ陣。役ごとの今のコーチと、雇える候補。入れ替えはシーズン前とオフの契約のときだけ。
 class CoachesScreen extends StatelessWidget {
@@ -24,7 +25,7 @@ class CoachesScreen extends StatelessWidget {
           final car = c.career!;
           final me = car.me;
           return Scaffold(
-            appBar: AppBar(title: const Text('コーチ陣')),
+            appBar: AppBar(title: Text(tr('コーチ陣', 'Coaching staff'))),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -35,12 +36,16 @@ class CoachesScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 6, bottom: 4),
                         child: Text(
-                            '給料の合計 1シーズン ${money(me.staffCost)}(収支の支出に入る)。'
-                            '${car.canChangeStaff ? '替えると、今のコーチに給料の半年分を払う。' : '入れ替えはシーズン前とオフの契約のときだけ。'}',
+                            tr(
+                              '給料の合計 1シーズン ${money(me.staffCost)}(収支の支出に入る)。'
+                                  '${car.canChangeStaff ? '替えると、今のコーチに給料の半年分を払う。' : '入れ替えはシーズン前とオフの契約のときだけ。'}',
+                              'Total pay ${money(me.staffCost)} a season (counts as spending). '
+                                  '${car.canChangeStaff ? 'Replacing a coach costs half a season of his pay.' : 'Changes only before the season and during offseason contracts.'}',
+                            ),
                             style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4)),
                       ),
                       for (final s in Staff.values) ...[
-                        SectionTitle('${s.label}・${s.effect}'),
+                        SectionTitle(tr('${s.label}・${s.effect}', '${s.label}: ${s.effect}')),
                         _current(me, s),
                         if (car.canChangeStaff)
                           for (var i = 0; i < car.coachPool.length; i++)
@@ -68,7 +73,7 @@ class CoachesScreen extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     fitText(k.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                    Text('${coachLevelLabels[k.level - 1]}・${_effect(s, k)}・${money(k.salary)}',
+                    Text(tr('${coachLevelLabels[k.level - 1]}・${_effect(s, k)}・${money(k.salary)}', '${coachLevelLabels[k.level - 1]}, ${_effect(s, k)}, ${money(k.salary)}'),
                         maxLines: 2, style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                   ]),
                 ),
@@ -91,12 +96,12 @@ class CoachesScreen extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             fitText(k.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-            Text('${coachLevelLabels[k.level - 1]}・${money(k.salary)}', style: TextStyle(fontSize: 12, color: better ? GmColors.good : GmColors.sub)),
+            Text(tr('${coachLevelLabels[k.level - 1]}・${money(k.salary)}', '${coachLevelLabels[k.level - 1]}, ${money(k.salary)}'), style: TextStyle(fontSize: 12, color: better ? GmColors.good : GmColors.sub)),
           ]),
         ),
         TextButton(
           onPressed: c.busy ? null : () => _hire(context, car, i),
-          child: const Text('雇う'),
+          child: Text(tr('雇う', 'Hire')),
         ),
       ]),
     );
@@ -108,12 +113,16 @@ class CoachesScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${k.name}を${k.role.label}に?'),
-        content: Text('力 ${k.rating}・1シーズン ${money(k.salary)}。'
-            '${now == null ? '' : '\n今の${now.name}は辞め、違約金 ${money(car.buyoutOf(k.role))}を払う。'}'),
+        title: Text(tr('${k.name}を${k.role.label}に?', 'Hire ${k.name} as ${k.role.label}?')),
+        content: Text(tr(
+          '力 ${k.rating}・1シーズン ${money(k.salary)}。'
+              '${now == null ? '' : '\n今の${now.name}は辞め、違約金 ${money(car.buyoutOf(k.role))}を払う。'}',
+          'Rating ${k.rating}, ${money(k.salary)} a season.'
+              '${now == null ? '' : '\n${now.name} leaves; buyout ${money(car.buyoutOf(k.role))}.'}',
+        )),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('やめる')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('雇う')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('やめる', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(tr('雇う', 'Hire'))),
         ],
       ),
     );
@@ -122,10 +131,18 @@ class CoachesScreen extends StatelessWidget {
 
   /// 役ごとの効き目を、力に合わせて言う。
   String _effect(Staff s, Coach k) => switch (s) {
-        Staff.coach => '戦力 ${k.rating >= 70 ? '+' : ''}${((k.rating - 70) * 0.03).toStringAsFixed(2)}',
-        Staff.trainer => k.level == 3 ? 'けががかなり少ない' : k.level == 2 ? 'けがはふつう' : 'けがが多め',
-        Staff.scout => 'スカウト ${1 + k.level}回',
-        Staff.development => k.level == 3 ? '若手がよく伸び、重点は+3' : k.level == 2 ? '若手の伸びはふつう' : '若手が伸びにくい',
+        Staff.coach => tr('戦力 ${k.rating >= 70 ? '+' : ''}${((k.rating - 70) * 0.03).toStringAsFixed(2)}', 'Strength ${k.rating >= 70 ? '+' : ''}${((k.rating - 70) * 0.03).toStringAsFixed(2)}'),
+        Staff.trainer => k.level == 3
+            ? tr('けががかなり少ない', 'Far fewer injuries')
+            : k.level == 2
+                ? tr('けがはふつう', 'Average injuries')
+                : tr('けがが多め', 'More injuries'),
+        Staff.scout => tr('スカウト ${1 + k.level}回', plural(1 + k.level, 'scouting action')),
+        Staff.development => k.level == 3
+            ? tr('若手がよく伸び、重点は+3', 'Young players grow fast; focus +3')
+            : k.level == 2
+                ? tr('若手の伸びはふつう', 'Average youth growth')
+                : tr('若手が伸びにくい', 'Slow youth growth'),
       };
 
   Widget _rating(int v, {double size = 40}) => Container(

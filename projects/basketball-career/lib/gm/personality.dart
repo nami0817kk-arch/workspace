@@ -1,32 +1,35 @@
+import '../l10n/lang.dart';
 import 'player.dart';
 
 /// 選手の価値観(何を大事にするか)。
 enum Value {
-  win('勝ちたい', '勝てるチームにいたい。勝つと気持ちが上がり、負けが続くと下がる'),
-  money('お金', '年俸を大事にする。値切りに応じにくい'),
-  loyal('忠誠', '今のチームを大事にする。再契約で値切りに応じやすい');
+  win(Say('勝ちたい', 'Winner'), Say('勝てるチームにいたい。勝つと気持ちが上がり、負けが続くと下がる', 'Wants to be on a winner. Morale rises with wins and falls during losing streaks')),
+  money(Say('お金', 'Money'), Say('年俸を大事にする。値切りに応じにくい', 'Cares about salary. Hard to bargain down')),
+  loyal(Say('忠誠', 'Loyalty'), Say('今のチームを大事にする。再契約で値切りに応じやすい', 'Values his current team. Easier to bargain down on re-signing'));
 
-  const Value(this.label, this.text);
-  final String label;
-  final String text;
+  const Value(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// 選手の特徴。
 enum Trait {
-  leader('リーダー', 'チームをまとめる。相性が上がる'),
-  grinder('練習の虫', '練習熱心。27歳までは毎オフ伸びやすく、30歳からは落ちにくい。きつい練習でも気持ちが下がらない'),
-  troublemaker('問題児', '和を乱す。相性が下がる'),
-  clutch('大舞台に強い', '接戦の終盤(4Q残り5分・8点差以内と延長)でシュートが入りやすい'),
-  hometown('地元っ子', '今のチームを離れたがらない。1年以上いたチームとの再契約で、求める年俸が1割安い'),
-  media('メディア好き', '人気を呼ぶ。主力にいるとシーズンの終わりにチームの人気が上がる'),
-  fragile('けがしがち', 'けがが多い(起きやすさ1.6倍)'),
-  lateBloomer('遅咲き', '遅れて伸びる。22歳までは伸びが鈍く、24〜28歳でもう一段伸びる'),
-  steady('安定感', '試合ごとの調子の波が小さい'),
-  streaky('ムラっ気', '試合ごとの調子の波が大きい(当たる日も外す日もある)');
+  leader(Say('リーダー', 'Leader'), Say('チームをまとめる。相性が上がる', 'Holds the team together. Raises chemistry')),
+  grinder(Say('練習の虫', 'Gym Rat'), Say('練習熱心。27歳までは毎オフ伸びやすく、30歳からは落ちにくい。きつい練習でも気持ちが下がらない', 'Loves to practice. Grows more each offseason through age 27 and declines less from 30. Morale holds up under hard practice')),
+  troublemaker(Say('問題児', 'Troublemaker'), Say('和を乱す。相性が下がる', 'Disrupts the locker room. Lowers chemistry')),
+  clutch(Say('大舞台に強い', 'Clutch'), Say('接戦の終盤(4Q残り5分・8点差以内と延長)でシュートが入りやすい', 'Shoots better in close late-game spots (last 5 min of Q4 within 8 points, and OT)')),
+  hometown(Say('地元っ子', 'Hometown Hero'), Say('今のチームを離れたがらない。1年以上いたチームとの再契約で、求める年俸が1割安い', 'Reluctant to leave. Asks for 10% less to re-sign with a team he has played for 1+ years')),
+  media(Say('メディア好き', 'Media Darling'), Say('人気を呼ぶ。主力にいるとシーズンの終わりにチームの人気が上がる', 'Draws attention. Team hype rises at season\'s end if he is a key player')),
+  fragile(Say('けがしがち', 'Injury-Prone'), Say('けがが多い(起きやすさ1.6倍)', 'Gets hurt often (1.6x as likely)')),
+  lateBloomer(Say('遅咲き', 'Late Bloomer'), Say('遅れて伸びる。22歳までは伸びが鈍く、24〜28歳でもう一段伸びる', 'Develops late. Slow growth through age 22, then another jump at 24-28')),
+  steady(Say('安定感', 'Steady'), Say('試合ごとの調子の波が小さい', 'Small game-to-game swings in form')),
+  streaky(Say('ムラっ気', 'Streaky'), Say('試合ごとの調子の波が大きい(当たる日も外す日もある)', 'Big game-to-game swings in form (hot nights and cold ones)'));
 
-  const Trait(this.label, this.text);
-  final String label;
-  final String text;
+  const Trait(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 /// 選手の性格。選手の id から決める(乱数を使わないので、リーグの続きを変えない)。
@@ -35,7 +38,7 @@ class Personality {
   final Value value;
   final List<Trait> traits;
 
-  String get line => '${value.label}・${traits.map((t) => t.label).join('・')}';
+  String get line => tr('${value.label}・${traits.map((t) => t.label).join('・')}', '${value.label}, ${traits.map((t) => t.label).join(', ')}');
 }
 
 Personality personalityOf(Player p) {
@@ -85,7 +88,7 @@ List<(String, int)> extraGrowth(Player p, int d) {
   final s = p.stats;
   if (p.age <= 23 && d >= 0) {
     if (p.exp >= 2 && s.min < 300) {
-      parts.add(('出場時間', -1));
+      parts.add((tr('出場時間', 'Minutes'), -1));
       ovr--;
     }
   }
@@ -138,14 +141,16 @@ List<(String, int)> extraGrowth(Player p, int d) {
 /// 伸び方の型(隠れている。2026-11-21 の作り込み A-3)。選手ごとに決まる(乱数を使わない)。
 /// ふつう約半分・早熟15%・遅咲き15%・化ける10%・伸び悩む10%。型らしい伸びを見せるか、良い育成コーチ(段階3)がいると分かる。
 enum GrowthType {
-  normal('ふつう', '年齢どおりに伸びる'),
-  early('早熟', '若いうちに早く伸び、25歳ごろから止まりやすい'),
-  late('遅咲き', '22歳までは伸びが鈍く、24〜28歳でもう一段伸びる'),
-  boom('化ける', '21〜24歳のどこか1年で、いっきに大きく伸びる'),
-  bust('伸び悩む', '若いうちの伸びが小さく、伸びしろも下がっていく');
+  normal(Say('ふつう', 'Normal'), Say('年齢どおりに伸びる', 'Develops on the usual age curve')),
+  early(Say('早熟', 'Early Bloomer'), Say('若いうちに早く伸び、25歳ごろから止まりやすい', 'Grows fast when young and tends to stall around 25')),
+  late(Say('遅咲き', 'Late Bloomer'), Say('22歳までは伸びが鈍く、24〜28歳でもう一段伸びる', 'Slow growth through age 22, then another jump at 24-28')),
+  boom(Say('化ける', 'Breakout'), Say('21〜24歳のどこか1年で、いっきに大きく伸びる', 'One big leap in a single year between ages 21 and 24')),
+  bust(Say('伸び悩む', 'Stagnant'), Say('若いうちの伸びが小さく、伸びしろも下がっていく', 'Small gains when young, and potential drops over time'));
 
-  const GrowthType(this.label, this.text);
-  final String label, text;
+  const GrowthType(this._label, this._text);
+  final Say _label, _text;
+  String get label => _label.t;
+  String get text => _text.t;
 }
 
 GrowthType growthTypeOf(Player p) {

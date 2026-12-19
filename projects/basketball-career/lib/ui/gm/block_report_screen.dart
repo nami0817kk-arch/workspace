@@ -5,6 +5,7 @@ import '../../gm/calendar.dart';
 import '../../gm/block_report.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'box_score.dart';
 import 'champion_screen.dart';
@@ -29,17 +30,17 @@ class BlockReportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final car = c.career!;
     final up = r.rankBefore - r.rankAfter;
-    final conf = r.east ? '東地区' : '西地区';
+    final conf = r.east ? tr('東地区', 'East') : tr('西地区', 'West');
     final waiting = r.newMail.where((m) => m.needsAnswer).length;
     final good = r.wins > r.losses;
     final mood = r.wins == r.losses
-        ? '五分の成績'
+        ? tr('五分の成績', 'Even record')
         : good
-            ? (r.wins >= r.played * 0.7 ? '好調!' : '勝ち越し')
-            : (r.losses >= r.played * 0.7 ? '不調…' : '負け越し');
+            ? (r.wins >= r.played * 0.7 ? tr('好調!', 'Red hot!') : tr('勝ち越し', 'Winning'))
+            : (r.losses >= r.played * 0.7 ? tr('不調…', 'Slumping...') : tr('負け越し', 'Losing'));
     return Scaffold(
       appBar: AppBar(
-          title: Text('${dateShort(roundDate(car.season, r.fromGame - 1))}〜${dateShort(roundDate(car.season, r.toGame - 1))}の結果(${r.fromGame}〜${r.toGame}試合目)')),
+          title: Text(tr('${dateShort(roundDate(car.season, r.fromGame - 1))}〜${dateShort(roundDate(car.season, r.toGame - 1))}の結果(${r.fromGame}〜${r.toGame}試合目)', '${dateShort(roundDate(car.season, r.fromGame - 1))} - ${dateShort(roundDate(car.season, r.toGame - 1))} results (games ${r.fromGame}-${r.toGame})'))),
       body: SafeArea(
         child: Column(children: [
           Expanded(
@@ -56,23 +57,23 @@ class BlockReportScreen extends StatelessWidget {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(mood, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: good ? GmColors.good : GmColors.bad)),
-                        Text('${r.wins}勝${r.losses}敗', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900)),
-                        Text('通算 ${r.totalWins}勝${r.totalLosses}敗', style: const TextStyle(color: GmColors.sub)),
+                        Text(tr('${r.wins}勝${r.losses}敗', '${r.wins}-${r.losses}'), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w900)),
+                        Text(tr('通算 ${r.totalWins}勝${r.totalLosses}敗', 'Overall ${r.totalWins}-${r.totalLosses}'), style: const TextStyle(color: GmColors.sub)),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text(conf, style: const TextStyle(color: GmColors.sub, fontSize: 12)),
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('${r.rankBefore}位', style: const TextStyle(color: GmColors.sub, fontSize: 16)),
+                        Text(tr('${r.rankBefore}位', '#${r.rankBefore}'), style: const TextStyle(color: GmColors.sub, fontSize: 16)),
                         const Icon(Icons.arrow_forward_rounded, size: 18, color: GmColors.sub),
-                        Text('${r.rankAfter}位', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+                        Text(tr('${r.rankAfter}位', '#${r.rankAfter}'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
                       ]),
                       Text(
                         up > 0
-                            ? '$upつ上がった'
+                            ? tr('$upつ上がった', 'Up $up')
                             : up < 0
-                                ? '${-up}つ下がった'
-                                : '変わらず',
+                                ? tr('${-up}つ下がった', 'Down ${-up}')
+                                : tr('変わらず', 'No change'),
                         style: TextStyle(fontWeight: FontWeight.bold, color: up > 0 ? GmColors.good : up < 0 ? GmColors.bad : GmColors.sub),
                       ),
                     ]),
@@ -83,34 +84,42 @@ class BlockReportScreen extends StatelessWidget {
               _line(
                 Icons.flag_rounded,
                 r.pace >= r.target ? GmColors.good : GmColors.bad,
-                'オーナーの目標 ${r.target}勝 → いまの勢いだと ${r.pace}勝${r.pace >= r.target ? '(届きそう)' : '(このままだと届かない)'}',
+                tr(
+                  'オーナーの目標 ${r.target}勝 → いまの勢いだと ${r.pace}勝${r.pace >= r.target ? '(届きそう)' : '(このままだと届かない)'}',
+                  'Owner goal: ${plural(r.target, 'win')}. On pace for ${r.pace}${r.pace >= r.target ? ' (on track)' : ' (falling short)'}',
+                ),
               ),
               if (r.hasChances)
                 _line(
                   Icons.calculate_rounded,
                   GmColors.sub,
-                  '試合前の見込みどおりなら ${r.expectedWinsOf(car.mine).toStringAsFixed(1)}勝 → 実際は ${r.wins}勝'
-                  '${r.upsetWinsOf(car.mine) > 0 ? '・番狂わせの勝ち${r.upsetWinsOf(car.mine)}' : ''}'
-                  '${r.letdownsOf(car.mine) > 0 ? '・取りこぼし${r.letdownsOf(car.mine)}' : ''}',
+                  tr(
+                    '試合前の見込みどおりなら ${r.expectedWinsOf(car.mine).toStringAsFixed(1)}勝 → 実際は ${r.wins}勝'
+                    '${r.upsetWinsOf(car.mine) > 0 ? '・番狂わせの勝ち${r.upsetWinsOf(car.mine)}' : ''}'
+                    '${r.letdownsOf(car.mine) > 0 ? '・取りこぼし${r.letdownsOf(car.mine)}' : ''}',
+                    'Pregame odds projected ${r.expectedWinsOf(car.mine).toStringAsFixed(1)} W, actual ${r.wins} W'
+                    '${r.upsetWinsOf(car.mine) > 0 ? ', ${plural(r.upsetWinsOf(car.mine), 'upset win')}' : ''}'
+                    '${r.letdownsOf(car.mine) > 0 ? ', ${plural(r.letdownsOf(car.mine), 'bad loss', 'bad losses')}' : ''}',
+                  ),
                 ),
               if (r.star != null)
-                _line(Icons.star_rounded, GmColors.gold, 'この間のエース: ${r.star!.$1}(${r.star!.$3}試合で平均${r.star!.$2.toStringAsFixed(1)}点)'),
-              if (r.deadlinePassed) _line(Icons.lock_clock_rounded, GmColors.bad, 'トレードの締め切りを過ぎた。今季はもうトレードできない'),
-              if (r.seasonOver) _line(Icons.emoji_events_rounded, GmColors.gold, 'レギュラーシーズンが終わった。次はプレーオフ'),
+                _line(Icons.star_rounded, GmColors.gold, tr('この間のエース: ${r.star!.$1}(${r.star!.$3}試合で平均${r.star!.$2.toStringAsFixed(1)}点)', 'Top performer: ${r.star!.$1} (${r.star!.$2.toStringAsFixed(1)} PPG in ${plural(r.star!.$3, 'game')})')),
+              if (r.deadlinePassed) _line(Icons.lock_clock_rounded, GmColors.bad, tr('トレードの締め切りを過ぎた。今季はもうトレードできない', 'The trade deadline has passed. No more trades this season')),
+              if (r.seasonOver) _line(Icons.emoji_events_rounded, GmColors.gold, tr('レギュラーシーズンが終わった。次はプレーオフ', 'The regular season is over. Playoffs are next')),
               if (r.deadlinePassed) ...[
-                SectionTitle('締め切りまでの今季のトレード(${r.deadlineTrades.length}件)'),
-                if (r.deadlineTrades.isEmpty) const Text('今季はトレードがなかった。', style: TextStyle(color: GmColors.sub)),
+                SectionTitle(tr('締め切りまでの今季のトレード(${r.deadlineTrades.length}件)', 'Trades before the deadline (${r.deadlineTrades.length})')),
+                if (r.deadlineTrades.isEmpty) Text(tr('今季はトレードがなかった。', 'No trades this season.'), style: const TextStyle(color: GmColors.sub)),
                 for (final t in r.deadlineTrades.reversed.take(8)) _bullet(t, bold: t.contains(c.career!.me.def.short)),
                 if (r.deadlineTrades.length > 8)
-                  Text('ほか${r.deadlineTrades.length - 8}件(受信箱の「締め切り日のまとめ」に時間順で)', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('ほか${r.deadlineTrades.length - 8}件(受信箱の「締め切り日のまとめ」に時間順で)', '${r.deadlineTrades.length - 8} more (see the deadline recap in your inbox)'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ],
               if (r.highlights.isNotEmpty) ...[
-                const SectionTitle('見どころ'),
+                SectionTitle(tr('見どころ', 'Highlights')),
                 for (final h in r.highlights) _bullet(h),
               ],
               if (r.myNews.isNotEmpty) ...[
-                const SectionTitle('チームの出来事'),
-                if (r.myNews.any((n) => n.contains('けが')))
+                SectionTitle(tr('チームの出来事', 'Team news')),
+                if (r.myNews.any((n) => n.contains(const Say('けが', 'injur').ja) || n.toLowerCase().contains('injur')))
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const EventArt('assets/art/event_injury.jpg', key: Key('event-injury')),
                     const SizedBox(width: 10),
@@ -120,13 +129,13 @@ class BlockReportScreen extends StatelessWidget {
                   for (final n in r.myNews) _bullet(n, bold: true),
               ],
               if (r.leagueNews.isNotEmpty) ...[
-                const SectionTitle('リーグの出来事'),
+                SectionTitle(tr('リーグの出来事', 'League news')),
                 for (final n in r.leagueNews.take(6)) _bullet(n),
                 if (r.leagueNews.length > 6)
-                  Text('ほか${r.leagueNews.length - 6}件(「リーグ」のニュースで見られる)', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                  Text(tr('ほか${r.leagueNews.length - 6}件(「リーグ」のニュースで見られる)', '${r.leagueNews.length - 6} more (see League news)'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ],
               if (r.newMail.isNotEmpty) ...[
-                SectionTitle('届いた知らせ(${r.newMail.length}件)'),
+                SectionTitle(tr('届いた知らせ(${r.newMail.length}件)', 'New messages (${r.newMail.length})')),
                 for (final m in r.newMail.take(5))
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
@@ -135,17 +144,17 @@ class BlockReportScreen extends StatelessWidget {
                           size: 18, color: m.needsAnswer ? GmColors.gold : senderColor(m.from)),
                       const SizedBox(width: 6),
                       Expanded(child: Text(m.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      if (m.needsAnswer) const Tag('返事が要る'),
+                      if (m.needsAnswer) Tag(tr('返事が要る', 'Reply needed')),
                     ]),
                   ),
               ],
               if (r.hasOffer)
-                _line(Icons.swap_horiz_rounded, GmColors.gold, 'トレードの申し込みが届いている。閉じると、進行の画面で受けるか断るかを選べる'),
+                _line(Icons.swap_horiz_rounded, GmColors.gold, tr('トレードの申し込みが届いている。閉じると、進行の画面で受けるか断るかを選べる', 'You have a trade offer. Close this to accept or decline it on the main screen')),
               Theme(
                 data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: Text('試合ごとの結果(${r.games.length}試合)', style: const TextStyle(fontSize: 14)),
+                  title: Text(tr('試合ごとの結果(${r.games.length}試合)', 'Game results (${r.games.length})'), style: const TextStyle(fontSize: 14)),
                   children: [
                     for (final g in r.games)
                       InkWell(onTap: () => showBoxScore(context, g, car.mine), child: GameRow(g: g, mine: car.mine)),
@@ -164,7 +173,7 @@ class BlockReportScreen extends StatelessWidget {
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                     onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => InboxScreen(c: c))),
                     icon: const Icon(Icons.mail_rounded),
-                    label: Text('返事をする($waiting件)'),
+                    label: Text(tr('返事をする($waiting件)', 'Reply ($waiting)')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -174,7 +183,7 @@ class BlockReportScreen extends StatelessWidget {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.check_rounded),
-                  label: Text(r.seasonOver ? 'プレーオフへ' : '閉じる'),
+                  label: Text(r.seasonOver ? tr('プレーオフへ', 'To the playoffs') : tr('閉じる', 'Close')),
                 ),
               ),
             ]),
@@ -195,7 +204,7 @@ class BlockReportScreen extends StatelessWidget {
 
   Widget _bullet(String t, {bool bold = false}) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Text('・$t', style: TextStyle(fontSize: 13, height: 1.4, fontWeight: bold ? FontWeight.bold : null)),
+        child: Text(tr('・$t', '- $t'), style: TextStyle(fontSize: 13, height: 1.4, fontWeight: bold ? FontWeight.bold : null)),
       );
 }
 
@@ -295,7 +304,7 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                     Expanded(
                       child: Column(children: [
                         Text('$myW - $oppW', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900)),
-                        Text(s.need == 1 ? '1試合勝負' : '${s.need}勝で勝ち抜け', style: const TextStyle(color: GmColors.sub, fontSize: 12)),
+                        Text(s.need == 1 ? tr('1試合勝負', 'Single game') : tr('${s.need}勝で勝ち抜け', 'First to ${s.need}'), style: const TextStyle(color: GmColors.sub, fontSize: 12)),
                       ]),
                     ),
                     TeamBadge(team: opp, size: 40),
@@ -307,10 +316,10 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(
                     won
-                        ? '${s.label}を勝ち抜いた!'
+                        ? tr('${s.label}を勝ち抜いた!', 'You won the ${s.label}!')
                         : _series < mySeries.length - 1
-                            ? '${s.label}で敗れた。まだもう1試合ある'
-                            : '${s.label}で敗れた…',
+                            ? tr('${s.label}で敗れた。まだもう1試合ある', 'Lost the ${s.label}. One more series to play')
+                            : tr('${s.label}で敗れた…', 'Lost the ${s.label}...'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: won ? GmColors.gold : GmColors.bad),
                   ),
@@ -330,10 +339,10 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                     onTap: () => setState(() => _open = _open == i ? null : i),
                     onLongPress: () => showBoxScore(context, g, mine),
                     child: Row(children: [
-                      SizedBox(width: 50, child: Text('第${i + 1}戦', style: const TextStyle(fontSize: 12, color: GmColors.sub))),
+                      SizedBox(width: 50, child: Text(tr('第${i + 1}戦', 'G${i + 1}'), style: const TextStyle(fontSize: 12, color: GmColors.sub))),
                       Expanded(child: GameRow(g: g, mine: mine)),
                       if (close(g, i))
-                        const Padding(padding: EdgeInsets.only(left: 4), child: Tag('接戦', color: GmColors.gold)),
+                        Padding(padding: const EdgeInsets.only(left: 4), child: Tag(tr('接戦', 'Close'), color: GmColors.gold)),
                       Icon(_open == i ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: GmColors.sub),
                     ]),
                   ),
@@ -344,19 +353,19 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       GameFlowCard(g: g, mine: mine),
                       for (final pl in g.plays.reversed.take(4).toList().reversed)
-                        Text('・$pl', style: const TextStyle(fontSize: 11, height: 1.5)),
+                        Text(tr('・$pl', '- $pl'), style: const TextStyle(fontSize: 11, height: 1.5)),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton(onPressed: () => showBoxScore(context, g, mine), child: const Text('ボックススコア', style: TextStyle(fontSize: 12))),
+                        child: TextButton(onPressed: () => showBoxScore(context, g, mine), child: Text(tr('ボックススコア', 'Box score'), style: const TextStyle(fontSize: 12))),
                       ),
                     ]),
                   ),
               ],
               if (games.isNotEmpty) ...[
                 for (final h in car.highlightsOf([games.last]))
-                  Padding(padding: const EdgeInsets.only(top: 4), child: Text('・$h', style: const TextStyle(fontSize: 13, color: GmColors.gold))),
+                  Padding(padding: const EdgeInsets.only(top: 4), child: Text(tr('・$h', '- $h'), style: const TextStyle(fontSize: 13, color: GmColors.gold))),
                 const SizedBox(height: 4),
-                const Text('試合を押すと流れのグラフと終盤、長押しでボックススコア。「流して見る」は接戦で止まる。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+                Text(tr('試合を押すと流れのグラフと終盤、長押しでボックススコア。「流して見る」は接戦で止まる。', 'Tap a game for the flow chart and final minutes, long-press for the box score. Auto-play stops at close games.'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ],
             ]),
           ),
@@ -372,7 +381,7 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                       _auto = false;
                       _shown = s.games.length;
                     }),
-                    child: const Text('シリーズの結果まで'),
+                    child: Text(tr('シリーズの結果まで', 'Skip to result')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -381,7 +390,7 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
                     onPressed: _auto ? null : _play,
                     icon: const Icon(Icons.fast_forward_rounded, size: 18),
-                    label: Text(_auto ? '流している…' : '流して見る'),
+                    label: Text(_auto ? tr('流している…', 'Playing...') : tr('流して見る', 'Auto-play')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -403,10 +412,10 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                   }),
                   icon: Icon(done ? Icons.arrow_forward_rounded : Icons.sports_basketball_rounded),
                   label: Text(!done
-                      ? (_shown == 0 ? '第1戦を見る' : '第${_shown + 1}戦へ')
+                      ? (_shown == 0 ? tr('第1戦を見る', 'Watch Game 1') : tr('第${_shown + 1}戦へ', 'Game ${_shown + 1}'))
                       : _series < mySeries.length - 1
-                          ? '次の戦いへ'
-                          : '結果を見る'),
+                          ? tr('次の戦いへ', 'Next series')
+                          : tr('結果を見る', 'See results')),
                 ),
               ),
             ]),
@@ -421,15 +430,15 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
     final f = car.finals;
     final champ = car.champion == car.mine;
     return Scaffold(
-      appBar: AppBar(title: const Text('プレーオフの結果'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: Text(tr('プレーオフの結果', 'Playoff results')), automaticallyImplyLeading: false),
       body: SafeArea(
         child: ListView(padding: const EdgeInsets.all(16), children: [
           Text(
             champ
-                ? '優勝!'
+                ? tr('優勝!', 'Champions!')
                 : last == null
-                    ? 'プレーオフには出られなかった'
-                    : '${last.label}で敗退',
+                    ? tr('プレーオフには出られなかった', 'Missed the playoffs')
+                    : tr('${last.label}で敗退', 'Out in the ${last.label}'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: champ ? GmColors.gold : null),
           ),
@@ -442,7 +451,7 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
                 style: FilledButton.styleFrom(backgroundColor: GmColors.gold, foregroundColor: Colors.black, minimumSize: const Size.fromHeight(48)),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => ChampionScreen(car: car))),
                 icon: const Icon(Icons.celebration_rounded),
-                label: const Text('優勝パレードへ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                label: Text(tr('優勝パレードへ', 'Championship parade'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ],
@@ -452,18 +461,18 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(children: [
-                  const Text('ファイナル', style: TextStyle(color: GmColors.sub)),
+                  Text(tr('ファイナル', 'Finals'), style: const TextStyle(color: GmColors.sub)),
                   const SizedBox(height: 6),
                   for (final t in [f.high, f.low])
                     Row(children: [
                       TeamBadge(team: t, size: 24),
                       const SizedBox(width: 8),
                       Expanded(child: Text(car.teams[t].name, style: TextStyle(fontWeight: f.winner == t ? FontWeight.bold : null))),
-                      Text('${t == f.high ? f.highWins : f.lowWins}勝',
+                      Text(tr('${t == f.high ? f.highWins : f.lowWins}勝', plural(t == f.high ? f.highWins : f.lowWins, 'win')),
                           style: TextStyle(fontWeight: FontWeight.bold, color: f.winner == t ? GmColors.good : GmColors.sub)),
                     ]),
                   const SizedBox(height: 6),
-                  Text('優勝: ${car.teams[f.winner].name}', style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.gold)),
+                  Text(tr('優勝: ${car.teams[f.winner].name}', 'Champion: ${car.teams[f.winner].name}'), style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.gold)),
                 ]),
               ),
             ),
@@ -472,7 +481,7 @@ class _PlayoffRunScreenState extends State<PlayoffRunScreen> with SingleTickerPr
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.arrow_forward_rounded),
-            label: const Text('シーズンの終わりへ(オーナーの評価)'),
+            label: Text(tr('シーズンの終わりへ(オーナーの評価)', 'To season end (owner review)')),
           ),
         ]),
       ),

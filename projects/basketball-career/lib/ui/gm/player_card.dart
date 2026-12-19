@@ -7,6 +7,7 @@ import '../../gm/potential_view.dart';
 import '../../gm/career.dart';
 import '../../gm/league.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import 'box_score.dart';
 import 'common.dart';
 import 'player_face.dart';
@@ -44,10 +45,10 @@ class PlayerCardHeader extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(p.name, maxLines: 2, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Colors.white)),
               const SizedBox(height: 2),
-              Text('#${jerseyOf(p)}・${p.pos.short}・${p.age}歳・${p.exp == 0 ? '新人' : '${p.exp}年目'}', style: const TextStyle(color: Colors.white70)),
+              Text(tr('#${jerseyOf(p)}・${p.pos.short}・${p.age}歳・${p.exp == 0 ? '新人' : '${p.exp}年目'}', '#${jerseyOf(p)}, ${p.pos.short}, age ${p.age}, ${p.exp == 0 ? 'rookie' : 'Year ${p.exp}'}'), style: const TextStyle(color: Colors.white70)),
               Text(() {
                 final (h, w, span) = physicalOf(p);
-                return '${h}cm・${w}kg・WS ${span}cm';
+                return tr('${h}cm・${w}kg・WS ${span}cm', '${h}cm, ${w}kg, WS ${span}cm');
               }(), style: const TextStyle(fontSize: 12, color: Colors.white70)),
               const SizedBox(height: 6),
               Container(
@@ -67,7 +68,7 @@ class PlayerCardHeader extends StatelessWidget {
             const Text('POT', style: TextStyle(fontSize: 10, color: Colors.white70, fontWeight: FontWeight.bold)),
             Text(() {
               final pv = potentialShown(p);
-              return '${pv.potLo}〜${pv.potHi}';
+              return tr('${pv.potLo}〜${pv.potHi}', '${pv.potLo}-${pv.potHi}');
             }(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
           ]),
         ]),
@@ -98,7 +99,7 @@ class RatingsPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             decoration: BoxDecoration(color: GmColors.panelHi, borderRadius: BorderRadius.circular(12)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('バッジの試合での効き', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('バッジの試合での効き', 'Badge effects in games'), style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
               for (final a in Attr.values)
                 if (badgeTierOf(p, a) >= 0)
@@ -115,10 +116,10 @@ class RatingsPanel extends StatelessWidget {
                   ),
             ]),
           ),
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text('● の付いた項目は、試合の1回ずつの攻めの計算に使っている(ほかは見せるだけ)',
-              style: TextStyle(fontSize: 11, color: GmColors.sub)),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(tr('● の付いた項目は、試合の1回ずつの攻めの計算に使っている(ほかは見せるだけ)', 'Items marked with ● feed the possession-by-possession game sim (the rest are display only)'),
+              style: const TextStyle(fontSize: 11, color: GmColors.sub)),
         ),
         for (final a in Attr.values) ...[
           Container(
@@ -139,10 +140,10 @@ class RatingsPanel extends StatelessWidget {
                       width: w,
                       child: Row(children: [
                         Expanded(
-                          child: Text('${simSubRatings.contains(s.label) ? '● ' : ''}${s.label}',
+                          child: Text('${simSubRatings.contains(s.key) ? '● ' : ''}${s.label}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, color: simSubRatings.contains(s.label) ? Colors.white70 : GmColors.sub)),
+                              style: TextStyle(fontSize: 12, color: simSubRatings.contains(s.key) ? Colors.white70 : GmColors.sub)),
                         ),
                         Text('${subRating(p, s)}',
                             style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _subColor(subRating(p, s)), fontFeatures: const [FontFeature.tabularFigures()])),
@@ -200,20 +201,20 @@ Future<void> showPlayerCard(BuildContext context, Career car, Player p, int team
             RatingsPanel(p: p),
             const SizedBox(height: 10),
             // シーズン前とオフは、今季の成績がまだ前のシーズンのもの
-            if (p.stats.gp > 0) _line(car.seasonStarted ? '今季' : '昨季', '${p.stats.line}(${p.stats.gp}試合)'),
+            if (p.stats.gp > 0) _line(car.seasonStarted ? tr('今季', 'This season') : tr('昨季', 'Last season'), '${p.stats.line} (${plural(p.stats.gp, 'game')})'),
             if (p.stats.fga > 0)
-              _line('シュート', 'FG ${(p.stats.fgPct * 100).toStringAsFixed(1)}%・3P ${p.stats.tpa == 0 ? '-' : '${(p.stats.tpPct * 100).toStringAsFixed(1)}%'}・FT ${p.stats.fta == 0 ? '-' : '${(p.stats.ftPct * 100).toStringAsFixed(1)}%'}'),
-            if (p.prev.gp > 0) _line(car.seasonStarted ? '昨季' : '2季前', '${p.prev.line}(${p.prev.gp}試合)'),
-            if (p.allStars > 0) _line('オールスター', '${p.allStars}回'),
-            if (awardsSummary(car, p).isNotEmpty) _line('表彰', awardsSummary(car, p)),
-            _line('年俸', '${money(p.salary)}(残り${p.years}年)'),
-            _line('伸びしろ', potentialLine(car, p)),
-            if (p.age < 30) _line('伸び方', growthLine(car, p)),
-            _line('望み', wishLine(car, p)),
-            if (car.idolOf(p) case final idol?) _line('憧れ', '$idol(このリーグの伝説の選手)'),
-            _line('組み合わせの型', '${roleOf(p).label}(${roleOf(p).text})'),
-            if (p.injured > 0) _line('けが', p.injuryText.isEmpty ? 'あと${p.injured}試合' : p.injuryText),
-            if (p.injCount >= 3) _line('けがの歴', '${p.injCount}回(繰り返している)'),
+              _line(tr('シュート', 'Shooting'), tr('FG ${(p.stats.fgPct * 100).toStringAsFixed(1)}%・3P ${p.stats.tpa == 0 ? '-' : '${(p.stats.tpPct * 100).toStringAsFixed(1)}%'}・FT ${p.stats.fta == 0 ? '-' : '${(p.stats.ftPct * 100).toStringAsFixed(1)}%'}', 'FG ${(p.stats.fgPct * 100).toStringAsFixed(1)}%, 3P ${p.stats.tpa == 0 ? '-' : '${(p.stats.tpPct * 100).toStringAsFixed(1)}%'}, FT ${p.stats.fta == 0 ? '-' : '${(p.stats.ftPct * 100).toStringAsFixed(1)}%'}')),
+            if (p.prev.gp > 0) _line(car.seasonStarted ? tr('昨季', 'Last season') : tr('2季前', '2 seasons ago'), '${p.prev.line} (${plural(p.prev.gp, 'game')})'),
+            if (p.allStars > 0) _line(tr('オールスター', 'All-Star'), tr('${p.allStars}回', '${p.allStars}x')),
+            if (awardsSummary(car, p).isNotEmpty) _line(tr('表彰', 'Awards'), awardsSummary(car, p)),
+            _line(tr('年俸', 'Salary'), tr('${money(p.salary)}(残り${p.years}年)', '${money(p.salary)} (${plural(p.years, 'year')} left)')),
+            _line(tr('伸びしろ', 'Potential'), potentialLine(car, p)),
+            if (p.age < 30) _line(tr('伸び方', 'Growth'), growthLine(car, p)),
+            _line(tr('望み', 'Wants'), wishLine(car, p)),
+            if (car.idolOf(p) case final idol?) _line(tr('憧れ', 'Idol'), tr('$idol(このリーグの伝説の選手)', '$idol (league legend)')),
+            _line(tr('組み合わせの型', 'Role fit'), '${roleOf(p).label} (${roleOf(p).text})'),
+            if (p.injured > 0) _line(tr('けが', 'Injury'), p.injuryText.isEmpty ? tr('あと${p.injured}試合', 'out ${plural(p.injured, 'game')}') : p.injuryText),
+            if (p.injCount >= 3) _line(tr('けがの歴', 'Injury history'), tr('${p.injCount}回(繰り返している)', '${plural(p.injCount, 'injury', 'injuries')} (recurring)')),
             RecentGames(car: car, p: p),
             if (p.career.isNotEmpty) CareerTable(p: p),
           ]),
@@ -226,8 +227,8 @@ String awardsSummary(Career car, Player p) {
   final mine = car.awards.where((a) => a.player == p.id).toList();
   return [
     for (final k in AwardKind.values)
-      if (mine.any((a) => a.kind == k)) '${k.label} ${mine.where((a) => a.kind == k).length}回',
-  ].join('・');
+      if (mine.any((a) => a.kind == k)) tr('${k.label} ${mine.where((a) => a.kind == k).length}回', '${k.label} x${mine.where((a) => a.kind == k).length}'),
+  ].join(tr('・', ', '));
 }
 
 /// 年ごとの成績と通算(このリーグに来てから)。
@@ -263,18 +264,18 @@ class CareerTable extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: BoxDecoration(color: GmColors.panelHi, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('年ごとの成績', style: TextStyle(fontWeight: FontWeight.bold)),
+        Text(tr('年ごとの成績', 'Season by season'), style: TextStyle(fontWeight: FontWeight.bold)),
         if (p.career.length >= 2) ...[
           const SizedBox(height: 6),
           SizedBox(height: 90, child: CustomPaint(key: const Key('career-chart'), painter: _CareerChart(p.career))),
-          const Text('棒: 1試合の得点 / 線: その年の終わりのOVR', style: TextStyle(fontSize: 11, color: GmColors.sub)),
+          Text(tr('棒: 1試合の得点 / 線: その年の終わりのOVR', 'Bars: points per game / Line: OVR at season end'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
         ],
         const SizedBox(height: 4),
-        row(['年', 'チーム', '試合', '得点', 'リバ', 'アシ', 'OVR'], head: true),
+        row([tr('年', 'Yr'), tr('チーム', 'Team'), tr('試合', 'GP'), tr('得点', 'PPG'), tr('リバ', 'RPG'), tr('アシ', 'APG'), 'OVR'], head: true),
         for (final r in p.career)
-          row(['${r[0]}年目', teamDefs[r[1]].short, '${r[2]}', f(r[3], r[2]), f(r[4], r[2]), f(r[5], r[2]), r.length > 6 ? '${shown(r[6])}' : '-']),
+          row([tr('${r[0]}年目', 'Yr ${r[0]}'), teamDefs[r[1]].short, '${r[2]}', f(r[3], r[2]), f(r[4], r[2]), f(r[5], r[2]), r.length > 6 ? '${shown(r[6])}' : '-']),
         const Divider(height: 10),
-        row(['通算', '${p.career.length}シーズン', '${t.gp}', f(t.pts, t.gp), f(t.reb, t.gp), f(t.ast, t.gp), ''], color: GmColors.gold),
+        row([tr('通算', 'Career'), tr('${p.career.length}シーズン', plural(p.career.length, 'season')), '${t.gp}', f(t.pts, t.gp), f(t.reb, t.gp), f(t.ast, t.gp), ''], color: GmColors.gold),
       ]),
     );
   }

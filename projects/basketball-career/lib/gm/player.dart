@@ -1,18 +1,21 @@
 import 'dart:math' as math;
 
+import '../l10n/lang.dart';
+import 'names.dart';
 import 'rng.dart';
 
 /// ポジション。ガード(PG・SG)、ウイング(SF)、ビッグ(PF・C)。
 enum Pos {
-  pg('PG', 'ポイントガード'),
-  sg('SG', 'シューティングガード'),
-  sf('SF', 'スモールフォワード'),
-  pf('PF', 'パワーフォワード'),
-  c('C', 'センター');
+  pg('PG', Say('ポイントガード', 'Point Guard')),
+  sg('SG', Say('シューティングガード', 'Shooting Guard')),
+  sf('SF', Say('スモールフォワード', 'Small Forward')),
+  pf('PF', Say('パワーフォワード', 'Power Forward')),
+  c('C', Say('センター', 'Center'));
 
-  const Pos(this.short, this.label);
+  const Pos(this.short, this._label);
   final String short;
-  final String label;
+  final Say _label;
+  String get label => _label.t;
 
   bool get guard => this == pg || this == sg;
   bool get big => this == pf || this == c;
@@ -20,15 +23,16 @@ enum Pos {
 
 /// 能力の内訳(6つ)。表示する値は「力＋ずれ」([Player.attr])。
 enum Attr {
-  outside('外のシュート'),
-  inside('中の得点'),
-  passing('パス'),
-  rebound('リバウンド'),
-  defense('守り'),
-  athletic('運動能力');
+  outside(Say('外のシュート', 'Outside shooting')),
+  inside(Say('中の得点', 'Inside scoring')),
+  passing(Say('パス', 'Passing')),
+  rebound(Say('リバウンド', 'Rebounding')),
+  defense(Say('守り', 'Defense')),
+  athletic(Say('運動能力', 'Athleticism'));
 
-  const Attr(this.label);
-  final String label;
+  const Attr(this._label);
+  final Say _label;
+  String get label => _label.t;
 }
 
 /// 背番号(0〜99。選手の id から決まる)。
@@ -36,7 +40,19 @@ int jerseyOf(Player p) => jerseyOfId(p.id);
 int jerseyOfId(int id) => (id * 37 + 11) % 100;
 
 /// けがの部位。
-const injuryParts = ['足首', '膝', 'ふくらはぎ', '太もも', '腰', '肩', '手首', '指', '脳しんとう', '背中'];
+const _injuryPartSays = [
+  Say('足首', 'ankle'),
+  Say('膝', 'knee'),
+  Say('ふくらはぎ', 'calf'),
+  Say('太もも', 'thigh'),
+  Say('腰', 'hip'),
+  Say('肩', 'shoulder'),
+  Say('手首', 'wrist'),
+  Say('指', 'finger'),
+  Say('脳しんとう', 'concussion'),
+  Say('背中', 'back'),
+];
+List<String> get injuryParts => [for (final x in _injuryPartSays) x.t];
 
 /// ポジションごとの能力のずれ(外・中・パス・リバウンド・守り・運動)。
 const _posProfile = <Pos, List<int>>{
@@ -88,7 +104,7 @@ class Stats {
   double get ftPct => fta == 0 ? 0 : ftm / fta;
 
   /// 「18.2点 6.1リバウンド 3.4アシスト」を短く。
-  String get line => gp == 0 ? '' : '${ppg.toStringAsFixed(1)}点 ${rpg.toStringAsFixed(1)}リ ${apg.toStringAsFixed(1)}ア';
+  String get line => gp == 0 ? '' : tr('${ppg.toStringAsFixed(1)}点 ${rpg.toStringAsFixed(1)}リ ${apg.toStringAsFixed(1)}ア', '${ppg.toStringAsFixed(1)} pts ${rpg.toStringAsFixed(1)} reb ${apg.toStringAsFixed(1)} ast');
 
   List<int> toJson() => [gp, pts, reb, ast, min, fgm, fga, tpm, tpa, ftm, fta, stl, blk, tov];
   static Stats fromJson(Object? j) {
@@ -190,12 +206,17 @@ const minRoster = 10;
 
 /// 10万ドルを「4900万ドル」「1.4億ドル」のように見せる。
 String money(int m) {
+  // 英語は百万ドル(M)で。単位は10万ドルなので小数1けたで正確に出せる($49M・$1.4M・$200.4M)
+  if (isEn) {
+    final s = (m.abs() / 10).toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+    return '${m < 0 ? '-' : ''}\$${s}M';
+  }
   if (m.abs() >= 1000) {
     // 単位は10万ドルなので、小数3けたで正確に出せる(1.95億と2.04億を、どちらも「2億」にしない)
     final s = (m / 1000).toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
-    return '$s億ドル';
+    return tr('$s億ドル', '\$${s}B'); // 英語は上で返している
   }
-  return '${m * 10}万ドル';
+  return tr('${m * 10}万ドル', '\$${m / 10}M'); // 同上
 }
 
 /// 力の数字から見た、ふつうの年俸。
@@ -220,7 +241,7 @@ String potentialGrade(int ovr, int pot, int age) {
 class Player {
   Player({
     required this.id,
-    required this.name,
+    required String name,
     required this.pos,
     required this.age,
     required this.ovr,
@@ -250,7 +271,8 @@ class Player {
     List<List<int>>? career,
     this.focus,
     this.traitsKnown = false,
-  })  : career = career ?? [],
+  })  : nameJa = name,
+        career = career ?? [],
         attrs = attrs ?? makeAttrs(pos, _idNoise(id)),
         stats = stats ?? Stats(),
         prev = prev ?? Stats();
@@ -265,7 +287,12 @@ class Player {
   }
 
   final int id;
-  final String name;
+
+  /// 保存している名前(日本語)。名前が重ならないかの判定・永久欠番など、遊びの計算はこちらで見る(言語で結果を変えない)。
+  final String nameJa;
+
+  /// 今の言語で見せる名前。
+  String get name => localName(nameJa);
   final Pos pos;
   int age;
 
@@ -317,10 +344,10 @@ class Player {
   int restGames;
 
   /// 今のけがの重さ(軽い・中くらい・重い)。
-  String get injurySeverity => injured <= 3 ? '軽い' : injured <= 14 ? '中くらい' : '重い';
+  String get injurySeverity => injured <= 3 ? tr('軽い', 'minor') : injured <= 14 ? tr('中くらい', 'moderate') : tr('重い', 'serious');
 
   /// けがの説明(部位・重さ・残り)。けがをしていなければ空。
-  String get injuryText => injured <= 0 || injPart < 0 ? '' : '${injuryParts[injPart % injuryParts.length]}の$injurySeverityけが・あと$injured試合';
+  String get injuryText => injured <= 0 || injPart < 0 ? '' : tr('${injuryParts[injPart % injuryParts.length]}の$injurySeverityけが・あと$injured試合', 'Out ${plural(injured, 'game')}: $injurySeverity ${injuryParts[injPart % injuryParts.length]} injury');
 
   /// オールスターに選ばれた回数。
   int allStars;
@@ -365,12 +392,12 @@ class Player {
       );
 
   String get moraleLabel => morale >= 70
-      ? '満足'
+      ? tr('満足', 'Happy')
       : morale >= 45
-          ? 'ふつう'
+          ? tr('ふつう', 'Fine')
           : morale >= 20
-              ? '不満'
-              : '移籍したい';
+              ? tr('不満', 'Unhappy')
+              : tr('移籍したい', 'Wants out');
 
   /// 能力の値(25〜99)。
   int attr(Attr a) => (ovr + attrs[a.index]).clamp(25, 99);
@@ -398,7 +425,7 @@ class Player {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'n': name,
+        'n': nameJa,
         'p': pos.index,
         'a': age,
         'o': ovr,
@@ -511,44 +538,53 @@ bool retires(Player p, Rng rng) {
 }
 
 /// 選手の型(能力の偏りとポジションから決まる)。
-String archetypeOf(Player p) {
+String archetypeOf(Player p) => archetypeSay(p).t;
+
+/// [archetypeOf] の日英両方(判定には [Say.ja] を使う)。
+Say archetypeSay(Player p) {
   int a(Attr x) => p.attrs[x.index];
   final out = a(Attr.outside), ins = a(Attr.inside), pas = a(Attr.passing), reb = a(Attr.rebound), def = a(Attr.defense), ath = a(Attr.athletic);
   if (p.pos.big) {
-    if (out >= -3 && out >= ins - 6) return 'ストレッチビッグ';
-    if (pas >= -1) return 'プレーメイクビッグ';
-    if (def + reb >= ins * 2 + 4) return 'リムプロテクター';
-    return 'ポストスコアラー';
+    if (out >= -3 && out >= ins - 6) return const Say('ストレッチビッグ', 'Stretch Big');
+    if (pas >= -1) return const Say('プレーメイクビッグ', 'Playmaking Big');
+    if (def + reb >= ins * 2 + 4) return const Say('リムプロテクター', 'Rim Protector');
+    return const Say('ポストスコアラー', 'Post Scorer');
   }
-  if (p.pos == Pos.pg && pas >= out) return 'プレーメーカー';
-  if (def >= 2 && out >= 3) return '3&D';
-  if (ath >= 4 && ins >= out - 2) return 'スラッシャー';
-  if (out >= 6) return 'シューター';
-  if (def >= 3) return 'ディフェンダー';
-  return p.pos == Pos.sf ? 'ツーウェイ' : 'スコアラー';
+  if (p.pos == Pos.pg && pas >= out) return const Say('プレーメーカー', 'Playmaker');
+  if (def >= 2 && out >= 3) return const Say('3&D', '3&D');
+  if (ath >= 4 && ins >= out - 2) return const Say('スラッシャー', 'Slasher');
+  if (out >= 6) return const Say('シューター', 'Shooter');
+  if (def >= 3) return const Say('ディフェンダー', 'Defender');
+  return p.pos == Pos.sf ? const Say('ツーウェイ', 'Two-Way Wing') : const Say('スコアラー', 'Scorer');
 }
 
 /// 特性のバッジ。能力の値が高いほど、銅・銀・金・殿堂と上がる。
-const badgeNames = {
-  Attr.outside: 'シューター',
-  Attr.inside: 'フィニッシャー',
-  Attr.passing: '司令塔',
-  Attr.rebound: 'リバウンダー',
-  Attr.defense: '鉄壁',
-  Attr.athletic: '身体能力',
+const _badgeNameSays = {
+  Attr.outside: Say('シューター', 'Sharpshooter'),
+  Attr.inside: Say('フィニッシャー', 'Finisher'),
+  Attr.passing: Say('司令塔', 'Floor General'),
+  Attr.rebound: Say('リバウンダー', 'Rebounder'),
+  Attr.defense: Say('鉄壁', 'Lockdown'),
+  Attr.athletic: Say('身体能力', 'Athlete'),
 };
 
-const badgeTiers = ['銅', '銀', '金', '殿堂'];
+Map<Attr, String> get badgeNames => {for (final e in _badgeNameSays.entries) e.key: e.value.t};
+
+const _badgeTierSays = [Say('銅', 'Bronze'), Say('銀', 'Silver'), Say('金', 'Gold'), Say('殿堂', 'Hall of Fame')];
+
+List<String> get badgeTiers => [for (final x in _badgeTierSays) x.t];
 
 /// バッジの試合での効き(段階ごとに強くなる)。
-const badgeEffects = {
-  Attr.outside: '3ポイントが入りやすい(段階ごとに+0.4%)',
-  Attr.inside: 'ゴール下のシュートが入りやすい(段階ごとに+0.4%)',
-  Attr.passing: 'コートにいるとチームのミスが減り、アシストを集める',
-  Attr.rebound: 'リバウンドを取りやすい(段階ごとに+8%)',
-  Attr.defense: 'コートにいると相手のシュートが入りにくい',
-  Attr.athletic: 'ゴール下でファウルをもらいやすい',
+const _badgeEffectSays = {
+  Attr.outside: Say('3ポイントが入りやすい(段階ごとに+0.4%)', 'Better 3-point shooting (+0.4% per tier)'),
+  Attr.inside: Say('ゴール下のシュートが入りやすい(段階ごとに+0.4%)', 'Better shooting at the rim (+0.4% per tier)'),
+  Attr.passing: Say('コートにいるとチームのミスが減り、アシストを集める', 'Fewer team turnovers and more assists while on the floor'),
+  Attr.rebound: Say('リバウンドを取りやすい(段階ごとに+8%)', 'Better rebounding (+8% per tier)'),
+  Attr.defense: Say('コートにいると相手のシュートが入りにくい', 'Opponents shoot worse while he is on the floor'),
+  Attr.athletic: Say('ゴール下でファウルをもらいやすい', 'Draws more fouls at the rim'),
 };
+
+Map<Attr, String> get badgeEffects => {for (final e in _badgeEffectSays.entries) e.key: e.value.t};
 
 /// 能力 [a] のバッジの段階(-1 は無し、0 銅・1 銀・2 金・3 殿堂)。
 int badgeTierOf(Player p, Attr a) {
@@ -569,7 +605,7 @@ List<(String, int)> badgesOf(Player p) {
   final out = <(String, int)>[];
   for (final a in Attr.values) {
     final tier = badgeTierOf(p, a);
-    if (tier >= 0) out.add((badgeNames[a]!, tier));
+    if (tier >= 0) out.add((_badgeNameSays[a]!.t, tier));
   }
   out.sort((x, y) => y.$2.compareTo(x.$2));
   return out;
@@ -584,49 +620,54 @@ int shown(int v) => (39 + v * 0.62).round().clamp(40, 99);
 /// ほかの項目は画面に見せるだけ)。
 /// [tweak] はポジションごとのずれ(PG・SG・SF・PF・C の順)。
 class SubRating {
-  const SubRating(this.label, this.attr, this.tweak);
-  final String label;
+  const SubRating(this._label, this.attr, this.tweak);
+  final Say _label;
+  String get label => _label.t;
+
+  /// 試合の計算が引く日本語の鍵(言語によらない)。
+  String get key => _label.ja;
+  String get en => _label.en;
   final Attr attr;
   final List<int> tweak;
 }
 
 const subRatings = <SubRating>[
-  SubRating('3ポイント', Attr.outside, [2, 3, 0, -2, -6]),
-  SubRating('ミドルレンジ', Attr.outside, [0, 2, 1, 0, -3]),
-  SubRating('フリースロー', Attr.outside, [3, 3, 0, -2, -6]),
-  SubRating('シュートの安定', Attr.outside, [0, 0, 0, 0, 0]),
-  SubRating('レイアップ', Attr.inside, [2, 1, 1, -1, -3]),
-  SubRating('ダンク', Attr.inside, [-10, -5, 0, 4, 6]),
-  SubRating('ポストの技', Attr.inside, [-8, -5, 0, 4, 6]),
-  SubRating('ゴール下', Attr.inside, [-4, -2, 0, 3, 5]),
-  SubRating('パスの正確さ', Attr.passing, [2, 0, 0, 0, -2]),
-  SubRating('ボール運び', Attr.passing, [4, 2, 0, -6, -10]),
-  SubRating('ドリブルの速さ', Attr.passing, [4, 2, 0, -5, -9]),
-  SubRating('視野', Attr.passing, [2, 0, 0, 0, 0]),
-  SubRating('攻めのリバウンド', Attr.rebound, [-3, -2, 0, 2, 3]),
-  SubRating('守りのリバウンド', Attr.rebound, [-2, -1, 0, 2, 4]),
-  SubRating('外の守り', Attr.defense, [4, 3, 2, -3, -8]),
-  SubRating('中の守り', Attr.defense, [-8, -5, 0, 4, 8]),
-  SubRating('スティール', Attr.defense, [4, 3, 1, -2, -5]),
-  SubRating('ブロック', Attr.defense, [-10, -6, 0, 5, 9]),
-  SubRating('守りの判断', Attr.defense, [0, 0, 0, 0, 0]),
-  SubRating('スピード', Attr.athletic, [5, 3, 0, -4, -8]),
-  SubRating('加速', Attr.athletic, [5, 3, 0, -4, -7]),
-  SubRating('跳躍', Attr.athletic, [0, 1, 1, 0, -1]),
-  SubRating('力強さ', Attr.athletic, [-8, -5, 0, 5, 9]),
-  SubRating('スタミナ', Attr.athletic, [2, 1, 0, -1, -2]),
+  SubRating(Say('3ポイント', '3-pt shooting'), Attr.outside, [2, 3, 0, -2, -6]),
+  SubRating(Say('ミドルレンジ', 'Mid-range'), Attr.outside, [0, 2, 1, 0, -3]),
+  SubRating(Say('フリースロー', 'Free throws'), Attr.outside, [3, 3, 0, -2, -6]),
+  SubRating(Say('シュートの安定', 'Shot consistency'), Attr.outside, [0, 0, 0, 0, 0]),
+  SubRating(Say('レイアップ', 'Layups'), Attr.inside, [2, 1, 1, -1, -3]),
+  SubRating(Say('ダンク', 'Dunks'), Attr.inside, [-10, -5, 0, 4, 6]),
+  SubRating(Say('ポストの技', 'Post moves'), Attr.inside, [-8, -5, 0, 4, 6]),
+  SubRating(Say('ゴール下', 'Close shots'), Attr.inside, [-4, -2, 0, 3, 5]),
+  SubRating(Say('パスの正確さ', 'Pass accuracy'), Attr.passing, [2, 0, 0, 0, -2]),
+  SubRating(Say('ボール運び', 'Ball handling'), Attr.passing, [4, 2, 0, -6, -10]),
+  SubRating(Say('ドリブルの速さ', 'Dribble speed'), Attr.passing, [4, 2, 0, -5, -9]),
+  SubRating(Say('視野', 'Court vision'), Attr.passing, [2, 0, 0, 0, 0]),
+  SubRating(Say('攻めのリバウンド', 'Off. rebounding'), Attr.rebound, [-3, -2, 0, 2, 3]),
+  SubRating(Say('守りのリバウンド', 'Def. rebounding'), Attr.rebound, [-2, -1, 0, 2, 4]),
+  SubRating(Say('外の守り', 'Perimeter D'), Attr.defense, [4, 3, 2, -3, -8]),
+  SubRating(Say('中の守り', 'Interior D'), Attr.defense, [-8, -5, 0, 4, 8]),
+  SubRating(Say('スティール', 'Steals'), Attr.defense, [4, 3, 1, -2, -5]),
+  SubRating(Say('ブロック', 'Blocks'), Attr.defense, [-10, -6, 0, 5, 9]),
+  SubRating(Say('守りの判断', 'Defensive IQ'), Attr.defense, [0, 0, 0, 0, 0]),
+  SubRating(Say('スピード', 'Speed'), Attr.athletic, [5, 3, 0, -4, -8]),
+  SubRating(Say('加速', 'Acceleration'), Attr.athletic, [5, 3, 0, -4, -7]),
+  SubRating(Say('跳躍', 'Vertical'), Attr.athletic, [0, 1, 1, 0, -1]),
+  SubRating(Say('力強さ', 'Strength'), Attr.athletic, [-8, -5, 0, 5, 9]),
+  SubRating(Say('スタミナ', 'Stamina'), Attr.athletic, [2, 1, 0, -1, -2]),
   // 2026-11-12: 35項目にそろえるための追加(見せる数字だけ。試合の強さは6つの能力から)
-  SubRating('キャッチ&シュート', Attr.outside, [2, 2, 1, -1, -4]),
-  SubRating('ドリブルからのシュート', Attr.outside, [3, 2, 0, -3, -6]),
-  SubRating('フィンガーロール', Attr.inside, [1, 1, 0, 0, -1]),
-  SubRating('ファウルのもらいやすさ', Attr.inside, [2, 2, 0, 1, 2]),
-  SubRating('ターンオーバーの少なさ', Attr.passing, [3, 2, 0, -2, -5]),
-  SubRating('セカンドチャンス', Attr.rebound, [-3, -1, 0, 2, 4]),
-  SubRating('ボックスアウト', Attr.rebound, [-5, -3, 0, 3, 6]),
-  SubRating('ポストでの守り', Attr.defense, [-9, -6, 0, 5, 9]),
-  SubRating('ピック&ロールの守り', Attr.defense, [0, 1, 1, 0, -1]),
-  SubRating('ヘルプの守り', Attr.defense, [-4, -2, 0, 3, 5]),
-  SubRating('ハッスル', Attr.athletic, [1, 1, 1, 1, 1]),
+  SubRating(Say('キャッチ&シュート', 'Catch & shoot'), Attr.outside, [2, 2, 1, -1, -4]),
+  SubRating(Say('ドリブルからのシュート', 'Pull-up shooting'), Attr.outside, [3, 2, 0, -3, -6]),
+  SubRating(Say('フィンガーロール', 'Finger rolls'), Attr.inside, [1, 1, 0, 0, -1]),
+  SubRating(Say('ファウルのもらいやすさ', 'Drawing fouls'), Attr.inside, [2, 2, 0, 1, 2]),
+  SubRating(Say('ターンオーバーの少なさ', 'Ball security'), Attr.passing, [3, 2, 0, -2, -5]),
+  SubRating(Say('セカンドチャンス', 'Second chances'), Attr.rebound, [-3, -1, 0, 2, 4]),
+  SubRating(Say('ボックスアウト', 'Boxing out'), Attr.rebound, [-5, -3, 0, 3, 6]),
+  SubRating(Say('ポストでの守り', 'Post defense'), Attr.defense, [-9, -6, 0, 5, 9]),
+  SubRating(Say('ピック&ロールの守り', 'Pick-and-roll D'), Attr.defense, [0, 1, 1, 0, -1]),
+  SubRating(Say('ヘルプの守り', 'Help defense'), Attr.defense, [-4, -2, 0, 3, 5]),
+  SubRating(Say('ハッスル', 'Hustle'), Attr.athletic, [1, 1, 1, 1, 1]),
 ];
 
 /// 細かい能力の値(画面に見せる数字)。選手ごとに id から決まる揺らぎが付く。
@@ -641,13 +682,18 @@ int subRatingRaw(Player p, SubRating s) {
 }
 
 /// 試合の計算に使う細かい能力(`game_sim.dart`)。
-const simSubRatings = {
-  '3ポイント', 'フリースロー', 'レイアップ', 'ゴール下', 'ダンク', 'ファウルのもらいやすさ', 'ボール運び', 'ターンオーバーの少なさ', 'パスの正確さ', '視野',
-  '攻めのリバウンド', '守りのリバウンド', 'ボックスアウト', 'スティール', 'ブロック', '外の守り', '中の守り', 'スタミナ',
+final simSubRatings = {
+  for (final s in subRatings)
+    if (_simKeys.contains(s.en)) ...[s.key, s.en],
 };
 
-/// 名前から細かい能力を引く。
-final subRatingByLabel = {for (final s in subRatings) s.label: s};
+/// 試合の計算に使う項目(英語名で持つ。日本語は [SubRating.key])。
+const _simKeys = {
+  '3-pt shooting', 'Layups', 'Close shots', 'Dunks', 'Free throws', 'Drawing fouls', 'Ball security', 'Steals', 'Perimeter D', 'Interior D', 'Stamina', 'Ball handling', 'Blocks', 'Off. rebounding', 'Def. rebounding', 'Boxing out', 'Pass accuracy', 'Court vision'
+};
+
+/// 名前から細かい能力を引く(英語名で。言語によらない)。
+final subRatingByLabel = {for (final s in subRatings) s.en: s};
 
 /// 身長(cm)・体重(kg)・ウイングスパン(cm)。ポジションと id から決まる。
 (int, int, int) physicalOf(Player p) {

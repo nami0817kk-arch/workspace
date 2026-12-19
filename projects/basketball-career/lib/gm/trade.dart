@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math' as math;
 
 import 'league.dart';
@@ -20,13 +21,16 @@ class DraftPick {
   double classScale = 1.0;
 
   String when(int nowSeason) => switch (season - nowSeason) {
-        0 => '今年',
-        1 => '来年',
-        final d => '$d年後',
+        0 => tr('今年', 'This year'),
+        1 => tr('来年', 'Next year'),
+        final d => tr('$d年後', 'In ${plural(d, 'yr')}'),
       };
 
-  String label(List<Team> teams, int nowSeason) =>
-      '${when(nowSeason)} $round巡目(${teams[from].def.short})${protect > 0 ? '・上位$protect位保護' : ''}';
+  String label(List<Team> teams, int nowSeason) {
+    final w = when(nowSeason), t = teams[from].def.short;
+    final pr = protect > 0 ? tr('・上位$protect位保護', ', top-$protect protected') : '';
+    return tr('$w $round巡目($t)$pr', '$w ${ordinal(round)} round ($t)$pr');
+  }
 
   Map<String, dynamic> toJson() => {'s': season, 'r': round, 'f': from, 'o': owner, if (protect > 0) 'pr': protect};
 
@@ -171,7 +175,8 @@ String? stepienProblem(List<Team> teams, List<DraftPick> picks, int team, Iterab
     if (next == null) continue;
     if (!awaySet.contains(e.value) && !awaySet.contains(next)) continue;
     if (!held(e.value) && !held(next)) {
-      return '${teams[team].def.short}は、自分の1巡目の指名権を2年続けて手放せない(${e.key}年目と${e.key + 1}年目)';
+      return tr('${teams[team].def.short}は、自分の1巡目の指名権を2年続けて手放せない(${e.key}年目と${e.key + 1}年目)',
+          '${teams[team].def.short} cannot trade its own 1st-round pick in consecutive years (Year ${e.key} and Year ${e.key + 1})');
     }
   }
   return null;
@@ -184,13 +189,16 @@ double requiredValue(double out) => out * 1.08 + 4;
 String? salaryRuleProblem(Team t, int incoming, int outgoing, {int maxSingleOut = 0}) {
   final after = t.payroll - outgoing + incoming;
   if (after > secondApron && incoming > maxSingleOut) {
-    return '${t.def.short}は第2の壁(${money(secondApron)})を超えるので、複数の選手の年俸を合わせて受け取る年俸に当てられない(出す選手のうち最も高い1人の年俸まで)';
+    return tr('${t.def.short}は第2の壁(${money(secondApron)})を超えるので、複数の選手の年俸を合わせて受け取る年俸に当てられない(出す選手のうち最も高い1人の年俸まで)',
+        '${t.def.short} would be over the second apron (${money(secondApron)}), so salaries cannot be combined to match incoming salary (only up to the highest single outgoing salary)');
   }
   if (after > firstApron && incoming > outgoing * 1.1) {
-    return '${t.def.short}は第1の壁(${money(firstApron)})を超えるので、受け取る年俸を出す年俸の110%までにする必要がある';
+    return tr('${t.def.short}は第1の壁(${money(firstApron)})を超えるので、受け取る年俸を出す年俸の110%までにする必要がある',
+        '${t.def.short} would be over the first apron (${money(firstApron)}), so incoming salary must be within 110% of outgoing');
   }
   if (after > salaryCap && incoming > outgoing * 1.25 + 10) {
-    return '${t.def.short}は年俸の上限を超えるので、受け取る年俸を出す年俸の125%までにする必要がある';
+    return tr('${t.def.short}は年俸の上限を超えるので、受け取る年俸を出す年俸の125%までにする必要がある',
+        '${t.def.short} would be over the salary cap, so incoming salary must be within 125% of outgoing');
   }
   return null;
 }
@@ -220,13 +228,13 @@ TradeVerdict judgeTrade(List<Team> teams, List<DraftPick> picks, int mine, Trade
   final give = [for (final id in o.give) me.roster.firstWhere((p) => p.id == id)];
   final get = [for (final id in o.get) them.roster.firstWhere((p) => p.id == id)];
   if (o.isEmpty || (give.isEmpty && o.givePicks.isEmpty && o.giveSwaps.isEmpty) || (get.isEmpty && o.getPicks.isEmpty && o.getSwaps.isEmpty)) {
-    return const TradeVerdict(false, '出すものと受け取るものを、どちらも選んでください', 0);
+    return TradeVerdict(false, tr('出すものと受け取るものを、どちらも選んでください', 'Choose something to give and something to get'), 0);
   }
   final myAfter = me.roster.length - give.length + get.length;
   final theirAfter = them.roster.length - get.length + give.length;
-  if (myAfter > rosterLimit) return TradeVerdict(false, 'こちらの登録が$rosterLimit人を超える', 0);
-  if (theirAfter > rosterLimit) return TradeVerdict(false, '${them.def.short}の登録が$rosterLimit人を超える', 0);
-  if (theirAfter < minRoster) return TradeVerdict(false, '${them.def.short}の人数が足りなくなる', 0);
+  if (myAfter > rosterLimit) return TradeVerdict(false, tr('こちらの登録が$rosterLimit人を超える', 'Your roster would exceed $rosterLimit players'), 0);
+  if (theirAfter > rosterLimit) return TradeVerdict(false, tr('${them.def.short}の登録が$rosterLimit人を超える', '${them.def.short} roster would exceed $rosterLimit players'), 0);
+  if (theirAfter < minRoster) return TradeVerdict(false, tr('${them.def.short}の人数が足りなくなる', '${them.def.short} would not have enough players'), 0);
   final gs = give.fold(0, (s, p) => s + p.salary), ts = get.fold(0, (s, p) => s + p.salary);
   int maxOf(List<Player> ps) => ps.fold(0, (m, p) => p.salary > m ? p.salary : m);
   final mine1 = salaryRuleProblem(me, ts, gs, maxSingleOut: maxOf(give));
@@ -249,7 +257,8 @@ TradeVerdict judgeTrade(List<Team> teams, List<DraftPick> picks, int mine, Trade
       final f = positionNeed(have);
       if (f > 1) {
         v *= f;
-        notes.add('${them.def.short}は${p.pos.short}が${have == 0 ? 'いなくなる' : '1人しかいない'}ので、${p.name}を高く見ている');
+        notes.add(tr('${them.def.short}は${p.pos.short}が${have == 0 ? 'いなくなる' : '1人しかいない'}ので、${p.name}を高く見ている',
+            '${them.def.short} would ${have == 0 ? 'have no' : 'have only one'} ${p.pos.short}, so they value ${p.name} highly'));
       }
     }
     inV += v;
@@ -272,7 +281,7 @@ TradeVerdict judgeTrade(List<Team> teams, List<DraftPick> picks, int mine, Trade
   final need = requiredValue(outV) * hardness;
   final ratio = need <= 0 ? 2.0 : inV / need;
   if (ratio >= 1) return TradeVerdict(true, '', ratio, notes);
-  return TradeVerdict(false, ratio >= 0.8 ? 'あと少し足りない' : ratio >= 0.5 ? '釣り合っていない' : '話にならない', ratio, notes);
+  return TradeVerdict(false, ratio >= 0.8 ? tr('あと少し足りない', 'Just short') : ratio >= 0.5 ? tr('釣り合っていない', 'Not balanced') : tr('話にならない', 'Not even close'), ratio, notes);
 }
 
 /// 申し込みを成立させる(選手と指名権を入れ替える)。

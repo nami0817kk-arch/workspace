@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '../../gm/game_sim.dart';
+import '../../l10n/lang.dart';
 import '../../gm/player.dart';
 
 /// 采配の画面で、試合を「流して」見せるための動き(2026-11-21、ユーザー「コートに選手マークつけて動くようにしたい。試合がわかるように」「パスとか」)。
@@ -323,12 +324,12 @@ class PlaybackBuilder {
             move(380, bFrom: a, bTo: now[thief]!, arc: 0.05);
             holder = thief;
             loose = null;
-            line = '${names(thief)}のスティール';
+            line = tr('${names(thief)}のスティール', '${names(thief)} steals it');
           } else {
             final out = Offset(a.dx, a.dy < courtWid / 2 ? -0.6 : courtWid + 0.6);
             move(420, bFrom: a, bTo: out, arc: 0.1);
             loose = out;
-            line = '${names((off, st.who))}のミス';
+            line = tr('${names((off, st.who))}のミス', '${names((off, st.who))} turns it over');
           }
         case PlayStepKind.offRebound:
         case PlayStepKind.defRebound:
@@ -395,12 +396,15 @@ class PlaybackBuilder {
           if (st.made) {
             final before = score;
             addScore(off, st.three ? 3 : 2);
-            final ast = st.assist >= 0 ? '(アシスト ${names((off, st.assist))})' : '';
-            line = '$whoの${st.three ? '3ポイント' : st.fouled ? 'バスケットカウント' : putback ? '押し込み' : '2点'}$ast';
+            final ast = st.assist >= 0 ? tr('(アシスト ${names((off, st.assist))})', ' (assist ${names((off, st.assist))})') : '';
+            line = tr(
+              '$whoの${st.three ? '3ポイント' : st.fouled ? 'バスケットカウント' : putback ? '押し込み' : '2点'}$ast',
+              '$who: ${st.three ? '3-pointer' : st.fouled ? 'and-one' : putback ? 'putback' : '2-pointer'}$ast',
+            );
             final lead0 = (before.$1 - before.$2).sign, lead1 = (score.$1 - score.$2).sign;
             if (e.period >= 3 && lead0 != 0 && lead1 != 0 && lead0 != lead1) {
               big = true;
-              line = '逆転！ $line';
+              line = tr('逆転！ $line', 'Lead change! $line');
             }
             if (e.clockEnd <= 2 && e.period >= 3) big = true;
             final g = snap();
@@ -412,12 +416,14 @@ class PlaybackBuilder {
               loose = basket;
             }
           } else if (st.fouled) {
-            line = '$whoがファウルをもらう(フリースロー${st.ftTry}本中${st.ftMade}本)';
+            line = tr('$whoがファウルをもらう(フリースロー${st.ftTry}本中${st.ftMade}本)', '$who is fouled (${st.ftMade}/${st.ftTry} FT)');
             freeThrows(st.who, st.ftMade, st.ftTry);
             loose = basket;
           } else {
             // 外れた。ブロックなら手前で弾く。次の出来事のリバウンドの人へ
-            line = st.block >= 0 ? '${names((def, st.block))}のブロック' : '$whoの${st.three ? '3ポイント' : 'シュート'}は外れ';
+            line = st.block >= 0
+                ? tr('${names((def, st.block))}のブロック', '${names((def, st.block))} blocks it')
+                : tr('$whoの${st.three ? '3ポイント' : 'シュート'}は外れ', '$who misses the ${st.three ? 'three' : 'shot'}');
             final next = si + 1 < e.steps.length ? e.steps[si + 1] : null;
             Who? reb;
             if (next != null && next.kind == PlayStepKind.offRebound) reb = (off, next.who);
@@ -431,7 +437,7 @@ class PlaybackBuilder {
               t += 380;
               holder = reb;
               loose = null;
-              if (next!.kind == PlayStepKind.offRebound) line = '$line・${names(reb)}がリバウンド';
+              if (next!.kind == PlayStepKind.offRebound) line = tr('$line・${names(reb)}がリバウンド', '$line, ${names(reb)} rebounds');
             } else {
               final g = snap();
               segs.add(_Seg(t, t + 300, g, snap(), ballFrom: basket, ballTo: landAt, arc: 0.3));
@@ -451,7 +457,7 @@ class PlaybackBuilder {
     // 点のずれがあれば、最後に合わせる(起きないはず)
     if (score.$1 != e.homePts) cues.add(Cue.score(t, 0, e.homePts - score.$1));
     if (score.$2 != e.awayPts) cues.add(Cue.score(t, 1, e.awayPts - score.$2));
-    if (line.isEmpty) line = '攻めが終わる';
+    if (line.isEmpty) line = tr('攻めが終わる', 'Possession ends');
     return PossessionScript._(segs, cues, snap(), line, big);
   }
 }
@@ -461,8 +467,8 @@ String clockText(int period, int left) {
   final q = period < 4
       ? '${period + 1}Q'
       : period == 4
-          ? '延長'
-          : '延長${period - 3}';
+          ? tr('延長', 'OT')
+          : tr('延長${period - 3}', 'OT${period - 3}');
   final m = left ~/ 60, s = left % 60;
   return '$q $m:${s.toString().padLeft(2, '0')}';
 }

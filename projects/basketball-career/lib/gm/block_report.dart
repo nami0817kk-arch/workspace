@@ -2,6 +2,9 @@ import 'career.dart';
 import 'inbox.dart';
 import 'league.dart';
 
+/// 記録の先頭の「3年目 」「Year 3: 」(\u5e74\u76ee は「年目」)。
+final _logLead = RegExp('^(?:\\d+\u5e74\u76ee |Year \\d+:? ?)');
+
 /// 試合を進める前の様子(進めたあとに比べて、報告を作る)。
 class BlockSnapshot {
   BlockSnapshot._(this.wins, this.losses, this.confRank, this.logTop, this.maxMsg, this.round, this.block);
@@ -105,8 +108,7 @@ class BlockReport {
     final fresh = <String>[];
     for (final e in c.log) {
       if (identical(e, s.logTop)) break;
-      final i = e.indexOf('年目 ');
-      fresh.add(i >= 0 ? e.substring(i + 3) : e);
+      fresh.add(e.replaceFirst(_logLead, ''));
     }
     final mineShort = me.def.short;
     final myNews = <String>[];
@@ -129,8 +131,9 @@ class BlockReport {
     }
     final played = me.wins + me.losses;
     final deadlinePassed = s.block < tradeDeadlineBlock && c.block >= tradeDeadlineBlock;
-    final prefix = '${c.season}年目 トレード: ';
-    final deadlineTrades = deadlinePassed ? [for (final l in c.log.reversed) if (l.startsWith(prefix)) l.substring(prefix.length)] : const <String>[];
+    // 日本語は「3年目 トレード: …」、英語は「Year 3: Trade: …」(どちらの形でも読む)
+    final tradeLead = RegExp('^(?:${c.season}\u5e74\u76ee |Year ${c.season}:? ?)(?:\u30c8\u30ec\u30fc\u30c9|Trade): ');
+    final deadlineTrades = deadlinePassed ? [for (final l in c.log.reversed) if (tradeLead.hasMatch(l)) l.replaceFirst(tradeLead, '')] : const <String>[];
     final mail = [for (final m in c.inbox) if (m.id > s.maxMsg) m]..sort((a, b) => (b.needsAnswer ? 1 : 0) - (a.needsAnswer ? 1 : 0));
     return BlockReport(
       fromGame: c.roundAt - games.length + 1,

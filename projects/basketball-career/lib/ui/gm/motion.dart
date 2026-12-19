@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/lang.dart';
 
 import '../../gm/draft.dart';
 import '../../sound/sound.dart';
@@ -227,7 +228,7 @@ class _PickIntroState extends State<_PickIntro> with SingleTickerProviderStateMi
                               child: Transform.translate(
                                 offset: Offset(0, -10 * (1 - no)),
                                 child: Text(
-                                  '${p.pickNo}番目の指名',
+                                  tr('${p.pickNo}番目の指名', 'Pick #${p.pickNo}'),
                                   style: const TextStyle(color: GmColors.gold, fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 2),
                                 ),
                               ),
@@ -241,7 +242,7 @@ class _PickIntroState extends State<_PickIntro> with SingleTickerProviderStateMi
                             ),
                             Opacity(
                               opacity: sub,
-                              child: Text('${pl.pos.short}・${pl.age}歳・${backgroundOf(p)}', style: const TextStyle(fontSize: 13, color: GmColors.sub)),
+                              child: Text(tr('${pl.pos.short}・${pl.age}歳・${backgroundOf(p)}', '${pl.pos.short}, age ${pl.age}, ${backgroundOf(p)}'), style: const TextStyle(fontSize: 13, color: GmColors.sub)),
                             ),
                           ],
                         ),

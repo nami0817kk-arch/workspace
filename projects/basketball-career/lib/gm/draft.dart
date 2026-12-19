@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'dart:math' as math;
 
 import 'league.dart';
@@ -55,8 +56,9 @@ int _idBits(Prospect p, int salt, int n) => (((p.player.id * 2654435761) ^ (salt
 /// 経歴。年齢に合わせて、大学の学年か海外のリーグ。
 String backgroundOf(Prospect p) {
   final age = p.player.age;
-  if (_idBits(p, 1, 100) < 18) return '海外のプロリーグ';
-  return '大学${(age - 18).clamp(1, 4)}年';
+  if (_idBits(p, 1, 100) < 18) return tr('海外のプロリーグ', 'Overseas pro league');
+  final y = (age - 18).clamp(1, 4);
+  return tr('大学$y年', 'College yr $y');
 }
 
 /// コンバイン(身体測定)。垂直跳び(cm)と、コートの4分の3を走る時間(秒)。運動能力が高いほど良い。
@@ -124,18 +126,18 @@ class DraftClass {
   /// その年の指名権の値打ちの倍率。
   double get valueScale => (quality == 1 ? 1.2 : quality == -1 ? 0.85 : 1.0) * (star ? 1.05 : 1.0);
 
-  String get qualityText => quality == 1 ? '豊作' : quality == -1 ? '不作' : 'ふつうの年';
+  String get qualityText => quality == 1 ? tr('豊作', 'Strong class') : quality == -1 ? tr('不作', 'Weak class') : tr('ふつうの年', 'Average class');
 
   /// うわさの文。
   String get rumor => [
         quality == 1
-            ? '今年のドラフトは豊作らしい。上の方の候補の層が厚い'
+            ? tr('今年のドラフトは豊作らしい。上の方の候補の層が厚い', 'This looks like a strong draft class, deep at the top')
             : quality == -1
-                ? '今年のドラフトは不作らしい。上の方でも当たり外れが大きい'
-                : '今年のドラフトは、ふつうの年らしい',
-        if (strongPos != null) '${strongPos!.label}に良い候補が多いという話もある',
-        if (star) '1人、飛び抜けた目玉がいるらしい',
-      ].join('。');
+                ? tr('今年のドラフトは不作らしい。上の方でも当たり外れが大きい', 'This looks like a weak draft class, with big hit-or-miss risk even at the top')
+                : tr('今年のドラフトは、ふつうの年らしい', 'This looks like an average draft class'),
+        if (strongPos != null) tr('${strongPos!.label}に良い候補が多いという話もある', 'Word is there are good prospects at ${strongPos!.label}'),
+        if (star) tr('1人、飛び抜けた目玉がいるらしい', 'There is said to be one standout prospect'),
+      ].join(tr('。', '. '));
 }
 
 DraftClass draftClassOf(int seed, int season) {
@@ -234,14 +236,15 @@ void scoutQuiet(Prospect p, {int level = 2}) {
 /// シーズン中にスカウトを向ける先(2026-11-16、2K の MyGM ではスカウトが受信箱に来て「誰を見るか」を聞く)。
 /// 保存は番号なので、増やすときは後ろに足す。
 enum ScoutFocus {
-  top('1巡目の上位'),
-  guards('ガード'),
-  wings('フォワード'),
-  bigs('センター'),
-  sleepers('掘り出し物(2巡目あたり)');
+  top(Say('1巡目の上位', 'Top of 1st round')),
+  guards(Say('ガード', 'Guards')),
+  wings(Say('フォワード', 'Forwards')),
+  bigs(Say('センター', 'Bigs')),
+  sleepers(Say('掘り出し物(2巡目あたり)', 'Sleepers (around 2nd round)'));
 
-  const ScoutFocus(this.label);
-  final String label;
+  const ScoutFocus(this._label);
+  final Say _label;
+  String get label => _label.t;
 
   /// この向け先に入る候補か([rank] は模擬ドラフトの予想順位、1始まり)。
   bool matches(Prospect p, int rank) => switch (this) {
@@ -254,7 +257,7 @@ enum ScoutFocus {
 }
 
 /// 模擬ドラフトを出す媒体(実在の名前は使わない)。
-const mockMedia = ['スポーツ紙', '専門誌', 'データサイト'];
+List<String> get mockMedia => [tr('スポーツ紙', 'Daily paper'), tr('専門誌', 'Draft magazine'), tr('データサイト', 'Data site')];
 
 /// 媒体ごとの予想順位(世間の見立てに、媒体ごとの見方のぶれを足す。乱数を使わない)。
 Map<Prospect, int> mediaRanks(List<Prospect> pool, int media) {

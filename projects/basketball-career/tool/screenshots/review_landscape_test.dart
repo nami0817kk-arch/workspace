@@ -22,6 +22,7 @@ import 'package:basketball_career/gm/scenario.dart';
 import 'package:basketball_career/gm/inbox.dart';
 import 'package:basketball_career/gm/player.dart';
 import 'package:basketball_career/gm/rating.dart';
+import 'package:basketball_career/l10n/lang.dart';
 import 'package:basketball_career/ui/app.dart';
 import 'package:basketball_career/ui/gm/champion_screen.dart';
 import 'package:basketball_career/ui/gm/common.dart';
@@ -47,7 +48,8 @@ final _size = _device == 'ipad'
         ? const Size(874, 402)
         : const Size(844, 390);
 final _ratio = _device == 'ipad' ? (_store ? 2.0 : 1.0) : (_store ? 3.0 : 2.0);
-final _outDir = _store ? 'build/store_landscape' : 'build/review_landscape';
+// 英語(--dart-define=LANG=en)は _en を付けた別の場所へ(日本語と1枚ずつ突き合わせられるよう、絵の名前は同じ)
+final _outDir = '${_store ? 'build/store_landscape' : 'build/review_landscape'}${isEn ? '_en' : ''}';
 final _key = GlobalKey();
 
 Future<void> _loadFonts() async {
@@ -123,7 +125,7 @@ void main() {
     addTearDown(t.view.reset);
     SharedPreferences.setMockInitialValues({'gmHowtoSeen': true});
     await _shoot(t, '1_title', await _controller());
-    await _shoot(t, '2_teampick', await _controller(), act: (t) => _tap(t, 'GMに就任する'));
+    await _shoot(t, '2_teampick', await _controller(), act: (t) => _tap(t, tr('GMに就任する', 'Become a GM')));
 
     final pre = careerAt(2, 20);
     await _shoot(t, '3_home_preseason', await _with(pre));
@@ -138,7 +140,7 @@ void main() {
     mid.playBlock();
     await _shoot(t, '4_home_season', await _with(mid));
     await _shoot(t, '4e_next_opponent', await _with(mid), act: (t) async {
-      final card = find.text('次の相手の分析');
+      final card = find.text(tr('次の相手の分析', 'Next opponent'));
       await t.scrollUntilVisible(card, 200, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
       // 見出しを画面の上へ(欄の全体が見える)
       await t.ensureVisible(card);
@@ -155,9 +157,9 @@ void main() {
     tired.toggleRest(top[0].id);
     final talked = careerAt(3, 12)..startSeason();
     talked.playBlock();
-    talked.fanPosts = ['812|ペンバートンが来るなんて最高! 今年は行ける', '455|GMやるじゃん。ペンバートンは大当たり'];
+    talked.fanPosts = [tr('812|ペンバートンが来るなんて最高! 今年は行ける', '812|Pemberton is coming? Huge. This is our year'), tr('455|GMやるじゃん。ペンバートンは大当たり', '455|Nice work, GM. Pemberton is a steal')];
     await _shoot(t, '4i_column', await _with(talked), act: (t) async {
-      final card = find.text('リーグの話題');
+      final card = find.text(tr('リーグの話題', 'League buzz'));
       await t.scrollUntilVisible(card, 200, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
       await t.ensureVisible(card);
       await t.pumpAndSettle();
@@ -200,7 +202,7 @@ void main() {
       await t.pumpAndSettle();
     });
     await _shoot(t, '9b_inbox_needs', await _with(mid), act: (t) async {
-      await _tap(t, '受信箱', first: true);
+      await _tap(t, tr('受信箱', 'Inbox'), first: true);
       final chip = find.byKey(const Key('inbox-needs'));
       if (chip.evaluate().isNotEmpty) {
         await t.tap(chip);
@@ -218,7 +220,7 @@ void main() {
       await t.pumpAndSettle();
     });
     await _shoot(t, '4g_wear', await _with(tired), act: (t) async {
-      final card = find.text('疲れがたまっている');
+      final card = find.text(tr('疲れがたまっている', 'Fatigue'));
       await t.scrollUntilVisible(card, 200, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
       await t.ensureVisible(card);
       await t.pumpAndSettle();
@@ -234,18 +236,18 @@ void main() {
       await t.tap(find.byKey(const Key('live-start')));
       await t.pumpAndSettle();
       // 1Qの終わりで止まる(采配はクォーターの区切りとタイムアウトだけ)
-      await t.tap(find.text('外から打つ'));
+      await t.tap(find.text(tr('外から打つ', 'Shoot outside')));
       await t.pumpAndSettle();
       await t.dragUntilVisible(find.byKey(const Key('live-next')), find.byType(ListView).last, const Offset(0, -200));
       await t.tap(find.byKey(const Key('live-next')));
       await t.pumpAndSettle();
-      await t.tap(find.text('主力で押し切る'));
+      await t.tap(find.text(tr('主力で押し切る', 'Ride the starters')));
       await t.pumpAndSettle();
     });
     await _shoot(t, '4d_box_score', await _with(careerAt(3, 12)..startSeason()), act: (t) async {
       await _simBlock(t);
       await t.pumpAndSettle();
-      final list = find.textContaining('試合ごとの結果');
+      final list = find.textContaining(tr('試合ごとの結果', 'Game results'));
       await t.scrollUntilVisible(list, 200, scrollable: find.byType(Scrollable).last);
       await t.pumpAndSettle();
       await t.tap(list);
@@ -309,7 +311,7 @@ void main() {
       botStep(fired);
     }
     await _shoot(t, '14c_job_offers', await _with(fired), act: (t) async {
-      final head = find.text('ほかのチームからの誘い');
+      final head = find.text(tr('ほかのチームからの誘い', 'Job offers'));
       await t.scrollUntilVisible(head, 200, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
       await t.ensureVisible(head);
       await t.pumpAndSettle();
@@ -334,16 +336,16 @@ void main() {
         await t.tap(find.text('OK'));
         await t.pump(const Duration(milliseconds: 400));
       }
-      t.widget<ButtonStyleButton>(find.ancestor(of: find.text('流して見る'), matching: find.bySubtype<ButtonStyleButton>()).first).onPressed!();
+      t.widget<ButtonStyleButton>(find.ancestor(of: find.text(tr('流して見る', 'Auto-play')), matching: find.bySubtype<ButtonStyleButton>()).first).onPressed!();
       for (var i = 0; i < 12; i++) {
         await t.pump(const Duration(milliseconds: 300));
       }
     });
-    await _shoot(t, '5_team', await _with(mid), act: (t) => _tap(t, 'チーム', first: true));
-    await _shoot(t, '6_trade', await _with(mid), act: (t) => _tap(t, 'トレード', first: true));
+    await _shoot(t, '5_team', await _with(mid), act: (t) => _tap(t, tr('チーム', 'Team'), first: true));
+    await _shoot(t, '6_trade', await _with(mid), act: (t) => _tap(t, tr('トレード', 'Trade'), first: true));
     // 選手を選んだあと(相手の反応・強さと勝ち数の見込みの変化)
     await _shoot(t, '6c_trade_offer', await _with(mid), act: (t) async {
-      await _tap(t, 'トレード', first: true);
+      await _tap(t, tr('トレード', 'Trade'), first: true);
       // 相手のいちばん上の選手を選ぶ(一覧は画面に入った分しか作られないので、行の部品で探す)
       final box = find.byIcon(Icons.check_box_outline_blank_rounded);
       await t.ensureVisible(box.first);
@@ -354,8 +356,8 @@ void main() {
     });
     // 自分の選手を1人選ぶと、欲しがるチーム(左の一覧に印)
     await _shoot(t, '6d_trade_suitors', await _with(mid), act: (t) async {
-      await _tap(t, 'トレード', first: true);
-      final mineTable = find.ancestor(of: find.text('出す(自分のチーム)'), matching: find.byType(GmTable));
+      await _tap(t, tr('トレード', 'Trade'), first: true);
+      final mineTable = find.ancestor(of: find.text(tr('出す(自分のチーム)', 'Give (your team)')), matching: find.byType(GmTable));
       final box = find.descendant(of: mineTable, matching: find.byIcon(Icons.check_box_outline_blank_rounded));
       await t.tap(box.at(2));
       await t.pump();
@@ -375,7 +377,7 @@ void main() {
     }
     if (offered != null) {
       await _shoot(t, '6b_trade_done', await _with(offered), act: (t) async {
-        final b = find.widgetWithText(FilledButton, '受ける');
+        final b = find.widgetWithText(FilledButton, tr('受ける', 'Accept'));
         await t.scrollUntilVisible(b, 300, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first);
         await t.ensureVisible(b);
         await t.pump(const Duration(milliseconds: 300));
@@ -386,18 +388,18 @@ void main() {
       });
     }
     await _shoot(t, '5b_policy', await _with(mid), act: (t) async {
-      await _tap(t, 'チーム', first: true);
-      await _tap(t, 'チームの方針');
+      await _tap(t, tr('チーム', 'Team'), first: true);
+      await _tap(t, tr('チームの方針', 'Philosophy'));
     });
     await _shoot(t, '5c_team_tiles', await _with(mid), act: (t) async {
-      await _tap(t, 'チーム', first: true);
+      await _tap(t, tr('チーム', 'Team'), first: true);
       await t.drag(find.byType(Scrollable).last, const Offset(0, -120));
       await t.pump(const Duration(milliseconds: 300));
     });
     await _shoot(t, '8b_history', await _with(mid), act: (t) async {
-      await _tap(t, 'リーグ', first: true);
-      await t.scrollUntilVisible(find.text('歴代の優勝・表彰・殿堂'), 300, scrollable: find.byType(Scrollable).last);
-      await _tap(t, '歴代の優勝・表彰・殿堂');
+      await _tap(t, tr('リーグ', 'League'), first: true);
+      await t.scrollUntilVisible(find.text(tr('歴代の優勝・表彰・殿堂', 'Champions, awards, Hall of Fame')), 300, scrollable: find.byType(Scrollable).last);
+      await _tap(t, tr('歴代の優勝・表彰・殿堂', 'Champions, awards, Hall of Fame'));
     });
     // 3年目まで進めた経歴(トレードの答え合わせと、年ごとのグラフ)
     final vet = careerAt(3, 12);
@@ -415,9 +417,9 @@ void main() {
     }
     final vetC = await _with(vet);
     await _shoot(t, '8e_trade_grades', vetC, act: (t) async {
-      await _tap(t, 'リーグ', first: true);
-      await t.scrollUntilVisible(find.text('歴代の優勝・表彰・殿堂'), 300, scrollable: find.byType(Scrollable).last);
-      await _tap(t, '歴代の優勝・表彰・殿堂');
+      await _tap(t, tr('リーグ', 'League'), first: true);
+      await t.scrollUntilVisible(find.text(tr('歴代の優勝・表彰・殿堂', 'Champions, awards, Hall of Fame')), 300, scrollable: find.byType(Scrollable).last);
+      await _tap(t, tr('歴代の優勝・表彰・殿堂', 'Champions, awards, Hall of Fame'));
       final s = find.text('自分のトレードの答え合わせ');
       if (s.evaluate().isNotEmpty) {
         await t.scrollUntilVisible(s, 200, scrollable: find.byType(Scrollable).last);
@@ -434,8 +436,8 @@ void main() {
         await t.pumpAndSettle();
       }
     });
-    await _shoot(t, '7_market', await _with(mid), act: (t) => _tap(t, '補強', first: true));
-    await _shoot(t, '8_league', await _with(mid), act: (t) => _tap(t, 'リーグ', first: true));
+    await _shoot(t, '7_market', await _with(mid), act: (t) => _tap(t, tr('補強', 'FAs'), first: true));
+    await _shoot(t, '8_league', await _with(mid), act: (t) => _tap(t, tr('リーグ', 'League'), first: true));
     // ドラフトの全体(1回ドラフトを終えた2年目のシーズン前: 過去のドラフトと次の指名の順)
     final after = careerAt(5, 12)..startSeason();
     var ag = 0;
@@ -444,14 +446,14 @@ void main() {
       botStep(after);
     }
     await _shoot(t, '8d_draft_board', await _with(after), act: (t) async {
-      await _tap(t, 'リーグ', first: true);
-      await _tap(t, 'ドラフト');
+      await _tap(t, tr('リーグ', 'League'), first: true);
+      await _tap(t, tr('ドラフト', 'Draft'));
     });
     await _shoot(t, '8c_rankings', await _with(mid), act: (t) async {
-      await _tap(t, 'リーグ', first: true);
-      await _tap(t, 'ランキング');
+      await _tap(t, tr('リーグ', 'League'), first: true);
+      await _tap(t, tr('ランキング', 'Rankings'));
     });
-    await _shoot(t, '9_inbox', await _with(mid), act: (t) => _tap(t, '受信箱', first: true));
+    await _shoot(t, '9_inbox', await _with(mid), act: (t) => _tap(t, tr('受信箱', 'Inbox'), first: true));
 
     final draft = careerAt(5, 28);
     var guard = 0;
@@ -478,12 +480,12 @@ void main() {
     await _shoot(t, '10a_lottery', await _with(toDraft()), act: settle);
     await _shoot(t, '10b_lottery_open', await _with(toDraft()), act: (t) async {
       await settle(t);
-      await _tap(t, '全部開ける');
+      await _tap(t, tr('全部開ける', 'Reveal all'));
     });
     Future<void> openDraft(WidgetTester t) async {
       await settle(t);
-      await _tap(t, '全部開ける');
-      await _tap(t, 'ドラフトへ');
+      await _tap(t, tr('全部開ける', 'Reveal all'));
+      await _tap(t, tr('ドラフトへ', 'To the draft'));
       await settle(t);
       // 実績の知らせ(くじを引き当てる)が出ていたら閉じる
       if (find.text('OK').evaluate().isNotEmpty) {
@@ -514,7 +516,7 @@ void main() {
     // 動きの途中(指名の発表・スカウトで幅が狭まるところ)
     await _shoot(t, '10b2_pick_intro', await _with(toDraft()), act: (t) async {
       await openDraft(t);
-      final b = find.widgetWithText(FilledButton, '指名').first;
+      final b = find.widgetWithText(FilledButton, tr('指名', 'Pick')).first;
       await t.ensureVisible(b);
       await t.pumpAndSettle();
       await t.tap(b);
@@ -531,7 +533,7 @@ void main() {
     });
     await _shoot(t, '10b3_scouting', await _with(toDraft()), act: (t) async {
       await openDraft(t);
-      final b = find.widgetWithText(OutlinedButton, 'スカウト').first;
+      final b = find.widgetWithText(OutlinedButton, tr('スカウト', 'Scout')).first;
       await t.ensureVisible(b);
       await t.pumpAndSettle();
       await t.tap(b);
@@ -545,7 +547,7 @@ void main() {
     });
     await _shoot(t, '10c_pick_reveal', await _with(toDraft()), act: (t) async {
       await openDraft(t);
-      final b = find.widgetWithText(FilledButton, '指名').first;
+      final b = find.widgetWithText(FilledButton, tr('指名', 'Pick')).first;
       await t.ensureVisible(b);
       await t.pumpAndSettle();
       await t.tap(b);
@@ -553,16 +555,16 @@ void main() {
     });
     await _shoot(t, '10d_draft_summary', await _with(toDraft()), act: (t) async {
       await openDraft(t);
-      for (var i = 0; i < 8 && find.textContaining('ドラフトのまとめ').evaluate().isEmpty; i++) {
-        final pick = find.widgetWithText(FilledButton, '指名');
-        final pass = find.text('この指名を見送る');
+      for (var i = 0; i < 8 && find.textContaining(tr('ドラフトのまとめ', 'draft recap')).evaluate().isEmpty; i++) {
+        final pick = find.widgetWithText(FilledButton, tr('指名', 'Pick'));
+        final pass = find.text(tr('この指名を見送る', 'Skip this pick'));
         final b = pass.evaluate().isNotEmpty ? pass : pick.first;
         await t.ensureVisible(b);
         await t.pumpAndSettle();
         await t.tap(b);
         await t.pumpAndSettle();
-        if (find.text('続ける').evaluate().isNotEmpty) {
-          await t.tap(find.text('続ける'));
+        if (find.text(tr('続ける', 'Continue')).evaluate().isNotEmpty) {
+          await t.tap(find.text(tr('続ける', 'Continue')));
           await t.pumpAndSettle();
         }
       }
@@ -576,17 +578,17 @@ void main() {
     final progress = find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first;
     await _shoot(t, '12_seasonend_top', await _with(end));
     await _shoot(t, '13_seasonend_rating', await _with(end),
-        act: (t) => t.scrollUntilVisible(find.text('GMの格 Lv${end.gmLevel}(${ratingNameOf(end.gmLevel)})'), 200, scrollable: progress));
+        act: (t) => t.scrollUntilVisible(find.text(tr('GMの格 Lv${end.gmLevel}(${ratingNameOf(end.gmLevel)})', 'GM Level ${end.gmLevel} (${ratingNameOf(end.gmLevel)})')), 200, scrollable: progress));
     await _shoot(t, '13b_skills', await _with(end), act: (t) async {
-      await t.scrollUntilVisible(find.textContaining('GMの技能'), 200, scrollable: progress);
-      await _tap(t, 'GMの技能(使える点 ${end.skillPoints})');
+      await t.scrollUntilVisible(find.textContaining(tr('GMの技能', 'GM skills')), 200, scrollable: progress);
+      await _tap(t, tr('GMの技能(使える点 ${end.skillPoints})', 'GM skills (${plural(end.skillPoints, 'pt')} to spend)'));
     });
     await _shoot(t, '14_seasonend_bottom', await _with(end),
-        act: (t) => t.scrollUntilVisible(find.text('ここで任期を終える'), 300, scrollable: progress));
+        act: (t) => t.scrollUntilVisible(find.text(tr('ここで任期を終える', 'End tenure here')), 300, scrollable: progress));
     // 経営の札の施設(シーズン前、アリーナを1段上げたところ)
     final fac = careerAt(5, 10)..upgradeFacility(Facility.arena);
     await _shoot(t, '14b_facilities', await _with(fac),
-        act: (t) => t.scrollUntilVisible(find.text('施設'), 300, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first));
+        act: (t) => t.scrollUntilVisible(find.text(tr('施設', 'Facilities')), 300, scrollable: find.descendant(of: find.byType(ProgressTab), matching: find.byType(Scrollable)).first));
     // 契約の画面(1巡目の新人の選択権が保留になっている)
     final opt = careerAt(6, 8);
     final rookie = opt.me.roster.reduce((a, b) => a.ovr >= b.ovr ? a : b)
@@ -602,7 +604,7 @@ void main() {
       botStep(opt);
     }
     await _shoot(t, '15_contracts_option', await _with(opt),
-        act: (t) => t.scrollUntilVisible(find.text('使う(年俸 ${money(opt.optionSalary(rookie))})'), 200, scrollable: progress));
+        act: (t) => t.scrollUntilVisible(find.text(tr('使う(年俸 ${money(opt.optionSalary(rookie))})', 'Exercise (${money(opt.optionSalary(rookie))})')), 200, scrollable: progress));
     // 自由契約の1日の発表(大物に申し込んでから日を進める)と、オフのまとめ
     Career toContracts() {
       final d = careerAt(6, 28);
@@ -617,8 +619,8 @@ void main() {
     }
 
     await _shoot(t, '15b_fa_day', await _with(toContracts()), act: (t) async {
-      await _tap(t, '補強', first: true);
-      await _tap(t, '次の日へ');
+      await _tap(t, tr('補強', 'FAs'), first: true);
+      await _tap(t, tr('次の日へ', 'Next day'));
       await settle(t);
     });
     // 夏の過ごし方(サマーリーグを開いたあと)
@@ -635,7 +637,7 @@ void main() {
       await t.pumpAndSettle();
     });
     // オフの受信箱(合宿の場所・面談など)
-    await _shoot(t, '15f_off_inbox', await _with(toContracts()), act: (t) => _tap(t, '受信箱', first: true));
+    await _shoot(t, '15f_off_inbox', await _with(toContracts()), act: (t) => _tap(t, tr('受信箱', 'Inbox'), first: true));
     // 他チームからの電話(契約の時期のカード)と、大物に会いに行く
     Career callCar = toContracts();
     for (final seed in [1, 2, 3, 4, 5]) {
@@ -655,9 +657,9 @@ void main() {
       });
     }
     await _shoot(t, '15i_pitch', await _with(toContracts()), act: (t) async {
-      await _tap(t, '補強', first: true);
+      await _tap(t, tr('補強', 'FAs'), first: true);
       await settle(t);
-      final go = find.textContaining('会いに行く');
+      final go = find.textContaining(tr('会いに行く', 'Meet him'));
       if (go.evaluate().isNotEmpty) {
         await t.ensureVisible(go.first);
         await t.pumpAndSettle();
@@ -695,15 +697,15 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(chips.first);
       await t.pumpAndSettle();
-      await t.tap(find.text('この額を申し出る'));
+      await t.tap(find.text(tr('この額を申し出る', 'Offer this amount')));
       await t.pumpAndSettle();
       if (find.byKey(const Key('agent-talk')).evaluate().isNotEmpty) await t.ensureVisible(find.byKey(const Key('agent-talk')));
       await t.pumpAndSettle();
     });
     await _shoot(t, '15c_off_summary', await _with(toContracts()), act: (t) async {
-      await t.scrollUntilVisible(find.text('自由契約の選手を見る'), 300, scrollable: progress);
-      await _tap(t, 'オフを終えて、シーズン前へ');
-      if (find.text('終える').evaluate().isNotEmpty) await _tap(t, '終える');
+      await t.scrollUntilVisible(find.text(tr('自由契約の選手を見る', 'View free agents')), 300, scrollable: progress);
+      await _tap(t, tr('オフを終えて、シーズン前へ', 'Finish offseason'));
+      if (find.text(tr('終える', 'End')).evaluate().isNotEmpty) await _tap(t, tr('終える', 'End'));
       await settle(t);
     });
     final over = botPlayCareer(8, team: teamAtRank(8, 15));

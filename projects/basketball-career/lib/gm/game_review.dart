@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'game_sim.dart';
 import 'league.dart';
 
@@ -50,12 +51,20 @@ List<ReviewReason> reasonsOf(SimResult r, int mineSide) {
   final won = my > their;
   String signed(int v) => v > 0 ? '+$v' : '$v';
   final all = <ReviewReason>[
-    ReviewReason('3ポイントで${signed((me.tpm - op.tpm) * 3)}点(${me.tpm}本対${op.tpm}本)', (me.tpm - op.tpm) * 3),
-    ReviewReason('2点のシュートで${signed(me.twoPts - op.twoPts)}点', me.twoPts - op.twoPts),
-    ReviewReason('フリースローで${signed(me.ftm - op.ftm)}点', me.ftm - op.ftm),
-    ReviewReason('リバウンドで${me.reb >= op.reb ? '${me.reb - op.reb}本勝った' : '${op.reb - me.reb}本負けた'}(${me.reb}対${op.reb})', me.reb - op.reb),
-    ReviewReason(me.tov <= op.tov ? '相手のミスがこちらより${op.tov - me.tov}本多い' : 'こちらのミスが相手より${me.tov - op.tov}本多い', op.tov - me.tov),
-    ReviewReason('控えの得点で${signed(me.bench - op.bench)}点(${me.bench}対${op.bench})', me.bench - op.bench),
+    ReviewReason(tr('3ポイントで${signed((me.tpm - op.tpm) * 3)}点(${me.tpm}本対${op.tpm}本)', '3-pointers: ${signed((me.tpm - op.tpm) * 3)} pts (${me.tpm} to ${op.tpm} made)'), (me.tpm - op.tpm) * 3),
+    ReviewReason(tr('2点のシュートで${signed(me.twoPts - op.twoPts)}点', '2-point shots: ${signed(me.twoPts - op.twoPts)} pts'), me.twoPts - op.twoPts),
+    ReviewReason(tr('フリースローで${signed(me.ftm - op.ftm)}点', 'Free throws: ${signed(me.ftm - op.ftm)} pts'), me.ftm - op.ftm),
+    ReviewReason(
+        me.reb >= op.reb
+            ? tr('リバウンドで${me.reb - op.reb}本勝った(${me.reb}対${op.reb})', 'Won the boards by ${me.reb - op.reb} (${me.reb} to ${op.reb})')
+            : tr('リバウンドで${op.reb - me.reb}本負けた(${me.reb}対${op.reb})', 'Lost the boards by ${op.reb - me.reb} (${me.reb} to ${op.reb})'),
+        me.reb - op.reb),
+    ReviewReason(
+        me.tov <= op.tov
+            ? tr('相手のミスがこちらより${op.tov - me.tov}本多い', 'Opponent had ${plural(op.tov - me.tov, 'more turnover')}')
+            : tr('こちらのミスが相手より${me.tov - op.tov}本多い', 'We had ${plural(me.tov - op.tov, 'more turnover')}'),
+        op.tov - me.tov),
+    ReviewReason(tr('控えの得点で${signed(me.bench - op.bench)}点(${me.bench}対${op.bench})', 'Bench scoring: ${signed(me.bench - op.bench)} pts (${me.bench} to ${op.bench})'), me.bench - op.bench),
   ];
   // 勝ったなら自分に有利だったもの、負けたなら不利だったものを、差の大きい順に
   final picked = all.where((x) => won ? x.value > 0 : x.value < 0).toList()..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
@@ -127,7 +136,7 @@ List<(int, String, bool)> flowMarksOf(SimResult r, List<LiveCall> calls, String 
   for (final e in r.events) {
     final now = (e.homePts - e.awayPts).sign;
     if (now != 0 && lead != 0 && now != lead && e.period >= 2) {
-      out.add((elapsedOf(e.period, e.clockEnd) ~/ 60, '逆転 ${e.awayPts}-${e.homePts}', false));
+      out.add((elapsedOf(e.period, e.clockEnd) ~/ 60, tr('逆転 ${e.awayPts}-${e.homePts}', 'Lead change ${e.awayPts}-${e.homePts}'), false));
     }
     if (now != 0) lead = now;
   }

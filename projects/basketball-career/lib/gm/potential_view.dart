@@ -1,3 +1,4 @@
+import '../l10n/lang.dart';
 import 'career.dart';
 import 'league.dart';
 import 'personality.dart';
@@ -29,10 +30,18 @@ class PotentialView {
   String get hiText => potentialGrades[hi];
 
   /// 「C〜A」か「A」。伸びしろが無いと分かっていれば「-」。幅の下の端が無しなら「なし〜A」(「-〜A」は読めなかった)。
-  String get text => exact ? loText : '${lo == 0 ? 'なし' : loText}〜$hiText';
+  String get text {
+    if (exact) return loText;
+    final none = tr('なし', 'None'), sep = tr('〜', '-');
+    return '${lo == 0 ? none : loText}$sep$hiText';
+  }
 
   /// 表の狭い列用(「無〜A」)。
-  String get shortText => exact ? loText : '${lo == 0 ? '無' : loText}〜$hiText';
+  String get shortText {
+    if (exact) return loText;
+    final none = tr('無', '-'), sep = tr('〜', '-');
+    return '${lo == 0 ? none : loText}$sep$hiText';
+  }
 
   /// 一覧に札を出すか(伸びしろが無いと分かっている選手には出さない)。
   bool get worthShowing => hi > 0;
@@ -132,20 +141,29 @@ PotentialView potentialShown(Player p) {
 
 /// 選手の詳しい画面の「伸びしろ」の1行。
 String potentialLine(Career car, Player p) {
-  if (p.age >= 28) return p.age >= 30 ? 'なし(これから落ちていく)' : 'なし';
-  const desc = ['なし', 'あまり伸びない', '少し伸びる', 'まだ伸びる', '大きく伸びる見込み'];
+  if (p.age >= 28) return p.age >= 30 ? tr('なし(これから落ちていく)', 'None (will decline from here)') : tr('なし', 'None');
+  final desc = [
+    tr('なし', 'None'),
+    tr('あまり伸びない', 'Little growth'),
+    tr('少し伸びる', 'Some growth'),
+    tr('まだ伸びる', 'Still growing'),
+    tr('大きく伸びる見込み', 'Big growth expected'),
+  ];
   final pv = car.potentialOf(p);
   final mine = car.me.roster.contains(p) || car.me.twoWay.contains(p);
-  if (pv.exact) return '${pv.lo == 0 ? 'なし' : pv.text}(${desc[pv.lo]}。見立ては確か)';
-  final how = mine ? '在籍の年数・出場・育成コーチで絞れる' : '試合で対戦するほど絞れる';
-  return '${pv.text}(${desc[pv.lo]}〜${desc[pv.hi]}。見立ての確かさ${pv.knowledge}%・$how)';
+  if (pv.exact) return tr('${pv.lo == 0 ? 'なし' : pv.text}(${desc[pv.lo]}。見立ては確か)', '${pv.lo == 0 ? 'None' : pv.text} (${desc[pv.lo]}. Read is reliable)');
+  final how = mine
+      ? tr('在籍の年数・出場・育成コーチで絞れる', 'Narrows with tenure, minutes and development coach')
+      : tr('試合で対戦するほど絞れる', 'Narrows as you see him in games');
+  return tr('${pv.text}(${desc[pv.lo]}〜${desc[pv.hi]}。見立ての確かさ${pv.knowledge}%・$how)',
+      '${pv.text} (${desc[pv.lo]} to ${desc[pv.hi]}. Confidence ${pv.knowledge}%. $how)');
 }
 
 /// 選手の詳しい画面の「伸び方」の1行(A-3)。
 String growthLine(Career car, Player p) {
-  if (!car.growthTypeKnown(p)) return 'まだ分からない(型らしい伸びを見せるか、段階3の育成コーチがいると分かる)';
+  if (!car.growthTypeKnown(p)) return tr('まだ分からない(型らしい伸びを見せるか、段階3の育成コーチがいると分かる)', 'Not known yet (shows once he grows true to type, or with a level-3 development coach)');
   final g = growthTypeOf(p);
-  return '${g.label}(${g.text})';
+  return '${g.label}${tr('(', ' (')}${g.text}${tr(')', ')')}';
 }
 
 /// 見える特性(初めから分かる)。ほかの特性は隠れていて、在籍しばらく・特性らしい出来事・下調べとワークアウトで分かる(A-4)。
@@ -176,21 +194,23 @@ String traitsLine(Career? c, Player p) {
     if (valueKnown) pers.value.label,
     ...shown.map((t) => t.label),
   ];
-  final head = parts.isEmpty ? '性格: まだ見えていない' : '性格: ${parts.join('・')}';
-  return more ? '$head(ほかはまだ分からない。チームにしばらくいると見えてくる)' : head;
+  final joined = parts.join(tr('・', ', '));
+  final head = parts.isEmpty ? tr('性格: まだ見えていない', 'Personality: not visible yet') : tr('性格: $joined', 'Personality: $joined');
+  return more ? tr('$head(ほかはまだ分からない。チームにしばらくいると見えてくる)', '$head (more traits unknown. They show over time on your team)') : head;
 }
 
 /// 性格の説明(分かっている所だけ)。
 String traitsText(Career? c, Player p) {
   final (shown, valueKnown, _) = traitsShown(c, p);
   final pers = personalityOf(p);
-  return [if (valueKnown) pers.value.text, ...shown.map((t) => t.text)].map((x) => '$x。').join();
+  return [if (valueKnown) pers.value.text, ...shown.map((t) => t.text)].map((x) => tr('$x。', '$x. ')).join().trim();
 }
 
 /// 選手の詳しい画面の「望み」の1行(C-2)。
 String wishLine(Career car, Player p) {
-  if (!car.wishIsKnown(p)) return '？(面談や契約の話し合い、しばらくチームにいると分かる)';
+  if (!car.wishIsKnown(p)) return tr('？(面談や契約の話し合い、しばらくチームにいると分かる)', '? (shows in talks, contract negotiations, or after a while on your team)');
   final w = wishOf(p);
   final mine = car.me.roster.contains(p);
-  return '${w.label}(${w.text})${mine ? (wishMet(car, p, car.me) ? '・満たされている' : '・満たされていない') : ''}';
+  final met = mine ? (wishMet(car, p, car.me) ? tr('・満たされている', ', met') : tr('・満たされていない', ', not met')) : '';
+  return '${w.label}${tr('(', ' (')}${w.text}${tr(')', ')')}$met';
 }

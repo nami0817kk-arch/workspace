@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../art/title_art.dart';
 
 import '../../gm/career.dart';
+import '../../gm/personality.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'style.dart';
 
@@ -33,10 +35,10 @@ Future<void> negotiate(BuildContext context, GmController c, Player p, {required
         Expanded(
           child: Text(
         ok
-            ? '${p.name}と$years年 ${money(p.salary)}で契約した'
+            ? tr('${p.name}と$years年 ${money(p.salary)}で契約した', 'Signed ${p.name}: ${plural(years, 'year')}, ${money(p.salary)}')
             : factor < 1 && !agreed
-            ? '${p.name}は値下げを断った(気持ちが下がった)'
-            : '契約できなかった(年俸の上限を確かめる)',
+            ? tr('${p.name}は値下げを断った(気持ちが下がった)', '${p.name} refused the discount (morale dropped)')
+            : tr('契約できなかった(年俸の上限を確かめる)', 'Could not sign (check the salary cap)'),
           ),
         ),
       ]),
@@ -57,7 +59,7 @@ Future<void> negotiateBid(BuildContext context, GmController c, Player p) async 
   final (years, factor) = picked;
   final problem = car.bidProblem(p, factor: factor);
   final ok = problem == null && c.bid(p.id, years, factor);
-  messenger.showSnackBar(SnackBar(content: Text(ok ? '${p.name}に申し込んだ。日を進めると返事が来る' : problem ?? '申し込めなかった')));
+  messenger.showSnackBar(SnackBar(content: Text(ok ? tr('${p.name}に申し込んだ。日を進めると返事が来る', 'Offer made to ${p.name}. A reply comes as days pass') : problem ?? tr('申し込めなかった', 'Could not make the offer'))));
 }
 
 /// 契約の延長を申し出る(残り1年の選手)。来季からの年俸と、足す年数を決める。
@@ -72,15 +74,15 @@ Future<void> negotiateExtension(BuildContext context, GmController c, Player p) 
   if (picked == null) return;
   final (years, factor) = picked;
   final ok = c.extend(p.id, years, factor);
-  messenger.showSnackBar(SnackBar(content: Text(ok ? '${p.name}と$years年延長した(来季から${money(p.nextSalary ?? ask.salary)})' : '${p.name}は延長を断った(今季はもう申し出られない)')));
+  messenger.showSnackBar(SnackBar(content: Text(ok ? tr('${p.name}と$years年延長した(来季から${money(p.nextSalary ?? ask.salary)})', 'Extended ${p.name} for ${plural(years, 'year')} (${money(p.nextSalary ?? ask.salary)} from next season)') : tr('${p.name}は延長を断った(今季はもう申し出られない)', '${p.name} declined the extension (no more offers this season)'))));
 }
 
 /// 関心の段階の言葉。
 String interestLabel(int v) => v >= 70
-    ? '高い($v)'
+    ? tr('高い($v)', 'High ($v)')
     : v >= 45
-    ? 'ふつう($v)'
-    : '低い($v)';
+    ? tr('ふつう($v)', 'Medium ($v)')
+    : tr('低い($v)', 'Low ($v)');
 
 class _NegotiateDialog extends StatefulWidget {
   const _NegotiateDialog({required this.car, required this.p, required this.ask, required this.freeAgent, this.extension = false, this.bid = false});
@@ -113,10 +115,10 @@ class _NegotiateDialogState extends State<_NegotiateDialog> {
     return AlertDialog(
       title: Text(
         widget.bid
-            ? '${p.name}に申し込む'
+            ? tr('${p.name}に申し込む', 'Offer to ${p.name}')
             : widget.extension
-            ? '${p.name}と延長の交渉'
-            : '${p.name}と交渉',
+            ? tr('${p.name}と延長の交渉', 'Extension talks: ${p.name}')
+            : tr('${p.name}と交渉', 'Negotiate: ${p.name}'),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -124,44 +126,55 @@ class _NegotiateDialogState extends State<_NegotiateDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${widget.extension ? '来季から' : ''}求める年俸 ${money(ask.salary)}・最長${ask.maxYears}年・気持ち ${p.moraleLabel}',
+              tr('${widget.extension ? '来季から' : ''}求める年俸 ${money(ask.salary)}・最長${ask.maxYears}年・気持ち ${p.moraleLabel}',
+                  'Asking ${widget.extension ? 'from next season: ' : ''}${money(ask.salary)}, up to ${plural(ask.maxYears, 'year')}, morale ${p.moraleLabel}'),
               style: const TextStyle(color: GmColors.sub),
             ),
             if (widget.bid)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  '関心 ${interestLabel(car.interest(p, car.mine))}・ほかの申し込み ${car.rivalBids(p.id)}チーム。'
-                  '代理人の話では、いちばん重く見るのは「${car.faPriority(p)}」'
-                  '(${switch (car.faPriority(p)) {
-                    '年俸の額' => '額を上げると大きく効く',
-                    '勝てるチーム' => '昨季の勝率が大きく効く',
-                    _ => '前のチームに残りたがる',
-                  }})。'
-                  '日が進むたびに、いちばん良い申し込みを選ぶことがある。',
+                  tr(
+                      '関心 ${interestLabel(car.interest(p, car.mine))}・ほかの申し込み ${car.rivalBids(p.id)}チーム。'
+                      '代理人の話では、いちばん重く見るのは「${car.faPriority(p)}」'
+                      '(${switch (personalityOf(p).value) {
+                        Value.money => '額を上げると大きく効く',
+                        Value.win => '昨季の勝率が大きく効く',
+                        Value.loyal => '前のチームに残りたがる',
+                      }})。'
+                      '日が進むたびに、いちばん良い申し込みを選ぶことがある。',
+                      'Interest ${interestLabel(car.interest(p, car.mine))}, other offers from ${plural(car.rivalBids(p.id), 'team')}. '
+                      'His agent says he cares most about: ${car.faPriority(p)} '
+                      '(${switch (personalityOf(p).value) {
+                        Value.money => 'a higher salary helps a lot',
+                        Value.win => 'last season\'s win rate matters a lot',
+                        Value.loyal => 'he wants to stay with his old team',
+                      }}). '
+                      'He may pick the best offer as each day passes.'),
                   style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4),
                 ),
               ),
             if (widget.extension)
-              const Padding(
-                padding: EdgeInsets.only(top: 4),
-                child: Text('年数は、今の契約(残り1年)のあとに足す。求める額でも断られることがある。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(tr('年数は、今の契約(残り1年)のあとに足す。求める額でも断られることがある。', 'Years are added after the current deal (1 year left). He may refuse even his asking price.'),
+                    style: const TextStyle(fontSize: 12, color: GmColors.sub)),
               ),
             const SizedBox(height: 10),
-            const Text('年数', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(tr('年数', 'Years'), style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Wrap(
               spacing: 6,
               children: [
-                for (var y = 1; y <= ask.maxYears; y++) ChoiceChip(label: Text('$y年'), selected: _years == y, onSelected: (_) => setState(() => _years = y)),
+                for (var y = 1; y <= ask.maxYears; y++) ChoiceChip(label: Text(plural(y, 'year')), selected: _years == y, onSelected: (_) => setState(() => _years = y)),
               ],
             ),
             if (!widget.bid && !widget.extension && car.partialOk(p, _years))
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: const Text('一部保証にする', style: TextStyle(fontSize: 13)),
-                subtitle: const Text('2年目以降の年俸は半分だけ保証(放しても半分しか残らない)。選手は年俸+8%を求める。', style: TextStyle(fontSize: 11, color: GmColors.sub)),
+                title: Text(tr('一部保証にする', 'Partial guarantee'), style: TextStyle(fontSize: 13)),
+                subtitle: Text(tr('2年目以降の年俸は半分だけ保証(放しても半分しか残らない)。選手は年俸+8%を求める。', 'From year 2, only half the salary is guaranteed (half stays on the books if cut). He asks for +8% salary.'), style: TextStyle(fontSize: 11, color: GmColors.sub)),
                 value: _partial,
                 onChanged: (v) => setState(() {
                   _partial = v;
@@ -170,26 +183,26 @@ class _NegotiateDialogState extends State<_NegotiateDialog> {
               ),
             const SizedBox(height: 12),
             if (widget.bid) ...[
-              _option(context, '1割高く', '${money(at(1.1))}・選ばれやすい', 1.1),
-              _option(context, '求める額で', money(ask.salary), 1.0),
-              _option(context, '1割安く', '${money(at(0.9))}・選ばれにくい', 0.9),
+              _option(context, tr('1割高く', '10% more'), tr('${money(at(1.1))}・選ばれやすい', '${money(at(1.1))}, likelier to pick us'), 1.1),
+              _option(context, tr('求める額で', 'Asking price'), money(ask.salary), 1.0),
+              _option(context, tr('1割安く', '10% less'), tr('${money(at(0.9))}・選ばれにくい', '${money(at(0.9))}, less likely'), 0.9),
             ] else ...[
-              _option(context, '求める額で', '${money(ask.salary)}・${widget.extension ? 'たいてい受ける' : '必ず受ける'}', 1.0),
-              _option(context, '1割高く', '${money(at(1.1))}・気持ちが上がる', 1.1),
+              _option(context, tr('求める額で', 'Asking price'), tr('${money(ask.salary)}・${widget.extension ? 'たいてい受ける' : '必ず受ける'}', '${money(ask.salary)}, ${widget.extension ? 'usually accepts' : 'always accepts'}'), 1.0),
+              _option(context, tr('1割高く', '10% more'), tr('${money(at(1.1))}・気持ちが上がる', '${money(at(1.1))}, boosts morale'), 1.1),
               if (!widget.extension && ask.salary > minSalary)
                 _AgentTalk(car: car, p: p, years: _years, ask: ask.salary)
               else if (canHaggle)
-                _option(context, '1割安く', '${money(at(0.9))}・受ける見込み$chance%${widget.extension ? '' : '(あと${car.haggleLimit - rounds}回)'}', 0.9)
+                _option(context, tr('1割安く', '10% less'), tr('${money(at(0.9))}・受ける見込み$chance%${widget.extension ? '' : '(あと${car.haggleLimit - rounds}回)'}', '${money(at(0.9))}, $chance% chance${widget.extension ? '' : ' (${plural(car.haggleLimit - rounds, 'try', 'tries')} left)'}'), 0.9)
               else
-                const Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text('値下げは、もう申し出られない', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(tr('値下げは、もう申し出られない', 'No more discount offers'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                 ),
             ],
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('やめる'))],
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('やめる', 'Cancel')))],
     );
   }
 
@@ -246,8 +259,8 @@ class _AgentTalkState extends State<_AgentTalk> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('代理人と値切る(あと$left回)', style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text('代理人の言い値 ${money(now)}。低すぎる額は気を悪くさせる(気持ちが下がる)。', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+          Text(tr('代理人と値切る(あと$left回)', 'Haggle with agent (${plural(left, 'try', 'tries')} left)'), style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(tr('代理人の言い値 ${money(now)}。低すぎる額は気を悪くさせる(気持ちが下がる)。', 'Agent\'s price: ${money(now)}. Lowballing annoys him (morale drops).'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
           for (final l in log) Text(l, style: const TextStyle(fontSize: 12.5, height: 1.5)),
           const SizedBox(height: 6),
           if (left > 0 && steps.isNotEmpty)
@@ -268,14 +281,14 @@ class _AgentTalkState extends State<_AgentTalk> {
             children: [
               if (left > 0 && steps.isNotEmpty)
                 Expanded(
-                  child: OutlinedButton(onPressed: _pick == null ? null : () => _talk(_pick!), child: const Text('この額を申し出る')),
+                  child: OutlinedButton(onPressed: _pick == null ? null : () => _talk(_pick!), child: Text(tr('この額を申し出る', 'Offer this amount'))),
                 ),
               if (now < ask) ...[
                 const SizedBox(width: 6),
                 Expanded(
                   child: FilledButton(
                     onPressed: () => Navigator.pop(context, (widget.years, -now / ask)),
-                    child: FittedBox(child: Text('言い値${money(now)}で結ぶ')),
+                    child: FittedBox(child: Text(tr('言い値${money(now)}で結ぶ', 'Sign at ${money(now)}'))),
                   ),
                 ),
               ],
@@ -293,18 +306,17 @@ class _AgentTalkState extends State<_AgentTalk> {
       Navigator.pop(context, (widget.years, -r.salary / widget.ask));
       return;
     }
+    final reply = switch (r.mood) {
+          AgentMood.counter => tr('「間を取って${money(r.salary)}でどうだ」', '"How about ${money(r.salary)} in the middle?"'),
+          AgentMood.low => tr('「まだ低い。${money(r.salary)}までなら」', '"Still too low. ${money(r.salary)} at most"'),
+          AgentMood.last => tr('「${money(r.salary)}。これが最後だ」', '"${money(r.salary)}. Final offer"'),
+          AgentMood.insulted => tr('「話にならない」(気持ちが下がった)', '"Not even close" (morale dropped)'),
+          AgentMood.closed => tr('「もう話すことはない。${money(r.salary)}だ」', '"Nothing more to discuss. It\'s ${money(r.salary)}"'),
+          AgentMood.agreed => '',
+        };
     setState(() {
       _pick = null;
-      log.add(
-        '${money(salary)} → ${switch (r.mood) {
-          AgentMood.counter => '「間を取って${money(r.salary)}でどうだ」',
-          AgentMood.low => '「まだ低い。${money(r.salary)}までなら」',
-          AgentMood.last => '「${money(r.salary)}。これが最後だ」',
-          AgentMood.insulted => '「話にならない」(気持ちが下がった)',
-          AgentMood.closed => '「もう話すことはない。${money(r.salary)}だ」',
-          AgentMood.agreed => '',
-        }}',
-      );
+      log.add('${money(salary)} → $reply');
     });
   }
 }

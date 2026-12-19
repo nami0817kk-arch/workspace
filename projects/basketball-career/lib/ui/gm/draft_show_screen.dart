@@ -5,6 +5,7 @@ import '../../gm/career.dart';
 import '../../gm/draft.dart';
 import '../../gm/draft_show.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'common.dart';
 import 'motion.dart';
@@ -32,21 +33,22 @@ class _LotteryScreenState extends State<LotteryScreen> {
     final mineRow = rows.where((r) => r.owner == car.mine).toList();
     final next = lotteryPicks - _open;
     return Scaffold(
-      appBar: AppBar(title: Text('${car.season}年目 ドラフトくじ')),
+      appBar: AppBar(title: Text(tr('${car.season}年目 ドラフトくじ', 'Year ${car.season} draft lottery'))),
       body: SafeArea(
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 16), children: [
-              const SceneStrip('assets/art/scene_draft.jpg', '上位4つの指名は、くじで決まる', height: 84),
+              SceneStrip('assets/art/scene_draft.jpg', tr('上位4つの指名は、くじで決まる', 'The top 4 picks are set by lottery'), height: 84),
               const SizedBox(height: 8),
               Text(
-                'プレーオフに出なかった${rows.length}チームで、1〜$lotteryPicks番目の指名をくじで決める。残りは成績の悪い順。',
+                tr('プレーオフに出なかった${rows.length}チームで、1〜$lotteryPicks番目の指名をくじで決める。残りは成績の悪い順。', 'The lottery sets picks 1 to $lotteryPicks among the ${rows.length} non-playoff teams. The rest go by record, worst first.'),
                 style: const TextStyle(color: GmColors.sub, fontSize: 12, height: 1.5),
               ),
               if (mineRow.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 4),
-                  child: Text('自分のチームはくじに入っていない(プレーオフに出たか、1巡目の指名権を手放している)。', style: TextStyle(color: GmColors.gold, fontSize: 12)),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(tr('自分のチームはくじに入っていない(プレーオフに出たか、1巡目の指名権を手放している)。', 'Your team is not in the lottery (made the playoffs or traded its 1st-round pick).'),
+                      style: const TextStyle(color: GmColors.gold, fontSize: 12)),
                 ),
               const SizedBox(height: 8),
               for (final r in rows)
@@ -58,14 +60,14 @@ class _LotteryScreenState extends State<LotteryScreen> {
             child: Row(children: [
               if (!done)
                 Expanded(
-                  child: OutlinedButton(onPressed: () => setState(() => _open = lotteryPicks), child: const Text('全部開ける')),
+                  child: OutlinedButton(onPressed: () => setState(() => _open = lotteryPicks), child: Text(tr('全部開ける', 'Reveal all'))),
                 ),
               if (!done) const SizedBox(width: 8),
               Expanded(
                 flex: 2,
                 child: FilledButton(
                   onPressed: () => done ? Navigator.of(context).pop() : setState(() => _open++),
-                  child: Text(done ? 'ドラフトへ' : '$next番目を開ける'),
+                  child: Text(done ? tr('ドラフトへ', 'To the draft') : tr('$next番目を開ける', 'Reveal #$next')),
                 ),
               ),
             ]),
@@ -88,7 +90,7 @@ class _LotteryScreenState extends State<LotteryScreen> {
         border: Border.all(color: mine && !covered ? GmColors.ball : (r.slot <= lotteryPicks ? GmColors.gold.withValues(alpha: 0.5) : GmColors.line)),
       ),
       child: Row(children: [
-        SizedBox(width: 44, child: Text('${r.slot}番', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
+        SizedBox(width: 44, child: Text(tr('${r.slot}番', '#${r.slot}'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16))),
         // 開けると、札がめくれるように回って中身が出る
         Expanded(
           child: AnimatedSwitcher(
@@ -108,25 +110,25 @@ class _LotteryScreenState extends State<LotteryScreen> {
         if (covered) ...[
           const Icon(Icons.help_outline_rounded, color: GmColors.gold, size: 22),
           const SizedBox(width: 8),
-          const Expanded(child: Text('まだ開けていない', style: TextStyle(color: GmColors.sub))),
+          Expanded(child: Text(tr('まだ開けていない', 'Not revealed yet'), style: const TextStyle(color: GmColors.sub))),
         ] else ...[
           TeamBadge(team: r.from, size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              r.owner == r.from ? short : '$short(権利は$owner)',
+              r.owner == r.from ? short : tr('$short(権利は$owner)', '$short (pick owned by $owner)'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontWeight: FontWeight.bold, color: mine ? GmColors.ball : null),
             ),
           ),
-          if (r.jump > 0) Tag('${r.jump}つ上がった', color: GmColors.good),
-          if (r.jump < 0) Tag('${-r.jump}つ下がった', color: GmColors.bad),
+          if (r.jump > 0) Tag(tr('${r.jump}つ上がった', 'Up ${r.jump}'), color: GmColors.good),
+          if (r.jump < 0) Tag(tr('${-r.jump}つ下がった', 'Down ${-r.jump}'), color: GmColors.bad),
           const SizedBox(width: 8),
           SizedBox(
             width: 92,
             child: Text(
-              'くじ前${r.preRank}位・${(r.odds * 100).toStringAsFixed(1)}%',
+              tr('くじ前${r.preRank}位・${(r.odds * 100).toStringAsFixed(1)}%', 'Pre-lottery #${r.preRank}, ${(r.odds * 100).toStringAsFixed(1)}%'),
               textAlign: TextAlign.right,
               style: const TextStyle(color: GmColors.sub, fontSize: 11),
             ),
@@ -150,7 +152,7 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
   return showDialog<void>(
     context: nav.context,
     builder: (ctx) => AlertDialog(
-      title: Text('${mine.pickNo}番目で ${pl.name} を指名'),
+      title: Text(tr('${mine.pickNo}番目で ${pl.name} を指名', 'Picked ${pl.name} at #${mine.pickNo}')),
       content: SizedBox(
         width: 520,
         child: SingleChildScrollView(
@@ -160,23 +162,26 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(tr('${pl.pos.short}・${pl.age}歳 ${revealOf(mine)}', '${pl.pos.short}, age ${pl.age} / ${revealOf(mine)}'), style: const TextStyle(fontWeight: FontWeight.bold)),
                   Text(
-                    '本当の力 OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}(見えていた幅 ${shown(mine.ovrLo)}〜${shown(mine.ovrHi)}・${shown(mine.potLo)}〜${shown(mine.potHi)})',
+                    tr('本当の力 OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}(見えていた幅 ${shown(mine.ovrLo)}〜${shown(mine.ovrHi)}・${shown(mine.potLo)}〜${shown(mine.potHi)})',
+                        'True ratings: OVR ${shown(pl.ovr)}, POT ${shown(pl.pot)} (shown range ${shown(mine.ovrLo)}-${shown(mine.ovrHi)}, ${shown(mine.potLo)}-${shown(mine.potHi)})'),
                     style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.4),
                   ),
-                  Text('評価: ${g.label}(今年の候補の中で力は${trueRankOf(car.prospects, mine)}番目)', style: const TextStyle(fontSize: 12, height: 1.4)),
+                  Text(tr('評価: ${g.label}(今年の候補の中で力は${trueRankOf(car.prospects, mine)}番目)', 'Grade: ${g.label} (#${trueRankOf(car.prospects, mine)} by true talent this year)'), style: const TextStyle(fontSize: 12, height: 1.4)),
                 ]),
               ),
             ]),
             if (others.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                car.phase == Phase.draft ? '次の自分の番までに${others.length}人が指名された' : 'このあと${others.length}人が指名されてドラフトが終わった',
+                car.phase == Phase.draft
+                    ? tr('次の自分の番までに${others.length}人が指名された', '${plural(others.length, 'player')} picked before your next turn')
+                    : tr('このあと${others.length}人が指名されてドラフトが終わった', '${plural(others.length, 'player')} picked after that; the draft is over'),
                 style: const TextStyle(fontWeight: FontWeight.bold, color: GmColors.ball),
               ),
               if (lost.isNotEmpty)
-                Text('注目していた ${lost.map((p) => p.player.name).join('・')} は取られた', style: const TextStyle(color: GmColors.bad, fontSize: 12)),
+                Text(tr('注目していた ${lost.map((p) => p.player.name).join('・')} は取られた', 'Your targets taken: ${lost.map((p) => p.player.name).join(', ')}'), style: const TextStyle(color: GmColors.bad, fontSize: 12)),
               const SizedBox(height: 4),
               for (final (i, p) in others.take(12).indexed)
                 // 他チームの指名は上から順に流れ込む
@@ -195,7 +200,7 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${p.player.name}(${p.player.pos.short})',
+                        tr('${p.player.name}(${p.player.pos.short})', '${p.player.name} (${p.player.pos.short})'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: board.contains(p.player.id) ? GmColors.bad : null),
@@ -205,12 +210,12 @@ Future<void> showPickReveal(NavigatorState nav, GmController c, Prospect mine, L
                   ]),
                   ),
                 ),
-              if (others.length > 12) Text('ほか${others.length - 12}人', style: const TextStyle(color: GmColors.sub, fontSize: 12)),
+              if (others.length > 12) Text(tr('ほか${others.length - 12}人', '+${others.length - 12} more'), style: const TextStyle(color: GmColors.sub, fontSize: 12)),
             ],
           ]),
         ),
       ),
-      actions: [FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('続ける'))],
+      actions: [FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(tr('続ける', 'Continue')))],
     ),
   );
 }
@@ -247,14 +252,14 @@ class DraftSummaryScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(color: GmColors.panel, borderRadius: BorderRadius.circular(10), border: Border.all(color: GmColors.line)),
         child: Row(children: [
-          SizedBox(width: 44, child: Text('${p.pickNo}番', style: const TextStyle(fontWeight: FontWeight.bold))),
+          SizedBox(width: 44, child: Text(tr('${p.pickNo}番', '#${p.pickNo}'), style: const TextStyle(fontWeight: FontWeight.bold))),
           TeamBadge(team: p.pickedBy!, size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${pl.name}(${pl.pos.short}・${pl.age}歳)', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(tr('${pl.name}(${pl.pos.short}・${pl.age}歳)', '${pl.name} (${pl.pos.short}, age ${pl.age})'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(
-                note ?? 'OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}・${revealOf(p)}',
+                note ?? tr('OVR ${shown(pl.ovr)}・POT ${shown(pl.pot)}・${revealOf(p)}', 'OVR ${shown(pl.ovr)}, POT ${shown(pl.pot)}, ${revealOf(p)}'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, color: GmColors.sub),
@@ -271,29 +276,29 @@ class DraftSummaryScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text('${car.season}年目 ドラフトのまとめ'), automaticallyImplyLeading: false),
+      appBar: AppBar(title: Text(tr('${car.season}年目 ドラフトのまとめ', 'Year ${car.season} draft recap')), automaticallyImplyLeading: false),
       body: SafeArea(
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 16), children: [
-              const SceneStrip('assets/art/event_draft.jpg', 'ドラフトの夜', height: 84),
+              SceneStrip('assets/art/event_draft.jpg', tr('ドラフトの夜', 'Draft night'), height: 84),
               const SizedBox(height: 4),
-              SectionTitle('自分の指名(${s.mine.length}人)'),
+              SectionTitle(tr('自分の指名(${s.mine.length}人)', 'Your picks (${s.mine.length})')),
               if (s.mine.isEmpty)
-                const Text('今年は指名しなかった。', style: TextStyle(color: GmColors.sub))
+                Text(tr('今年は指名しなかった。', 'You made no picks this year.'), style: const TextStyle(color: GmColors.sub))
               else
                 for (final p in s.mine) pickLine(p, grade: true),
-              const SectionTitle('上位の指名'),
+              SectionTitle(tr('上位の指名', 'Top picks')),
               for (final p in s.top) pickLine(p),
-              if (s.steal != null || s.bust != null) const SectionTitle('今年のドラフトの話題'),
+              if (s.steal != null || s.bust != null) SectionTitle(tr('今年のドラフトの話題', 'Draft storylines')),
               if (s.steal != null)
-                pickLine(s.steal!, note: '掘り出し物: 力は今年${trueRankOf(car.prospects, s.steal!)}番目なのに${s.steal!.pickNo}番目まで残っていた'),
+                pickLine(s.steal!, note: tr('掘り出し物: 力は今年${trueRankOf(car.prospects, s.steal!)}番目なのに${s.steal!.pickNo}番目まで残っていた', 'Steal: #${trueRankOf(car.prospects, s.steal!)} by talent, yet he lasted until pick #${s.steal!.pickNo}')),
               if (s.bust != null)
-                pickLine(s.bust!, note: '早すぎた指名: 力は今年${trueRankOf(car.prospects, s.bust!)}番目'),
+                pickLine(s.bust!, note: tr('早すぎた指名: 力は今年${trueRankOf(car.prospects, s.bust!)}番目', 'Reach: only #${trueRankOf(car.prospects, s.bust!)} by talent this year')),
               if (s.undrafted > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('指名されなかった${s.undrafted}人は、最低年俸の自由契約に出た(補強の画面で取れる)。', style: const TextStyle(color: GmColors.sub, fontSize: 12)),
+                  child: Text(tr('指名されなかった${s.undrafted}人は、最低年俸の自由契約に出た(補強の画面で取れる)。', '${plural(s.undrafted, 'undrafted player')} hit free agency at the minimum salary (sign them on the Free Agents screen).'), style: const TextStyle(color: GmColors.sub, fontSize: 12)),
                 ),
             ]),
           ),
@@ -301,7 +306,7 @@ class DraftSummaryScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
             child: SizedBox(
               width: double.infinity,
-              child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('契約へ')),
+              child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(tr('契約へ', 'To contracts'))),
             ),
           ),
         ]),

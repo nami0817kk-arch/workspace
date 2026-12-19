@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../gm/player.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../../gm/policy.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
@@ -23,7 +24,7 @@ class PolicyScreen extends StatelessWidget {
           final fav = hc == null ? null : coachFavorite(hc);
           final top = [...me.healthy]..sort((a, b) => b.ovr.compareTo(a.ovr));
           return Scaffold(
-            appBar: AppBar(title: const Text('チームの方針')),
+            appBar: AppBar(title: Text(tr('チームの方針', 'Team philosophy'))),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -34,8 +35,12 @@ class PolicyScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text(
-                            '方針が選手の持ち味に合うほど、チームが強くなる(最大 +1.5)。合わない方針は逆に下げる。「ふつう」は何も変えない。'
-                            'ヘッドコーチの得意と同じ選択は、少し上乗せされる。\n今の上乗せ: ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(2)}',
+                            tr(
+                              '方針が選手の持ち味に合うほど、チームが強くなる(最大 +1.5)。合わない方針は逆に下げる。「ふつう」は何も変えない。'
+                                  'ヘッドコーチの得意と同じ選択は、少し上乗せされる。\n今の上乗せ: ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(2)}',
+                              'The better a philosophy fits your players, the stronger the team (up to +1.5). A poor fit lowers it. "Normal" changes nothing. '
+                                  'Matching the head coach\'s specialty adds a little.\nCurrent bonus: ${me.policyEffect >= 0 ? '+' : ''}${me.policyEffect.toStringAsFixed(2)}',
+                            ),
                             style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.5)),
                       ),
                       for (final axis in PolicyAxis.values) ...[
@@ -47,7 +52,7 @@ class PolicyScreen extends StatelessWidget {
                               Wrap(spacing: 8, children: [
                                 for (var i = 0; i < 3; i++)
                                   ChoiceChip(
-                                    label: Text(axis.options[i] + (fav != null && fav[axis.index] == i ? '(HCの得意)' : '')),
+                                    label: Text(axis.options[i] + (fav != null && fav[axis.index] == i ? tr('(HCの得意)', ' (HC specialty)') : '')),
                                     selected: me.policy[axis.index] == i,
                                     onSelected: c.busy ? null : (_) => c.setPolicy(axis.index, i),
                                   ),
@@ -59,17 +64,17 @@ class PolicyScreen extends StatelessWidget {
                           ),
                         ),
                       ],
-                      const SectionTitle('選手の合い方'),
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: 6),
-                        child: Text('◎ 合う ○ ふつう △ 合わない(「ふつう」以外を選んだ軸で見る)。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+                      SectionTitle(tr('選手の合い方', 'Player fit')),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Text(tr('◎ 合う ○ ふつう △ 合わない(「ふつう」以外を選んだ軸で見る)。', '◎ good fit  ○ neutral  △ poor fit (judged on the axes where you chose something other than Normal)'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                       ),
                       for (final p in me.order)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Row(children: [
                             SizedBox(width: 28, child: Text(fitMark(p, me.policy), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-                            Expanded(child: Text('${p.name}(${p.pos.label}・OVR ${shown(p.ovr)})', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                            Expanded(child: Text(tr('${p.name}(${p.pos.label}・OVR ${shown(p.ovr)})', '${p.name} (${p.pos.label}, OVR ${shown(p.ovr)})'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                           ]),
                         ),
                     ],
@@ -82,9 +87,13 @@ class PolicyScreen extends StatelessWidget {
       );
 
   String _note(PolicyAxis axis, int choice, List top) {
-    if (choice == 1) return 'ふつう。強さは変わらない。';
+    if (choice == 1) return tr('ふつう。強さは変わらない。', 'Normal. Strength is unchanged.');
     final fit = teamAxisFit(List.from(top), axis, choice);
-    final word = fit >= 0.25 ? '今のメンバーによく合う' : fit <= -0.25 ? '今のメンバーには合わない' : '今のメンバーには、そこそこ';
-    return '$word(${fit >= 0 ? '+' : ''}${(fit * 0.3).toStringAsFixed(2)})。';
+    final word = fit >= 0.25
+        ? tr('今のメンバーによく合う', 'Fits the current roster well')
+        : fit <= -0.25
+            ? tr('今のメンバーには合わない', 'Poor fit for the current roster')
+            : tr('今のメンバーには、そこそこ', 'Fits the current roster okay');
+    return tr('$word(${fit >= 0 ? '+' : ''}${(fit * 0.3).toStringAsFixed(2)})。', '$word (${fit >= 0 ? '+' : ''}${(fit * 0.3).toStringAsFixed(2)}).');
   }
 }

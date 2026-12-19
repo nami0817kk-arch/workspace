@@ -4,6 +4,7 @@ import '../../gm/career.dart';
 import '../../gm/inbox.dart';
 import '../../gm/league.dart';
 import '../../gm/promise.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import 'style.dart';
 
@@ -85,11 +86,11 @@ class _InboxScreenState extends State<InboxScreen> {
       final senders = {for (final m in car.inbox) m.from}.toList()..sort((a, b) => a.index.compareTo(b.index));
       final sel = list.where((m) => m.id == _sel).firstOrNull ?? list.firstOrNull;
       return Scaffold(
-        appBar: AppBar(title: const Text('受信箱'), toolbarHeight: 40),
+        appBar: AppBar(title: Text(tr('受信箱', 'Inbox')), toolbarHeight: 40),
         body: SafeArea(
           child: car.inbox.isEmpty
-              ? const Center(
-                  child: Text('知らせはまだない', style: TextStyle(color: GmColors.sub)),
+              ? Center(
+                  child: Text(tr('知らせはまだない', 'No messages yet'), style: const TextStyle(color: GmColors.sub)),
                 )
               : Padding(
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
@@ -113,7 +114,7 @@ class _InboxScreenState extends State<InboxScreen> {
                                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     showCheckmark: false,
                                     avatar: const Icon(Icons.reply_rounded, size: 13, color: GmColors.ball),
-                                    label: Text('返事が要る(${car.inbox.where((m) => m.needsAnswer).length})', style: const TextStyle(fontSize: 11)),
+                                    label: Text(tr('返事が要る(${car.inbox.where((m) => m.needsAnswer).length})', 'Needs reply (${car.inbox.where((m) => m.needsAnswer).length})'), style: const TextStyle(fontSize: 11)),
                                     selected: _needs,
                                     onSelected: (v) => setState(() => _needs = v),
                                   ),
@@ -123,7 +124,7 @@ class _InboxScreenState extends State<InboxScreen> {
                                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                     showCheckmark: false,
                                     avatar: s == null ? null : Icon(_senderIcon(s), size: 13, color: senderColor(s)),
-                                    label: Text(s == null ? 'すべて(${car.inbox.length})' : '${s.label}(${car.inbox.where((m) => m.from == s).length})', style: const TextStyle(fontSize: 11)),
+                                    label: Text(s == null ? tr('すべて(${car.inbox.length})', 'All (${car.inbox.length})') : '${s.label}(${car.inbox.where((m) => m.from == s).length})', style: const TextStyle(fontSize: 11)),
                                     selected: _only == s,
                                     onSelected: (_) => setState(() => _only = s),
                                   ),
@@ -163,8 +164,8 @@ class _InboxScreenState extends State<InboxScreen> {
                       // 右: 開いている知らせの本文と返事
                       Expanded(
                         child: sel == null
-                            ? const Center(
-                                child: Text('この送り手の知らせは無い', style: TextStyle(color: GmColors.sub)),
+                            ? Center(
+                                child: Text(tr('この送り手の知らせは無い', 'No messages from this sender'), style: const TextStyle(color: GmColors.sub)),
                               )
                             : SingleChildScrollView(
                                 child: _MessageCard(c: c, m: sel),
@@ -221,7 +222,9 @@ class _MessageRow extends StatelessWidget {
                       style: TextStyle(fontSize: 12, fontWeight: unread ? FontWeight.bold : FontWeight.normal),
                     ),
                     Text(
-                      m.needsAnswer ? '${m.from.label}・返事を待っている' : '${m.from.label}・${m.season}年目',
+                      m.needsAnswer
+                          ? tr('${m.from.label}・返事を待っている', '${m.from.label}, awaiting reply')
+                          : tr('${m.from.label}・${m.season}年目', '${m.from.label}, Year ${m.season}'),
                       maxLines: 1,
                       style: TextStyle(fontSize: 10, color: m.needsAnswer ? GmColors.gold : GmColors.sub),
                     ),
@@ -284,12 +287,12 @@ class _MessageCard extends StatelessWidget {
                       m.from.label,
                       style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.bold),
                     ),
-                    Text('・${m.season}年目', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+                    Text(tr('・${m.season}年目', ', Year ${m.season}'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                     if (m.needsAnswer) ...[
                       const SizedBox(width: 8),
-                      const Text(
-                        '返事を待っている',
-                        style: TextStyle(fontSize: 11, color: GmColors.gold, fontWeight: FontWeight.bold),
+                      Text(
+                        tr('返事を待っている', 'Awaiting reply'),
+                        style: const TextStyle(fontSize: 11, color: GmColors.gold, fontWeight: FontWeight.bold),
                       ),
                     ],
                     const Spacer(),
@@ -309,11 +312,11 @@ class _MessageCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   if (m.answer != null)
                     Text(
-                      '返事: ${m.choices[m.answer!]}',
+                      tr('返事: ${m.choices[m.answer!]}', 'Reply: ${m.choices[m.answer!]}'),
                       style: const TextStyle(color: GmColors.good, fontWeight: FontWeight.bold),
                     )
                   else if (c.career?.canAnswer(m) == false)
-                    const Text('答える時期が過ぎた', style: TextStyle(color: GmColors.sub, fontSize: 12))
+                    Text(tr('答える時期が過ぎた', 'Too late to answer'), style: TextStyle(color: GmColors.sub, fontSize: 12))
                   else
                     for (var i = 0; i < m.choices.length; i++)
                       Padding(
@@ -336,9 +339,12 @@ class PromiseBox extends StatelessWidget {
   final Career car;
 
   String _due(Promise x) {
-    if (x.kind == PromiseKind.playoffs) return 'シーズンの終わり';
+    if (x.kind == PromiseKind.playoffs) return tr('シーズンの終わり', 'End of season');
     final s = x.due ~/ blocksPerSeason, b = x.due % blocksPerSeason;
-    return '${s == car.season ? '' : '$s年目の'}${b == 0 ? '開幕' : '$b区切り目の終わり'}まで';
+    return tr(
+      '${s == car.season ? '' : '$s年目の'}${b == 0 ? '開幕' : '$b区切り目の終わり'}まで',
+      'By ${s == car.season ? '' : 'Year $s, '}${b == 0 ? 'opening night' : 'end of stretch $b'}',
+    );
   }
 
   @override
@@ -362,10 +368,10 @@ class PromiseBox extends StatelessWidget {
             children: [
               const Icon(Icons.handshake_rounded, size: 14, color: GmColors.gold),
               const SizedBox(width: 4),
-              Text(open.isEmpty ? '約束' : '約束(${open.length})', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Text(open.isEmpty ? tr('約束', 'Promises') : tr('約束(${open.length})', 'Promises (${open.length})'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
               const Spacer(),
-              const Text('GMの言葉の重み ', style: TextStyle(fontSize: 10, color: GmColors.sub)),
-              Text('$w・${wordLabel(w)}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+              Flexible(child: Text(tr('GMの言葉の重み ', 'Credibility '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, color: GmColors.sub))),
+              Text(tr('$w・${wordLabel(w)}', '$w, ${wordLabel(w)}'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
             ],
           ),
           const SizedBox(height: 3),
@@ -379,9 +385,9 @@ class PromiseBox extends StatelessWidget {
             ),
           ),
           if (open.isEmpty && done.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text('選手や記者への返事は約束になる。守ると言葉が重くなり、破ると本人とチームの気持ちが下がる。', style: TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4)),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(tr('選手や記者への返事は約束になる。守ると言葉が重くなり、破ると本人とチームの気持ちが下がる。', 'Replies to players and reporters become promises. Keep them and your word carries more weight; break them and morale drops for the player and the team.'), style: TextStyle(fontSize: 10, color: GmColors.sub, height: 1.4)),
             ),
           for (final x in open)
             Padding(
@@ -404,7 +410,7 @@ class PromiseBox extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      '${x.line}(${x.state == PromiseState.kept ? '守った' : '破った'})',
+                      tr('${x.line}(${x.state == PromiseState.kept ? '守った' : '破った'})', '${x.line} (${x.state == PromiseState.kept ? 'kept' : 'broken'})'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 11, color: GmColors.sub),

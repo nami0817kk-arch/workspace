@@ -1,4 +1,6 @@
+import '../l10n/lang.dart';
 import 'career.dart';
+import 'names.dart';
 import 'personality.dart';
 import 'player.dart';
 import 'trade_ledger.dart';
@@ -82,16 +84,16 @@ List<LegendCard> legendsOf(Career c) {
       final ppg = x[2] == 0 ? 0.0 : x[3] / x[2];
       if (ppg > bp) {
         bp = ppg;
-        best = '${x[0]}年目 ${ppg.toStringAsFixed(1)}点';
+        best = tr('${x[0]}年目 ${ppg.toStringAsFixed(1)}点', 'Year ${x[0]}, ${ppg.toStringAsFixed(1)} PPG');
       }
     }
     final pers = personalityOf(p);
     out.add(LegendCard(
-      name: p.name,
+      name: p.nameJa,
       pos: p.pos.short,
       pts: p.careerTotals.pts,
       seasons: withMe.length,
-      note: [growthTypeOf(p).label, ...pers.traits.map((t) => t.label), if (drafted) '自分で指名'].join('・'),
+      note: [growthTypeOf(p).label, ...pers.traits.map((t) => t.label), if (drafted) tr('自分で指名', 'Drafted by you')].join(tr('・', ', ')),
       best: best,
     ));
   }
@@ -103,20 +105,23 @@ List<LegendCard> legendsOf(Career c) {
 List<String> momentsOf(Career c) {
   final out = <String>[];
   for (final r in c.history) {
-    if (r.champion) out.add('${r.season}年目 ${c.teams[c.mine].def.short}で優勝');
-    if (r.wins >= 60) out.add('${r.season}年目 ${r.wins}勝');
+    if (r.champion) out.add(tr('${r.season}年目 ${c.teams[c.mine].def.short}で優勝', 'Year ${r.season}: ${c.teams[c.mine].def.short} won the title'));
+    if (r.wins >= 60) out.add(tr('${r.season}年目 ${r.wins}勝', 'Year ${r.season}: ${plural(r.wins, 'win')}'));
   }
   for (final a in c.awards) {
     if (a.team != c.mine) continue;
-    if (a.kind == AwardKind.mvp || a.kind == AwardKind.finalsMvp) out.add('${a.season}年目 ${a.name}が${a.kind.label}');
+    if (a.kind == AwardKind.mvp || a.kind == AwardKind.finalsMvp) out.add(tr('${a.season}年目 ${a.name}が${a.kind.label}', 'Year ${a.season}: ${localName(a.name)} won ${a.kind.label}'));
   }
   final sc = c.scenarioOf;
-  if (sc != null && c.scenarioResult == 1) out.add('お題「${sc.label}」を果たした');
+  if (sc != null && c.scenarioResult == 1) out.add(tr('お題「${sc.label}」を果たした', 'Completed scenario "${sc.label}"'));
   final (best, _) = c.tradeBestWorst;
   if (best != null) {
     final t = c.myTrades[best];
     final name = c.tradeNames[best];
-    out.add('${t.season}年目 いちばんのトレード${name == null ? '' : '「$name」'}(${c.teams[t.partner].def.short}と・${tradeVerdict(c, t) == 1 ? '勝ち' : '五分'})');
+    final win = tradeVerdict(c, t) == 1;
+    final partner = c.teams[t.partner].def.short;
+    out.add(tr('${t.season}年目 いちばんのトレード${name == null ? '' : '「$name」'}($partnerと・${win ? '勝ち' : '五分'})',
+        'Year ${t.season}: best trade${name == null ? '' : ' "$name"'} (with $partner, ${win ? 'won' : 'even'})'));
   }
   return out;
 }

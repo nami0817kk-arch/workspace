@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../gm/potential_view.dart';
 import '../../gm/league.dart';
+import '../../l10n/lang.dart';
 import '../../gm/player.dart';
 import '../team_colors.dart';
 import 'player_face.dart';
@@ -164,16 +165,16 @@ class PlayerRow extends StatelessWidget {
                 const SizedBox(height: 1),
                 Wrap(spacing: 5, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Tag(p.pos.short, color: p.pos.guard ? const Color(0xFF8FD3FF) : p.pos.big ? GmColors.good : GmColors.ball),
-                  Text('${p.age}歳・${archetypeOf(p)}', style: const TextStyle(fontSize: 11, color: GmColors.sub)),
-                  Text(salaryText ?? '${money(p.salary)}・${p.years <= 0 ? '契約切れ' : '残り${p.years}年'}',
+                  Text(tr('${p.age}歳・${archetypeOf(p)}', 'Age ${p.age}, ${archetypeOf(p)}'), style: const TextStyle(fontSize: 11, color: GmColors.sub)),
+                  Text(salaryText ?? tr('${money(p.salary)}・${p.years <= 0 ? '契約切れ' : '残り${p.years}年'}', '${money(p.salary)}, ${p.years <= 0 ? 'expired' : '${p.years} yr left'}'),
                       style: const TextStyle(fontSize: 11, color: GmColors.sub)),
-                  if (pv.worthShowing) Tag('伸びしろ${pv.text}', color: pv.bright ? GmColors.gold : GmColors.sub),
-                  if (p.injured > 0) Tag(p.injuryText.isEmpty ? 'けが あと${p.injured}試合' : 'けが ${p.injuryText}', color: GmColors.bad),
+                  if (pv.worthShowing) Tag(tr('伸びしろ${pv.text}', 'POT ${pv.text}'), color: pv.bright ? GmColors.gold : GmColors.sub),
+                  if (p.injured > 0) Tag(p.injuryText.isEmpty ? tr('けが あと${p.injured}試合', 'Out ${plural(p.injured, 'game')}') : tr('けが ${p.injuryText}', 'Injury: ${p.injuryText}'), color: GmColors.bad),
                 ]),
                 if (p.stats.gp > 0 || p.prev.gp > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(p.stats.gp > 0 ? p.stats.line : '昨季 ${p.prev.line}',
+                    child: Text(p.stats.gp > 0 ? p.stats.line : tr('昨季 ${p.prev.line}', 'Last season ${p.prev.line}'),
                         style: const TextStyle(fontSize: 11, color: GmColors.text, fontFeatures: [FontFeature.tabularFigures()])),
                   ),
                 if (extra != null) ...[const SizedBox(height: 4), extra!],
@@ -203,7 +204,7 @@ class MoraleIcon extends StatelessWidget {
             : p.morale >= 20
                 ? (Icons.sentiment_dissatisfied_rounded, GmColors.gold)
                 : (Icons.sentiment_very_dissatisfied_rounded, GmColors.bad);
-    return Tooltip(message: '気持ち: ${p.moraleLabel}', child: Icon(icon, size: size, color: color));
+    return Tooltip(message: tr('気持ち: ${p.moraleLabel}', 'Morale: ${p.moraleLabel}'), child: Icon(icon, size: size, color: color));
   }
 }
 
@@ -269,17 +270,17 @@ class PayrollBar extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         Expanded(
-          child: Text('年俸 ${money(payroll)}',
+          child: Text(tr('年俸 ${money(payroll)}', 'Payroll ${money(payroll)}'),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: compact ? 13 : 14)),
         ),
         // 上の帯(狭い)では年俸の合計だけを出す。空きや税は帯の色と線で分かる
         if (!compact)
           Text(
               room >= 0
-                  ? '上限まで ${money(room)}'
+                  ? tr('上限まで ${money(room)}', '${money(room)} under cap')
                   : payroll > taxLine
-                      ? 'ぜいたく税 ${money(payroll - taxLine)}分'
-                      : '上限を${money(-room)}超え',
+                      ? tr('ぜいたく税 ${money(payroll - taxLine)}分', 'Tax on ${money(payroll - taxLine)}')
+                      : tr('上限を${money(-room)}超え', '${money(-room)} over cap'),
               maxLines: 1,
               style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       ]),
@@ -314,7 +315,7 @@ class TrustBar extends StatelessWidget {
     return Row(children: [
       const Icon(Icons.handshake_rounded, size: 16, color: GmColors.sub),
       const SizedBox(width: 4),
-      Text(compact ? '信頼' : 'オーナーの信頼', style: const TextStyle(fontSize: 12, color: GmColors.sub)),
+      Text(compact ? tr('信頼', 'Trust') : tr('オーナーの信頼', 'Owner trust'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
       const SizedBox(width: 6),
       Expanded(
         child: ClipRRect(
@@ -346,7 +347,7 @@ class GameRow extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 2),
           decoration: BoxDecoration(color: (won ? GmColors.good : GmColors.bad).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(5)),
-          child: Text(won ? '勝' : '負', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: won ? GmColors.good : GmColors.bad)),
+          child: Text(won ? tr('勝', 'W') : tr('負', 'L'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: won ? GmColors.good : GmColors.bad)),
         ),
         const SizedBox(width: 8),
         // ホームは vs、アウェーは @(NBA の日程表の書き方)
@@ -360,7 +361,7 @@ class GameRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: Text('${g.topName} ${g.topPts}点',
+            child: Text(tr('${g.topName} ${g.topPts}点', '${g.topName} ${g.topPts} pts'),
                 textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: GmColors.sub)),
           ),
         ],
@@ -389,7 +390,7 @@ Future<T?> showGmSheet<T>(BuildContext context, {required WidgetBuilder builder}
             ),
           ),
           IconButton(
-            tooltip: '閉じる',
+            tooltip: tr('閉じる', 'Close'),
             onPressed: () => Navigator.of(ctx).pop(),
             icon: const Icon(Icons.close_rounded),
           ),

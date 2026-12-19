@@ -4,6 +4,7 @@
 /// (自動で遊ぶGMは押さないので、釣り合いは変わらない)。
 library;
 
+import '../l10n/lang.dart';
 import 'player.dart';
 
 /// サマーリーグの試合数。
@@ -50,8 +51,8 @@ class SummerLine {
 
 /// 出来の呼び名。
 String summerGradeText(String g) => switch (g) {
-      'A' => '目立った',
-      'B' => 'まずまず',
-      'C' => 'ふつう',
-      _ => '苦しんだ',
+      'A' => tr('目立った', 'Stood out'),
+      'B' => tr('まずまず', 'Solid'),
+      'C' => tr('ふつう', 'Average'),
+      _ => tr('苦しんだ', 'Struggled'),
     };

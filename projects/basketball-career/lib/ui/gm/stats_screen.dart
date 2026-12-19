@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import '../gm_controller.dart';
 import '../layout.dart';
 import 'common.dart';
@@ -14,18 +15,18 @@ typedef _Col = (String, double Function(Stats), String Function(Stats));
 String _f1(double v) => v.toStringAsFixed(1);
 String _pct(double v) => (v * 100).toStringAsFixed(1);
 
-final List<_Col> _cols = [
-  ('試合', (s) => s.gp.toDouble(), (s) => '${s.gp}'),
-  ('分', (s) => s.mpg, (s) => _f1(s.mpg)),
-  ('点', (s) => s.ppg, (s) => _f1(s.ppg)),
-  ('リ', (s) => s.rpg, (s) => _f1(s.rpg)),
-  ('ア', (s) => s.apg, (s) => _f1(s.apg)),
+List<_Col> get _cols => [
+  (tr('試合', 'GP'), (s) => s.gp.toDouble(), (s) => '${s.gp}'),
+  (tr('分', 'MPG'), (s) => s.mpg, (s) => _f1(s.mpg)),
+  (tr('点', 'PPG'), (s) => s.ppg, (s) => _f1(s.ppg)),
+  (tr('リ', 'RPG'), (s) => s.rpg, (s) => _f1(s.rpg)),
+  (tr('ア', 'APG'), (s) => s.apg, (s) => _f1(s.apg)),
   ('FG%', (s) => s.fgPct, (s) => s.fga == 0 ? '-' : _pct(s.fgPct)),
   ('3P%', (s) => s.tpPct, (s) => s.tpa == 0 ? '-' : _pct(s.tpPct)),
   ('FT%', (s) => s.ftPct, (s) => s.fta == 0 ? '-' : _pct(s.ftPct)),
-  ('奪', (s) => s.spg, (s) => _f1(s.spg)),
-  ('ブ', (s) => s.bpg, (s) => _f1(s.bpg)),
-  ('失', (s) => s.tpg, (s) => _f1(s.tpg)),
+  (tr('奪', 'SPG'), (s) => s.spg, (s) => _f1(s.spg)),
+  (tr('ブ', 'BPG'), (s) => s.bpg, (s) => _f1(s.bpg)),
+  (tr('失', 'TOV'), (s) => s.tpg, (s) => _f1(s.tpg)),
 ];
 
 /// チームの成績。選手ごとの1試合あたりの数字を並べ、見出しを押すとその数字で並べ替える。
@@ -70,7 +71,7 @@ class _StatsScreenState extends State<StatsScreen> {
     const style = TextStyle(fontSize: 13, fontWeight: FontWeight.bold, fontFeatures: [FontFeature.tabularFigures()]);
     double w(int i) => i >= 5 && i <= 7 ? 48 : 40;
     return Scaffold(
-      appBar: AppBar(title: Text(car.seasonStarted ? 'チームの成績(今季)' : 'チームの成績(昨季)')),
+      appBar: AppBar(title: Text(car.seasonStarted ? tr('チームの成績(今季)', 'Team stats (this season)') : tr('チームの成績(昨季)', 'Team stats (last season)'))),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -78,7 +79,7 @@ class _StatsScreenState extends State<StatsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
               children: [
-                const Text('1試合あたり。数字は横に送るとシュート・スティールなども見られる。見出しを押すと、その数字の順に並ぶ。選手を押すとカードが開く。', style: TextStyle(fontSize: 12, color: GmColors.sub)),
+                Text(tr('1試合あたり。数字は横に送るとシュート・スティールなども見られる。見出しを押すと、その数字の順に並ぶ。選手を押すとカードが開く。', 'Per game. Scroll sideways for shooting, steals and more. Tap a heading to sort; tap a player to open his card.'), style: const TextStyle(fontSize: 12, color: GmColors.sub)),
                 const SizedBox(height: 8),
                 Card(
                   child: Padding(
@@ -87,7 +88,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       SizedBox(
                         width: 120,
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          const SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: Text('選手', style: headStyle))),
+                          SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: Text(tr('選手', 'Player'), style: headStyle))),
                           for (final p in players)
                             InkWell(
                               onTap: () => showPlayerCard(context, car, p, car.mine),
@@ -99,7 +100,7 @@ class _StatsScreenState extends State<StatsScreen> {
                                 ]),
                               ),
                             ),
-                          const SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: Text('チーム', style: TextStyle(color: GmColors.ball, fontWeight: FontWeight.bold)))),
+                          SizedBox(height: 30, child: Align(alignment: Alignment.centerLeft, child: Text(tr('チーム', 'Team'), style: const TextStyle(color: GmColors.ball, fontWeight: FontWeight.bold)))),
                         ]),
                       ),
                       Expanded(
@@ -151,9 +152,9 @@ class _StatsScreenState extends State<StatsScreen> {
                     ]),
                   ),
                 ),
-                const SectionTitle('見出しの意味'),
-                const Text('FG%: シュートの成功率・3P%: 3ポイントの成功率・FT%: フリースローの成功率・奪: スティール・ブ: ブロック・失: ミス(ターンオーバー)',
-                    style: TextStyle(fontSize: 12, color: GmColors.sub, height: 1.5)),
+                SectionTitle(tr('見出しの意味', 'Key')),
+                Text(tr('FG%: シュートの成功率・3P%: 3ポイントの成功率・FT%: フリースローの成功率・奪: スティール・ブ: ブロック・失: ミス(ターンオーバー)', 'GP: games, MPG: minutes, PPG: points, RPG: rebounds, APG: assists, FG%: field goal %, 3P%: three-point %, FT%: free throw %, SPG: steals, BPG: blocks, TOV: turnovers'),
+                    style: const TextStyle(fontSize: 12, color: GmColors.sub, height: 1.5)),
               ],
             ),
           ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../gm/career.dart';
 import '../../gm/league.dart';
+import '../../gm/names.dart';
 import '../../gm/player.dart';
+import '../../l10n/lang.dart';
 import 'common.dart';
 import 'gm_table.dart';
 import 'player_card.dart';
@@ -38,11 +40,11 @@ class _DraftBoardViewState extends State<DraftBoardView> {
           child: ListView(
             children: [
               if (years.isEmpty)
-                const GmTable(
-                  title: '過去のドラフト',
-                  cols: [GmCol('', flex: 1)],
+                GmTable(
+                  title: tr('過去のドラフト', 'Past drafts'),
+                  cols: const [GmCol('', flex: 1)],
                   rows: [
-                    GmRow([Text('まだ記録がない(1回目のドラフトのあとから並ぶ)', style: TextStyle(fontSize: 12, color: GmColors.sub))]),
+                    GmRow([Text(tr('まだ記録がない(1回目のドラフトのあとから並ぶ)', 'No records yet (they appear after the first draft)'), style: const TextStyle(fontSize: 12, color: GmColors.sub))]),
                   ],
                 )
               else
@@ -63,14 +65,14 @@ class _DraftBoardViewState extends State<DraftBoardView> {
           if (p.pickNo != null) p.pickNo!: p,
       };
       return GmTable(
-        title: '今年のドラフト(${car.draftAt}/${car.order.length}人)',
+        title: tr('今年のドラフト(${car.draftAt}/${car.order.length}人)', 'This year\'s draft (${car.draftAt}/${car.order.length})'),
         rowHeight: 24,
-        cols: const [
-          GmCol('番', width: 28),
-          GmCol('', width: 22),
-          GmCol('チーム', width: 92, align: TextAlign.left),
-          GmCol('指名', flex: 1, align: TextAlign.left),
-          GmCol('位', width: 26),
+        cols: [
+          GmCol('#', width: 28),
+          const GmCol('', width: 22),
+          GmCol(tr('チーム', 'Team'), width: 92, align: TextAlign.left),
+          GmCol(tr('指名', 'Pick'), flex: 1, align: TextAlign.left),
+          GmCol(tr('位', 'Pos'), width: 26),
         ],
         rows: [
           for (var k = 0; k < car.order.length; k++)
@@ -82,13 +84,13 @@ class _DraftBoardViewState extends State<DraftBoardView> {
                 numCell('${k + 1}', color: k < teamDefs.length ? GmColors.gold : GmColors.sub, bold: now),
                 TeamBadge(team: pick.owner, size: 16),
                 Text(
-                  pick.owner == pick.from ? car.teams[pick.owner].def.short : '${car.teams[pick.owner].def.short}(元${car.teams[pick.from].def.short})',
+                  pick.owner == pick.from ? car.teams[pick.owner].def.short : tr('${car.teams[pick.owner].def.short}(元${car.teams[pick.from].def.short})', '${car.teams[pick.owner].def.short} (from ${car.teams[pick.from].def.short})'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 11),
                 ),
                 p == null
-                    ? Text(now ? 'いま指名中' : 'これから', style: TextStyle(fontSize: 11, color: now ? GmColors.ball : GmColors.sub))
+                    ? Text(now ? tr('いま指名中', 'On the clock') : tr('これから', 'Upcoming'), style: TextStyle(fontSize: 11, color: now ? GmColors.ball : GmColors.sub))
                     : fitText(p.player.name, style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                 Text(p?.player.pos.short ?? '', style: const TextStyle(fontSize: 10, color: GmColors.sub)),
@@ -101,14 +103,16 @@ class _DraftBoardViewState extends State<DraftBoardView> {
     final slots = car.projectedDraftOrder();
     final inSeason = car.phase == Phase.season || car.phase == Phase.playoffs;
     return GmTable(
-      title: inSeason ? '次のドラフトの指名の順(今の勝率なら・くじの前)' : '次のドラフトの指名の順(戦力の低い順・くじの前)',
+      title: inSeason
+          ? tr('次のドラフトの指名の順(今の勝率なら・くじの前)', 'Next draft order (current record, pre-lottery)')
+          : tr('次のドラフトの指名の順(戦力の低い順・くじの前)', 'Next draft order (weakest first, pre-lottery)'),
       rowHeight: 24,
       cols: [
-        const GmCol('番', width: 28),
+        const GmCol('#', width: 28),
         const GmCol('', width: 22),
-        const GmCol('持ち主', flex: 1, align: TextAlign.left),
-        const GmCol('元のチーム', width: 110, align: TextAlign.left),
-        GmCol(inSeason ? '勝敗' : '戦力', width: 70),
+        GmCol(tr('持ち主', 'Owner'), flex: 1, align: TextAlign.left),
+        GmCol(tr('元のチーム', 'Original team'), width: 110, align: TextAlign.left),
+        GmCol(inSeason ? 'W-L' : tr('戦力', 'Rank'), width: 70),
       ],
       rows: [
         for (final (k, (from, owner, protect)) in slots.indexed)
@@ -117,12 +121,12 @@ class _DraftBoardViewState extends State<DraftBoardView> {
             TeamBadge(team: owner, size: 16),
             Text(car.teams[owner].def.short, maxLines: 1, overflow: TextOverflow.ellipsis),
             Text(
-              owner == from ? '' : '${car.teams[from].def.short}${protect > 0 ? '(上位$protect保護)' : ''}',
+              owner == from ? '' : tr('${car.teams[from].def.short}${protect > 0 ? '(上位$protect保護)' : ''}', '${car.teams[from].def.short}${protect > 0 ? ' (Top-$protect protected)' : ''}'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 10, color: GmColors.sub),
             ),
-            numCell(inSeason ? record(car.teams[from]) : '${car.strengthRank(from) + 1}位', color: GmColors.sub),
+            numCell(inSeason ? record(car.teams[from]) : tr('${car.strengthRank(from) + 1}位', '#${car.strengthRank(from) + 1}'), color: GmColors.sub),
           ], highlight: owner == car.mine),
       ],
     );
@@ -136,7 +140,7 @@ class _DraftBoardViewState extends State<DraftBoardView> {
         for (final p in t.roster) p.id: (p, t.index),
     };
     return GmTable(
-      title: '過去のドラフト',
+      title: tr('過去のドラフト', 'Past drafts'),
       trailing: Wrap(
         spacing: 3,
         children: [
@@ -145,21 +149,21 @@ class _DraftBoardViewState extends State<DraftBoardView> {
               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               showCheckmark: false,
-              label: Text('$y年目', style: const TextStyle(fontSize: 10)),
+              label: Text(tr('$y年目', 'Year $y'), style: const TextStyle(fontSize: 10)),
               selected: y == year,
               onSelected: (_) => setState(() => _year = y),
             ),
         ],
       ),
       rowHeight: 24,
-      cols: const [
-        GmCol('番', width: 28),
-        GmCol('', width: 22),
-        GmCol('選手', flex: 1, align: TextAlign.left),
-        GmCol('位', width: 26),
-        GmCol('当時', width: 34),
-        GmCol('今', width: 30),
-        GmCol('今のチーム', width: 70, align: TextAlign.left),
+      cols: [
+        const GmCol('#', width: 28),
+        const GmCol('', width: 22),
+        GmCol(tr('選手', 'Player'), flex: 1, align: TextAlign.left),
+        GmCol(tr('位', 'Pos'), width: 26),
+        GmCol(tr('当時', 'Then'), width: 34),
+        GmCol(tr('今', 'Now'), width: 30),
+        GmCol(tr('今のチーム', 'Team now'), width: 70, align: TextAlign.left),
       ],
       rows: [
         for (final x in picks)
@@ -169,13 +173,13 @@ class _DraftBoardViewState extends State<DraftBoardView> {
               [
                 numCell('${x.no}', color: x.no <= teamDefs.length ? GmColors.gold : GmColors.sub),
                 TeamBadge(team: x.team, size: 16),
-                fitText(x.name, style: const TextStyle(fontWeight: FontWeight.bold),
+                fitText(localName(x.name), style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(Pos.values[x.pos.clamp(0, Pos.values.length - 1)].short, style: const TextStyle(fontSize: 10, color: GmColors.sub)),
                 numCell('${shown(x.ovr)}', color: GmColors.sub),
                 now == null ? numCell('-', color: GmColors.sub) : numCell('${shown(now.$1.ovr)}', color: GmColors.ovr(now.$1.ovr), bold: true),
                 Text(
-                  now == null ? '引退・自由契約' : car.teams[now.$2].def.short,
+                  now == null ? tr('引退・自由契約', 'Retired / FA') : car.teams[now.$2].def.short,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 10, color: GmColors.sub),

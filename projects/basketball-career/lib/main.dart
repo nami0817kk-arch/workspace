@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n/lang.dart';
 import 'monetization/ad_service.dart';
 import 'monetization/monetization.dart';
 import 'monetization/purchase_service.dart';
@@ -15,6 +16,8 @@ import 'ui/gm_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 端末の言語で決める(日本語なら日本語、ほかは英語)。--dart-define=LANG=en を渡したときはそちら
+  if (const String.fromEnvironment('LANG').isEmpty) setLangFromDevice(PlatformDispatcher.instance.locale.languageCode);
   // 横画面だけ(左右どちら向きでも)
   await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   // 同梱フォント(OFL)のライセンス文を「ライセンス」画面に載せる。OFL は同梱時に添付を求めている
