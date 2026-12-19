@@ -46,7 +46,7 @@ extension GameStateSeasonTickets on GameState {
     _logNews(
         Tr.pick(
             '入場券の$sharePercent%を年間シートとして売り、${formatMoney(money)}が入った。今季の試合の入場収入は、その分だけ減る。',
-            'Sold $sharePercent% of tickets as season tickets for ${formatMoney(money)}. Matchday gate money this season drops by that share.'),
+            'Sold $sharePercent% of tickets as season tickets for ${formatMoney(money)}. Gate receipts this season drop by that share.'),
         context: Tr.pick('年間シート', 'Season tickets'));
     _notify();
     await _persist();

@@ -353,7 +353,7 @@ class _TransferScreenState extends State<TransferScreen>
             // 7つあったタブを、用件ごとの3つにまとめた(2026-11-24)。
             // 候補 = 監督の補強案と注目、探す = 他クラブの選手・フリー・
             // スカウトを送る地域・系列クラブ、交渉とオファー = 進んでいる話の全部。
-            Tr.pick('候補', 'Shortlist'),
+            Tr.pick('候補', 'Targets'),
             Tr.pick('探す', 'Search'),
             // 進んでいる交渉と届いたオファーの数。左の「移籍」の印と合う。
             Tr.pick(
@@ -772,10 +772,10 @@ class _TransferScreenState extends State<TransferScreen>
             cell(Tr.pick('総合(見立て)', 'OVR (est.)'), 76, base: head),
             if (showPot)
               cell(Tr.pick('伸びしろ(見立て)', 'POT (est.)'), 76, base: head),
-            cell(free ? Tr.pick('年俸', 'Salary') : Tr.pick('市場価値', 'Value'), 60,
+            cell(free ? Tr.pick('年俸', 'Wages') : Tr.pick('市場価値', 'Value'), 60,
                 base: head),
             if (showMore && !free)
-              cell(Tr.pick('年俸', 'Salary'), 60, base: head),
+              cell(Tr.pick('年俸', 'Wages'), 60, base: head),
             if (showMore && !free)
               cell(Tr.pick('契約', 'Contract'), 44, base: head),
             if (showMore) cell(Tr.pick('見え', 'Known'), 40, base: head),
@@ -1022,7 +1022,7 @@ class _TransferScreenState extends State<TransferScreen>
                     fontSize: 12, color: SemanticColors.subtleText(context)),
               ),
               _HelpButton(
-                title: Tr.pick('探せる選手', 'Who you can search'),
+                title: Tr.pick('探せる選手', 'Search scope'),
                 text: Tr.pick(
                     '自国の全部と、他の4か国の1部のクラブの選手から探せます。上から${shown.length}人を表示しています(下の「もっと見る」で増えます)。行を押すと選手の詳しい画面が開き、入札・比較・スカウトに見させるができます。\n\n総合と伸びしろはスカウトの見立てです。星3つが自クラブの先発の平均で、濃い星が見立ての下の端、薄い星が上の端(まだ見えていない幅)。「見え」が高いほど幅が狭くなります。市場価値が資金より高い選手は赤で出ます。\n\n「売」は相手のクラブが売りに出している選手(言い値が1割安い)、「系列」は系列クラブの選手(2割引)。',
                     'Every club at home and the top flights of the other four countries. Showing the top ${shown.length} ("Show more" at the bottom adds more). Tap a row to open his profile, where you can bid, compare or have him scouted.\n\nOverall and potential are your scouts\' estimates. Three stars is your starters\' average; solid stars are the low end, faint stars the high end still unseen. The better known a player is, the narrower the range. Values above your funds are shown in red.\n\n"TL" marks players their club has transfer-listed (10% cheaper); "Feeder" marks players at your feeder club (20% off).'),
@@ -1134,8 +1134,8 @@ class _TransferScreenState extends State<TransferScreen>
       };
 
   static String _wageCapLabel(int v) => switch (v) {
-        1 => Tr.pick('年俸 自クラブの最高まで', 'Salary up to your top earner'),
-        2 => Tr.pick('年俸 自クラブの平均まで', 'Salary up to your average'),
+        1 => Tr.pick('年俸 自クラブの最高まで', 'Wages up to your top earner'),
+        2 => Tr.pick('年俸 自クラブの平均まで', 'Wages up to your average'),
         _ => Tr.pick('問わない', 'Any'),
       };
 
@@ -1255,7 +1255,7 @@ class _TransferScreenState extends State<TransferScreen>
                             drop<int>(f.valueCap, const [0, 1, 2],
                                 _valueCapLabel, (v) => f.valueCap = v)),
                         item(
-                            Tr.pick('年俸', 'Salary'),
+                            Tr.pick('年俸', 'Wages'),
                             drop<int>(f.wageCap, const [0, 1, 2], _wageCapLabel,
                                 (v) => f.wageCap = v)),
                         item(
@@ -1708,7 +1708,7 @@ class _TransferScreenState extends State<TransferScreen>
                 title: Tr.pick('フリーエージェント', 'Free agents'),
                 text: Tr.pick(
                     '移籍金なし・年俸のみで獲得できる選手です。所属が無いので、移籍の窓の外でも取れます。年俸・年数・サイン料を本人と話して決めます。\n\n求める年俸は、前のクラブの額ではなく、能力と経験から自クラブのリーグの水準で決まります。名の知れた選手ほど強気で、季が進んで行き先が決まらないほど下がります。総合と伸びしろはスカウトの見立てです(星3つが自クラブの先発の平均)。',
-                    'These players cost no fee, only wages. They have no club, so you can sign them outside the window too. Agree salary, length and signing bonus with the player.\n\nWhat they ask is set by ability and experience at your league\'s level, not by their old deal. Well-known players ask more, and the longer they go unsigned, the less they ask. Overall and potential are your scouts\' estimates (three stars is your starters\' average).'),
+                    'These players cost no fee, only wages. They have no club, so you can sign them outside the window too. Agree wages, length and signing bonus with the player.\n\nWhat they ask is set by ability and experience at your league\'s level, not by their old deal. Well-known players ask more, and the longer they go unsigned, the less they ask. Overall and potential are your scouts\' estimates (three stars is your starters\' average).'),
               ),
             ],
           ),
@@ -1808,7 +1808,7 @@ class _TransferScreenState extends State<TransferScreen>
                         FeedbackService.tap();
                         gameState.setTransferListed(p.id, false);
                       },
-                      child: Text(Tr.pick('リストから外す', 'Take off')),
+                      child: Text(Tr.pick('リストから外す', 'Remove')),
                     ),
                   ),
                 ],
@@ -1873,7 +1873,7 @@ class _TransferScreenState extends State<TransferScreen>
         Text(
           Tr.pick(
               '提示すると、${TransferTalkEngine.replyDays}日ほどで相手のクラブから返事が来ます。返事は「合意」「対案」「打ち切り」のどれかです。提示できるのは${TransferTalkEngine.maxRounds}回まで。クラブと合意したら、${TransferTalkEngine.agreementDays}日以内に選手(代理人)と年俸・年数・サイン料を決めます。窓が閉じると、まとまらなかった話は流れます。',
-              'After a bid, the club replies in about ${TransferTalkEngine.replyDays} days: a deal, a counter, or a walk-out. You get ${TransferTalkEngine.maxRounds} bids at most. Once the clubs agree, settle salary, length and signing bonus with the player within ${TransferTalkEngine.agreementDays} days. Anything unfinished falls through when the window shuts.'),
+              'After a bid, the club replies in about ${TransferTalkEngine.replyDays} days: a deal, a counter, or a walk-out. You get ${TransferTalkEngine.maxRounds} bids at most. Once the clubs agree, settle wages, length and signing bonus with the player within ${TransferTalkEngine.agreementDays} days. Anything unfinished falls through when the window shuts.'),
           style: small,
         ),
         const SizedBox(height: 8),
@@ -2361,7 +2361,7 @@ class _SdBriefCard extends StatelessWidget {
         children: [
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(Tr.pick('任せる', 'Hand it over')),
+            title: Text(Tr.pick('任せる', 'Delegate')),
             value: b.active,
             onChanged: (v) => gameState.updateSdBrief(active: v),
           ),

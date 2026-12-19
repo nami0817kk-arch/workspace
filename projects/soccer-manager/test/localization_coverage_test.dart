@@ -44,4 +44,32 @@ void main() {
     // 外部プロセスを起動するため、既定のタイムアウトでは足りないことがある。
     timeout: const Timeout(Duration(minutes: 2)),
   );
+
+  test(
+    'no English string in Tr.pick carries Japanese or full-width text',
+    () {
+      // 英語側に日本語や全角の記号を貼ったままだと、英語の画面にそこだけ出る。
+      // scan_jp.py は訳の外しか見ないので、訳の中は check_en.py で見る。
+      final python = resolvePythonForTools();
+      if (python == null) {
+        markTestSkipped('Python が無いため英語側の検査を行っていない');
+        return;
+      }
+      final result = Process.runSync(
+        python,
+        ['tool/i18n/check_en.py', 'lib'],
+        stdoutEncoding: utf8,
+        stderrEncoding: utf8,
+      );
+      expect(result.exitCode, 0,
+          reason: 'スキャナの実行に失敗した(検査できていない)。\n${result.stderr}');
+      final out = (result.stdout as String).trim();
+      expect(
+        out.endsWith('----- 0 English strings with Japanese or full-width text'),
+        isTrue,
+        reason: '英語側に日本語・全角文字が残っている。\n\n$out',
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }

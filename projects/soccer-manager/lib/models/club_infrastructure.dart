@@ -70,15 +70,15 @@ extension StaffRoleInfo on StaffRole {
             'Cuts how often injuries happen and how long they last'),
         // 見極めと指導で仕事が違う唯一の役職。どちらも要るが、揃えると高い。
         StaffRole.youthCoach => Tr.pick('見極めで良い子を集めて見立て、指導でアカデミー生を伸ばす',
-            'Judging brings in and reads the youngsters; coaching develops them'),
+            'Judging finds and assesses youngsters; coaching develops them'),
         StaffRole.fitnessCoach => Tr.pick('週次トレーニングでの疲労回復量をさらに高める',
-            'Further increases how much fatigue the weekly training recovers'),
+            'Weekly training recovers even more fatigue'),
         StaffRole.manager => Tr.pick(
             '毎試合の先発と構えを決める。試合はすべて監督に任せる',
             'Picks the XI and approach for every match; the matches are his to run'),
         StaffRole.sportingDirector => Tr.pick(
             '補強の交渉を任せられる(クラブとも選手とも)。見極めが高いほど言い値を安くまとめる',
-            'Can run your transfer negotiations, with clubs and players. Better judging means lower prices'),
+            'Can handle your transfer negotiations with clubs and players. Better judging means lower prices'),
       };
 }
 

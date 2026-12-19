@@ -202,7 +202,7 @@ class SupporterUltimatumCard extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.volunteer_activism, size: 18),
-                label: Text(Tr.pick('オーナーの仕事へ', "Open the owner's work")),
+                label: Text(Tr.pick('オーナーの仕事へ', "Open Owner's work")),
               ),
             ),
           ],

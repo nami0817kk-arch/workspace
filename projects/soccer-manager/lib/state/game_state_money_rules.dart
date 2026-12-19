@@ -66,7 +66,7 @@ extension GameStateMoneyRules on GameState {
         _logNews(
             Tr.pick('この国には、降格したクラブへの分配金(パラシュート)がありません。放映権は来季から下の部の額です。',
                 'This country has no parachute payments for relegated clubs. TV money drops to the lower division next season.'),
-            context: Tr.pick('放映権', 'Broadcasting'));
+            context: Tr.pick('放映権', 'TV money'));
         return;
       }
       s.parachuteFromTier = playedTier;
@@ -76,7 +76,7 @@ extension GameStateMoneyRules on GameState {
           Tr.pick(
               '降格したクラブには、上の部の放映権との差の一部(パラシュート)が${shares.length}季払われる: $list。',
               'Relegated clubs receive part of the broadcast gap (a parachute payment) for ${Tr.plural(shares.length, 'season')}: $list.'),
-          context: Tr.pick('放映権', 'Broadcasting'));
+          context: Tr.pick('放映権', 'TV money'));
     }
   }
 

@@ -32,7 +32,7 @@ class ContractStyleCard extends StatelessWidget {
                   'Goal bonus: ${formatMoney(player.goalBonus)} per goal')),
             if (player.raisePct > 0)
               Text(Tr.pick('段階昇給: 季が変わるたびに年俸+${player.raisePct}%',
-                  'Stepped rises: salary +${player.raisePct}% every season')),
+                  'Stepped rises: wages +${player.raisePct}% every season')),
             if (gs.canChangeContractStyle(player)) ...[
               const SizedBox(height: 6),
               for (final s in [ContractStyle.goalBonus, ContractStyle.stepped])

@@ -172,7 +172,7 @@ class FinanceScreen extends StatelessWidget {
                     title: Tr.pick('社債・特別配当・経費の見直しは「オーナーの仕事」へ',
                         "Bonds, special dividends and cost reviews: open Owner's work"),
                     note: Tr.pick('財務・資本の手(1シーズンに1回ずつ)は、オーナー室にまとめてあります。',
-                        "Finance & capital moves (once a season each) are in the owner's office."),
+                        "Finance & capital moves (once a season each) are in the Owner's office."),
                         place: TodoPlaces.ownerFinanceWorks,
                       ),
                     ],
@@ -400,7 +400,7 @@ class _YearMoneyCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleSmall,
               help: Tr.pick(
                   '収入は観客動員・スポンサー・グッズ・放映権を合わせた額、支出は人件費(選手とスタッフの年俸)・施設の運営費・融資の返済です。\n\n給与は毎月末に年俸の12分の1(${formatMoney(gameState.monthlyPlayerWageCost + gameState.monthlyStaffWageCost)})を払い、放映権は年4回(8/1・11/1・2/1・5/1)に入ります。ここの額は、いまの1節あたりの額を1季の節の数($md節)だけ積んだ1年の見込みです。季末の資金は、今の資金に残りの$left節ぶんの収支を足した見込みです。',
-                  'Income is gate, sponsorship, merchandise and broadcasting together. Spending is wages (players and staff), the running costs of your facilities and any loan repayments.\n\nWages are paid at the end of each month, one twelfth of the annual bill (${formatMoney(gameState.monthlyPlayerWageCost + gameState.monthlyStaffWageCost)}). Broadcast money arrives four times a year (1 Aug, 1 Nov, 1 Feb, 1 May). The figures here are the current per-matchday amounts times the $md matchdays of a season. Funds at season end adds the balance of the $left matchdays left to what you have now.'),
+                  'Income is gate receipts, sponsorship, merchandise and TV money together. Spending is wages (players and staff), the running costs of your facilities and any loan repayments.\n\nWages are paid at the end of each month, one twelfth of the annual bill (${formatMoney(gameState.monthlyPlayerWageCost + gameState.monthlyStaffWageCost)}). TV money arrives four times a year (1 Aug, 1 Nov, 1 Feb, 1 May). The figures here are the current per-matchday amounts times the $md matchdays of a season. Funds at season end adds the balance of the $left matchdays left to what you have now.'),
             ),
             // 列の頭をそろえ、列の間をあける。英語では3つの金額がくっついて
             // 1つの数に見えていた(2026-11-23)。

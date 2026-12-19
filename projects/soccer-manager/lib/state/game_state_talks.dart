@@ -247,7 +247,7 @@ extension GameStateTalks on GameState {
     _logNews(
         Tr.pick(
             '$clubに${player.name}の移籍金として${formatMoney(bid)}を提示した(${installments ? '分割' : '一括'})。返事は${TransferWindowCalendar.formatMonthDay(replyOn)}ごろ。',
-            'Bid ${formatMoney(bid)} to $club for ${player.name} (${installments ? 'in instalments' : 'up front'}). Expect a reply around ${TransferWindowCalendar.formatMonthDay(replyOn)}.'),
+            'Made a ${formatMoney(bid)} bid to $club for ${player.name} (${installments ? 'in instalments' : 'up front'}). Expect a reply around ${TransferWindowCalendar.formatMonthDay(replyOn)}.'),
         context: Tr.pick('移籍', 'Transfer'));
     return true;
   }

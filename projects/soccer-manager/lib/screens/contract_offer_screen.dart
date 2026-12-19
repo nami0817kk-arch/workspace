@@ -345,7 +345,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
             _closed = true;
             _say(
                 Tr.pick('代理人: これ以上は話せません。今季が終わると無償で出ていきます。',
-                    'Agent: We are done here. He will leave for free when his deal runs out.'),
+                    'Agent: We are done here. He will leave on a free when his contract expires.'),
                 NegotiationTone.bad);
         }
       case ContractKind.preContract:
@@ -493,7 +493,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
           ],
         ),
         const Divider(height: 12),
-        kv(Tr.pick('いまの年俸', 'Current salary'),
+        kv(Tr.pick('いまの年俸', 'Current wages'),
             formatMoney(annualFromWeekly(p.wage))),
         kv(Tr.pick('いまの契約', 'Current contract'),
             ContractEngine.untilLabel(p.contractEndYear)),
@@ -597,7 +597,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
     final meets = demand > 0 && _effective(game) >= demand;
     rows.add(NegotiationRow(
       key: const ValueKey('term-wage'),
-      label: Tr.pick('年俸', 'Salary'),
+      label: Tr.pick('年俸', 'Wages'),
       want: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -719,7 +719,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
         ),
         note: kind == ContractKind.renewal
             ? Tr.pick('要求より少ないと年俸を上げて求める',
-                'Less than he asks and he wants more salary')
+                'Pay less and he wants more in wages')
             : (required > 0
                 ? Tr.pick('所属なしの選手は契約金を必ず求める',
                     'Free agents insist on a signing bonus')
@@ -732,7 +732,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
       final can = _canOption();
       rows.add(NegotiationRow(
         label: Tr.pick('延長オプション', '1-year option'),
-        want: t(Tr.pick('年俸 +5%', 'Salary +5%')),
+        want: t(Tr.pick('年俸 +5%', 'Wages +5%')),
         offer: Align(
           alignment: Alignment.centerLeft,
           child: Switch(
@@ -844,7 +844,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
                   : Tr.pick('年俸$v%減', '-$v%')),
           onChanged: !open ? null : (v) => setState(() => _relegationCut = v),
         ),
-        note: Tr.pick('降格したら年俸を下げる', 'Salary cut on relegation'),
+        note: Tr.pick('降格したら年俸を下げる', 'Wage cut on relegation'),
       ));
       // 昇格の条項
       rows.add(NegotiationRow(
@@ -859,7 +859,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
               v == 0 ? Tr.pick('なし', 'None') : Tr.pick('年俸$v%増', '+$v%'),
           onChanged: !open ? null : (v) => setState(() => _promotionRise = v),
         ),
-        note: Tr.pick('昇格したら年俸を上げる', 'Salary rise on promotion'),
+        note: Tr.pick('昇格したら年俸を上げる', 'Wage rise on promotion'),
       ));
     }
 
@@ -872,7 +872,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
         note: kind == ContractKind.signing
             ? (_isFreeAgent(game)
                 ? Tr.pick('年俸の${RelationsEngine.agentOf(p).feePercent}%',
-                    '${RelationsEngine.agentOf(p).feePercent}% of the salary')
+                    '${RelationsEngine.agentOf(p).feePercent}% of wages')
                 : Tr.pick('移籍金の${RelationsEngine.agentOf(p).feePercent}%',
                     '${RelationsEngine.agentOf(p).feePercent}% of the fee'))
             : null,
@@ -923,7 +923,7 @@ class _ContractOfferScreenState extends State<ContractOfferScreen> {
       Text(
         Tr.pick(
             '年俸の総額 ${formatMoney(annualFromWeekly(bill))} / 枠 ${formatMoney(annualFromWeekly(cap))}',
-            'Wage bill ${formatMoney(annualFromWeekly(bill))} / cap ${formatMoney(annualFromWeekly(cap))}'),
+            'Wage bill ${formatMoney(annualFromWeekly(bill))} / budget ${formatMoney(annualFromWeekly(cap))}'),
         style: small.copyWith(
             color: over ? SemanticColors.negative(context) : null),
       ),

@@ -309,7 +309,7 @@ extension GameStateDecisions on GameState {
     return [
       Tr.pick(
           '第$season季の結果: $finalRank位/$teamCountクラブ(目標$targetRank位以内・${met ? '達成' : '未達'})',
-          'Season $season: finished ${Tr.ordinal(finalRank)} of $teamCount (target: ${Tr.topTarget(targetRank)},${met ? 'met' : 'missed'})'),
+          'Season $season: finished ${Tr.ordinal(finalRank)} of $teamCount (target: ${Tr.topTarget(targetRank)}, ${met ? 'met' : 'missed'})'),
       Tr.pick('サポーターの期待 $supporterBefore→$supporterAfter$floorNote',
           'Supporter expectation $supporterBefore→$supporterAfter$floorNote'),
       Tr.pick('株主の期待 $shareholderBefore→${s.shareholderExpectation}',

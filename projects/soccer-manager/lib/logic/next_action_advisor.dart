@@ -208,7 +208,7 @@ class NextActionAdvisor {
         kind: NextActionKind.incomingOffer,
         message: Tr.pick(
             '${save.incomingOffers.first.playerName}に売却のオファーが届いています。承認するか断るかを決めてください。',
-            'An offer for ${save.incomingOffers.first.playerName} has arrived. Accept or turn it down.'),
+            'A bid for ${save.incomingOffers.first.playerName} has come in. Accept or reject it.'),
         target: NextActionTarget.transferOffers,
       ));
     }
