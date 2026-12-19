@@ -341,12 +341,12 @@ const humans=()=>BASE_HUMANS.concat(Object.keys(LOCKS).filter(k=>SAVE.unlocked.i
 
 // 主将：隊の人数と、技の使い方が変わる。n=最初に集める人数 cap=隊の上限
 const LEADS={
-  king:{name:'王',pic:'hero',n:3,cap:6,hp:1.15,spd:1,desc:'仲間を6人まで率いる。人数で押せる'},
-  general:{name:'将軍',pic:'lgen',n:3,cap:4,hp:1.2,spd:1,cd:.6,desc:'仲間は4人まで。技の待ち時間が4割短い'},
-  sorc:{name:'大魔女',pic:'lsorc',n:3,cap:5,hp:.65,spd:1,reach:1.3,desc:'仲間は5人まで。技が3割遠くまで届く。体力は低い'},
-  boss:{name:'盗賊の頭',pic:'lboss',n:3,cap:5,hp:1.05,spd:1.2,stun:1.8,desc:'仲間は5人まで。足が速く、崩した敵が長く動けない'},
-  saint:{name:'聖女',pic:'nun',n:3,cap:5,hp:1,spd:1,regen:1,desc:'仲間は5人まで。戦いに勝つたび、主人公と隊の全員の体力がさらに3割戻る',lock:{cond:'険しさ3以上で魔王を討つ',ok:()=>Math.max(0,...Object.values(SAVE.leadHard||{}))>=3}},
-  maou:{name:'魔王',pic:'maou',n:2,cap:4,hp:1.8,spd:.9,shot:3,desc:'仲間は4人まで（最初は2人）。体力が高く、光の弾が3倍強い',lock:{cond:'奈落の塔を5階まで上る',ok:()=>(SAVE.towerBest||0)>=5}},
+  king:{name:'王',pic:'hero',n:3,cap:6,hp:1.15,spd:1,desc:'仲間を6人まで率いる。仲間を雇うとき候補が1人多い。仲間1人ごとに隊の攻撃 +4%'},
+  general:{name:'将軍',pic:'lgen',n:3,cap:4,hp:1.2,spd:1,cd:.6,desc:'仲間は4人まで。技の待ち時間が4割短い。陣形の技を使うと、仲間全員の技がすぐ出る'},
+  sorc:{name:'大魔女',pic:'lsorc',n:3,cap:5,hp:.85,spd:1,reach:1.3,desc:'仲間は5人まで。技が3割遠くまで届く。近寄った敵を吹き飛ばす。主人公から遠い敵ほど大きく当たる'},
+  boss:{name:'盗賊の頭',pic:'lboss',n:3,cap:5,hp:1.05,spd:1.2,stun:1.8,desc:'仲間は5人まで。足が速く、崩した敵が長く動けない。崩した敵を倒すとコインが出て、まれに宝も出る'},
+  saint:{name:'聖女',pic:'nun',n:3,cap:5,hp:1,spd:1,regen:1,desc:'仲間は5人まで。戦いに勝つたび、主人公と隊の全員の体力がさらに3割戻る。倒れた仲間は戦いごとに1度だけ起き上がる',lock:{cond:'険しさ3以上で魔王を討つ',ok:()=>Math.max(0,...Object.values(SAVE.leadHard||{}))>=3}},
+  maou:{name:'魔王',pic:'maou',n:2,cap:4,hp:1.8,spd:.9,shot:3,desc:'仲間は4人まで（最初は2人）。体力が高く、光の弾が3倍強い。仲間が少ないほど光の弾が強い',lock:{cond:'奈落の塔を5階まで上る',ok:()=>(SAVE.towerBest||0)>=5}},
 };
 const leadOpen=k=>!!LEADS[k]&&(!LEADS[k].lock||LEADS[k].lock.ok());
 let lead='king';const LD=()=>LEADS[G&&G.lead||lead],reach=()=>(LD().reach||1)*(G?1+.18*evo():1);
@@ -864,7 +864,7 @@ function winSum(){const b=G.bs;if(!b)return '';let best=null,bd=0;for(const[k,v]
 function winBattle(){if(G.clear>0)return;G.clear=1.6;G.slowT=.6;G.flashT=.3;G.shake=12;sfx('win');toast('勝った！');
   for(const e of G.enemies){if(!e.dead)G.fx.push({type:'ring',x:e.x,y:e.y,r:4,max:26,life:.5,t:0,color:'#e8c25a'});e.dead=true}G.eshots=[];G.pending=[];}
 function endBattle(){const w=SAVE.st.won,p=G.player;G.wsum=winSum();w[G.road.m]++;if(G.road.danger)w.danger++;
-  G.curse=G.intel=G.thin=0;if(G.kid>0)G.kid--;G.bonusCoins+=10*G.allies.filter(a=>a.u.trait==='強運').length+(G.road.rule?30:0);
+  G.curse=G.intel=G.thin=0;G.sUp=null;if(G.kid>0)G.kid--;G.bonusCoins+=10*G.allies.filter(a=>a.u.trait==='強運').length+(G.road.rule?30:0);
   raiseBonds();G.allies=G.party;G.grew={a:power(),n:G.party.map(a=>[a.u.uid,lookN(a)]),h:heroN(),e:evo()};G.stage++;p.hp*=1.08;p.maxHp=Math.round(p.maxHp*1.08);for(const a of G.party){refreshAlly(a);if(a.out){a.out=false;refreshAlly(a);a.hp=a.maxHp*.35}
     if(a.rest){if(a.wound){a.wound=false;toast(`${a.u.name}の傷が治った`)}const h=a.hp;refreshAlly(a);a.hp=Math.min(a.maxHp,h+a.maxHp*.5);a.rest=false;a.was=true}else a.was=false}if(!has('cup'))p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.25);if(LD().regen){for(const a of G.party)a.hp=Math.min(a.maxHp,a.hp+a.maxHp*.3);p.hp=Math.min(p.maxHp,p.hp+p.maxHp*.3)}if(tk('heal')){for(const a of G.party)a.hp=a.maxHp;p.hp=p.maxHp}
   G.path.push(G.road.i);if(G.stage>=3&&!G.downs)SAVE.st.flawless=true;
@@ -936,7 +936,7 @@ function comboHit(e,A,B){const ka=kindOf(A),kb=kindOf(B);if(!ka||!kb)return;cons
   G.fx.push({type:'skill',x:(A.x+B.x)/2,y:(A.y+B.y)/2-10,v:'合体「'+nm+'」',life:1.2,t:0,color:'#9fe8ff'});sfx('kill')}
 function logOf(src){if(!src)return null;const k=src.u?src.u.uid:src===G.player?'hero':null;if(!k)return null;return G.dmgLog[k]||(G.dmgLog[k]={u:src.u||null,d:0,k:0,aw:false})}
 function hurt(e,dmg,src,quiet){
-  if(e.dead)return;if(e.shield&&!G.sneak)dmg*=.12;if(src&&src.u&&G.road&&G.road.foe&&FOE[G.road.foe].k.includes(e.kind)&&foeGood(G.road.foe,src.u.type)){dmg*=G.intel?2:1.5;G.weakNow=1}const qm=squadMul(e,src);dmg*=qm;const lg=logOf(src);if(lg){lg.d+=Math.min(dmg,Math.max(0,e.hp));if(src.aw)lg.aw=true}e.hp-=dmg;e.flash=.12;
+  if(e.dead)return;if(e.shield&&!G.sneak)dmg*=.12;if(src&&src.u&&G.road&&G.road.foe&&FOE[G.road.foe].k.includes(e.kind)&&foeGood(G.road.foe,src.u.type)){dmg*=G.intel?2:1.5;G.weakNow=1}if(G.lead==='sorc'&&src&&src!==G.player&&src.u){const dd=Math.hypot(e.x-G.player.x,e.y-G.player.y);dmg*=1+Math.min(.4,Math.max(0,dd-90)/300)}const qm=squadMul(e,src);dmg*=qm;const lg=logOf(src);if(lg){lg.d+=Math.min(dmg,Math.max(0,e.hp));if(src.aw)lg.aw=true}e.hp-=dmg;e.flash=.12;
   if(!quiet&&src&&src.s){if(src.s.slow)e.slowT=2;if(src.s.poison){e.psT=3;e.psD=dmg*src.s.poison/3;e.psSrc=src}}if(src&&src.s&&src.s.ls&&src.hp>0)src.hp=Math.min(src.maxHp,src.hp+dmg*src.s.ls);
   if(!quiet&&src&&src.u&&src.c&&!G.inCmb){const lh=e.lh;e.lh={a:src,t:G.t};if(lh&&lh.a!==src&&lh.a.hp>0&&G.t-lh.t<.6&&G.t>(G.cmbT||0))comboHit(e,lh.a,src)}
   if(!quiet){if(G.fx.length<380)G.fx.push({type:'num',x:e.x+rnd(-6,6),y:e.y-e.r,v:Math.max(1,Math.round(dmg)),life:.7,t:0,big:dmg>=60||G.critNow,weak:G.weakNow,dim:qm<1});
@@ -946,6 +946,7 @@ function hurt(e,dmg,src,quiet){
   e.dead=true;G.kills++;if(!e.d.fixed)(SAVE.st.foes||(SAVE.st.foes={}))[e.kind]=1;sfx('kill');if(lg)lg.k++;
   if(!e.d.fixed&&G.fx.length<420)G.fx.push({type:'die',x:e.x,y:e.y,kind:e.kind,col:e.d.color,r:e.r,face:e._face||1,life:.4,t:0});
   if(G.fx.length<420)G.fx.push({type:'burst',x:e.x,y:e.y,color:e.d.color,life:.45,t:0,r:e.r,parts:Array.from({length:e.boss?24:12},()=>[rnd(0,7),rnd(60,e.boss?260:170)])});if(G.fx.length<420)G.fx.push({type:'smoke',x:e.x,y:e.y,r:e.r,life:.55,t:0,parts:Array.from({length:5},()=>[rnd(0,7),rnd(10,30)])});
+  if(G.lead==='boss'&&e.stT>0&&!e.d.fixed){G.bonusCoins+=3;if(G.fx.length<420)G.fx.push({type:'skill',x:e.x,y:e.y-e.r-8,v:'コイン+3',life:.8,t:0,color:'#ffd86a'});if(!G.relicQ&&Math.random()<.03&&Object.keys(RELICS).some(k=>!has(k))){G.relicQ=true;toast('崩した敵が宝を落とした')}}
   if(e===G.gate||e===G.lord)winBattle();
   const u=src&&src.u;
   if(u){u.kills++;{const fl=fameLv(u);if(fl>(u.fl||0)){u.fl=fl;toast(`${u.name}が「${FAME[fl-1][1]}${u.name}」と呼ばれるようになった`)}}if(CARDS[u.type].job==='騎士')SAVE.st.knightKills++;checkStar(src);if(u.trait==='吸収')src.hp=Math.min(src.maxHp,src.hp+src.maxHp*.05);}
@@ -1284,7 +1285,7 @@ function castForm(k){if(!G||G.state!=='play'||G.clear>0||G.form===k||!G.allies.l
   G.hist.push(k);if(G.hist.length>4)G.hist.shift();const four=has('order')&&new Set(G.hist).size===4;G.tmul=four?2:1;if(four)G.hist=[];
   if(has('blood'))p.hp=Math.max(1,p.hp-p.maxHp*.08);if(has('feather'))G.featherT=1.2;if(has('bell')&&G.techs%3===0)later(.8,()=>{G.fx.push({type:'skill',x:p.x,y:p.y-12,v:'こだま：'+T.name,life:1,t:0,color:'#bfe3ff'});T.f({seen:new Set()})});
   G.fx.push({type:'skill',x:p.x,y:p.y-12,v:EVO[evo()]+T.name+(four?'！ 2倍':'！'),life:1,t:0,color:['#ffd86a','#ffd86a','#ff9a5a'][evo()]});sfx('will');ring(p,150,'#ffd86a');G.flashT=Math.max(G.flashT||0,.06);G.shake=Math.max(G.shake,5);G.fx.push({type:'burst',x:p.x,y:p.y,color:'#ffe9a0',life:.5,t:0,r:30,parts:Array.from({length:16},()=>[rnd(0,7),rnd(90,200)])});if(evo())ring(p,210,'#ffd86a');if(evo()>1){ring(p,270,'#ff8a3c');G.shake=Math.max(G.shake,8)}
-  T.f({seen:new Set()});drawPad();return true}
+  T.f({seen:new Set()});if(G.lead==='general')for(const a of G.allies)a.sk=0;drawPad();return true}
 function tickTech(dt){const p=G.player;G.techGap=Math.max(0,G.techGap-dt);G.readT=Math.max(0,G.readT-dt);G.rally=Math.max(0,G.rally-dt);G.messT=Math.max(0,G.messT-dt);for(const k in G.techCd)G.techCd[k]=Math.max(0,G.techCd[k]-dt);
   if(G.runT>0){G.runT-=dt;G.runA-=dt;if(G.runA<=0){G.runA=.22;if(G.runK==='fire')fire(p.x,p.y,36,3,G.runV);
       if(G.runK==='heal')healAll(.011);if(G.runK==='bite'){const es=near(p,66);for(const e of es)hurt(e,techPow()*.22,anyAlly());if(es.length)for(const b of[p,...G.allies])b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.008)}
@@ -1326,15 +1327,16 @@ function update(dt){
   const m=moveDir(),spdF=(G.form==='snake'?1.12:G.form==='wedge'?1.08:G.form==='box'?.85:1)*(G.runT>0?G.runK==='shadow'?1.9:1.5:1);p.x+=m.x*p.speed*spdF*dt;p.y+=m.y*p.speed*spdF*dt;
   if(Math.hypot(m.x,m.y)>.15){const ta=Math.atan2(m.y,m.x);let d=ta-G.hd;d=Math.atan2(Math.sin(d),Math.cos(d));G.hd+=d*Math.min(1,dt*6);}
   tickTech(dt);updateTrail();
+  if(G.lead==='sorc'&&!G.clear&&(G.repT=(G.repT||0)-dt)<=0&&near(p,55).length){G.repT=3.5;for(const e of near(p,110)){push(e,p,170);stun(.6)(e)}ring(p,110,'#c9a0ff');sfx('loop')}
   G.buff.guard=Math.max(0,G.buff.guard-dt);G.buff.atk=Math.max(0,G.buff.atk-dt);G.buff.crit=Math.max(0,G.buff.crit-dt);G.buff.song=Math.max(0,G.buff.song-dt);
   p.cd-=dt;
   if(p.cd<=0){let best=null,bd=200*200;for(const e of G.enemies){const d=dist2(e,p);if(d<bd){bd=d;best=e}}
-    if(best&&!has('silent')){const l=Math.sqrt(bd)||1;G.shots.push({x:p.x,y:p.y,vx:(best.x-p.x)/l*380,vy:(best.y-p.y)/l*380,dmg:8*(1+.35*G.heroLv)*GROW_D**G.stage*(LD().shot||1)*(tk('shot2')?2:1)*(G.road&&G.road.rule==='dim'?.5:1)*(has('whistle')?.7:1),life:.8,color:G.shotC||'#fff1c1',src:p});p.cd=.8/(1+.12*G.heroLv);}}
+    if(best&&!has('silent')){const l=Math.sqrt(bd)||1;G.shots.push({x:p.x,y:p.y,vx:(best.x-p.x)/l*380,vy:(best.y-p.y)/l*380,dmg:8*(1+.35*G.heroLv)*GROW_D**G.stage*(LD().shot||1)*(G.lead==='maou'?1+.25*Math.max(0,4-G.allies.length):1)*(tk('shot2')?2:1)*(G.road&&G.road.rule==='dim'?.5:1)*(has('whistle')?.7:1),life:.8,color:G.shotC||'#fff1c1',src:p});p.cd=.8/(1+.12*G.heroLv);}}
   const cnt={};let warden=false;for(const a of G.allies){cnt[a.job]=(cnt[a.job]||0)+1;if(a.u.trait==='守護')warden=true;}
   G.cnt=cnt;for(const j in JOBS)G.syn[j]=(cnt[j]||0)>=JOBS[j].need;
   if((cnt['弓兵']||0)>=3)SAVE.st.archer3=true;if((cnt['盗賊']||0)>=2)SAVE.st.thief2=true;
   const rateMul=G.syn['弓兵']?1/1.5:1, aoeMul=G.syn['魔法使い']?1.5:1, healMul=G.syn['僧侶']?2:1;
-  const atkMul=(G.kid>0?1.15:1)*(1+.25*(G.rage||0))*(G.syn['魔物']?1.3:1)*(G.buff.atk>0?1.5:1)*(G.rally>0?1.8:1);
+  const atkMul=(G.kid>0?1.15:1)*(1+.25*(G.rage||0))*(G.syn['魔物']?1.3:1)*(G.buff.atk>0?1.5:1)*(G.rally>0?1.8:1)*(G.lead==='king'?1+.04*G.allies.length:1);
   G.atkMul=atkMul;
   const guard=(G.featherT>0||G.dashT>0||(G.runT>0&&G.runK==='shadow')?0:G.wallT>0?.2:1)*(G.syn['騎士']?.6:1)*(G.buff.guard>0?.5:1);
   const pguard=guard*(warden?.85:1)*(G.form==='ring'?.5-.1*fl('ring'):1);
@@ -1435,6 +1437,7 @@ function update(dt){
   // 倒れた仲間は傷を負って下がる。傷のまま倒れると、力を託して隊を離れ、兵舎へ戻る
   const lead0=G.allies[0];G.allies=G.allies.filter(a=>{if(a.hp>0)return true;const u=a.u;
     if(tk('revive')&&!G.rv){G.rv=1;a.hp=a.maxHp*.5;toast(`${u.name}は誓いを胸に立ち上がった`);return true}
+    if(G.lead==='saint'&&!(G.sUp||(G.sUp=new Set())).has(u.uid)){G.sUp.add(u.uid);a.hp=a.maxHp*.5;ring(a,60,'#9ff0a8');toast(`${u.name}は聖女の祈りで立ち上がった`);return true}
     if(u.trait==='不屈'&&!a.revived){a.revived=true;a.hp=a.maxHp*.5;u.known=true;toast(`${u.name}は「不屈」で立ち上がった`);return true;}
     if(a===lead0&&has('flag')){G.techCd={};G.techGap=0;G.buff.atk=Math.max(G.buff.atk,10);toast('継ぎ手の旗：託された技がよみがえる')}
     const next=a===lead0?'。先頭が替わり、技も変わる':'';G.downs=(G.downs||0)+1;a.out=true;sfx('fall');if(has('drum')||tk('rage')){G.rage=(G.rage||0)+(has('drum')?1:0)+(tk('rage')?1:0);toast(`仲間の弔い：攻撃 +${G.rage*25}%`)}
@@ -1471,7 +1474,7 @@ function mixHtml(type,skip){const c=CARDS[type],j=JOBS[c.job],ps=G.party.filter(
 const squadHtml=()=>`<span class="squad">${G.party.map(a=>`<img src="${portrait(look(a),'#e8c25a')}" alt="${a.c.name}">`).join('')}${'<i></i>'.repeat(Math.max(0,G.need||cap()-G.party.length))}</span>`;
 const won=()=>{const w=G.hdr?'勝った！ ':'';$('wsum').hidden=!(G.hdr&&G.wsum);if(G.hdr&&G.wsum)$('wsum').innerHTML=G.wsum;G.hdr=0;return w};
 function openRecruit(){G.state='level';G.lvOpts=[{k:'recruit'}];const first=G.need>0,full=G.party.length>=cap();
-  if(!G.draw.length){const N=first?3:3+up('pick')+(G.bigDraw?2:0),ok=t=>CARDS[t].kind!=='heal'||G.party.filter(a=>a.c.kind==='heal').length<2,vs=SAVE.roster.filter(u=>ok(u.type)&&!G.gone.includes(u.uid)&&!(G.out||[]).includes(u.uid)&&!G.party.some(a=>a.u.uid===u.uid)),v=!first&&vs.length&&Math.random()<.6?pick(vs):null;if(v)G.draw.push({u:v,old:true});
+  if(!G.draw.length){const N=first?3:3+up('pick')+(G.bigDraw?2:0)+(G.lead==='king'?1:0),ok=t=>CARDS[t].kind!=='heal'||G.party.filter(a=>a.c.kind==='heal').length<2,vs=SAVE.roster.filter(u=>ok(u.type)&&!G.gone.includes(u.uid)&&!(G.out||[]).includes(u.uid)&&!G.party.some(a=>a.u.uid===u.uid)),v=!first&&vs.length&&Math.random()<.6?pick(vs):null;if(v)G.draw.push({u:v,old:true});
     const hr=!first&&Math.random()<.5&&(SAVE.heirs||[]).find(h=>ok(h.type)&&(!v||h.type!==v.type));if(hr){const u=makeUnit(hr.type);Object.assign(u,{trait:hr.trait,known:true,star:2,kills:25,heir:hr.of});G.draw.push({u})}
     const pool=first?humans():[...humans(),...(G.road.danger?['orc','ogre']:['goblin','slime'])];
     for(const t of shuffle(pool.filter(t=>(!v||t!==v.type)&&(!hr||t!==hr.type)&&ok(t))).slice(0,N-(v?1:0)-(hr?1:0))){const u=makeUnit(t,G.draw.map(x=>x.u));u.known=true;if(G.stage>2||G.bigDraw){u.star=2;u.kills=25}G.draw.push({u})}
