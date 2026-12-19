@@ -23,7 +23,11 @@ enum Role {
   boss(guard: 0, weight: 2, seats: 1, rows: false, label: 'ボス'),
 
   /// 手錠でつながった2人組。離れられず、舟の席も2つ使う。
-  cuffed(guard: 0, weight: 2, seats: 2, rows: false, label: '手錠の2人');
+  cuffed(guard: 0, weight: 2, seats: 2, rows: false, label: '手錠の2人'),
+  trusty(guard: 0, weight: 1, seats: 1, rows: true, label: '模範囚'),
+  boatman(guard: 0, weight: 0, seats: 1, rows: true, label: '船頭'),
+  big(guard: 0, weight: 1, seats: 2, rows: false, label: '大男'),
+  rookie(guard: 1, weight: 0, seats: 1, rows: true, label: '新人');
 
   const Role({
     required this.guard,
@@ -48,3 +52,9 @@ enum Place { left, right, island }
 /// 見張りが足りているか。囚人がいなければ常に安全。
 bool isSafe(int guardPower, int prisonerWeight) =>
     prisonerWeight == 0 || guardPower >= prisonerWeight;
+
+/// 見張りの力。新人は他の見張りがいるときだけ数える。
+int guardPower(int Function(Role) n) {
+  final others = Role.values.where((r) => r.guard > 0 && r != Role.rookie).fold(0, (s, r) => s + n(r) * r.guard);
+  return others > 0 ? others + n(Role.rookie) : 0;
+}
