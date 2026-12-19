@@ -179,6 +179,14 @@ class OfferCard extends StatelessWidget {
               TextButton(onPressed: () => ctl.act(() => g.pushCounter(o)), child: Text(tr('1回だけ押す', 'Push once'), style: ts(12, w: FontWeight.w700, c: C.warn))),
             ]),
           ),
+        if (mode == OfferMode.offer && g.canAskDelay(o))
+          Row(children: [
+            Expanded(
+                child: Text(tr('指名が重なっている（統一王者）。この団体に延期を頼める：通る見込み${(g.delayChance(o) * 10).round()}割', 'Mandatories are piling up (unified champ). You can ask this body to postpone: ~${(g.delayChance(o) * 100).round()}% chance'),
+                    style: ts(12, c: C.sub, h: 1.4))),
+            TextButton(onPressed: () => ctl.act(() => g.askDelay(o)), child: Text(tr('延期を頼む', 'Ask to postpone'), style: ts(12, w: FontWeight.w700, c: C.gold))),
+          ]),
+        if (mode == OfferMode.offer && o.mandatory && o.ox['dl'] == 0) Text(tr('延期は認められなかった', 'Postponement refused'), style: ts(12, c: C.warn)),
         const SizedBox(height: 8),
         if (mode == OfferMode.offer)
           Row(children: [

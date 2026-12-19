@@ -134,13 +134,17 @@ class Terms {
 
 /// スカウトの図鑑：出会った子の記録
 class MetKid {
-  MetKid(this.nameJa, this.nameEn, this.stars, this.place, this.week, {this.signed = false});
+  MetKid(this.nameJa, this.nameEn, this.stars, this.place, this.week, {this.signed = false, this.fid, this.joinStar, this.nowStar, this.bloomed = false});
   final String nameJa, nameEn;
   final int stars, place, week;
   bool signed;
+  // 1.1.0：入門した子は選手の番号・入門時の見立ての★・今の★（ジムにいる間は毎週更新）・化けたか
+  int? fid, joinStar, nowStar;
+  bool bloomed;
   String get name => tr(nameJa, nameEn);
-  Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 's': stars, 'p': place, 'w': week, if (signed) 'g': 1};
-  factory MetKid.fromJson(Map<String, dynamic> j) => MetKid(j['nj'] ?? '', j['ne'] ?? '', j['s'] ?? 1, j['p'] ?? 0, j['w'] ?? 0, signed: j['g'] == 1);
+  Map<String, dynamic> toJson() => {'nj': nameJa, 'ne': nameEn, 's': stars, 'p': place, 'w': week, if (signed) 'g': 1, if (fid != null) 'fi': fid, if (joinStar != null) 'js': joinStar, if (nowStar != null) 'ns': nowStar, if (bloomed) 'bl': 1};
+  factory MetKid.fromJson(Map<String, dynamic> j) => MetKid(j['nj'] ?? '', j['ne'] ?? '', j['s'] ?? 1, j['p'] ?? 0, j['w'] ?? 0,
+      signed: j['g'] == 1, fid: j['fi'] as int?, joinStar: j['js'] as int?, nowStar: j['ns'] as int?, bloomed: j['bl'] == 1);
 }
 
 /// 行き先ごとのレア度の出やすさ（★1〜★5、合計100）。2026-12-04 に★4・★5を約半分に下げた（ユーザー「★5・★4の確率下げる」）
@@ -548,6 +552,9 @@ extension ScoutWork on Game {
     sc.candidates.remove(c);
     for (final m in sc.met.where((m) => m.week >= week - 10 && m.nameEn == metNames(f).$2)) {
       m.signed = true;
+      m.fid = f.id;
+      m.joinStar = seenStar(f, watched: c.watched);
+      m.nowStar = f.stars;
     }
     giveReason(f, rng, place: c.place);
     giveLiving(f, place: c.place);

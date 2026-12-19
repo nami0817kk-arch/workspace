@@ -127,3 +127,21 @@ Before release, AdMob may not deliver production ads, so you may not see an ad d
 `tool/screenshots/capture_test.dart` で作る。最初の3枚が検索結果に出る。
 撮るときの決まり（`docs/app-pitfalls.md` #4・Apple 2.3.2・2.3.7）：読み込み中の画面を撮らない。値段を写さない。実在の名称を入れない。
 課金の審査用（広告を消すが写った設定のシート）も同じ生成器で作る。
+
+## 1.1.0 の新機能（このバージョンの最新情報）
+
+日本語:
+
+```
+・統一王者に指名試合が重なったとき、団体に「延期を頼む」ことができるようになりました。通るかは王者の格とプロモーターとの付き合いしだいで、断られることもあります。
+・引退した選手が「マネージャー」「カットマン」としてジムに残れるようになりました。選手時代の歩みで、腕と得意が変わります。
+・スカウトの図鑑に、入門した時の★と今の★が並ぶようになりました。化けた子には印が付きます。
+```
+
+English:
+
+```
+- Unified champions with clashing mandatories can now ask a sanctioning body to postpone. Whether it works depends on the champion's standing and your promoter ties, and they may say no.
+- Retiring fighters can now stay on as your manager or cutman. Their skill and knack reflect the career they had.
+- The scouting log now shows each signed fighter's stars at signing next to their stars today, and marks the ones who bloomed.
+```

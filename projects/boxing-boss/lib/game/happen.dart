@@ -185,6 +185,8 @@ const happenings = <Happen>[
     Choice('解説者になる', 'Become a TV analyst', g: 3, always: 'path:pundit'),
     Choice('自分のジムを開く', 'Open his own gym', g: 3, always: 'path:gym'),
     Choice('地元に帰る・別の仕事に就く', 'Go home / start a new life', g: 3, always: 'path:home'),
+    Choice('マネージャーとして残る', 'Stay on as manager', g: 3, always: 'path:mgr'),
+    Choice('カットマンとして残る', 'Stay on as cutman', g: 3, always: 'path:cutman'),
   ]),
   Happen('comeback', '元選手の{n}が「もう一度、リングに上がりたい」と言ってきた', 'Former fighter {n} wants to come back to the ring', followOnly: true, [
     Choice('受け入れる', 'Take him back', g: 3),

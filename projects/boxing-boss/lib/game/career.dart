@@ -355,13 +355,15 @@ extension Career on Game {
       if (belts.isNotEmpty && (week - f.lastFight >= 16 || week - f.lastFight >= 12 && rng.chance(0.35))) {
         final topT = belts.map((b) => b.tier.index).reduce(math.max);
         final tb = belts.where((b) => b.tier.index == topT).toList(); // 防衛するのは一番上の段の王座
-        final t = tb[(week ~/ 70) % tb.length]; // 統一王者は団体が順に指名する
+        final held = Belt.read(f.x['mdb'] ?? '-');
+        final t = f.x['mdb'] != null && tb.contains(held) ? held : tb[(week ~/ 70) % tb.length]; // 統一王者は団体が順に指名する（延期を頼んだ団体はその団体から）
         final r = ranking(f.cls, t.tier).whereType<Npc>().toList();
         if (r.isNotEmpty) {
           if (week - f.lastMandatory >= 70 || f.mandMisses > 0 || r.length < 6) {
             final i = rng.range(0, math.min(1, r.length - 1));
             _offer(f, r[i], t.titleRounds, pay(f, 0, title: t), title: t, defense: true, mandatory: true, rankAt: i + 1,
                 fromJa: '${t.ja}のコミッションから指名試合（${i + 1}位）', fromEn: '${t.en} mandatory defense (#${i + 1})');
+            if (f.x.remove('mdb') != null) offers.last.ox['dl'] = 1; // 延期した指名試合は、もう延ばせない
             add(f.mandMisses > 0 ? '${f.shortName}に${t.ja}王座の指名試合がまた来た。今度断ると剥奪される' : '${f.shortName}に${t.ja}王座の指名試合が来た（${i + 1}位と）',
                 f.mandMisses > 0 ? '${f.shortName} has the ${t.en} mandatory again. Decline and he is stripped' : '${f.shortName} has a ${t.en} mandatory defense (vs #${i + 1})',
                 good: f.mandMisses == 0, bad: f.mandMisses > 0);
@@ -647,7 +649,7 @@ extension Career on Game {
     final f = fighter(o.fighterId)!;
     final opp = o.opp.toFighter();
     o.ox['mw'] ??= _missesWeight(f) ? 1 : 0; // 計量の結果は1度だけ決める（画面に入り直しても変わらない）
-    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008 + staffSkill(Staff.cut) * 0.004,
+    final b = Bout(me: f, opp: opp, rounds: o.rounds, rng: Rng(rng.range(1, 1 << 30)), oppWeak: o.weak, weightPenaltyMe: weightPenalty(f) + f.fatigue * 0.12 + (f.injured ? 12 : 0), coachAbsent: coachAbsent, big: o.title != null, careBonus: (bg == Background.exTrainer ? 0.15 : 0) + (trainerOf(f)?.a('care') ?? 0) * 0.008 + staffSkill(Staff.cut) * 0.004 + (staffKnack(Staff.cut, 'cut') ? 0.06 : 0),
         waterCut: f.cutPlan == CutPlan.water && cutKg(f) > 0, missedWeight: o.ox['mw'] == 1, away: o.away,
         eye: eyeOf(f).round() + (bg == Background.exTrainer ? 3 : 0));
     if (o.known) b.found.add(o.weak);
@@ -743,7 +745,7 @@ extension Career on Game {
     b.hype = o.hype;
     b.seed = o.opp.seed + o.week * 131; // 見立ての揺れを試合ごとに変える
     b.crowd = o.title != null || o.event != 0 || f.fans >= 40 || o.hype >= 50 || o.tv || o.show != 0 ? 2 : f.fans < 10 && !o.away ? 0 : 1; // 前評判・テレビ・興行も満員に
-    b.c[0].rebound = math.max(0, cutKg(f)) * 0.8 + staffSkill(Staff.nut) / 50;
+    b.c[0].rebound = math.max(0, cutKg(f)) * 0.8 + staffSkill(Staff.nut) / 50 + (staffKnack(Staff.cut, 'wt') ? 0.8 : 0);
     b.c[1].rebound = 1.5 + (o.opp.seed % 30) / 10;
     if (opp.stance != f.stance && f.stance == Stance.orthodox) b.c[0].spFam = math.min(1.0, ((f.x['spf'] as num?) ?? 0) / 4);
     if (opp.stance != f.stance && opp.stance == Stance.orthodox) b.c[1].spFam = 0.6;

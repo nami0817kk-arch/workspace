@@ -206,6 +206,9 @@ extension GymPlus on Game {
   Map<String, dynamic>? staffOf(Staff s) => staff[s.name] == null ? null : Map<String, dynamic>.from(staff[s.name] as Map);
   int staffSkill(Staff s) => ((staffOf(s)?['s'] as num?) ?? 0).toInt();
 
+  /// 元選手のスタッフの得意（title 王座戦の交渉・young 若手の気持ち・cut 止血・wt 計量後の戻し）
+  bool staffKnack(Staff s, String tg) => staffOf(s)?['tg'] == tg;
+
   List<Map<String, dynamic>> get staffCandidates {
     if (((x['stcW'] as num?) ?? -99).toInt() + 4 <= week) {
       final r = rngFor(week + 977);
@@ -250,6 +253,11 @@ extension GymPlus on Game {
     if (m > 0 && rng.chance(m / 400)) {
       final p = Promoter.values[rng.range(0, Promoter.values.length - 2)];
       proAdd(p, 1); // 付き合いを保つ
+    }
+    if (staffKnack(Staff.mgr, 'young')) {
+      for (final f in fighters.where((f) => f.age <= 22)) {
+        f.motivation = (f.motivation + 0.3).clamp(0, 100);
+      }
     }
   }
 
