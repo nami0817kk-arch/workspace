@@ -52,7 +52,10 @@ void main() {
     game.save!.budget = 5000;
     game.save!.incomingOffers = [offerFor(game.userTeam.players.first.id, 100)];
     final actions = NextActionAdvisor.all(game.save!, game.userTeam)
-        .where((a) => a.message.contains('オファー') || a.message.contains('offer'));
+        .where((a) => a.message.contains('オファー') ||
+            a.message.contains('offer') ||
+            // 1.3.0 で英語は FM に合わせて bid と呼ぶ
+            a.message.contains('bid'));
     expect(actions, isNotEmpty);
   });
 }
