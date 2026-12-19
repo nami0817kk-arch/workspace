@@ -17,6 +17,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'game/bridge.dart';
@@ -26,6 +27,9 @@ import 'monetization/purchase_service.dart';
 
 /// 同梱したゲームの HTML の場所。テストからも参照する。
 const gameAsset = 'assets/game/index.html';
+
+/// WebView の中で開かず、外のブラウザに渡すリンクか（http/https。同梱の HTML は file: なので当たらない）。
+bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith('http://');
 
 /// ゲームが保存する値の名前（兵舎・解放・工房などの記録と、音のオンオフ）。
 const storeKeys = ['shokan-yamafuda-v2', 'shokan-mute'];
@@ -117,7 +121,17 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       ..setBackgroundColor(const Color(0xFF0F1A14))
       ..addJavaScriptChannel('ShokanStore', onMessageReceived: (msg) => _store(msg.message))
       ..addJavaScriptChannel('ShokanApp', onMessageReceived: (msg) => unawaited(_bridge.handle(msg.message)))
-      ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) => _boot()))
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) => _boot(),
+        // プライバシーポリシーなどのリンクは、ゲームの画面を離れずに外のブラウザで開く
+        onNavigationRequest: (req) {
+          if (isExternalLink(req.url)) {
+            unawaited(launchUrl(Uri.parse(req.url), mode: LaunchMode.externalApplication));
+            return NavigationDecision.prevent;
+          }
+          return NavigationDecision.navigate;
+        },
+      ))
       ..loadFlutterAsset(gameAsset);
   }
 
