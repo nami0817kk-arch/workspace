@@ -856,10 +856,10 @@ const MISSIONS={
       if(G.bt>=G.nextAdd&&!G.warn){G.nextAdd=G.bt+(G.road.danger?6:7);G.warn={a:rnd(0,Math.PI*2),t:1.6,q:(G.wv=(G.wv||0)+1)%2===0,list:pick([[['goblin',11]],[['slime',12]],[['orc',6]],[['boar',6]],[['bat',12]]])};sfx('boss')}
       if(z.k>=1)winBattle()},
     info(){const z=G.zone;return{pos:z,k:z.k,text:`旗 <b>${Math.floor(z.k*100)}%</b>・${z.go?'上がっている':z.in?`<span class="danger">敵が${z.n}体入り込んだ</span>`:'<span class="danger">輪の外にいる</span>'}`}}},
-  king:{name:'魔王',desc:'次々に隊形を組みかえる魔王軍を崩し、魔王を討つ',hint:'隊形が組まれているあいだ、魔王にはほとんど効かない。隊形を崩すと、魔王も少しのあいだ動けなくなる。そのすきに一気に攻めよう。',
+  king:{name:'魔王',desc:'次々に隊形を組みかえる魔王軍を崩し、魔王を討つ',hint:'隊形が組まれているあいだ、魔王にはほとんど効かない。隊形を崩すたびに魔王の体力が削れ、少しのあいだ動けなくなる。そのすきに一気に攻めよう。',
     setup(){G.nextAdd=12;G.lord=spawnAt('maou',0,-520,{hpMul:3});G.ki=0;this.call();for(const q of G.squads)q.on=false},
     call(){const L=G.lord,p=G.player,a=Math.atan2(p.y-L.y,p.x-L.x),f=G.road.f[G.ki++%4];G.kq=formSquad(f,L.x+Math.cos(a)*95,L.y+Math.sin(a)*95,true);L.shield=true;L.stT=0;L.openT=0;G.kt=0;G.fx.push({type:'skill',x:L.x,y:L.y-20,v:`「${QDEF[f].name}」を組め`,life:1.6,t:0,color:'#ff9a8a'});ring(L,150,'#e0566a')},
-    tick(dt){const L=G.lord,q=G.kq;if(!L.dead&&q.broken){if(L.shield){L.shield=false;L.stT=L.openT=3.4*(LD().stun||1);G.kt=L.hp<L.maxHp*.5?5:6.2;toast('今だ！ 魔王が動けない')}if((G.kt-=dt)<=0)this.call()}
+    tick(dt){const L=G.lord,q=G.kq;if(!L.dead&&q.broken){if(L.shield){L.shield=false;L.stT=L.openT=3.4*(LD().stun||1);G.kt=L.hp<L.maxHp*.5?5:6.2;L.hp=Math.max(1,L.hp-L.maxHp*.06);L.flash=.3;toast('今だ！ 隊形が崩れて魔王の体力が削れた')}if((G.kt-=dt)<=0)this.call()}
       if(G.bt>=G.nextAdd){G.nextAdd=G.bt+(L.hp<L.maxHp*.5?8:11);wave(pick(['bat','goblin','wraith']),7,rnd(0,Math.PI*2))}},
     info(){const L=G.lord,h=Math.max(0,L.hp)/L.maxHp;return{pos:L,k:1-h,text:L.shield?`<b>${QDEF[G.kq.f].name}</b>が魔王を守っている（${Math.ceil(h*100)}%）`:`<b>今だ！</b> 魔王 ${Math.ceil(h*100)}%`}}},
 };
