@@ -8,7 +8,7 @@ script: scripts/aizu-if-story.yaml
 out: aizuif_story_main
 art_dir: out/story/aizuif/gem
 main_art_dir: out/story/aizuif/main
-ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵は、画像生成AIによる想像図です。
+ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
 chapters:
   0:
     label: 序章 守護職を断っていたら、会津松平家は？
