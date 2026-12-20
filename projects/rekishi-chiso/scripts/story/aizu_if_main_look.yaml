@@ -1,0 +1,271 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも会津藩が京都守護職を断っていたら、会津松平家はどうなった？（scripts/aizu-if-story.yaml）。chiso/storymain.py が読む。
+# 12-20 後半担当が作成（12/25 12:00 公開予定）。otomo_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：場面の絵は Gemini で新しく（A01〜A21・M1〜M4・END）。流用は5枚（WRT・GTE・MTG＝ryoma_ansatsu、BOK＝kondo、LTR＝oguri）。
+#   実在の人物の顔は実在の写真・肖像（額）だけ。AI 絵の容保は数え28歳の若い藩主（月代・髷・裃）。顔を大きく描かない。
+#   もしも（分岐1〜3・まとめのもしもの行）は M1〜M4（金色のセピア）を主に出す。M の絵は史実の行に使わない。
+#   季節（旧暦）：文久2年8月・閏8月＝秋（A01〜A05）・12月＝冬（A08〜A11）・文久3年8月＝秋（A12）・10月＝冬（A13）・明治元年8〜9月＝秋（A15・A16）・明治2年6〜11月（A17）・斗南の雪（A18）。
+script: scripts/aizu-if-story.yaml
+out: aizuif_story_main
+art_dir: out/story/aizuif/gem
+main_art_dir: out/story/aizuif/main
+ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの絵は、画像生成AIによる想像図です。
+chapters:
+  0:
+    label: 序章 守護職を断っていたら、会津松平家は？
+    now: null
+    dates: {6: 文久2年 秋, 13: 文久2年閏8月1日, 14: null}
+  1:
+    label: 第1章 なぜ、会津が選ばれたのか
+    now: 文久2年
+    dates: {25: 文久2年8月7日, 30: 文久2年, 31: null}
+  2:
+    label: 第2章 二心を抱く者は、我が子孫ではない
+    now: 寛文8年
+    dates: {41: null}
+  3:
+    label: 第3章 会津藩とは、どこの国の大名か
+    now: 文久2年 冬
+    dates: {59: 文久2年12月24日, 66: 文久2年12月25日, 67: null}
+  4:
+    label: 第4章 表向きの御礼は、決してしてはならない
+    now: 文久3年8月18日
+    dates: {71: 文久3年10月9日, 76: 文久3年, 78: 元治元年, 80: null}
+  5:
+    label: 第5章 容保を討て
+    now: 元治元年
+    dates: {86: 慶応2年12月, 88: 慶応3年10月, 93: 慶応3年12月, 94: 明治元年, 97: 明治元年9月22日}
+  6:
+    label: 第6章 3万石の藩は、どこにあったのか
+    now: 明治元年
+    dates: {103: 明治2年9月, 105: 明治2年11月4日, 112: 明治4年, 113: 明治13年, 114: 明治26年12月, 115: null}
+  7:
+    label: 分岐1 もしも断っていたら、京都は誰が守ったか
+    now: null
+    dates: {}
+  8:
+    label: 分岐2 もしも断っていたら、会津の国はどうなったか
+    now: null
+    dates: {}
+  9:
+    label: 分岐3 もしも断っていたら、朝敵とされたか
+    now: null
+    dates: {}
+  10:
+    label: まとめ もしも会津藩が京都守護職を断っていたら
+    now: null
+    dates: {148: 昭和3年, 149: null}
+references:
+  - 山川浩『京都守護職始末』（1911）・北原雅長『七年史』（1904）・会津戊辰戦史編纂会『会津戊辰戦史』（1933）・花見朔巳 編『男爵山川先生伝』（1939）・教育総監部『皇軍史』（1943）
+  - 羽賀祥二「京都守護職」（改訂新版 世界大百科事典）・井上勝生「京都守護職始末」（日本大百科全書）
+  - 若松市『若松市史 下』（1942）・中島半次郎『東洋教育史』（1910）
+  - 『デジタル版 日本人名大辞典+Plus』・『ブリタニカ国際大百科事典 小項目事典』・『百科事典マイペディア』・『精選版 日本国語大辞典』・『20世紀日本人名事典』・『共同通信ニュース用語解説』・『山川 日本史小辞典 改訂新版』（いずれもコトバンク）
+no_tag_from: 150
+ai:
+  A01: {scene: 文久2年秋、江戸の会津藩邸の座敷。上座の若い藩主（容保の想像・28歳）に、下座で手をついて諫める旅姿の家老2人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A02: {scene: 文久2年秋、同じ藩邸の広間。上座の若い藩主の言葉を、並んで平伏して聞く大勢の家臣, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A03: {scene: 秋の夜、街道を急ぐ2騎の武士（遠景・後ろ姿）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A04: {scene: 秋、屋敷の奥の座敷。布団に身を起こす若い藩主と、枕元の薬湯（顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A05: {scene: 秋の夜更け、行灯の座敷で向き合って話す2人の武家（後ろ姿と横顔）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A06: {scene: 行灯の文机に広げた巻物（家訓の想像。字は読めない）と筆を持つ手, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A07: {scene: 藩の広間。上座から下りて平伏する若い藩主と、巻物を読み上げる年配の家臣, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A08: {scene: 文久2年冬、京都の東山のふもとの道。騎馬の藩主に続く長い武士の行列と、道の両側の見物の人垣, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A09: {scene: 冬の京都の道ばた。手を額に当てて行列を迎える町の人々（行列は奥にぼんやり）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A10: {scene: 冬の黒谷の寺の大きな山門と石段（人は小さく、旗・紋なし）, pan: v, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A11: {scene: 冬、公家の屋敷の座敷。衣冠の年配の公家と、裃の若い武家が向き合う, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A12: {scene: 文久3年秋の夜明け、御所の築地塀と門を固める陣笠・具足の武士たち（旗・紋なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A13: {scene: 冬、人払いをした座敷。御簾の前で、衣冠の公家が裃の若い武家に文箱を差し出す（女官なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A14: {scene: 漆の文箱と、たたまれた手紙の巻紙（字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A15: {scene: 秋、人のいない武家屋敷の座敷と縁側、庭の落ち葉, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A16: {scene: 秋、傷んだ城の門から、長持3つを担いで出る家臣たち（後ろ姿）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A17: {scene: 屋敷の座敷で、乳母に抱かれた赤ん坊（顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A18: {scene: 雪の荒れ野、粗末な小屋と、雪の中を歩く会津の人々（家族・荷）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A19: {scene: 海の見える北の荒れた原野、低い草と、小屋を建てる人々（遠景）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A20: {scene: 会津の盆地と城の遠景（朝もや・人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。御所の門を守る、別の藩の武士たち（旗・紋なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M2: {scene: もしもの場面（金色のセピア）。秋の会津の田の稲刈りと、遠くの城, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。雪の野に陣を構える会津の武士たち（後ろ姿）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M4: {scene: もしもの場面（金色のセピア）。峠で二つに分かれる道の前に立つ若い武家の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  WRT: {scene: 行灯の文机で書き物をする武士（流用：ryoma_ansatsu R05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GTE: {scene: 京都の藩の屋敷の門（流用：ryoma_ansatsu R10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MTG: {scene: 座敷で話し合う侍たち（流用：ryoma_ansatsu R09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BOK: {scene: 文机の記録の本と巻物（流用：kondo D06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  A21: {scene: 行灯の灯る勘定所の文机、和綴じの大福帳の山とそろばん（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  LTR: {scene: 行灯の和室の文机と白紙の書状・筆（流用：oguri G12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END:
+    scene: 終了画面用。夕暮れの会津の城の遠景、右半分は空と山（Gemini）
+    crops:
+      left: [1.0, 0.5, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/aizuif_wakamatsu_castle_1868.jpg: 戊辰戦争のあとの若松城（1868年の写真）, paintings/aizuif_kurodani_stairs_1860s.jpg: 《黒谷の寺の石段》1861〜70年ごろの写真　アムステルダム国立美術館蔵,
+  paintings/aizuif_kurodani_amida_1880s.jpg: 《黒谷》明治の写真, paintings/aizuif_battle_wakamatsu_yoshitoshi.jpg: 月岡芳年《会津若松城の戦い》1877年ごろ（後の錦絵）,
+  paintings/aizuif_surrender_nishikie_1876.jpg: 錦絵《会津降伏の図》1876年（後の想像図）, paintings/aizuif_hamaguri_gate_1893.jpg: 《蛤御門の変》1893年の絵　米国議会図書館蔵,
+  paintings/aizuif_setsuko_1928.jpg: 松平勢津子（1928年の写真）, paintings/aizuif_yamakawa_hiroshi.jpg: 山川浩（明治の写真）, paintings/aizuif_hoshina_masayuki.jpg: 《保科正之像》（江戸時代）,
+  paintings/kakeizu_katamori.jpg: 松平容保の写真（1893年以前）, paintings/yoshinobu_matsudaira_katamori.jpg: 松平容保（1863年の写真）, paintings/ryoma_matsudaira_shungaku.jpg: 松平春嶽の写真（幕末）,
+  paintings/yoshinobu_beato_yedo_castle_moat.jpg: フェリーチェ・ベアト撮影《江戸城の濠》1863〜70年代初め, paintings/yoshinobu_beato_yedo_inner_moat.jpg: F.ベアト 江戸城の内濠（1863〜73年）,
+  paintings/ryoma_kyoto_map_bunkyu_1864.jpg: 竹原好兵衛《改正京町絵図》1864年（フランス国立図書館蔵）, paintings/ryoma_kyoto_sanjo_ohashi_hiroshige_1833.jpg: 歌川広重《東海道五十三次 京師 三条大橋》1833年ごろ,
+  paintings/hijikata_kondo_isami.jpg: 近藤勇の写真（幕末）, paintings/yoshinobu_komei_emperor.jpg: 《孝明天皇像》, paintings/kazu_komei_koyama_1902.png: 小山正太郎《孝明天皇像》1902年,
+  paintings/ryoma_doc_tobaku_micchoku_1867.jpg: 討幕の密勅（慶応3年10月。薩摩あて）, paintings/yoshinobu_taisei_hokan_tanryo.jpg: 邨田丹陵《大政奉還図》,
+  paintings/aizuif_nijo_castle_crop.jpg: 《二条城》1902年以前の写真（明治。右端を切った）, paintings/yoshinobu_toba_aizu_fushimi.jpg: 《会津藩伏見上陸》（明治の挿絵）,
+  paintings/ieyasu_nikko_yomeimon_kiyochika_1897.jpg: 小林清親《日本名勝図絵 陽明門》1897年}
+
+shots:
+  - 0 ai:A08 wide
+  - 1 ai:A01 wide
+  - 2 ai:A18 wide
+  - 3 ai:A19 wide
+  - 4 frame:paintings/yoshinobu_matsudaira_katamori.jpg
+  - 5 ai:A06 wide
+  - 6 ai:A03 wide
+  - 7 ai:A01 left
+  - 8 ai:A02 wide
+  - 9 frame:paintings/kakeizu_katamori.jpg
+  - 10 ai:A01 right
+  - 11 ai:A02 left
+  - 12 ai:A02 right
+  - 13 part:paintings/yoshinobu_beato_yedo_castle_moat.jpg wide
+  - 14 ai:M4 wide
+  - 15 part:paintings/ryoma_kyoto_map_bunkyu_1864.jpg wide
+  - 16 frame:paintings/yoshinobu_matsudaira_katamori.jpg
+  - 17 part:paintings/ryoma_kyoto_sanjo_ohashi_hiroshige_1833.jpg wide
+  - 18 part:paintings/ryoma_kyoto_map_bunkyu_1864.jpg left
+  - 19 ai:BOK wide
+  - 20 part:paintings/yoshinobu_beato_yedo_inner_moat.jpg wide
+  - 21 frame:paintings/ryoma_matsudaira_shungaku.jpg
+  - 22 ai:A04 wide
+  - 23 part:paintings/yoshinobu_beato_yedo_castle_moat.jpg left
+  - 24 ai:A20 wide
+  - 25 ai:LTR wide
+  - 26 frame:paintings/aizuif_hoshina_masayuki.jpg
+  - 27 ai:LTR right
+  - 28 ai:A05 wide
+  - 29 ai:LTR left
+  - 30 ai:A03 left
+  - 31 ai:WRT wide
+  - 32 ai:WRT left
+  - 33 ai:BOK left
+  - 34 ai:A06 wide
+  - 35 ai:A06 right
+  - 36 frame:paintings/aizuif_hoshina_masayuki.jpg
+  - 37 ai:A06 left
+  - 38 ai:A06 wide
+  - 39 ai:A06 right
+  - 40 ai:A07 right
+  - 41 ai:BOK wide
+  - 42 ai:A07 wide
+  - 43 frame:paintings/kakeizu_katamori.jpg
+  - 44 ai:A07 left
+  - 45 ai:BOK right
+  - 46 ai:LTR wide
+  - 47 ai:A06 wide
+  - 48 ai:A01 wide
+  - 49 ai:A01 left
+  - 50 ai:A01 right
+  - 51 ai:A02 wide
+  - 52 ai:A02 right
+  - 53 ai:A01 left
+  - 54 ai:A08 left
+  - 55 ai:A10 wide
+  - 56 part:paintings/ryoma_kyoto_sanjo_ohashi_hiroshige_1833.jpg right
+  - 57 ai:A11 right
+  - 58 ai:GTE wide
+  - 59 ai:A08 wide
+  - 60 ai:A09 left
+  - 61 ai:A08 right
+  - 62 ai:GTE left
+  - 63 ai:A09 wide
+  - 64 ai:A11 wide
+  - 65 frame:paintings/aizuif_kurodani_stairs_1860s.jpg
+  - 66 ai:A11 left
+  - 67 ai:A10 wide
+  - 68 ai:A10 left
+  - 69 ai:A12 wide
+  - 70 frame:paintings/hijikata_kondo_isami.jpg
+  - 71 ai:A13 wide
+  - 72 ai:A13 left
+  - 73 ai:A11 right
+  - 74 ai:A14 wide
+  - 75 ai:A14 left
+  - 76 ai:A21 wide
+  - 77 ai:A21 left
+  - 78 ai:A21 right
+  - 79 ai:MTG wide
+  - 80 ai:A20 wide
+  - 81 ai:A21 wide
+  - 82 ai:A20 left
+  - 83 ai:A14 right
+  - 84 ai:A12 right
+  - 85 part:paintings/aizuif_hamaguri_gate_1893.jpg wide
+  - 86 frame:paintings/yoshinobu_komei_emperor.jpg
+  - 87 frame:paintings/kazu_komei_koyama_1902.png
+  - 88 part:paintings/ryoma_doc_tobaku_micchoku_1867.jpg wide
+  - 89 ai:BOK wide
+  - 90 frame:paintings/yoshinobu_taisei_hokan_tanryo.jpg
+  - 91 ai:MTG wide
+  - 92 ai:LTR wide
+  - 93 frame:paintings/aizuif_nijo_castle_crop.jpg
+  - 94 part:paintings/yoshinobu_toba_aizu_fushimi.jpg wide
+  - 95 part:paintings/aizuif_battle_wakamatsu_yoshitoshi.jpg wide
+  - 96 ai:A15 wide
+  - 97 frame:paintings/aizuif_wakamatsu_castle_1868.jpg
+  - 98 ai:A16 wide
+  - 99 ai:A14 left
+  - 100 ai:A16 left
+  - 101 ai:A20 wide
+  - 102 frame:paintings/kakeizu_katamori.jpg
+  - 103 part:paintings/yoshinobu_beato_yedo_castle_moat.jpg right
+  - 104 ai:A17 wide
+  - 105 ai:A17 left
+  - 106 ai:A19 wide
+  - 107 ai:A19 left
+  - 108 ai:A18 wide
+  - 109 ai:A19 wide
+  - 110 ai:A18 right
+  - 111 frame:paintings/aizuif_yamakawa_hiroshi.jpg
+  - 112 ai:A19 right
+  - 113 frame:paintings/ieyasu_nikko_yomeimon_kiyochika_1897.jpg
+  - 114 frame:paintings/kakeizu_katamori.jpg
+  - 115 ai:A18 wide
+  - 116 ai:M4 wide
+  - 117 ai:M4 left
+  - 118 ai:M4 right
+  - 119 part:paintings/ryoma_kyoto_map_bunkyu_1864.jpg right
+  - 120 ai:M1 wide
+  - 121 frame:paintings/ryoma_matsudaira_shungaku.jpg
+  - 122 ai:M1 left
+  - 123 ai:M4 left
+  - 124 frame:paintings/hijikata_kondo_isami.jpg
+  - 125 ai:M1 wide
+  - 126 ai:M2 wide
+  - 127 ai:M2 left
+  - 128 ai:A21 wide
+  - 129 ai:M2 right
+  - 130 ai:M2 wide
+  - 131 part:paintings/aizuif_hamaguri_gate_1893.jpg right
+  - 132 ai:M2 left
+  - 133 ai:A06 wide
+  - 134 ai:A06 left
+  - 135 ai:M3 wide
+  - 136 ai:M3 left
+  - 137 part:paintings/ryoma_doc_tobaku_micchoku_1867.jpg wide
+  - 138 ai:M3 right
+  - 139 ai:A06 right
+  - 140 ai:MTG wide
+  - 141 ai:A07 wide
+  - 142 part:paintings/aizuif_battle_wakamatsu_yoshitoshi.jpg right
+  - 143 ai:M3 wide
+  - 144 ai:M4 wide
+  - 145 ai:M4 right
+  - 146 ai:M2 wide
+  - 147 ai:A06 wide
+  - 148 frame:paintings/aizuif_setsuko_1928.jpg
+  - 149 frame:paintings/aizuif_setsuko_1928.jpg
+  - 150 ai:A02 wide
+  - 151 ai:END left
+  - end ai:END left
+
+stills:
+  - {line: 1, note: 冒頭}
+  - {line: 32, note: 第1章 記録の違い}
+  - {line: 60, note: 京都入り}
+  - {line: 125, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

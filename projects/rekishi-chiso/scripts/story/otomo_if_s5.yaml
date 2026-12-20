@@ -1,0 +1,101 @@
+# 物語完結型ショート 大友宗麟if s5（2026-12-20）。本編 scripts/otomo-if-story.yaml（12/24 12:00 公開、https://youtu.be/aAeAGWXcDdg）の第5章の終わり（宗麟自身の「もしも」）と第4章（神仏の罰）から。12/25 18:30 に予約。
+# 形式は shingen_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大友宗麟if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/otomo-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/otomoif/short/）、
+#   宗麟の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/otomoif_vboard_sorin.jpg）。新しい絵は作らない。M の絵（もしもの場面）は最後の問いの行だけ。
+#   8行目の「勝っていたら」は宗麟が語った記録（メシヤ 1580年の書簡）なので、M の絵は使わない。
+# 切り口：宗麟は耳川の大敗をデウスの特別な計らいと語った（otomoif-22）→ 11/12 耳川で大敗、年寄6人のうち3人（02）→ 兵は神仏の罰と言った（16）→ 1580年 宗麟は信用と力を取り戻す（21）→ メシヤの手紙（22）→ 2年前の敗戦は計らい（22）→ 死んだ家臣は教えの敵と結んでいた（22）→ 宗麟自身の「もしも」（22）→ もしも。
+# 計算：天正6＝1578、天正8＝1580。1578 → 1580 の書簡の「2年前」＝合う。旧暦11月＝冬。
+# 理解テスト：①大友宗麟の話 ②1578年11月12日に耳川で大敗し、1580年に宣教師（巡察師）に語った ③敗戦を、神仏の罰ではなくデウスの特別な計らいだと言った。死んだ家臣は教えの敵と結んでいたので、勝っていたら抑えられず教会を壊されただろう、と ④宗麟は1580年に信用と力を取り戻していた
+# 最後の問いの答え（推論）は本編の分岐2（宗麟自身の「もしも」が効いてくる）。
+title: 大友宗麟｜大敗は「特別な計らい」
+yt_title: 大友宗麟は耳川の大敗を「デウスの特別な計らい」と語った　もしも勝っていたら、と宗麟自身が言った言葉
+description: |-
+  天正6年、1578年の11月12日、大友の軍は日向の耳川で島津に大敗し、大友の家の政治を動かす年寄6人のうち3人が討たれました。逃げてきた兵たちは、宣教師が王をキリシタンにしたので神仏の罰が当たったのだ、と言いました。
+
+  2年後の1580年、宗麟は、巡察師の宣教師に、耳川のことをこう語りました。2年前の敗戦は、ほかの人には神仏の罰に見えたが、自分にはデウスの特別な計らいに思われる。死んだ有力な家臣たちは、教えの大きな敵と結んでいた。もしも勝っていたら、王は彼らをどうすることもできず、彼らは教会を壊すまでやめなかっただろう。（宣教師メシヤの1580年の書簡、カリヤンの1579年の書簡。村上直次郎訳『耶蘇会士日本通信 豊後篇 下巻』1936年で読んだものです）
+
+  本編では、もしも大友宗麟が耳川の戦いで勝っていたら大友家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#大友宗麟', '#耳川の戦い', '#キリシタン大名', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/otomoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: otomoif_story_s5
+header:
+  tag: 大友宗麟（豊後の大名）
+  title: 耳川の大敗は、《特別な計らい》
+now:
+- {at: 大友宗麟は, text: 1580年　豊後, point: 1}
+- {at: 1578年, text: 天正6年11月12日　耳川, point: 0}
+- {at: 逃げてきた, text: 天正6年 冬　日向, point: 0}
+- {at: 1580年, text: 天正8年　豊後, point: 1}
+- {at: もしも耳川, text: もしも, point: 1}
+timeline:
+- {label: '1578'}
+- {label: '1580'}
+shots:
+  SOR: {kind: real, image: paintings/otomoif_vboard_sorin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《大友宗麟像》模写　16〜18世紀ごろ, must: 大友宗麟の肖像（額）}
+  O08: {kind: ai, file: otomoif/short/O08.jpg, focus: [0.5, 0.0], move: left, must: 川を渡った軍勢に伏兵が襲いかかる（耳川の想像）}
+  O08a: {kind: ai, file: otomoif/short/O08.jpg, focus: [0.38, 0.0], move: right, must: 崩れる大友の軍（年寄の死）}
+  O02: {kind: ai, file: otomoif/short/O02.jpg, focus: [0.5, 0.0], move: left, must: 冬の山道を逃げる兵}
+  SORa: {kind: real, image: paintings/otomoif_vboard_sorin.jpg, focus: [0.5, 0.45], move: in, zoom: 0.06, text_y: 0.8, credit: 実在の絵　《大友宗麟像》模写　16〜18世紀ごろ, must: 宗麟（力を取り戻す）}
+  O12: {kind: ai, file: otomoif/short/O12.jpg, focus: [0.5, 0.0], move: in, must: 座敷で剃髪の大名が宣教師に語る（宗麟と巡察師の想像）}
+  O12a: {kind: ai, file: otomoif/short/O12.jpg, focus: [0.38, 0.0], move: right, must: 宗麟が語る}
+  O06: {kind: ai, file: otomoif/short/O06.jpg, focus: [0.5, 0.0], move: left, text_y: 0.8, must: 板の間に並ぶ重臣たち（死んだ有力な家臣）}
+  O09: {kind: ai, file: otomoif/short/O09.jpg, focus: [0.5, 0.0], move: in, must: 和風の会堂の祭壇（豊後の教会）}
+  M2: {kind: ai, file: otomoif/short/M2.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（勝った軍勢の後ろ姿）}
+lines:
+  # fact: otomoif-22
+- 語り: "大友宗麟は、耳川の大敗を、｜《デウスの特別な計らい》だった、と語った。"
+  shots: [SOR, O08]
+  tone: 強調
+  pause: 0.15
+  # fact: otomoif-02
+- 語り: "天正6年、1578年の11月12日。日向の、耳川で、大友の軍は島津に大敗し、年寄6人のうち、3人が討たれた。"
+  shot: O08a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-16
+- 語り: "逃げてきた兵たちは、言った。宣教師が王をキリシタンにしたので、神仏の罰が当たったのだ。"
+  shot: O02
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-21
+- 語り: "それから2年。1580年、背いた武将の一人が討たれると、宗麟は、前の信用と力を取り戻した。"
+  shot: SORa
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-22
+- 語り: "同じ年の、宣教師メシヤの手紙によれば、宗麟は、巡察師の宣教師に、耳川のことを、こう語った。"
+  shot: O12
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-22
+- 語り: "2年前の敗戦は、ほかの人には、神仏の罰に見えた。けれど自分には、デウスの特別な計らいに思われる。"
+  shot: O12a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-22
+- 語り: "あの戦いで死んだ有力な家臣たちは、教えの大きな敵と、結んでいた。"
+  shot: O06
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-22
+- 語り: "勝っていたら、王は、彼らをどうすることもできなかった。彼らは、教会を壊すまで、やめなかっただろう。"
+  shot: O09
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも、耳川で勝っていたら、大友家は、かえって危うかったのか。"
+  shot: M2
+  tone: 疑問
+  pause: 0.15

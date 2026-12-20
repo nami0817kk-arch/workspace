@@ -1,0 +1,107 @@
+# 物語完結型ショート 大友宗麟if s3（2026-12-20）。本編 scripts/otomo-if-story.yaml（12/24 12:00 公開、https://youtu.be/aAeAGWXcDdg）の第3章（高城の囲みで、何が起きたのか）から。12/25 13:30 に予約。
+# 形式は shingen_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大友宗麟if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/otomo-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/otomoif/short/）。新しい絵は作らない。M の絵（もしもの場面）は「もしも」の行だけ。
+# 切り口：囲みのさなか、島津から「兵を引き揚げてほしい」（otomoif-11）→ 冬 高城を囲む（10・31）→ 指揮は田原親賢、宗麟は務志賀（10）→ 出どころは豊薩軍記を鶴賀城戦史が引く（11）→ 飫肥の千町を返す（11）→ 親賢は喜ぶ（11）→ 50騎あまりで攻めかかる（11）→ 本陣を寄せる頼みを親賢が止める（12）→ 11/12 義久が救いに来て、伏兵に崩れる（02）→ もしも。
+# 単一の出どころ：手紙の話は豊薩軍記だけ（鶴賀城戦史 1926 が引く）→ 語りで「軍記は書く」「豊薩軍記を鶴賀城戦史が引く」と言う。本陣の話は九州記（同じ本が引く）と宮崎県 1934。
+# 季節：天正6年10月上旬に務志賀へ着陣（豊薩軍記）、11月はじめ高城を囲む（世界大百科）。旧暦10〜11月＝冬。
+# 理解テスト：①大友家（田原親賢と宗麟）と島津の話 ②1578年の冬、日向の高城を囲んでいたとき、島津から手紙が届いた ③飫肥の千町を伊東に返すので兵を引いてほしい、という申し入れに親賢は喜んだが、武将の一人が攻めかかり、宗麟も務志賀を動かなかった ④11月12日、耳川を渡った大友の軍は伏兵に崩れた
+# 最後の問いの答え（推論）は本編の分岐1（伊東の家は日向に戻れた見込み）。
+title: 耳川の戦い｜島津から届いた手紙
+yt_title: 耳川の戦いの前、島津は大友に「兵を引き揚げてほしい」と手紙を送った、と軍記は書く　飫肥の千町を返すという申し入れ
+description: |-
+  天正6年、1578年の冬、大友の大軍は、日向で島津の家来が守る高城を囲んでいました。軍を率いたのは田原親賢。大友宗麟は、離れた務志賀の陣にとどまっていました。
+
+  軍記の豊薩軍記によれば、囲みのさなか、島津から親賢に手紙が届きます。伊東の元の領地のうち、飫肥の千町を伊東に返すので、兵を引き揚げてほしい。親賢は喜んで引き揚げを説きましたが、武将の一人が謀りごとだと反対し、手勢50騎あまりで高城へ攻めかかりました。11月12日、島津義久は全軍を挙げて高城を救いに来て、耳川を渡った大友の軍は伏兵に崩れます。（手紙の話は豊薩軍記、本陣の話は九州記。どちらも佐藤蔵太郎『鶴賀城戦史』1926年が引く形で読みました。戦いは世界大百科事典「耳川の戦」）
+
+  本編では、もしも大友宗麟が耳川の戦いで勝っていたら大友家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#耳川の戦い', '#大友宗麟', '#島津義久', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/otomoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: otomoif_story_s3
+header:
+  tag: 大友家と島津家（日向 高城）
+  title: 島津の手紙、《兵を引いて》
+now:
+- {at: 耳川の戦いの前, text: 天正6年 冬　日向 高城, point: 0}
+- {at: 1578年, text: 天正6年 冬　高城, point: 0}
+- {at: 宗麟は, text: 天正6年 冬　務志賀, point: 0}
+- {at: 豊薩軍記, text: 天正6年 冬　高城, point: 0}
+- {at: 11月12日, text: 天正6年11月12日　耳川, point: 1}
+- {at: もしも, text: もしも, point: 1}
+timeline:
+- {label: 囲み}
+- {label: 11月12日}
+shots:
+  O07: {kind: ai, file: otomoif/short/O07.jpg, focus: [0.5, 0.0], move: in, must: 川の向こうの丘の山城を囲む陣（高城の想像）}
+  LT1: {kind: ai, file: otomoif/short/LT1.jpg, focus: [0.5, 0.0], move: in, must: 行灯の文机に広げた書状}
+  O07a: {kind: ai, file: otomoif/short/O07.jpg, focus: [0.62, 0.0], move: left, must: 高城を囲む陣幕と陣小屋}
+  O01: {kind: ai, file: otomoif/short/O01.jpg, focus: [0.75, 0.0], move: left, must: 務志賀の陣の剃髪の大名（宗麟の想像）}
+  LT1a: {kind: ai, file: otomoif/short/LT1.jpg, focus: [0.38, 0.0], move: right, must: 書状と朱の印（島津からの手紙）}
+  LT1b: {kind: ai, file: otomoif/short/LT1.jpg, focus: [0.62, 0.0], move: left, must: 書状（飫肥の千町を返す）}
+  O06: {kind: ai, file: otomoif/short/O06.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 板の間の軍議（引き揚げを説く・反対する）}
+  O07b: {kind: ai, file: otomoif/short/O07.jpg, focus: [0.38, 0.0], move: right, must: 高城へ攻めかかる}
+  O01a: {kind: ai, file: otomoif/short/O01.jpg, focus: [0.62, 0.0], move: left, must: 務志賀の陣の篝火}
+  O08: {kind: ai, file: otomoif/short/O08.jpg, focus: [0.5, 0.0], move: left, must: 川を渡った軍勢に伏兵が襲いかかる（耳川の想像）}
+  M2: {kind: ai, file: otomoif/short/M2.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（勝った軍勢の後ろ姿）}
+lines:
+  # fact: otomoif-11
+- 語り: "耳川の戦いの前、島津から大友の大将へ、｜《兵を引き揚げてほしい》という手紙が届いた、と軍記は書く。"
+  shots: [O07, LT1]
+  tone: 強調
+  pause: 0.15
+  # fact: otomoif-10, otomoif-31
+- 語り: "天正6年、1578年の冬。大友の軍は、日向で、島津の家来が守る高城を囲んでいた。"
+  shot: O07a
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-10
+- 語り: "軍を率いたのは、田原親賢。宗麟は、離れた務志賀の陣に、とどまっていた。"
+  shot: O01
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-11
+- 語り: "豊薩軍記という軍記を、大正15年の鶴賀城戦史が引く。手紙は、親賢に宛てたものだった。"
+  shot: LT1a
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-11
+- 語り: "伊東の元の領地のうち、飫肥の千町を、伊東に返す。兵を引き揚げてほしい。"
+  shot: LT1b
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-11
+- 語り: "親賢は喜び、兵を収めて帰るべきだ、と説いた。"
+  shot: O06
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-11
+- 語り: "ところが武将の一人が、謀りごとだと反対し、手勢50騎あまりで、高城へ攻めかかった。"
+  shot: O07b
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-12
+- 語り: "前線の大将たちは、本陣を耳川まで寄せてほしい、と頼んだ。けれど親賢が止め、宗麟は動かなかった。"
+  shot: O01a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-02
+- 語り: "11月12日。島津義久が、全軍で救いに来る。耳川を渡った大友の軍は、伏兵に崩れた。"
+  shot: O08
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも、耳川で勝っていたら、伊東の家は、日向に戻れたのか。"
+  shot: M2
+  tone: 疑問
+  pause: 0.15

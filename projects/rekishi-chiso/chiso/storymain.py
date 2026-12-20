@@ -1922,6 +1922,8 @@ def description(plan: "Plan", config: dict) -> str:
         if c.kind in ("frame", "part") and c.ref not in refs:
             refs.append(c.ref)
     for part in look.get("parts") or []:
+        if part.get("image") and part["image"] not in refs and not str(part["image"]).startswith("ai:"):
+            refs.append(part["image"])                   # 史料の頁（doc）も出典に載せる（12-20、人相書が漏れた）
         for it in part.get("items") or []:
             if part.get("type") == "names" and len(it) > 2 and it[2] and it[2] not in refs and not str(it[2]).startswith("ai:"):
                 refs.append(it[2])

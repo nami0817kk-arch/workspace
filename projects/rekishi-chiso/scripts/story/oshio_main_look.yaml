@@ -1,0 +1,224 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：大塩平八郎（scripts/oshio-story.yaml）。chiso/storymain.py が読む。
+# 12-20 後半担当が作成（12/25 19:00 公開予定）。yamaguchi_xmas の look を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：O は Gemini（Chrome の web 版、12-20）。頼む文：1837年（天保8年）の大坂・日本の歴史画の絵画調（油彩風）・写真や実写風にしない・
+#   文字・家紋・洋風の物なし・武士は月代と髷と羽織袴・町人は町人髷・女性は江戸後期の日本髪・炎のオレンジ一色にしない・斬る場面と遺体は描かない。
+#   季節（旧暦）：乱は天保8年2月19日＝春、美吉屋は2月24日〜3月27日＝春。施し（O17）は挙兵の前＝2月初め（冬の終わり）。
+#   大塩は44〜45歳ほど（人相書は45、6歳）。美吉屋では頭を剃った僧の姿（台本 91・110 行）なので、O01・O03・O18 は剃髪の40代半ばの男。
+#   1837年の大坂城に天守は無い（描かない）。R・BKS・CEND は過去の回の AI 絵の流用（scene の括弧）。
+#   実在の絵：菊池容斎の大塩の肖像、広重『浪花名所図会』（1834ごろ）2枚、檄文の写し・人相書（早稲田大学図書館）の頁。
+script: scripts/oshio-story.yaml
+out: oshio_story_main
+art_dir: out/story/oshio/main
+main_art_dir: out/story/oshio/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物像は、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 乱のあと37日、男はどこにいたのか, now: 1837年, dates: {4: 1837年2月19日}}
+  1: {label: 第1章 火は、奉行を討ったあとのはずだった, now: 1837年2月, dates: {10: 1830年, 11: 1837年2月, 12: 1837年2月17日, 14: 1837年2月18日, 20: 1837年2月19日}}
+  2: {label: 第2章 米と金は、火の中の灰となる, now: 1837年2月, dates: {51: 1837年2月19日}}
+  3: {label: 第3章 天神橋は、落とされていた, now: 1837年2月19日, dates: {}}
+  4: {label: 第4章 町は、どれだけ焼けたのか, now: 1837年2月, dates: {}}
+  5: {label: 第5章 火の中に入る覚悟, now: 1837年2月19日, dates: {99: 1837年2月22日, 103: 1837年3月, 105: 1837年2月24日}}
+  6: {label: 第6章 時節が、来ていない, now: 1837年2月24日, dates: {}}
+  7: {label: 第7章 米が、多すぎる, now: 1837年3月, dates: {134: 1837年3月26日, 135: 1837年3月27日}}
+  8: {label: まとめ なぜ、大塩平八郎は大坂の町を焼いたのか, now: null, dates: {}}
+no_tag_from: 153
+
+references:
+  - "幸田成友『大塩平八郎』（1910）・大塩平八郎『大鹽平八郞檄文』（1837）・国史研究会『浮世の有様』（1917）"
+
+credits:
+  paintings/oshio_portrait_yosai.jpg: 菊池容斎「大塩平八郎像」（大阪城天守閣蔵）
+  paintings/oshio_hachikenya_hiroshige.jpg: 歌川広重『浪花名所図会』八けん屋着船之図（国立国会図書館）
+  paintings/oshio_dojima_hiroshige.jpg: 歌川広重『浪花名所図会』堂じま米あきない（国立国会図書館）
+  paintings/oshio_gekibun_utsushi_p1.jpg: 『大塩平八郎挙兵檄文写』（国立国会図書館）
+  paintings/oshio_ninsougaki_p1.jpg: 『大塩平八郎等人相書』（早稲田大学図書館）
+ai:
+  O01: {scene: 1837年春（旧暦2〜3月）の夜、美吉屋の離れの座敷。外した戸板の穴に布団の綿、横に積んだ綿、正座する剃髪の40代半ばの男（大塩の想像図）と火鉢の炭火, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O02: {scene: 1837年春の夜、大坂の町なかの商家の表（瓦屋根の町家・格子・土蔵。美吉屋の想像図）、人物なし, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O03: {scene: 1837年2月24日の夜、商家の土間。手燭の町人の主人（五郎兵衛の想像図）と、合羽に脇差の剃髪の男2人（大塩父子の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O04: {scene: 1837年2月（春）の早朝、天満の与力の屋敷町。板塀と土塀と門、白梅、朝もや, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O05: {scene: 1837年2月19日（春）の朝、天満。塀を引き倒して出る一党、車の大筒、無地の白い旗、後ろの屋敷の煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O06: {scene: 1837年2月19日（春）の昼、大坂の家並みの上に立ちのぼる煙の遠景、屋根の上の町人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O07: {scene: 1837年2月（春）の夜、町奉行所の門のくぐり戸。提灯の同心と若者2人が書状を差し出す, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O08: {scene: 1837年2月19日（春）の夜明け前、大川の木の橋（天満橋の想像図）をはだしで走る羽織袴の武士の後ろ姿、遠くに大坂城の石垣（天守なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O09: {scene: 1837年2月19日（春）の昼、南の端を落とされた長い木の橋（天神橋の想像図）と、たもとで止まる一党の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O10: {scene: 1837年2月19日（春）の昼、北船場の大商人の店の通り。店の奥の黒い煙、逃げる町人、遠くの一党, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O11: {scene: 1837年2月19日（春）の昼、町の通り。鉄砲を撃つ陣笠の同心と硝煙、跳ねる馬から落ちかける奉行（堀の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O12: {scene: 1837年2月19日（春）の夕方、大坂の川を漂う小舟。頭巾の男たち、槍を川に捨てる、遠くの煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O13: {scene: 1837年2月19日（春）の朝、淀川を下る三十石船の乗り合いの旅人の後ろ姿、大坂の方の煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O14: {scene: 1837年2月（春）、火事のあとの大坂の焼け跡。焦げた柱と瓦、焼け残った土蔵、立ちすくむ町人の家族, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O15: {scene: 1837年2月（春）、焼け跡の近くのお救い小屋。粥を受け取る焼け出された町人の列, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O16: {scene: 1837年2月（春）、摂津の村の神社。貼り紙（字は読めない）の前の百姓たちと、読み聞かせる庄屋, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O17: {scene: 1837年2月初め（冬の終わり）、天満の屋敷の門前。紙の包みを貧しい人々に手渡す羽織袴の武士たち（施行の想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O18: {scene: 1837年2月（春）、山あいの街道の剃髪の僧の姿の男2人（大塩父子の想像図）と、遠くの柵と見張り, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O19: {scene: 1837年2月（春）の夜、藩の蔵屋敷の門前。手配書（字は読めない）を門番に手渡す役人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O20: {scene: 1837年2〜3月（春）の昼、大坂の路地の茶店で声をひそめて話す町人たち, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O22: {scene: 1837年3月27日（春）の明け方、商家を取り囲む火消しの人足（半纏に字・紋なし）と陣笠の捕り手, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O23: {scene: 1837年3月27日（春）の明け方、離れの戸の隙間から吹き出す白い煙と、庭で身構える捕り手と火消し（人の姿は戸の中に無い）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O24: {scene: 1837年春の夜、離れの座敷の隅。七輪の炭火と土鍋の飯、紙の袋の米、男の手元だけ, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O25: {scene: 1837年ごろの大坂の大商人の店の奥の帳場。帳面とそろばん、千両箱と米俵、座る商人, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  O27: {scene: 1837年春、商家の庭の奥の土壁の小さな離れ（美吉屋の離れの想像図）。重い木の戸、人物なし, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 町奉行所の黒い長屋門と、門の前の同心の後ろ姿（流用 asaemon G02。大坂の町奉行所として。季節の物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 米屋の店先、積まれた米俵と升、白米（流用 nagaya_if B16。季節の物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 yamaguchi-xmas BKS＝nobunaga-itai R13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの町並みと川、右は空の余白（流用 igamono CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:O01 wide
+- 1 ai:O02 wide
+- 2 ai:O01 right
+- 3 ai:O06 wide
+- 4 ai:O04 wide
+- 5 ai:O04 left
+- 6 ai:R01 wide
+- 7 ai:O04 right
+- 8 ai:O07 wide
+- 9 frame:paintings/oshio_portrait_yosai.jpg
+- 11 ai:R01 left
+- 12 ai:O07 wide
+- 13 ai:R01 right
+- 14 frame:paintings/oshio_gekibun_utsushi_p1.jpg
+- 15 ai:O07 left
+- 16 ai:O07 right
+- 17 ai:R01 wide
+- 18 ai:O08 wide
+- 19 ai:O04 left
+- 20 ai:O05 wide
+- 21 ai:O05 right
+- 22 ai:O06 left
+- 23 ai:O05 left
+- 24 ai:O05 wide
+- 25 ai:O06 wide
+- 26 ai:O17 wide
+- 27 ai:O17 right
+- 28 ai:R01 wide
+- 29 ai:R01 left
+- 30 ai:O06 right
+- 31 ai:O17 left
+- 32 frame:paintings/oshio_gekibun_utsushi_p1.jpg
+- 33 ai:O17 wide
+- 35 ai:O17 left
+- 36 frame:paintings/oshio_gekibun_utsushi_p1.jpg
+- 37 ai:O16 wide
+- 38 frame:paintings/oshio_dojima_hiroshige.jpg
+- 39 ai:R02 wide
+- 40 ai:R02 right
+- 41 ai:O25 wide
+- 42 ai:O25 right
+- 43 ai:O16 left
+- 44 ai:O06 wide
+- 45 ai:O25 left
+- 46 ai:O06 left
+- 47 ai:O16 wide
+- 48 frame:paintings/oshio_gekibun_utsushi_p1.jpg
+- 50 ai:O16 right
+- 51 ai:O05 wide
+- 52 ai:O05 right
+- 53 ai:O09 wide
+- 56 ai:O10 wide
+- 57 ai:O10 right
+- 58 ai:O11 left
+- 59 ai:R01 left
+- 60 ai:O11 right
+- 61 ai:O10 left
+- 62 ai:O11 wide
+- 63 ai:O06 wide
+- 64 ai:O10 wide
+- 65 ai:O12 wide
+- 66 ai:O13 wide
+- 67 ai:O13 right
+- 68 ai:O13 left
+- 69 ai:O06 wide
+- 70 ai:O14 wide
+- 73 ai:O14 right
+- 74 ai:O14 left
+- 76 ai:O14 wide
+- 77 ai:O15 wide
+- 78 ai:O14 right
+- 79 ai:O15 left
+- 80 ai:O06 left
+- 81 ai:O14 wide
+- 82 ai:O12 wide
+- 83 ai:O12 right
+- 84 frame:paintings/oshio_hachikenya_hiroshige.jpg
+- 85 ai:O12 left
+- 86 frame:paintings/oshio_hachikenya_hiroshige.jpg
+- 87 ai:O12 right
+- 88 ai:O12 left
+- 89 ai:O06 right
+- 90 ai:O12 wide
+- 91 ai:O18 wide
+- 92 ai:O18 left
+- 94 ai:O19 wide
+- 95 ai:R01 right
+- 96 ai:O19 left
+- 97 ai:O05 right
+- 98 ai:O20 wide
+- 99 frame:paintings/oshio_hachikenya_hiroshige.jpg
+- 101 ai:O20 wide
+- 102 ai:O20 right
+- 103 ai:O18 left
+- 104 ai:O18 wide
+- 105 ai:O02 wide
+- 106 ai:O02 left
+- 107 ai:BKS wide
+- 108 ai:BKS right
+- 109 ai:O02 wide
+- 110 ai:O03 wide
+- 111 ai:O03 right
+- 112 ai:O02 right
+- 113 ai:BKS left
+- 114 ai:O03 wide
+- 115 ai:O03 left
+- 116 ai:O01 left
+- 117 ai:O01 wide
+- 118 ai:O27 wide
+- 119 ai:O24 wide
+- 120 ai:O03 right
+- 121 ai:O01 right
+- 122 ai:O01 wide
+- 123 ai:O03 left
+- 124 ai:O27 wide
+- 125 ai:O27 left
+- 126 ai:O01 wide
+- 127 ai:O24 right
+- 128 ai:R02 wide
+- 129 ai:O20 left
+- 130 ai:O24 left
+- 131 ai:BKS wide
+- 132 ai:O24 right
+- 133 ai:R01 wide
+- 134 ai:BKS right
+- 135 ai:O22 wide
+- 136 ai:O22 right
+- 137 ai:O27 wide
+- 138 ai:O27 right
+- 139 ai:O23 wide
+- 140 ai:O23 right
+- 141 ai:O22 wide
+- 142 ai:O22 left
+- 143 ai:R01 right
+- 144 ai:O01 left
+- 145 ai:O06 wide
+- 146 ai:O01 wide
+- 147 ai:O05 wide
+- 148 ai:O05 right
+- 149 ai:O12 wide
+- 150 ai:O01 right
+- 151 ai:O15 wide
+- 152 ai:O15 right
+- 153 ai:O15 left
+- end ai:CEND wide
+figure_extend:
+- {line: 71, from: 71, to: 72}
+figures: []
+parts:
+- {type: doc, from: 96, to: 96, image: paintings/oshio_ninsougaki_p1.jpg, box: [0.15, 0.03, 0.39, 0.56], source: 『大塩平八郎等人相書』（早稲田大学図書館）, note: 年のころ45、6歳}
+focus: {}
+fx: {}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 53, note: 天神橋の地図}
+- {line: 121, note: 布団の綿}
+- {end: true, note: 終了画面}

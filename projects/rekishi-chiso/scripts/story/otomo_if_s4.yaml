@@ -1,0 +1,102 @@
+# 物語完結型ショート 大友宗麟if s4（2026-12-20）。本編 scripts/otomo-if-story.yaml（12/24 12:00 公開、https://youtu.be/aAeAGWXcDdg）の第5章（家臣たちは、なぜ離れていったのか）と第6章（豊後の臆病者）から。12/25 16:30 に予約。
+# 形式は shingen_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大友宗麟if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/otomo-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/otomoif/short/）、
+#   秀吉の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/otomoif_vboard_hideyoshi.jpg）。新しい絵は作らない。M の絵（もしもの場面）は「もしも」の行だけ。
+# 切り口：義統「自分が臆病なのは分かっている」→14年後「豊後の臆病者」（otomoif-19・27）→ 耳川のあと肥後の領主が迫る（19）→ 神仏に誓い、弁明（19）→ 1593年正月 鳳山（26）→ 小西が平壌から鳳山へ（26）→ 義統はすでに退いていた（26）→ 秀吉の書付（27）→ もしも。
+# 計算：天正6＝1578、文禄2＝1593。弁明はカリヤン 1579年12月10日の書簡にある（1579年）→ 1593年＝14年。改易は文禄2年5月1日（28）。旧暦正月＝春だが朝鮮北部は凍った川（日本戦史「大同江ノ氷ヲ涉リ」）。
+# 書付と鳳山は参謀本部『日本戦史 朝鮮役』1924年（概要欄に書く）。
+# 理解テスト：①大友義統（宗麟の子）の話 ②耳川の大敗のあと、1579年の手紙に残る弁明と、1593年正月の朝鮮の鳳山 ③肥後の領主に迫られて神仏に誓い「自分が臆病なのは分かっている」と言った。鳳山では平壌が囲まれたと聞いて城を捨てた ④秀吉は国を召し上げると書き「豊後の臆病者」と結んだ
+# 最後の問いの答え（推論）は本編の分岐3。
+title: 大友義統｜「臆病なのは分かっている」
+yt_title: 大友義統は「自分が臆病なのは分かっている」と言った　14年後、秀吉は義統を「豊後の臆病者」と書いた
+description: |-
+  天正6年、1578年の耳川の大敗のあと、肥後の領主の一人が、大友家の当主の義統に迫りました。キリシタンを庇うのをやめ、神仏に誓わなければ従わない、と。義統は神仏に誓い、宣教師には、自分が臆病なのは分かっているが、国をすべて失わないためにはほかに方法がなかった、と弁明しました。（宣教師カリヤンの1579年の書簡。村上直次郎訳『耶蘇会士日本通信 豊後篇 下巻』1936年）
+
+  文禄2年、1593年の正月。朝鮮の鳳山を守っていた義統は、平壌が明の大軍に囲まれたと聞いて驚き、小西行長が鳳山にたどり着く前に、城を捨てて退いていました。秀吉は書付で義統を責め、国を召し上げると書き、最後を「豊後の臆病者へ申し聞かせよ」と結びます。（参謀本部『日本戦史 朝鮮役』1924年）
+
+  本編では、もしも大友宗麟が耳川の戦いで勝っていたら大友家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#大友義統', '#大友宗麟', '#豊臣秀吉', '#文禄の役', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/otomoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: otomoif_story_s4
+header:
+  tag: 大友義統（宗麟の子）
+  title: 「臆病なのは、《分かっている》」
+now:
+- {at: 大友義統は, text: 1579年の手紙, point: 0}
+- {at: 1578年, text: 天正6年 耳川のあと　豊後, point: 0}
+- {at: 1593年, text: 文禄2年正月　朝鮮 鳳山, point: 1}
+- {at: 平壌で, text: 文禄2年正月　平壌から鳳山へ, point: 1}
+- {at: 秀吉は書付で, text: 文禄2年　秀吉の書付, point: 1}
+- {at: もしも, text: もしも, point: 1}
+timeline:
+- {label: '1579'}
+- {label: '1593'}
+shots:
+  O11: {kind: ai, file: otomoif/short/O11.jpg, focus: [0.5, 0.0], move: in, must: 上座の若い当主（義統の想像）と使い}
+  HID: {kind: real, image: paintings/otomoif_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》1600年ごろ, must: 豊臣秀吉の肖像（額）}
+  O11a: {kind: ai, file: otomoif/short/O11.jpg, focus: [0.38, 0.0], move: right, must: 書状を差し出す旅姿の使い（肥後の領主の申し入れ）}
+  MSW: {kind: ai, file: otomoif/short/MSW.jpg, focus: [0.5, 0.0], move: left, must: 宣教師が書状をしたためる（カリヤンの手紙）}
+  O11b: {kind: ai, file: otomoif/short/O11.jpg, focus: [0.62, 0.0], move: in, must: 若い当主（義統の弁明）}
+  O14: {kind: ai, file: otomoif/short/O14.jpg, focus: [0.5, 0.0], move: in, must: 雪の朝鮮の山あいの城（鳳山の想像）}
+  O13: {kind: ai, file: otomoif/short/O13.jpg, focus: [0.5, 0.0], move: left, must: 凍った大きな川を渡る日本の軍勢（平壌から）}
+  O14a: {kind: ai, file: otomoif/short/O14.jpg, focus: [0.38, 0.0], move: right, must: 開いた門、人も旗もない城（鳳山を捨てた）}
+  HIDa: {kind: real, image: paintings/otomoif_vboard_hideyoshi.jpg, focus: [0.5, 0.45], move: in, zoom: 0.06, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》1600年ごろ, must: 秀吉（書付で責める）}
+  M2: {kind: ai, file: otomoif/short/M2.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（勝った軍勢の後ろ姿）}
+lines:
+  # fact: otomoif-19, otomoif-27
+- 語り: "大友義統は、《自分が臆病なのは分かっている》と言った。｜14年後、秀吉は、義統を、《豊後の臆病者》と書いた。"
+  shots: [O11, HID]
+  tone: 強調
+  pause: 0.15
+  # fact: otomoif-02, otomoif-19
+- 語り: "1578年の、耳川の大敗のあと。肥後の領主の一人が、当主の義統に迫った。キリシタンを庇うのをやめ、神仏に誓わなければ、従わない。"
+  shot: O11a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-19
+- 語り: "義統は神仏に誓い、宣教師に、こう弁明した、と1579年の手紙は書く。"
+  shot: MSW
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-19
+- 語り: "自分が臆病なのは分かっている。けれど、国をすべて失わないためには、ほかに方法がなかった。"
+  shot: O11b
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-26
+- 語り: "文禄2年、1593年の正月。義統は、秀吉の朝鮮出兵で、鳳山という城を守っていた。"
+  shot: O14
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-26
+- 語り: "平壌で明の大軍に囲まれた小西行長は、凍った川を渡り、鳳山へたどり着く。"
+  shot: O13
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-26
+- 語り: "ところが義統は、平壌が囲まれたと聞いて驚き、すでに鳳山を捨てて、退いていた。"
+  shot: O14a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-27
+- 語り: "秀吉は書付で、国を召し上げると書き、最後を、豊後の臆病者へ申し聞かせよ、と結んだ。"
+  shot: HIDa
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも、耳川で勝っていたら、この言葉は、書かれずに済んだのか。"
+  shot: M2
+  tone: 疑問
+  pause: 0.15

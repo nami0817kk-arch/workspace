@@ -1,0 +1,116 @@
+# 物語完結型ショート 日本最初のクリスマス s2（2026-12-20）。本編 scripts/yamaguchi-xmas-story.yaml（12/24 19:00 公開、https://youtu.be/pqHWf-FCUvA）の第2章（1551年の秋、山口の謀反）から。12/25 12:30 に予約。
+# 形式は nobunaga_itai_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（山口のクリスマス_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/yamaguchi-xmas-story.images.yaml で全部 ok。12-19 に作り直したミサ・少年・食事・トーレスは新しい版）の上に鏡写しの余白を足した版（out/story/yamaguchi-xmas/short/）。新しい絵は作らない。
+# X03（ミサ）・X09（寺の一室）は宣教師が畳・板の間で黒い靴を履いているので使わない。X02 は右端の結い上げ髪の女性が映らないよう左寄りに切る。
+# 季節：天文20年8月28日は旧暦8月＝秋（語りでは季節を言わない）。日付は「日本の暦で8月28日」（トーレスの手紙の注）。
+# 兵は宣教師を「囲んだ」のではなく、途中で「出会った」（手紙は「行會ひ」）。寺へは「友人が僧に案内させた」（かくまった、と言い切らない）。カトンドノの名は出さない。
+# 戦が止んだのは「国王が死んで」（フェルナンデス）。国王＝大内義隆（コトバンク：天文20年9月1日、大寧寺で自害）。
+# 理解テスト：①日本最初のクリスマスの前の年、山口の宣教師たちの話 ②1551年、日本の暦の8月28日、山口の町で兵の隊に出会う ③寺の一角の部屋に2日、小さな家に5日身を隠した ④町は8日間火と血の中、大内義隆の死で戦は止み、キリシタンは一人も死ななかった
+# 最後の問いの答え（1年あとの同じ月日＝天文21年8月28日の、寺を建てる許しの文書）は本編 第2章の終わり・第3章。このショートでは言わない。
+title: 日本最初のクリスマス｜前の年「殺すか追い出すか」
+yt_title: 日本最初のクリスマスの前の年、宣教師は兵に「殺すか、追い出すか」と言われた　1551年の山口、町は8日間「火と血の中」
+description: |-
+  日本で初めてクリスマスを祝ったと記録されるのは、1552年の山口です。その前の年、1551年の日本の暦で8月28日、神父コスメ・デ・トーレスたちは持ち物を隠して友人の家へ向かう途中、武装した兵の隊に出会い、「天竺人」と呼ばれて「この戦はお前たちが仏を悪く言ったから起きた。殺すか、ここから追い出すかだ」と言われました。
+
+  宣教師たちは、友人が案内させた仏教の寺の一角の部屋に二日二晩、そのあと幅3歩・長さ4歩の小さな家に5日いました。修道士フアン・フェルナンデスは「町は8日間、火と血の中にあった」と書き、戦は国王（大名の大内義隆）が死んで止みました。トーレスは、町のキリシタンは一人も死ななかったと書き足しています。
+
+  出どころ：村上直次郎 訳註『耶蘇会士日本通信 豊後篇 上巻』（1936年）所収のトーレスとフェルナンデスの1551年10月20日付の書簡、コトバンク「大内義隆」。
+
+  本編では、なぜ記録に残る日本最初のクリスマスが戦国の山口だったのかを、当時の手紙からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#クリスマス'
+- '#戦国時代'
+- '#大内義隆'
+- '#山口'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/yamaguchi-xmas
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yamaguchi_xmas_story_s2
+header:
+  tag: 日本最初のクリスマス（その前の年）
+  title: 宣教師は、《殺すか追い出すか》
+now:
+- {at: 日本で初めて, text: 1552年 山口, point: 1}
+- {at: その前の年, text: 1551年 山口, point: 0}
+- {at: それから1年あと, text: 1552年 山口, point: 1}
+timeline:
+- {label: '1551'}
+- {label: '1552'}
+cards:
+  - type: year
+    from: 町は8日間
+    until: 戦は
+    big: 8日間
+    sub: 火と血の中（フェルナンデスの手紙）
+    text_y: 0.70
+shots:
+  T1: {kind: ai, file: yamaguchi-xmas/short/X15.jpg, focus: [0.5, 0.0], move: in, must: 夕暮れの寺の大屋根（山口の町の想像）}
+  W1: {kind: ai, file: yamaguchi-xmas/short/X08.jpg, focus: [0.5, 0.0], move: in, must: 秋の通りで兵の隊と向き合う黒い修道服の宣教師2人}
+  W2: {kind: ai, file: yamaguchi-xmas/short/X08.jpg, focus: [0.42, 0.0], move: left, must: 宣教師2人（持ち物を隠し、友人の家へ）}
+  W3: {kind: ai, file: yamaguchi-xmas/short/X08.jpg, focus: [0.75, 0.0], move: right, must: 弓矢と槍の具足の兵}
+  W4: {kind: ai, file: yamaguchi-xmas/short/X08.jpg, focus: [0.2, 0.0], move: right, must: 弓矢を負う兵（天竺人と呼んだ）}
+  F1: {kind: ai, file: yamaguchi-xmas/short/BURN.jpg, focus: [0.5, 0.0], move: in, must: 夜、燃える家並みと松明の兵（この戦は）}
+  M1: {kind: ai, file: yamaguchi-xmas/short/MONK.jpg, focus: [0.55, 0.0], move: in, must: 寺の老僧（寺の僧たちは嫌がった）}
+  T2: {kind: ai, file: yamaguchi-xmas/short/X15.jpg, focus: [0.68, 0.0], move: left, must: 寺の大屋根と松（寺の一角の部屋に二日二晩）}
+  W5: {kind: ai, file: yamaguchi-xmas/short/X08.jpg, focus: [0.45, 0.0], move: in, must: 宣教師2人の顔（探して殺そうとした）}
+  F3: {kind: ai, file: yamaguchi-xmas/short/BURN.jpg, focus: [0.35, 0.0], move: right, must: 夜の火と川を渡る兵（8日間、火と血）}
+  L1: {kind: ai, file: yamaguchi-xmas/short/LET.jpg, focus: [0.5, 0.0], move: in, must: 1551年秋の夜、寺の一室で手紙を書く神父（トーレスの想像図）}
+  D1: {kind: ai, file: yamaguchi-xmas/short/DOC.jpg, focus: [0.5, 0.0], move: in, must: 文机に広げた書状と朱の印（1年あとに受け取ったもの）}
+lines:
+  # fact: xmas-28, xmas-11
+- 語り: "日本で初めてクリスマスを祝ったと、記録される町、山口。｜その前の年、宣教師たちは、兵に、《殺すか、追い出すか》と言われた。"
+  shots: [T1, W1]
+  tone: 強調
+  pause: 0.15
+  # fact: xmas-11
+- 語り: "1551年、日本の暦で8月28日。神父のトーレスたちは、友人の家へ向かう途中、｜弓矢と槍を持った、兵の隊に出会った。"
+  shots: [W2, W3]
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-11
+- 語り: "トーレスの手紙によれば、兵たちは、天竺人と呼んだ。｜この戦は、お前たちが、仏を悪く言ったから起きたのだ。"
+  shots: [W4, F1]
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-12
+- 語り: "案内された先は、仏教の《寺》。僧たちは、悪魔だと言って、嫌がった。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-12
+- 語り: "寺の一角の部屋に、二日二晩。恐ろしさは、大きかった。"
+  shot: T2
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-13
+- 語り: "次は、幅3歩、長さ4歩の、小さな家に5日。みなが、宣教師を探して、殺そうとした。"
+  shot: W5
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-15
+- 語り: "町は8日間、《火と血の中》にあった、と修道士は書く。"
+  shot: F3
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-15, xmas-17, xmas-14
+- 語り: "戦は、大名の大内義隆が死んで、止んだ。けれど、町のキリシタンは、一人も死ななかった。"
+  shot: L1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-11, xmas-19（答えは本編 第3章：寺を建てる許しの文書）
+- 語り: "それから1年あとの、同じ8月28日。宣教師たちが受け取ったものは、何か。"
+  shot: D1
+  tone: 疑問
+  pause: 0.15

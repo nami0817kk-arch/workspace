@@ -1,0 +1,121 @@
+# 物語完結型ショート 日本最初のクリスマス s4（2026-12-20）。本編 scripts/yamaguchi-xmas-story.yaml（12/24 19:00 公開、https://youtu.be/pqHWf-FCUvA）の第4章（これは日本で最初のクリスマスか・暦）から。12/25 17:30 に予約。
+# 形式は nobunaga_itai_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（山口のクリスマス_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/yamaguchi-xmas-story.images.yaml で全部 ok。12-19 に作り直したミサ・少年・食事・トーレスは新しい版）の上に鏡写しの余白を足した版（out/story/yamaguchi-xmas/short/）。新しい絵は作らない。
+# X03（ミサ）・X09（寺の一室）は宣教師が畳・板の間で黒い靴を履いているので使わない。X02 は右端の結い上げ髪の女性が映らないよう左寄りに切る。
+# 計算：手紙の降誕祭＝ユリウス暦1552年12月25日。16世紀のユリウス暦とグレゴリオ暦の差は10日 → 12月25日＋10日＝1553年1月4日（本編と同じ）。日本の暦は村上直次郎の注で天文21年12月10日。
+# 「日本で最初」は言い切らない：言えるのは「この書簡集の手紙で、祝った様子が書かれているのは1552年の山口が最初」まで（本編 第4章と同じ）。堀井憲一郎は「推し量る」「資料は無い」の両方を言う。
+# 1549年8月15日（鹿児島に着いた日）はザビエルの手紙の日付のまま。
+# 理解テスト：①日本で初めてクリスマスを祝ったと記録される日の日付の話 ②1552年、戦国の山口の降誕祭。手紙の日付は12月25日（ユリウス暦） ③日本の暦では天文21年12月10日、今の暦では1553年1月4日 ④1549年の鹿児島で祝ったかは資料が無く分からない。言えるのは、書簡集で祝った様子が残る最初が1552年の山口
+# 最後の問いの答え（夜通しの読み聞かせ・鶏の鳴くころのミサ・6回のミサ・食事）は本編 第5章。このショートでは言わない。
+title: 日本最初のクリスマス｜今の暦では1月4日
+yt_title: 日本で初めてクリスマスを祝ったと記録される日は、今の暦では1553年1月4日だった　1552年の山口、宣教師の手紙の「12月25日」
+description: |-
+  日本で初めてクリスマスを祝ったと記録されるのは、1552年の山口です。宣教師の手紙の日付は12月25日ですが、これは当時のヨーロッパの暦（ユリウス暦）のもの。村上直次郎の注では日本の暦で天文21年12月10日、今の暦（グレゴリオ暦）に直すと、年が明けた1553年1月4日にあたります。
+
+  ザビエルの一行が鹿児島に着いたのは、それより前の1549年8月15日。コラムニストの堀井憲一郎は、鹿児島で年を越した一行は降誕祭を祝っていただろうと推し量りながら、資料は無いとも書いています。言えるのは、この書簡集の手紙で祝った様子が書かれているのは、1552年の山口が最初だということです。
+
+  出どころ：村上直次郎 訳註『耶蘇会士日本通信 豊後篇 上巻』（1936年）、堀井憲一郎「日本初のクリスマスはザビエルが1549年に鹿児島で実施したはずだ」（現代ビジネス、2025年）、山口市「市報やまぐち」2025年11月15日号。
+
+  本編では、なぜ記録に残る日本最初のクリスマスが戦国の山口だったのかを、当時の手紙からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#クリスマス'
+- '#戦国時代'
+- '#ザビエル'
+- '#山口'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/yamaguchi-xmas
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yamaguchi_xmas_story_s4
+header:
+  tag: 日本最初のクリスマス（暦）
+  title: その日は、今の暦で《1月4日》
+now:
+- {at: クリスマスの今日, text: 1552年 山口, point: 1}
+- {at: ザビエルの一行が, text: 1549年 鹿児島, point: 0}
+- {at: 言えるのは, text: 1552年 山口, point: 1}
+timeline:
+- {label: '1549'}
+- {label: '1552'}
+cards:
+  - type: versus
+    from: 今の暦に直すと年が
+    until: では本当に
+    left: {tag: 手紙の日付（ユリウス暦）, big: 12月25日, dots: 1, color: blue}
+    right: {tag: 今の暦（1553年）, big: 1月4日, dots: 1, color: red}
+    mid: →
+    text_y: 0.66
+shots:
+  R1: {kind: ai, file: yamaguchi-xmas/short/X01.jpg, focus: [0.5, 0.0], move: in, must: 雪の夜の座敷に集まる人々と修道士（1552年の降誕祭）}
+  T1: {kind: ai, file: yamaguchi-xmas/short/X15.jpg, focus: [0.5, 0.0], move: left, must: 冬の夕暮れの寺の大屋根（年明けの1月4日）}
+  R2: {kind: ai, file: yamaguchi-xmas/short/X01.jpg, focus: [0.3, 0.0], move: right, must: 座敷の人々（降誕祭を祝った）}
+  E1: {kind: ai, file: yamaguchi-xmas/short/X20.jpg, focus: [0.5, 0.0], move: in, must: ヨーロッパの古い本と羽ペン（手紙の日付）}
+  E2: {kind: ai, file: yamaguchi-xmas/short/X20.jpg, focus: [0.35, 0.0], move: right, must: 古い本と燭台（ユリウス暦）}
+  B1: {kind: ai, file: yamaguchi-xmas/short/BKS.jpg, focus: [0.5, 0.0], move: in, must: 積まれた和本（訳した書簡集の注）}
+  T2: {kind: ai, file: yamaguchi-xmas/short/X15.jpg, focus: [0.6, 0.0], move: right, must: 冬の寺と葉の無い木（今の暦に直すと）}
+  S1: {kind: ai, file: yamaguchi-xmas/short/X15.jpg, focus: [0.3, 0.0], move: right, must: 夕暮れの寺の大屋根と町（本当に最初だったのか。1549年の船の絵は南蛮船なので使わない）}
+  S2: {kind: ai, file: yamaguchi-xmas/short/BKS.jpg, focus: [0.62, 0.0], move: left, must: 積まれた本（堀井憲一郎の推し量り・資料は無い）}
+  B2: {kind: ai, file: yamaguchi-xmas/short/X01.jpg, focus: [0.62, 0.0], move: left, must: 1552年の山口の住まいに集まる人々（祝った様子が書かれた最初）}
+  B3: {kind: ai, file: yamaguchi-xmas/short/X02.jpg, focus: [0.35, 0.0], move: in, must: 灯明のそばで本を読む少年（その夜、何があったのか）}
+lines:
+  # fact: xmas-28, xmas-27
+- 語り: "クリスマスの、今日。｜けれど、日本で初めてクリスマスを祝ったと記録される日は、今の暦に直すと、《年明けの1月4日》だった。"
+  shots: [R1, T1]
+  tone: 強調
+  pause: 0.15
+  # fact: xmas-28, xmas-02
+- 語り: "1552年、戦国の山口で、宣教師たちが祝った降誕祭。"
+  shot: R2
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-27
+- 語り: "宣教師の手紙の日付は、12月25日。"
+  shot: E1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-27
+- 語り: "これは、当時のヨーロッパの、ユリウス暦の日付だ。"
+  shot: E2
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-27
+- 語り: "手紙を訳した、村上直次郎の注では、日本の暦で、天文21年の12月10日。"
+  shot: B1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-27（ユリウス暦12月25日＋10日＝グレゴリオ暦1553年1月4日）
+- 語り: "今の暦に直すと、年が明けた、1553年の、《1月4日》になる。"
+  shot: T2
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-25
+- 語り: "では、本当に、日本で最初だったのか。ザビエルの一行が、鹿児島に着いたのは、1549年の8月15日。"
+  shot: S1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-29
+- 語り: "コラムニストの堀井憲一郎は、一行は鹿児島で祝っていただろう、と推し量る。ただ、資料は無い。"
+  shot: S2
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-26, xmas-02
+- 語り: "言えるのは、訳された手紙の本で、祝った様子が書かれた最初は、1552年の山口、ということ。"
+  shot: B2
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-02（答えは本編 第5章）
+- 語り: "では、その夜、山口の宣教師の住まいで、何があったのか。"
+  shot: B3
+  tone: 疑問
+  pause: 0.15
