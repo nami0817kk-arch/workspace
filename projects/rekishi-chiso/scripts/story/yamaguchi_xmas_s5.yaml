@@ -1,0 +1,114 @@
+# 物語完結型ショート 日本最初のクリスマス s5（2026-12-20）。本編 scripts/yamaguchi-xmas-story.yaml（12/24 19:00 公開、https://youtu.be/pqHWf-FCUvA）の第5章後半（降誕祭の食事と、門の箱）から。12/25 19:30 に予約。
+# 形式は nobunaga_itai_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（山口のクリスマス_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/yamaguchi-xmas-story.images.yaml で全部 ok。12-19 に作り直したミサ・少年・食事・トーレスは新しい版）の上に鏡写しの余白を足した版（out/story/yamaguchi-xmas/short/）。新しい絵は作らない。
+# X03（ミサ）・X09（寺の一室）は宣教師が畳・板の間で黒い靴を履いているので使わない。X02 は右端の結い上げ髪の女性が映らないよう左寄りに切る。
+# s1（夜通しの読み聞かせ）とは別の場面：ミサと説教が終わったあとの食事と、そのころに決めた門の箱・月1度の施し。
+# 「朝の」：手紙は鶏鳴のミサのあと人々が家に帰り翌朝またミサに来た（xmas-03）、そのミサと説教のあとに食事（xmas-05）。献立は書かれていないので言わない。
+# 箱と施しは「此頃」の話（降誕祭の当日とは言わない。本編と同じ「そのころ」）。
+# 計算：会堂が焼けたのは1556年（弘治2年の戦。ビレラの1557年の手紙・ヴィリヨン）→ 1556−1552＝4年あと。
+# 理解テスト：①日本で初めてクリスマスを祝ったと記録される日の食事と施しの話 ②1552年の降誕祭、戦国の山口の宣教師の住まい ③キリシタンたちがお金を出し合って来た人みんなの食事を用意し、門に箱を置いて貧しい人に渡すと決めた ④人が多すぎて住まいに入りきらず、月に1度の施しも決めた
+# 最後の問いの答え（1556年、戦で町も会堂も焼けた）は本編 まとめ。このショートでは言わない。
+title: 日本最初のクリスマス｜みんなの食事と門の箱
+yt_title: 日本で初めてクリスマスを祝ったと記録される日、山口のキリシタンはお金を出し合い、来た人みんなの食事を用意した　1552年、門には貧しい人のための箱
+description: |-
+  日本で初めてクリスマスを祝ったと記録されるのは、1552年の山口です。降誕祭の朝のミサと説教が終わると、キリシタンたちはお金を出し合い、何人かに頼んでその日に来た人みんなの食事を用意し、宣教師たちも一緒に食べました。人が多すぎて住まいに入りきらず、年長のキリシタンと住まいにいちばん近い人たちが給仕をしました。
+
+  そのころ、キリシタンたちは会堂の門に箱を置き、入れたお金をキリシタンかどうかを問わず助けを求める貧しい人に渡すこと、月に1度、貧しい人に食べ物を配ることを決めました。
+
+  出どころ：村上直次郎 訳註『耶蘇会士日本通信 豊後篇 上巻』（1936年）所収のペドロ・デ・アルカソヴァの書簡（1554年、ゴア）、山口市「市報やまぐち」2025年11月15日号。
+
+  本編では、なぜ記録に残る日本最初のクリスマスが戦国の山口だったのかを、当時の手紙からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#クリスマス'
+- '#戦国時代'
+- '#山口'
+- '#キリシタン'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/yamaguchi-xmas
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yamaguchi_xmas_story_s5
+header:
+  tag: 日本最初のクリスマス（山口）
+  title: 《みんなの食事》と、門の箱
+now:
+- {at: 日本で初めて, text: 1552年 降誕祭 山口, point: 0}
+- {at: 4年あと, text: 1556年 山口, point: 1}
+timeline:
+- {label: '1552'}
+- {label: '1556'}
+cards:
+  - type: year
+    from: 人が多すぎて
+    until: そのころ
+    big: みんな
+    sub: 来た人の食事（住まいに入りきらず）
+    text_y: 0.70
+shots:
+  M1: {kind: ai, file: yamaguchi-xmas/short/X04.jpg, focus: [0.5, 0.0], move: in, must: 雪の残る冬の日、座敷と縁側で食事をする信者と宣教師}
+  M2: {kind: ai, file: yamaguchi-xmas/short/X04.jpg, focus: [0.25, 0.0], move: right, must: 椀を持つ信者（来た人みんなの食事）}
+  R1: {kind: ai, file: yamaguchi-xmas/short/X17.jpg, focus: [0.32, 0.0], move: right, must: 昼の座敷で人々に語る黒い修道服の神父（ミサと説教のあと。夜の絵は使わない）}
+  M3: {kind: ai, file: yamaguchi-xmas/short/X04.jpg, focus: [0.42, 0.0], move: in, must: 一緒に食べる黒い修道服の神父と修道士}
+  M4: {kind: ai, file: yamaguchi-xmas/short/X04.jpg, focus: [0.75, 0.0], move: left, must: 縁側から庭まであふれて食べる人々（入りきらず）}
+  O1: {kind: ai, file: yamaguchi-xmas/short/MONK.jpg, focus: [0.55, 0.0], move: in, must: 寺の老僧（僧たちの不平）}
+  G1: {kind: ai, file: yamaguchi-xmas/short/X05.jpg, focus: [0.3, 0.0], move: in, must: 雪の残る門のわきの木の箱}
+  G2: {kind: ai, file: yamaguchi-xmas/short/X05.jpg, focus: [0.72, 0.0], move: left, must: 椀を持って並ぶ人々（助けを求める貧しい人）}
+  G3: {kind: ai, file: yamaguchi-xmas/short/X05.jpg, focus: [0.48, 0.0], move: right, must: 握り飯と椀を配る信者と見守る宣教師（月に1度）}
+  U1: {kind: ai, file: yamaguchi-xmas/short/RUIN.jpg, focus: [0.5, 0.0], move: in, must: 焼けた町並みと煙（4年あとの問い）}
+lines:
+  # fact: xmas-28, xmas-05
+- 語り: "日本で初めてクリスマスを祝ったと、記録されている日。｜キリシタンたちは、お金を出し合い、来た人《みんなの食事》を用意した。"
+  shots: [M1, M2]
+  tone: 強調
+  pause: 0.15
+  # fact: xmas-03, xmas-05
+- 語り: "1552年の降誕祭、戦国の山口。朝のミサと説教が、終わったあとのことだ。"
+  shot: R1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-05
+- 語り: "何人かに頼んで、その日に来た人みんなの分を用意し、宣教師たちも、一緒に食べた。"
+  shot: M3
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-05
+- 語り: "人が多すぎて、住まいに入りきらなかった。給仕をしたのは、年長のキリシタンと、住まいにいちばん近い人たち。"
+  shot: M4
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-06
+- 語り: "そのころ、僧たちは、不平を言っていた。人がキリシタンになるのは、仏に施しをしないためだ。"
+  shot: O1
+  tone: 重い
+  pause: 0.12
+  # fact: xmas-06
+- 語り: "それを聞いたキリシタンたちは、神父に申し出た。会堂の門に、《箱》を置こう。"
+  shot: G1
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-06
+- 語り: "入れたお金は、キリシタンでも、そうでなくても、助けを求める貧しい人に渡す。"
+  shot: G2
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-06
+- 語り: "そして、月に1度、貧しい人に、食べ物を配ることも、決めた。"
+  shot: G3
+  tone: しみじみ
+  pause: 0.12
+  # fact: xmas-24, xmas-22（答えは本編 まとめ：1556年、町も会堂も焼けた）
+- 語り: "けれど、この山口の会堂は、4年あとに、どうなったのか。"
+  shot: U1
+  tone: 疑問
+  pause: 0.15

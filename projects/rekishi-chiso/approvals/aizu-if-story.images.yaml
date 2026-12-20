@@ -1,0 +1,322 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+A08.jpg:
+  when: 文久2年12月24日
+  lines: 0,54,59,61
+  seen: 冬の山すその土の道。葉の落ちた木と枯れ野、松・杉。陣笠に羽織の騎馬の若い武家と、陣笠・羽織袴・草鞋の行列、槍・挟箱。両側に月代と髷の町人・丸髷の女・子ども、草履と下駄で道ばたのむしろに立つ・しゃがむ。洋装・洋物なし
+  verdict: ok
+  sha256: 61a7aef0fd0c864b66ef9eacdf3d6ff965c62a5c95b03eb9add140fa36db5578
+A01.jpg:
+  when: 文久2年 秋
+  lines: 1,7,10,48,49,50,53
+  seen: 江戸の武家屋敷の座敷（畳・襖・障子・床の間）。上座に黒い羽織袴で正座する若い武家（20代後半に見える・月代と髷）、下座に手をつく黒羽織の年配の家臣2人（足は白足袋）。縁の外に紅葉。履物なし
+  verdict: ok
+  sha256: b00807b24b5a5bcba1b95e2b1cbed595317ac0e22e0256e3193ba0250430cfaa
+A18.jpg:
+  when: 明治2年11月〜明治3・4年 陸奥 斗南（2は冒頭の要約、115はまとめ）
+  lines: 2,108,110,111,115
+  seen: 雪の原野、雪をかぶった茅葺きの小屋と煙。蓑のような毛皮をまとい刀を差して杖をつく髷の男、頭巾の女が子を背負い、子が並ぶ。草鞋・脚絆。洋物なし（廃刀令の前なので帯刀は合う）
+  verdict: ok
+  sha256: 8a96f8c2577ff10dca22b9d9028106fb3a1ced462d2c0af007d18110bed4f99e
+A19.jpg:
+  when: 明治3〜4年 陸奥 斗南の原野（3・4は冒頭の要約。113・114は前に日光の絵・容保の肖像が出て、この絵は額の後ろにぼけて出るだけ）
+  lines: 3,4,106,107,109,112,113,114
+  seen: 海の見える曇りの荒れ野、枯れ草と岩。建てかけの木組みの小屋・掘っ立て小屋、焚き火の煙、遠くに小さな人と荷車。季節は晩秋〜早春の枯れ色
+  verdict: ok
+  sha256: 5d721705248c32acc30cfaf5085a812c5d40ee598abb6b3f5c9a7c7d548063c0
+paintings/yoshinobu_matsudaira_katamori.jpg:
+  when: 4は冒頭の要約（文久2年〜明治2年）、16は文久2年の「なぜ会津か」の問い
+  lines: 4,16
+  seen: 松平容保の古写真（1863年）。烏帽子に直垂・陣羽織ふうの装束で床几に座る若い武家。字・紋は読めない
+  verdict: ok
+  sha256: 66be287b63d3f514380f221dc2e4eecf11e25689f779990db3b21b69ae0400a4
+A06.jpg:
+  when: 寛文8年／昭和3年
+  lines: 5,34,35,36,37,38,39,47,133,134,139,147,148,149
+  seen: 行灯の灯る座敷の文机。年配の手が筆で巻物に崩し字ふうの線を書く（読める字ではない）。硯・急須。148 は勢津子の写真の額の後ろにぼけて出るだけ
+  verdict: ok
+  sha256: 93613180574ce8491ed75221241e41b49079a5706023b38bf6da9ea1b72148b6
+A03.jpg:
+  when: 文久2年 秋／文久2年
+  lines: 6,30
+  seen: 満月の夜、松並木の土の街道と黄金色の稲田・すすき（秋）。笠をかぶった2騎の武家が駆ける遠景。洋物なし
+  verdict: ok
+  sha256: 2f6d7ff7c3e443674f286326fa54b4ad0f2255703dfa471fb721b260b21cbbcb
+A02.jpg:
+  when: 文久2年 秋
+  lines: 8,9,11,12,51,52,150
+  seen: 藩邸の広間（格天井・畳・障子・床の間）。上座の黒羽織の若い藩主に向かい、月代と髷の家臣30人ほどが羽織袴で正座して聞く（平伏ではなく背を起こした正座。足は白足袋、履物なし）。縁の外に紅葉と石灯籠。左手前の一人は帯に刀（室内で大刀を差す作法は小さく、目立たない）
+  verdict: ok
+  sha256: 50dbd6b11594b5b5b5e87c55da3ca96c9e39c7f17790799e9046621d97416ee3
+paintings/kakeizu_katamori.jpg:
+  when: 文久2年 秋／明治元年／明治26年12月
+  lines: 9,43,102,114
+  seen: 松平容保の実在の肖像写真（1863年の具足の写真とは別）。月代と髷、紋付の着物。下に「松平容保」の字。20代後半〜30代に見える
+  verdict: ok
+  sha256: 7f8d4381bbab3e9f769733d316782edc5910e0c874c8f735aa7e58dccd86d3c4
+paintings/yoshinobu_beato_yedo_castle_moat.jpg:
+  when: 文久2年閏8月1日／文久2年／明治2年9月
+  lines: 13,23,103
+  seen: F.ベアト撮影の江戸城の濠・石垣・白壁の多聞櫓と三重櫓（1863〜70年代初め）。人は小さくいない
+  verdict: ok
+  sha256: c29bc11bdfd3edf615303bd1572fd14e8d0706355d151231a5fc50def31c0827
+M4.jpg:
+  when: もしもの章（推論の前置き14・分かれ道の前置き116〜118・123・124、締めへの橋渡し144・145）。16 は容保の肖像の額の後ろにぼけて出る
+  lines: 14,16,116,117,118,123,124,144,145
+  seen: 金色のセピア。峠で二つに分かれる土の道の前に立つ、髷に旅装（野袴・脚絆・草鞋）で刀を差し杖を持つ武家の後ろ姿。松と山並み
+  verdict: ok
+  sha256: 0e62dea2fafdc3b03370c3f2a8dfddb89b358cdbe7fc76a276b810251554c204
+paintings/ryoma_kyoto_map_bunkyu_1864.jpg:
+  when: 文久2年
+  lines: 15,18,119
+  seen: 竹原好兵衛《改正京町絵図》（文久・1864年）。御所・二条城・鴨川を描いた京の町絵図。版の字は当時のもの
+  verdict: ok
+  sha256: 028dce7f601268a1b8b462f5bc8cef79971a398cd1cf02963f70fe73d936afd8
+paintings/ryoma_kyoto_sanjo_ohashi_hiroshige_1833.jpg:
+  when: 文久2年 夏 京都（17、久光の入京）／文久2年 冬の章 京都（56、田中土佐たちを先に送る）
+  lines: 17,56
+  seen: 歌川広重《東海道五十三次 京師 三条大橋》（1833年ごろ）。赤い欄干の三条大橋を渡る旅人・駕籠、東山。題の字は版のもの。雪も桜も無く、松と町並みの絵なので、56 の冬の章でも季節は食い違わない
+  verdict: ok
+  sha256: d223c8c62135512c7554e61b4264231e8231ae16f898036d39afed2b50f9dd9f
+BOK.jpg:
+  when: 文久2年／慶応3年10月
+  lines: 19,21,33,41,45,89,90
+  seen: 座敷の文机に和綴じの本・巻物2本・筆・硯。紙の障子（ガラスなし）と開いた縁の向こうに庭の草木。畳。人なし
+  verdict: ok
+  sha256: b51aaa241c5c57d6defe6dd772c72f2a56ac0bd771d18d20c68d4c5f80bb9fea
+paintings/yoshinobu_beato_yedo_inner_moat.jpg:
+  when: 文久2年
+  lines: '20'
+  seen: F.ベアト撮影の江戸城の内濠と三重櫓・石垣（1863〜73年）
+  verdict: ok
+  sha256: 7df0921a4bdac22ff97d846454edeabcca3b3a4281b151f0a7bbd24b63c21c63
+paintings/ryoma_matsudaira_shungaku.jpg:
+  when: 文久2年 江戸（21）／元治元年 京都（121、もしもの章の史実の行）
+  lines: 21,121
+  seen: 松平春嶽の古写真。冠に衣冠の装束、笏を持つ。幕末
+  verdict: ok
+  sha256: b3b0ee697cbcfa384ef766a2a3fae019e25b4a6fc59778a42d9230204610be67
+A04.jpg:
+  when: 文久2年 夏〜秋 江戸の藩邸（容保の病）
+  lines: '22'
+  seen: 奥の座敷の布団に白い寝間着で身を起こす若い藩主（月代と髷）、枕元の盆に湯のみ。襖・障子・床の間の掛け軸。季節の物は見えない
+  verdict: ok
+  sha256: 82c58667621f6245f9001f7bb581b3c6f5c6073caff362909f1fb09f8f71031a
+A20.jpg:
+  when: 文久2年 会津（24）／文久3年〜慶応3年の石高の話（80・82）／明治元年〜2年（101・102 は容保の肖像の後ろ）／昭和3年（149）
+  lines: 24,80,82,101,102
+  seen: 朝もやの会津盆地、田と村、白壁の五重の天守と城郭、山並み。人なし。屋根は黒っぽい瓦（幕末の鶴ヶ城は赤瓦とされる。遠景で目立たない）。149 は昭和3年の話の背景だが、絵は「会津」の象徴として見える
+  verdict: ok
+  sha256: b9bf88730befcb8c1510a0b6968c20f691f5178098c5016edc0c3a6daedcaa30
+LTR.jpg:
+  when: 文久2年8月7日／慶応3年10月／慶応3年12月
+  lines: 25,26,27,29,46,92,93
+  seen: 行灯の灯る暗い和室の文机に白紙の巻紙・書状・硯・筆。畳、障子の欄間、格子の窓。人なし・字なし
+  verdict: ok
+  sha256: b6e02e38b4b64bb91ebcb1c7922c860af449f42e03cf4960c49cbb8cc9846bc7
+paintings/aizuif_hoshina_masayuki.jpg:
+  when: 文久2年8月7日／寛文8年
+  lines: 26,36
+  seen: 《保科正之像》。烏帽子に黒い直垂（大紋）の年配の武家が座る掛け軸の肖像（江戸時代）
+  verdict: ok
+  sha256: 862b46e3bee08ce662f35118a333fba46462cfd5bbbc8da338e426fa22acc83d
+A05.jpg:
+  when: 文久2年8月7日
+  lines: '28'
+  seen: 夜、行灯の座敷で向き合う2人の武家（月代と髷・黒い羽織袴、白足袋）。外の縁は真っ暗（夜更け）。一人の脇に大刀を置き、もう一人は帯に刀。履物なし
+  verdict: ok
+  sha256: ad24e628335c8f262668bcc48162009ce1fecaab92ffe4c7a3c601820168de74
+WRT.jpg:
+  when: 明治44年（1911）の京都守護職始末の話（31・32。画面の大半は札で隠れる）
+  lines: 31,32
+  seen: 行灯の文机で筆を持つ髷の武士、脇に大小の刀、火鉢、床の間の掛け軸と枝もの、障子
+  verdict: ok
+  sha256: 486f1b3abe2383efed0e31a66be29d29d9a5d14320b11eb6fa44c97107321898
+A07.jpg:
+  when: 寛文8年の家訓（40）／江戸時代の毎月の命日の読み聞かせ（42）／文久2年（43、肖像の後ろ）／昭和の本の読み方（44、札の後ろ）／もしもの章（141）
+  lines: 40,42,43,44,141
+  seen: 藩の広間。上座から下りて両手をつき頭を下げる黒羽織の若い藩主と、巻物を読み上げる年配の家臣。左右に羽織袴の家臣が正座で並ぶ（月代と髷・白足袋・脇差）。外に青葉の木。履物なし
+  verdict: ok
+  sha256: fdf740fa7b9167ed74db51a2eefce8b53746f4f2c9c12ca657674e8241fd7fe3
+A10.jpg:
+  when: 文久2年12月 京都 黒谷（55）／文久3年 京都（67・68 の問い）
+  lines: 55,67,68
+  seen: 冬の黒谷の寺の二重の山門と石段・石灯籠・石垣、葉の落ちた木と松。陣笠・羽織袴の武士が石段を上る（小さく）。旗・紋なし
+  verdict: ok
+  sha256: 4c0fb4e99c282732864216848096eb8c9ab4e8db48a371e7294043463c2c47c4
+A11.jpg:
+  when: 文久2年12月24日／文久2年12月25日／文久3年10月9日
+  lines: 57,64,65,66,73
+  seen: 冬の公家の屋敷の座敷。冠に黒い衣冠の年配の公家（胡坐）と、黒羽織袴の若い武家（正座・白足袋、大刀を右脇の畳に置き脇差を差す）が向き合う。几帳、火鉢に炭火、襖・障子。女官なし
+  verdict: ok
+  sha256: 6d9074f415a2d181a580e5299ca23cfc50133dee1d6769fe53f24e5d85cb3fbf
+GTE.jpg:
+  when: 文久2年 冬
+  lines: 58,62
+  seen: 曇りの冬の京都、藩の屋敷の長屋門と白壁・石垣、土の道に雪がうっすら。門前に羽織袴の武士、笠の旅人。標札・字・紋なし
+  verdict: ok
+  sha256: 7fccf9fe2533375c37886abedbc2bdac17570b7192a949ac54c871839bb8c496
+A09.jpg:
+  when: 文久2年12月24日
+  lines: 60,63
+  seen: 冬の京都の道ばた、葉の落ちた木と板塀。むしろに座り手を合わせて額の前に上げる町の人々（月代と髷の男・丸髷の女・白髪の老女・子ども）。奥に陣笠・羽織・草鞋の行列と騎馬
+  verdict: ok
+  sha256: 97c6a84261d03a786acdeb38ed0778bbd27e505e5d4cb21b14efef49476333e1
+paintings/aizuif_kurodani_stairs_1860s.jpg:
+  when: 文久2年12月24日
+  lines: '65'
+  seen: 《黒谷の寺の石段》1861〜70年ごろの写真。石段・墓石・石灯籠・常緑の木々。人なし
+  verdict: ok
+  sha256: af1e87c1412a60cb403a01c8fb87e85eb1168286309fe97e0bbef91bec5f2288
+A12.jpg:
+  when: 文久3年8月18日 夜明け 京都御所（69・70）／84 の問い／慶応2年12月（86・87 は孝明天皇の肖像の額の後ろにぼけて出るだけ）
+  lines: 69,70,84,86,87
+  seen: 夜明けの御所の筋塀（白線の入った築地塀）と門。陣笠・当世具足に槍・刀の武士たち、床几に座る者、提灯。草鞋。旗・紋なし、洋式の装備なし
+  verdict: ok
+  sha256: bcf1a3818307e2ab717f096b2ed40b287e82db6013aee57caefb2c99b2af4078
+paintings/hijikata_kondo_isami.jpg:
+  when: 文久3年8月18日
+  lines: 70,124
+  seen: 近藤勇の古写真（幕末）。羽織袴で刀を置いて座る
+  verdict: ok
+  sha256: 0692de4794bd4e27878efc4f3435d214f5c65e762b384aec9ca2bb3036968748
+A13.jpg:
+  when: 文久3年10月9日
+  lines: 71,72
+  seen: 冬の座敷（人払い）。御簾の前で、冠に黒い衣冠の公家（胡坐）が漆の文箱を、黒羽織袴の若い武家（正座・白足袋）に差し出す。行灯、大刀は畳に置く。襖の水墨。女官なし
+  verdict: ok
+  sha256: 5363379d7c5cd6c0ede73882bbe8f28ac7d90a537b3d80aec26305cdea07d6a4
+A14.jpg:
+  when: 文久3年10月9日 京都（74・75 宸翰と歌）／83 の問い／明治元年9月 開城のころの書類の話（99）
+  lines: 74,75,83,99
+  seen: 畳の上に松蒔絵の黒漆の文箱、中に崩し字ふうの書状（読める字ではない）と歌の短冊。行灯
+  verdict: ok
+  sha256: 446bda6a0e8567a0c319ccdee49fcbda2846421416bf38732e648431183f6818
+A21.jpg:
+  when: 文久3年〜慶応3年 京都の会津藩の勘定所（出費の話 76・77・78・81、もしもの章の史実の行 128。78・81 は札の後ろ）
+  lines: 76,77,78,81,128
+  seen: 夜の勘定所の座敷。文机に和綴じの帳簿の束・そろばん・硯・筆、脇に行灯、棚に帳簿の束と木箱、袋戸棚。畳・障子（奥の障子は暗い）。人なし。洋式のランプ・洋装本なし
+  verdict: ok
+  sha256: 353d41c8bb0d66de8641214da78d8b8c01e3c617070e4571f5d34539c089f4a2
+MTG.jpg:
+  when: 元治元年／慶応3年10月
+  lines: 79,91,140
+  seen: 座敷で膝を突き合わせて話す月代と髷の武士4人（羽織袴、羽織に小さな丸い家紋）。一人が鞘のままの刀を手に、前に刀を置いた盆。障子・掛け軸・枝もの。足元は袴に隠れる
+  verdict: ok
+  sha256: b882505452f453cb9e3eb0397b3aa6bb3d4b7a08c2015117cba1d411b74c9248
+paintings/aizuif_hamaguri_gate_1893.jpg:
+  when: 元治元年
+  lines: 85,131
+  seen: 《蛤御門の変》1893年の絵。御所の門の前で騎馬と兵が戦い、町人が逃げる。火の手
+  verdict: ok
+  sha256: 8547b7d898e05679a43d658f1f27e0d3cac40c306f63bd0da81755acb168e105
+paintings/yoshinobu_komei_emperor.jpg:
+  when: 慶応2年12月
+  lines: '86'
+  seen: 《孝明天皇像》。冠に黄櫨染の袍、笏を持つ天皇の肖像画
+  verdict: ok
+  sha256: d16100c1e7cf51f752c0ba8abfde9c67b7f51de830a032b10b5b1cc7a8c5ed8d
+paintings/kazu_komei_koyama_1902.png:
+  when: 慶応2年12月
+  lines: '87'
+  seen: 小山正太郎《孝明天皇像》1902年。冠と黄櫨染の袍で座る天皇の全身像
+  verdict: ok
+  sha256: 6a18ebe6b28d8aaa140373eceb40a0d86ce24a1710e423c815635fbf1f4a1ac3
+paintings/ryoma_doc_tobaku_micchoku_1867.jpg:
+  when: 慶応3年10月
+  lines: 88,137
+  seen: 討幕の密勅（慶応3年10月）の文書の写真。漢文の本文と日付・署名
+  verdict: ok
+  sha256: 37aa4eb277db0f20e2e88183ff606b53bbfeba7c6366ac426fb4dcbd4fd461f3
+paintings/yoshinobu_taisei_hokan_tanryo.jpg:
+  when: 慶応3年10月
+  lines: '90'
+  seen: 邨田丹陵《大政奉還図》。二条城の大広間、上段の慶喜と平伏する大名・家臣（裃）。障壁画の松と桜（壁の絵で季節の物ではない）
+  verdict: ok
+  sha256: 4e0a4ef83db90d9cc0e9d11b30b45f3aaec08808a3661811ad633107269d760f
+paintings/aizuif_nijo_castle_crop.jpg:
+  when: 慶応3年12月
+  lines: '93'
+  seen: 二条城の隅櫓・石垣・白壁・門と堀端の柵の古写真（1902年以前・明治）の右端を切ったもの。人力車は写っていない。人なし
+  verdict: ok
+  sha256: a07e95317a4a6bb11bdea5047d5902eb59e1c7f41d740cc4390e41eb04b5c5b8
+paintings/yoshinobu_toba_aizu_fushimi.jpg:
+  when: 明治元年
+  lines: '94'
+  seen: 《会津藩伏見上陸》（明治の挿絵）。槍・鉄砲の会津兵と「會」の旗、町家
+  verdict: ok
+  sha256: 276713d9ff08cc1e0d0f16a31a2dcc24299317e53fcf8153e5d4a62d2c7a9eee
+paintings/aizuif_battle_wakamatsu_yoshitoshi.jpg:
+  when: 明治元年
+  lines: 95,142
+  seen: 月岡芳年《会津若松城の戦い》1877年ごろの錦絵。城と緑の山、赤い軍装の官軍と会津兵の戦い、題の字。95・142 は同盟の話で、絵は会津の戦い（東北の戦の象徴として出る）
+  verdict: ok
+  sha256: b3cb6bad863556c11272867ac7da531b259062c74a4d6bbd4d46a71d009cff37
+A15.jpg:
+  when: 明治元年8月23日 会津若松城下の西郷頼母の屋敷（96）／明治元年9月22日（97 は若松城の写真の額の後ろ）
+  lines: 96,97
+  seen: 人のいない武家屋敷の座敷と縁側、障子・襖、庭の紅葉と落ち葉・石灯籠・飛び石（秋）
+  verdict: ok
+  sha256: 01bfaf3bbf382d37c56b85af5a16f226e51c820c3a8bda11570ce46ffcb3b7da
+paintings/aizuif_wakamatsu_castle_1868.jpg:
+  when: 明治元年9月22日
+  lines: '97'
+  seen: 戊辰戦争のあとの若松城（1868年の写真）。傷んだ五重の天守と石垣、草
+  verdict: ok
+  sha256: 2052336eaf39c199b0b57814fe1c518bd4baa58d0927f1ad65bc1347bb47d0b5
+A16.jpg:
+  when: 明治元年9月22日 会津若松城（98）／100 の問い
+  lines: 98,100
+  seen: 崩れた石垣と白壁の城門から、長持3つを2人ずつ棒で担いで出る黒羽織袴の家臣の後ろ姿。紅葉と落ち葉の秋、雨上がり。何人かは刀を差している（降伏のあとの刀の扱いまでは描き分けていない。小さい）
+  verdict: ok
+  sha256: 1295f101aa1117a299328af93686071609250dd5034975f0ed4209e69870e3e4
+A17.jpg:
+  when: 明治2年9月／明治2年11月4日
+  lines: 104,105
+  seen: 座敷で、丸髷に縞の着物の女が白いおくるみの赤ん坊を抱いて座る。障子・畳。足元は着物に隠れる。季節の物なし
+  verdict: ok
+  sha256: 66d65a254cc136c01cfa0b4f41fad1728e575aaf74016ad38c1af567a4445415
+paintings/aizuif_yamakawa_hiroshi.jpg:
+  when: 明治2年11月4日
+  lines: '111'
+  seen: 山川浩の肖像写真（明治）。口ひげ、勲章と肩章の陸軍の軍服（斗南の頃より後の写真。人物の肖像として出る）
+  verdict: ok
+  sha256: d20b9389be4fe132e4c8a7fb38b46b116bd3790f479d136aa45086bcd98c9f41
+paintings/ieyasu_nikko_yomeimon_kiyochika_1897.jpg:
+  when: 明治13年
+  lines: '113'
+  seen: 小林清親《日本名勝図絵 陽明門》1897年。日光東照宮の陽明門と石段、三つ葉葵の紋、明治の参拝客（山高帽・洋傘）。明治13年の行なので明治の服は合う
+  verdict: ok
+  sha256: 48b7fdf322e3327ec8849e6ff31cc68cc1d8c5750c2222f43821fb7e2ccaf3c5
+M1.jpg:
+  when: もしもの章：会津が断っていたら京都は誰が守ったか（120・122・125。121 は春嶽の肖像の額の後ろ）
+  lines: 120,121,122,125
+  seen: 金色のセピア。昼の御所の筋塀と門（門の中に庭と建物）、松。門の両側に陣笠・羽織袴で刀を差した武士4人の後ろ姿。具足・旗・紋なし。A12（夜明け・具足の大勢）とは別の構図
+  verdict: ok
+  sha256: 4a3e1bda0fb78292c56933f221572442723f22d8b5042dcdb004914455e2de00
+M2.jpg:
+  when: もしもの章：断っていたら会津の国はどうなったか（126・127・129・130・132）／まとめ（146）。秋の会津の田
+  lines: 126,127,129,130,132,146
+  seen: 金色のセピア。秋の会津の田の稲刈り、はさ掛け・牛、笠と野良着の百姓、遠くに白壁の天守の城と山並み
+  verdict: ok
+  sha256: b843ecd22c0ee6e3e61f89f870eb1c245d12f60cdb77573da69f284dfb30602c
+M3.jpg:
+  when: もしもの章：朝敵の日は来たか（135・136・138・143。143 は札の後ろ）。冬の雪の野
+  lines: 135,136,138,143
+  seen: 金色のセピア。雪の野に陣幕を張り、焚き火を囲む陣笠・具足の武士たち（後ろ姿・床几）、槍。葉の落ちた木
+  verdict: ok
+  sha256: d4a24322a8a07cbd4a1a698139e7822778d053c80ce658a54680b3a46e2d6885
+paintings/aizuif_setsuko_1928.jpg:
+  when: 昭和3年（148 結婚、149 朝敵と呼ばれた藩主の孫が皇族に嫁いだ）
+  lines: 148,149
+  seen: 松平勢津子の写真（1928年）。日本髪に振袖で椅子に座る、鶴の屏風、絨毯
+  verdict: ok
+  sha256: 0bf41ba06cfdbc5be9b975dd6b56e8d93d4c8fb4190e935a520183c9ebe97a98
+END.jpg:
+  when: 締め（151）と終了画面
+  lines: '151'
+  seen: 夕暮れの城の遠景（白壁の五重の天守と石垣、黒っぽい瓦）、右に空と山並み。人なし。幕末の鶴ヶ城は赤瓦とされるが、会津の城の象徴として出る
+  verdict: ok
+  sha256: 9d615991c2ba161c6a92bc86738417cb7d9f28dbd887708dca9a815417eaa30c

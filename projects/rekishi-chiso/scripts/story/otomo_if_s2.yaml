@@ -1,0 +1,108 @@
+# 物語完結型ショート 大友宗麟if s2（2026-12-20）。本編 scripts/otomo-if-story.yaml（12/24 12:00 公開、https://youtu.be/aAeAGWXcDdg）の第2章（日本とは違う決まりで治める町）から。12/25 11:00 に予約。
+# 形式は shingen_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大友宗麟if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/otomo-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/otomoif/short/）、
+#   実在の絵は額を縦の画面の帯の下に置き直した版（assets/paintings/otomoif_vboard_*.jpg）と南蛮屏風。新しい絵は作らない。M の絵（もしもの場面）は「もしも」の行だけ。
+# 切り口：日向に日本とは違う決まりの町（otomoif-07）→ 7月 臼杵で洗礼（05）→ 名はザビエルから（05）→ 300人・兵はみなキリシタン（07）→ 新しい法律と制度・兄弟のように（07）→ 城より先に会堂（07）→ 1か月あまりで船出（06）→ 赤い十字架の旗・数珠と像（06）→ 11/12 耳川で大敗（02）→ もしも。
+# 計算：天正6＝1578。洗礼 天正6年7月25日（1578年8月28日）→ 出発 9月4日（10月4日）＝37日＝1か月あまり。旧暦7月・9月＝秋。
+# 書簡はフロイス 1578年10月16日（村上直次郎訳『耶蘇会士日本通信 豊後篇 下巻』1936年）。
+# 理解テスト：①大友宗麟の話 ②1578年7月に臼杵で洗礼、1か月あまりのち夫人と日向へ船出 ③日向に、日本とは違う新しい法律と制度で治める、住む人がみなキリシタンの町を作ろうとした ④その年の11月12日、耳川で島津に大敗した
+# 最後の問いの答え（推論）は本編の分岐1。
+title: 大友宗麟｜日向に作ろうとした町
+yt_title: 大友宗麟は日向に「日本とは違う決まり」で治めるキリシタンの町を作ろうとした　洗礼から1か月あまりの船出
+description: |-
+  天正6年、1578年の7月、大友宗麟は、臼杵の小さな会堂で洗礼を受けました。名はフランシスコ。生まれて初めて会った宣教師、ザビエルの名から取ったものです。
+
+  宗麟は宣教師に、日向へは豊後から300人だけを連れていく、日向の兵はみなキリシタンにする、町は日本とは違う新しい法律と制度で治め、住む人はみなキリシタンとなって兄弟のように愛し合う、自分の城より先に会堂を建てる、と話していました。洗礼から1か月あまりのち、宗麟は夫人のジュリアと日向へ船出します。（宣教師フロイスの1578年の書簡。村上直次郎訳『耶蘇会士日本通信 豊後篇 下巻』1936年で読んだものです）
+
+  本編では、もしも大友宗麟が耳川の戦いで勝っていたら大友家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#大友宗麟', '#キリシタン大名', '#耳川の戦い', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/otomoif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: otomoif_story_s2
+header:
+  tag: 大友宗麟（豊後の大名）
+  title: 日本とは違う、《決まりの町》
+now:
+- {at: 大友宗麟は, text: 天正6年　日向, point: 1}
+- {at: 1578年, text: 天正6年7月　臼杵, point: 0}
+- {at: 洗礼から, text: 天正6年9月　臼杵から日向へ, point: 1}
+- {at: 11月12日, text: 天正6年11月12日　耳川, point: 2}
+- {at: もしも, text: もしも, point: 2}
+timeline:
+- {label: 7月}
+- {label: 9月}
+- {label: 11月}
+shots:
+  O12: {kind: ai, file: otomoif/short/O12.jpg, focus: [0.5, 0.0], move: in, must: 座敷で剃髪の大名が宣教師に語る（宗麟の想像）}
+  O04: {kind: ai, file: otomoif/short/O04.jpg, focus: [0.5, 0.0], move: left, must: 白地に赤い十字の旗の大きな和船}
+  O03: {kind: ai, file: otomoif/short/O03.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 臼杵の会堂で洗礼を受ける剃髪の男}
+  FRA: {kind: real, image: paintings/otomoif_vboard_francisco.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　カルディム《豊後王フランシスコ》1646年, must: 豊後王フランシスコの銅版画（額）}
+  O12a: {kind: ai, file: otomoif/short/O12.jpg, focus: [0.38, 0.0], move: right, must: 宗麟が宣教師に話す（300人・兵はみなキリシタン）}
+  NAN: {kind: real, image: paintings/nobunaga_nanban_screen_naizen.png, focus: [0.35, 0.5], move: right, text_box: true, credit: 実在の絵　《南蛮屏風》安土桃山時代, must: 南蛮屏風の南蛮寺と宣教師（キリシタンの町）}
+  O09: {kind: ai, file: otomoif/short/O09.jpg, focus: [0.5, 0.0], move: in, must: 和風の会堂の祭壇}
+  O04a: {kind: ai, file: otomoif/short/O04.jpg, focus: [0.62, 0.0], move: right, must: 船出する大船}
+  O04b: {kind: ai, file: otomoif/short/O04.jpg, focus: [0.4, 0.0], move: in, must: 赤い十字の旗と甲板の武士}
+  O08: {kind: ai, file: otomoif/short/O08.jpg, focus: [0.5, 0.0], move: left, must: 川を渡った軍勢に伏兵が襲いかかる（耳川の想像）}
+  M1: {kind: ai, file: otomoif/short/M1.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面（日向の町の真ん中の会堂）}
+lines:
+  # fact: otomoif-07
+- 語り: "大友宗麟は、日向に、｜日本とは《違う決まり》で治める町を、作ろうとしていた。"
+  shots: [O12, O04]
+  tone: 強調
+  pause: 0.15
+  # fact: otomoif-05
+- 語り: "天正6年、1578年の7月。宗麟は、臼杵の小さな会堂で、洗礼を受けた。"
+  shot: O03
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-05
+- 語り: "名は、フランシスコ。生まれて初めて会った宣教師、ザビエルの名から取った。"
+  shot: FRA
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-07
+- 語り: "宣教師フロイスの手紙によれば、宗麟は、こう話していた。豊後からは、300人だけを連れていく。日向の兵は、みなキリシタンにする。"
+  shot: O12a
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-07
+- 語り: "町は、日本とは違う、新しい法律と制度で治める。住む人は、みなキリシタンとなり、兄弟のように愛し合う。"
+  shot: NAN
+  tone: 重い
+  pause: 0.12
+  # fact: otomoif-07
+- 語り: "そして、自分が住む城を築く前に、まず会堂を建てる。"
+  shot: O09
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-05, otomoif-06
+- 語り: "洗礼から1か月あまり。宗麟は、夫人のジュリアと、日向へ船出した。"
+  shot: O04a
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-06
+- 語り: "旗は、白い緞子に赤い十字架。武士は、若い者も年老いた者も、みな数珠と像を胸に懸けていた。"
+  shot: O04b
+  tone: しみじみ
+  pause: 0.12
+  # fact: otomoif-02
+- 語り: "ところが、その年の11月12日。大友の軍は、耳川で、島津に大敗する。"
+  shot: O08
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも、耳川で勝っていたら、日向に、その町は生まれていたのか。"
+  shot: M1
+  tone: 疑問
+  pause: 0.15
