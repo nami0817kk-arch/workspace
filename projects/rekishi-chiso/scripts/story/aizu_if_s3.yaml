@@ -1,0 +1,98 @@
+# 物語完結型ショート 会津if s3（2026-12-20）。本編 scripts/aizu-if-story.yaml（12/25 12:00 公開、https://youtu.be/yKsUdEo_27E）の第3章（会津藩とは、どこの国の大名か）から。12/26 13:30 に予約。
+# 形式は otomo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（会津藩if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/aizu-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/aizuif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/aizuif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：会津藩の標札を見て「どこの国の大名か」と尋ねた侍（aizuif-17）→ 文久2年 京都守護職に（02）→ 京都の西の藩々の侍、会津を知らない者（17）→ 12/24 京都入り・見物の人垣（18）
+#   → 行列1里あまり（18）→ 腰抜け武士（18）→ 手を額に・人心やや安んず（18）→ 翌25日 近衛に「死を覚悟して」（19）→ 問い。
+# 単一の出どころ：標札・行列・腰抜け武士・手を額に・近衛への言葉はみな京都守護職始末（旧会津藩の側の本、1911）。語りで本の名を言う。
+# 季節：文久2年12月＝冬（絵は冬の A08・A09・A10・A11・GTE）。季節は語りでは言わない。
+# 理解テスト：①会津藩主の松平容保と会津藩の話 ②文久2年（1862）12月24日、京都に入った ③会津を知らない侍もいた京都へ、1里あまりの行列で入り、関白に死を覚悟して当たると述べた ④人々は手を額に当てて迎え、町の人の心は少し落ち着いた
+title: 松平容保｜「会津藩とは、どこの国の大名か」
+yt_title: 松平容保の会津藩は、京都で「どこの国の大名か」と聞かれた　京都守護職の入京、1里あまりの行列
+description: |-
+  文久2年、1862年。会津藩主の松平容保は、京都守護職になりました。旧会津藩の側から出た『京都守護職始末』（1911年）によれば、当時の京都には西の藩々の侍が大勢いて、中には会津藩があることさえ知らず、会津の標札を見て「どこの国の大名か」と、そばの人に尋ねる者もいました。
+
+  12月24日、容保が京都に入ると、蹴上から黒谷まで見物の人が道の両側に並び、行列は1里あまり続きました。それまで浪士を抑えきれなかった所司代や彦根藩の侍は、陰で「腰抜け武士」と笑われていましたが、人々は手を額に当てて会津の行列を迎え、町の人の心は少し落ち着いた、といいます。翌日、容保は関白の近衛忠熙に、朝廷と幕府が一つになるため、死を覚悟して当たる、と述べました。
+
+  本編では、もしも会津藩が京都守護職を断っていたら会津松平家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#松平容保', '#会津藩', '#京都守護職', '#幕末', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の写真」「実在の絵」と出ているものは、著作権の切れた写真・絵画です。創作の台詞は入れていません。
+art_dir: out/story/aizuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: aizuif_story_s3
+header:
+  tag: 松平容保（会津藩主）
+  title: 《どこの国の大名か》、と聞かれた藩
+now:
+- {at: 幕末の京都で, text: 文久2年　京都, point: 0}
+- {at: 12月24日, text: 文久2年12月24日　京都, point: 0}
+- {at: 翌日, text: 文久2年12月25日　京都, point: 1}
+timeline:
+- {label: 12月24日}
+- {label: 12月25日}
+shots:
+  GTE: {kind: ai, file: aizuif/short/GTE.jpg, focus: [0.5, 0.0], move: in, must: 冬の京都の藩の屋敷の門（標札の想像。字なし）}
+  KAT: {kind: real, image: paintings/aizuif_vboard_katamori1863.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の写真　松平容保（1863年）, must: 松平容保の写真（額）}
+  MAP: {kind: real, image: paintings/ryoma_kyoto_map_bunkyu_1864.jpg, focus: [0.5, 0.5], move: right, text_box: true, credit: 実在の絵　竹原好兵衛《改正京町絵図》1864年　フランス国立図書館蔵, must: 幕末の京の町絵図}
+  A08: {kind: ai, file: aizuif/short/A08.jpg, focus: [0.72, 0.0], move: left, must: 冬の東山のふもとの道、騎馬の藩主と行列、道の両側の見物の人垣}
+  A08a: {kind: ai, file: aizuif/short/A08.jpg, focus: [0.5, 0.0], move: right, must: 長い行列}
+  GTEa: {kind: ai, file: aizuif/short/GTE.jpg, focus: [0.35, 0.0], move: left, must: 京都の武家屋敷の門と武士（所司代・彦根藩の侍の想像）}
+  A09: {kind: ai, file: aizuif/short/A09.jpg, focus: [0.5, 0.0], move: in, text_y: 0.85, must: 手を額の前に上げて行列を迎える町の人々}
+  A11: {kind: ai, file: aizuif/short/A11.jpg, focus: [0.55, 0.0], move: in, must: 公家の屋敷で衣冠の公家と若い武家が向き合う（近衛と容保の想像）}
+  A10: {kind: ai, file: aizuif/short/A10.jpg, focus: [0.5, 0.0], move: in, must: 冬の黒谷の寺の山門と石段（問い）}
+lines:
+  # fact: aizuif-17
+- 語り: "幕末の京都で、会津藩の標札を見た侍が、《これは、どこの国の大名か》と尋ねた。"
+  shot: GTE
+  tone: 強調
+  pause: 0.15
+  # fact: aizuif-02
+- 語り: "文久2年、1862年。会津藩主の松平容保は、京都守護職になった。"
+  shot: KAT
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-17
+- 語り: "京都守護職始末によれば、京都には西の藩々の侍が大勢いて、中には、会津藩があることさえ知らない者もいた。"
+  shot: MAP
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-18
+- 語り: "12月24日、容保が京都に入る。蹴上から黒谷まで、見物の人が道の両側に並び、すき間もなかった。"
+  shot: A08
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-18
+- 語り: "馬に乗った容保に続く行列は、1里あまり。"
+  shot: A08a
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-18
+- 語り: "それまで、浪士を抑えきれなかった所司代や彦根藩の侍は、陰で、腰抜け武士と笑われていた。"
+  shot: GTEa
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-18
+- 語り: "人々は、手を額に当てて会津の行列を迎え、町の人の心は、少し落ち着いた、という。"
+  shot: A09
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-19
+- 語り: "翌日、容保は、関白の近衛忠熙に、朝廷と幕府が一つになるため、死を覚悟して当たる、と述べた。"
+  shot: A11
+  tone: 重い
+  pause: 0.12
+- 語り: "あなたなら、自分の藩の名も知らない者がいる町で、死を覚悟すると言えますか。"
+  shot: A10
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,99 @@
+# 物語完結型ショート 会津if s2（2026-12-20）。本編 scripts/aizu-if-story.yaml（12/25 12:00 公開、https://youtu.be/yKsUdEo_27E）の第2章（二心を抱く者は、我が子孫ではない）から。12/26 11:00 に予約。
+# 形式は otomo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（会津藩if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/aizu-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/aizuif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/aizuif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：藩主は毎月、座から下りて家訓を読み聞かされた（aizuif-15）→ 寛文8年 保科正之の家訓十五か条（13）→ 第一条（14）→ 二心・面々（14・15）→ 命日に大目付が読み聞かせ（15）
+#   → 194年後 容保は藩祖の教えを言って守護職を引き受けた（02・08・09・13）→「大君」の読みが分かれる（15・16）→ 問い。
+# 計算：寛文8＝1668、文久2＝1862。1862−1668＝194年。会津戊辰戦史は昭和8＝1933、皇軍史は昭和18＝1943。
+# 記録の食い違い：大君＝徳川将軍（会津戊辰戦史）／尊皇の大義（皇軍史）。両方を本の名で言う。
+# 理解テスト：①会津藩の家訓（保科正之が定め、松平容保が従った）の話 ②1668年に会津藩の祖が定め、1862年に容保が守護職を引き受けたとき持ち出した ③大君に忠義を尽くせ、二心を抱く者は子孫でない、という第一条を、藩主は毎月聞き、容保は将軍家と存亡を共にすると引き受けた ④「大君」が誰かは、本によって将軍とも尊皇とも読まれた
+title: 保科正之｜会津藩の家訓の第一条
+yt_title: 会津藩の家訓の第一条「二心を抱く者は我が子孫ではない」　藩主は毎月、座から下りて聞いた　保科正之の決まりと松平容保
+description: |-
+  寛文8年、1668年。会津藩の祖、保科正之は、家訓十五か条を定めました。その第一条は、大君には、ひたすら忠義を尽くせ、もし二心を抱く者があれば、それは我が子孫ではない、家老たちは決して従ってはならない、というものです。『会津戊辰戦史』（1933年）によれば、正之の死後、毎月その命日に、大目付が藩主にこの家訓を読み聞かせ、藩主は座から下りて謹んで聞きました。
+
+  194年後の文久2年、1862年。藩主の松平容保は、将軍家と栄えるも滅びるも共にするのが藩祖の教えだ、と言って、京都守護職を引き受けます。ただ、第一条の「大君」が誰を指すのかは、本によって読み方が分かれます。会津戊辰戦史は当時のならわしで徳川の将軍とし、教育総監部の『皇軍史』（1943年）は、尊皇の大義を説いたもの、と読みました。
+
+  本編では、もしも会津藩が京都守護職を断っていたら会津松平家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#保科正之', '#会津藩', '#松平容保', '#江戸時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の写真」「実在の絵」と出ているものは、著作権の切れた写真・絵画です。創作の台詞は入れていません。
+art_dir: out/story/aizuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: aizuif_story_s2
+header:
+  tag: 保科正之（会津藩の祖）
+  title: 二心を抱く者は、《我が子孫ではない》
+now:
+- {at: 会津藩の藩主は, text: 江戸時代　会津藩, point: 0}
+- {at: 寛文8年, text: 寛文8年（1668年）　会津藩, point: 0}
+- {at: 家訓から, text: 文久2年（1862年）　江戸, point: 1}
+- {at: ところが, text: 昭和の本の読み方, point: 1}
+timeline:
+- {label: 1668年}
+- {label: 1862年}
+shots:
+  A07: {kind: ai, file: aizuif/short/A07.jpg, focus: [0.5, 0.0], move: in, must: 上座から下りて頭を下げる藩主と、巻物を読み上げる家臣}
+  HOS: {kind: real, image: paintings/aizuif_vboard_hoshina.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《保科正之像》江戸時代, must: 保科正之の肖像（額）}
+  A06a: {kind: ai, file: aizuif/short/A06.jpg, focus: [0.62, 0.0], move: in, must: 巻物の家訓（字は読めない）}
+  A06b: {kind: ai, file: aizuif/short/A06.jpg, focus: [0.45, 0.0], move: right, must: 筆と巻物（第一条の続き）}
+  A07a: {kind: ai, file: aizuif/short/A07.jpg, focus: [0.62, 0.0], move: right, must: 巻物を読み上げる年配の家臣（命日の読み聞かせ）}
+  KAT: {kind: real, image: paintings/aizuif_vboard_katamori.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の写真　松平容保（1893年以前）, must: 松平容保の肖像写真（額）}
+  BOK: {kind: ai, file: aizuif/short/BOK.jpg, focus: [0.5, 0.0], move: in, must: 文机の和綴じの本と巻物（後の時代の本）}
+  BOKa: {kind: ai, file: aizuif/short/BOK.jpg, focus: [0.38, 0.0], move: left, must: 和綴じの本（読み方の違い）}
+  A07b: {kind: ai, file: aizuif/short/A07.jpg, focus: [0.4, 0.0], move: in, must: 頭を下げる藩主（問い）}
+lines:
+  # fact: aizuif-15
+- 語り: "会津藩の藩主は、毎月、座から下りて、｜《ひとつの家訓》を読み聞かされた。"
+  shot: A07
+  tone: 強調
+  pause: 0.15
+  # fact: aizuif-13
+- 語り: "寛文8年、1668年。会津藩の祖、保科正之が、家訓十五か条を定めた。正之は、2代将軍秀忠の子だった。"
+  shot: HOS
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-14
+- 語り: "その第一条。大君には、ひたすら忠義を尽くせ。ほかの藩と同じように振る舞ってはならない。"
+  shot: A06a
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-14, aizuif-15
+- 語り: "もし、二心を抱く者があれば、それは我が子孫ではない。家老たちは、決して従ってはならない。"
+  shot: A06b
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-15
+- 語り: "昭和8年の会津戊辰戦史によれば、正之の死後、毎月その命日に、大目付が、藩主に読み聞かせた。"
+  shot: A07a
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-13, aizuif-02, aizuif-09
+- 語り: "家訓から194年後の、文久2年。藩主の松平容保は、将軍家と栄えるも滅びるも共にするのが藩祖の教えだ、と言って、京都守護職を引き受けた。"
+  shot: KAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-16
+- 語り: "ところが、第一条の大君が誰なのか、読み方は分かれる。"
+  shot: BOK
+  tone: 疑問
+  pause: 0.12
+  # fact: aizuif-15, aizuif-16
+- 語り: "会津戊辰戦史は、当時のならわしでは徳川の将軍。昭和18年の皇軍史は、尊皇の大義と読んだ。"
+  shot: BOKa
+  tone: しみじみ
+  pause: 0.12
+- 語り: "同じ一語を、あなたなら、将軍と読みますか、天皇と読みますか。"
+  shot: A07b
+  tone: 疑問
+  pause: 0.15

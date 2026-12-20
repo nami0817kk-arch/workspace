@@ -1,0 +1,123 @@
+# 物語完結型ショート 大塩平八郎 s3（2026-12-20）。本編 scripts/oshio-story.yaml（12/25 19:00 公開、https://youtu.be/kG4iRyLJV2k）の第3章（天神橋は、落とされていた）から。12/26 15:30 に予約。
+# 形式は yamaguchi_xmas_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大塩平八郎_facts_20261220.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/oshio-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/oshio/short/）。新しい絵は作らない。
+# 計算：堀利堅の大坂着 2月2日 → 2月19日＝17日（浮世の有様「日数僅か廿日にも足らず」と合う）。九つ＝昼12時ごろ（本編と同じ）。
+# 跡部の落馬は幸田が『甲子夜話』に見えると書く（随筆の名は言わず「ある随筆」。本編と同じ）。
+# 理解テスト：①大塩平八郎の乱で迎え撃った町奉行の話 ②1837年2月19日の昼、大坂の北船場 ③西町奉行の堀利堅（着任17日）の指図で同心がむやみに鉄砲を撃った ④音に驚いた馬から堀が落ち、同心は大将が撃たれたと思って散った。大塩の側は撃たれたことにも気づかなかった
+# 最後の問いの答え（「火の中に入って死ぬ覚悟」）は本編 第5章。このショートでは言わない。
+title: 大塩平八郎の乱｜迎え撃つ奉行が落馬
+yt_title: 大塩平八郎の乱を迎え撃った大坂町奉行、味方の鉄砲の音に驚いた馬から落ちた　1837年2月19日の北船場
+description: |-
+  1837年（天保8年）2月19日、大塩平八郎の一党は、天満から天神橋を渡ろうとしましたが、橋の南の端はすでに町奉行の側に落とされていました。一党は難波橋を渡り、昼の12時ごろ、大商人の町、北船場に出て、鴻池屋・天王寺屋・平野屋などに火矢や鉄砲を撃ち込みました。
+
+  迎え撃つ西町奉行の堀利堅は、大坂に着いてまだ17日。1910年の幸田成友の本によれば、堀の指図で同心たちがむやみに鉄砲を撃ち、その音に驚いた馬が跳ね回って、堀は馬から落ちました。同心たちは大将が撃たれたと思って散り散りに。撃たれた大塩の側は、撃たれたことに気づいてもいなかったといいます。東町奉行の跡部も落馬したと、ある随筆に見える、とも書いています。
+
+  月日は当時の暦のものです。時刻は、当時の時刻をおおよそ今の時刻に直したものです。
+
+  出どころ：幸田成友『大塩平八郎』（1910年）、『浮世の有様』（国史研究会『国史叢書』1917年の翻刻）。
+
+  本編では、大塩平八郎がなぜ大坂の町を焼いたのかを、乱のあとの37日までたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#大塩平八郎'
+- '#大塩平八郎の乱'
+- '#江戸時代'
+- '#大坂'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/oshio
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: oshio_story_s3
+header:
+  tag: 大塩平八郎の乱（迎え撃つ町奉行）
+  title: 奉行は、味方の鉄砲で《落馬》
+now:
+- {at: 大塩平八郎の乱, text: 1837年2月19日 大坂, point: 1}
+- {at: 天神橋を, text: 1837年2月19日 天神橋, point: 0}
+- {at: 難波橋, text: 2月19日 昼 北船場, point: 1}
+- {at: 西町奉行は, text: 2月19日 北船場, point: 1}
+- {at: その夕方, text: 2月19日 夕方 川の上, point: 2}
+timeline:
+- {label: 朝}
+- {label: 昼}
+- {label: 夕方}
+cards:
+  - type: year
+    from: 西町奉行は
+    until: 堀の指図
+    big: 17日
+    sub: 西町奉行の堀が大坂に着いてから
+    text_y: 0.70
+shots:
+  H1: {kind: ai, file: oshio/short/O11.jpg, focus: [0.55, 0.0], move: in, must: 鉄砲の煙と跳ね上がる馬の上の陣笠の武士（落馬の想像）}
+  H2: {kind: ai, file: oshio/short/O11.jpg, focus: [0.3, 0.0], move: right, must: 火縄銃を撃つ陣笠の同心たち}
+  B1: {kind: ai, file: oshio/short/O09.jpg, focus: [0.25, 0.0], move: in, must: 向こう側が落ちた木の橋と一党（天神橋の想像）}
+  S1: {kind: ai, file: oshio/short/O10.jpg, focus: [0.5, 0.0], move: left, must: 大商人の店の通りと奥の黒い煙（北船場の想像）}
+  S2: {kind: ai, file: oshio/short/O06.jpg, focus: [0.5, 0.0], move: right, must: 家並みの上に立ちのぼる煙（焼き立てた）}
+  Y1: {kind: ai, file: oshio/short/R01.jpg, focus: [0.5, 0.0], move: in, must: 町奉行所の門と武士（西町奉行の堀）}
+  H3: {kind: ai, file: oshio/short/O11.jpg, focus: [0.62, 0.0], move: in, must: 跳ね回る馬から落ちかける武士}
+  H4: {kind: ai, file: oshio/short/O11.jpg, focus: [0.4, 0.0], move: left, text_y: 0.80, must: 鉄砲の白い煙と同心たち（散り散りに）}
+  S3: {kind: ai, file: oshio/short/O10.jpg, focus: [0.7, 0.0], move: right, must: 遠くの一党と逃げる町人（撃たれたことに気づかない）}
+  D1: {kind: ai, file: oshio/short/BKS.jpg, focus: [0.8, 0.0], move: in, must: 文机の和本（ある随筆）}
+  T1: {kind: ai, file: oshio/short/O12.jpg, focus: [0.5, 0.0], text_y: 0.42, move: left, must: 夕暮れの川の小舟と頭巾の男たち（その夕方）}
+lines:
+  # fact: oshio-77, oshio-16
+- 語り: "大塩平八郎の乱。｜迎え撃つ町奉行は、味方の鉄砲の音に驚いた馬から、《落ちた》。"
+  shots: [H1, H2]
+  tone: 強調
+  pause: 0.15
+  # fact: oshio-75, oshio-14
+- 語り: "1837年2月19日。一党は天神橋を渡ろうとした。ところが、南の端は、もう落とされていた。"
+  shot: B1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-14, oshio-59
+- 語り: "一党は、難波橋を渡り、正午ごろ、北船場へ出た。大商人の町だ。"
+  shot: S1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-15, oshio-76
+- 語り: "鴻池屋・天王寺屋・平野屋。火矢や鉄砲を撃ち込んで、焼き立てた。"
+  shot: S2
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-17
+- 語り: "迎え撃つ西町奉行は、堀利堅。大坂に着いて、まだ17日だった。"
+  shot: Y1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-77
+- 語り: "堀の指図で、同心たちはむやみに鉄砲を撃ち、その音に驚いた馬が跳ね回って、堀は落馬。"
+  shot: H3
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-77, oshio-16
+- 語り: "それを見た同心たちは、大将が撃たれたと思い、散り散りになった。"
+  shot: H4
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-77
+- 語り: "しかも、大塩の側は、撃たれたことにさえ気づいていなかった、と幸田成友の本は書く。"
+  shot: S3
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-16
+- 語り: "東町奉行の跡部も落馬した、と、ある随筆に見える、とも。"
+  shot: D1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-18, oshio-19（答えは本編 第5章：火の中に入って死ぬ覚悟）
+- 語り: "では、その夕方、小舟に乗った大塩は、川の上で、何と言い切ったのか。"
+  shot: T1
+  tone: 疑問
+  pause: 0.15

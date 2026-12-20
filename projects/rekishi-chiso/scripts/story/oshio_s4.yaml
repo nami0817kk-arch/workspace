@@ -1,0 +1,118 @@
+# 物語完結型ショート 大塩平八郎 s4（2026-12-20）。本編 scripts/oshio-story.yaml（12/25 19:00 公開、https://youtu.be/kG4iRyLJV2k）の序章・第6章（時節が、来ていない）から。12/26 17:30 に予約。
+# 形式は yamaguchi_xmas_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（大塩平八郎_facts_20261220.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/oshio-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/oshio/short/）。新しい絵は作らない。
+# 美吉屋での話は、五郎兵衛と妻つねの申し立て（幸田成友が載せた）。片方だけの言い分なので「申し立てでは」と言う。O03 の2人は大小2本に見えるが、語りは「脇差」と言わない（「僧の姿の2人」だけ）。
+# 美吉屋＝みよしや（国立国会図書館の書誌、白井孝昌『美吉屋五郎兵衛邸跡地の研究』1974 の読み「ミヨシヤ」。エンジンもミヨシヤと読む）。
+# 「1日、2日」は字幕で数字が続くので言わない（「日がたっても」）。
+# 計算：2月24日の夜 → 3月27日の明け方＝(29−24)+27＝32日 → 「30日あまり」（本編と同じ。天保8年2月は29日まで）。
+# 理解テスト：①大塩平八郎の、乱のあとの隠れ家の話 ②1837年2月24日の夜から、大坂の町なかの美吉屋五郎兵衛の家 ③匿えと迫り、断れば焼き殺すと脅し、立ち退きを促されても「時節が来ていない」と言った ④離れで布団の綿を戸や障子の穴に詰め、焼草にすると言って積み重ね、夫婦はそのままにした
+# 最後の問いの答え（米：人数のわりに飯の米が多い）は本編 第7章。このショートでは言わない。
+title: 大塩平八郎の隠れ家｜離れに積んだ布団の綿
+yt_title: 大塩平八郎は乱のあと、大坂の町なかの商家の離れに隠れた。布団の綿を取り出し、座る横に積み重ねていた
+description: |-
+  1837年（天保8年）2月24日の夜、大坂の町なかの美吉屋五郎兵衛の家の戸が叩かれました。入ってきたのは僧の姿の2人、乱を起こした大塩平八郎と養子の格之助の父子でした。
+
+  五郎兵衛と妻の申し立てによれば、大塩は、匿ってくれ、断れば家に火を放ち家の者を残らず焼き殺す、と言いました。日がたっても出て行かず、立ち退きを促すと「時節が来ていない」。夫婦は父子を離れの座敷に移し、米を運びます。大塩は戸や障子に穴を開けて布団の綿を詰め込み、焼草にすると言って、座る横に積み重ねていました。無理に立ち退けと言えば必ず火をつける、と夫婦は心配して、そのままにしたといいます。
+
+  月日は当時の暦のものです。
+
+  出どころ：幸田成友『大塩平八郎』（1910年）に載る、五郎兵衛夫婦の申し立て。
+
+  本編では、大塩平八郎がなぜ大坂の町を焼いたのかを、乱のあとの37日までたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#大塩平八郎'
+- '#大塩平八郎の乱'
+- '#江戸時代'
+- '#大坂'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/oshio
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: oshio_story_s4
+header:
+  tag: 大塩平八郎（乱のあとの隠れ家）
+  title: 離れに積んだ、《布団の綿》
+now:
+- {at: 大塩平八郎, text: 1837年 大坂の町なか, point: 0}
+- {at: 1837年, text: 1837年2月24日の夜 美吉屋, point: 0}
+- {at: 日がたっても, text: 2月 美吉屋, point: 0}
+- {at: 庭を隔てた, text: 2〜3月 美吉屋の離れ, point: 1}
+- {at: 30日あまり, text: 3月 美吉屋, point: 2}
+timeline:
+- {label: 2月24日}
+- {label: 離れ}
+- {label: 3月}
+shots:
+  W1: {kind: ai, file: oshio/short/O01.jpg, focus: [0.5, 0.0], move: in, must: 綿を詰めた戸と積んだ綿の横に正座する剃髪の男（大塩の想像図）}
+  W2: {kind: ai, file: oshio/short/O27.jpg, focus: [0.5, 0.0], move: right, must: 商家の庭の奥の小さな離れ（美吉屋の離れの想像図）}
+  M1: {kind: ai, file: oshio/short/O02.jpg, focus: [0.5, 0.0], move: in, must: 夜の商家の表（美吉屋の想像図）}
+  M2: {kind: ai, file: oshio/short/O03.jpg, focus: [0.62, 0.0], move: left, must: 戸口の剃髪の2人（僧の姿の大塩父子の想像図）}
+  M3: {kind: ai, file: oshio/short/O03.jpg, focus: [0.35, 0.0], move: right, must: 手燭を持つ商家の主人（五郎兵衛の想像図）}
+  M4: {kind: ai, file: oshio/short/O03.jpg, focus: [0.55, 0.0], move: in, must: 主人と剃髪の2人（時節が来ていない）}
+  W3: {kind: ai, file: oshio/short/O27.jpg, focus: [0.62, 0.0], move: left, must: 庭を隔てた離れの重い木の戸}
+  R1: {kind: ai, file: oshio/short/O24.jpg, focus: [0.5, 0.0], move: in, must: 七輪の炭火の土鍋の飯と紙の袋の米}
+  W4: {kind: ai, file: oshio/short/O01.jpg, focus: [0.5, 0.0], move: left, must: 穴に綿を詰めた戸と障子、積んだ綿}
+  W5: {kind: ai, file: oshio/short/O01.jpg, focus: [0.58, 0.0], move: right, must: 火鉢の炭火と座る男（火をつける恐れ）}
+  T1: {kind: ai, file: oshio/short/O02.jpg, focus: [0.4, 0.0], move: left, must: 夜の商家の表と土蔵（居場所は何から知れたのか）}
+lines:
+  # fact: oshio-35, oshio-40
+- 語り: "大塩平八郎の乱。｜そのあと隠れた商家の離れで、布団の綿を《積み重ねていた》。"
+  shots: [W1, W2]
+  tone: 強調
+  pause: 0.15
+  # fact: oshio-35, oshio-88
+- 語り: "1837年2月24日。夜の大坂の町なか、美吉屋五郎兵衛の家の戸が、叩かれる。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-88, oshio-38
+- 語り: "戸を開けると、僧の姿の2人。大塩平八郎と養子の格之助だった。"
+  shot: M2
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-88, oshio-38
+- 語り: "五郎兵衛夫婦の申し立てでは、大塩は言った。匿ってくれ。断るなら、家に火を放ち、家の者を残らず焼き殺す。"
+  shot: M3
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-89, oshio-39
+- 語り: "日がたっても出て行かない。立ち退きを促すと、《時節が、来ていない》。"
+  shot: M4
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-89, oshio-41
+- 語り: "父子は、庭を隔てた離れに移された。"
+  shot: W3
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-41
+- 語り: "米は、五郎兵衛が紙の袋で運ぶ。父子は、それを炭火で炊いた。"
+  shot: R1
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-40, oshio-89
+- 語り: "大塩は、戸や障子に穴を開けて布団の綿を詰め、座る横に積み重ねた。燃やすのだ、と言って。"
+  shot: W4
+  tone: 重い
+  pause: 0.12
+  # fact: oshio-89
+- 語り: "無理に立ち退けと言えば、必ず火をつける。夫婦は心配して、そのままにした。"
+  shot: W5
+  tone: しみじみ
+  pause: 0.12
+  # fact: oshio-82, oshio-42（答えは本編 第7章：米）
+- 語り: "では、30日あまり隠れた父子の居場所は、何から、知れたのか。"
+  shot: T1
+  tone: 疑問
+  pause: 0.15
