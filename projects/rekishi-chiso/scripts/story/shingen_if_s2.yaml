@@ -1,0 +1,100 @@
+# 物語完結型ショート 武田信玄if s2（2026-12-19）。本編 scripts/shingen-if-story.yaml（12/23 12:00 公開、https://youtu.be/5i3qKAeVCJs）の第1章（信長は、なぜ信玄を「無道」と呼んだのか）と第2章の頭から。12/24 11:00 に予約。
+# 形式は gamo_if_s1〜s5・edo_fuyu_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（武田信玄if_facts_20261219.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/shingen-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/shingenif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/shingenif_vboard_*.jpg）。新しい絵は作らない。M の絵（もしもの場面）は「もしも」の行だけ。
+# 切り口：信長は「信玄は逃げて負ける」と書いた→1か月あまりのち負けたのは信長の側（shingenif-04・33）→ 11/20 謙信への手紙（04）→ 無道・侍の義理（04）→ 未来永劫（04）→ 見通し（04）→ 12/22 三方ヶ原（33）→ 平手らの討ち死に（33）→ もしも。
+# 計算：元亀3＝1572。11月20日→12月22日＝1か月あまり（1か月と2日）。
+# 手紙は歴代古案。渡辺世祐 1943・岡崎市史 1934・富山市史 1936 に写し（概要欄に書く）。
+# 理解テスト：①織田信長と武田信玄の話 ②1572年11月20日、信長が上杉謙信に手紙を書いた ③信玄を前代未聞の無道と書き、二度と通じないと言い、信玄は逃げて負けると見通した ④1か月あまりのち、三方ヶ原で負けたのは信長の側だった
+# 最後の問いの答え（推論）は本編の分岐1〜3。
+title: 織田信長｜「信玄は負けるだろう」
+yt_title: 織田信長は武田信玄を「前代未聞の無道」と書き、逃げて負けると見通した　1か月あまりのち、三方ヶ原で負けたのは信長の側だった
+description: |-
+  元亀3年、1572年の11月20日、織田信長は、越後の上杉謙信に手紙を送りました。武田信玄のしわざは前代未聞の無道で、侍の義理を知らない。信長と信玄のあいだは、未来永劫たっても二度と通じ合うことはない、と。
+
+  信長は、信玄は近いうちに陣を崩して信濃の山奥へ逃げ込み、結局は負けるだろう、と見通していました。ところが12月22日、三方ヶ原で、信玄は徳川家康と信長の援軍を破ります。（手紙は歴代古案。渡辺世祐『武田信玄の経綸と修養』1943年・『岡崎市史』1934年・『富山市史』1936年に載る写しで読んだものです。戦いは太田牛一『信長公記』）
+
+  本編では、もしも武田信玄があと5年生きていたら武田家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#織田信長', '#武田信玄', '#上杉謙信', '#三方ヶ原の戦い', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini ほか）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ている絵は、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/shingenif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: shingenif_story_s2
+header:
+  tag: 織田信長と武田信玄
+  title: 信長は書いた、《信玄は負ける》
+now:
+- {at: 織田信長は, text: 元亀3年11月20日, point: 0}
+- {at: 1572年, text: 11月20日　越後へ, point: 0}
+- {at: 12月22日, text: 12月22日　三方ヶ原, point: 1}
+- {at: もしも, text: もしも, point: 1}
+timeline:
+- {label: 11月}
+- {label: 12月}
+shots:
+  NOB: {kind: real, image: paintings/shingenif_vboard_nobunaga.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　狩野宗秀《織田信長像》1583年, must: 織田信長の肖像（額）}
+  TRI: {kind: real, image: paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg, crop: [0.2, 0.2, 0.8, 1.0], focus: [0.5, 0.5], move: left, text_box: true, credit: 実在の絵　歌川芳虎《三方ヶ原の戦い》1874年, must: 三方ヶ原の戦いの錦絵}
+  KG1: {kind: ai, file: shingenif/short/KG1.jpg, focus: [0.5, 0.0], move: in, must: 残雪の山城（越後の謙信のもとへ）}
+  NB1: {kind: ai, file: shingenif/short/NB1.jpg, focus: [0.5, 0.0], move: left, must: 絵地図を扇で指す信長（想像図）}
+  NB1a: {kind: ai, file: shingenif/short/NB1.jpg, focus: [0.3, 0.0], move: right, must: 信長（想像図）}
+  LT2: {kind: ai, file: shingenif/short/LT2.jpg, focus: [0.5, 0.0], move: in, must: 巻紙を開く手元（信長の手紙）}
+  SN1: {kind: ai, file: shingenif/short/SN1.jpg, focus: [0.5, 0.0], move: left, must: 雪の峠を進む軍勢（信濃の山奥へ）}
+  TRIa: {kind: real, image: paintings/ieyasu_mikatagahara_yoshitora_triptych.jpg, crop: [0.62, 0.0, 1.0, 1.0], focus: [0.5, 0.5], move: in, text_box: true, credit: 実在の絵　歌川芳虎《三方ヶ原の戦い》1874年, must: 三方ヶ原の信玄の軍（錦絵の右）}
+  AS1: {kind: ai, file: shingenif/short/AS1.jpg, focus: [0.5, 0.0], move: left, must: 鑓でぶつかる足軽の列}
+  M2: {kind: ai, file: shingenif/short/M2.jpg, focus: [0.78, 0.0], move: in, must: もしもの場面（尾根の軍勢の旗）}
+lines:
+  # fact: shingenif-04, shingenif-33
+- 語り: "織田信長は、武田信玄が逃げて、負けるだろう、と書いた。｜ところが、1か月あまりのち、《負けたのは、信長の側》だった。"
+  shots: [NOB, TRI]
+  tone: 強調
+  pause: 0.15
+  # fact: shingenif-04
+- 語り: "元亀3年、1572年の11月20日。信長は、越後の上杉謙信に、手紙を送った。"
+  shot: KG1
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-04
+- 語り: "信玄のしわざは、まことに前代未聞の無道だ。侍の義理を知らない。"
+  shot: NB1
+  tone: 重い
+  pause: 0.12
+  # fact: shingenif-04
+- 語り: "信長と信玄のあいだは、未来永劫たっても、二度と通じ合うことはない。"
+  shot: NB1a
+  tone: 重い
+  pause: 0.12
+  # fact: shingenif-04
+- 語り: "そして、こう見通した。遠江の信玄の構えは、まるでうまくいっていない。"
+  shot: LT2
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-04
+- 語り: "近いうちに陣を崩し、夜のうちに、信濃の山奥へ逃げ込むだろう。結局は、負けるだろう。"
+  shot: SN1
+  tone: しみじみ
+  pause: 0.12
+  # fact: shingenif-33
+- 語り: "ところが、12月22日。遠江の三方ヶ原で、信玄は、徳川家康と、信長が送った援軍を破った。"
+  shot: TRIa
+  tone: 重い
+  pause: 0.12
+  # fact: shingenif-33
+- 語り: "信長公記は、援軍の平手甚左衛門らが討ち死にし、信玄は勝って兵を収めた、と記す。"
+  shot: AS1
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも信玄が、あと5年生きていたら、信長は、信玄に勝てたのか。"
+  shot: M2
+  tone: 疑問
+  pause: 0.15

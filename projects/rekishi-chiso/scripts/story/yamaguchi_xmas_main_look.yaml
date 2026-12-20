@@ -1,0 +1,187 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：日本最初のクリスマス（scripts/yamaguchi-xmas-story.yaml）。chiso/storymain.py が読む。
+# 12-19 後半担当が作成（12/24 19:00 公開予定）。nobunaga_itai の look を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：X は Gemini（Chrome の web 版、12-19）。頼む文：16世紀の日本・日本の歴史画の絵画調（油彩風）・写真や実写風にしない・文字・家紋なし・にらまない。
+#   宣教師は黒い修道服（剃髪しない）、ミサは白衣にストラ。1551〜52年の山口は大内の城下町で、宣教師の住まいは日本家屋（洋風の教会にしない）。
+#   季節（旧暦）：謀反は天文20年8月＝秋、降誕祭は天文21年12月＝冬、1556年の豊後の降誕祭＝冬。ほかは流用（scene の括弧）。実在の絵は使っていない。
+script: scripts/yamaguchi-xmas-story.yaml
+out: yamaguchi_xmas_story_main
+art_dir: out/story/yamaguchi-xmas/ph
+main_art_dir: out/story/yamaguchi-xmas/main
+ai_disclosure: この動画の情景と人物の絵は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+
+chapters:
+  0: {label: 序章 夜通し、神の話を聞いた, now: 1552年12月, dates: {2: 1551年, 4: null, 5: 1552年12月, 6: 1552年8月, 8: 1552年12月}}
+  1: {label: 第1章 この夜を、書いたのは誰か, now: 1554年, dates: {13: 1552年8月, 14: 1552年9月, 18: 1552年10月, 20: 1552年12月, 22: 1552年12月, 23: 1554年, 24: null}}
+  2: {label: 第2章 天竺人を、殺すか追い出せ, now: 1550年, dates: {32: 1551年, 42: 1551年8月, 53: 1551年9月, 57: null}}
+  3: {label: 第3章 西域より来朝の僧, now: 1552年, dates: {61: 1552年8月, 62: 1551年8月, 63: 1552年8月, 66: null, 69: 1570年, 70: null, 73: 1552年12月}}
+  4: {label: 第4章 これは、日本で最初のクリスマスか, now: null, dates: {}}
+  5: {label: 第5章 鶏が鳴くころのミサ, now: 1552年12月, dates: {112: 1553年12月, 115: null}}
+  6: {label: まとめ なぜ、1552年の山口だったのか, now: null, dates: {118: 1556年, 121: null}}
+no_tag_from: 121
+
+references:
+  - "村上直次郎『耶蘇会士日本通信 豊後篇 上巻』（1936）・ヴィリヨン『山口大道寺跡の発見と裁許状に就て』（1926）・弘津史文『防長探古録』（1925）"
+  - "山口市『市報やまぐち』（2025）・堀井憲一郎『日本初のクリスマスはザビエルが1549年に鹿児島で実施したはずだ』（2025）・コトバンク『大内義隆』・コトバンク『大内義長』"
+
+credits: {}
+ai:
+  X01: {scene: 1552年の冬（旧暦12月）の夜、山口。日本家屋の宣教師の住まいの座敷、灯明、泊まり込んで話を聞く町の人々と、和綴じの本を読み聞かせる黒い修道服の修道士（フェルナンデスの想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X02: {scene: 同じ夜、灯明のそばで本を読む着物の少年と、隣で休む黒い修道服の修道士、聞き入る人々（想像図）, pan: v, crops: {wide: [1.12, 0.46, 0.5], left: [1.18, 0.4, 0.5], right: [1.22, 0.5, 0.5]}}
+  X03: {scene: 鶏の鳴くころのミサ。日本家屋の座敷の奥の小さな祭壇、白衣にストラの神父（ガーゴの想像図）が福音書を読み、黒い修道服の年配の神父が歌う、座る信者の後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X04: {scene: 冬の朝の日本家屋の住まい。座敷から縁側・庭まであふれて食事をする信者と宣教師、給仕する年長の信者（霜・葉の落ちた木）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X05: {scene: 1552年の冬の昼、山口の住まいの木の門のわきの木の箱、貧しい人に握り飯と椀を配る信者、見守る黒い修道服の宣教師（霜・葉の落ちた木）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X06: {scene: 1550年の冬、雪の始まった山あいの街道。馬に乗る武士の横を走る黒い修道服の宣教師2人（ザビエルとフェルナンデスの想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X07: {scene: 1550年、山口の大名の館の広間。本を読む黒い修道服の修道士と、驚き怒る上座の大名（大内義隆の想像図。季節の物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X08: {scene: 1551年秋（旧暦8月）の山口の通り。甲冑で武装し弓矢と槍を持つ兵の隊に行く手をふさがれる黒い修道服の宣教師2人、遠くに煙, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X09: {scene: 1551年秋の夜、寺の奥の小さな一室に身を寄せる黒い修道服の宣教師2人と灯明、障子の外の赤い空, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X11: {scene: 杉木立の山寺の門と石灯籠、小さな旅の僧（流用 kudoyama K05。長門の大寧寺の想像として。字なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X15: {scene: 冬の夕暮れの寺の大屋根と五重塔、松と葉の無い木（流用 ako AEND。山口の町の想像として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X17: {scene: 山口の座敷で、僧や町人の問いに答える黒い修道服の40代の神父（トーレスの想像図）と通訳の若い修道士（季節の物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X18: {scene: 紅葉の街道を行く笠の旅人2人（流用 ako A32。旧暦9月の旅として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  X20: {scene: ヨーロッパの古い手帳と羽ペン・封蝋の静物（流用 habsburg C03。字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SHIP: {scene: 夕暮れの港の南蛮船と小舟（流用 nobunaga-itai R37＝azuchi R37＝ashigaruif G03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  LET: {scene: 1551年秋の夜、寺の一室の文机で灯明のもと手紙を書く黒い修道服の年配の神父（トーレスの想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GOA: {scene: 1554年、インドのゴアの修道院の石の部屋で手紙を書く黒い修道服の若い修道士、窓の外にヤシ（アルカソヴァの想像図）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 nobunaga-itai R13＝dosanif R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  DOC: {scene: 行灯の座敷の文机に広げた書状と朱の印（流用 dosanif R02。字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  PLAZA: {scene: 1552年12月の昼、山口の町の広場で説教する黒い修道服の若い修道士と神父、集まる町人（葉の落ちた木・曇り）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BURN: {scene: 1551年秋の夜、燃える城下の家並みと松明を持って川を渡る兵の列（流用 dosanif D06。天守・季節の物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  RUIN: {scene: 焼けた町並みと煙、焼け跡に立つ僧の後ろ姿（流用 tenichibo G18）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MONK: {scene: 寺で書き物をする老僧（流用 kiyomasa K14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  LORD: {scene: 城の広間、上座の少年の大名の前の重臣二人（流用 gamoif G15。のちの大内義長の想像図として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。冬の夕暮れの寺の大屋根と五重塔、右半分は空（流用 ako AEND。右端の松と塔を外すため左寄りに切り出す）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.25, 0.4, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:X01 wide
+- 1 ai:X02 wide
+- 2 ai:BURN wide
+- 3 ai:X15 wide
+- 4 ai:X01 right
+- 5 ai:X03 left
+- 6 ai:DOC wide
+- 7 ai:DOC right
+- 8 ai:X01 left
+- 9 ai:GOA wide
+- 10 ai:GOA right
+- 11 ai:X20 wide
+- 12 ai:BKS wide
+- 13 ai:SHIP wide
+- 14 ai:SHIP left
+- 15 ai:X18 wide
+- 16 ai:DOC wide
+- 17 ai:DOC right
+- 18 ai:X18 left
+- 19 ai:X17 wide
+- 20 ai:X15 right
+- 21 ai:X03 wide
+- 22 ai:SHIP right
+- 23 ai:GOA left
+- 24 ai:BURN right
+- 25 ai:X17 wide
+- 26 ai:X06 left
+- 27 ai:X06 right
+- 28 ai:X06 wide
+- 29 ai:X06 left
+- 30 ai:X15 left
+- 31 ai:X07 wide
+- 32 ai:SHIP wide
+- 33 ai:DOC wide
+- 34 ai:MONK left
+- 35 ai:X17 wide
+- 36 ai:MONK wide
+- 37 ai:X17 left
+- 38 ai:X17 wide
+- 39 ai:MONK right
+- 40 ai:X17 wide
+- 41 ai:LORD left
+- 42 ai:X09 left
+- 43 ai:X08 left
+- 44 ai:X08 right
+- 45 ai:BURN wide
+- 46 ai:X09 wide
+- 47 ai:MONK right
+- 48 ai:X09 right
+- 49 ai:BURN right
+- 50 ai:X09 left
+- 51 ai:X08 wide
+- 52 ai:BURN wide
+- 53 ai:X11 wide
+- 54 ai:X11 right
+- 55 ai:LET wide
+- 56 ai:X17 right
+- 57 ai:DOC wide
+- 58 ai:LORD wide
+- 59 ai:LORD left
+- 60 ai:LORD right
+- 61 ai:DOC right
+- 62 ai:X08 left
+- 63 ai:DOC wide
+- 64 ai:DOC left
+- 65 ai:X17 wide
+- 66 ai:BKS wide
+- 67 ai:X17 right
+- 68 ai:X09 right
+- 69 ai:DOC right
+- 70 ai:X20 wide
+- 71 ai:X20 right
+- 72 ai:BKS wide
+- 73 ai:X03 right
+- 74 ai:X03 wide
+- 75 ai:X15 wide
+- 76 ai:SHIP wide
+- 78 ai:LET wide
+- 79 ai:X06 wide
+- 80 ai:LET right
+- 81 ai:SHIP right
+- 82 ai:X20 wide
+- 83 ai:X01 wide
+- 84 ai:BKS wide
+- 85 ai:BKS right
+- 87 ai:X05 wide
+- 88 ai:BKS right
+- 89 ai:X15 right
+- 90 ai:RUIN wide
+- 91 ai:X01 left
+- 92 ai:X01 wide
+- 93 ai:X02 left
+- 94 ai:X01 left
+- 95 ai:X02 wide
+- 96 ai:X02 right
+- 97 ai:X03 wide
+- 98 ai:X03 right
+- 99 ai:X02 left
+- 100 ai:X03 left
+- 101 ai:X01 right
+- 102 ai:X04 wide
+- 103 ai:X04 right
+- 104 ai:X04 left
+- 105 ai:X01 wide
+- 106 ai:X03 right
+- 107 ai:MONK wide
+- 108 ai:X05 wide
+- 109 ai:X05 right
+- 110 ai:X01 left
+- 111 ai:PLAZA wide
+- 112 ai:X20 right
+- 113 ai:X01 wide
+- 114 ai:X04 right
+- 115 ai:X01 wide
+- 116 ai:X15 left
+- 117 ai:GOA wide
+- 118 ai:RUIN wide
+- 119 ai:BURN wide
+- 120 ai:LORD wide
+- 121 ai:X02 right
+- 122 ai:X01 wide
+- end ai:CEND wide
+figures:
+- {from: 26, to: 26, spec: {type: map, title: ザビエルの旅, bounds: [129.3, 136.2, 31.4, 35.4], places: [[平戸, 129.55, 33.37], [山口, 131.47, 34.18], [京都, 135.77, 35.01]], route: [平戸], note: 10月の末　平戸を出る}}
+- {from: 27, to: 29, spec: {type: map, title: ザビエルの旅, bounds: [129.3, 136.2, 31.4, 35.4], places: [[平戸, 129.55, 33.37], [山口, 131.47, 34.18], [京都, 135.77, 35.01]], route: [平戸, 山口, 京都], note: 平戸から都へ　4か月の旅}}
+- {from: 30, to: 31, spec: null}
+focus: {}
+fx: {}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 97, note: 鶏の鳴くころのミサ}
+- {line: 108, note: 門の箱}
+- {end: true, note: 終了画面}

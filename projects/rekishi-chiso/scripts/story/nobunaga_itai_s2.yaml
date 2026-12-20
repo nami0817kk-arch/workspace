@@ -1,0 +1,123 @@
+# 物語完結型ショート 織田信長の遺体 s2（2026-12-19）。本編 scripts/nobunaga-itai-story.yaml（12/23 19:00 公開、https://youtu.be/Ns_Ch6wlqNY）の第4章（大徳寺の葬儀）から。12/24 12:30 に予約。
+# 形式は edo_fuyu_s1〜s5・gamo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（信長の遺体_facts_20261219.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/nobunaga-itai-story.images.yaml で全部 ok）の上に鏡写しの余白を足した版（out/story/nobunaga-itai/short/）。新しい絵は作らない。
+# 秀吉が本能寺に立ち寄った日は書かれていない（記録の日付が10月）→「のちに」と言い、10月と結ばない。「骨ではなく」とは言い切らない（「お骨は、沈香で仏像を彫り」の書き方のまま）。
+# 計算：木像は1583年5月＝葬儀の翌年。法事は10月11日〜17日＝7日間。
+# 理解テスト：①織田信長の葬儀の棺の話 ②1582年10月、京の大徳寺で秀吉が開いた葬儀 ③棺に、沈香で彫った仏像を納めた（お骨として）。記録は秀吉のそばの大村由己の『惟任退治記』 ④信長の木像は別に翌年檜で作られた
+# 最後の問いの答え（阿弥陀寺の由緒書：清玉が骨を運んだ）は本編 第6章。このショートでは言わない。
+title: 織田信長｜葬儀の棺の中は「仏像」
+yt_title: 織田信長の葬儀の棺に入っていたのは、香木で彫った仏像だった　秀吉が開いた大徳寺の葬儀、警固の侍3万
+description: |-
+  天正10年（1582年）6月2日、織田信長は京の本能寺で腹を切りました。その年の10月、羽柴秀吉は京の大徳寺で信長の法事を営みます。15日の葬礼では、大徳寺からの道を警固の侍3万ばかりが守りました。
+
+  秀吉のそばの文人、大村由己が天正10年10月の日付で書いた『惟任退治記』は、棺について「御骨は、沈香で仏像を彫り、棺の中に納めた」と書きます。沈香は香りの強い香木です。大徳寺総見院の信長の木像は、翌年の1583年5月に檜で作られた、別の像です。
+
+  出どころ：大村由己『惟任退治記』（『史籍集覧』）、文化遺産オンライン「木造織田信長坐像」。
+
+  本編では、信長の遺体はどこへ消えたのかを、当時の記録を書かれた年の順にたどっています。本編は概要欄のリンクからどうぞ。
+hashtags:
+- '#織田信長'
+- '#羽柴秀吉'
+- '#本能寺の変'
+- '#戦国時代'
+- '#日本史'
+ai_images: true
+ai_disclosure: この動画の情景と人物の画像は、画像生成AI（Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/nobunaga-itai
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: nobunaga_itai_story_s2
+header:
+  tag: 織田信長（本能寺の変のあと）
+  title: 葬儀の棺の中は、《仏像》だった
+now:
+- {at: 織田信長の葬儀, text: 1582年10月 大徳寺, point: 1}
+- {at: 天正10年, text: 1582年6月 本能寺, point: 0}
+- {at: 羽柴秀吉は, text: 変のあと 本能寺, point: 1}
+- {at: そう書いたのは, text: 1582年10月の記録, point: 1}
+- {at: 10月の11日, text: 1582年10月 大徳寺, point: 1}
+- {at: 翌年の1583年, text: 1583年5月, point: 2}
+- {at: 149年後, text: 1731年, point: 2}
+timeline:
+- {label: 6月}
+- {label: 10月}
+- {label: その後}
+cards:
+  - type: year
+    from: 15日の葬礼
+    until: 金の紗
+    big: 3万
+    sub: 警固の侍（大徳寺からの道）
+    text_y: 0.70
+shots:
+  N13: {kind: ai, file: nobunaga-itai/short/N13.jpg, focus: [0.5, 0.0], move: in, must: 大徳寺の堂内、金襴の棺の中の沈香の仏像}
+  N05: {kind: ai, file: nobunaga-itai/short/N05.jpg, focus: [0.5, 0.0], move: in, must: 沈香から仏像を彫る手元}
+  R27: {kind: ai, file: nobunaga-itai/short/R27.jpg, focus: [0.5, 0.0], move: left, must: 夏の夜明けの本能寺}
+  N12: {kind: ai, file: nobunaga-itai/short/N12.jpg, focus: [0.5, 0.0], move: in, must: 本能寺の焼け跡（秀吉が立ち寄った所）}
+  R13: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.5, 0.0], move: in, must: 文机の和本（惟任退治記）}
+  N04: {kind: ai, file: nobunaga-itai/short/N04.jpg, focus: [0.4, 0.0], move: left, must: 旧暦10月の大徳寺への葬儀の行列}
+  N04b: {kind: ai, file: nobunaga-itai/short/N04.jpg, focus: [0.62, 0.0], move: right, must: 警固の武士の並ぶ道}
+  N13b: {kind: ai, file: nobunaga-itai/short/N13.jpg, focus: [0.4, 0.0], move: left, must: 金襴をかけた棺}
+  N05b: {kind: ai, file: nobunaga-itai/short/N05.jpg, focus: [0.65, 0.0], move: in, must: 香木の塊と小さな仏像}
+  R13b: {kind: ai, file: nobunaga-itai/short/R13.jpg, focus: [0.65, 0.0], move: right, must: 記録（翌年の木像は別）}
+  N10: {kind: ai, file: nobunaga-itai/short/N10.jpg, focus: [0.5, 0.0], move: in, must: 京の小さな寺の門と本堂（阿弥陀寺）}
+lines:
+  # fact: itai-14
+- 語り: "織田信長の葬儀。棺の中に納めたのは、｜香木の沈香で彫った、《仏像》だった。"
+  shots: [N13, N05]
+  tone: 強調
+  pause: 0.15
+  # fact: itai-01
+- 語り: "天正10年、1582年の6月2日。信長は、京の本能寺で、腹を切った。"
+  shot: R27
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-13
+- 語り: "羽柴秀吉は、のちに本能寺に立ち寄り、信長が腹を切った所で、足を止めて、涙を流した。"
+  shot: N12
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-16
+- 語り: "そう書いたのは、秀吉のそばの文人、大村由己。天正10年10月の日付の、『惟任退治記』だ。"
+  shot: R13
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-14
+- 語り: "10月の11日から17日まで、京の大徳寺で、信長の法事が営まれた。"
+  shot: N04
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-15
+- 語り: "15日の葬礼。大徳寺からの道を、警固の侍が、《3万》ばかりで守った。"
+  shot: N04b
+  tone: 強調
+  pause: 0.12
+  # fact: itai-14
+- 語り: "金の紗と、金襴で包んだ棺。"
+  shot: N13b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-14
+- 語り: "記録は、こう書く。お骨は、《沈香》で、仏像を彫り、棺の中に納めた。"
+  shot: N05b
+  tone: 重い
+  pause: 0.12
+  # fact: itai-17
+- 語り: "大徳寺の総見院に残る信長の木像は、別の像だ。翌年の1583年5月に、檜で作られた。"
+  shot: R13b
+  tone: しみじみ
+  pause: 0.12
+  # fact: itai-24, itai-26（答えは本編 第6章：阿弥陀寺の由緒書）
+- 語り: "では、信長の骨は、どうなったのか。149年後、京の寺が、書き残した話とは。"
+  shot: N10
+  tone: 疑問
+  pause: 0.15
