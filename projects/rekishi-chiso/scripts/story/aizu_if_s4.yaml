@@ -1,0 +1,108 @@
+# 物語完結型ショート 会津if s4（2026-12-20）。本編 scripts/aizu-if-story.yaml（12/25 12:00 公開、https://youtu.be/yKsUdEo_27E）の第4章（表向きの御礼は、決してしてはならない）と第5章（容保を討て）から。12/26 16:30 に予約。
+# 形式は otomo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（会津藩if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/aizu-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/aizuif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/aizuif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：天皇から誰にも明かせない手紙（aizuif-22）→ 文久3年8月18日の政変（20）→ 10/9 二条斉敬が人払い（22、守護職始末だけ＝本の名を言う）→ 一人に褒美は騒ぎ・秘密に宸筆の手紙と歌（22）
+#   → 表向きの御礼は決してするな（22）→「忠誠を深く感じ喜ぶ」（22）→ 慶応2年12月 孝明天皇の急死（27）→ 翌年 会津・桑名を討てとの勅書、今は偽勅とされる（39）→ 明治元年 慶喜に次ぐ朝敵（30）→ 問い。
+# 計算：文久3＝1863、慶応2年12月25日は西暦では1867年1月30日なので、西暦を添えない。慶応3＝1867、明治元＝1868。
+# 理解テスト：①会津藩主の松平容保と孝明天皇の話 ②文久3年（1863）10月9日、京都で、秘密の手紙を受け取った ③8月18日の政変の働きに、天皇は表向きにせず、忠誠を喜ぶ手紙と歌を下した ④天皇は慶応2年に急死し、容保は討てとの勅書を出され、明治元年に朝敵とされた
+title: 松平容保｜天皇からの秘密の手紙
+yt_title: 松平容保は、天皇から「表向きの御礼は決してしてはならない」秘密の手紙を受け取った　忠誠を喜ばれた藩主が朝敵とされるまで
+description: |-
+  文久3年、1863年の8月18日。京都守護職の松平容保は、薩摩藩と手を結び、攘夷を急ぐ勢力を京都から追い出しました。旧会津藩の側から出た『京都守護職始末』（1911年）によれば、10月9日、右大臣の二条斉敬が容保を呼び、人払いをして、天皇の言葉を伝えます。容保一人に褒美を与えればかえって騒ぎを生むので、秘密に、天皇が自ら書いた手紙と歌を下す、表向きの御礼は決してしてはならない、と。手紙には、そなたの忠誠を深く感じ、喜んでいる、とありました。
+
+  けれど、慶応2年の12月、孝明天皇は急に亡くなります。翌年には、薩摩と長州に、会津と桑名の藩主を討て、という勅書が出されました（今では偽の勅書と考えられています。山川 日本史小辞典）。明治元年、1868年。新しい政府は、容保を、徳川慶喜に次ぐ朝敵としました。
+
+  本編では、もしも会津藩が京都守護職を断っていたら会津松平家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#松平容保', '#孝明天皇', '#会津藩', '#幕末', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の写真」「実在の絵」と出ているものは、著作権の切れた写真・絵画です。創作の台詞は入れていません。
+art_dir: out/story/aizuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: aizuif_story_s4
+header:
+  tag: 松平容保（京都守護職）
+  title: 天皇からの、《秘密の手紙》
+now:
+- {at: 京都守護職の, text: 文久3年, point: 0}
+- {at: 8月18日, text: 文久3年8月18日, point: 0}
+- {at: 10月9日, text: 文久3年10月9日, point: 0}
+- {at: 慶応2年, text: 慶応2年12月, point: 1}
+- {at: 翌年, text: 慶応3年10月, point: 1}
+- {at: 明治元年, text: 明治元年（1868年）, point: 2}
+timeline:
+- {label: 1863年}
+- {label: 慶応2年}
+- {label: 1868年}
+shots:
+  A14: {kind: ai, file: aizuif/short/A14.jpg, focus: [0.5, 0.0], move: in, must: 黒漆の文箱と書状・歌の短冊（秘密の手紙の想像。字は読めない）}
+  A12: {kind: ai, file: aizuif/short/A12.jpg, focus: [0.5, 0.0], move: right, must: 夜明けの御所の塀と門を固める武士たち（8月18日の政変の想像）}
+  A13a: {kind: ai, file: aizuif/short/A13.jpg, focus: [0.35, 0.0], move: in, must: 人払いの座敷の公家（二条斉敬の想像）}
+  A13b: {kind: ai, file: aizuif/short/A13.jpg, focus: [0.65, 0.0], move: in, must: 文箱を受ける若い武家（容保の想像）}
+  A14a: {kind: ai, file: aizuif/short/A14.jpg, focus: [0.38, 0.0], move: left, must: 文箱の中の書状}
+  A14b: {kind: ai, file: aizuif/short/A14.jpg, focus: [0.62, 0.0], move: right, must: 歌の短冊}
+  KOM: {kind: real, image: paintings/aizuif_vboard_komei.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《孝明天皇像》, must: 孝明天皇の肖像（額）}
+  LTR: {kind: ai, file: aizuif/short/LTR.jpg, focus: [0.5, 0.0], move: left, must: 行灯の和室の文机と白紙の書状（勅書の想像。字なし）}
+  TOB: {kind: real, image: paintings/yoshinobu_toba_aizu_fushimi.jpg, focus: [0.5, 0.5], move: right, text_box: true, credit: 実在の絵　《会津藩伏見上陸》明治の挿絵, must: 会津兵と「會」の旗（明治元年の戦い）}
+  KAT: {kind: real, image: paintings/aizuif_vboard_katamori1863.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の写真　松平容保（1863年）, must: 松平容保の写真（額）}
+  A14c: {kind: ai, file: aizuif/short/A14.jpg, focus: [0.5, 0.0], move: in, zoom: 0.1, must: 文箱（問い）}
+lines:
+  # fact: aizuif-22
+- 語り: "京都守護職の松平容保は、天皇から、｜《誰にも明かせない手紙》を受け取った。"
+  shots: [KAT, A14]
+  tone: 強調
+  pause: 0.15
+  # fact: aizuif-20
+- 語り: "文久3年、1863年の8月18日。容保は薩摩と手を結び、攘夷を急ぐ勢力を、京都から追い出した。"
+  shot: A12
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-22
+- 語り: "京都守護職始末によれば、10月9日、右大臣の二条斉敬が、容保を呼び、人払いをして、天皇の言葉を伝えた。"
+  shot: A13a
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-22
+- 語り: "そなた一人に褒美を与えれば、かえって騒ぎを生む。だから秘密に、天皇が自ら書いた手紙と、歌を下される。"
+  shot: A13b
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-22
+- 語り: "表向きの御礼は、決してしてはならない。"
+  shot: A14a
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-22
+- 語り: "手紙には、そなたの忠誠を、深く感じ、喜んでいる、とあった。"
+  shot: A14b
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-27
+- 語り: "けれど、慶応2年の12月、その孝明天皇が、急に亡くなる。"
+  shot: KOM
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-39
+- 語り: "翌年、薩摩と長州には、会津と桑名の藩主を討て、という勅書が出された。今では、偽の勅書と考えられている。"
+  shot: LTR
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-30
+- 語り: "明治元年、1868年。新しい政府は、容保を、徳川慶喜に次ぐ朝敵とした。"
+  shot: TOB
+  tone: 重い
+  pause: 0.12
+- 語り: "忠誠を喜ばれた容保が、朝敵とされた。あなたなら、この手紙を、どう読みますか。"
+  shot: A14c
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,113 @@
+# 物語完結型ショート 会津if s5（2026-12-20）。本編 scripts/aizu-if-story.yaml（12/25 12:00 公開、https://youtu.be/yKsUdEo_27E）の第5章の終わりと第6章（3万石の藩は、どこにあったのか）から。12/26 18:30 に予約。
+# 形式は otomo_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（会津藩if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/aizu-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/aizuif/short/）、
+#   実在の肖像は額を縦の画面の帯の下に置き直した版（assets/paintings/aizuif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：朝敵とされた家を継いだのは生まれて5か月の赤ん坊（aizuif-33）→ 明治元年9月22日 開城（30）→ 容保は鳥取藩に預けられる（01）→ 明治2年9月 家名再興の許し（33）→ 容大、6月3日生まれ（33）
+#   → 11月4日 陸奥で3万石・もとは23万石（33・25）→ 斗南（34）→ 雪半年・実収7千石（34、会津戊辰戦史）→ 2800戸あまり・飢え（34）→ 明治4年 廃藩置県（34）→ 問い。
+# 計算：容大は明治2年6月3日生まれ → 11月4日の家名相続は5か月と1日＝生まれて5か月。明治元＝1868、明治2＝1869、明治4＝1871。
+# 理解テスト：①会津松平家（容保の子の容大）の話 ②明治元年に会津が降伏し、明治2年11月4日、陸奥の斗南で家が再び立てられた ③生まれて5か月の容大が家名を継ぎ、23万石の家は3万石（実収7千石）の雪国の藩になった ④移った2800戸あまりは飢えに苦しみ、藩は明治4年の廃藩置県でなくなった
+title: 松平容大｜生まれて5か月の藩主と斗南
+yt_title: 会津松平家を継いだのは、生まれて5か月の松平容大だった　23万石の家が移った陸奥の斗南藩、実収7千石
+description: |-
+  明治元年、1868年の9月22日。会津藩は降伏し、城を明け渡しました。藩主の松平容保は鳥取藩に預けられる身となります。明治2年の9月、新しい政府は松平家の家名を立てることを許し、選ばれたのは、その年の6月3日に生まれた容保の子、容大でした。
+
+  11月4日、容大は家名を継ぎ、陸奥の国で3万石を与えられます。藩の名は斗南。『会津戊辰戦史』（1933年）によれば、冬から春は雪が半年近く積もり、3万石とはいっても実際の取れ高は7千石に過ぎませんでした。移り住んだのは2800戸あまり。もらえる米では暮らせず、飢えに苦しむ者も出ました。その斗南藩も、明治4年、1871年の廃藩置県でなくなります。
+
+  本編では、もしも会津藩が京都守護職を断っていたら会津松平家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#斗南藩', '#会津藩', '#松平容保', '#戊辰戦争', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面に「AI生成画像」と出しています）。「実在の写真」「実在の絵」と出ているものは、著作権の切れた写真・絵画です。創作の台詞は入れていません。
+art_dir: out/story/aizuif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: aizuif_story_s5
+header:
+  tag: 会津松平家（斗南藩）
+  title: 継いだのは、《生まれて5か月》
+now:
+- {at: 朝敵とされた, text: 明治2年, point: 1}
+- {at: 明治元年, text: 明治元年9月, point: 0}
+- {at: 明治2年, text: 明治2年9月, point: 1}
+- {at: 11月4日, text: 明治2年11月, point: 1}
+- {at: 藩の名は, text: 陸奥 斗南, point: 1}
+- {at: 明治4年, text: 明治4年, point: 2}
+timeline:
+- {label: 1868年}
+- {label: 1869年}
+- {label: 1871年}
+shots:
+  A17: {kind: ai, file: aizuif/short/A17.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 座敷で女に抱かれた白いおくるみの赤ん坊（容大の想像）}
+  WAK: {kind: real, image: paintings/aizuif_wakamatsu_castle_1868.jpg, focus: [0.5, 0.5], move: right, credit: 実在の写真　戊辰戦争のあとの若松城（1868年）, must: 傷んだ若松城の天守}
+  KAT: {kind: real, image: paintings/aizuif_vboard_katamori.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の写真　松平容保（1893年以前）, must: 松平容保の肖像写真（額）}
+  EDO: {kind: real, image: paintings/yoshinobu_beato_yedo_castle_moat.jpg, focus: [0.5, 0.5], move: left, credit: 実在の写真　F.ベアト《江戸城の濠》1863〜70年代初め, must: 東京の城の濠（新しい政府）}
+  A17a: {kind: ai, file: aizuif/short/A17.jpg, focus: [0.4, 0.0], move: right, text_y: 0.8, must: 赤ん坊を抱く女}
+  A17b: {kind: ai, file: aizuif/short/A17.jpg, focus: [0.47, 0.0], move: in, text_y: 0.8, must: おくるみの赤ん坊}
+  A19: {kind: ai, file: aizuif/short/A19.jpg, focus: [0.5, 0.0], move: left, must: 海の見える北の荒れ野と小屋を建てる人々（斗南の想像）}
+  A18: {kind: ai, file: aizuif/short/A18.jpg, focus: [0.5, 0.0], move: in, must: 雪の原野と茅葺きの小屋（斗南の冬の想像）}
+  A18a: {kind: ai, file: aizuif/short/A18.jpg, focus: [0.62, 0.0], move: right, must: 雪の中を歩く家族}
+  A19a: {kind: ai, file: aizuif/short/A19.jpg, focus: [0.35, 0.0], move: right, must: 荒れ野の小屋（廃藩置県）}
+  A18b: {kind: ai, file: aizuif/short/A18.jpg, focus: [0.38, 0.0], move: in, must: 雪の野の人々（問い）}
+lines:
+  # fact: aizuif-33, aizuif-30
+- 語り: "朝敵とされた会津松平家を継いだのは、｜《生まれて5か月の赤ん坊》だった。"
+  shots: [KAT, A17]
+  tone: 強調
+  pause: 0.15
+  # fact: aizuif-30
+- 語り: "明治元年、1868年の9月22日。会津藩は降伏し、城を明け渡した。"
+  shot: WAK
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-01, aizuif-32
+- 語り: "藩主の松平容保は、鳥取藩に、預けられる身となった。"
+  shot: KAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-33
+- 語り: "明治2年の9月。新しい政府は、松平家の家名を立てることを許した。"
+  shot: EDO
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-33
+- 語り: "選ばれたのは、容保の子で、その年の6月3日に生まれた、容大という赤ん坊だった。"
+  shot: A17a
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-33, aizuif-25
+- 語り: "11月4日。容大は家名を継ぎ、陸奥の国で、3万石を与えられた。もとは、23万石の家だった。"
+  shot: A17b
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-34
+- 語り: "藩の名は、斗南。今の青森県と、岩手県の一部だ。"
+  shot: A19
+  tone: しみじみ
+  pause: 0.12
+  # fact: aizuif-34
+- 語り: "会津戊辰戦史によれば、冬から春は、雪が半年近くも積もり、3万石とは言っても、実際の取れ高は、7千石に過ぎなかった。"
+  shot: A18
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-34
+- 語り: "移り住んだのは、2800戸あまり。もらえる米では暮らせず、飢えに苦しむ者も出た。"
+  shot: A18a
+  tone: 重い
+  pause: 0.12
+  # fact: aizuif-34
+- 語り: "その斗南藩も、明治4年、1871年の廃藩置県で、なくなった。"
+  shot: A19a
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、家族を連れて、この北の地へ移れますか。"
+  shot: A18b
+  tone: 疑問
+  pause: 0.15

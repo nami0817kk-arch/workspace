@@ -1,0 +1,263 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも足利義輝が永禄の変で殺されなかったら、足利将軍家はどうなった？（scripts/yoshiteru-if-story.yaml）。chiso/storymain.py が読む。
+# 12-21 後半担当が作成（12/26 12:00 公開予定）。aizu_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：場面の絵は Gemini で新しく22枚（Y01〜Y35・M1〜M4）＋終了画面 END。流用は3枚（FRO・KUG・BOK、元の回は scene の末尾）。
+#   実在の人物の顔は実在の肖像（額）だけ。AI 絵の将軍は数え30歳（細面・薄い口ひげ・立烏帽子・紺の直垂）。顔を大きく描かない。
+#   御所は土塀・素堀・土の塁・檜皮葺（台本は「塁」「石蔵」なので石垣の城を描かない）。灯りは松明・油皿の灯台だけ。屋内は素足。
+#   もしも（分岐1〜3・まとめのもしもの行）は M1〜M4 を主に出す。M の絵は史実の行に使わない。
+#   季節（旧暦）：永禄8年5月＝夏（Y01〜Y07・Y09・Y15・Y21〜Y33）・永禄10年10月＝冬（Y35）。
+#   12-21 コマ点検で外した：Y03（馬の鞍が洋式）→Y03B、Y08（西洋のスコップ）・M2（リュックの背負い袋）・芳年の版画（義昭の絵だった）・豊宣の版画（桜。脱出は7月）
+script: scripts/yoshiteru-if-story.yaml
+out: yoshiteruif_story_main
+art_dir: out/story/yoshiteruif/main
+main_art_dir: out/story/yoshiteruif/main
+ai_disclosure: この動画の情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+chapters:
+  0:
+    label: 序章 逃げ延びていたら、足利将軍家は？
+    now: 永禄8年5月18日
+    dates: {3: 永禄8年5月19日, 4: null, 5: 永禄8年5月18日, 6: 天正元年, 7: null, 9: 永禄8年5月19日, 12: null}
+  1:
+    label: 第1章 将軍は、なぜ堀と塁を築いたのか
+    now: 天文15年
+    dates: {16: null, 17: 天文22年, 18: 永禄元年, 19: null, 20: 永禄2年, 21: null, 22: 永禄7年, 24: 永禄7年 冬, 26: 永禄7年10月26日, 27: 永禄8年5月, 29: null, 33: 永禄8年5月}
+  2:
+    label: 第2章 前の夜、将軍はどこへ向かったのか
+    now: 永禄8年5月
+    dates: {36: 永禄8年5月1日, 38: 永禄8年5月, 44: 永禄8年5月18日, 47: 永禄8年5月18日 夜, 57: 永禄8年5月19日 朝}
+  3:
+    label: 第3章 辰の刻、1万の兵
+    now: 永禄8年5月19日 朝
+    dates: {75: 永禄8年5月19日 昼, 77: 永禄8年5月21日, 78: null}
+  4:
+    label: 第4章 刀を何本も立てて戦った将軍は本当か
+    now: null
+    dates: {}
+  5:
+    label: 第5章 将軍のいない京都で、何が起きたのか
+    now: 永禄8年5月
+    dates: {110: 永禄8年5月21日, 113: 永禄8年5月, 116: null, 117: 永禄10年, 119: 永禄11年2月, 120: 永禄11年9月, 122: 永禄11年10月, 123: 天正元年, 125: null}
+  6:
+    label: 分岐1 もしも逃げ延びていたら、将軍はどこにいたか
+    now: null
+    dates: {}
+  7:
+    label: 分岐2 もしも義輝が生きていたら、信長は上洛したか
+    now: null
+    dates: {}
+  8:
+    label: 分岐3 もしも生きていたら、幕府は天正元年を越えたか
+    now: null
+    dates: {}
+  9:
+    label: まとめ もしも足利義輝が永禄の変で殺されなかったら
+    now: null
+    dates: {155: 永禄12年, 157: null}
+references:
+  - 山科言継『言継卿記 第三』（国書刊行会、1914）・ルイス・フロイス『耶蘇会士日本通信 上巻』（村上直次郎 訳、異国叢書、1927）
+  - 『足利季世記』（改定史籍集覧 第13冊、1906）・『細川両家記』（群書類従）・楢林長教『室町殿物語』（序は1706。国史叢書、1914）
+  - 今谷明「足利義輝」「足利義栄」「三好三人衆」「十河一存」（改訂新版 世界大百科事典）・今谷明「足利義輝」「足利義栄」「三好三人衆」「言継卿記」（日本大百科全書）
+  - 岩沢愿彦「足利義昭」（改訂新版 世界大百科事典）・鳥居和之「足利季世記」（改訂新版 世界大百科事典）・奥野高広「足利義昭」（日本大百科全書）・桑山浩然「室町幕府」（日本大百科全書）
+  - 『山川 日本史小辞典 改訂新版』・『デジタル版 日本人名大辞典+Plus』・『ブリタニカ国際大百科事典 小項目事典』・『日本大百科全書(ニッポニカ)』・『改訂新版 世界大百科事典』・『世界大百科事典（旧版）』・『精選版 日本国語大辞典』・『デジタル大辞泉』（いずれもコトバンク）
+no_tag_from: 158
+ai:
+  Y01: {scene: 永禄8年5月（旧暦の夏）の夜、御所の裏の小さな木の門から、ひそかに出る将軍と数人の家臣の後ろ姿。月明かりと低い松明1本（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y02: {scene: 初夏の月夜、京都の外の田のあいだの道を急ぐ騎馬の将軍と徒歩の家臣の遠景（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y03B: {scene: 初夏の月夜、京都の外の土の道。立烏帽子・紺の直垂の将軍の袴をつかんで、草鞋の家臣2人がひざまずいて引き止める。遠くに京都の屋根と東山、月（Gemini 12-21、サムネ案Bと同じ絵）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y04: {scene: 初夏の晴れた朝、土塀と素堀・土の塁に囲まれた御所を取り囲む大勢の兵（旗・紋・石垣なし。Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y05: {scene: 御所の広間。上段の将軍と、下段で平伏する若い武将2人（名の1字を与える場面の想像。Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y06: {scene: 初夏の昼、武家の宿の座敷。烏帽子・狩衣の公家2人が若い武将に太刀を差し出す、酒の膳（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y07: {scene: 初夏の朝、扉の付いていない作りかけの御所の門と、土塀・素堀（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y09: {scene: 初夏の昼前、檜皮葺の御所の殿舎が燃え、黒い煙。庭に槍の兵の小さな影（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y10: {scene: 初夏の朝もや、近江の山あいの谷川のほとりの小さな館と農家（朽木谷の想像。Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y15: {scene: 初夏の昼、京都の大路に入ってくる大軍の行列と、見守る町人（旗・紋なし。Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y21: {scene: 初夏の夜、御所の奥の座敷。油皿の灯台のそばで考え込む将軍（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y25: {scene: 初夏の朝、御所の奥の部屋。白い頭巾の尼姿の母が涙ながらに将軍に訴える（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y26: {scene: 初夏の朝、御所の庭。鉄砲と槍の兵の前で、白髪の老臣が書付を地面に投げつける（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y29: {scene: 軍記の言い伝えの場面。広間の畳に刀を何本も突き立て、刀を構える将軍（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y30: {scene: 別の言い伝えの場面。夜半、御所の玄関の式台で弓を引く将軍と、門の外の松明の兵（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y33: {scene: 初夏の夕方、奈良の寺の院の門。見張りの兵と、縁側の若い僧（覚慶の想像。Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  Y35: {scene: 永禄10年冬の夜、炎上する東大寺の大仏殿の遠景と、逃げる人々の影（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。夕暮れ、近江の山里の館の縁側に座る将軍と家臣（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M2: {scene: もしもの場面（金色のセピア）。山里の館の広間で、旅姿の使者から書状を受け取る将軍（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。奈良の寺の堂で経を読む若い僧の後ろ姿（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M4: {scene: もしもの場面。御所の広間で、上段の将軍と向き合って座る壮年の大名の後ろ姿（Gemini 12-21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  FRO: {scene: 文机で手紙を書く宣教師（フロイスの想像。流用 azuchi G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KUG: {scene: 文机で書き物をする烏帽子の公家の後ろ姿（山科言継の想像。流用 azaiif KUG）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BOK: {scene: 文机に積まれた古い和本と頁を開いた本（人物なし。流用 ieyasuif S06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END:
+    scene: 終了画面用。初夏の夕暮れの京都の町並みと東山の遠景、上半分は空（Gemini 12-21）
+    crops:
+      left: [1.0, 0.5, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/yoshiteruif_yoshiteru_portrait.jpg: 伝 土佐光吉《足利義輝像》1577年（策彦周良の賛）, paintings/yoshiteruif_miyoshi_nagayoshi.jpg: 《三好長慶像》,
+  paintings/akechi_yoshiaki_portrait.jpg: 《足利義昭像》江戸時代, paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）,
+  paintings/shingen_kenshin_rinsenji.jpg: 《上杉謙信像》（林泉寺蔵）, paintings/hidenaga_mori_terumoto.jpg: 《毛利輝元像》江戸時代初め,
+  paintings/nobunaga_rakuchu_uesugi_left.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）左隻, paintings/nobunaga_rakuchu_uesugi_right.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）右隻}
+
+# 図の見た目だけ直す（12-21 コマ点検）：項目名を短く（語りがその名を言った時に列が1つずつ出る）、年と長い言い方は注へ。中身は台本の図と同じ
+figures:
+  - {from: 78, to: 80, spec: {type: stats, title: 将軍とともに死んだ人の数　記録の違い, items: [[フロイスの手紙, 90〜100人, 1565年　名のある身分の高い武士], [細川両家記, 31人], [足利季世記, 31人]]}}
+  - {from: 91, to: 94, spec: {type: stats, title: 将軍の最期　記録の違い, items: [[フロイスの手紙, 朝に戦って死ぬ, 1565年　槍と矢と刀の傷], [足利季世記, 刀を何本も立てる, 年は不明　障子の上から槍], [室町殿物語, 弓で戦い腹を切る, 1706年　夜討ち]]}}
+  - {from: 98, to: 103, spec: {type: stats, title: 攻めてきたのは誰か　記録の違い, items: [[多くの辞典, 松永久秀ら], [言継卿記, 三好と松永久通, 1565年の日記], [村上直次郎, 久通が攻めた, 1927年の註　久秀は大和]]}}
+
+shots:
+  - 0 ai:Y01 wide
+  - 1 ai:Y02 wide
+  - 2 ai:Y03B wide
+  - 3 ai:Y04 wide
+  - 4 ai:Y05 wide
+  - 5 ai:Y06 wide
+  - 6 part:paintings/nobunaga_rakuchu_uesugi_right.jpg left
+  - 7 ai:Y03B right
+  - 8 ai:Y03B left
+  - 9 part:paintings/nobunaga_rakuchu_uesugi_left.jpg wide
+  - 10 ai:Y07 wide
+  - 11 frame:paintings/yoshiteruif_yoshiteru_portrait.jpg a
+  - 12 ai:M1 wide
+  - 13 part:paintings/nobunaga_rakuchu_uesugi_left.jpg left
+  - 14 ai:Y21 wide
+  - 15 frame:paintings/yoshiteruif_yoshiteru_portrait.jpg b
+  - 16 frame:paintings/yoshiteruif_miyoshi_nagayoshi.jpg a
+  - 17 ai:Y10 wide
+  - 18 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
+  - 19 ai:Y05 left
+  - 20 frame:paintings/shingen_kenshin_rinsenji.jpg a
+  - 21 frame:paintings/hidenaga_mori_terumoto.jpg a
+  - 22 frame:paintings/yoshiteruif_miyoshi_nagayoshi.jpg b
+  - 23 ai:Y05 right
+  - 24 ai:BOK wide
+  - 25 ai:Y07 left
+  - 26 ai:KUG wide
+  - 27 ai:Y07 right
+  - 28 ai:KUG wide
+  - 29 part:paintings/nobunaga_rakuchu_uesugi_left.jpg left
+  - 30 part:paintings/nobunaga_rakuchu_uesugi_right.jpg right
+  - 31 ai:BOK left
+  - 32 frame:paintings/yoshiteruif_miyoshi_nagayoshi.jpg a
+  - 33 ai:Y15 wide
+  - 34 ai:Y15 right
+  - 35 ai:FRO wide
+  - 36 ai:Y05 wide
+  - 37 ai:Y05 left
+  - 38 part:paintings/nobunaga_rakuchu_uesugi_left.jpg wide
+  - 39 ai:Y05 right
+  - 40 ai:Y15 wide
+  - 41 ai:Y05 wide
+  - 42 ai:Y25 left
+  - 43 ai:Y06 wide
+  - 44 ai:KUG wide
+  - 45 ai:Y06 left
+  - 46 ai:Y06 right
+  - 47 ai:Y01 wide
+  - 48 ai:Y21 wide
+  - 49 ai:Y01 left
+  - 50 ai:Y02 wide
+  - 51 ai:Y03B wide
+  - 52 ai:Y03B left
+  - 53 ai:Y02 left
+  - 54 ai:Y03B right
+  - 55 ai:Y02 right
+  - 56 ai:Y21 right
+  - 57 ai:Y04 wide
+  - 58 part:paintings/nobunaga_rakuchu_uesugi_left.jpg right
+  - 59 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
+  - 60 ai:Y15 right
+  - 61 ai:Y04 wide
+  - 62 ai:Y07 wide
+  - 63 ai:Y26 right
+  - 64 ai:Y25 wide
+  - 65 ai:Y25 left
+  - 66 ai:Y26 wide
+  - 67 ai:Y04 right
+  - 68 ai:Y26 wide
+  - 69 ai:Y25 wide
+  - 70 ai:Y09 wide
+  - 71 ai:Y25 right
+  - 72 ai:Y09 left
+  - 73 ai:Y25 left
+  - 74 ai:Y09 right
+  - 75 ai:Y09 wide
+  - 76 ai:KUG wide
+  - 77 ai:FRO wide
+  - 78 ai:Y09 wide
+  - 81 ai:BOK wide
+  - 82 ai:Y03B wide
+  - 83 ai:Y29 right
+  - 84 ai:Y29 wide
+  - 85 ai:BOK wide
+  - 86 ai:Y29 wide
+  - 87 frame:paintings/yoshiteruif_yoshiteru_portrait.jpg b
+  - 88 ai:BOK right
+  - 89 ai:Y29 right
+  - 90 ai:FRO wide
+  - 91 ai:Y30 wide
+  - 94 ai:Y29 wide
+  - 95 frame:paintings/yoshiteruif_miyoshi_nagayoshi.jpg b
+  - 96 ai:KUG wide
+  - 97 ai:BOK left
+  - 98 ai:Y04 wide
+  - 102 ai:FRO right
+  - 103 ai:BOK wide
+  - 104 ai:Y04 left
+  - 105 part:paintings/nobunaga_rakuchu_uesugi_left.jpg wide
+  - 106 part:paintings/nobunaga_rakuchu_uesugi_left.jpg right
+  - 107 part:paintings/nobunaga_rakuchu_uesugi_right.jpg right
+  - 108 ai:KUG wide
+  - 109 part:paintings/nobunaga_rakuchu_uesugi_right.jpg left
+  - 110 part:paintings/nobunaga_rakuchu_uesugi_left.jpg left
+  - 111 ai:KUG right
+  - 112 ai:Y05 wide
+  - 113 frame:paintings/akechi_yoshiaki_portrait.jpg a
+  - 114 ai:Y33 wide
+  - 115 frame:paintings/akechi_yoshiaki_portrait.jpg b
+  - 116 ai:Y15 right
+  - 117 ai:Y35 wide
+  - 118 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
+  - 119 ai:BOK wide
+  - 120 frame:paintings/nobunaga_portrait_chokoji.jpg a
+  - 121 ai:BOK right
+  - 122 frame:paintings/akechi_yoshiaki_portrait.jpg b
+  - 123 frame:paintings/nobunaga_portrait_chokoji.jpg b
+  - 124 part:paintings/nobunaga_rakuchu_uesugi_right.jpg left
+  - 125 ai:Y02 wide
+  - 126 ai:M1 wide
+  - 127 ai:M1 wide
+  - 128 ai:Y10 wide
+  - 129 ai:M1 left
+  - 130 ai:BOK left
+  - 131 part:paintings/nobunaga_rakuchu_uesugi_left.jpg right
+  - 132 ai:BOK right
+  - 133 ai:M1 right
+  - 134 ai:Y06 right
+  - 135 ai:Y10 left
+  - 136 ai:M3 wide
+  - 137 ai:M3 wide
+  - 138 ai:FRO wide
+  - 139 ai:M3 left
+  - 140 frame:paintings/akechi_yoshiaki_portrait.jpg a
+  - 141 frame:paintings/shingen_kenshin_rinsenji.jpg a
+  - 142 frame:paintings/nobunaga_portrait_chokoji.jpg a
+  - 143 ai:M3 right
+  - 144 ai:M4 wide
+  - 145 ai:M4 wide
+  - 146 frame:paintings/akechi_yoshiaki_portrait.jpg b
+  - 147 frame:paintings/nobunaga_portrait_chokoji.jpg b
+  - 148 ai:M4 left
+  - 149 ai:Y07 wide
+  - 150 ai:FRO right
+  - 151 ai:M4 right
+  - 152 ai:M4 wide
+  - 153 ai:Y07 wide
+  - 154 ai:M1 wide
+  - 155 part:paintings/nobunaga_rakuchu_uesugi_left.jpg wide
+  - 156 ai:FRO wide
+  - 157 ai:Y07 right
+  - 158 ai:END left
+  - end ai:END left
+
+stills:
+  - {line: 1, note: 冒頭}
+  - {line: 26, note: 第1章 石蔵}
+  - {line: 79, note: 第3章 死んだ人の数}
+  - {line: 135, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}
