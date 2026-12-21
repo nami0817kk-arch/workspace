@@ -2,9 +2,9 @@
 
 このファイルは `growth-loop` ワークフローが自動生成している。手で編集しても次回上書きされる。
 
-- 最終更新: 2026-12-14
-- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅▅▅▅`
-- これまでに解決: **123** 件
+- 最終更新: 2026-12-21
+- 平均成熟度: **79** `▁▄▁▇███▇▆▅▅▅▅▅▅▅▅▅▅▅`
+- これまでに解決: **124** 件
 - 未対応: **90** 件（ほかに判断待ち 1 件）
 
 ## プロジェクト別の成熟度
@@ -28,13 +28,13 @@
 | `workspace/projects/kdp-novel` | Python | 87 | ±0 | 2 |
 | `workspace/projects/baseball-manager` | Flutter | 85 | ±0 | 3 |
 | `workspace/projects/boxing-boss` | Flutter | 85 | ±0 | 2 |
+| `workspace/projects/quadrillion` | Flutter | 85 | +7 | 2 |
 | `workspace/projects/rekishi-chiso` | Python | 85 | ±0 | 7 |
 | `workspace/projects/tounoishi` | Flutter | 85 | ±0 | 3 |
 | `workspace/projects/ipa-kakomon` | Python | 78 | ±0 | 3 |
-| `workspace/projects/quadrillion` | Flutter | 78 | ±0 | 3 |
 | `workspace/projects/basketball-career` | Flutter | 75 | ±0 | 2 |
 | `workspace/projects/dailyquarry-home` | Python | 75 | ±0 | 3 |
-| `workspace/projects/shokan` | Flutter | 75 | ±0 | 1 |
+| `workspace/projects/shokan` | Flutter | 75 | ±0 | 2 |
 | `workspace/projects/tenbin` | Flutter | 75 | ±0 | 6 |
 | `workspace/projects/working-holiday` | Python | 75 | ±0 | 4 |
 | `workspace/projects/hikari7` | Flutter | 67 | ±0 | 4 |
@@ -58,7 +58,7 @@
 5. **[高] 環境変数を使っているのに .gitignore が .env を除外していない** — `workspace/projects/tounoishi`
    - `.gitignore` に `.env` を追加する。1行で終わる割に事故の期待値が大きい。
 
-詳細と依頼文は `docs/growth/2026-12-14.md` を見る。
+詳細と依頼文は `docs/growth/2026-12-21.md` を見る。
 
 ## あなたの判断が要るもの
 
@@ -67,6 +67,10 @@
 ## 保留中（理由あり）
 
 - `workspace/projects/cohabitation-budget` 雛形だけ作られて中身が無い — index.html 1枚で完結させることが価値の完成品。README に「完成・運用中／構成を分割しない」と明記済み
+
+## 直近で解決したもの
+
+- `workspace/projects/quadrillion` CLAUDE.md で AI に前提を渡す（soccer-manager で既に実践中）
 
 ## 使い方
 
