@@ -1,0 +1,241 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも徳川秀忠が関ヶ原に間に合っていたら、徳川家はどうなった？（scripts/hidetada-if-story.yaml）。chiso/storymain.py が読む。
+# 12-23 後半担当が作成（12/27 12:00 公開予定）。yoshiteru_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：Gemini で新しく9枚（G02〜G08・G10・M1。サムネの秀忠と同じ会話で作り、同じ顔）＋サムネ用の秀忠の絵2枚（HA・HB）。
+#   流用は R01〜R13・REND（元の回は scene の末尾）。実在の人物の顔は実在の肖像（額）か、この回の想像図（秀忠・家康・康政）だけ。
+#   季節（旧暦）：慶長5年8〜9月＝秋（紅葉の始まり・秋の長雨）。慶長19年10月＝冬の始め（G10：刈田・葉の落ちかけた木、雪なし）。
+#   陣は陣幕（布の囲い）と篝火。テント（三角の天幕）は使わない（G07 は描き直させた）。屋内は素足・刀を差さない（G08）。
+#   もしも（分岐1〜3・まとめの頭）は M1（金色のセピア）を主に出す。M1 は史実の行に使わない（序章の「もしも」の宣言の行は除く）。
+script: scripts/hidetada-if-story.yaml
+out: hidetadaif_story_main
+art_dir: out/story/hidetada-if/main
+main_art_dir: out/story/hidetada-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+chapters:
+  0:
+    label: 序章 間に合っていたら、徳川家は？
+    now: 慶長5年9月15日
+    dates: {4: 慶長5年9月, 5: 慶長5年9月15日, 12: 慶長5年9月7日}
+  1:
+    label: 第1章 秀忠は、まず何をするつもりだったのか
+    now: 慶長5年8月23日
+    dates: {19: 慶長5年8月24日, 20: null, 26: 慶長5年9月7日, 29: null, 33: 慶長5年9月}
+  2:
+    label: 第2章 家康の知らせは、いつ届いたのか
+    now: 慶長5年9月1日
+    dates: {36: 慶長5年8月29日, 37: 慶長5年9月9日, 38: 慶長5年9月, 40: 慶長5年9月17日, 41: null, 44: 慶長5年9月10日, 45: 慶長5年9月14日, 46: 慶長5年9月, 49: 慶長5年9月}
+  3:
+    label: 第3章 家康は、なぜ息子に会わなかったのか
+    now: 慶長5年9月
+    dates: {67: null, 73: 慶長5年9月15日}
+  4:
+    label: 第4章 本隊のいない勝利は、徳川家に何を残したのか
+    now: 慶長5年9月15日
+    dates: {82: 慶長5年, 86: 慶長6年2月, 87: null}
+  5:
+    label: 分岐1 もしも間に合っていたら、関ヶ原の戦場は
+    now: null
+    dates: {}
+  6:
+    label: 分岐2 もしも間に合っていたら、西国は誰のものに
+    now: null
+    dates: {}
+  7:
+    label: 分岐3 もしも間に合っていたら、大坂の陣は
+    now: null
+    dates: {}
+  8:
+    label: まとめ もしも秀忠が関ヶ原に間に合っていたら
+    now: null
+    dates: {124: 慶長19年10月, 128: 慶長19年11月1日, 129: null}
+references:
+  - 作者不明『当代記』（史籍雑纂 第2、国書刊行会、1912）・作者不明『駿府記』（史籍雑纂 第2、国書刊行会、1912）・板坂卜斎『慶長年中卜斎記』（1882刊）
+  - 江戸幕府『徳川実紀』（第壹編 1904刊、巻36-43 1899刊）
+  - 笠谷和比古『関ケ原合戦 家康の戦略と幕藩体制』（講談社、1994）・笠谷和比古『関ケ原合戦四百年の謎』（2000）・笠谷和比古『関ケ原合戦と近世の国制』（思文閣出版、2000）
+  - 小和田哲男「書き換えが進む関ヶ原の戦い」（日本農村医学会雑誌、2026）・北村太智「「関ヶ原の戦い」における加越の西軍の動向について」（岐阜関ケ原古戦場記念館 成果論文集、2024）
+  - 磯田道史「笠谷和比古『論争 関ヶ原合戦』の書評」（毎日新聞、2022）・安藤優一郎（PRESIDENT Online、2022）・河合敦（2023）
+  - 江戸東京博物館「徳川秀忠書状」・信州地域史料アーカイブ「真田信幸宛徳川秀忠書状」（真田宝物館蔵）・中津川市苗木遠山史料館「徳川秀忠から遠山友政への書状」（2018）
+  - 上田市教育委員会「上田城の歴史」・国立公文書館「徳川家康」・岐阜関ケ原古戦場記念館「福島正則コース」・広島城「福島氏の入国と改易」・福岡市博物館「黒田長政の筑前入国」（1998）・彦根市「特別史跡彦根城跡」・桑名市・館林市教育委員会「徳川四天王 榊原康政公ゆかり 館林まちあるきマップ」
+  - 『山川 日本史小辞典 改訂新版』・『デジタル版 日本人名大辞典+Plus』・『日本大百科全書(ニッポニカ)』・『改訂新版 世界大百科事典』・『世界大百科事典（旧版）』・『ブリタニカ国際大百科事典 小項目事典』（いずれもコトバンク）
+no_tag_from: 130
+ai:
+  G02: {scene: 慶長5年旧暦8月（秋）の夜、下野の宇都宮の陣。紺白の陣幕の内で、床几に腰かけた甲冑の秀忠（数え22、想像図）が膝の上の台で手紙を書く。篝火と小さな灯、後ろに家臣1人（Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.6], left: [1.18, 0.4, 0.6], right: [1.18, 0.66, 0.55]}}
+  G03: {scene: 慶長5年旧暦9月（秋）の長雨、木曽の山あいの濁ってあふれる谷川沿いのぬかるんだ道を、笠の兵と疲れた荷馬の長い列が進む。紅葉の始まった山、無地の旗（Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 秋の大雨のあと、関東の平野の増水した大きな川。岸で馬を引いて立ち止まる笠と蓑の使いの侍（顔は小さく）、つながれたままの渡し舟（利根川の想像。Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.55], right: [1.18, 0.62, 0.55]}}
+  G05: {scene: 秋の小雨のあと、木曽の山あいの茅葺の小さな村。ひざまずく旅姿の使者から受けた書状を、甲冑の秀忠（想像図）が立って読む。まわりに家臣（妻籠の想像。Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.45], left: [1.18, 0.42, 0.45], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 秋の夕暮れ、近江の家康の本陣の白い陣幕の入口。槍の番兵2人の前で、甲冑の秀忠（想像図）が片膝をついてうつむいて待ち、後ろに家臣がひざまずく（草津の想像。Gemini 12-23）, pan: h, crops: {wide: [1.14, 0.45, 0.6], left: [1.25, 0.36, 0.6], right: [1.22, 0.6, 0.6]}}
+  G07: {scene: 秋の深夜、陣幕の並ぶ陣の中の道を、ひとりで松明を持って歩くひげの年配の武将（榊原康政の想像図）。月と篝火（Gemini 12-23。テントを陣幕に描き直させた版）, pan: h, crops: {wide: [1.12, 0.5, 0.45], left: [1.18, 0.4, 0.45], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 秋の昼、近江の寺の書院（畳・障子・素足・刀なし）。上座の茶の羽織の老いた家康（想像図）が、下座で手をついて頭を下げる紺の羽織の秀忠（想像図）を厳しい顔で見る（大津の想像。Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.36, 0.45], right: [1.2, 0.64, 0.5]}}
+  G10: {scene: 慶長19年旧暦10月（冬の始め）の曇り空、松並木の街道を馬で駆ける陣笠と黒い甲冑の秀忠（数え36、想像図）。供ははるか後ろに小さく。刈田・葉の落ちかけた木、雪なし（Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.45]}}
+  M1: {scene: もしもの場面（金色のセピア）。秋の朝、霧の晴れかけた関ヶ原の盆地を、丘の上の馬上の秀忠（想像図）が見下ろし、後ろの山道から無地の旗の大軍が盆地へ下りる（Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HA: {scene: 秋の山あい（木曽路の想像）を背に、紺の甲冑の秀忠（数え22、想像図）の胸から上。脇に兜（サムネ用に作った絵 hidetada_a_raw。Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.45], left: [1.18, 0.38, 0.4], right: [1.18, 0.64, 0.45]}}
+  HB: {scene: 秋の山あいの道を進む兵の列を背に、紺の甲冑の秀忠（数え22、想像図）の胸から上（サムネ用に作った絵 hidetada_b_raw。Gemini 12-23）, pan: h, crops: {wide: [1.12, 0.5, 0.45], left: [1.18, 0.33, 0.4], right: [1.18, 0.7, 0.55]}}
+  R01: {scene: 霧の朝の関ヶ原の谷を高い所から見る（人物なし。流用 hideaki H04）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 霧の山の斜面に連なる陣幕と無地の旗の列（遠景。流用 hideaki H12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R03: {scene: 秋の朝霧の野に並ぶ旗と槍の大軍、手前にすすき（関ヶ原の想像・遠景。流用 terumoto-if S07）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 大広間に平伏する大名たち（遠景。流用 kaieki K01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 蝋燭の下で帳簿に石高を書く手元（流用 fukushima F14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 大坂城の堀端に並ぶ大軍の旗の列（遠景。流用 toshiie-if S11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 秋の夕方の大坂城の天守を城下から見上げる遠景（流用 terumoto-if S02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 行灯の下で和本（軍記）の頁をめくる手（顔なし。流用 hideaki H08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 文机の上に広げた巻物と硯、行灯（人物なし。流用 kazumasa K09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 灯のもとで車座になって話し合う武士たち（軍議。流用 mitsunari_kazoku M03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 崖の途切れた所に架けた板の橋と、下の木曽川の急流（人物なし。流用 nakasendo N02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 1600年の秋の広島城。川と堀に面した黒い板壁の天守（流用 kanbeiif N11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND:
+    scene: 終了画面用。夕暮れの秋の山の稜線と谷（右半分を空けた構図。流用 hideaki H15）
+    crops:
+      left: [1.0, 0.5, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/ieyasu_honda_tadakatsu_portrait.jpg: 《本多忠勝像》17世紀前半, paintings/mitsunari_fukushima_masanori_portrait.jpg: 《福島正則像》江戸時代,
+  paintings/mikata_tokugawa_hidetada_kano.jpg: 《徳川秀忠像》17世紀（狩野派）, paintings/sekigahara_tokugawa_ieyasu.jpg: 《徳川家康像》17世紀,
+  paintings/sanada_nobuyuki_portrait.jpg: 《真田信之像》江戸時代後期, paintings/sanada_masayuki_portrait.jpg: 《真田昌幸像》江戸時代,
+  paintings/sanada_ueda_castle_151_ndl_trim.jpg: 『日本古城絵図』信州上田城図（江戸時代、国立国会図書館蔵。慶長5年の城ではない）,
+  paintings/sanada_honda_tadamasa_portrait.jpg: 《本多忠政像》江戸時代, paintings/ieyasu_ii_naomasa_portrait.jpg: 《井伊直政像》（彦根城博物館蔵）,
+  paintings/toshiie_portrait_toshinaga_1.jpg: 《前田利長像》江戸時代, paintings/mikata_sakakibara_yasumasa_portrait.jpg: 《榊原康政像》江戸時代,
+  paintings/kazu_yabuhara_eisen.jpg: 渓斎英泉《木曽海道六十九次 薮原 鳥居峠硯ノ清水》1835〜37年ごろ（国立国会図書館）,
+  paintings/kazu_narai_eisen.jpg: 渓斎英泉《木曽街道六十九次 奈良井宿名産店之図》1835〜37年ごろ（国立国会図書館）,
+  paintings/kanbei_nagamasa_kounji.jpg: 《黒田長政像》（興雲寺蔵）江戸時代, paintings/sekigahara_zubyobu_p2a.jpg: 《関ヶ原合戦図屏風》（部分、江戸時代）,
+  paintings/ieyasu_sekigahara_screen_1854_replica.jpg: 《関ヶ原合戦図屏風》（1854年の写し）, paintings/mitsunari_sawayama_castle_zu.jpg: 《佐和山城絵図》（江戸時代）,
+  paintings/ieyasu_osaka_winter_siege_map_1614.jpg: 《大坂冬の陣図》, paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg: 歌川広重《六十余州名所図会 筑前》1855年,
+  paintings/sekigahara_toyotomi_hideyori.jpg: 《豊臣秀頼像》江戸時代, paintings/kira_okazaki_hiroshige.jpg: 歌川広重《東海道五十三次 岡崎 矢作之橋》1833〜34年ごろ}
+
+shots:
+  - 0 ai:HB wide
+  - 1 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg a
+  - 2 ai:G03 wide
+  - 3 ai:HB right
+  - 4 ai:R12 wide
+  - 5 ai:HA wide
+  - 6 ai:G08 wide
+  - 7 ai:R01 wide
+  - 8 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg a
+  - 9 part:paintings/ieyasu_sekigahara_screen_1854_replica.jpg right
+  - 10 frame:paintings/mikata_tokugawa_hidetada_kano.jpg a
+  - 11 ai:M1 wide
+  - 12 ai:G02 wide
+  - 13 ai:G02 right
+  - 14 frame:paintings/sanada_nobuyuki_portrait.jpg a
+  - 15 ai:G02 left
+  - 16 ai:R02 wide
+  - 17 frame:paintings/sanada_masayuki_portrait.jpg a
+  - 18 frame:paintings/sanada_ueda_castle_151_ndl_trim.jpg a
+  - 19 ai:HB wide
+  - 20 ai:R09 wide
+  - 21 ai:G03 wide
+  - 22 ai:R10 wide
+  - 23 ai:R03 wide
+  - 24 frame:paintings/sanada_honda_tadamasa_portrait.jpg a
+  - 25 ai:HB left
+  - 26 frame:paintings/ieyasu_ii_naomasa_portrait.jpg a
+  - 27 ai:G02 wide
+  - 28 frame:paintings/sanada_ueda_castle_151_ndl_trim.jpg b
+  - 29 ai:R09 left
+  - 30 frame:paintings/toshiie_portrait_toshinaga_1.jpg a
+  - 31 ai:R11 wide
+  - 32 ai:R10 left
+  - 33 ai:G04 wide
+  - 34 ai:G04 right
+  - 35 frame:paintings/sekigahara_tokugawa_ieyasu.jpg a
+  - 36 ai:G04 wide
+  - 37 ai:G04 left
+  - 38 ai:G03 wide
+  - 39 ai:G03 right
+  - 40 ai:G05 wide
+  - 41 ai:G05 left
+  - 42 ai:R10 wide
+  - 43 ai:R10 right
+  - 44 ai:HA wide
+  - 45 frame:paintings/kazu_yabuhara_eisen.jpg a
+  - 46 ai:G03 left
+  - 47 ai:G03 wide
+  - 48 frame:paintings/kazu_narai_eisen.jpg a
+  - 49 ai:G06 wide
+  - 50 ai:G06 left
+  - 51 ai:G06 right
+  - 52 ai:G06 wide
+  - 53 ai:G07 wide
+  - 54 ai:G08 left
+  - 55 frame:paintings/mikata_sakakibara_yasumasa_portrait.jpg a
+  - 56 ai:G07 wide
+  - 57 ai:G02 left
+  - 58 ai:R10 wide
+  - 59 ai:R09 wide
+  - 60 ai:G08 wide
+  - 61 ai:G08 left
+  - 62 ai:G08 right
+  - 63 ai:R03 wide
+  - 64 ai:G03 left
+  - 65 ai:R02 wide
+  - 66 frame:paintings/mikata_sakakibara_yasumasa_portrait.jpg b
+  - 67 ai:R09 wide
+  - 68 ai:R10 wide
+  - 69 ai:R09 right
+  - 70 ai:R10 left
+  - 71 frame:paintings/mikata_tokugawa_hidetada_kano.jpg b
+  - 72 ai:G08 wide
+  - 73 ai:R01 wide
+  - 74 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg b
+  - 75 part:paintings/sekigahara_zubyobu_p2a.jpg wide
+  - 76 ai:G03 left
+  - 77 part:paintings/sekigahara_zubyobu_p2a.jpg left
+  - 78 frame:paintings/sanada_honda_tadamasa_portrait.jpg b
+  - 79 ai:R09 wide
+  - 80 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg b
+  - 81 ai:R10 right
+  - 82 ai:R06 wide
+  - 83 ai:R05 wide
+  - 84 ai:R13 wide
+  - 85 frame:paintings/mitsunari_sawayama_castle_zu.jpg a
+  - 86 ai:R05 left
+  - 87 ai:R08 wide
+  - 88 frame:paintings/ieyasu_osaka_winter_siege_map_1614.jpg a
+  - 89 ai:HA wide
+  - 90 ai:M1 wide
+  - 91 ai:M1 left
+  - 92 ai:M1 right
+  - 93 ai:R09 left
+  - 94 ai:G02 wide
+  - 95 ai:G03 right
+  - 96 ai:G04 left
+  - 97 ai:M1 wide
+  - 98 ai:R03 wide
+  - 99 ai:R03 left
+  - 100 ai:M1 left
+  - 101 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg a
+  - 102 part:paintings/ieyasu_sekigahara_screen_1854_replica.jpg left
+  - 103 ai:R02 wide
+  - 104 ai:R05 wide
+  - 105 ai:R13 left
+  - 106 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg a
+  - 107 ai:M1 right
+  - 108 ai:R11 wide
+  - 109 frame:paintings/kanbei_chikuzen_hakozaki_hiroshige.jpg a
+  - 110 frame:paintings/mitsunari_sawayama_castle_zu.jpg b
+  - 111 ai:R05 right
+  - 112 ai:R06 wide
+  - 113 ai:R08 wide
+  - 114 ai:R07 wide
+  - 115 frame:paintings/mikata_tokugawa_hidetada_kano.jpg a
+  - 116 ai:M1 right
+  - 117 ai:HB wide
+  - 118 ai:R07 left
+  - 119 frame:paintings/sekigahara_toyotomi_hideyori.jpg a
+  - 120 ai:R08 left
+  - 121 ai:G10 wide
+  - 122 ai:HA wide
+  - 123 ai:M1 wide
+  - 124 ai:G10 wide
+  - 125 frame:paintings/mikata_tokugawa_hidetada_kano.jpg b
+  - 126 ai:G10 left
+  - 127 frame:paintings/sekigahara_tokugawa_ieyasu.jpg a
+  - 128 frame:paintings/kira_okazaki_hiroshige.jpg a
+  - 129 ai:G08 wide
+  - 130 ai:REND left
+  - end ai:REND left
+
+stills:
+  - {line: 0, note: 冒頭}
+  - {line: 40, note: 第2章 妻籠}
+  - {line: 60, note: 第3章 大津}
+  - {line: 103, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

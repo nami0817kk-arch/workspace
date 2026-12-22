@@ -1,0 +1,120 @@
+# 物語完結型ショート 水戸黄門 s3（2026-12-23）。本編 scripts/mitokomon-story.yaml（水戸黄門は、本当に諸国を旅したのか？ 12/26 19:00 公開、https://youtu.be/PAsxOK4iz48）の第6章（黄門公、仰せ付けられ候）から。12/27 15:30 に予約。
+# 形式は oshio_s1〜s5・aizu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（水戸黄門_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/mitokomon-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/mitokomon/short/）、
+#   実在の絵・頁は縦の額の板に置き直した版（assets/paintings/mito_vboard_*.jpg。湊川神社誌の頁は本編の赤枠と同じ所に赤枠）。新しい絵は作らない。
+# 計算：光圀の生まれ 1628（義公行実「元禄13年…春秋七十三歳」）。元禄3年＝1690 → 数え 63歳（本編と同じ）。元禄4年＝1691・元禄5年＝1692。
+#   隠居（致仕）10月14日・権中納言 10月15日（年譜「冬十月十四日致仕…十五日任権中納言 十二月帰水戸」）→ 10月は江戸にいた。
+# 湊川：住職の日記（湊川神社誌 1928 所収）6月2日に佐々が来て「黄門公被仰付候」、8月12日に碑を台に据える。光圀が湊川へ行った記録は無い（言わない）。
+#   顔をほころばせた話は明治の『水藩修史事略』だけ →「明治の本は書く」。佐々が書き送ったのは河内で楠木正成の位を知ったこと（6月）。届いた日は言わない。
+# 碑の裏が空白だったこと（湊川神社誌）は最後の問いの前置きとして言い、何が刻まれたか（朱舜水の楠公賛）は言わない。
+# 理解テスト：①徳川光圀が「黄門」になった時と、黄門として出した命の話 ②1690年10月、江戸で隠居し、次の日に権中納言。1692年、湊川の広厳寺 ③黄門は中納言の唐の呼び名。黄門公の命で家臣の佐々が楠木正成の墓に碑を建てに行った ④光圀は湊川へは行かず、8月12日に碑が台に据えられた
+# 最後の問いの答え（朱舜水の楠公賛を、碑を台から下ろして裏に刻み、12月21日に彫り終えた）は本編 第6章。このショートでは言わない。
+title: 水戸黄門｜黄門になったのは隠居の次の日
+yt_title: 水戸黄門、徳川光圀が「黄門」になったのは殿様をやめた次の日だった　1692年、湊川の寺の日記に残る「黄門公の仰せ」
+description: |-
+  水戸黄門、徳川光圀。「黄門」と呼ばれる身になったのは、殿様をやめた次の日でした。
+
+  黄門は、中納言という官職の、唐の呼び名です。元禄3年（1690年）10月14日、63歳の光圀は藩主の座を譲って隠居し、次の日の10月15日に権中納言に任じられました。翌年の5月には、常陸太田の西山荘に移り住みます。元禄5年（1692年）6月2日、楠木正成の墓のある湊川の広厳寺に、水戸の家臣の佐々介三郎が来ます。寺の住職の日記には、楠公の墓を直し、小さな石碑を建てるよう「黄門公が仰せつけられた」とあります。同じ6月、佐々は楠木正成について調べたことを西山の光圀に書き送り、光圀は何日も顔をほころばせていた、と明治の本は書きます。8月12日、京都から運んだ碑が台の上に据えられました。
+
+  月日は当時の暦のもの、年齢は数え年です。
+
+  出どころ：小宮山楓軒『水戸義公年譜』、稲垣国三郎 註訳『義公行実』（1943年）、湊川神社『湊川神社誌』（1928年）、栗田勤『水藩修史事略』（1909年）、コトバンクの辞典。
+
+  本編では、水戸黄門は本当に諸国を旅したのかを、本人の旅日記と年譜からたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#水戸黄門', '#徳川光圀', '#黄門', '#楠木正成', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の資料」と出ているものは、著作権の切れた絵画・絵葉書・本の頁です。創作の台詞は入れていません。
+art_dir: out/story/mitokomon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitokomon_story_s3
+header:
+  tag: 徳川光圀（水戸黄門）
+  title: 《黄門》になったのは、隠居の次の日
+now:
+- {at: 水戸黄門, text: 1690年　江戸, point: 0}
+- {at: 翌年の5月, text: 1691年　西山荘, point: 1}
+- {at: 元禄5年, text: 1692年　湊川, point: 2}
+timeline:
+- {label: "1690年"}
+- {label: "1691年"}
+- {label: "1692年"}
+cards:
+  - type: year
+    from: 次の日10月15日
+    until: 翌年の5月
+    big: 次の日
+    sub: 10月15日　権中納言に
+    text_y: 0.80
+shots:
+  KD14: {kind: real, image: paintings/mito_vboard_kodan1914.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　桃川実『水戸黄門漫遊記』（1914）の口絵, must: 講談本の口絵の黄門さま}
+  MIT: {kind: real, image: paintings/mito_vboard_mitsukuni.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　狩野常信「徳川光圀像」（部分）, must: 徳川光圀の肖像（額）}
+  BKS: {kind: ai, file: mitokomon/short/BKS.jpg, focus: [0.5, 0.0], move: right, must: 文机の和本（官職の呼び名）}
+  DSK: {kind: ai, file: mitokomon/short/DESK.jpg, focus: [0.5, 0.0], move: in, must: 文机に広げた紙と筆（碑の裏に刻む文の問い）}
+  M17: {kind: ai, file: mitokomon/short/M17.jpg, focus: [0.6, 0.0], move: left, must: 江戸の大名屋敷の門（隠居）}
+  M17b: {kind: ai, file: mitokomon/short/M17.jpg, focus: [0.3, 0.0], move: right, must: 江戸の屋敷の門（権中納言の年のカードの下地）}
+  M27: {kind: ai, file: mitokomon/short/M27.jpg, focus: [0.4, 0.0], move: in, must: 茅葺きの隠居所の縁側の老いた殿様（西山荘の想像）}
+  M31: {kind: ai, file: mitokomon/short/M31.jpg, focus: [0.48, 0.0], move: right, must: 亀の形の台石と石工たち（碑を台に据える）}
+  MNT: {kind: real, image: paintings/mito_vboard_minatogawa.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.79, credit: 実在の資料　『湊川神社誌』（1928）の頁, must: 住職の日記の「黄門公被仰付候」の行（赤枠）}
+  M27b: {kind: ai, file: mitokomon/short/M27.jpg, focus: [0.42, 0.0], move: in, must: 手紙を読んで顔をほころばせる老いた殿様}
+  NKO: {kind: real, image: paintings/takauji_nanko_tomb_nypl.jpg, focus: [0.51, 0.5], move: right, credit: 実在の絵葉書　「神戸楠公社内楠公碑」（1901年ごろ）, must: 楠木正成の墓のある湊川（楠公碑の覆屋）}
+lines:
+  # fact: mito-77, mito-49
+- 語り: "水戸黄門、徳川光圀。｜黄門と呼ばれる身になったのは、殿様をやめた、《次の日》だった。"
+  shots: [KD14, MIT]
+  tone: 強調
+  pause: 0.15
+  # fact: mito-77
+- 語り: "黄門は、中納言という官職の、唐の呼び名。"
+  shot: BKS
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-49
+- 語り: "元禄3年、1690年の10月14日。63歳の光圀は、隠居した。"
+  shot: M17
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-49
+- 語り: "次の日、10月15日。光圀は、権中納言に任じられる。"
+  shot: M17b
+  tone: 重い
+  pause: 0.12
+  # fact: mito-49
+- 語り: "翌年の5月には、常陸太田の、西山荘に移り住んだ。"
+  shot: M27
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-59
+- 語り: "元禄5年、1692年の6月2日。楠木正成の墓のある、湊川の広厳寺に、家臣の佐々介三郎が来る。"
+  shot: NKO
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-59
+- 語り: "寺の住職の日記には、こうある。楠公の墓を直し、小さな石碑を建てるよう、《黄門公が》、仰せつけられた。"
+  shot: MNT
+  tone: 重い
+  pause: 0.12
+  # fact: mito-58
+- 語り: "佐々の知らせを読んだ光圀は、何日も顔をほころばせていた、と明治の本は書く。"
+  shot: M27b
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-59
+- 語り: "8月12日。京都から運んだ石碑が、台の上に据えられた。"
+  shot: M31
+  tone: しみじみ
+  pause: 0.12
+  # fact: mito-60（答えは本編 第6章：朱舜水の楠公賛を、碑を台から下ろして裏に刻んだ）
+- 語り: "ところが、建てたとき、石碑の裏は空白。そこには、あとで何が刻まれたのか。"
+  shot: DSK
+  tone: 疑問
+  pause: 0.15
