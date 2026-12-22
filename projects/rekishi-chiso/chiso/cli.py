@@ -240,7 +240,8 @@ def cmd_quote_ok(args) -> int:
 
 
 TERMS_HEAD = ("# 主要語の読みの控え（python -m chiso.cli terms。12-07）。yomi は辞典で確かめた読みをカタカナで、src はその辞典の名前。\n"
-              "# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。\n")
+              "# エンジンのカナを写さない（エンジンが間違えている語を見つけるための控え）。読みが場面で変わる語は「／」で並べる。\n"
+              "# 人名は、姓と名の間に「・」を入れる（アツミ・カクノジョウ）。「・」以外の所で切れて読まれると reading-ok が止まる（12-23）。\n")
 
 
 def terms_path(path: Path) -> Path:
@@ -278,7 +279,12 @@ def cmd_terms(args) -> int:
 IMAGES_HEAD = ("# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。\n"
                "# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）\n"
                "# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）\n"
-               "# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。\n")
+               "# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。\n"
+               "# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）\n"
+               "# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。\n")
+SEASONS = ("春", "夏", "秋", "冬")
+FEET = ("屋外", "素足か足袋", "写っていない")
+IMAGE_FILL = ("seen", "season", "feet", "verdict")
 
 
 def images_path(path: Path) -> Path:
@@ -312,6 +318,15 @@ def image_problems(used: dict, table: dict) -> list[str]:
             out.append(f"{name}（verdict が ok でない：{str(row.get('verdict') or '').strip() or '空'}）")
         elif not str(row.get("when") or "").strip() or not str(row.get("seen") or "").strip():
             out.append(f"{name}（when か seen が空）")
+        else:                                            # 12-23：秋冬の行に桜の町・板の間で草履に見える絵が、verdict: ok のまま通った
+            season, feet = (str(row.get(k) or "").strip() for k in ("season", "feet"))
+            told = {s for s in SEASONS if s in str(row["when"])}
+            if season not in (*SEASONS, "なし"):
+                out.append(f"{name}（season が {'・'.join(SEASONS)}・なし のどれでもない：{season or '空'}）")
+            elif season != "なし" and told != {season}:
+                out.append(f"{name}（絵は{season}、when は{'・'.join(sorted(told)) or '季節が書かれていない'}）")
+            if feet not in FEET:
+                out.append(f"{name}（feet が {'・'.join(FEET)} のどれでもない：{feet or '空'}）")
     return out
 
 
@@ -333,13 +348,13 @@ def look_checks(look_path: Path) -> tuple[list[str], list[str]]:
         bad = image_problems(storymain.used_images(look, sc, assets_dir(load_config())), _image_table(path))
         if bad:
             errors.append(f"絵の点検表：{len(bad)}枚に、今の絵に対する判定がありません。python -m chiso.cli images {look['script']} でひな形 → "
-                          "手伝いに1枚ずつ見せて when（その場面の年・月か季節・場所）と seen（見えた物）と verdict を書く：" + "・".join(bad))
+                          "手伝いに1枚ずつ見せて when（その場面の年・月か季節・場所）と seen（見えた物）・season・feet・verdict を書く：" + "・".join(bad))
     return errors, warns
 
 
 def cmd_images(args) -> int:
     """look が使う絵の一覧と、点検表のひな形（approvals/<台本>.images.yaml）。sha256 と、look の日付から分かる when は自動。
-    絵が変わっていない行の seen・verdict は残し、差し替えた絵は空に戻す。"""
+    絵が変わっていない行の点検（IMAGE_FILL）は残し、差し替えた絵は空に戻す。"""
     from . import storymain
     path = Path(args.script)
     look_path = storymain.look_for(path)
@@ -353,14 +368,13 @@ def cmd_images(args) -> int:
         row, sha = old.get(name) or {}, _image_sha(u["path"])
         keep = bool(sha) and row.get("sha256") == sha
         table[name] = {"when": str(row.get("when") or u["when"]), "lines": u["lines"],
-                       "seen": str(row.get("seen") or "") if keep else "",
-                       "verdict": str(row.get("verdict") or "") if keep else "", "sha256": sha}
+                       **{k: str(row.get(k) or "") if keep else "" for k in IMAGE_FILL}, "sha256": sha}
         print(f"  {name}　{u['path']}　{'ファイルなし' if not sha else '判定 ' + table[name]['verdict'] if table[name]['verdict'] else '未判定'}")
     p = images_path(path)
     p.parent.mkdir(exist_ok=True)
     p.write_text(IMAGES_HEAD + yaml.safe_dump(table, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
     left = image_problems(used, table)
-    print(f"点検表: {p.name}（使う絵 {len(used)}枚・判定の要る絵 {len(left)}枚）。1枚ずつ見て when・seen・verdict を書く")
+    print(f"点検表: {p.name}（使う絵 {len(used)}枚・判定の要る絵 {len(left)}枚）。1枚ずつ見て when・seen・season・feet・verdict を書く")
     return 0
 
 

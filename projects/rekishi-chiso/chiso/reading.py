@@ -149,6 +149,48 @@ def term_read_ok(kana: str, reading: str, times: int = 1) -> bool:
     return sum(hay.count(n) for n in needles) >= times
 
 
+def name_cut(kana: str, reading: str) -> str:
+    """人名の途中で区切って読んでいれば、その区切り方（「サカイウタノ／カミ」）。切れていなければ空。
+    控えの「・」（姓と名の間など）での区切りだけを許す。term_read_ok は区切りを外して比べるので、切れていても通る（12-23）。"""
+    import re
+    hay, cuts = "", set()
+    for part in re.split("[／、。？！]", kana):
+        hay += yomi.norm(_kana_only(part))
+        cuts.add(len(hay))
+    for r in reading.split("／"):
+        for long in (False, True):
+            parts = [yomi.norm(_kana_only(p), long) for p in r.split("・")]
+            word, allowed, n = "".join(parts), set(), 0
+            for p in parts:
+                n += len(p)
+                allowed.add(n)
+            for m in re.finditer(word, hay) if word else ():
+                inner = sorted(c - m.start() for c in cuts if m.start() < c < m.end())
+                if set(inner) - allowed:
+                    return "／".join(word[a:b] for a, b in zip([0] + inner, inner + [len(word)]))
+    return ""
+
+
+def mixed_singles(sc, readings: dict[str, str], src) -> dict[str, dict[str, list[str]]]:
+    """1字の名詞のうち、行によってエンジンの読みが違うもの {字: {読み: [行の見出し]}}（市＝イチ・シ、夜＝ヨル・ヨ）。
+    readings.yaml で置き換えた所は、もう字が無いので見えない。"""
+    import re
+    got: dict[str, dict[str, list[str]]] = {}
+    for label, text in items(sc):
+        said = spoken(text, readings)
+        kana = src.kana(said)
+        if kana is None:
+            continue
+        toks, reads = yomi.segments(said, kana, lexicon())
+        for i, r in reads.items():
+            t = toks[i]
+            joined = (i and toks[i - 1].end == t.start and toks[i - 1].pos[0] in ("名詞", "接頭辞")) or (
+                i + 1 < len(toks) and toks[i + 1].start == t.end and toks[i + 1].pos[0] in ("名詞", "接尾辞"))
+            if re.fullmatch(_KANJI, t.surface) and t.pos[0] == "名詞" and t.pos[1] != "数詞" and not joined:
+                got.setdefault(t.surface, {}).setdefault(yomi.norm(r, True), []).append(label)
+    return {w: by for w, by in got.items() if len(by) > 1}
+
+
 def term_problems(sc, terms: dict, readings: dict[str, str], src=None) -> list[str]:
     """主要語の読みの照合で reading-ok を止める理由。terms は控え {語: {yomi, src}}、src は kana(文) を持つもの。
     見るのは、その語が名詞のまとまりとして出る行（「水替小屋」の中の「小屋」＝ゴヤは「小屋」として見ない）。"""
@@ -172,6 +214,14 @@ def term_problems(sc, terms: dict, readings: dict[str, str], src=None) -> list[s
             break
         out += [f"{label}「{w}」は {got[w]['yomi']}（{got[w]['src']}）のはずが、エンジンは {kana}"
                 for w, n in hits.items() if not term_read_ok(kana, got[w]["yomi"], n)]
+        people = set(_noun_runs(strip(text), person=True))
+        out += [f"{label}「{w}」が名前の途中で切れています（{cut}）。readings.yaml で一続きにする。姓と名の間なら、控えの yomi に「・」を入れる"
+                for w in hits if w in people and (cut := name_cut(kana, got[w]["yomi"]))]
+    for w, by in (mixed_singles(sc, readings, src) if src is not None else {}).items():
+        ok = {yomi.norm(_kana_only(r), True) for r in str((terms.get(w) or {}).get("yomi") or "").split("／")}
+        if not set(by) <= ok or not str((terms.get(w) or {}).get("src") or "").strip():
+            out.append(f"「{w}」の読みが行によって違います（" + "・".join(f"{r}：{'、'.join(rows)}" for r, rows in by.items())
+                       + "）。readings.yaml でそろえる。場面で読み分けるなら、控えに両方の読みを「／」で並べて src を書く")
     if src is not None and hasattr(src, "save"):
         src.save()
     return out

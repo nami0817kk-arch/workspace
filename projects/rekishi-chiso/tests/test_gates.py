@@ -225,6 +225,41 @@ def test_term_problems_stop_the_engine_misreading(tmp_path):
     assert "繋がらない" in reading.term_problems(sc, TERMS, {}, None)[0]
 
 
+def test_name_cut_allows_only_the_marked_break():
+    """「厚見角之丞」を アツミカクノ／ジョオ と切ったまま予約した（12-23）。姓と名の間は「・」で許す。"""
+    assert reading.name_cut("アツミカクノ／ジョオ", "アツミ・カクノジョウ") == "アツミカクノ／ジョオ"
+    assert reading.name_cut("ササキ／スケサブロオト", "ササキ・スケサブロウ") == ""
+    assert reading.name_cut("ササキ／スケサブロオト", "ササキスケサブロウ") == "ササキ／スケサブロオ"   # 「・」が無ければ止める
+    assert reading.name_cut("ワ、ヨシ、テルワ", "ヨシテル") == "ヨシ／テル"                           # 読点の間も切れ目
+    assert reading.name_cut("ソシテ／ヨシテルワ", "ヨシテル／ギキ") == ""
+
+
+@needs_fugashi
+def test_term_problems_stop_cut_names_and_mixed_single_kanji(tmp_path):
+    sc = _story(tmp_path, ("義輝は強い。", "夜に出た。", "夜に着く。"))
+    kana = {"義輝は強い。": "ヨシ／テルワ／ツヨイ", "夜に出た。": "ヨルニ／デタ", "夜に着く。": "ヨニ／ツク"}
+    terms = {w: {"yomi": "ムシュクニン", "src": "辞典"} for w in ("無宿人",)} | {"義輝": {"yomi": "ヨシテル", "src": "辞典"}}
+    bad = reading.term_problems(sc, terms, {}, _Kana(kana))
+    assert len(bad) == 2 and "名前の途中で切れています（ヨシ／テル）" in bad[0]
+    assert "「夜」の読みが行によって違います（ヨル：2行目・ヨ：3行目）" in bad[1]
+    fixed = {**kana, "義輝は強い。": "ヨシテルワ／ツヨイ"}
+    assert reading.term_problems(sc, terms | {"夜": {"yomi": "ヨル／ヨ", "src": "辞典"}}, {}, _Kana(fixed)) == []
+
+
+def test_strong_words_missing_from_the_quote_need_evidence():
+    """「一度も、京都に入ることはありませんでした」が、原文より強いまま ok で通った（12-23）。"""
+    class L:
+        text = "一度も、京都に入ることはありませんでした。"
+    class S:
+        lines = [L]
+    text = "sections:\n  - lines:\n      - 語り: 一度も、京都に入ることはありませんでした。  # fact: a-1\n"
+    row = factcheck.quote_rows(S, text, {"a-1": {"claim": "", "sources": [{"quote": "上洛せずして病死"}]}})[0]
+    assert row["hint"] == ["④引用に無い言い切り：一度も"]
+    ok = {**row, "extra": "なし", "verdict": "ok"}
+    assert "言い切れる原文の言葉（calc）が空" in factcheck.quote_problems([row], [ok])[0]
+    assert factcheck.quote_problems([row], [{**ok, "calc": "上洛せずして病死"}]) == []
+
+
 @needs_fugashi
 def test_reading_ok_checks_main_terms_only_for_unposted_story(tmp_path, monkeypatch, capsys):
     f = _root(tmp_path, monkeypatch, head="story: true\n")
@@ -312,14 +347,18 @@ def test_image_problems_need_a_verdict_for_the_current_file(tmp_path):
     a.write_bytes(b"one")
     b.write_bytes(b"two")
     used = {"S01.jpg": {"path": a}, "S02.jpg": {"path": b}, "S03.jpg": {"path": tmp_path / "S03.jpg"}}
-    ok = {"when": "1590年6月・小田原", "seen": "石垣の無い土塁の城", "verdict": "ok"}
+    ok = {"when": "1590年6月・小田原", "seen": "石垣の無い土塁の城", "season": "なし", "feet": "写っていない", "verdict": "ok"}
     table = {"S01.jpg": {**ok, "sha256": cli._image_sha(a)}, "S02.jpg": {**ok, "sha256": cli._image_sha(b)}}
     assert cli.image_problems(used, table) == ["S03.jpg（絵のファイルが無い）"]
     del used["S03.jpg"]
     assert cli.image_problems(used, table) == []
     assert cli.image_problems(used, {"S01.jpg": table["S01.jpg"]}) == ["S02.jpg（表に無い）"]
     for change, why in (({"verdict": "ng"}, "verdict が ok でない：ng"), ({"verdict": ""}, "verdict が ok でない：空"),
-                        ({"seen": ""}, "when か seen が空"), ({"when": " "}, "when か seen が空")):
+                        ({"seen": ""}, "when か seen が空"), ({"when": " "}, "when か seen が空"),
+                        ({"season": ""}, "season が 春・夏・秋・冬・なし のどれでもない：空"),
+                        ({"season": "春"}, "絵は春、when は季節が書かれていない"),        # 12-23 秋冬の行に桜の町
+                        ({"season": "春", "when": "1612年8月（秋）・駿府"}, "絵は春、when は秋"),
+                        ({"feet": "草履"}, "feet が 屋外・素足か足袋・写っていない のどれでもない：草履")):
         assert cli.image_problems(used, {**table, "S02.jpg": {**table["S02.jpg"], **change}}) == [f"S02.jpg（{why}）"]
     b.write_bytes(b"replaced")                                   # 絵を差し替えた
     assert cli.image_problems(used, table) == ["S02.jpg（絵を差し替えた。見直す）"]
@@ -356,11 +395,11 @@ def test_story_main_build_stops_until_images_and_references_are_checked(tmp_path
     assert cli.main(["images", str(f)]) == 0
     table = yaml.safe_load((tmp_path / "approvals" / "x.images.yaml").read_text(encoding="utf-8"))
     assert list(table) == ["S01.jpg", "paintings/odawara.jpg"]
-    assert table["S01.jpg"] == {"when": "天正18年6月", "lines": "0,1", "seen": "", "verdict": "",
+    assert table["S01.jpg"] == {"when": "天正18年6月", "lines": "0,1", "seen": "", "season": "", "feet": "", "verdict": "",
                                 "sha256": cli._image_sha(tmp_path / "art" / "S01.jpg")}
     assert table["paintings/odawara.jpg"]["lines"] == "2,3,4,5"
     for row in table.values():
-        row.update(seen="土塁と堀の城", verdict="ok")
+        row.update(seen="土塁と堀の城", season="なし", feet="屋外", verdict="ok")
     (tmp_path / "approvals" / "x.images.yaml").write_text(yaml.safe_dump(table, allow_unicode=True), encoding="utf-8")
     errors, _ = cli.look_checks(look)
     assert len(errors) == 1 and errors[0].startswith("参考文献：")  # 絵は通った。参考文献は残る
