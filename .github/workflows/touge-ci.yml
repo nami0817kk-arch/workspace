@@ -1,0 +1,37 @@
+# 峠の向こうへ（projects/touge）の CI。projects/touge を触ったときだけ動く。
+name: touge CI
+
+on:
+  push:
+    paths:
+      - "projects/touge/**"
+      - ".github/workflows/touge-ci.yml"
+  pull_request:
+    paths:
+      - "projects/touge/**"
+      - ".github/workflows/touge-ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: projects/touge
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: node --test tool/core_test.mjs
