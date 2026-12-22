@@ -171,10 +171,15 @@ SHEET_HEAD = """\
 #          どちらでもなければ空のまま、台本かカードを直す（事実を言うのに # fact: が無い行もここ）
 # extra:   text にあって quotes に無い語（時・場所・相手・向き・様子・数字・言い切り）。無ければ「なし」。
 #          claim は調べた人のまとめで、原文ではない。claim にあっても quotes に無ければ extra に書く
-# calc:    hint の①③の数字の出どころ（計算式「1614-1600=14」や「原文は十三人」）
+# calc:    hint の①③の数字の出どころ（計算式「1614-1600=14」や「原文は十三人」）。④の言い切りは、そう言い切れる原文の言葉を写す
+#          （「京都に入った記録が無い」だけなら「一度も入らなかった」とは言えない。語りを弱める）
 # 埋めたら python -m chiso.cli quote-ok scripts/x.yaml（台本を直したら quote-sheet を打ち直す。変わっていない行は引き継ぐ）
 """
 _NUM = re.compile(r"\d+(?:\.\d+)?")
+
+
+# 資料より強くなりやすい言い切り（12-23。義輝if 本編の「一度も、京都に入ることはありませんでした」が ok のまま予約された）
+_ABSOLUTE = re.compile("一度も|二度と|決して|唯一|必ず|全員|誰も|誰一人|誰ひとり|一人も|ひとりも|一つも|ひとつも|初めて|はじめて|すべて|どこにも|間違いなく")
 
 
 def _nums(s: str) -> set[str]:
@@ -198,6 +203,9 @@ def quote_rows(script, text: str, cards: dict[str, dict]) -> list[dict]:
             if lone:
                 hint.append("①引用にもまとめにも無い数字：" + "・".join(lone))
             bare = [fid for fid, c in linked if not c or not any(s.get("quote") for s in c.get("sources") or [])]
+            strong = [w for w in dict.fromkeys(_ABSOLUTE.findall(body)) if w not in " ".join(quotes)]
+            if strong:
+                hint.append("④引用に無い言い切り：" + "・".join(strong))
             if bare:
                 hint.append("②原文の引用が無いカード：" + "・".join(bare))
         elif _nums(body) or "年" in body:
@@ -254,6 +262,8 @@ def quote_problems(rows: list[dict], filled: list[dict]) -> list[str]:
             why.append(f"原文の引用に無い語がある（extra: {extra or '空'}）。語りを引用に合わせるか、引用をカードに足す")
         if any(h[0] in "①③" for h in r["hint"]) and not calc:
             why.append("数字の出どころ（calc）が空：" + "／".join(h for h in r["hint"] if h[0] in "①③"))
+        if any(h[0] == "④" for h in r["hint"]) and not calc:
+            why.append("言い切れる原文の言葉（calc）が空：" + "／".join(h for h in r["hint"] if h[0] == "④") + "。無ければ語りを弱める")
         if any(h[0] == "②" for h in r["hint"]) and not any(h in r["text"] for h in HEDGES):
             why.append("／".join(h for h in r["hint"] if h[0] == "②") + "。「と伝わります」の言い方にするか、原文の引用をカードに足す")
         if why:
