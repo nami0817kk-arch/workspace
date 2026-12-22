@@ -1,0 +1,108 @@
+# 物語完結型ショート 義輝if s3（2026-12-23）。本編 scripts/yoshiteru-if-story.yaml（12/26 12:00 公開、https://youtu.be/NnKKhPXuMvM）の第4章（刀を何本も立てて戦った将軍は本当か）から。12/27 13:30 に予約。
+# 形式は aizu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（足利義輝if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/yoshiteru-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/yoshiteruif/short/）、肖像は額の板（yoshiteruif_vboard_*.jpg）。新しい絵は作らない。
+#   Y29・Y30 は本編でも「言い伝えの場面」として使った絵。語りで「軍記には」「この本では」と言ってから出す。
+# 切り口：刀を何本も立てて戦った最期は、書いた人も年も分からない軍記の話（yoshiteruif-16）→ 5月19日 御所を囲まれる（11・40）→ 季世記：刀を何本も立てて斬り崩す（16）→ 足を払われ、障子の上から槍（16）
+#   → 2日後のフロイスの手紙には無い（14・16）→ 手紙：槍1・矢1・刀傷2（14）→ 1706年の室町殿物語：夜半の夜討ち、弓、十文字に腹を切る（17）→ 攻め手を送り出したのを長慶とする／長慶は前の年に死去（04・17・45）
+#   → 言継卿記は朝（辰の刻）と書く（40）→ 問い。
+# 計算：永禄8年＝1565、永禄7年＝1564（長慶の死＝前の年）。室町殿物語の序 宝永3年＝1706。1706−1565＝141年＝「140年あまりあと」。フロイスの手紙は1565年6月19日付、襲撃は「一昨日」＝2日後。
+# 理解テスト：①足利義輝の最期の話 ②永禄8年（1565）5月19日、京都の二条の御所で三好の兵に囲まれた ③刀を何本も立てて戦った話は足利季世記だけで、2日後のフロイスの手紙には無く、140年あまりあとの室町殿物語は夜討ちと十文字の切腹を書く ④どの最期かは本によって違い、室町殿物語は死んだはずの長慶を攻め手の元にしている
+title: 足利義輝｜刀を何本も立てた最期は本当か
+yt_title: 足利義輝が刀を何本も立てて戦った最期は、書いた人も年も分からない軍記の話だった　2日後の手紙と140年後の本は違う最期を書く　永禄の変
+description: |-
+  永禄8年、1565年の5月19日。京都の二条の御所で、将軍の足利義輝は三好の兵に囲まれて亡くなりました。よく知られた、刀を何本も立てて戦った最期を書いているのは、書いた人も書かれた年も分からない軍記、『足利季世記』です。将軍は前によく切れる刀をたくさん立て、何度も取り替えて敵を斬り崩したが、戸の脇に隠れた者に足を払われ、障子の上から槍で突かれた、とあります。
+
+  ところが、2日後に京都で書かれた宣教師フロイスの手紙には、刀を何本も立てた話は出てきません。手紙では、将軍は腹に槍を1つ、頭に矢を1つ、背中に刀の傷を2つ受けて死にました。さらに、1706年に序文が書かれた『室町殿物語』は、夜半の夜討ちで、将軍は弓で戦い、腹を十文字に切った、と書きます。この本は、攻め手を送り出したのを三好長慶としますが、長慶は前の年に亡くなっていました。山科言継の日記『言継卿記』は、攻めてきたのを辰の刻、朝と記しています。
+
+  出どころ：『足利季世記』（改定史籍集覧、1906年）、村上直次郎 訳『耶蘇会士日本通信』上巻（1927年。フロイスの1565年6月19日付の手紙）、楢林長教『室町殿物語』（国史叢書、1914年。序は1706年）、山科言継『言継卿記』（国書刊行会、1914年）、改訂新版 世界大百科事典「足利季世記」、ブリタニカ国際大百科事典「三好長慶」。
+
+  本編では、もしも足利義輝が永禄の変で殺されなかったら、足利将軍家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#足利義輝', '#永禄の変', '#室町幕府', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。軍記の場面の絵は、その本の言い伝えを描いた想像図です。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/yoshiteruif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshiteruif_story_s3
+header:
+  tag: 足利義輝（室町幕府13代将軍）
+  title: 刀を立てた最期は、《本当か》
+now:
+- {at: 足利義輝が, text: 永禄8年5月19日　二条の御所, point: 0}
+- {at: 2日後, text: 1565年6月19日　フロイスの手紙, point: 0}
+- {at: 1706年, text: 宝永3年（1706年）　室町殿物語, point: 1}
+- {at: 公家の日記, text: 永禄8年5月19日　言継卿記, point: 0}
+timeline:
+- {label: 1565年}
+- {label: 1706年}
+shots:
+  Y29: {kind: ai, file: yoshiteruif/short/Y29.jpg, focus: [0.3, 0.0], move: in, text_y: 0.8, must: 軍記の言い伝え：刀を何本も立てて構える将軍}
+  BOK: {kind: ai, file: yoshiteruif/short/BOK.jpg, focus: [0.45, 0.0], move: in, must: 文机の古い和本（書いた人も年も分からない軍記）}
+  Y04: {kind: ai, file: yoshiteruif/short/Y04.jpg, focus: [0.5, 0.0], move: right, must: 御所を取り囲む大勢の兵}
+  Y29a: {kind: ai, file: yoshiteruif/short/Y29.jpg, focus: [0.45, 0.0], move: left, text_y: 0.8, must: 何本も立てた刀と将軍（季世記の言い伝え）}
+  Y29b: {kind: ai, file: yoshiteruif/short/Y29.jpg, focus: [0.75, 0.0], move: right, text_y: 0.8, must: 障子の向こうの兵（足を払われた話）}
+  FRO: {kind: ai, file: yoshiteruif/short/FRO.jpg, focus: [0.6, 0.0], move: in, must: 文机で手紙を書く宣教師（フロイスの想像）}
+  Y09: {kind: ai, file: yoshiteruif/short/Y09.jpg, focus: [0.62, 0.0], move: in, must: 燃える御所（手紙の最期）}
+  Y30: {kind: ai, file: yoshiteruif/short/Y30.jpg, focus: [0.32, 0.0], move: in, text_y: 0.8, must: 別の言い伝え：夜半、玄関で弓を引く将軍}
+  NAG: {kind: real, image: paintings/yoshiteruif_vboard_nagayoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《三好長慶像》, must: 三好長慶の肖像（額）}
+  KUG: {kind: ai, file: yoshiteruif/short/KUG.jpg, focus: [0.55, 0.0], move: in, text_y: 0.8, must: 文机で書き物をする公家（山科言継の想像）}
+  POR: {kind: real, image: paintings/yoshiteruif_vboard_yoshiteru.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, credit: 実在の絵　伝 土佐光吉《足利義輝像》1577年, must: 足利義輝の肖像（問い）}
+lines:
+  # fact: yoshiteruif-16
+- 語り: "足利義輝が、刀を何本も立てて戦った最期。｜それは、《書いた人も年も分からない》軍記の話だ。"
+  shots: [Y29, BOK]
+  tone: 強調
+  pause: 0.15
+  # fact: yoshiteruif-11, yoshiteruif-40
+- 語り: "永禄8年、1565年の5月19日。将軍の御所は、三好の兵に囲まれた。"
+  shot: Y04
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-16
+- 語り: "足利季世記では、将軍は、前によく切れる刀をたくさん立て、何度も取り替えて、敵を斬り崩した。"
+  shot: Y29a
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-16
+- 語り: "ところが、戸の脇に隠れた者に、足を払われた。倒れたところへ障子をかぶせられ、上から槍で突かれた。"
+  shot: Y29b
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-14, yoshiteruif-16
+- 語り: "けれど、2日後に書かれた宣教師フロイスの手紙に、刀を立てた話は、ない。"
+  shot: FRO
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-14
+- 語り: "手紙では、将軍は、腹に槍を1つ、頭に矢を1つ、背中に刀の傷を2つ受けて、死んだ。"
+  shot: Y09
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-17
+- 語り: "さらに、1706年に序文が書かれた室町殿物語では、夜半の夜討ちで、将軍は弓で戦い、腹を十文字に切った。"
+  shot: Y30
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-45, yoshiteruif-04
+- 語り: "しかもこの本は、攻め手を送り出したのを、三好長慶とする。けれど三好長慶は、前の年に死んでいた。"
+  shot: NAG
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-40
+- 語り: "公家の日記、言継卿記は、攻めてきたのは朝、と記す。"
+  shot: KUG
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、どの最期を、信じますか。"
+  shot: POR
+  tone: 疑問
+  pause: 0.15

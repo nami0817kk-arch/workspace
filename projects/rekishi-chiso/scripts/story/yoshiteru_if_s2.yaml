@@ -1,0 +1,109 @@
+# 物語完結型ショート 義輝if s2（2026-12-23）。本編 scripts/yoshiteru-if-story.yaml（12/26 12:00 公開、https://youtu.be/NnKKhPXuMvM）の第3章（辰の刻、1万の兵）から。12/27 11:00 に予約。
+# 形式は aizu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（足利義輝if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/yoshiteru-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/yoshiteruif/short/）、肖像は額の板（yoshiteruif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：老臣が書付を地面に投げつけ、将軍の前で腹を切った（yoshiteruif-13・43）→ 5月19日 辰の刻 およそ1万が乱入（40）→ 御所にいたのは約200人・門は開いていた（13）
+#   → 書付を受け取りに来いと言う（12）→ 年老いた家臣が受け取る（42）→ 第一の求め＝将軍の妻（老人の娘）と重臣を殺すこと（13）→ 投げつけて責める（43）→ 将軍の前で腹を切る（43）
+#   → 足利季世記も御前で腹を切ったと書く（43）→ 火（44）→ 将軍も昼前に死ぬ（14・40）→ 問い。
+# 単一の出どころ：書付の中身・200人・門・投げつけて責めた話はフロイスの手紙だけ → 手紙の名を言う。腹を切った話はフロイスと足利季世記の2つ。
+#   老臣の名（進士晴舎）は村上直次郎の註と季世記にあるが、ショートでは名を言わない（読みを確かめる語を増やさないため。本編も名を言っていない）。
+# 計算：辰の刻＝朝（午前8時ごろ）。午の初点＝昼前（午前11時ごろ）。言継卿記は「1万ばかり」、フロイスは1万2千 → 語りは言継卿記の「およそ1万」。
+# 理解テスト：①足利義輝に仕えた年老いた家臣の話 ②永禄8年（1565）5月19日の朝、京都の二条の御所で、1万ほどの兵に囲まれた ③書付の求めが将軍に自分の妻（老人の娘）と重臣を殺させることだと見て、地面に投げつけて責め、将軍の前で腹を切った ④御所には火が放たれ、将軍も昼前に死んだ
+title: 足利義輝｜書付を地面に投げつけた老臣
+yt_title: 足利義輝の御所に届いた書付「将軍の妻を殺せ」　受け取った老臣は地面に投げつけ、将軍の前で腹を切った　永禄の変の朝
+description: |-
+  永禄8年、1565年の5月19日の朝。公家の山科言継の日記『言継卿記』によれば、三好と松永の兵およそ1万が、京都の将軍の御所へにわかに乱入し、取り囲みました。宣教師フロイスの手紙では、朝のことで御所にいたのはおよそ200人、門はすべて開いていました。
+
+  兵は、将軍に書付を差し出したいので受け取りに来てほしい、と言います。受け取りに出た年老いた家臣が読むと、第一の求めは、将軍が自分の妻、つまりこの老人の娘と、多くの重臣を殺すことでした。老人はだまし討ちだと見抜いて書付を地面に投げつけ、主君にこのような裏切りをするとは何事か、と責めて、奥へ入り、将軍の前で腹を切りました。（書付の中身と投げつけた話は、調べた記録ではフロイスの手紙だけにあります。将軍の前で腹を切ったことは、『足利季世記』も書いています）
+
+  出どころ：村上直次郎 訳『耶蘇会士日本通信』上巻（1927年。フロイスの1565年6月19日付の手紙）、山科言継『言継卿記』（国書刊行会、1914年の翻刻）、『足利季世記』（改定史籍集覧、1906年。書いた人・書かれた年は分かっていません）。月日は当時の暦のものです。
+
+  本編では、もしも足利義輝が永禄の変で殺されなかったら、足利将軍家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#足利義輝', '#永禄の変', '#室町幕府', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/yoshiteruif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshiteruif_story_s2
+header:
+  tag: 足利義輝の老臣
+  title: 書付を、《地面に投げつけた》
+now:
+- {at: 足利義輝の, text: 永禄8年5月19日 朝　二条の御所, point: 0}
+- {at: 永禄8年, text: 永禄8年5月19日 朝　二条の御所, point: 0}
+- {at: やがて, text: 永禄8年5月19日 昼前　二条の御所, point: 1}
+timeline:
+- {label: 朝}
+- {label: 昼前}
+shots:
+  Y26: {kind: ai, file: yoshiteruif/short/Y26.jpg, focus: [0.33, 0.0], move: in, text_y: 0.8, must: 兵の前で書付を地面に投げつける白髪の老臣}
+  POR: {kind: real, image: paintings/yoshiteruif_vboard_yoshiteru.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　伝 土佐光吉《足利義輝像》1577年, must: 足利義輝の肖像（額）}
+  Y04: {kind: ai, file: yoshiteruif/short/Y04.jpg, focus: [0.5, 0.0], move: right, must: 朝、御所を取り囲む大勢の兵}
+  Y07: {kind: ai, file: yoshiteruif/short/Y07.jpg, focus: [0.5, 0.0], move: in, must: 御所の門と土塀（門は開いていた）}
+  Y26a: {kind: ai, file: yoshiteruif/short/Y26.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 御所の庭に入った鉄砲と槍の兵}
+  Y26b: {kind: ai, file: yoshiteruif/short/Y26.jpg, focus: [0.4, 0.0], move: right, text_y: 0.8, must: 書付を受け取りに出た年老いた家臣}
+  Y25: {kind: ai, file: yoshiteruif/short/Y25.jpg, focus: [0.58, 0.0], move: left, text_y: 0.8, must: 朝の御所の奥の部屋の将軍（書付の求め＝将軍が妻と重臣を殺す）}
+  Y26c: {kind: ai, file: yoshiteruif/short/Y26.jpg, focus: [0.3, 0.0], move: in, text_y: 0.8, must: 書付を地面に投げつけ責める老臣}
+  POR2: {kind: real, image: paintings/yoshiteruif_vboard_yoshiteru.jpg, focus: [0.5, 0.45], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　伝 土佐光吉《足利義輝像》1577年, must: 足利義輝の肖像（老臣が将軍の前で）}
+  BOK: {kind: ai, file: yoshiteruif/short/BOK.jpg, focus: [0.5, 0.0], move: in, must: 文机の古い本（軍記の足利季世記）}
+  Y09: {kind: ai, file: yoshiteruif/short/Y09.jpg, focus: [0.62, 0.0], move: in, must: 燃える御所の殿舎}
+  Y26d: {kind: ai, file: yoshiteruif/short/Y26.jpg, focus: [0.36, 0.0], move: left, must: 書付を投げつけた老臣（問い）}
+lines:
+  # fact: yoshiteruif-13, yoshiteruif-43
+- 語り: "足利義輝の老臣は、三好の書付を、｜《地面に投げつけ》、将軍の前で、腹を切った。"
+  shots: [Y26, POR]
+  tone: 強調
+  pause: 0.15
+  # fact: yoshiteruif-40, yoshiteruif-11
+- 語り: "永禄8年、1565年の5月19日、朝。三好と松永の兵、およそ1万が、京都の将軍の御所を、取り囲んだ。"
+  shot: Y04
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-13
+- 語り: "宣教師フロイスの手紙では、御所にいたのは、およそ200人。門は、開いていた。"
+  shot: Y07
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-12
+- 語り: "鉄砲の兵が入ってきて、将軍に書付を差し出すので、受け取りに来てほしい、と言った。"
+  shot: Y26a
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-42
+- 語り: "受け取りに出たのは、将軍に近く仕える、年老いた家臣だった。"
+  shot: Y26b
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-13
+- 語り: "書付の第一の求めは、将軍が、自分の妻と、多くの重臣を殺すこと。将軍の妻は、この老人の娘だった。"
+  shot: Y25
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-43
+- 語り: "老人は、だまし討ちだと見抜き、書付を地面に投げつけて、主君にこのような裏切りをするとは何事か、と責めた。"
+  shot: Y26c
+  tone: 強調
+  pause: 0.12
+  # fact: yoshiteruif-43
+- 語り: "そして奥へ入り、将軍の前で、腹を切った。｜この最期は、足利季世記という軍記にもある。"
+  shots: [POR2, BOK]
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-44, yoshiteruif-40
+- 語り: "やがて御所に火が放たれ、昼前、将軍も命を落とした。"
+  shot: Y09
+  tone: 重い
+  pause: 0.12
+- 語り: "あなたがこの老臣なら、その書付を、主君に見せましたか。"
+  shot: Y26d
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,217 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：徳川家康の影武者説（scripts/ieyasu-kagemusha-story.yaml）。chiso/storymain.py が読む。
+# 12-23 後半担当が作成（12/27 19:00 公開予定）。mitokomon_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：K01〜 は Gemini（Chrome の web 版、12-23）。晩年の家康はサムネ用の絵（KF＝サムネの元絵）と同じ顔にそろえた（同じ会話で作った）。
+#   頼む文：日本の歴史画の絵画調（油彩風）・写真や実写風にしない・文字・家紋・洋風の物・ランプなし・畳の上で履物を履かない・室内で刀を差さない。
+#   季節（旧暦）：慶長17年8月＝秋、慶長5年9月＝秋、元和元年5月＝夏、元和2年1月＝春・4月＝夏、天文4年12月＝冬、天文16年8月＝秋。
+#   史疑の主張の場面（元康が斬られる・駿府の町の家）は「史疑の説」として、祖父清康の最期（三河物語）と同じ絵 K05 を使う（同じ場面の読み替えを見せる）。
+#   流用（元の回は scene の括弧）：SUNPU・SUNPU2・MEIJIBK・MEIJIST・MEIJIGT・TOWN・TOWN2・BKS・DESK・HAND・HALL・SHIP・PORT・GRAVE・PROC・CAMP・CEND。
+#   実在の絵：家康像（伝 狩野探幽）・三方ヶ原戦役画像（しかみ像）・小林清親「竹千代」・龍城図（岡崎城）・広重「府中 安部川」「岡崎 矢作之橋」・
+#   尾張名所図会 熱田・今川義元像・関ヶ原合戦図屏風（2点）・大坂夏の陣図屏風・徳川秀忠像・二条城の写真（1902以前）・国綱「久能山」・清親「陽明門」。
+script: scripts/ieyasu-kagemusha-story.yaml
+out: ieyasu_kagemusha_story_main
+art_dir: out/story/kagemusha/main
+main_art_dir: out/story/kagemusha/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。家康の肖像画・屏風・浮世絵・古い写真は、実在のものです。サムネイルの人物像は、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 家康は、別人に入れ替わっていた？, now: null, dates: {4: 慶長17年8月19日, 10: null}}
+  1: {label: 第1章 「本物の元康は、殺された」, now: 明治35年4月, dates: {13: 明治35年2月, 14: 明治35年, 15: null}}
+  2: {label: 第2章 「疑いは、八つあった」, now: null, dates: {}}
+  3: {label: 第3章 入れ替わったのは、いつか, now: 昭和37年, dates: {40: 昭和38年, 41: 昭和47年, 42: 平成元年, 43: null, 45: 令和4年, 46: null, 48: 2012年, 49: null}}
+  4: {label: 第4章 「銭で売られた」と語った家康, now: null, dates: {55: 慶長17年8月19日, 56: null, 63: 天文16年8月2日, 64: null}}
+  5: {label: 第5章 「世良田二郎三郎元信」という名, now: null, dates: {72: 弘治元年, 73: 弘治2年6月24日, 74: 弘治3年5月, 75: null, 77: 永禄9年12月29日, 78: null, 80: 享禄4年8月, 81: null, 85: 天文4年12月5日, 86: null}}
+  6: {label: 第6章 「今十五日、午の刻」, now: 慶長5年9月15日, dates: {94: null, 95: 慶長5年9月27日, 96: 慶長5年10月2日, 97: null, 98: 1613年9月, 100: 1611年, 101: null}}
+  7: {label: 第7章 「去年の今ごろは、大坂の陣」, now: 元和元年5月7日, dates: {106: 元和元年5月8日, 107: 元和元年8月, 108: 元和2年1月21日, 110: 元和2年1月25日, 111: 1616年3月, 113: 元和2年4月, 115: 元和2年4月17日, 118: 元和2年4月20日, 119: 1616年6月, 120: 元和3年3月15日, 121: null}}
+  8: {label: まとめ 家康は、入れ替わっていたのか, now: null, dates: {}}
+no_tag_from: 130
+
+references:
+  - "村岡素一郎『史疑 徳川家康事蹟』（1902）・重野安繹『史疑 徳川家康事蹟（序）』（1902）・礫川全次『史疑 幻の家康論 新装増補改訂版』（2024）"
+  - "国書刊行会『駿府記（史籍雑纂 第二、国書刊行会）』（1912）・大久保忠教『三河物語（『雑史集』国民文庫 所収）』（1912）・坪井九馬三・日下寛『松平記（校訂 松平記 巻1-3）』（1897）・柴田顕正『岡崎市史 別巻 徳川家康と其周囲 上巻』（1934）"
+  - "東京帝国大学文科大学史料編纂掛『大日本古文書 家わけ第三 伊達家文書之二』（1908）・参謀本部『日本戦史 関原役文書補伝』（1911）・東京大学史料編纂所『史料綜覧』（1954）・金地院崇伝『本光国師日記』・神龍院梵舜『梵舜日記（舜旧記）』・山科言緒『言緒卿記』・義演『義演准后日記』・林羅山『丙辰紀行』"
+  - "John Saris『The Voyage of Captain John Saris to Japan, 1613』（1900）・Richard Cocks『Diary of Richard Cocks』（1883）・William Adams『Memorials of the Empire of Japon』（1850）"
+  - "原明彦『大阪・堺に「徳川家康の墓」の謎 夏の陣で討ち死に伝説』（2012）・新潮社『影武者徳川家康（新潮文庫）内容紹介』（1993）・国立公文書館『徳川家康―将軍家蔵書からみるその生涯―』・国立国会図書館『Web NDL Authorities』（2017）・国立国会図書館『NDL サーチ』・国立情報学研究所『CiNii Books』・日外アソシエーツ『20世紀日本人名事典』（2004）"
+
+credits:
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》伝 狩野探幽（江戸前期・17世紀）
+  paintings/ieyasu_shikami_zou.jpg: 《徳川家康三方ヶ原戦役画像》（徳川美術館蔵）
+  paintings/ieyasu_takechiyo_kiyochika.jpg: 小林清親《教導立志基 徳川竹千代》（1885）
+  paintings/ieyasu_okazaki_castle_ryujo_zu.jpg: 《龍城図》岡崎城（江戸時代）
+  paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: 歌川広重《東海道五十三次之内 府中 安部川》（1833年ごろ）
+  paintings/kira_okazaki_hiroshige.jpg: 歌川広重《東海道五十三次 岡崎 矢作之橋》（1833〜34年ごろ）
+  paintings/toshiie_owari_atsuta_zue.jpg: 岡田啓・野口道直『尾張名所図会』熱田大宮全図（1880年刊）
+  paintings/okehazama_imagawa_yoshimoto_portrait.jpg: 《今川義元像》（作者不詳）
+  paintings/ieyasu_sekigahara_zubyobu.jpg: 《関ヶ原合戦図屏風》（江戸時代）
+  paintings/sekigahara_screen_gifu.jpg: 《関ヶ原合戦図屏風》江戸後期（岐阜市歴史博物館蔵）
+  paintings/ieyasu_osaka_summer_screen_kuroda.jpg: 《大坂夏の陣図屏風》（黒田屏風、大阪城天守閣蔵、17世紀）
+  paintings/mikata_tokugawa_hidetada_kano.jpg: 《徳川秀忠像》17世紀（狩野派）
+  paintings/aizuif_nijo_castle_crop.jpg: 《二条城》1902年以前の写真（明治）
+  paintings/ieyasu_kunozan_kunitsuna_1863.jpg: 歌川国綱《東海道名所之内 久能山》（1863年）
+  paintings/ieyasu_nikko_yomeimon_kiyochika_1897.jpg: 小林清親《日本名勝図絵 陽明門》（1897年）
+
+ai:
+  KF: {scene: 1612年秋、駿府城の御殿の座敷の71歳の家康（想像図。サムネの元絵。燭台の灯・障子に人影）, pan: zoom, crops: {wide: [1.1, 0.55, 0.5], left: [1.18, 0.45, 0.5], right: [1.18, 0.6, 0.45], face: [1.35, 0.65, 0.42]}}
+  K01: {scene: 1612年秋（旧暦8月）の昼、駿府城の御殿の座敷。上座の71歳の家康（想像図）が、手をつく袈裟の老僧の話を聞き、左右に武士と僧が控える, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.38, 0.55], right: [1.25, 0.62, 0.5], face: [1.6, 0.62, 0.45]}}
+  K02: {scene: 1613年秋（旧暦8月、イギリスの暦で9月）、駿府城の御殿の広間。ひだ襟の黒い服のイギリスの船長（セーリスの想像図）が片膝をついて封をした手紙を差し出し、上座の72歳の家康（想像図）が受け取る, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.42, 0.55], right: [1.25, 0.6, 0.5]}}
+  SUNPU: {scene: 富士山を背にした駿府城と城下（人物は小さく。流用 kaieki K09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SUNPU2: {scene: 駿府城と安倍川、遠くに富士（人物なし。流用 asahi A09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MEIJIBK: {scene: 明治の終わりごろの町の本屋の店先。小さな本が並ぶ棚と立ち読みする着物の少年たち（字は読めない。流用 mitokomon M21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MEIJIST: {scene: 明治の末の書斎で、和装の男が文机で本を読む（流用 adauchi G09。岐阜の仮住まいで書く村岡の想像として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MEIJIGT: {scene: 明治の官庁の門と、洋装の役人の後ろ姿（流用 asaemon G16。県の役所の想像として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TOWN: {scene: 16世紀半ばの駿府の町並みと遠くの富士山（流用 tsukiyama T02。史疑の言う駿府の町として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TOWN2: {scene: 戦国の駿府の城下と山並み（流用 ujizane U02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 mitokomon BKS）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  DESK: {scene: 行灯の灯のもとの文机に広げた巻紙と筆・硯（字は読めない。流用 mitokomon DESK）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HAND: {scene: 行灯のそばで巻紙に筆で手紙を書く手元（字は読めない。流用 azaiif MT4）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HALL: {scene: 金地に松の障壁画の大広間の対面を後ろから遠く見る（居並ぶ後ろ姿。流用 ieyasuif S15。大坂城の対面として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SHIP: {scene: 1600年、豊後の浜に流れ着いたオランダ船（流用 edosekai I03。アダムスの船）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  PORT: {scene: 夕暮れの港の西洋の帆船と小舟（流用 ashigaru_if G03。平戸の港として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GRAVE: {scene: 寺の庭の苔むした石塔（字なし・人物なし。流用 asahi A16。南宗寺の墓とされるものの場面として）, pan: v, crops: {wide: [1.12, 0.5, 0.45], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  PROC: {scene: 杉並木の街道を進む行列の遠景（流用 asaemon G06。日光へ向かう柩の行列として）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CAMP: {scene: 霧の山の斜面に連なる陣幕と無地の旗の列（遠景。流用 hojo-if H12）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの町並みと川、右は空の余白（流用 mitokomon CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+paint_fx: {}
+shots:
+- 0 ai:MEIJIBK wide
+- 0.1 ai:KF wide
+- 1 ai:KF face
+- 2 part:paintings/ieyasu_sekigahara_zubyobu wide
+- 3 frame:paintings/ieyasu_portrait_toshodaigongen
+- 4 ai:SUNPU wide
+- 4.1 ai:K01 wide
+- 5 ai:KF face
+- 6 ai:K01 left
+- 7 ai:KF wide
+- 8 ai:K01 right
+- 9 ai:KF face
+- 10 ai:MEIJIST wide
+- 11 ai:MEIJIBK wide
+- 12 ai:MEIJIGT wide
+- 13 ai:MEIJIST left
+- 14 ai:BKS wide
+- 15 ai:K05 wide
+- 16 ai:K05 right
+- 17 part:paintings/ieyasu_okazaki_castle_ryujo_zu wide
+- 18 frame:paintings/ieyasu_shikami_zou
+- 19 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833 wide
+- 20 ai:TOWN wide
+- 21 ai:BKS right
+- 22 ai:MEIJIST right
+- 23 ai:DESK wide
+- 24 ai:BKS left
+- 25 frame:paintings/ieyasu_portrait_toshodaigongen
+- 26 ai:KF wide
+- 27 ai:KF face
+- 28 ai:K01 wide
+- 29 ai:K09 wide
+- 30 ai:TOWN2 wide
+- 31 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833 right
+- 32 ai:SUNPU2 wide
+- 33 ai:KF wide
+- 34 ai:BKS wide
+- 35 ai:TOWN2 right
+- 36 frame:paintings/ieyasu_takechiyo_kiyochika
+- 37 ai:MEIJIBK right
+- 38 ai:BKS left
+- 39 ai:BKS wide
+- 40 ai:DESK wide
+- 41 ai:BKS right
+- 42 ai:DESK left
+- 43 part:paintings/sekigahara_screen_gifu wide
+- 44 ai:CAMP wide
+- 45 ai:DESK right
+- 46 part:paintings/ieyasu_osaka_summer_screen_kuroda wide
+- 47 ai:GRAVE wide
+- 48 part:paintings/ieyasu_osaka_summer_screen_kuroda right
+- 49 part:paintings/ieyasu_sekigahara_zubyobu right
+- 50 ai:BKS wide
+- 51 ai:KF wide
+- 52 ai:KF face
+- 53 ai:BKS wide
+- 54 ai:DESK left
+- 55 ai:K01 wide
+- 56 ai:BKS right
+- 57 ai:DESK right
+- 58 frame:paintings/ieyasu_takechiyo_kiyochika
+- 59 ai:K03 wide
+- 60 ai:K03 left
+- 61 part:paintings/toshiie_owari_atsuta_zue wide
+- 62 part:paintings/ieyasu_okazaki_castle_ryujo_zu wide
+- 63 ai:BKS wide
+- 64 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833 left
+- 65 ai:TOWN wide
+- 66 ai:K03 right
+- 67 ai:KF face
+- 68 frame:paintings/ieyasu_shikami_zou
+- 69 ai:BKS left
+- 70 frame:paintings/okehazama_imagawa_yoshimoto_portrait
+- 71 ai:K04 wide
+- 72 ai:K04 right
+- 73 part:paintings/kira_okazaki_hiroshige wide
+- 74 ai:K04 left
+- 75 ai:BKS wide
+- 76 ai:DESK wide
+- 77 frame:paintings/ieyasu_portrait_toshodaigongen
+- 78 ai:HAND wide
+- 79 ai:K05 left
+- 80 ai:DESK right
+- 81 frame:paintings/ieyasu_shikami_zou
+- 82 ai:BKS right
+- 83 ai:K05 wide
+- 84 ai:K05 right
+- 85 ai:CAMP left
+- 86 ai:K05 wide
+- 87 ai:BKS wide
+- 88 ai:MEIJIST wide
+- 89 part:paintings/sekigahara_screen_gifu left
+- 90 ai:K06 wide
+- 91 ai:K06 right
+- 92 part:paintings/ieyasu_sekigahara_zubyobu wide
+- 93 ai:K06 left
+- 94 ai:BKS wide
+- 95 ai:HALL wide
+- 96 ai:HALL right
+- 97 part:paintings/sekigahara_screen_gifu right
+- 98 ai:K02 wide
+- 99 ai:K02 right
+- 100 ai:SHIP wide
+- 101 ai:KF face
+- 102 part:paintings/ieyasu_osaka_summer_screen_kuroda wide
+- 103 part:paintings/ieyasu_osaka_summer_screen_kuroda left
+- 104 frame:paintings/mikata_tokugawa_hidetada_kano
+- 105 ai:K10 wide
+- 106 frame:paintings/aizuif_nijo_castle_crop
+- 107 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833 wide
+- 108 ai:K08 wide
+- 109 ai:HAND wide
+- 110 ai:SUNPU wide
+- 111 ai:PORT wide
+- 112 ai:PORT right
+- 113 ai:K07 wide
+- 114 frame:paintings/ieyasu_kunozan_kunitsuna_1863
+- 115 ai:K07 right
+- 116 ai:BKS wide
+- 117 ai:SUNPU2 wide
+- 118 ai:DESK wide
+- 119 ai:PORT left
+- 120 ai:PROC wide
+- 121 frame:paintings/ieyasu_nikko_yomeimon_kiyochika_1897
+- 122 ai:K01 wide
+- 123 ai:KF face
+- 124 ai:MEIJIBK wide
+- 125 ai:KF wide
+- 126 part:paintings/sekigahara_screen_gifu wide
+- 127 ai:K01 right
+- 128 ai:MEIJIST wide
+- 129 ai:BKS wide
+- 130 ai:SUNPU wide
+- end ai:CEND wide
+figure_extend: []
+figures: []
+parts: []
+focus: {}
+fx: {}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 98, note: セーリスと家康}
+- {end: true, note: 終了画面}

@@ -1,0 +1,117 @@
+# 物語完結型ショート 義輝if s5（2026-12-23）。本編 scripts/yoshiteru-if-story.yaml（12/26 12:00 公開、https://youtu.be/NnKKhPXuMvM）の第1章の終わり・第5章・分岐1から。12/27 18:30 に予約。
+# 形式は aizu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（足利義輝if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/yoshiteru-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/yoshiteruif/short/）、肖像は額の板（yoshiteruif_vboard_*.jpg・shingenif_vboard_yoshiaki.jpg）。
+#   もしもの行は本編の「もしもの絵」M1（金色のセピア）だけ。M の絵は史実の行に使わない（本編の決まり）。
+# 切り口：14代将軍の足利義栄は、京都に入れないまま将軍になり、7か月ほどで病死（yoshiteruif-25）→ 5月19日 義輝が殺される（11・40）→ 言継卿記「阿波の武家が上洛するため」（06・40）
+#   → 阿波の武家＝義輝のいとこ義栄（06・31）→ 三好三人衆が跡目に立てる（25・26）→ 三人衆と松永の争いで入れない（25・26）→ 永禄11年2月 摂津の富田で14代将軍（25）
+#   → 9月 義昭が信長に迎えられて入京（27）→ 同じ月、義栄は富田で病死（25）→ もしも（分岐1。推論と言ってから）→ 問い。
+# 計算：永禄11年＝1568。在職 1568.2.8〜9.30（山川）＝7か月あまり → 辞典の「7か月」に合わせて「7か月ほど」。永禄8年（1565）5月から永禄11年（1568）2月＝2年9か月（年数は言わない）。
+# 本編との違い：本編は「一度も、京都に入ることはありませんでした」と言うが、事実カードの quote は「入京できず」（将軍になる前）と「富田で病没」まで。ショートは「京都に入れないまま将軍になり」「富田で病死」までにした。
+# もしも：本編の分岐1（近江へ逃れ、近江の将軍と阿波から来た将軍に二つに割れた見込み）を「ここからは、もしもの話」と言ってから1行だけ。事実の行と混ぜない。
+# 理解テスト：①14代将軍の足利義栄（13代義輝のいとこ）の話 ②1565年に義輝が殺されたあと、三好三人衆に立てられ、1568年2月に摂津の富田で将軍になった ③三人衆と松永の争いで京都に入れないまま将軍になった ④同じ年の9月、義昭が信長と京都に入り、同じ月に義栄は病死した
+title: 足利義栄｜京都に入れなかった14代将軍
+yt_title: 14代将軍の足利義栄は、京都に入れないまま将軍になり、7か月ほどで亡くなった　足利義輝が殺された理由と言われた「阿波の武家」
+description: |-
+  永禄8年、1565年の5月19日。京都で、13代将軍の足利義輝が、三好と松永の兵に殺されました。その日、公家の山科言継は日記『言継卿記』に、阿波の武家が京都に上ることになっているからだ、という噂を書き留めています。阿波の武家とは、四国の阿波にいた、義輝のいとこの足利義栄のことです。
+
+  三好三人衆は、この義栄を将軍の跡目に立てました。ところが、三人衆と松永久秀が争い始め、義栄は京都に入れません。義栄が14代将軍に任じられたのは、永禄11年、1568年の2月。京都ではなく、摂津の富田でのことでした。同じ年の9月、義輝の弟の義昭が、織田信長に迎えられて京都に入ります。そして同じ月、義栄は富田で病のために亡くなりました。
+
+  出どころ：山科言継『言継卿記』（国書刊行会、1914年の翻刻）、改訂新版 世界大百科事典「足利義栄」「三好三人衆」「足利義昭」、日本大百科全書「足利義栄」、山川 日本史小辞典「足利義栄」、日本人名大辞典「足利義栄」（いずれもコトバンク）。月日は当時の暦のものです。もしも義輝が逃げ延びていたら、の部分は、記録ではなく推論です。
+
+  本編では、もしも足利義輝が永禄の変で殺されなかったら、足利将軍家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#足利義栄', '#足利義輝', '#室町幕府', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「もしも」の場面の絵は、起きなかった出来事の想像図です。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/yoshiteruif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshiteruif_story_s5
+header:
+  tag: 足利義栄（室町幕府14代将軍）
+  title: 京都に入れなかった、《14代将軍》
+now:
+- {at: 足利義栄は, text: 永禄11年（1568年）　摂津の富田, point: 1}
+- {at: 永禄8年, text: 永禄8年（1565年）5月19日　京都, point: 0}
+- {at: 永禄11年, text: 永禄11年（1568年）2月　摂津の富田, point: 1}
+- {at: 同じ年の9月, text: 永禄11年（1568年）9月　京都・富田, point: 1}
+- {at: ここからは, text: もしもの話（推論）, point: 0}
+timeline:
+- {label: 1565年}
+- {label: 1568年}
+shots:
+  Y15: {kind: ai, file: yoshiteruif/short/Y15.jpg, focus: [0.45, 0.0], move: left, must: 大軍の行列（三好の兵）}
+  RKR: {kind: real, image: paintings/nobunaga_rakuchu_uesugi_right.jpg, focus: [0.6, 0.5], move: left, credit: 実在の絵　狩野永徳《洛中洛外図屏風》（上杉本）右隻, must: 京都の町（洛中洛外図。義栄が入れなかった京都）}
+  Y09: {kind: ai, file: yoshiteruif/short/Y09.jpg, focus: [0.62, 0.0], move: in, must: 燃える御所（5月19日）}
+  KUG: {kind: ai, file: yoshiteruif/short/KUG.jpg, focus: [0.55, 0.0], move: in, text_y: 0.8, must: 日記を書く公家（山科言継の想像）}
+  BOK: {kind: ai, file: yoshiteruif/short/BOK.jpg, focus: [0.45, 0.0], move: left, must: 文机の古い本（阿波の武家とは）}
+  Y04: {kind: ai, file: yoshiteruif/short/Y04.jpg, focus: [0.5, 0.0], move: right, must: 兵の群れ（三好の側）}
+  Y15b: {kind: ai, file: yoshiteruif/short/Y15.jpg, focus: [0.62, 0.0], move: right, must: 大路を行く騎馬の武者の行列（三人衆と松永の争い）}
+  BOKa: {kind: ai, file: yoshiteruif/short/BOK.jpg, focus: [0.6, 0.0], move: right, must: 古い本（摂津の富田で将軍に）}
+  YOS: {kind: real, image: paintings/shingenif_vboard_yoshiaki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《足利義昭像》江戸時代, must: 足利義昭の肖像（額）}
+  BOKb: {kind: ai, file: yoshiteruif/short/BOK.jpg, focus: [0.35, 0.0], move: in, must: 文机の古い本（富田での病死の記録）}
+  M1: {kind: ai, file: yoshiteruif/short/M1.jpg, focus: [0.55, 0.0], move: in, text_y: 0.8, must: もしもの場面：近江の山里の館の縁側の将軍と家臣}
+  M1a: {kind: ai, file: yoshiteruif/short/M1.jpg, focus: [0.72, 0.0], move: left, must: もしもの場面：家臣たち（問い）}
+lines:
+  # fact: yoshiteruif-25
+- 語り: "足利義栄は、｜《京都に入れないまま》、14代将軍になり、7か月ほどで、病で亡くなった。"
+  shots: [Y15, RKR]
+  tone: 強調
+  pause: 0.15
+  # fact: yoshiteruif-11, yoshiteruif-40
+- 語り: "永禄8年、1565年の5月19日。京都で、13代将軍の足利義輝が、殺された。"
+  shot: Y09
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-06, yoshiteruif-40
+- 語り: "その日の公家の日記は、理由を、阿波の武家が京都に上るからだ、と伝える。"
+  shot: KUG
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-06, yoshiteruif-31
+- 語り: "阿波の武家とは、義輝のいとこ、足利義栄のことだ。"
+  shot: BOK
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-25, yoshiteruif-26
+- 語り: "三好家の重臣たちは、この義栄を、将軍の跡目に立てた。"
+  shot: Y04
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-25, yoshiteruif-26
+- 語り: "ところが、その重臣たちと松永久秀が争い始め、義栄は、京都に入れない。"
+  shot: Y15b
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-25
+- 語り: "義栄が将軍に任じられたのは、永禄11年、1568年の2月。京都ではなく、摂津の富田だった。"
+  shot: BOKa
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-27
+- 語り: "同じ年の9月。義輝の弟の義昭が、織田信長に迎えられて、京都に入った。"
+  shot: YOS
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-25
+- 語り: "同じ月、義栄は、富田で病死した。"
+  shot: BOKb
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-10, yoshiteruif-02
+- 語り: "ここからは、もしもの話。義輝が殺されずに、近江へ逃れていたら、将軍家は、近江の将軍と、阿波の将軍に、二つに割れていたかもしれない。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、どちらの将軍に付きましたか。"
+  shot: M1a
+  tone: 疑問
+  pause: 0.15

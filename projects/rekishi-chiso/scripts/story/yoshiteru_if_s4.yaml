@@ -1,0 +1,101 @@
+# 物語完結型ショート 義輝if s4（2026-12-23）。本編 scripts/yoshiteru-if-story.yaml（12/26 12:00 公開、https://youtu.be/NnKKhPXuMvM）の序章・第2章・第5章（将軍のいない京都で、何が起きたのか）から。12/27 16:30 に予約。
+# 形式は aizu_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（足利義輝if_facts_20261220.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/yoshiteru-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/yoshiteruif/short/）、肖像は額の板（yoshiteruif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：将軍が殺されて3日後、将軍に仕えた武士たちは、殺した側へ礼に行くことになっていた（yoshiteruif-22・41）→ 5月19日 二条の御所で殺される（11・40）
+#   → 正室は近衛家へ送り届けられた（21）→ 寵愛した小侍従は知恩院で殺された、言継「痛ましい様子」（21）→ 21日 三好の重臣が天皇の御所で酒（41）
+#   → 言継の日記「明日、奉公衆も奉行衆も、三好と松永に礼を申しに行くそうだ」（22・41）→ 奉公衆とは（本編の terms）→ 前の日の18日、言継たち公家も三好と松永の宿に太刀を贈っていた（08・37）→ 問い。
+# 計算：言継卿記の5月21日の条の「明日」＝22日。19日から22日＝3日後（本編と同じ）。18日＝襲撃の前の日。
+# 単一の出どころ：小侍従が知恩院で殺された場所・礼に行く話・21日の酒・18日の太刀はどれも言継卿記だけ → 日記の名を言う。正室の話は細川両家記と足利季世記。「そうだ」は日記の「云々」（伝聞）。
+# 理解テスト：①足利義輝が殺されたあとの京都の話（公家の山科言継の日記） ②永禄8年（1565）5月19日に二条の御所で将軍が殺され、21日・22日の京都で ③正室は送り届けられ、小侍従は殺され、三好の重臣は天皇の御所で酒をふるまわれた ④将軍に仕えた奉公衆・奉行衆も、22日に三好と松永へ礼に行くことになっていた。公家も前の日に太刀を贈っていた
+title: 足利義輝｜殺されて3日後、家臣は礼に行った
+yt_title: 足利義輝が殺されて3日後、将軍に仕えた武士たちは殺した側へ礼に行くことになっていた　公家の日記に残る永禄の変のあとの京都
+description: |-
+  永禄8年、1565年の5月19日。京都の二条の御所で、13代将軍の足利義輝は、三好と松永の兵に殺されました。『細川両家記』と『足利季世記』によれば、近衛家の娘だった正室は、三好の重臣が近衛家へ送り届けました。けれど、将軍が寵愛した小侍従という女性は、公家の山科言継の日記『言継卿記』によれば、知恩院で殺されました。言継は、痛ましい様子だ、と記しています。
+
+  5月21日、三好の重臣は天皇の御所へ見舞いに上がり、小御所の庭で酒をふるまわれました。言継は、その日の日記にこう書き留めます。明日、奉公衆も奉行衆も、皆そろって、三好と松永に礼を申し上げに行くそうだ。奉公衆は、将軍のそば近くに仕えた武士たちです。そして言継たち公家も、襲撃の前の日に、三好と松永の宿を順に訪ねて、太刀を贈っていました。
+
+  出どころ：山科言継『言継卿記』（国書刊行会、1914年の翻刻）、『細川両家記』（群書類従）、『足利季世記』（改定史籍集覧、1906年）。月日は当時の暦のものです。
+
+  本編では、もしも足利義輝が永禄の変で殺されなかったら、足利将軍家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#足利義輝', '#永禄の変', '#室町幕府', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/yoshiteruif
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: yoshiteruif_story_s4
+header:
+  tag: 足利義輝（室町幕府13代将軍）
+  title: 殺されて3日後、《礼に行った》
+now:
+- {at: 足利義輝が, text: 永禄8年5月22日　京都, point: 1}
+- {at: 永禄8年, text: 永禄8年5月19日　二条の御所, point: 0}
+- {at: 5月21日, text: 永禄8年5月21日　京都, point: 1}
+- {at: 前の日, text: 永禄8年5月18日　京都, point: 0}
+timeline:
+- {label: 5月19日}
+- {label: 5月22日}
+shots:
+  KUG: {kind: ai, file: yoshiteruif/short/KUG.jpg, focus: [0.55, 0.0], move: in, text_y: 0.8, must: 文机で日記を書く公家（山科言継の想像）}
+  POR: {kind: real, image: paintings/yoshiteruif_vboard_yoshiteru.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　伝 土佐光吉《足利義輝像》1577年, must: 足利義輝の肖像（額）}
+  Y09: {kind: ai, file: yoshiteruif/short/Y09.jpg, focus: [0.62, 0.0], move: in, must: 燃える御所の殿舎（5月19日）}
+  RKR: {kind: real, image: paintings/nobunaga_rakuchu_uesugi_right.jpg, focus: [0.35, 0.5], move: right, credit: 実在の絵　狩野永徳《洛中洛外図屏風》（上杉本）右隻, must: 京都の町（洛中洛外図）}
+  KUGa: {kind: ai, file: yoshiteruif/short/KUG.jpg, focus: [0.45, 0.0], move: left, text_y: 0.8, must: 日記を書く公家（痛ましい様子と記す）}
+  RKL: {kind: real, image: paintings/nobunaga_rakuchu_uesugi_left.jpg, focus: [0.4, 0.5], move: left, credit: 実在の絵　狩野永徳《洛中洛外図屏風》（上杉本）左隻, must: 京都の町（5月21日）}
+  KUGb: {kind: ai, file: yoshiteruif/short/KUG.jpg, focus: [0.6, 0.0], move: in, text_y: 0.8, must: 日記に書き留める公家（明日、礼に行くそうだ）}
+  Y05: {kind: ai, file: yoshiteruif/short/Y05.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 将軍の前に並ぶ武士たち（奉公衆）}
+  Y06: {kind: ai, file: yoshiteruif/short/Y06.jpg, focus: [0.35, 0.0], move: right, text_y: 0.8, must: 武家の宿で若い武将に太刀を差し出す公家（5月18日）}
+  Y05a: {kind: ai, file: yoshiteruif/short/Y05.jpg, focus: [0.38, 0.0], move: left, must: 平伏する武士たち（問い）}
+lines:
+  # fact: yoshiteruif-22, yoshiteruif-41
+- 語り: "足利義輝が殺されて3日後。将軍に仕えた武士たちは、｜《殺した側へ、礼に行く》ことになっていた。"
+  shots: [KUG, POR]
+  tone: 強調
+  pause: 0.15
+  # fact: yoshiteruif-11, yoshiteruif-40
+- 語り: "永禄8年、1565年の5月19日。京都、二条の御所で、13代将軍の足利義輝は、三好と松永の兵に殺された。"
+  shot: Y09
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-21
+- 語り: "将軍の正室は、近衛家の娘だった。三好の重臣が、近衛家へ送り届けた。"
+  shot: RKR
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-21
+- 語り: "けれど、将軍が寵愛した小侍従という女性は、知恩院で殺された。公家の山科言継は、日記に、痛ましい様子だ、と記した。"
+  shot: KUGa
+  tone: 重い
+  pause: 0.12
+  # fact: yoshiteruif-41
+- 語り: "5月21日。三好の重臣は、天皇の御所へ見舞いに上がり、小御所の庭で、酒をふるまわれた。"
+  shot: RKL
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-22, yoshiteruif-41
+- 語り: "言継は、その日の日記に書き留めた。明日、奉公衆も奉行衆も、皆そろって、三好と松永に、礼を申し上げに行くそうだ。"
+  shot: KUGb
+  tone: 重い
+  pause: 0.12
+- 語り: "奉公衆とは、将軍のそば近くに仕えた武士たちのことだ。"
+  shot: Y05
+  tone: しみじみ
+  pause: 0.12
+  # fact: yoshiteruif-08, yoshiteruif-37
+- 語り: "そして言継たち公家も、襲撃の前の日に、三好と松永の宿を順に訪ねて、太刀を贈っていた。"
+  shot: Y06
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたが将軍の家臣なら、礼に行きましたか。"
+  shot: Y05a
+  tone: 疑問
+  pause: 0.15
