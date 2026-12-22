@@ -17,7 +17,7 @@ void _size(WidgetTester tester, Size size) {
 /// 大会の終わりまで遊び、選んだ回数を返す。どの画面でもはみ出しと例外が無いことを見る。
 Future<int> _finish(WidgetTester tester) async {
   var choices = 0;
-  for (var i = 0; i < 60 && find.text(playAgain).evaluate().isEmpty; i++) {
+  for (var i = 0; i < 60 && find.text(decisionsHeading).evaluate().isEmpty; i++) {
     final go = find.text(continueLabel), skip = find.text(skipAhead);
     final next = go.evaluate().isNotEmpty ? go : (skip.evaluate().isNotEmpty ? skip : find.byType(InkWell).first);
     if (next != go && next != skip) choices++;
@@ -28,7 +28,9 @@ Future<int> _finish(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 2));
     expect(tester.takeException(), isNull);
   }
-  expect(find.text(playAgain), findsOneWidget);
+  // いちばん下のボタンまで届くか（小さい画面では、送らないと出てこない）
+  await tester.scrollUntilVisible(find.text(chooseAgain), 200);
+  expect(tester.takeException(), isNull);
   return choices;
 }
 
@@ -50,8 +52,8 @@ void main() {
   }
 
   testWidgets('いろいろな展開でも止まらない', (tester) async {
-    _size(tester, const Size(375, 667));
-    for (var s = 0; s < 25; s++) {
+    _size(tester, const Size(320, 568));
+    for (var s = 0; s < 40; s++) {
       await tester.pumpWidget(MaterialApp(
         key: ValueKey(s),
         home: EventScreen(heroes[s % 4], events[s % 3], random: Random(s)),
