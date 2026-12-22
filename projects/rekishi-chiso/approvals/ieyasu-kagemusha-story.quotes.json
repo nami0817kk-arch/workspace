@@ -1,6 +1,6 @@
 {
  "script": "ieyasu-kagemusha-story.yaml",
- "sha256": "c253d6d9d6f6a9b8f312da0cacc30ca480a5f9d61455e1cca9732598bc1b41b2",
- "sheet_sha256": "07477e5de798d79d70d4f44cce6ed447e0fc5f1e4ad0642a2145152e192636c3",
+ "sha256": "87affbb1c4b870955c0acfe78ec969a792d8f4ad117f802c8987e3fae292b630",
+ "sheet_sha256": "e34b77823fb53ffff3dec0eafa490ac7aa209fbd420b71ab2b8500067558a6bb",
  "cards_sha256": "345b9c04c717f3755c218d7d7774a0f075764b9ba3da41167e67f38f63c49503"
 }

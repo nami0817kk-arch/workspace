@@ -1,0 +1,256 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の seen・verdict は空に戻る）。
+MEIJIBK.jpg:
+  when: 明治35年（1902）の本の出版・明治の本の話（0・11・37・124行）
+  lines: 0,11,37,124
+  seen: 明治の町の本屋の店先、小さな本の棚と立ち読みする着物の少年、季節の物なし、字は読めない
+  verdict: ok
+  sha256: c2f15bec1cf8975121b49186024f85d4f1225431e1637989060c6a9937c40d39
+KF.jpg:
+  when: 慶長17年（1612）秋、駿府城の御殿の家康（序章・第2章・第4章の一言の場面）／記録と家康の顔を語る行（101・123・125）
+  lines: 0,1,3,5,7,9,26,27,33,51,52,67,68,101,123,125
+  seen: 71歳ほどの家康の想像図（髷・白髪まじりのひげ・茶の羽織）、障子と燭台の灯、季節の物なし
+  verdict: ok
+  sha256: 7cbf4febf5906cfab50daf39bc1d5e783527e85c161b4c36c81780ae458ea59b
+paintings/ieyasu_sekigahara_zubyobu.jpg:
+  when: 慶長5年（1600）9月15日、関ヶ原（秋）
+  lines: 2,49,92
+  seen: 関ヶ原合戦図屏風（実在の絵、江戸時代）、合戦の軍勢と陣
+  verdict: ok
+  sha256: 53fbead105484ac6813a87b03ad70607f307b50d861d2cb9462fafc8889a088a
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 家康の肖像を語る行（問い・史疑の疑い一つ目・徳川への改姓）
+  lines: 3,25,77
+  seen: 家康像（伝 狩野探幽、実在の肖像画）、上の紋は肖像画の元のまま
+  verdict: ok
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+SUNPU.jpg:
+  when: 駿府（慶長17年秋・元和2年1月の駿府帰り・まとめ）
+  lines: 4,110,130
+  seen: 駿府城と城下・堀、雪をかぶった富士、木の葉は目立たず季節の物は弱い
+  verdict: ok
+  sha256: ed3f672ff4e2aecc11ac094f17c0dacd569e0ba8ad27d64fe53f0661fc28b702
+K01.jpg:
+  when: 慶長17年（1612）8月（秋）、駿府城の御殿
+  lines: 4,6,8,28,55,122,127
+  seen: 上座の71歳の家康（想像図）・手をつく袈裟の老僧・控える武士と僧、畳に素足、刀なし、灯りなし、季節の物なし
+  verdict: ok
+  sha256: 50165e97b2029198a0c301cab479a137f8450fbc9dedb296d41ef4cc9281afec
+MEIJIST.jpg:
+  when: 明治35年（1902）2月、岐阜の仮住まいで書く村岡（想像）／史疑の言い分を語る行
+  lines: 10,13,22,88,128
+  seen: 明治の書斎、着物の男が文机で本を読む、本棚と卓上の石油ランプ（明治なので可）
+  verdict: ok
+  sha256: fbbe349a822ccb2d1cdc34b69d9467242e996ec29d0e6308e3671a61068a5861
+MEIJIGT.jpg:
+  when: 明治23年〜35年、静岡県・岐阜県の役人（村岡の経歴）
+  lines: '12'
+  seen: 明治の官庁の門、洋装の巡査風の後ろ姿、季節の物なし
+  verdict: ok
+  sha256: d3cc8b94e6bbd7a0a0224cb689c613923ab2b1962fc939811187c0f2c754e058
+BKS.jpg:
+  when: 史料・本を語る行（史疑・駿府記・三河物語・小説の出版、明治〜令和）
+  lines: 14,21,24,25,34,38,39,41,50,53,56,60,63,69,70,75,82,84,87,94,116,117,129
+  seen: 行灯のそばの文机に積んだ和本と開いた一冊、字は読めない、人物なし
+  verdict: ok
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+K05.jpg:
+  when: 天文4年（1535）12月（冬）、守山の陣の清康の最期（三河物語）と、史疑の言う永禄4年12月（冬）の元康の死
+  lines: 15,16,18,79,83,86
+  seen: 冬の早朝、霜と薄い雪の地面、陣幕の内、甲冑の大将の後ろ姿と刀を抜きかける若い家臣、テントなし、血なし
+  verdict: ok
+  sha256: 90ee56d1497d256caadf6ea95bc6788c351775cac3c025c7c75734ca0e36740e
+paintings/ieyasu_okazaki_castle_ryujo_zu.jpg:
+  when: 岡崎城（史疑の言う岡崎入城・家康が岡崎を発つ天文16年）
+  lines: 17,62
+  seen: 龍城図（実在の絵、江戸時代の岡崎城の図）
+  verdict: ok
+  sha256: 4b32daf0f8b9b51f946053007717322924896a20a53f772f6c424c55bb01e68b
+paintings/ieyasu_shikami_zou.jpg:
+  when: 家康の名・顔を語る行（世良田二郎三郎元信の名、言い切れない）
+  lines: 18,68,81
+  seen: 徳川家康三方ヶ原戦役画像（実在の絵）
+  verdict: ok
+  sha256: 484c4e6bb8e79a15aed759c796390f6d370a35c920bc681c4bd2ec09a35e1c69
+paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg:
+  when: 駿府（府中）の町を語る行・元和元年8月の駿府帰り
+  lines: 19,31,64,107
+  seen: 広重「府中 安部川」（実在の浮世絵、川を渡る人と駕籠）
+  verdict: ok
+  sha256: f44a7e253897fb7b5c3c1cea6ecc4aa4c4148623194927690126403be8b14ed8
+TOWN.jpg:
+  when: 史疑の言う駿府の町（季節は語らない）
+  lines: 20,65
+  seen: 戦国の駿府の町並み、遠くに富士と城、桜が咲く（春）、町の人々
+  verdict: ok
+  sha256: 425f8ac31f8007a5d440aeab6490ea91534a98b90c5f50fafab7a01cf2a28127
+DESK.jpg:
+  when: 書状・日記・本を語る行（明治の本・小説・禁制・義演の日記ほか）
+  lines: 23,40,42,45,54,57,58,76,77,80,81,118
+  seen: 行灯の灯の文机に広げた巻紙と筆・硯、字は読めない、人物なし
+  verdict: ok
+  sha256: 6dd78db985ee2d53f23c9977d023646527406f512b26ad4e787abba21ba90f5d
+K08.jpg:
+  when: 元和2年（1616）1月21日（春）、駿河の田中の鷹狩り／史疑の言う晩年の家康の暮らし（29行）
+  lines: 29,108
+  seen: 笠と羽織の75歳ほどの家康（想像図）が籠手に鷹、枯れ野と田、梅が少し咲く、遠くに鷹匠と供と馬、雪なし
+  verdict: ok
+  sha256: 6e0ec161020bf31df20a79e7d070826d9b1ecd1f1cc1fd113d52c03e13481816
+TOWN2.jpg:
+  when: 史疑の言う駿府の町・子どものころの駿府（季節は語らない）
+  lines: 30,35,36
+  seen: 戦国の駿府の城下と山並み、遠くに富士、季節の物は弱い
+  verdict: ok
+  sha256: e7d68346b050d0fe804e7d2270c2698f4191cbff7f7dcab137d7a25be20282d9
+SUNPU2.jpg:
+  when: 史疑が引く慶長12年の家康の言葉（駿府に住む理由）
+  lines: '32'
+  seen: 駿府城と安倍川、遠くに富士、川原の草は枯れ色、人物なし
+  verdict: ok
+  sha256: dccacac347bb5872679adfe8a66e5400c77e0d4a5e375ae86b51ac791f184f80
+paintings/ieyasu_takechiyo_kiyochika.jpg:
+  when: 家康の子どものころ（人質の竹千代）
+  lines: 36,58
+  seen: 小林清親「教導立志基 徳川竹千代」（実在の浮世絵、明治18年）
+  verdict: ok
+  sha256: cc38fc00c62b08d8ca90b35a03f3e71ac587a35a0197b1b022a1f534e0a37951
+paintings/sekigahara_screen_gifu.jpg:
+  when: 慶長5年（1600）9月15日、関ヶ原（小説の筋・記録・まとめ）
+  lines: 43,89,97,126
+  seen: 関ヶ原合戦図屏風（岐阜市歴史博物館蔵、実在の絵）
+  verdict: ok
+  sha256: 381344908f70d86c1c3a32671610c0bdcb4d917dd2f9967aa4acb0aefa1dbf12
+CAMP.jpg:
+  when: 関ヶ原・大坂の陣の陣（説を語る行）／守山の陣（85行、冬）
+  lines: 44,85,102,104,106
+  seen: 霧の山の斜面に連なる白い陣幕と無地の旗、常緑の杉、季節の物は弱い
+  verdict: ok
+  sha256: 97fa556ba3343ee4c3094b93c23323e2ecafdde54d380fb071040940cb9e3dbd
+paintings/ieyasu_osaka_summer_screen_kuroda.jpg:
+  when: 元和元年（1615）5月、大坂夏の陣（南宗寺の言い伝え・日経の記事）
+  lines: 46,48,103,121
+  seen: 大坂夏の陣図屏風（実在の絵、17世紀）
+  verdict: ok
+  sha256: c2522239e4edf2eff7d23952f5c873b66cb549925fbb15f8fb5d04091c3e87ef
+GRAVE.jpg:
+  when: 南宗寺の家康の墓とされるもの（昭和42年建立）
+  lines: '47'
+  seen: 寺の庭の苔むした石塔、字なし・人物なし（写真風）
+  verdict: ok
+  sha256: 5aae78a7bf43d176c8ae5eeed4c1de886564018103722514755edf7c00940fe9
+K03.jpg:
+  when: 天文16年（1547）8月（秋）、6歳の家康が舟で熱田へ（三河物語・松平記）
+  lines: 59,66
+  seen: 帆を上げた小さな和船、子ども1人と武士・漕ぎ手、海と松の浜、季節の物なし、旗・紋なし
+  verdict: ok
+  sha256: 5fcc26a34e9e66eb1cb0b6009d995a29e46b54e0dfedbe1c750865148ed74802
+paintings/toshiie_owari_atsuta_zue.jpg:
+  when: 尾張の熱田（家康が送られた先）
+  lines: '61'
+  seen: 尾張名所図会 熱田大宮全図（実在の挿絵）
+  verdict: ok
+  sha256: a70edc636a5a718fc464ef1efa2efd8a4d86b6480ea6a338049525bfe321f045
+paintings/okehazama_imagawa_yoshimoto_portrait.jpg:
+  when: 今川義元（元信の「元」の字）
+  lines: '70'
+  seen: 今川義元像（実在の肖像画）
+  verdict: ok
+  sha256: 8764aa5fd5d0cfbeacb2ee2a48988c4774f22a6c08186f3d3468cc41b15fb8d1
+K04.jpg:
+  when: 弘治元年（1555）の元服・弘治3年5月の改名（駿府、今川義元の前）
+  lines: 71,72,74
+  seen: 書院で頭を下げる白い衣の若者、烏帽子をのせる年配の武士、上座の烏帽子の大名、控える家臣、畳に素足、季節の物なし
+  verdict: ok
+  sha256: 8fd6bfbb2e1780db326997d19aa3b54950807b59644f60e77126f54964ec1faa
+paintings/kira_okazaki_hiroshige.jpg:
+  when: 弘治2年6月24日、岡崎の町の寺の制札
+  lines: '73'
+  seen: 広重「岡崎 矢作之橋」（実在の浮世絵、岡崎の城と橋）
+  verdict: ok
+  sha256: ab1fb4d6d6904ab3fdec4689d138af0b8d72f68daf2a6362c468e7d8b03d68a7
+HAND.jpg:
+  when: 書状を語る行（徳川改姓の書状の写し・崇伝の手紙・遺言を書いた手紙）
+  lines: 78,109,114
+  seen: 行灯のそばで巻紙に筆で書く手元、字は読めない
+  verdict: ok
+  sha256: d1f1ff15fd62b4ded1e516758729c756a3a517325db6d1d6dcaf9f47cc78abbe
+K06.jpg:
+  when: 慶長5年（1600）9月15日（秋）、美濃の家康の本陣
+  lines: 90,91,93
+  seen: 陣幕の内、床几の甲冑の家康（想像図）と巻紙に書く右筆、紅葉の始まりの木、テントなし、字は読めない
+  verdict: ok
+  sha256: 7ab28d415ef1c87f739388bc0440b243e6e3fb8af33afc348864a7df379ff4cf
+HALL.jpg:
+  when: 慶長5年9月27日・10月2日、大坂城の対面
+  lines: 95,96
+  seen: 金地に松の障壁画の大広間、居並ぶ後ろ姿、季節の物なし
+  verdict: ok
+  sha256: f725299bdf2cd32bbc1465c4109f41be228f2319f7b52f7d564dc8cb02e40562
+K02.jpg:
+  when: 1613年9月（イギリスの暦、日本の暦で慶長18年8月＝秋）、駿府城でセーリスと家康
+  lines: 98,99
+  seen: ひだ襟の黒い服のイギリス人が片膝で封書（赤い封蝋、字なし）を渡し、上座の家康（想像図）が受け取る、控える武士と僧、足は靴下に見える
+  verdict: ok
+  sha256: 0669ba40d41cf45675adc884237d49c3d54a884b71fd705e8d9c8c44411243fa
+SHIP.jpg:
+  when: アダムスの手紙（1611）とイギリス人の記録を語る行
+  lines: 100,111
+  seen: 浜に乗り上げた西洋の帆船と小舟、浜の人々
+  verdict: ok
+  sha256: bb29731f7c7be37bae63f95b08ab74cd81fc49b7149162e0680b1a64a9febc4f
+paintings/mikata_tokugawa_hidetada_kano.jpg:
+  when: 元和元年5月7日、茶臼山で家康と会う秀忠
+  lines: '104'
+  seen: 徳川秀忠像（実在の肖像画、狩野派）
+  verdict: ok
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+paintings/sanada_osaka_summer_screen_cropped.jpg:
+  when: 元和元年5月7日、大坂夏の陣
+  lines: '105'
+  seen: 大坂夏の陣図屏風の部分（実在の絵）
+  verdict: ok
+  sha256: 210b25886b3e4a61c2f50da93b9470a514c3e6e96225ad343f01e351a4f7a784
+paintings/aizuif_nijo_castle_crop.jpg:
+  when: 元和元年5月8日、京の二条城
+  lines: '106'
+  seen: 二条城の写真（1902年以前、実在）
+  verdict: ok
+  sha256: a07e95317a4a6bb11bdea5047d5902eb59e1c7f41d740cc4390e41eb04b5c5b8
+PORT.jpg:
+  when: 1616年3月〜6月（イギリスの暦）、平戸のコックスの日記
+  lines: 112,119
+  seen: 夕暮れの港に西洋の帆船と小舟、浜の町
+  verdict: ok
+  sha256: ab97d4b2938910708541aa7a437d3abec9eccdaf5202ed5fb49dc7eaccde4220
+K07.jpg:
+  when: 元和2年（1616）4月（夏）、駿府城の病床の家康
+  lines: 113,115
+  seen: 布団に横たわり話す75歳の家康（想像図）、枕元の武士1人と僧2人、開いた障子の外に緑の庭、薬の器と湯呑、灯りなし
+  verdict: ok
+  sha256: c77d01d7656d76f7f805103d533471eae60265d1c2dc3fa6feb8f0d1d22cfb04
+paintings/ieyasu_kunozan_kunitsuna_1863.jpg:
+  when: 元和2年4月17日の夜、久能へ
+  lines: '117'
+  seen: 歌川国綱「東海道名所之内 久能山」（実在の浮世絵）
+  verdict: ok
+  sha256: 288444deb8e5131d19de6676def6da80b460a092ef3eba5600beab15ec4fe69a
+PROC.jpg:
+  when: 元和3年（1617）3月15日〜4月8日（春〜夏）、久能山から日光へ向かう柩
+  lines: '120'
+  seen: 杉並木の街道を進む行列の遠景、緑の杉、季節の物は弱い
+  verdict: ok
+  sha256: 364d1c489363e3f29a306f87ae77683ad04506d8983a561bcd61702fa21816de
+paintings/ieyasu_nikko_yomeimon_kiyochika_1897.jpg:
+  when: 日光（家康の柩が納められた所）
+  lines: '120'
+  seen: 小林清親「日本名勝図絵 陽明門」（実在の絵、明治30年）
+  verdict: ok
+  sha256: 48b7fdf322e3327ec8849e6ff31cc68cc1d8c5750c2222f43821fb7e2ccaf3c5
+CEND.jpg:
+  when: 終了画面
+  lines: ''
+  seen: 夕暮れの町並みと川・橋、右半分は空の余白
+  verdict: ok
+  sha256: cf7d1bc8cf81db458defccb07511e6a29defb291f11ed4ddf40b868036e3d46b
