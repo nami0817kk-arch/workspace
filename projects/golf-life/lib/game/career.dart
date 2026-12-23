@@ -307,7 +307,10 @@ class Career {
     }
   }
 
-  void _rivalScene(String text, List<String> options) => beats.add(Beat(rivalNames[1], text, 'walk', options: options, onPick: (k) => friendship[1] += k == 0 ? 1 : -1));
+  /// 並んで歩く絵に描かれているのは氷室だけ。ほかの2人は顔の絵で見せる。
+  static String _rivalArt(int who) => who == 0 ? 'walk' : 'woods';
+
+  void _rivalScene(String text, List<String> options) => beats.add(Beat(rivalNames[1], text, _rivalArt(1), options: options, onPick: (k) => friendship[1] += k == 0 ? 1 : -1));
 
   void _meetCaddie() => beats.add(Beat(caddieTitle, caddieText, 'caddie', options: [for (final c in Caddie.values) '${c.name}\n${c.note}'], onPick: (k) {
         caddie = Caddie.values[k];
@@ -410,16 +413,16 @@ class Career {
       case Spend.work:
         money += wage;
         fatigue++;
-        beats.add(Beat(spendLabel(s), nth(workTexts, n), 'lesson', gains: [earnedText(wage)]));
+        beats.add(Beat(spendLabel(s), nth(workTexts, n), season, gains: [earnedText(wage)]));
       case Spend.rival:
         hero.grow(Ability.mental, 2);
         final who = rival;
         final (text, warm, rough) = who == 0 ? nth(rivalTexts, n) : nth(laterRivalTexts[who - 1], n);
-        beats.add(Beat(rivalNames[who], text, 'walk',
+        beats.add(Beat(rivalNames[who], text, _rivalArt(who),
             gains: [grewText(Ability.mental.label, 2)], options: [warm, rough], onPick: (k) => friendship[who] += k == 0 ? 1 : -1));
         if (n == bondToTeach) {
           // 直前の答えで友か宿敵かが決まるので、選び終えてから渡す
-          beats.add(Beat(rivalNames[who], rivalTeach(rivalShort[who]), 'walk',
+          beats.add(Beat(rivalNames[who], rivalTeach(rivalShort[who]), _rivalArt(who),
               options: [rivalTeachAsk], onPick: (_) => offer(friendship[who] >= 0 ? Trait.easyWalk : Trait.rivalFire, now: true)));
         }
       case Spend.coach:

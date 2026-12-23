@@ -58,6 +58,14 @@ class BeatView extends StatelessWidget {
   final Beat beat;
   final void Function(int?) onNext;
 
+  /// 題が人の名前なら、その人の顔を添える。
+  static final _faces = {
+    for (final (i, n) in rivalNames.indexed) n: rivalArts[i],
+    for (final c in Caddie.values) c.name: c.art,
+    coachName: 'coach',
+    fatherName: 'father',
+  };
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (_, box) {
@@ -77,7 +85,10 @@ class BeatView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(beat.title, style: title(25)),
+                  Row(children: [
+                    if (_faces[beat.title] case final face?) ...[Portrait(face), const SizedBox(width: 12)],
+                    Expanded(child: Text(beat.title, style: title(25))),
+                  ]),
                   const SizedBox(height: 8),
                   Text(beat.text, style: const TextStyle(fontSize: 16.5, height: 1.75)),
                   if (beat.gains.isNotEmpty) const SizedBox(height: 14),
