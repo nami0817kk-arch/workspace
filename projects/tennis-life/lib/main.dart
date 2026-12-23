@@ -33,17 +33,30 @@ Season? readSave(String? text) {
   }
 }
 
+final appTheme = ThemeData(
+  fontFamily: 'TennisText',
+  scaffoldBackgroundColor: creamColor,
+  colorScheme: ColorScheme.fromSeed(seedColor: blueColor, primary: blueColor, surface: creamColor),
+  textTheme: const TextTheme(bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: inkColor, fontWeight: FontWeight.w500)),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: sunColor,
+      foregroundColor: inkColor,
+      disabledBackgroundColor: const Color(0xffe2dac9),
+      minimumSize: const Size.fromHeight(54),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ),
+  ),
+);
+
 class TennisLifeApp extends StatelessWidget {
-  const TennisLifeApp({super.key, this.saved, required this.save, this.fontFamily});
+  const TennisLifeApp({super.key, this.saved, required this.save});
 
   /// 途中まで進めた1年。無ければ始めの画面から。
   final Season? saved;
 
   /// 進むたびに呼ぶ。null は「消す」。
   final void Function(Season?) save;
-
-  /// 画面を撮る道具だけが使う。
-  final String? fontFamily;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -52,17 +65,7 @@ class TennisLifeApp extends StatelessWidget {
         locale: Locale(english ? 'en' : 'ja'),
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('ja'), Locale('en')],
-        theme: ThemeData(
-          fontFamily: fontFamily,
-          colorScheme: ColorScheme.fromSeed(seedColor: blueColor, primary: blueColor, surface: const Color(0xfff3f6f9)),
-          textTheme: const TextTheme(bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: inkColor)),
-          filledButtonTheme: FilledButtonThemeData(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-          ),
-        ),
+        theme: appTheme,
         home: SeasonScreen(saved: saved, save: save),
       );
 }

@@ -15,9 +15,9 @@ enum Ability {
 }
 
 enum Surface {
-  hard(Say('ハードコート', 'Hard court'), 0xff1f5f9e, 0xff174a7c),
-  clay(Say('土のコート', 'Clay court'), 0xffa4492a, 0xff843a21),
-  grass(Say('芝のコート', 'Grass court'), 0xff33703a, 0xff27592d);
+  hard(Say('ハードコート', 'Hard court'), 0xff3a86bd, 0xff2f6f9f),
+  clay(Say('土のコート', 'Clay court'), 0xffc9683f, 0xffb2573a),
+  grass(Say('芝のコート', 'Grass court'), 0xff6aa348, 0xff56903b);
 
   const Surface(this.label, this.color, this.outer);
   final Say label;
