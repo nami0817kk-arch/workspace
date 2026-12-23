@@ -1,7 +1,7 @@
 name: tennis_life
 description: "テニス人生：プロ選手育成シミュレーション（Tennis Life Story: Career Sim）"
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.13.2
@@ -22,3 +22,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/art/
+    - assets/fonts/OFL-NotoSansJP.txt
+  fonts:
+    # Noto Sans JP（OFL）を、画面に出る字だけに削ったもの。文を足したら tool/make_fonts.py を回す
+    - family: TennisText
+      fonts:
+        - asset: assets/fonts/TennisText-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/TennisText-Black.ttf
+          weight: 900
+    # 順位・点・お金の数字。同じ書体を横に細くしたもの
+    - family: TennisNumber
+      fonts:
+        - asset: assets/fonts/TennisNumber.ttf

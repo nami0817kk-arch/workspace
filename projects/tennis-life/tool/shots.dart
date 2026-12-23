@@ -7,39 +7,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/main.dart';
+import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/ui.dart';
 
 void main() {
   setUpAll(() async {
     Future<void> load(String name, String path) =>
         (FontLoader(name)..addFont(Future.value(ByteData.sublistView(File(path).readAsBytesSync())))).load();
-    await load('Shot', '../boxing-boss/assets/fonts/NotoSansJP-Regular.ttf');
+    for (final f in ['Medium', 'Black']) {
+      await load('TennisText', 'assets/fonts/TennisText-$f.ttf');
+    }
+    await load('TennisNumber', 'assets/fonts/TennisNumber.ttf');
     await load('MaterialIcons', 'C:/Users/Public/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   });
   for (final en in [false, true]) {
     testWidgets(en ? 'en' : 'ja', (tester) async {
       english = en;
       tester.view.devicePixelRatio = 2;
-      Future<void> shot(String n, Season? s, {double height = 874}) async {
-        tester.view.physicalSize = Size(804, height * 2);
-        await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: s, save: (_) {}, fontFamily: 'Shot'));
-        await tester.pump(const Duration(seconds: 1));
+      Future<void> snap(String n) async {
+        await tester.runAsync(() async {
+          for (final n in artNames) {
+            await precacheImage(AssetImage(artPath(n)), tester.element(find.byType(Scaffold).last));
+          }
+        });
+        await tester.pump();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${en ? 'en' : 'ja'}_$n.png'));
       }
 
+      /// 表紙の先を撮る。
+      Future<void> shot(String n, Season? s, {double width = 402, double height = 874, bool cover = false}) async {
+        tester.view.physicalSize = Size(width * 2, height * 2);
+        // 実機と同じ、上の黒い所と下の線のぶん
+        tester.view.padding = tester.view.viewPadding = height < 600 ? const FakeViewPadding(top: 40) : const FakeViewPadding(top: 118, bottom: 68);
+        await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: s, save: (_) {}));
+        await tester.pump();
+        if (!cover) await tester.tap(find.byType(NextButton).first);
+        await tester.pump(const Duration(seconds: 1));
+        await snap(n);
+      }
+
+      Future<void> press(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f, warnIfMissed: false);
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await shot('0_cover', null, cover: true);
+      await shot('0b_cover', Season(heroes.first), cover: true);
       await shot('1_start', null);
-      await tester.tap(find.text(tr('コーチを選ぶ', 'Choose a coach')));
-      await tester.pump();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${en ? 'en' : 'ja'}_1b_coach.png'));
-      await tester.tap(find.text(tr('目標を決める', 'Set a goal')));
-      await tester.pump();
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${en ? 'en' : 'ja'}_1c_goal.png'));
+      await press(find.byType(NextButton));
+      await snap('1b_coach');
+      await press(find.byType(NextButton));
+      await snap('1c_goal');
 
       Season fresh() => Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(5));
-      await shot('2_plan', fresh(), height: 1800);
+      await shot('2_plan', fresh());
+      await press(find.text('${Practice.forehand.label}'));
+      await snap('2a_picked');
+      await press(find.byType(NextButton));
+      await press(find.text('${fresh().stops.first.title}'));
+      await snap('2c_event');
       final rich = fresh()
         ..results = [(-1, 700)]
         ..money = 30000
@@ -48,25 +79,50 @@ void main() {
         ..exposure = 2
         ..form = 1.2
         ..deal = Deal(90, 3);
-      await shot('2b_rich', rich, height: 2000);
+      await shot('2b_rich', rich, height: 1400);
+      await press(find.text('${Practice.flaw.label}'));
+      await press(find.byType(NextButton));
+      await press(find.text('${rich.stops.last.title}'));
+      await snap('2d_rich_event');
       final s = fresh();
       s.plan(Practice.forehand, s.stops.first);
       await shot('3_next', s);
 
-      await tester.tap(find.text(tr('試合をする', 'Play the match')));
-      for (var i = 0; i < 40 && find.text(tr('結果へ', 'Skip to the result')).evaluate().isEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 750));
-        if (find.byType(Tile).evaluate().isNotEmpty && find.text(tr('試合をする', 'Play the match')).evaluate().isEmpty) {
-          await tester.pump(const Duration(seconds: 1));
-          await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${en ? 'en' : 'ja'}_m1.png'));
-          await tester.tap(find.byType(InkWell).first);
-          await tester.pump();
+      // 試合。大きい画面と小さい画面で
+      for (final (name, w, h, foe) in [
+        ('m', 402.0, 874.0, null),
+        ('s', 320.0, 568.0, null),
+        ('p', 1032.0, 1376.0, null),
+        ('r', 402.0, 874.0, Roster(3, Style.power).rival(0).on(Surface.grass, const Say('決勝', 'Final'), 0)),
+      ]) {
+        tester.view.physicalSize = Size(w * 2, h * 2);
+        tester.view.padding = tester.view.viewPadding = h < 600 ? const FakeViewPadding(top: 40) : const FakeViewPadding(top: 118, bottom: 68);
+        final m = foe == null ? s.newMatch() : TennisMatch(heroes.first, foe, random: Random(2));
+        await tester.pumpWidget(MaterialApp(
+          key: UniqueKey(),
+          debugShowCheckedModeBanner: false,
+          theme: appTheme,
+          home: MatchScreen(m, onFinished: () {}),
+        ));
+        await tester.pump(const Duration(milliseconds: 800));
+        await snap('${name}0');
+        if (m.moment == null) await press(find.byType(SideButton));
+        await snap('${name}1');
+        await tester.tap(find.byType(InkWell).first);
+        await tester.pump();
+        for (var i = 0; i < 4; i++) {
+          await tester.pump(const Duration(milliseconds: 420));
+          await snap('$name${i + 2}');
+          await tester.pump(const Duration(milliseconds: 600));
         }
-      }
-      for (var i = 0; i < 4; i++) {
-        await tester.pump(const Duration(milliseconds: 1010));
-        await tester.pump(const Duration(milliseconds: 700));
-        await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${en ? 'en' : 'ja'}_m${i + 2}.png'));
+        await press(find.byType(NextButton));
+        while (m.winner == null) {
+          m.playOut();
+        }
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        await snap('${name}9');
+        await tester.pumpWidget(const SizedBox());
       }
 
       var card = false;
@@ -91,7 +147,11 @@ void main() {
       s
         ..cards.clear()
         ..trophies.add(calendar[3].$2.first.title);
-      await shot('5_end', s, height: 1700);
+      await shot('5_end', s, height: 1900);
+      await shot('9_small', fresh(), width: 320, height: 568);
+      await press(find.text('${Practice.serve.label}'));
+      await press(find.byType(NextButton));
+      await snap('9b_small_event');
       await shot('6_story', fresh()..story = Story.sponsor);
       await shot('7_care', fresh()..pain = Body.shoulder);
       await shot('8_out', fresh()
