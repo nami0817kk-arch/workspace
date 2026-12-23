@@ -3,61 +3,142 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Hero;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/course.dart';
+import 'package:golf_life/game/career.dart';
 import 'package:golf_life/game/data.dart';
 import 'package:golf_life/game/scenes.dart';
 import 'package:golf_life/main.dart';
+import 'package:golf_life/play.dart';
 import 'package:golf_life/text.dart';
+import 'package:golf_life/theme.dart';
+import 'package:golf_life/year.dart';
 
 void main() {
   setUpAll(() async {
-    final font = File('../boxing-boss/assets/fonts/NotoSansJP-Regular.ttf').readAsBytesSync();
-    await (FontLoader('Shot')..addFont(Future.value(ByteData.sublistView(font)))).load();
-  });
-
-  Future<void> shot(String n) => expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/$n.png'));
-
-  testWidgets('画面', (tester) async {
-    tester.view.devicePixelRatio = 2;
-    tester.view.physicalSize = const Size(804, 1748);
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const GolfLifeApp(fontFamily: 'Shot'));
-    await shot('1_setup');
-    final nav = tester.state<NavigatorState>(find.byType(Navigator));
-    nav.push(MaterialPageRoute<void>(builder: (_) => EventScreen(heroes[1], events[0], random: Random(7))));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 1000));
-    await tester.pump(const Duration(milliseconds: 1000));
-    await shot('2_play');
-    var n = 0;
-    while (find.text(playAgain).evaluate().isEmpty) {
-      final go = find.text(continueLabel), skip = find.text(skipAhead);
-      final choosing = go.evaluate().isEmpty && skip.evaluate().isEmpty;
-      if (choosing) await shot('3_moment$n');
-      final next = go.evaluate().isNotEmpty ? go : (skip.evaluate().isNotEmpty ? skip : find.byType(InkWell).first);
-      await tester.ensureVisible(next);
-      await tester.pump();
-      await tester.tap(next);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 2));
-      if (choosing) await shot('4_result${n++}');
+    for (final (name, path) in [
+      ('Shot', '../boxing-boss/assets/fonts/NotoSansJP-Regular.ttf'),
+      ('ShipporiMincho', 'assets/fonts/ShipporiMinchoB1-ExtraBold.ttf'),
+      ('MaterialIcons', '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf'),
+    ]) {
+      await (FontLoader(name)..addFont(Future.value(ByteData.sublistView(File(path).readAsBytesSync())))).load();
     }
-    await shot('5_summary');
-    await tester.pumpWidget(const SizedBox());
   });
+
+  var n = 0;
+  final arts = [for (final f in Directory('assets/art').listSync()) f.uri.pathSegments.last];
+
+  Future<void> warm(WidgetTester tester) async {
+    await tester.runAsync(() async {
+      await CourseArt.load();
+      final c = tester.element(find.byType(Scaffold).first);
+      for (final a in arts) {
+        if (c.mounted) await precacheImage(AssetImage('assets/art/$a'), c);
+      }
+    });
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> shot(String name) =>
+      expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${'${n++}'.padLeft(2, '0')}_$name.png'));
+
+  Future<void> tap(WidgetTester tester, Finder f) async {
+    await tester.ensureVisible(f);
+    await tester.pump();
+    await tester.tap(f);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+  }
+
+  Finder within(Type a, Type b) => find.descendant(of: find.byType(a), matching: find.byType(b));
+  bool shown(Finder f) => f.evaluate().isNotEmpty;
+
+  for (final (label, size) in const [('m', Size(402, 874)), ('se', Size(320, 568)), ('pad', Size(1032, 1376))]) {
+    testWidgets('画面 $label', (tester) async {
+      n = 0;
+      tester.view.devicePixelRatio = label == 'pad' ? 1 : 2;
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const GolfLifeApp(fontFamily: 'Shot'));
+      await warm(tester);
+      await shot('${label}_title');
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: HeroScreen(random: Random(3))));
+      await tester.pumpAndSettle();
+      await shot('${label}_hero');
+
+      final rng = Random(4), career = Career(Hero.roll(rng).first, random: rng);
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(career)));
+      await tester.pump(const Duration(seconds: 1));
+      final limits = <String, int>{'beat': 6, 'month': 3, 'plan': 1, 'play': 2, 'moment': 5, 'result': 3, 'summary': 2};
+      Future<void> take(String kind) async {
+        if ((limits[kind] ?? 0) <= 0) return;
+        limits[kind] = limits[kind]! - 1;
+        await shot('${label}_$kind');
+      }
+
+      final go = find.text(continueLabel);
+      while (!shown(find.byType(YearEnd))) {
+        if (shown(find.byType(MonthView))) {
+          final issue = find.text(issueTag);
+          await tap(tester, shown(issue) ? issue.first : find.widgetWithText(Tag, prepTag).first);
+          final s = find.text(Spend.values[career.month % 4].label);
+          await tester.scrollUntilVisible(s, 120, scrollable: within(MonthView, Scrollable).first);
+          await tap(tester, s);
+          await take('month');
+          if (career.month == 5) {
+            await tester.drag(within(MonthView, Scrollable).first, const Offset(0, 900));
+            await tester.pumpAndSettle();
+            await tap(tester, find.text(myself));
+            await shot('${label}_self');
+            await tap(tester, find.text(closeLabel));
+            await tap(tester, find.textContaining(moreTraits));
+            await shot('${label}_traits');
+            await tester.tapAt(const Offset(5, 5));
+            await tester.pumpAndSettle();
+          }
+          await tap(tester, find.text(goMonth));
+        } else if (shown(find.byType(BeatView))) {
+          await take('beat');
+          await tap(tester, shown(go) ? go : within(BeatView, Panel).first);
+        } else if (shown(find.text(decisionsHeading))) {
+          await take('summary');
+          await tester.scrollUntilVisible(go, 300, scrollable: within(PlayView, Scrollable).first);
+          await tap(tester, go);
+        } else if (shown(find.text(skipAhead))) {
+          await take('play');
+          await tap(tester, find.text(skipAhead));
+        } else if (shown(go) || shown(find.text(nextShot))) {
+          await take('result');
+          await tap(tester, shown(go) ? go : find.text(nextShot));
+        } else {
+          await take(shown(find.text(planHeading)) ? 'plan' : 'moment');
+          await tap(tester, within(PlayView, Panel).last);
+        }
+      }
+      await shot('${label}_end');
+      await tester.drag(within(YearEnd, Scrollable).first, Offset(0, -size.height * .75));
+      await tester.pumpAndSettle();
+      await shot('${label}_end2');
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('全部の場面の図', (tester) async {
+    n = 0;
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1500, 1140);
+    tester.view.physicalSize = const Size(1500, 1520);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-      home: GridView.count(crossAxisCount: 5, childAspectRatio: 300 / 380, children: [
-        for (final s in scenes) Padding(padding: const EdgeInsets.all(4), child: CourseView(scene: s)),
-      ]),
+      home: Scaffold(
+        body: GridView.count(crossAxisCount: 5, childAspectRatio: 300 / 380, children: [
+          for (final s in scenes) Padding(padding: const EdgeInsets.all(4), child: CourseView(scene: s)),
+        ]),
+      ),
     ));
-    await shot('0_scenes');
+    await warm(tester);
+    await shot('scenes');
   });
 }

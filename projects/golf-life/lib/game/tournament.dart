@@ -18,76 +18,125 @@ enum Odds {
           : hard;
 }
 
+/// 朝に決める、その日の作戦。
+enum Plan {
+  attack(1.3, 1.24),
+  steady(1, 1),
+  safe(.7, .72);
+
+  const Plan(this.birdies, this.bogeys);
+  final double birdies, bogeys;
+  String get label => planTexts[index].$1;
+  String get note => planTexts[index].$2;
+}
+
+/// 攻め方に付く札。球筋や特性が、その手に効くかどうか。
+typedef Mark = ({String text, bool good});
+
 class Choice {
-  Choice(this.option, this.label, this.percent);
+  Choice(this.option, this.label, this.percent, this.marks);
   final Option option;
   final String label;
   final double percent;
-  Odds get odds => Odds.of(percent);
+  final List<Mark> marks;
 
-  /// 平均して何打失うか（小さいほど得）。
-  double get expected => (percent * option.good + (100 - percent) * option.bad) / 100;
+  double get focused => min(95, percent + Tournament.focusPower);
+  Odds odds({bool focus = false}) => Odds.of(focus ? focused : percent);
 }
 
 class Moment {
-  Moment(this.title, this.when, this.scene, this.choices);
+  Moment(this.title, this.when, this.scene, this.choices, {this.rivalNote = '', this.lie = 0});
   final String title, when;
   final Scene scene;
   final List<Choice> choices;
+
+  /// 同じ組のライバルが、このホールでどうしたか。
+  final String rivalNote;
+
+  /// 続きの打のとき、前の一打の良し悪し。
+  final int lie;
 }
 
 class Decision {
-  Decision(this.moment, this.choice, this.succeeded);
+  Decision(this.moment, this.choice, this.succeeded, {required this.focused, required this.wind, required this.gap, required this.day});
   final Moment moment;
   final Choice choice;
-  final bool succeeded;
-  int get delta => succeeded ? choice.option.good : choice.option.bad;
+  final bool succeeded, focused;
+
+  /// 選んだときの風・首位との差・日。
+  final int wind, gap, day;
+
+  static bool firstOf(Moment m) => m.scene.role == Role.first;
+  bool get isFirst => firstOf(moment);
+
+  /// パーとの差。続きの1打目では、まだ決まらない。
+  int get delta => isFirst ? 0 : (succeeded ? choice.option.good : choice.option.bad);
+  double get percent => focused ? choice.focused : choice.percent;
 }
 
 class Entrant {
-  Entrant(this.name, this.skill, {this.isHero = false});
+  Entrant(this.name, this.skill, {this.isHero = false, this.isRival = false});
   final String name;
   final double skill;
-  final bool isHero;
+  final bool isHero, isRival;
 
-  /// パーとの差。[round] は今日の分。
-  int total = 0, round = 0;
+  /// パーとの差。[round] は今日の分、[last] はいちばん新しいホール。
+  int total = 0, round = 0, last = 0;
 }
 
-enum Outcome { won, playoffLost, finished, missedCut }
+enum Outcome { won, playoffLost, finished }
 
-/// 4日間の大会1つ。勝負どころは初日1回・2日目1回・3日目は上位なら1回・最終日1〜2回。
-/// [step] を呼ぶたびに最大3ホール進む。
-/// 勝負どころで止まったら [moment] が入り、[choose] するまで進まない。
+/// 2日間の大会1つ。朝に作戦を決め、勝負どころは3か所（初日1・最終日2）。
+/// そのうち1〜2か所は、1打目の結果で次の打が変わる。選ぶのは合わせて4〜5回。
+///
+/// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
-  Tournament(this.hero, this.event, {Random? random}) : _rng = random ?? Random() {
+  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0}) : _rng = random ?? Random() {
     me = Entrant(you, event.fit(hero), isHero: true);
-    final names = [...rivalNames]..shuffle(_rng);
-    entrants = [me, for (final n in names) Entrant(n, event.field + _gauss() * 3)];
+    rival = Entrant(rivalName, event.level + 1 + rivalForm, isRival: true);
+    final names = [...fieldNames]..shuffle(_rng);
+    entrants = [me, rival, for (final n in names) Entrant(n, event.field + _gauss() * 3)];
+    _chains = [_rng.nextBool(), _rng.nextBool()];
+    if (!_chains.contains(true)) _chains[_rng.nextInt(2)] = true;
     _startDay();
   }
 
-  static const _cutPlace = 18;
+  static const days = 2;
+  static const maxFocus = 3;
 
-  final Golfer hero;
+  /// 集中力を使うと、成功しやすさがおよそ1段上がる。
+  static const focusPower = 17.0;
+
+  /// 縮めにいく手すべてに掛かる重し。いつも攻めるのが得にならないように置く。
+  static const _boldCost = 7;
+
+  final Hero hero;
   final Event event;
+
+  /// 備え（0〜3）と疲れ。その日の調子に入る。
+  final int prep, fatigue;
   final Random _rng;
-  late final Entrant me;
+  late final Entrant me, rival;
+  late final List<Entrant> entrants;
+  late final List<bool> _chains;
 
-  /// まだ戦っている人。予選のあとは減る。
-  late List<Entrant> entrants;
-
-  /// 1〜4日目と、終えたホールの数。
   int day = 1, hole = 0;
   int wind = 0;
   double form = 0;
+  int focus = maxFocus;
+  Plan? plan;
   Moment? moment;
   Outcome? outcome;
   final List<Decision> decisions = [];
   String call = eventStart;
 
   late int _momentHole;
+  int _spot = 0;
+  bool _playoff = false;
   final Set<Scene> _seen = {};
+
+  bool get needsPlan => plan == null && outcome == null;
+  bool get stopped => needsPlan || moment != null || outcome != null;
 
   List<Entrant> get standings => [...entrants]..sort((a, b) {
       final s = a.total.compareTo(b.total);
@@ -97,29 +146,35 @@ class Tournament {
   int rankOf(Entrant e) => entrants.where((o) => o.total < e.total).length + 1;
   bool tied(Entrant e) => entrants.any((o) => o != e && o.total == e.total);
 
-  int get _bestOther => entrants.where((e) => !e.isHero).map((e) => e.total).reduce(min);
+  /// 最後の順位。プレーオフで勝てば1位、負ければ2位。
+  int get finalRank => switch (outcome) { Outcome.won => 1, Outcome.playoffLost => 2, _ => rankOf(me) };
 
   /// ほかの選手の先頭との差。負なら自分がリードしている。
-  int get gap => me.total - _bestOther;
-
-  int get _cutLine => (entrants.map((e) => e.total).toList()..sort())[_cutPlace - 1];
+  int get gap => me.total - entrants.where((e) => !e.isHero).map((e) => e.total).reduce(min);
 
   double _gauss() => sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble());
 
   void _startDay() {
     hole = 0;
+    plan = null;
     wind = (event.wind + _rng.nextInt(3) - 1).clamp(0, 3);
-    form = (_gauss() * 3).clamp(-6, 6).toDouble();
+    form = (_gauss() * 2.5 + prep * 1.6 - max(0, fatigue - 3) * 2).clamp(-7, 8).toDouble();
+    if (hero.traits.contains(Trait.coachRhythm)) form = max(form, 0);
     for (final e in entrants) {
       e.round = 0;
     }
-    _momentHole = switch (day) { 1 => 6 + _rng.nextInt(9), 2 => 16, 3 => gap <= 6 ? 8 + _rng.nextInt(8) : 0, _ => 11 + _rng.nextInt(4) };
+    _momentHole = day == 1 ? 5 + _rng.nextInt(9) : 4 + _rng.nextInt(5);
   }
 
-  int _holeScore(double skill) {
-    final x = (skill - 60) / 10, r = _rng.nextDouble();
-    final eagle = (.004 + .002 * x).clamp(0, .02), birdie = eagle + (.165 + .045 * x).clamp(.05, .4);
-    final double doubles = (.018 - .008 * x).clamp(.002, .06), bogey = doubles + (.165 - .045 * x).clamp(.03, .4);
+  void choosePlan(Plan p) {
+    if (!needsPlan) throw StateError('the plan is already set');
+    plan = p;
+  }
+
+  int _holeScore(double skill, [Plan p = Plan.steady]) {
+    final x = (skill - event.level) / 10, r = _rng.nextDouble();
+    final eagle = (.004 + .002 * x).clamp(0, .02) * p.birdies, birdie = eagle + (.165 + .045 * x).clamp(.05, .4) * p.birdies;
+    final doubles = (.018 - .008 * x).clamp(.002, .06) * p.bogeys, bogey = doubles + (.165 - .045 * x).clamp(.03, .4) * p.bogeys;
     if (r < eagle) return -2;
     if (r < birdie) return -1;
     if (r > 1 - doubles) return 2;
@@ -130,6 +185,7 @@ class Tournament {
   void _add(Entrant e, int delta) {
     e.total += delta;
     e.round += delta;
+    e.last = delta;
   }
 
   void _othersPlay() {
@@ -138,28 +194,25 @@ class Tournament {
     }
   }
 
+  /// 最大3ホール進む。勝負どころで止まる。
   void step() {
-    if (outcome != null || moment != null) return;
+    if (stopped) return;
     if (hole == 18) {
-      // 前の日の結果を見せ終えたので、次の日へ
+      // 前の日の結果を見せ終えたので、次の日の朝へ
       day++;
+      call = dayStart(gap);
       _startDay();
+      return;
     }
     final before = me.round;
     for (var i = 0; i < 3; i++) {
       final next = hole + 1;
+      _othersPlay();
       if (next == _momentHole) {
-        _othersPlay();
         moment = _regularMoment(next);
         return;
       }
-      _othersPlay();
-      // 最後のホールは、ほかの全員が終えてから自分が打つ
-      if (day == 4 && next == 18 && gap <= 2 && gap >= -2) {
-        moment = _lastHoleMoment();
-        return;
-      }
-      _add(me, _holeScore(me.skill + form));
+      _add(me, _holeScore(me.skill + form, plan!));
       hole = next;
       if (hole == 18) break;
     }
@@ -168,72 +221,147 @@ class Tournament {
   }
 
   Moment _regularMoment(int hole) {
-    // 予選通過ラインと首位は、ほかの人がこのホールを終えたあとの数
-    final margin = me.total - _cutLine;
-    final (title, pressure) = switch (day) {
-      1 => (titleDay1, 2.0),
-      2 => (titleCut(margin), margin.abs() <= 2 ? 8.0 : 3.0),
-      3 => (titleDay3(gap), gap <= 2 ? 6.0 : 3.0),
-      _ => (titleFinal(gap), gap <= 1 ? 8.0 : gap <= 4 ? 5.0 : 2.0),
-    };
-    return _make(title, dayLabel(day, hole), pressure);
+    final last = day == days && hole == 18;
+    final (title, pressure) = day == 1
+        ? (titleDay1, 2.0)
+        : last
+            ? (gap.abs() <= 2 ? titleLastHole(-gap - 1) : titleFinal(gap), 9.0)
+            : (titleFinal(gap), gap <= 1 ? 7.0 : gap <= 4 ? 4.0 : 2.0);
+    final chain = _spot < 2 && _chains[_spot];
+    return _make(title, dayLabel(day, hole), pressure, chain ? {Role.first} : {Role.single, Role.normal}, need: last && gap <= 2 ? min(-gap, 0) : 0);
   }
 
-  Moment _lastHoleMoment() => _make(titleLastHole(-gap - 1), dayLabel(4, 18), 9, need: min(-gap, 0));
+  double _pressure = 0;
 
   /// [need] は並ぶのに要る、パーとの差。届く選択肢のある場面だけを出す。
-  Moment _make(String title, String when, double pressure, {int need = 0}) {
-    bool reaches(Scene s) => s.options.any((o) => o.good <= need);
+  Moment _make(String title, String when, double pressure, Set<Role> roles, {int need = 0, int lie = 0}) {
+    _pressure = pressure;
+    final all = scenes.where((s) => roles.contains(s.role) && s.options.any((o) => o.good <= need)).toList();
+    final fresh = all.where((s) => !_seen.contains(s)).toList();
+    // 続けて同じ種類の場面にしない
     final last = decisions.isEmpty ? null : decisions.last.moment.scene.phase;
-    final fresh = scenes.where((s) => reaches(s) && !_seen.contains(s)).toList();
     var pool = fresh.where((s) => s.phase != last).toList();
-    if (pool.isEmpty) pool = fresh.isNotEmpty ? fresh : scenes.where(reaches).toList();
+    if (pool.isEmpty) pool = fresh.isNotEmpty ? fresh : all;
     final scene = pool[_rng.nextInt(pool.length)];
     _seen.add(scene);
+    final close = day == days && (rival.total - me.total).abs() <= 4 && !_playoff;
     return Moment(title, when, scene, [
-      for (final (i, o) in scene.options.indexed) Choice(o, scene.optionText(i), percentOf(o, pressure)),
-    ]);
+      for (final (i, o) in scene.options.indexed) _choice(scene, o, scene.optionText(i), pressure, lie),
+    ], rivalNote: close && lie == 0 && scene.role != Role.trouble ? rivalHole(rival.last) : '', lie: lie);
   }
 
-  /// 重圧は、攻めるほど重く、心が強いほど軽い。
-  double percentOf(Option o, double pressure) {
+  Choice _choice(Scene s, Option o, String label, double pressure, int lie) {
+    final marks = <Mark>[];
+    final p = percentOf(s, o, pressure, marks: marks) + lie;
+    return Choice(o, label, p.clamp(8, 92).toDouble(), marks);
+  }
+
+  /// 特性が、この場面のこの手に効くか。
+  bool applies(Trait t, Scene s, Option o) {
+    final finalDay = day == days, long = s.phase == Phase.tee || s.phase == Phase.approach;
+    return switch (t) {
+      Trait.windproof => long && wind >= 2 && o.wind >= 2,
+      Trait.comeback => finalDay && gap > 0 && o.good < 0,
+      Trait.holdLead => finalDay && gap <= 0,
+      Trait.recovery => s.role == Role.trouble || s.id == 'buriedBunker',
+      Trait.fullSwing => o.ability == Ability.driveDistance,
+      Trait.lowShot => o.shot == Shot.low,
+      Trait.highStop => o.shot == Shot.high,
+      Trait.bumpRun => o.shot == Shot.roll,
+      Trait.linePutt => o.ability == Ability.shortPutt,
+      Trait.coachRhythm => false, // 調子に効くので、手には出さない
+      Trait.fatherLine => o.ability == Ability.longPutt,
+      Trait.rivalFire => rival.total <= me.total && o.good < 0,
+      Trait.easyWalk => finalDay && o.good < 0,
+    };
+  }
+
+  /// 重圧は、攻めるほど重く、心が強いほど軽い。性格でも変わる。
+  double percentOf(Scene s, Option o, double pressure, {List<Mark>? marks}) {
     final nerve = min(1, .1 + .3 * (o.bad - o.good));
-    final p = 50 + (hero[o.ability] - 60) * 1.1 + o.base + form - o.wind * wind - pressure * nerve * (100 - hero[Ability.mental]) / 40;
-    return p.clamp(8, 92).toDouble();
+    final strain = switch (hero.nature) {
+      Nature.fighter => gap > 0 ? .3 : 1.3,
+      Nature.calm => .6,
+      Nature.thinker => 1.3,
+      Nature.sunny => 1.0,
+    };
+    final breeze = hero.nature == Nature.thinker ? .5 : 1.0;
+    var p = 50 + (hero[o.ability] - event.level) * 1.5 + o.base - (o.good < 0 ? _boldCost : 0) + form - o.wind * wind * breeze - pressure * strain * nerve * (100 - hero[Ability.mental]) / 50;
+
+    if (hero.nature == Nature.sunny && decisions.isNotEmpty && !decisions.last.succeeded) p += 7;
+    p += switch (plan) { Plan.attack => o.good < 0 ? 3 : -3, Plan.safe => o.good < 0 ? -3 : 3, _ => 0 };
+
+    if (s.phase != Phase.putt) {
+      final side = missSide(o), bend = switch (hero.shape) { Shape.fade => 1, Shape.draw => -1, Shape.low => 0 };
+      if (side != 0 && bend != 0 && s.phase != Phase.around) {
+        p += side == bend ? -9 : 9;
+        marks?.add((text: side == bend ? markBendBad : markBendGood, good: side != bend));
+      }
+      if (hero.shape == Shape.low && (o.shot == Shot.low || o.shot == Shot.high)) {
+        p += o.shot == Shot.low ? 7 : -7;
+        marks?.add((text: o.shot == Shot.low ? markLowGood : markLowBad, good: o.shot == Shot.low));
+      }
+    }
+    for (final t in hero.traits) {
+      if (!applies(t, s, o)) continue;
+      p += 9;
+      marks?.add((text: t.label, good: true));
+    }
+    // 隠れた素質は、効いていても画面に出さない
+    p += switch (hero.talent) {
+      Talent.wind => wind >= 2 && o.wind >= 2 ? 5 : 0,
+      Talent.clutch => day == days && o.good < 0 ? 4 : 0,
+      Talent.touch => s.phase == Phase.putt ? 5 : 0,
+    };
+    return p;
   }
 
-  Decision choose(Choice c) {
+  Decision choose(Choice c, {bool withFocus = false}) {
     final m = moment;
     if (m == null || !m.choices.contains(c)) throw StateError('not an available choice');
-    final d = Decision(m, c, _rng.nextDouble() * 100 < c.percent);
+    if (withFocus && focus == 0) throw StateError('no focus left');
+    if (withFocus) focus--;
+    final ok = _rng.nextDouble() * 100 < (withFocus ? c.focused : c.percent);
+    final d = Decision(m, c, ok, focused: withFocus, wind: wind, gap: gap, day: day);
     decisions.add(d);
     moment = null;
-    if (day == 4 && hole == 18) {
+    if (d.isFirst) {
+      final (role, lie) = nextLie(c.option, ok);
+      moment = _make(titleSecond, m.when, _pressure, {role}, lie: lie);
+      call = '';
+      return d;
+    }
+    if (_playoff) {
       _finishPlayoff(d.delta);
       return d;
     }
+    // 良い一打が出ると、集中力が1つ戻ることがある
+    if (d.delta < 0 && focus < maxFocus && _rng.nextDouble() < .35) focus++;
     _add(me, d.delta);
     hole++;
+    _spot++;
     call = '';
-    if (hole == 18) _endDay();
+    if (hole == 18) {
+      _endDay();
+    } else if (_spot == 2) {
+      // 競っていれば最終ホールまで取っておく。離れていれば途中で最後の勝負どころが来る
+      _momentHole = gap.abs() <= 3 ? 18 : 12 + _rng.nextInt(4);
+    }
     return d;
   }
 
+  /// 1打目の結果から、次の場面の種類と、成功しやすさへの足し引き。
+  static (Role, int) nextLie(Option o, bool ok) => ok
+      ? (o.good < 0 ? (Role.chance, o.bad == 2 ? 12 : 4) : (Role.normal, 2))
+      : (Role.trouble, o.bad == 2 ? -8 : 0);
+
   void _endDay() {
-    if (day == 2) {
-      final line = _cutLine;
-      if (me.total > line) {
-        call = cutMissed(me.total - line);
-        outcome = Outcome.missedCut;
-        return;
-      }
-      call = cutPassed(rankOf(me));
-      entrants = entrants.where((e) => e.total <= line).toList();
-    } else if (day < 4) {
+    if (day < days) {
       call = dayEnd(day, me.round);
     } else if (gap == 0) {
+      _playoff = true;
       call = playoffStart;
-      moment = _make(titlePlayoff, playoffLabel, 10);
+      moment = _make(titlePlayoff, playoffLabel, 10, {Role.single, Role.normal});
     } else {
       call = dayEnd(day, me.round);
       outcome = gap < 0 ? Outcome.won : Outcome.finished;
@@ -241,10 +369,10 @@ class Tournament {
   }
 
   void _finishPlayoff(int mine) {
-    final rivals = entrants.where((e) => !e.isHero && e.total == me.total).toList();
+    final others = entrants.where((e) => !e.isHero && e.total == me.total).toList();
     var score = mine;
     while (true) {
-      final best = rivals.map((e) => _holeScore(e.skill)).reduce(min);
+      final best = others.map((e) => _holeScore(e.skill)).reduce(min);
       if (score != best) {
         outcome = score < best ? Outcome.won : Outcome.playoffLost;
         return;
@@ -264,5 +392,39 @@ class Tournament {
                     ? callsBad
                     : callsAwful;
     return pool[_rng.nextInt(pool.length)];
+  }
+
+  /// その手を選んだときに、平均して何打失うか（小さいほど得）。結果だけの大会と、数字の点検に使う。
+  static double expected(Choice c, {bool first = false}) {
+    final o = c.option;
+    double value(bool ok) {
+      if (!first) return (ok ? o.good : o.bad).toDouble();
+      return switch (nextLie(o, ok)) {
+        (Role.chance, > 6) => -.45,
+        (Role.chance, _) => -.3,
+        (Role.trouble, < 0) => .55,
+        (Role.trouble, _) => .4,
+        _ => 0,
+      };
+    }
+
+    return (c.percent * value(true) + (100 - c.percent) * value(false)) / 100;
+  }
+
+  /// 結果だけの大会。まずまずの選び方で最後まで進める。
+  void playOut() {
+    while (outcome == null) {
+      final m = moment;
+      if (needsPlan) {
+        choosePlan(Plan.steady);
+      } else if (m != null) {
+        final first = m.scene.role == Role.first;
+        choose(_rng.nextDouble() < .6
+            ? m.choices.reduce((a, b) => expected(a, first: first) <= expected(b, first: first) ? a : b)
+            : m.choices[_rng.nextInt(m.choices.length)]);
+      } else {
+        step();
+      }
+    }
   }
 }
