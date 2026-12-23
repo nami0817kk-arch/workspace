@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'rally.dart';
 
 enum Side {
   me,
@@ -27,9 +28,16 @@ enum Odds {
 }
 
 class Choice {
-  Choice(this.shot, this.percent, {this.read = false, this.special = false});
+  Choice(this.shot, this.percent, {double? real, this.habit, this.hidden = false, this.read = false, this.special = false})
+      : real = real ?? percent;
   final Shot shot;
-  final double percent;
+
+  /// 見えている成功率と、まだ見抜いていない癖まで入れた本当の成功率。
+  final double percent, real;
+
+  /// この打ち方で突ける癖。[hidden] ならまだ見抜いていない。
+  final Habit? habit;
+  final bool hidden;
 
   /// 同じ打ち方を続けて、相手に読まれている。
   final bool read;
@@ -45,10 +53,14 @@ class Moment {
 }
 
 class Decision {
-  Decision(this.title, this.choice, this.won, this.score);
+  Decision(this.title, this.scene, this.choice, this.won, this.score, this.rally);
   final Say title;
+  final Scene scene;
   final Choice choice;
   final bool won;
+
+  /// 決着までの打ち合い。1打ずつ見せる。
+  final List<Stroke> rally;
 
   /// 選んだときのスコア。
   final String score;
@@ -57,11 +69,50 @@ class Decision {
 /// 3セットの試合1つ。[playGame] を繰り返し呼ぶと、1ゲームずつ進む。
 /// 勝負どころで止まったら [moment] が入り、[choose] するまで進まない。
 class TennisMatch {
-  TennisMatch(this.hero, this.opponent, {Random? random, double fatigue = 20, double foeFatigue = 20})
-      : _rng = random ?? Random(),
+  TennisMatch(
+    this.hero,
+    this.opponent, {
+    Random? random,
+    double fatigue = 20,
+    double foeFatigue = 20,
+    this.trait,
+    this.form = 0,
+    this.edge = 0,
+    this.flaw,
+    this.exposure = 0,
+    this.eye = .06,
+    this.tiring = 1,
+    Set<Habit> known = const {},
+    List<Shot>? signatures,
+  })  : _rng = random ?? Random(),
+        known = {...known},
+        signatures = signatures ?? [Shot.specialOf(hero.style)],
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
+    if (trait == Trait.home) momentum = 1;
   }
+
+  final Trait? trait;
+
+  /// 調子。-2〜2。
+  final double form;
+
+  /// この大会に備えた練習の効き目。
+  final double edge;
+
+  /// 直していない課題と、それが知れ渡った度合い。
+  final Ability? flaw;
+  final int exposure;
+
+  /// 1ゲームごとに相手の癖を1つ見抜く割合。
+  final double eye;
+
+  /// 疲れのたまりやすさ。
+  final double tiring;
+
+  /// 見抜いた癖。
+  final Set<Habit> known;
+  final List<Shot> signatures;
 
   final Player hero;
   final Opponent opponent;
@@ -121,6 +172,8 @@ class TennisMatch {
 
   bool _wouldWinMatch(Side s) => _wouldWinSet(s) && _setsOf(s) == 1;
 
+  bool get matchPoint => _wouldWinMatch(Side.me) || _wouldWinMatch(Side.foe);
+
   Say? _pressure() {
     if (_wouldWinMatch(Side.me)) return const Say('マッチポイント', 'Match point');
     if (_wouldWinMatch(Side.foe)) return const Say('相手のマッチポイント', 'Match point against you');
@@ -146,13 +199,18 @@ class TennisMatch {
     return due ? const Say('流れを決める1本', 'A point to swing the match') : null;
   }
 
-  double percentOf(Shot shot, int edge) {
+  double percentOf(Shot shot, int sceneEdge, {bool hidden = false}) {
     final repeat = _used[shot] ?? 0;
     final p = 50 +
         (hero[shot.mine] - foe[shot.theirs]) / 2 +
         shot.base +
+        sceneEdge +
         edge +
+        form * 2 +
         shot.style.on(surface) +
+        (trait?.on(shot.style) ?? 0) +
+        (opponent.habits.any((h) => h.shots.contains(shot) && (hidden || known.contains(h))) ? 11 : 0) -
+        (flaw == shot.mine ? min(12, 4 + exposure * 2) : 0) +
         (shot.style == hero.style ? 4 : 0) -
         (fatigue - _fatigue[Side.foe]!) / 5 -
         repeat * 9;
@@ -167,9 +225,24 @@ class TennisMatch {
     _seen.add(scene);
     return Moment(title, scene, [
       for (final (i, shot) in scene.options.indexed)
-        Choice(shot, percentOf(shot, scene.edge[i]), read: (_used[shot] ?? 0) > 0),
-      if (_specialLeft) Choice(Shot.specialOf(hero.style), percentOf(Shot.specialOf(hero.style), 0), special: true),
+        _choice(shot, scene.edge[i]),
+      if (_specialLeft)
+        for (final s in signatures.where((s) => s.fits(turn)).take(2)) _choice(s, 0),
     ]);
+  }
+
+  Choice _choice(Shot shot, int sceneEdge) {
+    final hits = opponent.habits.where((h) => h.shots.contains(shot));
+    final seen = hits.where(known.contains).firstOrNull;
+    return Choice(
+      shot,
+      percentOf(shot, sceneEdge),
+      real: percentOf(shot, sceneEdge, hidden: true),
+      habit: seen ?? hits.firstOrNull,
+      hidden: seen == null,
+      read: (_used[shot] ?? 0) > 0,
+      special: shot.signature,
+    );
   }
 
   /// 勝負どころか、1ゲームの終わりまで進める。
@@ -186,27 +259,37 @@ class TennisMatch {
   }
 
   double _myPointChance() {
-    double strength(Player p, Side s) => p.overall + p.style.on(surface) * .3 - _fatigue[s]! * .12;
+    double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
     return (.5 +
-            (strength(hero, Side.me) - strength(foe, Side.foe)) * .008 +
+            (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 - min(exposure, 4) * .4) * .008 +
             (server == Side.me ? serveEdge : -serveEdge) +
             momentum * .07)
         .clamp(.15, .85);
   }
 
   /// 勝負どころの打ち方を決める。結果は [decisions] の最後に入る。
-  Decision choose(Choice c) {
+  Decision choose(Choice c) => settle(draw(c));
+
+  /// 打ち方を決めて結果だけ出す。スコアは [settle] まで動かない（打ち合いを見せる間に先が見えないように）。
+  Decision draw(Choice c) {
     final m = moment;
     if (m == null || !m.choices.contains(c)) throw StateError('選べない打ち方');
-    final won = _rng.nextDouble() * 100 < c.percent;
-    final d = Decision(m.title, c, won, '$scoreText ($pointText)');
+    final won = _rng.nextDouble() * 100 < c.real;
+    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(m.scene, c.shot, won, _rng));
+  }
+
+  Decision settle(Decision d) {
+    if (moment == null) throw StateError('もう決着した');
+    final c = d.choice, won = d.won;
     decisions.add(d);
+    if (c.habit case final h?) known.add(h);
     _used[c.shot] = (_used[c.shot] ?? 0) + 1;
     if (c.special) _specialLeft = false;
     _fatigue[Side.me] = (fatigue + c.shot.fatigue).clamp(0, 100).toDouble();
     if (c.shot.style == Style.grinder) _fatigue[Side.foe] = (_fatigue[Side.foe]! + c.shot.fatigue).clamp(0, 100).toDouble();
-    momentum = (won ? 1 : -1) * c.shot.swing.toDouble();
+    // 当たれば流れが大きく来る。癖を突いたときはなおさら
+    momentum = won ? c.shot.swing + .4 + (c.habit != null ? .8 : 0) + (trait == Trait.home ? .4 : 0) : -c.shot.swing.toDouble();
     moment = null;
     _gamesSinceMoment = 0;
     _momentsInSet++;
@@ -243,9 +326,15 @@ class TennisMatch {
     _gamesSinceMoment++;
     for (final side in Side.values) {
       final stamina = side == Side.me ? hero[Ability.stamina] : foe[Ability.stamina];
-      _fatigue[side] = (_fatigue[side]! + (100 - stamina) / 45 + (long ? .8 : 0)).clamp(0, 100).toDouble();
+      final cost = ((100 - stamina) / 45 + (long ? .8 : 0)) * (trait == Trait.heat ? 1.5 : 1) * (side == Side.me ? tiring : 1);
+      _fatigue[side] = (_fatigue[side]! + cost).clamp(0, 100).toDouble();
     }
     lastCall = _call(s, held: s == served, long: long, tiebreak: wasTiebreak);
+    final unknown = opponent.habits.where((h) => !known.contains(h)).firstOrNull;
+    if (unknown != null && _rng.nextDouble() < eye) {
+      known.add(unknown);
+      lastCall = Say('見抜いた。${unknown.hint.ja}', 'You spot it. ${unknown.hint.en}');
+    }
 
     final a = max(myGames, foeGames), b = min(myGames, foeGames);
     if (a == 7 || (a == 6 && a - b >= 2)) {
