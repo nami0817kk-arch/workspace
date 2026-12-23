@@ -50,7 +50,12 @@ void main() {
         expect(main.where((d) => d.isFirst).length, inInclusiveRange(1, 2));
         expect(t.focus, inInclusiveRange(0, Tournament.maxFocus));
         if (t.outcome == Outcome.won) expect(t.finalRank, 1);
-        if (t.outcome == Outcome.finished) expect(t.gap, greaterThan(0));
+        if (t.outcome == Outcome.finished && !t.isTest) expect(t.gap, greaterThan(0));
+        // プロテストは、合格ラインとの差が0以下であることと、順位が枠の中であることが同じ
+        if (t.isTest) {
+          expect(t.outcome, Outcome.finished);
+          expect(t.gap <= 0, t.finalRank <= event.pass);
+        }
       }
     }
   });

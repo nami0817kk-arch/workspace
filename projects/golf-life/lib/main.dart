@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'course.dart';
 import 'game/career.dart';
 import 'game/data.dart';
+import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
 import 'year.dart';
@@ -22,6 +23,12 @@ Future<void> main() async {
   } catch (e) {
     // 素材が読めなくても、ただの色で遊べる
     debugPrint('course art: $e');
+  }
+  try {
+    await Save.load();
+  } catch (e) {
+    // 保存が読めなくても、始めからは遊べる
+    debugPrint('save: $e');
   }
   runApp(const GolfLifeApp());
 }
@@ -48,6 +55,23 @@ class GolfLifeApp extends StatelessWidget {
 class TitleScreen extends StatelessWidget {
   const TitleScreen({super.key});
 
+  static void _open(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  static Future<void> _startOver(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: paper,
+        content: const Text(startOverAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text(cancelLabel)),
+          TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: const Text(startOverYes)),
+        ],
+      ),
+    );
+    if (yes == true && context.mounted) _open(context, HeroScreen(random: Random()));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: Stack(fit: StackFit.expand, children: [
@@ -67,9 +91,26 @@ class TitleScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HeroScreen(random: Random()))),
-                    child: const Text(startLife),
+                  child: ValueListenableBuilder(
+                    valueListenable: Save.life,
+                    builder: (context, _, _) {
+                      final saved = Save.read();
+                      if (saved == null) {
+                        return FilledButton(onPressed: () => _open(context, HeroScreen(random: Random())), child: const Text(startLife));
+                      }
+                      return Column(children: [
+                        FilledButton(
+                          onPressed: () => _open(context, YearScreen(saved)),
+                          child: Text('$resumeLife（${saved.gradeLabel} ${monthLabel(saved.calendarMonth)}）'),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          style: TextButton.styleFrom(backgroundColor: card.withValues(alpha: .88), foregroundColor: ink),
+                          onPressed: () => _startOver(context),
+                          child: Text(startOver, style: bold(15)),
+                        ),
+                      ]);
+                    },
                   ),
                 ),
               ),
@@ -132,6 +173,7 @@ class HeroCard extends StatelessWidget {
         Text(hero.note, style: small),
         const SizedBox(height: 8),
         for (final (k, v, note) in [
+          (homeHeading, hero.home.label, hero.home.note),
           (strengths, hero.best.map((a) => a.label).join(separator), ''),
           (shapeHeading, hero.shape.label, hero.shape.note),
           (natureHeading, hero.nature.label, hero.nature.note),

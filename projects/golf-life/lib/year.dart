@@ -3,10 +3,11 @@ import 'package:flutter/material.dart' hide Hero;
 import 'game/career.dart';
 import 'game/data.dart';
 import 'play.dart';
+import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 1年を通す画面。場面 → 大会 → 月の選択を、[Career] の状態に合わせて出し分ける。
+/// 人生を通す画面。場面 → 大会 → 月の選択を、[Career] の状態に合わせて出し分ける。
 class YearScreen extends StatefulWidget {
   const YearScreen(this.career, {super.key});
   final Career career;
@@ -18,21 +19,27 @@ class YearScreen extends StatefulWidget {
 class _YearScreenState extends State<YearScreen> {
   Career get c => widget.career;
 
+  void _go(VoidCallback f) {
+    setState(f);
+    Save.update(c);
+  }
+
   @override
   Widget build(BuildContext context) {
     final Widget view;
     if (c.beats.isNotEmpty) {
       final b = c.beats.first;
-      view = BeatView(b, key: ObjectKey(b), onNext: (i) => setState(() => c.advance(i)));
+      view = BeatView(b, key: ObjectKey(b), onNext: (i) => _go(() => c.advance(i)));
     } else if (c.tournament != null) {
-      view = PlayView(c.tournament!, key: ObjectKey(c.tournament), onDone: () => setState(c.finishTournament));
+      view = PlayView(c.tournament!, key: ObjectKey(c.tournament), onDone: () => _go(c.finishTournament));
     } else if (c.over) {
       view = YearEnd(c, key: const ValueKey('end'));
     } else {
-      view = MonthView(c, key: ValueKey(c.month), onGo: (p, s) => setState(() => c.playMonth(p, s)));
+      view = MonthView(c, key: ValueKey(c.month), onGo: (p, s) => _go(() => c.playMonth(p, s)));
     }
     return PopScope(
-      canPop: c.over && c.beats.isEmpty,
+      // 月の初めなら保存してあるので、題名へ戻れる
+      canPop: c.tournament == null && c.beats.isEmpty,
       child: PageFrame(
         child: AnimatedSwitcher(
           duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
@@ -51,16 +58,37 @@ class BeatView extends StatelessWidget {
   final Beat beat;
   final void Function(int?) onNext;
 
+  /// 題が人の名前なら、その人の顔を添える。
+  static final _faces = {
+    for (final (i, n) in rivalNames.indexed) n: rivalArts[i],
+    for (final c in Caddie.values) c.name: c.art,
+    coachName: 'coach',
+    fatherName: 'father',
+  };
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        builder: (_, box) {
+          final options = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final (i, o) in beat.options.indexed)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Panel(onTap: () => onNext(i), child: Text(o, style: bold(16, navy))),
+              ),
+          ]);
+          // 背の低い画面で選択肢を下に留めると、文が隠れて読み落とす。文の続きに置く
+          final inline = beat.options.isNotEmpty && box.maxHeight < 700;
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
             child: ListView(padding: EdgeInsets.zero, children: [
-              ArtHeader(beat.art, height: (box.maxHeight * .46).clamp(200, 520)),
+              ArtHeader(beat.art, height: beat.options.isEmpty ? (box.maxHeight * .46).clamp(200, 520) : (box.maxHeight * .32).clamp(120, 480)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(beat.title, style: title(25)),
+                  Row(children: [
+                    if (_faces[beat.title] case final face?) ...[Portrait(face), const SizedBox(width: 12)],
+                    Expanded(child: Text(beat.title, style: title(25))),
+                  ]),
                   const SizedBox(height: 8),
                   Text(beat.text, style: const TextStyle(fontSize: 16.5, height: 1.75)),
                   if (beat.gains.isNotEmpty) const SizedBox(height: 14),
@@ -73,11 +101,12 @@ class BeatView extends StatelessWidget {
                         Expanded(child: Text(g, style: bold(15, gold))),
                       ]),
                     ),
+                  if (inline) SafeArea(top: false, child: options),
                 ]),
               ),
             ]),
           ),
-          SafeArea(
+          if (!inline) SafeArea(
             top: false,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: box.maxHeight * .5),
@@ -85,17 +114,12 @@ class BeatView extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
                 child: beat.options.isEmpty
                     ? FilledButton(onPressed: () => onNext(null), child: const Text(continueLabel))
-                    : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        for (final (i, o) in beat.options.indexed)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Panel(onTap: () => onNext(i), child: Text(o, style: bold(16, navy))),
-                          ),
-                      ]),
+                    : options,
               ),
             ),
           ),
-        ]),
+        ]);
+        },
       );
 }
 
@@ -165,9 +189,7 @@ class _MonthViewState extends State<MonthView> {
                 const SizedBox(height: 4),
                 Text(spendHeading, style: title(17)),
                 const SizedBox(height: 6),
-                IntrinsicHeight(
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final s in Spend.values) Expanded(child: _spendTile(s))]),
-                ),
+                _grid([for (final s in c.spends) _spendTile(s)], columns: 3),
               ]),
             ),
           ]),
@@ -191,23 +213,23 @@ class _MonthViewState extends State<MonthView> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 12, 0),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topLeft, child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(color: card.withValues(alpha: .88), borderRadius: BorderRadius.circular(12)),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(monthLabel(c.calendarMonth), style: title(32).copyWith(height: 1.15)),
-                Text(gradeLabel, style: bold(12.5, sub)),
+                Text(c.gradeLabel, style: bold(12.5, sub)),
                 Text(fatigueLabel(c.fatigue), style: bold(12.5, c.fatigue >= 4 ? clay : sub)),
               ]),
-            ),
-            const Spacer(),
+            ))),
+            const SizedBox(width: 8),
             TextButton(
               style: TextButton.styleFrom(
                 backgroundColor: card.withValues(alpha: .88),
                 foregroundColor: ink,
                 padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
               ),
-              onPressed: () => showSelf(context, c.hero),
+              onPressed: () => showSelf(context, c),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Portrait('hero', size: 34),
                 const SizedBox(width: 6),
@@ -218,19 +240,23 @@ class _MonthViewState extends State<MonthView> {
         ),
       );
 
-  Widget _spendTile(Spend s) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: Panel(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-          selected: s == _spend,
-          onTap: () => setState(() => _spend = s),
-          child: Column(children: [
-            Portrait(const ['hero', 'rival', 'coach', 'father'][s.index], size: 50),
-            const SizedBox(height: 4),
-            FittedBox(child: Text(s.label, style: bold(13.5))),
-            Text(s.note, textAlign: TextAlign.center, style: small.copyWith(fontSize: 11, height: 1.25)),
-          ]),
-        ),
+  Widget _spendTile(Spend s) => Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+        selected: s == _spend,
+        onTap: () => setState(() => _spend = s),
+        child: Column(children: [
+          switch (s) {
+            Spend.rest => const Portrait('hero', size: 46),
+            Spend.rival => Portrait(rivalArts[c.rival], size: 46),
+            Spend.coach => const Portrait('coach', size: 46),
+            Spend.father => const Portrait('father', size: 46),
+            Spend.work => const CircleAvatar(radius: 23, backgroundColor: leaf, child: Icon(Icons.shopping_basket_outlined, color: turf)),
+            Spend.caddie => Portrait(c.caddie!.art, size: 46),
+          },
+          const SizedBox(height: 4),
+          FittedBox(child: Text(c.spendLabel(s), style: bold(13.5))),
+          Text(s.note, textAlign: TextAlign.center, style: small.copyWith(fontSize: 11, height: 1.25)),
+        ]),
       );
 
   Widget _more(String text, VoidCallback onTap) => TextButton(
@@ -239,16 +265,17 @@ class _MonthViewState extends State<MonthView> {
         child: FittedBox(child: Row(children: [Text(text, style: bold(13.5, turf)), const Icon(Icons.chevron_right, size: 19, color: turf)])),
       );
 
-  /// 2列に並べる。同じ段は高さをそろえる。
-  static Widget _grid(List<Widget> tiles) => Column(children: [
-        for (var i = 0; i < tiles.length; i += 2)
+  /// 段ごとに高さをそろえて並べる。
+  static Widget _grid(List<Widget> tiles, {int columns = 2}) => Column(children: [
+        for (var i = 0; i < tiles.length; i += columns)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: tiles[i]),
-                const SizedBox(width: 8),
-                Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
+                for (var k = i; k < i + columns; k++) ...[
+                  if (k > i) const SizedBox(width: 8),
+                  Expanded(child: k < tiles.length ? tiles[k] : const SizedBox()),
+                ],
               ]),
             ),
           ),
@@ -300,8 +327,10 @@ class _MonthViewState extends State<MonthView> {
   }
 }
 
-/// 自分の力・球筋・性格・特性。
-void showSelf(BuildContext context, Hero h) => showModalBottomSheet<void>(
+/// 自分の力・球筋・性格・特性。お金と家もここ。
+void showSelf(BuildContext context, Career c) {
+  final h = c.hero;
+  showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -318,6 +347,7 @@ void showSelf(BuildContext context, Hero h) => showModalBottomSheet<void>(
                 ),
               ]),
               const SizedBox(height: 6),
+              TraitLine(moneyText(c.money), h.home.label, head: moneyHeading),
               TraitLine(h.shape.label, h.shape.note, head: shapeHeading),
               TraitLine(h.nature.label, h.nature.note, head: natureHeading),
               const SizedBox(height: 12),
@@ -337,6 +367,7 @@ void showSelf(BuildContext context, Hero h) => showModalBottomSheet<void>(
         ]),
       ),
     );
+}
 
 class TraitLine extends StatelessWidget {
   const TraitLine(this.name, this.note, {super.key, this.head});
@@ -378,7 +409,7 @@ class AbilityBars extends StatelessWidget {
       ]);
 }
 
-/// 1年のまとめ。
+/// 人生のまとめ。
 class YearEnd extends StatelessWidget {
   const YearEnd(this.career, {super.key});
   final Career career;
@@ -387,47 +418,55 @@ class YearEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = career, best = c.bestShot;
+    final c = career, pro = c.ending == Ending.pro;
+    final rivals = [for (var i = 0; i < rivalNames.length; i++) if (c.friendship[i] != 0 || c.records.any((r) => r.rival == i)) i];
     return LayoutBuilder(
       builder: (_, box) => ListView(padding: EdgeInsets.zero, children: [
-        ArtHeader(c.records.last.rank == 1 ? 'win' : 'walk', height: (box.maxHeight * .4).clamp(200, 480)),
+        ArtHeader(pro ? 'win' : 'walk', height: (box.maxHeight * .4).clamp(200, 480)),
         SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(yearEndTitle, style: title(28)),
+              Text(pro ? endPro : endTeacher, style: title(28)),
+              Text(endAge(c.age)),
               _head(yearRecords),
               Panel(
                 child: Column(children: [
+                  // 長く挑んでも並びすぎないように、大きな大会と優勝だけ
                   for (final r in c.records)
+                    if (r.rank == 1 || r.event.pass > 0 || r.event.kind == EventKind.big)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: Text(recordLine((r.month + 3) % 12 + 1, r.event.name), style: const TextStyle(fontSize: 14, height: 1.4))),
+                        Expanded(child: Text(recordLine(r.age, r.event.name), style: const TextStyle(fontSize: 14, height: 1.4))),
                         const SizedBox(width: 8),
-                        Text(recordRank(r.rank, r.rivalRank), style: bold(14, r.rank == 1 ? clay : ink)),
+                        Text(r.event.pass > 0 ? (r.passed ? passHeadline : failHeadline) : recordRank(r.rank, rivalShort[r.rival], r.rivalRank),
+                            style: bold(14, r.rank == 1 || r.passed ? clay : ink)),
                       ]),
                     ),
                 ]),
               ),
-              if (best != null) ...[
+              if (c.bestShot.isNotEmpty) ...[
                 _head(yearShot),
-                Panel(child: Text(bestShotText(c.bestShotEvent, best.moment.when, best.choice.label, best.choice.odds(focus: best.focused).label))),
+                Panel(child: Text(c.bestShot)),
               ],
               _head(yearTraits),
               if (c.hero.traits.isEmpty) const Text(noTraits, style: small),
               for (final t in c.hero.traits) TraitLine(t.label, t.note),
               _head(yearPeople),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Portrait('rival'),
-                const SizedBox(width: 12),
-                Expanded(child: Text(rivalEnding(c.friendship))),
-              ]),
+              for (final i in rivals)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Portrait(rivalArts[i]),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(rivalEnding(rivalShort[i], c.friendship[i]))),
+                  ]),
+                ),
               _head(yearGrowth),
               AbilityBars(c.hero, start: c.start),
-              const SizedBox(height: 18),
-              const Text(talentEnding),
+              if (!c.hero.traits.contains(Trait.ofTalent(c.hero.talent))) ...[const SizedBox(height: 18), const Text(talentEnding)],
               const SizedBox(height: 18),
               FilledButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: const Text(playAnother)),
             ]),

@@ -50,7 +50,7 @@ class ArtHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
+        height: height.roundToDouble(), // 端数があると、下のふちに線が出る
         child: Stack(fit: StackFit.expand, children: [
           Image.asset(artPath(art), fit: BoxFit.cover, excludeFromSemantics: true, gaplessPlayback: true),
           const DecoratedBox(

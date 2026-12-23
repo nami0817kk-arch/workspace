@@ -45,7 +45,7 @@ class Choice {
 }
 
 class Moment {
-  Moment(this.title, this.when, this.scene, this.choices, {this.rivalNote = '', this.lie = 0});
+  Moment(this.title, this.when, this.scene, this.choices, {this.rivalNote = '', this.lie = 0, this.advice});
   final String title, when;
   final Scene scene;
   final List<Choice> choices;
@@ -55,6 +55,9 @@ class Moment {
 
   /// 続きの打のとき、前の一打の良し悪し。
   final int lie;
+
+  /// キャディがすすめる手の番号。いなければ null。ときどき外れる。
+  final int? advice;
 }
 
 class Decision {
@@ -91,11 +94,12 @@ enum Outcome { won, playoffLost, finished }
 ///
 /// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
-  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0}) : _rng = random ?? Random() {
+  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0}) : _rng = random ?? Random() {
     me = Entrant(you, event.fit(hero), isHero: true);
-    rival = Entrant(rivalName, event.level + 1 + rivalForm, isRival: true);
+    rival = Entrant(rivalNames[rivalWho], event.level + 1 + rivalForm, isRival: true);
+    second = secondWho == null ? null : Entrant(rivalNames[secondWho!], event.level + 3, isRival: true);
     final names = [...fieldNames]..shuffle(_rng);
-    entrants = [me, rival, for (final n in names) Entrant(n, event.field + _gauss() * 3)];
+    entrants = [me, rival, ?second, for (final n in names) Entrant(n, event.field + _gauss() * 3)];
     _chains = [_rng.nextBool(), _rng.nextBool()];
     if (!_chains.contains(true)) _chains[_rng.nextInt(2)] = true;
     _startDay();
@@ -115,8 +119,15 @@ class Tournament {
 
   /// 備え（0〜3）と疲れ。その日の調子に入る。
   final int prep, fatigue;
+
+  /// 相手の番号（[rivalNames]）と、全国の舞台にいるもう1人。
+  final int rivalWho;
+  final int? secondWho;
+  final Caddie? caddie;
+  final int caddieBond;
   final Random _rng;
   late final Entrant me, rival;
+  late final Entrant? second;
   late final List<Entrant> entrants;
   late final List<bool> _chains;
 
@@ -149,8 +160,13 @@ class Tournament {
   /// 最後の順位。プレーオフで勝てば1位、負ければ2位。
   int get finalRank => switch (outcome) { Outcome.won => 1, Outcome.playoffLost => 2, _ => rankOf(me) };
 
-  /// ほかの選手の先頭との差。負なら自分がリードしている。
-  int get gap => me.total - entrants.where((e) => !e.isHero).map((e) => e.total).reduce(min);
+  /// ほかの選手の先頭との差。負なら自分がリードしている。プロテストでは、合格ラインとの差で、0以下なら受かる。
+  int get gap {
+    final others = [for (final e in entrants) if (!e.isHero) e.total]..sort();
+    return me.total - others[max(0, event.pass - 1)];
+  }
+
+  bool get isTest => event.pass > 0;
 
   double _gauss() => sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble());
 
@@ -200,7 +216,7 @@ class Tournament {
     if (hole == 18) {
       // 前の日の結果を見せ終えたので、次の日の朝へ
       day++;
-      call = dayStart(gap);
+      call = dayStart(gap, isTest);
       _startDay();
       return;
     }
@@ -225,8 +241,8 @@ class Tournament {
     final (title, pressure) = day == 1
         ? (titleDay1, 2.0)
         : last
-            ? (gap.abs() <= 2 ? titleLastHole(-gap - 1) : titleFinal(gap), 9.0)
-            : (titleFinal(gap), gap <= 1 ? 7.0 : gap <= 4 ? 4.0 : 2.0);
+            ? (gap.abs() <= 2 ? titleLastHole(isTest ? -gap : -gap - 1, isTest) : titleFinal(gap, isTest), 9.0)
+            : (titleFinal(gap, isTest), gap <= 1 ? 7.0 : gap <= 4 ? 4.0 : 2.0);
     final chain = _spot < 2 && _chains[_spot];
     return _make(title, dayLabel(day, hole), pressure, chain ? {Role.first} : {Role.single, Role.normal}, need: last && gap <= 2 ? min(-gap, 0) : 0);
   }
@@ -245,10 +261,25 @@ class Tournament {
     final scene = pool[_rng.nextInt(pool.length)];
     _seen.add(scene);
     final close = day == days && (rival.total - me.total).abs() <= 4 && !_playoff;
-    return Moment(title, when, scene, [
-      for (final (i, o) in scene.options.indexed) _choice(scene, o, scene.optionText(i), pressure, lie),
-    ], rivalNote: close && lie == 0 && scene.role != Role.trouble ? rivalHole(rival.last) : '', lie: lie);
+    final choices = [for (final (i, o) in scene.options.indexed) _choice(scene, o, scene.optionText(i), pressure, lie)];
+    return Moment(title, when, scene, choices,
+        rivalNote: close && lie == 0 && scene.role != Role.trouble ? rivalHole(rivalShort[rivalWho], rival.last) : '', lie: lie, advice: _advise(scene, choices));
   }
+
+  /// 長く組むほど、よく当たる。
+  int? _advise(Scene s, List<Choice> choices) {
+    if (caddie == null) return null;
+    if (_rng.nextDouble() > min(.95, .55 + caddieBond * .08)) return _rng.nextInt(choices.length);
+    final first = s.role == Role.first;
+    return choices.indexOf(choices.reduce((a, b) => expected(a, first: first) <= expected(b, first: first) ? a : b));
+  }
+
+  /// 隠れた素質が効く手か。
+  static bool talentFits(Talent t, Scene s, Option o, int wind, int day) => switch (t) {
+        Talent.wind => wind >= 2 && o.wind >= 2,
+        Talent.clutch => day == days && o.good < 0,
+        Talent.touch => s.phase == Phase.putt,
+      };
 
   Choice _choice(Scene s, Option o, String label, double pressure, int lie) {
     final marks = <Mark>[];
@@ -273,6 +304,9 @@ class Tournament {
       Trait.fatherLine => o.ability == Ability.longPutt,
       Trait.rivalFire => rival.total <= me.total && o.good < 0,
       Trait.easyWalk => finalDay && o.good < 0,
+      Trait.windSense => talentFits(Talent.wind, s, o, wind, day),
+      Trait.iceHeart => talentFits(Talent.clutch, s, o, wind, day),
+      Trait.quietHand => talentFits(Talent.touch, s, o, wind, day),
     };
   }
 
@@ -307,12 +341,17 @@ class Tournament {
       p += 9;
       marks?.add((text: t.label, good: true));
     }
-    // 隠れた素質は、効いていても画面に出さない
-    p += switch (hero.talent) {
-      Talent.wind => wind >= 2 && o.wind >= 2 ? 5 : 0,
-      Talent.clutch => day == days && o.good < 0 ? 4 : 0,
-      Talent.touch => s.phase == Phase.putt ? 5 : 0,
+    // 隠れた素質は、効いていても画面に出さない。特性になったあとは、そちらで数える
+    if (!hero.traits.contains(Trait.ofTalent(hero.talent)) && talentFits(hero.talent, s, o, wind, day)) p += 5;
+    final help = switch (caddie) {
+      Caddie.wind => wind >= 1 && o.wind >= 2,
+      Caddie.green => s.phase == Phase.putt,
+      null => false,
     };
+    if (help) {
+      p += 5;
+      marks?.add((text: caddieMark(caddie!.name), good: true));
+    }
     return p;
   }
 
@@ -358,13 +397,13 @@ class Tournament {
   void _endDay() {
     if (day < days) {
       call = dayEnd(day, me.round);
-    } else if (gap == 0) {
+    } else if (gap == 0 && !isTest) {
       _playoff = true;
       call = playoffStart;
       moment = _make(titlePlayoff, playoffLabel, 10, {Role.single, Role.normal});
     } else {
       call = dayEnd(day, me.round);
-      outcome = gap < 0 ? Outcome.won : Outcome.finished;
+      outcome = gap < 0 && !isTest ? Outcome.won : Outcome.finished;
     }
   }
 
