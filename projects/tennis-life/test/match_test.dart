@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/match.dart';
 
+import 'opponents.dart';
+
 TennisMatch play(int seed, Player hero, Opponent foe, Choice Function(Moment) pick) {
   final m = TennisMatch(hero, foe, random: Random(seed));
   var guard = 0;

@@ -57,9 +57,9 @@ class Decision {
 /// 3セットの試合1つ。[playGame] を繰り返し呼ぶと、1ゲームずつ進む。
 /// 勝負どころで止まったら [moment] が入り、[choose] するまで進まない。
 class TennisMatch {
-  TennisMatch(this.hero, this.opponent, {Random? random, double fatigue = 20})
+  TennisMatch(this.hero, this.opponent, {Random? random, double fatigue = 20, double foeFatigue = 20})
       : _rng = random ?? Random(),
-        _fatigue = {Side.me: fatigue, Side.foe: fatigue} {
+        _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
   }
 
@@ -189,9 +189,9 @@ class TennisMatch {
     double strength(Player p, Side s) => p.overall + p.style.on(surface) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
     return (.5 +
-            (strength(hero, Side.me) - strength(foe, Side.foe)) * .005 +
+            (strength(hero, Side.me) - strength(foe, Side.foe)) * .008 +
             (server == Side.me ? serveEdge : -serveEdge) +
-            momentum * .045)
+            momentum * .07)
         .clamp(.15, .85);
   }
 
@@ -212,6 +212,14 @@ class TennisMatch {
     _momentsInSet++;
     _point(won ? Side.me : Side.foe, keepMomentum: true);
     return d;
+  }
+
+  /// 画面を出さずに最後まで進める。打ち方は適当に選ぶ。
+  void playOut() {
+    while (winner == null) {
+      final m = moment;
+      m == null ? playGame() : choose(m.choices[_rng.nextInt(m.choices.length)]);
+    }
   }
 
   /// 1点を付ける。ゲームが終わったら true。
