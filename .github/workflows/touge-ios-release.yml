@@ -37,9 +37,9 @@ jobs:
     # （アップロード時の警告 ITMS-90725）。macos-latest は Xcode 26 のままなので、
     # Xcode 27 の入った像を使う（2026-11 時点で preview。標準サイズは public なら無料、
     # -xlarge は有料なので使わない）。macos-latest に Xcode 27 が来たら戻してよい。
-    # 2026-12-23、xcode-27 の像が4回続けて割り当てられず始まらなかったので macos-latest にしてある。
+    # 2026-12-23、arm64 の Mac（xcode-27・macos-latest）が不足して5回続けて始まらなかったので、別枠の Intel にしてある（標準サイズなので public は無料）。
     # 試作の TestFlight はこれで足りる。App Store に出す前か 2027-04 までに xcode-27 へ戻す。
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     # ハングしたジョブが既定の6時間走り続けるのを防ぐ
     timeout-minutes: 60
     defaults:
