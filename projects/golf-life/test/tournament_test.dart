@@ -146,7 +146,7 @@ void main() {
     expect(sceneTexts.keys.toSet(), scenes.map((s) => s.id).toSet());
     expect(abilityLabels.length, Ability.values.length);
     expect(traitTexts.length, Trait.values.length);
-    expect(eventTexts.length, events.length);
+    expect(eventTexts.length + proEventTexts.length, events.length);
     expect(scenes.any((s) => s.role == Role.single && s.options.any((o) => o.good == -2)), isTrue);
     for (final r in Role.values) {
       expect(scenes.where((s) => s.role == r).length, greaterThanOrEqualTo(2), reason: r.name);

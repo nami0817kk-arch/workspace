@@ -94,7 +94,7 @@ enum Outcome { won, playoffLost, finished }
 ///
 /// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
-  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0}) : _rng = random ?? Random() {
+  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0}) : _rng = random ?? Random() {
     me = Entrant(you, event.fit(hero), isHero: true);
     rival = Entrant(rivalNames[rivalWho], event.level + 1 + rivalForm, isRival: true);
     second = secondWho == null ? null : Entrant(rivalNames[secondWho!], event.level + 3, isRival: true);
@@ -125,6 +125,9 @@ class Tournament {
   final int? secondWho;
   final Caddie? caddie;
   final int caddieBond;
+
+  /// 家族や家の支え。毎日の調子に足す。
+  final double boost;
   final Random _rng;
   late final Entrant me, rival;
   late final Entrant? second;
@@ -173,8 +176,8 @@ class Tournament {
   void _startDay() {
     hole = 0;
     plan = null;
-    wind = (event.wind + _rng.nextInt(3) - 1).clamp(0, 3);
-    form = (_gauss() * 2.5 + prep * 1.6 - max(0, fatigue - 3) * 2).clamp(-7, 8).toDouble();
+    wind = (event.wind + (hero.era == 2 ? 1 : 0) + _rng.nextInt(3) - 1).clamp(0, 3);
+    form = (_gauss() * 2.5 + boost + prep * 1.6 - max(0, fatigue - 3) * 2).clamp(-7, 8).toDouble();
     if (hero.traits.contains(Trait.coachRhythm)) form = max(form, 0);
     for (final e in entrants) {
       e.round = 0;
@@ -450,9 +453,14 @@ class Tournament {
     return (c.percent * value(true) + (100 - c.percent) * value(false)) / 100;
   }
 
+  /// 初日だけ、まずまずの選び方で進める。最終日の朝で止まる。
+  void playFirstDay() => _autoWhile(() => day < days || !needsPlan);
+
   /// 結果だけの大会。まずまずの選び方で最後まで進める。
-  void playOut() {
-    while (outcome == null) {
+  void playOut() => _autoWhile(() => outcome == null);
+
+  void _autoWhile(bool Function() on) {
+    while (on()) {
       final m = moment;
       if (needsPlan) {
         choosePlan(Plan.steady);

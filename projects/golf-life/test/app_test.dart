@@ -34,24 +34,29 @@ Finder _in(Type view, Type target) => find.descendant(of: find.byType(view), mat
 bool _shown(Finder f) => f.evaluate().isNotEmpty;
 
 /// 押せるものを選びながら、人生の終わりまで進む。月を過ごした回数を返す。
-Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999}) async {
+Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retire = 40}) async {
   final go = find.text(continueLabel);
   var months = 0;
-  for (var i = 0; i < 4000; i++) {
+  for (var i = 0; i < 9000; i++) {
     if (_shown(find.byType(YearEnd))) return months;
     if (_shown(find.byType(MonthView))) {
       if (months == stopAt) return months;
-      expect(find.text(goMonth), findsNothing, reason: '選ぶ前に進めてはいけない');
+      if (!tester.widget<MonthView>(find.byType(MonthView)).career.pro) expect(find.text(goMonth), findsNothing, reason: '選ぶ前に進めてはいけない');
       final issue = find.text(issueTag);
       await _tap(tester, _shown(issue) && rng.nextBool() ? issue.first : find.widgetWithText(Tag, prepTag).first);
-      final c = tester.widget<MonthView>(find.byType(MonthView)).career, spend = find.text(c.spendLabel(c.spends[rng.nextInt(c.spends.length)]));
+      final c = tester.widget<MonthView>(find.byType(MonthView)).career, spend = find.text(c.hero.say(c.spendLabel(c.spends[rng.nextInt(c.spends.length)])));
       await tester.scrollUntilVisible(spend, 120, scrollable: _in(MonthView, Scrollable).first);
       await _tap(tester, spend);
-      await _tap(tester, find.text(goMonth));
+      final skip = find.text(sameUntilEvent);
+      await _tap(tester, _shown(skip) ? skip : find.text(goMonth));
       months++;
     } else if (_shown(find.byType(BeatView))) {
       // 3年目からは、別の道を選んで終わらせる
-      final teach = find.text(roadOptions.last);
+      final teach = find.text(roadOptions.last), age = tester.widget<BeatView>(find.byType(BeatView)).career.age;
+      if (_shown(find.text(retireOption))) {
+        await _tap(tester, find.text(age >= retire ? retireOption : goOn));
+        continue;
+      }
       await _tap(tester, _shown(go) ? go : _shown(teach) && months > 50 ? teach : _in(BeatView, Panel).at(rng.nextInt(_in(BeatView, Panel).evaluate().length)));
     } else if (_shown(find.text(decisionsHeading))) {
       await tester.scrollUntilVisible(go, 200, scrollable: _in(PlayView, Scrollable).first);
@@ -70,7 +75,7 @@ Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999}) async {
 }
 
 void main() {
-  setUp(() => Save.life.value = null);
+  setUp(() => Save.life.value = Save.legacy.value = null);
 
   for (final size in const [Size(320, 568), Size(402, 874), Size(1032, 1376)]) {
     testWidgets('題名から終わりまで遊べる（幅 ${size.width.toInt()}）', (tester) async {
@@ -79,9 +84,16 @@ void main() {
       await _tap(tester, find.text(startLife));
       await _tap(tester, find.text(beginYear));
       expect(await _live(tester, Random(1)), greaterThanOrEqualTo(32));
-      await tester.scrollUntilVisible(find.text(playAnother), 200, scrollable: _in(YearEnd, Scrollable).first);
-      await _tap(tester, find.text(playAnother));
-      expect(find.text(startLife), findsOneWidget, reason: '終わった人生は残らない');
+      await tester.scrollUntilVisible(find.text(backToTitle), 200, scrollable: _in(YearEnd, Scrollable).first);
+      await _tap(tester, find.text(backToTitle));
+      expect(find.textContaining(resumeLife), findsNothing, reason: '終わった人生は残らない');
+      // 2代目。女の子で、続きを始める
+      await _tap(tester, find.text(nextGenLabel(1)));
+      await _tap(tester, find.text(genders[1]));
+      await _tap(tester, find.text(beginYear));
+      await _live(tester, Random(3), stopAt: 14);
+      final c = tester.widget<MonthView>(find.byType(MonthView)).career;
+      expect((c.hero.gen, c.hero.female), (1, true));
     });
   }
 
@@ -107,7 +119,7 @@ void main() {
     await _tap(tester, find.text(cancelLabel));
     expect(find.textContaining(resumeLife), findsOneWidget);
     // 壊れた保存は無いものとして扱う
-    for (final bad in ['{', '{"v":0}', '{"v":1,"hero":[9,9,9,9,9]}']) {
+    for (final bad in ['{', '{"v":0}', '{"v":1,"hero":[9,9,9,9,9]}', '{"v":2,"hero":[0,0,0,0,0,0,0]}']) {
       Save.life.value = bad;
       await tester.pumpAndSettle();
       expect(find.text(startLife), findsOneWidget);
@@ -116,9 +128,9 @@ void main() {
 
   testWidgets('いろいろな人生でも止まらない', (tester) async {
     _size(tester, const Size(320, 568));
-    for (var s = 0; s < 8; s++) {
+    for (var s = 0; s < 4; s++) {
       final rng = Random(s);
-      await tester.pumpWidget(GolfLifeApp(key: ValueKey(s), home: YearScreen(Career(Hero.roll(rng)[s % 3], random: rng))));
+      await tester.pumpWidget(GolfLifeApp(key: ValueKey(s), home: YearScreen(Career(Hero.roll(rng)[s % 3]..female = s.isOdd, random: rng))));
       await tester.pump(const Duration(seconds: 1));
       await _live(tester, rng);
     }

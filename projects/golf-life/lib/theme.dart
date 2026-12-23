@@ -123,7 +123,7 @@ class Meter extends StatelessWidget {
   final int? from;
 
   static Widget _bar(int v, Color color) =>
-      FractionallySizedBox(widthFactor: (v / 85).clamp(0, 1), child: ColoredBox(color: color, child: const SizedBox.expand()));
+      FractionallySizedBox(widthFactor: (v / 97).clamp(0, 1), child: ColoredBox(color: color, child: const SizedBox.expand()));
 
   @override
   Widget build(BuildContext context) => ClipRRect(
