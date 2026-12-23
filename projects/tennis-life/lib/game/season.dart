@@ -112,8 +112,8 @@ class Gap {
 }
 
 /// 「初めて」の場面1つ。
-class Card {
-  Card(this.title, this.text, this.headline);
+class Chapter {
+  Chapter(this.title, this.text, this.headline);
   final Say title, text, headline;
 }
 
@@ -191,7 +191,7 @@ class Season {
     known = {for (final e in (j['known'] as Map).entries) int.parse(e.key as String): {for (final h in _ints(e.value)) Habit.values[h]}};
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
-    cards = [for (final c in j['cards'] as List) Card(_say(c[0]), _say(c[1]), _say(c[2]))];
+    cards = [for (final c in j['cards'] as List) Chapter(_say(c[0]), _say(c[1]), _say(c[2]))];
     timeline = [for (final t in j['timeline'] as List) ((t as List)[0] as int, _say(t[1]))];
     trophies = [for (final t in j['trophies'] as List) _say(t)];
     news = [for (final t in j['news'] as List) _say(t)];
@@ -363,7 +363,7 @@ class Season {
   Set<First> firsts = {};
 
   /// まだ見せていない「初めて」。
-  List<Card> cards = [];
+  List<Chapter> cards = [];
   List<(int, Say)> timeline = [];
   List<Say> trophies = [];
 
@@ -469,12 +469,11 @@ class Season {
     news = [];
     rankBefore = rank;
     final qualifying = event != null && !inMain(event);
-    // 去年のこの回の点が消える
-    results.removeWhere((r) => r.$1 <= slot - calendar.length);
     _train(practice, effort);
     _pay(living + coach.salary);
 
     if (event == null) {
+      _dropLastYear();
       if (!resting) _earn(jobPay);
       _heal(resting);
       _next();
@@ -518,6 +517,7 @@ class Season {
     _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * effort.tiring);
     if (p != Practice.flaw) return;
     final a = flaw!;
+    insight[a.index] += coach == Coach.yuna ? 6 : 3;
     flawLeft -= 2 + effort.gain + (coach == Coach.dante ? 1 : 0);
     exposure = 0;
     if (flawLeft > 0) return;
@@ -679,6 +679,7 @@ class Season {
   void _finishRun(Run r) {
     firstLosses = r.round == 0 ? firstLosses + 1 : 0;
     if (firstLosses >= 2) _feel(-1);
+    _dropLastYear();
     results.add((slot, r.points));
     _earn(r.prize);
     bestRank = min(bestRank, rank);
@@ -695,6 +696,9 @@ class Season {
     if (goal == Goal.slam && rank <= 260) _goalDone();
     _body();
   }
+
+  /// 去年のこの回の点が消える。大会の途中で順位が下がって見えないよう、終わってから消す。
+  void _dropLastYear() => results.removeWhere((r) => r.$1 <= slot - calendar.length);
 
   /// 負けた試合の、落とした勝負どころから課題を決める。
   void _setFlaw(TennisMatch m) {
@@ -836,7 +840,7 @@ class Season {
   /// 初めてなら場面と年表に入れて true。
   bool _first(First f, Say event, [Say foe = const Say('', '')]) {
     if (!firsts.add(f)) return false;
-    cards.add(Card(f.title, fill(f.text, event, foe), fill(f.headline, event, foe)));
+    cards.add(Chapter(f.title, fill(f.text, event, foe), fill(f.headline, event, foe)));
     timeline.add((slot, f == First.champion ? Say('${f.title.ja}（${event.ja}）', '${f.title.en} (${event.en})') : f.title));
     return true;
   }

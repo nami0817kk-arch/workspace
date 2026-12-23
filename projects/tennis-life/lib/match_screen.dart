@@ -24,10 +24,12 @@ class _MatchScreenState extends State<MatchScreen> {
   Timer? _timer;
   bool _reported = false;
 
-  /// 選んだ直後の場面と結果。「続ける」を押すまで出しておく。
-  Scene? _scene;
+  /// 選んだあとの打ち合い。[_shown] 打目まで見せ、最後まで見せたらスコアに入れる。
+  /// 「続ける」を押すまで出しておく。
   Decision? _result;
-  bool _gameEnded = false;
+  int _shown = 0;
+  bool _settled = false, _gameEnded = false;
+  Set<Habit> _before = {};
 
   @override
   void initState() {
@@ -43,7 +45,7 @@ class _MatchScreenState extends State<MatchScreen> {
 
   void _run() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 1100), (_) => _step());
+    _timer = Timer.periodic(const Duration(milliseconds: 750), (_) => _step());
   }
 
   void _report() {
@@ -71,26 +73,40 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   void _choose(Choice c) {
+    // マッチポイントだけは、間を長く取る
+    final pace = Duration(milliseconds: _m.matchPoint ? 1700 : 1000);
     setState(() {
-      _scene = _m.moment!.scene;
-      _result = _m.choose(c);
+      _before = {..._m.known};
+      _result = _m.draw(c);
+      _shown = 1;
+      _settled = false;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(pace, (_) => _shown < _result!.rally.length ? setState(() => _shown++) : _settle());
+  }
+
+  /// 決着。打ち合いの途中で画面を押したときも、ここへ飛ぶ。
+  void _settle() {
+    _timer?.cancel();
+    if (_settled) return;
+    setState(() {
+      _shown = _result!.rally.length;
+      _settled = true;
+      _m.settle(_result!);
       _gameEnded = _m.myPoints + _m.foePoints == 0;
     });
     _report();
   }
 
   void _continue() {
-    setState(() {
-      _scene = null;
-      _result = null;
-    });
+    setState(() => _result = null);
     if (_m.winner == null) _run();
   }
 
   @override
   Widget build(BuildContext context) {
-    final moment = _m.moment;
-    final over = _m.winner != null && _result == null;
+    final result = _result, moment = result == null ? _m.moment : null;
+    final over = _m.winner != null && result == null;
     return PopScope(
       canPop: over,
       child: page(over
@@ -103,18 +119,24 @@ class _MatchScreenState extends State<MatchScreen> {
                     _Scoreboard(_m),
                     const SizedBox(height: 8),
                     _Meters(_m),
+                    const SizedBox(height: 6),
+                    _Habits(_m, result != null && !_settled ? _before : _m.known),
                     const SizedBox(height: 8),
                     SizedBox(
-                      height: (box.maxHeight * .4).clamp(200, 420),
+                      height: (box.maxHeight * .37).clamp(190, 420),
                       child: CourtView(
                         surface: _m.surface,
-                        scene: moment?.scene ?? _scene,
-                        shot: _result?.choice.shot,
-                        won: _result?.won ?? false,
+                        scene: moment?.scene ?? result?.scene,
+                        strokes: result == null ? const [] : result.rally.take(_shown).toList(),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    if (moment != null) ..._momentPanel(moment) else if (_result != null) ..._resultPanel(_result!) else ..._playPanel(),
+                    if (moment != null)
+                      ..._momentPanel(moment)
+                    else if (result != null)
+                      ..._resultPanel(result)
+                    else
+                      ..._playPanel(),
                   ]),
                 ),
               ),
@@ -131,6 +153,7 @@ class _MatchScreenState extends State<MatchScreen> {
             title: c.special ? '${tr('決め技：', 'Signature: ')}${c.shot.label}' : '${c.shot.label}',
             note: [
               '${c.shot.mine.label}',
+              if (c.habit != null && !c.hidden) tr('癖を突く', 'Exploits their habit'),
               if (c.special) tr('1試合に1回だけ', 'Once per match'),
               if (c.read) tr('相手に読まれている', 'They have seen it'),
               if (c.shot.fatigue > 1) tr('疲れる', 'Tiring'),
@@ -142,12 +165,23 @@ class _MatchScreenState extends State<MatchScreen> {
       ];
 
   List<Widget> _resultPanel(Decision d) => [
-        Text(d.won ? tr('決まった！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
-            style: bold(24, d.won ? blueColor : redColor)),
-        Text('${d.choice.shot.label}'),
-        if (_gameEnded) Text('${_m.lastCall}'),
-        const SizedBox(height: 14),
-        FilledButton(onPressed: _continue, child: Text(tr('続ける', 'Continue'), style: bold(17, Colors.white))),
+        for (final (i, s) in d.rally.take(_shown).indexed)
+          Text('${s.text}', style: i == _shown - 1 ? bold(17) : const TextStyle(fontSize: 15, color: subColor)),
+        const SizedBox(height: 6),
+        if (!_settled)
+          TextButton(onPressed: _settle, child: Text(tr('結果へ', 'Skip to the result')))
+        else ...[
+          Text(d.won ? tr('決まった！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
+              style: bold(24, d.won ? blueColor : redColor)),
+          if (d.choice.habit case final h?)
+            if (!_before.contains(h))
+              Text(tr('癖を見抜いた：${h.label}', 'Habit spotted: ${h.label}'), style: bold(15, blueColor))
+            else if (d.won)
+              Text(tr('癖を突いて、流れが大きく来た。', 'You hit their weak spot. Momentum surges.'), style: bold(15, blueColor)),
+          if (_gameEnded) Text('${_m.lastCall}'),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _continue, child: Text(tr('続ける', 'Continue'), style: bold(17, Colors.white))),
+        ],
       ];
 
   List<Widget> _playPanel() => [
@@ -221,17 +255,31 @@ class _Scoreboard extends StatelessWidget {
   }
 }
 
+/// 相手の癖。見抜くまでは「？」。
+class _Habits extends StatelessWidget {
+  const _Habits(this.m, this.known);
+  final TennisMatch m;
+  final Set<Habit> known;
+
+  @override
+  Widget build(BuildContext context) => HabitLine(m.opponent.habits, known);
+}
+
 class _Meters extends StatelessWidget {
   const _Meters(this.m);
   final TennisMatch m;
 
   @override
   Widget build(BuildContext context) {
-    final flow = m.momentum > .8
-        ? tr('こちら', 'With you')
-        : m.momentum < -.8
-            ? tr('相手', 'Against you')
-            : tr('互角', 'Level');
+    final flow = m.momentum > 2
+        ? tr('大きくこちら', 'All yours')
+        : m.momentum > .6
+            ? tr('こちら', 'With you')
+            : m.momentum < -2
+                ? tr('大きく相手', 'All theirs')
+                : m.momentum < -.6
+                    ? tr('相手', 'Against you')
+                    : tr('互角', 'Level');
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(children: [
@@ -245,7 +293,16 @@ class _Meters extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        Text('${tr('流れ：', 'Momentum: ')}$flow', style: const TextStyle(fontSize: 14, color: subColor)),
+        SizedBox(
+          width: 90,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+                value: (.5 + m.momentum / 9).clamp(0, 1), minHeight: 8, backgroundColor: redColor, color: blueColor),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text('${tr('流れ：', 'Momentum: ')}$flow', style: bold(14, m.momentum < -.6 ? redColor : m.momentum > .6 ? blueColor : subColor)),
       ]),
     );
   }
