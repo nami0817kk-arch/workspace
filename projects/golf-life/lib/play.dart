@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart' hide Hero;
 
 import 'course.dart';
+import 'game/data.dart';
 import 'game/tournament.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -131,14 +132,8 @@ class _PlayViewState extends State<PlayView> {
         Text(m.title, style: title(18, clay)),
         Text(m.scene.text, style: const TextStyle(fontSize: 15.5, height: 1.45)),
         if (m.rivalNote.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(children: [
-              const Portrait('rival', size: 34),
-              const SizedBox(width: 8),
-              Expanded(child: Text(m.rivalNote, style: small.copyWith(color: ink))),
-            ]),
-          ),
+          _Says(rivalArts[_t.rivalWho], m.rivalNote),
+        if (m.advice case final n?) _Says(_t.caddie!.art, caddieSays(_t.caddie!.name, n + 1)),
         const SizedBox(height: 8),
         _FocusBar(_t.focus, on: _focusing, onTap: _t.focus == 0 ? null : () => setState(() => _focusing = !_focusing)),
         const SizedBox(height: 8),
@@ -175,6 +170,22 @@ class _PlayViewState extends State<PlayView> {
         const SizedBox(height: 8),
         TextButton(onPressed: _skip, child: Text(skipAhead, style: bold(16, turf))),
       ];
+}
+
+/// 顔と、ひとこと。
+class _Says extends StatelessWidget {
+  const _Says(this.art, this.text);
+  final String art, text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Row(children: [
+          Portrait(art, size: 34),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: small.copyWith(color: ink))),
+        ]),
+      );
 }
 
 /// 集中力の残りと、次の一打に使うかどうか。
@@ -279,7 +290,7 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${when ?? dayLabel(t.day, t.hole)}  ${rankLabel(t.rankOf(t.me), t.tied(t.me))}', style: bold(16, Colors.white)),
-              Text([windLabel(t.wind), formLabel(t.form), gapLabel(t.gap)].join(separator), style: small.copyWith(color: const Color(0xffd5e2c8))),
+              Text([windLabel(t.wind), formLabel(t.form), t.isTest ? lineLabel(t.gap) : gapLabel(t.gap)].join(separator), style: small.copyWith(color: const Color(0xffd5e2c8))),
             ]),
           ),
         ]),
@@ -293,7 +304,7 @@ class _Leaderboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final all = t.standings, shown = {...all.take(5), t.me, t.rival};
+    final all = t.standings, shown = {...all.take(5), t.me, t.rival, ?t.second};
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(leaderboardHeading, style: title(16)),
@@ -321,8 +332,10 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rank = t.finalRank, won = rank == 1 && t.outcome == Outcome.won, rivalRank = t.rankOf(t.rival);
-    final text = won
+    final rank = t.finalRank, won = rank == 1 && t.outcome == Outcome.won, passed = t.isTest && t.gap <= 0;
+    final text = t.isTest
+        ? (passed ? passLine : failLine)
+        : won
         ? wonLine
         : t.outcome == Outcome.playoffLost
             ? playoffLostLine
@@ -331,25 +344,32 @@ class _Summary extends StatelessWidget {
                 : alsoRanLine;
     return LayoutBuilder(
       builder: (_, box) => ListView(padding: EdgeInsets.zero, children: [
-        ArtHeader(won ? 'win' : rank <= 5 ? t.event.art : 'bench', height: (box.maxHeight * .38).clamp(190, 460)),
+        ArtHeader(won || passed ? 'win' : rank <= 5 ? t.event.art : 'bench', height: (box.maxHeight * .38).clamp(190, 460)),
         SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(t.event.name, style: bold(15, sub)),
-              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Text(won ? wonHeadline : rankLabel(rank, t.outcome == Outcome.finished && t.tied(t.me)), style: title(42, won ? clay : ink)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Text(
+                    t.isTest
+                        ? (passed ? passHeadline : failHeadline)
+                        : won
+                            ? wonHeadline
+                            : rankLabel(rank, t.outcome == Outcome.finished && t.tied(t.me)),
+                    style: title(42, won || passed ? clay : ink)),
                 const SizedBox(width: 14),
                 Text(scoreLabel(t.me.total), style: title(24, t.me.total < 0 ? clay : sub)),
-              ]),
+                if (t.isTest) ...[const SizedBox(width: 10), Text(rankLabel(rank, t.tied(t.me)), style: title(18, sub))],
+              ])),
               Text(text),
-              const SizedBox(height: 10),
-              Row(children: [
-                const Portrait('rival', size: 42),
-                const SizedBox(width: 10),
-                Expanded(child: Text(rivalFinished(rivalRank, won || rank < rivalRank), style: small.copyWith(color: ink, fontSize: 14))),
-              ]),
+              const SizedBox(height: 4),
+              for (final (who, e) in [(t.rivalWho, t.rival), if (t.second case final s?) (t.secondWho!, s)])
+                _Says(rivalArts[who], rivalFinished(rivalShort[who], t.rankOf(e), won || rank < t.rankOf(e))),
               const SizedBox(height: 18),
               Text(decisionsHeading, style: title(18)),
               for (final d in t.decisions)
