@@ -1,0 +1,117 @@
+# 物語完結型ショート 秀忠if s4（2026-12-23）。本編 scripts/hidetada-if-story.yaml（12/27 12:00 公開、https://youtu.be/tmEUKpdtpf4）の第3章の後半（大津の小言）から。12/28 16:30 に予約。
+# 形式は yoshiteru_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（徳川秀忠if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hidetada-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hidetada-if/short/）。新しい絵は作らない。
+# 切り口：家康がとがめたのは遅れではなかった、と読める記録（21）→ 卜斎記と書いた人（21・22）→ 真田を捨て木曽路を日夜急いで上り、大津で対面（21）→ 機嫌が悪かった（21）
+#   → 小言（勝ったが、負けていたら弔い合戦。兵をそろえて上るべきを、道を急いでまばらに）（21）→ 秀忠の軍が弔い合戦の軍、と読める（21。本編の読み）→ とがめたのは急いだこと（21。本編の読み）
+#   → 秀忠の軍は3万8千とも言われる本隊（04）→ どんな言葉で叱ったかを書いた記録は卜斎記だけ（21・34）→ 問い。
+# 計算：慶長5年＝1600年。卜斎は1655年に死去、書かれた年は不明（言わない）。
+# 単一の出どころ：小言の中身は卜斎記だけ → 名を言い、最後に「調べた中では卜斎記だけ」と言う。読み（弔い合戦の軍・とがめたのは急いだこと）は本編の語りのとおり「と読める」と言う。
+# 季節：慶長5年9月＝旧暦の秋（季節は言わない）。G08 は昼の書院（素足・刀なし）。
+# 理解テスト：①関ヶ原に遅れた徳川秀忠と父の家康の話 ②慶長5年（1600）9月、近江の大津で対面した ③家康は、負けていたら弔い合戦をする軍なのに、兵をそろえず道を急いでまばらに上ってきた、と機嫌を悪くした ④とがめたのは遅れではなく、兵をそろえずに急いだことだった、と読める。その言葉が残るのは卜斎記だけ
+title: 徳川家康｜遅れた息子に向けた小言
+yt_title: 関ヶ原に遅れた徳川秀忠に、家康がとがめたのは「遅れ」ではなかった　大津の対面で向けた小言「兵をそろえて上るべきだった」
+description: |-
+  慶長5年、1600年の9月。関ヶ原の決戦に遅れた徳川秀忠は、真田を捨て、木曽路を日夜急いで上り、近江の大津で父の家康と対面しました。家康と秀忠に仕えた医師、板坂卜斎の覚え書き『慶長年中卜斎記』によれば、家康は機嫌を悪くして、こう言いました。
+
+  今度の戦いは勝った。けれど、もし負けていたら、弔い合戦をしなければならない。だから、兵をそろえて上ってくるべきだった。それなのに、道を急いで、まばらに上ってきた。
+
+  この記録の家康が、とがめているのは、遅れたことそのものではありません。兵をそろえずに、急いだことです。家康がどんな言葉で叱ったのかまで書いた記録は、調べた中では『慶長年中卜斎記』だけでした。
+
+  出どころ：板坂卜斎『慶長年中卜斎記』（1882年刊）、小和田哲男「書き換えが進む関ヶ原の戦い」（2026年）、『日本大百科全書（ニッポニカ）』「徳川秀忠」（コトバンク）。月日は当時の暦のものです。
+
+  本編では、もしも徳川秀忠が関ヶ原に間に合っていたら、徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#徳川秀忠', '#徳川家康', '#関ヶ原の戦い', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hidetada-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hidetadaif_story_s4
+header:
+  tag: 徳川家康と秀忠（父と三男）
+  title: 遅れた息子に、《父の小言》
+now:
+- {at: 関ヶ原に遅れた, text: 慶長5年9月　近江 大津, point: 1}
+- {at: 真田を捨て, text: 慶長5年9月　木曽路, point: 0}
+- {at: 近江の大津, text: 慶長5年9月　近江 大津, point: 1}
+- {at: 決戦の日, text: 9月15日　信濃・木曽, point: 0}
+- {at: どんな言葉で, text: 慶長5年9月　近江 大津, point: 1}
+timeline:
+- {label: 木曽路}
+- {label: 大津}
+shots:
+  G08: {kind: ai, file: hidetada-if/short/G08.jpg, focus: [0.4, 0.0], move: in, must: 書院の上座の家康と、手をつく秀忠}
+  R10: {kind: ai, file: hidetada-if/short/R10.jpg, focus: [0.5, 0.0], move: in, must: 文机の巻物と硯（医師の覚え書き）}
+  G03: {kind: ai, file: hidetada-if/short/G03.jpg, focus: [0.5, 0.0], move: left, must: 木曽の谷の道を急ぐ兵と荷馬の列}
+  G08a: {kind: ai, file: hidetada-if/short/G08.jpg, focus: [0.35, 0.0], move: right, must: 上座の家康（機嫌が悪い）}
+  G08b: {kind: ai, file: hidetada-if/short/G08.jpg, focus: [0.62, 0.0], move: left, must: 下座で手をつく秀忠（小言を受ける）}
+  G03a: {kind: ai, file: hidetada-if/short/G03.jpg, focus: [0.35, 0.0], move: right, must: まばらに進む兵と荷馬}
+  R03: {kind: ai, file: hidetada-if/short/R03.jpg, focus: [0.5, 0.0], move: left, must: 秋の野に並ぶ大軍（弔い合戦の軍）}
+  G08c: {kind: ai, file: hidetada-if/short/G08.jpg, focus: [0.42, 0.0], move: in, must: 書院の対面（とがめたのは急いだこと）}
+  HB: {kind: ai, file: hidetada-if/short/HB.jpg, focus: [0.3, 0.0], text_y: 0.82, move: right, must: 山あいの兵の列と秀忠（徳川の本隊）}
+  R09: {kind: ai, file: hidetada-if/short/R09.jpg, focus: [0.5, 0.0], move: in, must: 和本の頁をめくる手（記録は卜斎記だけ）}
+  G03b: {kind: ai, file: hidetada-if/short/G03.jpg, focus: [0.6, 0.0], move: left, must: 木曽の谷を進む兵の列（そろえるか急ぐか）}
+lines:
+  # fact: hidetadaif-21
+- 語り: "関ヶ原に遅れた徳川秀忠。父の家康がとがめたのは、｜《遅れたことではなかった》、と読める記録がある。"
+  shots: [G08, R09]
+  tone: 強調
+  pause: 0.15
+  # fact: hidetadaif-21, hidetadaif-22
+- 語り: "家康と秀忠に仕えた医師の覚え書き、慶長年中卜斎記だ。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "慶長5年、1600年の9月。秀忠は、真田を捨て、木曽路を日夜急いで上り、｜近江の大津で、家康と対面した。"
+  shots: [G03, G08]
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "家康は、機嫌を悪くして、こう言った。"
+  shot: G08a
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "今度の戦いは、勝った。けれど、もし負けていたら、弔い合戦をしなければならない。"
+  shot: G08b
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "だから、兵をそろえて上ってくるべきだった。それなのに、道を急いで、まばらに上ってきた。"
+  shot: G03a
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "秀忠の軍は、負けたときに、弔い合戦をする軍だった、と読める。"
+  shot: R03
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-21
+- 語り: "とがめたのは、遅れたことそのものではない。兵をそろえずに、急いだことだった。"
+  shot: G08c
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-04
+- 語り: "決戦の日、秀忠の軍は、3万8千とも言われる、徳川の本隊だった。"
+  shot: HB
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-21, hidetadaif-34
+- 語り: "家康が、どんな言葉で叱ったのか。そこまで書いた記録は、調べた中では、卜斎記だけだ。"
+  shot: R09
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、遅れても兵をそろえますか。それとも、急ぎますか。"
+  shot: G03b
+  tone: 疑問
+  pause: 0.15

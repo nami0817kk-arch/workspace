@@ -1,0 +1,118 @@
+# 物語完結型ショート 家康の影武者説 s3（2026-12-23）。本編 scripts/ieyasu-kagemusha-story.yaml（12/27 19:00 公開、https://youtu.be/ZiEvt4aPx-I）の第1章・第5章（「世良田二郎三郎元信」という名　祖父と、若い家康）から。12/28 15:30 に予約。
+# 形式は mitokomon_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（家康影武者_facts_20261223.yaml）の quote と本編の台本だけ。
+# 説と記録を分ける：成り代わりは「史疑は〜とした」とだけ言う。名前の出どころは松平記・岡崎市史（記録）で言う。
+# 絵：本編の点検済みの絵だけ（out/story/kagemusha/short/ の鏡写しの余白つき・assets/paintings/kagemusha_vboard_*.jpg）。新しい絵は作らない。
+# 計算：弘治元年＝1555年、数え14歳（1555−1542＋1）。弘治2年＝1556年。享禄4年＝1531年。
+# 名の書き方：史疑は「二郎三郎」、松平記・岡崎市史は「次郎三郎」。どちらも ジロウサブロウ。
+# 理解テスト：①明治の本『史疑』が言う、家康と成り代わった男の名「世良田二郎三郎元信」の話 ②弘治元年、14歳の家康が今川義元の前で元服して松平次郎三郎元信と名乗り、享禄4年に祖父清康が世良田次郎三郎と書いた
+#   ③史疑は元信を義元と信長の字を合わせた名と見たが、記録では家康自身の名だった ④成り代わった男の名は、祖父の名乗りと家康自身の元服の名をつないだ形だった
+# 最後の問いの答え（史疑の元康が斬られる場面は、三河物語の祖父清康の最期とそっくり）は本編 第5章。このショートでは言わない。
+title: 家康の影武者説｜成り代わった男の名の正体
+yt_title: 家康と入れ替わったとされる男「世良田二郎三郎元信」　その名は、家康自身と祖父の名乗りだった　影武者説の元の本『史疑』
+description: |-
+  明治の本『史疑』は、徳川家康と入れ替わった男の名を「世良田二郎三郎元信」としました。
+
+  史疑は、元信という名を、今川義元の「元」と織田信長の「信」を合わせたものではないか、と見ています。ところが、次郎三郎元信は、家康自身が若いころに名乗った名前でした。『松平記』によれば、弘治元年（1555年）、14歳の家康は今川義元の前で元服し、義元の一字をもらって松平次郎三郎元信と名乗ります。岡崎の寺には、弘治2年に元信の名で出した制札が残ります。
+  では、世良田は。これは、家康の祖父・松平清康が使った名乗りです。『岡崎市史』によれば、享禄4年（1531年）、清康は寺に出した禁制に「世良田次郎三郎」と書いています。祖父の名乗りと、家康自身の元服の名。成り代わった男の名は、その二つをつないだ形をしていました。
+
+  月日は当時の暦のもの、年齢は数え年です。影武者説・入れ替わり説は「説」として紹介し、事実とは分けています。
+
+  出どころ：村岡素一郎『史疑 徳川家康事蹟』（1902年）、柴田顕正『岡崎市史 別巻 徳川家康と其周囲』（1934年、松平記の引用を含む）。
+
+  本編では、入れ替わりの説を、関ヶ原の日・大坂の陣のあと・亡くなる日の当時の記録で確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#徳川家康', '#影武者', '#松平清康', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画・版画です。創作の台詞は入れていません。
+art_dir: out/story/kagemusha
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: ieyasu_kagemusha_story_s3
+header:
+  tag: 徳川家康の影武者説
+  title: 男の名の正体は、《家康自身の名》
+now:
+- {at: 明治の本, text: 1902年　明治の本, point: 2}
+- {at: 弘治元年, text: 1555年　駿府, point: 1}
+- {at: 岡崎の寺には, text: 1556年　岡崎, point: 1}
+- {at: 享禄4年, text: 1531年　祖父・清康, point: 0}
+timeline:
+- {label: "1531"}
+- {label: "1555"}
+- {label: "1902"}
+readings:
+  禁制に: キンゼイに   # 中世の文書の禁制＝きんぜい（マイペディア・世界大百科・ニッポニカ。大辞泉は「古くは きんぜい」）
+cards:
+  - type: table
+    title: 名前をたどると
+    from: 祖父の名乗りと
+    until: 本物の元康が
+    items:
+      - {at: 祖父の名乗りと, text: "祖父・清康　世良田次郎三郎"}
+      - {at: 家康自身の元服の名, text: "家康の元服　次郎三郎元信"}
+      - {at: 成り代わった男の名は, text: "史疑の男　世良田二郎三郎元信"}
+shots:
+  ST: {kind: ai, file: kagemusha/short/MEIJIST.jpg, focus: [0.5, 0.0], move: in, must: 明治の書斎で本を読む和装の男（明治の本）}
+  SHK: {kind: real, image: paintings/kagemusha_vboard_shikami.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康三方ヶ原戦役画像》（徳川美術館蔵）, must: 若い家康の画像（成り代わった男の名）}
+  YSM: {kind: real, image: paintings/kagemusha_vboard_yoshimoto.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《今川義元像》（作者不詳）, must: 今川義元の肖像（元の字）}
+  K04: {kind: ai, file: kagemusha/short/K04.jpg, focus: [0.38, 0.0], move: right, must: 弘治元年、今川家の書院で元服する14歳の若者}
+  K04b: {kind: ai, file: kagemusha/short/K04.jpg, focus: [0.62, 0.0], move: left, text_y: 0.8, must: 上座の大名（義元の想像図）と元服の場}
+  OKZ: {kind: real, image: paintings/kira_okazaki_hiroshige.jpg, focus: [0.5, 0.5], move: right, credit: 実在の絵　歌川広重《東海道五十三次 岡崎 矢作之橋》（1833〜34年ごろ）, must: 岡崎の城と橋（岡崎の寺の制札）}
+  K05: {kind: ai, file: kagemusha/short/K05.jpg, focus: [0.4, 0.0], move: in, must: 冬の陣の甲冑の大将の後ろ姿（祖父・清康）}
+  DESK: {kind: ai, file: kagemusha/short/DESK.jpg, focus: [0.5, 0.0], move: left, must: 文机の巻紙と筆（清康の禁制）}
+  BKS: {kind: ai, file: kagemusha/short/BKS.jpg, focus: [0.5, 0.0], move: in, must: 文机の和本（名前をたどる表の下地。顔を表で隠さない）}
+  K05b: {kind: ai, file: kagemusha/short/K05.jpg, focus: [0.55, 0.0], move: right, must: 冬の陣で刀を抜きかける家臣（斬られる場面の問い）}
+lines:
+  # fact: kage-12, kage-41
+- 語り: "明治の本『史疑』は、｜家康と入れ替わった男の名を、《世良田二郎三郎元信》とした。"
+  shots: [ST, SHK]
+  tone: 強調
+  pause: 0.15
+  # fact: kage-12
+- 語り: "史疑は、元信を、今川義元の元と、織田信長の信を、合わせた名ではないか、と見た。"
+  shot: YSM
+  tone: しみじみ
+  pause: 0.12
+  # fact: kage-31
+- 語り: "ところが、次郎三郎元信は、《家康自身が》、若いころに名乗った名前だった。"
+  shot: K04
+  tone: 重い
+  pause: 0.12
+  # fact: kage-31, kage-36
+- 語り: "『松平記』によれば、弘治元年、14歳の家康は、今川義元の前で元服し、義元の一字をもらって、松平次郎三郎元信と名乗った。"
+  shot: K04b
+  tone: しみじみ
+  pause: 0.12
+  # fact: kage-31
+- 語り: "岡崎の寺には、弘治2年に、元信の名で出した制札が残る。"
+  shot: OKZ
+  tone: しみじみ
+  pause: 0.12
+  # fact: kage-35
+- 語り: "では、世良田は。これは、家康の祖父、松平清康が、使った名乗りだ。"
+  shot: K05
+  tone: 重い
+  pause: 0.12
+  # fact: kage-35
+- 語り: "『岡崎市史』によれば、享禄4年、清康は、寺に出した禁制に、世良田次郎三郎、と書いている。"
+  shot: DESK
+  tone: しみじみ
+  pause: 0.12
+  # fact: kage-12, kage-35, kage-31
+- 語り: "祖父の名乗りと、家康自身の元服の名。成り代わった男の名は、その二つを、つないだ形をしていた。"
+  shot: BKS
+  tone: 重い
+  pause: 0.15
+  # fact: kage-11, kage-52（答えは本編 第5章：三河物語の祖父清康の最期とそっくり）
+- 語り: "では、史疑が描く、本物の元康が斬られる場面は、どこから来たのか。"
+  shot: K05b
+  tone: 疑問
+  pause: 0.15

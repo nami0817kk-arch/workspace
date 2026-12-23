@@ -1,0 +1,232 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：武田家はその後どうなった？（scripts/takeda-sonogo-story.yaml）。chiso/storymain.py が読む。
+# 12-23 前半担当が作成（12/28 19:00 公開予定）。sanada_sonogo_main_look.yaml・ieyasu_kagemusha_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵の方針：T01〜T14 は新しく作る AI 絵（後半担当が Gemini で作る。下の ai: の scene に、年・場所・季節（旧暦）・年齢・服装・足元を書いた）。
+#   頼む文（全部に共通）：日本の歴史画の絵画調（油彩風）・写真や実写風にしない・文字・家紋（花菱を含む）・洋風の物・ランプは描かない・
+#   畳の上・屋内では素足（履物を履かない）・屋内で刀を差さない・死ぬ場面・血は描かない・盲目の人を見世物のように描かない。
+#   季節（旧暦）：天正10年3月＝春（新緑のはじめ。桜は描かない）／文禄5年閏7月＝秋のはじめ／慶長9年2月＝春先／元禄13年12月＝冬／
+#   大正4年11月（新暦）＝晩秋。年・月の分からない場面は「季節の物なし」（花・紅葉・雪・新緑を入れない）。
+#   流用（元の回は scene の括弧）：R07・R09・R17・R18（katsuyori-if）・RU01・RU17・RU31（uesugi）・RS11・RS12（hidenaga-if）・
+#   RK01・RK21（kaieki）・RJ17・RJ19（ujizane）・RA22（atsuhime）・RG11（genkou-if）。
+#   実在の絵：信玄像（江戸時代）・芳年「武田大膳大夫晴信入道信玄」・勝頼像・謙信像（林泉寺本の部分）・綱吉像（土佐光起）・
+#   ベアトの江戸城の写真・広重「甲斐 夢山の裏富士」・武田神社の写真。
+# 前半担当は絵を作っていない（画像は見ていない）。images の点検表（when・seen・season・feet）は後半担当が埋める。
+script: scripts/takeda-sonogo-story.yaml
+out: takeda_sonogo_story_main
+art_dir: out/story/takeda-sonogo/main
+main_art_dir: out/story/takeda-sonogo/main
+ai_disclosure: この動画の人物・情景の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。信玄・勝頼・謙信・綱吉の肖像画、浮世絵、古い写真は、実在のものです。サムネイルの人物像は、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 信玄の位は、誰が受け取るのか, now: 大正4年, dates: {}}
+  1: {label: 第1章 盲目の次男は、なぜ寺で死んだのか, now: 天正10年3月, dates: {13: 昭和4年, 14: null, 15: 天正10年3月, 19: 天正10年3月11日, 20: null, 23: 天正10年, 25: null}}
+  2: {label: 第2章 末の息子は、なぜ父の宿敵を頼ったのか, now: 永禄6年, dates: {29: 天正6年, 30: null, 31: 天正10年, 33: 天正7年秋, 34: null, 37: null, 42: 慶長9年, 44: 慶長9年2月16日, 45: null}}
+  3: {label: 第3章 なぜ寺の僧が、島へ流されたのか, now: null, dates: {49: 天正10年6月, 50: null, 51: 慶長8年9月11日, 52: null, 60: 慶長19年, 61: null, 64: 元和元年, 67: null}}
+  4: {label: 第4章 島の48年は、どう終わったのか, now: 元和元年, dates: {73: 寛永20年3月5日, 74: null, 79: 寛文3年, 81: null, 84: 貞享元年5月9日, 85: null}}
+  5: {label: 第5章 武田の名は、なぜ江戸で戻ったのか, now: null, dates: {90: 元禄13年12月, 91: 元禄14年1月15日, 92: 元禄14年9月, 93: null, 94: 元禄14年, 95: null}}
+  6: {label: 第6章 宿敵の城下で、武田家はどう続いたのか, now: null, dates: {103: 享保年間, 105: null, 106: 明治, 107: 大正14年, 110: null}}
+  7: {label: 第7章 信玄の正統は、どちらだったのか, now: 大正, dates: {120: 昭和元年, 122: null, 126: 昭和18年, 127: null}}
+  8: {label: まとめ 武田家は、その後どうなったのか, now: null, dates: {}}
+no_tag_from: 128
+
+references:
+  - "渡辺世祐『武田信玄の経綸と修養』（1929）・渡辺世祐『武田信玄の経綸と修養』（1943）・田尻佐『贈位諸賢伝』（1927）"
+  - "松平定能『甲斐国志』（1884）・高野武貞『含章雑鈔』・中条備資『藤林年表』・塙保己一・中山信名『武家名目抄稿』・内藤慶助『武田信玄事蹟考』（1904）"
+  - "山形県『山形県史蹟名勝天然紀念物調査報告』（1925）・山形県『林泉寺米沢藩上杉家および家臣団墓所』（2019）・東京都教育委員会『武田信道及び家臣供養塔並びに屋敷跡』（2015）"
+  - "講談社『デジタル版 日本人名大辞典+Plus』（2015）・小学館『デジタル大辞泉』（2012）"
+
+credits:
+  paintings/shingen_portrait_edo_seated.jpg: 《武田信玄像》（江戸時代）
+  paintings/shingen_harunobu_daizentayu.jpg: 月岡芳年《武田大膳大夫晴信入道信玄》（1879）
+  paintings/shingen_katsuyori_portrait.jpg: 《武田勝頼像》（16世紀後半）
+  paintings/shingen_kenshin_rinsenji.jpg: 《上杉謙信像》（林泉寺本の部分、16世紀）
+  paintings/kira_tsunayoshi_tosa.jpg: 土佐光起《徳川綱吉像》（17世紀後半）
+  paintings/kira_edo_castle_beato.jpg: フェリーチェ・ベアト《江戸城》（1863〜70年代初め）
+  paintings/shingen_kai_fuji_hiroshige_1852.jpg: 歌川広重《甲斐 夢山の裏富士》（1852）
+
+ai:
+  T01: {scene: 1915年（大正4年）晩秋（新暦11月）の昼、山梨県庁の洋館の一室。机の上の桐の箱と巻いた証書を、詰襟や背広の役人3人が囲んで困った顔で見る（胸から上。足元は写さない。字・紋は描かない）, pan: h, crops: &c {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T02: {scene: 1582年（天正10年）旧暦3月11日（春）の夜、甲府の寺の本堂。灯明の前に静かに座る40代の盲目の僧形の男（龍芳の想像図。剃髪・墨染の衣・目を閉じる・横顔か後ろ姿・素足・刀なし）。死の場面・刃物は描かない, pan: h, crops: *c}
+  T03: {scene: 1582年（天正10年）旧暦3〜4月（春、新緑のはじめ。花は描かない）の昼、甲府の一向宗の寺の本堂の縁側。9歳の男の子（小袖・まだ髪を結った稚児の姿）と、そばに座る年配の住職（墨染の衣）。二人とも素足, pan: h, crops: *c}
+  T04: {scene: 1596年（文禄5年）旧暦閏7月（秋のはじめ）の夜、伏見の大名屋敷の奥の長屋（長局）。地震で傾く建物の出口の太い梁を両腕で抱えて支える30代の武家の妻（菊姫の想像図。打掛・垂髪・素足）と、外へ逃げ出す女中たち（素足）。灯がゆれる。血・けがは描かない, pan: h, crops: *c}
+  T05: {scene: 1582年（天正10年。季節の物なし）の昼、越後・春日山城の御殿の書院。上座の27歳の大名（上杉景勝の想像図。肩衣・袴）の前に、手をつく20歳の痩せた若い武士（信清の想像図）。素足・刀は差さない。家紋なし, pan: h, crops: *c}
+  T06: {scene: 慶長年間（季節の物なし）の昼、甲府の寺の座敷。30代後半の僧（信道の想像図。墨染の衣）が、年配の代官（大久保長安の想像図。羽織袴・小太りでない普通の体つき）に、畳んだ紫の布の幕を差し出す。紋は描かない。素足・刀は差さない, pan: h, crops: *c}
+  T07: {scene: 1615年（元和元年。季節の物なし・穏やかな海）、伊豆大島へ向かう流人の小舟。40代の僧形の男（信道の想像図）と16歳の若者（信正の想像図）、旅姿の家臣数人と役人、漕ぎ手。遠くに火山の島影, pan: h, crops: *c}
+  T08: {scene: 江戸時代初め（季節の物なし）、伊豆大島の海を見下ろす斜面。低い石垣に囲まれた小さな板葺きの家と小道（人物なし。遠くに海）, pan: h, crops: *c}
+  T09: {scene: 寛永年間（季節の物なし）の夜、伊豆大島の小さな板葺きの家の中。灯のもとで巻紙に手紙を書く60代の僧形の男（信道の想像図。字は読めない・素足）, pan: h, crops: *c}
+  T10: {scene: 1660年ごろ（寛文年間。季節の物なし）の昼、江戸・上野の寛永寺の書院。上座の高位の僧（公海の想像図。法衣）と、手をついて願う60代の剃髪の男（坂井干斎の想像図。十徳）。素足・刀なし, pan: h, crops: *c}
+  T11: {scene: 元禄年間（季節の物なし）の昼、江戸・駒込の大名屋敷の書院。40代の大名（柳沢吉保の想像図。肩衣・袴）と向き合う30歳前後の武士（信興の想像図）。閉じた障子・足袋・刀なし・紋なし（行85〜89。雪の版は T11S）, pan: h, crops: *c}
+  T12: {scene: 1925年（大正14年）ごろ（季節の物なし）、米沢の寺の墓所。伸びた草の中で少し傾いた大きな古い五輪塔（字なし・人物なし）, pan: v, crops: *c}
+  T13: {scene: 大正の終わりごろ（季節の物なし）の昼、東京の家の座敷。着物の年配の婦人（武田よう子の想像図）が、畳に巻物の系図の写しを広げる（字は読めない。胸から上）, pan: h, crops: *c}
+  T14: {scene: 1926年（昭和元年。季節の物なし）の昼、甲府の神社の白壁の土蔵（宝物庫）の扉の前。白い装束の神職が桐の箱を両手で捧げ持って運び入れる（足元は写さない）, pan: h, crops: *c}
+  T01B: {scene: 大正の県庁の洋館の一室（窓なし・季節の物なし）、机の桐箱と証書を囲む詰襟・背広の役人3人（行111〜116。12-23 後半担当：T01 は窓の外が黄葉なので大正4年11月の行だけに）, pan: h, crops: *c}
+  T11S: {scene: 1700年（元禄13年）旧暦12月（冬）の昼、駒込の大名屋敷の書院、火鉢と雪の庭（T11 の雪の版。行90 の元禄13年12月だけ）, pan: h, crops: *c}
+  T15: {scene: 戦国〜江戸初めの甲府の寺の本堂の内部、位牌の壇・線香・灯明と和ろうそく（人物なし・ガラスなし。R09 は洋風ランプが写っていたので差し替え）, pan: h, crops: *c}
+  T16: {scene: 江戸初めの伊豆大島の入り江、溶岩の磯と浜の小さな和船、奥に三原山（人物なし。RG11 は現代の漁船の写真風だったので差し替え）, pan: h, crops: *c}
+  T17: {scene: 江戸時代の武家屋敷の一室で系図の巻物と記録を見比べる学者風の武士（刀・紋なし。RK21 の差し替え）, pan: h, crops: *c}
+  T18: {scene: 大正時代の大学の研究室で系図の巻物を虫眼鏡で見比べる背広の歴史学者（渡辺世祐の想像図、行114）, pan: h, crops: *c}
+  T19: {scene: 安土桃山時代の終わりの伏見の城下の遠景、大名屋敷と町家（白い大天守なし・季節の物なし。RS12 の差し替え）, pan: h, crops: *c}
+  T20: {scene: 江戸時代の伊豆大島の海に近い斜面の小さな墓所、溶岩の石垣と苔むした小さな供養塔（人物なし・季節の物なし。行74・84）, pan: h, crops: *c}
+  T21: {scene: 江戸城の御殿の畳廊下を儀式へ向かう無地の長裃の武士の列（後ろ姿・刀なし・紋なし。RJ17 の差し替え）, pan: h, crops: *c}
+  T22: {scene: 戦国時代の高野山の杉木立の石段の参道と寺の門、石灯籠（人物なし・季節の物なし。RS11 の差し替え）, pan: h, crops: *c}
+  R07: {scene: 甲斐の城下町と山並み、遠くに富士（人物なし。流用 katsuyori-if K07）, pan: h, crops: *c}
+  R17: {scene: 田野の山あいの川と、苔むした墓所と椿（人物なし。流用 katsuyori-if K17）, pan: v, crops: *c}
+  R18: {scene: 終了画面用。夕暮れの甲斐の山並みと富士（右半分を空けた構図。流用 katsuyori-if K18）, pan: h, lock: [1.0, 0.5, 0.5]}
+  RU01: {scene: 1601年秋の米沢盆地、天守の無い低い平城と茅葺の町（遠景。流用 uesugi U01）, pan: h, crops: *c}
+  RU17: {scene: 土塁と広い堀に囲まれた天守の無い平城、木の三階の櫓（1610年ごろの米沢城。流用 uesugi U17）, pan: h, crops: *c}
+  RU31: {scene: 杉木立に並ぶ銅屋根の霊屋（上杉家廟所、昼。流用 uesugi U31）, pan: h, crops: *c}
+  RK01: {scene: 江戸城の大広間に平伏する大名たち（遠景。流用 kaieki K01）, pan: h, crops: *c}
+paint_fx: {}
+shots:
+- 0 ai:T01 wide
+- 1 frame:paintings/shingen_portrait_edo_seated.jpg
+- 2 ai:RU17 wide
+- 3 ai:T16 wide
+- 4 ai:T01 left
+- 5 ai:T01 right
+- 6 ai:T15 wide
+- 7 ai:T13 wide
+- 8 ai:T12 wide
+- 9 ai:RU17 wide
+- 10 ai:RU17 left
+- 11 part:paintings/shingen_kai_fuji_hiroshige_1852.jpg wide
+- 12 frame:paintings/shingen_katsuyori_portrait.jpg
+- 13 ai:R17 wide
+- 14 ai:R17 left
+- 15 ai:T02 wide
+- 16 ai:T02 left
+- 17 ai:R07 wide
+- 18 ai:T02 right
+- 19 ai:R07 left
+- 20 ai:T15 wide
+- 21 ai:T15 left
+- 22 ai:T15 right
+- 23 ai:T03 wide
+- 24 ai:T03 left
+- 25 ai:T03 right
+- 26 frame:paintings/shingen_portrait_edo_seated.jpg
+- 27 ai:T03 wide
+- 28 ai:R07 right
+- 29 ai:R07 wide
+- 30 ai:T17 wide
+- 31 ai:T22 wide
+- 32 frame:paintings/shingen_kenshin_rinsenji.jpg
+- 33 ai:T05 left
+- 34 ai:T05 wide
+- 35 part:paintings/shingen_harunobu_daizentayu.jpg wide
+- 36 ai:T05 right
+- 37 ai:T19 wide
+- 38 ai:T04 wide
+- 39 ai:T04 right
+- 40 ai:T04 left
+- 41 ai:RU01 wide
+- 42 ai:T19 left
+- 43 ai:T19 right
+- 44 ai:T15 wide
+- 45 ai:T15 left
+- 46 ai:RU17 wide
+- 47 ai:RK01 wide
+- 48 ai:RK01 left
+- 49 ai:R07 wide
+- 50 ai:RK01 right
+- 51 ai:T15 right
+- 52 ai:R07 right
+- 53 ai:R07 left
+- 54 ai:T06 right
+- 55 ai:T06 left
+- 56 ai:T06 wide
+- 57 ai:RK01 right
+- 58 ai:T06 left
+- 59 ai:T15 left
+- 60 ai:T17 left
+- 61 ai:RK01 wide
+- 62 ai:RU17 left
+- 63 ai:T15 wide
+- 64 ai:T07 wide
+- 65 ai:T07 left
+- 66 ai:T07 right
+- 67 ai:T16 wide
+- 68 ai:T08 wide
+- 69 ai:T16 left
+- 70 ai:T08 wide
+- 71 ai:T08 left
+- 72 ai:T09 wide
+- 73 ai:T09 right
+- 74 ai:T20 wide
+- 75 ai:T08 right
+- 76 ai:T10 wide
+- 77 ai:T10 left
+- 78 ai:RK01 wide
+- 79 ai:T10 right
+- 80 ai:T16 right
+- 81 ai:RK01 right
+- 82 ai:RK01 left
+- 83 ai:T17 right
+- 84 ai:T15 right
+- 85 ai:T11 right
+- 86 ai:T11 left
+- 87 ai:T11 wide
+- 88 ai:T11 right
+- 89 frame:paintings/kira_tsunayoshi_tosa.jpg
+- 90 ai:T11S wide
+- 91 ai:RK01 wide
+- 92 ai:T21 wide
+- 93 ai:T21 left
+- 94 part:paintings/kira_edo_castle_beato.jpg wide
+- 95 ai:T21 right
+- 96 part:paintings/shingen_harunobu_daizentayu.jpg wide
+- 97 ai:T15 wide
+- 98 ai:RU17 wide
+- 99 ai:RU31 wide
+- 100 ai:RU17 left
+- 101 ai:RU31 left
+- 102 ai:T12 right
+- 103 ai:T15 left
+- 104 ai:T17 wide
+- 105 ai:RU31 right
+- 106 ai:RU17 wide
+- 107 ai:T12 wide
+- 108 ai:T12 left
+- 109 ai:RU17 left
+- 110 ai:RU31 right
+- 111 ai:T01B wide
+- 112 ai:T13 left
+- 113 ai:T01B left
+- 114 ai:T18 wide
+- 115 ai:T01B right
+- 116 ai:T01B wide
+- 117 ai:T13 wide
+- 118 ai:T13 right
+- 119 ai:T13 left
+- 120 ai:T14 wide
+- 121 ai:T14 right
+- 122 ai:T02 wide
+- 123 part:paintings/shingen_harunobu_daizentayu.jpg wide
+- 124 ai:T05 wide
+- 125 ai:RU31 wide
+- 126 ai:T14 left
+- 127 ai:T12 wide
+- 127.1 ai:T08 wide
+- 127.2 ai:T01B right
+- 128 part:paintings/shingen_kai_fuji_hiroshige_1852.jpg wide
+- 129 part:paintings/kira_edo_castle_beato.jpg wide
+- 130 ai:T21 wide
+- 131 ai:R07 wide
+- end ai:R18 wide
+focus: {}
+fx:
+  T02: {lamp: {region: [0.58, 0.6, 0.8, 0.92]}}
+  T09: {lamp: {region: [0.4, 0.74, 0.56, 0.96]}}
+figure_extend: []
+figures:
+- {from: 41, to: 41, spec: {type: bars, title: 上杉家の中の信清の石高（山形県の報告・渡辺世祐の本による）, bars: [[越後, 3000], [会津, 3300], [米沢, 1000]], labels: [3000石, 3300石, 1000石]}}
+parts:
+- {type: quote, from: 115, to: 115, label: 史料, text: 米沢の武田家は／信玄の子孫ではあるが／系統の順位より云うて正統ならず, source: 渡辺世祐『武田信玄の経綸と修養』（1929年）}
+- {type: quote, from: 39, to: 39, label: 史料, text: 流石武田信玄の御女なりと賞勤す, source: 『藤林年表』}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 20, note: 享年の食い違い}
+- {line: 30, note: 何男かの食い違い}
+- {line: 38, note: 菊姫と伏見の地震}
+- {line: 66, note: 二つの血筋の関係図}
+- {line: 125, note: 正統の分かれた見方}
+- {end: true, note: 終了画面}
