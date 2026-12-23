@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'game/data.dart';
+import 'game/rally.dart';
 
 const ballColor = Color(0xffffe27a);
 
 /// 上から見たコート。寸法は本物（単位はメートル、真ん中が原点、下が自分）。
 class CourtView extends StatelessWidget {
-  const CourtView({super.key, required this.surface, this.scene, this.shot, this.won = false});
+  const CourtView({super.key, required this.surface, this.scene, this.strokes = const []});
   final Surface surface;
   final Scene? scene;
 
-  /// 選んだあとの打ち方。入ると球が飛ぶ。
-  final Shot? shot;
-  final bool won;
+  /// 選んだあとの打ち合いの、ここまでの分。最後の1打が飛んでいく。
+  final List<Stroke> strokes;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -20,34 +20,22 @@ class CourtView extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
           child: TweenAnimationBuilder<double>(
-            key: ValueKey((scene, shot)),
-            tween: Tween(begin: 0, end: shot == null ? 0 : 1),
-            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 650),
+            key: ValueKey((scene, strokes.length)),
+            tween: Tween(begin: 0, end: strokes.isEmpty ? 0 : 1),
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
             curve: Curves.easeOut,
-            builder: (_, t, _) => CustomPaint(painter: _CourtPainter(surface, scene, shot, won, t), size: Size.infinite),
+            builder: (_, t, _) => CustomPaint(painter: _CourtPainter(surface, scene, strokes, t), size: Size.infinite),
           ),
         ),
       );
 }
 
 class _CourtPainter extends CustomPainter {
-  _CourtPainter(this.surface, this.scene, this.shot, this.won, this.t);
+  _CourtPainter(this.surface, this.scene, this.strokes, this.t);
   final Surface surface;
   final Scene? scene;
-  final Shot? shot;
-  final bool won;
+  final List<Stroke> strokes;
   final double t;
-
-  Offset get _target {
-    final (fx, _) = scene!.foe;
-    final away = fx > 0 ? -1.0 : 1.0;
-    if (!won) return shot!.style == Style.power ? Offset(away * 3.4, -13.2) : Offset(away * 1.5, -.1);
-    return switch (shot!) {
-      Shot.drop || Shot.fingertip => Offset(away * 2.6, -2.4),
-      Shot.bigServe || Shot.spinServe || Shot.serveVolley => Offset(away * 3.4, -5.8),
-      _ => Offset(away * 3.5, -11),
-    };
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -69,8 +57,15 @@ class _CourtPainter extends CustomPainter {
     canvas.drawLine(at(0, -6.4), at(0, 6.4), line);
     canvas.drawLine(at(-6.4, 0), at(6.4, 0), line..strokeWidth = 3.5);
 
-    final me = of(scene?.me ?? (0, 12.6)), foe = of(scene?.foe ?? (0, -12.6));
-    if (scene != null && scene!.turn != Turn.serving) {
+    var me = of(scene?.me ?? (0, 12.6)), foe = of(scene?.foe ?? (0, -12.6));
+    // 受ける側が、次の球へ走る
+    for (final (i, s) in strokes.indexed) {
+      final last = i == strokes.length - 1;
+      if (last && s.miss) break;
+      final to = Offset.lerp(s.mine ? foe : me, of(s.to), !last ? 1 : i == 0 || strokes.length < 3 ? t : t * .6)!;
+      s.mine ? foe = to : me = to;
+    }
+    if (strokes.isEmpty && scene != null && scene!.turn != Turn.serving) {
       final d = me - foe;
       final dash = Paint()
         ..color = ballColor
@@ -85,15 +80,21 @@ class _CourtPainter extends CustomPainter {
       canvas.drawCircle(p, 9, line..strokeWidth = 2);
     }
 
+    for (final (i, s) in strokes.indexed) {
+      if (i == strokes.length - 1) break;
+      canvas.drawLine(of(s.from), of(s.to), Paint()
+        ..color = Colors.white.withValues(alpha: .3)
+        ..strokeWidth = 2);
+    }
     player(foe, const Color(0xff14212e));
     player(me, const Color(0xffe8f3ff));
-    if (shot != null) {
-      final end = Offset.lerp(me, at(_target.dx, _target.dy), t)!;
-      canvas.drawLine(me, end, Paint()
+    if (strokes.lastOrNull case final s?) {
+      final from = of(s.from), end = Offset.lerp(from, of(s.to), t)!;
+      canvas.drawLine(from, end, Paint()
         ..color = Colors.white
         ..strokeWidth = 2.5);
       canvas.drawCircle(end, 6, Paint()..color = ballColor);
-      if (t == 1 && !won) {
+      if (t == 1 && s.miss) {
         final x = Paint()
           ..color = Colors.white
           ..strokeWidth = 3;
@@ -104,5 +105,5 @@ class _CourtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CourtPainter o) => o.t != t || o.scene != scene || o.shot != shot || o.surface != surface || o.won != won;
+  bool shouldRepaint(_CourtPainter o) => o.t != t || o.scene != scene || o.strokes.length != strokes.length || o.surface != surface;
 }

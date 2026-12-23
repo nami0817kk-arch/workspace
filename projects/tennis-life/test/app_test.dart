@@ -35,20 +35,25 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   }
 
   Finder t(String ja, String e) => find.text(tr(ja, e));
+  await tap(t('コーチを選ぶ', 'Choose a coach'));
+  await tap(t('目標を決める', 'Set a goal'));
   await tap(t('1年を始める', 'Start the year'));
   var matches = 0;
-  for (var i = 0; i < 400 && !kept!.finished; i++) {
+  for (var i = 0; i < 600 && !(kept!.finished && kept!.cards.isEmpty); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
       final skip = t('勝負どころまで進める', 'Skip to the next big point');
+      final rally = t('結果へ', 'Skip to the result');
       final over = t('勝負どころ', 'Big points').evaluate().isNotEmpty;
-      final next = over ? back : [go, skip].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(InkWell).first;
+      final next = over ? back : [go, rally, skip].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(InkWell).first;
       if (next == back) {
         matches++;
         expect(s.run!.played, isNotEmpty);
       }
       await tap(next);
+    } else if (s.cards.isNotEmpty) {
+      await tap(t('年表に刻む', 'Add it to your story'));
     } else if (s.run != null) {
       await tap(s.run!.over
           ? s.slot + 1 < calendar.length
@@ -57,13 +62,21 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
           : matches < 3
               ? t('試合をする', 'Play the match')
               : t('この試合は結果だけ見る', 'Just show the result'));
-    } else if (s.injured) {
+    } else if (s.story != null) {
+      await tap(find.text('${s.slot.isEven ? s.story!.yes : s.story!.no}'));
+    } else if (s.out > 0) {
       await tap(t('休んで治す', 'Rest and recover'));
+    } else if (s.needsCare) {
+      await tap(find.text('${Care.values[s.slot % 3].label}'));
     } else {
-      await tap(find.text('${Practice.values[s.slot % Practice.values.length].label}'));
-      await tap(s.slot == 4
+      final p = Practice.values[(s.slot * 2) % Practice.values.length];
+      await tap(find.text('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
+      if (s.slot == 1) await tap(find.text('${Effort.hard.label}'));
+      await tap(s.slot == 4 && p != Practice.prepare
           ? t('大会に出ず、練習相手の仕事', 'Skip events, work as a hitting partner')
-          : find.textContaining(tr('近い', 'near')));
+          : s.canPay(s.stops.first)
+              ? find.text('${s.stops.first.title}')
+              : t('大会に出ず、練習相手の仕事', 'Skip events, work as a hitting partner'));
       await tap(t('この予定で進む', 'Go with this plan'));
     }
   }
@@ -86,6 +99,58 @@ void main() {
     final s = Season(heroes[1])..plan(Practice.serve, null);
     await tester.pumpWidget(TennisLifeApp(saved: readSave(jsonEncode(s.toJson())), save: (_) {}));
     expect(find.textContaining('3月'), findsOneWidget);
+  });
+
+  testWidgets('連れて行く人・契約・離脱・初めての場面も崩れない', (tester) async {
+    for (final en in [false, true]) {
+      english = en;
+      addTearDown(() => english = false);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 3000);
+      addTearDown(tester.view.reset);
+      Future<void> show(Season s) async {
+        await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: s, save: (_) {}));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        if (!en) return;
+        for (final t in tester.widgetList<Text>(find.byType(Text))) {
+          expect(_kana.hasMatch(t.data ?? ''), isFalse, reason: t.data);
+        }
+      }
+
+      Season rich() => Season(heroes[2], coach: Coach.mira)
+        ..results = [(-1, 2000)]
+        ..money = 50000
+        ..flaw = Ability.backhand
+        ..exposure = 3
+        ..deal = Deal(20, 3);
+      final s = rich();
+      await show(s);
+      await tester.tap(find.text('${s.stops.last.title}'));
+      await tester.pump();
+      await tester.tap(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
+      await tester.tap(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
+      await tester.tap(find.text('${Practice.prepare.label}'));
+      await tester.pump();
+      await tester.tap(find.text(tr('この予定で進む', 'Go with this plan')));
+      await tester.pump();
+      expect((s.run!.coach, s.run!.trainer), (true, true));
+      expect(s.newMatch().known, isNotEmpty);
+      for (final story in Story.values) {
+        await show(rich()..story = story);
+      }
+      for (final f in First.values) {
+        await show(rich()..cards = [Chapter(f.title, fill(f.text, s.run!.event.title), f.headline)]);
+      }
+      await show(rich()
+        ..pain = Body.back
+        ..comingBack = true
+        ..protectedRank = 30
+        ..out = 4);
+      await show(rich()
+        ..pain = Body.elbow
+        ..painCount = 2);
+    }
   });
 
   test('壊れた記録は始めからにする', () {

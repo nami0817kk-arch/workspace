@@ -61,11 +61,59 @@ const heroes = [
   Player(Say('あなた', 'You'), Style.allRound, [61, 61, 61, 61, 61, 61, 61, 61]),
 ];
 
+/// 相手の癖。突くと成功率が上がる。始めは「？」で、実況か自分の選択で見抜く。
+enum Habit {
+  slowForward(Say('短い球に出遅れる', 'Slow to short balls'), Say('短い球への一歩目が遅い。', 'Their first step to short balls is late.')),
+  shallowBack(Say('バックが浅くなる', 'Backhand lands short'), Say('バックハンドが浅く返ってくる。', 'Their backhand keeps landing short.')),
+  earlyNet(Say('前に出すぎる', 'Crowds the net'), Say('ネットに詰めすぎて、後ろが空く。', 'They crowd the net and leave space behind.')),
+  softSecond(Say('二本目のサーブが甘い', 'Soft second serve'), Say('二本目のサーブが真ん中に集まる。', 'Second serves drift to the middle.')),
+  leansEarly(Say('先に動いてしまう', 'Moves too early'), Say('打つ前に、片側へ動き出している。', 'They start moving before you strike.')),
+  impatient(Say('長い打ち合いで焦る', 'Loses patience'), Say('十本を超えると、無理な強打が増える。', 'Past ten shots, they start forcing it.')),
+  standsBack(Say('下がって構える', 'Stands too deep'), Say('リターンの位置がずいぶん後ろだ。', 'They return from way behind the line.')),
+  latePace(Say('速い球に差し込まれる', 'Late on fast balls'), Say('速い球に振り遅れている。', 'They are swinging late at pace.'));
+
+  const Habit(this.label, this.hint);
+  final Say label, hint;
+
+  Set<Shot> get shots => switch (this) {
+        slowForward => const {Shot.drop, Shot.approach},
+        shallowBack => const {Shot.approach, Shot.serveVolley},
+        earlyNet => const {Shot.lob, Shot.line},
+        softSecond => const {Shot.attackReturn},
+        leansEarly => const {Shot.backLine, Shot.cross},
+        impatient => const {Shot.rally, Shot.blockReturn},
+        standsBack => const {Shot.serveVolley, Shot.spinServe, Shot.drop},
+        latePace => const {Shot.bigServe, Shot.line},
+      };
+}
+
+/// 大会の土地の個性。
+enum Trait {
+  home(Say('地元', 'Home crowd'), Say('応援で流れが来やすい', 'the crowd lifts you')),
+  altitude(Say('高地', 'High altitude'), Say('球が飛び、強打が有利', 'the ball flies, power pays')),
+  heat(Say('暑い', 'Hot'), Say('疲れやすい', 'you tire faster')),
+  indoor(Say('屋内', 'Indoor'), Say('ネットの型が有利', 'net play pays')),
+  wind(Say('風が強い', 'Windy'), Say('強打が乱れ、粘りが有利', 'patience beats power'));
+
+  const Trait(this.label, this.note);
+  final Say label, note;
+
+  int on(Style s) => switch ((this, s)) {
+        (altitude, Style.power) || (indoor, Style.net) || (wind, Style.grinder) => 4,
+        (altitude, Style.grinder) || (indoor, Style.grinder) || (wind, Style.power) => -3,
+        _ => 0,
+      };
+}
+
 class Opponent {
-  const Opponent(this.player, this.surface, this.round, this.intro);
+  const Opponent(this.player, this.surface, this.round, this.intro, {this.id = -1, this.habits = const []});
   final Player player;
   final Surface surface;
   final Say round, intro;
+
+  /// 顔ぶれの中の番号。何度も当たる。
+  final int id;
+  final List<Habit> habits;
 }
 
 /// 打ち方。自分の [mine] と相手の [theirs] を比べて成功率が決まる。
@@ -83,6 +131,10 @@ enum Shot {
   blockReturn(Say('深く返すことに集中', 'Just get it back deep'), Style.grinder, Ability.returning, Ability.mental, 1, 1, 1),
   attackReturn(Say('リターンから攻める', 'Attack the return'), Style.power, Ability.returning, Ability.serve, -1, 2, 0),
   // 決め技。1試合に1回だけ
+  untouchable(Say('置き去りのサーブ', 'Untouchable serve'), Style.power, Ability.serve, Ability.returning, 14, 3, 1),
+  stepIn(Say('踏み込みの返球', 'Step-in return'), Style.allRound, Ability.returning, Ability.serve, 14, 3, 1),
+  backFlash(Say('逆をつく片手打ち', 'One-handed flash'), Style.allRound, Ability.backhand, Ability.footwork, 14, 3, 1),
+  impossibleGet(Say('届くはずのない一球', 'The impossible get'), Style.grinder, Ability.footwork, Ability.net, 14, 3, 4),
   runningWinner(Say('走り抜けの一撃', 'Running winner'), Style.power, Ability.forehand, Ability.footwork, 14, 3, 2),
   twentyBalls(Say('二十本ラリー', 'Twenty-ball rally'), Style.grinder, Ability.stamina, Ability.stamina, 14, 3, 6),
   fingertip(Say('指先ボレー', 'Fingertip volley'), Style.net, Ability.net, Ability.backhand, 14, 3, 1),
@@ -101,6 +153,19 @@ enum Shot {
 
   /// 使うとたまる疲労。
   final int fatigue;
+
+  /// 決め技か。
+  bool get signature => base == 14;
+
+  /// この決め技を打てる場面か。
+  bool fits(Turn turn) => switch (this) {
+        untouchable => turn == Turn.serving,
+        stepIn => turn == Turn.receiving,
+        _ => true,
+      };
+
+  /// 課題を克服したときに覚える決め技。
+  static Shot learnedBy(Ability a) => values.firstWhere((s) => s.signature && s.mine == a);
 
   static Shot specialOf(Style s) => switch (s) {
         Style.power => runningWinner,
