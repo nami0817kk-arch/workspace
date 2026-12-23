@@ -1,5 +1,6 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
+// HEIR=1 を付けると、母から継いだ2代目の女の子で撮る。SEED で展開が変わる。
 import 'dart:io';
 import 'dart:math';
 
@@ -18,6 +19,7 @@ import 'package:golf_life/year.dart';
 
 void main() {
   setUpAll(() async {
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 1 << 30;
     for (final (name, path) in [
       ('Shot', '../boxing-boss/assets/fonts/NotoSansJP-Regular.ttf'),
       ('ShipporiMincho', 'assets/fonts/ShipporiMinchoB1-ExtraBold.ttf'),
@@ -69,7 +71,14 @@ void main() {
       await tester.pumpAndSettle();
       await shot('${label}_hero');
 
-      final rng = Random(int.parse(Platform.environment['SEED'] ?? '4')), career = Career(Hero.roll(rng).first, random: rng);
+      const parent = Legacy(gen: 0, female: true, kind: 1, wins: 2, majors: 0, caddie: 1, money: 900, child: true, traits: [10, 4], line: [[1, 2, 0]]);
+      final heir = Platform.environment['HEIR'] == '1';
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: HeroScreen(random: Random(3), legacy: parent)));
+      await tester.pumpAndSettle();
+      await shot('${label}_heir');
+      final rng = Random(int.parse(Platform.environment['SEED'] ?? '4')), hero = Hero.roll(rng).first;
+      if (heir) hero..female = true..inherit(parent, pupil: false, gift: Trait.fatherLine);
+      final career = Career(hero, random: rng);
       await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(career)));
       await tester.pump(const Duration(seconds: 1));
       final limits = <String, int>{'beat': 0, 'month': 0, 'plan': 1, 'play': 0, 'moment': 0, 'result': 1, 'summary': 0};
@@ -90,10 +99,10 @@ void main() {
         if (shown(find.byType(MonthView))) {
           final issue = find.text(issueTag);
           await tap(tester, shown(issue) ? issue.first : find.widgetWithText(Tag, prepTag).first);
-          final s = find.text(career.spendLabel(career.spends[career.month % career.spends.length]));
+          final s = find.text(hero.say(career.spendLabel(career.spends[career.month % career.spends.length])));
           await tester.scrollUntilVisible(s, 120, scrollable: within(MonthView, Scrollable).first);
           await tap(tester, s);
-          await once('month', '${career.year}');
+          await once('month', career.pro ? '${career.onMain} ${career.partner}' : '${career.year}');
           if (career.month == 17) {
             await tester.drag(within(MonthView, Scrollable).first, const Offset(0, 900));
             await tester.pumpAndSettle();
@@ -105,9 +114,15 @@ void main() {
             await tester.tapAt(const Offset(5, 5));
             await tester.pumpAndSettle();
           }
-          await tap(tester, find.text(goMonth));
+          final skip = find.text(sameUntilEvent);
+          await tap(tester, shown(skip) ? skip : find.text(goMonth));
         } else if (shown(find.byType(BeatView))) {
           final b = career.beats.first;
+          if (shown(find.text(retireOption))) {
+            await once('beat', 'retire');
+            await tap(tester, find.text(career.age >= 46 ? retireOption : goOn));
+            continue;
+          }
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
           final teach = find.text(roadOptions.last);
           await tap(tester, shown(go) ? go : shown(teach) && career.year > 3 ? teach : within(BeatView, Panel).first);
@@ -130,6 +145,9 @@ void main() {
       await tester.drag(within(YearEnd, Scrollable).first, Offset(0, -size.height * .75));
       await tester.pumpAndSettle();
       await shot('${label}_end2');
+      await tester.drag(within(YearEnd, Scrollable).first, const Offset(0, -9000));
+      await tester.pumpAndSettle();
+      await shot('${label}_end3');
       await tester.pumpWidget(const SizedBox());
     });
   }

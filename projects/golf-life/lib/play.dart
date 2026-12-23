@@ -10,8 +10,11 @@ import 'theme.dart';
 
 /// 大会1つ。朝の作戦 → 進行 → 勝負どころ → 結果。
 class PlayView extends StatefulWidget {
-  const PlayView(this.tournament, {super.key, required this.onDone});
+  const PlayView(this.tournament, {super.key, required this.onDone, this.prize});
   final Tournament tournament;
+
+  /// プロの大会なら、順位から賞金の文を作る。
+  final String Function(int rank)? prize;
   final VoidCallback onDone;
 
   @override
@@ -74,7 +77,7 @@ class _PlayViewState extends State<PlayView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_t.outcome != null && _result == null) return _Summary(_t, onDone: widget.onDone);
+    if (_t.outcome != null && _result == null) return _Summary(_t, onDone: widget.onDone, prize: widget.prize);
     final moment = _result?.moment ?? _t.moment;
     return SafeArea(
       child: LayoutBuilder(
@@ -98,7 +101,7 @@ class _PlayViewState extends State<PlayView> {
               const SizedBox(height: 10),
               if (_result == null) ..._momentPanel(moment) else ..._resultPanel(_result!),
             ] else ...[
-              ClipRRect(borderRadius: BorderRadius.circular(16), child: ArtHeader(_t.event.art, height: (box.maxHeight * .26).clamp(120, 280))),
+              ClipRRect(borderRadius: BorderRadius.circular(16), child: ArtHeader(_t.hero.art(_t.event.art), height: (box.maxHeight * .26).clamp(120, 280))),
               if (_t.needsPlan) ..._planPanel() else ..._playPanel(),
             ],
           ]),
@@ -132,15 +135,15 @@ class _PlayViewState extends State<PlayView> {
         Text(m.title, style: title(18, clay)),
         Text(m.scene.text, style: const TextStyle(fontSize: 15.5, height: 1.45)),
         if (m.rivalNote.isNotEmpty)
-          _Says(rivalArts[_t.rivalWho], m.rivalNote),
-        if (m.advice case final n?) _Says(_t.caddie!.art, caddieSays(_t.caddie!.name, n + 1)),
+          _Says(_t.hero.art(rivalArts[_t.rivalWho]), m.rivalNote),
+        if (m.advice case final n?) _Says(_t.hero.art(_t.caddie!.art), _t.hero.say(caddieSays(_t.caddie!.name, n + 1))),
         const SizedBox(height: 8),
         _FocusBar(_t.focus, on: _focusing, onTap: _t.focus == 0 ? null : () => setState(() => _focusing = !_focusing)),
         const SizedBox(height: 8),
         for (final (i, c) in m.choices.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: _ChoiceTile(i + 1, c, first: Decision.firstOf(m), focus: _focusing, onTap: () => _choose(c)),
+            child: _ChoiceTile(i + 1, c, say: _t.hero.say, first: Decision.firstOf(m), focus: _focusing, onTap: () => _choose(c)),
           ),
       ];
 
@@ -216,9 +219,10 @@ class _FocusBar extends StatelessWidget {
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile(this.number, this.choice, {required this.first, required this.focus, required this.onTap});
+  const _ChoiceTile(this.number, this.choice, {required this.say, required this.first, required this.focus, required this.onTap});
   final int number;
   final Choice choice;
+  final String Function(String) say;
 
   /// 続きのある1打目か。
   final bool first;
@@ -239,7 +243,7 @@ class _ChoiceTile extends StatelessWidget {
             Text(choice.label, style: bold(16)),
             Wrap(spacing: 6, runSpacing: 2, children: [
               Text(o.ability.label, style: small),
-              for (final m in choice.marks) Tag(m.text, m.good ? turf : clay),
+              for (final m in choice.marks) Tag(say(m.text), m.good ? turf : clay),
             ]),
             Text(first ? firstStakes(o.good, o.bad) : stakes(o.good, o.bad), style: small),
           ]),
@@ -315,7 +319,7 @@ class _Leaderboard extends StatelessWidget {
             child: Row(children: [
               SizedBox(width: 34, child: Text('${t.rankOf(e)}', style: title(16, sub))),
               Expanded(
-                child: Text(e.name, style: e.isHero ? bold(16) : e.isRival ? bold(16, clay) : const TextStyle(fontSize: 16, height: 1.35)),
+                child: Text(t.hero.say(e.name), style: e.isHero ? bold(16) : e.isRival ? bold(16, clay) : const TextStyle(fontSize: 16, height: 1.35)),
               ),
               Text(scoreLabel(e.total), style: title(17, e.total < 0 ? clay : ink)),
             ]),
@@ -326,9 +330,10 @@ class _Leaderboard extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary(this.t, {required this.onDone});
+  const _Summary(this.t, {required this.onDone, this.prize});
   final Tournament t;
   final VoidCallback onDone;
+  final String Function(int rank)? prize;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +349,7 @@ class _Summary extends StatelessWidget {
                 : alsoRanLine;
     return LayoutBuilder(
       builder: (_, box) => ListView(padding: EdgeInsets.zero, children: [
-        ArtHeader(won || passed ? 'win' : rank <= 5 ? t.event.art : 'bench', height: (box.maxHeight * .38).clamp(190, 460)),
+        ArtHeader(t.hero.art(passed ? 'pass' : won ? 'win' : rank <= 5 ? t.event.art : 'bench'), height: (box.maxHeight * .38).clamp(190, 460)),
         SafeArea(
           top: false,
           child: Padding(
@@ -367,9 +372,10 @@ class _Summary extends StatelessWidget {
                 if (t.isTest) ...[const SizedBox(width: 10), Text(rankLabel(rank, t.tied(t.me)), style: title(18, sub))],
               ])),
               Text(text),
+              if (prize != null) Text(prize!(rank), style: bold(16, gold)),
               const SizedBox(height: 4),
               for (final (who, e) in [(t.rivalWho, t.rival), if (t.second case final s?) (t.secondWho!, s)])
-                _Says(rivalArts[who], rivalFinished(rivalShort[who], t.rankOf(e), won || rank < t.rankOf(e))),
+                _Says(t.hero.art(rivalArts[who]), rivalFinished(rivalShort[who], t.rankOf(e), won || rank < t.rankOf(e))),
               const SizedBox(height: 18),
               Text(decisionsHeading, style: title(18)),
               for (final d in t.decisions)
