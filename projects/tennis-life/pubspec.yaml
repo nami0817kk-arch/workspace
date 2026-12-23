@@ -1,7 +1,7 @@
 name: tennis_life
 description: "テニス人生：プロ選手育成シミュレーション（Tennis Life Story: Career Sim）"
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.2
@@ -12,6 +12,8 @@ dependencies:
   # 日本語の字形で漢字を出すのに要る（無いと中国語の字形になることがある）
   flutter_localizations:
     sdk: flutter
+  # 途中の保存
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:
