@@ -1,0 +1,148 @@
+# 取材メモ（2026年12月9日）デクラン・ライスがアーセナルと新しい長期契約。クラブ公式の発表（12/8）。期間は2031年まで＋1年の延長の選択肢（報道）（ニュースのショート。見せ方 Y＝ライス本人の言葉から始める）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・アーセナル公式「Declan Rice signs new long-term Arsenal contract」（12/8、全文）: 「Declan Rice has signed a new long-term contract with Arsenal Football Club.」
+#       27歳。2023年7月にウェストハムから加入、公式戦175試合。PFA年間ベストイレブンに在籍3季すべてで選出。
+#       昨季はチームでいちばん多くチャンスを作り、タックルし、ボールを奪い返した。サポーターが選ぶ男子の年間最優秀選手に2季続けて選ばれ、2季続けては「クラブ史上6人目」。
+#       イングランド代表82試合。「subject to the completion of regulatory processes」。→ 公式の発表には「2031」の年が書かれていない。
+#   ・Sky Sports（12/8）: 「understood to run until 2031 and includes an option for Arsenal to extend it by a further year, meaning Rice could remain at Arsenal until he is 33」。前の契約は2028年夏まで。
+#       「club-record £105m deal from West Ham in 2023」。公式戦177試合22ゴール37アシスト（クラブ公式の175と食い違う）。
+#   ・Arseblog News（12/8）: 「a new contract until 2031, with the option of a further year」。2社で一致 → 2031年は「報道」。
+#   ・アーセナル公式「Five things we spotted when Rice met Romesh」（12/8）: 契約を記念したクラブの動画（コメディアンのロメッシュ・ランガナタンとエミレーツ・スタジアムを歩きながら話す20分の対談）。
+#       「Every season I've been levelling up in different ways」「I want to spend my best years at the club and I really sense this club's going in the right direction.」
+#       パレードについて「I knew coming to Arsenal how big this club was, but what made me realise it was the parade.」
+#   ・Arseblog News（12/8、同じ対談から）: 「The first one for me is back-to-back. I want to go back-to-back in the Premier League.」
+#       「The one that hurts, obviously the Champions League … seeing PSG pick it up. … before we took the penalties, I was like, that can be ours in like 10 minutes.」
+#       「I want to win the FA Cup, proper domestic trophy.」「I want to leave a legacy on this club. I want to go down as a legend to this club, but it comes with obviously winning trophies as well」
+#       London Evening Standard も同じ言葉を「he told the club's official website」として引いている → 本人の言葉の一次はクラブ公式の対談。
+#   ・アーセナル公式「Arteta "delighted" to see Rice sign new contract」（12/8、レアル戦の前日会見）: 「I can confirm that he has signed his deal, and that we are delighted.」「First of all, he fully deserves it」
+#   ・ESPN の試合データ（uefa.champions event=401915367）: 12/9 20:00 UTC（日本時間12月10日 午前5時）エミレーツ・スタジアム、アーセナル対レアル・マドリード。
+# 本人の言葉: あり（クラブ公式の対談。英語を私が日本語にしたもの）。Y。
+# 気をつけた食い違い:
+#   ・「2031年まで」はクラブ公式に無い → 「報道」の札。契約したこと自体は「確定」。
+#   ・出場数: クラブ公式 175、Sky 177 → クラブ公式の175。得点・アシストの数（Sky）は使わない。
+#   ・移籍金: Sky は「£105m」、Arseblog は「£100 million」 → 言わない。給料（サカと並ぶ）も言わない（報道だけ・埋め草）。
+#   ・年齢: 1999年1月14日生まれ（27歳はクラブ公式）。2031年夏で32歳、延長を使えば2032年夏で33歳（Sky の「33まで」と一致）。
+#   ・チャンピオンズリーグ決勝: 昨季5月にPKでPSGに敗れた（本人の言葉と Evening Standard）。題材の一覧の言葉は写していない。
+# 写真（目で見た）: 04＝エミレーツの通路を歩く背番号41の背中（arsenal.com、顔は写らない）／05＝ホームのユニフォームで笑うライス（Arseblog News の主写真、1400x800）／
+#   06＝腕を組んで立つライス（arsenal.com の契約の写真集）／07＝ロッカールームで座るライス、後ろに RICE 41 のシャツ（arsenal.com の舞台裏の記事）。
+#   外した: 01＝Evening Standard の主写真（ページの写真の説明に「Getty」）、02＝対談相手のロメッシュ（別人）、03＝スポーツ・ディレクターのベルタ（別人）。
+#   注意: 04 の画像URLの名前は「london-coln-england-arsenals-declan-rice-at-emi…」と通信社ふうの説明の形。URL と説明に Getty 等の表記は無いので残した（使うのは本文の1行だけ）。
+#   縦切りは 356〜450px 幅でショートでは2.4〜3倍に伸びる（元の写真がこれより大きいものは見つからなかった）。
+# 反応: 0件（作らない）。
+slot: premier
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [デクラン・ライス, アーセナル, アルテタ監督, レアル・マドリード]
+
+short_style: Y
+short_hook_quote: このクラブのレジェンドとして、名前を残したい。
+short_photos:
+  - assets/images/20261209_rice_arsenal_2031/05_v.jpg
+  - assets/images/20261209_rice_arsenal_2031/07_v.jpg
+  - assets/images/20261209_rice_arsenal_2031/06_v.jpg
+short_question: ライスがアーセナルで次に獲るタイトルは、何だと思いますか。
+short_telops: []
+
+theme:
+  id: rice_arsenal_2031
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: デクラン・ライスがアーセナルと新契約。本人が挙げた「次に獲りたいもの」
+  hook: ""
+  question: 新しい契約にサインしたライスは、アーセナルで何を目指すと話したのか
+  takeaway: 契約はクラブの発表で確定、期間は2031年まで（報道）。ライスが挙げたのはリーグの連覇、PKで逃したチャンピオンズリーグ、FAカップ。2031年夏で32歳、選手としていちばん良い時期をアーセナルで過ごすことになる
+
+thumbnail:
+  layout: face
+  line1: デクラン・ライス
+  line2: 名前を残したい
+  tags: [デクラン・ライス, アーセナル]
+  photo: assets/images/20261209_rice_arsenal_2031/05_w.jpg
+  short_photo: assets/images/20261209_rice_arsenal_2031/05_v.jpg
+
+answer: リーグの連覇、PKで逃したチャンピオンズリーグ、FAカップ。タイトルを獲って名前を残したい
+watch: 日本時間12月10日の早朝、チャンピオンズリーグのレアル・マドリード戦（ホーム）
+
+sections:
+  - id: what
+    main: true
+    heading: 新しい契約にサインしたライスは、何を話したのか
+    tier: 確定
+    telop: ライスがアーセナルと新しい長期契約
+    say:
+      - text: アーセナルのデクラン・ライスが、新しい長期契約にサイン。
+      - text: クラブの公式動画で、目標をこう話しました。
+        image: assets/images/20261209_rice_arsenal_2031/05_w.jpg
+      - voice: ライス
+        text: このクラブのレジェンドとして、名前を残したい。
+        emph: true
+      - voice: ライス
+        text: でもそれには、タイトルを獲ることが必要です。
+        cont: true
+      - text: 最初に挙げたのは、昨季に続くプレミアリーグの優勝でした。
+        image: assets/images/20261209_rice_arsenal_2031/07_w.jpg
+      - voice: ライス
+        text: 2年続けて優勝できたら、このチームの本当の姿を見せられる。
+      - text: そして、ヨーロッパ一を決めるチャンピオンズリーグ。
+      - text: 昨季5月の決勝は、PK戦で敗れました。
+        image: assets/images/20261209_rice_arsenal_2031/06_w.jpg
+      - voice: ライス
+        text: PKの前は、あと10分だと思っていた。
+      - voice: ライス
+        text: あのトロフィーは、僕らのものになるって。
+        cont: true
+      - voice: ライス
+        text: 本当に、悔しかった。
+        cont: true
+      - text: さらにもう1つ、イングランドの国内の大会、FAカップも獲りたいと話しています。
+        image: assets/images/20261209_rice_arsenal_2031/04_w.jpg
+    official: true
+    sources:
+      - https://www.arsenal.com/news/declan-rice-signs-new-long-term-arsenal-contract-a4D5N1O4ONge
+      - https://www.arsenal.com/news/five-things-we-spotted-when-rice-met-romesh-apo3O8H85oJE
+      - https://arseblog.news/2026/12/rice-new-deal-wants-trophies/
+      - https://www.standard.co.uk/sport/football/arsenal-fc-rice-fan-moment-new-contract-b1308137.html
+  - id: deal
+    heading: ライスの新しい契約は、いつまでなのか
+    tier: 報道
+    telop: 2031年まで、さらに1年延ばせる選択肢つき
+    say:
+      - text: ライスの前の契約は、2028年の夏まででした。
+      - text: 新しい契約は2031年まで。クラブがさらに1年延ばせる選択肢つき、という報道です。
+      - text: アルテタ監督は、翌日にレアル・マドリード戦を控えた会見で、こう話しています。
+      - voice: アルテタ監督
+        text: 彼はサインしました。私たちはとても喜んでいます。
+      - voice: アルテタ監督
+        text: まず何より、彼はそれにふさわしい。
+        cont: true
+    official: false
+    sources:
+      - https://www.skysports.com/football/news/11661/13519251/declan-rice-contract-arsenal-midfielder-extends-deal-at
+      - https://arseblog.news/2026/12/rice-new-deal-wants-trophies/
+      - https://www.arsenal.com/news/arteta-delighted-to-see-rice-sign-new-contract-a6D7V9A8i7OP
+      - https://www.arsenal.com/news/the-best-photos-from-declan-rices-contract-signing-aOLku5p9bHCH
+      - https://www.arsenal.com/news/behind-the-scenes-as-declan-rice-signs-new-deal-a0OcF8W7YY4T
+      - https://www.arsenal.com/long-read/declan-rice-a-legacy-still-being-written-a3dkd0K6PnIY
+  - id: view
+    viewpoint: true
+    heading: ライスは、アーセナルでどんな3年半を過ごしてきたのか
+    tier: 確定
+    telop: 在籍3季すべてで年間ベストイレブン
+    say:
+      - text: 見立てです。ライスは2023年の夏にウェストハムから加入して、公式戦175試合。
+        card: {type: stats, title: ライスのアーセナルでの3年半, items: [["175", 試合, 公式戦], ["3", 季連続, PFA年間ベストイレブン], ["2", 季連続, クラブの年間最優秀選手]], focus: 2}
+      - text: 選手が選ぶ年間ベストイレブンには、在籍した3季すべてで選ばれました。
+      - text: サポーターが選ぶクラブの年間最優秀選手は、2季連続。
+      - text: 2季続けて選ばれたのは、クラブの歴史で6人目です。
+      - text: いま27歳。2031年の夏には32歳になります。
+        card: none
+      - text: 選手としていちばん良い時期を、アーセナルで過ごすことになります。
+      - text: そして、新しい契約で迎える最初の試合は、日本時間12月10日の早朝。
+      - text: チャンピオンズリーグで、レアル・マドリードをホームに迎えます。
+    official: true
+    sources:
+      - https://www.arsenal.com/news/declan-rice-signs-new-long-term-arsenal-contract-a4D5N1O4ONge
+      - https://www.espn.com/soccer/match/_/gameId/401915367
