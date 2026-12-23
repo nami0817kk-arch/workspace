@@ -275,6 +275,14 @@ def _clause_blocks(s: str, m: list[bool], row_max: int | None = None) -> list[tu
     21字以上は文節の境でなるべく等分して複数ブロックにする。"""
     ROW = row_max or ROW_MAX                               # 本編（横長）は1行20字（storymain）
     sizes = bunsetsu(s)
+    st = 0
+    for i in range(len(sizes) - 1):                         # 「､」は前の文節に付ける（12-23 秀吉if：2行目が「､宇喜多秀家」で始まった）
+        st += sizes[i]
+        if s[st:st + 1] == "､":
+            sizes[i] += 1
+            sizes[i + 1] -= 1
+            st += 1
+    sizes = [n for n in sizes if n]
     fixed = []
     for n in sizes:                                         # 10字を超える文節は10字で切る
         while n > ROW:

@@ -17,11 +17,19 @@ def test_blocks_are_the_narration_and_fit_row_max_two_rows():
     text = "1583年4月、最期の夜を迎える北ノ庄城に、ひとりの女がいました。城を囲む兵たちは、驚いたといいます。"
     bl = M.blocks(text)
     joined = "".join(S.screen_plain(M._btext(b)) for b in bl)
-    assert joined == text.replace("、", "").replace("。", "")
+    assert joined == text.replace("4月、最期", "4月､最期").replace("、", "").replace("。", "")
     for b in bl:
         assert 1 <= len(b.rows) <= 2
         for r in b.rows:
             assert len(S.screen_plain("".join(u.text for u in r))) <= M.ROW_MAX
+
+
+def test_comma_between_kanji_names_stays_on_screen():
+    text = "秀吉は、徳川家康、前田利家、毛利輝元の、3人にあてて書いた。"
+    joined = "".join(S.screen_plain(M._btext(b)) for b in M.blocks(text))
+    assert "徳川家康､前田利家､毛利輝元" in joined and "秀吉は徳川家康" in joined
+    joined = "".join(S.screen_plain(M._btext(b)) for b in M.blocks("慶長5年、1600年の関ヶ原の戦い。"))
+    assert "慶長5年､1600年" in joined
 
 
 def test_short_blocks_unchanged_by_row_max_param():
@@ -168,3 +176,10 @@ def test_figure_is_drawn_from_the_head_of_its_cut():
     for line, t in ((0, 9.9), (1, 12.0), (None, 18.4), (3, 18.4)):
         v._cut_overlays(None, cut, line if line is None else v.lk.sc.lines[line], 1.0, t)
     assert asked == [1, 1, 2, 2]
+
+
+def test_half_width_comma_never_starts_a_row():
+    text = "8月5日。秀吉は、徳川家康、前田利家、毛利輝元、宇喜多秀家、上杉景勝の、5人にあてて、書き付けを残します。"
+    for b in M.blocks(text):
+        for r in b.rows:
+            assert not S.screen_plain("".join(u.text for u in r)).startswith("､")

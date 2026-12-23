@@ -1,0 +1,214 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなった？（scripts/hideyoshi10-if-story.yaml）。chiso/storymain.py が読む。
+# 12-23 前半担当が作成（12/28 12:00 公開予定）。hidetada_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵は割り当てだけ。AI 絵（G01〜G09・M1〜M3）は後半担当が作る（下の ai: の scene が指定。年・場所・季節・年齢・装い・足元を書いてある）。
+#   流用は R01〜R10・REND（元の回は scene の末尾。out/story/<元の回>/main/<キー>.jpg を、この回の main_art_dir に同じキー名で写す）。
+#   実在の人物の顔は実在の肖像（額）か、この回の想像図（秀吉・秀頼）だけ。家康・大老たちの顔は描かない（小さく・後ろ姿・特定しない）。
+#   季節（旧暦。慶長3年は閏月なし）：6〜7月＝夏、8月＝秋のはじめ、9月＝秋、10〜11月＝冬のはじめ（雪なし）、慶長4年閏3月＝春の終わり（新緑）。
+#   屋内は素足（か足袋）・刀を差さない。陣は陣幕と篝火。テント（三角の天幕）は使わない。天守は描かない（慶長3年の伏見城・朝鮮の倭城の姿は確かめていない）。
+#   もしも（分岐1〜3・まとめの頭）は M1〜M3（金色のセピア）を主に出す。M は史実の行に使わない（序章の「もしも」の宣言の行は除く）。
+#   12-23 後半担当の点検表で直した：夏の G01・春の G03／G08 を秋の行から外し、もしもの M を史実の行の額の下地から外し（額の下地は直前の AI 絵）、伏見大地震の絵（38行）を外し、朱印状の絵（日付「五月十八日」が写り、74行目でもパンで入ってくる）は本編から外した。
+#   流用の R03・R04（夕暮れの伏見）は多層の天守が描かれていたので、後半担当が G11・G10（天守なし）を作って差し替えた。R05 は使っていない。
+script: scripts/hideyoshi10-if-story.yaml
+out: hideyoshi10if_story_main
+art_dir: out/story/hideyoshi10-if/main
+main_art_dir: out/story/hideyoshi10-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。
+chapters:
+  0:
+    label: 序章 秀吉が生きていたら、豊臣家は
+    now: null
+    dates: {1: 慶長3年8月10日, 3: 慶長3年5月22日, 4: 慶長3年8月22日, 5: null, 6: 慶長3年8月18日, 7: 慶長3年4月, 8: null}
+  1:
+    label: 第1章 死の8日前、大老たちは何を申し合わせたのか
+    now: 慶長3年6月
+    dates: {16: 慶長3年7月15日, 17: 慶長3年8月5日, 18: null, 19: 慶長3年8月5日, 21: null, 22: 慶長3年8月10日, 26: null, 27: 慶長3年8月18日, 28: null}
+  2:
+    label: 第2章 秀吉は、家康に何を頼んだのか
+    now: null
+    dates: {36: 慶長2年4月11日, 37: null, 40: 慶長3年8月5日, 42: null, 43: 慶長6年, 44: 慶長3年8月5日, 45: null}
+  3:
+    label: 第3章 秀吉が亡くなって、何が変わったのか
+    now: 慶長3年8月22日
+    dates: {51: null, 53: 慶長3年10月, 54: null, 57: 慶長4年閏3月, 59: null, 60: 慶長5年, 61: 慶長8年2月12日, 62: 慶長8年7月, 63: null}
+  4:
+    label: 分岐1 朝鮮の戦は続いたのか
+    now: null
+    dates: {66: 慶長3年3月13日, 74: 慶長3年5月22日, 75: null}
+  5:
+    label: 分岐2 家康は伏見にとどまったのか
+    now: null
+    dates: {}
+  6:
+    label: 分岐3 16歳の秀頼は何になったのか
+    now: null
+    dates: {100: 慶長5年, 101: null}
+  7:
+    label: まとめ もしも秀吉があと10年生きていたら
+    now: null
+    dates: {}
+references:
+  - 東京帝国大学文学部史料編纂所『大日本古文書 家わけ第8 毛利家文書之三』（1922）・東京帝国大学文学部史料編纂所『大日本古文書 家わけ第2 浅野家文書』（1906）・東京帝国大学文学部史料編纂所『大日本古文書 家わけ第5 相良家文書之二』（1918）
+  - 国民精神文化研究所『国史資料集 第3巻（戦国安土桃山時代の文化 上）』（1943）・参謀本部『日本戦史 朝鮮役（文書・補伝）』（1924）
+  - 濱田浩一郎「死期が近づいた秀吉は本当に淀君に翻弄され正気を失っていたのか」（PRESIDENT Online、2023）
+  - 『日本大百科全書（ニッポニカ）』（小学館）・『精選版 日本国語大辞典』（小学館）・『デジタル版 日本人名大辞典+Plus』（講談社）・『改訂新版 世界大百科事典』（平凡社）・『世界大百科事典（旧版）』（平凡社）・『百科事典マイペディア』（平凡社）・『山川 日本史小辞典 改訂新版』（山川出版社）・『ブリタニカ国際大百科事典 小項目事典』（ブリタニカ・ジャパン）（いずれもコトバンク）
+no_tag_from: 115
+ai:
+  G01: {scene: 慶長3年旧暦6〜7月（夏）の昼、山城の伏見城の奥の間（畳・薄い几帳・簾、開いた障子の向こうに夏の庭の濃い緑）。布団に横たわる痩せた老人（秀吉、数え62、想像図。顔は小さく横向き）、枕元に薬の器と湯呑、少し離れて控える侍女1人（小袖・素足）。屋内・刀なし, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 慶長3年旧暦8月（秋のはじめ）の昼、伏見の屋敷の書院（畳・障子・素足・刀は差さない）。肩衣・袴の年配の大名4人（顔は小さく、特定の人に似せない）が、文机に広げた1枚の書き付け（字は読めない）を囲んで低く話し合う。庭の木はまだ緑, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 慶長3年旧暦3〜5月（春から初夏）、朝鮮南岸の海に面した丘の上の日本の城（石垣・板塀・低い櫓。天守は描かない）。海と停泊する和船、塀の内に陣笠・胴丸・草鞋の足軽たち。若葉の山, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 慶長3年旧暦8月末（秋のはじめ）の朝、九州の入り江の船着き場。笠と旅姿（羽織・袴・脚絆・草鞋）の使者2人が、帆を上げる和船に乗り込む。顔は小さく, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 慶長3年旧暦10〜11月（冬のはじめ）の曇り空、朝鮮南岸の浜から沖へ漕ぎ出す、兵を乗せた和船の群れ（遠景）。葉の落ちた木、枯れ草、雪なし, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 慶長3年の秋から冬、摂津の大坂城の御殿の広間（畳・金地の襖・素足）。上段にちょこんと座る幼い子（秀頼、数え6、想像図。小さな直垂姿）と、下段に控える大人の武士たち（後ろ姿・刀なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 初夏（旧暦4〜5月）の畿内の田。裏作の麦が黄色く実り、小袖を端折った百姓たち（素足か草鞋）が鎌で刈る。横で帳面を持つ役人（顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 慶長4年旧暦閏3月（春の終わり、新緑）の昼、伏見城の本丸の大きな門と高い石垣を、城下から見上げる（天守は描かない）。門へ向かう肩衣の武士の小さな列（後ろ姿・草鞋）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 慶長3年旧暦9月（秋）、朝鮮南岸の日本の城の陣屋の板の間（素足、刀は脇に置く）。旅姿の使者が差し出す畳んだ衣の包みと書状を、甲冑の武将（特定の人に似せない・顔は小さく）が両手で受け取る。外に紅葉の始まった山, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。慶長13年ごろ、伏見城の書院（畳・障子・素足・刀なし）。白髪の痩せた老人（秀吉、数え72、想像図）が、向かいに座る若い大名（秀頼、数え16、想像図。直垂）に、和綴じの帳面を開いて見せる, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M2: {scene: もしもの場面（金色のセピア）。慶長4年の春、九州の浦から朝鮮へ漕ぎ出す和船の大船団（遠景）。無地の旗、若葉の岬, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。伏見城の大広間（畳・金地の襖・素足・刀なし）。上段の老いた秀吉（想像図、遠く小さく）の前に、肩衣の大名たちが並んで平伏する（後ろ姿・特定しない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 病床の間。几帳と薬の器、朝の光（人物なし。流用 toshiie-if S06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 灯のもとの文机に広げた書状と筆・硯（読めない筆の跡。流用 toshiie-if S05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G11: {scene: 慶長3年旧暦8月（秋のはじめ）の夕暮れ、伏見の城下から見た城山（高い石垣と1重の低い櫓・塀だけ。天守・多層の楼閣は描かない）。手前に瓦屋根の町並み。人物なし。後半担当が R03（流用の夕暮れの伏見城の遠景に白い多層の天守が描かれていた）の代わりに作った, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 慶長3年旧暦8月（秋のはじめ）の夕暮れ、伏見の宇治川と川舟、岸の葦と柳、遠くに低い城山の石垣と塀（天守・多層の楼閣は描かない）。人物は舟の上に小さく。後半担当が R04（流用の夕暮れの伏見に天守が見えた）の代わりに作った, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 大坂城の本丸の広い座敷。上段の間と灯（人物なし。流用 toshiie-if S02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 座敷に置かれた幼子の遊具（小さな鞠と木の馬。人物なし。流用 hidenaga-if S13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 蝋燭の下で帳簿に書き入れる手元（流用 hidetada-if R06＝fukushima F14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 行灯の下で和本の頁をめくる手（顔なし。流用 hidetada-if R09＝hideaki H08）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND:
+    scene: 終了画面用。夕暮れの大坂の町と川（右半分を空けた構図。天守なし。流用の hidenaga-if S15 に天守とぼかしの帯があったので後半担当が作り直した）
+    crops:
+      left: [1.12, 0.45, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/chosen_hideyoshi_portrait_a.jpg: 《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, paintings/hideyoshi_portrait_seisho_1599.jpg: 《豊臣秀吉像》（賛 西笑承兌）1599年,
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》（伝 狩野探幽）17世紀, paintings/hideyoshi_hideyori_edo.jpg: 《豊臣秀頼像》（伝 花野光明）17世紀,
+  paintings/hideyori_senhime_portrait.jpg: 《千姫姿絵》（部分、弘経寺蔵）江戸時代, paintings/mikata_tokugawa_hidetada_kano.jpg: 《徳川秀忠像》17世紀（狩野派）,
+  paintings/hidenaga_mori_terumoto.jpg: 《毛利輝元像》江戸初期, paintings/toshiie_portrait_toshiie_1.jpg: 《前田利家像》江戸時代,
+  paintings/kanbei_kato_kiyomasa_portrait.jpg: 《加藤清正像》江戸時代, paintings/kanbei_tachibana_muneshige.jpg: 《立花宗茂像》（1643年の原本の写し）,
+  paintings/kanbei_korea_castle_screen.jpg: 《朝鮮軍陣図屏風》江戸時代, paintings/kanbei_korea_campaign_map.jpg: 《文禄・慶長の役 地図》（冨山房）1935年,
+  paintings/mitsunari_hideyoshi_letter_shuin.jpg: 《豊臣秀吉朱印状》桃山時代, paintings/nene_fushimi_earthquake_yoshitoshi.jpg: 月岡芳年《伏見大地震桃山御殿図》1885年,
+  paintings/ieyasu_sekigahara_screen_1854_replica.jpg: 《関ヶ原合戦図屏風》（1854年の写し）, paintings/hidenaga_jurakudai_mitsui.jpg: 《聚楽第図》17世紀中ごろ}
+
+shots:
+  - 0 ai:M1 wide
+  - 1 ai:G02 wide
+  - 2 ai:R01 left
+  - 3 part:paintings/kanbei_korea_castle_screen.jpg wide
+  - 4 ai:G04 wide
+  - 5 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 6 ai:R01 right
+  - 7 frame:paintings/hideyoshi_hideyori_edo.jpg a
+  - 8 ai:R02 wide
+  - 9 ai:R07 wide
+  - 10 ai:M1 left
+  - 11 ai:M1 right
+  - 12 ai:G01 left
+  - 13 ai:G02 left
+  - 14 ai:R01 wide
+  - 15 ai:G01 right
+  - 16 ai:G01 wide
+  - 17 ai:R02 left
+  - 18 ai:R10 wide
+  - 19 ai:R02 wide
+  - 20 ai:R01 right
+  - 21 ai:R10 left
+  - 22 ai:G02 wide
+  - 23 frame:paintings/hidenaga_mori_terumoto.jpg a
+  - 24 ai:G02 right
+  - 25 ai:R01 wide
+  - 26 ai:R10 right
+  - 27 ai:G11 left
+  - 28 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a
+  - 29 frame:paintings/hideyoshi_portrait_seisho_1599.jpg b
+  - 30 ai:R10 wide
+  - 31 frame:paintings/chosen_hideyoshi_portrait_a.jpg b
+  - 32 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 33 ai:R02 right
+  - 34 ai:R10 left
+  - 35 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 36 frame:paintings/hideyori_senhime_portrait.jpg a
+  - 37 frame:paintings/mikata_tokugawa_hidetada_kano.jpg a
+  - 38 ai:G11 right
+  - 39 ai:R02 wide
+  - 40 ai:R10 wide
+  - 41 ai:G10 wide
+  - 42 ai:R02 left
+  - 43 ai:G10 left
+  - 44 ai:R06 wide
+  - 45 ai:R10 right
+  - 46 ai:G11 wide
+  - 47 part:paintings/kanbei_korea_castle_screen.jpg left
+  - 48 ai:G04 wide
+  - 49 ai:R10 left
+  - 50 frame:paintings/kanbei_kato_kiyomasa_portrait.jpg a
+  - 51 ai:G04 right
+  - 52 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 53 ai:G05 wide
+  - 54 ai:G07 left
+  - 55 ai:G07 wide
+  - 56 ai:G06 wide
+  - 57 frame:paintings/toshiie_portrait_toshiie_1.jpg b
+  - 58 ai:G08 wide
+  - 59 ai:G08 left
+  - 60 part:paintings/ieyasu_sekigahara_screen_1854_replica.jpg wide
+  - 61 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 62 ai:R06 right
+  - 63 ai:M1 wide
+  - 64 ai:M1 right
+  - 65 ai:R10 wide
+  - 66 frame:paintings/kanbei_tachibana_muneshige.jpg a
+  - 67 ai:R10 left
+  - 68 ai:R02 wide
+  - 69 frame:paintings/kanbei_korea_campaign_map.jpg a
+  - 70 ai:G03 wide
+  - 71 part:paintings/kanbei_korea_castle_screen.jpg right
+  - 72 ai:G03 left
+  - 73 ai:G03 right
+  - 74 ai:R02 left
+  - 75 ai:R10 right
+  - 76 ai:M2 wide
+  - 77 ai:M2 left
+  - 78 ai:G07 left
+  - 79 ai:G04 left
+  - 80 ai:G02 wide
+  - 81 ai:G01 right
+  - 82 ai:M2 right
+  - 83 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 84 ai:G08 wide
+  - 85 ai:M3 wide
+  - 86 ai:G08 left
+  - 87 ai:M3 left
+  - 88 ai:G10 wide
+  - 89 frame:paintings/hideyoshi_hideyori_edo.jpg b
+  - 90 ai:M3 right
+  - 91 frame:paintings/hideyori_senhime_portrait.jpg a
+  - 92 ai:R10 left
+  - 93 ai:M3 wide
+  - 94 ai:M1 wide
+  - 95 ai:R02 wide
+  - 96 ai:R02 left
+  - 97 ai:R08 wide
+  - 98 ai:R08 left
+  - 99 frame:paintings/hideyoshi_hideyori_edo.jpg a
+  - 100 part:paintings/hidenaga_jurakudai_mitsui.jpg wide
+  - 101 ai:M1 right
+  - 102 ai:M1 wide
+  - 103 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a
+  - 104 part:paintings/ieyasu_sekigahara_screen_1854_replica.jpg left
+  - 105 ai:R10 wide
+  - 106 ai:R02 right
+  - 107 ai:G09 left
+  - 108 ai:M2 wide
+  - 109 ai:M3 left
+  - 110 ai:R02 left
+  - 111 ai:G09 wide
+  - 112 ai:R02 wide
+  - 113 ai:R10 wide
+  - 114 ai:G11 wide
+  - 115 ai:REND left
+  - end ai:REND left
+
+stills:
+  - {line: 0, note: 冒頭}
+  - {line: 22, note: 第1章 申し合わせ}
+  - {line: 58, note: 第3章 伏見城の本丸}
+  - {line: 82, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

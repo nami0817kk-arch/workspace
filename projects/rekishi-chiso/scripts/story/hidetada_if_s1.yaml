@@ -1,0 +1,116 @@
+# 物語完結型ショート 秀忠if s1（2026-12-23）。本編 scripts/hidetada-if-story.yaml（もしも徳川秀忠が関ヶ原に間に合っていたら。12/27 12:00 公開、https://youtu.be/tmEUKpdtpf4）の序章・第4章（本多忠勝の400人）から。12/28 9:00 に予約。
+# 形式は yoshiteru_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（徳川秀忠if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hidetada-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hidetada-if/short/）、
+#   実在の絵は額を縦の画面の帯の下に置き直した版（assets/paintings/hidetadaif_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：決戦の日、忠勝の兵は400人足らず（hidetadaif-03）→ 慶長5年9月15日、雨と霧（02）→ 卜斎記の文（03・22）→ よい家来は息子の忠政について秀忠の供（03）
+#   → 小姓ばかりで先を務めた（03）→ 秀忠の軍こそ本隊、3万8千とも（04）→ 前の日はまだ信濃の本山（08）→ 卜斎記だけ（03）→ もしも（推論）→ 問い。
+# 単一の出どころ：400人・よい家来・小姓ばかりは慶長年中卜斎記だけ → 名を言い、「調べた記録では卜斎記だけ」と言う。
+# 計算：慶長5年＝1600年。9月15日の前の日＝9月14日（笠谷1994の道のり、本山）。
+# もしも：最後から2行目だけ。「もしも」と言ってから、本編の分岐1の推論（息子と家臣が戻る）の範囲で。
+# 季節：慶長5年9月＝旧暦の秋（季節は言わない。当代記の雨と霧だけ）。
+# 理解テスト：①徳川の猛将、本多忠勝の話 ②慶長5年（1600）9月15日、美濃の関ヶ原の決戦で ③よい家来は息子について秀忠の軍に行っていたので、小姓ばかりの400人足らずで戦いの先を務めた ④秀忠の本隊は前の日にまだ信濃にいて、決戦に間に合わなかった
+title: 本多忠勝｜決戦の日、兵は400人足らず
+yt_title: 関ヶ原の決戦の日、本多忠勝の兵は400人にも足りなかった　よい家来は息子について、遅れた徳川秀忠の軍にいた
+description: |-
+  慶長5年、1600年の9月15日、関ヶ原の決戦の日。家康と秀忠に仕えた医師、板坂卜斎の覚え書き『慶長年中卜斎記』は、徳川の猛将、本多忠勝の兵は、雑兵を合わせても400に足りなかった、と書きます。よい家来たちは、息子の本多忠政について、秀忠の供に行っていたので、忠勝は小姓ばかりで、天下分け目の戦いの先を務めた、というのです。
+
+  その秀忠の軍こそが、3万8千とも言われる徳川の本隊でした。本隊は、決戦の前の日には、まだ信濃の本山にいました。（忠勝の400人の話は、調べた記録では『慶長年中卜斎記』だけにあります）
+
+  出どころ：板坂卜斎『慶長年中卜斎記』（1882年刊）、作者不明『当代記』（史籍雑纂 第2、国書刊行会、1912年）、小和田哲男「書き換えが進む関ヶ原の戦い」（2026年）、笠谷和比古『関ケ原合戦 家康の戦略と幕藩体制』（講談社、1994年）。月日は当時の暦のものです。
+
+  本編では、もしも徳川秀忠が関ヶ原に間に合っていたら、徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#本多忠勝', '#関ヶ原の戦い', '#徳川秀忠', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hidetada-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hidetadaif_story_s1
+header:
+  tag: 本多忠勝（徳川の猛将）
+  title: 決戦の日、兵は《400人足らず》
+now:
+- {at: 関ヶ原の決戦の日, text: 慶長5年9月15日　美濃 関ヶ原, point: 1}
+- {at: 決戦の前の日には, text: 9月14日　信濃 本山, point: 0}
+- {at: 忠勝の400人の話, text: 慶長5年9月15日　美濃 関ヶ原, point: 1}
+- {at: ここからは, text: もしもの話（推論）, point: 1}
+timeline:
+- {label: 9月14日}
+- {label: 9月15日}
+shots:
+  ZUB: {kind: real, image: paintings/hidetadaif_vboard_zubyobu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《関ヶ原合戦図屏風》（部分、江戸時代）, must: 関ヶ原の戦いの屏風（額）}
+  TAD: {kind: real, image: paintings/hidetadaif_vboard_tadakatsu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《本多忠勝像》17世紀前半, must: 本多忠勝の肖像（額）}
+  R01: {kind: ai, file: hidetada-if/short/R01.jpg, focus: [0.5, 0.0], move: right, must: 霧の朝の関ヶ原の谷（雨と霧）}
+  R10: {kind: ai, file: hidetada-if/short/R10.jpg, focus: [0.5, 0.0], move: in, must: 文机の巻物と硯（医師の覚え書き）}
+  ZUBa: {kind: real, image: paintings/hidetadaif_vboard_zubyobu.jpg, focus: [0.5, 0.45], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《関ヶ原合戦図屏風》（部分、江戸時代）, must: 屏風の兵（400に足りない）}
+  R02: {kind: ai, file: hidetada-if/short/R02.jpg, focus: [0.5, 0.0], move: left, must: 山の斜面に並ぶ無地の旗と陣幕（よい家来たち）}
+  TAM: {kind: real, image: paintings/hidetadaif_vboard_tadamasa.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《本多忠政像》江戸時代, must: 息子の本多忠政の肖像（額）}
+  TADa: {kind: real, image: paintings/hidetadaif_vboard_tadakatsu.jpg, focus: [0.5, 0.45], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《本多忠勝像》17世紀前半, must: 小姓ばかりで先を務めた忠勝}
+  HB: {kind: ai, file: hidetada-if/short/HB.jpg, focus: [0.3, 0.0], text_y: 0.82, move: left, must: 秋の山あいを進む兵の列と秀忠（徳川の本隊）}
+  G03: {kind: ai, file: hidetada-if/short/G03.jpg, focus: [0.5, 0.0], move: right, must: 木曽の谷の道を進む兵と荷馬の列（前の日、信濃）}
+  R09: {kind: ai, file: hidetada-if/short/R09.jpg, focus: [0.5, 0.0], move: in, must: 和本の頁をめくる手（記録は卜斎記だけ）}
+  M1: {kind: ai, file: hidetada-if/short/M1.jpg, focus: [0.3, 0.0], move: right, must: もしもの場面：関ヶ原へ下りる秀忠の大軍}
+  TADb: {kind: real, image: paintings/hidetadaif_vboard_tadakatsu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《本多忠勝像》17世紀前半, must: 本多忠勝の肖像（問い）}
+lines:
+  # fact: hidetadaif-03
+- 語り: "関ヶ原の決戦の日、徳川の猛将、本多忠勝が率いた兵は、｜《400人にも足りなかった》、という記録がある。"
+  shots: [ZUB, TAD]
+  tone: 強調
+  pause: 0.15
+  # fact: hidetadaif-02
+- 語り: "慶長5年、1600年の9月15日。この日は雨が降り、霧が深かった、と当代記にある。"
+  shot: R01
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-03, hidetadaif-22
+- 語り: "家康と秀忠に仕えた医師の覚え書き、慶長年中卜斎記は、こう書く。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-03
+- 語り: "忠勝の兵は、雑兵を合わせても、400に足りない。"
+  shot: ZUBa
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-03
+- 語り: "よい家来たちは、｜息子の本多忠政について、秀忠の供に行っていた。"
+  shots: [R02, TAM]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-03
+- 語り: "だから忠勝は、小姓ばかりで、天下分け目の戦いの先を務めた。"
+  shot: TADa
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-04
+- 語り: "その秀忠の軍こそが、3万8千とも言われる、徳川の本隊だった。"
+  shot: HB
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-08
+- 語り: "本隊は、決戦の前の日には、まだ信濃の本山にいた。"
+  shot: G03
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-03
+- 語り: "忠勝の400人の話が残るのは、調べた記録では、卜斎記だけだ。"
+  shot: R09
+  tone: しみじみ
+  pause: 0.12
+- 語り: "ここからは、もしもの話。秀忠が間に合っていたら、忠勝のもとには、息子と家臣たちが戻っていたかもしれない。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたが忠勝なら、400人で、先頭に立てますか。"
+  shot: TADb
+  tone: 疑問
+  pause: 0.15

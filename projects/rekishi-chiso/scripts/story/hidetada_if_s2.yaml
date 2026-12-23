@@ -1,0 +1,115 @@
+# 物語完結型ショート 秀忠if s2（2026-12-23）。本編 scripts/hidetada-if-story.yaml（12/27 12:00 公開、https://youtu.be/tmEUKpdtpf4）の第2章（家康の知らせは、いつ届いたのか）から。12/28 11:00 に予約。
+# 形式は yoshiteru_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（徳川秀忠if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hidetada-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hidetada-if/short/）、家康の肖像は額の板（hidetadaif_vboard_ieyasu.jpg）。新しい絵は作らない。
+# 切り口：遅れた理由の川が記録で違う → 安藤 2022：8月29日に使い（13）→ 利根川の川止め、9月9日に小諸（13）→ 徳川実紀は違う（14・24）→ 長雨で木曽川を渡れず3日（14）
+#   → 17日に妻籠で使いに会い大いに驚いた（14）→ 決戦はその2日前の15日（02）→ 使いか軍か・利根川か木曽川か（13・14）→ 笠谷 2000：潤色の印象（15）→ 問い。
+# 計算：慶長5年＝1600年。9月17日 − 9月15日 ＝ 2日前。8月29日 → 9月9日（安藤は「十日後」。日数は言わない）。
+# 単一の出どころ：利根川の川止めは安藤の記事、木曽川で3日・17日妻籠は徳川実紀だけ → どちらも名を言ってから。
+# 季節：慶長5年9月＝旧暦の秋（徳川実紀の「秋霖」＝秋の長雨。語りの「秋の長雨」は引用の言い換え）。
+# 理解テスト：①関ヶ原に遅れた徳川秀忠の話 ②慶長5年（1600）9月、家康の急ぎの知らせが、信濃・木曽の秀忠に届くのが遅れた ③記録によって、足止めされたのは使い（利根川）とも軍（木曽川）とも書かれる ④知らせを受けたのは9日の小諸とも17日の妻籠とも言われ、川の話そのものを潤色と見る研究者もいる
+title: 徳川秀忠｜遅れた理由の川は、どの川か
+yt_title: 徳川秀忠が関ヶ原に遅れた理由の「川」は、記録によって違う　利根川の使いか、木曽川の軍か
+description: |-
+  慶長5年、1600年の秋。関ヶ原の決戦に、徳川秀忠の軍は間に合いませんでした。その理由として、川の話が語られます。
+
+  歴史家の安藤優一郎さんの2022年の記事によれば、家康は8月29日に急ぎの使いを秀忠のもとへ送りましたが、大雨で利根川が増水して川止めになり、使いが信濃の小諸に着いたのは9月9日でした。ところが、江戸幕府が19世紀にまとめた『徳川実紀』は、秋の長雨で秀忠の軍勢が木曽川を渡れず3日とどまり、秀忠は17日に木曽の妻籠で家康の使いに会って大いに驚いた、と書きます。決戦は、その2日前の9月15日に終わっていました。
+
+  歴史学者の笠谷和比古さんは、2000年の本で、川で使いが遅れたという話そのものを、秀忠の遅れを不可抗力として説明するための潤色という印象を拭えない、と書いています。
+
+  出どころ：安藤優一郎（PRESIDENT Online、2022年）、江戸幕府『徳川実紀』第壹編（1904年刊）、笠谷和比古『関ケ原合戦と近世の国制』（思文閣出版、2000年）、作者不明『当代記』（史籍雑纂 第2、国書刊行会、1912年）。月日は当時の暦のものです。
+
+  本編では、もしも徳川秀忠が関ヶ原に間に合っていたら、徳川家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#徳川秀忠', '#関ヶ原の戦い', '#徳川家康', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hidetada-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hidetadaif_story_s2
+header:
+  tag: 徳川秀忠（家康の三男）
+  title: 遅れた理由の川は、《どの川か》
+now:
+- {at: 徳川秀忠が, text: 9月　信濃・木曽, point: 1}
+- {at: 慶長5年, text: 8月29日　使い, point: 0}
+- {at: 9月9日, text: 9月9日　信濃 小諸, point: 1}
+- {at: 秋の長雨, text: 9月　木曽川, point: 1}
+- {at: 17日, text: 9月17日　木曽 妻籠, point: 3}
+- {at: 9月15日に, text: 9月15日　関ヶ原, point: 2}
+- {at: 足止めされた, text: 9月　信濃・木曽, point: 3}
+timeline:
+- {label: 8/29}
+- {label: 9/9}
+- {label: 9/15}
+- {label: 9/17}
+shots:
+  G04: {kind: ai, file: hidetada-if/short/G04.jpg, focus: [0.4, 0.0], move: left, must: 増水した大きな川と、馬を引いて立ち止まる使いの侍}
+  R12: {kind: ai, file: hidetada-if/short/R12.jpg, focus: [0.5, 0.0], move: in, must: 崖の板の橋と下の木曽川の急流}
+  IEY: {kind: real, image: paintings/hidetadaif_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康像》17世紀, must: 徳川家康の肖像（額）}
+  G04a: {kind: ai, file: hidetada-if/short/G04.jpg, focus: [0.35, 0.0], move: right, must: 増水した利根川の岸の使いの侍と馬（川止め）}
+  R09: {kind: ai, file: hidetada-if/short/R09.jpg, focus: [0.5, 0.0], move: in, must: 和本の頁をめくる手（徳川実紀）}
+  G03: {kind: ai, file: hidetada-if/short/G03.jpg, focus: [0.5, 0.0], move: left, must: 秋の長雨、あふれる谷川沿いを進む兵と荷馬の列}
+  G05: {kind: ai, file: hidetada-if/short/G05.jpg, focus: [0.5, 0.0], move: in, must: 木曽の山里で使者の書状を読む秀忠}
+  R01: {kind: ai, file: hidetada-if/short/R01.jpg, focus: [0.5, 0.0], move: right, must: 霧の関ヶ原の谷（決戦は終わっていた）}
+  R12a: {kind: ai, file: hidetada-if/short/R12.jpg, focus: [0.4, 0.0], move: left, must: 木曽川の急流（使いか軍か）}
+  R10: {kind: ai, file: hidetada-if/short/R10.jpg, focus: [0.5, 0.0], move: in, must: 文机の巻物と硯（研究者の本）}
+  R09b: {kind: ai, file: hidetada-if/short/R09.jpg, focus: [0.6, 0.0], move: left, must: 和本の頁（どの記録を信じるか）}
+lines:
+  # fact: hidetadaif-13, hidetadaif-14
+- 語り: "徳川秀忠が関ヶ原に遅れたのは、川のせいだった、と記録は書く。｜ところが、《その川が、記録によって違う》。"
+  shots: [G04, R12]
+  tone: 強調
+  pause: 0.15
+  # fact: hidetadaif-13
+- 語り: "歴史家の安藤優一郎さんによれば、｜慶長5年、1600年の8月29日。家康は、急ぎの使いを、秀忠のもとへ送った。"
+  shots: [R10, IEY]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-13
+- 語り: "ところが、大雨で利根川が増水して、川止めになり、使いが信濃の小諸に着いたのは、9月9日だった。"
+  shot: G04a
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-14, hidetadaif-24
+- 語り: "江戸幕府の歴史書、徳川実紀は、まるで違う。"
+  shot: R09
+  tone: しみじみ
+  pause: 0.12
+  # fact: hidetadaif-14
+- 語り: "秋の長雨で、秀忠に従う軍勢は、木曽川を渡れず、3日とどまった。"
+  shot: G03
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-14
+- 語り: "秀忠は、17日、木曽の妻籠で、家康の使いに会い、大いに驚いた。"
+  shot: G05
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-02, hidetadaif-14
+- 語り: "関ヶ原の決戦は、その2日前の、9月15日に、終わっていた。"
+  shot: R01
+  tone: 重い
+  pause: 0.12
+  # fact: hidetadaif-13, hidetadaif-14
+- 語り: "足止めされたのは、使いか、軍か。川は、利根川か、木曽川か。"
+  shot: R12a
+  tone: 疑問
+  pause: 0.12
+  # fact: hidetadaif-15
+- 語り: "歴史学者の笠谷和比古さんは、川で使いが遅れたという話そのものを疑う。秀忠の遅れを、どうしようもなかったことにするための、潤色という印象を拭えない。"
+  shot: R10
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたは、どの記録を信じますか。"
+  shot: R09b
+  tone: 疑問
+  pause: 0.15
