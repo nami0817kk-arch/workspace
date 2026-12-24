@@ -21,12 +21,12 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  /// 3D の体がある人の名前。まだ無い人は絵で話す。
-  String? get _body => switch (_talk.who) {
-        Who.coach => widget.season.coach == Coach.dante ? 'dante' : null,
+  /// 3D の体の名前（`main.js` の FOLK）
+  String get _body => switch (_talk.who) {
+        Who.coach => widget.season.coach.name,
         Who.noa => 'noa',
         Who.trainer => widget.season.newTrainer ? 'trainer2' : 'trainer',
-        Who.mother => null,
+        Who.mother => 'mother',
       };
   String get _art => switch (_talk.who) { Who.coach => widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
@@ -38,9 +38,7 @@ class _TalkViewState extends State<TalkView> {
   void initState() {
     super.initState();
     final l = _lines.first;
-    if (_body case final b?) {
-      _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'who': b, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
-    }
+    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'who': _body, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
     _act();
   }
 
@@ -51,7 +49,7 @@ class _TalkViewState extends State<TalkView> {
   }
 
   void _act() {
-    if (_body == null || _over) return;
+    if (_over) return;
     final l = _lines[_at];
     _stage.talk({'pose': l.pose, 'mood': l.mood, 'shot': l.shot, 'secs': l.secs, 'away': l.away});
   }
@@ -97,7 +95,7 @@ class _TalkViewState extends State<TalkView> {
     final role = switch (_talk.who) { Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), _ => '' };
     return Stack(children: [
       poster(
-        back: [IgnorePointer(child: _body == null ? still : _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],
+        back: [IgnorePointer(child: _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],
         top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
         bottom: _over
             ? [

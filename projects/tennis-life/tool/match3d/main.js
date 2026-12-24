@@ -14,7 +14,7 @@ const post = m => { if (window.Stage) window.Stage.postMessage(m); else window.o
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
-let renderer, scene, cam, court, room, ball, aim, fx, H, R, OFF = {};
+let renderer, scene, cam, court, room, ball, aim, fx, H, R, foe_, woman, OFF = {};
 // 試合の速さ。1 が実際の時間
 const PACE = 1.3;
 let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
@@ -27,7 +27,7 @@ async function init() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
   court = buildCourt(scene); room = buildRooms(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
   ball.onBounce = () => { if (still) return; const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
-  H = new Player(); R = new Player(NOA); H.wet = R.wet = true;
+  H = new Player(); R = foe_ = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
   // 当たる瞬間のラケット面の場所を、実際に振らせて測る
   H.pos.set(0, 0, 0);
@@ -114,7 +114,7 @@ const CAM = {
   court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
   versus: () => [V(Math.sin(real * .35) * .14, 1.62, -10.9), V(0, 1.2, -7.3), 37],
   // 人と話す。引き（2人）・胸から上・顔
-  talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y; return still.shot === 'wide' ? [V(-.95 + s, 1.55, -10.7), V(.42, 1.02, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
+  talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y * R.size; return still.shot === 'wide' ? still.phone ? near(R, -.22 + s, 3.1, y - .1, y - .3, 36) : [V(-.95 + s, 1.55, -10.7), V(.42, 1.02, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
   lost: () => near(H, -.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
@@ -228,6 +228,9 @@ const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406
 // 4人のまわりの人
 const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin: 0xe9b48e, eye: 0xb98a5e, jacket: 0xe8742c, trim: 0x343a48, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.1, 1.05], head: .95, aged: 1, lids: .16, calm: 'warm' },
   noa: { ...NOA, wear: 'jacket', jacket: 0x24406e, pants: 0x18294a },
+  mira: { sex: 'woman', wear: 'jacket', style: 'hairShort', hair: 0x9a9ea6, skin: 0xffeadb, eye: 0x9a8c84, jacket: 0x2f7d5b, trim: 0xe4eadd, pants: 0x2b3a3a, shoe: 0xffffff, gear: null, build: [1.0, 1.03], head: .93, aged: 1, lids: .14, kind: .3, calm: 'focus' },
+  yuna: { sex: 'woman', wear: 'jacket', style: 'hairPony', hair: 0x34333f, skin: 0xfff0e4, eye: 0x8a7468, jacket: 0x2f6fc0, trim: 0xf4f7fb, pants: 0x23304a, shoe: 0xffffff, gear: null, build: [1.0, 1.04], head: .93, aged: .45, lids: 0, calm: 'warm' },
+  mother: { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: 0x6a4a3c, skin: 0xfff0e2, eye: 0xb0785a, jacket: 0xd98a86, trim: 0xd98a86, pants: 0x4a5670, apron: 0xf6ecd6, shoe: 0xd8c8b0, gear: null, build: [1.02, 1.0], head: .94, aged: .7, lids: .06, kind: .5, calm: 'warm' },
   trainer: { wear: 'jacket', style: 'hairCrop', hair: 0xb9bcc2, skin: 0xf3cfb2, eye: 0x9ab0b8, jacket: 0xf2f5f4, trim: 0x3f9d86, pants: 0x3b5a62, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, .99], head: .97, aged: 1, lids: .22, kind: .6, calm: 'warm' },
   trainer2: { wear: 'jacket', style: 'hairShort', hair: 0x4a3f3a, skin: 0xb98566, eye: 0x9a7a60, jacket: 0x3f9d86, trim: 0xf2f5f4, pants: 0x2b3a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.04], head: .96, aged: 1, lids: .16, kind: .5, calm: 'warm' } };
 // 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
@@ -256,17 +259,18 @@ async function rallying(live) {
 }
 const stage = window.stage = {
   open({ surface: s, indoor, foe, style, noa, top }) {
-    room(null); dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
+    if (woman) woman.root.visible = false; R = foe_; room(null); dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
   async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court' }) {
-    const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
-    dress(s, indoor); room(kind === 'talk' ? spot : null); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+    if (woman) woman.root.visible = false; R = foe_; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    dress(s, indoor); room(kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'talk') {
-      worn = ''; R.paint(FOLK[who]); still.talk = still.full = true; still.shot = 'wide'; R.root.visible = true; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood; R.say = 0;
+      const look = FOLK[who]; if (look.sex) { R.root.visible = false; if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } R = woman; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: spot === 'phone' }); } still.phone = spot === 'phone';
+      worn = ''; R.paint({ ...look, apron: spot === 'home' ? look.apron : null }); still.talk = still.full = true; still.shot = 'wide'; R.root.visible = true; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood; R.say = 0;
       for (const p of [H, R]) p.goal = p.pos.clone(); view = 'talk'; return;
     }
     if (kind === 'lesson') {
@@ -308,7 +312,7 @@ const stage = window.stage = {
   },
   // せりふ1つ。secs のあいだ口が動く。shot は wide・mid・close、tilt は首のかしげ、away は目をそらす
   talk({ pose = 'tHips', mood = 'warm', shot = 'mid', secs = 0, tilt = 0, away = 0 }) {
-    if (!still?.talk) return; if (shot !== still.shot) snap = true; still.shot = shot; still.away = away; H.root.visible = shot === 'wide'; R.gaze = away; R.gesture(pose); R.mood = mood; R.say = secs; R.tilt = tilt;
+    if (!still?.talk) return; if (shot !== still.shot) snap = true; still.shot = shot; still.away = away; H.root.visible = shot === 'wide' && !still.phone; R.gaze = away; R.gesture(pose); R.mood = mood; R.say = secs; R.tilt = tilt;
   },
   sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
   stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
