@@ -2,7 +2,9 @@
 (function (root, make) { if (typeof module === 'object') module.exports = make(require('./races.js'), require('./story.js'), require('./extra.js'), require('./road.js')); else root.Core = make(root.Races, root.Story, root.Extra, root.Road); })(this, function (R, S, X, W) {
   'use strict';
   const { RACES, SCHED, crew } = R, { PEOPLE, MAIN, ARC } = S, { SKILLS, BAD, BETS, CASES } = X;
-  const AB = { climb: '登り', flat: '平地', sprint: 'スプリント', stam: 'スタミナ', tech: '技術', read: '読み' };
+  const AB = { climb: '登り', flat: '平地', sprint: 'スプリント', stam: 'スタミナ', tech: '下り', read: '駆け引き' };
+  const AB_TEXT = { climb: '坂で勝負、エースを引く', flat: '風を切る、1人で逃げる', sprint: 'ゴール前、短い飛び出し', stam: '脚が減りにくい、粘る', tech: '下り、曲がり角、悪い道', read: '集団を読む、脚をためる' };
+  const KINDS = { race: 'レースで効く', day: '大舞台・天気で効く', body: '体と練習に効く' };   // 特技の分け方
   const TYPES = {
     climb: { name: '山の選手', text: '登りで勝負する', ab: 'climb' },
     sprint: { name: 'ゴール前の選手', text: '最後の直線で勝負する', ab: 'sprint' },
@@ -110,7 +112,7 @@
   const skillCost = (s, id) => SKILLS[id].cost.map(c => Math.round(c * (1 - .2 * (s.tip[id] || 0))));
   const affords = (s, c) => Object.keys(PT).every((k, i) => s.pt[k] >= c[i]);
   const pay = (s, c) => Object.keys(PT).forEach((k, i) => { s.pt[k] -= c[i]; });
-  const skillState = (s, id) => has(s, id) ? 'own' : SKILLS[id].from === 'buy' || s.open.includes(id) ? 'open' : 'shut';
+  const skillState = (s, id) => has(s, id) ? 'own' : s.open.includes(id) ? 'open' : 'shut';
   const canBuy = (s, kind, id) => kind === 'ab' ? s.ab[id] < 99 && affords(s, price(s, id)) : kind === 'skill' ? skillState(s, id) === 'open' && affords(s, skillCost(s, id)) : s.bad.includes(id) && affords(s, BAD[id].cost);
   function buy(s, kind, id) {
     if (!canBuy(s, kind, id)) return false;
@@ -122,15 +124,18 @@
   /* おまかせ：覚えられる特技から買い、残りは目指す型を厚めに、安いところから上げる */
   function autoBuy(s) {
     const got = { ab: {}, skill: [] };
-    for (const id in SKILLS) if (SKILLS[id].from !== 'buy' && buy(s, 'skill', id)) got.skill.push(id);
+    for (const id in SKILLS) if (buy(s, 'skill', id)) got.skill.push(id);
     /* 覚えられるのに点が足りない特技があれば、その分は使わずに残す */
-    const want = Object.keys(SKILLS).filter(id => SKILLS[id].from !== 'buy' && skillState(s, id) === 'open').sort((a, b) => s.gold.includes(b) - s.gold.includes(a))[0], hold = want ? skillCost(s, want) : [0, 0, 0];
+    const want = Object.keys(SKILLS).filter(id => skillState(s, id) === 'open').sort((a, b) => s.gold.includes(b) - s.gold.includes(a))[0], hold = want ? skillCost(s, want) : [0, 0, 0];
     const spare = k => price(s, k).every((c, i) => COST[k][i] < .3 || Object.values(s.pt)[i] - c >= hold[i]);
     for (;;) {
       const k = Object.keys(AB).filter(k => canBuy(s, 'ab', k) && spare(k)).sort((a, b) => worth(s, b) - worth(s, a))[0]; if (!k) return got;
       buy(s, 'ab', k); got.ab[k] = (got.ab[k] || 0) + 1;
     }
   }
+  /* 前の版の保存を読むとき：無くした特技（能力を上げるのと同じ効き目だったもの）に使った経験点を返す */
+  const GONE = { draft: [31, 31, 0], slope: [50, 14, 0], line: [0, 14, 42], kick: [50, 0, 11], pace: [0, 53, 8], eye: [0, 11, 45] };
+  function refund(s) { for (const id of s.own) if (GONE[id]) Object.keys(PT).forEach((k, i) => { s.pt[k] += GONE[id][i]; }); s.own = s.own.filter(id => !GONE[id]); return s; }
   const worth = (s, k) => (TYPES[s.type].ab === k ? 1.5 : k === 'climb' ? 1.2 : 1) * (100 - s.ab[k]) / price(s, k).reduce((a, b) => a + b);
   const skillOf = who => Object.keys(SKILLS).find(id => SKILLS[id].from === who);
   /* 人から特技のきっかけをもらう。2回目からは安くなる。gold はその人の話を最後まで進めたとき */
@@ -385,5 +390,5 @@
     if (s.month === 4) { s.year++; s.km = 0; s.qualified = false; s.body.h += s.year === 2 ? 2 : 1; s.body.w = Math.round(s.body.h * s.body.h * .00204); }
   }
   const toRace = s => { const t = { ...s }; for (let n = 0; n < 12; n++) { const id = raceOf(t); if (id) return { id, n, name: t.month === 8 && n ? '夏の大一番' : RACES[id].name.split('　')[0] }; if (t.year === 3 && t.month === 9) return null; t.month = t.month % 12 + 1; if (t.month === 4) t.year++; } return null; };
-  return { AB, TYPES, GIFTS, HINT, POWER, SPEND, RACES, PEOPLE, ARC, MAIN, PT, MENU, FAV, SKILLS, BAD, BETS, CASES, newGame, gather, inviteList, invite, shines, bondOf, away, outlook, train, price, skillCost, skillState, skillOf, canBuy, buy, autoBuy, teach, unlock, gainBad, reveal, formWord, apply, odds, oddsWord, settle, startRace, able, blessed, costOf, chance, word, decide, finish, nextBeat, placeOf, behind, ROAD: W, raceOf, clamp, pickOf, nth, overall, members, standing, roleName, kind, mainEvent, planEvent, arcOf, closeArc, betOf, nextArc, meet, offers, real, nextHalf, nextMonth, toRace };
+  return { AB, AB_TEXT, KINDS, refund, TYPES, GIFTS, HINT, POWER, SPEND, RACES, PEOPLE, ARC, MAIN, PT, MENU, FAV, SKILLS, BAD, BETS, CASES, newGame, gather, inviteList, invite, shines, bondOf, away, outlook, train, price, skillCost, skillState, skillOf, canBuy, buy, autoBuy, teach, unlock, gainBad, reveal, formWord, apply, odds, oddsWord, settle, startRace, able, blessed, costOf, chance, word, decide, finish, nextBeat, placeOf, behind, ROAD: W, raceOf, clamp, pickOf, nth, overall, members, standing, roleName, kind, mainEvent, planEvent, arcOf, closeArc, betOf, nextArc, meet, offers, real, nextHalf, nextMonth, toRace };
 });

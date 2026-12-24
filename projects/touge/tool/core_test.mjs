@@ -82,7 +82,7 @@ test('どの遊び方でも3年間進み、選び方で結果が変わる', () =
   const skills = mean(R.support, s => s.own.length); assert.ok(skills > 4 && skills < 10, '特技の数 ' + skills);
   const all = [...Object.values(R).flat(), ...run('rest', 60)];
   for (const r of ['1ace', '2ace', '3ace', '3sub']) assert.ok(all.some(s => s.roles.includes(r)), r + ' になる人がいる');
-  for (const id in C.SKILLS) if (C.SKILLS[id].from !== 'buy') assert.ok(all.some(s => s.open.includes(id)), 'だれも覚えられない特技 ' + id);
+  for (const id in C.SKILLS) assert.ok(all.some(s => s.open.includes(id)), 'だれも覚えられない特技 ' + id);
 });
 test('部の事情が変わっても最後まで進み、廃部の話では遠征が消えることがある', () => {
   for (const p in C.CASES) for (const st of ['support', 'random']) run(st, 40, p);
@@ -93,6 +93,10 @@ test('経験点が足りないものは買えず、買うとちょうど減る',
   const s = C.newGame('', 'climb', seeded(3)); assert.equal(C.buy(s, 'ab', 'climb'), false); assert.equal(C.buy(s, 'skill', 'last'), false);
   s.pt = { leg: 200, body: 200, head: 200 }; assert.equal(C.buy(s, 'skill', 'last'), false, '教わっていない特技は買えない');
   C.teach(s, 'hayase'); const c = C.skillCost(s, 'last'); assert.ok(C.buy(s, 'skill', 'last')); assert.equal(s.pt.leg, 200 - c[0]); assert.equal(C.buy(s, 'skill', 'last'), false, '2回は買えない');
+});
+test('無くした特技に使った経験点は、前の版の保存を読むときに返る', () => {
+  const s = C.newGame('', 'climb', seeded(4)); s.own = ['slope', 'spin']; s.pt = { leg: 1, body: 2, head: 3 }; C.refund(s); assert.deepEqual(s.own, ['spin']); assert.deepEqual(s.pt, { leg: 51, body: 16, head: 3 }); C.refund(s); assert.equal(s.pt.leg, 51);
+  for (const id in C.SKILLS) assert.ok(C.KINDS[C.SKILLS[id].kind], id); for (const k in C.AB) assert.ok(C.AB_TEXT[k], k);
 });
 test('文章のもれ: 人の絵・札の置き換え・選んだ結果がそろっている', () => {
   const files = n => existsSync(new URL('../assets/game/' + n + '.jpg', import.meta.url));

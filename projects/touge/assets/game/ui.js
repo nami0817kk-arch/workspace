@@ -1,5 +1,5 @@
 // 画面と進行。決まり（数字）は core.js、文章は story.js・races.js・extra.js、3D は scene.js、音は sound.js
-// 途中保存（v3）：半月の初めの状態と乱数の種、その半月に選んだものの列を残す。開き直すと、選んだ列を表示なしで流して同じ場面まで進める。
+// 途中保存（v4）：半月の初めの状態と乱数の種、その半月に選んだものの列を残す。開き直すと、選んだ列を表示なしで流して同じ場面まで進める。
 (function () {
   'use strict';
   const C = window.Core, $ = i => document.getElementById(i), P = C.PEOPLE, Snd = window.Sound;
@@ -10,9 +10,9 @@
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
-  const keep = () => store(`{"v":3,"meta":${JSON.stringify(meta)},"seed":${base.seed},"s":${base.s},"picks":${JSON.stringify(picks)}}`);
+  const keep = () => store(`{"v":4,"meta":${JSON.stringify(meta)},"seed":${base.seed},"s":${base.s},"picks":${JSON.stringify(picks)}}`);
   function checkpoint() { base = { seed, s: JSON.stringify(s) }; picks = []; at = 0; keep(); }
-  const keepMeta = () => base ? keep() : store(JSON.stringify({ v: 3, meta }));
+  const keepMeta = () => base ? keep() : store(JSON.stringify({ v: 4, meta }));
   /* 選ぶところは必ずここを通す。返す値は番号か文字だけ */
   async function input(ask) {
     if (replay()) return picks[at++];
@@ -195,16 +195,21 @@
       .forEach(([a, b, c]) => { const t = el('dt', '', a); t.append(el('small', '', c)); dl.append(t, el('dd', '', b)); });
     const more = el('details', 'card'); more.append(el('summary', '', '詳しく（本物の数値）'), dl);
     const cost = c => { const d = el('span', 'cost'); d.append(...Object.keys(C.PT).map((k, i) => c[i] ? el('span', PTC[k], C.PT[k] + c[i]) : null).filter(Boolean)); return d; };
-    const abOf = k => { const d = el('div', 'ab'), m = el('div'), n = el('span', 'n', C.AB[k]), v = Math.floor(s.ab[k]), b = button('＋', 'plus', () => act?.(['buy', 'ab', k])); if (s.known.includes(k)) n.append(el('em', '', '素質')); b.setAttribute('aria-label', C.AB[k] + 'を1上げる'); b.disabled = !C.canBuy(s, 'ab', k); m.append(n, el('b', '', v), cost(C.price(s, k))); d.append(letter(v), m, b); return d; };
-    const from = id => { const f = C.SKILLS[id].from; return f === 'do' ? '条件：' + C.SKILLS[id].need : f === 'buy' ? '' : P[f] && known().includes(f) ? P[f].call + 'から教わる' : 'まだ会っていない人から教わる'; };
+    const abOf = k => { const d = el('div', 'ab'), m = el('div'), n = el('span', 'n', C.AB[k]), v = Math.floor(s.ab[k]), b = button('＋', 'plus', () => act?.(['buy', 'ab', k])); if (s.known.includes(k)) n.append(el('em', '', '素質')); b.setAttribute('aria-label', C.AB[k] + 'を1上げる'); b.disabled = !C.canBuy(s, 'ab', k); m.append(n, el('b', '', v), cost(C.price(s, k))); d.append(letter(v), m, b, el('span', 'does', C.AB_TEXT[k])); return d; };
+    const from = id => { const f = C.SKILLS[id].from; return f === 'do' ? '条件：' + C.SKILLS[id].need : P[f] && known().includes(f) ? P[f].call + 'から教わる' : 'まだ会っていない人から教わる'; };
     const ids = Object.keys(C.SKILLS), by = w => ids.filter(id => C.skillState(s, id) === w), info = el('div', 'info');
     const tell = (id, bad) => {
       const x = (bad ? C.BAD : C.SKILLS)[id], st = bad ? 'bad' : C.skillState(s, id), d = el('div'); d.append(el('b', '', x.name + (st === 'own' ? '（覚えた）' : '')), (st === 'shut' ? from(id) + '。' : '') + x.text); info.replaceChildren(d);
       if (st === 'open' || bad) { const c = bad ? x.cost : C.skillCost(s, id), k = bad ? 'bad' : 'skill', b = button(bad ? '直す' : '覚える', 'sub3', () => act?.(['buy', k, id])); b.disabled = !C.canBuy(s, k, id); b.append(cost(c)); info.append(b); }
     };
     const plates = [], plate = (id, cls, bad) => { const b = button((bad ? C.BAD : C.SKILLS)[id].name, cls, () => { plates.forEach(x => x.setAttribute('aria-pressed', x === b)); tell(id, bad); }); plates.push(b); return b; };
-    const sk = el('div', 'sk'), more2 = el('div', 'sk'), shut = el('details'), open = by('open').sort((a, b) => (C.SKILLS[a].from === 'buy') - (C.SKILLS[b].from === 'buy')); info.append(el('div', '', '特技を押すと、効き目と、覚えるのに要る経験点が出ます。'));
-    sk.append(...by('own').map(id => plate(id, s.gold.includes(id) ? 'gold' : '')), ...s.bad.map(id => plate(id, 'bad', true)), ...open.map(id => plate(id, 'can'))); more2.append(...by('shut').map(id => plate(id, 'shut'))); shut.append(el('summary', '', 'まだ覚えられない特技（' + by('shut').length + '）'), more2);
+    const sk = el('div'), more2 = el('div'), shut = el('details'); info.append(el('div', '', '特技を押すと、効き目と、覚えるのに要る経験点が出ます。'));
+    const group = (box, name, list) => { if (!list.length) return; const g = el('div', 'sk'); g.append(...list); box.append(el('p', 'kind', name), g); }, of = k => id => C.SKILLS[id].kind === k;
+    for (const k in C.KINDS) {
+      group(sk, C.KINDS[k], [...by('own').filter(of(k)).map(id => plate(id, s.gold.includes(id) ? 'gold' : '')), ...by('open').filter(of(k)).map(id => plate(id, 'can'))]); group(more2, C.KINDS[k], by('shut').filter(of(k)).map(id => plate(id, 'shut')));
+    }
+    group(sk, '悪い癖', s.bad.map(id => plate(id, 'bad', true))); if (!sk.childElementCount) sk.append(el('p', 'soft', 'まだ、特技はない。人と仲良くなるか、条件を満たすと覚えられる。'));
+    shut.append(el('summary', '', 'まだ覚えられない特技（' + by('shut').length + '）'), more2);
     const top = el('div', 'top'), nm = el('div'), bd = el('div', 'badge', '部内'), all = C.overall(s), up = (Math.max(2, Math.floor(all / 10)) + 1) * 10;
     nm.append(el('span', 'st', s.name), el('span', 'tag', s.year + '年・' + C.TYPES[s.type].name)); bd.append(el('b', '', st.rank + '番手'), C.roleName(s)); top.append(img('me_grit.webp', 'me'), nm, points(), bd);
     const abs = el('div', 'abs'), tot = el('div', 'ab'), td = el('div', '', '総合'), auto = button('おまかせで育てる', 'go', () => act?.(['auto'])); abs.append(...Object.keys(C.AB).map(abOf));
@@ -474,7 +479,7 @@
   (async () => {
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; } }; // 点検用
-    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.v === 2) { saved.v = 3; saved.picks = []; } if (saved && saved.v !== 3) saved = null; if (saved) { Object.assign(meta, saved.meta); if (!saved.s) saved = null; else { base = { seed: saved.seed, s: JSON.stringify(saved.s) }; picks = saved.picks; at = picks.length; } } } catch (e) { console.error(e); }
+    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && (saved.v === 2 || saved.v === 3)) { saved.v = 4; saved.picks = []; if (saved.s) C.refund(saved.s); } if (saved && saved.v !== 4) saved = null; if (saved) { Object.assign(meta, saved.meta); if (!saved.s) saved = null; else { base = { seed: saved.seed, s: JSON.stringify(saved.s) }; picks = saved.picks; at = picks.length; } } } catch (e) { console.error(e); }
     Snd.set(meta); const cont = await title(saved);
     if (cont) { s = saved.s; seed = saved.seed; at = 0; }
     for (;;) {
