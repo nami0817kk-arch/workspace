@@ -136,8 +136,8 @@ void main() {
           final trouble = career.slumping || career.aching;
           await once('season', '${career.quarter} ${career.onMain} $trouble');
           if (career.canRetire && career.age >= 46) {
-            await tap(tester, find.text(retireOption));
-            await tap(tester, find.text(retireYes));
+            await tap(tester, find.text(career.touring ? retireOption : toTeach));
+            await tap(tester, find.text(career.touring ? retireYes : toTeach).last);
             continue;
           }
           await tap(tester, find.text(career.stances[career.quarter == Quarter.off && career.age % 6 == 0 ? 2 : 1].label));
@@ -145,8 +145,7 @@ void main() {
         } else if (shown(find.byType(BeatView))) {
           final b = career.beats.first;
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
-          final teach = find.text(roadOptions.last);
-          await tap(tester, shown(go) ? go : shown(teach) && career.year > 3 ? teach : within(BeatView, Panel).first);
+          await tap(tester, shown(go) ? go : within(BeatView, Panel).first);
         } else if (shown(find.text(decisionsHeading))) {
           await once('summary', career.tournament!.event.name);
           await tester.scrollUntilVisible(go, 300, scrollable: within(PlayView, Scrollable).first);

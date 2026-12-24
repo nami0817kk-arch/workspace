@@ -25,10 +25,10 @@ class _SeasonViewState extends State<SeasonView> {
       context: context,
       builder: (dialog) => AlertDialog(
         backgroundColor: paper,
-        content: const Text(retireAsk),
+        content: Text(c.touring ? retireAsk : toTeachAsk),
         actions: [
           TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text(cancelLabel)),
-          TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: const Text(retireYes)),
+          TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: Text(c.touring ? retireYes : toTeach)),
         ],
       ),
     );
@@ -45,7 +45,7 @@ class _SeasonViewState extends State<SeasonView> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (c.history.isEmpty) const Text(notebookEmpty, style: small),
         // 冬は、これまでの年を振り返る
-        for (final x in c.history.reversed.take(4)) _cells([ageLabel(15 + x[0]), historyLine(x[1] == 1, x[6], x[5])], bold(14)),
+        for (final x in c.history.reversed.take(4)) _cells([ageLabel(15 + x[0]), x[1] == 2 ? roadLine(x[4], x[5]) : historyLine(x[1] == 1, x[6], x[5])], bold(14)),
       ]);
     }
     final rank = c.moneyRank;
@@ -64,12 +64,19 @@ class _SeasonViewState extends State<SeasonView> {
     ]);
   }
 
+  /// 教え子の帳面。
+  Widget _pupil() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('${c.pupilName}　${ageLabel(c.pupil[1])}', style: title(21)),
+        const SizedBox(height: 4),
+        for (final (k, v) in [(pupilSkill, pupilSkills[(c.pupil[2] ~/ 20).clamp(0, 4)]), (pupilTrust, pupilTrusts[c.pupil[3] ~/ 2]), (pupilWins, times(c.pupil[4]))]) _cells([k, v], bold(14.5)),
+      ]);
+
   @override
   Widget build(BuildContext context) {
-    final h = c.hero, q = c.quarter.index;
+    final h = c.hero, q = c.quarter.index, teach = c.road == Road.teacher;
     return LayoutBuilder(
       builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', tourLabel(c.onMain), fatigueLabel(c.fatigue)], end: SelfButton(c)),
+        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1], if (!teach) fatigueLabel(c.fatigue)], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
             ArtHeader(h.art(c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
@@ -77,17 +84,28 @@ class _SeasonViewState extends State<SeasonView> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  Expanded(child: Text(notebookTitle(c.proNo), style: title(19))),
+                  Expanded(child: Text(c.touring ? notebookTitle(c.proNo) : roadBook(c.road.index - 1, c.roadYears), style: title(19))),
                   if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
                 ]),
                 const SizedBox(height: 6),
-                Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: _book()),
-                if (c.caddie case final x?)
+                Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
+                if (c.caddie case final x? when !teach && c.quarter != Quarter.off)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(children: [Portrait(h.art(x.art), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(c.caddieNote), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
                   ),
-                Text(quarterAsks[q], style: title(19)),
+                if (c.quarter == Quarter.off && !teach) ...[
+                  const SizedBox(height: 10),
+                  Text(outlookHeading, style: bold(13, turf)),
+                  for (final (face, text) in c.outlookLines)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Row(children: [Portrait(h.art(face), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(text), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
+                    ),
+                  const SizedBox(height: 10),
+                ],
+                if (teach) const SizedBox(height: 10),
+                Text(teach ? teachAsk : quarterAsks[q], style: title(19)),
                 const SizedBox(height: 6),
                 for (final s in c.stances)
                   Padding(
@@ -97,13 +115,13 @@ class _SeasonViewState extends State<SeasonView> {
                       onTap: () => setState(() => _picked = s),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Text(s.label, style: bold(16)),
+                        Row(children: [Expanded(child: Text(h.say(s.label), style: bold(16))), if (s.rare) const Tag(rareTag, gold)]),
                         for (final (k, text, color) in [(stanceGood, s.gain, turf), (stanceBad, s.cost, clay)])
-                          Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(12, color)), TextSpan(text: text, style: small)])),
+                          Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(12, color)), TextSpan(text: h.say(text), style: small)])),
                       ]),
                     ),
                   ),
-                if (c.canRetire) TextButton(onPressed: _retire, child: Text(retireOption, style: bold(14.5, clay))),
+                if (c.canRetire) TextButton(onPressed: _retire, child: Text(c.touring ? retireOption : toTeach, style: bold(14.5, clay))),
               ]),
             ),
           ]),

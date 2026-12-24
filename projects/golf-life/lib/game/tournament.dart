@@ -48,8 +48,11 @@ class Choice {
   Odds odds({bool focus = false}) => Odds.of(focus ? focused : percent);
 }
 
+/// 前に同じ場面で打った一打。[ago] は何年前か、[pick] は選んだ手、[rival] はそのとき隣にいた相手。
+typedef Past = ({int ago, bool ok, int pick, int rival});
+
 class Moment {
-  Moment(this.title, this.when, this.scene, this.choices, {this.rivalNote = '', this.lie = 0, this.advice, this.voice});
+  Moment(this.title, this.when, this.scene, this.choices, {this.rivalNote = '', this.lie = 0, this.advice, this.voice, this.past, this.memory = ''});
   final String title, when;
   final Scene scene;
   final List<Choice> choices;
@@ -65,6 +68,10 @@ class Moment {
 
   /// 声をかけてくれる人との関係。
   final Trait? voice;
+
+  /// 前の一打と、それを思い出す文。親が外した場面なら、文だけがある。
+  final Past? past;
+  final String memory;
 }
 
 class Decision {
@@ -82,6 +89,9 @@ class Decision {
   /// パーとの差。続きの1打目では、まだ決まらない。
   int get delta => isFirst ? 0 : (succeeded ? choice.option.good : choice.option.bad);
   double get percent => focused ? choice.focused : choice.percent;
+
+  /// 前に外した場面を、今度は決めたか。
+  bool get overcame => succeeded && moment.past?.ok == false;
 }
 
 class Entrant {
@@ -101,12 +111,12 @@ enum Outcome { won, playoffLost, finished }
 ///
 /// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
-  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0, this.burden = 0}) : _rng = random ?? Random() {
+  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0, this.burden = 0, this.past = const {}, this.parentMisses = const {}}) : _rng = random ?? Random() {
     me = Entrant(you, event.fit(hero), isHero: true);
-    rival = Entrant(rivalNames[rivalWho], event.level + 1 + rivalForm, isRival: true);
+    rival = Entrant(rivalNames[rivalWho], event == threeHoles ? me.skill + 1 : event.level + 1 + rivalForm, isRival: true);
     second = secondWho == null ? null : Entrant(rivalNames[secondWho!], event.level + 3, isRival: true);
     final names = [...fieldNames]..shuffle(_rng);
-    entrants = [me, rival, ?second, for (final n in names) Entrant(n, event.field + _gauss() * 3)];
+    entrants = [me, rival, ?second, if (event != threeHoles) for (final n in names) Entrant(n, event.field + _gauss() * 3)];
     _chains = [_rng.nextBool(), _rng.nextBool()];
     if (!_chains.contains(true)) _chains[_rng.nextInt(2)] = true;
     if (event.mini) focus = 1;
@@ -141,6 +151,10 @@ class Tournament {
 
   /// 名選手の子が背負う、よけいな重圧。
   final double burden;
+
+  /// 前に打った場面と、親が外した場面（場面の名前と、親の年）。
+  final Map<String, Past> past;
+  final Map<String, int> parentMisses;
   final Random _rng;
   late final Entrant me, rival;
   late final Entrant? second;
@@ -255,7 +269,7 @@ class Tournament {
   Moment _regularMoment(int hole) {
     final last = day == lastDay && hole == holes;
     final (title, pressure) = event.mini
-        ? (last ? titleKidsLast : titleKids, last ? 4.0 : 1.0)
+        ? (last ? titleKidsLast : event == kidsCup ? titleKids : titleThree, last ? 4.0 : 1.0)
         : day == 1
         ? (titleDay1, 2.0)
         : last
@@ -279,9 +293,14 @@ class Tournament {
     final scene = pool[_rng.nextInt(pool.length)];
     _seen.add(scene);
     final close = day == lastDay && (rival.total - me.total).abs() <= 4 && !_playoff;
-    final choices = [for (final (i, o) in scene.options.indexed) _choice(scene, o, scene.optionText(i), max(0, pressure + burden), lie)];
+    final was = past[scene.id], parent = was == null ? parentMisses[scene.id] : null;
+    // 氷室は、前にここで選んだ手を覚えている
+    final read = was != null && rivalWho == 0 && was.rival == 0 && day == lastDay ? was.pick : -1;
+    final shade = was == null ? (parent == null ? 0 : 4) : was.ok ? 5 : -6;
+    final choices = [for (final (i, o) in scene.options.indexed) _choice(scene, o, scene.optionText(i), max(0, pressure + burden), lie + shade, read: i == read)];
     return Moment(title, when, scene, choices,
-        rivalNote: close && lie == 0 && scene.role != Role.trouble ? rivalHole(rivalShort[rivalWho], rival.last) : '', lie: lie, advice: _advise(scene, choices), voice: _voice(scene));
+        rivalNote: close && lie == 0 && scene.role != Role.trouble ? rivalHole(rivalShort[rivalWho], rival.last) : '', lie: lie, advice: _advise(scene, choices), voice: _voice(scene),
+        past: was, memory: was != null ? memoryText(was.ok, was.ago) : parent != null ? parentMissText(parent) : '');
   }
 
   /// この場面で力をくれる人。
@@ -302,9 +321,10 @@ class Tournament {
         Talent.touch => s.phase == Phase.putt,
       };
 
-  Choice _choice(Scene s, Option o, String label, double pressure, int lie) {
+  Choice _choice(Scene s, Option o, String label, double pressure, int lie, {bool read = false}) {
     final marks = <Mark>[];
-    final p = percentOf(s, o, pressure, marks: marks) + lie;
+    final p = percentOf(s, o, pressure, marks: marks) + lie - (read ? 7 : 0);
+    if (read) marks.add((text: markRead, good: false, power: 12));
     // 何も特別なことがなくても、決め手と怖い所を1つずつ言えるようにする
     final skill = hero[o.ability] - event.level;
     marks
@@ -431,7 +451,7 @@ class Tournament {
       : (Role.trouble, o.bad == 2 ? -8 : 0);
 
   void _endDay() {
-    if (event.mini) {
+    if (event == kidsCup) {
       // 初めての大会は、優勝した氷室に、ちょうど1打届かない
       for (final e in entrants) {
         if (!e.isHero) e.total = max(e.total, me.total);
@@ -441,7 +461,7 @@ class Tournament {
       outcome = Outcome.finished;
       return;
     }
-    if (day < days) {
+    if (day < lastDay) {
       call = dayEnd(day, me.round);
     } else if (gap == 0 && !isTest) {
       _playoff = true;

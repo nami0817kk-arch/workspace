@@ -57,6 +57,20 @@ class YearEnd extends StatelessWidget {
                   ],
                 ]),
               ],
+              if (c.ways.isNotEmpty) ...[
+                _head(waysHeading),
+                for (final w in c.ways)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(children: [
+                      SizedBox(width: 50, child: Text(ageLabel(15 + w[2]), style: bold(13, clay))),
+                      Expanded(child: Text(Way.values[w[1]].label, style: bold(14))),
+                      if (w[3] == 0 || w[3] == 1) Tag(wayMarks[w[3]], w[3] == 1 ? turf : navy),
+                    ]),
+                  ),
+              ],
+              _head(leftHeading),
+              Text(leftNote(c.legacy.homework(female: h.female).name)),
               _head(yearTraits),
               if (h.traits.isEmpty) const Text(noTraits, style: small),
               for (final t in h.traits) TraitLine(h.say(t.label), h.say(t.note)),
@@ -112,8 +126,10 @@ class YearEnd extends StatelessWidget {
               for (final (k, v) in [
                 (statTest, passed == null ? neverPassed : passedAt(passed.age)),
                 (h.say(statDuel), duelStat(c.duels[0][0], c.duels[0][1])),
+                if (c.records.where((r) => r.event == amateurCup).map((r) => r.rank).fold<int?>(null, (a, b) => a == null || b < a ? b : a) case final n?) (statAmateur, place(n)),
+                if (c.pupil.isNotEmpty) (statPupil, times(c.pupil[4])),
                 if (c.pro) ...[
-                  (statYears, years(c.history.length)),
+                  (statYears, years(c.history.where((x) => x[1] != 2).length)),
                   (statWins, times(c.wins)),
                   if (c.majors > 0) (statMajors, times(c.majors)) else if (c.bestMajor case final n?) (statBest, place(n)),
                   (statPrize, yen(c.earned)),

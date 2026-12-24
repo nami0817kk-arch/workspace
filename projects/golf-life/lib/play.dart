@@ -165,6 +165,7 @@ class _PlayViewState extends State<PlayView> {
           _Says(_t.hero.art(v == Trait.fatherLine ? 'father' : rivalArts[_t.rivalWho]), _t.hero.say(tieCalls[v.index - Trait.coachRhythm.index]))
         else if (m.rivalNote.isNotEmpty)
           _Says(_t.hero.art(rivalArts[_t.rivalWho]), m.rivalNote),
+        if (m.memory.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_t.hero.say(m.memory), style: bold(13.5, m.past?.ok == true ? turf : clay))),
         const SizedBox(height: 6),
         for (final (i, c) in m.choices.indexed)
           Padding(
@@ -186,6 +187,7 @@ class _PlayViewState extends State<PlayView> {
           Text(d.succeeded ? success : failure, style: bold(15, color)),
           Text(d.isFirst ? lieName(d.succeeded, o.good, o.bad) : resultName(d.delta), style: title(30, color)),
           Text(d.choice.label),
+          if (d.overcame) Text(overcameShot, style: bold(15, gold)),
           if (_focusBack) Text(focusBack, style: bold(15, gold)),
           if (_t.caddie case final c? when !d.isFirst) _Says(_t.hero.art(c.art), caddieCheers[d.succeeded ? 0 : 1][_t.decisions.length % 3]),
           if (_t.call.isNotEmpty) Text(_t.call, style: bold(16)),

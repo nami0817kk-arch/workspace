@@ -71,16 +71,14 @@ Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retir
     } else if (_shown(find.byType(SeasonView))) {
       final c = tester.widget<SeasonView>(find.byType(SeasonView)).career;
       if (c.canRetire && c.age >= retire) {
-        await _tap(tester, find.text(retireOption));
-        await _tap(tester, find.text(retireYes));
+        await _tap(tester, find.text(c.touring ? retireOption : toTeach));
+        await _tap(tester, find.text(c.touring ? retireYes : toTeach).last);
         continue;
       }
       await _tap(tester, find.text(c.stances[rng.nextInt(3)].label));
       await _tap(tester, find.text(goSeason));
     } else if (_shown(find.byType(BeatView))) {
-      // 3年目からは、別の道を選んで終わらせる
-      final teach = find.text(roadOptions.last);
-      await _tap(tester, _shown(go) ? go : _shown(teach) && months > 50 ? teach : _in(BeatView, Panel).at(rng.nextInt(_in(BeatView, Panel).evaluate().length)));
+      await _tap(tester, _shown(go) ? go : _in(BeatView, Panel).at(rng.nextInt(_in(BeatView, Panel).evaluate().length)));
     } else if (_shown(find.text(decisionsHeading))) {
       await tester.scrollUntilVisible(go, 200, scrollable: _in(PlayView, Scrollable).first);
       await _tap(tester, go);

@@ -7,6 +7,7 @@ import 'scenes.dart';
 import 'tournament.dart';
 
 part 'pro.dart';
+part 'roads.dart';
 part 'season.dart';
 
 /// 試合の負けから出る課題。3回向き合うと乗り越える。
@@ -82,8 +83,8 @@ class Record {
   bool get passed => event.pass > 0 && rank <= event.pass;
 }
 
-/// 高校を出たあとの道。
-enum Road { student, trainee, worker }
+/// いま歩いている道。途中保存に使うので並びを変えない。
+enum Road { student, trainee, worker, college, teacher, tour }
 
 enum Ending { pro, teacher }
 
@@ -97,6 +98,9 @@ class Career {
     start = [...hero.abilities];
     money = const [60, 30, 20][hero.home.index];
     if (hero.legacy case final l?) {
+      // 能力は継がない。親の残したお金と、人のつながりから始まる
+      money += min(80, l.money ~/ 40);
+      bond[Spend.coach] = bond[Spend.caddie] = min(hero.gen, 2);
       // 2代目からは、親とのやり取りで始まる
       beats
         ..add(_childhood(heirFirstTitle, '${childHomeOf[l.kind]}\n\n$heirFirstText', 'child', childTexts[0], _childGrow[0]))
@@ -232,6 +236,23 @@ class Career {
 
   /// もう聞いた「芯にするか」。
   final Set<Trait> asked = {};
+
+  /// 分かれ道の記録［種類・選んだ道・年・うまくいったか（-1 はまだ、2 は結果のない道）］と、いまの道の終わる年。
+  final List<List<int>> ways = [];
+  int wayEnds = -1;
+
+  /// いまの道に入った年。プロテストを受けるのをやめたか。理由に挙げた力。
+  int roadSince = 3, lastWhy = -1, brokeYear = -9;
+  bool noTest = false;
+
+  /// 年の初めの見通し。0が届く、1が五分、2がまだ遠い。
+  final List<int> outlook = [];
+
+  /// 教え子［名前・年・腕前・信頼・勝ち］。
+  final List<int> pupil = [];
+
+  /// 自分で打った場面の記憶。場面の番号 → ［月・決めたか・選んだ手・隣の相手・大会］。
+  final Map<int, List<int>> memories = {};
   final Queue<Event> _queue = Queue();
   List<int> _before = const [], _row = [0, 0, 0, 0, 0, 0];
   int _planned = 1, _earnedNow = 0, _dawn = 99;
@@ -258,13 +279,13 @@ class Career {
 
   String get seasonArt =>
       const ['spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter', 'winter', 'spring'][month % 12];
-  String get gradeLabel => pro ? proLabel(onMain, proNo, age) : road == Road.student ? schoolYear(year + 1) : roadYear(road.index - 1, year - 2, age);
+  String get gradeLabel => touring ? proLabel(onMain, proNo, age) : road == Road.student ? schoolYear(year + 1) : roadYear(road.index - 1, roadYears, age);
 
   /// いま追っている相手。先にプロになった人は抜ける。
-  int get rival => pro ? _active[season % _active.length] : [0, 1, 2].firstWhere((i) => !turnedPro.contains(i), orElse: () => 2);
+  int get rival => touring ? _active[season % _active.length] : [0, 1, 2].firstWhere((i) => !turnedPro.contains(i), orElse: () => 2);
 
   /// 全国の舞台にいる、もう1人。
-  int? get secondRival => pro ? (_active.length > 1 ? _active[(season + 1) % _active.length] : null) : year == 0 ? null : [1, 2].where((i) => i != rival && !turnedPro.contains(i) && (i == 1 || year > 2)).firstOrNull;
+  int? get secondRival => touring ? (_active.length > 1 ? _active[(season + 1) % _active.length] : null) : year == 0 ? null : [1, 2].where((i) => i != rival && !turnedPro.contains(i) && (i == 1 || year > 2)).firstOrNull;
 
   Event? eventAt(int at) {
     if (skips.contains(at)) return null;
@@ -272,7 +293,7 @@ class Career {
     return switch (at ~/ 12) {
       0 => switch (m) { 1 => springMeet, 3 => summerCup, 5 => autumnCup, 7 => qualifier, 11 => qualified ? nationalCup : prefectureCup, _ => null },
       1 => switch (m) { 1 => springMeet2, 3 => highCup, 5 => autumnCup2, 7 => qualifier2, 11 => qualified ? nationalCup2 : prefectureCup2, _ => null },
-      final y => switch (m) { 1 => y == 2 ? springMeet3 : monthlyCup, 3 => y == 2 ? highCup2 : districtOpen, 5 => firstTest, 7 => finalTest, _ => null },
+      _ => switch (m) { 1 => springMeet3, 3 => highCup2, 5 => firstTest, 7 => finalTest, _ => null },
     };
   }
 
@@ -342,7 +363,7 @@ class Career {
 
   /// 1か月を過ごす。結果は [beats] に入り、大会があれば続けて始まる。
   void playMonth(Practice practice, Spend spend) {
-    if (pro || over || beats.isNotEmpty || tournament != null) throw StateError('the month is not ready');
+    if (seasonal || over || beats.isNotEmpty || tournament != null) throw StateError('the month is not ready');
     _practice(practice);
     _spend(spend);
     if (month == 9) _rivalInjury();
@@ -366,7 +387,10 @@ class Career {
       secondWho: secondRival,
       caddie: caddie,
       caddieBond: bond[Spend.caddie]!,
+      boost: _roots(e),
       burden: _burden,
+      past: _past,
+      parentMisses: _parentMisses,
     );
     if (e.kind == EventKind.brief) {
       tournament!.playOut();
@@ -380,6 +404,15 @@ class Career {
           ? (qualified ? eveNational : evePrefecture)
           : '';
 
+  /// 親や師匠が立った舞台なら、歩き方を聞いて知っている。3代目まで少しずつ効く。
+  double _roots(Event e) => (hero.legacy?.knows(e) ?? false) ? min(hero.gen, 2) * rootBoost : 0;
+  static double rootBoost = 1.6;
+
+  Map<String, Past> get _past => {
+        for (final m in memories.entries) scenes[m.key].id: (ago: (month - m.value[0]) ~/ 12, ok: m.value[1] == 1, pick: m.value[2], rival: m.value[3]),
+      };
+  Map<String, int> get _parentMisses => {for (final m in hero.legacy?.misses ?? const <List<int>>[]) if (m[0] < scenes.length) scenes[m[0]].id: m[2]};
+
   void _growAll(int by) {
     for (final a in Ability.values) {
       hero.grow(a, by);
@@ -390,7 +423,7 @@ class Career {
   void _nextMonth() {
     month++;
     // 合格の次の月は12月。ここからは季節ごとに進む
-    if (pro) return;
+    if (seasonal) return;
     if (month == remodelEnds) {
       for (final a in _swing) {
         hero.grow(a, 11);
@@ -425,7 +458,10 @@ class Career {
           beats.addFirst(Beat(fatherName, fatherIllAfter[k], k == 0 ? 'home' : 'winter'));
         }));
       case 24:
-        beats.add(Beat(schoolYear(3), thirdYearText, 'spring'));
+        _forecast();
+        beats
+          ..add(Beat(schoolYear(3), thirdYearText, 'spring'))
+          ..add(Beat(outlookTitle, outlookText, 'lesson'));
         _budget();
     }
   }
@@ -466,7 +502,7 @@ class Career {
   /// 年の初めに、お金の使い道を1つ決める。
   void _budget() {
     // 高校1年は最初の持ち分がそのまま使える
-    if (month > 0) money += const [50, 25, 10][hero.home.index] + switch (road) { Road.student => 0, Road.trainee => 5, Road.worker => 40 };
+    if (month > 0) money += const [50, 25, 10][hero.home.index];
     final plans = [for (final (i, p) in budgetTexts.indexed) if (_budgetCost[i] <= money) (i, p)];
     beats.add(Beat(budgetTitle, budgetText(money), 'home', options: [
       for (final (i, p) in plans) budgetOption(p.$1, _budgetCost[i], p.$2),
@@ -622,14 +658,19 @@ class Career {
     tournament = null;
     final rank = t.finalRank, e = t.event, rivalRank = t.rankOf(t.rival);
     final record = Record(e, month, rank, t.me.total, t.rivalWho, rivalRank);
-    if (e.mini) {
+    if (e == kidsCup) {
       _afterKids();
+      return;
+    }
+    if (!auto) _remember(t);
+    if (e == threeHoles) {
+      _afterThree(t);
       return;
     }
     final above = rank < rivalRank;
     if (rank != rivalRank) duels[t.rivalWho][above ? 0 : 1]++;
     if (t.rivalWho == 0 && above) _high(High.rematch);
-    if (e.tier != EventTier.amateur) {
+    if (touring) {
       _proResult(t, record);
       return;
     }
@@ -646,8 +687,12 @@ class Career {
     if (t.rivalWho == 0 && above && duels[0][0] == 1 && !t.isTest) beats.add(Beat(rematchTitle, rematchText, 'walk', big: true));
     _learnFrom(t);
     if (rank == 1 && e.grand) {
-      _high(High.national);
+      _high(e == amateurCup ? High.amateur : High.national);
       _core(Trait.bigWin, bigWinLead);
+    }
+    if (e == _open && rank <= Seasons.cut && !highs.any((x) => x[1] == High.open.index)) {
+      _high(High.open);
+      beats.add(Beat(openEveTitle, openCutText(rank), 'crowd', big: true));
     }
     prep = 0;
     fatigue++;
@@ -656,11 +701,23 @@ class Career {
       return;
     }
     final issue = _findIssue(t);
-    if (issue != null) {
+    if (issue != null && !(auto && seasonal)) {
       beats.add(Beat(newIssueTitle(issue.ability.label), t.decisions.any((d) => !d.succeeded) ? newIssueText : newIssueWeak, 'bench'));
+    }
+    if (seasonal) {
+      _nextQuarter();
+      return;
     }
     if (e == summerCup) beats.add(Beat(coachName, talentClues[hero.talent.index], 'lesson'));
     _nextMonth();
+  }
+
+  /// 自分で打った一打を、場面ごとに覚えておく。前に外した場面を決めたら、心が強くなる。
+  void _remember(Tournament t) {
+    for (final d in t.decisions) {
+      if (d.overcame) hero.grow(Ability.mental, 3);
+      memories[scenes.indexOf(d.moment.scene)] = [month, d.succeeded ? 1 : 0, d.moment.choices.indexOf(d.choice), t.rivalWho, t.event.id];
+    }
   }
 
   /// 試合で使った力が少し伸び、経験から特性が身につく。
@@ -711,7 +768,7 @@ class Career {
 
   void _afterTest(Tournament t, bool passed) {
     if (passed && t.event == firstTest) {
-      _nextMonth();
+      seasonal ? _sitFinal() : _nextMonth();
       return;
     }
     // ライバルの合否。自分が一次で落ちた年は、見ていない所で決まる
@@ -719,54 +776,47 @@ class Career {
     final others = {t.rivalWho: seen ? t.rankOf(t.rival) <= finalTest.pass : _rng.nextDouble() < .5};
     if (t.second != null) others[t.secondWho!] = seen ? t.rankOf(t.second!) <= finalTest.pass : _rng.nextDouble() < .6;
     final news = [for (final MapEntry(key: who, value: ok) in others.entries) rivalNews(rivalShort[who], ok)].join('\n');
+    final was = road;
     if (passed) {
       beats
-        ..add(Beat(proTitle, proText(news), 'pass', big: true))
-        ..add(Beat(fatherName, proFather, 'home'))
+        ..add(Beat(proTitle, pro ? proAgainText : proText(news), 'pass', big: true))
+        ..add(Beat(fatherName, fatherGone ? proAlone : proFather, fatherGone ? 'spring' : 'home'))
         ..add(Beat(caddie!.name, proCaddie[caddie!.index], 'caddie'))
         ..add(Beat(proStartTitle, proStartText, 'winter'));
-      proYear = year + 1;
+      // 次の12月から、プロの1年目
+      do {
+        month++;
+      } while (month % 12 != 8);
+      _setRoad(Road.tour);
+      lastTry = false;
+      proYear = season;
       _high(High.pass);
       if (age >= 20) _core(Trait.rebirth, latePassLead);
       _checkDream();
-      _nextMonth();
+      if (was == Road.student) _cross(Cross.start);
+      _forecast();
       return;
     }
     if (lastTry) {
+      lastTry = false;
       beats.add(Beat(failedTitle, lastFail, 'lesson'));
-      _endTeacher();
+      _nextQuarter();
       return;
     }
     turnedPro.addAll([for (final MapEntry(key: who, value: ok) in others.entries) if (ok) who]);
-    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n$news', 'bench'));
-    if (road == Road.student) {
-      beats.add(Beat(graduationTitle, graduationText, 'grad', options: roadOptions, onPick: _chooseRoad));
-    } else if (age >= 40) {
-      beats.add(Beat(winterTitle, winterText(age + 1), 'winter', options: [roadOptions.last], onPick: (_) => _chooseRoad(2)));
+    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench'));
+    if (was == Road.student) {
+      month = 32;
+      fatigue = 0;
+      _cross(Cross.start);
     } else {
-      beats.add(Beat(winterTitle, winterText(age + 1), 'winter', options: retryOptions(road.index - 1), onPick: (k) => _chooseRoad(k == 2 ? 2 : k == 0 ? road.index - 1 : 2 - road.index)));
+      _nextQuarter();
     }
-  }
-
-  /// 0が研修生、1が働きながら、2が教える道。
-  void _chooseRoad(int k) {
-    if (k == 2) {
-      _teach();
-      return;
-    }
-    road = Road.values[k + 1];
-    month = (year + 1) * 12 - 1;
-    fatigue = 0;
-    issues.clear();
-    _growAll(2);
-    beats.add(Beat(roadTitles[k], roadTexts[k], k == 0 ? 'dawn' : 'work'));
-    _nextMonth();
-    _budget();
   }
 
   // ---- 途中保存。月の初め（場面も大会も無いとき）だけ書き出せる ----
 
-  static const saveVersion = 3;
+  static const saveVersion = 4;
 
   Map<String, Object?> toJson() {
     if (beats.isNotEmpty || tournament != null || over) throw StateError('cannot save here');
@@ -803,13 +853,18 @@ class Career {
       'waves': waves,
       'highs': highs,
       'duels': duels,
+      'ways': ways,
+      'road': [wayEnds, roadSince, lastWhy, noTest ? 1 : 0, brokeYear],
+      'outlook': outlook,
+      'pupil': pupil,
+      'memories': [for (final m in memories.entries) [m.key, ...m.value]],
     };
   }
 
   /// 読めない形なら例外を出す。
   factory Career.fromJson(Map<String, dynamic> j, {Random? random}) {
-    // 1 はプロになるまでの版、2 はプロの一生を月ごとに過ごした版。足りない項目は始めの値のまま
-    if (!const [1, 2, saveVersion].contains(j['v'])) throw const FormatException('unknown save version');
+    // 1 はプロになるまでの版、2 はプロの一生を月ごとに過ごした版、3 は高校のあとも月ごとに過ごした版。足りない項目は始めの値のまま
+    if (!const [1, 2, 3, saveVersion].contains(j['v'])) throw const FormatException('unknown save version');
     List<int> ints(Object? v) => (v as List).cast<int>().toList();
     final h = ints(j['hero']);
     final c = Career(Hero(h[0], List.filled(Ability.values.length, 50), Shape.values[h[1]], Nature.values[h[2]], Talent.values[h[3]], Home.values[h[4]]), random: random);
@@ -862,7 +917,7 @@ class Career {
     c
       ..bestShot = best[0] as String
       ..bestPercent = (best[1] as num).toDouble();
-    if (j['life'] == null) return c.._fromMonthly();
+    if (j['life'] == null) return c.._fromMonthly().._fromBefore();
     final n = ints(j['life']), yes = (j['yes'] as List).cast<bool>();
     c
       ..proYear = n[0]
@@ -884,7 +939,7 @@ class Career {
       ..married = yes[5]
       ..done.addAll(ints(j['done']))
       ..skips.addAll(ints(j['skips']));
-    if (j['season'] == null) return c.._fromMonthly();
+    if (j['season'] == null) return c.._fromMonthly().._fromBefore();
     final s = ints(j['season']);
     c
       ..pace = s[0]
@@ -910,7 +965,43 @@ class Career {
     for (final (i, x) in (j['duels'] as List).indexed) {
       c.duels[i].setAll(0, ints(x));
     }
+    if (j['road'] == null) return c.._fromBefore();
+    final r = ints(j['road']);
+    c
+      ..wayEnds = r[0]
+      ..roadSince = r[1]
+      ..lastWhy = r[2]
+      ..noTest = r[3] == 1
+      ..brokeYear = r[4]
+      ..ways.addAll([for (final x in j['ways'] as List) ints(x)])
+      ..outlook.addAll(ints(j['outlook']))
+      ..pupil.addAll(ints(j['pupil']));
+    for (final x in j['memories'] as List) {
+      final m = ints(x);
+      c.memories[RangeError.checkValueInInterval(m[0], 0, scenes.length - 1)] = m.sublist(1);
+    }
     return c;
+  }
+
+  /// 高校のあとも月ごとに過ごしていた版から。季節の頭に合わせる。
+  void _fromBefore() {
+    if (pro) {
+      road = Road.tour;
+      roadSince = proYear;
+    } else if (road != Road.student) {
+      remodelEnds = -1;
+      while (month % 3 != 2) {
+        month--;
+      }
+      roadSince = min(3, season);
+    } else {
+      return;
+    }
+    lastTry = false;
+    skips.clear();
+    // 18歳の分かれ道は、もう済んでいる
+    ways.add([Cross.start.index, (pro ? Way.dive : Way.values.byName(road.name)).index, season, 2]);
+    _forecast();
   }
 
   /// 月ごとに過ごしていた版の途中から、続きを始める。プロなら、季節の頭に合わせる。

@@ -34,10 +34,10 @@ class _YearScreenState extends State<YearScreen> {
       view = BeatView(b, c, key: ObjectKey(b), onNext: (i) => _go(() => c.advance(i)));
     } else if (c.tournament != null) {
       final t = c.tournament!;
-      view = PlayView(t, key: ObjectKey(c.tournament), onDone: () => _go(c.finishTournament), prize: c.pro ? (rank) => c.prizeLine(t.event, rank) : null);
+      view = PlayView(t, key: ObjectKey(c.tournament), onDone: () => _go(c.finishTournament), prize: c.touring ? (rank) => c.prizeLine(t.event, rank) : null);
     } else if (c.over) {
       view = YearEnd(c, key: const ValueKey('end'));
-    } else if (c.pro) {
+    } else if (c.seasonal) {
       view = SeasonView(c, key: ValueKey(c.month), onGo: (s) => _go(() => c.decide(s)), onRetire: () => _go(c.retire));
     } else {
       view = MonthView(c, key: ValueKey(c.month), onGo: (p, s) => _go(() => c.playMonth(p, s)));
@@ -428,7 +428,7 @@ void showSelf(BuildContext context, Career c) {
               ]),
               const SizedBox(height: 6),
               if (c.pro) TraitLine(recordText(c.wins, c.majors), recordNote(c.earned), head: recordHeading),
-              TraitLine(yen(c.money), c.pro ? '' : h.home.label, head: moneyHeading),
+              TraitLine(yen(c.money), c.seasonal ? '' : h.home.label, head: moneyHeading),
               TraitLine(h.shape.label, h.shape.note, head: shapeHeading),
               TraitLine(h.nature.label, h.nature.note, head: natureHeading),
               const SizedBox(height: 12),

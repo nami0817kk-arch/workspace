@@ -5,15 +5,34 @@ enum Quarter { off, early, middle, late }
 
 /// 季節ごとの決断。文は [stanceTexts] と同じ順。途中保存に使うので並びを変えない。
 enum Stance {
-  weak(0, 3), polish(0, 2), remodel(0, 3), ease(0, 1), //
-  many(10, 4), steady(7, 1), few(4, -1),
-  abroad(6, 4), home(8, 2), train(4, 1), family(3, -4),
-  push(9, 4), hold(6, 1), rest(3, -4);
+  weak(0, 3), polish(0, 2), remodel(0, 3), ease(0, 1, near: true), //
+  many(10, 4, drill: 1, prep: 0), steady(7, 1), few(4, -1, drill: 3, prep: 2),
+  abroad(6, 4), home(8, 2), train(4, 1, drill: 6, prep: 2), family(3, -4, drill: 1, prep: 2, near: true),
+  push(9, 4, drill: 1, prep: 0), hold(6, 1), rest(3, -4, prep: 2, near: true),
+  // そのときの体調・順位・家族・人との仲で現れる手
+  mind(0, 1, mental: 7), body(0, -1, drill: 3), rivalCamp(0, 3, drill: 7), south(0, 1, drill: 8, pay: -300), lesson(0, 2, drill: 1, pay: 200), homeWinter(0, -1, near: true),
+  guest(7, 2, drill: 1), scout(5, 0, prep: 3),
+  chase(8, 3, drill: 1, mental: 4), kid(5, -2, near: true, prep: 2), fatherRound(5, -1, near: true),
+  allIn(4, 1, prep: 3), crown(9, 4, drill: 1), young(6, 1, drill: 1, mental: 4),
+  // ツアーの外の1年
+  tutor(0, 1, drill: 8, pay: -45), night(0, 2, drill: 1, pay: 60), morning(0, 3, drill: 5), mates(0, 1, drill: 4, mental: 2),
+  cup(0, 2, drill: 3), job(0, 0, drill: 1, pay: 40), study(0, -1, pay: 15, near: true), bag(0, 1, pay: 20, mental: 2),
+  amateur(0, 3, drill: 2, prep: 2), openTry(0, 3, drill: 1), camp(0, 2, drill: 6),
+  test(0, 3, drill: 2, prep: 2), wait(0, -1, drill: 5),
+  // 教える道
+  tBase(0, 0), tFree(0, 0), tTough(0, 0), tListen(0, 0);
 
-  const Stance(this.weeks, this.tire);
+  const Stance(this.weeks, this.tire, {this.drill = 2, this.prep = 1, this.pay = 0, this.mental = 0, this.near = false});
 
   /// 出る試合の数と、増える疲れ。
   final int weeks, tire;
+
+  /// 練習の量・大会への備え・お金の出入り・心の伸び。[near] は、家族のそばにいる手。
+  final int drill, prep, pay, mental;
+  final bool near;
+
+  /// いつもは出ない、今だけの手か。
+  bool get rare => index >= mind.index && index <= young.index;
   String get label => stanceTexts[index].$1;
   String get gain => stanceTexts[index].$2;
   String get cost => stanceTexts[index].$3;
@@ -25,7 +44,8 @@ enum Pit { slump, hurt, fall }
 /// 一代記に残る名場面。途中保存に使うので並びを変えない。文は [highTexts] と同じ順。
 enum High {
   rematch('walk', 3), national('win', 5), pass('pass', 6), firstWin('win', 7), openWin('crowd', 8), abroad('links', 10), //
-  rebirth('dawn', 9), duel('walk', 7), homework('home', 10), family('family', 2);
+  rebirth('dawn', 9), duel('walk', 7), homework('home', 10), family('family', 2), //
+  lowerWin('win', 5), amateur('win', 8), open('crowd', 7), pupilWin('heir', 5), pupilPro('heir', 8);
 
   const High(this.art, this.weight);
   final String art;
@@ -34,7 +54,7 @@ enum High {
 
 /// プロの1年。4つの決断と、毎週の試合と、人生の波。
 extension Seasons on Career {
-  static const keepRank = 60, upRank = 12, finalRank = 30, majorRank = 8, cut = 22, maxFights = 3;
+  static const keepRank = 60, upRank = 12, finalRank = 30, majorRank = 8, cut = 22, maxFights = 2;
   static const _rustFrom = 72;
   static const weeklyIds = {44, 45, 46, 47};
   static const _named = [
@@ -49,19 +69,72 @@ extension Seasons on Career {
   bool get slumping => slump > 0;
   bool get aching => hurt > 0;
 
-  List<Stance> get stances => switch (quarter) {
-        Quarter.off => [
-            Stance.weak,
-            Stance.polish,
-            if (!slumping && age >= 21 && age < 40 && season - remodelSeason >= 5) Stance.remodel else Stance.ease,
-          ],
-        Quarter.early => const [Stance.many, Stance.steady, Stance.few],
-        Quarter.middle => [if (invited) Stance.abroad, Stance.home, if (!invited) Stance.train, Stance.family],
-        Quarter.late => const [Stance.push, Stance.hold, Stance.rest],
-      };
+  /// いまの体調・順位・家族・人との仲で選べる3つ。要になる手を1つ、今だけの手を2つまで、残りはいつもの手。
+  List<Stance> get stances {
+    if (road == Road.teacher) {
+      const all = [Stance.tBase, Stance.tFree, Stance.tTough, Stance.tListen];
+      return [for (var i = 0; i < 3; i++) all[(season + quarter.index + i) % 4]];
+    }
+    final tired = fatigue >= 5, near = moneyRank - lineRank;
+    final (List<Stance> usual, List<(Stance, bool)> rare) = touring
+        ? switch (quarter) {
+            Quarter.off => (
+                [if (tired) Stance.ease, season.isEven ? Stance.weak : Stance.polish, season.isEven ? Stance.polish : Stance.weak, Stance.ease],
+                [
+                  (Stance.remodel, !slumping && age >= 21 && age < 40 && season - remodelSeason >= 5),
+                  (Stance.mind, slumping || lastWhy == Ability.mental.index || hero[Ability.mental] < 60),
+                  (Stance.body, hurts > 0 || age >= 33),
+                  (Stance.rivalCamp, friendship[0] >= 2 && age < 42),
+                  (Stance.south, money >= 1500),
+                  (Stance.lesson, money < 400),
+                  (Stance.homeWinter, partner >= 0),
+                ]
+              ),
+            Quarter.early => (
+                [tired ? Stance.few : Stance.steady, Stance.many, Stance.few, Stance.steady],
+                [(Stance.guest, fame >= 25), (Stance.scout, bond[Spend.caddie]! >= 8)],
+              ),
+            Quarter.middle => (
+                [invited ? Stance.abroad : Stance.home, if (tired) Stance.family, Stance.train, Stance.home, Stance.family],
+                [(Stance.chase, friendship[0] <= -2 || settled), (Stance.kid, childAge >= 3), (Stance.fatherRound, !fatherGone && age >= 26)],
+              ),
+            Quarter.late => (
+                [near.abs() <= 12 ? Stance.push : Stance.hold, Stance.rest, Stance.hold, Stance.push],
+                [(Stance.allIn, near.abs() <= 25), (Stance.crown, onMain && moneyRank <= 15), (Stance.young, age >= 35)],
+              ),
+          }
+        : switch (quarter) {
+            Quarter.off => (
+                [if (tired) Stance.ease, Stance.weak, Stance.polish, Stance.ease],
+                [
+                  (Stance.tutor, money >= 60),
+                  (Stance.night, road == Road.worker),
+                  (Stance.morning, road == Road.trainee),
+                  (Stance.mates, road == Road.college),
+                  (Stance.homeWinter, partner >= 0),
+                ]
+              ),
+            Quarter.early => (
+                [Stance.cup, Stance.camp, const {Road.worker: Stance.job, Road.college: Stance.study}[road] ?? Stance.bag],
+                [(Stance.morning, road == Road.worker && !tired)],
+              ),
+            Quarter.middle => (
+                [Stance.amateur, Stance.camp, const {Road.worker: Stance.job, Road.college: Stance.study}[road] ?? Stance.bag],
+                [(Stance.openTry, _open.fit(hero) >= 74), (Stance.family, partner >= 0)],
+              ),
+            Quarter.late => ([if (!noTest) Stance.test, Stance.cup, Stance.wait, if (noTest) Stance.job], const <(Stance, bool)>[]),
+          };
+    final now = [for (final (s, on) in rare) if (on) s], picked = <Stance>{usual.first};
+    for (var i = 0; i < min(2, now.length); i++) {
+      picked.add(now[(season + i) % now.length]);
+    }
+    return {...picked, ...usual}.take(3).toList();
+  }
 
-  bool get canRetire => pro && !over && quarter == Quarter.off && age >= 33;
-  void retire() => _farewell();
+  bool get canRetire => seasonal && road != Road.teacher && !over && quarter == Quarter.off && age >= 33;
+
+  /// プロなら人生を締めくくり、そうでなければ教える道へ移る。
+  void retire() => touring ? _farewell() : _toTeach();
 
   /// 今の賞金の順位。季節の途中では、その時点までの線と比べる。女子は賞金が小さいぶん、線も低い。
   int get moneyRank {
@@ -77,21 +150,35 @@ extension Seasons on Career {
   }
 
   /// 来年もいまの場所にいる（下部なら上がる）ための線。
-  int get lineRank => onMain ? keepRank : upRank;
+  int get lineRank => lineRankFor(onMain);
 
   // ---- 決断 ----
 
   void decide(Stance s) {
-    if (!pro || over || beats.isNotEmpty || tournament != null) throw StateError('the season is not ready');
+    if (!seasonal || over || beats.isNotEmpty || tournament != null) throw StateError('the season is not ready');
     fatigue = (fatigue + s.tire).clamp(0, 10);
-    prep = switch (s) { Stance.few || Stance.train || Stance.rest || Stance.family => 2, Stance.many || Stance.push => 0, _ => 1 };
+    prep = s.prep;
     _before = [...hero.abilities];
+    if (road == Road.teacher) {
+      _coach(s);
+      return;
+    }
     _people(s);
+    money = max(0, money + s.pay);
+    hero.grow(Ability.mental, s.mental);
     if (quarter == Quarter.off) {
       _winter(s);
       return;
     }
-    _drill(switch (s) { Stance.train => 6, Stance.few => 3, Stance.many || Stance.push || Stance.family => 1, _ => 2 });
+    _drill(s.drill);
+    if (s == Stance.guest) {
+      money += fame * 6;
+      _fame(5);
+    }
+    if (!touring) {
+      _roadSeason(s);
+      return;
+    }
     _row = [quarter.index, 0, 0, 0, 0, s.index];
     _earnedNow = 0;
     _queue
@@ -114,12 +201,14 @@ extension Seasons on Career {
     bond[Spend.caddie] = bond[Spend.caddie]! + 1;
     if (partner >= 0) bond[Spend.partner] = bond[Spend.partner]! + 1;
     if (s == Stance.weak || s == Stance.remodel) _know(Spend.coach, Trait.coachRhythm);
-    if (s == Stance.family || s == Stance.rest || s == Stance.ease) {
+    if (s == Stance.rivalCamp) friendship[0]++;
+    if (s.near) {
       lonely = 0;
       if (partner >= 0) support++;
       if (!fatherGone) _know(Spend.father, Trait.fatherLine);
     } else {
-      lonely += 3;
+      // 旅に出ない暮らしなら、会える日は多い
+      lonely += touring ? 3 : 1;
     }
   }
 
@@ -147,12 +236,16 @@ extension Seasons on Career {
         for (final a in Career._swing) {
           hero.grow(a, -2);
         }
+      case Stance.body:
+        hero.grow(Ability.driveDistance, 4);
+        _drill(s.drill);
       case _:
-        _drill(2);
+        _drill(s.drill);
     }
     // 冬のあいだに、体は休まる
     fatigue = max(0, fatigue - (s == Stance.ease ? 8 : 6));
-    beats.add(Beat(s.label, nth(winterTexts[s.index], proNo), const ['lesson', 'winter', 'lesson', 'home'][s.index], gains: _grownText()));
+    beats.add(Beat(s.label, s.index < 4 ? nth(winterTexts[s.index], touring ? proNo : roadYears) : _told(s), s.near ? 'home' : const {Stance.weak: 'lesson', Stance.remodel: 'lesson', Stance.tutor: 'lesson', Stance.night: 'work', Stance.rivalCamp: 'walk', Stance.south: 'sea'}[s] ?? 'winter',
+        gains: [if (s.pay > 0) earnedText(s.pay), ..._grownText()]));
     _nextQuarter();
   }
 
@@ -177,7 +270,7 @@ extension Seasons on Career {
     ];
     // 絞る季節は、名のある大会を1つ見送る
     if (named.length > 1 && s.weeks <= 4) named.remove(named.where((e) => !e.grand && !_isFinal(e)).firstOrNull);
-    final n = max(named.length + 1, (onMain ? s.weeks : (s.weeks * .6).round()) - absent);
+    final n = max(named.length + 1, (onMain ? s.weeks : (s.weeks * .6).round()) - absent - (way?.absent ?? 0));
     absent = 0;
     final list = List.filled(n - named.length, week, growable: true);
     for (final (i, e) in named.indexed) {
@@ -197,12 +290,14 @@ extension Seasons on Career {
         secondWho: who == null ? secondRival : null,
         caddie: caddie,
         caddieBond: bond[Spend.caddie]!,
-        boost: _boost,
+        boost: _boost + _roots(e),
         burden: _burden,
+        past: _past,
+        parentMisses: _parentMisses,
       );
 
   /// 支えてくれる人と、帰る家。試合の日の調子に入る。不調とけがは、ここから引く。
-  double get _boost => min(support, 5) * .4 + (house ? .8 : 0) - (slumping ? 7 : 0) - (aching ? 4 : 0);
+  double get _boost => _wayBoost + min(support, 5) * .4 + (house ? .8 : 0) - (slumping ? 7 : 0) - (aching ? 4 : 0);
 
   /// 名選手の子は、何かを勝つまで比べられる。そうでない親なら、少し気楽。
   double get _burden => switch (hero.legacy?.kind) { null => 0, 0 => wins + majors == 0 ? 3 : 0, _ => -.5 };
@@ -237,8 +332,9 @@ extension Seasons on Career {
   /// 自分で戦う大会なら、その前の場面を返す。
   Beat? _stage(Tournament t, {required bool last, required bool settle}) {
     final e = t.event;
-    bool first(EventTier tier) => !records.any((r) => r.event.tier == tier);
-    if (!records.any((r) => r.event.tier != EventTier.amateur)) return Beat(debutTitle, '$debutText\n\n${e.name}。${e.note}', e.art, big: true);
+    final mine = records.where((r) => r.month >= proYear * 12 - 4);
+    bool first(EventTier tier) => !mine.any((r) => r.event.tier == tier);
+    if (mine.isEmpty) return Beat(debutTitle, '$debutText\n\n${e.name}。${e.note}', e.art, big: true);
     if (e.tier != EventTier.lower && first(e.tier)) {
       final (a, b) = e.tier == EventTier.main ? (mainDebutTitle, mainDebutText) : (majorTitle, majorText);
       return Beat(a, '$b\n\n${e.name}。${e.note}', e.art, big: true);
@@ -261,7 +357,7 @@ extension Seasons on Career {
       t.rival.total = t.me.total;
       return Beat(duelTitle, duelEve(duels[0][0], duels[0][1]), 'walk', big: true);
     }
-    if (contendedYear != season && t.gap <= 1 || stagedYear != season && e.grand && t.gap <= 3) {
+    if (season - contendedYear >= (onMain ? 2 : 3) && t.gap <= 1 || stagedYear != season && e.grand && t.gap <= 3) {
       e.grand ? stagedYear = season : contendedYear = season;
       return Beat(from, '${e.name}。${e.note}\n\n${e.tier == EventTier.major ? '$majorAgain\n\n' : ''}$contentionText', e.art, big: e.grand);
     }
@@ -296,6 +392,7 @@ extension Seasons on Career {
       EventTier.main => won ? 12 : r.rank <= 5 ? 3 : 0,
       _ => won ? 3 : 0,
     });
+    if (won && e.tier == EventTier.lower) _high(High.lowerWin);
     if (won && e.tier == EventTier.major) _high(High.abroad);
     if (won && e.tier == EventTier.main && e.grand) _high(High.openWin);
     if (firstWin) {
@@ -309,7 +406,7 @@ extension Seasons on Career {
     if (won && e.grand) _core(Trait.bigWin, bigWinLead);
     _checkDream();
     // 不調とけがを越えて、上位に戻ったら復活
-    if (pit != null && !slumping && !aching && (e.tier == EventTier.main && r.rank <= 3 || e.tier == EventTier.major && r.rank <= 10)) _rise(won);
+    if (pit != null && !slumping && !aching && (e.tier == EventTier.main && r.rank <= 3 || e.tier == EventTier.major && r.rank <= 10 || e.tier == EventTier.lower && pit != Pit.fall && won)) _rise(won);
   }
 
   /// 自分で戦った大会のあと。
@@ -367,15 +464,7 @@ extension Seasons on Career {
     if (waves.length < 2 && fatigue >= 7 && _rng.nextDouble() < risk) {
       hurts++;
       _fallInto(Pit.hurt);
-      beats.add(Beat(hurtTitle, hurtText, 'bench', big: true, options: hurtOptions, onPick: (k) {
-        if (k == 0) {
-          layoff = 2;
-          fatigue = 0;
-        } else {
-          hurt = 4;
-        }
-        _after(hurtTitle, hurtAfter[k], k == 0 ? 'spring' : 'dawn');
-      }));
+      _cross(Cross.body, lead: '$hurtText\n\n');
     }
   }
 
@@ -442,24 +531,16 @@ extension Seasons on Career {
   // ---- 季節の変わり目 ----
 
   void _nextQuarter() {
-    month += 3;
+    month += road == Road.teacher ? 6 : 3;
     if (quarter == Quarter.off) {
-      _closeSeason();
+      touring ? _closeSeason() : road == Road.teacher ? _closeTeachYear() : _closeRoadYear();
       if (over) return;
     }
     if (layoff > 0) {
-      layoff--;
-      fatigue = max(0, fatigue - 4);
-      if (quarter != Quarter.off) {
-        pace = quarter.index * 100 ~/ 3;
-        rows.add([quarter.index, 0, 0, 0, 0, -1, moneyRank]);
-        trend.add(moneyRank);
-      }
-      beats.add(Beat(layoffTitle, layoffTexts[layoff > 0 ? 0 : 1], layoff > 0 ? quarterArt : 'dawn'));
-      _nextQuarter();
+      _layOff();
       return;
     }
-    if (month == 35) beats.add(Beat(graduationTitle, proGraduationText, 'grad'));
+    if (month == 35) beats.add(Beat(graduationTitle, touring ? proGraduationText : graduationText, 'grad'));
     if (quarter == Quarter.early && remodelSeason == season) {
       // 作り直した打ち方は、春の芝で試される
       if (waves.length < 2 && _rng.nextDouble() < (slumps == 0 ? .45 : .25)) {
@@ -472,7 +553,23 @@ extension Seasons on Career {
       }
       return;
     }
-    if (beats.length < 3) _scene();
+    // 場面の途中で道が変わることがあるので、分かれ道の年は、ほかの場面を重ねない
+    if (quarter == Quarter.off && beats.every((b) => b.options.isEmpty) && _crossroads()) return;
+    if (beats.length < 4 && beats.every((b) => b.options.isEmpty)) _scene();
+  }
+
+  /// いまの季節を、休んで過ごす。
+  void _layOff() {
+    layoff--;
+    fatigue = max(0, fatigue - 4);
+    if (quarter != Quarter.off) {
+      pace = quarter.index * 100 ~/ 3;
+      rows.add([quarter.index, 0, 0, 0, 0, -1, moneyRank]);
+      trend.add(moneyRank);
+    }
+    // 長く休む年は、始めと終わりだけを見せる
+    if (layoff == 0 || layoff == 3) beats.add(Beat(layoffTitle, layoffTexts[layoff > 0 ? 0 : 1], layoff > 0 ? quarterArt : 'dawn'));
+    _nextQuarter();
   }
 
   void _closeSeason() {
@@ -493,15 +590,17 @@ extension Seasons on Career {
                     ? fateMajor
                     : fateKeep[season % fateKeep.length];
     onMain = up || main && !down;
+    if (way == Way.overseas && onMain) invited = true;
+    final why = !up && (down || !main) ? '\n\n${_whySeason(rank - lineRankFor(main))}' : '';
     final aging = _age();
     final autumn = beats.lastOrNull;
     if (!up && !down && rank > 1 && autumn != null && autumn.title == quarterTitle(3, age)) {
       // 何も変わらない年は、秋の結果と1枚にまとめる
       beats
         ..removeLast()
-        ..add(Beat(seasonTitle(age), '${autumn.text}\n\n${seasonText(rank, won, fate)}', autumn.art, gains: [autumn.gains.first, if (aging) agingText]));
+        ..add(Beat(seasonTitle(age), '${autumn.text}\n\n${seasonText(rank, won, '$fate$why')}', autumn.art, gains: [autumn.gains.first, if (aging) agingText]));
     } else {
-      beats.add(Beat(seasonTitle(age), seasonText(rank, won, fate), up || rank == 1 ? 'pass' : down || !main ? 'bench' : 'autumn', big: down || up, gains: [if (aging) agingText]));
+      beats.add(Beat(seasonTitle(age), seasonText(rank, won, '$fate$why'), up || rank == 1 ? 'pass' : down || !main ? 'bench' : 'autumn', big: down || up, gains: [if (aging) agingText]));
     }
     // 2年以上いた国内から落ちるのは、どん底の1つ
     if (down && history.where((x) => x[1] == 1).length >= 2) _fallInto(Pit.fall);
@@ -510,12 +609,17 @@ extension Seasons on Career {
     rows.clear();
     trend.clear();
     _fame(-8);
+    _judgeWay(kept: up || main && !down || won > 0);
+    if (!touring) return;
     if (age >= 50) {
       _farewell();
       return;
     }
     _living();
+    _forecast();
   }
+
+  int lineRankFor(bool main) => main ? keepRank : upRank;
 
   /// 年ごとの伸びの戻りと、衰え。衰えはじめていれば true。
   bool _age() {
@@ -548,6 +652,13 @@ extension Seasons on Career {
       money -= cost;
       return;
     }
+    // 毎年は頭を下げない。続けて足りない年は、黙って働いて埋める
+    if (season - brokeYear < 4) {
+      money = 0;
+      fatigue = min(10, fatigue + 2);
+      return;
+    }
+    brokeYear = season;
     beats.add(Beat(brokeTitle, brokeText, 'bench', options: brokeOptions, onPick: (k) {
       money = max(0, money + const [100, 300][k] - cost);
       if (k == 0) {
@@ -567,10 +678,12 @@ extension Seasons on Career {
       (10, .06),
       (12, .04),
       for (final r in records)
-        if (!pro || r.month < (proYear * 12 - 4))
+        if (r.month < 32)
           if (r.event.kind == EventKind.big && r.event != finalTest) (15 + r.month / 12, .12 + .2 * (1 - min(r.rank, 40) / 40)),
       if (test != null) (15 + test.month / 12, .42),
-      for (final x in history) (15.5 + x[0], x[1] == 1 ? (.48 + .4 * (1 - min(x[6], 90) / 90) + min(x[5], 3) * .04) : .2 + .16 * (1 - min(x[6], 90) / 90)),
+      for (final x in history) (15.5 + x[0], switch (x[1]) { 1 => .48 + .4 * (1 - min(x[6], 90) / 90) + min(x[5], 3) * .04, 2 => .14 + .16 * (1 - min(x[6], 40) / 40), _ => .24 + .16 * (1 - min(x[6], 90) / 90) }),
+      // 教え子が勝つたびに、線はもう一度上がる
+      if (pupil.isNotEmpty) ...[(16.0 + roadSince, .22), (min(age.toDouble(), 17.0 + roadSince + 8), .24 + min(pupil[4], 6) * .05)],
     ];
   }
 
@@ -581,11 +694,11 @@ extension Seasons on Career {
   /// この人をひとことで。番号は [lifeTitles]。
   int get lifeTitle {
     bool had(High h) => highs.any((x) => x[1] == h.index);
-    if (!pro) return 6;
+    if (!pro) return had(High.amateur) ? 7 : had(High.pupilPro) ? 8 : history.length >= 8 ? 9 : 6;
     if (had(High.rebirth)) return 0;
     if (majors > 0) return 1;
     if (had(High.homework)) return 2;
-    return wins >= 5 ? 3 : wins > 0 ? 4 : 5;
+    return wins >= 5 ? 3 : wins > 0 ? 4 : history.any((x) => x[1] == 1) ? 5 : 10;
   }
 
   /// 帳面の下に出す、キャディのひとこと。
