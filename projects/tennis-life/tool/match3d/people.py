@@ -100,6 +100,11 @@ MIX = {
     'joy': {'BRW_Joy': .8, 'EYE_Joy': 1, 'MTH_Joy': 1},
     'regret': {'BRW_Sorrow': 1, 'EYE_Close': .55, 'MTH_I': .45, 'MTH_Down': .6},
     'blink': {'EYE_Close': 1},
+    'talk': {'MTH_A': .7},
+    'warm': {'BRW_Joy': .7, 'EYE_Fun': .35},
+    'worry': {'BRW_Sorrow': 1.3, 'EYE_Sorrow': .3, 'MTH_Down': .25},
+    'surprise': {'BRW_Surprised': 1, 'EYE_Surprised': .5, 'MTH_O': .3},
+    'grin': {'MTH_Fun': .9},
 }
 def face(mat):
     o = base.part('Face', mat); n = o['morphNames']
@@ -197,6 +202,26 @@ def shortsUV(P):
     side = np.where(P[:, :, 0].mean(1) > 0, 1, -1)[:, None]; a = around(P[:, :, 0] * side - .05, P[:, :, 2]); return np.clip(np.stack([(a + np.pi) * TURN, (PY[1] - P[:, :, 1]) / (PY[1] - PY[0])], -1), 0, 1)
 parts['shorts'] = finish(s, shortsUV, lambda p: step(.9 - p[:, 1], 0, .27) * .7)
 
+# ── 大人の上着と長ズボン。肌は手と首だけ残す ──
+parts['hands'] = trim(body, lambda t: (np.abs(cen(t)[:, 0]) > .54) | (cen(t)[:, 1] > 1.36) & (np.abs(cen(t)[:, 0]) < .10))
+s = weld(dense(trim(body, lambda t: (t[:, :, 1].max(1) > .88) & (np.abs(t[:, :, 0]).min(1) < .62))))
+s = clip(clip(clip(s, lambda p: p[:, 1] - .905), lambda p: .582 - np.abs(p[:, 0])), lambda p: 1.475 + .035 * np.maximum(step(np.abs(p[:, 0]), .03, .07), step(-p[:, 2], 0, .03)) - p[:, 1] - .30 * p[:, 2])
+s = relax(finer(relax(s, 3)), 6); p = s['p']; torso = 1 - step(np.abs(p[:, 0]), .14, .19); arm = 1 - torso; y = p[:, 1].copy()
+kx = np.interp(y, [.90, .97, 1.05, 1.15, 1.25, 1.34], [1.02, 1.05, 1.12, 1.24, 1.17, 1.02]); kz = np.interp(y, [.90, .97, 1.05, 1.15, 1.25, 1.34], [1.06, 1.12, 1.2, 1.26, 1.15, 1.02])
+p[:, 0] *= 1 + (kx - 1) * torso; p[:, 2] = .018 + (p[:, 2] - .018) * (1 + (kz - 1) * torso)
+s['n'] = 0; normals(s); m = np.abs(p[:, 0]); p += s['n'] * (.016 + arm * (.012 + .008 * step(m, .2, .5) - .016 * step(m, .55, .582)) + .004 * torso)[:, None]; del s['n']
+for S, sx in (('L', 1), ('R', -1)): g = step(1.02 - p[:, 1], 0, .1) * .2 * torso * step(p[:, 0] * sx, -.05, .05); s['W'] *= (1 - g)[:, None]; s['W'][:, BONE[f'J_Bip_{S}_UpperLeg']] += g
+p[:, 1] = np.maximum(p[:, 1], .918); t = step(1.04 - p[:, 1], 0, .08) * torso; s['W'] *= (1 - t)[:, None]; s['W'][:, BONE['J_Bip_C_Hips']] += t
+JX = (.12, .60)
+def jacketUV(P):
+    a = around(P[:, :, 0], P[:, :, 2] - .018); body_ = np.stack([(a + np.pi) * TURN * .62, (1.52 - P[:, :, 1]) / .66], -1)
+    a = around(P[:, :, 2], P[:, :, 1] - 1.397); sl = np.stack([.64 + (a + np.pi) * TURN * .36, (np.abs(P[:, :, 0]) - JX[0]) / (JX[1] - JX[0]) * .49 + np.where(P[:, :, 0].mean(1) > 0, 0, .51)[:, None]], -1)
+    return np.clip(np.where((np.abs(P[:, :, 0]).mean(1) > .172)[:, None, None], sl, body_), 0, 1)
+parts['jacket'] = finish(s, jacketUV, lambda p: step(1.1 - p[:, 1], 0, .2) * .4 + step(np.abs(p[:, 0]), .2, .5) * .3)
+s = clip(weld(dense(base.part('Body', 'M00_001_01_Bottoms'))), lambda p: p[:, 1] - .075); p = s['p']; ax = np.sign(p[:, 0]) * .082; k = 1 + .24 * step(.93 - p[:, 1], 0, .2)
+p[:, 0] = ax + (p[:, 0] - ax) * np.where((p[:, 0] - ax) * ax > 0, k, 1 + (k - 1) * .5); p[:, 2] *= k; s['n'] = 0; normals(s); p += s['n'] * .004; del s['n']
+parts['pants'] = finish(s, lambda P: np.clip(np.stack([(around(P[:, :, 0] * np.where(P[:, :, 0].mean(1) > 0, 1, -1)[:, None] - .08, P[:, :, 2]) + np.pi) * TURN, (1.12 - P[:, :, 1]) / 1.06], -1), 0, 1), lambda p: step(.9 - p[:, 1], 0, .8) * .25)
+
 # ── テニスシューズ。かかとからつま先へ輪切りを並べる ──
 ZS = np.array([-.101, -.099, -.092, -.078, -.055, -.025, .01, .04, .066, .09, .112, .134, .154, .17, .182, .19, .193])
 CX = np.interp(ZS, [-.09, 0, .06, .13, .19], [.042, .047, .050, .054, .054]); WX = np.interp(ZS, [-.101, -.092, -.078, -.055, -.02, .02, .07, .112, .134, .154, .17, .182, .19, .193], [.001, .024, .033, .039, .042, .043, .048, .0515, .050, .045, .037, .026, .014, .001])
@@ -238,6 +263,17 @@ def drawShirt(u, v):
     R, G = .62 - .34 * np.clip(f, 0, 1), np.where((panel | pipe) & (y < 1.325), 1., 0.)
     b = (u - .64) / (TURN * .36) - np.pi; z = SX[0] + ((v * 1.0) % .51) / .49 * (SX[1] - SX[0]); sl = u > .632
     R = np.where(sl, .62 - .34 * np.clip(crease(b, z * 8, 2.6, 1.6, 3.6, 1.95, .05) + crease(b, z * 8, -1.4, 1.65, -.5, 1.9, .05) + (np.abs(z - .272) < .0016), 0, 1), R); G = np.where(sl, np.where(z > .283, 1., 0.), G); return R, G, 0 * u
+def drawJacket(u, v):
+    a = u / (TURN * .62) - np.pi; a = np.where(a > np.pi, a - 2 * np.pi, a); y = 1.52 - v * .66; m = np.abs(a); x = a * .14
+    f = sum(crease(np.abs(x), y, *c) for c in [(.20, 1.31, .09, 1.25, .007), (.19, 1.25, .11, 1.17, .006), (.17, 1.10, .05, 1.05, .007), (.19, 1.02, .08, .98, .008), (.12, .95, .03, .98, .007), (.36, 1.30, .29, 1.20, .007), (.34, 1.04, .42, 1.0, .008)])
+    f = f + (m < .022) + (np.abs(y - .935) < .003); yoke = (y > 1.30 + .10 * np.clip(m - .3, 0, 1)) & (m < 2.2)
+    b = (u - .64) / (TURN * .36) - np.pi; z = JX[0] + (v % .51) / .49 * (JX[1] - JX[0]); sl = u > .632
+    g = sum(crease(b, z * 6, *c, .05) for c in [(2.4, 1.3, 3.5, 1.6), (-1.6, 1.4, -.5, 1.65), (1.2, 2.0, 2.6, 2.2), (-2.2, 2.05, -.8, 2.3), (.6, 2.3, 2.0, 2.15), (-1.4, 2.9, -.2, 3.05), (1.8, 2.95, 3.0, 3.1)]) + (np.abs(z - .548) < .002)
+    return np.where(sl, .62 - .34 * np.clip(g, 0, 1), .62 - .34 * np.clip(f, 0, 1)), np.where(sl, np.where((np.abs(np.abs(b) - 1.0) < .16) & (b > 0) | (np.abs(b) < 1.75) & (z < .205), 1., 0.), np.where(yoke, 1., 0.)), 0 * u
+def drawPants(u, v):
+    a = u / TURN - np.pi; a = np.where(a > np.pi, a - 2 * np.pi, a); y = 1.12 - v * 1.06
+    f = sum(crease(a, y * 5, *c) for c in [(.5, 4.6, 1.1, 4.3, .05), (-.6, 4.6, .1, 4.4, .05), (.3, 2.6, 1.0, 2.75, .05), (-1.0, 2.45, -.2, 2.6, .05), (2.2, 2.5, 3.0, 2.65, .05), (.2, .7, .9, .85, .05), (-1.1, .6, -.3, .75, .05), (2.0, .75, 2.9, .6, .05)])
+    return .62 - .34 * np.clip(f, 0, 1), np.where(np.abs(a - np.pi / 2) < .13, 1., 0.), 0 * u
 def drawShorts(u, v):
     a = u / TURN - np.pi; a = np.where(a > np.pi, a - 2 * np.pi, a); y = PY[1] - v * (PY[1] - PY[0]); w = .16 + .26 * step(.86 - y, 0, .22)
     f = sum(crease(a, y * 6, *c) for c in [(.5, 5.6, 1.1, 5.2, .05), (-.6, 5.5, .1, 5.3, .05), (.3, 4.3, .5, 4.9, .05), (2.6, 4.2, 2.4, 4.8, .05), (-2.4, 5.2, -1.7, 5.4, .05)]); f = f + (np.abs(y - .665) < .0022)
@@ -260,10 +296,11 @@ tex = {
     'shine': base.image('M00_000_00_EyeHighlight_00').resize((256, 256), Image.LANCZOS), 'line': base.image('M00_000_00_FaceEyeline_00').resize((512, 512), Image.LANCZOS),
     'lash': base.image('M00_000_00_FaceEyelash_00').resize((512, 512), Image.LANCZOS), 'brow': base.image('M00_000_00_FaceBrow_00').resize((512, 512), Image.LANCZOS),
     'skin': base.image('M00_001_00_Body_00').convert('RGB').resize((1024, 1024), Image.LANCZOS),
-    'shirt': sheet(1024, drawShirt), 'shorts': sheet(512, drawShorts), 'shoe': sheet(512, drawShoe),
+    'shirt': sheet(1024, drawShirt), 'shorts': sheet(512, drawShorts), 'shoe': sheet(512, drawShoe), 'jacket': sheet(1024, drawJacket), 'pants': sheet(512, drawPants),
+    'hands': None,
     'hairShort': bright(short.image('F00_000_Hair_00')), 'hairBack': None,
 }
-tex['hairSpiky'] = tex['hairShort']; h = base.image('M00_000_HairBack_00').resize((512, 512), Image.LANCZOS); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
+tex['hands'] = tex['skin']; tex['hairSpiky'] = tex['hairShort']; h = base.image('M00_000_HairBack_00').resize((512, 512), Image.LANCZOS); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
 
 # ── 書き出し ──
 buf, views, accs = bytearray(), [], []
@@ -282,7 +319,7 @@ for name, o in parts.items():
     if name in tex:
         im = tex[name]
         if id(im) not in seen:
-            b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6, lossless=name in ('shirt', 'shorts', 'shoe')); images.append({'bufferView': put(b.getvalue()), 'mimeType': 'image/webp', 'name': name}); textures.append({'source': len(images) - 1}); seen[id(im)] = len(textures) - 1
+            b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6, lossless=name in ('shirt', 'shorts', 'shoe', 'jacket', 'pants')); images.append({'bufferView': put(b.getvalue()), 'mimeType': 'image/webp', 'name': name}); textures.append({'source': len(images) - 1}); seen[id(im)] = len(textures) - 1
         m['pbrMetallicRoughness']['baseColorTexture'] = {'index': seen[id(im)]}
     materials.append(m)
     w = o['w'] / o['w'].sum(1, keepdims=True); wi = np.round(w * 255).astype(int); wi[:, 0] += 255 - wi.sum(1)

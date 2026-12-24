@@ -1,6 +1,6 @@
 // 試合の見せ場。3D の打ち合いと、大きな絵のカットを切り替える。
 // 計算と選択肢はアプリ（lib/match_screen.dart）が持ち、ここは言われた場面を演じて合図を返すだけ。
-//   アプリ → stage.scene（本拠地・練習・対戦前の背景） / open / idle / moment / aim / hit / finish / stop / sound
+//   アプリ → stage.scene（本拠地・練習・対戦前の背景、人との話） / talk（せりふ1つぶんの身ぶり・表情・寄り） / open / idle / moment / aim / hit / finish / stop / sound
 //   ここ   → ready（読み終えた） ask（選ぶ番） cut1・cut0（全面の絵） done（決着まで見せた）
 import * as THREE from 'three';
 import { loadKit, Player } from './body.js';
@@ -112,6 +112,8 @@ const CAM = {
   spy: () => near(R, .5 + Math.sin(real * .3) * .08, 4.0, 1.0, 1.15, 44, still.at),
   court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
   versus: () => [V(Math.sin(real * .35) * .14, 1.62, -10.9), V(0, 1.2, -7.3), 37],
+  // 人と話す。引き（2人）・胸から上・顔
+  talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y; return still.shot === 'wide' ? [V(-.95 + s, 1.55, -10.7), V(.42, 1.02, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
   lost: () => near(H, -.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
@@ -126,7 +128,7 @@ function step(dt) {
     if (u > 0) ball.hold(V(toss.a.x + (c.x - toss.a.x) * u, toss.a.y + (c.y - toss.a.y) * u + 3.5 * u * (1 - u), toss.a.z + (c.z - toss.a.z) * u));
     if (u >= 1) toss = null;
   }
-  for (const p of [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; move(p, d); p.eyes = ball.m.visible ? ball.m.position : null; p.update(d); }
+  for (const p of [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
   ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt);
   const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : view === 'swing' || view === 'toss' ? 7 : 4.5));
   cam.position.lerp(p, k); look.lerp(l, k); cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(look); snap = false;
@@ -222,6 +224,8 @@ async function last1({ mine, end }, from, soft, live, thru) {
 
 // ── アプリから呼ぶ ──
 const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406e, trim: 0xf0b13a, shorts: 0x18294a, shoe: 0xffffff, band: 0xf0b13a, eye: 0xbfe0ff, frame: 0xf0b13a, gear: null, build: [1, 1.03], calm: 'focus' };
+// 4人のまわりの人
+const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin: 0xe9b48e, eye: 0xb98a5e, jacket: 0xe8742c, trim: 0x343a48, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.1, 1.05], head: .95, aged: 1, lids: .16, calm: 'warm' } };
 // 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
 const KIND = {
   power: { build: [1.09, 1.03], calm: 'grit', gears: [null, 'band', 'cap'], styles: ['hairShort', 'hairSpiky'] }, grinder: { build: [.96, .97], calm: 'focus', gears: ['band', 'band', null], styles: ['hairBack', 'hairSpiky', 'hairShort'] },
@@ -253,10 +257,14 @@ const stage = window.stage = {
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain' }) {
-    const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante' }) {
+    const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     dress(s, indoor); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
+    if (kind === 'talk') {
+      worn = ''; R.paint(FOLK[who]); still.talk = still.full = true; still.shot = 'wide'; R.root.visible = true; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood; R.say = 0;
+      for (const p of [H, R]) p.goal = p.pos.clone(); view = 'talk'; return;
+    }
     if (kind === 'lesson') {
       still.full = true; sound.ready(); const off = day === 'off', hot = day === 'grasp' || day === 'through';
       if (drill === 'spy' || drill === 'rally') { R.root.visible = true; still.at = R.pos; view = drill === 'spy' ? 'spy' : 'court'; const end = T + 3.6; rallying(() => live() && T < end); await until(end + .4); if (!live()) return; ball.hide(); }
@@ -293,6 +301,10 @@ const stage = window.stage = {
       if (serve) toss = { t0: t - .82, t1: t, c, s: 1 }; else { p.goal = start; p.gt = T + .8; await until(T + .5); if (!live()) return; t = pass(V(.6 * g, 1, 11 * g), c, { d: 1.35 }); }
       strike(p, kind, c, t, form); await until(t); if (!live()) return; toss = null; fx.spark(c, .8); drive(c, V(side * 2.4 * g, .035, (serve ? 5.6 : 9) * g), .6, .5); await until(T + 1.25);
     }
+  },
+  // せりふ1つ。secs のあいだ口が動く。shot は wide・mid・close、tilt は首のかしげ、away は目をそらす
+  talk({ pose = 'tHips', mood = 'warm', shot = 'mid', secs = 0, tilt = 0, away = 0 }) {
+    if (!still?.talk) return; if (shot !== still.shot) snap = true; still.shot = shot; still.away = away; H.root.visible = shot === 'wide'; R.gaze = away; R.gesture(pose); R.mood = mood; R.say = secs; R.tilt = tilt;
   },
   sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
   stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
