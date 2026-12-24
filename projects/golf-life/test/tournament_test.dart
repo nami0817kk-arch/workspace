@@ -56,7 +56,7 @@ void main() {
         final main = t.decisions.where((d) => d.moment.when != playoffLabel);
         expect(main.length, inInclusiveRange(4, 5));
         expect(main.where((d) => d.isFirst).length, inInclusiveRange(1, 2));
-        expect(t.focus, inInclusiveRange(0, Tournament.maxFocus));
+        expect(t.focus, inInclusiveRange(0, t.maxFocus));
         if (t.outcome == Outcome.won) expect(t.finalRank, 1);
         if (t.outcome == Outcome.finished && !t.isTest) expect(t.gap, greaterThan(0));
         // プロテストは、合格ラインとの差が0以下であることと、順位が枠の中であることが同じ
@@ -133,16 +133,16 @@ void main() {
         }
       }
       // 首位にいないと効かないもの、大舞台だけのもの、朝に効くものは、ここでは出ない
-      if (!const [Trait.coachRhythm, Trait.comeback, Trait.rebirth, Trait.bigWin].contains(trait)) expect(hit, greaterThan(0), reason: trait.name);
+      if (!const [Trait.coachRhythm, Trait.comeback, Trait.rebirth, Trait.bigWin, Trait.focusSense].contains(trait)) expect(hit, greaterThan(0), reason: trait.name);
     }
   });
 
   test('場面と文の表がそろっている', () {
     for (final s in scenes) {
       final first = s.role == Role.first;
-      // 能力が全部同じなら、どの場面でも攻める手と守る手の損得が近い（球筋の分は、3つの平均でならす）
+      // 能力が全部同じなら、どの場面でも攻める手と守る手の損得が近い（球筋の分は、平均でならす）
       double percent(Option o) =>
-          [for (final x in Shape.values) (Tournament(flat(46, shape: x), summerCup, random: Random(1))..wind = 1..form = 0).percentOf(s, o, 3)].reduce((a, b) => a + b) / 3;
+          [for (final x in Shape.values) (Tournament(flat(46, shape: x), summerCup, random: Random(1))..wind = 1..form = 0).percentOf(s, o, 3)].reduce((a, b) => a + b) / Shape.values.length;
       final e = [for (final o in s.options) Tournament.expected(Choice(o, '', percent(o).clamp(8, 92).toDouble(), const []), first: first)];
       expect(e.reduce(max) - e.reduce(min), lessThan(.6), reason: '${s.id} $e');
       expect(sceneTexts[s.id]!.$2.length, s.options.length, reason: s.id);

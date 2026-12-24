@@ -21,11 +21,40 @@ enum Ability {
   String get label => abilityLabels[index];
 }
 
+/// 12個の能力を、クラブの言葉で5つにまとめたもの。
+enum Club {
+  driver([Ability.driveDistance, Ability.driveAccuracy, Ability.wood]),
+  iron([Ability.longIron, Ability.midIron, Ability.shortIron]),
+  wedge([Ability.wedge, Ability.bunker, Ability.rough]),
+  putter([Ability.longPutt, Ability.shortPutt]),
+  mental([Ability.mental]);
+
+  const Club(this.abilities);
+  final List<Ability> abilities;
+  String get label => clubTexts[index].$1;
+  String get note => clubTexts[index].$2;
+  static Club of(Ability a) => values.firstWhere((c) => c.abilities.contains(a));
+}
+
+/// 力の印。0が△、1が○、2が◎。[stage] は、いまの舞台の高さ（[Career.stage]）。
+int gradeOf(num value, int stage) => value >= stage + 1 ? 2 : value >= stage - 6 ? 1 : 0;
+
+/// 体つき。
+enum Build {
+  slim,
+  normal,
+  solid;
+
+  String get label => buildTexts[index];
+}
+
 /// 生まれつきの球筋。図の、どちら側の池や林が怖いかが変わる。
 enum Shape {
   fade,
   draw,
-  low;
+  low,
+  high,
+  straight;
 
   String get label => shapeTexts[index].$1;
   String get note => shapeTexts[index].$2;
@@ -36,14 +65,18 @@ enum Nature {
   fighter,
   calm,
   thinker,
-  sunny;
+  sunny,
+  bold,
+  careful,
+  moody,
+  stubborn;
 
   String get label => natureTexts[index].$1;
   String get note => natureTexts[index].$2;
 }
 
 /// 隠れた素質。高校1年は気づくきっかけまで。試合で何度も効くと、その人だけの特性になる。
-enum Talent { wind, clutch, touch }
+enum Talent { wind, clutch, touch, power, narrow, pin, sand, grass, focus, chased }
 
 /// 生まれた家。お金と、子どものころの出来事が変わる。
 enum Home {
@@ -106,7 +139,14 @@ enum Trait {
   bigFall(TraitSource.life),
   rebirth(TraitSource.life),
   duel(TraitSource.life),
-  healed(TraitSource.life);
+  healed(TraitSource.life),
+  powerSense(TraitSource.talent),
+  narrowSense(TraitSource.talent),
+  pinSense(TraitSource.talent),
+  sandSense(TraitSource.talent),
+  grassSense(TraitSource.talent),
+  focusSense(TraitSource.talent),
+  chasedSense(TraitSource.talent);
 
   const Trait(this.source);
   final TraitSource source;
@@ -116,7 +156,7 @@ enum Trait {
   /// 芯になれるものか。
   bool get isCore => source == TraitSource.talent || source == TraitSource.life;
 
-  static Trait ofTalent(Talent t) => const [windSense, iceHeart, quietHand][t.index];
+  static Trait ofTalent(Talent t) => const [windSense, iceHeart, quietHand, powerSense, narrowSense, pinSense, sandSense, grassSense, focusSense, chasedSense][t.index];
 
   /// 課題を乗り越えたときに、その能力から覚えられる特性。
   static Trait forAbility(Ability a) => switch (a) {
@@ -146,6 +186,8 @@ class Legacy {
     this.duel = const [0, 0],
     this.seen = 0,
     this.misses = const [],
+    this.tall = 0,
+    this.tree = const [],
   });
   final int gen, wins, majors, caddie, money;
 
@@ -168,6 +210,13 @@ class Legacy {
 
   /// 親が大事な日に外した場面［場面の番号・大会の番号・年］。
   final List<List<int>> misses;
+
+  /// 背の高さの、生まれつきの分（[Hero.tall]）。子は少し似る。
+  final int tall;
+
+  /// 家系図。代ごとに［名字・名前・女子か・つながり（0が初代、1が子、2が弟子）・一代記の題・型・残した宿題の大会］。
+  final List<List<Object>> tree;
+  String get family => tree.isEmpty ? '' : tree.last[0] as String;
 
   /// 親から聞いて、歩き方を知っている舞台か。
   bool knows(Event e) => switch (e.tier) { EventTier.amateur => true, EventTier.lower => seen & 1 > 0, EventTier.main => seen & 2 > 0, EventTier.major => seen & 4 > 0 };
@@ -194,6 +243,8 @@ class Legacy {
         'duel': duel,
         'seen': seen,
         'misses': misses,
+        'tall': tall,
+        'tree': tree,
       };
 
   factory Legacy.fromJson(Map<String, dynamic> j) {
@@ -214,6 +265,14 @@ class Legacy {
       // 前の版の親は、舞台の記録が無い。プロだったなら、下部だけは知っている
       seen: (j['seen'] ?? (n[2] == 2 ? 0 : 1)) as int,
       misses: [for (final x in (j['misses'] ?? const <List<int>>[]) as List) (x as List).cast<int>().toList()],
+      tall: (j['tall'] ?? 0) as int,
+      // 名前の無かった版の親は、名前を空にして並べる
+      tree: [
+        if (j['tree'] case final List t)
+          for (final x in t) [(x as List)[0] as String, x[1] as String, for (final v in x.skip(2)) v as int]
+        else
+          for (var i = 0; i <= n[0]; i++) ['', '', i == n[0] ? n[1] : 0, i == 0 ? 0 : 1, -1, -1, -1],
+      ],
     );
   }
 }
@@ -227,13 +286,14 @@ class Hero {
     final shapes = [...Shape.values]..shuffle(rng);
     final homes = [...Home.values]..shuffle(rng);
     return [
-      for (final (i, a) in _starts.indexed) Hero(i, [...a], shapes[i], natures[i], Talent.values[rng.nextInt(3)], homes[i]),
+      for (final (i, a) in _starts.indexed) Hero(i, [...a], shapes[i], natures[i], Talent.values[rng.nextInt(Talent.values.length)], homes[i]).._body(rng),
     ];
   }
 
   /// 1人目の人生。初めての1球の選び方で、得意と性格が決まる。
   factory Hero.first(Random rng, int type, Nature nature) => Hero(
-      type, [..._starts[type]], Shape.values[rng.nextInt(3)], nature, Talent.values[rng.nextInt(3)], Home.values[rng.nextInt(3)]);
+      type, [..._starts[type]], Shape.values[rng.nextInt(Shape.values.length)], nature, Talent.values[rng.nextInt(Talent.values.length)], Home.values[rng.nextInt(3)])
+    .._body(rng);
 
   static const _starts = [
     [59, 35, 47, 47, 43, 41, 39, 37, 47, 39, 41, 41],
@@ -242,6 +302,54 @@ class Hero {
   ];
 
   static const maxTraits = 3, maxLife = 2;
+
+  /// 名字は家で受け継ぎ、名前は代ごとに付ける。付けるまでは空。
+  String family = '', given = '';
+  String get fullName => given.isEmpty ? you : '$family $given';
+
+  /// 背の高さの、生まれつきの分。0がふつうで、10ごとに6cmほど。[late] は、伸びるのが何年遅いか。
+  int tall = 0, late = 0;
+  Build build = Build.normal;
+
+  void _body(Random rng) {
+    tall = ((rng.nextDouble() + rng.nextDouble() + rng.nextDouble() - 1.5) * 20).round();
+    late = rng.nextInt(3);
+    build = Build.values[rng.nextInt(3)];
+  }
+
+  /// 前の版の途中保存には、体の記録が無い。
+  void giveBody(Random rng) => _body(rng);
+
+  static const _growth = [
+    [.80, .83, .87, .915, .95, .97, .985, .995, 1.0],
+    [.875, .92, .955, .98, .99, .995, 1.0, 1.0, 1.0],
+  ];
+
+  /// その年の身長（cm）。18歳で止まる。
+  int height(int age) => ((female ? 160 : 172) * (1 + tall * .0035) * (age >= 18 ? 1 : _growth[female ? 1 : 0][(age - late - 10).clamp(0, 8)])).round();
+
+  /// 体の違いを力に写す。飛ぶ人は小技に苦労し、合計は変わらない。
+  void applyBody() {
+    final far = (tall / 7).round().clamp(-2, 2) + (build.index - 1) * 3;
+    grow(Ability.driveDistance, far);
+    for (var i = 0; i < far.abs(); i++) {
+      grow(const [Ability.wedge, Ability.shortPutt, Ability.bunker][i % 3], -far.sign);
+    }
+  }
+
+  double club(Club c) => c.abilities.fold(0, (a, x) => a + this[x]) / c.abilities.length;
+
+  /// 選手の型。いちばん得意なクラブの番号。差が小さければ4（全部がそろった人）。
+  int get kind {
+    final v = [for (final c in Club.values.take(4)) club(c)], top = v.reduce(max);
+    return top - v.reduce(min) < 6 ? 4 : v.indexOf(top);
+  }
+
+  /// 型をひとことで。人生を変えた経験があれば、頭に付く。
+  String get kindName {
+    final k = kind, high = k == 4 ? Club.values.take(4).map(club).reduce(min) : club(Club.values[k]);
+    return '${lived.isEmpty ? '' : lifeLeads[lived.last] ?? ''}${kindText(k, high >= 70)}';
+  }
 
   final int type;
   final List<int> abilities;
@@ -295,6 +403,10 @@ class Hero {
             ? 1
             : 0;
     home = l.home;
+    if (!pupil) {
+      family = l.family;
+      tall = (l.tall * .5 + tall * .87).round();
+    }
     if (gift != null) gift.isCore ? traits.add(gift) : known.add(gift);
   }
 
@@ -339,8 +451,8 @@ class Hero {
         _ => name,
       };
 
-  String get name => heroTexts[type].$1;
-  String get note => heroTexts[type].$2;
+  String get bent => heroTexts[type].$1;
+  String get bentNote => heroTexts[type].$2;
   int operator [](Ability a) => abilities[a.index];
 
   /// 高い力ほど伸びにくい。実際に動いた分を返す。

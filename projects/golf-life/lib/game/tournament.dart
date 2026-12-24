@@ -112,21 +112,21 @@ enum Outcome { won, playoffLost, finished }
 /// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
   Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0, this.burden = 0, this.past = const {}, this.parentMisses = const {}}) : _rng = random ?? Random() {
-    me = Entrant(you, event.fit(hero), isHero: true);
+    me = Entrant(hero.fullName, event.fit(hero), isHero: true);
     rival = Entrant(rivalNames[rivalWho], event == threeHoles ? me.skill + 1 : event.level + 1 + rivalForm, isRival: true);
     second = secondWho == null ? null : Entrant(rivalNames[secondWho!], event.level + 3, isRival: true);
     final names = [...fieldNames]..shuffle(_rng);
     entrants = [me, rival, ?second, if (event != threeHoles) for (final n in names) Entrant(n, event.field + _gauss() * 3)];
     _chains = [_rng.nextBool(), _rng.nextBool()];
     if (!_chains.contains(true)) _chains[_rng.nextInt(2)] = true;
-    if (event.mini) focus = 1;
+    focus = event.mini ? 1 : maxFocus;
     _startDay();
   }
 
   static const days = 2;
   int get lastDay => event.mini ? 1 : days;
   int get holes => event.mini ? 3 : 18;
-  static const maxFocus = 3;
+  int get maxFocus => hero.has(Trait.focusSense) ? 4 : 3;
 
   /// 集中力を使うと、成功しやすさがおよそ1段上がる。
   static const focusPower = 17.0;
@@ -164,7 +164,7 @@ class Tournament {
   int day = 1, hole = 0;
   int wind = 0;
   double form = 0;
-  int focus = maxFocus;
+  late int focus;
   Plan? plan;
   Moment? moment;
   Outcome? outcome;
@@ -315,11 +315,19 @@ class Tournament {
   }
 
   /// 隠れた素質が効く手か。
-  static bool talentFits(Talent t, Scene s, Option o, int wind, int day) => switch (t) {
+  static bool talentFits(Talent t, Scene s, Option o, {required int wind, required int day, required int gap, bool focused = false}) => switch (t) {
         Talent.wind => wind >= 2 && o.wind >= 2,
         Talent.clutch => day == days && o.good < 0,
         Talent.touch => s.phase == Phase.putt,
+        Talent.power => o.ability == Ability.driveDistance,
+        Talent.narrow => o.ability == Ability.driveAccuracy || o.ability == Ability.wood,
+        Talent.pin => Club.iron.abilities.contains(o.ability) && o.good < 0,
+        Talent.sand => o.ability == Ability.bunker || s.id == 'buriedBunker' || s.groundAt(o.miss) == Ground.sand,
+        Talent.grass => o.ability == Ability.rough || s.role == Role.trouble,
+        Talent.focus => focused,
+        Talent.chased => day == days && gap <= 0,
       };
+  bool _gifted(Talent t, Scene s, Option o) => talentFits(t, s, o, wind: wind, day: day, gap: gap);
 
   Choice _choice(Scene s, Option o, String label, double pressure, int lie, {bool read = false}) {
     final marks = <Mark>[];
@@ -353,9 +361,16 @@ class Tournament {
       Trait.fatherLine => o.ability == Ability.longPutt,
       Trait.rivalFire => rival.total <= me.total && o.good < 0,
       Trait.easyWalk => finalDay && o.good < 0,
-      Trait.windSense => talentFits(Talent.wind, s, o, wind, day),
-      Trait.iceHeart => talentFits(Talent.clutch, s, o, wind, day),
-      Trait.quietHand => talentFits(Talent.touch, s, o, wind, day),
+      Trait.windSense => _gifted(Talent.wind, s, o),
+      Trait.iceHeart => _gifted(Talent.clutch, s, o),
+      Trait.quietHand => _gifted(Talent.touch, s, o),
+      Trait.powerSense => _gifted(Talent.power, s, o),
+      Trait.narrowSense => _gifted(Talent.narrow, s, o),
+      Trait.pinSense => _gifted(Talent.pin, s, o),
+      Trait.sandSense => _gifted(Talent.sand, s, o),
+      Trait.grassSense => _gifted(Talent.grass, s, o),
+      Trait.focusSense => false, // 集中力の数に効く
+      Trait.chasedSense => _gifted(Talent.chased, s, o),
       Trait.bigWin => finalDay && event.grand && o.good < 0,
       Trait.bigFall => finalDay && gap <= 0,
       Trait.rebirth => finalDay && gap > 0,
@@ -371,24 +386,39 @@ class Tournament {
       Nature.fighter => gap > 0 ? .3 : 1.3,
       Nature.calm => .6,
       Nature.thinker => 1.3,
-      Nature.sunny => 1.0,
+      _ => 1.0,
     };
     final breeze = hero.nature == Nature.thinker ? .5 : 1.0;
     var p = 50 + (hero[o.ability] - event.level) * 1.5 + o.base - (o.good < 0 ? _boldCost : 0) + form - o.wind * wind * breeze - pressure * strain * nerve * (100 - hero[Ability.mental]) / 50;
 
-    if (hero.nature == Nature.sunny && decisions.isNotEmpty && !decisions.last.succeeded) p += 7;
+    final last = decisions.lastOrNull, bold = o.good < 0;
+    final mood = switch (hero.nature) {
+      Nature.calm => last?.succeeded == true && bold ? -4.0 : 0.0,
+      Nature.sunny => last?.succeeded == false ? 7.0 : last != null && last.choice.option.good >= 0 && !bold ? -4.0 : 0.0,
+      Nature.bold => bold ? 4.0 : -4.0,
+      Nature.careful => bold ? -4.0 : 4.0,
+      Nature.moody => form > 2 ? 5.0 : form < -2 ? -5.0 : 0.0,
+      Nature.stubborn => last == null ? 0.0 : (last.choice.option.good < 0) == bold ? 5.0 : -4.0,
+      _ => 0.0,
+    };
+    p += mood;
+    if (mood != 0) marks?.add((text: natureMark(hero.nature.label, mood > 0), good: mood > 0, power: mood.abs()));
     p += switch (plan) { Plan.attack => o.good < 0 ? 3 : -3, Plan.safe => o.good < 0 ? -3 : 3, _ => 0 };
 
     if (s.phase != Phase.putt) {
-      final side = missSide(o), bend = switch (hero.shape) { Shape.fade => 1, Shape.draw => -1, Shape.low => 0 };
+      final side = missSide(o), bend = switch (hero.shape) { Shape.fade => 1, Shape.draw => -1, _ => 0 };
       if (side != 0 && bend != 0 && s.phase != Phase.around) {
         p += side == bend ? -9 : 9;
         marks?.add((text: side == bend ? markBendBad : markBendGood, good: side != bend, power: 9));
       }
-      if (hero.shape == Shape.low && (o.shot == Shot.low || o.shot == Shot.high)) {
-        p += o.shot == Shot.low ? 7 : -7;
-        marks?.add((text: o.shot == Shot.low ? markLowGood : markLowBad, good: o.shot == Shot.low, power: 7));
+      final own = switch (hero.shape) { Shape.low => Shot.low, Shape.high => Shot.high, _ => null };
+      if (own != null && (o.shot == Shot.low || o.shot == Shot.high)) {
+        p += o.shot == own ? 7 : -7;
+        marks?.add((text: shotMark(o.shot == Shot.low, o.shot == own), good: o.shot == own, power: 7));
       }
+      // 高い球は、風にいちばん流される。まっすぐな球は、どこでも少しだけ困らない
+      if (hero.shape == Shape.high && wind >= 2 && o.wind >= 2 && o.shot != Shot.high) p -= 4;
+      if (hero.shape == Shape.straight && side != 0 && s.phase != Phase.around) p += 2;
     }
     for (final t in hero.powers) {
       if (!applies(t, s, o)) continue;
@@ -396,7 +426,7 @@ class Tournament {
       marks?.add((text: t.label, good: true, power: t.source.power + 1));
     }
     // 隠れた素質は、効いていても画面に出さない。特性になったあとは、そちらで数える
-    if (!hero.traits.contains(Trait.ofTalent(hero.talent)) && talentFits(hero.talent, s, o, wind, day)) p += 5;
+    if (!hero.traits.contains(Trait.ofTalent(hero.talent)) && _gifted(hero.talent, s, o)) p += 5;
     final help = switch (caddie) {
       Caddie.wind => wind >= 1 && o.wind >= 2,
       Caddie.green => s.phase == Phase.putt,
@@ -429,7 +459,7 @@ class Tournament {
       return d;
     }
     // 良い一打が出ると、集中力が1つ戻ることがある
-    if (d.delta < 0 && focus < maxFocus && _rng.nextDouble() < .35) focus++;
+    if (d.delta < 0 && focus < maxFocus && _rng.nextDouble() < (hero.talent == Talent.focus ? .6 : .35)) focus++;
     _add(me, d.delta);
     hole++;
     _spot++;

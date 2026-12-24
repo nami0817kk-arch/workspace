@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart' hide Hero;
 
 import 'game/career.dart';
+import 'game/data.dart';
 import 'text.dart';
 import 'theme.dart';
-import 'year.dart';
+import 'room.dart';
+import 'self.dart';
 
 /// シーズン帳。今年の順位の動きと、季節ごとの成績と、いまの決断。
 class SeasonView extends StatefulWidget {
-  const SeasonView(this.career, {super.key, required this.onGo, required this.onRetire});
+  const SeasonView(this.career, {super.key, this.was, required this.onGo, required this.onRetire});
   final Career career;
+  final List<double>? was;
   final void Function(Stance) onGo;
   final VoidCallback onRetire;
 
@@ -19,6 +22,13 @@ class SeasonView extends StatefulWidget {
 class _SeasonViewState extends State<SeasonView> {
   Stance? _picked;
   Career get c => widget.career;
+
+  /// 順位が大きく動いたか、残れる線をまたいだか。帳面とキャディのひとことは、そのときだけ出す。
+  bool get _moved {
+    if (c.rows.length < 2) return false;
+    final now = c.rows.last[6], before = c.rows[c.rows.length - 2][6];
+    return (now - before).abs() >= 15 || (now <= c.lineRank) != (before <= c.lineRank);
+  }
 
   Future<void> _retire() async {
     final yes = await showDialog<bool>(
@@ -73,23 +83,36 @@ class _SeasonViewState extends State<SeasonView> {
 
   @override
   Widget build(BuildContext context) {
-    final h = c.hero, q = c.quarter.index, teach = c.road == Road.teacher;
+    final h = c.hero, q = c.quarter.index, teach = c.road == Road.teacher, open = teach || c.quarter == Quarter.off || _moved, book = open && (c.touring || teach || c.history.isNotEmpty);
     return LayoutBuilder(
       builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1], if (!teach) fatigueLabel(c.fatigue)], end: SelfButton(c)),
+        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1]], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(h.art(teach ? 'heir' : c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
+            RoomHeader(c, height: (box.maxHeight * (open ? .26 : .36)).clamp(120, 460), was: widget.was),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [
-                  Expanded(child: Text(c.touring ? notebookTitle(c.proNo) : roadBook(c.road.index - 1, c.roadYears), style: title(19))),
-                  if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
-                ]),
-                const SizedBox(height: 6),
-                if (c.touring || teach || c.history.isNotEmpty) Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
-                if (c.caddie case final x? when !teach && c.quarter != Quarter.off)
+                NameLine(
+                  c,
+                  end: Wrap(spacing: 4, children: [
+                    if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
+                    if (!teach) Tag(fatigueLabel(c.fatigue), c.fatigue >= 4 ? clay : turf),
+                  ]),
+                ),
+                const SizedBox(height: 8),
+                // 教える道では、自分のクラブより教え子を見る
+                if (!teach) ClubRow(c, lit: c.touring ? const {} : {for (final a in c.demandsOf(finalTest)) Club.of(a)}, was: widget.was, onTap: () => showSelf(context, c)),
+                const SizedBox(height: 8),
+                if (!open && c.touring)
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: '$notebookRank　', style: bold(13.5)),
+                    TextSpan(text: place(c.moneyRank), style: title(20, c.moneyRank > c.lineRank ? clay : turf)),
+                    TextSpan(text: '　${notebookLine(c.lineRank, c.onMain)}', style: small),
+                  ])),
+                if (book) Text(c.touring ? notebookTitle(c.proNo) : roadBook(c.road.index - 1, c.roadYears), style: title(17)),
+                if (book) Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
+                if (c.caddie case final x? when _moved && !teach && c.quarter != Quarter.off)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(children: [Portrait(h.art(x.art), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(c.caddieNote), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
@@ -104,7 +127,7 @@ class _SeasonViewState extends State<SeasonView> {
                     ),
                   const SizedBox(height: 10),
                 ],
-                if (teach) const SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(teach ? teachAsk : quarterAsks[q], style: title(19)),
                 const SizedBox(height: 6),
                 for (final s in c.stances)

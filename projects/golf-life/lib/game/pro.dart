@@ -263,5 +263,10 @@ extension ProLife on Career {
             if (m.value[1] == 0) [m.key, m.value[4], 15 + m.value[0] ~/ 12]
         ],
         line: [...?hero.legacy?.line, [pro ? 1 : 0, wins, majors]],
+        tall: hero.tall,
+        tree: [...?hero.legacy?.tree, [hero.family, hero.given, hero.female ? 1 : 0, hero.legacy == null ? 0 : hero.elder == 2 ? 2 : 1, lifeTitle, hero.kind, _leftEvent]],
       );
+
+  /// 次の代の宿題になる大会の番号。
+  int get _leftEvent => pro ? (_lost.isNotEmpty ? _lost[0] : -1) : finalTest.id;
 }

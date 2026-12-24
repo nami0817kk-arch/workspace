@@ -215,7 +215,7 @@ class _FirstBallState extends State<FirstBall> {
                       ] else ...[
                         Text('${firstBallAfter[type]}\n\n$firstBallThen'),
                         const SizedBox(height: 6),
-                        for (final n in Nature.values) _option(firstBallSay[n.index], () => _begin(n)),
+                        for (final n in firstBallAnswers[type]) _option(firstBallSay[n], () => _begin(Nature.values[n])),
                       ],
                     ]),
                   ),
@@ -335,8 +335,8 @@ class HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(hero.name, style: title(20)),
-        Text(hero.note, style: small),
+        Text(hero.bent, style: title(20)),
+        Text(hero.bentNote, style: small),
         const SizedBox(height: 8),
         for (final (k, v, note) in [
           (strengths, hero.best.map((a) => a.label).join(separator), ''),

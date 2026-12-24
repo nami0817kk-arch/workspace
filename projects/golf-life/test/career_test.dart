@@ -204,6 +204,39 @@ void main() {
     }
   });
 
+  test('名前と体は、家で受け継がれ、保存しても残る', () {
+    for (var s = 0; s < 200; s++) {
+      final h = Hero.roll(Random(s))[s % 3]
+        ..family = '高橋'
+        ..given = '樹'
+        ..female = s.isOdd;
+      final before = h.abilities.reduce((a, b) => a + b);
+      h.applyBody();
+      expect(h.abilities.reduce((a, b) => a + b), before, reason: '体つきで、力の合計は変わらない');
+      for (var a = 10; a < 25; a++) {
+        expect(h.height(a + 1), greaterThanOrEqualTo(h.height(a)));
+      }
+      expect(h.height(18), h.female ? inInclusiveRange(142, 178) : inInclusiveRange(153, 191));
+    }
+    final c = live(3, careful);
+    c.hero
+      ..family = '高橋'
+      ..given = '樹';
+    final l = Legacy.fromJson(jsonDecode(jsonEncode(c.legacy.toJson())) as Map<String, dynamic>);
+    expect(l.tree.single.take(2), ['高橋', '樹']);
+    final child = Hero.roll(Random(1)).first..inherit(l, pupil: false), pupil = Hero.roll(Random(1)).first..inherit(l, pupil: true);
+    expect((child.family, pupil.family), ('高橋', ''));
+    // 名前の無かった版の続きは、名前だけが空で始まる
+    final old = (Career(Hero.roll(Random(1)).first, random: Random(1))
+          ..tournament = null
+          ..beats.clear())
+        .toJson()
+      ..['v'] = 4
+      ..remove('name')
+      ..remove('body');
+    expect(Career.fromJson(jsonDecode(jsonEncode(old)) as Map<String, dynamic>).hero.given, '');
+  });
+
   test('芯は、素質1つと経験2つまで。古い経験から思い出になる', () {
     final h = Hero(0, List.filled(12, 50), Shape.low, Nature.calm, Talent.wind);
     for (final t in [Trait.bigWin, Trait.windSense, Trait.rebirth, Trait.duel]) {
