@@ -165,7 +165,8 @@ void main() {
           await tap(tester, shown(go) ? go : find.text(nextShot));
         } else {
           shown(find.text(planHeading)) ? await take('plan') : await once('moment', career.tournament!.event.name);
-          await tap(tester, within(PlayView, Panel).last);
+          final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
+          await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
         }
       }
       await shot('${label}_end');

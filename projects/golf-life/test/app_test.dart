@@ -48,7 +48,7 @@ Future<void> _begin(WidgetTester tester) async {
 Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retire = 40}) async {
   final go = find.text(continueLabel);
   var months = 0;
-  for (var i = 0; i < 9000; i++) {
+  for (var i = 0; i < 3000; i++) {
     if (_shown(find.byType(YearEnd))) return months;
     if (_shown(find.byType(MonthView))) {
       if (months == stopAt) return months;
@@ -94,11 +94,13 @@ Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retir
         await _tap(tester, button);
       } else {
         if (_shown(find.text(focusUse)) && rng.nextBool()) await _tap(tester, find.text(focusUse));
-        await _tap(tester, _in(PlayView, Panel).last);
+        // 勝負どころの最後の札は、集中力
+        final tiles = _in(PlayView, Panel), n = tiles.evaluate().length;
+        await _tap(tester, tiles.at(n - (_shown(find.byType(CourseView)) ? 2 : 1)));
       }
     }
   }
-  fail('人生が終わらない');
+  fail('人生が終わらない: ${find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toList()}');
 }
 
 void main() {
