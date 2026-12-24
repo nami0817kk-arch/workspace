@@ -31,7 +31,7 @@ function play(rng, style, plan = 'plain') {
     if (!told) { const k = C.arcOf(s, t.who, rng); if (k) { talk(C.nextArc(s, k), k); C.closeArc(s, k); s.wins.arcs++; } else { const b = C.betOf(s, rng); if (b) talk(b, b.who); } }
     C.autoBuy(s);
     if (s.half) { const id = C.raceOf(s); if (id) race(s, id, rng, ride); C.unlock(s); }
-    for (const v of [...Object.values(s.ab), ...Object.values(s.bond), s.fatigue, s.form, s.trust]) assert.ok(v >= 0 && v <= 100, 'range ' + v);
+    for (const v of [...Object.values(s.base), ...Object.values(s.ab), ...Object.values(s.bond), s.fatigue, s.form, s.trust]) assert.ok(v >= 0 && v <= 100, 'range ' + v);
     for (const v of Object.values(s.pt)) assert.ok(Number.isInteger(v) && v >= 0, 'pt ' + v);
     C.nextHalf(s);
     if (s.year === 3 && s.month === 9) return s;
@@ -90,13 +90,24 @@ test('部の事情が変わっても最後まで進み、廃部の話では遠�
 });
 test('同じ乱数なら同じ結果になる', () => assert.deepEqual(play(seeded(5), 'random'), play(seeded(5), 'random')));
 test('経験点が足りないものは買えず、買うとちょうど減る', () => {
-  const s = C.newGame('', 'climb', seeded(3)); assert.equal(C.buy(s, 'ab', 'climb'), false); assert.equal(C.buy(s, 'skill', 'last'), false);
+  const s = C.newGame('', 'climb', seeded(3)); assert.equal(C.buy(s, 'ab', 'power'), false); assert.equal(C.buy(s, 'skill', 'last'), false);
   s.pt = { leg: 200, body: 200, head: 200 }; assert.equal(C.buy(s, 'skill', 'last'), false, '教わっていない特技は買えない');
   C.teach(s, 'hayase'); const c = C.skillCost(s, 'last'); assert.ok(C.buy(s, 'skill', 'last')); assert.equal(s.pt.leg, 200 - c[0]); assert.equal(C.buy(s, 'skill', 'last'), false, '2回は買えない');
 });
 test('無くした特技に使った経験点は、前の版の保存を読むときに返る', () => {
-  const s = C.newGame('', 'climb', seeded(4)); s.own = ['slope', 'spin']; s.pt = { leg: 1, body: 2, head: 3 }; C.refund(s); assert.deepEqual(s.own, ['spin']); assert.deepEqual(s.pt, { leg: 51, body: 16, head: 3 }); C.refund(s); assert.equal(s.pt.leg, 51);
-  for (const id in C.SKILLS) assert.ok(C.KINDS[C.SKILLS[id].kind], id); for (const k in C.AB) assert.ok(C.AB_TEXT[k], k);
+  const s = C.newGame('', 'climb', seeded(4)); s.own = ['slope', 'spin']; s.pt = { leg: 1, body: 2, head: 3 }; C.upgrade(s); assert.deepEqual(s.own, ['spin']); assert.deepEqual(s.pt, { leg: 51, body: 16, head: 3 }); C.upgrade(s); assert.equal(s.pt.leg, 51);
+  for (const id in C.SKILLS) assert.ok(C.KINDS[C.SKILLS[id].kind], id);
+});
+test('場面の強さは育てた力2つの平均で、前の版の保存からも近い値で引き継ぐ', () => {
+  const s = C.newGame('', 'climb', seeded(6)), a = s.ab.flat; s.pt = { leg: 99, body: 99, head: 99 }; C.buy(s, 'ab', 'speed'); assert.equal(s.ab.flat, a + .5);
+  const old = { climb: 71, flat: 55, sprint: 48, stam: 66, tech: 52, read: 58 }, p = C.newGame('', 'climb', seeded(7));
+  Object.assign(p, { ab: { ...old }, start: { climb: 34, flat: 28, sprint: 27, stam: 30, tech: 25, read: 29 }, talent: ['climb', 'read'], known: ['read'], gift: 'clutch' }); delete p.base; delete p.trait; delete p.found;
+  C.upgrade(p); for (const k in old) assert.ok(Math.abs(p.ab[k] - old[k]) < 4, k + p.ab[k]); assert.equal(p.trait.ride, 'clutch'); assert.deepEqual(p.known, ['judge']); assert.deepEqual(p.found, ['body', 'ride']);
+});
+test('特性は3種類から1つずつ。どれも人に付き、遊ぶうちに分かる', () => {
+  const a = run('support', 150), has = new Set(a.flatMap(s => Object.values(s.trait))); for (const id in C.TRAITS) { assert.ok(has.has(id), id); assert.ok(C.TRAITS[id].slot === 'body' || C.TRAITS[id].say, id); }
+  assert.ok(rate(a, s => s.found.length === 3) > .95);
+  if (process.env.BAL) { const all = run('support', 1500); for (const id in C.TRAITS) { const b = all.filter(s => Object.values(s.trait).includes(id)); console.log(C.TRAITS[id].name, b.length, '能力', mean(b, power).toFixed(1), '全国3位以内', Math.round(rate(b, s => C.offers(s).europe) * 100) + '%'); } }
 });
 test('文章のもれ: 人の絵・札の置き換え・選んだ結果がそろっている', () => {
   const files = n => existsSync(new URL('../assets/game/' + n + '.jpg', import.meta.url));

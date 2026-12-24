@@ -1,9 +1,13 @@
 // 「峠の向こうへ」のゲームの決まり（画面を持たない。tool/core_test.mjs から試す）。文章は story.js と extra.js、レースは races.js と road.js
 (function (root, make) { if (typeof module === 'object') module.exports = make(require('./races.js'), require('./story.js'), require('./extra.js'), require('./road.js')); else root.Core = make(root.Races, root.Story, root.Extra, root.Road); })(this, function (R, S, X, W) {
   'use strict';
-  const { RACES, SCHED, crew } = R, { PEOPLE, MAIN, ARC } = S, { SKILLS, BAD, BETS, CASES } = X;
-  const AB = { climb: '登り', flat: '平地', sprint: 'スプリント', stam: 'スタミナ', tech: '下り', read: '駆け引き' };
-  const AB_TEXT = { climb: '坂で勝負、エースを引く', flat: '風を切る、1人で逃げる', sprint: 'ゴール前、短い飛び出し', stam: '脚が減りにくい、粘る', tech: '下り、曲がり角、悪い道', read: '集団を読む、脚をためる' };
+  const { RACES, SCHED, crew } = R, { PEOPLE, MAIN, ARC } = S, { SKILLS, SLOTS, TRAITS, BAD, BETS, CASES } = X;
+  /* 育てる力（s.base）。場面の強さ（s.ab）は MIX の2つの平均で決まる。s.ab は derive() だけが書く */
+  const BASE = { speed: 'スピード', power: 'パワー', stam: 'スタミナ', tech: 'テクニック', judge: '判断力', mind: '精神力' };
+  const AB = { climb: '登り', flat: '平地', sprint: 'スプリント', stam: '粘り', tech: '下り', read: '駆け引き' };
+  const MIX = { climb: ['power', 'stam'], flat: ['speed', 'stam'], sprint: ['speed', 'power'], stam: ['stam', 'mind'], tech: ['tech', 'mind'], read: ['judge', 'tech'] };
+  const lifts = b => Object.keys(MIX).filter(k => MIX[k].includes(b));   // その力を上げると伸びる場面
+  function derive(s) { for (const k in MIX) s.ab[k] = (s.base[MIX[k][0]] + s.base[MIX[k][1]]) / 2; return s; }
   const KINDS = { race: 'レースで効く', day: '大舞台・天気で効く', body: '体と練習に効く' };   // 特技の分け方
   const TYPES = {
     climb: { name: '山の選手', text: '登りで勝負する', ab: 'climb' },
@@ -11,20 +15,17 @@
     flat: { name: '逃げの選手', text: '1人で風を切って進む', ab: 'flat' },
     stam: { name: '総合の選手', text: '何でもこなし、最後まで落ちない', ab: 'stam' },
   };
-  const GIFTS = {
-    rain: { name: '下りの度胸', text: '下りや曲がり道で、脚を使わずに進める' },
-    heal: { name: '回復が早い', text: '毎月、疲れがよく抜ける' },
-    clutch: { name: 'ここ一番に強い', text: 'ゴール前の勝負で力が出る' },
-    wind: { name: '風を読む', text: '仲間を引く仕事で、脚が長持ちする' },
-    calm: { name: 'あわてない', text: '調子が悪い日でも崩れにくい' },
-  };
+  const is = (s, id) => s.trait[TRAITS[id].slot] === id;
+  const slotOf = k => Object.keys(TRAITS).filter(id => TRAITS[id].slot === k);
+  /* まだ知らない特性に気づく。効き目は、気づく前からある */
+  const notice = (s, k) => { s.found.push(k); return s.trait[k]; };
   const HINT = {
-    climb: '坂の途中で気づいた。みんなの息は荒いのに、自分だけ乱れていない。',
-    flat: '向かい風の直線で、後ろの先輩が離れていった。速さは変えていないのに。',
-    sprint: '最後の50メートル、体が勝手に前へ出た。森下が時計を二度見している。',
-    stam: '100キロ走った帰り道。まだ走れると言ったら、早瀬に変な顔をされた。',
+    power: '急な坂を、重いギアのまま登りきった。踏むたびに、自転車がぐいと前へ出る。',
+    stam: '向かい風の直線で、後ろの先輩が離れていった。速さは変えていないのに。',
+    speed: '最後の50メートル、体が勝手に前へ出た。森下が時計を二度見している。',
+    mind: '100キロ走った帰り道。まだ走れると言ったら、早瀬に変な顔をされた。',
     tech: '濡れた下りで、線が一本だけ光って見えた。そこを通ると、ブレーキが要らない。',
-    read: '集団の中で、誰が次に動くかが先に分かった。3回続けて当たった。',
+    judge: '集団の中で、誰が次に動くかが先に分かった。3回続けて当たった。',
   };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const sig = x => 1 / (1 + Math.exp(-x));
@@ -32,25 +33,26 @@
   const pickOf = (r, a) => a[Math.floor(r() * a.length)];
 
   function newGame(name, type, rng, plan = 'plain') {
-    const s = { name: (name || '').trim().slice(0, 12) || '青木', type, gift: pickOf(rng, Object.keys(GIFTS)), year: 1, month: 4, half: 0, plan,
-      ab: {}, talent: [], known: [], fatigue: 15, form: 55, trust: 30, bond: { hayase: 20, ace: 20, mori: 20, rival: 0, mizuno: 0, mother: 50, ogochi: 0, kamishiro: 0, asahina: 0, kijima: 0 },
+    const s = { name: (name || '').trim().slice(0, 12) || '青木', type, trait: Object.fromEntries(Object.keys(SLOTS).map(k => [k, pickOf(rng, slotOf(k))])), found: ['body'], year: 1, month: 4, half: 0, plan,
+      base: {}, ab: {}, talent: [], known: [], fatigue: 15, form: 55, trust: 30, bond: { hayase: 20, ace: 20, mori: 20, rival: 0, mizuno: 0, mother: 50, ogochi: 0, kamishiro: 0, asahina: 0, kijima: 0 },
       knee: 0, results: [], qualified: false, f: {}, arc: {}, met: [], log: [], support: 0, km: 0,
       pt: { leg: 0, body: 0, head: 0 }, own: [], open: [], gold: [], tip: {}, bad: [], met2: {}, bets: [], count: {}, run: { k: '', n: 0 }, last: null, called: false, here: {}, home: [],
       body: { h: 164 + Math.floor(rng() * 13), w: 0 } };
     s.body.w = Math.round(s.body.h * s.body.h * .00204);
-    for (const k in AB) s.ab[k] = 24 + Math.floor(rng() * 8);
-    s.ab[TYPES[type].ab] += 6;
-    const pool = Object.keys(AB);
+    for (const k in BASE) s.base[k] = 24 + Math.floor(rng() * 8);
+    for (const k of MIX[TYPES[type].ab]) s.base[k] += 5;
+    const pool = Object.keys(BASE);
     while (s.talent.length < 2) { const k = pickOf(rng, pool); if (!s.talent.includes(k)) s.talent.push(k); }
-    s.start = { ...s.ab };
-    return s;
+    s.start = { ...s.base };
+    return derive(s);
   }
 
   /* ---------- 練習：月に2回。集まった顔ぶれを見て選び、経験点（脚・体・頭）をためて力を買う ---------- */
   const PT = { leg: '脚', body: '体', head: '頭' };
   const MENU = { climb: { name: '峠の登り', pt: [.72, .28, 0] }, sprint: { name: '電柱もがき', pt: [.84, .06, .1] }, flat: { name: '川沿いの平地', pt: [.55, .55, 0] },
     stam: { name: '長い距離', pt: [.1, .9, 0] }, tech: { name: '下りの線取り', pt: [.1, .12, .78] }, read: { name: '集団走行', pt: [.16, .14, .7] } };
-  const POWER = { low: { name: '軽め', gain: 5, tire: 6 }, mid: { name: '普通', gain: 21, tire: 17 }, high: { name: '追い込む', gain: 29, tire: 32 } };
+  const FINDS = { climb: 'power', sprint: 'speed', flat: 'stam', stam: 'mind', tech: 'tech', read: 'judge' };   // その練習で気づける素質
+  const POWER = { low: { name: '軽め', gain: 4.6, tire: 6 }, mid: { name: '普通', gain: 21, tire: 17 }, high: { name: '追い込む', gain: 29, tire: 32 } };
   const RIDE = { rest: 120, low: 350, mid: 550, high: 750 };
   const FAV = { hayase: ['sprint', 'flat'], ace: ['climb'], asahina: ['climb'], kijima: ['flat', 'stam'], mori: ['stam'], coach: ['tech', 'read'], rival: ['climb'], ogochi: ['sprint'], kamishiro: ['flat'] };
   const GUEST = ['rival', 'ogochi', 'kamishiro'], HOME = ['mother', 'mizuno'];
@@ -71,33 +73,35 @@
   const shines = (s, k, menu) => bondOf(s, k) >= 55 && FAV[k].includes(menu);
   const has = (s, id) => s.own.includes(id);
   const RUN = [1, 1, 1.12, 1.25, 1, .85, .7];
-  const injuryRisk = (s, f, who = []) => clamp((f - (has(s, 'iron') ? 72 : 60)) / 70, 0, .55) * (s.bad.includes('old') ? 1.5 : 1) * (who.includes('mori') ? .5 : 1);
+  const injuryRisk = (s, f, who = []) => clamp((f - (has(s, 'iron') ? 72 : 60)) / 70, 0, .55) * (s.bad.includes('old') ? 1.5 : 1) * (is(s, 'tough') ? .4 : 1) * (who.includes('mori') ? .5 : 1);
   /* 選ぶ前の見込み。画面と自動プレイの両方がこれを見る */
   function outlook(s, menu, power) {
-    const camp = s.month === 7, p = POWER[power], who = s.here[menu] || [], base = Math.max(0, s.fatigue - (s.gift === 'heal' ? 15 : 11) - (has(s, 'iron') ? 3 : 0));
+    const camp = s.month === 7, p = POWER[power], who = s.here[menu] || [], base = Math.max(0, s.fatigue - (is(s, 'heal') ? 12.5 : 11) - (has(s, 'iron') ? 3 : 0));
     const n = s.run.k === menu ? s.run.n + 1 : 1, fresh = clamp(1.16 - Math.max(0, base - 22) / 62, .3, 1.16);
-    const shine = who.filter(k => shines(s, k, menu)), after = clamp(base + p.tire * (camp ? 1.2 : 1) + (who.includes('asahina') ? 3 : 0), 0, 100);
-    const gain = p.gain * fresh * RUN[Math.min(n, 6)] * (1 + who.length * .13) * (1 + shine.length * .4) * (camp ? 1.5 : 1) * (s.known.includes(menu) ? 1.15 : 1);
+    const shine = who.filter(k => shines(s, k, menu)), after = clamp(base + p.tire * (camp ? 1.2 : 1) * (is(s, 'tough') ? .93 : 1) + (who.includes('asahina') ? 3 : 0), 0, 100);
+    const gain = p.gain * fresh * RUN[Math.min(n, 6)] * (1 + who.length * .13) * (1 + shine.length * .4) * (camp ? 1.5 : 1) * (s.known.includes(FINDS[menu]) ? 1.15 : 1) * (power === 'high' && is(s, 'grind') ? 1.15 : 1) * (!who.length && is(s, 'own') ? 1.25 : 1);
     return { gain, pt: MENU[menu].pt.map(q => Math.round(gain * q)), after, risk: injuryRisk(s, after, who), who, shine, n, fresh,
       word: fresh < .62 ? '疲れていて伸びにくい' : n >= 5 ? '同じ練習に体が慣れてきた' : shine.length ? '息が合って、大きく伸びる' : n === 2 || n === 3 ? '続けた分、よく伸びる' : fresh > 1 ? '体が軽く、よく伸びる' : 'ふつうに伸びる' };
   }
+  const restOf = s => (is(s, 'heal') ? 34 : 29) + (has(s, 'home') ? 5 : 0);   // 半月休むと抜ける疲れ
   function train(s, menu, power, rng) {
     const out = { rest: menu === 'rest', who: [], shine: [], pt: [0, 0, 0], hint: null, hurt: false, taught: [] };
     s.last = [menu, power];
     if (out.rest) {
-      s.fatigue = clamp(s.fatigue - (s.gift === 'heal' ? 36 : 29) - (has(s, 'home') ? 5 : 0), 0, 100); s.km += RIDE.rest; out.who = s.home;
-      out.who.forEach(k => { s.bond[k] = clamp(s.bond[k] + 6, 0, 100); s.met2[k] = (s.met2[k] || 0) + 1; });
+      s.fatigue = clamp(s.fatigue - restOf(s), 0, 100); s.km += RIDE.rest; out.who = s.home;
+      out.who.forEach(k => { s.bond[k] = clamp(s.bond[k] + (is(s, 'social') ? 8 : 6), 0, 100); s.met2[k] = (s.met2[k] || 0) + 1; });
     } else {
       const v = outlook(s, menu, power); s.km += RIDE[power] * (s.month === 7 ? 1.5 : 1); s.fatigue = Math.round(v.after);
       out.who = v.who; out.shine = v.shine; out.hurt = rng() < v.risk;
       s.run = { k: menu, n: v.n }; s.count[menu] = (s.count[menu] || 0) + 1; if (power === 'high') s.count.high = (s.count.high || 0) + 1;
       out.pt = v.pt.map(q => Math.round(q * (out.hurt ? .35 : .9 + rng() * .2))); Object.keys(PT).forEach((k, i) => { s.pt[k] += out.pt[i]; });
       for (const k of v.who) {
-        if (k === 'coach') trusted(s, 3); else s.bond[k] = clamp(s.bond[k] + (v.shine.includes(k) ? 5 : 4), 0, 100);
+        if (k === 'coach') trusted(s, 3); else s.bond[k] = clamp(s.bond[k] + (v.shine.includes(k) ? 5 : 4) + (is(s, 'social') ? 1 : 0), 0, 100);
         s.met2[k] = (s.met2[k] || 0) + 1;
       }
       for (const k of v.shine) if (rng() < .6) { const g = teach(s, k); if (g) out.taught.push(g); }
-      if (s.talent.includes(menu) && !s.known.includes(menu) && rng() < (v.who.includes('mori') ? .8 : .4)) out.hint = reveal(s, menu);
+      const f = FINDS[menu]; if (s.talent.includes(f) && !s.known.includes(f) && rng() < (v.who.includes('mori') ? .8 : .4)) out.hint = reveal(s, f);
+      if (!out.hint && !s.found.includes('mind') && nth(s) >= 1 && rng() < .3) out.trait = notice(s, 'mind');
       if (out.hurt) { s.fatigue = clamp(s.fatigue - 12, 0, 100); if (rng() < .3) out.bad = gainBad(s, 'old'); }
     }
     s.form = clamp(Math.round(80 - s.fatigue * .7 + (out.rest ? 8 : 0) - (out.hurt ? 18 : 0) + (rng() - .5) * 16), 5, 100);
@@ -106,17 +110,19 @@
   }
 
   /* ---------- 経験点で買う ---------- */
-  const COST = { climb: [.8, .2, 0], flat: [.5, .5, 0], sprint: [1, 0, 0], stam: [0, 1, 0], tech: [.2, 0, .8], read: [0, .1, .9] };
+  /* 伸びる場面の数で値段が違う（スタミナは3つ、判断力は1つ） */
+  const COST = { speed: [1, 0, 0], power: [.7, .3, 0], stam: [0, 1.4, 0], tech: [.25, 0, .75], judge: [0, 0, .7], mind: [0, .5, .5] };
+  const AGE = { early: [.9, 1, 1.12], late: [1.08, .92, .76] };
   /* 強くなるほど高い。素質と目指す型は安い（素質は、気づいてから） */
-  function price(s, k) { const v = s.ab[k], c = (4.35 + Math.max(0, v - 32) * .17 + Math.max(0, v - 60) * .6) * (s.known.includes(k) ? .68 : 1) * (TYPES[s.type].ab === k ? .85 : 1); return COST[k].map(q => q ? Math.max(1, Math.round(c * q)) : 0); }
+  function price(s, k) { const v = s.base[k], age = AGE[s.trait.body], c = (4.5 + Math.max(0, v - 32) * .17 + Math.max(0, v - 60) * .6) * (s.known.includes(k) ? .68 : 1) * (MIX[TYPES[s.type].ab].includes(k) ? .9 : 1) * (age ? age[s.year - 1] : 1); return COST[k].map(q => q ? Math.max(1, Math.round(c * q)) : 0); }
   const skillCost = (s, id) => SKILLS[id].cost.map(c => Math.round(c * (1 - .2 * (s.tip[id] || 0))));
   const affords = (s, c) => Object.keys(PT).every((k, i) => s.pt[k] >= c[i]);
   const pay = (s, c) => Object.keys(PT).forEach((k, i) => { s.pt[k] -= c[i]; });
   const skillState = (s, id) => has(s, id) ? 'own' : s.open.includes(id) ? 'open' : 'shut';
-  const canBuy = (s, kind, id) => kind === 'ab' ? s.ab[id] < 99 && affords(s, price(s, id)) : kind === 'skill' ? skillState(s, id) === 'open' && affords(s, skillCost(s, id)) : s.bad.includes(id) && affords(s, BAD[id].cost);
+  const canBuy = (s, kind, id) => kind === 'ab' ? s.base[id] < 99 && affords(s, price(s, id)) : kind === 'skill' ? skillState(s, id) === 'open' && affords(s, skillCost(s, id)) : s.bad.includes(id) && affords(s, BAD[id].cost);
   function buy(s, kind, id) {
     if (!canBuy(s, kind, id)) return false;
-    if (kind === 'ab') { pay(s, price(s, id)); s.ab[id] = clamp(Math.round((s.ab[id] + 1) * 10) / 10, 0, 99); }
+    if (kind === 'ab') { pay(s, price(s, id)); s.base[id] = Math.min(99, s.base[id] + 1); derive(s); }
     else if (kind === 'skill') { pay(s, skillCost(s, id)); s.own.push(id); }
     else { pay(s, BAD[id].cost); s.bad = s.bad.filter(x => x !== id); }
     return true;
@@ -129,14 +135,26 @@
     const want = Object.keys(SKILLS).filter(id => skillState(s, id) === 'open').sort((a, b) => s.gold.includes(b) - s.gold.includes(a))[0], hold = want ? skillCost(s, want) : [0, 0, 0];
     const spare = k => price(s, k).every((c, i) => COST[k][i] < .3 || Object.values(s.pt)[i] - c >= hold[i]);
     for (;;) {
-      const k = Object.keys(AB).filter(k => canBuy(s, 'ab', k) && spare(k)).sort((a, b) => worth(s, b) - worth(s, a))[0]; if (!k) return got;
+      const k = Object.keys(BASE).filter(k => canBuy(s, 'ab', k) && spare(k)).sort((a, b) => worth(s, b) - worth(s, a))[0]; if (!k) return got;
       buy(s, 'ab', k); got.ab[k] = (got.ab[k] || 0) + 1;
     }
   }
   /* 前の版の保存を読むとき：無くした特技（能力を上げるのと同じ効き目だったもの）に使った経験点を返す */
   const GONE = { draft: [31, 31, 0], slope: [50, 14, 0], line: [0, 14, 42], kick: [50, 0, 11], pace: [0, 53, 8], eye: [0, 11, 45] };
   function refund(s) { for (const id of s.own) if (GONE[id]) Object.keys(PT).forEach((k, i) => { s.pt[k] += GONE[id][i]; }); s.own = s.own.filter(id => !GONE[id]); return s; }
-  const worth = (s, k) => (TYPES[s.type].ab === k ? 1.5 : k === 'climb' ? 1.2 : 1) * (100 - s.ab[k]) / price(s, k).reduce((a, b) => a + b);
+  /* 場面の強さだけを持っていた前の版から、近い値の「育てる力」を作る。少しずつ寄せて、合計の強さを保つ */
+  function split(ab) {
+    const b = Object.fromEntries(Object.keys(BASE).map(k => { const l = lifts(k); return [k, l.reduce((a, x) => a + ab[x], 0) / l.length]; }));
+    for (let i = 0; i < 6; i++) for (const k in MIX) { const [p, q] = MIX[k], d = (ab[k] - (b[p] + b[q]) / 2) / 2; b[p] = clamp(b[p] + d, 15, 99); b[q] = clamp(b[q] + d, 15, 99); }
+    for (const k in b) b[k] = Math.round(b[k]); return b;
+  }
+  function upgrade(s) {
+    refund(s); if (s.base) return s; const old = s.gift, of = a => [...new Set(a.map(k => FINDS[k]))];
+    s.base = split(s.ab); s.start = split(s.start); s.talent = of(s.talent); s.known = of(s.known); delete s.gift;
+    s.trait = Object.fromEntries(Object.keys(SLOTS).map(k => [k, TRAITS[old].slot === k ? old : pickOf(Math.random, slotOf(k))])); s.found = [...new Set(['body', TRAITS[old].slot])];
+    return derive(s);
+  }
+  const worth = (s, k) => lifts(k).length * (MIX[TYPES[s.type].ab].includes(k) ? 1.5 : MIX.climb.includes(k) ? 1.1 : 1) * (100 - s.base[k]) / price(s, k).reduce((a, b) => a + b);
   const skillOf = who => Object.keys(SKILLS).find(id => SKILLS[id].from === who);
   /* 人から特技のきっかけをもらう。2回目からは安くなる。gold はその人の話を最後まで進めたとき */
   function teach(s, who, gold) {
@@ -157,7 +175,7 @@
   function apply(s, fx) {
     for (const k in fx || {}) {
       const v = fx[k];
-      if (k in s.ab) Object.keys(PT).forEach((q, i) => { s.pt[q] += Math.round(v * 4.5 * COST[k][i]); });   // 出来事の力も経験点で渡す
+      if (k in s.ab) Object.keys(PT).forEach((q, i) => { s.pt[q] += Math.round(v * 4.5 * (COST[MIX[k][0]][i] + COST[MIX[k][1]][i]) / 2); });   // 出来事の力も経験点で渡す
       else if (k in s.bond) s.bond[k] = clamp(s.bond[k] + v, 0, 100);
       else if (k in PT) s.pt[k] = Math.max(0, s.pt[k] + v);
       else if (k === 'knee') s.knee = v;
@@ -179,10 +197,10 @@
 
   /* ---------- 立場：部内の強さの順で決まる（学年は関係ない） ---------- */
   const nth = s => (s.year - 1) * 12 + (s.month + 8) % 12;           // 入部から何か月目か
-  const overall = s => { const v = Object.values(s.ab); return Math.max(...v) * .55 + v.reduce((a, b) => a + b, 0) / v.length * .45; };
+  const overall = s => { const v = Object.values(s.ab); return Math.max(...v) * .66 + v.reduce((a, b) => a + b, 0) / v.length * .34; };
   /* [人, 入った月, 抜ける月, 入ったときの強さ, 1か月の伸び]。名前のない部員は key が空 */
   const TEAM = [['ace', 0, 5, 44, .7], ['', 0, 5, 36, .5], ['', 0, 17, 34, .8], ['', 0, 17, 32, .75], ['', 0, 17, 28, .7], ['hayase', 0, 30, 35, 1.32], ['', 0, 30, 26, .95],
-    ['asahina', 12, 30, 48, 1.62], ['', 12, 30, 34, 1.1], ['', 12, 30, 30, 1.05], ['kijima', 24, 30, 30, 1.4], ['', 24, 30, 45, 1]];
+    ['asahina', 12, 30, 48, 1.56], ['', 12, 30, 34, 1.1], ['', 12, 30, 30, 1.05], ['kijima', 24, 30, 30, 1.4], ['', 24, 30, 45, 1]];
   const teamOf = s => s.plan === 'few' ? TEAM.filter((p, i) => i !== 2 && i !== 3 && i !== 4) : s.plan === 'strong' ? [...TEAM, ['', 0, 5, 50, .8], ['', 0, 5, 47, .8]] : TEAM;
   const members = s => 1 + teamOf(s).filter(p => nth(s) >= p[1] && nth(s) < p[2]).length;
   function standing(s) {
@@ -199,7 +217,7 @@
   const kind = id => id.replace(/\d$/, '');
   const raceOf = s => s.f.cut && (s.year === 2 && s.month === 10 || s.year === 3 && s.month === 3 || s.year === 2 && s.month === 3) ? null : s.month === 8 ? (s.qualified ? 'nat' : 'last') + (s.year > 1 ? s.year : '') : SCHED[s.year + '-' + s.month] || null;
   function startRace(s, id, rng) {
-    const race = RACES[id], st = standing(s), r = { id, legs: Math.round(clamp(78 + s.ab.stam * .35 - s.fatigue * .25 + (s.form - 50) * .15 + (has(s, 'spin') ? SKILLS.spin.legs * power(s, 'spin') : 0), 45, 115)), pos: 0, jobs: 0, disobey: 0, used: [], shown: [] };
+    const race = RACES[id], st = standing(s), r = { id, legs: Math.round(clamp(78 + s.base.stam * .35 - s.fatigue * .25 + (s.form - 50) * .15 + (has(s, 'spin') ? SKILLS.spin.legs * power(s, 'spin') : 0), 45, 115)), pos: 0, jobs: 0, disobey: 0, used: [], shown: [] };
     if (!s.wave || s.wave.y !== s.year) s.wave = { y: s.year, ...Object.fromEntries(['ogochi', 'kamishiro', 'kurosawa'].map(k => [k, Math.floor(rng() * 3) - 1])) };   // 桐生以外の相手は、年ごとに調子が変わる
     if (!race.solo) {
       const A = st.other, called = st.role === 'sub' && rng() < .35;   // 欠員が出て、急に出番が来る
@@ -265,16 +283,27 @@
   const power = (s, id) => s.gold.includes(id) ? 1.6 : 1;   // 金の特技は効き目が大きい
   function costOf(s, r, o, sp) {
     if (!o.cost) return 0;
-    let c = o.cost * SPEND[sp].cost * clamp(1 - (s.ab.stam - 30) * .006, .7, 1.1);
-    if (o.job && s.gift === 'wind') c *= .85; if (o.ab === 'tech' && s.gift === 'rain') c *= .5;
+    let c = o.cost * SPEND[sp].cost * clamp(1 - (s.base.stam - 30) * .006, .7, 1.1);
+    if (o.job && is(s, 'wind')) c *= .85; if (o.ab === 'tech' && is(s, 'rain')) c *= .5;
     if (r.tac && r.cur.mid) c *= r.tac.k === 'save' ? .8 : r.tac.k === 'front' ? 1.12 : 1;
     for (const id of s.own) if (SKILLS[id].save && SKILLS[id].on(o)) c *= SKILLS[id].save ** power(s, id);
     return Math.max(1, Math.round(c));
   }
+  /* レースで効く特性 */
+  function born(s, r, o, race) {
+    const at = (r.cur ? r.cur.km : 0) / race.km, b = r.cur || {}; let x = 0;
+    if (is(s, 'heat') && (r.day === 'hot' || s.month === 8)) x += 3;
+    if (is(s, 'light')) x += o.ab === 'climb' ? 3 : o.ab === 'flat' ? -1.5 : 0;
+    if (is(s, 'hate') && (b.rival || o.mode === 'self')) x += 4;
+    if (is(s, 'start') && at < .4) x += 4;
+    if (is(s, 'diesel') && at > .65) x += 3;
+    if (is(s, 'escape') && o.ab === 'flat' && !o.job && !o.e) x += 5;
+    return x;
+  }
   function chance(s, r, o, sp) {
     if (!o.ab) return o.luck || 1;
     const race = RACES[r.id], left = r.legs - costOf(s, r, o, sp), form = (s.form - 50) * .1;
-    let x = s.ab[o.ab] - o.dif - (r.role === 'sub' ? 0 : race.dif) + 5 + (o.cost ? SPEND[sp].up : 0) + (s.gift === 'calm' || has(s, 'home') ? Math.max(form, 0) : form);
+    let x = s.ab[o.ab] - o.dif - (r.role === 'sub' ? 0 : race.dif) + 5 + (o.cost ? SPEND[sp].up : 0) + (is(s, 'calm') || has(s, 'home') ? Math.max(form, 0) : form * (is(s, 'mood') ? 1.8 : 1)) + born(s, r, o, race);
     for (const id of s.own) if (SKILLS[id].up && SKILLS[id].on(o, r, race)) x += SKILLS[id].up * power(s, id);
     for (const id of s.bad) x += LIFT[id](o, sp, race);
     const b = r.cur || {}, T = r.tac, goal = b.final || b.last;
@@ -284,7 +313,7 @@
     if (race.solo && nth(s) >= 6) x -= (o.ab === 'sprint' ? s.wave.ogochi : o.ab === 'flat' ? s.wave.kamishiro : 0) * 2;
     if (race.big) x -= 3;
     if (left < 20) x -= (20 - left) * .5;
-    if (o.mode) x += r.legs * .06 + (s.gift === 'clutch' ? 6 : 0) + (o.mode === 'self' ? r.pos * .22 : 0);
+    if (o.mode) x += r.legs * .06 + (is(s, 'clutch') ? 6 : 0) + (o.mode === 'self' ? r.pos * .22 : 0);
     return clamp(sig(x / 7), .02, .97);
   }
   const word = p => p >= .75 ? '自信あり' : p >= .5 ? 'いけそう' : p >= .28 ? 'きびしい' : '無謀';
@@ -341,6 +370,7 @@
     if (k === 'nat') out.good = out.best <= 8;
     if (k === 'last') out.good = out.best <= 3;
     s.fatigue = clamp(s.fatigue + (r.role === 'sub' ? 4 : race.big ? 22 : 10), 0, 100);
+    if (r.role !== 'sub' && !s.found.includes('ride') && rng() < .6) out.trait = notice(s, 'ride');
     s.results.push(out);
     s.log.push({ y: s.year, m: s.month, t: race.name.split('　')[0] + '　' + (out.dnf ? '途中でやめる' : out.me ? '自分 ' + out.me + '位' : '補給と下見') + (out.ace ? '・' + PEOPLE[r.A].call + ' ' + out.ace + '位' : '') });
     return out;
@@ -380,7 +410,7 @@
   /* ---------- 本物の数値（能力から見える形に直したもの。遊びの計算には使わない） ---------- */
   function real(s) {
     const a = s.ab, v = a.climb * .45 + a.stam * .35 + a.flat * .2, wkg = 3.2 + (v - 28) * .0448;
-    return { ftp: Math.round(wkg * s.body.w), wkg: Math.round(wkg * 10) / 10, peak: Math.round((11 + (a.sprint - 28) * .13) * s.body.w), pulse: Math.round(64 - (a.stam - 28) * .4), h: s.body.h, w: s.body.w, km: s.km };
+    return { ftp: Math.round(wkg * s.body.w), wkg: Math.round(wkg * 10) / 10, peak: Math.round((11 + (a.sprint - 28) * .13) * s.body.w), pulse: Math.round(64 - (s.base.stam - 28) * .4), h: s.body.h, w: s.body.w, km: s.km };
   }
   /* 次の半月へ */
   function nextHalf(s) { if (!s.half) s.half = 1; else { s.half = 0; s.called = false; nextMonth(s); } }
@@ -390,5 +420,5 @@
     if (s.month === 4) { s.year++; s.km = 0; s.qualified = false; s.body.h += s.year === 2 ? 2 : 1; s.body.w = Math.round(s.body.h * s.body.h * .00204); }
   }
   const toRace = s => { const t = { ...s }; for (let n = 0; n < 12; n++) { const id = raceOf(t); if (id) return { id, n, name: t.month === 8 && n ? '夏の大一番' : RACES[id].name.split('　')[0] }; if (t.year === 3 && t.month === 9) return null; t.month = t.month % 12 + 1; if (t.month === 4) t.year++; } return null; };
-  return { AB, AB_TEXT, KINDS, refund, TYPES, GIFTS, HINT, POWER, SPEND, RACES, PEOPLE, ARC, MAIN, PT, MENU, FAV, SKILLS, BAD, BETS, CASES, newGame, gather, inviteList, invite, shines, bondOf, away, outlook, train, price, skillCost, skillState, skillOf, canBuy, buy, autoBuy, teach, unlock, gainBad, reveal, formWord, apply, odds, oddsWord, settle, startRace, able, blessed, costOf, chance, word, decide, finish, nextBeat, placeOf, behind, ROAD: W, raceOf, clamp, pickOf, nth, overall, members, standing, roleName, kind, mainEvent, planEvent, arcOf, closeArc, betOf, nextArc, meet, offers, real, nextHalf, nextMonth, toRace };
+  return { BASE, AB, MIX, lifts, FINDS, KINDS, upgrade, TYPES, SLOTS, TRAITS, HINT, POWER, SPEND, RACES, PEOPLE, ARC, MAIN, PT, MENU, FAV, SKILLS, BAD, BETS, CASES, newGame, gather, inviteList, invite, shines, bondOf, away, outlook, restOf, train, price, skillCost, skillState, skillOf, canBuy, buy, autoBuy, teach, unlock, gainBad, reveal, formWord, apply, odds, oddsWord, settle, startRace, able, blessed, costOf, chance, word, decide, finish, nextBeat, placeOf, behind, ROAD: W, raceOf, clamp, pickOf, nth, overall, members, standing, roleName, kind, mainEvent, planEvent, arcOf, closeArc, betOf, nextArc, meet, offers, real, nextHalf, nextMonth, toRace };
 });
