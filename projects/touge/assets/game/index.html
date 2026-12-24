@@ -61,6 +61,7 @@ p{margin:0}
 .who img{width:76px;height:92px;object-fit:cover;object-position:50% 10%;border-radius:10px}
 summary{padding:8px 0;font-size:15px;color:var(--teal);cursor:pointer}
 dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:6px 0 0;font-size:15px}
+.deal{grid-template-columns:auto 1fr}.deal dt{white-space:nowrap}
 dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 dt small{display:block;color:var(--soft);font-size:13px;font-weight:500}
 .fare{font-size:15px;margin-top:8px}.fare b{display:block;color:var(--teal)}
@@ -89,7 +90,7 @@ dt small{display:block;color:var(--soft);font-size:13px;font-weight:500}
 .tr button>b{display:block;font:800 clamp(14px,4vw,16px)/1.3 var(--disp);white-space:nowrap}
 em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-radius:4px;padding:1px 5px;align-self:center;margin-left:5px}
 .tr em{position:absolute;right:3px;top:3px;margin:0;z-index:2}
-.get{display:flex;justify-content:center;gap:3px;margin-top:4px}.get span{color:#fff;border-radius:6px;font-size:13px;line-height:1.5;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.get{display:flex;justify-content:center;gap:3px;margin-top:4px}.get span{color:#fff;border-radius:6px;font-size:13px;line-height:1.5;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}.get:has(:nth-child(3)){gap:2px}.get:has(:nth-child(3)) span{font-size:11.5px;line-height:1.7;padding:0 2px}
 .tr small{display:block;font-size:12px;color:#fff;margin-top:1px}
 .tr .lit{border-color:#ffb400;background:#fff3cf}
 .tr button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:#ffd43b;transform:translateY(-3px)}
@@ -132,7 +133,7 @@ em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-r
 .abs{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ab{display:flex;align-items:center;gap:7px;background:var(--paper);border-radius:12px;padding:7px 7px 7px 6px;min-width:0}.ab>div{flex:1;min-width:0;font-size:13px;line-height:1.25;white-space:nowrap}.ab>div b{font:800 20px/1.15 var(--disp)}.ab em{margin-left:3px;padding:0 3px;font-size:10px}
 .ab .n{display:block}.abs .ab{flex-wrap:wrap}.ab .does{flex-basis:100%;font-size:12px;line-height:1.3;color:var(--soft);white-space:nowrap;padding-left:4px}
 .fit{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}.fit>div{background:#eef5f1;border-radius:10px;padding:7px 2px;text-align:center;min-width:0}.fit .g{display:block;width:auto;font-size:28px}.fit b{display:block;font-size:13px;white-space:nowrap}.fit small{display:block;font-size:10.5px;line-height:1.3;color:var(--soft);font-weight:500}
-.trait{display:flex;flex-direction:column;gap:7px;margin-top:8px}.trait>div{display:flex;align-items:center;gap:10px;border-radius:10px;padding:8px 10px;background:#e3f3ec;border:2px solid #5fb79d}.trait .mind{background:#efe6fb;border-color:#a585d3}.trait .ride{background:#ffeed9;border-color:#f0a552}.trait .none{background:#eaefec;border:2px dashed #b4c2bb;color:var(--soft)}.trait span{flex:none;width:40px;font-size:13px;font-weight:800}.trait b{display:block}.trait small{display:block;font-size:13px;line-height:1.4;font-weight:500}
+.trait{display:flex;flex-direction:column;gap:7px;margin-top:8px}.trait>div{position:static;display:flex;align-items:center;gap:10px;border-radius:10px;padding:8px 10px;background:#e3f3ec;border:2px solid #5fb79d}.trait .mind{background:#efe6fb;border-color:#a585d3}.trait .ride{background:#ffeed9;border-color:#f0a552}.trait .none{background:#eaefec;border:2px dashed #b4c2bb;color:var(--soft)}.trait span{flex:none;width:40px;font-size:13px;font-weight:800}.trait b{display:block}.trait small{display:block;font-size:13px;line-height:1.4;font-weight:500}
 .kind{font-weight:800;font-size:14px;margin:12px 0 -2px;border-left:4px solid var(--teal);padding-left:8px}.badge.all .g{width:auto;font-size:46px}.big.out{font-size:52px}.pic{width:min(46vw,24vh);margin:-34px auto -14px}
 .cost{display:flex;gap:2px}.cost span{color:#fff;border-radius:4px;font-size:11px;line-height:1.5;padding:0 3px}.plus{flex:none;width:44px;height:46px;border-radius:10px;background:var(--sun);color:#2a1200;font:800 24px/1 var(--disp);box-shadow:0 3px 0 #b95600}.plus:active{transform:translateY(2px);box-shadow:0 1px 0 #b95600}.plus:disabled{background:#d5ddd9;box-shadow:none;color:#6d7c79}
 .sk{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.sk button{min-height:44px;border-radius:9px;padding:5px 9px;font-size:14px;line-height:1.3;text-align:left;background:#d9ebff;border:2px solid #76aee8}.sk .gold{background:linear-gradient(100deg,#ffe487,#fff6cf 45%,#ffd34d);border-color:#c98c00;color:#5d3b00;border-radius:9px;padding:5px 9px}.sk .bad{background:#ffe0dc;border-color:#d9776b;color:#8e2a20}.sk .can{background:#fff;border:2px dashed var(--teal)}.sk .shut{background:#eaefec;border:2px dashed #b4c2bb;color:var(--soft)}.sk button[aria-pressed=true]{box-shadow:0 0 0 3px var(--sun)}
@@ -173,9 +174,18 @@ em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-r
 .cut.on{transform:none;transition:transform .16s ease-out}
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #result{background:#dff0e8;gap:12px;overflow-y:auto}#result .top.sad{filter:saturate(.45)}#result .top h2{color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;font-size:23px;max-width:62%}.big{font:800 74px/1 var(--disp);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums;animation:pop .35s ease-out}.big.w{color:#ffd43b}.big small{font-size:28px}
+.aim{background:var(--paper);border-radius:9px;padding:3px 10px;font-size:13px;box-shadow:0 0 0 2px #3b7fc4}.aim.ok{background:#ffe9b0;box-shadow:0 0 0 2px var(--sun)}
+.cv{width:100%;height:96px;display:block}.pts2{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.4}.pts2 li{display:flex;gap:8px;align-items:center;padding:3px 0}.pts2 span{flex:1;min-width:0}.pts2 i{flex:none;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:800 12px/20px var(--disp);text-align:center}.pts2 .ok i{background:var(--teal)}.pts2 b{white-space:nowrap;color:var(--red)}.pts2 .ok b{color:var(--teal)}
+.key{border-left:8px solid var(--red)}.key.ok{border-color:var(--teal)}.key small{color:var(--soft)}.key b{display:block;font:800 20px/1.35 var(--disp)}
+#result .tell{position:static;align-items:center}
 #title .ride{height:46%;aspect-ratio:.62;left:46%;bottom:25%;transform:translateX(-50%)}
 .rank{font:800 56px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .rank small{font-size:24px}
+/* 卒業後：お金の使い道・最後の1枚・呼び名 */
+.purse{background:var(--ink);color:#fff;border-radius:12px;padding:8px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;z-index:2}.purse b{font:800 24px/1.3 var(--disp);color:#ffd43b;font-variant-numeric:tabular-nums}
+.shop{display:flex;flex-direction:column;gap:7px}.shop button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--paper);border:3px solid #fff;border-radius:12px;padding:9px 13px;line-height:1.35}.shop span{flex:1}.shop small{display:block;font-size:13px;color:var(--soft);font-weight:500}.shop b{white-space:nowrap;font-variant-numeric:tabular-nums}.shop button[aria-pressed=true]{border-color:var(--teal);background:#d6efe6}.shop button:disabled{color:#76868a;background:#e6ece9}
+.poster{width:100%;height:auto;border-radius:12px;display:block}.wide{width:100%}.pick.one{grid-template-columns:1fr}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:7px}.names div{background:#e6ece9;border:2px dashed #b4c2bb;border-radius:10px;padding:8px 10px;color:var(--soft);line-height:1.35}.names .on{background:#fffbea;border:2px solid #b98a1d;color:var(--ink)}.names b{display:block}.names small{font-size:12px;font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
 @media (max-height:700px){.tr button{height:84px;padding-top:21px}.tr{gap:16px 8px}.hpbar{margin-bottom:17px}.panel{padding-top:7px}.tell img{width:74px;height:74px}.tell p{font-size:14px;padding:6px 11px}.row3{margin-top:10px}#face{margin-bottom:-30px}#prof{height:64px}.opts .o{padding:8px 13px}}
@@ -183,7 +193,7 @@ ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
 </style>
 </head>
 <body>
-<section class="scr" id="title"><div><h1>峠の<br>向こうへ</h1><span class="sub">自転車ロードレース人生　高校の3年間</span></div><div class="ride"><img src="me_front.webp" alt=""></div><div id="start"></div></section>
+<section class="scr" id="title"><div><h1>峠の<br>向こうへ</h1><span class="sub">自転車ロードレースの一生</span></div><div class="ride"><img src="me_front.webp" alt=""></div><div id="start"></div></section>
 <section class="scr" id="setup" hidden></section>
 <section class="scr" id="story" hidden><span id="when"></span><div id="face"></div><div class="card" id="talk"><span id="who"></span><div id="line"></div><span id="tap">タップで次へ</span></div><div class="opts" id="opts"></div></section>
 <section class="scr" id="month" hidden></section>
@@ -211,9 +221,13 @@ ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
 <script src="story.js"></script>
 <script src="extra.js"></script>
 <script src="road.js"></script>
+<script src="prorace.js"></script>
+<script src="prostory.js"></script>
 <script src="core.js"></script>
+<script src="career.js"></script>
 <script src="sound.js"></script>
 <script src="scene.js"></script>
+<script src="ui-pro.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

@@ -90,7 +90,7 @@ void main() {
       await tap(line);
     }
     await tap(find.text('話を終える'));
-    expect(shown(), contains('"kind":"home"'));
+    expect(shown(), allOf(contains('"kind":"home"'), contains('"land":"home","size":3,"season":"opening","eve":true')));
     await tap(find.text('練習'));
     expect(shown(), allOf(contains('"kind":"practice"'), contains('"drill":"fore"')));
     await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));
@@ -98,14 +98,18 @@ void main() {
     await tap(find.byType(NextButton));
     expect(shown(), contains('"kind":"home"'));
     await tap(find.text('大会へ'));
-    expect(shown(), 'stage.stop()');
+    // めくると、その大会の会場に替わる
+    expect(shown(), allOf(contains('"kind":"venue"'), contains('"land":"heat","size":0,"title":"コーラルベイ杯"')));
+    await tap(find.byTooltip('次の大会'));
+    expect(shown(), allOf(contains('"land":"altitude"'), contains('アルタ高原杯')));
+    await tap(find.byTooltip('前の大会'));
     await tap(find.byType(NextButton));
     expect(shown(), allOf(contains('"kind":"lesson"'), contains('"drill":"serve"')));
     await tap(find.text('練習を終える'));
     while (find.text('年表に刻む').evaluate().isNotEmpty) {
       await tap(find.text('年表に刻む'));
     }
-    expect(shown(), contains('"kind":"versus"'));
+    expect(shown(), allOf(contains('"kind":"versus"'), contains('"land":"heat"')));
     await tap(find.text('試合をする'));
     expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
     expect(shown(), isNot('stage.stop()'));

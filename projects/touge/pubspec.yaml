@@ -3,7 +3,7 @@ description: "峠の向こうへ — 自転車ロードレースの人生ゲー�
 publish_to: 'none'
 
 # ビルド番号（+N）は TestFlight に上げるたびに1つ上げる。同じ番号は二度上げられない
-version: 0.7.0+8
+version: 0.9.0+10
 
 environment:
   sdk: ^3.13.2

@@ -3,18 +3,22 @@ import 'dart:math';
 import '../l10n.dart';
 import 'data.dart';
 
-/// 大会の段階。[points] と [prizes] は本戦で勝った数（0〜優勝）の順。
+/// 大会の段階。[points] と [prizes] は本戦で勝った数（0〜優勝）の順。点は現実の男子ツアー（2026年）と同じで、出場の順位はその目安。
 enum Tier {
-  /// 合間の小さな大会。画面には出さず、まとめて結果にする。
-  minor(Say('小さな大会', 'Minor event'), [65, 67, 69, 71], [], 9999, 9999, [0, 2, 5, 9, 16], [0, 150, 300, 550, 900]),
-  challenger(Say('下部大会', 'Challenger'), [64, 66, 68, 70, 72], [], 9999, 9999, [0, 11, 26, 45, 70, 105],
-      [300, 700, 1400, 2600, 5000, 9000]),
-  tour(Say('ツアー大会', 'Tour event'), [69, 71, 73, 76, 79], [66, 68], 150, 420, [8, 25, 50, 90, 140, 220],
-      [3000, 6000, 12000, 22000, 45000, 90000]),
-  slam(Say('4大大会', 'Grand slam'), [70, 72, 74, 76, 79, 82, 85], [67, 69], 100, 260, [15, 50, 95, 180, 360, 560, 750, 1000],
-      [40000, 70000, 110000, 180000, 320000, 600000, 1200000, 2500000]);
+  futures(Say('下部ツアー', 'Entry-level tour'), [63, 65, 67, 69, 71], [], 9999, 9999, [0, 1, 3, 7, 14, 25], (0, 0), [300, 500, 850, 1400, 2500, 4300]),
+  challenger(Say('チャレンジャー', 'Challenger'), [63, 65, 68, 70, 73], [61, 63], 350, 650, [0, 7, 14, 25, 50, 100], (4, 2),
+      [1000, 1700, 2900, 5000, 8500, 14500]),
+  t250(Say('ツアー250', 'Tour 250'), [70, 74, 78, 82, 86], [67, 69], 100, 260, [0, 25, 50, 100, 165, 250], (13, 7), [7500, 12000, 21000, 36000, 62000, 110000]),
+  t500(Say('ツアー500', 'Tour 500'), [73, 77, 82, 87, 91], [69, 71], 50, 150, [0, 50, 100, 200, 330, 500], (25, 13), [22000, 40000, 75000, 140000, 260000, 490000]),
+  t1000(Say('ツアー1000', 'Tour 1000'), [72, 76, 80, 85, 89, 92, 95], [68, 70], 75, 200, [10, 30, 50, 100, 200, 400, 650, 1000], (20, 10),
+      [24000, 36000, 60000, 100000, 190000, 330000, 600000, 1100000]),
+  slam(Say('4大大会', 'Grand slam'), [70, 74, 79, 85, 89, 92, 95], [66, 68, 70], 100, 236, [10, 50, 100, 200, 400, 800, 1300, 2000], (30, 16),
+      [100000, 150000, 230000, 380000, 650000, 1250000, 2500000, 4500000]),
 
-  const Tier(this.label, this.main, this.qualifying, this.mainRank, this.qualifyingRank, this.points, this.prizes);
+  /// 上位8人だけ。はじめの3試合は総当たりで、2勝すれば準決勝へ進む。
+  finals(Say('最終戦', 'Season finals'), [87, 89, 91, 93, 95], [], 8, 8, [0, 200, 400, 600, 1000, 1500], (0, 0), [330000, 720000, 1100000, 1500000, 2600000, 5000000]);
+
+  const Tier(this.label, this.main, this.qualifying, this.mainRank, this.qualifyingRank, this.points, this.qualified, this.prizes);
   final Say label;
 
   /// 相手の強さ。本戦と予選の、1回戦から順に。
@@ -23,70 +27,175 @@ enum Tier {
   /// この順位までなら本戦（予選）に出られる。
   final int mainRank, qualifyingRank;
   final List<int> points, prizes;
+
+  /// 予選を勝ち上がったときと、最後で負けたときの点。
+  final (int, int) qualified;
+
+  /// 上のツアー。
+  bool get big => index >= Tier.t250.index;
+
+  /// シードが付く順位。本戦の人数の4分の1。
+  int get seeds => switch (this) { slam || t1000 => 32, t250 || t500 => 8, _ => 0 };
 }
 
 class Event {
-  const Event(this.tier, this.surface, this.cost, this.title, {this.trait, this.far = false});
+  const Event(this.tier, this.surface, this.cost, this.title, this.town, {this.trait, this.far = false});
   final Tier tier;
   final Surface surface;
   final int cost;
   final Say title;
+
+  /// 町。同じ町に、季節を変えて別の大会が来る。思い出の保存に使うので変えない。
+  final String town;
   final Trait? trait;
   final bool far;
 }
 
-const _home = 500, _near = 900, _far = 2200, _tour = 4800, _slam = 5500;
+/// ツアーの決まり。初めて関わったときに、1つずつ説明する。
+enum Rule {
+  qualifying(Say('予選', 'Qualifying'),
+      Say('順位が少し足りない人は、本戦の前に予選を戦う。勝ち上がると本戦に入れて、点も少し多くもらえる。',
+          'If your ranking falls just short, you play qualifying first. Win through and you join the main draw, with a few extra points.')),
+  lucky(Say('繰り上がり', 'Lucky loser'),
+      Say('予選の最後で負けた。それでも、本戦の選手が休めば、空いた席に入れることがある。荷物をまとめる前に、電話が鳴った。',
+          'You lost in the last round of qualifying. But when someone withdraws, the empty place can be yours. The phone rang before you had packed.')),
+  wild(Say('推薦枠', 'Wild card'),
+      Say('主催者は、順位に関係なく何人かを招ける。あなたの名前を覚えている町が、本戦の席を用意してくれた。',
+          'Organizers can invite a few players whatever their ranking. A town that remembers your name saved you a place.')),
+  lastYear(Say('去年の点', 'Last year\'s points'),
+      Say('順位は、直近1年の成績で決まる。去年の同じ月に取った点は、その月が終わると消える。勝った大会ほど、次の年は守る側になる。',
+          'Your ranking counts the last twelve months. Points from the same month last year drop off when it ends. The bigger the win, the more you must defend.')),
+  direct(Say('4大大会の本戦', 'Into the grand slams'),
+      Say('4大大会の本戦には、順位の順に104人が予選なしで入れる。世界の100位が、その目安だ。そのかわり、休むと0点が1年残る。',
+          'The 104 best-ranked entrants go straight into the grand slam main draw. That means about the top 100. In return, skipping one leaves a zero on your record for a year.')),
+  seed(Say('シード', 'Seeding'),
+      Say('4大大会では、上位32人にシードが付く。シード同士は、3回戦まで当たらない。',
+          'At a grand slam the top 32 are seeded. Seeds cannot meet each other before the third round.')),
+  duty(Say('出る義務', 'Required events'),
+      Say('ツアー1000の本戦に入れる順位になると、出る義務ができる。けがでも、休むと0点が1年残る。順位に数える大会は18。0点の枠が、その1つを埋めてしまう。',
+          'Once you rank high enough for the Tour 1000 main draws, you are required to play them. Miss one, even injured, and a zero fills one of your 18 counted events for a year.')),
+  protect(Say('守られた順位', 'Protected ranking'),
+      Say('長いけがで休んだ人は、休む前の順位で大会に申し込める。使えるのは、戻ってから9大会まで。シードには使えない。',
+          'After a long injury you may enter events with the ranking you had before it. It lasts for nine events, and never earns you a seed.')),
+  finals(Say('年末の最終戦', 'The season finals'),
+      Say('今年いちばん点を取った8人だけの大会。ここの点は、数える18大会に上乗せされる。はじめの3試合は総当たりで、負けても次がある。2勝すれば準決勝へ進む。',
+          'Only the eight best of the year play here, and the points come on top of your 18 events. You start with three group matches, so one loss does not end it. Win two to reach the semifinals.'));
 
-/// 1年の9回。どの月も「近い下部大会・遠い下部大会・大きな大会」。土地も大会も架空。
+  const Rule(this.title, this.text);
+  final Say title, text;
+}
+
+/// 町に残る思い出。後ろのものほど強く、上書きされない。
+enum Memory { bitter, settled, firstWin, title }
+
+/// 町ごとに1つ。[slot] はそれが起きた回（18歳の1月からの通し）、[foe] は最後の相手。
+class Mark {
+  const Mark(this.kind, this.slot, this.foe);
+  final Memory kind;
+  final int slot;
+  final Say foe;
+
+  /// 客が名前を覚えている。
+  bool get loved => kind.index >= Memory.firstWin.index;
+
+  /// [now] と同じ年のことなら月だけ、前の年のことなら年齢も付ける。
+  Say label(int now) {
+    final year = slot ~/ calendar.length, month = monthName(calendar[slot % calendar.length].$1);
+    final m = year == now ~/ calendar.length ? month : Say('${year + 18}歳の${month.ja}', '${month.en}, age ${year + 18}');
+    return switch (kind) {
+      Memory.bitter => Say('${m.ja}に${foe.ja}に負けた町。借りがある', 'You lost to ${foe.en} here in ${m.en}. A score to settle'),
+      Memory.settled => Say('${m.ja}に、苦い負けの借りを返した町', 'You settled an old score here in ${m.en}'),
+      Memory.firstWin => Say('${m.ja}に、プロで初めて勝った町', 'You won your first pro match here in ${m.en}'),
+      Memory.title => Say('${m.ja}に優勝した町', 'You won a title here in ${m.en}'),
+    };
+  }
+}
+
+Say monthName(int m) => Say('$m月', const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]);
+
+const _home = 500, _near = 900, _far = 2600, _tour = 4200, _big = 4800, _slam = 5500;
+
+/// 1年の9回。どの月も「下部ツアー・チャレンジャー・その月の一番大きな大会・250・500」の順で、保存に使うので並べ替えない。
+/// 11月だけ、上位8人の最終戦が付く。土地も大会も架空。
 const calendar = <(int, List<Event>)>[
   (1, [
-    Event(Tier.challenger, Surface.hard, _near, Say('コーラルベイ杯', 'Coral Bay Cup'), trait: Trait.heat),
-    Event(Tier.challenger, Surface.clay, _far, Say('アルタ高原杯', 'Alta Highlands Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.hard, _slam, Say('サザンスカイ・オープン', 'Southern Sky Open'), trait: Trait.heat, far: true),
+    Event(Tier.futures, Surface.hard, _near, Say('コーラルベイ杯', 'Coral Bay Cup'), 'coral', trait: Trait.heat),
+    Event(Tier.challenger, Surface.clay, _far, Say('アルタ高原杯', 'Alta Highlands Cup'), 'alta', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.hard, _slam, Say('サザンスカイ・オープン', 'Southern Sky Open'), 'southern', trait: Trait.heat, far: true),
+    Event(Tier.t250, Surface.hard, _tour, Say('サザンクロス大会', 'Southern Cross Classic'), 'cross', trait: Trait.wind, far: true),
+    Event(Tier.t500, Surface.hard, _big, Say('サンゴ礁大会', 'Great Reef Championships'), 'coast', trait: Trait.heat, far: true),
   ]),
   (3, [
-    Event(Tier.challenger, Surface.hard, _home, Say('ふるさとオープン', 'Hometown Open'), trait: Trait.home),
-    Event(Tier.challenger, Surface.clay, _far, Say('ロッサ渓谷杯', 'Rossa Valley Cup'), far: true),
-    Event(Tier.tour, Surface.hard, _tour, Say('デザートローズ・マスターズ', 'Desert Rose Masters'), trait: Trait.wind, far: true),
+    Event(Tier.futures, Surface.hard, _home, Say('ふるさとオープン', 'Hometown Open'), 'home', trait: Trait.home),
+    Event(Tier.challenger, Surface.clay, _far, Say('ロッサ渓谷杯', 'Rossa Valley Cup'), 'rossa', far: true),
+    Event(Tier.t1000, Surface.hard, _big, Say('デザートローズ・マスターズ', 'Desert Rose Masters'), 'desert', trait: Trait.wind, far: true),
+    Event(Tier.t250, Surface.clay, _tour, Say('アマポーラ大会', 'Amapola Trophy'), 'alta', trait: Trait.altitude, far: true),
+    Event(Tier.t500, Surface.hard, _big, Say('カクタス大会', 'Cactus Classic'), 'monte', trait: Trait.heat, far: true),
   ]),
   (4, [
-    Event(Tier.challenger, Surface.clay, _near, Say('オリーブヒル杯', 'Olive Hill Cup')),
-    Event(Tier.challenger, Surface.grass, _far, Say('ノースメドウ杯', 'North Meadow Cup'), trait: Trait.wind, far: true),
-    Event(Tier.tour, Surface.clay, _tour, Say('ポルトソーレ大会', 'Porto Sole Trophy'), far: true),
+    Event(Tier.futures, Surface.clay, _near, Say('オリーブヒル杯', 'Olive Hill Cup'), 'olive'),
+    Event(Tier.challenger, Surface.grass, _far, Say('ノースメドウ杯', 'North Meadow Cup'), 'meadow', trait: Trait.wind, far: true),
+    Event(Tier.t1000, Surface.clay, _big, Say('ポルトソーレ大会', 'Porto Sole Trophy'), 'porto', far: true),
+    Event(Tier.t250, Surface.clay, _tour, Say('ロッサ城下大会', 'Rossa Castle Open'), 'rossa', far: true),
+    Event(Tier.t500, Surface.clay, _big, Say('オリーブ海岸大会', 'Olive Coast Trophy'), 'olive', trait: Trait.wind),
   ]),
   (6, [
-    Event(Tier.challenger, Surface.clay, _near, Say('テラコッタ杯', 'Terracotta Cup'), trait: Trait.heat),
-    Event(Tier.challenger, Surface.hard, _far, Say('スカイライン杯', 'Skyline Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.clay, _slam, Say('リュミエール・オープン', 'Lumiere Open'), far: true),
+    Event(Tier.futures, Surface.clay, _near, Say('テラコッタ杯', 'Terracotta Cup'), 'olive', trait: Trait.heat),
+    Event(Tier.challenger, Surface.hard, _far, Say('スカイライン杯', 'Skyline Cup'), 'monte', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.clay, _slam, Say('リュミエール・オープン', 'Lumiere Open'), 'lumiere', far: true),
+    Event(Tier.t250, Surface.clay, _tour, Say('湖畔大会', 'Lakeshore Trophy'), 'lake', far: true),
+    Event(Tier.t500, Surface.clay, _big, Say('赤レンガ大会', 'Red Brick Championships'), 'maple', far: true),
   ]),
   (7, [
-    Event(Tier.challenger, Surface.grass, _near, Say('クローバー杯', 'Clover Cup')),
-    Event(Tier.challenger, Surface.clay, _far, Say('モンテベルデ杯', 'Monte Verde Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.grass, _slam, Say('グリーンフィールド選手権', 'Greenfield Championships'), trait: Trait.wind, far: true),
+    Event(Tier.futures, Surface.grass, _near, Say('クローバー杯', 'Clover Cup'), 'clover'),
+    Event(Tier.challenger, Surface.clay, _far, Say('モンテベルデ杯', 'Monte Verde Cup'), 'monte', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.grass, _slam, Say('グリーンフィールド選手権', 'Greenfield Championships'), 'meadow', trait: Trait.wind, far: true),
+    Event(Tier.t250, Surface.grass, _tour, Say('クローバー大会', 'Clover Classic'), 'clover'),
+    Event(Tier.t500, Surface.grass, _big, Say('ローズガーデン大会', 'Rose Garden Championships'), 'coast', trait: Trait.wind, far: true),
   ]),
   (8, [
-    Event(Tier.challenger, Surface.hard, _home, Say('夏祭りオープン', 'Summer Festival Open'), trait: Trait.home),
-    Event(Tier.challenger, Surface.grass, _far, Say('レイクサイド杯', 'Lakeside Cup'), far: true),
-    Event(Tier.tour, Surface.hard, _tour, Say('グランドリバー大会', 'Grand River Classic'), trait: Trait.heat, far: true),
+    Event(Tier.futures, Surface.hard, _home, Say('夏祭りオープン', 'Summer Festival Open'), 'home', trait: Trait.home),
+    Event(Tier.challenger, Surface.grass, _far, Say('レイクサイド杯', 'Lakeside Cup'), 'lake', far: true),
+    Event(Tier.t1000, Surface.hard, _big, Say('グランドリバー大会', 'Grand River Classic'), 'river', trait: Trait.heat, far: true),
+    Event(Tier.t250, Surface.hard, _tour, Say('コーラルベイ大会', 'Coral Bay Classic'), 'coral', trait: Trait.heat),
+    Event(Tier.t500, Surface.hard, _big, Say('キャピタル大会', 'Capital Trophy'), 'harbor', trait: Trait.heat, far: true),
   ]),
   (9, [
-    Event(Tier.challenger, Surface.hard, _near, Say('シーブリーズ杯', 'Sea Breeze Cup'), trait: Trait.wind),
-    Event(Tier.challenger, Surface.clay, _far, Say('サンタリオ杯', 'Santa Rio Cup'), far: true),
-    Event(Tier.slam, Surface.hard, _slam, Say('ハーバーライト・オープン', 'Harborlight Open'), far: true),
+    Event(Tier.futures, Surface.hard, _near, Say('シーブリーズ杯', 'Sea Breeze Cup'), 'coral', trait: Trait.wind),
+    Event(Tier.challenger, Surface.clay, _far, Say('サンタリオ杯', 'Santa Rio Cup'), 'rossa', far: true),
+    Event(Tier.slam, Surface.hard, _slam, Say('ハーバーライト・オープン', 'Harborlight Open'), 'harbor', far: true),
+    Event(Tier.t250, Surface.hard, _tour, Say('レイクタウン大会', 'Lake Town Open'), 'lake', far: true),
+    Event(Tier.t500, Surface.hard, _big, Say('ふるさと国際大会', 'Hometown International'), 'home', trait: Trait.home),
   ]),
   (10, [
-    Event(Tier.challenger, Surface.hard, _near, Say('メイプルホール杯', 'Maple Hall Cup'), trait: Trait.indoor),
-    Event(Tier.challenger, Surface.grass, _far, Say('サウスコースト杯', 'South Coast Cup'), trait: Trait.wind, far: true),
-    Event(Tier.tour, Surface.clay, _tour, Say('アマポーラ大会', 'Amapola Trophy'), trait: Trait.altitude, far: true),
+    Event(Tier.futures, Surface.hard, _near, Say('メイプルホール杯', 'Maple Hall Cup'), 'maple', trait: Trait.indoor),
+    Event(Tier.challenger, Surface.grass, _far, Say('サウスコースト杯', 'South Coast Cup'), 'coast', trait: Trait.wind, far: true),
+    Event(Tier.t1000, Surface.hard, _big, Say('イースタンパール大会', 'Eastern Pearl Trophy'), 'pearl', trait: Trait.heat, far: true),
+    Event(Tier.t250, Surface.hard, _tour, Say('ノースライト大会', 'Northern Light Open'), 'winter', trait: Trait.indoor, far: true),
+    Event(Tier.t500, Surface.hard, _big, Say('メイプルホール大会', 'Maple Hall Championships'), 'maple', trait: Trait.indoor),
   ]),
   (11, [
-    Event(Tier.challenger, Surface.clay, _near, Say('レンガ倉庫杯', 'Brick Hall Cup'), trait: Trait.indoor),
-    Event(Tier.challenger, Surface.hard, _far, Say('ウインターライト杯', 'Winter Light Cup'), trait: Trait.indoor, far: true),
-    Event(Tier.tour, Surface.grass, _tour, Say('サザンクロス大会', 'Southern Cross Classic'), far: true),
+    Event(Tier.futures, Surface.clay, _near, Say('レンガ倉庫杯', 'Brick Hall Cup'), 'maple', trait: Trait.indoor),
+    Event(Tier.challenger, Surface.hard, _far, Say('ウインターライト杯', 'Winter Light Cup'), 'winter', trait: Trait.indoor, far: true),
+    Event(Tier.t1000, Surface.hard, _big, Say('リュミエール屋内大会', 'Lumiere Indoor Masters'), 'lumiere', trait: Trait.indoor, far: true),
+    Event(Tier.t250, Surface.hard, _tour, Say('ウインターライト大会', 'Winter Light Trophy'), 'winter', trait: Trait.indoor, far: true),
+    Event(Tier.t500, Surface.hard, _big, Say('メドウアリーナ大会', 'Meadow Arena Championships'), 'meadow', trait: Trait.indoor, far: true),
+    Event(Tier.finals, Surface.hard, _slam, Say('ザ・ファイナルエイト', 'The Final Eight'), 'eight', trait: Trait.indoor, far: true),
   ]),
 ];
 
-const _rankTable = [(0, 900), (50, 600), (100, 412), (200, 270), (400, 160), (700, 100), (1100, 60), (2000, 30), (4000, 10), (8000, 1)];
+/// その月の一番大きな大会。
+Event peakOf(int slot) => calendar[slot].$2[2];
+
+/// 選んだ大会のほかに、その時期に回るツアー大会。順位が届かなければ、一つ下の段に出る。
+const sideTrips = <List<Tier>>[
+  [Tier.t250], [Tier.t1000, Tier.t250], [Tier.t1000, Tier.t1000], [Tier.t500], [Tier.t500], [Tier.t1000, Tier.t250], [Tier.t250], [Tier.t500], [Tier.t500],
+];
+
+const _rankTable = [
+  (0, 1400), (20, 900), (50, 600), (100, 412), (180, 300), (240, 250), (300, 200), (430, 150), (620, 100), (1050, 50), (1550, 30), (2200, 20), (3700, 10), (4400, 7),
+  (5000, 5), (6500, 3), (8800, 2), (11000, 1), //
+];
 
 /// 直近1年の点から世界の順位を出す。
 int rankOf(int points) {
@@ -101,10 +210,13 @@ int rankOf(int points) {
 
 /// 順位の壁。ここを越えると、出られる大会が増える。
 enum Wall {
-  tourQualifying(420, Say('ツアー大会の予選', 'tour qualifying')),
-  slamQualifying(260, Say('4大大会の予選', 'grand slam qualifying')),
-  tourMain(150, Say('ツアー大会の本戦', 'direct entry to tour events')),
-  slamMain(100, Say('4大大会の本戦', 'direct entry to the grand slams'));
+  challengerMain(350, Say('チャレンジャーの本戦', 'the challenger main draw')),
+  tourQualifying(260, Say('ツアー250の予選', 'tour 250 qualifying')),
+  slamQualifying(236, Say('4大大会の予選', 'grand slam qualifying')),
+  slamMain(100, Say('4大大会の本戦', 'direct entry to the grand slams')),
+  masters(75, Say('ツアー1000の本戦', 'direct entry to the tour 1000s')),
+  seeded(32, Say('4大大会のシード', 'a grand slam seed')),
+  finals(8, Say('年末の最終戦', 'the season finals'));
 
   const Wall(this.rank, this.label);
   final int rank;
@@ -152,11 +264,12 @@ const _foeNotes = {
 };
 
 class Pro {
-  Pro(this.id, this.name, this.style, this.level, this.habits);
+  Pro(this.id, this.name, this.style, this.level, this.habits, {this.age = 0});
   final int id;
   final Say name;
   final Style style;
   final double level;
+  final int age;
   final List<Habit> habits;
 
   /// その日の出来 [day] を足した相手。
@@ -170,17 +283,27 @@ class Pro {
       );
 }
 
-/// ツアーの顔ぶれ。[seed] だけで決まるので、保存は番号1つで足りる。
+/// 年齢ごとの、一番良いころとの差。25〜29歳が山。
+double curve(int age) => age < 25
+    ? -(25 - age) * 1.7
+    : age <= 29
+        ? 0
+        : age <= 32
+            ? -(age - 29) * 1.2
+            : -3.6 - (age - 32) * 2;
+
+/// ツアーの顔ぶれ。[seed] と年だけで決まるので、保存は番号1つで足りる。
+/// 48の席があり、座っている人は年を取って引退し、同じ席に新人が来る。
 class Roster {
   Roster(this.seed, Style mine) {
     final rng = Random(seed);
-    final names = [..._surnames]..shuffle(rng);
-    pros = [
+    final names = _names = [..._surnames]..shuffle(rng);
+    _first = [
       for (final (i, last) in names.indexed)
         () {
           final initial = String.fromCharCode(65 + rng.nextInt(26));
           return Pro(i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[rng.nextInt(4)],
-              58 + 28 * i / (names.length - 1), _twoHabits(rng));
+              58 + 38 * i / (names.length - 1), _twoHabits(rng));
         }(),
     ];
     // 自分と違う型にすると、当たるたびに勝負の形がはっきりする
@@ -192,26 +315,70 @@ class Roster {
     };
     rivalHabits = _twoHabits(rng);
     rivalStyle = style;
-    rivalStops = ([for (var i = 0; i < calendar.length; i++) i]..shuffle(rng)).take(4).toSet();
+    rivalStops = ([for (var i = 0; i < calendar.length; i++) i]..shuffle(rng)).take(7).toSet();
   }
 
   final int seed;
-  late final List<Pro> pros;
+  late final List<Pro> _first;
+  late final List<Say> _names;
+  final Map<int, List<Pro>> _years = {};
+
+  /// その年の顔ぶれ。[year] は主人公が18歳の年を0とする。
+  List<Pro> prosIn(int year) => _years[year] ??= [
+        for (final p in _first) _sitting(p, year),
+        if (starAge(year) >= 18) star(year),
+      ];
+
+  /// その席に、その年に座っている人。
+  Pro _sitting(Pro first, int year) {
+    final rng = Random(seed + first.id * 977);
+    var p = first, age = 20 + rng.nextInt(13), left = year;
+    var peak = first.level - curve(age);
+    while (true) {
+      final last = 33 + rng.nextInt(5);
+      if (age + left <= last) return Pro(p.id, p.name, p.style, peak + curve(age + left), p.habits, age: age + left);
+      left -= last - age + 1;
+      age = 19;
+      peak = first.level + 1 + rng.nextInt(7);
+      final gen = p.id ~/ 200 + 1, surname = _names[(first.id + 17 * gen) % _names.length], initial = String.fromCharCode(65 + rng.nextInt(26));
+      p = Pro(first.id + 200 * gen, Say('$initial・${surname.ja}', '$initial. ${surname.en}'), Style.values[rng.nextInt(4)], 0, _twoHabits(rng));
+    }
+  }
+
+  /// この年の始めまでに引退した、いちばん強かった人。
+  Pro? retiredBy(int year) {
+    final now = {for (final p in prosIn(year)) p.id};
+    return prosIn(year - 1).where((p) => !now.contains(p.id) && p.level >= 72).fold(null, (a, b) => a == null || b.level > a.level ? b : a);
+  }
+
+  /// 10歳下の若手。30歳前後の壁になる。
+  static const starId = 101, starName = Say('イリヤン・ソーレ', 'Ilian Sorre');
+  static int starAge(int year) => year + 8;
+  Pro star(int year) => Pro(starId, starName, rivalStyle == Style.power ? Style.allRound : Style.power, 93 - max(0, 22 - starAge(year)) * 3.5, rivalHabits.reversed.toList(),
+      age: starAge(year));
   late final Style rivalStyle;
   late final List<Habit> rivalHabits;
 
-  /// ライバルと同じ大会になる回。
+  /// ライバルが、近くの大会に出る回。
   late final Set<int> rivalStops;
 
   static const rivalId = 100, rivalName = Say('ノア・ヴァルシュ', 'Noa Valsh');
 
-  Pro rival(int slot) => Pro(rivalId, rivalName, rivalStyle, 64 + slot * .6, rivalHabits);
+  /// ノアの1月の強さ。18歳から。一番良いころの高さは人生ごとに少し違う。
+  static const _rivalYears = <double>[64.0, 69.4, 73, 76.5, 80, 83, 85, 87, 88, 88, 88, 87.5, 87, 86, 84, 82, 79, 76, 73];
+  static const rivalLast = 35;
+
+  Pro rival(int now) {
+    final year = min(now ~/ calendar.length, rivalLast - 18), t = (now - year * calendar.length) / calendar.length;
+    final gift = (seed % 7 - 3) * min(1.0, year / 6);
+    return Pro(rivalId, rivalName, rivalStyle, _rivalYears[year] + (_rivalYears[year + 1] - _rivalYears[year]) * min(1.0, t) + gift, rivalHabits, age: 18 + year);
+  }
 
   static List<Habit> _twoHabits(Random rng) => ([...Habit.values]..shuffle(rng)).take(2).toList();
 
   /// 強さが [target] に近い人から1人。[except] にはもう当たった人を入れる。
-  Pro near(num target, Random rng, Set<int> except) {
-    final close = pros.where((p) => !except.contains(p.id)).toList()
+  Pro near(num target, Random rng, Set<int> except, int year) {
+    final close = prosIn(year).where((p) => !except.contains(p.id)).toList()
       ..sort((a, b) => (a.level - target).abs().compareTo((b.level - target).abs()));
     return close[rng.nextInt(6)];
   }

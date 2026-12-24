@@ -112,9 +112,12 @@ const CAM = {
   drill: () => near(H, still.a + Math.sin(real * .3) * .08, still.run ? 5 : 4, 1.0, 1.15, 44, still.run ? H.pos : still.at),
   spy: () => near(R, .5 + Math.sin(real * .3) * .08, 4.0, 1.0, 1.15, 44, still.at),
   court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
+  venue: () => [V(Math.sin(real * .16) * 3.2, 5.2, -23.5), V(Math.sin(real * .16) * 1.2, 6.2, 4), 56],
   versus: () => [V(Math.sin(real * .35) * .14, 1.62, -10.9), V(0, 1.2, -7.3), 37],
   // 人と話す。引き（2人）・胸から上・顔
   talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y * R.size; return still.shot === 'wide' ? still.phone ? near(R, -.22 + s, 3.1, y - .1, y - .3, 36) : [V(-.95 + s, 1.55, -10.7), V(.42, 1.02, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
+  // 年末の写真とテレビ。[目の位置, 見る所, 広さ] を場面ごとに決め、少しだけ流す
+  shot: () => { const [a, b, f] = still.cut, s = Math.sin(real * .25); return [V(a[0] + s * .12, a[1], a[2]), V(...b), f]; },
   lost: () => near(H, -.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
@@ -130,7 +133,7 @@ function step(dt) {
     if (u >= 1) toss = null;
   }
   for (const p of [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
-  ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt);
+  ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt); room.update(real);
   const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : view === 'swing' || view === 'toss' ? 7 : 4.5));
   cam.position.lerp(p, k); look.lerp(l, k); cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(look); snap = false;
   if (jolt > 0 && !calm) { jolt -= dt; cam.position.x += (Math.random() - .5) * jolt * .5; cam.position.y += (Math.random() - .5) * jolt * .5; }
@@ -247,7 +250,8 @@ function lookOf(id, style) {
 }
 let worn = '';
 function cast(foe, style, noa) { const key = `${foe}${style}${noa}`; if (key !== worn) R.paint(noa ? NOA : lookOf(foe, style)); worn = key; }
-function dress(s, indoor) { surface = s; court.dress(surface, indoor); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
+// where: { land（土地の個性。無ければいつものコート） size（0〜2） title（大会の名前） fans（名前を呼ぶ客） }
+function dress(s, where) { surface = s; court.dress(surface, where); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
 // 終わりなく打ち合う
 async function rallying(live) {
   let p = H, c = V(rand(-1, 1), 1, -12.2); now = target = toss = null; ball.hide(); ball.hot = 0; home(R, rand(-1, 1)); strike(H, 'fore', c, T + 1); await until(T + 1);
@@ -258,19 +262,41 @@ async function rallying(live) {
   }
 }
 const stage = window.stage = {
-  open({ surface: s, indoor, foe, style, noa, top }) {
-    if (woman) woman.root.visible = false; R = foe_; room(null); dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
+  open({ surface: s, venue, foe, style, noa, top }) {
+    if (woman) woman.root.visible = false; R = foe_; H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
-  // 試合の外の背景。kind は home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court' }) {
-    if (woman) woman.root.visible = false; R = foe_; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
-    dress(s, indoor); room(kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+  // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
+  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false }) {
+    if (woman) woman.root.visible = false; R = foe_; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    // 家ではラケットを持たない
+    H.racket.visible = kind !== 'tv' && photo !== 'gift';
+    dress(s, venue); room.show(kind === 'tv' || photo === 'gift' ? 'living' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
+    if (kind === 'venue') { R.root.visible = true; view = 'venue'; rallying(live); return; }
+    // 4人のまわりの人を、相手の代わりに立たせる
+    const guest = (name, apron) => { const look = FOLK[name]; if (look.sex) { R.root.visible = false; if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } R = woman; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: spot === 'phone' }); } worn = ''; R.paint({ ...look, apron: apron ? look.apron : null }); R.root.visible = true; R.say = 0; };
+    const put = (p, x, z, face, pose, mood) => { p.pos.set(x, 0, z); p.goal = p.pos.clone(); p.face = face; pose_(p, pose); p.mood = mood; };
+    if (kind === 'tv') { guest('mother', true); put(H, -.52, -6.9, .1, 'tHips', 'focus'); put(R, .56, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
+    if (kind === 'photo') {
+      const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
+      const [face, how, mood_, cut] = {
+        // 背中。目の前に、これから立つ所が広がる
+        start: [0, 'stand', 'focus', [[-.9, 1.5, -11.2], [.5, 1.25, -2], 46]], slam: [0, 'stand', 'focus', [[-.8, .75, -10.6], [.4, 2.9, 2], 62]], tour: [0, 'carry', 'focus', [[.9, .9, -10.4], [-.3, 2.2, 2], 56]], comeback: [0, 'carry', 'focus', [[-1.0, 1.2, -10.2], [.4, 1.5, 0], 48]], own: [0, 'carry', 'smile', [[-1.2, 1.7, -11.5], [.8, 1.7, 0], 48]],
+        // 小さく立つ
+        bitter: [B, 'slump', 'regret', [[2.6, 2.9, -13.5], [-.4, .9, -4], 38]], morning: [B, 'carry', 'focus', [[-2.4, 1.0, -11.5], [.5, 1.35, -3], 42]], last: [B, 'tired', 'grit', [[1.6, 1.1, -10.6], [-.3, 1.05, -5], 42]],
+        club: [B, 'carry', 'joy', [[.9, 1.25, -10.2], [-.1, 1.5, -4], 44]], kids: [.35, 'stand', 'joy', [[-2.2, 1.7, -11.2], [2.0, 1.0, 0], 44]], through: [B, 'fist', 'joy', [[-1.3, .8, -9.4], [.1, 1.35, -5], 46]],
+      }[photo] ?? [B, 'fist', photo === 'win' ? 'joy' : 'shout', big ? [[1.1, .6, -9.6], [-.8, 2.1, -3], 54] : photo === 'win' ? [[1.0, .75, -9.4], [-.5, 1.5, -4], 50] : [[-1.0, .7, -9.4], [.6, 1.6, -4], 50]];
+      put(H, 0, -6, face, how, mood_); still.cut = cut; view = 'shot';
+      if (['champion', 'title', 'slamWin', 'win'].includes(photo)) court.hold(photo === 'win' ? .5 : 1);
+      if (photo === 'gift') { guest('mother', true); put(R, .4, -7.2, B - .1, 'tChest', 'joy'); put(H, -.4, -7.0, B + .15, 'tHips', 'joy'); still.cut = [[.05, 1.4, -11.4], [0, 1.2, -6], 38]; }
+      if (photo === 'journey') { guest(who, false); put(R, .46, -6.2, B - .08, 'tCross', 'warm'); put(H, -.42, -6, B + .1, 'carry', 'smile'); still.cut = [[.2, 1.2, -10.2], [0, 1.45, -4], 44]; }
+      if (photo === 'rival') { cast(0, 'power', true); R.root.visible = true; put(R, -.5, 1.2, B, 'slump', 'regret'); still.cut = [[1.2, 1.25, -9.9], [-.8, 1.3, -2], 44]; }
+      return;
+    }
     if (kind === 'talk') {
-      const look = FOLK[who]; if (look.sex) { R.root.visible = false; if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } R = woman; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: spot === 'phone' }); } still.phone = spot === 'phone';
-      worn = ''; R.paint({ ...look, apron: spot === 'home' ? look.apron : null }); still.talk = still.full = true; still.shot = 'wide'; R.root.visible = true; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood; R.say = 0;
+      guest(who, spot === 'home'); still.phone = spot === 'phone'; still.talk = still.full = true; still.shot = 'wide'; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood;
       for (const p of [H, R]) p.goal = p.pos.clone(); view = 'talk'; return;
     }
     if (kind === 'lesson') {

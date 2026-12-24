@@ -154,10 +154,38 @@ enum Story {
       Say('負けが続いた夜', 'A night after another loss'),
       Say('「一度、帰っておいで。ごはん作っておくから」。母の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your mother sounds brighter than usual.'),
       Say('家で休む（体が軽くなり、調子も戻る）', 'Go home (rested, and form recovers)'),
-      Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)'));
+      Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)')),
+  gift(
+      Say('家のテレビ', 'The old TV at home'),
+      Say('家のテレビは、もう何年も色がおかしい。母は「映るから、いいの」と笑う。', 'The TV at home has shown the wrong colors for years. "It still works," your mother laughs.'),
+      Say('新しいテレビを贈る', 'Buy her a new one'),
+      Say('今年はやめておく', 'Not this year'),
+      800),
+  club(
+      Say('新しい練習場所', 'A proper place to train'),
+      Say('町はずれのクラブから、声がかかった。平らなコート、張りかえたばかりのネット。強くなれるかは、どこで打っても自分しだいだ。',
+          'A club on the edge of town has invited you. Smooth courts, brand-new nets. Whether you improve is still up to you, wherever you train.'),
+      Say('クラブに移る', 'Move to the club'),
+      Say('古いコートに残る', 'Stay on the old court'),
+      3000),
+  kids(
+      Say('古いコートの子どもたち', 'The kids on the old court'),
+      Say('前に使っていた町のコートに寄った。ネットの穴は大きくなり、それでも子どもが2人、打ち合っていた。', 'You stop by the old town court. The holes in the net have grown, and still two kids are hitting there.'),
+      Say('コートを直す', 'Repair the court'),
+      Say('今は、見守るだけにする', 'Just watch, for now'),
+      4000),
+  own(
+      Say('自分のコート', 'A court of your own'),
+      Say('丘の上の空き地を、ゆずってもいいという人がいた。コートを1面作れる広さで、町も海も見える。', 'Someone is willing to sell an empty lot on the hill. There is room for one court, with a view of the town and the sea.'),
+      Say('自分のコートを作る', 'Build your court'),
+      Say('まだ早い', 'Too soon'),
+      25000);
 
-  const Story(this.title, this.text, this.yes, this.no);
+  const Story(this.title, this.text, this.yes, this.no, [this.cost = 0]);
   final Say title, text, yes, no;
+
+  /// お金の使い道にかかる額。強さには効かず、景色と人の話だけが変わる。
+  final int cost;
 }
 
 /// 課題。能力ごとに1つ。
@@ -177,15 +205,15 @@ enum First {
   win(
       Say('プロ初勝利', 'First win as a pro'),
       Say('握手のあと、しばらく動けなかった。{e}の小さなコートで、{f}に勝った。', 'After the handshake you could not move for a while. On a small court at the {e}, you beat {f}.'),
-      Say('18歳の新人、プロ初白星', '18-year-old rookie earns first pro win')),
+      Say('{n}歳の新人、プロ初白星', '{n}-year-old rookie earns first pro win')),
   champion(
       Say('初優勝', 'First title'),
       Say('会場の客は40人ほど。それでも、{e}の優勝の皿には自分の名前が彫られる。', 'About forty people were watching. Still, your name goes on the plate at the {e}.'),
-      Say('{e}、18歳が頂点に', 'Teenager takes the {e}')),
+      Say('{e}、{n}歳が頂点に', 'Champion at {n}: a first title at the {e}')),
   rival(
       Say('ライバルに初めて勝つ', 'First win over your rival'),
       Say('ジュニアのころから、一度も勝てなかった。{f}は短く「次は負けない」と言って、先にコートを出た。', 'You had never beaten them, not once as a junior. "Not next time," {f} said, and left the court first.'),
-      Say('同い年対決、ついに初白星', 'At last: a first win in the battle of the 18-year-olds')),
+      Say('同い年対決、ついに初白星', 'At last: a first win against a lifelong rival')),
   tour(
       Say('初めてのツアー大会', 'First tour event'),
       Say('{e}。ロッカーの隣は、テレビで見ていた選手だった。', 'The {e}. The next locker belongs to someone you used to watch on TV.'),
@@ -193,7 +221,7 @@ enum First {
   slam(
       Say('初めての4大大会', 'First grand slam'),
       Say('{e}。練習コートに立っただけで、足が少し震えた。', 'The {e}. Just standing on the practice court, your legs shook a little.'),
-      Say('18歳、{e}の舞台に立つ', 'Eighteen, and on court at the {e}')),
+      Say('{n}歳、{e}の舞台に立つ', 'At {n}, on court at the {e}')),
   slamWin(
       Say('4大大会での初勝利', 'First grand slam win'),
       Say('{e}で{f}に勝った。電話の向こうで、家族が泣いていた。', 'You beat {f} at the {e}. On the phone, your family was crying.'),
@@ -201,14 +229,18 @@ enum First {
   comeback(
       Say('大けがからの復帰', 'Back from injury'),
       Say('何か月も、ボールの音だけを思い出していた。{e}で、もう一度コートに立つ。', 'For months you could only remember the sound of the ball. At the {e}, you step on court again.'),
-      Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}'));
+      Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}')),
+  journey(
+      Say('約束の遠征', 'The trip you promised'),
+      Say('{e}へ向かう便で、{f}が隣の席に座った。「いつか一緒に」と言った日から、ずっと空けてあった席だった。', 'On the flight to the {e}, {f} sits down beside you. That seat has been waiting since the day you said "one day, together."'),
+      Say('{n}歳、チームを組んで{e}へ', 'At {n}, bringing a team to the {e}'));
 
   const First(this.title, this.text, this.headline);
   final Say title, text, headline;
 }
 
-/// {e} と {f} を埋める。
-Say fill(Say s, Say event, [Say foe = const Say('', '')]) => Say(
-      s.ja.replaceAll('{e}', event.ja).replaceAll('{f}', foe.ja),
-      s.en.replaceAll('{e}', event.en).replaceAll('{f}', foe.en),
+/// {e} と {f} と {n}（年齢）を埋める。
+Say fill(Say s, Say event, [Say foe = const Say('', ''), int age = 18]) => Say(
+      s.ja.replaceAll('{e}', event.ja).replaceAll('{f}', foe.ja).replaceAll('{n}', '$age'),
+      s.en.replaceAll('{e}', event.en).replaceAll('{f}', foe.en).replaceAll('{n}', '$age'),
     );

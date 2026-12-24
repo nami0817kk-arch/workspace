@@ -8,8 +8,9 @@ import 'ui.dart';
 
 /// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
 class LessonView extends StatefulWidget {
-  const LessonView(this.lesson, {super.key, required this.drill, required this.art, required this.gains, this.noa = false, required this.onDone});
+  const LessonView(this.lesson, {super.key, required this.venue, required this.drill, required this.art, required this.gains, this.noa = false, required this.onDone});
   final Lesson lesson;
+  final Map<String, Object> venue;
   final String drill, art;
   final List<Gain> gains;
 
@@ -29,7 +30,7 @@ class _LessonViewState extends State<LessonView> {
   void initState() {
     super.initState();
     _stage
-        .lesson(this, {'kind': 'lesson', 'surface': Surface.hard.name, 'drill': widget.drill, 'noa': widget.noa, 'day': widget.lesson.day.name})
+        .lesson(this, {'kind': 'lesson', 'surface': Surface.hard.name, 'venue': widget.venue, 'drill': widget.drill, 'noa': widget.noa, 'day': widget.lesson.day.name})
         .then((_) => _finish());
   }
 

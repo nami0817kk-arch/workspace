@@ -11,7 +11,7 @@ import { Rider, loadKit } from './rider.js';
 import { makeWorld, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
-const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
+const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, BLUE = { kind: 0, main: 0x2452b8, sub: 0xffffff, dark: 0x12285e, frame: 0xf7f9f8, accent: 0x2452b8, cap: 0xf7f7f4, capLine: 0x2452b8 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
 export const LOOKS = {
   hero: { ...GREEN, hair: 0x2c2228, eye: 0xa03a26, style: 'hairSpiky', num: '47' },
   kiryu: { ...PURPLE, hair: 0x6b4030, eye: 0xd9742c, style: 'hairShort', num: '1' },
@@ -22,7 +22,13 @@ export const LOOKS = {
   kijima: { ...GREEN, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xf3dcc8, num: '43', build: .009, tall: 1.03 },
   ogochi: { kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, eye: 0x3f8fd0, style: 'hairSpiky', num: '9', build: .012, tall: 1.05 },
   kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
+  matteo: { kind: 1, main: 0xf2c21c, sub: 0x2a2a2a, dark: 0x6b5410, cap: 0xffffff, capLine: 0xf2c21c, frame: 0x2a2a2a, accent: 0xf2c21c, hair: 0x4a2c20, eye: 0xb0702a, style: 'hairSpiky', skin: 0xe6bf9c, num: '21' },
+  soma: { ...BLUE, hair: 0x1c1d22, eye: 0x4a3a30, style: 'hairShort', num: '71', tall: 1.02, build: .004 },
+  victor: { ...BLUE, hair: 0xd9b45a, eye: 0x7a8a96, style: 'hairShort', flip: true, num: '1', tall: 1.07, build: .008 },
 };
+/* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
+export const lookOf = id => { const base = id.replace('+', ''); return id.endsWith('+') ? { ...LOOKS[base], ...BLUE } : LOOKS[base]; };
+const COLOR = { kiryu: '紫', matteo: '黄色', kamishiro: '水色' };
 const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b }, { ...PURPLE, hair: 0x202028, build: .006 },
   { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, hair: 0x33261f, tall: .97 }, { ...GREEN, hair: 0x4a3428, build: .004 }, { ...LIME, hair: 0x15161a, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];
 const CLOTHES = [[0xffffff, 0xf4a259], [0xf4a259, 0xffffff], [0x5fa8d3, 0xffffff], [0xe76f7a, 0xffe3e6], [0xf2d16b, 0xd98e2b], [0x84b86b, 0xffffff], [0xb79ad6, 0xffffff], [0x3f6fb0, 0xf2f2f2]], HAIR = [0x2b2326, 0x6b4030, 0x3a3436, 0x8a5a36, 0x1f2026, 0x4a3428, 0x2c2a33, 0x9a938c];
@@ -34,7 +40,7 @@ const crowd = (end, back = 0) => Object.fromEntries(LANE.map(([[a, b], u], i) =>
 function script(o) {
   if (o.type === 'self') { const n = o.rank; return script({ ...o, win: n === 1, type: n > o.field * .4 && n > 10 ? 'alone' : n > 10 ? 'bunch' : n > 3 ? 'points' : o.sprint ? 'duel' : o.from > 3 ? 'hunt' : 'attack' }); }
   if (o.type === 'lead') o = { ...o, win: o.rank === 1 };
-  const w = o.win, ok = o.ok, R = o.rivalName, A = o.aceName, col = o.rival === 'kiryu' ? '紫' : '黄緑', me = o.meName, n = o.rank;
+  const w = o.win, ok = o.ok, R = o.rivalName, A = o.aceName, col = COLOR[o.rival] || '黄緑', me = o.meName, n = o.rank;
   const third = (a, b) => n === 3 ? { ext: { 3: [a, b] } } : {}; // 3位のときだけ、もう1人が前に出る
   if (o.type === 'attack') return { end: 20, goal: 1, ...third(K([0, -3], [6, -9], [14, -7], [17, -2], [19.2, .9], [20, 2.2], [24, 5]), K([0, -.95], [16, 1.3], [24, 1.3])), split: .5, hv: K([0, 5.5], [2.2, 9.2], [8, 8.4], [14, 7.8], [17, 9.3], [20, 10.2]), win: w ? 0 : 1, focus: () => 0, slow: [[1.25, 1.6, .32]], go: { 0: .9, 1: 5.2 },
     act: { 0: [K([0, 0]), K([0, .7], [1.4, 1.2], [5, .4], [20, .55])], 1: [w ? K([0, -1.6], [1.6, -2.4], [5, -9], [8, -11.5], [12, -8.5], [16, -3.2], [20, -.9], [24, -1.4]) : K([0, -1.6], [1.6, -2.4], [5, -8], [8, -9.5], [12, -6], [16, -2], [18.4, .1], [20, 1.4], [24, 3]), K([0, -.25], [12, -.3], [16, -.5], [20, -.6])] },
@@ -95,7 +101,7 @@ function script(o) {
 async function make(canvas, over) {
   await loadKit(); const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 4000), g = over.getContext('2d'), fans = CLOTHES.map(([main, sub], i) => new Rider({ kind: 2, main, sub, dark: [0x34455e, 0x5a5048, 0x6d7781][i % 3], hair: HAIR[i], num: '1', tall: .94 + (i % 4) * .03 }, true)), world = makeWorld(S, R, fans);
-  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(LOOKS[id]); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map(x => new Rider({ num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
+  const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map(x => new Rider({ num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
   let D = null, opt = {}, main = {}, on = false, done = null, t = 0, clock = 0, lead = 0, tail = 0, s0 = 14, finish = 1e9, run = 1, pick = 'auto', said = '', last = 0, shot = '', from = 0, anchor = null, W = 1, H = 1, light = 1, pace = .016, kicked = -1; const stat = [];
   const hv = x => x < D.end || !D.goal ? keys(D.hv, x) : keys([[D.end, D.hv.at(-1)[1]], [D.end + 4, 4]], x), at = (r, s, u) => { r.root.position.copy(P(s, u)); r.root.rotation.set(-grade(s), heading(s), 0, 'YXZ'); r.s = s; r.u = u; };
   const rate = () => calm ? 1 : D.goal && t > D.end - .25 && t < D.end + 1.1 ? .4 : D.slow.find(([a, b]) => t >= a && t < b)?.[2] ?? 1;
@@ -111,7 +117,7 @@ async function make(canvas, over) {
     pack.forEach((r, i) => { const x = D.ext?.[i]; if (x) { const go = D.goal && t > E - 3.5; at(r, s0 + lead + keys(x[0], t), keys(x[1], t)); r.root.visible = r.s > -45; Object.assign(r, { speed: v, cad: 1.3 + i * .05, push: go ? .9 : .5, stand: over_ ? 0 : go ? ease(Math.sin(clock + i * 1.7) * 2 + .8) : ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); return r.update(dt); }
       if (D.only) { r.root.visible = false; return; } const s = s0 + tail + PLACE[i][0] + (D.split < 0 ? -26 : -.4) + .15 * Math.sin(clock * .5 + i * 2); at(r, Math.max(-45, s), PLACE[i][1]); r.root.visible = r.s > s0 + lead - 60 && (light === 1 || i % 2 === 0); if (!r.root.visible) return; Object.assign(r, { speed: 5.5, cad: 1.2 + i * .04, push: .4, stand: ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); r.update(dt); });
     world.wind.value += dt; if (world.env.lift) world.lift(D.goal ? ease((t - E * .55) / (E * .4)) : 0);
-    opt.cut(D.cuts.find(c => t >= c[0] && t < c[1]) || null); let q = ''; for (const [a, b] of D.talk) if (t >= a) q = b; if (q !== said) opt.say(said = q);
+    opt.cut(D.cuts.find(c => t >= c[0] && t < c[1]) || null); let q = ''; for (const [a, b] of D.talk) if (t >= a) q = b; if (opt.pro) q = q.replace(/緑/g, '青'); if (q !== said) opt.say(said = q);
     D.slow.forEach(([a], i) => { if (t >= a && kicked < i) { kicked = i; opt.se?.('kick'); } });
   }
   /* ---------- カメラ ---------- */
@@ -159,7 +165,7 @@ async function make(canvas, over) {
   }
   function set(o) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
-    Object.values(cast).forEach(r => { r.root.visible = false; }); main = { 0: who('hero'), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who(o.ace && LOOKS[o.ace] ? o.ace : 'ace'); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
+    Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who('hero' + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく

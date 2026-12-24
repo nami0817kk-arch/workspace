@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +48,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.byType(NextButton));
   await tap(t('1年を始める', 'Start the year'));
   var matches = 0;
-  for (var i = 0; i < 600 && !(kept!.finished && kept!.cards.isEmpty && kept!.lesson == null); i++) {
+  for (var i = 0; i < 600 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
@@ -65,6 +66,16 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('練習を終える', 'Finish practice'));
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
+    } else if (s.rules.isNotEmpty) {
+      await tap(t('わかった', 'Got it'));
+    } else if (s.tv != null) {
+      await tap(t('いつか、あそこへ', 'One day, there'));
+    } else if (s.finished && s.toShow > 0) {
+      await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
+    } else if (s.finished && s.talk == null) {
+      await tap(find.text('${Aim.rival.label}'));
+      await tap(t('これで来年へ', 'Set for next year'));
+      expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
     } else if (s.run != null) {
       await tap(s.run!.over
           ? s.slot + 1 < calendar.length
@@ -101,9 +112,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   }
   expect(kept!.finished, isTrue);
   expect(matches, greaterThan(0));
-  await tap(t('もう一度、1年目から', 'Play the year again'));
-  expect(kept, isNull);
-  expect(t('あなたの型', 'Your style'), findsOneWidget);
+  await tap(t('19歳の1年へ', 'On to age 19'));
+  expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
 }
 
@@ -115,7 +125,7 @@ void main() {
   }
 
   testWidgets('記録があれば続きから始まる', (tester) async {
-    final s = Season(heroes[1])..plan(Practice.serve, null)..talk = null;
+    final s = Season(heroes[1])..plan(Practice.serve, null)..talk = null..tv = null;
     await tester.pumpWidget(TennisLifeApp(saved: readSave(jsonEncode(s.toJson())), save: (_) {}));
     await tester.tap(find.textContaining('続きから'));
     await tester.pump();
@@ -176,10 +186,7 @@ void main() {
       await press(chip('${Practice.prepare.label}'));
       await press(find.byType(NextButton));
       await press(find.text(tr('大会へ', 'Events')));
-      for (final _ in s.stops.skip(1)) {
-        await press(find.byTooltip(tr('次の大会', 'Next')));
-        await tester.pumpAndSettle();
-      }
+      // 出る義務のある大会が、始めから見えている
       expect(find.text('${s.stops.last.title}'), findsOneWidget);
       await press(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
       await press(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
@@ -188,10 +195,22 @@ void main() {
       await press(find.text(tr('練習を終える', 'Finish practice')));
       expect((s.run!.coach, s.run!.trainer), (true, true));
       expect(s.newMatch().known, isNotEmpty);
+      for (final r in Rule.values) {
+        await show(rich()..rules = [r]);
+        expect(find.text('${r.text}'), findsOneWidget);
+      }
+      final top = rich()
+        ..slot = calendar.length - 1
+        ..results = [for (var i = 0; i < 8; i++) (i, 700)];
+      await show(top);
+      await press(find.text(tr('練習', 'Practice')));
+      await press(find.byType(NextButton));
+      await press(find.text(tr('大会へ', 'Events')));
+      expect(find.text('${calendar.last.$2.last.title}'), findsOneWidget);
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in talks) {
+      for (final talk in [...talks, ...decembers]) {
         for (final r in talk.replies) {
           final s = rich();
           if (talk.coach case final c?) s.coach = c;
@@ -206,6 +225,19 @@ void main() {
           expect(tester.takeException(), isNull);
         }
       }
+      for (final slot in broadcasts.keys) {
+        await show(rich()..tv = slot);
+      }
+      for (final k in Snap.values) {
+        final e = k.index.isEven ? 2 : null;
+        await show(rich()
+          ..slot = calendar.length
+          ..toShow = 1
+          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.journey ? 'trainer2' : null)]);
+      }
+      await show(rich()
+        ..slot = calendar.length
+        ..left = {Coach.mira});
       await show(rich()
         ..coach = Coach.alone
         ..left = {Coach.mira}
@@ -213,7 +245,7 @@ void main() {
       for (final d in Day.values) {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
         await tester.pumpWidget(MaterialApp(
-            home: LessonView(l, key: UniqueKey(), drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
         await tester.pump();
         await tester.pump();
         expect(find.text(tr('練習を終える', 'Finish practice')), findsOneWidget);
@@ -237,5 +269,55 @@ void main() {
     expect(readSave(null), isNull);
     expect(readSave('{'), isNull);
     expect(readSave('{"style":"power"}'), isNull);
+  });
+
+  testWidgets('30歳からの年末に決めて、引退の場面とアルバムと記録まで進める', (tester) async {
+    for (final en in [false, true]) {
+      english = en;
+      for (final size in const [Size(320, 568), Size(402, 874)]) {
+        for (final end in End.values) {
+          tester.view
+            ..devicePixelRatio = 1
+            ..physicalSize = size;
+          Season? kept = Season(heroes.first, random: Random(1))
+            ..talk = null
+            ..year = 15
+            ..wear = end == End.limit ? 9 : 0
+            ..slot = calendar.length
+            ..bestRank = 3
+            ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
+            ..timeline = [(0, const Say('プロ初勝利', 'First win as a pro')), (130, const Say('優勝', 'Title'))]
+            ..history = [for (var y = 0; y < 16; y++) [18 + y, max(3, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
+            ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+            ..farewell = end == End.last;
+          if (end == End.last || end == End.injury) kept.ending = end;
+          await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: kept, save: (s) => kept = s));
+          Future<void> tap(Finder f) async {
+            await tester.ensureVisible(f);
+            await tester.pump();
+            await tester.tap(f);
+            await tester.pump(const Duration(seconds: 1));
+            expect(tester.takeException(), isNull, reason: '$end $size');
+          }
+
+          await tap(find.byType(NextButton));
+          if (kept!.ending == null) {
+            expect(find.text('${Road.go.label}'), end == End.limit ? findsNothing : findsOneWidget);
+            await tap(find.text('${Road.stop.label}'));
+          }
+          expect(kept!.ending, end);
+          expect(find.text(tr('33歳、引退', 'Retired at 33')), findsOneWidget);
+          for (var i = 0; i < 13; i++) {
+            await tap(find.byType(NextButton));
+          }
+          expect(find.text(tr('一生の年表', 'Your whole story')), findsOneWidget);
+          await tap(find.byType(NextButton));
+          expect(kept, isNull);
+        }
+      }
+    }
+    english = false;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const SizedBox());
   });
 }
