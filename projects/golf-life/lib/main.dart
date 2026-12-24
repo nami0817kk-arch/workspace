@@ -157,6 +157,12 @@ class _FirstBallState extends State<FirstBall> {
   bool _female = false, _landed = false;
   int? _type;
 
+  @override
+  void initState() {
+    super.initState();
+    SwingView.warm([for (final f in [false, true]) Stroke(Move.kid, female: f, art: 'woods', ok: true)]);
+  }
+
   void _begin(Nature n) {
     final hero = Hero.first(widget.random, _type!, n)..female = _female;
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => YearScreen(Career(hero, random: widget.random))));
@@ -175,7 +181,7 @@ class _FirstBallState extends State<FirstBall> {
         builder: (_, box) => type != null && !_landed
             ? SwingView(Stroke(Move.kid, female: _female, art: 'woods', ok: true, tee: type != 2, low: type == 2), big: true, onDone: () => setState(() => _landed = true))
             : ListView(key: ValueKey(type), padding: EdgeInsets.zero, children: [
-                ArtHeader(type == null ? (_female ? 'child_f' : 'child') : (_female ? 'summer_f' : 'home'), height: (box.maxHeight * .36).clamp(150, 420)),
+                ArtHeader(_female ? 'child_f' : 'child', height: (box.maxHeight * .36).clamp(150, 420)),
                 SafeArea(
                   top: false,
                   child: Padding(

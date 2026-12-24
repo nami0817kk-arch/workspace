@@ -137,7 +137,7 @@ class BeatView extends StatelessWidget {
   Widget _big(BoxConstraints box) {
     final h = career.hero;
     return Stack(children: [
-      ArtHeader(h.art(beat.art), height: box.maxHeight * .68),
+      ArtHeader(h.art(beat.art), height: box.maxHeight * (beat.options.isEmpty ? .68 : .52)),
       Align(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(

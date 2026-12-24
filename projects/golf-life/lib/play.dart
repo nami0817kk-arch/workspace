@@ -53,13 +53,19 @@ class _PlayViewState extends State<PlayView> {
   void _step() => setState(() {
         _t.step();
         if (_t.stopped) _timer?.cancel();
+        _warm();
       });
+
+  void _warm() {
+    if (_t.moment case final m?) SwingView.warm([for (final o in m.scene.options) Stroke.of(_t.hero, _t.event, m.scene, o, true)]);
+  }
 
   void _skip() => setState(() {
         _timer?.cancel();
         while (!_t.stopped) {
           _t.step();
         }
+        _warm();
       });
 
   void _plan(Plan p) {
@@ -72,6 +78,7 @@ class _PlayViewState extends State<PlayView> {
         _result = _t.choose(c, withFocus: _focusing);
         _focusBack = _t.focus > left;
         _focusing = _landed = false;
+        _warm();
       });
 
   void _continue() {

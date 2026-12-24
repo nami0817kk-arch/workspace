@@ -54,6 +54,13 @@ class SwingView extends StatefulWidget {
 
   static final Map<String, ui.Image> images = {};
 
+  /// 打つ前に読んでおく。構えたときに人がいないと、球だけが飛ぶ。
+  static void warm(Iterable<Stroke> strokes) {
+    for (final name in {for (final s in strokes) ...[s.art, s.sheet]}) {
+      load(name);
+    }
+  }
+
   /// 絵を読む。大きいので、使うものだけを読み、増えすぎたら古いものから手放す。
   static Future<void> load(String name) async {
     if (images.containsKey(name)) return;
@@ -223,14 +230,22 @@ class _SwingPainter extends CustomPainter {
     }
   }
 
-  static const _ball = Offset(592, 590);
+  /// 絵の中のクラブの先に合わせた、球の場所。
+  Offset get _ball => switch (s.move) { Move.putt => const Offset(556, 598), Move.bunker => const Offset(520, 606), _ => const Offset(592, 590) };
 
   void _person(Canvas canvas, {bool react = false}) {
     if (!s.putt) _flag(canvas, const Offset(660, 452), 42);
+    canvas.save();
+    if (s.move == Move.kid) {
+      // 子どもは、球の場所を支点に小さく描く
+      canvas
+        ..translate(_ball.dx * .2, _ball.dy * .2)
+        ..scale(.8);
+    }
     canvas.drawOval(Rect.fromCenter(center: const Offset(462, 612), width: 124, height: 18), Paint()..color = const Color(0x551c3a1c));
     final frame = react ? (s.ok ? 6 : 7) : times.frame(at), since = at - times.impact;
     // 振り抜くクラブの残像
-    if (!s.putt && since > -110 && since < 70) {
+    if (s.move != Move.chip && !s.putt && since > -110 && since < 70) {
       canvas.drawPath(
           Path()
             ..moveTo(560, 318)
@@ -242,6 +257,7 @@ class _SwingPainter extends CustomPainter {
       final k = sheet.height / _cellH;
       canvas.drawImageRect(sheet, Rect.fromLTWH(frame * _cellW * k, 0, _cellW * k, _cellH * k), const Rect.fromLTWH(330, 285, 312, 352), Paint()..filterQuality = FilterQuality.medium);
     }
+    canvas.restore();
     if (react) return;
     if (since < 0) {
       canvas.drawCircle(_ball, 6, Paint()..color = Colors.white);

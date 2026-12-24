@@ -163,7 +163,7 @@ class _LifePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final end = max(c.age + 1.0, _line.last.$1);
-    Offset at((double, double) p) => Offset(10 + (size.width - 20) * (p.$1 - 10) / (end - 10), size.height - 28 - (size.height - 56) * p.$2);
+    Offset at((double, double) p) => Offset(10 + (size.width - 20) * (p.$1 - 10) / (end - 10), size.height - 46 - (size.height - 72) * p.$2);
     final pts = [for (final p in _line) at(p)], path = Path()..moveTo(pts.first.dx, pts.first.dy);
     for (var i = 1; i < pts.length; i++) {
       final a = pts[i - 1], b = pts[i], mid = (a.dx + b.dx) / 2;
@@ -181,17 +181,11 @@ class _LifePainter extends CustomPainter {
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
         ..color = turf);
-    final used = <Rect>[];
-    void mark(Offset o, String text, Color color, {required bool above}) {
-      canvas.drawCircle(o, 5, Paint()..color = color);
+    void mark(Offset o, String text, Color color, {double? row}) {
       final p = TextPainter(text: TextSpan(text: text, style: title(12, color)), textDirection: TextDirection.ltr)..layout();
-      var at = Offset((o.dx - p.width / 2).clamp(0, size.width - p.width), above ? o.dy - 24 : o.dy + 7);
-      // 名前どうしが重なるときは、上か下へ逃がす
-      for (var i = 0; i < 6 && used.any((r) => r.overlaps(at & p.size)); i++) {
-        at += Offset(0, above ? -p.height : p.height);
-      }
-      at = Offset(at.dx, at.dy.clamp(0, size.height - p.height));
-      used.add(at & p.size);
+      final at = Offset((o.dx - p.width / 2).clamp(0, size.width - p.width), row ?? o.dy - 24);
+      if (row != null) canvas.drawLine(o, Offset(o.dx, row), Paint()..color = color.withValues(alpha: .45));
+      canvas.drawCircle(o, 5, Paint()..color = color);
       p.paint(canvas, at);
       p.dispose();
     }
@@ -199,10 +193,11 @@ class _LifePainter extends CustomPainter {
     final metric = path.computeMetrics().first;
     Offset on(int month) => _onPath(metric, at((15 + month / 12, 0)).dx);
     final top = pts.reduce((a, b) => b.dy < a.dy ? b : a);
-    mark(top, '${ageLabel((_line[pts.indexOf(top)].$1).floor())} $peakMark', gold, above: true);
-    for (final w in c.waves.take(2)) {
-      mark(on(w[1]), '${ageLabel(15 + w[1] ~/ 12)} ${pitNames[w[0]]}', clay, above: false);
-      if (w[2] >= 0) mark(on(w[2]), '${ageLabel(15 + w[2] ~/ 12)} $riseMark', turf, above: true);
+    mark(top, '${ageLabel((_line[pts.indexOf(top)].$1).floor())} $peakMark', gold);
+    // どん底と復活は、線の下に1行ずつ
+    for (final (i, w) in c.waves.take(2).indexed) {
+      if (w[2] >= 0) canvas.drawCircle(on(w[2]), 5, Paint()..color = turf);
+      mark(on(w[1]), waveMark(15 + w[1] ~/ 12, pitNames[w[0]], w[2] < 0 ? null : 15 + w[2] ~/ 12), clay, row: size.height - 38 + 19 * i);
     }
   }
 
