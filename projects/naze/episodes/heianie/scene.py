@@ -162,7 +162,7 @@ def draw_emap(img, t, c):
             p = ribbon(d, v, along(RIV, 0, s["drag"]), (214, 60, 60), 15, .95)
             if len(p) > 8:
                 sg.arrow_head(d, p[-9], p[-1], A((214, 60, 60)), 58)
-            tag(d, (p[-1][0], p[-1][1] - 74), "八郎太郎", 40, (255, 210, 200), cl(s["drag"] * 8))
+            tag(d, (p[-1][0], p[-1][1] - 74), "八郎太郎", 40, (255, 210, 200), cl(s["drag"] * 8) * (1 - cl((s["drag"] - .74) * 12)))
     d = pen(img)
     if s["half"] > .02:
         x, y = v.px(*OBI)
@@ -178,7 +178,8 @@ def draw_emap(img, t, c):
                 tag(d, (x, y + 84), "竜がせきとめた谷", 34, YEL, cl(s["same"]))
     if s["clue"] > .02:
         for i, (n, xy) in enumerate((("1 江戸の人の考え", (330, 640)), ("2 家の年代", (560, 500)), ("3 うめた土", (900, 700)), ("4 竜の伝説", (1500, 330)))):
-            tag(d, xy, n, 46, YEL if i == int(min(3.9, max(0, s["clue"] - .01))) else WHITE, cl(s["clue"] - i))
+            now = i == int(min(3.9, max(0, s["clue"] - .01)))
+            (tag if now else plain)(d, xy, n, 46, YEL if now else WHITE, cl(s["clue"] - i))
     n_ = s["dots"]
     for i, (ll, n) in enumerate(DOTS):
         k = cl(n_ - i)
@@ -251,4 +252,4 @@ def draw_emap(img, t, c):
     tfig.base_end(img, c, cr[:-1] + ("。泥の範囲と道すじは、地形から計算した目安" if guess else "。家の位置は目安" if n_ > .02 else ""))
 
 
-from hfig import draw_bank, draw_doc, draw_erupt, draw_field, draw_hill, draw_kuru, draw_mono, draw_pompe, draw_rice, draw_sun, draw_tl, draw_valley  # noqa: E402,F401
+from hfig import plain, draw_bank, draw_doc, draw_erupt, draw_field, draw_hill, draw_kuru, draw_mono, draw_pompe, draw_rice, draw_sun, draw_tl, draw_valley  # noqa: E402,F401

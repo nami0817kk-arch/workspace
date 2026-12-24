@@ -60,6 +60,17 @@ def show(img, a):
     return pen(img)
 
 
+def plain(d, xy, s, size=40, col=WHITE, a=1.0):
+    """いま話していない札。見た目は tag と同じで、点検の「同時に 3 つまで」には数えない。"""
+    if a < .02:
+        return
+    from naze import stage as sg
+    f = sg.F("YuGothB.ttc", int(size))
+    l, t, r, b = d.textbbox(xy, s, font=f, anchor="mm")
+    d.rounded_rectangle([l - 18, t - 12, r + 18, b + 12], 10, fill=A((14, 18, 24), a * .5), outline=A(col, a * .45), width=2)
+    d.text(xy, s, font=f, fill=A(col, a * .75), anchor="mm")
+
+
 def quest(d, c, k, xy=(960, 470), size=200):
     if k > .02:
         tx(d, xy, "？", size, YEL, cl(k) * (.65 + .35 * pulse(c)), font=QF)
@@ -410,7 +421,8 @@ def draw_kuru(img, t, c):
     if s["beam"] > .02:
         k = cl(s["beam"])
         d.rectangle([x0 - 60, yb - 6, x1 + 60, yb + 38], fill=A((188, 134, 80)), outline=A(YEL, k), width=7)
-        tag(d, (960, 380), "杉の角材 いちばん長い物で 13m", 48, YEL, k)
+        if s["seal"] < .02:
+            tag(d, (960, 380), "杉の角材 いちばん長い物で 13m", 48, YEL, k)
     if s["seal"] > .02:
         b = np.asarray(img).astype(np.float32)
         lv = yb - 250 * cl(s["seal"]) + 6 * np.sin(X_ / 60 + t)
@@ -486,7 +498,7 @@ def draw_tl(img, t, c):
         r = 12 + 3 * pulse(c)
         d.ellipse([kx(y) - r, y0 - r, kx(y) + r, y0 + r], fill=A(col, k))
         cc = col if x_ < .02 else (150, 156, 164)
-        tag(d, (kx(y) + dx, ye + (-34 if up else 34)), n, 42, cc, k)
+        (plain if x_ > .02 or y == 1783 else tag)(d, (kx(y) + dx, ye + (-34 if up else 34)), n, 42, cc, k)
         if x_ > .02:
             for q in (-1, 1):
                 d.line([(kx(y) + dx - 60 * x_, ye - 34 * (1 if up else -1) - 44 * q * x_), (kx(y) + dx + 60 * x_, ye - 34 * (1 if up else -1) + 44 * q * x_)], fill=A(RED, cl(x_)), width=16)
