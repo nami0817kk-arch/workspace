@@ -418,7 +418,7 @@ class Career {
 
   /// 親や師匠と、その昔の仲間が力を貸してくれる。家の誰かが立った舞台なら、歩き方も聞いて知っている。3代目まで少しずつ効く。
   double _roots(Event e) => hero.legacy == null ? 0 : min(hero.gen, 2) * rootBoost * (hero.legacy!.knows(e) ? 1 : .6) * switch (e.tier) { EventTier.amateur => .4, EventTier.main => 1.4, _ => 1 };
-  static const rootBoost = 4.0;
+  static const rootBoost = 5.0;
 
   Map<String, Past> get _past => {
         // 忘れたころに、思い出す
