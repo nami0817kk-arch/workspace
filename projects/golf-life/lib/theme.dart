@@ -68,6 +68,39 @@ class ArtHeader extends StatelessWidget {
       );
 }
 
+/// 画面の上の細い帯。
+class StatusBar extends StatelessWidget {
+  const StatusBar(this.items, {super.key, this.end});
+  final List<String> items;
+  final Widget? end;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: const Color(0xff264a38),
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 44,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: Row(children: [
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(children: [
+                      for (final (i, t) in items.indexed) Padding(padding: const EdgeInsets.only(right: 14), child: Text(t, style: bold(i == 0 ? 16 : 13.5, Colors.white))),
+                    ]),
+                  ),
+                ),
+                ?end,
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
 class Panel extends StatelessWidget {
   const Panel({
     super.key,

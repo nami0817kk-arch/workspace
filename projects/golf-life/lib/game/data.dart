@@ -71,7 +71,19 @@ const rivalArts = ['rival', 'amano', 'kurose'];
 /// [partnerNames] と同じ順。
 const partnerArts = ['minori', 'naoto'];
 
-enum TraitSource { deeds, practice, people, talent }
+/// 芯（人生を変えた経験と、生まれ持った素質）は3つまで。ほかは、戦歴・打てる球・人との関係として別に持つ。
+enum TraitSource {
+  deeds(4),
+  practice(6),
+  people(6),
+  talent(9),
+  life(9);
+
+  const TraitSource(this.power);
+
+  /// 効くときに、成功しやすさへ足す分。
+  final int power;
+}
 
 enum Trait {
   windproof(TraitSource.deeds),
@@ -89,12 +101,20 @@ enum Trait {
   easyWalk(TraitSource.people),
   windSense(TraitSource.talent),
   iceHeart(TraitSource.talent),
-  quietHand(TraitSource.talent);
+  quietHand(TraitSource.talent),
+  bigWin(TraitSource.life),
+  bigFall(TraitSource.life),
+  rebirth(TraitSource.life),
+  duel(TraitSource.life),
+  healed(TraitSource.life);
 
   const Trait(this.source);
   final TraitSource source;
   String get label => traitTexts[index].$1;
   String get note => traitTexts[index].$2;
+
+  /// 芯になれるものか。
+  bool get isCore => source == TraitSource.talent || source == TraitSource.life;
 
   static Trait ofTalent(Talent t) => const [windSense, iceHeart, quietHand][t.index];
 
@@ -122,6 +142,8 @@ class Legacy {
     required this.child,
     required this.traits,
     required this.line,
+    this.lost = const [],
+    this.duel = const [0, 0],
   });
   final int gen, wins, majors, caddie, money;
 
@@ -133,14 +155,20 @@ class Legacy {
   /// 代々の記録。プロか・国内の勝ち・海外の勝ち。
   final List<List<int>> line;
 
-  /// 果たせなかった夢（[dreams] の番号）。
-  int get dream => kind == 2
-      ? 0
-      : wins == 0
-          ? 1
-          : majors == 0
-              ? 2
-              : 3;
+  /// 勝てなかった大会の番号・そのときの順位・年。無ければ空。
+  final List<int> lost;
+
+  /// 氷室との勝ち負け。
+  final List<int> duel;
+
+  /// 親子の宿題になる大会。プロになれなかった人なら、プロテスト。
+  Event homework({required bool female}) {
+    if (kind == 2) return finalTest;
+    final id = lost.isNotEmpty ? lost[0] : wins == 0 ? 26 : majors == 0 ? 28 : 29;
+    final slot = switch (id) { 28 || 41 => 2, 29 || 42 => 3, 27 || 40 => 1, _ => 0 };
+    return events[(female ? const [39, 40, 41, 42] : const [26, 27, 28, 29])[slot]];
+  }
+
   Home get home => money >= 10000
       ? Home.rich
       : kind == 2
@@ -151,6 +179,8 @@ class Legacy {
         'n': [gen, female ? 1 : 0, kind, wins, majors, caddie, money, child ? 1 : 0],
         'traits': traits,
         'line': line,
+        'lost': lost,
+        'duel': duel,
       };
 
   factory Legacy.fromJson(Map<String, dynamic> j) {
@@ -166,6 +196,8 @@ class Legacy {
       child: n[7] == 1,
       traits: [for (final i in (j['traits'] as List).cast<int>()) Trait.values[i].index],
       line: [for (final x in j['line'] as List) (x as List).cast<int>().toList()],
+      lost: ((j['lost'] ?? const <int>[]) as List).cast<int>().toList(),
+      duel: ((j['duel'] ?? const [0, 0]) as List).cast<int>().toList(),
     );
   }
 }
@@ -183,13 +215,17 @@ class Hero {
     ];
   }
 
+  /// 1人目の人生。初めての1球の選び方で、得意と性格が決まる。
+  factory Hero.first(Random rng, int type, Nature nature) => Hero(
+      type, [..._starts[type]], Shape.values[rng.nextInt(3)], nature, Talent.values[rng.nextInt(3)], Home.values[rng.nextInt(3)]);
+
   static const _starts = [
     [59, 35, 47, 47, 43, 41, 39, 37, 47, 39, 41, 41],
     [41, 51, 43, 51, 51, 49, 41, 37, 35, 39, 39, 39],
     [29, 47, 37, 35, 41, 45, 55, 51, 45, 45, 43, 43],
   ];
 
-  static const maxTraits = 6;
+  static const maxTraits = 3, maxLife = 2;
 
   final int type;
   final List<int> abilities;
@@ -197,7 +233,31 @@ class Hero {
   final Nature nature;
   final Talent talent;
   Home home;
+
+  /// この人の芯。素質1つと、人生を変えた経験2つまで。
   final List<Trait> traits = [];
+
+  /// 打てる球・人との関係・戦歴。芯にしなかった経験も、ここに残る。
+  final Set<Trait> known = {};
+
+  /// 芯のうち、素質でないもの。古い順。
+  List<Trait> get lived => [for (final t in traits) if (t != Trait.ofTalent(talent)) t];
+
+  /// 試合で効くもの。
+  Iterable<Trait> get powers => [...traits, for (final t in known) if (!t.isCore) t];
+  bool has(Trait t) => traits.contains(t) || known.contains(t);
+
+  /// 芯に加える。経験がもう2つあれば、古いほうが戦歴に回る。
+  void carry(Trait t) {
+    if (traits.contains(t)) return;
+    if (t != Trait.ofTalent(talent) && lived.length >= maxLife) {
+      final old = lived.first;
+      traits.remove(old);
+      known.add(old);
+    }
+    known.remove(t);
+    traits.add(t);
+  }
 
   /// 女子か。隣に立つ人（[parentLabels]）。親か師匠から継いだもの。始める前に決める。
   bool female = false;
@@ -219,7 +279,7 @@ class Hero {
             ? 1
             : 0;
     home = l.home;
-    if (gift != null) traits.add(gift);
+    if (gift != null) gift.isCore ? traits.add(gift) : known.add(gift);
   }
 
   late final Map<String, String> _words = {
@@ -296,7 +356,7 @@ class Event {
   final int id;
   final EventKind kind;
 
-  /// コースの難しさ。能力がこの数と同じなら五分。相手の平均は、これより [_fieldGap] 低い。
+  /// コースの難しさ。能力がこの数と同じなら五分。相手の平均は、これより少し低い。
   final int level;
 
   /// ふだんの風。0〜3。
@@ -316,8 +376,14 @@ class Event {
   /// プロテストなら、合格できる順位。ふつうの大会は0。
   final int pass;
 
-  static const _fieldGap = 7;
-  double get field => (level - _fieldGap).toDouble();
+  /// 国内ツアーは、毎週の相手がそろって強い。
+  double get field => level - switch (tier) { EventTier.main => 2.4, EventTier.major => 8.5, _ => 7 };
+
+  /// 子どもの、3ホールだけの大会。
+  bool get mini => id == 43;
+
+  /// 人生が変わるほどの舞台か。
+  bool get grand => tier == EventTier.major || pass > 0 || level >= 90 || (tier == EventTier.amateur && kind == EventKind.big && id != 1 && id != 5 && id != 11);
 
   (String, String) get _texts => id < eventTexts.length ? eventTexts[id] : proEventTexts[id - eventTexts.length];
   String get name => _texts.$1;
@@ -363,6 +429,8 @@ const finalTest = Event(15, EventKind.big, level: 77, wind: 2, demands: _test, a
 const monthlyCup = Event(16, EventKind.brief, level: 71, wind: 1, demands: _woods, art: 'spring');
 const districtOpen = Event(17, EventKind.brief, level: 73, wind: 1, demands: _sea, art: 'sea');
 
+const kidsCup = Event(43, EventKind.big, level: 42, wind: 1, demands: _woods, art: 'woods');
+
 /// 番号は、途中保存に使うので変えない。
 const events = [
   springMeet, summerCup, autumnCup, qualifier, nationalCup, prefectureCup, //
@@ -395,6 +463,12 @@ const events = [
   Event(40, EventKind.brief, tier: EventTier.main, purse: 1800, level: 89, wind: 2, demands: _sea, art: 'sea'),
   Event(41, EventKind.brief, tier: EventTier.major, purse: 7200, level: 94, wind: 2, demands: _sea, art: 'links'),
   Event(42, EventKind.brief, tier: EventTier.major, purse: 7200, level: 94, wind: 1, demands: _test, art: 'links'),
+  kidsCup,
+  // 名前の出ない、毎週の試合。男子の下部・国内、女子の下部・国内
+  Event(44, EventKind.brief, tier: EventTier.lower, purse: 150, level: 78, wind: 1, demands: _hills, art: 'woods'),
+  Event(45, EventKind.brief, tier: EventTier.main, purse: 1500, level: 88, wind: 1, demands: _test, art: 'autumn'),
+  Event(46, EventKind.brief, tier: EventTier.lower, purse: 90, level: 78, wind: 1, demands: _hills, art: 'woods'),
+  Event(47, EventKind.brief, tier: EventTier.main, purse: 900, level: 88, wind: 1, demands: _test, art: 'autumn'),
 ];
 
 /// 球がどちらへ外れやすいか。1が右、-1が左、0はどちらでもない。

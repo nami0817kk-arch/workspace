@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart' hide Hero;
+
+import 'game/career.dart';
+import 'text.dart';
+import 'theme.dart';
+import 'year.dart';
+
+/// シーズン帳。今年の順位の動きと、季節ごとの成績と、いまの決断。
+class SeasonView extends StatefulWidget {
+  const SeasonView(this.career, {super.key, required this.onGo, required this.onRetire});
+  final Career career;
+  final void Function(Stance) onGo;
+  final VoidCallback onRetire;
+
+  @override
+  State<SeasonView> createState() => _SeasonViewState();
+}
+
+class _SeasonViewState extends State<SeasonView> {
+  Stance? _picked;
+  Career get c => widget.career;
+
+  Future<void> _retire() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        backgroundColor: paper,
+        content: const Text(retireAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text(cancelLabel)),
+          TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: const Text(retireYes)),
+        ],
+      ),
+    );
+    if (yes == true && mounted) widget.onRetire();
+  }
+
+  static Widget _cells(List<String> cells, TextStyle style) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(children: [for (final (i, t) in cells.indexed) Expanded(child: Text(t, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: style))]),
+      );
+
+  Widget _book() {
+    if (c.trend.isEmpty) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (c.history.isEmpty) const Text(notebookEmpty, style: small),
+        // 冬は、これまでの年を振り返る
+        for (final x in c.history.reversed.take(4)) _cells([ageLabel(15 + x[0]), historyLine(x[1] == 1, x[6], x[5])], bold(14)),
+      ]);
+    }
+    final rank = c.moneyRank;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+        Text(notebookRank, style: bold(15)),
+        const SizedBox(width: 8),
+        Text(place(rank), style: title(32, rank > c.lineRank ? clay : turf)),
+        const SizedBox(width: 8),
+        Expanded(child: Text(notebookLine(c.lineRank, c.onMain), style: small)),
+      ]),
+      Semantics(label: nowRank(rank), child: SizedBox(height: 116, child: CustomPaint(painter: _RankPainter([...c.trend], [for (final r in c.rows) r[1]], c.lineRank, c.onMain ? 24 : 15)))),
+      const SizedBox(height: 6),
+      _cells(notebookHead, bold(12.5, turf)),
+      for (final r in c.rows) _cells([quarterNames[r[0]], '${r[1]}', '${r[2]}', notebookBest(r[3], r[4])], bold(14)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = c.hero, q = c.quarter.index;
+    return LayoutBuilder(
+      builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', tourLabel(c.onMain), fatigueLabel(c.fatigue)], end: SelfButton(c)),
+        Expanded(
+          child: ListView(padding: EdgeInsets.zero, children: [
+            ArtHeader(h.art(c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  Expanded(child: Text(notebookTitle(c.proNo), style: title(19))),
+                  if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
+                ]),
+                const SizedBox(height: 6),
+                Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: _book()),
+                if (c.caddie case final x?)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(children: [Portrait(h.art(x.art), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(c.caddieNote), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
+                  ),
+                Text(quarterAsks[q], style: title(19)),
+                const SizedBox(height: 6),
+                for (final s in c.stances)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Panel(
+                      selected: s == _picked,
+                      onTap: () => setState(() => _picked = s),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text(s.label, style: bold(16)),
+                        for (final (k, text, color) in [(stanceGood, s.gain, turf), (stanceBad, s.cost, clay)])
+                          Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(12, color)), TextSpan(text: text, style: small)])),
+                      ]),
+                    ),
+                  ),
+                if (c.canRetire) TextButton(onPressed: _retire, child: Text(retireOption, style: bold(14.5, clay))),
+              ]),
+            ),
+          ]),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+            child: FilledButton(onPressed: _picked == null ? null : () => widget.onGo(_picked!), child: const Text(goSeason)),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// 試合ごとの賞金順位の線。上ほど良い。赤い所に入ると、来年はここにいられない。
+class _RankPainter extends CustomPainter {
+  const _RankPainter(this.trend, this.starts, this.line, this.whole);
+  final List<int> trend, starts;
+  final int line, whole;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final low = line * 1.6;
+    double y(num rank) => 16 + (size.height - 24) * ((rank - 1) / low).clamp(0, 1);
+    final last = trend.length > whole ? trend.length : whole;
+    Offset at(int i) => Offset(12 + (size.width - 60) * (i + 1) / last, y(trend[i]));
+    final cutY = y(line);
+    canvas.drawRect(Rect.fromLTRB(0, cutY, size.width, size.height), Paint()..color = const Color(0xfff3d9d0));
+    for (var x = 0.0; x < size.width; x += 9) {
+      canvas.drawLine(Offset(x, cutY), Offset(x + 5, cutY), Paint()
+        ..color = clay
+        ..strokeWidth = 1.4);
+    }
+    _text(canvas, size, rankLineNote, Offset(size.width, cutY + 6), 12, clay);
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < trend.length; i++) {
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    canvas.drawPath(path, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..color = turf);
+    final end = at(trend.length - 1), under = trend.last > line;
+    canvas.drawCircle(end, 6, Paint()..color = under ? clay : turf);
+    _text(canvas, size, nowRank(trend.last), end + Offset(-14, end.dy < 34 ? 9 : -26), 13, ink);
+  }
+
+  static void _text(Canvas canvas, Size size, String text, Offset at, double fontSize, Color color) {
+    final p = TextPainter(text: TextSpan(text: text, style: title(fontSize, color)), textDirection: TextDirection.ltr)..layout();
+    p.paint(canvas, Offset(at.dx.clamp(0, size.width - p.width), at.dy));
+    p.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_RankPainter o) => true;
+}

@@ -8,11 +8,14 @@ import 'package:flutter/material.dart' hide Hero;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/course.dart';
+import 'package:golf_life/end.dart';
 import 'package:golf_life/game/career.dart';
 import 'package:golf_life/game/data.dart';
 import 'package:golf_life/game/scenes.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/play.dart';
+import 'package:golf_life/season_view.dart';
+import 'package:golf_life/swing.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:golf_life/year.dart';
@@ -36,6 +39,14 @@ void main() {
     await tester.runAsync(() async {
       await CourseArt.load();
       final c = tester.element(find.byType(Scaffold).first);
+      for (final m in Move.values) {
+        for (final g in const ['m', 'f']) {
+          await SwingView.load('${m.name}_$g');
+        }
+      }
+      for (final a in ['woods', 'sea', 'links']) {
+        await SwingView.load(a);
+      }
       for (final a in arts) {
         if (c.mounted) await precacheImage(AssetImage('assets/art/$a'), c);
       }
@@ -67,9 +78,13 @@ void main() {
       await tester.pumpWidget(const GolfLifeApp(fontFamily: 'Shot'));
       await warm(tester);
       await shot('${label}_title');
-      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: HeroScreen(random: Random(3))));
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: FirstBall(random: Random(3))));
       await tester.pumpAndSettle();
-      await shot('${label}_hero');
+      await shot('${label}_first');
+      await tap(tester, find.text(childTexts[0][1]));
+      await shot('${label}_firstball');
+      await tap(tester, find.byType(SwingView));
+      await shot('${label}_firstsay');
 
       const parent = Legacy(gen: 0, female: true, kind: 1, wins: 2, majors: 0, caddie: 1, money: 900, child: true, traits: [10, 4], line: [[1, 2, 0]]);
       final heir = Platform.environment['HEIR'] == '1';
@@ -97,12 +112,14 @@ void main() {
       final go = find.text(continueLabel);
       while (!shown(find.byType(YearEnd))) {
         if (shown(find.byType(MonthView))) {
+          await once('suggest', '${career.year}');
+          await tap(tester, find.text(suggestOther));
           final issue = find.text(issueTag);
           await tap(tester, shown(issue) ? issue.first : find.widgetWithText(Tag, prepTag).first);
           final s = find.text(hero.say(career.spendLabel(career.spends[career.month % career.spends.length])));
           await tester.scrollUntilVisible(s, 120, scrollable: within(MonthView, Scrollable).first);
           await tap(tester, s);
-          await once('month', career.pro ? '${career.onMain} ${career.partner}' : '${career.year}');
+          await once('month', '${career.year}');
           if (career.month == 17) {
             await tester.drag(within(MonthView, Scrollable).first, const Offset(0, 900));
             await tester.pumpAndSettle();
@@ -114,15 +131,19 @@ void main() {
             await tester.tapAt(const Offset(5, 5));
             await tester.pumpAndSettle();
           }
-          final skip = find.text(sameUntilEvent);
-          await tap(tester, shown(skip) ? skip : find.text(goMonth));
-        } else if (shown(find.byType(BeatView))) {
-          final b = career.beats.first;
-          if (shown(find.text(retireOption))) {
-            await once('beat', 'retire');
-            await tap(tester, find.text(career.age >= 46 ? retireOption : goOn));
+          await tap(tester, find.text(goMonth));
+        } else if (shown(find.byType(SeasonView))) {
+          final trouble = career.slumping || career.aching;
+          await once('season', '${career.quarter} ${career.onMain} $trouble');
+          if (career.canRetire && career.age >= 46) {
+            await tap(tester, find.text(retireOption));
+            await tap(tester, find.text(retireYes));
             continue;
           }
+          await tap(tester, find.text(career.stances[career.quarter == Quarter.off && career.age % 6 == 0 ? 2 : 1].label));
+          await tap(tester, find.text(goSeason));
+        } else if (shown(find.byType(BeatView))) {
+          final b = career.beats.first;
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
           final teach = find.text(roadOptions.last);
           await tap(tester, shown(go) ? go : shown(teach) && career.year > 3 ? teach : within(BeatView, Panel).first);
@@ -130,6 +151,12 @@ void main() {
           await once('summary', career.tournament!.event.name);
           await tester.scrollUntilVisible(go, 300, scrollable: within(PlayView, Scrollable).first);
           await tap(tester, go);
+        } else if (shown(find.text(tapToSkip))) {
+          final s = tester.widget<SwingView>(find.byType(SwingView)).stroke;
+          await once('swing', s.move.name);
+          await tester.pump(const Duration(milliseconds: 1600));
+          await once('land', '${s.move.name} ${s.ok}');
+          await tap(tester, find.byType(SwingView));
         } else if (shown(find.text(skipAhead))) {
           await once('play', '${career.year}');
           await tap(tester, find.text(skipAhead));
@@ -138,7 +165,8 @@ void main() {
           await tap(tester, shown(go) ? go : find.text(nextShot));
         } else {
           shown(find.text(planHeading)) ? await take('plan') : await once('moment', career.tournament!.event.name);
-          await tap(tester, within(PlayView, Panel).last);
+          final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
+          await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
         }
       }
       await shot('${label}_end');

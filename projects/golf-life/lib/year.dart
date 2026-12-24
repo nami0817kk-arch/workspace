@@ -1,14 +1,13 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart' hide Hero;
 
 import 'game/career.dart';
 import 'game/data.dart';
-import 'main.dart';
+import 'end.dart';
 import 'play.dart';
 import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
+import 'season_view.dart';
 
 /// 人生を通す画面。場面 → 大会 → 月の選択を、[Career] の状態に合わせて出し分ける。
 class YearScreen extends StatefulWidget {
@@ -21,9 +20,6 @@ class YearScreen extends StatefulWidget {
 
 class _YearScreenState extends State<YearScreen> {
   Career get c => widget.career;
-
-  /// プロになると月が長く続くので、前の月に選んだものを選んだままにしておく。
-  (Practice, Spend)? _last;
 
   void _go(VoidCallback f) {
     setState(f);
@@ -41,11 +37,10 @@ class _YearScreenState extends State<YearScreen> {
       view = PlayView(t, key: ObjectKey(c.tournament), onDone: () => _go(c.finishTournament), prize: c.pro ? (rank) => c.prizeLine(t.event, rank) : null);
     } else if (c.over) {
       view = YearEnd(c, key: const ValueKey('end'));
+    } else if (c.pro) {
+      view = SeasonView(c, key: ValueKey(c.month), onGo: (s) => _go(() => c.decide(s)), onRetire: () => _go(c.retire));
     } else {
-      view = MonthView(c, key: ValueKey(c.month), last: c.pro ? _last : null, onGo: (p, s, {skip = false}) {
-        _last = (p, s);
-        _go(() => skip ? c.playUntilEvent(p, s) : c.playMonth(p, s));
-      });
+      view = MonthView(c, key: ValueKey(c.month), onGo: (p, s) => _go(() => c.playMonth(p, s)));
     }
     return PopScope(
       // 月の初めなら保存してあるので、題名へ戻れる
@@ -83,6 +78,7 @@ class BeatView extends StatelessWidget {
     final h = career.hero;
     return LayoutBuilder(
         builder: (_, box) {
+          if (beat.big) return _big(box);
           final options = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final (i, o) in beat.options.indexed)
               Padding(
@@ -136,14 +132,48 @@ class BeatView extends StatelessWidget {
         },
       );
   }
+
+  /// 人生の大きな場面。絵を大きく見せ、文は絵の下から重ねる。
+  Widget _big(BoxConstraints box) {
+    final h = career.hero;
+    return Stack(children: [
+      ArtHeader(h.art(beat.art), height: box.maxHeight * (beat.options.isEmpty ? .68 : .52)),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: box.maxHeight * .72),
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .16, 1], colors: [Color(0x00faf6ea), Color(0xf2faf6ea), paper]),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 44, 22, 14),
+              child: SafeArea(
+                top: false,
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(h.say(beat.title), style: title(30)),
+                  const SizedBox(height: 8),
+                  Text(h.say(beat.text), style: const TextStyle(fontSize: 16.5, height: 1.7)),
+                  for (final g in beat.gains) Padding(padding: const EdgeInsets.only(top: 6), child: Text(h.say(g), style: bold(15, gold))),
+                  const SizedBox(height: 12),
+                  if (beat.options.isEmpty) FilledButton(onPressed: () => onNext(null), child: const Text(continueLabel)),
+                  for (final (i, o) in beat.options.indexed)
+                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Panel(onTap: () => onNext(i), child: Text(h.say(o), style: bold(16, navy)))),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ]);
+  }
 }
 
-/// 月の初め。練習1つと過ごし方1つを選ぶ。
+/// 月の初め。おすすめ3つから選ぶとそのまま進む。自分で組み合わせることもできる。
 class MonthView extends StatefulWidget {
-  const MonthView(this.career, {super.key, required this.onGo, this.last});
+  const MonthView(this.career, {super.key, required this.onGo});
   final Career career;
-  final void Function(Practice, Spend, {bool skip}) onGo;
-  final (Practice, Spend)? last;
+  final void Function(Practice, Spend) onGo;
 
   @override
   State<MonthView> createState() => _MonthViewState();
@@ -155,143 +185,141 @@ class _MonthViewState extends State<MonthView> {
   Career get c => widget.career;
   Hero get h => c.hero;
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.last case (final p, final s)) {
-      final can = switch (p) {
-        TrainAbility(:final ability) => c.demandsOf(c.next.$1).contains(ability),
-        FaceIssue(:final issue) => c.issues.contains(issue),
-        LearnTrait(:final trait) => c.training.containsKey(trait),
-      };
-      if (can) _practice = p;
-      if (c.spends.contains(s)) _spend = s;
-    }
-  }
+  bool _all = false;
 
   static Object _key(Practice p) =>
       switch (p) { TrainAbility(:final ability) => ability, FaceIssue(:final issue) => issue, LearnTrait(:final trait) => trait };
 
   bool _is(Practice p) => _practice != null && _key(_practice!) == _key(p);
 
+  static String practiceName(Practice p) => switch (p) {
+        TrainAbility(:final ability) => ability.label,
+        FaceIssue(:final issue) => issue.ability.label,
+        LearnTrait(:final trait) => trait.label,
+      };
+
   @override
   Widget build(BuildContext context) {
     final (event, left) = c.next;
-    final shown = <Practice>[
-      for (final a in c.demandsOf(event)) TrainAbility(a),
-      for (final i in c.issues) FaceIssue(i),
-      for (final t in c.training.keys)
-        if (!c.hero.traits.contains(t)) LearnTrait(t),
-    ];
-    // 別の一覧から選んだものも、ここに並べる
-    if (_practice != null && !shown.any(_is)) shown.add(_practice!);
     final ready = _practice != null && _spend != null;
     return LayoutBuilder(
       builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        StatusBar([
+          '${ageLabel(c.age)} ${monthLabel(c.calendarMonth)}', c.gradeLabel, fatigueLabel(c.fatigue), //
+        ], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(h.art(c.season), height: (box.maxHeight * .27).clamp(150, 300), child: _top()),
+            ArtHeader(h.art(c.seasonArt), height: (box.maxHeight * (_all ? .16 : .3)).clamp(100, 340)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Panel(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Expanded(child: Text(event.name, style: title(18))),
-                      Tag(monthsLeft(left), left == 0 ? clay : navy),
-                    ]),
-                    Text(event.note, style: small),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      Text(prepLabel, style: bold(13, turf)),
-                      const SizedBox(width: 6),
-                      Semantics(label: '${c.prep}/${Career.maxPrep}', child: Dots(c.prep, Career.maxPrep)),
-                    ]),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                Text(practiceHeading, style: title(17)),
-                const SizedBox(height: 6),
-                _grid([for (final p in shown) _tile(p)]),
-                Row(children: [
-                  Expanded(child: _more(moreAbilities, () => _pick([for (final a in Ability.values) TrainAbility(a)]))),
-                  if (c.learnable.isNotEmpty) Expanded(child: _more(moreTraits, () => _pick([for (final t in c.learnable) LearnTrait(t)]))),
-                ]),
+                Row(children: [Expanded(child: Text(event.name, style: title(21))), Tag(monthsLeft(left), left == 0 ? clay : navy)]),
+                Text(event.note, style: small),
                 const SizedBox(height: 4),
-                Text(spendHeading, style: title(17)),
-                const SizedBox(height: 6),
-                _grid([for (final s in c.spends) _spendTile(s)], columns: 3),
+                Row(children: [
+                  Text(prepLabel, style: bold(13, turf)),
+                  const SizedBox(width: 6),
+                  Semantics(label: '${c.prep}/${Career.maxPrep}', child: Dots(c.prep, Career.maxPrep)),
+                ]),
+                const SizedBox(height: 8),
+                _goal(),
+                const SizedBox(height: 14),
+                if (_all) ..._choices() else ..._suggested(),
               ]),
             ),
           ]),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              FilledButton(
-                onPressed: ready ? () => widget.onGo(_practice!, _spend!) : null,
-                child: Text(ready ? goMonth : pickBoth),
-              ),
-              if (c.pro && left >= 2)
-                TextButton(
-                  onPressed: ready ? () => widget.onGo(_practice!, _spend!, skip: true) : null,
-                  child: FittedBox(child: Text(sameUntilEvent, style: bold(14, ready ? turf : sub))),
-                ),
-            ]),
+        if (_all)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+              child: FilledButton(onPressed: ready ? () => widget.onGo(_practice!, _spend!) : null, child: Text(ready ? goMonth : pickBoth)),
+            ),
           ),
-        ),
       ]),
     );
   }
 
-  Widget _top() => SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 12, 0),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topLeft, child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(color: card.withValues(alpha: .88), borderRadius: BorderRadius.circular(12)),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(monthLabel(c.calendarMonth), style: title(32).copyWith(height: 1.15)),
-                Text(c.gradeLabel, style: bold(12.5, sub)),
-                Text(fatigueLabel(c.fatigue), style: bold(12.5, c.fatigue >= 4 ? clay : sub)),
-              ]),
-            ))),
-            const SizedBox(width: 8),
-            TextButton(
-              style: TextButton.styleFrom(
-                backgroundColor: card.withValues(alpha: .88),
-                foregroundColor: ink,
-                padding: const EdgeInsets.fromLTRB(6, 4, 14, 4),
-              ),
-              onPressed: () => showSelf(context, c),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Portrait(h.art('hero'), size: 34),
-                const SizedBox(width: 6),
-                Text(myself, style: bold(13)),
+  /// 12歳の秋から続く目標。勝つまでは氷室、勝ったらプロ。
+  Widget _goal() {
+    final chase = c.duels[0][0] == 0 && !c.turnedPro.contains(0);
+    return Row(children: [
+      if (chase) Portrait(c.face(rivalArts[0]), size: 38) else const Icon(Icons.flag, color: clay, size: 26),
+      const SizedBox(width: 8),
+      Text('$goalHeading　', style: bold(13, turf)),
+      Expanded(child: Text(h.say(chase ? goalRival : goalPro), style: bold(15))),
+      Text(goalRecord(c.duels[0][0], c.duels[0][1]), style: small),
+    ]);
+  }
+
+  List<Widget> _suggested() => [
+        Text(suggestHeading, style: title(18)),
+        const SizedBox(height: 6),
+        for (final (p, s, tag) in c.suggestions)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Panel(
+              onTap: () => widget.onGo(p, s),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(children: [
+                _face(s, 42),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(suggestTags[tag], style: bold(12.5, turf)),
+                    Text(h.say(suggestWith(practiceName(p), c.spendLabel(s))), style: bold(15.5)),
+                    Text(s.note, style: small.copyWith(fontSize: 12)),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right, color: turf),
               ]),
             ),
-          ]),
-        ),
-      );
+          ),
+        Center(child: _more(suggestOther, () => setState(() => _all = true))),
+      ];
+
+  /// 自分で組み合わせる。
+  List<Widget> _choices() {
+    final shown = <Practice>[
+      for (final a in c.demandsOf(c.next.$1)) TrainAbility(a),
+      for (final i in c.issues) FaceIssue(i),
+      for (final t in c.training.keys)
+        if (!h.known.contains(t)) LearnTrait(t),
+    ];
+    // 別の一覧から選んだものも、ここに並べる
+    if (_practice != null && !shown.any(_is)) shown.add(_practice!);
+    return [
+      Text(practiceHeading, style: title(17)),
+      const SizedBox(height: 6),
+      _grid([for (final p in shown) _tile(p)]),
+      Row(children: [
+        Expanded(child: _more(moreAbilities, () => _pick([for (final a in Ability.values) TrainAbility(a)]))),
+        if (c.learnable.isNotEmpty) Expanded(child: _more(moreTraits, () => _pick([for (final t in c.learnable) LearnTrait(t)]))),
+      ]),
+      const SizedBox(height: 4),
+      Text(spendHeading, style: title(17)),
+      const SizedBox(height: 6),
+      _grid([for (final s in c.spends) _spendTile(s)], columns: 3),
+    ];
+  }
+
+  Widget _face(Spend s, double size) => switch (s) {
+        Spend.rest => Portrait(h.art('hero'), size: size),
+        Spend.rival => Portrait(c.face(rivalArts[c.rival]), size: size),
+        Spend.coach => Portrait(h.art('coach'), size: size),
+        Spend.father => Portrait(h.art('father'), size: size),
+        Spend.partner => Portrait(partnerArts[c.partner], size: size),
+        Spend.work => CircleAvatar(radius: size / 2, backgroundColor: leaf, child: const Icon(Icons.shopping_basket_outlined, color: turf)),
+        Spend.caddie => Portrait(h.art(c.caddie!.art), size: size),
+      };
 
   Widget _spendTile(Spend s) => Panel(
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
         selected: s == _spend,
         onTap: () => setState(() => _spend = s),
         child: Column(children: [
-          switch (s) {
-            Spend.rest => Portrait(h.art('hero'), size: 46),
-            Spend.rival => Portrait(c.face(rivalArts[c.rival]), size: 46),
-            Spend.coach => Portrait(h.art('coach'), size: 46),
-            Spend.father => Portrait(h.art('father'), size: 46),
-            Spend.partner => Portrait(partnerArts[c.partner], size: 46),
-            Spend.work => const CircleAvatar(radius: 23, backgroundColor: leaf, child: Icon(Icons.shopping_basket_outlined, color: turf)),
-            Spend.caddie => Portrait(h.art(c.caddie!.art), size: 46),
-          },
+          _face(s, 46),
           const SizedBox(height: 4),
           FittedBox(child: Text(h.say(c.spendLabel(s)), style: bold(13.5))),
           Text(s.note, textAlign: TextAlign.center, style: small.copyWith(fontSize: 11, height: 1.25)),
@@ -366,7 +394,20 @@ class _MonthViewState extends State<MonthView> {
   }
 }
 
-/// 自分の力・球筋・性格・特性。お金と家もここ。
+/// 帯の右はし。自分の力と、覚えた球を見る。
+class SelfButton extends StatelessWidget {
+  const SelfButton(this.career, {super.key});
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+        style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 12)),
+        onPressed: () => showSelf(context, career),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [Portrait(career.hero.art('hero'), size: 30), const SizedBox(width: 6), Text(myself, style: bold(13, Colors.white))]),
+      );
+}
+
+/// 自分の力・球筋・性格・芯。打てる球・人との関係・戦歴・お金もここ。
 void showSelf(BuildContext context, Career c) {
   final h = c.hero;
   showModalBottomSheet<void>(
@@ -394,6 +435,20 @@ void showSelf(BuildContext context, Career c) {
               Text(traitsHeading, style: title(17)),
               if (h.traits.isEmpty) const Text(noTraits, style: small),
               for (final t in h.traits) TraitLine(h.say(t.label), h.say(t.note)),
+              for (final (head, of) in [
+                (knownHeadings[1], (Trait t) => t.source == TraitSource.practice),
+                (knownHeadings[2], (Trait t) => t.source == TraitSource.people),
+                (knownHeadings[0], (Trait t) => t.source == TraitSource.deeds || t.isCore),
+              ])
+                if (h.known.any(of)) ...[
+                  const SizedBox(height: 12),
+                  Text(head, style: title(17)),
+                  for (final t in h.known.where(of))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text.rich(TextSpan(children: [TextSpan(text: '${h.say(t.label)}　', style: bold(14)), if (!t.isCore) TextSpan(text: h.say(t.note), style: small)])),
+                    ),
+                ],
               const SizedBox(height: 12),
               Text(abilitiesHeading, style: title(17)),
               const SizedBox(height: 4),
@@ -447,118 +502,4 @@ class AbilityBars extends StatelessWidget {
             ]),
           ),
       ]);
-}
-
-/// 人生のまとめ。
-class YearEnd extends StatelessWidget {
-  const YearEnd(this.career, {super.key});
-  final Career career;
-
-  static Widget _head(String text) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 5), child: Text(text, style: title(17)));
-
-  @override
-  Widget build(BuildContext context) {
-    final c = career, h = c.hero, pro = c.pro, l = h.legacy;
-    final passed = c.records.where((r) => r.event == finalTest && r.passed).firstOrNull;
-    final rivals = [for (var i = 0; i < rivalNames.length; i++) if (c.friendship[i] != 0 || c.records.any((r) => r.rival == i)) i];
-    return LayoutBuilder(
-      builder: (_, box) => ListView(padding: EdgeInsets.zero, children: [
-        ArtHeader(h.art(pro ? 'farewell' : 'lesson'), height: (box.maxHeight * .4).clamp(200, 480)),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(pro ? endRetired : endTeacherLife, style: title(28)),
-              Text(endAgeLife(c.age)),
-              _head(statsHeading),
-              Panel(
-                child: Column(children: [
-                  for (final (k, v) in [
-                    (statTest, passed == null ? neverPassed : passedAt(passed.age)),
-                    if (pro) ...[
-                      (statYears, years(c.year - c.proYear)),
-                      (statWins, times(c.wins)),
-                      if (c.majors > 0) (statMajors, times(c.majors)) else if (c.bestMajor case final n?) (statBest, place(n)),
-                      (statPrize, yen(c.earned)),
-                    ],
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(children: [Expanded(child: Text(k, style: const TextStyle(fontSize: 14, height: 1.4))), Text(v, style: title(18, clay))]),
-                    ),
-                ]),
-              ),
-              if (l != null) ...[
-                _head(dreamHeading),
-                Panel(
-                  child: Row(children: [
-                    Expanded(child: Text(dreams[l.dream], style: bold(15))),
-                    Tag(c.dreamCame(l) ? dreamDone : dreamLeft, c.dreamCame(l) ? clay : navy),
-                  ]),
-                ),
-              ],
-              _head(yearRecords),
-              Panel(
-                child: Column(children: [
-                  // 長く挑んでも並びすぎないように、大きな大会と優勝だけ
-                  for (final r in c.records)
-                    if (r.rank == 1 || r.event.pass > 0 || r.event.kind == EventKind.big)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: Text(recordLine(r.age, r.event.name), style: const TextStyle(fontSize: 14, height: 1.4))),
-                        const SizedBox(width: 8),
-                        Text(r.event.pass > 0 ? (r.passed ? passHeadline : failHeadline) : recordRank(r.rank, rivalShort[r.rival], r.rivalRank),
-                            style: bold(14, r.rank == 1 || r.passed ? clay : ink)),
-                      ]),
-                    ),
-                ]),
-              ),
-              if (c.bestShot.isNotEmpty) ...[
-                _head(yearShot),
-                Panel(child: Text(c.bestShot)),
-              ],
-              _head(yearTraits),
-              if (c.hero.traits.isEmpty) const Text(noTraits, style: small),
-              for (final t in h.traits) TraitLine(h.say(t.label), h.say(t.note)),
-              _head(yearPeople),
-              for (final (face, text) in [
-                if (c.married) (partnerArts[c.partner], partnerEnding(partnerNames[c.partner], c.hasChild)),
-                if (c.caddie case final x? when pro) (h.art(x.art), caddieEnding(x.name)),
-                for (final i in rivals) (c.face(rivalArts[i]), rivalEnding(rivalShort[i], c.friendship[i])),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Portrait(face),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(h.say(text))),
-                  ]),
-                ),
-              _head(yearGrowth),
-              AbilityBars(h, start: c.start),
-              if (l != null) ...[
-                _head(lineageHeading),
-                Panel(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    for (final (i, x) in c.legacy.line.indexed) Text(lineageLine(i, x[0] == 1, x[1], x[2]), style: bold(14.5)),
-                  ]),
-                ),
-              ],
-              if (!c.hero.traits.contains(Trait.ofTalent(c.hero.talent))) ...[const SizedBox(height: 18), const Text(talentEnding)],
-              const SizedBox(height: 18),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => HeroScreen(random: Random(), legacy: c.legacy))),
-                child: const Text(passTheClub),
-              ),
-              const SizedBox(height: 4),
-              const Text(passTheClubNote, textAlign: TextAlign.center, style: small),
-              TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(backToTitle, style: bold(15, turf))),
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
 }

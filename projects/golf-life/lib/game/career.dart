@@ -7,6 +7,7 @@ import 'scenes.dart';
 import 'tournament.dart';
 
 part 'pro.dart';
+part 'season.dart';
 
 /// 試合の負けから出る課題。3回向き合うと乗り越える。
 class Issue {
@@ -51,24 +52,25 @@ enum Spend {
 
 /// 1枚の場面。文を読んで進むか、[options] から選ぶ。
 class Beat {
-  Beat(this.title, this.text, this.art, {this.gains = const [], this.options = const [], this.onPick});
+  Beat(this.title, this.text, this.art, {this.gains = const [], this.options = const [], this.onPick, this.big = false});
   final String title, text, art;
   final List<String> gains;
   final List<String> options;
   final void Function(int)? onPick;
+
+  /// 人生の大きな場面。絵を画面いっぱいに見せる。
+  final bool big;
 }
 
-/// 特性がいっぱいのとき、手放すものを選ぶ場面。続けて2つ来ることがあるので、選択肢は見せるときの持ち物から作る。
-class _DropBeat extends Beat {
-  _DropBeat(this.hero, this.trait, String lead)
-      : super(traitGot(trait.label), '$lead${traitFull(trait.note)}', 'dawn', onPick: (i) {
-          if (i < hero.traits.length && !hero.traits.contains(trait)) hero.traits[i] = trait;
-        });
+/// 人生を変えた経験を、芯にするかを選ぶ場面。続けて2つ来ることがあるので、入れ替わるものは見せるときに決める。
+class _CoreBeat extends Beat {
+  _CoreBeat(this.hero, this.trait, String lead)
+      : super(coreTitle(trait.label), '$lead\n\n${coreAsk(trait.note)}', 'dawn', big: true, onPick: (i) => i == 0 ? hero.carry(trait) : hero.known.add(trait));
   final Hero hero;
   final Trait trait;
 
   @override
-  List<String> get options => [for (final o in hero.traits) dropTrait(o.label), dropTrait(trait.label)];
+  List<String> get options => [coreYes(hero.lived.length >= Hero.maxLife ? hero.lived.first.label : ''), coreNo];
 }
 
 /// 出た大会の記録。[rival] は、そのとき追っていた相手。
@@ -85,8 +87,8 @@ enum Road { student, trainee, worker }
 
 enum Ending { pro, teacher }
 
-/// 10歳から引退まで。プロになったあとは pro.dart。
-/// 画面は、[beats] → [tournament] → 月の選択、の順に見せる。
+/// 10歳から引退まで。プロになったあとは season.dart（1年の回し方）と pro.dart（人との場面・引退）。
+/// 画面は、[beats] → [tournament] → 月か季節の選択、の順に見せる。
 class Career {
   Career(this.hero, {Random? random}) : _rng = random ?? Random() {
     for (final a in Ability.values) {
@@ -94,23 +96,40 @@ class Career {
     }
     start = [...hero.abilities];
     money = const [60, 30, 20][hero.home.index];
-    for (var i = 0; i < _childGrow.length; i++) {
-      final (title, text, picks) = childTexts[i];
-      beats.add(Beat(title, i == 1 ? (hero.legacy == null ? childHome[hero.home.index] : childHomeOf[hero.legacy!.kind]) : text, const ['child', 'home', 'bench', 'dawn', 'walk'][i], options: [
-        for (final (k, p) in picks.indexed) '$p\n${_childGrow[i][k].map((a) => a.label).join(separator)}',
-      ], onPick: (k) {
-        for (final a in _childGrow[i][k]) {
-          hero.grow(a, 4);
-        }
-        if (i == 4) friendship[0] += k == 0 ? 1 : -1;
-      }));
-    }
-    beats.add(Beat(openingTitle, openingText, 'spring'));
     if (hero.legacy case final l?) {
-      final dream = dreams[l.dream];
+      // 2代目からは、親とのやり取りで始まる
       beats
-        ..add(Beat(legacyTitle, '${legacyTexts[l.kind]}${l.dream == 3 ? legacyRivalFull(dream) : legacyRival(dream)}', 'walk'))
-        ..add(Beat(eraTitle, eraTexts[hero.era], const ['spring', 'summer', 'autumn'][hero.era]));
+        ..add(_childhood(heirFirstTitle, '${childHomeOf[l.kind]}\n\n$heirFirstText', 'child', childTexts[0], _childGrow[0]))
+        ..add(Beat(kidsTitle, heirKids, 'walk'));
+      _afterKids();
+    } else {
+      for (final a in _childGrow[0][hero.type]) {
+        hero.grow(a, 5);
+      }
+      beats.add(Beat(kidsTitle, '${childHome[hero.home.index]}\n\n$kidsIntro', 'home'));
+      tournament = Tournament(hero, kidsCup, random: Random(_rng.nextInt(1 << 31)));
+    }
+  }
+
+  Beat _childhood(String title, String text, String art, List<String> picks, List<List<Ability>> grow, {bool big = false}) => Beat(title, text, art, big: big, options: [
+        for (final (k, p) in picks.indexed) '$p\n${grow[k].map((a) => a.label).join(separator)}',
+      ], onPick: (k) {
+        for (final a in grow[k]) {
+          hero.grow(a, 5);
+        }
+      });
+
+  /// 初めての大会で負けてから、高校に入るまで。
+  void _afterKids() {
+    duels[0][1]++;
+    _growAll(1);
+    beats
+      ..add(_childhood(kidsLostTitle, hero.legacy == null ? kidsLostText : heirLostText(hero.legacy!.duel[0], hero.legacy!.duel[1]), 'walk', childTexts[1], _childGrow[1], big: true))
+      ..add(_childhood(middleTitle, middleText, 'dawn', childTexts[2], _childGrow[2]))
+      ..add(Beat(openingTitle, openingText, 'spring'));
+    if (hero.legacy case final l?) {
+      beats.add(Beat(legacyTitle, '${legacyTexts[l.kind]}\n\n${homeworkText(homework!.name, l.lost)}', 'walk'));
+      if (hero.era > 0) beats.add(Beat(eraTitle, eraTexts[hero.era], const ['spring', 'summer', 'autumn'][hero.era]));
     }
     _budget();
   }
@@ -118,11 +137,9 @@ class Career {
   static const maxIssues = 2, maxPrep = 3, bondToTeach = 4, trainMonths = 2, talentNeed = 4, remodelMonths = 6;
 
   static const _childGrow = [
-    [[Ability.driveDistance, Ability.wood], [Ability.driveAccuracy, Ability.midIron], [Ability.longPutt, Ability.shortPutt]],
-    [[Ability.wedge, Ability.bunker], [Ability.longIron, Ability.shortIron]],
-    [[Ability.mental, Ability.shortPutt], [Ability.rough, Ability.wedge]],
-    [[Ability.midIron, Ability.shortIron], [Ability.driveDistance, Ability.mental]],
-    [[Ability.mental, Ability.longPutt], [Ability.longIron, Ability.driveAccuracy]],
+    [[Ability.driveDistance, Ability.wood], [Ability.driveAccuracy, Ability.midIron], [Ability.wedge, Ability.shortPutt]],
+    [[Ability.mental, Ability.shortPutt], [Ability.rough, Ability.wedge], [Ability.longIron, Ability.driveAccuracy]],
+    [[Ability.midIron, Ability.shortIron], [Ability.driveDistance, Ability.mental], [Ability.bunker, Ability.longPutt]],
   ];
 
   static const _swing = [Ability.driveDistance, Ability.driveAccuracy, Ability.wood, Ability.longIron, Ability.midIron, Ability.shortIron];
@@ -182,6 +199,43 @@ class Career {
   /// 今年の賞金、これまでの賞金（万円）、名声（0〜100）、支え。
   int prize = 0, earned = 0, fame = 0, support = 0;
 
+  // ---- プロの1年（season.dart） ----
+
+  /// 賞金順位を比べる、1年の進み（0〜100）と、今年自分で戦った数。
+  int pace = 0, fights = 0;
+
+  /// 今年の季節ごとの成績［季節・試合・予選通過・最高・優勝・決断・賞金順位］と、試合ごとの賞金順位。
+  final List<List<int>> rows = [];
+  final List<int> trend = [];
+
+  /// 年ごとの成績［年・国内か・試合・予選通過・最高・優勝・賞金順位］。
+  final List<List<int>> history = [];
+
+  /// 不調の残り・痛みの残り・休む季節・休んで減る試合。
+  int slump = 0, hurt = 0, layoff = 0, absent = 0;
+  int slumps = 0, hurts = 0, slumpCause = 0, remodelSeason = -9, stagedYear = -1;
+  bool slumpHeld = false;
+
+  /// いまのどん底と、これまでの波［種類・落ちた月・戻った月（-1 はまだ）・優勝で戻ったか］。
+  Pit? pit;
+  final List<List<int>> waves = [];
+
+  /// 一代記の名場面［月・種類］。
+  final List<List<int>> highs = [];
+
+  /// ライバルごとの、勝ちと負け。
+  final List<List<int>> duels = [[0, 0], [0, 0], [0, 0]];
+  bool settled = false, duelTold = false;
+
+  /// 親の教えに従ったか、自分を貫いたか。正なら従ってきた。
+  int accord = 0;
+
+  /// もう聞いた「芯にするか」。
+  final Set<Trait> asked = {};
+  final Queue<Event> _queue = Queue();
+  List<int> _before = const [], _row = [0, 0, 0, 0, 0, 0];
+  int _planned = 1, _earnedNow = 0, _dawn = 99;
+
   /// 相手（[partnerNames]、いなければ -1）と、会っていない月の数。
   int partner = -1, lonely = 0, familyDays = 0;
   bool married = false;
@@ -202,19 +256,18 @@ class Career {
   /// 顔の絵。氷室だけは、年を取った顔がある。
   String face(String name) => name == rivalArts[0] && !hero.female && age >= 42 ? 'rival_old' : hero.art(name);
 
-  String get season =>
+  String get seasonArt =>
       const ['spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter', 'winter', 'spring'][month % 12];
-  String get gradeLabel => pro ? proLabel(onMain, max(1, year - proYear + 1), age) : road == Road.student ? schoolYear(year + 1) : roadYear(road.index - 1, year - 2, age);
+  String get gradeLabel => pro ? proLabel(onMain, proNo, age) : road == Road.student ? schoolYear(year + 1) : roadYear(road.index - 1, year - 2, age);
 
   /// いま追っている相手。先にプロになった人は抜ける。
-  int get rival => pro ? _active[year % _active.length] : [0, 1, 2].firstWhere((i) => !turnedPro.contains(i), orElse: () => 2);
+  int get rival => pro ? _active[season % _active.length] : [0, 1, 2].firstWhere((i) => !turnedPro.contains(i), orElse: () => 2);
 
   /// 全国の舞台にいる、もう1人。
-  int? get secondRival => pro ? (_active.length > 1 ? _active[(year + 1) % _active.length] : null) : year == 0 ? null : [1, 2].where((i) => i != rival && !turnedPro.contains(i) && (i == 1 || year > 2)).firstOrNull;
+  int? get secondRival => pro ? (_active.length > 1 ? _active[(season + 1) % _active.length] : null) : year == 0 ? null : [1, 2].where((i) => i != rival && !turnedPro.contains(i) && (i == 1 || year > 2)).firstOrNull;
 
   Event? eventAt(int at) {
     if (skips.contains(at)) return null;
-    if (pro) return _proEventAt(at);
     final m = at % 12;
     return switch (at ~/ 12) {
       0 => switch (m) { 1 => springMeet, 3 => summerCup, 5 => autumnCup, 7 => qualifier, 11 => qualified ? nationalCup : prefectureCup, _ => null },
@@ -248,8 +301,29 @@ class Career {
 
   List<Trait> get learnable => [
         for (final t in Trait.values)
-          if (t.source == TraitSource.practice && !hero.traits.contains(t)) t,
+          if (t.source == TraitSource.practice && !hero.known.contains(t)) t,
       ];
+
+  /// 今月のおすすめ3つ。最後の数字は [suggestTags] の番号。
+  List<(Practice, Spend, int)> get suggestions {
+    final demands = [...demandsOf(next.$1)]..sort((a, b) => hero[a].compareTo(hero[b]));
+    final weak = Ability.values.reduce((a, b) => hero[a] <= hero[b] ? a : b), tired = fatigue >= 4;
+    final ball = training.keys.firstOrNull ?? (learnable.isEmpty ? null : learnable[month ~/ 3 % learnable.length]);
+    // まだ付き合いの浅い人から
+    final people = [for (final s in spends) if (!const [Spend.rest, Spend.work, Spend.coach].contains(s)) s]
+      ..sort((a, b) => (bond[a] ?? 0).compareTo(bond[b] ?? 0));
+    return [
+      (TrainAbility(demands.first), tired ? Spend.rest : Spend.coach, 0),
+      issues.isNotEmpty
+          ? (FaceIssue(issues.first), Spend.coach, 1)
+          : ball != null
+              ? (LearnTrait(ball), people.first, 2)
+              : (TrainAbility(demands.last), Spend.work, 0),
+      tired
+          ? (TrainAbility(weak), Spend.rest, 3)
+          : (TrainAbility(weak == demands.first ? demands[1] : weak), issues.isEmpty && ball != null && people.length > 1 ? people[1] : people.first, 4),
+    ];
+  }
 
   int gainFor(Ability a) {
     final v = hero[a], base = v < 48 ? 5 : v < 58 ? 4 : v < 70 ? 3 : v < 80 ? 2 : 1;
@@ -257,24 +331,20 @@ class Career {
         1,
         base -
             (fatigue >= 5 ? 2 : 0) +
-            (_camp(month) ? 2 : 0) +
+            (!pro && _camp(month) ? 2 : 0) +
             (tutorYear == year ? 1 : 0) +
             (!pro && road == Road.trainee ? 1 : 0));
   }
 
   bool _camp(int m) => m % 12 == 4 && m < 36;
 
-  int get wage => pro ? 30 + fame : (hero.home == Home.range ? 9 : 6) + (road == Road.worker ? 6 : 0);
+  int get wage => (hero.home == Home.range ? 9 : 6) + (road == Road.worker ? 6 : 0);
 
   /// 1か月を過ごす。結果は [beats] に入り、大会があれば続けて始まる。
   void playMonth(Practice practice, Spend spend) {
-    if (over || beats.isNotEmpty || tournament != null) throw StateError('the month is not ready');
-    if (pro) {
-      _proMonth(practice, spend);
-    } else {
-      _practice(practice);
-      _spend(spend);
-    }
+    if (pro || over || beats.isNotEmpty || tournament != null) throw StateError('the month is not ready');
+    _practice(practice);
+    _spend(spend);
     if (month == 9) _rivalInjury();
     // 体の成長。19歳まで、3か月ごとに全部が少し伸びる
     if (month % 3 == 2 && age < 20) _growAll(1);
@@ -284,7 +354,7 @@ class Career {
       return;
     }
     if (e == firstTest) _testFee();
-    if (!pro) beats.add(Beat(e.name, eventIntro(e.note, prep, _eve(e)), e.art));
+    beats.add(Beat(e.name, eventIntro(e.note, prep, _eve(e)), e.art));
     tournament = Tournament(
       hero,
       e,
@@ -292,16 +362,12 @@ class Career {
       prep: prep,
       fatigue: fatigue,
       rivalWho: rival,
-      rivalForm: pro ? 0 : month % 12 / 3 - (rivalHurt && month == 11 ? 3 : 0),
+      rivalForm: month % 12 / 3 - (rivalHurt && month == 11 ? 3 : 0),
       secondWho: secondRival,
       caddie: caddie,
       caddieBond: bond[Spend.caddie]!,
-      boost: pro ? _boost : 0,
+      burden: _burden,
     );
-    if (pro) {
-      _startPro(e);
-      return;
-    }
     if (e.kind == EventKind.brief) {
       tournament!.playOut();
       finishTournament(auto: true);
@@ -323,6 +389,8 @@ class Career {
   /// 次の月へ。月の初めの出来事を足す。
   void _nextMonth() {
     month++;
+    // 合格の次の月は12月。ここからは季節ごとに進む
+    if (pro) return;
     if (month == remodelEnds) {
       for (final a in _swing) {
         hero.grow(a, 11);
@@ -330,11 +398,9 @@ class Career {
       remodelEnds = -1;
       beats.add(Beat(remodelTitle, remodelDone, 'dawn', gains: [remodelGain]));
     }
-    if (pro) {
-      _proNews();
-      return;
-    }
     if (_camp(month)) beats.add(Beat(campTitle, campTexts[year], 'summer'));
+    final talk = const [5, 16, 28].indexOf(month);
+    if (hero.legacy != null && talk >= 0) _advice(talk);
     switch (month) {
       case 12:
         qualified = false;
@@ -362,6 +428,21 @@ class Career {
         beats.add(Beat(schoolYear(3), thirdYearText, 'spring'));
         _budget();
     }
+  }
+
+  /// 引退した親が、打ち方に口を出す。従うか、自分を貫くか。
+  void _advice(int i) {
+    final (text, follow, own) = adviceTexts[i];
+    beats.add(Beat(fatherName, text, 'home', options: [follow, own], onPick: (k) {
+      accord += k == 0 ? 1 : -1;
+      if (k == 0) {
+        hero.grow(_weakest(), 5);
+      } else {
+        hero.grow(hero.best.first, 3);
+        hero.grow(Ability.mental, 3);
+      }
+      beats.addFirst(Beat(fatherName, adviceAfter[i][k], k == 0 ? 'home' : 'dawn'));
+    }));
   }
 
   void _askRemodel(String text) => beats.add(Beat(remodelTitle, text, 'lesson', options: remodelOptions, onPick: (k) {
@@ -421,7 +502,7 @@ class Career {
         final by = hero.grow(ability, gainFor(ability));
         final ready = demandsOf(next.$1).contains(ability) && prep < maxPrep;
         if (ready) prep++;
-        beats.add(Beat(practiceTitle(ability.label), practiceText(ability.index, month), season,
+        beats.add(Beat(practiceTitle(ability.label), practiceText(ability.index, month), seasonArt,
             gains: [if (by > 0) grewText(ability.label, by), if (ready) prepText, if (fatigue >= 5) tiredText]));
       case FaceIssue(:final issue):
         issue.progress++;
@@ -435,7 +516,7 @@ class Career {
         final n = training[trait] = (training[trait] ?? 0) + 1;
         if (n >= trainMonths) {
           training.remove(trait);
-          offer(trait, lead: '${traitLearned(trait.label)}\n\n');
+          learn(trait, lead: '${traitLearned(trait.label)}\n\n');
         } else {
           beats.add(Beat(trait.label, traitHalf(trait.label), 'dawn'));
         }
@@ -445,13 +526,13 @@ class Career {
 
   void _overcome(Issue issue) {
     issues.remove(issue);
-    final t = Trait.forAbility(issue.ability), has = hero.traits.contains(t);
+    final t = Trait.forAbility(issue.ability), has = hero.has(t);
     beats.add(Beat(overcameTitle, overcameText(issue.ability.label), 'dawn',
         options: [overcameGrow(issue.ability.label), if (!has) overcameTrait(t.label, t.note)], onPick: (i) {
       if (i == 0) {
         hero.grow(issue.ability, 7);
       } else {
-        offer(t, now: true);
+        learn(t, now: true);
       }
     }));
   }
@@ -460,7 +541,7 @@ class Career {
   void _append(String title, String text, String gain) {
     final b = beats.lastOrNull;
     if (b == null || b.options.isNotEmpty) {
-      beats.add(Beat(title, text, season, gains: [gain]));
+      beats.add(Beat(title, text, seasonArt, gains: [gain]));
       return;
     }
     beats
@@ -487,17 +568,17 @@ class Career {
         if (n == bondToTeach) {
           // 直前の答えで友か宿敵かが決まるので、選び終えてから渡す
           beats.add(Beat(rivalNames[who], rivalTeach(rivalShort[who]), _rivalArt(who),
-              options: [rivalTeachAsk], onPick: (_) => offer(friendship[who] >= 0 ? Trait.easyWalk : Trait.rivalFire, now: true)));
+              options: [rivalTeachAsk], onPick: (_) => learn(friendship[who] >= 0 ? Trait.easyWalk : Trait.rivalFire, now: true)));
         }
       case Spend.coach:
         final weak = _weakest();
         hero.grow(weak, 2);
         beats.add(Beat(coachName, nth(hero.legacy == null ? coachTexts : caddieCoachTexts[hero.legacy!.caddie], n), 'lesson', gains: [grewText(weak.label, 2)]));
-        if (n == bondToTeach) offer(Trait.coachRhythm);
+        if (n == bondToTeach) learn(Trait.coachRhythm);
       case Spend.father:
         fatigue = max(0, fatigue - 2);
         beats.add(Beat(fatherName, nth(hero.legacy == null ? fatherTexts : parentTexts[hero.legacy!.kind], n), 'home', gains: [restedText]));
-        if (n == bondToTeach) offer(Trait.fatherLine);
+        if (n == bondToTeach) learn(Trait.fatherLine);
       case Spend.caddie:
         fatigue = max(0, fatigue - 1);
         beats.add(Beat(caddie!.name, nth(caddieTexts[caddie!.index], n), 'caddie', gains: [caddieGain]));
@@ -514,17 +595,17 @@ class Career {
     }));
   }
 
-  /// 特性を受け取る。6つ持っているときは、手放すものを選ぶ。
-  /// [lead] は、特性の説明の前に置く文。[now] は、場面で選んだ直後に見せるとき。
-  void offer(Trait t, {bool now = false, String lead = ''}) {
-    if (hero.traits.contains(t)) return;
-    void show(Beat b) => now ? beats.addFirst(b) : beats.add(b);
-    if (hero.traits.length < Hero.maxTraits) {
-      hero.traits.add(t);
-      show(Beat(traitGot(t.label), '$lead${t.note}', 'dawn'));
-      return;
-    }
-    show(_DropBeat(hero, t, lead));
+  /// 打てる球・人との関係・戦歴が増える。[lead] は説明の前に置く文、[now] は場面で選んだ直後に見せるとき。
+  void learn(Trait t, {bool now = false, String lead = ''}) {
+    if (hero.has(t)) return;
+    hero.known.add(t);
+    final b = Beat(learnTitle(t.source.index, t.label), '$lead${t.note}', 'dawn');
+    now ? beats.addFirst(b) : beats.add(b);
+  }
+
+  /// 人生を変えた経験。芯にするかを、一度だけ聞く。
+  void _core(Trait t, String lead) {
+    if (asked.add(t) && !hero.has(t)) beats.add(_CoreBeat(hero, t, lead));
   }
 
   /// 場面を1つ読み終える。
@@ -541,11 +622,18 @@ class Career {
     tournament = null;
     final rank = t.finalRank, e = t.event, rivalRank = t.rankOf(t.rival);
     final record = Record(e, month, rank, t.me.total, t.rivalWho, rivalRank);
-    records.add(record);
-    if (e.tier != EventTier.amateur) {
-      _proResult(t, record, auto);
+    if (e.mini) {
+      _afterKids();
       return;
     }
+    final above = rank < rivalRank;
+    if (rank != rivalRank) duels[t.rivalWho][above ? 0 : 1]++;
+    if (t.rivalWho == 0 && above) _high(High.rematch);
+    if (e.tier != EventTier.amateur) {
+      _proResult(t, record);
+      return;
+    }
+    records.add(record);
     if (e == qualifier || e == qualifier2) qualified = rank <= qualifyPlace;
     if (auto) {
       beats.add(Beat(e.pass > 0 ? testResult(e.name, record.passed) : briefTitle(e.name, rank), 
@@ -554,7 +642,13 @@ class Career {
           gains: [if (e == qualifier || e == qualifier2) qualified ? qualifiedText : notQualifiedText]));
     }
 
+    // 12歳の秋に負けた相手に、初めて勝った日
+    if (t.rivalWho == 0 && above && duels[0][0] == 1 && !t.isTest) beats.add(Beat(rematchTitle, rematchText, 'walk', big: true));
     _learnFrom(t);
+    if (rank == 1 && e.grand) {
+      _high(High.national);
+      _core(Trait.bigWin, bigWinLead);
+    }
     prep = 0;
     fatigue++;
     if (e.pass > 0) {
@@ -589,16 +683,16 @@ class Career {
     }
     final own = Trait.ofTalent(hero.talent);
     if (_talentHits >= talentNeed && year > 0 && !hero.traits.contains(own)) {
-      _talentHits = -999; // 手放したあとに、もう一度は渡さない
-      beats.add(Beat(coachName, talentFound[hero.talent.index], 'lesson'));
-      offer(own);
+      hero.carry(own);
+      beats
+        ..add(Beat(coachName, talentFound[hero.talent.index], 'lesson', big: true))
+        ..add(Beat(coreTitle(own.label), own.note, 'dawn'));
       return;
     }
-    // 1つの大会で身につくのは1つまで。手放したものは、もう一度積まないと戻らない
+    // 1つの大会で付く評判は1つまで
     for (final (x, need) in const [(Trait.holdLead, 3), (Trait.comeback, 4), (Trait.recovery, 4), (Trait.windproof, 5)]) {
-      if ((_deeds[x] ?? 0) >= need && !hero.traits.contains(x)) {
-        _deeds[x] = -4;
-        offer(x, lead: '${deedTexts[x.index]}\n\n');
+      if ((_deeds[x] ?? 0) >= need && !hero.has(x)) {
+        learn(x, lead: '${deedTexts[x.index]}\n\n');
         break;
       }
     }
@@ -627,11 +721,13 @@ class Career {
     final news = [for (final MapEntry(key: who, value: ok) in others.entries) rivalNews(rivalShort[who], ok)].join('\n');
     if (passed) {
       beats
-        ..add(Beat(proTitle, proText(news), 'pass'))
+        ..add(Beat(proTitle, proText(news), 'pass', big: true))
         ..add(Beat(fatherName, proFather, 'home'))
         ..add(Beat(caddie!.name, proCaddie[caddie!.index], 'caddie'))
         ..add(Beat(proStartTitle, proStartText, 'winter'));
       proYear = year + 1;
+      _high(High.pass);
+      if (age >= 20) _core(Trait.rebirth, latePassLead);
       _checkDream();
       _nextMonth();
       return;
@@ -670,7 +766,7 @@ class Career {
 
   // ---- 途中保存。月の初め（場面も大会も無いとき）だけ書き出せる ----
 
-  static const saveVersion = 2;
+  static const saveVersion = 3;
 
   Map<String, Object?> toJson() {
     if (beats.isNotEmpty || tournament != null || over) throw StateError('cannot save here');
@@ -680,6 +776,8 @@ class Career {
       'legacy': hero.legacy?.toJson(),
       'abilities': hero.abilities,
       'traits': [for (final t in hero.traits) t.index],
+      'known': [for (final t in hero.known) t.index],
+      'asked': [for (final t in asked) t.index],
       'start': start,
       'now': [month, fatigue, prep, money, tutorYear, remodelEnds, road.index, caddie?.index ?? -1, _talentHits],
       'issues': [for (final i in issues) [i.ability.index, i.progress]],
@@ -695,13 +793,23 @@ class Career {
       'yes': [onMain, invited, lastTry, house, dreamt, married],
       'done': [...done],
       'skips': [...skips.where((m) => m >= month)],
+      'season': [
+        pace, fights, slump, hurt, layoff, absent, slumps, hurts, slumpCause, remodelSeason, stagedYear, //
+        slumpHeld ? 1 : 0, pit?.index ?? -1, settled ? 1 : 0, duelTold ? 1 : 0, accord,
+      ],
+      'log': rows,
+      'trend': trend,
+      'history': history,
+      'waves': waves,
+      'highs': highs,
+      'duels': duels,
     };
   }
 
   /// 読めない形なら例外を出す。
   factory Career.fromJson(Map<String, dynamic> j, {Random? random}) {
-    // 1 は、プロになるまでの版。足りない項目は始めの値のまま
-    if (j['v'] != saveVersion && j['v'] != 1) throw const FormatException('unknown save version');
+    // 1 はプロになるまでの版、2 はプロの一生を月ごとに過ごした版。足りない項目は始めの値のまま
+    if (!const [1, 2, saveVersion].contains(j['v'])) throw const FormatException('unknown save version');
     List<int> ints(Object? v) => (v as List).cast<int>().toList();
     final h = ints(j['hero']);
     final c = Career(Hero(h[0], List.filled(Ability.values.length, 50), Shape.values[h[1]], Nature.values[h[2]], Talent.values[h[3]], Home.values[h[4]]), random: random);
@@ -709,8 +817,14 @@ class Career {
     c.hero.elder = h.length > 6 ? h[6] : 0;
     if (j['legacy'] case final Map<String, dynamic> l) c.hero.legacy = Legacy.fromJson(l);
     c.beats.clear();
+    c.tournament = null;
     c.hero.abilities.setAll(0, ints(j['abilities']));
-    c.hero.traits.addAll(ints(j['traits']).map((i) => Trait.values[i]));
+    for (final t in ints(j['traits']).map((i) => Trait.values[i])) {
+      // 前の版の特性は、芯になるもののほかは「打てる球・関係・戦歴」へ移す
+      t.isCore ? c.hero.traits.add(t) : c.hero.known.add(t);
+    }
+    c.hero.known.addAll(ints(j['known'] ?? const <int>[]).map((i) => Trait.values[i]));
+    c.asked.addAll(ints(j['asked'] ?? const <int>[]).map((i) => Trait.values[i]));
     c.start.setAll(0, ints(j['start']));
     final now = ints(j['now']);
     c
@@ -748,7 +862,7 @@ class Career {
     c
       ..bestShot = best[0] as String
       ..bestPercent = (best[1] as num).toDouble();
-    if (j['life'] == null) return c;
+    if (j['life'] == null) return c.._fromMonthly();
     final n = ints(j['life']), yes = (j['yes'] as List).cast<bool>();
     c
       ..proYear = n[0]
@@ -770,7 +884,58 @@ class Career {
       ..married = yes[5]
       ..done.addAll(ints(j['done']))
       ..skips.addAll(ints(j['skips']));
+    if (j['season'] == null) return c.._fromMonthly();
+    final s = ints(j['season']);
+    c
+      ..pace = s[0]
+      ..fights = s[1]
+      ..slump = s[2]
+      ..hurt = s[3]
+      ..layoff = s[4]
+      ..absent = s[5]
+      ..slumps = s[6]
+      ..hurts = s[7]
+      ..slumpCause = s[8]
+      ..remodelSeason = s[9]
+      ..stagedYear = s[10]
+      ..slumpHeld = s[11] == 1
+      ..pit = s[12] < 0 ? null : Pit.values[s[12]]
+      ..settled = s[13] == 1
+      ..duelTold = s[14] == 1
+      ..accord = s[15]
+      ..trend.addAll(ints(j['trend']));
+    for (final (name, list) in [('log', c.rows), ('history', c.history), ('waves', c.waves), ('highs', c.highs)]) {
+      list.addAll([for (final x in j[name] as List) ints(x)]);
+    }
+    for (final (i, x) in (j['duels'] as List).indexed) {
+      c.duels[i].setAll(0, ints(x));
+    }
     return c;
+  }
+
+  /// 月ごとに過ごしていた版の途中から、続きを始める。プロなら、季節の頭に合わせる。
+  void _fromMonthly() {
+    for (final r in records) {
+      if (r.rank != r.rivalRank) duels[r.rival][r.rank < r.rivalRank ? 0 : 1]++;
+    }
+    if (duels[0][0] > 0) _high(High.rematch);
+    if (!pro) return;
+    remodelEnds = -1;
+    while (month % 3 != 2) {
+      month--;
+    }
+    skips.clear();
+    fatigue = min(fatigue, 5);
+    pace = quarter == Quarter.off ? 0 : (quarter.index - 1) * 100 ~/ 3;
+    for (var s = proYear; s < season; s++) {
+      final all = [for (final r in records) if ((r.month + 4) ~/ 12 == s && r.event.tier != EventTier.amateur) r];
+      if (all.isEmpty) continue;
+      final best = all.map((r) => r.rank).reduce(min), main = all.any((r) => r.event.tier == EventTier.main);
+      history.add([s, main ? 1 : 0, all.length, all.where((r) => r.rank <= Seasons.cut).length, best, all.where((r) => r.rank == 1).length, min(90, best * 5)]);
+    }
+    _high(High.pass);
+    if (wins > 0) _high(High.firstWin);
+    if (majors > 0) _high(High.abroad);
   }
 }
 
