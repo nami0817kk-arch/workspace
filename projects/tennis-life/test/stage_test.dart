@@ -1,0 +1,112 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/main.dart';
+import 'package:tennis_life/match_screen.dart';
+import 'package:tennis_life/ui.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
+
+/// 3D に送った呼び出しを書き留め、すぐ返事をする偽物。
+final calls = <String>[];
+
+class _Platform extends WebViewPlatform {
+  @override
+  PlatformWebViewController createPlatformWebViewController(PlatformWebViewControllerCreationParams p) => _Controller(p);
+  @override
+  PlatformNavigationDelegate createPlatformNavigationDelegate(PlatformNavigationDelegateCreationParams p) => _Delegate(p);
+  @override
+  PlatformWebViewWidget createPlatformWebViewWidget(PlatformWebViewWidgetCreationParams p) => _View(p);
+}
+
+class _Controller extends PlatformWebViewController {
+  _Controller(super.params) : super.implementation();
+  late JavaScriptChannelParams channel;
+  void say(String m) => Future.microtask(() => channel.onMessageReceived(JavaScriptMessage(message: m)));
+
+  @override
+  Future<void> addJavaScriptChannel(JavaScriptChannelParams p) async => channel = p;
+  @override
+  Future<void> loadFlutterAsset(String key) async => say('ready');
+  @override
+  Future<void> runJavaScript(String js) async {
+    calls.add(js);
+    if (js.startsWith('stage.moment')) say('ask');
+    if (js.startsWith('stage.hit')) say('done');
+  }
+
+  @override
+  Future<void> setJavaScriptMode(JavaScriptMode mode) async {}
+  @override
+  Future<void> setBackgroundColor(Color color) async {}
+  @override
+  Future<void> setPlatformNavigationDelegate(PlatformNavigationDelegate d) async {}
+}
+
+class _Delegate extends PlatformNavigationDelegate {
+  _Delegate(super.params) : super.implementation();
+  @override
+  Future<void> setOnWebResourceError(WebResourceErrorCallback f) async {}
+}
+
+class _View extends PlatformWebViewWidget {
+  _View(super.params) : super.implementation();
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+}
+
+void main() {
+  testWidgets('画面を移っても、3D は1つのまま、いまの画面の場面を映す', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    WebViewPlatform.instance = _Platform();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
+    String shown() => calls.lastWhere((c) => !c.startsWith('stage.sound'));
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f, warnIfMissed: false);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.byType(WebViewWidget).evaluate().length, lessThanOrEqualTo(1));
+    }
+
+    var s = Season(heroes.first, random: Random(5));
+    await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
+    await tap(find.byType(NextButton).first);
+    expect(shown(), contains('"kind":"home"'));
+    await tap(find.text('練習'));
+    expect(shown(), allOf(contains('"kind":"practice"'), contains('"drill":"fore"')));
+    await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));
+    expect(shown(), contains('"drill":"serve"'));
+    await tap(find.byType(NextButton));
+    expect(shown(), contains('"kind":"home"'));
+    await tap(find.text('大会へ'));
+    expect(shown(), 'stage.stop()');
+    await tap(find.byType(NextButton));
+    while (find.text('年表に刻む').evaluate().isNotEmpty) {
+      await tap(find.text('年表に刻む'));
+    }
+    expect(shown(), contains('"kind":"versus"'));
+    await tap(find.text('試合をする'));
+    expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
+    expect(shown(), isNot('stage.stop()'));
+    for (var i = 0; i < 60 && find.text('大会へ戻る').evaluate().isEmpty; i++) {
+      final skip = find.text('勝負どころまで進める');
+      await tap(skip.evaluate().isNotEmpty ? skip : find.byType(NextButton));
+    }
+    await tap(find.text('大会へ戻る'));
+    expect(find.byType(MatchScreen), findsNothing);
+    while (find.text('年表に刻む').evaluate().isNotEmpty) {
+      await tap(find.text('年表に刻む'));
+    }
+    // 勝てば次の相手、負ければ結果の絵
+    expect(shown(), s.run!.over ? 'stage.stop()' : contains('"kind":"versus"'));
+    await tester.pumpWidget(const SizedBox());
+  });
+}

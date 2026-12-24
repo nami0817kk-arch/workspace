@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const modules = process.env.NODE_PATH, { build } = createRequire(modules + '/x.js')('esbuild'), here = fileURLToPath(new URL('.', import.meta.url));
 const { outputFiles } = await build({
   entryPoints: [here + 'main.js'], bundle: true, minify: true, format: 'iife', target: 'safari15', charset: 'utf8', write: false,
-  loader: { '.glb': 'binary' }, nodePaths: [modules], alias: { 'three/addons': modules + '/three/examples/jsm' }, legalComments: 'inline',
+  loader: { '.glb': 'binary', '.mp3': 'binary' }, nodePaths: [modules], alias: { 'three/addons': modules + '/three/examples/jsm' }, legalComments: 'inline',
 });
 const code = outputFiles[0].text.replaceAll('</script', '<\\/script'), page = readFileSync(here + 'page.html', 'utf8');
 if (!page.includes('/*CODE*/')) throw new Error('page.html に差し込む所が無い');

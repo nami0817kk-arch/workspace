@@ -1,60 +1,75 @@
 // 試合の見せ場。3D の打ち合いと、大きな絵のカットを切り替える。
 // 計算と選択肢はアプリ（lib/match_screen.dart）が持ち、ここは言われた場面を演じて合図を返すだけ。
-//   アプリ → stage.open / idle / moment / aim / hit / finish / stop / sound
+//   アプリ → stage.scene（本拠地・練習・対戦前の背景） / open / idle / moment / aim / hit / finish / stop / sound
 //   ここ   → ready（読み終えた） ask（選ぶ番） cut1・cut0（全面の絵） done（決着まで見せた）
 import * as THREE from 'three';
-import { loadKit, Player, STROKE } from './player.js';
-import { buildCourt, Ball, Aim, W, L } from './court.js';
+import { loadKit, Player } from './body.js';
+import { STROKE, LOOP } from './pose.js';
+import { buildCourt, Ball, Aim, Fx, W, L } from './court.js';
+import * as sound from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
 const post = m => { if (window.Stage) window.Stage.postMessage(m); else window.onStage?.(m); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
-let renderer, scene, cam, court, ball, aim, H, R, OFF = {};
-let T = 0, scale = 1, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
-let toss = null, target = null, at = null, now = null, rival = false, ground = '#3f8fcb';
+let renderer, scene, cam, court, ball, aim, fx, H, R, OFF = {};
+// 試合の速さ。1 が実際の時間
+const PACE = 1.3;
+let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
+let toss = null, target = null, at = null, now = null, rival = false, ground = '#3f8fcb', surface = 'hard', orbit = 0, held = false, lift = 0, still = null, odd = false;
 
 async function init() {
   await loadKit();
   renderer = new THREE.WebGLRenderer({ canvas: $('three'), antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
-  court = buildCourt(scene); ball = new Ball(scene); aim = new Aim(scene);
-  H = new Player({ hair: 0x20222b, spiky: true }); R = new Player({ shirt: 0x24406e, shorts: 0x24406e, hair: 0xdfe6ec, skin: [1.08, 1.06, 1.04], spiky: true });
+  court = buildCourt(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
+  ball.onBounce = () => { if (still) return; const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
+  H = new Player(); R = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
   // 当たる瞬間のラケット面の場所を、実際に振らせて測る
-  for (const k of ['fore', 'back', 'serve']) {
-    H.pos.set(0, 0, 0); H.kind = k; H.w = 1; for (let i = 0; i < 4; i++) { H.t = -.0001; H.update(.0001); }
-    OFF[k] = H.head();
-  }
+  H.pos.set(0, 0, 0);
+  for (const [k, kind] of FORMS) OFF[k] = DY.map(dy => { H.swing(kind, 0, k, dy); for (let i = 0; i < 3; i++) { H.t = -.0001; H.update(.0001); } return H.head(); });
   for (const p of [H, R]) p.max = 7.2;
   place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); size(); addEventListener('resize', size);
   renderer.compile(scene, cam); renderer.setAnimationLoop(frame);
-  await Promise.all(['impact', 'smash', 'volley', 'eyes', 'shoe', 'line', 'noa', 'fist', 'back', 'slump'].map(n => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); }));
+  // 絵の先読み。遅くても始められるように長くは待たない
+  await Promise.race([new Promise(r => setTimeout(r, 1200)), Promise.all(['impact', 'smash', 'volley', 'back'].map(n => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); }))]);
 }
-function size() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+function size() { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; if (lift) cam.setViewOffset(innerWidth, innerHeight, 0, (.5 - lift) * innerHeight, innerWidth, innerHeight); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 function place(h, r) {
   H.pos.copy(h); R.pos.copy(r);
-  for (const p of [H, R]) { p.goal = p.pos.clone(); p.gt = 0; p.kind = 'fore'; p.t = 9; p.hit = null; p.speed = 0; p.dir = 0; }
+  for (const p of [H, R]) { p.goal = p.pos.clone(); p.gt = 0; p.swing('fore', -9); p.hit = null; p.speed = 0; p.dir = 0; p.mood = 'focus'; p.gaze = 0; }
   ball.hide(); aim.hide(); ball.hot = 0; toss = null; snap = true;
 }
 
 // ── 動き ──
 const kindFor = (p, c) => (p === H ? c.x < p.pos.x : c.x > p.pos.x) ? 'fore' : 'back';
-const footing = (p, kind, c) => { const o = OFF[kind], s = p === H ? 1 : -1; return V(c.x - s * o.x, 0, c.z - s * o.z); };
+// 打ち方の表と体の側。高さは5段階で測っておき、あいだは混ぜる
+const FORMS = Object.entries({ fore: 'fore', run: 'fore', jump: 'fore', lunge: 'fore', back: 'back', one: 'back', serve: 'serve' }), DY = [-.5, -.25, 0, .25, .5];
+const offset = (form, y, tall = 1) => { y /= tall; const o = OFF[form]; let i = 0; while (i < 3 && y > o[i + 1].y) i++; const u = Math.max(0, Math.min(1, (y - o[i].y) / (o[i + 1].y - o[i].y))); return { o: o[i].clone().lerp(o[i + 1], u), dy: DY[i] + .25 * u }; };
+// 球の高さと、そこまでの遠さで打ち方を選ぶ
+function formFor(p, kind, c, when) { if (kind === 'serve') return kind; if (kind === 'back') return p.look.style === 'hairBack' ? 'one' : 'back'; if (c.y > 1.32) return 'jump'; return Math.abs(c.x - p.pos.x) / Math.max(.2, when - T) > 3.6 ? 'run' : 'fore'; }
+const footing = (p, kind, c, form = kind) => { const { o } = offset(form, c.y, p.root.scale.y), s = p.face ? -p.root.scale.x : p.root.scale.x; return V(c.x - s * o.x, 0, c.z - s * o.z); };
 // 球に合う場所へ走り、当たる時刻に合わせて振る
-function strike(p, kind, c, when) { p.goal = footing(p, kind, c); p.gt = when - (kind === 'serve' ? 1.6 : .12); p.hit = { kind, when }; }
+function strike(p, kind, c, when, form = formFor(p, kind, c, when)) { p.goal = footing(p, kind, c, form); p.gt = when - (kind === 'serve' ? 2 : form === 'run' || form === 'lunge' ? .1 : .2); p.hit = { kind, when, form, dy: offset(form, c.y, p.root.scale.y).dy }; }
 function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, p === H ? -12.6 : 12.6); p.gt = T + 1.3; }
 function move(p, dt) {
-  if (p.hit && T >= p.hit.when + STROKE[p.hit.kind][0][0]) { p.swing(p.hit.kind, p.hit.when - T); p.hit = null; }
+  if (p.hit && T >= p.hit.when + STROKE[p.hit.form][0][0]) { p.swing(p.hit.kind, p.hit.when - T, p.hit.form, p.hit.dy); p.hit = null; }
   const d = p.goal.clone().sub(p.pos).setY(0), left = Math.max(p.gt - T, .05), far = d.length();
   let v = far < .02 ? 0 : Math.min(far / left, p.max);
+  // 振り抜くまでは、その場で踏ん張る
+  if (p.t > -.08 && p.t < .5 && (p.kind === 'fore' || p.kind === 'back' || p.kind === 'serve')) v = 0;
   // 時間に余裕があれば、ゆっくり動き出さず早めに着く
   if (v > .05 && v < 2.2) v = Math.min(2.6, far / .12);
   if (dt > 0) { p.speed += (v - p.speed) * Math.min(1, dt * 11); p.pos.addScaledVector(d.normalize(), Math.min(far, v * dt)); }
+  // 走って来て踏ん張ると、足もとから土ぼこりが立つ
+  const down = p.wl > .55; if (down && !p.down && p.fast > 2.4) fx.puff(p.pos, surface === 'hard' ? 4 : 14, surface === 'hard' ? .12 : .24, d.clone().multiplyScalar(.9)); if (down && !p.down && p.fast > 3) fx.mark(p.pos.clone().addScaledVector(d, .1), d, 7, .045); if (surface === 'clay' && v > 3 && Math.random() < dt * 9) fx.puff(p.pos, 2, .13); p.down = down; p.fast = Math.max(v, (p.fast || 0) * Math.exp(-dt * 5));
   if (v > .2) { const a = Math.atan2(d.x, d.z) - p.face, w = Math.atan2(Math.sin(a), Math.cos(a)); p.dir += (Math.max(-1.75, Math.min(1.75, w)) - p.dir) * Math.min(1, dt * 12); }
 }
+// 打つ所の奥行き。浅い球には前へ駆け込み、深い球には下がる
+const depth = (short, deep) => { const u = Math.random(); return u < short ? rand(7, 8.8) : u < short + deep ? rand(13.6, 14.6) : rand(11.4, 12.6); };
 // ネットを越えるだけの高さ
 function clear(a, b, h) { if (a.z * b.z >= 0) return h; const u = a.z / (a.z - b.z); return Math.max(h, (1.16 - (a.y + (b.y - a.y) * u)) / (4 * u * (1 - u))); }
 // a から打って、c で相手のラケットに当てる。返すのは当たる時刻
@@ -69,34 +84,51 @@ function drive(a, b, d, h) { const c = b.clone().sub(a).setY(0).normalize().mult
 // ネットにかかって落ちる
 async function netted(a, live) {
   const s = sign(a.z), n = V(a.x * .45, .8, s * .07), t = T + .5; ball.fly(T, a, n, t, n, t + .01, .12, 0, true);
-  await until(t); if (!live()) return; pock(.5, 200); ball.fly(T, n, V(n.x + .1, .035, s * .7), T + .42, V(n.x + .25, .05, s * 1.6), T + .8, .05, .12);
+  await until(t); if (!live()) return; ball.fly(T, n, V(n.x + .1, .035, s * .7), T + .42, V(n.x + .25, .05, s * 1.6), T + .8, .05, .12);
 }
 
+// p の前から角度 a だけ回った所に立つ。o は見る中心
+const near = (p, a, dist, y, up, fov, o = p.pos) => { const f = p.face + a; return [V(o.x + Math.sin(f) * dist, y, o.z + Math.cos(f) * dist), V(o.x, up, o.z), fov]; };
+const skull = p => p.root.localToWorld(p.P.J_Bip_C_Head.clone());
+const eyeY = p => (p.P.J_Bip_C_Head.y + .06) * p.root.scale.y;
 const CAM = {
-  rally: () => [V(H.pos.x * .7, 3.9, -21.8), V(H.pos.x * .4, .7, -1), 50],
+  rally: () => { const go = (H.pos.z + 12.6) * .6; return [V(H.pos.x * .72, 3.3, -20.9 + go), V(H.pos.x * .42, 1.15, -1 + go), 47]; },
   // 下の欄に隠れないよう、選手を上に寄せる
-  idle: () => [V(H.pos.x * .55, 5.0, -23.0), V(H.pos.x * .35, -3.4, 0), 56],
-  intro: () => [V(2.9 - Math.min(real, 2) * .5, 1.3, -17.2), V(-.4, 1.4, 6), 46],
-  choice: () => { const b = target?.b; return [V(H.pos.x - 1.05, 2.0, H.pos.z - 3.7), V(H.pos.x * .55 + (b ? b.x * .16 : 0), cam.aspect > .5 ? -2.5 : -1.7, H.pos.z + 16.2), 60]; },
-  serve: () => { const b = target?.b; return [V(H.pos.x - 1.2, 2.3, H.pos.z - 5.4), V(H.pos.x * .4 + (b ? b.x * .16 : 0), -1.2, H.pos.z + 16.2), 60]; },
-  chase: () => { const b = ball.m.position; return [V(b.x * .8 + H.pos.x * .1, Math.max(1.5, b.y + .7), b.z - 5.2), V(b.x * .9, .8, b.z + 5), 54]; },
-  land: () => [V(at.x * .55, 1.0, at.z - 5.2), V((at.x + R.pos.x) / 2, .8, at.z + 1.5), 52],
-  hero: () => [V(H.pos.x + 1.5, 1.35, H.pos.z + 3.6), V(H.pos.x - .05, .65, H.pos.z), 46],
-  lost: () => [V(H.pos.x + 1.0, 1.9, H.pos.z - 4.6), V(H.pos.x - .1, .3, H.pos.z), 48],
+  idle: () => [V(H.pos.x * .55, 4.7, -22.4), V(H.pos.x * .35, -3.4, 0), 56],
+  intro: () => [V(2.6 - Math.min(real, 2) * .5, 1.15, -16.6), V(-.4, 1.4, 6), 46],
+  choice: () => { const b = target?.b; return [V(H.pos.x + (now?.kind === 'back' ? .95 : -1.05), 1.95, H.pos.z - 3.5), V(H.pos.x * .55 + (b ? b.x * .16 : 0), cam.aspect > .5 ? -4 : -3.6, H.pos.z + 16.2), 60]; },
+  serve: () => { const b = target?.b; return [V(H.pos.x - 1.2, 2.2, H.pos.z - 5.2), V(H.pos.x * .4 + (b ? b.x * .16 : 0), -1.2, H.pos.z + 16.2), 60]; },
+  chase: () => { const b = ball.m.position; return [V(b.x * .8 + H.pos.x * .1, Math.max(1.4, b.y + .6), b.z - 4.8), V(b.x * .9, .8, b.z + 5), 54]; },
+  land: () => [V(at.x * .8, .8, at.z - 5.2), V(at.x * .8 + R.pos.x * .2, .85, at.z + 1.5), 54],
+  // 寄り。目・振り抜き・相手の顔・決着
+  eyes: () => H.kind === 'serve' ? near(H, -.95 + orbit * .1, 1.45, eyeY(H) - .3, eyeY(H) + .02, 30, skull(H)) : near(H, -.42 + orbit * .1, 1.25, eyeY(H) - .04, eyeY(H) - .02, 27, skull(H)),
+  swing: () => { const s = now?.kind === 'back' ? 1 : -1; return near(H, s * (.8 - orbit * .55), 3.9, .7 + orbit * .1, 1.1, 46, now ? H.pos.clone().lerp(now.c, .5) : H.pos); },
+  toss: () => near(H, -.9 + orbit * .4, 4.2, .55, 1.65, 50),
+  foe: () => near(R, .4 - orbit * .12, 1.3, eyeY(R) - .03, eyeY(R) - .03, 29, skull(R)),
+  hero: () => near(H, .5 - orbit * .11, 3.0 - Math.min(orbit, 1) * .5, 1.15, .86, 46),
+  // 本拠地・練習・対戦前。ゆっくり左右に揺れる
+  home: () => near(H, .28 + Math.sin(real * .3) * .14, 3.3, 1.3, 1.12, 40),
+  drill: () => near(H, still.a + Math.sin(real * .3) * .08, still.run ? 5 : 4, 1.0, 1.15, 44, still.run ? V(H.pos.x, 0, -10) : still.at),
+  spy: () => near(R, .5 + Math.sin(real * .3) * .08, 4.0, 1.0, 1.15, 44, still.at),
+  court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
+  versus: () => [V(Math.sin(real * .35) * .14, 1.62, -10.9), V(0, 1.2, -7.3), 37],
+  lost: () => near(H, -.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
-function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms; if (running) { step(dt); renderer.render(scene, cam); } }
+function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); if (still && (odd = !odd)) return; last = ms; if (running && !held) { step(dt); renderer.render(scene, cam); } }
 function step(dt) {
-  real += dt; const d = dt * scale; T += d;
+  real += dt; orbit = Math.min(orbit + dt, 4); const d = dt * scale; T += d;
   for (const w of waits.filter(w => (w.real ? real : T) >= w.t)) { waits.splice(waits.indexOf(w), 1); w.go(); }
   if (toss) {
-    const u = Math.min(1, (T - toss.t0) / (toss.t1 - toss.t0)), c = toss.c;
-    if (u > 0) ball.hold(V(c.x + toss.s * .25 * (1 - u), 1.75 + (c.y - 1.75) * u + 4.6 * u * (1 - u), c.z - toss.s * .1 * (1 - u)));
+    const u = Math.min(1, (T - toss.t0) / (toss.t1 - toss.t0)), c = toss.c, p = toss.s > 0 ? H : R;
+    // 手を離れるまでは左手の上
+    if (u <= 0 || !toss.a) { toss.a = p.B.J_Bip_L_Hand.localToWorld(V(.085, .06, 0)); if (T > toss.t0 - .9) ball.hold(toss.a); }
+    if (u > 0) ball.hold(V(toss.a.x + (c.x - toss.a.x) * u, toss.a.y + (c.y - toss.a.y) * u + 3.5 * u * (1 - u), toss.a.z + (c.z - toss.a.z) * u));
     if (u >= 1) toss = null;
   }
-  for (const p of [H, R]) { move(p, d); p.update(d); }
-  ball.update(T, d); aim.update(real); court.update(real, dt);
-  const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : 4.5));
+  for (const p of [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; move(p, d); p.eyes = ball.m.visible ? ball.m.position : null; p.update(d); }
+  ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt);
+  const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : view === 'swing' || view === 'toss' ? 7 : 4.5));
   cam.position.lerp(p, k); look.lerp(l, k); cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(look); snap = false;
   if (jolt > 0 && !calm) { jolt -= dt; cam.position.x += (Math.random() - .5) * jolt * .5; cam.position.y += (Math.random() - .5) * jolt * .5; }
   mini();
@@ -116,19 +148,8 @@ function mini() {
   dot(R.pos, .95, '#24406e'); dot(H.pos, .95, '#fff'); if (ball.m.visible) dot(ball.m.position, .62, '#e4f531');
 }
 
-// ── 音（その場で作る） ──
-let ac, mute = false;
-function pock(v = 1, f = 520) {
-  if (mute) return; try {
-    ac ||= new AudioContext(); if (ac.state === 'suspended') ac.resume(); const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .3, t + .09);
-    g.gain.setValueAtTime(.5 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + .13); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .15);
-  } catch { /* 音が出せない環境 */ }
-}
-function roar(v = 1, len = 2.6) {
-  if (mute || !ac) return; const n = ac.sampleRate * len, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let y = 0;
-  for (let i = 0; i < n; i++) { y += (Math.random() * 2 - 1 - y) * .16; d[i] = y * Math.min(1, i / ac.sampleRate / .25) * (1 - i / n); }
-  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .55 * v; s.connect(g).connect(ac.destination); s.start();
-}
+// 打つ音と、受ける側が軽く跳ぶ動き
+function pop(p, power = 0) { const c = ball.m.visible ? ball.m.position : p.pos; sound.strike(power, p === R, c.x); (p === H ? R : H).split(); }
 
 // ── 絵のカット ──
 const lines = $('lines');
@@ -143,19 +164,19 @@ function rays(on) {
   };
   draw(); if (!calm) rays.id = setInterval(draw, 55);
 }
-function band(name, cls) { const b = document.createElement('div'), i = document.createElement('i'); b.className = 'band ' + cls; i.style.backgroundImage = `url(art/${name}.webp)`; b.append(i); $('cuts').append(b); }
+const bars = on => { $('bars').className = on ? 'on' : ''; };
 function full(name, cls = '') { const b = document.createElement('div'); b.className = `full ${cls} f-${name}`; b.style.backgroundImage = `url(art/${name}.webp)`; $('cuts').append(b); $('mini').hidden = true; post('cut1'); }
-function clearCuts() { $('cuts').replaceChildren(); rays(false); $('mini').hidden = false; post('cut0'); }
+function clearCuts() { $('cuts').replaceChildren(); rays(false); bars(false); $('mini').hidden = false; post('cut0'); }
 function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 const say = t => { $('say').textContent = t; $('say').className = t ? 'on' : ''; };
 function title(t, sub = '') { const e = $('call'); e.replaceChildren(); const b = document.createElement('b'); b.textContent = t; e.append(b); if (sub) { const s = document.createElement('span'); s.textContent = sub; e.append(s); } e.className = 'on'; }
 const untitle = () => { $('call').className = ''; };
 
 // 始めるたびに前の流れを捨てる。返すのは「まだ自分の番か」
-function begin(v) { const my = ++token; waits = []; scale = 1; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
-const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']);
+const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']);
 function aimOf(shot, c) {
   // o は相手のいない側、s は打つ所の側、box はサーブを入れる側
   const o = -sign(R.pos.x), s = sign(c.x), box = -sign(H.pos.x), p = (x, z, d, h) => ({ b: V(x, .035, z), d, h });
@@ -177,63 +198,105 @@ function aimOf(shot, c) {
 // 弾んだ先で相手が追いつく所
 function beyond(a, b) { const far = Math.min(13.4, b.z + (b.z < 4 ? 1.4 : 3)), u = (far - a.z) / (b.z - a.z); return V(a.x + (b.x - a.x) * u, 1, far); }
 
+// 顔への寄り。時間はほとんど止める
+async function closeup(v, ms, live, slow = .05) { const was = scale; scale = slow; view = v; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; await wait(ms); if (!live()) return; clearCuts(); snap = true; scale = was; }
+
 // 最後の1打。end は into（決まる）net（ネット）long（長い）
-async function last1({ mine, end }, from, soft, live) {
-  if (end === 'net') { view = 'rally'; await netted(from, live); if (!live()) return; roar(mine ? .3 : 1); await wait(950); return; }
+async function last1({ mine, end }, from, soft, live, thru) {
+  if (mine && from.z > -10) { H.goal = V(H.pos.x * .7, 0, Math.min(-3.2, H.pos.z + 3.5)); H.gt = T + 1; }
+  if (end === 'net') { const n = netted(from, live); if (thru) { await thru('rally'); if (!live()) return; } else view = 'rally'; await n; if (!live()) return; sound.bounce(!mine); sound.roar(mine ? .3 : 1); await wait(650); return; }
   if (!mine) {
-    if (rival) { scale = .05; full('noa', 'pan'); await wait(620); if (!live()) return; clearCuts(); scale = 1; }
-    const side = -sign(H.pos.x), t = drive(from, V(side * 3.6, .035, -10.6), .62, .5); H.goal = V(side * 1.6, 0, -12.6); H.gt = t + .3;
-    await until(t); if (!live()) return; pock(.6, 300); roar(.5); await wait(900); return;
+    if (rival) { await closeup('foe', 420, live); if (!live()) return; view = 'rally'; scale = PACE; }
+    const side = -sign(H.pos.x), t = drive(from, V(side * 3.6, .035, -10.6), .62, .5); H.goal = V(side * 1.6, 0, -12.6); H.gt = t + .3; H.mood = 'grit';
+    await until(t); if (!live()) return; sound.roar(.5); await wait(600); return;
   }
   const side = -sign(R.pos.x); at = soft ? V(side * 2.6, .035, 2.7) : V(side * 3.72, .035, end === 'long' ? 12.9 : 10.9); ball.hot = 1;
-  const t = drive(from, at, soft ? .95 : .66, soft ? .9 : .45); view = 'chase';
+  const t = drive(from, at, soft ? .95 : .66, soft ? .9 : .45); if (thru) { await thru('chase'); if (!live()) return; } else view = 'chase';
   // 相手は追うが、あと少しで届かない
-  R.goal = soft ? V(at.x * .8, 0, 6.8) : V(at.x - side * 1.2, 0, 12.6); R.gt = t + .3; if (!soft) R.hit = { kind: side < 0 ? 'back' : 'fore', when: t + .45 };
-  await until(t - .15); if (!live()) return; view = 'land';
-  if (end === 'into' && !soft) {
-    scale = .05; if (rival) { full('noa', 'pan'); await wait(700); if (!live()) return; clearCuts(); }
-    band('line', 'mid'); await wait(780); if (!live()) return; clearCuts();
-  }
-  scale = .5; pock(.6, 300); if (end === 'into') { court.cheer(1); roar(1); }
-  await wait(end === 'into' ? 650 : 1000);
+  R.goal = soft ? V(at.x * .8, 0, 6.8) : V(at.x - side * 1.2, 0, 12.6); R.gt = t + .3; R.mood = 'grit'; if (!soft) R.hit = { kind: side < 0 ? 'back' : 'fore', form: side < 0 ? 'one' : 'lunge', dy: 0, when: t + .45 };
+  await until(t - .17); if (!live()) return; view = 'land'; scale = .32; await until(t + .02); if (!live()) return;
+  // 線の上に落ちる瞬間をゆっくり見せる
+  scale = .5; fx.puff(at, 16, .22, V(0, 0, 1.4)); if (end === 'into') { court.cheer(1); sound.roar(1); }
+  await wait(280); if (!live()) return; scale = 1; await wait(end === 'into' ? 340 : 550);
 }
 
 // ── アプリから呼ぶ ──
-const LOOKS = [[0xc8463a, 0x23262e, 0x3a2a22], [0x2f7d5b, 0xf2f2ee, 0x1c1c22], [0xf0b13a, 0x2b3a55, 0x6b4628], [0x6a58a8, 0x2a2a34, 0xc9a25e], [0xe9e4dc, 0x7b2f3a, 0x23232a], [0x2f8fa3, 0x18303a, 0x8a5c34]];
+const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406e, trim: 0xf0b13a, shorts: 0x18294a, shoe: 0xffffff, band: 0xf0b13a, eye: 0xbfe0ff, frame: 0xf0b13a, gear: null, build: [1, 1.03], calm: 'focus' };
+// 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
+const KIND = {
+  power: { build: [1.09, 1.03], calm: 'grit', gears: [null, 'band', 'cap'], styles: ['hairShort', 'hairSpiky'] }, grinder: { build: [.96, .97], calm: 'focus', gears: ['band', 'band', null], styles: ['hairBack', 'hairSpiky', 'hairShort'] },
+  net: { build: [.97, 1.05], calm: 'smile', gears: ['visor', 'visor', 'cap'], styles: ['hairBack', 'hairShort'] }, allRound: { build: [1, 1], calm: 'focus', gears: [null, null, 'cap', 'band'], styles: ['hairShort', 'hairBack', 'hairSpiky'] },
+};
+const SKIN = [0xffefe2, 0xd9a684, 0xfff2e6, 0xb98566, 0xe8bd98, 0x8f5f45], HAIR = [0x8a4a30, 0x2a2730, 0xb87a3c, 0xc9a25e, 0x4a5a7a, 0x5a3340, 0x9aa0a8, 0x30222a], EYE = [0xd8a070, 0x9a7a60, 0xa8d8a0, 0xb8d0ff, 0xa0e0e8];
+// シャツ・差し色・短パン
+const KIT = [[0xc8463a, 0xffffff, 0x23262e], [0x2f7d5b, 0xf6e27a, 0xf2f2ee], [0xf0b13a, 0x2b3a55, 0x2b3a55], [0x6a58a8, 0xffffff, 0x2a2a34], [0xe9e4dc, 0x7b2f3a, 0x7b2f3a], [0x2f8fa3, 0xf6f6f2, 0x18303a], [0x2b2f3a, 0xe4574a, 0x2b2f3a], [0xe58fa0, 0x3a2f4a, 0xf4f0ea], [0xbfd84a, 0x24303f, 0x24303f]];
+function lookOf(id, style) {
+  let n = id * 4 + Object.keys(KIND).indexOf(style); const next = () => { n = n + 0x6d2b79f5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; }, pick = a => a[next() % a.length], k = KIND[style] ?? KIND.allRound, [shirt, trim, shorts] = pick(KIT);
+  return { style: pick(k.styles), hair: pick(HAIR), skin: pick(SKIN), eye: pick(EYE), shirt, trim, shorts, shoe: 0xffffff, band: trim, frame: pick([shirt, trim, 0x222831]), gear: pick(k.gears), gearColor: pick([trim, 0xffffff, shorts]), build: k.build, calm: k.calm };
+}
+let worn = '';
+function cast(foe, style, noa) { const key = `${foe}${style}${noa}`; if (key !== worn) R.paint(noa ? NOA : lookOf(foe, style)); worn = key; }
+function dress(s, indoor) { surface = s; court.dress(surface, indoor); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
+// 終わりなく打ち合う
+async function rallying(live) {
+  let p = H, c = V(rand(-1, 1), 1, -12.2); now = target = toss = null; ball.hide(); ball.hot = 0; home(R, rand(-1, 1)); strike(H, 'fore', c, T + 1); await until(T + 1);
+  while (live()) {
+    if (still) (p === H ? R : H).split(); else pop(p);
+    const q = p === H ? R : H, to = V(rand(-3, 3), rand(.62, 1.42), (q === H ? -1 : 1) * depth(.3, .25)), t = pass(c, to, { d: Math.max(rand(1.35, 1.6), q.pos.distanceTo(to) / 5), h: rand(.9, 1.6) });
+    strike(q, kindFor(q, to), to, t); home(p); await until(t); p = q; c = to;
+  }
+}
 const stage = window.stage = {
-  open({ surface, indoor, foe, noa, top }) {
-    rival = noa; court.dress(surface, indoor); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface];
-    if (noa) R.paint(0x24406e, 0x24406e, 0xdfe6ec); else R.paint(...LOOKS[Math.abs(foe) % LOOKS.length]);
+  open({ surface: s, indoor, foe, style, noa, top }) {
+    dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
-  sound(on) { mute = !on; },
-  stop() { token++; waits = []; running = false; clearCuts(); },
+  // 試合の外の背景。kind は home（本拠地） practice（練習） versus（対戦前）
+  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore' }) {
+    const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'versus' ? .33 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    dress(s, indoor); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+    const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
+    if (kind !== 'practice') {
+      H.face = Math.PI; H.mood = mood;
+      if (kind === 'home') { H.pos.set(0, 0, -6); pose_(H, pose); } else { H.pos.set(.32, 0, -7.6); R.pos.set(-.31, 0, -7.25); pose_(H, 'stand'); pose_(R, noa || style === 'net' ? 'carry' : 'stand'); H.gaze = .1; R.gaze = -.06; }
+      for (const p of [H, R]) p.goal = p.pos.clone(); view = kind; return;
+    }
+    const p = drill === 'spy' ? R : H, g = p === H ? 1 : -1; H.root.visible = p === H; R.root.visible = p === R || drill === 'rally';
+    if (drill === 'rest') { lift = .38; size(); H.face = Math.PI; H.pos.set(0, 0, -6); H.goal = H.pos.clone(); H.mood = 'joy'; pose_(H, 'stand'); view = 'home'; return; }
+    if (drill === 'rally') { view = 'court'; rallying(live); return; }
+    if (drill === 'run') { still.a = .3; still.run = true; view = 'drill'; H.pos.set(-1.2, 0, -10); for (let x = 1.2; live(); x = -x) { H.goal = V(x, 0, -10); H.gt = T + .75; H.mood = 'grit'; await until(T + .9); } return; }
+    const serve = drill === 'serve', side = drill === 'back' ? 1 : -1, form = { spy: 'fore', net: 'lunge' }[drill] ?? drill, z = drill === 'net' ? -4.5 : -11.5, c = V(0, serve ? OFF.serve[2].y : drill === 'net' ? .9 : 1, z * g);
+    still.a = serve ? -.75 : side * .75; still.at = footing(p, serve ? 'serve' : side > 0 ? 'back' : 'fore', c, form).lerp(c.clone().setY(0), .3); view = p === R ? 'spy' : 'drill';
+    while (live()) {
+      const kind = serve ? 'serve' : side > 0 ? 'back' : 'fore', start = footing(p, kind, c, form); if (serve) p.pos.copy(start); let t = T + 2.0; ball.hide();
+      if (serve) toss = { t0: t - .82, t1: t, c, s: 1 }; else { p.goal = start; p.gt = T + .8; await until(T + .5); if (!live()) return; t = pass(V(.6 * g, 1, 11 * g), c, { d: 1.35 }); }
+      strike(p, kind, c, t, form); await until(t); if (!live()) return; toss = null; fx.spark(c, .8); drive(c, V(side * 2.4 * g, .035, (serve ? 5.6 : 9) * g), .6, .5); await until(T + 1.25);
+    }
+  },
+  sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
+  stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
 
   // 勝負どころの合間。打ち合いを続けておく
   async idle() {
-    const live = begin('idle'); let p = H, c = V(rand(-1, 1), 1, -12.2); now = target = toss = null; ball.hide(); ball.hot = 0; home(R, rand(-1, 1)); strike(H, 'fore', c, T + 1); await until(T + 1);
-    while (live()) {
-      pock(.55, 500); const q = p === H ? R : H, to = V(rand(-3, 3), 1, (q === H ? -1 : 1) * rand(11.8, 12.8)), t = pass(c, to, { d: rand(1.35, 1.6), h: rand(.9, 1.6) });
-      strike(q, kindFor(q, to), to, t); home(p); await until(t); p = q; c = to;
-    }
+    await rallying(begin('idle'));
   },
 
   // 勝負どころ。選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m
   async moment(m) {
     const live = begin('rally'), c = V(-m.me[0], 1, -m.me[1]), r = V(-m.foe[0], 1, -m.foe[1]); now = { c }; target = null; T = 0; title(m.title, m.score);
     if (m.turn === 'serving') {
-      c.set(-m.me[0], 2.72, -11.6); place(footing(H, 'serve', c), r.clone().setY(0)); view = 'intro'; now.hit = 2.1; now.kind = 'serve'; strike(H, 'serve', c, now.hit); H.gt = 0;
-      toss = { t0: 1.1, t1: now.hit, c, s: 1 }; await until(1.0); if (!live()) return; untitle(); view = 'serve'; await until(1.62);
+      c.set(-m.me[0], OFF.serve[2].y, -11.6); place(footing(H, 'serve', c), r.clone().setY(0)); view = 'intro'; now.hit = 2.1; now.kind = 'serve'; strike(H, 'serve', c, now.hit); H.gt = 0;
+      toss = { t0: now.hit - .82, t1: now.hit, c, s: 1 }; await until(1.0); if (!live()) return; untitle(); view = 'serve'; await until(1.62);
     } else {
       let t;
       if (m.turn === 'receiving') {
-        const s = V(r.x, 2.72, 11.6); place(V(c.x * .7, 0, -13), footing(R, 'serve', s)); strike(R, 'serve', s, 1.9); R.gt = 0; toss = { t0: .95, t1: 1.9, c: s, s: -1 };
-        await until(1.2); if (!live()) return; untitle(); await until(1.9); if (!live()) return; toss = null; pock(.9, 460); t = pass(s, c, { d: 1.0, serve: true, h: .1 }); home(R);
+        const s = V(r.x, OFF.serve[2].y, 11.6); place(V(c.x * .7, 0, -13), footing(R, 'serve', s)); strike(R, 'serve', s, 1.9); R.gt = 0; toss = { t0: 1.08, t1: 1.9, c: s, s: -1 };
+        await until(1.2); if (!live()) return; untitle(); await until(1.9); if (!live()) return; toss = null; pop(R, 1); t = pass(s, c, { d: 1.0, serve: true, h: .1 }); home(R);
       } else {
         const a = V(-sign(c.x) * 1.2, 1, -12.4); place(V(a.x + .6, 0, -12.8), V(r.x * .3, 0, Math.min(12.6, r.z + 3))); strike(H, 'fore', a, .9);
-        await until(.9); if (!live()) return; pock(.9); t = pass(a, r, { h: 1.2 }); strike(R, kindFor(R, r), r, t); home(H, 0);
-        await until(Math.min(t, 1.5)); if (!live()) return; untitle(); await until(t); if (!live()) return; pock(.9, 460); t = pass(r, c, { d: 1.5, h: 1.1 }); R.goal = V(r.x * .9, 0, r.z); R.gt = T + 1;
+        await until(.9); if (!live()) return; pop(H); t = pass(a, r, { h: 1.2 }); strike(R, kindFor(R, r), r, t); home(H, 0);
+        await until(Math.min(t, 1.5)); if (!live()) return; untitle(); await until(t); if (!live()) return; pop(R); t = pass(r, c, { d: 1.5, h: 1.1 }); R.goal = V(r.x * .9, 0, r.z); R.gt = T + 1;
       }
       now.hit = t; now.kind = c.x < 0 ? 'fore' : 'back'; strike(H, now.kind, c, t); await until(t - .36);
     }
@@ -247,36 +310,41 @@ const stage = window.stage = {
     if (!now) { stage.finish(won); return; }
     const m = now, my = ++token, live = () => my === token, net = NET.has(shot), serve = m.kind === 'serve', tgt = aimOf(shot, m.c); waits = []; aim.hide(); untitle(); say('');
     if (BACK.has(shot)) m.kind = 'back';
-    scale = .012; clearCuts(); band(serve ? 'eyes' : 'shoe', 'top'); await wait(400); if (!live()) return; band(serve ? 'shoe' : 'eyes', 'low'); await wait(580); if (!live()) return;
-    flash(); clearCuts(); rays(true); if (hot) title(name); pock(1.3, 380);
-    full(serve ? 'smash' : net ? 'volley' : m.kind === 'back' ? 'back' : 'impact', hot ? 'hot' : ''); await wait(hot ? 1150 : 800); if (!live()) return;
-    flash(); clearCuts(); untitle();
-    // 絵の裏で、当たる瞬間の姿勢にそろえる
-    toss = null; T = m.hit; H.hit = null; H.pos.copy(footing(H, m.kind, m.c)); H.goal = H.pos.clone(); H.swing(m.kind, 0); scale = 1; jolt = .35; ball.hot = hot ? 1 : 0; pock(1.3, 420);
+    // 1. 目に寄る → 2. 横からゆっくり振り抜く → 3. 当たる瞬間で止める（決め技はここで大きな絵）
+    H.mood = 'focus'; H.gaze = 0; await closeup('eyes', 360, live, .012); if (!live()) return;
+    // 顔に寄っているあいだに、選んだ打ち方の姿勢と立ち位置へ替える
+    const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y).dy); }
+    view = serve ? 'toss' : 'swing'; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; scale = serve ? .72 : .6; if (hot) rays(true);
+    await until(m.hit - .1); if (!live()) return; scale = .3; await until(m.hit); if (!live()) return;
+    toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.sweat(skull(H)); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;
+    if (hot) { flash(); title(name); full(serve ? 'smash' : net ? 'volley' : m.kind === 'back' ? 'back' : 'impact', 'hot'); await wait(650); if (!live()) return; flash(); }
+    ball.hot = hot ? 1 : 0; R.split();
+    // 振り抜くところまで見せて、打ち合いの画面へ
+    const thru = async v => { view = serve ? 'toss' : 'swing'; clearCuts(); bars(true); post('cut1'); $('mini').hidden = true; scale = .8; await until(m.hit + .3); if (!live()) return; clearCuts(); untitle(); snap = true; scale = PACE; view = v; };
     let from = m.c;
     for (const [i, s] of strokes.entries()) {
       const p = s.mine ? H : R, q = s.mine ? R : H; say(s.text);
-      if (i === strokes.length - 1) { await last1(s, from, SOFT.has(shot), live); break; }
-      let to, t; view = 'rally';
+      if (i === strokes.length - 1) { await last1(s, from, SOFT.has(shot), live, i ? null : thru); break; }
+      let to, t; if (i) view = 'rally';
       if (i === 0) {
         to = beyond(from, tgt.b); const u = (tgt.b.z - from.z) / (to.z - from.z), d = Math.max(tgt.d / u, R.pos.distanceTo(to) / 6.2);
         t = T + d; ball.fly(T, from, tgt.b, T + d * u, to, t, clear(from, tgt.b, tgt.h), .55);
       } else {
-        const close = q === H && net; to = V(-sign(q.pos.x) * (close ? 1.4 : 2.7), close ? 1.15 : 1, q === R ? 12.2 : close ? -4.2 : -11.9);
+        const close = q === H && net; to = V(-sign(q.pos.x) * (close ? 1.4 : 2.7), close ? 1.15 : rand(.68, 1.4), q === R ? depth(.3, .3) : close ? -4.2 : -(won ? depth(.75, .1) : depth(.2, .65)));
         t = pass(from, to, { d: Math.max(1.35, q.pos.distanceTo(to) / 5.6), h: 1.1 });
       }
-      strike(q, kindFor(q, to), to, t); if (p === H && net) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else home(p);
-      await until(t); if (!live()) return; pock(1, 480); ball.hot = 0; from = to;
+      strike(q, kindFor(q, to), to, t); if (!i) { await thru('rally'); if (!live()) return; } if (p === H && net) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else home(p);
+      await until(t); if (!live()) return; pop(q, q === H ? 1 : 0); H.mood = 'focus'; ball.hot = 0; from = to;
     }
     if (live()) stage.finish(won);
   },
 
   // 決着の姿。画面を押して飛ばしたときも、ここへ来る
   finish(won) {
-    begin(won ? 'hero' : 'lost'); snap = true; ball.hide(); now = target = toss = null; H.goal = H.pos.clone(); H.hit = R.hit = null; H.swing(won ? 'fist' : 'slump', .3);
-    flash(); if (won) court.cheer(1); full(won ? 'fist' : 'slump', 'slow'); post('done');
+    begin(won ? 'hero' : 'lost'); scale = 1; snap = true; orbit = 0; H.speed = R.speed = 0; H.mood = won ? 'shout' : 'regret'; R.mood = won ? 'regret' : 'joy'; if (won) wait(1500).then(() => { if (view === 'hero' && H.kind === 'fist') H.mood = 'joy'; }); ball.hide(); now = target = toss = null; H.goal = H.pos.clone(); H.hit = R.hit = null; H.swing(won ? 'fist' : 'slump', .3);
+    flash(); if (won) { court.cheer(1); sound.roar(1); } $('mini').hidden = true; post('done');
   },
   // 確かめ用
-  debug: { step, info: () => renderer.info.render, get T() { return T; }, get view() { return view; }, get H() { return H; }, get R() { return R; }, get ball() { return ball; } },
+  debug: { step, get court() { return court; }, free: (p, l, f) => { cam.position.set(...p); look.set(...l); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(look); snap = true; renderer.render(scene, cam); return renderer.domElement; }, sound: sound.loaded, hold: v => { held = v; }, draw: () => { renderer.render(scene, cam); return renderer.domElement; }, info: () => renderer.info.render, get T() { return T; }, get view() { return view; }, get H() { return H; }, get R() { return R; }, get ball() { return ball; } },
 };
 init().then(() => post('ready'), e => { console.error(e); post('failed'); });

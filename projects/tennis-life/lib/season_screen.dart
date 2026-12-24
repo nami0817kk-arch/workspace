@@ -46,6 +46,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   _Place _place = _Place.home;
 
+  /// 試合の画面が前に出ている間は、後ろの3Dを渡しておく。
+  bool _playing = false;
+
   /// 決めた練習と、選びかけの練習。
   Practice? _practice;
   Practice _looking = Practice.forehand;
@@ -73,6 +76,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
     for (final n in artNames) {
       precacheImage(AssetImage(artPath(n)), context);
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // 表紙を見ている間に、3D を読んでおく
+    Stage.instance.warm();
   }
 
   @override
@@ -423,37 +433,50 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   // ---- 本拠地 ----
 
+  /// 主人公の立ち姿と顔。直前の大会・疲れ・調子で変わる。
+  Map<String, Object> _homeScene(Season s) {
+    final (pose, mood) = s.champion
+        ? ('fist', 'joy')
+        : s.fatigue > Season.freshLine
+            ? ('tired', 'grit')
+            : s.form <= -.8
+                ? ('slump', 'regret')
+                : s.form >= .8
+                    ? ('carry', 'joy')
+                    : ('stand', s.gains.isEmpty ? 'focus' : 'smile');
+    return {'kind': 'home', 'surface': Surface.hard.name, 'pose': pose, 'mood': mood};
+  }
+
   Widget _homeView(Season s) {
     final p = _practice, wall = Wall.next(s.rank), gap = wall?.gap(s.points) ?? 0;
     final news = _news(s);
     return poster(
       key: ValueKey('home${s.slot}'),
-      darkText: true,
-      back: [art('home', alignment: const Alignment(0, 1)), sink(const Color(0xf2071a2c), .52, .86)],
+      back: [Backdrop(_homeScene(s), still: art('home', alignment: const Alignment(0, 1))), shade(.34), sink(const Color(0xf2071a2c), .52, .86)],
       top: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(tr('18歳 ${_month(s.month)}・世界', 'Age 18, ${_month(s.month)} · World No.'), style: bold(14)),
+            Text(tr('18歳 ${_month(s.month)}・世界', 'Age 18, ${_month(s.month)} · World No.'), style: bold(14, Colors.white)),
             FittedBox(
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('${s.rank}', style: digits(76).copyWith(height: .95)),
-                if (!english) Text('位', style: bold(20)),
+                Text('${s.rank}', style: digits(76, Colors.white).copyWith(height: .95)),
+                if (!english) Text('位', style: bold(20, Colors.white)),
               ]),
             ),
             if (wall != null) ...[
               const SizedBox(height: 6),
-              Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14).copyWith(height: 1.3)),
+              Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14, Colors.white).copyWith(height: 1.3)),
               const SizedBox(height: 4),
               SizedBox(
                 width: 150,
-                child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x4010202f), color: blueColor),
+                child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
               ),
             ],
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(_usd(s.money), style: digits(29)),
-          Text(tr('残高', 'Balance'), style: bold(14)),
+          Text(_usd(s.money), style: digits(29, Colors.white)),
+          Text(tr('残高', 'Balance'), style: bold(14, Colors.white)),
           const SizedBox(height: 8),
           _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
           _tag(tr('疲労', 'Fatigue'), '${s.fatigue.round()}', s.fatigue > Season.freshLine ? redColor : inkColor),
@@ -566,6 +589,26 @@ class _SeasonScreenState extends State<SeasonScreen> {
           },
       };
 
+  /// 3D で見せる練習。
+  static String _drill(Practice p, Ability? flaw) => switch (p) {
+        Practice.serve => 'serve',
+        Practice.forehand => 'fore',
+        Practice.backhand => 'back',
+        Practice.net => 'net',
+        Practice.running => 'run',
+        Practice.sparring => 'rally',
+        Practice.prepare => 'spy',
+        Practice.rest => 'rest',
+        Practice.flaw => switch (flaw) {
+            Ability.serve => 'serve',
+            Ability.forehand => 'fore',
+            Ability.net => 'net',
+            Ability.footwork || Ability.stamina => 'run',
+            Ability.mental => 'rally',
+            _ => 'back',
+          },
+      };
+
   String _why(Season s, Practice p) => switch (p) {
         Practice.serve => tr('自分のゲームを楽にする', 'Make your own games easy'),
         Practice.forehand => tr('攻めの中心を磨く', 'Sharpen your main weapon'),
@@ -583,9 +626,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return poster(
       key: ValueKey('practice${s.slot}'),
       back: [
-        Align(
-          alignment: Alignment.topCenter,
-          child: FractionallySizedBox(heightFactor: .72, widthFactor: 1, child: art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75))),
+        Backdrop(
+          {'kind': 'practice', 'surface': Surface.hard.name, 'drill': _drill(p, s.flaw), 'noa': p == Practice.prepare},
+          still: ColoredBox(
+            color: deepColor,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: FractionallySizedBox(heightFactor: .72, widthFactor: 1, child: art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75))),
+            ),
+          ),
         ),
         small ? sink(deepColor, .12, .45) : sink(deepColor, .26, .58),
       ],
@@ -900,8 +949,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   /// 対戦の前。上に相手、下に自分。
   Widget _versusView(Season s) {
-    // 見ている間に、3D のコートを読んでおく
-    Stage.instance.warm();
     final r = s.run!, foe = s.opponent, rival = r.rivalNext, past = s.met[foe.id];
     final gap = foe.player.overall - s.hero.overall;
     const shadow = [Shadow(color: Color(0xff071a2c), blurRadius: 10), Shadow(color: Color(0xff071a2c), blurRadius: 4)];
@@ -910,7 +957,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       back: [
         LayoutBuilder(builder: (context, box) {
           final h = box.maxHeight;
-          return Stack(children: [
+          final still = Stack(children: [
             Positioned(
               top: 0,
               left: 0,
@@ -937,6 +984,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
               height: h * .46,
               child: ClipPath(clipper: const _Half(upper: false), child: art('home', alignment: const Alignment(0, .1))),
             ),
+          ]);
+          return Stack(children: [
+            Positioned.fill(
+              child: _playing
+                  ? still
+                  : Backdrop({
+                      'kind': 'versus',
+                      'surface': r.event.surface.name,
+                      'indoor': r.event.trait == Trait.indoor,
+                      'foe': foe.id,
+                      'style': foe.player.style.name,
+                      'noa': rival,
+                    }, still: ColoredBox(color: deepColor, child: still)),
+            ),
+            Positioned.fill(child: shade(.2)),
             Positioned.fill(child: sink(deepColor, .42, .66)),
             Positioned(
               top: h * .35 - 40,
@@ -978,8 +1040,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
   }
 
   void _openMatch(Season s) {
-    final m = s.newMatch();
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(m, onFinished: () => _do(() => s.play(m)))));
+    final m = s.newMatch(), route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, onFinished: () => _do(() => s.play(m))));
+    setState(() => _playing = true);
+    Navigator.of(context).push(route);
+    route.completed.then((_) {
+      if (mounted) setState(() => _playing = false);
+    });
   }
 
   List<Widget> _runResult(Season s) {
