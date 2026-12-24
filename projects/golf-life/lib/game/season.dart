@@ -55,7 +55,6 @@ enum High {
 /// プロの1年。4つの決断と、毎週の試合と、人生の波。
 extension Seasons on Career {
   static const keepRank = 60, upRank = 12, finalRank = 30, majorRank = 8, cut = 22, maxFights = 2;
-  static const _rustFrom = 72;
   static const weeklyIds = {44, 45, 46, 47};
   static const _named = [
     [[22, 23], [24], [25, 26, 27]],
@@ -193,7 +192,7 @@ extension Seasons on Career {
     for (var i = 0; i < n; i++) {
       final some = [for (var k = 0; k < 4; k++) Ability.values[_rng.nextInt(12)]];
       final a = some.reduce((a, b) => hero[a] <= hero[b] ? a : b);
-      hero.grow(a, gainFor(a));
+      hero.grow(a, hero[a] > vessel ? 1 : gainFor(a));
     }
   }
 
@@ -227,7 +226,7 @@ extension Seasons on Career {
         issues.clear();
       case Stance.polish:
         for (final a in hero.best) {
-          hero.grow(a, gainFor(a) + 1);
+          hero.grow(a, hero[a] > vessel ? 2 : gainFor(a) + 1);
         }
         _drill(3);
         hero.grow(Ability.mental, 3);
@@ -406,7 +405,7 @@ extension Seasons on Career {
     if (won && e.grand) _core(Trait.bigWin, bigWinLead);
     _checkDream();
     // 不調とけがを越えて、上位に戻ったら復活
-    if (pit != null && !slumping && !aching && (e.tier == EventTier.main && r.rank <= 3 || e.tier == EventTier.major && r.rank <= 10 || e.tier == EventTier.lower && pit != Pit.fall && won)) _rise(won);
+    if (pit != null && !slumping && !aching && (e.tier == EventTier.main && r.rank <= 7 || e.tier == EventTier.major && r.rank <= 10 || e.tier == EventTier.lower && pit != Pit.fall && won)) _rise(won);
   }
 
   /// 自分で戦った大会のあと。
@@ -626,7 +625,7 @@ extension Seasons on Career {
     // 高い力ほど、保つのがむずかしい。経験を積むと、落ちにくくなる
     final hold = age < 25 ? 2.3 : age < 29 ? 3 : 4;
     for (final a in Ability.values) {
-      hero.grow(a, -max(0, (hero[a] - _rustFrom) / hold).round());
+      hero.grow(a, -((hero[a] - vessel) / hold).clamp(0, 4).round());
     }
     // 若いうちに飛距離から、だんだんアイアン、最後に小技が落ちる。女子は2年早い
     final k = age - (hero.female ? 28 : 30);

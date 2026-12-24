@@ -36,15 +36,12 @@ extension Roads on Career {
 
   // ---- 見通しと、理由 ----
 
-  /// 届くかどうかの、本当の所。0が届く、1が五分、2がまだ遠い。
+  /// 届くかどうかの、本当の所。0が届く、1が見込みはある、2がまだ遠い。線は、一生を何百回も回して合わせた。
   int get _truth {
-    if (touring) {
-      final event = events[(onMain ? 45 : 44) + (hero.female ? 2 : 0)];
-      final edge = event.fit(hero) + _boost - event.field - (onMain ? 1 : 5.5);
-      return edge > 1.5 ? 0 : edge > -2 ? 1 : 2;
-    }
-    final edge = finalTest.fit(hero) - finalTest.field - 4;
-    return edge > 1.5 ? 0 : edge > -2 ? 1 : 2;
+    final e = touring ? events[(onMain ? 45 : 44) + (hero.female ? 2 : 0)] : finalTest;
+    final edge = e.fit(hero) + (touring ? _boost : 0) - e.field;
+    final (sure, some) = !touring ? (-6, -12) : onMain ? (-12, -17) : (-3.5, -9.5);
+    return edge > sure ? 0 : edge > some ? 1 : 2;
   }
 
   /// 年の初めに、2人が見通しを言う。長い付き合いの人ほど当たる。父は、少し甘い。
@@ -70,7 +67,7 @@ extension Roads on Career {
   /// 届かなかった理由を1つと、次にすること。
   String _why(Tournament t) {
     final missed = [for (final d in t.decisions) if (!d.succeeded) d.choice.option.ability];
-    if (t.me.skill - t.event.field > (t.isTest ? 5.5 : 7)) return whyLuck;
+    if (t.gap <= 1 || t.me.skill - t.event.field > -7) return whyLuck;
     if (fatigue >= 6) return whyTired;
     final a = (missed.isEmpty ? demandsOf(t.event) : missed).reduce((x, y) => hero[x] <= hero[y] ? x : y);
     final again = lastWhy == a.index;
@@ -209,6 +206,7 @@ extension Roads on Career {
                 };
     ways.last[3] = ok ? 1 : 0;
     final (_, _, _, _, good, bad) = wayTexts[w.index];
+    if (ok) vessel += w == Way.rebuild ? 10 : 6;
     beats.add(Beat(w.label, ok ? good : bad, ok ? 'dawn' : 'bench'));
     switch (w) {
       case Way.lastYear when !ok:
@@ -282,6 +280,7 @@ extension Roads on Career {
       return;
     }
     if (road == Road.college && roadYears > collegeYears) {
+      vessel += 6;
       beats.add(Beat(collegeEndTitle, collegeEndText, 'grad', options: [
         for (final w in const [Way.trainee, Way.worker]) w.option,
       ], onPick: (k) => _take(Cross.start, const [Way.trainee, Way.worker][k], season)));

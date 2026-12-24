@@ -96,6 +96,7 @@ class Career {
       hero.grow(a, hero.home == Home.range ? -3 : -4);
     }
     start = [...hero.abilities];
+    vessel = (vesselBase + 8 * sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble())).round().clamp(44, 84);
     money = const [60, 30, 20][hero.home.index];
     if (hero.legacy case final l?) {
       // 能力は継がない。親の残したお金と、人のつながりから始まる
@@ -244,6 +245,10 @@ class Career {
   /// いまの道に入った年。プロテストを受けるのをやめたか。理由に挙げた力。
   int roadSince = 3, lastWhy = -1, brokeYear = -9;
   bool noTest = false;
+
+  /// 器。力がこれを超えると、年ごとに戻りやすい。人によって違い、選んだ道が実ると広がる。画面には出さず、見立てににじむ。
+  int vessel = 0;
+  static const vesselBase = 41;
 
   /// 年の初めの見通し。0が届く、1が五分、2がまだ遠い。
   final List<int> outlook = [];
@@ -404,9 +409,9 @@ class Career {
           ? (qualified ? eveNational : evePrefecture)
           : '';
 
-  /// 親や師匠が立った舞台なら、歩き方を聞いて知っている。3代目まで少しずつ効く。
-  double _roots(Event e) => (hero.legacy?.knows(e) ?? false) ? min(hero.gen, 2) * rootBoost : 0;
-  static double rootBoost = 1.6;
+  /// 親や師匠と、その昔の仲間が力を貸してくれる。家の誰かが立った舞台なら、歩き方も聞いて知っている。3代目まで少しずつ効く。
+  double _roots(Event e) => hero.legacy == null ? 0 : min(hero.gen, 2) * rootBoost * (hero.legacy!.knows(e) ? 1 : .6) * switch (e.tier) { EventTier.amateur => .4, EventTier.main => 1.4, _ => 1 };
+  static const rootBoost = 4.0;
 
   Map<String, Past> get _past => {
         for (final m in memories.entries) scenes[m.key].id: (ago: (month - m.value[0]) ~/ 12, ok: m.value[1] == 1, pick: m.value[2], rival: m.value[3]),
@@ -854,7 +859,7 @@ class Career {
       'highs': highs,
       'duels': duels,
       'ways': ways,
-      'road': [wayEnds, roadSince, lastWhy, noTest ? 1 : 0, brokeYear],
+      'road': [wayEnds, roadSince, lastWhy, noTest ? 1 : 0, brokeYear, vessel],
       'outlook': outlook,
       'pupil': pupil,
       'memories': [for (final m in memories.entries) [m.key, ...m.value]],
@@ -973,6 +978,7 @@ class Career {
       ..lastWhy = r[2]
       ..noTest = r[3] == 1
       ..brokeYear = r[4]
+      ..vessel = r[5]
       ..ways.addAll([for (final x in j['ways'] as List) ints(x)])
       ..outlook.addAll(ints(j['outlook']))
       ..pupil.addAll(ints(j['pupil']));
@@ -998,6 +1004,8 @@ class Career {
       return;
     }
     lastTry = false;
+    // 前の版で育てた力が、いきなりしぼまないように
+    vessel = max(vesselBase, hero.abilities.reduce((a, b) => a + b) ~/ 12);
     skips.clear();
     // 18歳の分かれ道は、もう済んでいる
     ways.add([Cross.start.index, (pro ? Way.dive : Way.values.byName(road.name)).index, season, 2]);

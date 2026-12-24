@@ -58,7 +58,7 @@ extension ProLife on Career {
     final playing = quarter != Quarter.off, single = partner < 0;
     final all = <_Scene, bool>{
       _Scene.back2: !touring && road != Road.teacher && turnedPro.contains(2),
-      _Scene.three: !settled && age >= 38 && !slumping && friendship[0].abs() >= 2 && quarter != Quarter.off,
+      _Scene.three: !settled && age >= 35 && !slumping && friendship[0].abs() >= 3 && quarter != Quarter.off,
       _Scene.birth: childYear == -2 && playing,
       _Scene.drift: !single && !married && lonely >= 14,
       _Scene.quarrel: married && lonely >= 16 && playing,

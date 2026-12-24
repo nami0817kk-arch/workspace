@@ -304,14 +304,14 @@ const scenes = [
   Scene('fringe', Phase.putt, (24, 98), (62, 38), [], [
     Patch(Ground.green, 56, 56, 42, 50),
   ], [
-    Option(Ability.wedge, 5, -1, 1, (62, 38), (82, 18), shot: Shot.roll),
+    Option(Ability.wedge, 7, -1, 1, (62, 38), (82, 18), shot: Shot.roll),
     Option(Ability.longPutt, 0, -1, 1, (62, 38), (80, 26)),
     Option(Ability.longPutt, 29, 0, 1, (57, 45), (44, 70)),
   ]),
   Scene('doubleBreak', Phase.putt, (32, 100), (60, 30), [], [
     Patch(Ground.green, 50, 62, 46, 58),
   ], [
-    Option(Ability.shortPutt, 6, -1, 1, (60, 30), (80, 14)),
+    Option(Ability.shortPutt, 8, -1, 1, (60, 30), (80, 14)),
     Option(Ability.longPutt, 28, 0, 1, (56, 38), (40, 60)),
   ]),
   Scene('cliffPar3', Phase.approach, (50, 112), (60, 32), [(50, 124), (50, 108)], [
@@ -319,7 +319,7 @@ const scenes = [
     Patch(Ground.water, 88, 54, 14, 44),
     Patch(Ground.sand, 26, 40, 7, 7),
   ], [
-    Option(Ability.longIron, 10, -1, 2, (60, 33), (82, 42), wind: 5, shot: Shot.high),
+    Option(Ability.longIron, 13, -1, 2, (60, 33), (82, 42), wind: 5, shot: Shot.high),
     Option(Ability.midIron, 25, 0, 1, (48, 36), (27, 41), wind: 3),
     Option(Ability.wood, 26, 0, 1, (52, 28), (54, 10), wind: 2, shot: Shot.low),
   ]),
