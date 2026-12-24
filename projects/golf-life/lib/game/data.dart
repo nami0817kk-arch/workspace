@@ -144,6 +144,8 @@ class Legacy {
     required this.line,
     this.lost = const [],
     this.duel = const [0, 0],
+    this.seen = 0,
+    this.misses = const [],
   });
   final int gen, wins, majors, caddie, money;
 
@@ -160,6 +162,15 @@ class Legacy {
 
   /// 氷室との勝ち負け。
   final List<int> duel;
+
+  /// 家の誰かが立ったことのある舞台。1が下部、2が国内、4が海外。プロテストは、いつも。
+  final int seen;
+
+  /// 親が大事な日に外した場面［場面の番号・大会の番号・年］。
+  final List<List<int>> misses;
+
+  /// 親から聞いて、歩き方を知っている舞台か。
+  bool knows(Event e) => switch (e.tier) { EventTier.amateur => true, EventTier.lower => seen & 1 > 0, EventTier.main => seen & 2 > 0, EventTier.major => seen & 4 > 0 };
 
   /// 親子の宿題になる大会。プロになれなかった人なら、プロテスト。
   Event homework({required bool female}) {
@@ -181,6 +192,8 @@ class Legacy {
         'line': line,
         'lost': lost,
         'duel': duel,
+        'seen': seen,
+        'misses': misses,
       };
 
   factory Legacy.fromJson(Map<String, dynamic> j) {
@@ -198,6 +211,9 @@ class Legacy {
       line: [for (final x in j['line'] as List) (x as List).cast<int>().toList()],
       lost: ((j['lost'] ?? const <int>[]) as List).cast<int>().toList(),
       duel: ((j['duel'] ?? const [0, 0]) as List).cast<int>().toList(),
+      // 前の版の親は、舞台の記録が無い。プロだったなら、下部だけは知っている
+      seen: (j['seen'] ?? (n[2] == 2 ? 0 : 1)) as int,
+      misses: [for (final x in (j['misses'] ?? const <List<int>>[]) as List) (x as List).cast<int>().toList()],
     );
   }
 }
@@ -376,11 +392,11 @@ class Event {
   /// プロテストなら、合格できる順位。ふつうの大会は0。
   final int pass;
 
-  /// 国内ツアーは、毎週の相手がそろって強い。
-  double get field => level - switch (tier) { EventTier.main => 2.4, EventTier.major => 8.5, _ => 7 };
+  /// 相手の平均。一生の厳しさは、ここで決まる（目安は CLAUDE.md。変えたら test/career_test.dart の「道のり」を見る）。
+  double get field => level + switch (tier) { EventTier.main => 4.1, EventTier.major => -6.5, EventTier.lower => 2, _ => pass > 0 ? 6.6 : -7 };
 
-  /// 子どもの、3ホールだけの大会。
-  bool get mini => id == 43;
+  /// 3ホールだけの大会。子どもの日と、氷室と2人だけの日。
+  bool get mini => id == 43 || id == 51;
 
   /// 人生が変わるほどの舞台か。
   bool get grand => tier == EventTier.major || pass > 0 || level >= 90 || (tier == EventTier.amateur && kind == EventKind.big && id != 1 && id != 5 && id != 11);
@@ -431,6 +447,11 @@ const districtOpen = Event(17, EventKind.brief, level: 73, wind: 1, demands: _se
 
 const kidsCup = Event(43, EventKind.big, level: 42, wind: 1, demands: _woods, art: 'woods');
 
+const collegeCup = Event(48, EventKind.brief, level: 74, wind: 1, demands: _hills, art: 'crowd');
+const cityCup = Event(49, EventKind.brief, level: 71, wind: 1, demands: _woods, art: 'woods');
+const amateurCup = Event(50, EventKind.big, level: 78, wind: 1, demands: _test, art: 'crowd');
+const threeHoles = Event(51, EventKind.big, level: 72, wind: 1, demands: _woods, art: 'woods');
+
 /// 番号は、途中保存に使うので変えない。
 const events = [
   springMeet, summerCup, autumnCup, qualifier, nationalCup, prefectureCup, //
@@ -469,6 +490,7 @@ const events = [
   Event(45, EventKind.brief, tier: EventTier.main, purse: 1500, level: 88, wind: 1, demands: _test, art: 'autumn'),
   Event(46, EventKind.brief, tier: EventTier.lower, purse: 90, level: 78, wind: 1, demands: _hills, art: 'woods'),
   Event(47, EventKind.brief, tier: EventTier.main, purse: 900, level: 88, wind: 1, demands: _test, art: 'autumn'),
+  collegeCup, cityCup, amateurCup, threeHoles,
 ];
 
 /// 球がどちらへ外れやすいか。1が右、-1が左、0はどちらでもない。

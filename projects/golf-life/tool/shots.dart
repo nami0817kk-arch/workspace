@@ -1,6 +1,7 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
 // HEIR=1 を付けると、母から継いだ2代目の女の子で撮る。SEED で展開が変わる。
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -19,6 +20,8 @@ import 'package:golf_life/swing.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:golf_life/year.dart';
+
+import '../test/career_test.dart' as auto;
 
 void main() {
   setUpAll(() async {
@@ -134,10 +137,10 @@ void main() {
           await tap(tester, find.text(goMonth));
         } else if (shown(find.byType(SeasonView))) {
           final trouble = career.slumping || career.aching;
-          await once('season', '${career.quarter} ${career.onMain} $trouble');
+          await once('season', '${career.road} ${career.quarter} ${career.onMain} $trouble');
           if (career.canRetire && career.age >= 46) {
-            await tap(tester, find.text(retireOption));
-            await tap(tester, find.text(retireYes));
+            await tap(tester, find.text(career.touring ? retireOption : toTeach));
+            await tap(tester, find.text(career.touring ? retireYes : toTeach).last);
             continue;
           }
           await tap(tester, find.text(career.stances[career.quarter == Quarter.off && career.age % 6 == 0 ? 2 : 1].label));
@@ -145,8 +148,9 @@ void main() {
         } else if (shown(find.byType(BeatView))) {
           final b = career.beats.first;
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
-          final teach = find.text(roadOptions.last);
-          await tap(tester, shown(go) ? go : shown(teach) && career.year > 3 ? teach : within(BeatView, Panel).first);
+          // LAST=1 なら、分かれ道でいちばん下の道を選ぶ
+          final tiles = within(BeatView, Panel);
+          await tap(tester, shown(go) ? go : b.title == crossTitle && Platform.environment['LAST'] == '1' ? tiles.at(b.options.length - 1) : tiles.first);
         } else if (shown(find.text(decisionsHeading))) {
           await once('summary', career.tournament!.event.name);
           await tester.scrollUntilVisible(go, 300, scrollable: within(PlayView, Scrollable).first);
@@ -164,7 +168,7 @@ void main() {
           await take('result');
           await tap(tester, shown(go) ? go : find.text(nextShot));
         } else {
-          shown(find.text(planHeading)) ? await take('plan') : await once('moment', career.tournament!.event.name);
+          shown(find.text(planHeading)) ? await take('plan') : await once('moment', '${career.tournament!.event.name}${career.tournament!.moment?.memory.isNotEmpty}');
           final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
           await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
         }
@@ -180,10 +184,38 @@ void main() {
     });
   }
 
+  // 画面から進めるとプロになれない人生が多いので、自動プレイの途中を抜き出して撮る
+  testWidgets('プロの画面', (tester) async {
+    n = 0;
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(402, 874) * 2;
+    addTearDown(tester.view.reset);
+    final found = <String, String>{}, crosses = <String, String>{};
+    for (var s = 0; s < 40 && found.length < 14; s++) {
+      auto.watch = (c) {
+        if (!c.touring || c.over || c.tournament != null) return;
+        if (c.beats.isEmpty) {
+          found.putIfAbsent('${c.onMain}${c.quarter}${c.stances.any((x) => x.rare)}', () => jsonEncode(c.toJson()));
+        } else if (c.beats.first.title == crossTitle) {
+          crosses.putIfAbsent(c.beats.first.text, () => c.beats.first.options.join('/'));
+        }
+      };
+      auto.live(s, auto.careful);
+    }
+    auto.watch = null;
+    for (final j in found.values) {
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(Career.fromJson(jsonDecode(j) as Map<String, dynamic>))));
+      await warm(tester);
+      await shot('pro_season');
+    }
+    // ignore: avoid_print
+    print(crosses);
+  });
+
   testWidgets('全部の場面の図', (tester) async {
     n = 0;
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1500, 1520);
+    tester.view.physicalSize = const Size(1500, 2280);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

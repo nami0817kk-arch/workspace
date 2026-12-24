@@ -235,4 +235,101 @@ const scenes = [
     Option(Ability.midIron, 11, -1, 1, (48, 30), (72, 42), wind: 1, shot: Shot.low),
     Option(Ability.shortIron, 36, 0, 1, (50, 38), (56, 60), wind: 1),
   ], role: Role.chance),
+  Scene('cliffTee', Phase.tee, (50, 112), (58, 16), [(50, 124), (54, 80), (54, 48), (58, 16)], [
+    Patch(Ground.green, 58, 16, 14, 9),
+    Patch(Ground.water, 16, 60, 17, 44),
+    Patch(Ground.rough, 88, 58, 11, 34),
+  ], [
+    Option(Ability.driveDistance, 14, -1, 2, (55, 36), (28, 50), wind: 4),
+    Option(Ability.driveAccuracy, 6, -1, 1, (54, 54), (84, 56), wind: 2),
+    Option(Ability.wood, 24, 0, 1, (53, 76), (30, 78), wind: 1),
+  ], role: Role.first),
+  Scene('hillTee', Phase.tee, (40, 112), (44, 16), [(40, 124), (40, 82), (42, 48), (44, 16)], [
+    Patch(Ground.green, 44, 16, 14, 9),
+    Patch(Ground.sand, 68, 40, 9, 8),
+    Patch(Ground.rough, 14, 60, 11, 30),
+    Patch(Ground.trees, 92, 84, 8, 26),
+  ], [
+    Option(Ability.driveDistance, 14, -1, 2, (43, 36), (67, 41), wind: 3),
+    Option(Ability.longIron, 7, -1, 1, (41, 60), (16, 58), wind: 1, shot: Shot.low),
+    Option(Ability.wood, 24, 0, 1, (41, 78), (64, 82), wind: 1),
+  ], role: Role.first),
+  Scene('sideHill', Phase.approach, (54, 108), (40, 22), [(60, 122), (54, 78), (42, 22)], [
+    Patch(Ground.green, 42, 24, 18, 12),
+    Patch(Ground.sand, 18, 34, 8, 7),
+    Patch(Ground.water, 78, 40, 13, 18),
+  ], [
+    Option(Ability.midIron, 6, -1, 1, (40, 24), (19, 34), wind: 2),
+    Option(Ability.shortIron, 9, -1, 1, (46, 21), (72, 32), wind: 4, shot: Shot.high),
+    Option(Ability.longIron, 26, 0, 1, (46, 44), (66, 62), wind: 1, shot: Shot.roll),
+  ], role: Role.normal),
+  Scene('backPin', Phase.approach, (46, 110), (52, 16), [(46, 124), (50, 76), (52, 34)], [
+    Patch(Ground.green, 52, 26, 17, 18),
+    Patch(Ground.trees, 52, 3, 26, 5),
+    Patch(Ground.sand, 28, 34, 7, 8),
+  ], [
+    Option(Ability.midIron, 12, -1, 2, (52, 15), (54, 4), wind: 3),
+    Option(Ability.shortIron, 8, -1, 1, (50, 24), (29, 34), wind: 3, shot: Shot.high),
+    Option(Ability.wedge, 25, 0, 1, (51, 42), (66, 54), wind: 1),
+  ], role: Role.normal),
+  Scene('riverSide', Phase.approach, (78, 100), (40, 24), [(52, 122), (52, 80), (42, 26)], [
+    Patch(Ground.green, 42, 24, 17, 11),
+    Patch(Ground.water, 95, 92, 11, 34),
+    Patch(Ground.water, 62, 52, 14, 8),
+    Patch(Ground.rough, 80, 100, 9, 12),
+  ], [
+    Option(Ability.rough, 6, -1, 2, (42, 26), (62, 52), wind: 2),
+    Option(Ability.shortIron, 20, 0, 1, (42, 46), (22, 60), wind: 1, shot: Shot.low),
+    Option(Ability.wedge, 28, 0, 1, (53, 84), (70, 88)),
+  ], role: Role.trouble),
+  Scene('oneFoot', Phase.approach, (24, 96), (60, 22), [(54, 122), (56, 78), (60, 24)], [
+    Patch(Ground.green, 58, 24, 18, 12),
+    Patch(Ground.sand, 20, 98, 12, 10),
+    Patch(Ground.sand, 38, 36, 8, 7),
+    Patch(Ground.trees, 90, 60, 9, 28),
+  ], [
+    Option(Ability.bunker, 5, -1, 2, (59, 24), (39, 37), wind: 1),
+    Option(Ability.midIron, 19, 0, 1, (56, 46), (82, 58), wind: 1, shot: Shot.roll),
+    Option(Ability.wedge, 28, 0, 1, (54, 82), (34, 82)),
+  ], role: Role.trouble),
+  Scene('tailwindChance', Phase.approach, (44, 106), (50, 28), [(44, 124), (46, 80), (50, 30)], [
+    Patch(Ground.green, 50, 30, 23, 15),
+    Patch(Ground.sand, 80, 38, 8, 7),
+    Patch(Ground.rough, 18, 36, 9, 14),
+  ], [
+    Option(Ability.wedge, 13, -1, 1, (50, 29), (78, 38), wind: 3, shot: Shot.high),
+    Option(Ability.midIron, 11, -1, 1, (46, 34), (20, 36), wind: 1, shot: Shot.roll),
+    Option(Ability.wedge, 36, 0, 1, (48, 40), (50, 62), wind: 1),
+  ], role: Role.chance),
+  Scene('fringe', Phase.putt, (24, 98), (62, 38), [], [
+    Patch(Ground.green, 56, 56, 42, 50),
+  ], [
+    Option(Ability.wedge, 7, -1, 1, (62, 38), (82, 18), shot: Shot.roll),
+    Option(Ability.longPutt, 0, -1, 1, (62, 38), (80, 26)),
+    Option(Ability.longPutt, 29, 0, 1, (57, 45), (44, 70)),
+  ]),
+  Scene('doubleBreak', Phase.putt, (32, 100), (60, 30), [], [
+    Patch(Ground.green, 50, 62, 46, 58),
+  ], [
+    Option(Ability.shortPutt, 8, -1, 1, (60, 30), (80, 14)),
+    Option(Ability.longPutt, 28, 0, 1, (56, 38), (40, 60)),
+  ]),
+  Scene('cliffPar3', Phase.approach, (50, 112), (60, 32), [(50, 124), (50, 108)], [
+    Patch(Ground.green, 54, 34, 23, 14),
+    Patch(Ground.water, 88, 54, 14, 44),
+    Patch(Ground.sand, 26, 40, 7, 7),
+  ], [
+    Option(Ability.longIron, 13, -1, 2, (60, 33), (82, 42), wind: 5, shot: Shot.high),
+    Option(Ability.midIron, 25, 0, 1, (48, 36), (27, 41), wind: 3),
+    Option(Ability.wood, 26, 0, 1, (52, 28), (54, 10), wind: 2, shot: Shot.low),
+  ]),
+  Scene('splitPar5', Phase.approach, (56, 112), (44, 16), [(56, 124), (66, 84), (58, 50), (44, 16)], [
+    Patch(Ground.green, 44, 16, 14, 9),
+    Patch(Ground.water, 30, 60, 13, 26),
+    Patch(Ground.sand, 64, 26, 8, 7),
+  ], [
+    Option(Ability.wood, -4, -2, 1, (45, 18), (34, 40), wind: 4),
+    Option(Ability.longIron, 7, -1, 1, (52, 32), (66, 27), wind: 2),
+    Option(Ability.shortIron, 27, 0, 1, (62, 56), (84, 62), wind: 1),
+  ]),
 ];
