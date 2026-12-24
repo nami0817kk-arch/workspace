@@ -116,6 +116,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           onDone: () => setState(() => s.lesson = null));
     }
     if (s.cards.isNotEmpty) return _cardView(s);
+    if (s.rules.isNotEmpty) return _ruleView(s);
     if (s.tv case final slot?) return TvView(slot, fresh: s.bought.contains(Story.gift), onDone: () => _do(() => s.tv = null));
     if (s.finished) {
       if (s.toShow > 0) {
@@ -418,6 +419,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
   // ---- 起きたときだけの画面 ----
 
   /// 「初めて」の場面。新聞の見出しは、このときだけ出る。
+  /// ツアーの決まり。初めて関わったときに1度だけ。
+  Widget _ruleView(Season s) {
+    final r = s.rules.first;
+    return page(
+      key: ValueKey('rule${r.name}'),
+      banner: Scenery('indoor', title: '${r.title}', sub: tr('ツアーの決まり', 'How the tour works'), tall: true),
+      bottom: [NextButton(tr('わかった', 'Got it'), () => _do(() => s.rules.removeAt(0)))],
+      children: [Text('${r.text}', style: const TextStyle(fontSize: 18, height: 1.8))],
+    );
+  }
+
   Widget _cardView(Season s) {
     final c = s.cards.first;
     final first = First.values.firstWhere((f) => f.title.ja == c.title.ja, orElse: () => First.win);
@@ -605,6 +617,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Text(
             [
               if (s.farewell) tr('最後の1年', 'Your final year'),
+              if (s.defending > 0) tr('この回で消える、去年の点：${s.defending}', 'Last year\'s points dropping off: ${s.defending}'),
               '${tr('目標：', 'Goal: ')}${s.goalLabel}${s.goalMet ? tr('（達成）', ' (done)') : ''}',
               if (s.deal case final d?) tr('契約：あと${d.until - s.now}回のうちに${d.target}位', 'Sponsor: No. ${d.target} within ${d.until - s.now} stops'),
             ].join('\n'),
@@ -639,9 +652,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
           onTap: p == null
               ? null
               : () => setState(() {
-                    _poster = 0;
+                    // 出る義務のある月と最終戦は、その大会から見せる
+                    _poster = s.mustPlay(peakOf(s.slot)) || s.finalEight ? s.stops.length - 1 : 0;
                     _posters.dispose();
-                    _posters = PageController();
+                    _posters = PageController(initialPage: _poster);
                     _place = _Place.events;
                   }),
         ),
@@ -736,7 +750,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Practice.running => tr('振られても追いつく足に', 'Legs that reach every ball'),
         Practice.sparring => tr('競った場面に強くなる', 'Get used to tight matches'),
         Practice.prepare => tr('この大会のあいだ、勝負どころが有利になる', 'Better odds on big points at this event'),
-        Practice.rest => tr('疲れを抜く。合間の小さな大会にも出ない', 'Recover. You also skip the minor events'),
+        Practice.rest => tr('疲れを抜く。合間の大会にも出ない', 'Recover. You also skip the events in between'),
         Practice.flaw => '${flawOf(s.flaw!)}',
       };
 
@@ -992,6 +1006,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 10),
         if (fit != 0) Text(fit > 0 ? tr('得意なコート', 'This surface suits you') : tr('苦手なコート', 'A poor fit for your style')),
         if (e.trait case final t?) Text('${t.label}${tr('：', ': ')}${t.note}'),
+        if (s.rank <= e.tier.seeds) Text(tr('シードが付く', 'You are seeded')),
+        if (s.mustPlay(e)) Text(tr('出る義務がある。休むと0点が1年残る', 'Required. Skipping leaves a zero for a year')),
         if (!s.canEnter(e))
           Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(15, sunColor))
         else if (!s.inMain(e))
@@ -1097,8 +1113,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   String? _gapText(Season s) => switch (s.gap) {
         null => null,
-        final g => tr('合間の小さな大会：${g.events}大会で${g.wins}勝${g.losses}敗、+${g.points}点${g.titles > 0 ? '。優勝もした' : ''}',
-            'Minor events in between: ${g.events} played, ${g.wins}-${g.losses}, +${g.points} pts${g.titles > 0 ? ', with a title' : ''}'),
+        final g => tr('合間の大会（${g.tier.label}${g.events > 1 ? 'など${g.events}つ' : ''}）：${g.wins}勝${g.losses}敗、+${g.points}点${g.titles > 0 ? '。優勝もした' : ''}',
+            'In between, ${g.events} ${g.events > 1 ? 'events' : 'event'} (${g.tier.label}): ${g.wins}-${g.losses}, +${g.points} pts${g.titles > 0 ? ', with a title' : ''}'),
       };
 
   /// 対戦の前。上に相手、下に自分。
@@ -1221,7 +1237,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town will not forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You will not forget this town for a while.'), style: bold(16, blueColor)),
         ),
-      if (!r.champion) Text(tr('${r.roundName(r.round)}で敗退', 'Out: ${r.roundName(r.round)}'), style: bold(26, redColor)),
+      if (!r.champion) Text(tr('${r.outAt}で敗退', 'Out: ${r.outAt}'), style: bold(26, redColor)),
       const SizedBox(height: 6),
       _line(tr('順位の点', 'Ranking points'), '+${r.points}'),
       _line(tr('賞金', 'Prize money'), '+${_usd(r.prize)}'),
@@ -1248,7 +1264,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ? tr('世界の10人に、あなたがいる。', 'You are one of the ten best in the world.')
         : s.rank <= Wall.slamMain.rank
         ? tr('4大大会の本戦に、予選なしで立てる場所にいる。', 'You walk straight into the grand slams.')
-        : s.rank <= Wall.tourMain.rank
+        : s.rank <= Tier.t250.mainRank
         ? tr('ツアーの本戦に、予選なしで出られる所まで来た。', 'You have earned direct entry to tour events.')
         : s.rank <= Wall.slamQualifying.rank
             ? tr('4大大会の予選に手が届いた。来年が楽しみだ。', 'Grand slam qualifying is within reach. Next year looks bright.')
@@ -1287,7 +1303,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (s.trophies.isEmpty && s.minorTitles == 0) Text(tr('まだ空っぽ。最初の1つを待っている。', 'Still empty, waiting for the first one.'), style: _note),
         for (final t in s.trophies.reversed.take(6))
           Row(children: [const Icon(Icons.emoji_events, color: Color(0xffc79a1e)), const SizedBox(width: 8), Expanded(child: Text('$t', style: bold(16)))]),
-        if (s.minorTitles > 0) Text(tr('小さな大会の優勝：${s.minorTitles}回', 'Minor event titles: ${s.minorTitles}'), style: _note),
+        if (s.minorTitles > 0) Text(tr('合間の大会の優勝：${s.minorTitles}回', 'Titles in between: ${s.minorTitles}'), style: _note),
         const SizedBox(height: 18),
         Text(tr('今年の年表', 'Your story this year'), style: bold(18)),
         for (final (at, t) in s.timeline.where((t) => t.$1 >= s.year * calendar.length))

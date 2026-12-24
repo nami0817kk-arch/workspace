@@ -66,6 +66,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('練習を終える', 'Finish practice'));
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
+    } else if (s.rules.isNotEmpty) {
+      await tap(t('わかった', 'Got it'));
     } else if (s.tv != null) {
       await tap(t('いつか、あそこへ', 'One day, there'));
     } else if (s.finished && s.toShow > 0) {
@@ -184,10 +186,7 @@ void main() {
       await press(chip('${Practice.prepare.label}'));
       await press(find.byType(NextButton));
       await press(find.text(tr('大会へ', 'Events')));
-      for (final _ in s.stops.skip(1)) {
-        await press(find.byTooltip(tr('次の大会', 'Next')));
-        await tester.pumpAndSettle();
-      }
+      // 出る義務のある大会が、始めから見えている
       expect(find.text('${s.stops.last.title}'), findsOneWidget);
       await press(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
       await press(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
@@ -196,6 +195,18 @@ void main() {
       await press(find.text(tr('練習を終える', 'Finish practice')));
       expect((s.run!.coach, s.run!.trainer), (true, true));
       expect(s.newMatch().known, isNotEmpty);
+      for (final r in Rule.values) {
+        await show(rich()..rules = [r]);
+        expect(find.text('${r.text}'), findsOneWidget);
+      }
+      final top = rich()
+        ..slot = calendar.length - 1
+        ..results = [for (var i = 0; i < 8; i++) (i, 700)];
+      await show(top);
+      await press(find.text(tr('練習', 'Practice')));
+      await press(find.byType(NextButton));
+      await press(find.text(tr('大会へ', 'Events')));
+      expect(find.text('${calendar.last.$2.last.title}'), findsOneWidget);
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
