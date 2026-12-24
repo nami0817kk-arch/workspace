@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { cel, ink, LIGHT } from './look.js';
 
 const Z = -4.7, X = 3.3, H = 2.75;   // 奥の壁・横の壁・天井
-const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]], home: [[1.08, 1.0, .90], [.80, .72, .78]] };
+const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]], home: [[1.08, 1.0, .90], [.80, .72, .78]], living: [[.92, .86, .98], [.52, .50, .74]] };
 
 export function buildRooms(scene) {
   const rooms = {};
@@ -72,5 +72,33 @@ export function buildRooms(scene) {
     // つり下げた明かり
     put(new THREE.CylinderGeometry(.006, .006, .5, 6), 0x3a2f34, .75, H - .25, Z - 1.0); put(new THREE.CylinderGeometry(.05, .2, .17, 20, 1, true), cel(0xe8742c, { side: THREE.DoubleSide, rim: .2 }), .75, H - .55, Z - 1.0, .6); put(new THREE.SphereGeometry(.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), .75, H - .6, Z - 1.0);
   });
-  return name => { for (const [k, g] of Object.entries(rooms)) g.visible = k === name; if (!LIT[name]) return; LIGHT.uLit.value.setRGB(...LIT[name][0]); LIGHT.uShade.value.setRGB(...LIT[name][1]); LIGHT.uRim.value.setRGB(.5, .5, .5); };
+  // 夜の居間。テレビは、古いものと贈ったものを入れ替える
+  const TV = {}, screen = paint(320, 180, () => {}), glass = new THREE.MeshBasicMaterial({ map: screen }); let live = null, drawn = 0;
+  room('living', ['#8f8a9c', '#6f6a80'], '#5a4d55', '#8a6a52', '#745843', ({ put, box, flat }) => {
+    const g = rooms.living, only = (key, f) => { const from = g.children.length; f(); TV[key] = g.children.slice(from); };
+    box(3.0, .42, .5, 0x9a6b45, 0, .21, Z - .34, 1); for (let i = 0; i < 3; i++) { box(.92, .3, .02, 0xb07f55, -.97 + i * .97, .2, Z - .6, .6); box(.14, .02, .02, 0x4a3428, -.97 + i * .97, .28, Z - .62, 0); }
+    only('old', () => { box(1.0, .8, .5, 0x4b4650, 0, .84, Z - .32, 1); put(new THREE.PlaneGeometry(.76, .57).rotateY(Math.PI), glass, -.06, .87, Z - .576); for (let i = 0; i < 2; i++) put(new THREE.CylinderGeometry(.035, .035, .03, 12).rotateX(Math.PI / 2), 0xb9b3b0, .41, .98 - i * .13, Z - .585, .5); for (const s of [-1, 1]) { const m = put(new THREE.CylinderGeometry(.008, .008, .6, 6), 0xb9c3cf, s * .16, 1.5, Z - .3); m.rotation.z = -s * .55; } });
+    only('fresh', () => { box(2.1, 1.22, .07, 0x1b1d26, 0, 1.13, Z - .3, 1); put(new THREE.PlaneGeometry(2.0, 1.125).rotateY(Math.PI), glass, 0, 1.13, Z - .34); box(.7, .05, .28, 0x2a2c36, 0, .45, Z - .3); box(.14, .1, .08, 0x2a2c36, 0, .5, Z - .3); });
+    // 窓の外は夜の町
+    const view = paint(300, 360, (c, w, h) => { const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#1b2550'); s.addColorStop(1, '#5a5a92'); c.fillStyle = s; c.fillRect(0, 0, w, h); c.fillStyle = '#ffe9b0'; for (let i = 0; i < 18; i++) c.fillRect((i * 83) % w, (i * 47) % 160, 3, 3); for (let i = 0; i < 5; i++) { c.fillStyle = '#2a2c50'; c.fillRect(i * 66 - 8, 250 + (i * 31) % 50, 62, h); c.fillStyle = '#ffd98a'; c.fillRect(i * 66 + 10, 285 + (i * 31) % 40, 14, 16); } });
+    flat(.95, 1.2, view, -2.25, 1.65, Z - .02); for (const [w, h, x, y] of [[1.09, .07, 0, .63], [1.09, .07, 0, -.63], [.07, 1.3, .51, 0], [.07, 1.3, -.51, 0], [.045, 1.2, 0, 0]]) box(w, h, .07, 0xd8cfc6, -2.25 + x, 1.65 + y, Z - .05, .5);
+    // 子どものころの写真と、床の明かり
+    for (const [x, y, w, h, bg, col] of [[1.75, 1.78, .5, .38, '#3f8fcb', '#ffffff'], [2.4, 1.55, .36, .46, '#cc6a3f', '#2f6fd6'], [1.85, 1.3, .36, .28, '#74ad4e', '#f0b13a']]) { box(w + .06, h + .06, .03, 0xc9a06a, x, y, Z - .02, .6); flat(w, h, paint(128, 128, (c, a, b) => { c.fillStyle = bg; c.fillRect(0, 0, a, b); c.fillStyle = '#ffdcc0'; c.beginPath(); c.arc(64, 50, 17, 0, 7); c.fill(); c.fillStyle = '#23262e'; c.beginPath(); c.arc(64, 45, 17, Math.PI, 0); c.fill(); c.fillStyle = col; c.fillRect(44, 68, 40, 60); }), x, y, Z - .04); }
+    put(pipe(.02, 1.3), 0x4a4048, 2.75, .65, Z - .5, .5); put(new THREE.CylinderGeometry(.13, .22, .28, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xffdf9e, side: THREE.DoubleSide }), 2.75, 1.4, Z - .5);
+    // 低い机と湯のみ
+    box(1.5, .05, .6, 0xb07f55, 0, .36, Z - 1.5, 1); for (const s of [-1, 1]) for (const t of [-.2, .2]) box(.05, .34, .05, 0x8a5f3a, s * .66, .17, Z - 1.5 + t); for (const x of [-.35, .3]) put(new THREE.CylinderGeometry(.045, .038, .09, 14), x < 0 ? 0xe58f8a : 0x9fc0d8, x, .43, Z - 1.5, .6);
+  });
+  // 画面の中の試合。上から見たコートで、2人が打ち合う
+  const COLOR = { hard: ['#2a5f98', '#3a86c8'], clay: ['#b85a30', '#d9784a'], grass: ['#4f9139', '#76b84f'] };
+  function update(t) {
+    if (!live || t - drawn < .06 && t > drawn) return; drawn = t; const c = screen.image.getContext('2d'), [out, inn] = COLOR[live], X = (x, z) => 160 + x * (58 + z * 34), Y = z => 40 + z * 112;
+    c.fillStyle = '#20304e'; c.fillRect(0, 0, 320, 40); for (let i = 0; i < 150; i++) { c.fillStyle = ['#e4574a', '#f6f2e8', '#f3b63f', '#4f8fd0'][i % 4]; c.fillRect((i * 37) % 320, 6 + (i * 13) % 26 + Math.sin(t * 3 + i) * 1.2, 4, 5); } c.fillStyle = out; c.fillRect(0, 36, 320, 144);
+    const quad = (x0, z0, x1, z1) => { c.beginPath(); c.moveTo(X(x0, z0), Y(z0)); c.lineTo(X(x1, z0), Y(z0)); c.lineTo(X(x1, z1), Y(z1)); c.lineTo(X(x0, z1), Y(z1)); c.closePath(); }; quad(-1, .1, 1, .95); c.fillStyle = inn; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); quad(-.75, .3, .75, .72); c.stroke(); c.fillStyle = 'rgba(250,250,250,.9)'; c.fillRect(X(-1.1, .46), Y(.46) - 9, X(1.1, .46) - X(-1.1, .46), 3); c.fillStyle = 'rgba(20,30,44,.35)'; c.fillRect(X(-1.1, .46), Y(.46) - 6, X(1.1, .46) - X(-1.1, .46), 8);
+    const beat = t / 1.15, n = Math.floor(beat), u = beat - n, spot = i => Math.sin(i * 12.99) * .8, man = (x, z, k, col) => { const px = X(x, z), py = Y(z); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(px, py, 9 * k, 3 * k, 0, 0, 7); c.fill(); c.fillStyle = col; c.fillRect(px - 5 * k, py - 21 * k, 10 * k, 13 * k); c.fillStyle = '#23262e'; c.fillRect(px - 5 * k, py - 9 * k, 4 * k, 9 * k); c.fillRect(px + k, py - 9 * k, 4 * k, 9 * k); c.fillStyle = '#e8b48c'; c.beginPath(); c.arc(px, py - 25 * k, 4.6 * k, 0, 7); c.fill(); };
+    const far = n % 2 ? 1 : 0, a = spot(n), b = spot(n + 1), at = i => spot(i) + (spot(i + 2) - spot(i)) * Math.min(1, u * .5), top = far ? spot(n) + (spot(n + 2) - spot(n)) * u * .5 : spot(n - 1) + (spot(n + 1) - spot(n - 1)) * (.5 + u * .5), low = far ? spot(n - 1) + (spot(n + 1) - spot(n - 1)) * (.5 + u * .5) : spot(n) + (spot(n + 2) - spot(n)) * u * .5;
+    man(top * .9, .08, .8, '#f0b13a'); man(low * .9, 1.0, 1.25, '#ffffff'); const z = far ? .08 + .9 * u : .98 - .9 * u, bx = X((a + (b - a) * u) * .9, z); c.fillStyle = '#eaff5a'; c.beginPath(); c.arc(bx, Y(z) - 12 - 34 * u * (1 - u) * 2, 3.4, 0, 7); c.fill();
+    c.fillStyle = 'rgba(12,28,46,.85)'; c.fillRect(10, 146, 92, 24); c.fillStyle = '#fff'; c.font = '900 13px sans-serif'; c.fillText('6  4  5', 40, 163); c.fillStyle = '#eaff5a'; c.fillRect(18, 153, 10, 10); screen.needsUpdate = true;
+  }
+  const show = (name, { surface = null, fresh = false } = {}) => { live = name === 'living' ? surface : null; for (const [k, l] of Object.entries(TV)) for (const m of l) m.visible = (k === 'fresh') === fresh; for (const [k, g] of Object.entries(rooms)) g.visible = k === name; if (!LIT[name]) return; LIGHT.uLit.value.setRGB(...LIT[name][0]); LIGHT.uShade.value.setRGB(...LIT[name][1]); LIGHT.uRim.value.setRGB(...(name === 'living' ? [.55, .75, 1.25] : [.5, .5, .5])); };
+  return { show, update };
 }

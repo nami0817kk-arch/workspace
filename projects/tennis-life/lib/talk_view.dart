@@ -4,6 +4,7 @@ import 'game/season.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
+import 'year_view.dart';
 
 /// 目の前の人と話す場面。せりふ → 返事を選ぶ → 反応 → 結び。押せばすぐ次へ進む。
 class TalkView extends StatefulWidget {
@@ -21,13 +22,6 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  /// 3D の体の名前（`main.js` の FOLK）
-  String get _body => switch (_talk.who) {
-        Who.coach => widget.season.coach.name,
-        Who.noa => 'noa',
-        Who.trainer => widget.season.newTrainer ? 'trainer2' : 'trainer',
-        Who.mother => 'mother',
-      };
   String get _art => switch (_talk.who) { Who.coach => widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
   List<Line> get _lines => _reply?.back ?? _talk.lines;
@@ -37,8 +31,8 @@ class _TalkViewState extends State<TalkView> {
   @override
   void initState() {
     super.initState();
-    final l = _lines.first;
-    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'who': _body, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
+    final l = _lines.first, s = widget.season;
+    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'venue': homeOf(s.base, s.slot), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
     _act();
   }
 
@@ -77,6 +71,7 @@ class _TalkViewState extends State<TalkView> {
           Who.mother => tr('決勝と4大大会に、母が来てくれるようになった。', 'Mom will come to watch your finals and grand slams.'),
           _ => tr('${w.ja}が、痛みの前ぶれに気づいてくれるようになった。', '${w.en} will now look out for early signs of pain.'),
         },
+      Act.promise => tr('「いつか、一緒に世界を回る」。${w.ja}と約束した。', 'You and ${w.en} made a promise: one day, the world together.'),
       Act.stay => tr('${w.ja}は、もう一度だけ待ってくれる。', '${w.en} will give you one more chance.'),
       Act.leave => tr('${w.ja}と、別々の道を行くことになった。', 'You and ${w.en} go your separate ways.'),
       Act.none => r.warm > 1
