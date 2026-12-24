@@ -57,11 +57,16 @@ class _RetireViewState extends State<RetireView> {
   void _next() => setState(() => _step++);
 
   @override
-  Widget build(BuildContext context) => _step == 0
-      ? _farewell()
-      : _step <= _album.length
-          ? PhotoView(_album[_step - 1], key: ValueKey('life$_step'), home: widget.season.me.nation.home, count: '$_step / ${_album.length}', last: _step == _album.length, onNext: _next)
-          : _record();
+  Widget build(BuildContext context) {
+    // 写真の中では、その年の姿に戻る
+    final s = widget.season, photo = _step > 0 && _step <= _album.length;
+    dressAs(s.me, photo ? _album[_step - 1].age.toDouble() : s.exactAge);
+    return _step == 0
+        ? _farewell()
+        : photo
+            ? PhotoView(_album[_step - 1], key: ValueKey('life$_step'), home: widget.season.me.nation.home, count: '$_step / ${_album.length}', last: _step == _album.length, onNext: _next)
+            : _record();
+  }
 
   Widget _farewell() {
     final s = widget.season;

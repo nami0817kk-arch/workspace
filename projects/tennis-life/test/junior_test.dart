@@ -24,7 +24,7 @@ Season child(int seed) => Season.child(someone(seed), childOf(Spark.values[seed 
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
 (Practice, Event?, Effort) wise(Season s) {
-  final effort = s.growing || s.fatigue > 30 || s.grade < 50 ? Effort.light : Effort.normal;
+  final effort = s.growing || s.fatigue > 30 || s.grade < 45 ? Effort.light : s.fatigue < 16 && s.grade > 55 ? Effort.hard : Effort.normal;
   return (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.grade < 36 ? null : pickEvent(s), effort);
 }
 

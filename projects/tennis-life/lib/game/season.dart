@@ -804,12 +804,16 @@ class Season {
   /// 疲れていると身につかない。
   bool get tooTired => fatigue >= 60;
 
+  /// 子どもの体は、伸びているときと重いときに追い込んでも、身につかない。
+  bool get tooYoung => junior && (growing || load.index >= Load.heavy.index);
+  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -3 : e.gain;
+
   bool talentKnown(Ability a) => insight[a.index] >= insightNeeded;
 
   int gainOf(Ability a, {bool second = false, Effort effort = Effort.normal}) {
     final v = abilities[a.index];
     final base = v < 60 ? 4 : v < 75 ? 3 : v < 80 ? 1 : 0;
-    return (base + talents[a.index].bonus + effort.gain + (coach.focus.contains(a) ? 1 : 0) - (second ? 1 : 0) - (tooTired ? 1 : 0)).clamp(0, max(0, capOf(a) - v));
+    return (base + talents[a.index].bonus + _bonus(effort) + (coach.focus.contains(a) ? 1 : 0) - (second ? 1 : 0) - (tooTired ? 1 : 0)).clamp(0, max(0, capOf(a) - v));
   }
 
   /// 才能ごとの、伸びの天井。
@@ -1061,7 +1065,7 @@ class Season {
         if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
     ];
     for (final (i, a) in worked.indexed) {
-      final by = 3 + effort.gain + (coach.focus.contains(a) ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
+      final by = 3 + _bonus(effort) + (coach.focus.contains(a) ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
       _reach(a, max(1, by) * day.reach, l!);
     }
     for (final a in p.abilities) {
@@ -1079,7 +1083,7 @@ class Season {
     if (p != Practice.flaw) return;
     final a = flaw!;
     insight[a.index] += coach == Coach.yuna ? 6 : 3;
-    flawLeft -= max(1, 2 + effort.gain + day.gain + (coach == Coach.dante ? 1 : 0));
+    flawLeft -= max(1, 2 + _bonus(effort) + day.gain + (coach == Coach.dante ? 1 : 0));
     exposure = 0;
     if (flawLeft > 0) return;
     // 負けて見つけた課題を越えたときだけ、才能の天井を少し破れる
@@ -1474,8 +1478,7 @@ class Season {
     if (flaw != null) exposure = min(4, exposure + 1);
     slot = ending == null ? slot + 1 : months.length;
     if (grounded > 0 && played == null) grounded--;
-    // 子どもの体は、すぐ戻る
-    _tire(junior ? -22 : -15);
+    _tire(-15);
     form *= .7;
     if (trainerAway > 0 && --trainerAway == 0) {
       newTrainer = true;
@@ -1713,7 +1716,7 @@ class Season {
   }
 
   /// 14歳の終わりの、ふつうの能力の合計。
-  static const _expected = 440;
+  static const _expected = 372;
 
   /// 年を取るぶん。足とスタミナ、それから力の順に落ちる。心は経験で育つ。
   void _age() {

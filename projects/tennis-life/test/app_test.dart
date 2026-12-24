@@ -18,10 +18,10 @@ final choices = find.byWidgetPredicate((w) => w is Material && w.shape is Border
 
 final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 
-/// 1年を始めから終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
+/// 名前を決めて12歳から始め、プロの1年目の終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
 Future<void> playYear(WidgetTester tester, {required bool en, required Size size}) async {
   english = en;
-  addTearDown(() => english = false);
+  addTearDown(() => english = herTour = kidLook = false);
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
@@ -44,11 +44,18 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
 
   Finder t(String ja, String e) => find.text(tr(ja, e));
   await tap(t('新しい人生を始める', 'Start a new life'));
-  await tap(t('コーチを選ぶ', 'Choose a coach'));
+  // 女子・フランス・自分で書いた名前・左利き
+  await tap(t('女子', 'Women'));
+  await tap(find.text('${Nation.france.label}'));
+  await tester.enterText(find.byType(TextField).first, 'Mio');
   await tap(find.byType(NextButton));
-  await tap(t('1年を始める', 'Start the year'));
-  var matches = 0;
-  for (var i = 0; i < 600 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
+  await tap(find.text('${Spark.tv.label}'));
+  await tap(find.text('${Hand.left.label}'));
+  await tap(find.text('${groundOf(Surface.clay)}'));
+  expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
+  expect((herTour, kidLook), (true, true));
+  var matches = 0, asked = 0;
+  for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
@@ -72,13 +79,22 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('いつか、あそこへ', 'One day, there'));
     } else if (s.finished && s.toShow > 0) {
       await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
+    } else if (s.leavingHome && s.talk == null) {
+      await tap(t('18歳へ', 'On to age 18'));
+      await tap(find.byType(NextButton));
+      await tap(t('プロになる', 'Turn pro'));
+      expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, true));
+      expect(matches, greaterThan(0));
+      matches = 0;
+    } else if (s.finished && s.junior && s.talk == null) {
+      await tap(t('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'));
     } else if (s.finished && s.talk == null) {
       await tap(find.text('${Aim.rival.label}'));
       await tap(t('これで来年へ', 'Set for next year'));
       expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
     } else if (s.run != null) {
       await tap(s.run!.over
-          ? s.slot + 1 < calendar.length
+          ? s.slot + 1 < s.months.length
               ? t('次の月へ', 'Next month')
               : t('1年の終わりへ', 'End of the year')
           : matches < 3
@@ -96,13 +112,29 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.needsCare) {
       await tap(find.text('${Care.values[s.slot % 3].label}'));
     } else {
-      final p = Practice.values[(s.slot * 2) % Practice.values.length];
-      await tap(t('練習', 'Practice'));
-      await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
-      if (s.slot == 1) await tap(find.textContaining('${Effort.hard.label}\n'));
-      await tap(find.byType(NextButton));
-      await tap(t('大会へ', 'Events'));
-      if (s.slot == 4 && p != Practice.prepare || !s.canPay(s.stops.first)) {
+      final turn = Practice.values[(s.slot * 2) % Practice.values.length];
+      // 出られる大会が無い月は、備えようがない
+      final p = turn == Practice.prepare && !s.canEnter(s.stops.first) ? Practice.rest : turn;
+      // 遠い大会を母に頼む所を、必ず通る
+      if (s.junior && s.slot == 1 && asked == 0) s.results = [(s.now - 1, 160)];
+      // 母に頼んだあとは、選んだ練習のまま、大会を選ぶ所に戻っている
+      if (find.byTooltip(tr('次の大会', 'Next')).evaluate().isEmpty) {
+        await tap(t('練習', 'Practice'));
+        await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
+        if (s.slot == 1) await tap(find.textContaining('${Effort.hard.label}\n'));
+        await tap(find.byType(NextButton));
+        await tap(t('大会へ', 'Events'));
+      }
+      final ask = t('母に頼む', 'Ask Mom');
+      if (asked < 2 && s.stops.any(s.mustAsk)) {
+        for (var n = 0; n < 3 && ask.evaluate().isEmpty; n++) {
+          await tap(find.byTooltip(tr('次の大会', 'Next')));
+        }
+        asked++;
+        await tap(ask);
+        continue;
+      }
+      if (s.slot == 4 && p != Practice.prepare || !s.canPay(s.stops.first) || !s.canEnter(s.stops.first)) {
         for (final _ in s.stops) {
           await tap(find.byTooltip(tr('次の大会', 'Next')));
         }
@@ -111,7 +143,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     }
   }
   expect(kept!.finished, isTrue);
-  expect(matches, greaterThan(0));
+  expect(min(matches, asked), greaterThan(0));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
@@ -120,7 +152,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
 void main() {
   for (final en in [false, true]) {
     for (final size in const [Size(320, 568), Size(402, 874), Size(1032, 1376)]) {
-      testWidgets('1年を最後まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
+      testWidgets('12歳からプロの1年目まで遊べる（${en ? '英語' : '日本語'} ${size.width.toInt()}）', (t) => playYear(t, en: en, size: size));
     }
   }
 
@@ -146,7 +178,7 @@ void main() {
     await press('新しい人生を始める');
     await press('新しく始める');
     expect(kept, isNull);
-    expect(find.text('あなたの型'), findsOneWidget);
+    expect(find.text('あなたのこと'), findsOneWidget);
   });
 
   testWidgets('連れて行く人・契約・離脱・初めての場面も崩れない', (tester) async {
@@ -210,7 +242,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...decembers]) {
+      for (final talk in [...talks, ...decembers, ...childhood, ...requests]) {
         for (final r in talk.replies) {
           final s = rich();
           if (talk.coach case final c?) s.coach = c;

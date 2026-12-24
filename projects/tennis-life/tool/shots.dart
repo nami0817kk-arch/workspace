@@ -61,9 +61,71 @@ void main() {
       await shot('0b_cover', Season(heroes.first), cover: true);
       await shot('1_start', null);
       await press(find.byType(NextButton));
-      await snap('1b_coach');
+      await snap('1b_child');
+      await press(find.text('${Spark.racket.label}'));
+      await press(find.text('${Hand.right.label}'));
+      await snap('1c_child');
+      await shot('1d_small', null, width: 320, height: 568);
       await press(find.byType(NextButton));
-      await snap('1c_goal');
+      await press(find.text('${Spark.racket.label}'));
+      await press(find.text('${Hand.right.label}'));
+      await snap('1e_small');
+
+      // 12〜14歳
+      const me = Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), woman: true, likes: Surface.clay, spurt: 13);
+      Season kid() => Season.child(me, childOf(Spark.wall, Hand.right, Surface.clay), random: Random(4))..talk = null;
+      await shot('k0_cover', kid(), cover: true);
+      await shot('k1_home', kid());
+      await press(find.text(tr('練習', 'Practice')));
+      await press(find.byType(NextButton));
+      await press(find.text(tr('大会へ', 'Events')));
+      await snap('k2_event');
+      await shot('k3_ask', kid()
+        ..slot = 2
+        ..results = [(-54, 160)]);
+      await press(find.text(tr('練習', 'Practice')));
+      await snap('k3_practice');
+      await press(find.byType(NextButton));
+      await press(find.text(tr('大会へ', 'Events')));
+      for (var i = 0; i < 3 && find.text(tr('母に頼む', 'Ask Mom')).evaluate().isEmpty; i++) {
+        await press(find.byTooltip(tr('次の大会', 'Next')));
+      }
+      await snap('k4_ask');
+      await shot('k5_meet', kid()..cards = [Chapter(First.meet.title, fill(First.meet.text, const Say('全国ジュニア', 'National Juniors'), Roster.rivalName), First.meet.headline)]);
+      final grown = kid();
+      void growUp() {
+        while (!grown.finished) {
+          grown.cards.clear();
+          if (grown.run != null) {
+            grown.run!.over ? grown.leave() : grown.skip();
+          } else if (grown.story != null) {
+            grown.answer(true);
+          } else if (grown.talk case final t?) {
+            grown.reply(t.replies.first);
+          } else if (grown.needsCare) {
+            grown.decideCare(Care.guard);
+          } else {
+            grown.plan(grown.out > 0 ? Practice.rest : Practice.serve, grown.out > 0 ? null : grown.stops.where(grown.canEnter).lastOrNull);
+          }
+        }
+        grown
+          ..cards.clear()
+          ..lesson = null
+          ..toShow = 0;
+        if (grown.talk case final t?) grown.reply(t.replies.first);
+      }
+
+      growUp();
+      await shot('k6_end', grown);
+      grown.nextYear();
+      growUp();
+      grown.nextYear();
+      growUp();
+      await shot('k7_pro', grown);
+      await press(find.byType(NextButton));
+      await snap('k8_coach');
+      grown.turnPro(Coach.mira, Goal.title);
+      await shot('k9_eighteen', grown..talk = null);
 
       Finder chip(String label) => find.widgetWithText(InkWell, label);
       Future<void> events() async {

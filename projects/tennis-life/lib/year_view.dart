@@ -14,6 +14,20 @@ Map<String, Object> venueOf(Event e, {bool fans = false}) => {
       'fans': fans,
     };
 
+/// 絵・名前・3D を、[age] 歳の主人公に合わせる。3D の場面より先に呼ぶ。
+void dressAs(Me me, double age, {bool cover = false}) {
+  herTour = me.woman;
+  kidLook = age < 18 && !cover;
+  final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);
+  Stage.instance.me({
+    'woman': me.woman,
+    'side': me.lefty ? -1 : 1,
+    'size': me.heightAt(age) / (me.woman ? 170 : 180),
+    'age': age.floor(),
+    if (age < 18) ...{'noa': peers, 'foe': peers},
+  });
+}
+
 /// 本拠地の姿（`tool/match3d/base.js`）。[month] で空と木が変わる。[base] は [Season.base] と、直した町のコートの 3。
 Map<String, Object> homeOf(int base, int month, {bool eve = false}) => {
       'land': const ['home', 'field', 'hill', 'home'][base],

@@ -22,7 +22,7 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  String get _art => switch (_talk.who) { Who.coach => widget.season.junior ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
+  String get _art => switch (_talk.who) { Who.coach => widget.season.coach == Coach.alone ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
   List<Line> get _lines => _reply?.back ?? _talk.lines;
   bool get _over => _reply != null && _at == _lines.length;

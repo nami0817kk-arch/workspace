@@ -112,7 +112,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
-    _look(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9);
+    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover);
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
     if (s.lesson case final l?) {
@@ -147,20 +147,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s) };
-  }
-
-  /// 絵・名前・3D を、いまの主人公に合わせる。
-  void _look(Me me, double age) {
-    herTour = me.woman;
-    kidLook = age < 18 && !_cover;
-    final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);
-    Stage.instance.me({
-      'woman': me.woman,
-      'side': me.lefty ? -1 : 1,
-      'size': me.heightAt(age) / (me.woman ? 170 : 180),
-      'age': age.floor(),
-      if (age < 18) ...{'noa': peers, 'foe': peers},
-    });
   }
 
   // ---- 表紙と、始める前 ----
@@ -271,7 +257,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               const SizedBox(height: 14),
               Row(children: [
                 for (final w in const [false, true])
-                  Expanded(child: _pick(w ? tr('女子', 'Women\'s tour') : tr('男子', 'Men\'s tour'), on: w == _woman, onTap: () => setState(() {
+                  Expanded(child: _pick(w ? tr('女子', 'Women') : tr('男子', 'Men'), on: w == _woman, onTap: () => setState(() {
                         _woman = w;
                         _suggest();
                       }))),
@@ -340,7 +326,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         top: Row(children: [
           RoundBack(() => setState(() => _step--)),
           const SizedBox(width: 12),
-          Text(tr('幼い頃　$step / 3', 'Childhood  $step / 3'), style: bold(15, Colors.white).copyWith(shadows: inkShadow)),
+          Flexible(child: Text(tr('幼い頃　$step / 3', 'Childhood  $step / 3'), style: bold(15, Colors.white).copyWith(shadows: inkShadow))),
         ]),
         bottom: [
           Text(text, style: bold(21, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
@@ -1071,6 +1057,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (p == Practice.rest) return null;
     if (s.load == Load.limit) {
       return (tr('${s.trainerName}「止めておけ。身につかないし、体を痛める」', '${s.trainerName}: "Don\'t. You won\'t learn, and you\'ll get hurt."'), false);
+    }
+    if (s.tooYoung) {
+      return (
+        s.growing ? tr('背が伸びている。今は、追い込んでも身につかない', 'You are growing. Going all out will not sink in right now.') : tr('体が重い。追い込んでも身につかない', 'Heavy legs. Going all out will not sink in.'),
+        false
+      );
     }
     if (s.stuck == p) return (tr('前に噛み合わなかった練習。今度は越えられる', 'It would not click last time. Now it will.'), true);
     final (grasp, off) = s.chancesOf(p);
