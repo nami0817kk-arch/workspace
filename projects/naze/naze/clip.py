@@ -8,6 +8,7 @@ short1.py に書くもの:
     LINES = [dict(id="s1", text="…", src="a3", open="fact"), …, dict(id="s9", text="…", src="f15", answer=True)]
         src は本編の行の id。その行が始まる所から、ショートの語りの長さぶん切り出す。
         src="a3+2" のように足すと、その行の頭から 2 秒あとから切り出す。
+        x=640 のように書くと、切り出す左端を変えられる(0〜720、書かなければ真ん中の 360)。見せたい物が端にある場面で使う。
 書き出しは out/<short1.py のある題材>_<short1>/<同じ名前>.mp4。点検(qc.json)まで書くので、そのまま naze.upload に渡せる。
 """
 from __future__ import annotations
@@ -87,7 +88,7 @@ def build(spec_path: Path) -> Path:
             card(m.QUESTION, p).save(png)
             a, b = cuts[k], cuts[k + 1]
             seg = out / f"seg_{i:02d}_{k}.mp4"
-            vf = (f"[0:v]crop={CROP[2]}:{CROP[3]}:{CROP[0]}:{CROP[1]},scale={CW}:{CH},setsar=1,setpts=PTS-STARTPTS[c];"
+            vf = (f"[0:v]crop={CROP[2]}:{CROP[3]}:{m.LINES[i].get('x', CROP[0])}:{CROP[1]},scale={CW}:{CH},setsar=1,setpts=PTS-STARTPTS[c];"
                   f"color=c=0x081024:s={W}x{H}:r={FPS}[bg];[bg][c]overlay=0:{CLIP_Y}:shortest=1[v];[v][1:v]overlay=0:0,format=yuv420p")
             subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-ss", f"{st + (a - t0):.3f}", "-t", f"{b - a:.3f}", "-i", str(mp4),
                             "-i", str(png), "-filter_complex", vf, "-r", str(FPS), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "20", str(seg)], check=True)
