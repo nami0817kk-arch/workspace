@@ -61,6 +61,9 @@ class Beat {
 
   /// 人生の大きな場面。絵を画面いっぱいに見せる。
   final bool big;
+
+  /// 1枚で見せて、押すまで待つか。ほかは部屋の吹き出しに出る。
+  bool get stops => big || options.isNotEmpty;
 }
 
 /// 人生を変えた経験を、芯にするかを選ぶ場面。続けて2つ来ることがあるので、入れ替わるものは見せるときに決める。
@@ -132,9 +135,9 @@ class Career {
     beats
       ..add(_childhood(kidsLostTitle, hero.legacy == null ? kidsLostText : heirLostText(hero.legacy!.duel[0], hero.legacy!.duel[1]), 'walk', childTexts[1], _childGrow[1], big: true))
       ..add(_childhood(middleTitle, middleText, 'dawn', childTexts[2], _childGrow[2]))
-      ..add(Beat(openingTitle, openingText, 'spring'));
+      ..add(Beat(openingTitle, openingText, 'spring', big: true));
     if (hero.legacy case final l?) {
-      beats.add(Beat(legacyTitle, '${legacyTexts[l.kind]}\n\n${homeworkText(homework!.name, l.lost)}', 'walk'));
+      beats.add(Beat(legacyTitle, '${legacyTexts[l.kind]}\n\n${homeworkText(homework!.name, l.lost)}', 'walk', big: true));
       if (hero.era > 0) beats.add(Beat(eraTitle, eraTexts[hero.era], const ['spring', 'summer', 'autumn'][hero.era]));
     }
     _budget();
@@ -339,8 +342,10 @@ class Career {
 
   /// 今月のおすすめ3つ。最後の数字は [suggestTags] の番号。
   List<(Practice, Spend, int)> get suggestions {
-    final demands = [...demandsOf(next.$1)]..sort((a, b) => hero[a].compareTo(hero[b]));
-    final weak = Ability.values.reduce((a, b) => hero[a] <= hero[b] ? a : b), tired = fatigue >= 4;
+    // 課題と同じ練習、1つ目と同じ練習は並べない
+    final issue = issues.firstOrNull?.ability;
+    final demands = [for (final a in demandsOf(next.$1)) if (a != issue) a]..sort((a, b) => hero[a].compareTo(hero[b]));
+    final weak = Ability.values.where((a) => a != issue && a != demands.first).reduce((a, b) => hero[a] <= hero[b] ? a : b), tired = fatigue >= 4;
     final ball = training.keys.firstOrNull ?? (learnable.isEmpty ? null : learnable[month ~/ 3 % learnable.length]);
     // まだ付き合いの浅い人から
     final people = [for (final s in spends) if (!const [Spend.rest, Spend.work, Spend.coach].contains(s)) s]
@@ -354,7 +359,7 @@ class Career {
               : (TrainAbility(demands.last), Spend.work, 0),
       tired
           ? (TrainAbility(weak), Spend.rest, 3)
-          : (TrainAbility(weak == demands.first ? demands[1] : weak), issues.isEmpty && ball != null && people.length > 1 ? people[1] : people.first, 4),
+          : (TrainAbility(weak), issues.isEmpty && ball != null && people.length > 1 ? people[1] : people.first, 4),
     ];
   }
 
@@ -704,6 +709,7 @@ class Career {
       beats.add(Beat(e.pass > 0 ? testResult(e.name, record.passed) : briefTitle(e.name, rank), 
           e.pass > 0 ? testText(record.passed, rivalShort[t.rivalWho], rivalRank) : briefText(rank, rivalShort[t.rivalWho], rivalRank),
           e.pass > 0 ? (record.passed ? 'test' : 'bench') : rank <= 3 ? 'win' : rank > 15 ? 'bench' : e.art,
+          big: e.pass > 0 || rank == 1,
           gains: [if (e == qualifier || e == qualifier2) qualified ? qualifiedText : notQualifiedText]));
     }
 
@@ -824,12 +830,12 @@ class Career {
     }
     if (lastTry) {
       lastTry = false;
-      beats.add(Beat(failedTitle, lastFail, 'lesson'));
+      beats.add(Beat(failedTitle, lastFail, 'lesson', big: true));
       _nextQuarter();
       return;
     }
     turnedPro.addAll([for (final MapEntry(key: who, value: ok) in others.entries) if (ok) who]);
-    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench'));
+    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench', big: true));
     if (was == Road.student) {
       month = 32;
       fatigue = 0;

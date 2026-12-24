@@ -40,9 +40,8 @@ class Choice {
   final double percent;
   final List<Mark> marks;
 
-  String _top(bool good) => marks.where((m) => m.good == good).reduce((a, b) => a.power >= b.power ? a : b).text;
-  String get edge => _top(true);
-  String get risk => _top(false);
+  /// 札に書く1行。良し悪しの、大きいほう。
+  Mark get key => marks.reduce((a, b) => a.power >= b.power ? a : b);
 
   double get focused => min(95, percent + Tournament.focusPower);
   Odds odds({bool focus = false}) => Odds.of(focus ? focused : percent);

@@ -4,24 +4,38 @@ import 'family.dart';
 import 'game/career.dart';
 import 'game/data.dart';
 import 'room.dart';
+import 'season_view.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 帯の右はし。選手・人・記録を見る。
-class SelfButton extends StatelessWidget {
-  const SelfButton(this.career, {super.key});
+const _tabIcons = [Icons.sports_golf, Icons.people_alt_outlined, Icons.menu_book_outlined];
+
+/// 部屋のいちばん下に、いつも置く。選手・人・記録を1回で開く。
+class SelfBar extends StatelessWidget {
+  const SelfBar(this.career, {super.key});
   final Career career;
 
   @override
-  Widget build(BuildContext context) => TextButton(
-        style: TextButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(horizontal: 12)),
-        onPressed: () => showSelf(context, career),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [Portrait(career.hero.art('hero'), size: 30), const SizedBox(width: 6), Text(myself, style: bold(13, Colors.white))]),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(color: card, border: Border(top: BorderSide(color: line))),
+        child: SafeArea(
+          top: false,
+          child: Row(children: [
+            for (final (i, t) in selfTabs.indexed)
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 52), padding: EdgeInsets.zero, shape: const RoundedRectangleBorder()),
+                  onPressed: () => showSelf(context, career, i),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(_tabIcons[i], size: 22, color: turf), Text(t, style: bold(12, turf))]),
+                ),
+              ),
+          ]),
+        ),
       );
 }
 
-/// 選手・人・記録の3つ。
-void showSelf(BuildContext context, Career c) => showModalBottomSheet<void>(
+/// 選手・人・記録の3つ。切り替えと閉じるは、親指の届く下に置く。
+void showSelf(BuildContext context, Career c, [int tab = 0]) => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -30,19 +44,15 @@ void showSelf(BuildContext context, Career c) => showModalBottomSheet<void>(
         heightFactor: .96,
         child: DefaultTabController(
           length: selfTabs.length,
+          initialIndex: tab,
           child: Column(children: [
-            TabBar(
-              labelStyle: title(17),
-              labelColor: turf,
-              unselectedLabelColor: sub,
-              indicatorColor: turf,
-              tabs: [for (final t in selfTabs) Tab(text: t)],
-            ),
+            const SizedBox(height: 8),
             Expanded(
               child: TabBarView(children: [
-                _Player(c),
+                _page(_player(c)),
                 _page(_people(c)),
                 _page([
+                  if (c.seasonal && c.road != Road.teacher) SeasonBook(c),
                   TraitLine(yen(c.money), c.seasonal ? '' : c.hero.home.label, head: moneyHeading),
                   ...recordRows(c),
                   ...deedRows(c),
@@ -52,11 +62,28 @@ void showSelf(BuildContext context, Career c) => showModalBottomSheet<void>(
                 ]),
               ]),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
-                child: FilledButton(onPressed: () => Navigator.of(sheet).pop(), child: const Text(closeLabel)),
+            DecoratedBox(
+              decoration: const BoxDecoration(color: card, border: Border(top: BorderSide(color: line))),
+              child: SafeArea(
+                top: false,
+                child: Row(children: [
+                  Expanded(
+                    child: TabBar(
+                      dividerHeight: 0,
+                      labelPadding: EdgeInsets.zero,
+                      labelStyle: bold(12),
+                      labelColor: turf,
+                      unselectedLabelColor: sub,
+                      indicatorColor: turf,
+                      tabs: [for (final (i, t) in selfTabs.indexed) Tab(height: 52, icon: Icon(_tabIcons[i], size: 22), iconMargin: EdgeInsets.zero, text: t)],
+                    ),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(minimumSize: const Size(92, 52)),
+                    onPressed: () => Navigator.of(sheet).pop(),
+                    child: Text(closeLabel, style: title(16, clay)),
+                  ),
+                ]),
               ),
             ),
           ]),
@@ -73,85 +100,65 @@ List<Object> _now(Career c) => [c.hero.family, c.hero.given, c.hero.female ? 1 :
 /// 打てる球が、どのクラブのものか。
 const _shots = {Trait.fullSwing: Club.driver, Trait.lowShot: Club.iron, Trait.highStop: Club.wedge, Trait.bumpRun: Club.wedge, Trait.linePutt: Club.putter};
 
-class _Player extends StatefulWidget {
-  const _Player(this.career);
-  final Career career;
-
-  @override
-  State<_Player> createState() => _PlayerState();
+/// 体と芯と、5つの力。細かい力まで、開かずに見える。
+List<Widget> _player(Career c) {
+  final h = c.hero;
+  return [
+    Row(children: [
+      Image.asset(artPath(h.female ? 'back_f' : 'back_m'), height: 150, excludeFromSemantics: true),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(h.kindName, style: title(15, turf)),
+          Text(h.fullName, style: bold(21)),
+          Text([ageLabel(c.age), heightLabel(h.height(c.age)), h.build.label].join('　'), style: bold(13.5)),
+          const SizedBox(height: 4),
+          for (final (k, v, note) in [(shapeHeading, h.shape.label, h.shape.note), (natureHeading, h.nature.label, h.nature.note)]) ...[
+            Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(12.5, turf)), TextSpan(text: v, style: bold(14))])),
+            Text(note, style: small.copyWith(fontSize: 12, height: 1.3)),
+          ],
+        ]),
+      ),
+    ]),
+    const SizedBox(height: 8),
+    for (final x in Club.values) Padding(padding: const EdgeInsets.only(bottom: 6), child: _club(c, x)),
+    Text(clubsNote, style: small.copyWith(fontSize: 12)),
+    heading(traitsHeading),
+    if (h.traits.isEmpty) const Text(noTraits, style: small),
+    for (final t in h.traits) TraitLine(h.say(t.label), h.say(t.note)),
+  ];
 }
 
-class _PlayerState extends State<_Player> {
-  Club? _open;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = widget.career, h = c.hero;
-    return _page([
-      Row(children: [
-        Image.asset(artPath(h.female ? 'back_f' : 'back_m'), height: 200, excludeFromSemantics: true),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(h.kindName, style: title(16, turf)),
-            Text(h.fullName, style: bold(23)),
-            Text([ageLabel(c.age), heightLabel(h.height(c.age)), h.build.label].join('　'), style: bold(14)),
-            const SizedBox(height: 6),
-            for (final (k, v, note) in [(shapeHeading, h.shape.label, h.shape.note), (natureHeading, h.nature.label, h.nature.note)]) ...[
-              Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(13, turf)), TextSpan(text: v, style: bold(15))])),
-              Text(note, style: small.copyWith(fontSize: 12)),
-            ],
-          ]),
-        ),
-      ]),
-      heading(traitsHeading),
-      if (h.traits.isEmpty) const Text(noTraits, style: small),
-      for (final t in h.traits) TraitLine(h.say(t.label), h.say(t.note)),
-      heading(clubsHeading),
-      const Text(clubsNote, style: small),
-      const SizedBox(height: 6),
-      for (final x in Club.values) Padding(padding: const EdgeInsets.only(bottom: 8), child: _club(x)),
-    ]);
-  }
-
-  Widget _club(Club x) {
-    final c = widget.career, h = c.hero, open = x == _open, grade = gradeOf(h.club(x), c.stage);
-    return Panel(
-      selected: open,
-      onTap: () => setState(() => _open = open ? null : x),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          SizedBox(width: 44, child: Image.asset(artPath('club_${x.name}'), height: 38, excludeFromSemantics: true)),
-          const SizedBox(width: 10),
-          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(x.label, style: title(18)))),
-          Text(gradeNames[grade], style: small),
-          const SizedBox(width: 8),
-          GradeMark(grade, size: 24),
-          Icon(open ? Icons.expand_less : Icons.expand_more, color: sub),
+Widget _club(Career c, Club x) {
+  final h = c.hero;
+  return Panel(
+    padding: const EdgeInsets.fromLTRB(8, 5, 12, 5),
+    child: Row(children: [
+      SizedBox(
+        width: 76,
+        child: Column(children: [
+          Image.asset(artPath('club_${x.name}'), height: 30, excludeFromSemantics: true),
+          FittedBox(child: Text(x.label, style: bold(13))),
+          GradeMark(gradeOf(h.club(x), c.stage), size: 20),
         ]),
-        if (open) ...[
-          Text(x.note, style: small),
-          const SizedBox(height: 4),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Column(children: [
           for (final a in x.abilities)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(children: [
-                SizedBox(width: 146, child: Text(a.label, style: const TextStyle(fontSize: 14, height: 1.3))),
-                Expanded(child: Meter(h[a])),
-                const SizedBox(width: 8),
-                GradeMark(gradeOf(h[a], c.stage), size: 16),
-              ]),
-            ),
+            Row(children: [
+              SizedBox(width: 112, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(a.label, style: const TextStyle(fontSize: 13, height: 1.5)))),
+              const SizedBox(width: 6),
+              Expanded(child: Meter(h[a])),
+              const SizedBox(width: 8),
+              GradeMark(gradeOf(h[a], c.stage), size: 14),
+            ]),
           for (final t in _shots.keys.where((t) => _shots[t] == x))
-            if (h.known.contains(t))
-              TraitLine(t.label, t.note)
-            else if (c.training[t] case final n?)
-              TraitLine(t.label, trainProgress(n, Career.trainMonths)),
-        ],
-      ]),
-    );
-  }
+            if (h.known.contains(t)) TraitLine(t.label, t.note) else if (c.training[t] case final n?) TraitLine(t.label, trainProgress(n, Career.trainMonths)),
+        ]),
+      ),
+    ]),
+  );
 }
 
 /// 顔と、今の仲。

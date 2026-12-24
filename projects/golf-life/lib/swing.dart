@@ -76,10 +76,10 @@ class SwingView extends StatefulWidget {
   }
 
   @override
-  State<SwingView> createState() => _SwingViewState();
+  State<SwingView> createState() => SwingViewState();
 }
 
-class _SwingViewState extends State<SwingView> with SingleTickerProviderStateMixin {
+class SwingViewState extends State<SwingView> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: Duration(milliseconds: (_Times(widget.stroke).end * (widget.big ? 1.35 : 1)).round()));
   bool _hit = false;
 
@@ -101,11 +101,12 @@ class _SwingViewState extends State<SwingView> with SingleTickerProviderStateMix
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      MediaQuery.disableAnimationsOf(context) ? _skip() : _c.forward();
+      MediaQuery.disableAnimationsOf(context) ? skip() : _c.forward();
     });
   }
 
-  void _skip() {
+  /// 終わりまで飛ばす。
+  void skip() {
     if (_c.isCompleted) return;
     _hit = true;
     _c
@@ -123,7 +124,7 @@ class _SwingViewState extends State<SwingView> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _skip,
+        onTap: skip,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: AnimatedBuilder(
