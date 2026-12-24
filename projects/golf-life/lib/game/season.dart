@@ -400,7 +400,7 @@ extension Seasons on Career {
       beats.add(switch (e.tier) {
         EventTier.major => Beat(majorWinTitle, majorWinText, 'win', big: true),
         EventTier.main => Beat(firstWinTitle, fatherGone ? firstWinAlone : '$firstWinText${_parentSays(parentWin)}', fatherGone ? 'bench' : 'pass', big: true),
-        _ => Beat(e.name, loweredWin, 'win'),
+        _ => Beat(e.name, loweredWin, 'win', big: true),
       });
     }
     if (won && e.grand) _core(Trait.bigWin, bigWinLead);
@@ -542,7 +542,7 @@ extension Seasons on Career {
       _layOff();
       return;
     }
-    if (month == 35) beats.add(Beat(graduationTitle, touring ? proGraduationText : graduationText, 'grad'));
+    if (month == 35) beats.add(Beat(graduationTitle, touring ? proGraduationText : graduationText, 'grad', big: true));
     if (quarter == Quarter.early && remodelSeason == season) {
       // 作り直した打ち方は、春の芝で試される
       if (waves.length < 2 && _rng.nextDouble() < (slumps == 0 ? .45 : .25)) {

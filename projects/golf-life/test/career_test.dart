@@ -27,7 +27,7 @@ void _tournament(Tournament t) {
 }
 
 /// 数えもの。自分で戦った大会の数と、月を選んだ回数。
-int fullPlays = 0, taps = 0;
+int fullPlays = 0, taps = 0, stops = 0;
 void Function(Career)? watch;
 
 /// 1つの人生を最後まで。[save] なら、毎月いちど書き出して読み直す。
@@ -40,6 +40,7 @@ Career live(int seed, Style style, {bool save = false, bool quit = false, bool f
     expect(guard++ < 6000, isTrue, reason: '人生が終わらない');
     if (c.beats.isNotEmpty) {
       final b = c.beats.first, n = b.options.length;
+      if (b.stops) stops++;
       expect(b.title, isNotEmpty);
       expect(b.text, isNotEmpty);
       c.advance(n == 0
@@ -139,7 +140,7 @@ void main() {
     bool high(Career c, High h) => c.highs.any((x) => x[1] == h.index);
 
     List<Career> run(String name, Style style, {bool female = false, List<Career>? parents}) {
-      fullPlays = taps = 0;
+      fullPlays = taps = stops = 0;
       var beats = 0;
       watch = (_) => beats++;
       final l = [for (var s = 0; s < n; s++) live(s + (parents == null ? 0 : 7919 * (parents[s].hero.gen + 1)), style, female: female, parent: parents?[s].legacy)];
@@ -150,7 +151,7 @@ void main() {
           ' / どん底 ${rate(l, (c) => c.waves.isNotEmpty).round()}% うち復活 ${rate(l.where((c) => c.waves.isNotEmpty), (c) => high(c, High.rebirth)).round()}% 決着 ${rate(l, (c) => c.settled).round()}%'
           ' / アマ日本一 ${rate(l, (c) => high(c, High.amateur)).round()}% 教える道 ${rate(l, (c) => c.pupil.isNotEmpty).round()}%'
           ' / 分かれ道 ${mean(l, (c) => c.ways.length).toStringAsFixed(1)} 名場面 ${mean(l, (c) => c.highs.length).toStringAsFixed(1)}（2つ以下 ${rate(l, (c) => c.highs.length <= 2).round()}%）'
-          ' / 選択 ${taps ~/ n} 場面 ${beats ~/ n} 自分で戦う 全体 ${(fullPlays / n).toStringAsFixed(1)} 終わり ${mean(l, (c) => c.age).toStringAsFixed(1)}歳');
+          ' / 選択 ${taps ~/ n} 場面 ${beats ~/ n}（止まる ${stops ~/ n}） 自分で戦う 全体 ${(fullPlays / n).toStringAsFixed(1)} 終わり ${mean(l, (c) => c.age).toStringAsFixed(1)}歳');
       return l;
     }
 

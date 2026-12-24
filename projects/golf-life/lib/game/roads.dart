@@ -209,7 +209,7 @@ extension Roads on Career {
     ways.last[3] = ok ? 1 : 0;
     final (_, _, _, _, good, bad) = wayTexts[w.index];
     if (ok) vessel += w == Way.rebuild ? 10 : 6;
-    beats.add(Beat(w.label, ok ? good : bad, ok ? 'dawn' : 'bench'));
+    beats.add(Beat(w.label, ok ? good : bad, ok ? 'dawn' : 'bench', big: true));
     switch (w) {
       case Way.lastYear when !ok:
         // 自分との約束を守る
@@ -362,7 +362,7 @@ extension Roads on Career {
 
   void _endTeacher() {
     ending = pro ? Ending.pro : Ending.teacher;
-    beats.add(Beat(teacherEndTitle, pupil.isEmpty ? workerEndText : pro ? teacherEndPro : teacherEndText, pupil.isEmpty ? 'dawn' : 'lesson'));
+    beats.add(Beat(teacherEndTitle, pupil.isEmpty ? workerEndText : pro ? teacherEndPro : teacherEndText, pupil.isEmpty ? 'dawn' : 'lesson', big: true));
   }
 
   // ---- 氷室との、3ホール ----

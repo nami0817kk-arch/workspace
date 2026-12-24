@@ -12,11 +12,14 @@ import 'theme.dart';
 
 /// 大会1つ。朝の作戦 → 進行 → 勝負どころ → 結果。
 class PlayView extends StatefulWidget {
-  const PlayView(this.tournament, {super.key, required this.stage, required this.onDone, this.prize});
+  const PlayView(this.tournament, {super.key, required this.stage, required this.onDone, this.prize, this.intro = ''});
   final Tournament tournament;
 
   /// いまの舞台の高さ（Career.stage）。
   final int stage;
+
+  /// 大会の前に聞こえてくること。朝の作戦の上に出す。
+  final String intro;
 
   /// プロの大会なら、順位から賞金の文を作る。
   final String Function(int rank)? prize;
@@ -37,8 +40,7 @@ class _PlayViewState extends State<PlayView> {
   /// 球が止まるまでは、結果を出さない。
   bool _landed = false;
 
-  /// 1回目に押した札。もう一度押すと打つ。
-  int? _aim;
+  bool _ready = false;
 
   /// 優勝や合格がかかった一打か。[_dark] は、いま結果を見ている一打の分。
   bool _crucial(Moment m) =>
@@ -87,7 +89,6 @@ class _PlayViewState extends State<PlayView> {
 
   void _choose(Choice c) => setState(() {
         _dark = _crucial(_t.moment!);
-        _aim = null;
         final left = _t.focus - (_focusing ? 1 : 0);
         _result = _t.choose(c, withFocus: _focusing);
         _focusBack = _t.focus > left;
@@ -95,7 +96,19 @@ class _PlayViewState extends State<PlayView> {
         _warm();
       });
 
+  /// 打つ場面と結果は、どこを押しても先へ進む。
+  void _tap() => _landed ? _continue() : GlobalObjectKey<SwingViewState>(_result!).currentState?.skip();
+
+  void _land() => setState(() {
+        _landed = true;
+        // 飛ばすつもりの続けざまの一押しで、結果まで飛ばさない
+        _ready = false;
+        _timer?.cancel();
+        _timer = Timer(const Duration(milliseconds: 350), () => _ready = true);
+      });
+
   void _continue() {
+    if (_result == null || !_ready) return;
     setState(() => _result = null);
     _run();
   }
@@ -107,7 +120,7 @@ class _PlayViewState extends State<PlayView> {
     final dark = result != null ? _dark : moment != null && _crucial(moment);
     // 決まる一打は、画面いっぱいに構えを見せる
     if (result != null && _dark && !_landed) {
-      return ColoredBox(
+      return _anywhere(ColoredBox(
         color: const Color(0xff0f1a15),
         child: SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -116,7 +129,7 @@ class _PlayViewState extends State<PlayView> {
             Padding(padding: const EdgeInsets.all(18), child: Text(tapToSkip, textAlign: TextAlign.center, style: small.copyWith(color: Colors.white70))),
           ]),
         ),
-      );
+      ));
     }
     final page = SafeArea(
       child: LayoutBuilder(
@@ -137,7 +150,7 @@ class _PlayViewState extends State<PlayView> {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 150),
                         child: result == null
-                            ? CourseView(scene: moment.scene, shape: _t.hero.shape, aimed: _aim)
+                            ? CourseView(scene: moment.scene, shape: _t.hero.shape)
                             : _dark
                                 ? CourseView(scene: moment.scene, shape: _t.hero.shape, picked: moment.scene.options.indexOf(result.choice.option), succeeded: result.succeeded)
                                 : _swing(result),
@@ -156,20 +169,24 @@ class _PlayViewState extends State<PlayView> {
         ),
       ),
     );
-    return dark ? ColoredBox(color: const Color(0xff17251d), child: page) : page;
+    final view = dark ? ColoredBox(color: const Color(0xff17251d), child: page) : page;
+    return result == null ? view : _anywhere(view);
   }
+
+  Widget _anywhere(Widget child) => GestureDetector(behavior: HitTestBehavior.opaque, onTap: _tap, child: child);
 
   Widget _swing(Decision d, {bool big = false}) => SwingView(
         Stroke.of(_t.hero, _t.event, d.moment.scene, d.choice.option, d.succeeded),
-        key: ObjectKey(d),
+        key: GlobalObjectKey<SwingViewState>(d),
         big: big,
-        onDone: () => setState(() => _landed = true),
+        onDone: _land,
       );
 
   /// 暗い画面の上では、明るい色に替える。
   static const _pink = Color(0xffffc9a8), _mint = Color(0xffcdeeb4), _sun = Color(0xffffdf8a);
 
   List<Widget> _planPanel() => [
+        if (widget.intro.isNotEmpty && _t.day == 1) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_t.hero.say(widget.intro), style: const TextStyle(fontSize: 15, height: 1.6))),
         Text(_t.call, style: title(18)),
         // 戦歴は実況で、人との関係は本人の声で聞こえてくる
         if (_t.day == _t.lastDay)
@@ -210,17 +227,16 @@ class _PlayViewState extends State<PlayView> {
               i + 1,
               c,
               grade: gradeOf(_t.hero[c.option.ability], widget.stage),
-              aimed: _aim == i,
               say: _t.hero.say,
               advisor: m.advice == i ? _t.caddie : null,
               art: _t.hero.art,
               focus: _focusing,
-              onTap: () => _aim == i ? _choose(c) : setState(() => _aim = i),
+              onTap: () => _choose(c),
             ),
           ),
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Text(_aim == null ? aimHint : aimShoot, textAlign: TextAlign.center, style: bold(12.5, dark ? Colors.white : _aim == null ? sub : turf)),
+          child: Text(aimHint, textAlign: TextAlign.center, style: small.copyWith(fontSize: 12, color: dark ? Colors.white : sub)),
         ),
         _FocusBar(_t.focus, _t.maxFocus, on: _focusing, onTap: _t.focus == 0 ? null : () => setState(() => _focusing = !_focusing)),
       ];
@@ -243,6 +259,7 @@ class _PlayViewState extends State<PlayView> {
           if (_t.call.isNotEmpty) Text(_t.call, style: bold(16, pale)),
           const SizedBox(height: 10),
           FilledButton(onPressed: _continue, child: Text(d.isFirst ? nextShot : continueLabel)),
+          Text(tapAnywhere, textAlign: TextAlign.center, style: small.copyWith(fontSize: 12, color: _dark ? Colors.white70 : sub)),
         ]),
       ),
       if (!_landed) const Positioned(left: 0, right: 0, bottom: 14, child: Text(tapToSkip, textAlign: TextAlign.center, style: small)),
@@ -302,11 +319,8 @@ class _FocusBar extends StatelessWidget {
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile(this.number, this.choice, {required this.grade, required this.aimed, required this.say, required this.advisor, required this.art, required this.focus, required this.onTap});
+  const _ChoiceTile(this.number, this.choice, {required this.grade, required this.say, required this.advisor, required this.art, required this.focus, required this.onTap});
   final int number, grade;
-
-  /// 1回押して、球の道を見ているところか。
-  final bool aimed;
   final Choice choice;
   final String Function(String) say, art;
 
@@ -322,10 +336,9 @@ class _ChoiceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final odds = choice.odds(focus: focus);
+    final odds = choice.odds(focus: focus), key = choice.key;
     return Panel(
       onTap: onTap,
-      selected: aimed,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(children: [
         SizedBox(
@@ -344,7 +357,7 @@ class _ChoiceTile extends StatelessWidget {
               GradeMark(grade, size: 15),
             ]),
             Text(choice.label, style: bold(15.5)),
-            if (aimed) ...[_reason(edgeLabel, choice.edge, turf), _reason(riskLabel, choice.risk, clay)],
+            _reason(key.good ? edgeLabel : riskLabel, key.text, key.good ? turf : clay),
           ]),
         ),
         const SizedBox(width: 8),

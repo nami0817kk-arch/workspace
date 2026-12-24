@@ -112,7 +112,7 @@ extension ProLife on Career {
           _after(who, marriedText(who), 'spring');
         });
       case _Scene.drift:
-        beats.add(Beat(driftTitle, driftText(who, touring), 'bench'));
+        beats.add(Beat(driftTitle, driftText(who, touring), 'bench', big: true));
         partner = -1;
       case _Scene.quarrel:
         ask(quarrelTitle, quarrelText(who), 'home', quarrelOptions, (k) {
@@ -138,10 +138,10 @@ extension ProLife on Career {
           _after(birthTitle, birthAfter[k], k == 0 ? 'spring' : 'dawn');
         });
       case _Scene.childFive:
-        beats.add(Beat(childFiveTitle, childFiveText, 'family'));
+        beats.add(Beat(childFiveTitle, childFiveText, 'family', big: true));
       case _Scene.childTen:
         support++;
-        beats.add(Beat(childTenTitle, childTenText, 'heir'));
+        beats.add(Beat(childTenTitle, childTenText, 'heir', big: true));
       case _Scene.ad || _Scene.adAgain:
         final man = fame * 12;
         ask(adTitle, adText, 'dawn', [adYes(man), adNo], (k) {
@@ -189,7 +189,7 @@ extension ProLife on Career {
           _after(fatherName, fatherOldAfter[k], 'home');
         });
       case _Scene.fatherGone:
-        beats.add(Beat(fatherGoneTitle, fatherGoneText, 'spring', gains: [fatherGoneGain]));
+        beats.add(Beat(fatherGoneTitle, fatherGoneText, 'spring', big: true, gains: [fatherGoneGain]));
         support++;
       case _Scene.far0 || _Scene.far1 || _Scene.far2:
         final i = s.index - _Scene.far0.index;
