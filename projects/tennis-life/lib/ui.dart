@@ -99,6 +99,9 @@ Widget poster({Key? key, required List<Widget> back, Widget? top, required List<
       ),
     );
 
+/// 3D の上の白い字に付ける影。
+const inkShadow = [Shadow(color: Color(0xe60b2239), blurRadius: 8)];
+
 /// 下へ向かって [color] に沈める。
 Widget sink(Color color, double from, double to) => DecoratedBox(
       decoration: BoxDecoration(

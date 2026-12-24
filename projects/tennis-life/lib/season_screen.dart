@@ -270,6 +270,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       padding: const EdgeInsets.only(bottom: 8),
       child: Text.rich(
         TextSpan(text: '${s.nameOf(w.who)}  ', style: bold(14, const Color(0xff8fe0ff)), children: [TextSpan(text: '${w.say}', style: bold(16, Colors.white))]),
+        style: const TextStyle(shadows: inkShadow),
       ),
     );
   }

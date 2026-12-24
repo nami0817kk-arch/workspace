@@ -97,8 +97,8 @@ class _TalkViewState extends State<TalkView> {
     final role = switch (_talk.who) { Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), _ => '' };
     return Stack(children: [
       poster(
-        back: [IgnorePointer(child: _body == null ? still : _stage.view(still)), sink(deepColor, .42, .8)],
-        top: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc0b2239), blurRadius: 8)])),
+        back: [IgnorePointer(child: _body == null ? still : _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],
+        top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
         bottom: _over
             ? [
                 Text(_ending(_reply!), style: bold(23, sunColor)),
@@ -117,7 +117,7 @@ class _TalkViewState extends State<TalkView> {
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
-                  child: Text(tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55)),
+                  child: Text(tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
                 ),
                 const SizedBox(height: 6),
                 if (_asking)
