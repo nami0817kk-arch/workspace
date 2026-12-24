@@ -130,19 +130,15 @@ void main() {
           if (career.month == 17) {
             await tester.drag(within(MonthView, Scrollable).first, const Offset(0, 900));
             await tester.pumpAndSettle();
-            await tap(tester, find.text(myself));
+            await tap(tester, find.text(cancelLabel));
+            await tap(tester, find.text(selfTabs[0]));
             await shot('${label}_self');
-            await tap(tester, find.descendant(of: find.byType(ListView), matching: find.text(Club.iron.label)).last);
-            await shot('${label}_self2');
             for (final t in selfTabs.skip(1)) {
-              await tap(tester, find.text(t));
+              await tap(tester, find.text(t).last);
               await shot('${label}_self');
             }
             await tap(tester, find.text(closeLabel));
-            await tap(tester, find.textContaining(moreTraits));
-            await shot('${label}_traits');
-            await tester.tapAt(const Offset(5, 5));
-            await tester.pumpAndSettle();
+            continue;
           }
           await tap(tester, find.text(goMonth));
         } else if (shown(find.byType(SeasonView))) {
@@ -153,8 +149,7 @@ void main() {
             await tap(tester, find.text(career.touring ? retireYes : toTeach).last);
             continue;
           }
-          await tap(tester, find.text(career.stances[career.quarter == Quarter.off && career.age % 6 == 0 ? 2 : 1].label));
-          await tap(tester, find.text(goSeason));
+          await tap(tester, find.text(career.stances[career.quarter == Quarter.off && career.age % 6 == 0 ? 2 : 1].label).last);
         } else if (shown(find.byType(BeatView))) {
           final b = career.beats.first;
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
@@ -180,12 +175,7 @@ void main() {
         } else {
           shown(find.text(planHeading)) ? await take('plan') : await once('moment', '${career.tournament!.event.name}${career.tournament!.moment?.memory.isNotEmpty}');
           final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
-          final course = shown(find.byType(CourseView));
-          await tap(tester, tiles.at(n - (course ? 2 : 1)));
-          if (course) {
-            await once('aim', career.tournament!.event.name);
-            await tap(tester, tiles.at(n - 2));
-          }
+          await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
         }
       }
       for (var i = 0; i < 6; i++) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Hero;
 
 import 'game/career.dart';
 import 'game/data.dart';
+import 'self.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -101,11 +102,111 @@ class ClubRow extends StatelessWidget {
   }
 }
 
+/// 部屋の吹き出しに出す、小さな出来事。
+typedef News = ({String? face, String title, String text, List<String> gains});
+
+/// 月と季節に共通の形。絵が余りを埋めるので、選ぶものは下にそろい、1画面に収まる。
+class RoomPage extends StatelessWidget {
+  const RoomPage(this.career, {super.key, required this.bar, required this.news, required this.was, required this.body, this.footer});
+  final Career career;
+  final List<String> bar;
+  final List<News> news;
+  final List<double>? was;
+  final List<Widget> body;
+
+  /// 無ければ、選手・人・記録の入口を置く。
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        StatusBar(bar),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (_, box) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Expanded(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 128),
+                        child: Stack(children: [Positioned.fill(child: LayoutBuilder(builder: (_, room) => RoomHeader(career, height: room.maxHeight, news: news, was: was)))]),
+                      ),
+                    ),
+                    Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+        footer ?? SelfBar(career),
+      ]);
+}
+
+/// 吹き出し。1つ目だけを見せ、押すと全部を読める。読まなくても先へ進める。
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.career, this.news, this.up);
+  final Career career;
+  final List<News> news;
+  final String? up;
+
+  static Widget _head(Career c, News n) => Row(children: [
+        if (n.face case final a?) Padding(padding: const EdgeInsets.only(right: 7), child: Portrait(a, size: 28)),
+        Expanded(child: Text(c.hero.say(n.title), maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(13.5))),
+      ]);
+
+  void _open(BuildContext context) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .8),
+        builder: (sheet) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+              Text(newsHeading, style: title(20)),
+              for (final n in news) ...[
+                const SizedBox(height: 14),
+                _head(career, n),
+                Text(career.hero.say(n.text), style: const TextStyle(fontSize: 15, height: 1.65)),
+                for (final g in n.gains) Text(career.hero.say(g), style: bold(14, gold)),
+              ],
+              const SizedBox(height: 14),
+              FilledButton(onPressed: () => Navigator.of(sheet).pop(), child: const Text(closeLabel)),
+            ]),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final n = news.firstOrNull;
+    return Panel(
+      onTap: n == null ? null : () => _open(context),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (up != null) Text(up!, style: title(15, gold)),
+        if (n != null) ...[
+          _head(career, n),
+          Flexible(child: Text(career.hero.say(n.text).replaceAll('\n', ''), maxLines: up == null ? 3 : 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.4))),
+          Row(children: [
+            Expanded(child: Text(n.gains.map(career.hero.say).join('　'), maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(12, gold))),
+            if (news.length > 1) Text(newsMore(news.length - 1), style: bold(12, turf)),
+            const Icon(Icons.chevron_right, size: 16, color: turf),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
 /// 選手の部屋。今いる場所に、本人の後ろ姿と、カップと、そばにいる人。
 class RoomHeader extends StatelessWidget {
-  const RoomHeader(this.career, {super.key, required this.height, this.was});
+  const RoomHeader(this.career, {super.key, required this.height, required this.news, this.was});
   final Career career;
   final double height;
+  final List<News> news;
   final List<double>? was;
 
   String get _place {
@@ -131,21 +232,23 @@ class RoomHeader extends StatelessWidget {
       if (c.childAge >= 2 && home) c.childYear.isEven ? 'girl' : 'boy',
       if (away && c.caddie != null) h.art(c.caddie!.art),
     ];
+    final talk = news.isNotEmpty;
     final up = was == null ? null : Club.values.where((x) => gradeOf(was![x.index], c.stage) < gradeOf(h.club(x), c.stage)).firstOrNull;
     return SizedBox(
       height: height.roundToDouble(),
       child: Stack(fit: StackFit.expand, children: [
         Image.asset(artPath(_place), fit: BoxFit.cover, alignment: const Alignment(0, .6), excludeFromSemantics: true, gaplessPlayback: true),
         Align(
-          alignment: const Alignment(-.42, 1),
-          child: Image.asset(artPath(h.female ? 'back_f' : 'back_m'), height: height * .78 * h.height(c.age) / (h.female ? 165 : 176), excludeFromSemantics: true, gaplessPlayback: true),
+          alignment: const Alignment(-.86, 1),
+          child: Image.asset(artPath(h.female ? 'back_f' : 'back_m'), height: height * .9 * h.height(c.age) / (h.female ? 165 : 176), excludeFromSemantics: true, gaplessPlayback: true),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.84, 1], colors: [Color(0x00faf6ea), paper]),
           ),
         ),
-        Positioned(
+        // 低い画面では、吹き出しに場所をゆずる
+        if (!talk || height > 190) Positioned(
           right: 12,
           bottom: 10,
           child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -160,13 +263,15 @@ class RoomHeader extends StatelessWidget {
             Row(mainAxisSize: MainAxisSize.min, children: [for (final a in near) Padding(padding: const EdgeInsets.only(left: 6), child: Portrait(a, size: 46))]),
           ]),
         ),
-        if (up != null)
-          Align(
-            alignment: const Alignment(0, -.75),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(color: const Color(0xeefffdf7), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xffe0a93a), width: 2)),
-              child: Text(clubRose(up.label, gradeMarks[gradeOf(h.club(up), c.stage)]), style: title(17, gold)),
+        if (talk || up != null)
+          Positioned(
+            top: 8,
+            right: 10,
+            left: (height * .4).clamp(76, 190),
+            bottom: height > 190 ? 62 : 4,
+            child: Align(
+              alignment: Alignment.topRight,
+              child: _Bubble(c, news, up == null ? null : clubRose(up.label, gradeMarks[gradeOf(h.club(up), c.stage)])),
             ),
           ),
       ]),

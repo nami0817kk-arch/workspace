@@ -61,6 +61,9 @@ class Beat {
 
   /// 人生の大きな場面。絵を画面いっぱいに見せる。
   final bool big;
+
+  /// 1枚で見せて、押すまで待つか。ほかは部屋の吹き出しに出る。
+  bool get stops => big || options.isNotEmpty;
 }
 
 /// 人生を変えた経験を、芯にするかを選ぶ場面。続けて2つ来ることがあるので、入れ替わるものは見せるときに決める。
@@ -132,9 +135,9 @@ class Career {
     beats
       ..add(_childhood(kidsLostTitle, hero.legacy == null ? kidsLostText : heirLostText(hero.legacy!.duel[0], hero.legacy!.duel[1]), 'walk', childTexts[1], _childGrow[1], big: true))
       ..add(_childhood(middleTitle, middleText, 'dawn', childTexts[2], _childGrow[2]))
-      ..add(Beat(openingTitle, openingText, 'spring'));
+      ..add(Beat(openingTitle, openingText, 'spring', big: true));
     if (hero.legacy case final l?) {
-      beats.add(Beat(legacyTitle, '${legacyTexts[l.kind]}\n\n${homeworkText(homework!.name, l.lost)}', 'walk'));
+      beats.add(Beat(legacyTitle, '${legacyTexts[l.kind]}\n\n${homeworkText(homework!.name, l.lost)}', 'walk', big: true));
       if (hero.era > 0) beats.add(Beat(eraTitle, eraTexts[hero.era], const ['spring', 'summer', 'autumn'][hero.era]));
     }
     _budget();
@@ -704,6 +707,7 @@ class Career {
       beats.add(Beat(e.pass > 0 ? testResult(e.name, record.passed) : briefTitle(e.name, rank), 
           e.pass > 0 ? testText(record.passed, rivalShort[t.rivalWho], rivalRank) : briefText(rank, rivalShort[t.rivalWho], rivalRank),
           e.pass > 0 ? (record.passed ? 'test' : 'bench') : rank <= 3 ? 'win' : rank > 15 ? 'bench' : e.art,
+          big: e.pass > 0 || rank == 1,
           gains: [if (e == qualifier || e == qualifier2) qualified ? qualifiedText : notQualifiedText]));
     }
 
@@ -824,12 +828,12 @@ class Career {
     }
     if (lastTry) {
       lastTry = false;
-      beats.add(Beat(failedTitle, lastFail, 'lesson'));
+      beats.add(Beat(failedTitle, lastFail, 'lesson', big: true));
       _nextQuarter();
       return;
     }
     turnedPro.addAll([for (final MapEntry(key: who, value: ok) in others.entries) if (ok) who]);
-    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench'));
+    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench', big: true));
     if (was == Road.student) {
       month = 32;
       fatigue = 0;

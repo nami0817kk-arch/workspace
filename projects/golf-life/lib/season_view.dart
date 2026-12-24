@@ -9,9 +9,10 @@ import 'self.dart';
 
 /// シーズン帳。今年の順位の動きと、季節ごとの成績と、いまの決断。
 class SeasonView extends StatefulWidget {
-  const SeasonView(this.career, {super.key, this.was, required this.onGo, required this.onRetire});
+  const SeasonView(this.career, {super.key, this.was, this.news = const [], required this.onGo, required this.onRetire});
   final Career career;
   final List<double>? was;
+  final List<News> news;
   final void Function(Stance) onGo;
   final VoidCallback onRetire;
 
@@ -20,15 +21,7 @@ class SeasonView extends StatefulWidget {
 }
 
 class _SeasonViewState extends State<SeasonView> {
-  Stance? _picked;
   Career get c => widget.career;
-
-  /// 順位が大きく動いたか、残れる線をまたいだか。帳面とキャディのひとことは、そのときだけ出す。
-  bool get _moved {
-    if (c.rows.length < 2) return false;
-    final now = c.rows.last[6], before = c.rows[c.rows.length - 2][6];
-    return (now - before).abs() >= 15 || (now <= c.lineRank) != (before <= c.lineRank);
-  }
 
   Future<void> _retire() async {
     final yes = await showDialog<bool>(
@@ -45,119 +38,122 @@ class _SeasonViewState extends State<SeasonView> {
     if (yes == true && mounted) widget.onRetire();
   }
 
-  static Widget _cells(List<String> cells, TextStyle style) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [for (final (i, t) in cells.indexed) Expanded(child: Text(t, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: style))]),
-      );
-
-  Widget _book() {
-    if (c.trend.isEmpty) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (c.history.isEmpty) const Text(notebookEmpty, style: small),
-        // 冬は、これまでの年を振り返る
-        for (final x in c.history.reversed.take(4)) _cells([ageLabel(15 + x[0]), x[1] == 2 ? roadLine(x[4], x[5]) : historyLine(x[1] == 1, x[6], x[5])], bold(14)),
-      ]);
-    }
-    final rank = c.moneyRank;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-        Text(notebookRank, style: bold(15)),
-        const SizedBox(width: 8),
-        Text(place(rank), style: title(32, rank > c.lineRank ? clay : turf)),
-        const SizedBox(width: 8),
-        Expanded(child: Text(notebookLine(c.lineRank, c.onMain), style: small)),
-      ]),
-      Semantics(label: nowRank(rank), child: SizedBox(height: 116, child: CustomPaint(painter: _RankPainter([...c.trend], [for (final r in c.rows) r[1]], c.lineRank, c.onMain ? 24 : 15)))),
-      const SizedBox(height: 6),
-      _cells(notebookHead, bold(12.5, turf)),
-      for (final r in c.rows) _cells([quarterNames[r[0]], '${r[1]}', '${r[2]}', notebookBest(r[3], r[4])], bold(14)),
-    ]);
-  }
-
   /// 教え子の帳面。
   Widget _pupil() => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${c.pupilName}　${ageLabel(c.pupil[1])}', style: title(21)),
-        const SizedBox(height: 4),
-        for (final (k, v) in [(pupilSkill, pupilSkills[(c.pupil[2] ~/ 20).clamp(0, 4)]), (pupilTrust, pupilTrusts[c.pupil[3] ~/ 2]), (pupilWins, times(c.pupil[4]))]) _cells([k, v], bold(14.5)),
+        Text('${c.pupilName}　${ageLabel(c.pupil[1])}', style: title(17)),
+        for (final (k, v) in [(pupilSkill, pupilSkills[(c.pupil[2] ~/ 20).clamp(0, 4)]), (pupilTrust, pupilTrusts[c.pupil[3] ~/ 2]), (pupilWins, times(c.pupil[4]))]) _cells([k, v], bold(14)),
       ]);
 
   @override
   Widget build(BuildContext context) {
-    final h = c.hero, q = c.quarter.index, teach = c.road == Road.teacher, open = teach || c.quarter == Quarter.off || _moved, book = open && (c.touring || teach || c.history.isNotEmpty);
-    return LayoutBuilder(
-      builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1]], end: SelfButton(c)),
-        Expanded(
-          child: ListView(padding: EdgeInsets.zero, children: [
-            RoomHeader(c, height: (box.maxHeight * (open || box.maxHeight < 600 ? .25 : .32)).clamp(120, 460), was: widget.was),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                NameLine(
-                  c,
-                  end: Wrap(spacing: 4, children: [
-                    if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
-                    if (!teach) Tag(fatigueLabel(c.fatigue), c.fatigue >= 4 ? clay : turf),
-                  ]),
-                ),
-                const SizedBox(height: 8),
-                // 教える道では、自分のクラブより教え子を見る
-                if (!teach) ClubRow(c, lit: c.touring ? const {} : {for (final a in c.demandsOf(finalTest)) Club.of(a)}, was: widget.was, onTap: () => showSelf(context, c)),
-                const SizedBox(height: 8),
-                if (!open && c.touring)
-                  Text.rich(TextSpan(children: [
-                    TextSpan(text: '$notebookRank　', style: bold(13.5)),
-                    TextSpan(text: place(c.moneyRank), style: title(20, c.moneyRank > c.lineRank ? clay : turf)),
-                    TextSpan(text: '　${notebookLine(c.lineRank, c.onMain)}', style: small),
-                  ])),
-                if (book) Text(c.touring ? notebookTitle(c.proNo) : roadBook(c.road.index - 1, c.roadYears), style: title(17)),
-                if (book) Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
-                if (c.caddie case final x? when _moved && !teach && c.quarter != Quarter.off)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(children: [Portrait(h.art(x.art), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(c.caddieNote), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
-                  ),
-                if (c.quarter == Quarter.off && !teach) ...[
-                  const SizedBox(height: 10),
-                  Text(outlookHeading, style: bold(13, turf)),
-                  for (final (face, text) in c.outlookLines)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Row(children: [Portrait(h.art(face), size: 38), const SizedBox(width: 10), Expanded(child: Text(h.say(text), style: const TextStyle(fontSize: 14.5, height: 1.45)))]),
-                    ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 10),
-                Text(teach ? teachAsk : quarterAsks[q], style: title(19)),
-                const SizedBox(height: 6),
-                for (final s in c.stances)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Panel(
-                      selected: s == _picked,
-                      onTap: () => setState(() => _picked = s),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Row(children: [Expanded(child: Text(h.say(s.label), style: bold(16))), if (s.rare) const Tag(rareTag, gold)]),
-                        for (final (k, text, color) in [(stanceGood, s.gain, turf), (stanceBad, s.cost, clay)])
-                          Text.rich(TextSpan(children: [TextSpan(text: '$k　', style: bold(12, color)), TextSpan(text: h.say(text), style: small)])),
-                      ]),
-                    ),
-                  ),
-                if (c.canRetire) TextButton(onPressed: _retire, child: Text(c.touring ? retireOption : toTeach, style: bold(14.5, clay))),
-              ]),
-            ),
+    final h = c.hero, q = c.quarter.index, teach = c.road == Road.teacher, rows = c.rows;
+    final by = rows.length < 2 ? 0 : rows[rows.length - 2][6] - rows.last[6];
+    // 順位が大きく動いたか、残れる線をまたいだときだけ、キャディがひとこと言う
+    final moved = rows.length > 1 && (by.abs() >= 15 || (rows.last[6] <= c.lineRank) != (rows[rows.length - 2][6] <= c.lineRank));
+    return RoomPage(
+      c,
+      bar: ['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1]],
+      was: widget.was,
+      news: [
+        ...widget.news,
+        if (c.caddie case final x? when moved && !teach && c.quarter != Quarter.off) (face: h.art(x.art), title: x.name, text: c.caddieNote, gains: const []),
+        if (c.quarter == Quarter.off && !teach)
+          for (final (face, text) in c.outlookLines) (face: h.art(face), title: outlookHeading, text: text, gains: const []),
+      ],
+      body: [
+        NameLine(
+          c,
+          end: Wrap(spacing: 4, children: [
+            if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
+            if (!teach) Tag(fatigueLabel(c.fatigue), c.fatigue >= 4 ? clay : turf),
           ]),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-            child: FilledButton(onPressed: _picked == null ? null : () => widget.onGo(_picked!), child: const Text(goSeason)),
+        const SizedBox(height: 6),
+        // 教える道では、自分のクラブより教え子を見る
+        if (teach)
+          Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 6), child: _pupil())
+        else
+          ClubRow(c, lit: c.touring ? const {} : {for (final a in c.demandsOf(finalTest)) Club.of(a)}, was: widget.was, onTap: () => showSelf(context, c)),
+        const SizedBox(height: 6),
+        if (c.trend.isNotEmpty)
+          InkWell(
+            onTap: () => showSelf(context, c, 2),
+            child: Row(children: [
+              Text(notebookRank, style: bold(13.5)),
+              const SizedBox(width: 6),
+              Text(place(c.moneyRank), style: title(20, c.moneyRank > c.lineRank ? clay : turf)),
+              if (by != 0) Text(' ${rankMoved(by)}', style: bold(13, by > 0 ? turf : clay)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(notebookLine(c.lineRank, c.onMain), maxLines: 1, overflow: TextOverflow.ellipsis, style: small.copyWith(fontSize: 12))),
+              const Icon(Icons.chevron_right, size: 18, color: turf),
+            ]),
           ),
-        ),
-      ]),
+        Row(children: [
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(teach ? teachAsk : quarterAsks[q], style: title(18)))),
+          if (c.canRetire) TextButton(onPressed: _retire, child: Text(c.touring ? retireOption : toTeach, style: bold(13.5, clay))),
+        ]),
+        const SizedBox(height: 4),
+        for (final s in c.stances)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Panel(
+              onTap: () => widget.onGo(s),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [Expanded(child: Text(h.say(s.label), style: bold(15.5))), if (s.rare) const Tag(rareTag, gold)]),
+                    for (final (k, text, color) in [(stanceGood, s.gain, turf), (stanceBad, s.cost, clay)])
+                      Text.rich(maxLines: 1, overflow: TextOverflow.ellipsis, TextSpan(children: [TextSpan(text: '$k　', style: bold(12, color)), TextSpan(text: h.say(text), style: small.copyWith(height: 1.3))])),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right, color: turf),
+              ]),
+            ),
+          ),
+      ],
     );
+  }
+}
+
+Widget _cells(List<String> cells, TextStyle style) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(children: [for (final (i, t) in cells.indexed) Expanded(child: Text(t, textAlign: i == 0 ? TextAlign.left : TextAlign.right, style: style))]),
+    );
+
+/// 帳面。今年の順位の線と季節ごとの成績。冬は、これまでの年を振り返る。
+class SeasonBook extends StatelessWidget {
+  const SeasonBook(this.career, {super.key});
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = career, rank = c.moneyRank;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(c.touring ? notebookTitle(c.proNo) : roadBook(c.road.index - 1, c.roadYears), style: title(18)),
+      const SizedBox(height: 6),
+      Panel(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (c.trend.isEmpty) ...[
+            if (c.history.isEmpty) const Text(notebookEmpty, style: small),
+            for (final x in c.history.reversed.take(6)) _cells([ageLabel(15 + x[0]), x[1] == 2 ? roadLine(x[4], x[5]) : historyLine(x[1] == 1, x[6], x[5])], bold(14)),
+          ] else ...[
+            Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+              Text(notebookRank, style: bold(15)),
+              const SizedBox(width: 8),
+              Text(place(rank), style: title(32, rank > c.lineRank ? clay : turf)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(notebookLine(c.lineRank, c.onMain), style: small)),
+            ]),
+            Semantics(label: nowRank(rank), child: SizedBox(height: 116, child: CustomPaint(painter: _RankPainter([...c.trend], [for (final r in c.rows) r[1]], c.lineRank, c.onMain ? 24 : 15)))),
+            const SizedBox(height: 6),
+            _cells(notebookHead, bold(12.5, turf)),
+            for (final r in c.rows) _cells([quarterNames[r[0]], '${r[1]}', '${r[2]}', notebookBest(r[3], r[4])], bold(14)),
+          ],
+        ]),
+      ),
+    ]);
   }
 }
 

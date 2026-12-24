@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'game/data.dart';
 import 'game/scenes.dart';
-import 'text.dart';
+import 'theme.dart' show title;
 
 const _ink = Color(0xff17302b);
 
@@ -25,15 +25,12 @@ abstract final class CourseArt {
 
 /// 上から見たコースの図。薄い色を少しずつずらして重ね、水彩のにじみを出す。
 class CourseView extends StatelessWidget {
-  const CourseView({super.key, required this.scene, this.picked, this.aimed, this.succeeded = false, this.shape = Shape.draw});
+  const CourseView({super.key, required this.scene, this.picked, this.succeeded = false, this.shape = Shape.draw});
   final Scene scene;
 
   /// 選んだあとの番号。入ると球が飛ぶ。
   final int? picked;
   final bool succeeded;
-
-  /// 選びかけの番号。その球の道と、外したときの落ち場所を見せる。
-  final int? aimed;
 
   /// 球の曲がる向き。
   final Shape shape;
@@ -51,7 +48,7 @@ class CourseView extends StatelessWidget {
               tween: Tween(begin: 0, end: picked == null ? 0 : 1),
               duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 1100),
               curve: Curves.easeInOut,
-              builder: (_, t, _) => CustomPaint(painter: _ShotPainter(scene, picked, aimed, succeeded, shape, t)),
+              builder: (_, t, _) => CustomPaint(painter: _ShotPainter(scene, picked, succeeded, shape, t)),
             ),
           ]),
         ),
@@ -250,9 +247,9 @@ class _GroundPainter extends CustomPainter {
 }
 
 class _ShotPainter extends CustomPainter {
-  _ShotPainter(this.scene, this.picked, this.aimed, this.succeeded, this.shape, this.t);
+  _ShotPainter(this.scene, this.picked, this.succeeded, this.shape, this.t);
   final Scene scene;
-  final int? picked, aimed;
+  final int? picked;
   final bool succeeded;
   final Shape shape;
   final double t;
@@ -272,7 +269,7 @@ class _ShotPainter extends CustomPainter {
 
     if (picked == null) {
       final targets = <Offset>[];
-      for (final (i, o) in scene.options.indexed) {
+      for (final o in scene.options) {
         var p = f.at(o.to);
         // 同じ所を狙う手どうしは、番号が重ならないように横へずらす
         while (targets.any((q) => (q - p).distance < 24)) {
@@ -280,24 +277,15 @@ class _ShotPainter extends CustomPainter {
         }
         targets.add(p);
         for (final m in route(f.at(o.to)).computeMetrics()) {
-          if (aimed == i) {
-            canvas.drawPath(m.extractPath(0, m.length), Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 3.5
-              ..strokeCap = StrokeCap.round
-              ..color = Colors.white);
-            continue;
-          }
           for (var d = 0.0; d < m.length - 10; d += 9) {
             canvas.drawPath(m.extractPath(d, d + 5), Paint()
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2
-              ..color = Colors.white.withValues(alpha: aimed == null ? .85 : .3));
+              ..color = Colors.white.withValues(alpha: .85));
           }
         }
       }
       for (final (i, p) in targets.indexed) {
-        if (aimed != null && aimed != i) continue;
         canvas.drawCircle(p, 11, Paint()..color = Colors.white);
         canvas.drawCircle(p, 11, Paint()
           ..style = PaintingStyle.stroke
@@ -310,7 +298,16 @@ class _ShotPainter extends CustomPainter {
         text.paint(canvas, p - Offset(text.width / 2, text.height / 2));
         text.dispose();
       }
-      if (aimed case final i?) _missMark(canvas, size, f.at(scene.options[i].miss));
+      // 外したときに落ちる所。近いものは、重ねずに横へずらす
+      final marks = <Offset>[];
+      for (final (i, o) in scene.options.indexed) {
+        var p = f.at(o.miss);
+        while (marks.any((m) => (m - p).distance < 21)) {
+          p = p.translate(p.dx > size.width - 34 ? -22 : 22, 0);
+        }
+        marks.add(p);
+        _missMark(canvas, p, i + 1);
+      }
       _ball(canvas, ball, 6);
       return;
     }
@@ -333,20 +330,14 @@ class _ShotPainter extends CustomPainter {
   }
 
   /// 外したときに落ちる所。
-  void _missMark(Canvas canvas, Size size, Offset p) {
-    const red = Color(0xffcf3f31);
-    canvas.drawCircle(p, 13, Paint()..color = red.withValues(alpha: .25));
-    canvas.drawCircle(p, 13, Paint()
+  void _missMark(Canvas canvas, Offset p, int number) {
+    canvas.drawCircle(p, 10, Paint()..color = const Color(0xffcf3f31));
+    canvas.drawCircle(p, 10, Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..color = red);
-    final text = TextPainter(
-      text: const TextSpan(text: missHere, style: TextStyle(fontFamily: 'ShipporiMincho', fontSize: 13, height: 1.2, fontWeight: FontWeight.w800, color: Colors.white)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final at = Offset((p.dx - text.width / 2).clamp(8, size.width - text.width - 8), p.dy + 42 > size.height ? p.dy - 38 : p.dy + 20);
-    canvas.drawRRect(RRect.fromRectAndRadius((at & text.size).inflate(4), const Radius.circular(6)), Paint()..color = red);
-    text.paint(canvas, at);
+      ..strokeWidth = 1.5
+      ..color = Colors.white);
+    final text = TextPainter(text: TextSpan(text: '$number', style: title(13, Colors.white).copyWith(height: 1)), textDirection: TextDirection.ltr)..layout();
+    text.paint(canvas, p - text.size.center(Offset.zero));
     text.dispose();
   }
 
@@ -360,5 +351,5 @@ class _ShotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ShotPainter o) => o.t != t || o.scene != scene || o.picked != picked || o.aimed != aimed || o.succeeded != succeeded || o.shape != shape;
+  bool shouldRepaint(_ShotPainter o) => o.t != t || o.scene != scene || o.picked != picked || o.succeeded != succeeded || o.shape != shape;
 }

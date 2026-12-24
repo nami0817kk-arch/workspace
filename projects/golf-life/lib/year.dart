@@ -27,14 +27,64 @@ class _YearScreenState extends State<YearScreen> {
   /// 前に部屋を見たときの力。戻ってきたとき、伸びた所を見せる。
   List<double>? _was;
 
+  /// 小さな出来事。止めずに、次の部屋の吹き出しで見せる。
+  final List<News> _news = [];
+  String _intro = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _settle();
+  }
+
+  /// 大きな場面と選ぶ場面のほかは、画面を止めない。大会の直前の1つは、朝の作戦の上に出す。
+  void _settle() {
+    while (c.beats.isNotEmpty && !c.over) {
+      final b = c.beats.first;
+      if (b.stops) return;
+      if (c.tournament case final t? when c.beats.length == 1) {
+        if (!t.needsPlan) return;
+        _intro = b.text;
+      } else {
+        final face = BeatView._faces[b.title];
+        _news.add((face: face == null ? null : c.face(face), title: b.title, text: b.text, gains: b.gains));
+      }
+      c.advance();
+    }
+  }
+
   void _go(VoidCallback f) {
-    setState(f);
+    setState(() {
+      f();
+      _settle();
+    });
     Save.update(c);
+  }
+
+  /// 分かれ道だけは、確かめてから進む。
+  Future<void> _pick(Beat b, int? i) async {
+    if (b.title == crossTitle && i != null) {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          backgroundColor: paper,
+          content: Text(c.hero.say(b.options[i]), style: bold(16)),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialog).pop(false), child: const Text(cancelLabel)),
+            TextButton(onPressed: () => Navigator.of(dialog).pop(true), child: const Text(crossYes)),
+          ],
+        ),
+      );
+      if (yes != true || !mounted) return;
+    }
+    _go(() => c.advance(i));
   }
 
   /// 部屋を出る。
   void _leave(VoidCallback f) {
     _was = [for (final x in Club.values) c.hero.club(x)];
+    _news.clear();
+    _intro = '';
     _go(f);
   }
 
@@ -51,16 +101,16 @@ class _YearScreenState extends State<YearScreen> {
       );
     } else if (c.beats.isNotEmpty) {
       final b = c.beats.first;
-      view = BeatView(b, c, key: ObjectKey(b), onNext: (i) => _go(() => c.advance(i)));
+      view = BeatView(b, c, key: ObjectKey(b), onNext: (i) => _pick(b, i));
     } else if (c.tournament != null) {
       final t = c.tournament!;
-      view = PlayView(t, key: ObjectKey(c.tournament), stage: c.stage, onDone: () => _go(c.finishTournament), prize: c.touring ? (rank) => c.prizeLine(t.event, rank) : null);
+      view = PlayView(t, key: ObjectKey(c.tournament), stage: c.stage, intro: _intro, onDone: () => _go(c.finishTournament), prize: c.touring ? (rank) => c.prizeLine(t.event, rank) : null);
     } else if (c.over) {
       view = YearEnd(c, key: const ValueKey('end'));
     } else if (c.seasonal) {
-      view = SeasonView(c, key: ValueKey(c.month), was: _was, onGo: (s) => _leave(() => c.decide(s)), onRetire: () => _go(c.retire));
+      view = SeasonView(c, key: ValueKey(c.month), was: _was, news: _news, onGo: (s) => _leave(() => c.decide(s)), onRetire: () => _go(c.retire));
     } else {
-      view = MonthView(c, key: ValueKey(c.month), was: _was, onGo: (p, s) => _leave(() => c.playMonth(p, s)));
+      view = MonthView(c, key: ValueKey(c.month), was: _was, news: _news, onGo: (p, s) => _leave(() => c.playMonth(p, s)));
     }
     return PopScope(
       // 月の初めなら保存してあるので、題名へ戻れる
@@ -191,9 +241,10 @@ class BeatView extends StatelessWidget {
 
 /// 月の初め。おすすめ3つから選ぶとそのまま進む。自分で組み合わせることもできる。
 class MonthView extends StatefulWidget {
-  const MonthView(this.career, {super.key, this.was, required this.onGo});
+  const MonthView(this.career, {super.key, this.was, this.news = const [], required this.onGo});
   final Career career;
   final List<double>? was;
+  final List<News> news;
   final void Function(Practice, Spend) onGo;
 
   @override
@@ -223,50 +274,47 @@ class _MonthViewState extends State<MonthView> {
   Widget build(BuildContext context) {
     final (event, left) = c.next;
     final ready = _practice != null && _spend != null;
-    return LayoutBuilder(
-      builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        StatusBar([
-          '${ageLabel(c.age)} ${monthLabel(c.calendarMonth)}', c.gradeLabel, //
-        ], end: SelfButton(c)),
-        Expanded(
-          child: ListView(padding: EdgeInsets.zero, children: [
-            RoomHeader(c, height: (box.maxHeight * (_all ? .2 : box.maxHeight < 600 ? .25 : .36)).clamp(120, 460), was: widget.was),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                NameLine(c, end: Tag(fatigueLabel(c.fatigue), c.fatigue >= 4 ? clay : turf)),
-                const SizedBox(height: 8),
-                ClubRow(c, lit: {for (final a in c.demandsOf(event)) Club.of(a)}, was: widget.was, onTap: () => showSelf(context, c)),
-                const SizedBox(height: 8),
-                Row(children: [
-                  Expanded(child: Text(event.name, style: title(17))),
-                  Text(prepLabel, style: bold(12.5, turf)),
-                  const SizedBox(width: 4),
-                  Semantics(label: '${c.prep}/${Career.maxPrep}', child: Dots(c.prep, Career.maxPrep)),
-                  const SizedBox(width: 8),
-                  Tag(monthsLeft(left), left == 0 ? clay : navy),
+    return RoomPage(
+      c,
+      bar: ['${ageLabel(c.age)} ${monthLabel(c.calendarMonth)}', c.gradeLabel],
+      news: _all ? const [] : widget.news,
+      was: widget.was,
+      footer: !_all
+          ? null
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 20, 14),
+                child: Row(children: [
+                  TextButton(onPressed: () => setState(() => _all = false), child: Text(cancelLabel, style: bold(15, turf))),
+                  Expanded(child: FilledButton(onPressed: ready ? () => widget.onGo(_practice!, _spend!) : null, child: Text(ready ? goMonth : pickBoth))),
                 ]),
-                const SizedBox(height: 10),
-                if (_all) ..._choices() else ..._suggested(),
-              ]),
+              ),
             ),
-          ]),
-        ),
-        if (_all)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-              child: FilledButton(onPressed: ready ? () => widget.onGo(_practice!, _spend!) : null, child: Text(ready ? goMonth : pickBoth)),
-            ),
-          ),
-      ]),
+      body: [
+        NameLine(c, end: Tag(fatigueLabel(c.fatigue), c.fatigue >= 4 ? clay : turf)),
+        const SizedBox(height: 6),
+        ClubRow(c, lit: {for (final a in c.demandsOf(event)) Club.of(a)}, was: widget.was, onTap: () => showSelf(context, c)),
+        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(child: Text(event.name, style: title(16))),
+          Text(prepLabel, style: bold(12.5, turf)),
+          const SizedBox(width: 4),
+          Semantics(label: '${c.prep}/${Career.maxPrep}', child: Dots(c.prep, Career.maxPrep)),
+          const SizedBox(width: 8),
+          Tag(monthsLeft(left), left == 0 ? clay : navy),
+        ]),
+        const SizedBox(height: 4),
+        if (_all) ..._choices() else ..._suggested(),
+      ],
     );
   }
 
   List<Widget> _suggested() => [
-        Text(suggestHeading, style: title(18)),
-        const SizedBox(height: 6),
+        Row(children: [
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(suggestHeading, style: title(18)))),
+          _more(suggestOther, () => setState(() => _all = true)),
+        ]),
         for (final (p, s, tag) in c.suggestions)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -278,16 +326,14 @@ class _MonthViewState extends State<MonthView> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(suggestTags[tag], style: bold(12.5, turf)),
+                    Text('${suggestTags[tag]}　${s.note}', maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(12, turf)),
                     Text(h.say(suggestWith(practiceName(p), c.spendLabel(s))), style: bold(15.5)),
-                    Text(s.note, style: small.copyWith(fontSize: 12)),
                   ]),
                 ),
                 const Icon(Icons.chevron_right, color: turf),
               ]),
             ),
           ),
-        Center(child: _more(suggestOther, () => setState(() => _all = true))),
       ];
 
   /// 自分で組み合わせる。

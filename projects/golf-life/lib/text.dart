@@ -32,7 +32,6 @@ const success = '狙いどおり';
 const failure = '失敗';
 const separator = '・';
 const closeLabel = '閉じる';
-const myself = '自分を見る';
 
 /// 追いかける相手。名前と、文の中での呼び方。
 const rivalNames = ['氷室 蓮', '天野 陽', '黒瀬 航'];
@@ -317,12 +316,11 @@ const issueTag = '課題';
 const traitTag = '打ち方';
 String issueProgress(int n, int goal) => 'あと${goal - n}回で乗り越える';
 String trainProgress(int n, int goal) => n == 0 ? '$goalか月かかる' : 'あと${goal - n}か月';
-const goSeason = 'この道でいく';
 String ageLabel(int age) => '$age歳';
 String nowRank(int n) => '今 $n位';
 String rankLineNote(bool main) => main ? 'ここから下は、残れない' : 'ここから下は、上がれない';
 const suggestHeading = '今月、どう過ごす？';
-const suggestOther = 'ほかの過ごし方を選ぶ';
+const suggestOther = 'ほかの過ごし方';
 const suggestTags = ['大会に備える', '課題に向き合う', '新しい球を覚える', '体を休めながら', '人と過ごす'];
 String suggestWith(String practice, String spend) => '$practice＋$spend';
 const adviceMark = 'のすすめ';
@@ -636,8 +634,7 @@ const talentFound = [
 ];
 // 選手の画面
 const selfTabs = ['選手', '人', '記録'];
-const clubsHeading = '5つの力';
-const clubsNote = '印は、いまの舞台で通じるかどうか。押すと、中が見える';
+const clubsNote = '印は、いまの舞台で通じるかどうか';
 String heightLabel(int cm) => '${cm}cm';
 String cupsLabel(int n) => '優勝カップが$n個';
 String clubRose(String club, String mark) => '$clubが $mark になった';
@@ -655,10 +652,15 @@ const treeNoName = '名前の残っていない人';
 const treeOld = 'ゴルフに、一生をかけた人';
 const treeWalking = '歩いている途中';
 
+// 部屋の吹き出し
+const newsHeading = 'このごろのこと';
+String newsMore(int n) => 'ほか$nつ';
+String rankMoved(int by) => by > 0 ? '↑$by' : '↓${-by}';
+const crossYes = 'この道に決める';
+
 // 大会で選ぶ
-const aimHint = '札を押すと、球の道が見える';
-const aimShoot = 'もう一度押すと、打つ';
-const missHere = '外すとここ';
+const aimHint = '押すと、打つ。赤い数字は、外したときに落ちる所';
+const tapAnywhere = 'どこを押しても、次へ';
 const crucialWin = 'この一打に、優勝がかかる', crucialTest = 'この一打に、合格がかかる';
 
 // 一代記の本
