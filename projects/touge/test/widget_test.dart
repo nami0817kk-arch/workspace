@@ -13,8 +13,11 @@ void main() {
     expect(File('assets/game/scene.js').readAsStringSync(), isNot(matches(RegExp(r'''(?:fetch|importScripts|import)\(['"`]https?:'''))));
     final src = ['index.html', 'ui.js', 'core.js', 'races.js', 'story.js', 'extra.js', 'road.js', 'sound.js'].map((f) => File('assets/game/$f').readAsStringSync()).join();
     expect(src, isNot(contains('https://')));
-    final used = RegExp(r'(?:src="|url\()([\w.]+\.(?:js|jpg))').allMatches(src).map((m) => m[1]!).toSet()
+    final used = RegExp(r'(?:src="|url\()([\w.]+\.(?:js|jpg|webp))').allMatches(src).map((m) => m[1]!).toSet()
       ..addAll(['hayase', 'ace', 'mori', 'coach', 'rival', 'mizuno', 'mother', 'ogochi', 'kamishiro', 'asahina', 'kijima'].map((f) => '$f.jpg'))
+      ..addAll(['hayase', 'ace', 'mori', 'coach', 'mizuno', 'mother', 'ogochi', 'kamishiro', 'asahina', 'kijima'].map((f) => 'cut_$f.webp'))
+      ..addAll(['hero', 'stand', 'ace', 'hayase', 'asahina', 'kijima', 'rival', 'ogochi', 'kamishiro'].map((f) => 'ride_$f.webp'))
+      ..addAll(['front', 'calm', 'joy', 'grit', 'sad'].map((f) => 'me_$f.webp'))
       ..addAll(['school', 'pass', 'camp', 'spring', 'autumn', 'winter'].map((f) => 'bg_$f.jpg'));
     expect(used, containsAll(['core.js', 'scene.js', 'ui.js']));
     for (final f in used) {
