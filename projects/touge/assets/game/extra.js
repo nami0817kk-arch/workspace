@@ -22,6 +22,10 @@
     cool: { name: '涼しい顔', kind: 'race', from: 'asahina', cost: [42, 34, 11], text: '登りで使う脚が少ない', save: .82, on: ab('climb') },
     stick: { name: '粘りの一歩', kind: 'race', from: 'kijima', cost: [8, 67, 8], text: '脚が空に近いときほど、崩れない', up: 6, on: (o, r) => r.legs < 38 },
     home: { name: '帰る場所', kind: 'body', from: 'mother', cost: [0, 34, 34], text: '調子が悪くても、力が落ちない' },
+    dawn: { name: '朝4時の脚', pro: 1, kind: 'race', from: 'soma', cost: [10, 90, 20], text: '粘りで勝負する場面に強い', up: 5, on: ab('stam') },
+    oath: { name: '壁の線', pro: 1, kind: 'race', from: 'victor', cost: [60, 60, 20], text: '仲間を送り出す最後の勝負に強い', up: 6, on: o => o.mode === 'lead' },
+    feast: { name: '23枚の皿', pro: 1, kind: 'race', from: 'matteo', cost: [30, 80, 10], text: 'どの場面でも、脚が少し長持ちする', save: .9, on: o => !!o.cost },
+    sure: { name: '“たぶん”を消す', pro: 1, kind: 'race', from: 'boss', cost: [10, 20, 100], text: '世界の大レースで、最後の勝負に強い', up: 5, on: (o, r, race) => o.mode && race.lvl >= 4 },
     seen: { name: '見られる力', kind: 'day', from: 'mizuno', cost: [20, 20, 36], text: '客の多い大一番で、いつもより動ける', up: 4, on: (o, r, race) => race.big },
   };
   /* 特性：生まれつきのもの。体質・性格・走りから1つずつ持ち、変わらない。体質は初めから、ほかは遊ぶうちに分かる。say は分かったときの文。a・b は特性の話で選ぶ2つの道（名前と効き目）。効き目は core.js */

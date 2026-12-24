@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { V, LIGHT } from './look.js';
 import { Rider, loadKit } from './rider.js';
-import { LOOKS } from './main.js';
+import { lookOf } from './main.js';
 
 const VIEW = { // 目の位置・見る所・画角の高さ(m)・縦横
   side: [V(8, 1.25, .02), V(0, .93, .02), 2.08, 1], front: [V(-2.3, 1.45, 7.5), V(.02, .98, 0), 2.12, .62],
@@ -13,7 +13,7 @@ window.sprite = async (who, view, { stand = 0, push = .4, win = 0, mood = { focu
   const [eye, to, tall, asp] = VIEW[view], w = Math.round(size * asp), c = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
   R.outputColorSpace = THREE.LinearSRGBColorSpace; R.setSize(w, size, false); R.setClearColor(0, 0); LIGHT.uDapple.value = 0;
   const S = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffffff, 1), cam = new THREE.OrthographicCamera(-tall * asp / 2, tall * asp / 2, tall / 2, -tall / 2, .1, 30); sun.position.set(3, 5, 4); LIGHT.uSunDir.value.copy(sun.position).normalize(); S.add(sun, sun.target); cam.position.copy(eye); cam.lookAt(to);
-  const r = new Rider(LOOKS[who]); S.add(r.root); Object.assign(r, { stand, push, win, mood, pitch, yaw, speed: 7, cad: 1, t: 3 });
+  const r = new Rider(lookOf(who)); S.add(r.root); Object.assign(r, { stand, push, win, mood, pitch, yaw, speed: 7, cad: 1, t: 3 });
   const out = document.createElement('canvas'); out.width = w * frames; out.height = size; const g = out.getContext('2d');
   for (let i = 0; i < frames; i++) { r.ph = i / frames * Math.PI * 2; r.t = 3 + i / frames * .4; r.blinkAt = 99; r.roll = i * .21; r.update(1e-6); R.render(S, cam); g.drawImage(c, i * w, 0); }
   R.dispose(); return out;

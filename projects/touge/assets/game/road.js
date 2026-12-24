@@ -158,6 +158,6 @@
     home: { trouble: 1, t: '母の教え：食べてから、考える', ab: 'stam', cost: 2, ok: 'おにぎりを1つ、ゆっくり食べた。それから走り出すと、体の芯があたたかい。', ng: '食べ終わるころには、道に誰もいなかった。' },
   };
   /* 人からもらった特技が効いた瞬間の、その人のひと言 */
-  const VOICE = { hayase: '「な？　まだあるだろ」', ace: '「背中は、うそをつかない」', coach: '「…見えたか」', mori: '「記録どおり！」', rival: '「おれの登りだ。大事に使え」', ogochi: '「叫べ！　もっとだ！」', kamishiro: '「風、いいでしょ」', asahina: '「涼しい顔で、どうぞ」', kijima: '「あと1歩です！」', mother: '「食べたなら、大丈夫」', mizuno: '「みんな、見てるよ」' };
+  const VOICE = { hayase: '「な？　まだあるだろ」', ace: '「背中は、うそをつかない」', coach: '「…見えたか」', mori: '「記録どおり！」', rival: '「おれの登りだ。大事に使え」', ogochi: '「叫べ！　もっとだ！」', kamishiro: '「風、いいでしょ」', asahina: '「涼しい顔で、どうぞ」', kijima: '「あと1歩です！」', mother: '「食べたなら、大丈夫」', mizuno: '「みんな、見てるよ」', soma: '「朝が早いやつは、しぶといぞ」', victor: '「線を1本、足しておけ」', matteo: '「ほら、食べておいてよかった！」', boss: '「たぶん、じゃないわ。今よ」' };
   return { POOL, TACTICS, DAYS, PLANS, TROUBLE, SPECIAL, VOICE };
 });
