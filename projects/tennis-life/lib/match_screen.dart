@@ -18,7 +18,10 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}});
+
+  /// 会場の姿。3D へそのまま渡す。
+  final Map<String, Object> venue;
   final TennisMatch match;
 
   /// 勝敗が決まったときに1度だけ呼ぶ。
@@ -52,7 +55,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Future<void> _open(double top) async {
     await _stage.open(this, {
       'surface': _m.surface.name,
-      'indoor': _m.trait == Trait.indoor,
+      'venue': widget.venue,
       'foe': _m.opponent.id,
       'style': _m.foe.style.name,
       'noa': _m.opponent.id == Roster.rivalId,

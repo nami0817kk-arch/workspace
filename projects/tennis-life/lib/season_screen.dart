@@ -15,9 +15,25 @@ String _usd(int v) => '\$${'$v'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_)
 String _rank(int r) => tr('$r位', 'No. $r');
 String get _dot => tr('・', ' · ');
 
-String _month(int m) => english
-    ? const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]
-    : '$m月';
+String _month(int m) => '${monthName(m)}';
+
+/// 会場の姿（`tool/match3d/land.js`）。[fans] は、名前を呼んでくれる町。
+Map<String, Object> _venue(Event e, {bool fans = false}) => {
+      'land': e.trait?.name ?? (e.tier == Tier.slam ? 'city' : 'field'),
+      'size': switch (e.tier) { Tier.slam => 2, Tier.tour => 1, _ => 0 },
+      'title': '${e.title}',
+      'fans': fans,
+    };
+
+/// 町や人にまつわるひとこと。左に水色の線。
+Widget _ribbon(String text, {double size = 17, int back = 0x33071a2c}) => Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.fromLTRB(12, 5, 10, 5),
+      decoration: BoxDecoration(color: Color(back), border: const Border(left: BorderSide(color: Color(0xff8fe0ff), width: 4))),
+      child: Text(text, style: bold(size, Colors.white).copyWith(height: 1.35)),
+    );
+
+Color _courtColor(Surface s) => switch (s) { Surface.hard => const Color(0xff0f4f78), Surface.clay => const Color(0xff7c351d), Surface.grass => const Color(0xff1f4d2b) };
 
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
@@ -794,7 +810,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   // ---- 大会選び ----
 
   Widget _eventView(Season s) {
-    final p = _practice!, e = _poster < s.stops.length ? s.stops[_poster] : null;
+    final p = _practice!, e = _poster < s.stops.length ? s.stops[_poster] : null, seen = e ?? s.stops.last;
     final enter = e == null || s.canEnter(e), coach = e != null && _withCoach && s.coachCan(e), trainer = e != null && _withTrainer && s.trainerCan(e);
     final pays = e == null || s.canPay(e, coach: coach, trainer: trainer), needs = e == null && p == Practice.prepare;
     void turn(int by) => _posters.animateToPage(_poster + by, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
@@ -803,6 +819,18 @@ class _SeasonScreenState extends State<SeasonScreen> {
       child: Scaffold(
         backgroundColor: deepColor,
         body: Stack(children: [
+          Positioned.fill(
+            child: Backdrop({'kind': 'venue', 'surface': seen.surface.name, 'foe': s.slot * 3 + _poster, 'noa': seen == s.noaAt, 'venue': _venue(seen, fans: s.marks[seen.town]?.loved ?? false)},
+                still: ColoredBox(
+                  color: _courtColor(seen.surface),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: FractionallySizedBox(heightFactor: .56, widthFactor: 1, child: art(courtArt(seen.surface, seen.trait))),
+                  ),
+                )),
+          ),
+          Positioned.fill(child: shade(.2)),
+          Positioned.fill(child: sink(_courtColor(seen.surface), MediaQuery.sizeOf(context).height < 620 ? .1 : .3, .56)),
           PageView(
             controller: _posters,
             onPageChanged: (i) => setState(() => _poster = i),
@@ -870,16 +898,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
-  /// 大会1枚。上に景色、下に中身。
-  Widget _posterPage(String image, Color color, double x, List<Widget> children) => ColoredBox(
-        color: color,
-        child: Stack(children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: FractionallySizedBox(heightFactor: .56, widthFactor: 1, child: art(image, alignment: Alignment(x, 0))),
-          ),
-          Positioned.fill(child: sink(color, .3, .55)),
-          SafeArea(
+  /// 1枚ぶんの中身。下に寄せる。
+  Widget _posterPage(List<Widget> children) => SafeArea(
             child: Padding(
               // 下のボタンのぶんを空ける
               padding: const EdgeInsets.only(top: 60, bottom: 124),
@@ -896,9 +916,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ),
               ),
             ),
-          ),
-        ]),
-      );
+          );
 
   Widget _eventPoster(Season s, Event e) {
     final fit = s.style.on(e.surface);
@@ -907,14 +925,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Text(value, style: digits(33, Colors.white)),
         ]);
     return _posterPage(
-      courtArt(e.surface, e.trait),
-      switch (e.surface) { Surface.hard => const Color(0xff0f4f78), Surface.clay => const Color(0xff7c351d), Surface.grass => const Color(0xff1f4d2b) },
-      // 同じ景色が並んでも違って見えるように、大会ごとに見せる所をずらす
-      const [-.6, -.25, .2, .55][e.title.ja.length % 4],
       [
         Text(['${e.tier.label}', '${e.surface.label}', e.far ? tr('遠い', 'far') : tr('近い', 'near')].join(_dot), style: bold(15, Colors.white)),
-        Text('${e.title}', style: bold(e.title.ja.length > 9 ? 31 : 38, Colors.white).copyWith(height: 1.15)),
-        const SizedBox(height: 12),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${e.title}', style: bold(e.title.ja.length > 9 ? 31 : 38, Colors.white).copyWith(height: 1.15))),
+        const SizedBox(height: 10),
+        // 点や費用より先に、行く理由
+        for (final w in s.reasonsFor(e)) _ribbon('$w'),
+        const SizedBox(height: 6),
         Wrap(spacing: 26, runSpacing: 8, children: [
           number(tr('優勝の点', 'Winner\'s points'), '${e.tier.points.last}'),
           number(tr('遠征費', 'Travel cost'), _usd(s.costOf(e, coach: _withCoach && s.coachCan(e), trainer: _withTrainer && s.trainerCan(e)))),
@@ -935,7 +952,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
-  Widget _jobPoster(Season s) => _posterPage('practice', const Color(0xff4a4a22), -.3, [
+  Widget _jobPoster(Season s) => Stack(children: [
+        const Positioned.fill(child: ColoredBox(color: Color(0xff4a4a22))),
+        Align(alignment: Alignment.topCenter, child: FractionallySizedBox(heightFactor: .56, widthFactor: 1, child: art('practice', alignment: const Alignment(-.3, 0)))),
+        Positioned.fill(child: sink(const Color(0xff4a4a22), .3, .55)),
+        _posterPage([
         Text(tr('大会に出ない', 'Skip the events'), style: bold(15, Colors.white)),
         Text(tr('練習相手の仕事', 'Work as a hitting partner'), style: bold(english ? 30 : 36, Colors.white).copyWith(height: 1.15)),
         const SizedBox(height: 12),
@@ -946,6 +967,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             tr('生活費${s.coach.salary > 0 ? 'と給料' : ''} ${_usd(Season.living + s.coach.salary)} は、大会に出ても出なくてもかかる',
                 'Living costs${s.coach.salary > 0 ? ' and salary' : ''} of ${_usd(Season.living + s.coach.salary)} apply either way'),
             style: const TextStyle(fontSize: 14)),
+        ]),
       ]);
 
   Widget _companion(String title, String note, bool on, void Function(bool) set) => Padding(
@@ -1070,7 +1092,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   : Backdrop({
                       'kind': 'versus',
                       'surface': r.event.surface.name,
-                      'indoor': r.event.trait == Trait.indoor,
+                      'venue': _venue(r.event, fans: s.memory?.loved ?? false),
                       'foe': foe.id,
                       'style': foe.player.style.name,
                       'noa': rival,
@@ -1094,6 +1116,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (rival) Text(tr('ライバル対決', 'Rival match'), style: bold(15, sunColor).copyWith(shadows: shadow)),
       ]),
       bottom: [
+        for (final t in _townLines(s)) _ribbon(t, size: 15, back: 0xb3071a2c),
         for (final p in r.played)
           Text('${p.round}  ${p.score}  ${p.won ? tr('勝ち', 'Won') : tr('負け', 'Lost')}', style: bold(14, const Color(0xff8fe0ff))),
         for (final n in s.news) Text('$n', style: bold(14, Colors.white)),
@@ -1117,8 +1140,18 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
+  /// この町の客と、見に来た人。最初の試合の前だけ、思い出の話をする。
+  List<String> _townLines(Season s) => [
+        if (s.run!.played.isEmpty)
+          if (s.memory case final m?)
+            m.loved
+                ? tr('${m.label}。客席から、あなたの名前を呼ぶ声がする。', '${m.label}. The crowd is calling your name.')
+                : '${m.label}',
+        if (s.cheered) tr('母が、客席で見ている。', 'Mom is in the stands.'),
+      ];
+
   void _openMatch(Season s) {
-    final m = s.newMatch(), route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, onFinished: () => _do(() => s.play(m))));
+    final m = s.newMatch(), route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: _venue(s.run!.event, fans: s.memory?.loved ?? false), onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {
@@ -1129,6 +1162,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
   List<Widget> _runResult(Season s) {
     final r = s.run!;
     return [
+      if (s.marked case final m? when m.kind != Memory.settled)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town will not forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You will not forget this town for a while.'), style: bold(16, blueColor)),
+        ),
       if (!r.champion) Text(tr('${r.roundName(r.round)}で敗退', 'Out: ${r.roundName(r.round)}'), style: bold(26, redColor)),
       const SizedBox(height: 6),
       _line(tr('順位の点', 'Ranking points'), '+${r.points}'),

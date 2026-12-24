@@ -227,6 +227,10 @@ class Season {
     trainerAway = j['trainerAway'] as int? ?? 0;
     newTrainer = j['newTrainer'] as bool? ?? false;
     lastWho = _by(Who.values, j['lastWho']);
+    marks = {
+      for (final e in (j['marks'] as Map? ?? const {}).entries)
+        e.key as String: Mark(Memory.values.byName((e.value as List)[0] as String), e.value[1] as int, _say(e.value[2])),
+    };
     if (j['deal'] case final List<dynamic> d) deal = Deal(d[0] as int, d[1] as int);
     if (j['run'] case final Map<String, dynamic> r) {
       run = Run(calendar[slot].$2[r['event'] as int], r['seed'] as int,
@@ -306,6 +310,7 @@ class Season {
         'bonds': bonds,
         'told': [...told],
         'talk': talk?.id,
+        'marks': {for (final e in marks.entries) e.key: [e.value.kind.name, e.value.slot, _pair(e.value.foe)]},
         'open': [for (final w in open) w.name],
         'left': [for (final c in left) c.name],
         'seeking': seeking,
@@ -433,6 +438,9 @@ class Season {
 
   /// 1回戦負けが続いている数。
   int firstLosses = 0;
+
+  /// 町ごとの思い出。一生残る。
+  Map<String, Mark> marks = {};
 
   // 節目
   Set<First> firsts = {};
@@ -627,7 +635,7 @@ class Season {
     news = [];
     champion = false;
     rankBefore = rank;
-    final qualifying = event != null && !inMain(event);
+    final qualifying = event != null && !inMain(event), rivalHere = event != null && event == noaAt;
     _train(practice, effort);
     _pay(living + coach.salary);
 
@@ -646,12 +654,14 @@ class Season {
       event,
       _rng.nextInt(1 << 30),
       qualifying: qualifying,
-      rivalRound: roster.rivalStops.contains(slot) ? _rng.nextInt(3) ~/ 2 : null,
+      rivalRound: rivalHere ? _rng.nextInt(3) ~/ 2 : null,
       coach: withCoach,
       trainer: withTrainer,
       edge: practice == Practice.prepare ? 5.0 + effort.gain * 2 : 0,
       guard: care == Care.guard ? pain : null,
     );
+    // 名前を呼んでくれる町では、気持ちが上がる
+    if (memory?.loved ?? false) _feel(.3);
     if (event.tier == Tier.tour) _first(First.tour, event.title);
     if (event.tier == Tier.slam) _first(First.slam, event.title);
     if (comingBack) {
@@ -834,11 +844,17 @@ class Season {
     if (won) {
       wins++;
       if (m.foe.overall >= hero.overall) _feel(.5);
-      _first(First.win, title, m.foe.name);
+      if (_first(First.win, title, m.foe.name)) _remember(Memory.firstWin, m.foe.name);
+      if (memory?.kind == Memory.bitter) {
+        _remember(Memory.settled, m.foe.name);
+        _feel(.5);
+        news.add(const Say('苦い負けの町で勝った。借りは返した。', 'You won in the town that once broke you. The score is settled.'));
+      }
       if (r.event.tier == Tier.slam && r.round >= r._qualifiers) _first(First.slamWin, title, m.foe.name);
     } else {
       losses++;
       _setFlaw(m);
+      if (foe.id == Roster.rivalId || r.round == r.rounds - 1) _remember(Memory.bitter, m.foe.name);
     }
     if (foe.id == Roster.rivalId) {
       won ? rivalWins++ : rivalLosses++;
@@ -859,6 +875,7 @@ class Season {
     bestRank = min(bestRank, rank);
     if (r.champion) {
       titles++;
+      _remember(Memory.title, r.played.last.foe);
       trophies.add(r.event.title);
       if (!_first(First.champion, r.event.title)) {
         timeline.add((slot, Say('${r.event.title.ja}で優勝', 'Won the ${r.event.title.en}')));
@@ -888,6 +905,46 @@ class Season {
           };
     flawLeft = 5;
     exposure = 0;
+  }
+
+  // ---- 町 ----
+
+  /// いまの大会の町での、前に来たときの思い出。
+  Mark? get memory => switch (marks[run?.event.town]) { final m? when m.slot < slot => m, _ => null };
+
+  /// いまの大会で、新しく残った思い出。
+  Mark? get marked => switch (marks[run?.event.town]) { final m? when m.slot == slot => m, _ => null };
+
+  void _remember(Memory kind, Say foe) {
+    final town = run!.event.town, old = marks[town];
+    if (old == null || old.kind == Memory.settled || kind.index > old.kind.index) marks[town] = Mark(kind, slot, foe);
+  }
+
+  /// ノアが出る大会。順位が届けば、大きな大会にも出てくる。
+  Event? get noaAt {
+    if (!roster.rivalStops.contains(slot)) return null;
+    final rng = Random(roster.seed + slot * 17), big = rng.nextBool() && rivalRank <= stops.last.tier.qualifyingRank;
+    return big ? stops.last : stops[rng.nextInt(2)];
+  }
+
+  /// その大会へ行く理由（気がかりも）。いまの自分に合うものを、強い順に2つまで。
+  List<Say> reasonsFor(Event e) {
+    final wall = Wall.next(rank), tier = e.tier, overall = hero.overall;
+    bool suits(Style s) => s.on(e.surface) + (e.trait?.on(s) ?? 0) > 0;
+    final shot = [for (final k in skills) if (suits(k.shot.style)) k.label, for (final x in signatures) if (suits(x.style)) x.label].lastOrNull;
+    return [
+      if (e == noaAt) const Say('ノアが出る', 'Noa will be there'),
+      if (marks[e.town] case final m?) m.label,
+      if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
+      if (_motherComes(e)) const Say('母が見に来てくれる', 'Mom is coming to watch'),
+      if (shot != null) Say('「${shot.ja}」が生きるコート', 'A court made for "${shot.en}"'),
+      if (tier.main.first > overall + 3) const Say('1回戦から、格上ばかり', 'Stronger rivals from round one'),
+      if (tier.main.last <= overall + 3) const Say('今の力なら、優勝をねらえる', 'You are good enough to win it'),
+      if (e.cost == stops.map((x) => x.cost).reduce(min) && money < 2500) const Say('遠征費がいちばん安い', 'The cheapest trip'),
+      if (canEnter(e) && wall != null && wall.gap(points) <= tier.points.last)
+        Say('優勝すれば、${wall.label.ja}が見えてくる', 'A title would put ${wall.label.en} in sight'),
+      Say(e.far ? '遠い町で、腕試し' : '近くの町で、腕試し', e.far ? 'A test far from home' : 'A test close to home'),
+    ].take(2).toList();
   }
 
   // ---- 体 ----
@@ -998,8 +1055,9 @@ class Season {
 
   int get familyHelp => open.contains(Who.mother) ? 3000 : 2000;
 
-  /// 母が見に来ている試合。決勝と4大大会だけ。
-  bool get cheered => open.contains(Who.mother) && run != null && (run!.event.tier == Tier.slam || run!.round == run!.rounds - 1);
+  /// 母が見に来ている試合。地元と4大大会、それと決勝。
+  bool get cheered => run != null && (_motherComes(run!.event) || open.contains(Who.mother) && run!.round == run!.rounds - 1);
+  bool _motherComes(Event e) => open.contains(Who.mother) && (e.tier == Tier.slam || e.trait == Trait.home);
 
   /// 練習と大会の選び方を、4人がどう見るか。好みは食い違う。
   void _judge(Practice p, Event? event, Effort effort) {
