@@ -132,7 +132,7 @@ int _passedAt(Career c) => c.records.where((r) => r.event == finalTest && r.pass
 
 void main() {
   test('一生の厳しさと、代の重なり', () {
-    final n = int.parse(Platform.environment['N'] ?? '200');
+    final n = int.parse(Platform.environment['N'] ?? '400');
     double rate(Iterable<Career> l, bool Function(Career) f) => l.isEmpty ? 0 : l.where(f).length / l.length * 100;
     double mean(Iterable<Career> l, num Function(Career) f) => l.isEmpty ? 0 : l.fold<num>(0, (a, c) => a + f(c)) / l.length;
     bool main(Career c) => c.history.any((x) => x[1] == 1);
