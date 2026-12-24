@@ -12,24 +12,32 @@ function choose(s, rng, how) {
   if (how === 'rest') return ['rest', 'low'];
   if (how === 'random') return rng() < 1 / 7 ? ['rest', 'low'] : [pick(rng, menus), pick(rng, ['low', 'mid', 'high'])];
   if (how === 'light') return s.fatigue > 60 ? ['rest', 'low'] : [pick(rng, menus), 'low'];
+  if (how === 'aim' && s.aim) {   // 冬の目標だけを狙う
+    const a = s.aim, c = a.base ? C.price(s, a.base) : 0, all = menus.flatMap(m => (a.count === 'high' ? ['high'] : ['low', 'mid', 'high']).map(p => { const v = C.outlook(s, m, p); return [m, p, a.count === 'high' ? -v.risk : a.count ? v.who.length * 10 - v.risk * 30 : sum(v.pt.map((q, i) => c[i] ? q / c[i] : 0)) * (1 - v.risk)]; }));
+    if (!(s.fatigue > 78)) return all.sort((x, y) => y[2] - x[2])[0]; return ['rest', 'low'];
+  }
   const soon = s.half === 1 && C.raceOf(s), all = menus.flatMap(m => (soon ? ['low', 'mid'] : ['low', 'mid', 'high']).map(p => { const v = C.outlook(s, m, p); const w = Object.values(s.pt).map(q => 1.25 / (1 + q / 70)); return [m, p, sum(v.pt.map((q, i) => q * w[i])) * (1 - v.risk * 1.3) - (v.after - s.fatigue) * .42]; }));
   const best = all.sort((a, b) => b[2] - a[2])[0]; return best[2] < 13 || soon && s.fatigue > 45 ? ['rest', 'low'] : best;
 }
 /* レースの選び方: support=支える self=自分だけ勝ちに行く random=でたらめ */
-const STYLES = { support: ['smart', 'support'], self: ['smart', 'self'], light: ['light', 'support'], random: ['random', 'random'], rest: ['rest', 'support'] };
+const STYLES = { support: ['smart', 'support'], self: ['smart', 'self'], light: ['light', 'support'], random: ['random', 'random'], rest: ['rest', 'support'], aim: ['aim', 'support'] };
 function play(rng, style, plan = 'plain') {
   const [how, ride] = STYLES[style], s = C.newGame('', pick(rng, Object.keys(C.TYPES)), rng, plan); s.roles = []; s.seen = { omen: 0, dnf: 0, skill: 0, read: [], beats: [], final: [] }; s.wins = { bet: 0, hit: 0, arcs: 0, rest: 0, hurt: 0 };
   const talk = (e, who) => {
-    const o = style === 'random' ? pick(rng, e.opts) : e.opts.find(o => o.bet && C.odds(s, o) >= .5) || e.opts.find(o => !o.bet) || e.opts[0], r = C.settle(s, style === 'random' || o.bet ? o : pick(rng, e.opts.filter(o => !o.bet)), rng);
+    const q = style === 'random' ? pick(rng, e.opts) : e.opts.find(o => o.bet && C.odds(s, o) >= .5) || e.opts.find(o => !o.bet) || e.opts[0], o = style === 'random' || q.bet ? q : pick(rng, e.opts.filter(o => !o.bet)), r = { ...C.settle(s, o, rng), then: o.then };
     assert.ok(r.r); if (r.ok !== undefined) { s.wins.bet++; s.wins.hit += r.ok; } C.meet(s, who, e.ti);
+    if (r.then) talk(r.then, r.then.who);
   };
   for (;;) {
+    if (!s.half && s.month === 12) { s.aimed = pick(rng, [0, 1, 2]); s.aim = C.aims(s)[s.aimed]; }
     C.gather(s, rng); const list = C.inviteList(s); if (how === 'smart' && list.length) C.invite(s, list.sort((a, b) => C.bondOf(s, b) - C.bondOf(s, a))[0]);
     const [m, p] = choose(s, rng, how), t = C.train(s, m, p, rng); s.wins.rest += t.rest; s.wins.hurt += t.hurt;
     let told = false;
     if (!s.half) { const c = C.planEvent(s), e = c && c.only ? null : C.mainEvent(s, rng); if (c) { talk(c, c.who); if (c.cut) s.f.cut = true; } if (e) talk(e, e.who); told = !!(c || e); }
+    if (s.half && s.month === 1) { const v = C.closeAim(s); s.wins['aim' + s.year] = [s.aimed, v.ok]; told = true; }
+    const tl = told ? null : C.taleOf(s); if (tl) { C.twist(s, tl, pick(rng, ['a', 'b'])); told = true; }
     if (!told) { const k = C.arcOf(s, t.who, rng); if (k) { talk(C.nextArc(s, k), k); C.closeArc(s, k); s.wins.arcs++; } else { const b = C.betOf(s, rng); if (b) talk(b, b.who); } }
-    C.autoBuy(s);
+    if (how === 'aim' && s.aim && s.aim.base) while (s.base[s.aim.base] < s.aim.to && C.buy(s, 'ab', s.aim.base)); else C.autoBuy(s);
     if (s.half) { const id = C.raceOf(s); if (id) race(s, id, rng, ride); C.unlock(s); }
     for (const v of [...Object.values(s.base), ...Object.values(s.ab), ...Object.values(s.bond), s.fatigue, s.form, s.trust]) assert.ok(v >= 0 && v <= 100, 'range ' + v);
     for (const v of Object.values(s.pt)) assert.ok(Number.isInteger(v) && v >= 0, 'pt ' + v);
@@ -53,6 +61,7 @@ function race(s, id, rng, style) {
     if (!last.mode) assert.ok(res.text); assert.ok(r.legs >= 0 && !(r.team < 0));
   }
   const f = C.finish(s, r, last, res.ok, rng);
+  const v = C.review(r, f); if (r.role !== 'sub' && r.trace.length) { assert.ok(v.key && v.why, R.name); if (v.why === 'lack') assert.ok(v.key.need > v.key.have, R.name + JSON.stringify(v.key)); s.seen.why = [...s.seen.why || [], v.why]; }
   if (f.dnf) { s.seen.dnf++; assert.equal(f.me, undefined); }
   assert.ok(f.me === undefined || Number.isInteger(f.me) && f.me >= 1 && f.me <= R.field, JSON.stringify(f));
   if (f.ace) assert.notEqual(f.ace, f.me);
@@ -68,6 +77,7 @@ function report(name, a) {
   console.log(` 不運 ${avg(s => s.seen.omen)}回 棄権 ${mean(a, s => s.seen.dnf).toFixed(2)}回 特技の選択 ${avg(s => s.seen.skill)}回 読み当たり ${pc(s => s.seen.read.filter(x => x > 0).length * 2 > s.seen.read.length)}% 最後の前の順位 ${avg(s => sum(s.seen.final) / (s.seen.final.length || 1))} 場面の種類 ${avg(s => new Set(s.seen.beats).size)}`);
   for (const y of [1, 2, 3]) { const n = y > 1 ? y : '', nat = a.filter(s => res(s, 'nat' + n)), q = f => Math.round(rate(nat, s => f(res(s, 'nat' + n))) * 100);
     console.log(` ${y}年 県予選: エース${pc(s => s.roles.includes(y + 'ace'))}% 補欠${pc(s => s.roles.includes(y + 'sub'))}% 通過${pc(s => res(s, 'pref' + n).good)}% | 全国: 入賞${q(o => o.good)}% 自分1位${q(o => o.me === 1)}% 仲間1位${q(o => o.ace === 1)}%`); }
+  const why = a.flatMap(s => s.seen.why), cnt = {}; why.forEach(w => { cnt[w] = (cnt[w] || 0) + 1; }); console.log(' 振り返り% ' + Object.entries(cnt).map(([k, n]) => k + Math.round(n / why.length * 100)).join(' ') + ' | 冬の目標の達成% ' + [1, 2].map(y => [0, 1, 2].map(i => { const l = a.map(s => s.wins['aim' + y]).filter(x => x[0] === i); return Math.round(l.filter(x => x[1]).length / l.length * 100); }).join('/')).join(' ') + ` | 特性の話 ${avg(s => Object.keys(s.twist).length)}`);
   console.log(` 進路: 欧州${pc(s => C.offers(s).europe)}% 国内プロ${pc(s => C.offers(s).pro)}% 三枝がプロ${pc(s => s.f.ace === 'pro')}%`);
 }
 
@@ -87,6 +97,10 @@ test('どの遊び方でも3年間進み、選び方で結果が変わる', () =
 test('部の事情が変わっても最後まで進み、廃部の話では遠征が消えることがある', () => {
   for (const p in C.CASES) for (const st of ['support', 'random']) run(st, 40, p);
   const a = run('random', 80, 'close'); assert.ok(a.some(s => s.f.cut && !res(s, 'city') && !res(s, 'spring2'))); assert.ok(a.some(s => !s.f.cut && res(s, 'city')));
+});
+test('冬の目標は、狙えば半分以上届き、何もしなければほとんど届かない', () => {
+  const pct = (a, y, i) => { const l = a.map(s => s.wins['aim' + y]).filter(x => x[0] === i); return l.filter(x => x[1]).length / l.length; }, a = run('aim', 300), b = run('light', 200);
+  for (const y of [1, 2]) for (const i of [0, 1, 2]) { if (process.env.BAL) console.log('冬の目標', y, i, Math.round(pct(a, y, i) * 100) + '%'); assert.ok(pct(a, y, i) > .4 && pct(a, y, i) < .97, y + '年 ' + i + ' ' + pct(a, y, i)); assert.ok(pct(b, y, i) < .3); }
 });
 test('同じ乱数なら同じ結果になる', () => assert.deepEqual(play(seeded(5), 'random'), play(seeded(5), 'random')));
 test('経験点が足りないものは買えず、買うとちょうど減る', () => {
@@ -112,7 +126,8 @@ test('特性は3種類から1つずつ。どれも人に付き、遊ぶうちに
 test('文章のもれ: 人の絵・札の置き換え・選んだ結果がそろっている', () => {
   const files = n => existsSync(new URL('../assets/game/' + n + '.jpg', import.meta.url));
   for (const k in C.PEOPLE) assert.ok(files(k), k);
-  const cases = Object.values(C.CASES).flatMap(c => Object.values(c.ev).flat()), events = [...Object.values(C.MAIN).flat(), ...Object.values(C.ARC).flat(), ...C.BETS, ...cases];
+  const cases = Object.values(C.CASES).flatMap(c => Object.values(c.ev).flat()), events = [...Object.values(C.MAIN).flat(), ...Object.values(C.ARC).flat(), ...C.BETS, ...cases].flatMap(function f(e) { return [e, ...e.opts.filter(o => o.then).flatMap(o => f(o.then))]; });
+  for (const id in C.TRAITS) { const e = C.TALE[id], T = C.TRAITS[id]; assert.ok(files('bg_' + e.bg) && (!e.who || C.PEOPLE[e.who]) && e.opts.map(o => o.w).join('') === 'ab' && T.a[1] && T.b[1], id); for (const k of ['race', 'win', 'lose', 'month']) assert.ok(C.REACT[id][k], id + k); }
   const s = C.newGame('', 'climb', seeded(1)), keys = new Set([...Object.keys(s.ab), ...Object.keys(s.bond), ...Object.keys(C.PT), 'trust', 'fatigue', 'form', 'knee']);
   for (const e of events) {
     assert.ok(files('bg_' + e.bg), e.ti + e.bg); assert.ok(e.ti && e.lines.length && e.opts.length >= 2); if (e.who) assert.ok(C.PEOPLE[e.who], e.ti);
@@ -120,5 +135,5 @@ test('文章のもれ: 人の絵・札の置き換え・選んだ結果がそろ
   }
   const known = /\{(?!me\}|A\}|R\}|C\}|N\})[^}"]*\}/;
   const lines = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(lines) : [];
-  for (const t of [...events, ...Object.values(C.RACES)].flatMap(lines)) assert.ok(!known.test(t), t);
+  for (const t of [...events, ...Object.values(C.RACES), ...Object.values(C.TALE), ...Object.values(C.REACT), ...Object.values(C.WINTER)].flatMap(lines)) assert.ok(!known.test(t), t);
 });
