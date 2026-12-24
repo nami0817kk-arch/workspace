@@ -313,6 +313,7 @@ const stage = window.stage = {
       if (['champion', 'title', 'slamWin', 'win'].includes(photo)) court.hold(photo === 'win' ? .5 : 1);
       if (photo === 'gift') { guest('mother', true); put(R, .4, -7.2, B - .1, 'tChest', 'joy'); put(H, -.4, -7.0, B + .15, 'tHips', 'joy'); still.cut = [[.05, 1.4, -11.4], [0, 1.2, -6], 38]; }
       if (photo === 'journey') { guest(who, false); put(R, .46, -6.2, B - .08, 'tCross', 'warm'); put(H, -.42, -6, B + .1, 'carry', 'smile'); still.cut = [[.2, 1.2, -10.2], [0, 1.45, -4], 44]; }
+      if (photo === 'meet') { cast(0, 'power', true); R.root.visible = true; put(R, -.55, -3.4, B - .1, 'carry', 'focus'); put(H, .5, -5.6, 0, 'stand', 'focus'); still.cut = [[1.5, 1.35, -9.4], [-.5, 1.1, -3], 44]; }
       if (photo === 'rival') { cast(0, 'power', true); R.root.visible = true; put(R, -.5, 1.2, B, 'slump', 'regret'); still.cut = [[1.2, 1.25, -9.9], [-.8, 1.3, -2], 44]; }
       return;
     }

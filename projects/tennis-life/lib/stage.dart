@@ -29,6 +29,9 @@ class Stage {
 
   /// いま映している場面と、それを頼んだ画面。読み終えるのが遅れたとき・読み直したときに、映し直す。
   String? _showing;
+
+  /// 主人公の姿。
+  String? _me;
   Object? _owner;
 
   /// 画面が替わっても、同じ1枚を持って移る。
@@ -67,6 +70,7 @@ class Stage {
         _setReady(true);
         if (!_loaded.isCompleted) _loaded.complete();
         _send('sound(${sound.value})');
+        if (_me case final m?) _send(m);
         if (_showing case final s?) _send(s);
       case 'failed':
         debugPrint('試合の3Dを読めない');
@@ -78,6 +82,14 @@ class Stage {
         _playing = null;
         _until = null;
     }
+  }
+
+  /// 主人公の性別・利き手・背と、同い年の人たちの背。場面より先に決める。
+  void me(Map<String, Object> look) {
+    final call = 'me(${jsonEncode(look)})';
+    if (call == _me) return;
+    _me = call;
+    _send(call);
   }
 
   void _send(String call) {

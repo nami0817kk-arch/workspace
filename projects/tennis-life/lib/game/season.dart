@@ -2,12 +2,14 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'junior.dart';
 import 'match.dart';
 import 'people.dart';
 import 'talk.dart';
 import 'tour.dart';
 import 'year.dart';
 
+export 'junior.dart';
 export 'people.dart';
 export 'talk.dart';
 export 'tour.dart';
@@ -189,7 +191,7 @@ class Deal {
 /// [run] が入ったら [play]／[skip] で試合を進め、終わったら [leave] で次の回へ。
 /// [finished] になったら、30歳からは [decide] で続けるかを決め、[settle] で来年を決めて [nextYear] へ。
 class Season {
-  Season(Player hero, {this.coach = Coach.alone, this.goal = Goal.top300, Random? random})
+  Season(Player hero, {this.coach = Coach.alone, this.goal = Goal.top300, this.me = const Me(), Random? random})
       : _rng = random ?? Random(),
         style = hero.style,
         born = hero.style,
@@ -201,12 +203,31 @@ class Season {
     talk = _findTalk();
   }
 
+  /// 12歳の春から始める。[child] は [childOf] で決まる。
+  Season.child(this.me, Player child, {Random? random})
+      : _rng = random ?? Random(),
+        coach = Coach.alone,
+        goal = Goal.top300,
+        style = child.style,
+        born = child.style,
+        abilities = [...child.abilities] {
+    year = -6;
+    lean[child.style] = 6;
+    signatures = [Shot.specialOf(child.style)];
+    roster = Roster(_rng.nextInt(1 << 30), born);
+    talents = _bornWith(child.style);
+    results = [];
+    fatigue = 5;
+    talk = _findTalk();
+  }
+
   Season.fromJson(Map<String, dynamic> j, {Random? random})
       : _rng = random ?? Random(),
         style = Style.values.byName(j['style'] as String),
         born = Style.values.byName(j['born'] as String),
         coach = Coach.values.byName(j['coach'] as String),
         goal = Goal.values.byName(j['goal'] as String),
+        me = j['me'] == null ? const Me() : Me.fromJson(j['me'] as Map<String, dynamic>),
         abilities = _ints(j['abilities']) {
     roster = Roster(j['world'] as int, born);
     talents = [for (final i in _ints(j['talents'])) Talent.values[i]];
@@ -248,7 +269,7 @@ class Season {
     skills = {for (final n in j['skills'] as List? ?? const []) Skill.values.byName(n as String)};
     reach = [for (final v in j['reach'] as List? ?? reach) (v as num).toDouble()];
     stuck = _by(Practice.values, j['stuck']);
-    wall = j['wall'] as bool? ?? false;
+    hitWall = j['wall'] as bool? ?? false;
     flaw = _by(Ability.values, j['flaw']);
     lastFlaw = _by(Ability.values, j['lastFlaw']);
     pain = _by(Body.values, j['pain']);
@@ -268,7 +289,7 @@ class Season {
     news = [for (final t in j['news'] as List) _say(t)];
     bonds.setAll(0, _ints(j['bonds'] ?? bonds));
     told = {for (final t in j['told'] as List? ?? const []) t as String};
-    talk = [...talks, ...laters, ...decembers].where((t) => t.id == j['talk']).firstOrNull;
+    talk = [...talks, ...laters, ...decembers, ...childhood, ...requests].where((t) => t.id == j['talk']).firstOrNull;
     open = {for (final w in j['open'] as List? ?? const []) Who.values.byName(w as String)};
     left = {for (final c in j['left'] as List? ?? const []) Coach.values.byName(c as String)};
     seeking = j['seeking'] as bool? ?? false;
@@ -301,11 +322,16 @@ class Season {
     extra = j['extra'] == null ? null : (_ints(j['extra'])[0], _ints(j['extra'])[1]);
     learned = {for (final n in j['learned'] as List? ?? const []) Rule.values.byName(n as String)};
     rules = [for (final n in j['rules'] as List? ?? const []) Rule.values.byName(n as String)];
+    grade = (j['grade'] as num? ?? grade).toDouble();
+    allowed = j['allowed'] as bool? ?? false;
+    pledged = j['pledged'] as bool? ?? false;
+    warned = j['warned'] as bool? ?? false;
+    grounded = j['grounded'] as int? ?? 0;
     invited = j['invited'] as int? ?? -1;
     slamWon = j['slamWon'] as int? ?? -1;
     if (j['deal'] case final List<dynamic> d) deal = Deal(d[0] as int, d[1] as int);
     if (j['run'] case final Map<String, dynamic> r) {
-      run = Run(calendar[slot].$2[r['event'] as int], r['seed'] as int,
+      run = Run(months[slot].$2[r['event'] as int], r['seed'] as int,
           qualifying: r['qualifying'] as bool,
           rivalRound: r['rivalRound'] as int?,
           coach: r['coach'] as bool,
@@ -328,6 +354,12 @@ class Season {
         'born': born.name,
         'coach': coach.name,
         'goal': goal.name,
+        'me': me.toJson(),
+        'grade': grade,
+        'allowed': allowed,
+        'pledged': pledged,
+        'warned': warned,
+        'grounded': grounded,
         'abilities': abilities,
         'world': roster.seed,
         'talents': [for (final t in talents) t.index],
@@ -366,7 +398,7 @@ class Season {
         'skills': [for (final k in skills) k.name],
         'reach': reach,
         'stuck': stuck?.name,
-        'wall': wall,
+        'wall': hitWall,
         'fatigue': fatigue,
         'form': form,
         'goalMet': goalMet,
@@ -422,7 +454,7 @@ class Season {
         'slamWon': slamWon,
         if (run case final r?)
           'run': {
-            'event': calendar[slot].$2.indexOf(r.event),
+            'event': months[slot].$2.indexOf(r.event),
             'seed': r.seed,
             'qualifying': r.qualifying,
             'rivalRound': r.rivalRound,
@@ -446,7 +478,8 @@ class Season {
   /// 始めに選んだ型。ライバルの型はここから決まる。
   final Style born;
   Coach coach;
-  final Goal goal;
+  Goal goal;
+  final Me me;
   final List<int> abilities;
   late final Roster roster;
   late final List<Talent> talents;
@@ -461,13 +494,32 @@ class Season {
   /// 型ごとの、練習と打ち方のたまり具合。
   final Map<Style, int> lean = {for (final s in Style.values) s: 0};
 
-  /// 何年目か（18歳が0）と、その年の何回目か。
+  /// 何年目か（18歳が0、12歳は -6）と、その年の何回目か。
   int year = 0, slot = 0;
   int get age => 18 + year;
 
+  /// 12〜14歳。学校と家があり、お金は動かない。
+  bool get junior => year < 0;
+
+  /// 今年の月と大会。
+  List<(int, List<Event>)> get months => monthsOf(year, me.nation.home);
+
+  // 12〜14歳だけのこと。[grade] は学校の成績で、画面には出さない。
+  double grade = 70;
+
+  /// 遠い大会に行くのを、親が許した。成績を約束して許された。成績のことを言われた。
+  bool allowed = false, pledged = false, warned = false;
+
+  /// 成績が落ちて、大会に出られない残りの回数。
+  int grounded = 0;
+
+  double get exactAge => age + (junior ? slot / months.length : 0);
+  double get height => me.heightAt(exactAge);
+  bool get growing => junior && me.growingAt(exactAge);
+
   /// 18歳の1月からの通しの回。点・思い出・契約はこれで数える。
   int get now => year * calendar.length + slot;
-  int get _stamp => year * calendar.length + min(slot, calendar.length - 1);
+  int get _stamp => year * calendar.length + min(slot, months.length - 1);
 
   double fatigue = 15;
   int money = 6000;
@@ -477,7 +529,8 @@ class Season {
   double form = 0;
 
   /// 直近1年の、大会ごとの（回, 点）。良かった [counted] 大会だけが順位に入る。
-  List<(int, int)> results = [
+  List<(int, int)> results = [...rookie];
+  static final rookie = [
     for (final (i, p) in const [5, 12, 6, 11, 8, 11, 11, 11, 7].indexed) ...[(i - 9, p), (i - 9, 2)],
   ];
   static const counted = 18;
@@ -543,6 +596,9 @@ class Season {
   /// 相手ごとの（勝ち, 負け）。
   Map<int, (int, int)> met = {};
   int rivalPoints = 97, rivalWins = 0, rivalLosses = 0;
+
+  /// 子どもの頃からの、ノアとの通算。[rivalWins] はプロになってからのもの。
+  (int, int) get lifeRival => met[Roster.rivalId] ?? (rivalWins, rivalLosses);
 
   // 課題
   Ability? flaw, lastFlaw;
@@ -648,9 +704,9 @@ class Season {
   List<double> reach = List.filled(Ability.values.length, 0);
   static const _needs = [6, 13, 22];
 
-  /// 噛み合わなかった練習。続けて取り組むと越えられる。[wall] は、その場面をまだ見せていない。
+  /// 噛み合わなかった練習。続けて取り組むと越えられる。[hitWall] は、その場面をまだ見せていない。
   Practice? stuck;
-  bool wall = false;
+  bool hitWall = false;
 
   // 直前の予定の結果。保存しない
   Lesson? lesson;
@@ -660,12 +716,17 @@ class Season {
   /// 型が変わった直後だけ入る。
   Style? changedTo;
 
-  bool get finished => slot >= calendar.length;
-  int get month => calendar[slot].$1;
+  bool get finished => slot >= months.length;
+  int get month => months[min(slot, months.length - 1)].$1;
+
+  /// 空と木の色が変わる回。
+  bool get newPhase => slot == 0 || Phase.of(month) != Phase.of(months[slot - 1].$1);
 
   /// 選べる大会は3つ。順位が上がると、上の段に入れ替わる。最後はいつも、その月の一番大きな大会。
   List<Event> get stops {
-    final all = calendar[slot].$2;
+    final all = months[slot].$2;
+    // 町と、手の届く段と、その1つ上
+    if (junior) return rank > Tier.district.mainRank ? all.sublist(0, 3) : all.sublist(1);
     return [
       for (final i in entryRank > Tier.t250.qualifyingRank
           ? [0, 1, slamAt(slot) ? 2 : 3]
@@ -686,36 +747,57 @@ class Season {
 
   /// 11月に、今年の点で上位8人に入っている。4大大会の優勝者は、20位まで。
   bool get finalEight =>
+      !junior &&
       slot == calendar.length - 1 &&
       (rankOf(_best([for (final (at, p) in results) if (at >= year * calendar.length) p], counted) * 11 ~/ 10) <= Tier.finals.mainRank ||
           slamWon == year && rank <= 20);
 
   /// 名前を覚えてくれた町の大会は、順位が少し足りなくても本戦に招いてくれる。1年に1度。
   bool wildFor(Event e) =>
-      invited != year && e.tier.big && e.tier.index < Tier.slam.index && !_direct(e) && entryRank <= e.tier.qualifyingRank * 3 ~/ 2 && (marks[e.town]?.loved ?? false);
+      invited != year && e.tier.big && !e.tier.grand && !_direct(e) && entryRank <= e.tier.qualifyingRank * 3 ~/ 2 && (marks[e.town]?.loved ?? false);
 
   /// 休むと0点が数えられる大会か。4大大会と1000は、本戦に入れる順位なら出る義務がある。
   // shortcut: 上位30人の「500に年4大会」の義務は入れていない。500を選ぶ理由が足りないと分かったら足す
   bool mustPlay(Event e) => (e.tier == Tier.slam || e.tier == Tier.t1000) && rank <= e.tier.mainRank;
-  int get rank => rankOf(points);
-  int get rivalRank => rankOf(rivalPoints);
-  Player get hero => Player(const Say('あなた', 'You'), style, abilities);
+  int get rank => junior ? juniorRankOf(points) : rankOf(points);
+  int get rivalRank => junior ? const [5, 3, 1][year + 6] : rankOf(rivalPoints);
+
+  /// 次の順位の壁と、そこまでの点。
+  ({Say label, int gap})? get wall {
+    if (!junior) return switch (Wall.next(rank)) { null => null, final w => (label: w.label, gap: w.gap(points)) };
+    for (final (at, label) in juniorWalls) {
+      if (rank <= at) continue;
+      var need = 0;
+      while (juniorRankOf(points + need) > at) {
+        need++;
+      }
+      return (label: label, gap: need);
+    }
+    return null;
+  }
+  Player get hero => Player(me.family, style, abilities);
 
   /// 大会に出るときの順位。長く休んだあとは、前の順位でも出られる。
   int get entryRank => protectedLeft > 0 ? min(rank, protectedRank) : rank;
-  bool canEnter(Event e) => e.tier == Tier.finals ? finalEight : entryRank <= e.tier.qualifyingRank || wildFor(e);
+  bool canEnter(Event e) => junior ? grounded == 0 && ranksFor(e) && (!e.far || allowed) : e.tier == Tier.finals ? finalEight : entryRank <= e.tier.qualifyingRank || wildFor(e);
   bool _direct(Event e) => e.tier == Tier.finals ? finalEight : entryRank <= e.tier.mainRank;
 
+  /// ジュニアの順位が、その大会に足りているか。
+  bool ranksFor(Event e) => rank <= e.tier.mainRank;
+
+  /// 順位は足りているのに、親の許しがまだ無い。
+  bool mustAsk(Event e) => junior && e.far && !allowed && grounded == 0 && ranksFor(e);
+
   /// 4大大会のある月か。そこに出られるか。
-  bool get eve => slamAt(slot);
+  bool get eve => !junior && slamAt(slot);
   bool get inSlam => canEnter(peakOf(slot));
   bool inMain(Event e) => _direct(e) || wildFor(e);
 
   /// 連れて行けるのは、稼げるようになってから。
   bool coachCan(Event e) => coach != Coach.alone && rank <= 260 && (e.tier.big || rank <= 100);
-  bool trainerCan(Event e) => trainerAway == 0 && rank <= 150 && (e.tier.big || rank <= 100);
-  int costOf(Event e, {bool coach = false, bool trainer = false}) => e.cost + (coach ? travelWith : 0) + (trainer ? travelWith : 0);
-  bool canPay(Event e, {bool coach = false, bool trainer = false}) => money >= costOf(e, coach: coach, trainer: trainer);
+  bool trainerCan(Event e) => !junior && trainerAway == 0 && rank <= 150 && (e.tier.big || rank <= 100);
+  int costOf(Event e, {bool coach = false, bool trainer = false}) => (e.far ? (e.cost * me.nation.trip).round() : e.cost) + (coach ? travelWith : 0) + (trainer ? travelWith : 0);
+  bool canPay(Event e, {bool coach = false, bool trainer = false}) => junior || money >= costOf(e, coach: coach, trainer: trainer);
 
   Load get load => Load.of(fatigue);
 
@@ -758,7 +840,8 @@ class Season {
   void _reach(Ability a, double by, Lesson l) {
     final target = targetOf(a);
     if (target == null) return;
-    reach[a.index] += by;
+    // 子どもの体では、まだ形にならないことが多い
+    reach[a.index] += junior ? by / 2 : by;
     final step = _stepOf(a);
     if (reach[a.index] < _needs[step]) return;
     reach[a.index] = 0;
@@ -779,7 +862,7 @@ class Season {
     if (p == Practice.rest || p == Practice.prepare) return Day.plain;
     if (stuck == p) {
       stuck = null;
-      wall = false;
+      hitWall = false;
       return Day.through;
     }
     stuck = null;
@@ -788,7 +871,7 @@ class Season {
     if (dice < grasp) return Day.grasp;
     if (dice >= grasp + off) return Day.plain;
     stuck = p;
-    wall = true;
+    hitWall = true;
     return Day.off;
   }
 
@@ -830,6 +913,13 @@ class Season {
         warm(Who.mother, 2);
         _tire(-20);
         form = max(form, 0);
+      case (Story.school, _):
+        grounded = 1;
+        grade = yes ? 68 : 52;
+        warned = false;
+        if (pledged) allowed = pledged = false;
+        warm(Who.mother, yes ? 1 : -2);
+        if (!yes) _grow(Ability.mental, 2);
       case (Story.gift || Story.club || Story.kids || Story.own, _):
         if (yes) _buy(s);
       case (_, false):
@@ -888,9 +978,9 @@ class Season {
     champion = false;
     rankBefore = rank;
     final wild = event != null && wildFor(event), qualifying = event != null && !inMain(event);
-    final seeded = event != null && rank <= event.tier.seeds, rivalHere = event != null && event == noaAt;
+    final seeded = event != null && rank <= event.tier.seeds, rivalHere = event != null && (_unmet || event == noaAt);
     if (event != null && tooTired || effort == Effort.hard && load.index >= Load.heavy.index) wear += .12;
-    if (event != peakOf(slot) && event?.tier != Tier.finals && mustPlay(peakOf(slot))) {
+    if (!junior && event != peakOf(slot) && event?.tier != Tier.finals && mustPlay(peakOf(slot))) {
       missed.add(now);
       if (!resting) news.add(Say('${peakOf(slot).title.ja}を休んだ。0点が、1年残る。', 'You skipped the ${peakOf(slot).title.en}. The zero stays for a year.'));
     }
@@ -900,6 +990,8 @@ class Season {
       invited = year;
       _teach(Rule.wild);
     }
+    // 練習と遠征のぶん、机に向かう時間が減る
+    if (junior) grade += (practice == Practice.rest ? 9 : const [2, -4, -11][effort.index]) + (event == null ? 14 : event.far ? -8 : -2);
     _train(practice, effort);
     _pay(living + coach.salary);
 
@@ -912,7 +1004,7 @@ class Season {
       return;
     }
     _pay(costOf(event, coach: withCoach, trainer: withTrainer));
-    if (practice != Practice.rest) _playGap(event.surface);
+    if (practice != Practice.rest && !junior) _playGap(event.surface);
     if (protectedLeft > 0) {
       if (protectedRank < rank) _teach(Rule.protect);
       protectedLeft--;
@@ -925,7 +1017,7 @@ class Season {
       _rng.nextInt(1 << 30),
       qualifying: qualifying,
       // 順位が上がるほど、当たるのは勝ち進んだ先になる
-      rivalRound: rivalHere ? (rank <= 100 ? 1 + _rng.nextInt(event.tier.main.length - 1) : _rng.nextInt(3) ~/ 2) : null,
+      rivalRound: rivalHere ? (_unmet ? 1 : junior || rank <= 100 ? 1 + _rng.nextInt(event.tier.main.length - 1) : _rng.nextInt(3) ~/ 2) : null,
       mine: mine,
       seeded: seeded,
       coach: withCoach,
@@ -937,6 +1029,7 @@ class Season {
     if (memory?.loved ?? false) _feel(.3);
     if (event.tier.big && event.tier != Tier.slam) _first(First.tour, event.title);
     if (event.tier == Tier.slam) _first(First.slam, event.title);
+    if (event.tier == Tier.national) _first(First.nation, event.title);
     if (comingBack) {
       comingBack = false;
       _first(First.comeback, event.title);
@@ -945,6 +1038,16 @@ class Season {
       if (promises.remove(w)) _first(First.journey, event.title, nameOf(w), bodyOf(w));
     }
     _autoRounds();
+  }
+
+  /// ノアにまだ会っていない。初めて出る大会の2回戦で必ず当たる。
+  bool get _unmet => junior && !firsts.contains(First.meet);
+
+  /// 遠い大会に行きたいと、母に頼む。成績と結果が良ければ、そのまま許してくれる。
+  void askMother() {
+    if (!junior || allowed || talk != null) throw StateError('頼むことがない');
+    final good = grade >= 50 && wins - since[0] > losses - since[1];
+    talk = requests.firstWhere((t) => t.id == (told.contains('ask_good') || told.contains('ask_pledge') ? 'ask_again' : good ? 'ask_good' : 'ask_pledge'));
   }
 
   void _train(Practice p, Effort effort) {
@@ -1041,13 +1144,16 @@ class Season {
     _nextKey = (r, r.round);
     final rng = Random(r.seed + r.round * 7919);
     final day = rng.nextInt(5) - 2.0;
-    final pro = r.rivalNext ? roster.rival(now) : roster.near(r.target, rng, {for (final p in r.played) p.foeId}, year);
+    final pro = r.rivalNext ? roster.rival(now) : roster.near(r.target + _lift - (_unmet ? 4 : 0), rng, {for (final p in r.played) p.foeId}, year);
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
       day,
     );
   }
+
+  /// 12〜14歳の相手は、年ごとに強くなる。
+  double get _lift => junior ? juniorStep * (year + 6) : 0;
 
   /// 次の相手の、見抜いてある癖。
   Set<Habit> get knownHabits => known[opponent.id] ?? const {};
@@ -1059,13 +1165,13 @@ class Season {
   /// 山場の少ない年は、互角以上の相手を足して年に [handsAYear] 試合へ近づける。
   bool get _worthPlaying {
     final r = run!, foe = opponent, slam = r.event.tier == Tier.slam;
-    if (r.mine || r.rivalNext || now == 0 && r.round == 0) return true;
+    if (r.mine || r.rivalNext || wins + losses == 0 || now == 0 && r.round == 0) return true;
     if (r.round == r.rounds - 1 && (slam || byHand < handsAYear + 1)) return true;
     if ((slam || r.event.tier == Tier.finals) && r.round >= r.rounds - 2) return true;
     if (byHand >= handsAYear) return false;
     if (foe.id == Roster.starId || slam && r.round >= r.rounds - 3) return true;
     final (won, lost) = met[foe.id] ?? (0, 0);
-    final pace = (slot + 1) * handsAYear / calendar.length;
+    final pace = (slot + 1) * handsAYear / months.length;
     return byHand + 1 <= pace && (foe.player.overall > hero.overall - 3 || won + lost == 0 && r.round >= r.rounds - 2);
   }
 
@@ -1085,22 +1191,26 @@ class Season {
 
   TennisMatch _match(Opponent foe, {Set<Habit> known = const {}}) {
     final r = run, guard = care == Care.guard ? pain : null;
-    final me = guard == null
+    final mine = guard == null && !growing
         ? hero
-        : Player(hero.name, style, [for (final a in Ability.values) abilities[a.index] - (guard.weakened.contains(a) ? 9 : 0)]);
+        : Player(hero.name, style, [
+            for (final a in Ability.values)
+              // 背が伸びている間は、足がもつれる
+              abilities[a.index] - (guard?.weakened.contains(a) ?? false ? 9 : 0) - (growing && a == Ability.footwork ? 4 : 0),
+          ]);
     return TennisMatch(
-      me,
+      mine,
       foe,
       random: _rng,
       fatigue: _matchFatigue,
       trait: r?.event.trait,
       form: form,
-      edge: (r?.edge ?? 0) + (cheered ? 3 : 0),
+      edge: (r?.edge ?? 0) + (cheered ? 3 : 0) + (r != null && r.event.surface == me.likes ? 2 : 0),
       flaw: flaw,
       // いっしょに練習すると、こちらの課題も知られる
       exposure: min(4, exposure + (foe.id == Roster.rivalId && open.contains(Who.noa) ? 1 : 0)),
       // 癖を見抜く目は、経験で育つ
-      eye: (coach == Coach.mira ? .16 : .05) + min(.12, year * .01),
+      eye: (coach == Coach.mira ? .16 : .05) + min(.12, max(0, year) * .01),
       tiring: r?.trainer ?? false ? .5 : 1,
       known: known,
       signatures: signatures,
@@ -1112,6 +1222,7 @@ class Season {
     while (!run!.over && !_worthPlaying) {
       _record(newMatch()..playOut(), auto: true);
     }
+    if (junior && !run!.over && run!.rivalNext) _first(First.meet, run!.event.title, Roster.rivalName);
   }
 
   /// 自分で戦った試合の結果を入れる。
@@ -1142,7 +1253,7 @@ class Season {
     if (won) {
       wins++;
       if (m.foe.overall >= hero.overall) _feel(.5);
-      if (_first(First.win, title, m.foe.name)) _remember(Memory.firstWin, m.foe.name);
+      if (_first(junior ? First.debut : First.win, title, m.foe.name)) _remember(Memory.firstWin, m.foe.name);
       if (memory?.kind == Memory.bitter) {
         _remember(Memory.settled, m.foe.name);
         _feel(.5);
@@ -1187,7 +1298,7 @@ class Season {
       if (r.event.tier == Tier.slam) slamWon = year;
       _remember(Memory.title, r.played.last.foe);
       trophies.add(r.event.title);
-      if (!_first(First.champion, r.event.title)) {
+      if (!_first(junior ? First.cup : First.champion, r.event.title)) {
         timeline.add((_stamp, Say('${r.event.title.ja}で優勝', 'Won the ${r.event.title.en}')));
         _photo(Snap.title, Say('${r.event.title.ja}で優勝。皿は、前より少し重く感じた。', 'Champion at the ${r.event.title.en}. The plate felt heavier this time.'));
       }
@@ -1199,7 +1310,7 @@ class Season {
       Aim.title => titles > since[2],
       Aim.rival || Aim.healthy => false,
     };
-    if (done) _goalDone();
+    if (done && !junior) _goalDone();
     _body();
   }
 
@@ -1240,11 +1351,15 @@ class Season {
 
   void _remember(Memory kind, Say foe) {
     final town = run!.event.town, old = marks[town];
-    if (old == null || old.kind == Memory.settled || kind.index > old.kind.index) marks[town] = Mark(kind, now, foe);
+    if (old == null || old.kind == Memory.settled || old.slot < 0 && !junior || kind.index > old.kind.index) marks[town] = Mark(kind, now, foe);
   }
 
   /// ノアが出る大会。順位が届けば、大きな大会にも出てくる。
   Event? get noaAt {
+    if (junior) {
+      final rng = Random(roster.seed + now * 17), fit = [for (final e in stops) if (canEnter(e)) e];
+      return _unmet || fit.isEmpty || rng.nextInt(3) == 0 ? null : fit.last;
+    }
     if (!noaPlays || !roster.rivalStops.contains(slot)) return null;
     final rng = Random(roster.seed + now * 17), top = rng.nextBool();
     // 顔を合わせるのは、2年目からは年に3〜4回
@@ -1256,7 +1371,7 @@ class Season {
 
   /// その大会へ行く理由（気がかりも）。いまの自分に合うものを、強い順に2つまで。
   List<Say> reasonsFor(Event e) {
-    final wall = Wall.next(rank), tier = e.tier, overall = hero.overall;
+    final wall = this.wall, tier = e.tier, overall = hero.overall - _lift;
     bool suits(Style s) => s.on(e.surface) + (e.trait?.on(s) ?? 0) > 0;
     final shot = [for (final k in skills) if (suits(k.shot.style)) k.label, for (final x in signatures) if (suits(x.style)) x.label].lastOrNull;
     return [
@@ -1268,8 +1383,8 @@ class Season {
       if (shot != null) Say('「${shot.ja}」が生きるコート', 'A court made for "${shot.en}"'),
       if (tier.main.first > overall + 3) const Say('1回戦から、格上ばかり', 'Stronger rivals from round one'),
       if (tier.main.last <= overall + 3) const Say('今の力なら、優勝をねらえる', 'You are good enough to win it'),
-      if (e.cost == stops.map((x) => x.cost).reduce(min) && money < 2500) const Say('遠征費がいちばん安い', 'The cheapest trip'),
-      if (canEnter(e) && wall != null && wall.gap(points) <= tier.points.last)
+      if (!junior && e.cost == stops.map((x) => x.cost).reduce(min) && money < 2500) const Say('遠征費がいちばん安い', 'The cheapest trip'),
+      if (canEnter(e) && wall != null && wall.gap <= tier.points.last)
         Say('優勝すれば、${wall.label.ja}が見えてくる', 'A title would put ${wall.label.en} in sight'),
       Say(e.far ? '遠い町で、腕試し' : '近くの町で、腕試し', e.far ? 'A test far from home' : 'A test close to home'),
     ].take(2).toList();
@@ -1278,7 +1393,7 @@ class Season {
   // ---- 体 ----
 
   /// 大会のあとに違和感が出る割合。
-  double get painRisk => (.15 + max(0, fatigue - 35) / 120).clamp(0, .6);
+  double get painRisk => ((junior ? .06 : .15) + max(0, fatigue - 35) / 120 + (growing ? .1 + max(0, fatigue - 15) / 80 : 0)).clamp(0, .6);
 
   void _body() {
     final p = pain;
@@ -1302,7 +1417,7 @@ class Season {
     final serious = guarded ? .01 : .02 + painCount * .05, worse = guarded ? .1 : .3;
     final dice = _rng.nextDouble();
     if (dice < serious) {
-      _injure(p, 5);
+      _injure(p, junior ? 2 : 5);
     } else if (dice < serious + worse) {
       _injure(p, 1);
     } else if (dice < serious + worse + (guarded ? .55 : .3)) {
@@ -1314,7 +1429,7 @@ class Season {
     pain = p;
     out = stops;
     hurt = true;
-    final long = stops > 1;
+    final long = stops > 1 && !junior;
     if (long) {
       wear += 2;
       if (age >= 32 && _rng.nextDouble() < .35) {
@@ -1357,13 +1472,26 @@ class Season {
   void _next([Event? played]) {
     if (_broadcast(played)) tv = slot;
     if (flaw != null) exposure = min(4, exposure + 1);
-    slot = ending == null ? slot + 1 : calendar.length;
-    _tire(-15);
+    slot = ending == null ? slot + 1 : months.length;
+    if (grounded > 0 && played == null) grounded--;
+    // 子どもの体は、すぐ戻る
+    _tire(junior ? -22 : -15);
     form *= .7;
     if (trainerAway > 0 && --trainerAway == 0) {
       newTrainer = true;
       bonds[Who.trainer.index] = 0;
       news.add(Say('新しいトレーナー、${trainerName.ja}が来てくれることになった。', 'A new trainer, ${trainerName.en}, has joined you.'));
+    }
+    if (junior) {
+      grade = grade.clamp(0, 100);
+      if (finished) return _endYear();
+      if (grade < 45 && grade >= 30 && !warned) {
+        warned = true;
+        news.add(const Say('母「宿題、たまってない？　先生から手紙が来たよ」', 'Mom: "Is your homework piling up? Your teacher sent a note."'));
+      }
+      story = _tellStory();
+      talk = _findTalk();
+      return;
     }
     // 順位は、強さに少し遅れてついてくる
     rivalPoints = max(60, rivalPoints + ((_pointsFor(roster.rival(now).level) - rivalPoints) * .16).round() + _rng.nextInt(28) - 10);
@@ -1418,16 +1546,20 @@ class Season {
   }
 
   /// 出られなかった4大大会を、家で見るか。1月と、あと1回だけ。
-  bool _broadcast(Event? played) => slamAt(slot) && played?.tier != Tier.slam && !inSlam && (slot == 0 || slot == const [3, 4, 6][roster.seed % 3]);
+  bool _broadcast(Event? played) => !junior && slamAt(slot) && played?.tier != Tier.slam && !inSlam && (slot == 0 || slot == const [3, 4, 6][roster.seed % 3]);
 
   /// 年末。今年の3枚を選び、いちばん近い人と過ごす。
   void _endYear() {
-    history.add([age, rank, wins - since[0], losses - since[1], titles - since[2], earned - since[4]]);
+    if (!junior) history.add([age, rank, wins - since[0], losses - since[1], titles - since[2], earned - since[4]]);
     if (ending == null && farewell) ending = End.last;
     final best = bestThree(age, moments, base);
     album.addAll(best);
     toShow = best.length;
     moments = [];
+    if (junior) {
+      talk = childhood.firstWhere((t) => t.december && t.when(this));
+      return;
+    }
     final who = closest;
     talk = decembers.where((t) => !told.contains(t.id) && t.who == who && (t.coach == null || t.coach == coach)).firstOrNull;
   }
@@ -1453,6 +1585,7 @@ class Season {
 
   /// 次の年へ。年を取り、世界の顔ぶれが変わる。
   void nextYear() {
+    if (junior) return _nextChildYear();
     if (!finished || aim == null || ending != null || mustDecide) throw StateError('まだ次の年へ進めない');
     year++;
     slot = 0;
@@ -1495,6 +1628,93 @@ class Season {
     talk = _findTalk();
   }
 
+  /// 14歳の終わり。このあとは [turnPro] で18歳へ。
+  bool get leavingHome => finished && year == -4;
+
+  void _nextChildYear() {
+    if (!finished || leavingHome) throw StateError('まだ次の年へ進めない');
+    final before = height;
+    year++;
+    slot = 0;
+    since = _sums;
+    yearBest = rank;
+    byHand = talkCount = 0;
+    champion = warned = false;
+    rivalJust = painCount = out = 0;
+    pain = null;
+    lesson = null;
+    gains = [];
+    fatigue = 5;
+    form = 0;
+    grade = min(85, grade + 20);
+    for (final a in Ability.values) {
+      _grow(a, 3);
+    }
+    final grew = (height - before).round();
+    news = [
+      if (grew >= 1) Say('この冬で、背が${grew}cm伸びた。', 'You grew $grew cm over the winter.'),
+      if (growing) const Say('ひざの裏が、夜になると痛む。背が伸びている印だという。練習しすぎに気をつけて。', 'The backs of your knees ache at night. A sign you are growing, they say. Do not overdo practice.'),
+    ];
+    talk = _findTalk();
+  }
+
+  /// 14歳の終わりから、18歳のプロ1年目へ。育ち方の形は残し、強さは18歳の新人にそろえる。
+  // shortcut: 15〜17歳はまだ遊べない。第4段で、ここを2つの道に置き換える
+  void turnPro(Coach partner, Goal first) {
+    if (!leavingHome) throw StateError('まだプロになれない');
+    final sum = abilities.reduce((a, b) => a + b), mean = sum / abilities.length;
+    // 遊び方の良し悪しは、18歳で±12（全部の能力の合計）まで残る
+    final goal8 = (488 + ((sum - _expected) * .25).clamp(-12, 12)).round();
+    final big = me.tall - (me.woman ? 171 : 183);
+    for (final a in Ability.values) {
+      final reachy = a == Ability.serve ? big / 4 : a == Ability.footwork ? -big / 4 : 0;
+      abilities[a.index] = (goal8 / 8 + ((abilities[a.index] - mean) * .9).clamp(-13, 13) + reachy).round();
+    }
+    for (var i = 0, rest = goal8 - abilities.reduce((a, b) => a + b); rest != 0; i++, rest -= rest.sign) {
+      abilities[i % 8] += rest.sign;
+    }
+    year = 0;
+    slot = 0;
+    coach = partner;
+    goal = first;
+    results = [...rookie];
+    wins = losses = titles = events = earned = spent = 0;
+    rivalWins = rivalLosses = 0;
+    money = 6000;
+    rankBefore = bestRank = yearBest = startRank;
+    since = _sums;
+    byHand = talkCount = painCount = out = firstLosses = rivalJust = noOffer = 0;
+    wear = 0;
+    hurt = goalMet = champion = comingBack = allowed = pledged = false;
+    offeredAt = startRank;
+    fatigue = 15;
+    form = 0;
+    pain = null;
+    care = null;
+    flaw = lastFlaw = null;
+    exposure = flawLeft = 0;
+    stuck = null;
+    hitWall = false;
+    lesson = null;
+    gains = [];
+    grounded = 0;
+    for (final s in Style.values) {
+      lean[s] = lean[s]! ~/ 2;
+    }
+    known.removeWhere((id, _) => id >= Roster.kidId && id < Roster.kidId + 32);
+    met.removeWhere((id, _) => id >= Roster.kidId && id < Roster.kidId + 32);
+    bonds[Who.coach.index] = bonds[Who.trainer.index] = 0;
+    for (final w in [Who.noa, Who.mother]) {
+      bonds[w.index] = bondOf(w).clamp(-1, 3);
+    }
+    news = [];
+    timeline.add((0, const Say('18歳。プロになった', 'Turned pro at 18')));
+    talk = _findTalk();
+  }
+
+  /// 14歳の終わりの、ふつうの能力の合計。
+  static const _expected = 440;
+
   /// 年を取るぶん。足とスタミナ、それから力の順に落ちる。心は経験で育つ。
   void _age() {
     if (year <= 12) _grow(Ability.mental, 1);
@@ -1509,18 +1729,21 @@ class Season {
     }
   }
 
-  void _photo(Snap kind, Say text, [String? who]) => moments.add(Photo(kind, age, slot, calendar[slot].$2.indexOf(run!.event), text, who: who));
+  void _photo(Snap kind, Say text, [String? who]) => moments.add(Photo(kind, age, slot, months[slot].$2.indexOf(run!.event), text, who: who));
 
   // ---- 人 ----
 
   int bondOf(Who w) => bonds[w.index];
   void warm(Who w, int by) => bonds[w.index] = (bonds[w.index] + by).clamp(-6, 12);
 
-  Say get trainerName => newTrainer ? const Say('ハルヴァル', 'Halvard') : const Say('オットー', 'Otto');
+  Say get trainerName => junior ? gust : newTrainer ? const Say('ハルヴァル', 'Halvard') : const Say('オットー', 'Otto');
+  static const gust = Say('グスト', 'Gust');
+
   /// 3D の体の名前（`main.js` の FOLK）。
-  String bodyOf(Who w) => switch (w) { Who.coach => coach.name, Who.noa => 'noa', Who.trainer => newTrainer ? 'trainer2' : 'trainer', Who.mother => 'mother' };
+  String bodyOf(Who w) => switch (w) { Who.coach => junior ? 'gust' : coach.name, Who.noa => 'noa', Who.trainer => newTrainer ? 'trainer2' : 'trainer', Who.mother => 'mother' };
 
   Say nameOf(Who w) => switch (w) {
+        Who.coach when junior => gust,
         Who.coach => Say(coach.label.ja.split('・').first, coach.label.en.split(' ').first),
         Who.noa => const Say('ノア', 'Noa'),
         Who.mother => const Say('母', 'Mom'),
@@ -1535,6 +1758,12 @@ class Season {
 
   /// 練習と大会の選び方を、4人がどう見るか。好みは食い違う。
   void _judge(Practice p, Event? event, Effort effort) {
+    if (junior) {
+      warm(Who.coach, growing && effort == Effort.hard && p != Practice.rest ? -2 : p == Practice.flaw || p == Practice.running ? 1 : 0);
+      warm(Who.noa, p == Practice.sparring ? 1 : 0);
+      if (event == null || event.trait == Trait.home) warm(Who.mother, 1);
+      return;
+    }
     final hard = p != Practice.rest && effort == Effort.hard, tired = load.index >= Load.heavy.index;
     warm(
         Who.coach,
@@ -1563,16 +1792,16 @@ class Season {
   Shot? get lessonLeft => [for (final a in coach.focus) Shot.learnedBy(a)].where((s) => !signatures.contains(s)).firstOrNull;
 
   /// 1年目は出会いが続くので多い。
-  int get talksAYear => year == 0 ? 6 : 3;
+  int get talksAYear => junior ? 4 : year == 0 ? 6 : 3;
 
   /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
   Talk? _findTalk() {
-    final fit = [for (final t in [...talks, ...laters]) if (t.fits(this)) t];
+    final fit = [for (final t in junior ? childhood.where((t) => !t.december) : [...talks, ...laters]) if (t.fits(this)) t];
     if (fit.where((t) => t.urgent).firstOrNull case final t?) return t;
     // 大会や練習の結果を変えないよう、別のさいころを使う
     final dice = Random(roster.seed + now * 31);
-    if (talkCount >= talksAYear || fit.isEmpty || slot > 0 && dice.nextDouble() < (year == 0 ? .25 : .6)) return null;
-    if (now == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
+    if (talkCount >= talksAYear || fit.isEmpty || slot > 0 && dice.nextDouble() < (year <= 0 ? .25 : .6)) return null;
+    if (now == 0 || year == -6 && slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
     // 起きたことの話が先。同じ人が続かないようにする
     int weight(Talk t) => (t.plain ? 0 : 2) + (t.who == lastWho ? 0 : 1);
     final top = fit.map(weight).reduce(max), best = [for (final t in fit) if (weight(t) == top) t];
@@ -1586,7 +1815,7 @@ class Season {
     talk = null;
     told.add(t.id);
     lastWho = t.who;
-    if (!t.urgent && !finished) talkCount++;
+    if (!t.urgent && !finished && !requests.contains(t)) talkCount++;
     warm(t.who, r.warm);
     if (r.feel != 0) _feel(r.feel);
     switch (r.act) {
@@ -1598,6 +1827,12 @@ class Season {
         timeline.add((_stamp, Say('${name.ja}から「${shot.label.ja}」を教わった', '${name.en} taught you: ${shot.label.en}')));
       case Act.open:
         open.add(t.who);
+      case Act.permit:
+        allowed = true;
+        news.add(const Say('母が許してくれた。遠い大会にも行ける。', 'Mom said yes. You can go to far-away events now.'));
+      case Act.pledge:
+        allowed = pledged = true;
+        news.add(const Say('成績を守る約束で、遠い大会に行けることになった。', 'You can go to far-away events, as long as you keep your grades up.'));
       case Act.promise:
         promises.add(t.who);
       case Act.stay:
@@ -1644,10 +1879,11 @@ class Season {
 
   Story? _tellStory() {
     if (out > 0) return null;
-    if (wall && stuck != null) {
-      wall = false;
+    if (hitWall && stuck != null) {
+      hitWall = false;
       return Story.wall;
     }
+    if (junior) return grade < 30 && grounded == 0 ? Story.school : null;
     if (deal == null && now >= noOffer && slot < calendar.length - 1 && offeredAt - rank >= 35) {
       offeredAt = rank;
       return Story.sponsor;
@@ -1696,6 +1932,10 @@ class Season {
         First.slam => const Say('{e}。初めての4大大会。', 'The {e}. Your first grand slam.'),
         First.slamWin => const Say('{e}。4大大会での、初めての勝利。', 'The {e}. Your first grand slam win.'),
         First.comeback => const Say('長い休みのあと、{e}でもう一度コートに立った。', 'After the long break, back on court at the {e}.'),
+        First.debut => const Say('{e}。生まれて初めて、試合に勝った日。', 'The {e}. The first match you ever won.'),
+        First.meet => const Say('{e}。{f}と、初めて会った日。', 'The {e}. The day you met {f}.'),
+        First.cup => const Say('{e}。初めてのトロフィーは、片手で持てた。', 'The {e}. Your first trophy fit in one hand.'),
+        First.nation => const Say('{e}。初めての全国。', 'The {e}. Your first nationals.'),
         First.journey => const Say('{f}と、初めて一緒に回った{e}。', 'The {e}, your first trip with {f}.'),
       },
       event,
@@ -1717,12 +1957,14 @@ class Season {
   void _tire(double by) => fatigue = (fatigue + by).clamp(0, 100).toDouble();
 
   void _pay(int by) {
+    if (junior) return;
     final paid = min(by, money);
     money -= paid;
     spent += paid;
   }
 
   void _earn(int by) {
+    if (junior) return;
     money += by;
     earned += by;
   }

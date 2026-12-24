@@ -1,4 +1,5 @@
 import '../l10n.dart';
+import 'junior.dart';
 import 'people.dart';
 import 'tour.dart';
 
@@ -13,10 +14,7 @@ enum Phase {
   const Phase(this.label, this.note);
   final Say label, note;
 
-  static Phase of(int slot) => const [opening, opening, clay, clay, grass, summer, summer, indoor, indoor][slot];
-
-  /// この季節の最初の回。
-  static bool begins(int slot) => slot == 0 || of(slot) != of(slot - 1);
+  static Phase of(int month) => month < 4 ? opening : month < 7 ? clay : month < 8 ? grass : month < 10 ? summer : indoor;
 }
 
 /// 4大大会のある回か。
@@ -42,6 +40,8 @@ enum Snap {
   through(1),
   bitter(2),
   tour(3),
+  nation(3),
+  debut(4),
   gift(3),
   club(3),
   comeback(4),
@@ -52,6 +52,8 @@ enum Snap {
   own(6),
   win(6),
   title(6),
+  meet(6),
+  cup(6),
   slamWin(7),
   champion(8);
 
@@ -88,13 +90,14 @@ class Photo {
 
 /// 今年の3枚。同じ種類は1枚まで。選んだあとは、起きた順に並べる。
 List<Photo> bestThree(int age, List<Photo> moments, int base) {
+  final months = monthsOf(age - 18), first = monthName(months.first.$1), end = monthName(months.last.$1);
   final all = [
     Photo(Snap.start, age, 0, null, age == 18
             ? const Say('1月。ひびの入ったコートから、1年が始まった。', 'January. The year began on a cracked old court.')
-            : Say('1月。$age歳の1年が始まった。', 'January. Your year at $age began.'),
+            : Say('${first.ja}。$age歳の1年が始まった。', '${first.en}. Your year at $age began.'),
         base: base),
-    Photo(Snap.morning, age, 4, null, const Say('誰もいない朝。自分の足音だけが聞こえた。', 'An empty morning. The only sound was your own footsteps.'), base: base),
-    Photo(Snap.last, age, calendar.length - 1, null, const Say('11月。最後の球を拾って、1年が終わった。', 'November. You picked up the last ball, and the year was over.'), base: base),
+    Photo(Snap.morning, age, months.length ~/ 2, null, const Say('誰もいない朝。自分の足音だけが聞こえた。', 'An empty morning. The only sound was your own footsteps.'), base: base),
+    Photo(Snap.last, age, months.length - 1, null, Say('${end.ja}。最後の球を拾って、1年が終わった。', '${end.en}. You picked up the last ball, and the year was over.'), base: base),
     ...moments,
   ];
   // 同じ重さなら、あとに起きたほう

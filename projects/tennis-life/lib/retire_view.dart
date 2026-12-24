@@ -60,14 +60,14 @@ class _RetireViewState extends State<RetireView> {
   Widget build(BuildContext context) => _step == 0
       ? _farewell()
       : _step <= _album.length
-          ? PhotoView(_album[_step - 1], key: ValueKey('life$_step'), count: '$_step / ${_album.length}', last: _step == _album.length, onNext: _next)
+          ? PhotoView(_album[_step - 1], key: ValueKey('life$_step'), home: widget.season.me.nation.home, count: '$_step / ${_album.length}', last: _step == _album.length, onNext: _next)
           : _record();
 
   Widget _farewell() {
     final s = widget.season;
     return poster(
       back: [
-        Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(s.base, calendar.length, eve: true), 'pose': 'carry', 'mood': 'smile'},
+        Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(s.base, s.month, eve: true), 'pose': 'carry', 'mood': 'smile'},
             still: art('home', alignment: const Alignment(0, 1))),
         shade(.3),
         sink(const Color(0xf2071a2c), .5, .84),
@@ -102,6 +102,7 @@ class _RetireViewState extends State<RetireView> {
       key: const ValueKey('record'),
       bottom: [NextButton(tr('新しい人生を始める', 'Start a new life'), widget.onNew)],
       children: [
+        if (s.me.given.ja.isNotEmpty) Text(english ? s.me.full.en : s.me.full.ja, style: bold(20, blueColor)),
         Text(tr('プロ${s.history.length}年の記録', '${s.history.length} years as a pro'), style: bold(28)),
         const SizedBox(height: 10),
         Text(tr('いちばん高かった順位', 'Career-high ranking'), style: bold(16)),
@@ -113,7 +114,7 @@ class _RetireViewState extends State<RetireView> {
         ),
         const SizedBox(height: 14),
         _line(tr('勝敗', 'Record'), tr('${s.wins}勝 ${s.losses}敗', '${s.wins}-${s.losses}')),
-        _line(tr('ノアとの対戦', 'Against Noa'), tr('${s.rivalWins}勝 ${s.rivalLosses}敗', '${s.rivalWins}-${s.rivalLosses}')),
+        _line(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝 ${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
         _line(tr('稼いだお金', 'Career earnings'), '\$${'${s.earned}'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}'),
         const SizedBox(height: 18),
         Text(tr('トロフィーの棚', 'Trophy shelf'), style: bold(18)),
@@ -130,6 +131,11 @@ class _RetireViewState extends State<RetireView> {
           ),
         const SizedBox(height: 18),
         Text(tr('一生の年表', 'Your whole story'), style: bold(18)),
+        if (s.timeline.any((t) => t.$1 < 0)) ...[
+          Padding(padding: const EdgeInsets.only(top: 12, bottom: 2), child: Text(tr('12〜14歳', 'Ages 12 to 14'), style: bold(16, blueColor))),
+          for (final (at, t) in s.timeline)
+            if (at < 0) Text('${tr('${yearOf(at) + 18}歳　', '${yearOf(at) + 18}: ')}$t', style: const TextStyle(fontSize: 14, height: 1.6)),
+        ],
         for (final (i, y) in s.history.indexed) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 2),
@@ -142,7 +148,7 @@ class _RetireViewState extends State<RetireView> {
                 style: bold(16, blueColor)),
           ),
           for (final (at, t) in s.timeline)
-            if (at ~/ calendar.length == i) Text('$t', style: const TextStyle(fontSize: 14, height: 1.6)),
+            if (yearOf(at) == i) Text('$t', style: const TextStyle(fontSize: 14, height: 1.6)),
         ],
       ],
     );

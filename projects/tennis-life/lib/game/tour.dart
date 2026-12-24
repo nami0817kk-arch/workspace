@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'junior.dart';
 
 /// 大会の段階。[points] と [prizes] は本戦で勝った数（0〜優勝）の順。点は現実の男子ツアー（2026年）と同じで、出場の順位はその目安。
 enum Tier {
@@ -16,7 +17,13 @@ enum Tier {
       [100000, 150000, 230000, 380000, 650000, 1250000, 2500000, 4500000]),
 
   /// 上位8人だけ。はじめの3試合は総当たりで、2勝すれば準決勝へ進む。
-  finals(Say('最終戦', 'Season finals'), [87, 89, 91, 93, 95], [], 8, 8, [0, 200, 400, 600, 1000, 1500], (0, 0), [330000, 720000, 1100000, 1500000, 2600000, 5000000]);
+  finals(Say('最終戦', 'Season finals'), [87, 89, 91, 93, 95], [], 8, 8, [0, 200, 400, 600, 1000, 1500], (0, 0), [330000, 720000, 1100000, 1500000, 2600000, 5000000]),
+
+  // 12〜14歳。強さは12歳のときのもので、年ごとに上がる（juniorStep）。賞金は無い
+  town(Say('町の大会', 'Town juniors'), [21, 25, 30], [], 9999, 9999, [0, 4, 10, 22], (0, 0), [0, 0, 0, 0]),
+  district(Say('地区の大会', 'District juniors'), [26, 30, 34, 38], [], 200, 200, [4, 12, 28, 50, 90], (0, 0), [0, 0, 0, 0, 0]),
+  national(Say('全国の大会', 'National juniors'), [31, 35, 38, 41, 43], [], 60, 60, [15, 40, 80, 140, 220, 360], (0, 0), [0, 0, 0, 0, 0, 0]),
+  junior(Say('国際ジュニア', 'International juniors'), [35, 38, 41, 43, 45], [], 16, 16, [30, 80, 150, 250, 400, 650], (0, 0), [0, 0, 0, 0, 0, 0]);
 
   const Tier(this.label, this.main, this.qualifying, this.mainRank, this.qualifyingRank, this.points, this.qualified, this.prizes);
   final Say label;
@@ -32,7 +39,10 @@ enum Tier {
   final (int, int) qualified;
 
   /// 上のツアー。
-  bool get big => index >= Tier.t250.index;
+  bool get big => index >= Tier.t250.index && index <= Tier.finals.index;
+
+  /// 4大大会と最終戦。いちばん大きな会場で行われる。
+  bool get grand => this == slam || this == finals;
 
   /// シードが付く順位。本戦の人数の4分の1。
   int get seeds => switch (this) { slam || t1000 => 32, t250 || t500 => 8, _ => 0 };
@@ -49,6 +59,8 @@ class Event {
   final String town;
   final Trait? trait;
   final bool far;
+
+  Event on(Surface s) => s == surface ? this : Event(tier, s, cost, title, town, trait: trait, far: far);
 }
 
 /// ツアーの決まり。初めて関わったときに、1つずつ説明する。
@@ -95,17 +107,19 @@ class Mark {
   final int slot;
   final Say foe;
 
-  /// 客が名前を覚えている。
-  bool get loved => kind.index >= Memory.firstWin.index;
+  /// 客が名前を覚えている。子どもの頃のことは、自分だけが覚えている。
+  bool get loved => slot >= 0 && kind.index >= Memory.firstWin.index;
 
   /// [now] と同じ年のことなら月だけ、前の年のことなら年齢も付ける。
   Say label(int now) {
-    final year = slot ~/ calendar.length, month = monthName(calendar[slot % calendar.length].$1);
-    final m = year == now ~/ calendar.length ? month : Say('${year + 18}歳の${month.ja}', '${month.en}, age ${year + 18}');
+    final year = yearOf(slot), month = monthName(monthsOf(year)[slot % calendar.length].$1);
+    final m = year == yearOf(now) ? month : Say('${year + 18}歳の${month.ja}', '${month.en}, age ${year + 18}');
     return switch (kind) {
       Memory.bitter => Say('${m.ja}に${foe.ja}に負けた町。借りがある', 'You lost to ${foe.en} here in ${m.en}. A score to settle'),
       Memory.settled => Say('${m.ja}に、苦い負けの借りを返した町', 'You settled an old score here in ${m.en}'),
-      Memory.firstWin => Say('${m.ja}に、プロで初めて勝った町', 'You won your first pro match here in ${m.en}'),
+      Memory.firstWin => slot < 0
+          ? Say('${m.ja}に、生まれて初めて勝った町', 'You won the first match of your life here in ${m.en}')
+          : Say('${m.ja}に、プロで初めて勝った町', 'You won your first pro match here in ${m.en}'),
       Memory.title => Say('${m.ja}に優勝した町', 'You won a title here in ${m.en}'),
     };
   }
@@ -184,6 +198,9 @@ const calendar = <(int, List<Event>)>[
   ]),
 ];
 
+/// 通しの回から、18歳を0とした年。12〜14歳は負の数になる。
+int yearOf(int at) => (at / calendar.length).floor();
+
 /// その月の一番大きな大会。
 Event peakOf(int slot) => calendar[slot].$2[2];
 
@@ -198,11 +215,13 @@ const _rankTable = [
 ];
 
 /// 直近1年の点から世界の順位を出す。
-int rankOf(int points) {
-  for (var i = 1; i < _rankTable.length; i++) {
-    final (p1, r1) = _rankTable[i];
+int rankOf(int points) => rankIn(_rankTable, points);
+
+int rankIn(List<(int, int)> table, int points) {
+  for (var i = 1; i < table.length; i++) {
+    final (p1, r1) = table[i];
     if (points > p1) continue;
-    final (p0, r0) = _rankTable[i - 1];
+    final (p0, r0) = table[i - 1];
     return (r0 + (r1 - r0) * (points - p0) / (p1 - p0)).round();
   }
   return 1;
@@ -324,10 +343,22 @@ class Roster {
   final Map<int, List<Pro>> _years = {};
 
   /// その年の顔ぶれ。[year] は主人公が18歳の年を0とする。
-  List<Pro> prosIn(int year) => _years[year] ??= [
+  List<Pro> prosIn(int year) => _years[year] ??= year < 0 ? _kids(year) : [
         for (final p in _first) _sitting(p, year),
         if (starAge(year) >= 18) star(year),
       ];
+
+  /// 12〜14歳の、同い年の32人。番号は300から。プロになるのは、このうちのほんの数人。
+  List<Pro> _kids(int year) {
+    final rng = Random(seed + 7);
+    return [
+      for (var i = 0; i < 32; i++)
+        () {
+          final last = _names[(i * 5 + 3) % _names.length], initial = String.fromCharCode(65 + rng.nextInt(26));
+          return Pro(kidId + i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[rng.nextInt(4)], 19 + 25 * i / 31 + juniorStep * (year + 6), _twoHabits(rng), age: 18 + year);
+        }(),
+    ];
+  }
 
   /// その席に、その年に座っている人。
   Pro _sitting(Pro first, int year) {
@@ -362,6 +393,7 @@ class Roster {
   /// ライバルが、近くの大会に出る回。
   late final Set<int> rivalStops;
 
+  static const kidId = 300;
   static const rivalId = 100, rivalName = Say('ノア・ヴァルシュ', 'Noa Valsh');
 
   /// ノアの1月の強さ。18歳から。一番良いころの高さは人生ごとに少し違う。
@@ -369,6 +401,9 @@ class Roster {
   static const rivalLast = 35;
 
   Pro rival(int now) {
+    if (now < 0) {
+      return Pro(rivalId, rivalName, rivalStyle, min(63, 45 + juniorStep * (now / calendar.length + 6)), rivalHabits, age: 18 + yearOf(now));
+    }
     final year = min(now ~/ calendar.length, rivalLast - 18), t = (now - year * calendar.length) / calendar.length;
     final gift = (seed % 7 - 3) * min(1.0, year / 6);
     return Pro(rivalId, rivalName, rivalStyle, _rivalYears[year] + (_rivalYears[year + 1] - _rivalYears[year]) * min(1.0, t) + gift, rivalHabits, age: 18 + year);
