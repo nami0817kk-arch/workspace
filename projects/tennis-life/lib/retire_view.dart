@@ -19,7 +19,7 @@ class DecideView extends StatelessWidget {
     final s = season, left = s.bodyLimit - s.age;
     return page(
       key: const ValueKey('decide'),
-      banner: Scenery('trainer', title: tr('${s.age}歳の年末', 'The end of the year, age ${s.age}'), alignment: const Alignment(0, -.4)),
+      banner: Scenery('trainer', title: tr('${s.age}歳の年末', 'Year\'s end, age ${s.age}'), alignment: const Alignment(0, -.4)),
       children: [
         Text(
             left > 4
@@ -151,7 +151,7 @@ class _RetireViewState extends State<RetireView> {
   Widget _line(String a, String b) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
-        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Flexible(flex: 2, child: Text(b, textAlign: TextAlign.right, style: digits(21)))]),
+        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Expanded(child: Text(b, textAlign: TextAlign.right, style: digits(21)))]),
       );
 }
 

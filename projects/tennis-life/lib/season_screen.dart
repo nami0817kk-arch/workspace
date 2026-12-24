@@ -398,7 +398,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _line(String a, String b) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
-        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Flexible(flex: 2, child: Text(b, textAlign: TextAlign.right, style: digits(21)))]),
+        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Expanded(child: Text(b, textAlign: TextAlign.right, style: digits(21)))]),
       );
 
   /// 前の回のあとに起きたこと。何も無ければ何も出さない。
@@ -1001,7 +1001,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               (v) => _withCoach = v),
         if (s.trainerCan(e))
           _companion(tr('トレーナーを連れて行く', 'Bring the trainer'), tr('試合の疲れが半分になる', 'Halves match fatigue'), _withTrainer, (v) => _withTrainer = v),
-        if (s.canEnter(e)) _companion(tr('全部自分で戦う', 'Play every match'), tr('選ばなければ、大事な試合だけ戦う', 'Otherwise you play only the big ones'), _mine, (v) => _mine = v, cost: 0),
+        if (s.canEnter(e)) _companion(tr('全部の試合を自分で戦う', 'Play every match yourself'), '', _mine, (v) => _mine = v, cost: 0),
       ],
     );
   }
@@ -1039,7 +1039,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(title, style: bold(15, on ? inkColor : Colors.white)),
-                      Text(cost > 0 ? '$note$_dot+${_usd(cost)}' : note, style: TextStyle(fontSize: 13, height: 1.35, color: on ? subColor : Colors.white)),
+                      if (cost > 0) Text('$note$_dot+${_usd(cost)}', style: TextStyle(fontSize: 13, height: 1.35, color: on ? subColor : Colors.white)),
                     ]),
                   ),
                   Icon(on ? Icons.check_box : Icons.check_box_outline_blank, color: on ? blueColor : Colors.white),
@@ -1242,7 +1242,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
   // ---- 年の終わり ----
 
   Widget _endView(Season s) {
-    final word = s.rank <= Wall.tourMain.rank
+    final word = s.rank == 1
+        ? tr('世界でいちばん上に、あなたの名前がある。', 'Your name is at the very top of the world.')
+        : s.rank <= 10
+        ? tr('世界の10人に、あなたがいる。', 'You are one of the ten best in the world.')
+        : s.rank <= Wall.slamMain.rank
+        ? tr('4大大会の本戦に、予選なしで立てる場所にいる。', 'You walk straight into the grand slams.')
+        : s.rank <= Wall.tourMain.rank
         ? tr('ツアーの本戦に、予選なしで出られる所まで来た。', 'You have earned direct entry to tour events.')
         : s.rank <= Wall.slamQualifying.rank
             ? tr('4大大会の予選に手が届いた。来年が楽しみだ。', 'Grand slam qualifying is within reach. Next year looks bright.')
