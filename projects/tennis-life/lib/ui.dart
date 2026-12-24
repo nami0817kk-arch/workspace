@@ -13,14 +13,34 @@ const artNames = [
   'cover', 'hard', 'clay', 'grass', 'indoor', 'reach', 'serve', 'win', 'practice', 'trainer', 'phone', 'deal', //
   'mira', 'dante', 'yuna', 'rival', 'foe_ready', //
   'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
+  // 女子の世界
+  'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
 ];
 String artPath(String name) => 'assets/art/$name.webp';
 
 /// 大会の景色。
 String courtArt(Surface s, Trait? t) => t == Trait.indoor ? 'indoor' : s.name;
 
+/// 大きな会場に立つ絵。
+String get stageArt => herTour ? 'indoor' : 'cover';
+
+/// 主人公が子どもか。女子かどうかは [herTour]。
+bool kidLook = false;
+
+/// 主人公や相手が写っている絵のうち、女子の絵があるもの。
+const _hers = {'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'rival', 'eyes', 'reach', 'serve', 'win', 'practice', 'phone', 'trainer'};
+
+/// いまの主人公に合う絵。子どもの絵は無いので、人の写っていない絵にする。
+String lookArt(String name) => !_hers.contains(name)
+    ? name
+    : kidLook
+        ? const {'run', 'noa', 'trainer', 'eyes', 'practice'}.contains(name) ? 'shoe' : 'line'
+        : herTour
+            ? 'w_$name'
+            : name;
+
 Widget art(String name, {BoxFit fit = BoxFit.cover, Alignment alignment = Alignment.center}) =>
-    Image.asset(artPath(name), fit: fit, alignment: alignment, gaplessPlayback: true, excludeFromSemantics: true);
+    Image.asset(artPath(lookArt(name)), fit: fit, alignment: alignment, gaplessPlayback: true, excludeFromSemantics: true);
 
 /// 左の端を地の色に溶かす。
 Widget fadeLeft(Widget child) => ShaderMask(

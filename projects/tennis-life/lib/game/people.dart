@@ -161,6 +161,11 @@ enum Story {
       Say('新しいテレビを贈る', 'Buy her a new one'),
       Say('今年はやめておく', 'Not this year'),
       800),
+  school(
+      Say('先生からの電話', 'A call from your teacher'),
+      Say('「宿題が、もう何週間も出ていません」。母は電話を切って、長いこと黙っていた。「次の大会は、お休み。約束だったでしょう」', '"The homework has not come in for weeks." Mom hangs up and says nothing for a long time. "No tournament next time. That was the deal."'),
+      Say('机に向かう（成績を取り戻す）', 'Hit the books (your grades recover)'),
+      Say('部屋で素振りを続ける（メンタル +2）', 'Keep swinging in your room (Mental +2)')),
   club(
       Say('新しい練習場所', 'A proper place to train'),
       Say('町はずれのクラブから、声がかかった。平らなコート、張りかえたばかりのネット。強くなれるかは、どこで打っても自分しだいだ。',
@@ -212,7 +217,7 @@ enum First {
       Say('{e}、{n}歳が頂点に', 'Champion at {n}: a first title at the {e}')),
   rival(
       Say('ライバルに初めて勝つ', 'First win over your rival'),
-      Say('ジュニアのころから、一度も勝てなかった。{f}は短く「次は負けない」と言って、先にコートを出た。', 'You had never beaten them, not once as a junior. "Not next time," {f} said, and left the court first.'),
+      Say('はじめて会った日から、一度も勝てなかった。{f}は短く「次は負けない」と言って、先にコートを出た。', 'You had never beaten them, not once since the day you met. "Not next time," {f} said, and left the court first.'),
       Say('同い年対決、ついに初白星', 'At last: a first win against a lifelong rival')),
   tour(
       Say('初めてのツアー大会', 'First tour event'),
@@ -230,6 +235,22 @@ enum First {
       Say('大けがからの復帰', 'Back from injury'),
       Say('何か月も、ボールの音だけを思い出していた。{e}で、もう一度コートに立つ。', 'For months you could only remember the sound of the ball. At the {e}, you step on court again.'),
       Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}')),
+  debut(
+      Say('生まれて初めての1勝', 'The first win of your life'),
+      Say('{e}。最後の球がラインの外に落ちて、{f}がこちらへ歩いてきた。勝ったのだと、それでわかった。', 'The {e}. The last ball lands out and {f} walks toward you. That is how you know you won.'),
+      Say('{e}、{n}歳が初戦を突破', '{n}-year-old wins opening match at the {e}')),
+  meet(
+      Say('知らない子', 'A kid you had never seen'),
+      Say('隣のコートから、聞いたことのない球の音がした。先月、遠くから越してきた子だという。名前は{f}。次の相手だった。', 'From the next court comes a sound you have never heard a ball make. A kid who moved here from far away last month, they say. The name is {f}. Your next opponent.'),
+      Say('{e}に、転校生の新星', 'New kid in town turns heads at the {e}')),
+  cup(
+      Say('初めてのトロフィー', 'Your first trophy'),
+      Say('{e}で優勝した。片手で持てる小さなカップを、帰り道のあいだ、ずっと両手で抱えていた。', 'You won the {e}. The cup fits in one hand. You held it with both, all the way home.'),
+      Say('{e}、優勝は{n}歳', '{n}-year-old takes the {e}')),
+  nation(
+      Say('初めての全国', 'First time at nationals'),
+      Say('{e}。同い年の子が、みんな大人に見えた。ゼッケンを留める指が、何度もすべった。', 'The {e}. Every kid your age looks grown up. Your fingers keep slipping as you pin on your number.'),
+      Say('{n}歳、{e}へ', 'At {n}, off to the {e}')),
   journey(
       Say('約束の遠征', 'The trip you promised'),
       Say('{e}へ向かう便で、{f}が隣の席に座った。「いつか一緒に」と言った日から、ずっと空けてあった席だった。', 'On the flight to the {e}, {f} sits down beside you. That seat has been waiting since the day you said "one day, together."'),

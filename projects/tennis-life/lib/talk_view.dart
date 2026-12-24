@@ -22,7 +22,7 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  String get _art => switch (_talk.who) { Who.coach => widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
+  String get _art => switch (_talk.who) { Who.coach => widget.season.coach == Coach.alone ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
   List<Line> get _lines => _reply?.back ?? _talk.lines;
   bool get _over => _reply != null && _at == _lines.length;
@@ -32,7 +32,7 @@ class _TalkViewState extends State<TalkView> {
   void initState() {
     super.initState();
     final l = _lines.first, s = widget.season;
-    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'venue': homeOf(s.base, s.slot), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
+    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'venue': homeOf(s.base, s.month), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
     _act();
   }
 
@@ -74,6 +74,8 @@ class _TalkViewState extends State<TalkView> {
       Act.promise => tr('「いつか、一緒に世界を回る」。${w.ja}と約束した。', 'You and ${w.en} made a promise: one day, the world together.'),
       Act.stay => tr('${w.ja}は、もう一度だけ待ってくれる。', '${w.en} will give you one more chance.'),
       Act.leave => tr('${w.ja}と、別々の道を行くことになった。', 'You and ${w.en} go your separate ways.'),
+      Act.permit => tr('遠い大会に、行けることになった。', 'You can go to tournaments far away now.'),
+      Act.pledge => tr('成績を守る約束で、遠い大会に行けることになった。', 'You can go, as long as your grades hold up.'),
       Act.none => r.warm > 1
           ? tr('${w.ja}との間が、少し近くなった。', 'You and ${w.en} feel a little closer.')
           : r.warm == 1
@@ -110,7 +112,7 @@ class _TalkViewState extends State<TalkView> {
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
-                  child: Text(tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
+                  child: Text(_talk.who == Who.noa ? rivalVoice(tr(_lines[_at].ja, _lines[_at].en)) : tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
                 ),
                 const SizedBox(height: 6),
                 if (_asking)

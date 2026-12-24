@@ -27,7 +27,8 @@ class Line {
 }
 
 /// 返事で起きる、ふだんと違うこと。
-enum Act { none, teach, open, stay, leave, promise }
+/// [permit]・[pledge] は12〜14歳の、遠い大会の許し。
+enum Act { none, teach, open, stay, leave, promise, permit, pledge }
 
 class Reply {
   const Reply(this.say, this.warm, this.back, {this.act = Act.none, this.feel = 0});
@@ -43,7 +44,10 @@ class Reply {
 }
 
 class Talk {
-  const Talk(this.id, this.who, this.place, this.when, this.lines, this.replies, {this.coach, this.plain = false});
+  const Talk(this.id, this.who, this.place, this.when, this.lines, this.replies, {this.coach, this.plain = false, this.junior = false, this.december = false});
+
+  /// 12〜14歳の場面。[december] は年末のもの。
+  final bool junior, december;
 
   /// 保存に使う名前。一度出たら二度と出ない。変えない。
   final String id;
@@ -60,7 +64,7 @@ class Talk {
   /// 「話がある」。間をあけずに必ず出る。
   bool get urgent => replies.any((r) => r.act == Act.stay);
 
-  bool fits(Season s) => !s.told.contains(id) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
+  bool fits(Season s) => !s.told.contains(id) && junior == s.junior && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
 }
 
 /// 本拠地で誰かが言う、ひとこと。
@@ -926,7 +930,247 @@ final words = <Word>[
 
 /// 今日のひとこと。人は順番に替わる。
 Word wordToday(Season s) {
+  if (s.junior) {
+    final who = [Who.coach, Who.mother, if (s.firsts.contains(First.meet)) Who.noa][s.slot % (s.firsts.contains(First.meet) ? 3 : 2)];
+    return kidWords.firstWhere((w) => w.who == who && w.when(s));
+  }
   final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, Who.mother, if (s.noaPlays) Who.noa];
   final who = people[s.slot % people.length];
   return [if (s.eve && !_cold(s, who)) ...eves, ...words].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
 }
+
+// ---- 12〜14歳 ----
+
+/// 12〜14歳の場面。コーチの席には、町のクラブの老コーチ、グストが座る。[Talk.december] は年末に1つずつ。
+final childhood = <Talk>[
+  Talk('kid_gust', Who.coach, Place.court, (s) => true, const [
+    Line('来たな。今日から、おまえは「選手の組」だ。', 'There you are. From today, you train with the players.', _hips, _joy, _wide),
+    Line('やることは2つ。練習を1つ決める。大会を1つ決める。それだけだ。', 'Two things to do. Pick one practice. Pick one tournament. That is all.', _open, _warm),
+    Line('勝ち方は、負けてから教える。', 'I will teach you how to win after you lose.', _cross, _focus, _close),
+  ], const [
+    Reply(Say('負けません', 'I am not going to lose'), 1, [
+      Line('ははは！　その顔だ。その顔で行ってこい。', 'Ha! That face. Go out there with that face.', _pump, _joy, _close),
+    ], feel: .3),
+    Reply(Say('負けたら、教えてください', 'Then teach me when I do'), 2, [
+      Line('……ほう。12歳で、それが言えるか。', '...Well. Twelve years old, and you can say that.', _neck, _surprise, _close),
+      Line('長い付き合いになりそうだ。', 'I think we will know each other for a long time.', _hips, _warm),
+    ]),
+  ], coach: Coach.alone, junior: true),
+  Talk('kid_noa', Who.noa, Place.court, (s) => s.rivalJust < 0, const [
+    Line('……おまえ、なんで笑ってたんだ。負けたのに。', '...Why were you smiling? You lost.', _hips, _focus, _wide),
+    Line('最後の1本。拾えないのに、走っただろ。', 'That last ball. You could not reach it, and you still ran.', _cross, _focus),
+    Line('ああいうやつは、前の町にもいなかった。', 'There was nobody like that in my last town.', _neck, _surprise, _close, .4),
+  ], const [
+    Reply(Say('次は届くよ', 'Next time I will reach it'), 2, [
+      Line('……じゃあ、次はもっと遠くに打つ。', '...Then I will hit it further away.', _cross, _warm, _close),
+    ]),
+    Reply(Say('名前、なんていうの？', 'What is your name?'), 2, [
+      Line('……ノア。どうせ、すぐ忘れるだろうけど。', '...Noa. Not that you will remember it.', _neck, _worry, _close, .5),
+      Line('みんな、忘れるんだ。すぐ越すから。', 'Nobody does. We always move again.', _hips, _worry),
+    ]),
+  ], junior: true),
+  Talk('kid_won', Who.noa, Place.court, (s) => s.rivalJust > 0, const [
+    Line('……もう1回。', '...Again.', _hips, _focus, _wide),
+    Line('いま。すぐ。コート、まだ空いてる。', 'Now. The court is still free.', _pump, _shout),
+    Line('……負けて帰ると、部屋が広いんだ。', '...When I lose, my room feels too big.', _neck, _worry, _close, .5),
+  ], const [
+    Reply(Say('いいよ。暗くなるまで', 'Fine. Until it gets dark'), 3, [
+      Line('……手、抜くなよ。', '...Do not go easy on me.', _cross, _joy, _close),
+    ]),
+    Reply(Say('ごはんの時間だから、明日ね', 'It is dinner time. Tomorrow'), 1, [
+      Line('……明日。言ったからな。明日だぞ。', '...Tomorrow. You said it. Tomorrow.', _hips, _surprise, _close),
+    ]),
+  ], junior: true),
+  Talk('kid_shoes', Who.mother, Place.home, (s) => s.growing, const [
+    Line('この靴、春に買ったばかりよね。', 'We bought these shoes in the spring, didn\'t we?', _hips, _surprise, _wide),
+    Line('もう、かかとが入らないじゃない。柱の印も、また上にいった。', 'Your heels do not even fit. And the mark on the doorframe moved up again.', _open, _joy),
+    Line('……急がなくていいのに。', '...You do not have to hurry, you know.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('大きくなったら、サーブが速くなるって', 'They say I will serve faster when I am tall'), 1, [
+      Line('じゃあ、靴屋さんには一番前で応援してもらわないとね。', 'Then the shoe shop had better cheer for you from the front row.', _open, _joy, _close),
+    ]),
+    Reply(Say('足が、ときどき言うことを聞かない', 'My legs do not always listen to me'), 2, [
+      Line('そう。じゃあ今日は、足にもごはんをあげましょう。', 'I see. Then tonight we feed your legs too.', _chest, _warm, _close),
+      Line('いっぱい食べて、いっぱい寝る。それも練習。', 'Eat a lot and sleep a lot. That is practice too.', _open, _joy),
+    ]),
+  ], junior: true),
+  Talk('kid_grow', Who.coach, Place.court, (s) => s.growing, const [
+    Line('空振りが増えたな。腕が伸びた分、球が近いんだ。', 'More misses lately. Your arms grew, so the ball is too close.', _hips, _focus, _wide),
+    Line('背が伸びるときは、体が工事中だ。追い込むと、どこかが割れる。', 'When you are growing, the body is under construction. Push it, and something cracks.', _open, _worry),
+    Line('いいか。伸びているあいだは、軽くていい。', 'Listen. While you are growing, light is enough.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('わかりました。軽くやります', 'All right. I will go light'), 2, [
+      Line('それができない子を、何人も見てきた。えらいぞ。', 'I have seen so many who could not do that. Good.', _hips, _joy, _close),
+    ]),
+    Reply(Say('でも、ノアは休んでません', 'But Noa is not resting'), 0, [
+      Line('……あの子の体は、あの子のものだ。おまえのは、一生おまえが使う。', '...That body belongs to Noa. Yours is the one you have to use all your life.', _cross, _focus, _close),
+    ]),
+  ], coach: Coach.alone, junior: true),
+  Talk('kid_lost', Who.coach, Place.court, (s) => s.firstLosses > 0 || s.flaw != null, const [
+    Line('負けたな。よし。約束だ、勝ち方を教える。', 'You lost. Good. As promised, I will teach you how to win.', _hips, _warm, _wide),
+    Line('負けた試合の、いちばんいやな1球を思い出せ。', 'Remember the ball you hated most in that match.', _open, _focus),
+    Line('それが「課題」だ。逃げずに打てば、いつか武器になる。', 'That is your flaw. Face it, and one day it becomes a weapon.', _pump, _warm, _close),
+  ], const [
+    Reply(Say('……思い出したくない', '...I do not want to remember'), 1, [
+      Line('そうだろう。だから、覚えているやつが強くなる。', 'Of course not. That is why the ones who do get strong.', _chest, _warm, _close),
+    ]),
+    Reply(Say('もう、100回思い出しました', 'I already have. A hundred times'), 2, [
+      Line('ははは！　じゃあ101回目は、コートでだ。', 'Ha! Then do the hundred and first on court.', _pump, _joy, _close),
+    ]),
+  ], coach: Coach.alone, junior: true),
+  Talk('kid_bento', Who.mother, Place.home, (s) => s.year >= -5, const [
+    Line('明日のお弁当、何がいい？', 'What do you want in your lunch box tomorrow?', _open, _joy, _wide),
+    Line('試合の日はね、わたし、いつも作りすぎちゃうの。', 'On match days I always make too much.', _hips, _joy),
+    Line('手を動かしてないと、落ち着かなくて。', 'I cannot sit still unless my hands are busy.', _chest, _worry, _close),
+  ], const [
+    Reply(Say('ノアの分も、お願いしていい？', 'Could you make one for Noa too?'), 3, [
+      Line('あら。いいわよ。あの子、細いものねえ。', 'Oh! Of course. That child is so thin.', _open, _joy, _close),
+    ]),
+    Reply(Say('卵焼き。甘いやつ', 'The omelet. The sweet one'), 1, [
+      Line('はいはい。勝っても負けても、甘いやつね。', 'Yes, yes. Win or lose, the sweet one.', _hips, _joy, _close),
+    ]),
+  ], junior: true),
+  Talk('kid_move', Who.noa, Place.court, (s) => s.year >= -5 && s.told.contains('kid_noa'), const [
+    Line('……この町で、6つ目だ。', '...This is my sixth town.', _hips, _focus, _wide),
+    Line('父さんの仕事で、すぐ越す。だから、持ち物はラケットだけにしてる。', 'We move for my father\'s work. So I only keep my rackets.', _cross, _focus),
+    Line('コートは、どの町でも同じ大きさだから。', 'A court is the same size in every town.', _open, _warm, _close, .3),
+  ], const [
+    Reply(Say('だから、そんなに強いんだ', 'So that is why you are so good'), 2, [
+      Line('……ほかに、話す相手がいなかっただけだ。', '...I just had nobody else to talk to.', _neck, _worry, _close, .5),
+    ]),
+    Reply(Say('ここには、打つ相手がいるよ', 'You have someone to hit with here'), 3, [
+      Line('……変なやつ。', '...You are strange.', _hips, _surprise, _close),
+      Line('……明日も、来る。', '...I will come tomorrow, too.', _neck, _warm),
+    ]),
+  ], junior: true),
+  Talk('kid_cup', Who.mother, Place.home, (s) => s.firsts.contains(First.cup), const [
+    Line('このカップ、どこに置こうか。', 'Where shall we put this cup?', _hips, _joy, _wide),
+    Line('玄関は目立ちすぎるし……冷蔵庫の上？', 'The hallway is too showy... On top of the fridge?', _open, _joy),
+    Line('毎日、牛乳を出すたびに見られるもの。', 'Then I will see it every time I get the milk.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('そこ、すぐいっぱいになるよ', 'You will run out of space up there'), 2, [
+      Line('言ったわね？　じゃあ、大きい冷蔵庫を探しておくから。', 'Is that so? Then I will look for a bigger fridge.', _pump, _joy, _close),
+    ], feel: .3),
+    Reply(Say('……ちょっと、恥ずかしい', '...That is a little embarrassing'), 1, [
+      Line('いいの。わたしが見たいんだから。', 'Never mind. I am the one who wants to look at it.', _hips, _warm, _close),
+    ]),
+  ], junior: true),
+  Talk('kid_night', Who.noa, Place.court, (s) => s.year == -4, const [
+    Line('……おまえ、プロになるのか。', '...Are you going to turn pro?', _hips, _focus, _wide),
+    Line('おれは、なる。決めたんじゃない。ほかを考えたことがない。', 'I am. I did not decide it. I have just never thought of anything else.', _cross, _focus),
+    Line('……おまえは、ほかのこともできるだろ。', '...You could do other things, though.', _neck, _worry, _close, .4),
+  ], const [
+    Reply(Say('なるよ。いっしょに行く', 'I will. I am coming with you'), 3, [
+      Line('……いっしょには行かない。先に行く。', '...Not with me. I am going on ahead.', _cross, _joy, _close),
+      Line('追いついて来い。', 'Catch up.', _hips, _warm),
+    ]),
+    Reply(Say('まだ、わからない', 'I do not know yet'), 1, [
+      Line('……そうか。わからないのに、毎日来るんだな。', '...I see. You do not know, and you still come every day.', _hips, _surprise, _close),
+    ]),
+  ], junior: true),
+  Talk('kid_ladder', Who.coach, Place.court, (s) => s.year == -4, const [
+    Line('正直に言う。おれが教えられることは、もう残り少ない。', 'I will be honest. There is not much left I can teach you.', _hips, _worry, _wide),
+    Line('この町から、プロが出たことはない。おれも、なれなかった。', 'No one from this town has ever turned pro. I could not either.', _cross, _regret),
+    Line('だから、行ける所まで行って、何が見えたか教えてくれ。', 'So go as far as you can, and tell me what you saw.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('先生も、いっしょに見に来て', 'Come and see it with me'), 2, [
+      Line('……腰がな。まあ、テレビは大きいのを買っておく。', '...My back, you know. Well. I will buy a big TV.', _neck, _joy, _close),
+    ]),
+    Reply(Say('わかりました。全部、話します', 'I will tell you everything'), 2, [
+      Line('約束だぞ。おれは長生きするからな。', 'That is a promise. I intend to live a long time.', _pump, _joy, _close),
+    ]),
+  ], coach: Coach.alone, junior: true),
+  // 年末。1年に1つ
+  Talk('kid_dec12', Who.mother, Place.home, (s) => s.year == -6, const [
+    Line('今年は、日に焼けたねえ。冬なのに、まだ黒い。', 'You got so tanned this year. It is winter and it still shows.', _hips, _joy, _wide),
+    Line('わたしの古いラケット、まだ押し入れにあるのよ。', 'My old racket is still in the closet, you know.', _open, _warm),
+    Line('わたしも、少しだけやってたの。うまくはなかったけど、好きだった。', 'I used to play a little. I was never good. But I loved it.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('お正月、いっしょに打とうよ', 'Let us hit together over New Year'), 3, [
+      Line('ええ？　もう、球が見えないわよ。……でも、ちょっとだけね。', 'What? I will not even see the ball. ...Well. Just a little.', _open, _joy, _close),
+    ]),
+    Reply(Say('どうして、やめたの？', 'Why did you stop?'), 2, [
+      Line('やめたんじゃないの。順番が、あなたに回っただけ。', 'I did not stop. It was just your turn.', _hips, _warm, _close),
+    ]),
+  ], junior: true, december: true),
+  Talk('kid_dec13', Who.coach, Place.court, (s) => s.year == -5, const [
+    Line('今年最後の球拾いだ。ほら、かごを持て。', 'Last ball pickup of the year. Here, hold the basket.', _open, _joy, _wide),
+    Line('このかごはな、30年使ってる。拾った球は、たぶん100万個だ。', 'I have used this basket for thirty years. A million balls, I would guess.', _hips, _warm),
+    Line('そのうち何個かは、もう遠くまで飛んでいった。おまえのは、どうかな。', 'A few of them flew a long way. I wonder about yours.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('いちばん遠くまで、飛ばします', 'Mine will go the furthest'), 1, [
+      Line('ははは。じゃあ、拾いに行くのが大変だ。', 'Ha. Then it will be a long walk to pick it up.', _pump, _joy, _close),
+    ]),
+    Reply(Say('来年も、かごを持ちます', 'I will hold the basket next year too'), 2, [
+      Line('……ああ。頼む。腰に来るんでな。', '...Yes. Please do. It is hard on my back.', _neck, _warm, _close),
+    ]),
+  ], coach: Coach.alone, junior: true, december: true),
+  Talk('kid_dec14', Who.noa, Place.court, (s) => s.year == -4, const [
+    Line('……越す。来週。今度は、海の向こうだ。', '...We are moving. Next week. Across the sea this time.', _hips, _worry, _wide),
+    Line('テニスだけの学校に入る。朝から晩まで、打っていいらしい。', 'It is a tennis academy. You can hit from morning till night.', _cross, _focus),
+    Line('……町を出るとき、だれかに言うのは、初めてだ。', '...This is the first time I have told anyone before leaving a town.', _neck, _regret, _close, .5),
+  ], const [
+    Reply(Say('また、どこかの大会で会おう', 'See you at some tournament'), 3, [
+      Line('……決勝でだ。それより前で、負けるな。', '...In a final. Do not lose before that.', _pump, _warm, _close),
+    ]),
+    Reply(Say('このグリップ、持っていって', 'Take this grip tape with you'), 3, [
+      Line('……巻き方、下手だな。', '...You are terrible at wrapping these.', _hips, _surprise, _close, .4),
+      Line('このまま使う。', 'I will use it just like this.', _chest, _warm),
+    ]),
+  ], junior: true, december: true),
+];
+
+/// 遠い大会に行きたいと、母に頼む場面。頼んだときだけ出る。
+final requests = <Talk>[
+  Talk('ask_good', Who.mother, Place.home, (s) => true, const [
+    Line('遠い大会？　……電車で4時間もかかるのね。', 'A tournament far away? ...Four hours by train.', _hips, _surprise, _wide),
+    Line('先生からは、ちゃんとやってるって聞いてる。試合の結果も、壁に貼ってあるし。', 'Your teacher says you are keeping up. And your results are up on the wall.', _open, _warm),
+    Line('……わかった。行っておいで。', '...All right. Go.', _chest, _joy, _close),
+  ], const [
+    Reply(Say('ありがとう！　おみやげ買ってくる', 'Thank you! I will bring you something'), 1, [
+      Line('おみやげはいいから、着いたら電話。着いたらすぐよ。', 'Never mind that. Call me when you arrive. The moment you arrive.', _pump, _joy, _close),
+    ], act: Act.permit, feel: .3),
+    Reply(Say('宿題も、持っていく', 'I will take my homework along'), 2, [
+      Line('ふふ。電車の4時間、使えるものね。', 'Ha. Four hours on the train. Good use of it.', _hips, _joy, _close),
+    ], act: Act.permit),
+  ], junior: true),
+  Talk('ask_pledge', Who.mother, Place.home, (s) => true, const [
+    Line('遠い大会？　学校は、どうするの。', 'A tournament far away? What about school?', _hips, _worry, _wide),
+    Line('行くなって言いたいんじゃないの。', 'I am not saying you cannot go.', _open, _warm),
+    Line('どっちも大事にするって、約束できる？', 'Can you promise to take care of both?', _chest, _focus, _close),
+  ], const [
+    Reply(Say('約束する。成績は落とさない', 'I promise. My grades will not drop'), 1, [
+      Line('じゃあ、指きり。破ったら、大会はお休み。いいわね。', 'Then pinky swear. Break it, and you sit one out. Deal?', _pump, _warm, _close),
+    ], act: Act.pledge),
+    Reply(Say('……今は、近くの大会でがんばる', '...For now I will do my best close to home'), 1, [
+      Line('そう。じゃあ、いい結果を持ってきて。そのとき、もう一度話しましょう。', 'All right. Bring me some good results, and we will talk again.', _hips, _joy, _close),
+    ]),
+  ], junior: true),
+  Talk('ask_again', Who.mother, Place.home, (s) => true, const [
+    Line('……やっぱり、行きたいのね。', '...You still want to go.', _hips, _warm, _wide),
+    Line('顔を見ればわかるの。ごはんのとき、時刻表を見てたでしょう。', 'I can tell. You were reading the train timetable at dinner.', _open, _joy),
+    Line('机に向かう時間、自分で決めて、壁に貼って。それが条件。', 'Decide your study hours and put them on the wall. That is my condition.', _chest, _focus, _close),
+  ], const [
+    Reply(Say('もう、貼ってある', 'It is already up'), 2, [
+      Line('……ほんとだ。負けました。行っておいで。', '...So it is. I give up. Go.', _open, _joy, _close),
+    ], act: Act.pledge),
+    Reply(Say('毎日、必ずやる', 'Every day, without fail'), 1, [
+      Line('うん。信じる。', 'Yes. I believe you.', _chest, _warm, _close),
+    ], act: Act.pledge),
+  ], junior: true),
+];
+
+/// 12〜14歳の、本拠地でのひとこと。
+final kidWords = <Word>[
+  Word(Who.coach, (s) => s.champion, const Say('カップ、見せてみろ。……うん、いい重さだ。', 'Let me see the cup. ...Yes, a good weight.')),
+  Word(Who.coach, (s) => s.growing, const Say('また伸びたな。今は、軽くでいい。', 'You grew again. Light is enough for now.')),
+  Word(Who.coach, (s) => s.flaw != null, const Say('いやな球から、先に打て。', 'Start with the ball you hate.')),
+  Word(Who.coach, (s) => true, const Say('球を見ろ。それだけで、半分は勝てる。', 'Watch the ball. That alone wins you half of them.')),
+  Word(Who.mother, (s) => s.grounded > 0, const Say('今日は、机のほう。約束よ。', 'Desk today. You promised.')),
+  Word(Who.mother, (s) => s.grade < 45, const Say('宿題、先にやってからね。', 'Homework first.')),
+  Word(Who.mother, (s) => s.champion, const Say('カップ、まだ片手で持って歩いてるの？', 'Are you still carrying that cup around?')),
+  Word(Who.mother, (s) => true, const Say('お弁当、玄関に置いてあるよ。', 'Your lunch is by the front door.')),
+  Word(Who.noa, (s) => s.rivalJust > 0, const Say('……もう1回。', '...Again.')),
+  Word(Who.noa, (s) => s.bondOf(Who.noa) >= 4, const Say('……おそい。先に打ってた。', '...You are late. I started without you.')),
+  Word(Who.noa, (s) => true, const Say('……右のコート、空いてるぞ。', '...The court on the right is free.')),
+];

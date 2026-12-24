@@ -71,7 +71,7 @@ function reach(A, l1, l2, goal, bend) {
   return { d1: mid.clone().sub(A).normalize(), d2: end.sub(mid).normalize(), side };
 }
 const FACES = ['focus', 'grit', 'shout', 'joy', 'regret', 'blink', 'talk', 'warm', 'worry', 'surprise', 'grin'], EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
-const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', sex: 'man', apron: null, head: 1, aged: 0, lids: 0, kind: 0 };
+const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', sex: 'man', apron: null, head: 1, aged: 0, lids: 0, kind: 0, hand: 1 };
 // 髪型ごとの部品
 const HAIRS = { hairShort: ['hairShort'], hairSpiky: ['hairSpiky'], hairCrop: ['hairCrop'], hairBack: ['hairBack'], hairPony: ['hairFront', 'hairPony'], hairLow: ['hairFront', 'hairLow'] };
 // 服ごとに見せる部品
@@ -139,7 +139,7 @@ export class Player {
     for (const n of ['face', ...EYES]) { const k = this.kit.mesh[n], g = aging(k.geometry, k.userData.old, L.aged); this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
     for (const n of Object.keys(this.mesh)) if (n.startsWith('hair')) { const on = HAIRS[L.style].includes(n); this.mesh[n].visible = on || n === 'hairBack'; this.mesh[n].userData.ink.visible = on; }
     for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', hairFront: 'hair', brow: 'hair', iris: 'eye' })) if (M[n]) M[n].color.set(L[k]);
-    for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.root.scale.set(L.build[0], L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
+    for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.hand = L.hand; this.tall = L.build[1] * this.size; this.root.scale.set(L.build[0] * L.hand, L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
   }
   wearing(n, on) { if (!this.mesh[n]) return; this.mesh[n].visible = on; const x = this.mesh[n].userData.ink; if (x) x.visible = on; }
   // 話の途中で身ぶりを替える。前の姿からなめらかに移る
