@@ -123,7 +123,7 @@
 
   /* ---------- 引退 ---------- */
   function life(s) {
-    const P = s.pro, a = s.results.filter(o => o.pro), palm = {}, prizes = {}; let stages = 0, kings = 0, firstBig = 0;
+    const P = s.pro, a = s.results.filter(o => o.pro && o.id !== 'bye'), palm = {}, prizes = {}; let stages = 0, kings = 0, firstBig = 0;
     for (const o of a) { if (o.me === 1) { palm[o.id] = (palm[o.id] || 0) + 1; if (BIG.includes(o.id) && !firstBig) firstBig = o.y; } if (RACES[o.id].lvl >= 4) stages += o.stages || 0; for (const k of o.prizes || []) prizes[k] = (prizes[k] || 0) + 1; if (o.mode === 'lead' && o.ace === 1 && [...TOURS, 'sekai'].includes(o.id)) kings++; }
     return { palm, prizes, stages, kings, firstBig, tours: TOURS.filter(k => palm[k]).length, classics: CLASSICS.filter(k => palm[k]).length, oneday: CLASSICS.reduce((n, k) => n + (palm[k] || 0), 0), support: s.support, scar: P.scar, age: s.year, path: P.path, top: P.teams.some(t => T.TEAMS.top.includes(t)),
       euro: P.teams.some(t => ['young', 'euro', 'top'].some(k => T.TEAMS[k].includes(t))), teams: P.teams.length, loyal: P.loyal, gift: P.gift, friends: Object.keys(s.bond).filter(k => s.bond[k] >= 80).length, wins: a.filter(o => o.me === 1).length, lead: a.filter(o => o.mode === 'lead' && o.ace === 1).length };

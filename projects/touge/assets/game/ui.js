@@ -99,13 +99,13 @@
   function setup() {
     return new Promise(res => {
       show('setup'); let type = 'climb', from = 'new'; const old = meta.hall[meta.hall.length - 1], who = el('div', 'pick one');
-      if (old) [['new', '新しい主人公', 'だれの続きでもない、まっさらな1年生'], ['ob', old.name + 'の母校の後輩', '前の主人公が、OBとして部に顔を出す。寄付と活躍の分だけ、初めの経験点が増える'], ['kid', old.name + 'の子ども', '体質と素質を1つ受けつぐ。期待の分、監督の信頼は大きく上がり下がりする']].forEach(([k, n, t]) => { const b = button(n, '', () => { from = k; press(who, b); }); b.append(el('small', '', t)); b.setAttribute('aria-pressed', k === from); who.append(b); });
+      if (old) [['new', '新しい主人公', 'だれの続きでもない、まっさらな1年生'], ['ob', old.name + 'の母校の後輩', '前の主人公が、OBとして部に顔を出す。寄付と活躍の分だけ、初めの経験点が増える'], ['kid', old.name + 'の子ども', '体質と素質を1つ受けつぐ。期待の分、監督の信頼は大きく上がり下がりする']].forEach(([k, n, t]) => { const b = button(n, '', () => { from = k; nm.placeholder = k === 'ob' ? '杉本' : '青木'; press(who, b); }); b.append(el('small', '', t)); b.setAttribute('aria-pressed', k === from); who.append(b); });
       const lab = el('label', '', '名前'), nm = el('input'), g = el('div', 'pick');
       lab.htmlFor = nm.id = 'nm'; nm.maxLength = 12; nm.placeholder = '青木'; nm.autocomplete = 'off';
       Object.entries(C.TYPES).forEach(([k, t]) => { const b = button(t.name, '', () => { type = k; press(g, b); }); b.append(el('small', '', t.text + '。' + C.MIX[t.ab].map(x => C.BASE[x]).join('と') + 'が伸びやすい')); b.setAttribute('aria-pressed', k === type); g.append(b); });
       $('setup').replaceChildren(el('h2', '', '入部届'), img('me_calm.webp', 'pic'), ...(old ? [who] : []), lab, nm, el('p', '', '目指す選手'), g,
         el('p', 'soft', '選んだ力が少し伸びやすくなります。ほかの素質は、走るうちに分かってきます。'),
-        button('特性を引いて、入部する', 'go push', () => { nm.blur(); res([nm.value, type, from]); }));
+        button('特性を引いて、入部する', 'go push', () => { nm.blur(); res([nm.value.trim() || nm.placeholder, type, from]); }));
     });
   }
   async function intro() {
@@ -204,7 +204,7 @@
       .forEach(([a, b, c]) => { const t = el('dt', '', a); t.append(el('small', '', c)); dl.append(t, el('dd', '', b)); });
     const more = el('details', 'card'); more.append(el('summary', '', '詳しく（本物の数値）'), dl);
     const cost = c => { const d = el('span', 'cost'); d.append(...Object.keys(C.PT).map((k, i) => c[i] ? el('span', PTC[k], C.PT[k] + c[i]) : null).filter(Boolean)); return d; };
-    const abOf = k => { const d = el('div', 'ab'), m = el('div'), n = el('span', 'n', C.BASE[k]), v = s.base[k], b = button('＋', 'plus', () => act?.(['buy', 'ab', k])); if (s.known.includes(k)) n.append(el('em', '', '素質')); b.setAttribute('aria-label', C.BASE[k] + 'を1上げる'); b.disabled = !C.canBuy(s, 'ab', k); m.append(n, el('b', '', v), cost(C.price(s, k))); d.append(letter(v), m, b, el('span', 'does', C.lifts(k).map(x => C.AB[x]).join('・') + 'に効く')); return d; };
+    const abOf = k => { const d = el('div', 'ab'), m = el('div'), n = el('span', 'n', C.BASE[k]), v = s.base[k], b = button('＋', 'plus', () => act?.(['buy', 'ab', k])); b.setAttribute('aria-label', C.BASE[k] + 'を1上げる'); b.disabled = !C.canBuy(s, 'ab', k); m.append(n, el('b', '', v), ...(s.known.includes(k) ? [el('em', '', '素質')] : []), cost(C.price(s, k))); d.append(letter(v), m, b, el('span', 'does', C.lifts(k).map(x => C.AB[x]).join('・') + 'に効く')); return d; };
     const from = id => { const f = C.SKILLS[id].from; return f === 'do' ? '条件：' + C.SKILLS[id].need : P[f] && known().includes(f) ? P[f].call + 'から教わる' : 'まだ会っていない人から教わる'; };
     const ids = Object.keys(C.SKILLS).filter(id => s.pro || !C.SKILLS[id].pro), by = w => ids.filter(id => C.skillState(s, id) === w), info = el('div', 'info');
     const tell = (id, bad) => {
@@ -259,7 +259,7 @@
     return [...new Set(s.log.map(e => e.y))].sort((a, b) => b - a).map(y => { const ul = el('ul', 'tl'); s.log.filter(e => e.y === y).forEach(e => ul.append(el('li', /[^0-9]1位|エースになる|進路|区間優勝|賞を取る/.test(e.t) ? 'w' : '', (y < 18 ? e.m + '月' : K.SEASON[K.MONTH.indexOf(e.m)]) + '　' + e.t))); return card(y < 18 ? '高校' + y + '年生' : y + '歳', ul); });
   }
   const nums = rows => { const d = el('div', 'nums'); rows.forEach(([n, v]) => { const c = el('div', 'card'); c.append(el('b', '', v), n); d.append(c); }); return d; };
-  const totals = () => nums([['出走', s.results.filter(o => o.me).length], ['優勝', s.results.filter(o => o.me === 1).length], ['仲間を勝たせた', s.results.filter(o => o.mode === 'lead' && o.ace === 1).length]]);
+  const totals = () => nums([['出走', s.results.filter(o => o.me).length], ['優勝', s.results.filter(o => o.me === 1 && o.id !== 'bye').length], ['仲間を勝たせた', s.results.filter(o => o.mode === 'lead' && o.ace === 1).length]]);
   /* 3位以内の賞状。自分の順位か、支えて送り出したエースの順位 */
   function prizes() {
     const d = el('div', 'prize'), put = (o, n, by) => { if (!n || n > 3) return; const c = el('div', '', o.name.split('　')[0]); c.append(el('b', '', n === 1 ? '優勝' : '第' + n + '位'), by); d.prepend(c); };

@@ -20,7 +20,7 @@ window.ProUI = function (X) {
   const arrive = async () => { const s = X.s, p = s.pro; if (!replay()) Snd.se('skill'); await say(at(), { univ: 'ogochi', home: 'soma' }[p.tier] || (p.tier === 'euro' ? 'victor' : 'boss'), [s.year + '歳。「' + p.team + '」での日々が始まる。', ...ARRIVE[p.tier]]); log('「' + p.team + '」に入る'); };
   async function season() {
     const s = X.s, p = s.pro; if (s.f.retire) return farewell();
-    if (!p.n) { K.open(s); await say('spring', null, ['ここからは、1年が4つの季節で進む。冬に1年の計画を立て、春・夏・秋に1つずつ大会がある。', '練習は、季節に1回。顔ぶれを見て選ぶのは、高校のときと同じだ。']); await arrive(); }
+    if (!p.n) { K.open(s); await say('winter', null, ['ここからは、1年が4つの季節で進む。冬に1年の計画を立て、春・夏・秋に1つずつ大会がある。', '練習は、季節に1回。顔ぶれを見て選ぶのは、高校のときと同じだ。']); await arrive(); }
     if (!p.q) await winter();
     K.open(s); const was = p.role, { t } = await X.practice(bgOf(), () => pick(TRAIN[K.abroad(s) ? 'eu' : 'dom'][p.q]));
     p.role = C.standing(s).role; if (p.role !== was) await say(at(), boss(), [p.role === 'ace' ? '「次の大会のエースは、{me}だ」。バスの中が、一瞬しんとして、それから拍手になった。' : p.role === 'sub' ? '「次の大会のメンバーから、外れた」。名前のない紙を、2回読み返した。' : was === 'sub' ? '「走ってもらう。{A}の前だ」。メンバー表に、自分の名前があった。' : '「エースは、{A}に戻す」。…風の前が、また自分の場所になる。']);
@@ -49,7 +49,7 @@ window.ProUI = function (X) {
     const got = {}; for (const q of pk.a) { const c = K.choices(s, q, true); if (c.length > 1 && p.role !== 'sub') got[q] = (await say(room(), boss(), [K.SEASON[q] + 'は、どの大会をねらう？'], c.map(id => ({ id, t: name(id), note: C.RACES[id].target })))).id; }
     K.schedule(s, pk.a, got, X.rng); const cal = [1, 2, 3].map(q => K.SEASON[q] + '：' + name(p.cal[q]) + (p.peaks.includes(q) ? '（山）' : '')).join('　');
     const G = K.GOALS[p.role], lv = await say(room(), boss(), [...(p.role === 'sub' ? ['出る大会は、チームが決めた。'] : []), '今年の予定。' + cal, '「今年の目標を、聞いておく」'], G.map((g, i) => ({ i, t: ['控えめに：', '高く：'][i] + g.t, note: '届けば ' + yen(g.pay) + '・信頼・心の元気' })));
-    K.setGoal(s, lv.i); K.spend(s, await input(shop)); if (!replay()) Snd.se('grow');
+    K.setGoal(s, lv.i); if (K.shop(s).some(k => T.SHOP[k].cost <= s.money)) K.spend(s, await input(shop)); if (!replay()) Snd.se('grow');
   }
   /* お金の使い道。いくつでも選べる。返すのは選んだものの列 */
   function shop() {
@@ -148,7 +148,7 @@ window.ProUI = function (X) {
       g.fillStyle = '#dff0e8'; g.fillRect(0, 0, 900, 1200); if (bg) g.drawImage(bg, 0, 0, bg.width, bg.height * .72, 0, 0, 900, 650); if (me) g.drawImage(me, 350, 60, 590, 590 * me.height / me.width); g.fillStyle = '#fbfdf8'; g.fillRect(0, 640, 900, 560);
       text('峠の向こうへ', 40, 70, 34, '!#ffffff'); text(s.name, 40, 180, 74, '!#ffffff', 'left', 470); text('18歳から' + s.year + '歳まで', 40, 240, 32, '!#ffffff'); g.fillStyle = '#ff8a1f'; g.fillRect(0, 560, 900, 110); text('「' + t.name + '」', 450, 638, 62, '!#ffffff', 'center', 860);
       text(t.why, 450, 730, 32, '#14323a', 'center'); [['優勝', x.wins], ['区間優勝', x.stages], ['仲間を勝たせた', x.lead], ['走ったチーム', x.teams]].forEach(([n, v], i) => { text(String(v), 130 + i * 213, 850, 84, '#12806f', 'center'); text(n, 130 + i * 213, 895, 26, '#4c666c', 'center'); });
-      const top = Object.keys(x.palm).filter(k => k !== 'bye').sort((a, b) => C.RACES[b].w - C.RACES[a].w).slice(0, 5); (top.length ? top.map(k => name(k) + '　優勝' + (x.palm[k] > 1 ? ' ' + x.palm[k] + '回' : '')) : ['勝った数より、登った坂の数が多い']).forEach((v, i) => text(v, 450, 970 + i * 44, 32, '#14323a', 'center'));
+      const top = Object.keys(x.palm).sort((a, b) => C.RACES[b].w - C.RACES[a].w).slice(0, 5); (top.length ? top.map(k => name(k) + '　優勝' + (x.palm[k] > 1 ? ' ' + x.palm[k] + '回' : '')) : ['勝った数より、登った坂の数が多い']).forEach((v, i) => text(v, 450, 970 + i * 44, 32, '#14323a', 'center'));
     });
     return { c, done };
   }
@@ -171,7 +171,7 @@ window.ProUI = function (X) {
   }
   /* 「自分」の画面に足す、契約とお金 */
   function contract() {
-    const s = X.s, p = s.pro, dl = el('dl'), g = K.goalOf(s); [['チーム', p.team], ['契約', yen(p.deal.pay) + '・あと' + p.deal.left + '年'], ['使えるお金', yen(s.money)], ['名声', Math.round(p.fame)], ...(p.scar ? [['古傷', p.scar + 'つ']] : []), ...(p.cal.length ? [['今年の大会', [1, 2, 3].map(q => name(p.cal[q]) + (p.peaks.includes(q) ? '（山）' : '')).join('、')]] : []), ...(g ? [['今年の目標', X.fill(g.t)]] : [])].forEach(([a, b]) => dl.append(el('dt', '', a), el('dd', '', b))); return card('チームと契約', dl);
+    const s = X.s, p = s.pro, dl = el('dl', 'deal'), g = K.goalOf(s); [['チーム', p.team], ['契約', yen(p.deal.pay) + '・あと' + p.deal.left + '年'], ['使えるお金', yen(s.money)], ['名声', Math.round(p.fame)], ...(p.scar ? [['古傷', p.scar + 'つ']] : []), ...(p.cal.length ? [['今年の大会', [1, 2, 3].map(q => name(p.cal[q]) + (p.peaks.includes(q) ? '（山）' : '')).join('、')]] : []), ...(g ? [['今年の目標', X.fill(g.t)]] : [])].forEach(([a, b]) => dl.append(el('dt', '', a), el('dd', '', b))); return card('チームと契約', dl);
   }
   return { season, finale, hall, contract, lead, memo, verdict, after, room, boss };
 };
