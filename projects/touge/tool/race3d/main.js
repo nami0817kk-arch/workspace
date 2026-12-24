@@ -12,7 +12,7 @@ import { makeWorld, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
 const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
-const LOOKS = {
+export const LOOKS = {
   hero: { ...GREEN, hair: 0x2c2228, eye: 0xa03a26, style: 'hairSpiky', num: '47' },
   kiryu: { ...PURPLE, hair: 0x6b4030, eye: 0xd9742c, style: 'hairShort', num: '1' },
   kurosawa: { ...LIME, hair: 0x23262e, eye: 0x6f7f52, style: 'hairSpiky', flip: true, skin: 0xf0d8c4, num: '18', build: .006, tall: 1.02, base: { focus: .35 } },
@@ -20,6 +20,8 @@ const LOOKS = {
   hayase: { ...GREEN, hair: 0x7a4630, eye: 0x6a3222, style: 'hairShort', num: '45', tall: .97, base: { joy: .10 } },
   asahina: { ...GREEN, hair: 0xd2d2d0, eye: 0xb08a35, style: 'hairShort', flip: true, num: '46', tall: .96, build: -.004 },
   kijima: { ...GREEN, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xf3dcc8, num: '43', build: .009, tall: 1.03 },
+  ogochi: { kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, eye: 0x3f8fd0, style: 'hairSpiky', num: '9', build: .012, tall: 1.05 },
+  kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
 };
 const PACK = [{ kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, tall: 1.03 }, { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b }, { ...PURPLE, hair: 0x202028, build: .006 },
   { kind: 0, main: 0xf0bd2c, sub: 0x222222, dark: 0x333333, cap: 0x222222, capLine: 0xf0bd2c, frame: 0x222222, accent: 0xf0bd2c, hair: 0x33261f, tall: .97 }, { ...GREEN, hair: 0x4a3428, build: .004 }, { ...LIME, hair: 0x15161a, tall: 1.02 }], PLACE = [[-2.6, .85], [-3.2, -.95], [-4.5, .05], [-5.0, 1.45], [-5.6, -1.5], [-6.6, .6]];

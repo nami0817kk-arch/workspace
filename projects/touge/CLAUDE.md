@@ -8,7 +8,8 @@
 | `assets/game/races.js` `story.js` | レースの中身と、会話・出来事の文章（`{A}`＝いまのエースなど。印の意味は各ファイルの先頭） |
 | `assets/game/road.js` | レースの途中の場面・作戦・その日の条件・相手の狙い・不運・人からもらう特技の選択肢（名前は `Road`） |
 | `assets/game/extra.js` | 特技・悪い癖・賭けの出来事・部の事情（2周目から1つ付く） |
-| `assets/game/ui.js` `index.html` | 画面と進行 |
+| `assets/game/ui.js` `index.html` | 画面と進行。今月→`#train`（練習の結果）→会話、の順。能力の文字（A〜G）は `grade()`、本物の数値は「詳しく」 |
+| `assets/game/*.webp` | 画面に立つ人の絵。`ride_*`（横からこぐ・10こま横並び・全員左向き）`me_front`（正面でこぐ）`me_*`（主人公の表情）は `tool/race3d/sprite.mjs` で3Dから、`cut_*` は人の jpg の切り抜き |
 | `assets/game/scene.js` | 勝負どころの3D。**`tool/race3d/` から作る。手で直さない**。`play({type, from, to, rank, env, …})`。途中は `rise`（前へ上がる）`hold`（耐える）`crack`（ちぎれかける）`wind`（先輩の前で風を受ける）`follow`（相手の仕掛け）、最後は `self`（自分の `rank` で映像が分かれる）と `lead`（`rank` は送り出したエースの順位）。env は `clear` `rain` `fog` `high` `sunset` |
 | `tool/race3d/` | 3Dの元（three 0.170）。`main.js` 場面とカメラ、`rider.js` `bike.js` 選手、`world.js` 景色と天気、`look.js` 塗り方。組み立ては `build.mjs`、人の形は `rider.py`（VRoid の配布モデルから。元の .vrm はリポジトリに入れない）、背景の絵は `art.py` |
 | `assets/game/sound.js` | 曲4つと効果音。素材ファイルは無く、その場で合成する |
