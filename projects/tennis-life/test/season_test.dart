@@ -162,7 +162,7 @@ void main() {
       opened += s.open.length;
       parted += s.left.length + (s.newTrainer || s.trainerAway > 0 ? 1 : 0);
       taught += s.timeline.where((t) => t.$2.ja.contains('教わった')).length;
-      expect(s.talkCount, lessThanOrEqualTo(Season.talksAYear));
+      expect(s.talkCount, lessThanOrEqualTo(s.talksAYear));
     }
     // ignore: avoid_print
     print('場面 ${count / 400}回、深まる ${opened / 400}、教わる ${taught / 400}、別れ ${parted / 400}、4回未満 $short 順位 $seen');
@@ -320,7 +320,7 @@ void main() {
           expect(why.length, inInclusiveRange(1, 2));
           if (e == s.noaAt) expect(why.first.ja, 'ノアが出る');
           if (s.marks[e.town] case final m?) {
-            expect(why.map((w) => w.ja), contains(m.label.ja));
+            expect(why.map((w) => w.ja), contains(m.label(s.now).ja));
             back++;
           }
         }

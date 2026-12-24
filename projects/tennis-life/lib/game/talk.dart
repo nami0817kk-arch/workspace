@@ -60,7 +60,7 @@ class Talk {
   /// 「話がある」。間をあけずに必ず出る。
   bool get urgent => replies.any((r) => r.act == Act.stay);
 
-  bool fits(Season s) => !s.told.contains(id) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && when(s);
+  bool fits(Season s) => !s.told.contains(id) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
 }
 
 /// 本拠地で誰かが言う、ひとこと。
@@ -77,7 +77,7 @@ const _hips = 'tHips', _cross = 'tCross', _open = 'tOpen', _pump = 'tPump', _nec
 const _focus = 'focus', _joy = 'joy', _shout = 'shout', _warm = 'warm', _worry = 'worry', _surprise = 'surprise', _regret = 'regret';
 
 /// まだ遠征に付いて来られない人。
-bool _waits(Season s, Who w, int rank) => s.slot >= 2 && s.rank > rank && s.bondOf(w) >= 1;
+bool _waits(Season s, Who w, int rank) => s.now >= 2 && s.rank > rank && s.bondOf(w) >= 1;
 
 /// 1年目の場面。
 final talks = <Talk>[
@@ -370,7 +370,7 @@ final talks = <Talk>[
   ], coach: Coach.yuna),
 
   // ---- ノア ----
-  Talk('noa_meet', Who.noa, Place.locker, (s) => s.slot <= 3, const [
+  Talk('noa_meet', Who.noa, Place.locker, (s) => s.now <= 3, const [
     Line('……おまえも、ここから始めるのか。', '...So you are starting from here too.', _hips, _focus, _wide),
     Line('ジュニアの決勝から、半年ぶりだな。', 'Half a year since the junior final.', _cross, _focus),
     Line('先に行く。', 'I am going on ahead.', _hips, _focus, _close, .4),
@@ -434,7 +434,7 @@ final talks = <Talk>[
       Line('……そうだな。それも、おまえらしい。', '...Right. That is like you too.', _cross, _warm, _close),
     ]),
   ]),
-  Talk('noa_fear', Who.noa, Place.court, (s) => s.slot >= 4, const [
+  Talk('noa_fear', Who.noa, Place.court, (s) => s.now >= 4, const [
     Line('……眠れないから、打ってるだけだ。', '...I could not sleep. So I am hitting.', _hips, _focus, _wide),
     Line('順位が上がるほど、下が見える。', 'The higher I climb, the more I see the drop.', _cross, _worry),
     Line('おまえは、こわくないのか。', 'Are you not afraid?', _neck, _worry, _close),
@@ -464,7 +464,7 @@ final talks = <Talk>[
   ]),
 
   // ---- 母 ----
-  Talk('mother_meet', Who.mother, Place.phone, (s) => s.slot <= 3, const [
+  Talk('mother_meet', Who.mother, Place.phone, (s) => s.now <= 3, const [
     Line('もしもし？　ごはん食べてる？', 'Hello? Are you eating?', _open, _joy, _wide),
     Line('あなたの部屋、そのままにしてあるからね。', 'I left your room just the way it was.', _hips, _warm),
     Line('それで……さびしくない？', 'So... are you lonely?', _chest, _worry, _close),
@@ -512,7 +512,7 @@ final talks = <Talk>[
       Line('じゃあ、1枚は玄関にするわね。', 'Then one goes by the front door.', _hips, _joy, _close),
     ]),
   ]),
-  Talk('mother_work', Who.mother, Place.home, (s) => s.slot >= 4, const [
+  Talk('mother_work', Who.mother, Place.home, (s) => s.now >= 4, const [
     Line('あら、急に帰ってくるなんて！', 'Oh! You should have told me you were coming!', _open, _surprise, _wide),
     Line('このエプロン？　……ちょっと、朝だけお店を手伝ってるの。', 'This apron? ...I just help at a shop. Only mornings.', _neck, _worry, _mid, .5),
     Line('楽しいのよ。本当に。', 'It is fun. Really.', _hips, _joy, _close, .4),
@@ -556,7 +556,7 @@ final talks = <Talk>[
   ]),
 
   // ---- トレーナー ----
-  Talk('trainer_meet', Who.trainer, Place.clinic, (s) => s.slot <= 3, const [
+  Talk('trainer_meet', Who.trainer, Place.clinic, (s) => s.now <= 3, const [
     Line('はい、力を抜いて。新人さんだね。', 'There, relax. You are the new one.', _open, _warm, _wide),
     Line('30年、選手の体を見てきたよ。', 'I have looked after players for thirty years.', _hips, _warm),
     Line('1つだけ約束してくれるかい。痛いときは、痛いと言う。', 'Promise me one thing. When it hurts, say so.', _chest, _focus, _close),
@@ -602,7 +602,7 @@ final talks = <Talk>[
       Line('……そうか。じゃあ、私は氷だけ置いておくよ。', '...I see. Then I will just leave the ice here.', _hips, _worry, _close, .6),
     ]),
   ]),
-  Talk('trainer_story', Who.trainer, Place.clinic, (s) => s.slot >= 4, const [
+  Talk('trainer_story', Who.trainer, Place.clinic, (s) => s.year == 0 && s.slot >= 4, const [
     Line('このテープの巻き方はね、昔の選手に教わったんだ。', 'An old player taught me to tape like this.', _hips, _warm, _wide),
     Line('38歳まで、コートに立っていたよ。', 'They stayed on court until thirty-eight.', _open, _joy),
     Line('君は、何歳までやりたい？', 'How long do you want to play?', _hips, _warm, _close),
@@ -719,6 +719,156 @@ final decembers = <Talk>[
   ]),
 ];
 
+/// 2年目からの場面。世界と一緒に、みんなも年を取る。
+final laters = <Talk>[
+  Talk('noa_past', Who.noa, Place.locker, (s) => s.year >= 2 && s.rank < s.rivalRank, const [
+    Line('……順位表、見たか。', '...Did you see the rankings?', _cross, _focus, _wide),
+    Line('おれの名前の上に、おまえがいる。', 'Your name is above mine.', _hips, _focus),
+    Line('紙を1枚、丸めて捨てた。それだけだ。', 'I crumpled the page and threw it away. That is all.', _neck, _worry, _close, .5),
+  ], const [
+    Reply(Say('すぐ取り返しに来るんだろ', 'You will be back for it'), 2, [
+      Line('……もう、来てる。', '...I am already here.', _hips, _warm, _close),
+    ]),
+    Reply(Say('上は、風が強いよ', 'It is windy up here'), 0, [
+      Line('……腹の立つ言い方だ。覚えておく。', '...I hate how you said that. I will remember it.', _cross, _focus, _close),
+    ], feel: .3),
+  ]),
+  Talk('noa_few', Who.noa, Place.locker, (s) => s.age >= 24, const [
+    Line('……ジュニアの決勝の写真、まだ持ってるか。', '...Do you still have the photo from the junior final?', _hips, _focus, _wide),
+    Line('8人写ってる。今も打ってるのは、2人だけだ。', 'Eight of us in it. Only two still play.', _neck, _worry),
+    Line('……おまえと、おれだ。', '...You and me.', _cross, _warm, _close),
+  ], const [
+    Reply(Say('残りの6人の分まで、とは言わない', 'I will not say we play for the other six'), 2, [
+      Line('……ああ。自分の分だけで、手いっぱいだ。', '...No. Playing for myself is hard enough.', _hips, _warm, _close),
+    ]),
+    Reply(Say('最後の1人になるのは、こっちだ', 'I will be the last one standing'), 1, [
+      Line('……それは、譲らない。', '...I am not giving you that.', _cross, _focus, _close),
+    ]),
+  ]),
+  Talk('noa_star', Who.noa, Place.court, (s) => s.age >= 31, const [
+    Line('……ソーレと打った。10歳下の。', '...I played Sorre. The one ten years younger.', _hips, _focus, _wide),
+    Line('球を打つ前に、もう足がそこにいる。昔のおれたちみたいに。', 'Their feet are there before the ball. The way ours used to be.', _open, _worry),
+    Line('……悔しいより先に、きれいだと思った。', '...Before it stung, I thought it was beautiful.', _neck, _warm, _close, .4),
+  ], const [
+    Reply(Say('でも、読み合いなら負けない', 'We can still out-think them'), 2, [
+      Line('……そうだな。あいつはまだ、負け方を知らない。', '...True. That kid does not know how to lose yet.', _cross, _focus, _close),
+    ], feel: .3),
+    Reply(Say('こっちも、そう思われてたのかな', 'Maybe someone thought that about us'), 2, [
+      Line('……誰も言わなかったな。だから、今言っておく。', '...Nobody ever said so. So I am saying it now.', _chest, _warm, _close),
+    ]),
+  ]),
+  Talk('noa_end', Who.noa, Place.court, (s) => s.age == Roster.rivalLast && s.slot >= 3, const [
+    Line('……今年で、終わりにする。', '...This is my last year.', _hips, _warm, _wide),
+    Line('ひざは、まだ動く。ただ、朝、行きたいと思わなかった。初めてだ。', 'The knees still work. But one morning I did not want to go. That was a first.', _open, _warm),
+    Line('負けるのがこわくなくなったら、やめると決めてた。', 'I always said I would stop when losing no longer scared me.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('……いなくなるのは、困る', '...I need you around'), 3, [
+      Line('……おまえが最初だ。そう言ったのは。', '...You are the first to say so.', _hips, _surprise, _close),
+      Line('最後まで見てる。客席で、いちばんうるさくしてやる。', 'I will watch to the end. The loudest one in the stands.', _open, _joy),
+    ]),
+    Reply(Say('長い間、ありがとう', 'Thank you. For all of it'), 3, [
+      Line('……やめろ。まだ何試合か残ってる。', '...Stop it. I still have matches left.', _neck, _warm, _close, .5),
+      Line('……こちらこそ、だ。', '...But. You too.', _chest, _warm),
+    ]),
+  ]),
+  Talk('mother_clip', Who.mother, Place.home, (s) => s.year >= 2, const [
+    Line('ちょっと来て。押し入れの箱、見せてあげる。', 'Come here. Let me show you the box in the closet.', _open, _joy, _wide),
+    Line('あなたの記事。切り抜いたら、3冊になっちゃった。', 'Your articles. I cut them out, and now there are three books.', _hips, _joy),
+    Line('負けた日のも、あるのよ。写真、いい顔してるから。', 'The losses are in here too. You look so alive in them.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('負けた日のは、捨ててよ', 'Throw out the losses'), 1, [
+      Line('だめ。ここが、いちばん厚いんだから。', 'No. Those are the thickest pages.', _open, _joy, _close),
+    ]),
+    Reply(Say('……4冊目も、作れるようにするよ', '...I will fill a fourth one'), 2, [
+      Line('のり、買い足しておくね。', 'I had better buy more glue.', _hips, _joy, _close),
+    ]),
+  ]),
+  Talk('mother_age', Who.mother, Place.home, (s) => s.age >= 29, const [
+    Line('わたしね、老眼鏡を作ったの。', 'I got myself reading glasses.', _open, _warm, _wide),
+    Line('テレビの点数が見えなくて。あなたの試合、大事なところで目を細めちゃうから。', 'I could not read the score on TV. I kept squinting at the big points.', _hips, _joy),
+    Line('お互い、いい年になったねえ。', 'We are both getting on, aren\'t we.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('こっちは、まだ若いつもりだけど', 'Speak for yourself'), 1, [
+      Line('あら。朝、ひざに手をついて立ってたくせに。', 'Oh? I saw you push off your knees this morning.', _open, _joy, _close),
+    ]),
+    Reply(Say('点数、大きく映るように勝つよ', 'I will win by enough that you can tell'), 2, [
+      Line('じゃあ、めがねは置いておこうかな。', 'Then I will leave the glasses on the shelf.', _hips, _joy, _close),
+    ]),
+  ]),
+  Talk('mother_free', Who.mother, Place.home, (s) => s.age >= 33, const [
+    Line('「いつまでやるの」って、もう聞かないことにしたの。', 'I have decided to stop asking how long you will play.', _hips, _warm, _wide),
+    Line('聞かれるのが、いちばん困るでしょう？', 'That is the question you like least, isn\'t it?', _chest, _warm, _close),
+    Line('やめた次の日の朝ごはんだけ、決めてあるからね。', 'I have only decided on breakfast, for the morning after you stop.', _open, _joy),
+  ], const [
+    Reply(Say('……何にするの？', '...What will it be?'), 2, [
+      Line('ないしょ。急いで知らなくていいのよ。', 'A secret. No hurry to find out.', _hips, _joy, _close),
+    ]),
+    Reply(Say('もう少し、待たせるよ', 'You will have to wait a while'), 2, [
+      Line('いいよ。待つのは、得意だから。', 'That is fine. I am good at waiting.', _chest, _warm, _close),
+    ]),
+  ]),
+  Talk('trainer_step', Who.trainer, Place.clinic, (s) => s.age >= 28, const [
+    Line('昨日の試合、半歩だ。気づいたかい？', 'Half a step, in yesterday\'s match. Did you notice?', _hips, _focus, _wide),
+    Line('届くはずの球に、半歩足りなかった。けがじゃない。年だよ。', 'Half a step short of a ball you used to reach. Not an injury. Just the years.', _open, _warm),
+    Line('足と息は、先に行く。だが頭は、これからが一番いい。', 'Legs and lungs go first. But the mind is only now reaching its best.', _chest, _focus, _close),
+  ], const [
+    Reply(Say('半歩ぶん、早く読みます', 'I will read it half a step sooner'), 2, [
+      Line('うん。長くやる選手は、みんなそうした。', 'Good. Everyone who lasted did exactly that.', _open, _joy, _close),
+    ]),
+    Reply(Say('走り込みで取り返します', 'I will run it back'), 0, [
+      Line('取り返せる日もある。……追いかけすぎると、足が先に終わるよ。', 'Some days you can. ...Chase it too hard and the legs quit first.', _neck, _worry, _close),
+    ]),
+  ]),
+  Talk('trainer_years', Who.trainer, Place.clinic, (s) => s.age >= 32, const [
+    Line('若いころの無理は、利息がつく。', 'What you borrowed from your body when young comes with interest.', _open, _focus, _wide),
+    Line('請求書が来るのは、だいたい今ごろだ。', 'The bill usually arrives about now.', _hips, _warm),
+    Line('何歳までできるかは、わたしにも言えない。だが、手は抜かないよ。', 'I cannot tell you how many years are left. But I will not cut a corner.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('1年でも長く、お願いします', 'Every extra year counts'), 2, [
+      Line('じゃあ今日は、休む日だ。ほら、寝た寝た。', 'Then today is for rest. Go on, lie down.', _open, _joy, _close),
+    ]),
+    Reply(Say('短くていい。強くいたい', 'Short is fine. I want to be strong'), 1, [
+      Line('……その目は、止めても無駄な目だね。', '...I know that look. No use stopping you.', _neck, _worry, _close),
+    ]),
+  ]),
+  Talk('mira_years', Who.coach, Place.court, (s) => s.age >= 28, const [
+    Line('昔の試合を見返していたの。18歳のあなた。', 'I was watching an old match. You, at eighteen.', _hips, _warm, _wide),
+    Line('速い。そして、何も見えていない。', 'So fast. And seeing nothing at all.', _cross, _warm),
+    Line('今のあなたは、逆。わたしは今のほうが好きよ。', 'Now it is the reverse. I prefer this one.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('めずらしく、褒めましたね', 'That was almost a compliment'), 2, [
+      Line('……録音していないでしょうね。', '...I hope you were not recording.', _neck, _surprise, _close),
+    ]),
+    Reply(Say('両方あれば、よかったのに', 'I wish I had both'), 1, [
+      Line('みんな、そう言うわ。わたしもよ。', 'Everyone says so. I did too.', _hips, _warm, _close),
+    ]),
+  ], coach: Coach.mira),
+  Talk('dante_years', Who.coach, Place.court, (s) => s.age >= 28, const [
+    Line('今日の走り込みは、半分だ！', 'Half the running today!', _hips, _joy, _wide),
+    Line('……変な顔をするな。おれだって、寝ないで考えた。', '...Do not look at me like that. I lost sleep over it.', _neck, _worry),
+    Line('全部走って終わるか、最後にもう1本走れるか。おまえには、後のほうになってほしい！', 'Running everything, or still running at the end. I want you to be the second!', _pump, _shout, _close),
+  ], const [
+    Reply(Say('半分なら、倍の本気で走ります', 'Then I will run it twice as hard'), 2, [
+      Line('それじゃ同じだ！　……だが、好きだ！', 'That is the same thing! ...But I love it!', _pump, _joy, _close),
+    ]),
+    Reply(Say('残りの半分は、何をしますか', 'What about the other half?'), 2, [
+      Line('頭だ！　おれと一緒に、椅子に座るぞ！', 'The head! We are going to sit in chairs, you and I!', _open, _joy, _close),
+    ]),
+  ], coach: Coach.dante),
+  Talk('yuna_years', Who.coach, Place.court, (s) => s.age >= 28, const [
+    Line('面白い数字が出たよ。', 'I found an interesting number.', _open, _joy, _wide),
+    Line('足は少し遅くなったのに、最初の一歩は昔より早い。', 'You are a little slower, but your first step comes earlier than ever.', _hips, _surprise),
+    Line('これ、データじゃ説明できないの。たぶん「経験」ってやつ。', 'The data cannot explain it. I think it is called experience.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('説明できるまで、付き合うよ', 'I will stay until you can explain it'), 2, [
+      Line('じゃあ、当分やめられないね。', 'Then you cannot quit for quite a while.', _open, _joy, _close),
+    ]),
+    Reply(Say('勘だよ、ただの', 'It is just a hunch'), 1, [
+      Line('その「ただの」が、いちばん高いんだってば。', 'That "just" is the most expensive part.', _hips, _joy, _close),
+    ]),
+  ], coach: Coach.yuna),
+];
+
 bool _cold(Season s, Who w) => s.bondOf(w) <= -2;
 bool _near(Season s, Who w) => s.bondOf(w) >= 4;
 
@@ -776,7 +926,7 @@ final words = <Word>[
 
 /// 今日のひとこと。人は順番に替わる。
 Word wordToday(Season s) {
-  final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, Who.mother, Who.noa];
+  final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, Who.mother, if (s.noaPlays) Who.noa];
   final who = people[s.slot % people.length];
   return [if (s.eve && !_cold(s, who)) ...eves, ...words].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
 }

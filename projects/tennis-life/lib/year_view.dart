@@ -57,9 +57,8 @@ class TvView extends StatelessWidget {
 
 /// 年末に見返す写真。白いふちの中で、その日の場面が少しだけ動く。
 class PhotoView extends StatelessWidget {
-  const PhotoView(this.photo, {super.key, required this.base, required this.count, required this.last, required this.onNext});
+  const PhotoView(this.photo, {super.key, required this.count, required this.last, required this.onNext});
   final Photo photo;
-  final int base;
 
   /// 「1/3」
   final String count;
@@ -74,8 +73,7 @@ class PhotoView extends StatelessWidget {
       'kind': 'photo',
       'snap': p.kind.name,
       'surface': (e?.surface ?? Surface.hard).name,
-      // shortcut: 朝と最後の写真は、撮った時ではなく今の本拠地で見せる。過去の年のアルバムを開けるようにするときは、写真に本拠地も残す
-      'venue': e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.start || Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => base }, p.slot),
+      'venue': e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => p.base }, p.slot),
       'who': ?p.who,
     };
   }
