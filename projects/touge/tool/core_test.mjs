@@ -5,21 +5,37 @@ import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 const C = createRequire(import.meta.url)('../assets/game/core.js');
 const seeded = n => () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646;
+const pick = C.pickOf, menus = Object.keys(C.MENU), sum = a => a.reduce((x, y) => x + y, 0);
 
-/* 遊び方: support=支える self=自分だけ勝ちに行く ace=鍛えてエースを狙う lazy=軽い練習だけ random=でたらめ rest=休むだけ */
-function play(rng, style) {
-  const s = C.newGame('', C.pickOf(rng, Object.keys(C.TYPES)), rng), main = C.TYPES[s.type].ab; s.roles = [];
+/* 練習の選び方。smart=見込みと疲れを見て選ぶ light=軽い練習だけ random=でたらめ rest=休むだけ */
+function choose(s, rng, how) {
+  if (how === 'rest') return ['rest', 'low'];
+  if (how === 'random') return rng() < 1 / 7 ? ['rest', 'low'] : [pick(rng, menus), pick(rng, ['low', 'mid', 'high'])];
+  if (how === 'light') return s.fatigue > 60 ? ['rest', 'low'] : [pick(rng, menus), 'low'];
+  const soon = s.half === 1 && C.raceOf(s), all = menus.flatMap(m => (soon ? ['low', 'mid'] : ['low', 'mid', 'high']).map(p => { const v = C.outlook(s, m, p); const w = Object.values(s.pt).map(q => 1.25 / (1 + q / 70)); return [m, p, sum(v.pt.map((q, i) => q * w[i])) * (1 - v.risk * 1.3) - (v.after - s.fatigue) * .42]; }));
+  const best = all.sort((a, b) => b[2] - a[2])[0]; return best[2] < 13 || soon && s.fatigue > 45 ? ['rest', 'low'] : best;
+}
+/* レースの選び方: support=支える self=自分だけ勝ちに行く random=でたらめ */
+const STYLES = { support: ['smart', 'support'], self: ['smart', 'self'], light: ['light', 'support'], random: ['random', 'random'], rest: ['rest', 'support'] };
+function play(rng, style, plan = 'plain') {
+  const [how, ride] = STYLES[style], s = C.newGame('', pick(rng, Object.keys(C.TYPES)), rng, plan); s.roles = []; s.wins = { bet: 0, hit: 0, arcs: 0, rest: 0, hurt: 0 };
+  const talk = (e, who) => {
+    const o = style === 'random' ? pick(rng, e.opts) : e.opts.find(o => o.bet && C.odds(s, o) >= .5) || e.opts.find(o => !o.bet) || e.opts[0], r = C.settle(s, style === 'random' || o.bet ? o : pick(rng, e.opts.filter(o => !o.bet)), rng);
+    assert.ok(r.r); if (r.ok !== undefined) { s.wins.bet++; s.wins.hit += r.ok; } C.meet(s, who, e.ti);
+  };
   for (;;) {
-    const focus = s.fatigue > 55 || style === 'rest' ? 'rest' : style === 'random' ? C.pickOf(rng, Object.keys(C.AB)) : C.pickOf(rng, style === 'ace' ? [main, main, main, 'climb', 'stam', 'read'] : ['climb', 'climb', main, 'stam', 'flat', 'tech', 'read']);
-    C.train(s, focus, style === 'random' ? C.pickOf(rng, ['low', 'mid', 'high']) : style === 'lazy' ? 'low' : 'mid', rng, s.month === 7 ? 2 : 1);
-    const e = C.mainEvent(s, rng); if (e) { C.apply(s, C.pickOf(rng, e.opts).fx); C.meet(s, e.who, e.ti); }
-    if (C.isFree(s)) { const c = C.company(s, rng); assert.ok(c.length); const k = c[0]; C.apply(s, C.pickOf(rng, C.nextArc(s, k).opts).fx); s.arc[k] = (s.arc[k] || 0) + 1; }
-    const id = C.raceOf(s); if (id) race(s, id, rng, style);
+    C.gather(s, rng); const list = C.inviteList(s); if (how === 'smart' && list.length) C.invite(s, list.sort((a, b) => C.bondOf(s, b) - C.bondOf(s, a))[0]);
+    const [m, p] = choose(s, rng, how), t = C.train(s, m, p, rng); s.wins.rest += t.rest; s.wins.hurt += t.hurt;
+    let told = false;
+    if (!s.half) { const c = C.planEvent(s), e = c && c.only ? null : C.mainEvent(s, rng); if (c) { talk(c, c.who); if (c.cut) s.f.cut = true; } if (e) talk(e, e.who); told = !!(c || e); }
+    if (!told) { const k = C.arcOf(s, t.who, rng); if (k) { talk(C.nextArc(s, k), k); C.closeArc(s, k); s.wins.arcs++; } else { const b = C.betOf(s, rng); if (b) talk(b, b.who); } }
+    C.autoBuy(s);
+    if (s.half) { const id = C.raceOf(s); if (id) race(s, id, rng, ride); C.unlock(s); }
     for (const v of [...Object.values(s.ab), ...Object.values(s.bond), s.fatigue, s.form, s.trust]) assert.ok(v >= 0 && v <= 100, 'range ' + v);
-    if (s.year === 3 && s.month === 9) break;
-    C.nextMonth(s);
+    for (const v of Object.values(s.pt)) assert.ok(Number.isInteger(v) && v >= 0, 'pt ' + v);
+    C.nextHalf(s);
+    if (s.year === 3 && s.month === 9) return s;
   }
-  return s;
 }
 function race(s, id, rng, style) {
   const r = C.startRace(s, id, rng), R = C.RACES[id]; let last = {}, res = {};
@@ -28,7 +44,7 @@ function race(s, id, rng, style) {
     const all = b.opts.filter(o => C.able(s, r, o)); assert.ok(all.length >= 2, R.name + b.q + r.role);
     const want = r.role === 'ace' ? all.filter(o => o.mode !== 'lead') : style === 'support' ? all.filter(o => o.job) : style === 'self' ? all.filter(o => o.disobey || !o.job) : all;
     const use = want.length ? want : all;
-    last = style === 'random' ? C.pickOf(rng, use) : use.reduce((a, o) => C.chance(s, r, o, 'mid') + rng() * .4 > C.chance(s, r, a, 'mid') + rng() * .4 ? o : a);
+    last = style === 'random' ? pick(rng, use) : use.reduce((a, o) => C.chance(s, r, o, 'mid') + rng() * .4 > C.chance(s, r, a, 'mid') + rng() * .4 ? o : a);
     const p = C.chance(s, r, last, 'mid'); assert.ok(p > 0 && p < 1);
     res = C.decide(s, r, last, r.legs > 45 ? 'mid' : 'low', rng);
     if (!last.mode) assert.ok(res.text); assert.ok(r.legs >= 0 && !(r.team < 0));
@@ -37,34 +53,52 @@ function race(s, id, rng, style) {
   assert.ok(f.me === undefined || Number.isInteger(f.me) && f.me >= 1 && f.me <= R.field, JSON.stringify(f));
   if (f.ace) assert.notEqual(f.ace, f.me);
 }
-const run = (style, n = 800) => { const a = []; for (let i = 0; i < n; i++) a.push(play(seeded(i * 7919 + 11), style)); return a; };
-const rate = (a, f) => a.length ? a.filter(f).length / a.length : 0;
+const run = (style, n = 600, plan) => { const a = []; for (let i = 0; i < n; i++) a.push(play(seeded(i * 7919 + 11), style, plan)); return a; };
+const rate = (a, f) => a.length ? a.filter(f).length / a.length : 0, mean = (a, f) => sum(a.map(f)) / a.length;
+const power = s => sum(Object.values(s.ab)) / 6, res = (s, id) => s.results.find(o => o.id === id);
+function report(name, a) {
+  const avg = f => mean(a, f).toFixed(1), pc = f => Math.round(rate(a, f) * 100);
+  console.log(`\n[${name}] 能力 ${avg(power)} 最高 ${avg(s => Math.max(...Object.values(s.ab)))} 特技 ${avg(s => s.own.length)}（金${avg(s => s.own.filter(i => s.gold.includes(i)).length)}） 癖 ${avg(s => s.bad.length)} 信頼 ${avg(s => s.trust)} 支えた点 ${avg(s => s.support)} 余り ${avg(s => sum(Object.values(s.pt)))}`);
+  console.log(` 休み ${avg(s => s.wins.rest)} けが ${avg(s => s.wins.hurt)} 賭け ${avg(s => s.wins.bet)}（当たり ${avg(s => s.wins.hit)}） 人の話 ${avg(s => s.wins.arcs)} 最後まで ${avg(s => Object.keys(s.arc).filter(k => s.arc[k] >= C.ARC[k].length).length)}人`);
+  console.log(' 短いレース% ' + ['may', 'rookie', 'spring1', 'region2', 'city', 'spring2', 'region3'].map(i => pc(s => (res(s, i) || {}).good)).join(' '));
+  for (const y of [1, 2, 3]) { const n = y > 1 ? y : '', nat = a.filter(s => res(s, 'nat' + n)), q = f => Math.round(rate(nat, s => f(res(s, 'nat' + n))) * 100);
+    console.log(` ${y}年 県予選: エース${pc(s => s.roles.includes(y + 'ace'))}% 補欠${pc(s => s.roles.includes(y + 'sub'))}% 通過${pc(s => res(s, 'pref' + n).good)}% | 全国: 入賞${q(o => o.good)}% 自分1位${q(o => o.me === 1)}% 仲間1位${q(o => o.ace === 1)}%`); }
+  console.log(` 進路: 欧州${pc(s => C.offers(s).europe)}% 国内プロ${pc(s => C.offers(s).pro)}% 三枝がプロ${pc(s => s.f.ace === 'pro')}%`);
+}
 
 test('どの遊び方でも3年間進み、選び方で結果が変わる', () => {
-  const R = Object.fromEntries(['support', 'self', 'ace', 'lazy', 'random'].map(k => [k, run(k)]));
-  const res = (s, id) => s.results.find(o => o.id === id), q = (k, n = '') => rate(R[k], s => res(s, 'pref' + n).good);
-  if (process.env.BAL) for (const k in R) {
-    const a = R[k], avg = f => (a.reduce((x, s) => x + f(s), 0) / a.length).toFixed(1), pc = f => Math.round(rate(a, f) * 100);
-    console.log(`\n[${k}] 能力の平均 ${avg(s => Object.values(s.ab).reduce((x, y) => x + y) / 6)} 最高 ${avg(s => Math.max(...Object.values(s.ab)))} 信頼 ${avg(s => s.trust)} 支えた点 ${avg(s => s.support)}`);
-    console.log(' 短いレースで目標達成% ' + ['may', 'rookie', 'spring1', 'region2', 'city', 'spring2', 'region3'].map(i => pc(s => res(s, i).good)).join(' '));
-    for (const y of [1, 2, 3]) { const n = y > 1 ? y : '', nat = a.filter(s => res(s, 'nat' + n));
-      console.log(` ${y}年 県予選: エース${pc(s => s.roles.includes(y + 'ace'))}% 補欠${pc(s => s.roles.includes(y + 'sub'))}% 通過${pc(s => res(s, 'pref' + n).good)}% | 全国: 入賞${Math.round(rate(nat, s => res(s, 'nat' + n).good) * 100)}% 自分1位${Math.round(rate(nat, s => res(s, 'nat' + n).me === 1) * 100)}% 仲間1位${Math.round(rate(nat, s => res(s, 'nat' + n).ace === 1) * 100)}%`); }
-    console.log(` 進路: 欧州${pc(s => C.offers(s).europe)}% 国内プロ${pc(s => C.offers(s).pro)}% 三枝がプロ${pc(s => s.f.ace === 'pro')}% 話を最後まで進めた人数${avg(s => Object.keys(s.arc).filter(k => s.arc[k] >= C.ARC[k].length).length)}`);
-  }
-  assert.ok(q('support') > q('self') + .1, '1年は先輩を支えるほうが予選を通りやすい');
-  assert.ok(q('support') < .9 && q('self') > .1);
+  const R = Object.fromEntries(['support', 'self', 'light', 'random'].map(k => [k, run(k)])), q = k => rate(R[k], s => res(s, 'pref').good);
+  if (process.env.BAL) { for (const k in R) report(k, R[k]); for (const p of ['few', 'strong', 'close', 'nocoach']) report('support / ' + p, run('support', 300, p)); }
+  const v = k => mean(R[k], power);
+  assert.ok(Math.abs(v('support') - 60) < 3, '考えて鍛えると60くらい ' + v('support')); assert.ok(Math.abs(v('random') - 50) < 3, 'でたらめだと50くらい ' + v('random')); assert.ok(Math.abs(v('light') - 45) < 3, '軽い練習だけだと45くらい ' + v('light'));
+  assert.ok(q('support') > q('self') + .1, '1年は先輩を支えるほうが予選を通りやすい'); assert.ok(q('support') < .9 && q('self') > .08);
   const europe = k => rate(R[k], s => C.offers(s).europe);
-  assert.ok(europe('ace') > europe('lazy') + .2, '鍛えたほうが欧州に近い');
-  assert.ok(europe('ace') < .7 && europe('ace') > .15, '欧州は狭いが届く');
-  for (const r of ['1ace', '2ace', '3ace', '3sub']) assert.ok([...Object.values(R).flat(), ...run('rest', 60)].some(s => s.roles.includes(r)), r + ' になる人がいる');
+  assert.ok(europe('support') > europe('light') + .2 && europe('support') < .75, '鍛えたほうが欧州に近い ' + europe('support'));
+  const skills = mean(R.support, s => s.own.length); assert.ok(skills > 4 && skills < 10, '特技の数 ' + skills);
+  const all = [...Object.values(R).flat(), ...run('rest', 60)];
+  for (const r of ['1ace', '2ace', '3ace', '3sub']) assert.ok(all.some(s => s.roles.includes(r)), r + ' になる人がいる');
+  for (const id in C.SKILLS) if (C.SKILLS[id].from !== 'buy') assert.ok(all.some(s => s.open.includes(id)), 'だれも覚えられない特技 ' + id);
+});
+test('部の事情が変わっても最後まで進み、廃部の話では遠征が消えることがある', () => {
+  for (const p in C.CASES) for (const st of ['support', 'random']) run(st, 40, p);
+  const a = run('random', 80, 'close'); assert.ok(a.some(s => s.f.cut && !res(s, 'city') && !res(s, 'spring2'))); assert.ok(a.some(s => !s.f.cut && res(s, 'city')));
 });
 test('同じ乱数なら同じ結果になる', () => assert.deepEqual(play(seeded(5), 'random'), play(seeded(5), 'random')));
+test('経験点が足りないものは買えず、買うとちょうど減る', () => {
+  const s = C.newGame('', 'climb', seeded(3)); assert.equal(C.buy(s, 'ab', 'climb'), false); assert.equal(C.buy(s, 'skill', 'last'), false);
+  s.pt = { leg: 200, body: 200, head: 200 }; assert.equal(C.buy(s, 'skill', 'last'), false, '教わっていない特技は買えない');
+  C.teach(s, 'hayase'); const c = C.skillCost(s, 'last'); assert.ok(C.buy(s, 'skill', 'last')); assert.equal(s.pt.leg, 200 - c[0]); assert.equal(C.buy(s, 'skill', 'last'), false, '2回は買えない');
+});
 test('文章のもれ: 人の絵・札の置き換え・選んだ結果がそろっている', () => {
   const files = n => existsSync(new URL('../assets/game/' + n + '.jpg', import.meta.url));
   for (const k in C.PEOPLE) assert.ok(files(k), k);
-  const events = [...Object.values(C.MAIN).flat(), ...Object.values(C.ARC).flat()];
-  for (const e of events) { assert.ok(files('bg_' + e.bg), e.ti + e.bg); assert.ok(e.ti && e.lines.length && e.opts.length >= 2); for (const o of e.opts) assert.ok(o.r && o.fx, e.ti); }
-  const known = /\{(?!me\}|A\}|R\}|C\})[^}"]*\}/;
+  const cases = Object.values(C.CASES).flatMap(c => Object.values(c.ev).flat()), events = [...Object.values(C.MAIN).flat(), ...Object.values(C.ARC).flat(), ...C.BETS, ...cases];
+  const s = C.newGame('', 'climb', seeded(1)), keys = new Set([...Object.keys(s.ab), ...Object.keys(s.bond), ...Object.keys(C.PT), 'trust', 'fatigue', 'form', 'knee']);
+  for (const e of events) {
+    assert.ok(files('bg_' + e.bg), e.ti + e.bg); assert.ok(e.ti && e.lines.length && e.opts.length >= 2); if (e.who) assert.ok(C.PEOPLE[e.who], e.ti);
+    for (const o of e.opts) for (const x of o.bet ? [o.win, o.lose] : [o]) { assert.ok(x.r && x.fx, e.ti); for (const k in x.fx) assert.ok(keys.has(k), e.ti + k); if (x.teach) assert.ok(C.skillOf(x.teach)); if (x.bad) assert.ok(C.BAD[x.bad]); }
+  }
+  const known = /\{(?!me\}|A\}|R\}|C\}|N\})[^}"]*\}/;
   const lines = v => typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(lines) : [];
   for (const t of [...events, ...Object.values(C.RACES)].flatMap(lines)) assert.ok(!known.test(t), t);
 });
