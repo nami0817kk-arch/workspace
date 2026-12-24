@@ -64,7 +64,7 @@ function reach(A, l1, l2, goal, bend) {
   return { d1: mid.clone().sub(A).normalize(), d2: end.sub(mid).normalize(), side };
 }
 const FACES = ['focus', 'grit', 'shout', 'joy', 'regret', 'blink', 'talk', 'warm', 'worry', 'surprise', 'grin'], EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
-const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', head: 1, aged: 0, lids: 0 };
+const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', head: 1, aged: 0, lids: 0, kind: 0 };
 // 服ごとに見せる部品
 const WEAR = { kit: ['skin', 'band', 'sock', 'shirt', 'collar', 'shorts'], jacket: ['hands', 'jacket', 'pants', 'collar'] };
 
@@ -119,7 +119,7 @@ export class Player {
   }
   // 相手ごとに髪型と色を替える
   paint(look) {
-    const L = Object.assign(this.look, { wear: 'kit', head: 1, aged: 0, lids: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
+    const L = Object.assign(this.look, { wear: 'kit', head: 1, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
     for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true);
     this.racket.visible = !coat; this.aged.value = L.aged; this.B[HEAD].scale.setScalar(L.head); if (coat) { M.jacket.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
     for (const n of ['face', ...EYES]) { young[n] ??= this.mesh[n].geometry; const g = L.aged ? old[n] : young[n]; this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
@@ -234,7 +234,7 @@ export class Player {
     this.say = Math.max(0, this.say - dt); const beat = this.idle * 11, open = this.say > 0 ? clamp(.45 + .55 * Math.sin(beat) + .35 * Math.sin(beat * .43 + 1)) * (m === 'joy' || m === 'shout' ? .25 : .75) : 0;
     FACES.forEach((n, i) => {
       if (n === 'talk') { this.feel.talk += (open - this.feel.talk) * clamp(dt * 26); for (const x of ['face', ...EYES]) this.mesh[x].morphTargetInfluences[i] = this.feel.talk; return; }
-      const want = n === 'blink' ? (m === 'joy' || m === 'regret' ? 0 : Math.max(this.look.lids, clamp(b))) : m === 'smile' ? (n === 'joy' ? .3 : 0) : n === 'grin' ? (m !== 'warm' ? 0 : this.say > 0 ? .25 : 1) : n === m ? 1 : 0; this.feel[n] = n === 'blink' ? want : this.feel[n] + (want - this.feel[n]) * (dt < .001 ? 1 : clamp(dt * 15));
+      const want = n === 'blink' ? (m === 'joy' || m === 'regret' ? 0 : Math.max(this.look.lids, clamp(b))) : m === 'smile' ? (n === 'joy' ? .3 : 0) : n === 'grin' ? (m !== 'warm' ? 0 : this.say > 0 ? .25 : 1) : n === m ? 1 : n === 'worry' && m === 'warm' ? this.look.kind : 0; this.feel[n] = n === 'blink' ? want : this.feel[n] + (want - this.feel[n]) * (dt < .001 ? 1 : clamp(dt * 15));
       for (const x of ['face', ...EYES]) this.mesh[x].morphTargetInfluences[i] = this.feel[n];
     });
   }

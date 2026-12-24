@@ -378,7 +378,7 @@ final talks = <Talk>[
     Line('おまえの癖は、だいたい知ってる。おれの癖も、知られるが。', 'I know most of your habits. You would learn mine too.', _cross, _warm, _close),
   ], const [
     Reply(Say('やろう。手は抜くなよ', 'Deal. No holding back'), 2, [
-      Line('……抜けるほど、余裕はない。', '...I am not good enough to hold back.', _hips, _joy, _close),
+      Line('……抜けるほど、余裕はない。', '...I am not good enough to hold back.', _hips, _warm, _close),
       Line('試合形式の日に、呼べ。', 'Call me on practice set days.', _open, _warm),
     ], act: Act.open),
     Reply(Say('試合で打とう。手の内は見せない', 'Save it for the match'), 0, [

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { loadKit, Player } from './body.js';
 import { STROKE, LOOP } from './pose.js';
 import { buildCourt, Ball, Aim, Fx, W, L } from './court.js';
+import { buildRooms } from './room.js';
 import * as sound from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -13,7 +14,7 @@ const post = m => { if (window.Stage) window.Stage.postMessage(m); else window.o
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
-let renderer, scene, cam, court, ball, aim, fx, H, R, OFF = {};
+let renderer, scene, cam, court, room, ball, aim, fx, H, R, OFF = {};
 // 試合の速さ。1 が実際の時間
 const PACE = 1.3;
 let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
@@ -24,7 +25,7 @@ async function init() {
   renderer = new THREE.WebGLRenderer({ canvas: $('three'), antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
-  court = buildCourt(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
+  court = buildCourt(scene); room = buildRooms(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
   ball.onBounce = () => { if (still) return; const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
   H = new Player(); R = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
@@ -225,7 +226,10 @@ async function last1({ mine, end }, from, soft, live, thru) {
 // ── アプリから呼ぶ ──
 const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406e, trim: 0xf0b13a, shorts: 0x18294a, shoe: 0xffffff, band: 0xf0b13a, eye: 0xbfe0ff, frame: 0xf0b13a, gear: null, build: [1, 1.03], calm: 'focus' };
 // 4人のまわりの人
-const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin: 0xe9b48e, eye: 0xb98a5e, jacket: 0xe8742c, trim: 0x343a48, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.1, 1.05], head: .95, aged: 1, lids: .16, calm: 'warm' } };
+const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin: 0xe9b48e, eye: 0xb98a5e, jacket: 0xe8742c, trim: 0x343a48, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.1, 1.05], head: .95, aged: 1, lids: .16, calm: 'warm' },
+  noa: { ...NOA, wear: 'jacket', jacket: 0x24406e, pants: 0x18294a },
+  trainer: { wear: 'jacket', style: 'hairCrop', hair: 0xb9bcc2, skin: 0xf3cfb2, eye: 0x9ab0b8, jacket: 0xf2f5f4, trim: 0x3f9d86, pants: 0x3b5a62, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, .99], head: .97, aged: 1, lids: .22, kind: .6, calm: 'warm' },
+  trainer2: { wear: 'jacket', style: 'hairShort', hair: 0x4a3f3a, skin: 0xb98566, eye: 0x9a7a60, jacket: 0x3f9d86, trim: 0xf2f5f4, pants: 0x2b3a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.04], head: .96, aged: 1, lids: .16, kind: .5, calm: 'warm' } };
 // 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
 const KIND = {
   power: { build: [1.09, 1.03], calm: 'grit', gears: [null, 'band', 'cap'], styles: ['hairShort', 'hairSpiky'] }, grinder: { build: [.96, .97], calm: 'focus', gears: ['band', 'band', null], styles: ['hairBack', 'hairSpiky', 'hairShort'] },
@@ -252,14 +256,14 @@ async function rallying(live) {
 }
 const stage = window.stage = {
   open({ surface: s, indoor, foe, style, noa, top }) {
-    dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
+    room(null); dress(s, indoor); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante' }) {
+  async scene({ kind, surface: s, indoor = false, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court' }) {
     const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
-    dress(s, indoor); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+    dress(s, indoor); room(kind === 'talk' ? spot : null); cast(foe, style, noa); court.crowd(kind === 'versus'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'talk') {
       worn = ''; R.paint(FOLK[who]); still.talk = still.full = true; still.shot = 'wide'; R.root.visible = true; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood; R.say = 0;
