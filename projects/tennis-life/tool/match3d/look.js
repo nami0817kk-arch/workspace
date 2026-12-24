@@ -30,10 +30,10 @@ const CLOTH = 'vec3 cl = texture2D(map, vMapUv).rgb; diffuseColor.rgb = mix(diff
 // 大人の顔。無精ひげと、目の下・口の横のしわを、素の顔の上の場所で描く
 const AGED = `float ax = abs(vAt.x), ay = vAt.y, bd = (1. - smoothstep(-.014, .004, ay - (1.522 + ax * .66))) * step(-.02, vAt.z);
 bd = max(bd, .75 * (1. - smoothstep(.012, .034, ax)) * smoothstep(1.541, 1.546, ay) * (1. - smoothstep(-.004, .003, ay - 1.556 + ax * .3))); bd *= smoothstep(.8, 1.3, length(vec2(ax / .021, (ay - 1.538) / .0068)));
-diffuseColor.rgb *= mix(vec3(1.), vec3(.62, .57, .60), bd * uAged * (.84 + .16 * step(.5, fract(sin(dot(floor(vAt.xy * 900.), vec2(12.9, 78.2))) * 43758.5))));
+diffuseColor.rgb *= mix(vec3(1.), vec3(.62, .57, .60), bd * uBeard * uAged * (.84 + .16 * step(.5, fract(sin(dot(floor(vAt.xy * 900.), vec2(12.9, 78.2))) * 43758.5))));
 float wr = min(seg(vec2(ax, ay), vec2(.0215, 1.564), vec2(.0345, 1.542)), min(seg(vec2(ax, ay), vec2(.024, 1.584), vec2(.040, 1.5815)), seg(vec2(ax, ay), vec2(.0665, 1.604), vec2(.0735, 1.608)))); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .58, .56), (1. - smoothstep(.0004, .0011, wr)) * uAged * .7);`;
 
-export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .05, rim = .55, cloth = false, trim = null, sway = null, sink = 0, dusk = false, cut = null, aged = null, ...more } = {}) {
+export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .05, rim = .55, cloth = false, trim = null, sway = null, sink = 0, dusk = false, cut = null, aged = null, at = null, ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, ...more });
   const own = m.userData = { uBias: { value: bias }, uSoft: { value: soft }, uRimK: { value: rim }, uShadeK: { value: new THREE.Color(...shade) }, uTrim: { value: new THREE.Color(trim ?? 0xffffff) } };
   m.onBeforeCompile = s => {
@@ -43,7 +43,7 @@ export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .
     if (cut) trimmed(s, cut);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_pars_fragment>', CEL);
     if (dusk) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\ngLit *= mix(1., duskAt(cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition), uDusk);').replace('void main() {', `uniform float uDusk; ${DUSK}\nvoid main() {`);
-    if (aged) { s.uniforms.uAged = aged; s.vertexShader = 'varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uAged; varying vec3 vAt; float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n' + AGED); }
+    if (aged) { s.uniforms.uAged = aged; s.uniforms.uAt = { value: at }; s.uniforms.uBeard = { value: at.y ? 0 : 1 }; s.vertexShader = 'uniform vec3 uAt; varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position + uAt;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uAged, uBeard; varying vec3 vAt; float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n' + AGED); }
     if (cloth) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', CLOTH);
     const was = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;';
     if (!s.fragmentShader.includes(was)) throw new Error('three.js の版が変わり、塗り方を差し込めない');

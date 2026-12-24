@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { cel, ink, LIGHT } from './look.js';
 
 const Z = -4.7, X = 3.3, H = 2.75;   // 奥の壁・横の壁・天井
-const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]] };
+const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]], home: [[1.08, 1.0, .90], [.80, .72, .78]] };
 
 export function buildRooms(scene) {
   const rooms = {};
@@ -52,6 +52,25 @@ export function buildRooms(scene) {
     for (let i = 0; i < 5; i++) put(new THREE.CylinderGeometry(.075, .075, .24, 16).rotateX(Math.PI / 2), [0xffffff, 0x9fd0c0, 0xffffff, 0xf4d7a0, 0xffffff][i], 1.68 + i * .19, 1.6, Z - .16, .6); for (let i = 0; i < 5; i++) put(pipe(.045, .2), [0x4f8fc0, 0xe8a24a, 0xf4f6f8, 0x5fae86, 0xc8584a][i], 1.7 + i * .17, 2.07, Z - .16, .6);
     // 丸いす
     put(pipe(.2, .07), 0x2f6fa8, -1.0, .52, Z - 1.2, 1); put(pipe(.03, .5), 0xb9c3cf, -1.0, .26, Z - 1.2, .6);
+  });
+  room('home', ['#f6ead6', '#ecd6b8'], '#b98a5a', '#c99a68', '#b0804f', ({ put, box, flat }) => {
+    // 夕方の台所。流しの上の窓、棚、冷蔵庫には写真が何枚も貼ってある
+    const view = paint(512, 300, (c, w, h) => { const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#7f9fd0'); s.addColorStop(.6, '#ffc48a'); s.addColorStop(1, '#ffe2b0'); c.fillStyle = s; c.fillRect(0, 0, w, h); for (let i = 0; i < 7; i++) { const x = i * 80 - 20, y = 190 + (i * 37) % 40; c.fillStyle = ['#8a6a78', '#7a5f74'][i % 2]; c.fillRect(x, y, 78, h); c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 39, y - 34); c.lineTo(x + 84, y); c.fill(); c.fillStyle = '#ffe9a8'; c.fillRect(x + 22, y + 26, 18, 18); } });
+    flat(1.5, .85, view, -.55, 1.72, Z - .02); for (const [w, h, x, y] of [[1.64, .07, 0, .45], [1.64, .07, 0, -.45], [.07, .96, .79, 0], [.07, .96, -.79, 0], [.045, .9, 0, 0]]) box(w, h, .07, 0xfffaf0, -.55 + x, 1.72 + y, Z - .05, .5);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(.13, .98, .05, i % 2 ? 0xf0c98a : 0xf6d79c, -.55 + s * (.86 + i * .1), 1.74, Z - .11 - (i % 2) * .02, .5);
+    // 流し台と食器
+    box(3.0, .06, .62, 0xf4efe6, -.6, .9, Z - .33, 1); for (let i = 0; i < 5; i++) { box(.57, .82, .56, [0xd9a86c, 0xd2a066][i % 2], -1.8 + i * .6, .45, Z - .31); box(.16, .022, .02, 0x8a5f3a, -1.8 + i * .6, .76, Z - .6, 0); }
+    put(new THREE.CylinderGeometry(.13, .115, .15, 20), 0xc8463a, .32, 1.01, Z - .34, 1); put(new THREE.CylinderGeometry(.137, .137, .02, 20), 0xe07a6a, .32, 1.095, Z - .34, .8); put(new THREE.SphereGeometry(.022, 10, 8), 0x3a2f34, .32, 1.12, Z - .34, .5); for (const s of [-1, 1]) box(.05, .02, .04, 0x3a2f34, .32 + s * .15, 1.05, Z - .34, .4);
+    for (let i = 0; i < 3; i++) put(new THREE.CylinderGeometry(.045, .04, .09, 14), [0xffffff, 0x9fc0d8, 0xf0b13a][i], -1.35 + i * .13, .975, Z - .36, .6);
+    put(new THREE.CylinderGeometry(.06, .05, .12, 14), 0xc97a4a, -.02, .99, Z - .22, .6); for (let i = 0; i < 7; i++) { const a = i * .9, l = put(new THREE.SphereGeometry(.05, 8, 6).scale(1, .5, .6), [0x6ea95a, 0x5c9650][i % 2], -.02 + Math.cos(a) * .06, 1.1 + (i % 3) * .035, Z - .22 - Math.sin(a) * .05, .5); l.rotation.z = Math.cos(a) * .7; }
+    // 冷蔵庫と写真
+    box(.82, 1.84, .66, 0xeef2f0, 1.55, .92, Z - .35, 1); box(.82, .014, .012, 0x9aa8a8, 1.55, 1.18, Z - .684, 0); for (const [y, h] of [[1.36, .26], [.95, .32]]) box(.028, h, .03, 0xb4c0c0, 1.22, y, Z - .7, .5);
+    const shot = (bg, f) => paint(128, 96, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = bg; c.fillRect(7, 7, w - 14, h - 14); f(c); }), kid = (c, x, k, col) => { c.fillStyle = '#ffdcc0'; c.beginPath(); c.arc(x, 44 - 8 * k, 9 * k, 0, 7); c.fill(); c.fillStyle = '#23262e'; c.beginPath(); c.arc(x, 41 - 8 * k, 9 * k, Math.PI, 0); c.fill(); c.fillStyle = col; c.fillRect(x - 9 * k, 44 + k, 18 * k, 89 - 44 - k); };
+    [['#3f8fcb', c => { kid(c, 64, 1, '#ffffff'); c.strokeStyle = '#d8372f'; c.lineWidth = 4; c.beginPath(); c.ellipse(92, 36, 9, 13, .4, 0, 7); c.stroke(); }, 1.42, 1.62, .06], ['#74ad4e', c => { kid(c, 44, .8, '#f0b13a'); kid(c, 80, 1.25, '#d98a86'); }, 1.66, 1.55, -.05], ['#cc6a3f', c => { kid(c, 56, 1, '#2f6fd6'); c.fillStyle = '#f6d24a'; c.fillRect(80, 30, 18, 20); c.fillRect(87, 50, 4, 14); }, 1.5, 1.4, -.04], ['#f3d9a0', c => { c.strokeStyle = '#c8463a'; c.lineWidth = 5; c.beginPath(); c.arc(64, 48, 20, 0, 7); c.stroke(); c.beginPath(); c.moveTo(46, 40); c.quadraticCurveTo(64, 56, 82, 40); c.stroke(); }, 1.76, 1.36, .07]].forEach(([bg, f, x, y, a]) => { flat(.21, .157, shot(bg, f), x, y, Z - .688).rotation.z = a; put(new THREE.SphereGeometry(.013, 8, 6), 0xd8372f, x, y + .068, Z - .692, .4); });
+    // 子どものころのトロフィーを並べた棚
+    box(.95, .035, .24, 0xa8754a, -2.35, 1.62, Z - .13); [[.2, 0xf0b13a], [.15, 0xc9d2da], [.24, 0xf0b13a]].forEach(([h, c], i) => { const x = -2.62 + i * .27; put(new THREE.CylinderGeometry(.045, .055, .04, 14), 0x4a3a34, x, 1.66, Z - .13, .5); put(new THREE.CylinderGeometry(.012, .016, h * .4, 8), c, x, 1.68 + h * .2, Z - .13, .4); put(new THREE.CylinderGeometry(h * .32, h * .12, h * .6, 16), c, x, 1.68 + h * .7, Z - .13, .6); });
+    // つり下げた明かり
+    put(new THREE.CylinderGeometry(.006, .006, .5, 6), 0x3a2f34, .75, H - .25, Z - 1.0); put(new THREE.CylinderGeometry(.05, .2, .17, 20, 1, true), cel(0xe8742c, { side: THREE.DoubleSide, rim: .2 }), .75, H - .55, Z - 1.0, .6); put(new THREE.SphereGeometry(.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), .75, H - .6, Z - 1.0);
   });
   return name => { for (const [k, g] of Object.entries(rooms)) g.visible = k === name; if (!LIT[name]) return; LIGHT.uLit.value.setRGB(...LIT[name][0]); LIGHT.uShade.value.setRGB(...LIT[name][1]); LIGHT.uRim.value.setRGB(.5, .5, .5); };
 }

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import people from './people.glb';
+import women from './women.glb';
 import gait from './gait.json';
 import { cel, ink, clamp, smooth } from './look.js';
 import { sample, STROKE, PLANT, HAND } from './pose.js';
@@ -13,21 +14,27 @@ const about = (x, y, z, a) => Q().setFromAxisAngle(V(x, y, z), a);
 // a を x 軸、b の側を y 軸とする向き
 const frame = (a, b) => { const x = a.clone().normalize(), z = x.clone().cross(b).normalize(); return Q().setFromRotationMatrix(_m.makeBasis(x, z.clone().cross(x), z)); };
 
-let kit;
+// 体の元。at は男性の顔から見た、顔の場所の差（しわと年齢の直しを同じ寸法で書くため）
+const KITS = {};
+async function read(name, glb, at) { const kit = KITS[name] = await new GLTFLoader().parseAsync(glb.slice().buffer, ''); kit.mesh = {}; kit.at = at; kit.scene.traverse(o => { if (o.isSkinnedMesh) kit.mesh[o.name] = o; }); }
 export async function loadKit() {
-  kit = await new GLTFLoader().parseAsync(people.slice().buffer, ''); const mesh = {}; kit.scene.traverse(o => { if (o.isSkinnedMesh) mesh[o.name] = o; });
+  await read('man', people, V()); await read('woman', women, V(0, .1575, -.0165)); const { mesh } = KITS.man;
   // 刈り込んだ髪。前髪と横を縮めて、額と耳を出す
   const crop = mesh.hairSpiky.clone(); crop.name = 'hairCrop'; crop.geometry = moved(mesh.hairSpiky.geometry, v => {
     const front = smooth(v.z, .01, .06), line = 1.700 - .078 * (1 - front); if (v.y < line) { v.y = line + (v.y - line) * (.30 - .02 * (1 - front)); v.z -= .012 * front; }
     v.x *= .95;
   }); mesh.hairSpiky.parent.add(crop);
   // 大人の顔。目を細く、鼻を高く、あごを長く広くする
-  for (const n of ['face', ...EYES]) old[n] = moved(mesh[n].geometry, v => {
+  for (const n of ['face', ...EYES]) KITS.man.mesh[n].userData.old = moved(mesh[n].geometry, v => {
     v.y -= (v.y - 1.603) * .20 * Math.exp(-(((v.y - 1.603) / .026) ** 2)); if (n === 'brow') v.y = 1.632 + (v.y - 1.632) * 1.7 - .005 + (.045 - Math.abs(v.x)) * .10;
     const d = 1.585 - v.y; if (d > 0) { v.y -= d * .14; v.x *= 1 + .13 * smooth(d, .02, .06) * smooth(Math.abs(v.x), .012, .05); } if (n === 'face') v.z += .007 * Math.exp(-((v.x / .010) ** 2) - (((v.y - 1.572) / .016) ** 2));
   });
+  // 女性の大人の顔。目を細く、頬とあごをひと回り長くする
+  const { at, mesh: w } = KITS.woman; for (const n of ['face', ...EYES]) w[n].userData.old = moved(w[n].geometry, v => {
+    v.add(at); v.y -= (v.y - 1.606) * .26 * Math.exp(-(((v.y - 1.606) / .028) ** 2)); if (n === 'brow') v.y -= .003;
+    const d = 1.585 - v.y; if (d > 0) { v.y -= d * .12; v.x *= 1 + .07 * smooth(d, .02, .06) * smooth(Math.abs(v.x), .012, .05); } if (n === 'face') v.z += .005 * Math.exp(-((v.x / .009) ** 2) - (((v.y - 1.572) / .014) ** 2)); v.sub(at);
+  });
 }
-const old = {}, young = {};
 function moved(g, f) { const o = g.clone(), p = o.attributes.position = g.attributes.position.clone(), v = V(); for (let i = 0; i < p.count; i++) { f(v.fromBufferAttribute(p, i)); p.setXYZ(i, v.x, v.y, v.z); } return o; }
 
 function racket(color) {
@@ -64,33 +71,40 @@ function reach(A, l1, l2, goal, bend) {
   return { d1: mid.clone().sub(A).normalize(), d2: end.sub(mid).normalize(), side };
 }
 const FACES = ['focus', 'grit', 'shout', 'joy', 'regret', 'blink', 'talk', 'warm', 'worry', 'surprise', 'grin'], EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
-const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', head: 1, aged: 0, lids: 0, kind: 0 };
+const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', sex: 'man', apron: null, head: 1, aged: 0, lids: 0, kind: 0 };
+// 髪型ごとの部品
+const HAIRS = { hairShort: ['hairShort'], hairSpiky: ['hairSpiky'], hairCrop: ['hairCrop'], hairBack: ['hairBack'], hairPony: ['hairFront', 'hairPony'], hairLow: ['hairFront', 'hairLow'] };
 // 服ごとに見せる部品
 const WEAR = { kit: ['skin', 'band', 'sock', 'shirt', 'collar', 'shorts'], jacket: ['hands', 'jacket', 'pants', 'collar'] };
 
+// 若い顔と大人の顔のあいだ
+function aging(a, b, k) { if (!k) return a; if (k === 1) return b; const p = a.attributes.position, q = b.attributes.position, u = V(); let i = 0; return moved(a, v => { v.lerp(u.fromBufferAttribute(q, i++), k); }); }
 export class Player {
   constructor(look = {}) {
-    this.look = { ...BASE, ...look }; this.root = new THREE.Group(); const s = cloneSkinned(kit.scene); this.root.add(s);
+    this.look = { ...BASE, ...look }; this.root = new THREE.Group(); const kit = this.kit = KITS[this.look.sex], s = cloneSkinned(kit.scene); this.root.add(s);
     this.B = {}; const mesh = this.mesh = {}; s.traverse(o => { if (o.isBone) this.B[o.name] = o; else if (o.isSkinnedMesh) mesh[o.name] = o; });
     this.list = []; this.B[HIPS].traverse(b => { if (b.isBone) this.list.push(b); });
     this.off = {}; this.up = {}; this.rest = {}; this.W = {}; this.P = {};
     for (const b of this.list) { const n = b.name, p = b === this.B[HIPS] ? null : b.parent.name; this.up[n] = p; this.off[n] = b.position.clone(); this.rest[n] = b.position.clone().add(p ? this.rest[p] : V()); this.W[n] = Q(); this.P[n] = V(); }
+    this.size = this.rest[HEAD].y / 1.545;     // 背の比。身ぶりの手の場所に掛ける
     this.G = { q: Object.fromEntries(gait.bones.map(n => [n, Q()])), hip: V() };
-    const hs = this.hairSway = { value: V() }, cs = this.clothSway = { value: V() }, cut = this.cut = { value: 9 }, L = this.look, M = this.mat = {}, tex = n => mesh[n].material.map;
+    const hs = this.hairSway = { value: V() }, cs = this.clothSway = { value: V() }, cut = this.cut = { value: 9 }, L = this.look, M = this.mat = {}, tex = n => kit.mesh[n]?.material.map ?? KITS.man.mesh[n].material.map;
     const skin = [1.1, .92, .92], white = [1.05, 1.05, 1.1], hair = { side: THREE.DoubleSide, sway: hs, cut, shade: [.8, .8, .95], bias: .12, rim: .8 };
-    this.aged = { value: 0 }; M.face = cel(L.skin, { aged: this.aged, map: tex('face'), shade: skin, bias: -.12, soft: .04, rim: .25 }); M.skin = cel(L.skin, { map: tex('skin'), shade: skin, rim: .4 });
+    this.aged = { value: 0 }; M.face = cel(L.skin, { aged: this.aged, at: kit.at, map: tex('face'), shade: skin, bias: -.12, soft: .04, rim: .25 }); M.skin = cel(L.skin, { map: tex('skin'), shade: skin, rim: .4 });
     M.hands = M.skin; for (const n of ['shirt', 'shorts', 'shoe', 'jacket', 'pants']) M[n] = cel(L[n] ?? 0xffffff, { map: tex(n), cloth: true, trim: L.trim, side: THREE.DoubleSide, sway: n === 'shoe' ? null : cs, sink: n === 'shorts' || n === 'pants' ? .06 : 0, shade: white });
     M.collar = cel(L.trim, { side: THREE.DoubleSide, shade: white }); M.sock = cel(0xffffff, { shade: white }); M.band = cel(L.band, { shade: white });
     M.hairShort = M.hairSpiky = M.hairCrop = cel(L.hair, { ...hair, map: tex('hairShort') }); M.hairBack = cel(L.hair, { ...hair, map: tex('hairBack'), alphaTest: .5 });
+    if (mesh.hairFront) { M.hairFront = M.hairPony = M.hairLow = cel(L.hair, { ...hair, map: tex('hairFront') }); M.apron = cel(0xffffff, { side: THREE.DoubleSide, sway: cs, shade: white }); }
     EYES.forEach((n, i) => { M[n] = new THREE.MeshBasicMaterial({ map: tex(n), color: n === 'line' || n === 'lash' ? 0x3d2c36 : 0xffffff, transparent: true, depthWrite: n === 'white' || n === 'mouth', alphaTest: n === 'mouth' ? .5 : .02 }); mesh[n].renderOrder = 2 + i; });
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
       if (eye || n === 'band') continue;
-      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : ['shirt', 'shorts', 'jacket', 'pants'].includes(n) ? cs : null, sink: n === 'shorts' || n === 'pants' ? .06 : 0, cut: hairy ? cut : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
+      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : ['shirt', 'shorts', 'jacket', 'pants', 'apron'].includes(n) ? cs : null, sink: n === 'shorts' || n === 'pants' ? .06 : 0, cut: hairy ? cut : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
       x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x); o.userData.ink = x;
     }
     // こめかみと頬を伝う汗
     const wet = new THREE.MeshBasicMaterial({ color: 0xf2faff, transparent: true, opacity: .92 }), drop = new THREE.SphereGeometry(.0034, 8, 6).scale(1, 1.6, .8); this.drops = [[.055, .032], [-.050, .034], [-.063, .026]].map(([x, y]) => { const path = this.cheek(x, y); const m = new THREE.Mesh(drop, wet); m.add(new THREE.Mesh(drop, ink(.35, { color: 0x6f9fc4 }))); m.userData.path = path; m.visible = false; this.B[HEAD].add(m); return m; });
+    if (kit === KITS.woman) { const g = new THREE.BoxGeometry(.012, .145, .07), m = this.handset = new THREE.Mesh(g, cel(0x3a4658)); m.add(new THREE.Mesh(g, ink(.6))); m.position.set(.1, .05, .05); m.rotation.set(-.35, 0, -.12); this.B[HEAD].add(m); }
     this.racket = racket(L.frame); this.root.add(this.racket); this.paint(L);
     Object.assign(this, { form: 'fore', dy: 0, pos: this.root.position, face: 0, dir: 0, speed: 0, kind: 'fore', t: 9, w: 0, wl: 0, ph: 0, idle: Math.random() * 9, mood: 'focus', hop: 9, eyes: null, feet: {}, gaze: 0, yaw: 0, pitch: 0, blinkAt: 1, say: 0, mix: 1 });
     this.feel = Object.fromEntries(FACES.map(n => [n, 0])); this.lag = { hair: { v: V() }, cloth: { v: V() } };
@@ -119,15 +133,15 @@ export class Player {
   }
   // 相手ごとに髪型と色を替える
   paint(look) {
-    const L = Object.assign(this.look, { wear: 'kit', head: 1, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
-    for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true);
-    this.racket.visible = !coat; this.aged.value = L.aged; this.B[HEAD].scale.setScalar(L.head); if (coat) { M.jacket.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
-    for (const n of ['face', ...EYES]) { young[n] ??= this.mesh[n].geometry; const g = L.aged ? old[n] : young[n]; this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
-    for (const n of ['hairShort', 'hairSpiky', 'hairCrop', 'hairBack']) { this.mesh[n].visible = L.style === n || n === 'hairBack'; this.mesh[n].userData.ink.visible = L.style === n; }
-    for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', brow: 'hair', iris: 'eye' })) M[n].color.set(L[k]);
+    const L = Object.assign(this.look, { wear: 'kit', head: 1, apron: null, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
+    for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true); this.wearing('apron', !!L.apron); if (L.apron) M.apron.color.set(L.apron);
+    this.racket.visible = !coat; this.aged.value = Math.max(0, L.aged * 1.6 - .6); this.B[HEAD].scale.setScalar(L.head); if (coat) { M.jacket.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
+    for (const n of ['face', ...EYES]) { const k = this.kit.mesh[n], g = aging(k.geometry, k.userData.old, L.aged); this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
+    for (const n of Object.keys(this.mesh)) if (n.startsWith('hair')) { const on = HAIRS[L.style].includes(n); this.mesh[n].visible = on || n === 'hairBack'; this.mesh[n].userData.ink.visible = on; }
+    for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', hairFront: 'hair', brow: 'hair', iris: 'eye' })) if (M[n]) M[n].color.set(L[k]);
     for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.root.scale.set(L.build[0], L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
   }
-  wearing(n, on) { this.mesh[n].visible = on; const x = this.mesh[n].userData.ink; if (x) x.visible = on; }
+  wearing(n, on) { if (!this.mesh[n]) return; this.mesh[n].visible = on; const x = this.mesh[n].userData.ink; if (x) x.visible = on; }
   // 話の途中で身ぶりを替える。前の姿からなめらかに移る
   gesture(k) { if (this.kind === k) return; this.was = this.now?.slice(); this.held = this.palms; this.mix = this.was ? 0 : 1; this.kind = this.form = k; this.dy = 0; this.t = 0; }
   // kind は体のどちら側か、form は打ち方の表（pose.js）、dy はふだんより高い・低い球
@@ -166,21 +180,21 @@ export class Player {
     });
     const chest = W[SPINE[2]];
     // 首と頭。球を目で追う
-    let ty = this.gaze, tp = .04; if (this.eyes) { const e = this.root.worldToLocal(this.eyes.clone()).sub(V(hp.x, 1.5, hp.z)); ty = Math.atan2(e.x, e.z); tp = clamp(-Math.atan2(e.y, Math.hypot(e.x, e.z)), -.75, .5); if (Math.abs(ty) > 2) ty = 0; ty = clamp(ty, -1.15, 1.15); }
+    let ty = this.gaze, tp = .04; if (this.eyes) { const e = this.root.worldToLocal(this.eyes.clone()).sub(V(hp.x, 1.5 * this.size, hp.z)); ty = Math.atan2(e.x, e.z); tp = clamp(-Math.atan2(e.y, Math.hypot(e.x, e.z)), -.75, .5); if (Math.abs(ty) > 2) ty = 0; ty = clamp(ty, -1.15, 1.15); }
     if (kind === 'slump') { tp = .95; ty = 0; }
     const sp_ = this.voice = (this.voice ?? 0) + ((this.say > 0 ? 1 : 0) - (this.voice ?? 0)) * clamp(dt * 8), nod = this.idle; tp += sp_ * (.045 * Math.sin(nod * 4.3) + .03 * Math.sin(nod * 7.1)); ty += sp_ * .04 * Math.sin(nod * 2.3);
     const kk = snap ? 1 : clamp(dt * 13); this.yaw += (ty - this.yaw) * kk; this.pitch += (tp - this.pitch) * kk;
     const lookQ = about(0, 1, 0, this.yaw).multiply(about(1, 0, 0, this.pitch)).multiply(about(0, 0, 1, this.lean_ = (this.lean_ ?? 0) + ((this.tilt ?? 0) - (this.lean_ ?? 0)) * clamp(dt * 5))); this.fk(NECK, chest.clone().slerp(lookQ, .45)); this.fk(HEAD, lookQ);
     // 腕
     // 手の形も、身ぶりの切り替えに合わせて混ぜる。[曲げ, ひねり, ひじ x y z]
-    const free = !this.racket.visible, u_ = smooth(this.mix), hand = s => this.palms?.[s], shape = s => { const [c, w_ = 0, e = [s === 'R' ? -.75 : .75, -.75, -.35]] = HAND[form][s], to = [c, w_, ...e], from = this.held?.[s]; return from && u_ < 1 ? to.map((x, i) => from[i] + (x - from[i]) * u_) : to; };
+    const free = !this.racket.visible, u_ = smooth(this.mix), hand = s => this.phone && s === 'L' ? [.7, .2, 1, -.5, .5] : this.palms?.[s], shape = s => { const [c, w_ = 0, e = [s === 'R' ? -.75 : .75, -.75, -.35]] = HAND[form][s], to = [c, w_, ...e], from = this.held?.[s]; return from && u_ < 1 ? to.map((x, i) => from[i] + (x - from[i]) * u_) : to; };
     this.palms = HAND[form] ? { R: shape('R'), L: shape('L') } : null;
     const y = g(13).normalize(), f = g(16), z = f.addScaledVector(y, -f.dot(y)).normalize(), both = form === 'back' && t > -.75 && t < .7 || form === 'one' && t > -.75 && t < -.16, turned = Q().setFromAxisAngle(UP, this.dir * .3);
     for (const [s, k, o] of [['R', -1, 7], ['L', 1, 10]]) {
-      const sh = S(s + '_Shoulder'), ua = S(s + '_UpperArm'), la = S(s + '_LowerArm'), ha = S(s + '_Hand'), goal = g(o), gq = n => turned.clone().multiply(G.q[n]);
-      goal.y += bob * .8;
+      const sh = S(s + '_Shoulder'), ua = S(s + '_UpperArm'), la = S(s + '_LowerArm'), ha = S(s + '_Hand'), call = this.phone && s === 'L', goal = call ? V(.135, -.035, .035).applyQuaternion(W[HEAD]).add(P[HEAD]) : g(o).multiplyScalar(this.size), gq = n => turned.clone().multiply(G.q[n]);
+      if (!call) goal.y += bob * .8;
       // 腕を上げると肩も上がる
-      const lift = clamp((goal.y - 1.35) / .5) * .5, fwd = clamp(goal.z / .5, -.5, 1) * .22; this.fk(sh, gq(sh).slerp(chest.clone().multiply(about(0, 0, 1, k * lift)).multiply(about(0, 1, 0, -k * fwd)), w)); this.place(ua);
+      const lift = clamp((goal.y / this.size - 1.35) / .5) * .5, fwd = clamp(goal.z / .5, -.5, 1) * .22; this.fk(sh, gq(sh).slerp(chest.clone().multiply(about(0, 0, 1, k * lift)).multiply(about(0, 1, 0, -k * fwd)), w)); this.place(ua);
       const r = reach(P[ua], off[la].length(), off[ha].length(), goal, (hand(s) ? V(...hand(s).slice(2)) : V(k * .75, -.75, -.35)).applyAxisAngle(UP, tw * .7)), hinge = r.side.clone().negate(), base = frame(V(k, 0, 0), V(0, 0, 1)).invert();
       const qu = frame(r.d1, hinge).multiply(base), ql = frame(r.d2, hinge).multiply(base);
       // 手。右は柄を握り、左は両手打ちのときだけ添える
@@ -214,7 +228,7 @@ export class Player {
     // 4. ラケット。握った手の中に置く
     const hq = W[S('R_Hand')], rq = Q().setFromRotationMatrix(_m.makeBasis(y.clone().cross(z), y, z)), carry = hq.clone().multiply(about(1, 0, 0, Math.PI / 2 - .25));
     this.racket.position.set(-.068, -.022, .012).applyQuaternion(hq).add(P[S('R_Hand')]); this.racket.quaternion.copy(carry.slerp(rq, smooth(w, .45, 1)));
-    this.root.updateMatrixWorld(true);
+    if (this.handset) this.handset.visible = !!this.phone; this.root.updateMatrixWorld(true);
     this.trail('hair', V(0, .1, 0).applyQuaternion(W[HEAD]).add(P[HEAD]), W[HEAD], 420, 15, .055, this.hairSway, dt); this.trail('cloth', P[SPINE[1]], W[SPINE[0]], 300, 13, .06, this.clothSway, dt);
     this.drops.forEach((m, i) => { const u = (this.idle * .35 + i * .37) % 1, path = m.userData.path, k = u * u * (path.length - 1.001), j = Math.floor(k); m.visible = !!this.wet && path.length > 1; if (m.visible) m.position.copy(path[j]).lerp(path[j + 1], k - j); m.scale.setScalar(Math.min(1, u * 6, (1 - u) * 8)); });
     this.emote(dt);
