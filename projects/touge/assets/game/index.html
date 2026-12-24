@@ -112,21 +112,18 @@ em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-r
 #cams{display:flex;gap:6px}
 #cams button{flex:1;min-height:44px;background:var(--paper);border-radius:8px;font-size:14px}
 #cams button[aria-pressed=true]{background:var(--teal);color:#fff}
-.cut{position:absolute;left:-4%;right:-4%;top:29%;height:32%;z-index:2;overflow:hidden;clip-path:polygon(0 14%,100% 0,100% 86%,0 100%);transform:translateX(-110%);pointer-events:none;background:var(--teal)}
-.cut.r{background:var(--plum);transform:translateX(110%)}
-.cut img{position:absolute;height:150%;top:-20%;left:3%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 82%,transparent)}
-.cut.r img{left:auto;right:3%}
-.cut::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(176deg,transparent 0 13px,rgba(255,255,255,.17) 13px 16px)}
-.cut b{position:absolute;right:6%;bottom:22%;font:800 clamp(25px,7.6vw,50px)/1.1 var(--disp);color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;white-space:nowrap}
-.cut.r b{right:auto;left:7%}
+.cut{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 176px);z-index:2;padding:12px 22px 16px;background:rgba(18,14,36,.82);clip-path:polygon(0 14%,100% 0,100% 88%,0 100%);transform:translateX(-104%);pointer-events:none;color:#fff}
+.cut i{display:block;font:700 14px/1.5 var(--body);color:#7fe3cd}
+.cut.r i{color:#ffb05a}
+.cut b{display:block;font:800 clamp(25px,7.4vw,44px)/1.25 var(--disp)}
 .cut.on{transform:none;transition:transform .16s ease-out}
-#lines{position:absolute;inset:-20%;z-index:1;pointer-events:none;opacity:0;transition:opacity .3s;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.75) 0 .5deg,transparent .5deg 4deg,rgba(255,255,255,.5) 4deg 4.3deg,transparent 4.3deg 7deg);-webkit-mask:radial-gradient(closest-side,transparent 52%,#000 90%);mask:radial-gradient(closest-side,transparent 52%,#000 90%)}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #result{background:#dff0e8;gap:12px;overflow-y:auto}
 .rank{font:800 56px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .rank small{font-size:24px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
-@media (prefers-reduced-motion:reduce){#lines{display:none}.cut.on{transition:none}}
+@media (prefers-reduced-motion:reduce){.cut.on{transition:none}}
 </style>
 </head>
 <body>
@@ -143,16 +140,15 @@ ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
   <div id="ask" class="opts"></div>
 </section>
 <section class="scr" id="d3" hidden>
-  <canvas id="gl"></canvas><div id="lines"></div>
-  <div class="cut" id="cutH"><img src="hero.jpg" alt=""><b></b></div>
-  <div class="cut r" id="cutR"><img src="rival.jpg" alt=""><b></b></div>
-  <div class="cut" id="cutA"><img src="ace.jpg" alt=""><b></b></div>
+  <canvas id="gl"></canvas><canvas id="fx"></canvas>
+  <div class="cut" id="cutH"><i></i><b></b></div>
+  <div class="cut r" id="cutR"><i></i><b></b></div>
+  <div class="cut" id="cutA"><i></i><b></b></div>
   <div class="top"><div class="hud"><b id="left"></b><span id="gap"></span></div></div>
   <div class="btm"><div id="say" aria-live="polite"></div><div id="cams"></div></div>
 </section>
 <section class="scr" id="result" hidden></section>
 <nav id="nav" aria-label="画面の切り替え" hidden></nav>
-<script src="three.min.js"></script>
 <script src="races.js"></script>
 <script src="story.js"></script>
 <script src="extra.js"></script>
