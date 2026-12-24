@@ -1,0 +1,120 @@
+# 物語完結型ショート 武田家その後 s5（2026-12-23）。本編 scripts/takeda-sonogo-story.yaml（12/28 19:00 公開、https://youtu.be/6B_hqCu0dzE）の第4章の終わり・第5章（武田の名は、なぜ江戸で戻ったのか）から。12/29 19:30 に予約。
+# 形式は ieyasu_kagemusha_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（武田家その後_facts_main_20261223.yaml）の quote と本編の台本だけ。
+# 70歳と17歳の結婚・吉保の祖父・駒込の屋敷は渡辺世祐の本（1929・1943）。お目見え・表高家の月は含章雑鈔（9月21日と Wikipedia の9月11日が割れるので「9月」とだけ）。高家の説明はデジタル大辞泉。
+# 絵：本編の点検済みの絵だけ（out/story/takeda-sonogo/short/ の鏡写しの余白つき・assets/paintings/takedasonogo_vboard_tsunayoshi.jpg）。新しい絵は作らない。
+#   季節：元禄13年12月＝冬 → 雪の T11S（本編も行90だけ T11S）。ほかは季節の物なし（T11・T21・T17・T16・RU17）。
+# 計算：天正10年（1582）→ 元禄14年（1701）＝119年。信正は慶長5年（1600）生まれ、70歳＝寛文9年（1669）。
+#   信正は龍芳の孫＝信玄のひ孫。信興は信正の子。
+# 理解テスト：①武田信玄の血を引く武田信興（伊豆大島から赦された信正の子）の話 ②柳沢吉保が駒込の屋敷に迎え、将軍綱吉に系図を説いた
+#   ③吉保の祖父が武田家の分かれた血筋で、吉保は信興を武田の惣領とした ④元禄13年に500石、元禄14年9月に表高家。武田の名は江戸で家として戻った
+# 最後の問いの答え（大正の県庁は、渡辺世祐の調べで龍芳の系統＝この家を正統とした）は本編 第7章。このショートでは言わない。
+title: 武田家その後｜武田の名は、江戸で戻った
+yt_title: 武田家の名は、滅亡から119年後に江戸で戻った　柳沢吉保が迎えた信玄の血筋・武田信興は、幕府の表高家に
+description: |-
+  天正10年（1582年）の滅亡から119年。武田の名は、江戸幕府の高家として戻りました。
+
+  伊豆大島から赦された信玄のひ孫・武田信正は、70歳で妻を迎え、男の子が生まれます。のちの武田信興です。渡辺世祐によれば、信興を駒込の屋敷に迎えたのが、柳沢吉保でした。吉保の祖父は武田家の分かれた血筋の人で、武田が滅びたあと家康に仕えています。吉保は信興こそ武田の惣領だとして、将軍綱吉にこの家の系図を説きました。
+  元禄13年（1700年）12月、信興は甲斐の八代郡に500石を与えられ、翌元禄14年の9月、幕府は信興を表高家に命じます。高家は、幕府の儀式や典礼をつかさどった役で、吉良・武田・畠山・織田などの名家が代々務めました。
+
+  月日は当時の暦のもの、年齢は数え年です。
+
+  出どころ：渡辺世祐『武田信玄の経綸と修養』（1929年・1943年）、高野武貞『含章雑鈔』（高家武田虎之助系図）、小学館『デジタル大辞泉』、講談社『デジタル版 日本人名大辞典+Plus』。
+
+  本編では、武田が滅びたあと、信玄の二つの血筋がどうなったのかを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#武田信玄', '#武田家', '#柳沢吉保', '#日本史', '#江戸時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/takeda-sonogo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: takeda_sonogo_story_s5
+header:
+  tag: 武田信玄の血筋・武田信興
+  title: 武田の名は、《江戸》で戻った
+now:
+- {at: 天正10年, text: 1582年　甲斐, point: 0}
+- {at: 駒込の屋敷, text: 江戸　駒込, point: 1}
+- {at: 元禄13年, text: 1700年　江戸, point: 1}
+- {at: 元禄14年, text: 1701年　江戸, point: 2}
+timeline:
+- {label: "1582"}
+- {label: "1700"}
+- {label: "1701"}
+cards:
+  - type: table
+    title: 武田の名が戻るまで
+    from: 元禄13年
+    until: 高家は
+    items:
+      - {at: 元禄13年, text: "1700年　甲斐に500石"}
+      - {at: 元禄14年, text: "1701年　表高家に"}
+shots:
+  R07: {kind: ai, file: takeda-sonogo/short/R07.jpg, focus: [0.55, 0.0], move: right, must: 甲斐の城下と山並み（天正10年の滅亡）}
+  T21: {kind: ai, file: takeda-sonogo/short/T21.jpg, focus: [0.6, 0.0], move: in, text_y: 0.8, must: 江戸城の畳廊下を進む長裃の武士の列（江戸幕府の高家）}
+  T16: {kind: ai, file: takeda-sonogo/short/T16.jpg, focus: [0.55, 0.0], move: left, must: 伊豆大島の入り江（伊豆大島から赦された信正）}
+  T11: {kind: ai, file: takeda-sonogo/short/T11.jpg, focus: [0.42, 0.0], move: in, text_y: 0.8, must: 駒込の大名屋敷の書院で向き合う大名と若い武士（柳沢吉保と信興の想像図）}
+  T17: {kind: ai, file: takeda-sonogo/short/T17.jpg, focus: [0.35, 0.0], move: right, text_y: 0.8, must: 系図の巻物を見る武士（武田家の分かれた血筋）}
+  TSY: {kind: real, image: paintings/takedasonogo_vboard_tsunayoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　土佐光起《徳川綱吉像》（17世紀後半）, must: 綱吉の肖像（将軍綱吉に系図を説く）}
+  T11S: {kind: ai, file: takeda-sonogo/short/T11S.jpg, focus: [0.52, 0.0], move: right, text_y: 0.8, must: 元禄13年12月（冬）、雪の庭の書院（500石を与えられる）}
+  T21B: {kind: ai, file: takeda-sonogo/short/T21.jpg, focus: [0.45, 0.0], move: left, text_y: 0.8, must: 儀式へ向かう長裃の武士の列（表高家・高家の役）}
+  RU17: {kind: ai, file: takeda-sonogo/short/RU17.jpg, focus: [0.6, 0.0], move: right, must: 天守の無い米沢城と城下（米沢に残ったもう一つの血筋）}
+lines:
+  # fact: tkso-42, tkso-31
+- 語り: "天正10年の滅亡から、119年。｜武田の名は、《江戸幕府の高家》として、戻った。"
+  shots: [R07, T21]
+  tone: 強調
+  pause: 0.15
+  # fact: tkso-27, tkso-28
+- 語り: "伊豆大島から赦された、信玄のひ孫、信正は、70歳で、17歳の妻を迎えた、と渡辺世祐は書く。"
+  shot: T16
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-30
+- 語り: "やがて、男の子が生まれる。のちの、武田信興だ。"
+  shot: T16
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-30
+- 語り: "のちに、信興を、駒込の屋敷に迎えた男がいる。柳沢吉保だ。"
+  shot: T11
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-30
+- 語り: "吉保の祖父は、武田家の、分かれた血筋の人で、武田が滅びたあと、家康に仕えていた。"
+  shot: T17
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-30
+- 語り: "吉保は、信興こそ、武田の惣領だとして、将軍綱吉に、この家の系図を説いた。"
+  shot: TSY
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-30
+- 語り: "元禄13年の12月。信興は、甲斐の八代郡に、500石を与えられる。"
+  shot: T11S
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-31
+- 語り: "翌、元禄14年の9月。幕府は、信興を、表高家に命じた。"
+  shot: T21B
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-32
+- 語り: "高家は、幕府の儀式や典礼をつかさどる役。吉良・武田・畠山・織田といった名家が、代々務めた。"
+  shot: T21B
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-07, tkso-35（答えは本編 第7章：大正の県庁は、渡辺世祐の調べで龍芳の系統を正統とした）
+- 語り: "では、米沢に残った、信玄のもう一つの血筋と、どちらが、正統だったのか。"
+  shot: RU17
+  tone: 疑問
+  pause: 0.15

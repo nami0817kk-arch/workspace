@@ -1,0 +1,119 @@
+# 物語完結型ショート 秀吉10if s4（2026-12-23）。本編 scripts/hideyoshi10-if-story.yaml（12/28 12:00 公開、https://youtu.be/FuGSyAKqef4）の序章・第6章（分岐3 16歳の秀頼は何になったのか）・第3章から。12/29 16:30 に予約。
+# 形式は hidetada_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（豊臣秀吉if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hideyoshi10-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hideyoshi10-if/short/）、
+#   実在の絵は額の板（hideyoshi10if_vboard_hideyori・sekigahara・hideyoshi.jpg）。新しい絵は作らない。
+# 切り口：大人になった秀頼を思い描いた一か条（08）→ 慶長3年4月、6歳で従二位・権中納言（02）→ 浅野家の覚書（06・08）→ 年寄の5人が勘定を聞いたら受け取りを取れ（08）
+#   → 秀頼が大人になって尋ねたら見せよ（08）→ 8月18日 伏見城で死去、62、秀頼6（01・02）→ 遺言のとおり大坂城へ（20）→ 関ヶ原のあと65万石余り（20）→ もしも（72・16）→ 問い。
+# 計算：慶長3年＝1598年。秀吉 天文6年（1537）生まれ→1598年で数え62→慶長13年（1608）で72。秀頼 文禄2年（1593）生まれ→1598年で6→1608年で16。1598→1608＝10年。
+# もしも：最後から2〜3行目。本編の分岐3「秀頼が大人になるのを、秀吉自身が、見届けることにはなります」の範囲で（「かもしれない」に弱める）。
+# 季節：言わない。G11 は秋（8月18日）、関ヶ原の屏風は秋（慶長5年9月）、G06 は季節なし（慶長3年の秋から冬）。
+# 理解テスト：①豊臣秀吉と、幼い跡継ぎ秀頼の話 ②慶長3年（1598）、病の秀吉が言い置いた覚書（浅野家） ③大人になった秀頼が勘定を尋ねたときのために、受け取りを取っておけと書いた ④その年に秀吉は亡くなり、秀頼は大坂城へ移り、関ヶ原のあと65万石余りの大名になった
+title: 豊臣秀吉｜大人になった秀頼への一か条
+yt_title: 豊臣秀吉は死の前に「大人になった秀頼」を思い描いた一か条を残していた　勘定の受け取りを見せよ
+description: |-
+  豊臣秀吉は、死の前に、大人になった秀頼を思い描いた一か条を残していました。
+
+  慶長3年、1598年の4月。跡継ぎの秀頼は、数えで6歳で、従二位・権中納言になりました。その年、病の秀吉が言い置いたことを書き留めた覚書が、浅野家に伝わっています。年寄の5人が勘定を聞いたら、家康と前田利家に見せて、受け取りを取っておけ。秀頼が大人になって、勘定のことを尋ねたら、その受け取りを見せよ。
+
+  8月18日、秀吉は伏見城で亡くなります。数えで62歳。秀頼はまだ6歳でした。秀頼は遺言のとおり大坂城へ移り、関ヶ原の戦いのあと、摂津・河内・和泉の65万石余りの大名になりました。
+
+  出どころ：東京帝国大学文学部史料編纂所『大日本古文書 家わけ第2 浅野家文書』（1906年）、国民精神文化研究所『国史資料集 第3巻』（1943年）、『日本大百科全書（ニッポニカ）』（小学館）「豊臣秀頼」、『山川 日本史小辞典 改訂新版』（山川出版社）「豊臣秀頼」、『デジタル版 日本人名大辞典+Plus』（講談社）。月日は当時の暦のものです。
+
+  本編では、もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#豊臣秀頼', '#豊臣家', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi10-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi10if_story_s4
+header:
+  tag: 豊臣秀吉（天下人）
+  title: 大人の秀頼へ、《一か条》
+now:
+- {at: 4月, text: 慶長3年4月, point: 0}
+- {at: 8月18日, text: 8月18日　伏見城, point: 0}
+- {at: 遺言のとおり, text: 大坂城, point: 0}
+- {at: 関ヶ原の戦いのあと, text: 慶長5年のあと, point: 1}
+- {at: ここからは, text: もしも　慶長13年, point: 2}
+timeline:
+- {label: 慶長3}
+- {label: 慶長5}
+- {label: 慶長13}
+shots:
+  R08: {kind: ai, file: hideyoshi10-if/short/R08.jpg, focus: [0.5, 0.0], move: in, must: 蝋燭の下で帳面に書き入れる手（一か条）}
+  HYR: {kind: real, image: paintings/hideyoshi10if_vboard_hideyori.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀頼像》（伝 花野光明）17世紀, must: 豊臣秀頼の肖像（額）}
+  R07: {kind: ai, file: hideyoshi10-if/short/R07.jpg, focus: [0.5, 0.0], move: right, must: 座敷の幼子の遊具（6歳の秀頼）}
+  R02: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.5, 0.0], move: in, must: 文机に広げた書状と筆（覚書）}
+  R08a: {kind: ai, file: hideyoshi10-if/short/R08.jpg, focus: [0.4, 0.0], move: left, must: 帳面に書き入れる手（勘定と受け取り）}
+  R08b: {kind: ai, file: hideyoshi10-if/short/R08.jpg, focus: [0.6, 0.0], move: right, must: 帳面（大人になった秀頼が尋ねたら）}
+  G11: {kind: ai, file: hideyoshi10-if/short/G11.jpg, focus: [0.5, 0.0], move: right, must: 夕暮れの伏見の城山（天守なし、秋）}
+  G06: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G06.jpg, focus: [0.5, 0.0], move: in, must: 大坂城の広間の幼い秀頼と控える武士}
+  SEK: {kind: real, image: paintings/hideyoshi10if_vboard_sekigahara.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《関ヶ原合戦図屏風》（部分、1854年の写し）, must: 関ヶ原の戦いの屏風（額）}
+  HYRb: {kind: real, image: paintings/hideyoshi10if_vboard_hideyori.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.8, credit: 実在の絵　《豊臣秀頼像》（伝 花野光明）17世紀, must: 豊臣秀頼の肖像（65万石余り）}
+  M1: {kind: ai, text_y: 0.84, file: hideyoshi10-if/short/M1.jpg, focus: [0.68, 0.0], move: in, must: もしもの場面：帳面を開いて若い秀頼に見せる老いた秀吉（金色のセピア）}
+  HYS: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（問い）}
+lines:
+  # fact: hideyoshi10-08
+- 語り: "豊臣秀吉は、死の前に、｜《大人になった秀頼》を思い描いた、一か条を残していた。"
+  shots: [R08, HYR]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyoshi10-02
+- 語り: "慶長3年、1598年の4月。跡継ぎの秀頼は、数えで6歳で、従二位、権中納言になった。"
+  shot: R07
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-03, hideyoshi10-08
+- 語り: "その年、病の秀吉が言い置いたことを書き留めた覚書が、浅野家に伝わっている。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-08
+- 語り: "年寄の5人が、勘定を聞いたら、家康と前田利家に見せて、受け取りを取っておけ。"
+  shot: R08a
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-08
+- 語り: "秀頼が《大人になって》、勘定のことを尋ねたら、その受け取りを見せよ。"
+  shot: R08b
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-01, hideyoshi10-02
+- 語り: "8月18日、秀吉は、伏見城で亡くなる。秀頼は、まだ6歳だった。"
+  shot: G11
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-20
+- 語り: "秀頼は、遺言のとおり、大坂城へ移る。"
+  shot: G06
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-20
+- 語り: "関ヶ原の戦いのあと、｜秀頼は、摂津、河内、和泉の、65万石余りの大名になった。"
+  shots: [SEK, HYRb]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-01, hideyoshi10-02
+- 語り: "ここからは、もしもの話。あと10年、慶長13年まで生きていれば、秀吉は72歳、秀頼は16歳。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-08
+- 語り: "帳面を確かめる秀頼を、秀吉自身が、見届けることになる。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたが秀吉なら、幼い跡継ぎに、何を書き残しますか。"
+  shot: HYS
+  tone: 疑問
+  pause: 0.15
