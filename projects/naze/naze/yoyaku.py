@@ -1,0 +1,39 @@
+"""これから公開される予約の一覧と、本編(19時)の空いている日を出す。読むだけ。
+
+    python -m naze.yoyaku
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+
+JST = timezone(timedelta(hours=9))
+
+
+def free_days(taken: list, now: datetime, n: int = 3) -> list:
+    """19 時に予約が無い日を、近い順に n 日。きょうの 19 時を過ぎていれば、あしたから数える。"""
+    d = now.date() + timedelta(days=now.hour >= 19)
+    used = {t.date() for t in taken if t.hour == 19}
+    out: list[date] = []
+    while len(out) < n:
+        if d not in used:
+            out.append(d)
+        d += timedelta(days=1)
+    return out
+
+
+def reserved() -> list:
+    from .upload import service
+    yt = service()
+    up = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in yt.playlistItems().list(part="contentDetails", playlistId=up, maxResults=50).execute()["items"]]
+    vs = yt.videos().list(part="snippet,status", id=",".join(ids)).execute()["items"]
+    return sorted((datetime.fromisoformat(v["status"]["publishAt"].replace("Z", "+00:00")).astimezone(JST), v["id"], v["snippet"]["title"])
+                  for v in vs if v["status"].get("publishAt"))
+
+
+if __name__ == "__main__":
+    # shortcut: 新しい 50 本だけを見る。予約が 50 本を超えて溜まるようになったら続きのページも読む
+    r = reserved()
+    for t, i, title in r:
+        print(t.strftime("%m/%d %H:%M"), f"https://youtu.be/{i}", title)
+    print("本編(19時)の空き:", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST))))
