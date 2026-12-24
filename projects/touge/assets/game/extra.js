@@ -1,34 +1,28 @@
 // 特技・悪い癖・賭けの出来事・部の事情。決まり（計算）は core.js
-//   特技 from: 'buy'=いつでも買える / 'do'=条件を満たすと買える / 人の名前=その人からしかもらえない
+//   特技 kind は画面の分け方（core.js の KINDS）。from: 'do'=条件を満たすと買える / 人の名前=その人からしかもらえない
 //        up=成功しやすさに足す save=使う脚に掛ける legs=出発のときの脚 team=仲間の力。on=(選択肢, レースの状態, レース) で効く場面をしぼる
 //   賭け opts の bet={ab,dif} が付いたものは win / lose に分かれる。fx の leg・body・head は経験点、teach=特技のきっかけ、bad=悪い癖
 (function (root, make) { if (typeof module === 'object') module.exports = make(); else root.Extra = make(); })(this, function () {
   'use strict';
   const ab = k => o => o.ab === k, end = k => o => o.mode && (!k || o.ab === k);
   const SKILLS = {
-    draft: { name: '風よけ上手', from: 'buy', cost: [31, 31, 0], text: '平地で前を引くとき、うまくいきやすい', up: 3, on: ab('flat') },
-    slope: { name: '坂慣れ', from: 'buy', cost: [50, 14, 0], text: '登りの勝負が、うまくいきやすい', up: 3, on: ab('climb') },
-    line: { name: '下り慣れ', from: 'buy', cost: [0, 14, 42], text: '下りや曲がり角が、うまくいきやすい', up: 3, on: ab('tech') },
-    kick: { name: 'もがき慣れ', from: 'buy', cost: [50, 0, 11], text: 'スプリントの勝負が、うまくいきやすい', up: 3, on: ab('sprint') },
-    pace: { name: '一定の呼吸', from: 'buy', cost: [0, 53, 8], text: '長く耐える場面で、うまくいきやすい', up: 3, on: ab('stam') },
-    eye: { name: '周りを見る目', from: 'buy', cost: [0, 11, 45], text: '集団を読む場面で、うまくいきやすい', up: 3, on: ab('read') },
-    rain: { name: '雨の手さばき', from: 'do', need: '雨のレースを最後まで走る', cost: [0, 28, 56], text: '雨のレースで、何をしても崩れにくい', up: 5, on: (o, r, race) => race.wet },
-    stage: { name: '大舞台の度胸', from: 'do', need: '夏の全国の日を迎える', cost: [14, 28, 48], text: '県予選と夏の大一番で、力が出る', up: 3, on: (o, r, race) => race.big },
-    front: { name: '先頭の景色', from: 'do', need: 'レースで1位になる', cost: [56, 28, 14], text: '自分で勝ちに行く最後の勝負に強い', up: 5, on: o => o.mode === 'self' },
-    serve: { name: '名アシスト', from: 'do', need: '仲間を支える仕事を20回分こなす', cost: [28, 42, 20], text: 'エースを助ける仕事が、うまくいきやすい', up: 4, on: o => o.job },
-    spin: { name: '軽い脚', from: 'do', need: '長い距離の練習を8回する', cost: [20, 62, 0], text: 'レースの始まりで、脚が多く残っている', legs: 7 },
-    iron: { name: '鉄の体', from: 'do', need: '追い込む練習を12回する', cost: [14, 70, 0], text: '練習でけがをしにくく、疲れも抜けやすい' },
-    last: { name: '最後のひと踏み', from: 'hayase', cost: [62, 8, 14], text: 'ゴール前のスプリントで、もう一度伸びる', up: 6, on: end('sprint') },
-    back: { name: '背中で引く', from: 'ace', cost: [36, 42, 8], text: 'エースを引くとき、脚が減りにくい', save: .82, on: o => o.job },
-    map: { name: '集団の地図', from: 'coach', cost: [0, 14, 64], text: '集団の動きが、上から見たように分かる', up: 5, on: ab('read') },
-    note: { name: '記録帳の答え', from: 'mori', cost: [11, 11, 56], text: 'どの場面でも、少しだけうまくいきやすい', up: 2, on: () => true },
-    steep: { name: '急坂の鬼', from: 'rival', cost: [70, 20, 0], text: '自分のために登るとき、大きく差をつける', up: 6, on: o => o.ab === 'climb' && !o.job },
-    roar: { name: 'うなる直線', from: 'ogochi', cost: [56, 17, 6], text: '脚が残っているほど、ゴール前に強い', up: 6, on: (o, r) => o.mode && r.legs >= 45 },
-    solo: { name: 'ひとり旅', from: 'kamishiro', cost: [34, 48, 8], text: '平地で1人になっても、脚が長持ちする', save: .65, on: ab('flat') },
-    cool: { name: '涼しい顔', from: 'asahina', cost: [42, 34, 11], text: '登りで使う脚が少ない', save: .82, on: ab('climb') },
-    stick: { name: '粘りの一歩', from: 'kijima', cost: [8, 67, 8], text: '脚が空に近いときほど、崩れない', up: 6, on: (o, r) => r.legs < 38 },
-    home: { name: '帰る場所', from: 'mother', cost: [0, 34, 34], text: '調子が悪くても、力が落ちない' },
-    seen: { name: '見られる力', from: 'mizuno', cost: [20, 20, 36], text: '客の多い大一番で、いつもより動ける', up: 4, on: (o, r, race) => race.big },
+    rain: { name: '雨の手さばき', kind: 'day', from: 'do', need: '雨のレースを最後まで走る', cost: [0, 28, 56], text: '雨のレースで、何をしても崩れにくい', up: 5, on: (o, r, race) => race.wet },
+    stage: { name: '大舞台の度胸', kind: 'day', from: 'do', need: '夏の全国の日を迎える', cost: [14, 28, 48], text: '県予選と夏の大一番で、力が出る', up: 3, on: (o, r, race) => race.big },
+    front: { name: '先頭の景色', kind: 'race', from: 'do', need: 'レースで1位になる', cost: [56, 28, 14], text: '自分で勝ちに行く最後の勝負に強い', up: 5, on: o => o.mode === 'self' },
+    serve: { name: '名アシスト', kind: 'race', from: 'do', need: '仲間を支える仕事を20回分こなす', cost: [28, 42, 20], text: 'エースを助ける仕事が、うまくいきやすい', up: 4, on: o => o.job },
+    spin: { name: '軽い脚', kind: 'body', from: 'do', need: '長い距離の練習を8回する', cost: [20, 62, 0], text: 'レースの始まりで、脚が多く残っている', legs: 7 },
+    iron: { name: '鉄の体', kind: 'body', from: 'do', need: '追い込む練習を12回する', cost: [14, 70, 0], text: '練習でけがをしにくく、疲れも抜けやすい' },
+    last: { name: '最後のひと踏み', kind: 'race', from: 'hayase', cost: [62, 8, 14], text: 'ゴール前のスプリントで、もう一度伸びる', up: 6, on: end('sprint') },
+    back: { name: '背中で引く', kind: 'race', from: 'ace', cost: [36, 42, 8], text: 'エースを引くとき、脚が減りにくい', save: .82, on: o => o.job },
+    map: { name: '集団の地図', kind: 'race', from: 'coach', cost: [0, 14, 64], text: '集団の動きが、上から見たように分かる', up: 5, on: ab('read') },
+    note: { name: '記録帳の答え', kind: 'race', from: 'mori', cost: [11, 11, 56], text: 'どの場面でも、少しだけうまくいきやすい', up: 2, on: () => true },
+    steep: { name: '急坂の鬼', kind: 'race', from: 'rival', cost: [70, 20, 0], text: '自分のために登るとき、大きく差をつける', up: 6, on: o => o.ab === 'climb' && !o.job },
+    roar: { name: 'うなる直線', kind: 'race', from: 'ogochi', cost: [56, 17, 6], text: '脚が残っているほど、ゴール前に強い', up: 6, on: (o, r) => o.mode && r.legs >= 45 },
+    solo: { name: 'ひとり旅', kind: 'race', from: 'kamishiro', cost: [34, 48, 8], text: '平地で1人になっても、脚が長持ちする', save: .65, on: ab('flat') },
+    cool: { name: '涼しい顔', kind: 'race', from: 'asahina', cost: [42, 34, 11], text: '登りで使う脚が少ない', save: .82, on: ab('climb') },
+    stick: { name: '粘りの一歩', kind: 'race', from: 'kijima', cost: [8, 67, 8], text: '脚が空に近いときほど、崩れない', up: 6, on: (o, r) => r.legs < 38 },
+    home: { name: '帰る場所', kind: 'body', from: 'mother', cost: [0, 34, 34], text: '調子が悪くても、力が落ちない' },
+    seen: { name: '見られる力', kind: 'day', from: 'mizuno', cost: [20, 20, 36], text: '客の多い大一番で、いつもより動ける', up: 4, on: (o, r, race) => race.big },
   };
   const BAD = {
     old: { name: '古傷', text: '練習で無理をすると、けがをしやすい', cost: [0, 40, 0] },
