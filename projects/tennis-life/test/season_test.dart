@@ -358,7 +358,9 @@ void main() {
   test('年末は写真がちょうど3枚。テレビは年に2回まで。約束した人と回ると写真に残る', () {
     var trips = 0, most = 0;
     for (var seed = 0; seed < 200; seed++) {
-      final s = Season(heroes[seed % 4], coach: Coach.mira, random: Random(seed))..promises = {Who.trainer};
+      final s = Season(heroes[seed % 4], coach: Coach.mira, random: Random(seed))
+        ..promises = {Who.coach}
+        ..results = [(-1, seed.isEven ? 0 : 900)];
       final seen = <int>{};
       while (!s.finished) {
         if (s.tv case final t?) {
@@ -379,8 +381,8 @@ void main() {
         } else if (s.needsCare) {
           s.decideCare(Care.rest);
         } else {
-          final e = open(s).firstOrNull;
-          s.plan(Practice.serve, e, withTrainer: e != null && s.trainerCan(e) && s.canPay(e, trainer: true));
+          final able = open(s), e = able.where((e) => s.coachCan(e) && s.canPay(e, coach: true)).firstOrNull;
+          s.plan(Practice.serve, e ?? able.firstOrNull, withCoach: e != null);
         }
       }
       expect(seen.length, lessThanOrEqualTo(2));
@@ -389,7 +391,7 @@ void main() {
       expect({for (final p in s.album) p.kind}.length, 3);
       if (s.firsts.contains(First.journey)) {
         trips++;
-        expect(s.promises, isEmpty);
+        expect(s.promises, isNot(contains(Who.coach)));
       }
       s.reply(s.talk!.replies.first);
       s.settle(Aim.wall, Coach.values.firstWhere((c) => !s.left.contains(c)));

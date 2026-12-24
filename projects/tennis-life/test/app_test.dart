@@ -123,7 +123,7 @@ void main() {
   }
 
   testWidgets('記録があれば続きから始まる', (tester) async {
-    final s = Season(heroes[1])..plan(Practice.serve, null)..talk = null;
+    final s = Season(heroes[1])..plan(Practice.serve, null)..talk = null..tv = null;
     await tester.pumpWidget(TennisLifeApp(saved: readSave(jsonEncode(s.toJson())), save: (_) {}));
     await tester.tap(find.textContaining('続きから'));
     await tester.pump();

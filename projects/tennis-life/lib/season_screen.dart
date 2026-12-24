@@ -395,7 +395,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _line(String a, String b) => Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
-        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Text(b, style: digits(21))]),
+        child: Row(children: [Expanded(child: Text(a)), const SizedBox(width: 8), Flexible(flex: 2, child: Text(b, textAlign: TextAlign.right, style: digits(21)))]),
       );
 
   /// 前の回のあとに起きたこと。何も無ければ何も出さない。
