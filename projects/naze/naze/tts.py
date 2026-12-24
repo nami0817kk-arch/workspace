@@ -44,13 +44,17 @@ LEAD_WORDS = ("ところが", "でも", "だから", "しかし", "では", "な
 
 
 def _reading(s: str, style: int) -> str:
-    return re.sub(r"[^ァ-ヴー]", "", _query(_units(s), style)["kana"])
+    """読みと、語の切れ目(/)。"""
+    return re.sub(r"[^ァ-ヴー/、]", "", _query(_units(s), style)["kana"]).replace("、", "/")
 
 
 def _can_join(cur: str, nxt: str, style: int) -> bool:
     if not (re.search(r"[ぁ-ん]$", cur) or re.match(r"[0-9０-９]|およそ|わずか|約", nxt)):
         return False                 # 漢字・カタカナのあとは並べた語が多いので止める
-    return _reading(cur + nxt, style) == _reading(cur + "、" + nxt, style)
+    a, b = _reading(cur + nxt, style), _reading(cur + "、" + nxt, style)
+    if cur.endswith("では") and nxt.startswith("あり"):
+        a, b = a.replace("/", ""), b.replace("/", "")      # 「ではありません」は 1 語でよい
+    return a == b      # 「間、ゾウ」が「アイダゾオ」と 1 語になる所も残す
 
 
 def smooth(s: str, style: int = STYLE) -> str:
