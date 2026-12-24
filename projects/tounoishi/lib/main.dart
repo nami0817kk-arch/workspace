@@ -1,7 +1,7 @@
 // 七国の玉座（仮題）を iPhone で遊ぶための入れ物。アプリの登録は塔の意志のものを借りている。
 //
 // ゲーム本体は HTML（assets/game/shichikoku.html）で、ここではそれを全画面の
-// WebView で開くだけ。正は game-assets/shichikoku/ にあり、build.py で作って assets へ写す。
+// WebView で開くだけ。正は game-assets/shichikoku/ou/ にあり、build.py で作って assets へ写す。
 //
 // 保存: ゲームは localStorage にも書くが、WebView のファイル読み込みでは消えることが
 // あるので、TouStore という窓口で同じ値をアプリ側（shared_preferences）にも渡してもらう。
