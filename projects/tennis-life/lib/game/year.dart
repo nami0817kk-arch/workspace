@@ -63,14 +63,15 @@ enum Snap {
 
 /// 一生たまる写真。[event] は、その回の大会の並び順。本拠地や家の写真では null。
 class Photo {
-  Photo(this.kind, this.age, this.slot, this.event, this.text, [this.who]);
+  Photo(this.kind, this.age, this.slot, this.event, this.text, {this.who, this.base = 0});
   Photo.fromJson(List<dynamic> j)
       : kind = Snap.values.byName(j[0] as String),
         age = j[1] as int,
         slot = j[2] as int,
         event = j[3] as int?,
         text = Say(j[4] as String, j[5] as String),
-        who = j.elementAtOrNull(6) as String?;
+        who = j.elementAtOrNull(6) as String?,
+        base = j.elementAtOrNull(7) as int? ?? 0;
   final Snap kind;
   final int age, slot;
   final int? event;
@@ -79,15 +80,21 @@ class Photo {
   /// 一緒に写っている人（[Season.bodyOf]）。約束の遠征だけ。
   final String? who;
 
-  List<Object?> toJson() => [kind.name, age, slot, event, text.ja, text.en, who];
+  /// 撮った時の本拠地。
+  final int base;
+
+  List<Object?> toJson() => [kind.name, age, slot, event, text.ja, text.en, who, base];
 }
 
 /// 今年の3枚。同じ種類は1枚まで。選んだあとは、起きた順に並べる。
-List<Photo> bestThree(int age, List<Photo> moments) {
+List<Photo> bestThree(int age, List<Photo> moments, int base) {
   final all = [
-    Photo(Snap.start, age, 0, null, const Say('1月。ひびの入ったコートから、1年が始まった。', 'January. The year began on a cracked old court.')),
-    Photo(Snap.morning, age, 4, null, const Say('誰もいない朝。自分の足音だけが聞こえた。', 'An empty morning. The only sound was your own footsteps.')),
-    Photo(Snap.last, age, calendar.length - 1, null, const Say('11月。最後の球を拾って、1年が終わった。', 'November. You picked up the last ball, and the year was over.')),
+    Photo(Snap.start, age, 0, null, age == 18
+            ? const Say('1月。ひびの入ったコートから、1年が始まった。', 'January. The year began on a cracked old court.')
+            : Say('1月。$age歳の1年が始まった。', 'January. Your year at $age began.'),
+        base: base),
+    Photo(Snap.morning, age, 4, null, const Say('誰もいない朝。自分の足音だけが聞こえた。', 'An empty morning. The only sound was your own footsteps.'), base: base),
+    Photo(Snap.last, age, calendar.length - 1, null, const Say('11月。最後の球を拾って、1年が終わった。', 'November. You picked up the last ball, and the year was over.'), base: base),
     ...moments,
   ];
   // 同じ重さなら、あとに起きたほう
@@ -96,6 +103,27 @@ List<Photo> bestThree(int age, List<Photo> moments) {
   best.sort((a, b) => a.$2.slot != b.$2.slot ? a.$2.slot - b.$2.slot : a.$1 - b.$1);
   return [for (final (_, p) in best) p];
 }
+
+/// 引退のときに開くアルバム。重い出来事から [count] 枚を、起きた順に。同じ種類は3枚まで。
+List<Photo> lifeAlbum(List<Photo> all, [int count = 12]) {
+  final seen = <Snap, int>{};
+  final ranked = [...all.indexed]..sort((a, b) => a.$2.kind.weight != b.$2.kind.weight ? b.$2.kind.weight - a.$2.kind.weight : a.$1 - b.$1);
+  final best = [for (final p in ranked) if ((seen[p.$2.kind] = (seen[p.$2.kind] ?? 0) + 1) <= 3) p].take(count).toList()..sort((a, b) => a.$1 - b.$1);
+  return [for (final (_, p) in best) p];
+}
+
+/// 30歳からの年末に決めること。
+enum Road {
+  go(Say('続ける', 'Keep going'), Say('来年も、いつもどおりに戦う', 'Another year, same as always')),
+  last(Say('来年を最後にする', 'One last year'), Say('発表して、最後の1年に入る', 'Announce it, and play your final year')),
+  stop(Say('今年でやめる', 'Stop here'), Say('静かにラケットを置く', 'Put the racket down, quietly'));
+
+  const Road(this.label, this.note);
+  final Say label, note;
+}
+
+/// 選手の終わり方。
+enum End { chosen, last, limit, injury }
 
 /// 来年の目標。
 enum Aim {
