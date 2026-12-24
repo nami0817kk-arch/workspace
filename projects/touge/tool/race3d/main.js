@@ -61,7 +61,7 @@ async function make(canvas, over) {
         mood: over_ > .3 ? (won ? { joy: 1 } : { sad: .9 }) : f ? { gasp: 1, sad: .3 } : D.fail && +i === 0 && t > 7.4 ? { gasp: .7, grit: .4 } : D.smirk && i === '1' && t < D.smirk ? (t < 1.75 ? { calm: 1 } : { smirk: 1 }) : end ? { shout: +i === 1 ? .2 : .75, grit: .4 } : st > .5 ? { grit: 1 } : { focus: .7, gasp: .35 } });
       at(r, s0 + lead + keys(a[0], t), keys(a[1], t)); r.root.visible = true; r.update(dt);
     }
-    pack.forEach((r, i) => { const s = s0 + tail + PLACE[i][0] + (D.split < 0 ? -26 : -.4) + .15 * Math.sin(clock * .5 + i * 2); at(r, Math.max(-45, s), PLACE[i][1]); r.root.visible = r.s > s0 + lead - 60 && (light === 1 || i % 2 === 0); if (!r.root.visible) return; Object.assign(r, { speed: 5.5, cad: 1.2 + i * .04, push: .4, stand: ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { gasp: .8 } }); r.update(dt); });
+    pack.forEach((r, i) => { const s = s0 + tail + PLACE[i][0] + (D.split < 0 ? -26 : -.4) + .15 * Math.sin(clock * .5 + i * 2); at(r, Math.max(-45, s), PLACE[i][1]); r.root.visible = r.s > s0 + lead - 60 && (light === 1 || i % 2 === 0); if (!r.root.visible) return; Object.assign(r, { speed: 5.5, cad: 1.2 + i * .04, push: .4, stand: ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); r.update(dt); });
     world.wind.value += dt; if (world.env.lift) world.lift(D.goal ? ease((t - E * .55) / (E * .4)) : 0);
     opt.cut(D.cuts.find(c => t >= c[0] && t < c[1]) || null); let q = ''; for (const [a, b] of D.talk) if (t >= a) q = b; if (q !== said) opt.say(said = q);
     D.slow.forEach(([a], i) => { if (t >= a && kicked < i) { kicked = i; opt.se?.('kick'); } });
