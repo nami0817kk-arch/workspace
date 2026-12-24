@@ -155,7 +155,8 @@ extension Seasons on Career {
 
   void decide(Stance s) {
     if (!seasonal || over || beats.isNotEmpty || tournament != null) throw StateError('the season is not ready');
-    fatigue = (fatigue + s.tire).clamp(0, 10);
+    // がっしりした体は、詰めこむと疲れやすい
+    fatigue = (fatigue + s.tire + (hero.build == Build.solid && s.tire >= 4 ? 1 : 0)).clamp(0, 10);
     prep = s.prep;
     _before = [...hero.abilities];
     if (road == Road.teacher) {
@@ -459,7 +460,7 @@ extension Seasons on Career {
       return;
     }
     // 出すぎた体には、いつか無理がくる
-    final risk = (fatigue - 6) * .09 + max(0, age - 33) * .004;
+    final risk = ((fatigue - 6) * .09 + max(0, age - 33) * .004) * const [.6, 1, 1][hero.build.index];
     if (waves.length < 2 && fatigue >= 7 && _rng.nextDouble() < risk) {
       hurts++;
       _fallInto(Pit.hurt);

@@ -132,7 +132,7 @@ int _passedAt(Career c) => c.records.where((r) => r.event == finalTest && r.pass
 
 void main() {
   test('一生の厳しさと、代の重なり', () {
-    final n = int.parse(Platform.environment['N'] ?? '200');
+    final n = int.parse(Platform.environment['N'] ?? '400');
     double rate(Iterable<Career> l, bool Function(Career) f) => l.isEmpty ? 0 : l.where(f).length / l.length * 100;
     double mean(Iterable<Career> l, num Function(Career) f) => l.isEmpty ? 0 : l.fold<num>(0, (a, c) => a + f(c)) / l.length;
     bool main(Career c) => c.history.any((x) => x[1] == 1);
@@ -202,6 +202,39 @@ void main() {
       expect(c.ending == Ending.pro, c.records.any((r) => r.passed && r.event == finalTest));
       expect(c.age, inInclusiveRange(24, 50));
     }
+  });
+
+  test('名前と体は、家で受け継がれ、保存しても残る', () {
+    for (var s = 0; s < 200; s++) {
+      final h = Hero.roll(Random(s))[s % 3]
+        ..family = '高橋'
+        ..given = '樹'
+        ..female = s.isOdd;
+      final before = h.abilities.reduce((a, b) => a + b);
+      h.applyBody();
+      expect(h.abilities.reduce((a, b) => a + b), before, reason: '体つきで、力の合計は変わらない');
+      for (var a = 10; a < 25; a++) {
+        expect(h.height(a + 1), greaterThanOrEqualTo(h.height(a)));
+      }
+      expect(h.height(18), h.female ? inInclusiveRange(142, 178) : inInclusiveRange(153, 191));
+    }
+    final c = live(3, careful);
+    c.hero
+      ..family = '高橋'
+      ..given = '樹';
+    final l = Legacy.fromJson(jsonDecode(jsonEncode(c.legacy.toJson())) as Map<String, dynamic>);
+    expect(l.tree.single.take(2), ['高橋', '樹']);
+    final child = Hero.roll(Random(1)).first..inherit(l, pupil: false), pupil = Hero.roll(Random(1)).first..inherit(l, pupil: true);
+    expect((child.family, pupil.family), ('高橋', ''));
+    // 名前の無かった版の続きは、名前だけが空で始まる
+    final old = (Career(Hero.roll(Random(1)).first, random: Random(1))
+          ..tournament = null
+          ..beats.clear())
+        .toJson()
+      ..['v'] = 4
+      ..remove('name')
+      ..remove('body');
+    expect(Career.fromJson(jsonDecode(jsonEncode(old)) as Map<String, dynamic>).hero.given, '');
   });
 
   test('芯は、素質1つと経験2つまで。古い経験から思い出になる', () {

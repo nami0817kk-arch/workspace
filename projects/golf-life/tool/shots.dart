@@ -14,6 +14,7 @@ import 'package:golf_life/game/career.dart';
 import 'package:golf_life/game/data.dart';
 import 'package:golf_life/game/scenes.dart';
 import 'package:golf_life/main.dart';
+import 'package:golf_life/name.dart';
 import 'package:golf_life/play.dart';
 import 'package:golf_life/season_view.dart';
 import 'package:golf_life/swing.dart';
@@ -89,7 +90,7 @@ void main() {
       await tap(tester, find.byType(SwingView));
       await shot('${label}_firstsay');
 
-      const parent = Legacy(gen: 0, female: true, kind: 1, wins: 2, majors: 0, caddie: 1, money: 900, child: true, traits: [10, 4], line: [[1, 2, 0]]);
+      const parent = Legacy(gen: 0, female: true, kind: 1, wins: 2, majors: 0, caddie: 1, money: 900, child: true, traits: [10, 4], line: [[1, 2, 0]], tree: [['水野', '文子', 1, 0, 2, 3, 24]]);
       final heir = Platform.environment['HEIR'] == '1';
       await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: HeroScreen(random: Random(3), legacy: parent)));
       await tester.pumpAndSettle();
@@ -114,7 +115,10 @@ void main() {
 
       final go = find.text(continueLabel);
       while (!shown(find.byType(YearEnd))) {
-        if (shown(find.byType(MonthView))) {
+        if (shown(find.byType(NameView))) {
+          await shot('${label}_name');
+          await tap(tester, find.text(nameDone));
+        } else if (shown(find.byType(MonthView))) {
           await once('suggest', '${career.year}');
           await tap(tester, find.text(suggestOther));
           final issue = find.text(issueTag);
@@ -128,6 +132,12 @@ void main() {
             await tester.pumpAndSettle();
             await tap(tester, find.text(myself));
             await shot('${label}_self');
+            await tap(tester, find.descendant(of: find.byType(ListView), matching: find.text(Club.iron.label)).last);
+            await shot('${label}_self2');
+            for (final t in selfTabs.skip(1)) {
+              await tap(tester, find.text(t));
+              await shot('${label}_self');
+            }
             await tap(tester, find.text(closeLabel));
             await tap(tester, find.textContaining(moreTraits));
             await shot('${label}_traits');
@@ -157,7 +167,7 @@ void main() {
           await tap(tester, go);
         } else if (shown(find.text(tapToSkip))) {
           final s = tester.widget<SwingView>(find.byType(SwingView)).stroke;
-          await once('swing', s.move.name);
+          await once('swing', '${s.move.name} ${shown(find.text(crucialWin)) || shown(find.text(crucialTest))}');
           await tester.pump(const Duration(milliseconds: 1600));
           await once('land', '${s.move.name} ${s.ok}');
           await tap(tester, find.byType(SwingView));
@@ -170,9 +180,19 @@ void main() {
         } else {
           shown(find.text(planHeading)) ? await take('plan') : await once('moment', '${career.tournament!.event.name}${career.tournament!.moment?.memory.isNotEmpty}');
           final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
-          await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
+          final course = shown(find.byType(CourseView));
+          await tap(tester, tiles.at(n - (course ? 2 : 1)));
+          if (course) {
+            await once('aim', career.tournament!.event.name);
+            await tap(tester, tiles.at(n - 2));
+          }
         }
       }
+      for (var i = 0; i < 6; i++) {
+        await shot('${label}_book$i');
+        if (i < 5) await tap(tester, find.text(bookNext));
+      }
+      await tap(tester, find.text(bookAll));
       await shot('${label}_end');
       await tester.drag(within(YearEnd, Scrollable).first, Offset(0, -size.height * .75));
       await tester.pumpAndSettle();
@@ -204,7 +224,11 @@ void main() {
     }
     auto.watch = null;
     for (final j in found.values) {
-      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(Career.fromJson(jsonDecode(j) as Map<String, dynamic>))));
+      final c = Career.fromJson(jsonDecode(j) as Map<String, dynamic>);
+      c.hero
+        ..family = '水野'
+        ..given = '大翔';
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(c)));
       await warm(tester);
       await shot('pro_season');
     }

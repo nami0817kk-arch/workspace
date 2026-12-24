@@ -3,24 +3,202 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart' hide Hero;
 
+import 'course.dart';
+import 'family.dart';
 import 'game/career.dart';
 import 'game/data.dart';
+import 'game/scenes.dart';
 import 'main.dart';
+import 'self.dart';
 import 'text.dart';
 import 'theme.dart';
-import 'year.dart';
 
-/// 一代記。人生の山と谷・名場面3つ・この人の芯。大会の一覧は奥へ入れる。
-class YearEnd extends StatelessWidget {
+/// 一代記。1枚ずつめくる本と、まとめて見る1枚。
+class YearEnd extends StatefulWidget {
   const YearEnd(this.career, {super.key});
   final Career career;
 
-  static Widget _head(String text) => Padding(padding: const EdgeInsets.only(top: 18, bottom: 6), child: Text(text, style: title(18)));
+  @override
+  State<YearEnd> createState() => _YearEndState();
+}
+
+class _YearEndState extends State<YearEnd> {
+  final _pages = PageController();
+  int _page = 0;
+  bool _all = false;
+
+  static const _count = 6, _wax = Color(0xfff3dfae), _brass = Color(0xffe3c27a);
+
+  Career get c => widget.career;
+  Hero get h => c.hero;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _next() =>
+      MediaQuery.disableAnimationsOf(context) ? _pages.jumpToPage(_page + 1) : _pages.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeInOut);
+
+  @override
+  Widget build(BuildContext context) {
+    final cover = _page == 0 && !_all, pale = cover ? _wax : turf;
+    return ColoredBox(
+      color: cover ? const Color(0xff5b3a25) : paper,
+      child: SafeArea(
+        child: Column(children: [
+          Row(children: [
+            const SizedBox(width: 16),
+            if (!_all) ExcludeSemantics(child: Dots(_page + 1, _count, color: pale, size: 8)),
+            const Spacer(),
+            TextButton(
+              onPressed: () => setState(() {
+                _all = !_all;
+                _page = 0;
+              }),
+              child: Text(_all ? bookBack : bookAll, style: bold(14.5, pale)),
+            ),
+          ]),
+          Expanded(
+            child: _all
+                ? _Whole(c)
+                : LayoutBuilder(
+                    builder: (_, box) => PageView(
+                      controller: _pages,
+                      onPageChanged: (i) => setState(() => _page = i),
+                      children: [for (final page in [_cover, _young, _peak, _low, _beside, _tree]) page(box.maxHeight)],
+                    ),
+                  ),
+          ),
+          if (!_all && _page < _count - 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              child: FilledButton(
+                style: cover ? FilledButton.styleFrom(backgroundColor: _brass, foregroundColor: const Color(0xff3d2616)) : null,
+                onPressed: _next,
+                child: const Text(bookNext),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
+  static const _body = TextStyle(fontSize: 16.5, height: 1.75);
+
+  /// 本の1ページ。
+  Widget _sheet(String? art, double height, String head, List<Widget> children) => ListView(padding: EdgeInsets.zero, children: [
+        if (art != null) ArtHeader(art, height: (height * .4).clamp(130, 420)),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(head, style: title(26)), const SizedBox(height: 10), ...children]),
+        ),
+      ]);
+
+  Widget _cover(double height) => Container(
+        margin: const EdgeInsets.fromLTRB(22, 4, 22, 14),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(border: Border.all(color: const Color(0xffc9a45c), width: 2), borderRadius: BorderRadius.circular(10)),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Flexible(child: Image.asset(artPath(h.female ? 'back_f' : 'back_m'), height: height * .5, excludeFromSemantics: true)),
+          SizedBox(height: height * .04),
+          FittedBox(child: Text(lifeTitles[c.lifeTitle], style: title(30, _wax))),
+          const SizedBox(height: 10),
+          FittedBox(child: Text(h.fullName, style: bold(24, Colors.white))),
+          const SizedBox(height: 4),
+          FittedBox(child: Text(h.kindName, style: title(15, _brass))),
+          Text(bookSpan(c.age), style: bold(14, _brass)),
+        ]),
+      );
+
+  /// 名場面の題と文。
+  List<Widget> _high(List<int> x) => [
+        Text('${ageLabel(15 + x[0] ~/ 12)}　${h.say(highTexts[x[1]].$1)}', style: bold(17, clay)),
+        Text(h.say(highTexts[x[1]].$2), style: _body),
+      ];
+
+  Widget _young(double height) => _sheet(h.female ? 'child_f' : 'child', height, bookYoung, [
+        const Text(bookStart, style: _body),
+        for (final x in c.highs.where((x) => x[0] < 36).take(2)) ...[const SizedBox(height: 14), ..._high(x)],
+        if (c.ways.isNotEmpty) ...[const SizedBox(height: 14), Text(bookWay(Way.values[c.ways.first[1]].label), style: _body)],
+      ]);
+
+  Widget _peak(double height) {
+    final top = c.highs.isEmpty ? null : c.highs.reduce((a, b) => High.values[b[1]].weight > High.values[a[1]].weight ? b : a);
+    return _sheet(top == null ? null : h.art(High.values[top[1]].art), height, bookPeak, [
+      if (top != null) ..._high(top),
+      if (c.bestShot.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(yearShot, style: title(18)),
+        const SizedBox(height: 6),
+        if (c.bestScene.length == 2) SizedBox(height: 230, child: CourseView(scene: scenes[c.bestScene[0]], picked: c.bestScene[1], succeeded: true, shape: h.shape)),
+        const SizedBox(height: 6),
+        Text(h.say(c.bestShot)),
+      ],
+    ]);
+  }
+
+  Widget _low(double height) => _sheet(h.art(c.waves.any((w) => w[2] >= 0) ? 'dawn' : 'bench'), height, bookLow, [
+        if (c.waves.isEmpty) const Text(bookCalm, style: _body),
+        for (final w in c.waves.take(2)) ...[
+          Text(bookFell(15 + w[1] ~/ 12, pitNames[w[0]]), style: _body),
+          Text(w[2] < 0 ? bookNotRose : bookRose(15 + w[2] ~/ 12), style: _body.copyWith(color: turf, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: 10),
+        Text(leftHeading, style: title(18)),
+        Text(leftNote(c.legacy.homework(female: h.female).name), style: _body),
+      ]);
+
+  Widget _beside(double height) => _sheet(null, height, bookBeside, besideRows(c, big: true));
+
+  Widget _tree(double height) => _sheet(null, height, familyTreeHeading, [
+        FamilyTree(c.legacy.tree),
+        const SizedBox(height: 18),
+        ...endButtons(context, c),
+      ]);
+}
+
+/// 次の人生へ進むか、題名に戻るか。
+List<Widget> endButtons(BuildContext context, Career c) => [
+      FilledButton(
+        onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => HeroScreen(random: Random(), legacy: c.legacy))),
+        child: const Text(passTheClub),
+      ),
+      const SizedBox(height: 4),
+      const Text(passTheClubNote, textAlign: TextAlign.center, style: small),
+      TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(backToTitle, style: bold(15, turf))),
+    ];
+
+/// 隣にいた人と、最後のひとこと。
+List<Widget> besideRows(Career c, {bool big = false}) {
+  final h = c.hero;
+  return [
+    for (final (face, text) in [
+      if (big) (h.art('father'), endingFather(c.fatherGone)),
+      if (c.married) (partnerArts[c.partner], partnerEnding(partnerNames[c.partner], c.hasChild)),
+      if (c.caddie case final x? when c.pro) (h.art(x.art), caddieEnding(x.name)),
+      for (var i = 0; i < rivalNames.length; i++)
+        if (i == 0 && big || c.friendship[i] != 0 || c.duels[i][0] + c.duels[i][1] > 1) (c.face(rivalArts[i]), rivalEnding(rivalShort[i], c.friendship[i])),
+    ])
+      Padding(
+        padding: EdgeInsets.only(bottom: big ? 18 : 8),
+        child: Row(children: [Portrait(face, size: big ? 76 : 56), const SizedBox(width: 14), Expanded(child: Text(h.say(text)))]),
+      ),
+  ];
+}
+
+/// まとめて見る1枚。人生の山と谷・名場面3つ・この人の芯。大会の一覧は奥へ入れる。
+class _Whole extends StatelessWidget {
+  const _Whole(this.career);
+  final Career career;
+
+  static Widget _head(String text) => heading(text);
 
   @override
   Widget build(BuildContext context) {
     final c = career, h = c.hero, pro = c.pro, l = h.legacy;
-    final rivals = [for (var i = 0; i < rivalNames.length; i++) if (c.friendship[i] != 0 || c.duels[i][0] + c.duels[i][1] > 1) i];
     return LayoutBuilder(
       builder: (_, box) => ListView(padding: EdgeInsets.zero, children: [
         ArtHeader(h.art(pro ? 'farewell' : 'lesson'), height: (box.maxHeight * .34).clamp(180, 420)),
@@ -57,18 +235,7 @@ class YearEnd extends StatelessWidget {
                   ],
                 ]),
               ],
-              if (c.ways.isNotEmpty) ...[
-                _head(waysHeading),
-                for (final w in c.ways)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Row(children: [
-                      SizedBox(width: 50, child: Text(ageLabel(15 + w[2]), style: bold(13, clay))),
-                      Expanded(child: Text(Way.values[w[1]].label, style: bold(14))),
-                      if (w[3] == 0 || w[3] == 1) Tag(wayMarks[w[3]], w[3] == 1 ? turf : navy),
-                    ]),
-                  ),
-              ],
+              ...wayRows(c),
               _head(leftHeading),
               Text(leftNote(c.legacy.homework(female: h.female).name)),
               _head(yearTraits),
@@ -85,24 +252,10 @@ class YearEnd extends StatelessWidget {
                 ),
               ],
               _head(yearPeople),
-              for (final (face, text) in [
-                if (c.married) (partnerArts[c.partner], partnerEnding(partnerNames[c.partner], c.hasChild)),
-                if (c.caddie case final x? when pro) (h.art(x.art), caddieEnding(x.name)),
-                for (final i in rivals) (c.face(rivalArts[i]), rivalEnding(rivalShort[i], c.friendship[i])),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(children: [Portrait(face), const SizedBox(width: 12), Expanded(child: Text(h.say(text)))]),
-                ),
+              ...besideRows(c),
               TextButton(onPressed: () => _records(context, c), child: Text(showRecords, style: bold(15, turf))),
               const SizedBox(height: 8),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => HeroScreen(random: Random(), legacy: c.legacy))),
-                child: const Text(passTheClub),
-              ),
-              const SizedBox(height: 4),
-              const Text(passTheClubNote, textAlign: TextAlign.center, style: small),
-              TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: Text(backToTitle, style: bold(15, turf))),
+              ...endButtons(context, c),
             ]),
           ),
         ),
@@ -112,7 +265,7 @@ class YearEnd extends StatelessWidget {
 
   /// 数字と大会の一覧と、力の伸び。
   static void _records(BuildContext context, Career c) {
-    final h = c.hero, passed = c.records.where((r) => r.event == finalTest && r.passed).firstOrNull;
+    final h = c.hero;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -122,42 +275,11 @@ class YearEnd extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Flexible(
             child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), children: [
-              Text(statsHeading, style: title(18)),
-              for (final (k, v) in [
-                (statTest, passed == null ? neverPassed : passedAt(passed.age)),
-                (h.say(statDuel), duelStat(c.duels[0][0], c.duels[0][1])),
-                if (c.records.where((r) => r.event == amateurCup).map((r) => r.rank).fold<int?>(null, (a, b) => a == null || b < a ? b : a) case final n?) (statAmateur, place(n)),
-                if (c.pupil.isNotEmpty) (statPupil, times(c.pupil[4])),
-                if (c.pro) ...[
-                  (statYears, years(c.history.where((x) => x[1] != 2).length)),
-                  (statWins, times(c.wins)),
-                  if (c.majors > 0) (statMajors, times(c.majors)) else if (c.bestMajor case final n?) (statBest, place(n)),
-                  (statPrize, yen(c.earned)),
-                ],
-              ])
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(children: [Expanded(child: Text(k, style: const TextStyle(fontSize: 14, height: 1.4))), Text(v, style: title(18, clay))]),
-                ),
-              _head(yearRecords),
-              // 長く挑んでも並びすぎないように、大きな大会と優勝だけ
-              for (final r in c.records)
-                if (r.rank == 1 || r.event.pass > 0 || r.event.kind == EventKind.big || r.event.tier == EventTier.major)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: Text(recordLine(r.age, r.event.name), style: const TextStyle(fontSize: 14, height: 1.4))),
-                      const SizedBox(width: 8),
-                      Text(r.event.pass > 0 ? (r.passed ? passHeadline : failHeadline) : place(r.rank), style: bold(14, r.rank == 1 || r.passed ? clay : ink)),
-                    ]),
-                  ),
-              if (c.bestShot.isNotEmpty) ...[_head(yearShot), Text(h.say(c.bestShot))],
+              ...recordRows(c),
               _head(yearGrowth),
               AbilityBars(h, start: c.start),
-              if (h.legacy != null) ...[
-                _head(lineageHeading),
-                for (final (i, x) in c.legacy.line.indexed) Text(lineageLine(i, x[0] == 1, x[1], x[2]), style: bold(14.5)),
-              ],
+              _head(familyTreeHeading),
+              FamilyTree(c.legacy.tree),
             ]),
           ),
           Padding(
@@ -229,4 +351,22 @@ class _LifePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LifePainter o) => o.c != c;
+}
+
+class AbilityBars extends StatelessWidget {
+  const AbilityBars(this.hero, {super.key, required this.start});
+  final Hero hero;
+  final List<int> start;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (final a in Ability.values)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              SizedBox(width: 146, child: Text(a.label, style: const TextStyle(fontSize: 14, height: 1.3))),
+              Expanded(child: Meter(hero[a], from: start[a.index])),
+            ]),
+          ),
+      ]);
 }

@@ -95,6 +95,7 @@ class Career {
     for (final a in Ability.values) {
       hero.grow(a, hero.home == Home.range ? -3 : -4);
     }
+    hero.applyBody();
     start = [...hero.abilities];
     vessel = (vesselBase + 8 * sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble())).round().clamp(44, 84);
     money = const [60, 30, 20][hero.home.index];
@@ -141,6 +142,9 @@ class Career {
 
   static const maxIssues = 2, maxPrep = 3, bondToTeach = 4, trainMonths = 2, talentNeed = 4, remodelMonths = 6;
 
+  /// いまの舞台の高さ。力の印（◎○△）は、ここで通じるかで付ける。
+  int get stage => switch (road) { Road.student => const [50, 59, 68][min(year, 2)], Road.tour => onMain ? 80 : 70, _ => 66 };
+
   static const _childGrow = [
     [[Ability.driveDistance, Ability.wood], [Ability.driveAccuracy, Ability.midIron], [Ability.wedge, Ability.shortPutt]],
     [[Ability.mental, Ability.shortPutt], [Ability.rough, Ability.wedge], [Ability.longIron, Ability.driveAccuracy]],
@@ -184,6 +188,9 @@ class Career {
 
   /// いちばんきびしい所で決めた一打の説明と、その成功しやすさ。
   String bestShot = '';
+
+  /// その一打の、場面の番号と選んだ手。前の版の保存には無い。
+  List<int> bestScene = const [];
   double bestPercent = 100;
   final Map<Trait, int> _deeds = {};
   int _talentHits = 0;
@@ -411,7 +418,7 @@ class Career {
 
   /// 親や師匠と、その昔の仲間が力を貸してくれる。家の誰かが立った舞台なら、歩き方も聞いて知っている。3代目まで少しずつ効く。
   double _roots(Event e) => hero.legacy == null ? 0 : min(hero.gen, 2) * rootBoost * (hero.legacy!.knows(e) ? 1 : .6) * switch (e.tier) { EventTier.amateur => .4, EventTier.main => 1.4, _ => 1 };
-  static const rootBoost = 4.0;
+  static const rootBoost = 5.0;
 
   Map<String, Past> get _past => {
         // 忘れたころに、思い出す
@@ -443,6 +450,7 @@ class Career {
     switch (month) {
       case 12:
         qualified = false;
+        _taller();
         beats.add(Beat(schoolYear(2), secondYearText, 'spring'));
         _budget();
         _meetCaddie();
@@ -465,11 +473,21 @@ class Career {
         }));
       case 24:
         _forecast();
+        _taller();
         beats
           ..add(Beat(schoolYear(3), thirdYearText, 'spring'))
           ..add(Beat(outlookTitle, outlookText, 'lesson'));
         _budget();
     }
+  }
+
+  /// 背が伸びた年は、遠くへ飛ぶ。そのかわり、前の感覚は少しずれる。
+  void _taller() {
+    final now = hero.height(age), by = now - hero.height(age - 1);
+    if (by < 3) return;
+    final far = hero.grow(Ability.driveDistance, by ~/ 2);
+    hero.grow(Ability.driveAccuracy, -1);
+    beats.add(Beat(tallerTitle, tallerText(by, now), 'spring', gains: [grewText(Ability.driveDistance.label, far)]));
   }
 
   /// 引退した親が、打ち方に口を出す。従うか、自分を貫くか。
@@ -736,13 +754,14 @@ class Career {
       if (d.percent < bestPercent) {
         bestPercent = d.percent;
         bestShot = bestShotText(t.event.name, d.moment.when, d.choice.label, d.choice.odds(focus: d.focused).label);
+        bestScene = [scenes.indexOf(d.moment.scene), d.moment.choices.indexOf(d.choice)];
       }
       void deed(Trait x) => _deeds[x] = (_deeds[x] ?? 0) + 1;
       if (d.wind >= 2) deed(Trait.windproof);
       if (d.moment.scene.role == Role.trouble) deed(Trait.recovery);
       if (d.day == Tournament.days && d.gap > 0 && d.choice.option.good < 0) deed(Trait.comeback);
       if (d.day == Tournament.days && d.gap <= 0) deed(Trait.holdLead);
-      if (Tournament.talentFits(hero.talent, d.moment.scene, d.choice.option, d.wind, d.day)) _talentHits++;
+      if (Tournament.talentFits(hero.talent, d.moment.scene, d.choice.option, wind: d.wind, day: d.day, gap: d.gap, focused: d.focused)) _talentHits++;
     }
     final own = Trait.ofTalent(hero.talent);
     if (_talentHits >= talentNeed && year > 0 && !hero.traits.contains(own)) {
@@ -822,7 +841,7 @@ class Career {
 
   // ---- 途中保存。月の初め（場面も大会も無いとき）だけ書き出せる ----
 
-  static const saveVersion = 4;
+  static const saveVersion = 5;
 
   Map<String, Object?> toJson() {
     if (beats.isNotEmpty || tournament != null || over) throw StateError('cannot save here');
@@ -830,6 +849,8 @@ class Career {
       'v': saveVersion,
       'hero': [hero.type, hero.shape.index, hero.nature.index, hero.talent.index, hero.home.index, hero.female ? 1 : 0, hero.elder],
       'legacy': hero.legacy?.toJson(),
+      'name': [hero.family, hero.given],
+      'body': [hero.tall, hero.late, hero.build.index],
       'abilities': hero.abilities,
       'traits': [for (final t in hero.traits) t.index],
       'known': [for (final t in hero.known) t.index],
@@ -844,7 +865,7 @@ class Career {
       'pro': [...turnedPro],
       'flags': [rivalHurt, qualified],
       'records': [for (final r in records) [r.event.id, r.month, r.rank, r.score, r.rival, r.rivalRank]],
-      'best': [bestShot, bestPercent],
+      'best': [bestShot, bestPercent, ...bestScene],
       'life': [proYear, prize, earned, fame, support, partner, lonely, familyDays, childYear, familyFirst, contendedYear],
       'yes': [onMain, invited, lastTry, house, dreamt, married],
       'done': [...done],
@@ -869,14 +890,28 @@ class Career {
 
   /// 読めない形なら例外を出す。
   factory Career.fromJson(Map<String, dynamic> j, {Random? random}) {
-    // 1 はプロになるまでの版、2 はプロの一生を月ごとに過ごした版、3 は高校のあとも月ごとに過ごした版。足りない項目は始めの値のまま
-    if (!const [1, 2, 3, saveVersion].contains(j['v'])) throw const FormatException('unknown save version');
+    // 1 はプロになるまでの版、2 はプロの一生を月ごとに過ごした版、3 は高校のあとも月ごとに過ごした版、4 は名前と体の無い版。足りない項目は始めの値のまま
+    if (!const [1, 2, 3, 4, saveVersion].contains(j['v'])) throw const FormatException('unknown save version');
     List<int> ints(Object? v) => (v as List).cast<int>().toList();
     final h = ints(j['hero']);
     final c = Career(Hero(h[0], List.filled(Ability.values.length, 50), Shape.values[h[1]], Nature.values[h[2]], Talent.values[h[3]], Home.values[h[4]]), random: random);
     c.hero.female = h.length > 5 && h[5] == 1;
     c.hero.elder = h.length > 6 ? h[6] : 0;
     if (j['legacy'] case final Map<String, dynamic> l) c.hero.legacy = Legacy.fromJson(l);
+    if (j['name'] case final List x) {
+      c.hero
+        ..family = x[0] as String
+        ..given = x[1] as String;
+    }
+    if (j['body'] == null) {
+      c.hero.giveBody(c._rng);
+    } else {
+      final b = ints(j['body']);
+      c.hero
+        ..tall = b[0]
+        ..late = b[1]
+        ..build = Build.values[b[2]];
+    }
     c.beats.clear();
     c.tournament = null;
     c.hero.abilities.setAll(0, ints(j['abilities']));
@@ -922,7 +957,8 @@ class Career {
     final best = j['best'] as List;
     c
       ..bestShot = best[0] as String
-      ..bestPercent = (best[1] as num).toDouble();
+      ..bestPercent = (best[1] as num).toDouble()
+      ..bestScene = [for (final x in best.skip(2)) x as int];
     if (j['life'] == null) return c.._fromMonthly().._fromBefore();
     final n = ints(j['life']), yes = (j['yes'] as List).cast<bool>();
     c

@@ -47,7 +47,7 @@ void main() {
     final files = {for (final f in Directory('assets/art').listSync()) f.uri.pathSegments.last};
     final names = {
       ...RegExp(r"'([a-z_]+)'").allMatches(File('lib/game/pro.dart').readAsStringSync() + File('lib/game/career.dart').readAsStringSync()).map((m) => m[1]!),
-    }.difference({'v', 'hero', 'legacy', 'abilities', 'traits', 'start', 'now', 'issues', 'training', 'deeds', 'bond', 'friendship', 'pro', 'flags', 'records', 'best', 'life', 'yes', 'done', 'skips', 'known', 'asked', 'season', 'log', 'trend', 'history', 'waves', 'highs', 'duels', 'ways', 'road', 'outlook', 'memories', 'pupil'});
+    }.difference({'v', 'hero', 'legacy', 'abilities', 'traits', 'start', 'now', 'issues', 'training', 'deeds', 'bond', 'friendship', 'pro', 'flags', 'records', 'best', 'life', 'yes', 'done', 'skips', 'known', 'asked', 'season', 'log', 'trend', 'history', 'waves', 'highs', 'duels', 'ways', 'road', 'outlook', 'memories', 'pupil', 'name', 'body'});
     for (final (female, grown) in [(false, false), (false, true), (true, true)]) {
       final h = Hero(0, List.filled(12, 50), Shape.low, Nature.calm, Talent.wind)
         ..female = female

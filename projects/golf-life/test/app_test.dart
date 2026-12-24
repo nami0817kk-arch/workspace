@@ -8,6 +8,7 @@ import 'package:golf_life/game/career.dart';
 import 'package:golf_life/game/data.dart';
 import 'package:golf_life/game/scenes.dart';
 import 'package:golf_life/main.dart';
+import 'package:golf_life/name.dart';
 import 'package:golf_life/play.dart';
 import 'package:golf_life/save.dart';
 import 'package:golf_life/season_view.dart';
@@ -48,9 +49,11 @@ Future<void> _begin(WidgetTester tester) async {
 Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retire = 40}) async {
   final go = find.text(continueLabel);
   var months = 0;
-  for (var i = 0; i < 3000; i++) {
+  for (var i = 0; i < 5000; i++) {
     if (_shown(find.byType(YearEnd))) return months;
-    if (_shown(find.byType(MonthView))) {
+    if (_shown(find.byType(NameView))) {
+      await _tap(tester, find.text(nameDone));
+    } else if (_shown(find.byType(MonthView))) {
       if (months == stopAt) return months;
       if (rng.nextInt(3) > 0) {
         final tiles = _in(MonthView, Panel);
@@ -92,9 +95,16 @@ Future<int> _live(WidgetTester tester, Random rng, {int stopAt = 9999, int retir
         await _tap(tester, button);
       } else {
         if (_shown(find.text(focusUse)) && rng.nextBool()) await _tap(tester, find.text(focusUse));
-        // 勝負どころの最後の札は、集中力
         final tiles = _in(PlayView, Panel), n = tiles.evaluate().length;
-        await _tap(tester, tiles.at(n - (_shown(find.byType(CourseView)) ? 2 : 1)));
+        if (_shown(find.byType(CourseView))) {
+          // 最後の札は集中力。1回目で球の道を見て、2回目で打つ
+          await _tap(tester, tiles.at(n - 2));
+          expect(find.text(aimShoot), findsOneWidget);
+          await _tap(tester, tiles.at(n - 2));
+          expect(find.text(tapToSkip), findsOneWidget);
+        } else {
+          await _tap(tester, tiles.at(n - 1));
+        }
       }
     }
   }
@@ -111,7 +121,13 @@ void main() {
       await _begin(tester);
       // いちばん短いのは、高3の9月の一次に落ちて、教える道を選んだとき
       expect(await _live(tester, Random(1)), greaterThanOrEqualTo(30));
-      await tester.scrollUntilVisible(find.text(backToTitle), 200, scrollable: _in(YearEnd, Scrollable).first);
+      final name = tester.widget<YearEnd>(find.byType(YearEnd)).career.hero.fullName;
+      expect(find.text(name), findsOneWidget, reason: '表紙に名前');
+      for (var i = 0; i < 5; i++) {
+        await _tap(tester, find.text(bookNext));
+      }
+      expect(find.text(bookNext), findsNothing);
+      await tester.scrollUntilVisible(find.text(backToTitle), 200, scrollable: _in(YearEnd, Scrollable).last);
       await _tap(tester, find.text(backToTitle));
       expect(find.textContaining(resumeLife), findsNothing, reason: '終わった人生は残らない');
       // 2代目。女の子で、続きを始める
@@ -121,6 +137,7 @@ void main() {
       await _live(tester, Random(3), stopAt: 14);
       final c = tester.widget<MonthView>(find.byType(MonthView)).career;
       expect((c.hero.gen, c.hero.female), (1, true));
+      expect(name.contains(c.hero.family), c.hero.elder != 2, reason: '子は名字を継ぎ、弟子は自分の名字');
     });
   }
 
@@ -139,6 +156,7 @@ void main() {
     expect(ended, Move.values.length * (Ground.values.length + 1));
     final c = Career(Hero.first(Random(1), 0, Nature.calm), random: Random(1));
     await tester.pumpWidget(GolfLifeApp(home: PageFrame(child: YearEnd(c))));
+    await _tap(tester, find.text(bookAll));
     await _tap(tester, find.text(showRecords));
     expect(find.text(statsHeading), findsOneWidget);
   });
@@ -190,14 +208,38 @@ void main() {
       c.advance(0);
     }
     c.hero.known.addAll(Trait.values.take(12));
-    c.hero.traits.add(Trait.windSense);
+    c.hero
+      ..traits.add(Trait.windSense)
+      ..family = familyNames.first
+      ..given = givenNames[0].first;
     await tester.pumpWidget(GolfLifeApp(home: YearScreen(c)));
     await _tap(tester, find.text(myself));
+    for (final x in Club.values) {
+      await _tap(tester, find.descendant(of: find.byType(ListView), matching: find.text(x.label)).last);
+    }
+    for (final t in selfTabs.skip(1)) {
+      await _tap(tester, find.text(t));
+    }
     await _tap(tester, find.text(closeLabel));
     await _tap(tester, find.text(suggestOther));
     await _tap(tester, find.textContaining(moreAbilities));
     await _tap(tester, find.text(Ability.mental.label));
     expect(find.text(Ability.mental.label), findsOneWidget);
+  });
+
+  testWidgets('名前は打ち込める。空のままでは進めない', (tester) async {
+    _size(tester, const Size(320, 568));
+    final c = Career(Hero.roll(Random(1)).first, random: Random(1));
+    await tester.pumpWidget(GolfLifeApp(home: YearScreen(c)));
+    await tester.enterText(find.byType(TextField).last, ' ');
+    await tester.pump();
+    await _tap(tester, find.text(nameEmpty));
+    expect(c.hero.given, isEmpty);
+    await tester.enterText(find.byType(TextField).last, familyNames[3]);
+    await tester.pump();
+    await _tap(tester, find.text(nameDone));
+    expect(c.hero.given, familyNames[3]);
+    expect(find.byType(NameView), findsNothing);
   });
 
   testWidgets('どの場面の図も、選ぶ前・成功・失敗を、どの球筋でも描ける', (tester) async {
@@ -211,6 +253,8 @@ void main() {
           await tester.pump(const Duration(seconds: 2));
           expect(tester.takeException(), isNull, reason: s.id);
         }
+        await tester.pumpWidget(MaterialApp(home: CourseView(scene: s, aimed: 0, shape: shape)));
+        expect(tester.takeException(), isNull, reason: s.id);
       }
     }
   });
