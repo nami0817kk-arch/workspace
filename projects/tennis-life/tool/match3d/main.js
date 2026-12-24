@@ -15,6 +15,8 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
 let renderer, scene, cam, court, room, ball, aim, fx, H, R, foe_, woman, OFF = {};
+// 主人公。side は利き手（左なら -1。体ごと鏡に映す）、size は大人とくらべた背
+let me = { woman: false, side: 1, size: 1, age: 18 }; const HERO = {};
 // 試合の速さ。1 が実際の時間
 const PACE = 1.3;
 let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
@@ -27,13 +29,13 @@ async function init() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
   court = buildCourt(scene); room = buildRooms(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
   ball.onBounce = () => { if (still) return; const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
-  H = new Player(); R = foe_ = new Player(NOA); H.wet = R.wet = true;
+  H = HERO.man = new Player(); R = foe_ = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
   // 当たる瞬間のラケット面の場所を、実際に振らせて測る
   H.pos.set(0, 0, 0);
   for (const [k, kind] of FORMS) OFF[k] = DY.map(dy => { H.swing(kind, 0, k, dy); for (let i = 0; i < 3; i++) { H.t = -.0001; H.update(.0001); } return H.head(); });
   for (const p of [H, R]) p.max = 7.2;
-  place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); size(); addEventListener('resize', size);
+  become(me); place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); size(); addEventListener('resize', size);
   renderer.compile(scene, cam); renderer.setAnimationLoop(frame);
   // 絵の先読み。遅くても始められるように長くは待たない
   await Promise.race([new Promise(r => setTimeout(r, 1200)), Promise.all(['impact', 'smash', 'volley', 'back'].map(n => { const i = new Image(); i.src = `art/${n}.webp`; return i.decode().catch(() => {}); }))]);
@@ -46,15 +48,15 @@ function place(h, r) {
 }
 
 // ── 動き ──
-const kindFor = (p, c) => (p === H ? c.x < p.pos.x : c.x > p.pos.x) ? 'fore' : 'back';
+const kindFor = (p, c) => (p === H ? (c.x - p.pos.x) * p.hand < 0 : c.x > p.pos.x) ? 'fore' : 'back';
 // 打ち方の表と体の側。高さは5段階で測っておき、あいだは混ぜる
 const FORMS = Object.entries({ fore: 'fore', run: 'fore', jump: 'fore', lunge: 'fore', back: 'back', one: 'back', serve: 'serve' }), DY = [-.5, -.25, 0, .25, .5];
 const offset = (form, y, tall = 1) => { y /= tall; const o = OFF[form]; let i = 0; while (i < 3 && y > o[i + 1].y) i++; const u = Math.max(0, Math.min(1, (y - o[i].y) / (o[i + 1].y - o[i].y))); return { o: o[i].clone().lerp(o[i + 1], u), dy: DY[i] + .25 * u }; };
 // 球の高さと、そこまでの遠さで打ち方を選ぶ
 function formFor(p, kind, c, when) { if (kind === 'serve') return kind; if (kind === 'back') return p.look.style === 'hairBack' ? 'one' : 'back'; if (c.y > 1.32) return 'jump'; return Math.abs(c.x - p.pos.x) / Math.max(.2, when - T) > 3.6 ? 'run' : 'fore'; }
-const footing = (p, kind, c, form = kind) => { const { o } = offset(form, c.y, p.root.scale.y), s = p.face ? -p.root.scale.x : p.root.scale.x; return V(c.x - s * o.x, 0, c.z - s * o.z); };
+const footing = (p, kind, c, form = kind) => { const { o } = offset(form, c.y, p.tall), s = (p.face ? -1 : 1) * p.root.scale.z * p.size; return V(c.x - s * p.hand * o.x, 0, c.z - s * o.z); };
 // 球に合う場所へ走り、当たる時刻に合わせて振る
-function strike(p, kind, c, when, form = formFor(p, kind, c, when)) { p.goal = footing(p, kind, c, form); p.gt = when - (kind === 'serve' ? 2 : form === 'run' || form === 'lunge' ? .1 : .2); p.hit = { kind, when, form, dy: offset(form, c.y, p.root.scale.y).dy }; }
+function strike(p, kind, c, when, form = formFor(p, kind, c, when)) { p.goal = footing(p, kind, c, form); p.gt = when - (kind === 'serve' ? 2 : form === 'run' || form === 'lunge' ? .1 : .2); p.hit = { kind, when, form, dy: offset(form, c.y, p.tall).dy }; }
 function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, p === H ? -12.6 : 12.6); p.gt = T + 1.3; }
 function move(p, dt) {
   if (p.hit && T >= p.hit.when + STROKE[p.hit.form][0][0]) { p.swing(p.hit.kind, p.hit.when - T, p.hit.form, p.hit.dy); p.hit = null; }
@@ -67,7 +69,7 @@ function move(p, dt) {
   if (dt > 0) { p.speed += (v - p.speed) * Math.min(1, dt * 11); p.pos.addScaledVector(d.normalize(), Math.min(far, v * dt)); }
   // 走って来て踏ん張ると、足もとから土ぼこりが立つ
   const down = p.wl > .55; if (down && !p.down && p.fast > 2.4) fx.puff(p.pos, surface === 'hard' ? 4 : 14, surface === 'hard' ? .12 : .24, d.clone().multiplyScalar(.9)); if (down && !p.down && p.fast > 3) fx.mark(p.pos.clone().addScaledVector(d, .1), d, 7, .045); if (surface === 'clay' && v > 3 && Math.random() < dt * 9) fx.puff(p.pos, 2, .13); p.down = down; p.fast = Math.max(v, (p.fast || 0) * Math.exp(-dt * 5));
-  if (v > .2) { const a = Math.atan2(d.x, d.z) - p.face, w = Math.atan2(Math.sin(a), Math.cos(a)); p.dir += (Math.max(-1.75, Math.min(1.75, w)) - p.dir) * Math.min(1, dt * 12); }
+  if (v > .2) { const a = (Math.atan2(d.x, d.z) - p.face) * p.hand, w = Math.atan2(Math.sin(a), Math.cos(a)); p.dir += (Math.max(-1.75, Math.min(1.75, w)) - p.dir) * Math.min(1, dt * 12); }
 }
 // 打つ所の奥行き。浅い球には前へ駆け込み、深い球には下がる
 const depth = (short, deep) => { const u = Math.random(); return u < short ? rand(7, 8.8) : u < short + deep ? rand(13.6, 14.6) : rand(11.4, 12.6); };
@@ -92,33 +94,35 @@ async function netted(a, live) {
 const near = (p, a, dist, y, up, fov, o = p.pos) => { const f = p.face + a; return [V(o.x + Math.sin(f) * dist, y, o.z + Math.cos(f) * dist), V(o.x, up, o.z), fov]; };
 const skull = p => p.root.localToWorld(p.P.J_Bip_C_Head.clone());
 const eyeY = p => (p.P.J_Bip_C_Head.y + .06) * p.root.scale.y;
+// 背に合わせて寄る。子どものあいだも、顔が画面の同じ所に来る
+const fit = (a, dist, y, up, fov, o) => near(H, a, dist * H.tall, y * H.tall, up * H.tall, fov, o);
 const CAM = {
   rally: () => { const go = (H.pos.z + 12.6) * .6; return [V(H.pos.x * .72, 3.3, -20.9 + go), V(H.pos.x * .42, 1.15, -1 + go), 47]; },
   // 下の欄に隠れないよう、選手を上に寄せる
   idle: () => [V(H.pos.x * .55, 4.7, -22.4), V(H.pos.x * .35, -3.4, 0), 56],
   intro: () => [V(2.6 - Math.min(real, 2) * .5, 1.15, -16.6), V(-.4, 1.4, 6), 46],
-  choice: () => { const b = target?.b; return [V(H.pos.x + (now?.kind === 'back' ? .95 : -1.05), 1.95, H.pos.z - 3.5), V(H.pos.x * .55 + (b ? b.x * .16 : 0), cam.aspect > .5 ? -4 : -3.6, H.pos.z + 16.2), 60]; },
-  serve: () => { const b = target?.b; return [V(H.pos.x - 1.2, 2.2, H.pos.z - 5.2), V(H.pos.x * .4 + (b ? b.x * .16 : 0), -1.2, H.pos.z + 16.2), 60]; },
+  choice: () => { const b = target?.b; return [V(H.pos.x + (now?.kind === 'back' ? .95 : -1.05) * H.hand, 1.95, H.pos.z - 3.5), V(H.pos.x * .55 + (b ? b.x * .16 : 0), cam.aspect > .5 ? -4 : -3.6, H.pos.z + 16.2), 60]; },
+  serve: () => { const b = target?.b; return [V(H.pos.x - 1.2 * H.hand, 2.2, H.pos.z - 5.2), V(H.pos.x * .4 + (b ? b.x * .16 : 0), -1.2, H.pos.z + 16.2), 60]; },
   chase: () => { const b = ball.m.position; return [V(b.x * .8 + H.pos.x * .1, Math.max(1.4, b.y + .6), b.z - 4.8), V(b.x * .9, .8, b.z + 5), 54]; },
   land: () => [V(at.x * .8, .8, at.z - 5.2), V(at.x * .8 + R.pos.x * .2, .85, at.z + 1.5), 54],
   // 寄り。目・振り抜き・相手の顔・決着
-  eyes: () => H.kind === 'serve' ? near(H, -.95 + orbit * .1, 1.45, eyeY(H) - .3, eyeY(H) + .02, 30, skull(H)) : near(H, -.42 + orbit * .1, 1.25, eyeY(H) - .04, eyeY(H) - .02, 27, skull(H)),
-  swing: () => { const s = now?.kind === 'back' ? 1 : -1; return near(H, s * (.8 - orbit * .55), 3.9, .7 + orbit * .1, 1.1, 46, now ? H.pos.clone().lerp(now.c, .5) : H.pos); },
-  toss: () => near(H, -.9 + orbit * .4, 4.2, .55, 1.65, 50),
+  eyes: () => H.kind === 'serve' ? near(H, (-.95 + orbit * .1) * H.hand, 1.45, eyeY(H) - .3, eyeY(H) + .02, 30, skull(H)) : near(H, (-.42 + orbit * .1) * H.hand, 1.25, eyeY(H) - .04, eyeY(H) - .02, 27, skull(H)),
+  swing: () => { const s = (now?.kind === 'back' ? 1 : -1) * H.hand; return fit(s * (.8 - orbit * .55), 3.9, .7 + orbit * .1, 1.1, 46, now ? H.pos.clone().lerp(now.c, .5) : H.pos); },
+  toss: () => fit((-.9 + orbit * .4) * H.hand, 4.2, .55, 1.65, 50),
   foe: () => near(R, .4 - orbit * .12, 1.3, eyeY(R) - .03, eyeY(R) - .03, 29, skull(R)),
-  hero: () => near(H, .5 - orbit * .11, 3.0 - Math.min(orbit, 1) * .5, 1.15, .86, 46),
+  hero: () => fit(.5 - orbit * .11, 3.0 - Math.min(orbit, 1) * .5, 1.15, .86, 46),
   // 本拠地・練習・対戦前。ゆっくり左右に揺れる
-  home: () => near(H, .28 + Math.sin(real * .3) * .14, 3.3, 1.3, 1.12, 40),
-  drill: () => near(H, still.a + Math.sin(real * .3) * .08, still.run ? 5 : 4, 1.0, 1.15, 44, still.run ? H.pos : still.at),
+  home: () => fit(.28 + Math.sin(real * .3) * .14, 3.3, 1.3, 1.12, 40),
+  drill: () => fit(still.a + Math.sin(real * .3) * .08, still.run ? 5 : 4, 1.0, 1.15, 44, still.run ? H.pos : still.at),
   spy: () => near(R, .5 + Math.sin(real * .3) * .08, 4.0, 1.0, 1.15, 44, still.at),
   court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
   venue: () => [V(Math.sin(real * .16) * 3.2, 5.2, -23.5), V(Math.sin(real * .16) * 1.2, 6.2, 4), 56],
-  versus: () => [V(Math.sin(real * .35) * .14, 1.62, -10.9), V(0, 1.2, -7.3), 37],
+  versus: () => [V(Math.sin(real * .35) * .14, 1.62 * H.tall, -10.9), V(0, 1.2 * H.tall, -7.3), 37],
   // 人と話す。引き（2人）・胸から上・顔
-  talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y * R.size; return still.shot === 'wide' ? still.phone ? near(R, -.22 + s, 3.1, y - .1, y - .3, 36) : [V(-.95 + s, 1.55, -10.7), V(.42, 1.02, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
+  talk: () => { const s = Math.sin(real * .3) * .03, y = 1.43 * R.root.scale.y * R.size; return still.shot === 'wide' ? still.phone ? near(R, -.22 + s, 3.1, y - .1, y - .3, 36) : [V(-.95 + s, 1.55, -10.7), V(.42, 1.02 - (1 - H.tall) * .3, -7), 42] : still.shot === 'close' ? near(R, .2 + s, 1.7, y + .02, y + .01, 30) : near(R, -.16 + s, 2.5, y - .02, y - .06, 34); },
   // 年末の写真とテレビ。[目の位置, 見る所, 広さ] を場面ごとに決め、少しだけ流す
-  shot: () => { const [a, b, f] = still.cut, s = Math.sin(real * .25); return [V(a[0] + s * .12, a[1], a[2]), V(...b), f]; },
-  lost: () => near(H, -.62 + orbit * .05, 2.7, .95, .72, 46),
+  shot: () => { const [a, b, f] = still.cut, s = Math.sin(real * .25); const k = still.low ? H.tall : 1; return [V(a[0] + s * .12, a[1] * k, a[2]), V(b[0], b[1] * k, b[2]), f]; },
+  lost: () => fit(-.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
 function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); if (still && !still.full && (odd = !odd)) return; last = ms; if (running && !held) { step(dt); renderer.render(scene, cam); } }
@@ -171,7 +175,7 @@ function rays(on) {
   draw(); if (!calm) rays.id = setInterval(draw, 55);
 }
 const bars = on => { $('bars').className = on ? 'on' : ''; };
-function full(name, cls = '') { const b = document.createElement('div'); b.className = `full ${cls} f-${name}`; b.style.backgroundImage = `url(art/${name}.webp)`; $('cuts').append(b); $('mini').hidden = true; post('cut1'); }
+function full(name, cls = '') { if (me.age < 18) return; const b = document.createElement('div'); b.className = `full ${cls} f-${name}`; b.style.backgroundImage = `url(art/${me.woman ? 'w_' : ''}${name}.webp)`; if (me.side < 0) $('cuts').style.transform = 'scaleX(-1)'; else $('cuts').style.transform = ''; $('cuts').append(b); $('mini').hidden = true; post('cut1'); }
 function clearCuts() { $('cuts').replaceChildren(); rays(false); bars(false); $('mini').hidden = false; post('cut0'); }
 function flash() { const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 const say = t => { $('say').textContent = t; $('say').className = t ? 'on' : ''; };
@@ -228,12 +232,18 @@ async function last1({ mine, end }, from, soft, live, thru) {
 
 // ── アプリから呼ぶ ──
 const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406e, trim: 0xf0b13a, shorts: 0x18294a, shoe: 0xffffff, band: 0xf0b13a, eye: 0xbfe0ff, frame: 0xf0b13a, gear: null, build: [1, 1.03], calm: 'focus' };
+const NOA_W = { ...NOA, sex: 'woman', style: 'hairShort' };
+// 子どものころの背と頭の大きさ。大人は 1
+const kid = k => me.age >= 18 ? {} : { build: [k * .98, k], head: 1 + (1 - k) * .55 };
+const noaLook = () => { const L = me.woman ? NOA_W : NOA; return me.age >= 18 ? L : { ...L, ...kid(me.noa), gear: null }; };
 // 4人のまわりの人
 const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin: 0xe9b48e, eye: 0xb98a5e, jacket: 0xe8742c, trim: 0x343a48, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.1, 1.05], head: .95, aged: 1, lids: .16, calm: 'warm' },
-  noa: { ...NOA, wear: 'jacket', jacket: 0x24406e, pants: 0x18294a },
+  get noa() { return { ...noaLook(), wear: 'jacket', jacket: 0x24406e, pants: 0x18294a }; },
   mira: { sex: 'woman', wear: 'jacket', style: 'hairShort', hair: 0x9a9ea6, skin: 0xffeadb, eye: 0x9a8c84, jacket: 0x2f7d5b, trim: 0xe4eadd, pants: 0x2b3a3a, shoe: 0xffffff, gear: null, build: [1.0, 1.03], head: .93, aged: 1, lids: .14, kind: .3, calm: 'focus' },
   yuna: { sex: 'woman', wear: 'jacket', style: 'hairPony', hair: 0x34333f, skin: 0xfff0e4, eye: 0x8a7468, jacket: 0x2f6fc0, trim: 0xf4f7fb, pants: 0x23304a, shoe: 0xffffff, gear: null, build: [1.0, 1.04], head: .93, aged: .45, lids: 0, calm: 'warm' },
   mother: { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: 0x6a4a3c, skin: 0xfff0e2, eye: 0xb0785a, jacket: 0xd98a86, trim: 0xd98a86, pants: 0x4a5670, apron: 0xf6ecd6, shoe: 0xd8c8b0, gear: null, build: [1.02, 1.0], head: .94, aged: .7, lids: .06, kind: .5, calm: 'warm' },
+  // 町のクラブの老コーチ
+  gust: { wear: 'jacket', style: 'hairCrop', hair: 0xe6e6e2, skin: 0xe8b996, eye: 0x7a6a58, jacket: 0x8a5a3a, trim: 0xe8d9b8, pants: 0x4a4a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: 'cap', gearColor: 0x3f5a48, build: [1.02, .95], head: .97, aged: 1, lids: .26, kind: .6, calm: 'warm' },
   trainer: { wear: 'jacket', style: 'hairCrop', hair: 0xb9bcc2, skin: 0xf3cfb2, eye: 0x9ab0b8, jacket: 0xf2f5f4, trim: 0x3f9d86, pants: 0x3b5a62, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, .99], head: .97, aged: 1, lids: .22, kind: .6, calm: 'warm' },
   trainer2: { wear: 'jacket', style: 'hairShort', hair: 0x4a3f3a, skin: 0xb98566, eye: 0x9a7a60, jacket: 0x3f9d86, trim: 0xf2f5f4, pants: 0x2b3a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.04], head: .96, aged: 1, lids: .16, kind: .5, calm: 'warm' } };
 // 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
@@ -245,11 +255,20 @@ const SKIN = [0xffefe2, 0xd9a684, 0xfff2e6, 0xb98566, 0xe8bd98, 0x8f5f45], HAIR 
 // シャツ・差し色・短パン
 const KIT = [[0xc8463a, 0xffffff, 0x23262e], [0x2f7d5b, 0xf6e27a, 0xf2f2ee], [0xf0b13a, 0x2b3a55, 0x2b3a55], [0x6a58a8, 0xffffff, 0x2a2a34], [0xe9e4dc, 0x7b2f3a, 0x7b2f3a], [0x2f8fa3, 0xf6f6f2, 0x18303a], [0x2b2f3a, 0xe4574a, 0x2b2f3a], [0xe58fa0, 0x3a2f4a, 0xf4f0ea], [0xbfd84a, 0x24303f, 0x24303f]];
 function lookOf(id, style) {
-  let n = id * 4 + Object.keys(KIND).indexOf(style); const next = () => { n = n + 0x6d2b79f5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; }, pick = a => a[next() % a.length], k = KIND[style] ?? KIND.allRound, [shirt, trim, shorts] = pick(KIT);
-  return { style: pick(k.styles), hair: pick(HAIR), skin: pick(SKIN), eye: pick(EYE), shirt, trim, shorts, shoe: 0xffffff, band: trim, frame: pick([shirt, trim, 0x222831]), gear: pick(k.gears), gearColor: pick([trim, 0xffffff, shorts]), build: k.build, calm: k.calm };
+  let n = id * 4 + Object.keys(KIND).indexOf(style); const next = () => { n = n + 0x6d2b79f5 | 0; let t = Math.imul(n ^ n >>> 15, 1 | n); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; }, pick = a => a[next() % a.length], k = KIND[style] ?? KIND.allRound, [shirt, trim, shorts] = pick(KIT), young = me.age < 18 ? kid(me.foe + (next() % 7 - 3) * .012) : null;
+  return { style: pick(me.woman ? ['hairPony', 'hairShort', 'hairLow'] : k.styles), hair: pick(HAIR), skin: pick(SKIN), eye: pick(EYE), shirt, trim, shorts, shoe: 0xffffff, band: trim, frame: pick([shirt, trim, 0x222831]), gear: pick(k.gears), gearColor: pick([trim, 0xffffff, shorts]), build: k.build, calm: k.calm, ...young };
 }
 let worn = '';
-function cast(foe, style, noa) { const key = `${foe}${style}${noa}`; if (key !== worn) R.paint(noa ? NOA : lookOf(foe, style)); worn = key; }
+function cast(foe, style, noa) { const key = `${foe}${style}${noa}${me.woman}${me.age}`; if (key !== worn) R.paint(noa ? noaLook() : lookOf(foe, style)); worn = key; }
+const her = look => { if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } return woman; };
+// 相手を、主人公と同じツアーの人に戻す
+function rivals() { if (woman) woman.root.visible = false; foe_.root.visible = false; R = me.woman ? her(NOA_W) : foe_; R.phone = false; }
+function become(m) {
+  me = m; H.root.visible = false; const was = H;
+  H = m.woman ? HERO.woman ??= (() => { const p = new Player({ sex: 'woman' }); p.max = 7.2; scene.add(p.root); return p; })() : HERO.man;
+  H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size) }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side }); }
+  H.pos.copy(was.pos); H.goal = H.pos.clone(); worn = ''; rivals();
+}
 // where: { land（土地の個性。無ければいつものコート） size（0〜2） title（大会の名前） fans（名前を呼ぶ客） }
 function dress(s, where) { surface = s; court.dress(surface, where); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
 // 終わりなく打ち合う
@@ -262,25 +281,27 @@ async function rallying(live) {
   }
 }
 const stage = window.stage = {
+  // 主人公。{ woman, side（左利きは -1）, size, age, noa・foe（子どものあいだの、ノアと相手の背） }
+  me(m) { become(m); },
   open({ surface: s, venue, foe, style, noa, top }) {
-    if (woman) woman.root.visible = false; R = foe_; H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
+    rivals(); H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
   async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false }) {
-    if (woman) woman.root.visible = false; R = foe_; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    rivals(); const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && photo !== 'gift';
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' ? 'living' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'venue') { R.root.visible = true; view = 'venue'; rallying(live); return; }
     // 4人のまわりの人を、相手の代わりに立たせる
-    const guest = (name, apron) => { const look = FOLK[name]; if (look.sex) { R.root.visible = false; if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } R = woman; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: spot === 'phone' }); } worn = ''; R.paint({ ...look, apron: apron ? look.apron : null }); R.root.visible = true; R.say = 0; };
+    const guest = (name, apron) => { const look = FOLK[name]; R.root.visible = false; R = look.sex ? her(look) : foe_; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: !!look.sex && spot === 'phone' }); worn = ''; R.paint({ ...look, apron: apron ? look.apron : null }); R.root.visible = true; R.say = 0; };
     const put = (p, x, z, face, pose, mood) => { p.pos.set(x, 0, z); p.goal = p.pos.clone(); p.face = face; pose_(p, pose); p.mood = mood; };
     if (kind === 'tv') { guest('mother', true); put(H, -.52, -6.9, .1, 'tHips', 'focus'); put(R, .56, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
     if (kind === 'photo') {
-      const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
+      const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); still.low = !['slam', 'tour'].includes(photo); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
       const [face, how, mood_, cut] = {
         // 背中。目の前に、これから立つ所が広がる
         start: [0, 'stand', 'focus', [[-.9, 1.5, -11.2], [.5, 1.25, -2], 46]], slam: [0, 'stand', 'focus', [[-.8, .75, -10.6], [.4, 2.9, 2], 62]], tour: [0, 'carry', 'focus', [[.9, .9, -10.4], [-.3, 2.2, 2], 56]], comeback: [0, 'carry', 'focus', [[-1.0, 1.2, -10.2], [.4, 1.5, 0], 48]], own: [0, 'carry', 'smile', [[-1.2, 1.7, -11.5], [.8, 1.7, 0], 48]],
@@ -303,13 +324,13 @@ const stage = window.stage = {
       still.full = true; sound.ready(); const off = day === 'off', hot = day === 'grasp' || day === 'through';
       if (drill === 'spy' || drill === 'rally') { R.root.visible = true; still.at = R.pos; view = drill === 'spy' ? 'spy' : 'court'; const end = T + 3.6; rallying(() => live() && T < end); await until(end + .4); if (!live()) return; ball.hide(); }
       else {
-        const serve = drill === 'serve', run = drill === 'run', back = drill === 'back', kind_ = serve ? 'serve' : back ? 'back' : 'fore', form = { net: 'lunge', run: 'run', back: 'back', serve: 'serve' }[drill] ?? 'fore', side = back ? 1 : -1;
-        const c = V(run ? -1.6 : 0, serve ? OFF.serve[2].y : drill === 'net' ? .9 : 1, drill === 'net' ? -4.5 : -11.5), start = footing(H, kind_, c, form);
-        still.a = serve ? -.75 : run ? .3 : side * .75; still.at = start.clone().lerp(c.clone().setY(0), .3); still.run = run; view = 'drill'; H.pos.copy(start); if (run) H.pos.x = 2.2; H.goal = H.pos.clone();
+        const g = H.hand, serve = drill === 'serve', run = drill === 'run', back = drill === 'back', kind_ = serve ? 'serve' : back ? 'back' : 'fore', form = { net: 'lunge', run: 'run', back: 'back', serve: 'serve' }[drill] ?? 'fore', side = back ? g : -g;
+        const c = V(run ? -1.6 * g : 0, serve ? OFF.serve[2].y * H.tall : drill === 'net' ? .9 : 1, drill === 'net' ? -4.5 : -11.5), start = footing(H, kind_, c, form);
+        still.a = serve ? -.75 * g : run ? .3 * g : side * .75; still.at = start.clone().lerp(c.clone().setY(0), .3); still.run = run; view = 'drill'; H.pos.copy(start); if (run) H.pos.x = 2.2 * g; H.goal = H.pos.clone();
         for (let i = 0; i < 3; i++) {
           const last = i === 2; scale = last ? 1 : 1.25; ball.hide(); H.mood = i ? 'grit' : 'focus'; let t = T + 1.15;
           if (serve) toss = { t0: t - .82, t1: t, c, s: 1 }; else t = pass(V(.6, 1, 11), c, { d: 1.15 });
-          if (run && i) { H.goal = V(2.2, 0, start.z); H.gt = T + .3; } strike(H, kind_, c, t, form); now = { c, kind: kind_ };
+          if (run && i) { H.goal = V(2.2 * g, 0, start.z); H.gt = T + .3; } strike(H, kind_, c, t, form); now = { c, kind: kind_ };
           if (last) { await until(t - .3); if (!live()) return; view = serve ? 'toss' : 'swing'; orbit = 0; scale = .55; }
           await until(t); if (!live()) return; toss = null; H.hit = null; const bad = !last || off; fx.spark(c, bad ? .7 : hot ? 1.9 : 1.3); sound.strike(bad ? 0 : hot ? 2 : 1, false, 0); R.split();
           if (!bad) { ball.hold(c); jolt = .25; if (hot) flash(); scale = .02; await wait(hot ? 150 : 80); if (!live()) return; scale = .7; ball.hot = hot ? 1 : 0; }
@@ -328,10 +349,10 @@ const stage = window.stage = {
     if (drill === 'rest') { lift = .38; size(); H.face = Math.PI; H.pos.set(0, 0, -6); H.goal = H.pos.clone(); H.mood = 'joy'; pose_(H, 'stand'); view = 'home'; return; }
     if (drill === 'rally') { view = 'court'; rallying(live); return; }
     if (drill === 'run') { still.a = .3; still.run = true; view = 'drill'; H.pos.set(-1.2, 0, -10); for (let x = 1.2; live(); x = -x) { H.goal = V(x, 0, -10); H.gt = T + .75; H.mood = 'grit'; await until(T + .9); } return; }
-    const serve = drill === 'serve', side = drill === 'back' ? 1 : -1, form = { spy: 'fore', net: 'lunge' }[drill] ?? drill, z = drill === 'net' ? -4.5 : -11.5, c = V(0, serve ? OFF.serve[2].y : drill === 'net' ? .9 : 1, z * g);
-    still.a = serve ? -.75 : side * .75; still.at = footing(p, serve ? 'serve' : side > 0 ? 'back' : 'fore', c, form).lerp(c.clone().setY(0), .3); view = p === R ? 'spy' : 'drill';
+    const back = drill === 'back', serve = drill === 'serve', side = (back ? 1 : -1) * p.hand, form = { spy: 'fore', net: 'lunge' }[drill] ?? drill, z = drill === 'net' ? -4.5 : -11.5, c = V(0, serve ? OFF.serve[2].y * p.tall : drill === 'net' ? .9 : 1, z * g);
+    still.a = serve ? -.75 * p.hand : side * .75; still.at = footing(p, serve ? 'serve' : back ? 'back' : 'fore', c, form).lerp(c.clone().setY(0), .3); view = p === R ? 'spy' : 'drill';
     while (live()) {
-      const kind = serve ? 'serve' : side > 0 ? 'back' : 'fore', start = footing(p, kind, c, form); if (serve) p.pos.copy(start); let t = T + 2.0; ball.hide();
+      const kind = serve ? 'serve' : back ? 'back' : 'fore', start = footing(p, kind, c, form); if (serve) p.pos.copy(start); let t = T + 2.0; ball.hide();
       if (serve) toss = { t0: t - .82, t1: t, c, s: 1 }; else { p.goal = start; p.gt = T + .8; await until(T + .5); if (!live()) return; t = pass(V(.6 * g, 1, 11 * g), c, { d: 1.35 }); }
       strike(p, kind, c, t, form); await until(t); if (!live()) return; toss = null; fx.spark(c, .8); drive(c, V(side * 2.4 * g, .035, (serve ? 5.6 : 9) * g), .6, .5); await until(T + 1.25);
     }
@@ -350,21 +371,22 @@ const stage = window.stage = {
 
   // 勝負どころ。選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m
   async moment(m) {
-    const live = begin('rally'), c = V(-m.me[0], 1, -m.me[1]), r = V(-m.foe[0], 1, -m.foe[1]); now = { c }; target = null; T = 0; title(m.title, m.score);
+    const live = begin('rally'), g = H.hand, c = V(-m.me[0] * g, 1, -m.me[1]), r = V(-m.foe[0] * g, 1, -m.foe[1]);     // 左利きは、左右を入れ替えて同じ場面にする
+    now = { c }; target = null; T = 0; title(m.title, m.score);
     if (m.turn === 'serving') {
-      c.set(-m.me[0], OFF.serve[2].y, -11.6); place(footing(H, 'serve', c), r.clone().setY(0)); view = 'intro'; now.hit = 2.1; now.kind = 'serve'; strike(H, 'serve', c, now.hit); H.gt = 0;
+      c.set(-m.me[0] * g, OFF.serve[2].y * H.tall, -11.6); place(footing(H, 'serve', c), r.clone().setY(0)); view = 'intro'; now.hit = 2.1; now.kind = 'serve'; strike(H, 'serve', c, now.hit); H.gt = 0;
       toss = { t0: now.hit - .82, t1: now.hit, c, s: 1 }; await until(1.0); if (!live()) return; untitle(); view = 'serve'; await until(1.62);
     } else {
       let t;
       if (m.turn === 'receiving') {
-        const s = V(r.x, OFF.serve[2].y, 11.6); place(V(c.x * .7, 0, -13), footing(R, 'serve', s)); strike(R, 'serve', s, 1.9); R.gt = 0; toss = { t0: 1.08, t1: 1.9, c: s, s: -1 };
+        const s = V(r.x, OFF.serve[2].y * R.tall, 11.6); place(V(c.x * .7, 0, -13), footing(R, 'serve', s)); strike(R, 'serve', s, 1.9); R.gt = 0; toss = { t0: 1.08, t1: 1.9, c: s, s: -1 };
         await until(1.2); if (!live()) return; untitle(); await until(1.9); if (!live()) return; toss = null; pop(R, 1); t = pass(s, c, { d: 1.0, serve: true, h: .1 }); home(R);
       } else {
         const a = V(-sign(c.x) * 1.2, 1, -12.4); place(V(a.x + .6, 0, -12.8), V(r.x * .3, 0, Math.min(12.6, r.z + 3))); strike(H, 'fore', a, .9);
         await until(.9); if (!live()) return; pop(H); t = pass(a, r, { h: 1.2 }); strike(R, kindFor(R, r), r, t); home(H, 0);
         await until(Math.min(t, 1.5)); if (!live()) return; untitle(); await until(t); if (!live()) return; pop(R); t = pass(r, c, { d: 1.5, h: 1.1 }); R.goal = V(r.x * .9, 0, r.z); R.gt = T + 1;
       }
-      now.hit = t; now.kind = c.x < 0 ? 'fore' : 'back'; strike(H, now.kind, c, t); await until(t - .36);
+      now.hit = t; now.kind = c.x * g < 0 ? 'fore' : 'back'; strike(H, now.kind, c, t); await until(t - .36);
     }
     if (!live()) return; scale = .03; if (view !== 'serve') view = 'choice'; post('ask');
   },
@@ -379,7 +401,7 @@ const stage = window.stage = {
     // 1. 目に寄る → 2. 横からゆっくり振り抜く → 3. 当たる瞬間で止める（決め技はここで大きな絵）
     H.mood = 'focus'; H.gaze = 0; await closeup('eyes', 360, live, .012); if (!live()) return;
     // 顔に寄っているあいだに、選んだ打ち方の姿勢と立ち位置へ替える
-    const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y).dy); }
+    const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y, H.tall).dy); }
     view = serve ? 'toss' : 'swing'; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; scale = serve ? .72 : .6; if (hot) rays(true);
     await until(m.hit - .1); if (!live()) return; scale = .3; await until(m.hit); if (!live()) return;
     toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.sweat(skull(H)); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;

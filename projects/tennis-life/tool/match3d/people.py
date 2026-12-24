@@ -127,10 +127,10 @@ def bare(t):
     c = cen(t); x, y = np.abs(c[:, 0]), c[:, 1]
     torso = (y > .65) & (y < 1.40) & (x < .2); sleeve = (y > 1.3) & (y < 1.46) & (x > .1) & (x < .235)
     return ~torso & ~sleeve & (y > .16)
-if not WOMAN: parts['skin'] = trim(body, bare)
+parts['skin'] = trim(body, bare)
 def shell(o, keep, push):
     o = normals(trim(o, keep)); o['p'] = o['p'] + o['n'] * push(o['p'])[:, None]; return normals(o)
-if not WOMAN: parts['band'] = shell(body, lambda t: (np.abs(cen(t)[:, 0]) > .52) & (np.abs(cen(t)[:, 0]) < .59) & (cen(t)[:, 1] > 1.3), lambda p: np.full(len(p), .006))
+parts['band'] = shell(body, lambda t: (np.abs(cen(t)[:, 0]) > .52) & (np.abs(cen(t)[:, 0]) < .59) & (cen(t)[:, 1] > 1.3), lambda p: np.full(len(p), .006))
 
 # ── ウェアを仕立てる道具 ──
 def dense(o):
@@ -174,52 +174,59 @@ def around(x, z):
 TURN = 1 / (2 * np.pi + .7)     # 1周と、継ぎ目の余り
 
 SY = (.86, 1.48); SX = (.12, .33); PY = (.62, 1.12)
-if not WOMAN:
-    # 靴下。甲は靴ひもが見えるように空ける
-    s = clip(clip(weld(dense(trim(body, lambda t: t[:, :, 1].min(1) < .32))), lambda p: .29 - p[:, 1]), lambda p: .045 - p[:, 2] + (p[:, 1] - .10) * .6)
-    s = clip(s, lambda p: p[:, 1] - .05); s['n'] = 0; normals(s); s['p'] += s['n'] * (.004 + .004 * step(s['p'][:, 1], .25, .29))[:, None]; del s['n']; parts['sock'] = finish(s, lambda P: P[:, :, :2] * 0, lambda p: 0 * p[:, 0]); del parts['sock']['sway']
+def straight(s, y, torso):
+    """女性の服。体の線をなぞらず、胸のいちばん出た所からまっすぐ落とす"""
+    p = s['p']; torso = np.maximum(torso, 1 - step(y, 1.10, 1.22)); A = np.linspace(-np.pi, np.pi, 49); Y = np.linspace(1.34, .90, 23); a, d = np.arctan2(p[:, 0], p[:, 2]), np.hypot(p[:, 0], p[:, 2]); r = np.zeros((23, 49)); on = np.abs(p[:, 0]) < .19
+    for i in range(23):
+        for k in range(49): m = on & (np.abs(y - Y[i]) < .02) & (np.abs((a - A[k] + np.pi) % (2 * np.pi) - np.pi) < .12); r[i, k] = np.median(d[m]) if m.any() else 0
+    r = np.maximum.accumulate(np.max([np.roll(r[:, :48], e, 1) for e in (-2, -1, 0, 1, 2)], axis=0), axis=0); r = np.mean([np.roll(r, e, 1) for e in (-2, -1, 0, 1, 2)], axis=0); r = np.c_[r, r[:, :1]]; top = np.maximum(r[:1], r[8:9] * .86); r[:8] = top + (r[8:9] - top) * (np.arange(8) / 8)[:, None]; u, v = np.clip((Y[0] - y) / (Y[0] - Y[-1]) * 22, 0, 21.999), (a + np.pi) / (2 * np.pi) * 47.999; i, k = u.astype(int), v.astype(int); u, v = u - i, v - k
+    to = (r[i, k] * (1 - v) + r[i, k + 1] * v) * (1 - u) + (r[i + 1, k] * (1 - v) + r[i + 1, k + 1] * v) * u; g = torso * step(1.33 - y, 0, .06); p[:, [0, 2]] *= (1 + g * (to * .97 / d - 1))[:, None]; q = p.copy(); relax(s, 110); p[:] = q + (p - q) * (torso * step(1.42 - y, 0, .08))[:, None]
+    return torso
 
-    # ── テニスウェア。体の形から起こし、ならしてから、ゆったり落とす ──
-    s = weld(dense(trim(body, lambda t: (t[:, :, 1].max(1) > .95) & (np.abs(t[:, :, 0]).min(1) < .34))))
-    s = clip(clip(clip(s, lambda p: p[:, 1] - .975), lambda p: .305 - np.abs(p[:, 0])), lambda p: 1.462 + .035 * np.maximum(step(np.abs(p[:, 0]), .03, .07), step(-p[:, 2], 0, .03)) - p[:, 1] - .30 * p[:, 2])
-    s = relax(finer(relax(s, 3)), 5); p = s['p']; torso = 1 - step(np.abs(p[:, 0]), .14, .19); arm = 1 - torso; y = p[:, 1].copy()
-    kx = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.0, 1.06, 1.2, 1.15, 1.0]); kz = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.12, 1.12, 1.2, 1.12, 1.0])
-    p[:, 0] *= 1 + (kx - 1) * torso; p[:, 2] = .018 + (p[:, 2] - .018) * (1 + (kz - 1) * torso); p[:, 1] -= np.maximum(0, 1.16 - y) * .5 * torso
-    s['n'] = 0; normals(s); p += s['n'] * (.011 + .010 * step(1.2 - p[:, 1], 0, .3) * torso + .020 * arm * step(np.abs(p[:, 0]), .16, .30))[:, None]; del s['n']
-    low = step(1.08 - p[:, 1], 0, .18) * torso; p[:, 2] += .026 * low * step(p[:, 2], .02, .10)
-    # 裾の前は、上がる太ももに少し付いていく
-    for S, sx in (('L', 1), ('R', -1)): g = low * .38 * step(p[:, 2], -.02, .08) * step(p[:, 0] * sx, -.05, .05); s['W'] *= (1 - g)[:, None]; s['W'][:, BONE[f'J_Bip_{S}_UpperLeg']] += g
-    def shirtUV(P):
-        a = around(P[:, :, 0], P[:, :, 2] - .018); body_ = np.stack([(a + np.pi) * TURN * .62, (SY[1] - P[:, :, 1]) / (SY[1] - SY[0])], -1)
-        a = around(P[:, :, 2], P[:, :, 1] - 1.397); sl = np.stack([.64 + (a + np.pi) * TURN * .36, (np.abs(P[:, :, 0]) - SX[0]) / (SX[1] - SX[0]) * .49 + np.where(P[:, :, 0].mean(1) > 0, 0, .51)[:, None]], -1)
-        return np.clip(np.where((np.abs(P[:, :, 0]).mean(1) > .172)[:, None, None], sl, body_), 0, 1)
-    parts['shirt'] = finish(s, shirtUV, lambda p: step(1.2 - p[:, 1], 0, .3) * .8 + step(np.abs(p[:, 0]), .17, .30) * .4)
-    # 襟だけは元の服から
-    c = base.part('Body', 'M00_001_01_Tops'); q = c['uv'][c['tri']].mean(1) * 480; c['tri'] = c['tri'][(q[:, 0] > 150) & (q[:, 0] < 330) & (q[:, 1] < 122) & (np.abs(c['p'][c['tri']][:, :, 0]).max(1) < .105)]; c = normals(trim(c)); c['p'] += c['n'] * .004
-    parts['collar'] = c
+# 靴下。甲は靴ひもが見えるように空ける
+s = clip(clip(weld(dense(trim(body, lambda t: t[:, :, 1].min(1) < .32))), lambda p: .29 - p[:, 1]), lambda p: .045 - p[:, 2] + (p[:, 1] - .10) * .6)
+s = clip(s, lambda p: p[:, 1] - .05); s['n'] = 0; normals(s); s['p'] += s['n'] * (.004 + .004 * step(s['p'][:, 1], .25, .29))[:, None]; del s['n']; parts['sock'] = finish(s, lambda P: P[:, :, :2] * 0, lambda p: 0 * p[:, 0]); del parts['sock']['sway']
 
-    # ── ショートパンツ。ズボンを膝の上で切って広げる ──
-    HEM = .645
-    s = clip(weld(dense(base.part('Body', 'M00_001_01_Bottoms'))), lambda p: p[:, 1] - HEM); p = s['p']
-    ax = np.sign(p[:, 0]) * .082; k = 1 + .46 * step(.93 - p[:, 1], 0, .3)
-    r = p[:, 0] - ax; out = np.where(r * ax > 0, k, 1 + (k - 1) * .45); p[:, 0] = ax + r * out; p[:, 2] *= k
-    s['n'] = 0; normals(s); p += s['n'] * (.004 - .020 * step(p[:, 1], .86, .97))[:, None]; del s['n']
-    for S in 'LR': W = s['W']; W[:, BONE[f'J_Bip_{S}_UpperLeg']] += W[:, BONE[f'J_Bip_{S}_LowerLeg']]; W[:, BONE[f'J_Bip_{S}_LowerLeg']] = 0     # 裾がひざに引っぱられないように
-    def shortsUV(P):
-        side = np.where(P[:, :, 0].mean(1) > 0, 1, -1)[:, None]; a = around(P[:, :, 0] * side - .05, P[:, :, 2]); return np.clip(np.stack([(a + np.pi) * TURN, (PY[1] - P[:, :, 1]) / (PY[1] - PY[0])], -1), 0, 1)
-    parts['shorts'] = finish(s, shortsUV, lambda p: step(.9 - p[:, 1], 0, .27) * .7)
+# ── テニスウェア。体の形から起こし、ならしてから、ゆったり落とす ──
+s = weld(dense(trim(body, lambda t: (t[:, :, 1].max(1) > .95) & (np.abs(t[:, :, 0]).min(1) < .34))))
+s = clip(clip(clip(s, lambda p: p[:, 1] - .975), lambda p: .305 - np.abs(p[:, 0])), lambda p: 1.462 + .035 * np.maximum(step(np.abs(p[:, 0]), .03, .07), step(-p[:, 2], 0, .03)) - p[:, 1] - .30 * p[:, 2])
+s = relax(finer(relax(s, 3)), 5); p = s['p']; torso = 1 - step(np.abs(p[:, 0]), .14, .19); arm = 1 - torso; y = p[:, 1].copy()
+if WOMAN: torso = straight(s, y, torso)
+kx = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.0, 1.06, 1.2, 1.15, 1.0]); kz = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.12, 1.12, 1.2, 1.12, 1.0])
+if WOMAN: kx = kz = np.interp(y, [.97, 1.08, 1.34], [1.04, 1.04, 1.0])
+p[:, 0] *= 1 + (kx - 1) * torso; p[:, 2] = .018 + (p[:, 2] - .018) * (1 + (kz - 1) * torso); p[:, 1] -= np.maximum(0, 1.16 - y) * .5 * torso
+s['n'] = 0; normals(s); p += s['n'] * (.011 + .010 * step(1.2 - p[:, 1], 0, .3) * torso + .020 * arm * step(np.abs(p[:, 0]), .16, .30))[:, None]; del s['n']
+low = step(1.08 - p[:, 1], 0, .18) * torso; p[:, 2] += .026 * low * step(p[:, 2], .02, .10)
+# 裾の前は、上がる太ももに少し付いていく
+for S, sx in (('L', 1), ('R', -1)): g = low * .38 * step(p[:, 2], -.02, .08) * step(p[:, 0] * sx, -.05, .05); s['W'] *= (1 - g)[:, None]; s['W'][:, BONE[f'J_Bip_{S}_UpperLeg']] += g
+def shirtUV(P):
+    a = around(P[:, :, 0], P[:, :, 2] - .018); body_ = np.stack([(a + np.pi) * TURN * .62, (SY[1] - P[:, :, 1]) / (SY[1] - SY[0])], -1)
+    a = around(P[:, :, 2], P[:, :, 1] - 1.397); sl = np.stack([.64 + (a + np.pi) * TURN * .36, (np.abs(P[:, :, 0]) - SX[0]) / (SX[1] - SX[0]) * .49 + np.where(P[:, :, 0].mean(1) > 0, 0, .51)[:, None]], -1)
+    return np.clip(np.where((np.abs(P[:, :, 0]).mean(1) > .172)[:, None, None], sl, body_), 0, 1)
+parts['shirt'] = finish(s, shirtUV, lambda p: step(1.2 - p[:, 1], 0, .3) * .8 + step(np.abs(p[:, 0]), .17, .30) * .4)
+# 襟だけは元の服から
+c = man.part('Body', 'M00_001_01_Tops'); q = c['uv'][c['tri']].mean(1) * 480; c['tri'] = c['tri'][(q[:, 0] > 150) & (q[:, 0] < 330) & (q[:, 1] < 122) & (np.abs(c['p'][c['tri']][:, :, 0]).max(1) < .105)]; c = normals(trim(c)); c['p'] += c['n'] * .004
+parts['collar'] = c
+
+# ── ショートパンツ。ズボンを膝の上で切って広げる ──
+HEM = .645
+if WOMAN: s = relax(finer(relax(clip(clip(weld(dense(trim(body, lambda t: (t[:, :, 1].min(1) < 1.0) & (np.abs(t[:, :, 0]).max(1) < .3)))), lambda p: p[:, 1] - HEM), lambda p: .985 - p[:, 1]), 2)), 4)     # 元の服がスカートなので、脚から起こす
+else: s = clip(weld(dense(man.part('Body', 'M00_001_01_Bottoms'))), lambda p: p[:, 1] - HEM)
+p = s['p']; ax = np.sign(p[:, 0]) * .082; k = np.interp(p[:, 1], [.64, .75, .93], [1.42, 1.24, 1.0]) if WOMAN else 1 + .46 * step(.93 - p[:, 1], 0, .3)
+r = p[:, 0] - ax; out = np.where(r * ax > 0, k, 1 + (k - 1) * .45); p[:, 0] = ax + r * out; p[:, 2] *= k
+s['n'] = 0; normals(s); p += s['n'] * (np.full(len(p), .006) if WOMAN else .004 - .020 * step(p[:, 1], .86, .97))[:, None]; del s['n']
+for S in 'LR': W = s['W']; W[:, BONE[f'J_Bip_{S}_UpperLeg']] += W[:, BONE[f'J_Bip_{S}_LowerLeg']]; W[:, BONE[f'J_Bip_{S}_LowerLeg']] = 0     # 裾がひざに引っぱられないように
+def shortsUV(P):
+    side = np.where(P[:, :, 0].mean(1) > 0, 1, -1)[:, None]; a = around(P[:, :, 0] * side - .05, P[:, :, 2]); return np.clip(np.stack([(a + np.pi) * TURN, (PY[1] - P[:, :, 1]) / (PY[1] - PY[0])], -1), 0, 1)
+parts['shorts'] = finish(s, shortsUV, lambda p: step(.9 - p[:, 1], 0, .27) * .7)
 
 # ── 大人の上着と長ズボン。肌は手と首だけ残す ──
 parts['hands'] = trim(body, lambda t: (np.abs(cen(t)[:, 0]) > .54) | (cen(t)[:, 1] > (1.45 if WOMAN else 1.36)) & (np.abs(cen(t)[:, 0]) < .10))
 s = weld(dense(trim(body, lambda t: (t[:, :, 1].max(1) > .88) & (np.abs(t[:, :, 0]).min(1) < .62))))
 s = clip(clip(clip(s, lambda p: p[:, 1] - .905), lambda p: .582 - np.abs(p[:, 0])), lambda p: (1.505 if WOMAN else 1.475) + .035 * np.maximum(step(np.abs(p[:, 0]), .03, .07), step(-p[:, 2], 0, .03)) - p[:, 1] - .30 * p[:, 2])
 s = relax(finer(relax(s, 3)), 6); p = s['p']; y = p[:, 1].copy(); torso = 1 - step(np.abs(p[:, 0]), .14, .19)
-if WOMAN:     # 体の線をなぞらず、胸のいちばん出た所からまっすぐ落とす
-    torso = np.maximum(torso, 1 - step(y, 1.10, 1.22)); A = np.linspace(-np.pi, np.pi, 49); Y = np.linspace(1.34, .90, 23); a, d = np.arctan2(p[:, 0], p[:, 2]), np.hypot(p[:, 0], p[:, 2]); r = np.zeros((23, 49)); on = np.abs(p[:, 0]) < .19
-    for i in range(23):
-        for k in range(49): m = on & (np.abs(y - Y[i]) < .02) & (np.abs((a - A[k] + np.pi) % (2 * np.pi) - np.pi) < .12); r[i, k] = np.median(d[m]) if m.any() else 0
-    r = np.maximum.accumulate(np.max([np.roll(r[:, :48], e, 1) for e in (-2, -1, 0, 1, 2)], axis=0), axis=0); r = np.mean([np.roll(r, e, 1) for e in (-2, -1, 0, 1, 2)], axis=0); r = np.c_[r, r[:, :1]]; top = np.maximum(r[:1], r[8:9] * .86); r[:8] = top + (r[8:9] - top) * (np.arange(8) / 8)[:, None]; u, v = np.clip((Y[0] - y) / (Y[0] - Y[-1]) * 22, 0, 21.999), (a + np.pi) / (2 * np.pi) * 47.999; i, k = u.astype(int), v.astype(int); u, v = u - i, v - k
-    to = (r[i, k] * (1 - v) + r[i, k + 1] * v) * (1 - u) + (r[i + 1, k] * (1 - v) + r[i + 1, k + 1] * v) * u; g = torso * step(1.33 - y, 0, .06); p[:, [0, 2]] *= (1 + g * (to * .97 / d - 1))[:, None]; q = p.copy(); relax(s, 110); p[:] = q + (p - q) * (torso * step(1.42 - y, 0, .08))[:, None]
+if WOMAN:
+    torso = straight(s, y, torso)
 arm = 1 - torso
 kx = np.interp(y, [.90, .97, 1.05, 1.15, 1.25, 1.34], [1.02, 1.05, 1.12, 1.24, 1.17, 1.02]); kz = np.interp(y, [.90, .97, 1.05, 1.15, 1.25, 1.34], [1.06, 1.12, 1.2, 1.26, 1.15, 1.02])
 if WOMAN: kx = kz = np.interp(y, [.90, .96, 1.08, 1.34], [1.0, 1.08, 1.08, 1.02])
@@ -355,11 +362,15 @@ tex = {
     'hairShort': bright(short.image('F00_000_Hair_00')), 'hairBack': None,
 }
 if WOMAN:     # 目の色も後から塗る
+    # 素体が履いている黒い靴下を、すぐ上の脚の色で消す
+    k = np.asarray(tex['skin']).copy(); leg = [slice(0, 245), slice(780, 1024)]
+    for x in leg: k[770:, x] = k[735:765, x].mean(0)
+    k[np.r_[590:810], 240:785] = np.where((k[590:810, 240:785].max(-1) < 90)[..., None], k[760, 120], k[590:810, 240:785]); tex['skin'] = Image.fromarray(k)
     im = tex['iris']; L = np.asarray(im.convert('L'), float); L = np.clip(L / np.percentile(L[np.asarray(im)[:, :, 3] > 200], 97), 0, 1); tex['iris'] = Image.fromarray((L * 255).astype(np.uint8)).convert('RGB'); tex['iris'].putalpha(im.getchannel('A'))
-tex['hands'] = tex['skin'].resize((512, 512), Image.LANCZOS) if WOMAN else tex['skin']; tex['hairSpiky'] = tex['hairShort']; tex['hairPony'] = tex['hairLow'] = tex['hairFront']; h = base.image(G + '_000_HairBack_00').resize((512, 512), Image.LANCZOS); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
+tex['hands'] = tex['skin']; tex['hairSpiky'] = tex['hairShort']; tex['hairPony'] = tex['hairLow'] = tex['hairFront']; h = base.image(G + '_000_HairBack_00').resize((512, 512), Image.LANCZOS); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
 
 if WOMAN:
-    for n in ('shoe', 'jacket', 'pants'): del tex[n]     # 服の絵は people.glb のものを使う
+    for n in ('shirt', 'shorts', 'shoe', 'jacket', 'pants'): del tex[n]     # 服の絵は people.glb のものを使う
     for o in parts.values(): shift(o, -1)
     parts['shoe']['p'][:, 1] -= parts['shoe']['p'][:, 1].min(); pos = own
 
