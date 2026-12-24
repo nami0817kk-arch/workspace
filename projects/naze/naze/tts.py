@@ -23,8 +23,7 @@ SPEED = 1.1
 GAP = 0.3
 
 
-def _say(line: dict) -> str:
-    s = line.get("say") or line["text"]
+def _units(s: str) -> str:
     s = re.sub(r"[【】|]", "", s).replace("\n", "")
     # 数字のあとの単位は読みを決めておく(VOICEVOX は m を「エム」、km² などを英字で読む)
     s = re.sub(r"(\d)km³", r"\1立方キロメートル", s)
@@ -39,8 +38,79 @@ def _query(text: str, style: int) -> dict:
     return json.load(urllib.request.urlopen(urllib.request.Request(url, method="POST"), timeout=60))
 
 
+BREATH = 22         # 「、」で声を止めずに、ひと息で読む長さ(字)
+# 文の頭のこの言葉のあとは、短くても止める
+LEAD_WORDS = ("ところが", "でも", "だから", "しかし", "では", "なぜ", "なのに", "そして", "つまり", "実は", "まず", "次に", "ただし", "ただ")
+
+
+def _reading(s: str, style: int) -> str:
+    return re.sub(r"[^ァ-ヴー]", "", _query(_units(s), style)["kana"])
+
+
+def _can_join(cur: str, nxt: str, style: int) -> bool:
+    if not (re.search(r"[ぁ-ん]$", cur) or re.match(r"[0-9０-９]|およそ|わずか|約", nxt)):
+        return False                 # 漢字・カタカナのあとは並べた語が多いので止める
+    return _reading(cur + nxt, style) == _reading(cur + "、" + nxt, style)
+
+
+def smooth(s: str, style: int = STYLE) -> str:
+    """字幕の改行用の「、」で声が細切れになるのを防ぐ。読みが変わる所・並べた語・文の頭のつなぎ言葉のあとは残し、
+    長い文だけ「〜は」「〜が」「〜て」などの自然な所で切る。"""
+    out = []
+    for sent in re.findall(r"[^。？！?!]*[。？！?!]*", s):
+        parts = sent.split("、")
+        n = len(parts)
+        hard = [False] + [(i == 1 and parts[0] in LEAD_WORDS) or not _can_join(parts[i - 1], parts[i], style) for i in range(1, n)]
+        best = [(0.0, [])] + [None] * n         # best[j]: 先頭から j 個ぶんの、いちばん安い切り方
+        for j in range(1, n + 1):
+            for i in range(j - 1, -1, -1):
+                ln = sum(map(len, parts[i:j]))
+                cost = best[i][0] + 3 * max(0, ln - BREATH) ** 2
+                if i and not hard[i]:           # 自分で選んだ切れ目
+                    prev = parts[i - 1]       # 節の終わりがいちばん自然、次が「は」。目的語や副詞のあとでは切らない
+                    cost += 12 + (0 if re.search(r"(て|り|ば|なら|たら|[うくすつぬむる]と|ので|けど)$", prev) else 4 if prev.endswith("は") else 10 if re.search(r"(が|で)$", prev) else 40)
+                    cost += 20 if ln < 9 else 0
+                if best[j] is None or cost < best[j][0]:
+                    best[j] = (cost, best[i][1] + ["".join(parts[i:j])])
+                if hard[i]:
+                    break
+        out.append("、".join(best[n][1]))
+    return "".join(out)
+
+
+NO_WORDS = {"ノデス", "ノデシタ", "ノワ", "ノガ", "ノオ", "ノモ", "ノカ", "ノニ"}
+
+
+def _merge_no(aps: List[dict]) -> List[dict]:
+    """「遠い/のです」のように離れた「の」を前の語につなぐ(前が平板なら「の」の側の下がり目を使う)。"""
+    out: List[dict] = []
+    for ap in aps:
+        if out and not out[-1].get("pause_mora") and "".join(m["text"] for m in ap["moras"]) in NO_WORDS:
+            a = out[-1]
+            n = len(a["moras"])
+            out[-1] = dict(ap, moras=a["moras"] + ap["moras"], accent=a["accent"] if a["accent"] < n else n + ap["accent"])
+        else:
+            out.append(ap)
+    return out
+
+
+def _voice(text: str, style: int) -> dict:
+    """実際に読ませる audio_query。text は smooth 済みのもの。"""
+    q = _query(_units(text), style)
+    aps = _merge_no(q["accent_phrases"])
+    if len(aps) != len(q["accent_phrases"]):      # つないだら高さと長さを付け直す
+        req = urllib.request.Request(f"{VOICEVOX}/mora_data?speaker={style}", data=json.dumps(aps).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        q["accent_phrases"] = json.load(urllib.request.urlopen(req, timeout=60))
+    return q
+
+
+def _spoken_text(l: dict, style: int) -> str:
+    return smooth(l.get("say") or l["text"], style)
+
+
 def kana(lines: List[dict], style: int = STYLE) -> List[str]:
-    return [f"{l['id']}: {_query(_say(l), style)['kana']}" for l in lines]
+    return [f"{l['id']}: {_query(_units(_spoken_text(l, style)), style)['kana']}" for l in lines]
 
 
 SECTION_GAP = 0.65      # 節の頭(section=True)・問いのあと・結びの前は、ひと呼吸おく
@@ -76,10 +146,12 @@ def _spoken(q: dict) -> float:
 def marks(l: dict, style: int, speed: float) -> Dict[str, float]:
     """行の頭から、その言葉を言い始めるまでの秒。言葉の前までを読ませて長さを測る。"""
     res = {}
-    for k in sync_keys(l):
-        pre = l["text"][: l["text"].index(k)]
+    keys = sync_keys(l)
+    text = smooth(l["text"], style) if keys else ""
+    for k in keys:
+        pre = text[: re.search("、?".join(map(re.escape, k.replace("、", ""))), text).start()]      # 「、」が消えていても見つける
         pre = re.sub(r"[、。,.!?！？\s]+$", "", pre)
-        res[k] = 0.05 + (_spoken(_query(_say(dict(text=pre)), style)) / speed if pre else 0.0)
+        res[k] = 0.05 + (_spoken(_voice(pre, style)) / speed if pre else 0.0)
     return res
 
 
@@ -93,7 +165,7 @@ def synth(lines: List[dict], out: Path, style: int = STYLE, speed: float = SPEED
     for i, l in enumerate(lines):
         if i and (l.get("section") or l.get("style") in ("end", "cta")):
             t += SECTION_GAP - GAP           # 前の行との間を節の間に広げる
-        q = _query(_say(l), style)
+        q = _voice(_spoken_text(l, style), style)
         q.update(speedScale=float(l.get("speed", speed)), outputSamplingRate=sr, prePhonemeLength=0.05, postPhonemeLength=0.05)
         req = urllib.request.Request(f"{VOICEVOX}/synthesis?speaker={style}", data=json.dumps(q).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
