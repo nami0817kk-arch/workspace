@@ -74,7 +74,7 @@ export class Player {
       x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x); o.userData.ink = x;
     }
     this.racket = racket(L.frame); this.root.add(this.racket); this.paint(L);
-    Object.assign(this, { pos: this.root.position, face: 0, dir: 0, speed: 0, kind: 'fore', t: 9, w: 0, wl: 0, ph: 0, idle: Math.random() * 9, mood: 'focus', hop: 9, eyes: null, feet: {}, gaze: 0, yaw: 0, pitch: 0, blinkAt: 1 });
+    Object.assign(this, { form: 'fore', dy: 0, pos: this.root.position, face: 0, dir: 0, speed: 0, kind: 'fore', t: 9, w: 0, wl: 0, ph: 0, idle: Math.random() * 9, mood: 'focus', hop: 9, eyes: null, feet: {}, gaze: 0, yaw: 0, pitch: 0, blinkAt: 1 });
     this.feel = Object.fromEntries(FACES.map(n => [n, 0])); this.lag = { hair: { v: V() }, cloth: { v: V() } };
   }
   // 相手ごとに髪型と色を替える
@@ -84,7 +84,8 @@ export class Player {
     for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', iris: 'eye' })) M[n].color.set(L[k]);
     for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame);
   }
-  swing(kind, before) { this.kind = kind; this.t = -before; }
+  // kind は体のどちら側か、form は打ち方の表（pose.js）、dy はふだんより高い・低い球
+  swing(kind, before, form = kind, dy = 0) { this.kind = kind; this.form = form; this.dy = dy; this.t = -before; }
   split() { if (this.t > .6 || this.t < -.9) this.hop = 0; }
   // 面の中心
   head() { return this.racket.localToWorld(V(0, .44, 0)); }
@@ -93,12 +94,15 @@ export class Player {
 
   update(dt) {
     const { W, P, off, rest, kind, G } = this; this.t += dt; this.idle += dt; this.hop += dt;
-    const K = STROKE[kind], [on, offAt] = PLANT[kind], t = this.t, v = this.speed, run = smooth(v, .15, 1.3), sp = smooth(v, 3.8, 6), snap = dt < .001;
+    const form = this.form, K = STROKE[form], [on, offAt] = PLANT[form], t = this.t, v = this.speed, run = smooth(v, .15, 1.3), sp = smooth(v, 3.8, 6), snap = dt < .001;
     // 1. 足の運び
     this.ph += dt * (clamp(v / 3.1, .8, 1.6) / CLIP.Jog_Fwd_Loop.time * (1 - sp) + clamp(v / 5.6, .85, 1.35) / CLIP.Sprint_Loop.time * sp);
     gaitAt('Jog_Fwd_Loop', this.ph, G, 1); if (sp > 0) gaitAt('Sprint_Loop', this.ph, G, sp);
     // 2. 打つ姿勢。待っているあいだは小刻みに弾む
-    const a = sample(kind, t), g = i => V(a[i], a[i + 1], a[i + 2]), wu = smooth(t, K[0][0], K[0][0] + .3) * (1 - smooth(t, K.at(-1)[0] - .35, K.at(-1)[0]));
+    const a = sample(form, t), low = Math.max(0, -this.dy), high = Math.max(0, this.dy), near = smooth(t, -.34, -.05) * (1 - smooth(t, .1, .36)), wide = smooth(t, -.6, -.12) * (1 - smooth(t, .16, .6));
+    // 球の高さに合わせる。低ければひざを折って前にかがみ、高ければ伸び上がる
+    a[1] += (low * .42 - high * .2) * wide; a[5] += low * .55 * wide; a[8] += this.dy * near; a[11] += this.dy * (kind === 'back' && form === 'back' ? 1 : .4) * near; a[14] += this.dy * .4 * near;
+    const g = i => V(a[i], a[i + 1], a[i + 2]), wu = smooth(t, K[0][0], K[0][0] + .3) * (1 - smooth(t, K.at(-1)[0] - .35, K.at(-1)[0]));
     const plant = smooth(t, on - .16, on) * (1 - smooth(t, offAt, offAt + .22)), wantL = Math.max(plant, 1 - run), wantU = Math.max(wu, 1 - run, .4);
     this.wl += (wantL - this.wl) * (snap ? 1 : clamp(dt * 16)); this.w += (wantU - this.w) * (snap ? 1 : clamp(dt * 14));
     const wl = this.wl, w = this.w, still = (1 - wu) * (1 - run), beat = this.idle * 7.4, h0 = this.hop;
@@ -120,7 +124,7 @@ export class Player {
     const kk = snap ? 1 : clamp(dt * 13); this.yaw += (ty - this.yaw) * kk; this.pitch += (tp - this.pitch) * kk;
     const lookQ = about(0, 1, 0, this.yaw).multiply(about(1, 0, 0, this.pitch)); this.fk(NECK, chest.clone().slerp(lookQ, .45)); this.fk(HEAD, lookQ);
     // 腕
-    const y = g(13).normalize(), f = g(16), z = f.addScaledVector(y, -f.dot(y)).normalize(), both = kind === 'back' && t > -.75 && t < .7, turned = Q().setFromAxisAngle(UP, this.dir * .3);
+    const y = g(13).normalize(), f = g(16), z = f.addScaledVector(y, -f.dot(y)).normalize(), both = form === 'back' && t > -.75 && t < .7 || form === 'one' && t > -.75 && t < -.16, turned = Q().setFromAxisAngle(UP, this.dir * .3);
     for (const [s, k, o] of [['R', -1, 7], ['L', 1, 10]]) {
       const sh = S(s + '_Shoulder'), ua = S(s + '_UpperArm'), la = S(s + '_LowerArm'), ha = S(s + '_Hand'), goal = g(o), gq = n => turned.clone().multiply(G.q[n]);
       goal.y += bob * .8;
