@@ -24,6 +24,13 @@ Future<void> main() async {
       await prefs.setString('touge', m.message);
     }
   });
+  // 選んだときの小さな振動（sound.js が呼ぶ）
+  await controller.addJavaScriptChannel('Haptic', onMessageReceived: (m) => switch (m.message) {
+        'heavy' => HapticFeedback.heavyImpact(),
+        'medium' => HapticFeedback.mediumImpact(),
+        'light' => HapticFeedback.lightImpact(),
+        _ => HapticFeedback.selectionClick(),
+      });
   await controller.loadFlutterAsset(gameAsset);
   runApp(MaterialApp(
     title: '峠の向こうへ',
