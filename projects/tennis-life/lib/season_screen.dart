@@ -278,8 +278,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ]),
               ),
               Text(
-                  tr('育った町は${_nation.home.label}。遠い大会の費用は${_nation.trip > 1 ? '高め' : _nation.trip < 1 ? '安め' : 'ふつう'}。',
-                      'Your town plays on ${_nation.home.label.en.toLowerCase()}s. Far trips cost ${_nation.trip > 1 ? 'more' : _nation.trip < 1 ? 'less' : 'the usual'}.'),
+                  tr('育った町は${_nation == Nation.japan ? '砂入りの人工芝（球の弾みは土に近い）' : _nation.home.label}。遠い大会の費用は${_nation.trip > 1 ? '高め' : _nation.trip < 1 ? '安め' : 'ふつう'}。',
+                      'Your town plays on ${_nation == Nation.japan ? 'sand-filled turf, which bounces like clay' : '${_nation.home.label.en.toLowerCase()}s'}. Far trips cost ${_nation.trip > 1 ? 'more' : _nation.trip < 1 ? 'less' : 'the usual'}.'),
                   style: _note),
               const SizedBox(height: 18),
               Row(children: [

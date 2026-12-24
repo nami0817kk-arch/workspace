@@ -6,11 +6,11 @@ import 'tour.dart';
 
 /// 主人公の国。違うのは、育った町のコート・遠い大会の費用・名前の候補だけ。
 enum Nation {
-  japan(Say('日本', 'Japan'), Surface.hard, 1, 'ja', [Say('高瀬', 'Takase'), Say('水城', 'Mizuki'), Say('朝比', 'Asahi'), Say('真木', 'Maki')],
+  japan(Say('日本', 'Japan'), Surface.clay, 1.2, 'ja', [Say('高瀬', 'Takase'), Say('水城', 'Mizuki'), Say('朝比', 'Asahi'), Say('真木', 'Maki')],
       [Say('蓮', 'Ren'), Say('湊', 'Minato'), Say('陸', 'Riku'), Say('悠', 'Yu')], [Say('凛', 'Rin'), Say('葵', 'Aoi'), Say('澪', 'Mio'), Say('紬', 'Tsumugi')]),
-  korea(Say('韓国', 'South Korea'), Surface.hard, 1, 'ja', [Say('ハン', 'Han'), Say('ソ', 'Seo'), Say('ユン', 'Yun'), Say('ムン', 'Mun')],
+  korea(Say('韓国', 'South Korea'), Surface.hard, 1.2, 'ja', [Say('ハン', 'Han'), Say('ソ', 'Seo'), Say('ユン', 'Yun'), Say('ムン', 'Mun')],
       [Say('ジユ', 'Jiyu'), Say('ドユン', 'Doyun'), Say('ハジュン', 'Hajun'), Say('シウ', 'Siu')], [Say('ソア', 'Soa'), Say('ハリン', 'Harin'), Say('ジアン', 'Jian'), Say('ミレ', 'Mirae')]),
-  usa(Say('アメリカ', 'United States'), Surface.hard, .9, '', [Say('ハドソン', 'Hudson'), Say('カーヴァー', 'Carver'), Say('ウェルズ', 'Wells'), Say('ブルックス', 'Brooks')],
+  usa(Say('アメリカ', 'United States'), Surface.hard, 1, '', [Say('ハドソン', 'Hudson'), Say('カーヴァー', 'Carver'), Say('ウェルズ', 'Wells'), Say('ブルックス', 'Brooks')],
       [Say('イーサン', 'Ethan'), Say('ケイレブ', 'Caleb'), Say('マイルズ', 'Miles'), Say('オーウェン', 'Owen')], [Say('ハーパー', 'Harper'), Say('クロエ', 'Chloe'), Say('ルビー', 'Ruby'), Say('ヘイゼル', 'Hazel')]),
   brazil(Say('ブラジル', 'Brazil'), Surface.clay, 1.2, '', [Say('カルヴァーリョ', 'Carvalho'), Say('モライス', 'Morais'), Say('バルボーザ', 'Barbosa'), Say('テシェイラ', 'Teixeira')],
       [Say('ルアン', 'Luan'), Say('カイオ', 'Caio'), Say('エンゾ', 'Enzo'), Say('ダヴィ', 'Davi')], [Say('ララ', 'Lara'), Say('イザベラ', 'Isabela'), Say('マヌエラ', 'Manuela'), Say('リヴィア', 'Livia')]),
@@ -43,7 +43,7 @@ enum Nation {
 
 /// 主人公。始めに決めて、一生変わらない。
 class Me {
-  const Me({this.family = const Say('あなた', 'You'), this.given = const Say('', ''), this.woman = false, this.nation = Nation.japan, this.lefty = false, this.likes, this.tall = 180, this.spurt = 13});
+  const Me({this.family = const Say('あなた', 'You'), this.given = const Say('', ''), this.woman = false, this.nation = Nation.usa, this.lefty = false, this.likes, this.tall = 180, this.spurt = 13});
 
   Me.fromJson(Map<String, dynamic> j)
       : family = _say(j['family']),
