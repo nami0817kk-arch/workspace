@@ -263,20 +263,22 @@ async function rallying(live) {
 }
 const stage = window.stage = {
   open({ surface: s, venue, foe, style, noa, top }) {
-    if (woman) woman.root.visible = false; R = foe_; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
+    if (woman) woman.root.visible = false; R = foe_; H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
   async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false }) {
     if (woman) woman.root.visible = false; R = foe_; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    // 家ではラケットを持たない
+    H.racket.visible = kind !== 'tv' && photo !== 'gift';
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' ? 'living' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'venue') { R.root.visible = true; view = 'venue'; rallying(live); return; }
     // 4人のまわりの人を、相手の代わりに立たせる
     const guest = (name, apron) => { const look = FOLK[name]; if (look.sex) { R.root.visible = false; if (!woman) { woman = new Player(look); woman.max = 7.2; scene.add(woman.root); } R = woman; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: spot === 'phone' }); } worn = ''; R.paint({ ...look, apron: apron ? look.apron : null }); R.root.visible = true; R.say = 0; };
     const put = (p, x, z, face, pose, mood) => { p.pos.set(x, 0, z); p.goal = p.pos.clone(); p.face = face; pose_(p, pose); p.mood = mood; };
-    if (kind === 'tv') { guest('mother', true); put(H, -.62, -6.9, .1, 'tHips', 'focus'); put(R, .62, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
+    if (kind === 'tv') { guest('mother', true); put(H, -.52, -6.9, .1, 'tHips', 'focus'); put(R, .56, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
     if (kind === 'photo') {
       const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
       const [face, how, mood_, cut] = {
