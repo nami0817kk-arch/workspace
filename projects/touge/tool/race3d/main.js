@@ -20,6 +20,10 @@ export const LOOKS = {
   hayase: { ...GREEN, hair: 0x7a4630, eye: 0x6a3222, style: 'hairShort', num: '45', tall: .97, base: { joy: .10 } },
   asahina: { ...GREEN, hair: 0xd2d2d0, eye: 0xb08a35, style: 'hairShort', flip: true, num: '46', tall: .96, build: -.004 },
   kijima: { ...GREEN, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xf3dcc8, num: '43', build: .009, tall: 1.03 },
+  iguchi: { ...GREEN, hair: 0xb08a5e, eye: 0x6b7a4a, style: 'hairShort', num: '42', tall: 1.01 },
+  togawa: { ...GREEN, hair: 0x23304a, eye: 0x4f6d92, style: 'hairShort', flip: true, num: '44', tall: .99, build: -.003 },
+  kusunoki: { ...GREEN, hair: 0x5a3a26, eye: 0x4a3426, style: 'hairSpiky', skin: 0xf0d6bc, num: '48', tall: 1.07, build: .013 },
+  ashida: { ...GREEN, hair: 0xe07a35, eye: 0x3f8f5a, style: 'hairSpiky', flip: true, num: '49', tall: .95, base: { joy: .15 } },
   ogochi: { kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, eye: 0x3f8fd0, style: 'hairSpiky', num: '9', build: .012, tall: 1.05 },
   kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
   matteo: { kind: 1, main: 0xf2c21c, sub: 0x2a2a2a, dark: 0x6b5410, cap: 0xffffff, capLine: 0xf2c21c, frame: 0x2a2a2a, accent: 0xf2c21c, hair: 0x4a2c20, eye: 0xb0702a, style: 'hairSpiky', skin: 0xe6bf9c, num: '21' },
@@ -165,7 +169,7 @@ async function make(canvas, over) {
   }
   function set(o) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
-    Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who('hero' + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
+    Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく

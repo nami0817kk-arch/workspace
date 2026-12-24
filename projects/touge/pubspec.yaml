@@ -1,9 +1,9 @@
 name: touge
-description: "峠の向こうへ — 自転車ロードレースの人生ゲーム（WebView で動かす入れ物）"
+description: "峠の向こうへ — 自転車部の監督になって学校を強くするゲーム（WebView で動かす入れ物）"
 publish_to: 'none'
 
 # ビルド番号（+N）は TestFlight に上げるたびに1つ上げる。同じ番号は二度上げられない
-version: 0.9.0+10
+version: 0.10.0+11
 
 environment:
   sdk: ^3.13.2
