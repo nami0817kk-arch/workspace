@@ -1,0 +1,117 @@
+# 物語完結型ショート 秀吉10if s3（2026-12-23）。本編 scripts/hideyoshi10-if-story.yaml（12/28 12:00 公開、https://youtu.be/FuGSyAKqef4）の第4章（分岐1 朝鮮の戦は続いたのか）・第3章（引き揚げ）から。12/29 13:30 に予約。
+# 形式は hidetada_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（豊臣秀吉if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hideyoshi10-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hideyoshi10-if/short/）、
+#   実在の絵は額の板（hideyoshi10if_vboard_korea・muneshige・map・hideyoshi.jpg）。新しい絵は作らない。
+# 切り口：死の3か月足らず前、来年大軍を送ると命じていた（14・01）→ 3月13日、立花宗茂たちへの朱印状（11）→ 来年は朝鮮の都まで、兵粮と玉薬（11）
+#   → 前には2年か3年に一度ずつ遼東の境目まで焼き働きのつもり（12）→ 5月22日の朱印状でも来年は大軍（14）→ 8月18日 伏見城で死去（01）→ 4日後、2人の使いが和睦の筋を起請文に（15）
+#   → 10月から引き揚げ、12月には兵を引いた（18）→ もしも → 問い。
+# 単一の出どころ：3月13日・5月22日の朱印状・8月22日の起請文は日本戦史の載せる文書だけ（本編と同じく「朱印状」「誓いの文」と言う）。
+# 計算：慶長3年＝1598年。5月22日→8月18日＝2か月26日（慶長3年に閏月なし）→「3か月足らず前」。8月18日→22日＝4日後。翌年＝慶長4年＝1599年。
+# もしも：最後から2行目だけ。本編の分岐1「慶長4年、1599年に、大軍が海を渡ったかもしれません」の範囲で。
+# 季節：3月13日＝春（G03 は春の若葉）、8月＝秋のはじめ（G04・G11 は秋）、10〜12月＝冬（G05 は冬、雪なし）。季節は言わない。
+# 理解テスト：①豊臣秀吉が、朝鮮にいる武将たちに出した命令の話 ②慶長3年（1598）3月と5月、朱印状で ③来年は大軍を送り、朝鮮の都まで攻めさせると命じた ④その年の8月に秀吉は亡くなり、4日後には和睦の話に、12月には兵を引いた
+title: 豊臣秀吉｜来年、また大軍を送る
+yt_title: 豊臣秀吉は死の3か月足らず前、朝鮮の武将たちに「来年は大軍を送る」と命じていた　慶長3年の朱印状
+description: |-
+  豊臣秀吉は、亡くなる3か月足らず前、朝鮮の武将たちに、来年、大軍を送る、と命じていました。
+
+  慶長3年、1598年の3月13日。秀吉は朝鮮にいる立花宗茂たちに朱印状を送ります。来年は軍勢を渡して、朝鮮の都までも攻めさせる。兵の食糧と玉薬をたくさん用意して、陣にいよ。同じ朱印状は、前には2年か3年に一度ずつ軍勢を渡して、遼東の境目まで焼き働きをさせるつもりだった、とも書きます。5月22日の朱印状でも、たびたび言ったように来年は大軍を送る、と書きました。
+
+  8月18日、秀吉は伏見城で亡くなります。その4日後、朝鮮へ向かう2人の使いは、和睦のまとめ方を誓いの文書に書きました。日本の軍勢は10月から引き揚げを始め、その年の12月には朝鮮から兵を引きました。
+
+  出どころ：参謀本部『日本戦史 朝鮮役（文書・補伝）』（1924年）、『山川 日本史小辞典 改訂新版』（山川出版社）「慶長の役」、『精選版 日本国語大辞典』（小学館）「慶長の役」、『デジタル版 日本人名大辞典+Plus』（講談社）。月日は当時の暦のものです。
+
+  本編では、もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#慶長の役', '#朝鮮出兵', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi10-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi10if_story_s3
+header:
+  tag: 豊臣秀吉（天下人）
+  title: 来年、《また大軍を送る》
+now:
+- {at: 3か月足らず前, text: 慶長3年5月22日, point: 1}
+- {at: 慶長3年, text: 慶長3年3月13日, point: 0}
+- {at: 5月22日, text: 慶長3年5月22日, point: 1}
+- {at: 8月18日, text: 8月18日　伏見城, point: 2}
+- {at: 10月から, text: 10月〜12月, point: 3}
+- {at: ここからは, text: もしも（推論）, point: 3}
+timeline:
+- {label: 3/13}
+- {label: 5/22}
+- {label: 8/18}
+- {label: 12月}
+shots:
+  KOR: {kind: real, image: paintings/hideyoshi10if_vboard_korea.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《朝鮮軍陣図屏風》（部分、江戸時代）, must: 朝鮮の城を囲む軍勢の屏風（額）}
+  HYS: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（額）}
+  TAC: {kind: real, image: paintings/hideyoshi10if_vboard_muneshige.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《立花宗茂像》（1643年の原本の写し）, must: 立花宗茂の肖像（額）}
+  G03: {kind: ai, file: hideyoshi10-if/short/G03.jpg, focus: [0.5, 0.0], move: right, must: 春の朝鮮南岸、海に面した丘の日本の城と足軽（天守なし）}
+  MAP: {kind: real, image: paintings/hideyoshi10if_vboard_map.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《文禄・慶長の役 地図》（冨山房）1935年, must: 朝鮮半島と遼東の地図（額）}
+  KORa: {kind: real, image: paintings/hideyoshi10if_vboard_korea.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.8, credit: 実在の絵　《朝鮮軍陣図屏風》（部分、江戸時代）, must: 朝鮮の城の屏風（5月22日、来年は大軍）}
+  G11: {kind: ai, file: hideyoshi10-if/short/G11.jpg, focus: [0.5, 0.0], move: right, must: 夕暮れの伏見の城山（天守なし、秋）}
+  G04: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G04.jpg, focus: [0.4, 0.0], move: left, must: 秋の船着き場、和船に乗り込む2人の使い}
+  G05: {kind: ai, file: hideyoshi10-if/short/G05.jpg, focus: [0.5, 0.0], move: right, must: 冬の朝鮮南岸の浜から沖へ漕ぎ出す和船の群れ（雪なし）}
+  M2: {kind: ai, file: hideyoshi10-if/short/M2.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面：海を渡る和船の大船団（金色のセピア）}
+  HYSb: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（問い）}
+lines:
+  # fact: hideyoshi10-14, hideyoshi10-01
+- 語り: "豊臣秀吉は、亡くなる3か月足らず前、｜朝鮮の武将たちに、《来年、大軍を送る》、と命じていた。"
+  shots: [HYS, KOR]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyoshi10-11
+- 語り: "慶長3年、1598年の3月13日。｜秀吉は、朝鮮にいる立花宗茂たちに、朱印状を送る。"
+  shots: [G03, TAC]
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-11
+- 語り: "来年は、軍勢を渡して、朝鮮の都までも攻めさせる。兵の食糧と玉薬を、たくさん用意して、陣にいよ。"
+  shot: G03
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-12
+- 語り: "前には、2年か3年に一度ずつ軍勢を渡して、遼東の境目まで、焼き働きをさせるつもりだった、とも書く。"
+  shot: MAP
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-14
+- 語り: "5月22日の朱印状でも、来年は大軍を送る、と書いた。"
+  shot: KORa
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-01
+- 語り: "8月18日、秀吉は、伏見城で亡くなる。"
+  shot: G11
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-15
+- 語り: "その4日後、朝鮮へ向かう2人の使いは、和睦のまとめ方を、誓いの文書に書いている。"
+  shot: G04
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-18
+- 語り: "日本の軍勢は、10月から引き揚げを始め、その年の12月には、朝鮮から兵を引いた。"
+  shot: G05
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-11, hideyoshi10-14
+- 語り: "ここからは、もしもの話。秀吉が生きていたら、翌年に、大軍が、海を渡る道もありえた。"
+  shot: M2
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、来年また大軍を、という命令に、従えますか。"
+  shot: HYSb
+  tone: 疑問
+  pause: 0.15

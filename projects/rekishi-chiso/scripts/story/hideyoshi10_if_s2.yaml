@@ -1,0 +1,108 @@
+# 物語完結型ショート 秀吉10if s2（2026-12-23）。本編 scripts/hideyoshi10-if-story.yaml（12/28 12:00 公開、https://youtu.be/FuGSyAKqef4）の第2章（秀吉は、家康に何を頼んだのか）・第3章（伏見城の本丸）から。12/29 11:00 に予約。
+# 形式は hidetada_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（豊臣秀吉if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hideyoshi10-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hideyoshi10-if/short/）、家康の肖像は額の板（hideyoshi10if_vboard_ieyasu.jpg）。新しい絵は作らない。
+# 切り口：家康の居場所の書き置きが、残った家で違う（07・09）→ 浅野家の遺言の覚書（06・08）→ 伏見に家康、大坂に秀頼と利家（07）→ 宮部文書の8月5日の覚え（09）
+#   → 家康は3年京に、用があれば秀忠が下る（09）→ 浅野家の覚書に年の限りなし・3年は宮部文書だけ（07・09）→ 8月18日死去、翌年閏3月 利家の死後、家康は伏見城の本丸へ（01・19）→ もしも → 問い。
+# 単一の出どころ：3年は宮部文書の覚えだけ → 「ここで読めた中では」と言う。覚書の年は史料に無いので「病の秀吉が言い置いた」とだけ言う（慶長3年は病の年、03）。
+# 計算：慶長3年＝1598年。翌年＝慶長4年（1599）。
+# もしも：最後から2行目だけ。本編の分岐2「伏見城の主は、秀吉のままです」の範囲で（「かもしれない」に弱める）。
+# 季節：慶長3年8月＝秋のはじめ（G10・G11 は秋）、慶長4年閏3月＝春の終わり（G08 は春）。季節は言わない。
+# 理解テスト：①豊臣秀吉が、家康に伏見を任せた話 ②慶長3年（1598）、病の秀吉が残した書き置き（浅野家の覚書・宮部文書の8月5日の覚え） ③伏見で家康に取り仕切らせ、宮部文書の覚えでは「3年」京にいること、浅野家の覚書には年の限りがない ④秀吉の死の翌年、利家が亡くなると、家康は伏見城の本丸に入った
+title: 豊臣秀吉｜家康への書き置き、3年か、限りなしか
+yt_title: 豊臣秀吉は家康に伏見を任せた　その年数は「3年」か、限りなしか　残った家によって違う秀吉の書き置き
+description: |-
+  豊臣秀吉は、死の前に、家康の居場所を決めていました。ところが、その書き置きは、残った家によって違います。
+
+  慶長3年、1598年。病の秀吉が言い置いたことを書き留めた覚書が、浅野家に伝わっています。伏見には家康がいて諸事を取り仕切る。大坂には秀頼がいるので、前田利家がいて全体の面倒を見る。この覚書に、年の限りはありません。ところが、宮部文書の8月5日付の覚えには、家康は3年、京にいること、用があるときは中納言（秀忠）が下ること、とあります。（3年という数は、調べた中では宮部文書の覚えにしかありません）
+
+  8月18日に秀吉が亡くなり、翌年の閏3月、前田利家が亡くなると、家康は秀吉の築いた伏見城の本丸に入りました。
+
+  出どころ：東京帝国大学文学部史料編纂所『大日本古文書 家わけ第2 浅野家文書』（1906年）、国民精神文化研究所『国史資料集 第3巻』（1943年）、『改訂新版 世界大百科事典』（平凡社）「徳川家康」、『デジタル版 日本人名大辞典+Plus』（講談社）。月日は当時の暦のものです。
+
+  本編では、もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#徳川家康', '#伏見城', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi10-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi10if_story_s2
+header:
+  tag: 豊臣秀吉（天下人）
+  title: 家康への書き置き、《3年か、限りなしか》
+now:
+- {at: 家康の居場所, text: 慶長3年　伏見, point: 0}
+- {at: 8月5日付, text: 慶長3年8月5日, point: 0}
+- {at: 8月18日, text: 8月18日　伏見城, point: 1}
+- {at: 翌年の, text: 慶長4年閏3月, point: 2}
+- {at: ここからは, text: もしも（推論）, point: 2}
+timeline:
+- {label: 8月}
+- {label: 8/18}
+- {label: 翌年}
+shots:
+  IEY: {kind: real, image: paintings/hideyoshi10if_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像（額）}
+  HYS: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（額）}
+  R02: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.5, 0.0], move: in, must: 文机に広げた書状と筆（遺言の覚書）}
+  G10: {kind: ai, file: hideyoshi10-if/short/G10.jpg, focus: [0.4, 0.0], move: left, must: 夕暮れの伏見の宇治川と低い城山（伏見には家康）}
+  G06: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G06.jpg, focus: [0.5, 0.0], move: in, must: 大坂城の広間の幼い秀頼と控える武士（大坂には秀頼）}
+  R02b: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.6, 0.0], move: right, must: 文机の書状（宮部文書の覚え）}
+  G10a: {kind: ai, file: hideyoshi10-if/short/G10.jpg, focus: [0.6, 0.0], move: right, must: 伏見の宇治川（家康は3年、京に）}
+  R02a: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.4, 0.0], move: left, must: 書状（残った家で違う）}
+  G11a: {kind: ai, file: hideyoshi10-if/short/G11.jpg, focus: [0.35, 0.0], move: left, must: 夕暮れの伏見の城山（8月18日、秀吉の死）}
+  G08: {kind: ai, file: hideyoshi10-if/short/G08.jpg, focus: [0.5, 0.0], move: in, must: 若葉の伏見城の本丸の櫓門へ向かう武士の列（慶長4年閏3月、春）}
+  M3: {kind: ai, file: hideyoshi10-if/short/M3.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面：伏見城の大広間、上段の老いた秀吉（金色のセピア）}
+  IEYb: {kind: real, image: paintings/hideyoshi10if_vboard_ieyasu.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像（問い）}
+lines:
+  # fact: hideyoshi10-07, hideyoshi10-09
+- 語り: "豊臣秀吉は、死の前に、家康の居場所を決めていた。｜ところが、その書き置きは、《残った家によって違う》。"
+  shots: [HYS, IEY]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyoshi10-03, hideyoshi10-06
+- 語り: "慶長3年、1598年。病の秀吉が言い置いたことを書き留めた覚書が、浅野家に伝わっている。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-07
+- 語り: "伏見には家康がいて、諸事を取り仕切る。｜大坂には秀頼がいるので、前田利家がいて、全体の面倒を見る。"
+  shots: [G10, G06]
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-09
+- 語り: "ところが、宮部文書と呼ばれる文書の、8月5日付の覚えには、こうある。"
+  shot: R02b
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-09
+- 語り: "家康は、《3年》、京にいること。用があるときは、中納言、つまり秀忠が、下ること。"
+  shot: G10a
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-07, hideyoshi10-09
+- 語り: "浅野家の覚書に、年の限りはない。3年という数は、ここで読めた中では、宮部文書の覚えにしかない。"
+  shot: R02a
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-01, hideyoshi10-19
+- 語り: "8月18日、秀吉が亡くなる。｜翌年の閏3月、利家が亡くなると、家康は、伏見城の本丸に入った。"
+  shots: [G11a, G08]
+  tone: 重い
+  pause: 0.12
+- 語り: "ここからは、もしもの話。秀吉が生きていれば、伏見城の主は、秀吉のままだった、と考えられる。"
+  shot: M3
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたなら、どちらの書き置きを、信じますか。"
+  shot: IEYb
+  tone: 疑問
+  pause: 0.15

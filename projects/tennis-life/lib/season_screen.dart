@@ -5,6 +5,8 @@ import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
 import 'match_screen.dart';
+import 'radar.dart';
+import 'stage.dart';
 import 'ui.dart';
 
 String _usd(int v) => '\$${'$v'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}';
@@ -16,6 +18,9 @@ String _month(int m) => english
     : '$m月';
 
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
+
+/// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
+enum _Place { home, practice, events }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -39,14 +44,23 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Coach _coach = Coach.mira;
   Goal _goal = Goal.top300;
 
-  /// 練習を決めて、大会を選んでいる。
-  bool _atEvents = false;
+  _Place _place = _Place.home;
+
+  /// 決めた練習と、選びかけの練習。
   Practice? _practice;
+  Practice _looking = Practice.forehand;
   Effort _effort = Effort.normal;
 
-  /// 選んだ大会。[_job] なら出ずに仕事をする。
-  Event? _event;
-  bool _job = false, _withCoach = false, _withTrainer = false;
+  /// 見ている大会。最後の1枚は、出ずに仕事をする。
+  int _poster = 0;
+  PageController _posters = PageController();
+  bool _withCoach = false, _withTrainer = false;
+
+  @override
+  void dispose() {
+    _posters.dispose();
+    super.dispose();
+  }
 
   void _do(VoidCallback change) {
     setState(change);
@@ -72,7 +86,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.story != null) return _storyView(s);
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
-    return _atEvents ? _eventView(s) : _practiceView(s);
+    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -80,7 +94,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _coverView(Season? s) => AnnotatedRegion(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: nightColor,
+          backgroundColor: deepColor,
           body: Stack(children: [
             Positioned.fill(child: art('cover')),
             const Positioned.fill(
@@ -89,7 +103,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x332b130b), Color(0x002b130b), Color(0xd92b130b)],
+                    colors: [Color(0x33071a2c), Color(0x00071a2c), Color(0xd9071a2c)],
                     stops: [0, .6, 1],
                   ),
                 ),
@@ -101,10 +115,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(tr('テニス\n人生', 'Tennis\nLife Story'),
                       style: bold(58, Colors.white)
-                          .copyWith(height: 1.12, shadows: const [Shadow(color: Color(0x995a2a1a), blurRadius: 14, offset: Offset(0, 2))])),
+                          .copyWith(height: 1.12, shadows: const [Shadow(color: Color(0x990b2239), blurRadius: 14, offset: Offset(0, 2))])),
                   const SizedBox(height: 8),
                   Text(tr('18歳、プロ1年目。', 'Age 18. Your first year as a pro.'),
-                      style: bold(16, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc5a2a1a), blurRadius: 10)])),
+                      style: bold(16, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc0b2239), blurRadius: 10)])),
                   const Spacer(),
                   if (s != null) ...[
                     NextButton(
@@ -253,70 +267,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
         '${tr('疲労', 'Fatigue')} ${s.fatigue.round()}',
       ].join('   ');
 
-  /// 練習と大会を選ぶあいだ、上に固定しておく。順位と次の壁が主役。
-  Widget _header(Season s) {
-    final wall = Wall.next(s.rank), gap = wall?.gap(s.points) ?? 0;
-    const small = TextStyle(fontSize: 13, color: Colors.white, height: 1.4);
-    return Container(
-      color: inkColor,
-      child: SafeArea(
-        bottom: false,
-        child: narrow(Padding(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.bottomLeft,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('18歳 ${_month(s.month)}', 'Age 18, ${_month(s.month)}'), style: small),
-                      Text(tr('世界', 'World No.'), style: bold(16, Colors.white)),
-                    ]),
-                    const SizedBox(width: 10),
-                    Text('${s.rank}', style: digits(56, Colors.white).copyWith(height: .95)),
-                    if (!english) Text('位', style: bold(18, Colors.white)),
-                  ]),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(_usd(s.money), style: digits(26, Colors.white)),
-                Text.rich(TextSpan(style: small, children: [
-                  TextSpan(
-                      text: '${tr('疲労', 'Fatigue')} ${s.fatigue.round()}',
-                      style: s.fatigue > Season.freshLine ? bold(13, const Color(0xffffa58c)) : null),
-                  TextSpan(text: _dot),
-                  TextSpan(
-                      text: _form(s),
-                      style: s.form >= .8
-                          ? bold(13, sunColor)
-                          : s.form <= -.8
-                              ? bold(13, const Color(0xffffa58c))
-                              : null),
-                ])),
-              ]),
-            ]),
-            if (wall != null) ...[
-              const SizedBox(height: 9),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: LinearProgressIndicator(
-                    value: s.points / (s.points + gap), minHeight: 6, backgroundColor: const Color(0xff3b4a58), color: sunColor),
-              ),
-            ],
-            const SizedBox(height: 5),
-            Wrap(alignment: WrapAlignment.spaceBetween, spacing: 14, children: [
-              if (wall != null) Text(tr('あと約$gap点で${wall.rank}位（${wall.label}）', '$gap pts to No. ${wall.rank}: ${wall.label}'), style: small),
-              Text('${Roster.rivalName} ${_rank(s.rivalRank)}', style: s.rivalRank < s.rank ? bold(13, const Color(0xffffa58c)) : small),
-            ]),
-          ]),
-        )),
-      ),
-    );
-  }
-
   String _talent(Season s, Ability a) => s.talentKnown(a) ? '${s.talents[a.index].label}' : tr('？', '?');
 
   String _form(Season s) => s.form >= .8
@@ -328,7 +278,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   Widget _box(List<Widget> children) => Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: const Color(0xffeae2d3), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: const Color(0xffdce8f2), borderRadius: BorderRadius.circular(3)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
       );
 
@@ -471,268 +421,456 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ],
       );
 
-  // ---- 予定 ----
+  // ---- 本拠地 ----
 
-  Widget _practiceView(Season s) {
-    final p = _practice;
-    return page(
-      key: ValueKey('practice${s.slot}'),
-      top: _header(s),
-      bottom: [
-        if (p != null && p != Practice.rest) ...[
-          SegmentedButton<Effort>(
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(
-                backgroundColor: Colors.white, selectedBackgroundColor: inkColor, selectedForegroundColor: Colors.white, side: BorderSide.none),
-            segments: [
-              for (final f in Effort.values)
-                ButtonSegment(value: f, label: Text('${f.label}\n${tr('疲労', 'Fatigue')} +${(p.fatigue * f.tiring).round()}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, height: 1.3))),
+  Widget _homeView(Season s) {
+    final p = _practice, wall = Wall.next(s.rank), gap = wall?.gap(s.points) ?? 0;
+    final news = _news(s);
+    return poster(
+      key: ValueKey('home${s.slot}'),
+      darkText: true,
+      back: [art('home', alignment: const Alignment(0, 1)), sink(const Color(0xf2071a2c), .52, .86)],
+      top: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr('18歳 ${_month(s.month)}・世界', 'Age 18, ${_month(s.month)} · World No.'), style: bold(14)),
+            FittedBox(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                Text('${s.rank}', style: digits(76).copyWith(height: .95)),
+                if (!english) Text('位', style: bold(20)),
+              ]),
+            ),
+            if (wall != null) ...[
+              const SizedBox(height: 6),
+              Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14).copyWith(height: 1.3)),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 150,
+                child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x4010202f), color: blueColor),
+              ),
             ],
-            selected: {_effort},
-            onSelectionChanged: (v) => setState(() => _effort = v.first),
-          ),
+          ]),
+        ),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(_usd(s.money), style: digits(29)),
+          Text(tr('残高', 'Balance'), style: bold(14)),
           const SizedBox(height: 8),
-        ],
-        NextButton(p == null ? tr('練習を1つ選ぶ', 'Pick one practice') : tr('大会選びへ', 'On to the events'),
-            p == null ? null : () => setState(() => _atEvents = true)),
-      ],
-      children: [
-        ..._news(s),
-        _aims(s),
-        Text(tr('練習を選ぶ', 'Pick a practice'), style: bold(22)),
-        if (s.tooTired)
-          Text(tr('疲れすぎて、練習が身につきにくい。体も痛めやすい。', 'Too tired to learn much, and at risk of injury.'), style: bold(14, redColor))
-        else
-          Text(
-              tr('疲労${Season.freshLine}までは試合に響かない。？は、まだ分からない伸びやすさ。',
-                  'Fatigue up to ${Season.freshLine} does not affect matches. "?" is hidden talent.'),
-              style: _note),
-        const SizedBox(height: 10),
-        if (s.flaw case final f?)
-          ArtTile(
-            'reach',
-            title: '${Practice.flaw.label}',
-            space: 16,
-            selected: p == Practice.flaw,
-            onTap: () => setState(() => _practice = Practice.flaw),
-            children: [
-              Text('${flawOf(f)}', style: bold(15, sunColor)),
-              Text(s.exposure >= 2
-                  ? tr('相手に知られ始めた。試合で狙われる。', 'Word is out. Rivals are targeting it.')
-                  : tr('放っておくと、狙ってくる相手が増える。', 'Leave it, and more rivals will target it.')),
-              Text(tr('直ると能力が大きく伸び、決め技を覚える', 'Fixing it brings a big jump and a signature shot')),
-              Text('${tr('残り', 'Left')} ${s.flawLeft}$_dot${_tiredness(Practice.flaw)}'),
-            ],
-          ),
-        for (var i = 0; i < 6; i += 2)
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: _practiceTile(s, Practice.values[i])),
-              const SizedBox(width: 10),
-              Expanded(child: _practiceTile(s, Practice.values[i + 1])),
-            ]),
-          ),
-        for (final q in const [Practice.prepare, Practice.rest])
-          Tile(
-            title: '${q.label}',
-            note: [
-              q == Practice.rest
-                  ? tr('合間の小さな大会にも出ない', 'Also skips the minor events')
-                  : tr('この大会のあいだ、勝負どころが有利になる', 'Better odds on big points for this event'),
-              _tiredness(q),
-            ].join(_dot),
-            selected: q == p,
-            onTap: () => setState(() => _practice = q),
-          ),
-      ],
-    );
-  }
-
-  Widget _eventView(Season s) {
-    final p = _practice!, e = _event;
-    final needsEvent = p == Practice.prepare && _job;
-    final pays = e == null || s.canPay(e, coach: _withCoach, trainer: _withTrainer);
-    final ready = (_job || e != null) && !needsEvent && pays;
-    return page(
-      key: ValueKey('event${s.slot}'),
-      top: _header(s),
+          _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
+          _tag(tr('疲労', 'Fatigue'), '${s.fatigue.round()}', s.fatigue > Season.freshLine ? redColor : inkColor),
+          if (s.flaw case final f?) _tag(tr('課題', 'Flaw'), '${f.label}', redColor),
+          _tag(tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? redColor : inkColor),
+        ]),
+      ]),
       bottom: [
-        NextButton(
-          ready
-              ? e == null
-                  ? tr('仕事をして次の月へ', 'Work and move on')
-                  : tr('${e.title}に出る', 'Enter the ${e.title}')
-              : needsEvent
-                  ? tr('備える大会を選ぶ', 'Pick an event to prepare for')
-                  : !pays
-                      ? tr('お金が足りない', 'Not enough money')
-                      : tr('大会を1つ選ぶ', 'Pick one event'),
-          ready
-              ? () => _do(() {
-                    s.plan(p, e, effort: _effort, withCoach: _withCoach, withTrainer: _withTrainer);
-                    _atEvents = false;
-                    _practice = null;
-                    _event = null;
-                    _effort = Effort.normal;
-                    _job = _withCoach = _withTrainer = false;
-                  })
-              : null,
-        ),
-      ],
-      children: [
-        Text(tr('大会を選ぶ', 'Pick an event'), style: bold(22)),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => setState(() => _atEvents = false),
-            icon: const Icon(Icons.chevron_left, color: blueColor),
-            label: Text('${tr('練習を選び直す：', 'Change practice: ')}${p.label}', style: bold(15, blueColor)),
-          ),
-        ),
-        const SizedBox(height: 4),
-        for (final x in s.stops) ...[
-          _eventTile(s, x),
-          if (x == e && s.coachCan(x))
-            _companion(tr('${s.coach.label}を連れて行く', 'Bring ${s.coach.label}'), tr('相手ごとに癖を1つ見抜く', 'Spots one habit of every opponent'),
-                _withCoach, (v) => _withCoach = v),
-          if (x == e && s.trainerCan(x))
-            _companion(tr('トレーナーを連れて行く', 'Bring the trainer'), tr('試合の疲れが半分になる', 'Halves match fatigue'), _withTrainer,
-                (v) => _withTrainer = v),
-        ],
-        Tile(
-          title: tr('大会に出ず、練習相手の仕事', 'Skip events, work as a hitting partner'),
-          note: tr('疲れない', 'No fatigue'),
-          trailing: Text('+${_usd(Season.jobPay)}', style: digits(22)),
-          selected: _job,
+        if (news.isNotEmpty) ...news,
+        Text(
+            [
+              '${tr('目標：', 'Goal: ')}${s.goal.label}${s.goalMet ? tr('（達成）', ' (done)') : ''}',
+              if (s.deal case final d?) tr('契約：あと${d.until - s.slot}回のうちに${d.target}位', 'Sponsor: No. ${d.target} within ${d.until - s.slot} stops'),
+            ].join('\n'),
+            style: bold(14, Colors.white)),
+        const SizedBox(height: 8),
+        _slab(
+          'shoe',
+          title: p == null ? tr('練習', 'Practice') : '${p.label}',
+          note: p != null
+              ? p == Practice.rest
+                  ? tr('練習を選び直す', 'Change practice')
+                  : tr('${_effort.label}・選び直す', '${_effort.label} · tap to change')
+              : s.flaw != null
+                  ? s.exposure >= 2
+                      ? tr('課題を、相手に知られ始めた', 'Rivals are learning your flaw')
+                      : tr('課題が1つある', 'You have a flaw to fix')
+                  : tr('まず1つ選ぶ', 'Pick one first'),
+          gold: p == null,
           onTap: () => setState(() {
-            _job = true;
-            _event = null;
-            _withCoach = _withTrainer = false;
+            _looking = p ?? (s.flaw != null ? Practice.flaw : Practice.forehand);
+            _place = _Place.practice;
           }),
         ),
-        Text(
-            tr('どれを選んでも、生活費${s.coach.salary > 0 ? 'と給料' : ''} ${_usd(Season.living + s.coach.salary)} がかかる',
-                'Living costs${s.coach.salary > 0 ? ' and salary' : ''} of ${_usd(Season.living + s.coach.salary)} apply either way'),
-            style: _note),
+        const SizedBox(height: 10),
+        _slab(
+          'line',
+          title: tr('大会へ', 'Events'),
+          note: p == null ? tr('練習を決めてから', 'Choose a practice first') : tr('3つから選ぶ', 'Choose one of three'),
+          gold: p != null,
+          onTap: p == null
+              ? null
+              : () => setState(() {
+                    _poster = 0;
+                    _posters.dispose();
+                    _posters = PageController();
+                    _place = _Place.events;
+                  }),
+        ),
       ],
     );
   }
 
-  /// 自分の目標・契約・ライバルとの対戦。壁は上に固定した所にある。
-  Widget _aims(Season s) => _box([
-        Text('${tr('今年の目標：', 'Goal: ')}${s.goal.label}${s.goalMet ? tr('（達成）', ' (done)') : ''}', style: bold(14)),
-        if (s.deal case final d?)
-          Text(tr('契約：あと${d.until - s.slot}回のうちに${d.target}位', 'Sponsor: reach No. ${d.target} within ${d.until - s.slot} stops'), style: bold(14)),
-        Text(
-            tr('ライバル ${Roster.rivalName}に${s.rivalWins}勝${s.rivalLosses}敗', 'Against your rival ${Roster.rivalName}: ${s.rivalWins}-${s.rivalLosses}'),
-            style: _note),
-      ]);
-
-  Widget _companion(String title, String note, bool on, void Function(bool) set) => Tile(
-        title: title,
-        note: '$note$_dot${tr('遠征費 +', 'Travel +')}${_usd(Season.travelWith)}',
-        trailing: Icon(on ? Icons.check_box : Icons.check_box_outline_blank, color: blueColor),
-        onTap: () => setState(() => set(!on)),
+  Widget _tag(String name, String value, Color color) => Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.fromLTRB(16, 4, 10, 4),
+        decoration: const ShapeDecoration(color: Color(0xebffffff), shape: Slant(8)),
+        child: Text.rich(TextSpan(text: '$name ', children: [TextSpan(text: value, style: bold(14, color))]), style: const TextStyle(fontSize: 14, height: 1.35)),
       );
 
-  String _tiredness(Practice p) => '${tr('疲労', 'Fatigue')} ${p.fatigue > 0 ? '+' : '-'}${p.fatigue.abs()}';
+  /// 本拠地の大きなボタン。[gold] は次に押すもの。
+  Widget _slab(String image, {required String title, required String note, required bool gold, VoidCallback? onTap}) {
+    final color = gold ? sunColor : const Color(0xff123a5e), ink = gold ? inkColor : Colors.white;
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Material(
+        shape: const Slant(18),
+        clipBehavior: Clip.antiAlias,
+        color: color,
+        child: Stack(children: [
+          Positioned.fill(left: 90, child: Opacity(opacity: onTap == null ? .35 : 1, child: art(image, alignment: const Alignment(.5, 0)))),
+          Positioned.fill(
+            child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [color, color, color.withValues(alpha: .1)], stops: const [0, .42, 1]))),
+          ),
+          Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 88),
+            padding: const EdgeInsets.fromLTRB(30, 10, 30, 10),
+            alignment: Alignment.centerLeft,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: bold(title.length > 9 ? 20 : 27, ink).copyWith(height: 1.2)),
+              Text(note, style: bold(14, ink)),
+            ]),
+          ),
+          Positioned.fill(child: Material(type: MaterialType.transparency, child: InkWell(onTap: onTap))),
+        ]),
+      ),
+    );
+  }
 
-  Widget _practiceTile(Season s, Practice p) => Pressable(
-        selected: p == _practice,
-        onTap: () => setState(() => _practice = p),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: EdgeInsets.only(right: p == _practice ? 18 : 0), child: Text('${p.label}', style: bold(16).copyWith(height: 1.25))),
-            const SizedBox(height: 4),
-            for (final a in p.abilities)
+  // ---- 練習 ----
+
+  static String _practiceArt(Practice p, Ability? flaw) => switch (p) {
+        Practice.serve => 'smash',
+        Practice.forehand => 'impact',
+        Practice.backhand => 'back',
+        Practice.net => 'volley',
+        Practice.running => 'run',
+        Practice.sparring => 'fist',
+        Practice.prepare => 'noa',
+        Practice.rest => 'home',
+        Practice.flaw => switch (flaw) {
+            Ability.serve => 'smash',
+            Ability.forehand => 'impact',
+            Ability.net => 'volley',
+            Ability.footwork || Ability.stamina => 'run',
+            Ability.mental => 'slump',
+            _ => 'back',
+          },
+      };
+
+  String _why(Season s, Practice p) => switch (p) {
+        Practice.serve => tr('自分のゲームを楽にする', 'Make your own games easy'),
+        Practice.forehand => tr('攻めの中心を磨く', 'Sharpen your main weapon'),
+        Practice.backhand => tr('狙われても崩れない形を作る', 'Hold firm when they target it'),
+        Practice.net => tr('前に出て、早く決める', 'Come forward and finish early'),
+        Practice.running => tr('振られても追いつく足に', 'Legs that reach every ball'),
+        Practice.sparring => tr('競った場面に強くなる', 'Get used to tight matches'),
+        Practice.prepare => tr('この大会のあいだ、勝負どころが有利になる', 'Better odds on big points at this event'),
+        Practice.rest => tr('疲れを抜く。合間の小さな大会にも出ない', 'Recover. You also skip the minor events'),
+        Practice.flaw => '${flawOf(s.flaw!)}',
+      };
+
+  Widget _practiceView(Season s) {
+    final p = _looking, growing = p == Practice.flaw ? [s.flaw!] : p.abilities, small = MediaQuery.sizeOf(context).height < 700;
+    return poster(
+      key: ValueKey('practice${s.slot}'),
+      back: [
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(heightFactor: .72, widthFactor: 1, child: art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75))),
+        ),
+        small ? sink(deepColor, .12, .45) : sink(deepColor, .26, .58),
+      ],
+      top: Align(alignment: Alignment.centerLeft, child: RoundBack(() => setState(() => _place = _Place.home))),
+      bottom: [
+        Text('${p.label}', style: bold(27, Colors.white).copyWith(height: 1.2)),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(_why(s, p), style: const TextStyle(fontSize: 15, height: 1.45)),
+              const SizedBox(height: 4),
+              for (final a in growing)
+                Text.rich(
+                    TextSpan(
+                        text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
+                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, sunColor)), TextSpan(text: '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
+                    style: const TextStyle(fontSize: 14, height: 1.4)),
+              if (p == Practice.flaw)
+                Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
+                    style: const TextStyle(fontSize: 14, height: 1.4)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          Radar(s.abilities, growing, 7 + _effort.gain * 3, size: small ? 140 : 170),
+        ]),
+        if (s.tooTired && p != Practice.rest)
+          Text(tr('疲れすぎて、身につきにくい。体も痛めやすい。', 'Too tired to learn much, and at risk of injury.'), style: bold(14, const Color(0xffffa58c))),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(children: [
+            for (final q in [if (s.flaw != null) Practice.flaw, ...Practice.values.where((q) => q != Practice.flaw)])
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(right: 8),
+                child: _chip('${q.label}', on: q == p, onTap: () => setState(() => _looking = q)),
+              ),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        if (p == Practice.rest)
+          Text('${tr('疲労', 'Fatigue')} -${p.fatigue.abs()}', textAlign: TextAlign.center, style: bold(15, Colors.white))
+        else
+          Row(children: [
+            for (final f in Effort.values)
+              Expanded(
+                child: _chip('${f.label}\n${tr('疲労', 'Fatigue')} +${(p.fatigue * f.tiring).round()}', on: f == _effort, onTap: () => setState(() => _effort = f)),
+              ),
+          ]),
+        const SizedBox(height: 12),
+        NextButton(
+            p == Practice.rest ? tr('この回は休む', 'Rest this time') : tr('この練習に決める', 'Choose this practice'),
+            () => setState(() {
+                  _practice = p;
+                  _place = _Place.home;
+                })),
+      ],
+    );
+  }
+
+  /// 選んだものが白くなる、小さなボタン。
+  Widget _chip(String label, {required bool on, required VoidCallback onTap}) => Semantics(
+        button: true,
+        selected: on,
+        child: Material(
+          color: on ? Colors.white : const Color(0x24ffffff),
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              alignment: label.contains('\n') ? Alignment.center : null,
+              child: Center(widthFactor: 1, child: Text(label, textAlign: TextAlign.center, style: bold(14, on ? inkColor : Colors.white).copyWith(height: 1.3))),
+            ),
+          ),
+        ),
+      );
+
+  // ---- 大会選び ----
+
+  Widget _eventView(Season s) {
+    final p = _practice!, e = _poster < s.stops.length ? s.stops[_poster] : null;
+    final enter = e == null || s.canEnter(e), coach = e != null && _withCoach && s.coachCan(e), trainer = e != null && _withTrainer && s.trainerCan(e);
+    final pays = e == null || s.canPay(e, coach: coach, trainer: trainer), needs = e == null && p == Practice.prepare;
+    void turn(int by) => _posters.animateToPage(_poster + by, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+    return AnnotatedRegion(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: deepColor,
+        body: Stack(children: [
+          PageView(
+            controller: _posters,
+            onPageChanged: (i) => setState(() => _poster = i),
+            children: [for (final x in s.stops) _eventPoster(s, x), _jobPoster(s)],
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Column(children: [
+                Row(children: [
+                  RoundBack(() => setState(() => _place = _Place.home)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(tr('どこで戦う？', 'Where will you play?'),
+                        style: bold(20, Colors.white).copyWith(shadows: const [Shadow(color: Color(0xcc071a2c), blurRadius: 8)])),
+                  ),
+                ]),
+                const Spacer(),
+                narrow(Column(children: [
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    IconButton(
+                        tooltip: tr('前の大会', 'Previous'),
+                        onPressed: _poster == 0 ? null : () => turn(-1),
+                        disabledColor: const Color(0x55ffffff),
+                        color: Colors.white,
+                        icon: const Icon(Icons.chevron_left)),
+                    for (var i = 0; i <= s.stops.length; i++)
+                      Container(width: 24, height: 4, margin: const EdgeInsets.symmetric(horizontal: 4), color: i == _poster ? Colors.white : const Color(0x59ffffff)),
+                    IconButton(
+                        tooltip: tr('次の大会', 'Next'),
+                        onPressed: _poster == s.stops.length ? null : () => turn(1),
+                        disabledColor: const Color(0x55ffffff),
+                        color: Colors.white,
+                        icon: const Icon(Icons.chevron_right)),
+                  ]),
+                  SizedBox(
+                    width: double.infinity,
+                    child: NextButton(
+                      !enter
+                          ? tr('まだ出られない', 'Not eligible yet')
+                          : needs
+                              ? tr('備える大会を選ぶ', 'Pick an event to prepare for')
+                              : !pays
+                                  ? tr('お金が足りない', 'Not enough money')
+                                  : e == null
+                                      ? tr('仕事をして次の月へ', 'Work and move on')
+                                      : tr('${e.title}に出る', 'Enter the ${e.title}'),
+                      !enter || needs || !pays
+                          ? null
+                          : () => _do(() {
+                                s.plan(p, e, effort: _effort, withCoach: coach, withTrainer: trainer);
+                                _place = _Place.home;
+                                _practice = null;
+                                _effort = Effort.normal;
+                                _withCoach = _withTrainer = false;
+                              }),
+                    ),
+                  ),
+                ])),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  /// 大会1枚。上に景色、下に中身。
+  Widget _posterPage(String image, Color color, double x, List<Widget> children) => ColoredBox(
+        color: color,
+        child: Stack(children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: FractionallySizedBox(heightFactor: .56, widthFactor: 1, child: art(image, alignment: Alignment(x, 0))),
+          ),
+          Positioned.fill(child: sink(color, .3, .55)),
+          SafeArea(
+            child: Padding(
+              // 下のボタンのぶんを空ける
+              padding: const EdgeInsets.only(top: 60, bottom: 124),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: SingleChildScrollView(
+                  child: narrow(Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.45),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                    ),
+                  )),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      );
+
+  Widget _eventPoster(Season s, Event e) {
+    final fit = s.style.on(e.surface);
+    Widget number(String name, String value) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name, style: const TextStyle(fontSize: 13)),
+          Text(value, style: digits(33, Colors.white)),
+        ]);
+    return _posterPage(
+      courtArt(e.surface, e.trait),
+      switch (e.surface) { Surface.hard => const Color(0xff0f4f78), Surface.clay => const Color(0xff7c351d), Surface.grass => const Color(0xff1f4d2b) },
+      // 同じ景色が並んでも違って見えるように、大会ごとに見せる所をずらす
+      const [-.6, -.25, .2, .55][e.title.ja.length % 4],
+      [
+        Text(['${e.tier.label}', '${e.surface.label}', e.far ? tr('遠い', 'far') : tr('近い', 'near')].join(_dot), style: bold(15, Colors.white)),
+        Text('${e.title}', style: bold(e.title.ja.length > 9 ? 31 : 38, Colors.white).copyWith(height: 1.15)),
+        const SizedBox(height: 12),
+        Wrap(spacing: 26, runSpacing: 8, children: [
+          number(tr('優勝の点', 'Winner\'s points'), '${e.tier.points.last}'),
+          number(tr('遠征費', 'Travel cost'), _usd(s.costOf(e, coach: _withCoach && s.coachCan(e), trainer: _withTrainer && s.trainerCan(e)))),
+        ]),
+        const SizedBox(height: 10),
+        if (fit != 0) Text(fit > 0 ? tr('得意なコート', 'This surface suits you') : tr('苦手なコート', 'A poor fit for your style')),
+        if (e.trait case final t?) Text('${t.label}${tr('：', ': ')}${t.note}'),
+        if (!s.canEnter(e))
+          Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(15, sunColor))
+        else if (!s.inMain(e))
+          Text(tr('予選から（${_rank(e.tier.mainRank)}以内なら本戦から）', 'Via qualifying (direct entry at ${_rank(e.tier.mainRank)})')),
+        if (s.coachCan(e))
+          _companion(tr('${s.coach.label}を連れて行く', 'Bring ${s.coach.label}'), tr('相手ごとに癖を1つ見抜く', 'Spots one habit of every opponent'), _withCoach,
+              (v) => _withCoach = v),
+        if (s.trainerCan(e))
+          _companion(tr('トレーナーを連れて行く', 'Bring the trainer'), tr('試合の疲れが半分になる', 'Halves match fatigue'), _withTrainer, (v) => _withTrainer = v),
+      ],
+    );
+  }
+
+  Widget _jobPoster(Season s) => _posterPage('practice', const Color(0xff4a4a22), -.3, [
+        Text(tr('大会に出ない', 'Skip the events'), style: bold(15, Colors.white)),
+        Text(tr('練習相手の仕事', 'Work as a hitting partner'), style: bold(english ? 30 : 36, Colors.white).copyWith(height: 1.15)),
+        const SizedBox(height: 12),
+        Text('+${_usd(Season.jobPay)}', style: digits(33, Colors.white)),
+        const SizedBox(height: 10),
+        Text(tr('試合の疲れがたまらない', 'No match fatigue')),
+        Text(
+            tr('生活費${s.coach.salary > 0 ? 'と給料' : ''} ${_usd(Season.living + s.coach.salary)} は、大会に出ても出なくてもかかる',
+                'Living costs${s.coach.salary > 0 ? ' and salary' : ''} of ${_usd(Season.living + s.coach.salary)} apply either way'),
+            style: const TextStyle(fontSize: 14)),
+      ]);
+
+  Widget _companion(String title, String note, bool on, void Function(bool) set) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Semantics(
+          button: true,
+          selected: on,
+          child: Material(
+            color: on ? Colors.white : const Color(0x29ffffff),
+            child: InkWell(
+              onTap: () => setState(() => set(!on)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      // 1つだけのときは、題が能力の名前になっている
-                      if (p.abilities.length > 1) Text('${a.label}', style: const TextStyle(fontSize: 13, height: 1.25)),
-                      Text('${tr('伸び', 'Growth')} ${_talent(s, a)}', style: const TextStyle(fontSize: 12, color: subColor, height: 1.25)),
+                      Text(title, style: bold(15, on ? inkColor : Colors.white)),
+                      Text('$note$_dot+${_usd(Season.travelWith)}', style: TextStyle(fontSize: 13, height: 1.35, color: on ? subColor : Colors.white)),
                     ]),
                   ),
-                  Text('${s.abilities[a.index]}', style: digits(28, blueColor)),
+                  Icon(on ? Icons.check_box : Icons.check_box_outline_blank, color: on ? blueColor : Colors.white),
                 ]),
               ),
-            Text(_tiredness(p), style: const TextStyle(fontSize: 12, color: subColor)),
-          ]),
+            ),
+          ),
         ),
       );
-
-  Widget _eventTile(Season s, Event e) {
-    final enter = s.canEnter(e), pay = s.canPay(e), fit = s.style.on(e.surface);
-    return ArtTile(
-      courtArt(e.surface, e.trait),
-      title: '${e.title}',
-      // 同じ景色が並んでも違って見えるように、大会ごとに見せる所をずらす
-      x: const [-.9, -.35, .3, .85][e.title.ja.length % 4],
-      selected: e == _event,
-      onTap: enter && pay
-          ? () => setState(() {
-                _event = e;
-                _job = false;
-                if (!s.coachCan(e)) _withCoach = false;
-                if (!s.trainerCan(e)) _withTrainer = false;
-              })
-          : null,
-      children: [
-        Text(['${e.tier.label}', e.far ? tr('遠い', 'far') : tr('近い', 'near')].join(_dot)),
-        if (e.trait case final t?) Text('${t.label}${tr('：', ': ')}${t.note}'),
-        if (!enter)
-          Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(14, sunColor))
-        else if (!s.inMain(e))
-          Text(tr('予選から（${_rank(e.tier.mainRank)}以内なら本戦から）', 'Via qualifying (direct entry at ${_rank(e.tier.mainRank)})')),
-        if (enter && !pay) Text(tr('お金が足りない', 'Not enough money'), style: bold(14, sunColor)),
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, children: [
-            Text(['${e.surface.label}', if (fit != 0) fit > 0 ? tr('得意', 'suits you') : tr('苦手', 'a poor fit')].join(_dot), style: bold(14, Colors.white)),
-            Text('${tr('遠征費', 'Cost')} ${_usd(e.cost)}', style: digits(17, Colors.white)),
-            Text(tr('優勝 ${e.tier.points.last}点', 'Win +${e.tier.points.last}'), style: digits(17, Colors.white)),
-          ]),
-        ),
-      ],
-    );
-  }
 
   // ---- 大会 ----
 
   Widget _runView(Season s) {
     final r = s.run!, won = r.champion;
+    if (!r.over) return _versusView(s);
     return page(
       key: ValueKey('run${s.slot}${r.played.length}'),
       banner: Scenery(
-        won ? 'win' : courtArt(r.event.surface, r.event.trait),
+        won ? 'fist' : 'slump',
+        alignment: const Alignment(0, -.75),
         title: won ? tr('優勝！', 'Champion!') : '${r.event.title}',
         sub: won
             ? '${r.event.title}$_dot${tr('${s.titles}つ目のトロフィー', 'Trophy No. ${s.titles}')}'
             : ['${r.event.tier.label}', '${r.event.surface.label}', if (r.event.trait case final t?) '${t.label}'].join(_dot),
         status: _status(s),
-        tall: won,
+        tall: true,
       ),
-      bottom: r.over
-          ? [NextButton(s.slot + 1 < calendar.length ? tr('次の月へ', 'Next month') : tr('1年の終わりへ', 'End of the year'), () => _do(s.leave))]
-          : [
-              NextButton(tr('試合をする', 'Play the match'), () => _openMatch(s)),
-              SideButton(tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip)),
-            ],
+      bottom: [NextButton(s.slot + 1 < calendar.length ? tr('次の月へ', 'Next month') : tr('1年の終わりへ', 'End of the year'), () => _do(s.leave))],
       children: [
         ..._news(s),
-        if (s.gap case final g?)
-          Text(
-              tr('合間の小さな大会：${g.events}大会で${g.wins}勝${g.losses}敗、+${g.points}点${g.titles > 0 ? '。優勝もした' : ''}',
-                  'Minor events in between: ${g.events} played, ${g.wins}-${g.losses}, +${g.points} pts${g.titles > 0 ? ', with a title' : ''}'),
-              style: _note),
+        if (_gapText(s) case final t?) Text(t, style: _note),
         for (final p in r.played) _playedRow(p),
         const SizedBox(height: 14),
-        if (r.over) ..._runResult(s) else _nextMatch(s),
+        ..._runResult(s),
       ],
     );
   }
@@ -754,47 +892,88 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ]),
       );
 
-  Widget _nextMatch(Season s) {
-    final r = s.run!, foe = s.opponent, rival = r.rivalNext;
+  String? _gapText(Season s) => switch (s.gap) {
+        null => null,
+        final g => tr('合間の小さな大会：${g.events}大会で${g.wins}勝${g.losses}敗、+${g.points}点${g.titles > 0 ? '。優勝もした' : ''}',
+            'Minor events in between: ${g.events} played, ${g.wins}-${g.losses}, +${g.points} pts${g.titles > 0 ? ', with a title' : ''}'),
+      };
+
+  /// 対戦の前。上に相手、下に自分。
+  Widget _versusView(Season s) {
+    // 見ている間に、3D のコートを読んでおく
+    Stage.instance.warm();
+    final r = s.run!, foe = s.opponent, rival = r.rivalNext, past = s.met[foe.id];
     final gap = foe.player.overall - s.hero.overall;
-    final past = s.met[foe.id];
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: inkColor, borderRadius: BorderRadius.circular(12)),
-      child: Stack(children: [
-        Positioned(
-          right: rival ? 0 : 6,
-          bottom: rival ? 0 : -46,
-          width: rival ? 146 : 132,
-          height: rival ? 146 : 182,
-          child: rival ? fadeLeft(art('rival')) : art('foe_ready', fit: BoxFit.contain, alignment: Alignment.topCenter),
-        ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: DefaultTextStyle.merge(
-            style: const TextStyle(fontSize: 14, color: Colors.white, height: 1.5),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${tr('次は', 'Next: ')}${r.roundName(r.round)}${rival ? tr('・ライバル対決', ' · Rival match') : ''}', style: bold(15, sunColor)),
-              Text('${foe.player.name}', style: bold(24, Colors.white)),
-              const SizedBox(height: 4),
-              Padding(
-                padding: const EdgeInsets.only(right: 134),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                      '${gap > 4 ? tr('格上', 'Stronger') : gap <= -4 ? tr('格下', 'Weaker') : tr('互角', 'Even')}$_dot'
-                      '${tr('${foe.player.style.label}の型', '${foe.player.style.label} style')}',
-                      style: bold(15, Colors.white)),
-                  Text(past == null ? tr('初対戦', 'First meeting') : tr('対戦 ${past.$1}勝${past.$2}敗', 'Head-to-head ${past.$1}-${past.$2}')),
-                  Text('${foe.intro}'),
-                  const SizedBox(height: 8),
-                  HabitLine(foe.habits, s.knownHabits),
-                ]),
+    const shadow = [Shadow(color: Color(0xff071a2c), blurRadius: 10), Shadow(color: Color(0xff071a2c), blurRadius: 4)];
+    return poster(
+      key: ValueKey('versus${s.slot}${r.played.length}'),
+      back: [
+        LayoutBuilder(builder: (context, box) {
+          final h = box.maxHeight;
+          return Stack(children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: h * .42,
+              child: ClipPath(
+                clipper: const _Half(upper: true),
+                child: rival
+                    ? Transform.scale(scale: 1.35, alignment: const Alignment(0, -.6), child: art('noa', alignment: const Alignment(0, -.7)))
+                    : Stack(fit: StackFit.expand, children: [
+                        art(courtArt(r.event.surface, r.event.trait), alignment: const Alignment(.4, 0)),
+                        const ColoredBox(color: Color(0x33071a2c)),
+                        Transform.translate(
+                          offset: Offset(0, h * .1),
+                          child: Transform.scale(scale: 1.45, alignment: Alignment.topCenter, child: art('foe_ready', fit: BoxFit.contain, alignment: Alignment.topCenter)),
+                        ),
+                      ]),
               ),
-            ]),
-          ),
-        ),
+            ),
+            Positioned(
+              top: h * .27,
+              left: 0,
+              right: 0,
+              height: h * .46,
+              child: ClipPath(clipper: const _Half(upper: false), child: art('home', alignment: const Alignment(0, .1))),
+            ),
+            Positioned.fill(child: sink(deepColor, .42, .66)),
+            Positioned(
+              top: h * .35 - 40,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Transform.rotate(angle: -.16, child: Text('VS', style: bold(62, sunColor).copyWith(height: 1.2, shadows: shadow))),
+              ),
+            ),
+          ]);
+        }),
+      ],
+      top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${r.event.title}$_dot${r.roundName(r.round)}', style: bold(15, Colors.white).copyWith(shadows: shadow)),
+        if (rival) Text(tr('ライバル対決', 'Rival match'), style: bold(15, sunColor).copyWith(shadows: shadow)),
       ]),
+      bottom: [
+        for (final p in r.played)
+          Text('${p.round}  ${p.score}  ${p.won ? tr('勝ち', 'Won') : tr('負け', 'Lost')}', style: bold(14, const Color(0xff8fe0ff))),
+        for (final n in s.news) Text('$n', style: bold(14, Colors.white)),
+        if (_gapText(s) case final t?) Text(t, style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 6),
+        Text('${foe.player.name}', style: bold(30, Colors.white).copyWith(height: 1.2)),
+        Text(
+            [
+              gap > 4 ? tr('格上', 'Stronger') : gap <= -4 ? tr('格下', 'Weaker') : tr('互角', 'Even'),
+              tr('${foe.player.style.label}の型', '${foe.player.style.label} style'),
+              past == null ? tr('初対戦', 'First meeting') : tr('対戦 ${past.$1}勝${past.$2}敗', 'Head-to-head ${past.$1}-${past.$2}'),
+            ].join(_dot),
+            style: bold(15, Colors.white)),
+        Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
+        const SizedBox(height: 6),
+        HabitLine(foe.habits, s.knownHabits),
+        const SizedBox(height: 14),
+        NextButton(tr('試合をする', 'Play the match'), () => _openMatch(s)),
+        SideButton(tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip), color: Colors.white),
+      ],
     );
   }
 
@@ -836,8 +1015,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 : tr('プロの壁は厚かった。それでも、まだ18歳だ。', 'The pro tour hit back hard. But you are only 18.');
     return page(
       key: const ValueKey('end'),
-      banner: Scenery(s.trophies.isNotEmpty ? 'win' : 'cover',
-          title: tr('18歳の1年が終わった', 'Your year at 18 is over'), sub: word, tall: true, alignment: Alignment(0, s.trophies.isNotEmpty ? 0 : .3)),
+      banner: Scenery(s.trophies.isNotEmpty ? 'fist' : 'cover',
+          title: tr('18歳の1年が終わった', 'Your year at 18 is over'), sub: word, tall: true, alignment: Alignment(0, s.trophies.isNotEmpty ? -.75 : .3)),
       bottom: [NextButton(tr('もう一度、1年目から', 'Play the year again'), () => _do(() => _s = null))],
       children: [
         Text(tr('世界の順位', 'World ranking'), style: bold(16)),
@@ -877,4 +1056,21 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ],
     );
   }
+}
+
+/// 対戦の前の、斜めの仕切り。
+class _Half extends CustomClipper<Path> {
+  const _Half({required this.upper});
+  final bool upper;
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width, h = size.height;
+    return Path()
+      ..addPolygon(
+          upper ? [Offset.zero, Offset(w, 0), Offset(w, h * .68), Offset(0, h)] : [Offset(0, h * .335), Offset(w, h * .05), Offset(w, h), Offset(0, h)], true);
+  }
+
+  @override
+  bool shouldReclip(_Half old) => false;
 }

@@ -64,15 +64,34 @@ dt small{display:block;color:var(--soft);font-size:13px;font-weight:500}
 .bar i{display:block;height:100%;background:var(--teal)}
 .bar.w i{background:var(--sun)}.bar.x i{background:var(--red)}.bar.v i{background:var(--plum)}
 .tr{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tr button{background:var(--paper);border:2px solid var(--line);border-radius:11px;padding:8px 11px;text-align:left;line-height:1.3}
-.tr .bar{margin-top:5px}
-.tr button span{display:flex;gap:6px}
-.tr button span b{margin-left:auto}
-.tr em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-radius:4px;padding:1px 5px;align-self:center}
+.tr button{background:var(--paper);border:2px solid var(--line);border-radius:11px;padding:5px 9px;text-align:left;line-height:1.3;min-height:76px;display:flex;flex-direction:column}
+.tr button>span{display:flex;gap:6px;font-size:15px}
+em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-radius:4px;padding:1px 5px;align-self:center;margin-left:5px}
+.tr .get{margin-top:auto;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tr .lit{border-color:var(--sun);background:#fff1de}
 .tr button[aria-pressed=true],.seg button[aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:#fff}
-.tr button[aria-pressed=true] .bar{background:rgba(255,255,255,.35)}
-.tr button[aria-pressed=true] .bar i{background:#fff}
-.tr .all{grid-column:1/-1;text-align:center}
+.tr button[aria-pressed=true] .get{color:#fff}
+.tr .wide{grid-column:1/-1}
+.tr .all{flex-direction:row;align-items:center;justify-content:space-between;min-height:46px;padding:2px 9px}
+.faces{display:flex;min-height:32px;margin:0;flex-wrap:wrap}
+.faces img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid #fff;background:#fff;margin-right:-5px}
+.faces img.on{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun),0 0 10px var(--sun);z-index:1}
+.call{background:var(--paper);border:2px solid var(--line);border-radius:11px;padding:0 9px}.call[open]{grid-column:1/-1}.tr .call .who1{background:none;border:0;padding:4px;min-height:0;align-items:center}.tr .call .who1 span{font-size:13px}
+.call .faces{gap:12px;padding-bottom:8px}.who1{display:flex;flex-direction:column;align-items:center;min-width:52px;font-size:13px}.who1 img{width:46px;height:46px;margin:0}
+.pts{display:flex;gap:6px;font-size:14px}.pts span{background:var(--ink);color:#fff;border-radius:7px;padding:3px 9px}.pts b{margin-left:6px;font-variant-numeric:tabular-nums}
+.pts .leg{background:#a84a00}.pts .body{background:#0d6355}.pts .head{background:var(--plum)}
+.grow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sub3{background:var(--teal);color:#fff;border-radius:9px;min-height:44px;padding:6px 11px;font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}
+.sub3:disabled{background:#d5ddd9;color:#5a6a68}
+.notice{background:var(--ink);color:#fff;border-radius:10px;padding:8px 13px;font-size:14px}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.buy:last-child{border:0}
+.buy .sub3{min-width:112px}.buy>div{flex:1;min-width:0}.buy small{display:block;font-size:13px;color:var(--soft);font-weight:500;line-height:1.4}.buy.dim{opacity:.8}
+.abtop{display:grid!important;grid-template-columns:auto minmax(30px,1fr) 28px;gap:8px;align-items:center;font-size:15px}.num{text-align:right;font-variant-numeric:tabular-nums}
+.gold{color:#8a5a00;background:#ffe9b0;border-radius:5px;padding:0 6px}.bad{color:var(--red)}
+#month{gap:7px;padding-bottom:calc(env(safe-area-inset-bottom) + 60px)}#month>.card{padding:7px 14px}#month .tag{flex:0 1 auto;font-size:14px;padding:4px 10px}
+.dock{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:8px 16px 10px;background:#dff0e8;box-shadow:0 -4px 14px #12343a22;display:flex;flex-direction:column;gap:6px}
+.dock .go{padding:13px}.dock .soft{min-height:42px}.dock .seg button{min-height:44px;padding:6px}
+.mon{white-space:nowrap}.mon small{font:700 16px/1 var(--body);margin-left:6px}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:9px;min-height:44px;padding:4px;line-height:1.25;font-size:15px}
 .push{margin-top:auto}
@@ -136,7 +155,9 @@ ul{margin:6px 0 0;padding-left:1.1em;font-size:15px}
 <script src="three.min.js"></script>
 <script src="races.js"></script>
 <script src="story.js"></script>
+<script src="extra.js"></script>
 <script src="core.js"></script>
+<script src="sound.js"></script>
 <script src="scene.js"></script>
 <script src="ui.js"></script>
 </body>

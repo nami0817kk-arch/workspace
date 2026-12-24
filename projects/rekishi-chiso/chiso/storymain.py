@@ -1958,7 +1958,9 @@ def description(plan: "Plan", config: dict) -> str:
     if maps:                                             # 勢力図の地図データ（CC BY は出典と加工した旨が要る。12-15）
         tail = ["■ 地図"] + maps + [""] + tail
     # 11-06 大奥はメトロポリタン美術館の CC0。どこから取ったかは各行に書くので、見出しに Wikimedia Commons と決めて書かない
-    head = "■ 画面の絵と出典（著作権の切れた作品" + (f"、写真{cc0}点は CC0）" if cc0 else "）")
+    ccby = sum("CC BY" in r for r in rows)               # 12-24 光秀if：CC BY の写真を「著作権の切れた作品」とまとめて書いていた
+    head = ("■ 画面の絵と出典（著作権の切れた作品" + (f"、{cc0}点は CC0" if cc0 else "")
+            + (f"、{ccby}点は CC BY（作者と許諾は各行）" if ccby else "") + "）")
     room = DESC_ROOM - len("\n".join(out + tail)) - len(head) - 4
     pics, used = [head], 0
     for k, row in enumerate(rows):
