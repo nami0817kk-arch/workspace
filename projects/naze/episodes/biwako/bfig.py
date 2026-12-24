@@ -152,7 +152,7 @@ def draw_sec(img, t, c):
                 y = GY - 12 if x < 330 else GY + 14 + (x - 330) * .22
                 d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=A((206, 170, 110)))
             tx(d, (210, 350), "川が運ぶ 土", 42, WHITE, filled)
-            tx(d, (960, float(fill[960]) + 40), "かくれた 厚い泥", 42, (60, 44, 26), cl((dep - 300) / 60) * filled)
+            tx(d, (960, float(fill[960]) + 40), "かくれた 厚い泥", 42, WHITE, cl((dep - 300) / 60) * filled)
         return end(img, c, "しくみを見せる概念図。高さと深さは強調")
     # st 3: 4 つの場所が、順に沈んで、うまる
     xs, ns = (250, 710, 1170, 1630), ("伊賀", "甲賀", "湖東", "いまの琵琶湖")
@@ -212,7 +212,7 @@ def draw_lake(img, t, c):
         d.line([(840, wl), (840, wl + (float(fl[840]) - wl) * k)], fill=A(YEL), width=8)
         for y in (wl, wl + (float(fl[840]) - wl) * k):
             d.line([(818, y), (862, y)], fill=A(YEL), width=8)
-        tx(d, (866, 590), "約104m", 46, YEL, k, anchor="lm")
+        tx(d, (866, 590), "約104m", 46, YEL, k * (1 - cl(s["west"] * 2)), anchor="lm")
     if s["bld"] > .02:
         k = cl(s["bld"])
         h = (float(fl[1010]) - wl) * k
