@@ -34,6 +34,9 @@ def _ap(moras, accent, pause=None):
 def test_merge_no():
     assert [(len(a["moras"]), a["accent"]) for a in tts._merge_no([_ap("トオイ", 3), _ap("ノデス", 2)])] == [(6, 5)]
     assert [(len(a["moras"]), a["accent"]) for a in tts._merge_no([_ap("デル", 1), _ap("ノワ", 2)])] == [(4, 1)]
+    r = tts._merge_no([dict(moras=[dict(text=c) for c in ("ヨ", "ン", "ヒャ", "ク")], accent=1, pause_mora=None), _ap("マンネン", 2)])      # 四百万年は「万」で下げる
+    assert [(len(a["moras"]), a["accent"]) for a in r] == [(8, 5)]
+    assert len(tts._merge_no([_ap("サイサ", 1), _ap("マンネン", 2)])) == 2
     assert len(tts._merge_no([_ap("デル", 1, pause={"vowel_length": 0.3}), _ap("ノワ", 2)])) == 2
 
 

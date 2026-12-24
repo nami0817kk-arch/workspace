@@ -86,12 +86,17 @@ NO_WORDS = {"ノデス", "ノデシタ", "ノワ", "ノガ", "ノオ", "ノモ",
 
 
 def _merge_no(aps: List[dict]) -> List[dict]:
-    """「遠い/のです」のように離れた「の」を前の語につなぐ(前が平板なら「の」の側の下がり目を使う)。"""
+    """「遠い/のです」のように離れた「の」を前の語につなぐ(前が平板なら「の」の側の下がり目を使う)。「四百/万年」も 1 語にして「万」で下げる。"""
     out: List[dict] = []
     for ap in aps:
-        if out and not out[-1].get("pause_mora") and "".join(m["text"] for m in ap["moras"]) in NO_WORDS:
+        word = "".join(m["text"] for m in ap["moras"])
+        num = bool(out) and word.startswith("マンネン") and re.search(r"(ジュウ|[ヒビピ]ャク)$", "".join(m["text"] for m in out[-1]["moras"]))
+        if out and not out[-1].get("pause_mora") and (word in NO_WORDS or num):
             a = out[-1]
             n = len(a["moras"])
+            if num:
+                out[-1] = dict(ap, moras=a["moras"] + ap["moras"], accent=n + 1)
+                continue
             out[-1] = dict(ap, moras=a["moras"] + ap["moras"], accent=a["accent"] if a["accent"] < n else n + ap["accent"])
         else:
             out.append(ap)
