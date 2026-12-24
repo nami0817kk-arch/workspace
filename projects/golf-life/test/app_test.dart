@@ -111,7 +111,8 @@ void main() {
       _size(tester, size);
       await tester.pumpWidget(const GolfLifeApp());
       await _begin(tester);
-      expect(await _live(tester, Random(1)), greaterThanOrEqualTo(32));
+      // いちばん短いのは、高3の9月の一次に落ちて、教える道を選んだとき
+      expect(await _live(tester, Random(1)), greaterThanOrEqualTo(30));
       await tester.scrollUntilVisible(find.text(backToTitle), 200, scrollable: _in(YearEnd, Scrollable).first);
       await _tap(tester, find.text(backToTitle));
       expect(find.textContaining(resumeLife), findsNothing, reason: '終わった人生は残らない');
