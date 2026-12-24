@@ -8,6 +8,7 @@ import 'lesson_view.dart';
 import 'match_screen.dart';
 import 'radar.dart';
 import 'stage.dart';
+import 'talk_view.dart';
 import 'ui.dart';
 
 String _usd(int v) => '\$${'$v'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}';
@@ -96,6 +97,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           key: ObjectKey(l),
           drill: _drill(l.practice, l.ability),
           art: _practiceArt(l.practice, l.ability),
+          noa: l.practice == Practice.prepare || l.practice == Practice.sparring && s.open.contains(Who.noa),
           gains: s.gains,
           onDone: () => setState(() => s.lesson = null));
     }
@@ -103,6 +105,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.finished) return _endView(s);
     if (s.run != null) return _runView(s);
     if (s.story != null) return _storyView(s);
+    if (s.talk case final t?) return TalkView(s, key: ValueKey(t.id), onDone: (r) => _do(() => s.reply(r)));
+    if (s.seeking) return _seekView(s);
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
     return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s) };
@@ -236,6 +240,39 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ],
           ),
       };
+
+  /// コーチと別れたあと、次の人を選ぶ。
+  Widget _seekView(Season s) {
+    final next = [for (final c in [Coach.mira, Coach.dante, Coach.yuna, Coach.alone]) if (!s.left.contains(c)) c];
+    if (!next.contains(_coach)) _coach = next.first;
+    return page(
+      key: const ValueKey('seek'),
+      bottom: [
+        NextButton(
+            _coach == Coach.alone
+                ? tr('しばらく一人で回る', 'Go it alone for now')
+                : tr('${_coach.label.ja.split('・').first}と契約する', 'Sign ${_coach.label.en.split(' ').first}'),
+            () => _do(() => s.hire(_coach))),
+      ],
+      children: [
+        Text(tr('次に、誰と戦うか', 'Who comes next?'), style: bold(28)),
+        Text(tr('残高 ${_usd(s.money)}。別れたコーチは、もう戻らない。', 'You have ${_usd(s.money)}. A coach who left will not return.'), style: _note),
+        const SizedBox(height: 14),
+        for (final c in next) _coachTile(c),
+      ],
+    );
+  }
+
+  /// 毎回、誰か1人がひとこと言う。読まずに進める。
+  Widget _word(Season s) {
+    final w = wordToday(s);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text.rich(
+        TextSpan(text: '${s.nameOf(w.who)}  ', style: bold(14, const Color(0xff8fe0ff)), children: [TextSpan(text: '${w.say}', style: bold(16, Colors.white))]),
+      ),
+    );
+  }
 
   Widget _coachTile(Coach c) {
     final color = switch (c) {
@@ -381,6 +418,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ..._news(s),
         Text('${t.text}', style: const TextStyle(fontSize: 17, height: 1.75)),
         if (t == Story.wall && s.stuck != null) Text(tr('噛み合わなかった練習：${s.stuck!.label}', 'The practice: ${s.stuck!.label}'), style: bold(16, blueColor)),
+        if (t == Story.familyMoney) Text(tr('仕送り：${_usd(s.familyHelp)}', 'They can send ${_usd(s.familyHelp)}'), style: bold(18, blueColor)),
         if (t == Story.sponsor) ...[
           const SizedBox(height: 12),
           Text(tr('目標：4回のうちに世界${(s.rank * .85).round()}位', 'Target: No. ${(s.rank * .85).round()} within 4 stops'), style: bold(18, redColor)),
@@ -494,6 +532,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ]),
       bottom: [
         if (news.isNotEmpty) ...news,
+        _word(s),
         Text(
             [
               '${tr('目標：', 'Goal: ')}${s.goal.label}${s.goalMet ? tr('（達成）', ' (done)') : ''}',

@@ -71,7 +71,7 @@ void main() {
         await press(find.text(tr('大会へ', 'Events')));
       }
 
-      Season fresh() => Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(5));
+      Season fresh() => Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(5))..talk = null;
       await shot('2_plan', fresh());
       await press(find.text(tr('練習', 'Practice')));
       for (final p in Practice.values.where((p) => p != Practice.flaw)) {

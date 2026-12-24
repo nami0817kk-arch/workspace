@@ -148,7 +148,7 @@ enum Story {
   familyMoney(
       Say('家からの電話', 'A call from home'),
       Say('残高が心細い。母は何も聞かずに言った。「少しなら、送れるよ」', 'Money is running out. Your mother does not ask. "We can send you a little," she says.'),
-      Say('\$2,000 を受け取る', 'Accept \$2,000'),
+      Say('仕送りを受け取る', 'Accept the money'),
       Say('自分で何とかする（メンタル +2）', 'I will manage (Mental +2)')),
   familyLosing(
       Say('負けが続いた夜', 'A night after another loss'),

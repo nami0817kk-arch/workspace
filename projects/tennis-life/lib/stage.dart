@@ -110,6 +110,9 @@ class Stage {
     return true;
   }
 
+  /// せりふ1つぶんの身ぶりと表情。
+  void talk(Map<String, Object> line) => _send('talk(${jsonEncode(line)})');
+
   void idle() => _send('idle()');
   void aim(String shot) => _send('aim(${jsonEncode(shot)})');
   void finish(bool won) => _send('finish($won)');
