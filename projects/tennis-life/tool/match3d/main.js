@@ -68,6 +68,8 @@ function move(p, dt) {
   const down = p.wl > .55; if (down && !p.down && p.fast > 2.4) fx.puff(p.pos, surface === 'hard' ? 4 : 14, surface === 'hard' ? .12 : .24, d.clone().multiplyScalar(.9)); if (surface === 'clay' && v > 3 && Math.random() < dt * 9) fx.puff(p.pos, 2, .13); p.down = down; p.fast = Math.max(v, (p.fast || 0) * Math.exp(-dt * 5));
   if (v > .2) { const a = Math.atan2(d.x, d.z) - p.face, w = Math.atan2(Math.sin(a), Math.cos(a)); p.dir += (Math.max(-1.75, Math.min(1.75, w)) - p.dir) * Math.min(1, dt * 12); }
 }
+// 打つ所の奥行き。浅い球には前へ駆け込み、深い球には下がる
+const depth = (short, deep) => { const u = Math.random(); return u < short ? rand(7, 8.8) : u < short + deep ? rand(13.6, 14.6) : rand(11.4, 12.6); };
 // ネットを越えるだけの高さ
 function clear(a, b, h) { if (a.z * b.z >= 0) return h; const u = a.z / (a.z - b.z); return Math.max(h, (1.16 - (a.y + (b.y - a.y) * u)) / (4 * u * (1 - u))); }
 // a から打って、c で相手のラケットに当てる。返すのは当たる時刻
@@ -90,7 +92,7 @@ const near = (p, a, dist, y, up, fov, o = p.pos) => { const f = p.face + a; retu
 const skull = p => p.root.localToWorld(p.P.J_Bip_C_Head.clone());
 const eyeY = p => p.P.J_Bip_C_Head.y + .06;
 const CAM = {
-  rally: () => [V(H.pos.x * .72, 3.3, -20.9), V(H.pos.x * .42, 1.15, -1), 47],
+  rally: () => { const go = (H.pos.z + 12.6) * .6; return [V(H.pos.x * .72, 3.3, -20.9 + go), V(H.pos.x * .42, 1.15, -1 + go), 47]; },
   // 下の欄に隠れないよう、選手を上に寄せる
   idle: () => [V(H.pos.x * .55, 4.7, -22.4), V(H.pos.x * .35, -3.4, 0), 56],
   intro: () => [V(2.6 - Math.min(real, 2) * .5, 1.15, -16.6), V(-.4, 1.4, 6), 46],
@@ -195,6 +197,7 @@ async function closeup(v, ms, live, slow = .05) { const was = scale; scale = slo
 
 // 最後の1打。end は into（決まる）net（ネット）long（長い）
 async function last1({ mine, end }, from, soft, live, thru) {
+  if (mine && from.z > -10) { H.goal = V(H.pos.x * .7, 0, Math.min(-3.2, H.pos.z + 3.5)); H.gt = T + 1; }
   if (end === 'net') { const n = netted(from, live); if (thru) { await thru('rally'); if (!live()) return; } else view = 'rally'; await n; if (!live()) return; sound.bounce(!mine); sound.roar(mine ? .3 : 1); await wait(650); return; }
   if (!mine) {
     if (rival) { await closeup('foe', 420, live); if (!live()) return; view = 'rally'; scale = PACE; }
@@ -235,7 +238,7 @@ const stage = window.stage = {
   async idle() {
     const live = begin('idle'); let p = H, c = V(rand(-1, 1), 1, -12.2); now = target = toss = null; ball.hide(); ball.hot = 0; home(R, rand(-1, 1)); strike(H, 'fore', c, T + 1); await until(T + 1);
     while (live()) {
-      pop(p); const q = p === H ? R : H, to = V(rand(-3, 3), rand(.62, 1.42), (q === H ? -1 : 1) * rand(11.8, 12.8)), t = pass(c, to, { d: rand(1.35, 1.6), h: rand(.9, 1.6) });
+      pop(p); const q = p === H ? R : H, to = V(rand(-3, 3), rand(.62, 1.42), (q === H ? -1 : 1) * depth(.3, .25)), t = pass(c, to, { d: Math.max(rand(1.35, 1.6), q.pos.distanceTo(to) / 5), h: rand(.9, 1.6) });
       strike(q, kindFor(q, to), to, t); home(p); await until(t); p = q; c = to;
     }
   },
@@ -288,7 +291,7 @@ const stage = window.stage = {
         to = beyond(from, tgt.b); const u = (tgt.b.z - from.z) / (to.z - from.z), d = Math.max(tgt.d / u, R.pos.distanceTo(to) / 6.2);
         t = T + d; ball.fly(T, from, tgt.b, T + d * u, to, t, clear(from, tgt.b, tgt.h), .55);
       } else {
-        const close = q === H && net; to = V(-sign(q.pos.x) * (close ? 1.4 : 2.7), close ? 1.15 : rand(.68, 1.4), q === R ? 12.2 : close ? -4.2 : -11.9);
+        const close = q === H && net; to = V(-sign(q.pos.x) * (close ? 1.4 : 2.7), close ? 1.15 : rand(.68, 1.4), q === R ? depth(.3, .3) : close ? -4.2 : -(won ? depth(.75, .1) : depth(.2, .65)));
         t = pass(from, to, { d: Math.max(1.35, q.pos.distanceTo(to) / 5.6), h: 1.1 });
       }
       strike(q, kindFor(q, to), to, t); if (!i) { await thru('rally'); if (!live()) return; } if (p === H && net) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else home(p);
