@@ -121,6 +121,7 @@ class Career {
 
   /// 初めての大会で負けてから、高校に入るまで。
   void _afterKids() {
+    duels[0][1]++;
     _growAll(1);
     beats
       ..add(_childhood(kidsLostTitle, hero.legacy == null ? kidsLostText : heirLostText(hero.legacy!.duel[0], hero.legacy!.duel[1]), 'walk', childTexts[1], _childGrow[1], big: true))
@@ -622,7 +623,6 @@ class Career {
     final rank = t.finalRank, e = t.event, rivalRank = t.rankOf(t.rival);
     final record = Record(e, month, rank, t.me.total, t.rivalWho, rivalRank);
     if (e.mini) {
-      duels[0][1]++;
       _afterKids();
       return;
     }
