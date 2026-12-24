@@ -49,10 +49,11 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   Future<void> _open(double top) async {
-    await _stage.open({
+    await _stage.open(this, {
       'surface': _m.surface.name,
       'indoor': _m.trait == Trait.indoor,
       'foe': _m.opponent.id,
+      'style': _m.foe.style.name,
       'noa': _m.opponent.id == Roster.rivalId,
       'top': top,
     });
@@ -62,7 +63,7 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _stage.stop();
+    _stage.stop(this);
     super.dispose();
   }
 

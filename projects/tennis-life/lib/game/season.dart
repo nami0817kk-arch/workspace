@@ -178,6 +178,7 @@ class Season {
     form = (j['form'] as num).toDouble();
     goalMet = j['goalMet'] as bool;
     comingBack = j['comingBack'] as bool;
+    champion = j['champion'] as bool? ?? false;
     flaw = _by(Ability.values, j['flaw']);
     lastFlaw = _by(Ability.values, j['lastFlaw']);
     pain = _by(Body.values, j['pain']);
@@ -247,6 +248,7 @@ class Season {
           'offeredAt': offeredAt,
         },
         'comingBack': comingBack,
+        'champion': champion,
         'fatigue': fatigue,
         'form': form,
         'goalMet': goalMet,
@@ -344,6 +346,9 @@ class Season {
 
   /// 大けがのあと、まだ大会に戻っていない。
   bool comingBack = false;
+
+  /// 直前の大会で優勝した。本拠地での顔に使う。
+  bool champion = false;
 
   /// 長い離脱のあと、元の順位で出られる残りの大会。
   int protectedLeft = 0, protectedRank = 9999;
@@ -467,6 +472,7 @@ class Season {
     changedTo = null;
     gap = null;
     news = [];
+    champion = false;
     rankBefore = rank;
     final qualifying = event != null && !inMain(event);
     _train(practice, effort);
@@ -774,6 +780,7 @@ class Season {
   /// 大会を終えて次の回へ。
   void leave() {
     if (run == null || !run!.over) throw StateError('大会が終わっていない');
+    champion = run!.champion;
     run = null;
     _next();
   }

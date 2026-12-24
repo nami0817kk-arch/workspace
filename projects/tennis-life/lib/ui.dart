@@ -69,8 +69,8 @@ Widget page({Key? key, Widget? top, Widget? banner, required List<Widget> childr
     );
 
 /// 絵を全面に敷く画面。[top] は上、[bottom] は下に寄せ、入りきらなければ流せる。
-Widget poster({Key? key, required List<Widget> back, Widget? top, required List<Widget> bottom, bool darkText = false}) => AnnotatedRegion(
-      value: darkText ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+Widget poster({Key? key, required List<Widget> back, Widget? top, required List<Widget> bottom}) => AnnotatedRegion(
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: deepColor,
         body: Stack(children: [
@@ -105,6 +105,9 @@ Widget sink(Color color, double from, double to) => DecoratedBox(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: 0), color], stops: [from, to]),
       ),
     );
+
+/// 上の白い字を読めるように、画面の上を暗くする。
+Widget shade(double to) => RotatedBox(quarterTurns: 2, child: sink(const Color(0xd9071a2c), 1 - to, 1));
 
 /// 斜めに切った形。ボタンと大きな札に使う。
 class Slant extends OutlinedBorder {

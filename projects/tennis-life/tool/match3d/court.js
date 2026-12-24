@@ -71,12 +71,12 @@ export function buildCourt(scene) {
       const up = 1.7 + i * .56, back = -.55 - i * .82; put(new THREE.BoxGeometry(len, .56, .84), stepM, 0, up - .14, back);
       for (let k = 0, m = Math.floor(len / .66); k < m; k++) { const px = (k + .5) * .66 - len / 2; if (Math.abs((px + 60) % 9 - 4.5) < .5) continue; chairs.push(V(px, up + .14, back - .05)); if (rnd() < .07) continue; spots[i < 2 ? 1 : 0].push({ p: V(px + (rnd() - .5) * .1, up + .30, back + .02) }); }
     }
-    g.add(people(spots[0]), people(spots[1], true)); const seats = new THREE.InstancedMesh(CHAIR, chairM, chairs.length), M = new THREE.Matrix4(), tint = new THREE.Color(); chairs.forEach((p, i) => { seats.setMatrixAt(i, M.makeTranslation(p)); seats.setColorAt(i, tint.set(pick([0x2f62a8, 0x2f62a8, 0x3a72ba, 0x274f8c]))); }); g.add(seats); const top = 1.7 + rows * .56;
+    crowd.push(people(spots[0]), people(spots[1], true)); g.add(...crowd.slice(-2)); const seats = new THREE.InstancedMesh(CHAIR, chairM, chairs.length), M = new THREE.Matrix4(), tint = new THREE.Color(); chairs.forEach((p, i) => { seats.setMatrixAt(i, M.makeTranslation(p)); seats.setColorAt(i, tint.set(pick([0x2f62a8, 0x2f62a8, 0x3a72ba, 0x274f8c]))); }); g.add(seats); const top = 1.7 + rows * .56;
     if (!x && z > 0) return;     // 奥は空を広く見せる
     const roof = put(new THREE.BoxGeometry(len + 2, .4, 7), roofM, 0, top + 4.2, -rows * .82 + 1); roof.rotation.x = .12;
     for (let i = -2; i <= 2; i++) put(new THREE.BoxGeometry(.26, 5, .26), poleM, i * len / 5, top + 2, -rows * .82 - .6);
   }
-  const CHAIR = mergeGeometries([new THREE.BoxGeometry(.5, .05, .4).translate(0, .16, .06), new THREE.BoxGeometry(.5, .42, .05).rotateX(-.12).translate(0, .38, -.17), new THREE.BoxGeometry(.08, .16, .3).translate(0, .07, .04)]), boards = []; seed = 5;
+  const CHAIR = mergeGeometries([new THREE.BoxGeometry(.5, .05, .4).translate(0, .16, .06), new THREE.BoxGeometry(.5, .42, .05).rotateX(-.12).translate(0, .38, -.17), new THREE.BoxGeometry(.08, .16, .3).translate(0, .07, .04)]), boards = [], crowd = []; seed = 5;
   stand(30, 0, 19.5, Math.PI, 13); stand(42, -11.5, 0, Math.PI / 2, 10); stand(42, 11.5, 0, -Math.PI / 2, 10); stand(30, 0, -28, 0, 9);
   // 照明塔
   const lamp = new THREE.MeshBasicMaterial({ color: 0xfff6dc, fog: false });
@@ -84,7 +84,7 @@ export function buildCourt(scene) {
   // 審判台とベンチ
   const steel = cel(0x2b4b69); for (const x of [-.32, .32]) for (const z of [-.3, .3]) add(new THREE.CylinderGeometry(.03, .03, 1.9, 6), steel, -7.1 + x, .95, z); for (let i = 0; i < 4; i++) box(.05, .05, .6, steel, -6.78, .35 + i * .42, 0); box(.8, .08, .8, steel, -7.1, 1.9, 0, 1); box(.1, .8, .7, steel, -7.45, 2.3, 0, 1);
   // 主審・線審・ボールパーソン。係の人は動かない
-  const NAVY = 0x24406e, KID = 0xf0b13a, staff = (list, from) => scene.add(people(list.map(([x, y, z, turn, uniform]) => ({ p: V(x, y, z), turn, uniform })), true, from, from));
+  const NAVY = 0x24406e, KID = 0xf0b13a, fold = m => { crowd.push(m); scene.add(m); }, staff = (list, from) => fold(people(list.map(([x, y, z, turn, uniform]) => ({ p: V(x, y, z), turn, uniform })), true, from, from));
   staff([[-7.1, 1.98, 0, Math.PI / 2, NAVY]], 'sit'); staff([[7.35, .3, .5, -Math.PI / 2, KID], [-6.3, .3, 1.5, Math.PI / 2, KID]], 'kneel');
   staff([[-9.2, .3, 18.4, Math.PI, KID], [9.2, .3, 18.4, Math.PI, KID], [-6.6, .3, -17.6, 0, KID], [6.6, .3, -17.6, 0, KID], [-7.8, .3, 18.6, Math.PI, NAVY], [7.8, .3, 18.6, Math.PI, NAVY], [9.6, .3, L, -Math.PI / 2, NAVY], [9.6, .3, S, -Math.PI / 2, NAVY]], 'stand');
   // 奥のスタンドの上の旗
@@ -103,7 +103,7 @@ export function buildCourt(scene) {
     const s = SKY[indoor ? 'hall' : 'dusk'], u = sky.material.uniforms, l = LOOK[surface]; drawGround(surface); wall.color.set(l.wall); boards.forEach(m => m.color.set(l.wall).multiplyScalar(4.2));
     u.a.value.set(s.top); u.b.value.set(s.mid); u.c.value.set(s.low); u.glow.value = CROWD.uniforms.uDusk.value = LIGHT.uDusk.value = indoor ? 0 : 1; flags.forEach(m => { m.visible = !indoor; }); LIGHT.uLit.value.setRGB(...s.lit); LIGHT.uShade.value.setRGB(...s.shade); LIGHT.uRim.value.setRGB(...s.rim); scene.fog.color.set(s.haze); CROWD.uniforms.uHaze.value.set(s.haze); clouds.forEach(m => { m.visible = !indoor; });
   };
-  return { dress, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(0, cheer - dt * .22); CROWD.uniforms.uT.value = t; for (const [k, f] of flags.entries()) { const a = f.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(f.userData.p0[i * 3] * 3 - t * 5 + k) * .16 * f.userData.p0[i * 3]); a.needsUpdate = true; } CROWD.uniforms.uCheer.value += (cheer - CROWD.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * (.12 + i * .03); }); } };
+  return { dress, crowd: on => { for (const m of crowd) m.visible = on; }, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(0, cheer - dt * .22); CROWD.uniforms.uT.value = t; for (const [k, f] of flags.entries()) { const a = f.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(f.userData.p0[i * 3] * 3 - t * 5 + k) * .16 * f.userData.p0[i * 3]); a.needsUpdate = true; } CROWD.uniforms.uCheer.value += (cheer - CROWD.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * (.12 + i * .03); }); } };
 }
 
 // ── 土ぼこり・打った瞬間の光 ──

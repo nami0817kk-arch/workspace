@@ -50,7 +50,7 @@ function reach(A, l1, l2, goal, bend) {
   return { d1: mid.clone().sub(A).normalize(), d2: end.sub(mid).normalize(), side };
 }
 const FACES = ['focus', 'grit', 'shout', 'joy', 'regret', 'blink'], EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
-const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f };
+const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus' };
 
 export class Player {
   constructor(look = {}) {
@@ -60,8 +60,8 @@ export class Player {
     this.off = {}; this.up = {}; this.rest = {}; this.W = {}; this.P = {};
     for (const b of this.list) { const n = b.name, p = b === this.B[HIPS] ? null : b.parent.name; this.up[n] = p; this.off[n] = b.position.clone(); this.rest[n] = b.position.clone().add(p ? this.rest[p] : V()); this.W[n] = Q(); this.P[n] = V(); }
     this.G = { q: Object.fromEntries(gait.bones.map(n => [n, Q()])), hip: V() };
-    const hs = this.hairSway = { value: V() }, cs = this.clothSway = { value: V() }, L = this.look, M = this.mat = {}, tex = n => mesh[n].material.map;
-    const skin = [1.1, .92, .92], white = [1.05, 1.05, 1.1], hair = { side: THREE.DoubleSide, sway: hs, shade: [.8, .8, .95], bias: .12, rim: .8 };
+    const hs = this.hairSway = { value: V() }, cs = this.clothSway = { value: V() }, cut = this.cut = { value: 9 }, L = this.look, M = this.mat = {}, tex = n => mesh[n].material.map;
+    const skin = [1.1, .92, .92], white = [1.05, 1.05, 1.1], hair = { side: THREE.DoubleSide, sway: hs, cut, shade: [.8, .8, .95], bias: .12, rim: .8 };
     M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.12, soft: .04, rim: .25 }); M.skin = cel(L.skin, { map: tex('skin'), shade: skin, rim: .4 });
     for (const n of ['shirt', 'shorts', 'shoe']) M[n] = cel(L[n], { map: tex(n), cloth: true, trim: L.trim, side: THREE.DoubleSide, sway: n === 'shoe' ? null : cs, sink: n === 'shorts' ? .06 : 0, shade: white });
     M.collar = cel(L.trim, { side: THREE.DoubleSide, shade: white }); M.sock = cel(0xffffff, { shade: white }); M.band = cel(L.band, { shade: white });
@@ -70,7 +70,7 @@ export class Player {
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
       if (eye || n === 'band') continue;
-      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : n === 'shirt' || n === 'shorts' ? cs : null, sink: n === 'shorts' ? .06 : 0 })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
+      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : n === 'shirt' || n === 'shorts' ? cs : null, sink: n === 'shorts' ? .06 : 0, cut: hairy ? cut : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
       x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x); o.userData.ink = x;
     }
     // こめかみと頬を伝う汗
@@ -85,12 +85,28 @@ export class Player {
     for (let k = 0; k < 7; k++) { const at = y - k * .009, hits = []; for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i) - h.x - x, p.getY(i) - h.y - at), z = p.getZ(i) - h.z; if (d < .016 && z > .01) hits.push([1 / (d + .002) ** 2, z]); } if (!hits.length) break; const w = hits.reduce((s, q) => s + q[0], 0); out.push(V(x, at, hits.reduce((s, q) => s + q[0] * q[1], 0) / w + .003)); }
     return out;
   }
+  // 鉢巻き・帽子・つば。髪の外側を測って、その上にかぶせる
+  gear(kind, color) {
+    for (const m of this.worn ?? []) m.removeFromParent(); this.worn = []; this.cut.value = 9; if (!kind) return;
+    const h = this.rest[HEAD], N = 32, cz = .0, y0 = kind === 'cap' ? .135 : .128, tilt = kind === 'band' ? .02 : .012, rise = a => y0 + Math.cos(a) * tilt, far = new Array(N).fill(0);
+    for (const n of [this.look.style, 'hairBack', 'face']) { const p = this.mesh[n].geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - h.x, z = p.getZ(i) - h.z - cz, a = Math.atan2(x, z), k = (Math.round(a / Math.PI / 2 * N) + N) % N; if (Math.abs(p.getY(i) - h.y - rise(a)) < .022) far[k] = Math.max(far[k], Math.hypot(x, z)); } }
+    // とがった毛先に引っぱられないよう、まわりとならす
+    const mid = i => { const q = [-2, -1, 0, 1, 2].map(k => far[(i + k + N) % N]).filter(Boolean).sort((a, b) => a - b); return q[q.length >> 1] ?? .1; }; let r = far.map((_, i) => mid(i)); for (let k = 0; k < 3; k++) r = r.map((v, i) => (r[(i + N - 1) % N] + v * 2 + r[(i + 1) % N]) / 4);
+    const R = a => { const u = ((a / Math.PI / 2 * N) % N + N) % N, i = Math.floor(u); return r[i] + (r[(i + 1) % N] - r[i]) * (u - i); }, at = (a, up, k) => V(Math.sin(a) * R(a) * k, rise(a) + up, Math.cos(a) * R(a) * k + cz), M = 48;
+    const mat = cel(color, { side: THREE.DoubleSide, shade: [1.05, 1.05, 1.1] }), put = (rows, cols, f) => {
+      const p = [], idx = []; for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) p.push(...f(i / cols, j / rows).toArray()); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i; idx.push(a, a + 1, a + cols + 1, a + 1, a + cols + 2, a + cols + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; m.add(new THREE.Mesh(g, ink(.8))); this.B[HEAD].add(m); this.worn.push(m);
+    };
+    if (kind === 'cap') { this.cut.value = h.y + y0 - .012; put(10, M, (u, v) => { const t = v * Math.PI / 2; return at(u * Math.PI * 2, -.014 + Math.sin(t) * .1, 1.03 * Math.cos(t) ** .7 + .0001); }); }
+    else put(3, M, (u, v) => at(u * Math.PI * 2, -.017 + v * .034, 1.03 + .035 * Math.sin(v * Math.PI)));
+    if (kind !== 'band') put(5, 20, (u, v) => { const a = (u - .5) * 1.9, e = at(a, -.012, 1.03); return e.add(V(0, -.022 * v - .03 * v * (a / .95) ** 2, .085 * v * Math.max(0, Math.cos(a * 1.5)) ** .6)); });
+  }
   // 相手ごとに髪型と色を替える
   paint(look) {
     const L = Object.assign(this.look, look), M = this.mat;
     for (const n of ['hairShort', 'hairSpiky', 'hairBack']) { this.mesh[n].visible = L.style === n || n === 'hairBack'; this.mesh[n].userData.ink.visible = L.style === n; }
     for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', brow: 'hair', iris: 'eye' })) M[n].color.set(L[k]);
-    for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame);
+    for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.root.scale.set(L.build[0], L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
   }
   // kind は体のどちら側か、form は打ち方の表（pose.js）、dy はふだんより高い・低い球
   swing(kind, before, form = kind, dy = 0) { this.kind = kind; this.form = form; this.dy = dy; this.t = -before; }
@@ -186,9 +202,9 @@ export class Player {
   // 表情はなめらかに移る。打つ瞬間は歯を食いしばり、ときどき瞬きする
   emote(dt) {
     this.blinkAt -= dt; const b = this.blinkAt < .12 ? 1 - Math.abs(this.blinkAt - .06) / .06 : 0; if (this.blinkAt < 0) this.blinkAt = 1.5 + Math.random() * 3;
-    const m = this.mood === 'focus' && this.t > -.32 && this.t < .22 && this.kind !== 'fist' ? 'grit' : this.mood;
+    const mood = this.mood === 'focus' ? this.look.calm : this.mood, m = this.mood === 'focus' && this.t > -.32 && this.t < .22 && this.kind !== 'fist' ? 'grit' : mood;
     FACES.forEach((n, i) => {
-      const want = n === 'blink' ? (m === 'joy' || m === 'regret' ? 0 : clamp(b)) : n === m ? 1 : 0; this.feel[n] = n === 'blink' ? want : this.feel[n] + (want - this.feel[n]) * (dt < .001 ? 1 : clamp(dt * 15));
+      const want = n === 'blink' ? (m === 'joy' || m === 'regret' ? 0 : clamp(b)) : m === 'smile' ? (n === 'joy' ? .3 : 0) : n === m ? 1 : 0; this.feel[n] = n === 'blink' ? want : this.feel[n] + (want - this.feel[n]) * (dt < .001 ? 1 : clamp(dt * 15));
       for (const x of ['face', ...EYES]) this.mesh[x].morphTargetInfluences[i] = this.feel[n];
     });
   }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -8,7 +9,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 const _soundKey = 'sound';
 
-/// 試合の見せ場（assets/match.html）。3D を読むのに時間がかかるので、1つを使い回す。
+/// 試合の見せ場と、本拠地・練習・対戦前の背景（assets/match.html）。3D を読むのに時間がかかるので、1つを使い回す。
 ///
 /// 動かない端末やテストでは何も映さず、[play] はすぐ終わる。試合そのものは止まらない。
 class Stage {
@@ -26,8 +27,12 @@ class Stage {
   final cut = ValueNotifier(false);
   final sound = ValueNotifier(true);
 
-  /// いま開いているコート。読み終えるのが遅れたとき・読み直したときに、開き直す。
-  Map<String, Object>? _court;
+  /// いま映している場面と、それを頼んだ画面。読み終えるのが遅れたとき・読み直したときに、映し直す。
+  String? _showing;
+  Object? _owner;
+
+  /// 画面が替わっても、同じ1枚を持って移る。
+  final _view = GlobalKey();
   String? _until;
   Completer<void>? _playing;
 
@@ -62,7 +67,7 @@ class Stage {
         _setReady(true);
         if (!_loaded.isCompleted) _loaded.complete();
         _send('sound(${sound.value})');
-        if (_court case final c?) _send('open(${jsonEncode(c)})');
+        if (_showing case final s?) _send(s);
       case 'failed':
         debugPrint('試合の3Dを読めない');
         if (!_loaded.isCompleted) _loaded.complete();
@@ -80,19 +85,31 @@ class Stage {
   }
 
   /// 読み終えるのを待って、コートを開く。待ちきれなければ絵だけで進める。
-  Future<void> open(Map<String, Object> court) async {
-    warm();
-    if (_web == null) return;
-    _court = court;
-    _send('open(${jsonEncode(court)})');
+  Future<void> open(Object owner, Map<String, Object> court) async {
+    if (!_show(owner, 'open(${jsonEncode(court)})')) return;
     await _loaded.future.timeout(const Duration(seconds: 12), onTimeout: () {});
+  }
+
+  /// 試合の外の背景を映す。
+  void scene(Object owner, Map<String, Object> scene) => _show(owner, 'scene(${jsonEncode(scene)})');
+
+  bool _show(Object owner, String call) {
+    warm();
+    if (_web == null) return false;
+    _owner = owner;
+    _showing = call;
+    _send(call);
+    return true;
   }
 
   void idle() => _send('idle()');
   void aim(String shot) => _send('aim(${jsonEncode(shot)})');
   void finish(bool won) => _send('finish($won)');
-  void stop() {
-    _court = null;
+
+  /// 次の画面がもう映していれば、何もしない。
+  void stop(Object owner) {
+    if (_owner != owner) return;
+    _owner = _showing = null;
     _send('stop()');
   }
 
@@ -116,12 +133,47 @@ class Stage {
     unawaited(SharedPreferences.getInstance().then((p) => p.setBool(_soundKey, sound.value)));
   }
 
-  /// 映っていない間は [still] を見せる。
+  /// 映っていない間は [still] を見せる。映ったら、ゆっくり入れ替わる。
   Widget view(Widget still) => ValueListenableBuilder(
         valueListenable: ready,
         builder: (context, on, _) => Stack(fit: StackFit.expand, children: [
-          if (_web case final web?) WebViewWidget(controller: web),
-          if (!on) still,
+          if (_web case final web?) WebViewWidget(key: _view, controller: web),
+          IgnorePointer(child: AnimatedOpacity(opacity: on ? 0 : 1, duration: const Duration(milliseconds: 350), child: still)),
         ]),
       );
+}
+
+/// 画面の後ろで動く3D。[scene] が変わると映し替える。動かない端末では [still] の絵のまま。
+class Backdrop extends StatefulWidget {
+  const Backdrop(this.scene, {super.key, required this.still});
+  final Map<String, Object> scene;
+  final Widget still;
+
+  @override
+  State<Backdrop> createState() => _BackdropState();
+}
+
+class _BackdropState extends State<Backdrop> {
+  final _stage = Stage.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _stage.scene(this, widget.scene);
+  }
+
+  @override
+  void didUpdateWidget(Backdrop old) {
+    super.didUpdateWidget(old);
+    if (!mapEquals(old.scene, widget.scene)) _stage.scene(this, widget.scene);
+  }
+
+  @override
+  void dispose() {
+    _stage.stop(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(child: _stage.view(widget.still));
 }
