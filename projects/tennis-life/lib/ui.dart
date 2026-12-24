@@ -4,14 +4,15 @@ import 'package:flutter/services.dart';
 import 'game/data.dart';
 import 'l10n.dart';
 
-const inkColor = Color(0xff17232e), subColor = Color(0xff55616d), lineColor = Color(0xffddd5c6);
-const creamColor = Color(0xfff4efe6), nightColor = Color(0xff1b1512), sunColor = Color(0xffffd84a);
-const blueColor = Color(0xff1f5f9e), redColor = Color(0xffa4492a);
+const inkColor = Color(0xff10202f), subColor = Color(0xff4c5d6c), lineColor = Color(0xffcfdce7);
+const paperColor = Color(0xffeef4f9), deepColor = Color(0xff0d2f4f), sunColor = Color(0xffffd84a);
+const blueColor = Color(0xff1669ae), redColor = Color(0xffb93a24);
 
 /// 絵の名前。起動のときにまとめて読み込む。
 const artNames = [
   'cover', 'hard', 'clay', 'grass', 'indoor', 'reach', 'serve', 'win', 'practice', 'trainer', 'phone', 'deal', //
-  'mira', 'dante', 'yuna', 'rival', 'me_ready', 'me_hit', 'foe_ready', 'foe_hit',
+  'mira', 'dante', 'yuna', 'rival', 'foe_ready', //
+  'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
 ];
 String artPath(String name) => 'assets/art/$name.webp';
 
@@ -36,7 +37,7 @@ Widget narrow(Widget child) =>
 Widget page({Key? key, Widget? top, Widget? banner, required List<Widget> children, List<Widget> bottom = const []}) => AnnotatedRegion(
       value: top == null && banner == null ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: creamColor,
+        backgroundColor: paperColor,
         body: Column(children: [
           ?top,
           Expanded(
@@ -67,6 +68,76 @@ Widget page({Key? key, Widget? top, Widget? banner, required List<Widget> childr
       ),
     );
 
+/// 絵を全面に敷く画面。[top] は上、[bottom] は下に寄せ、入りきらなければ流せる。
+Widget poster({Key? key, required List<Widget> back, Widget? top, required List<Widget> bottom, bool darkText = false}) => AnnotatedRegion(
+      value: darkText ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: deepColor,
+        body: Stack(children: [
+          for (final b in back) Positioned.fill(child: b),
+          SafeArea(
+            child: Column(children: [
+              if (top != null) narrow(Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: top)),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SingleChildScrollView(
+                    key: key,
+                    child: narrow(Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                      child: DefaultTextStyle.merge(
+                        style: const TextStyle(color: Colors.white),
+                        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: bottom),
+                      ),
+                    )),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+
+/// 下へ向かって [color] に沈める。
+Widget sink(Color color, double from, double to) => DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withValues(alpha: 0), color], stops: [from, to]),
+      ),
+    );
+
+/// 斜めに切った形。ボタンと大きな札に使う。
+class Slant extends OutlinedBorder {
+  const Slant([this.cut = 14]);
+  final double cut;
+
+  @override
+  Path getOuterPath(Rect r, {TextDirection? textDirection}) =>
+      Path()..addPolygon([r.topLeft + Offset(cut, 0), r.topRight, r.bottomRight - Offset(cut, 0), r.bottomLeft], true);
+  @override
+  Path getInnerPath(Rect r, {TextDirection? textDirection}) => getOuterPath(r);
+  @override
+  void paint(Canvas canvas, Rect r, {TextDirection? textDirection}) {}
+  @override
+  Slant copyWith({BorderSide? side}) => this;
+  @override
+  Slant scale(double t) => Slant(cut * t);
+}
+
+/// 絵の上に置く、丸い戻るボタン。
+class RoundBack extends StatelessWidget {
+  const RoundBack(this.onTap, {super.key});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        style: IconButton.styleFrom(backgroundColor: const Color(0x8c0a1e32), minimumSize: const Size.square(46)),
+        tooltip: tr('戻る', 'Back'),
+        onPressed: onTap,
+        icon: const Icon(Icons.chevron_left, color: Colors.white, size: 30),
+      );
+}
+
 TextStyle bold(double size, [Color color = inkColor]) => TextStyle(fontSize: size, fontWeight: FontWeight.w900, color: color, height: 1.35);
 
 /// 順位・点・お金の数字。
@@ -92,7 +163,7 @@ class Scenery extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0x9917232e), Color(0x0017232e), Color(0x2217232e), Color(0xe617232e)],
+              colors: [Color(0x9910202f), Color(0x0010202f), Color(0x2210202f), Color(0xe610202f)],
               stops: [0, .35, .5, 1],
             ),
           ),
@@ -134,7 +205,7 @@ class Pressable extends StatelessWidget {
           child: Stack(children: [
             Material(
               color: color,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(3),
               clipBehavior: Clip.antiAlias,
               child: Stack(children: [
                 child,
@@ -145,7 +216,7 @@ class Pressable extends StatelessWidget {
               Positioned.fill(
                 child: IgnorePointer(
                   child: DecoratedBox(
-                    decoration: BoxDecoration(border: Border.all(color: sunColor, width: 4), borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(border: Border.all(color: sunColor, width: 4), borderRadius: BorderRadius.circular(3)),
                   ),
                 ),
               ),
@@ -217,7 +288,7 @@ class ArtTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: off ? const [Color(0xb317232e), Color(0xcc17232e)] : const [Color(0x0017232e), Color(0x1a17232e), Color(0xcc17232e), Color(0xf017232e)],
+                colors: off ? const [Color(0xb310202f), Color(0xcc10202f)] : const [Color(0x0010202f), Color(0x1a10202f), Color(0xcc10202f), Color(0xf010202f)],
                 stops: off ? null : const [0, .28, .62, 1],
               ),
             ),
@@ -249,7 +320,7 @@ class HabitLine extends StatelessWidget {
         for (final h in habits)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(color: known.contains(h) ? Colors.white : const Color(0x33ffffff), borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: known.contains(h) ? Colors.white : const Color(0x33ffffff), borderRadius: BorderRadius.circular(2)),
             child: Text(known.contains(h) ? '${h.label}' : tr('？', '?'), style: bold(13, known.contains(h) ? inkColor : Colors.white)),
           ),
       ]);

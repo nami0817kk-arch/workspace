@@ -3,47 +3,31 @@ import 'dart:math';
 import '../l10n.dart';
 import 'data.dart';
 
-typedef Spot = (double, double);
+/// 最後の1打の終わり方。[on] はまだ続く。
+enum End { on, into, net, long }
 
-/// 打ち合いの1打。
+/// 打ち合いの1打。どこへ飛ぶかは見せる側（tool/match3d/main.js）が決める。
 class Stroke {
-  const Stroke(this.text, this.from, this.to, {required this.mine, this.miss = false});
+  const Stroke(this.text, {required this.mine, this.end = End.on});
   final Say text;
-  final Spot from, to;
   final bool mine;
-
-  /// 入らなかった最後の1打。
-  final bool miss;
+  final End end;
 }
 
 /// 勝負どころの決着までの3〜4打。粘る打ち方は相手の1打で終わり、ほかは自分の1打で終わる。
-List<Stroke> rallyOf(Scene scene, Shot shot, bool won, Random rng) {
+List<Stroke> rallyOf(Shot shot, bool won, Random rng) {
   T pick<T>(List<T> from) => from[rng.nextInt(from.length)];
-  final away = scene.foe.$1 > 0 ? -1.0 : 1.0;
-  final Spot wide = (away * 3.4, -11.4), back = (-away * 2.6, -11.8), mySide = (away * 2.8, 11.6), myOther = (-away * 3.2, 12.4);
-  final open = Stroke(_opening(shot), scene.me, wide, mine: true);
-  final reply = Stroke(pick(_replies), wide, mySide, mine: false);
-
-  if (shot.style == Style.grinder) {
-    return [
-      open,
-      reply,
-      Stroke(pick(_again), mySide, back, mine: true),
-      won
-          ? Stroke(pick(_foeMiss), back, (away * 1.4, -.2), mine: false, miss: true)
-          : Stroke(pick(_foeWinner), back, myOther, mine: false),
-    ];
-  }
-  final target = switch (shot) {
-    Shot.drop || Shot.fingertip => (-away * 2.6, -2.6),
-    _ => (-away * 3.5, -11.0),
-  };
-  final miss = shot.style == Style.power ? (-away * 3.5, -13.6) : (-away * 1.6, .1);
+  final power = shot.style == Style.power;
   return [
-    open,
-    reply,
-    Stroke(won ? _finish(shot, pick) : pick(shot.style == Style.power ? _long : _netted), mySide, won ? target : miss,
-        mine: true, miss: !won),
+    Stroke(_opening(shot), mine: true),
+    Stroke(pick(_replies), mine: false),
+    if (shot.style == Style.grinder) ...[
+      Stroke(pick(_again), mine: true),
+      won ? Stroke(pick(_foeMiss), mine: false, end: End.net) : Stroke(pick(_foeWinner), mine: false, end: End.into),
+    ] else
+      won
+          ? Stroke(_finish(shot, pick), mine: true, end: End.into)
+          : Stroke(pick(power ? _long : _netted), mine: true, end: power ? End.long : End.net),
   ];
 }
 
@@ -85,7 +69,7 @@ const _again = [
 
 const _foeMiss = [
   Say('相手の球が、ネットにかかった！', 'Their shot dies in the net!'),
-  Say('しびれを切らした強打が外れた！', 'They force it, and it flies wide!'),
+  Say('しびれを切らした強打が、ネットに刺さった！', 'They force it, straight into the net!'),
 ];
 
 const _foeWinner = [
@@ -100,7 +84,7 @@ const _long = [
 
 const _netted = [
   Say('ネットの白い帯に当たって、落ちた……', 'It clips the tape and falls back…'),
-  Say('ラケットの端に当たった……', 'Off the frame…'),
+  Say('ラケットの端に当たり、ネットへ……', 'Off the frame and into the net…'),
 ];
 
 Say _finish(Shot s, Say Function(List<Say>) pick) => switch (s) {

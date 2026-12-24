@@ -276,7 +276,7 @@ class TennisMatch {
     final m = moment;
     if (m == null || !m.choices.contains(c)) throw StateError('選べない打ち方');
     final won = _rng.nextDouble() * 100 < c.real;
-    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(m.scene, c.shot, won, _rng));
+    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(c.shot, won, _rng));
   }
 
   Decision settle(Decision d) {
