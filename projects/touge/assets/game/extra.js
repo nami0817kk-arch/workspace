@@ -24,6 +24,28 @@
     home: { name: '帰る場所', kind: 'body', from: 'mother', cost: [0, 34, 34], text: '調子が悪くても、力が落ちない' },
     seen: { name: '見られる力', kind: 'day', from: 'mizuno', cost: [20, 20, 36], text: '客の多い大一番で、いつもより動ける', up: 4, on: (o, r, race) => race.big },
   };
+  /* 特性：生まれつきのもの。体質・性格・走りから1つずつ持ち、変わらない。体質は初めから、ほかは遊ぶうちに分かる。say は分かったときの文。効き目は core.js */
+  const SLOTS = { body: '体質', mind: '性格', ride: '走り' };
+  const TRAITS = {
+    heal: { slot: 'body', name: '回復が早い', text: '毎月、疲れがよく抜ける' },
+    tough: { slot: 'body', name: '丈夫な体', text: '練習で疲れにくく、けがもしにくい' },
+    early: { slot: 'body', name: '早熟', text: '1年のうちは少ない経験点で伸び、3年になると伸びにくい' },
+    late: { slot: 'body', name: '大器晩成', text: '1年のうちは伸びにくく、3年になると少ない経験点で伸びる' },
+    heat: { slot: 'body', name: '暑さに強い', text: '夏の大会と、暑い日のレースで力が出る' },
+    light: { slot: 'body', name: '軽い体', text: '登りに強いが、平地では少し風に押される' },
+    calm: { slot: 'mind', name: 'あわてない', text: '調子が悪い日でも崩れにくい', say: '調子の悪い日も、記録の数字だけは、いつもと同じだった。' },
+    hate: { slot: 'mind', name: '負けず嫌い', text: 'ライバルとの競り合いと、自分で勝ちに行く勝負に強い', say: '練習で1度抜かれただけなのに、その日の帰り道まで、口数が少なかった。' },
+    mood: { slot: 'mind', name: 'ムラっ気', text: '調子がよい日はとても強く、悪い日は大きく崩れる', say: '先週は部でいちばん速く、今週は下から2番目。森下が、記録帳の前で首をかしげた。' },
+    grind: { slot: 'mind', name: '努力家', text: '追い込む練習で、よく伸びる', say: 'みんなが座りこむ中で、1人だけ、もう1本の準備をしていた。' },
+    social: { slot: 'mind', name: '人なつこい', text: '一緒に過ごした人との絆が、早く深まる', say: '気づくと、いつも誰かが隣で笑っている。' },
+    own: { slot: 'mind', name: 'マイペース', text: '1人きりの練習でも、よく伸びる', say: '誰もいない日のほうが、足取りが軽い。鼻歌まで聞こえる。' },
+    rain: { slot: 'ride', name: '下りの度胸', text: '下りや曲がり道で、脚を使わずに進める', say: 'みんながブレーキをかける角で、手が動いていなかった。' },
+    clutch: { slot: 'ride', name: 'ここ一番に強い', text: 'ゴール前の勝負で力が出る', say: 'ゴールが見えてからの記録だけ、別人のように速い。' },
+    wind: { slot: 'ride', name: '風を読む', text: '仲間を引く仕事で、脚が長持ちする', say: '列の先頭にいるのに、後ろの選手より息が静かだった。' },
+    start: { slot: 'ride', name: '飛び出し上手', text: 'レースの前半に、うまくいきやすい', say: '号砲から10分の記録が、部でいちばんよかった。' },
+    diesel: { slot: 'ride', name: '尻上がり', text: 'レースの後半ほど、うまくいきやすい', say: 'みんなの速さが落ちるころに、1人だけ上がっていく。' },
+    escape: { slot: 'ride', name: '独走好き', text: '1人で風を切って進む場面に強い', say: '集団の中より、誰もいない道のほうが、楽しそうだった。' },
+  };
   const BAD = {
     old: { name: '古傷', text: '練習で無理をすると、けがをしやすい', cost: [0, 40, 0] },
     wet: { name: '雨が苦手', text: '雨のレースで、体が固くなる', cost: [0, 0, 40] },
@@ -136,5 +158,5 @@
           { t: '「全員で決めます」', fx: { trust: 6, hayase: 8 }, r: '「いちばん難しいのを選んだな」。監督は、うれしそうだった。' }] },
       } },
   };
-  return { SKILLS, BAD, BETS, CASES };
+  return { SKILLS, SLOTS, TRAITS, BAD, BETS, CASES };
 });
