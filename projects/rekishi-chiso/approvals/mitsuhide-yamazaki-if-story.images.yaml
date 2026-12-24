@@ -1,0 +1,270 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+G01.jpg:
+  when: 天正10年6月13日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 0,5,6,47,48,75
+  seen: 雨の山崎の湿った田と川、陣笠・胴丸の足軽が鉄砲を撃ち白煙、無地の旗、緑の山
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b0647c17c99a10f95950058f44c45c9ba46d3a68da297e6c16fa40c08fed7ce2
+G03.jpg:
+  when: 天正10年6月9日／天正10年7月11日／天正10年6月15日／天正10年6月5日（季節は夏：旧暦6〜7月、西暦では7月〜8月上旬）
+  lines: 1,11,16,17,18,19,20,21,22,25,27,28,31,99,101
+  seen: 畳と障子の座敷、青い肩衣の武士の胸から下が文机で筆をとる。紙は白紙（字なし）、硯と墨、机の右に手付きの小さな水注（急須の形）。縁の外は雨の緑の庭。洋風の灯りなし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ca52a041e61321d3e6cc8e46cdba58e124c92cab2dc8a6c95453f8ec3215f8dc
+paintings/akechi_yamazaki_sadahide_met.jpg:
+  when: 大正4年
+  lines: 2,4,45,49,59,60,88,89
+  seen: 浮世絵三枚続「山崎大合戦之図」、天王山の旗と騎馬・足軽の合戦、右上に「洞ヶ峠 大和勢」の札（隊名は「山名方」に置き換え）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2a98c47f26bf38920557abecf95b1b411ad4134a9fd87d0289fa40a078ef8738
+G04.jpg:
+  when: 天正10年6月9日／天正10年6月17日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 3,26,29,30,33,37,91
+  seen: 海の見える座敷（畳・障子）、剃髪した黒衣の年配の武士の後ろ姿（素足）と、髷を解いた乱れ髪の若い武士。畳の上に切った髷の束と盆
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: a3bb333faf4f22282b5c005688105344e5aae218ddd9b2ea93095d53c296119a
+G02.jpg:
+  when: 天正10年6月13日／天正10年7月11日／天正10年6月14日（季節は夏：旧暦6〜7月、西暦では7月〜8月上旬）
+  lines: 7,8,39,40,41,42,76,77
+  seen: 夜の雨雲の下、水堀と板塀・低い櫓の平城（天守なし）を、白い陣幕と篝火の軍勢が取り巻く。三角のテントは無い。濡れた田
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 19f5ed17914d832db63e5f5826cc093d629e2d40939d96792bb7c3f7514b5a3b
+M1.jpg:
+  when: もしもの場面（天正10年6月・夏）山崎の野から勝竜寺城へ
+  lines: 9,10,86,87,92,93,94,97,108,109,122,123
+  seen: 金色のセピア。田植え後の水の張った水田のあぜ道を、陣笠・槍・無地の旗と騎馬の軍勢が列で進む。奥に緑の山と森。城・櫓・楼閣なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: cf3601a7773d085f5167da445225de74faf69e55e8e0235ea621d89f6e5f10e6
+paintings/akechi_portrait_hontokuji.jpg:
+  when: 天正10年6月9日
+  lines: 10,19,21,128
+  seen: 本徳寺の明智光秀像（烏帽子・素襖で座る肖像）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6ac6cff7657ccc265e16abdef1323b91ce2b73fb9264c7c2fbe4df9681bc0927
+paintings/akechi_honnoji_nobukazu_1893.jpg:
+  when: 天正10年6月2日／天正10年6月5日／天正10年6月15日
+  lines: 12,13,52,68,84,102
+  seen: 明治の浮世絵「真書太閤記 本能寺焼討之図」、縁側で薙刀の信長と甲冑の武者、炎の幕
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3c04005beb64a8ae43c59c0aadd0e0ec1b4211ecc67fb39278067db438fde336
+paintings/nobunaga_azuchi_castle_zu.jpg:
+  when: 天正10年6月5日
+  lines: '14'
+  seen: 安土山と天主を描いた城図（後世の写し）、湖と城下、右上に漢文の書き入れ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcecb97dcd22247fa626057e8fdf082fcd328ba64c5c9ba9594fe5138e393d75
+paintings/akechi_rakuchu_rakugai_uesugi_right.jpg:
+  when: 天正10年6月9日／天正10年6月2日
+  lines: 15,51,100,103
+  seen: 上杉本洛中洛外図屏風の右隻、金雲の下の京の町・寺社・祇園会の山鉾
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: db89532c729a278cbf5c622d3d84354eae773227e01cb9e008e29afdaf4464f0
+paintings/akechi_tadaoki_portrait.jpg:
+  when: 天正10年6月9日（覚書の宛先、忠興20歳）／その後の細川家（寛永9年＝1632年まで）
+  lines: 22,123,127
+  seen: 剃髪した晩年の細川忠興（三斎）の座像と、上の長い漢文の賛
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7a7544a8b8434b6fb8c0b3707d1d03fe655e7658b6c97029e97864f9917d1293
+paintings/akechi_gracia_kiyochika_1885.jpg:
+  when: 天正10年6月9日（覚書の娘婿の話）／その後の細川家
+  lines: 23,124
+  seen: 小林清親の浮世絵、行灯の座敷で筆をとる「細川忠興室」（玉）。右に「慶長五年之頃」の書き入れ
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 087cda7969f2bca51cf6a90a97c65d67dfe56a9d0d9ee6eec82ab9e82073904f
+paintings/akechi_tamba_kameyama_castle_map.jpg:
+  when: 天正10年6月15日
+  lines: 24,83
+  seen: 丹波亀山城の城絵図（堀・曲輪・町割りの平面図）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d83207065091e18711a5bd3d3f6d405da44c2232a468c708254a6ae1aff26518
+paintings/akechi_rakuchu_rakugai_uesugi_left.jpg:
+  when: 天正10年6月9日
+  lines: '32'
+  seen: 上杉本洛中洛外図屏風の左隻、金雲の下の京の町並みと寺社（上の方に小さく紅葉）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 3bb905ae5f4bd7948369fb739d71aebdbcf0e7010ebc3e1600595feb2b96a9dd
+G05.jpg:
+  when: 天正10年6月9日／天正10年6月17日／大正4年／天正10年6月11日／天正10年6月15日／天正10年6月12日／天正10年6月14日
+  lines: 34,35,36,38,50,55,57,62,64,73,80
+  seen: 夜の板の間、黒衣の僧（胸から下）が文机で冊子の日記に筆をとる。冊子は白紙（字なし）、硯と墨と小さな水差し。左に木の灯台と素焼きの灯明皿（洋風のランプではない）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5057bcb166aa4128c88b864dbb6b8ec3f929ab5baf5acce3aebc5109e73e707a
+paintings/chosen_hideyoshi_portrait_a.jpg:
+  when: 天正10年7月11日／天正10年6月15日／天正10年6月5日
+  lines: 42,64,69,107
+  seen: 豊臣秀吉像（白い直衣・冠、上段の間、上に賛）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d44ed4fce7f949369159be8957c97ddcb8e78104ee004abf621b636cbd7d9a27
+G10.jpg:
+  when: 天正10年7月11日／天正10年6月15日／天正10年6月5日（季節は夏：旧暦6〜7月、西暦では7月〜8月上旬）
+  lines: 43,44,46,65,66,67,69
+  seen: 屋外の陣、白い陣幕と無地の旗の前で、青い肩衣の武士（胸から下）が床几に掛け、膝の板で書状を書く。紙は白紙（字なし）、硯と墨。足は草鞋、地面に青い草。洋風の灯りなし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: cde459d35e9f29255e8983eec816cbcbcddf177f1bf3169b02fa7fb0a7ab9405
+paintings/hidenaga_tsutsui_junkei.jpg:
+  when: 天正10年7月11日
+  lines: 44,46,48
+  seen: 剃髪・頭巾の筒井順慶の座像、上に色紙形の賛。畳の下の床に草履が一足置いてある（はいていない）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: edafbf2fa36b1f8828d3940fde069d20f43fcaedc8aa4ede8bdf8593a60594bd
+G07.jpg:
+  when: 天正10年6月4日／天正10年6月15日／天正10年6月6日／天正10年6月12日／天正10年6月14日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 53,56,61,70,71,90,98,117
+  seen: 雨の田植え後の水田のあいだを陣笠・胴丸・槍・無地の旗の軍勢が進む、茅葺きの家と柳
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 403f70a41995c701485e7c1b7b0bf71cb717ee073124273d909999adbde2e3fb
+G06.jpg:
+  when: 天正10年7月11日／天正10年6月9日／天正10年6月10日（季節は夏：旧暦6〜7月、西暦では7月〜8月上旬）
+  lines: 54,95
+  seen: 雨の日、石垣と板塀の城門へ米俵・俵を担いだ蓑笠・草鞋の人足の列、ぬかるみ
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: e7b3496c5842f6b7eae80247323fe0325ade18793dafd00787ea9778bc70cd7e
+paintings/hidenaga_koriyama_castle_map_ndl.jpg:
+  when: 天正10年6月11日／天正10年6月15日
+  lines: 58,63
+  seen: 大和国郡山城図（色分けの平面図）。スキャンの縁に色見本と目盛りの定規が写っている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c2f3f9565b3b452c74a14ffb604d520825d05f0a580d0c11de1bb9bc41753852
+paintings/akechi_yamazaki_war_council_sadahide_1863.jpg:
+  when: 天正10年6月12日
+  lines: '72'
+  seen: 浮世絵三枚続、竜の陣幕の内で甲冑の武将たちが言い争う軍議（板敷き、足は柄の足袋）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 8ae221530af2883d0a66438051f5df8035cc923d693759011ff24a070829322f
+G09.jpg:
+  when: 天正10年6月12日／天正10年6月8日／天正10年6月14日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 74,110,112,114,115,116
+  seen: 夕暮れの丘、白い陣幕と篝火・無地の旗、床几に掛けた甲冑の武士たちが地図を囲む
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 5d898cf795203e21693feecc7cc0fd5f31ac807d1c907f3d07d54e5c56e2f542
+paintings/akechi_death_after_yamazaki_yoshitoshi.jpg:
+  when: 天正10年6月14日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 78,79,81
+  seen: 芳年の浮世絵三枚続、夜の葦原で矢を受けた「武智日向守光秀」と家臣たち、蛍と水辺の草花、右奥に城
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 59cb48f078bc97ff6351f3a3e51150d3da760e552e971eb3d27444d3c9923fd9
+G08.jpg:
+  when: 天正10年6月15日（季節は夏：旧暦6月、西暦では6〜7月）
+  lines: 82,85
+  seen: 夕暮れの湖のほとり、対岸の城下から黒い煙と炎が上がる（人物なし、天守なし）
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 2931bca49b35976c37d70458725b7ba496907c7b349b6eec0da85263a49e8c7f
+M2.jpg:
+  when: もしもの場面（天正10年6月・夏）京で光秀が近くの国を固める
+  lines: 96,104,105,106,107,118,119,120
+  seen: 金色のセピア。筋塀と瓦屋根の門の前の庭に、肩衣・袴の武士たちが莚に控え、右に刀を差して立つ武士（草履）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7c0170a21eaea06e27638e918d3d5eb3b952057d0cb5cee4cfedac8dd4a2a47b
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 天正10年6月（もしも：勝ったあと家康とどう向き合うか）／天正10年6月14〜19日 尾張 鳴海・津島
+  lines: 109,119
+  seen: 徳川家康像（黒の束帯、葵紋の幕の下に座る）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+paintings/toshiie_hiroshige_etchu_34.jpg:
+  when: 天正10年6月17日
+  lines: 111,113
+  seen: 広重「六十余州名所図会 越中 富山船橋」、川にかかる舟橋と緑の山
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f368e238b3e32a025cbc0aaf1290f44fae1249b920824e938c5159aaf72a802e
+paintings/oichi_katsuie_portrait.jpg:
+  when: 天正10年6月8日
+  lines: 112,120
+  seen: 甲冑姿で座る柴田勝家像（傷みの多い古画、右に書き入れ）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f8add6cf02986efa94cb3b10de988568aa531338829940adf6c0ceba72439854
+paintings/toshiie_portrait_toshiie_1.jpg:
+  when: 天正10年6月14日
+  lines: '114'
+  seen: 前田利家像（黒の羽織、脇息、梅鉢紋の畳縁）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7d84b1284085bf27eb59485c163c0c4482c8878e651342159fcb7a5cc9533875
+M3.jpg:
+  when: もしもの場面（天正10年6月・夏）明智家の書院で覚書のとおりに引き渡す
+  lines: 121,125,127,128
+  seen: セピアの書院（畳・障子）、横向きで顔の小さい武将が書状を読み上げ、前髪の少年と髷の若い武士が素足で控える。武将の背に桔梗紋
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 1f70a80f0d8fa7970df2f82a025820f813b5ffdbb7a094de2e84862a9eaafd18
+paintings/saigo_kumamoto_castle_2009.jpg:
+  when: 寛永9年（1632年）以後 肥後 熊本（写真は2009年撮影の熊本城、木々は夏の緑。場面は藩主の城としての年月で、季節は限らない）
+  lines: '126'
+  seen: 2009年の熊本城の写真、建て直した天守と高い石垣、新緑。左下に現代の服の観光客と日傘が写る（look の crop [0.25,0,1,0.70] で外れ、行126・126e のコマに人は写っていない。左下にクレジットの札）
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 56e8cb2b85c4b0200c42665db66e39e00d2b9350fc7eb23d6ffc387315bc575e
+REND.jpg:
+  when: 締めの終了画面（夏の夕暮れの琵琶湖・坂本の浜）
+  lines: ''
+  seen: 夕暮れの湖と浜、左に松、右半分は空と湖（人物なし、天守なし）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 11aa07a31a238d796c1389b31cf40f8c1644a5d4bb08645c6a28650ecddf022f

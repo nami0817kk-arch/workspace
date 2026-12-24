@@ -1,0 +1,120 @@
+# 物語完結型ショート 秀吉10if s5（2026-12-23）。本編 scripts/hideyoshi10-if-story.yaml（12/28 12:00 公開、https://youtu.be/FuGSyAKqef4）のまとめ（8月25日の朱印状。記録の食い違い③）から。12/29 18:30 に予約。
+# 形式は hidetada_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（豊臣秀吉if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hideyoshi10-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hideyoshi10-if/short/）、
+#   実在の絵は額の板（hideyoshi10if_vboard_muneshige・hideyoshi.jpg）。新しい絵は作らない。
+# 切り口：死の7日後の日付で載る朱印状（16・01）→ 慶長3年8月18日 伏見城で死去（01）→ 4日後、2人の使いが誓いの文（15）→ 8月25日、立花宗茂あて（16）
+#   → 見舞い・長く陣を守り苦労のきわみ・道服と袷（16）→ 日本戦史 1924 は慶長3年として載せる（16）→ 7日後（16・01）→ 相良家文書 1918 は慶長2年と見る（16）
+#   → 慶長2年なら秀吉はまだ生きていた（01）→ 書状の上で、もう少しだけ（本編まとめ）→ 問い。もしもの行は無し（食い違いだけの回）。
+# 単一の出どころ：慶長3年とするのは日本戦史、慶長2年とするのは大日本古文書の相良家文書（編者の推定「（慶長二年）」）→ どちらも名と年を言う。
+# 計算：慶長3年＝1598年。8月18日→25日＝7日後。8月18日→22日＝4日後。慶長2年＝その前の年。
+# 季節：言わない。G11・G04・G09 は秋。
+# 理解テスト：①豊臣秀吉の、8月25日の日付の朱印状の話 ②慶長3年（1598）8月、秀吉の死の7日後の日付で、朝鮮の陣の立花宗茂へ ③使いを見舞いに送り、道服と袷を贈ると書いた ④日本戦史は秀吉の死後の慶長3年のもの、大日本古文書は前の年の慶長2年のものと見ていて、記録で違う
+title: 豊臣秀吉｜死の7日後の朱印状
+yt_title: 豊臣秀吉が亡くなった7日後の日付の朱印状　朝鮮の陣の立花宗茂へ道服と袷を贈る　慶長3年か、慶長2年か
+description: |-
+  豊臣秀吉が亡くなって7日後。その日付で本に載る、秀吉の朱印状があります。
+
+  慶長3年、1598年の8月18日、秀吉は伏見城で亡くなりました。8月25日の日付の朱印状は、朝鮮の陣にいる立花宗茂にあてたものです。2人の使いを見舞いに送る。長く陣を守り、苦労のきわみ。道服と袷を贈る。
+
+  参謀本部が1924年に出した『日本戦史』は、立花家に伝わったこの文を、慶長3年、秀吉の死の7日後のものとして載せます。ところが、相良家に伝わった同じ文を、1918年の『大日本古文書』は、前の年、慶長2年のものと見ています。慶長2年なら、秀吉はまだ生きていました。
+
+  出どころ：参謀本部『日本戦史 朝鮮役（文書・補伝）』（1924年）、東京帝国大学文学部史料編纂所『大日本古文書 家わけ第5 相良家文書之二』（1918年）、『デジタル版 日本人名大辞典+Plus』（講談社）。月日は当時の暦のものです。
+
+  本編では、もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#立花宗茂', '#慶長の役', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi10-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi10if_story_s5
+header:
+  tag: 豊臣秀吉（天下人）
+  title: 死の7日後、《秀吉の朱印状》
+now:
+- {at: 亡くなって, text: 慶長3年8月25日, point: 2}
+- {at: 慶長3年, text: 8月18日　伏見城, point: 0}
+- {at: 4日後, text: 8月22日, point: 1}
+- {at: 8月25日の, text: 8月25日, point: 2}
+- {at: 相良の家, text: 慶長2年か？, point: 2}
+timeline:
+- {label: 8/18}
+- {label: 8/22}
+- {label: 8/25}
+shots:
+  G09: {kind: ai, file: hideyoshi10-if/short/G09.jpg, focus: [0.5, 0.0], move: in, must: 陣屋で使者が衣の包みと書状を武将に差し出す（秋）}
+  HYS: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（額）}
+  G11: {kind: ai, file: hideyoshi10-if/short/G11.jpg, focus: [0.5, 0.0], move: right, must: 夕暮れの伏見の城山（天守なし、秋）}
+  G04: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G04.jpg, focus: [0.4, 0.0], move: left, must: 秋の船着き場、和船に乗り込む2人の使い}
+  TAC: {kind: real, image: paintings/hideyoshi10if_vboard_muneshige.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《立花宗茂像》（1643年の原本の写し）, must: 立花宗茂の肖像（額）}
+  G09a: {kind: ai, file: hideyoshi10-if/short/G09.jpg, focus: [0.35, 0.0], move: right, must: 衣の包みと書状（道服と袷）}
+  TACb: {kind: real, image: paintings/hideyoshi10if_vboard_muneshige.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.8, credit: 実在の絵　《立花宗茂像》（1643年の原本の写し）, must: 立花宗茂の肖像（立花家に伝わった文）}
+  R02: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.5, 0.0], move: right, must: 書状（7日後）}
+  R02b: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.6, 0.0], move: right, must: 書状（相良の家に伝わった同じ文）}
+  R01: {kind: ai, file: hideyoshi10-if/short/R01.jpg, focus: [0.5, 0.0], move: in, must: 病床の間（人なし。慶長2年ならまだ生きていた）}
+  R02a: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.4, 0.0], move: in, must: 書状（書状の上で、もう少しだけ）}
+  HYSb: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（問い）}
+lines:
+  # fact: hideyoshi10-16, hideyoshi10-01
+- 語り: "豊臣秀吉が亡くなって《7日後》。｜その日付で本に載る、秀吉の朱印状がある。"
+  shots: [HYS, G09]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyoshi10-01
+- 語り: "慶長3年、1598年の8月18日。秀吉は、伏見城で亡くなった。"
+  shot: G11
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-15
+- 語り: "その4日後、朝鮮へ向かう2人の使いが、誓いの文書を書いている。"
+  shot: G04
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-16
+- 語り: "そして、8月25日の日付の朱印状。朝鮮の陣にいる、立花宗茂にあてたものだ。"
+  shot: TAC
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-16
+- 語り: "2人の使いを、見舞いに送る。長く陣を守り、苦労のきわみ。道服と袷を、贈る。"
+  shot: G09a
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-16
+- 語り: "参謀本部が1924年に出した日本戦史は、立花家に伝わったこの文を、慶長3年のものとして載せる。"
+  shot: TACb
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-16, hideyoshi10-01
+- 語り: "8月25日は、秀吉が亡くなって7日後だ。"
+  shot: R02
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-16
+- 語り: "ところが、相良の家に伝わった同じ文を、1918年の大日本古文書は、前の年、慶長2年のものと見ている。"
+  shot: R02b
+  tone: 疑問
+  pause: 0.12
+  # fact: hideyoshi10-16, hideyoshi10-01
+- 語り: "慶長2年なら、秀吉は、まだ生きていた。"
+  shot: R01
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-16
+- 語り: "秀吉は、亡くなったあとも、書状の上で、《もう少しだけ》生きていたのか。"
+  shot: R02a
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたは、この書状を、どちらの年のものだと思いますか。"
+  shot: HYSb
+  tone: 疑問
+  pause: 0.15

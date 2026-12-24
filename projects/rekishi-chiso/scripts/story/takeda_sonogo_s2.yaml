@@ -1,0 +1,118 @@
+# 物語完結型ショート 武田家その後 s2（2026-12-23）。本編 scripts/takeda-sonogo-story.yaml（12/28 19:00 公開、https://youtu.be/6B_hqCu0dzE）の第2章（末の息子・信清は、なぜ父の宿敵を頼ったのか）から。12/29 12:30 に予約。
+# 形式は ieyasu_kagemusha_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（武田家その後_facts_main_20261223.yaml）の quote と本編の台本だけ。
+# 菊姫の看病・形見は米沢藩の年表『藤林年表』の話として「と、米沢の年表は書く」「といいます」で言う。
+# 絵：本編の点検済みの絵だけ（out/story/takeda-sonogo/short/ の鏡写しの余白つき・assets/paintings/takedasonogo_vboard_*.jpg）。新しい絵は作らない。
+#   季節：天正10年（季節なし）T22・T05、慶長9年2月（春先）は季節の物の無い T19・T15。
+# 計算：信清は永禄6年（1563）生まれ、天正10年（1582）に数え20歳。菊姫の死は慶長9年（1604）2月16日。
+# 理解テスト：①武田信玄の末の子・信清の話 ②天正10年、武田が滅びると高野山に潜み、越後の上杉景勝を頼った
+#   ③頼った理由：景勝の妻が姉の菊姫。景勝は3000石を与え、信玄と同じ大膳大夫を名乗らせた ④姉の死後も、子孫は代々上杉家に仕え、家中の高家の第一位に並んだ
+# 最後の問いの答え（もう一つの血筋＝龍芳の子・信道は、大久保長安の事件で伊豆大島へ）は本編 第3章。このショートでは言わない。
+title: 武田家その後｜末の子は、宿敵の家へ
+yt_title: 武田信玄の末の子・信清は、父の宿敵・上杉の家で生きた　頼ったのは姉・菊姫の夫、上杉景勝
+description: |-
+  武田信玄の末の子・武田信清は、武田が滅びたあと、父の宿敵だった上杉の家で生きました。
+
+  天正10年（1582年）、武田が滅びたとき、信清は20歳。甲斐を逃れて高野山の無量光院に潜み、やがて越後へ向かいます。頼ったのは、上杉謙信の養子・上杉景勝。景勝の妻は、信清の姉の菊姫でした。
+  大正14年の山形県の報告によれば、景勝は信清に3000石を与え、「武田大膳大夫」と名乗らせました。父の信玄と同じ名乗りです。
+  慶長9年（1604年）、前の年の冬から病んでいた菊姫の知らせが届くと、信清は米沢から急いで京へ上り、姉を看病した、と米沢藩の年表『藤林年表』は書きます。菊姫は2月16日に亡くなりました。信清の子孫は、代々上杉家に仕え、家中の高家の第一位に並びます。
+
+  月日は当時の暦のもの、年齢は数え年です。
+
+  出どころ：渡辺世祐『武田信玄の経綸と修養』（1929年）、山形県『山形県史蹟名勝天然紀念物調査報告』（1925年）、中条備資『藤林年表』、小学館『デジタル大辞泉』。
+
+  本編では、武田が滅びたあと、信玄の二つの血筋がどうなったのかを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#武田信玄', '#武田家', '#上杉景勝', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画・浮世絵です。創作の台詞は入れていません。
+art_dir: out/story/takeda-sonogo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: takeda_sonogo_story_s2
+header:
+  tag: 武田信玄の末の子・信清
+  title: 父の《宿敵》の家で、生きた
+now:
+- {at: 天正10年, text: 1582年　高野山, point: 0}
+- {at: 慶長9年, text: 1604年　伏見, point: 1}
+timeline:
+- {label: "1582"}
+- {label: "1604"}
+cards:
+  - type: table
+    title: 信清が上杉家で受けたもの
+    from: 大正14年の
+    until: 慶長9年
+    items:
+      - {at: 3000石を, text: "3000石"}
+      - {at: 武田大膳大夫と, text: "名乗り　武田大膳大夫"}
+shots:
+  SHG: {kind: real, image: paintings/takedasonogo_vboard_shingen.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《武田信玄像》（江戸時代）, must: 信玄の肖像（信玄の末の子）}
+  KNS: {kind: real, image: paintings/takedasonogo_vboard_kenshin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《上杉謙信像》（林泉寺本の部分、16世紀）, must: 謙信の肖像（父の宿敵）}
+  T22: {kind: ai, file: takeda-sonogo/short/T22.jpg, focus: [0.5, 0.0], move: in, must: 高野山の杉木立の参道（無量光院に潜む）}
+  T05: {kind: ai, file: takeda-sonogo/short/T05.jpg, focus: [0.3, 0.0], move: right, text_y: 0.8, must: 春日山の書院の上座の景勝（頼ったのは上杉景勝）}
+  T05B: {kind: ai, file: takeda-sonogo/short/T05.jpg, focus: [0.55, 0.0], move: left, text_y: 0.8, must: 景勝の前に手をつく若い信清（姉の夫を頼る）}
+  DZT: {kind: real, image: paintings/takedasonogo_vboard_daizentayu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　月岡芳年《武田大膳大夫晴信入道信玄》（1879）, must: 大膳大夫の信玄の浮世絵（父と同じ名乗り）}
+  T19: {kind: ai, file: takeda-sonogo/short/T19.jpg, focus: [0.5, 0.0], move: right, must: 伏見の城下の遠景（京へ上り看病）}
+  T15: {kind: ai, file: takeda-sonogo/short/T15.jpg, focus: [0.3, 0.0], move: in, must: 寺の位牌の壇（菊姫が亡くなる）}
+  RU17: {kind: ai, file: takeda-sonogo/short/RU17.jpg, focus: [0.6, 0.0], move: left, must: 天守の無い米沢城と城下（子孫は上杉家に仕える）}
+  R07: {kind: ai, file: takeda-sonogo/short/R07.jpg, focus: [0.55, 0.0], move: right, must: 甲斐の城下と山並み（もう一つの血筋の問い）}
+lines:
+  # fact: tkso-38, tkso-35
+- 語り: "武田信玄の末の子、信清は、｜父の《宿敵》、上杉の家で、生きた。"
+  shots: [SHG, KNS]
+  tone: 強調
+  pause: 0.15
+  # fact: tkso-17, tkso-38
+- 語り: "天正10年、武田が滅びる。信清は、20歳。甲斐を逃れ、高野山の、無量光院に、潜んだ。"
+  shot: T22
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-17, tkso-43
+- 語り: "やがて、信清は、越後へ向かう。頼ったのは、上杉謙信の養子、上杉景勝だった。"
+  shot: T05
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-17
+- 語り: "景勝の妻は、信清の姉、菊姫だった。"
+  shot: T05B
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-18
+- 語り: "大正14年の、山形県の報告では、景勝は、信清に、3000石を与え、武田大膳大夫と、名乗らせた。"
+  shot: DZT
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-18
+- 語り: "父の信玄と、同じ名乗りだ。"
+  shot: DZT
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-20
+- 語り: "慶長9年。姉の菊姫は、前の年の冬から、病んでいた。知らせが届くと、信清は、米沢から急いで京へ上り、看病した、と、米沢の年表は書く。"
+  shot: T19
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-20
+- 語り: "その年の、2月16日。菊姫は、亡くなった。"
+  shot: T15
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-35
+- 語り: "信清の子孫は、代々、上杉家に仕え、家中の高家の、第一位に並んだ。"
+  shot: RU17
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-09（答えは本編 第3章：龍芳の子・信道は、大久保長安の事件で伊豆大島へ）
+- 語り: "では、信玄の、残る血筋は、どこへ行ったのか。"
+  shot: R07
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,209 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：もしも明智光秀が山崎の戦いで勝っていたら、明智家はどうなった？（scripts/mitsuhide-yamazaki-if-story.yaml）。chiso/storymain.py が読む。
+# 12-23 前半担当が作成（12/29 12:00 公開予定）。hideyoshi10_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# 絵は割り当てだけ。AI 絵（G01〜G09・M1〜M3・REND）は後半担当が作る（下の ai: の scene に年・場所・季節・装い・足元を書いた）。images の点検表はまだ作っていない。
+#   季節（旧暦）：天正10年6月＝夏（雨が多い。兼見卿記 6月13日条「雨降」、多聞院日記 9日・13日・14日「大雨」）。雪・紅葉・桜・新緑の芽吹きを出さない。
+#   屋内は素足・刀を差さない。天守は描かない（勝竜寺城・郡山城・坂本城の天正10年の姿は確かめていない）。実在の人物の顔は実在の肖像（額）だけ。AI 絵の人物は小さく・後ろ姿・特定しない。
+#   もしも（分岐1〜3・まとめ）は M1〜M3（金色のセピア）を主に出す。M は史実の行に使わない（序章の「もしも」の宣言の行・章の終わりの「もしも」の問いの行は除く）。
+#   月岡芳年の光秀の最期の図は 12-23 後半担当が確かめた：Commons File:NDL-DC_9369963-092_Tsukioka_Yoshitoshi_crd.jpg（NDL 9369963『大日本歴史錦繪』）、題は「尼崎大合戰武智主從討死之圖」、年は不詳（一魁芳年の号）。
+script: scripts/mitsuhide-yamazaki-if-story.yaml
+out: mitsuhideif_story_main
+art_dir: out/story/mitsuhide-yamazaki-if/main
+main_art_dir: out/story/mitsuhide-yamazaki-if/main
+ai_disclosure: この動画の人物・情景の画像の多くは、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物像も、AI による想像図です。
+chapters:
+  0: {label: 序章 光秀が勝っていたら、明智家は, now: null, dates: {0: null, 5: 天正10年6月13日, 9: null, 11: 天正10年6月9日}}
+  1: {label: 第1章 光秀は、勝ったあとの明智家をどう書いたのか, now: 天正10年6月2日, dates: {14: 天正10年6月5日, 15: 天正10年6月9日, 21: null}}
+  2: {label: 第2章 細川父子は、なぜ髷を落としたのか, now: 天正10年6月9日, dates: {35: 天正10年6月17日, 39: null, 42: 天正10年7月11日, 44: null}}
+  3: {label: 第3章 筒井順慶は、本当に洞ヶ峠で待ったのか, now: null, dates: {48: 大正4年, 50: null, 51: 天正10年6月2日, 53: 天正10年6月4日, 54: 天正10年6月9日, 56: 天正10年6月10日, 57: 天正10年6月11日, 59: null, 61: 天正10年6月15日, 64: null, 65: 天正10年6月5日}}
+  4: {label: 第4章 秀吉は、光秀の下の武将をどう引き寄せたのか, now: 天正10年6月5日, dates: {70: 天正10年6月6日, 71: 天正10年6月12日, 75: 天正10年6月13日, 77: 天正10年6月14日, 78: null, 82: 天正10年6月15日, 86: null}}
+  5: {label: 分岐1 細川と筒井が味方についていたら, now: null, dates: {}}
+  6: {label: 分岐2 秀吉の到着が遅れていたら, now: null, dates: {}}
+  7: {label: 分岐3 勝ったあと、勝家と家康にどう向き合うか, now: null, dates: {113: 天正10年6月8日, 114: 天正10年6月17日, 115: 天正10年6月14日, 116: 天正10年6月19日, 118: null}}
+  8: {label: まとめ もしも光秀が山崎で勝っていたら, now: null, dates: {}}
+references:
+  - 国民精神文化研究所『国史資料集 第3巻』（1943）・東京大学史料編纂所『大日本史料 第11編之1』（1927）
+  - 辻善之助 編『多聞院日記 第3巻』（1939）・京都府綴喜郡『綴喜郡要覧』（1915）・池辺義象『細川幽斎』（1903）・坂本箕山『明智光秀』（1942）
+  - 『日本大百科全書（ニッポニカ）』（小学館）・『精選版 日本国語大辞典』（小学館）・『デジタル大辞泉』（小学館）・『デジタル版 日本人名大辞典+Plus』（講談社）・『改訂新版 世界大百科事典』（平凡社）・『百科事典マイペディア』（平凡社）・『山川 日本史小辞典 改訂新版』（山川出版社）・『日本の城がわかる事典』（講談社）（いずれもコトバンク）
+no_tag_from: 125
+ai:
+  G01: {scene: 天正10年旧暦6月13日（夏）の夕方、雨の降る山城の山崎の野。淀川ぞいの湿った田と低い山すそ、陣笠・胴丸・草鞋の足軽たちが鉄砲を構え、白い煙がたなびく（遠景、顔は小さく、旗は無地）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G02: {scene: 天正10年旧暦6月13日（夏）の夜、雨上がり。平地の城、勝竜寺城（二重の堀・土塁・板塀・低い櫓。天守は描かない）を、篝火を焚いた大勢の軍勢が遠巻きに取り巻く（遠景、人物は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G03: {scene: 天正10年旧暦6月（夏）の昼、書院（畳・障子・素足・刀は差さない）。文机で筆をとり、和紙に箇条書きの書状をしたためる武士の手元（顔は写さない、字は読めない）。開いた障子の外に夏の庭の緑, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G04: {scene: 天正10年旧暦6月（夏）の昼、丹後の海辺の屋敷の座敷（畳・障子・素足・刀なし）。頭を丸めた年配の武士（後ろ姿・顔を写さない）と、向かいに控える若い武士（顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G05: {scene: 天正10年旧暦6月（夏）の夜、奈良の寺の僧坊（板の間・素足）。燭台の灯りの下で、僧が和綴じの帳面に筆で書き付ける手元（顔は写さない、字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G06: {scene: 天正10年旧暦6月（夏）の雨の日、大和の平山城（石垣と土塁・板塀・門。天守は描かない）の門へ、米俵や塩の俵を担いだ人足の列が急ぎ足で入っていく（草鞋・蓑笠、顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G07: {scene: 天正10年旧暦6月（夏）、雨の街道を東へ進む軍勢の長い列（陣笠・胴丸・草鞋、無地の旗、遠景。顔は小さく）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G08: {scene: 天正10年旧暦6月（夏）の夕方、近江の琵琶湖のほとり、坂本の城のあたりから黒い煙が上がる（遠景。天守は描かない。人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G09: {scene: 天正10年旧暦6月（夏）、尾張の丘の上の陣（陣幕・篝火・無地の旗）。陣幕の内で地図を囲む甲冑の武士たち（後ろ姿・特定しない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。夏の夕方、雨上がりの山崎の野で、勝った側の軍勢が整然と並び、平地の城（勝竜寺城、天守なし）へ向かう（遠景・特定しない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M2: {scene: もしもの場面（金色のセピア）。夏の京の御所の築地塀の前に、肩衣・袴の武士たちが並んで控える（後ろ姿・特定しない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。書院（畳・素足・刀なし）で、中年の武将（想像、顔は小さく）が、少年（数え14）と若い武士（数え20）に、畳んだ書状を差し出す, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  G10: {scene: 天正10年旧暦6月（夏）の陣中、白い陣幕の内。床几に座った右筆が、膝の上の板で縦書きの書状を筆で書く手元（顔は写さない、字は読めない）。秀吉の書状（6月5日の中川清秀あて・7月11日の起請文）の場面, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  REND:
+    scene: 終了画面用。夏の夕暮れの琵琶湖と坂本の浜（右半分を空けた構図。天守なし・人物なし）
+    crops:
+      left: [1.12, 0.45, 0.5]
+    lock: [1.0, 0.5, 0.5]
+credits: {paintings/akechi_portrait_hontokuji.jpg: 《明智光秀像》（本徳寺蔵）,
+  paintings/akechi_tadaoki_portrait.jpg: 《細川忠興像》（江戸時代）,
+  paintings/hidenaga_tsutsui_junkei.jpg: 《筒井順慶像》（江戸時代）,
+  paintings/chosen_hideyoshi_portrait_a.jpg: 《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ,
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》（伝 狩野探幽）17世紀,
+  paintings/oichi_katsuie_portrait.jpg: 《柴田勝家像》桃山〜江戸初期,
+  paintings/toshiie_portrait_toshiie_1.jpg: 《前田利家像》江戸時代,
+  paintings/akechi_yamazaki_sadahide_met.jpg: 歌川貞秀《山崎大合戦之図》19世紀中ごろ,
+  paintings/akechi_yamazaki_war_council_sadahide_1863.jpg: 歌川貞秀《山崎合戦の軍議》（1863年、後世の絵）,
+  paintings/akechi_honnoji_nobukazu_1893.jpg: 楊斎延一《真書太閤記 本能寺焼討之図》1893年（後世の想像図）,
+  paintings/nobunaga_azuchi_castle_zu.jpg: 《近江国蒲生郡安土城之図》（1855年に写された図。天主の姿は後世の想像）,
+  paintings/akechi_rakuchu_rakugai_uesugi_right.jpg: 狩野永徳《洛中洛外図屏風》（上杉本、右隻、16世紀）,
+  paintings/akechi_rakuchu_rakugai_uesugi_left.jpg: 狩野永徳《洛中洛外図屏風》（上杉本）左隻,
+  paintings/akechi_gracia_kiyochika_1885.jpg: 小林清親「慶長五年之頃」（1885年）,
+  paintings/akechi_tamba_kameyama_castle_map.jpg: 《丹波国亀山城絵図》（正保城絵図、1640年代。光秀より後の姿）,
+  paintings/hidenaga_koriyama_castle_map_ndl.jpg: 『日本古城絵図』大和国郡山城図（江戸時代、国立国会図書館蔵）,
+  paintings/akechi_death_after_yamazaki_yoshitoshi.jpg: 月岡芳年《尼崎大合戦武智主従討死之図》（幕末〜明治、芝居の名で描いた後世の想像図。国立国会図書館蔵）,
+  paintings/toshiie_hiroshige_etchu_34.jpg: 歌川広重《六十余州名所図会 越中》1853年,
+  paintings/akechi_karasaki_night_rain_hiroshige.jpg: 歌川広重《近江八景之内 唐崎夜雨》1834年ごろ（坂本のすぐ南）,
+  paintings/saigo_kumamoto_castle_2009.jpg: 熊本城（2009年撮影、663highland、CC BY 2.5。天守は建て直されたもの）}
+paint_fx:
+  paintings/hidenaga_koriyama_castle_map_ndl.jpg: {crop: [0.17, 0.08, 0.82, 0.88]}   # 12-24 スキャンの台紙・色見本・定規を外す
+  paintings/akechi_tadaoki_portrait.jpg: {crop: [0.0, 0.55, 1.0, 0.97]}   # 12-24 賛を外して人物を見せる
+  paintings/saigo_kumamoto_castle_2009.jpg: {crop: [0.25, 0.0, 1.0, 0.70]}   # 12-24 左下の観光客と日傘を外す
+
+shots:
+  - 0 ai:G01 wide
+  - 1 ai:G03 wide
+  - 2 part:paintings/akechi_yamazaki_sadahide_met.jpg wide
+  - 3 ai:G04 wide
+  - 4 part:paintings/akechi_yamazaki_sadahide_met.jpg left
+  - 5 ai:G01 left
+  - 6 ai:G01 right
+  - 7 ai:G02 wide
+  - 8 ai:G02 left
+  - 9 ai:M1 wide
+  - 10 frame:paintings/akechi_portrait_hontokuji.jpg a
+  - 11 ai:G03 left
+  - 12 part:paintings/akechi_honnoji_nobukazu_1893.jpg wide
+  - 13 part:paintings/akechi_honnoji_nobukazu_1893.jpg left
+  - 14 part:paintings/nobunaga_azuchi_castle_zu.jpg wide
+  - 15 part:paintings/akechi_rakuchu_rakugai_uesugi_right.jpg wide
+  - 16 ai:G03 wide
+  - 17 ai:G03 right
+  - 18 ai:G03 left
+  - 19 frame:paintings/akechi_portrait_hontokuji.jpg a
+  - 20 ai:G03 wide
+  - 21 frame:paintings/akechi_portrait_hontokuji.jpg b
+  - 22 frame:paintings/akechi_tadaoki_portrait.jpg a
+  - 23 part:paintings/akechi_gracia_kiyochika_1885.jpg wide
+  - 24 part:paintings/akechi_tamba_kameyama_castle_map.jpg wide
+  - 25 ai:G03 right
+  - 26 ai:G04 left
+  - 27 ai:G03 left
+  - 28 ai:G03 wide
+  - 29 ai:G04 wide
+  - 30 ai:G04 right
+  - 31 ai:G03 right
+  - 32 part:paintings/akechi_rakuchu_rakugai_uesugi_left.jpg wide
+  - 33 ai:G04 left
+  - 34 ai:G05 wide
+  - 35 ai:G05 left
+  - 36 ai:G05 right
+  - 37 ai:G04 wide
+  - 38 ai:G05 wide
+  - 39 ai:G02 wide
+  - 40 ai:G02 left
+  - 41 ai:G02 right
+  - 42 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 43 ai:G10 wide
+  - 44 frame:paintings/hidenaga_tsutsui_junkei.jpg a
+  - 45 part:paintings/akechi_yamazaki_sadahide_met.jpg right
+  - 46 frame:paintings/hidenaga_tsutsui_junkei.jpg a
+  - 47 ai:G01 left
+  - 48 frame:paintings/hidenaga_tsutsui_junkei.jpg b
+  - 49 part:paintings/akechi_yamazaki_sadahide_met.jpg wide
+  - 50 ai:G05 wide
+  - 51 part:paintings/akechi_rakuchu_rakugai_uesugi_right.jpg left
+  - 52 part:paintings/akechi_honnoji_nobukazu_1893.jpg right
+  - 53 ai:G07 wide
+  - 54 ai:G06 wide
+  - 55 ai:G05 right
+  - 56 ai:G07 left
+  - 57 ai:G05 left
+  - 58 part:paintings/hidenaga_koriyama_castle_map_ndl.jpg wide
+  - 59 part:paintings/akechi_yamazaki_sadahide_met.jpg left
+  - 60 part:paintings/akechi_yamazaki_sadahide_met.jpg right
+  - 61 ai:G07 left
+  - 62 ai:G05 wide
+  - 63 part:paintings/hidenaga_koriyama_castle_map_ndl.jpg left
+  - 64 frame:paintings/chosen_hideyoshi_portrait_a.jpg b
+  - 65 ai:G10 left
+  - 66 ai:G10 wide
+  - 67 ai:G10 right
+  - 68 part:paintings/akechi_honnoji_nobukazu_1893.jpg wide
+  - 69 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 70 ai:G07 wide
+  - 71 ai:G07 right
+  - 72 part:paintings/akechi_yamazaki_war_council_sadahide_1863.jpg wide
+  - 73 ai:G05 wide
+  - 74 ai:G09 wide
+  - 75 ai:G01 wide
+  - 76 ai:G02 wide
+  - 77 ai:G02 right
+  - 78 part:paintings/akechi_death_after_yamazaki_yoshitoshi.jpg wide
+  - 79 part:paintings/akechi_death_after_yamazaki_yoshitoshi.jpg left
+  - 80 ai:G05 left
+  - 81 part:paintings/akechi_death_after_yamazaki_yoshitoshi.jpg right
+  - 82 ai:G08 wide
+  - 83 part:paintings/akechi_tamba_kameyama_castle_map.jpg left
+  - 84 part:paintings/akechi_honnoji_nobukazu_1893.jpg right
+  - 85 ai:G08 left
+  - 86 ai:M1 left
+  - 87 ai:M1 right
+  - 88 part:paintings/akechi_yamazaki_sadahide_met.jpg wide
+  - 89 part:paintings/akechi_yamazaki_sadahide_met.jpg left
+  - 90 ai:G07 right
+  - 91 ai:G04 right
+  - 92 ai:M1 wide
+  - 93 ai:M1 left
+  - 94 ai:M1 right
+  - 95 ai:G06 wide
+  - 96 ai:M2 wide
+  - 97 ai:M1 wide
+  - 98 ai:G07 wide
+  - 99 ai:G03 left
+  - 100 part:paintings/akechi_rakuchu_rakugai_uesugi_right.jpg wide
+  - 101 ai:G03 wide
+  - 102 part:paintings/akechi_honnoji_nobukazu_1893.jpg left
+  - 103 part:paintings/akechi_rakuchu_rakugai_uesugi_right.jpg right
+  - 104 ai:M2 wide
+  - 105 ai:M2 left
+  - 106 ai:M2 right
+  - 107 frame:paintings/chosen_hideyoshi_portrait_a.jpg b
+  - 108 ai:M1 wide
+  - 109 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 110 ai:G09 left
+  - 111 part:paintings/toshiie_hiroshige_etchu_34.jpg wide
+  - 112 frame:paintings/oichi_katsuie_portrait.jpg a
+  - 113 part:paintings/toshiie_hiroshige_etchu_34.jpg left
+  - 114 frame:paintings/toshiie_portrait_toshiie_1.jpg a
+  - 115 ai:G09 wide
+  - 116 ai:G09 right
+  - 117 ai:G07 right
+  - 118 ai:M2 wide
+  - 119 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 120 frame:paintings/oichi_katsuie_portrait.jpg b
+  - 121 ai:M3 wide
+  - 122 ai:M1 wide
+  - 123 frame:paintings/akechi_tadaoki_portrait.jpg a
+  - 124 part:paintings/akechi_gracia_kiyochika_1885.jpg wide
+  - 125 ai:M3 left
+  - 126 part:paintings/saigo_kumamoto_castle_2009.jpg wide
+  - 127 frame:paintings/akechi_tadaoki_portrait.jpg b
+  - 128 frame:paintings/akechi_portrait_hontokuji.jpg a
+  - end ai:REND left
+
+stills:
+  - {line: 0, note: 冒頭}
+  - {line: 19, note: 第1章 覚書}
+  - {line: 78, note: 第4章 最期の場所の表}
+  - {line: 97, note: 分岐1 表}
+  - {end: true, note: 終了画面の空き}

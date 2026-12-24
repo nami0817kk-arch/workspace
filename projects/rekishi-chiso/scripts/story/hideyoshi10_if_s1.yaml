@@ -1,0 +1,117 @@
+# 物語完結型ショート 秀吉10if s1（2026-12-23）。本編 scripts/hideyoshi10-if-story.yaml（もしも豊臣秀吉があと10年生きていたら。12/28 12:00 公開、https://youtu.be/FuGSyAKqef4）の序章・第1章（死の8日前の申し合わせ）から。12/29 9:00 に予約。
+# 形式は hidetada_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（豊臣秀吉if_facts_20261223.yaml）の quote と本編の台本だけ。史料にない様子は足さない。
+# 絵：本編の点検済みの絵（approvals/hideyoshi10-if-story.images.yaml）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/hideyoshi10-if/short/）、
+#   実在の絵は額を縦の画面の帯の下に置き直した版（assets/paintings/hideyoshi10if_vboard_*.jpg）。新しい絵は作らない。
+# 切り口：死の8日前、大老たちの申し合わせの下書き（05）→ 8月5日、5人の大老へ書き付け（04）→ 返す返す頼む・名残惜しい（04）→ 5日後の8月10日、4人が名を連ねる（05）
+#   → 上様は長く患い物忘れも（05）→ まずお受けし、回復ののち確かめて従う（05）→ 返す返す頼むの5日後（04・05）→ 毛利家の下書きだけ（05）→ 8月18日 伏見城で死去 62（01）→ もしも → 問い。
+# 単一の出どころ：申し合わせは毛利家文書の案だけ → 「ここで読めた中では、毛利家に残る、この下書きにしかない」と言う。案（下書き）であることも言う。
+# 計算：慶長3年＝1598年。8月10日→18日＝8日前。8月5日→10日＝5日後。秀吉 天文6年生まれ→慶長3年で数え62（人名大辞典の62）。
+# もしも：最後から2行目だけ。本編の分岐1「もしも病が治っていれば、あの申し合わせは、要らなくなります」の範囲で。
+# 季節：慶長3年8月＝旧暦の秋のはじめ（季節は言わない）。夏の G01 は使わない。G02・G11 は秋、R01・R02・R10 は季節なし。
+# 理解テスト：①豊臣秀吉と、家康たち大老の話 ②慶長3年（1598）8月、秀吉の死の8日前に、大老たちが申し合わせの下書きを残した ③病の秀吉の新しい命令は、まずお受けし、回復してから確かめて従うと書いた（物忘れもあるようだから） ④その8日後、8月18日に秀吉は伏見城で亡くなった
+title: 豊臣秀吉｜死の8日前、大老たちの下書き
+yt_title: 豊臣秀吉の死の8日前、家康たち大老は「回復してから確かめて従う」と申し合わせていた　毛利家に残る下書き
+description: |-
+  豊臣秀吉が亡くなる8日前、家康たち大老は、秀吉の命令について、ある申し合わせの下書きを残していました。
+
+  慶長3年、1598年の8月5日。病の秀吉は、5人の大老にあてて、秀頼のことを頼む書き付けを残します。「返す返す、秀頼のこと頼み申し候」。その5日後の8月10日、毛利家に残る下書きには、輝元・秀家・利家・家康の4人が名を連ねます。上様は長く患い、物忘れもあるようだ。これから何を言いつけられても、まずはお受けし、回復なさってから確かにお言葉を得て、それに従う。8月18日、秀吉は伏見城で亡くなりました。（この申し合わせは、調べた中では毛利家に残る下書きにしかありません）
+
+  出どころ：東京帝国大学文学部史料編纂所『大日本古文書 家わけ第8 毛利家文書之三』（1922年）、参謀本部『日本戦史 朝鮮役（文書・補伝）』（1924年）、『デジタル版 日本人名大辞典+Plus』（講談社）。月日は当時の暦のものです。
+
+  本編では、もしも豊臣秀吉があと10年生きていたら、豊臣家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#徳川家康', '#五大老', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/hideyoshi10-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: hideyoshi10if_story_s1
+header:
+  tag: 豊臣秀吉（天下人）
+  title: 死の8日前、《大老たちの下書き》
+now:
+- {at: 亡くなる8日前, text: 慶長3年8月10日, point: 1}
+- {at: 慶長3年, text: 慶長3年8月5日, point: 0}
+- {at: 8月10日, text: 慶長3年8月10日, point: 1}
+- {at: 8月18日, text: 8月18日　伏見城, point: 2}
+- {at: ここからは, text: もしも（推論）, point: 2}
+timeline:
+- {label: 8/5}
+- {label: 8/10}
+- {label: 8/18}
+shots:
+  G02: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G02.jpg, focus: [0.5, 0.0], move: in, must: 書院で1枚の書き付けを囲む大老たち（秋のはじめ）}
+  R01: {kind: ai, file: hideyoshi10-if/short/R01.jpg, focus: [0.5, 0.0], move: right, must: 病床の間（人なし）}
+  HYS: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（額）}
+  R02: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.5, 0.0], move: in, must: 文机に広げた書状と筆（書き付け）}
+  TER: {kind: real, image: paintings/hideyoshi10if_vboard_terumoto.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《毛利輝元像》江戸初期, must: 毛利輝元の肖像（毛利家の下書き）}
+  R01a: {kind: ai, file: hideyoshi10-if/short/R01.jpg, focus: [0.4, 0.0], move: left, must: 病床の間（上様は長く患い）}
+  G02a: {kind: ai, text_y: 0.82, file: hideyoshi10-if/short/G02.jpg, focus: [0.35, 0.0], move: right, must: 書き付けを囲む大老たち（まずお受けする）}
+  R02a: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.4, 0.0], move: left, must: 書状と筆（返す返す頼む、の5日後）}
+  R02b: {kind: ai, file: hideyoshi10-if/short/R02.jpg, focus: [0.6, 0.0], move: right, must: 文机の書状（毛利家の下書きだけ）}
+  G11: {kind: ai, file: hideyoshi10-if/short/G11.jpg, focus: [0.5, 0.0], move: right, must: 夕暮れの伏見の城山（天守なし、秋）}
+  M3: {kind: ai, file: hideyoshi10-if/short/M3.jpg, focus: [0.5, 0.0], move: in, must: もしもの場面：伏見城の大広間、上段の老いた秀吉に平伏する大名たち（金色のセピア）}
+  HYSb: {kind: real, image: paintings/hideyoshi10if_vboard_hideyoshi.jpg, focus: [0.5, 0.45], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（問い）}
+lines:
+  # fact: hideyoshi10-05, hideyoshi10-01
+- 語り: "豊臣秀吉が亡くなる8日前。｜家康たち大老は、秀吉の命令について、｜《ある申し合わせの下書き》を残していた。"
+  shots: [G02, R01, G02a]
+  tone: 強調
+  pause: 0.15
+  # fact: hideyoshi10-04
+- 語り: "慶長3年、1598年の8月5日。病の秀吉は、5人の大老にあてて、書き付けを残した。"
+  shot: HYS
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-04
+- 語り: "秀頼のことが、成り立つように、心から頼む。返す返す、秀頼のこと、頼む。名残惜しい。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-05
+- 語り: "その5日後、8月10日。毛利家に残る下書きに、4人の大老が、名を連ねる。"
+  shot: TER
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-05
+- 語り: "上様は、長く患い、物忘れもあるようだ。"
+  shot: R01a
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-05
+- 語り: "これから何を言いつけられても、まずはお受けする。｜《回復なさってから》、確かにお言葉を得て、従う。"
+  shot: G02a
+  tone: 重い
+  pause: 0.12
+  # fact: hideyoshi10-04, hideyoshi10-05
+- 語り: "返す返す頼む、と書かれた5日後のことだ。"
+  shot: R02a
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-05
+- 語り: "この申し合わせは、ここで読めた中では、毛利家に残る、この下書きにしかない。"
+  shot: R02b
+  tone: しみじみ
+  pause: 0.12
+  # fact: hideyoshi10-01
+- 語り: "8月18日、秀吉は、伏見城で亡くなった。数えで62歳だった。"
+  shot: G11
+  tone: 重い
+  pause: 0.12
+- 語り: "ここからは、もしもの話。病が治っていれば、この申し合わせは、要らなくなる。"
+  shot: M3
+  tone: しみじみ
+  pause: 0.12
+- 語り: "あなたが大老なら、病の主君の命令に、すぐ従いますか。"
+  shot: HYSb
+  tone: 疑問
+  pause: 0.15

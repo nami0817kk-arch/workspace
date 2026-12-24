@@ -1,0 +1,111 @@
+# 物語完結型ショート 武田家その後 s1（2026-12-23）。本編 scripts/takeda-sonogo-story.yaml（武田家はその後どうなった？ 12/28 19:00 公開、https://youtu.be/6B_hqCu0dzE）の第1章（盲目の次男・龍芳）から。12/29 9:30 に予約。
+# 形式は ieyasu_kagemusha_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（武田家その後_facts_main_20261223.yaml）の quote と本編の台本だけ。
+# 寺の記録（入明寺記）は渡辺世祐の本が引くもの、日付は甲斐国志。言い伝えの扱い：墓の梅は「甲斐国志によれば」。
+# 絵：本編の点検済みの絵（approvals/takeda-sonogo-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/takeda-sonogo/short/）、
+#   肖像は縦の額の板に置き直した版（assets/paintings/takedasonogo_vboard_*.jpg）。新しい絵は作らない。
+#   季節：天正10年3月＝春。T02（季節なし・夜の本堂）・T03（春の芽吹き・花なし）・R17（春の椿）は合う。
+# 計算：天正10年＝1582年。享年 42（入明寺記・渡辺）／46（含章雑鈔の系図）。息子の道快（信道）は天正2年生まれで天正10年に数え9歳（渡辺「九歳の時に父に別れ」）。
+# 理解テスト：①武田信玄の次男・龍芳の話 ②天正10年3月、武田が滅びるとき、甲府の入明寺に逃れていた
+#   ③勝頼が滅んだと聞いたその夜、自ら命を絶った（甲斐国志は勝頼と同じ3月11日） ④寺に葬られ、墓の印に梅の木。9歳の息子が残った
+# 最後の問いの答え（息子の信道は大久保長安の事件に巻き込まれ、元和元年に伊豆大島へ）は本編 第3章。このショートでは言わない。
+title: 武田家その後｜盲目の次男・龍芳
+yt_title: 武田信玄の盲目の次男・龍芳は、勝頼が滅んだと聞いたその夜に命を絶った　天正10年3月、甲府の寺で
+description: |-
+  天正10年（1582年）3月。武田信玄の次男・龍芳は、勝頼が滅んだと聞いたその夜、逃れていた甲府の寺で、自ら命を絶ちました。
+
+  龍芳の母は、信玄の正室・三条氏。龍芳は幼いころから目が見えませんでしたが、信濃の海野家を継ぎ、半僧半俗の身で「聖道様」と呼ばれていました。
+  渡辺世祐の本が引く入明寺の記録によれば、龍芳は勝頼らが滅んだと聞いて、その夜に自害します。『甲斐国志』は、その日を3月11日と書きます。勝頼が田野で自害したのと同じ日付です。享年は、寺の記録で42歳、高家武田家の系図で46歳と、記録によって割れます。
+  寺の住職は龍芳の死を深く悼んで寺の中に葬り、『甲斐国志』によれば、墓の印に梅の木を1本植えた、といいます。龍芳には、9歳の息子がいました。
+
+  月日は当時の暦のもの、年齢は数え年です。
+
+  出どころ：渡辺世祐『武田信玄の経綸と修養』（1929年）、松平定能『甲斐国志』、高野武貞『含章雑鈔』（高家武田虎之助系図）、講談社『デジタル版 日本人名大辞典+Plus』。
+
+  本編では、武田が滅びたあと、信玄の二つの血筋がどうなったのかを、記録でたどっています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#武田信玄', '#武田家', '#龍芳', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/takeda-sonogo
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: takeda_sonogo_story_s1
+header:
+  tag: 武田信玄の次男・龍芳
+  title: 勝頼が滅んだ、《その夜》に
+now:
+- {at: 天正10年, text: 1582年3月　甲府, point: 0}
+timeline:
+- {label: "1582"}
+cards:
+  - type: table
+    title: 龍芳の享年
+    from: 享年は
+    until: 寺の住職は
+    items:
+      - {at: 寺の記録では, text: "寺（入明寺）の記録　42歳"}
+      - {at: 高家武田家の系図では, text: "高家武田家の系図　46歳"}
+shots:
+  T02: {kind: ai, file: takeda-sonogo/short/T02.jpg, focus: [0.25, 0.0], move: in, text_y: 0.8, must: 天正10年3月の夜、甲府の寺の本堂の盲目の僧形の男（龍芳の想像図）}
+  SHG: {kind: real, image: paintings/takedasonogo_vboard_shingen.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《武田信玄像》（江戸時代）, must: 信玄の肖像（信玄の次男）}
+  R07: {kind: ai, file: takeda-sonogo/short/R07.jpg, focus: [0.55, 0.0], move: right, must: 甲斐の城下と山並み（信濃の海野家を継ぐ・甲府）}
+  T15: {kind: ai, file: takeda-sonogo/short/T15.jpg, focus: [0.35, 0.0], move: left, must: 甲府の寺の本堂の内部（入明寺に逃れていた）}
+  T02B: {kind: ai, file: takeda-sonogo/short/T02.jpg, focus: [0.3, 0.0], move: left, text_y: 0.8, must: 夜の本堂の龍芳（その夜）}
+  KTY: {kind: real, image: paintings/takedasonogo_vboard_katsuyori.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《武田勝頼像》（16世紀後半）, must: 勝頼の肖像（勝頼と同じ日付）}
+  T15B: {kind: ai, file: takeda-sonogo/short/T15.jpg, focus: [0.3, 0.0], move: in, must: 寺の位牌の壇（寺の中に葬る）}
+  T02C: {kind: ai, file: takeda-sonogo/short/T02.jpg, focus: [0.22, 0.0], move: in, text_y: 0.8, must: 本堂の龍芳（享年）}
+  T03: {kind: ai, file: takeda-sonogo/short/T03.jpg, focus: [0.45, 0.0], move: right, text_y: 0.8, must: 春の寺の縁側の9歳の男の子と住職（9歳の息子）}
+lines:
+  # fact: tkso-11, tkso-10
+- 語り: "天正10年。武田信玄の次男、龍芳は、｜勝頼が滅んだ、と聞いた《その夜》、自ら命を絶った。"
+  shots: [T02, SHG]
+  tone: 強調
+  pause: 0.15
+  # fact: tkso-10
+- 語り: "龍芳は、幼いころから、目が見えなかった。母は、信玄の正室、三条氏。"
+  shot: T02
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-10
+- 語り: "それでも、信濃の海野家を継ぎ、半僧半俗の身で、聖道様と呼ばれた。"
+  shot: R07
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-11
+- 語り: "天正10年3月、龍芳は、甲府の、ある寺に、逃れていた。"
+  shot: T15
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-11
+- 語り: "渡辺世祐の本が引く、寺の記録では、龍芳は、勝頼たちが滅んだと聞いて、その夜に、自害した。"
+  shot: T02B
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-11, tkso-42
+- 語り: "甲斐国志は、その日を、3月11日と書く。勝頼が、田野で自害したのと、同じ日付だ。"
+  shot: KTY
+  tone: 重い
+  pause: 0.12
+  # fact: tkso-11
+- 語り: "享年は、記録で割れる。寺の記録では、42歳。高家武田家の系図では、46歳。"
+  shot: T02C
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-13, tkso-12
+- 語り: "寺の住職は、龍芳の死を深く悼み、寺の中に葬った。墓の印には、一本の、梅の木が植えられた、と甲斐国志は書く。"
+  shot: T15B
+  tone: しみじみ
+  pause: 0.12
+  # fact: tkso-14（答えは本編 第3章：大久保長安の事件に巻き込まれ、元和元年に伊豆大島へ）
+- 語り: "龍芳には、9歳の息子がいた。この息子は、なぜ、のちに、島へ流されたのか。"
+  shot: T03
+  tone: 疑問
+  pause: 0.15

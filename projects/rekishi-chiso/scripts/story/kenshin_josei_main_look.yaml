@@ -1,0 +1,181 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：上杉謙信女性説（scripts/kenshin-josei-story.yaml）。chiso/storymain.py が読む。
+# 12-23 前半担当が章・参考文献を作成（12/29 19:00 公開予定）。12-24 後半担当が絵（ai・shots・credits）を書いた。台本の行の番号（0 始まり）で並べてある。
+#   AI 絵：KF・KS（謙信の想像図。サムネの元絵と同じ顔）・STUDY・PRESS・TOLEDO・GOZE・CUP・ROBE・INSECT・TIGER は Gemini（Chrome の web 版、12-23〜24）。
+#   流用：K05・K06・K08・K10・K15・K17（kenshin の最期の回）・BKS・DESK・CEND（kagemusha）・N25（shorui）・SADO（sado_mushuku S14）・ROME（galileo C02）。
+#   K05 は右に洋風のランプが写るので、切り出しを左に寄せて外した。K02・K04・K16・K18・K20・K21 は時代・足元・人物の点で使わない。
+#   女性説の回なので、謙信を女性に描いた絵は作らない（題で女性と誤解させない）。八切止夫の顔は描かない（昭和の人。写真は使わない）。
+script: scripts/kenshin-josei-story.yaml
+out: kenshin_josei_story_main
+art_dir: out/story/kenshin_josei/main
+main_art_dir: out/story/kenshin_josei/main
+ai_disclosure: この動画の情景・人物の画像の多くは、Google の画像生成AI（Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。上杉景勝の肖像画・浮世絵は、実在のものです。サムネイルの人物像は、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 謙信は、女性だった？, now: null, dates: {5: 天正6年3月13日, 6: 天正6年3月24日, 9: null}}
+  1: {label: 第1章 「謙信は男か」, now: null, dates: {14: 1972年, 15: null}}
+  2: {label: 第2章 「大虫と云々」, now: 天正6年, dates: {29: null}}
+  3: {label: 第3章 「毎月十日になると」, now: null, dates: {}}
+  4: {label: 第4章 スペインの報告書は、どこにあるのか, now: null, dates: {63: 1598年, 64: 1589年, 65: null}}
+  5: {label: 第5章 「男もおよばぬ強力無双」, now: null, dates: {}}
+  6: {label: 第6章 「おのが姿を影とみて」, now: null, dates: {82: 1966年, 83: null}}
+  7: {label: まとめ 上杉謙信は、女性だったのか, now: null, dates: {98: 1983年}}
+
+no_tag_from: 99
+
+references:
+  - "八切止夫『八切日本史』（1982）・八切止夫『日本意外史』（1972）・国立国会図書館『国立国会図書館サーチ』"
+  - "国書刊行会『当代記（史籍雑纂 第二）』（1911）・木村徳衛『直江兼続伝』（1944）・布施秀治『上杉謙信伝』（1917）・徳富猪一郎『近世日本国民史 第2 織田氏時代 中篇』（1919）・東京帝国大学文学部史料編纂所『大日本古文書 家わけ第十二 上杉家文書之二』（1935）・高橋義彦『越佐史料 巻5』（1931）"
+  - "高坂弾正『甲陽軍鑑』（1893）・越後史料叢書編輯部『越後史料叢書 第1編（北越太平記）』（1914）・黒川真道『越後史集 人』（1917）・田中香涯『医学以外の医学 考証観察』（1924）・渋井徳章『責而者草 2編』（1917）・不破信一郎『中等国史辞典』（1908）"
+  - "神谷栄子『伝上杉謙信所用胴服八領 上』（1966）・乃至政彦『「上杉謙信は女性」という設定が拡散し続ける理由』（2020）・乃至政彦『謙信の七尾城攻め・手取川』（2024）"
+  - "国民文庫刊行会『国訳漢文大成 水滸伝 上』（1923）・『国訳禅学大成』（1929）・小野武夫『日本農民史料聚粋』（1941）・小学館『デジタル大辞泉』・小学館『精選版 日本国語大辞典』・平凡社『改訂新版 世界大百科事典』（2014）・山川出版社『山川 日本史小辞典 改訂新版』（2016）"
+
+credits:
+  paintings/akechi_honnoji_nobukazu_1893.jpg: 楊斎延一《本能寺焼討之図》1893年
+  paintings/shingen_kenshin_yoshitoshi.jpg: 月岡芳年《芳年武者无類 上杉謙信》1883年
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）
+ai:
+  KF: {scene: 天正年間（1570年代）、越後の城の座敷、夜の燭台の灯。白い頭巾・口ひげの謙信（想像図）が朱塗りの大きな盃を持ち、奥の衣桁に紅地雪持柳の刺繍の胴服。サムネの元絵, pan: h, crops: {wide: [1.1, 0.55, 0.5], left: [1.2, 0.38, 0.5], right: [1.2, 0.62, 0.5], face: [1.35, 0.66, 0.42]}}
+  KS: {scene: 越後の城の座敷、燭台の灯。白い頭巾・口ひげの謙信（想像図、KF と同じ顔）、障子に座る姿の影、文机に開いた和本, pan: h, crops: {wide: [1.1, 0.45, 0.5], left: [1.2, 0.36, 0.5], right: [1.2, 0.64, 0.5], face: [1.35, 0.32, 0.42]}}
+  STUDY: {scene: 1960年代の終わり、日本の作家の書斎の想像図（夜・電気スタンド・原稿用紙・本棚、横顔の小さい後ろ姿の男。実在の人の顔にしない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  PRESS: {scene: 1960年代の新聞社の印刷工場、輪転機から流れる夕刊（字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TOLEDO: {scene: スペインの古い修道院の書庫、石のアーチ、紐で綴じた古文書の束をめくる修道士の手（顔なし・字は読めない）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GOZE: {scene: 江戸時代の越後の田舎道を、前の人の肩に手をかけて歩く旅の瞽女3人の後ろ姿（菅笠・着物・三味線の袋・草鞋）。青い稲の田, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CUP: {scene: 戦国の武家の座敷の畳の上の、台に載せた大きな朱塗りの盃と小さな黒い盃、燭台（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  ROBE: {scene: 戦国の武家の座敷、衣桁に掛けた紅地に雪持柳の刺繍の胴服、畳に畳んだ金襴などの胴服（人物なし）（床まで届く丈が小袖に見えるので、肩・袖・襟の上半分だけを切り出す）, pan: h, crops: {wide: [1.25, 0.42, 0.38], left: [1.3, 0.36, 0.38], right: [1.3, 0.5, 0.4], low: [1.25, 0.55, 0.72]}}
+  INSECT: {scene: 江戸時代の夏の終わり、青い稲の田の上に雲のように飛ぶ虫の群れと、見つめる百姓たちの後ろ姿, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TIGER: {scene: 中国の深い山の岩場と松、霧の中に立つ虎1頭（人物なし・血なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K05: {scene: 夜の座敷の病床の謙信（白い頭巾）と平伏する家臣たち（流用 kenshin K05。右の洋風のランプは絵の右 16% を切り落として外した）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K06: {scene: 灯の下で手紙を書く若い当主（景勝の想像図。流用 kenshin K06。右の電気スタンドに見える明かりは、絵の右 30% を切り落として外した）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], face: [1.25, 0.45, 0.42]}}
+  K10: {scene: 夜明けの霧の河原を馬で渡る謙信と軍勢（流用 kenshin K10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K15: {scene: 灯の下で書物を書く江戸の学者の手元（流用 kenshin K15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  K17: {scene: 向き合う2人の若い武将と居並ぶ家臣（流用 kenshin K17）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 kagemusha BKS）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  DESK: {scene: 行灯の灯のもとの文机に広げた巻紙と筆・硯（字は読めない。流用 kagemusha DESK）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N25: {scene: 現代の研究室の机。古い和本と虫眼鏡、窓の光（人物なし。流用 shorui N25）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SADO: {scene: 江戸時代の金山の坑道で鏨と槌で鉱石を掘る坑夫（流用 sado_mushuku S14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  ROME: {scene: ローマの古い聖堂・修道院の外観（夕暮れ、石畳。流用 galileo C02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CEND: {scene: 終了画面。夕暮れの町並みと川、右は空の余白（流用 kagemusha CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+shots:
+- 0 ai:KS face
+- 1 ai:DESK wide
+- 2 ai:PRESS wide
+- 3 ai:TOLEDO wide
+- 3.2 ai:GOZE wide
+- 4 ai:KS wide
+- 5 ai:K05 wide
+- 6 ai:K06 wide
+- 7 ai:DESK right
+- 8 ai:K06 face
+- 9 ai:STUDY wide
+- 10 ai:STUDY right
+- 11 part:paintings/akechi_honnoji_nobukazu_1893.jpg wide
+- 12 ai:PRESS left
+- 13 ai:PRESS right
+- 14 ai:STUDY left
+- 15 ai:BKS wide
+- 16 ai:N25 wide
+- 17 ai:TOLEDO left
+- 18 ai:GOZE wide
+- 19 ai:KS wide
+- 20 ai:STUDY right
+- 21 ai:DESK wide
+- 22 ai:BKS right
+- 23 ai:DESK left
+- 24 ai:K17 wide
+- 25 ai:KF face
+- 26 ai:STUDY wide
+- 27 ai:STUDY right
+- 28 ai:KS face
+- 29 ai:BKS wide
+- 30 ai:DESK right
+- 31 ai:BKS left
+- 32 ai:TIGER wide
+- 33 ai:INSECT wide
+- 34 ai:N25 right
+- 35 ai:K06 wide
+- 36 ai:K06 right
+- 37 ai:K05 left
+- 38 ai:K15 wide
+- 39 ai:K15 right
+- 40 ai:BKS left
+- 41 ai:K05 right
+- 42 ai:DESK left
+- 43 ai:KS right
+- 44 ai:STUDY wide
+- 45 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+- 46 ai:K10 wide
+- 47 ai:STUDY right
+- 48 ai:STUDY left
+- 49 ai:BKS wide
+- 50 ai:K15 wide
+- 51 ai:KS wide
+- 52 ai:BKS right
+- 53 ai:KS face
+- 54 ai:BKS left
+- 55 ai:TOLEDO wide
+- 56 ai:ROME wide
+- 57 ai:TOLEDO right
+- 58 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+- 59 ai:TOLEDO left
+- 60 ai:SADO wide
+- 61 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg
+- 62 ai:STUDY wide
+- 63 ai:N25 wide
+- 64 ai:SADO right
+- 65 ai:TOLEDO wide
+- 66 ai:TOLEDO left
+- 67 ai:N25 right
+- 68 ai:GOZE wide
+- 69 ai:GOZE left
+- 70 frame:paintings/shingen_kenshin_yoshitoshi.jpg
+- 71 ai:KS wide
+- 72 ai:STUDY right
+- 73 ai:GOZE right
+- 74 ai:N25 wide
+- 75 ai:TIGER wide
+- 76 ai:GOZE wide
+- 77 ai:KF wide
+- 78 ai:CUP wide
+- 79 ai:KS wide
+- 80 ai:CUP right
+- 81 ai:ROBE wide
+- 82 ai:BKS right
+- 83 ai:ROBE left
+- 84 ai:ROBE low
+- 85 ai:ROBE wide
+- 86 ai:BKS wide
+- 87 ai:KS wide
+- 88 ai:N25 right
+- 89 ai:KS face
+- 90 ai:K17 wide
+- 91 ai:KF wide
+- 92 ai:KF face
+- 93 ai:PRESS wide
+- 94 ai:DESK wide
+- 95 ai:BKS wide
+- 96 ai:KS wide
+- 97 ai:STUDY wide
+- 98 ai:STUDY right
+- 99 ai:KF face
+- end ai:CEND wide
+paint_fx: {}
+figure_extend: []
+figures:
+- {from: 31, to: 33, spec: {type: stats, title: 「大虫」という言葉, items: [[国語辞典, 大蛇の別の名, 日本国語大辞典], [水滸伝, 虎, 武松が打ち殺す], [農民の古い記録, 百年に覚えのない虫, 日本農民史料聚粋]]}}
+- {from: 38, to: 40, spec: {type: stats, title: のちの時代の記録, items: [[甲陽軍鑑, 閑所で煩い出し, 3月9日], [北越太平記, 腹痛　一説に卒中風, 9日／一説に11日], [武徳編年集成, 卒中の症, 3月11日の夜]]}}
+- {from: 94, to: 94, spec: {type: stats, title: 謙信の死の書き方, items: [[大虫, 当代記にある, 何の病かは書かない], [当時の手紙, 不慮の虫気, 景勝の手紙　3月24日付]]}}
+- {from: 95, to: 95, spec: null}
+parts:
+- {type: quote, from: 12, to: 12, label: 八切止夫の文, text: 「謙信は男か」を連載小説として／読売新聞の夕刊に書き出した, source: 八切止夫『八切日本史』}
+- {type: quote, from: 14, to: 14, label: 1972年の本, text: 『上杉謙信は女人だった』, source: 番町書房}
+- {type: quote, from: 20, to: 20, label: 八切が挙げた根拠, text: 大虫・毎月の腹痛・スペインの報告／瞽女の唄・肖像, source: ""}
+- {type: quote, from: 23, to: 23, label: 史料, text: 景虎卒　年四十九／大虫と云々, source: 『当代記』天正6年}
+- {type: quote, from: 95, to: 95, label: 八切の文の外に、元の記録が見つからない根拠, text: 毎月の腹痛・スペインの報告／瞽女の唄本・赤い盃の絵, source: ""}
+- {type: quote, from: 98, to: 98, label: 1983年の八切の本, text: 『上杉謙信は男か女か』, source: ""}
+focus: {}
+fx:
+  CUP: {lamp: {region: [0.62, 0.0, 0.85, 0.45]}}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 60, note: サドの純金}
+- {end: true, note: 終了画面}
