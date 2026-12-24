@@ -35,16 +35,16 @@ Season? readSave(String? text) {
 
 final appTheme = ThemeData(
   fontFamily: 'TennisText',
-  scaffoldBackgroundColor: creamColor,
-  colorScheme: ColorScheme.fromSeed(seedColor: blueColor, primary: blueColor, surface: creamColor),
+  scaffoldBackgroundColor: paperColor,
+  colorScheme: ColorScheme.fromSeed(seedColor: blueColor, primary: blueColor, surface: paperColor),
   textTheme: const TextTheme(bodyMedium: TextStyle(fontSize: 16, height: 1.5, color: inkColor, fontWeight: FontWeight.w500)),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: sunColor,
       foregroundColor: inkColor,
-      disabledBackgroundColor: const Color(0xffe2dac9),
-      minimumSize: const Size.fromHeight(54),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      disabledBackgroundColor: const Color(0xffcfdae4),
+      minimumSize: const Size.fromHeight(58),
+      shape: const Slant(),
     ),
   ),
 );

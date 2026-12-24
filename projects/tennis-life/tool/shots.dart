@@ -53,6 +53,7 @@ void main() {
       Future<void> press(Finder f) async {
         await tester.ensureVisible(f);
         await tester.tap(f, warnIfMissed: false);
+        await tester.pump();
         await tester.pump(const Duration(seconds: 1));
       }
 
@@ -64,13 +65,27 @@ void main() {
       await press(find.byType(NextButton));
       await snap('1c_goal');
 
+      Finder chip(String label) => find.widgetWithText(InkWell, label);
+      Future<void> events() async {
+        await press(find.byType(NextButton));
+        await press(find.text(tr('大会へ', 'Events')));
+      }
+
       Season fresh() => Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(5));
       await shot('2_plan', fresh());
-      await press(find.text('${Practice.forehand.label}'));
-      await snap('2a_picked');
+      await press(find.text(tr('練習', 'Practice')));
+      for (final p in Practice.values.where((p) => p != Practice.flaw)) {
+        await press(chip('${p.label}'));
+        await snap('2a_${p.name}');
+      }
+      await press(chip('${Practice.running.label}'));
       await press(find.byType(NextButton));
-      await press(find.text('${fresh().stops.first.title}'));
-      await snap('2c_event');
+      await snap('2b_picked');
+      await press(find.text(tr('大会へ', 'Events')));
+      for (var i = 0; i < 4; i++) {
+        await snap('2c_event$i');
+        if (i < 3) await press(find.byTooltip(tr('次の大会', 'Next')));
+      }
       final rich = fresh()
         ..results = [(-1, 700)]
         ..money = 30000
@@ -79,14 +94,16 @@ void main() {
         ..exposure = 2
         ..form = 1.2
         ..deal = Deal(90, 3);
-      await shot('2b_rich', rich, height: 1400);
-      await press(find.text('${Practice.flaw.label}'));
-      await press(find.byType(NextButton));
-      await press(find.text('${rich.stops.last.title}'));
-      await snap('2d_rich_event');
+      await shot('2d_rich', rich);
+      await press(find.text(tr('練習', 'Practice')));
+      await snap('2e_flaw');
+      await events();
+      await press(find.byTooltip(tr('次の大会', 'Next')));
+      await snap('2f_rich_event');
       final s = fresh();
       s.plan(Practice.forehand, s.stops.first);
       await shot('3_next', s);
+      final s0 = fresh()..plan(Practice.forehand, fresh().stops.first);
 
       // 試合。大きい画面と小さい画面で
       for (final (name, w, h, foe) in [
@@ -104,17 +121,12 @@ void main() {
           theme: appTheme,
           home: MatchScreen(m, onFinished: () {}),
         ));
-        await tester.pump(const Duration(milliseconds: 800));
+        await tester.pump(const Duration(milliseconds: 1200));
         await snap('${name}0');
         if (m.moment == null) await press(find.byType(SideButton));
         await snap('${name}1');
-        await tester.tap(find.byType(InkWell).first);
-        await tester.pump();
-        for (var i = 0; i < 4; i++) {
-          await tester.pump(const Duration(milliseconds: 420));
-          await snap('$name${i + 2}');
-          await tester.pump(const Duration(milliseconds: 600));
-        }
+        await press(find.byType(NextButton));
+        await snap('${name}2');
         await press(find.byType(NextButton));
         while (m.winner == null) {
           m.playOut();
@@ -149,9 +161,11 @@ void main() {
         ..trophies.add(calendar[3].$2.first.title);
       await shot('5_end', s, height: 1900);
       await shot('9_small', fresh(), width: 320, height: 568);
-      await press(find.text('${Practice.serve.label}'));
-      await press(find.byType(NextButton));
+      await press(find.text(tr('練習', 'Practice')));
+      await snap('9a_small_practice');
+      await events();
       await snap('9b_small_event');
+      await shot('9c_small_next', s0, width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);
       await shot('7_care', fresh()..pain = Body.shoulder);
       await shot('8_out', fresh()

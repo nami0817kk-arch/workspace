@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'court.dart';
 import 'game/data.dart';
 import 'game/match.dart';
 import 'game/tour.dart';
 import 'l10n.dart';
+import 'stage.dart';
 import 'ui.dart';
 
-const _softColor = Color(0xffd8d2c8), _winColor = Color(0xff8fd0ff), _loseColor = Color(0xffffa58c);
+const _softColor = Color(0xffd5e2ec), _winColor = Color(0xff8fe0ff), _loseColor = Color(0xffffa58c);
+const _boardColor = Color(0xe6091e32);
+
+/// [loading] コートの用意、[run] 自動で進む、[lead] 勝負どころの前ぶれ、[ask] 打ち方を選ぶ、[play] 打ち合い、[result] 決着。
+enum _Phase { loading, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen(this.match, {super.key, required this.onFinished});
@@ -25,269 +29,311 @@ class MatchScreen extends StatefulWidget {
 
 class _MatchScreenState extends State<MatchScreen> {
   TennisMatch get _m => widget.match;
+  final _stage = Stage.instance;
   Timer? _timer;
-  bool _reported = false;
+  var _phase = _Phase.loading;
+  bool _opened = false, _reported = false;
 
-  /// 選んだあとの打ち合い。[_shown] 打目まで見せ、最後まで見せたらスコアに入れる。
-  /// 「続ける」を押すまで出しておく。
+  /// 選びかけの打ち方と、選んだあとの結果。
+  Choice? _choice;
   Decision? _result;
-  int _shown = 0;
-  bool _settled = false, _gameEnded = false;
+  bool _gameEnded = false;
   Set<Habit> _before = {};
 
   @override
-  void initState() {
-    super.initState();
-    _run();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_opened) return;
+    _opened = true;
+    _open(MediaQuery.paddingOf(context).top);
+  }
+
+  Future<void> _open(double top) async {
+    await _stage.open({
+      'surface': _m.surface.name,
+      'indoor': _m.trait == Trait.indoor,
+      'foe': _m.opponent.id,
+      'noa': _m.opponent.id == Roster.rivalId,
+      'top': top,
+    });
+    if (mounted) _run();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _stage.stop();
     super.dispose();
   }
 
   void _run() {
+    setState(() => _phase = _Phase.run);
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 750), (_) => _step());
-  }
-
-  void _report() {
-    if (_m.winner == null || _reported) return;
-    _reported = true;
-    widget.onFinished();
+    _timer = Timer.periodic(const Duration(milliseconds: 1100), (_) => _step());
   }
 
   void _step() {
-    setState(() {
-      _m.playGame();
-      if (_m.moment != null || _m.winner != null) _timer?.cancel();
-    });
-    _report();
+    setState(_m.playGame);
+    _check();
   }
 
   void _skip() {
     setState(() {
-      _timer?.cancel();
       while (_m.moment == null && _m.winner == null) {
         _m.playGame();
       }
     });
-    _report();
+    _check();
   }
 
-  void _choose(Choice c) {
-    // マッチポイントだけは、間を長く取る
-    final pace = Duration(milliseconds: _m.matchPoint ? 1700 : 1000);
+  void _check() {
+    if (_m.moment == null && _m.winner == null) return;
+    _timer?.cancel();
+    if (_m.winner != null && !_reported) {
+      _reported = true;
+      widget.onFinished();
+    }
+    if (_m.moment case final m?) _lead(m);
+  }
+
+  Future<void> _lead(Moment m) async {
+    setState(() => _phase = _Phase.lead);
+    await _stage.moment({
+      'title': '${m.title}',
+      'score': '${_m.scoreText} (${_m.pointText})',
+      'turn': m.scene.turn.name,
+      'me': [m.scene.me.$1, m.scene.me.$2],
+      'foe': [m.scene.foe.$1, m.scene.foe.$2],
+    });
+    if (!mounted) return;
+    _phase = _Phase.ask;
+    _pick(m.choices.first);
+  }
+
+  void _pick(Choice c) {
+    setState(() => _choice = c);
+    _stage.aim(c.shot.name);
+  }
+
+  Future<void> _hit() async {
+    final c = _choice!, d = _m.draw(c);
     setState(() {
       _before = {..._m.known};
-      _result = _m.draw(c);
-      _shown = 1;
-      _settled = false;
+      _result = d;
+      _phase = _Phase.play;
     });
-    _timer?.cancel();
-    _timer = Timer.periodic(pace, (_) => _shown < _result!.rally.length ? setState(() => _shown++) : _settle());
-  }
-
-  /// 決着。打ち合いの途中で画面を押したときも、ここへ飛ぶ。
-  void _settle() {
-    _timer?.cancel();
-    if (_settled) return;
+    await _stage.hit({
+      'shot': c.shot.name,
+      'name': '${c.shot.label}',
+      'hot': c.special,
+      'won': d.won,
+      'strokes': [for (final s in d.rally) {'text': '${s.text}', 'mine': s.mine, 'end': s.end.name}],
+    });
+    if (!mounted) return;
     setState(() {
-      _shown = _result!.rally.length;
-      _settled = true;
-      _m.settle(_result!);
+      _m.settle(d);
       _gameEnded = _m.myPoints + _m.foePoints == 0;
+      _phase = _Phase.result;
     });
-    _report();
+    _check();
   }
 
   void _continue() {
     setState(() => _result = null);
-    if (_m.winner == null) _run();
+    if (_m.winner != null) return;
+    _stage.idle();
+    _run();
   }
 
   @override
   Widget build(BuildContext context) {
-    final result = _result, moment = result == null ? _m.moment : null;
-    final over = _m.winner != null && result == null;
-    return PopScope(
-      canPop: over,
-      child: over
-          ? _summary(context, _m)
-          : AnnotatedRegion(
-              value: SystemUiOverlayStyle.light,
-              child: Scaffold(
-                backgroundColor: nightColor,
-                body: LayoutBuilder(builder: (context, box) {
-                  final inset = MediaQuery.paddingOf(context).top;
-                  return Column(children: [
-                    SizedBox(
-                      height: inset + (box.maxHeight * .43).clamp(230, 560),
-                      child: Stack(children: [
-                        Positioned.fill(
-                          child: CourtView(
-                            surface: _m.surface,
-                            trait: _m.trait,
-                            scene: moment?.scene ?? result?.scene,
-                            strokes: result == null ? const [] : result.rally.take(_shown).toList(),
-                            inset: inset + 84,
-                          ),
-                        ),
-                        const Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 26,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x001b1512), nightColor]),
-                            ),
-                          ),
-                        ),
-                        Positioned(top: inset + 6, left: 12, right: 12, child: narrow(_Scoreboard(_m))),
-                      ]),
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        key: ValueKey((moment, result)),
-                        child: SafeArea(
-                          top: false,
-                          child: narrow(Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
-                            child: DefaultTextStyle.merge(
-                              style: const TextStyle(color: Colors.white),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                                _Meters(_m),
-                                const SizedBox(height: 8),
-                                if (moment != null)
-                                  ..._momentPanel(moment)
-                                else if (result != null)
-                                  ..._resultPanel(result)
-                                else
-                                  ..._playPanel(),
-                              ]),
-                            ),
-                          )),
-                        ),
-                      ),
-                    ),
-                  ]);
-                }),
+    final over = _m.winner != null && _result == null;
+    return PopScope(canPop: over, child: over ? _summary(context, _m) : _court(context));
+  }
+
+  Widget _court(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top, tall = MediaQuery.sizeOf(context).height;
+    return AnnotatedRegion(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: deepColor,
+        body: Stack(children: [
+          Positioned.fill(
+            child: _stage.view(Stack(fit: StackFit.expand, children: [
+              art(courtArt(_m.surface, _m.trait)),
+              if (_phase == _Phase.loading) Center(child: Text(tr('コートを用意しています', 'Preparing the court'), style: bold(18, Colors.white))),
+            ])),
+          ),
+          Positioned.fill(
+            child: Semantics(
+              button: _phase == _Phase.play,
+              label: _phase == _Phase.play ? tr('結果へ', 'Skip to the result') : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: _phase != _Phase.play,
+                onTap: _phase == _Phase.play ? () => _stage.finish(_result!.won) : () {},
               ),
             ),
+          ),
+          Positioned(
+            top: top + 10,
+            left: 14,
+            right: 88,
+            child: ValueListenableBuilder(
+              valueListenable: _stage.cut,
+              builder: (context, cut, child) => Visibility(visible: !cut || _phase == _Phase.result, child: child!),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_Scoreboard(_m), const SizedBox(height: 8), _soundButton()]),
+                ),
+              ),
+            ),
+          ),
+          if (_phase case _Phase.run || _Phase.ask || _Phase.result)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                constraints: BoxConstraints(maxHeight: tall - top - 72),
+                padding: EdgeInsets.only(top: _phase == _Phase.result ? 90 : tall < 700 ? 28 : 54),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00071a2c), Color(0xe6071a2c), Color(0xf5071a2c)],
+                    stops: [0, .3, 1],
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: narrow(Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: DefaultTextStyle.merge(
+                      style: const TextStyle(color: Colors.white),
+                      child: _panel(switch (_phase) {
+                        _Phase.ask => _askPanel(_m.moment!),
+                        _Phase.result => _resultPanel(_result!),
+                        _ => _runPanel(),
+                      }),
+                    ),
+                  )),
+                ),
+              ),
+            ),
+        ]),
+      ),
     );
   }
 
-  /// 相手の癖。決着までは、選ぶ前に見えていたものだけ。
-  Widget get _habits => HabitLine(_m.opponent.habits, _result != null && !_settled ? _before : _m.known);
+  /// 最後の1つ（ボタン）は必ず見せ、入りきらない分は流せるようにする。
+  Widget _panel(List<Widget> all) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: all.sublist(0, all.length - 1)),
+          ),
+        ),
+        all.last,
+      ]);
 
-  Widget _face(double size) => Container(
-        width: size,
-        height: size,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xff5b6b78), border: Border.all(color: Colors.white, width: 2)),
-        child: art(_m.opponent.id == Roster.rivalId ? 'rival' : 'foe_ready', alignment: Alignment.topCenter),
+  Widget _soundButton() => ValueListenableBuilder(
+        valueListenable: _stage.sound,
+        builder: (context, on, _) => IconButton(
+          style: IconButton.styleFrom(backgroundColor: _boardColor, minimumSize: const Size.square(44)),
+          tooltip: on ? tr('音を消す', 'Mute') : tr('音を出す', 'Unmute'),
+          onPressed: _stage.toggleSound,
+          icon: Icon(on ? Icons.volume_up : Icons.volume_off, color: Colors.white, size: 22),
+        ),
       );
 
-  List<Widget> _momentPanel(Moment m) => [
-        Row(children: [
-          _face(50),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${m.title}', style: bold(23, sunColor).copyWith(height: 1.2)),
-              const SizedBox(height: 3),
-              _habits,
+  List<Widget> _askPanel(Moment m) => [
+        Text('${m.title}', style: bold(24, sunColor).copyWith(height: 1.2)),
+        Text('${m.scene.text}', style: const TextStyle(fontSize: 15, height: 1.45)),
+        const SizedBox(height: 4),
+        Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [HabitLine(_m.opponent.habits, _m.known), _Flow(_m)]),
+        const SizedBox(height: 8),
+        for (var i = 0; i < m.choices.length; i += 2)
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final c in m.choices.skip(i).take(2)) ...[
+                if (c != m.choices[i]) const SizedBox(width: 8),
+                Expanded(child: _ChoiceTile(c, selected: c == _choice, onTap: () => _pick(c))),
+              ],
             ]),
           ),
-        ]),
-        const SizedBox(height: 7),
-        Text('${m.scene.text}', style: const TextStyle(fontSize: 15, height: 1.45)),
-        const SizedBox(height: 9),
-        for (final c in m.choices) _ChoiceTile(c, () => _choose(c)),
+        NextButton('${_choice!.shot.label}', _hit),
       ];
 
   List<Widget> _resultPanel(Decision d) => [
-        for (final (i, s) in d.rally.take(_shown).indexed)
-          Text('${s.text}', style: i == _shown - 1 ? bold(19, Colors.white) : const TextStyle(fontSize: 15, color: _softColor)),
-        const SizedBox(height: 6),
-        if (!_settled)
-          SideButton(tr('結果へ', 'Skip to the result'), _settle, color: _softColor)
-        else ...[
-          Text(d.won ? tr('決まった！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
-              style: bold(30, d.won ? sunColor : _loseColor)),
-          if (d.choice.habit case final h?)
-            if (!_before.contains(h))
-              Text(tr('癖を見抜いた：${h.label}', 'Habit spotted: ${h.label}'), style: bold(15, _winColor))
-            else if (d.won)
-              Text(tr('癖を突いて、流れが大きく来た。', 'You hit their weak spot. Momentum surges.'), style: bold(15, _winColor)),
-          if (_gameEnded) Text('${_m.lastCall}'),
-          const SizedBox(height: 12),
-          NextButton(tr('続ける', 'Continue'), _continue),
-        ],
+        Text(d.won ? tr('決まった！', 'You win the point!') : tr('取られた……', 'You lose the point…'),
+            style: bold(english ? 32 : 42, d.won ? sunColor : _loseColor).copyWith(height: 1.2)),
+        Text('${d.rally.last.text}', style: const TextStyle(fontSize: 16, height: 1.45)),
+        if (d.choice.habit case final h?)
+          if (!_before.contains(h))
+            Text(tr('癖を見抜いた：${h.label}', 'Habit spotted: ${h.label}'), style: bold(15, _winColor))
+          else if (d.won)
+            Text(tr('癖を突いて、流れが大きく来た。', 'You hit their weak spot. Momentum surges.'), style: bold(15, _winColor)),
+        if (_gameEnded) Text('${_m.lastCall}', style: bold(16, Colors.white)),
+        const SizedBox(height: 14),
+        NextButton(tr('続ける', 'Continue'), _continue),
       ];
 
-  List<Widget> _playPanel() => [
+  List<Widget> _runPanel() => [
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Text('${_m.lastCall}', style: bold(22, Colors.white)),
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Align(alignment: Alignment.bottomLeft, child: Text('${_m.lastCall}', style: bold(23, Colors.white).copyWith(height: 1.3))),
         ),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _face(64),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${_m.foe.name}', style: bold(17, Colors.white)),
-              Text('${tr('${_m.foe.style.label}の型。', '${_m.foe.style.label} style. ')}${_m.opponent.intro}',
-                  style: const TextStyle(fontSize: 14, height: 1.45, color: _softColor)),
-              const SizedBox(height: 6),
-              _habits,
-            ]),
-          ),
+        const SizedBox(height: 6),
+        Text('${tr('${_m.foe.style.label}の型。', '${_m.foe.style.label} style. ')}${_m.opponent.intro}',
+            style: const TextStyle(fontSize: 14, height: 1.45, color: _softColor)),
+        const SizedBox(height: 6),
+        Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          HabitLine(_m.opponent.habits, _m.known),
+          _Flow(_m),
+          Text('${tr('疲労', 'Fatigue')} ${_m.fatigue.round()}', style: const TextStyle(fontSize: 14, color: _softColor)),
         ]),
-        const SizedBox(height: 8),
         SideButton(tr('勝負どころまで進める', 'Skip to the next big point'), _skip, color: sunColor),
       ];
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile(this.c, this.onTap);
+  const _ChoiceTile(this.c, {required this.selected, required this.onTap});
   final Choice c;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final ink = c.special ? inkColor : Colors.white;
     final note = [
       '${c.shot.mine.label}',
       if (c.habit != null && !c.hidden) tr('癖を突く', 'Exploits their habit'),
-      if (c.special) tr('決め技：1試合に1回だけ', 'Signature: once per match'),
-      if (c.read) tr('相手に読まれている', 'They have seen it'),
+      if (c.special) tr('1試合に1回', 'Once per match'),
+      if (c.read) tr('読まれている', 'They have seen it'),
       if (c.shot.fatigue > 1) tr('疲れる', 'Tiring'),
       if (c.shot.swing == 2) tr('流れが大きく動く', 'Big swing'),
     ].join(tr('・', ' · '));
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: c.special ? sunColor : const Color(0xff382d23),
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${c.shot.label}', style: bold(17, ink)),
-                  Text(note, style: TextStyle(fontSize: 13, height: 1.35, color: c.special ? inkColor : _softColor)),
-                ]),
-              ),
-              const SizedBox(width: 10),
-              Text('${c.odds.label}',
-                  style: bold(16, c.special ? inkColor : switch (c.odds) { Odds.good => _winColor, Odds.even => Colors.white, Odds.bad => _loseColor })),
-            ]),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? const Color(0xff17456d) : const Color(0x24ffffff),
+          shape: Border.all(color: selected ? sunColor : Colors.transparent, width: 2.5),
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(11, 8, 10, 8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${c.shot.label}', style: bold(15, c.special ? sunColor : Colors.white).copyWith(height: 1.3)),
+                const SizedBox(height: 2),
+                Text('${c.odds.label}',
+                    style: bold(14, switch (c.odds) { Odds.good => _winColor, Odds.even => Colors.white, Odds.bad => _loseColor }).copyWith(height: 1.25)),
+                Text(note, style: const TextStyle(fontSize: 13, height: 1.35, color: _softColor)),
+              ]),
+            ),
           ),
         ),
       ),
@@ -302,41 +348,40 @@ class _Scoreboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final points = m.pointText.split('-');
+    final games = [...m.sets, if (m.winner == null) (m.myGames, m.foeGames)];
     TableRow row(Side side, Say name) {
       int of((int, int) s) => side == Side.me ? s.$1 : s.$2;
-      Widget cell(String t, {bool strong = false}) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Text(t,
-                textAlign: TextAlign.center,
-                style: digits(strong ? 25 : 22, strong ? sunColor : Colors.white)),
-          );
+      Widget cell(String t) => Text(t, textAlign: TextAlign.center, style: digits(20, Colors.white));
       return TableRow(children: [
-        Row(children: [
-          SizedBox(
-            width: 16,
-            child: m.server == side
-                ? Semantics(
-                    label: tr('サーブ', 'Serving'),
-                    child: const Align(alignment: Alignment.centerLeft, child: CircleAvatar(radius: 4, backgroundColor: ballColor)))
-                : null,
-          ),
-          Expanded(child: Text('$name', maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(16, Colors.white))),
-        ]),
+        Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Row(children: [
+            SizedBox(
+              width: 14,
+              child: m.server == side
+                  ? Semantics(
+                      label: tr('サーブ', 'Serving'),
+                      child: const Align(alignment: Alignment.centerLeft, child: CircleAvatar(radius: 4, backgroundColor: Color(0xffe4f531))))
+                  : null,
+            ),
+            Expanded(child: Text('$name', maxLines: 1, overflow: TextOverflow.ellipsis, style: bold(14, Colors.white))),
+          ]),
+        ),
         for (var i = 0; i < 3; i++)
-          cell(i < m.sets.length
-              ? '${of(m.sets[i])}'
-              : i == m.sets.length && m.winner == null
-                  ? '${side == Side.me ? m.myGames : m.foeGames}'
-                  : ''),
-        cell(points[side.index], strong: true),
+          // 右づめ。いちばん右が、いまのゲーム数
+          cell(switch (i - 3 + games.length) { < 0 => '', final n => '${of(games[n])}' }),
+        Container(
+          color: sunColor,
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(points[side.index], textAlign: TextAlign.center, style: digits(21)),
+        ),
       ]);
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: const Color(0xeb101a23), borderRadius: BorderRadius.circular(10)),
+    return ColoredBox(
+      color: _boardColor,
       child: Table(
-        columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(28), 2: FixedColumnWidth(28), 3: FixedColumnWidth(28), 4: FixedColumnWidth(44)},
+        columnWidths: const {0: FlexColumnWidth(), 1: FixedColumnWidth(22), 2: FixedColumnWidth(22), 3: FixedColumnWidth(22), 4: FixedColumnWidth(40)},
         defaultVerticalAlignment: TableCellVerticalAlignment.middle,
         children: [row(Side.me, m.hero.name), row(Side.foe, m.foe.name)],
       ),
@@ -344,8 +389,9 @@ class _Scoreboard extends StatelessWidget {
   }
 }
 
-class _Meters extends StatelessWidget {
-  const _Meters(this.m);
+/// 試合の流れが、どちらに来ているか。
+class _Flow extends StatelessWidget {
+  const _Flow(this.m);
   final TennisMatch m;
 
   @override
@@ -359,39 +405,18 @@ class _Meters extends StatelessWidget {
                 : m.momentum < -.6
                     ? tr('相手', 'Against you')
                     : tr('互角', 'Level');
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(children: [
-        Text('${tr('疲労', 'Fatigue')} ${m.fatigue.round()}', style: const TextStyle(fontSize: 14, color: _softColor)),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 110,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(value: m.fatigue / 100, minHeight: 6, backgroundColor: const Color(0xff4a3d31), color: const Color(0xffe58a62)),
-          ),
-        ),
-        const SizedBox(width: 16),
-        SizedBox(
-          width: 90,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(3),
-            child: LinearProgressIndicator(
-                value: (.5 + m.momentum / 9).clamp(0, 1), minHeight: 6, backgroundColor: const Color(0xffb4533a), color: const Color(0xff4d9bd6)),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text('${tr('流れ：', 'Momentum: ')}$flow', style: bold(14, m.momentum < -.6 ? _loseColor : m.momentum > .6 ? _winColor : _softColor)),
-      ]),
-    );
+    return Text('${tr('流れ：', 'Momentum: ')}$flow', style: bold(14, m.momentum < -.6 ? _loseColor : m.momentum > .6 ? _winColor : _softColor));
   }
 }
 
 Widget _summary(BuildContext context, TennisMatch m) {
   final won = m.winner == Side.me;
   return page(
-    banner: Scenery(won ? 'serve' : courtArt(m.surface, m.trait),
-        title: won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'), sub: '${m.opponent.round}${tr('・対 ', ' · vs ')}${m.foe.name}'),
+    banner: Scenery(won ? 'fist' : 'slump',
+        tall: true,
+        alignment: const Alignment(0, -.75),
+        title: won ? tr('勝利', 'Victory') : tr('敗戦', 'Defeat'),
+        sub: '${m.opponent.round}${tr('・対 ', ' · vs ')}${m.foe.name}'),
     bottom: [NextButton(tr('大会へ戻る', 'Back to the event'), () => Navigator.of(context).pop())],
     children: [
       Text(m.scoreText, style: digits(44, won ? blueColor : redColor)),

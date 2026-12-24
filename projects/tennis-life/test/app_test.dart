@@ -9,6 +9,10 @@ import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/ui.dart';
 
+/// 練習の小さなボタンと、試合の打ち方の札。
+Finder chip(String label) => find.widgetWithText(InkWell, label);
+final choices = find.byWidgetPredicate((w) => w is Material && w.shape is Border);
+
 final _kana = RegExp('[ぁ-んァ-ヶ一-龠（）「」：・、。]');
 
 /// 1年を始めから終わりまで遊び、どの画面でもはみ出しと例外が無いことを見る。
@@ -46,9 +50,10 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
       final skip = t('勝負どころまで進める', 'Skip to the next big point');
-      final rally = t('結果へ', 'Skip to the result');
       final over = t('勝負どころ', 'Big points').evaluate().isNotEmpty;
-      final next = over ? back : [go, rally, skip].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(InkWell).first;
+      final next = over ? back : [go, skip].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
+      // 選びかけを変えてから打つ
+      if (choices.evaluate().isNotEmpty) await tap(choices.last);
       if (next == back) {
         matches++;
         expect(s.run!.played, isNotEmpty);
@@ -72,14 +77,16 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(find.text('${Care.values[s.slot % 3].label}'));
     } else {
       final p = Practice.values[(s.slot * 2) % Practice.values.length];
-      await tap(find.text('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
+      await tap(t('練習', 'Practice'));
+      await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
       if (s.slot == 1) await tap(find.textContaining('${Effort.hard.label}\n'));
       await tap(find.byType(NextButton));
-      await tap(s.slot == 4 && p != Practice.prepare
-          ? t('大会に出ず、練習相手の仕事', 'Skip events, work as a hitting partner')
-          : s.canPay(s.stops.first)
-              ? find.text('${s.stops.first.title}')
-              : t('大会に出ず、練習相手の仕事', 'Skip events, work as a hitting partner'));
+      await tap(t('大会へ', 'Events'));
+      if (s.slot == 4 && p != Practice.prepare || !s.canPay(s.stops.first)) {
+        for (final _ in s.stops) {
+          await tap(find.byTooltip(tr('次の大会', 'Next')));
+        }
+      }
       await tap(find.byType(NextButton));
     }
   }
@@ -155,9 +162,15 @@ void main() {
         await tester.pump();
       }
 
-      await press(find.text('${Practice.prepare.label}'));
+      await press(find.text(tr('練習', 'Practice')));
+      await press(chip('${Practice.prepare.label}'));
       await press(find.byType(NextButton));
-      await press(find.text('${s.stops.last.title}'));
+      await press(find.text(tr('大会へ', 'Events')));
+      for (final _ in s.stops.skip(1)) {
+        await press(find.byTooltip(tr('次の大会', 'Next')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('${s.stops.last.title}'), findsOneWidget);
       await press(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
       await press(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
       await press(find.byType(NextButton));
