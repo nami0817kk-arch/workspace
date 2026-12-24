@@ -60,7 +60,7 @@ def lint(folder: Path) -> int:
     if (folder / "long.py").exists():                      # 声を作ってから短いとわかると、台本の確認からやり直しになる
         sec = chars / qc.CPS
         short = sec <= qc.LONG_MIN
-        print(f"{'  ✖' if short else ''} 本編の長さの見込み {int(sec // 60)}分{int(sec % 60):02d}秒({chars} 字)。10 分を超えること(4,200 字くらい)")
+        print(f"{'  ✖' if short else ''} 本編の長さの見込み {int(sec // 60)}分{int(sec % 60):02d}秒({chars} 字)。10 分を超えること(4,300 字くらい)")
         bad += short
     return 1 if bad else 0
 
