@@ -1,5 +1,5 @@
 // 画面と進行。決まり（数字）は core.js、文章は story.js・races.js・extra.js、3D は scene.js、音は sound.js
-// 途中保存：半月の初めの状態と乱数の種、その半月に選んだものの列を残す。開き直すと、選んだ列を表示なしで流して同じ場面まで進める。
+// 途中保存（v3）：半月の初めの状態と乱数の種、その半月に選んだものの列を残す。開き直すと、選んだ列を表示なしで流して同じ場面まで進める。
 (function () {
   'use strict';
   const C = window.Core, $ = i => document.getElementById(i), P = C.PEOPLE, Snd = window.Sound;
@@ -10,9 +10,9 @@
   const rng = () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
   const replay = () => at < picks.length;
   const store = text => { if (window.Save) window.Save.postMessage(text); else try { localStorage.setItem('touge', text); } catch (e) { console.error(e); } };
-  const keep = () => store(`{"v":2,"meta":${JSON.stringify(meta)},"seed":${base.seed},"s":${base.s},"picks":${JSON.stringify(picks)}}`);
+  const keep = () => store(`{"v":3,"meta":${JSON.stringify(meta)},"seed":${base.seed},"s":${base.s},"picks":${JSON.stringify(picks)}}`);
   function checkpoint() { base = { seed, s: JSON.stringify(s) }; picks = []; at = 0; keep(); }
-  const keepMeta = () => base ? keep() : store(JSON.stringify({ v: 2, meta }));
+  const keepMeta = () => base ? keep() : store(JSON.stringify({ v: 3, meta }));
   /* 選ぶところは必ずここを通す。返す値は番号か文字だけ */
   async function input(ask) {
     if (replay()) return picks[at++];
@@ -207,14 +207,15 @@
     const X = x => 8 + x * (w - 22), Y = x => { const i = Math.min(pr.length - 2, Math.floor(x * (pr.length - 1))), t = x * (pr.length - 1) - i; return h - 8 - (pr[i] + (pr[i + 1] - pr[i]) * t * t * (3 - 2 * t)) * (h - 34); };
     const hill = (e, col) => { g.beginPath(); g.moveTo(X(0), h); for (let i = 0; i <= 90; i++) g.lineTo(X(e * i / 90), Y(e * i / 90)); g.lineTo(X(e), h); g.fillStyle = col; g.fill(); };
     hill(1, '#a9d6a0'); hill(q, '#4d9a45');
-    g.fillStyle = '#14323a'; C.beatsOf(r).forEach(b => { if (b.km > km) { g.beginPath(); g.arc(X(b.km / race.km), Y(b.km / race.km), 3, 0, 7); g.fill(); } });
+    g.fillStyle = '#14323a'; r.road.forEach(b => { if (b.km > km) { g.beginPath(); g.arc(X(b.km / race.km), Y(b.km / race.km), 3, 0, 7); g.fill(); } });
     g.fillRect(X(1) - 1, Y(1) - 16, 2, 16); g.fillStyle = '#ff8a1f'; g.beginPath(); g.moveTo(X(1), Y(1) - 16); g.lineTo(X(1) + 10, Y(1) - 11); g.lineTo(X(1), Y(1) - 6); g.fill();
     g.beginPath(); g.arc(X(q), Y(q) - 7, 7, 0, 7); g.fillStyle = '#12806f'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
     const rest = race.km - km; $('rkm').textContent = rest <= 0 ? 'ゴール' : '残り ' + rest.toFixed(rest < 1 ? 1 : 0) + ' km';
     const rows = r.role === 'sub' ? [] : [['自分の脚', r.legs, r.legs < 25 ? 'x' : 'w']];
     if (r.role === 'ace') rows.push(['仲間の力', r.team]);
     else if (r.role) { const p = r.ace / race.need * 100; rows.push([fill('{A}の余力'), p, '', p >= 85 ? '勝てる' : p >= 65 ? '十分' : p >= 45 ? 'もう少し' : '苦しい']); }
-    bars($('rbars'), rows);
+    bars($('rbars'), rows); if (r.role === 'sub') return;
+    const place = C.placeOf(s, r), lag = C.behind(place), cell = (n, v) => { const c = el('span'); c.append(n, el('b', '', v)); return c; }; $('where').replaceChildren(cell('いま', place + '番手'), cell('先頭との差', lag ? lag + '秒' : 'なし'), ...(r.tac ? [cell('作戦', C.ROAD.TACTICS[r.tac.k].name)] : []));
   }
   async function log(text, cls) {
     if (replay()) return;
@@ -231,10 +232,12 @@
   async function ask(b) {
     const opts = b.opts.filter(o => C.able(s, r, o));
     const [i, sp] = await input(() => new Promise(res => {
-      showRace(); let sp = 'mid'; const list = el('div', 'opts'), q = el('p', '', fill(b.q)), bless = b === race.final && C.blessed(s, r); q.id = 'q'; profile();
+      showRace(); let sp = 'mid'; const list = el('div', 'opts'), q = el('p', '', fill(b.q)), bless = b.final && C.blessed(s, r); q.id = 'q'; profile();
       const draw = () => list.replaceChildren(...opts.map((o, i) => {
-        const no = o.disobey && !bless, p = C.chance(s, r, o, sp), m = el('div', 'm'), c = C.costOf(s, o, sp), bt = button(fill(o.t), no ? 'o d' : 'o', () => { $('ask').replaceChildren(); res([i, sp]); });
-        m.append(el('span', '', C.AB[o.ab] + 'で勝負' + (c ? '　脚 −' + c : '') + (o.mate ? '　仲間の力 −' + o.mate : '') + (no ? '　指示に逆らう' : '')), el('b', '', s.ab.read >= 34 ? '見込み ' + Math.round(p * 100) + '％' : C.word(p)));
+        const go = () => { $('ask').replaceChildren(); res([i, sp]); };
+        if (!o.ab) { const bt = button(fill(o.t), o.luck ? 'o d' : 'o', go); if (o.tac || o.luck) { const m = el('div', 'm'); m.append(el('span', '', o.tac ? o.text + '（' + o.fit + '）' : '運にまかせる'), el('b', '', o.tac ? o.word : '五分')); bt.append(m); } return bt; }
+        const no = o.disobey && !bless, p = C.chance(s, r, o, sp), m = el('div', 'm'), c = C.costOf(s, r, o, sp), bt = button(fill(o.t), no ? 'o d' : o.skill ? 'o s' : 'o', go);
+        m.append(el('span', '', C.AB[o.ab] + 'で勝負' + (c ? '　脚 −' + c : '') + (o.mate ? '　仲間の力 −' + o.mate : '') + (no ? '　指示に逆らう' : '') + (o.skill ? '　特技' + skill(o.skill) : '')), el('b', '', s.ab.read >= 34 ? '見込み ' + Math.round(p * 100) + '％' : C.word(p)));
         bt.append(m); return bt;
       }));
       draw(); $('ask').replaceChildren(q, ...(opts.some(o => o.cost) ? [seg(Object.entries(C.SPEND).map(([k, v]) => [k, '脚 ' + v.name]), sp, '脚の使い方', k => { sp = k; draw(); })] : []), list);
@@ -243,41 +246,56 @@
   }
   async function play3d(o) {
     if (!scene || replay()) return;
-    show('d3'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const kir = !race.noRival, name = rivalOf(), cams = $('cams');
+    show('d3'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const other = r.id === 'may' || r.id === 'city', kir = !race.noRival && !other, name = other ? '先頭の選手' : rivalOf(), cams = $('cams'); // 桐生の出ない大会では、黄緑の選手を相手にする
     cams.replaceChildren(...[['auto', '自動'], ['back', '後ろ'], ['side', '横'], ['front', '正面']].map(([k, n]) => { const b = button(n, '', () => { scene.camera(k); press(cams, b); }); b.setAttribute('aria-pressed', k === 'auto'); return b; }), button('とばす', '', () => scene.stop()));
-    await scene.play({ ...o, env: race.env || 'clear', ace: r.A, rival: kir ? 'kiryu' : 'kurosawa', se: k => Snd.se(k), rivalName: name, aceName: P[r.A].call.replace('先輩', ''), meName: s.year + '年・' + s.name, senior: r.A === 'ace', say: x => { $('say').textContent = x; },
+    await scene.play({ ...o, env: race.env || 'clear', ace: r.A, rival: kir ? 'kiryu' : 'kurosawa', se: k => Snd.se(k), rivalName: name, aceName: r.A ? P[r.A].call.replace('先輩', '') : '', meName: s.year + '年・' + s.name, senior: r.A === 'ace', say: x => { $('say').textContent = x; },
       cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k; if (on) { e.querySelector('i').textContent = k === 'H' ? s.name : k === 'R' ? name : P[r.A].call; e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
       hud: h => {
         $('left').textContent = h.left === null ? '最後の峠' : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m';
-        $('gap').textContent = name + 'との差 ' + (h.gap > 0 ? '＋' : '−') + (Math.abs(h.gap) / h.v).toFixed(1) + ' 秒';
+        $('gap').textContent = (h.who === 5 ? P[r.A].call + ' ' : '') + (h.over ? h.place + '位' : h.place + '番手') + (h.over || h.lag === null || h.lag < .05 ? '' : '　先頭と ' + h.lag.toFixed(1) + ' 秒');
         Snd.ride({ v: h.v, legs: r.legs, left: h.left });
       } });
     Snd.ride(null); show('race'); profile();
   }
   const ORDER = { ace: '監督「エースは{me}。お前のレースだ。仲間を、うまく使え」', mate: '監督「エースは{A}。{me}は、' };
   async function runRace(id) {
-    race = C.RACES[id]; r = C.startRace(s, id, rng); if (!replay()) Snd.bgm('race'); km = 0; const last = C.finalOf(r);
+    race = C.RACES[id]; r = C.startRace(s, id, rng); if (!replay()) Snd.bgm('race'); km = 0;
     await say(race.solo ? race.bg : 'school', race.solo ? 'mori' : 'coach', [...race.intro,
       ...(!r.role ? [] : r.role === 'sub' ? ['監督「今回は{A}がエースだ。{me}、お前の目と声を貸せ」'] : r.role === 'ace' ? [ORDER.ace]
         : [(r.called ? '前の晩、部員の1人が熱を出した。監督「{me}、出番だ。準備はできているな」' : ORDER.mate + C.roleName(s) + 'だ。脚を、最後まで残させろ」')]), race.target]);
+    if (r.day) await say(race.solo ? race.bg : 'school', 'mori', memo());
     if (!replay()) { show('race'); $('rname').textContent = race.name; $('log').replaceChildren(); $('ask').replaceChildren(); profile(); }
     $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); };
-    let o, sp, ok = true;
-    for (const b of C.beatsOf(r)) {
-      await ride(b.km); for (const l of b.say) await log(l);
-      [o, sp] = await ask(b); const res = C.decide(s, r, o, sp, rng); ok = res.ok; await log('「' + o.t + '」');
-      if (res.scene) await play3d({ type: 'follow', ok: res.ok, withAce: !!o.job });
-      if (!replay()) { profile(); Snd.se(res.ok ? 'good' : 'bad'); } await log(res.text, res.ok ? 'good' : 'bad');
+    let o, sp, ok = true, film = Math.random() < .5 ? 1 : 2; const mids = race.big ? film : 1; let seen = 0;
+    for (let b; (b = C.nextBeat(s, r));) {
+      await ride(b.km); if (b.final) { if (!replay()) Snd.bgm('climb'); } for (const l of b.say) await log(l);
+      if (b.clue) await log('気づいた：' + fill(b.clue), 'tip'); if (b.tell) await log(b.tell, r.mark > 0 ? 'good' : 'bad');
+      if (b.final && r.role === 'mate' && C.kind(id) !== 'pref' && C.blessed(s, r)) await log(r.A === 'asahina' ? '朝比奈が振り返った。「主将が行ってください。脚、残ってますよね」' : '{A}が振り返った。「…お前が行け。脚、残ってるんだろ」');
+      else if (b.final) await log(r.role === 'ace' ? '監督の声。「ここからは、お前が決めろ」' : '監督の声。「{A}で行け。お前は、全部使い切れ」');
+      if (b.omen && !replay()) Snd.se('heart');
+      [o, sp] = await ask(b); const v = C.decide(s, r, o, sp, rng); ok = v.ok; if (v.glow) await flash(v.glow);
+      if (b.final) break;
+      await log('「' + o.t + '」');
+      if (b.mid && ++seen === mids && r.role !== 'sub') await play3d(o.job ? { type: 'wind', ok, from: v.from, to: v.to } : { type: !ok ? 'crack' : v.to < v.from - 2 ? 'rise' : 'hold', from: v.from, to: ok ? v.to : Math.max(v.to, v.from + 2) });
+      if (b.rival) await play3d(v.scene ? { type: 'follow', ok, withAce: !!o.job, from: v.from, to: v.to } : { type: ok ? 'hold' : 'crack', from: v.from, to: ok ? v.to : Math.max(v.to, v.from + 2) });
+      if (!replay()) { profile(); if (o.ab || o.luck) Snd.se(ok ? 'good' : 'bad'); } await log(v.text, !o.ab && !o.luck ? '' : ok ? 'good' : 'bad'); if (v.out) await log(v.out, 'bad');
     }
-    if (last) {
-      await ride(race.km - .5); if (!replay()) Snd.bgm('climb'); for (const l of last.say) await log(l);
-      if (r.role === 'mate' && C.kind(id) !== 'pref' && C.blessed(s, r)) await log(r.A === 'asahina' ? '朝比奈が振り返った。「主将が行ってください。脚、残ってますよね」' : '{A}が振り返った。「…お前が行け。脚、残ってるんだろ」');
-      else await log(r.role === 'ace' ? '監督の声。「ここからは、お前が決めろ」' : '監督の声。「{A}で行け。お前は、全部使い切れ」');
-      [o, sp] = await ask(last); ok = C.decide(s, r, o, sp, rng).ok;
-    } else await ride(race.km);
-    const out = C.finish(s, r, o, ok, rng);
-    if (last) await play3d(o.mode === 'lead' ? { type: 'lead', win: out.ace === 1 } : { type: o.ab === 'sprint' ? 'duel' : 'attack', win: out.me === 1 });
+    if (!r.dnf) await ride(race.km);
+    const from = C.placeOf(s, r), out = C.finish(s, r, o, ok, rng), end = { rank: out.me, field: race.field, from, sprint: o.ab === 'sprint' };
+    if (r.role !== 'sub' && !r.dnf) await play3d(out.mode === 'lead' ? { ...end, type: 'lead', rank: out.ace, me: out.me } : { ...end, type: 'self' });
     $('race').onclick = null; Snd.ride(null); if (!replay()) Snd.bgm('result'); await result(out); await after(out); race = r = null;
+  }
+  /* 走る前の、森下のメモ。その日の条件・相手の調子・合いそうな作戦 */
+  function memo() {
+    const D = C.ROAD.DAYS[r.day], hot = s.wave, say3 = v => v > 0 ? '絶好調らしい' : v < 0 ? '調子を落としているみたい' : 'いつもどおり', best = r.road[0].opts.reduce((a, o) => o.v > a.v ? o : a);
+    const foe = race.noRival ? '黒沢は、' + say3(hot.kurosawa) : race.solo ? (C.nth(s) < 7 ? '' : '大河内は、' + say3(hot.ogochi) + '。神代は、' + say3(hot.kamishiro)) : s.bond.rival >= 55 ? '桐生は、また速くなってる。{me}と競るたびに、伸びてるよ' : '桐生は、いつもどおり速い';
+    return ['森下が、記録帳のメモを読み上げた。「' + D.memo + '」', ...(foe ? ['「' + foe + '」'] : []), '「今日の{me}なら、“' + best.t + '”が合うと思う。…決めるのは、{me}だけど」'];
+  }
+  /* 特技が効いた瞬間。名前と音、人からもらった特技はその人の顔とひと言 */
+  async function flash(id) {
+    if (replay()) return; const from = C.SKILLS[id].from, who = P[from] ? from : null, f = $('flash'); showRace(); f.replaceChildren();
+    if (who) { const i = el('img'); i.src = who + '.jpg'; i.alt = ''; f.append(i); }
+    const d = el('div'); d.append(el('b', s.gold.includes(id) ? 'gold' : '', C.SKILLS[id].name), el('span', '', who ? P[who].call + C.ROAD.VOICE[who] : '特技が効いた！')); f.append(d); f.hidden = false; Snd.se('skill'); await wait(who ? 1900 : 1300); f.hidden = true;
   }
   /* 開き直して同じ場面から始めるとき、レースの画面を出し直す */
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm('race'); show('race'); $('rname').textContent = race.name; $('log').replaceChildren(); profile(); } }
@@ -298,9 +316,9 @@
     return new Promise(res => {
       show('result'); const g = el('div', 'two'), d = el('div', 'card'), kd = C.kind(o.id);
       const rank = (n, v) => { const c = el('div', 'card'), k = el('p', 'rank', v); k.append(el('small', '', '位')); c.append(el('p', 'soft', n), k); g.append(c); };
-      if (o.me) rank(s.name, o.me); if (o.ace) rank(P[o.A].name, o.ace);
+      if (o.me) rank(s.name, o.me); if (o.dnf) g.append(card(s.name, el('p', 'rank', '棄権'))); if (o.ace) rank(P[o.A].name, o.ace);
       const v = VERDICT[o.id] || VERDICT[kd] || VERDICT.short;
-      d.append(el('p', '', kd === 'nat' && o.best === 1 ? '山あいの無名校が、日本一になった。' : (race.solo && o.id !== 'may' ? VERDICT.short : v)[o.good ? 0 : 1]), el('p', 'soft', '参加 ' + o.field + '人'));
+      d.append(el('p', '', kd === 'nat' && o.best === 1 ? '山あいの無名校が、日本一になった。' : (race.solo && o.id !== 'may' ? VERDICT.short : v)[o.good ? 0 : 1]), el('p', 'soft', '参加 ' + o.field + '人' + (o.grow ? '　桐生と競り合って、経験点 脚 ＋' + o.grow + '・体 ＋' + Math.round(o.grow / 2) : '')));
       $('result').replaceChildren(el('h2', '', o.name), g, d, button('次へ', 'go push', res));
     });
   }
@@ -313,6 +331,7 @@
   const RIVAL = [['「…名前、もう一度聞かせろ。次は、忘れない」', '「同じ1年か」。桐生は、初めてこちらを正面から見た。'], ['「負けた。…悔しいって、こういう感じだったな」', '「去年より近い。…来年が、少し楽しみになった」'], ['「お前に負けるなら、いいや。…うそだ。死ぬほど悔しい」', '「勝った。でも、お前から逃げ切るのは、もうこりごりだ」']];
   async function after(o) {
     const w = o.me === 1;
+    if (o.dnf) { await say('school', C.away(s) ? 'mori' : 'coach', C.away(s) ? ['「無事でよかった。…記録帳には、“次”って書いておくね」'] : ['監督は、怒らなかった。「やめる勇気も、脚のうちだ」', '「前ぶれは、あったはずだ。次は、聞いてやれ」']); if (race.solo) return; return say('school', o.A, [o.ace <= 3 ? '「お前の分まで、踏んできた」。{A}の声は、かれていた。' : '「1人減ると、あんなに風が重いんだな」。{A}は、そう言って隣に座った。']); }
     if (race.solo) return say('school', C.away(s) ? 'mori' : 'coach', [C.away(s) ? (o.good ? '「監督に電話したよ。『…よし』だって。あの『よし』、久しぶりに聞いた」' : '「監督に電話したよ。『どこで遅れたか、3つ書いて持ってこい』だって」') : o.id === 'may' ? (o.good ? '「悪くない。6月は、県予選だ」' : '「負け方を覚えたか。6月は、県予選だ」') : o.good ? C.pickOf(rng, ['「…よし」。監督の「よし」は、年に3回しか出ない。', '「今の走りを忘れるな。体で覚えておけ」']) : C.pickOf(rng, ['「どこで遅れたか、3つ書いて持ってこい」', '「負けた日の練習が、いちばん身になる」'])]);
     if (o.role === 'sub') await say('school', o.A, [o.best <= 3 ? '「見えてたよ、沿道の声。…あれがなきゃ、最後まで行けなかった」' : '「せっかく調べてもらったのに、悪い」。{A}は、紙を丁寧に折りたたんだ。']);
     else if (o.mode === 'lead') await say('pass', o.A, LEAD[o.A][o.ace === 1 ? 0 : 1]);
@@ -406,7 +425,7 @@
   (async () => {
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; } }; // 点検用
-    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.v !== 2) saved = null; if (saved) { Object.assign(meta, saved.meta); if (!saved.s) saved = null; else { base = { seed: saved.seed, s: JSON.stringify(saved.s) }; picks = saved.picks; at = picks.length; } } } catch (e) { console.error(e); }
+    let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.v === 2) { saved.v = 3; saved.picks = []; } if (saved && saved.v !== 3) saved = null; if (saved) { Object.assign(meta, saved.meta); if (!saved.s) saved = null; else { base = { seed: saved.seed, s: JSON.stringify(saved.s) }; picks = saved.picks; at = picks.length; } } } catch (e) { console.error(e); }
     Snd.set(meta); const cont = await title(saved);
     if (cont) { s = saved.s; seed = saved.seed; at = 0; }
     for (;;) {

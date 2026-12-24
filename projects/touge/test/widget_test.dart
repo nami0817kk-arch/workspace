@@ -11,7 +11,7 @@ void main() {
   test('ゲームが使うファイルが全部アプリに入っていて、外から読み込まない', () async {
     // scene.js は束ねた three.js の注記に URL を含むので、読み込みの形だけを見る
     expect(File('assets/game/scene.js').readAsStringSync(), isNot(matches(RegExp(r'''(?:fetch|importScripts|import)\(['"`]https?:'''))));
-    final src = ['index.html', 'ui.js', 'core.js', 'races.js', 'story.js', 'extra.js', 'sound.js'].map((f) => File('assets/game/$f').readAsStringSync()).join();
+    final src = ['index.html', 'ui.js', 'core.js', 'races.js', 'story.js', 'extra.js', 'road.js', 'sound.js'].map((f) => File('assets/game/$f').readAsStringSync()).join();
     expect(src, isNot(contains('https://')));
     final used = RegExp(r'(?:src="|url\()([\w.]+\.(?:js|jpg))').allMatches(src).map((m) => m[1]!).toSet()
       ..addAll(['hayase', 'ace', 'mori', 'coach', 'rival', 'mizuno', 'mother', 'ogochi', 'kamishiro', 'asahina', 'kijima'].map((f) => '$f.jpg'))
