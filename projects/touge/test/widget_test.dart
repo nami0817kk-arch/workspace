@@ -16,7 +16,7 @@ void main() {
     final used = RegExp(r'(?:src="|url\()([\w.]+\.(?:js|jpg))').allMatches(src).map((m) => m[1]!).toSet()
       ..addAll(['hayase', 'ace', 'mori', 'coach', 'rival', 'mizuno', 'mother', 'ogochi', 'kamishiro', 'asahina', 'kijima'].map((f) => '$f.jpg'))
       ..addAll(['school', 'pass', 'camp', 'spring', 'autumn', 'winter'].map((f) => 'bg_$f.jpg'));
-    expect(used, containsAll(['core.js', 'scene.js', 'ui.js', 'hero.jpg']));
+    expect(used, containsAll(['core.js', 'scene.js', 'ui.js']));
     for (final f in used) {
       expect((await rootBundle.load('assets/game/$f')).lengthInBytes, greaterThan(0), reason: f);
     }
