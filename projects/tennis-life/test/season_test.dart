@@ -33,6 +33,10 @@ int playYear(Season s, Plan plan, Choice Function(Moment) pick, {bool say = true
       }
     } else if (s.story != null) {
       s.answer(say);
+    } else if (s.talk case final t?) {
+      s.reply(t.replies[s.slot % t.replies.length]);
+    } else if (s.seeking) {
+      s.hire(Coach.values.lastWhere((c) => !s.left.contains(c)));
     } else if (s.out > 0) {
       s.plan(Practice.rest, null);
     } else if (s.needsCare) {
@@ -141,6 +145,46 @@ void main() {
     for (final other in ways.keys.skip(1)) {
       expect(median['考えて選ぶ'], lessThan(median[other]!), reason: '「$other」が一番良い手になっている');
     }
+  });
+
+  test('人との場面：1年に5〜6回、同じ話は二度出ず、選び方で関係が変わる', () {
+    final seen = <String, int>{};
+    var count = 0, opened = 0, parted = 0, taught = 0, short = 0;
+    for (var i = 0; i < 400; i++) {
+      final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], random: Random(i));
+      final way = ways.values.elementAt((i ~/ 16) % ways.length);
+      playYear(s, way.$1, way.$2);
+      for (final id in s.told) {
+        seen[id] = (seen[id] ?? 0) + 1;
+      }
+      count += s.talkCount;
+      if (s.talkCount < 4) short++;
+      opened += s.open.length;
+      parted += s.left.length + (s.newTrainer || s.trainerAway > 0 ? 1 : 0);
+      taught += s.timeline.where((t) => t.$2.ja.contains('教わった')).length;
+      expect(s.talkCount, lessThanOrEqualTo(Season.talksAYear));
+    }
+    // ignore: avoid_print
+    print('場面 ${count / 400}回、深まる ${opened / 400}、教わる ${taught / 400}、別れ ${parted / 400}、4回未満 $short 順位 $seen');
+    expect(count / 400, inInclusiveRange(4.8, 6));
+    expect({for (final t in talks) t.id}.difference(seen.keys.toSet()), isEmpty, reason: '一度も出ない場面');
+    expect({for (final t in talks) t.id}.length, talks.length);
+    expect([opened, parted, taught], everyElement(greaterThan(20)));
+  });
+
+  test('コーチと別れると、次の人を決めるまで進めず、同じ人は戻らない', () {
+    final s = Season(heroes.first, coach: Coach.dante, random: Random(1))..talk = null;
+    s.bonds[Who.coach.index] = -6;
+    s.plan(Practice.rest, null);
+    s.story = null;
+    expect(s.talk!.id, 'dante_serious');
+    s.reply(s.talk!.replies.last);
+    expect((s.coach, s.seeking), (Coach.alone, true));
+    expect(() => s.plan(Practice.rest, null), throwsStateError);
+    expect(() => s.hire(Coach.dante), throwsStateError);
+    s.hire(Coach.yuna);
+    expect((s.coach, s.bondOf(Who.coach)), (Coach.yuna, 0));
+    s.plan(Practice.rest, null);
   });
 
   test('お金が0でも仕事で立て直せる。出られない大会は選べない', () {
@@ -273,6 +317,10 @@ void main() {
           s.run!.over ? s.leave() : s.skip();
         } else if (s.story != null) {
           s.answer(true);
+        } else if (s.talk case final t?) {
+          s.reply(t.replies[seed % t.replies.length]);
+        } else if (s.seeking) {
+          s.hire(Coach.values.firstWhere((c) => !s.left.contains(c)));
         } else if (s.out > 0) {
           s.plan(Practice.rest, null);
         } else if (s.needsCare) {

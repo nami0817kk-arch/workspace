@@ -14,6 +14,8 @@
 - `lib/game/rally.dart` … 勝負どころの打ち合い（3〜4打と実況）
 - `lib/game/tour.dart` … 大会の段階と日程・順位・壁・相手の顔ぶれとライバル
 - `lib/game/people.dart` … コーチ・目標・才能・痛み・出来事・課題・「初めて」の文
+- `lib/game/talk.dart` … 4人（コーチ・ノア・母・トレーナー）と話す場面と、本拠地のひとこと。場面の `id` は保存に使うので変えない
+- `lib/talk_view.dart` … 話す場面の画面。体のある人は 3D、まだ無い人（ミラ・ユナ・母）は絵
 - `lib/game/season.dart` … 1年の計算と保存の形。画面を持たない
 - `lib/lesson_view.dart` … 練習を決めたあとの4〜5秒の場面と、ひとこと・成果
 - `lib/season_screen.dart` … 1年の画面（本拠地 → 練習 → 大会 → 対戦の前 → 結果） ／ `lib/radar.dart` … 能力の図
@@ -23,7 +25,7 @@
   アプリとのやり取りは `main.js` の先頭と `const stage` にある。ブラウザで `assets/` を配信し、`stage.open(...)` などをコンソールから呼ぶと1場面ずつ確かめられる。
   試合の外の背景は `stage.scene`。相手の体つき・髪・服・かぶりものは、型と番号から `lookOf`（`main.js`）が決める。
   選手は `people.py` が VRoid 公式の CC0 モデル（Base_Male・HairSample_Male・fumiriya の髪だけ）から `people.glb` へ作る。元の VRM と足の運び（Quaternius UAL・CC0）はリポジトリの外（`dev/game-assets/tennis-life/`）。
-  打つ姿勢は `pose.js`、体と表情は `body.js`、陰影は `look.js`、コートと球は `court.js`、客は `crowd.js`、音は `sound.js`（CC0。出どころは `sfx/README.md`）。three.js は MIT
+  打つ姿勢は `pose.js`、体と表情は `body.js`、陰影は `look.js`、コートと球は `court.js`、客は `crowd.js`、話す部屋（ロッカールーム・治療室）は `room.js`、話す人の姿は `main.js` の `FOLK`、音は `sound.js`（CC0。出どころは `sfx/README.md`）。three.js は MIT
 - `lib/ui.dart` … 色・字・札・ボタン・画面の骨組み（`page`・全面に絵を敷く `poster`）。新しい画面もここの部品で作る
 - `assets/art/` … Gemini の絵（文字やロゴが混じっていないことを見てから入れる）。足したら `ui.dart` の `artNames` にも書く
 - `assets/fonts/` … Noto Sans JP（OFL）を使う字だけに削ったもの。**文を足したら `PYTHONUTF8=1 python tool/make_fonts.py`**（忘れると `test/font_test.dart` が落ちる）
@@ -38,6 +40,9 @@
 - 練習で「できること」（`Skill`）が増え、合う場面の打ち方が置き換わる。能力ごとに2段＋決め技で、どちらを覚えるかはコーチと才能で分かれる。画面には次の1つと近さの言葉だけ出す
 - 練習には「つかむ日」「噛み合わない日」がある。噛み合わなかった練習に続けて取り組むと必ず越えられる
 - 疲れは数字で見せず「軽い・ふつう・重い・限界」（`Load`）と姿で見せる。限界ではトレーナーが止めるが、押し切ることはできる
+- 4人との近さ（`bonds`）は数字で見せず、言葉と表情だけで伝える。深まってもふだんの能力は上げず、できることが増える（決め技・ノアとの練習・母の応援・痛みの前ぶれ）
+- 近さは練習と大会の選び方と返事で決まる。3つ目の選択は増やさない。全員には好かれない。コーチとトレーナーはすれ違うと去り、ノアと母は疎遠になっても戻れる
+- 話す場面は1年に6回まで（「話がある」は別）。同じ場面は一生に二度出ない
 - 新聞の見出しは「初めて」の場面でだけ出す
 - 去年の点を守る仕組みは `results` に入っている（効くのは2年目から）
 - 試合は男女とも3セット。実在の選手名・大会名は使わない

@@ -8,6 +8,7 @@ import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
+import 'package:tennis_life/talk_view.dart';
 import 'package:tennis_life/ui.dart';
 
 /// 練習の小さなボタンと、試合の打ち方の札。
@@ -74,6 +75,11 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
               : t('この試合は結果だけ見る', 'Just show the result'));
     } else if (s.story != null) {
       await tap(find.text('${s.slot.isEven ? s.story!.yes : s.story!.no}'));
+    } else if (s.talk case final talk?) {
+      final say = find.text('${talk.replies[s.slot % talk.replies.length].say}'), end = t('話を終える', 'End the talk');
+      await tap([say, end].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byWidgetPredicate((w) => w is GestureDetector && w.behavior == HitTestBehavior.opaque && w.onTap != null).last);
+    } else if (s.seeking) {
+      await tap(find.byType(NextButton));
     } else if (s.out > 0) {
       await tap(t('休んで治す', 'Rest and recover'));
     } else if (s.needsCare) {
@@ -109,7 +115,7 @@ void main() {
   }
 
   testWidgets('記録があれば続きから始まる', (tester) async {
-    final s = Season(heroes[1])..plan(Practice.serve, null);
+    final s = Season(heroes[1])..plan(Practice.serve, null)..talk = null;
     await tester.pumpWidget(TennisLifeApp(saved: readSave(jsonEncode(s.toJson())), save: (_) {}));
     await tester.tap(find.textContaining('続きから'));
     await tester.pump();
@@ -154,6 +160,7 @@ void main() {
       Season rich() => Season(heroes[2], coach: Coach.mira)
         ..results = [(-1, 2000)]
         ..money = 50000
+        ..talk = null
         ..flaw = Ability.backhand
         ..exposure = 3
         ..deal = Deal(20, 3);
@@ -184,6 +191,25 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
+      for (final talk in talks) {
+        for (final r in talk.replies) {
+          final s = rich();
+          if (talk.coach case final c?) s.coach = c;
+          await tester.pumpWidget(MaterialApp(home: TalkView(s..talk = talk, key: UniqueKey(), onDone: (_) {})));
+          for (var i = 0; i < talk.lines.length + r.back.length; i++) {
+            await tester.tapAt(const Offset(160, 60));
+            await tester.pump();
+            if (find.text('${r.say}').evaluate().isNotEmpty) await tester.tap(find.text('${r.say}'));
+            await tester.pump();
+          }
+          expect(find.byType(NextButton), findsOneWidget, reason: talk.id);
+          expect(tester.takeException(), isNull);
+        }
+      }
+      await show(rich()
+        ..coach = Coach.alone
+        ..left = {Coach.mira}
+        ..seeking = true);
       for (final d in Day.values) {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
         await tester.pumpWidget(MaterialApp(

@@ -4,9 +4,11 @@ import '../l10n.dart';
 import 'data.dart';
 import 'match.dart';
 import 'people.dart';
+import 'talk.dart';
 import 'tour.dart';
 
 export 'people.dart';
+export 'talk.dart';
 export 'tour.dart';
 
 /// 練習。1回に1つだけ選ぶ。
@@ -151,6 +153,7 @@ class Season {
     signatures = [Shot.specialOf(hero.style)];
     roster = Roster(_rng.nextInt(1 << 30), born);
     talents = _bornWith(hero.style);
+    talk = _findTalk();
   }
 
   Season.fromJson(Map<String, dynamic> j, {Random? random})
@@ -214,6 +217,16 @@ class Season {
     timeline = [for (final t in j['timeline'] as List) ((t as List)[0] as int, _say(t[1]))];
     trophies = [for (final t in j['trophies'] as List) _say(t)];
     news = [for (final t in j['news'] as List) _say(t)];
+    bonds.setAll(0, _ints(j['bonds'] ?? bonds));
+    told = {for (final t in j['told'] as List? ?? const []) t as String};
+    talk = talks.where((t) => t.id == j['talk']).firstOrNull;
+    open = {for (final w in j['open'] as List? ?? const []) Who.values.byName(w as String)};
+    left = {for (final c in j['left'] as List? ?? const []) Coach.values.byName(c as String)};
+    seeking = j['seeking'] as bool? ?? false;
+    talkCount = j['talkCount'] as int? ?? 0;
+    trainerAway = j['trainerAway'] as int? ?? 0;
+    newTrainer = j['newTrainer'] as bool? ?? false;
+    lastWho = _by(Who.values, j['lastWho']);
     if (j['deal'] case final List<dynamic> d) deal = Deal(d[0] as int, d[1] as int);
     if (j['run'] case final Map<String, dynamic> r) {
       run = Run(calendar[slot].$2[r['event'] as int], r['seed'] as int,
@@ -290,6 +303,16 @@ class Season {
         'trophies': [for (final t in trophies) _pair(t)],
         'news': [for (final t in news) _pair(t)],
         'deal': deal == null ? null : [deal!.target, deal!.until],
+        'bonds': bonds,
+        'told': [...told],
+        'talk': talk?.id,
+        'open': [for (final w in open) w.name],
+        'left': [for (final c in left) c.name],
+        'seeking': seeking,
+        'talkCount': talkCount,
+        'trainerAway': trainerAway,
+        'newTrainer': newTrainer,
+        'lastWho': lastWho?.name,
         if (run case final r?)
           'run': {
             'event': stops.indexOf(r.event),
@@ -312,7 +335,7 @@ class Season {
 
   /// 始めに選んだ型。ライバルの型はここから決まる。
   final Style born;
-  final Coach coach;
+  Coach coach;
   final Goal goal;
   final List<int> abilities;
   late final Roster roster;
@@ -383,6 +406,31 @@ class Season {
   /// 次に契約の話が来てよい回と、前に話が来たときの順位。
   int noOffer = 0, offeredAt = startRank;
 
+  // 人との関係。近さは言葉と表情だけで見せる
+  final List<int> bonds = List.filled(Who.values.length, 0);
+
+  /// もう出た場面と、いま話す場面。
+  Set<String> told = {};
+  Talk? talk;
+
+  /// 深まって、できることが増えた人。
+  Set<Who> open = {};
+
+  /// 別れたコーチと、次のコーチを探しているか。
+  Set<Coach> left = {};
+  bool seeking = false;
+
+  /// 今年の場面の数（「話がある」は数えない）と、最後に話した人。
+  int talkCount = 0;
+  Who? lastWho;
+
+  /// トレーナーがいない残りの回数と、2人目かどうか。
+  int trainerAway = 0;
+  bool newTrainer = false;
+
+  /// 直前の大会でのライバルとの結果。1 は勝ち、-1 は負け。保存しない。
+  int rivalJust = 0;
+
   /// 1回戦負けが続いている数。
   int firstLosses = 0;
 
@@ -429,7 +477,7 @@ class Season {
 
   /// 連れて行けるのは、稼げるようになってから。
   bool coachCan(Event e) => coach != Coach.alone && rank <= 260 && (e.tier != Tier.challenger || rank <= 100);
-  bool trainerCan(Event e) => rank <= 150 && (e.tier != Tier.challenger || rank <= 100);
+  bool trainerCan(Event e) => trainerAway == 0 && rank <= 150 && (e.tier != Tier.challenger || rank <= 100);
   int costOf(Event e, {bool coach = false, bool trainer = false}) => e.cost + (coach ? travelWith : 0) + (trainer ? travelWith : 0);
   bool canPay(Event e, {bool coach = false, bool trainer = false}) => money >= costOf(e, coach: coach, trainer: trainer);
 
@@ -537,8 +585,10 @@ class Season {
       case (Story.sponsor, false):
         noOffer = slot + 3;
       case (Story.familyMoney, true):
-        _earn(2000);
+        _earn(familyHelp);
+        warm(Who.mother, 1);
       case (Story.familyLosing, true):
+        warm(Who.mother, 2);
         _tire(-20);
         form = max(form, 0);
       case (_, false):
@@ -552,12 +602,14 @@ class Season {
   void decideCare(Care c) {
     if (!needsCare) throw StateError('違和感はない');
     care = c;
+    warm(Who.trainer, switch (c) { Care.rest => 2, Care.guard => 0, Care.play => -2 });
+    if (c == Care.play) warm(Who.mother, -1);
     if (c == Care.rest) plan(Practice.rest, null);
   }
 
   /// 練習をして、大会へ向かう。[event] が null なら練習相手の仕事をして稼ぐ。
   void plan(Practice practice, Event? event, {Effort effort = Effort.normal, bool withCoach = false, bool withTrainer = false}) {
-    if (run != null || finished || story != null) throw StateError('今は予定を決められない');
+    if (run != null || finished || story != null || seeking) throw StateError('今は予定を決められない');
     if (needsCare) throw StateError('違和感をどうするか決めていない');
     final resting = out > 0 || care == Care.rest;
     if (resting && (practice != Practice.rest || event != null)) throw StateError('けがで動けない');
@@ -567,6 +619,9 @@ class Season {
     if (withTrainer && (event == null || !trainerCan(event))) throw StateError('トレーナーは同行できない');
     if (event != null && (!canPay(event, coach: withCoach, trainer: withTrainer) || !canEnter(event))) throw StateError('出られない大会');
 
+    talk = null;
+    rivalJust = 0;
+    if (!resting) _judge(practice, event, effort);
     changedTo = null;
     gap = null;
     news = [];
@@ -614,7 +669,7 @@ class Season {
         if (gainOf(a, second: i > 0, effort: effort) + day.gain case final g when g > 0) Gain(a, g),
     ];
     for (final (i, a) in worked.indexed) {
-      final by = 3 + effort.gain + (coach.focus.contains(a) ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0);
+      final by = 3 + effort.gain + (coach.focus.contains(a) ? 1 : 0) + (talents[a.index] == Talent.gift ? 1 : 0) - (i > 0 ? 1 : 0) - (tooTired ? 1 : 0) + (p == Practice.sparring && open.contains(Who.noa) ? 2 : 0);
       _reach(a, max(1, by) * day.reach, l!);
     }
     for (final a in p.abilities) {
@@ -622,6 +677,10 @@ class Season {
     }
     for (final g in gains) {
       _grow(g.ability, g.amount);
+    }
+    if (p == Practice.sparring && open.contains(Who.noa)) {
+      final seen = known[Roster.rivalId] ?? {}, hidden = roster.rivalHabits.where((h) => !seen.contains(h)).firstOrNull;
+      if (hidden != null) known[Roster.rivalId] = {...seen, hidden};
     }
     if (p.style case final s?) _leanTo(s, 3);
     _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * effort.tiring);
@@ -730,9 +789,10 @@ class Season {
       fatigue: _matchFatigue,
       trait: r?.event.trait,
       form: form,
-      edge: r?.edge ?? 0,
+      edge: (r?.edge ?? 0) + (cheered ? 3 : 0),
       flaw: flaw,
-      exposure: exposure,
+      // いっしょに練習すると、こちらの課題も知られる
+      exposure: min(4, exposure + (foe.id == Roster.rivalId && open.contains(Who.noa) ? 1 : 0)),
       eye: coach == Coach.mira ? .16 : .05,
       tiring: r?.trainer ?? false ? .5 : 1,
       known: known,
@@ -782,6 +842,8 @@ class Season {
     }
     if (foe.id == Roster.rivalId) {
       won ? rivalWins++ : rivalLosses++;
+      rivalJust = won ? 1 : -1;
+      warm(Who.noa, 1);
       if (won) _first(First.rival, title, m.foe.name);
     }
     if (won) r.round++;
@@ -837,6 +899,11 @@ class Season {
     final p = pain;
     if (p == null) {
       if (_rng.nextDouble() >= painRisk) return;
+      if (open.contains(Who.trainer) && _rng.nextBool()) {
+        _tire(-8);
+        news.add(Say('${trainerName.ja}が、痛みになる前の張りに気づいてくれた。', '${trainerName.en} caught the tightness before it turned into pain.'));
+        return;
+      }
       pain = Body.values[_rng.nextInt(Body.values.length)];
       care = null;
       return;
@@ -896,6 +963,11 @@ class Season {
     slot++;
     _tire(-15);
     form *= .7;
+    if (trainerAway > 0 && --trainerAway == 0) {
+      newTrainer = true;
+      bonds[Who.trainer.index] = 0;
+      news.add(Say('新しいトレーナー、${trainerName.ja}が来てくれることになった。', 'A new trainer, ${trainerName.en}, has joined you.'));
+    }
     rivalPoints = max(60, rivalPoints + _rng.nextInt(34) - 6);
     if (finished) {
       if (goal == Goal.rival && rivalWins > rivalLosses) _goalDone();
@@ -908,6 +980,114 @@ class Season {
       _checkDeal();
     }
     story = _tellStory();
+    talk = _findTalk();
+  }
+
+  // ---- 人 ----
+
+  int bondOf(Who w) => bonds[w.index];
+  void warm(Who w, int by) => bonds[w.index] = (bonds[w.index] + by).clamp(-6, 12);
+
+  Say get trainerName => newTrainer ? const Say('ハルヴァル', 'Halvard') : const Say('オットー', 'Otto');
+  Say nameOf(Who w) => switch (w) {
+        Who.coach => Say(coach.label.ja.split('・').first, coach.label.en.split(' ').first),
+        Who.noa => const Say('ノア', 'Noa'),
+        Who.mother => const Say('母', 'Mom'),
+        Who.trainer => trainerName,
+      };
+
+  int get familyHelp => open.contains(Who.mother) ? 3000 : 2000;
+
+  /// 母が見に来ている試合。決勝と4大大会だけ。
+  bool get cheered => open.contains(Who.mother) && run != null && (run!.event.tier == Tier.slam || run!.round == run!.rounds - 1);
+
+  /// 練習と大会の選び方を、4人がどう見るか。好みは食い違う。
+  void _judge(Practice p, Event? event, Effort effort) {
+    final hard = p != Practice.rest && effort == Effort.hard, tired = load.index >= Load.heavy.index;
+    warm(
+        Who.coach,
+        switch (coach) {
+          Coach.alone => 0,
+          Coach.mira => (p == Practice.prepare ? 2 : p == Practice.flaw || p == Practice.sparring ? 1 : 0) - (hard ? 2 : 0),
+          Coach.dante => p == Practice.flaw || p == Practice.running
+              ? 2
+              : p == Practice.rest
+                  ? tired ? 0 : -2
+                  : flaw != null ? -1 : 1,
+          Coach.yuna => p == Practice.flaw
+              ? -1
+              : p == Practice.rest || p == Practice.prepare
+                  ? 0
+                  : p.style == born || p.abilities.any((a) => talents[a.index].bonus > 0) ? 2 : -1,
+        });
+    warm(Who.trainer, tired ? (p == Practice.rest ? 2 : hard ? -2 : -1) : p != Practice.rest && effort == Effort.light ? 1 : 0);
+    // 会わずにいると、少しずつ離れる
+    warm(Who.noa, p == Practice.sparring ? 2 : slot.isOdd ? -1 : 0);
+    if (event == null || event.trait == Trait.home) warm(Who.mother, 1);
+    if (hard && tired) warm(Who.mother, -1);
+  }
+
+  /// まだ覚えていない、いまのコーチが教えられる決め技。
+  Shot? get lessonLeft => [for (final a in coach.focus) Shot.learnedBy(a)].where((s) => !signatures.contains(s)).firstOrNull;
+
+  static const talksAYear = 6;
+
+  /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
+  Talk? _findTalk() {
+    final fit = [for (final t in talks) if (t.fits(this)) t];
+    if (fit.where((t) => t.urgent).firstOrNull case final t?) return t;
+    // 大会や練習の結果を変えないよう、別のさいころを使う
+    final dice = Random(roster.seed + slot * 31);
+    if (talkCount >= talksAYear || fit.isEmpty || slot > 0 && dice.nextDouble() < .25) return null;
+    if (slot == 0) return fit.firstWhere((t) => t.who == Who.coach, orElse: () => fit.first);
+    // 起きたことの話が先。同じ人が続かないようにする
+    int weight(Talk t) => (t.plain ? 0 : 2) + (t.who == lastWho ? 0 : 1);
+    final top = fit.map(weight).reduce(max), best = [for (final t in fit) if (weight(t) == top) t];
+    return best[dice.nextInt(best.length)];
+  }
+
+  /// いまの場面に返事をする。
+  void reply(Reply r) {
+    final t = talk;
+    if (t == null || !t.replies.contains(r)) throw StateError('話していない');
+    talk = null;
+    told.add(t.id);
+    lastWho = t.who;
+    if (!t.urgent) talkCount++;
+    warm(t.who, r.warm);
+    if (r.feel != 0) _feel(r.feel);
+    switch (r.act) {
+      case Act.none:
+        break;
+      case Act.teach:
+        final shot = lessonLeft!, name = nameOf(Who.coach);
+        signatures.add(shot);
+        timeline.add((slot, Say('${name.ja}から「${shot.label.ja}」を教わった', '${name.en} taught you: ${shot.label.en}')));
+      case Act.open:
+        open.add(t.who);
+      case Act.stay:
+        bonds[t.who.index] = 0;
+      case Act.leave:
+        final name = nameOf(t.who);
+        timeline.add((slot, Say('${name.ja}と別れた', 'Parted ways with ${name.en}')));
+        bonds[t.who.index] = 0;
+        open.remove(t.who);
+        if (t.who == Who.coach) {
+          left.add(coach);
+          coach = Coach.alone;
+          seeking = true;
+        } else {
+          trainerAway = 3;
+        }
+    }
+  }
+
+  /// 次のコーチを決める。別れたコーチは、もう来ない。
+  void hire(Coach c) {
+    if (!seeking || left.contains(c)) throw StateError('契約できない');
+    coach = c;
+    seeking = false;
+    if (c != Coach.alone) news.add(Say('${c.label.ja}と契約した。', '${c.label.en} is your new coach.'));
   }
 
   void _checkDeal() {

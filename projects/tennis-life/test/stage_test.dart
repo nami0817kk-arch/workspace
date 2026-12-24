@@ -79,6 +79,17 @@ void main() {
     var s = Season(heroes.first, random: Random(5));
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
     await tap(find.byType(NextButton).first);
+    expect(calls.where((c) => c.contains('"kind":"talk"')).single, contains('"who":"noa"'));
+    final talk = s.talk!, line = find.bySemanticsLabel('次のせりふへ');
+    for (final l in talk.lines) {
+      expect(shown(), allOf(startsWith('stage.talk('), contains('"pose":"${l.pose}"')));
+      if (l != talk.lines.last) await tap(line);
+    }
+    await tap(find.text('${talk.replies.first.say}'));
+    for (final _ in talk.replies.first.back) {
+      await tap(line);
+    }
+    await tap(find.text('話を終える'));
     expect(shown(), contains('"kind":"home"'));
     await tap(find.text('練習'));
     expect(shown(), allOf(contains('"kind":"practice"'), contains('"drill":"fore"')));

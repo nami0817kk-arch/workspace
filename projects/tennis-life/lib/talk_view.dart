@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+
+import 'game/season.dart';
+import 'l10n.dart';
+import 'stage.dart';
+import 'ui.dart';
+
+/// 目の前の人と話す場面。せりふ → 返事を選ぶ → 反応 → 結び。押せばすぐ次へ進む。
+class TalkView extends StatefulWidget {
+  const TalkView(this.season, {super.key, required this.onDone});
+  final Season season;
+  final void Function(Reply) onDone;
+
+  @override
+  State<TalkView> createState() => _TalkViewState();
+}
+
+class _TalkViewState extends State<TalkView> {
+  final _stage = Stage.instance;
+  late final Talk _talk = widget.season.talk!;
+  Reply? _reply;
+  int _at = 0;
+
+  /// 3D の体がある人の名前。まだ無い人は絵で話す。
+  String? get _body => switch (_talk.who) {
+        Who.coach => widget.season.coach == Coach.dante ? 'dante' : null,
+        Who.noa => 'noa',
+        Who.trainer => widget.season.newTrainer ? 'trainer2' : 'trainer',
+        Who.mother => null,
+      };
+  String get _art => switch (_talk.who) { Who.coach => widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
+
+  List<Line> get _lines => _reply?.back ?? _talk.lines;
+  bool get _over => _reply != null && _at == _lines.length;
+  bool get _asking => _reply == null && _at == _lines.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    final l = _lines.first;
+    if (_body case final b?) {
+      _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'who': b, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
+    }
+    _act();
+  }
+
+  @override
+  void dispose() {
+    _stage.stop(this);
+    super.dispose();
+  }
+
+  void _act() {
+    if (_body == null || _over) return;
+    final l = _lines[_at];
+    _stage.talk({'pose': l.pose, 'mood': l.mood, 'shot': l.shot, 'secs': l.secs, 'away': l.away});
+  }
+
+  void _next() {
+    setState(() => _at++);
+    _act();
+  }
+
+  void _answer(Reply r) {
+    setState(() {
+      _reply = r;
+      _at = 0;
+    });
+    _act();
+  }
+
+  /// 結び。近さは数字にせず、言葉で残す。
+  String _ending(Reply r) {
+    final s = widget.season, w = s.nameOf(_talk.who);
+    return switch (r.act) {
+      Act.teach => tr('${w.ja}から、決め技「${s.lessonLeft!.label.ja}」を教わった。', '${w.en} taught you a signature shot: ${s.lessonLeft!.label.en}.'),
+      Act.open => switch (_talk.who) {
+          Who.noa => tr('試合形式の練習で、ノアと打てるようになった。互いの癖も、知られていく。', 'You can now train with Noa on practice set days. You will learn each other\'s habits.'),
+          Who.mother => tr('決勝と4大大会に、母が来てくれるようになった。', 'Mom will come to watch your finals and grand slams.'),
+          _ => tr('${w.ja}が、痛みの前ぶれに気づいてくれるようになった。', '${w.en} will now look out for early signs of pain.'),
+        },
+      Act.stay => tr('${w.ja}は、もう一度だけ待ってくれる。', '${w.en} will give you one more chance.'),
+      Act.leave => tr('${w.ja}と、別々の道を行くことになった。', 'You and ${w.en} go your separate ways.'),
+      Act.none => r.warm > 1
+          ? tr('${w.ja}との間が、少し近くなった。', 'You and ${w.en} feel a little closer.')
+          : r.warm == 1
+              ? tr('${w.ja}は、あなたの言葉を覚えている。', '${w.en} will remember what you said.')
+              : r.warm == 0
+                  ? tr('${w.ja}は、それ以上聞かなかった。', '${w.en} did not ask any further.')
+                  : tr('${w.ja}は、少しさびしそうに見えた。', '${w.en} looked a little sad.'),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.season, still = ColoredBox(color: deepColor, child: art(_art, alignment: const Alignment(0, -.75)));
+    final role = switch (_talk.who) { Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), _ => '' };
+    return Stack(children: [
+      poster(
+        back: [IgnorePointer(child: _body == null ? still : _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],
+        top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
+        bottom: _over
+            ? [
+                Text(_ending(_reply!), style: bold(23, sunColor)),
+                const SizedBox(height: 16),
+                NextButton(tr('話を終える', 'End the talk'), () => widget.onDone(_reply!)),
+              ]
+            : [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
+                    decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                    child: Text('$role${s.nameOf(_talk.who)}', style: bold(15, Colors.white)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 68),
+                  child: Text(tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
+                ),
+                const SizedBox(height: 6),
+                if (_asking)
+                  for (final r in _talk.replies)
+                    Pressable(
+                      onTap: () => _answer(r),
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(minHeight: 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        alignment: Alignment.centerLeft,
+                        child: Text('${r.say}', style: bold(17)),
+                      ),
+                    )
+                else
+                  Text(tr('押すと次へ', 'Tap to continue'), textAlign: TextAlign.right, style: bold(14, Colors.white)),
+              ],
+      ),
+      if (!_asking && !_over)
+        Positioned.fill(
+          child: Semantics(button: true, label: tr('次のせりふへ', 'Next line'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _next)),
+        ),
+    ]);
+  }
+}
