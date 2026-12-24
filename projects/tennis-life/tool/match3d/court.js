@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cel, ink, LIGHT } from './look.js';
+import { people, CROWD } from './crowd.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const W = 4.115, D = 4.115 + 1.37, L = 11.885, S = 6.4;
@@ -10,36 +11,12 @@ function paint(w, h, f) { const c = document.createElement('canvas'); c.width = 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 
-// ── 客。1人は体・頭・髪・腕の簡単な形で、同じ形を並べて描く ──
-const FAN = (() => {
-  const part = (g, k) => { const n = g.attributes.position.count; g.deleteAttribute('uv'); g.setAttribute('part', new THREE.BufferAttribute(new Float32Array(n).fill(k), 1)); return g.index ? g.toNonIndexed() : g; };
-  const arm = s => part(new THREE.CylinderGeometry(.05, .04, .34, 4, 1, true).rotateX(-.75).rotateZ(-s * .25).translate(s * .16, .40, .15), 3);
-  return mergeGeometries([part(new THREE.CylinderGeometry(.115, .2, .56, 7, 1).scale(1, 1, .68).translate(0, .36, 0), 0), part(new THREE.SphereGeometry(.125, 7, 5).translate(0, .78, .01), 1), part(new THREE.SphereGeometry(.142, 7, 3, 0, 6.3, 0, 1.75).rotateX(-.35).translate(0, .8, -.012), 2), arm(-1), arm(1)]);
-})();
-const FANMAT = new THREE.ShaderMaterial({
-  uniforms: { ...LIGHT, uT: { value: 0 }, uCheer: { value: 0 }, uDir: { value: V(0, 1, 0) }, uHaze: { value: new THREE.Color() }, uFar: { value: 90 } },
-  vertexShader: `attribute float part, seat; attribute vec3 cShirt, cSkin, cHair; uniform float uT, uCheer, uFar; uniform vec3 uDir; varying vec3 vC; varying float vL, vF;
-    void main() { vec3 p = position; float k = fract(seat * 7.13), up = smoothstep(k * .8, k * .8 + .25, uCheer);
-      if (part > 2.5) { p.y = mix(p.y, 1.22 - p.y, up); p.x *= 1. + up * .5; p.z -= up * .12; }; p.x += sin(uT * (1.1 + k) + seat) * .02 * p.y; p.y += abs(sin(uT * (7. + k * 3.) + seat)) * .16 * up;
-      vC = part < .5 ? cShirt : part < 1.5 ? cSkin : part < 2.5 ? cHair : cSkin; vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.);
-      vL = smoothstep(-.05, .15, dot(normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal), uDir)); vec4 v = viewMatrix * w; vF = clamp(-v.z / uFar, 0., 1.); gl_Position = projectionMatrix * v; }`,
-  fragmentShader: `uniform vec3 uLit, uShade, uHaze; varying vec3 vC; varying float vL, vF; void main() { vec3 c = mix(vC, vec3(dot(vC, vec3(.33))), .28) * .92; gl_FragColor = vec4(mix(mix(c * uShade, c * uLit, vL), uHaze, .10 + vF * .55), 1.);
-    #include <colorspace_fragment>
-  }`,
-});
-const SHIRTS = [0xf6f2e8, 0xe4574a, 0xf3b63f, 0x4f8fd0, 0xe9e4dc, 0x3f5b86, 0xf08a5d, 0xffffff, 0x7fb069, 0xd9a5b3, 0x8a93a6], SKINS = [0xf6cfae, 0xe8b48c, 0xb97a52, 0xf9dcc2, 0x7d5138], HAIRS = [0x2a2024, 0x4b3328, 0x23232b, 0x8a5c34, 0xc9a25e];
-function fans(places) {
-  const m = new THREE.InstancedMesh(FAN.clone(), FANMAT, places.length), M = new THREE.Matrix4(), c = new THREE.Color(), put = (n, list) => { const a = new Float32Array(places.length * 3); places.forEach((_, i) => c.set(pick(list)).toArray(a, i * 3)); m.geometry.setAttribute(n, new THREE.InstancedBufferAttribute(a, 3)); };
-  places.forEach((p, i) => { const s = .92 + rnd() * .16; m.setMatrixAt(i, M.makeRotationY((rnd() - .5) * .5).scale(V(s, s, s)).setPosition(p)); });
-  put('cShirt', SHIRTS); put('cSkin', SKINS); put('cHair', HAIRS); m.geometry.setAttribute('seat', new THREE.InstancedBufferAttribute(new Float32Array(places.map(() => rnd() * 50)), 1)); m.computeBoundingSphere(); return m;
-}
-
 // ── 土地と天気 ──
 const LOOK = { hard: { court: '#3a86c8', out: '#2a5f98', wall: 0x1c4470 }, clay: { court: '#cf6b3c', out: '#b85a30', wall: 0x23513f }, grass: { court: '#6fae4a', out: '#4f9139', wall: 0x20503a } };
-const SKY = { dusk: { top: 0x4a7ec6, mid: 0xa9cfe6, low: 0xffdcae, lit: [1.07, 1.0, .9], shade: [.68, .63, .84], rim: [1, .74, .42], haze: 0xf2d9c0 }, hall: { top: 0x141b30, mid: 0x1b2440, low: 0x2a3352, lit: [1.0, 1.02, 1.05], shade: [.50, .52, .74], rim: [.65, .8, 1], haze: 0x27304c } };
+const SKY = { dusk: { top: 0x4a7ec6, mid: 0xa9cfe6, low: 0xffdcae, lit: [1.10, 1.0, .86], shade: [.62, .57, .82], rim: [1.1, .74, .38], haze: 0xf2d9c0 }, hall: { top: 0x141b30, mid: 0x1b2440, low: 0x2a3352, lit: [1.0, 1.02, 1.05], shade: [.50, .52, .74], rim: [.65, .8, 1], haze: 0x27304c } };
 
 export function buildCourt(scene) {
-  const DIR = V(15, 10.5, -5).normalize(), sun = new THREE.DirectionalLight(0xffffff, 3); FANMAT.uniforms.uDir.value = DIR; LIGHT.uSun.value = 3;
+  const DIR = V(15, 8.6, -5).normalize(), sun = new THREE.DirectionalLight(0xffffff, 3); CROWD.uniforms.uDir.value = DIR; LIGHT.uSun.value = 3;
   sun.position.copy(DIR).multiplyScalar(34); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 10, bottom: -10, near: 4, far: 62 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; scene.add(sun);
   scene.fog = new THREE.Fog(0xffffff, 30, 120);
   // 空。上から地平へ3色、日の近くは明るい
@@ -84,29 +61,34 @@ export function buildCourt(scene) {
   for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(.05, .05, 1.1, 12), cel(0x2c3f52), s * NW / 2, .55, 0, 1); add(new THREE.SphereGeometry(.06, 12, 8), cel(0xf0b13a), s * NW / 2, 1.12, 0, .8); }
 
   // 壁と観客席
-  const wall = cel(0x1c4470, { rim: 0 }), white = cel(0xf4f7fa, { rim: 0 }), seatA = cel(0x8fa6bc, { rim: 0 }), seatB = cel(0x7d96ae, { rim: 0 }), roofM = cel(0xeef2f6, { rim: 0 }), poleM = cel(0xc4d2de, { rim: 0 });
-  const panel = paint(1024, 64, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) { const x = i * 256; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.moveTo(x + 34, h); c.lineTo(x + 66, 0); c.lineTo(x + 78, 0); c.lineTo(x + 46, h); c.fill(); c.beginPath(); c.moveTo(x + 58, h); c.lineTo(x + 90, 0); c.lineTo(x + 94, 0); c.lineTo(x + 62, h); c.fill(); c.beginPath(); c.arc(x + 170, h / 2, 15, 0, 7); c.fill(); } }); panel.wrapS = THREE.RepeatWrapping;
+  const wall = cel(0x1c4470, { rim: 0 }), white = cel(0xf4f7fa, { rim: 0 }), stepM = cel(0xb9c3cf, { rim: 0, dusk: true }), chairM = cel(0xffffff, { rim: 0, dusk: true, side: THREE.DoubleSide }), roofM = cel(0xeef2f6, { rim: 0 }), poleM = cel(0xc4d2de, { rim: 0 });
+  const panel = paint(2048, 128, (c, w, h) => { c.fillStyle = '#8a8a8a'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 76px "Hiragino Sans","Yu Gothic UI",sans-serif'; ['TENNIS LIFE', 'つるはし社', 'NEXT POINT', 'GAME SET'].forEach((t, i) => { const x = i * 512; c.fillStyle = '#fff'; for (const [a, b] of [[14, 20], [42, 8]]) { c.beginPath(); c.moveTo(x + a, h); c.lineTo(x + a + 44, 0); c.lineTo(x + a + 44 + b, 0); c.lineTo(x + a + b, h); c.fill(); } c.fillText(t, x + 296, h / 2 + 5, 380); }); }); panel.wrapS = THREE.RepeatWrapping;
   function stand(len, x, z, ry, rows) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const put = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.receiveShadow = true; g.add(m); return m; };
-    const pt = panel.clone(); pt.repeat.x = len / 12; pt.needsUpdate = true; const pm = cel(0x1c4470, { map: pt, rim: 0 }); boards.push(pm); put(new THREE.PlaneGeometry(len, 1.15), pm, 0, .575, .01); put(new THREE.PlaneGeometry(len, 1.7), wall, 0, .85, 0); put(new THREE.BoxGeometry(len, .1, .3), white, 0, 1.74, 0);
-    const spots = [];
+    const pt = panel.clone(); pt.repeat.x = len / 18; pt.needsUpdate = true; const pm = cel(0x1c4470, { map: pt, rim: 0 }); boards.push(pm); put(new THREE.PlaneGeometry(len, 1.15), pm, 0, .575, .01); put(new THREE.PlaneGeometry(len, 1.7), wall, 0, .85, 0); put(new THREE.BoxGeometry(len, .1, .3), white, 0, 1.74, 0);
+    const spots = [[], []], chairs = [];
     for (let i = 0; i < rows; i++) {
-      const up = 1.7 + i * .56, back = -.55 - i * .82; put(new THREE.BoxGeometry(len, .56, .84), i % 2 ? seatA : seatB, 0, up - .14, back);
-      for (let k = 0, m = Math.floor(len / .66); k < m; k++) { const px = (k + .5 + (rnd() - .5) * .25) * .66 - len / 2; if (rnd() < .1 || Math.abs((px + 60) % 9 - 4.5) < .5) continue; spots.push(V(px, up - .04, back + .12)); }
+      const up = 1.7 + i * .56, back = -.55 - i * .82; put(new THREE.BoxGeometry(len, .56, .84), stepM, 0, up - .14, back);
+      for (let k = 0, m = Math.floor(len / .66); k < m; k++) { const px = (k + .5) * .66 - len / 2; if (Math.abs((px + 60) % 9 - 4.5) < .5) continue; chairs.push(V(px, up + .14, back - .05)); if (rnd() < .07) continue; spots[i < 2 ? 1 : 0].push({ p: V(px + (rnd() - .5) * .1, up + .30, back + .02) }); }
     }
-    g.add(fans(spots)); const top = 1.7 + rows * .56;
+    g.add(people(spots[0]), people(spots[1], true)); const seats = new THREE.InstancedMesh(CHAIR, chairM, chairs.length), M = new THREE.Matrix4(), tint = new THREE.Color(); chairs.forEach((p, i) => { seats.setMatrixAt(i, M.makeTranslation(p)); seats.setColorAt(i, tint.set(pick([0x2f62a8, 0x2f62a8, 0x3a72ba, 0x274f8c]))); }); g.add(seats); const top = 1.7 + rows * .56;
     if (!x && z > 0) return;     // 奥は空を広く見せる
     const roof = put(new THREE.BoxGeometry(len + 2, .4, 7), roofM, 0, top + 4.2, -rows * .82 + 1); roof.rotation.x = .12;
     for (let i = -2; i <= 2; i++) put(new THREE.BoxGeometry(.26, 5, .26), poleM, i * len / 5, top + 2, -rows * .82 - .6);
   }
-  const boards = []; seed = 5;
+  const CHAIR = mergeGeometries([new THREE.BoxGeometry(.5, .05, .4).translate(0, .16, .06), new THREE.BoxGeometry(.5, .42, .05).rotateX(-.12).translate(0, .38, -.17), new THREE.BoxGeometry(.08, .16, .3).translate(0, .07, .04)]), boards = []; seed = 5;
   stand(30, 0, 19.5, Math.PI, 13); stand(42, -11.5, 0, Math.PI / 2, 10); stand(42, 11.5, 0, -Math.PI / 2, 10); stand(30, 0, -28, 0, 9);
   // 照明塔
   const lamp = new THREE.MeshBasicMaterial({ color: 0xfff6dc, fog: false });
   for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(.22, .34, 21, 8), poleM, s * 21, 10.5, 27); const f = new THREE.Group(); f.position.set(s * 21, 21.4, 27); f.lookAt(0, 2, 0); scene.add(f); f.add(new THREE.Mesh(new THREE.BoxGeometry(5, 2.6, .3), poleM)); for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.36, 14), lamp); m.position.set((i % 5 - 2) * .92, i < 5 ? .6 : -.6, .17); f.add(m); } }
   // 審判台とベンチ
   const steel = cel(0x2b4b69); for (const x of [-.32, .32]) for (const z of [-.3, .3]) add(new THREE.CylinderGeometry(.03, .03, 1.9, 6), steel, -7.1 + x, .95, z); for (let i = 0; i < 4; i++) box(.05, .05, .6, steel, -6.78, .35 + i * .42, 0); box(.8, .08, .8, steel, -7.1, 1.9, 0, 1); box(.1, .8, .7, steel, -7.45, 2.3, 0, 1);
-  const ump = fans([V(0, 0, 0)]); ump.position.set(-7.1, 1.95, 0); ump.rotation.y = Math.PI / 2; ump.scale.setScalar(1.1); scene.add(ump);
+  // 主審・線審・ボールパーソン。係の人は動かない
+  const NAVY = 0x24406e, KID = 0xf0b13a, staff = (list, from) => scene.add(people(list.map(([x, y, z, turn, uniform]) => ({ p: V(x, y, z), turn, uniform })), true, from, from));
+  staff([[-7.1, 1.98, 0, Math.PI / 2, NAVY]], 'sit'); staff([[7.35, .3, .5, -Math.PI / 2, KID], [-6.3, .3, 1.5, Math.PI / 2, KID]], 'kneel');
+  staff([[-9.2, .3, 18.4, Math.PI, KID], [9.2, .3, 18.4, Math.PI, KID], [-6.6, .3, -17.6, 0, KID], [6.6, .3, -17.6, 0, KID], [-7.8, .3, 18.6, Math.PI, NAVY], [7.8, .3, 18.6, Math.PI, NAVY], [9.6, .3, L, -Math.PI / 2, NAVY], [9.6, .3, S, -Math.PI / 2, NAVY]], 'stand');
+  // 奥のスタンドの上の旗
+  const flags = [-15, -10, -5, 0, 5, 10, 15].map((x, i) => { add(new THREE.CylinderGeometry(.05, .05, 4.4, 6), poleM, x, 11, 30.6); const f = add(new THREE.PlaneGeometry(2.2, 1.3, 8, 1).translate(1.1, 0, 0), cel([0x2f6fd6, 0xf0b13a, 0xffffff, 0xe4574a][i % 4], { rim: 0, side: THREE.DoubleSide }), x, 12.5, 30.6); f.castShadow = false; f.userData.p0 = f.geometry.attributes.position.array.slice(); return f; });
   for (const z of [-3.6, 3.6]) { box(.5, .08, 1.9, 0xffffff, -8.4, .46, z, 1); box(.08, .5, 1.9, 0xffffff, -8.65, .74, z, 1); for (const k of [-.7, .7]) box(.42, .42, .06, steel, -8.4, .22, z + k); }
 
   // 雲
@@ -118,10 +100,10 @@ export function buildCourt(scene) {
 
   let cheer = 0;
   const dress = (surface, indoor) => {
-    const s = SKY[indoor ? 'hall' : 'dusk'], u = sky.material.uniforms, l = LOOK[surface]; drawGround(surface); wall.color.set(l.wall); boards.forEach(m => m.color.set(l.wall).multiplyScalar(1.9));
-    u.a.value.set(s.top); u.b.value.set(s.mid); u.c.value.set(s.low); u.glow.value = indoor ? 0 : 1; LIGHT.uLit.value.setRGB(...s.lit); LIGHT.uShade.value.setRGB(...s.shade); LIGHT.uRim.value.setRGB(...s.rim); scene.fog.color.set(s.haze); FANMAT.uniforms.uHaze.value.set(s.haze); clouds.forEach(m => { m.visible = !indoor; });
+    const s = SKY[indoor ? 'hall' : 'dusk'], u = sky.material.uniforms, l = LOOK[surface]; drawGround(surface); wall.color.set(l.wall); boards.forEach(m => m.color.set(l.wall).multiplyScalar(4.2));
+    u.a.value.set(s.top); u.b.value.set(s.mid); u.c.value.set(s.low); u.glow.value = CROWD.uniforms.uDusk.value = LIGHT.uDusk.value = indoor ? 0 : 1; flags.forEach(m => { m.visible = !indoor; }); LIGHT.uLit.value.setRGB(...s.lit); LIGHT.uShade.value.setRGB(...s.shade); LIGHT.uRim.value.setRGB(...s.rim); scene.fog.color.set(s.haze); CROWD.uniforms.uHaze.value.set(s.haze); clouds.forEach(m => { m.visible = !indoor; });
   };
-  return { dress, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(0, cheer - dt * .22); FANMAT.uniforms.uT.value = t; FANMAT.uniforms.uCheer.value += (cheer - FANMAT.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * (.12 + i * .03); }); } };
+  return { dress, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(0, cheer - dt * .22); CROWD.uniforms.uT.value = t; for (const [k, f] of flags.entries()) { const a = f.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(f.userData.p0[i * 3] * 3 - t * 5 + k) * .16 * f.userData.p0[i * 3]); a.needsUpdate = true; } CROWD.uniforms.uCheer.value += (cheer - CROWD.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * (.12 + i * .03); }); } };
 }
 
 // ── 土ぼこり・打った瞬間の光 ──
@@ -131,14 +113,20 @@ export class Fx {
   constructor(scene) {
     this.dust = 0xffffff; this.i = 0;
     this.p = Array.from({ length: 70 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, transparent: true, depthWrite: false })); s.visible = false; scene.add(s); return { s, v: V(0, 0, 0), k: 1 }; });
+    // 地面に残る跡と、飛び散る汗
+    this.marks = Array.from({ length: 40 }, () => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; }); this.mi = 0;
     this.star = new THREE.Sprite(new THREE.SpriteMaterial({ map: star, transparent: true, depthWrite: false, depthTest: false })); this.star.visible = false; scene.add(this.star); this.sk = 1;
   }
   puff(at, n = 8, size = .16, push = null) {
-    for (let i = 0; i < n; i++) { const p = this.p[this.i = (this.i + 1) % this.p.length], a = Math.random() * 6.283, r = Math.random(); p.s.position.copy(at).setY(.04); p.v.set(Math.cos(a) * r, .5 + Math.random() * .9, Math.sin(a) * r).multiplyScalar(.8); if (push) p.v.addScaledVector(push, .5 + Math.random() * .5); p.k = 0; p.life = .45 + Math.random() * .4; p.size = size * (.6 + Math.random()); p.s.material.color.set(this.dust); p.s.visible = true; }
+    for (let i = 0; i < n; i++) { const p = this.p[this.i = (this.i + 1) % this.p.length], a = Math.random() * 6.283, r = Math.random(); p.s.position.copy(at).setY(.04); p.v.set(Math.cos(a) * r, .5 + Math.random() * .9, Math.sin(a) * r).multiplyScalar(.8); if (push) p.v.addScaledVector(push, .5 + Math.random() * .5); p.k = 0; p.life = .45 + Math.random() * .4; p.size = size * (.6 + Math.random()); p.drop = false; p.s.material.color.set(this.dust); p.s.visible = true; }
   }
+  // 球は点、滑った足は長い筋で残る
+  mark(at, dir, len = 1, w = .055) { const m = this.marks[this.mi = (this.mi + 1) % this.marks.length], s = this.scar; m.position.set(at.x, .006 + this.mi * .0001, at.z); m.rotation.z = Math.atan2(dir.x, dir.z); m.scale.set(w, w * len, 1); m.material.color.set(s.color); m.material.opacity = s.opacity; m.visible = true; }
+  wipe() { for (const m of this.marks) m.visible = false; }
+  sweat(at, n = 9) { for (let i = 0; i < n; i++) { const p = this.p[this.i = (this.i + 1) % this.p.length], a = Math.random() * 6.283; p.s.position.copy(at); p.v.set(Math.cos(a) * 1.3, .6 + Math.random() * 1.6, Math.sin(a) * 1.3); p.k = 0; p.life = .5; p.size = .012 + Math.random() * .016; p.drop = true; p.s.material.color.set(0xf4fbff); p.s.visible = true; } }
   spark(at, size = 1) { this.star.position.copy(at); this.star.visible = true; this.star.material.rotation = Math.random() * 6; this.size = size; this.sk = 0; }
   update(dt, real) {
-    for (const p of this.p) { if (!p.s.visible) continue; p.k += dt / p.life; if (p.k >= 1) { p.s.visible = false; continue; } p.v.y -= dt * 1.6; p.v.multiplyScalar(Math.exp(-dt * 2.4)); p.s.position.addScaledVector(p.v, dt); const z = p.size * (.6 + p.k * 1.8); p.s.scale.setScalar(z); p.s.position.y = Math.max(z * .5, p.s.position.y); p.s.material.opacity = .34 * (1 - p.k) ** 1.4; }
+    for (const p of this.p) { if (!p.s.visible) continue; p.k += dt / p.life; if (p.k >= 1) { p.s.visible = false; continue; } p.v.y -= dt * (p.drop ? 7 : 1.6); if (!p.drop) p.v.multiplyScalar(Math.exp(-dt * 2.4)); p.s.position.addScaledVector(p.v, dt); const z = p.drop ? p.size : p.size * (.6 + p.k * 1.8); p.s.scale.setScalar(z); p.s.position.y = Math.max(z * .5, p.s.position.y); p.s.material.opacity = p.drop ? .95 : .34 * (1 - p.k) ** 1.4; }
     if (this.star.visible) { this.sk += real * 6.5; if (this.sk >= 1) this.star.visible = false; else { this.star.scale.setScalar(this.size * (.5 + .9 * Math.sqrt(this.sk))); this.star.material.opacity = 1 - this.sk ** 2; } }
   }
 }
@@ -172,7 +160,7 @@ export class Ball {
   update(t, dt) {
     if (this.path) {
       const p = this.at(t); p.y = Math.max(.058, p.y); this.m.position.copy(p); this.b.rotation.x += dt * 26; this.b.rotation.z += dt * 7;
-      if (!this.bounced && t >= this.path.t1) { this.bounced = true; if (!this.path.air) { const q = this.path.b; this.fx.puff(q, 9, .13, this.path.c.clone().sub(q).setY(0).normalize().multiplyScalar(1.4)); this.ring.position.set(q.x, .014, q.z); this.ring.visible = true; this.rk = 0; this.onBounce?.(); } }
+      if (!this.bounced && t >= this.path.t1) { this.bounced = true; if (!this.path.air) { const q = this.path.b; this.fx.puff(q, 9, .13, this.path.c.clone().sub(q).setY(0).normalize().multiplyScalar(1.4)); this.fx.mark(q, this.path.c.clone().sub(q), 1.7); this.ring.position.set(q.x, .014, q.z); this.ring.visible = true; this.rk = 0; this.onBounce?.(); } }
       // 帯を目の向きに対して横へ広げる
       const span = this.hot ? .30 : .20, w0 = this.hot ? .085 : .05; let prev = null;
       for (let i = 0; i < SEG; i++) { const q = this.at(Math.max(this.path.t0, t - span * i / (SEG - 1))); q.y = Math.max(.058, q.y); const d = prev ? prev.clone().sub(q) : p.clone().sub(this.at(Math.max(this.path.t0, t - .01))); prev = q; const s = d.cross(this.eye.clone().sub(q)).normalize().multiplyScalar(w0 * (1 - i / SEG)); this.rp.set([q.x + s.x, q.y + s.y, q.z + s.z, q.x - s.x, q.y - s.y, q.z - s.z], i * 6); }

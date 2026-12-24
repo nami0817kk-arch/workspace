@@ -118,24 +118,102 @@ def bare(t):
 parts['skin'] = trim(body, bare)
 def shell(o, keep, push):
     o = normals(trim(o, keep)); o['p'] = o['p'] + o['n'] * push(o['p'])[:, None]; return normals(o)
-parts['sock'] = shell(body, lambda t: (cen(t)[:, 1] < .30) & (cen(t)[:, 1] > .06), lambda p: .004 + .004 * step(p[:, 1], .25, .3))
 parts['band'] = shell(body, lambda t: (np.abs(cen(t)[:, 0]) > .52) & (np.abs(cen(t)[:, 0]) < .59) & (cen(t)[:, 1] > 1.3), lambda p: np.full(len(p), .006))
 
-# ── ポロシャツ。裾を長く、ゆったりと ──
-s = base.part('Body', 'M00_001_01_Tops'); p = s['p']; torso = 1 - step(np.abs(p[:, 0]), .13, .19); low = step(1.24 - p[:, 1], 0, .25) * torso
-p[:, 1] -= np.maximum(0, 1.16 - p[:, 1]) * .42 * torso
-normals(s); arm = step(np.abs(p[:, 0]), .17, .28)
-p += s['n'] * (.004 + .03 * low + .010 * arm)[:, None]; s['sway'] = low * .8 + arm * .35; parts['shirt'] = normals(s)
+# ── ウェアを仕立てる道具 ──
+def dense(o):
+    W = np.zeros((len(o['p']), len(KEEP))); w = o['w'] / o['w'].sum(1, keepdims=True)
+    for k in range(4): np.add.at(W, (np.arange(len(W)), o['j'][:, k]), w[:, k])
+    return dict(p=o['p'].copy(), W=W, tri=o['tri'].copy())
+def weld(o):
+    key = np.round(o['p'] * 2e4).astype(np.int64); _, first, g = np.unique(key, axis=0, return_index=True, return_inverse=True); t = g.ravel()[o['tri']]
+    return dict(p=o['p'][first], W=o['W'][first], tri=t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 2] != t[:, 0])])
+def clip(o, f):
+    """f(p) > 0 の側だけ残す。境目の三角は切って、縁をまっすぐにする"""
+    d = f(o['p']); P, W, T, cut = list(o['p']), list(o['W']), [], {}
+    def mid(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in cut: u = d[k[0]] / (d[k[0]] - d[k[1]]); cut[k] = len(P); P.append(P[k[0]] * (1 - u) + P[k[1]] * u); W.append(W[k[0]] * (1 - u) + W[k[1]] * u)
+        return cut[k]
+    for t in o['tri']:
+        poly = []
+        for a, b in zip(t, np.roll(t, -1)):
+            if d[a] > 0: poly.append(a)
+            if (d[a] > 0) != (d[b] > 0): poly.append(mid(a, b))
+        T += [[poly[0], poly[k], poly[k + 1]] for k in range(1, len(poly) - 1)]
+    t = np.array(T); u, i = np.unique(t, return_inverse=True); return dict(p=np.array(P)[u], W=np.array(W)[u], tri=i.reshape(-1, 3))
+def finer(o):
+    """三角を4つに割る"""
+    t = o['tri']; e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1); u, i = np.unique(e, axis=0, return_inverse=True); m = i.reshape(3, -1) + len(o['p']); a, b, c = t.T
+    return dict(p=np.r_[o['p'], o['p'][u].mean(1)], W=np.r_[o['W'], o['W'][u].mean(1)], tri=np.concatenate([np.c_[a, m[0], m[2]], np.c_[m[0], b, m[1]], np.c_[m[2], m[1], c], np.c_[m[0], m[1], m[2]]]))
+def relax(o, times):
+    """筋肉のでこぼこをならす。縁は縁どうしでならす"""
+    t = o['tri']; e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); u, n = np.unique(np.sort(e, axis=1), axis=0, return_counts=True); rim = np.zeros(len(o['p']), bool); rim[u[n == 1]] = True
+    u = np.r_[u, u[:, ::-1]]; u = u[~rim[u[:, 0]]]
+    for _ in range(times): acc = np.zeros_like(o['p']); num = np.zeros(len(acc)); np.add.at(acc, u[:, 0], o['p'][u[:, 1]]); np.add.at(num, u[:, 0], 1); k = num > 0; o['p'][k] = o['p'][k] * .4 + acc[k] / num[k, None] * .6
+    return o
+def finish(o, uv, sway):
+    """面ごとに絵の場所を決め、骨を4本に絞る。uv(面の中心, 頂点) → 0〜1"""
+    n = normals(dict(o))['n']; t = o['tri']; P = o['p'][t]; q = uv(P); f = np.c_[t.ravel(), np.round(q.reshape(-1, 2) * 65535)].astype(np.int64); u, i = np.unique(f, axis=0, return_inverse=True); v = u[:, 0]
+    W = o['W'][v]; j = np.argsort(-W, axis=1)[:, :4]; r = dict(p=o['p'][v], n=n[v], uv=u[:, 1:] / 65535, j=j, w=np.take_along_axis(W, j, 1), tri=i.reshape(-1, 3), morph=[]); r['sway'] = sway(r['p']); return r
+def around(x, z):
+    """面の3点の角度。後ろの継ぎ目をまたぐ面は1周ぶんずらす"""
+    a = np.arctan2(x, z); return np.where((a.max(1) - a.min(1) > np.pi)[:, None] & (a < 0), a + 2 * np.pi, a)
+TURN = 1 / (2 * np.pi + .7)     # 1周と、継ぎ目の余り
+
+# 靴下。甲は靴ひもが見えるように空ける
+s = clip(clip(weld(dense(trim(body, lambda t: t[:, :, 1].min(1) < .32))), lambda p: .29 - p[:, 1]), lambda p: .045 - p[:, 2] + (p[:, 1] - .10) * .6)
+s = clip(s, lambda p: p[:, 1] - .05); s['n'] = 0; normals(s); s['p'] += s['n'] * (.004 + .004 * step(s['p'][:, 1], .25, .29))[:, None]; del s['n']; parts['sock'] = finish(s, lambda P: P[:, :, :2] * 0, lambda p: 0 * p[:, 0]); del parts['sock']['sway']
+
+# ── テニスウェア。体の形から起こし、ならしてから、ゆったり落とす ──
+s = weld(dense(trim(body, lambda t: (t[:, :, 1].max(1) > .95) & (np.abs(t[:, :, 0]).min(1) < .34))))
+s = clip(clip(clip(s, lambda p: p[:, 1] - .975), lambda p: .305 - np.abs(p[:, 0])), lambda p: 1.462 + .035 * np.maximum(step(np.abs(p[:, 0]), .03, .07), step(-p[:, 2], 0, .03)) - p[:, 1] - .30 * p[:, 2])
+s = relax(finer(relax(s, 3)), 5); p = s['p']; torso = 1 - step(np.abs(p[:, 0]), .14, .19); arm = 1 - torso; y = p[:, 1].copy()
+kx = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.0, 1.06, 1.2, 1.15, 1.0]); kz = np.interp(y, [.97, 1.05, 1.15, 1.25, 1.34], [1.12, 1.12, 1.2, 1.12, 1.0])
+p[:, 0] *= 1 + (kx - 1) * torso; p[:, 2] = .018 + (p[:, 2] - .018) * (1 + (kz - 1) * torso); p[:, 1] -= np.maximum(0, 1.16 - y) * .5 * torso
+s['n'] = 0; normals(s); p += s['n'] * (.011 + .010 * step(1.2 - p[:, 1], 0, .3) * torso + .020 * arm * step(np.abs(p[:, 0]), .16, .30))[:, None]; del s['n']
+low = step(1.08 - p[:, 1], 0, .18) * torso; p[:, 2] += .026 * low * step(p[:, 2], .02, .10)
+# 裾の前は、上がる太ももに少し付いていく
+for S, sx in (('L', 1), ('R', -1)): g = low * .38 * step(p[:, 2], -.02, .08) * step(p[:, 0] * sx, -.05, .05); s['W'] *= (1 - g)[:, None]; s['W'][:, BONE[f'J_Bip_{S}_UpperLeg']] += g
+SY = (.86, 1.48); SX = (.12, .33)
+def shirtUV(P):
+    a = around(P[:, :, 0], P[:, :, 2] - .018); body_ = np.stack([(a + np.pi) * TURN * .62, (SY[1] - P[:, :, 1]) / (SY[1] - SY[0])], -1)
+    a = around(P[:, :, 2], P[:, :, 1] - 1.397); sl = np.stack([.64 + (a + np.pi) * TURN * .36, (np.abs(P[:, :, 0]) - SX[0]) / (SX[1] - SX[0]) * .49 + np.where(P[:, :, 0].mean(1) > 0, 0, .51)[:, None]], -1)
+    return np.clip(np.where((np.abs(P[:, :, 0]).mean(1) > .172)[:, None, None], sl, body_), 0, 1)
+parts['shirt'] = finish(s, shirtUV, lambda p: step(1.2 - p[:, 1], 0, .3) * .8 + step(np.abs(p[:, 0]), .17, .30) * .4)
+# 襟だけは元の服から
+c = base.part('Body', 'M00_001_01_Tops'); q = c['uv'][c['tri']].mean(1) * 480; c['tri'] = c['tri'][(q[:, 0] > 150) & (q[:, 0] < 330) & (q[:, 1] < 122) & (np.abs(c['p'][c['tri']][:, :, 0]).max(1) < .105)]; c = normals(trim(c)); c['p'] += c['n'] * .004
+parts['collar'] = c
 
 # ── ショートパンツ。ズボンを膝の上で切って広げる ──
-HEM = .63
-s = base.part('Body', 'M00_001_01_Bottoms'); s = trim(s, lambda t: (t[:, :, 1] > HEM).any(1)); p = s['p']
-p[:, 1] = np.maximum(p[:, 1], HEM); ax = np.sign(p[:, 0]) * .082; k = 1 + .42 * step(.93 - p[:, 1], 0, .3)
+HEM = .645
+s = clip(weld(dense(base.part('Body', 'M00_001_01_Bottoms'))), lambda p: p[:, 1] - HEM); p = s['p']
+ax = np.sign(p[:, 0]) * .082; k = 1 + .46 * step(.93 - p[:, 1], 0, .3)
 r = p[:, 0] - ax; out = np.where(r * ax > 0, k, 1 + (k - 1) * .45); p[:, 0] = ax + r * out; p[:, 2] *= k
-normals(s); p += s['n'] * (.004 - .012 * step(p[:, 1], .9, .97))[:, None]; s['sway'] = step(.9 - p[:, 1], 0, .27) * .7; 
-for S in 'LR': s['j'][s['j'] == BONE[f'J_Bip_{S}_LowerLeg']] = BONE[f'J_Bip_{S}_UpperLeg']     # 裾がひざに引っぱられないように
-parts['shorts'] = normals(s)
-parts['shoe'] = base.part('Body', 'M00_001_01_Shoes')
+s['n'] = 0; normals(s); p += s['n'] * (.004 - .020 * step(p[:, 1], .86, .97))[:, None]; del s['n']
+for S in 'LR': W = s['W']; W[:, BONE[f'J_Bip_{S}_UpperLeg']] += W[:, BONE[f'J_Bip_{S}_LowerLeg']]; W[:, BONE[f'J_Bip_{S}_LowerLeg']] = 0     # 裾がひざに引っぱられないように
+PY = (.62, 1.12)
+def shortsUV(P):
+    side = np.where(P[:, :, 0].mean(1) > 0, 1, -1)[:, None]; a = around(P[:, :, 0] * side - .05, P[:, :, 2]); return np.clip(np.stack([(a + np.pi) * TURN, (PY[1] - P[:, :, 1]) / (PY[1] - PY[0])], -1), 0, 1)
+parts['shorts'] = finish(s, shortsUV, lambda p: step(.9 - p[:, 1], 0, .27) * .7)
+
+# ── テニスシューズ。かかとからつま先へ輪切りを並べる ──
+ZS = np.array([-.101, -.099, -.092, -.078, -.055, -.025, .01, .04, .066, .09, .112, .134, .154, .17, .182, .19, .193])
+CX = np.interp(ZS, [-.09, 0, .06, .13, .19], [.042, .047, .050, .054, .054]); WX = np.interp(ZS, [-.101, -.092, -.078, -.055, -.02, .02, .07, .112, .134, .154, .17, .182, .19, .193], [.001, .024, .033, .039, .042, .043, .048, .0515, .050, .045, .037, .026, .014, .001])
+TOP = np.interp(ZS, [-.101, -.085, -.05, .02, .05, .08, .112, .15, .175, .193], [.082, .100, .106, .114, .104, .085, .066, .055, .046, .024]); LOW = np.interp(ZS, [-.101, -.08, .11, .16, .193], [.006, 0, 0, .004, .015]); SOLE = np.interp(ZS, [-.1, 0, .12, .193], [.036, .032, .027, .020])
+UPS = np.linspace(0, 1, 8)
+def ring(k):
+    w, h, y0, y1 = WX[k], TOP[k], LOW[k], SOLE[k]; half = [(0, y0), (w * .94, y0), (w * 1.09, y0 + .007), (w * 1.09, y1 - .003), (w * 1.0, y1)] + [(w * np.cos(a * np.pi / 2) ** .62, y1 + (h - y1) * np.sin(a * np.pi / 2) ** .95) for a in UPS[1:]]
+    return [(x, y) for x, y in half] + [(-x, y) for x, y in half[-2:0:-1]] + [(0, y0)]
+R0 = len(ring(0)); P = np.array([[(CX[k] + x, y, ZS[k]) for x, y in ring(k)] for k in range(len(ZS))]); tri = []
+for i in range(len(ZS) - 1):
+    for k in range(R0 - 1): a, b, c, d = i * R0 + k, i * R0 + k + 1, (i + 1) * R0 + k, (i + 1) * R0 + k + 1; tri += [[a, b, c], [b, d, c]]
+uv = np.array([[(i / (len(ZS) - 1), k / (R0 - 1)) for k in range(R0)] for i in range(len(ZS))]).reshape(-1, 2); P = P.reshape(-1, 3); tri = np.array(tri)
+v = P[tri]; g = np.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]); mid = v.mean(1) - [.05, .045, .05]
+if (g * mid).sum() < 0: tri = tri[:, ::-1]
+def foot(S, sx):
+    tb = step(P[:, 2], .07, .115); o = dict(p=P * [sx, 1, 1], uv=uv, tri=tri if sx > 0 else tri[:, ::-1], j=np.tile([BONE[f'J_Bip_{S}_Foot'], BONE[f'J_Bip_{S}_ToeBase'], 0, 0], (len(P), 1)), w=np.c_[1 - tb, tb, 0 * tb, 0 * tb], morph=[]); return normals(o)
+l, r = foot('L', 1), foot('R', -1); parts['shoe'] = {**{k: np.r_[l[k], r[k]] for k in ('p', 'n', 'uv', 'j', 'w')}, 'tri': np.r_[l['tri'], r['tri'] + len(P)], 'morph': []}
 
 # ── 髪3種。頭に固定し、毛先ほど揺れる ──
 head = pos['J_Bip_C_Head']
@@ -146,22 +224,32 @@ def hair(v, mesh, mat):
 parts['hairShort'] = hair(short, 'Hair', 'F00'); parts['hairSpiky'] = hair(spiky, 'Hair', 'F00'); parts['hairBack'] = hair(base, 'Body', 'M00_000_HairBack')
 
 # ── 絵 ──
-def cloth(key, size, mask, gain=1.0):
-    im = base.image(key); L = np.asarray(im.convert('L').resize((size, size), Image.LANCZOS), float) + 6
-    soft = np.asarray(Image.fromarray(L.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(size / 26)), float)
-    d = np.clip(.62 + (L / soft - 1) * gain, 0, 1); g = Image.new('L', (size, size)); mask(ImageDraw.Draw(g), size)
-    return Image.merge('RGB', [Image.fromarray((d * 255).astype(np.uint8)), g, Image.new('L', (size, size))])
-def shirtMask(d, s):
-    u = s / 480
-    for x in (40, 370): d.rectangle([x * u, 0, (x + 14) * u, 176 * u], fill=0)
-    d.rectangle([20 * u, 0, 70 * u, 176 * u], fill=0)
-    d.rectangle([150 * u, 0, 330 * u, 122 * u], fill=255)     # 襟
-def plain(d, s): pass
-def soles(d, s):
-    # 靴底と、かかとの差し色を面ごとに塗る
-    o = parts['shoe']; y = o['p'][:, 1]
-    for t in o['tri']:
-        if y[t].mean() < .022 or (o['p'][t, 2].mean() < -.045 and y[t].mean() > .05): d.polygon([tuple(u * s) for u in o['uv'][t]], fill=255, outline=255)
+# ウェアの絵は形の上の場所から直接描く。R=布の陰（.42 より下が陰）、G=差し色、B=黒いゴム
+def sheet(size, f):
+    v, u = np.mgrid[0:size * 2, 0:size * 2] / (size * 2 - 1.); return Image.fromarray((np.clip(np.stack(f(u, v), -1), 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
+def crease(x, y, x0, y0, x1, y1, w):
+    """端が細くなる、しわ1本"""
+    dx, dy = x1 - x0, y1 - y0; t = np.clip(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1); d = np.hypot(x - x0 - t * dx, y - y0 - t * dy); return np.clip(1.2 - d / (w * np.sin(np.pi * np.clip(t, .04, .96))), 0, 1)
+def drawShirt(u, v):
+    a = u / (TURN * .62) - np.pi; a = np.where(a > np.pi, a - 2 * np.pi, a); y = SY[1] - v * (SY[1] - SY[0]); m = np.abs(a); x = a * .14
+    panel = np.abs(m - 1.62) < .16 + .42 * step(1.36 - y, 0, .5); pipe = np.abs(np.abs(m - 1.62) - (.20 + .42 * step(1.36 - y, 0, .5))) < .016
+    f = sum(crease(np.abs(x), y, *c) for c in [(.20, 1.31, .10, 1.26, .006), (.19, 1.27, .12, 1.20, .005), (.16, 1.07, .06, 1.03, .006), (.19, 1.01, .10, .985, .007), (.12, .94, .03, .97, .006), (.36, 1.30, .30, 1.21, .006), (.34, 1.04, .42, 1.0, .007), (.30, .96, .40, .94, .006)])
+    f = f + ((m < .012) & (y > 1.355)) + (np.abs(y - .885) < .0022) * .9 + ((np.hypot(x, y - 1.375) < .0035) | (np.hypot(x, y - 1.41) < .0035)) * 0
+    R, G = .62 - .34 * np.clip(f, 0, 1), np.where((panel | pipe) & (y < 1.325), 1., 0.)
+    b = (u - .64) / (TURN * .36) - np.pi; z = SX[0] + ((v * 1.0) % .51) / .49 * (SX[1] - SX[0]); sl = u > .632
+    R = np.where(sl, .62 - .34 * np.clip(crease(b, z * 8, 2.6, 1.6, 3.6, 1.95, .05) + crease(b, z * 8, -1.4, 1.65, -.5, 1.9, .05) + (np.abs(z - .272) < .0016), 0, 1), R); G = np.where(sl, np.where(z > .283, 1., 0.), G); return R, G, 0 * u
+def drawShorts(u, v):
+    a = u / TURN - np.pi; a = np.where(a > np.pi, a - 2 * np.pi, a); y = PY[1] - v * (PY[1] - PY[0]); w = .16 + .26 * step(.86 - y, 0, .22)
+    f = sum(crease(a, y * 6, *c) for c in [(.5, 5.6, 1.1, 5.2, .05), (-.6, 5.5, .1, 5.3, .05), (.3, 4.3, .5, 4.9, .05), (2.6, 4.2, 2.4, 4.8, .05), (-2.4, 5.2, -1.7, 5.4, .05)]); f = f + (np.abs(y - .665) < .0022)
+    return .62 - .34 * np.clip(f, 0, 1), np.where(np.abs(a - np.pi / 2) < w, 1., 0.), 0 * u
+def drawShoe(u, v):
+    z = np.interp(u * (len(ZS) - 1), range(len(ZS)), ZS); q = v * (R0 - 1); q = np.minimum(q, R0 - 1 - q)     # q: 0-1 底, 1-3 ゴムの壁, 3-4 段, 4-11 甲
+    up = (q - 4) / 7; out = q < 1.35; line = np.abs(q - 2.35) < .16
+    lace = (up > .74) & (z > .04) & (z < .108); tongue = (up > .80) & (z > .01) & (z <= .036); slant = z - .075 + up * .085
+    heel = (z < -.052 - .02 * up) & (up > 0) ; band = (np.abs(slant) < .013) & (up > 0) & (up < .74) | (np.abs(slant + .036) < .006) & (up > 0) & (up < .74)
+    gap = lace & ((z * 1000 % 13.6) < 6)
+    dark = (np.abs(q - 3.75) < .22) | (np.abs(up - .72) < .03) & (z > .035) & (z < .112) | (np.abs(z - .118 - .03 * (up - .5) ** 2) < .0022) & (up > .1) | (up > .93) & (z < .02)
+    return np.where(dark, .28, .62), np.where((heel | band | tongue | gap | line & (z < .16)) & ~dark, 1., 0.), np.where(out, 1., np.where(dark, .485, 0.))
 def bright(im):
     # 髪は明るさだけ残し、色は後から塗る
     L = np.asarray(im.convert('L').resize((512, 512), Image.LANCZOS), float); lo, hi = np.percentile(L, [2, 99]); L = np.clip((L - lo) / (hi - lo), 0, 1)
@@ -172,7 +260,7 @@ tex = {
     'shine': base.image('M00_000_00_EyeHighlight_00').resize((256, 256), Image.LANCZOS), 'line': base.image('M00_000_00_FaceEyeline_00').resize((512, 512), Image.LANCZOS),
     'lash': base.image('M00_000_00_FaceEyelash_00').resize((512, 512), Image.LANCZOS), 'brow': base.image('M00_000_00_FaceBrow_00').resize((512, 512), Image.LANCZOS),
     'skin': base.image('M00_001_00_Body_00').convert('RGB').resize((1024, 1024), Image.LANCZOS),
-    'shirt': cloth('M00_001_01_Tops_01', 768, shirtMask, 1.1), 'shorts': cloth('M00_001_01_Bottoms_01', 512, plain, .8), 'shoe': cloth('M00_001_01_Shoes_01', 512, soles, .5),
+    'shirt': sheet(1024, drawShirt), 'shorts': sheet(512, drawShorts), 'shoe': sheet(512, drawShoe),
     'hairShort': bright(short.image('F00_000_Hair_00')), 'hairBack': None,
 }
 tex['hairSpiky'] = tex['hairShort']; h = base.image('M00_000_HairBack_00').resize((512, 512), Image.LANCZOS); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
@@ -194,7 +282,7 @@ for name, o in parts.items():
     if name in tex:
         im = tex[name]
         if id(im) not in seen:
-            b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6); images.append({'bufferView': put(b.getvalue()), 'mimeType': 'image/webp', 'name': name}); textures.append({'source': len(images) - 1}); seen[id(im)] = len(textures) - 1
+            b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6, lossless=name in ('shirt', 'shorts', 'shoe')); images.append({'bufferView': put(b.getvalue()), 'mimeType': 'image/webp', 'name': name}); textures.append({'source': len(images) - 1}); seen[id(im)] = len(textures) - 1
         m['pbrMetallicRoughness']['baseColorTexture'] = {'index': seen[id(im)]}
     materials.append(m)
     w = o['w'] / o['w'].sum(1, keepdims=True); wi = np.round(w * 255).astype(int); wi[:, 0] += 255 - wi.sum(1)

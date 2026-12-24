@@ -26,7 +26,7 @@ async function init() {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
   court = buildCourt(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
   ball.onBounce = () => { const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
-  H = new Player(); R = new Player(NOA);
+  H = new Player(); R = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
   // 当たる瞬間のラケット面の場所を、実際に振らせて測る
   H.pos.set(0, 0, 0);
@@ -65,7 +65,7 @@ function move(p, dt) {
   if (v > .05 && v < 2.2) v = Math.min(2.6, far / .12);
   if (dt > 0) { p.speed += (v - p.speed) * Math.min(1, dt * 11); p.pos.addScaledVector(d.normalize(), Math.min(far, v * dt)); }
   // 走って来て踏ん張ると、足もとから土ぼこりが立つ
-  const down = p.wl > .55; if (down && !p.down && p.fast > 2.4) fx.puff(p.pos, surface === 'hard' ? 4 : 14, surface === 'hard' ? .12 : .24, d.clone().multiplyScalar(.9)); if (surface === 'clay' && v > 3 && Math.random() < dt * 9) fx.puff(p.pos, 2, .13); p.down = down; p.fast = Math.max(v, (p.fast || 0) * Math.exp(-dt * 5));
+  const down = p.wl > .55; if (down && !p.down && p.fast > 2.4) fx.puff(p.pos, surface === 'hard' ? 4 : 14, surface === 'hard' ? .12 : .24, d.clone().multiplyScalar(.9)); if (down && !p.down && p.fast > 3) fx.mark(p.pos.clone().addScaledVector(d, .1), d, 7, .045); if (surface === 'clay' && v > 3 && Math.random() < dt * 9) fx.puff(p.pos, 2, .13); p.down = down; p.fast = Math.max(v, (p.fast || 0) * Math.exp(-dt * 5));
   if (v > .2) { const a = Math.atan2(d.x, d.z) - p.face, w = Math.atan2(Math.sin(a), Math.cos(a)); p.dir += (Math.max(-1.75, Math.min(1.75, w)) - p.dir) * Math.min(1, dt * 12); }
 }
 // 打つ所の奥行き。浅い球には前へ駆け込み、深い球には下がる
@@ -226,7 +226,7 @@ const LOOKS = [
 ];
 const stage = window.stage = {
   open({ surface: s, indoor, foe, noa, top }) {
-    surface = s; rival = noa; court.dress(surface, indoor); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface];
+    surface = s; rival = noa; court.dress(surface, indoor); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface];
     R.paint(noa ? NOA : LOOKS[Math.abs(foe) % LOOKS.length]); sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
@@ -277,7 +277,7 @@ const stage = window.stage = {
     const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y).dy); }
     view = serve ? 'toss' : 'swing'; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; scale = serve ? .72 : .6; if (hot) rays(true);
     await until(m.hit - .1); if (!live()) return; scale = .3; await until(m.hit); if (!live()) return;
-    toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;
+    toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.sweat(skull(H)); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;
     if (hot) { flash(); title(name); full(serve ? 'smash' : net ? 'volley' : m.kind === 'back' ? 'back' : 'impact', 'hot'); await wait(650); if (!live()) return; flash(); }
     ball.hot = hot ? 1 : 0; R.split();
     // 振り抜くところまで見せて、打ち合いの画面へ
@@ -306,6 +306,6 @@ const stage = window.stage = {
     flash(); if (won) { court.cheer(1); sound.roar(1); } $('mini').hidden = true; post('done');
   },
   // 確かめ用
-  debug: { step, sound: sound.loaded, hold: v => { held = v; }, draw: () => { renderer.render(scene, cam); return renderer.domElement; }, info: () => renderer.info.render, get T() { return T; }, get view() { return view; }, get H() { return H; }, get R() { return R; }, get ball() { return ball; } },
+  debug: { step, get court() { return court; }, free: (p, l, f) => { cam.position.set(...p); look.set(...l); cam.fov = f; cam.updateProjectionMatrix(); cam.lookAt(look); snap = true; renderer.render(scene, cam); return renderer.domElement; }, sound: sound.loaded, hold: v => { held = v; }, draw: () => { renderer.render(scene, cam); return renderer.domElement; }, info: () => renderer.info.render, get T() { return T; }, get view() { return view; }, get H() { return H; }, get R() { return R; }, get ball() { return ball; } },
 };
 init().then(() => post('ready'), e => { console.error(e); post('failed'); });
