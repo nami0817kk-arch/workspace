@@ -1,0 +1,118 @@
+# 取材メモ（2026年12月9日）上田綺世、昨季の開幕から欧州の主要10リーグのリーグ戦で32点。これより多いのはケイン・エムバペ・ハーランド・パヴリディス・スアレスの5人だけ（ニュースのショート。見せ方 X＝強い一言から始める）
+# 12/8 の取材メモ research/20261208_ueda_goals_kane_mbappe.yaml（出していない）を土台に、12/9 に作り直した。数字は原文で引き直した。
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 時点: 12月5日のオセール戦（リーグ・アン第13節）までの数字。12/9（欧州時間）のチャンピオンズリーグ、シュトゥットガルト戦はまだで、入れない（リーグ戦ではないので32点にも入らない）。
+# 当たった出どころ:
+#   ・Football ZONE 689128（入口、12/9 に引き直した全文）: レキップ紙が「データ分析会社『Opta』の集計をもとに、昨季開幕以降に欧州トップ10リーグで上田（32得点）を上回るゴール数を記録しているのは、
+#       FWハリー・ケイン（40得点）、FWキリアン・エムバペ（39得点）、FWアーリング・ハーランド（38得点）、FWヴァンゲリス・パヴリディス（38得点）、FWルイス・スアレス（37得点）の5人のみ」と紹介。
+#       「この日本人はリーグ戦で4得点を挙げ、リールの単独トップの得点源」。オセール戦は後半22分、上田が得たPKを自分で決めて1-1。
+#   ・レキップの原文: lequipe.fr は requests で 403（12/8 に確かめた）。原文までは当たれていない。12/8 にニュース検索の見出しで THE DIGEST（12/7）も「ケイン、エムバペ、ハーランドら５人だけ」と一致を確かめた。確度は報道。
+#   ・ESPN の個人記録（athlete 274277 の stats、12/9 に取り直した）: 2025-26 エールディビジ 25点／2026-27 エールディビジ 3点（夏の移籍の前）／2026-27 リーグ・アン 4点。→ 25＋3＋4＝32。Opta の32と一致。
+#       今季のリーグ戦は オランダ3点＋フランス4点＝7点（試合数は ESPN の表で出場数が取れなかったので言わない）。
+#   ・ESPN の試合データ（fra.1 summary event=401876384、12/5）: リール 1-1 オセール。67分 上田のPK。（12/8 に確かめた）
+#   ・ESPN の名簿（12/8）: パヴリディス＝ベンフィカ、ルイス・スアレス＝スポルティング（ウルグアイのスアレスではない）。
+# 本人の言葉: 12/8 のメモには Le Petit Lillois がフランス語にした上田の言葉があったが、日本語の元の言葉ではない（フランス語から私が戻したもの）。12/9 は X で組むので使わない。
+# 前の本との重なり: 20261206_ueda_lille_three_straight（同じオセール戦のPK・3試合連続・シュート32本・監督の言葉）、20261204（夏の補強の評価）、20261202（古巣フェイエノールト）。
+#   → 今回は記録（誰の次にいるか）だけが軸。オセール戦は前置きの1行。3試合連続・シュート数・補強・古巣に戻る話・次のシュトゥットガルト戦は言わない。
+# 【言わないこと】レキップの「報酬は妥当だった」（媒体の評価）／順位（12/6 で言った）／上の5人の今季の数字（調べていない）。
+# 写真（12/8 の _pool.png と、12/9 に3枚を並べて目で見た。どれも Le Petit Lillois の主写真。代理店の表記は URL に無い。12/2・12/4・12/6 の回とは別の写真）:
+#   01＝拍手する上田（2026/09/Ayase-Ueda-5.jpg）／03＝両手を耳に当てる上田（2026/11/Ayase-Ueda-2.jpg。11/29 の回で使った）／
+#   04＝入場の前にスタッフと抱き合って笑う上田（2026/10/Ayase-Ueda-5.jpg、同紙の上田のタグの一覧から。初めて使う）。
+#   外したもの: 12/8 の 02（入場、1600x900。ショートで2.13倍に伸びて precheck が×）、背中だけの写真（2026/09/Ayase-Ueda-2-1.jpg、顔が写っていない）、Football ZONE の主写真（ロイター）、ンゴイの写真、ぬいぐるみの写真。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [上田綺世, リール, ケイン, エムバペ, ハーランド, パヴリディス, スアレス]
+
+short_style: X
+short_hook_word: 上には5人だけ
+short_photos:
+  - assets/images/20261209_ueda_goals_kane_mbappe/01_v.jpg
+  - assets/images/20261209_ueda_goals_kane_mbappe/04_v.jpg
+  - assets/images/20261209_ueda_goals_kane_mbappe/03_v.jpg
+short_question: 上田綺世は、5人の誰かを抜けると思いますか。
+short_telops: []
+
+theme:
+  id: ueda_goals_kane_mbappe
+  league: france
+  league_name: リーグ・アン
+  prefix: ""
+  title: 上田綺世、昨季からリーグ戦で32点。ヨーロッパで上にいる5人とは
+  hook: ""
+  question: 昨季の開幕から、ヨーロッパで上田綺世より多く決めているのは誰か
+  takeaway: 昨季の開幕から欧州の主要10リーグのリーグ戦で32点。上にいるのはケイン、エムバペ、ハーランド、パヴリディス、スアレスの5人だけ。今季もオランダとフランスで合わせて7点を積んでいる（12月5日の試合まで）
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 昨季から32点
+  line2: 上はケインら5人だけ
+  tags: [上田綺世, リール]
+  photo: assets/images/20261209_ueda_goals_kane_mbappe/01_w.jpg
+  short_photo: assets/images/20261209_ueda_goals_kane_mbappe/01_v.jpg
+
+answer: ケイン、エムバペ、ハーランド、パヴリディス、スアレス。上田の32点より多いのは、この5人だけ
+watch: 12月9日、チャンピオンズリーグのシュトゥットガルト戦
+
+sections:
+  - id: what
+    main: true
+    heading: 昨季の開幕から、ヨーロッパで上田綺世より多く決めているのは誰か
+    tier: 報道
+    telop: 上田綺世より多く決めているのは5人だけ
+    say:
+      - text: リールの上田綺世は、昨季の開幕からリーグ戦で32ゴール。
+        image: assets/images/20261209_ueda_goals_kane_mbappe/01_w.jpg
+      - text: 12月5日のオセール戦のPKで、リールでの今季4点目。チームで単独トップです。
+      - text: データ会社の集計では、ヨーロッパの上位10のリーグで、
+      - text: これより多く決めた選手は、5人しかいません。
+        emph: true
+        image: assets/images/20261209_ueda_goals_kane_mbappe/04_w.jpg
+      - text: ケインが40点、エムバペが39点、ハーランドが38点。
+        card: none
+        image: assets/images/20261209_ueda_goals_kane_mbappe/04_w.jpg
+      - text: ポルトガルのベンフィカのパヴリディスが38点、スポルティングのスアレスが37点。
+        image: assets/images/20261209_ueda_goals_kane_mbappe/04_w.jpg
+      - text: そして、その次に上田の名前があります。
+        emph: true
+        card: {type: table, title: 昨季開幕からのリーグ戦ゴール, columns: [選手, 所属, 得点], rows: [[ケイン, バイエルン, 40], [エムバペ, レアル・マドリード, 39], [ハーランド, マンチェスター・シティ, 38], [パヴリディス, ベンフィカ, 38], [スアレス, スポルティング, 37], [上田綺世, リール, 32]], highlight_row: 5}
+        image: assets/backgrounds/stadium.png
+      - text: 上田綺世は、ヨーロッパで6番目の多さです。
+        image: assets/images/20261209_ueda_goals_kane_mbappe/01_w.jpg
+        card: none
+        emph: true
+    official: false
+    sources:
+      - https://www.football-zone.net/archives/689128
+      - https://www.espn.com/soccer/match/_/gameId/401876384
+  - id: count
+    heading: 上田綺世の32点は、どこで積み上がったのか
+    tier: 報道
+    telop: 32点＝フェイエノールト25点＋今季7点
+    say:
+      - text: 上田綺世の32点のうち25点は、昨季のオランダ、フェイエノールトで決めたもの。
+        image: assets/backgrounds/stadium.png
+        card: {type: waterfall, title: 上田綺世のリーグ戦ゴール（昨季から）, steps: [[昨季 オランダ, 25], [今季 オランダ, 3], [今季 フランス, 4]], total: [合計, 32], unit: 点}
+      - text: 今季は夏の移籍の前にオランダで3点、移籍したフランスで4点です。
+        card: none
+        image: assets/images/20261209_ueda_goals_kane_mbappe/04_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/player/_/id/274277
+  - id: view
+    viewpoint: true
+    heading: 5人との差は、どれくらいなのか
+    tier: 背景
+    telop: 5番目のスアレスとの差は5点
+    say:
+      - text: 見立てです。上田綺世は夏にオランダからフランスへ移っても、今季7点を積んでいます。
+        card: none
+        image: assets/images/20261209_ueda_goals_kane_mbappe/03_w.jpg
+      - text: 5番目のスアレスとの差は5点、トップのケインとは8点です。
+      - text: 数字は12月5日の試合までのもの。この差がどう動くか、追いかけていきます。
+    official: false
+    sources:
+      - https://www.espn.com/soccer/player/_/id/274277
+      - https://www.football-zone.net/archives/689128
