@@ -154,10 +154,38 @@ enum Story {
       Say('負けが続いた夜', 'A night after another loss'),
       Say('「一度、帰っておいで。ごはん作っておくから」。母の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your mother sounds brighter than usual.'),
       Say('家で休む（体が軽くなり、調子も戻る）', 'Go home (rested, and form recovers)'),
-      Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)'));
+      Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)')),
+  gift(
+      Say('家のテレビ', 'The old TV at home'),
+      Say('家のテレビは、もう何年も色がおかしい。母は「映るから、いいの」と笑う。', 'The TV at home has shown the wrong colors for years. "It still works," your mother laughs.'),
+      Say('新しいテレビを贈る', 'Buy her a new one'),
+      Say('今年はやめておく', 'Not this year'),
+      800),
+  club(
+      Say('新しい練習場所', 'A proper place to train'),
+      Say('町はずれのクラブから、声がかかった。平らなコート、張りかえたばかりのネット。強くなれるかは、どこで打っても自分しだいだ。',
+          'A club on the edge of town has invited you. Smooth courts, brand-new nets. Whether you improve is still up to you, wherever you train.'),
+      Say('クラブに移る', 'Move to the club'),
+      Say('古いコートに残る', 'Stay on the old court'),
+      3000),
+  kids(
+      Say('古いコートの子どもたち', 'The kids on the old court'),
+      Say('前に使っていた町のコートに寄った。ネットの穴は大きくなり、それでも子どもが2人、打ち合っていた。', 'You stop by the old town court. The holes in the net have grown, and still two kids are hitting there.'),
+      Say('コートを直す', 'Repair the court'),
+      Say('今は、見守るだけにする', 'Just watch, for now'),
+      4000),
+  own(
+      Say('自分のコート', 'A court of your own'),
+      Say('丘の上の空き地を、ゆずってもいいという人がいた。コートを1面作れる広さで、町も海も見える。', 'Someone is willing to sell an empty lot on the hill. There is room for one court, with a view of the town and the sea.'),
+      Say('自分のコートを作る', 'Build your court'),
+      Say('まだ早い', 'Too soon'),
+      25000);
 
-  const Story(this.title, this.text, this.yes, this.no);
+  const Story(this.title, this.text, this.yes, this.no, [this.cost = 0]);
   final Say title, text, yes, no;
+
+  /// お金の使い道にかかる額。強さには効かず、景色と人の話だけが変わる。
+  final int cost;
 }
 
 /// 課題。能力ごとに1つ。
@@ -201,7 +229,11 @@ enum First {
   comeback(
       Say('大けがからの復帰', 'Back from injury'),
       Say('何か月も、ボールの音だけを思い出していた。{e}で、もう一度コートに立つ。', 'For months you could only remember the sound of the ball. At the {e}, you step on court again.'),
-      Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}'));
+      Say('長い離脱から、{e}で復帰', 'After a long absence, a return at the {e}')),
+  journey(
+      Say('約束の遠征', 'The trip you promised'),
+      Say('{e}へ向かう便で、{f}が隣の席に座った。「いつか一緒に」と言った日から、ずっと空けてあった席だった。', 'On the flight to the {e}, {f} sits down beside you. That seat has been waiting since the day you said "one day, together."'),
+      Say('18歳の新人、チームを組んで{e}へ', '18-year-old brings a team to the {e}'));
 
   const First(this.title, this.text, this.headline);
   final Say title, text, headline;

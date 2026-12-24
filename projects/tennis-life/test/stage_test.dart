@@ -90,7 +90,7 @@ void main() {
       await tap(line);
     }
     await tap(find.text('話を終える'));
-    expect(shown(), contains('"kind":"home"'));
+    expect(shown(), allOf(contains('"kind":"home"'), contains('"land":"home","size":3,"season":"opening","eve":true')));
     await tap(find.text('練習'));
     expect(shown(), allOf(contains('"kind":"practice"'), contains('"drill":"fore"')));
     await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));

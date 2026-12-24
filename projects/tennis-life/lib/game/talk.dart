@@ -27,7 +27,7 @@ class Line {
 }
 
 /// 返事で起きる、ふだんと違うこと。
-enum Act { none, teach, open, stay, leave }
+enum Act { none, teach, open, stay, leave, promise }
 
 class Reply {
   const Reply(this.say, this.warm, this.back, {this.act = Act.none, this.feel = 0});
@@ -76,8 +76,57 @@ const _wide = 'wide', _mid = 'mid', _close = 'close';
 const _hips = 'tHips', _cross = 'tCross', _open = 'tOpen', _pump = 'tPump', _neck = 'tNeck', _chest = 'tChest';
 const _focus = 'focus', _joy = 'joy', _shout = 'shout', _warm = 'warm', _worry = 'worry', _surprise = 'surprise', _regret = 'regret';
 
+/// まだ遠征に付いて来られない人。
+bool _waits(Season s, Who w, int rank) => s.slot >= 2 && s.rank > rank && s.bondOf(w) >= 1;
+
 /// 1年目の場面。
 final talks = <Talk>[
+  // ---- 約束 ----
+  Talk('mira_promise', Who.coach, Place.court, (s) => _waits(s, Who.coach, 260), const [
+    Line('次の遠征、私は行けないわ。2人分の旅費は、まだ重い。', 'I am not coming on the next trip. Two tickets are still too much.', _cross, _focus, _wide),
+    Line('相手の癖は、紙に書いておいた。隣で言えたら早いのに。', 'I wrote down their habits. It would be faster to tell you there.', _hips, _worry, _close),
+  ], const [
+    Reply(Say('いつか、一緒に世界を回りましょう', 'One day we will travel the world together'), 2, [
+      Line('……旅券の期限、確かめておくわ。', '...I will check if my passport is still valid.', _chest, _warm, _close),
+    ], act: Act.promise),
+    Reply(Say('紙で十分です', 'The notes are enough'), 0, [
+      Line('そう。なら、字をもう少し大きくするわね。', 'I see. Then I will write a little larger.', _hips, _focus, _close),
+    ]),
+  ], coach: Coach.mira),
+  Talk('dante_promise', Who.coach, Place.court, (s) => _waits(s, Who.coach, 260), const [
+    Line('遠征、1人で平気か？　おれは町で、電話の前だ。', 'Will you be fine alone? I will be here, by the phone.', _hips, _worry, _wide),
+    Line('旅費が2人分になる日まで、の話だけどな！', 'Only until we can pay for two tickets, that is!', _pump, _joy, _close),
+  ], const [
+    Reply(Say('いつか、一緒に世界を回りましょう', 'One day we will travel the world together'), 2, [
+      Line('言ったな！　かばん、今日買いに行くぞ！', 'You said it! I am buying a suitcase today!', _pump, _shout, _close),
+    ], act: Act.promise),
+    Reply(Say('町まで聞こえるくらい、勝ってきます', 'I will win loud enough for the whole town to hear'), 1, [
+      Line('ははっ。窓を開けて待ってる！', 'Ha! I will leave the window open!', _open, _joy, _close),
+    ]),
+  ], coach: Coach.dante),
+  Talk('yuna_promise', Who.coach, Place.court, (s) => _waits(s, Who.coach, 260), const [
+    Line('計算したの。私が遠征に付いて行けるのは、260位から。', 'I did the math. I can travel with you from No. 260.', _hips, _focus, _wide),
+    Line('それまでは、画面ごしね。……ちょっと、つまらない。', 'Until then, only through a screen. ...A little dull.', _neck, _worry, _close, .3),
+  ], const [
+    Reply(Say('いつか、一緒に世界を回りましょう', 'One day we will travel the world together'), 2, [
+      Line('じゃあ、行きたい町の順位表も作っておくね！', 'Then I will rank all the towns I want to see!', _pump, _joy, _close),
+    ], act: Act.promise),
+    Reply(Say('画面ごしでも、よく見えてますよ', 'You see plenty through a screen'), 0, [
+      Line('ううん。球の音が、少し遅れるの。', 'No. The sound of the ball comes late.', _hips, _worry, _close),
+    ]),
+  ], coach: Coach.yuna),
+  Talk('trainer_promise', Who.trainer, Place.clinic, (s) => _waits(s, Who.trainer, 150), const [
+    Line('この治療院から出たことが、ほとんどなくてね。', 'I have hardly ever left this clinic, you know.', _hips, _warm, _wide),
+    Line('選手がくれる絵はがきで、世界を回った気になっているよ。', 'Players send me postcards. That is how I see the world.', _open, _joy, _close),
+  ], const [
+    Reply(Say('いつか、一緒に世界を回りましょう', 'One day we will travel the world together'), 2, [
+      Line('……はは。それは、体を鍛えておかないと。', '...Ha. Then I had better get in shape.', _chest, _joy, _close),
+    ], act: Act.promise),
+    Reply(Say('絵はがき、送ります', 'I will send you a postcard'), 1, [
+      Line('うん。勝っても負けても、送っておくれ。', 'Yes. Win or lose, send me one.', _open, _warm, _close),
+    ]),
+  ]),
+
   // ---- ミラ ----
   Talk('mira_meet', Who.coach, Place.court, (s) => s.slot == 0, const [
     Line('時間どおりね。まず、それだけは合格。', 'On time. That is one thing you got right.', _cross, _focus, _wide),
@@ -594,8 +643,100 @@ final talks = <Talk>[
   ]),
 ];
 
+/// 年末を、いちばん近い人と過ごす。年に1度だけ。
+final decembers = <Talk>[
+  Talk('dec_mira', Who.coach, Place.court, (s) => true, const [
+    Line('今年の記録、まとめておいたわ。最後のページだけ白紙よ。', 'I put your year together. Only the last page is blank.', _hips, _warm, _wide),
+    Line('1月のあなたは、負けるとすぐに下を向いた。', 'In January you looked down every time you lost.', _cross, _focus),
+    Line('今は、相手を見ている。それがいちばんの成績。', 'Now you look at your rival. That is your best result.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('白紙のページは、何に使いますか', 'What is the blank page for?'), 1, [
+      Line('来年の最初の1行よ。あなたが書きなさい。', 'The first line of next year. You write it.', _open, _warm, _close),
+    ]),
+    Reply(Say('1年、ありがとうございました', 'Thank you for this year'), 1, [
+      Line('……お礼は、引退の日に聞くわ。', '...Save that for the day you retire.', _hips, _joy, _close),
+    ]),
+  ], coach: Coach.mira),
+  Talk('dec_dante', Who.coach, Place.court, (s) => true, const [
+    Line('見ろ、おまえの靴だ。今年つぶした分、全部とってある。', 'Look, your shoes. Every pair you wore out this year.', _pump, _joy, _wide),
+    Line('どれも、右のかかとから減ってる。最後まで追った証拠だ。', 'All worn at the right heel. You chased everything.', _open, _warm),
+    Line('おれは、こういうのに弱いんだ……。', 'This kind of thing gets to me...', _neck, _regret, _close, .4),
+  ], const [
+    Reply(Say('泣いてます？', 'Are you crying?'), 1, [
+      Line('汗だ！　12月の汗だ！', 'It is sweat! December sweat!', _pump, _shout, _close),
+    ]),
+    Reply(Say('来年は、もっと減らします', 'I will wear out more next year'), 1, [
+      Line('言ったな。箱を、もう1つ用意しておく！', 'You said it. I will get another box!', _pump, _joy, _close),
+    ]),
+  ], coach: Coach.dante),
+  Talk('dec_yuna', Who.coach, Place.court, (s) => true, const [
+    Line('年末の発表です。私の予想が外れたの、今年は31回。', 'Year-end report. My predictions missed thirty-one times.', _hips, _joy, _wide),
+    Line('外れたのは、だいたい、あなたがねばった試合。', 'Mostly the matches where you refused to go away.', _open, _surprise),
+    Line('計算どおりにならない人を見るのって、楽しいね。', 'It is fun to watch someone the math cannot hold.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('来年は、何回外れそう？', 'How many misses next year?'), 1, [
+      Line('それを予想したら、つまらないでしょ。', 'Predicting that would spoil it.', _hips, _joy, _close),
+    ]),
+    Reply(Say('データのおかげです', 'It was thanks to your data'), 1, [
+      Line('半分はね。もう半分は、まだ名前がないの。', 'Half of it. The other half does not have a name yet.', _open, _warm, _close),
+    ]),
+  ], coach: Coach.yuna),
+  Talk('dec_noa', Who.noa, Place.court, (s) => true, const [
+    Line('……年末まで打ってるのは、おまえくらいだ。', '...You are the only one still hitting in December.', _cross, _focus, _wide),
+    Line('ジュニアのころから、最後に帰るのはいつも2人だった。', 'Even as juniors, we were always the last two to leave.', _hips, _warm),
+    Line('来年も、いるんだろ。', 'You will be here next year. Right?', _cross, _worry, _close, .3),
+  ], const [
+    Reply(Say('いるよ。次は、もっと大きな会場に', 'I will. On a bigger stage'), 1, [
+      Line('……ふん。先に行って、待ってる。', '...Hm. I will go ahead and wait.', _hips, _joy, _close),
+    ]),
+    Reply(Say('最後の1球、打つ？', 'One last ball?'), 1, [
+      Line('1球で終わったことが、あったか？', 'Has it ever been just one?', _cross, _warm, _close),
+    ]),
+  ]),
+  Talk('dec_mother', Who.mother, Place.home, (s) => true, const [
+    Line('おかえり。お鍋、もうすぐだからね。', 'Welcome home. Dinner is almost ready.', _open, _joy, _wide),
+    Line('冷蔵庫の写真、1枚ふやしたの。見て。', 'I put one more photo on the fridge. Look.', _pump, _joy),
+    Line('1月に出ていったときより、いい顔してる。', 'You look better than the day you left in January.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('来年も、写真ふやすね', 'I will bring you another next year'), 1, [
+      Line('じゃあ、冷蔵庫も大きくしないとね。', 'Then we will need a bigger fridge.', _hips, _joy, _close),
+    ]),
+    Reply(Say('……ただいま', '...I am home'), 1, [
+      Line('うん。おかえり。', 'Yes. Welcome home.', _chest, _warm, _close),
+    ]),
+  ]),
+  Talk('dec_trainer', Who.trainer, Place.clinic, (s) => true, const [
+    Line('今年最後の点検だ。……うん、よく働いた足だね。', 'Last check of the year. ...Yes, these legs worked hard.', _open, _warm, _wide),
+    Line('1月と12月で、同じ体に見えるかい？　まるで違うよ。', 'Think it is the same body as in January? Not at all.', _hips, _warm),
+    Line('この手が覚えている。来年は、もっと遠くまで行ける。', 'My hands remember. Next year it can go further.', _chest, _focus, _close),
+  ], const [
+    Reply(Say('お正月は、ちゃんと休みます', 'I will rest over the holidays'), 1, [
+      Line('ほう。その言葉が、いちばんの土産だ。', 'Well. That is the best gift I could get.', _open, _joy, _close),
+    ]),
+    Reply(Say('来年も、お願いします', 'I will need you next year too'), 1, [
+      Line('こちらこそ。長生きの理由が増えたよ。', 'Likewise. One more reason to live long.', _chest, _joy, _close),
+    ]),
+  ]),
+];
+
 bool _cold(Season s, Who w) => s.bondOf(w) <= -2;
 bool _near(Season s, Who w) => s.bondOf(w) >= 4;
+
+/// 4大大会のある月の、張りつめたひとこと。出られるときと、出られないとき。
+final eves = <Word>[
+  Word(Who.coach, (s) => s.inSlam, const Say('4大大会よ。……私も、昨日は眠れなかった。', 'It is a grand slam. ...I did not sleep either.'), coach: Coach.mira),
+  Word(Who.coach, (s) => true, const Say('4大大会は、よく見ておきなさい。次はあなたの番よ。', 'Watch the slam closely. Your turn is next.'), coach: Coach.mira),
+  Word(Who.coach, (s) => s.inSlam, const Say('4大大会だ。今日は、おれも大声を出さない。', 'It is a grand slam. Even I will keep my voice down.'), coach: Coach.dante),
+  Word(Who.coach, (s) => true, const Say('世の中は4大大会だ。悔しいか？　なら走れ！', 'The slam is on without us. Does it sting? Then run!'), coach: Coach.dante),
+  Word(Who.coach, (s) => s.inSlam, const Say('4大大会だけは、計算しないことにしてるの。', 'I never run the numbers on a grand slam.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => true, const Say('4大大会に出る道のり、もう計算してあるよ。', 'I have already worked out our road to a slam.'), coach: Coach.yuna),
+  Word(Who.trainer, (s) => s.inSlam, const Say('今夜は早く寝なさい。4大大会は、体が先に緊張する。', 'Sleep early. At a slam, the body gets nervous first.')),
+  Word(Who.trainer, (s) => true, const Say('4大大会の選手も、みんなどこかが痛いんだよ。', 'Even at the slams, everyone is hurting somewhere.')),
+  Word(Who.mother, (s) => s.inSlam, const Say('（朝から3回、着信があった）', '(Three missed calls since morning.)')),
+  Word(Who.mother, (s) => true, const Say('4大大会、テレビでやるね。帰ってきたら見ようか。', 'The slam is on TV. Shall we watch when you come home?')),
+  Word(Who.noa, (s) => s.inSlam, const Say('……この月だけは、話しかけるな。', '...Do not talk to me this month.')),
+  Word(Who.noa, (s) => true, const Say('……4大大会は、見るものじゃない。出るものだ。', '...A grand slam is not for watching. It is for playing.')),
+];
 
 /// 本拠地でのひとこと。先にあるものほど優先。
 final words = <Word>[
@@ -603,24 +744,29 @@ final words = <Word>[
   Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。もう次を調べてあるわ。', 'A good title. I have already studied the next one.'), coach: Coach.mira),
   Word(Who.coach, (s) => s.firstLosses > 0, const Say('今のは、読めたはずよ。次は備えましょう。', 'You could have read that. Let us prepare.'), coach: Coach.mira),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('ノート、昨日の分も読んだわ。悪くない。', 'I read last night\'s notes. Not bad.'), coach: Coach.mira),
+  Word(Who.coach, (s) => s.base > 0, const Say('いい場所ね。言い訳が1つ減ったわ。', 'A good place. One less excuse.'), coach: Coach.mira),
   Word(Who.coach, (s) => true, const Say('追い込む前に、相手を調べなさい。', 'Study your rival before you wear yourself out.'), coach: Coach.mira),
   Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……来たか。始めるぞ。', '...You came. Let us start.'), coach: Coach.dante),
   Word(Who.coach, (s) => s.champion, const Say('優勝だ！　泣いてない、汗だ！', 'Champion! I am not crying, it is sweat!'), coach: Coach.dante),
   Word(Who.coach, (s) => s.flaw != null, const Say('課題があるのは、伸びる証拠だ。逃げるな！', 'A flaw means room to grow. Do not run from it!'), coach: Coach.dante),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('おまえの足音で、調子がわかるようになった！', 'I can tell your form from your footsteps now!'), coach: Coach.dante),
+  Word(Who.coach, (s) => s.base > 0, const Say('線がまっすぐだ！　おれの目までよくなった気がする！', 'The lines are straight! I feel like my eyes got better!'), coach: Coach.dante),
   Word(Who.coach, (s) => true, const Say('足が動けば、心も動く！　走るぞ！', 'Move the legs and the heart follows! Let us run!'), coach: Coach.dante),
   Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……データ、送っておいたから。', '...I sent you the data.'), coach: Coach.yuna),
   Word(Who.coach, (s) => s.champion, const Say('優勝の確率、低かったんだよ。最高！', 'The odds were terrible. That was wonderful!'), coach: Coach.yuna),
   Word(Who.coach, (s) => s.flaw != null, const Say('苦手より、得意をのばそう。そのほうが早い。', 'Forget the weak spot. Build the strong one.'), coach: Coach.yuna),
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('昨日の変な1本、夢に出てきたよ。', 'I dreamed about that strange ball of yours.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => s.base > 0, const Say('ここのコート、弾み方が素直。前のも好きだったけど。', 'An honest bounce here. I liked the old one too, though.'), coach: Coach.yuna),
   Word(Who.coach, (s) => true, const Say('それ、もっと変にしていいよ。', 'You can make that even stranger.'), coach: Coach.yuna),
   Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('……湿布は、棚の上だよ。', '...The patches are on the shelf.')),
   Word(Who.trainer, (s) => s.load.index >= Load.heavy.index, const Say('足が重いね。休む勇気も、力のうちだ。', 'Heavy legs. It takes strength to rest.')),
   Word(Who.trainer, (s) => _near(s, Who.trainer), const Say('今日の歩き方、いいよ。よく眠れたね。', 'You are walking well. You slept.')),
+  Word(Who.trainer, (s) => s.bought.contains(Story.kids), const Say('直したコート、毎日にぎやかだよ。球が窓まで飛んでくる。', 'The repaired court is busy every day. Balls reach my window.')),
   Word(Who.trainer, (s) => true, const Say('練習の前に、少し伸ばしていきなさい。', 'Stretch a little before you start.')),
   Word(Who.mother, (s) => _cold(s, Who.mother), const Say('（着信が1件。伝言はなかった）', '(One missed call. No message.)')),
   Word(Who.mother, (s) => s.champion, const Say('おめでとう！　近所にも言っちゃった！', 'Congratulations! I told all the neighbors!')),
   Word(Who.mother, (s) => s.money < 1500, const Say('お金のこと、ひとりで悩まないでね。', 'Do not worry about money all alone.')),
+  Word(Who.mother, (s) => s.bought.contains(Story.gift), const Say('テレビ、きれいよ。早くあなたを映してみたい。', 'The TV is beautiful. I cannot wait to see you on it.')),
   Word(Who.mother, (s) => true, const Say('ごはん食べてる？　野菜もね。', 'Are you eating? Vegetables too.')),
   Word(Who.noa, (s) => _cold(s, Who.noa), const Say('（すれ違ったが、目は合わなかった）', '(You passed each other without a glance.)')),
   Word(Who.noa, (s) => s.open.contains(Who.noa), const Say('……試合形式なら、付き合う。', '...I will join you for practice sets.')),
@@ -632,5 +778,5 @@ final words = <Word>[
 Word wordToday(Season s) {
   final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, Who.mother, Who.noa];
   final who = people[s.slot % people.length];
-  return words.firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
+  return [if (s.eve && !_cold(s, who)) ...eves, ...words].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
 }
