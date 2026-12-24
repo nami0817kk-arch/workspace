@@ -280,7 +280,7 @@ String trainProgress(int n, int goal) => n == 0 ? '$goalか月かかる' : 'あ�
 const goSeason = 'この道でいく';
 String ageLabel(int age) => '$age歳';
 String nowRank(int n) => '今 $n位';
-const rankLineNote = 'ここから下は、残れない';
+String rankLineNote(bool main) => main ? 'ここから下は、残れない' : 'ここから下は、上がれない';
 const suggestHeading = '今月、どう過ごす？';
 const suggestOther = 'ほかの過ごし方を選ぶ';
 const suggestTags = ['大会に備える', '課題に向き合う', '新しい球を覚える', '体を休めながら', '人と過ごす'];

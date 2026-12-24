@@ -79,7 +79,7 @@ class _SeasonViewState extends State<SeasonView> {
         StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1], if (!teach) fatigueLabel(c.fatigue)], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(h.art(teach ? 'lesson' : c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
+            ArtHeader(h.art(teach ? 'heir' : c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -157,7 +157,7 @@ class _RankPainter extends CustomPainter {
         ..color = clay
         ..strokeWidth = 1.4);
     }
-    _text(canvas, size, rankLineNote, Offset(size.width, cutY + 6), 12, clay);
+    _text(canvas, size, rankLineNote(whole == 24), Offset(size.width, cutY + 6), 12, clay);
     final path = Path()..moveTo(at(0).dx, at(0).dy);
     for (var i = 1; i < trend.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);

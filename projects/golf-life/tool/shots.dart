@@ -1,6 +1,7 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
 // HEIR=1 を付けると、母から継いだ2代目の女の子で撮る。SEED で展開が変わる。
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -19,6 +20,8 @@ import 'package:golf_life/swing.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:golf_life/year.dart';
+
+import '../test/career_test.dart' as auto;
 
 void main() {
   setUpAll(() async {
@@ -180,6 +183,34 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  // 画面から進めるとプロになれない人生が多いので、自動プレイの途中を抜き出して撮る
+  testWidgets('プロの画面', (tester) async {
+    n = 0;
+    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = const Size(402, 874) * 2;
+    addTearDown(tester.view.reset);
+    final found = <String, String>{}, crosses = <String, String>{};
+    for (var s = 0; s < 40 && found.length < 14; s++) {
+      auto.watch = (c) {
+        if (!c.touring || c.over || c.tournament != null) return;
+        if (c.beats.isEmpty) {
+          found.putIfAbsent('${c.onMain}${c.quarter}${c.stances.any((x) => x.rare)}', () => jsonEncode(c.toJson()));
+        } else if (c.beats.first.title == crossTitle) {
+          crosses.putIfAbsent(c.beats.first.text, () => c.beats.first.options.join('/'));
+        }
+      };
+      auto.live(s, auto.careful);
+    }
+    auto.watch = null;
+    for (final j in found.values) {
+      await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Shot', home: YearScreen(Career.fromJson(jsonDecode(j) as Map<String, dynamic>))));
+      await warm(tester);
+      await shot('pro_season');
+    }
+    // ignore: avoid_print
+    print(crosses);
+  });
 
   testWidgets('全部の場面の図', (tester) async {
     n = 0;
