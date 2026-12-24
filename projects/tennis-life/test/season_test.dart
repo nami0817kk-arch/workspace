@@ -339,6 +339,66 @@ void main() {
     expect(back / 300, greaterThan(.5));
   });
 
+  test('お金の使い道は、強さを変えず、景色と写真だけを変える', () {
+    for (final buy in [Story.gift, Story.club, Story.kids, Story.own]) {
+      final s = Season(heroes.first, random: Random(1))
+        ..talk = null
+        ..money = 40000
+        ..story = buy;
+      final before = [...s.abilities], fatigue = s.fatigue;
+      s.answer(true);
+      expect(s.money, 40000 - buy.cost);
+      expect(s.abilities, before);
+      expect(s.fatigue, fatigue);
+      expect(s.moments.single.kind.name, buy.name);
+      expect(s.base, switch (buy) { Story.club => 1, Story.own => 2, _ => 0 });
+    }
+  });
+
+  test('年末は写真がちょうど3枚。テレビは年に2回まで。約束した人と回ると写真に残る', () {
+    var trips = 0, most = 0;
+    for (var seed = 0; seed < 200; seed++) {
+      final s = Season(heroes[seed % 4], coach: Coach.mira, random: Random(seed))..promises = {Who.trainer};
+      final seen = <int>{};
+      while (!s.finished) {
+        if (s.tv case final t?) {
+          expect(slamAt(t), isTrue);
+          seen.add(t);
+          s.tv = null;
+        }
+        if (s.run != null) {
+          s.run!.over ? s.leave() : s.skip();
+        } else if (s.story != null) {
+          s.answer(true);
+        } else if (s.talk case final t?) {
+          s.reply(t.replies.first);
+        } else if (s.seeking) {
+          s.hire(Coach.values.firstWhere((c) => !s.left.contains(c)));
+        } else if (s.out > 0) {
+          s.plan(Practice.rest, null);
+        } else if (s.needsCare) {
+          s.decideCare(Care.rest);
+        } else {
+          final e = open(s).firstOrNull;
+          s.plan(Practice.serve, e, withTrainer: e != null && s.trainerCan(e) && s.canPay(e, trainer: true));
+        }
+      }
+      expect(seen.length, lessThanOrEqualTo(2));
+      most = max(most, seen.length);
+      expect(s.album.length, 3);
+      expect({for (final p in s.album) p.kind}.length, 3);
+      if (s.firsts.contains(First.journey)) {
+        trips++;
+        expect(s.promises, isEmpty);
+      }
+      s.reply(s.talk!.replies.first);
+      s.settle(Aim.wall, Coach.values.firstWhere((c) => !s.left.contains(c)));
+      final text = jsonEncode(s.toJson());
+      expect(jsonEncode(Season.fromJson(jsonDecode(text) as Map<String, dynamic>).toJson()), text);
+    }
+    expect((most, trips > 0), (2, true));
+  });
+
   test('保存して読み直しても、どの場面でも同じ', () {
     for (var seed = 0; seed < 80; seed++) {
       final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % 4], random: Random(seed));

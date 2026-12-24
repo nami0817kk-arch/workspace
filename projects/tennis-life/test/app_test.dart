@@ -47,7 +47,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.byType(NextButton));
   await tap(t('1年を始める', 'Start the year'));
   var matches = 0;
-  for (var i = 0; i < 600 && !(kept!.finished && kept!.cards.isEmpty && kept!.lesson == null); i++) {
+  for (var i = 0; i < 600 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
@@ -65,6 +65,14 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('練習を終える', 'Finish practice'));
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
+    } else if (s.tv != null) {
+      await tap(t('いつか、あそこへ', 'One day, there'));
+    } else if (s.finished && s.toShow > 0) {
+      await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
+    } else if (s.finished && s.talk == null) {
+      await tap(find.text('${Aim.rival.label}'));
+      await tap(t('これで来年へ', 'Set for next year'));
+      expect((kept!.aim, kept!.nextCoach), (Aim.rival, s.coach));
     } else if (s.run != null) {
       await tap(s.run!.over
           ? s.slot + 1 < calendar.length
@@ -191,7 +199,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in talks) {
+      for (final talk in [...talks, ...decembers]) {
         for (final r in talk.replies) {
           final s = rich();
           if (talk.coach case final c?) s.coach = c;
@@ -206,6 +214,19 @@ void main() {
           expect(tester.takeException(), isNull);
         }
       }
+      for (final slot in broadcasts.keys) {
+        await show(rich()..tv = slot);
+      }
+      for (final k in Snap.values) {
+        final e = k.index.isEven ? 2 : null;
+        await show(rich()
+          ..slot = calendar.length
+          ..toShow = 1
+          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), k == Snap.journey ? 'trainer2' : null)]);
+      }
+      await show(rich()
+        ..slot = calendar.length
+        ..left = {Coach.mira});
       await show(rich()
         ..coach = Coach.alone
         ..left = {Coach.mira}
@@ -213,7 +234,7 @@ void main() {
       for (final d in Day.values) {
         final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
         await tester.pumpWidget(MaterialApp(
-            home: LessonView(l, key: UniqueKey(), drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
+            home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
         await tester.pump();
         await tester.pump();
         expect(find.text(tr('練習を終える', 'Finish practice')), findsOneWidget);

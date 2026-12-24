@@ -12,6 +12,7 @@ export const LANDS = {
   '': DUSK_,
   field: { ...DUSK_, ground: 0x7fa65a, tree: 'round' },
   home: { ...DUSK_, ground: 0x9aa873, tree: 'round' },
+  hill: { ...DUSK_, ground: 0x86ad5e },
   city: { ...DUSK_, ground: 0xa9adb2 },
   altitude: { top: 0x2c68c0, mid: 0x86c0ea, low: 0xe6f3fa, lit: [1.08, 1.05, 1.0], shade: [.52, .60, .86], rim: [.9, .95, 1.1], haze: 0xdcebf5, glow: .25, dusk: .55, dir: [13, 10, -6], cloud: .75, flap: 1.3, ground: 0x7da05f, tree: 'pine' },
   heat: { top: 0x1677d8, mid: 0x5cbcf0, low: 0xd6f3fb, lit: [1.20, 1.14, .98], shade: [.56, .56, .82], rim: [1.2, 1.05, .7], haze: 0xf4f0dc, glow: .3, dusk: 0, dir: [6, 14, -5], cloud: .55, flap: .7, ground: 0xe3cd96, tree: 'palm' },
@@ -34,6 +35,7 @@ const DRAW = (() => {
     field: () => { ridge(hills(11, 4, 3, 1), '#a9bfcf'); ridge(hills(7, 3, 5, 2), '#8fb39a'); ridge(hills(3.4, 1.4, 7, 4), '#86a966'); for (let i = 0; i < 9; i++) house(120 + i * 455 + rnd() * 160, 6 + rnd() * 5, 3, '#f3e7d3', pick(['#c65f45', '#a94f3d', '#6d7f94'])); bush(240, 1.2, 3.4, ['#5d8a4b', '#6b9853', '#4f7c46']); },
     home: () => { ridge(hills(12, 4, 2, 2), '#a8b6cf'); ridge(hills(7.5, 2, 4, 1), '#8ba79a'); for (let i = 0; i < 74; i++) house(i * CW / 74 + rnd() * 14, 5 + rnd() * 3.4, 3 + rnd() * 3.6, pick(['#f4ead9', '#e6dccb', '#efe0c4', '#d8dde2']), pick(['#5c6f8a', '#a9574a', '#7a6254', '#4d6f73']));
       box(1500, 1, 13, '#8d98a5'); c.fillStyle = '#e9eef2'; c.beginPath(); c.ellipse(1506, Y(15), 3.6 * K, 2.8 * K, 0, 0, 7); c.fill(); c.strokeStyle = '#5a5f6c'; for (let i = 0; i < 16; i++) { const x = i * 256 + 40; c.lineWidth = 4; c.beginPath(); c.moveTo(x, CH); c.lineTo(x, Y(12)); c.moveTo(x - 16, Y(11)); c.lineTo(x + 16, Y(11)); c.stroke(); c.lineWidth = 1.4; for (const s of [-14, 14]) { c.beginPath(); c.moveTo(x + s, Y(11)); c.quadraticCurveTo(x + 128 + s, Y(8.6), x + 256 + s, Y(11)); c.stroke(); } } bush(120, 1, 2.2, ['#6b9853', '#5d8a4b']); },
+    hill: () => { ridge(hills(9, 4, 3, 2), '#a8bdd4'); sea(5.6, '#3f8fc4', '#a9d8e4'); for (let i = 0; i < 150; i++) { const x = i * CW / 150 + rnd() * 12, y = 1.2 + rnd() * 1.6; box(x, 1.5 + rnd() * 1.6, 1 + rnd() * 1.5, pick(['#fff3df', '#f0dfc4', '#ffffff', '#e2c3ac', '#d9a08a']), y); } ridge(hills(2.0, .5, 9, 1), '#7fa85c'); bush(170, .8, 2.2, ['#5d8a4b', '#6b9853', '#4f7c46']); },
     city: () => { for (const [n, lo, hi, cols, lit, p] of [[90, 16, 36, ['#a5b4cf', '#b3bdd3', '#9aaccb'], 'rgba(255,240,205,.35)', .5], [80, 9, 26, ['#7488ab', '#8292b0', '#66799c'], 'rgba(255,226,160,.75)', .55], [70, 5, 13, ['#566a8c', '#62708a', '#4c5f80'], '#ffe0a0', .6]]) for (let i = 0; i < n; i++) { const w = 5 + rnd() * 6, h = lo + rnd() * rnd() * (hi - lo) + (rnd() < .12 ? 5 : 0), x = i * CW / n; box(x, w, h, pick(cols)); if (rnd() < .2) box(x + w * K * .45, .5, h + 4, '#8292b0'); windows(x, w, h, lit, 1.5, 2, p); } },
     altitude: () => {
       // 峰ごとに1つの山。日の当たる面と陰の面、上の雪を塗る
@@ -69,10 +71,10 @@ export function buildLand(scene) {
   let now = '', planted = '', grit = false;
   function plant(kind, size) {
     const set = trees[kind] ??= TREES[kind]().map(([g, color]) => { const m = new THREE.InstancedMesh(g, cel(color, { rim: .2, side: THREE.DoubleSide }), 46); scene.add(m); return m; });
-    seed = 21; const M = new THREE.Matrix4(), small = size === 0;
+    seed = 21; const M = new THREE.Matrix4(), small = size === 0, home = size > 2;
     for (let i = 0; i < 46; i++) {
       // 奥に多く、両わきに少し。小さな会場では、すぐ外まで木がある
-      const side = i % 5 === 4, s = i % 2 ? -1 : 1, x = side ? s * ((small ? 17 : 28) + rnd() * 16) : (rnd() - .5) * (small ? 62 : 96), z = side ? rnd() * 60 - 26 : (small ? 27 : 42) + rnd() * (small ? 34 : 22), k = { round: .62, pine: .62, palm: .85 }[kind] + rnd() * .4;
+      const side = i % 5 === 4, s = i % 2 ? -1 : 1, x = side ? s * ((small ? 17 : 28) + rnd() * 16) : (rnd() - .5) * (small ? 62 : 96), z = side ? rnd() * 60 - 26 : (small ? 27 : 42) + rnd() * (small ? 34 : 22), k = (home ? .5 : 1) * { round: .62, pine: .62, palm: .85 }[kind] + rnd() * .4;
       M.makeRotationY(rnd() * PI2).scale(V(k, k * (.9 + rnd() * .25), k)).setPosition(x, -.05, z); for (const m of set) m.setMatrixAt(i, M);
     }
     for (const m of set) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); }
@@ -83,13 +85,14 @@ export function buildLand(scene) {
     plain = new THREE.Mesh(new THREE.CircleGeometry(R + 2, 48), cel(0xffffff, { rim: 0 })); plain.rotation.x = -Math.PI / 2; plain.position.y = -.06; scene.add(plain);
   }
   return {
-    dress(name, size) {
+    dress(name, size, leaf) {
       const l = LANDS[name], on = name !== '';
       if (on && !far) setup();
       if (far) { far.visible = on; plain.visible = on && name !== 'indoor'; }
       if (on && now !== name) { DRAW.paint(name, tex.image.getContext('2d')); tex.needsUpdate = true; now = name; if (l.ground) plain.material.color.set(l.ground); }
       for (const [k, set] of Object.entries(trees)) for (const m of set) m.visible = k === l.tree;
       if (l.tree && planted !== l.tree + size) { plant(l.tree, size); planted = l.tree + size; for (const m of trees[l.tree]) m.visible = true; }
+      if (l.tree === 'round') trees.round[1].material.color.set(leaf ?? 0x5f9a4a);
       grit = !!l.sand; if (grit && !sand) { const map = puff(); sand = Array.from({ length: 44 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xf0dcae, transparent: true, depthWrite: false })); s.position.set(Math.random() * 44 - 22, .15 + Math.random() ** 2 * 1.6, Math.random() * 44 - 20); s.scale.set(2 + Math.random() * 3.4, .22 + Math.random() * .4, 1); s.userData = { v: 6 + Math.random() * 6, o: .10 + Math.random() * .2 }; scene.add(s); return s; }); }
       if (sand) for (const s of sand) s.visible = grit;
     },
