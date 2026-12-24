@@ -194,8 +194,8 @@ def draw_bmap(img, t, c):
         outline(n, s[n] * .75)
     for n in ("l3a", "l3b", "l3c"):
         outline(n, s["l3"] * .75, w=4)
-    if s["ring"] > .02:
-        outline({1: "l1", 2: "l2", 4: "l4"}[max(1, min(4, round(s["ring"])))] if round(s["ring"]) != 3 else "l2", .55 + .45 * pulse(c, 4), YEL, 9)
+    for n in ("1", "2", "4"):
+        outline("l" + n, s["r" + n] * (.55 + .45 * pulse(c, 4)), YEL, 9)
     if s["wave"] > .02:
         x, y = v.px(*OYA)
         for i in range(3):

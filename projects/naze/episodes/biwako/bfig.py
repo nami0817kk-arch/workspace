@@ -75,8 +75,8 @@ def draw_sec(img, t, c):
         x1 = 480 + 330 * cl(sl) + 260 * cl(sl - 1)
         ground(img, [(x1, 250, 150, .35), (1500, 280, 170, .3)] if sl < .02 or sl > .02 else [], t)
         d = pen(img)
-        tx(d, (480, 350), "伊賀", 46, WHITE)
-        tx(d, (1500, 350), "いまの琵琶湖", 46, WHITE)
+        tx(d, (480, 380), "伊賀", 46, WHITE)
+        tx(d, (1500, 380), "いまの琵琶湖", 46, WHITE)
         tx(d, (90, 800), "南", 44, (220, 226, 232))
         tx(d, (1830, 800), "北", 44, (220, 226, 232))
         if s["flow"] > .02:
@@ -92,10 +92,10 @@ def draw_sec(img, t, c):
             if sl > 1.02:
                 d.rounded_rectangle([330, 455, 630, 590], 16, outline=A(YEL, cl(sl - 1)), width=7)
                 tx(d, (480, 520), "何も 残らない", 40, YEL, cl(sl - 1))
-        for k, y, n in ((s["x1"], 250, "水が 流れた"), (s["x2"], 700, "地面が すべった")):
+        for k, y, n in ((s["x1"], 312, "水が 流れた"), (s["x2"], 700, "地面が すべった")):
             if k > .02:
                 tag(d, (960, y), n, 52, (190, 196, 204), cl(k))
-                cross(d, 960, y, 60, cl(k))
+                cross(d, 960, y, 46, cl(k))
         return end(img, c, "しくみを見せる概念図")
     if st == 1:                                                  # 1 つの湖がうまる
         dep = 250 + 20 * s["sink"]
@@ -140,7 +140,7 @@ def draw_sec(img, t, c):
             for x in (700, 960, 1220):
                 y = min(float(floor[x]) + 20, 760)
                 arrow(d, (x, y), (x, y + 62 + 10 * pulse(c)), YEL, 12, cl(k * 2), 40)
-        labs = ((.02, 1.2, "1年に 1〜2mm"), (1.4, 2.3, "1万年で 10〜20m"))
+        labs = ((.02, 1.2, "1年に 1〜2mm"), (1.4, 2.02, "1万年で 10〜20m"))
         if filled < .3:
             for a_, b_, n in labs:
                 if a_ < k <= b_:
