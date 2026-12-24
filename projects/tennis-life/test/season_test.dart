@@ -58,7 +58,7 @@ Event? pickEvent(Season s) {
   final fit = open(s).where((e) => s.money - e.cost > 700).toList()
     ..sort((a, b) {
       int v(Event e) =>
-          s.style.on(e.surface) + (e.trait?.on(s.style) ?? 0) + (e.trait == Trait.home ? 3 : 0) + (e.tier == Tier.challenger ? 0 : s.inMain(e) ? 20 : -3);
+          s.style.on(e.surface) + (e.trait?.on(s.style) ?? 0) + (e.trait == Trait.home ? 3 : 0) + e.tier.index * 10 - (s.inMain(e) ? 0 : 13);
       return v(b) - v(a);
     });
   return fit.firstOrNull;
@@ -70,9 +70,9 @@ Practice growth(Season s) => Practice.values.take(6).reduce((a, b) {
       return v(b) > v(a) ? b : a;
     });
 
-/// 疲れたら休み、課題を直し、あとは伸びる練習。
+/// 疲れたら休むか軽くし、課題を直し、あとは伸びる練習。
 (Practice, Event?, Effort) careful(Season s) =>
-    (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.normal);
+    (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), s.fatigue > 30 ? Effort.light : Effort.normal);
 
 (Practice, Event?, Effort) always(Season s, Practice p, [Effort e = Effort.normal]) => (p, pickEvent(s), e);
 
@@ -194,7 +194,7 @@ void main() {
     s.plan(Practice.rest, null);
     expect(s.money, Season.jobPay);
     s.money = 99999;
-    expect(s.canEnter(calendar[0].$2.last), isFalse, reason: '始めの順位では4大大会に出られない');
+    expect(s.canEnter(peakOf(0)), isFalse, reason: '始めの順位では4大大会に出られない');
   });
 
   test('違和感は決めるまで進めず、休めば治る。離脱中は休むだけ', () {
@@ -436,12 +436,12 @@ void main() {
   test('順位は点が増えるほど上がり、始めは412位。壁までの点が合う', () {
     final s = Season(heroes.first);
     expect(s.rank, Season.startRank);
-    for (var p = 1; p < 9000; p++) {
+    for (var p = 1; p < 11000; p++) {
       expect(rankOf(p), lessThanOrEqualTo(rankOf(p - 1)));
     }
-    expect(rankOf(9000), 1);
+    expect(rankOf(11000), 1);
     final wall = Wall.next(s.rank)!, gap = wall.gap(s.points);
-    expect(wall, Wall.slamQualifying);
+    expect(wall, Wall.challengerMain);
     expect(rankOf(s.points + gap), lessThanOrEqualTo(wall.rank));
     expect(rankOf(s.points + gap - 1), greaterThan(wall.rank));
   });
@@ -452,10 +452,87 @@ void main() {
       expect(t.prizes.length, t.main.length + 1);
     }
     for (final (_, events) in calendar) {
-      expect(events.length, 3);
+      expect([for (final e in events) e.tier].take(2), [Tier.futures, Tier.challenger]);
+      expect(events[2].tier, anyOf(Tier.slam, Tier.t1000));
+      expect([for (final e in events) e.tier].skip(3).take(2), [Tier.t250, Tier.t500]);
       expect(events.first.cost, lessThan(events[1].cost));
     }
-    expect({for (final (_, e) in calendar) ...e.map((x) => x.title.ja)}.length, 27);
+    expect({for (final (_, e) in calendar) ...e.map((x) => x.title.ja)}.length, 46);
+  });
+
+  test('最終戦は、総当たりで1つ負けても続き、2勝で準決勝へ。点は上乗せされる', () {
+    var through = 0, out = 0;
+    for (var i = 0; i < 60; i++) {
+      final s = Season(heroes.first, random: Random(i))
+        ..talk = null
+        ..slot = calendar.length - 1
+        ..money = 99999
+        ..results = [for (var k = 0; k < 8; k++) (k, 700)];
+      for (final a in Ability.values) {
+        s.abilities[a.index] = 88;
+      }
+      expect(s.finalEight, isTrue);
+      final e = s.stops.last, before = s.points;
+      expect((e.tier, s.inMain(e)), (Tier.finals, true));
+      s.plan(Practice.rest, e);
+      while (!s.run!.over) {
+        s.skip();
+      }
+      final r = s.run!;
+      if (r.played.length == 3) {
+        out++;
+        expect(r.groupWins, lessThan(2));
+        expect('${r.outAt}', '総当たり');
+      } else {
+        through++;
+        expect(r.groupWins, greaterThanOrEqualTo(2));
+      }
+      expect(s.points, before + r.points);
+      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).points, s.points);
+    }
+    expect([through, out], everyElement(greaterThan(5)));
+  });
+
+  test('義務の大会を休むと0点の枠が1年残る。けがの前の順位ではシードも義務も付かない', () {
+    final s = Season(heroes.first, random: Random(1))
+      ..talk = null
+      ..money = 99999
+      ..results = [for (var k = -8; k < 10; k++) (k.clamp(-8, -1), 60)];
+    final before = s.points;
+    expect((s.rank <= 100, s.mustPlay(peakOf(0))), (true, true));
+    s.plan(Practice.rest, null);
+    expect(s.missed, [0]);
+    expect(s.points, before - 60);
+    final back = Season(heroes.first)
+      ..protectedLeft = 4
+      ..protectedRank = 20;
+    expect((back.inMain(peakOf(0)), back.mustPlay(peakOf(0))), (true, false));
+  });
+
+  test('予選の最後で負けても、欠場があれば本戦へ繰り上がる', () {
+    var lucky = 0, lost = 0;
+    for (var i = 0; i < 400; i++) {
+      final s = Season(heroes.first, random: Random(i))
+        ..talk = null
+        ..money = 99999
+        ..results = [(-1, 270)];
+      final e = s.stops.firstWhere((e) => e.tier == Tier.t250);
+      expect((s.canEnter(e), s.inMain(e)), (true, false));
+      s.plan(Practice.rest, e);
+      while (!s.run!.over) {
+        s.skip();
+      }
+      final r = s.run!;
+      if (r.lucky) {
+        lucky++;
+        expect((r.played[1].won, r.played.length > 2, s.learned.contains(Rule.lucky)), (false, true, true));
+      } else if (r.missedMain && r.played.length == 2) {
+        lost++;
+        expect(r.points, 7);
+      }
+    }
+    expect(lucky, greaterThan(10));
+    expect(lost, greaterThan(lucky));
   });
 
   test('癖はどれも、勝負どころの打ち方で突ける', () {

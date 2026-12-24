@@ -10,8 +10,8 @@ import 'ui.dart';
 
 /// 会場の姿（`tool/match3d/land.js`）。[fans] は、名前を呼んでくれる町。
 Map<String, Object> venueOf(Event e, {bool fans = false}) => {
-      'land': e.trait?.name ?? (e.tier == Tier.slam ? 'city' : 'field'),
-      'size': switch (e.tier) { Tier.slam => 2, Tier.tour => 1, _ => 0 },
+      'land': e.trait?.name ?? (e.tier.index >= Tier.slam.index ? 'city' : 'field'),
+      'size': e.tier.index >= Tier.slam.index ? 2 : e.tier.big ? 1 : 0,
       'title': '${e.title}',
       'fans': fans,
     };
@@ -36,7 +36,7 @@ class TvView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final slam = calendar[slot].$2.last;
+    final slam = peakOf(slot);
     return poster(
       back: [
         Backdrop({'kind': 'tv', 'surface': slam.surface.name, 'fresh': fresh, 'venue': homeOf(0, slot)}, still: art('phone')),

@@ -130,4 +130,4 @@ void main() {
   });
 }
 
-final slams = {for (final (_, e) in calendar) if (e.last.tier == Tier.slam) e.last.title.ja};
+final slams = {for (final (_, e) in calendar) if (e[2].tier == Tier.slam) e[2].title.ja};

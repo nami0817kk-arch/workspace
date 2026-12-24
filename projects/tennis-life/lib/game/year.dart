@@ -20,7 +20,7 @@ enum Phase {
 }
 
 /// 4大大会のある回か。
-bool slamAt(int slot) => calendar[slot].$2.last.tier == Tier.slam;
+bool slamAt(int slot) => peakOf(slot).tier == Tier.slam;
 
 /// 出られない4大大会を、家のテレビで見る。回ごとに1つ。
 const broadcasts = <int, Say>{
