@@ -1,0 +1,32 @@
+{
+ "cat.jpg": {
+  "by": "撮影：KENPEI（CC BY-SA 3.0）",
+  "site": "Wikimedia Commons",
+  "url": "https://commons.wikimedia.org/wiki/File:Silurus_biwaensis2.jpg"
+ },
+ "cat.png": {
+  "by": "Carlos Cano-Barbacil（CC0）",
+  "site": "PhyloPic",
+  "url": "https://www.phylopic.org/images/7cb387d7-9b23-4e5c-a007-2d938339cb8a"
+ },
+ "croc.png": {
+  "by": "B Kimmel（パブリックドメイン）",
+  "site": "PhyloPic",
+  "url": "https://www.phylopic.org/images/dffda000-77cb-4251-b837-0cd2ab21ed5b"
+ },
+ "turtle.png": {
+  "by": "Beth Reinke（CC0）",
+  "site": "PhyloPic",
+  "url": "https://www.phylopic.org/images/2e4d9401-3ef2-4a70-9e78-6df821b0fdb0"
+ },
+ "carp.png": {
+  "by": "CC0",
+  "site": "PhyloPic",
+  "url": "https://www.phylopic.org/images/c9bcaf55-17bd-43ba-8cd3-678924b316e2"
+ },
+ "steg.png": {
+  "by": "Zimices（CC BY-SA 3.0）",
+  "site": "PhyloPic",
+  "url": "https://www.phylopic.org/images/22c6ad82-48d0-4d68-9d17-aab912c96f1f"
+ }
+}
