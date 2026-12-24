@@ -28,7 +28,7 @@ enum Odds {
 }
 
 class Choice {
-  Choice(this.shot, this.percent, {double? real, this.habit, this.hidden = false, this.read = false, this.special = false})
+  Choice(this.shot, this.percent, {double? real, this.habit, this.hidden = false, this.read = false, this.special = false, this.skill})
       : real = real ?? percent;
   final Shot shot;
 
@@ -42,6 +42,10 @@ class Choice {
   /// 同じ打ち方を続けて、相手に読まれている。
   final bool read;
   final bool special;
+
+  /// 練習でできるようになった打ち方なら入る。
+  final Skill? skill;
+  Say get label => skill?.label ?? shot.label;
   Odds get odds => Odds.of(percent);
 }
 
@@ -84,6 +88,7 @@ class TennisMatch {
     this.tiring = 1,
     Set<Habit> known = const {},
     List<Shot>? signatures,
+    this.skills = const {},
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -113,6 +118,7 @@ class TennisMatch {
   /// 見抜いた癖。
   final Set<Habit> known;
   final List<Shot> signatures;
+  final Set<Skill> skills;
 
   final Player hero;
   final Opponent opponent;
@@ -199,18 +205,19 @@ class TennisMatch {
     return due ? const Say('流れを決める1本', 'A point to swing the match') : null;
   }
 
-  double percentOf(Shot shot, int sceneEdge, {bool hidden = false}) {
+  double percentOf(Shot shot, int sceneEdge, {bool hidden = false, Skill? skill}) {
     final repeat = _used[shot] ?? 0;
     final p = 50 +
         (hero[shot.mine] - foe[shot.theirs]) / 2 +
         shot.base +
         sceneEdge +
+        (skill?.boost ?? 0) +
         edge +
         form * 2 +
         shot.style.on(surface) +
         (trait?.on(shot.style) ?? 0) +
         (opponent.habits.any((h) => h.shots.contains(shot) && (hidden || known.contains(h))) ? 11 : 0) -
-        (flaw == shot.mine ? min(12, 4 + exposure * 2) : 0) +
+        (flaw == shot.mine ? min(16, 4 + exposure * 3) : 0) +
         (shot.style == hero.style ? 4 : 0) -
         (fatigue - _fatigue[Side.foe]!) / 5 -
         repeat * 9;
@@ -221,27 +228,31 @@ class TennisMatch {
     final turn = server == Side.me ? Turn.serving : Turn.receiving;
     var pool = scenes.where((s) => (s.turn == Turn.any || s.turn == turn) && !_seen.contains(s)).toList();
     if (pool.isEmpty) pool = scenes.where((s) => s.turn == Turn.any).toList();
-    final scene = pool[_rng.nextInt(pool.length)];
+    // できるようになったことを使える場面は、出やすくする
+    pool = [...pool, ...pool.where((s) => skills.any((k) => k.scenes.contains(scenes.indexOf(s))))];
+    final scene = pool[_rng.nextInt(pool.length)], at = scenes.indexOf(scene), special = signatures.where((s) => s.fits(turn));
     _seen.add(scene);
     return Moment(title, scene, [
       for (final (i, shot) in scene.options.indexed)
-        _choice(shot, scene.edge[i]),
+        _choice(shot, scene.edge[i], skills.where((k) => k.shot == shot && k.scenes.contains(at)).fold(null, (a, b) => a == null || b.step > a.step ? b : a)),
       if (_specialLeft)
-        for (final s in signatures.where((s) => s.fits(turn)).take(2)) _choice(s, 0),
+        // 型の決め技と、いちばん新しく覚えたもの
+        for (final s in {...special.take(1), ...special.skip(1).toList().reversed.take(1)}) _choice(s, 0),
     ]);
   }
 
-  Choice _choice(Shot shot, int sceneEdge) {
+  Choice _choice(Shot shot, int sceneEdge, [Skill? skill]) {
     final hits = opponent.habits.where((h) => h.shots.contains(shot));
     final seen = hits.where(known.contains).firstOrNull;
     return Choice(
       shot,
-      percentOf(shot, sceneEdge),
-      real: percentOf(shot, sceneEdge, hidden: true),
+      percentOf(shot, sceneEdge, skill: skill),
+      real: percentOf(shot, sceneEdge, hidden: true, skill: skill),
       habit: seen ?? hits.firstOrNull,
       hidden: seen == null,
       read: (_used[shot] ?? 0) > 0,
       special: shot.signature,
+      skill: skill,
     );
   }
 
@@ -262,7 +273,7 @@ class TennisMatch {
     double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
     return (.5 +
-            (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 - min(exposure, 4) * .4) * .008 +
+            (strength(hero, Side.me) - strength(foe, Side.foe) + form * .8 - min(exposure, 4) * .7) * .008 +
             (server == Side.me ? serveEdge : -serveEdge) +
             momentum * .07)
         .clamp(.15, .85);

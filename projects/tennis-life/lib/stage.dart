@@ -93,6 +93,14 @@ class Stage {
   /// 試合の外の背景を映す。
   void scene(Object owner, Map<String, Object> scene) => _show(owner, 'scene(${jsonEncode(scene)})');
 
+  /// 決めた練習を、数秒の場面で見せる。
+  Future<void> lesson(Object owner, Map<String, Object> scene) async {
+    final c = _ready ? _playing = Completer<void>() : null;
+    _until = 'done';
+    _show(owner, 'scene(${jsonEncode(scene)})');
+    await c?.future.timeout(const Duration(seconds: 9), onTimeout: () {});
+  }
+
   bool _show(Object owner, String call) {
     warm();
     if (_web == null) return false;

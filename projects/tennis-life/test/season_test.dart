@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/l10n.dart';
 
 typedef Plan = (Practice, Event?, Effort) Function(Season);
 
@@ -109,7 +110,7 @@ void main() {
           'ライバル ${avg((s, _) => s.rivalWins).toStringAsFixed(1)}-${avg((s, _) => s.rivalLosses).toStringAsFixed(1)} 順位 ${avg((s, _) => s.rivalRank).round()} '
           '目標 ${(share((s) => s.goalMet) * 100).round()}% 離脱 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('離脱')).length).toStringAsFixed(2)} '
           '長期 ${avg((s, _) => s.timeline.where((t) => t.$2.ja.contains('大けが')).length).toStringAsFixed(2)} '
-          '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)}');
+          '契約の話 ${(share((s) => s.offeredAt != Season.startRank) * 100).round()}% 決め技 ${avg((s, _) => s.signatures.length).toStringAsFixed(1)} できること ${avg((s, _) => s.skills.length).toStringAsFixed(1)}');
       if (name == '考えて選ぶ') {
         final events = avg((s, _) => s.events);
         checks.add(() {
@@ -188,10 +189,56 @@ void main() {
       s.story = null;
       times++;
     }
-    expect(times, 3);
+    expect(times, inInclusiveRange(2, 5));
     expect(s.abilities[Ability.backhand.index], before + 10);
     expect(s.signatures, contains(Shot.backFlash));
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
+  });
+
+  test('練習を重ねるとできることが増え、勝負どころで選べる。コーチで枝分かれする', () {
+    Set<Skill> learn(Coach c) {
+      final s = Season(heroes.first, coach: c, random: Random(1));
+      while (s.skills.length < 2) {
+        s.plan(Practice.forehand, null);
+        s.story = null;
+        s.slot = 0;
+        s.fatigue = 0;
+      }
+      return s.skills;
+    }
+
+    expect(learn(Coach.dante), {Skill.forehandBold, Skill.forehandBold2});
+    expect(learn(Coach.mira), {Skill.forehandClever, Skill.forehandClever2});
+    var used = 0;
+    for (var i = 0; i < 200; i++) {
+      final m = TennisMatch(heroes.first, Season(heroes.first).roster.rival(0).on(Surface.hard, const Say('', ''), 0), random: Random(i), skills: {Skill.forehandBold});
+      while (m.winner == null) {
+        for (final c in m.moment?.choices ?? const <Choice>[]) {
+          if (c.skill == null) continue;
+          used++;
+          expect((c.shot, '${c.label}'), (Shot.line, '${Skill.forehandBold.label}'));
+        }
+        m.moment == null ? m.playGame() : m.choose(m.moment!.choices.last);
+      }
+    }
+    expect(used, greaterThan(60));
+    for (final k in Skill.values) {
+      for (final i in k.scenes) {
+        expect(scenes[i].options, contains(k.shot), reason: k.name);
+      }
+    }
+  });
+
+  test('噛み合わなかった練習に続けて取り組むと、必ず越えられる', () {
+    final s = Season(heroes.first, random: Random(1))..stuck = Practice.serve;
+    final before = s.abilities[Ability.serve.index], gain = s.gainOf(Ability.serve);
+    s.plan(Practice.serve, null);
+    expect((s.lesson!.day, s.stuck, s.abilities[Ability.serve.index]), (Day.through, null, before + gain + Day.through.gain));
+    s
+      ..story = null
+      ..stuck = Practice.serve;
+    s.plan(Practice.net, null);
+    expect(s.lesson!.day, isNot(Day.through));
   });
 
   test('才能は必ず2つあり、始めの型で出やすさが変わる', () {

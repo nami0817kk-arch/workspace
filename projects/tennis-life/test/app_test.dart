@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
+import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/ui.dart';
@@ -45,7 +46,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.byType(NextButton));
   await tap(t('1年を始める', 'Start the year'));
   var matches = 0;
-  for (var i = 0; i < 600 && !(kept!.finished && kept!.cards.isEmpty); i++) {
+  for (var i = 0; i < 600 && !(kept!.finished && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
@@ -59,6 +60,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         expect(s.run!.played, isNotEmpty);
       }
       await tap(next);
+    } else if (s.lesson != null) {
+      await tap(t('練習を終える', 'Finish practice'));
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
     } else if (s.run != null) {
@@ -174,10 +177,21 @@ void main() {
       await press(find.text(tr('トレーナーを連れて行く', 'Bring the trainer')));
       await press(find.text(tr('${Coach.mira.label}を連れて行く', 'Bring ${Coach.mira.label}')));
       await press(find.byType(NextButton));
+      await tester.pump();
+      await press(find.text(tr('練習を終える', 'Finish practice')));
       expect((s.run!.coach, s.run!.trainer), (true, true));
       expect(s.newMatch().known, isNotEmpty);
       for (final story in Story.values) {
         await show(rich()..story = story);
+      }
+      for (final d in Day.values) {
+        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
+        await tester.pumpWidget(MaterialApp(
+            home: LessonView(l, key: UniqueKey(), drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
+        await tester.pump();
+        await tester.pump();
+        expect(find.text(tr('練習を終える', 'Finish practice')), findsOneWidget);
+        expect(tester.takeException(), isNull);
       }
       for (final f in First.values) {
         await show(rich()..cards = [Chapter(f.title, fill(f.text, s.run!.event.title), f.headline)]);

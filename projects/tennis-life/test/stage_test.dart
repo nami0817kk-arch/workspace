@@ -36,7 +36,7 @@ class _Controller extends PlatformWebViewController {
   Future<void> runJavaScript(String js) async {
     calls.add(js);
     if (js.startsWith('stage.moment')) say('ask');
-    if (js.startsWith('stage.hit')) say('done');
+    if (js.startsWith('stage.hit') || js.contains('"kind":"lesson"')) say('done');
   }
 
   @override
@@ -89,6 +89,8 @@ void main() {
     await tap(find.text('大会へ'));
     expect(shown(), 'stage.stop()');
     await tap(find.byType(NextButton));
+    expect(shown(), allOf(contains('"kind":"lesson"'), contains('"drill":"serve"')));
+    await tap(find.text('練習を終える'));
     while (find.text('年表に刻む').evaluate().isNotEmpty) {
       await tap(find.text('年表に刻む'));
     }

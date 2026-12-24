@@ -215,3 +215,58 @@ const scenes = [
   Scene(Turn.receiving, Say('相手の二本目のサーブ。球が弱い。', 'Their second serve sits up.'),
       (-2.8, 11.0), (1.0, -12.2), [Shot.attackReturn, Shot.approach, Shot.blockReturn], [6, 4, 0]),
 ];
+
+/// 練習の節目で「できるようになる」打ち方。能力ごとに2段あり、どちらを覚えるかはコーチと才能で分かれる。
+/// [scenes] の場面では、いつもの [shot] がこの打ち方に替わり、決まりやすくなる。
+enum Skill {
+  serveBold(Say('二本目でも攻めるサーブ', 'Attack on the second serve'), Shot.bigServe, 1, [8], bold: true),
+  serveClever(Say('逆へ打ち分けるサーブ', 'Serve to the open side'), Shot.bigServe, 1, [6, 7], bold: false),
+  serveBold2(Say('体ごとぶつけるサーブ', 'Serve into the body'), Shot.bigServe, 2, [6, 7], bold: true),
+  serveClever2(Say('トスで隠すサーブ', 'Same toss, big serve'), Shot.bigServe, 2, [7, 8], bold: false),
+  returningBold(Say('踏み込んで叩くリターン', 'Step in and hammer it'), Shot.attackReturn, 1, [9, 11], bold: true),
+  returningClever(Say('足もとへ沈める返球', 'Return at their feet'), Shot.blockReturn, 1, [9, 11], bold: false),
+  returningBold2(Say('速い球をそのまま打ち返す', 'Fire back at full pace'), Shot.attackReturn, 2, [10], bold: true),
+  returningClever2(Say('コースを読んで待つ返球', 'Read the serve and wait'), Shot.blockReturn, 2, [10, 11], bold: false),
+  forehandBold(Say('走りながら打ち抜く', 'Rip it on the run'), Shot.line, 1, [0, 3], bold: true),
+  forehandClever(Say('空いた側へ流し込む', 'Guide it to the gap'), Shot.cross, 1, [1, 5], bold: false),
+  forehandBold2(Say('高い打点から叩き込む', 'Hammer it from up high'), Shot.cross, 2, [2, 5], bold: true),
+  forehandClever2(Say('ぎりぎりまで隠して打つ', 'Hide it, then go line'), Shot.line, 2, [3, 4], bold: false),
+  backhandBold(Say('両手で押し込むバック', 'Drive with both hands'), Shot.backLine, 1, [3, 5], bold: true),
+  backhandClever(Say('ためて逆をつく', 'Hold, then wrong-foot them'), Shot.backLine, 1, [4, 5], bold: false),
+  backhandBold2(Say('飛び上がって叩くバック', 'Leaping backhand'), Shot.backLine, 2, [3, 4], bold: true),
+  backhandClever2(Say('足もとに沈めるバック', 'Dip it at their feet'), Shot.backLine, 2, [3, 4], bold: false),
+  netBold(Say('打ってすぐ前へ詰める', 'Hit and charge'), Shot.approach, 1, [5, 9], bold: true),
+  netClever(Say('強打と見せて落とす', 'Fake big, drop short'), Shot.drop, 1, [1, 2], bold: false),
+  netBold2(Say('サーブの勢いで前を取る', 'Ride the serve forward'), Shot.serveVolley, 2, [7, 8], bold: true),
+  netClever2(Say('相手の足もとへ運ぶ', 'Approach at their feet'), Shot.approach, 2, [1, 11], bold: false),
+  footworkBold(Say('追いついて高く返す', 'Chase it down and loop'), Shot.lob, 1, [0, 10], bold: true),
+  footworkClever(Say('頭の上を抜く', 'Lift it over them'), Shot.lob, 1, [4], bold: false),
+  footworkBold2(Say('滑り込んで拾う', 'Slide and dig it out'), Shot.lob, 2, [0, 10], bold: true),
+  footworkClever2(Say('下がりながら深く返す', 'Back up, send it deep'), Shot.lob, 2, [0, 10], bold: false),
+  staminaBold(Say('足を止めずに打ち続ける', 'Keep the legs moving'), Shot.rally, 1, [0, 3], bold: true),
+  staminaClever(Say('深く深くつなぐ', 'Deep, deep, deep'), Shot.rally, 1, [2, 3], bold: false),
+  staminaBold2(Say('テンポを上げて走らせる', 'Raise the tempo'), Shot.rally, 2, [0, 2], bold: true),
+  staminaClever2(Say('左右に散らして待つ', 'Spread it and wait'), Shot.rally, 2, [0, 3], bold: false),
+  mentalBold(Say('迷わず振り切るサーブ', 'Swing free on serve'), Shot.spinServe, 1, [6, 8], bold: true),
+  mentalClever(Say('間をとってから打つ', 'Take your time, then serve'), Shot.spinServe, 1, [6, 7], bold: false),
+  mentalBold2(Say('大事な点ほど大きく曲げる', 'Big spin on big points'), Shot.spinServe, 2, [6, 8], bold: true),
+  mentalClever2(Say('相手の待ちを外すサーブ', 'Serve off their rhythm'), Shot.spinServe, 2, [6, 7], bold: false);
+
+  const Skill(this.label, this.shot, this.step, this.scenes, {required this.bold});
+  final Say label;
+  final Shot shot;
+  final int step;
+
+  /// [scenes] の並びの番号。
+  final List<int> scenes;
+
+  /// 体で押すほうか、相手の逆をつくほうか。
+  final bool bold;
+
+  Ability get ability => shot.mine;
+
+  /// 成功率への上乗せ。使える場面が1つだけのものは大きい。
+  int get boost => (step == 1 ? 6 : 10) + (scenes.length == 1 ? 4 : 0);
+
+  static Skill of(Ability a, int step, {required bool bold}) => values.firstWhere((s) => s.ability == a && s.step == step && s.bold == bold);
+}
