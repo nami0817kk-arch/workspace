@@ -35,13 +35,16 @@ void RE_IndirectDiffuse_Toon(const in vec3 i, const in vec3 gp, const in vec3 n,
 `;
 const swayed = v => v.replace('#include <common>', '#include <common>\nattribute float _sway; uniform vec3 uSway;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSway * _sway;');
 
+// 体つき。手首から先と足首・首は変えない
+const bulky = v => v.replace('#include <common>', '#include <common>\nuniform float uBuild;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * uBuild * (1. - smoothstep(.45, .56, abs(position.x))) * smoothstep(.22, .40, position.y) * (1. - smoothstep(1.40, 1.45, position.y));');
 // paint: 素の姿勢の位置 vR を使って色 col・陰の寄せ gBump・つや gloss を決める GLSL。uni: その中で使う値
 export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .05, rim = .5, gloss = 0, paint = '', uni = {}, sway = null, open = 0, key = '', ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, ...more });
   const own = m.userData = { uBias: { value: bias }, uSoft: { value: soft }, uOpen: { value: open }, uRimK: { value: rim }, uShadeK: { value: new THREE.Color(...shade) }, ...uni };
-  const decl = Object.entries(uni).map(([n, u]) => `uniform ${u.value.isTexture ? 'sampler2D' : u.value.isColor ? 'vec3' : 'float'} ${n};`).join('\n');
+  const decl = Object.entries(uni).map(([n, u]) => `uniform ${u.value.isTexture ? 'sampler2D' : u.value.isColor ? 'vec3' : u.value.isMatrix4 ? 'mat4' : 'float'} ${n};`).join('\n');
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, LIGHT, own); if (sway) { s.uniforms.uSway = sway; s.vertexShader = swayed(s.vertexShader); }
+    if (uni.uBuild) s.vertexShader = bulky(s.vertexShader);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;${paint ? 'attribute vec3 _rest; varying vec3 vR;' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\nvec4 wq = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwq = instanceMatrix * wq;\n#endif\nvW = (modelMatrix * wq).xyz;${paint ? 'vR = _rest;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; float gBump = 0., gGloss = ${gloss.toFixed(2)};\n${NOISE}\n${paint ? 'varying vec3 vR;' : ''}\n${decl}`)
@@ -55,11 +58,12 @@ export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .
   return m;
 }
 // 裏面を押し出した輪郭線。遠くても近くても同じくらいの太さに見せる
-export function ink(k = 1, { color = 0x241c2c, sway = null } = {}) {
+export function ink(k = 1, { color = 0x241c2c, sway = null, build = null } = {}) {
   const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
   m.onBeforeCompile = s => {
     if (sway) { s.uniforms.uSway = sway; s.vertexShader = swayed(s.vertexShader); }
+    if (build) { s.uniforms.uBuild = build; s.vertexShader = bulky(s.vertexShader); }
     s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nfloat away = clamp(length((modelViewMatrix * vec4(position, 1.)).xyz), .5, 14.); transformed += normalize(normal) * (.0006 + away * ${(k * .00115).toFixed(6)});`);
   };
-  m.customProgramCacheKey = () => `ink${k}${!!sway}`; return m;
+  m.customProgramCacheKey = () => `ink${k}${!!sway}${!!build}`; return m;
 }

@@ -244,11 +244,9 @@
   async function play3d(o) {
     if (!scene || replay()) return;
     show('d3'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const kir = !race.noRival, name = rivalOf(), cams = $('cams');
-    $('cutA').querySelector('img').src = r.A + '.jpg';
     cams.replaceChildren(...[['auto', '自動'], ['back', '後ろ'], ['side', '横'], ['front', '正面']].map(([k, n]) => { const b = button(n, '', () => { scene.camera(k); press(cams, b); }); b.setAttribute('aria-pressed', k === 'auto'); return b; }), button('とばす', '', () => scene.stop()));
-    await scene.play({ ...o, env: race.env || 'clear', rivalTeam: kir ? 1 : 3, rivalName: name, aceName: P[r.A].call.replace('先輩', ''), meName: s.year + '年・' + s.name, senior: r.A === 'ace', say: x => { $('say').textContent = x; },
-      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k && (k !== 'R' || kir); if (on) e.querySelector('b').textContent = c[3]; e.classList.toggle('on', on); } },
-      lines: v => { $('lines').style.opacity = v ? 1 : 0; },
+    await scene.play({ ...o, env: race.env || 'clear', ace: r.A, rival: kir ? 'kiryu' : 'kurosawa', se: k => Snd.se(k), rivalName: name, aceName: P[r.A].call.replace('先輩', ''), meName: s.year + '年・' + s.name, senior: r.A === 'ace', say: x => { $('say').textContent = x; },
+      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k; if (on) { e.querySelector('i').textContent = k === 'H' ? s.name : k === 'R' ? name : P[r.A].call; e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
       hud: h => {
         $('left').textContent = h.left === null ? '最後の峠' : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m';
         $('gap').textContent = name + 'との差 ' + (h.gap > 0 ? '＋' : '−') + (Math.abs(h.gap) / h.v).toFixed(1) + ' 秒';
@@ -406,7 +404,7 @@
     });
   }
   (async () => {
-    setTimeout(() => { try { scene = window.Scene3D.make($('gl')); } catch (e) { console.error(e); } }, 60); // 題名を先に出してから3Dを用意する
+    setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; } }; // 点検用
     let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.v !== 2) saved = null; if (saved) { Object.assign(meta, saved.meta); if (!saved.s) saved = null; else { base = { seed: saved.seed, s: JSON.stringify(saved.s) }; picks = saved.picks; at = picks.length; } } } catch (e) { console.error(e); }
     Snd.set(meta); const cont = await title(saved);

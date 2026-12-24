@@ -1,5 +1,6 @@
 """選手の3D（rider.glb）を作る。体・顔・髪は VRoid 公式の CC0 モデルから。ジャージは体の形そのままに、少しだけふくらませて塗り分ける（塗り分けは rider.js）。
 
+  素材の条件：Base_Male・HairSample_Male は CC0。fumiriya は VRoid Hub の条件で、改変・再配布・商用が可、表記は不要（.vrm の中の meta に書いてある）
   python -I tool/race3d/rider.py <Base_Male.vrm と HairSample_Male.vrm と fumiriya.vrm のあるフォルダ> <出力.glb>
 
 使用条件（CC0）: https://vroid.pixiv.help/hc/en-us/articles/4402614652569 。AvatarSample_A〜C と VRoidPreset は CC0 ではないので混ぜない。
@@ -102,6 +103,7 @@ MIX = {
     'shout': {'BRW_Angry': 1.1, 'EYE_Angry': .5, 'MTH_A': 1.15, 'MTH_Angry': .2},
     'smirk': {'BRW_Angry': .5, 'EYE_Angry': .3, 'MTH_Fun': .8},
     'joy': {'BRW_Joy': .8, 'EYE_Joy': 1, 'MTH_Joy': 1},
+    'sad': {'BRW_Sorrow': 1, 'EYE_Close': .35, 'MTH_Down': .6},
     'blink': {'EYE_Close': 1},
 }
 def face(mat):
@@ -152,6 +154,16 @@ def hair(v, mesh, mat, tuck=True):
     normals(o); o['sway'] = step(RIM(o['p']) - o['p'][:, 1], .0, .12); return o
 parts['hairShort'] = hair(short, 'Hair', 'F00'); parts['hairSpiky'] = hair(spiky, 'Hair', 'F00'); parts['hairBack'] = hair(base, 'Body', 'M00_000_HairBack')
 
+# ── 軽い版。近い頂点をまとめる（gap は m）。後ろの集団と、細かすぎる髪に使う ──
+def lighter(o, gap):
+    g = gap(o['p']) if callable(gap) else gap; key = np.round(o['p'] / np.reshape(g, (-1, 1))).astype(np.int64)
+    if callable(gap): key = np.c_[key, np.round(g * 1e4).astype(np.int64)]
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); t = first[inv.ravel()][o['tri']]
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]; _, u = np.unique(np.sort(t, 1), axis=0, return_index=True)
+    o = {k: v for k, v in o.items()}; o['tri'] = t[np.sort(u)]; o['morph'] = []; return normals(trim(o))
+parts['hairSpiky'] = lighter(parts['hairSpiky'], .0065)
+parts['suitFar'] = lighter(parts['suit'], lambda p: np.where(np.abs(p[:, 0]) > .6, .018, .036)); parts['hairFar'] = lighter(parts['hairShort'], .027)
+
 # ── 絵 ──
 def bright(im):
     # 髪は明るさだけ残し、色は後から塗る
@@ -167,7 +179,7 @@ tex = {
     'suit': base.image('M00_001_00_Body_00').convert('RGB').resize((768, 768), Image.LANCZOS),
     'hairShort': bright(short.image('F00_000_Hair_00')),
 }
-tex['hairSpiky'] = tex['hairShort']; h = sized('M00_000_HairBack_00', 512); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
+tex['hairSpiky'] = tex['hairFar'] = tex['hairShort']; h = sized('M00_000_HairBack_00', 512); tex['hairBack'] = bright(h); tex['hairBack'].putalpha(h.getchannel('A'))
 print('head', head, 'face', parts['face']['p'].min(0), parts['face']['p'].max(0), 'hair', parts['hairShort']['p'].min(0), parts['hairShort']['p'].max(0))
 
 # ── 書き出し ──
