@@ -16,7 +16,7 @@ Tournament play(int seed, Hero hero, Event event, Pick pick, {bool focus = true}
     if (t.needsPlan) {
       t.choosePlan(Plan.steady);
     } else if (t.moment != null) {
-      t.choose(pick(t), withFocus: focus && t.focus > 0 && t.day == Tournament.days);
+      t.choose(pick(t), withFocus: focus && t.focus > 0 && t.day == t.lastDay);
     } else {
       t.step();
     }
@@ -44,6 +44,13 @@ void main() {
     for (final event in events) {
       for (var s = 0; s < 400; s++) {
         final t = play(s, flat(event.level), event, wise);
+        if (event.mini) {
+          expect((t.day, t.hole), (1, 3));
+          expect(t.decisions.length, inInclusiveRange(2, 3));
+          expect(t.finalRank, greaterThan(1), reason: '初めての大会は、氷室に負ける');
+          expect(t.me.total - t.rival.total, 1);
+          continue;
+        }
         expect((t.day, t.hole), (2, 18));
         final main = t.decisions.where((d) => d.moment.when != playoffLabel);
         expect(main.length, inInclusiveRange(4, 5));

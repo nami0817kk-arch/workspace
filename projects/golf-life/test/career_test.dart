@@ -18,7 +18,7 @@ void _tournament(Tournament t) {
     } else if (m != null) {
       final first = m.scene.role == Role.first;
       double v(Choice c) => Tournament.expected(c, first: first);
-      t.choose(m.choices.reduce((a, b) => v(a) <= v(b) ? a : b), withFocus: t.focus > 0 && t.day == 2);
+      t.choose(m.choices.reduce((a, b) => v(a) <= v(b) ? a : b), withFocus: t.focus > 0 && t.day == t.lastDay);
     } else {
       t.step();
     }
@@ -30,7 +30,7 @@ int fullPlays = 0, taps = 0;
 void Function(Career)? watch;
 
 /// 1つの人生を最後まで。[save] なら、毎月いちど書き出して読み直す。
-Career live(int seed, Style style, {bool save = false, bool quit = false, bool skip = false, bool female = false, Legacy? parent}) {
+Career live(int seed, Style style, {bool save = false, bool quit = false, bool female = false, Legacy? parent}) {
   final rng = Random(seed), hero = Hero.roll(rng)[seed % 3]..female = female;
   if (parent != null) hero.inherit(parent, pupil: !parent.child, gift: parent.traits.isEmpty ? null : Trait.values[parent.traits.first]);
   var c = Career(hero, random: Random(seed));
@@ -47,11 +47,10 @@ Career live(int seed, Style style, {bool save = false, bool quit = false, bool s
           ? null
           : giveUp
               ? (quit || c.year >= 10 ? n - 1 : rng.nextInt(max(1, n - 1)))
-              : b.options.last == retireOption
-                  ? (rng.nextDouble() < .06 ? 1 : 0)
-                  : rng.nextInt(n));
+              : rng.nextInt(n));
       watch?.call(c);
     } else if (c.tournament != null) {
+      fullPlays++;
       _tournament(c.tournament!);
       c.finishTournament();
     } else {
@@ -61,13 +60,16 @@ Career live(int seed, Style style, {bool save = false, bool quit = false, bool s
         expect(jsonEncode(c.toJson()), j);
       }
       expect(c.gradeLabel, isNotEmpty);
-      final (p, s) = style(c, rng);
-      if (skip && c.pro && c.next.$2 >= 2) {
-        c.playUntilEvent(p, s);
+      if (c.pro) {
+        c.canRetire && rng.nextDouble() < (c.age >= 42 ? .4 : c.onMain ? .02 : .2) ? c.retire() : c.decide(season(c, style, rng));
       } else {
+        expect(c.suggestions.length, 3);
+        for (final (_, s, _) in c.suggestions) {
+          expect(c.spends, contains(s));
+        }
+        final (p, s) = style(c, rng);
         c.playMonth(p, s);
       }
-      if (c.tournament != null) fullPlays++;
       taps++;
     }
     expect(c.money, greaterThanOrEqualTo(0));
@@ -96,6 +98,19 @@ Career live(int seed, Style style, {bool save = false, bool quit = false, bool s
   return (all[rng.nextInt(all.length)], c.spends[rng.nextInt(c.spends.length)]);
 }
 
+/// プロの季節の決断。考える人は、疲れと順位を見て決める。
+Stance season(Career c, Style style, Random rng) {
+  final s = c.stances;
+  if (style != careful) return s[style == reckless ? 0 : rng.nextInt(s.length)];
+  final near = (c.moneyRank - c.lineRank).abs() < 20;
+  return switch (c.quarter) {
+    Quarter.off => c.issues.isNotEmpty ? s[0] : c.fatigue >= 7 && s[2] == Stance.ease ? s[2] : s[1],
+    Quarter.early => c.fatigue >= 4 ? s[2] : s[1],
+    Quarter.middle => c.fatigue >= 6 ? s[2] : c.invited ? s[0] : s[1],
+    Quarter.late => c.fatigue >= 7 ? s[2] : near && c.fatigue <= 3 ? s[0] : s[1],
+  };
+}
+
 int _passedAt(Career c) => c.records.where((r) => r.event == finalTest && r.passed).firstOrNull?.age ?? 99;
 
 void main() {
@@ -105,7 +120,7 @@ void main() {
       fullPlays = taps = 0;
       var beats = 0;
       watch = (_) => beats++;
-      final lives = [for (var s = 0; s < n; s++) live(s, style, skip: true, female: female)];
+      final lives = [for (var s = 0; s < n; s++) live(s, style, female: female)];
       watch = null;
       final pros = lives.where((c) => c.pro && _passedAt(c) < 30).toList();
       double mean(num Function(Career) f) => pros.map(f).reduce((a, b) => a + b) / pros.length;
@@ -114,14 +129,18 @@ void main() {
       // ignore: avoid_print
       print('$name: プロ ${pros.length} / 国内優勝 ${wins.toStringAsFixed(1)}（0勝 ${rate((c) => c.wins == 0).round()}% 10勝以上 ${rate((c) => c.wins >= 10).round()}%）'
           ' / 海外優勝あり ${rate((c) => c.majors > 0).round()}% 海外出場あり ${rate((c) => c.bestMajor != null).round()}%'
-          ' / 国内に上がる ${rate((c) => c.records.any((r) => r.event.tier == EventTier.main)).round()}% その年 ${mean((c) => (c.records.where((r) => r.event.tier == EventTier.main).firstOrNull?.age ?? 40)).toStringAsFixed(1)}歳'
+          ' / 国内に上がる ${rate((c) => c.history.any((x) => x[1] == 1)).round()}% その年 ${mean((c) => 15 + (c.history.where((x) => x[1] == 1).firstOrNull?[0] ?? 25)).toStringAsFixed(1)}歳'
+          ' / どん底 ${[for (var k = 0; k < 5; k++) '$k回${rate((c) => min(4, c.waves.length) == k).round()}%'].join(' ')}'
+          ' 不調 ${rate((c) => c.slumps > 0).round()}% けが ${rate((c) => c.hurts > 0).round()}% 復活 ${rate((c) => c.waves.any((w) => w[2] >= 0)).round()}%（優勝で ${rate((c) => c.waves.any((w) => w[3] == 1)).round()}%）'
+          ' / 芯 ${mean((c) => c.hero.traits.length).toStringAsFixed(1)} 決着 ${rate((c) => c.settled).round()}% 氷室 ${mean((c) => c.duels[0][0]).toStringAsFixed(1)}勝${mean((c) => c.duels[0][1]).toStringAsFixed(1)}敗'
           ' / 引退 ${mean((c) => c.age).toStringAsFixed(1)}歳 賞金 ${mean((c) => c.earned).round()}万 残り ${mean((c) => c.money).round()}万 結婚 ${rate((c) => c.married).round()}% 子 ${rate((c) => c.hasChild).round()}%'
           ' / 親の型 ${[for (var k = 0; k < 4; k++) lives.where((c) => c.legacy.kind == k).length]}'
           ' / 1人あたり 月の選択 ${taps ~/ n} 場面 ${beats ~/ n} 自分で戦う大会 ${(fullPlays / n).toStringAsFixed(1)}');
       for (final (lo, hi) in [(18, 22), (23, 27), (28, 32), (33, 37), (38, 42), (43, 50)]) {
-        final r = [for (final c in pros) ...c.records.where((r) => r.event.tier == EventTier.main && r.age >= lo && r.age <= hi)];
+        final r = [for (final c in pros) ...c.history.where((x) => x[1] == 1 && 15 + x[0] >= lo && 15 + x[0] <= hi)];
+        double avg(int i) => r.map((x) => x[i]).reduce((a, b) => a + b) / r.length;
         // ignore: avoid_print
-        if (r.isNotEmpty) print('   $lo-$hi歳 国内 ${r.length} 優勝 ${(r.where((x) => x.rank == 1).length / r.length * 100).toStringAsFixed(1)}% 平均順位 ${(r.map((x) => x.rank).reduce((a, b) => a + b) / r.length).toStringAsFixed(1)}');
+        if (r.isNotEmpty) print('   $lo-$hi歳 国内 ${r.length}年 試合 ${avg(2).toStringAsFixed(1)} 通過 ${avg(3).toStringAsFixed(1)} 年の優勝 ${avg(5).toStringAsFixed(2)} 賞金順位 ${avg(6).toStringAsFixed(1)} 残留 ${(r.where((x) => x[6] <= 60).length / r.length * 100).round()}%');
       }
       return wins;
     }
@@ -134,7 +153,7 @@ void main() {
 
   test('どんな過ごし方でも、途中で保存しても、終わりまで行ける', () {
     for (var s = 0; s < 300; s++) {
-      final c = live(s, anything, save: s.isEven, quit: s % 5 == 0, skip: s % 3 == 0, female: s % 4 < 2);
+      final c = live(s, anything, save: s.isEven, quit: s % 5 == 0, female: s % 4 < 2);
       expect(c.ending == Ending.pro, c.records.any((r) => r.passed && r.event == finalTest));
       expect(c.age, inInclusiveRange(33, 50));
     }
@@ -164,19 +183,41 @@ void main() {
     expect(b.$1, inInclusiveRange(5, 35));
   });
 
-  test('特性が6つあるときは、1つ手放して受け取る', () {
-    final c = Career(Hero.roll(Random(1)).first, random: Random(1))..beats.clear();
-    c.hero.traits.addAll(Trait.values.take(6));
-    c.offer(Trait.fatherLine);
-    expect(c.beats.first.options.length, 7);
-    c.advance(0);
-    expect(c.hero.traits.length, 6);
-    expect(c.hero.traits.first, Trait.fatherLine);
+  test('芯は、素質1つと経験2つまで。古い経験から思い出になる', () {
+    final h = Hero(0, List.filled(12, 50), Shape.low, Nature.calm, Talent.wind);
+    for (final t in [Trait.bigWin, Trait.windSense, Trait.rebirth, Trait.duel]) {
+      h.carry(t);
+    }
+    expect(h.traits, [Trait.windSense, Trait.rebirth, Trait.duel]);
+    expect(h.known, {Trait.bigWin});
+    expect(h.powers, isNot(contains(Trait.bigWin)));
+  });
+
+  test('月ごとに過ごしていた前の版の保存を、季節の頭から続けられる', () {
+    // プロになって3年目の夏の途中。特性は5つ、打ち方を直している最中
+    var c = Career(Hero.roll(Random(5)).first, random: Random(5));
+    final j = c.toJson()
+      ..['v'] = 2
+      ..['traits'] = [0, 4, 9, 13, 11]
+      ..['records'] = [
+        [15, 31, 3, 280, 0, 5],
+        [18, 37, 4, 280, 0, 9],
+        [22, 49, 1, 280, 0, 4],
+      ];
+    for (final k in ['known', 'asked', 'season', 'log', 'trend', 'history', 'waves', 'highs', 'duels']) {
+      j.remove(k);
+    }
+    c = Career.fromJson(jsonDecode(jsonEncode(j)) as Map<String, dynamic>);
+    expect(c.hero.traits, [Trait.windSense]);
+    expect(c.hero.known, {Trait.windproof, Trait.fullSwing, Trait.coachRhythm, Trait.rivalFire});
+    expect(c.duels[0], [3, 0]);
   });
 
   test('課題は3回で乗り越え、力か技のどちらかを選ぶ', () {
     for (final pick in [0, 1]) {
-      final c = Career(Hero.roll(Random(1)).first, random: Random(1))..beats.clear();
+      final c = Career(Hero.roll(Random(1)).first, random: Random(1))
+        ..tournament = null
+        ..beats.clear();
       final issue = Issue(Ability.wedge);
       c.issues.add(issue);
       for (var i = 0; i < 2; i++) {
@@ -196,7 +237,7 @@ void main() {
       if (pick == 0) {
         expect(c.hero[Ability.wedge], greaterThan(before + 7));
       } else {
-        expect(c.hero.traits, contains(Trait.highStop));
+        expect(c.hero.known, contains(Trait.highStop));
       }
     }
   });

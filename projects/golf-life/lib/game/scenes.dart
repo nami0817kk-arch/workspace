@@ -52,6 +52,12 @@ class Scene {
   final List<Option> options;
   final Role role;
 
+  /// その地点の地形。どれにも掛からなければ null。
+  Ground? groundAt(Pt p) => patches
+      .where((x) => x.ground != Ground.green && (p.$1 - x.x) * (p.$1 - x.x) / (x.rx * x.rx) + (p.$2 - x.y) * (p.$2 - x.y) / (x.ry * x.ry) <= 1.3)
+      .firstOrNull
+      ?.ground;
+
   String get text => sceneTexts[id]!.$1;
   String optionText(int i) => sceneTexts[id]!.$2[i];
 }

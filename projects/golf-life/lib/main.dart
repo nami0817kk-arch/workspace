@@ -9,6 +9,7 @@ import 'course.dart';
 import 'game/career.dart';
 import 'game/data.dart';
 import 'save.dart';
+import 'swing.dart';
 import 'text.dart';
 import 'theme.dart';
 import 'year.dart';
@@ -57,7 +58,7 @@ class TitleScreen extends StatelessWidget {
 
   static void _open(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
-  static HeroScreen _fresh() => HeroScreen(random: Random(), legacy: Save.readLegacy());
+  static Widget _fresh() => switch (Save.readLegacy()) { final l? => HeroScreen(random: Random(), legacy: l), null => FirstBall(random: Random()) };
 
   /// 消えるものがあるので、確かめてから [then] へ進む。
   static Future<void> _ask(BuildContext context, String question, VoidCallback then) async {
@@ -143,12 +144,87 @@ class TitleScreen extends StatelessWidget {
       );
 }
 
-class HeroScreen extends StatefulWidget {
-  const HeroScreen({super.key, required this.random, this.legacy});
+/// 1人目の人生の始まり。10歳の、初めての1球。
+class FirstBall extends StatefulWidget {
+  const FirstBall({super.key, required this.random});
   final Random random;
 
-  /// 前の人生から継ぐとき。
-  final Legacy? legacy;
+  @override
+  State<FirstBall> createState() => _FirstBallState();
+}
+
+class _FirstBallState extends State<FirstBall> {
+  bool _female = false, _landed = false;
+  int? _type;
+
+  void _begin(Nature n) {
+    final hero = Hero.first(widget.random, _type!, n)..female = _female;
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => YearScreen(Career(hero, random: widget.random))));
+  }
+
+  static Widget _option(String text, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Panel(onTap: onTap, child: Text(text, style: bold(16, navy))),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final type = _type;
+    return PageFrame(
+      child: LayoutBuilder(
+        builder: (_, box) => type != null && !_landed
+            ? SwingView(Stroke(Move.kid, female: _female, art: 'woods', ok: true, tee: type != 2, low: type == 2), big: true, onDone: () => setState(() => _landed = true))
+            : ListView(key: ValueKey(type), padding: EdgeInsets.zero, children: [
+                ArtHeader(type == null ? (_female ? 'child_f' : 'child') : (_female ? 'summer_f' : 'home'), height: (box.maxHeight * .36).clamp(150, 420)),
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Text(firstBallTitle, style: title(26)),
+                      const SizedBox(height: 6),
+                      if (type == null) ...[
+                        const Text(firstBallText),
+                        const SizedBox(height: 10),
+                        Row(children: [
+                          for (final (i, g) in genders.indexed) ...[
+                            if (i > 0) const SizedBox(width: 8),
+                            Expanded(
+                              child: Panel(
+                                selected: _female == (i == 1),
+                                onTap: () => setState(() => _female = i == 1),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                child: Row(children: [
+                                  Portrait(const ['boy', 'girl'][i], size: 42),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: Text(g, style: bold(14.5))),
+                                ]),
+                              ),
+                            ),
+                          ],
+                        ]),
+                        const SizedBox(height: 14),
+                        Text(firstBallAsk, style: title(18)),
+                        for (final (i, t) in childTexts[0].indexed) _option(t, () => setState(() => _type = i)),
+                      ] else ...[
+                        Text('${firstBallAfter[type]}\n\n$firstBallThen'),
+                        const SizedBox(height: 6),
+                        for (final n in Nature.values) _option(firstBallSay[n.index], () => _begin(n)),
+                      ],
+                    ]),
+                  ),
+                ),
+              ]),
+      ),
+    );
+  }
+}
+
+/// 2代目から。だれが、何を継ぐか。
+class HeroScreen extends StatefulWidget {
+  const HeroScreen({super.key, required this.random, required this.legacy});
+  final Random random;
+  final Legacy legacy;
 
   @override
   State<HeroScreen> createState() => _HeroScreenState();
@@ -158,13 +234,13 @@ class _HeroScreenState extends State<HeroScreen> {
   late final _heroes = Hero.roll(widget.random);
   int _picked = 0;
   bool _female = false;
-  late bool _pupil = !(widget.legacy?.child ?? false);
+  late bool _pupil = !widget.legacy.child;
   late Trait? _gift = _gifts.firstOrNull;
-  late final _gifts = [for (final i in widget.legacy?.traits ?? const <int>[]) Trait.values[i]];
+  late final _gifts = [for (final i in widget.legacy.traits) Trait.values[i]];
 
   void _begin() {
     final hero = _heroes[_picked]..female = _female;
-    if (widget.legacy case final l?) hero.inherit(l, pupil: _pupil, gift: _gift);
+    hero.inherit(widget.legacy, pupil: _pupil, gift: _gift);
     Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => YearScreen(Career(hero, random: widget.random))));
   }
 
@@ -196,23 +272,20 @@ class _HeroScreenState extends State<HeroScreen> {
   Widget build(BuildContext context) {
     final l = widget.legacy;
     // 特性の名前にも、隣に立つ人の呼び名が入る（「母の読み」など）
-    final next = Hero.roll(Random(0)).first;
-    if (l != null) next.inherit(l, pupil: _pupil);
+    final next = Hero.roll(Random(0)).first..inherit(l, pupil: _pupil);
     return PageFrame(
         child: SafeArea(
           child: Column(children: [
             Expanded(
               child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 8), children: [
-                Text(l == null ? chooseHero : chooseHeir, style: title(27)),
-                Text(l == null ? chooseHeroNote : '$chooseHeirNote（${heirHome(l.home.label)}）', style: small),
+                Text(chooseHeir, style: title(27)),
+                Text('$chooseHeirNote（${heirHome(l.home.label)}）', style: small),
                 const SizedBox(height: 14),
-                if (l != null) ...[
-                  Text(whoHeading, style: title(17)),
-                  _pair([
-                    if (l.child) (l.female ? 'elder_f' : 'elder', heirChild, heirChildNote, !_pupil, () => _pupil = false),
-                    (l.female ? 'elder_f' : 'elder', heirPupil, heirPupilNote, _pupil, () => _pupil = true),
-                  ]),
-                ],
+                Text(whoHeading, style: title(17)),
+                _pair([
+                  if (l.child) (l.female ? 'elder_f' : 'elder', heirChild, heirChildNote, !_pupil, () => _pupil = false),
+                  (l.female ? 'elder_f' : 'elder', heirPupil, heirPupilNote, _pupil, () => _pupil = true),
+                ]),
                 Text(genderHeading, style: title(17)),
                 _pair([
                   ('boy', genders[0], '', !_female, () => _female = false),
@@ -236,7 +309,7 @@ class _HeroScreenState extends State<HeroScreen> {
                 for (final (i, h) in _heroes.indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Panel(selected: i == _picked, onTap: () => setState(() => _picked = i), child: HeroCard(h, showHome: l == null)),
+                    child: Panel(selected: i == _picked, onTap: () => setState(() => _picked = i), child: HeroCard(h)),
                   ),
               ]),
             ),
@@ -251,9 +324,8 @@ class _HeroScreenState extends State<HeroScreen> {
 }
 
 class HeroCard extends StatelessWidget {
-  const HeroCard(this.hero, {super.key, this.showHome = true});
+  const HeroCard(this.hero, {super.key});
   final Hero hero;
-  final bool showHome;
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -261,7 +333,6 @@ class HeroCard extends StatelessWidget {
         Text(hero.note, style: small),
         const SizedBox(height: 8),
         for (final (k, v, note) in [
-          if (showHome) (homeHeading, hero.home.label, hero.home.note),
           (strengths, hero.best.map((a) => a.label).join(separator), ''),
           (shapeHeading, hero.shape.label, hero.shape.note),
           (natureHeading, hero.nature.label, hero.nature.note),
