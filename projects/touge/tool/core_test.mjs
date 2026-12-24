@@ -18,7 +18,7 @@ function choose(s, rng, how) {
 /* レースの選び方: support=支える self=自分だけ勝ちに行く random=でたらめ */
 const STYLES = { support: ['smart', 'support'], self: ['smart', 'self'], light: ['light', 'support'], random: ['random', 'random'], rest: ['rest', 'support'] };
 function play(rng, style, plan = 'plain') {
-  const [how, ride] = STYLES[style], s = C.newGame('', pick(rng, Object.keys(C.TYPES)), rng, plan); s.roles = []; s.wins = { bet: 0, hit: 0, arcs: 0, rest: 0, hurt: 0 };
+  const [how, ride] = STYLES[style], s = C.newGame('', pick(rng, Object.keys(C.TYPES)), rng, plan); s.roles = []; s.seen = { omen: 0, dnf: 0, skill: 0, read: [], beats: [], final: [] }; s.wins = { bet: 0, hit: 0, arcs: 0, rest: 0, hurt: 0 };
   const talk = (e, who) => {
     const o = style === 'random' ? pick(rng, e.opts) : e.opts.find(o => o.bet && C.odds(s, o) >= .5) || e.opts.find(o => !o.bet) || e.opts[0], r = C.settle(s, style === 'random' || o.bet ? o : pick(rng, e.opts.filter(o => !o.bet)), rng);
     assert.ok(r.r); if (r.ok !== undefined) { s.wins.bet++; s.wins.hit += r.ok; } C.meet(s, who, e.ti);
@@ -40,16 +40,20 @@ function play(rng, style, plan = 'plain') {
 function race(s, id, rng, style) {
   const r = C.startRace(s, id, rng), R = C.RACES[id]; let last = {}, res = {};
   if (r.role) s.roles.push(s.year + r.role);
-  for (const b of [...C.beatsOf(r), ...(C.finalOf(r) ? [C.finalOf(r)] : [])]) {
-    const all = b.opts.filter(o => C.able(s, r, o)); assert.ok(all.length >= 2, R.name + b.q + r.role);
+  for (let b; (b = C.nextBeat(s, r));) {
+    const all = b.opts.filter(o => C.able(s, r, o)); assert.ok(all.length >= 2, R.name + b.q + r.role); const place = C.placeOf(s, r); assert.ok(place >= 1 && place <= R.field);
+    if (b.final) s.seen.final.push(place); if (b.omen) s.seen.omen++;
+    if (all[0].tac || all[0].plan || b.omen) { const o = style === 'random' ? pick(rng, all) : all[0].tac ? all.reduce((a, o) => o.v > a.v ? o : a) : b.omen ? all[0] : rng() < .7 ? all.find(o => o.plan === r.plan) : pick(rng, all); const q = C.decide(s, r, o, 'low', rng); assert.ok(q.text); if (o.plan) s.seen.read.push(r.mark); continue; }
     const want = r.role === 'ace' ? all.filter(o => o.mode !== 'lead') : style === 'support' ? all.filter(o => o.job) : style === 'self' ? all.filter(o => o.disobey || !o.job) : all;
     const use = want.length ? want : all;
     last = style === 'random' ? pick(rng, use) : use.reduce((a, o) => C.chance(s, r, o, 'mid') + rng() * .4 > C.chance(s, r, a, 'mid') + rng() * .4 ? o : a);
     const p = C.chance(s, r, last, 'mid'); assert.ok(p > 0 && p < 1);
+    s.seen.beats.push(b.q); if (last.skill) s.seen.skill++;
     res = C.decide(s, r, last, r.legs > 45 ? 'mid' : 'low', rng);
     if (!last.mode) assert.ok(res.text); assert.ok(r.legs >= 0 && !(r.team < 0));
   }
   const f = C.finish(s, r, last, res.ok, rng);
+  if (f.dnf) { s.seen.dnf++; assert.equal(f.me, undefined); }
   assert.ok(f.me === undefined || Number.isInteger(f.me) && f.me >= 1 && f.me <= R.field, JSON.stringify(f));
   if (f.ace) assert.notEqual(f.ace, f.me);
 }
@@ -61,6 +65,7 @@ function report(name, a) {
   console.log(`\n[${name}] 能力 ${avg(power)} 最高 ${avg(s => Math.max(...Object.values(s.ab)))} 特技 ${avg(s => s.own.length)}（金${avg(s => s.own.filter(i => s.gold.includes(i)).length)}） 癖 ${avg(s => s.bad.length)} 信頼 ${avg(s => s.trust)} 支えた点 ${avg(s => s.support)} 余り ${avg(s => sum(Object.values(s.pt)))}`);
   console.log(` 休み ${avg(s => s.wins.rest)} けが ${avg(s => s.wins.hurt)} 賭け ${avg(s => s.wins.bet)}（当たり ${avg(s => s.wins.hit)}） 人の話 ${avg(s => s.wins.arcs)} 最後まで ${avg(s => Object.keys(s.arc).filter(k => s.arc[k] >= C.ARC[k].length).length)}人`);
   console.log(' 短いレース% ' + ['may', 'rookie', 'spring1', 'region2', 'city', 'spring2', 'region3'].map(i => pc(s => (res(s, i) || {}).good)).join(' '));
+  console.log(` 不運 ${avg(s => s.seen.omen)}回 棄権 ${mean(a, s => s.seen.dnf).toFixed(2)}回 特技の選択 ${avg(s => s.seen.skill)}回 読み当たり ${pc(s => s.seen.read.filter(x => x > 0).length * 2 > s.seen.read.length)}% 最後の前の順位 ${avg(s => sum(s.seen.final) / (s.seen.final.length || 1))} 場面の種類 ${avg(s => new Set(s.seen.beats).size)}`);
   for (const y of [1, 2, 3]) { const n = y > 1 ? y : '', nat = a.filter(s => res(s, 'nat' + n)), q = f => Math.round(rate(nat, s => f(res(s, 'nat' + n))) * 100);
     console.log(` ${y}年 県予選: エース${pc(s => s.roles.includes(y + 'ace'))}% 補欠${pc(s => s.roles.includes(y + 'sub'))}% 通過${pc(s => res(s, 'pref' + n).good)}% | 全国: 入賞${q(o => o.good)}% 自分1位${q(o => o.me === 1)}% 仲間1位${q(o => o.ace === 1)}%`); }
   console.log(` 進路: 欧州${pc(s => C.offers(s).europe)}% 国内プロ${pc(s => C.offers(s).pro)}% 三枝がプロ${pc(s => s.f.ace === 'pro')}%`);

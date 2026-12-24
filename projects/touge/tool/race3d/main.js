@@ -1,6 +1,9 @@
 // 勝負どころの3D。画面側（ui.js）からは window.Scene3D だけを使う。
 //   const scene = await Scene3D.make(canvas, 重ねる絵の canvas)
-//   await scene.play({ type: 'attack' | 'lead' | 'follow' | 'duel', env: 'clear' | 'rain' | 'fog' | 'high' | 'sunset', win, ok, withAce, ace: 'ace' | 'hayase' | …, rival: 'kiryu' | 'kurosawa', rivalName, aceName, meName, senior, say, cut, hud, se })
+//   await scene.play({ type, env: 'clear' | 'rain' | 'fog' | 'high' | 'sunset', ok, from, to, rank, field, me, withAce, ace: 'ace' | 'hayase' | …, rival: 'kiryu' | 'kurosawa', rivalName, aceName, meName, senior, say, cut, hud, se })
+//   type 途中: rise 前へ上がる / hold 集団の中で耐える / crack ちぎれかける / wind エースの前で風を受ける / follow 相手の仕掛けを追う（from が後ろなら集団の中から）
+//        最後: self 自分で走る（rank と from で、仕掛ける・追い抜く・入賞争い・集団・1人 に分かれる。sprint なら直線勝負） / lead エースを送り出す（rank はエースの順位）
+//   from=場面の前の順位 to=あとの順位 rank=最後の順位
 // 時刻 t は秒。スローのあいだは t もゆっくり進む。
 import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
@@ -24,23 +27,65 @@ const CLOTHES = [[0xffffff, 0xf4a259], [0xf4a259, 0xffffff], [0x5fa8d3, 0xffffff
 
 /* ---------- 場面。act は時刻ごとの [前後のずれ(m), 横の位置]。shots は [時刻, 見せ方, だれを] ---------- */
 const K = (...a) => a;
+const LANE = [[[1.4, 1.8], .95], [[.3, .1], -1], [[-.9, -.6], 1.05], [[2.9, 2.6], -.75], [[-2.1, -1.9], -.55], [[3.9, 4.2], .45]]; // 集団の中。主人公のまわりの6人の [始めと終わりの前後, 横]
+const crowd = (end, back = 0) => Object.fromEntries(LANE.map(([[a, b], u], i) => [i, [K([0, a - back], [end * .5, (a + b) / 2 + .35 * (i % 2 ? 1 : -1) - back], [end, b - back], [end + 4, b * 1.6 - back]), K([0, u], [end, u])]]));
 function script(o) {
-  const w = o.win, ok = o.ok, R = o.rivalName, A = o.aceName, col = o.rival === 'kiryu' ? '紫' : '黄緑';
-  if (o.type === 'attack') return { end: 20, goal: 1, split: .5, hv: K([0, 5.5], [2.2, 9.2], [8, 8.4], [14, 7.8], [17, 9.3], [20, 10.2]), win: w ? 0 : 1, focus: () => 0, slow: [[1.25, 1.6, .32]], go: { 0: .9, 1: 5.2 },
+  if (o.type === 'self') { const n = o.rank; return script({ ...o, win: n === 1, type: n > o.field * .4 && n > 10 ? 'alone' : n > 10 ? 'bunch' : n > 3 ? 'points' : o.sprint ? 'duel' : o.from > 3 ? 'hunt' : 'attack' }); }
+  if (o.type === 'lead') o = { ...o, win: o.rank === 1 };
+  const w = o.win, ok = o.ok, R = o.rivalName, A = o.aceName, col = o.rival === 'kiryu' ? '紫' : '黄緑', me = o.meName, n = o.rank;
+  const third = (a, b) => n === 3 ? { ext: { 3: [a, b] } } : {}; // 3位のときだけ、もう1人が前に出る
+  if (o.type === 'attack') return { end: 20, goal: 1, ...third(K([0, -3], [6, -9], [14, -7], [17, -2], [19.2, .9], [20, 2.2], [24, 5]), K([0, -.95], [16, 1.3], [24, 1.3])), split: .5, hv: K([0, 5.5], [2.2, 9.2], [8, 8.4], [14, 7.8], [17, 9.3], [20, 10.2]), win: w ? 0 : 1, focus: () => 0, slow: [[1.25, 1.6, .32]], go: { 0: .9, 1: 5.2 },
     act: { 0: [K([0, 0]), K([0, .7], [1.4, 1.2], [5, .4], [20, .55])], 1: [w ? K([0, -1.6], [1.6, -2.4], [5, -9], [8, -11.5], [12, -8.5], [16, -3.2], [20, -.9], [24, -1.4]) : K([0, -1.6], [1.6, -2.4], [5, -8], [8, -9.5], [12, -6], [16, -2], [18.4, .1], [20, 1.4], [24, 3]), K([0, -.25], [12, -.3], [16, -.5], [20, -.6])] },
     cuts: [[.15, 1.2, 'H', '行くぞ！'], [5.5, 6.8, 'R', '逃がすか']], shots: [[0, 'face', 0], [1.2, 'launch', 0], [3.0, 'back', 0], [5.4, 'face', 1], [6.9, 'side', 0], [9.4, 'air', 0], [11.9, 'foot', 0], [12.8, 'chase', 0], [15.1, 'face', 0], [16.3, 'front', 0], [19.2, 'line', 0]],
-    talk: [[0, '行った！ 緑のジャージが、集団から飛び出した！'], [3, '立ちこぎでぐんぐん離す。後ろはついて行けない！'], [5.4, 'いや、' + col + 'が動いた。' + R + 'が追ってくる！'], [9.4, 'つづら折りの先に、山頂の旗が見えてきた。'], [12.8, '差が詰まる！ 残りの脚は、もうわずか！'], [17, w ? '並ぶか、逃げ切るか！' : '並んだ！ ' + col + 'が横に並んだ！'], [20, w ? '逃げ切ったぁー！ ' + o.meName + 'が、峠を制した！' : 'ゴール直前、' + col + 'がかわした…！']] };
-  if (o.type === 'lead') return { end: 20, goal: 1, split: .5, hv: K([0, 6], [7, 7.6], [9, 9.6], [14, 8.3], [20, 10.2]), win: w ? 5 : 1, focus: t => t < 7.9 ? 0 : 5, slow: [[9.1, 9.45, .32]], go: { 0: .6, 5: 8.7, 1: 9.4 }, fade: { 0: 9 },
-    act: { 0: [K([0, 0], [7.5, 0], [12, -10], [20, -34], [24, -46]), K([0, .3], [7, .3], [9, -.6])], 5: [K([0, -1.9], [7, -1.9], [9.2, 1.5], [12, 1], [20, 0]), K([0, .3], [6.6, .35], [8, 1.3], [11, .6], [20, .55])], 1: [w ? K([0, -4], [7.5, -3.8], [10, -5.5], [14, -5], [17, -2], [20, -.9], [24, -1.4]) : K([0, -4], [7.5, -3.8], [10, -5], [14, -3.6], [18, -.2], [20, 1.4], [24, 3]), K([0, -.5], [7, -.5], [20, -.6])] },
-    cuts: [[.15, 1.3, 'H', o.senior ? '先輩、乗って！' : '乗れ！'], [7.95, 9.05, 'A', 'あとは任せろ']], shots: [[0, 'face', 0], [1.4, 'front', 0], [3.8, 'side', 0], [6.0, 'foot', 0], [6.8, 'back', 0], [7.9, 'face', 5], [9.1, 'launch', 5], [11, 'air', 5], [13.3, 'chase', 5], [15.2, 'face', 5], [16.4, 'front', 5], [19.2, 'line', 5]],
-    talk: [[0, '緑が動いた！ ' + o.meName + 'が、' + A + 'を引いて上がっていく！'], [3.8, '全部使い切るつもりだ。後ろは一列に伸びた！'], [7.9, '出た！ ' + A + 'が発射された！'], [11, col + 'の' + R + 'が追う。残り200メートル！'], [15.2, '並ぶ、並ぶ、どっちだ！'], [20, w ? A + 'だぁー！ 緑のジャージが、山頂で両手を上げた！' : '届かない…！ 先に越えたのは' + col + '！']] };
-  if (o.type === 'duel') return { end: 13, goal: 1, duel: 1, split: -1, hv: K([0, 7.8], [2, 10.6], [8, 12.2], [13, 14.2]), win: w ? 0 : 1, focus: () => 0, slow: [], go: { 0: 0, 1: 0 },
+    talk: [[0, '行った！ 緑のジャージが、集団から飛び出した！'], [3, '立ちこぎでぐんぐん離す。後ろはついて行けない！'], [5.4, 'いや、' + col + 'が動いた。' + R + 'が追ってくる！'], [9.4, 'つづら折りの先に、山頂の旗が見えてきた。'], [12.8, '差が詰まる！ 残りの脚は、もうわずか！'], [17, w ? '並ぶか、逃げ切るか！' : '並んだ！ ' + col + 'が横に並んだ！'], [20, w ? '逃げ切ったぁー！ ' + o.meName + 'が、峠を制した！' : 'ゴール直前、' + col + 'がかわした…！ ' + me + 'は、' + n + '位！']] };
+  if (o.type === 'lead') {
+    const far = n > 3;
+    return { end: 20, goal: 1, split: .5, hv: K([0, 6], [7, 7.6], [9, 9.6], [14, 8.3], [20, 10.2]), win: w ? 5 : 1, focus: x => x < 7.9 || x > 10.9 && x < 13.6 ? 0 : 5, slow: [[9.1, 9.45, .32]], go: { 0: .6, 5: 8.7, 1: 9.4 }, fade: { 0: 9 }, ...(far ? { rank: [o.from, n], cross: { 1: 17.4 }, ext: { 0: [K([0, 9], [9, 7], [15, 3], [20, 1.6], [24, 4]), K([0, .95], [24, .95])], 1: [K([0, 11], [9, 9], [15, 5], [20, 3], [24, 6]), K([0, -.8], [24, -.8])], 3: [K([0, 6], [9, 4], [14, .4], [17, -1.2], [20, -2.2], [24, -2.6]), K([0, -1.2], [24, -1.2])] } } : third(K([0, -6], [12, -7], [17, -2], [19.4, .9], [20, 2], [24, 5]), K([0, 1.5], [24, 1.5]))),
+      act: { 0: [K([0, 0], [7.5, 0], [12, -9], [14, -15], [20, -34], [24, -46]), K([0, .3], [7, .3], [9, -.6])], 5: [K([0, -1.9], [7, -1.9], [9.2, 1.5], [12, 1], [20, 0]), K([0, .3], [6.6, .35], [8, 1.3], [11, .6], [20, .55])],
+        1: [far ? K([0, 14], [10, 20], [20, 24], [24, 28]) : w ? K([0, -4], [7.5, -3.8], [10, -5.5], [14, -5], [17, -2], [20, -.9], [24, -1.4]) : K([0, -4], [7.5, -3.8], [10, -5], [14, -3.6], [18, -.2], [20, 1.4], [24, 3]), K([0, -.5], [7, -.5], [20, -.6])] },
+      cuts: [[.15, 1.3, 'H', o.senior ? '先輩、乗って！' : '乗れ！'], [7.95, 9.05, 'A', 'あとは任せろ'], [11.1, 12.4, 'H', '行けぇー！']], shots: [[0, 'face', 0], [1.4, 'front', 0], [3.8, 'side', 0], [6.0, 'foot', 0], [6.8, 'back', 0], [7.9, 'face', 5], [9.1, 'launch', 5], [11, 'face', 0], [12.4, 'back', 0], [13.6, 'chase', 5], [15.2, 'face', 5], [16.4, 'front', 5], [19.2, 'line', 5]],
+      talk: [[0, '緑が動いた！ ' + me + 'が、' + A + 'を引いて上がっていく！'], [3.8, far ? '前を行くのは' + R + '。差は大きいが、まだ数人が射程に見える！' : '全部使い切るつもりだ。後ろは一列に伸びた！'], [7.9, '出た！ ' + A + 'が発射された！'], [11, '脚を使い切った' + me + 'が、道の先を見つめる。遠ざかっていく、' + A + 'の背中！'], [13.6, far ? A + 'が前の数人に迫る。1つでも上へ！' : col + 'の' + R + 'が来た。残り200メートル！'], [15.8, far ? '1人かわした！ まだ踏む！' : '並ぶ、並ぶ、どっちだ！'],
+        [20, w ? A + 'だぁー！ 緑のジャージが、山頂で両手を上げた！' : far ? A + 'は、' + n + '位でゴール！' : '届かない…！ ' + A + 'は、' + n + '位！'], [21.6, me + 'も、' + o.me + '位でゴール。もう、ハンドルを握るのがやっとだ。']] };
+  }
+  if (o.type === 'hunt') return { end: 17, goal: 1, split: 3.2, ...third(K([0, 9], [8, 8], [14, 3], [17, 1.8], [21, 4]), K([0, 1.2], [21, 1.2])), hv: K([0, 6.4], [3.2, 6.6], [5, 8.8], [11, 8.2], [14, 9.4], [17, 10.2]), win: w ? 0 : 1, focus: () => 0, slow: [[3.2, 3.55, .3]], go: { 0: 3.1, 1: 0 }, glance: { 1: [6.7, 8, -.7] },
+    act: { 0: [K([0, 0]), K([0, .1], [4, .5], [17, .5])], 1: [w ? K([0, 9], [5, 9.5], [10, 5], [13.6, 1.4], [15.6, -.1], [17, -.9], [21, -1.6]) : K([0, 9], [5, 9.5], [10, 6], [14, 2.8], [17, 1.1], [21, 2.6]), K([0, -.3], [21, -.55])] },
+    cuts: [[2, 3.1, 'H', 'まだ、届く！'], [6.8, 7.9, 'R', '…来たか']], shots: [[0, 'back', 0], [2, 'face', 0], [3.15, 'launch', 0], [4.9, 'air', 0], [6.7, 'face', 1], [8.1, 'chase', 0], [10.6, 'foot', 0], [11.4, 'back', 0], [13.2, 'face', 0], [14.3, 'front', 0], [16.2, 'line', 0]],
+    talk: [[0, o.from + '番手の' + me + '。先頭は、ずっと上だ。'], [3.15, '出た！ ' + me + 'が、1人で前を追う！'], [6.7, R + 'が振り返った。緑が、近づいてくる！'], [10.6, '差が詰まる。5メートル、4メートル！'], [14.3, w ? '並んだ！ そして、前へ！' : 'あと少し！ その少しが、遠い！'], [17, w ? '逆転だぁー！ ' + me + 'が、最後の最後でつかまえた！' : '追い上げは、ここまで。' + me + 'は、' + n + '位！']] };
+  if (o.type === 'points') return { end: 15, goal: 1, split: 0, only: 1, hv: K([0, 6.4], [6, 7.2], [11, 7.8], [15, 9.4]), win: 1, cross: { 1: 12 }, rank: [o.from, n], after: { calm: .5, gasp: .6 }, focus: () => 0, slow: [], go: { 0: 4.6, 1: 0 },
+    act: { 0: [K([0, 0]), K([0, .1], [15, .1])], 1: [K([0, 22], [15, 25], [19, 29]), K([0, -.2])] }, ext: { 0: [K([0, 4.6], [8, 3.2], [13, 1.9], [15, 1.3], [19, 3]), K([0, .95])], 1: [K([0, 6.4], [10, 4.4], [15, 2.9], [19, 6]), K([0, -.9])], 3: [K([0, 2.4], [7, .9], [10.5, -.7], [15, -1.9], [19, -2.4]), K([0, -.95])], 5: [K([0, 8.6], [15, 5], [19, 9]), K([0, .35])], 2: [K([0, -2.2], [15, -2.8], [19, -3]), K([0, .8])] },
+    cuts: [[2.4, 3.7, 'H', '1つでも、前へ…！']], shots: [[0, 'back', 0], [2.4, 'face', 0], [3.8, 'chase', 0], [6.2, 'side', 0], [8.6, 'foot', 0], [9.4, 'back', 0], [11.6, 'face', 0], [12.7, 'front', 0], [14.2, 'line', 0]],
+    talk: [[0, '先頭は、もう旗のすぐ下だ。' + me + 'の前には、まだ数人の背中。'], [3.8, '優勝争いの後ろにも、もう1つの戦いがある！'], [7, '並ぶ、並ぶ……1人、かわした！'], [11.6, '山頂で歓声が上がった。先頭が、いまゴール！'], [15, me + 'は、' + n + '位でゴール！']] };
+  if (o.type === 'bunch') return { end: 12, goal: 1, split: 0, only: 1, hide: 1, hv: K([0, 6], [6, 6.6], [12, 9]), win: -1, rank: [o.from, n], after: { calm: .6, gasp: .5 }, focus: () => 0, slow: [], go: { 0: 7.5 }, act: { 0: [K([0, 0]), K([0, .02])], 1: [K([0, 60]), K([0, 0])] }, ext: crowd(12),
+    cuts: [[4.2, 5.4, 'H', '抜けられない…！']], shots: [[0, 'pass', 0], [2, 'side', 0], [4.2, 'face', 0], [5.5, 'back', 0], [8, 'low', 0], [9.8, 'front', 0], [11.2, 'line', 0]],
+    talk: [[0, '先頭は行ってしまった。大きな集団が、ひとかたまりで登ってくる。'], [4.2, '前も、横も、人の壁。' + me + 'は、その真ん中だ。'], [8, '最後の直線。全員が、いっせいに腰を上げる！'], [12, '集団がなだれこむ！ ' + me + 'は、' + n + '位。']] };
+  if (o.type === 'alone') return { end: 13, goal: 1, split: 0, only: 1, hide: 1, cad: .95, hv: K([0, 4.4], [8, 4], [13, 4.9]), win: -1, rank: [o.from, n], after: { gasp: .8 }, focus: () => 0, slow: [], go: { 0: 9.5 }, act: { 0: [K([0, 0]), K([0, .3], [3, -.25], [6, .3], [9, -.15], [13, 0])], 1: [K([0, 60]), K([0, 0])] },
+    cuts: [[6.4, 7.8, 'H', 'まだ…踏める']], shots: [[0, 'air', 0], [1.6, 'side', 0], [3.6, 'back', 0], [5.4, 'foot', 0], [6.4, 'face', 0], [8.2, 'back', 0], [10, 'front', 0], [12, 'line', 0]],
+    talk: [[0, '集団は、もう見えない。道の上には、' + me + 'が1人だけ。'], [5, '聞こえるのは、自分の息と、チェーンの音。'], [8.2, '沿道の拍手が、ゆっくり近づいてくる。'], [13, n + '位。' + me + 'は、最後まで足をつかなかった。']] };
+  /* 途中の場面 */
+  const mid = { goal: 0, split: 0, only: 1, win: -1, focus: () => 0, slow: [], rank: [o.from, o.to] }, tell = o.to + '番手';
+  if (o.type === 'rise') return { ...mid, end: 9, hv: K([0, 6.4], [3, 7.6], [9, 7.6]), go: { 0: 1.4 }, act: { 0: [K([0, 0]), K([0, -.1], [3, .05], [9, 0])], 1: [K([0, 13], [9, 6]), K([0, -.3])] },
+    ext: { 0: [K([0, 2.4], [3, .8], [9, -6]), K([0, .98])], 1: [K([0, 3.2], [3.3, -.2], [4.6, -2.2], [9, -6]), K([0, -.98])], 2: [K([0, 5.4], [6, .6], [9, -2.2]), K([0, 1])], 3: [K([0, 6.9], [7.6, .5], [9, -.7]), K([0, -1])], 5: [K([0, 9.4], [9, 2.8]), K([0, .55])], 4: [K([0, -2.4], [9, -9]), K([0, .4])] },
+    cuts: [[3.1, 4.2, 'H', '前へ！']], shots: [[0, 'pass', 0], [1.5, 'back', 0], [3.1, 'face', 0], [4.3, 'side', 0], [6.2, 'back', 0], [7.7, 'front', 0]], talk: [[0, '集団の' + o.from + '番手。' + me + 'が、腰を上げた。'], [3.1, 'すき間をぬって、1人、また1人とかわしていく！'], [7, 'いま、' + tell + '。先頭の背中が、見える所まで来た！']] };
+  if (o.type === 'hold') return { ...mid, end: 8, hv: K([0, 6.4], [4, 7.4], [8, 7.4]), go: { 0: 4.6 }, act: { 0: [K([0, 0]), K([0, .02])], 1: [K([0, 8.5], [8, 8.5]), K([0, -.2])] }, ext: crowd(8),
+    cuts: [[4.4, 5.5, 'H', '離れない！']], shots: [[0, 'pass', 0], [1.9, 'side', 0], [4.3, 'face', 0], [5.6, 'back', 0], [7, 'low', 0]], talk: [[0, '集団の真ん中。前も横も、人の壁だ。'], [2.6, '速さが、じわりと上がる。1人ずつ、息が荒くなる。'], [5.6, '耐えた。' + me + 'は、まだ' + tell + 'にいる。']] };
+  if (o.type === 'crack') return { ...mid, end: 8.6, hv: K([0, 6.6], [3, 6.2], [8.6, 5.8]), go: { 0: .8 }, fail: 3.4, act: { 0: [K([0, 0]), K([0, .1], [4, -.1], [8.6, .1])], 1: [K([0, 6], [8.6, 15]), K([0, -.2])] },
+    ext: { 0: [K([0, 1.6], [2.5, 1.9], [4.4, 1.5], [8.6, 5.4]), K([0, .85])], 1: [K([0, 1.1], [2.5, 1.7], [4.4, 1.3], [8.6, 4.8]), K([0, -.95])], 2: [K([0, 3], [8.6, 7.4]), K([0, .7])], 3: [K([0, 3.6], [8.6, 8.6]), K([0, -.7])], 5: [K([0, 5], [8.6, 11]), K([0, .5])], 4: [K([0, -1.8], [4, -4], [8.6, -9]), K([0, .6])] },
+    cuts: [[3.9, 5.1, 'H', '離れるな…！']], shots: [[0, 'side', 0], [2, 'back', 0], [3.8, 'face', 0], [5.2, 'foot', 0], [6, 'back', 0], [7.6, 'face', 0]], talk: [[0, '集団の速さが上がった。' + me + 'の前に、すき間があく。'], [2.8, '離れる。戻る。また、離れる。'], [6, 'じりじりと下がって、' + tell + '。それでも、踏むのをやめない。']] };
+  if (o.type === 'wind') return { ...mid, with: 5, end: 9, hv: K([0, 7], [9, 8]), go: { 0: 99 }, fail: ok ? 0 : 4.6, act: { 0: [K([0, 0]), K([0, .1], [9, .1])], 5: [K([0, -1.95], [9, ok ? -1.95 : -2.2]), K([0, .1], [9, .12])], 1: [ok ? K([0, -5.6], [9, -6.4]) : K([0, -5.6], [5, -4], [9, 3.5]), K([0, -.6], [9, -.95])] },
+    ext: { 0: [ok ? K([0, -4], [9, -4.6]) : K([0, -4], [5, -2], [9, 5.4]), K([0, .5], [5, 1.1])], 1: [ok ? K([0, -7.4], [9, -9]) : K([0, -7.4], [6, -4], [9, 1.4]), K([0, .3], [5, -1])], 3: [K([0, -9], [9, ok ? -12 : -3]), K([0, -.3])], 2: [K([0, -10.8], [9, ok ? -15 : -5]), K([0, .5])], 5: [K([0, -12.6], [9, ok ? -18 : -7]), K([0, -.1])] },
+    cuts: [[1.9, 3.2, 'H', o.senior ? '前、行きます！' : '後ろにいろ！'], ...(ok ? [[6.1, 7.3, 'A', '助かる！']] : [])], shots: [[0, 'front', 0], [1.9, 'face', 0], [3.3, 'side', 0], [5, 'back', 0], ...(ok ? [[6, 'face', 5], [7.4, 'front', 0]] : [[6, 'face', 0], [7.4, 'side', 0]])],
+    talk: [[0, '先頭に出たのは、緑の' + me + '。' + A + 'の前で、風を全部受ける！'], [3.3, 'すぐ後ろの' + A + 'は、まだ一度も風に当たっていない。'], [6, ok ? A + 'は' + tell + '。脚を残したまま、前へ運んでいく！' : '風に押し戻される。それでも、' + A + 'の前だけは譲らない。']] };
+  if (o.from > 6) return { ...mid, end: 10.6, hv: K([0, 6.4], [4.2, 6.4], [6, 7.6], [10.6, 7.4]), slow: [[4.15, 4.45, .3]], go: { 1: 3.9, 0: 5.1, 5: 5.1 }, fail: ok ? 0 : 7.4, act: { 0: [K([0, 0]), K([0, 0])], 1: [K([0, 7.6], [4, 7.8], [5.7, 12.5], [7.9, ok ? 9 : 15], [10.6, ok ? 5 : 21]), K([0, .2], [10.6, -.2])], ...(o.withAce ? { 5: [K([0, -2.1]), K([0, .05])] } : {}) },
+    ext: { 0: [K([0, 1.9], [5, 1.8], [10.6, ok ? -5.4 : 2.8]), K([0, .98])], 1: [K([0, 3], [5.4, 2.8], [10.6, ok ? -3.4 : 3.6]), K([0, -.98])], 3: [K([0, 4.6], [6, 4], [10.6, ok ? -1.2 : 5]), K([0, .95])], 5: [K([0, 5.8], [6, 5.4], [10.6, ok ? 1.6 : 6.4]), K([0, -.85])], 2: [K([0, -1.2], [10.6, -8]), K([0, -.95])], 4: [K([0, -3.6], [10.6, -11]), K([0, .8])] },
+    cuts: [[1.9, 3.3, 'R', 'ここまで来られるか'], [5.45, 6.6, 'H', ok ? '通してくれ！' : 'くそっ、遠い…！']], shots: [[0, 'back', 0], [1.8, 'face', 1], [3.35, 'foot', 1], [4.15, 'launch', 1], [5.35, 'face', 0], [6.6, 'back', 0], [8.6, ok ? 'side' : 'face', 0], [9.6, 'front', 0]],
+    talk: [[0, '集団の' + o.from + '番手。先頭の' + R + 'は、人の壁の向こうだ。'], [1.8, R + 'が、一度だけ振り返った。'], [4.15, R + 'が仕掛けた！ 集団の前が、一瞬で割れる！'], [5.4, me + 'は、まだ後ろ。人の間をぬって追う！'], [8.2, ok ? '抜けた！ ' + col + 'の背中まで、あと少し！' : '道があかない。' + col + 'の背中が、小さくなっていく…！']] };
+  if (o.type === 'duel') return { end: 13, goal: 1, ...third(K([0, -4], [8, -1.6], [11, -.4], [13, .7], [16, 2]), K([0, 1.4], [16, 1.4])), duel: 1, split: -1, hv: K([0, 7.8], [2, 10.6], [8, 12.2], [13, 14.2]), win: w ? 0 : 1, focus: () => 0, slow: [], go: { 0: 0, 1: 0 },
     act: { 0: [w ? K([0, -.5], [2.5, -1], [6, -.5], [10, -.25], [12.4, -.1], [13, .02]) : K([0, 0], [2.5, .4], [6, .25], [10, .1], [13, -.02]), K([0, .55], [13, .5])], 1: [w ? K([0, .9], [2.5, .5], [6, .35], [10, .12], [12.4, 0], [13, -.3], [15, -.6]) : K([0, -.6], [2.5, -.9], [6, -.3], [10, -.1], [12.4, .05], [13, .32], [15, .6]), K([0, -.38], [13, -.42])] },
     cuts: [[.15, 1.2, 'H', 'ここだ！'], [6.7, 7.9, 'R', '負けるか！']], shots: [[0, 'face', 0], [1.3, 'front', 0], [3.4, 'side', 0], [5.6, 'foot', 0], [6.6, 'face', 1], [8, 'low', 0], [10, 'face', 0], [11, 'low', 0], [12.1, 'line', 0]],
-    talk: [[0, '残り200メートル！ 2人だけの、直線勝負だ！'], [3.4, '横一線！ どちらも譲らない！'], [6.6, col + 'の' + R + 'と、緑の' + o.meName + '！ ハンドルが触れそうだ！'], [9.6, '残り50！ まだ並んでいる！'], [11.6, '前輪を投げ出した！'], [13, w ? 'わずかに緑！ ' + o.meName + 'が、車輪半分で勝った！' : 'わずかに' + col + '…！ 車輪半分、届かなかった！']] };
-  const me = ok ? K([0, -.9], [4.2, -.9], [5.6, -.2], [7.9, 3.7], [10.6, 4.85]) : K([0, -.9], [4.2, -.9], [5.6, -.2], [7.2, 1.4], [8.4, 0], [10.6, -6]);
-  return { end: 10.6, goal: 0, split: 4.2, hv: K([0, 6.4], [4.2, 6.4], [6, 7.4], [10.6, 7]), win: -1, focus: () => 0, slow: [[4.15, 4.45, .3]], go: { 1: 3.9, 0: 5.1, 5: 5.1 }, glance: { 1: [1.75, 3.4, .8] }, smirk: 3.3, fail: !ok,
-    act: { 1: [K([0, -.5], [2.2, -.25], [4, .1], [5.7, 5.2], [7.9, 5.6], [10.6, 5]), K([0, .95], [3.6, .9], [5, .15], [10.6, .1])], 0: [me, K([0, -.15], [4.8, -.2], [7.4, .72], [10.6, .95])], ...(o.withAce ? { 5: [me.map(([a, b]) => [a, b - 2.1]), K([0, -.3], [7, .45], [10.6, .4])] } : {}) },
+    talk: [[0, '残り200メートル！ 2人だけの、直線勝負だ！'], [3.4, '横一線！ どちらも譲らない！'], [6.6, col + 'の' + R + 'と、緑の' + o.meName + '！ ハンドルが触れそうだ！'], [9.6, '残り50！ まだ並んでいる！'], [11.6, '前輪を投げ出した！'], [13, w ? 'わずかに緑！ ' + o.meName + 'が、車輪半分で勝った！' : 'わずかに' + col + '…！ 車輪半分、届かない！ ' + me + 'は、' + n + '位！']] };
+  const mv = ok ? K([0, -.9], [4.2, -.9], [5.6, -.2], [7.9, 3.7], [10.6, 4.85]) : K([0, -.9], [4.2, -.9], [5.6, -.2], [7.2, 1.4], [8.4, 0], [10.6, -6]);
+  return { end: 10.6, goal: 0, split: 4.2, rank: [o.from, o.to], hv: K([0, 6.4], [4.2, 6.4], [6, 7.4], [10.6, 7]), win: -1, focus: () => 0, slow: [[4.15, 4.45, .3]], go: { 1: 3.9, 0: 5.1, 5: 5.1 }, glance: { 1: [1.75, 3.4, .8] }, smirk: 3.3, fail: ok ? 0 : 7.4,
+    act: { 1: [K([0, -.5], [2.2, -.25], [4, .1], [5.7, 5.2], [7.9, 5.6], [10.6, 5]), K([0, .95], [3.6, .9], [5, .15], [10.6, .1])], 0: [mv, K([0, -.15], [4.8, -.2], [7.4, .72], [10.6, .95])], ...(o.withAce ? { 5: [mv.map(([a, b]) => [a, b - 2.1]), K([0, -.3], [7, .45], [10.6, .4])] } : {}) },
     cuts: [[1.8, 3.35, 'R', 'ついて来られるか'], [5.45, 6.6, 'H', ok ? '行かせるか！' : 'くそっ…！']], shots: [[0, 'pass', 0], [1.7, 'face', 1], [3.35, 'foot', 1], [4.15, 'launch', 1], [5.35, 'face', 0], [6.6, 'chase', 0], ...(ok ? [[8.4, 'front', 1]] : [[8.0, 'face', 0], [9.0, 'front', 1]])],
     talk: [[0, '勾配がきつくなる。集団の先頭が、にらみ合う。'], [1.7, R + 'が、横目でこちらを見た。'], [4.15, R + 'が仕掛けた！ 集団が、一瞬で割れる！'], [5.4, '緑の' + o.meName + 'が反応した。腰を上げて追う！'], [8, ok ? '届くか…届いた！ ' + col + 'の横に、並びかけた！' : '開いていく。1メートル、また1メートル…！']] };
 }
@@ -55,13 +100,14 @@ async function make(canvas, over) {
   function step(dt) {
     clock += dt; dt *= rate(); t += dt; const v = hv(t), E = D.end, over_ = D.goal ? ease((t - E - .1) / .7) : 0; lead += v * dt; tail += (t < D.split ? v : 5.3) * dt;
     for (const [i, r] of Object.entries(main)) {
-      const a = D.act[i], go = D.go[i] ?? 99, st = ease((t - go) / .5) * (D.fade && t > (D.fade[i] ?? 99) ? 0 : 1), end = D.goal && t > E - 4, gl = D.glance?.[i], won = D.goal && D.win === +i; const f = t - (D.fade?.[i] ?? 99) > 0;
-      Object.assign(r, { speed: v, cad: over_ ? mix(1.6, .4, over_) : D.duel ? 2 : mix(1.35, 1.72, st), stand: Math.max(0, st - over_ * 1.2) * (D.duel || t - go < 5 || end || !D.goal ? 1 : ease((Math.sin((t + +i) * .9) + .55) * 2)), push: st, win: won ? ease((t - E - (D.duel ? .45 : .05)) / .6) : 0, thr: D.duel ? ease((t - E + .9) / .55) * (1 - ease((t - E - .3) / .4)) : 0, sweat: 1,
+      const a = D.act[i], go = D.go[i] ?? 99, st = ease((t - go) / .5) * (D.fade && t > (D.fade[i] ?? 99) ? 0 : 1), end = D.goal && t > E - 4, gl = D.glance?.[i], won = D.goal && D.win === +i, X = D.cross?.[i] ?? E, f = t - (D.fade?.[i] ?? 99) > 0;
+      Object.assign(r, { speed: v, cad: over_ ? mix(1.6, .4, over_) : D.duel ? 2 : D.cad && i === '0' ? D.cad : mix(1.35, 1.72, st), stand: Math.max(0, st - over_ * 1.2) * (D.duel || t - go < 5 || end || !D.goal ? 1 : ease((Math.sin((t + +i) * .9) + .55) * 2)), push: st, win: won ? ease((t - X - (D.duel ? .45 : .05)) / .6) : 0, thr: D.duel ? ease((t - E + .9) / .55) * (1 - ease((t - E - .3) / .4)) : 0, sweat: 1,
         yaw: gl ? gl[2] * ease((t - gl[0]) / .4) * (1 - ease((t - gl[1]) / .3)) : 0, pitch: won && t > E ? -.05 : over_ && !won ? .5 * over_ : st > .5 ? .10 * Math.max(0, 1 - (t - go) / 1.2) : .03,
-        mood: over_ > .3 ? (won ? { joy: 1 } : { sad: .9 }) : f ? { gasp: 1, sad: .3 } : D.fail && +i === 0 && t > 7.4 ? { gasp: .7, grit: .4 } : D.smirk && i === '1' && t < D.smirk ? (t < 1.75 ? { calm: 1 } : { smirk: 1 }) : end ? { shout: +i === 1 ? .2 : .75, grit: .4 } : st > .5 ? { grit: 1 } : { focus: .7, gasp: .35 } });
-      at(r, s0 + lead + keys(a[0], t), keys(a[1], t)); r.root.visible = true; r.update(dt);
+        mood: over_ > .3 ? (won ? { joy: 1 } : i === '0' && D.after || { sad: .9 }) : f ? { gasp: 1, sad: .3 } : D.fail && +i === 0 && t > D.fail || D.cad && i === '0' ? { gasp: .7, grit: .4 } : D.smirk && i === '1' && t < D.smirk ? (t < 1.75 ? { calm: 1 } : { smirk: 1 }) : end ? { shout: +i === 1 ? .2 : .75, grit: .4 } : st > .5 ? { grit: 1 } : { focus: .7, gasp: .35 } });
+      at(r, s0 + lead + keys(a[0], t), keys(a[1], t)); r.root.visible = !(D.hide && i === '1'); r.update(dt);
     }
-    pack.forEach((r, i) => { const s = s0 + tail + PLACE[i][0] + (D.split < 0 ? -26 : -.4) + .15 * Math.sin(clock * .5 + i * 2); at(r, Math.max(-45, s), PLACE[i][1]); r.root.visible = r.s > s0 + lead - 60 && (light === 1 || i % 2 === 0); if (!r.root.visible) return; Object.assign(r, { speed: 5.5, cad: 1.2 + i * .04, push: .4, stand: ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); r.update(dt); });
+    pack.forEach((r, i) => { const x = D.ext?.[i]; if (x) { const go = D.goal && t > E - 3.5; at(r, s0 + lead + keys(x[0], t), keys(x[1], t)); r.root.visible = r.s > -45; Object.assign(r, { speed: v, cad: 1.3 + i * .05, push: go ? .9 : .5, stand: over_ ? 0 : go ? ease(Math.sin(clock + i * 1.7) * 2 + .8) : ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); return r.update(dt); }
+      if (D.only) { r.root.visible = false; return; } const s = s0 + tail + PLACE[i][0] + (D.split < 0 ? -26 : -.4) + .15 * Math.sin(clock * .5 + i * 2); at(r, Math.max(-45, s), PLACE[i][1]); r.root.visible = r.s > s0 + lead - 60 && (light === 1 || i % 2 === 0); if (!r.root.visible) return; Object.assign(r, { speed: 5.5, cad: 1.2 + i * .04, push: .4, stand: ease(Math.sin(clock * .5 + i * 2.1) * 3 - 1.6), mood: { focus: .8 } }); r.update(dt); });
     world.wind.value += dt; if (world.env.lift) world.lift(D.goal ? ease((t - E * .55) / (E * .4)) : 0);
     opt.cut(D.cuts.find(c => t >= c[0] && t < c[1]) || null); let q = ''; for (const [a, b] of D.talk) if (t >= a) q = b; if (q !== said) opt.say(said = q);
     D.slow.forEach(([a], i) => { if (t >= a && kicked < i) { kicked = i; opt.se?.('kick'); } });
@@ -70,7 +116,7 @@ async function make(canvas, over) {
   const shake = (k, f = clock) => V(Math.sin(f * 31) * k, Math.sin(f * 43 + 1) * k, Math.sin(f * 37 + 2) * k), look = V();
   function shoot() {
     let i = 0; D.shots.forEach((c, k) => { if (t >= c[0]) i = k; }); let [a0, m, who_] = D.shots[i], a1 = D.shots[i + 1]?.[0] ?? D.end + (D.goal ? 1.5 : 0); if (pick !== 'auto') { m = pick; who_ = D.focus(t); a0 = 0; a1 = 1; }
-    const id = i + m + who_, h = main[who_] ?? main[0], e = who_ === 1 ? main[0] : who_ === 0 && t < 7.9 && D.fade ? main[5] : main[1], u = clamp((t - a0) / (a1 - a0)); if (id !== shot) { shot = id; anchor = h.s; } h.root.updateMatrixWorld(true); e.root.updateMatrixWorld(true);
+    const id = i + m + who_, h = main[who_] ?? main[0]; let e = who_ === 1 ? main[0] : who_ === 0 && t < 7.9 && D.fade ? main[5] : main[1]; const u = clamp((t - a0) / (a1 - a0)); if (D.with && who_ === 0) e = main[D.with]; if (Math.abs(e.s - h.s) > (D.only && (m === 'front' || m === 'low') ? 3 : 14) || D.hide && e === main[1]) e = h; if (id !== shot) { shot = id; anchor = h.s; } h.root.updateMatrixWorld(true); e.root.updateMatrixWorld(true);
     const L = (x, y, z, r = h) => r.root.localToWorld(V(x, y, z)), tall = W < H, sgn = h.u > e.u ? 1 : -1; let p, a, f, roll = 0, k = .005;
     if (m === 'pass') { p = P(anchor + 11.5, 2.35, .42); a = L(.3, .85 + .1 * u, .1); f = mix(34, 46, u); k = .004 + .01 * u; }                                   // 道ばたの低い所。目の前を通りすぎる
     else if (m === 'face') { const c = h.head(), x = who_ === 1 && !D.goal ? .72 : who_ === 1 ? .42 : -.40; a = c.clone().add(V(0, .045, 0)); p = c.clone().add(L(x - .12 * x * u, -.10, 1.62 - .22 * u).sub(L(0, 0, 0))); f = 27; roll = who_ === 1 ? 0 : -.06; k = .004; }  // 顔の大写し
@@ -83,7 +129,7 @@ async function make(canvas, over) {
     else if (m === 'low') { const x = Math.max(h.s, e.s); p = P(x + mix(3.6, 3.1, u), (h.u + e.u) / 2 + mix(.35, -.25, u), mix(.36, .5, u)); a = P(x - .3, (h.u + e.u) / 2, .92); f = 56; k = .010; roll = mix(.05, -.03, u); }
     else if (m === 'line') { const x = Math.max(h.s, finish), z = Math.max(h.s, e.s); const o = z - Math.min(h.s, e.s) < 3 ? 1 - ease((t - D.end - .5) / .8) : 0, q = D.win === who_ ? h : e; p = P(x + 3.5, -1.55, .85); a = P(Math.max(z, finish) - .2 - .4 * o, mix(q.u, (h.u + e.u) / 2, o), t > D.end + .3 ? 1.12 : .95); f = 56; k = .005; }
     else { const x = Math.max(h.s, e.s), near = x - Math.min(h.s, e.s) < 2.2, mid = near ? (h.u + e.u) / 2 : h.u; p = P(x + mix(3.3, 2.9, u), mid - .55 * sgn, mix(.62, .82, u)); a = P(near ? x : h.s, near ? mid : mix(h.u, e.u, .25), .98); f = near ? 60 : 50; k = .007; roll = .04; }  // 正面。近ければ2人を並べる
-    if (!tall) f *= .72; if (!calm) p.add(shake(k)); cam.position.copy(p); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.fov = f; cam.aspect = W / H; cam.setViewOffset(W, H, 0, H * (m === 'face' ? .055 : .05), W, H); cam.lookAt(look.copy(a)); cam.updateMatrixWorld(true); world.follow(cam, m === 'air' || m === 'pass' ? h.root.position : a); return m;
+    if (!tall) f *= .72; if (!calm) p.add(shake(k)); cam.position.copy(p); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.fov = f; cam.aspect = W / H; cam.setViewOffset(W, H, 0, H * (m === 'face' ? .055 : .05), W, H); cam.lookAt(look.copy(a)); cam.updateMatrixWorld(true); pack.forEach(r => { if (r.root.visible && Math.hypot(r.root.position.x - p.x, r.root.position.z - p.z) < 2.1) r.root.visible = false; }); /* カメラの目の前をふさぐ選手は写さない */ world.follow(cam, m === 'air' || m === 'pass' ? h.root.position : a); return m;
   }
   /* ---------- 重ねる絵：集中線・ふちの陰・光 ---------- */
   function overlay(m) {
@@ -95,7 +141,13 @@ async function make(canvas, over) {
   function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, light === 1 ? 2 : light > .5 ? 1.4 : 1)); R.setSize(W, H, false); over.width = W; over.height = H; }
   function draw(dt) {
     step(dt); const m = shoot(), all = [...Object.values(main), ...pack]; R.info.reset(); if (world.env.rain) { world.pour(dt * rate(), cam, all.filter(r => r.root.visible)); if (light > .5 && m !== 'face') world.mirror(cam, look, main[D.focus(t)].s, Object.values(main)); }
-    R.render(S, cam); overlay(m); opt.hud({ left: D.goal ? Math.max(0, 1 - lead / run) : null, gap: main[D.focus(t)].s - main[1].s, v: hv(t), over: t >= D.end });
+    R.render(S, cam); overlay(m); opt.hud({ left: D.goal ? Math.max(0, 1 - lead / run) : null, ...standing(), v: hv(t), who: D.focus(t), over: D.goal && t >= D.end });
+  }
+  /* いま何番手か。前で競る場面は見えている人で数え、ほかは from から to へ動かす。lag は先頭との差（秒）で、分からないときは null */
+  function standing() {
+    const id = D.focus(t), h = main[id]; if (D.goal && t >= D.end) return { place: id === 0 && opt.type === 'lead' ? opt.me : opt.rank, lag: null };
+    if (D.rank) return { place: Math.round(mix(D.rank[0], D.rank[1], clamp(t / D.end))), lag: null };
+    const all = [...Object.values(main), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
   }
   function stop() { if (!on) return; on = false; opt.cut(null); const d = done; done = null; d(); }
   function loop(now) {
@@ -109,7 +161,7 @@ async function make(canvas, over) {
   }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく
-  { const no = () => {}; set({ type: 'attack', env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
+  { const no = () => {}; set({ type: 'self', rank: 1, from: 1, field: 9, env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
   return {
     play(o) { set(o); size(); on = true; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n); }); }); },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },

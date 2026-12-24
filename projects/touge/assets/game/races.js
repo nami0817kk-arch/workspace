@@ -161,7 +161,7 @@
         { t: '同じ速さを守り、最後に残る', ab: 'stam', dif: 36, cost: 13, ok: { ace: 11, pos: 13, text: '飛び出した3人が、順番に落ちてきた。' }, ng: { ace: 2, pos: 3, text: '守る速さが、足りなかった。' } }] },
     ],
     final: final(37, 64, 64, '残り500メートル。去年と同じ旗が、去年より近くに見える。') };
-  RACES.nat2 = { name: '夏の全国　2年目の挑戦', km: 104, big: true, hard: 70, wide: 2, dif: 21, base: 20, need: 107, field: 120, target: '8位以内で入賞',
+  RACES.nat2 = { name: '夏の全国　2年目の挑戦', km: 104, big: true, hard: 70, wide: 2, dif: 24, base: 20, need: 107, field: 120, target: '8位以内で入賞',
     prof: [.3, .2, .3, .5, .35, .2, .15, .2, .25, .5, .7, .5, .4, .7, 1],
     intro: ['今年の全国は、海から始まる。防波堤の向こうに、赤と水色と紫のジャージ。', '監督「去年を知る者は、うちにもいる。落ち着いて行け」'],
     beats: [
@@ -211,7 +211,7 @@
         { t: '同じ速さで追い続ける', ab: 'stam', dif: 40, cost: 13, ok: { pos: 14, ace: 11, text: '10秒が7秒、7秒が4秒。あわてない。' }, ng: { pos: 3, ace: 3, text: '10秒は、最後まで10秒だった。' } }] },
     ],
     final: final(41, 68, 67, '残り500メートル。霧が切れた。3度目の旗は、もう、見上げなくていい高さだ。') };
-  RACES.nat3 = { name: '夏の全国　最後の日', km: 112, big: true, hard: 72, wide: 2, dif: 34, base: 20, need: 118, field: 120, target: '8位以内で入賞。3位以内なら、欧州が見える',
+  RACES.nat3 = { name: '夏の全国　最後の日', km: 112, big: true, hard: 72, wide: 2, dif: 37, base: 20, need: 118, field: 120, target: '8位以内で入賞。3位以内なら、欧州が見える',
     prof: [.2, .3, .5, .35, .2, .3, .2, .4, .65, .45, .3, .55, .5, .78, 1],
     intro: ['高校で走る、最後のレース。', '出発の線で、大河内が肩をたたき、神代が空を見上げ、{R}が手を出した。', '「3年間、楽しかった」。握手は、痛いほど強かった。'],
     beats: [
@@ -256,6 +256,9 @@
   /* 3D の景色。wet は雨のレース（特技と悪い癖が効く） */
   Object.entries({ pref2: 'rain', pref3: 'fog', nat: 'high', nat2: 'high', nat3: 'sunset', last: 'high', last2: 'high', last3: 'sunset' }).forEach(([k, v]) => { RACES[k].env = v; });
   RACES.pref2.wet = RACES.spring1.wet = true;
+  /* 毎回変わる場面（road.js）の難しさに足す分。keep はその大会でかならず出る場面 */
+  Object.entries({ pref2: 2, nat2: 4, pref3: 4, nat3: 6, last: 1, last2: 4, last3: 6, rookie: 2, spring1: 2, region2: 3, city: 4, spring2: 4, region3: 5, pref: 0, nat: 3, may: 0 }).forEach(([k, v]) => { RACES[k].lvl = v; if (RACES[k].need) RACES[k].need += 7; });
+  for (const k of ['nat', 'last', 'pref3', 'nat3']) RACES[k].beats[2].keep = true;
 
   /* 補欠の日。走らずにチームを助ける */
   const crew = { beats: [

@@ -40,6 +40,7 @@
       heart: t => { tone(fx, t, 62, .55, .11, 'sine', .004, 40); tone(fx, t + .19, 54, .4, .12, 'sine', .004, 36); },
       breath: t => { noise(fx, t, .13, .3, 'bandpass', 900, 1.2, .16, 1700); noise(fx, t + .5, .16, .36, 'bandpass', 1300, 1.1, .08, 500); },
       bell: t => [0, .11, .24, .33].forEach(d => [812, 1187, 1610].forEach((f, i) => tone(fx, t + d, f * (1 + Math.random() * .01), .045 / (i + 1), .16, 'square', .001))),
+      skill: t => { [76, 83, 88, 95].forEach((n, i) => tone(fx, t + i * .05, hz(n), .15, .5)); noise(fx, t, .12, .5, 'highpass', 5000); },
       start: t => { tone(fx, t, 880, .16, .5, 'square', .002); },
     };
     return { music, fx, hiss, step, SE, noise };
