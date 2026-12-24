@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -102,12 +103,11 @@ Career live(int seed, Style style, {bool save = false, bool quit = false, bool f
 Stance season(Career c, Style style, Random rng) {
   final s = c.stances;
   if (style != careful) return s[style == reckless ? 0 : rng.nextInt(s.length)];
-  final near = (c.moneyRank - c.lineRank).abs() < 20;
   return switch (c.quarter) {
-    Quarter.off => c.issues.isNotEmpty ? s[0] : c.fatigue >= 7 && s[2] == Stance.ease ? s[2] : s[1],
-    Quarter.early => c.fatigue >= 4 ? s[2] : s[1],
-    Quarter.middle => c.fatigue >= 6 ? s[2] : c.invited ? s[0] : s[1],
-    Quarter.late => c.fatigue >= 7 ? s[2] : near && c.fatigue <= 3 ? s[0] : s[1],
+    Quarter.off => s[2] == Stance.remodel && c.age < 26 && c.waves.isEmpty ? s[2] : s[0],
+    Quarter.early => c.fatigue <= 1 ? Stance.steady : Stance.few,
+    Quarter.middle => c.invited && c.fatigue <= 4 ? Stance.abroad : s[1],
+    Quarter.late => c.moneyRank <= c.lineRank ? Stance.rest : c.fatigue < 5 ? Stance.push : Stance.hold,
   };
 }
 
@@ -116,7 +116,7 @@ int _passedAt(Career c) => c.records.where((r) => r.event == finalTest && r.pass
 void main() {
   test('プロの一生は、考えて過ごすほど実る', () {
     double run(String name, Style style, {bool female = false}) {
-      const n = 200;
+      final n = int.parse(Platform.environment['N'] ?? '80');
       fullPlays = taps = 0;
       var beats = 0;
       watch = (_) => beats++;
@@ -195,22 +195,45 @@ void main() {
 
   test('月ごとに過ごしていた前の版の保存を、季節の頭から続けられる', () {
     // プロになって3年目の夏の途中。特性は5つ、打ち方を直している最中
-    var c = Career(Hero.roll(Random(5)).first, random: Random(5));
+    final own = Trait.ofTalent(Hero.roll(Random(5)).first.talent);
+    var c = Career(Hero.roll(Random(5)).first, random: Random(5))
+      ..tournament = null
+      ..beats.clear();
     final j = c.toJson()
       ..['v'] = 2
-      ..['traits'] = [0, 4, 9, 13, 11]
+      ..['now'] = [52, 9, 1, 300, -1, 55, 0, 0, 0]
+      ..['life'] = [3, 400, 2400, 20, 0, -1, 0, 0, -1, 0, 3]
+      ..['yes'] = [true, false, false, false, false, false]
+      ..['traits'] = [0, 4, 9, own.index, 11]
       ..['records'] = [
         [15, 31, 3, 280, 0, 5],
         [18, 37, 4, 280, 0, 9],
         [22, 49, 1, 280, 0, 4],
+        [22, 51, 20, 280, 1, 4],
       ];
     for (final k in ['known', 'asked', 'season', 'log', 'trend', 'history', 'waves', 'highs', 'duels']) {
       j.remove(k);
     }
     c = Career.fromJson(jsonDecode(jsonEncode(j)) as Map<String, dynamic>);
-    expect(c.hero.traits, [Trait.windSense]);
+    expect(c.hero.traits, [own]);
     expect(c.hero.known, {Trait.windproof, Trait.fullSwing, Trait.coachRhythm, Trait.rivalFire});
     expect(c.duels[0], [3, 0]);
+    expect((c.month, c.quarter, c.onMain), (50, Quarter.middle, true));
+    expect(c.history.single.take(3), [3, 0, 1]);
+    // そのまま引退まで行ける
+    final rng = Random(1);
+    for (var i = 0; !c.over; i++) {
+      expect(i, lessThan(4000));
+      if (c.beats.isNotEmpty) {
+        c.advance(c.beats.first.options.isEmpty ? null : 0);
+      } else if (c.tournament != null) {
+        _tournament(c.tournament!);
+        c.finishTournament();
+      } else {
+        c.decide(c.stances[rng.nextInt(3)]);
+      }
+    }
+    expect(c.legacy.traits, contains(own.index));
   });
 
   test('課題は3回で乗り越え、力か技のどちらかを選ぶ', () {

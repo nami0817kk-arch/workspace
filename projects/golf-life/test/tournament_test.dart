@@ -127,8 +127,8 @@ void main() {
           expect(marks.map((m) => m.text), contains(trait.label));
         }
       }
-      // 首位にいないと効かない特性と、朝に効く特性は、ここでは出ない
-      if (trait != Trait.coachRhythm && trait != Trait.comeback) expect(hit, greaterThan(0), reason: trait.name);
+      // 首位にいないと効かないもの、大舞台だけのもの、朝に効くものは、ここでは出ない
+      if (!const [Trait.coachRhythm, Trait.comeback, Trait.rebirth, Trait.bigWin].contains(trait)) expect(hit, greaterThan(0), reason: trait.name);
     }
   });
 

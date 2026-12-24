@@ -356,7 +356,7 @@ class Event {
   final int id;
   final EventKind kind;
 
-  /// コースの難しさ。能力がこの数と同じなら五分。相手の平均は、これより [_fieldGap] 低い。
+  /// コースの難しさ。能力がこの数と同じなら五分。相手の平均は、これより少し低い。
   final int level;
 
   /// ふだんの風。0〜3。
@@ -376,8 +376,8 @@ class Event {
   /// プロテストなら、合格できる順位。ふつうの大会は0。
   final int pass;
 
-  static const _fieldGap = 7;
-  double get field => (level - _fieldGap).toDouble();
+  /// 国内ツアーは、毎週の相手がそろって強い。
+  double get field => level - switch (tier) { EventTier.main => 2.4, EventTier.major => 8.5, _ => 7 };
 
   /// 子どもの、3ホールだけの大会。
   bool get mini => id == 43;

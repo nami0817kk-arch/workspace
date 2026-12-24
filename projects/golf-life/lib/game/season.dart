@@ -84,7 +84,7 @@ extension Seasons on Career {
   void decide(Stance s) {
     if (!pro || over || beats.isNotEmpty || tournament != null) throw StateError('the season is not ready');
     fatigue = (fatigue + s.tire).clamp(0, 10);
-    prep = switch (s) { Stance.few => 3, Stance.train || Stance.rest || Stance.family => 2, Stance.many || Stance.push => 0, _ => 1 };
+    prep = switch (s) { Stance.few || Stance.train || Stance.rest || Stance.family => 2, Stance.many || Stance.push => 0, _ => 1 };
     _before = [...hero.abilities];
     _people(s);
     if (quarter == Quarter.off) {
@@ -175,6 +175,8 @@ extension Seasons on Career {
       // 名選手の子には、下部のうちから国内の招待が1つ届く
       if (!onMain && q == 1 && hero.legacy?.kind == 0 && proNo <= 2) events[w == 1 ? 35 : 23],
     ];
+    // 絞る季節は、名のある大会を1つ見送る
+    if (named.length > 1 && s.weeks <= 4) named.remove(named.where((e) => !e.grand && !_isFinal(e)).firstOrNull);
     final n = max(named.length + 1, (onMain ? s.weeks : (s.weeks * .6).round()) - absent);
     absent = 0;
     final list = List.filled(n - named.length, week, growable: true);
@@ -324,7 +326,7 @@ extension Seasons on Career {
       _core(Trait.duel, duelLead);
     }
     // 首位で迎えた最終日に大きく崩れると、そのまま迷い込むことがある
-    if (_dawn <= 0 && r.rank >= 4 && slumps < 2 && !slumping && _rng.nextDouble() < .5) _slumpFrom(1);
+    if (_dawn <= 0 && r.rank >= 4 && waves.length < 2 && !slumping && _rng.nextDouble() < .35) _slumpFrom(1);
     prep = 0;
     _playWeeks();
   }
@@ -361,8 +363,8 @@ extension Seasons on Career {
       return;
     }
     // 出すぎた体には、いつか無理がくる
-    final risk = (fatigue - 5) * .07 + max(0, age - 33) * .004;
-    if (hurts < 2 && fatigue >= 6 && _rng.nextDouble() < risk) {
+    final risk = (fatigue - 6) * .09 + max(0, age - 33) * .004;
+    if (waves.length < 2 && fatigue >= 7 && _rng.nextDouble() < risk) {
       hurts++;
       _fallInto(Pit.hurt);
       beats.add(Beat(hurtTitle, hurtText, 'bench', big: true, options: hurtOptions, onPick: (k) {
@@ -378,7 +380,8 @@ extension Seasons on Career {
   }
 
   void _fallInto(Pit p) {
-    if (pit != null) return;
+    // 1人の人生に、どん底は2回まで
+    if (pit != null || waves.length >= 2) return;
     pit = p;
     waves.add([p.index, month, -1, 0]);
   }
@@ -459,11 +462,11 @@ extension Seasons on Career {
     if (month == 35) beats.add(Beat(graduationTitle, proGraduationText, 'grad'));
     if (quarter == Quarter.early && remodelSeason == season) {
       // 作り直した打ち方は、春の芝で試される
-      if (slumps < 2 && _rng.nextDouble() < (slumps == 0 ? .45 : .25)) {
+      if (waves.length < 2 && _rng.nextDouble() < (slumps == 0 ? .45 : .25)) {
         _slumpFrom(0);
       } else {
         for (final a in Career._swing) {
-          hero.grow(a, 6);
+          hero.grow(a, 5);
         }
         beats.add(Beat(remodelTitle, remodelDone, 'dawn', gains: [remodelGain]));
       }
@@ -491,7 +494,15 @@ extension Seasons on Career {
                     : fateKeep[season % fateKeep.length];
     onMain = up || main && !down;
     final aging = _age();
-    beats.add(Beat(seasonTitle(age), seasonText(rank, won, fate), up || rank == 1 ? 'pass' : down || !main ? 'bench' : 'autumn', big: down || up, gains: [if (aging) agingText]));
+    final autumn = beats.lastOrNull;
+    if (!up && !down && rank > 1 && autumn != null && autumn.title == quarterTitle(3, age)) {
+      // 何も変わらない年は、秋の結果と1枚にまとめる
+      beats
+        ..removeLast()
+        ..add(Beat(seasonTitle(age), '${autumn.text}\n\n${seasonText(rank, won, fate)}', autumn.art, gains: [autumn.gains.first, if (aging) agingText]));
+    } else {
+      beats.add(Beat(seasonTitle(age), seasonText(rank, won, fate), up || rank == 1 ? 'pass' : down || !main ? 'bench' : 'autumn', big: down || up, gains: [if (aging) agingText]));
+    }
     // 2年以上いた国内から落ちるのは、どん底の1つ
     if (down && history.where((x) => x[1] == 1).length >= 2) _fallInto(Pit.fall);
     if (up && pit == Pit.fall) _rise(false);

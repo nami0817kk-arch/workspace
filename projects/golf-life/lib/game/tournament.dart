@@ -432,8 +432,11 @@ class Tournament {
 
   void _endDay() {
     if (event.mini) {
-      // 初めての大会は、同い年の氷室に必ず1打は届かない
-      if (rival.total >= me.total) rival.total = me.total - 1;
+      // 初めての大会は、優勝した氷室に、ちょうど1打届かない
+      for (final e in entrants) {
+        if (!e.isHero) e.total = max(e.total, me.total);
+      }
+      rival.total = me.total - 1;
       call = '';
       outcome = Outcome.finished;
       return;
