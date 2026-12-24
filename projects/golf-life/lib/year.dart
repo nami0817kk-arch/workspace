@@ -230,7 +230,7 @@ class _MonthViewState extends State<MonthView> {
         ], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            RoomHeader(c, height: (box.maxHeight * (_all ? .2 : .36)).clamp(120, 460), was: widget.was),
+            RoomHeader(c, height: (box.maxHeight * (_all ? .2 : box.maxHeight < 600 ? .25 : .36)).clamp(120, 460), was: widget.was),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

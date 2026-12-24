@@ -728,7 +728,7 @@ const yearRecords = '出た大会';
 const yearShot = '忘れられない一打';
 const yearPeople = '人';
 const yearTraits = 'この人の芯';
-String bestShotText(String event, String when, String label, String odds) => '$event $when\n「$label」を、$oddsの中で決めた。';
+String bestShotText(String event, String when, String label, String odds) => '$event $when\n「$label」。成功しやすさは「$odds」。それでも、決めた。';
 String recordLine(int age, String event) => '$age歳 $event';
 String rivalEnding(String name, int friendship) => friendship >= 2
     ? '$nameとは、何でも話せる仲になった。試合の日だけは、目を合わせない。'

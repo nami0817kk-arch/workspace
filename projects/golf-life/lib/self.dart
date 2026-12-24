@@ -124,7 +124,7 @@ class _PlayerState extends State<_Player> {
         Row(children: [
           SizedBox(width: 44, child: Image.asset(artPath('club_${x.name}'), height: 38, excludeFromSemantics: true)),
           const SizedBox(width: 10),
-          Expanded(child: Text(x.label, style: title(18))),
+          Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(x.label, style: title(18)))),
           Text(gradeNames[grade], style: small),
           const SizedBox(width: 8),
           GradeMark(grade, size: 24),
@@ -175,7 +175,7 @@ List<Widget> _people(Career c) {
     if (c.childAge >= 0) row(c.childYear.isEven ? 'girl' : 'boy', childLabel, childAgeText(c.childAge)),
     for (var i = 0; i < rivalNames.length; i++)
       if (i == 0 || c.friendship[i] != 0 || c.duels[i][0] + c.duels[i][1] > 0)
-        row(c.face(rivalArts[i]), rivalNames[i], rivalTies[c.friendship[i] >= 2 ? 0 : c.friendship[i] <= -2 ? 2 : 1], duelStat(c.duels[i][0], c.duels[i][1])),
+        row(c.face(rivalArts[i]), rivalNames[i], rivalTies[c.friendship[i] >= 2 ? 0 : c.friendship[i] <= -2 ? 2 : 1], c.duels[i][0] + c.duels[i][1] == 0 ? '' : duelStat(c.duels[i][0], c.duels[i][1])),
     if (ties.isNotEmpty) heading(knownHeadings[2]),
     for (final t in ties) TraitLine(h.say(t.label), h.say(t.note)),
   ];

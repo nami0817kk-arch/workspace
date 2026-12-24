@@ -14,7 +14,7 @@ class GradeMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = Text(gradeMarks[grade], semanticsLabel: gradeNames[grade], style: title(size, [sub, turf, gold][grade]).copyWith(height: 1.1));
+    final mark = Semantics(label: gradeNames[grade], child: CustomPaint(size: Size.square(size * .85), painter: _MarkPainter(grade)));
     if (!rose || MediaQuery.disableAnimationsOf(context)) return mark;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 3.2, end: 1),
@@ -24,6 +24,31 @@ class GradeMark extends StatelessWidget {
       child: mark,
     );
   }
+}
+
+/// 書体の ◎○△ は細くて見分けにくいので、太く描く。
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.grade);
+  final int grade;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width * .13, c = size.center(Offset.zero), r = (size.width - w) / 2;
+    final pen = Paint()
+      ..color = const [sub, turf, gold][grade]
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeJoin = StrokeJoin.round;
+    if (grade == 0) {
+      canvas.drawPath(Path()..addPolygon([Offset(c.dx, w), Offset(size.width - w / 2, size.height - w), Offset(w / 2, size.height - w)], true), pen);
+      return;
+    }
+    canvas.drawCircle(c, r, pen);
+    if (grade == 2) canvas.drawCircle(c, r * .4, pen);
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter o) => o.grade != grade;
 }
 
 /// 5つの力を横1行に。次の大会で効くクラブは光る。[was] は、前にこの画面を見たときの力。

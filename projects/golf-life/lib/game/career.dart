@@ -143,7 +143,7 @@ class Career {
   static const maxIssues = 2, maxPrep = 3, bondToTeach = 4, trainMonths = 2, talentNeed = 4, remodelMonths = 6;
 
   /// いまの舞台の高さ。力の印（◎○△）は、ここで通じるかで付ける。
-  int get stage => switch (road) { Road.student => const [46, 55, 64][min(year, 2)], Road.tour => onMain ? 84 : 77, _ => 73 };
+  int get stage => switch (road) { Road.student => const [50, 59, 68][min(year, 2)], Road.tour => onMain ? 80 : 70, _ => 66 };
 
   static const _childGrow = [
     [[Ability.driveDistance, Ability.wood], [Ability.driveAccuracy, Ability.midIron], [Ability.wedge, Ability.shortPutt]],

@@ -89,7 +89,7 @@ class _SeasonViewState extends State<SeasonView> {
         StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1]], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            RoomHeader(c, height: (box.maxHeight * (open ? .26 : .36)).clamp(120, 460), was: widget.was),
+            RoomHeader(c, height: (box.maxHeight * (open || box.maxHeight < 600 ? .25 : .32)).clamp(120, 460), was: widget.was),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
