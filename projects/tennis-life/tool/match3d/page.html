@@ -3,32 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<!-- tool/match3d/build.mjs が作る。直すのは tool/match3d の中。選手の3Dは Quaternius（CC0）、描画は three.js（MIT） -->
+<!-- tool/match3d/build.mjs が作る。直すのは tool/match3d の中。選手の3Dは VRoid Project（CC0）、足の運びは Quaternius の UAL（CC0）、音は Freesound（CC0）、描画は three.js（MIT） -->
 <style>
 :root{--ink:#10202f;--sun:#ffd84a;--top:0px}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#0b2239;overflow:hidden;user-select:none;-webkit-user-select:none}
 body{font:500 16px/1.5 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;color:#fff}
 #three{position:absolute;inset:0;width:100%;height:100%;display:block}
-#cuts,#lines,#flash,#call{position:absolute;inset:0;pointer-events:none}#cuts{z-index:2;overflow:hidden}#lines{z-index:3;width:100%;height:100%;mix-blend-mode:screen}#flash{z-index:7;background:#fff;opacity:0}#flash.go{animation:fl .34s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#cuts,#lines,#flash,#call,#tone{position:absolute;inset:0;pointer-events:none}#cuts{z-index:2;overflow:hidden}#lines{z-index:3;width:100%;height:100%;mix-blend-mode:screen}#flash{z-index:7;background:#fff;opacity:0}#flash.go{animation:fl .34s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
 .full{position:absolute;inset:-3%;background-size:cover;background-position:50% 60%;animation:hit .9s cubic-bezier(.1,.9,.2,1) both}.f-smash,.f-volley{background-position:50% 30%}
 @keyframes hit{0%{transform:scale(1.5) rotate(-2deg)}14%{transform:scale(1.04) translate(9px,-7px)}20%{transform:scale(1.07) translate(-8px,6px)}27%{transform:scale(1.04) translate(5px,4px)}34%{transform:scale(1.05)}100%{transform:scale(1.1)}}
 .full.hot{filter:saturate(1.35) contrast(1.08)}
-.full.pan{background-position:0 30%;animation:pan .85s linear both}@keyframes pan{0%{transform:scale(1.28) translateX(-7%)}100%{transform:scale(1.12) translateX(5%)}}
-.full.slow{background-position:50% 20%;animation:slow 5s ease-out both}@keyframes slow{0%{transform:scale(1.32)}8%{transform:scale(1.08)}100%{transform:scale(1)}}
-.band{position:absolute;left:-6%;right:-6%;height:31%;overflow:hidden;border-block:5px solid #fff;transform:rotate(-7deg);animation:inl .22s cubic-bezier(.1,.9,.2,1) both}
-.band i{position:absolute;inset:-14% -3%;background-size:cover;background-position:center;animation:drift 1.2s linear both}@keyframes drift{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.12) translateX(3%)}}
-.band.top{top:15%}.band.low{top:49%;animation-name:inr}.band.mid{top:32%;height:36%}
-@keyframes inl{from{transform:rotate(-7deg) translateX(-105%)}to{transform:rotate(-7deg)}}@keyframes inr{from{transform:rotate(-7deg) translateX(105%)}to{transform:rotate(-7deg)}}
+#tone{z-index:1;background:radial-gradient(120% 85% at 50% 42%,transparent 55%,rgba(20,14,50,.34)),linear-gradient(200deg,rgba(255,196,120,.13),transparent 45%)}
+#bars::before,#bars::after{content:'';position:absolute;z-index:2;left:0;right:0;height:0;background:#0a1220;transition:height .16s}#bars::before{top:0}#bars::after{bottom:0}#bars.on::before,#bars.on::after{height:11%}
 #mini{position:absolute;z-index:1;right:14px;top:calc(var(--top) + 10px);width:62px;height:112px;background:rgba(9,30,50,.55);padding:3px}
 #say{position:absolute;z-index:4;left:0;right:0;bottom:11%;text-align:center;font-weight:800;font-size:22px;line-height:1.4;opacity:0;text-shadow:0 2px 0 #0b2137,0 0 12px #0b2137,0 0 4px #0b2137;padding:0 18px;text-wrap:balance}#say.on{opacity:1}
 #call{z-index:6;display:grid;align-content:center;justify-items:center;opacity:0;padding-bottom:12vh}#call.on{opacity:1}#call b{font-size:clamp(28px,9vw,50px);font-weight:900;line-height:1.15;text-align:center;padding:4px 24px;background:var(--sun);color:var(--ink);transform:rotate(-5deg);animation:pop .3s cubic-bezier(.2,1.6,.4,1)}#call span{font-weight:800;font-size:19px;background:#0b2137;padding:3px 16px;transform:rotate(-5deg) translateY(-2px)}@keyframes pop{from{transform:rotate(-5deg) scale(2.2);opacity:0}}
 @media(min-width:700px){#say{font-size:32px}#mini{width:93px;height:168px}}
-@media(prefers-reduced-motion:reduce){.full,.band,.band i,#call b{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.full,#call b{animation:none!important}}
 </style>
 </head>
 <body>
-<canvas id="three"></canvas><div id="cuts"></div><canvas id="lines" width="300" height="650"></canvas><canvas id="mini" width="186" height="336"></canvas>
+<canvas id="three"></canvas><div id="tone"></div><div id="bars"></div><div id="cuts"></div><canvas id="lines" width="300" height="650"></canvas><canvas id="mini" width="186" height="336"></canvas>
 <div id="say"></div><div id="call"></div><div id="flash"></div>
 <script>/*CODE*/</script>
 </body>

@@ -20,7 +20,8 @@
 - `lib/stage.dart` … 3D の舞台（`assets/match.html`）を映す WebView。1つを使い回す。動かない端末とテストでは絵だけで進む
 - `tool/match3d/` … 3D の元（three.js）。**直したら束ね直す**: three@0.170.0 と esbuild をリポジトリの外に入れ、`NODE_PATH=<その node_modules> node tool/match3d/build.mjs` → `assets/match.html`。
   アプリとのやり取りは `main.js` の先頭と `const stage` にある。ブラウザで `assets/` を配信し、`stage.open(...)` などをコンソールから呼ぶと1場面ずつ確かめられる。
-  人の形と動きは Quaternius（CC0）、three.js は MIT
+  選手は `people.py` が VRoid 公式の CC0 モデル（Base_Male・HairSample_Male・fumiriya の髪だけ）から `people.glb` へ作る。元の VRM と足の運び（Quaternius UAL・CC0）はリポジトリの外（`dev/game-assets/tennis-life/`）。
+  打つ姿勢は `pose.js`、体と表情は `body.js`、陰影は `look.js`、コートと客と球は `court.js`、音は `sound.js`（CC0。出どころは `sfx/README.md`）。three.js は MIT
 - `lib/ui.dart` … 色・字・札・ボタン・画面の骨組み（`page`・全面に絵を敷く `poster`）。新しい画面もここの部品で作る
 - `assets/art/` … Gemini の絵（文字やロゴが混じっていないことを見てから入れる）。足したら `ui.dart` の `artNames` にも書く
 - `assets/fonts/` … Noto Sans JP（OFL）を使う字だけに削ったもの。**文を足したら `PYTHONUTF8=1 python tool/make_fonts.py`**（忘れると `test/font_test.dart` が落ちる）
