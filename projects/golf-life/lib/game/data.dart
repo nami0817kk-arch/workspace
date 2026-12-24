@@ -393,7 +393,7 @@ class Event {
   final int pass;
 
   /// 相手の平均。一生の厳しさは、ここで決まる（目安は CLAUDE.md。変えたら test/career_test.dart の「道のり」を見る）。
-  double get field => level + switch (tier) { EventTier.main => 4.1, EventTier.major => -6.5, EventTier.lower => 2, _ => pass > 0 ? 7.5 : -7 };
+  double get field => level + switch (tier) { EventTier.main => 4.1, EventTier.major => -6.5, EventTier.lower => 2, _ => pass > 0 ? 6.6 : -7 };
 
   /// 3ホールだけの大会。子どもの日と、氷室と2人だけの日。
   bool get mini => id == 43 || id == 51;

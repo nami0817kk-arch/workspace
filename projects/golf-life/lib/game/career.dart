@@ -414,7 +414,8 @@ class Career {
   static const rootBoost = 4.0;
 
   Map<String, Past> get _past => {
-        for (final m in memories.entries) scenes[m.key].id: (ago: (month - m.value[0]) ~/ 12, ok: m.value[1] == 1, pick: m.value[2], rival: m.value[3]),
+        // 忘れたころに、思い出す
+        for (final m in memories.entries) if (month - m.value[0] >= 12) scenes[m.key].id: (ago: (month - m.value[0]) ~/ 12, ok: m.value[1] == 1, pick: m.value[2], rival: m.value[3]),
       };
   Map<String, int> get _parentMisses => {for (final m in hero.legacy?.misses ?? const <List<int>>[]) if (m[0] < scenes.length) scenes[m[0]].id: m[2]};
 

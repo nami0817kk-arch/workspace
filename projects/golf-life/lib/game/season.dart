@@ -530,7 +530,9 @@ extension Seasons on Career {
   // ---- 季節の変わり目 ----
 
   void _nextQuarter() {
-    month += road == Road.teacher ? 6 : 3;
+    // 同じ道が長くなったら、春は飛ばして年3回に。くり返しで間延びさせない
+    final long = (road == Road.trainee || road == Road.worker) && quarter == Quarter.off && roadYears >= 3 && layoff == 0;
+    month += road == Road.teacher || long ? 6 : 3;
     if (quarter == Quarter.off) {
       touring ? _closeSeason() : road == Road.teacher ? _closeTeachYear() : _closeRoadYear();
       if (over) return;

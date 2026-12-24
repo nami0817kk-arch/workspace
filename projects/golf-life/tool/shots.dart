@@ -134,7 +134,7 @@ void main() {
           await tap(tester, find.text(goMonth));
         } else if (shown(find.byType(SeasonView))) {
           final trouble = career.slumping || career.aching;
-          await once('season', '${career.quarter} ${career.onMain} $trouble');
+          await once('season', '${career.road} ${career.quarter} ${career.onMain} $trouble');
           if (career.canRetire && career.age >= 46) {
             await tap(tester, find.text(career.touring ? retireOption : toTeach));
             await tap(tester, find.text(career.touring ? retireYes : toTeach).last);
@@ -145,7 +145,9 @@ void main() {
         } else if (shown(find.byType(BeatView))) {
           final b = career.beats.first;
           if (!Ability.values.any((a) => b.title == practiceTitle(a.label))) await once('beat', b.title);
-          await tap(tester, shown(go) ? go : within(BeatView, Panel).first);
+          // LAST=1 なら、分かれ道でいちばん下の道を選ぶ
+          final tiles = within(BeatView, Panel);
+          await tap(tester, shown(go) ? go : b.title == crossTitle && Platform.environment['LAST'] == '1' ? tiles.at(b.options.length - 1) : tiles.first);
         } else if (shown(find.text(decisionsHeading))) {
           await once('summary', career.tournament!.event.name);
           await tester.scrollUntilVisible(go, 300, scrollable: within(PlayView, Scrollable).first);
@@ -163,7 +165,7 @@ void main() {
           await take('result');
           await tap(tester, shown(go) ? go : find.text(nextShot));
         } else {
-          shown(find.text(planHeading)) ? await take('plan') : await once('moment', career.tournament!.event.name);
+          shown(find.text(planHeading)) ? await take('plan') : await once('moment', '${career.tournament!.event.name}${career.tournament!.moment?.memory.isNotEmpty}');
           final tiles = within(PlayView, Panel), n = tiles.evaluate().length;
           await tap(tester, tiles.at(n - (shown(find.byType(CourseView)) ? 2 : 1)));
         }
@@ -182,7 +184,7 @@ void main() {
   testWidgets('全部の場面の図', (tester) async {
     n = 0;
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1500, 1520);
+    tester.view.physicalSize = const Size(1500, 2280);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(

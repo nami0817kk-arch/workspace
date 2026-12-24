@@ -79,7 +79,7 @@ class _SeasonViewState extends State<SeasonView> {
         StatusBar(['${ageLabel(c.age)} ${quarterMonths[q]}', c.touring ? tourLabel(c.onMain) : roadNames[c.road.index - 1], if (!teach) fatigueLabel(c.fatigue)], end: SelfButton(c)),
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(h.art(c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
+            ArtHeader(h.art(teach ? 'lesson' : c.quarterArt), height: (box.maxHeight * (c.trend.isEmpty ? .26 : .13)).clamp(70, 300)),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -88,7 +88,7 @@ class _SeasonViewState extends State<SeasonView> {
                   if (c.slumping || c.aching || c.pit != null) Tag(pitLabels[c.slumping ? 0 : c.aching ? 1 : c.pit!.index], clay),
                 ]),
                 const SizedBox(height: 6),
-                Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
+                if (c.touring || teach || c.history.isNotEmpty) Panel(padding: const EdgeInsets.fromLTRB(14, 6, 14, 8), child: teach ? _pupil() : _book()),
                 if (c.caddie case final x? when !teach && c.quarter != Quarter.off)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),

@@ -105,9 +105,11 @@ extension Roads on Career {
     final list = _optionsFor(k), at = season;
     final text = byAge ? crossByAge(age) : crossTexts[k == Cross.start && touring ? 5 : k == Cross.wall && !touring ? 6 : k.index];
     // 分かれ道の前には、2人の見立てを聞ける
-    final hear = k == Cross.start || k == Cross.wall;
-    if (hear) _forecast();
-    beats.add(Beat(crossTitle, '$lead$text${hear ? '\n\n$outlookText' : ''}', const ['grad', 'bench', 'dawn', 'bench', 'family'][k.index], big: true, options: [
+    if (k == Cross.start || k == Cross.wall) {
+      _forecast();
+      beats.add(Beat(outlookTitle, outlookText, touring ? 'walk' : 'lesson'));
+    }
+    beats.add(Beat(crossTitle, '$lead$text', const ['grad', 'bench', 'dawn', 'bench', 'family'][k.index], big: true, options: [
       for (final w in list) w.option,
     ], onPick: (i) => _take(k, list[i], at)));
   }

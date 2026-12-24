@@ -126,6 +126,8 @@ Stance season(Career c, Style style, Random rng) {
   return want.where(s.contains).firstOrNull ?? s[1];
 }
 
+Hero flatHero(int n) => Hero(0, List.filled(12, n), Shape.low, Nature.sunny, Talent.touch);
+
 int _passedAt(Career c) => c.records.where((r) => r.event == finalTest && r.passed).firstOrNull?.age ?? 99;
 
 void main() {
@@ -253,6 +255,72 @@ void main() {
       }
     }
     expect(c.legacy.traits, contains(own.index));
+  });
+
+  test('分かれ道の無い前の版の保存を、プロでも研修生でも続けられる', () {
+    for (final pro in [true, false]) {
+      var done = false;
+      for (var s = 0; s < 60 && !done; s++) {
+        Map<String, dynamic>? j;
+        // 途中の1日を抜き出し、新しい版で足した項目を消す
+        watch = (c) {
+          if (j == null && c.beats.isEmpty && c.tournament == null && !c.over && (pro ? c.touring && c.season > c.proYear + 2 : c.road == Road.trainee && c.age >= 20)) {
+            j = jsonDecode(jsonEncode(c.toJson())) as Map<String, dynamic>;
+          }
+        };
+        live(s, careful);
+        watch = null;
+        if (j == null) continue;
+        done = true;
+        j!['v'] = 3;
+        (j!['now'] as List)[6] = pro ? 0 : 1;
+        for (final k in ['ways', 'road', 'outlook', 'pupil', 'memories']) {
+          j!.remove(k);
+        }
+        final c = Career.fromJson(j!, random: Random(1));
+        expect((c.touring, c.seasonal), (pro, true));
+        expect(c.stances.length, 3);
+        final power = c.hero.abilities.reduce((a, b) => a + b);
+        for (var i = 0; !c.over; i++) {
+          expect(i, lessThan(4000));
+          if (i == 6) expect(c.hero.abilities.reduce((a, b) => a + b), greaterThan(power * .9), reason: '続きを始めたとたんに、力がしぼんではいけない');
+          if (c.beats.isNotEmpty) {
+            c.advance(c.beats.first.options.isEmpty ? null : 0);
+          } else if (c.tournament != null) {
+            _tournament(c.tournament!);
+            c.finishTournament();
+          } else {
+            c.decide(c.stances.first);
+          }
+        }
+      }
+      expect(done, isTrue);
+    }
+  });
+
+  test('前に外した場面を決めると、乗り越えたことになる', () {
+    final hero = flatHero(60);
+    Tournament at(bool ok, int seed) => Tournament(hero, summerCup, random: Random(seed), past: {for (final s in scenes) s.id: (ago: 3, ok: ok, pick: 0, rival: 1)});
+    double odds(bool ok) {
+      final t = at(ok, 5)..choosePlan(Plan.steady);
+      while (t.moment == null) {
+        t.step();
+      }
+      expect(t.moment!.memory, memoryText(ok, 3));
+      return t.moment!.choices.first.percent;
+    }
+
+    expect(odds(false), lessThan(odds(true)));
+    var over = 0;
+    for (var s = 0; s < 20; s++) {
+      final t = at(false, s);
+      _tournament(t);
+      for (final d in t.decisions) {
+        if (d.moment.past != null) expect(d.overcame, d.succeeded);
+        if (d.overcame) over++;
+      }
+    }
+    expect(over, greaterThan(0));
   });
 
   test('課題は3回で乗り越え、力か技のどちらかを選ぶ', () {
