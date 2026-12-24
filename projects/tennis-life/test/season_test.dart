@@ -309,6 +309,36 @@ void main() {
     expect(again / 100, greaterThan(1.5));
   });
 
+  test('町の思い出：初勝利・優勝・苦い負けが残り、次に来たときに効く', () {
+    final kinds = {for (final m in Memory.values) m: 0};
+    var back = 0, noa = 0;
+    for (var i = 0; i < 300; i++) {
+      final s = Season(heroes[i % 4], random: Random(i));
+      playYear(s, (s) {
+        for (final e in s.stops) {
+          final why = s.reasonsFor(e);
+          expect(why.length, inInclusiveRange(1, 2));
+          if (e == s.noaAt) expect(why.first.ja, 'ノアが出る');
+          if (s.marks[e.town] case final m?) {
+            expect(why.map((w) => w.ja), contains(m.label.ja));
+            back++;
+          }
+        }
+        if (s.noaAt != null) noa++;
+        return careful(s);
+      }, best);
+      for (final m in s.marks.values) {
+        kinds[m.kind] = kinds[m.kind]! + 1;
+      }
+      expect(s.marks.values.where((m) => m.kind == Memory.title).length, lessThanOrEqualTo(s.titles));
+      if (s.firsts.contains(First.win)) expect(s.marks.values.any((m) => m.loved), isTrue);
+    }
+    // ignore: avoid_print
+    print('町の思い出 $kinds、思い出の町がまた出る ${back / 300}、ノアが出る回 ${noa / 300} 勝率');
+    expect(kinds.values.every((n) => n > 0), isTrue);
+    expect(back / 300, greaterThan(.5));
+  });
+
   test('保存して読み直しても、どの場面でも同じ', () {
     for (var seed = 0; seed < 80; seed++) {
       final s = Season(heroes[seed % 4], coach: Coach.values[seed % 4], goal: Goal.values[seed % 4], random: Random(seed));

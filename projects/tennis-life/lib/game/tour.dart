@@ -6,7 +6,7 @@ import 'data.dart';
 /// 大会の段階。[points] と [prizes] は本戦で勝った数（0〜優勝）の順。
 enum Tier {
   /// 合間の小さな大会。画面には出さず、まとめて結果にする。
-  minor(Say('小さな大会', 'Minor event'), [65, 67, 69, 71], [], 9999, 9999, [0, 2, 5, 9, 16], [0, 150, 300, 550, 900]),
+  minor(Say('小さな大会', 'Minor event'), [66, 68, 70, 72], [], 9999, 9999, [0, 2, 5, 9, 16], [0, 150, 300, 550, 900]),
   challenger(Say('下部大会', 'Challenger'), [64, 66, 68, 70, 72], [], 9999, 9999, [0, 11, 26, 45, 70, 105],
       [300, 700, 1400, 2600, 5000, 9000]),
   tour(Say('ツアー大会', 'Tour event'), [69, 71, 73, 76, 79], [66, 68], 150, 420, [8, 25, 50, 90, 140, 220],
@@ -26,63 +26,92 @@ enum Tier {
 }
 
 class Event {
-  const Event(this.tier, this.surface, this.cost, this.title, {this.trait, this.far = false});
+  const Event(this.tier, this.surface, this.cost, this.title, this.town, {this.trait, this.far = false});
   final Tier tier;
   final Surface surface;
   final int cost;
   final Say title;
+
+  /// 町。同じ町に、季節を変えて別の大会が来る。思い出の保存に使うので変えない。
+  final String town;
   final Trait? trait;
   final bool far;
 }
+
+/// 町に残る思い出。後ろのものほど強く、上書きされない。
+enum Memory { bitter, settled, firstWin, title }
+
+/// 町ごとに1つ。[slot] はそれが起きた回、[foe] は最後の相手。
+class Mark {
+  const Mark(this.kind, this.slot, this.foe);
+  final Memory kind;
+  final int slot;
+  final Say foe;
+
+  /// 客が名前を覚えている。
+  bool get loved => kind.index >= Memory.firstWin.index;
+
+  Say get label {
+    final m = monthName(calendar[slot].$1);
+    return switch (kind) {
+      Memory.bitter => Say('${m.ja}に${foe.ja}に負けた町。借りがある', 'You lost to ${foe.en} here in ${m.en}. A score to settle'),
+      Memory.settled => Say('${m.ja}に、苦い負けの借りを返した町', 'You settled an old score here in ${m.en}'),
+      Memory.firstWin => Say('${m.ja}に、プロで初めて勝った町', 'You won your first pro match here in ${m.en}'),
+      Memory.title => Say('${m.ja}に優勝した町', 'You won a title here in ${m.en}'),
+    };
+  }
+}
+
+Say monthName(int m) => Say('$m月', const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]);
 
 const _home = 500, _near = 900, _far = 2200, _tour = 4800, _slam = 5500;
 
 /// 1年の9回。どの月も「近い下部大会・遠い下部大会・大きな大会」。土地も大会も架空。
 const calendar = <(int, List<Event>)>[
   (1, [
-    Event(Tier.challenger, Surface.hard, _near, Say('コーラルベイ杯', 'Coral Bay Cup'), trait: Trait.heat),
-    Event(Tier.challenger, Surface.clay, _far, Say('アルタ高原杯', 'Alta Highlands Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.hard, _slam, Say('サザンスカイ・オープン', 'Southern Sky Open'), trait: Trait.heat, far: true),
+    Event(Tier.challenger, Surface.hard, _near, Say('コーラルベイ杯', 'Coral Bay Cup'), 'coral', trait: Trait.heat),
+    Event(Tier.challenger, Surface.clay, _far, Say('アルタ高原杯', 'Alta Highlands Cup'), 'alta', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.hard, _slam, Say('サザンスカイ・オープン', 'Southern Sky Open'), 'southern', trait: Trait.heat, far: true),
   ]),
   (3, [
-    Event(Tier.challenger, Surface.hard, _home, Say('ふるさとオープン', 'Hometown Open'), trait: Trait.home),
-    Event(Tier.challenger, Surface.clay, _far, Say('ロッサ渓谷杯', 'Rossa Valley Cup'), far: true),
-    Event(Tier.tour, Surface.hard, _tour, Say('デザートローズ・マスターズ', 'Desert Rose Masters'), trait: Trait.wind, far: true),
+    Event(Tier.challenger, Surface.hard, _home, Say('ふるさとオープン', 'Hometown Open'), 'home', trait: Trait.home),
+    Event(Tier.challenger, Surface.clay, _far, Say('ロッサ渓谷杯', 'Rossa Valley Cup'), 'rossa', far: true),
+    Event(Tier.tour, Surface.hard, _tour, Say('デザートローズ・マスターズ', 'Desert Rose Masters'), 'desert', trait: Trait.wind, far: true),
   ]),
   (4, [
-    Event(Tier.challenger, Surface.clay, _near, Say('オリーブヒル杯', 'Olive Hill Cup')),
-    Event(Tier.challenger, Surface.grass, _far, Say('ノースメドウ杯', 'North Meadow Cup'), trait: Trait.wind, far: true),
-    Event(Tier.tour, Surface.clay, _tour, Say('ポルトソーレ大会', 'Porto Sole Trophy'), far: true),
+    Event(Tier.challenger, Surface.clay, _near, Say('オリーブヒル杯', 'Olive Hill Cup'), 'olive'),
+    Event(Tier.challenger, Surface.grass, _far, Say('ノースメドウ杯', 'North Meadow Cup'), 'meadow', trait: Trait.wind, far: true),
+    Event(Tier.tour, Surface.clay, _tour, Say('ポルトソーレ大会', 'Porto Sole Trophy'), 'porto', far: true),
   ]),
   (6, [
-    Event(Tier.challenger, Surface.clay, _near, Say('テラコッタ杯', 'Terracotta Cup'), trait: Trait.heat),
-    Event(Tier.challenger, Surface.hard, _far, Say('スカイライン杯', 'Skyline Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.clay, _slam, Say('リュミエール・オープン', 'Lumiere Open'), far: true),
+    Event(Tier.challenger, Surface.clay, _near, Say('テラコッタ杯', 'Terracotta Cup'), 'olive', trait: Trait.heat),
+    Event(Tier.challenger, Surface.hard, _far, Say('スカイライン杯', 'Skyline Cup'), 'monte', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.clay, _slam, Say('リュミエール・オープン', 'Lumiere Open'), 'lumiere', far: true),
   ]),
   (7, [
-    Event(Tier.challenger, Surface.grass, _near, Say('クローバー杯', 'Clover Cup')),
-    Event(Tier.challenger, Surface.clay, _far, Say('モンテベルデ杯', 'Monte Verde Cup'), trait: Trait.altitude, far: true),
-    Event(Tier.slam, Surface.grass, _slam, Say('グリーンフィールド選手権', 'Greenfield Championships'), trait: Trait.wind, far: true),
+    Event(Tier.challenger, Surface.grass, _near, Say('クローバー杯', 'Clover Cup'), 'clover'),
+    Event(Tier.challenger, Surface.clay, _far, Say('モンテベルデ杯', 'Monte Verde Cup'), 'monte', trait: Trait.altitude, far: true),
+    Event(Tier.slam, Surface.grass, _slam, Say('グリーンフィールド選手権', 'Greenfield Championships'), 'meadow', trait: Trait.wind, far: true),
   ]),
   (8, [
-    Event(Tier.challenger, Surface.hard, _home, Say('夏祭りオープン', 'Summer Festival Open'), trait: Trait.home),
-    Event(Tier.challenger, Surface.grass, _far, Say('レイクサイド杯', 'Lakeside Cup'), far: true),
-    Event(Tier.tour, Surface.hard, _tour, Say('グランドリバー大会', 'Grand River Classic'), trait: Trait.heat, far: true),
+    Event(Tier.challenger, Surface.hard, _home, Say('夏祭りオープン', 'Summer Festival Open'), 'home', trait: Trait.home),
+    Event(Tier.challenger, Surface.grass, _far, Say('レイクサイド杯', 'Lakeside Cup'), 'lake', far: true),
+    Event(Tier.tour, Surface.hard, _tour, Say('グランドリバー大会', 'Grand River Classic'), 'river', trait: Trait.heat, far: true),
   ]),
   (9, [
-    Event(Tier.challenger, Surface.hard, _near, Say('シーブリーズ杯', 'Sea Breeze Cup'), trait: Trait.wind),
-    Event(Tier.challenger, Surface.clay, _far, Say('サンタリオ杯', 'Santa Rio Cup'), far: true),
-    Event(Tier.slam, Surface.hard, _slam, Say('ハーバーライト・オープン', 'Harborlight Open'), far: true),
+    Event(Tier.challenger, Surface.hard, _near, Say('シーブリーズ杯', 'Sea Breeze Cup'), 'coral', trait: Trait.wind),
+    Event(Tier.challenger, Surface.clay, _far, Say('サンタリオ杯', 'Santa Rio Cup'), 'rossa', far: true),
+    Event(Tier.slam, Surface.hard, _slam, Say('ハーバーライト・オープン', 'Harborlight Open'), 'harbor', far: true),
   ]),
   (10, [
-    Event(Tier.challenger, Surface.hard, _near, Say('メイプルホール杯', 'Maple Hall Cup'), trait: Trait.indoor),
-    Event(Tier.challenger, Surface.grass, _far, Say('サウスコースト杯', 'South Coast Cup'), trait: Trait.wind, far: true),
-    Event(Tier.tour, Surface.clay, _tour, Say('アマポーラ大会', 'Amapola Trophy'), trait: Trait.altitude, far: true),
+    Event(Tier.challenger, Surface.hard, _near, Say('メイプルホール杯', 'Maple Hall Cup'), 'maple', trait: Trait.indoor),
+    Event(Tier.challenger, Surface.grass, _far, Say('サウスコースト杯', 'South Coast Cup'), 'coast', trait: Trait.wind, far: true),
+    Event(Tier.tour, Surface.clay, _tour, Say('アマポーラ大会', 'Amapola Trophy'), 'alta', trait: Trait.altitude, far: true),
   ]),
   (11, [
-    Event(Tier.challenger, Surface.clay, _near, Say('レンガ倉庫杯', 'Brick Hall Cup'), trait: Trait.indoor),
-    Event(Tier.challenger, Surface.hard, _far, Say('ウインターライト杯', 'Winter Light Cup'), trait: Trait.indoor, far: true),
-    Event(Tier.tour, Surface.grass, _tour, Say('サザンクロス大会', 'Southern Cross Classic'), far: true),
+    Event(Tier.challenger, Surface.clay, _near, Say('レンガ倉庫杯', 'Brick Hall Cup'), 'maple', trait: Trait.indoor),
+    Event(Tier.challenger, Surface.hard, _far, Say('ウインターライト杯', 'Winter Light Cup'), 'winter', trait: Trait.indoor, far: true),
+    Event(Tier.tour, Surface.grass, _tour, Say('サザンクロス大会', 'Southern Cross Classic'), 'cross', far: true),
   ]),
 ];
 
@@ -192,7 +221,7 @@ class Roster {
     };
     rivalHabits = _twoHabits(rng);
     rivalStyle = style;
-    rivalStops = ([for (var i = 0; i < calendar.length; i++) i]..shuffle(rng)).take(4).toSet();
+    rivalStops = ([for (var i = 0; i < calendar.length; i++) i]..shuffle(rng)).take(7).toSet();
   }
 
   final int seed;
@@ -200,7 +229,7 @@ class Roster {
   late final Style rivalStyle;
   late final List<Habit> rivalHabits;
 
-  /// ライバルと同じ大会になる回。
+  /// ライバルが、近くの大会に出る回。
   late final Set<int> rivalStops;
 
   static const rivalId = 100, rivalName = Say('ノア・ヴァルシュ', 'Noa Valsh');
