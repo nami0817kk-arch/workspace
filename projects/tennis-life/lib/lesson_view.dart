@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import 'game/data.dart';
+import 'game/season.dart';
+import 'l10n.dart';
+import 'stage.dart';
+import 'ui.dart';
+
+/// 決めた練習の、4〜5秒の場面。終わるか画面を押すと、ひとことと成果が出る。
+class LessonView extends StatefulWidget {
+  const LessonView(this.lesson, {super.key, required this.drill, required this.art, required this.gains, required this.onDone});
+  final Lesson lesson;
+  final String drill, art;
+  final List<Gain> gains;
+  final VoidCallback onDone;
+
+  @override
+  State<LessonView> createState() => _LessonViewState();
+}
+
+class _LessonViewState extends State<LessonView> {
+  final _stage = Stage.instance;
+  bool _over = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _stage
+        .lesson(this, {'kind': 'lesson', 'surface': Surface.hard.name, 'drill': widget.drill, 'noa': widget.lesson.practice == Practice.prepare, 'day': widget.lesson.day.name})
+        .then((_) => _finish());
+  }
+
+  @override
+  void dispose() {
+    _stage.stop(this);
+    super.dispose();
+  }
+
+  void _finish() {
+    if (mounted && !_over) setState(() => _over = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.lesson;
+    final head = switch (l.day) {
+      Day.grasp => tr('つかんだ！', 'It clicked!'),
+      Day.through => tr('壁を越えた！', 'Breakthrough!'),
+      Day.off => tr('噛み合わない日', 'Not your day'),
+      Day.plain => '${l.practice.label}',
+    };
+    return Stack(children: [
+      poster(
+        back: [
+          IgnorePointer(child: _stage.view(ColoredBox(color: deepColor, child: art(widget.art, alignment: const Alignment(0, -.75))))),
+          sink(deepColor, .45, .82),
+        ],
+        bottom: _over
+            ? [
+                Text(head, style: bold(32, l.day == Day.plain || l.day == Day.off ? Colors.white : sunColor).copyWith(height: 1.2)),
+                const SizedBox(height: 6),
+                Text('${l.word}', style: const TextStyle(fontSize: 17, height: 1.6)),
+                const SizedBox(height: 8),
+                if (widget.gains.isNotEmpty)
+                  Text(widget.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('・', ' · ')), style: bold(16, const Color(0xff8fe0ff))),
+                for (final t in l.learned)
+                  Container(
+                    margin: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.fromLTRB(26, 10, 26, 12),
+                    decoration: const ShapeDecoration(color: sunColor, shape: Slant(14)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('できるようになった', 'You can now do this'), style: bold(14)),
+                      Text('$t', style: bold(23).copyWith(height: 1.3)),
+                      Text(tr('試合の勝負どころで選べる', 'Available on big points'), style: const TextStyle(fontSize: 14, color: inkColor)),
+                    ]),
+                  ),
+                const SizedBox(height: 16),
+                NextButton(tr('練習を終える', 'Finish practice'), widget.onDone),
+              ]
+            : [Text(tr('押すと飛ばせる', 'Tap to skip'), textAlign: TextAlign.center, style: bold(14, Colors.white))],
+      ),
+      if (!_over)
+        Positioned.fill(
+          child: Semantics(button: true, label: tr('練習の場面を飛ばす', 'Skip the practice scene'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _finish)),
+        ),
+    ]);
+  }
+}

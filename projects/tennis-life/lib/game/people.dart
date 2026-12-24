@@ -45,12 +45,12 @@ enum Goal {
 
 /// 練習の強さ。
 enum Effort {
-  light(Say('軽く', 'Light'), -1, .5),
-  normal(Say('普通', 'Normal'), 0, 1),
-  hard(Say('追い込む', 'All out'), 1, 1.8);
+  light(Say('軽く', 'Light'), Say('少し疲れる', 'easy'), -1, .5),
+  normal(Say('普通', 'Normal'), Say('疲れる', 'tiring'), 0, 1),
+  hard(Say('追い込む', 'All out'), Say('かなり疲れる', 'very tiring'), 1, 1.8);
 
-  const Effort(this.label, this.gain, this.tiring);
-  final Say label;
+  const Effort(this.label, this.cost, this.gain, this.tiring);
+  final Say label, cost;
   final int gain;
   final double tiring;
 }
@@ -77,8 +77,68 @@ enum Care {
   final Say label, note;
 }
 
+/// 体の重さ。数字では見せない。
+enum Load {
+  light(Say('軽い', 'Fresh')),
+  normal(Say('ふつう', 'Fine')),
+  heavy(Say('重い', 'Heavy')),
+  limit(Say('限界', 'Spent'));
+
+  const Load(this.label);
+  final Say label;
+
+  static Load of(double fatigue) => fatigue < 20
+      ? light
+      : fatigue < 40
+          ? normal
+          : fatigue < 60
+              ? heavy
+              : limit;
+}
+
+/// 練習の1日の出来。
+enum Day {
+  plain(0, 1),
+  grasp(1, 2),
+  off(-1, .5),
+
+  /// 噛み合わなかった練習に、もう一度向き合って越えた。
+  through(2, 2.5);
+
+  const Day(this.gain, this.reach);
+
+  /// 伸びへの足し引きと、「できること」への近づき方の倍率。
+  final int gain;
+  final double reach;
+}
+
+/// 練習のあとのひとこと。
+Say wordOf(Coach c, Day d) => switch ((c, d)) {
+      (Coach.mira, Day.plain) => const Say('ミラ「悪くないわ。続けて」', 'Mira: "Not bad. Keep going."'),
+      (Coach.mira, Day.grasp) => const Say('ミラ「今の、覚えておきなさい」', 'Mira: "That one. Remember it."'),
+      (Coach.mira, Day.off) => const Say('ミラ「今日は噛み合わない。理由は、あるはずよ」', 'Mira: "It is not clicking. There is a reason."'),
+      (Coach.mira, Day.through) => const Say('ミラ「……越えたわね」', 'Mira: "...You got past it."'),
+      (Coach.dante, Day.plain) => const Say('ダンテ「いいぞ、足が動いてる！」', 'Dante: "Good! Those legs are moving!"'),
+      (Coach.dante, Day.grasp) => const Say('ダンテ「それだ！　その一本だ！」', 'Dante: "That is it! That is the one!"'),
+      (Coach.dante, Day.off) => const Say('ダンテ「こういう日もある。顔を上げろ！」', 'Dante: "Some days are like this. Chin up!"'),
+      (Coach.dante, Day.through) => const Say('ダンテ「逃げなかったな。だから越えた！」', 'Dante: "You did not run from it. That is why!"'),
+      (Coach.yuna, Day.plain) => const Say('ユナ「うん、データどおり」', 'Yuna: "Yep, just as the data says."'),
+      (Coach.yuna, Day.grasp) => const Say('ユナ「今の何？　もう一回見たい！」', 'Yuna: "What was that? Show me again!"'),
+      (Coach.yuna, Day.off) => const Say('ユナ「ずれてるね。ずれ方が面白いけど」', 'Yuna: "Something is off. Interesting, though."'),
+      (Coach.yuna, Day.through) => const Say('ユナ「ほら、昨日までの失敗が全部効いてる」', 'Yuna: "See? Every miss was worth it."'),
+      (Coach.alone, Day.plain) => const Say('いつもどおり、最後まで打ち切った。', 'A regular day. You hit every last ball.'),
+      (Coach.alone, Day.grasp) => const Say('最後の1本だけ、音が違った。', 'The last ball sounded different.'),
+      (Coach.alone, Day.off) => const Say('何本打っても、しっくりこない。', 'Ball after ball, nothing feels right.'),
+      (Coach.alone, Day.through) => const Say('昨日まで重かった腕が、すっと抜けた。', 'The arm that felt heavy suddenly swung free.'),
+    };
+
 /// 出来事。起きたときだけ出て、2つから選ぶ。
 enum Story {
+  wall(
+      Say('噛み合わなかった練習', 'The practice that would not click'),
+      Say('ノートを開いても、うまくいかなかった理由が書けない。もう一度同じ練習に戻るか、いったん離れるか。', 'You open your notebook but cannot write down why it went wrong. Go back to the same practice, or step away?'),
+      Say('向き合う（次は越えられる）', 'Face it again (it will click)'),
+      Say('いったん離れる（気持ちが軽くなる）', 'Step away (your mood lifts)')),
   sponsor(
       Say('用具メーカーからの話', 'An offer from a racket maker'),
       Say('「あなたの勝ち上がり方が気に入りました」。毎回 \$500 の支援と、目標を越えたときの契約金。ただし、撮影や催しで少し疲れます。',
@@ -92,8 +152,8 @@ enum Story {
       Say('自分で何とかする（メンタル +2）', 'I will manage (Mental +2)')),
   familyLosing(
       Say('負けが続いた夜', 'A night after another loss'),
-      Say('「一度、帰っておいで。ごはん作っておくから」。父の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your father sounds brighter than usual.'),
-      Say('家で休む（疲労 -20・調子が戻る）', 'Go home (Fatigue -20, form recovers)'),
+      Say('「一度、帰っておいで。ごはん作っておくから」。母の声は、いつもより明るかった。', '"Come home for a few days. Dinner will be ready." Your mother sounds brighter than usual.'),
+      Say('家で休む（体が軽くなり、調子も戻る）', 'Go home (rested, and form recovers)'),
       Say('残って練習する（メンタル +2）', 'Stay and train (Mental +2)'));
 
   const Story(this.title, this.text, this.yes, this.no);

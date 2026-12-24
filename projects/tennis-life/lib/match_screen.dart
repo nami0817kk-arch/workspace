@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'game/data.dart';
 import 'game/match.dart';
+import 'game/people.dart';
 import 'game/tour.dart';
 import 'l10n.dart';
 import 'stage.dart';
@@ -125,7 +126,7 @@ class _MatchScreenState extends State<MatchScreen> {
     });
     await _stage.hit({
       'shot': c.shot.name,
-      'name': '${c.shot.label}',
+      'name': '${c.label}',
       'hot': c.special,
       'won': d.won,
       'strokes': [for (final s in d.rally) {'text': '${s.text}', 'mine': s.mine, 'end': s.end.name}],
@@ -264,7 +265,7 @@ class _MatchScreenState extends State<MatchScreen> {
               ],
             ]),
           ),
-        NextButton('${_choice!.shot.label}', _hit),
+        NextButton('${_choice!.label}', _hit),
       ];
 
   List<Widget> _resultPanel(Decision d) => [
@@ -293,7 +294,7 @@ class _MatchScreenState extends State<MatchScreen> {
         Wrap(spacing: 14, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           HabitLine(_m.opponent.habits, _m.known),
           _Flow(_m),
-          Text('${tr('疲労', 'Fatigue')} ${_m.fatigue.round()}', style: const TextStyle(fontSize: 14, color: _softColor)),
+          Text('${tr('体', 'Body')} ${Load.of(_m.fatigue - 8).label}', style: const TextStyle(fontSize: 14, color: _softColor)),
         ]),
         SideButton(tr('勝負どころまで進める', 'Skip to the next big point'), _skip, color: sunColor),
       ];
@@ -310,6 +311,7 @@ class _ChoiceTile extends StatelessWidget {
     final note = [
       '${c.shot.mine.label}',
       if (c.habit != null && !c.hidden) tr('癖を突く', 'Exploits their habit'),
+      if (c.skill != null) tr('身につけた一打', 'Learned in practice'),
       if (c.special) tr('1試合に1回', 'Once per match'),
       if (c.read) tr('読まれている', 'They have seen it'),
       if (c.shot.fatigue > 1) tr('疲れる', 'Tiring'),
@@ -328,7 +330,7 @@ class _ChoiceTile extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(11, 8, 10, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${c.shot.label}', style: bold(15, c.special ? sunColor : Colors.white).copyWith(height: 1.3)),
+                Text('${c.label}', style: bold(15, c.special ? sunColor : Colors.white).copyWith(height: 1.3)),
                 const SizedBox(height: 2),
                 Text('${c.odds.label}',
                     style: bold(14, switch (c.odds) { Odds.good => _winColor, Odds.even => Colors.white, Odds.bad => _loseColor }).copyWith(height: 1.25)),
@@ -433,7 +435,7 @@ Widget _summary(BuildContext context, TennisMatch m) {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${d.choice.shot.label}${tr('（', ' (')}${d.choice.odds.label}${tr('）', ')')}', style: bold(16)),
+                Text('${d.choice.label}${tr('（', ' (')}${d.choice.odds.label}${tr('）', ')')}', style: bold(16)),
                 Text('${d.title}  ${d.score}', style: const TextStyle(fontSize: 13, color: subColor)),
               ]),
             ),

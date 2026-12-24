@@ -30,6 +30,8 @@ export function ambience(on) {
   if (!on || mute || !BUF.murmur) return; bed = ac.createBufferSource(); const g = ac.createGain(); g.gain.value = .16; bed.buffer = BUF.murmur; bed.loop = true; bed.loopStart = .3; bed.loopEnd = 6.6; bed.connect(g).connect(out); bed.start();
 }
 export function silence(m) { mute = m; if (m) ambience(false); }
+// 客のざわめきなしで、打つ音だけ用意する
+export function ready() { if (!mute) try { wake(); } catch { /* 音が出せない環境 */ } }
 export function start() { if (!mute) try { wake(); ambience(true); } catch { /* 音が出せない環境 */ } }
 
 // 確かめ用

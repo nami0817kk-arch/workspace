@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
+import 'lesson_view.dart';
 import 'match_screen.dart';
 import 'radar.dart';
 import 'stage.dart';
@@ -90,6 +91,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final s = _s;
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
+    if (s.lesson case final l?) {
+      return LessonView(l,
+          key: ObjectKey(l),
+          drill: _drill(l.practice, l.ability),
+          art: _practiceArt(l.practice, l.ability),
+          gains: s.gains,
+          onDone: () => setState(() => s.lesson = null));
+    }
     if (s.cards.isNotEmpty) return _cardView(s);
     if (s.finished) return _endView(s);
     if (s.run != null) return _runView(s);
@@ -274,7 +283,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         tr('18歳${_month(s.month)}', 'Age 18, ${_month(s.month)}'),
         tr('世界${_rank(s.rank)}', _rank(s.rank)),
         _usd(s.money),
-        '${tr('疲労', 'Fatigue')} ${s.fatigue.round()}',
+        '${tr('体', 'Body')} ${s.load.label}',
       ].join('   ');
 
   String _talent(Season s, Ability a) => s.talentKnown(a) ? '${s.talents[a.index].label}' : tr('？', '?');
@@ -301,8 +310,6 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 前の回のあとに起きたこと。何も無ければ何も出さない。
   List<Widget> _news(Season s) {
     final lines = [
-      if (s.gains.isNotEmpty)
-        '${tr('練習の成果：', 'Practice: ')}${s.gains.map((g) => '${g.ability.label} +${g.amount}').join(tr('、', ', '))}',
       for (final n in s.news) '$n',
       if (s.changedTo case final t?)
         tr('型が「${t.label}」に変わった。決め技は「${Shot.specialOf(t).label}」。',
@@ -365,7 +372,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final t = s.story!;
     return page(
       key: ValueKey('story${s.slot}'),
-      banner: Scenery(t == Story.sponsor ? 'deal' : 'phone', title: '${t.title}', status: _status(s), tall: true),
+      banner: Scenery(switch (t) { Story.sponsor => 'deal', Story.wall => 'slump', _ => 'phone' }, alignment: t == Story.wall ? const Alignment(0, -.7) : Alignment.center, title: '${t.title}', status: _status(s), tall: true),
       bottom: [
         NextButton('${t.yes}', () => _do(() => s.answer(true))),
         SideButton('${t.no}', () => _do(() => s.answer(false))),
@@ -373,6 +380,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       children: [
         ..._news(s),
         Text('${t.text}', style: const TextStyle(fontSize: 17, height: 1.75)),
+        if (t == Story.wall && s.stuck != null) Text(tr('噛み合わなかった練習：${s.stuck!.label}', 'The practice: ${s.stuck!.label}'), style: bold(16, blueColor)),
         if (t == Story.sponsor) ...[
           const SizedBox(height: 12),
           Text(tr('目標：4回のうちに世界${(s.rank * .85).round()}位', 'Target: No. ${(s.rank * .85).round()} within 4 stops'), style: bold(18, redColor)),
@@ -479,7 +487,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Text(tr('残高', 'Balance'), style: bold(14, Colors.white)),
           const SizedBox(height: 8),
           _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
-          _tag(tr('疲労', 'Fatigue'), '${s.fatigue.round()}', s.fatigue > Season.freshLine ? redColor : inkColor),
+          _tag(tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : inkColor),
           if (s.flaw case final f?) _tag(tr('課題', 'Flaw'), '${f.label}', redColor),
           _tag(tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? redColor : inkColor),
         ]),
@@ -500,14 +508,16 @@ class _SeasonScreenState extends State<SeasonScreen> {
               ? p == Practice.rest
                   ? tr('練習を選び直す', 'Change practice')
                   : tr('${_effort.label}・選び直す', '${_effort.label} · tap to change')
-              : s.flaw != null
+              : s.load == Load.limit
+                  ? tr('トレーナー「今日は休もう」', 'Trainer: "Rest today."')
+                  : s.flaw != null
                   ? s.exposure >= 2
                       ? tr('課題を、相手に知られ始めた', 'Rivals are learning your flaw')
                       : tr('課題が1つある', 'You have a flaw to fix')
                   : tr('まず1つ選ぶ', 'Pick one first'),
           gold: p == null,
           onTap: () => setState(() {
-            _looking = p ?? (s.flaw != null ? Practice.flaw : Practice.forehand);
+            _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : Practice.forehand);
             _place = _Place.practice;
           }),
         ),
@@ -660,14 +670,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
           const SizedBox(width: 12),
           Radar(s.abilities, growing, 7 + _effort.gain * 3, size: small ? 140 : 170),
         ]),
-        if (s.tooTired && p != Practice.rest)
-          Text(tr('疲れすぎて、身につきにくい。体も痛めやすい。', 'Too tired to learn much, and at risk of injury.'), style: bold(14, const Color(0xffffa58c))),
+        const SizedBox(height: 4),
+        // 見せるのは次の1つだけ
+        if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
+          Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, sunColor).copyWith(height: 1.45)),
+        if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
         const SizedBox(height: 10),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
           child: Row(children: [
-            for (final q in [if (s.flaw != null) Practice.flaw, ...Practice.values.where((q) => q != Practice.flaw)])
+            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, ...Practice.values.where((q) => q != Practice.flaw)})
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: _chip('${q.label}', on: q == p, onTap: () => setState(() => _looking = q)),
@@ -676,12 +689,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
         ),
         const SizedBox(height: 10),
         if (p == Practice.rest)
-          Text('${tr('疲労', 'Fatigue')} -${p.fatigue.abs()}', textAlign: TextAlign.center, style: bold(15, Colors.white))
+          Text(tr('体が軽くなる', 'Your body recovers'), textAlign: TextAlign.center, style: bold(15, Colors.white))
         else
           Row(children: [
             for (final f in Effort.values)
               Expanded(
-                child: _chip('${f.label}\n${tr('疲労', 'Fatigue')} +${(p.fatigue * f.tiring).round()}', on: f == _effort, onTap: () => setState(() => _effort = f)),
+                child: _chip('${f.label}\n${f.cost}', on: f == _effort, onTap: () => setState(() => _effort = f)),
               ),
           ]),
         const SizedBox(height: 12),
@@ -695,6 +708,31 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
+  static String _near(double v) => v < .34
+      ? tr('まだ遠い', 'still far')
+      : v < .7
+          ? tr('見えてきた', 'in sight')
+          : tr('もう少し', 'almost there');
+
+  /// 練習の前にわかること。良い知らせなら true。
+  (String, bool)? _sense(Season s, Practice p) {
+    if (p == Practice.rest) return null;
+    if (s.load == Load.limit) {
+      return (tr('トレーナー「止めておけ。身につかないし、体を痛める」', 'Trainer: "Don\'t. You won\'t learn, and you\'ll get hurt."'), false);
+    }
+    if (s.stuck == p) return (tr('前に噛み合わなかった練習。今度は越えられる', 'It would not click last time. Now it will.'), true);
+    final (grasp, off) = s.chancesOf(p);
+    if (off > .2) {
+      return (
+        s.load == Load.heavy
+            ? tr('体が重い。噛み合わない日になるかも', 'Heavy legs. It may not click today.')
+            : tr('気持ちが乗らない。噛み合わない日になるかも', 'You are not in the mood. It may not click today.'),
+        false
+      );
+    }
+    return grasp > .25 ? (tr('調子がいい。何かつかめそうだ', 'You feel sharp. Something may click.'), true) : null;
+  }
+
   /// 選んだものが白くなる、小さなボタン。
   Widget _chip(String label, {required bool on, required VoidCallback onTap}) => Semantics(
         button: true,
@@ -705,7 +743,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             onTap: onTap,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              padding: EdgeInsets.symmetric(horizontal: label.contains('\n') ? 4 : 14, vertical: 5),
               alignment: label.contains('\n') ? Alignment.center : null,
               child: Center(widthFactor: 1, child: Text(label, textAlign: TextAlign.center, style: bold(14, on ? inkColor : Colors.white).copyWith(height: 1.3))),
             ),
