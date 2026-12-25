@@ -48,6 +48,9 @@ jobs:
           mkdir -p UnityBuilt && cp -R "$RUNNER_TEMP/unity/Release-iphoneos/UnityFramework.framework" UnityBuilt/
           du -sh UnityBuilt/UnityFramework.framework UnityBuilt/UnityFramework.framework/*
       - name: アプリを作る
+        env:
+          # 部品（Swift パッケージ）からも Unity を見つけられるように、全部の作業へ渡す
+          FLUTTER_XCODE_FRAMEWORK_SEARCH_PATHS: $(inherited) ${{ github.workspace }}/projects/tennis-life-unity-trial/ios/UnityBuilt
         run: flutter build ios --release --no-codesign
       - name: 大きさを測る
         run: |
@@ -87,7 +90,11 @@ jobs:
           xcodebuild -project unityLibrary/Unity-iPhone.xcodeproj -target UnityFramework -configuration Release -sdk iphonesimulator -arch arm64 \
             SYMROOT="$RUNNER_TEMP/unity" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/unity.log" 2>&1 || { grep -E "error:|Undefined|fatal" "$RUNNER_TEMP/unity.log" | head -40; tail -30 "$RUNNER_TEMP/unity.log"; exit 1; }
           mkdir -p UnityBuilt && cp -R "$RUNNER_TEMP/unity/Release-iphonesimulator/UnityFramework.framework" UnityBuilt/
-      - run: flutter build ios --simulator --debug
+      - name: アプリを作る
+        env:
+          # 部品（Swift パッケージ）からも Unity を見つけられるように、全部の作業へ渡す
+          FLUTTER_XCODE_FRAMEWORK_SEARCH_PATHS: $(inherited) ${{ github.workspace }}/projects/tennis-life-unity-trial/ios/UnityBuilt
+        run: flutter build ios --simulator --debug
       - name: 動かして撮る
         run: |
           set -euo pipefail
