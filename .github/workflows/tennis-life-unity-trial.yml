@@ -1,0 +1,61 @@
+# 3D だけ Unity に替えられるかの試し。このブランチだけで動かし、master には入れない。
+# Unity の書き出しは公開リポジトリに置けないので、下書きのリリース（書き込み権のある人だけに見える）から取る。
+name: Unity の試し (テニス人生)
+
+on:
+  push:
+    branches: [tennis-life-unity-trial]
+
+permissions:
+  contents: write # 下書きのリリースを読むのに要る
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  size:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: projects/tennis-life-unity-trial
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+      - run: cp ../tennis-life/assets/match.html assets/ 2>/dev/null || (mkdir -p assets && cp ../tennis-life/assets/match.html assets/)
+      - run: flutter pub get && flutter analyze
+      - name: Unity の書き出しを取る
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd ios
+          gh release download unity-trial --repo "$GITHUB_REPOSITORY" --pattern unityLibrary.tar.gz
+          tar xzf unityLibrary.tar.gz && rm unityLibrary.tar.gz && ls unityLibrary
+          chmod -R u+x unityLibrary
+      - name: Unity の部分を作る
+        run: |
+          set -euo pipefail
+          cd ios
+          xcodebuild -project unityLibrary/Unity-iPhone.xcodeproj -target UnityFramework -configuration Release -sdk iphoneos \
+            SYMROOT="$RUNNER_TEMP/unity" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/unity.log" 2>&1 || { grep -E "error:|Undefined|fatal" "$RUNNER_TEMP/unity.log" | head -40; tail -30 "$RUNNER_TEMP/unity.log"; exit 1; }
+          mkdir -p UnityBuilt && cp -R "$RUNNER_TEMP/unity/Release-iphoneos/UnityFramework.framework" UnityBuilt/
+          du -sh UnityBuilt/UnityFramework.framework UnityBuilt/UnityFramework.framework/*
+      - name: アプリを作る
+        run: flutter build ios --release --no-codesign
+      - name: 大きさを測る
+        run: |
+          set -euo pipefail
+          cd build/ios/iphoneos && ls Runner.app/Frameworks
+          pack() { (cd "$1/.." && zip -qr -9 "$RUNNER_TEMP/$2.zip" "$(basename "$1")" && stat -f "$2 %z バイト（圧縮後）" "$RUNNER_TEMP/$2.zip"); }
+          cp -R Runner.app "$RUNNER_TEMP/Stripped.app"
+          find "$RUNNER_TEMP/Stripped.app/Frameworks" -type f -perm +111 -exec strip -x {} \; 2>/dev/null || true
+          du -sh Runner.app "$RUNNER_TEMP/Stripped.app"
+          pack "$RUNNER_TEMP/Stripped.app" 全体
+          pack "$RUNNER_TEMP/Stripped.app/Frameworks/UnityFramework.framework" Unityの部分
