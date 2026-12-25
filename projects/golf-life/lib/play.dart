@@ -224,7 +224,7 @@ class _PlayViewState extends State<PlayView> {
             child: _ChoiceTile(
               i + 1,
               c,
-              grade: gradeOf(_t.hero[c.option.ability]),
+              power: _t.hero[c.option.ability],
               say: _t.hero.say,
               advisor: m.advice == i ? _t.caddie : null,
               art: _t.hero.art,
@@ -317,8 +317,8 @@ class _FocusBar extends StatelessWidget {
 }
 
 class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile(this.number, this.choice, {required this.grade, required this.say, required this.advisor, required this.art, required this.focus, required this.onTap});
-  final int number, grade;
+  const _ChoiceTile(this.number, this.choice, {required this.power, required this.say, required this.advisor, required this.art, required this.focus, required this.onTap});
+  final int number, power;
   final Choice choice;
   final String Function(String) say, art;
 
@@ -352,7 +352,7 @@ class _ChoiceTile extends StatelessWidget {
             Row(children: [
               Flexible(child: Text(choice.option.ability.label, style: bold(12.5, turf))),
               const SizedBox(width: 4),
-              GradeMark(grade, size: 15),
+              PowerMark(power, size: 13),
             ]),
             Text(choice.label, style: bold(15.5)),
             _reason(key.good ? edgeLabel : riskLabel, key.text, key.good ? turf : clay),

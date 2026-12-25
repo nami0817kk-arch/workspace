@@ -413,7 +413,7 @@ class _MonthViewState extends State<MonthView> {
     switch (p) {
       case TrainAbility(:final ability):
         (name, tag, color) = (ability.label, c.demandsOf(c.next.$1).contains(ability) ? prepTag : '', turf);
-        body = Meter(c.hero[ability]);
+        body = Row(children: [Expanded(child: Meter(c.hero[ability])), const SizedBox(width: 6), PowerMark(c.hero[ability], size: 13)]);
       case FaceIssue(:final issue):
         (name, tag, color) = (issue.ability.label, issueTag, clay);
         body = Text(issueProgress(issue.progress, Issue.goal), style: small);
@@ -454,7 +454,7 @@ class _MonthViewState extends State<MonthView> {
                     const SizedBox(width: 8),
                     Text(club.label, style: title(17)),
                     const SizedBox(width: 8),
-                    GradeMark(gradeOf(h.club(club))),
+                    PowerMark(h.club(club)),
                   ]),
                 ),
               _grid([for (final p in list) _tile(p, onTap: () => Navigator.of(sheet).pop(p))]),
