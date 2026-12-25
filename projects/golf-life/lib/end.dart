@@ -10,6 +10,7 @@ import 'game/data.dart';
 import 'game/scenes.dart';
 import 'main.dart';
 import 'self.dart';
+import 'room.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -366,6 +367,7 @@ class AbilityBars extends StatelessWidget {
             child: Row(children: [
               SizedBox(width: 146, child: Text(a.label, style: const TextStyle(fontSize: 14, height: 1.3))),
               Expanded(child: Meter(hero[a], from: start[a.index])),
+              SizedBox(width: 50, child: Align(alignment: Alignment.centerRight, child: PowerMark(hero[a], size: 14))),
             ]),
           ),
       ]);

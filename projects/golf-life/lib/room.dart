@@ -6,50 +6,33 @@ import 'self.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 力の印。伸びて印が変わったときは、大きく出てから収まる。
-class GradeMark extends StatelessWidget {
-  const GradeMark(this.grade, {super.key, this.size = 20, this.rose = false});
-  final int grade;
+/// 力の段と数字（B 73）。伸びて段が上がったときは、大きく出てから収まる。
+class PowerMark extends StatelessWidget {
+  const PowerMark(this.value, {super.key, this.size = 17, this.rose = false});
+  final num value;
   final double size;
   final bool rose;
 
   @override
   Widget build(BuildContext context) {
-    final mark = Semantics(label: gradeNames[grade], child: CustomPaint(size: Size.square(size * .85), painter: _MarkPainter(grade)));
-    if (!rose || MediaQuery.disableAnimationsOf(context)) return mark;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 3.2, end: 1),
-      duration: const Duration(milliseconds: 1100),
-      curve: Curves.easeOutBack,
-      builder: (_, k, child) => Transform.scale(scale: k, child: child),
-      child: mark,
-    );
+    final grade = gradeOf(value);
+    final letter = Text(gradeMarks[grade], style: bold(size, grade >= 5 ? gold : grade >= 3 ? turf : sub).copyWith(fontWeight: FontWeight.w900, height: 1.15));
+    // 端末の文字が大きくても、はみ出さずに縮む
+    return FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+      if (!rose || MediaQuery.disableAnimationsOf(context))
+        letter
+      else
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 3.2, end: 1),
+          duration: const Duration(milliseconds: 1100),
+          curve: Curves.easeOutBack,
+          builder: (_, k, child) => Transform.scale(scale: k, child: child),
+          child: letter,
+        ),
+      SizedBox(width: size * .25),
+      Text('${value.round()}', style: bold(size).copyWith(height: 1.15, fontFeatures: const [FontFeature.tabularFigures()])),
+    ]));
   }
-}
-
-/// 書体の ◎○△ は細くて見分けにくいので、太く描く。
-class _MarkPainter extends CustomPainter {
-  const _MarkPainter(this.grade);
-  final int grade;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width * .13, c = size.center(Offset.zero), r = (size.width - w) / 2;
-    final pen = Paint()
-      ..color = const [sub, turf, gold][grade]
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..strokeJoin = StrokeJoin.round;
-    if (grade == 0) {
-      canvas.drawPath(Path()..addPolygon([Offset(c.dx, w), Offset(size.width - w / 2, size.height - w), Offset(w / 2, size.height - w)], true), pen);
-      return;
-    }
-    canvas.drawCircle(c, r, pen);
-    if (grade == 2) canvas.drawCircle(c, r * .4, pen);
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter o) => o.grade != grade;
 }
 
 /// 5つの力を横1行に。次の大会で効くクラブは光る。[was] は、前にこの画面を見たときの力。
@@ -87,12 +70,13 @@ class ClubRow extends StatelessWidget {
                     child: Column(children: [
                       Image.asset(artPath('club_${c.name}'), height: 26, excludeFromSemantics: true),
                       FittedBox(child: Text(c.label, style: bold(11.5))),
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        GradeMark(gradeOf(h.club(c)), rose: was != null && gradeOf(was![c.index]) < gradeOf(h.club(c))),
-                        if (was != null && h.club(c) > was![c.index] + .2) const Icon(Icons.arrow_upward, size: 13, color: gold),
-                      ]),
-                      // 印が変わらないあいだも、伸びが見えるように
-                      Padding(padding: const EdgeInsets.fromLTRB(6, 3, 6, 0), child: ExcludeSemantics(child: SizedBox(width: double.infinity, child: Meter(h.club(c).round())))),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(children: [
+                          PowerMark(h.club(c), rose: was != null && gradeOf(was![c.index]) < gradeOf(h.club(c))),
+                          if (was != null && h.club(c) > was![c.index] + .2) const Icon(Icons.arrow_upward, size: 13, color: gold),
+                        ]),
+                      ),
                     ]),
                   ),
                 ),

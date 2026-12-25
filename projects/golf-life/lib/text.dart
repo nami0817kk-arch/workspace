@@ -54,8 +54,7 @@ const clubTexts = [
   ('パター', 'グリーンの上で、球を転がして入れるクラブ'),
   ('メンタル', '大事な一打で、どれだけ自分のままでいられるか'),
 ];
-const gradeMarks = ['△', '○', '◎'];
-const gradeNames = ['まだ足りない', '通じる', '武器になる'];
+const gradeMarks = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 const buildTexts = ['細い', 'ふつう', 'がっしり'];
 
 /// 選手の型。番号は Club と同じで、4は全部がそろった人。
@@ -634,7 +633,7 @@ const talentFound = [
 ];
 // 選手の画面
 const selfTabs = ['選手', '人', '記録'];
-const clubsNote = '◎は武器になる。○は通じる。△はまだ足りない';
+const clubsNote = '40からE、50からD、60からC、70からB、80からA、90からS';
 String heightLabel(int cm) => '${cm}cm';
 String cupsLabel(int n) => '優勝カップが$n個';
 String clubRose(String club, String mark) => '$clubが $mark になった';
