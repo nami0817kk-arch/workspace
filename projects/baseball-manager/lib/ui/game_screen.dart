@@ -30,6 +30,8 @@ import 'art/badge_icon.dart';
 import 'art/story_image.dart';
 import 'admin_screen.dart';
 import 'clutch_screen.dart';
+import 'recap_screen.dart';
+import 'summer_screen.dart';
 import 'controller.dart';
 import 'home_screen.dart' show showAdminToggled;
 import '../game/after_career.dart';
@@ -109,9 +111,16 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (controller.recapOpen) {
+      return RecapScreen(controller: controller, game: game);
+    }
     if (controller.clutchOpen) {
       _tab = 0;
       return ClutchScreen(controller: controller, game: game);
+    }
+    if (game.summerCard != null) {
+      return SummerScreen(
+          controller: controller, game: game, card: game.summerCard!);
     }
     if (game.phase == Phase.retired) {
       return EndingView(controller: controller, game: game);

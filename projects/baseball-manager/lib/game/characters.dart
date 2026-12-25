@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'career.dart';
+import 'clutch.dart' show RivalLast;
 import 'exp.dart';
 import 'player.dart';
 import 'skills.dart';
@@ -176,11 +177,15 @@ const tagMultiplier = 1.3;
 
 /// 登場人物たち。
 class Cast {
-  Cast(this.members, {this.rivalWins = 0, this.rivalLosses = 0});
+  Cast(this.members,
+      {this.rivalWins = 0, this.rivalLosses = 0, this.rivalLast});
 
   final List<Character> members;
   int rivalWins;
   int rivalLosses;
+
+  /// ライバルとの前回の直接対決(試合の山場)。
+  RivalLast? rivalLast;
 
   Character? _first(Kind k) {
     for (final m in members) {
@@ -270,6 +275,7 @@ class Cast {
         'members': [for (final m in members) m.toJson()],
         'rivalWins': rivalWins,
         'rivalLosses': rivalLosses,
+        'rivalLast': rivalLast?.toJson(),
       };
 
   factory Cast.fromJson(Map<String, dynamic> j) => Cast(
@@ -279,5 +285,6 @@ class Cast {
         ],
         rivalWins: (j['rivalWins'] as num?)?.toInt() ?? 0,
         rivalLosses: (j['rivalLosses'] as num?)?.toInt() ?? 0,
+        rivalLast: RivalLast.fromJson(j['rivalLast']),
       );
 }

@@ -21,7 +21,8 @@ Player _p(Role role, {int v = 60, Set<Skill> skills = const {}}) => Player(
     abilities: {for (final a in abilitiesOf(role)) a: v});
 
 Clutch _clutch(int seed,
-        {bool pitcher = false, double margin = 0.1, bool easy = false}) =>
+        {bool pitcher = false, double margin = 0.1, bool easy = false,
+        RivalTie? rival}) =>
     Clutch.create(Random(seed),
         kind: ClutchKind.tournament,
         asPitcher: pitcher,
@@ -31,7 +32,8 @@ Clutch _clutch(int seed,
         teamLevel: 60,
         heading: '夏の大会',
         stage: Stage.highSchool,
-        easy: easy);
+        easy: easy,
+        rival: rival);
 
 /// 手がかりを信じる(または逆をつく)手で、最後まで決める。
 ClutchResult _play(Clutch start, Player p, Random rng, {bool trust = true}) {
@@ -118,7 +120,8 @@ void main() {
           var n = 0;
           for (var s = 0; s < 2000; s++) {
             final c = _clutch(s, pitcher: role == Role.pitcher);
-            if (_play(c, _p(role, v: v), Random(s + 100003), trust: trust).success) n++;
+            final r = _play(c, _p(role, v: v), Random(s + 100003), trust: trust);
+            if (r.success) n++;
           }
           return n;
         }
@@ -244,8 +247,7 @@ void main() {
             expect(back.records.length, recs + 1);
             if (kind == ClutchKind.series) {
               expect(back.records.last.line.games, lessThanOrEqualTo(143));
-              expect(
-                  back.records.last.teamWins + back.records.last.teamLosses,
+              expect(back.records.last.teamWins + back.records.last.teamLosses,
                   143);
             }
           } else {
@@ -281,6 +283,128 @@ void main() {
       expect(g.records.length, recs + 1);
       expect(g.records.last.rounds, 4);
       expect(g.records.last.roundsWon, greaterThanOrEqualTo(3));
+    });
+  });
+
+  group('ライバルとの続きもの', () {
+    test('負けた相手は同じ球、勝った相手は手を替えてくる。手がかりは4回に3回ほど本当', () {
+      for (final asP in [false, true]) {
+        for (final won in [false, true]) {
+          final last = RivalLast(
+              age: 8,
+              won: won,
+              pitch: Pitch.breaking,
+              asPitcher: asP,
+              headline: '空振り三振…');
+          var hit = 0;
+          for (var s = 0; s < 400; s++) {
+            final c = _clutch(s,
+                pitcher: asP,
+                rival: RivalTie(name: '加賀 隼', losses: 1, last: last));
+            expect(c.hint[0], won ? Pitch.fast : Pitch.breaking);
+            expect(c.tell, contains('前回'));
+            expect(c.tell, contains('加賀 隼'));
+            if (c.actual[0] == c.hint[0]) hit++;
+          }
+          expect(hit, inInclusiveRange(260, 340));
+        }
+      }
+      // 打者と投手で役目が替わっていたら、前回の球は手がかりにしない
+      final c = _clutch(1,
+          pitcher: true,
+          rival: const RivalTie(
+              name: 'x',
+              last: RivalLast(
+                  age: 1,
+                  won: true,
+                  pitch: Pitch.fast,
+                  asPitcher: false,
+                  headline: '')));
+      expect(c.tell, isNot(contains('前回')));
+    });
+
+    test('直接対決は通算に1度だけ足され、予告どおりに次が来る', () {
+      var duels = 0, others = 0;
+      for (var s = 0; s < 6; s++) {
+        final g = Game.newGame(
+            name: 't', role: Role.batter, rng: Random(s), potential: 100);
+        final years = <int>{};
+        String? told;
+        while (g.phase != Phase.retired) {
+          final c = g.pendingClutch;
+          if (c != null) {
+            final duel = c.rival != null;
+            if (c.step == 0) duel ? duels++ : others++;
+            if (duel && c.step == 0) {
+              expect(years.add(g.player.age), isTrue, reason: '年に1度まで');
+              expect(c.foeName, contains(g.cast.rival!.name));
+            }
+            final before = g.cast.rivalWins + g.cast.rivalLosses;
+            g.resolveEvent(0);
+            if (duel && g.pendingClutch?.rival == null) {
+              expect(g.cast.rivalLast!.age, years.last);
+              expect(g.cast.rivalWins + g.cast.rivalLosses, before + 1);
+            }
+            continue;
+          }
+          // アマのあいだ「今年の夏」と予告したら、その夏に当たる
+          final n = g.nextDuel;
+          if (g.stage != Stage.pro && n != null && n.startsWith('今年')) {
+            told = '${g.player.age}';
+          }
+          final age = g.player.age;
+          g.autoSpend();
+          switch (g.phase) {
+            case Phase.term:
+              g.choose(Plan.train, mainAbilitiesOf(Role.batter)[g.turnCount % 3]);
+            case Phase.event:
+              g.resolveEvent(0);
+            case Phase.pathChoice:
+              g.chooseRoute(Course.university);
+            case Phase.retired:
+              break;
+          }
+          if (told != null && g.player.age > int.parse(told)) {
+            expect(years, contains(int.parse(told)), reason: '$age歳の予告');
+            told = null;
+          }
+        }
+        expect(years, contains(6));
+      }
+      // 山場の3回に1回ほど
+      expect(duels / (duels + others), inInclusiveRange(0.22, 0.45));
+    });
+
+    test('大会が終わると結果の1枚ができ、自分の成績と一打・全試合が入る', () {
+      final g = _at((c) => c.kind == ClutchKind.tournament, Role.pitcher);
+      g.autoClutch();
+      final c = g.summerCard!;
+      expect(c.result, g.records.last.resultText);
+      expect(c.line, isNotEmpty);
+      expect(c.highlight, contains('→'));
+      expect(c.games.length,
+          g.records.last.roundsWon + (c.champion ? 0 : 1));
+    });
+
+    test('公園の出来事は、はじめての大会より前に出る', () {
+      final g = Game.newGame(
+          name: 't', role: Role.batter, rng: Random(3), potential: 60);
+      g.choose(Plan.train, Ability.contact);
+      expect(g.pendingEvent!.id, 'kid-first-play');
+      expect(g.records, isEmpty);
+    });
+
+    test('因縁は保存しても残る。古いセーブは、はじめての対決から', () {
+      final g = _at((c) => c.rival != null, Role.batter);
+      final j = _json(g);
+      expect(jsonEncode(Game.fromJson(j, Random(1)).pendingClutch!.toJson()),
+          jsonEncode(g.pendingClutch!.toJson()));
+      g.autoClutch();
+      final j2 = _json(g);
+      expect(Game.fromJson(j2, Random(1)).cast.rivalLast!.headline,
+          g.cast.rivalLast!.headline);
+      (j2['cast'] as Map).remove('rivalLast');
+      expect(Game.fromJson(j2, Random(1)).cast.rivalLast, isNull);
     });
   });
 }

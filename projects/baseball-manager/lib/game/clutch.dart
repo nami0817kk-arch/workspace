@@ -106,6 +106,72 @@ class ClutchResult {
   final bool? win;
 }
 
+/// ライバルとの前回の直接対決(`Cast.rivalLast` に残す)。負け方・勝ち方が、次の手がかりになる。
+class RivalLast {
+  const RivalLast(
+      {required this.age,
+      required this.won,
+      required this.pitch,
+      required this.asPitcher,
+      required this.headline});
+  final int age;
+  final bool won;
+
+  /// 決着したときの本当の球(投手のときは、相手の待っていた球)。
+  final Pitch pitch;
+  final bool asPitcher;
+  final String headline;
+
+  Map<String, dynamic> toJson() => {
+        'age': age,
+        'won': won,
+        'pitch': pitch.name,
+        'asPitcher': asPitcher,
+        'headline': headline,
+      };
+
+  static RivalLast? fromJson(Object? v) => v is! Map
+      ? null
+      : RivalLast(
+          age: (v['age'] as num?)?.toInt() ?? 0,
+          won: v['won'] == true,
+          pitch: Pitch.values.asNameMap()[v['pitch']] ?? Pitch.fast,
+          asPitcher: v['asPitcher'] == true,
+          headline: (v['headline'] as String?) ?? '',
+        );
+}
+
+/// 山場の相手がライバルのときの、これまでの因縁。
+class RivalTie {
+  const RivalTie(
+      {required this.name, this.wins = 0, this.losses = 0, this.last});
+  final String name;
+  final int wins;
+  final int losses;
+  final RivalLast? last;
+
+  /// 「通算2勝3敗 ・ 前回は負け「空振り三振…」」。
+  String get text => [
+        wins + losses == 0 ? 'ライバルとの、はじめての対決' : 'ライバル対決 通算$wins勝$losses敗',
+        if (last != null) '前回は${last!.won ? '勝ち' : '負け'}「${last!.headline}」',
+      ].join(' ・ ');
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'wins': wins,
+        'losses': losses,
+        'last': last?.toJson(),
+      };
+
+  static RivalTie? fromJson(Object? v) => v is! Map
+      ? null
+      : RivalTie(
+          name: (v['name'] as String?) ?? 'ライバル',
+          wins: (v['wins'] as num?)?.toInt() ?? 0,
+          losses: (v['losses'] as num?)?.toInt() ?? 0,
+          last: RivalLast.fromJson(v['last']));
+}
+
 class Clutch {
   const Clutch({
     required this.kind,
@@ -121,6 +187,7 @@ class Clutch {
     required this.flavor,
     this.kids = false,
     this.easy = false,
+    this.rival,
     this.step = 0,
     this.line = const Line(),
   });
@@ -151,6 +218,13 @@ class Clutch {
   /// はじめての大会。監督が、答えに近い手がかりをくれる。
   final bool easy;
 
+  /// 相手がライバルのとき。
+  final RivalTie? rival;
+
+  /// 前回の対決から読める手がかりがあるか(打者と投手で役目が替わっていたら使わない)。
+  RivalLast? get _grudge =>
+      !easy && rival?.last?.asPitcher == asPitcher ? rival!.last : null;
+
   /// 0=1回目、1=2回目。
   final int step;
 
@@ -169,14 +243,27 @@ class Clutch {
     required String heading,
     required Stage stage,
     bool easy = false,
+    RivalTie? rival,
   }) {
     // はじめての大会は、必ず接戦にする(最初の打席に、勝ち負けがかかるように)
     final close = easy || autoMargin < _closeMargin;
     final actual = [
       for (var i = 0; i < 2; i++) rng.nextBool() ? Pitch.fast : Pitch.breaking
     ];
+    final hint = [
+      for (final p in actual)
+        easy || rng.nextDouble() < _tellTruth ? p : _other(p)
+    ];
+    final last = rival?.last;
+    if (!easy && last != null && last.asPitcher == asPitcher) {
+      // 負けた相手は同じ手で、勝った相手は手を替えてくる(4回に3回は本当。ふだんの手がかりと同じ)
+      final truth = hint[0] == actual[0];
+      hint[0] = last.won ? _other(last.pitch) : last.pitch;
+      actual[0] = truth ? hint[0] : _other(hint[0]);
+    }
     return Clutch(
       kind: kind,
+      rival: rival,
       asPitcher: asPitcher,
       scene: autoMargin < 0
           ? (asPitcher ? ClutchScene.tie : ClutchScene.behind)
@@ -189,10 +276,7 @@ class Clutch {
       lastInning: stage == Stage.youth || stage == Stage.juniorHigh ? 7 : 9,
       teamChance: (0.5 + (teamLevel - foeLevel) / 100).clamp(0.2, 0.8),
       actual: actual,
-      hint: [
-        for (final p in actual)
-          easy || rng.nextDouble() < _tellTruth ? p : _other(p)
-      ],
+      hint: hint,
       flavor: rng.nextInt(1 << 20),
       kids: stage == Stage.youth,
       easy: easy,
@@ -247,6 +331,16 @@ class Clutch {
   String get tell {
     final p = hint[step];
     T pick<T>(List<T> xs) => xs[(flavor ~/ 7 + step) % xs.length];
+    final g = step == 0 ? _grudge : null;
+    if (g != null) {
+      final n = rival!.name;
+      final b = _ball(p);
+      return asPitcher
+          ? (g.won
+              ? '前回おさえられた$nは、今度は$bにねらいをしぼっている'
+              : '前回は$bをねらわれた。$nは、今度も$bを待っているようだ')
+          : (g.won ? '前回やられた$nは、今度は$bで勝負してくる気だ' : '前回は$bにやられた。$nは、今度も$bで来る気だ');
+    }
     if (asPitcher) {
       if (easy) {
         return p == Pitch.fast
@@ -391,6 +485,7 @@ class Clutch {
         flavor: flavor,
         kids: kids,
         easy: easy,
+        rival: rival,
         step: 1,
         line: line,
       );
@@ -670,6 +765,7 @@ class Clutch {
         'flavor': flavor,
         'kids': kids,
         'easy': easy,
+        'rival': rival?.toJson(),
         'step': step,
         'line': line.toJson(),
       };
@@ -696,6 +792,7 @@ class Clutch {
       flavor: (j['flavor'] as num?)?.toInt() ?? 0,
       kids: j['kids'] == true,
       easy: j['easy'] == true,
+      rival: RivalTie.fromJson(j['rival']),
       step: ((j['step'] as num?)?.toInt() ?? 0).clamp(0, 1),
       line: Line.fromJson((j['line'] as Map?)?.cast<String, dynamic>() ?? {}),
     );

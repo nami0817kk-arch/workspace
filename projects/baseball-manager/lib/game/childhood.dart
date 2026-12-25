@@ -114,6 +114,8 @@ final List<ChildhoodStep> childhoodSteps = [
           morale: 8),
     ]),
     const ['壁あてが好きな子だった', '走り回るのが好きな子だった', '野球のことを調べるのが好きな子だった'],
+    const [],
+    0, // はじめての大会(夏)より前に出す
   ),
   ChildhoodStep(
     7,

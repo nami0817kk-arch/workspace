@@ -20,6 +20,7 @@ import 'invest.dart';
 import 'relations.dart';
 import 'shop.dart';
 import 'rival_story.dart';
+import 'summer_card.dart';
 import 'school.dart';
 import 'snapshot.dart';
 import 'world.dart';
@@ -311,6 +312,12 @@ class Game {
 
   /// 直前の山場の選択の結果(画面に見せるだけ。保存しない)。
   ClutchResult? lastClutch;
+
+  /// 直前の山場がライバル対決で決着したときの一文(画面に見せるだけ。保存しない)。
+  String? lastDuel;
+
+  /// 終わったばかりの大会の「結果の1枚」。画面が見せたら空にする(保存しない)。
+  SummerCard? summerCard;
   int proYears = 0;
   int peakOverall = 0;
 
@@ -914,7 +921,7 @@ class Game {
 
   /// 行動のあとの続き: 分かれ道・出来事、なければ次のターンへ。
   void _finishTurn(Ability f, double share) {
-    // 幼少期の分かれ道は、その歳の2回目の行動のあとに必ず出る(くじでは出ない)。
+    // 幼少期の分かれ道は、その歳の2回目(6歳だけ1回目)の行動のあとに必ず出る(くじでは出ない)。
     // 社会人は20歳が最後の年(21歳でドラフト)。21歳の分かれ道「ドラフトの年」も、20歳のうちに出す。
     final corporateFinal = stage == Stage.pathChoice &&
         route == Course.corporate &&
@@ -978,10 +985,20 @@ class Game {
 
   /// 山場で止まる。`margin` は、自動で決めたときの余裕(正なら勝ち)。
   void _startClutch(ClutchKind kind, double margin,
-      {required String heading, required String foe, required int level}) {
+      {required String heading,
+      required String foe,
+      required int level,
+      bool rival = false}) {
     final role = player.role;
     pendingClutch = Clutch.create(
       rng,
+      rival: rival
+          ? RivalTie(
+              name: cast.rival!.name,
+              wins: cast.rivalWins,
+              losses: cast.rivalLosses,
+              last: cast.rivalLast)
+          : null,
       kind: kind,
       asPitcher: role == Role.pitcher || role == Role.twoWay && rng.nextBool(),
       autoMargin: margin,
@@ -1039,6 +1056,7 @@ class Game {
     final fighter = traitAdjusted(player);
     final r = c.play(index, fighter, rng);
     lastClutch = r.result;
+    lastDuel = null;
     if (r.next != null) {
       pendingClutch = r.next;
       pendingEvent = r.next!.event(fighter);
@@ -1048,12 +1066,13 @@ class Game {
     pendingEvent = null;
     phase = Phase.term;
     final won = r.result.win!;
+    if (c.rival != null) _settleDuel(c, r.result);
     final note = '山場「${r.result.move}」→ ${r.result.headline} ${r.result.detail}';
     switch (c.kind) {
       case ClutchKind.tournament:
         _run!.settle(
             addClutchLine(_run!.current ?? const Line(), r.line, r.runs), won,
-            clutch: note);
+            clutch: note, foe: c.rival == null ? null : _rivalTeam);
         _advanceRun();
         if (pendingClutch != null) return;
       case ClutchKind.rival || ClutchKind.race:
@@ -1075,6 +1094,80 @@ class Game {
     }
     checkMissions();
     _finishTurn(_eventFocus, slotShare(stage));
+  }
+
+  // ── ライバルとの直接対決(2.0) ──
+
+  /// 直接対決の決着。打てたか・抑えたかで、通算と次の手がかりを残す(気持ちなどは `_summerAftermath`)。
+  void _settleDuel(Clutch c, ClutchResult r) {
+    r.success ? cast.rivalWins++ : cast.rivalLosses++;
+    cast.rivalLast = RivalLast(
+        age: player.age,
+        won: r.success,
+        pitch: c.actual[c.step],
+        asPitcher: c.asPitcher,
+        headline: r.headline);
+    lastDuel = '${c.rival!.name}との対決は${r.success ? 'こちらの勝ち!' : '向こうの勝ち…'} '
+        '通算${cast.rivalWins}勝${cast.rivalLosses}敗';
+  }
+
+  /// アマのライバルがいるチーム(段階が同じあいだは変わらない)。
+  String get _rivalTeam => opponentName(stage, 0, 0,
+      corporate: stage == Stage.pathChoice && route == Course.corporate,
+      own: affiliation,
+      seed: teamSeed ^ 1);
+
+  /// 大会の `i` 試合目の相手。ライバルのチームは、直接対決のときだけ出す。
+  String _opponentAt(int i) {
+    final corp = stage == Stage.pathChoice && route == Course.corporate;
+    var name = '';
+    for (var k = 0; k < 5; k++) {
+      name = opponentName(stage, player.age, i + k * 10,
+          corporate: corp, own: affiliation, seed: teamSeed);
+      if (name != _rivalTeam) break;
+    }
+    return name;
+  }
+
+  /// `age` 歳の夏の大会で、ライバルと当たるか。はじめの大会と、そのあとは1年おき。
+  bool _amateurDuelAt(int age) {
+    final s = storyOfCharacter(cast.rival);
+    if (s == null) return false;
+    // 高校を出たあとは、同じ道(大学か社会人)に進んだときだけ同じ大会で戦う
+    if (age > 18 &&
+        (route == Course.corporate ? s.proAge != null : !s.college)) {
+      return false;
+    }
+    return age == 6 || (age + teamSeed).isEven;
+  }
+
+  /// 次の直接対決の予告。決まっていなければ null。
+  String? get nextDuel {
+    final rival = cast.rival;
+    if (rival == null || phase == Phase.retired) return null;
+    final pro = stage == Stage.pro;
+    final s = storyOfCharacter(rival)!.avoiding(proTeam);
+    if (pro && (overseas || onFarm || s.proAge == null)) return null;
+    final done = pro
+        ? slot > 4 || cast.rivalLast?.age == player.age
+        : records.isNotEmpty && records.last.age == player.age;
+    // 大学は21歳、社会人は20歳の夏が最後
+    final last = pro
+        ? s.retireAge
+        : (player.age <= 18 ? 18 : (route == Course.corporate ? 20 : 21));
+    for (var a = player.age + (done ? 1 : 0); a <= last; a++) {
+      if (pro ? a < s.proAge! || a.isOdd : !_amateurDuelAt(a)) continue;
+      final wait = a - player.age;
+      if (wait > 2) return null;
+      final when = pro
+          ? '${const ['今季', '来季', '再来季'][wait]}の8月'
+          : '${const ['今年', '来年', '再来年'][wait]}の夏';
+      final team = pro
+          ? '${s.team}の'
+          : (a <= 18 && stageOf(a) != stage ? '' : '$_rivalTeamの');
+      return '$when、$team${rival.name}と対決';
+    }
+    return null;
   }
 
   void resolveEvent(int index) {
@@ -1654,7 +1747,8 @@ class Game {
                 ? '首位の球団'
                 : draftTeams.where((t) => t != proTeam).elementAt(
                     (player.age + teamSeed) % (draftTeams.length - 1))),
-        level: duel ? rivalLevel(cast.rival!, player.age).round() : opp);
+        level: duel ? rivalLevel(cast.rival!, player.age).round() : opp,
+        rival: duel);
   }
 
   /// この月に山場があるか。1年に1度: 8月のライバル対決か、9月の優勝争い(3位まで)。
@@ -1855,11 +1949,17 @@ class Game {
     final name = amateurEventName(stage, corporate: corp);
     final round =
         amateurRoundLabel(stage, i, run.opponents.length, corporate: corp);
+    // 決勝より前の山場が、1年おきにライバルとの直接対決になる
+    final duel = i < run.opponents.length - 1 &&
+        _amateurDuelAt(player.age) &&
+        cast.rivalLast?.age != player.age;
     _startClutch(ClutchKind.tournament, margin,
         heading: round.startsWith(name) ? round : '$name $round',
-        foe: opponentName(stage, player.age, i,
-            corporate: corp, own: affiliation, seed: teamSeed),
-        level: run.opponent);
+        foe: duel ? '$_rivalTeamの${cast.rival!.name}' : _opponentAt(i),
+        level: duel
+            ? max(run.opponent, rivalLevel(cast.rival!, player.age).round())
+            : run.opponent,
+        rival: duel);
   }
 
   Postseason _postseason(LeagueSeason league, {bool? seriesWon}) =>
@@ -1884,16 +1984,19 @@ class Game {
     final rival = cast.rival;
     if (rival != null) {
       final mine = overall(player) + (rng.nextDouble() * 2 - 1) * 8;
-      if (mine >= rivalLevel(rival, player.age)) {
+      // 直接対決のあった年は、その結果が今年の勝負(通算には、もう足してある)
+      final duel =
+          cast.rivalLast?.age == player.age ? cast.rivalLast!.won : null;
+      if (duel ?? mine >= rivalLevel(rival, player.age)) {
         rivalWon = true;
-        cast.rivalWins++;
+        if (duel == null) cast.rivalWins++;
         ach = min(100, ach + 5);
         condition = condition.copyWith(morale: condition.morale + 10);
         rivalLine = rivalYearLine(rival.name,
             won: true, wins: cast.rivalWins, losses: cast.rivalLosses);
       } else {
         rivalWon = false;
-        cast.rivalLosses++;
+        if (duel == null) cast.rivalLosses++;
         condition = condition.copyWith(morale: condition.morale - 8);
         rivalLine = rivalYearLine(rival.name,
             won: false, wins: cast.rivalWins, losses: cast.rivalLosses);
@@ -2071,19 +2174,65 @@ class Game {
       }
       _judgeGoal(rec);
       if (rivalLine != null) log.add(rivalLine);
+      summerCard = _summerCard(tournament, rec);
+    }
+    if (cast.rivalLast?.age == player.age && nextDuel != null) {
+      log.add('次の直接対決: $nextDuel。');
     }
     _playWorld();
   }
 
+  SummerCard _summerCard(Tournament t, SeasonRecord rec) {
+    final corp = rec.corporate;
+    String at(int i) => '${amateurRoundLabel(stage, i, t.rounds, corporate: corp)}'
+        ' vs ${t.games[i].foe ?? _opponentAt(i)}';
+    // この大会の一打: 山場のうち、勝った試合の最後のもの(無ければ、最後の山場)
+    final clutches = [
+      for (var i = 0; i < t.games.length; i++)
+        if (t.games[i].clutch != null) i
+    ];
+    final best = clutches.where((i) => t.games[i].won).lastOrNull ??
+        clutches.lastOrNull;
+    final g = goal;
+    return SummerCard(
+      title: amateurEventName(stage, corporate: corp),
+      result: rec.resultText,
+      champion: t.champion,
+      line: describeLine(t.line),
+      highlight: best == null
+          ? null
+          : '${at(best)}\n${t.games[best].clutch!.replaceFirst('山場', '')}',
+      word: summerWord(
+          champion: t.champion,
+          reachedFinal: t.roundsWon == t.rounds - 1,
+          rating: t.line.rating,
+          pick: player.age + teamSeed),
+      goal: g?.achieved == null
+          ? null
+          : (g!.achieved!
+              ? '「${g.text}」を達成! 経験点+${goalExpFor(stage, g.level)}(全種類)'
+              : '「${g.text}」には届かなかった'),
+      awards: rec.awards,
+      duel: cast.rivalLast?.age == player.age
+          ? '${cast.rival!.name}との対決は${cast.rivalLast!.won ? '勝ち' : '負け'}。'
+              '通算${cast.rivalWins}勝${cast.rivalLosses}敗'
+          : null,
+      next: nextDuel,
+      games: [
+        for (var i = 0; i < t.games.length; i++)
+          '${t.games[i].won ? '○' : '●'} ${at(i)}'
+              '${describeGame(t.games[i].line).isEmpty ? '' : '\n${describeGame(t.games[i].line)}'}'
+      ],
+    );
+  }
+
   /// 勝ち抜き戦の各試合を、ログに残す(相手・勝ち負け・自分の出来)。
   void _logRounds(Tournament t) {
-    final own = affiliation;
     final corp = stage == Stage.pathChoice && route == Course.corporate;
     final qualify = amateurQualifyIndex(stage, t.rounds, corporate: corp);
     for (var i = 0; i < t.games.length; i++) {
       final g = t.games[i];
-      final name = opponentName(stage, player.age, i,
-          corporate: corp, own: own, seed: teamSeed);
+      final name = g.foe ?? _opponentAt(i);
       final d = describeGame(g.line);
       if (qualify != null && i == qualify) {
         log.add(amateurQualifyLine(stage, corporate: corp));
