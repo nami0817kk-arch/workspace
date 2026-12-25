@@ -26,7 +26,7 @@
   const month = t => (3 + (t >> 1)) % 12 + 1, bond = (s, a, b) => s.bond[pair(a, b)] ?? 20;
 
   function newGame(name, spec) {
-    return { name, spec, t: 0, fame: 10, team: T.TEAM.map(m => ({ id: m.id, grade: m.grade, base: { ...m.base }, trust: m.trust, mood: m.mood, fatigue: 10, hurt: 0, aim: m.aim, did: {}, found: [], menu: AIM[m.aim].plan[0], out: 0 })), left: [], bond: { 'ace-iguchi': 55, 'asahina-kijima': 30 }, wish: null, power: 'mid', results: [], log: [{ t: -1, x: '選手を引退し、母校の監督になる' }], f: {}, done: [], capt: 'ace' };
+    return { name, spec, t: 0, fame: 10, team: T.TEAM.map(m => ({ id: m.id, grade: m.grade, base: { ...m.base }, trust: m.trust, mood: m.mood, fatigue: 10, hurt: 0, aim: m.aim, did: {}, found: [], menu: AIM[m.aim].plan[0], out: 0 })), left: [], bond: { 'ace-iguchi': 55, 'asahina-kijima': 30 }, cards: [], power: 'mid', results: [], log: [{ t: -1, x: '選手を引退し、母校の監督になる' }], f: {}, done: [], capt: 'ace' };
   }
 
   /* ---------- 練習 ---------- */
@@ -39,39 +39,74 @@
     const after = clamp(m.fatigue + p.tire * M.tire - 5);
     return { gain, after, risk: after > 62 ? clamp((after - 62) * .011, .02, .4) * (P.frail ? 1.5 : 1) : 0 };
   }
-  /* 半月の初め。練習の希望を1人が出すことがある */
+  /* 半月の初め。1〜2人に「札」が立つ。
+     良い札（放っておくと消える）：ask=この練習をやりたい spark=つかみかけ（その練習で化けるかも） pair=with の人と同じ練習をしたい
+     悪い札（放っておくと n が2になって残り、もう1回でけが・退部の話へ）：hurt=痛めかけ mood=元気がない */
+  const BAD = ['hurt', 'mood'], SPARK = { low: .35, mid: .65, high: .9 };
+  const cardOf = (s, id) => s.cards.find(c => c.id === id), ran = (P, m) => [...new Set([...P.likes, ...AIM[m.aim].plan])].filter(k => k !== 'rest');
   function open(s, rng) {
-    s.wish = null; const l = s.team.filter(m => !m.hurt); if (s.t > 0 && l.length && rng() < .6) { const m = pickOf(rng, l); s.wish = { id: m.id, k: m.fatigue > 58 ? 'rest' : pickOf(rng, T.PEOPLE[m.id].likes) }; }
+    s.cards = s.cards.filter(c => by(s, c.id) && !by(s, c.id).hurt);
+    const free = f => s.team.filter(m => !m.hurt && !s.cards.some(c => c.id === m.id || c.with === m.id) && f(m)), add = c => s.cards.push({ n: 1, ...c });
+    for (const m of s.team) if (m.hurt) m.ache = 0;
+    for (const m of free(m => m.ache || (m.fatigue > 58 && rng() < .35))) if (s.cards.length < 2) { m.ache = 0; add({ id: m.id, type: 'hurt' }); }
+    for (const m of free(m => m.mood < 35 && rng() < .5)) if (s.cards.length < 2) add({ id: m.id, type: 'mood' });
+    for (const want = rng() < .5 ? 2 : 1; s.cards.length < want;) {
+      const l = free(m => m.fatigue < 58); if (!l.length) break;
+      const m = pickOf(rng, l), P = T.PEOPLE[m.id], x = rng(), o = l.filter(y => y !== m);
+      if (x < .3 && o.length && !s.cards.some(c => c.type === 'pair')) add({ id: m.id, type: 'pair', with: pickOf(rng, o).id });
+      else { const f = l => l.filter(k => k !== 'rest' && k !== (m.menu === 'rest' ? m.prev : m.menu)), ask = x > .65 ? f(P.likes) : []; add({ id: m.id, type: ask.length ? 'ask' : 'spark', k: pickOf(rng, ask.length ? ask : f(ran(P, m))) }); } // いまと違う練習を言い出す
+    }
     for (const m of s.team) m.menu = m.hurt ? 'rest' : m.menu === 'rest' && m.fatigue < 36 ? m.prev || AIM[m.aim].plan[0] : m.menu; // 休んだ人は、元気になったら前の練習に戻す
   }
+  /* その割り当てが、札に応えているか */
+  const answers = (s, c, plan) => c.type === 'hurt' ? plan[c.id] === 'rest' : c.type === 'mood' ? T.PEOPLE[c.id].likes.concat('rest').includes(plan[c.id]) : c.type === 'pair' ? plan[c.id] !== 'rest' && plan[c.id] === plan[c.with] : plan[c.id] === c.k;
+  /* 割り当て plan を、札に応えるように直す */
+  function answer(s, plan, list = s.cards) { for (const c of list) if (!answers(s, c, plan)) { if (c.type === 'pair') { if (plan[c.id] === 'rest') plan[c.id] = by(s, c.id).prev || AIM[by(s, c.id).aim].plan[0]; plan[c.with] = plan[c.id]; } else plan[c.id] = c.k || 'rest'; } return plan; }
   function train(s, plan, power, rng) {
-    s.power = power; const out = { up: [], hurt: [], found: [], wish: null, same: {} };
-    for (const m of s.team) { m.menu = m.hurt || !MENU[plan[m.id]] ? 'rest' : plan[m.id]; (out.same[m.menu] ??= []).push(m.id); }
+    s.power = power; const out = { up: [], hurt: [], jump: [], found: [], same: {}, star: null }, best = m => Object.keys(AB).reduce((a, k) => ab(m, k) > ab(m, a) ? k : a), was = {}, step = v => Math.floor(v / 10);
+    /* 結果の主役は1人。p が大きいほど先 */
+    const star = (p, id, type, x) => { if (!out.star || p > out.star.p) out.star = { p, id, type, ...x }; };
+    for (const m of s.team) { m.menu = m.hurt || !MENU[plan[m.id]] ? 'rest' : plan[m.id]; (out.same[m.menu] ??= []).push(m.id); was[m.id] = Object.fromEntries(Object.keys(AB).map(k => [k, ab(m, k)])); }
+    const done = Object.fromEntries(s.team.map(m => [m.id, m.menu])), grow = (m, b, n) => { const o = Math.floor(m.base[b]); m.base[b] = clamp(m.base[b] + n, 0, 99); if (Math.floor(m.base[b]) > o) out.up.push({ id: m.id, b, n: Math.floor(m.base[b]) - o }); };
     for (const m of s.team) {
-      const k = m.menu, P = T.PEOPLE[m.id], v = outlook(s, m, k, power, out.same[k].length - 1), was = m.fatigue; m.fatigue = v.after;
-      if (m.hurt) { if (!--m.hurt) out.up.push({ id: m.id, back: 1 }); continue; }
-      for (const b in v.gain) { const o = Math.floor(m.base[b]); m.base[b] = clamp(m.base[b] + v.gain[b], 0, 99); if (Math.floor(m.base[b]) > o) out.up.push({ id: m.id, b, n: Math.floor(m.base[b]) - o }); }
-      if (k === 'rest') { if (was > 50) lift(m, 'trust', 1.5); lift(m, 'mood', (was > 40 ? 3 : -1)); }
+      const k = m.menu, P = T.PEOPLE[m.id], v = outlook(s, m, k, power, out.same[k].length - 1), tired = m.fatigue; m.fatigue = v.after;
+      if (m.hurt) { if (!--m.hurt) { out.up.push({ id: m.id, back: 1 }); star(3, m.id, 'back'); } continue; }
+      for (const b in v.gain) grow(m, b, v.gain[b]);
+      if (k === 'rest') { if (tired > 50) lift(m, 'trust', 1.5); lift(m, 'mood', (tired > 40 ? 3 : -1)); }
       else { m.prev = k; m.did[k] = (m.did[k] || 0) + 1; if (P.likes.includes(k)) lift(m, 'mood', 1); else if (m.last === k && m.row > 2) lift(m, 'mood', -1.5); if (v.after > 72) lift(m, 'trust', -2);
         const g = P.gift.find(b => !m.found.includes(b) && MENU[k].w[b] >= .5); if (g && m.did[k] >= 3) { m.found.push(g); out.found.push({ id: m.id, b: g }); } }
       m.row = m.last === k ? (m.row || 1) + 1 : 1; m.last = k;
-      if (v.risk && rng() < v.risk) { m.hurt = 2; lift(m, 'mood', -10); lift(m, 'trust', -4); out.hurt.push(m.id); }
-      if (s.wish && s.wish.id === m.id) { const ok = s.wish.k === k; lift(m, 'mood', (ok ? 6 : -2)); if (ok) lift(m, 'trust', 3); out.wish = { id: m.id, ok, k: s.wish.k }; }
+      if (v.risk && rng() < v.risk) m.ache = 1; // 次の半月に「痛めかけ」の札が立つ
     }
+    s.cards = s.cards.filter(c => {
+      const m = by(s, c.id), ok = answers(s, c, done);
+      if (!ok) {
+        if (!BAD.includes(c.type)) return false; if (c.n < 2) { c.n = 2; return true; }
+        if (c.type === 'hurt') { m.hurt = 2; m.ache = 0; lift(m, 'mood', -10); lift(m, 'trust', -6); out.hurt.push(m.id); star(9, m.id, 'hurt'); } else m.mood = Math.min(m.mood, 18); // 気持ちが底をつき、退部の話へ
+        return false;
+      }
+      if (c.type === 'spark') { if (rng() >= SPARK[power]) { lift(m, 'mood', 2); return true; } for (const b in MENU[c.k].w) grow(m, b, MENU[c.k].w[b] * 6); lift(m, 'mood', 6); out.jump.push(m.id); star(8, m.id, 'spark', { k: Object.keys(AB).reduce((a, x) => ab(m, x) - was[m.id][x] > ab(m, a) - was[m.id][a] ? x : a) }); }
+      if (c.type === 'ask') { lift(m, 'mood', 6); lift(m, 'trust', 4); star(4, m.id, 'ok'); }
+      if (c.type === 'pair') { const o = by(s, c.with); near(s, c.id, c.with, 12); lift(m, 'mood', 4); lift(o, 'mood', 4); star(6, m.id, 'pair', { with: c.with }); }
+      if (BAD.includes(c.type)) { lift(m, 'mood', c.type === 'mood' ? 12 : 3); lift(m, 'trust', 5); m.ache = 0; star(5, m.id, 'care'); }
+      return false;
+    });
+    for (const m of s.team) { const k = best(m); if (step(ab(m, k)) > step(was[m.id][k])) star(7, m.id, 'up', { k }); }
+    if (out.star) { const x = out.star, m = by(s, x.id); x.k ??= best(m); x.from = was[x.id][x.k]; x.to = ab(m, x.k); }
     for (const k in out.same) if (k !== 'rest') out.same[k].forEach((a, i) => out.same[k].slice(i + 1).forEach(b => near(s, a, b, 3)));
     return out;
   }
   /* 信頼(trust)と気持ち(mood)は、高いほど上がりにくい */
   const lift = (m, k, n) => { m[k] = clamp(m[k] + (n > 0 ? n * clamp((100 - m[k]) / 60, .08, 1) : n)); };
   const near = (s, a, b, n) => { s.bond[pair(a, b)] = clamp(bond(s, a, b) + n); };
-  /* おまかせ：疲れた人は休ませ、ほかは目指す役割の練習を順に回す */
+  /* おまかせ：疲れた人と悪い札の人は休ませ、ほかは目指す役割の練習を順に回す。良い札に応えるかは監督が決める */
   function auto(s, power = s.power) {
     const next = raceAt(s.t), out = {};
-    for (const m of s.team) { const k = AIM[m.aim].plan[(s.t + s.team.indexOf(m)) % 4], v = outlook(s, m, k, power); out[m.id] = m.hurt || m.fatigue > 55 || v.risk > .03 || (next && m.fatigue > 26) ? 'rest' : s.wish && s.wish.id === m.id ? s.wish.k : k; }
-    return out;
+    for (const m of s.team) { const k = AIM[m.aim].plan[(s.t + s.team.indexOf(m)) % 4], v = outlook(s, m, k, power); out[m.id] = m.hurt || m.fatigue > 55 || v.risk > .03 || (next && m.fatigue > 26) ? 'rest' : k; }
+    return answer(s, out, s.cards.filter(c => BAD.includes(c.type)));
   }
   /* 「大会まで続ける」：割り当てはそのまま。けがが近い人だけ休ませる */
-  const same = s => Object.fromEntries(s.team.map(m => [m.id, m.hurt || outlook(s, m, m.menu, s.power).risk > .03 ? 'rest' : m.menu === 'rest' ? auto(s)[m.id] : m.menu]));
+  const same = s => answer(s, Object.fromEntries(s.team.map(m => [m.id, m.hurt || outlook(s, m, m.menu, s.power).risk > .03 ? 'rest' : m.menu === 'rest' ? auto(s)[m.id] : m.menu])), s.cards.filter(c => BAD.includes(c.type)));
 
   /* ---------- 出来事 ---------- */
   const has = (s, e) => (!e.need || [].concat(e.need).every(id => by(s, id))) && (!e.if || e.if(s, { by: id => by(s, id), bond: (a, b) => bond(s, a, b), low: low(s) }));
@@ -98,7 +133,7 @@
     if (fx.fame) s.fame = clamp(s.fame + fx.fame); if (fx.set) Object.assign(s.f, fx.set); if (fx.capt) s.capt = fx.capt;
     if (fx.leave) leave(s, fx.leave === '*' ? self : fx.leave, '退部');
   }
-  function leave(s, id, why) { const m = by(s, id); if (!m) return; s.team = s.team.filter(x => x !== m); s.left.push({ id, why, t: s.t }); s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'が' + why }); }
+  function leave(s, id, why) { const m = by(s, id); if (!m) return; s.team = s.team.filter(x => x !== m); s.cards = s.cards.filter(c => c.id !== id && c.with !== id); s.left.push({ id, why, t: s.t }); s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'が' + why }); }
 
   /* ---------- レース ---------- */
   const CAL = [[3, 'rec'], [5, 'pref'], [8, 'nat'], [13, 'rookie'], [16, 'winter'], [22, 'spring']];
@@ -155,5 +190,5 @@
   }
   const KEEP = 4; // 部を残す条件：県の大会のどれかで4位以内
   function next(s) { s.t++; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, TACTIC, KEEP, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, outlook, open, train, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, link, start, score, rank, opts, chance, hears, decide, finish, next, low };
+  return { BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, TACTIC, KEEP, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, outlook, SPARK, cardOf, answers, answer, open, train, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, link, start, score, rank, opts, chance, hears, decide, finish, next, low };
 });
