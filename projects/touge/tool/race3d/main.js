@@ -3,6 +3,7 @@
 //   await scene.play({ type, env: 'clear' | 'rain' | 'fog' | 'high' | 'sunset', ok, from, to, rank, field, me, withAce, ace: 'ace' | 'hayase' | …, rival: 'kiryu' | 'kurosawa', rivalName, aceName, meName, senior, say, cut, hud, se })
 //   type 途中: rise 前へ上がる / hold 集団の中で耐える / crack ちぎれかける / wind エースの前で風を受ける / follow 相手の仕掛けを追う（from が後ろなら集団の中から）
 //        最後: self 自分で走る（rank と from で、仕掛ける・追い抜く・入賞争い・集団・1人 に分かれる。sprint なら直線勝負） / lead エースを送り出す（rank はエースの順位）
+//        流す: cruise 主人公(hero)のすぐ後ろにエース(ace)と mate。near=まわりの他校の人数(0〜5) foe=相手のエースも映る。止めるまで続く（scene.cruise で使う）
 //   from=場面の前の順位 to=あとの順位 rank=最後の順位
 // 時刻 t は秒。スローのあいだは t もゆっくり進む。
 import * as THREE from 'three';
@@ -73,6 +74,10 @@ function script(o) {
   if (o.type === 'alone') return { end: 13, goal: 1, split: 0, only: 1, hide: 1, cad: .95, hv: K([0, 4.4], [8, 4], [13, 4.9]), win: -1, rank: [o.from, n], after: { gasp: .8 }, focus: () => 0, slow: [], go: { 0: 9.5 }, act: { 0: [K([0, 0]), K([0, .3], [3, -.25], [6, .3], [9, -.15], [13, 0])], 1: [K([0, 60]), K([0, 0])] },
     cuts: [[6.4, 7.8, 'H', 'まだ…踏める']], shots: [[0, 'air', 0], [1.6, 'side', 0], [3.6, 'back', 0], [5.4, 'foot', 0], [6.4, 'face', 0], [8.2, 'back', 0], [10, 'front', 0], [12, 'line', 0]],
     talk: [[0, '集団は、もう見えない。道の上には、' + me + 'が1人だけ。'], [5, '聞こえるのは、自分の息と、チェーンの音。'], [8.2, '沿道の拍手が、ゆっくり近づいてくる。'], [13, n + '位。' + me + 'は、最後まで足をつかなかった。']] };
+  /* 指示を選んでいる間、ずっと走っている絵 */
+  if (o.type === 'cruise') { const near = Object.fromEntries([[1.9, .95], [-3.2, -1], [3.4, -.75], [-5.4, .8], [5.2, .5]].slice(0, o.near).map(([s, u], i) => [[0, 1, 3, 5, 2][i], [K([0, s], [12, s + .7], [24, s]), K([0, u], [24, u])]]));
+    return { goal: 0, split: 0, only: 1, hide: !o.foe, win: -1, focus: () => 0, slow: [], go: {}, end: 24, with: o.ace ? 5 : 0, hv: K([0, 6.6], [24, 6.6]), rank: [1, 1], act: { 0: [K([0, 0]), K([0, .05], [12, -.1], [24, .05])], ...(o.ace ? { 5: [K([0, -2]), K([0, .1], [12, -.05], [24, .1])] } : {}), ...(o.mate ? { 6: [K([0, -4]), K([0, -.05], [12, .1], [24, -.05])] } : {}), 1: [K([0, 4.4], [12, 3.8], [24, 4.4]), K([0, -.3])] },
+      ext: near, cuts: [], shots: [[0, 'front', 0], [5.5, 'side', 0], [10, 'back', 0], [14.5, 'face', o.ace ? 5 : 0], [18, 'front', 0]], talk: [] }; }
   /* 途中の場面 */
   const mid = { goal: 0, split: 0, only: 1, win: -1, focus: () => 0, slow: [], rank: [o.from, o.to] }, tell = o.to + '番手';
   if (o.type === 'rise') return { ...mid, end: 9, hv: K([0, 6.4], [3, 7.6], [9, 7.6]), go: { 0: 1.4 }, act: { 0: [K([0, 0]), K([0, -.1], [3, .05], [9, 0])], 1: [K([0, 13], [9, 6]), K([0, -.3])] },
@@ -106,7 +111,7 @@ async function make(canvas, over) {
   await loadKit(); const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.outputColorSpace = THREE.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .05, 4000), g = over.getContext('2d'), fans = CLOTHES.map(([main, sub], i) => new Rider({ kind: 2, main, sub, dark: [0x34455e, 0x5a5048, 0x6d7781][i % 3], hair: HAIR[i], num: '1', tall: .94 + (i % 4) * .03 }, true)), world = makeWorld(S, R, fans);
   const cast = {}, who = id => { if (!cast[id]) { cast[id] = new Rider(lookOf(id)); cast[id].root.visible = false; S.add(cast[id].root); } return cast[id]; }, pack = PACK.map(x => new Rider({ num: String(10 + Math.floor(Math.random() * 80)), ...x }, true)); pack.forEach(r => S.add(r.root)); who('hero'); who('kiryu');
-  let D = null, opt = {}, main = {}, on = false, done = null, t = 0, clock = 0, lead = 0, tail = 0, s0 = 14, finish = 1e9, run = 1, pick = 'auto', said = '', last = 0, shot = '', from = 0, anchor = null, W = 1, H = 1, light = 1, pace = .016, kicked = -1; const stat = [];
+  let D = null, opt = {}, main = {}, on = false, done = null, t = 0, clock = 0, lead = 0, tail = 0, s0 = 14, finish = 1e9, run = 1, pick = 'auto', said = '', last = 0, shot = '', from = 0, anchor = null, turn = 0, W = 1, H = 1, light = 1, pace = .016, kicked = -1; const stat = [];
   const hv = x => x < D.end || !D.goal ? keys(D.hv, x) : keys([[D.end, D.hv.at(-1)[1]], [D.end + 4, 4]], x), at = (r, s, u) => { r.root.position.copy(P(s, u)); r.root.rotation.set(-grade(s), heading(s), 0, 'YXZ'); r.s = s; r.u = u; };
   const rate = () => calm ? 1 : D.goal && t > D.end - .25 && t < D.end + 1.1 ? .4 : D.slow.find(([a, b]) => t >= a && t < b)?.[2] ?? 1;
   function step(dt) {
@@ -150,7 +155,7 @@ async function make(canvas, over) {
     const v = g.createRadialGradient(w / 2, h * .46, h * .30, w / 2, h * .46, h * .75); v.addColorStop(0, 'rgba(20,16,60,0)'); v.addColorStop(1, 'rgba(20,16,60,.34)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
     const fl = q ? clamp(1 - (t - q[0]) / .05) * .8 : 0; if (fl > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, w, h); }
   }
-  function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio || 1, light === 1 ? 2 : light > .5 ? 1.4 : 1)); R.setSize(W, H, false); over.width = W; over.height = H; }
+  function size() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; R.setPixelRatio(Math.min(devicePixelRatio || 1, light === 1 ? 2 : light > .5 ? 1.4 : 1)); R.setSize(W, H, false); over.width = W; over.height = H; }
   function draw(dt) {
     step(dt); const m = shoot(), all = [...Object.values(main), ...pack]; R.info.reset(); if (world.env.rain) { world.pour(dt * rate(), cam, all.filter(r => r.root.visible)); if (light > .5 && m !== 'face') world.mirror(cam, look, main[D.focus(t)].s, Object.values(main)); }
     R.render(S, cam); overlay(m); opt.hud({ left: D.goal ? Math.max(0, 1 - lead / run) : null, ...standing(), v: hv(t), who: D.focus(t), over: D.goal && t >= D.end });
@@ -161,21 +166,24 @@ async function make(canvas, over) {
     if (D.rank) return { place: Math.round(mix(D.rank[0], D.rank[1], clamp(t / D.end))), lag: null };
     const all = [...Object.values(main), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
   }
-  function stop() { if (!on) return; on = false; opt.cut(null); const d = done; done = null; d(); }
-  function loop(now) {
-    if (!on) return; const raw = (now - last) / 1000; last = now;
+  function stop() { if (!on) return; on = false; opt.cut(null); const d = done; done = null; if (d) d(); }
+  /* 流す絵は秒30こまに抑え、くり返す（電池と熱のため） */
+  function glide(now, me) { if (!on || me !== turn) return; const raw = (now - last) / 1000; if (raw > .03) { last = now; if (t >= D.end) set(opt); draw(Math.min(raw, .05)); } requestAnimationFrame(n => glide(n, me)); }
+  function loop(now, me) {
+    if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now;
     if (raw > 0 && raw < .5) { stat.push(raw); if (stat.length > 3000) stat.shift(); pace = pace * .97 + raw * .03; if (pace > .027 && light > .5) { light = light === 1 ? .7 : .5; pace = .016; size(); } } // 重いときは描く細かさを2段階で落とし、集団も半分にする
-    draw(clamp(raw, 0, .05)); if (t >= (D.goal ? D.end + 3.4 : D.end)) return stop(); requestAnimationFrame(loop);
+    draw(clamp(raw, 0, .05)); if (t >= (D.goal ? D.end + 3.4 : D.end)) return stop(); requestAnimationFrame(n => loop(n, me));
   }
   function set(o) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
-    Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
+    Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); if (D.act[6]) main[6] = who(o.mate + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく
   { const no = () => {}; set({ type: 'self', rank: 1, from: 1, field: 9, env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
   return {
-    play(o) { set(o); size(); on = true; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n); }); }); },
+    play(o) { stop(); set(o); size(); on = true; const me = ++turn; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n, me); }); }); },
+    cruise(o) { stop(); const no = () => {}; set({ field: 80, rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no, ...o, type: 'cruise' }); size(); on = true; const me = ++turn; requestAnimationFrame(n => { last = n - 40; glide(n, me); }); },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },
     fps() { if (stat.length < 30) return null; const a = [...stat].sort((x, y) => y - x); return { avg: Math.round(a.length / a.reduce((x, y) => x + y, 0)), low: Math.round(1 / a[Math.floor(a.length * .05)]) }; },
     get cost() { return R.info.render; }, get t() { return t; },
