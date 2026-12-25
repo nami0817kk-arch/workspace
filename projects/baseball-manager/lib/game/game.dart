@@ -599,7 +599,11 @@ class Game {
   /// 進学先(中学・高校)。入学の年に選ぶ。段階が変わると地元の学校に戻る。
   School school = School.local;
 
+  /// 「高校1年の春から」始めた選手か(`high_start.dart`)。
+  bool fromHigh = false;
+
   bool get canChooseSchool =>
+      !fromHigh &&
       phase == Phase.term &&
       slot == 0 &&
       (stage == Stage.juniorHigh || stage == Stage.highSchool) &&
@@ -1007,7 +1011,10 @@ class Game {
       teamLevel: _league.team,
       heading: heading,
       stage: stage,
-      easy: records.isEmpty && kind == ClutchKind.tournament,
+      // 遊ぶ人にとって、はじめての大会(高校から始めた人は、高校1年の夏)
+      easy: kind == ClutchKind.tournament &&
+          (records.isEmpty ||
+              fromHigh && records.last.stage == Stage.juniorHigh),
     );
     pendingEvent = pendingClutch!.event(traitAdjusted(player));
     phase = Phase.event;
@@ -1067,7 +1074,8 @@ class Game {
     phase = Phase.term;
     final won = r.result.win!;
     if (c.rival != null) _settleDuel(c, r.result);
-    final note = '山場「${r.result.move}」→ ${r.result.headline} ${r.result.detail}';
+    final note =
+        '山場「${r.result.move}」→ ${r.result.headline} ${r.result.detail}';
     switch (c.kind) {
       case ClutchKind.tournament:
         _run!.settle(
@@ -1201,7 +1209,13 @@ class Game {
     pendingEvent = null;
     phase = Phase.term;
     checkMissions();
-    _nextSlot();
+    if (turnCount > 0) _nextSlot(); // 公園の場面(最初の行動の前)では、季節を進めない
+  }
+
+  /// 6歳の春を、公園の場面から始める(行動はまだ使わない)。生まれた直後だけ。
+  void startInPark() {
+    pendingEvent = childhoodStepFor(player.age, childhood, 0)!.event;
+    phase = Phase.event;
   }
 
   // ── 経験点の振り分け ──
@@ -1709,8 +1723,7 @@ class Game {
     final prev = seasonProgress ?? const LeagueProgress();
     final fighter = traitAdjusted(player);
     // この1か月だけの成績を出してから、これまでに足す(月間の成績を見せるため)。
-    LeagueProgress chunk(int from, int count) =>
-        playLeagueChunk(
+    LeagueProgress chunk(int from, int count) => playLeagueChunk(
           fighter,
           LeagueProgress(games: from),
           teamLevel: team,
@@ -1834,7 +1847,9 @@ class Game {
   /// いまのプロ通算(打者は本塁打、投手は勝利)。今シーズンの途中までを含む。
   int get senpaiRecordProgress {
     final l = totalOf(records.where((r) => r.stage == Stage.pro)) +
-        (stage == Stage.pro ? (seasonProgress?.line ?? const Line()) : const Line());
+        (stage == Stage.pro
+            ? (seasonProgress?.line ?? const Line())
+            : const Line());
     return recordIsWins(player.role) ? l.wins : l.homeRuns;
   }
 
@@ -1908,8 +1923,8 @@ class Game {
             losses: season.losses,
             line: season.line,
             missed: season.missed);
-        _startClutch(ClutchKind.series,
-            ps!.champion ? rng.nextDouble() * 0.6 : -0.1,
+        _startClutch(
+            ClutchKind.series, ps!.champion ? rng.nextDouble() * 0.6 : -0.1,
             heading: overseas ? '優勝決定シリーズ 大一番' : '日本シリーズ 大一番',
             foe: ps.finalist!,
             level: l.opponents[l.opponents.length - 2]);
@@ -2184,15 +2199,16 @@ class Game {
 
   SummerCard _summerCard(Tournament t, SeasonRecord rec) {
     final corp = rec.corporate;
-    String at(int i) => '${amateurRoundLabel(stage, i, t.rounds, corporate: corp)}'
+    String at(int i) =>
+        '${amateurRoundLabel(stage, i, t.rounds, corporate: corp)}'
         ' vs ${t.games[i].foe ?? _opponentAt(i)}';
     // この大会の一打: 山場のうち、勝った試合の最後のもの(無ければ、最後の山場)
     final clutches = [
       for (var i = 0; i < t.games.length; i++)
         if (t.games[i].clutch != null) i
     ];
-    final best = clutches.where((i) => t.games[i].won).lastOrNull ??
-        clutches.lastOrNull;
+    final best =
+        clutches.where((i) => t.games[i].won).lastOrNull ?? clutches.lastOrNull;
     final g = goal;
     return SummerCard(
       title: amateurEventName(stage, corporate: corp),
@@ -2464,9 +2480,8 @@ class Game {
       teaches: old.teaches,
       note: parent ? '親・${sp.label}' : '殿堂の先輩・${sp.label}',
     );
-    log.add(parent
-        ? '新しいコーチは、親の${sp.name}だった!'
-        : '新しいコーチは、殿堂の先輩・${sp.label}だった!');
+    log.add(
+        parent ? '新しいコーチは、親の${sp.name}だった!' : '新しいコーチは、殿堂の先輩・${sp.label}だった!');
     _note('senpai', '${parent ? '親' : '殿堂の先輩'}・${sp.name}がコーチになった');
   }
 
@@ -2497,7 +2512,10 @@ class Game {
           '同期入団: ${[for (final m in mates) '${m.$1}(${m.$2}位)'].join('・')}');
       _note('draft', '$team から$round位指名を受けて、プロ入り');
       // 引退後に監督になった殿堂の先輩が、入った球団の監督をしていることがある(5割)。乱数は使わない。
-      final managers = [for (final s in senpai) if (s.manager) s];
+      final managers = [
+        for (final s in senpai)
+          if (s.manager) s
+      ];
       if (managers.isNotEmpty) {
         final h = senpaiHash(teamSeed, 97);
         if (h % 2 == 0) {
@@ -2597,6 +2615,7 @@ class Game {
         'overseasTeam': overseasTeam,
         'teamBoost': teamBoost,
         'school': school.name,
+        'fromHigh': fromHigh,
         'offseasonDone': offseasonDone,
         'faUsed': faUsed,
         'records': [for (final r in records) r.toJson()],
@@ -2737,8 +2756,7 @@ class Game {
     g.overseas = (j['overseas'] as bool?) ?? false;
     g.parentName = j['parentName'] as String?;
     final h = j['heritage'];
-    g.heritage =
-        Heritage.fromJson(h is Map ? h.cast<String, dynamic>() : null);
+    g.heritage = Heritage.fromJson(h is Map ? h.cast<String, dynamic>() : null);
     g.senpai = [
       for (final s in (j['senpai'] as List?) ?? const [])
         if (s is Map) Senpai.fromJson(s.cast<String, dynamic>()),
@@ -2759,6 +2777,7 @@ class Game {
     g.overseasTeam = j['overseasTeam'] as String?;
     g.teamBoost = (j['teamBoost'] as num?)?.toInt() ?? 0;
     g.school = School.parse(j['school']);
+    g.fromHigh = (j['fromHigh'] as bool?) ?? false;
     g.offseasonDone = (j['offseasonDone'] as bool?) ?? false;
     g.faUsed = (j['faUsed'] as bool?) ?? false;
     g.goal = Goal.fromJson(j['goal']);

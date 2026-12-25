@@ -17,6 +17,7 @@ import '../game/shop.dart';
 import '../game/flavor.dart';
 import '../game/marks.dart';
 import '../game/game.dart';
+import '../game/high_start.dart';
 import '../game/school.dart';
 import '../game/invest.dart';
 import '../game/life.dart';
@@ -26,6 +27,7 @@ import '../game/snapshot.dart';
 import '../game/skills.dart';
 import '../game/talent.dart';
 import '../game/traits.dart';
+import 'hints.dart';
 import 'history.dart';
 import 'labels.dart';
 import 'backup_share.dart';
@@ -84,7 +86,11 @@ class AutoBackup {
 }
 
 /// はじめてのガイドを見たか(端末単位)。
+/// 1.1.0 までの6ページのガイドを見たか(見た人には、山場のほかの一言を出さない)。
 const guideKey = 'baseball_manager_guide_v1';
+
+/// 画面の下の一言のうち、もう出したもの。
+const hintsKey = 'baseball_manager_hints_v1';
 
 enum MilestoneKind {
   draft,
@@ -235,26 +241,33 @@ class SaveStore {
     } catch (_) {}
   }
 
-  Future<bool> loadGuideSeen() async {
+  Future<Set<Hint>> loadHints() async {
     try {
       final p = await SharedPreferences.getInstance();
-      return p.getBool(guideKey) ?? false;
+      final names = p.getStringList(hintsKey) ?? const [];
+      return {
+        for (final h in Hint.values)
+          if (names.contains(h.name) ||
+              h != Hint.clutch && (p.getBool(guideKey) ?? false))
+            h
+      };
     } catch (_) {
-      return true; // 保存できない環境では、毎回出さない
+      return Hint.values.toSet(); // 保存できない環境では、毎回出さない
     }
   }
 
-  Future<void> saveGuideSeen() async {
+  Future<void> saveHints(Set<Hint> seen) async {
     try {
       final p = await SharedPreferences.getInstance();
-      await p.setBool(guideKey, true);
+      await p.setStringList(hintsKey, [for (final h in seen) h.name]);
     } catch (_) {}
   }
 
-  Future<void> clearGuide() async {
+  Future<void> clearHints() async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.remove(guideKey);
+      await p.remove(hintsKey);
     } catch (_) {}
   }
 
@@ -329,14 +342,13 @@ class SaveStore {
 
   /// 動きを減らす・触覚・結果の知らせ(画面の下)・音・山場もおまかせ。保存は '0,1,1,1,0' の形。
   Future<
-          ({
-            bool reduceMotion,
-            bool haptics,
-            bool toasts,
-            bool sound,
-            bool autoClutch
-          })>
-      loadFlags() async {
+      ({
+        bool reduceMotion,
+        bool haptics,
+        bool toasts,
+        bool sound,
+        bool autoClutch
+      })> loadFlags() async {
     try {
       final p = await SharedPreferences.getInstance();
       final v = (p.getString(flagsKey) ?? '').split(',');
@@ -478,15 +490,33 @@ class GameController extends ChangeNotifier {
       {SaveStore? store,
       Random? rng,
       SoundPlayer? sound,
-      this.autoGuide = false,
+      this.firstSteps = false,
       this.sharer,
       this.money})
       : store = store ?? SaveStore(),
         _rng = rng ?? Random(),
         sound = sound ?? const NullSound();
 
-  /// 最初の選手を始めたときに、はじめてのガイドを自動で出すか(アプリ本体は true、テストは false)。
-  final bool autoGuide;
+  /// 公園の場面から始め、はじめての場面で一言を出すか(アプリ本体は true、テストは false)。
+  final bool firstSteps;
+
+  /// いま画面の下に出している一言と、もう出したもの。
+  Hint? hint;
+  Set<Hint> _hintsSeen = {};
+
+  /// はじめての場面なら、一言を出す。次の行動まで出したままにする。
+  void _nextHint(Game g) {
+    if (!firstSteps) return;
+    if (hint == Hint.clutch && g.pendingClutch == null) hint = null;
+    for (final h in Hint.values) {
+      if (_hintsSeen.contains(h) || !h.fits(g, focus)) continue;
+      if (hint != null && h != Hint.clutch) return;
+      hint = h;
+      _hintsSeen = {..._hintsSeen, h};
+      store.saveHints(_hintsSeen);
+      return;
+    }
+  }
 
   /// 広告と「広告を消す」(アプリ本体だけ。テストは null で、広告も購入の表示も出ない)。
   final Monetization? money;
@@ -636,16 +666,6 @@ class GameController extends ChangeNotifier {
     final text = autoBackups[i].text;
     autoBackup('戻す前');
     return importBackup(text);
-  }
-
-  /// 次の画面でガイドを出したいか。見せたら `markGuideSeen` で false に戻す。
-  bool guidePending = false;
-  bool guideSeen = false;
-
-  void markGuideSeen() {
-    guidePending = false;
-    guideSeen = true;
-    store.saveGuideSeen();
   }
 
   final SaveStore store;
@@ -819,8 +839,8 @@ class GameController extends ChangeNotifier {
     this.toasts = toasts ?? this.toasts;
     soundOn = sound ?? soundOn;
     this.autoClutch = autoClutch ?? this.autoClutch;
-    store.saveFlags(this.reduceMotion, this.haptics, this.toasts, soundOn,
-        this.autoClutch);
+    store.saveFlags(
+        this.reduceMotion, this.haptics, this.toasts, soundOn, this.autoClutch);
     notifyListeners();
   }
 
@@ -910,7 +930,7 @@ class GameController extends ChangeNotifier {
   Future<bool> loadSaved() async {
     unlocked = await store.loadAchievements();
     seenTraits = await store.loadTraitBook();
-    guideSeen = await store.loadGuideSeen();
+    _hintsSeen = await store.loadHints();
     autoBackups = await store.loadAutoBackups();
     legacyPoints = await store.loadLegacy();
     adminMode = await store.loadAdmin();
@@ -1029,7 +1049,8 @@ class GameController extends ChangeNotifier {
   void newGame(String name, Role role,
       [Difficulty difficulty = Difficulty.normal,
       PlayerSnapshot? parent,
-      Trait? carry]) {
+      Trait? carry,
+      HighStart? high]) {
     newlyUnlocked = const [];
     lastLegacyGain = 0;
     lastLegacyBoosted = false;
@@ -1063,7 +1084,17 @@ class GameController extends ChangeNotifier {
         rng: birthSeed != null ? Random(birthSeed!) : _rng);
     birthSeed = null;
     recent = birthTalentNotes(game!.player);
-    if (autoGuide && !guideSeen) guidePending = true;
+    hint = null;
+    if (high != null) {
+      raiseToHighSchool(game!, high);
+      recent = [
+        for (final l in game!.log)
+          if (!l.startsWith('──')) l,
+        ...recent,
+      ];
+    } else if (firstSteps) {
+      game!.startInPark();
+    }
     focus = abilitiesOf(role).first;
     _commit();
   }
@@ -1132,7 +1163,10 @@ class GameController extends ChangeNotifier {
   void act(Plan a) {
     final g = game!;
     // 自分で行動を選んだら、「年末まで」の続きはしない
-    if (!_inAutoYear) _autoYearAge = null;
+    if (!_inAutoYear) {
+      _autoYearAge = null;
+      hint = null;
+    }
     if (!abilitiesOf(g.player.role).contains(focus)) {
       focus = abilitiesOf(g.player.role).first;
     }
@@ -1408,6 +1442,7 @@ class GameController extends ChangeNotifier {
     if (g == null) return;
     final age = g.player.age;
     _autoYearAge = age;
+    if (carry.isEmpty) hint = null;
     final lines = <String>[];
     final gained = <Category, int>{};
     var turns = 0;
@@ -1474,8 +1509,7 @@ class GameController extends ChangeNotifier {
   ClutchResult? clutchResult;
 
   /// 山場の画面を出しているか。
-  bool get clutchOpen =>
-      clutchResult != null || game?.pendingClutch != null;
+  bool get clutchOpen => clutchResult != null || game?.pendingClutch != null;
 
   /// 画面いっぱいの1枚(山場・大会の結果・前回まで)を出しているか。閉じるまで、節目・知らせ・広告を待たせる。
   bool get coverOpen => recapOpen || clutchOpen || game?.summerCard != null;
@@ -1572,10 +1606,11 @@ class GameController extends ChangeNotifier {
     await store.clearAchievements();
     await store.clearTraitBook();
     await store.clearLegacy();
-    await store.clearGuide();
+    await store.clearHints();
     await store.clearAutoBackups();
     autoBackups = [];
-    guideSeen = false;
+    _hintsSeen = {};
+    hint = null;
     notifyListeners();
   }
 
@@ -1613,7 +1648,10 @@ class GameController extends ChangeNotifier {
 
   void _commit() {
     final g = game;
-    if (g != null) _celebrateMissions(g);
+    if (g != null) {
+      _celebrateMissions(g);
+      _nextHint(g);
+    }
     // 年が1つ進んだ瞬間に、全画面広告(間隔・年齢の決まりは Monetization)。
     final m = money;
     if (m != null && g != null && g.phase != Phase.retired) {

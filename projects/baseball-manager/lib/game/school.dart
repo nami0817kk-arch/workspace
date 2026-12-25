@@ -3,7 +3,10 @@
 enum School {
   powerhouse('強豪校', 'チーム力+7。毎月の練習がハードで、疲れが+2たまる。', 7, 1.0, 2),
   local('地元の学校', '普通の環境。', 0, 1.0, 0),
-  academic('進学校', 'チーム力-4。落ち着いて学べて、経験点+4%。', -4, 1.04, 0);
+  academic('進学校', 'チーム力-4。落ち着いて学べて、経験点+4%。', -4, 1.04, 0),
+
+  /// 「高校1年の春から」の質問でだけ選べる(効き方は進学校と同じ)。
+  newClub('新しい野球部', 'チーム力-4。1年から試合に出られて、経験点+4%。', -4, 1.04, 0);
 
   const School(this.label, this.description, this.teamAdjust,
       this.expMultiplier, this.fatigue);

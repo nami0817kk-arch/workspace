@@ -39,6 +39,7 @@ class _ClutchScreenState extends State<ClutchScreen> {
     return StoryPage(
       // 結果に切り替わったら、上から見せる
       scrollKey: ValueKey((result, _pitched, widget.game.pendingClutch?.step)),
+      hint: result == null ? widget.controller.hint : null,
       children: result != null
           ? _result(context, result)
           : _scene(context, widget.game.pendingClutch!),
