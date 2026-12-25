@@ -12,11 +12,9 @@ import 'theme.dart';
 
 /// 大会1つ。朝の作戦 → 進行 → 勝負どころ → 結果。
 class PlayView extends StatefulWidget {
-  const PlayView(this.tournament, {super.key, required this.stage, required this.onDone, this.prize, this.intro = ''});
+  const PlayView(this.tournament, {super.key, required this.onDone, this.prize, this.intro = ''});
   final Tournament tournament;
 
-  /// いまの舞台の高さ（Career.stage）。
-  final int stage;
 
   /// 大会の前に聞こえてくること。朝の作戦の上に出す。
   final String intro;
@@ -226,7 +224,7 @@ class _PlayViewState extends State<PlayView> {
             child: _ChoiceTile(
               i + 1,
               c,
-              grade: gradeOf(_t.hero[c.option.ability], widget.stage),
+              grade: gradeOf(_t.hero[c.option.ability]),
               say: _t.hero.say,
               advisor: m.advice == i ? _t.caddie : null,
               art: _t.hero.art,

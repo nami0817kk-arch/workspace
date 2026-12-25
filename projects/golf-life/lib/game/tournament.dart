@@ -110,12 +110,12 @@ enum Outcome { won, playoffLost, finished }
 ///
 /// 止まる所は3つ：[needsPlan]（作戦待ち）、[moment]（勝負どころ）、[outcome]（終わり）。
 class Tournament {
-  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0, this.burden = 0, this.past = const {}, this.parentMisses = const {}}) : _rng = random ?? Random() {
+  Tournament(this.hero, this.event, {Random? random, this.prep = 0, this.fatigue = 0, double rivalForm = 0, this.rivalWho = 0, this.secondWho, this.caddie, this.caddieBond = 0, this.boost = 0, this.rise = 0, this.burden = 0, this.past = const {}, this.parentMisses = const {}}) : _rng = random ?? Random() {
     me = Entrant(hero.fullName, event.fit(hero), isHero: true);
     rival = Entrant(rivalNames[rivalWho], event == threeHoles ? me.skill + 1 : event.level + 1 + rivalForm, isRival: true);
     second = secondWho == null ? null : Entrant(rivalNames[secondWho!], event.level + 3, isRival: true);
     final names = [...fieldNames]..shuffle(_rng);
-    entrants = [me, rival, ?second, if (event != threeHoles) for (final n in names) Entrant(n, event.field + _gauss() * 3)];
+    entrants = [me, rival, ?second, if (event != threeHoles) for (final n in names) Entrant(n, event.field + rise + _gauss() * 3)];
     _chains = [_rng.nextBool(), _rng.nextBool()];
     if (!_chains.contains(true)) _chains[_rng.nextInt(2)] = true;
     focus = event.mini ? 1 : maxFocus;
@@ -147,6 +147,9 @@ class Tournament {
 
   /// 家族や家の支え。毎日の調子に足す。
   final double boost;
+
+  /// 相手の平均への上乗せ。
+  final double rise;
 
   /// 名選手の子が背負う、よけいな重圧。
   final double burden;

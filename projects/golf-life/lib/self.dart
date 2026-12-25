@@ -139,7 +139,7 @@ Widget _club(Career c, Club x) {
         child: Column(children: [
           Image.asset(artPath('club_${x.name}'), height: 30, excludeFromSemantics: true),
           FittedBox(child: Text(x.label, style: bold(13))),
-          GradeMark(gradeOf(h.club(x), c.stage), size: 20),
+          GradeMark(gradeOf(h.club(x)), size: 20),
         ]),
       ),
       const SizedBox(width: 8),
@@ -151,7 +151,7 @@ Widget _club(Career c, Club x) {
               const SizedBox(width: 6),
               Expanded(child: Meter(h[a])),
               const SizedBox(width: 8),
-              GradeMark(gradeOf(h[a], c.stage), size: 14),
+              GradeMark(gradeOf(h[a]), size: 14),
             ]),
           for (final t in _shots.keys.where((t) => _shots[t] == x))
             if (h.known.contains(t)) TraitLine(t.label, t.note) else if (c.training[t] case final n?) TraitLine(t.label, trainProgress(n, Career.trainMonths)),

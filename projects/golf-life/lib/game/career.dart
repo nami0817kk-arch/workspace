@@ -100,7 +100,7 @@ class Career {
     }
     hero.applyBody();
     start = [...hero.abilities];
-    vessel = (vesselBase + 8 * sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble())).round().clamp(44, 84);
+    vessel = (vesselBase + 8 * sqrt(-2 * log(1 - _rng.nextDouble())) * cos(2 * pi * _rng.nextDouble())).round().clamp(25, 84);
     money = const [60, 30, 20][hero.home.index];
     if (hero.legacy case final l?) {
       // 能力は継がない。親の残したお金と、人のつながりから始まる
@@ -145,9 +145,6 @@ class Career {
 
   static const maxIssues = 2, maxPrep = 3, bondToTeach = 4, trainMonths = 2, talentNeed = 4, remodelMonths = 6;
 
-  /// いまの舞台の高さ。力の印（◎○△）は、ここで通じるかで付ける。
-  int get stage => switch (road) { Road.student => const [50, 59, 68][min(year, 2)], Road.tour => onMain ? 80 : 70, _ => 66 };
-
   static const _childGrow = [
     [[Ability.driveDistance, Ability.wood], [Ability.driveAccuracy, Ability.midIron], [Ability.wedge, Ability.shortPutt]],
     [[Ability.mental, Ability.shortPutt], [Ability.rough, Ability.wedge], [Ability.longIron, Ability.driveAccuracy]],
@@ -172,7 +169,9 @@ class Career {
 
   /// 打ち方の作り直しが終わる月。していなければ -1。
   int remodelEnds = -1;
-  Road road = Road.student;
+  Road _road = Road.student;
+  Road get road => _road;
+  set road(Road r) => hero.ripe = (_road = r) != Road.student;
   Ending? ending;
   Caddie? caddie;
   final List<Issue> issues = [];
@@ -256,8 +255,9 @@ class Career {
   int roadSince = 3, lastWhy = -1, brokeYear = -9;
   bool noTest = false;
 
-  /// 器。力がこれを超えると、年ごとに戻りやすい。人によって違い、選んだ道が実ると広がる。画面には出さず、見立てににじむ。
-  int vessel = 0;
+  /// 器。人によって違い、選んだ道が実ると広がる。画面には出さず、見立てににじむ。
+  int get vessel => hero.vessel;
+  set vessel(int v) => hero.vessel = v;
   static const vesselBase = 41;
 
   /// 年の初めの見通し。0が届く、1が五分、2がまだ遠い。
@@ -423,7 +423,7 @@ class Career {
 
   /// 親や師匠と、その昔の仲間が力を貸してくれる。家の誰かが立った舞台なら、歩き方も聞いて知っている。3代目まで少しずつ効く。
   double _roots(Event e) => hero.legacy == null ? 0 : min(hero.gen, 2) * rootBoost * (hero.legacy!.knows(e) ? 1 : .6) * switch (e.tier) { EventTier.amateur => .4, EventTier.main => 1.4, _ => 1 };
-  static const rootBoost = 5.0;
+  static const rootBoost = 1.0;
 
   Map<String, Past> get _past => {
         // 忘れたころに、思い出す
@@ -706,8 +706,8 @@ class Career {
     records.add(record);
     if (e == qualifier || e == qualifier2) qualified = rank <= qualifyPlace;
     if (auto) {
-      beats.add(Beat(e.pass > 0 ? testResult(e.name, record.passed) : briefTitle(e.name, rank), 
-          e.pass > 0 ? testText(record.passed, rivalShort[t.rivalWho], rivalRank) : briefText(rank, rivalShort[t.rivalWho], rivalRank),
+      beats.add(Beat(e.pass > 0 ? testResult(e.name, record.passed, last: e != firstTest) : briefTitle(e.name, rank), 
+          e.pass > 0 ? testText(record.passed, rivalShort[t.rivalWho], rivalRank, last: e != firstTest) : briefText(rank, rivalShort[t.rivalWho], rivalRank),
           e.pass > 0 ? (record.passed ? 'test' : 'bench') : rank <= 3 ? 'win' : rank > 15 ? 'bench' : e.art,
           big: e.pass > 0 || rank == 1,
           gains: [if (e == qualifier || e == qualifier2) qualified ? qualifiedText : notQualifiedText]));
@@ -803,17 +803,20 @@ class Career {
       return;
     }
     // ライバルの合否。自分が一次で落ちた年は、見ていない所で決まる
-    final seen = t.event == finalTest;
-    final others = {t.rivalWho: seen ? t.rankOf(t.rival) <= finalTest.pass : _rng.nextDouble() < .5};
-    if (t.second != null) others[t.secondWho!] = seen ? t.rankOf(t.second!) <= finalTest.pass : _rng.nextDouble() < .6;
+    final seen = t.event == finalTest, back = t.event == tourTrial;
+    final others = back ? <int, bool>{} : {t.rivalWho: seen ? t.rankOf(t.rival) <= finalTest.pass : _rng.nextDouble() < .5};
+    if (t.second != null && !back) others[t.secondWho!] = seen ? t.rankOf(t.second!) <= finalTest.pass : _rng.nextDouble() < .6;
     final news = [for (final MapEntry(key: who, value: ok) in others.entries) rivalNews(rivalShort[who], ok)].join('\n');
     final was = road;
     if (passed) {
-      beats
-        ..add(Beat(proTitle, pro ? proAgainText : proText(news), 'pass', big: true))
-        ..add(Beat(fatherName, fatherGone ? proAlone : proFather, fatherGone ? 'spring' : 'home'))
-        ..add(Beat(caddie!.name, proCaddie[caddie!.index], 'caddie'))
-        ..add(Beat(proStartTitle, proStartText, 'winter'));
+      beats.addAll(back
+            ? [Beat(backTitle, proAgainText, 'pass', big: true)]
+            : [
+                Beat(proTitle, proText(news), 'pass', big: true),
+                Beat(fatherName, fatherGone ? proAlone : proFather, fatherGone ? 'spring' : 'home'),
+                Beat(caddie!.name, proCaddie[caddie!.index], 'caddie'),
+                Beat(proStartTitle, proStartText, 'winter'),
+              ]);
       // 次の12月から、プロの1年目
       do {
         month++;
@@ -835,7 +838,7 @@ class Career {
       return;
     }
     turnedPro.addAll([for (final MapEntry(key: who, value: ok) in others.entries) if (ok) who]);
-    beats.add(Beat(failedTitle, '${failedText(seen)}\n\n${_why(t)}\n\n$news', 'bench', big: true));
+    beats.add(Beat(failedTitle, [back ? backFailed : failedText(seen), _why(t), if (news.isNotEmpty) news, if (seen) firstKept].join('\n\n'), 'bench', big: true));
     if (was == Road.student) {
       month = 32;
       fatigue = 0;
