@@ -1,5 +1,6 @@
 // 同じ打ち合いを「Unity」と「今の版（WebView の中の three.js）」で映し、iPhone での滑らかさを比べる試し。
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_embed_unity/flutter_embed_unity.dart';
@@ -14,7 +15,8 @@ class Trial extends StatefulWidget {
 }
 
 class _TrialState extends State<Trial> {
-  bool _unity = true;
+  /// 自動ビルドで「今の版」も撮るために、始めの側を選べるようにしてある。
+  bool _unity = Platform.environment['OLD'] == null;
   String _speed = '読み込み中';
 
   late final WebViewController _web = WebViewController()
@@ -30,6 +32,12 @@ stage.sound(false); stage.me({woman:false,side:1,size:1,age:22});
 stage.open({surface:'hard',venue:{land:'city',size:2,title:'',fans:true},foe:7,style:'power',noa:false,top:0});
 let last=performance.now(),from=last,n=0,worst=0;
 requestAnimationFrame(function f(t){n++;worst=Math.max(worst,t-last);last=t;if(t-from>=1000){Speed.postMessage(JSON.stringify({fps:n*1000/(t-from),worst}));from=t;n=0;worst=0}requestAnimationFrame(f)});''';
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_unity) _web.loadFlutterAsset('assets/match.html');
+  }
 
   void _hear(String message, {required bool unity}) {
     if (!mounted || unity != _unity) return;
