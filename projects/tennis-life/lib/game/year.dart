@@ -59,7 +59,12 @@ enum Snap {
   meet(6),
   cup(6),
   slamWin(7),
-  champion(8);
+  champion(8),
+  lastRival(7),
+  beyond(7),
+
+  /// 引退試合。アルバムの最後の1枚になる。
+  sendoff(9);
 
   const Snap(this.weight);
   final int weight;

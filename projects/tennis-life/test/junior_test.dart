@@ -20,7 +20,7 @@ Me someone(int seed) => Me(
       spurt: 12.5 + seed % 18 / 10,
     );
 
-Season child(int seed) => Season.child(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), random: Random(seed));
+Season child(int seed, [Legend? elder]) => Season.child(someone(seed), childOf(Spark.values[seed % 3], Hand.values[seed ~/ 3 % 3], Surface.values[seed ~/ 9 % 3]), elder: elder, random: Random(seed));
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
 (Practice, Event?, Effort) wise(Season s) {
@@ -44,11 +44,11 @@ final plans = <String, Plan>{
 };
 
 /// 14歳の終わりまで。1年が終わるたびに [yearly]。
-Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int hands)? yearly}) => _live(child(seed), plan, ask, yearly);
+Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int hands)? yearly, Legend? elder}) => _live(child(seed, elder), plan, ask, yearly);
 
 /// 15歳で道を選んで、17歳の終わりまで。行けない人は、行ける成績にしてから選ぶ。
-Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly}) {
-  final s = grow(seed, plan == onTheWay ? wise : plan);
+Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly, Legend? elder}) {
+  final s = grow(seed, plan == onTheWay ? wise : plan, elder: elder);
   if (way == Way.academy && !s.canAcademy) s.grade = 50;
   return _live(s..take(way), plan, false, yearly);
 }

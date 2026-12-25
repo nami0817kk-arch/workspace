@@ -10,7 +10,7 @@ import 'l10n.dart';
 import 'season_screen.dart';
 import 'ui.dart';
 
-const _saveKey = 'season';
+const _saveKey = 'season', _hallKey = 'hall';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,6 +18,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   runApp(TennisLifeApp(
     saved: readSave(prefs.getString(_saveKey)),
+    hall: readHall(prefs.getString(_hallKey)),
+    saveHall: (h) => prefs.setString(_hallKey, jsonEncode([for (final l in h) l.toJson()])),
     save: (s) => s == null ? prefs.remove(_saveKey) : prefs.setString(_saveKey, jsonEncode(s.toJson())),
   ));
 }
@@ -31,6 +33,23 @@ Season? readSave(String? text) {
     debugPrint('記録を読めない: $e');
     return null;
   }
+}
+
+/// 殿堂。読めない1人は飛ばし、ほかの人は残す。
+List<Legend> readHall(String? text) {
+  final hall = <Legend>[];
+  try {
+    for (final l in jsonDecode(text ?? '[]') as List) {
+      try {
+        hall.add(Legend.fromJson(l as Map<String, dynamic>));
+      } catch (e) {
+        debugPrint('殿堂の1人を読めない: $e');
+      }
+    }
+  } catch (e) {
+    debugPrint('殿堂を読めない: $e');
+  }
+  return hall;
 }
 
 final appTheme = ThemeData(
@@ -50,13 +69,17 @@ final appTheme = ThemeData(
 );
 
 class TennisLifeApp extends StatelessWidget {
-  const TennisLifeApp({super.key, this.saved, required this.save});
+  const TennisLifeApp({super.key, this.saved, required this.save, this.hall = const [], this.saveHall});
 
   /// 途中まで進めた1年。無ければ始めの画面から。
   final Season? saved;
 
   /// 進むたびに呼ぶ。null は「消す」。
   final void Function(Season?) save;
+
+  /// 歴代の選手。古い順。
+  final List<Legend> hall;
+  final void Function(List<Legend>)? saveHall;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -66,6 +89,6 @@ class TennisLifeApp extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('ja'), Locale('en')],
         theme: appTheme,
-        home: SeasonScreen(saved: saved, save: save),
+        home: SeasonScreen(saved: saved, save: save, hall: hall, saveHall: saveHall),
       );
 }

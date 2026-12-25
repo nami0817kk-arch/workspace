@@ -15,8 +15,13 @@ Map<String, Object> venueOf(Event e, {bool fans = false}) => {
     };
 
 /// 絵・名前・3D を、[age] 歳の主人公に合わせる。3D の場面より先に呼ぶ。
-void dressAs(Me me, double age, {bool cover = false}) {
+///
+/// [elder] は前の主人公。[plain] は、引退して普段着になった姿。
+void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain = false}) {
   herTour = me.woman;
+  generation = (elder?.generation ?? 0) + 1;
+  elderName = elder?.name ?? const Say('', '');
+  grandma = elder?.kin == Kin.child && elder!.me.woman;
   kidLook = age < 15 && !cover;
   townClub = me.nation != Nation.japan;
   final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);
@@ -25,6 +30,9 @@ void dressAs(Me me, double age, {bool cover = false}) {
     'side': me.lefty ? -1 : 1,
     'size': me.heightAt(age) / (me.woman ? 170 : 180),
     'age': age.floor(),
+    if (plain) 'plain': true,
+    if (grandma) 'gran': true,
+    if (elder case final e?) 'elder': e.me.woman,
     if (age < 18) ...{'noa': peers, 'foe': peers},
   });
 }
@@ -36,6 +44,9 @@ Map<String, Object> homeOf(int base, int month, {bool eve = false}) => {
       'season': Phase.of(month).name,
       'eve': eve,
     };
+
+/// 引退試合の会場。町のコートに、知っている顔が集まる。
+Map<String, Object> get sendoffVenue => {'land': 'home', 'size': 1, 'title': tr('引退試合', 'Farewell'), 'fans': true};
 
 /// 出られない4大大会を、家のテレビで見る。
 class TvView extends StatelessWidget {
@@ -91,17 +102,17 @@ class PhotoView extends StatelessWidget {
     final p = photo, e = p.event == null ? null : _month.$2[p.event!];
     return {
       'kind': 'photo',
-      'snap': switch (p.kind) { Snap.debut || Snap.summer => 'win', Snap.cup || Snap.crew => 'champion', Snap.nation => 'tour', Snap.center => 'through', Snap.slamJr => 'slam', final k => k.name },
+      'snap': switch (p.kind) { Snap.debut || Snap.summer => 'win', Snap.cup || Snap.crew => 'champion', Snap.nation => 'tour', Snap.center => 'through', Snap.slamJr => 'slam', Snap.lastRival => 'meet', Snap.beyond => 'title', final k => k.name },
       'surface': (e?.surface ?? Surface.hard).name,
-      'venue': e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => p.base }, _month.$1),
+      'venue': p.kind == Snap.sendoff ? sendoffVenue : e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => p.base }, _month.$1),
       'who': ?p.who,
     };
   }
 
   String get _still => switch (photo.kind) {
-        Snap.win || Snap.title || Snap.champion || Snap.slamWin || Snap.debut || Snap.cup || Snap.summer || Snap.crew => 'win',
+        Snap.win || Snap.title || Snap.champion || Snap.slamWin || Snap.debut || Snap.cup || Snap.summer || Snap.crew || Snap.beyond || Snap.sendoff => 'win',
         Snap.through || Snap.club || Snap.center => 'fist',
-        Snap.rival || Snap.meet => 'rival',
+        Snap.rival || Snap.meet || Snap.lastRival => 'rival',
         Snap.bitter => 'slump',
         Snap.gift => 'phone',
         Snap.tour || Snap.nation => 'indoor',

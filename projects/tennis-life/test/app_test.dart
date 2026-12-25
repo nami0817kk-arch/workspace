@@ -206,7 +206,9 @@ void main() {
         }
       }
 
+      final old = Season(heroes[1]);
       Season rich() => Season(heroes[2], coach: Coach.mira)
+        ..elder = Legend.of(old, after: After.coach, shot: heirlooms(old).first, kin: Kin.child)
         ..results = [(-1, 2000)]
         ..money = 50000
         ..talk = null
@@ -249,7 +251,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...decembers, ...childhood, ...youth, ...requests]) {
+      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests]) {
         for (final r in talk.replies) {
           final s = rich();
           if (talk.coach case final c?) s.coach = c;
@@ -328,13 +330,15 @@ void main() {
             ..timeline = [(0, const Say('プロ初勝利', 'First win as a pro')), (130, const Say('優勝', 'Title'))]
             ..history = [for (var y = 0; y < 16; y++) [18 + y, max(3, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
             ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+            ..sendoff = end == End.last ? 1 : 0
             ..farewell = end == End.last;
           if (end == End.last || end == End.injury) kept.ending = end;
-          await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: kept, save: (s) => kept = s));
+          List<Legend>? hall;
+          await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: kept, save: (s) => kept = s, saveHall: (h) => hall = h));
           Future<void> tap(Finder f) async {
             await tester.ensureVisible(f);
             await tester.pump();
-            await tester.tap(f);
+            await tester.tap(f, warnIfMissed: false);
             await tester.pump(const Duration(seconds: 1));
             expect(tester.takeException(), isNull, reason: '$end $size');
           }
@@ -345,13 +349,35 @@ void main() {
             await tap(find.text('${Road.stop.label}'));
           }
           expect(kept!.ending, end);
+          if (end == End.last) await tap(find.byType(SideButton));
           expect(find.text(tr('33歳、引退', 'Retired at 33')), findsOneWidget);
           for (var i = 0; i < 13; i++) {
             await tap(find.byType(NextButton));
           }
           expect(find.text(tr('一生の年表', 'Your whole story')), findsOneWidget);
+          // これからのこと。終わり方ごとに、別の道と渡し方を通る
+          final after = After.values[end.index], kin = [Kin.child, Kin.pupil, null, Kin.child][end.index];
+          await tap(find.byType(NextButton));
+          await tap(find.text('${after.label}'));
+          for (var i = 0; i < 3; i++) {
+            await tap(find.byType(NextButton));
+          }
+          await tap(find.text(kin == null ? tr('誰にも渡さない', 'Nobody') : '${kin.label}'));
+          await tap(find.byType(NextButton));
           await tap(find.byType(NextButton));
           expect(kept, isNull);
+          expect((hall!.single.after, hall!.single.kin), (after, kin));
+          // 次の人生は、その続きから始まる
+          expect(find.text(tr('別の人', 'Someone new')), kin == null ? findsNothing : findsOneWidget);
+          await tap(find.byType(NextButton));
+          await tap(find.byWidgetPredicate((w) => w is Text && (w.data ?? '').contains(kin == null ? '${Spark.racket.label}' : hall!.single.name.toString())).last);
+          await tap(find.text('${Hand.right.label}'));
+          await tap(find.text('${groundOf(Surface.clay)}'));
+          expect(kept!.generation, kin == null ? 1 : 2);
+          await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: kept, save: (_) {}, hall: hall!));
+          await tap(find.text(tr('殿堂', 'Hall of fame')));
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text('${hall!.single.me.full}'), findsOneWidget);
         }
       }
     }

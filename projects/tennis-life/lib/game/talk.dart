@@ -1,8 +1,8 @@
 import '../l10n.dart';
 import 'season.dart';
 
-/// 深く関わる4人。
-enum Who { coach, noa, mother, trainer }
+/// 深く関わる4人と、2周目からの前の主人公。
+enum Who { coach, noa, mother, trainer, elder }
 
 /// 話す所。3D の部屋の名前と同じ。
 enum Place {
@@ -67,7 +67,7 @@ class Talk {
   /// 「話がある」。間をあけずに必ず出る。
   bool get urgent => replies.any((r) => r.act == Act.stay);
 
-  bool fits(Season s) => !s.told.contains(id) && junior == s.junior && (!junior || way == s.way) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
+  bool fits(Season s) => !s.told.contains(id) && (who == Who.elder || junior == s.junior && (!junior || way == s.way)) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
 }
 
 /// 本拠地で誰かが言う、ひとこと。
@@ -689,6 +689,18 @@ final decembers = <Talk>[
       Line('半分はね。もう半分は、まだ名前がないの。', 'Half of it. The other half does not have a name yet.', _open, _warm, _close),
     ]),
   ], coach: Coach.yuna),
+  Talk('dec_elder', Who.coach, Place.court, (s) => true, const [
+    Line('今年の試合を、全部つけてあったんだ。汚い字だけどな。', 'I kept notes on every match this year. Forgive the handwriting.', _hips, _warm, _wide),
+    Line('読み返したら、勝った日より、負けた次の日のほうが長く書いてある。', 'Reading it back, I wrote more about the days after you lost.', _open, _focus),
+    Line('いちばん見ていたいのは、あの日の練習なんだろうな。', 'I suppose those are the practices I most wanted to watch.', _chest, _warm, _close),
+  ], const [
+    Reply(Say('来年も、隣で書いていて', 'Keep writing next year, right beside me'), 1, [
+      Line('ああ。新しい鉛筆を、削っておく。', 'I will. Let me sharpen a new pencil.', _hips, _joy, _close),
+    ]),
+    Reply(Say('少し、読ませて', 'Let me read a little'), 1, [
+      Line('だめだ。引退の日まで、とっておきなさい。', 'No. Save it for the day you retire.', _neck, _joy, _close),
+    ]),
+  ], coach: Coach.elder),
   Talk('dec_noa', Who.noa, Place.court, (s) => true, const [
     Line('……年末まで打ってるのは、おまえくらいだ。', '...You are the only one still hitting in December.', _cross, _focus, _wide),
     Line('ジュニアのころから、最後に帰るのはいつも2人だった。', 'Even as juniors, we were always the last two to leave.', _hips, _warm),
@@ -888,6 +900,8 @@ final eves = <Word>[
   Word(Who.coach, (s) => true, const Say('世の中は4大大会だ。悔しいか？　なら走れ！', 'The slam is on without us. Does it sting? Then run!'), coach: Coach.dante),
   Word(Who.coach, (s) => s.inSlam, const Say('4大大会だけは、計算しないことにしてるの。', 'I never run the numbers on a grand slam.'), coach: Coach.yuna),
   Word(Who.coach, (s) => true, const Say('4大大会に出る道のり、もう計算してあるよ。', 'I have already worked out our road to a slam.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => s.inSlam, const Say('4大大会だ。わたしの分まで、緊張しなくていい。', 'It is a grand slam. You do not have to be nervous for both of us.'), coach: Coach.elder),
+  Word(Who.coach, (s) => true, const Say('あの芝の匂いを、まだ覚えている。おまえも、もうすぐだ。', 'I can still smell that grass. You will be there soon.'), coach: Coach.elder),
   Word(Who.trainer, (s) => s.inSlam, const Say('今夜は早く寝なさい。4大大会は、体が先に緊張する。', 'Sleep early. At a slam, the body gets nervous first.')),
   Word(Who.trainer, (s) => true, const Say('4大大会の選手も、みんなどこかが痛いんだよ。', 'Even at the slams, everyone is hurting somewhere.')),
   Word(Who.mother, (s) => s.inSlam, const Say('（朝から3回、着信があった）', '(Three missed calls since morning.)')),
@@ -916,6 +930,11 @@ final words = <Word>[
   Word(Who.coach, (s) => _near(s, Who.coach), const Say('昨日の変な1本、夢に出てきたよ。', 'I dreamed about that strange ball of yours.'), coach: Coach.yuna),
   Word(Who.coach, (s) => s.base > 0, const Say('ここのコート、弾み方が素直。前のも好きだったけど。', 'An honest bounce here. I liked the old one too, though.'), coach: Coach.yuna),
   Word(Who.coach, (s) => true, const Say('それ、もっと変にしていいよ。', 'You can make that even stranger.'), coach: Coach.yuna),
+  Word(Who.coach, (s) => _cold(s, Who.coach), const Say('……今日は、離れて見ている。', '...I will watch from over there today.'), coach: Coach.elder),
+  Word(Who.coach, (s) => s.champion, const Say('いい優勝だった。わたしのときより、客が立つのが早かった。', 'A fine title. The crowd stood up sooner than they did for me.'), coach: Coach.elder),
+  Word(Who.coach, (s) => s.flaw != null, const Say('課題は、逃げると追ってくる。わたしで試したから、確かだ。', 'Run from a flaw and it follows you. I tested that myself.'), coach: Coach.elder),
+  Word(Who.coach, (s) => _near(s, Who.coach), const Say('隣にいると、自分がまだ打っている気がするよ。', 'Standing here, I feel as if I am still playing.'), coach: Coach.elder),
+  Word(Who.coach, (s) => true, const Say('打つ前に、息を吐け。あとは好きにやりなさい。', 'Breathe out before you hit. The rest is up to you.'), coach: Coach.elder),
   Word(Who.trainer, (s) => _cold(s, Who.trainer), const Say('……湿布は、棚の上だよ。', '...The patches are on the shelf.')),
   Word(Who.trainer, (s) => s.load.index >= Load.heavy.index, const Say('足が重いね。休む勇気も、力のうちだ。', 'Heavy legs. It takes strength to rest.')),
   Word(Who.trainer, (s) => _near(s, Who.trainer), const Say('今日の歩き方、いいよ。よく眠れたね。', 'You are walking well. You slept.')),
@@ -934,6 +953,8 @@ final words = <Word>[
 
 /// 今日のひとこと。人は順番に替わる。
 Word wordToday(Season s) {
+  // 2周目からは、4回に1回、前の主人公が顔を出す。離れた人は、見に来ない
+  if (s.elder case final e? when s.slot % 4 == 3 && e.after != After.away && (s.junior || s.coach != Coach.elder)) return heirWords.firstWhere((w) => w.when(s));
   if (s.way case final way? when s.junior) {
     final people = [Who.coach, if (way == Way.school || s.year < -1) Who.trainer, Who.mother, if (way == Way.academy) Who.noa], who = people[s.slot % people.length];
     return youthWords.firstWhere((w) => w.who == who && w.way == way && w.when(s));

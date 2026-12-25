@@ -431,3 +431,6 @@ class Roster {
     return close[rng.nextInt(6)];
   }
 }
+
+/// 4大大会の名前。優勝を数えるのに使う。
+final slamTitles = {for (final (_, events) in calendar) for (final e in events) if (e.tier == Tier.slam) e.title.ja};

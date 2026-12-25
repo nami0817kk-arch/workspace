@@ -21,7 +21,10 @@ enum Coach {
   dante(Say('ダンテ・リーヴォ', 'Dante Rievo'), Say('課題を早く直す。足腰を鍛える', 'Fixes flaws quickly. Builds legs and lungs'), 300,
       [Ability.footwork, Ability.stamina]),
   yuna(Say('ユナ・セリグ', 'Yuna Selig'), Say('才能を見抜くのが早い。サーブとフォアを伸ばす', 'Spots talent early. Sharpens serve and forehand'), 400,
-      [Ability.serve, Ability.forehand]);
+      [Ability.serve, Ability.forehand]),
+
+  /// 前の主人公。コーチの道を選んだ人生の次だけ。教えるのが得意な能力は、その人しだい（[Season.focusOf]）。
+  elder(Say('{elder}', '{elder}'), Say('自分の得意だったことを教えてくれる。家族のように、去ることはない', 'Teaches what they did best. Like family, they will never leave'), 200, []);
 
   const Coach(this.label, this.note, this.salary, this.focus);
   final Say label, note;
@@ -126,6 +129,10 @@ Say wordOf(Coach c, Day d) => switch ((c, d)) {
       (Coach.yuna, Day.grasp) => const Say('ユナ「今の何？　もう一回見たい！」', 'Yuna: "What was that? Show me again!"'),
       (Coach.yuna, Day.off) => const Say('ユナ「ずれてるね。ずれ方が面白いけど」', 'Yuna: "Something is off. Interesting, though."'),
       (Coach.yuna, Day.through) => const Say('ユナ「ほら、昨日までの失敗が全部効いてる」', 'Yuna: "See? Every miss was worth it."'),
+      (Coach.elder, Day.plain) => const Say('{elder}「うん。その調子で、あと10本」', '{elder}: "Good. Ten more like that."'),
+      (Coach.elder, Day.grasp) => const Say('{elder}「……今のは、わたしより上手い」', '{elder}: "...That was better than mine."'),
+      (Coach.elder, Day.off) => const Say('{elder}「わたしも、そこで1か月止まった」', '{elder}: "I was stuck right there for a month."'),
+      (Coach.elder, Day.through) => const Say('{elder}「ほら、抜けた。あきらめない顔をしていた」', '{elder}: "There. You had the face of someone who does not quit."'),
       (Coach.alone, Day.plain) => const Say('いつもどおり、最後まで打ち切った。', 'A regular day. You hit every last ball.'),
       (Coach.alone, Day.grasp) => const Say('最後の1本だけ、音が違った。', 'The last ball sounded different.'),
       (Coach.alone, Day.off) => const Say('何本打っても、しっくりこない。', 'Ball after ball, nothing feels right.'),
@@ -270,7 +277,17 @@ enum First {
   journey(
       Say('約束の遠征', 'The trip you promised'),
       Say('{e}へ向かう便で、{f}が隣の席に座った。「いつか一緒に」と言った日から、ずっと空けてあった席だった。', 'On the flight to the {e}, {f} sits down beside you. That seat has been waiting since the day you said "one day, together."'),
-      Say('{n}歳、チームを組んで{e}へ', 'At {n}, bringing a team to the {e}'));
+      Say('{n}歳、チームを組んで{e}へ', 'At {n}, bringing a team to the {e}')),
+  lastRival(
+      Say('最後の対戦', 'The last meeting'),
+      Say('{e}の組み合わせ表に、2人の名前が並んでいた。{f}は、いつもより早くコートに来ていた。どちらも、これが最後だと知っていた。',
+          'At the {e}, the draw put your two names side by side. {f} was on court earlier than usual. You both knew it was the last time.'),
+      Say('{e}で実現、2人の最後の一戦', 'One last time: the rivals meet at the {e}')),
+  beyond(
+      Say('{elder}を超えた日', 'The day you passed {elder}'),
+      Say('{e}のあと、順位表が新しくなった。{elder}がいちばん高かった所より、1つ上に自分の名前がある。電話をかけたら、呼び出し音が1回鳴る前に出た。',
+          'After the {e} the rankings were updated. Your name stood one step above the highest place {elder} ever reached. You called. They picked up before the first ring.'),
+      Say('{elder}の記録を、{n}歳が塗り替える', 'At {n}, past the mark set by {elder}'));
 
   const First(this.title, this.text, this.headline);
   final Say title, text, headline;

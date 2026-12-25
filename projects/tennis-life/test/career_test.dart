@@ -6,11 +6,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 
+import 'junior_test.dart' show follow, onTheWay;
 import 'season_test.dart' show Plan, playYear, best, ways, careful, growth, pickEvent;
 
 /// 引退するまで。[until] 歳の年末で、選べるならやめる。
 ({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly}) {
-  final s = Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed)), hands = <int>[];
+  return _live(Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed)), seed, plan, until, care, yearly);
+}
+
+/// 12歳から。[elder] の次の人生。
+Season whole(int seed, Legend? elder) {
+  final s = follow(seed, onTheWay, seed.isEven ? Way.school : Way.academy, elder: elder);
+  s.turnPro(s.partners.first == Coach.elder ? Coach.elder : Coach.values[(seed ~/ 4) % 4], Goal.top300);
+  return _live(s, seed, careful, 99, Care.guard, null).s;
+}
+
+({Season s, List<int> hands}) _live(Season s, int seed, Plan plan, int until, Care care, void Function(Season)? yearly) {
+  final hands = <int>[];
   while (true) {
     hands.add(playYear(s, plan, best, care: care));
     yearly?.call(s);
@@ -18,6 +30,7 @@ import 'season_test.dart' show Plan, playYear, best, ways, careful, growth, pick
     if (s.talk case final t?) s.reply(t.replies.first);
     if (s.mustDecide) s.decide(s.age >= until ? Road.stop : s.canGoOn ? Road.go : s.canLast ? Road.last : Road.stop);
     s.settle(Aim.values[(seed + s.year) % 4], s.left.contains(s.coach) ? Coach.alone : s.coach);
+    if (s.sendoff == 1) s.endSendoff(s.sendoffMatch()..playOut());
     if (s.ending != null) return (s: s, hands: hands);
     s.nextYear();
   }
@@ -81,6 +94,96 @@ void main() {
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));
   }, timeout: const Timeout(Duration(minutes: 8)));
+
+  test('何代続けても強くなりすぎず、前の主人公との場面が全部出る', () {
+    const n = 60;
+    final told = <String>{}, peaks = <int>[];
+    var elders = <Legend?>[for (var i = 0; i < n; i++) null];
+    for (var g = 1; g <= 4; g++) {
+      final lives = [for (var i = 0; i < n; i++) whole(i + g * 1000, elders[i])];
+      for (final (i, s) in lives.indexed) {
+        expect(s.generation, g);
+        expect(heirlooms(s), isNotEmpty);
+        final text = jsonEncode(s.toJson());
+        expect(jsonEncode(Season.fromJson(jsonDecode(text) as Map<String, dynamic>).toJson()), text);
+        told.addAll(s.told);
+        // 道は順に。選べない道のときは、コーチになる
+        final want = After.values[(i + g) % 4];
+        final l = Legend.of(s, after: want.openTo(s) || g < 3 ? want : After.coach, shot: heirlooms(s).first, kin: Kin.values[i % 2]);
+        expect(jsonEncode(Legend.fromJson(jsonDecode(jsonEncode(l.toJson())) as Map<String, dynamic>).toJson()), jsonEncode(l.toJson()));
+        elders[i] = l;
+      }
+      double pct(bool Function(Season) f) => lives.where(f).length * 100 / n;
+      final top = [for (final s in lives) s.bestRank]..sort();
+      peaks.add(top[n ~/ 2]);
+      // ignore: avoid_print
+      print('$g代目: 最高位 ${top[n ~/ 10]}/${top[n ~/ 2]}/${top[n * 9 ~/ 10]} 1位 ${pct((s) => s.bestRank == 1).round()}% 優勝 ${(lives.map((s) => s.titles).reduce((a, b) => a + b) / n).toStringAsFixed(1)} '
+          '親を超えた ${pct((s) => s.firsts.contains(First.beyond)).round()}% 引退試合 ${pct((s) => s.sendoff == 2).round()}%（勝ち ${pct((s) => s.sendoffWon).round()}%） 場面 ${(lives.map((s) => s.told.length).reduce((a, b) => a + b) / n).toStringAsFixed(1)} 残高 ${lives.map((s) => s.money).reduce((a, b) => a + b) ~/ n}');
+    }
+    expect({for (final t in heirs) t.id}.difference(told), isEmpty, reason: '一度も出ない場面');
+
+    expect(peaks.last, greaterThanOrEqualTo(2), reason: '代を重ねると、誰でも1位になってしまう');
+  }, timeout: const Timeout(Duration(minutes: 8)));
+
+  test('発表した最後の1年は、ノアとの対戦と4人の話が必ず入り、引退試合で終わる', () {
+    final told = <String>{};
+    var alive = 0, met = 0, foes = 0;
+    for (var i = 0; i < 80; i++) {
+      final s = Season(heroes[i % 4], coach: Coach.values[i % 4], random: Random(i));
+      var hurt = false;
+      while (s.ending == null) {
+        playYear(s, (s) {
+          // 体を大事にする人は、ノアが去ったあとまで続けられる
+          final (p, e, f) = (i % 3 == 0 ? gentle : careful)(s);
+          if (!s.farewell) return (p, e, f);
+          hurt |= s.pain != null;
+          return (p, s.noaAt ?? e, f);
+        }, best);
+        s.toShow = 0;
+        if (s.talk case final t?) s.reply(t.replies.first);
+        if (s.mustDecide) s.decide(s.canLast && s.age >= (i % 3 == 0 ? 36 : 30 + i % 4) ? Road.last : s.canGoOn ? Road.go : Road.stop);
+        s.settle(Aim.wall, s.left.contains(s.coach) ? Coach.alone : s.coach);
+        if (s.ending == null) s.nextYear();
+      }
+      told.addAll(s.told);
+      expect(s.sendoff, s.ending == End.last ? 1 : 0);
+      if (s.ending != End.last) continue;
+      final foe = s.sendoffFoe;
+      expect((foe.player.overall - s.hero.overall).abs(), lessThan(6));
+      expect(foe.id == Roster.starId, s.noaPlays);
+      foes |= s.noaPlays ? 1 : 2;
+      final before = (s.wins, s.losses, s.rank);
+      s.endSendoff(s.sendoffMatch()..playOut());
+      expect((s.wins, s.losses, s.rank), before);
+      expect(s.album.last.kind, Snap.sendoff);
+      expect(lifeAlbum(s.album).last.kind, Snap.sendoff);
+      if (s.noaPlays && !hurt) {
+        alive++;
+        if (s.firsts.contains(First.lastRival)) met++;
+      }
+    }
+    // ignore: avoid_print
+    print('最後の1年: ノアが現役 $alive 最後の対戦 $met 相手 $foes');
+    expect(alive, greaterThan(10));
+    expect(foes, 3, reason: 'ノアが現役の年と、去ったあとの年の両方を通る');
+    expect(met, alive);
+    expect({for (final t in lasts) if (t.coach != Coach.elder) t.id}.difference(told), isEmpty, reason: '一度も出ない場面');
+  }, timeout: const Timeout(Duration(minutes: 4)));
+
+  test('受け継ぐもの：道ごとに始まり方が変わる', () {
+    final old = _live(Season(heroes.first, random: Random(8)), 8, careful, 99, Care.guard, null).s;
+    Season next(After a) => Season.child(old.me, childOf(Spark.racket, Hand.right, Surface.clay), elder: Legend.of(old, after: a, shot: heirlooms(old).first, kin: Kin.child), random: Random(1));
+    final plain = Season.child(old.me, childOf(Spark.racket, Hand.right, Surface.clay), random: Random(1));
+    int gifts(Season s) => s.talents.map((t) => t.index).reduce((a, b) => a + b);
+    for (final a in After.values) {
+      final s = next(a);
+      expect(s.signatures, contains(heirlooms(old).first));
+      expect(gifts(s) - gifts(plain), a == After.away ? 0 : inInclusiveRange(0, 1));
+      expect(s.canScholar, a == After.academy || s.rank <= Season.scholarRank);
+      expect(s.allowed, a == After.away);
+      expect(s.partners.contains(Coach.elder), a == After.coach);
+    }
+  });
 
   test('世界の選手は年を取って引退し、同じ年に同じ番号の人は2人いない', () {
     final r = Roster(5, Style.power);
