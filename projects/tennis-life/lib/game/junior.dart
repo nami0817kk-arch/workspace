@@ -196,11 +196,96 @@ final _teens = <(int, List<Event>)>[
   (12, _twelve[3].$2),
 ];
 
-final _years = <(int, Surface), List<(int, List<Event>)>>{};
+/// 15歳の分かれ道。名前は保存に使うので変えない。
+enum Way {
+  /// 高校の部活。日本のほかは、地元のクラブ（言葉は `l10n.dart` の `townClub` が替える）。
+  school([Ability.mental, Ability.stamina, Ability.footwork]),
+
+  /// 海外のアカデミー。
+  academy([Ability.serve, Ability.forehand, Ability.backhand, Ability.returning]);
+
+  const Way(this.focus);
+
+  /// 3年間でよく伸びる能力。
+  final List<Ability> focus;
+}
+
+const _g = Tier.regional, _l = Tier.ladder, _c = Tier.circuit, _s = Tier.slamJr;
+
+/// 高校の3年間。どの月も3つで、保存に使うので並べ替えない。
+final _school = <(int, List<Event>)>[
+  (4, [
+    const Event(_g, Surface.clay, 0, Say('若葉地区大会', 'Young Leaf District Open'), 'clover'),
+    _twelve[0].$2[2],
+    _twelve[0].$2[3],
+  ]),
+  (6, const [
+    Event(_g, Surface.hard, 0, Say('雨あがり地区大会', 'After-Rain District Open'), 'coral', trait: Trait.wind),
+    Event(_n, Surface.clay, 0, Say('全国ジュニア・クレー', 'National Juniors on Clay'), 'rossa', far: true),
+    Event(Tier.teamLocal, Surface.hard, 0, Say('高校団体戦・地区予選', 'High School Team District Round'), 'home', trait: Trait.home),
+  ]),
+  (7, [
+    const Event(_g, Surface.clay, 0, Say('せみしぐれ地区大会', 'Midsummer District Open'), 'lake', trait: Trait.heat),
+    _twelve[1].$2[2],
+    _twelve[1].$2[3],
+  ]),
+  (8, [
+    const Event(_g, Surface.hard, 0, Say('入道雲地区大会', 'Thundercloud District Open'), 'olive', trait: Trait.heat),
+    _twelve[2].$2[2],
+    const Event(Tier.teamNation, Surface.hard, 0, Say('高校団体戦・全国大会', 'High School Team Nationals'), 'pearl', trait: Trait.heat, far: true),
+  ]),
+  (10, const [
+    Event(_g, Surface.hard, 0, Say('メイプル地区オープン', 'Maple District Open'), 'maple', trait: Trait.indoor),
+    Event(_n, Surface.hard, 0, Say('全国ジュニア・秋', 'National Juniors, Autumn'), 'river', far: true),
+    Event(_w, Surface.hard, 0, Say('イースタンパール・ジュニア', 'Eastern Pearl Juniors'), 'pearl', trait: Trait.heat, far: true),
+  ]),
+  (12, [
+    const Event(_g, Surface.hard, 0, Say('初雪地区大会', 'First Snow District Open'), 'monte', trait: Trait.altitude),
+    _twelve[3].$2[2],
+    _twelve[3].$2[3],
+  ]),
+];
+
+/// アカデミーの3年間。はじめの1つは、いつもアカデミーの中の入れ替え戦。
+const _academy = <(int, List<Event>)>[
+  (1, [
+    Event(_l, Surface.hard, 0, Say('冬の入れ替え戦', 'Winter Court Challenge'), 'academy'),
+    Event(_c, Surface.clay, 0, Say('コルクの森ジュニア', 'Cork Forest Juniors'), 'olive', far: true),
+    Event(_s, Surface.hard, 0, Say('サザンスカイ・ジュニア選手権', 'Southern Sky Junior Championships'), 'southern', trait: Trait.heat, far: true),
+  ]),
+  (3, [
+    Event(_l, Surface.clay, 0, Say('春の入れ替え戦', 'Spring Court Challenge'), 'academy'),
+    Event(_c, Surface.hard, 0, Say('灯台ジュニア', 'Lighthouse Juniors'), 'coral', trait: Trait.wind, far: true),
+    Event(Tier.world, Surface.hard, 0, Say('スカイライン国際ジュニア', 'Skyline International Juniors'), 'monte', trait: Trait.altitude, far: true),
+  ]),
+  (6, [
+    Event(_l, Surface.clay, 0, Say('初夏の入れ替え戦', 'Early Summer Court Challenge'), 'academy'),
+    Event(_c, Surface.clay, 0, Say('ぶどう畑ジュニア', 'Vineyard Juniors'), 'rossa', far: true),
+    Event(_s, Surface.clay, 0, Say('リュミエール・ジュニア選手権', 'Lumiere Junior Championships'), 'lumiere', far: true),
+  ]),
+  (7, [
+    Event(_l, Surface.hard, 0, Say('真夏の入れ替え戦', 'Midsummer Court Challenge'), 'academy', trait: Trait.heat),
+    Event(_c, Surface.grass, 0, Say('ひつじ丘ジュニア', 'Sheep Hill Juniors'), 'lake', far: true),
+    Event(_s, Surface.grass, 0, Say('グリーンフィールド・ジュニア選手権', 'Greenfield Junior Championships'), 'meadow', trait: Trait.wind, far: true),
+  ]),
+  (9, [
+    Event(_l, Surface.hard, 0, Say('秋の入れ替え戦', 'Autumn Court Challenge'), 'academy'),
+    Event(_c, Surface.hard, 0, Say('川港ジュニア', 'River Port Juniors'), 'river', far: true),
+    Event(_s, Surface.hard, 0, Say('ハーバーライト・ジュニア選手権', 'Harborlight Junior Championships'), 'harbor', far: true),
+  ]),
+  (11, [
+    Event(_l, Surface.hard, 0, Say('年の終わりの入れ替え戦', 'Year-End Court Challenge'), 'academy'),
+    Event(_c, Surface.hard, 0, Say('冬の広場ジュニア', 'Winter Square Juniors'), 'winter', trait: Trait.indoor, far: true),
+    Event(Tier.world, Surface.clay, 0, Say('オレンジ国際ジュニア', 'Orange Grove International Juniors'), 'maple', trait: Trait.heat, far: true),
+  ]),
+];
+
+final _years = <(int, Surface, Way?), List<(int, List<Event>)>>{};
 
 /// その年の月と大会。[year] は18歳が0で、12歳は -6。「ふるさと」の大会は、[home]（育った国のコート）で行われる。
-List<(int, List<Event>)> monthsOf(int year, [Surface home = Surface.hard]) => _years[(year >= 0 ? 0 : year == -6 ? -6 : -5, home)] ??= [
-      for (final (m, events) in year >= 0 ? calendar : year == -6 ? _twelve : _teens) (m, [for (final e in events) e.town == 'home' ? e.on(home) : e]),
+/// 15〜17歳（-3〜-1）は、選んだ [way] で中身が替わる。
+List<(int, List<Event>)> monthsOf(int year, {Surface home = Surface.hard, Way? way}) => _years[(year >= 0 ? 0 : year == -6 ? -6 : year < -3 ? -5 : -3, home, year < 0 && year >= -3 ? way ?? Way.school : null)] ??= [
+      for (final (m, events) in year >= 0 ? calendar : year == -6 ? _twelve : year < -3 ? _teens : way == Way.academy ? _academy : _school) (m, [for (final e in events) e.town == 'home' ? e.on(home) : e]),
     ];
 
 const _juniorTable = [(0, 500), (15, 300), (30, 200), (80, 120), (150, 60), (280, 32), (450, 16), (700, 8), (1000, 4), (1400, 2), (1800, 1)];
@@ -213,3 +298,12 @@ const juniorWalls = [(200, Say('地区の大会', 'district events')), (60, Say(
 
 /// 1歳ごとに、同い年の相手が強くなる量。
 const juniorStep = 6.2;
+
+/// 12歳のときと比べた、その年の相手の強さ。体のできてくる15歳からは、伸びがゆるやかになる。
+double juniorLift(int year) => juniorStep * min(year + 6, 2) + 4.4 * max(0, year + 4);
+
+const _worldTable = [(0, 1500), (40, 900), (100, 640), (200, 420), (330, 250), (480, 150), (700, 80), (1000, 48), (1500, 20), (2200, 8), (3200, 2), (4000, 1)];
+
+/// 世界のジュニアの順位。アカデミーではこちらを使う。
+int worldRankOf(int points) => rankIn(_worldTable, points);
+const worldWalls = [(700, Say('国際ジュニア', 'the junior circuit')), (350, Say('上の段の大会', 'the world series')), (200, Say('ジュニアの4大大会', 'the junior slams')), (1, Say('ジュニア世界1位', 'junior world No. 1'))];

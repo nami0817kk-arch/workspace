@@ -22,7 +22,7 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  String get _art => switch (_talk.who) { Who.coach => widget.season.coach == Coach.alone ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
+  String get _art => switch (_talk.who) { _ when widget.season.junior && _talk.who != Who.noa && _talk.who != Who.mother => 'line', Who.coach => widget.season.coach == Coach.alone ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
   List<Line> get _lines => _reply?.back ?? _talk.lines;
   bool get _over => _reply != null && _at == _lines.length;
@@ -32,7 +32,7 @@ class _TalkViewState extends State<TalkView> {
   void initState() {
     super.initState();
     final l = _lines.first, s = widget.season;
-    _stage.scene(this, {'kind': 'talk', 'surface': 'hard', 'venue': homeOf(s.base, s.month), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
+    _stage.scene(this, {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
     _act();
   }
 
@@ -89,7 +89,7 @@ class _TalkViewState extends State<TalkView> {
   @override
   Widget build(BuildContext context) {
     final s = widget.season, still = ColoredBox(color: deepColor, child: art(_art, alignment: const Alignment(0, -.75)));
-    final role = switch (_talk.who) { Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), _ => '' };
+    final role = switch (_talk.who) { Who.trainer when s.way == Way.school && s.junior => tr('チームの仲間　', 'Teammate '), Who.trainer when s.junior => tr('同室の仲間　', 'Roommate '), Who.coach when s.way == Way.school && s.junior => '', Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), _ => '' };
     return Stack(children: [
       poster(
         back: [IgnorePointer(child: _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],

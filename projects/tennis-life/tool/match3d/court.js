@@ -92,8 +92,8 @@ export function buildCourt(scene) {
     set => { stand(set, 26, 0, 19.5, Math.PI, 3, { full: .5 }); stand(set, 30, -11.5, 0, Math.PI / 2, 3, { full: .34, roof: false }); stand(set, 30, 11.5, 0, -Math.PI / 2, 3, { full: .34, roof: false }); stand(set, 26, 0, -28, 0, 3, { full: .3, roof: false }); banner(set, 5.4, 22.4); },
     set => { stand(set, 30, 0, 19.5, Math.PI, 13); stand(set, 42, -11.5, 0, Math.PI / 2, 10); stand(set, 42, 11.5, 0, -Math.PI / 2, 10); stand(set, 30, 0, -28, 0, 9); banner(set, 11, 30.6); tower(set); },
     set => { stand(set, 30, 0, 19.5, Math.PI, 12, { full: .99 }); stand(set, 36, 0, 28.6, Math.PI, 8, { base: 8.6, full: .98 }); for (const s of [-1, 1]) { stand(set, 42, s * 11.5, 0, -s * Math.PI / 2, 9, { full: .99, roof: false }); stand(set, 46, s * 18, 0, -s * Math.PI / 2, 6, { base: 7.2, full: .97 }); } stand(set, 30, 0, -28, 0, 9, { full: .98 }); banner(set, 17, 35.4); tower(set); },
-    // 3〜6 は本拠地。古い町のコート・クラブ・自分のコート・直した町のコート
-    ...['town', 'club', 'own', 'fixed'].map(kind => set => buildBase(kind, set, { add, box, paint })),
+    // 3〜8 は本拠地。古い町のコート・クラブ・自分のコート・直した町のコート。7 高校 8 アカデミー
+    ...['town', 'club', 'own', 'fixed', 'school', 'academy'].map(kind => set => buildBase(kind, set, { add, box, paint })),
   ];
   const made = []; let venue = null, full = true;
   function size(k) { if (!made[k]) { seed = 5; const set = made[k] = { g: new THREE.Group(), boards: [], crowd: [], flags: [], leaves: [] }; scene.add(set.g); BUILD[k](set); } for (const set of made) if (set) set.g.visible = set === made[k]; venue = made[k]; seats(); }

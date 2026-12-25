@@ -71,4 +71,29 @@ export function buildBase(kind, set, { add, box, paint }) {
     // 自分の旗
     a(post(6.4, .05), 0xffffff, 1.4, 3.2, 21.4); const f = a(new THREE.PlaneGeometry(2.1, 1.25, 8, 1).translate(1.05, 0, 0), cel(0xf0b13a, { rim: 0, side: THREE.DoubleSide }), 1.4, 5.7, 21.4); f.castShadow = false; f.userData.p0 = f.geometry.attributes.position.array.slice(); set.flags.push(f);
   }
+  if (kind === 'school') {
+    fence(3.2, '#7fa58c', 0x3f7a5a, .7); tufts(120, 0x6f9a4c); bench(-7.9, -3.2, 0x3f8f6a); bench(7.9, 3.2, 0x3f8f6a); lamp(-8.9, 13, 6); lamp(8.9, -13, 6);
+    // 校舎。窓が並び、まん中に時計
+    b(30, 9.6, 6, 0xf1ead8, 0, 4.8, 34, 1); b(30.8, .4, 6.8, 0x8b98a6, 0, 9.8, 34, .8); b(5.4, 12, 6.6, 0xe7dcc4, 0, 6, 33.6, 1); b(6, .4, 7.2, 0x8b98a6, 0, 12.2, 33.6, .8);
+    for (let y = 0; y < 3; y++) for (let i = 0; i < 10; i++) { const x = (i < 5 ? -13.6 : 4.2) + (i % 5) * 2.35; pane(1.7, 1.5, x, 1.9 + y * 3, 30.95, (i * 3 + y * 5) % 7 ? 0xbfd9ea : 0xffe9b0); }
+    const clock = paint(256, 256, c => { c.fillStyle = '#fff'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#2b3a4a'; c.lineWidth = 14; c.stroke(); c.lineCap = 'round'; for (const [q, r, w] of [[-2.2, 62, 16], [-.5, 92, 11]]) { c.lineWidth = w; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.cos(q) * r, 128 + Math.sin(q) * r); c.stroke(); } });
+    const dial = new THREE.Mesh(new THREE.CircleGeometry(1.25, 32).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: clock })); dial.position.set(0, 10, 30.25); put(dial); pane(2.6, 2.4, 0, 1.3, 30.25, 0x5b6f80);
+    // 部室と、立てかけた得点板
+    b(5.6, 2.6, 3.2, 0xd8c7a4, 6.2, 1.3, 22.6, 1); b(6.2, .2, 3.9, 0x3f7a5a, 6.2, 2.7, 22.5, 1); b(1, 2, .08, 0x3f6f8a, 4.7, 1, 20.96, .6); pane(1.7, .9, 7.2, 1.6, 20.96, 0xffe9b0); b(1.7, 1.1, .1, 0x24504a, -5.6, .95, 20.4, .8);
+    // 校庭の木。季節で色が変わる
+    for (const [x, z] of [[-8.6, 23.6], [-13.4, 21], [13.6, 22]]) { a(new THREE.CylinderGeometry(.2, .32, 3, 8), 0x7d5b45, x, 1.5, z); for (const [dx, y, dz, r] of [[0, 4.2, 0, 1.6], [1.2, 3.7, .2, 1.1], [-1.2, 3.6, -.2, 1.1], [.2, 5.3, .1, 1.1]]) set.leaves.push(a(new THREE.SphereGeometry(r, 20, 14), 0x5f9a4a, x + dx, y, z + dz, 1.2)); }
+  }
+  if (kind === 'academy') {
+    fence(3.6, '#44607c', 0x24406e, .5, 0x24406e);
+    for (const s of [-1, 1]) { lamp(s * 8.9, 13, 9.5); lamp(s * 8.9, -13, 9.5); lamp(s * 8.9, 0, 9.5); bench(s * 8.2, -4, 0xffffff); }
+    // 奥の寮。横に長く、明かりがともる
+    b(34, 8, 6, 0xe9eef2, 0, 4, 42, 1); b(35, .4, 7, 0x24406e, 0, 8.2, 42, 1); for (let y = 0; y < 2; y++) for (let i = 0; i < 14; i++) { pane(1.5, 1.7, -15.6 + i * 2.4, 2.4 + y * 3.4, 38.95, (i * 5 + y * 3) % 4 ? 0xcfe3f0 : 0xffe3a0); b(1.8, .12, .5, 0x24406e, -15.6 + i * 2.4, 1.4 + y * 3.4, 38.8); }
+    // となりのコート。だれかがいつも打っている
+    for (const s of [-1, 1]) { const g = new THREE.Mesh(new THREE.PlaneGeometry(13, 30).rotateX(-Math.PI / 2), cel(0x2f6f9f, { rim: 0 })); g.position.set(s * 17, .01, 4); put(g); b(11, .95, .04, 0xf4f7fb, s * 17, .48, 4); for (const q of [-5.4, 5.4]) b(.08, .02, 24, 0xffffff, s * 17 + q, .03, 4); for (const q of [-12, 12]) b(10.8, .02, .08, 0xffffff, s * 17, .03, 4 + q); }
+    put(people([[-17, 13, Math.PI], [-15, -7, 0], [17, 12, Math.PI], [15.4, -6, 0], [18.6, 13, Math.PI]].map(([x, z, turn]) => ({ p: V(x, 0, z), turn })), true, 'stand', 'stand'));
+    // コートの番号と、名札の板。いちばん上の列だけ金色
+    for (const [i, x] of [7.2, 5.8, 4.4, 3].entries()) { const n = paint(128, 128, c => { c.fillStyle = i ? '#24406e' : '#f0b13a'; c.fillRect(0, 0, 128, 128); c.fillStyle = i ? '#fff' : '#24303f'; c.font = '900 100px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${i + 1}`, 64, 70); }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: n })); m.position.set(x, 4.5, ZN - .06); put(m); }
+    const tags = paint(512, 256, c => { c.fillStyle = '#8a6a48'; c.fillRect(0, 0, 512, 256); for (let y = 0; y < 4; y++) for (let x = 0; x < 9; x++) { if ((x * 7 + y * 5) % 11 === 0) continue; c.fillStyle = y ? '#f6f1e2' : '#ffd76a'; c.fillRect(16 + x * 55, 14 + y * 60, 42, 46); c.fillStyle = '#5a4a3a'; c.fillRect(24 + x * 55, 32 + y * 60, 26, 5); c.fillRect(24 + x * 55, 43 + y * 60, 18, 5); } });
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8).rotateY(Math.PI), new THREE.MeshBasicMaterial({ map: tags })); board.position.set(5.1, 2.6, ZN - .3); put(board); b(3.8, .14, .3, 0x5f4630, 5.1, 3.56, ZN - .25, .8);
+  }
 }

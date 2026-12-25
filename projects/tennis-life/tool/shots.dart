@@ -1,5 +1,6 @@
 // 画面を目で確かめるための絵を build/shots に撮る。
 // flutter test tool/shots.dart --update-goldens
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -117,6 +118,40 @@ void main() {
 
       growUp();
       await shot('k6_end', grown);
+      grown.nextYear();
+      growUp();
+      grown.nextYear();
+      growUp();
+      grown.grade = 60;
+      await shot('p0_fork', grown);
+      await press(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
+      await snap('p1_fork');
+      final before = jsonEncode(grown.toJson());
+      for (final way in Way.values) {
+        final s = Season.fromJson(jsonDecode(before) as Map<String, dynamic>)..take(way);
+        final w = way.name;
+        await shot('p2_${w}_talk', s);
+        await shot('p3_${w}_home', s..talk = null);
+        await press(find.text(tr('練習', 'Practice')));
+        await press(find.byType(NextButton));
+        await press(find.text(tr('大会へ', 'Events')));
+        await snap('p4_${w}_event1');
+        await press(find.byTooltip(tr('次の大会', 'Next')));
+        await press(find.byTooltip(tr('次の大会', 'Next')));
+        await snap('p5_${w}_event3');
+        s
+          ..slot = 1
+          ..plan(Practice.serve, way == Way.school ? s.stops.last : s.stops.first)
+          ..lesson = null
+          ..rules.clear();
+        while (!s.run!.over) {
+          s.skip();
+        }
+        await shot('p6_${w}_result', s..cards.clear());
+      }
+      grown.take(Way.school);
+      growUp();
+      await shot('p7_end', grown);
       grown.nextYear();
       growUp();
       grown.nextYear();

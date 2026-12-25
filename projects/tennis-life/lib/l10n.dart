@@ -6,9 +6,18 @@ bool herTour = false;
 
 const _hers = [('ノア', 'リア'), ('Noa', 'Lia'), ('イリヤン', 'イリアナ'), ('Ilian ', 'Iliana ')];
 
+/// 部活の無い国。高校の3年間の人と言葉を、地元のクラブのものに替える。
+bool townClub = false;
+
+const _clubs = [
+  ('香坂先生', 'マルタ'), ('Ms. Kosaka', 'Marta'), ('千尋', 'ロビン'), ('Chihiro', 'Robin'), //
+  ('高校', 'クラブ'), ('high school', 'club'), ('High School', 'Club'), ('部室', 'ロッカー室'), ('部員', '仲間'), ('入部', '入会'), //
+];
+
 String tr(String ja, String en) {
-  final s = english ? en : ja;
-  return herTour ? _hers.fold(s, (t, w) => t.replaceAll(w.$1, w.$2)) : s;
+  var s = english ? en : ja;
+  if (herTour) s = _hers.fold(s, (t, w) => t.replaceAll(w.$1, w.$2));
+  return townClub ? _clubs.fold(s, (t, w) => t.replaceAll(w.$1, w.$2)) : s;
 }
 
 /// ライバルのせりふ。女子の世界では、自分と相手の呼び方も替わる。
