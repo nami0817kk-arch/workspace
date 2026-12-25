@@ -1,0 +1,239 @@
+import 'dart:math';
+
+import '../text.dart';
+
+/// 1年ぶんの表。[holes] は assets/golf/phys.js の HOLES の番号（0〜2が町、3〜5が海、6〜8が山）。
+/// [pow] は、その年の体で飛ぶ割合。[sd] は相手の間合いのばらつき（ミリ秒。小さいほど上手い）。
+/// 難しさは tool/golf/measure.js で測る。この行の書き方を変えるときは、measure.js の読み方も直す。
+class Year {
+  const Year({required this.holes, required this.pow, required this.foe, required this.sd, required this.foePow, required this.art, required this.after});
+  final List<int> holes;
+  final double pow, foePow;
+  final int foe, sd;
+
+  /// 場面の絵と、大会のあとの絵（勝ち・負け）。
+  final String art;
+  final (String, String) after;
+}
+
+const firstAge = 10;
+const years = [
+  Year(holes: [0, 1, 2], pow: .62, foe: 0, sd: 170, foePow: .62, art: 'child', after: ('home', 'home')),
+  Year(holes: [0, 1, 2], pow: .68, foe: 1, sd: 145, foePow: .7, art: 'campus', after: ('win', 'walk')),
+  Year(holes: [0, 1, 2], pow: .75, foe: 2, sd: 110, foePow: .78, art: 'woods', after: ('win', 'night')),
+  Year(holes: [3, 4, 5], pow: .84, foe: 3, sd: 120, foePow: .9, art: 'school', after: ('win', 'bench')),
+  Year(holes: [3, 4, 5], pow: .9, foe: 2, sd: 95, foePow: .93, art: 'dawn', after: ('win', 'night')),
+  Year(holes: [6, 7, 8], pow: .95, foe: 4, sd: 90, foePow: .98, art: 'autumn', after: ('win', 'walk')),
+  Year(holes: [6, 7, 8], pow: 1, foe: 2, sd: 80, foePow: 1.05, art: 'spring', after: ('win', 'bench')),
+  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 72, foePow: 1.09, art: 'inn', after: ('win', 'walk')),
+  Year(holes: [6, 7, 8], pow: 1.05, foe: 2, sd: 62, foePow: 1.13, art: 'winter', after: ('win', 'night')),
+];
+
+/// 相手の立体の姿と、顔の絵。
+const _looks = [('#5b7f4a', '#f3ead4', 1.0), ('#d98a2b', '#e5402f', .84), ('#39424e', '#8fd8ff', 1.0), ('#7a3b52', '#2b2f3a', 1.0), ('#2f9a8f', '#ffe08a', 1.0)];
+const foeArts = ['father', 'boy', 'rival', 'kurose', 'amano'];
+const rivalFoe = 2;
+
+/// 伸ばせる力。値は [Life.grown] の番号。
+enum Power { pow, tight, spin }
+
+/// クラブ。名前と説明は text.dart の gearTexts、[mods] は立体の試合に渡す効き目。
+class Gear {
+  const Gear(this.id, this.slot, this.mods);
+  final String id;
+
+  /// 0 木、1 鉄、2 パター。
+  final int slot;
+  final Map<String, Object> mods;
+  String get name => gearTexts[id]!.$1;
+  String get note => gearTexts[id]!.$2;
+}
+
+const gears = [
+  Gear('d0', 0, {}),
+  Gear('d1', 0, {'d': 1.1, 'tight': .72}),
+  Gear('d2', 0, {'d': .96, 'tight': 1.4}),
+  Gear('d3', 0, {'d': 1.03, 'wind': .2}),
+  Gear('i0', 1, {}),
+  Gear('i1', 1, {'d': .96, 'back': .5}),
+  Gear('i2', 1, {'tough': .8}),
+  Gear('i3', 1, {'side': 2.2}),
+  Gear('p0', 2, {}),
+  Gear('p1', 2, {'tight': 1.7}),
+  Gear('p2', 2, {'line': true}),
+];
+Gear gearOf(String id) => gears.firstWhere((g) => g.id == id);
+
+/// 1年の中の、どこにいるか。
+enum Step { scene, home, result, gift, grow, end }
+
+/// 10歳から高校卒業まで。画面を持たない。
+class Life {
+  Life({required this.family, required this.given, required this.female, Random? random}) : _random = random ?? Random();
+
+  final String family, given;
+  final bool female;
+  final Random _random;
+  int year = 0;
+  Step step = Step.scene;
+
+  /// その年の場面で選んだ答え。
+  int said = 0;
+  final grown = [0, 0, 0];
+  static const top = 8;
+  final have = ['d0', 'i0', 'p0'], use = ['d0', 'i0', 'p0'];
+
+  /// 大会の途中の、ホールごとの打数（自分、相手）。
+  List<List<int>> card = [];
+
+  /// 前の年に1打目が止まった所。ホールの番号ごと。
+  Map<String, Object?> marks = {};
+
+  /// 年ごとの打数（自分、相手）。
+  final results = <List<int>>[];
+  List<String> gifts = [];
+  int shots = 0, perfect = 0;
+
+  int get age => firstAge + year;
+  Year get now => years[year];
+  String get name => '$family $given';
+  double get power => now.pow * (1 + .025 * grown[0]);
+
+  /// 画面に出す数字。上がるだけで、体が育っても物差しは変えない。
+  int score(Power p) => min(99, 36 + 8 * grown[p.index]);
+
+  /// 段。F（40未満）から、10ごとに E・D・C・B・A、90からが S。
+  static int gradeOf(int score) => (score ~/ 10 - 3).clamp(0, 6);
+
+  /// 1打目で飛ぶ目安（ヤード）。
+  int get drive => (214 * power * ((gearOf(use[0]).mods['d'] as double?) ?? 1)).round();
+
+  static bool wonOf(List<int> r) => r[0] < r[1];
+
+  /// その相手との、これまでの勝ち負け。
+  (int, int) duel(int foe) {
+    var w = 0, l = 0;
+    for (final (i, r) in results.indexed) {
+      if (years[i].foe == foe) wonOf(r) ? w++ : l++;
+    }
+    return (w, l);
+  }
+
+  void choose(int i) {
+    said = i;
+    _up(scenes[year].choices[i].power);
+    step = Step.home;
+  }
+
+  void _up(Power p) {
+    if (grown[p.index] < top) grown[p.index]++;
+  }
+
+  /// 次の、持っているクラブに替える。
+  void swap(int slot) {
+    final own = have.where((id) => gearOf(id).slot == slot).toList();
+    use[slot] = own[(own.indexOf(use[slot]) + 1) % own.length];
+  }
+
+  /// 立体の試合に渡す設定。
+  Map<String, Object?> match() => {
+        'holes': now.holes,
+        'me': {
+          'pow': power,
+          'tight': 1 + .1 * grown[1],
+          'spin': 1 + .18 * grown[2],
+          'gear': [for (final id in use) gearOf(id).mods],
+          'size': min(1, .74 + .045 * year),
+          'girl': female,
+          'shirt': female ? '#c94f6d' : '#1f5fbf',
+          'hat': '#ffffff',
+        },
+        'foe': {
+          'name': foeNames[now.foe],
+          'pow': now.foePow,
+          'tight': 1,
+          'spin': 1,
+          'gear': const [{}, {}, {}],
+          'sd': now.sd,
+          'size': now.foe == 0 ? 1.08 : min(1, _looks[now.foe].$3 * (.76 + .045 * year)),
+          'girl': female && now.foe > 1,
+          'shirt': _looks[now.foe].$1,
+          'hat': _looks[now.foe].$2,
+        },
+        'marks': marks,
+        'card': card,
+      };
+
+  /// 1ホール終わるたびに、立体の試合から届く。
+  void hole(Map<String, dynamic> m) {
+    card = [for (final c in m['card'] as List) List<int>.from(c as List)];
+    marks = Map.of(m['marks'] as Map<String, dynamic>);
+    shots += m['n'] as int;
+    perfect += m['perf'] as int;
+  }
+
+  /// 3ホール以上を終え、差がついているか。
+  bool get decided => card.length >= 3 && _total(0) != _total(1);
+  int _total(int p) => card.fold(0, (a, c) => a + c[p]);
+
+  void finish() {
+    if (step != Step.home || !decided) return;
+    results.add([_total(0), _total(1)]);
+    card = [];
+    step = Step.result;
+  }
+
+  void leaveResult() {
+    // 最後の大会のあとは、もう試合が無い
+    if (year == years.length - 1) {
+      step = Step.end;
+      return;
+    }
+    if (!wonOf(results.last)) return _toGrow();
+    gifts = ([for (final g in gears) if (!have.contains(g.id)) g.id]..shuffle(_random)).take(2).toList();
+    gifts.isEmpty ? _toGrow() : step = Step.gift;
+  }
+
+  void take(String id) {
+    have.add(id);
+    use[gearOf(id).slot] = id;
+    gifts = [];
+    _toGrow();
+  }
+
+  void _toGrow() => step = grown.every((g) => g >= top) ? _next() : Step.grow;
+
+  void grow(Power p) {
+    _up(p);
+    step = _next();
+  }
+
+  Step _next() {
+    year++;
+    return Step.scene;
+  }
+
+  Map<String, Object?> toJson() => {
+        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
+        'card': card, 'marks': marks, 'results': results, 'gifts': gifts, 'shots': shots, 'perfect': perfect,
+      };
+
+  factory Life.fromJson(Map<String, dynamic> j) {
+    final l = Life(family: j['family'] as String, given: j['given'] as String, female: j['female'] as bool)
+      ..year = j['year'] as int
+      ..step = Step.values.byName(j['step'] as String)
+      ..said = j['said'] as int
+      ..card = [for (final c in j['card'] as List) List<int>.from(c as List)]
+      ..marks = Map.of(j['marks'] as Map<String, dynamic>)
+      ..gifts = List<String>.from(j['gifts'] as List)
+      ..shots = j['shots'] as int
+      ..perfect = j['perfect'] as int
+      ..results.addAll([for (final r in j['results'] as List) List<int>.from(r as List)]);
+    l.grown.setAll(0, List<int>.from(j['grown'] as List));
+    l.have
+      ..clear()
+      ..addAll(List<String>.from(j['have'] as List));
+    l.use.setAll(0, List<String>.from(j['use'] as List));
+    return l;
+  }
+}

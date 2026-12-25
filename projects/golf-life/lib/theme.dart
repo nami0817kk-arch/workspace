@@ -12,6 +12,10 @@ const _shadow = [BoxShadow(color: Color(0x1f5a4a20), blurRadius: 10, offset: Off
 
 String artPath(String name) => 'assets/art/$name.webp';
 
+/// 女子の主人公のときに、絵も女子のものへ替える名前。
+const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'winter', 'rival', 'amano', 'kurose', 'grad'};
+String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : name;
+
 ThemeData appTheme(String? fontFamily) => ThemeData(
       fontFamily: fontFamily,
       scaffoldBackgroundColor: paper,
@@ -149,7 +153,7 @@ class Tag extends StatelessWidget {
       );
 }
 
-/// 能力の帯。数字は出さない。[from] があれば、伸びた分だけ色を変える。
+/// 力の帯。[from] があれば、伸びた分だけ色を変える。
 class Meter extends StatelessWidget {
   const Meter(this.value, {super.key, this.from});
   final int value;
@@ -170,25 +174,6 @@ class Meter extends StatelessWidget {
           ]),
         ),
       );
-}
-
-/// 丸の並び。[on] 個だけ塗る。
-class Dots extends StatelessWidget {
-  const Dots(this.on, this.total, {super.key, this.color = turf, this.size = 9});
-  final int on, total;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < total; i++)
-          Container(
-            width: size,
-            height: size,
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i < on ? color : null, border: Border.all(color: color, width: 1.3)),
-          ),
-      ]);
 }
 
 class Portrait extends StatelessWidget {

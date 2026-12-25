@@ -1,0 +1,113 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
+
+import 'game/life.dart';
+import 'save.dart';
+import 'text.dart';
+import 'theme.dart';
+
+/// 立体の試合（assets/golf/index.html）を映し、ホールごとの打数を受け取る。
+///
+/// 1試合ごとに作って閉じる。使い回すと、前の試合の時計や音が残る。
+class MatchScreen extends StatefulWidget {
+  const MatchScreen(this.life, {super.key});
+  final Life life;
+
+  @override
+  State<MatchScreen> createState() => _MatchScreenState();
+}
+
+class _MatchScreenState extends State<MatchScreen> {
+  WebViewController? _web;
+  bool _ready = false, _failed = false;
+  Timer? _limit;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _ready = _failed = false;
+    if (WebViewPlatform.instance == null) {
+      _failed = true;
+      return;
+    }
+    _limit?.cancel();
+    _limit = Timer(const Duration(seconds: 20), () => setState(() => _failed = true));
+    final params = WebViewPlatform.instance is WebKitWebViewPlatform
+        ? WebKitWebViewControllerCreationParams(allowsInlineMediaPlayback: true, mediaTypesRequiringUserAction: const {})
+        : const PlatformWebViewControllerCreationParams();
+    _web = WebViewController.fromPlatformCreationParams(params)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xff8fc4d8))
+      ..addJavaScriptChannel('Golf', onMessageReceived: (m) => _hear(jsonDecode(m.message) as Map<String, dynamic>))
+      ..setNavigationDelegate(NavigationDelegate(onWebResourceError: (e) {
+        // 裏にいる間に片付けられることがある。読み直すと、終えたホールの次から始まる
+        if (e.errorType == WebResourceErrorType.webContentProcessTerminated && mounted) setState(_load);
+      }))
+      ..loadFlutterAsset('assets/golf/index.html');
+  }
+
+  void _hear(Map<String, dynamic> m) {
+    if (!mounted) return;
+    final life = widget.life;
+    switch (m['kind']) {
+      case 'ready':
+        _limit?.cancel();
+        _web!.runJavaScript('golf.play(${jsonEncode({...life.match(), 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        setState(() {
+          _ready = true;
+          _failed = false;
+        });
+      case 'hole':
+        life.hole(m);
+        Save.update(life);
+      case 'done':
+        life.finish();
+        Save.update(life);
+        Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _limit?.cancel();
+    _web?.loadRequest(Uri.parse('about:blank')); // 音と時計を止める
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Column(children: [
+          StatusBar(
+            [cupNames[widget.life.year], placeNames[widget.life.now.holes.first ~/ 3]],
+            end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
+          ),
+          Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+              if (_web case final web?) WebViewWidget(key: ObjectKey(web), controller: web),
+              if (!_ready)
+                ColoredBox(
+                  color: paper,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(_failed ? courseFailed : courseLoading, style: title(20), textAlign: TextAlign.center),
+                        const SizedBox(height: 20),
+                        if (_failed) FilledButton(onPressed: () => setState(_load), child: const Text(retryLabel)) else const LinearProgressIndicator(),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+        ]),
+      );
+}

@@ -1,32 +1,41 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart' hide Hero;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'game/data.dart';
+import 'game/life.dart';
+import 'life_screen.dart';
+import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 名前を決める。候補から選んでも、打ち込んでもよい。名字は、子なら受け継ぐ。
-class NameView extends StatefulWidget {
-  const NameView(this.hero, {super.key, required this.old, required this.onDone});
-  final Hero hero;
-
-  /// 名前の無かった版の続きか。
-  final bool old;
-  final void Function(String family, String given) onDone;
+/// 男子か女子かと、名前を決める。候補から選んでも、打ち込んでもよい。
+class NameScreen extends StatefulWidget {
+  const NameScreen({super.key});
 
   @override
-  State<NameView> createState() => _NameViewState();
+  State<NameScreen> createState() => _NameScreenState();
 }
 
-class _NameViewState extends State<NameView> {
+class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
-  late final bool _born = widget.hero.family.isNotEmpty;
-  late List<String> _families = _some(familyNames), _givens = _some(givenNames[widget.hero.female ? 1 : 0]);
-  late final _family = TextEditingController(text: _born ? widget.hero.family : _families.first), _given = TextEditingController(text: _givens.first);
+  bool _female = false;
+  late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
+  late final _family = TextEditingController(text: _families.first), _given = TextEditingController(text: _givens.first);
 
   List<String> _some(List<String> all) => ([...all]..shuffle(_rng)).take(6).toList();
+
+  void _gender(bool female) => setState(() {
+        _female = female;
+        _givens = _some(givenNames[female ? 1 : 0]);
+        _given.text = _givens.first;
+      });
+
+  void _begin() {
+    final life = Life(family: _family.text.trim(), given: _given.text.trim(), female: _female);
+    Save.update(life);
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)));
+  }
 
   @override
   void dispose() {
@@ -68,25 +77,29 @@ class _NameViewState extends State<NameView> {
 
   @override
   Widget build(BuildContext context) {
-    final h = widget.hero, family = _family.text.trim(), given = _given.text.trim(), ok = family.isNotEmpty && given.isNotEmpty;
-    return LayoutBuilder(
-      builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final ok = _family.text.trim().isNotEmpty && _given.text.trim().isNotEmpty;
+    return PageFrame(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(widget.old ? h.art('lesson') : h.female ? 'child_f' : 'child', height: (box.maxHeight * .28).clamp(90, 340)),
+            ArtHeader(_female ? 'child_f' : 'child', height: (MediaQuery.sizeOf(context).height * .26).clamp(90, 340)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(widget.old ? nameAsk : nameTitle, style: title(26)),
-                Text(widget.old ? nameOld : h.legacy == null ? nameText : nameTextHeir),
+                Text(nameTitle, style: title(26)),
+                const Text(nameText),
                 const SizedBox(height: 10),
-                if (_born) ...[
-                  Text(familyLabel, style: title(17)),
-                  Text(family, style: bold(24)),
-                  const SizedBox(height: 10),
-                ] else
-                  _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
-                _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[h.female ? 1 : 0])),
+                Row(children: [
+                  for (final (i, g) in genders.indexed) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    Expanded(
+                      child: Panel(selected: _female == (i == 1), onTap: () => _gender(i == 1), child: Center(child: Text(g, style: bold(16)))),
+                    ),
+                  ],
+                ]),
+                const SizedBox(height: 14),
+                _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
+                _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
               ]),
             ),
           ]),
@@ -95,7 +108,7 @@ class _NameViewState extends State<NameView> {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-            child: FilledButton(onPressed: ok ? () => widget.onDone(family, given) : null, child: Text(ok ? nameDone : nameEmpty)),
+            child: FilledButton(onPressed: ok ? _begin : null, child: Text(ok ? nameDone : nameEmpty)),
           ),
         ),
       ]),

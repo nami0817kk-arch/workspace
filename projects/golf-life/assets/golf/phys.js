@@ -1,0 +1,192 @@
+'use strict';
+// 地形と球の動き。長さはヤード。x は右、f は前、y は上。絵を持たないので node でも動く。
+const { sin, cos, atan2, hypot, sqrt, min, max, abs, PI, round, floor } = Math;
+const clamp = (v, a, b) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rngOf = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+const SEA = -1.2;
+// コースは3つ。町は家の近くの短いコース、山は海が見えない
+const TOWN = { edge: 7, hill: '#7fb58c', trees: 150, grass: '#5aa545', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 26 };
+const SHORE = { edge: -6, hill: '#8fc4d8', trees: 340, grass: '#4f9a3c', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 0 };
+const PEAK = { edge: 26, hill: '#6f8f86', trees: 420, grass: '#6d9a3a', oak: ['#b5502a', '#cf6a2c', '#dd8a35', '#e8a63e'], homes: 0 };
+const HOLES = [
+  { look: TOWN, par: 3, land: [-80, 80, -35, 165], road: [[0, 70], [4, 78]], w: 22, tee: 5, aim: [4, 92], tilt: [.022, .026],
+    green: { x: 4, f: 92, rx: 14, rf: 11 }, lakes: [], sands: [{ x: -14, f: 86, rx: 5, rf: 6 }, { x: 22, f: 97, rx: 4, rf: 7 }], pins: [[1, 95], [9, 90], [0, 89]] },
+  { look: TOWN, par: 4, land: [-110, 95, -35, 305], road: [[0, 40], [15, 95], [12, 145], [-8, 190], [-22, 205]], w: 32, tee: 6, aim: [16, 125], tilt: [-.024, .026],
+    green: { x: -30, f: 226, rx: 15, rf: 12 }, lakes: [{ x: -33, f: 128, rx: 26, rf: 44 }], sands: [{ x: 36, f: 150, rx: 6, rf: 10 }, { x: -9, f: 228, rx: 5, rf: 7 }], pins: [[-33, 229], [-25, 224], [-35, 221]] },
+  { look: TOWN, par: 4, land: [-95, 95, -35, 320], road: [[0, 38], [-6, 90], [-4, 150], [8, 205], [10, 222]], w: 34, tee: 5, aim: [-6, 110], tilt: [.026, .024],
+    green: { x: 12, f: 244, rx: 15, rf: 12 }, lakes: [{ x: -4, f: 142, rx: 48, rf: 11 }], sands: [{ x: -9, f: 240, rx: 5, rf: 8 }, { x: 31, f: 236, rx: 5, rf: 7 }], pins: [[9, 247], [18, 243], [8, 240]] },
+  { look: SHORE, par: 4, land: [-130, 110, -40, 430], road: [[0, 58], [8, 130], [0, 200], [-26, 262], [-46, 312]], w: 36, tee: 9.5, aim: [-21, 250], tilt: [.034, .03],
+    green: { x: -52, f: 338, rx: 17, rf: 14 }, lakes: [{ x: -66, f: 180, rx: 44, rf: 66 }],
+    sands: [{ x: 26, f: 226, rx: 8, rf: 12 }, { x: -33, f: 322, rx: 7, rf: 8 }, { x: -74, f: 334, rx: 6, rf: 10 }, { x: -48, f: 360, rx: 11, rf: 5 }], pins: [[-55, 341], [-46, 334], [-58, 332]] },
+  { look: SHORE, par: 3, land: [-105, 105, -40, 235], road: [[2, 124], [6, 136]], w: 24, tee: 12, aim: [6, 150], tilt: [-.03, .034],
+    green: { x: 6, f: 152, rx: 18, rf: 13 }, lakes: [{ x: 4, f: 84, rx: 52, rf: 36 }],
+    sands: [{ x: 31, f: 146, rx: 6, rf: 9 }, { x: -19, f: 158, rx: 6, rf: 8 }, { x: 8, f: 173, rx: 12, rf: 5 }], pins: [[-3, 149], [14, 156], [5, 146]] },
+  { look: SHORE, par: 5, land: [-110, 150, -40, 570], road: [[0, 58], [-8, 150], [0, 240], [36, 320], [66, 385], [64, 440]], w: 36, tee: 8, aim: [0, 250], tilt: [.028, .032],
+    green: { x: 34, f: 476, rx: 17, rf: 14 }, lakes: [{ x: 20, f: 424, rx: 25, rf: 27 }],
+    sands: [{ x: -27, f: 236, rx: 7, rf: 13 }, { x: 57, f: 480, rx: 6, rf: 9 }, { x: 11, f: 484, rx: 6, rf: 8 }], pins: [[32, 480], [41, 473], [27, 472]] },
+  { look: PEAK, par: 4, land: [-120, 130, -40, 460], road: [[0, 62], [-8, 140], [-2, 215], [26, 275], [46, 318]], w: 30, tee: 24, aim: [-1, 232], tilt: [-.03, .032],
+    green: { x: 54, f: 346, rx: 15, rf: 13 }, lakes: [], sands: [{ x: 34, f: 338, rx: 6, rf: 8 }, { x: 74, f: 350, rx: 5, rf: 9 }, { x: -26, f: 236, rx: 6, rf: 12 }], pins: [[51, 349], [60, 344], [50, 341]] },
+  { look: PEAK, par: 3, land: [-105, 105, -40, 270], road: [[-2, 142], [-4, 152]], w: 24, tee: 30, aim: [-6, 172], tilt: [.032, .03],
+    green: { x: -6, f: 172, rx: 16, rf: 12 }, lakes: [{ x: 26, f: 132, rx: 28, rf: 28 }], sands: [{ x: -28, f: 166, rx: 6, rf: 9 }, { x: -4, f: 191, rx: 11, rf: 4 }], pins: [[-10, 175], [2, 171], [-9, 168]] },
+  { look: PEAK, par: 5, land: [-130, 130, -40, 590], road: [[0, 58], [10, 140], [2, 230], [-34, 305], [-46, 380], [-24, 445]], w: 34, tee: 14, aim: [3, 240], tilt: [-.026, .036], high: 9,
+    green: { x: -6, f: 492, rx: 16, rf: 14 }, lakes: [{ x: 4, f: 352, rx: 24, rf: 40 }], sands: [{ x: 26, f: 250, rx: 7, rf: 12 }, { x: -28, f: 488, rx: 6, rf: 9 }, { x: 14, f: 478, rx: 6, rf: 7 }], pins: [[-8, 496], [1, 490], [-11, 488]] },
+];
+let HOLE, LAND, ROAD, ROAD_W, GREEN, LAKES, SANDS, PINS, PAR, road, TREES;
+
+const wob = (o, a) => 1 + .08 * sin(3 * a + o.x) + .05 * sin(5 * a + o.f);
+const rad = (o, x, f) => { const u = (x - o.x) / o.rx, v = (f - o.f) / o.rf; return hypot(u, v) / wob(o, atan2(v, u)); }; // 1がふち
+const smoothRoad = () => { // 折れ線をなめらかに
+  const q = [], g = i => ROAD[clamp(i, 0, ROAD.length - 1)];
+  for (let i = 0; i < ROAD.length - 1; i++) for (let k = 0; k < 12; k++) {
+    const t = k / 12, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)];
+    q.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
+  }
+  return q.concat([ROAD[ROAD.length - 1]]);
+};
+const roadD = (x, f) => { let m = 1e9; for (const p of road) m = min(m, (p[0] - x) ** 2 + (p[1] - f) ** 2); return sqrt(m); };
+let roadXs, treeAt; // 道の真ん中（1ヤードごと）と、木の升目（8ヤードごと）
+const roadX = f => { const i = clamp(f - LAND.f0, 0, roadXs.length - 1.01), k = floor(i); return lerp(roadXs[k], roadXs[k + 1], i - k); };
+
+function height(x, f) {
+  let h = 1.6 + .9 * sin(x * .031 + 1) * cos(f * .027) + .55 * sin(x * .07 + f * .045);
+  h += 9 * smooth(38, 92, abs(x - roadX(f)));
+  h += (HOLE.tee - h) * (1 - smooth(9, 74, hypot(x * 1.1, f)));
+  for (const l of LAKES) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
+  const g = rad(GREEN, x, f);
+  if (g < 2) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + HOLE.tilt[0] * dx + HOLE.tilt[1] * df + .13 * sin(dx * .33 + 1) * cos(df * .3), 1 - smooth(1.08, 2, g)); }
+  for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= 1.15 * (1 - r * r); }
+  const e = min(x - LAND.x0, LAND.x1 - x, f - LAND.f0, LAND.f1 - f); // 海のコースは、ふちが海へ落ちる。ほかは丘で囲む
+  return e > 34 ? h : lerp(HOLE.look.edge, h, smooth(0, 34, e + 3 * sin(x * .09) + 3 * sin(f * .08)));
+}
+const slope = (x, f) => [(height(x + .2, f) - height(x - .2, f)) / .4, (height(x, f + .2) - height(x, f - .2)) / .4];
+const surf = (x, f) => height(x, f) < SEA ? 'water' : SANDS.some(s => rad(s, x, f) < 1) ? 'sand' : rad(GREEN, x, f) < 1 ? 'green'
+  : roadD(x, f) < ROAD_W / 2 || rad(GREEN, x, f) < 1.22 || (abs(x) < 5 && abs(f) < 5) ? 'fair' : 'rough';
+
+const plant = () => {
+  const r = rngOf(4), out = [];
+  for (let i = 0; i < 5200 && out.length < HOLE.look.trees; i++) {
+    const x = lerp(LAND.x0 + 14, LAND.x1 - 14, r()), f = lerp(LAND.f0 + 14, LAND.f1 - 14, r()), d = roadD(x, f), s = .8 + r() * .6, pine = r() < .5;
+    if (d < 27 || nearTee(x, f) < 23 || height(x, f) < .4 || rad(GREEN, x, f) < 2.1 || LAKES.some(l => rad(l, x, f) < 1.25) || SANDS.some(b => rad(b, x, f) < 1.7)) continue;
+    if (r() > (d < 62 ? .85 : .35) || out.some(t => hypot(t.x - x, t.f - f) < 4.4)) continue;
+    out.push({ x, f, s, pine, y: height(x, f), a: r() * 6, c: r() });
+  }
+  return out;
+};
+// ティーから道の始まりまでの線からの近さ。ここには木を植えない
+const nearTee = (x, f) => { const [a, b] = ROAD[0], t = clamp((x * a + f * b) / (a * a + b * b), 0, 1); return hypot(x - a * t, f - b * t); };
+function setHole(i) {
+  HOLE = HOLES[i]; const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
+  ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = HOLE.lakes; SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
+  road = smoothRoad();
+  roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; });
+  TREES = plant(); treeAt = new Map();
+  for (const t of TREES) for (const c of new Set([-4.3, 0, 4.3].flatMap(dx => [-4.3, 0, 4.3].map(df => cell(t.x + dx, t.f + df))))) treeAt.set(c, [...treeAt.get(c) ?? [], t]);
+}
+const cell = (x, f) => floor(x / 8) * 1000 + floor(f / 8);
+const inTree = (x, y, f) => treeAt.get(cell(x, f))?.find(t => {
+  const d = hypot(t.x - x, t.f - f), u = (y - t.y) / t.s;
+  return d < 3 * t.s && (t.pine ? u > 1.4 && u < 9 && d < 2.3 * t.s * (9.4 - u) / 8 : hypot(d, (u - 4.8) * t.s) < 2.7 * t.s);
+});
+
+/* ---------- 球 ---------- */
+const G = 10.7, CUP = .2, deg = PI / 180;
+// d は、平らな所でいっぱいに打ったときに飛ぶ距離。back は、もともとかかる逆回転
+const CLUBS = [['ドライバー', 214, 22, .05], ['3番ウッド', 194, 26, .08], ['5番アイアン', 172, 32, .12], ['7番アイアン', 148, 37, .2], ['9番アイアン', 122, 43, .3], ['ウェッジ', 94, 49, .4], ['サンド', 62, 55, .45], ['パター', 0, 0, 0]]
+  .map(([name, d, th, back]) => ({ name, d, th: th * deg, back }));
+const PUTT = 7, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water: 9 };
+const BOUNCE = { green: [.32, .56], fair: [.34, .52], rough: [.2, .42], sand: [.02, .08] };
+
+// a は向き（右が正）、p は強さ、side は曲げ、back は逆回転（負なら前へ転がる）
+function launch(b, a, club, p, k, side, back, wind) {
+  const c = CLUBS[club], v = sqrt(max(1, c.d * k * p) * G / sin(2 * c.th)), vh = v * cos(c.th);
+  return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(c.th), ax: cos(a) * side * 2.3 + wind[0] * .1, af: -sin(a) * side * 2.3 + wind[1] * .1, spin: c.back + back * (.45 + c.back), hops: 0, air: true, t: 0 };
+}
+const roll = (b, a, dist) => { const v = sqrt(2 * FRICTION.green * dist); return { x: b.x, y: b.y, f: b.f, vx: sin(a) * v, vf: cos(a) * v, vy: 0, putt: true, air: false, spin: 0, hops: 0, t: 0 }; };
+
+// 1こま進める。起きたことを返す（bounce・water・tree・pin・lip・cup・stop）
+function advance(s, dt, pin) {
+  s.t += dt;
+  const dPin = hypot(s.x - pin[0], s.f - pin[1]);
+  if (s.air) {
+    s.vx += s.ax * dt; s.vf += s.af * dt; s.vy -= G * dt;
+    s.x += s.vx * dt; s.y += s.vy * dt; s.f += s.vf * dt;
+    if (!s.hitTree && s.t > .25 && inTree(s.x, s.y, s.f)) { s.hitTree = true; s.vx *= -.12; s.vf *= -.12; s.vy = min(0, s.vy * .2); s.ax = s.af = 0; return 'tree'; }
+    if (dPin < .16 && s.y < height(s.x, s.f) + 2.6 && !s.hitPin) { s.hitPin = true; s.vx *= -.12; s.vf *= -.12; s.spin = 0; return 'pin'; }
+    const h = height(s.x, s.f);
+    if (h < SEA) { if (s.y < SEA) { s.y = SEA; return 'water'; } return; }
+    if (s.y > h) return;
+    const g = surf(s.x, s.f), [e, fr] = BOUNCE[g], [nx, nf] = slope(s.x, s.f), n = hypot(nx, nf, 1), vn = (-nx * s.vx - nf * s.vf + s.vy) / n;
+    s.y = h; s.ax = s.af = 0;
+    // 面にはね返す。横の速さは芝が食い、逆回転はそこから引き戻す
+    s.vx += nx / n * vn; s.vf += nf / n * vn;
+    const vh = hypot(s.vx, s.vf) || 1, pull = g === 'green' || g === 'fair' ? s.spin * 9 * .55 ** s.hops : 0, nv = vh * fr - pull;
+    s.vx *= nv / vh; s.vf *= nv / vh;
+    const up = -vn * e; s.vx += -nx * up; s.vf += -nf * up; s.vy = up; s.hops++;
+    if (up < 1.5 || g === 'sand') { s.air = false; s.vy = 0; }
+    return 'bounce';
+  }
+  const g = surf(s.x, s.f), [nx, nf] = slope(s.x, s.f), v = hypot(s.vx, s.vf);
+  if (g === 'water') { s.y = SEA; return 'water'; }
+  if (dPin < CUP) {
+    if (v < 4.4) return 'cup';
+    if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
+  }
+  const fr = FRICTION[g], pull = hypot(nx, nf) * G * .72;
+  if (v < .16 && pull < fr) return 'stop';
+  s.vx -= nx * G * .72 * dt; s.vf -= nf * G * .72 * dt;
+  const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
+  if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
+  s.x += s.vx * dt; s.f += s.vf * dt; s.y = height(s.x, s.f);
+  if (s.t > 30) return 'stop';
+}
+// 離した間合いのずれ（ミリ秒）から、当たりの良さ。tight は、芝や砂で狭くなる割合
+const judge = (ms, tight = 1) => { const e = abs(ms) / tight; return e < 42 ? 0 : e < 105 ? 1 : e < 200 ? 2 : 3; };
+const QUALITY = [{ name: '会心！', k: 1.03, a: 0 }, { name: 'ナイスショット', k: .985, a: 1.4 }, { name: 'まずまず', k: .93, a: 4 }, { name: 'ミスショット', k: .76, a: 9 }];
+const LIE = { tee: [1, 1], fair: [1, 1], green: [1, 1], rough: [.86, .8], sand: [.62, .7] };
+
+/* ---------- 打つ人の力と、氷室 ---------- */
+// A は打つ人。pow・tight・spin は成長、gear はクラブ（木・鉄・パター）
+const groupOf = i => i < 2 ? 0 : i === PUTT ? 2 : 1;
+const farK = (A, i, lie) => A.pow * (A.gear[groupOf(i)].d ?? 1) * (lie === 'sand' && i >= 5 ? .85 : lerp(LIE[lie][0], 1, A.gear[groupOf(i)].tough ?? 0));
+const tightK = (A, i, lie) => A.tight * (A.gear[groupOf(i)].tight ?? 1) * lerp(LIE[lie][1], 1, A.gear[groupOf(i)].tough ?? 0);
+// 当たりの良さ q を入れて、球を打ち出す
+function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach }, A, lie, wind) {
+  const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q];
+  if (club === PUTT) return roll(b, a + sign * Q.a * .22 * deg * Math.random(), reach * p * [1, .98, .94, .82][q]);
+  return launch(b, a + sign * Q.a * deg * (.5 + Math.random() * .5), club, p * Q.k, farK(A, club, lie), side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * .7 : 0), back * sp * A.spin + (g.back ?? 0) * sp, wind.map(w => w * (g.wind ?? 1)));
+}
+const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
+// 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
+function plan(b, tee, pin, wind, A) {
+  const lie = tee ? 'tee' : surf(b.x, b.f), d = hypot(pin[0] - b.x, pin[1] - b.f), dir = atan2(pin[0] - b.x, pin[1] - b.f); let best = { score: 1e9 };
+  if (lie === 'green') {
+    for (let da = -.45; da <= .46; da += .05) for (const m of [1.08, 1.3]) {
+      const s = roll(b, dir + da, d * m); let e, near = 99; while (!['stop', 'cup'].includes(e = advance(s, 1 / 40, pin))) near = min(near, hypot(s.x - pin[0], s.f - pin[1]));
+      const score = e === 'cup' ? abs(da) * .1 : near + hypot(s.x - pin[0], s.f - pin[1]) * .2; if (score < best.score) best = { score, club: PUTT, a: dir + da, dir, p: 1, reach: d * m };
+    }
+    return best;
+  }
+  const first = tee ? 0 : lie === 'sand' ? 2 : 1, full = i => CLUBS[i].d * farK(A, i, lie), goals = [pin];
+  for (const u of [.6, .8, 1, 1.15]) goals.push(road.reduce((m, p) => p[1] > b.f && abs(hypot(p[0] - b.x, p[1] - b.f) - full(first) * u) < abs(hypot(m[0] - b.x, m[1] - b.f) - full(first) * u) ? p : m, road.at(-1)));
+  for (const g of goals) {
+    const D = hypot(g[0] - b.x, g[1] - b.f), to = atan2(g[0] - b.x, g[1] - b.f); let a = to, dist = D;
+    for (let i = 0; i < 4; i++) {
+      let club = 6; while (club > first && full(club) < dist) club--;
+      const p = clamp(dist / full(club), .05, 1), s = launch(b, a, club, p, farK(A, club, lie), 0, 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
+      const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0);
+      if (score < best.score) best = { score, club, a, dir: a, p };
+      const x = s.x - b.x, f = s.f - b.f; dist = clamp(dist + (D - (x * sin(to) + f * cos(to))) * .8, 3, 400); a -= (x * cos(to) - f * sin(to)) / max(D, 5) * .8;
+    }
+  }
+  return best;
+}
+// sd は、離す間合いのばらつき（ミリ秒）。小さいほど上手い
+function aiShot(b, tee, pin, wind, A, sd) {
+  const o = plan(b, tee, pin, wind, A), lie = tee ? 'tee' : surf(b.x, b.f), n = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2, ms = n() * sd;
+  o.q = judge(ms, tightK(A, o.club, lie)); o.sign = ms < 0 ? -1 : 1;
+  if (o.club === PUTT) { o.a = o.dir + (o.a - o.dir) * (1 - Math.random() * min(.8, sd / 170)); o.reach *= 1 + n() * sd * .0007; } else { o.p = min(1, o.p * (1 + n() * sd * .0004)); o.a += n() * sd * .00012; }
+  return o;
+}
+const plain = { gear: [{}, {}, {}], pow: 1, tight: 1, spin: 1 };
