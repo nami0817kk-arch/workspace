@@ -37,7 +37,12 @@ requestAnimationFrame(function f(t){n++;worst=Math.max(worst,t-last);last=t;if(t
   void initState() {
     super.initState();
     // 自動ビルドのシミュレーターでは押せないので、切り替えも時間で確かめる
-    if (kDebugMode) Timer.periodic(const Duration(seconds: 100), (_) => _pick(!_unity));
+    if (kDebugMode) {
+      Timer.periodic(const Duration(seconds: 5), (t) {
+        debugPrint('TICK ${t.tick} ${DateTime.now()} unity=$_unity');
+        if (t.tick % 8 == 0) _pick(!_unity);
+      });
+    }
   }
 
   void _hear(String message, {required bool unity}) {
