@@ -244,6 +244,10 @@ const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin:
   get mother() { return { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: me.gran ? 0xc9c6c2 : 0x6a4a3c, skin: 0xfff0e2, eye: 0xb0785a, jacket: 0xd98a86, trim: 0xd98a86, pants: 0x4a5670, apron: 0xf6ecd6, shoe: 0xd8c8b0, gear: null, build: [1.02, 1.0], head: .94, aged: me.gran ? 1 : .7, lids: me.gran ? .2 : .06, kind: .5, calm: 'warm' }; },
   // 前の主人公。me.elder が true なら女性
   get elder() { return { ...(me.elder ? { sex: 'woman', style: 'hairLow' } : { style: 'hairShort' }), wear: 'jacket', hair: 0x7d6f69, skin: 0xffeadb, eye: 0xc09468, jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.02, 1.03], head: .95, aged: .85, lids: .12, kind: .4, calm: 'warm' }; },
+  // 大切な人。主人公と違う性別で、幼なじみは12歳から同じ人
+  get aki() { return { ...(me.woman ? { style: 'hairShort' } : { sex: 'woman', style: me.age < 18 ? 'hairPony' : 'hairLow' }), wear: 'jacket', hair: 0xb0663a, skin: 0xfff0e2, eye: 0xc98a52, jacket: 0xf2a65e, trim: 0xf2a65e, collar: 0xffffff, pants: 0x4a6a8c, apron: 0xf6ecd6, shirt: 0xf4f0ea, shoe: 0xc8584a, gear: null, build: [1.0, 1.0], head: .97, kind: .25, calm: 'smile', ...kid(me.foe * .99) }; },
+  get claire() { return { ...(me.woman ? { style: 'hairCrop' } : { sex: 'woman', style: 'hairPony' }), wear: 'jacket', hair: 0x2f3348, skin: 0xffeadb, eye: 0x7fa0c0, jacket: 0x34406e, trim: 0x34406e, collar: 0xe0574a, pants: 0x3a4058, shirt: 0xffffff, shoe: 0x2a2f3a, gear: null, build: [.99, 1.04], head: .94, aged: .3, lids: .1, calm: 'focus' }; },
+  get frida() { return { ...(me.woman ? { style: 'hairSpiky' } : { sex: 'woman', style: 'hairShort' }), wear: 'jacket', hair: 0xe6c48c, skin: 0xfff2e8, eye: 0x8fb08a, jacket: 0x5f8a78, trim: 0x5f8a78, collar: 0xf0d9a8, pants: 0x5a4a52, apron: 0xe9dfd0, shirt: 0xf4f0ea, shoe: 0x8a5f3a, gear: null, build: [.97, .98], head: .97, aged: .1, lids: .08, calm: 'warm' }; },
   // 町のクラブの老コーチ
   gust: { wear: 'jacket', style: 'hairCrop', hair: 0xe6e6e2, skin: 0xe8b996, eye: 0x7a6a58, jacket: 0x8a5a3a, trim: 0xe8d9b8, pants: 0x4a4a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: 'cap', gearColor: 0x3f5a48, build: [1.02, .95], head: .97, aged: 1, lids: .26, kind: .6, calm: 'warm' },
   // 高校の先生と仲間、アカデミーのコーチと同室の仲間。仲間は主人公と同じ組で戦うので、性別もそろえる
@@ -326,7 +330,7 @@ const stage = window.stage = {
       return;
     }
     if (kind === 'talk') {
-      guest(who, spot === 'home'); still.phone = spot === 'phone'; still.talk = still.full = true; still.shot = 'wide'; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood;
+      guest(who, ['home', 'bakery', 'atelier'].includes(spot)); still.phone = spot === 'phone'; still.talk = still.full = true; still.shot = 'wide'; H.pos.set(.56, 0, -7.9); R.pos.set(0, 0, -7); H.face = -.4; R.face = Math.PI; H.mood = 'focus'; pose_(H, 'stand'); pose_(R, pose); R.mood = mood;
       for (const p of [H, R]) p.goal = p.pos.clone(); view = 'talk'; return;
     }
     if (kind === 'lesson') {

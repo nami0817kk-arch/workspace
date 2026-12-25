@@ -133,13 +133,13 @@ export class Player {
   }
   // 相手ごとに髪型と色を替える
   paint(look) {
-    const L = Object.assign(this.look, { wear: 'kit', head: 1, apron: null, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
-    for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true); this.wearing('apron', !!L.apron); if (L.apron) M.apron.color.set(L.apron);
+    const L = Object.assign(this.look, { wear: 'kit', head: 1, collar: null, apron: null, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
+    for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true); this.wearing('apron', !!L.apron); if (L.apron && M.apron) M.apron.color.set(L.apron);
     this.racket.visible = !coat; this.aged.value = Math.max(0, L.aged * 1.6 - .6); this.B[HEAD].scale.setScalar(L.head); if (coat) { M.jacket.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
     for (const n of ['face', ...EYES]) { const k = this.kit.mesh[n], g = aging(k.geometry, k.userData.old, L.aged); this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
     for (const n of Object.keys(this.mesh)) if (n.startsWith('hair')) { const on = HAIRS[L.style].includes(n); this.mesh[n].visible = on || n === 'hairBack'; this.mesh[n].userData.ink.visible = on; }
     for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', hairFront: 'hair', brow: 'hair', iris: 'eye' })) if (M[n]) M[n].color.set(L[k]);
-    for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.hand = L.hand; this.tall = L.build[1] * this.size; this.root.scale.set(L.build[0] * L.hand, L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
+    if (L.collar) M.collar.color.set(L.collar); for (const n of ['shirt', 'shorts', 'shoe']) M[n].userData.uTrim.value.set(L.trim); this.racket.userData.body.color.set(L.frame); this.hand = L.hand; this.tall = L.build[1] * this.size; this.root.scale.set(L.build[0] * L.hand, L.build[1], L.build[0]); this.gear(L.gear, L.gearColor);
   }
   wearing(n, on) { if (!this.mesh[n]) return; this.mesh[n].visible = on; const x = this.mesh[n].userData.ink; if (x) x.visible = on; }
   // 話の途中で身ぶりを替える。前の姿からなめらかに移る

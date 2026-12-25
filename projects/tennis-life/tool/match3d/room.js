@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { cel, ink, LIGHT } from './look.js';
 
 const Z = -4.7, X = 3.3, H = 2.75;   // 奥の壁・横の壁・天井
-const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]], home: [[1.08, 1.0, .90], [.80, .72, .78]], living: [[.92, .86, .98], [.52, .50, .74]] };
+const LIT = { locker: [[1.0, .99, .96], [.66, .66, .82]], clinic: [[1.05, 1.03, .98], [.76, .77, .88]], home: [[1.08, 1.0, .90], [.80, .72, .78]], living: [[.92, .86, .98], [.52, .50, .74]], bakery: [[1.14, 1.0, .82], [.84, .68, .68]], airport: [[.98, 1.0, 1.08], [.60, .64, .88]], atelier: [[1.10, .98, .86], [.74, .64, .76]] };
 
 export function buildRooms(scene) {
   const rooms = {};
@@ -71,6 +71,49 @@ export function buildRooms(scene) {
     box(.95, .035, .24, 0xa8754a, -2.35, 1.62, Z - .13); [[.2, 0xf0b13a], [.15, 0xc9d2da], [.24, 0xf0b13a]].forEach(([h, c], i) => { const x = -2.62 + i * .27; put(new THREE.CylinderGeometry(.045, .055, .04, 14), 0x4a3a34, x, 1.66, Z - .13, .5); put(new THREE.CylinderGeometry(.012, .016, h * .4, 8), c, x, 1.68 + h * .2, Z - .13, .4); put(new THREE.CylinderGeometry(h * .32, h * .12, h * .6, 16), c, x, 1.68 + h * .7, Z - .13, .6); });
     // つり下げた明かり
     put(new THREE.CylinderGeometry(.006, .006, .5, 6), 0x3a2f34, .75, H - .25, Z - 1.0); put(new THREE.CylinderGeometry(.05, .2, .17, 20, 1, true), cel(0xe8742c, { side: THREE.DoubleSide, rim: .2 }), .75, H - .55, Z - 1.0, .6); put(new THREE.SphereGeometry(.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), .75, H - .6, Z - 1.0);
+  });
+  // ── 大切な人に会う所。町のパン屋・夜の空港・絵描きの部屋 ──
+  room('bakery', ['#f7e3c4', '#c98f5c'], '#8a5a3a', '#d8b48a', '#c39a70', ({ put, box, flat }) => {
+    // パンの棚3段。色と形を替えて並べる
+    const loaf = [() => new THREE.SphereGeometry(.1, 14, 10).scale(1, .72, .9), () => new THREE.CapsuleGeometry(.055, .24, 5, 12).rotateZ(Math.PI / 2), () => new THREE.BoxGeometry(.24, .17, .16), () => new THREE.TorusGeometry(.075, .04, 8, 18).rotateX(Math.PI / 2)];
+    for (let r = 0; r < 3; r++) { const y = 1.02 + r * .44; box(2.7, .045, .42, 0xa8703f, .95, y, Z - .23, 1); for (let i = 0; i < 9; i++) if ((i * 7 + r * 5) % 9 > 1) { const k = (i + r) % 4, m = put(loaf[r === 2 ? 1 : k](), [0xd99a4e, 0xe8b468, 0xc47f3c, 0xf0c582][(i + r * 2) % 4], -.27 + i * .305, y + [.09, .08, .11, .06][r === 2 ? 1 : k], Z - .26, .8); m.rotation.y = (i % 3 - 1) * .3; } }
+    for (const x of [-.38, 2.28]) box(.06, 2.0, .42, 0x8a5a34, x, 1.0, Z - .23, 1);
+    // 窓の外は夕方の町
+    const view = paint(420, 420, (c, w, h) => { const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#6f7fc0'); s.addColorStop(.55, '#ff9f76'); s.addColorStop(1, '#ffd59a'); c.fillStyle = s; c.fillRect(0, 0, w, h); for (let i = 0; i < 6; i++) { const x = i * 78 - 20, y = 220 + (i * 41) % 70; c.fillStyle = ['#6a5078', '#584468'][i % 2]; c.fillRect(x, y, 76, h); c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 38, y - 36); c.lineTo(x + 82, y); c.fill(); c.fillStyle = '#ffe19a'; c.fillRect(x + 16, y + 34, 16, 20); c.fillRect(x + 44, y + 34, 16, 20); } });
+    flat(1.5, 1.4, view, -1.75, 1.6, Z - .02); for (const [w, h, x, y] of [[1.66, .09, 0, .74], [1.66, .09, 0, -.74], [.09, 1.56, .79, 0], [.09, 1.56, -.79, 0], [.05, 1.4, 0, 0]]) box(w, h, .08, 0x7a4a2c, -1.75 + x, 1.6 + y, Z - .05, .6);
+    // しま模様の日よけ
+    for (let i = 0; i < 9; i++) box(.2, .26, .3, i % 2 ? 0xfff6e6 : 0xd9583f, -2.55 + i * .2, 2.42, Z - .2, .5).rotation.x = .5;
+    // 売り台、はかり、紙袋、かご
+    box(1.5, .06, .6, 0xf4e6cc, -2.1, .94, Z - 1.0, 1); box(1.44, .9, .54, 0xb5763f, -2.1, .46, Z - 1.0, .8); for (let i = 0; i < 4; i++) box(.3, .66, .02, 0xc98f5c, -2.63 + i * .35, .47, Z - 1.28, .5);
+    box(.2, .3, .13, 0xd9b98c, -1.62, 1.12, Z - 1.0, .8); box(.17, .24, .12, 0xe6caa0, -1.86, 1.09, Z - .92, .8); put(new THREE.CylinderGeometry(.2, .16, .13, 18), 0xb07f45, -2.4, 1.04, Z - 1.02, .8); for (let i = 0; i < 4; i++) put(loaf[0](), [0xe8b468, 0xd99a4e][i % 2], -2.4 + Math.cos(i * 1.7) * .09, 1.14, Z - 1.02 + Math.sin(i * 1.7) * .08, .6);
+    for (const x of [-.95, 1.2]) { put(new THREE.CylinderGeometry(.006, .006, .5, 6), 0x3a2f34, x, H - .25, Z - 1.1); put(new THREE.CylinderGeometry(.05, .19, .16, 20, 1, true), cel(0x3f6f62, { side: THREE.DoubleSide, rim: .2 }), x, H - .55, Z - 1.1, .6); put(new THREE.SphereGeometry(.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0xfff0c0 }), x, H - .6, Z - 1.1); }
+  });
+  room('airport', ['#c9d3e4', '#8fa0bd'], '#5f6f8f', '#a9b4c6', '#97a4b8', ({ put, box, flat }) => {
+    // 大きな窓の外に、夜の滑走路と飛行機
+    const view = paint(1100, 420, (c, w, h) => {
+      const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#0f1a44'); s.addColorStop(.6, '#3a3f80'); s.addColorStop(.72, '#8a6a94'); s.addColorStop(.73, '#232a48'); s.addColorStop(1, '#2f3858'); c.fillStyle = s; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; for (let i = 0; i < 40; i++) c.fillRect((i * 131) % w, (i * 53) % 190, 2, 2);
+      for (let i = 0; i < 26; i++) { c.fillStyle = ['#ffd27a', '#7ad0ff'][i % 2]; c.fillRect(i * 44, 318 + (i % 2) * 34, 7, 4); }
+      const o = 330; c.fillStyle = '#eef2fa'; c.beginPath(); c.moveTo(o, 292); c.quadraticCurveTo(o + 10, 252, o + 70, 250); c.lineTo(o + 380, 250); c.lineTo(o + 440, 170); c.lineTo(o + 480, 170); c.lineTo(o + 455, 262); c.quadraticCurveTo(o + 440, 296, o + 370, 300); c.lineTo(o + 40, 302); c.fill(); c.fillStyle = '#e0a03a'; c.beginPath(); c.moveTo(o + 402, 222); c.lineTo(o + 440, 170); c.lineTo(o + 480, 170); c.lineTo(o + 466, 222); c.fill(); c.fillRect(o + 60, 276, 370, 5); c.fillStyle = '#ffe9b0'; for (let i = 0; i < 15; i++) c.fillRect(o + 90 + i * 19, 260, 9, 9); c.fillStyle = '#c3cde0'; c.beginPath(); c.moveTo(o + 170, 284); c.lineTo(o + 270, 284); c.lineTo(o + 350, 344); c.lineTo(o + 312, 344); c.fill(); });
+    flat(6.2, 1.95, view, 0, 1.5, Z - .02); for (let i = 0; i < 6; i++) box(.07, 2.0, .1, 0xe6ebf4, -2.6 + i * 1.04, 1.5, Z - .06, .6); for (const y of [.5, 2.5]) box(6.4, .1, .12, 0xe6ebf4, 0, y, Z - .06, .6);
+    // 案内の板。字は書かず、色の札だけ
+    box(1.7, .52, .1, 0x18213c, 1.55, 2.38, Z - 1.0, 1); for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) box([.16, .46, .26, .2][i], .065, .01, r === 1 && i === 3 ? 0xf0b13a : 0xdfe8fa, .95 + [0, .36, .78, 1.08][i], 2.53 - r * .145, Z - 1.06, 0);
+    // 待つ人のいす
+    for (let i = 0; i < 4; i++) { const x = -2.6 + i * .56; box(.5, .07, .46, 0x2f5fae, x, .45, Z - 1.0, .9); const b = box(.5, .5, .06, 0x3a70c4, x, .76, Z - .78, .9); b.rotation.x = -.14; } box(2.3, .06, .08, 0x9aa8bc, -1.76, .38, Z - 1.0, .7); for (const x of [-2.7, -.85]) box(.06, .38, .4, 0x9aa8bc, x, .19, Z - 1.0, .7);
+    // 旅のかばん
+    box(.42, .6, .26, 0x9c3f4a, 1.15, .4, Z - 1.35, 1); for (const x of [-.12, .12]) { box(.03, .56, .01, 0x7e303a, 1.15 + x, .4, Z - 1.49, 0); put(new THREE.CylinderGeometry(.045, .045, .04, 12).rotateZ(Math.PI / 2), 0x2a2f3a, 1.15 + x * 1.3, .05, Z - 1.35, .5); } for (const x of [-.1, .1]) box(.02, .34, .02, 0xb9c3cf, 1.15 + x, .85, Z - 1.35, .5); box(.24, .035, .035, 0x2a2f3a, 1.15, 1.02, Z - 1.35, .5);
+  });
+  room('atelier', ['#efe6da', '#cdbfb0'], '#8a7060', '#b8946c', '#a37f58', ({ put, box, flat }) => {
+    // 斜めの窓と、夕暮れの屋根
+    const view = paint(420, 420, (c, w, h) => { const s = c.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#5a78c4'); s.addColorStop(.6, '#f7a58c'); s.addColorStop(1, '#ffe0a8'); c.fillStyle = s; c.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) { const x = i * 100 - 40, y = 300 + (i * 37) % 60; c.fillStyle = ['#9a5a58', '#84505c'][i % 2]; c.beginPath(); c.moveTo(x - 10, y + 40); c.lineTo(x + 50, y - 14); c.lineTo(x + 112, y + 40); c.lineTo(x + 112, h); c.lineTo(x - 10, h); c.fill(); } });
+    flat(1.7, 1.7, view, 1.75, 1.7, Z - .02); for (const [w, h, x, y] of [[1.84, .07, 0, .88], [1.84, .07, 0, -.88], [.07, 1.8, .88, 0], [.07, 1.8, -.88, 0], [.045, 1.7, .29, 0], [.045, 1.7, -.29, 0], [1.7, .045, 0, 0]]) box(w, h, .06, 0x4a4048, 1.75 + x, 1.7 + y, Z - .05, .5);
+    // 絵。負けた日のコートと、うつむいた背中
+    const pic = (sky, floor, man, f = () => {}) => paint(200, 240, (c, w, h) => { c.fillStyle = sky; c.fillRect(0, 0, w, h); c.fillStyle = floor; c.fillRect(0, 140, w, h); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 200); c.lineTo(w, 176); c.stroke(); c.globalAlpha = .35; for (let i = 0; i < 26; i++) { c.fillStyle = i % 2 ? '#fff' : '#000'; c.fillRect((i * 61) % w, (i * 43) % h, 30, 3); } c.globalAlpha = 1; if (man) { c.fillStyle = man; c.beginPath(); c.ellipse(100, 150, 24, 42, .12, 0, 7); c.fill(); c.fillStyle = '#23262e'; c.beginPath(); c.arc(108, 104, 15, 0, 7); c.fill(); } f(c); });
+    [['#8fa8d8', '#3f7fb8', '#f4f6fa', -2.45, 1.95, .52, .62], ['#e8a07a', '#c4603c', '#f4f6fa', -1.8, 2.02, .44, .53], ['#5a5f92', '#3a6a58', '#dfe4ee', -1.22, 1.9, .5, .6], ['#f0cf94', '#6f9f54', '#f4f6fa', -2.4, 1.2, .46, .55], ['#9aa4b4', '#6a7488', '#cfd6e4', .3, 1.98, .48, .58]].forEach(([a, b, m, x, y, w, h], i) => { box(w + .05, h + .05, .04, 0xd9c3a0, x, y, Z - .03, .7).rotation.z = 0; flat(w, h, pic(a, b, m), x, y, Z - .06); });
+    // 立てかけた絵と画架
+    for (const s of [-1, 1]) box(.05, 1.7, .05, 0xa8754a, -1.5 + s * .3, .85, Z - 1.05, .8).rotation.z = s * .1; box(.8, .05, .12, 0xa8754a, -1.5, .74, Z - 1.1, .8); box(.8, .96, .04, 0xf6f0e4, -1.5, 1.26, Z - 1.1, .9); flat(.76, .92, pic('#ffe3b8', '#4a94d0', null, c => { c.strokeStyle = '#8a7a74'; c.lineWidth = 3; c.beginPath(); c.arc(100, 96, 30, 0, 7); c.moveTo(66, 200); c.quadraticCurveTo(100, 110, 134, 200); c.stroke(); }), -1.5, 1.26, Z - 1.13);
+    // 絵の具の台
+    box(.9, .05, .5, 0xb98a5a, .62, .74, Z - .7, 1); for (const x of [.24, 1.0]) for (const z of [-.18, .18]) box(.05, .72, .05, 0x8a5f3a, x, .37, Z - .7 + z, .6); for (let i = 0; i < 6; i++) put(new THREE.CylinderGeometry(.036, .036, .1, 12), [0xd8372f, 0xf0b13a, 0x2f6fd6, 0x3f9d5a, 0xf4f4f0, 0x7a4a9c][i], .3 + i * .095, .815, Z - .62 - (i % 2) * .09, .5); put(pipe(.055, .16), 0xe4e8ee, .95, .84, Z - .64, .6); for (let i = 0; i < 4; i++) { const m = put(new THREE.CylinderGeometry(.007, .007, .28, 6), 0xc98f5c, .95 + (i - 1.5) * .025, .98, Z - .64, .4); m.rotation.z = (i - 1.5) * .14; }
+    for (const [x, a] of [[2.55, .16], [2.42, .24]]) box(.6, .76, .04, a < .2 ? 0xe9dcc4 : 0xd6c6aa, x, .4, Z - .3 - a, .8).rotation.x = -a;
   });
   // 夜の居間。テレビは、古いものと贈ったものを入れ替える
   const TV = {}, screen = paint(320, 180, () => {}), glass = new THREE.MeshBasicMaterial({ map: screen }); let live = null, drawn = 0;
