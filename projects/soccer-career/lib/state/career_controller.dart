@@ -2175,13 +2175,13 @@ class CareerController extends ChangeNotifier {
     if (state == null) return '';
     final window = transferWindow;
     if (!window.isOpen) {
-      return tr('${window.label}。話が動くのはシーズンの終わり。', '${window.label} Nothing moves until the season ends.');
+      return tr('${window.label}。話が動くのはシーズンの終わり。', '${window.label}. Nothing moves until the season ends.');
     }
     if (!state.squadStatus.canPlay || state.frozenOut) {
-      return tr('${window.label}。使われていないので、契約が残っていても話が来る。', '${window.label} You are not being used, so offers come even with a contract left.');
+      return tr('${window.label}。使われていないので、契約が残っていても話が来る。', '${window.label}. You are not being used, so offers come even with a contract left.');
     }
     if (_career.clauseTriggered(state)) {
-      return tr('${window.label}。違約金を追い越しているので、契約が残っていても話が来る。', '${window.label} You have outgrown your release clause, so offers come even with a contract left.');
+      return tr('${window.label}。違約金を追い越しているので、契約が残っていても話が来る。', '${window.label}. You have outgrown your release clause, so offers come even with a contract left.');
     }
     if (state.contractYears > 1) {
       final stats = state.seasonStats;
@@ -2195,7 +2195,7 @@ class CareerController extends ChangeNotifier {
                 '${Formulas.transferUnderContractRating}を超えれば', 'Your average is ${stats.averageRating.toStringAsFixed(2)} this season — finish above ${Formulas.transferUnderContractRating}, and ')
           : tr('今季の出来なら', 'The way this season is going, ');
       return tr('${window.label}。契約があと${state.contractYears}年あるので、'
-          '動かせるのは移籍金を積む上のクラブだけ。$need話が来る。', '${window.label} ${plural(state.contractYears, 'year')} are left on your contract, so only a stronger club paying a fee can move you. ${need}offers will come.');
+          '動かせるのは移籍金を積む上のクラブだけ。$need話が来る。', '${window.label}. ${plural(state.contractYears, 'year')} are left on your contract, so only a stronger club paying a fee can move you. ${need}offers will come.');
     }
     final stats = state.seasonStats;
     // クラブの器を超えていれば、評価点の門は通る。
@@ -2203,20 +2203,20 @@ class CareerController extends ChangeNotifier {
     if (gap >= Formulas.transferOutgrownGap &&
         stats.appearances >= Formulas.transferOfferAppearances) {
       return tr('${window.label}。クラブの強さを$gap上回っているので、'
-          '今季の出来に関係なく話が来る。', '${window.label} You are $gap above the strength of this club, so offers come whatever this season looks like.');
+          '今季の出来に関係なく話が来る。', '${window.label}. You are $gap above the strength of this club, so offers come whatever this season looks like.');
     }
     final short = Formulas.transferOfferAppearances - stats.appearances;
     if (short > 0) {
       return tr('${window.label}。契約は残り${state.contractYears}年だが、'
           '今季の出場が${stats.appearances}試合——'
-          'あと$short試合出ないと話は来ない。', '${window.label} ${plural(state.contractYears, 'year')} are left on your contract, and you have ${plural(stats.appearances, 'game')} this season — no offer comes until you play $short more.');
+          'あと$short試合出ないと話は来ない。', '${window.label}. ${plural(state.contractYears, 'year')} are left on your contract, and you have ${plural(stats.appearances, 'game')} this season — no offer comes until you play $short more.');
     }
     if (stats.averageRating < Formulas.transferOfferRating) {
       return tr('${window.label}。契約は残り${state.contractYears}年だが、'
           '今季の平均評価が${stats.averageRating.toStringAsFixed(2)}——'
-          '${Formulas.transferOfferRating}を超えないと話は来ない。', '${window.label} ${plural(state.contractYears, 'year')} are left on your contract, and your average is ${stats.averageRating.toStringAsFixed(2)} this season — no offer comes until it is above ${Formulas.transferOfferRating}.');
+          '${Formulas.transferOfferRating}を超えないと話は来ない。', '${window.label}. ${plural(state.contractYears, 'year')} are left on your contract, and your average is ${stats.averageRating.toStringAsFixed(2)} this season — no offer comes until it is above ${Formulas.transferOfferRating}.');
     }
-    return tr('${window.label}。契約は残り${state.contractYears}年、話が来る。', '${window.label} ${plural(state.contractYears, 'year')} are left on your contract, and offers will come.');
+    return tr('${window.label}。契約は残り${state.contractYears}年、話が来る。', '${window.label}. ${plural(state.contractYears, 'year')} are left on your contract, and offers will come.');
   }
 
   /// **どこまで声がかかるか。** 行ける国の格と、その先へ行くのに要るもの。

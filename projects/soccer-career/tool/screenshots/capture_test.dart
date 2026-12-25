@@ -37,19 +37,32 @@ import 'package:soccer_career/data/save_repository.dart';
 import 'package:soccer_career/l10n/lang.dart';
 import 'package:soccer_career/game/career_engine.dart';
 import 'package:soccer_career/game/match_engine.dart';
+import 'package:soccer_career/models/season.dart';
+import 'package:soccer_career/game/national.dart';
+import 'package:soccer_career/game/shootout.dart';
 import 'package:soccer_career/models/agent.dart';
 import 'package:soccer_career/models/attributes.dart';
 import 'package:soccer_career/models/career.dart';
+import 'package:soccer_career/models/competition.dart';
+import 'package:soccer_career/models/crossroad.dart';
 import 'package:soccer_career/models/life.dart';
 import 'package:soccer_career/models/legend.dart';
+import 'package:soccer_career/models/look.dart';
+import 'package:soccer_career/models/nationality.dart';
+import 'package:soccer_career/models/origin.dart';
+import 'package:soccer_career/models/world_cup.dart';
 import 'package:soccer_career/state/career_controller.dart';
 import 'package:soccer_career/ui/app_theme.dart';
 import 'package:soccer_career/ui/club_identity.dart';
 import 'package:soccer_career/ui/screens/create_player_screen.dart';
-import 'package:soccer_career/ui/screens/retired_screen.dart';
 import 'package:soccer_career/ui/screens/hub_screen.dart';
 import 'package:soccer_career/ui/screens/match_screen.dart';
-import 'package:soccer_career/ui/screens/season_end_screen.dart';
+import 'package:soccer_career/ui/screens/world_cup_screen.dart';
+import 'package:soccer_career/ui/scene_art.dart';
+import 'package:soccer_career/ui/story_cards.dart';
+import 'package:soccer_career/ui/what_if.dart';
+
+import '../../test/world_cup_ui_test.dart' as cup_test;
 
 /// 撮る端末の寸法。
 ///
@@ -78,29 +91,21 @@ const tablet = (
 
 const devices = <Device>[phone, tablet];
 
-/// 撮る順番と、上に載せる一行。**ストアでは1枚目しか見られないことが多い**ので、
-/// このゲームの核（試合中の選択）を先頭に置く。
+/// 撮る順番と、上に載せる言葉。**1〜3枚目の順番は 2026-12-25 にユーザーが決めた**
+/// （ストアの一覧では1枚目しか見られないことが多い）。`\n` があれば2行の大きな帯になる。
 ///
 /// **絵の名前は ASCII のまま固定する。** 日本語版と英語版を1枚ずつ
 /// 突き合わせられるようにするため（`test/shots.dart` と同じ理屈）。
 Map<String, String> get captions => {
-  // **1枚目は「何のゲームか」から書く。** 以前は「試合は、選ぶことでしか
-  // 動かない」だった。中身は言い当てているが、一覧で初めて見た人には
-  // 何の試合か分からない。
-  '01-match': tr('サッカー選手の人生を、1試合ずつ選ぶ',
-      'A footballer\'s life, one match at a time'),
-  '02-create': tr('自分の選手を、ひとりつくる', 'Make a player of your own'),
-  // 1.4.0 から出来事のカード（場面の絵）を撮る。週の使い方はカードの下。
-  '03-week': tr('ピッチの外でも、選ぶことがある',
-      'Off the pitch, the choices are yours too'),
-  '04-player': tr('伸びたところが、数字で残る',
+  '01-final': tr('決勝。5番目。\n外せば、終わる。', 'The final. Fifth kick.\nMiss and it is over.'),
+  '02-life': tr('落とされた少年が、\n街の伝説になるまで。', 'From released at 17\nto legend of the town.'),
+  '03-two-lives': tr('あの夏、\n移籍していたら。', 'That summer,\nwhat if you had moved?'),
+  '04-rival': tr('同じ日に始まった、もう1人', 'The one who started the same day'),
+  '05-world-cup': tr('4年に1度の夏を、1試合ずつ', 'One summer in four, game by game'),
+  '06-origin': tr('どこから始めるかも、選べる', 'Choose how it all begins'),
+  '07-match': tr('1試合ずつ、自分で選ぶ', 'Every match, your choices'),
+  '08-player': tr('伸びたところが、数字で残る',
       'What you grew shows up in the numbers'),
-  '05-develop': tr('狙った技だけが、身につく',
-      'The trick you go for is the one you get'),
-  '06-world': tr('上には、まだ何部もある', 'There are more tiers above you'),
-  '07-season': tr('1年ぶんの答えが出る', 'A season gives you its answer'),
-  '08-hall': tr('終わったあとに、記録が残る',
-      'What is left when it is over'),
 };
 
 /// 書き出す言語。`--dart-define=LANG=en` で英語の掲載画像を作る。
@@ -207,7 +212,10 @@ Future<void> pump(
   ThemeData theme,
   String caption,
 ) async {
-  final width = device.logical.width;
+  final big = caption.contains('\n');
+  final width = big
+      ? min(device.logical.width, device.logical.height * 0.5)
+      : device.logical.width;
   await tester.pumpWidget(
     RepaintBoundary(
       key: shotKey,
@@ -219,7 +227,7 @@ Future<void> pump(
           child: Column(
             children: [
               SizedBox(
-                height: width * 0.223,
+                height: width * (big ? 0.40 : 0.223),
                 width: double.infinity,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -229,18 +237,17 @@ Future<void> pump(
                     width * 0.019,
                   ),
                   child: Align(
-                    alignment: Alignment.bottomLeft,
+                    alignment: big ? Alignment.bottomCenter : Alignment.bottomLeft,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.bottomLeft,
                       child: Text(
                         caption,
-                        maxLines: 1,
                         softWrap: false,
+                        textAlign: big ? TextAlign.center : TextAlign.left,
                         style: TextStyle(
                           fontFamily: 'NotoSansJP',
-                          fontSize: width * 0.060,
-                          height: 1.2,
+                          fontSize: width * (big ? 0.086 : 0.060),
+                          height: 1.25,
                           fontWeight: FontWeight.w700,
                           color: bandTheme.colorScheme.onPrimary,
                         ),
@@ -388,6 +395,177 @@ Future<void> openTab(WidgetTester tester, String tab, [String? section]) async {
   }
 }
 
+/// 1枚目の場面。世界大会の決勝、PK 3-4 で自分が5番目。
+///
+/// **3-4 の5番目は、外すとその場で負けが決まる**（上の言葉のとおり）。
+/// 決勝までの勝ち上がりとPKの途中経過は、撮るために置いている。
+Future<CareerController> fifthKick() async {
+  for (var seed = 1; seed < 400; seed++) {
+    final c = await summerForJapan(seed);
+    cup_test.toFinal(c);
+    c.startWorldCupMatch();
+    final match = c.currentMatch!;
+    while (match.shootout == null && !match.isFinished) {
+      if (match.atHalfTime) {
+        c.callHalfTime(HalfTime.lead);
+      } else {
+        match.choose(match.pickFor(SimStyle.balanced));
+      }
+    }
+    if (match.shootout == null || match.rating < 6.8) continue;
+    for (var k = 0; k < 400; k++) {
+      final pens = Shootout(keeper: false, skill: 78, random: Random(k))
+        ..begin(5);
+      if (pens.myMoment && pens.scoredFor == 3 && pens.scoredAgainst == 4) {
+        match.shootout = pens;
+        return c;
+      }
+    }
+  }
+  fail('決勝のPK戦に辿り着けなかった');
+}
+
+/// 2030年の季末。日本語の絵では日本代表にする。
+Future<CareerController> summerForJapan(int seed) async {
+  final c = await cup_test.summerOf2030(seed);
+  if (_lang != 'en') {
+    c.state!
+      ..nationalTeamId = 'yamato'
+      ..player = c.state!.player.copyWith(
+        nationality: const Nationality(primary: 'yamato'),
+      );
+  }
+  return c;
+}
+
+/// 世界大会の、勝ち抜き戦の前の晩。
+Future<CareerController> eveOfKnockout() async {
+  for (var seed = 1; seed < 60; seed++) {
+    final c = await summerForJapan(seed);
+    c.openWorldCup();
+    while (c.worldCup != null && c.worldCup!.phase != WorldCupPhase.eve) {
+      if (c.worldCup!.phase == WorldCupPhase.play) {
+        c.startWorldCupMatch();
+        await c.simulateMatch();
+      } else {
+        await c.advanceWorldCup();
+      }
+    }
+    if (c.worldCup != null) return c;
+  }
+  fail('1次リーグを抜けられなかった');
+}
+
+/// 3枚目の2つの人生。数字は、測った20年（`balance_sim`）の幅の中に置く。
+Legend _life({required bool other}) => Legend(
+  name: tr('新堂 陽', 'Haru Shindo'),
+  positionLabel: Position.st.name,
+  clubId: other ? 'albion-t1-c3' : 'yamato-t1-c4',
+  retiredYear: 2045,
+  retiredAge: other ? 36 : 37,
+  seasons: other ? 18 : 19,
+  appearances: other ? 511 : 582,
+  goals: other ? 243 : 268,
+  assists: 120,
+  averageRating: 7.2,
+  caps: other ? 61 : 12,
+  internationalGoals: other ? 24 : 3,
+  peakOverall: other ? 86 : 81,
+  potential: 88,
+  spells: const [],
+  awards: const [],
+  traits: const [],
+  leagueTitles: other ? 4 : 1,
+  cupTitles: other ? 2 : 1,
+  continentalTitles: other ? 1 : 0,
+  worldCupBest: other ? WorldCupStage.semi : WorldCupStage.none,
+  bestTier: 1,
+  look: const PlayerLook(),
+  squadNumber: 10,
+  secondCareer: other ? SecondCareer.pundit : SecondCareer.coach,
+  tampered: false,
+  recordedAt: 0,
+  whatIf: other
+      ? const Crossroad(
+          kind: CrossroadKind.stay,
+          year: 2031,
+          age: 23,
+          chosen: 'yamato-t1-c4',
+          other: 'albion-t1-c3',
+          weight: 20,
+        )
+      : null,
+);
+
+/// 2枚目。一生を場面の絵4つで並べる（絵はアプリの中のもの）。
+class _LifeStrip extends StatelessWidget {
+  const _LifeStrip({required this.width});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    const paper = Color(0xFFF7F5EC);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(width * .04, 0, width * .04, width * .06),
+      child: Column(
+        children: [
+          for (final (art, age, text) in [
+            ('assets/art/scene/night.webp', 17, tr('ユースを落とされた', 'Released by the academy')),
+            ('assets/art/moment/callup.webp', 23, tr('世界大会のメンバーに', 'Named in the national squad')),
+            ('assets/art/play/penalty.webp', 28, tr('決勝、最後のPK', 'The final, the last kick')),
+            ('assets/art/scene/supporters.webp', 36, tr('街が名前を歌った', 'The town sang your name')),
+          ])
+            Expanded(
+              child: Container(
+                margin: EdgeInsets.only(top: width * .025),
+                color: paper,
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Image.asset(
+                        art,
+                        width: double.infinity,
+                        fit: BoxFit.cover,
+                        color: brandSeed,
+                        colorBlendMode: BlendMode.srcIn,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * .03,
+                        vertical: width * .015,
+                      ),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: tr('$age歳　', '$age   '),
+                              style: const TextStyle(color: Color(0xFFB5432A)),
+                            ),
+                            TextSpan(text: text),
+                          ],
+                        ),
+                        style: TextStyle(
+                          fontFamily: 'NotoSansJP',
+                          fontSize: width * .045,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF26251F),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// 1台ぶんを撮る。
 ///
 /// **影の描き方をここで戻している。** テストの既定（`debugDisableShadows`）
@@ -399,49 +577,109 @@ Future<void> capture(WidgetTester tester, Device device) async {
   addTearDown(tester.view.reset);
   tester.view.devicePixelRatio = device.ratio;
   tester.view.physicalSize = device.logical * device.ratio;
+  final wide = device.logical.width > 600;
 
-  final controller = await newCareer();
-  // 何季か進めてから撮る。1季目は順位も記録も空に近く、
-  // シーズン総括が「期待には届かなかった」の絵になる。
-  for (var season = 0; season < captureSeason; season++) {
-    await finishSeason(controller);
-    if (!await nextSeason(controller)) fail('移籍の話が来ない');
-  }
-  // 節を進めて、順位表と記録に中身を入れる。
-  for (var i = 0; i < 12; i++) {
-    if (controller.pendingEvent != null) {
-      await controller.resolveEvent(controller.pendingEvent!.choices.first);
-    }
-    await controller.simulateMatch();
-  }
-  // 代表ウィークで止まっていると、次節の対戦が出ない。
-  while (controller.state!.pendingInternational ||
-      controller.state!.pendingCup != null) {
-    await controller.simulateMatch();
-  }
-  // 育てる方向は既定で空なので、そのままだと育成の「積み上げ」が写らない。
-  for (final detail in [
-    Detail.finishing,
-    Detail.shortPassing,
-    Detail.tackling,
-  ]) {
-    await controller.toggleFocus(detail);
+  Future<void> shot(String name, Widget screen, ThemeData theme) async {
+    await pump(tester, device, screen, theme, captions[name]!);
+    await dump(tester, device, name);
   }
 
-  final theme = themeFor(controller.state!.club);
+  // 1枚目。決勝のPK戦。絵の下は、アプリの画面そのまま。
+  final last = await fifthKick();
+  final nation = last.currentMatch!.club;
+  await shot(
+    '01-final',
+    Column(
+      children: [
+        InkArt(
+          asset: 'assets/art/play/penalty.webp',
+          club: nation,
+          // 英語は一文が2行になるので、絵を低くして3つの札を収める。
+          aspectRatio: wide ? 2.0 : (_lang == 'en' ? 2.15 : 16 / 9),
+          alignment: Alignment.topCenter,
+        ),
+        Expanded(child: MatchScreen(controller: last)),
+      ],
+    ),
+    themeFor(nation),
+  );
 
-  // 1枚目。**このゲームの核**なので先頭に置く。
-  await startPlayableMatch(controller);
+  await shot('02-life', _LifeStrip(width: wide ? 688 : 402), bandTheme);
+
+  await shot(
+    '03-two-lives',
+    Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      child: Column(
+        children: [
+          Expanded(
+            child: FittedBox(
+              child: TwoLivesCard(
+                first: _life(other: false),
+                second: _life(other: true),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            tr('引退しても、もう一度選べる', 'Even after you retire, choose again'),
+            style: TextStyle(
+              fontFamily: 'NotoSansJP',
+              fontSize: wide ? 34 : 20,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFFF7F5EC),
+            ),
+          ),
+          SizedBox(height: wide ? 12 : 40),
+        ],
+      ),
+    ),
+    bandTheme,
+  );
+
+  // 4枚目。落とされた側と、残った側の8年。
+  final story = CareerController(
+    repository: _Repo(),
+    hallRepository: _Hall(),
+    careerEngine: CareerEngine(random: Random(4)),
+    matchEngine: MatchEngine(random: Random(4)),
+    random: Random(4),
+  );
+  await story.startCareer(
+    name: tr('新堂 陽', 'Haru Shindo'),
+    position: Position.st,
+    age: 18,
+    agent: Agent.pool.first,
+    origin: Origin.released,
+  );
+  for (var season = 0; season < 8; season++) {
+    await finishSeason(story);
+    if (!await nextSeason(story)) fail('移籍の話が来ない');
+  }
   await pump(
     tester,
     device,
-    MatchScreen(controller: controller),
-    theme,
-    captions['01-match']!,
+    HubScreen(controller: story..state!.injury = null),
+    themeFor(story.state!.club),
+    captions['04-rival']!,
   );
-  await dump(tester, device, '01-match');
+  await openTab(tester, tr('記録', 'Record'), tr('これまで', 'So far'));
+  await tester.dragUntilVisible(
+    find.byType(RivalryCard),
+    find.byType(ListView).first,
+    const Offset(0, -200),
+  );
+  await tester.pumpAndSettle();
+  await dump(tester, device, '04-rival');
 
-  // 選手を作る画面。新しい人が最初に触るところ。
+  final eve = await eveOfKnockout();
+  await shot(
+    '05-world-cup',
+    WorldCupScreen(controller: eve),
+    themeFor(National.homeFor(eve.state!.nationalTeam)),
+  );
+
+  // 6枚目。始まりの物語を選ぶところ。
   final fresh = CareerController(
     repository: _Repo(),
     careerEngine: CareerEngine(random: Random(3)),
@@ -453,102 +691,75 @@ Future<void> capture(WidgetTester tester, Device device) async {
     device,
     CreatePlayerScreen(controller: fresh),
     bandTheme,
-    captions['02-create']!,
+    captions['06-origin']!,
   );
-  // 名前の欄が空のまま撮れていた。入れてから撮る。
-  // 撮る言語に合わせる。名前欄だけ漢字が残っていた（撮った絵を見るまで
-  // 気付けない形——上の startCareer とは別に、ここでも打ち込んでいる）。
   await tester.enterText(
-      find.byType(TextField).first, tr('新堂 陽', 'Haru Shindo'));
+    find.byType(TextField).first,
+    tr('新堂 陽', 'Haru Shindo'),
+  );
   await tester.pumpAndSettle();
-  await dump(tester, device, '02-create');
+  final origins = find.text(tr('始まりの物語', 'How it begins'));
+  await tester.scrollUntilVisible(
+    origins,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(origins);
+  await tester.pumpAndSettle();
+  // 決め終えた画面で撮る。名前と代理人が空だと、下に赤い字が残る。
+  final agent = find.textContaining(tr('手数料 ', 'Fee ')).first;
+  await tester.scrollUntilVisible(
+    agent,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.tap(agent);
+  await tester.pumpAndSettle();
+  final released = find.text(Origin.released.label);
+  await tester.scrollUntilVisible(
+    released,
+    -200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(released);
+  await tester.pumpAndSettle();
+  await tester.tap(released);
+  await tester.pumpAndSettle();
+  await Scrollable.ensureVisible(tester.element(origins), alignment: 0.03);
+  await tester.pumpAndSettle();
+  await dump(tester, device, '06-origin');
 
-  // 今週。**出来事のカード（場面の絵）が来ている週**を撮る（1.4.0）。
-  await controller.simulateMatch();
-  while (controller.pendingEvent == null &&
-      !controller.state!.seasonFinished) {
+  // 7・8枚目。4季目の、中身の入った選手。
+  final controller = await newCareer();
+  for (var season = 0; season < captureSeason; season++) {
+    await finishSeason(controller);
+    if (!await nextSeason(controller)) fail('移籍の話が来ない');
+  }
+  for (var i = 0; i < 12; i++) {
+    if (controller.pendingEvent != null) {
+      await controller.resolveEvent(controller.pendingEvent!.choices.first);
+    }
     await controller.simulateMatch();
   }
-  if (controller.pendingEvent == null) fail('出来事が来ない');
-  await pump(
-    tester,
-    device,
-    HubScreen(controller: controller),
-    theme,
-    captions['03-week']!,
-  );
-  await dump(tester, device, '03-week');
-  await controller.resolveEvent(controller.pendingEvent!.choices.first);
+  await startPlayableMatch(controller);
+  final theme = themeFor(controller.state!.club);
+  await shot('07-match', MatchScreen(controller: controller), theme);
+  await controller.simulateMatch();
 
   await pump(
     tester,
     device,
     HubScreen(controller: controller),
     theme,
-    captions['04-player']!,
+    captions['08-player']!,
   );
   await openTab(tester, tr('選手', 'Player'), tr('能力', 'Attributes'));
-  await dump(tester, device, '04-player');
-
-  await pump(
-    tester,
-    device,
-    HubScreen(controller: controller),
-    theme,
-    captions['05-develop']!,
-  );
-  await openTab(
-      tester, tr('育成', 'Training'), tr('今週決める', 'Decide this week'));
-  await dump(tester, device, '05-develop');
-
-  await pump(
-    tester,
-    device,
-    HubScreen(controller: controller),
-    theme,
-    captions['06-world']!,
-  );
-  await openTab(tester, tr('クラブ', 'Club'),
-      tr('この国と、世界', 'Country and world'));
-  await dump(tester, device, '06-world');
-
-  // シーズンの総括。
-  await finishSeason(controller);
-  // 控えを取っていないと、総括に赤い「セーブの持ち出し」が出る。
-  // 促し自体は正しいが、掲載する1枚としては警告の絵になる。
-  // **撮るためだけの細工**（`test/shots.dart` の切り札と同じ扱い）。
-  controller.state!.backedUpYear = controller.state!.year - 1;
-  await pump(
-    tester,
-    device,
-    SeasonEndScreen(controller: controller),
-    theme,
-    captions['07-season']!,
-  );
-  await dump(tester, device, '07-season');
-
-  // 殿堂。**最後まで進めてから**引退させる。3季で引退させていた頃は
-  // 「通算33試合・ピーク60」が殿堂の絵として出ていた。
-  for (var season = 0; season < 20; season++) {
-    if (controller.state!.retired) break;
-    if (controller.state!.player.age >= 34 && controller.canRetire) break;
-    if (!await nextSeason(controller)) break;
-    await finishSeason(controller);
-  }
-  if (!controller.state!.retired) await controller.retire();
-  await pump(
-    tester,
-    device,
-    RetiredScreen(controller: controller),
-    theme,
-    captions['08-hall']!,
-  );
-  await dump(tester, device, '08-hall');
+  await dump(tester, device, '08-player');
 
   // **撮り漏らしは、絵を見るまで分からない。**
   final missing = captions.keys
-  .where((name) => !written.contains('${device.dir}/$name'))
-  .toList();
+      .where((name) => !written.contains('${device.dir}/$name'))
+      .toList();
   if (missing.isNotEmpty) {
     fail('撮れていない画面: ${missing.join(", ")}');
   }
