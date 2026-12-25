@@ -62,7 +62,7 @@ class ClubRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = career.hero, stage = career.stage;
+    final h = career.hero;
     return Semantics(
       container: true,
       child: Material(
@@ -85,12 +85,14 @@ class ClubRow extends StatelessWidget {
                       border: Border.all(color: lit.contains(c) ? const Color(0xffe0a93a) : Colors.transparent, width: 1.5),
                     ),
                     child: Column(children: [
-                      Image.asset(artPath('club_${c.name}'), height: 30, excludeFromSemantics: true),
+                      Image.asset(artPath('club_${c.name}'), height: 26, excludeFromSemantics: true),
                       FittedBox(child: Text(c.label, style: bold(11.5))),
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        GradeMark(gradeOf(h.club(c), stage), rose: was != null && gradeOf(was![c.index], stage) < gradeOf(h.club(c), stage)),
+                        GradeMark(gradeOf(h.club(c)), rose: was != null && gradeOf(was![c.index]) < gradeOf(h.club(c))),
                         if (was != null && h.club(c) > was![c.index] + .2) const Icon(Icons.arrow_upward, size: 13, color: gold),
                       ]),
+                      // 印が変わらないあいだも、伸びが見えるように
+                      Padding(padding: const EdgeInsets.fromLTRB(6, 3, 6, 0), child: ExcludeSemantics(child: SizedBox(width: double.infinity, child: Meter(h.club(c).round())))),
                     ]),
                   ),
                 ),
@@ -233,7 +235,7 @@ class RoomHeader extends StatelessWidget {
       if (away && c.caddie != null) h.art(c.caddie!.art),
     ];
     final talk = news.isNotEmpty;
-    final up = was == null ? null : Club.values.where((x) => gradeOf(was![x.index], c.stage) < gradeOf(h.club(x), c.stage)).firstOrNull;
+    final up = was == null ? null : Club.values.where((x) => gradeOf(was![x.index]) < gradeOf(h.club(x))).firstOrNull;
     return SizedBox(
       height: height.roundToDouble(),
       child: Stack(fit: StackFit.expand, children: [
@@ -271,7 +273,7 @@ class RoomHeader extends StatelessWidget {
             bottom: height > 190 ? 62 : 4,
             child: Align(
               alignment: Alignment.topRight,
-              child: _Bubble(c, news, up == null ? null : clubRose(up.label, gradeMarks[gradeOf(h.club(up), c.stage)])),
+              child: _Bubble(c, news, up == null ? null : clubRose(up.label, gradeMarks[gradeOf(h.club(up))])),
             ),
           ),
       ]),

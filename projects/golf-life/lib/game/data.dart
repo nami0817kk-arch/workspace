@@ -36,8 +36,8 @@ enum Club {
   static Club of(Ability a) => values.firstWhere((c) => c.abilities.contains(a));
 }
 
-/// 力の印。0が△、1が○、2が◎。[stage] は、いまの舞台の高さ（[Career.stage]）。
-int gradeOf(num value, int stage) => value >= stage + 1 ? 2 : value >= stage - 6 ? 1 : 0;
+/// 力の印。0が△、1が○、2が◎。物差しは一生変えない。舞台に合わせて上げると、伸びているのに印が下がる。
+int gradeOf(num value) => value >= 74 ? 2 : value >= 57 ? 1 : 0;
 
 /// 体つき。
 enum Build {
@@ -435,6 +435,13 @@ class Hero {
   static const _seasons = {'spring', 'summer', 'autumn', 'winter'};
   bool grown = false;
 
+  /// 器。18歳からは、力がこの高さに近づくほど伸びにくい。[ripe] は、高校を出たか。
+  int vessel = 0;
+  bool ripe = false;
+  double get reach => reachBase + (vessel - 44) * .9;
+  static const reachBase = 73;
+  final List<double> _part = List.filled(12, 0);
+
   /// 主人公と世代に合う絵。隣に立つ人が女性なら、男性の描かれた絵を避ける。コーチが男性のときも同じ。
   String art(String name) => switch (name) {
         'home' when elder > 0 && legacy!.female => female ? 'lesson_f' : 'lesson',
@@ -458,6 +465,12 @@ class Hero {
   /// 高い力ほど伸びにくい。実際に動いた分を返す。
   int grow(Ability a, int by) {
     final v = abilities[a.index];
+    if (ripe && by > 0) {
+      // 端数はためておき、1に届いたときに伸びる。大きな出来事の伸びは、器に関わらず効く
+      final p = _part[a.index] + by * max(by >= 5 ? .8 : 0, v < reach ? .5 : v < reach + 6 ? .13 : .05);
+      by = p.floor();
+      _part[a.index] = p - by;
+    }
     final real = by <= 0 || v < 80
         ? by
         : v < 88
@@ -505,7 +518,10 @@ class Event {
   final int pass;
 
   /// 相手の平均。一生の厳しさは、ここで決まる（目安は CLAUDE.md。変えたら test/career_test.dart の「道のり」を見る）。
-  double get field => level + switch (tier) { EventTier.main => 4.1, EventTier.major => -6.5, EventTier.lower => 2, _ => pass > 0 ? 6.6 : -7 };
+  double get field => level + switch (tier) { EventTier.main => 13, EventTier.major => 2, EventTier.lower => 15.5, _ => pass > 0 ? 6.6 : -7 };
+
+  /// 高校を出てから受けるテストの、相手の強さの上乗せ。何度でも受けられるぶん、1回は狭き門。
+  static const adultRise = 22.0, amateurRise = 14.0;
 
   /// 3ホールだけの大会。子どもの日と、氷室と2人だけの日。
   bool get mini => id == 43 || id == 51;
@@ -562,6 +578,8 @@ const kidsCup = Event(43, EventKind.big, level: 42, wind: 1, demands: _woods, ar
 const collegeCup = Event(48, EventKind.brief, level: 74, wind: 1, demands: _hills, art: 'crowd');
 const cityCup = Event(49, EventKind.brief, level: 71, wind: 1, demands: _woods, art: 'woods');
 const amateurCup = Event(50, EventKind.big, level: 78, wind: 1, demands: _test, art: 'crowd');
+/// ツアーを離れたプロが、出場権を取り戻す場。プロの資格は消えないので、プロテストは受け直さない。
+const tourTrial = Event(52, EventKind.big, level: 77, wind: 2, demands: _test, art: 'test', pass: 8);
 const threeHoles = Event(51, EventKind.big, level: 72, wind: 1, demands: _woods, art: 'woods');
 
 /// 番号は、途中保存に使うので変えない。
@@ -602,7 +620,7 @@ const events = [
   Event(45, EventKind.brief, tier: EventTier.main, purse: 1500, level: 88, wind: 1, demands: _test, art: 'autumn'),
   Event(46, EventKind.brief, tier: EventTier.lower, purse: 90, level: 78, wind: 1, demands: _hills, art: 'woods'),
   Event(47, EventKind.brief, tier: EventTier.main, purse: 900, level: 88, wind: 1, demands: _test, art: 'autumn'),
-  collegeCup, cityCup, amateurCup, threeHoles,
+  collegeCup, cityCup, amateurCup, threeHoles, tourTrial,
 ];
 
 /// 球がどちらへ外れやすいか。1が右、-1が左、0はどちらでもない。

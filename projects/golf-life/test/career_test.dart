@@ -122,7 +122,7 @@ Stance season(Career c, Style style, Random rng) {
     Quarter.off => tired ? [Stance.ease, Stance.homeWinter] : [if (c.age < 26 && c.waves.isEmpty) Stance.remodel, Stance.tutor, Stance.south, Stance.rivalCamp, Stance.weak],
     Quarter.early => c.touring ? [Stance.scout, c.fatigue <= 1 ? Stance.steady : Stance.few] : [Stance.camp],
     Quarter.middle => c.touring ? [if (c.fatigue <= 4) Stance.abroad, Stance.kid, Stance.train] : [tired ? Stance.family : Stance.camp],
-    Quarter.late => c.touring ? [Stance.allIn, c.moneyRank <= c.lineRank ? Stance.rest : tired ? Stance.hold : Stance.push] : [Stance.test],
+    Quarter.late => c.touring ? [Stance.allIn, c.moneyRank <= c.lineRank ? Stance.rest : tired ? Stance.hold : Stance.push] : [Stance.back, Stance.test],
   };
   return want.where(s.contains).firstOrNull ?? s[1];
 }
@@ -185,7 +185,9 @@ void main() {
       };
       final c = live(s, careful);
       watch = null;
-      for (final r in c.records.where((r) => r.event == firstTest)) {
+      // 同じ年に一次と最終があれば、1回と数える
+      final years = <int>{};
+      for (final r in c.records.where((r) => (r.event == firstTest || r.event == finalTest) && years.add((r.month + 4) ~/ 12))) {
         final x = said[(r.month + 4) ~/ 12];
         if (x == null) continue;
         all[x]++;
@@ -203,6 +205,55 @@ void main() {
       expect(c.ending == Ending.pro, c.records.any((r) => r.passed && r.event == finalTest));
       expect(c.age, inInclusiveRange(24, 50));
     }
+  });
+
+  test('若いうちは、力も印も下がらない', () {
+    // 選んで打ち方を直した年などは下がるので、割合で見る
+    var years = 0, worse = 0, marks = 0;
+    for (var s = 0; s < 150; s++) {
+      final power = <int, int>{}, mark = <int, List<int>>{};
+      watch = (c) => power.putIfAbsent(c.age, () {
+            mark[c.age] = [for (final x in Club.values) gradeOf(c.hero.club(x))];
+            return c.hero.abilities.reduce((a, b) => a + b);
+          });
+      live(s, s.isEven ? careful : anything);
+      watch = null;
+      for (var a = 15; a < 29; a++) {
+        if (power[a + 1] == null) break;
+        years++;
+        if (power[a + 1]! < power[a]! - 4) worse++;
+        for (var i = 0; i < 5; i++) {
+          if (mark[a + 1]![i] < mark[a]![i]) marks++;
+        }
+      }
+      if (power[29] != null) expect(power[29]!, greaterThan(power[18]! - 30), reason: '$s');
+    }
+    // ignore: avoid_print
+    print('下がった年 $worse/$years 印が下がった $marks回/150人');
+    expect(worse / years, lessThan(.2));
+    expect(marks / 150, lessThan(1.5));
+  });
+
+  test('受かったテストは、二度と受けない', () {
+    var again = 0, back = 0, home = 0;
+    for (var s = 0; s < 300; s++) {
+      watch = (c) {
+        if (c.pro && c.seasonal) expect(c.stances, isNot(contains(Stance.test)));
+      };
+      final c = live(s, s % 3 == 0 ? anything : careful, quit: s.isEven, save: s % 5 == 0);
+      watch = null;
+      for (final e in [firstTest, finalTest]) {
+        final l = [for (final r in c.records) if (r.event == e) r.passed];
+        expect(l.indexOf(true), anyOf(-1, l.length - 1), reason: '$s ${e.name}');
+      }
+      if (c.records.where((r) => r.event == finalTest).length > c.records.where((r) => r.event == firstTest).length) again++;
+      if (c.records.any((r) => r.event == tourTrial)) back++;
+      if (c.records.any((r) => r.event == tourTrial && r.passed)) home++;
+    }
+    // ignore: avoid_print
+    print('一次を飛ばした $again人、予選会に出た $back人 戻れた $home人');
+    expect(again, greaterThan(0));
+    expect(back, greaterThan(0));
   });
 
   test('名前と体は、家で受け継がれ、保存しても残る', () {

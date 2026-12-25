@@ -104,7 +104,7 @@ class _YearScreenState extends State<YearScreen> {
       view = BeatView(b, c, key: ObjectKey(b), onNext: (i) => _pick(b, i));
     } else if (c.tournament != null) {
       final t = c.tournament!;
-      view = PlayView(t, key: ObjectKey(c.tournament), stage: c.stage, intro: _intro, onDone: () => _go(c.finishTournament), prize: c.touring ? (rank) => c.prizeLine(t.event, rank) : null);
+      view = PlayView(t, key: ObjectKey(c.tournament), intro: _intro, onDone: () => _go(c.finishTournament), prize: c.touring ? (rank) => c.prizeLine(t.event, rank) : null);
     } else if (c.over) {
       view = YearEnd(c, key: const ValueKey('end'));
     } else if (c.seasonal) {
@@ -454,7 +454,7 @@ class _MonthViewState extends State<MonthView> {
                     const SizedBox(width: 8),
                     Text(club.label, style: title(17)),
                     const SizedBox(width: 8),
-                    GradeMark(gradeOf(h.club(club), c.stage)),
+                    GradeMark(gradeOf(h.club(club))),
                   ]),
                 ),
               _grid([for (final p in list) _tile(p, onTap: () => Navigator.of(sheet).pop(p))]),

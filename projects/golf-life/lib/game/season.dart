@@ -20,7 +20,9 @@ enum Stance {
   amateur(0, 3, drill: 2, prep: 2), openTry(0, 3, drill: 1), camp(0, 2, drill: 6),
   test(0, 3, drill: 2, prep: 2), wait(0, -1, drill: 5),
   // 教える道
-  tBase(0, 0), tFree(0, 0), tTough(0, 0), tListen(0, 0);
+  tBase(0, 0), tFree(0, 0), tTough(0, 0), tListen(0, 0),
+  // ツアーを離れたプロの、秋
+  back(0, 3, drill: 2, prep: 2);
 
   const Stance(this.weeks, this.tire, {this.drill = 2, this.prep = 1, this.pay = 0, this.mental = 0, this.near = false});
 
@@ -118,9 +120,10 @@ extension Seasons on Career {
                 [(Stance.morning, road == Road.worker && !tired)],
               ),
             Quarter.middle => (
-                [Stance.amateur, Stance.camp, const {Road.worker: Stance.job, Road.college: Stance.study}[road] ?? Stance.bag],
+                [pro ? Stance.openTry : Stance.amateur, Stance.camp, const {Road.worker: Stance.job, Road.college: Stance.study}[road] ?? Stance.bag],
                 [(Stance.openTry, _open.fit(hero) >= 74), (Stance.family, partner >= 0)],
               ),
+            Quarter.late when pro => (const [Stance.back, Stance.cup, Stance.camp], const <(Stance, bool)>[]),
             Quarter.late => ([if (!noTest) Stance.test, Stance.cup, Stance.wait, if (noTest) Stance.job], const <(Stance, bool)>[]),
           };
     final now = [for (final (s, on) in rare) if (on) s], picked = <Stance>{usual.first};
@@ -193,7 +196,7 @@ extension Seasons on Career {
     for (var i = 0; i < n; i++) {
       final some = [for (var k = 0; k < 4; k++) Ability.values[_rng.nextInt(12)]];
       final a = some.reduce((a, b) => hero[a] <= hero[b] ? a : b);
-      hero.grow(a, hero[a] > vessel ? 1 : gainFor(a));
+      hero.grow(a, gainFor(a));
     }
   }
 
@@ -227,7 +230,7 @@ extension Seasons on Career {
         issues.clear();
       case Stance.polish:
         for (final a in hero.best) {
-          hero.grow(a, hero[a] > vessel ? 2 : gainFor(a) + 1);
+          hero.grow(a, gainFor(a) + 1);
         }
         _drill(3);
         hero.grow(Ability.mental, 3);
@@ -291,6 +294,7 @@ extension Seasons on Career {
         caddie: caddie,
         caddieBond: bond[Spend.caddie]!,
         boost: _boost + _roots(e),
+        rise: e.pass > 0 ? Event.adultRise : e.tier == EventTier.amateur ? Event.amateurRise : 0,
         burden: _burden,
         past: _past,
         parentMisses: _parentMisses,
@@ -623,13 +627,8 @@ extension Seasons on Career {
 
   int lineRankFor(bool main) => main ? keepRank : upRank;
 
-  /// 年ごとの伸びの戻りと、衰え。衰えはじめていれば true。
+  /// 年ごとの衰え。若いうちは下がらない。衰えはじめていれば true。
   bool _age() {
-    // 高い力ほど、保つのがむずかしい。経験を積むと、落ちにくくなる
-    final hold = age < 25 ? 2.3 : age < 29 ? 3 : 4;
-    for (final a in Ability.values) {
-      hero.grow(a, -((hero[a] - vessel) / hold).clamp(0, 4).round());
-    }
     // 若いうちに飛距離から、だんだんアイアン、最後に小技が落ちる。女子は2年早い
     final k = age - (hero.female ? 28 : 30);
     if (k < 0) return false;

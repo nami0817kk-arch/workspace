@@ -32,6 +32,7 @@ extension Roads on Career {
   /// 季節ごとに過ごすか。高校のあいだだけ、月ごと。
   bool get seasonal => road != Road.student;
   int get roadYears => season - roadSince + 1;
+  bool get firstPassed => records.any((r) => r.event == firstTest && r.passed);
   Event get _open => events[hero.female ? 39 : 26];
 
   // ---- 見通しと、理由 ----
@@ -40,7 +41,7 @@ extension Roads on Career {
   int get _truth {
     final e = touring ? events[(onMain ? 45 : 44) + (hero.female ? 2 : 0)] : finalTest;
     final edge = e.fit(hero) + (touring ? _boost : 0) - e.field;
-    final (sure, some) = !touring ? (-6, -12) : onMain ? (-12, -17) : (-3.5, -9.5);
+    final (sure, some) = !touring ? (0, -5) : onMain ? (-15, -19) : (-10.5, -14.5);
     return edge > sure ? 0 : edge > some ? 1 : 2;
   }
 
@@ -67,7 +68,7 @@ extension Roads on Career {
   /// 届かなかった理由を1つと、次にすること。
   String _why(Tournament t) {
     final missed = [for (final d in t.decisions) if (!d.succeeded) d.choice.option.ability];
-    if (t.gap <= 1 || t.me.skill - t.event.field > -7) return whyLuck;
+    if (t.gap <= 1 || t.me.skill - t.event.field - t.rise > -7) return whyLuck;
     if (fatigue >= 6) return whyTired;
     final a = (missed.isEmpty ? demandsOf(t.event) : missed).reduce((x, y) => hero[x] <= hero[y] ? x : y);
     final again = lastWhy == a.index;
@@ -95,7 +96,7 @@ extension Roads on Career {
 
   List<Way> _optionsFor(Cross k) => switch (k) {
         Cross.start => touring ? const [Way.dive, Way.grow, Way.campus] : const [Way.trainee, Way.worker, Way.college],
-        Cross.wall => touring ? const [Way.rebuild, Way.lastYear, Way.leave] : [noTest ? Way.again : Way.amateur, Way.rebuild, Way.teach],
+        Cross.wall => touring ? const [Way.rebuild, Way.lastYear, Way.leave] : [if (!pro) noTest ? Way.again : Way.amateur, Way.rebuild, Way.teach],
         Cross.peak => const [Way.overseas, Way.guard, Way.near],
         Cross.body => const [Way.surgery, Way.endure, Way.teach],
         Cross.home => const [Way.less, Way.together, Way.choose],
@@ -236,15 +237,27 @@ extension Roads on Career {
       Stance.cup => road == Road.college ? collegeCup : road == Road.worker ? cityCup : monthlyCup,
       Stance.amateur => amateurCup,
       Stance.openTry => _open,
-      Stance.test => firstTest,
+      // 一次に受かっていれば、次の年からは最終だけ
+      Stance.test => firstPassed ? finalTest : firstTest,
+      Stance.back => tourTrial,
       _ => null,
     };
     if (e == null) {
       _nextQuarter();
       return;
     }
-    if (e == firstTest) _testFee();
+    if (e.pass > 0) _testFee();
     final t = _enter(e);
+    // 何度目かのテストは、線に手が届く年だけ、最終日を自分で戦う
+    if (e.kind == EventKind.big && e.pass > 0) {
+      t.playFirstDay();
+      if (t.gap <= 3) {
+        t.decisions.clear();
+        tournament = t;
+        beats.add(Beat(e.name, '${eventIntro(e.note, prep, e == finalTest ? eveFinal : '')}\n\n${lineLabel(t.gap)}。', e.art, big: true));
+        return;
+      }
+    }
     if (e == amateurCup || e == _open) {
       t.playFirstDay();
       final firstTime = !records.any((r) => r.event == e);
