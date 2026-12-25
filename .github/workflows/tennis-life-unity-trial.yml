@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   size:
+    if: false # 2026-12-26 に測り終えた（圧縮後 43.1MB、うち Unity 33.3MB）
     runs-on: macos-latest
     timeout-minutes: 90
     defaults:
@@ -98,7 +99,7 @@ jobs:
       - name: 動かして撮る
         run: |
           set -euo pipefail
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,re,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if re.fullmatch(r'iPhone \d+( Pro)?', d['name'])][-1])")
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b > /dev/null
           xcrun simctl install "$ID" build/ios/iphonesimulator/Runner.app
           APP=$(plutil -extract CFBundleIdentifier raw build/ios/iphonesimulator/Runner.app/Info.plist)
