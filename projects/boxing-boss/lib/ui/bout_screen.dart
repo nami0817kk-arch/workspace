@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../game/bout.dart';
 import '../game/career.dart';
 import '../game/gym.dart';
+import '../game/gymbook.dart';
 import '../game/world.dart';
 import '../game/persona.dart';
 import '../game/fighter.dart';
@@ -24,8 +25,16 @@ import '../game/ringcraft.dart';
 import 'sound.dart';
 import 'theme.dart';
 
-/// 試合へ：見る（実況と合間の指示）か、結果だけ
+/// 試合へ。勝って結果を閉じたら、評価のお願いの番か確かめる
 Future<void> openBout(BuildContext context, GameController ctl, Offer o) async {
+  final before = ctl.game.totalWins;
+  await _openBout(context, ctl, o);
+  final wins = ctl.game.totalWins;
+  if (wins > before) await ctl.review?.afterWin(wins);
+}
+
+/// 見る（実況と合間の指示）か、結果だけ。結果を閉じるまで待つ
+Future<void> _openBout(BuildContext context, GameController ctl, Offer o) async {
   final watch = await showSheet<bool>(
     context: context,
     backgroundColor: C.surface,
@@ -69,7 +78,7 @@ Future<void> openBout(BuildContext context, GameController ctl, Offer o) async {
     }
     if (!b.over) b.runToEnd();
     final r = ctl.finishBout(o, b);
-    if (context.mounted) showResult(context, r, reasons: b.reasons());
+    if (context.mounted) await showResult(context, r, reasons: b.reasons());
     return;
   }
   await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => BoutScreen(ctl: ctl, offer: o)));
@@ -93,9 +102,9 @@ Future<bool?> _askRing(BuildContext context, Bout b) {
   );
 }
 
-void showResult(BuildContext context, FightRec r, {List<List<String>> reasons = const []}) {
+Future<void> showResult(BuildContext context, FightRec r, {List<List<String>> reasons = const []}) {
   final win = r.result == 1, draw = r.result == 0;
-  showDialog<void>(
+  return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: C.surface,

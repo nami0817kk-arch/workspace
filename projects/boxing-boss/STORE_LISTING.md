@@ -16,10 +16,12 @@
 | 項目 | 日本語 | 英語（U.S.） |
 |---|---|---|
 | 名前（30字まで） | ボクシング会長：世界王者を育てろ | Boxing Boss: Build a Champion |
-| サブタイトル（30字まで） | 下町の無名ジムから、世界のベルトへ | Run a gym. Raise a world champ |
-| キーワード（100バイトまで） | 経営,シミュレーション,ジム,スカウト,チャンピオン,セコンド,格闘技 | gym,manager,simulation,scout,trainer,fighter,corner,title,belt,offline,sports |
+| サブタイトル（30字まで） | ジム経営と選手育成のボクシングゲーム | Run a gym. Raise a world champ |
+| キーワード（100字まで） | ボクサー,シミュレーション,格闘技,格闘家,スカウト,セコンド,トレーナー,マネージャー,チャンピオン,プロボクシング,スポーツ,物語,人生,試合,王座,ベルト,オフライン,一人用,タイトルマッチ | gym,manager,simulation,scout,trainer,fighter,corner,title,belt,offline,sports |
 
-- 日本語のキーワードは93バイト、英語は77バイト。名前とサブタイトルの語（ボクシング・会長・世界王者・下町・ジム・ベルト／boxing・boss・champion・gym）はなるべくキーワードに重ねない（日本語の「ジム」は検索の量が多いので残した）。
+- 日本語の名前の下の一行とキーワードは 1.1.1 で差し替え（2026-12-25 ユーザー決定）。キーワードは98字。それまでは100バイトと数えて35字で止めていた（同じ名義のほかのアプリは100字で書いている）。入力欄で弾かれたら後ろの語から削る。英語は変えない（77バイト）。
+- 名前と下の一行の語（ボクシング・会長・世界王者・ジム・経営・選手・育成・ゲーム／boxing・boss・champion・gym）はキーワードに重ねない。
+- 差し替え前の順位（2026-12-25・日本・検索 API）：世界王者1・ボクシングジム2・ボクシング経営4・ボクシング7・格闘技10・ボクシング育成39・ボクシングゲーム87・ジム経営98・ボクサー／ボクシング選手／ボクシング物語／ボクシング人生は圏外。公開後に同じ語で測り直す
 - ホーム画面の表示名は「ボクシング会長」（`ios/Runner/Info.plist`）。
 
 ## カテゴリ・年齢
@@ -125,6 +127,7 @@ Before release, AdMob may not deliver production ads, so you may not see an ad d
 ## スクリーンショット（縦・iPhone 中型 1206x2622、日英各組）
 
 `tool/screenshots/capture_test.dart` で作る。最初の3枚が検索結果に出る。
+順番（1.1.1〜。2026-12-25 ユーザー決定）：ホーム → 星5のスカウト → 試合の合間 → 選手一覧 → ランキング → 能力 → 練習。
 撮るときの決まり（`docs/app-pitfalls.md` #4・Apple 2.3.2・2.3.7）：読み込み中の画面を撮らない。値段を写さない。実在の名称を入れない。
 課金の審査用（広告を消すが写った設定のシート）も同じ生成器で作る。
 
@@ -146,4 +149,20 @@ English:
 - Unified champions with clashing mandatories can now ask a sanctioning body to postpone. Whether it works depends on the champion's standing and your promoter ties, and they may say no.
 - Retiring fighters can now stay on as your manager or cutman. Their skill and knack reflect the career they had.
 - The scouting log now shows each signed fighter's star rating at signing next to his rating today, and marks the ones who bloomed.
+```
+
+## 1.1.1 の新機能（このバージョンの最新情報）
+
+日本語:
+
+```
+・App Store の対応言語に日本語が表示されるようにしました。
+・細かな調整をしました。
+```
+
+English:
+
+```
+- The App Store now lists Japanese as a supported language.
+- Minor adjustments.
 ```

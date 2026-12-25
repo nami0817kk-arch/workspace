@@ -24,6 +24,7 @@ import '../game/review.dart';
 import '../game/naming.dart';
 import 'sound.dart';
 import '../store/monetization.dart';
+import '../store/review_prompt.dart';
 import '../store/tickets.dart';
 import '../game/legacy.dart';
 import '../game/persona.dart';
@@ -117,6 +118,9 @@ class GameController extends ChangeNotifier {
 
   /// 全画面広告と「広告を消す」（main で本物につなぐ。テストでは無し＝広告は出ない）
   Monetization? monetization;
+
+  /// 評価のお願い（main で本物につなぐ。テストでは無し）
+  ReviewPrompt? review;
 
   /// その週に自分の選手の試合があったか（結果を見たすぐ後に広告を挟まない）
   bool get foughtThisWeek => game.history.any((r) => r.week == game.week) || game.fixtures.any((o) => o.week <= game.week);

@@ -393,3 +393,9 @@ flutter build web --release   # 画面の確認は build/web を http.server で
 - **図鑑の入門時の★と今の★**（`MetKid` に `fid`・`joinStar`・`nowStar`・`bloomed`。保存は 'fi'・'js'・'ns'・'bl'）：入門時に見立ての★と選手の番号を残し、ジムにいる間は毎週（`scoutPlusWeek` の最後）今の★と化けたかを写す。図鑑の行に「入門時→今」の★と「化けた」の札。前の版で入門した子（番号なし）は前のまま
 - テスト `test/game/v110_test.dart`
 - 釣り合い（balance_test・24回×15年）：足す前（master b775288）と後で同じ数字。お金の真ん中1.18億円（p25 0.82億・p75 1.59億）・世界王者平均2.4人（0人は2/24）・初戴冠の真ん中10年目・日本王座5つ以上24/24。自動プレイは延期とスタッフの道を使わない（王者の防衛と引退は前と同じ動き）ので、足した分の効き目は上の見込みの式とテストで押さえている
+
+## 1.1.1（2026-12-25 会話で決めた・小さい版）
+
+- **評価のお願い**（`lib/store/review_prompt.dart` の `ReviewPrompt`）：ジム通算10勝以上（`Game.totalWins`）で試合に勝ち、結果を閉じたあと、端末で1度だけ iPhone 標準の画面を頼む（`reviewAsked`）。呼ぶのは `openBout` の1か所（見た試合も結果だけも通る。そのため `showResult` は閉じるまで待つ）。出るかは OS が決め、出なくても1度と数える。テスト `test/review_prompt_test.dart`
+- **ストアの対応言語**：「英語」だけになっていたので `ios/Runner/ja.lproj`・`en.lproj` の `InfoPlist.strings` と `CFBundleLocalizations` を足した（docs/app-pitfalls.md 5番）。ホーム画面の名前は英語の端末では Boxing Boss
+- **ストアの掲載**：名前の下の一行・キーワード・画像の順番を変えた。正は `STORE_LISTING.md`。広告と課金は変えない
