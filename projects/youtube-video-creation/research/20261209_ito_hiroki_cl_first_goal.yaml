@@ -1,0 +1,129 @@
+# 取材メモ（2026年12月9日）伊藤洋輝がCLで初ゴール（今季の公式戦でも初）。ただしバイエルンはホームでスラビア・プラハに3対5（ニュースのショート。見せ方 X＝強い一言から始める。伊藤本人の言葉は取れていない）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（uefa.champions summary event=401915284、2026-12-08 20:00 UTC）: バイエルン 3-5 スラビア・プラハ。
+#       5分 伊藤（左足、PA左から。パヴロヴィッチのスルーパス）／19分 ユラーセク／40分 クビアク（頭）／45+1分 ユラーセク／
+#       45分（後半の頭）伊藤→ブラウン、ビショフ→コジョ＝エヴォラ／49分 カール／64分 クビアク／76分 オリーズ（VARで確認）／78分 スレイマン。
+#       伊藤は先発の左サイドバック（背番号21）、シュート1本・枠内1本・1得点。バイエルンはシュート23本（枠内9）・支配率71.4%、スラビアはシュート7本（枠内5）。
+#   ・フットボールチャンネル post1061645（入口、全文）: 第6節。伊藤は12/1 のDFBポカール、ヘルタ戦以来、公式戦2試合ぶりの先発。
+#       5分、パヴロヴィッチのスルーパスで左から裏へ抜け、ドリブルでPAに入り左足で「相手GKの股下を抜く」。「今季公式戦初ゴールであり、CL通算10試合目にして大会初得点」。
+#       第5節を終えてバイエルンは2勝2分1敗の勝ち点8で15位、スラビアは1分4敗の勝ち点1で35位。
+#   ・FCBinside「Desolate Defensive: Bayern kassiert historische Pleite gegen Slavia Prag」（全文）: 「Erstmals seit Dezember 2013 gegen Manchester City verloren die Münchner wieder ein Heimspiel in der Gruppen- beziehungsweise Ligaphase」。
+#       「Mit lediglich acht Punkten aus sechs Spielen droht den Bayern der Umweg über die Play-offs」。残りはマンチェスター・ユナイテッド戦とベティス戦。スラビアはCLで初めての敵地の勝利。
+#   ・FCBinside「Historisches Bayern-Debakel: Diese sechs Zahlen machen sprachlos」（全文）: 「Noch nie zuvor in seiner Vereinsgeschichte hatte der FC Bayern fünf Gegentore in einem Champions-League-Heimspiel kassiert.」
+#       2013年12月のマンC戦は「2:3」。
+#   ・FCBinside「Einzelkritik」（採点、全文。ドイツの学校の点で1が最高・6が最低）: 伊藤 3（「Starke Aktion!」）。ウルライヒ4・ウパメカノ5・キム・ミンジェ5・キミッヒ4・パヴロヴィッチ3・ディアス5・オリーズ4・カール4、ブラウン5。
+#       伊藤の交代の理由は同サイトも「wahrscheinlich（おそらく）」と推測しているだけ → 台本では理由を言わない。
+# 本人の言葉: なし。フットボールチャンネル・FCBinside・ゲキサカの一覧・ニュース検索の見出し（日本語・ドイツ語・英語）を当たった。クラブ公式（fcbayern.com）は requests が60秒でも返らず読めなかった。kicker は 403。→ X。
+#   コンパニ監督の試合後の言葉も見つからなかったので、監督の言葉は入れない。
+# 気をつけた食い違い:
+#   ・ゴールの形: ESPN は「to the centre of the goal」、フットボールチャンネルは「GKの股下を抜く」→ 台本は「キーパーの股の下を抜いて」（報道）。
+#   ・オリーズの得点: FCBinside は75分、ESPN は76分 → 分は言わない。
+#   ・「CL通算10試合目」はフットボールチャンネルだけの数字 → 確度は報道のまま。
+#   ・題材の一覧の「今季＆CL初ゴール」は、入口の記事の「今季公式戦初ゴール」「大会初得点」で引き直した。
+# 前の本との重なり: 20261206_ito_hiroki_bayern_unsung（ドイツの記者が「ひそかな勝ち組」に挙げた話）。→ 今回はこの試合の得点と結果だけ。12/6 の記者の言葉・出場時間の話は言わない。移籍の噂（ボルシアMG）は未確認なので入れない。
+# 【言わないこと】交代の理由（推測しか無い）／移籍の噂／「股抜き」を言い過ぎない（1回だけ）。
+# 写真（目で見た。3枚ともゲキサカの日本代表の写真集、©Koki NAGAHAMA/GEKISAKA。代理店の表記なし）:
+#   01＝ブラジル戦（11月）でスライディングをかわす背番号21の伊藤（463285 の4枚目）／02＝ブラジル戦のセットプレーで構える背番号21の伊藤（463283 の42枚目）／
+#   03＝パラグアイ戦（11/17）の整列で前を見る伊藤の寄り（463415 の30枚目。眉の傷で本人と確かめた）。
+#   12/6 の回で使った 463416 の11・12枚目と 463285 の7枚目、Commons のシュトゥットガルト時代の写真とは別の写真。
+#   この試合（バイエルン対スラビア）の伊藤の写真は、代理店の表記の無いものが見つからなかった（FCBinside の写真は IMAGO で、precheck が代理店として止める）。→ 代表の写真で組んだ。
+#   外したもの: FCBinside の写真（IMAGO）、フットボールチャンネルの主写真（Getty）、Commons の「Hiroki Ito-2」（2010年・別人の可能性）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [伊藤洋輝, バイエルン, スラビア・プラハ, パヴロヴィッチ]
+
+short_style: X
+short_hook_word: 10試合目の初ゴール
+short_photos:
+  - assets/images/20261209_ito_hiroki_cl_first_goal/03_v.jpg
+  - assets/images/20261209_ito_hiroki_cl_first_goal/01_v.jpg
+  - assets/images/20261209_ito_hiroki_cl_first_goal/02_v.jpg
+short_question: 伊藤洋輝のこのゴール、バイエルンの残り2試合でもう一度見られると思いますか。
+short_telops: []
+
+theme:
+  id: ito_hiroki_cl_first_goal
+  league: germany
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: 伊藤洋輝がCL初ゴール。その夜、バイエルンに起きた史上初のこと
+  hook: ""
+  question: 伊藤洋輝の初ゴールのあと、バイエルンに何が起きたのか
+  takeaway: 伊藤洋輝はチャンピオンズリーグ10試合目で初ゴール。ただしバイエルンはホームで初めて5失点し、リーグフェーズのホームでの負けは2013年12月以来。6試合で勝ち点8、残り2試合で決勝トーナメントへの道が狭まった
+
+thumbnail:
+  layout: face
+  line1: 伊藤洋輝 CL初ゴール
+  line2: その夜、クラブ史上初
+  tags: [伊藤洋輝, バイエルン]
+  photo: assets/images/20261209_ito_hiroki_cl_first_goal/03_w.jpg
+  short_photo: assets/images/20261209_ito_hiroki_cl_first_goal/03_v.jpg
+
+answer: バイエルンはホームで初めて5点を奪われ、3対5で負けた
+watch: 残りはマンチェスター・ユナイテッド戦とベティス戦
+
+sections:
+  - id: what
+    main: true
+    heading: 伊藤洋輝の初ゴールのあと、バイエルンに何が起きたのか
+    tier: 報道
+    telop: 伊藤洋輝、5分にチャンピオンズリーグ初ゴール
+    say:
+      - text: バイエルンの伊藤洋輝が、チャンピオンズリーグで初めてのゴール。
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/03_w.jpg
+      - text: 12月8日のスラビア・プラハ戦。左サイドバックで、2試合ぶりの先発でした。
+      - text: 開始5分、パヴロヴィッチのスルーパスで、左から最終ラインの裏へ。
+      - text: そのままペナルティーエリアに入り、左足。キーパーの股の下を抜きました。
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/01_w.jpg
+        emph: true
+      - text: 今季の公式戦で初めて、そして大会10試合目で初めてのゴールです。
+      - text: ところが19分、40分、そして前半の終わりに失点。
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/01_w.jpg
+      - text: 伊藤は前半で交代。後半に2点を返しましたが、
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/02_w.jpg
+      - text: さらに2点を奪われ、3対5で負けました。
+      - text: チャンピオンズリーグのホームで5点を奪われたのは、クラブ史上初めてです。
+        card: none
+        emph: true
+      - text: 伊藤の初ゴールとは裏腹に、チームは歴史に残る大敗でした。
+    official: false
+    sources:
+      - https://www.footballchannel.jp/2026/12/09/post1061645/
+      - https://www.espn.com/soccer/match/_/gameId/401915284
+      - https://fcbinside.de/2026/12/08/historische-pleite-fc-bayern-erlebt-debakel-gegen-slavia-prag/
+      - https://fcbinside.de/2026/12/08/historisches-bayern-debakel-diese-sechs-zahlen-machen-sprachlos/
+  - id: rating
+    heading: 大敗の中で、伊藤洋輝はどう見られたのか
+    tier: 報道
+    telop: ドイツの採点で伊藤は3。センターバック2人は5
+    say:
+      - text: ドイツのバイエルン専門サイトの採点は、1がいちばん良く、6がいちばん悪い点です。
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/01_w.jpg
+      - text: 伊藤は3。ゴールの場面には「力強いプレー」と書かれました。
+      - text: 一方で、センターバックの2人は、どちらも5でした。
+    official: false
+    sources:
+      - https://fcbinside.de/2026/12/08/einzelkritik-bayern-defensive-chaotisch-schwarzer-abend-fuer-stanisic/
+  - id: view
+    viewpoint: true
+    heading: この負けで、バイエルンはどこに立たされたのか
+    tier: 報道
+    telop: 1次リーグのホームの負けは2013年12月以来
+    say:
+      - text: 見立てです。今のチャンピオンズリーグは、36チームが8試合ずつ戦う方式です。
+        card: none
+      - text: 8位までが、決勝トーナメントへ直接進みます。
+      - text: バイエルンは6試合を終えて勝ち点8。届かなければ、その前にプレーオフです。
+        image: assets/images/20261209_ito_hiroki_cl_first_goal/03_w.jpg
+      - text: しかも、1次リーグのホームの試合でバイエルンが負けたのは、
+      - text: 2013年12月、マンチェスター・シティに2対3で負けて以来でした。
+      - text: 残りは、マンチェスター・ユナイテッド戦とベティス戦。
+      - text: 次は伊藤のゴールが、勝ち点につながる試合を待っています。
+    official: false
+    sources:
+      - https://fcbinside.de/2026/12/08/historische-pleite-fc-bayern-erlebt-debakel-gegen-slavia-prag/
+      - https://fcbinside.de/2026/12/08/historisches-bayern-debakel-diese-sechs-zahlen-machen-sprachlos/
