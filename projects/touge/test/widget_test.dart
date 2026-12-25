@@ -18,7 +18,7 @@ void main() {
       ..addAll(team.expand((f) => ['$f.jpg', 'cut_$f.webp', 'ride_$f.webp']))
       ..addAll(['mori', 'coach', 'agent', 'mizuno', 'boss', 'soma'].map((f) => 'cut_$f.webp'))
       ..addAll(['rival.jpg', 'me_calm_p.webp'])
-      ..addAll(['school', 'pass', 'camp', 'spring', 'autumn', 'winter', 'town', 'alps'].map((f) => 'bg_$f.jpg'));
+      ..addAll(['room', 'school', 'pass', 'camp', 'spring', 'autumn', 'winter', 'town', 'alps'].map((f) => 'bg_$f.jpg'));
     expect(used, containsAll(['core.js', 'scene.js', 'ui.js']));
     for (final f in used) {
       expect((await rootBundle.load('assets/game/$f')).lengthInBytes, greaterThan(0), reason: f);
