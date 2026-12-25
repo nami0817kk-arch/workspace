@@ -207,7 +207,7 @@ void main() {
     }
   });
 
-  test('若いうちは、力も印も下がらない', () {
+  test('若いうちは、力も段も下がらない', () {
     // 選んで打ち方を直した年などは下がるので、割合で見る
     var years = 0, worse = 0, marks = 0;
     for (var s = 0; s < 150; s++) {
@@ -229,7 +229,7 @@ void main() {
       if (power[29] != null) expect(power[29]!, greaterThan(power[18]! - 30), reason: '$s');
     }
     // ignore: avoid_print
-    print('下がった年 $worse/$years 印が下がった $marks回/150人');
+    print('下がった年 $worse/$years 段が下がった $marks回/150人');
     expect(worse / years, lessThan(.2));
     expect(marks / 150, lessThan(1.5));
   });

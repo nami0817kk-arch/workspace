@@ -139,7 +139,7 @@ Widget _club(Career c, Club x) {
         child: Column(children: [
           Image.asset(artPath('club_${x.name}'), height: 30, excludeFromSemantics: true),
           FittedBox(child: Text(x.label, style: bold(13))),
-          GradeMark(gradeOf(h.club(x)), size: 20),
+          PowerMark(h.club(x)),
         ]),
       ),
       const SizedBox(width: 8),
@@ -149,9 +149,10 @@ Widget _club(Career c, Club x) {
             Row(children: [
               SizedBox(width: 112, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(a.label, style: const TextStyle(fontSize: 13, height: 1.5)))),
               const SizedBox(width: 6),
-              Expanded(child: Meter(h[a])),
+              // 幅の狭い端末では、棒がつぶれて点になる
+              Expanded(child: LayoutBuilder(builder: (_, room) => room.maxWidth < 40 ? const SizedBox() : Meter(h[a]))),
               const SizedBox(width: 8),
-              GradeMark(gradeOf(h[a]), size: 14),
+              SizedBox(width: 42, child: Align(alignment: Alignment.centerRight, child: PowerMark(h[a], size: 14))),
             ]),
           for (final t in _shots.keys.where((t) => _shots[t] == x))
             if (h.known.contains(t)) TraitLine(t.label, t.note) else if (c.training[t] case final n?) TraitLine(t.label, trainProgress(n, Career.trainMonths)),

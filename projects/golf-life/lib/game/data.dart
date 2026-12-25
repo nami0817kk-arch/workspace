@@ -36,8 +36,9 @@ enum Club {
   static Club of(Ability a) => values.firstWhere((c) => c.abilities.contains(a));
 }
 
-/// 力の印。0が△、1が○、2が◎。物差しは一生変えない。舞台に合わせて上げると、伸びているのに印が下がる。
-int gradeOf(num value) => value >= 74 ? 2 : value >= 57 ? 1 : 0;
+/// 力の段。0がF（40未満）で、10ごとに E・D・C・B・A、90からが S。画面に出る数字で決める。
+/// 物差しは一生変えない。舞台に合わせて上げると、伸びているのに段が下がる。
+int gradeOf(num value) => (value.round() ~/ 10 - 3).clamp(0, 6);
 
 /// 体つき。
 enum Build {
