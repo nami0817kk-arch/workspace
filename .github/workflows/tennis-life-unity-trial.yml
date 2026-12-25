@@ -59,3 +59,50 @@ jobs:
           du -sh Runner.app "$RUNNER_TEMP/Stripped.app"
           pack "$RUNNER_TEMP/Stripped.app" 全体
           pack "$RUNNER_TEMP/Stripped.app/Frameworks/UnityFramework.framework" Unityの部分
+
+  # シミュレーターで動かし、映るかを絵で確かめる（速さはここでは測れない）
+  show:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: projects/tennis-life-unity-trial
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+      - run: mkdir -p assets && cp ../tennis-life/assets/match.html assets/ && flutter pub get
+      - name: Unity の部分を作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd ios
+          gh release download unity-trial --repo "$GITHUB_REPOSITORY" --pattern unityLibrary-sim.tar.gz
+          tar xzf unityLibrary-sim.tar.gz && rm unityLibrary-sim.tar.gz && chmod -R u+x unityLibrary
+          xcodebuild -project unityLibrary/Unity-iPhone.xcodeproj -target UnityFramework -configuration Release -sdk iphonesimulator -arch arm64 \
+            SYMROOT="$RUNNER_TEMP/unity" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/unity.log" 2>&1 || { grep -E "error:|Undefined|fatal" "$RUNNER_TEMP/unity.log" | head -40; tail -30 "$RUNNER_TEMP/unity.log"; exit 1; }
+          mkdir -p UnityBuilt && cp -R "$RUNNER_TEMP/unity/Release-iphonesimulator/UnityFramework.framework" UnityBuilt/
+      - run: flutter build ios --simulator --debug
+      - name: 動かして撮る
+        run: |
+          set -euo pipefail
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" build/ios/iphonesimulator/Runner.app
+          APP=$(plutil -extract CFBundleIdentifier raw build/ios/iphonesimulator/Runner.app/Info.plist)
+          xcrun simctl launch --console-pty "$ID" "$APP" > "$RUNNER_TEMP/app.log" 2>&1 &
+          mkdir -p shots
+          for i in 1 2 3; do sleep 25; xcrun simctl io "$ID" screenshot "shots/sim$i.png"; done
+          grep -aiE "unity|error|exception|crash" "$RUNNER_TEMP/app.log" | head -40 || true
+          xcrun simctl spawn "$ID" launchctl list | grep -i "$APP" || { echo "::error::アプリが落ちている"; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: unity-trial-shots
+          path: projects/tennis-life-unity-trial/shots/
+          retention-days: 1
