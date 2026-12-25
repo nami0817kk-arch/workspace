@@ -187,7 +187,8 @@ class _MatchScreenState extends State<MatchScreen> {
         title: Text(
           match.title.isEmpty
               ? tr('第${match.matchday}節  vs ${match.opponent.name}', 'Round ${match.matchday}  vs ${match.opponent.name}')
-              : '${match.title}  vs ${match.opponent.name}',
+              // 相手はすぐ下の対戦カードに出ている。
+              : match.title,
         ),
         automaticallyImplyLeading: false,
       ),
@@ -223,8 +224,13 @@ class _MatchScreenState extends State<MatchScreen> {
                   child: match.shootout != null
                       ? ShootoutCard(
                           match: match,
-                          onTurn: widget.controller.beginShootout,
-                          onTake: widget.controller.takePenalty,
+                          // この画面は controller を購読していない。
+                          onTurn: (turn) => setState(
+                            () => widget.controller.beginShootout(turn),
+                          ),
+                          onTake: (side) => setState(
+                            () => widget.controller.takePenalty(side),
+                          ),
                           onDone: _busy ? null : _finish,
                         )
                       : match.isFinal &&

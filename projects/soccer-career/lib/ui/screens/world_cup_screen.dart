@@ -6,6 +6,7 @@ import '../../l10n/lang.dart';
 import '../../models/career.dart';
 import '../../models/club.dart';
 import '../../models/competition.dart';
+import '../../models/season.dart' show Appearance;
 import '../../models/world_cup.dart';
 import '../../state/career_controller.dart';
 import '../club_identity.dart';
@@ -223,8 +224,15 @@ class _NextGame extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${WorldCupEngine.appearanceFor(cup).label}  '
-              '${tr('コンディション', 'Condition')} ${state.player.condition}',
+              [
+                switch (WorldCupEngine.appearanceFor(cup)) {
+                  Appearance.start => tr('先発', 'Starting'),
+                  Appearance.sub => tr('ベンチから', 'On the bench'),
+                  final other => other.label,
+                },
+                tr('コンディション', 'Condition'),
+                state.player.condition,
+              ].join('  '),
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
@@ -404,12 +412,13 @@ class _Games extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${g.scored} - ${g.conceded}'
-                      '${!g.onPenalties
-                          ? ''
-                          : g.advanced == true
-                          ? tr('（PK勝ち）', ' (won on pens)')
-                          : tr('（PK負け）', ' (lost on pens)')}',
+                      [
+                        '${g.scored} - ${g.conceded}',
+                        if (g.onPenalties)
+                          g.advanced == true
+                              ? tr('（PK勝ち）', ' (won on pens)')
+                              : tr('（PK負け）', ' (lost on pens)'),
+                      ].join(),
                       style: theme.textTheme.titleSmall,
                     ),
                   ],

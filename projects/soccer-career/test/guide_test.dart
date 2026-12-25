@@ -51,6 +51,8 @@ void main() {
       '始まりの物語',
       '同期は',
       '名場面',
+      '世界大会は4年に1度',
+      'PK戦',
     ]) {
       expect(text, contains(name), reason: name);
     }
