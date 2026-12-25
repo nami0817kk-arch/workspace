@@ -1,9 +1,12 @@
 import 'dart:math';
 
 import '../l10n/lang.dart';
+import 'pyramid.dart';
 import 'squads.dart';
+import 'club_legend.dart';
 import 'formulas.dart';
 import '../models/career.dart';
+import '../models/club_bond.dart';
 import '../models/club.dart';
 import '../models/life_event.dart';
 import '../models/news.dart';
@@ -71,7 +74,7 @@ class Newsroom {
       );
     } else if (rating != null &&
         rating >= 8.2 &&
-        !_recentlySaid(state, day, _praises, (v) => '$name$v')) {
+        !_recentlySaid(state, day, _praisesFor(state), (v) => '$name$v')) {
       items.add(
         _match(
           state,
@@ -125,6 +128,34 @@ class Newsroom {
     return items;
   }
 
+  /// 来季のリーグの顔ぶれが、どう変わったか（2.0）。
+  static NewsItem? clubsMoved(CareerState state, Pyramid next, Club club) {
+    if (club.countryId != state.club.countryId) return null;
+    final before = state.league.map((c) => c.id).toSet();
+    final tier = state.club.tier;
+    String names(Iterable<Club> clubs) =>
+        clubs.map((c) => c.name).join(tr('、', ', '));
+    final came = [
+      for (final c in next.league(club.countryId, tier))
+        if (!before.contains(c.id)) c,
+    ];
+    final gone = [
+      for (final c in state.league)
+        if ((next.club(c.id)?.tier ?? tier) != tier) next.club(c.id)!,
+    ];
+    if (came.isEmpty || gone.isEmpty) return null;
+    return NewsItem(
+      year: state.year + 1,
+      matchday: 0,
+      kind: NewsKind.club,
+      headline: tr('$tier部の顔ぶれが変わる', 'New faces in tier $tier'),
+      body: tr(
+        '加わるのは${names(came)}。去るのは${names(gone)}。',
+        'In come ${names(came)}. Out go ${names(gone)}.',
+      ),
+    );
+  }
+
   static const List<Say> _praises = [
     Say('、文句なしの出来', ' was faultless'),
     Say('が試合を支配した', ' ran the match'),
@@ -135,6 +166,19 @@ class Newsroom {
     Say('の一日だった', ' owned the day'),
     Say('を止められる者がいなかった', ' could not be stopped'),
   ];
+
+  /// 誘いを断って残った選手は、街の新聞の書き方が変わる（2.0）。
+  static const List<Say> _townPraises = [
+    Say('、街の誇り', ', pride of the town'),
+    Say('は今日も我らのもの', ' is still one of ours'),
+    Say('の名を子どもたちが叫ぶ', ' has the children shouting his name'),
+    Say('を、この街は知っている', ' does what this town knew he would'),
+  ];
+
+  static List<Say> _praisesFor(CareerState state) =>
+      ClubLegend.bondOf(state).has(ClubMoment.stayed)
+      ? _townPraises
+      : _praises;
 
   static const List<Say> _criticisms = [
     Say('、精彩を欠く', ' off the pace'),
@@ -206,7 +250,7 @@ class Newsroom {
   }
 
   static String _praise(CareerState state, int matchday, String name) =>
-      _vary(state, matchday, _praises, (v) => '$name$v');
+      _vary(state, matchday, _praisesFor(state), (v) => '$name$v');
 
   static String _criticism(CareerState state, int matchday, String name) =>
       _vary(state, matchday, _criticisms, (v) => '$name$v');
@@ -434,6 +478,8 @@ class Newsroom {
   /// 保存もせず、毎回同じ相手が「ダービー」になる。
   static bool _isDerby(Club a, Club b) {
     if (a.countryId != b.countryId || a.tier != b.tier) return false;
+    // 部が入れ替わるので、元が同じ部のクラブどうしだけを見る（2.0）。
+    if (a.id.split('-c').first != b.id.split('-c').first) return false;
     final left = _indexOf(a.id);
     final right = _indexOf(b.id);
     if (left < 0 || right < 0) return false;

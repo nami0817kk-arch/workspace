@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../game/club_legend.dart';
 import '../../l10n/lang.dart';
 import '../../models/challenge.dart';
 import '../../models/club.dart';
@@ -436,6 +437,8 @@ class _LegendCard extends StatelessWidget {
                     style: muted,
                   ),
                 Text(tr('引退後: ${legend.secondCareer.label}', 'After football: ${legend.secondCareer.label}'), style: muted),
+                if (legend.home case final home?)
+                  Text(ClubLegend.honourLine(home), style: muted),
                 if (records.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Wrap(

@@ -669,6 +669,10 @@ Future<Career> runCareer(
     await controller.advanceSeason(
       accepted: accepted,
       offseason: style.offseason,
+      declined: [
+        for (final o in offers)
+          if (o != accepted) o,
+      ],
     );
   }
 

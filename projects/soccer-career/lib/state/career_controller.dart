@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/save_repository.dart';
 import '../game/career_engine.dart';
+import '../game/club_legend.dart';
 import '../game/formulas.dart';
 import '../game/match_engine.dart';
 import '../game/dependencies.dart';
@@ -265,6 +266,11 @@ class CareerController extends ChangeNotifier {
     state.highlights = Highlight.add(state.highlights, fresh);
   }
 
+  void _record(CareerState state, ClubScenes made) {
+    _publish(state, made.news);
+    _remember(state, made.scenes);
+  }
+
   /// 名場面を自分で選んで残す／外す。残せるのは [Highlight.shown] つまで。
   Future<void> toggleHighlight(Highlight target) async {
     final state = _state;
@@ -422,6 +428,7 @@ class CareerController extends ChangeNotifier {
         promised: state.promise != null,
         lowCondition: state.player.condition < Formulas.lowConditionForEvents,
         rivalBeat: state.rival?.beat,
+        clubMoment: ClubLegend.waiting(state),
       );
       // 返事を待っている打診は、抽選を待たずに出す。
       final waiting = _life.offerWaiting(context);
@@ -449,6 +456,9 @@ class CareerController extends ChangeNotifier {
         values: {
           // **もらう額を伏せない。** 受ければ疲労とコンディションを払う。
           '<sponsorAnnual>': '${state.sponsorOffer?.annual ?? 0}',
+          '<club>': state.club.name,
+          '<guests>': ClubLegend.guests(state),
+          ...ClubLegend.songMarks(state),
         },
       );
     }
@@ -560,6 +570,12 @@ class CareerController extends ChangeNotifier {
           weight: 14,
         );
       }
+    }
+    if (event.requirement.clubMoment case final moment?) {
+      _record(
+        state,
+        ClubLegend.settle(state, moment, event.choices.indexOf(choice)),
+      );
     }
     // 外から見える節目は、見出しにも残す。
     final headline = Newsroom.lifeMoment(state, e.special);
@@ -1634,6 +1650,7 @@ class CareerController extends ChangeNotifier {
     _publish(state, Newsroom.afterMatch(state, result));
     if (result.isLeague) _maybeOfferSuperSub(state);
     _checkOrigin(state, result: result);
+    _record(state, ClubLegend.afterMatch(state, result));
     // 見せる4つに入ったときだけ知らせる。
     lastHighlight = Highlight.pick(state.highlights)
         .where((h) => h.isMatch && h.year == state.year)
@@ -2177,6 +2194,17 @@ class CareerController extends ChangeNotifier {
     }
     // 愛称はオフに付く。
     _checkOrigin(_state!);
+    // 前のクラブの横断幕に、移った先で答えさせない。残ったなら次の週にまた出る。
+    if (pendingEvent?.requirement.clubMoment != null) pendingEvent = null;
+    _record(
+      _state!,
+      ClubLegend.afterChoice(
+        state,
+        _state!,
+        loan: accepted.loan,
+        declined: declined,
+      ),
+    );
     // 監督が代わった／移籍したなら、そこにも引退させた選手が居ることがある。
     _castLegends(_state!);
     // 新しいクラブで登録メンバーに入れるかを決める。
@@ -2241,6 +2269,7 @@ class CareerController extends ChangeNotifier {
     final state = _state;
     if (state == null) return;
     final retired = _career.retire(state);
+    _record(retired, ClubLegend.atRetirement(retired));
     _state = retired;
     _inProgress = null;
     // **引退した時点で殿堂に写す。**

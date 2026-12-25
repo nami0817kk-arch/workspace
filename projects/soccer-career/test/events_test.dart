@@ -405,7 +405,7 @@ void main() {
     test('文中のしるしは、出す前に必ず埋まる', () {
       // 名前のしるし（`<mentor>` など）は前から埋めていたが、
       // 数字のしるし（`<sponsorAnnual>`）を足したので、そちらも見張る。
-      const marks = ['<sponsorAnnual>'];
+      const marks = ['<sponsorAnnual>', '<club>', '<guests>'];
       for (final event in LifeEvents.catalogue) {
         for (final mark in marks) {
           if (!event.body.contains(mark)) continue;

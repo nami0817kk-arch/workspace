@@ -9,6 +9,7 @@ import '../models/entourage.dart';
 import '../models/news.dart';
 import 'formulas.dart';
 import 'newsroom.dart';
+import 'pyramid.dart';
 import 'squads.dart';
 import 'world.dart';
 
@@ -97,7 +98,9 @@ class Acquaintances {
     List<Acquaintance> people, {
     required int year,
     required Club nextClub,
+    Pyramid? world,
   }) {
+    final clubs = world ?? Pyramid.base;
     final next = <Acquaintance>[];
     final events = <({int priority, NewsItem item})>[];
     for (final a in people) {
@@ -134,9 +137,9 @@ class Acquaintances {
       overall = overall.clamp(30, 94);
 
       var clubId = a.clubId;
-      final here = _club(a.clubId);
+      final here = clubs.club(a.clubId);
       if (here != null) {
-        final to = _moveFrom(here, overall, r);
+        final to = _moveFrom(here, overall, r, clubs);
         if (to != null) {
           clubId = to.id;
           final toName = World.clubNameFor(to.id) ?? to.name;
@@ -238,7 +241,12 @@ class Acquaintances {
   }
 
   /// 動くなら行き先。**同じ連盟の中**で、力に見合うクラブへ。
-  static Club? _moveFrom(Club here, int overall, Random r) {
+  static Club? _moveFrom(
+    Club here,
+    int overall,
+    Random r,
+    Pyramid world,
+  ) {
     final gap = overall - here.strength;
     final double chance;
     final bool Function(Club) fits;
@@ -258,7 +266,7 @@ class Acquaintances {
     }
     if (r.nextDouble() >= chance) return null;
     final options = [
-      for (final c in _clubsIn(World.byId(here.countryId).confederation))
+      for (final c in world.within(World.byId(here.countryId).confederation))
         if (c.id != here.id && fits(c)) c,
     ];
     if (options.isEmpty) return null;
@@ -299,31 +307,6 @@ class Acquaintances {
     headline: headline,
     body: body,
   );
-
-  static List<Club>? _all;
-
-  /// 全部の国・全部の部のクラブ。1度作れば変わらない。
-  static List<Club> get _allClubs => _all ??= [
-    for (final c in World.countries)
-      for (var t = 1; t <= c.tiers; t++) ...World.buildLeague(c.id, t),
-  ];
-
-  static Club? clubById(String id) => _club(id);
-
-  static Map<String, Club>? _byId;
-
-  static Club? _club(String id) =>
-      (_byId ??= {for (final c in _allClubs) c.id: c})[id];
-
-  static final Map<Object, List<Club>> _byConfed = {};
-
-  /// 連盟ごとのクラブ。**国を1クラブずつ引き直さない**——
-  /// 約600クラブを知り合いの数だけ回るので、毎回引くと重い。
-  static List<Club> _clubsIn(Object confederation) =>
-      _byConfed[confederation] ??= [
-        for (final c in _allClubs)
-          if (World.byId(c.countryId).confederation == confederation) c,
-      ];
 
   /// 文字列の和。`String.hashCode` は実行ごとに変わるので使わない。
   static int _hash(String s) =>

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n/lang.dart';
 import '../models/attributes.dart';
+import '../models/club_bond.dart';
 import '../models/development.dart';
 import '../models/entourage.dart';
 import '../models/life_event.dart';
@@ -76,7 +77,10 @@ class LifeEvents {
   LifeEvent? offerWaiting(LifeContext context) {
     for (final e in catalogue) {
       final r = e.requirement;
-      if ((r.needsSponsorOffer || r.needsCaptaincy || r.rivalBeat != null) &&
+      if ((r.needsSponsorOffer ||
+              r.needsCaptaincy ||
+              r.rivalBeat != null ||
+              r.clubMoment != null) &&
           r.matches(context)) {
         return e;
       }
@@ -614,23 +618,96 @@ class LifeEvents {
         ),
       ],
     ),
+    // 1つのクラブの伝説（2.0）。抽選を待たずに出る（[offerWaiting]）。
     LifeEvent(
-      id: 'chant',
-      title: Say('自分のチャントができた', 'You have your own chant'),
-      body:
-          Say('ゴール裏が、あなたの名前で歌をつくった。'
-          '試合前に、その歌がスタンドから降ってくる。', 'The stand behind the goal has made a song out of your name. It rains down before kick-off.'),
-      requirement: LifeRequirement(minFame: 40),
+      id: 'club-banner',
+      title: Say('自分の横断幕', 'Your own banner'),
+      body: Say(
+        '<club>のゴール裏に、見慣れない布が広がった。あなたの名前と、背番号。手で縫った跡がある。',
+        'A cloth you have not seen before unrolls behind the goal at <club>. Your name and your number, stitched by hand.',
+      ),
+      once: false,
+      requirement: LifeRequirement(clubMoment: ClubMoment.banner),
       choices: [
         LifeChoice(
-          label: Say('ゴール裏に応える', 'Salute the stand'),
-          outcome: Say('あの日から、ここは自分の場所になった。', 'From that day, this place is yours.'),
-          effect: LifeEffect(morale: 10, fame: 3, confidence: 1, fatigue: 2),
+          label: Say('幕の前まで歩いていく', 'Walk over to the banner'),
+          outcome: Say(
+            '布の端を持たせてもらった。思ったより重かった。',
+            'They let you hold a corner of it. It was heavier than it looked.',
+          ),
+          effect: LifeEffect(morale: 5, fatigue: 1),
         ),
         LifeChoice(
-          label: Say('照れて手を上げるだけ', 'Just raise a hand, embarrassed'),
-          outcome: Say('それでも、歌は鳴りやまなかった。', 'The singing did not stop anyway.'),
-          effect: LifeEffect(morale: 5),
+          label: Say('センターサークルから頭を下げる', 'Bow from the centre circle'),
+          outcome: Say(
+            '幕が左右に揺れた。返事のようだった。',
+            'The banner swayed from side to side, as if in answer.',
+          ),
+          effect: LifeEffect(morale: 4),
+        ),
+      ],
+    ),
+    LifeEvent(
+      id: 'chant',
+      title: Say('応援歌の言葉を選ぶ', 'Choose the words of your song'),
+      body: Say(
+        '<club>のゴール裏の代表が、紙を1枚持ってきた。「曲はできた。言葉はお前が選べ」',
+        'The leader of the stand at <club> brings a sheet of paper. We have the tune, he says. You pick the words.',
+      ),
+      once: false,
+      requirement: LifeRequirement(clubMoment: ClubMoment.chant),
+      choices: [
+        LifeChoice(
+          label: Say('「<song0>」', '"<song0>"'),
+          outcome: Say(
+            '次の試合から、点を取るたびにこの歌が降ってくる。',
+            'From the next match on, it rains down every time you score.',
+          ),
+          effect: LifeEffect(morale: 4),
+        ),
+        LifeChoice(
+          label: Say('「<song1>」', '"<song1>"'),
+          outcome: Say(
+            '次の試合から、点を取るたびにこの歌が降ってくる。',
+            'From the next match on, it rains down every time you score.',
+          ),
+          effect: LifeEffect(morale: 4),
+        ),
+        LifeChoice(
+          label: Say('「<song2>」', '"<song2>"'),
+          outcome: Say(
+            '次の試合から、点を取るたびにこの歌が降ってくる。',
+            'From the next match on, it rains down every time you score.',
+          ),
+          effect: LifeEffect(morale: 4),
+        ),
+      ],
+    ),
+    LifeEvent(
+      id: 'club-testimonial',
+      title: Say('記念試合', 'Your testimonial'),
+      body: Say(
+        '<club>で300試合。クラブが、あなたのための試合を開いてくれた。控室に懐かしい顔が並ぶ——<guests>。',
+        'Three hundred games for <club>. The club has put on a match for you. Familiar faces fill the dressing room: <guests>.',
+      ),
+      once: false,
+      requirement: LifeRequirement(clubMoment: ClubMoment.testimonial),
+      choices: [
+        LifeChoice(
+          label: Say('90分、本気でやる', 'Play it for real, all ninety minutes'),
+          outcome: Say(
+            '誰も手を抜かなかった。最後は全員が膝に手をついて笑っていた。',
+            'Nobody held back. By the end everyone was bent double and laughing.',
+          ),
+          effect: LifeEffect(morale: 6, fatigue: 2),
+        ),
+        LifeChoice(
+          label: Say('子どもたちと入れ替わって終える', 'Swap places with the kids to finish'),
+          outcome: Say(
+            '最後の10分、ピッチは背番号だらけの子どもたちで埋まった。',
+            'For the last ten minutes the pitch was full of children in your shirt.',
+          ),
+          effect: LifeEffect(morale: 4, teammates: 2),
         ),
       ],
     ),

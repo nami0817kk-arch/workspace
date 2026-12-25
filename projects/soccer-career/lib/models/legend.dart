@@ -13,6 +13,7 @@ import '../l10n/lang.dart';
 import '../game/formulas.dart';
 import 'career.dart';
 import 'challenge.dart';
+import 'club_bond.dart';
 import 'competition.dart';
 import 'life.dart';
 import 'look.dart';
@@ -100,6 +101,7 @@ class Legend {
     this.firstTier = 0,
     this.peakAge = 0,
     this.clubId = '',
+    this.home,
     required this.look,
     required this.squadNumber,
     required this.secondCareer,
@@ -114,6 +116,9 @@ class Legend {
   /// これが無いと引退した選手はテーマの色（明暗で反転する）を着てしまう。
   /// 持たせる前に引退した選手は空のままで、そのときは今までどおり。
   final String clubId;
+
+  /// 背番号を永久欠番にしたクラブ（2.0）。無ければ null。
+  final ClubBond? home;
 
   /// 引退した年と、そのときの年齢。
   final int retiredYear;
@@ -230,6 +235,9 @@ class Legend {
     return Legend(
       name: state.player.name,
       clubId: state.club.id,
+      home: state.bonds
+          .where((b) => b.has(ClubMoment.number))
+          .firstOrNull,
       positionLabel: state.player.positionLabel,
       retiredYear: state.year,
       retiredAge: state.player.age,
@@ -278,6 +286,7 @@ class Legend {
   Map<String, dynamic> toJson() => {
     'name': name,
     'clubId': clubId,
+    'home': home?.toJson(),
     'positionLabel': positionLabel,
     'retiredYear': retiredYear,
     'retiredAge': retiredAge,
@@ -310,6 +319,7 @@ class Legend {
   factory Legend.fromJson(Map<String, dynamic> json) => Legend(
     name: json['name'] as String? ?? tr('名無し', 'Unnamed'),
     clubId: json['clubId'] as String? ?? '',
+    home: ClubBond.fromJson(json['home']),
     positionLabel: json['positionLabel'] as String? ?? '',
     retiredYear: json['retiredYear'] as int? ?? 0,
     retiredAge: json['retiredAge'] as int? ?? 0,

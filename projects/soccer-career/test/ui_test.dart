@@ -955,7 +955,7 @@ void main() {
       await controller.finishSeason();
       await controller.advanceSeason(accepted: controller.renewalOffer!);
     }
-    await pumpHub(tester, controller, height: 2000);
+    await pumpHub(tester, controller, height: 2400);
     await tester.tap(find.widgetWithText(Tab, '記録'));
     await tester.pumpAndSettle();
     expect(find.text('推移'), findsOneWidget);

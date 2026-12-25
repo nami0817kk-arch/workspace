@@ -295,9 +295,9 @@ class Squad {
       final age = year - born;
       // **同じ名前が1つの名簿に2人入らないようにする。**
       // 組み合わせは 40×28 しか無いので、25人引けばぶつかる。
-      var name = _nameFor(seed + i * 977 + generation * 40009);
+      var name = nameFor(seed + i * 977 + generation * 40009);
       for (var retry = 1; players.any((p) => p.name == name); retry++) {
-        name = _nameFor(seed + i * 977 + generation * 40009 + retry * 7919);
+        name = nameFor(seed + i * 977 + generation * 40009 + retry * 7919);
       }
       players.add(
         SquadPlayer(
@@ -350,9 +350,9 @@ class Squad {
         out[i] = _fromKnown(k, year);
         continue;
       }
-      var name = _nameFor(_hash(seat) ^ 104729);
+      var name = nameFor(_hash(seat) ^ 104729);
       for (var r = 1; out.any((q) => q.name == name); r++) {
-        name = _nameFor(_hash(seat) + r * 7919);
+        name = nameFor(_hash(seat) + r * 7919);
       }
       out[i] = SquadPlayer(
         name: name,
@@ -402,7 +402,7 @@ class Squad {
   /// ずらしても、全クラブが同じだけずれる。
   static const int _epoch = 2026;
 
-  static String _nameFor(int seed) {
+  static String nameFor(int seed) {
     final random = Random(seed);
     final first = _first[random.nextInt(_first.length)].t;
     final last = _last[random.nextInt(_last.length)].t;

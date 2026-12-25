@@ -50,7 +50,7 @@ class SceneArt {
       'veteran',
     ],
     'press': ['media', 'fame', 'rival-news', 'rival-duel', 'rival-national'],
-    'supporters': ['chant', 'ultras'],
+    'supporters': ['chant', 'club-banner', 'club-testimonial', 'ultras'],
     'night': ['night-out', 'partner-dinner', 'friend', 'rival-meet', 'rival-injury'],
     'home': ['family', 'sleep', 'dm', 'mental'],
     'clinic': ['kids-clinic', 'charity'],
