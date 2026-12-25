@@ -11,11 +11,12 @@ class Highlights {
     HighlightKind kind, {
     MatchResult? result,
     int minute = 0,
+    String? clubId,
   }) => Highlight(
     kind: kind,
     year: s.year,
     age: s.player.age,
-    clubId: s.club.id,
+    clubId: clubId ?? s.club.id,
     matchday: result?.matchday ?? 0,
     opponentId: result?.opponentId ?? '',
     opponentName: result?.opponentName ?? '',

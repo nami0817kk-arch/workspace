@@ -9,6 +9,7 @@ import '../share_card.dart';
 import '../share_sheet.dart';
 import 'hall_screen.dart';
 import '../../game/formulas.dart';
+import '../../models/club_bond.dart';
 import '../../models/legend.dart';
 import '../../models/life.dart';
 import '../../state/career_controller.dart';
@@ -158,6 +159,10 @@ class _RetiredScreenState extends State<RetiredScreen> {
                   ),
                 ),
               ),
+              if (state.bonds.any((b) => b.has(ClubMoment.number))) ...[
+                const SizedBox(height: 24),
+                HonourCard(state: state),
+              ],
               if (state.highlights.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 HighlightCard(controller: controller),

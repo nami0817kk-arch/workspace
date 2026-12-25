@@ -7,6 +7,7 @@ import 'acquaintance.dart';
 import 'agent.dart';
 import 'attributes.dart';
 import 'club.dart';
+import 'club_bond.dart';
 import 'competition.dart';
 import 'cup.dart';
 import 'world_cup.dart';
@@ -52,6 +53,7 @@ class SeasonRecord {
     this.promiseKept = false,
     this.frozenOut = false,
     this.relegated = false,
+    this.cleanSheets = 0,
   });
 
   final int year;
@@ -107,6 +109,9 @@ class SeasonRecord {
   /// その季に降格したか（2026-12-04）。同じく市場が覚える。
   final bool relegated;
 
+  /// 守る選手の無失点の数（2.0）。持たせる前の季は 0。
+  final int cleanSheets;
+
   Map<String, dynamic> toJson() => {
     'year': year,
     'clubName': clubName,
@@ -130,6 +135,7 @@ class SeasonRecord {
     'promiseKept': promiseKept,
     'frozenOut': frozenOut,
     'relegated': relegated,
+    'cleanSheets': cleanSheets,
   };
 
   factory SeasonRecord.fromJson(Map<String, dynamic> json) => SeasonRecord(
@@ -165,6 +171,7 @@ class SeasonRecord {
     promiseKept: json['promiseKept'] as bool? ?? false,
     frozenOut: json['frozenOut'] as bool? ?? false,
     relegated: json['relegated'] as bool? ?? false,
+    cleanSheets: json['cleanSheets'] as int? ?? 0,
   );
 }
 
@@ -252,6 +259,7 @@ class CareerState {
     this.originGoalMet = false,
     this.originClubId = '',
     this.highlights = const [],
+    this.bonds = const [],
     this.worldCup,
     Pyramid? pyramid,
     this.yellowCards = 0,
@@ -581,6 +589,9 @@ class CareerState {
 
   /// 名場面。引退の記録映像はここから作る（2.0）。
   List<Highlight> highlights;
+
+  /// クラブごとに残した足あと（2.0）。
+  List<ClubBond> bonds;
 
   /// いまの（終わったなら直近の）世界大会。大会の年にしか動かない（2.0）。
   WorldCup? worldCup;
@@ -1049,6 +1060,7 @@ class CareerState {
     'originGoalMet': originGoalMet,
     'originClubId': originClubId,
     'highlights': [for (final h in highlights) h.toJson()],
+    'bonds': [for (final b in bonds) b.toJson()],
     'worldCup': worldCup?.toJson(),
     'pyramid': pyramid.toJson(),
     'yellowCards': yellowCards,
@@ -1227,6 +1239,10 @@ class CareerState {
       highlights: [
         for (final raw in (json['highlights'] as List? ?? const []))
           ?Highlight.fromJson(raw),
+      ],
+      bonds: [
+        for (final raw in (json['bonds'] as List? ?? const []))
+          ?ClubBond.fromJson(raw),
       ],
       worldCup: WorldCup.tryParse(json['worldCup']),
       pyramid: Pyramid.fromJson(json['pyramid']),

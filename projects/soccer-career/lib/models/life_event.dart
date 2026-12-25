@@ -5,6 +5,7 @@
 import '../l10n/lang.dart';
 import '../game/formulas.dart';
 import 'attributes.dart';
+import 'club_bond.dart';
 import 'development.dart';
 import 'entourage.dart';
 
@@ -173,7 +174,11 @@ class LifeRequirement {
     this.promised = false,
     this.lowCondition = false,
     this.rivalBeat,
+    this.clubMoment,
   });
+
+  /// クラブがこの場面を用意していること（2.0）。
+  final ClubMoment? clubMoment;
 
   /// 同期とのこの節目が、答えを待っていること。
   final RivalBeat? rivalBeat;
@@ -231,6 +236,7 @@ class LifeRequirement {
     if (promised && !c.promised) return false;
     if (lowCondition && !c.lowCondition) return false;
     if (rivalBeat != null && rivalBeat != c.rivalBeat) return false;
+    if (clubMoment != null && clubMoment != c.clubMoment) return false;
     return true;
   }
 }
@@ -252,8 +258,10 @@ class LifeContext {
     this.promised = false,
     this.lowCondition = false,
     this.rivalBeat,
+    this.clubMoment,
   });
 
+  final ClubMoment? clubMoment;
   final RivalBeat? rivalBeat;
 
 

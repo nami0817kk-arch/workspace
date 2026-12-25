@@ -3,8 +3,10 @@ import 'dart:math';
 import '../l10n/lang.dart';
 import 'pyramid.dart';
 import 'squads.dart';
+import 'club_legend.dart';
 import 'formulas.dart';
 import '../models/career.dart';
+import '../models/club_bond.dart';
 import '../models/club.dart';
 import '../models/life_event.dart';
 import '../models/news.dart';
@@ -72,7 +74,7 @@ class Newsroom {
       );
     } else if (rating != null &&
         rating >= 8.2 &&
-        !_recentlySaid(state, day, _praises, (v) => '$name$v')) {
+        !_recentlySaid(state, day, _praisesFor(state), (v) => '$name$v')) {
       items.add(
         _match(
           state,
@@ -165,6 +167,19 @@ class Newsroom {
     Say('を止められる者がいなかった', ' could not be stopped'),
   ];
 
+  /// 誘いを断って残った選手は、街の新聞の書き方が変わる（2.0）。
+  static const List<Say> _townPraises = [
+    Say('、街の誇り', ', pride of the town'),
+    Say('は今日も我らのもの', ' is still one of ours'),
+    Say('の名を子どもたちが叫ぶ', ' has the children shouting his name'),
+    Say('を、この街は知っている', ' does what this town knew he would'),
+  ];
+
+  static List<Say> _praisesFor(CareerState state) =>
+      ClubLegend.bondOf(state).has(ClubMoment.stayed)
+      ? _townPraises
+      : _praises;
+
   static const List<Say> _criticisms = [
     Say('、精彩を欠く', ' off the pace'),
     Say('は最後まで流れに入れず', ' never got into it'),
@@ -235,7 +250,7 @@ class Newsroom {
   }
 
   static String _praise(CareerState state, int matchday, String name) =>
-      _vary(state, matchday, _praises, (v) => '$name$v');
+      _vary(state, matchday, _praisesFor(state), (v) => '$name$v');
 
   static String _criticism(CareerState state, int matchday, String name) =>
       _vary(state, matchday, _criticisms, (v) => '$name$v');

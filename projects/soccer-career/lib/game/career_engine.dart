@@ -27,6 +27,7 @@ import '../models/support.dart';
 import '../models/training.dart';
 import '../models/traits.dart';
 import 'acquaintances.dart';
+import 'club_legend.dart';
 import 'rivalry.dart';
 import 'career_engine_extras.dart';
 import 'competitions.dart';
@@ -1147,7 +1148,10 @@ class CareerEngine {
     if (state.player.age >= Formulas.lastDanceAge &&
         former.isNotEmpty &&
         _random.nextDouble() < 0.4) {
-      final record = former.first;
+      // 一番深く関わったクラブを先に見る（2.0）。無ければ始まりのクラブ。
+      final home = ClubLegend.home(state)?.clubId;
+      final record =
+          former.where((h) => h.clubId == home).firstOrNull ?? former.first;
       final club =
           world.club(record.clubId) ??
           [
@@ -1437,6 +1441,7 @@ class CareerEngine {
       // 市場が覚える悪い季（2026-12-04）。
       frozenOut: state.frozenOut,
       relegated: fateOf(state) == ClubFate.relegated,
+      cleanSheets: ClubLegend.cleanSheetsOf(state),
     );
 
     // 来季の世界。話が来てから入るまでに、行き先の部がずれない。
@@ -1668,6 +1673,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       highlights: state.highlights,
+      bonds: state.bonds,
       worldCup: state.worldCup,
       pyramid: pyramid,
       rehab: state.rehab,
@@ -2066,6 +2072,7 @@ class CareerEngine {
       // 市場が覚える悪い季（2026-12-04）。
       frozenOut: state.frozenOut,
       relegated: fateOf(state) == ClubFate.relegated,
+      cleanSheets: ClubLegend.cleanSheetsOf(state),
     );
     return CareerState(
       player: state.player,
@@ -2126,6 +2133,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       highlights: state.highlights,
+      bonds: state.bonds,
       worldCup: state.worldCup,
       pyramid: state.pyramid,
       acquaintances: state.acquaintances,

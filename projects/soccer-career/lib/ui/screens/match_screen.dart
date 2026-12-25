@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../game/club_legend.dart';
 import '../../game/formulas.dart';
 import '../../game/match_engine.dart';
 import '../../game/match_target.dart';
@@ -21,6 +22,7 @@ import '../pitch_view.dart';
 import '../stat_tile.dart';
 import '../readable_width.dart';
 import '../scene_art.dart';
+import '../story_cards.dart';
 
 /// 1試合を進める画面。局面 → 結果 → 次の局面、を繰り返す。
 class MatchScreen extends StatefulWidget {
@@ -141,6 +143,12 @@ class _MatchScreenState extends State<MatchScreen> {
     ],
   );
 
+  /// 応援歌。代表戦のスタンドはクラブの歌を歌わない。
+  String? _songFor(bool international) {
+    final state = widget.controller.state;
+    return state == null || international ? null : ClubLegend.chantFor(state);
+  }
+
   Widget _body(BuildContext context) {
     final match = widget.controller.currentMatch;
     final result = _result;
@@ -154,6 +162,7 @@ class _MatchScreenState extends State<MatchScreen> {
             ? Moment.champion.asset
             : 'assets/art/scene/locker.webp',
         club: widget.controller.state?.club,
+        song: result.goals > 0 ? _songFor(result.international) : null,
         week: widget.controller.lastWeek,
         // 今節の的を達成したか。試合が終わった場所で言う。
         targetMet: widget.controller.lastTargetMet,
@@ -244,11 +253,13 @@ class _MatchScreenState extends State<MatchScreen> {
                       ? _ReadyToFinish(
                           last: _last,
                           match: match,
+                          song: _songFor(match.international),
                           onFinish: _finish,
                           busy: _busy,
                         )
                       : _ScenarioView(
                           match: match,
+                          song: _songFor(match.international),
                           note: _note,
                           last: _last,
                           seasonStart: widget.controller.state!.seasonStart,
@@ -358,7 +369,10 @@ class _ScenarioView extends StatelessWidget {
     required this.promiseReach,
     required this.onChoose,
     required this.onArm,
+    this.song,
   });
+
+  final String? song;
 
   final MatchInProgress match;
   final ScenarioResolution? last;
@@ -414,7 +428,7 @@ class _ScenarioView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (last != null) _ResolutionCard(resolution: last!, match: match),
+          if (last != null) _ResolutionCard(resolution: last!, match: match, song: song),
           if (note != null) ...[
             const SizedBox(height: 12),
             Text(note!, style: theme.textTheme.titleMedium),
@@ -1004,7 +1018,14 @@ class _OptionButton extends StatelessWidget {
 /// 今の局面の絵に前の結果を重ねると、2つの場所が混ざる。
 /// 結果は結果で、**その局面の場所**に小さなピッチを添えて出す。
 class _ResolutionCard extends StatelessWidget {
-  const _ResolutionCard({required this.resolution, required this.match});
+  const _ResolutionCard({
+    required this.resolution,
+    required this.match,
+    this.song,
+  });
+
+  /// 点を取ったあとにスタンドから降ってくる言葉。無ければ null。
+  final String? song;
 
   final ScenarioResolution resolution;
   final MatchInProgress match;
@@ -1075,6 +1096,10 @@ class _ResolutionCard extends StatelessWidget {
                         color: onColor,
                       ),
                     ),
+                    if (song != null && resolution.isGoal) ...[
+                      const SizedBox(height: 6),
+                      SongLine(song: song!, color: onColor),
+                    ],
                   ],
                 ),
               ),
@@ -1092,7 +1117,10 @@ class _ReadyToFinish extends StatelessWidget {
     required this.match,
     required this.onFinish,
     required this.busy,
+    this.song,
   });
+
+  final String? song;
 
   final ScenarioResolution? last;
   final MatchInProgress match;
@@ -1104,7 +1132,7 @@ class _ReadyToFinish extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (last != null) _ResolutionCard(resolution: last!, match: match),
+        if (last != null) _ResolutionCard(resolution: last!, match: match, song: song),
         const Spacer(),
         FilledButton(
           onPressed: busy ? null : onFinish,
@@ -1185,7 +1213,11 @@ class _MatchSummary extends StatelessWidget {
     this.highlight,
     this.art,
     this.club,
+    this.song,
   });
+
+  /// 点を取った日にだけ流れる応援歌。
+  final String? song;
 
   /// 決勝の場面（掲げる／相手の表彰を見る）。ふつうの試合は null。
   final String? art;
@@ -1239,6 +1271,16 @@ class _MatchSummary extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge,
                 ),
+                const SizedBox(height: 14),
+              ] else if (song != null) ...[
+                InkArt(
+                  asset: 'assets/art/scene/supporters.webp',
+                  club: club,
+                  aspectRatio: 3.2,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                const SizedBox(height: 10),
+                SongLine(song: song!, center: true),
                 const SizedBox(height: 14),
               ],
               Text(

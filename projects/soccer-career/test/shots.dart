@@ -38,6 +38,7 @@ import 'package:soccer_career/ui/screens/hub_screen.dart';
 import 'package:soccer_career/ui/screens/match_screen.dart';
 import 'package:soccer_career/ui/screens/season_end_screen.dart';
 import 'package:soccer_career/models/club.dart';
+import 'package:soccer_career/models/club_bond.dart';
 import 'package:soccer_career/models/competition.dart';
 import 'package:soccer_career/models/legend.dart';
 import 'package:soccer_career/models/life.dart';
@@ -501,6 +502,92 @@ void main() {
     tester.view.physicalSize = const Size(390, 2600);
     await pump(tester, RetiredScreen(controller: controller), theme);
     await dump(tester, '26-retired');
+  });
+
+  /// 1つのクラブの伝説（2.0）。10年居た形を作って写す。
+  testWidgets('legend', (tester) async {
+    await loadFont();
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final controller = await ui_test.newCareer(
+      age: 34,
+      hallRepository: ui_test.MemoryHall(),
+    );
+    final s = controller.state!;
+    s.history.addAll([
+      for (var i = 0; i < 16; i++)
+        SeasonRecord(
+          year: s.year - 16 + i,
+          clubName: s.club.name,
+          clubId: s.club.id,
+          tier: s.club.tier,
+          leaguePosition: i == 7 ? 1 : 6,
+          stats: const SeasonStats(
+            appearances: 33,
+            goals: 14,
+            assists: 6,
+            averageRating: 7.2,
+          ),
+        ),
+    ]);
+    final theme = themeFor(s.club);
+    for (final (i, moment) in [
+      ClubMoment.banner,
+      ClubMoment.chant,
+      ClubMoment.testimonial,
+    ].indexed) {
+      while (controller.pendingEvent?.requirement.clubMoment != moment) {
+        if (controller.pendingEvent case final other?) {
+          await controller.resolveEvent(other.choices.first);
+        }
+        await controller.simulateMatch();
+      }
+      tester.view.physicalSize = const Size(390, 844);
+      await pump(tester, HubScreen(controller: controller), theme);
+      await tester.tap(find.widgetWithText(Tab, tr('今週', 'Week')));
+      await tester.pumpAndSettle();
+      await dump(tester, '4$i-legend-${moment.name}');
+      await controller.resolveEvent(controller.pendingEvent!.choices.first);
+    }
+    await tester.tap(find.widgetWithText(Tab, tr('クラブ', 'Club')));
+    await tester.pumpAndSettle();
+    await dump(tester, '43-legend-club');
+
+    // 点を取った試合。応援歌が結果に流れる。
+    while (true) {
+      if (controller.pendingEvent case final e?) {
+        await controller.resolveEvent(e.choices.first);
+      }
+      await startPlayableMatch(controller);
+      final match = controller.currentMatch!;
+      await pump(
+        tester,
+        MatchScreen(key: UniqueKey(), controller: controller),
+        theme,
+      );
+      var sung = false;
+      while (!match.isFinished) {
+        final option = find
+            .text(match.current.options.last.label, skipOffstage: false)
+            .last;
+        await tester.ensureVisible(option);
+        await tester.tap(option);
+        await tester.pumpAndSettle();
+        if (find.byType(SongLine).evaluate().isNotEmpty && !sung) {
+          sung = true;
+          await dump(tester, '44-legend-song');
+        }
+      }
+      await tester.tap(find.text(tr('試合終了', 'Full time')));
+      await tester.pumpAndSettle();
+      if (!sung) continue;
+      await dump(tester, '45-legend-result');
+      break;
+    }
+    await controller.retire();
+    tester.view.physicalSize = const Size(390, 2600);
+    await pump(tester, RetiredScreen(controller: controller), theme);
+    await dump(tester, '46-legend-retired');
   });
 
   /// 世界大会と特別な決勝（2.0）。画面は `world_cup_ui_test` と同じ道で進める。

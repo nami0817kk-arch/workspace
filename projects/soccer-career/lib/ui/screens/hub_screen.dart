@@ -5,6 +5,7 @@ import '../../models/comeback.dart';
 import '../../models/attributes.dart';
 import '../../models/role.dart';
 import '../../game/eligibility.dart';
+import '../../game/club_legend.dart';
 import '../../game/dependencies.dart';
 import '../../game/formulas.dart';
 import '../../game/knacks.dart';
@@ -834,7 +835,10 @@ class _NextMatchCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          stake.description,
+                          (stake == FixtureStake.formerClub
+                                  ? ClubLegend.stakeNote(state)
+                                  : null) ??
+                              stake.description,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onTertiaryContainer,
                           ),
@@ -1302,6 +1306,10 @@ class _ClubTab extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
         children: [
           TabHeaderArt(art: TabArt.club, club: state.club),
+          if (!state.onLoan) ...[
+            FootprintCard(state: state),
+            const SizedBox(height: 16),
+          ],
           _ClubLifeCard(state: state, controller: controller),
         ],
       ),

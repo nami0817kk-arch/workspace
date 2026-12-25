@@ -113,7 +113,8 @@ void main() {
           club: target, reason: '', salary: 500, role: '主力', years: 3),
       );
       expect(next.club.name, target.name);
-      expect(next.club.tier, 2);
+      // 移った先も、夏の昇降格のあとの部で始まる（2.0）。
+      expect(next.club.tier, engine.nextPyramid(s).club(target.id)!.tier);
     });
   });
 

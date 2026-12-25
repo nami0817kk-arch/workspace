@@ -1075,6 +1075,32 @@ class Formulas {
   static const double clubDrift = 2;
   static const double clubFormDrift = 5;
 
+  /// クラブとの近さ（2.0）。季・試合・得点や無失点・優勝・残った回数を足す。
+  /// 能力にも判定にも効かない。**場面が起きる早さだけを決める。**
+  static const double bondPerSeason = 4;
+  static const double bondPerGame = 0.1;
+  static const double bondPerContribution = 0.1;
+  static const double bondPerTitle = 3;
+  static const double bondPerStay = 4;
+
+  /// 小さいクラブほど早い（強さ60で等倍）。
+  static double bondSizeFactor(int strength) =>
+      (1.6 - strength / 100).clamp(0.75, 1.25);
+
+  /// 横断幕・応援歌・街の壁画・永久欠番・銅像の線。
+  static const double bannerBond = 30;
+  static const double chantBond = 57;
+  static const double stayBond = 80;
+  static const double numberBond = 120;
+  static const double statueBond = 245;
+
+  /// 記念試合。
+  static const int testimonialGames = 300;
+
+  /// 「大きなクラブ」の線。今のクラブとの差か、それ自体の強さ。
+  static const int bigOfferGap = 4;
+  static const int bigClubStrength = 78;
+
   /// この年齢から、古巣が「最後の1年」に呼ぶことがある。
   static const int lastDanceAge = 31;
 

@@ -53,6 +53,9 @@ void main() {
       '名場面',
       '世界大会は4年に1度',
       'PK戦',
+      '永久欠番',
+      '古巣と当たる日',
+      'ほかのクラブも毎年',
     ]) {
       expect(text, contains(name), reason: name);
     }

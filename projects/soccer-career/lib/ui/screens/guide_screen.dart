@@ -902,6 +902,14 @@ final List<_GuideSection> _sections = [
     tr('同期は、同じ年に出てきた1人の選手。伸び、移り、けがをし、いつか引退する。'
         '直接当たれば通算の勝敗が残り、選んだことで宿敵にも、認め合う相手にも、親友にもなる。'
         'あなたの能力は変わらない。', 'Your old rival came through the same year as you: improves, moves, gets hurt, and one day retires. Your head-to-head record is kept, and what you choose makes the two of you nemeses, worthy opponents or close friends. Your attributes are never affected.'),
+    tr('1つのクラブに長く居ると、足あとが残る。横断幕、応援歌、記念試合。'
+        '年数だけでなく、試合・得点や無失点・優勝・誘いを断って残った回数で深まり、小さいクラブほど早い。'
+        '引退の日には、背番号が永久欠番になることも、本拠地に銅像が立つこともある。'
+        '強さは変わらない。次に起きることはクラブタブに1つだけ出る。', 'Stay at one club and you leave a mark: a banner, a song of your own, a testimonial. It deepens with games, goals or clean sheets, trophies and the offers you turned down, not years alone, and it comes sooner at a small club. On the day you retire your number may be put away for good, and once in a while a statue goes up. It never makes you stronger. The Club tab shows the one thing that comes next.'),
+    tr('古巣と当たる日は、去り方で迎えられ方が変わる。拍手のことも、口笛のこともある。'
+        '戻れば、前に居たときの年数も数える。', 'When you face an old club, how you left decides how they greet you: applause or whistles. Go back, and the years you spent there before still count.'),
+    tr('ほかのクラブも毎年、昇格し、降格し、強くなり、弱くなる。'
+        '数年前の強豪が下の部に居ることもある。', 'Other clubs go up and down too, and grow stronger or weaker every year. A giant of a few years ago may be a division below.'),
     tr('大事な場面は名場面として残る。記録タブに重いものから4つ並び、'
         '自分で選んで入れ替えられる。', 'The big moments are kept as highlights. The four weightiest are shown in the Career tab, and you can swap in your own picks.'),
     tr('どの選択肢も、1回でキャリアが決まる大きさにはしていない。'
