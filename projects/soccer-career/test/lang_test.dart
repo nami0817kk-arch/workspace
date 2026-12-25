@@ -29,6 +29,10 @@ final _ja = RegExp(r'[぀-ヿ一-鿿]');
 // `lib/l10n/lang.dart` はここに載せない——言語そのものの呼び名
 // （`'日本語'`）は訳すものではない。
 const List<String> translated = [
+  'lib/ui/film.dart',
+  'lib/ui/what_if.dart',
+  'lib/ui/screens/film_screen.dart',
+  'lib/models/crossroad.dart',
   'lib/game/club_legend.dart',
   'lib/game/pyramid.dart',
   'lib/models/club_bond.dart',

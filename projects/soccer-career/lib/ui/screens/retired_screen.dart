@@ -7,6 +7,8 @@ import '../player_portrait.dart';
 import '../readable_width.dart';
 import '../share_card.dart';
 import '../share_sheet.dart';
+import '../what_if.dart';
+import 'film_screen.dart';
 import 'hall_screen.dart';
 import '../../game/formulas.dart';
 import '../../models/club_bond.dart';
@@ -31,7 +33,13 @@ class _RetiredScreenState extends State<RetiredScreen> {
       builder: (context) => AlertDialog(
         title: Text(tr('新しいキャリアを始めますか', 'Start a new career?')),
         // 消えなくなった。ここは前の文言のままにしておくと嘘になる。
-        content: Text(tr('この選手は「これまでの選手」に残ります。', 'This player stays under Players so far.')),
+        content: Text(
+          tr('この選手は「これまでの選手」に残ります。', 'This player stays under Players so far.') +
+              // 戻る先の控えは1人ぶんだけ。始めたあとでは戻れない。
+              (widget.controller.crossroads.isEmpty
+                  ? ''
+                  : tr('「あの時の選択」には戻れなくなります。', ' You will not be able to go back to the road not taken.')),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -163,8 +171,21 @@ class _RetiredScreenState extends State<RetiredScreen> {
                 const SizedBox(height: 24),
                 HonourCard(state: state),
               ],
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => FilmScreen(legend: legend),
+                  ),
+                ),
+                icon: const Icon(Icons.movie_outlined, size: 20),
+                label: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(tr('記録映像を見る', 'Watch the career film')),
+                ),
+              ),
               if (state.highlights.isNotEmpty) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 HighlightCard(controller: controller),
               ],
               if (state.rival != null) ...[
@@ -184,16 +205,26 @@ class _RetiredScreenState extends State<RetiredScreen> {
                   ],
                 ),
               ],
+              if (state.whatIf != null ||
+                  controller.crossroads.roads.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                CrossroadsCard(controller: controller, legend: legend),
+              ],
               // **次の選手に残るもの。** 引退が終わりではないと分かる場所。
               const SizedBox(height: 24),
               Text(tr('次の選手に残すもの', 'What you leave the next player'), style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               Text(
-                tr('${controller.lastLegacyPoints}pt を残した'
-                '（通算 ${controller.hall.legacyPoints}pt）。'
+                (state.whatIf != null
+                    ? tr('もしもの人生では、点は増えない。', 'The other life leaves no points. ')
+                    // 開き直すと今回の点は分からない。0pt と嘘を書かない。
+                    : controller.lastLegacyPoints > 0
+                    ? tr('${controller.lastLegacyPoints}pt を残した。', '${controller.lastLegacyPoints}pt left behind. ')
+                    : '') +
+                tr('通算 ${controller.hall.legacyPoints}pt。'
                 '${Formulas.legacyPerPotential}ptごとに、次の選手の伸びしろが'
                 '+1される（今は+${controller.hall.potentialBonus}、'
-                '上限+${Formulas.legacyPotentialCap}）。', '${controller.lastLegacyPoints}pt left behind (${controller.hall.legacyPoints}pt in all). Every ${Formulas.legacyPerPotential}pt adds +1 to the next player ceiling (now +${controller.hall.potentialBonus}, up to +${Formulas.legacyPotentialCap}).'),
+                '上限+${Formulas.legacyPotentialCap}）。', '${controller.hall.legacyPoints}pt in all. Every ${Formulas.legacyPerPotential}pt adds +1 to the next player ceiling (now +${controller.hall.potentialBonus}, up to +${Formulas.legacyPotentialCap}).'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -354,7 +385,9 @@ class _RetiredScreenState extends State<RetiredScreen> {
     );
   }
 
-  Widget _stat(ThemeData theme, String label, String value) => Column(
+  /// 幅は等分する。英語のラベルは長く、並べるだけだと横に溢れる。
+  Widget _stat(ThemeData theme, String label, String value) => Expanded(
+    child: Column(
     children: [
       Text(
         label,
@@ -364,5 +397,6 @@ class _RetiredScreenState extends State<RetiredScreen> {
       ),
       Text(value, style: theme.textTheme.titleLarge),
     ],
+    ),
   );
 }

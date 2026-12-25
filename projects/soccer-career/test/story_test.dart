@@ -198,10 +198,9 @@ void main() {
     }
     final kept = c.crossroads;
     expect(kept.roads.length, lessThanOrEqualTo(Crossroads.keep));
-    expect(kept.snapshots.length, lessThanOrEqualTo(Crossroads.keep + 1));
     for (final r in kept.roads) {
       final back = CareerState.fromJson(
-        Crossroads.unpack(kept.snapshots[r.snapshot]!),
+        Crossroad.unpack(r.snapshot),
       );
       expect(back.player.name, '検証');
     }
@@ -210,6 +209,6 @@ void main() {
     );
     expect(jsonEncode(again.toJson()), jsonEncode(kept.toJson()));
     await c.deleteCareer();
-    expect(c.crossroads.snapshots, isEmpty);
+    expect(c.crossroads.isEmpty, isTrue);
   });
 }

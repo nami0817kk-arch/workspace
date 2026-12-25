@@ -111,6 +111,9 @@ lib/
   game/impact.dart         出た試合と出なかった試合の成績（持ち上げが見える唯一の場所）
   ui/readable_width.dart   本文を読める幅で中央に置く（広い画面用）
   ui/transfer_code.dart    引き継ぎコードの出し入れ（拠点とシーズン終了の両方から）
+  ui/what_if.dart          もしもの人生の入口と、2つの人生を並べた1枚（2.0）
+  ui/film.dart             記録映像の場面と、ある時刻の1枚（2.0）
+  share/film_writer.dart   動画の書き出しの窓口（中身は AppDelegate.swift）
   ui/screens/              選手作成・拠点・試合・シーズン終了・遊び方ガイド・広告・管理（開発用）
   monetize/                広告と課金。Web とテストでは何もしない実装に切り替わる
   dev/admin.dart           管理画面の入口フラグと操作。公開ビルドには入らない
@@ -5092,6 +5095,24 @@ https://apps.apple.com/jp/app/id6817971889
 - ⚠ 音は無い。応援歌は歌詞が1文字ずつ出るだけ。
 - ⚠ 晩年の古巣の誘いは、一番深く関わったクラブを先に見る（口笛のままなら始まりのクラブ）。
 
+### 4段目: あの時の選択をやり直す・記録映像
+
+- **もしもの人生**（`models/crossroad.dart` / `CareerController.startWhatIf` /
+  `ui/what_if.dart`）。重い分かれ道は最大5つ（`Crossroads.keep`）が自動で残り、
+  引退後に1つ選ぶとその日に戻って選ばなかったほうで始まる。
+  - **元の人生は `Crossroads.home` に控えて、いつでも戻れる**（`returnHome`）。
+    もしもで引退すると印付き（`Legend.whatIf`）で殿堂に別に残る。
+  - **殿堂の点も挑戦も増やさない。** 増やすと生き直すだけで稼げる。
+  - もしもの中では枝分かれしない。強さはその日のまま、試合は引き直し。
+  - 引き継ぎコードには分かれ道の控えが入らない（別の端末では戻れない）。
+- **記録映像**（`ui/film.dart` / `ui/screens/film_screen.dart`）。約40秒、9:16、音なし。
+  **`FilmFrame` は時刻だけで絵が決まる**ので、再生と書き出しが同じ絵になる。
+  場面を足すときも乱数や時計を読まない。2.0 より前の選手は短い版。
+  - 動画は iPhone の標準機能（`ios/Runner/AppDelegate.swift` の `FilmWriter`、
+    AVAssetWriter）で書く。依存は足していない。**書き出せなければ画像を送る**。
+  - **`HighlightKind` を足したら `Film.artFor` にも足す**（switch なので漏れると analyze で落ちる）。
+  - **⚠ Swift の側はテストでは動かない。** 実機でしか確かめられない。
+
 ## まだ無いもの
 
 - 移籍金はクラブ間の数字として表示するだけで、クラブの財政は持っていない。
@@ -5246,6 +5267,8 @@ Web版は master への push で Cloudflare Pages に自動デプロイされる
 - `test/club_legend_sim.dart` … 節目が何季目に起きるか・銅像の稀さ。**手動実行**
 - `test/final_test.dart` … 決勝が必ず決着すること、PK戦が五分前後であること
 - `test/world_cup_sim.dart` … 国の格と総合力ごとに、振っていた頃と戦ったときの勝ち上がりを並べる。**手動実行**
+- `test/what_if_test.dart` … 5種の分かれ道から戻れること、元の人生が消えないこと、点と挑戦が増えないこと、引退画面からの往復（日英）
+- `test/film_test.dart` … 映像の長さ・題・短い版・枠からのはみ出し（日英）、書き出しと、だめなときに画像を送ること
 - `test/dormant_test.dart` … 「作ってあるのに効いていない」の見張り。生活習慣がプロ意識に効くこと、移籍の窓が画面に出ること、`Habits` の判断がどれも読まれていること
 - `test/admin_test.dart` … 管理画面の入口が `kAdmin` の外に無いこと、改変の印、特性と能力の書き換え
 - `test/admin_impact_test.dart` … 「ゲームへの効き」が判定と同じ関数を読んでいること、前後の差分

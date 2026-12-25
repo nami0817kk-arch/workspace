@@ -33,6 +33,7 @@ class _FakeShareService implements ShareService {
     required String text,
     Uint8List? image,
     String fileName = 'career.png',
+    String? videoPath,
     Rect? origin,
   }) async {
     calls++;

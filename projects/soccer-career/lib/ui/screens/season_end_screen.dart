@@ -8,6 +8,7 @@ import '../readable_width.dart';
 import '../share_card.dart';
 import '../share_sheet.dart';
 import '../transfer_code.dart';
+import '../what_if.dart';
 import '../../game/career_engine.dart';
 import '../../game/squads.dart';
 import '../../models/player.dart';
@@ -425,6 +426,15 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                     ],
                   ),
                 ),
+                if (originalLifeLine(widget.controller) case final line?) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    line,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.tertiary,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Card(
                   child: Padding(

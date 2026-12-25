@@ -52,6 +52,12 @@ import 'package:soccer_career/models/season.dart';
 import 'package:soccer_career/ui/acquaintance_card.dart';
 import 'package:soccer_career/ui/share_card.dart';
 
+import 'package:soccer_career/models/crossroad.dart';
+import 'package:soccer_career/ui/film.dart';
+import 'package:soccer_career/ui/screens/film_screen.dart';
+import 'package:soccer_career/ui/what_if.dart';
+import 'film_test.dart' show legendFor;
+import 'what_if_test.dart' show retiredWithRoads;
 import 'ui_test.dart' as ui_test;
 import 'world_cup_ui_test.dart' as cup_test;
 
@@ -588,6 +594,109 @@ void main() {
     tester.view.physicalSize = const Size(390, 2600);
     await pump(tester, RetiredScreen(controller: controller), theme);
     await dump(tester, '46-legend-retired');
+  });
+
+  /// 記録映像と「もしもの人生」（2.0）。材料は `film_test` の選手。
+  testWidgets('film', (tester) async {
+    await loadFont();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final theme = themeFor(clubOfLegend(legendFor()));
+    for (final (tag, legend) in [
+      ('', legendFor()),
+      ('-old', legendFor(full: false)),
+    ]) {
+      final film = Film(legend);
+      for (final (i, s) in film.scenes.indexed) {
+        await pump(
+          tester,
+          Scaffold(
+            body: Center(
+              child: FilmFrame(
+                film: film,
+                title: Film.titlesFor(legend).first,
+                time: film.startOf(s) + s.seconds * 0.8,
+              ),
+            ),
+          ),
+          theme,
+        );
+        await dump(tester, '50-film$tag-$i-${s.beat.name}');
+      }
+    }
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: shotKey,
+        child: MaterialApp(
+          theme: theme,
+          home: FilmScreen(legend: legendFor()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await dump(tester, '51-film-screen');
+  });
+
+  testWidgets('what if', (tester) async {
+    await loadFont();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final (c, roads, _) = (await tester.runAsync(retiredWithRoads))!;
+    final theme = themeFor(c.state!.club);
+    Future<void> shot(Widget home, Finder at, String name) async {
+      await pump(tester, home, theme);
+      if (at.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          at,
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+      }
+      await tester.pumpAndSettle();
+      await dump(tester, name);
+    }
+
+    final card = find.byType(CrossroadsCard);
+    await shot(RetiredScreen(controller: c), card, '52-whatif-roads');
+    final first = c.hall.legends.first;
+    await tester.runAsync(() async {
+      await c.startWhatIf(roads[CrossroadKind.stay]!);
+      while (!c.state!.seasonFinished) {
+        await c.simulateMatch();
+      }
+    });
+    await shot(
+      SeasonEndScreen(controller: c),
+      find.text(tr('今季のお金', 'Money this season')),
+      '53-whatif-season',
+    );
+    await tester.runAsync(() async {
+      await c.advanceSeason(accepted: c.renewalOffer ?? c.offers.first);
+      await c.retire();
+    });
+    await shot(RetiredScreen(controller: c), card, '54-whatif-retired');
+    await pump(
+      tester,
+      Scaffold(
+        body: Center(
+          child: TwoLivesCard(first: first, second: c.hall.legends.first),
+        ),
+      ),
+      theme,
+    );
+    await dump(tester, '55-whatif-two-lives');
+    await shot(
+      HallScreen(controller: c),
+      find.text(tr('もしもの人生', 'The other life')),
+      '56-whatif-hall',
+    );
   });
 
   /// 世界大会と特別な決勝（2.0）。画面は `world_cup_ui_test` と同じ道で進める。
