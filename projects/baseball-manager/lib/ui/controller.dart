@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -30,6 +31,7 @@ import '../game/traits.dart';
 import 'hints.dart';
 import 'history.dart';
 import 'labels.dart';
+import 'review_prompt.dart';
 import 'backup_share.dart';
 import 'sound.dart';
 import '../monetization/monetization.dart';
@@ -39,7 +41,7 @@ const playedKey = 'baseball_manager_played_v1';
 const historyKey = 'baseball_manager_history_v1';
 
 /// 表示するバージョン(pubspec.yaml の version と合わせる)。
-const appVersion = '0.1.0';
+const appVersion = '2.0.0';
 const adminKey = 'baseball_manager_admin_v1';
 const textScaleKey = 'baseball_manager_text_scale_v1';
 const themeKey = 'baseball_manager_theme_v1';
@@ -105,10 +107,13 @@ enum MilestoneKind {
 
 /// 人生の節目。ダイアログで大きく見せる。
 class Milestone {
-  const Milestone(this.kind, this.title, this.body);
+  const Milestone(this.kind, this.title, this.body, {this.joy = false});
   final MilestoneKind kind;
   final String title;
   final String body;
+
+  /// 評価をお願いしてよい、大きな喜びか(中学以降の優勝・指名・タイトル・日本一)。
+  final bool joy;
 }
 
 /// セーブの読み書き。端末ごと(クラウド同期はしない)。
@@ -492,6 +497,7 @@ class GameController extends ChangeNotifier {
       SoundPlayer? sound,
       this.firstSteps = false,
       this.sharer,
+      this.review,
       this.money})
       : store = store ?? SaveStore(),
         _rng = rng ?? Random(),
@@ -1247,7 +1253,8 @@ class GameController extends ChangeNotifier {
       // 「ドラフトで指名された! ○○ から3位指名。」の後ろ(球団と順位)を添える。
       final detail = pick.replaceFirst('ドラフトで指名された!', '').trim();
       pending.add(Milestone(MilestoneKind.draft, 'ドラフト指名!',
-          '$nameは、プロの世界へ飛び込む。${detail.isEmpty ? '' : '\n$detail'}'));
+          '$nameは、プロの世界へ飛び込む。${detail.isEmpty ? '' : '\n$detail'}',
+          joy: true));
     }
     // 世界大会: 日本代表に選ばれた / 世界一になった
     for (final l in lines) {
@@ -1272,13 +1279,15 @@ class GameController extends ChangeNotifier {
     for (final l in lines) {
       if (l.endsWith('優勝した!')) {
         pending.add(Milestone(
-            MilestoneKind.champion, '優勝!', l.replaceFirst('優勝した!', '優勝した。')));
+            MilestoneKind.champion, '優勝!', l.replaceFirst('優勝した!', '優勝した。'),
+            joy: before != Stage.youth));
       } else if (l == 'リーグ優勝!') {
         pending.add(Milestone(MilestoneKind.champion, 'リーグ優勝!',
             '${g.proTeam ?? 'チーム'}が、ペナントレースを制した。'));
       } else if (l.contains('日本一に輝いた')) {
-        pending.add(
-            Milestone(MilestoneKind.champion, '日本一!', '日本シリーズを制して、日本一に輝いた。'));
+        pending.add(Milestone(
+            MilestoneKind.champion, '日本一!', '日本シリーズを制して、日本一に輝いた。',
+            joy: true));
       } else if (l.contains('アメリカのリーグの頂点に立った')) {
         pending
             .add(Milestone(MilestoneKind.champion, '頂点!', 'アメリカのリーグの頂点に立った。'));
@@ -1286,7 +1295,8 @@ class GameController extends ChangeNotifier {
     }
     for (final l in lines.where((l) => l.startsWith('タイトル獲得'))) {
       pending.add(Milestone(
-          MilestoneKind.title, 'タイトル獲得!', l.replaceFirst('タイトル獲得: ', '')));
+          MilestoneKind.title, 'タイトル獲得!', l.replaceFirst('タイトル獲得: ', ''),
+          joy: true));
     }
     for (final l
         in lines.where((l) => l.contains('を習得') || l.contains('のコツをつかんだ'))) {
@@ -1335,10 +1345,35 @@ class GameController extends ChangeNotifier {
     _commit();
   }
 
+  /// 評価のお願い(アプリ本体だけが渡す)。
+  final ReviewPrompt? review;
+  bool _joyful = false;
+  DateTime? _reviewAt;
+
+  /// 評価のお願いの前後か。この間は全画面広告を次の機会まで待たせる(同じ場面に重ねない)。
+  bool get _nearReview {
+    final at = _reviewAt;
+    return at != null && DateTime.now().difference(at).inSeconds < 60 ||
+        game != null &&
+            review?.canAsk(game!.teamSeed) == true &&
+            (_joyful || pending.any((m) => m.joy));
+  }
+
+  /// 大きな喜びの節目を全部閉じたら、評価をお願いする。
+  void _askReview() {
+    final g = game, r = review;
+    if (!_joyful || pending.isNotEmpty || coverOpen) return;
+    _joyful = false;
+    if (g == null || r == null || !r.canAsk(g.teamSeed)) return;
+    _reviewAt = DateTime.now();
+    unawaited(r.ask(g.teamSeed));
+  }
+
   /// 見せ終わった節目を1つ取り除く。
   void dismissMilestone() {
-    if (pending.isNotEmpty) pending.removeAt(0);
+    if (pending.isNotEmpty && pending.removeAt(0).joy) _joyful = true;
     notifyListeners();
+    _askReview();
     _resumeAutoYear();
   }
 
@@ -1659,13 +1694,16 @@ class GameController extends ChangeNotifier {
       if (_adAge >= 0 && age == _adAge + 1) _adDueAge = age;
       _adAge = age;
       // 出来事・進路の選択中は出さない(選択肢の上に広告が被さると、押し間違えで広告を開いてしまう)
-      if (_adDueAge >= 0 && g.phase == Phase.term && !coverOpen) {
+      if (_adDueAge >= 0 &&
+          g.phase == Phase.term &&
+          !coverOpen &&
+          !_nearReview) {
         final due = _adDueAge;
         _adDueAge = -1;
         // 年を進めたタップの指が広告に当たらないよう、少し置いてから出す
         Future<void>.delayed(const Duration(milliseconds: 900), () async {
           if (!identical(game, g) || g.phase == Phase.retired) return;
-          if (g.phase != Phase.term || coverOpen) {
+          if (g.phase != Phase.term || coverOpen || _nearReview) {
             _adDueAge = due; // 待つ間に選択が始まった。次に戻ったときに出す
             return;
           }

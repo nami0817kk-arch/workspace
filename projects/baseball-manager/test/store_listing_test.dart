@@ -58,6 +58,16 @@ void main() {
     expect(desc.length, lessThanOrEqualTo(4000));
   });
 
+  test('掲載画像が、iPhone と iPad で6枚ずつそろっている', () {
+    for (final dir in ['marketing/screenshots', 'marketing/screenshots/ipad']) {
+      final names = [
+        for (final f in Directory(dir).listSync().whereType<File>())
+          f.uri.pathSegments.last
+      ].where((n) => n.startsWith('0')).toList();
+      expect(names.length, 6, reason: '$dir: $names');
+    }
+  });
+
   test('提出する文面に、弾かれる記号を使っていない', () {
     final submit = section('## プロモーションテキスト', '## スクリーンショット');
     for (final ch in ['★', '■', '…', '―', '•', '—']) {
