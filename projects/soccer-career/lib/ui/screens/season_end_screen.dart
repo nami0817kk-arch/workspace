@@ -157,6 +157,7 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
       accepted: offer,
       offseason: _offseason,
       incentive: incentive,
+      declined: _offers.where((o) => o != offer).toList(),
     );
     if (!mounted) return;
     Navigator.of(context).pop();
@@ -556,7 +557,7 @@ class _SeasonEndScreenState extends State<SeasonEndScreen> {
                       offer: _offers[i],
                       player: controller.state!.player,
                       year: controller.state!.year,
-                      known: controller.state!.acquaintances,
+                      known: controller.state!.known,
                       roleNote: CareerEngine.roleNoteFor(
                         controller.state!.player.overall,
                         _offers[i].club,

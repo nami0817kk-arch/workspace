@@ -25,6 +25,7 @@ import 'package:soccer_career/models/competition.dart';
 import 'package:soccer_career/models/development.dart';
 import 'package:soccer_career/models/entourage.dart';
 import 'package:soccer_career/models/life.dart';
+import 'package:soccer_career/models/origin.dart';
 import 'package:soccer_career/models/role.dart';
 import 'package:soccer_career/models/season.dart';
 import 'package:soccer_career/models/support.dart';
@@ -335,6 +336,9 @@ Future<Career> runCareer(
 
   /// 出身国を決め打ちにする（特定の国から出られるかを測るため）。
   String? countryId,
+
+  /// 始まりの物語。null なら物語なし（2.0 より前と同じ並び）。
+  Origin? origin,
   void Function(MatchInProgress match, ScenarioOption option)? onDecision,
   void Function(int age, Attributes attributes, int overall, int mastery)?
   onWeek,
@@ -361,6 +365,7 @@ Future<Career> runCareer(
     agent: style.agent,
     traits: style.traits,
     countryId: countryId,
+    origin: origin,
   );
 
   final career = Career(style)..startOverall = controller.state!.player.overall;

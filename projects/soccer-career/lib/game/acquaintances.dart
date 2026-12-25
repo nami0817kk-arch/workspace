@@ -30,11 +30,13 @@ class Acquaintances {
     final squad = Squad.of(
       state.club,
       year: state.year,
-      known: state.acquaintances,
+      known: state.known,
     );
 
     void add(SquadPlayer? p, Bond bond, String clubId) {
       if (p == null || p.seat.isEmpty) return;
+      // 同期は `CareerState.rival` が続きを持つ。
+      if (p.seat.startsWith(Rival.seatPrefix)) return;
       if (out.any((a) => a.seat == p.seat)) return;
       out.add(
         Acquaintance(
@@ -75,7 +77,7 @@ class Acquaintances {
           final top = Squad.of(
             club,
             year: state.year,
-            known: state.acquaintances,
+            known: state.known,
           ).topScorer;
           add(top, Bond.scorer, club.id);
           break;
@@ -305,6 +307,8 @@ class Acquaintances {
     for (final c in World.countries)
       for (var t = 1; t <= c.tiers; t++) ...World.buildLeague(c.id, t),
   ];
+
+  static Club? clubById(String id) => _club(id);
 
   static Map<String, Club>? _byId;
 

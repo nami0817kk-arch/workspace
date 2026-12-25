@@ -5,6 +5,7 @@ import '../../game/match_engine.dart';
 import '../../game/match_target.dart';
 import '../../game/newsroom.dart';
 import '../../game/scenarios.dart';
+import '../../models/highlight.dart';
 import '../../l10n/lang.dart';
 import '../../models/attributes.dart';
 import '../../models/development.dart';
@@ -94,6 +95,7 @@ class _MatchScreenState extends State<MatchScreen> {
         targetMet: widget.controller.lastTargetMet,
         streak: widget.controller.state?.targetStreak ?? 0,
         targetPoints: widget.controller.lastTargetPoints,
+        highlight: widget.controller.lastHighlight,
         // その試合について書かれた見出しがあれば、結果と一緒に見せる。
         headline: widget.controller.news
             .where((n) => n.matchday == result.matchday)
@@ -1074,7 +1076,11 @@ class _MatchSummary extends StatelessWidget {
     this.targetMet = false,
     this.streak = 0,
     this.targetPoints = 0,
+    this.highlight,
   });
+
+  /// 名場面に残ったなら、その1つ。
+  final Highlight? highlight;
 
   /// 今節の的を達成したか。
   final bool targetMet;
@@ -1118,6 +1124,19 @@ class _MatchSummary extends StatelessWidget {
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
+              if (highlight != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  tr(
+                    '名場面に残った: ${highlight!.kind.label}',
+                    'Saved to your highlights: ${highlight!.kind.label}',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: theme.colorScheme.tertiary,
+                  ),
+                ),
+              ],
               // **達成したときだけ出す。** 外した回に「外した」と
               // 言われ続けると、38試合が責められ続ける場所になる。
               if (targetMet) ...[

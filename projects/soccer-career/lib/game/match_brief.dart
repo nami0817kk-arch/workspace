@@ -10,6 +10,7 @@
 library;
 
 import '../l10n/lang.dart';
+import '../models/acquaintance.dart';
 import '../models/career.dart';
 import '../models/season.dart';
 import 'career_engine.dart';
@@ -116,15 +117,21 @@ class MatchBrief {
       // ——次節カードには余白が無い（行を足して「今の状態」が何度も
       // 画面の外に出た）。競った相手と、今度は敵として当たる。
       final faces = [
-        for (final a in state.acquaintances)
+        for (final a in state.known)
           if (!a.retired && a.clubId == opponent.id) a,
       ];
       if (faces.isNotEmpty) {
         lines.add(BriefLine(
           tr('知り合い', 'Familiar face'),
           faces
-              .map((a) => tr('${a.bond.label} ${a.name}（${a.overall}）',
-                  '${a.bond.label} ${a.name} (${a.overall})'))
+              .map((a) {
+                // 同期は、これまでの直接対決も出す。
+                final note = a.bond == Bond.intake && state.rival!.games > 0
+                    ? ' ${state.rival!.recordLabel}'
+                    : '';
+                return tr('${a.bond.label} ${a.name}（${a.overall}）$note',
+                    '${a.bond.label} ${a.name} (${a.overall})$note');
+              })
               .join(tr('・', ', ')),
         ));
       }

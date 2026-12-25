@@ -33,9 +33,9 @@ Gemini（無料版・ブラウザ）で作った白黒2色の版画風の絵。*
 | training | mentor-drill partner-drill drill-breakthrough drill-strain drill-freekick push-body push-notice tired-choice competitor-clash |
 | video | drill-video video-night |
 | locker | mentor-secret mentor-limit mentor-retire competitor-advice captain partner-trust veteran |
-| press | media fame rival-news |
+| press | media fame rival-news rival-duel rival-national |
 | supporters | chant ultras |
-| night | night-out partner-dinner friend rival-meet |
+| night | night-out partner-dinner friend rival-meet rival-injury |
 | home | family sleep dm mental |
 | clinic | kids-clinic charity |
 | agent | agent-plan agent-offer-talk sponsor boots |

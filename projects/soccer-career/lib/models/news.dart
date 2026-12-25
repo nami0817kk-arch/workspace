@@ -80,6 +80,8 @@ enum FixtureStake {
   survival(Say('残留争い', 'Relegation six-pointer'), Say('負ければ、来季は下の部で戦うことになる', 'Lose and next season is in the tier below')),
   promotion(Say('昇格争い', 'Promotion race'), Say('上に行けるかどうかが、この90分で決まる', 'Ninety minutes decide whether you go up')),
   formerClub(Say('古巣との対戦', 'Against your old club'), Say('かつての仲間と、かつてのサポーターの前で', 'In front of former teammates and former supporters')),
+  released(Say('自分を落としたクラブ', 'The club that let you go'), Say('あの日の判断が間違いだったと、見せる日', 'The day to show them they were wrong')),
+  rival(Say('同期との対決', 'Against your rival'), Say('同じ年に出てきた相手と、同じピッチに立つ', 'You share the pitch with the one from your year')),
   none(Say('', ''), Say('', ''));
 
   const FixtureStake(Say label, Say description)

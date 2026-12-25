@@ -48,6 +48,9 @@ void main() {
       '戻る道を1つ選ぶ',
       '悪い季を覚えている',
       'スーパーサブ',
+      '始まりの物語',
+      '同期は',
+      '名場面',
     ]) {
       expect(text, contains(name), reason: name);
     }

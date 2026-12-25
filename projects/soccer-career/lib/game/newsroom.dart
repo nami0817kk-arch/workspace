@@ -364,7 +364,13 @@ class Newsroom {
     if (tie != null) return tie.round.index >= CupRound.quarter.index;
 
     // 順位・因縁が絡む試合。
-    if (stakeFor(state) != FixtureStake.none) return true;
+    final stake = stakeFor(state);
+    // 同期との対決は、初めての1回だけ重い（毎回だと重い試合が増えすぎる）。
+    if (stake == FixtureStake.rival) {
+      if (state.rival!.games == 0) return true;
+    } else if (stake != FixtureStake.none) {
+      return true;
+    }
 
     // 格上との対戦。試合の中の判断が一番効く日。
     final opponent = state.opponentFor(state.matchday);
@@ -387,6 +393,9 @@ class Newsroom {
     }
     final opponent = state.opponentFor(state.matchday);
 
+    if (!state.originGoalMet && opponent.id == state.originClubId) {
+      return FixtureStake.released;
+    }
     // かつて在籍したクラブ。ここが一番効く。
     if (state.history.any((h) => h.clubName == opponent.name)) {
       return FixtureStake.formerClub;
@@ -394,13 +403,19 @@ class Newsroom {
     // 同じ街のクラブ。IDが隣り合うものを同郷として扱う。
     if (_isDerby(state.club, opponent)) return FixtureStake.derby;
 
+    final rival = state.rival;
+    final other =
+        rival != null && !rival.retired && opponent.id == rival.clubId
+        ? FixtureStake.rival
+        : FixtureStake.none;
+
     // 順位が絡む対戦。シーズンが進んでからでないと意味が無い。
     final table = state.sortedTable;
     final total = table.length;
     if (state.matchday > total ~/ 2) {
       final mine = table.indexWhere((r) => r.clubId == state.club.id);
       final theirs = table.indexWhere((r) => r.clubId == opponent.id);
-      if (mine < 0 || theirs < 0) return FixtureStake.none;
+      if (mine < 0 || theirs < 0) return other;
       if (mine < 3 && theirs < 3) {
         return state.club.tier == 1
             ? FixtureStake.titleRace
@@ -410,7 +425,7 @@ class Newsroom {
         return FixtureStake.survival;
       }
     }
-    return FixtureStake.none;
+    return other;
   }
 
   /// 同じ街のクラブか。
@@ -691,7 +706,7 @@ class ScorerRace {
             name: Squad.of(
               club,
               year: state.year,
-              known: state.acquaintances,
+              known: state.known,
             ).topScorer.name,
             clubName: club.name,
             goals: _goalsFor(club, played),

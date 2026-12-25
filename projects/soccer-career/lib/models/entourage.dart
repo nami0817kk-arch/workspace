@@ -5,7 +5,10 @@
 import '../l10n/lang.dart';
 import 'dart:math';
 
+import '../game/acquaintances.dart';
 import '../game/formulas.dart';
+import '../game/world.dart';
+import 'acquaintance.dart';
 import 'attributes.dart';
 import 'club.dart';
 import 'injury.dart';
@@ -420,25 +423,128 @@ class Teammate {
   }
 }
 
+/// 同期との節目のうち、答えを待つもの。
+enum RivalBeat { duel, national, injury }
+
+/// 同期との関係。選んだことで変わる。
+enum RivalTie {
+  nemesis(
+    Say('宿敵', 'Nemesis'),
+    Say(
+      '「最後まで、あいつにだけは負けたくなかった」',
+      'To the very end, that was the one I could not stand losing to.',
+    ),
+  ),
+  respect(
+    Say('認め合う相手', 'Worthy opponent'),
+    Say(
+      '「あいつが居なければ、ここまで来られなかった」',
+      'I would not have come this far without that rival.',
+    ),
+  ),
+  friend(
+    Say('親友', 'Close friend'),
+    Say(
+      '「次は、ピッチの外で会おう」',
+      'Next time, let us meet somewhere without a ball.',
+    ),
+  );
+
+  const RivalTie(Say label, Say farewell)
+    : _label = label,
+      _farewell = farewell;
+
+  final Say _label;
+  final Say _farewell;
+
+  String get label => _label.t;
+
+  /// どちらかが引退した日の言葉。
+  String get farewell => _farewell.t;
+}
+
 /// 同期のライバル。
 ///
 /// 同じ年に出てきた選手。別のクラブで別のキャリアを歩み、シーズンごとに
 /// 比べられる。追い抜かれると発奮する。比較対象が無いと、自分の成績が
-/// 良いのか悪いのか分からない。
+/// 良いのか悪いのか分からない。続きは `Rivalry` が決める。
 class Rival {
   const Rival({
     required this.name,
-    required this.clubName,
+    required String clubName,
     required this.overall,
     this.goals = 0,
     this.caps = 0,
-  });
+    this.clubId = '',
+    this.position = Position.cm,
+    this.countryId = '',
+    this.born = 0,
+    this.peak = 0,
+    this.retiredYear,
+    this.warmth = 0,
+    this.wins = 0,
+    this.draws = 0,
+    this.losses = 0,
+    this.beat,
+    this.met = const [],
+  }) : _clubName = clubName;
 
   final String name;
-  final String clubName;
+  final String _clubName;
   final int overall;
   final int goals;
   final int caps;
+
+  /// いま居るクラブ。2.0 より前の保存データでは空（季替わりで埋まる）。
+  final String clubId;
+  final Position position;
+  final String countryId;
+  final int born;
+  final int peak;
+  final int? retiredYear;
+
+  /// 近さ。上がれば親友、下がれば宿敵。
+  final int warmth;
+
+  /// 直接対決の通算。**自分から見た勝ち負け。**
+  final int wins;
+  final int draws;
+  final int losses;
+
+  /// 答えを待っている節目と、済んだ節目。
+  final RivalBeat? beat;
+  final List<RivalBeat> met;
+
+  String get clubName => World.clubNameFor(clubId) ?? _clubName;
+  bool get retired => retiredYear != null;
+  int get games => wins + draws + losses;
+  int ageIn(int year) => year - born;
+
+  RivalTie get tie => warmth >= 2
+      ? RivalTie.friend
+      : warmth <= -2
+      ? RivalTie.nemesis
+      : RivalTie.respect;
+
+  String get recordLabel =>
+      tr('$wins勝$draws分$losses敗', '$wins-$draws-$losses');
+
+  static const String seatPrefix = 'intake|';
+
+  /// 名簿と季替わりに渡すときの形。
+  Acquaintance get asKnown => Acquaintance(
+    seat: '$seatPrefix$name',
+    name: name,
+    position: position,
+    countryId: countryId,
+    born: born,
+    overall: overall,
+    clubId: clubId,
+    bond: Bond.intake,
+    metYear: born + 17,
+    ceiling: Acquaintances.ceilingOf('$name$born'),
+    retiredYear: retiredYear,
+  );
 
   static const List<Say> _names = [
     Say('ラファ・ドミンゴ', 'Rafa Domingo'),
@@ -462,16 +568,54 @@ class Rival {
   );
 
   /// 1シーズンぶん進む。伸び方は自分と関係なく決まる。
-  Rival advanced(Random random, {required String clubName}) => Rival(
-    name: name,
-    clubName: clubName,
+  ///
+  /// **本番の続きは `Rivalry.advance`。** 季替わりはこちらも必ず呼ぶ
+  /// （乱数を引く回数を変えると、その後の試合が全部ずれる）。
+  Rival advanced(Random random, {required String clubName}) => copyWith(
     overall: (overall + random.nextInt(4) - 1).clamp(40, 94),
     goals: goals + random.nextInt(14),
     caps: caps + random.nextInt(6),
   );
 
   /// 自分より先を行っているか。
-  bool leads(int myOverall) => overall > myOverall + 2;
+  bool leads(int myOverall) => !retired && overall > myOverall + 2;
+
+  Rival copyWith({
+    int? overall,
+    int? goals,
+    int? caps,
+    String? clubId,
+    Position? position,
+    String? countryId,
+    int? born,
+    int? peak,
+    int? retiredYear,
+    int? warmth,
+    int? wins,
+    int? draws,
+    int? losses,
+    RivalBeat? beat,
+    bool clearBeat = false,
+    List<RivalBeat>? met,
+  }) => Rival(
+    name: name,
+    clubName: _clubName,
+    overall: overall ?? this.overall,
+    goals: goals ?? this.goals,
+    caps: caps ?? this.caps,
+    clubId: clubId ?? this.clubId,
+    position: position ?? this.position,
+    countryId: countryId ?? this.countryId,
+    born: born ?? this.born,
+    peak: peak ?? this.peak,
+    retiredYear: retiredYear ?? this.retiredYear,
+    warmth: (warmth ?? this.warmth).clamp(-6, 6),
+    wins: wins ?? this.wins,
+    draws: draws ?? this.draws,
+    losses: losses ?? this.losses,
+    beat: clearBeat ? null : beat ?? this.beat,
+    met: met ?? this.met,
+  );
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -479,6 +623,18 @@ class Rival {
     'overall': overall,
     'goals': goals,
     'caps': caps,
+    'clubId': clubId,
+    'position': position.name,
+    'countryId': countryId,
+    'born': born,
+    'peak': peak,
+    'retiredYear': retiredYear,
+    'warmth': warmth,
+    'wins': wins,
+    'draws': draws,
+    'losses': losses,
+    'beat': beat?.name,
+    'met': [for (final m in met) m.name],
   };
 
   static Rival? fromJson(Map<String, dynamic>? json) => json == null
@@ -489,7 +645,26 @@ class Rival {
           overall: json['overall'] as int? ?? 60,
           goals: json['goals'] as int? ?? 0,
           caps: json['caps'] as int? ?? 0,
+          clubId: json['clubId'] as String? ?? '',
+          position:
+              Position.values
+                  .where((p) => p.name == json['position'])
+                  .firstOrNull ??
+              Position.cm,
+          countryId: json['countryId'] as String? ?? '',
+          born: json['born'] as int? ?? 0,
+          peak: json['peak'] as int? ?? 0,
+          retiredYear: json['retiredYear'] as int?,
+          warmth: json['warmth'] as int? ?? 0,
+          wins: json['wins'] as int? ?? 0,
+          draws: json['draws'] as int? ?? 0,
+          losses: json['losses'] as int? ?? 0,
+          beat: _beat(json['beat']),
+          met: [for (final raw in (json['met'] as List? ?? const [])) ?_beat(raw)],
         );
+
+  static RivalBeat? _beat(Object? name) =>
+      RivalBeat.values.where((b) => b.name == name).firstOrNull;
 }
 
 /// クラブの環境。練習場と医療。

@@ -6,6 +6,7 @@ import '../l10n/lang.dart';
 import '../game/formulas.dart';
 import 'attributes.dart';
 import 'development.dart';
+import 'entourage.dart';
 
 /// 出来事に出てくる人。
 ///
@@ -50,7 +51,12 @@ class LifeEffect {
     this.trainAmount = 1,
     this.insight,
     this.special = LifeSpecial.none,
+    this.rivalBond = 0,
   });
+
+  /// 同期との近さ。積もると宿敵にも親友にもなる。
+  final int rivalBond;
+
 
   final int morale;
   final int fame;
@@ -112,6 +118,8 @@ class LifeEffect {
     if (ambition != 0) tr('野心 ${_signed(ambition)}', 'Ambition ${_signed(ambition)}'),
     if (professionalism != 0) tr('プロ意識 ${_signed(professionalism)}', 'Professionalism ${_signed(professionalism)}'),
     if (temper != 0) tr('気性 ${_signed(temper)}', 'Temper ${_signed(temper)}'),
+    if (rivalBond > 0) tr('同期と近づく', 'Closer to your rival'),
+    if (rivalBond < 0) tr('同期と離れる', 'Further from your rival'),
   ];
 
   static String _signed(int v) => v > 0 ? '+$v' : '$v';
@@ -164,7 +172,12 @@ class LifeRequirement {
     this.pushingHard = false,
     this.promised = false,
     this.lowCondition = false,
+    this.rivalBeat,
   });
+
+  /// 同期とのこの節目が、答えを待っていること。
+  final RivalBeat? rivalBeat;
+
 
   final int minAge;
   final int maxAge;
@@ -217,6 +230,7 @@ class LifeRequirement {
     if (pushingHard && !c.pushingHard) return false;
     if (promised && !c.promised) return false;
     if (lowCondition && !c.lowCondition) return false;
+    if (rivalBeat != null && rivalBeat != c.rivalBeat) return false;
     return true;
   }
 }
@@ -237,7 +251,11 @@ class LifeContext {
     this.pushingHard = false,
     this.promised = false,
     this.lowCondition = false,
+    this.rivalBeat,
   });
+
+  final RivalBeat? rivalBeat;
+
 
   final int age;
   final int fame;

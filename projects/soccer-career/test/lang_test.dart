@@ -30,6 +30,11 @@ final _ja = RegExp(r'[぀-ヿ一-鿿]');
 // （`'日本語'`）は訳すものではない。
 const List<String> translated = [
   'lib/game/match_brief.dart',
+  'lib/game/origins.dart',
+  'lib/game/rivalry.dart',
+  'lib/models/highlight.dart',
+  'lib/models/origin.dart',
+  'lib/ui/story_cards.dart',
   'lib/game/match_engine.dart',
   'lib/game/match_target.dart',
   'lib/game/career_engine.dart',

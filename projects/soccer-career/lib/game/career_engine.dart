@@ -16,6 +16,7 @@ import '../models/country.dart';
 import '../models/entourage.dart';
 import '../models/life.dart';
 import '../models/nationality.dart';
+import '../models/origin.dart';
 import '../models/personality.dart';
 import '../models/look.dart';
 import '../models/physique.dart';
@@ -26,6 +27,7 @@ import '../models/support.dart';
 import '../models/training.dart';
 import '../models/traits.dart';
 import 'acquaintances.dart';
+import 'rivalry.dart';
 import 'career_engine_extras.dart';
 import 'competitions.dart';
 import 'eligibility.dart';
@@ -184,6 +186,10 @@ class CareerEngine {
 
     /// 今回狙うと宣言した挑戦。
     String? declaredChallenge,
+
+    /// 始まりの物語。**選んだときだけ余分に乱数を引く**
+    /// （null のときの並びを変えない）。
+    Origin? origin,
   }) {
     final home = countryId == null
         ? World.randomHome(_random)
@@ -192,12 +198,26 @@ class CareerEngine {
     //
     // 16〜17歳で始めた選手は育成年代の扱いで、一番下の部から。
     // 遠回りだが、その分だけ長く伸びる時間がある。
+    // 単身海外なら、格の近い別の国で始める（労働許可の要らない国だけ）。
+    var host = home;
+    if (origin == Origin.abroad) {
+      final near = [
+        for (final c in World.countries)
+          if (c.id != home.id &&
+              c.permitRule.required == 0 &&
+              (c.prestige - home.prestige).abs() <= 1)
+            c,
+      ];
+      if (near.isNotEmpty) host = near[_random.nextInt(near.length)];
+    }
     final tier = age <= Formulas.youthAge
-        ? home.tiers
-        : (home.tiers >= 2 ? 2 : 1);
-    final league = World.buildLeague(home.id, tier);
+        ? host.tiers
+        : (host.tiers >= 2 ? 2 : 1);
+    final league = World.buildLeague(host.id, tier);
     // 下位3クラブのどれかに所属。最初から強豪だと成り上がる余地がない。
-    final club = league[league.length - 1 - _random.nextInt(3)];
+    var club = league[league.length - 1 - _random.nextInt(3)];
+    final strongest = league.reduce((a, b) => b.strength > a.strength ? b : a);
+    if (origin == Origin.powerhouse) club = strongest;
     final attributes = _startingAttributes(position, age, tweaks: tweaks);
     final overall = attributes.overallFor(position);
     // そのポジションで意味を持つ特性からだけ引く。
@@ -236,12 +256,14 @@ class CareerEngine {
       salary: salaryFor(
         overall: overall,
         tier: club.tier,
-        prestige: home.prestige,
+        prestige: host.prestige,
       ),
       contractYears: extras.rollContractYears(),
-      countryId: home.id,
+      countryId: host.id,
       objective: extras.objectiveFor(player: player, club: club),
       declaredChallenge: declaredChallenge,
+      origin: origin,
+      originClubId: origin == Origin.released ? strongest.id : '',
       squadNumber: squadNumber ?? squadNumberFor(position, _random),
       // 最初から練習している状態で始める。休養が既定だと、育成タブを
       // 開かない人は何も伸びないまま1年が過ぎる。
@@ -286,8 +308,45 @@ class CareerEngine {
     );
     started
       ..competitor = mates.competitor
-      ..partner = mates.partner;
+      ..partner = mates.partner
+      ..rival = Rivalry.enroll(
+        started.rival!,
+        position: position,
+        countryId: home.id,
+        age: age,
+        year: started.year,
+        // 同期は一足先に1部のクラブへ。初めて当たるのは数年後になる
+        // （自分を落としたクラブに残った相手だけは、同じリーグに居る）。
+        league: origin == Origin.released
+            ? league
+            : World.buildLeague(host.id, 1),
+        myClubId: club.id,
+        clubId: started.originClubId,
+      );
+    _applyOrigin(started);
     return started;
+  }
+
+  /// 始まりの物語の、開始時の違い。能力には触らない。
+  void _applyOrigin(CareerState s) {
+    switch (s.origin) {
+      case null:
+      case Origin.powerhouse:
+        break;
+      case Origin.townStar:
+        s.squadNumber = 10;
+        s.reputation = s.reputation.copyWith(fame: Formulas.originFameLow);
+      case Origin.released:
+        s.relations = const Relations(manager: Formulas.originLowTrust);
+      case Origin.abroad:
+        s.reputation = s.reputation.copyWith(fame: Formulas.originFameMid);
+        s.relations = const Relations(teammates: Formulas.originStranger);
+      case Origin.comeback:
+        s.rehabWatch = Formulas.originFragileMatches;
+        s.partner = s.partner?.withSynergy(Formulas.originSynergy);
+      case Origin.starChild:
+        s.reputation = s.reputation.copyWith(fame: Formulas.originFameHigh);
+    }
   }
 
   /// 国籍を決める。2割でルーツの国籍が付き、代表を選ぶ余地が生まれる。
@@ -863,7 +922,7 @@ class CareerEngine {
       marketValue: state.reputation.marketValue,
       continentalExperience: state.continentalExperience,
       year: state.year,
-      known: state.acquaintances,
+      known: state.known,
     );
     if (!eligibility.canJoin) return const [];
     return [
@@ -1017,7 +1076,7 @@ class CareerEngine {
           marketValue: state.reputation.marketValue,
           continentalExperience: state.continentalExperience,
           year: state.year,
-          known: state.acquaintances,
+          known: state.known,
         );
         // 枠が空いていない、または許可が下りない移籍は成立しない。
         if (!eligibility.canJoin) continue;
@@ -1099,6 +1158,58 @@ class CareerEngine {
           years: 1,
         ),
       );
+    }
+
+    // 30歳を過ぎた頃、同期の居るクラブから話が来る（2.0）。
+    final mate = state.rival;
+    final mateClub =
+        mate == null ||
+            mate.retired ||
+            state.player.age < Formulas.rivalOfferFrom ||
+            state.player.age > Formulas.rivalOfferUntil ||
+            mate.clubId == state.club.id ||
+            candidates.any((c) => c.club.id == mate.clubId)
+        ? null
+        : Acquaintances.clubById(mate.clubId);
+    if (mateClub != null &&
+        mateClub.strength - state.player.overall <= Formulas.rivalOfferGap) {
+      final eligibility = Eligibility.report(
+        nationality: state.player.nationality,
+        club: mateClub,
+        origin: origin,
+        caps: state.caps,
+        professionalYears: state.professionalYears,
+        marketValue: state.reputation.marketValue,
+        continentalExperience: state.continentalExperience,
+        year: state.year,
+        known: state.known,
+      );
+      if (eligibility.canJoin) {
+        special.add(
+          TransferOffer(
+            club: mateClub,
+            reason: tr(
+              '同期の${mate!.name}が居る${mateClub.name}から。'
+                  '「同じユニフォームを着るなら、今しかない」。',
+              'From ${mateClub.name}, where your old rival ${mate.name} plays. If the two of you are ever going to wear the same shirt, it is now.',
+            ),
+            salary: _round(
+              salaryFor(
+                    overall: state.player.overall,
+                    tier: mateClub.tier,
+                    prestige: World.byId(mateClub.countryId).prestige,
+                  ) *
+                  performanceFactor(state.seasonStats) *
+                  memory.salaryFactor,
+            ),
+            role: _roleFor(state.player.overall, mateClub),
+            years: 2,
+            eligibility: eligibility,
+            fee: fee,
+            releaseClause: releaseClauseFor(state.reputation.marketValue),
+          ),
+        );
+      }
     }
 
     // 恩師が別のクラブで待っていることがある。条件は良く、起用も約束される。
@@ -1488,6 +1599,17 @@ class CareerEngine {
             lifestyle: finances.lifestyle,
           );
 
+    // 同期の続き。種から決めるので、キャリアの乱数は引かない。
+    final rivalNext = state.rival == null
+        ? null
+        : Rivalry.advance(
+            state,
+            state.rival!,
+            nextClub: resolved,
+            nextLeague: league,
+            myOverall: nextPlayer.overall,
+          );
+
     return CareerState(
       player: nextPlayer,
       club: resolved,
@@ -1525,7 +1647,14 @@ class CareerEngine {
       // **渡し忘れると毎年オフに全員忘れる**（狙いで先に踏んだ形）。
       acquaintances: carried.people,
       mentor: mates.mentor,
-      rival: state.rival?.advanced(_random, clubName: state.rival!.clubName),
+      // 乱数はこれまでと同じ場所・同じ回数で引いて捨てる（並びを変えない）。
+      rival: state.rival?.advanced(_random, clubName: '') == null
+          ? null
+          : rivalNext!.rival,
+      origin: state.origin,
+      originGoalMet: state.originGoalMet,
+      originClubId: state.originClubId,
+      highlights: state.highlights,
       rehab: state.rehab,
       mentorManager: mentorManager,
       // 契約更改か移籍なら新しい年数。ただ残っただけなら1年減る。
@@ -1575,6 +1704,7 @@ class CareerEngine {
       // 見出しはキャリアの記録。シーズンを跨いでも消さない。
       // 関わった人の続き（移籍・引退・加入）は、新しい季の頭に載せる。
       news: [
+        ...?rivalNext?.news,
         ...carried.news,
         ...state.news,
       ].take(Newsroom.keep).toList(),
@@ -1973,6 +2103,10 @@ class CareerEngine {
       partner: state.partner,
       mentor: state.mentor,
       rival: state.rival,
+      origin: state.origin,
+      originGoalMet: state.originGoalMet,
+      originClubId: state.originClubId,
+      highlights: state.highlights,
       acquaintances: state.acquaintances,
       retired: true,
     );

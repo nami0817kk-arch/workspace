@@ -150,7 +150,7 @@ class World {
       demonym: Say('日本人', 'Japanese'),
       confederation: Confederation.oriens,
       prestige: 3,
-      calendar: LeagueCalendar.springAutumn,
+      calendar: LeagueCalendar.autumnSpring,
       tierSizes: [20, 22, 20],
       // 外国人5枠。提携国の選手は枠外という、実在する仕組み。
       foreignRule: ForeignRule(

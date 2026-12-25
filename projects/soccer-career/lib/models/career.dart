@@ -12,6 +12,8 @@ import 'cup.dart';
 import '../game/cups.dart';
 import '../game/national.dart';
 import 'development.dart';
+import 'highlight.dart';
+import 'origin.dart';
 import 'entourage.dart';
 import 'life.dart';
 import 'news.dart';
@@ -244,6 +246,10 @@ class CareerState {
     this.superSubOfferYear = 0,
     this.declinedRoleYear = 0,
     this.acquaintances = const [],
+    this.origin,
+    this.originGoalMet = false,
+    this.originClubId = '',
+    this.highlights = const [],
     this.yellowCards = 0,
     this.suspension = 0,
     this.momentAttempts = const {},
@@ -550,6 +556,27 @@ class CareerState {
   /// 名簿（`Squad.of`）に渡すと、移籍した先・引退した後が名簿にも出る。
   /// 渡し忘れると「△△へ移籍」と書いたのに△△の名簿に居ない、になる。
   List<Acquaintance> acquaintances;
+
+  /// 名簿に入れる人。知り合いに、クラブの決まった同期を足したもの。
+  /// **名簿を読むときは必ずこちらを渡す。**
+  List<Acquaintance> get known {
+    final r = rival;
+    return r == null || r.clubId.isEmpty
+        ? acquaintances
+        : [...acquaintances, r.asKnown];
+  }
+
+  /// 始まりの物語（2.0）。2.0 より前から続くキャリアは null。
+  final Origin? origin;
+
+  /// 最初の目標を果たしたか。
+  bool originGoalMet;
+
+  /// 自分を落としたクラブ。[Origin.released] のときだけ入る。
+  final String originClubId;
+
+  /// 名場面。引退の記録映像はここから作る（2.0）。
+  List<Highlight> highlights;
 
   /// そのカテゴリの中で、方向に入っている詳細。
   List<Detail> focusIn(AttributeKey key) => [
@@ -1003,6 +1030,10 @@ class CareerState {
     'superSubOfferYear': superSubOfferYear,
     'declinedRoleYear': declinedRoleYear,
     'acquaintances': [for (final a in acquaintances) a.toJson()],
+    'origin': origin?.name,
+    'originGoalMet': originGoalMet,
+    'originClubId': originClubId,
+    'highlights': [for (final h in highlights) h.toJson()],
     'yellowCards': yellowCards,
     'suspension': suspension,
     'tampered': tampered,
@@ -1173,6 +1204,13 @@ class CareerState {
       declinedRoleYear: json['declinedRoleYear'] as int? ?? 0,
       // 知り合いを知らない保存データは「まだ誰とも知り合っていない」で読む。
       // 1人が壊れていても、その人だけ捨ててキャリアは壊さない。
+      origin: Origin.parse(json['origin']),
+      originGoalMet: json['originGoalMet'] as bool? ?? false,
+      originClubId: json['originClubId'] as String? ?? '',
+      highlights: [
+        for (final raw in (json['highlights'] as List? ?? const []))
+          ?Highlight.fromJson(raw),
+      ],
       acquaintances: [
         for (final raw in (json['acquaintances'] as List? ?? const []))
           ?Acquaintance.fromJson(raw),

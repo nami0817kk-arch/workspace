@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../models/origin.dart';
 import '../../l10n/lang.dart';
 import 'guide_screen.dart';
 import 'hall_screen.dart';
@@ -152,8 +153,13 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
       tweaks: _tweaks,
       traits: _traits,
       declaredChallenge: _declared?.name,
+      // おまかせなら、始めるときに1つ引く。
+      origin: _origin ?? Origin.values[Random().nextInt(Origin.values.length)],
     );
   }
+
+  /// 始まりの物語。null は「おまかせ」。
+  Origin? _origin;
 
   /// **今回狙う挑戦。** 選ばなくてもいい。
   ///
@@ -376,6 +382,11 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                       style: muted,
                     ),
                   ],
+                  const SizedBox(height: 24),
+                  _OriginCard(
+                    origin: _origin,
+                    onPick: (o) => setState(() => _origin = o),
+                  ),
                   const SizedBox(height: 24),
                   Text(tr('代理人', 'Agent'), style: theme.textTheme.labelLarge),
                   const SizedBox(height: 4),
@@ -670,6 +681,77 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
 /// 挑戦は宣言しなくても達成できる（引退した記録から静かに判定する）。
 /// ここで選ぶのは、**今回の run に形を与える**ため。達成すれば
 /// 引退時の殿堂ポイントが重くなる。選ばなくてもいい。
+/// 始まりの物語を選ぶ札（2.0）。
+class _OriginCard extends StatelessWidget {
+  const _OriginCard({required this.origin, required this.onPick});
+
+  final Origin? origin;
+  final ValueChanged<Origin?> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    Widget row(Origin? o, String title, Widget? body) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(
+        origin == o ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+        color: origin == o
+            ? theme.colorScheme.primary
+            : theme.colorScheme.outlineVariant,
+      ),
+      title: Text(title),
+      subtitle: body,
+      onTap: () => onPick(o),
+    );
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: theme.copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: const PageStorageKey('origin'),
+          title: Text(
+            tr('始まりの物語', 'How it begins'),
+            style: theme.textTheme.titleSmall,
+          ),
+          subtitle: Text(
+            origin == null
+                ? tr('おまかせ（6つから1つ）', 'Surprise me (one of six)')
+                : origin!.label,
+            style: muted,
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(
+                '強さは変わらない。違うのは主に最初の1年と、最初の目標。',
+                'None is stronger. What changes is mostly the first year, and your first goal.',
+              ),
+              style: muted,
+            ),
+            row(null, tr('おまかせ', 'Surprise me'), null),
+            for (final o in Origin.values)
+              row(
+                o,
+                o.label,
+                Text(
+                  tr(
+                    '良い: ${o.good}\nつらい: ${o.hard}\n目標: ${o.goal}',
+                    'Good: ${o.good}\nHard: ${o.hard}\nGoal: ${o.goal}',
+                  ),
+                  style: muted,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _DeclareCard extends StatelessWidget {
   const _DeclareCard({
     required this.hall,

@@ -48,6 +48,7 @@ import '../training_sheet.dart';
 import '../transfer_code.dart';
 import '../../dev/admin.dart';
 import '../../feedback/review_prompt.dart';
+import '../story_cards.dart';
 import '../../l10n/lang.dart';
 import '../../monetize/monetization.dart';
 import 'admin_screen.dart';
@@ -533,6 +534,10 @@ class _MatchTab extends StatelessWidget {
         // あった。休むか押すかを決める材料が、読み物の下に埋もれていた。
         _StatusCard(state: state, injuryChance: controller.injuryChanceNow),
         const SizedBox(height: 16),
+        if (state.origin != null && !state.originGoalMet) ...[
+          OriginGoalCard(state: state),
+          const SizedBox(height: 16),
+        ],
         if (controller.news.isNotEmpty) ...[
           _NewsCard(news: controller.news.take(3).toList()),
           const SizedBox(height: 16),
@@ -2592,7 +2597,7 @@ class _ClubLifeCard extends StatelessWidget {
                         final squad = Squad.of(
                           state.club,
                           year: state.year,
-                          known: state.acquaintances,
+                          known: state.known,
                         );
                         final ahead = squad.aheadOf(
                           state.player.position,
@@ -5131,6 +5136,14 @@ class _CareerTab extends StatelessWidget {
             const SizedBox(height: 16),
             if (state.news.isNotEmpty) ...[
               _NewsCard(news: state.news, title: tr('これまでの話題', 'The story so far'), limit: 12),
+              const SizedBox(height: 16),
+            ],
+            if (state.highlights.isNotEmpty) ...[
+              HighlightCard(controller: controller),
+              const SizedBox(height: 16),
+            ],
+            if (state.rival != null) ...[
+              RivalryCard(state: state),
               const SizedBox(height: 16),
             ],
             // 関わった人のいま（2026-11-22）。見出しは毎季2〜3本しか

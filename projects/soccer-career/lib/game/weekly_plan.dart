@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../l10n/lang.dart';
+import 'origins.dart';
 import '../models/career.dart';
 import '../models/development.dart';
 import '../models/objective.dart';
@@ -170,7 +171,11 @@ class SelectionOutlook {
     this.debut = false,
     this.outOfSquad = false,
     this.frozenOut = false,
+    this.reserve = false,
   });
+
+  /// 強豪ユースの控えとして、まだ途中からしか出られないか。
+  final bool reserve;
 
   /// 見込み。ローテーションで前後するので「必ず」ではない。
   final Appearance likely;
@@ -238,7 +243,8 @@ class SelectionOutlook {
         .where((r) => r.rating != null)
         .map((r) => r.rating!)
         .toList();
-    if (rated.isEmpty) {
+    final bench = Origins.startsOnBench(state);
+    if (rated.isEmpty && !bench) {
       return const SelectionOutlook(
         likely: Appearance.start,
         average: 0,
@@ -254,7 +260,10 @@ class SelectionOutlook {
       Formulas.benchRecoveryMax,
     );
     return SelectionOutlook(
-      likely: MatchEngine.decideAppearance(state.leagueResults, bonus: bonus),
+      reserve: bench,
+      likely: bench
+          ? Appearance.sub
+          : MatchEngine.decideAppearance(state.leagueResults, bonus: bonus),
       average: average,
       bonus: bonus,
       forgiveness: forgiveness,
@@ -285,6 +294,12 @@ class SelectionOutlook {
     if (frozenOut) {
       return tr('監督の構想から外れている。出られないので評価点も付かない。'
           '監督が代わるか、移籍するか、ピッチの外で歩み寄るしかない。', 'The manager has no plans for you. You cannot play, so no ratings either. Only a new manager, a transfer, or making peace off the pitch will change it.');
+    }
+    if (reserve) {
+      return tr(
+        '強豪ユースの控えとして入った。最初の${Formulas.originBenchMatches}節は途中から出る。',
+        'You came in as a reserve. For the first ${Formulas.originBenchMatches} rounds you come off the bench.',
+      );
     }
     if (debut) return tr('まだ評価点が付いていない。デビュー戦は必ず先発する。', 'No ratings yet. You always start your debut.');
     final parts = <String>[

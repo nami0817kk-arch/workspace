@@ -894,6 +894,13 @@ final List<_GuideSection> _sections = [
         '今どこに居るかは記録タブで見られる。', 'Your rivals, partners and scoring rivals are remembered as people you crossed paths with. Their story carries on after you part: they grow and move up, fade early, or one day join your club and fight you for a place again. The Record tab shows where they are now.'),
     tr('練習の中の出来事では、能力が伸びたり、個人技を閃いたりする。'
         'ただしポテンシャルを超えては伸びない。上限は上限のまま。', 'Events during training can raise an attribute or spark a trick. They never take you past your potential. The ceiling stays the ceiling.'),
+    tr('始まりの物語は6つ。強さは変わらず、違うのは主に最初の1年と最初の目標。'
+        '目標は拠点に出ていて、届くまで消えない。', 'There are six ways to begin. None is stronger; what changes is mostly the first year and your first goal. The goal stays on the hub until you reach it.'),
+    tr('同期は、同じ年に出てきた1人の選手。伸び、移り、けがをし、いつか引退する。'
+        '直接当たれば通算の勝敗が残り、選んだことで宿敵にも、認め合う相手にも、親友にもなる。'
+        'あなたの能力は変わらない。', 'Your old rival came through the same year as you: improves, moves, gets hurt, and one day retires. Your head-to-head record is kept, and what you choose makes the two of you nemeses, worthy opponents or close friends. Your attributes are never affected.'),
+    tr('大事な場面は名場面として残る。記録タブに重いものから4つ並び、'
+        '自分で選んで入れ替えられる。', 'The big moments are kept as highlights. The four weightiest are shown in the Career tab, and you can swap in your own picks.'),
     tr('どの選択肢も、1回でキャリアが決まる大きさにはしていない。'
         '10年ぶんの積み重ねが、同じ成績の選手を別の人生にする。', 'No single choice is big enough to decide a career. Ten years of them turn players with the same numbers into different lives.'),
   ]),

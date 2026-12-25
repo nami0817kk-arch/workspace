@@ -5,7 +5,10 @@ import 'attributes.dart';
 enum Bond {
   rival(Say('元競争相手', 'Former rival'), Say('競争相手', 'Rival')),
   partner(Say('元相方', 'Former partner'), Say('相方', 'Partner')),
-  scorer(Say('得点王を争った', 'Scoring rival'), Say('得点王を争った', 'Scoring rival'));
+  scorer(Say('得点王を争った', 'Scoring rival'), Say('得点王を争った', 'Scoring rival')),
+
+  /// 同期（`Rival.asKnown`）。知り合いとしては保存しない。
+  intake(Say('同期', 'Old rival'), Say('同期', 'Old rival'));
 
   const Bond(Say label, Say together) : _label = label, _together = together;
 
