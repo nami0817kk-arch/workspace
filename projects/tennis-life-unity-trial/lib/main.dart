@@ -1,7 +1,8 @@
 // 同じ打ち合いを「Unity」と「今の版（WebView の中の three.js）」で映し、iPhone での滑らかさを比べる試し。
+import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_embed_unity/flutter_embed_unity.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -15,8 +16,7 @@ class Trial extends StatefulWidget {
 }
 
 class _TrialState extends State<Trial> {
-  /// 自動ビルドで「今の版」も撮るために、始めの側を選べるようにしてある。
-  bool _unity = Platform.environment['OLD'] == null;
+  bool _unity = true;
   String _speed = '読み込み中';
 
   late final WebViewController _web = WebViewController()
@@ -36,7 +36,8 @@ requestAnimationFrame(function f(t){n++;worst=Math.max(worst,t-last);last=t;if(t
   @override
   void initState() {
     super.initState();
-    if (!_unity) _web.loadFlutterAsset('assets/match.html');
+    // 自動ビルドのシミュレーターでは押せないので、切り替えも時間で確かめる
+    if (kDebugMode) Timer.periodic(const Duration(seconds: 100), (_) => _pick(!_unity));
   }
 
   void _hear(String message, {required bool unity}) {

@@ -248,12 +248,9 @@ jobs:
           APP=$(plutil -extract CFBundleIdentifier raw build/ios/iphonesimulator/Runner.app/Info.plist)
           xcrun simctl launch --console-pty "$ID" "$APP" > "$RUNNER_TEMP/app.log" 2>&1 &
           mkdir -p shots
-          sleep 40; for i in 1 2 3 4 5 6; do sleep 3; xcrun simctl io "$ID" screenshot "shots/sim$i.png"; done
+          for i in $(seq 10 26); do sleep 14; xcrun simctl io "$ID" screenshot "shots/s$i.png"; done
           grep -aiE "RenderPass|error|exception|crash" "$RUNNER_TEMP/app.log" | head -40 || true
           xcrun simctl spawn "$ID" launchctl list | grep -i "$APP" || { echo "::error::アプリが落ちている"; exit 1; }
-          # 今の版の側も映るか
-          xcrun simctl terminate "$ID" "$APP"; SIMCTL_CHILD_OLD=1 xcrun simctl launch "$ID" "$APP"
-          sleep 45; for i in 1 2; do sleep 4; xcrun simctl io "$ID" screenshot "shots/old$i.png"; done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
