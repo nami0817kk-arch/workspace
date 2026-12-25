@@ -33,6 +33,7 @@ import 'clutch_screen.dart';
 import 'recap_screen.dart';
 import 'summer_screen.dart';
 import 'controller.dart';
+import 'hints.dart';
 import 'home_screen.dart' show showAdminToggled;
 import '../game/after_career.dart';
 import '../game/talent.dart';
@@ -150,46 +151,50 @@ class _GameScreenState extends State<GameScreen> {
 
   Widget _scaffold(BuildContext context, Player p) {
     return Scaffold(
-      bottomNavigationBar: NavigationBar(
-        height: 64,
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(
-              key: const Key('tab-train'),
-              icon: _tabIcon(
-                  Icons.sports_baseball_outlined, _trainMark, 'train', tab: 0),
-              selectedIcon: _tabIcon(Icons.sports_baseball, false, 'train',
-                  tab: 0, selected: true),
-              label: '育成'),
-          NavigationDestination(
-              key: const Key('tab-ability'),
-              icon: _tabIcon(Icons.insights_outlined, _abilityMark, 'ability',
-                  count: _abilityCount, tab: 1),
-              selectedIcon: _tabIcon(Icons.insights, _abilityMark, 'ability',
-                  count: _abilityCount, tab: 1, selected: true),
-              label: '能力'),
-          NavigationDestination(
-              key: const Key('tab-career'),
-              icon: _tabIcon(Icons.timeline_outlined, _careerMark, 'career',
-                  tab: 2),
-              selectedIcon: _tabIcon(Icons.timeline, _careerMark, 'career',
-                  tab: 2, selected: true),
-              label: 'キャリア'),
-          NavigationDestination(
-              key: const Key('tab-relations'),
-              icon: BadgeIcon(
-                  asset: tabBadgeAssets[3],
-                  size: 30,
-                  dim: true,
-                  fallback: const Icon(Icons.groups_outlined)),
-              selectedIcon: BadgeIcon(
-                  asset: tabBadgeAssets[3],
-                  size: 30,
-                  fallback: const Icon(Icons.groups)),
-              label: '関係'),
-        ],
-      ),
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (controller.hint case final h?) HintBar(h),
+        NavigationBar(
+          height: 64,
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: [
+            NavigationDestination(
+                key: const Key('tab-train'),
+                icon: _tabIcon(
+                    Icons.sports_baseball_outlined, _trainMark, 'train',
+                    tab: 0),
+                selectedIcon: _tabIcon(Icons.sports_baseball, false, 'train',
+                    tab: 0, selected: true),
+                label: '育成'),
+            NavigationDestination(
+                key: const Key('tab-ability'),
+                icon: _tabIcon(Icons.insights_outlined, _abilityMark, 'ability',
+                    count: _abilityCount, tab: 1),
+                selectedIcon: _tabIcon(Icons.insights, _abilityMark, 'ability',
+                    count: _abilityCount, tab: 1, selected: true),
+                label: '能力'),
+            NavigationDestination(
+                key: const Key('tab-career'),
+                icon: _tabIcon(Icons.timeline_outlined, _careerMark, 'career',
+                    tab: 2),
+                selectedIcon: _tabIcon(Icons.timeline, _careerMark, 'career',
+                    tab: 2, selected: true),
+                label: 'キャリア'),
+            NavigationDestination(
+                key: const Key('tab-relations'),
+                icon: BadgeIcon(
+                    asset: tabBadgeAssets[3],
+                    size: 30,
+                    dim: true,
+                    fallback: const Icon(Icons.groups_outlined)),
+                selectedIcon: BadgeIcon(
+                    asset: tabBadgeAssets[3],
+                    size: 30,
+                    fallback: const Icon(Icons.groups)),
+                label: '関係'),
+          ],
+        ),
+      ]),
       appBar: AppBar(
         title: GestureDetector(
           key: const Key('title'),
@@ -296,10 +301,6 @@ class _GameScreenState extends State<GameScreen> {
           const SizedBox(height: 6),
           _RecentCard(lines: controller.recent, limit: 2),
         ],
-        if (_isFirstTurn) ...[
-          const SizedBox(height: 6),
-          const _FirstHint(),
-        ],
         _TodoChips(game: game),
         if (game.canChooseSchool) ...[
           const SizedBox(height: 6),
@@ -315,7 +316,7 @@ class _GameScreenState extends State<GameScreen> {
             const SizedBox(height: 6),
             _OffseasonCard(controller: controller, game: game),
           ],
-          if (game.canChoosePosition) ...[
+          if (game.canChoosePosition && !game.fromHigh) ...[
             const SizedBox(height: 6),
             _PositionCard(controller: controller, game: game),
           ],
@@ -332,6 +333,13 @@ class _GameScreenState extends State<GameScreen> {
             ),
           ),
         ),
+        // 高校から始めた人には、はじめの画面で行動が隠れないよう、行動の下に置く
+        if (game.canChoosePosition &&
+            game.fromHigh &&
+            game.stage != Stage.pro) ...[
+          const SizedBox(height: 6),
+          _PositionCard(controller: controller, game: game),
+        ],
       ];
 
   List<Widget> _abilityTab() => [
@@ -423,10 +431,6 @@ class _GameScreenState extends State<GameScreen> {
       ),
     );
   }
-
-  /// 最初の数ターンだけ、遊び方の案内を出す。
-  bool get _isFirstTurn =>
-      game.records.isEmpty && game.player.age == startAge && game.slot < 2;
 
   Widget _mainCard() {
     switch (game.phase) {
@@ -1151,12 +1155,13 @@ class _SchoolCard extends StatelessWidget {
             const SizedBox(height: 8),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final s in School.values)
-                ChoiceChip(
-                  key: Key('school-${s.name}'),
-                  selected: s == game.school,
-                  label: Text(s.label),
-                  onSelected: (_) => controller.chooseSchool(s),
-                ),
+                if (s != School.newClub)
+                  ChoiceChip(
+                    key: Key('school-${s.name}'),
+                    selected: s == game.school,
+                    label: Text(s.label),
+                    onSelected: (_) => controller.chooseSchool(s),
+                  ),
             ]),
             const SizedBox(height: 6),
             Text(game.school.description,
@@ -1311,11 +1316,11 @@ class _AbilityCard extends StatelessWidget {
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
                                     // 親ゆずりの得意には「受」の印
-                                    child: Text(controller.game?.heritage
-                                                .giftAbility ==
-                                            a
-                                        ? '${abilityLabel(a)} 受'
-                                        : abilityLabel(a))),
+                                    child: Text(
+                                        controller.game?.heritage.giftAbility ==
+                                                a
+                                            ? '${abilityLabel(a)} 受'
+                                            : abilityLabel(a))),
                                 FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: Alignment.centerLeft,
@@ -1570,7 +1575,8 @@ class _FocusChipsState extends State<_FocusChips> {
               label: const Text('打撃・守備'),
               onPressed: () => setState(() => _open = !showExtra),
             ),
-            if (showExtra) for (final a in extra) chip(a),
+            if (showExtra)
+              for (final a in extra) chip(a),
           ],
         ]);
   }
@@ -2577,27 +2583,6 @@ class _RecentRecordCard extends StatelessWidget {
   }
 }
 
-/// はじめてのときの案内。
-class _FirstHint extends StatelessWidget {
-  const _FirstHint();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const Key('first-hint'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Text(
-        'はじめに: 下の行動を選んで季節を進めよう。経験点は「能力」タブで振り分け。',
-        style: TextStyle(fontSize: 12),
-      ),
-    );
-  }
-}
-
 /// 今年の目標と、その状態。
 /// 目標のむずかしさを選ぶ。むずかしいほど、達成のごほうびが大きい。
 /// ペナントの途中経過(プロ)。月ごとに進む。
@@ -3265,8 +3250,8 @@ class _LineageCard extends StatelessWidget {
           if (prev != null)
             Text(
                 '前の選手(${prev.name})と比べて: ${[
-                  for (final c in compareWith(snap, now.peakOverall,
-                      prev.snapshot, prev.peakOverall))
+                  for (final c in compareWith(
+                      snap, now.peakOverall, prev.snapshot, prev.peakOverall))
                     c.text
                 ].join('・')}',
                 key: const Key('lineage-compare')),

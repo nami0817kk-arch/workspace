@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
 
 import 'game_screen.dart' show contentMaxWidth;
+import 'hints.dart';
 
 /// 画面いっぱいの1枚(試合の山場・大会の結果・前回まで)の枠。
 class StoryPage extends StatelessWidget {
-  const StoryPage({super.key, required this.children, this.scrollKey});
+  const StoryPage(
+      {super.key, required this.children, this.scrollKey, this.hint});
   final List<Widget> children;
   final Key? scrollKey;
 
+  /// いちばん下に出す一言。
+  final Hint? hint;
+
   @override
   Widget build(BuildContext context) => Scaffold(
+        bottomNavigationBar:
+            hint == null ? null : SafeArea(child: HintBar(hint!)),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

@@ -6,6 +6,7 @@ import '../game/calendar.dart';
 import '../game/career.dart';
 import '../game/difficulty.dart';
 import '../game/heritage.dart';
+import '../game/high_start.dart';
 import '../game/marks.dart';
 import '../game/player.dart';
 import '../game/talent.dart';
@@ -40,6 +41,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// 二世として始めるときの親(殿堂の、結婚した選手)。なければ ふつうに始める。
   HistoryEntry? heir;
+
+  /// 「高校1年の春から」の答え。null なら6歳から。
+  HighStart? high;
 
   /// 継承ポイントで、生まれつき持たせる特性。
   Trait? carry;
@@ -117,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _start() => widget.controller
-      .newGame(name.text, role, Difficulty.normal, heir?.snapshot, carry);
+      .newGame(name.text, role, Difficulty.normal, heir?.snapshot, carry, high);
 
   @override
   Widget build(BuildContext context) {
@@ -229,6 +233,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     '二刀流は、プロになってからいつでも選べます。(いまは${roleLabel(role)}から)',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  const SizedBox(height: 16),
+                  _StartPicker(
+                      role: role,
+                      high: high,
+                      onChanged: (h) => setState(() => high = h)),
                   const SizedBox(height: 16),
                   _BirthPreview(
                     controller: widget.controller,
@@ -494,6 +503,7 @@ class _HistoryTile extends StatelessWidget {
       roleLabel(e.role),
       if (e.madePro) 'プロ${e.proYears}年' else 'プロ入りならず',
       if (e.championships > 0) '優勝${e.championships}回',
+      if (e.snapshot?.fromHigh ?? false) '高校から',
       if (e.wasTwoWay) '二刀流',
       if (e.snapshot != null && e.snapshot!.difficulty != Difficulty.normal)
         e.snapshot!.difficulty.label,
@@ -539,7 +549,7 @@ Future<void> showHelp(BuildContext context) {
       title: const Text('あそびかた'),
       content: const SingleChildScrollView(
         child: Text(
-          '6歳から、プロを引退するまでを育てます。\n\n'
+          '6歳から、プロを引退するまでを育てます。高校1年の春から始めることもできます。\n\n'
           '・季節(高校とプロは月)ごとに、練習・休養などを選びます。\n'
           '・練習すると「経験点」が貯まります。好きな能力に振り分けて強くします。\n'
           '・能力は、打者が弾道・ミート・パワー・走力・肩力・守備・捕球の7つ、投手が球速・コントロール・スタミナ・変化球の4つです。投手も打撃・守備の能力を持ち、先発した試合では打席に立ちます。能力はG〜Sのランクで見えます。\n'
@@ -579,6 +589,128 @@ void showAdminToggled(BuildContext context, GameController c) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text('管理者モード: ${c.adminMode ? 'オン' : 'オフ'}')),
   );
+}
+
+/// どこから始めるか(6歳の春/高校1年の春)の札2枚と、高校からのときの3つの質問。
+class _StartPicker extends StatelessWidget {
+  const _StartPicker(
+      {required this.role, required this.high, required this.onChanged});
+  final Role role;
+  final HighStart? high;
+  final ValueChanged<HighStart?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = high;
+    final t = Theme.of(context).textTheme;
+    final pit = role == Role.pitcher;
+
+    Widget question<T>(
+            String title,
+            List<T> all,
+            T now,
+            String Function(T) name,
+            String effect,
+            HighStart Function(T) pick) =>
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: t.titleSmall),
+            const SizedBox(height: 4),
+            Wrap(spacing: 6, runSpacing: 4, children: [
+              for (final v in all)
+                ChoiceChip(
+                  key: Key('start-${(v as Enum).name}'),
+                  label: Text(name(v)),
+                  selected: v == now,
+                  onSelected: (_) => onChanged(pick(v)),
+                ),
+            ]),
+            Text(effect, style: t.bodySmall),
+          ]),
+        );
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _StartCard(
+          key: const Key('start-kid'),
+          title: '6歳の春から',
+          text: '公園の壁あてから、一生を育てる',
+          selected: h == null,
+          onTap: () => onChanged(null)),
+      const SizedBox(height: 8),
+      _StartCard(
+          key: const Key('start-high'),
+          title: '高校1年の春から',
+          text: '3つの質問に答えて、すぐ夏の地方大会へ',
+          selected: h != null,
+          onTap: () => onChanged(h ?? const HighStart())),
+      if (h != null) ...[
+        question(
+            '小さいころ、夢中だったのは?',
+            KidPlay.values,
+            h.kid,
+            (v) => v.label,
+            '${abilityLabel(pit ? h.kid.pit : h.kid.bat)}が得意な選手に',
+            (v) => HighStart(kid: v, junior: h.junior, school: h.school)),
+        question(
+            '中学では?',
+            JuniorYears.values,
+            h.junior,
+            (v) => v.label,
+            '${abilityLabel(pit ? h.junior.pit : h.junior.bat)}が得意な選手に',
+            (v) => HighStart(kid: h.kid, junior: v, school: h.school)),
+        question(
+            '高校はどこへ?',
+            highStartSchools.keys.toList(),
+            h.school,
+            (v) => highStartSchools[v]!,
+            h.school.description,
+            (v) => HighStart(kid: h.kid, junior: h.junior, school: v)),
+      ],
+    ]);
+  }
+}
+
+class _StartCard extends StatelessWidget {
+  const _StartCard(
+      {super.key,
+      required this.title,
+      required this.text,
+      required this.selected,
+      required this.onTap});
+  final String title;
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Card(
+        color: selected ? cs.primaryContainer : null,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+              color: selected ? cs.primary : cs.outlineVariant,
+              width: selected ? 2 : 1),
+        ),
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(
+              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              color: selected ? cs.primary : null),
+          title:
+              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text(text),
+        ),
+      ),
+    );
+  }
 }
 
 /// 新規開始画面: この選手の「生まれ」(才能・生まれつきの特性・弱点・天賦の目立つもの)の見本と、引き直すボタン。

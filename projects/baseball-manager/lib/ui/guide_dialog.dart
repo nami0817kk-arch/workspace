@@ -12,7 +12,7 @@ class GuidePage {
   final String asset;
 }
 
-/// はじめてのガイド(最初の選手を始めたときに1度だけ。設定からいつでも見られる)。
+/// はじめてのガイド(設定から見る。はじめての場面では、代わりに `hints.dart` の一言が出る)。
 const guidePages = <GuidePage>[
   GuidePage(
       '6歳から、プロを引退するまで',
@@ -52,7 +52,7 @@ const guidePages = <GuidePage>[
       'assets/icons/tab_career.png'),
 ];
 
-/// ガイドを見せる。最後のページの「はじめる」か「スキップ」で閉じる。
+/// ガイドを見せる。最後のページの「とじる」か「スキップ」で閉じる。
 Future<void> showGuide(BuildContext context) => showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -153,7 +153,7 @@ class _GuideDialogState extends State<GuideDialog> {
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 20)),
                 onPressed: _next,
-                child: Text(last ? 'はじめる' : '次へ'),
+                child: Text(last ? 'とじる' : '次へ'),
               ),
             ),
           ]),

@@ -39,6 +39,7 @@ class PlayerSnapshot {
     this.overseasTeam,
     this.parentName,
     this.teamSeed = 0,
+    this.fromHigh = false,
     this.corporate,
     this.money = 0,
     this.investTotal = 0,
@@ -97,6 +98,9 @@ class PlayerSnapshot {
 
   /// チーム名の種(`Game.teamSeed`)。古い記録は0(名前だけで決める)。
   final int teamSeed;
+
+  /// 「高校1年の春から」始めた選手か。
+  final bool fromHigh;
 
   /// 大学・社会人のどちらに進んだか(進んでいなければ null)。
   final bool? corporate;
@@ -157,6 +161,7 @@ class PlayerSnapshot {
         parentName: g.parentName,
         heritage: g.heritage,
         teamSeed: g.teamSeed,
+        fromHigh: g.fromHigh,
         corporate: g.route == null ? null : g.route == Course.corporate,
         money: g.money,
         investTotal: g.invests.values.fold(0, (a, b) => a + b),
@@ -196,6 +201,7 @@ class PlayerSnapshot {
         'parentName': parentName,
         'heritage': heritage.toJson(),
         'teamSeed': teamSeed,
+        'fromHigh': fromHigh,
         'corporate': corporate,
         'money': money,
         'investTotal': investTotal,
@@ -269,6 +275,7 @@ class PlayerSnapshot {
           ? (j['heritage'] as Map).cast<String, dynamic>()
           : null),
       teamSeed: (j['teamSeed'] as num?)?.toInt() ?? 0,
+      fromHigh: j['fromHigh'] == true,
       corporate: j['corporate'] as bool?,
       money: (j['money'] as num?)?.toInt() ?? 0,
       investTotal: (j['investTotal'] as num?)?.toInt() ?? 0,

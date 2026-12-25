@@ -454,7 +454,8 @@ void _rankTests() {
     expect(c.history.first.number, 1);
     await _dismissMilestones(t);
     // 引退画面に「1人目の選手」(1.1.0)
-    expect(find.byKey(const Key('lineage'), skipOffstage: false), findsOneWidget);
+    expect(
+        find.byKey(const Key('lineage'), skipOffstage: false), findsOneWidget);
     expect(find.text('1人目の選手', skipOffstage: false), findsOneWidget);
     await t.tap(find.byKey(const Key('again')));
     await t.pumpAndSettle();
@@ -661,8 +662,7 @@ void _rankTests() {
     // 順位(「3位」)か、優勝(「リーグ優勝」)のどちらかが表に出る。ポストシーズンの結果が続くこともある(「3位・CSファイナル敗退」)。
     expect(
         find.byWidgetPredicate((w) =>
-            w is Text &&
-            RegExp(r'^(\d位|リーグ優勝)(・.+)?$').hasMatch(w.data ?? '')),
+            w is Text && RegExp(r'^(\d位|リーグ優勝)(・.+)?$').hasMatch(w.data ?? '')),
         findsWidgets);
   });
 
@@ -709,16 +709,6 @@ void _rankTests() {
     c.admin((g) => g.adminAddExp(-100000));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('spend-hint')), findsNothing);
-  });
-
-  testWidgets('はじめの数ターンだけ案内が出て、1年たつと消える', (t) async {
-    final c = await _start(t);
-    c.newGame('テスト', Role.batter);
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('first-hint')), findsOneWidget);
-    c.adopt(_until((g) => g.player.age == 8 && g.phase == Phase.term));
-    await t.pumpAndSettle();
-    expect(find.byKey(const Key('first-hint')), findsNothing);
   });
 
   testWidgets('経験点が貯まったら、育成画面の上のほうで「おまかせ」ですぐ振り分けられる', (t) async {
@@ -956,7 +946,8 @@ void _rankTests() {
     expect(find.text('ごほうびをもらった'), findsOneWidget);
   });
 
-  testWidgets('難しさは選ばない(2026-10-24 ユーザー「難しさのコントロールはいらない」)。いつも「ふつう」で始まる', (t) async {
+  testWidgets('難しさは選ばない(2026-10-24 ユーザー「難しさのコントロールはいらない」)。いつも「ふつう」で始まる',
+      (t) async {
     final c = await _start(t);
     expect(find.text('難しさ'), findsNothing);
     expect(find.byKey(const Key('difficulty')), findsNothing);
@@ -2356,7 +2347,8 @@ void _rankTests() {
       addTearDown(t.view.resetDevicePixelRatio);
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final c = GameController(rng: Random(1));
-      await t.pumpWidget(BaseballManagerApp(key: ValueKey(hours), controller: c));
+      await t
+          .pumpWidget(BaseballManagerApp(key: ValueKey(hours), controller: c));
       await t.pumpAndSettle();
       expect(c.recapOpen, open);
       expect(find.byKey(const Key('recap-title')),
@@ -2383,7 +2375,8 @@ void _rankTests() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     for (final role in [Role.batter, Role.pitcher]) {
       final c = GameController(rng: Random(5));
-      await t.pumpWidget(BaseballManagerApp(key: ValueKey(role), controller: c));
+      await t
+          .pumpWidget(BaseballManagerApp(key: ValueKey(role), controller: c));
       await t.pumpAndSettle();
       final g = Game.newGame(name: 'テスト', role: role, rng: Random(5));
       while (g.pendingClutch == null) {

@@ -23,7 +23,7 @@ Future<void> main() async {
   runApp(BaseballManagerApp(
       controller: GameController(
           sound: AudioSound(),
-          autoGuide: true,
+          firstSteps: true,
           sharer: const SharePlusSharer(),
           money: money)));
 }
