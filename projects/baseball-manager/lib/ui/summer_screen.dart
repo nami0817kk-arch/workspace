@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../game/clutch.dart' show ClutchShot;
 import '../game/game.dart';
 import '../game/summer_card.dart';
 import 'art/story_image.dart';
@@ -31,7 +32,8 @@ class _SummerScreenState extends State<SummerScreen> {
     final cs = Theme.of(context).colorScheme;
     return StoryPage(children: [
       StoryArt(
-          c.champion ? championImageAsset : backdropAssetOf(widget.game.stage),
+          clutchAssetOf(
+              widget.game.stage, c.champion ? ClutchShot.win : ClutchShot.lose),
           key: const Key('summer-art'),
           share: 0.26),
       const SizedBox(height: 12),

@@ -82,8 +82,12 @@ final Set<Skill> clutchSkills = {
 };
 
 /// 1回の選択の結果。画面で大きく見せる(保存しない)。
+/// 山場の絵に描かれている場面。少年・中高・大人の3つずつある(`story_image.dart`)。
+enum ClutchShot { bat, hit, miss, mound, out, allow, win, lose }
+
 class ClutchResult {
   const ClutchResult({
+    required this.shot,
     required this.move,
     required this.headline,
     required this.detail,
@@ -94,6 +98,7 @@ class ClutchResult {
     this.win,
   });
 
+  final ClutchShot shot;
   final String move;
   final String headline; // 「左中間、破った!」
   final String detail; // 試合の行方
@@ -504,11 +509,12 @@ class Clutch {
   ({Clutch? next, ClutchResult result, Line line, int runs}) _bat(
       ClutchMove m, _Read read, double edge, double nerve, Random rng) {
     ({Clutch? next, ClutchResult result, Line line, int runs}) again(
-            String headline, String note,
+            ClutchShot shot, String headline, String note,
             {bool sureTell = false}) =>
         (
           next: _second(sureTell: sureTell),
           result: ClutchResult(
+              shot: shot,
               move: m.label,
               headline: headline,
               detail: '追い込まれた。次の球で決まる。',
@@ -526,10 +532,11 @@ class Clutch {
     if (looking) {
       final walk = (m.skill == null ? 0.22 : 0.5) + 0.4 * edge;
       if (x < walk) return _batDone(AtBat.walk, m, 'ボール球をしっかり見きわめた。', rng);
-      return again('見送って、ストライク', '球筋は見えた。次の手がかりは信じていい。', sureTell: true);
+      return again(ClutchShot.bat, '見送って、ストライク', '球筋は見えた。次の手がかりは信じていい。',
+          sureTell: true);
     }
     if (step == 0 && read == _Read.wrong) {
-      return again('空振り!', _batReadNote(read, false));
+      return again(ClutchShot.miss, '空振り!', _batReadNote(read, false));
     }
     final hit = switch (read) {
           _Read.right => 0.56 + 0.5 * edge,
@@ -601,6 +608,12 @@ class Clutch {
     return (
       next: null,
       result: ClutchResult(
+        // 四球と「いい当たり、しかし正面」は、振った絵が合わないので、勝ち負けの絵
+        shot: switch (r) {
+          AtBat.strikeout => ClutchShot.miss,
+          AtBat.walk || AtBat.out => win ? ClutchShot.win : ClutchShot.lose,
+          _ => ClutchShot.hit,
+        },
         move: m.label,
         headline: switch (r) {
           AtBat.homeRun => '打球はスタンドへ!',
@@ -655,6 +668,7 @@ class Clutch {
             sureTell: false,
             line: const Line(faced: 1, walksGiven: 1, runsRaw: 0.33)),
         result: ClutchResult(
+            shot: ClutchShot.mound,
             move: m.label,
             headline: cornerMiss ? '惜しくも外れて、四球' : '大きなファウル。そして四球',
             detail: 'ピンチが広がった。次の打者で決まる。',
@@ -694,6 +708,7 @@ class Clutch {
       return (
         next: null,
         result: ClutchResult(
+            shot: ClutchShot.out,
             move: m.label,
             headline: picked
                 ? '牽制でアウト!'
@@ -733,6 +748,7 @@ class Clutch {
     return (
       next: null,
       result: ClutchResult(
+          shot: ClutchShot.allow,
           move: m.label,
           headline: hr ? 'スタンドまで運ばれた…' : (dbl ? '外野の間を抜かれた…' : 'センター前へ運ばれた…'),
           detail: detail,

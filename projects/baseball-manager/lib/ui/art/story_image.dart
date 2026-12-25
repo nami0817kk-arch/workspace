@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../game/career.dart';
+import '../../game/clutch.dart' show ClutchShot;
 
 /// 画像素材(`assets/images/`)を、16:9 の角丸で見せる。読み込めなければ `fallback` を出す。
 /// 素材は Gemini で作ったイラスト(人物は後ろ姿・文字や実在のロゴ・チームの意匠は無し)。
@@ -51,9 +52,18 @@ const firstTeamImageAsset = 'assets/images/ms_firstteam.jpg';
 const overseasImageAsset = 'assets/images/ms_overseas.jpg';
 const missionImageAsset = 'assets/images/ms_mission.jpg';
 
-// 山場の出来事の絵(2026-11-03 夜。Gemini。選手は後ろ姿・文字やロゴなし)
-const finalMomentImageAsset = 'assets/images/ev_final.jpg';
+// 戦力外通告の絵(2026-11-03 夜。Gemini。選手は後ろ姿・文字やロゴなし)
 const tryoutImageAsset = 'assets/images/ev_tryout.jpg';
+
+/// 試合の山場の絵(2026-12-25。Gemini。3つの年代×8場面)。
+String clutchAssetOf(Stage s, ClutchShot shot) {
+  final age = switch (s) {
+    Stage.youth => 'kid',
+    Stage.juniorHigh || Stage.highSchool => 'teen',
+    _ => 'pro',
+  };
+  return 'assets/images/cl_${age}_${shot.name}.jpg';
+}
 
 /// 出来事の札に添える絵と、読み上げの説明。戦力外通告だけ。
 (String, String)? eventImageOf(String id) => switch (id) {
