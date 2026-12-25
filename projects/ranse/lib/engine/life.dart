@@ -3,8 +3,11 @@ import 'dart:collection';
 import 'data.dart';
 
 class LogEntry {
-  LogEntry(this.t, this.txt, this.kind, {this.cause});
+  LogEntry(this.t, this.txt, this.kind, {this.cause, this.grew = const []});
   final String t, txt;
+
+  /// その手で伸びた能力の字（岐路の結果の行だけ。数字は出さない）。画面の札に出るだけ。
+  final List<String> grew;
 
   /// その一行が起きた訳（能力の段を越えた【才】の一行なら能力の字。ほかは null）。画面の札に出るだけ。
   final String? cause;
@@ -12,9 +15,21 @@ class LogEntry {
   /// '' / 'good' / 'bad' / 'big'
   final String kind;
 
-  Map<String, dynamic> toJson() => {'t': t, 'x': txt, 'k': kind, if (cause != null) 'c': cause};
+  Map<String, dynamic> toJson() => {
+    't': t,
+    'x': txt,
+    'k': kind,
+    if (cause != null) 'c': cause,
+    if (grew.isNotEmpty) 'g': grew,
+  };
   factory LogEntry.fromJson(Map<String, dynamic> j) =>
-      LogEntry(j['t'] as String, j['x'] as String, j['k'] as String, cause: j['c'] as String?);
+      LogEntry(
+        j['t'] as String,
+        j['x'] as String,
+        j['k'] as String,
+        cause: j['c'] as String?,
+        grew: (j['g'] as List?)?.cast<String>() ?? const [],
+      );
 }
 
 /// 人生の軌跡（グラフ用）。数値はどれも 0〜100。

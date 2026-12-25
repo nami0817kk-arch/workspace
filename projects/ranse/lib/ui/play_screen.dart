@@ -274,29 +274,52 @@ class _PromptCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
                 // 能力の段を越えた【才】の一行には、どの能力かの札を添える（`LogEntry.cause`）。
-                child: Row(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        e.txt,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.4,
-                          color: e.kind == 'bad'
-                              ? Pal.bad
-                              : (e.kind == 'good' || e.kind == 'big'
-                                    ? Pal.gold
-                                    : Pal.muted),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            e.txt,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              height: 1.4,
+                              color: e.kind == 'bad'
+                                  ? Pal.bad
+                                  : (e.kind == 'good' || e.kind == 'big'
+                                        ? Pal.gold
+                                        : Pal.muted),
+                            ),
+                          ),
                         ),
-                      ),
+                        if (e.cause case final cause?)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4, top: 1),
+                            child: _ViaTag(cause, compact: true),
+                          ),
+                      ],
                     ),
-                    if (e.cause case final cause?)
+                    // 岐路の結果で伸びた能力（`LogEntry.grew`）。数字は出さない。
+                    if (e.grew.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(left: 4, top: 1),
-                        child: _ViaTag(cause, compact: true),
+                        padding: const EdgeInsets.only(top: 1),
+                        child: Row(
+                          children: [
+                            const Text(
+                              '伸びた',
+                              style: TextStyle(fontSize: 11, color: Pal.muted),
+                            ),
+                            for (final t in e.grew)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 4),
+                                child: _ViaTag(t, compact: true),
+                              ),
+                          ],
+                        ),
                       ),
                   ],
                 ),

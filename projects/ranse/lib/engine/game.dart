@@ -278,10 +278,14 @@ class Game extends ChangeNotifier {
 
   /// 前の選択肢が出てから、いまの選択肢が出るまでに起きたこと（画面で「前の選択の結果」として見せる）。
   List<LogEntry> lastResults = [];
+
+  /// この人生を始める前に図鑑に載っていた最期の鍵。まだ見ていない最期を先に出すために使う（`buildEnding`）。
+  /// 人生の途中では変えない（終わりの画面・図鑑・記録が同じ最期になるように）。
+  Set<String> seenEndings = const {};
   final List<LogEntry> _pending = [];
 
-  void log(String txt, [String kind = '', String? cause]) {
-    final e = LogEntry('$year$season', txt, kind, cause: cause);
+  void log(String txt, [String kind = '', String? cause, List<String> grew = const []]) {
+    final e = LogEntry('$year$season', txt, kind, cause: cause, grew: grew);
     _pending.add(e);
     l.log.insert(0, e);
     if (l.log.length > 140) l.log.removeLast();
@@ -399,10 +403,18 @@ class Game extends ChangeNotifier {
       return;
     }
     final before = _replaying ? null : historyKeys(this);
+    final stats = growStats(this);
     final res = c.f?.call();
     if (before != null) historyShift = newHistoryShift(this, before);
     // 岐路の結果には場面の名前を付ける（「この年の心がけ」は文の中に「今年は…」とあるので付けない）。
-    if (res != null) log(p.title == 'この年の心がけ' ? res : '【${p.title}】$res');
+    if (res != null) {
+      if (p.title == 'この年の心がけ') {
+        log(res);
+      } else {
+        final grew = grownTags(stats, growStats(this)).where(viaIsAbility).toList();
+        log('【${p.title}】$res', '', null, grew);
+      }
+    }
     p.after();
     onChoice?.call(this);
   }

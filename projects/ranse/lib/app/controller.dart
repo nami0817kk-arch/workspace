@@ -14,6 +14,7 @@ import '../engine/rng.dart';
 import '../monetization/ad_service.dart';
 import '../monetization/monetization.dart';
 import '../monetization/purchase_service.dart';
+import 'review.dart';
 import 'save.dart';
 
 /// ビルドのときに試しの道具を入れるか（既定は入れない。入れ忘れても App Store の版に出ない側に倒す）。
@@ -30,6 +31,7 @@ class AppController extends ChangeNotifier {
     Rng? rng,
     this.autoGuide = false,
     this.money,
+    this.review = const ReviewPrompt(),
     this.testTools = kTestTools,
   }) : store = store ?? SaveStore(),
        rng = rng ?? Rng() {
@@ -86,6 +88,11 @@ class AppController extends ChangeNotifier {
   /// 広告と「広告を消す」（2026-11-25）。[init] で用意する（テストでは差し替えられる）。
   Monetization? money;
 
+  final ReviewPrompt review;
+
+  /// 図鑑に載っている最期の鍵（いまの人生の最期も、記すと決めた時点で入る）。
+  final Set<String> _seen = {};
+
   bool _moneyHooked = false;
 
   Future<void> _startMoney() async {
@@ -110,6 +117,7 @@ class AppController extends ChangeNotifier {
     hasSave = await store.hasSave();
     dexEntries = await store.dex();
     dexCount = dexEntries.length;
+    _seen.addAll(dexEntries.keys);
     lives = await store.lives();
     lifeCount = lives.length;
     if (autoGuide && !_guideChecked) {
@@ -185,11 +193,15 @@ class AppController extends ChangeNotifier {
     _recorded = null;
     unawaited(money?.noteLifeStarted(finishedBefore: lifeCount));
     screen = AppScreen.play;
+    game.seenEndings = {..._seen};
     game.start(b);
     notifyListeners();
   }
 
   Future<void> resume() async {
+    // 選んだ手をたどり直すあいだに人生が終わることもあるので、先に渡す
+    _seen.addAll((await store.dex()).keys);
+    game.seenEndings = {..._seen};
     if (await store.restoreInto(game)) {
       _scored = game.finished;
       screen = AppScreen.play;
@@ -236,6 +248,7 @@ class AppController extends ChangeNotifier {
       // 保存を読むあいだに次の人生が始まることがあるので、記録は先にここで作る。
       final rec = LifeRecord.of(g);
       final key = buildEnding(g).key;
+      _seen.add(key);
       final r = _recorded = _Recorded(rec.id, key);
       r.done = Future.wait([
         store.recordLife(rec).then((n) {
@@ -262,12 +275,13 @@ class AppController extends ChangeNotifier {
   }
 
   /// 「新たな生を引く」（人生の終わり）。出す番なら全画面広告を出してから籤へ。
+  /// 良い終わり方のあとに一度だけ、広告の代わりに評価を頼む（2026-12-25 ユーザー決定）。
   bool _leaving = false;
   Future<void> nextLife() async {
     if (_leaving) return;
     _leaving = true;
     try {
-      await money?.maybeInterstitial();
+      if (!await review.askIfEarned(game)) await money?.maybeInterstitial();
     } finally {
       _leaving = false;
     }
@@ -320,7 +334,10 @@ class AppController extends ChangeNotifier {
         await r.done;
         lifeCount = await store.unrecordLife(r.lifeId);
         await store.unrecordEnding(r.key, wasNew: r.wasNew);
-        if (r.wasNew && dexCount > 0) dexCount--;
+        if (r.wasNew) {
+          _seen.remove(r.key);
+          if (dexCount > 0) dexCount--;
+        }
       }
       _scored = false;
       newEnding = false;

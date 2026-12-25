@@ -420,7 +420,7 @@ List<SceneDef> buildChildScenes() {
             g.setFlag('master_lit');
             g.meet('師', '旅の僧', 40);
             g.mark('旅の僧に文字と算術を教わった');
-            return '知が3上がった。';
+            return '文字と算術が、少しずつ身についた。';
           }),
           Choice.h('棒術を教わる', '腕を使う道に通じる', () {
             g.l.bu += 3;
@@ -428,7 +428,7 @@ List<SceneDef> buildChildScenes() {
             g.setFlag('master_bu');
             g.meet('師', '旅の剣客', 40);
             g.mark('旅の剣客に棒術を教わった');
-            return '武が3上がった。';
+            return '棒の振り方が、体になじんだ。';
           }),
         ], after: next);
       },

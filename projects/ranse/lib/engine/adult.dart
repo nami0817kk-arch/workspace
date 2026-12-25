@@ -937,7 +937,7 @@ List<SceneDef> buildAdultScenes() {
           Choice.h('弟子入りして学ぶ', '知恵がつく。暮らしの手は止まる', () {
             g.l.chi += 4;
             g.l.hp -= 5;
-            return '寝食を忘れて学び、知が4上がった。';
+            return '寝食を忘れて学び、読める書がずいぶん増えた。';
           }),
           Choice.h('断る', '今の暮らしを優先する', () => '忙しい身。誘いは断った。'),
         ], after: next);
@@ -1031,7 +1031,7 @@ List<SceneDef> buildAdultScenes() {
             g.l.gold -= 5;
             g.l.bu += 4;
             g.mark('剣客に手ほどきを受けた');
-            return '一手の理を得て、武が4上がった。';
+            return '一手の理を得て、太刀筋が見違えるほど鋭くなった。';
           }),
           Choice.h('丁重に断る', '独りで磨く道を行く', () => '独学で行くことにした。'),
           if (g.canFight && g.l.bu >= 60)

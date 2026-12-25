@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'game.dart';
 import 'rng.dart';
 
@@ -63,6 +65,36 @@ String fillEnding(Game g, String t) {
       .replaceAll('{子}', l.female ? '娘' : '子');
 }
 
+/// 見ていない最期を探すとき、下りてよい細かさの下限。
+/// 死因・位を失ったこと・隠居・変えた歴史に合わせた最期があるなら、それより大まかな最期は文が食い違いうる
+/// （お産で亡くなった人に「病に倒れ」、国を失った人に「城の奥の間で」）ので、そこより下へは下りない。
+/// その事情が無かったことにして条件を見直し、当てはまらなくなる最期を「事情に合わせた最期」とみなす。
+int _stateFloor(Game g, List<EndingDef> cands) {
+  final l = g.l;
+  final dead = l.dead, rank = l.rank, flags = {...l.flags};
+  var floor = 0;
+  void without(void Function() clear) {
+    clear();
+    try {
+      final own = [for (final e in cands) if (!e.cond(g)) e.spec];
+      if (own.isNotEmpty) floor = max(floor, own.reduce(min));
+    } finally {
+      l
+        ..dead = dead
+        ..rank = rank;
+      l.flags
+        ..clear()
+        ..addAll(flags);
+    }
+  }
+
+  without(() => l.dead = '');
+  without(() => l.rank = l.maxRank);
+  without(() => l.flags.remove('retired'));
+  without(() => l.flags.removeWhere((f) => f.startsWith('history_')));
+  return floor;
+}
+
 /// 条件に合う手書きの最期を探す。なければ null。
 EndingDef? findHandEnding(
   Game g,
@@ -70,10 +102,12 @@ EndingDef? findHandEnding(
   String kind,
   List<EndingDef> catalog, {
   bool Function(EndingDef e)? eraFits,
+  Set<String> seen = const {},
+  bool Function(EndingDef e)? yields,
 }) {
   // [eraFits]: 泰平の世まで生きて亡くなった人には、「乱世を生き抜いた」最期（kinds に era を持つもの）も
   // 候補に入れる（`ending.dart` の `eraEndingFits`）。どれが出るかは、ほかの最期と同じく細かさで決まる。
-  final cands = [
+  var cands = [
     for (final e in catalog)
       if (e.way == way &&
           (e.kinds == null ||
@@ -83,6 +117,19 @@ EndingDef? findHandEnding(
         e,
   ];
   if (cands.isEmpty) return null;
+  // まだ図鑑に無い最期を先に出す（2026-12-25 ユーザー決定）。無ければ、見た中で今までどおり選ぶ。
+  // [yields]: 泰平の世でほかへ譲る最期（`yieldsToPeace`）は、出ないまま未見で残り続けるので数えない。
+  if (seen.isNotEmpty) {
+    final floor = _stateFloor(g, cands);
+    final fresh = [
+      for (final e in cands)
+        if (e.spec >= floor &&
+            !seen.contains('hand:${e.id}') &&
+            !(yields?.call(e) ?? false))
+          e,
+    ];
+    if (fresh.isNotEmpty) cands = fresh;
+  }
   final top = cands.map((e) => e.spec).reduce((a, b) => a > b ? a : b);
   final best = cands.where((e) => e.spec == top).toList();
   // 同じ細かさなら、その人生の名と生年で決まる一本。

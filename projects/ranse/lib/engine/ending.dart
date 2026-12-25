@@ -476,6 +476,8 @@ Ending buildEnding(Game g) {
     kind,
     kHandEndings,
     eraFits: (e) => eraEndingFits(g, e),
+    seen: g.seenEndings,
+    yields: (e) => yieldsToPeace(g, e, kind),
   );
   // 戦の絶えた世で亡くなった人に、戦の世の言葉の最期が当たったら譲る（一六〇一〜一五年は「現在の戦」の文だけ。`yieldsToPeace`）。
   if (hand != null && yieldsToPeace(g, hand, kind)) {
