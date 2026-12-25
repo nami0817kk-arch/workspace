@@ -2641,7 +2641,7 @@ class _ClubLifeCard extends StatelessWidget {
                         );
                         return Text(
                           tr('同じ枠: ${ahead + 1}番目 / 登録の定員 $quota'
-                          '${ahead >= quota ? '（今は登録外）' : ''}', 'Your slot: ${ahead + 1}th / squad quota $quota${ahead >= quota ? ' (left off as it stands)' : ''}'),
+                          '${ahead >= quota ? '（今は登録外）' : ''}', 'Your slot: #${ahead + 1} / squad quota $quota${ahead >= quota ? ' (left off as it stands)' : ''}'),
                           style: muted,
                         );
                       },

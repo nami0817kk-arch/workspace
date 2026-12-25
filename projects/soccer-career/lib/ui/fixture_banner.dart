@@ -61,55 +61,61 @@ class FixtureBanner extends StatelessWidget {
             right: rightId,
             progress: progress,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _Team(
-                  club: left,
-                  identity: leftId,
-                  mine: left == club,
-                  alignEnd: true,
-                ),
-              ),
-              // 真ん中は幅を止める。添え書きが長いと左右のクラブが
-              // エンブレムの幅より狭くなり、2.5px はみ出して落ちた。
-              // 試合中はスコアが大きいので、帯の高さに入り切らなければ縮める。
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 104),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      centre,
-                      if (caption != null)
-                        Text(
-                          caption!,
-                          // 「ホーム ・ 9/38」と「じっくりやる試合」を1行に
-                          // 並べると生成りの幅を超え、帯の上に文字が乗った
-                          // （公開ページで実際に読めなくなっていた）。改行して2行。
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: const Color(0xFF14140F)
-                                    .withValues(alpha: 0.7),
-                              ),
-                        ),
-                    ],
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: _Team(
+                    club: left,
+                    identity: leftId,
+                    mine: left == club,
+                    alignEnd: true,
                   ),
                 ),
-              ),
-              Expanded(
-                child: _Team(
-                  club: right,
-                  identity: rightId,
-                  mine: right == club,
+                // 真ん中は幅を止める。添え書きが長いと左右のクラブが
+                // エンブレムの幅より狭くなり、2.5px はみ出して落ちた。
+                // 試合中はスコアが大きいので、帯の高さに入り切らなければ縮める。
+                ConstrainedBox(
+                  // iPad では生成りの幅（帯の残り）まで広げる。104 のままだと
+                  // クラブ名の白い字が生成りに乗って読めない。
+                  constraints: box.maxWidth > 450
+                      ? BoxConstraints.tightFor(width: box.maxWidth * 0.30)
+                      : const BoxConstraints(maxWidth: 104),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        centre,
+                        if (caption != null)
+                          Text(
+                            caption!,
+                            // 「ホーム ・ 9/38」と「じっくりやる試合」を1行に
+                            // 並べると生成りの幅を超え、帯の上に文字が乗った
+                            // （公開ページで実際に読めなくなっていた）。改行して2行。
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: const Color(0xFF14140F)
+                                      .withValues(alpha: 0.7),
+                                ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: _Team(
+                    club: right,
+                    identity: rightId,
+                    mine: right == club,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

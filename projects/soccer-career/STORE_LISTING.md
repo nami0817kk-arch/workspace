@@ -12,9 +12,9 @@
 
 | 項目 | 内容 |
 |---|---|
-| App 名（30字以内・ストア） | 選手キャリア－サッカー育成シミュレーション |
+| App 名（30字以内・ストア） | 選手キャリア－サッカー人生の育成シミュレーション |
 | ホーム画面の名前 | 選手キャリア（`CFBundleDisplayName`。ストアの名前とは別でよい） |
-| サブタイトル（30字以内） | 移籍も代表も戦術も、ひとりの選手として |
+| サブタイトル（30字以内） | ライバルと競い、代表へ。移籍も引退後も選ぶ物語 |
 | バンドルID | `com.namiki.soccercareer` |
 | カテゴリ | ゲーム（主: シミュレーション / 副: スポーツ） |
 | App 名（英語・30字以内） | Player Career: Football Sim |
@@ -67,19 +67,25 @@
 ### プロモーションテキスト（英語）
 
 ```
-One player, from the second tier up. The moves you pick in a match become your rating, and your rating brings the transfer calls. There is nothing to idle through.
+The final. Fifth kick. Miss and it is over. One player, one life, every choice yours. And after you retire, you can go back and live the one you did not take.
 ```
 
 ### 説明（英語）
 
 ```
-You make one footballer and live his life, from an unknown second-tier club to the day he retires. Only the moves you pick during a match become your rating, and that rating is what brings the transfer calls. There is nothing to idle through and no numbers to tidy up.
+You make one footballer and live his life, from an unknown second-tier club to the day he retires. Only the moves you pick during a match become your rating, and that rating is what brings the transfer calls. There is nothing to idle through.
 
 [It starts near the bottom of the second tier]
 Your first club is one of the weaker sides in some country's second division. You are eighteen, up from the academy, and you cannot even get on the bench. Whether you climb is decided only by what you choose inside the ninety minutes, week after week.
 
+[Six beginnings, and one rival for twenty years]
+Star of a small town, released by an academy, alone in a new country. The strength is the same, but the first year and the first goal are not. Someone your age sets off on the same day. He may get there first, you may face him as an enemy, and you may end up on the same side.
+
 [The heart of it is choosing in the match]
-You play all 38 games of a season, but they do not all carry the same weight. A big one gives you six situations, an ordinary one gives you two. Each situation offers three moves, and each move shows the odds of it coming off as a percentage. Play safe and build your rating, or take the move that pays if it lands. Some moves are heavy when they come off and cheap when they miss, and some are the other way round. There are 18 to 19 situations per position and 74 in all, and the moves on offer change when you are chasing a game or holding on to one.
+You play every game of a season, but they do not all carry the same weight. A big one gives you six situations, an ordinary one gives you two. Each situation offers three moves, and each move shows the odds of it coming off as a percentage. Play safe and build your rating, or take the move that pays if it lands. There are more than 90 situations, and the moves on offer change when you are chasing a game or holding on to one.
+
+[Cup finals and the world tournament]
+A cup final is played on its own terms: the walk out, the words at half-time, extra time, penalties. When it is your turn, you pick left, middle or right. Every four years, 48 nations meet. If you are called up you play it one game at a time. If you are not, there is a summer when the phone does not ring.
 
 [You decide which way he grows]
 Name a trick you are going for and that is the one you get. There are 22 of them, and once one is learned you can hold it back as a trump card in a match. The training for the week, the rest, the condition. Push on in a week below 40 and the odds of an injury climb.
@@ -88,13 +94,16 @@ Name a trick you are going for and that is the one you get. There are 22 of them
 Leagues stand at different heights, and every country has its own foreigner quota and work permit rules. The higher the division, the higher the standard asked of you. The line for a call-up, the domestic cup, the continental cup. Where you rank in the world is always visible.
 
 [A transfer is whether anyone calls]
-When a season ends, offers come according to what you did. Take the wages, take the minutes, or take the standing. You can also extend where you are. You pick your own agent, and you can have him put your name about.
+When a season ends, offers come according to what you did. Take the wages, the minutes or the standing, or extend where you are. You pick your own agent, and you can have him put your name about.
 
-[75 traits, and 48 things that happen off the pitch]
-Character and habits arrive as traits, and they change how you grow and what comes your way. A transfer rumour, a change of manager, family, coming back from an injury. What you answered stays on the record.
+[75 traits, and more than 50 things that happen off the pitch]
+Character and habits arrive as traits, and they change how you grow and what comes your way. A transfer rumour, a change of manager, family, coming back from an injury.
+
+[Become the legend of a club]
+Stay, and a banner goes up. Then a song, then a mural in the town. On the last day it may be a retired number, or a statue.
 
 [What is left after you retire]
-Career appearances, goals, titles, the overall you peaked at. You choose what to do next as well. Your player takes his place among the names who came before, and that record is still there in your next career.
+A film of about forty seconds tells the whole career, and you can send it to anyone. You can also go back to one of the days that decided it and live the other choice. The first life is not lost, and the two are laid side by side at the end. Your player takes his place among the names who came before.
 
 [About saving]
 The record lives on this device only. There is no account and no sign-in. Show the transfer code and you can carry on from another device.
@@ -113,6 +122,40 @@ player / career / football / sim / soccer / RPG を取ってある。
 
 ```
 transfer,manager,club,league,youth,academy,contract,striker,goalkeeper,tactics,offline,simulation
+```
+
+## 新機能（2.0.0 のリリースノート）
+
+日本語:
+
+```
+選手の人生が、始まりから引退のあとまでつながりました。
+
+・始まりの物語を6つから選べます。同じ日に歩き出した同期と、20年競い合います。
+・世界大会を1試合ずつ戦えます。2030年から4年に1度、48か国。
+・カップの決勝が特別になりました。ハーフタイム、延長、PK戦まで自分で選びます。
+・クラブに居続けると、横断幕、応援歌、壁画、そして銅像。街の伝説になれます。
+・引退すると、一生が約40秒の記録映像になります。動画で送れます。
+・引退後に「あの時の選択」へ戻り、選ばなかったほうの人生を生き直せます。
+・ほかのクラブも昇格、降格し、強さが変わるようになりました。
+
+今のキャリアはそのまま続きから遊べます。やり直せるのは、更新したあとの選択からです。
+```
+
+英語:
+
+```
+A career now runs from how it began to what comes after.
+
+- Choose one of six beginnings, and grow up against a rival who sets off on the same day.
+- Play the world tournament one game at a time. Every four years from 2030, 48 nations.
+- Cup finals are special now: half-time, extra time and penalties are yours to call.
+- Stay at a club and become its legend: a banner, a song, a mural, maybe a statue.
+- When you retire, your career becomes a film of about forty seconds. Send it as a video.
+- After you retire, go back to a choice that decided it and live the other life.
+- Other clubs now go up and down too, and grow stronger or weaker.
+
+Your current career carries on as it is. You can go back to choices made after this update.
 ```
 
 ## 新機能（1.4.0 のリリースノート）
@@ -150,8 +193,8 @@ The game is now in English. Not just the frame of the screens: the 74 match situ
 ## プロモーションテキスト（170字以内・審査なしで差し替えられる）
 
 ```
-2部の下位クラブから始まる、1人の選手の話。試合中に選ぶ手が評価点になり、評価点が移籍話を呼ぶ。
-放置でも数字合わせでもなく、90分の中の判断だけが積み上がっていく。
+決勝。5番目。外せば、終わる。
+1人のサッカー選手の人生を、始まりから引退まで選んでいくゲームです。引退したあとも、あの日に戻って、選ばなかったほうの人生を生き直せます。
 ```
 
 ## 説明（4000字以内）
@@ -176,13 +219,21 @@ The game is now in English. Not just the frame of the screens: the 74 match situ
 育成年代上がりで、ベンチにも座れないところから始まります。上に行けるかは、
 毎週の90分の中で何を選んだかだけで決まります。
 
+【6つの始まりと、20年の同期】
+町クラブの星、ユースを落とされた少年、単身海外へ。強さは同じで、最初の
+1年と最初の目標が違います。同じ日に歩き出した同期が1人います。先を越され、
+敵として当たり、いつか味方になるかもしれません。
+
 【中核は、試合中の選択】
-1シーズン38試合をすべて戦います。ただし濃さは試合で変わります。大一番は
+1シーズンの全試合を戦います。ただし濃さは試合で変わります。大一番は
 6つの局面が立ち、ふつうの試合は2つ。局面ごとに3つの手が出て、それぞれに
 通る見込みが%で出ます。安全に回して評価点を刻むか、通れば大きい手に
-賭けるか。通れば重く、外しても軽い手もあれば、その逆もあります。
-局面はポジションごとに18〜19、全部で74。追いかける展開・守り切る展開では
-出る手が変わります。
+賭けるか。局面は90以上。追いかける展開・守り切る展開では出る手が変わります。
+
+【カップの決勝と、世界大会】
+決勝だけは流れが違います。入場、ハーフタイムの一言、延長、そしてPK戦。
+自分の番が来たら、左・中央・右を選びます。世界大会は4年に1度、48か国。
+選ばれれば1試合ずつ戦い、選ばれなければ、電話の鳴らない夏が来ます。
 
 【伸ばす方向を自分で決める】
 狙う技を選ぶと、そこだけが伸びます。22の個人技は、覚えてはじめて試合の
@@ -199,13 +250,18 @@ The game is now in English. Not just the frame of the screens: the 74 match situ
 格を取るか。契約を延ばすこともできます。代理人は自分で選び、売り込ませる
 こともできます。
 
-【75の特性と、48の出来事】
+【75の特性と、50を超える出来事】
 性格や癖が特性として付き、伸び方と出来事の出方が変わります。移籍の噂、
 監督の交代、家族のこと、怪我からの復帰。選んだ答えはそのまま記録に残ります。
 
-【引退したあとに残るもの】
-通算出場・得点・タイトル・ピーク時の総合力。引退後の道も選べます。
-歴代の選手として殿堂に並び、次のキャリアのときにその記録が残っています。
+【クラブの伝説になる】
+1つのクラブに居続けると、横断幕が出て、応援歌ができ、街に壁画が描かれます。
+引退の日には、永久欠番か銅像が待っているかもしれません。
+
+【引退したあとに、もう一度選べる】
+一生が約40秒の記録映像になり、そのまま送れます。そして「あの時の選択」に
+戻って、選ばなかったほうの人生を生き直せます。元の人生は消えません。
+最後に、2つの人生を左右に並べて比べられます。
 
 【保存について】
 記録はこの端末の中にだけ置かれます。アカウント登録もログインもありません。
@@ -238,11 +294,12 @@ The game is now in English. Not just the frame of the screens: the 74 match situ
 **App 名・サブタイトルに入れた語は、ここに書かない。** App Store は
 「名前 + サブタイトル + キーワード」をまとめて索引し、語の組み合わせは
 自分で作る。同じ語を二度書くと、その字数ぶんだけ当たる語が減る。
-（上の名前とサブタイトルで サッカー/選手/育成/キャリア/シミュレーション/
-移籍/代表/戦術 を取ってあるので、ここには入れていない）
+（上の名前とサブタイトルで サッカー/選手/人生/育成/キャリア/シミュレーション/
+ライバル/代表/移籍/引退/物語 を取ってあるので、ここには入れていない。
+「戦術」は 2.0 でサブタイトルからこちらへ移した。順位が下がったら次の版で戻す）
 
 ```
-フットボール,人生,成長,クラブ,リーグ,監督,プロ,ユース,オフライン,無料,ロールプレイング,RPG,契約,引退,スポーツ,ゲーム,采配,戦略,海外,名門
+フットボール,成長,クラブ,リーグ,監督,プロ,ユース,オフライン,RPG,契約,スポーツ,ゲーム,戦術,戦略,海外,名門,ストーリー,同期,世界大会,決勝,日本,ドラマ,伝説,分岐,エース
 ```
 
 ## アプリアイコン
@@ -292,14 +349,16 @@ iPad ぶんが要るのは、アプリが iPad でも動く設定（`TARGETED_DE
 
 | ファイル | 画面 | 上の一行 |
 |---|---|---|
-| `01-match.png` | 試合中の3択 | サッカー選手の人生を、1試合ずつ選ぶ |
-| `02-create.png` | 選手をつくる | 自分の選手を、ひとりつくる |
-| `03-week.png` | 今週（次節・今の状態） | 今週、何に時間を使うか |
-| `04-player.png` | 能力 | 伸びたところが、数字で残る |
-| `05-develop.png` | 育成 | 狙った技だけが、身につく |
-| `06-world.png` | この国と、世界 | 上には、まだ何部もある |
-| `07-season.png` | シーズン終了 | 1年ぶんの答えが出る |
-| `08-hall.png` | これまでの選手 | 終わったあとに、記録が残る |
+| `01-final.png` | 決勝のPK戦（左・中央・右） | 決勝。5番目。外せば、終わる。 |
+| `02-life.png` | 一生が1枚（場面の絵を4つ） | 落とされた少年が、街の伝説になるまで。 |
+| `03-two-lives.png` | 2つの人生 | あの夏、移籍していたら。 |
+| `04-rival.png` | 同期の20年 | 同じ日に始まった、もう1人。 |
+| `05-world-cup.png` | 世界大会 | 4年に1度の夏を、1試合ずつ。 |
+| `06-origin.png` | 始まりの物語 | どこから始めるかも、選べる。 |
+| `07-match.png` | 試合中の3択 | 1試合ずつ、自分で選ぶ。 |
+| `08-player.png` | 能力 | 伸びたところが、数字で残る。 |
+
+1〜3枚目の順番は 2026-12-25 にユーザーが決めた（一覧では1枚目しか見られない）。
 
 撮り直しが必要になるのは、画面の見た目や文言を変えたとき。
 
