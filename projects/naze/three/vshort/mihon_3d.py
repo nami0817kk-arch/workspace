@@ -1,35 +1,49 @@
-"""縦ショートの写実の見本 2: 話に合わせて物が動く(管が下りる → ちぎれる → アルミをつなぐ → 刃がすり減る → 引き上げて立てかける)。
-blender -b -P pipe.py -- 出力フォルダ 幅 高さ コマ(1,60,… か 1-240) サンプル数 cues.json
-cues.json は sample.py が声から作る {"shots": [[始まり秒, 終わり秒], …]}。地面と建物は hole.py の前半をそのまま使う。"""
-import json
-import sys
-from pathlib import Path
+"""見本の場面: 管が下りる → ちぎれる → アルミをつなぐ → 刃がすり減る → 引き上げて立てかける(コラの穴)。"""
+R, DEEP = 1.15, -47.0
+ground(R, DEEP)
+conc = pbr("concrete_wall_008", .22, (.95, .93, .88), .5)
+dark, glass = flat("dark", (.05, .06, .07), .5), flat("glass", (.10, .16, .2), .08, .6)
+steel, alu, rust = flat("steel", (.42, .44, .46), .32, 1.0), flat("alu", (.74, .77, .80), .24, 1.0), pbr("rusty_metal_02", .5, (1, 1, 1), .5, .6)
 
-A_ = sys.argv[sys.argv.index("--") + 1:]
-SRC = Path(A_[0]).parents[1] / "three" / "vshort" / "hole.py"
-src = SRC.read_text(encoding="utf-8")
-exec(compile(src[:src.index("# ---- 管と刃 ----")], str(SRC), "exec"))     # 質感・断面・地上(R, DEEP, box, cyl, pbr, flat … もここから)
-SHOTS = json.loads(Path(A_[5]).read_text(encoding="utf-8"))["shots"]
+# やぐらの建物(写真の塔をもとにした形)
+ty = 4.2
+box((0, ty, 8.2), (5.0, 5.0, 16.4), conc, .12)
+for k in range(8):
+    box((0, ty, 1.6 + k * 2.0), (5.16, 5.16, .16), conc, .03)
+for q in (-1.7, 1.7):                                            # 角の柱
+    for w_ in (-1.7, 1.7):
+        box((q * 1.5, ty + w_ * 1.5, 8.2), (.34, .34, 16.6), conc, .04)
+for k in range(7):
+    box((0, ty - 2.5, 3.1 + k * 2.0), (.55, .12, .75), glass, .02)
+    box((2.5, ty, 3.1 + k * 2.0), (.12, .55, .75), glass, .02)
+box((0, ty, 17.0), (3.7, 3.7, 1.4), conc, .1)
+box((0, ty, 18.2), (2.2, 2.2, 1.2), conc, .1)
+cyl((0, ty, 20.2), .07, 3.2, steel, 12)
+box((-9.0, ty + 3, 1.9), (11, 6, 3.8), conc, .1)
+box((9.5, ty + 5, 1.6), (12, 6, 3.2), conc, .1)
+for k in range(5):
+    box((-13 + k * 2.0, ty - .02, 2.2), (1.1, .12, 1.2), glass, .02)
+    box((5 + k * 2.1, ty + 1.98, 1.9), (1.2, .12, 1.0), glass, .02)
+box((0, ty - 2.55, 1.0), (1.9, .14, 2.0), dark, .02)
+for k in range(9):                                               # 置いてある管
+    cyl((-6.3 + .0 * k, 1.6 + .32 * (k % 5) + .16 * (k // 5), .22 + .27 * (k // 5)), .15, 7, alu, 18).rotation_euler = (0, math.pi / 2, 0)
+
+stone = pbr("rocky_terrain_02", .35, (.9, .88, .84), .6)
+for k in range(190):
+    x, y_ = random.uniform(-60, 60), 1.2 + random.random() ** 1.6 * 75
+    if abs(x) < 17 and y_ < 14:
+        continue
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=random.uniform(.12, .42) * (1 + y_ / 30), location=(x, y_, .05))
+    o = bpy.context.object
+    for p in o.data.vertices:
+        p.co *= 1 + .45 * noise.noise(p.co * 2.2 + Vector((k, 0, 0)))
+    o.scale = (1.2, 1, .6)
+    o.data.materials.append(stone)
+
 cy, PL, NP = .62, 4.6, 11                                        # 管の y・1 本の長さ・本数
 iron = pbr("rusty_metal_02", .55, (.62, .56, .52), .35, .75)
 yellow = flat("bitpaint", (.78, .43, .04), .36, .35)
 toothm = flat("tooth", (.80, .81, .82), .2, 1.0)
-
-
-def ease(u):
-    u = min(max(u, 0), 1)
-    return u * u * (3 - 2 * u)
-
-
-def lerp(a, b, u):
-    return tuple(p + (q - p) * u for p, q in zip(a, b))
-
-
-def empty(name, parent=None, loc=(0, 0, 0)):
-    o = bpy.data.objects.new(name, None)
-    sc.collection.objects.link(o)
-    o.parent, o.location = parent, loc
-    return o
 
 
 def piece(name, mat, joint, r=.40):
@@ -38,11 +52,6 @@ def piece(name, mat, joint, r=.40):
     for z_, h, r1, r2, mt in ((-PL / 2, PL, r, None, mat), (-.45, .8, r * 1.34, None, joint), (-.95, .22, r, r * 1.34, joint), (-PL + .22, .44, r * 1.26, None, joint), (-PL + .54, .2, r * 1.26, r, joint)):
         cyl((0, 0, z_), r1, h, mt, 44, r2, e)
     return e
-
-
-def show(o, on):
-    for q in [o] + list(o.children_recursive):
-        q.hide_render = not on
 
 
 jst = flat("joint", (.33, .33, .34), .4, 1.0)
@@ -127,25 +136,7 @@ for k in range(130):
     o.data.materials.append(rockm)
     CHIP.append((o, random.uniform(math.pi, 2 * math.pi), random.uniform(.55, 1.0), random.uniform(.9, 2.0), random.random()))
 
-# ---- 光・かすみ(hole.py と同じ)とカメラ ----
-g0, g1 = src.index("# ---- 光 ----"), src.index("# ---- カメラ ----")
-exec(compile(src[g0:g1], str(SRC), "exec"))
-cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-sc.collection.objects.link(cam)
-sc.camera = cam
-cam.data.sensor_fit, cam.data.sensor_height, cam.data.lens = "VERTICAL", 36, 34
-key = bpy.data.objects.new("key", bpy.data.lights.new("key", "AREA"))
-sc.collection.objects.link(key)
-key.data.size, key.data.color, key.parent, key.location = 5, (1, .95, .88), cam, (-5, 5, 0)
-key.rotation_euler = (math.radians(-22), math.radians(-22), 0)
-sc.view_settings.view_transform = "AgX"
 MZ = -17.0                                                       # ちぎれる深さ
-
-
-def look(p, q, lens, power):
-    cam.location = p
-    cam.rotation_euler = (Vector(q) - Vector(p)).to_track_quat("-Z", "Y").to_euler()
-    cam.data.lens, key.data.energy = lens, power
 
 
 def string(parts, off=0.0, top=.6):
@@ -156,11 +147,7 @@ def string(parts, off=0.0, top=.6):
         show(o, z_ - PL < 1.0)
 
 
-def pose(n):
-    t = (n - 1) / 30
-    k = max(i for i, (a, _) in enumerate(SHOTS) if t >= a - 1e-6 or i == 0)
-    a, b = SHOTS[k]
-    u, s = min(1, (t - a) / (b - a)), t - a
+def pose(k, u, s, d, at):
     for o in IR + AL + RACK + [TOP, LOW, neck, BIT]:
         show(o, False)
     for o, *_ in SPK + CHIP:
@@ -174,8 +161,8 @@ def pose(n):
         p = lerp((22, -30, 26), (7.5, -13.5, max(tip, -19) + 3.5), e)
         look(p, lerp((0, 3, 9), (0, .4, max(tip, -19)), ease(u * 1.15)), 32, 620 * e)
     elif k == 1:                                                 # のびて、ちぎれて、下が落ちる
-        cut = .56
-        q = max(0, (u - cut)) * (b - a)
+        cut = at["ちぎれます"] / d
+        q = max(0, (u - cut)) * d
         shake = .05 * math.sin(s * 71) * math.exp(-q * 5) * (u > cut) + .012 * math.sin(s * 47) * min(1, u / cut) * (u <= cut)
         if u <= cut:
             st = (u / cut) ** 2.2
@@ -226,7 +213,7 @@ def pose(n):
         for k_, o in enumerate(AL):
             o.location, o.rotation_euler = (0, cy, zb + 3.4 + PL * (k_ + 1)), (0, 0, s * 1.9)
             show(o, k_ < 5)
-        ro.rotation_euler = (0, 0, math.pi / 2 + .12 + 1.9 * (s - (b - a)))
+        ro.rotation_euler = (0, 0, math.pi / 2 + .12 + 1.9 * (s - d))
         for ax_ in AX:
             ax_.rotation_euler = (0, 0, -s * 10.5)
         wear = ease((u - .35) / .5)
@@ -257,10 +244,3 @@ def pose(n):
             o.location = lerp((0, 1.4, 17), (3.1 + .58 * k_, .8, 10.0), w_)
             o.rotation_euler = (0, -.06 - .5 * (1 - w_), 0)
         look(lerp((10.5, -19, 1.5), (15, -27, 9), ease(u)), lerp((1.2, 1, -1.5), (2.6, 1, 4.0), ease(u)), 34, 520 * (1 - .5 * u))
-
-
-# ---- 書き出し ----
-h0 = src.index("# ---- 書き出し ----")
-tail = src[h0:].replace("sc.frame_set(n)", "pose(n)")
-sys.argv = sys.argv[:sys.argv.index("--") + 1] + A_
-exec(compile(tail, str(SRC), "exec"))

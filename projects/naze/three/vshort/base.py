@@ -1,20 +1,28 @@
-"""縦ショートの写実の見本: 地面を切った断面と、下りていく穴(2026-12-25)。
-blender -b -P hole.py -- 出力フォルダ 幅 高さ コマ番号(1,60,…  か 1-240) [サンプル数]"""
+"""縦ショートの共通の道具(2026-12-25)。題材ごとの場面のファイルを読みこんで描く。ふだんは `python -m naze.vshort` から呼ばれる。
+blender -b -P base.py -- 場面.py 出力フォルダ 幅 高さ コマ(1,60,… か 1-240) サンプル数 cues.json
+
+場面のファイルに書くもの(import は要らない。ここの関数がそのまま使える):
+    物を作る: box, cyl, mesh, grid, empty, ground(地面と断面), pbr(写真の質感), flat(単色)
+    def pose(k, u, s, d, at):   # k 番目の場面、u=0〜1 の進み、s=場面の頭からの秒、d=場面の長さ、at={字幕の言葉: 場面の頭からの秒}
+        show(物, True/False) で出し入れし、位置・回転・大きさを決めて、最後に look(カメラの位置, 見る所, レンズ, 明かり)
+        見せない物は毎回 show(…, False) から始める(前の場面の物が残る)
+"""
+import json
 import math
 import random
 import sys
+import time
 
 import bpy
 import numpy as np
 from mathutils import Vector, noise
 
-out, RW, RH, FR = sys.argv[sys.argv.index("--") + 1:][:4]
-SAMP = int((sys.argv[sys.argv.index("--") + 1:] + ["32"])[4]) if len(sys.argv[sys.argv.index("--") + 1:]) > 4 else 32
+SCENE, out, RW, RH, FR, SAMP, CUES = sys.argv[sys.argv.index("--") + 1:]
+SHOTS = json.load(open(CUES, encoding="utf-8"))["shots"]
 T = "C:/Users/なみ/dev/assets3d/polyhaven/"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 random.seed(4)
-R, DEEP = 1.15, -47.0
 
 
 # ---- 質感 ----
@@ -137,46 +145,39 @@ def fb(x, y, z, s, o=4):
     return noise.fractal(Vector((x * s, y * s, z * s)), 1.0, 2.1, o)
 
 
-# ---- 断面 ----
-xs = np.concatenate([np.linspace(-34, -3, 90), np.linspace(-2.9, 2.9, 116), np.linspace(3, 34, 90)])
-zs = np.concatenate([np.linspace(0, -44, 330), np.linspace(-44.1, -50, 90), np.linspace(-50.3, -62, 40)])
+def ground(r=1.15, deep=-47.0, grass="aerial_grass_rock", tint=(.62, .66, .50), flat_x=15):
+    """地面(z=0、奥は +y)と、手前(y=0)で切った断面。真ん中に半径 r・深さ deep の穴。r=0 なら穴なし。flat_x より内は平ら。"""
+    xs = np.concatenate([np.linspace(-34, -3, 90), np.linspace(-2.9, 2.9, 116), np.linspace(3, 34, 90)])
+    zs = np.concatenate([np.linspace(0, deep + 3, 330), np.linspace(deep + 2.9, deep - 3, 90), np.linspace(deep - 3.3, deep - 15, 40)])
 
+    def face(i, j):
+        x, z = float(xs[i]), float(zs[j])
+        rr = r * (1 + .10 * fb(0, 7, z, .8, 3) + .05 * fb(x, 3, z, 2.2, 2))
+        if z < deep + 1.0:
+            rr *= math.sqrt(max(0, 1 - ((deep + 1.0 - z) / 1.3) ** 2)) if z > deep - .3 else 0
+        y = .55 * fb(x, 0, z, .16) + .16 * fb(x, 5, z, .9)
+        y *= min(1, abs(abs(x) - rr) / .5 + .25)
+        if abs(x) < rr:
+            y += math.sqrt(rr * rr - x * x) * 1.15
+        g = .5 * fb(x, 0, 0, .12) if j == 0 else 0
+        return (x, y, z + (g if j == 0 else 0))
 
-def face(i, j):
-    x, z = float(xs[i]), float(zs[j])
-    rr = R * (1 + .10 * fb(0, 7, z, .8, 3) + .05 * fb(x, 3, z, 2.2, 2))
-    if z < DEEP + 1.0:
-        rr *= math.sqrt(max(0, 1 - ((DEEP + 1.0 - z) / 1.3) ** 2)) if z > DEEP - .3 else 0
-    y = .55 * fb(x, 0, z, .16) + .16 * fb(x, 5, z, .9)
-    y *= min(1, abs(abs(x) - rr) / .5 + .25)
-    if abs(x) < rr:
-        y += math.sqrt(rr * rr - x * x) * 1.15
-    g = .5 * fb(x, 0, 0, .12) if j == 0 else 0
-    return (x, y, z + (g if j == 0 else 0))
+    v, f = grid(len(xs), len(zs), face)
+    mesh("face", v, [q[::-1] for q in f], strata())
 
+    # ---- 地上 ----
+    def land(i, j):
+        x = -160 + 320 * i / 259
+        y = .0 + (j / 219) ** 1.9 * 300
+        z = .5 * fb(x, 0, 0, .12) * (1 if j == 0 else math.exp(-y / 6)) + (.7 * fb(x, y, 2, .07) + .25 * fb(x, y, 4, .4)) * min(1, y / 8)
+        h = max(0, y - 60) / 60
+        z += h * (5 + 11 * fb(x, y, 9, .006, 6)) * min(1, h * .7)
+        if abs(x) < flat_x and y < 22:
+            z *= .15
+        return (x, y if j else .1, z)
 
-v, f = grid(len(xs), len(zs), face)
-mesh("face", v, [q[::-1] for q in f], strata())
-
-
-# ---- 地上 ----
-def land(i, j):
-    x = -160 + 320 * i / 259
-    y = .0 + (j / 219) ** 1.9 * 300
-    z = .5 * fb(x, 0, 0, .12) * (1 if j == 0 else math.exp(-y / 6)) + (.7 * fb(x, y, 2, .07) + .25 * fb(x, y, 4, .4)) * min(1, y / 8)
-    h = max(0, y - 60) / 60
-    z += h * (5 + 11 * fb(x, y, 9, .006, 6)) * min(1, h * .7)
-    if abs(x) < 15 and y < 22:
-        z *= .15
-    return (x, y if j else .1, z)
-
-
-v, f = grid(260, 220, land)
-mesh("land", v, f, pbr("aerial_grass_rock", .13, (.62, .66, .50), 1.0))
-
-conc = pbr("concrete_wall_008", .22, (.95, .93, .88), .5)
-dark, glass = flat("dark", (.05, .06, .07), .5), flat("glass", (.10, .16, .2), .08, .6)
-steel, alu, rust = flat("steel", (.42, .44, .46), .32, 1.0), flat("alu", (.74, .77, .80), .24, 1.0), pbr("rusty_metal_02", .5, (1, 1, 1), .5, .6)
+    v, f = grid(260, 220, land)
+    mesh("land", v, f, pbr(grass, .13, tint, 1.0))
 
 
 def box(c, s, mat, bev=.05):
@@ -204,104 +205,26 @@ def cyl(c, r, h, mat, n=40, r2=None, parent=None):
     return o
 
 
-# やぐらの建物(写真の塔をもとにした形)
-ty = 4.2
-box((0, ty, 8.2), (5.0, 5.0, 16.4), conc, .12)
-for k in range(8):
-    box((0, ty, 1.6 + k * 2.0), (5.16, 5.16, .16), conc, .03)
-for q in (-1.7, 1.7):                                            # 角の柱
-    for w_ in (-1.7, 1.7):
-        box((q * 1.5, ty + w_ * 1.5, 8.2), (.34, .34, 16.6), conc, .04)
-for k in range(7):
-    box((0, ty - 2.5, 3.1 + k * 2.0), (.55, .12, .75), glass, .02)
-    box((2.5, ty, 3.1 + k * 2.0), (.12, .55, .75), glass, .02)
-box((0, ty, 17.0), (3.7, 3.7, 1.4), conc, .1)
-box((0, ty, 18.2), (2.2, 2.2, 1.2), conc, .1)
-cyl((0, ty, 20.2), .07, 3.2, steel, 12)
-box((-9.0, ty + 3, 1.9), (11, 6, 3.8), conc, .1)
-box((9.5, ty + 5, 1.6), (12, 6, 3.2), conc, .1)
-for k in range(5):
-    box((-13 + k * 2.0, ty - .02, 2.2), (1.1, .12, 1.2), glass, .02)
-    box((5 + k * 2.1, ty + 1.98, 1.9), (1.2, .12, 1.0), glass, .02)
-box((0, ty - 2.55, 1.0), (1.9, .14, 2.0), dark, .02)
-for k in range(9):                                               # 置いてある管
-    cyl((-6.3 + .0 * k, 1.6 + .32 * (k % 5) + .16 * (k // 5), .22 + .27 * (k // 5)), .15, 7, alu, 18).rotation_euler = (0, math.pi / 2, 0)
+def ease(u):
+    u = min(max(u, 0), 1)
+    return u * u * (3 - 2 * u)
 
-stone = pbr("rocky_terrain_02", .35, (.9, .88, .84), .6)
-for k in range(190):
-    x, y_ = random.uniform(-60, 60), 1.2 + random.random() ** 1.6 * 75
-    if abs(x) < 17 and y_ < 14:
-        continue
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=random.uniform(.12, .42) * (1 + y_ / 30), location=(x, y_, .05))
-    o = bpy.context.object
-    for p in o.data.vertices:
-        p.co *= 1 + .45 * noise.noise(p.co * 2.2 + Vector((k, 0, 0)))
-    o.scale = (1.2, 1, .6)
-    o.data.materials.append(stone)
 
-# ---- 管と刃 ----
-cy = .62
-ro = bpy.data.objects.new("rot", None)
-sc.collection.objects.link(ro)
-ro.location = (0, cy, 0)
-cyl((0, cy, (1 + DEEP + 2.9) / 2 + .2), .40, 1 - DEEP - 2.9, alu, 48)
-z = -3.0
-while z > DEEP + 5:
-    cyl((0, cy, z), .54, .9, steel, 48)
-    cyl((0, cy, z + .62), .54, .34, steel, 48, .41)
-    cyl((0, cy, z - .62), .41, .34, steel, 48, .54)
-    z -= 4.6
-zb = DEEP + .15
-yellow = flat("bitpaint", (.80, .46, .05), .38, .35)
-cyl((0, 0, zb + 2.6), .62, 1.4, yellow, 48, None, ro)
-cyl((0, 0, zb + 1.55), .62, .7, yellow, 48, .92, ro)
-for k in range(3):                                               # 3 つの歯の車
-    a = k * 2 * math.pi / 3
-    e = bpy.data.objects.new("arm", None)
-    sc.collection.objects.link(e)
-    e.parent = ro
-    e.rotation_euler = (0, 0, a)
-    leg = box((0, 0, 0), (.62, .5, 1.3), yellow, .1)
-    leg.parent = e
-    leg.location = (.62, 0, zb + .95)
-    leg.rotation_euler = (0, .12, 0)
-    w = bpy.data.objects.new("wheel", None)
-    sc.collection.objects.link(w)
-    w.parent = e
-    w.location = (.50, 0, zb + .42)
-    w.rotation_euler = (0, math.radians(-62), 0)
-    ax = bpy.data.objects.new("axle", None)
-    sc.collection.objects.link(ax)
-    ax.parent = w
-    c = cyl((0, 0, 0), .52, .62, steel, 40, .16, ax)
-    for row, (rr, zz, n) in enumerate(((.50, -.22, 15), (.38, .02, 12), (.25, .24, 8))):
-        for q in range(n):
-            an = 2 * math.pi * q / n + row * .2
-            t = cyl((rr * math.cos(an), rr * math.sin(an), zz), .062, .2, flat("tooth", (.78, .79, .8), .22, 1) if q == 0 and row == 0 and k == 0 else bpy.data.materials["tooth"], 10, .028, ax)
-            t.rotation_euler = (0, math.radians(72), an)
-    for fr in (1, 401):
-        ax.rotation_euler = (0, 0, -fr * .42)
-        ax.keyframe_insert("rotation_euler", frame=fr)
-for fr in (1, 401):
-    ro.rotation_euler = (0, 0, fr * .13)
-    ro.keyframe_insert("rotation_euler", frame=fr)
+def lerp(a, b, u):
+    return tuple(p + (q - p) * u for p, q in zip(a, b))
 
-# けずれた岩のかけら
-rockm = pbr("dark_rock", .9, (1.5, 1.25, 1.1), .6)
-for k in range(150):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=random.uniform(.025, .10))
-    o = bpy.context.object
-    for p in o.data.vertices:
-        p.co *= random.uniform(.6, 1.25)
-    o.data.materials.append(rockm)
-    a, r0, per, ph = random.uniform(math.pi, 2 * math.pi), random.uniform(.5, 1.0), random.randint(26, 60), random.random()
-    for fr in range(150, 402, 3):
-        u = (fr / per + ph) % 1
-        o.location = (r0 * math.cos(a) * (.7 + .5 * u), cy + r0 * .75 * math.sin(a) * (.7 + .5 * u), zb + .05 + 4.4 * u * random.uniform(.96, 1.04))
-        o.rotation_euler = (u * 9, u * 7, a)
-        o.scale = (min(1, (1 - u) * 5, u * 9),) * 3
-        for q in ("location", "rotation_euler", "scale"):
-            o.keyframe_insert(q, frame=fr)
+
+def empty(name, parent=None, loc=(0, 0, 0)):
+    o = bpy.data.objects.new(name, None)
+    sc.collection.objects.link(o)
+    o.parent, o.location = parent, loc
+    return o
+
+
+def show(o, on):
+    for q in [o] + list(o.children_recursive):
+        q.hide_render = not on
+
 
 # ---- 光 ----
 w = bpy.data.worlds.new("w")
@@ -323,32 +246,31 @@ sun.rotation_euler = (math.radians(48), 0, math.radians(-38))
 glow = bpy.data.objects.new("glow", bpy.data.lights.new("glow", "POINT"))
 sc.collection.objects.link(glow)
 glow.data.color, glow.data.energy, glow.data.shadow_soft_size = (1, .42, .12), 260, .5
-glow.location = (0, -.7, DEEP + .1)
-
-# ---- カメラ ----
+glow.data.energy = 0                                             # 火花・熱の明かり。使う場面で glow.location と energy を決める
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 sc.collection.objects.link(cam)
 sc.camera = cam
-tgt = bpy.data.objects.new("tgt", None)
-sc.collection.objects.link(tgt)
-k = cam.constraints.new("TRACK_TO")
-k.target, k.track_axis, k.up_axis = tgt, "TRACK_NEGATIVE_Z", "UP_Y"
-cam.data.lens, cam.data.sensor_fit, cam.data.sensor_height = 34, "VERTICAL", 36
-for fr, p, q in ((1, (24, -40, 20), (0, 3, 5)), (55, (13, -34, 7), (0, 2, -1)), (110, (4, -20, -12), (0, .5, -14)), (185, (-3.5, -14, -38), (0, .5, -41)), (240, (-4.2, -8.4, -43.2), (0, .5, -45.4)), (300, (2.6, -7.4, -43.6), (0, .5, -45.5))):
-    cam.location, tgt.location = p, q
-    cam.keyframe_insert("location", frame=fr)
-    tgt.keyframe_insert("location", frame=fr)
-key = bpy.data.objects.new("key", bpy.data.lights.new("key", "AREA"))     # カメラといっしょに動く明かり
+cam.data.sensor_fit, cam.data.sensor_height, cam.data.lens = "VERTICAL", 36, 34
+key = bpy.data.objects.new("key", bpy.data.lights.new("key", "AREA"))
 sc.collection.objects.link(key)
-key.data.energy, key.data.size, key.data.color = 620, 5, (1, .95, .88)
-key.parent = cam
-key.location = (-5, 5, 0)
+key.data.size, key.data.color, key.parent, key.location = 5, (1, .95, .88), cam, (-5, 5, 0)
 key.rotation_euler = (math.radians(-22), math.radians(-22), 0)
+sc.view_settings.view_transform = "AgX"
+
+
+def look(p, q, lens, power):
+    cam.location = p
+    cam.rotation_euler = (Vector(q) - Vector(p)).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens, key.data.energy = lens, power
+
+
+# ---- 場面 ----
+exec(compile(open(SCENE, encoding="utf-8").read(), SCENE, "exec"))
 
 # ---- 書き出し ----
 sc.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in [i.identifier for i in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE_NEXT"
 ev = sc.eevee
-ev.taa_render_samples = SAMP
+ev.taa_render_samples = int(SAMP)
 for a, v_ in (("use_raytracing", True), ("use_shadows", True), ("use_fast_gi", True)):
     if hasattr(ev, a):
         setattr(ev, a, v_)
@@ -369,11 +291,12 @@ sc.view_settings.exposure = .35
 sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 94
 fs = range(*[int(x) + i for i, x in enumerate(FR.split("-"))]) if "-" in FR else [int(x) for x in FR.split(",")]
-import time  # noqa: E402
-
 for n in fs:
     t0 = time.time()
-    sc.frame_set(n)
+    tm = (n - 1) / 30
+    k = max(i for i, x in enumerate(SHOTS) if i == 0 or tm >= x["t0"] - 1e-6)
+    a, b = SHOTS[k]["t0"], SHOTS[k]["t1"]
+    pose(k, min(1, (tm - a) / (b - a)), tm - a, b - a, SHOTS[k]["at"])      # noqa: F821  場面のファイルが決める
     sc.render.filepath = f"{out}/{n:04d}.jpg"
     bpy.ops.render.render(write_still=True)
     print("KOMA", n, round(time.time() - t0, 2), flush=True)
