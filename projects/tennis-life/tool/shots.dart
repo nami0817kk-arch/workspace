@@ -29,6 +29,7 @@ void main() {
     testWidgets(en ? 'en' : 'ja', (tester) async {
       english = en;
       tester.view.devicePixelRatio = 2;
+      var hall = <Legend>[];
       Future<void> snap(String n) async {
         await tester.runAsync(() async {
           for (final n in artNames) {
@@ -44,7 +45,7 @@ void main() {
         tester.view.physicalSize = Size(width * 2, height * 2);
         // 実機と同じ、上の黒い所と下の線のぶん
         tester.view.padding = tester.view.viewPadding = height < 600 ? const FakeViewPadding(top: 40) : const FakeViewPadding(top: 118, bottom: 68);
-        await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: s, save: (_) {}));
+        await tester.pumpWidget(TennisLifeApp(key: UniqueKey(), saved: s, save: (_) {}, hall: hall));
         await tester.pump();
         if (!cover) await tester.tap(find.byType(NextButton).first);
         await tester.pump(const Duration(seconds: 1));
@@ -57,6 +58,53 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
       }
+
+      // 引退したあとと、次の人生
+      final old = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('凛', 'Rin'), woman: true, likes: Surface.clay, spurt: 13), heroes.first, random: Random(5))
+        ..talk = null
+        ..year = 15
+        ..slot = calendar.length
+        ..bestRank = 8
+        ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
+        ..titles = 9
+        ..history = [for (var y = 0; y < 16; y++) [18 + y, max(8, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
+        ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+        ..farewell = true
+        ..ending = End.last
+        ..sendoff = 1;
+      await shot('L0_sendoff', old);
+      await shot('L0_small', old, width: 320, height: 568);
+      old.sendoff = 2;
+      await shot('L1_retire', old);
+      for (var i = 0; i < 13; i++) {
+        await press(find.byType(NextButton));
+      }
+      await snap('L2_record');
+      await press(find.byType(NextButton));
+      await snap('L3_paths');
+      await press(find.byType(NextButton));
+      await snap('L4_scene');
+      await press(find.byType(NextButton));
+      await press(find.byType(NextButton));
+      await snap('L5_heir');
+      await press(find.byType(NextButton));
+      await snap('L6_end');
+      final first = Legend.of(old, after: After.coach, shot: heirlooms(old).first, kin: Kin.child);
+      hall = [first];
+      await shot('L7_start', null);
+      await press(find.byType(NextButton));
+      await snap('L8_child');
+      final heir = Season.child(const Me(family: Say('高瀬', 'Takase'), given: Say('湊', 'Minato'), likes: Surface.clay, spurt: 13), childOf(Spark.racket, Hand.right, Surface.clay), elder: first, random: Random(4));
+      await shot('L9_heir', heir, height: 874);
+      await shot('La_talk', heir..talk = heirs.first);
+      await shot('Lb_cover', heir, cover: true, width: 320, height: 568);
+      hall = [first, Legend.of(Season.child(heir.me, heir.hero, elder: first, random: Random(1)), after: After.away, shot: first.shot)];
+      await shot('Lc_cover', null, cover: true);
+      await press(find.text(tr('殿堂', 'Hall of fame')));
+      await tester.pump(const Duration(seconds: 1));
+      await snap('Ld_hall');
+      hall = [];
+      if (const bool.fromEnvironment('LEGACY')) return tester.pumpWidget(const SizedBox());
 
       await shot('0_cover', null, cover: true);
       await shot('0b_cover', Season(heroes.first), cover: true);

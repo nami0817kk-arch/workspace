@@ -241,7 +241,9 @@ const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin:
   get noa() { return { ...noaLook(), wear: 'jacket', jacket: 0x24406e, pants: 0x18294a }; },
   mira: { sex: 'woman', wear: 'jacket', style: 'hairShort', hair: 0x9a9ea6, skin: 0xffeadb, eye: 0x9a8c84, jacket: 0x2f7d5b, trim: 0xe4eadd, pants: 0x2b3a3a, shoe: 0xffffff, gear: null, build: [1.0, 1.03], head: .93, aged: 1, lids: .14, kind: .3, calm: 'focus' },
   yuna: { sex: 'woman', wear: 'jacket', style: 'hairPony', hair: 0x34333f, skin: 0xfff0e4, eye: 0x8a7468, jacket: 0x2f6fc0, trim: 0xf4f7fb, pants: 0x23304a, shoe: 0xffffff, gear: null, build: [1.0, 1.04], head: .93, aged: .45, lids: 0, calm: 'warm' },
-  mother: { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: 0x6a4a3c, skin: 0xfff0e2, eye: 0xb0785a, jacket: 0xd98a86, trim: 0xd98a86, pants: 0x4a5670, apron: 0xf6ecd6, shoe: 0xd8c8b0, gear: null, build: [1.02, 1.0], head: .94, aged: .7, lids: .06, kind: .5, calm: 'warm' },
+  get mother() { return { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: me.gran ? 0xc9c6c2 : 0x6a4a3c, skin: 0xfff0e2, eye: 0xb0785a, jacket: 0xd98a86, trim: 0xd98a86, pants: 0x4a5670, apron: 0xf6ecd6, shoe: 0xd8c8b0, gear: null, build: [1.02, 1.0], head: .94, aged: me.gran ? 1 : .7, lids: me.gran ? .2 : .06, kind: .5, calm: 'warm' }; },
+  // 前の主人公。me.elder が true なら女性
+  get elder() { return { ...(me.elder ? { sex: 'woman', style: 'hairLow' } : { style: 'hairShort' }), wear: 'jacket', hair: 0x7d6f69, skin: 0xffeadb, eye: 0xc09468, jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.02, 1.03], head: .95, aged: .85, lids: .12, kind: .4, calm: 'warm' }; },
   // 町のクラブの老コーチ
   gust: { wear: 'jacket', style: 'hairCrop', hair: 0xe6e6e2, skin: 0xe8b996, eye: 0x7a6a58, jacket: 0x8a5a3a, trim: 0xe8d9b8, pants: 0x4a4a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: 'cap', gearColor: 0x3f5a48, build: [1.02, .95], head: .97, aged: 1, lids: .26, kind: .6, calm: 'warm' },
   // 高校の先生と仲間、アカデミーのコーチと同室の仲間。仲間は主人公と同じ組で戦うので、性別もそろえる
@@ -271,7 +273,7 @@ function rivals() { if (woman) woman.root.visible = false; foe_.root.visible = f
 function become(m) {
   me = m; H.root.visible = false; const was = H;
   H = m.woman ? HERO.woman ??= (() => { const p = new Player({ sex: 'woman' }); p.max = 7.2; scene.add(p.root); return p; })() : HERO.man;
-  H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size) }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side }); }
+  H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size) }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side, ...(m.plain ? { wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null, aged: m.age > 40 ? .85 : .3 } : {}) }); }
   H.pos.copy(was.pos); H.goal = H.pos.clone(); worn = ''; rivals();
 }
 // where: { land（土地の個性。無ければいつものコート） size（0〜2） title（大会の名前） fans（名前を呼ぶ客） }
@@ -297,7 +299,7 @@ const stage = window.stage = {
   async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false }) {
     rivals(); const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
-    H.racket.visible = kind !== 'tv' && photo !== 'gift';
+    H.racket.visible = kind !== 'tv' && photo !== 'gift' && !me.plain;
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' ? 'living' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue'); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'venue') { R.root.visible = true; view = 'venue'; rallying(live); return; }
@@ -309,13 +311,14 @@ const stage = window.stage = {
       const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); still.low = !['slam', 'tour'].includes(photo); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
       const [face, how, mood_, cut] = {
         // 背中。目の前に、これから立つ所が広がる
-        start: [0, 'stand', 'focus', [[-.9, 1.5, -11.2], [.5, 1.25, -2], 46]], slam: [0, 'stand', 'focus', [[-.8, .75, -10.6], [.4, 2.9, 2], 62]], tour: [0, 'carry', 'focus', [[.9, .9, -10.4], [-.3, 2.2, 2], 56]], comeback: [0, 'carry', 'focus', [[-1.0, 1.2, -10.2], [.4, 1.5, 0], 48]], own: [0, 'carry', 'smile', [[-1.2, 1.7, -11.5], [.8, 1.7, 0], 48]],
+        // 引退試合。客が総立ちの真ん中で、ひとり客席を見上げる
+        sendoff: [.35, 'carry', 'smile', [[-1.3, .8, -10.4], [.7, 2.5, 0], 56]], start: [0, 'stand', 'focus', [[-.9, 1.5, -11.2], [.5, 1.25, -2], 46]], slam: [0, 'stand', 'focus', [[-.8, .75, -10.6], [.4, 2.9, 2], 62]], tour: [0, 'carry', 'focus', [[.9, .9, -10.4], [-.3, 2.2, 2], 56]], comeback: [0, 'carry', 'focus', [[-1.0, 1.2, -10.2], [.4, 1.5, 0], 48]], own: [0, 'carry', 'smile', [[-1.2, 1.7, -11.5], [.8, 1.7, 0], 48]],
         // 小さく立つ
         bitter: [B, 'slump', 'regret', [[2.6, 2.9, -13.5], [-.4, .9, -4], 38]], morning: [B, 'carry', 'focus', [[-2.4, 1.0, -11.5], [.5, 1.35, -3], 42]], last: [B, 'tired', 'grit', [[1.6, 1.1, -10.6], [-.3, 1.05, -5], 42]],
         club: [B, 'carry', 'joy', [[.9, 1.25, -10.2], [-.1, 1.5, -4], 44]], kids: [.35, 'stand', 'joy', [[-2.2, 1.7, -11.2], [2.0, 1.0, 0], 44]], through: [B, 'fist', 'joy', [[-1.3, .8, -9.4], [.1, 1.35, -5], 46]],
       }[photo] ?? [B, 'fist', photo === 'win' ? 'joy' : 'shout', big ? [[1.1, .6, -9.6], [-.8, 2.1, -3], 54] : photo === 'win' ? [[1.0, .75, -9.4], [-.5, 1.5, -4], 50] : [[-1.0, .7, -9.4], [.6, 1.6, -4], 50]];
       put(H, 0, -6, face, how, mood_); still.cut = cut; view = 'shot';
-      if (['champion', 'title', 'slamWin', 'win'].includes(photo)) court.hold(photo === 'win' ? .5 : 1);
+      if (['champion', 'title', 'slamWin', 'win', 'sendoff'].includes(photo)) court.hold(photo === 'win' ? .5 : 1);
       if (photo === 'gift') { guest('mother', true); put(R, .4, -7.2, B - .1, 'tChest', 'joy'); put(H, -.4, -7.0, B + .15, 'tHips', 'joy'); still.cut = [[.05, 1.4, -11.4], [0, 1.2, -6], 38]; }
       if (photo === 'journey') { guest(who, false); put(R, .46, -6.2, B - .08, 'tCross', 'warm'); put(H, -.42, -6, B + .1, 'carry', 'smile'); still.cut = [[.2, 1.2, -10.2], [0, 1.45, -4], 44]; }
       if (photo === 'meet') { cast(0, 'power', true); R.root.visible = true; put(R, -.55, -3.4, B - .1, 'carry', 'focus'); put(H, .5, -5.6, 0, 'stand', 'focus'); still.cut = [[1.5, 1.35, -9.4], [-.5, 1.1, -3], 44]; }

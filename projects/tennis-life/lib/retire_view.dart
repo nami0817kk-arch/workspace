@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'after_view.dart';
 import 'game/season.dart';
 import 'l10n.dart';
 import 'stage.dart';
@@ -39,18 +40,18 @@ class DecideView extends StatelessWidget {
   }
 }
 
-/// 引退の場面 → 人生のアルバム → 一生の記録。
+/// 引退の場面 → 人生のアルバム → 一生の記録 → これからのこと。
 class RetireView extends StatefulWidget {
   const RetireView(this.season, {super.key, required this.onNew});
   final Season season;
-  final VoidCallback onNew;
+  final void Function(Legend) onNew;
 
   @override
   State<RetireView> createState() => _RetireViewState();
 }
 
 class _RetireViewState extends State<RetireView> {
-  /// 0 は引退の場面、そのあと写真、最後に記録。
+  /// 0 は引退の場面、そのあと写真、そのあと記録、最後にこれからのこと。
   int _step = 0;
   late final _album = lifeAlbum(widget.season.album);
 
@@ -60,7 +61,8 @@ class _RetireViewState extends State<RetireView> {
   Widget build(BuildContext context) {
     // 写真の中では、その年の姿に戻る
     final s = widget.season, photo = _step > 0 && _step <= _album.length;
-    dressAs(s.me, photo ? _album[_step - 1].age.toDouble() : s.exactAge);
+    if (_step > _album.length + 1) return AfterView(s, onDone: widget.onNew);
+    dressAs(s.me, photo ? _album[_step - 1].age.toDouble() : s.exactAge, elder: s.elder);
     return _step == 0
         ? _farewell()
         : photo
@@ -84,6 +86,11 @@ class _RetireViewState extends State<RetireView> {
             switch (s.ending!) {
               End.chosen => tr('誰にも言わずに決めた。最後の試合のあと、いつもと同じようにグリップを巻き直してから、ラケットを置いた。',
                   'You told no one. After the last match you rewrapped the grip, the way you always did, and then put the racket down.'),
+              End.last when s.sendoff == 2 => s.sendoffWon
+                  ? tr('最後の1球が、線の上に落ちた。握手のあと、しばらく誰もコートを出ようとしなかった。母が、客席でいちばん最後まで立っていた。',
+                      'The last ball landed on the line. After the handshake nobody wanted to leave the court. Mom was the last one in the stands still on her feet.')
+                  : tr('最後の1球は、ネットにかかった。悔しくて、笑ってしまった。負けて笑ったのは、12歳から数えて初めてだった。',
+                      'The last ball hit the net. It stung, and you laughed. You had not laughed after a loss since you were twelve.'),
               End.last => tr('最後の1年が終わった。どの町でも、知らない人が「おつかれさま」と言ってくれた。',
                   'The last year is over. In every town, strangers stopped you to say thank you.'),
               End.limit => tr('体が、先に答えを出した。まだ打ちたい球が残っている。それでいい、と思えた。',
@@ -105,13 +112,15 @@ class _RetireViewState extends State<RetireView> {
     }
     return page(
       key: const ValueKey('record'),
-      bottom: [NextButton(tr('新しい人生を始める', 'Start a new life'), widget.onNew)],
+      bottom: [NextButton(tr('これからのこと', 'What comes next'), _next)],
       children: [
         if (s.me.given.ja.isNotEmpty) Text(english ? s.me.full.en : s.me.full.ja, style: bold(20, blueColor)),
         Text(tr('プロ${s.history.length}年の記録', '${s.history.length} years as a pro'), style: bold(28)),
         const SizedBox(height: 10),
         Text(tr('いちばん高かった順位', 'Career-high ranking'), style: bold(16)),
         Text(tr('${s.bestRank}位', 'No. ${s.bestRank}'), style: digits(56, blueColor)),
+        if (s.elder case final e?)
+          Text(s.firsts.contains(First.beyond) ? tr('{elder}の${e.best}位を超えた', 'Past {elder}, who reached No. ${e.best}') : tr('{elder}のいちばん高い所は、${e.best}位', '{elder} reached No. ${e.best}'), style: bold(15, blueColor)),
         const SizedBox(height: 6),
         Semantics(
           label: tr('年齢ごとの順位の線', 'Ranking by age'),

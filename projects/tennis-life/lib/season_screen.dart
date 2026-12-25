@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'after_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -38,9 +39,11 @@ enum _Place { home, practice, events }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
-  const SeasonScreen({super.key, this.saved, required this.save});
+  const SeasonScreen({super.key, this.saved, required this.save, this.hall = const [], this.saveHall});
   final Season? saved;
   final void Function(Season?) save;
+  final List<Legend> hall;
+  final void Function(List<Legend>)? saveHall;
 
   @override
   State<SeasonScreen> createState() => _SeasonScreenState();
@@ -48,6 +51,12 @@ class SeasonScreen extends StatefulWidget {
 
 class _SeasonScreenState extends State<SeasonScreen> {
   late Season? _s = widget.saved;
+
+  /// 歴代の選手。最後の人が誰かに渡していれば、新しい人生はその続きになる（[_carry] で断れる）。
+  late final _hall = [...widget.hall];
+  bool _carry = true;
+  Legend? get _heritage => _hall.lastOrNull?.kin == null ? null : _hall.last;
+  Legend? get _elder => _carry ? _heritage : null;
 
   /// 表紙。起動したときだけ出る。
   bool _cover = true;
@@ -105,6 +114,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   void initState() {
     super.initState();
+    _follow();
     // 表紙を見ている間に、3D を読んでおく
     Stage.instance.warm();
   }
@@ -112,7 +122,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
-    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover);
+    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder);
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
     if (s.lesson case final l?) {
@@ -138,7 +148,18 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (s.leavingHome) return _turnProView(s);
       if (s.junior) return _kidEndView(s);
       if (s.mustDecide) return DecideView(s, onChoose: (r) => _do(() => s.decide(r)));
-      if (s.ending != null) return RetireView(s, onNew: () => _do(() => _again(s.me)));
+      if (s.sendoff == 1) return SendoffView(s, onDone: (m) => _do(() => s.endSendoff(m)));
+      if (s.ending != null) {
+        return RetireView(s, onNew: (l) {
+          widget.saveHall?.call(_hall..add(l));
+          _do(() {
+            _s = null;
+            _step = 0;
+            _carry = true;
+            _follow();
+          });
+        });
+      }
       return s.aim == null ? _aimView(s) : _endView(s);
     }
     if (s.run != null) return _runView(s);
@@ -175,7 +196,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 40, 24, 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text(tr('テニス\n人生', 'Tennis\nLife Story'),
-                      style: bold(58, Colors.white)
+                      style: bold(MediaQuery.sizeOf(context).height < 620 ? 42 : 58, Colors.white)
                           .copyWith(height: 1.12, shadows: const [Shadow(color: Color(0x990b2239), blurRadius: 14, offset: Offset(0, 2))])),
                   const SizedBox(height: 8),
                   Text(s == null ? tr('12歳の春から、最後の1球まで。', 'From the spring you turn 12 to your very last ball.') : s.junior ? tr('${s.age}歳。まだ、誰も名前を知らない。', 'Age ${s.age}. Nobody knows your name yet.') : tr('${s.age}歳、プロ${s.year + 1}年目。', 'Age ${s.age}. Year ${s.year + 1} as a pro.'),
@@ -190,6 +211,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                     SideButton(tr('新しい人生を始める', 'Start a new life'), _askRestart, color: Colors.white),
                   ] else
                     NextButton(tr('新しい人生を始める', 'Start a new life'), () => setState(() => _cover = false)),
+                  if (_hall.isNotEmpty) SideButton(tr('殿堂', 'Hall of fame'), () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => HallView(_hall))), color: Colors.white),
                 ]),
               )),
             ),
@@ -213,6 +235,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     _do(() {
       _s = null;
       _cover = false;
+      _follow();
     });
   }
 
@@ -224,14 +247,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
           : const Say('国内ジュニア', 'National Junior');
   String _place0(Season s) => s.junior ? '${_ladder(s)} ${_rank(s.rank)}' : tr('世界${_rank(s.rank)}', _rank(s.rank));
 
-  /// 次の人生。名字と国だけ引き継ぐ。
-  void _again(Me old) {
-    _s = null;
-    _step = 0;
-    if (old.given.ja.isEmpty) return;
-    _nation = old.nation;
+  /// 次の人生。自分の子なら、名字と国を引き継ぐ。
+  void _follow() {
+    final e = _elder;
+    if (e == null) return;
+    if (e.kin == Kin.child) _nation = e.me.nation;
     _suggest();
-    _family = old.family;
+    if (e.kin == Kin.pupil || e.me.given.ja.isEmpty) return;
+    _family = e.me.family;
     _familyBox.text = '$_family';
   }
 
@@ -261,6 +284,28 @@ class _SeasonScreenState extends State<SeasonScreen> {
             children: [
               Text(tr('あなたのこと', 'About you'), style: bold(28)),
               const SizedBox(height: 14),
+              if (_heritage case final e?) ...[
+                Row(children: [
+                  for (final on in const [true, false])
+                    Expanded(
+                      child: _pick(on ? (e.kin == Kin.child ? tr('${e.name}の子', 'Child of ${e.name}') : tr('${e.name}の教え子', 'Student of ${e.name}')) : tr('別の人', 'Someone new'),
+                          on: on == _carry, onTap: () => setState(() {
+                                _carry = on;
+                                on ? _follow() : _suggest();
+                              })),
+                    ),
+                ]),
+                Text(
+                    _carry
+                        ? [
+                            tr('「${e.shot.label}」を受け継ぐ。', 'You inherit: ${e.shot.label}.'),
+                            if (e.after != After.away) tr('「${e.gift.label}」が伸びやすい。', 'Quick to grow: ${e.gift.label}.'),
+                            '${e.after.help}${tr('。', '.')}',
+                          ].join(english ? ' ' : '')
+                        : tr('何も受け継がない。ここから、新しい物語が始まる。', 'You inherit nothing. A brand-new story.'),
+                    style: _note),
+                const SizedBox(height: 14),
+              ],
               Row(children: [
                 for (final w in const [false, true])
                   Expanded(child: _pick(w ? tr('女子', 'Women') : tr('男子', 'Men'), on: w == _woman, onTap: () => setState(() {
@@ -311,9 +356,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
             ],
           ),
         1 => _childhood(1, tr('いちばん古い、テニスの記憶。', 'Your earliest memory of tennis.'), 'stand', [
-            for (final v in Spark.values) ('${v.label}', () => _spark = v),
+            for (final v in Spark.values) (v == Spark.racket && _elder != null ? tr('押し入れで、{elder}の古いラケットを見つけた', 'You found {elder}\'s old racket in the closet') : '${v.label}', () => _spark = v),
           ]),
-        2 => _childhood(2, tr('町のクラブで、グスト先生が小さなラケットを差し出した。\n手を出したのは、どちらだった？', 'At the town club, old Coach Gust held out a small racket.\nWhich hand did you reach with?'), 'carry', [
+        2 => _childhood(2, _elder != null && _elder!.after != After.away ? tr('{elder}が、小さなラケットを差し出した。\n手を出したのは、どちらだった？', '{elder} held out a small racket.\nWhich hand did you reach with?') : tr('町のクラブで、グスト先生が小さなラケットを差し出した。\n手を出したのは、どちらだった？', 'At the town club, old Coach Gust held out a small racket.\nWhich hand did you reach with?'), 'carry', [
             for (final v in Hand.values) ('${v.label}', () => _hand = v),
           ]),
         _ => _childhood(3, tr('いろいろな町で打った。\n足がいちばん喜んだのは、どんなコート？', 'You played in many towns.\nWhich court made your feet happiest?'), 'fist', [
@@ -368,6 +413,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         spurt: (_woman ? 12.0 : 12.5) + n.nextDouble() * 1.8,
       ),
       childOf(_spark, _hand, likes),
+      elder: _elder,
     );
   }
 
@@ -420,6 +466,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Text(
             school
                 ? tr('ノアは、一人でアカデミーへ行く。', 'Noa will go to the academy alone.')
+                : s.elder?.after == After.academy
+                    ? tr('{elder}のアカデミー。名札は、もう用意されている。', '{elder}\'s academy. Your name tag is already waiting.')
                 : s.canScholar
                     ? tr('国内${_rank(s.rank)}。奨学金がもらえる。', 'National ${_rank(s.rank)}. You have earned a scholarship.')
                     : open
@@ -477,7 +525,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               Text(tr('誰と戦うか', 'Who is in your corner?'), style: bold(28)),
               Text(tr('1年契約。給料は大会のたびにかかる。残高 ${_usd(6000)}', 'A one-year deal, paid at every stop. You have ${_usd(6000)}.'), style: _note),
               const SizedBox(height: 14),
-              for (final c in [Coach.mira, Coach.dante, Coach.yuna, Coach.alone]) _coachTile(c),
+              for (final c in s.partners) _coachTile(c),
             ],
           ),
         _ => page(
@@ -544,11 +592,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ),
       ];
 
-  static List<Coach> _partners(Season s) => [for (final c in [Coach.mira, Coach.dante, Coach.yuna, Coach.alone]) if (!s.left.contains(c)) c];
-
   /// 年末。来年の目標と、組む人を決める。
   Widget _aimView(Season s) {
-    final next = _partners(s);
+    final next = s.partners;
     if (_aim == null) {
       _aim = Aim.wall;
       _coach = s.coach;
@@ -578,7 +624,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   /// コーチと別れたあと、次の人を選ぶ。
   Widget _seekView(Season s) {
-    final next = _partners(s);
+    final next = s.partners;
     if (!next.contains(_coach)) _coach = next.first;
     return page(
       key: const ValueKey('seek'),
@@ -615,6 +661,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       Coach.mira => const Color(0xff3c7a54),
       Coach.dante => const Color(0xffb45a20),
       Coach.yuna => const Color(0xff2f6390),
+      Coach.elder => const Color(0xff4d3f73),
       Coach.alone => const Color(0xff4a4038),
     };
     return Pressable(
@@ -627,7 +674,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           bottom: 0,
           right: 0,
           width: 150,
-          child: fadeLeft(c == Coach.alone ? art(stageArt, alignment: const Alignment(0, .55)) : art(c.name, alignment: Alignment.topCenter)),
+          child: fadeLeft(c == Coach.alone || c == Coach.elder ? art(stageArt, alignment: const Alignment(0, .55)) : art(c.name, alignment: Alignment.topCenter)),
         ),
         Container(
           width: double.infinity,
@@ -719,7 +766,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
           First.summer || First.crew => 'win',
           First.center => 'fist',
           First.champion || First.slamWin || First.cup => 'win',
-          First.rival || First.meet => 'rival',
+          First.beyond => 'win',
+          First.rival || First.meet || First.lastRival => 'rival',
           First.tour || First.nation => 'indoor',
           First.slam || First.slamJr => stageArt,
           First.comeback => 'reach',
@@ -1543,6 +1591,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
             m.loved
                 ? tr('${m.label(s.now, s.way)}。客席から、あなたの名前を呼ぶ声がする。', '${m.label(s.now, s.way)}. The crowd is calling your name.')
                 : '${m.label(s.now, s.way)}',
+        if (s.farewell && s.run!.played.isEmpty) tr('この町で打つのは、これが最後。客が、立って迎えてくれた。', 'Your last time in this town. The crowd rises as you walk out.'),
         if (s.cheered) tr('母が、客席で見ている。', 'Mom is in the stands.'),
       ];
 

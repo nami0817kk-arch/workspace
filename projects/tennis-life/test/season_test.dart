@@ -36,7 +36,7 @@ int playYear(Season s, Plan plan, Choice Function(Moment) pick, {bool say = true
     } else if (s.talk case final t?) {
       s.reply(t.replies[s.slot % t.replies.length]);
     } else if (s.seeking) {
-      s.hire(Coach.values.lastWhere((c) => !s.left.contains(c)));
+      s.hire(Coach.values.lastWhere(s.partners.contains));
     } else if (s.out > 0) {
       s.plan(Practice.rest, null);
     } else if (s.needsCare) {
@@ -127,7 +127,7 @@ void main() {
           print('  ${h.label.ja}: ${own[own.length ~/ 2]}位');
           checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(180, 380), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
         }
-        for (final c in Coach.values) {
+        for (final c in Coach.values.where((c) => c != Coach.elder)) {
           final own = [for (final (s, _) in years) if (s.coach == c) s.rank]..sort();
           // ignore: avoid_print
           print('  ${c.label.ja}: ${own[own.length ~/ 2]}位');
