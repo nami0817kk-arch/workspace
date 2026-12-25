@@ -267,7 +267,8 @@ SINGLE = [w[0] for w in SPK + CHIP + RUB + CRK] + [F2, BP] + BJ
 SUN0, SUNC = tuple(sun.rotation_euler), tuple(sun.data.color)
 
 
-def tear(s, cut, z0):
+def tear(s, cut, z0, parts=None):
+    ATOP, ALOW, aneck = parts or PARTS
     q = max(0, s - cut)
     sh = .05 * math.sin(s * 71) * math.exp(-q * 5) if q else .03 * math.sin(s * 47) * min(1, s / cut)
     show(ATOP, True)
@@ -304,8 +305,144 @@ for q in _b.data.polygons:                                       # 6 つの面�
     q.material_index = 3 if min(w_ % 1, 1 - w_ % 1) < .035 or v_ > .977 else (1, 0, 2)[min(2, int(w_))]
 
 
+PARTS = (ATOP, ALOW, aneck)
+FAR = Vector((0, -150, 190))                                      # 空の中の、別の置き場
+
+
+# ---- 同じ縮尺の山(47 = 12,262m) ----
+def mountain(h, w, p, snow, seed, z0):
+    def f(i, j):
+        a, q = 2 * math.pi * i / 179, (j / 89) ** 1.0
+        x, y = q * math.cos(a), q * math.sin(a)
+        n = noise.fractal(Vector((x * 2.6 + seed, y * 2.6, seed)), .9, 2.1, 6)
+        rg = 1 - abs(noise.noise(Vector((math.cos(a) * 2.4 + seed, math.sin(a) * 2.4, q * 1.2))))
+        z = h * (1 - q) ** p * (1 + .10 * n * min(1, q * 5)) - h * .16 * rg * q * (1 - q) * 2 * (p < 1.3)
+        return (max(1.7, 2.2 + w * .62 + x * w), -2.6 + y * w * .15, z0 + max(0, z))
+    v, fc = grid(180, 90, f)
+    o = mesh("mount", v, fc, flat("mrock", (.13, .16, .22), .9))
+    o.data.materials.append(flat("snow", (.86, .89, .95), .7))
+    for q in o.data.polygons:
+        c = q.center
+        q.material_index = int(c[2] - z0 > h * (snow + .10 * noise.noise(Vector((c[0] * .7, c[1] * .7, seed)))) and abs(q.normal[2]) > .10)
+    return o
+
+
+UV = 47 / 12262
+EV = mountain(8849 * UV, 15, 1.12, .58, 3.0, DEEP)
+FJ = [mountain(3776 * UV, 15, 1.35, .72, 8.0 + k, -(k + 1) * 3776 * UV) for k in range(2)]
+yel = flat("yel", (1, .62, .02), .4, 0, .8)
+GAP = empty("gap")
+_t, _b = -.4, DEEP + 8849 * UV + .3
+cyl((11.5, -2.6, (_t + _b) / 2), .28, _t - _b - 2.4, yel, 24, None, GAP)
+cyl((11.5, -2.6, _t - .7), .8, 1.4, yel, 32, .01, GAP)
+cyl((11.5, -2.6, _b + .7), .01, 1.4, yel, 32, .8, GAP)
+GOAL = [box((0, -.9, DEEP - 1.4 - 1.5 * k), (.42, .3, .9), yel, .05) for k in range(7)]
+GOAL.append(box((0, -.9, DEEP - 11.7), (7, .3, .45), yel, .05))
+
+# ---- 油のたる ----
+blk, wht = flat("drum", (.03, .03, .035), .35, .6), flat("drumr", (.55, .06, .03), .4)
+DRUM = []
+for x, y, z in ((3.4, 1.5, .95), (5.2, 1.5, .95), (4.3, 1.5, 2.85)):
+    e = empty("drum", None, (x, y, z))
+    cyl((0, 0, 0), .62, 1.8, blk, 40, None, e)
+    for q in (-.88, -.3, .3, .88):
+        cyl((0, 0, q), .66, .08, blk, 40, None, e)
+    cyl((0, 0, 0), .63, .34, wht, 40, None, e)
+    DRUM.append((e, x, z))
+
+# ---- 車 ----
+CARS = []
+_c = [flat("car" + str(k), c, .25, .2) for k, c in enumerate(((.75, .05, .04), (.85, .85, .87), (.05, .16, .55), (.9, .55, .04), (.12, .13, .15), (.10, .42, .22)))]
+_g, _w = flat("carglass", (.02, .03, .05), .08, .3), flat("tyre", (.015, .015, .016), .7)
+
+
+def carmesh(mt):
+    parts = [box((0, 0, .62), (4.2, 1.75, .56), mt, .14), box((-.1, 0, 1.02), (2.5, 1.55, .34), mt, .12)]
+    v = [(-1.45, -.74, 1.1), (1.0, -.74, 1.1), (1.0, .74, 1.1), (-1.45, .74, 1.1), (-1.0, -.6, 1.55), (.4, -.6, 1.55), (.4, .6, 1.55), (-1.0, .6, 1.55)]
+    parts.append(mesh("cab", v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], _g, False))
+    parts.append(box((-.3, 0, 1.57), (1.36, 1.16, .06), mt, .02))
+    for x in (-1.3, 1.3):
+        for y in (-.8, .8):
+            c = cyl((x, y, .36), .36, .24, _w, 24)
+            c.rotation_euler = (math.pi / 2, 0, 0)
+            parts.append(c)
+    e = empty("carsrc")
+    for q in parts:
+        q.parent = e
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    V, F, M, mats = [], [], [], []
+    for q in parts:
+        eo = q.evaluated_get(dg)
+        me = eo.to_mesh()
+        n0 = len(V)
+        V += [tuple(eo.matrix_world @ p.co) for p in me.vertices]
+        mt_ = q.data.materials[0]
+        if mt_ not in mats:
+            mats.append(mt_)
+        for f_ in me.polygons:
+            F.append([n0 + i for i in f_.vertices])
+            M.append(mats.index(mt_))
+        eo.to_mesh_clear()
+        q.hide_render = True
+    o = mesh("car", V, F, mats[0], False)
+    for q in mats[1:]:
+        o.data.materials.append(q)
+    o.data.polygons.foreach_set("material_index", M)
+    o.hide_render = True
+    return o.data
+
+
+_cm = [carmesh(c) for c in _c]
+for k in range(130):
+    o = bpy.data.objects.new("carI", _cm[(k * 7 + k // 6) % 6])
+    sc.collection.objects.link(o)
+    a, ly = math.radians(k % 6 * 60 + k // 6 * 30), k // 6
+    CARS.append((o, a, ly))
+ROPE = empty("rope")
+cyl(FAR + Vector((0, 0, 4)), .42, 62, alu, 48, None, ROPE)
+for k in range(14):
+    cyl(FAR + Vector((0, 0, 32 - 4.6 * k)), .56, .8, steel, 40, None, ROPE)
+for k in range(22):
+    cyl(FAR + Vector((0, 0, 1.15 - 1.75 * k)), 1.15, .10, steel, 40, None, ROPE)
+
+
+def cars(s, n):
+    show(ROPE, True)
+    for i, (o, a, ly) in enumerate(CARS[:int(n)]):
+        o.hide_render = False
+        sw = .05 * math.sin(s * 2 + ly * .3)
+        o.location = FAR + Vector((2.55 * math.cos(a + sw), 2.55 * math.sin(a + sw), -1.75 * ly))
+        o.rotation_euler, o.scale = (0, .10 * math.sin(s * 3 + i), a + sw), (.66,) * 3
+
+
+# ---- 地球の断面(半径 10 = 6,371km) ----
+EARTH, EC = empty("earth"), FAR + Vector((60, 0, 0))
+for r_, y_, m_ in ((10.0, 0, flat("crust", (.23, .15, .10), .9)), (9.937, -.002, flat("mantle", (.62, .13, .03), .8, 0, .25)), (8.0, -.004, flat("mantle2", (.78, .22, .03), .8, 0, .3)),
+                   (5.46, -.006, flat("ocore", (.95, .45, .05), .8, 0, .5)), (1.92, -.008, flat("icore", (1, .78, .30), .8, 0, .9))):
+    c = cyl(EC + Vector((0, y_, 0)), r_, .02, m_, 1440, None, EARTH)
+    c.rotation_euler = (math.pi / 2, 0, 0)
+NEED = box(EC + Vector((0, -.0115, 10 - 12.262 / 6371 * 5)), (.0022, .002, 12.262 / 6371 * 10), flat("need", (1, .95, .2), .5, 0, 3), 0)
+NEED.parent = EARTH
+
+# ---- 地震の波 ----
+QK = []
+for k in range(5):
+    bpy.ops.mesh.primitive_torus_add(major_segments=160, minor_segments=10, major_radius=1, minor_radius=.022)
+    o = bpy.context.object
+    o.data.materials.append(flat("wave" + str(k), (1, .16, .03), .5, 0, 1.6))
+    o.rotation_euler = (math.pi / 2, 0, 0)
+    QK.append(o)
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=.8)
+QC = bpy.context.object
+QC.data.materials.append(flat("qc", (1, .30, .04), .5, 0, 4))
+EXTRA = [EV, GAP, ROPE, EARTH, QC] + FJ + GOAL + QK + [e[0] for e in DRUM] + [c[0] for c in CARS]
+
+
 def reset():
-    for o in HIDE + [BALL]:
+    for t in TEETH:
+        t.scale = (1, 1, 1)
+    for o in HIDE + [BALL] + EXTRA:
         show(o, False)
     for o in SINGLE:
         o.hide_render = True
@@ -446,14 +583,14 @@ def base(k, u, s, d, at):
         look((-3.0 + 7 * w_ + sh, -10.5 - 2.5 * w_ - 2.4 * q, z + 2.2 * w_ + .9 * q + sh), (0, .8, z + .4 * w_ + .5 * q), 32, 560 - 200 * w_)
 
 
-def turn(s, zb):
-    """底で刃を回す。"""
+def turn(s, zb, n=5):
+    """刃を zb の深さで回す。"""
     string(AL, 0)
     for o in AL:
         show(o, False)
-    for k_, o in enumerate(AL[:5]):
+    for k_, o in enumerate(AL[:n]):
         o.location, o.rotation_euler = (0, cy, zb + 3.4 + PL * (k_ + 1)), (0, 0, 0)
-        show(o, True)
+        show(o, o.location.z - PL < 1)
     show(BIT, True)
     BIT.location = (0, cy, zb)
     spin(s)
@@ -461,7 +598,176 @@ def turn(s, zb):
 
 def new(k, u, s, d, at):
     zb, e = DEEP + .10, ease(u)
-    if k == "why":                                               # 止まった刃から、カメラが離れて、下の岩を見せる
+    if k == "lid":                                               # ふたのアップから、塔の前へ引く
+        show(LID, True)
+        LID.location = (0, cy, .15)
+        look(lerp((1.6, -4.6, 3.0), (-3.4, -12.5, 3.4), e), lerp((0, .6, .6), (0, .8, 1.6), e), 32, 260 + 140 * e)
+    elif k == "dive":
+        string(AL, 0)
+        show(BIT, True)
+        BIT.location = (0, cy, zb)
+        spin(s)
+        z = 1 - 44 * ease(u) ** 1.1
+        look((-3.4 + 5 * u, -12.5 + 1.8 * e, z + 1.6), (0, .6, z - .4), 32, 560)
+    elif k in ("everest", "gap"):                                # 同じ縮尺で、穴の底からエベレストを立てる
+        string(AL, 0)
+        show(EV, True)
+        if k == "everest":
+            w_ = ease((s - at["エベレストを"]) / .9)
+            EV.location = (0, 0, -38 * (1 - w_))
+            show(EV, w_ > .01)
+            look((5.5, -66 + 3 * e, -20), (5.5, 0, -22), 32, 900)
+        else:
+            show(GAP, s > .12)
+            look(lerp((5.5, -60, -18), (6.5, -34, -7), ease(u * 1.5)), lerp((5.5, 0, -20), (6.5, 0, -8.5), ease(u * 1.5)), 32, 900)
+    elif k == "goal":                                            # 計画の 15km は、まだずっと下
+        turn(s, zb)
+        for i, o in enumerate(GOAL):
+            show(o, s > at["15キロまで"] + .10 * i)
+        look((-2.4 + 2.4 * u, -24.5, -47.2), (0, 0, -47.7), 32, 760)
+    elif k == "start":                                           # 塔の下で、最初の管が地面に入っていく
+        dn = 9 * ease(u)
+        for k_, o in enumerate(AL[:4]):
+            o.location, o.rotation_euler = (0, cy, 8.5 - PL * -k_ - dn), (0, 0, 0)
+            show(o, True)
+        show(BIT, True)
+        BIT.location, BIT.scale = (0, cy, 8.5 - PL - 3.2 - dn + .2), (1, 1, 1)
+        spin(s)
+        look((-8 + 3 * u, -17 + 1.5 * e, 5.6 - 2.4 * e), (0, .8, 4.0 - 3.0 * e), 32, 460)
+    elif k == "barrel":                                          # 油のたるは、転がって消える
+        string(AL, 0)
+        q = max(0, s - at["ありません"] + .1)
+        for i, (o, x, z) in enumerate(DRUM):
+            show(o, True)
+            t = max(0, q - .08 * i)
+            o.location, o.rotation_euler = (x + 14 * t * t, 1.5, max(.66, z - 5 * t * t) if t else z), (0, min(math.pi / 2, t * 5) + max(0, t - .3) * 9, 0)
+        look((6.5 - 2 * u, -11 + .8 * e, 3.0), (3.0, 1, 1.5), 32, 420)
+    elif k in ("go1", "go2", "go3", "slow", "step", "close", "wear"):   # 刃が下へ進む。a から b まで
+        a, b = dict(go1=(-6, -10), go2=(-10, -26), go3=(-30, -36), slow=(-27.8, -28.4), step=(-37, -38.6), close=(-31, -31.6), wear=(-32, -34))[k]
+        z = a + (b - a) * (u if k != "go2" else ease(u) * .5 + u * .5)
+        turn(s, z, 11)
+        chips(s, 0, z)
+        glow.location, glow.data.energy = (0, -.8, z + .2), 160
+        if k == "wear":
+            g = ease((s - .3) / (at["すりへって"] + .3))
+            for t in TEETH:
+                t.scale = (1 - .55 * g, 1 - .55 * g, 1 - .72 * g)
+        x_ = dict(go1=3.4, go2=-3.8, go3=3.6, slow=-4.2, step=3.0, close=3.2, wear=-2.2)[k]
+        if k in ("close", "wear"):
+            look((x_ * (1 - 1.1 * u), -6.2 + 1.0 * e, z + 1.6 - 1.0 * u), (0, .5, z + 1.0), 34, 300)
+        else:
+            look((x_ * (1 - 1.2 * u), -10.6 + .8 * e, z + 3.4), (0, .5, z + 1.6), 32, 480)
+    elif k == "arrive":                                          # 12km をこえる
+        z = -38 + (zb + 38) * ease(u * 1.1)
+        turn(s, z, 11)
+        chips(s, 0, z)
+        look((-6 + 7 * u, -19 + 7 * e, z + 4), (0, .5, z + 1.2), 32, 600)
+    elif k == "fuji":                                            # 7,263m と、富士山 2 つ
+        tip = -7263 * UV
+        for k_, o in enumerate(AL):
+            o.location, o.rotation_euler = (0, cy, tip + 3.4 + PL * (k_ + 1)), (0, 0, 0)
+            show(o, o.location.z < 3)
+        show(BIT, True)
+        BIT.location = (0, cy, tip)
+        spin(s)
+        for i, o in enumerate(FJ):
+            w_ = ease((s - at["富士山"] - .3 * (1 - i)) / .5)
+            o.location = (26 * (1 - w_), 0, 0)
+            show(o, w_ > .01)
+        look((5.5, -50 + 3 * e, -9), (5.5, 0, -13), 32, 900)
+    elif k in ("iron", "ironlong"):                              # 鉄の管を、上から下へ
+        string(IR, 0)
+        z = -4 - 5 * u if k == "iron" else -9 - 34 * ease(u)
+        look((4 - 3 * u if k == "iron" else 1 - 4 * u, -9.5 if k == "iron" else -13, z + 1.2), (0, .5, z), 32, 520)
+    elif k == "irontear":
+        z0 = MZ - 2
+        tear(s, at["ちぎれて"], z0, (TOP, LOW, neck))
+        look((-4.2 + 2.2 * u, -8.6 + 1.2 * e, z0 + 1.8 - 1.2 * u), (0, .5, z0 - .2), 34, 420)
+    elif k == "swap":                                            # 鉄の管が上がり、アルミの管が下りてくる
+        t0 = at["アルミに"]
+        a_, b_ = ease(s / t0), ease((s - t0 + .1) / (d - t0))
+        zc = -16
+        for k_ in range(4):
+            for o, z in ((IR[k_], zc - 9 + PL * (k_ + 1) + 20 * a_), (AL[k_], zc - 6 + PL * (k_ + 1) + 18 * (1 - b_))):
+                o.location, o.rotation_euler = (0, cy, z), (0, 0, 0)
+                show(o, z - PL < 0)
+        look((-3.6 + 4 * u, -10.4, zc + 1.4), (0, .5, zc), 32, 480)
+    elif k == "hang":                                            # 1 本の長い管が、ぶら下がっている
+        string(AL, .4 * math.sin(s * 2))
+        z = -40 + 30 * ease(u * 1.05)
+        look((2.4 - 4 * u, -12.5, z - 1.5), (0, .5, z + .5), 32, 540)
+    elif k in ("cars", "cars2"):                                 # 1 本の管に、車が 130 台
+        if k == "cars":
+            cars(s, 130 * ease((s + .25) / (at["130台を"] + 1.3)))
+            w_ = ease(u * 1.15)
+            look(FAR + Vector(lerp((-4, -11, 3.5), (9, -47, -16), w_)), FAR + Vector(lerp((0, 0, .5), (0, 0, -17.5), w_)), 32, 500 + 700 * w_)
+        else:
+            cars(s, 130)
+            look(FAR + Vector((-9 + 6 * u, -17 + 2 * e, -30 + 14 * u)), FAR + Vector((0, 0, -26 + 13 * u)), 32, 700)
+    elif k == "rack":
+        c = lerp((13, -23, 4), (15.5, -29, 10), e)
+        ph = ease(u * 1.02)
+        string(AL, 44 * ph)
+        for k_, o in enumerate(RACK):
+            w_ = ease(12.5 * ph - k_)
+            if w_ > 0:
+                show(o, True)
+                o.scale, o.location, o.rotation_euler = (1, 1, 2.2), lerp((0, 1.4, 17), (3.1 + .58 * k_, .8, 10.0), w_), (0, -.06 - .5 * (1 - w_), 0)
+        look(c, lerp((1.8, 1, 2.5), (2.4, 1, 4.6), e), 34, 420)
+    elif k == "take":                                            # 1 本ずつ、回してはずす
+        string(AL, 2.4)
+        for o in AL:
+            show(o, True)
+        w_ = ease((s - .35) / (d - .4))
+        o = RACK[0]
+        show(o, True)
+        o.scale, o.location, o.rotation_euler = (1.48, 1.48, 1), (4.5 * w_ ** 2, cy - .4 * w_, 3.0 + PL + 1.6 * w_), (0, .25 * w_, -9 * min(s, .5))
+        look((-6 + 3 * u, -16 + 1.5 * e, 5.0), (.6, .8, 3.4), 32, 420)
+    elif k in ("dusk", "stop", "place2"):
+        if k == "dusk":
+            string(AL, 0)
+            sun.data.energy, sun.data.color = 2.4, (1, .72, .48)
+            look(lerp((14, -27, 6), (6, -24, 7), e), (0, 2, 5.6), 32, 420)
+        elif k == "stop":                                        # 管を抜いた塔。日が沈む
+            sun.data.energy, sun.data.color = 3.0 - 1.9 * e, (1, .80 - .2 * e, .60 - .25 * e)
+            look(lerp((-6, -20, 4), (-10, -33, 8), e), (0, 2, 4.6), 32, 420 - 200 * e)
+        else:
+            show(LID, True)
+            LID.location = (0, cy, .15)
+            sh = .12 * math.sin(s * 47) * ease((s - at["地震の"]) * 2)
+            look((17 - 7 * u + sh, -28 + sh, 7), (sh, 2, 4.4 + sh), 32, 420)
+    elif k == "rise":                                            # 空の穴を、ゆっくり下へ
+        z = -8 - 14 * u
+        look((-3 + 5 * u, -13, z + 1), (0, .5, z), 32, 540)
+    elif k == "earth":                                           # 地球の断面から、点のような穴まで一気に寄る
+        show(EARTH, True)
+        w_ = ease((s - .5) / (d - 1.0))
+        D = 40 * (.075 / 40) ** w_
+        top = EC + Vector((0, -.01, 10 - .021))
+        c = lerp(tuple(EC), tuple(top), 1 - (D - .075) / 40) if w_ > 0 else tuple(EC)
+        cam.data.clip_start = max(.005, D * .1)
+        look((c[0], c[1] - D, c[2]), c, 32, min(1500, 1.1 * D * D))
+    elif k in ("quake", "last"):                                 # 深さ 10km から、波が広がる
+        zq = -10000 * UV
+        show(LID, True)
+        LID.location = (0, cy, .15)
+        show(QC, True)
+        QC.location = (9, -.9, zq)
+        QC.scale = (1 + .15 * math.sin(s * 12),) * 3
+        for i, o in enumerate(QK):
+            v = (s * .42 + i / 5) % 1
+            show(o, k == "quake" and v > .04)
+            o.location, o.scale = (9, -1.1, zq), (22 * v,) * 3
+        if k == "quake":
+            look((5.5, -66 + 4 * e, -20), (5.5, 0, -23), 32, 900)
+        else:
+            w_ = ease(u * 1.1)
+            z = zq - 6 + (6 - zq + 3) * w_
+            look((3 - 6 * w_, -19 + 5 * w_, z), (1.5 * (1 - w_), .6, z - .6), 32, 640)
+    elif k == "hot":
+        tip = DEEP + .5
+        base(11, .5 + .5 * u, s + 2, d, {"熱です": 0})
+    elif k == "why":                                               # 止まった刃から、カメラが離れて、下の岩を見せる
         turn(0, zb)
         look((2.6 - 2.2 * u, -8.6 - 3.4 * e, zb + 2.2 - 1.2 * e), (0, .5, zb + 1.0 - 2.0 * e), 32, 460)
     elif k == "place":                                           # 塔のまわりを回る
@@ -488,7 +794,7 @@ def new(k, u, s, d, at):
         glow.location, glow.data.energy = (0, -.8, z + .2), 160
         look((-3.6 + 4.2 * u, -8.8 + 1.4 * e, z + 3.2 - 1.0 * e), (0, .5, z + 1.5), 33, 460)
     elif k == "add":                                             # 塔の下で、管が上からおりてきて、つながり、いっしょに下がる
-        t0 = at["上から"]
+        t0 = at.get("上から", .5)
         w_ = ease((s - t0 + .2) / .7)
         dn = PL * ease((s - t0 - .55) / (d - t0 - .6))
         string(AL, 2.4 + 0 - dn)
@@ -549,7 +855,7 @@ def new(k, u, s, d, at):
     elif k == "both":                                            # くずれる壁と、熱
         turn(s, zb)
         rubble(s, zb + 8.5, zb + 2.4, d * .7, .25)
-        h = ease((s - at["道具は"]) / .6)
+        h = ease((s - at["熱で"] + .3) / .6)
         glow.location, glow.data.energy, glow.data.color = (0, -1.5, zb + .3), 120 + 1000 * h, (1, .30, .07)
         sun.data.energy = 3.6 - 2.2 * h
         look((4.0 - 3.4 * u, -10.2 + 1.2 * e, zb + 4.6 - 1.2 * e), (0, .5, zb + 3.0 - .4 * e), 33, 460 - 260 * h)
@@ -563,16 +869,18 @@ def new(k, u, s, d, at):
         look(lerp((-9, -30, 7), (-15, -40, 9), e), lerp((0, 1, 1), (0, 1, -3), e), 32, 460)
 
 
-ORDER = [0, "why", "place", "down", "ball", "bit", "add", 1, 2, "push", 3, 4, "heap", 6, "jerk", 7, "fall", "tall", "grab", "up", 9, 10, "bottom", 11, 12, "both", 13, "days", 14]
+ORDER = ["lid", "dive", "place", "ball", "everest", "gap", "goal", "why", "start", "barrel", "down", "bit", "add", "go1", "go2", "fuji", "slow", "iron", "ironlong", "irontear", "swap", "hang", "cars", "close", "wear", "rack", "take", "add", "days", "step", "go3", "arrive", "dusk", "jerk", "push", 1, 2, 7, "fall", "tall", "grab", "up", 9, 10, "bottom", 11, "hot", 12, "cars2", 2, "both", "rack", "add", "days", "stop", 14, "rise", "earth", "place2", "quake", "last"]
+assert len(ORDER) == len(SHOTS), (len(ORDER), len(SHOTS))
+AKA = {"ちぎれて": "ちぎれました", "止まったのです": "メートル", "壁が": "岩は"}      # 場面の部品が待つ言葉 → この台本の言葉
 
 
 def pose(k, u, s, d, at):
     reset()
-    sun.data.color = SUNC
-    k = ORDER[k]
+    sun.data.color, cam.data.clip_start = SUNC, .1
+    k, at = ORDER[k], dict({a: at[b] for a, b in AKA.items() if b in at}, **at)
     if k == "bottom":                                            # 横の穴が底に着く。熱くなる前
         base(11, u * .5, s, d, {})
     elif isinstance(k, str):
         new(k, u, s, d, at)
     else:
-        base(k, .5 + u * .5 if k == 11 else u, s, d, at)
+        base(k, .5 * u if k == 11 else u, s, d, at)

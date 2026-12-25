@@ -85,7 +85,7 @@ def build(spec: Path, go: bool) -> None:
     scene = spec.with_name(spec.stem + "_3d.py").resolve()
     name = f"{spec.resolve().parent.name}_{spec.stem}"
     out = OUT / name
-    lines = [dict(l, text="".join(w for w, _ in words(l)), marks=[key(w) for w, _ in words(l)], pause=l.get("pause", .12)) for l in m.LINES]
+    lines = [dict(l, text="".join(w for w, _ in words(l)), marks=[key(w) for w, _ in words(l)], pause=l.get("pause", .3)) for l in m.LINES]
     tl = tts.synth(lines, out, speed=1.18, tail=.8)
     (out / "timeline.json").write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "kana.txt").write_text("\n".join(tts.kana(lines)), encoding="utf-8")
