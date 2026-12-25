@@ -25,6 +25,16 @@ class ClutchScreen extends StatefulWidget {
 class _ClutchScreenState extends State<ClutchScreen> {
   bool _pitched = false;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 結果に切り替わった瞬間に絵が抜けないよう、先に読んでおく
+    for (final s in ClutchShot.values) {
+      precacheImage(AssetImage(clutchAssetOf(widget.game.stage, s)), context,
+          onError: (_, __) {});
+    }
+  }
+
   Future<void> _choose(int i) async {
     setState(() => _pitched = true);
     await Future<void>.delayed(ClutchScreen.pause);
@@ -52,7 +62,10 @@ class _ClutchScreenState extends State<ClutchScreen> {
     final p = traitAdjusted(widget.game.player);
     final moves = c.moves(p);
     return [
-      StoryArt(finalMomentImageAsset, key: const Key('clutch-art-scene')),
+      StoryArt(
+          clutchAssetOf(widget.game.stage,
+              c.asPitcher ? ClutchShot.mound : ClutchShot.bat),
+          key: const Key('clutch-art-scene')),
       const SizedBox(height: 10),
       Text('${c.heading} vs ${c.foeName}',
           key: const Key('clutch-heading'), style: t.labelLarge),
@@ -117,11 +130,9 @@ class _ClutchScreenState extends State<ClutchScreen> {
   List<Widget> _result(BuildContext context, ClutchResult r) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    final good = r.settled ? r.win! : r.success;
-    final color = good ? const Color(0xFFF9A825) : const Color(0xFF455A64);
     return [
-      StoryArt(backdropAssetOf(widget.game.stage),
-          key: const Key('clutch-art-result'), tint: color),
+      StoryArt(clutchAssetOf(widget.game.stage, r.shot),
+          key: const Key('clutch-art-result')),
       const SizedBox(height: 16),
       Semantics(
         liveRegion: true,

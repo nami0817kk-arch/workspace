@@ -114,6 +114,38 @@ void main() {
       }
     });
 
+    test('絵は、起きたことと打者・投手に合う', () {
+      const batter = {ClutchShot.bat, ClutchShot.hit, ClutchShot.miss};
+      const pitcher = {ClutchShot.mound, ClutchShot.out, ClutchShot.allow};
+      final seen = <ClutchShot>{};
+      for (final role in [Role.batter, Role.pitcher]) {
+        final p = _p(role);
+        final rng = Random(5);
+        for (var s = 0; s < 400; s++) {
+          Clutch? c = _clutch(s,
+              pitcher: role == Role.pitcher, margin: (s % 10) / 10 - 0.3);
+          while (c != null) {
+            final r = c.play(rng.nextInt(c.moves(p).length), p, rng);
+            final x = r.result;
+            seen.add(x.shot);
+            expect((x.asPitcher ? batter : pitcher).contains(x.shot), isFalse,
+                reason: '${x.headline} に ${x.shot}');
+            if (x.headline.startsWith('空振り') && !x.asPitcher) {
+              expect(x.shot, ClutchShot.miss);
+            }
+            if (x.shot == ClutchShot.win) expect(x.win, isTrue);
+            if (x.shot == ClutchShot.lose) expect(x.win, isFalse);
+            if (x.shot == ClutchShot.hit || x.shot == ClutchShot.out) {
+              expect(x.success, isTrue);
+            }
+            if (x.shot == ClutchShot.allow) expect(x.success, isFalse);
+            c = r.next;
+          }
+        }
+      }
+      expect(seen, ClutchShot.values.toSet());
+    });
+
     test('手がかりを信じる方が、逆をつくより成功する。能力が高いほど成功する', () {
       for (final role in [Role.batter, Role.pitcher]) {
         int ok(int v, bool trust) {

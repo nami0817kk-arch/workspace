@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:baseball_manager/game/career.dart';
+import 'package:baseball_manager/game/clutch.dart';
 import 'package:baseball_manager/game/life.dart';
 import 'package:baseball_manager/game/player.dart';
 import 'package:baseball_manager/ui/art/badge_icon.dart';
@@ -28,7 +29,8 @@ void main() {
       firstTeamImageAsset,
       overseasImageAsset,
       missionImageAsset,
-      finalMomentImageAsset,
+      for (final s in Stage.values)
+        for (final shot in ClutchShot.values) clutchAssetOf(s, shot),
       tryoutImageAsset,
     ];
     // 絵の大きさ・合計には上限を設けない(2026-11-03 ユーザー指示)。あるかだけ確かめる。

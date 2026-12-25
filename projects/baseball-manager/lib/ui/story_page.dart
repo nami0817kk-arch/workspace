@@ -33,11 +33,9 @@ class StoryPage extends StatelessWidget {
 }
 
 /// 1枚の上に置く大きな絵。`share` は画面の高さに対する割合。
-// shortcut: 結果の絵は今ある背景を使い回し, 2.0 の4段目で場面ごとの絵24枚に替える
 class StoryArt extends StatelessWidget {
-  const StoryArt(this.asset, {super.key, this.tint, this.share = 0.36});
+  const StoryArt(this.asset, {super.key, this.share = 0.36});
   final String asset;
-  final Color? tint;
   final double share;
 
   @override
@@ -50,8 +48,6 @@ class StoryArt extends StatelessWidget {
             child: Image.asset(
               asset,
               fit: BoxFit.cover,
-              color: tint,
-              colorBlendMode: tint == null ? null : BlendMode.softLight,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
