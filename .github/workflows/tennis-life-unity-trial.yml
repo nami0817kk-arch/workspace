@@ -209,6 +209,10 @@ jobs:
 
   # シミュレーターで動かし、映るかを絵で確かめる（速さはここでは測れない）
   show:
+    strategy:
+      fail-fast: false
+      matrix:
+        link: [metal, ca]
     runs-on: xcode-27
     timeout-minutes: 90
     defaults:
@@ -231,6 +235,10 @@ jobs:
           cd ios
           gh release download unity-trial --repo "$GITHUB_REPOSITORY" --pattern unityLibrary-sim.tar.gz
           tar xzf unityLibrary-sim.tar.gz && rm unityLibrary-sim.tar.gz && chmod -R u+x unityLibrary
+          if [ "${{ matrix.link }}" = ca ]; then
+            sed -i '' -E 's/^([[:space:]]*)#define UNITY_USES_METAL_DISPLAY_LINK .*/\1#define UNITY_USES_METAL_DISPLAY_LINK 0/' unityLibrary/Classes/UnityAppController.h
+            grep "UNITY_USES_METAL_DISPLAY_LINK 0$" unityLibrary/Classes/UnityAppController.h
+          fi
           xcodebuild -project unityLibrary/Unity-iPhone.xcodeproj -target UnityFramework -configuration Release -sdk iphonesimulator -arch arm64 \
             SYMROOT="$RUNNER_TEMP/unity" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/unity.log" 2>&1 || { grep -E "error:|Undefined|fatal" "$RUNNER_TEMP/unity.log" | head -40; tail -30 "$RUNNER_TEMP/unity.log"; exit 1; }
           mkdir -p UnityBuilt && cp -R "$RUNNER_TEMP/unity/Release-iphonesimulator/UnityFramework.framework" UnityBuilt/
@@ -254,6 +262,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: unity-trial-shots
+          name: unity-trial-shots-${{ matrix.link }}
           path: projects/tennis-life-unity-trial/shots/
           retention-days: 1

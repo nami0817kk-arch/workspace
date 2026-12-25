@@ -18,6 +18,7 @@ class Trial extends StatefulWidget {
 class _TrialState extends State<Trial> {
   bool _unity = true;
   String _speed = '読み込み中';
+  int _tick = 0, _heard = 0;
 
   late final WebViewController _web = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -36,19 +37,17 @@ requestAnimationFrame(function f(t){n++;worst=Math.max(worst,t-last);last=t;if(t
   @override
   void initState() {
     super.initState();
-    // 自動ビルドのシミュレーターでは押せないので、切り替えも時間で確かめる
+    // 自動ビルドのシミュレーターでは押せないので、30回届くごとに切り替え、アプリの時計が進むかも映す
     if (kDebugMode) {
-      Timer.periodic(const Duration(seconds: 5), (t) {
-        debugPrint('TICK ${t.tick} ${DateTime.now()} unity=$_unity');
-        if (t.tick % 8 == 0) _pick(!_unity);
-      });
+      Timer.periodic(const Duration(seconds: 1), (t) => _tick++);
     }
   }
 
   void _hear(String message, {required bool unity}) {
     if (!mounted || unity != _unity) return;
     final m = jsonDecode(message) as Map<String, dynamic>;
-    setState(() => _speed = '1秒に ${(m['fps'] as num).toStringAsFixed(1)} コマ　いちばん長い間 ${(m['worst'] as num).toStringAsFixed(0)} ミリ秒');
+    setState(() => _speed = '1秒に ${(m['fps'] as num).toStringAsFixed(1)} コマ　いちばん長い間 ${(m['worst'] as num).toStringAsFixed(0)} ミリ秒${kDebugMode ? '\n時計 $_tick　届いた数 $_heard' : ''}');
+    if (kDebugMode && ++_heard % 30 == 0) _pick(!_unity);
   }
 
   void _pick(bool unity) {
