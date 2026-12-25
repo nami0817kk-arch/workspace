@@ -41,6 +41,9 @@ jobs:
           gh release download unity-trial --repo "$GITHUB_REPOSITORY" --pattern unityLibrary.tar.gz
           tar xzf unityLibrary.tar.gz && rm unityLibrary.tar.gz && ls unityLibrary
           chmod -R u+x unityLibrary
+          # 新しい画面更新の合図だと、戻ったあとアプリ側の時計が止まることがある。古い方式に戻す
+          sed -i '' -E 's/^([[:space:]]*)#define UNITY_USES_METAL_DISPLAY_LINK .*/\1#define UNITY_USES_METAL_DISPLAY_LINK 0/' unityLibrary/Classes/UnityAppController.h
+          grep "UNITY_USES_METAL_DISPLAY_LINK 0$" unityLibrary/Classes/UnityAppController.h
       - name: Unity の部分を作る
         run: |
           set -euo pipefail
@@ -209,6 +212,7 @@ jobs:
 
   # シミュレーターで動かし、映るかを絵で確かめる（速さはここでは測れない）
   show:
+    if: ${{ !contains(github.event.head_commit.message, '[testflight]') }}
     strategy:
       fail-fast: false
       matrix:
