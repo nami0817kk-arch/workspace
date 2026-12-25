@@ -1,12 +1,12 @@
 # 野球育成 — TestFlight で実機に出す手順
 
 2026-10-19 作成。ほかのアプリ(`projects/tenbin/docs/RELEASE.md` ほか)と同じ Apple のチームで出す。
-このアプリは広告も課金も無いので、AdMob・課金アイテム・法務ページの手順は要らない(TestFlight で試すだけなら、下の 1〜4 で足りる)。
+公開済み(広告と、買い切りの課金2つがある)。版上げは「4. ビルドして上げる」だけでよく、1〜3 は初回の記録。TestFlight へ上げる前と審査へ出す前は、毎回ユーザーに聞く。
 
 - バンドルID: **`com.namiki.baseballManager`**(`ios/Runner.xcodeproj` に設定済み)
 - アプリ名(ホーム画面): 野球育成(`Info.plist` の `CFBundleDisplayName`)
-- バージョン: `pubspec.yaml` の `version: 1.0.0+N` の N がビルド番号。**同じ番号は二度上げられない**
-- ワークフロー: `.github/workflows/baseball-ios-release.yml`(macOS ランナーで署名→ビルド→TestFlight へ)
+- バージョン: `pubspec.yaml` の `version: X.Y.Z+N` の N がビルド番号。**同じ番号は二度上げられない**
+- ワークフロー: `.github/workflows/baseball-ios-release.yml`(`runs-on: xcode-27` で署名→ビルド→TestFlight へ)
 
 ## 使い回すもの(登録済み・作り直さない)
 
@@ -60,8 +60,8 @@ GitHub の Actions → **Build 野球育成 (iOS / TestFlight)** → **Run workf
    - 文字の大きさ・暗い画面・横向き(縦長の `390×844` に最適化。横向きは未確認)
    - ホーム画面の名前が「野球育成」、アイコン
 
-## 確認できていないこと(Claude の環境は Linux なので、Xcode のビルドは試せない)
-- iOS のビルド・署名・アップロードは 2026-10-19 に初回で通った(ビルド番号1)。2回目からは番号を上げる
-- 実機での見た目(ノッチ・セーフエリア、横向き、`NavigationBar` の下の余白)
-- iPad(`TARGETED_DEVICE_FAMILY = "1,2"` のまま。iPhone だけにするなら `1` に)
-- Web 版で確認した画面(幅360〜1200)と、実機の見え方の差
+## 版上げで審査に出すとき
+
+- `test_build` の印を**外して**ビルドする(審査に出すのは必ず通常版。広告は本物のIDになる)
+- `lib/ui/controller.dart` の `appVersion` を `pubspec.yaml` の版と合わせる(`test/review_prompt_test.dart` が見張る)
+- 掲載画像・説明文・新機能は `STORE_LISTING.md` と `marketing/screenshots/`(iPhone・iPad)。更新なのでプレイ動画は要らない

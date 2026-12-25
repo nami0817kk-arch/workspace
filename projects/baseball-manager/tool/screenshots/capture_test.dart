@@ -262,56 +262,76 @@ void main() {
       const Color(0xFF2E7D32),
     ));
 
-    // 2. 能力タブ: 天賦と特性(レア特性を持つ選手)。
-    Game? rare;
-    for (var s = 0; s < 400 && rare == null; s++) {
-      final g = _until(
-          (g) =>
-              g.stage == Stage.highSchool &&
-              g.player.age == 17 &&
-              g.slot == 1 &&
-              g.phase == Phase.term,
-          seed: s,
-          potential: 92);
-      if (g.player.traits.any((x) => x.rare) &&
-          g.phase == Phase.term &&
-          g.stage == Stage.highSchool) {
-        rare = g;
-      }
-    }
-    expect(rare, isNotNull, reason: 'レア特性を持つ選手が見つからない');
-    await _shoot(t, '02_traits', '才能と特性が、\n選手ごとに違う', _controller(rare!), (
-      const Color(0xFF4A148C),
-      const Color(0xFF7B1FA2),
-    ), after: () async {
-      await t.tap(find.byKey(const Key('tab-ability')));
-      await t.pumpAndSettle();
-      // 能力が7つになったので、最後(捕球)まで見えるように少し送る
-      await t.drag(find.byType(ListView).first, const Offset(0, -60));
-      await t.pumpAndSettle();
-    });
-
-    // 3. 決勝の見せ場。
+    // 2. 高校の夏の決勝、1点を追う9回裏。
     Game? fin;
     for (var s = 0; s < 80 && fin == null; s++) {
       final g = _until(
           (g) =>
               g.pendingClutch?.scene == ClutchScene.behind &&
               g.pendingClutch!.heading.contains('決勝') &&
-              g.player.age >= 16,
+              g.stage == Stage.highSchool,
           seed: s,
           potential: 100);
-      if (g.pendingClutch != null) {
-        fin = g;
-      }
+      if (g.pendingClutch != null) fin = g;
     }
-    expect(fin, isNotNull, reason: '決勝の見せ場が見つからない');
-    await _shoot(t, '03_final', '決勝の見せ場は、\n自分で選ぶ', _controller(fin!), (
-      const Color(0xFFBF360C),
-      const Color(0xFFE65100),
-    ));
+    expect(fin, isNotNull, reason: '9回裏の山場が見つからない');
+    await _shoot(
+        t,
+        '02_clutch',
+        '9回裏、\n読んで打て',
+        _controller(fin!),
+        (
+          const Color(0xFFBF360C),
+          const Color(0xFFE65100),
+        ),
+        minTexts: 5);
 
-    // 4. キャリアタブ: タイトルと表彰を重ねたプロ選手。
+    // 3. プロのマウンドで、ライバルともう一度(勝ち負けが1つずつ以上ある)。
+    Game? duel;
+    for (var s = 0; s < 80 && duel == null; s++) {
+      final g = _until(
+          (g) =>
+              g.pendingClutch?.rival?.last != null &&
+              g.stage == Stage.pro &&
+              g.cast.rivalWins > 0 &&
+              g.cast.rivalLosses > 0,
+          seed: s,
+          potential: 95,
+          role: Role.pitcher);
+      if (g.pendingClutch != null) duel = g;
+    }
+    expect(duel, isNotNull, reason: 'ライバルとの再戦が見つからない');
+    await _shoot(
+        t,
+        '03_rival',
+        'あのライバルと、\nもう一度',
+        _controller(duel!),
+        (
+          const Color(0xFF4A148C),
+          const Color(0xFF7B1FA2),
+        ),
+        minTexts: 5);
+
+    // 4. 高校1年の春から始める(3つの質問)。
+    SharedPreferences.setMockInitialValues({});
+    await _shoot(t, '04_highschool', '高校1年の春からも、\n始められる',
+        GameController(rng: Random(1)), (
+      const Color(0xFF33691E),
+      const Color(0xFF558B2F),
+    ), after: () async {
+      final card = find.byKey(const Key('start-high'));
+      await t.scrollUntilVisible(card, 200,
+          scrollable: find.byType(Scrollable).first);
+      await t.pumpAndSettle();
+      await t.tap(card);
+      await t.pumpAndSettle();
+      await Scrollable.ensureVisible(
+          t.element(find.byKey(const Key('start-kid'))),
+          alignment: 0.02);
+      await t.pumpAndSettle();
+    });
+
+    // 5. キャリアタブ: タイトルと表彰を重ねたプロ選手。
     Game? star;
     for (var s = 0; s < 300 && star == null; s++) {
       final g = _until(
@@ -332,7 +352,7 @@ void main() {
       }
     }
     expect(star, isNotNull, reason: '見栄えのするプロ選手が見つからない');
-    await _shoot(t, '04_career', '実際の野球にある\n表彰と大記録', _controller(star!), (
+    await _shoot(t, '05_career', '実際の野球にある\n表彰と大記録', _controller(star!), (
       const Color(0xFF0D47A1),
       const Color(0xFF1565C0),
     ), after: () async {
@@ -340,7 +360,7 @@ void main() {
       await t.pumpAndSettle();
     });
 
-    // 5. エンディング: プロを引退して、引退後の道を選んだ一生。
+    // 6. エンディング: プロを引退して、引退後の道を選んだ一生。
     Game? ending;
     for (var s = 0; s < 300 && ending == null; s++) {
       final g = _until((g) => false, seed: s, potential: 100);
@@ -355,7 +375,7 @@ void main() {
     expect(ending, isNotNull, reason: '見栄えのするエンディングが見つからない');
     await _shoot(
         t,
-        '05_ending',
+        '06_ending',
         '引退のあとも、\n物語は続く',
         _controller(ending!),
         (
