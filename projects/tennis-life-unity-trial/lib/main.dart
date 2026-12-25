@@ -17,7 +17,7 @@ class _TrialState extends State<Trial> {
   bool _unity = true;
   String _speed = '読み込み中';
 
-  late final _web = WebViewController()
+  late final WebViewController _web = WebViewController()
     ..setJavaScriptMode(JavaScriptMode.unrestricted)
     ..setBackgroundColor(const Color(0xff0b2239))
     ..addJavaScriptChannel('Speed', onMessageReceived: (m) => _hear(m.message, unity: false))

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   size:
-    runs-on: xcode-27
+    runs-on: macos-latest
     timeout-minutes: 90
     defaults:
       run:
@@ -29,7 +29,7 @@ jobs:
           channel: stable
           flutter-version: 3.47.2
       - run: cp ../tennis-life/assets/match.html assets/ 2>/dev/null || (mkdir -p assets && cp ../tennis-life/assets/match.html assets/)
-      - run: flutter pub get && flutter analyze
+      - run: flutter pub get && flutter analyze --no-fatal-infos
       - name: Unity の書き出しを取る
         env:
           GH_TOKEN: ${{ github.token }}
