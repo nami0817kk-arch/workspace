@@ -26,8 +26,17 @@
   const month = t => (3 + (t >> 1)) % 12 + 1, bond = (s, a, b) => s.bond[pair(a, b)] ?? 20;
 
   function newGame(name, spec) {
-    return { name, spec, t: 0, fame: 10, team: T.TEAM.map(m => ({ id: m.id, grade: m.grade, base: { ...m.base }, trust: m.trust, mood: m.mood, fatigue: 10, hurt: 0, aim: m.aim, did: {}, found: [], menu: AIM[m.aim].plan[0], out: 0 })), left: [], bond: { 'ace-iguchi': 55, 'asahina-kijima': 30 }, cards: [], power: 'mid', results: [], log: [{ t: -1, x: '選手を引退し、母校の監督になる' }], f: {}, done: [], capt: 'ace' };
+    return { name, spec, t: 0, fame: 10, team: T.TEAM.map(m => ({ id: m.id, grade: m.grade, base: { ...m.base }, trust: m.trust, mood: m.mood, fatigue: 10, hurt: 0, aim: m.aim, did: {}, found: [], menu: AIM[m.aim].plan[0], out: 0 })), left: [], bond: { 'ace-iguchi': 55, 'asahina-kijima': 30 }, cards: [], power: 'mid', results: [], log: [{ t: -1, x: '選手を引退し、母校の監督になる' }], f: {}, done: [], capt: 'ace', talk: {} };
   }
+
+  /* ---------- 月に1人の声かけ（月の後半。3年生は引退まで5回） ---------- */
+  const gotOf = m => m.got ? T.TALK[m.id].get[m.got] : {}, hearOf = m => T.PEOPLE[m.id].hear + (gotOf(m).hear || 0); // got=3回目で付いた特技(skill)か変化(heart)
+  const talkers = s => s.t % 2 ? s.team.filter(m => (s.talk[m.id] || 0) < 3) : [];
+  function talk(s, id, o) { s.talk[id] = (s.talk[id] || 0) + 1; if (o.get) { by(s, id).got = o.get; s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'の話を、最後まで聞いた', big: 1 }); } apply(s, o.fx || {}, id); }
+  /* 卒業の日。引退まで残った3年生と、渡された後輩 */
+  const grads = s => Object.keys(T.GRAD).filter(id => s.left.some(x => x.id === id && x.why === '引退'));
+  function give(s, from, to) { for (const b in T.GRAD[from].x) grow1(by(s, to), b, T.GRAD[from].x[b]); s.log.push({ t: 23, x: T.PEOPLE[from].call + 'の' + T.GRAD[from].item + 'を、' + T.PEOPLE[to].call + 'に渡した' }); }
+  const grow1 = (m, b, n) => { m.base[b] = clamp(m.base[b] + n, 0, 99); };
 
   /* ---------- 練習 ---------- */
   /* この練習をさせたときの見込み。mates は同じ練習をする人数（本人を除く） */
@@ -37,7 +46,7 @@
     const q = 1.75 * p.gain * (1 + .06 * Math.min(3, mates)) * (.85 + m.mood * .003) * (SPEC[s.spec].menu.includes(k) ? 1.2 : 1) * (m.fatigue > 65 ? .65 : 1) * (P.late && s.t >= P.late ? 1.5 : 1), gain = {};
     for (const b in M.w) gain[b] = q * M.w[b] * (P.gift.includes(b) ? 1.4 : 1) * clamp((104 - m.base[b]) / 62, .15, 1.15);
     const after = clamp(m.fatigue + p.tire * M.tire - 5);
-    return { gain, after, risk: after > 62 ? clamp((after - 62) * .011, .02, .4) * (P.frail ? 1.5 : 1) : 0 };
+    return { gain, after, risk: after > 62 ? clamp((after - 62) * .011, .02, .4) * (P.frail && !gotOf(m).sound ? 1.5 : 1) : 0 };
   }
   /* 半月の初め。1〜2人に「札」が立つ。
      良い札（放っておくと消える）：ask=この練習をやりたい spark=つかみかけ（その練習で化けるかも） pair=with の人と同じ練習をしたい
@@ -188,18 +197,18 @@
     const l = groups(r), i = l.findIndex(g => g.us), to = l[i - 1], q = b.chase, w = ['mt', 'w1', 'w2'].filter(on), sg = to ? to.names.reduce((x, n) => x + (r.sign[n]?.[0] || 0), 0) : 0;
     const far = to ? (Math.min(...to.names.map(n => r.pos[n])) - r.pos[US] - 14) * .22 + sg * .25 : 3;
     return [...(w.length ? w : ['brk', 'ace'].filter(on)).map(k => ({ k: 'chase', s: k, ab: b.ab, dif: q.dif + far, cost: q.cost, ok: q.ok, ng: q.ng, to: to && to.names })),
-      { k: 'stay', s: ORDER.filter(on).sort((x, y) => T.PEOPLE[r.line[x]].hear - T.PEOPLE[r.line[y]].hear)[0], ab: 'read', dif: 40, cost: 0, hold: 1, ok: b.stay }, // 残れという指示は、いちばん聞かない人が破る
+      { k: 'stay', s: ORDER.filter(on).sort((x, y) => hearOf(by(s, r.line[x])) - hearOf(by(s, r.line[y])))[0], ab: 'read', dif: 40, cost: 0, hold: 1, ok: b.stay }, // 残れという指示は、いちばん聞かない人が破る
       ...(on('brk') ? [{ k: 'solo', s: 'brk', ...b.solo }] : [])];
   }
-  const traitOn = (P, r, o) => { const c = P.trait.on; return (!c.ab || c.ab.includes(o.ab)) && (!c.env || c.env === r.env) && (!c.final || o.k === 'final') && (!c.slot || c.slot.includes(o.s)); };
+  const traitOn = (c, r, o) => (!c.ab || c.ab.includes(o.ab)) && (!c.env || c.env === r.env) && (!c.final || o.k === 'final') && (!c.slot || c.slot.includes(o.s));
   /* 指示が決まる見込みと、指示を聞く見込み */
   function chance(s, r, o) {
     if (o.k === 'stay') return 1;
-    const m = by(s, r.line[o.s]), P = T.PEOPLE[m.id], x = eff(m, o.ab) + (traitOn(P, r, o) ? P.trait.add : 0) + (P.gift.some(b => MIX[o.ab].includes(b)) ? 2 : 0) + (r.legs[o.s] - 65) * .2 + (r.link - 30) * .04
+    const m = by(s, r.line[o.s]), P = T.PEOPLE[m.id], x = eff(m, o.ab) + [P.trait, gotOf(m)].reduce((a, g) => a + (g.on && traitOn(g.on, r, o) ? g.add : 0), 0) + (P.gift.some(b => MIX[o.ab].includes(b)) ? 2 : 0) + (r.legs[o.s] - 65) * .2 + (r.link - 30) * .04
       + (r.tactic === 'push' && ['ace', 'mt'].includes(o.s) ? 4 : 0) + (r.tactic === 'gamble' && o.s === 'brk' ? 6 : 0);
     return clamp(sig((x - o.dif - r.C.dif) / 7), .04, .96);
   }
-  const hears = (s, r, o) => { if (!o.s) return 1; const m = by(s, r.line[o.s]), h = clamp(.34 + m.trust * .006 + T.PEOPLE[m.id].hear + (s.spec === 'read' ? .07 : 0) + (s.capt === m.id ? .08 : 0) - (o.hold && T.PEOPLE[m.id].hear < 0 ? .1 : 0), .15, .98); return o.k === 'stay' ? 1 - (1 - h) * .5 : h; };
+  const hears = (s, r, o) => { if (!o.s) return 1; const m = by(s, r.line[o.s]), h = clamp(.34 + m.trust * .006 + hearOf(m) + (s.spec === 'read' ? .07 : 0) + (s.capt === m.id ? .08 : 0) - (o.hold && hearOf(m) < 0 ? .1 : 0), .15, .98); return o.k === 'stay' ? 1 - (1 - h) * .5 : h; };
   const gainOf = o => o.ok[0] * 1.1; // 最後の指示の効き（秒）
   function decide(s, r, o, rng) {
     const m = by(s, r.line[o.s]), P = m && T.PEOPLE[m.id], heard = rng() < hears(s, r, o), p = chance(s, r, o), save = r.tactic === 'guard' ? .75 : 1, from = rank(r), US0 = r.pos[US], tire = (k, n) => { if (k in r.legs) r.legs[k] = clamp(r.legs[k] - n); };
@@ -235,5 +244,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, TACTIC, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, outlook, SPARK, cardOf, answers, answer, open, train, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, start, groups, roll, rank, orders, chance, hears, decide, finish, next, low };
+  return { BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, TACTIC, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, SPARK, cardOf, answers, answer, open, train, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, start, groups, roll, rank, orders, chance, hears, decide, finish, next, low };
 });

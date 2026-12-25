@@ -71,6 +71,8 @@
     if (opts) return must(opts, await input(() => new Promise(res => opts.forEach((o, i) => {
       const b = button(fill(o.t, name || who), 'o', ev => { ev.stopPropagation(); $('opts').replaceChildren(); res(i); });
       if (o.hard) { const id = o.hard[0] === '*' ? who : o.hard[0], m = C.by(s, id), q = m ? m.trust - o.hard[1] : -99, d = el('div', 'm'); d.append(el('span', '', call(id) + 'の信頼がいる'), el('b', 'odd ' + (q >= 0 ? 'hi' : q > -10 ? '' : 'lo'), q >= 0 ? '届きそう' : q > -10 ? 'もう少し' : 'まだ遠い')); b.append(d); }
+      if (o.up) b.append(el('span', 'up', o.up));
+      if (o.get) { const g = T.TALK[who].get[o.get], d = el('div', 'm'); d.append(el('span', '', g.text), el('b', 'odd hi', (o.get === 'skill' ? '特技　' : '変化　') + g.name)); b.append(d); }
       $('opts').append(b);
     }))));
   }
@@ -89,6 +91,20 @@
     const b = copy(), quit = e.id.startsWith('quit-'), bg = ['pass', 'spring', 'autumn', 'winter'].includes(e.bg) ? season(C.month(s.t)) : e.bg, o = await say(bg, e.who, e.lines, C.choices(s, e)), v = C.settle(s, e, o);
     if (v.ok !== undefined && !replay()) Snd.se(v.ok ? 'good' : 'bad');
     await say(bg, e.who, [stamp(v.ok, fill(v.r, e.who)), change(b)].filter(Boolean)); if (quit && !C.by(s, e.who)) await say('school', 'mori', ['森下が、記録帳のページを、そっと閉じた。「…残りは、' + s.team.length + '人です」']);
+  }
+
+  /* 月に1人、自分から声をかける。何回目まで聞いたかは丸の数 */
+  const dots = id => { const d = el('span', 'dots'), n = s.talk[id] || 0; d.setAttribute('aria-label', '3回のうち' + n + '回'); for (let i = 0; i < 3; i++) d.append(el('i', i < n ? 'on' : '')); return d; };
+  async function calling() {
+    const l = C.talkers(s); if (!l.length) return;
+    const id = await input(() => new Promise(res => {
+      const box = el('div', 'rows'), end = s.t <= 9;
+      l.forEach(m => { const b = button('', '', () => res(m.id)), d = el('div'), h = el('b', '', call(m.id)); h.append(dots(m.id)); if (end && m.grade > 2) h.append(el('em', '', 'あと' + ((9 - s.t) / 2 + 1) + '回で引退')); d.append(h, el('small', '', T.TALK[m.id].hook[s.talk[m.id] || 0])); b.append(face(m.id), d); box.append(b); });
+      $('call').replaceChildren(el('h2', '', C.month(s.t) + '月。だれに声をかける？'), el('p', 'soft', '月に1人だけ。3回話すと、その子が変わる。'), box, button('今月は、見守る', 'sub2', () => res(''))); show('call');
+    }));
+    if (!id) return; const e = must(l.filter(m => m.id === id).map(m => T.TALK[m.id].steps[s.talk[m.id] || 0]), 0), b = copy(), bg = e.bg === 'pass' ? season(C.month(s.t)) : e.bg, o = await say(bg, id, e.lines, e.opts); C.talk(s, id, o);
+    if (!replay()) Snd.se('good'); const g = C.gotOf(C.by(s, id));
+    await say(bg, id, [stamp(undefined, fill(o.r, id)), change(b), ...(o.get ? [stamp(undefined, call(id) + (o.get === 'skill' ? 'に、特技「' : 'が変わった。「') + g.name + '」。' + g.text + '。')] : [])].filter(Boolean));
   }
 
   /* ---------- 名前と、最後のレース ---------- */
@@ -183,8 +199,9 @@
     for (const k in C.AB) { const d = el('div'); d.append(letter(C.ab(m, k)), el('b', '', C.AB[k]), el('small', '', C.MIX[k].map(x => C.BASE[x]).join('・'))); abs.append(d); }
     const near = s.team.filter(x => x !== m).map(x => [x.id, C.bond(s, m.id, x.id)]).sort((a, b) => b[1] - a[1]).slice(0, 2), tr = el('div', 'trait'), x = el('div'), q = el('div'); q.append(el('b', '', p.trait.name), el('small', '', p.trait.text)); x.append(el('span', '', '特性'), q); tr.append(x);
     if (m.found.length) { const y = el('div', 'mind'), z = el('div'); z.append(el('b', '', m.found.map(k => C.BASE[k]).join('・')), el('small', '', '伸びやすい力')); y.append(el('span', '', '素質'), z); tr.append(y); }
+    if (m.got) { const g = C.gotOf(m), y = el('div', 'ride2'), z = el('div'); z.append(el('b', '', g.name), el('small', '', g.text)); y.append(el('span', '', m.got === 'skill' ? '特技' : '変化'), z); tr.append(y); }
     const deep = el('details', 'card'); deep.append(el('summary', '', '詳しい力'), bars(el('div', 'bars'), Object.keys(C.BASE).map(k => [C.BASE[k] + (m.found.includes(k) ? '◎' : ''), m.base[k]])));
-    box.append(card('', el('p', '', p.text), abs, tr, el('p', 'soft', '仲がいい：' + near.map(x => call(x[0]) + '（' + Math.round(x[1]) + '）').join('、'))));
+    box.append(card('', el('p', '', p.text), abs, tr, ...(m.got ? [] : [el('p', 'soft talkn', '声をかけた回数：' + (s.talk[m.id] || 0) + '／3')]), el('p', 'soft', '仲がいい：' + near.map(x => call(x[0]) + '（' + Math.round(x[1]) + '）').join('、'))));
     box.append(card('目指す役割（おまかせの練習が変わる）', seg(Object.entries(C.AIM).map(([k, a]) => [k, a.name]), m.aim, '目指す役割', k => act?.(['aim', m.id, k, { ...draft }, power, tab]))), deep, button('閉じる', 'sub2', close)); over.append(box); document.body.append(over);
   }
   /* 練習を決めるまで。目指す役割は何度でも変えられる */
@@ -434,7 +451,7 @@
   /* ---------- 半月 ---------- */
   async function halfMonth() {
     C.open(s, rng); if (s.t === 0) for (const [bg, who, lines] of T.INTRO) await say(bg, who, lines);
-    const id = C.raceAt(s.t, s); let t, days = 0;
+    await calling(); const id = C.raceAt(s.t, s); let t, days = 0;
     if (s.skip > s.t || (s.skip === s.t && id)) { t = C.train(s, C.same(s), s.power, rng); }
     else { s.sum = null; const v = await plan(); if (!C.POWER[v[2]]) must([], 0); if (v[0] === 'skip') { s.skip = s.t + C.nextRace(s).n; s.sum = []; s.star = null; } t = C.train(s, v[1], v[2], rng); }
     if (s.sum) { s.sum.push(...t.up); if (t.star && !(s.star?.p > t.star.p)) s.star = t.star; if (id || t.hurt.length) { days = 1; t.up = s.sum; t.star = s.star; s.sum = null; } } // 続けて進めている間は、大会の前（かけがの時）にまとめて見せる
@@ -445,8 +462,28 @@
     if (s.t === 9) { if (C.by(s, 'ace')) await say('pass', 'ace', T.RETIRE); C.retire(s); }
     C.next(s);
   }
+  /* 卒業の日：3年生が、後輩1人ずつに物を渡す */
+  async function graduation() {
+    const l = C.grads(s), had = []; if (!l.length) return say('school', 'mori', T.NOGRAD);
+    for (const id of l) {
+      const G = T.GRAD[id], to = s.team.filter(m => !had.includes(m.id)), lines = (s.talk[id] || 0) > 2 ? G.deep : G.plain; if (!to.length) { await say('spring', id, lines); continue; }
+      const o = await say('spring', id, [...lines, '「' + G.item + '」を、だれに渡す？　' + Object.keys(G.x).map(k => C.BASE[k]).join('と') + 'が、少し伸びる。'], to.map(m => ({ t: call(m.id), id: m.id, up: Object.keys(G.x).map(k => C.BASE[k] + ' ' + Math.round(m.base[k])).join('　') }))), b = copy(); had.push(o.id); C.give(s, id, o.id);
+      if (!replay()) Snd.se('good'); await say('spring', o.id, [stamp(undefined, T.GIVEN[o.id].replace('{o}', call(id)).replace('{i}', G.item)), change(b)].filter(Boolean));
+    }
+  }
+  /* 1年の写真。話を最後まで聞いた子は、写り方が変わる */
+  function photo() {
+    return input(() => new Promise(res => {
+      const all = [...C.grads(s), ...s.team.map(m => m.id)], heard = id => (s.talk[id] || 0) > 2, big = 'kusunoki', ids = all.filter(id => id !== big), back = ids.length > 3 ? ids.splice(0, Math.ceil(ids.length / 2)) : [], pic = el('div', 'print'), says = all.filter(heard);
+      if (all.includes(big) && heard(big)) ids.splice(ids.length >> 1, 0, big); // まん中に立つ
+      const row = (l, c) => { const d = el('div', 'row ' + c); l.forEach(id => d.append(img(CUT(id)))); return d; }; pic.append(row(back, 'b'), row(ids, 'f'));
+      const cap = el('p', 'cap', s.name + '監督　1年目の春'); cap.append(el('small', '', all.includes(big) && !heard(big) ? 'シャッターは、楠が押した。「おれ、撮るほうなんで」' : 'シャッターは、監督が押した'));
+      $('photo').replaceChildren(el('div', 'frame'), el('div', 'says'), button('次へ', 'go push', () => res(0))); $('photo').children[0].append(pic, cap); if (says.length) $('photo').children[1].append(el('b', '', '写真のうらの寄せ書き')); says.forEach(id => { const p = el('p', '', T.TALK[id].photo); p.append(el('small', '', '　' + call(id))); $('photo').children[1].append(p); }); show('photo'); Snd.se('good');
+    }));
+  }
   async function finale() {
     const n = Math.min(...s.results.filter(o => R.RACES[o.id].keep).map(o => o.rank)); if (!replay()) Snd.bgm('result'); s.t = 23;
+    await graduation(); await photo();
     for (const [bg, who, lines] of T.END[s.f.keep ? 'keep' : 'lose']) await say(bg, who, lines.map(t => fill(t, who, n)));
     await input(() => new Promise(res => {
       const g = el('div', 'folk'); s.team.forEach(m => { const b = el('button'); b.append(img(CUT(m.id)), el('span', '', call(m.id) + '　総合 ' + grade(C.overall(m)))); b.disabled = true; g.append(b); });
