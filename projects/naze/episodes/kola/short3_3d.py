@@ -323,7 +323,7 @@ def mountain(h, w, p, snow, seed, z0):
     o.data.materials.append(flat("snow", (.86, .89, .95), .7))
     for q in o.data.polygons:
         c = q.center
-        q.material_index = int(c[2] - z0 > h * (snow + .10 * noise.noise(Vector((c[0] * .7, c[1] * .7, seed)))) and abs(q.normal[2]) > .10)
+        q.material_index = int(c[2] - z0 > h * (snow + .10 * noise.noise(Vector((c[0] * .7, c[1] * .7, seed)))))
     return o
 
 
