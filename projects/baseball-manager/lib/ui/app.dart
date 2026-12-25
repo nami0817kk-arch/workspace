@@ -100,8 +100,8 @@ class _MilestoneHostState extends State<_MilestoneHost> {
   }
 
   void _check() {
-    // 試合の山場の結果を見せている間は、知らせも節目も待つ(閉じると、また呼ばれる)
-    if (widget.controller.clutchOpen) return;
+    // 山場・大会の結果・前回までの1枚を見せている間は、知らせも節目も待つ(閉じると、また呼ばれる)
+    if (widget.controller.coverOpen) return;
     final t = widget.controller.toast;
     if (t != null) {
       widget.controller.toast = null;

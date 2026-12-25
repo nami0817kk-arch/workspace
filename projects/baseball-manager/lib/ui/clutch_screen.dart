@@ -5,8 +5,8 @@ import '../game/game.dart';
 import '../game/traits.dart' show traitAdjusted;
 import 'art/story_image.dart';
 import 'controller.dart';
-import 'game_screen.dart' show contentMaxWidth;
 import 'labels.dart';
+import 'story_page.dart';
 
 /// 試合の山場の画面。上に絵、下に場面・かかっているもの・相手の手がかり・手。
 /// 選ぶと「投げた――」でひと呼吸おき、絵が切り替わって結果が大きく出る(絵は動かさない)。
@@ -36,44 +36,14 @@ class _ClutchScreenState extends State<ClutchScreen> {
   @override
   Widget build(BuildContext context) {
     final result = widget.controller.clutchResult;
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: contentMaxWidth),
-            child: ListView(
-              // 結果に切り替わったら、上から見せる
-              key:
-                  ValueKey((result, _pitched, widget.game.pendingClutch?.step)),
-              padding: const EdgeInsets.all(12),
-              children: result != null
-                  ? _result(context, result)
-                  : _scene(context, widget.game.pendingClutch!),
-            ),
-          ),
-        ),
-      ),
+    return StoryPage(
+      // 結果に切り替わったら、上から見せる
+      scrollKey: ValueKey((result, _pitched, widget.game.pendingClutch?.step)),
+      children: result != null
+          ? _result(context, result)
+          : _scene(context, widget.game.pendingClutch!),
     );
   }
-
-  // shortcut: 結果の絵は今ある背景を使い回し, 2.0 の4段目で場面ごとの絵24枚に替える
-  Widget _art(String asset, String label, {Color? tint}) => ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            height: (MediaQuery.sizeOf(context).height * 0.36).clamp(140, 360),
-            width: double.infinity,
-            child: Image.asset(
-              asset,
-              key: Key('clutch-art-$label'),
-              fit: BoxFit.cover,
-              color: tint,
-              colorBlendMode: tint == null ? null : BlendMode.softLight,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-            ),
-          ),
-        ),
-      );
 
   List<Widget> _scene(BuildContext context, Clutch c) {
     final t = Theme.of(context).textTheme;
@@ -81,7 +51,7 @@ class _ClutchScreenState extends State<ClutchScreen> {
     final p = traitAdjusted(widget.game.player);
     final moves = c.moves(p);
     return [
-      _art(finalMomentImageAsset, 'scene'),
+      StoryArt(finalMomentImageAsset, key: const Key('clutch-art-scene')),
       const SizedBox(height: 10),
       Text('${c.heading} vs ${c.foeName}',
           key: const Key('clutch-heading'), style: t.labelLarge),
@@ -96,6 +66,9 @@ class _ClutchScreenState extends State<ClutchScreen> {
                   ? cs.error
                   : cs.primary,
               fontWeight: FontWeight.bold)),
+      if (c.rival != null)
+        Text(c.rival!.text,
+            key: const Key('clutch-rival'), style: t.bodyMedium),
       const SizedBox(height: 8),
       if (_pitched)
         Padding(
@@ -146,7 +119,8 @@ class _ClutchScreenState extends State<ClutchScreen> {
     final good = r.settled ? r.win! : r.success;
     final color = good ? const Color(0xFFF9A825) : const Color(0xFF455A64);
     return [
-      _art(backdropAssetOf(widget.game.stage), 'result', tint: color),
+      StoryArt(backdropAssetOf(widget.game.stage),
+          key: const Key('clutch-art-result'), tint: color),
       const SizedBox(height: 16),
       Semantics(
         liveRegion: true,
@@ -171,6 +145,13 @@ class _ClutchScreenState extends State<ClutchScreen> {
             textAlign: TextAlign.center,
             style: t.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
       ),
+      if (widget.game.lastDuel != null) ...[
+        const SizedBox(height: 12),
+        Text(widget.game.lastDuel!,
+            key: const Key('clutch-duel'),
+            textAlign: TextAlign.center,
+            style: t.titleSmall),
+      ],
       const SizedBox(height: 16),
       FilledButton(
         key: const Key('clutch-next'),

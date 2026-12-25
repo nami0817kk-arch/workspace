@@ -430,13 +430,17 @@ class TournamentGame {
       {required this.opponent,
       required this.won,
       required this.line,
-      this.clutch});
+      this.clutch,
+      this.foe});
   final int opponent;
   final bool won;
   final Line line;
 
   /// 山場のあった試合なら、その一文(ログに出す)。
   final String? clutch;
+
+  /// 相手の名前を決めてあるとき(ライバルのいるチーム)。
+  final String? foe;
 }
 
 /// 自チームの強さ `teamLevel` で、`opponents` の順に戦う勝ち抜き戦。
@@ -524,9 +528,9 @@ class TournamentRun {
   }
 
   /// 試合の結果を決めて、次へ進めるようにする。
-  void settle(Line line, bool won, {String? clutch}) {
+  void settle(Line line, bool won, {String? clutch, String? foe}) {
     games.add(TournamentGame(
-        opponent: opponent, won: won, line: line, clutch: clutch));
+        opponent: opponent, won: won, line: line, clutch: clutch, foe: foe));
     current = null;
   }
 
@@ -548,6 +552,7 @@ class TournamentRun {
               'won': g.won,
               'line': g.line.toJson(),
               if (g.clutch != null) 'clutch': g.clutch,
+              if (g.foe != null) 'foe': g.foe,
             }
         ],
       };
@@ -563,6 +568,7 @@ class TournamentRun {
           won: g['won'] == true,
           line: line(g['line']),
           clutch: g['clutch'] as String?,
+          foe: g['foe'] as String?,
         )
     ];
     final cur = j['current'] ?? j['finalLine'];

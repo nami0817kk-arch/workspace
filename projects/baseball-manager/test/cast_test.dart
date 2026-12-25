@@ -302,16 +302,17 @@ void main() {
       g.cast.members.add(
           Character(id: 'rival', name: 'R', kind: Kind.rival, talent: talent));
       var steps = 0;
-      while (g.achievements.isEmpty) {
-        if (++steps > 30) fail('大会が進まない');
+      // 直接対決(山場)のない年は、力の差で決まる
+      while (g.records.isEmpty ||
+          g.cast.rivalLast?.age == g.records.last.age) {
+        if (++steps > 80) fail('大会が進まない');
         if (g.phase == Phase.event) {
           g.resolveEvent(0);
           continue;
         }
         g.choose(Plan.rest);
       }
-      expect(win ? g.cast.rivalWins : g.cast.rivalLosses, 1,
-          reason: 'talent=$talent');
+      expect(g.records.last.rivalWon, win, reason: 'talent=$talent');
     }
   });
 

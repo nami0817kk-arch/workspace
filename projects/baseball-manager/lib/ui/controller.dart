@@ -33,6 +33,7 @@ import 'sound.dart';
 import '../monetization/monetization.dart';
 
 const saveKey = 'baseball_manager_save_v1';
+const playedKey = 'baseball_manager_played_v1';
 const historyKey = 'baseball_manager_history_v1';
 
 /// 表示するバージョン(pubspec.yaml の version と合わせる)。
@@ -134,8 +135,20 @@ class SaveStore {
     try {
       final p = await SharedPreferences.getInstance();
       saveFailed = !await p.setString(saveKey, jsonEncode(json));
+      await p.setInt(playedKey, DateTime.now().millisecondsSinceEpoch);
     } catch (_) {
       saveFailed = true;
+    }
+  }
+
+  /// 最後に育成を進めた時刻(「前回まで」を出すかを決める)。
+  Future<DateTime?> lastPlayed() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final ms = p.getInt(playedKey);
+      return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -919,6 +932,10 @@ class GameController extends ChangeNotifier {
     try {
       game = Game.fromJson(j, _rng);
       focus = abilitiesOf(game!.player.role).first;
+      final played = await store.lastPlayed();
+      recapOpen = game!.phase != Phase.retired &&
+          played != null &&
+          DateTime.now().difference(played) >= recapAfter;
       notifyListeners();
       return true;
     } catch (_) {
@@ -1053,7 +1070,7 @@ class GameController extends ChangeNotifier {
 
   /// 進行中のゲームを差し込む(続きから・テスト用)。
   void adopt(Game g) {
-    game = g;
+    game = g..summerCard = null;
     _autoYearAge = null;
     _missionsShown = -1;
     focus = abilitiesOf(g.player.role).first;
@@ -1127,6 +1144,8 @@ class GameController extends ChangeNotifier {
     final readyBefore = g.skillsInSeason.toSet();
     g.choose(a, focus);
     if (autoClutch) g.autoClutch();
+    // 山場をおまかせにした人は止めない(結果は「いまの結果」に出る)
+    g.summerCard = null;
     recent = [_summary(a, g), ...g.log.sublist(start)];
     // 山場の画面には、行動の知らせを重ねない
     toast = toasts && g.pendingClutch == null ? recent.first : null;
@@ -1447,7 +1466,7 @@ class GameController extends ChangeNotifier {
       _autoYearAge = null;
       return;
     }
-    if (g.phase != Phase.term || pending.isNotEmpty || clutchOpen) return;
+    if (g.phase != Phase.term || pending.isNotEmpty || coverOpen) return;
     autoYear(carry: List.of(recent));
   }
 
@@ -1457,6 +1476,27 @@ class GameController extends ChangeNotifier {
   /// 山場の画面を出しているか。
   bool get clutchOpen =>
       clutchResult != null || game?.pendingClutch != null;
+
+  /// 画面いっぱいの1枚(山場・大会の結果・前回まで)を出しているか。閉じるまで、節目・知らせ・広告を待たせる。
+  bool get coverOpen => recapOpen || clutchOpen || game?.summerCard != null;
+
+  /// 大会の結果の1枚を閉じる。
+  void closeSummer() {
+    game?.summerCard = null;
+    notifyListeners();
+    _resumeAutoYear();
+  }
+
+  /// 「前回まで」の1枚を出しているか。
+  bool recapOpen = false;
+
+  /// これだけあけて開いたら「前回まで」を出す。
+  static const recapAfter = Duration(hours: 3);
+
+  void closeRecap() {
+    recapOpen = false;
+    notifyListeners();
+  }
 
   /// 山場の手を選ぶ。結果は、閉じる(`closeClutch`)まで見せておく。
   void playClutch(int i) {
@@ -1480,6 +1520,8 @@ class GameController extends ChangeNotifier {
     if (showClutch) {
       clutchResult = game!.lastClutch;
       _cue(clutchResult!.success ? Sfx.great : Sfx.bad);
+    } else {
+      game!.summerCard = null;
     }
     final result = eventResultText(p0, c0, game!.player, game!.condition,
         tips0: tips0, tips1: game!.cast.coach?.tips ?? 0);
@@ -1579,13 +1621,13 @@ class GameController extends ChangeNotifier {
       if (_adAge >= 0 && age == _adAge + 1) _adDueAge = age;
       _adAge = age;
       // 出来事・進路の選択中は出さない(選択肢の上に広告が被さると、押し間違えで広告を開いてしまう)
-      if (_adDueAge >= 0 && g.phase == Phase.term && !clutchOpen) {
+      if (_adDueAge >= 0 && g.phase == Phase.term && !coverOpen) {
         final due = _adDueAge;
         _adDueAge = -1;
         // 年を進めたタップの指が広告に当たらないよう、少し置いてから出す
         Future<void>.delayed(const Duration(milliseconds: 900), () async {
           if (!identical(game, g) || g.phase == Phase.retired) return;
-          if (g.phase != Phase.term || clutchOpen) {
+          if (g.phase != Phase.term || coverOpen) {
             _adDueAge = due; // 待つ間に選択が始まった。次に戻ったときに出す
             return;
           }

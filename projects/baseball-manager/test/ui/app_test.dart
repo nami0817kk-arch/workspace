@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:baseball_manager/game/skills.dart';
@@ -2321,6 +2322,55 @@ void _rankTests() {
     }
     expect(c.clutchOpen, isFalse);
     expect(c.game!.records.length, recs + 1);
+    // 大会の結果の1枚。閉じるまで、次の出来事も節目も出ない
+    expect(find.byKey(const Key('summer-result')), findsOneWidget);
+    for (final k in ['line', 'highlight', 'word', 'goal']) {
+      expect(find.byKey(Key('summer-$k')), findsOneWidget);
+    }
+    expect(find.byKey(const Key('event-0')), findsNothing);
+    expect(find.byKey(const Key('milestone-ok')), findsNothing);
+    expect(find.textContaining('● '), findsNothing);
+    await t.tap(find.byKey(const Key('summer-all')));
+    await t.pumpAndSettle();
+    expect(find.textContaining(' vs '), findsWidgets);
+    await t.tap(find.byKey(const Key('summer-next')));
+    await t.pumpAndSettle();
+    expect(c.coverOpen, isFalse);
+    expect(find.byKey(const Key('summer-result')), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('数時間あけて開くと「前回まで」が1枚出て、つづきから戻れる。すぐ開いたときは出ない', (t) async {
+    for (final (hours, open) in [(1, false), (5, true)]) {
+      final g = _until((g) => g.player.age == 9 && g.phase == Phase.term);
+      SharedPreferences.setMockInitialValues({
+        saveKey: jsonEncode(g.toJson()),
+        playedKey: DateTime.now()
+            .subtract(Duration(hours: hours))
+            .millisecondsSinceEpoch,
+      });
+      t.view.physicalSize = const Size(320, 900);
+      t.view.devicePixelRatio = 1.0;
+      t.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(t.view.resetPhysicalSize);
+      addTearDown(t.view.resetDevicePixelRatio);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final c = GameController(rng: Random(1));
+      await t.pumpWidget(BaseballManagerApp(key: ValueKey(hours), controller: c));
+      await t.pumpAndSettle();
+      expect(c.recapOpen, open);
+      expect(find.byKey(const Key('recap-title')),
+          open ? findsOneWidget : findsNothing);
+      expect(t.takeException(), isNull);
+      if (!open) continue;
+      expect(find.textContaining('8歳の夏'), findsOneWidget);
+      await t.scrollUntilVisible(find.byKey(const Key('recap-go')), 200,
+          scrollable: find.byType(Scrollable).first);
+      await t.tap(find.byKey(const Key('recap-go')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('recap-title')), findsNothing);
+      expect(c.game!.player.age, 9);
+    }
   });
 
   testWidgets('試合の山場は、狭い画面・大きい文字でも溢れない(打者・投手)', (t) async {
@@ -2347,6 +2397,12 @@ void _rankTests() {
       c.playClutch(0);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull, reason: '${role.name} 結果');
+      while (c.clutchOpen) {
+        c.clutchResult != null ? c.closeClutch() : c.playClutch(0);
+      }
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('summer-result')), findsOneWidget);
+      expect(t.takeException(), isNull, reason: '${role.name} 大会の結果');
     }
   });
 
