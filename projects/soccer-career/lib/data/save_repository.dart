@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/career.dart';
+import '../models/crossroad.dart';
 import '../models/legend.dart';
 
 /// キャリアの保存と読み込み。
@@ -105,6 +106,31 @@ class HallRepository {
       await prefs.setString(_key, jsonEncode(hall.toJson()));
     } catch (_) {
       // 書けなくても、引退は成立させる。
+    }
+  }
+}
+
+/// 分かれ道と控えの保管庫。**失敗してもキャリアを壊さない**（殿堂と同じ）。
+class CrossroadRepository {
+  static const String _key = 'crossroads_v1';
+
+  Future<Crossroads> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw == null) return const Crossroads();
+      return Crossroads.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const Crossroads();
+    }
+  }
+
+  Future<void> save(Crossroads crossroads) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(crossroads.toJson()));
+    } catch (_) {
+      // 書けなくても、キャリアは進める。
     }
   }
 }

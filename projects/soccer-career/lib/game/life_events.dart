@@ -3,6 +3,7 @@ import 'dart:math';
 import '../l10n/lang.dart';
 import '../models/attributes.dart';
 import '../models/development.dart';
+import '../models/entourage.dart';
 import '../models/life_event.dart';
 
 /// ピッチの外の出来事の一覧と、その選び方。
@@ -75,7 +76,8 @@ class LifeEvents {
   LifeEvent? offerWaiting(LifeContext context) {
     for (final e in catalogue) {
       final r = e.requirement;
-      if ((r.needsSponsorOffer || r.needsCaptaincy) && r.matches(context)) {
+      if ((r.needsSponsorOffer || r.needsCaptaincy || r.rivalBeat != null) &&
+          r.matches(context)) {
         return e;
       }
     }
@@ -267,12 +269,97 @@ class LifeEvents {
         LifeChoice(
           label: Say('約束する', 'Make a promise'),
           outcome: Say('「上で会おう」。安い言葉だが、腹は決まった。', 'See you at the top. Cheap words, but your mind is made up.'),
-          effect: LifeEffect(ambition: 2, morale: 5),
+          effect: LifeEffect(ambition: 2, morale: 5, rivalBond: 1),
         ),
         LifeChoice(
           label: Say('何も言わない', 'Say nothing'),
           outcome: Say('言葉にしなかったぶん、体を動かした。', 'You kept it in and put it into your body instead.'),
-          effect: LifeEffect(fatigue: 2, morale: 3, teammates: 2),
+          effect: LifeEffect(fatigue: 2, morale: 3, teammates: 2, rivalBond: -1),
+        ),
+      ],
+    ),
+    // 同期の20年の節目（2.0）。抽選を待たずに出る（[offerWaiting]）。
+    LifeEvent(
+      id: 'rival-duel',
+      title: Say('<rival>と、初めて同じピッチに立った', 'First time against <rival>'),
+      body:
+          Say('試合が終わった。同じ年に出てきた<rival>が、'
+          'センターサークルの近くでこちらを見ている。', 'The match is over. <rival>, who came through the same year as you, stands near the centre circle, looking your way.'),
+      requirement: LifeRequirement(
+        needsPerson: PersonKind.rival,
+        rivalBeat: RivalBeat.duel,
+      ),
+      choices: [
+        LifeChoice(
+          label: Say('握手を求める', 'Offer your hand'),
+          outcome: Say('強い握手だった。「また、やろう」。', 'A firm grip. Let us do this again.'),
+          effect: LifeEffect(morale: 4, rivalBond: 2),
+        ),
+        LifeChoice(
+          label: Say('ユニフォームを交換する', 'Swap shirts'),
+          outcome: Say('並んだ写真が、翌朝の紙面に載った。', 'The photo of the two of you ran in the morning papers.'),
+          effect: LifeEffect(fame: 3, rivalBond: 1),
+        ),
+        LifeChoice(
+          label: Say('目を合わせずに引き上げる', 'Walk off without a look'),
+          outcome: Say('背中に視線を感じた。次も負ける気はない。', 'You felt eyes on your back. You do not plan on losing next time either.'),
+          effect: LifeEffect(ambition: 1, morale: 2, rivalBond: -2),
+        ),
+      ],
+    ),
+    LifeEvent(
+      id: 'rival-national',
+      title: Say('代表で<rival>と同じチームになった', 'On the same side as <rival>'),
+      body:
+          Say('代表の合宿。ずっと比べられてきた<rival>が、'
+          '今日は隣のロッカーに座っている。', 'National team camp. <rival>, the one you have always been measured against, has the locker next to yours.'),
+      requirement: LifeRequirement(
+        needsPerson: PersonKind.rival,
+        rivalBeat: RivalBeat.national,
+      ),
+      choices: [
+        LifeChoice(
+          label: Say('夜遅くまで語り合う', 'Talk late into the night'),
+          outcome: Say('10代の頃の話で、夜が更けた。', 'You were still on stories from your teens long after lights out.'),
+          effect: LifeEffect(fatigue: 3, morale: 5, rivalBond: 2),
+        ),
+        LifeChoice(
+          label: Say('練習で息を合わせる', 'Work on playing together'),
+          outcome: Say('言葉は少ないが、パスは通じた。', 'Few words, but the passes got through.'),
+          effect: LifeEffect(teammates: 3, rivalBond: 1),
+        ),
+        LifeChoice(
+          label: Say('先発は譲らないと告げる', 'Say the starting shirt is yours'),
+          outcome: Say('<rival>は笑わなかった。それでいい。', '<rival> did not smile. Good.'),
+          effect: LifeEffect(ambition: 1, morale: 2, rivalBond: -2),
+        ),
+      ],
+    ),
+    LifeEvent(
+      id: 'rival-injury',
+      title: Say('<rival>が大けがをした', '<rival> is badly hurt'),
+      body:
+          Say('<rival>が担架で運ばれる映像が流れていた。'
+          '復帰まで長くかかるという。', 'The footage shows <rival> being carried off. They say it will be a long time.'),
+      requirement: LifeRequirement(
+        needsPerson: PersonKind.rival,
+        rivalBeat: RivalBeat.injury,
+      ),
+      choices: [
+        LifeChoice(
+          label: Say('会いに行く', 'Go and visit'),
+          outcome: Say('「待ってるぞ」。それだけ言って帰ってきた。', 'I will be waiting. That was all you said before heading home.'),
+          effect: LifeEffect(fatigue: 3, morale: 4, rivalBond: 3),
+        ),
+        LifeChoice(
+          label: Say('短い連絡を入れる', 'Send a short message'),
+          outcome: Say('返事は一行。「すぐ戻る」。', 'One line came back. I will be right back.'),
+          effect: LifeEffect(morale: 2, rivalBond: 1),
+        ),
+        LifeChoice(
+          label: Say('自分のことに集中する', 'Keep your mind on yourself'),
+          outcome: Say('気にはなった。だが、立ち止まる理由にはしなかった。', 'It stayed with you. You did not let it stop you.'),
+          effect: LifeEffect(condition: 4, manager: 2, rivalBond: -2),
         ),
       ],
     ),

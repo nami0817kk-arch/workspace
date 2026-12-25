@@ -1596,4 +1596,46 @@ class Formulas {
 
   /// 得点王レースの相手を覚えるのは、自分がこれだけ点を取った季だけ。
   static const int acquaintanceScorerGoals = 5;
+
+  // ---- 始まりの物語（2.0）。効くのは主に最初の1年。
+
+  /// 町クラブの星は出番をもらいやすく、強豪の控えはもらいにくい。
+  static const double originAppearance = 0.08;
+
+  /// 強豪の控えが、途中からしか出られない最初の節数。
+  static const int originBenchMatches = 5;
+
+  /// 有名選手の子がたたかれる評価点と、削れる気持ち。
+  static const double originHarshRating = 6.0;
+  static const int originHarshMorale = -2;
+
+  static const int originFameLow = 2;
+  static const int originFameMid = 20;
+  static const int originFameHigh = 30;
+  static const int originLowTrust = 40;
+  static const int originStranger = 30;
+  static const int originFragileMatches = 12;
+  static const int originSynergy = 30;
+
+  /// 最初の目標の線。
+  static const int originNoticeGames = 15;
+  static const double originNoticeRating = 7.0;
+  static const double originRevengeRating = 7.5;
+  static const int originFriends = 50;
+  static const int originHealthyGames = 20;
+
+  /// 最初の目標を果たしたときの、気持ちと知名度。
+  static const int originGoalMorale = 6;
+  static const int originGoalFame = 3;
+
+  // ---- 同期の20年（2.0）
+
+  static const int rivalCapsFrom = 74;
+  static const double rivalOvertakeChance = 0.8;
+  static const double rivalInjuryChance = 0.35;
+
+  /// 同期の居るクラブから話が来る歳と、届くクラブの強さの差。
+  static const int rivalOfferFrom = 30;
+  static const int rivalOfferUntil = 32;
+  static const int rivalOfferGap = 5;
 }

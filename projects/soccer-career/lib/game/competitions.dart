@@ -131,7 +131,7 @@ class Competitions {
           state.club,
           country,
           year: state.year,
-          known: state.acquaintances,
+          known: state.known,
         );
         // 自分の分が入らないなら登録外。
         if (used >= limit) return SquadStatus.outOfSquad;
@@ -147,7 +147,7 @@ class Competitions {
     final squad = Squad.of(
       state.club,
       year: state.year,
-      known: state.acquaintances,
+      known: state.known,
     );
     final ahead = squad.aheadOf(state.player.position, state.player.overall);
     if (ahead >= Squad.quotaFor(state.player.position.family)) {

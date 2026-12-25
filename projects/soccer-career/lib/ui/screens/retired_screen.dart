@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../scene_art.dart';
+import '../story_cards.dart';
 import '../../l10n/lang.dart';
 import '../player_portrait.dart';
 import '../readable_width.dart';
@@ -157,6 +158,14 @@ class _RetiredScreenState extends State<RetiredScreen> {
                   ),
                 ),
               ),
+              if (state.highlights.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                HighlightCard(controller: controller),
+              ],
+              if (state.rival != null) ...[
+                const SizedBox(height: 16),
+                RivalryCard(state: state),
+              ],
               if (state.reputation.awards.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Text(tr('称号', 'Honours'), style: theme.textTheme.titleSmall),
