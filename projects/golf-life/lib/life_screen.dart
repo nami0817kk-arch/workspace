@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart' hide Step;
+
+import 'game/life.dart';
+import 'match_screen.dart';
+import 'name.dart';
+import 'save.dart';
+import 'text.dart';
+import 'theme.dart';
+
+/// 1年ずつ進む画面。場面 → 大会の前 → 結果 → クラブ → 力。
+class LifeScreen extends StatefulWidget {
+  const LifeScreen(this.life, {super.key});
+  final Life life;
+
+  @override
+  State<LifeScreen> createState() => _LifeScreenState();
+}
+
+class _LifeScreenState extends State<LifeScreen> {
+  Life get life => widget.life;
+
+  void _do(VoidCallback act) {
+    setState(act);
+    Save.update(life);
+  }
+
+  Future<void> _play() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(life)));
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => PageFrame(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          StatusBar(
+            [ageLabel(life.age), schoolLabel(life.age), life.name],
+            end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: KeyedSubtree(
+                key: ValueKey((life.year, life.step)),
+                child: switch (life.step) {
+                  Step.scene => _scene(),
+                  Step.home => _home(),
+                  Step.result => _result(),
+                  Step.gift => _gift(),
+                  Step.grow => _grow(),
+                  Step.end => _end(),
+                },
+              ),
+            ),
+          ),
+        ]),
+      );
+
+  /// 上に絵と文、下に押すもの。文が入りきらない端末では、上だけが動く。
+  Widget _page(String art, List<Widget> body, List<Widget> actions, {double height = .32}) => LayoutBuilder(
+        builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: ListView(padding: EdgeInsets.zero, children: [
+              ArtHeader(artOf(art, life.female), height: (box.maxHeight * height).clamp(80, 380)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+              ),
+            ]),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: actions),
+            ),
+          ),
+        ]),
+      );
+
+  Widget _scene() {
+    final s = scenes[life.year];
+    return _page(life.now.art, [
+      Text(s.title, style: title(26)),
+      const SizedBox(height: 6),
+      Text(say(s.text, life.female)),
+    ], [
+      for (final (i, c) in s.choices.indexed)
+        Panel(
+          onTap: () => _do(() => life.choose(i)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(say(c.say, life.female), style: bold(16, navy)),
+            Text(powerUp(powerTexts[c.power.index].$1), style: small),
+          ]),
+        ),
+    ]);
+  }
+
+  Widget _powers() => Row(children: [
+        for (final p in Power.values) ...[
+          if (p.index > 0) const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(powerTexts[p.index].$1, style: small)),
+                Text('${gradeMarks[Life.gradeOf(life.score(p))]} ${life.score(p)}', style: bold(16)),
+              ]),
+              const SizedBox(height: 3),
+              Meter(life.score(p)),
+            ]),
+          ),
+        ],
+      ]);
+
+  Widget _home() {
+    final foe = life.now.foe;
+    final (won, lost) = life.duel(foe);
+    return _page(const ['garden', 'sea', 'woods'][life.now.holes.first ~/ 3], height: .24, [
+      Text(cupNames[life.year], style: title(24)),
+      const SizedBox(height: 4),
+      Text(say(scenes[life.year].choices[life.said].after, life.female)),
+      const SizedBox(height: 10),
+      Row(children: [
+        Portrait(artOf(foeArts[foe], life.female)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$foeHeading　${foeNames[foe]}', style: bold(17)),
+            Text(duelLabel(won, lost), style: small),
+          ]),
+        ),
+      ]),
+      const SizedBox(height: 10),
+      _powers(),
+      const SizedBox(height: 4),
+      Text(driveLabel(life.drive), style: small),
+    ], [
+      if (life.have.length > 3) const Text(clubsHint, style: small),
+      for (var slot = 0; slot < 3; slot++) _club(slot),
+      FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length))),
+    ]);
+  }
+
+  Widget _club(int slot) {
+    final g = gearOf(life.use[slot]), more = life.have.where((id) => gearOf(id).slot == slot).length > 1;
+    return Panel(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      onTap: more ? () => _do(() => life.swap(slot)) : null,
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(g.name, style: bold(15)),
+            Text(g.note, style: small),
+          ]),
+        ),
+        if (more) const Icon(Icons.swap_horiz, color: turf),
+      ]),
+    );
+  }
+
+  Widget _result() {
+    final r = life.results.last, won = Life.wonOf(r), y = life.now, after = cupAfter[life.year];
+    return _page(won ? y.after.$1 : y.after.$2, height: .42, [
+      Text(cupNames[life.year], style: small),
+      Text(won ? wonHeadline(life.year) : lostHeadline, style: title(34, won ? gold : ink)),
+      Text(scoreLine(r[0], r[1], foeNames[y.foe]), style: bold(16)),
+      const SizedBox(height: 10),
+      Text(say(won ? after.$1 : after.$2, life.female)),
+    ], [
+      FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
+    ]);
+  }
+
+  Widget _gift() => _page('studio', [
+        Text(giftTitle, style: title(26)),
+        const Text(giftText),
+      ], [
+        for (final id in life.gifts)
+          Panel(
+            onTap: () => _do(() => life.take(id)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Tag(slotLabels[gearOf(id).slot], turf),
+              const SizedBox(height: 4),
+              Text(gearOf(id).name, style: bold(18, navy)),
+              Text(gearOf(id).note, style: small),
+            ]),
+          ),
+      ]);
+
+  Widget _grow() => _page('spring', [
+        Text(growTitle, style: title(26)),
+        const Text(growText),
+      ], [
+        for (final p in Power.values)
+          Panel(
+            onTap: life.grown[p.index] < Life.top ? () => _do(() => life.grow(p)) : null,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(powerTexts[p.index].$1, style: bold(18, navy))),
+                Text('${gradeMarks[Life.gradeOf(life.score(p))]} ${life.score(p)}', style: bold(18)),
+              ]),
+              Text(powerTexts[p.index].$2, style: small),
+              const SizedBox(height: 5),
+              Meter(life.score(p)),
+            ]),
+          ),
+      ]);
+
+  Widget _end() {
+    final (won, lost) = life.duel(rivalFoe);
+    return _page('grad', [
+      Text(endTitle, style: title(28)),
+      const SizedBox(height: 6),
+      Text(endText(life.results.where(Life.wonOf).length, won, lost)),
+      const SizedBox(height: 12),
+      for (final t in [endWins(life.results.where(Life.wonOf).length, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)])
+        Text(t, style: bold(16)),
+      const SizedBox(height: 10),
+      const Text(endNext, style: small),
+    ], [
+      FilledButton(
+        onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const NameScreen())),
+        child: const Text(endAgain),
+      ),
+    ]);
+  }
+}
