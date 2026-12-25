@@ -107,11 +107,28 @@ class Highlight {
   );
 
   /// 重い順。同じ種類の2つ目からは軽くする。
+  ///
+  /// **カップと優勝はまとめて1種類と数える。** 別々に数えると、強い選手の
+  /// 4枚がトロフィーだけで埋まる（実測で4枚のうち2.6枚だった）。
   static List<Highlight> _ranked(List<Highlight> all) {
+    HighlightKind group(HighlightKind k) => switch (k) {
+      HighlightKind.continental || HighlightKind.cup => HighlightKind.title,
+      _ => k,
+    };
     final seen = <HighlightKind, int>{};
+    final heavy = [...all]
+      ..sort((a, b) {
+        final d = b.kind.weight - a.kind.weight;
+        return d != 0 ? d : a.year * 100 + a.matchday - b.year * 100 - b.matchday;
+      });
     final scored = [
-      for (final h in all)
-        (h, h.kind.weight - 25 * (seen[h.kind] = (seen[h.kind] ?? -1) + 1)),
+      for (final h in heavy)
+        (
+          h,
+          h.kind.weight -
+              40 *
+                  (seen[group(h.kind)] = (seen[group(h.kind)] ?? -1) + 1),
+        ),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return [for (final s in scored) s.$1];
   }

@@ -30,7 +30,7 @@ enum Origin {
       '自分を落としたクラブとの試合で、得点に絡むか評価7.5以上',
       'Against the club that let you go, get a goal, an assist or a 7.5',
     ),
-    Say('自分が落とされた日、残ったのが彼だった', 'The day you were let go, this was the one they kept'),
+    Say('自分が落とされた日、残ったほうの選手', 'The day you were let go, this was the one they kept'),
   ),
   abroad(
     Say('単身海外へ', 'Alone in a new country'),

@@ -315,7 +315,11 @@ class CareerEngine {
         countryId: home.id,
         age: age,
         year: started.year,
-        league: league,
+        // 同期は一足先に1部のクラブへ。初めて当たるのは数年後になる
+        // （自分を落としたクラブに残った相手だけは、同じリーグに居る）。
+        league: origin == Origin.released
+            ? league
+            : World.buildLeague(host.id, 1),
         myClubId: club.id,
         clubId: started.originClubId,
       );

@@ -1632,7 +1632,7 @@ class Formulas {
 
   static const int rivalCapsFrom = 74;
   static const double rivalOvertakeChance = 0.8;
-  static const double rivalInjuryChance = 0.35;
+  static const double rivalInjuryChance = 0.2;
 
   /// 同期の居るクラブから話が来る歳と、届くクラブの強さの差。
   static const int rivalOfferFrom = 30;

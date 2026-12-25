@@ -72,7 +72,9 @@ class Rivalry {
 
     final year = s.year + 1;
     final age = r.ageIn(year);
-    final dice = Random(_hash('${r.name}|${r.born}|$year'));
+    // 自分の名前も混ぜる。同期の名前は一覧から引くので、混ぜないと
+    // 同じ名前の同期が毎回同じ道をたどる。
+    final dice = Random(_hash('$year|${s.player.name}|${r.name}|${r.born}'));
     final news = <NewsItem>[];
 
     // 終えた季の成績。
@@ -197,7 +199,7 @@ class Rivalry {
   /// 名簿の曲線に足すぶん。同期は「いつか代表に届く」くらいまで伸びる。
   static int _extraGrowth(int age) => switch (age) {
     <= 19 => 1,
-    <= 24 => 2,
+    <= 22 => 2,
     <= 26 => 1,
     <= 28 => 0,
     _ => 1,

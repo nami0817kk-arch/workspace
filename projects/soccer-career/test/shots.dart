@@ -42,6 +42,11 @@ import 'package:soccer_career/models/competition.dart';
 import 'package:soccer_career/models/legend.dart';
 import 'package:soccer_career/models/life.dart';
 import 'package:soccer_career/models/look.dart';
+import 'package:soccer_career/models/agent.dart';
+import 'package:soccer_career/models/life_event.dart';
+import 'package:soccer_career/models/origin.dart';
+import 'package:soccer_career/game/life_events.dart';
+import 'package:soccer_career/ui/story_cards.dart';
 import 'package:soccer_career/models/season.dart';
 import 'package:soccer_career/ui/acquaintance_card.dart';
 import 'package:soccer_career/ui/share_card.dart';
@@ -391,6 +396,110 @@ void main() {
       '12-dark-create',
       '13-記録-関わった人',
     ]);
+  });
+
+  /// 始まりの物語と同期の20年（2.0）。
+  testWidgets('story', (tester) async {
+    await loadFont();
+    final controller = CareerController(
+      repository: _Repo(),
+      hallRepository: ui_test.MemoryHall(),
+      careerEngine: CareerEngine(random: Random(4)),
+      matchEngine: MatchEngine(random: Random(4)),
+      random: Random(4),
+    );
+    tester.view.physicalSize = const Size(390, 2600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final plain = appTheme(
+      const Color(0xFF1B5E3F),
+      Brightness.light,
+      fontFamily: 'NotoSansJP',
+    );
+    await pump(tester, CreatePlayerScreen(controller: controller), plain);
+    await tester.tap(find.text(tr('始まりの物語', 'How it begins')));
+    await tester.pumpAndSettle();
+    await dump(tester, '20-origin');
+
+    await controller.startCareer(
+      name: tr('南 廉', 'Ren Minami'),
+      position: Position.st,
+      age: 18,
+      agent: Agent.pool.first,
+      origin: Origin.released,
+    );
+    var theme = themeFor(controller.state!.club);
+    tester.view.physicalSize = const Size(390, 1500);
+    await pump(tester, HubScreen(controller: controller), theme);
+    await dump(tester, '21-origin-goal');
+
+    // デビュー戦を手で最後まで。必ず名場面に残る。
+    tester.view.physicalSize = const Size(390, 844);
+    controller.startNextMatch();
+    await pump(tester, MatchScreen(controller: controller), theme);
+    var guard = 0;
+    while (controller.currentMatch != null && guard++ < 40) {
+      final options = find.byType(OutlinedButton);
+      final target = options.evaluate().isNotEmpty
+          ? options.first
+          : find.byType(FilledButton).first;
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    if (controller.lastHighlight == null) throw StateError('名場面が残らない');
+    await dump(tester, '22-highlight');
+
+    for (var season = 0; season < 8; season++) {
+      while (!controller.state!.seasonFinished) {
+        if (controller.pendingEvent != null) {
+          await controller.resolveEvent(controller.pendingEvent!.choices.first);
+        }
+        await controller.simulateMatch();
+      }
+      await controller.finishSeason();
+      await controller.advanceSeason(
+        accepted: controller.renewalOffer ?? controller.offers.first,
+      );
+    }
+    theme = themeFor(controller.state!.club);
+    controller.pendingEvent = LifeEvents.catalogue
+        .firstWhere((e) => e.id == 'rival-duel')
+        .withNames({PersonKind.rival: controller.state!.rival!.name});
+    await pump(tester, HubScreen(controller: controller), theme);
+    await dump(tester, '23-rival-duel');
+    controller.pendingEvent = null;
+    await pump(tester, HubScreen(controller: controller), theme);
+    await tester.tap(find.widgetWithText(Tab, tr('記録', 'Record')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(tr('これまで', 'So far')));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.byType(RivalryCard),
+      find.byType(ListView).first,
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    await dump(tester, '24-rivalry');
+    await tester.dragUntilVisible(
+      find.text(tr('選び直す', 'Choose')),
+      find.byType(ListView).first,
+      const Offset(0, 150),
+    );
+    await tester.pumpAndSettle();
+    await dump(tester, '24b-highlights');
+    await tester.tap(find.text(tr('選び直す', 'Choose')));
+    await tester.pumpAndSettle();
+    await dump(tester, '25-pick');
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    controller.state!.rival = controller.state!.rival!.copyWith(warmth: 3);
+    await controller.retire();
+    tester.view.physicalSize = const Size(390, 2600);
+    await pump(tester, RetiredScreen(controller: controller), theme);
+    await dump(tester, '26-retired');
   });
 
   /// 初めて開いた人の目で通す。作った直後・出来事・シーズン終了・

@@ -35,7 +35,7 @@ class OriginGoalCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               state.history.isEmpty
-                  ? '${origin.label} - ${origin.hard}'
+                  ? tr('${origin.label}・${origin.hard}', '${origin.label} - ${origin.hard}')
                   : origin.label,
               style: muted,
             ),
