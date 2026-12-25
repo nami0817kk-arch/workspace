@@ -13,6 +13,7 @@ import 'dart:math';
 import 'package:baseball_manager/game/career.dart';
 import 'package:baseball_manager/game/difficulty.dart';
 import 'package:baseball_manager/game/characters.dart';
+import 'package:baseball_manager/game/clutch.dart';
 import 'package:baseball_manager/game/game.dart';
 import 'package:baseball_manager/game/invest.dart';
 import 'package:baseball_manager/game/life.dart';
@@ -142,6 +143,17 @@ Result play(int seed, Policy policy, Role role, Difficulty difficulty,
         } else {
           if (g.stage == Stage.pro && proHook != null) proHook(g);
           if (g.phase == Phase.term) policy(g);
+        }
+      case Phase.event when g.pendingClutch != null:
+        // 山場は手がかりを読まない手で決める。BAL_CLUTCH=read で、手がかりを信じて選ぶ。
+        if (Platform.environment['BAL_CLUTCH'] == 'read') {
+          final c = g.pendingClutch!;
+          final bySlow = c.hint[c.step] == Pitch.breaking;
+          g.resolveEvent(g.pendingEvent!.choices.length == 4
+              ? 3
+              : (bySlow == c.asPitcher ? 0 : 1));
+        } else {
+          g.autoClutch();
         }
       case Phase.event:
         // BAL_EVENT=random で、出来事の選択肢をでたらめに選ぶ(既定は先頭)。

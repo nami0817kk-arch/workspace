@@ -3,6 +3,7 @@ import 'dart:math';
 import 'calendar.dart';
 import 'career.dart';
 import 'characters.dart';
+import 'clutch.dart';
 import 'combo.dart';
 import 'exp.dart';
 import 'life.dart';
@@ -34,7 +35,6 @@ import 'tryout.dart';
 import 'after_career.dart';
 import 'farm.dart';
 import 'fielding.dart';
-import 'final_moment.dart';
 import 'training.dart' show abilityCap, applyAgeCeiling;
 
 /// いま何を待っているか。画面はこれを見て出すものを決める。
@@ -294,8 +294,23 @@ class Game {
   String? get proTeamLabel =>
       proTeam == null ? null : (onFarm ? '$proTeam 二軍(育成)' : proTeam);
 
-  /// アマの大会の決勝を前にして、見せ場の決断を待っている途中経過。決まれば null に戻る(保存する)。
-  FinalMoment? pendingFinal;
+  /// 選ぶのを待っている試合の山場。決まれば null に戻る(下の途中経過ごと保存する)。
+  Clutch? pendingClutch;
+
+  /// 山場で止まっている大会(アマ)。
+  TournamentRun? _run;
+
+  /// 山場で止まっている1か月(プロの夏・9月)か、終わったシーズン(日本シリーズ)。
+  LeagueProgress? _heldLeague;
+
+  /// 山場の試合の、ここまでの個人成績(プロ)。
+  Line? _heldGame;
+
+  /// プロのシーズン中の山場があった歳(1年に1度だけ)。
+  int _clutchAge = -1;
+
+  /// 直前の山場の選択の結果(画面に見せるだけ。保存しない)。
+  ClutchResult? lastClutch;
   int proYears = 0;
   int peakOverall = 0;
 
@@ -885,13 +900,13 @@ class Game {
     }
     if (isTournamentSlot(stage, slot)) {
       _playSummer();
-      if (pendingFinal != null) {
-        // 決勝の見せ場の決断を待つ(決まったら `_resolveFinalMoment` が続きを進める)。
-        _eventFocus = f;
-        return;
-      }
     } else if (stage == Stage.pro && slot < 6) {
       _playLeagueMonth();
+    }
+    if (pendingClutch != null) {
+      // 山場の選択を待つ(決まったら `_resolveClutch` が続きを進める)。
+      _eventFocus = f;
+      return;
     }
     checkMissions();
     _finishTurn(f, share);
@@ -961,22 +976,103 @@ class Game {
     }
   }
 
-  /// 決勝の見せ場の決断。決まったら決勝の勝ち負けを決め、大会の続き(記録・ライバル・世界大会)を進める。
-  /// 決勝の見せ場で選んだ作戦の一文(保存しない。その場でログに出すだけ)。
-  String? _finalNote;
+  /// 山場で止まる。`margin` は、自動で決めたときの余裕(正なら勝ち)。
+  void _startClutch(ClutchKind kind, double margin,
+      {required String heading, required String foe, required int level}) {
+    final role = player.role;
+    pendingClutch = Clutch.create(
+      rng,
+      kind: kind,
+      asPitcher: role == Role.pitcher || role == Role.twoWay && rng.nextBool(),
+      autoMargin: margin,
+      foeName: foe,
+      foeLevel: level,
+      teamLevel: _league.team,
+      heading: heading,
+      stage: stage,
+      easy: records.isEmpty && kind == ClutchKind.tournament,
+    );
+    pendingEvent = pendingClutch!.event(traitAdjusted(player));
+    phase = Phase.event;
+  }
 
-  void _resolveFinalMoment(int index) {
-    final m = pendingFinal!;
-    final stance = finalStances(player)[index];
+  /// 保存した山場の途中から続ける。1.1.0 までの「決勝の見せ場」で止まっていたセーブは、決勝の山場にする。
+  void _loadClutch(Map<String, dynamic> j) {
+    T? read<T>(String k, T Function(Map<String, dynamic>) f) {
+      final v = j[k];
+      return v is Map ? f(v.cast<String, dynamic>()) : null;
+    }
+
+    if (j['pendingEvent'] == oldFinalMomentId) {
+      final old = read('pendingFinal', TournamentRun.fromJson);
+      if (old?.current == null) return;
+      _run = old;
+      final pWin = ((j['pendingFinal'] as Map)['pWin'] as num?) ?? 0.5;
+      _startRunClutch(old!, pWin - rng.nextDouble());
+      return;
+    }
+    final c = read('clutch', Clutch.fromJson);
+    if (c == null) return;
+    _run = read('clutchRun', TournamentRun.fromJson);
+    _heldLeague = read('clutchLeague', LeagueProgress.fromJson);
+    _heldGame = read('clutchGame', Line.fromJson);
+    final ok = switch (c.kind) {
+      ClutchKind.tournament => _run?.current != null,
+      ClutchKind.series => _heldLeague != null,
+      _ => _heldLeague != null && _heldGame != null,
+    };
+    if (!ok) return;
+    pendingClutch = c;
+    pendingEvent = c.event(traitAdjusted(player));
+    phase = Phase.event;
+  }
+
+  /// 山場を、おまかせで最後まで決める(設定の「山場もおまかせ」と `tool/balance.dart`)。
+  void autoClutch() {
+    while (pendingClutch != null) {
+      _resolveClutch(pendingClutch!.autoMove(traitAdjusted(player)));
+    }
+  }
+
+  void _resolveClutch(int index) {
+    final c = pendingClutch!;
+    final fighter = traitAdjusted(player);
+    final r = c.play(index, fighter, rng);
+    lastClutch = r.result;
+    if (r.next != null) {
+      pendingClutch = r.next;
+      pendingEvent = r.next!.event(fighter);
+      return;
+    }
+    pendingClutch = null;
     pendingEvent = null;
-    pendingFinal = null;
     phase = Phase.term;
-    // 決勝の試合の行のすぐ前に出す(_logRounds)
-    _finalNote = '決勝の最終回、${player.name}は「${stance.$1}」を選んだ。';
-    final bonus = finalBonus(index, player, rng);
-    final t = finishFinal(m, bonus, rng);
-    _summerAftermath(t, null);
-    _finalNote = null;
+    final won = r.result.win!;
+    final note = '山場「${r.result.move}」→ ${r.result.headline} ${r.result.detail}';
+    switch (c.kind) {
+      case ClutchKind.tournament:
+        _run!.settle(
+            addClutchLine(_run!.current ?? const Line(), r.line, r.runs), won,
+            clutch: note);
+        _advanceRun();
+        if (pendingClutch != null) return;
+      case ClutchKind.rival || ClutchKind.race:
+        log.add('${c.heading} vs ${c.foeName}: $note');
+        final line = addClutchLine(_heldGame!, r.line, r.runs);
+        final m = _heldLeague!;
+        _heldLeague = _heldGame = null;
+        _endMonth(m +
+            LeagueProgress(
+                games: 1,
+                wins: won ? 1 : 0,
+                losses: won ? 0 : 1,
+                line: line.starts > 0 ? decidedStart(line, won) : line));
+      case ClutchKind.series:
+        log.add('${c.heading} vs ${c.foeName}: $note');
+        final l = _heldLeague!.toSeason();
+        _heldLeague = null;
+        _summerAftermath(null, l, seriesWon: won);
+    }
     checkMissions();
     _finishTurn(_eventFocus, slotShare(stage));
   }
@@ -987,8 +1083,8 @@ class Game {
       _resolveTryout(index);
       return;
     }
-    if (pendingEvent!.id == finalMomentId) {
-      _resolveFinalMoment(index);
+    if (pendingClutch != null) {
+      _resolveClutch(index);
       return;
     }
     final ch = pendingEvent!.choices[index];
@@ -1518,24 +1614,70 @@ class Game {
         traitTeamBonus(player.traits) +
         positionTeamAdjust(player, effectivePos);
     final prev = seasonProgress ?? const LeagueProgress();
+    final fighter = traitAdjusted(player);
     // この1か月だけの成績を出してから、これまでに足す(月間の成績を見せるため)。
-    final month = playLeagueChunk(
-      traitAdjusted(player),
-      LeagueProgress(games: prev.games),
-      teamLevel: team,
-      opponents: l.opponents,
-      rng: rng,
-      count: 20,
-      condition: condition.value,
-      available: !condition.injured,
-    );
-    seasonProgress = LeagueProgress(
-      games: month.games,
-      wins: prev.wins + month.wins,
-      losses: prev.losses + month.losses,
-      line: prev.line + month.line,
-      missed: prev.missed + month.missed,
-    );
+    LeagueProgress chunk(int from, int count) =>
+        playLeagueChunk(
+          fighter,
+          LeagueProgress(games: from),
+          teamLevel: team,
+          opponents: l.opponents,
+          rng: rng,
+          count: count,
+          condition: condition.value,
+          available: !condition.injured,
+        ).since(from);
+    final kind = _seasonClutch(prev);
+    if (kind == null) {
+      _endMonth(chunk(prev.games, 20));
+      return;
+    }
+    // 16試合目を山場にする(5試合に1度の先発の日なので、投手の登板の数は変わらない)。
+    final at = prev.games + 15;
+    final opp = l.opponents[at % l.opponents.length];
+    _heldLeague = chunk(prev.games, 15) + chunk(at + 1, 4);
+    final (:line, :margin) = playLeagueGame(fighter,
+        game: at,
+        teamLevel: team,
+        opponent: opp,
+        rng: rng,
+        condition: condition.value);
+    _heldGame = line;
+    _clutchAge = player.age;
+    final rival = storyOfCharacter(cast.rival)?.avoiding(proTeam);
+    final duel = kind == ClutchKind.rival;
+    _startClutch(kind, margin,
+        heading: duel ? '$slotName ライバル対決' : '$slotName 優勝争い',
+        foe: duel
+            ? '${rival!.team}の${rival.name}'
+            : (overseas
+                ? '首位の球団'
+                : draftTeams.where((t) => t != proTeam).elementAt(
+                    (player.age + teamSeed) % (draftTeams.length - 1))),
+        level: duel ? rivalLevel(cast.rival!, player.age).round() : opp);
+  }
+
+  /// この月に山場があるか。1年に1度: 8月のライバル対決か、9月の優勝争い(3位まで)。
+  ClutchKind? _seasonClutch(LeagueProgress prev) {
+    if (onFarm || condition.injured || _clutchAge == player.age) return null;
+    final contending = prev.rank <= 3;
+    if (slot == 4) {
+      final s = storyOfCharacter(cast.rival);
+      final pa = s?.proAge;
+      final active = !overseas &&
+          pa != null &&
+          player.age >= pa &&
+          player.age <= s!.retireAge;
+      return active && (player.age.isEven || !contending)
+          ? ClutchKind.rival
+          : null;
+    }
+    return slot == 5 && contending ? ClutchKind.race : null;
+  }
+
+  /// 1か月ぶんを、シーズンの途中経過に足して知らせる。
+  void _endMonth(LeagueProgress month) {
+    seasonProgress = (seasonProgress ?? const LeagueProgress()) + month;
     _monthlyReport(month);
   }
 
@@ -1568,7 +1710,8 @@ class Game {
     final rs = storyOfCharacter(cast.rival)?.avoiding(proTeam);
     final duel =
         // 二軍の年は一軍のライバルと当たらない(育成契約の1年目に「直接対決」が出ていた)
-        rs == null || onFarm
+        // 山場でライバルと対決した月は、その一文があるので出さない
+        rs == null || onFarm || slot == 4 && _clutchAge == player.age
             ? null
             : rivalDuelLine(rs, player.age, slot, m.line);
     if (duel != null) log.add(duel);
@@ -1661,29 +1804,79 @@ class Game {
         traitTeamBonus(player.traits) +
         positionTeamAdjust(player, effectivePos);
     if (isPro) {
-      _summerAftermath(null, _finishLeague(fighter, team, l.opponents));
+      final season = _finishLeague(fighter, team, l.opponents);
+      final ps = onFarm || condition.injured ? null : _postseason(season);
+      if (ps?.finalist != null) {
+        // 日本シリーズまで来た。勝負を分ける1戦を、選んでもらう。
+        _heldLeague = LeagueProgress(
+            games: season.games,
+            wins: season.wins,
+            losses: season.losses,
+            line: season.line,
+            missed: season.missed);
+        _startClutch(ClutchKind.series,
+            ps!.champion ? rng.nextDouble() * 0.6 : -0.1,
+            heading: overseas ? '優勝決定シリーズ 大一番' : '日本シリーズ 大一番',
+            foe: ps.finalist!,
+            level: l.opponents[l.opponents.length - 2]);
+        return;
+      }
+      _summerAftermath(null, season);
       return;
     }
-    final prog = playTournamentToFinal(
-      fighter,
-      teamLevel: team,
-      opponents: l.opponents,
+    _run = TournamentRun(
+        opponents: l.opponents, clutchAt: rng.nextInt(l.opponents.length - 1));
+    _advanceRun();
+  }
+
+  /// 大会を、次の山場か終わりまで進める。
+  void _advanceRun() {
+    final run = _run!;
+    final margin = run.advance(
+      traitAdjusted(player),
+      teamLevel: _league.team +
+          traitTeamBonus(player.traits) +
+          positionTeamAdjust(player, effectivePos),
       rng: rng,
       condition: condition.value,
       facedBase: amateurFacedBase(stage),
     );
-    if (prog.moment != null) {
-      // 決勝まで勝ち上がった。勝負を決める場面の決断を、選んでもらう。
-      pendingFinal = prog.moment;
-      pendingEvent = finalMomentEvent(player);
-      phase = Phase.event;
+    if (margin == null) {
+      _run = null;
+      _summerAftermath(run.result, null);
       return;
     }
-    _summerAftermath(prog.done, null);
+    _startRunClutch(run, margin);
   }
 
+  void _startRunClutch(TournamentRun run, double margin) {
+    final i = run.games.length;
+    final corp = stage == Stage.pathChoice && route == Course.corporate;
+    final name = amateurEventName(stage, corporate: corp);
+    final round =
+        amateurRoundLabel(stage, i, run.opponents.length, corporate: corp);
+    _startClutch(ClutchKind.tournament, margin,
+        heading: round.startsWith(name) ? round : '$name $round',
+        foe: opponentName(stage, player.age, i,
+            corporate: corp, own: affiliation, seed: teamSeed),
+        level: run.opponent);
+  }
+
+  Postseason _postseason(LeagueSeason league, {bool? seriesWon}) =>
+      playPostseason(
+        name: player.name,
+        age: player.age,
+        rank: league.rank,
+        winPct: league.games == 0 ? 0.5 : league.wins / league.games,
+        rating: league.line.rating.round(),
+        team: proTeam,
+        overseas: overseas,
+        seriesWon: seriesWon,
+      );
+
   /// その年の大会(またはプロのシーズン)の結果が出たあとの、記録・ライバル・世界大会など。
-  void _summerAftermath(Tournament? tournament, LeagueSeason? league) {
+  void _summerAftermath(Tournament? tournament, LeagueSeason? league,
+      {bool? seriesWon}) {
     var ach = tournament?.achievement ?? 0;
     bool? rivalWon;
     // ライバルとの勝負・今年の目標は、試合の結果のあとに出す(読む順を、起きた順に合わせる)
@@ -1733,17 +1926,7 @@ class Game {
               fieldingPct: field.pct,
             );
       // 3位までがクライマックスシリーズ(海外はプレーオフ)→ 日本シリーズ。名前と年齢の乱数で決める。
-      final ps = farm
-          ? null
-          : playPostseason(
-              name: player.name,
-              age: player.age,
-              rank: league.rank,
-              winPct: league.games == 0 ? 0.5 : league.wins / league.games,
-              rating: league.line.rating.round(),
-              team: proTeam,
-              overseas: overseas,
-            );
+      final ps = farm ? null : _postseason(league, seriesWon: seriesWon);
       final rec = SeasonRecord(
         contract: nextSalary,
         post: ps?.result ?? '',
@@ -1905,7 +2088,7 @@ class Game {
       if (qualify != null && i == qualify) {
         log.add(amateurQualifyLine(stage, corporate: corp));
       }
-      if (i == t.rounds - 1 && _finalNote != null) log.add(_finalNote!);
+      if (g.clutch != null) log.add(g.clutch!);
       log.add(
           '${g.won ? '○' : '●'} ${amateurRoundLabel(stage, i, t.rounds, corporate: corp)} vs $name'
           '${d.isEmpty ? '' : ' — $d'}'
@@ -2297,7 +2480,11 @@ class Game {
         'difficulty': difficulty.name,
         'awakened': awakened,
         'tryoutUsed': tryoutUsed,
-        'pendingFinal': pendingFinal?.toJson(),
+        'clutch': pendingClutch?.toJson(),
+        'clutchRun': _run?.toJson(),
+        'clutchLeague': _heldLeague?.toJson(),
+        'clutchGame': _heldGame?.toJson(),
+        'clutchAge': _clutchAge,
         'farmYears': farmYears,
         'teamSeed': teamSeed,
         'missionsDone': missionsDone.toList(),
@@ -2348,10 +2535,6 @@ class Game {
     g.bestYearGain = (j['bestYearGain'] as num?)?.toInt() ?? 0;
     g.nextSalary = (j['nextSalary'] as num?)?.toInt() ?? 0;
     g.afterPath = AfterPath.parse(j['afterPath'] as String?);
-    final pf = j['pendingFinal'];
-    if (pf is Map) {
-      g.pendingFinal = FinalMoment.fromJson(pf.cast<String, dynamic>());
-    }
     g.turnCount = (j['turnCount'] as num?)?.toInt() ?? 0;
     g.lastCoachTurn = (j['lastCoachTurn'] as num?)?.toInt() ?? 0;
     g.lastLessonTurn = (j['lastLessonTurn'] as num?)?.toInt() ?? 0;
@@ -2386,10 +2569,7 @@ class Game {
     g.pendingEvent =
         events.where((e) => e.id == j['pendingEvent']).firstOrNull ??
             childhoodStepById(j['pendingEvent'] as String?)?.event ??
-            (j['pendingEvent'] == tryoutEventId ? tryoutEvent : null) ??
-            (j['pendingEvent'] == finalMomentId
-                ? finalMomentEvent(g.player)
-                : null);
+            (j['pendingEvent'] == tryoutEventId ? tryoutEvent : null);
     if (g.phase == Phase.event && g.pendingEvent == null) g.phase = Phase.term;
     g._eventFocus = pick(Ability.values, j['eventFocus'], Ability.contact);
     g.route = Course.values.where((r) => r.name == j['route']).firstOrNull;
@@ -2450,6 +2630,8 @@ class Game {
         .map((e) => (e as num).toDouble()));
     g.slot = g.slot.clamp(0, slotsPerYear(g.stage) - 1);
     if (g.phase == Phase.retired) g.ending = g._buildEnding();
+    g._clutchAge = (j['clutchAge'] as num?)?.toInt() ?? -1;
+    g._loadClutch(j);
     return g;
   }
 }

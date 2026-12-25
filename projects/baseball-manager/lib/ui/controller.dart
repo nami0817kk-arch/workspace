@@ -12,6 +12,7 @@ import '../game/difficulty.dart';
 import '../game/exp.dart';
 import '../game/career.dart';
 import '../game/characters.dart' show tipsNeeded, Character;
+import '../game/clutch.dart';
 import '../game/shop.dart';
 import '../game/flavor.dart';
 import '../game/marks.dart';
@@ -313,8 +314,15 @@ class SaveStore {
     } catch (_) {}
   }
 
-  /// 動きを減らす・触覚・結果の知らせ(画面の下)。保存は 'm,h,t' の形。
-  Future<({bool reduceMotion, bool haptics, bool toasts, bool sound})>
+  /// 動きを減らす・触覚・結果の知らせ(画面の下)・音・山場もおまかせ。保存は '0,1,1,1,0' の形。
+  Future<
+          ({
+            bool reduceMotion,
+            bool haptics,
+            bool toasts,
+            bool sound,
+            bool autoClutch
+          })>
       loadFlags() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -324,18 +332,26 @@ class SaveStore {
         reduceMotion: at(0, false),
         haptics: at(1, true),
         toasts: at(2, true),
-        sound: at(3, true)
+        sound: at(3, true),
+        autoClutch: at(4, false)
       );
     } catch (_) {
-      return (reduceMotion: false, haptics: true, toasts: true, sound: true);
+      return (
+        reduceMotion: false,
+        haptics: true,
+        toasts: true,
+        sound: true,
+        autoClutch: false
+      );
     }
   }
 
-  Future<void> saveFlags(bool m, bool h, bool t, [bool s = true]) async {
+  Future<void> saveFlags(bool m, bool h, bool t,
+      [bool s = true, bool c = false]) async {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(
-          flagsKey, '${m ? 1 : 0},${h ? 1 : 0},${t ? 1 : 0},${s ? 1 : 0}');
+          flagsKey, [m, h, t, s, c].map((v) => v ? 1 : 0).join(','));
     } catch (_) {}
   }
 
@@ -776,13 +792,22 @@ class GameController extends ChangeNotifier {
   bool toasts = true;
   bool soundOn = true;
 
+  /// 試合の山場を、止まらずに自動で決める。
+  bool autoClutch = false;
+
   void setFlags(
-      {bool? reduceMotion, bool? haptics, bool? toasts, bool? sound}) {
+      {bool? reduceMotion,
+      bool? haptics,
+      bool? toasts,
+      bool? sound,
+      bool? autoClutch}) {
     this.reduceMotion = reduceMotion ?? this.reduceMotion;
     this.haptics = haptics ?? this.haptics;
     this.toasts = toasts ?? this.toasts;
     soundOn = sound ?? soundOn;
-    store.saveFlags(this.reduceMotion, this.haptics, this.toasts, soundOn);
+    this.autoClutch = autoClutch ?? this.autoClutch;
+    store.saveFlags(this.reduceMotion, this.haptics, this.toasts, soundOn,
+        this.autoClutch);
     notifyListeners();
   }
 
@@ -884,6 +909,7 @@ class GameController extends ChangeNotifier {
     haptics = fl.haptics;
     toasts = fl.toasts;
     soundOn = fl.sound;
+    autoClutch = fl.autoClutch;
     history = numberHistory(await store.loadHistory());
     final j = await store.load();
     if (store.loadFailed) {
@@ -1100,8 +1126,10 @@ class GameController extends ChangeNotifier {
     final n0 = pending.length;
     final readyBefore = g.skillsInSeason.toSet();
     g.choose(a, focus);
+    if (autoClutch) g.autoClutch();
     recent = [_summary(a, g), ...g.log.sublist(start)];
-    toast = toasts ? recent.first : null;
+    // 山場の画面には、行動の知らせを重ねない
+    toast = toasts && g.pendingClutch == null ? recent.first : null;
     // 新しく取りどきになった特殊能力があれば、知らせる(能力タブで取れる)
     final newlyReady = [
       for (final k in g.skillsInSeason)
@@ -1111,7 +1139,7 @@ class GameController extends ChangeNotifier {
       final note =
           '「${newlyReady.map((k) => k.label).join('」「')}」が取りどき!(能力タブで取れる)';
       recent = [...recent, note];
-      if (toasts) toast = note;
+      if (toasts && g.pendingClutch == null) toast = note;
     }
     // 年の最後のターンになり、来年から値段が上がるなら知らせる
     final rise = g.skillPriceRiseNote;
@@ -1419,17 +1447,40 @@ class GameController extends ChangeNotifier {
       _autoYearAge = null;
       return;
     }
-    if (g.phase != Phase.term || pending.isNotEmpty) return;
+    if (g.phase != Phase.term || pending.isNotEmpty || clutchOpen) return;
     autoYear(carry: List.of(recent));
   }
 
-  void chooseEvent(int i) {
+  /// 見せている山場の結果(閉じると null)。
+  ClutchResult? clutchResult;
+
+  /// 山場の画面を出しているか。
+  bool get clutchOpen =>
+      clutchResult != null || game?.pendingClutch != null;
+
+  /// 山場の手を選ぶ。結果は、閉じる(`closeClutch`)まで見せておく。
+  void playClutch(int i) {
+    clutchResult = null;
+    chooseEvent(i, showClutch: true);
+  }
+
+  void closeClutch() {
+    clutchResult = null;
+    notifyListeners();
+    _resumeAutoYear();
+  }
+
+  void chooseEvent(int i, {bool showClutch = false}) {
     final start = game!.log.length;
     final before = game!.stage;
     final p0 = game!.player;
     final c0 = game!.condition;
     final tips0 = game!.cast.coach?.tips ?? 0;
     game!.resolveEvent(i);
+    if (showClutch) {
+      clutchResult = game!.lastClutch;
+      _cue(clutchResult!.success ? Sfx.great : Sfx.bad);
+    }
     final result = eventResultText(p0, c0, game!.player, game!.condition,
         tips0: tips0, tips1: game!.cast.coach?.tips ?? 0);
     recent = [
@@ -1528,13 +1579,13 @@ class GameController extends ChangeNotifier {
       if (_adAge >= 0 && age == _adAge + 1) _adDueAge = age;
       _adAge = age;
       // 出来事・進路の選択中は出さない(選択肢の上に広告が被さると、押し間違えで広告を開いてしまう)
-      if (_adDueAge >= 0 && g.phase == Phase.term) {
+      if (_adDueAge >= 0 && g.phase == Phase.term && !clutchOpen) {
         final due = _adDueAge;
         _adDueAge = -1;
         // 年を進めたタップの指が広告に当たらないよう、少し置いてから出す
         Future<void>.delayed(const Duration(milliseconds: 900), () async {
           if (!identical(game, g) || g.phase == Phase.retired) return;
-          if (g.phase != Phase.term) {
+          if (g.phase != Phase.term || clutchOpen) {
             _adDueAge = due; // 待つ間に選択が始まった。次に戻ったときに出す
             return;
           }

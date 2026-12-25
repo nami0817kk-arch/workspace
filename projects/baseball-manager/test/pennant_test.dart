@@ -130,6 +130,7 @@ void main() {
           continue;
         }
         g.choose(Plan.rest, Ability.contact);
+        g.autoClutch();
         final p = g.seasonProgress;
         if (p != null) {
           expect(p.games, greaterThanOrEqualTo(lastGames));

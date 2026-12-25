@@ -148,6 +148,14 @@ class SettingsScreen extends StatelessWidget {
                     value: controller.toasts,
                     onChanged: (v) => controller.setFlags(toasts: v),
                   ),
+                  SwitchListTile(
+                    key: const Key('auto-clutch'),
+                    secondary: const Icon(Icons.sports_baseball_outlined),
+                    title: const Text('試合の山場もおまかせ'),
+                    subtitle: const Text('勝負の場面で止まらず、自動で進めます。'),
+                    value: controller.autoClutch,
+                    onChanged: (v) => controller.setFlags(autoClutch: v),
+                  ),
                   if (controller.money != null)
                     _AdsSection(money: controller.money!),
                   ListTile(

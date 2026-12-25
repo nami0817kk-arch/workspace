@@ -130,7 +130,11 @@ class Postseason {
     required this.lines,
     required this.champion,
     required this.result,
+    this.finalist,
   });
+
+  /// 日本シリーズ(海外は優勝決定シリーズ)に進んだら、その相手。
+  final String? finalist;
 
   /// ログに出す行(シリーズごとの○●と勝敗)。
   final List<String> lines;
@@ -178,6 +182,7 @@ double postseasonWinChance(double winPct, int rating) =>
 /// 3位までがクライマックスシリーズに出る。2位と3位はファーストステージ(3試合・2勝)、
 /// 勝った方が1位とファイナルステージ(6試合・4勝。1位に1勝のアドバンテージ)。
 /// 勝ち抜けば日本シリーズ(7試合・4勝)。海外の年はプレーオフと優勝決定シリーズ。
+/// `seriesWon` は、日本シリーズの山場(`clutch.dart`)で決まった勝ち負け。渡すと、星取りをそれに合わせる。
 Postseason playPostseason({
   required String name,
   required int age,
@@ -186,6 +191,7 @@ Postseason playPostseason({
   required int rating,
   String? team,
   bool overseas = false,
+  bool? seriesWon,
 }) {
   if (rank > 3) return const Postseason(lines: [], champion: false, result: '');
   final r = Random(_hash(name, age));
@@ -237,11 +243,15 @@ Postseason playPostseason({
   ];
   final opp = overseas ? '東地区の覇者' : others[_hash(name, age + 7) % others.length];
   // 相手ももう一方のリーグを勝ち抜いた球団なので、5割に寄せる
-  final js = _series(r, 0.5 + (p - 0.5) * 0.5, need: 4, maxGames: 7);
+  var js = _series(r, 0.5 + (p - 0.5) * 0.5, need: 4, maxGames: 7);
+  while (seriesWon != null && js.won != seriesWon) {
+    js = _series(r, 0.5 + (p - 0.5) * 0.5, need: 4, maxGames: 7);
+  }
   lines.add('$series(vs $opp): ${rec(js)}'
       '${js.won ? (overseas ? 'で、アメリカのリーグの頂点に立った!' : 'で制し、日本一に輝いた!') : 'で敗れた。'}');
   return Postseason(
     lines: lines,
+    finalist: opp,
     champion: js.won,
     result: js.won
         ? (overseas ? '全米制覇' : '日本一')

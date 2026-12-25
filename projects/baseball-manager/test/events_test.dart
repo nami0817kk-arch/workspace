@@ -281,6 +281,7 @@ void main() {
             case Phase.term:
               g.choose(g.condition.fatigue >= 60 ? Plan.rest : Plan.train,
                   Ability.contact);
+              g.autoClutch();
               if (g.phase == Phase.event && g.stage == Stage.pro) {
                 final id = g.pendingEvent!.id;
                 final lastThree =
@@ -314,6 +315,7 @@ void main() {
               } else {
                 g.choose(g.condition.fatigue >= 60 ? Plan.rest : Plan.train,
                     Ability.contact);
+                g.autoClutch();
               }
             case Phase.event:
               final id = g.pendingEvent!.id;

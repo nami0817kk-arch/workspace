@@ -48,8 +48,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  test('山場の出来事(決勝の見せ場・戦力外通告)にだけ絵を添える', () {
-    expect(eventImageOf('final-moment')?.$1, finalMomentImageAsset);
+  test('山場の出来事(戦力外通告)にだけ絵を添える', () {
     expect(eventImageOf('tryout')?.$1, tryoutImageAsset);
     expect(eventImageOf('rain-day'), isNull);
   });

@@ -38,7 +38,7 @@ double draftScore(Player p, double achievement) =>
     0.7 * overall(p) + 0.3 * achievement.clamp(0, 100) + draftBonus(p.traits);
 
 /// 運を除いた合否ライン(dart run -DBAL_DRAFT=600 で試せる。単位は0.1)。
-const draftLine = int.fromEnvironment('BAL_DRAFT', defaultValue: 595) / 10;
+const draftLine = int.fromEnvironment('BAL_DRAFT', defaultValue: 618) / 10;
 const draftLuck = 10.0; // 運の振れ幅(±)
 
 /// ドラフトで指名されるか。能力と実績に運が乗る。
