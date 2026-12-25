@@ -44,10 +44,13 @@ class Reply {
 }
 
 class Talk {
-  const Talk(this.id, this.who, this.place, this.when, this.lines, this.replies, {this.coach, this.plain = false, this.junior = false, this.december = false});
+  const Talk(this.id, this.who, this.place, this.when, this.lines, this.replies, {this.coach, this.plain = false, this.junior = false, this.way, this.december = false});
 
-  /// 12〜14歳の場面。[december] は年末のもの。
+  /// 12〜17歳の場面。[december] は年末のもの。
   final bool junior, december;
+
+  /// 15〜17歳の場面なら、その道。
+  final Way? way;
 
   /// 保存に使う名前。一度出たら二度と出ない。変えない。
   final String id;
@@ -64,16 +67,17 @@ class Talk {
   /// 「話がある」。間をあけずに必ず出る。
   bool get urgent => replies.any((r) => r.act == Act.stay);
 
-  bool fits(Season s) => !s.told.contains(id) && junior == s.junior && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
+  bool fits(Season s) => !s.told.contains(id) && junior == s.junior && (!junior || way == s.way) && (who != Who.coach || coach == s.coach) && (who != Who.trainer || s.trainerAway == 0) && (who != Who.noa || s.noaPlays) && when(s);
 }
 
 /// 本拠地で誰かが言う、ひとこと。
 class Word {
-  const Word(this.who, this.when, this.say, {this.coach});
+  const Word(this.who, this.when, this.say, {this.coach, this.way});
   final Who who;
   final bool Function(Season) when;
   final Say say;
   final Coach? coach;
+  final Way? way;
 }
 
 const _wide = 'wide', _mid = 'mid', _close = 'close';
@@ -930,6 +934,10 @@ final words = <Word>[
 
 /// 今日のひとこと。人は順番に替わる。
 Word wordToday(Season s) {
+  if (s.way case final way? when s.junior) {
+    final people = [Who.coach, if (way == Way.school || s.year < -1) Who.trainer, Who.mother, if (way == Way.academy) Who.noa], who = people[s.slot % people.length];
+    return youthWords.firstWhere((w) => w.who == who && w.way == way && w.when(s));
+  }
   if (s.junior) {
     final who = [Who.coach, Who.mother, if (s.firsts.contains(First.meet)) Who.noa][s.slot % (s.firsts.contains(First.meet) ? 3 : 2)];
     return kidWords.firstWhere((w) => w.who == who && w.when(s));

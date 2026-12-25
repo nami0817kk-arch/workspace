@@ -23,7 +23,16 @@ enum Tier {
   town(Say('町の大会', 'Town juniors'), [21, 25, 30], [], 9999, 9999, [0, 4, 10, 22], (0, 0), [0, 0, 0, 0]),
   district(Say('地区の大会', 'District juniors'), [26, 30, 34, 38], [], 200, 200, [4, 12, 28, 50, 90], (0, 0), [0, 0, 0, 0, 0]),
   national(Say('全国の大会', 'National juniors'), [31, 35, 38, 41, 43], [], 60, 60, [15, 40, 80, 140, 220, 360], (0, 0), [0, 0, 0, 0, 0, 0]),
-  junior(Say('国際ジュニア', 'International juniors'), [35, 38, 41, 43, 45], [], 16, 16, [30, 80, 150, 250, 400, 650], (0, 0), [0, 0, 0, 0, 0, 0]);
+  junior(Say('国際ジュニア', 'International juniors'), [35, 38, 41, 43, 45], [], 16, 16, [30, 80, 150, 250, 400, 650], (0, 0), [0, 0, 0, 0, 0, 0]),
+
+  // 15〜17歳。強さはどれも12歳のときのもので、年ごとに上がる（juniorLift）。はじめの3つが高校、あとの4つがアカデミー
+  regional(Say('地区の大会', 'District juniors'), [27, 31, 35, 38], [], 9999, 9999, [4, 12, 28, 50, 90], (0, 0), [0, 0, 0, 0, 0]),
+  teamLocal(Say('団体戦・地区予選', 'Team event, district'), [28, 32, 36], [], 9999, 9999, [6, 16, 32, 60], (0, 0), [0, 0, 0, 0]),
+  teamNation(Say('団体戦・全国大会', 'Team event, national'), [32, 36, 39, 42], [], 9999, 9999, [20, 50, 100, 180, 300], (0, 0), [0, 0, 0, 0, 0]),
+  ladder(Say('入れ替え戦', 'Court challenge'), [29, 34, 38], [], 9999, 9999, [0, 6, 14, 30], (0, 0), [0, 0, 0, 0]),
+  circuit(Say('国際ジュニア・下の段', 'Junior circuit'), [29, 33, 37, 40], [], 700, 700, [8, 30, 65, 120, 210], (0, 0), [0, 0, 0, 0, 0]),
+  world(Say('国際ジュニア・上の段', 'Junior world series'), [33, 36, 39, 42, 44], [], 350, 350, [20, 60, 120, 200, 320, 500], (0, 0), [0, 0, 0, 0, 0, 0]),
+  slamJr(Say('ジュニアの4大大会', 'Junior grand slam'), [35, 38, 41, 43, 45], [], 200, 200, [40, 100, 200, 350, 600, 1000], (0, 0), [0, 0, 0, 0, 0, 0]);
 
   const Tier(this.label, this.main, this.qualifying, this.mainRank, this.qualifyingRank, this.points, this.qualified, this.prizes);
   final Say label;
@@ -40,6 +49,9 @@ enum Tier {
 
   /// 上のツアー。
   bool get big => index >= Tier.t250.index && index <= Tier.finals.index;
+
+  /// 仲間2人と戦い、3試合のうち2つ取れば次へ進む。
+  bool get team => this == teamLocal || this == teamNation;
 
   /// 4大大会と最終戦。いちばん大きな会場で行われる。
   bool get grand => this == slam || this == finals;
@@ -111,8 +123,8 @@ class Mark {
   bool get loved => slot >= 0 && kind.index >= Memory.firstWin.index;
 
   /// [now] と同じ年のことなら月だけ、前の年のことなら年齢も付ける。
-  Say label(int now) {
-    final year = yearOf(slot), month = monthName(monthsOf(year)[slot % calendar.length].$1);
+  Say label(int now, [Way? way]) {
+    final year = yearOf(slot), month = monthName(monthsOf(year, way: way)[slot % calendar.length].$1);
     final m = year == yearOf(now) ? month : Say('${year + 18}歳の${month.ja}', '${month.en}, age ${year + 18}');
     return switch (kind) {
       Memory.bitter => Say('${m.ja}に${foe.ja}に負けた町。借りがある', 'You lost to ${foe.en} here in ${m.en}. A score to settle'),
@@ -348,14 +360,14 @@ class Roster {
         if (starAge(year) >= 18) star(year),
       ];
 
-  /// 12〜14歳の、同い年の32人。番号は300から。プロになるのは、このうちのほんの数人。
+  /// 12〜17歳の、同い年の32人。番号は300から。プロになるのは、このうちのほんの数人。
   List<Pro> _kids(int year) {
     final rng = Random(seed + 7);
     return [
       for (var i = 0; i < 32; i++)
         () {
           final last = _names[(i * 5 + 3) % _names.length], initial = String.fromCharCode(65 + rng.nextInt(26));
-          return Pro(kidId + i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[rng.nextInt(4)], 19 + 25 * i / 31 + juniorStep * (year + 6), _twoHabits(rng), age: 18 + year);
+          return Pro(kidId + i, Say('$initial・${last.ja}', '$initial. ${last.en}'), Style.values[rng.nextInt(4)], 19 + 25 * i / 31 + juniorLift(year), _twoHabits(rng), age: 18 + year);
         }(),
     ];
   }
@@ -402,7 +414,8 @@ class Roster {
 
   Pro rival(int now) {
     if (now < 0) {
-      return Pro(rivalId, rivalName, rivalStyle, min(63, 45 + juniorStep * (now / calendar.length + 6)), rivalHabits, age: 18 + yearOf(now));
+      // 15歳からは、18歳の強さへ向けてゆっくり上がる
+      return Pro(rivalId, rivalName, rivalStyle, now < -3 * calendar.length ? min(63, 45 + juniorStep * (now / calendar.length + 6)) : 61 + (now / calendar.length + 3), rivalHabits, age: 18 + yearOf(now));
     }
     final year = min(now ~/ calendar.length, rivalLast - 18), t = (now - year * calendar.length) / calendar.length;
     final gift = (seed % 7 - 3) * min(1.0, year / 6);

@@ -79,6 +79,13 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(t('いつか、あそこへ', 'One day, there'));
     } else if (s.finished && s.toShow > 0) {
       await tap(s.toShow == 1 ? t('アルバムを閉じる', 'Close the album') : t('次の写真', 'Next photo'));
+    } else if (s.atFork && s.talk == null) {
+      // 両方の道を見てから選ぶ
+      await tap(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
+      expect(find.text(tr('海の向こうへ行く', 'Go across the sea')), findsOneWidget);
+      await tap(find.textContaining(tr('もう1つの道を見る', 'See the other path')));
+      await tap(t('この町で強くなる', 'Get stronger here'));
+      expect((kept!.age, kept!.way, kidLook), (15, Way.school, false));
     } else if (s.leavingHome && s.talk == null) {
       await tap(t('18歳へ', 'On to age 18'));
       await tap(find.byType(NextButton));
@@ -242,7 +249,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...decembers, ...childhood, ...requests]) {
+      for (final talk in [...talks, ...decembers, ...childhood, ...youth, ...requests]) {
         for (final r in talk.replies) {
           final s = rich();
           if (talk.coach case final c?) s.coach = c;

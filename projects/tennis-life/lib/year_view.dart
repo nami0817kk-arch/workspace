@@ -8,8 +8,8 @@ import 'ui.dart';
 
 /// 会場の姿（`tool/match3d/land.js`）。[fans] は、名前を呼んでくれる町。
 Map<String, Object> venueOf(Event e, {bool fans = false}) => {
-      'land': e.trait?.name ?? (e.tier.grand ? 'city' : 'field'),
-      'size': e.tier.grand ? 2 : e.tier.big ? 1 : 0,
+      'land': e.trait?.name ?? (e.tier.grand || e.tier == Tier.slamJr ? 'city' : 'field'),
+      'size': e.tier.grand ? 2 : e.tier.big || e.tier == Tier.slamJr ? 1 : 0,
       'title': '${e.title}',
       'fans': fans,
     };
@@ -17,7 +17,8 @@ Map<String, Object> venueOf(Event e, {bool fans = false}) => {
 /// 絵・名前・3D を、[age] 歳の主人公に合わせる。3D の場面より先に呼ぶ。
 void dressAs(Me me, double age, {bool cover = false}) {
   herTour = me.woman;
-  kidLook = age < 18 && !cover;
+  kidLook = age < 15 && !cover;
+  townClub = me.nation != Nation.japan;
   final peers = .84 + .16 * ((age - 12) / 5).clamp(0, 1);
   Stage.instance.me({
     'woman': me.woman,
@@ -28,9 +29,9 @@ void dressAs(Me me, double age, {bool cover = false}) {
   });
 }
 
-/// 本拠地の姿（`tool/match3d/base.js`）。[month] で空と木が変わる。[base] は [Season.base] と、直した町のコートの 3。
+/// 本拠地の姿（`tool/match3d/base.js`）。[month] で空と木が変わる。[base] は [Season.base] と、直した町のコートの 3、高校の 4、アカデミーの 5（[Season.ground]）。
 Map<String, Object> homeOf(int base, int month, {bool eve = false}) => {
-      'land': const ['home', 'field', 'hill', 'home'][base],
+      'land': const ['home', 'field', 'hill', 'home', 'home', 'field'][base],
       'size': 3 + base,
       'season': Phase.of(month).name,
       'eve': eve,
@@ -68,11 +69,14 @@ class TvView extends StatelessWidget {
 
 /// 年末に見返す写真。白いふちの中で、その日の場面が少しだけ動く。
 class PhotoView extends StatelessWidget {
-  const PhotoView(this.photo, {super.key, this.home = Surface.hard, required this.count, required this.last, required this.onNext});
+  const PhotoView(this.photo, {super.key, this.home = Surface.hard, this.way, required this.count, required this.last, required this.onNext});
   final Photo photo;
 
   /// 育った国のコート。
   final Surface home;
+
+  /// 15〜17歳の道。月の並びが替わる。
+  final Way? way;
 
   /// 「1/3」
   final String count;
@@ -81,13 +85,13 @@ class PhotoView extends StatelessWidget {
 
   static const _paper = Color(0xfffbf8f0);
 
-  (int, List<Event>) get _month => monthsOf(photo.age - 18, home)[photo.slot];
+  (int, List<Event>) get _month => monthsOf(photo.age - 18, home: home, way: way)[photo.slot];
 
   Map<String, Object> get _scene {
     final p = photo, e = p.event == null ? null : _month.$2[p.event!];
     return {
       'kind': 'photo',
-      'snap': switch (p.kind) { Snap.debut => 'win', Snap.cup => 'champion', Snap.nation => 'tour', final k => k.name },
+      'snap': switch (p.kind) { Snap.debut || Snap.summer => 'win', Snap.cup || Snap.crew => 'champion', Snap.nation => 'tour', Snap.center => 'through', Snap.slamJr => 'slam', final k => k.name },
       'surface': (e?.surface ?? Surface.hard).name,
       'venue': e != null ? venueOf(e) : homeOf(switch (p.kind) { Snap.gift => 0, Snap.club => 1, Snap.own => 2, Snap.kids => 3, _ => p.base }, _month.$1),
       'who': ?p.who,
@@ -95,13 +99,13 @@ class PhotoView extends StatelessWidget {
   }
 
   String get _still => switch (photo.kind) {
-        Snap.win || Snap.title || Snap.champion || Snap.slamWin || Snap.debut || Snap.cup => 'win',
-        Snap.through || Snap.club => 'fist',
+        Snap.win || Snap.title || Snap.champion || Snap.slamWin || Snap.debut || Snap.cup || Snap.summer || Snap.crew => 'win',
+        Snap.through || Snap.club || Snap.center => 'fist',
         Snap.rival || Snap.meet => 'rival',
         Snap.bitter => 'slump',
         Snap.gift => 'phone',
         Snap.tour || Snap.nation => 'indoor',
-        Snap.slam => stageArt,
+        Snap.slam || Snap.slamJr => stageArt,
         Snap.journey => photo.who!.startsWith('trainer') ? 'trainer' : photo.who!,
         _ => 'home',
       };

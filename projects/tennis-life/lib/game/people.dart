@@ -251,6 +251,22 @@ enum First {
       Say('初めての全国', 'First time at nationals'),
       Say('{e}。同い年の子が、みんな大人に見えた。ゼッケンを留める指が、何度もすべった。', 'The {e}. Every kid your age looks grown up. Your fingers keep slipping as you pin on your number.'),
       Say('{n}歳、{e}へ', 'At {n}, off to the {e}')),
+  summer(
+      Say('全国への切符', 'A ticket to nationals'),
+      Say('{e}を勝ち抜いた。3人で並んで挨拶をしたのに、だれの声もそろわなかった。みんな、泣いていたからだ。', 'You came through the {e}. The three of you lined up to bow, and not one voice was in time. You were all crying.'),
+      Say('{e}を突破、初の全国へ', 'Through the {e} and off to nationals')),
+  crew(
+      Say('全国の団体優勝', 'National team champions'),
+      Say('{e}で優勝した。胴上げは高すぎて、背中から落ちた。痛いのに、3人とも笑いが止まらなかった。', 'You won the {e}. They threw you in the air, far too high, and you landed on your back. It hurt, and none of you could stop laughing.'),
+      Say('{e}、初優勝。3人でつかんだ頂点', 'Three friends, one title: champions of the {e}')),
+  center(
+      Say('第1コート', 'Court One'),
+      Say('朝、名札が第1コートの列に掛かっていた。だれも何も言わない。ただ、隣のコートの音が一瞬だけ止んだ。', 'In the morning your name tag hung in the Court One row. Nobody said a word. The next court just went quiet for a second.'),
+      Say('アカデミーの頂点に、{n}歳', '{n}-year-old climbs to the top court')),
+  slamJr(
+      Say('ジュニアの4大大会', 'First junior grand slam'),
+      Say('{e}。大人の選手が使うロッカーの、すみの1つに自分の名前があった。写真を撮るのも忘れて、しばらく見ていた。', 'The {e}. In a corner of the locker room the pros use, one door had your name on it. You stood looking and forgot to take a photo.'),
+      Say('{n}歳、{e}に登場', 'At {n}, on court at the {e}')),
   journey(
       Say('約束の遠征', 'The trip you promised'),
       Say('{e}へ向かう便で、{f}が隣の席に座った。「いつか一緒に」と言った日から、ずっと空けてあった席だった。', 'On the flight to the {e}, {f} sits down beside you. That seat has been waiting since the day you said "one day, together."'),

@@ -24,8 +24,15 @@ Season child(int seed) => Season.child(someone(seed), childOf(Spark.values[seed 
 
 /// 学校を忘れず、伸びている間は軽く。遠い大会は母に頼む。
 (Practice, Event?, Effort) wise(Season s) {
-  final effort = s.growing || s.fatigue > 30 || s.grade < 45 ? Effort.light : s.fatigue < 16 && s.grade > 55 ? Effort.hard : Effort.normal;
-  return (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.grade < 36 ? null : pickEvent(s), effort);
+  final effort = s.growing || s.fatigue > 30 || s.schooled && s.grade < 45 ? Effort.light : s.fatigue < 16 && (!s.schooled || s.grade > 55) ? Effort.hard : Effort.normal;
+  return (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.schooled && s.grade < 36 ? null : pickEvent(s), effort);
+}
+
+/// 15〜17歳。高校ではノアのいる大会を逃さず、アカデミーでは1回おきに入れ替え戦へ出る。
+(Practice, Event?, Effort) onTheWay(Season s) {
+  final (p, e, effort) = wise(s);
+  final ladder = s.way == Way.academy && s.court > 1 && s.slot.isEven;
+  return (p, e == null ? null : ladder ? s.stops.first : s.way == Way.school ? s.noaAt ?? e : e, effort);
 }
 
 final plans = <String, Plan>{
@@ -37,8 +44,16 @@ final plans = <String, Plan>{
 };
 
 /// 14歳の終わりまで。1年が終わるたびに [yearly]。
-Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int hands)? yearly}) {
-  final s = child(seed);
+Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int hands)? yearly}) => _live(child(seed), plan, ask, yearly);
+
+/// 15歳で道を選んで、17歳の終わりまで。行けない人は、行ける成績にしてから選ぶ。
+Season follow(int seed, Plan plan, Way way, {void Function(Season, int hands)? yearly}) {
+  final s = grow(seed, plan == onTheWay ? wise : plan);
+  if (way == Way.academy && !s.canAcademy) s.grade = 50;
+  return _live(s..take(way), plan, false, yearly);
+}
+
+Season _live(Season s, Plan plan, bool ask, void Function(Season, int hands)? yearly) {
   while (true) {
     final hands = playYear(s, (s) {
       if (ask && s.stops.any(s.mustAsk)) {
@@ -50,7 +65,7 @@ Season grow(int seed, Plan plan, {bool ask = true, void Function(Season, int han
     yearly?.call(s, hands);
     s.toShow = 0;
     if (s.talk case final t?) s.reply(t.replies.first);
-    if (s.leavingHome) return s;
+    if (s.leavingHome || s.atFork) return s;
     s.nextYear();
   }
 }
@@ -94,12 +109,108 @@ void main() {
     }
   }, timeout: const Timeout(Duration(minutes: 4)));
 
+  test('15〜17歳の2つの道の数字', () {
+    final checks = <void Function()>[];
+    final level = <(Way, String), double>{};
+    for (final way in Way.values) {
+      for (final name in ['考えて選ぶ', '追い込むだけ', '休むだけ']) {
+        const n = 180;
+        final log = <int, List<List<num>>>{};
+        final all = [
+          for (var i = 0; i < n; i++)
+            follow(i, name == '考えて選ぶ' ? onTheWay : plans[name]!, way, yearly: (s, h) => (log[s.age] ??= []).add([s.rank, s.wins - s.since[0], s.losses - s.since[1], s.hero.overall, s.titles - s.since[2], h, s.court, s.form])),
+        ];
+        double avg(num Function(Season) f) => all.map(f).fold(0.0, (a, b) => a + b) / n;
+        int pct(bool Function(Season) f) => (avg((s) => f(s) ? 1 : 0) * 100).round();
+        final sums = [for (final s in all) s.abilities.reduce((a, b) => a + b)]..sort();
+        level[(way, name)] = avg((s) => s.hero.overall);
+        // ignore: avoid_print
+        print('${way.name} $name: 合計 ${sums[18]}/${sums[90]}/${sums[162]} 夏の全国 ${pct((s) => s.firsts.contains(First.summer))}% 団体優勝 ${pct((s) => s.firsts.contains(First.crew))}% 第1 ${pct((s) => s.firsts.contains(First.center))}% '
+            '4大ジュニア ${pct((s) => s.firsts.contains(First.slamJr))}% 仲間 ${avg((s) => s.bondOf(Who.trainer)).toStringAsFixed(1)} 奨学金 ${pct((s) => s.scholar)}% ノア ${avg((s) => s.rivalWins).toStringAsFixed(1)}-${avg((s) => s.rivalLosses).toStringAsFixed(1)} できること ${avg((s) => s.skills.length).toStringAsFixed(1)} 決め技 ${avg((s) => s.signatures.length).toStringAsFixed(1)}');
+        for (final MapEntry(key: age, value: v) in log.entries.where((e) => e.key >= 15)) {
+          String m(int k) => (v.map((x) => x[k]).reduce((a, b) => a + b) / v.length).toStringAsFixed(1);
+          final r = [for (final x in v) x[0]]..sort();
+          // ignore: avoid_print
+          print('  $age歳 順位 ${r[18]}/${r[90]}/${r[162]} ${m(1)}勝${m(2)}敗 力 ${m(3)} 優勝 ${m(4)} 自分 ${m(5)} コート ${m(6)} 調子 ${m(7)}');
+        }
+        if (name != '考えて選ぶ') continue;
+        final seen = {for (final s in all) ...s.told};
+        checks.addAll([
+          () => expect({for (final t in youth.where((t) => t.way == way)) t.id}.difference(seen), isEmpty, reason: '一度も出ない場面'),
+          () => expect({for (final t in youth.where((t) => t.way != way)) t.id}.intersection(seen), isEmpty, reason: 'もう一方の道の場面が混じらない'),
+          () => expect(sums[90], inInclusiveRange(470, 505), reason: '18歳にそろえる前から、だいたい新人の強さ'),
+          if (way == Way.school) ...[
+            () => expect(pct((s) => s.firsts.contains(First.summer)), inInclusiveRange(55, 97)),
+            () => expect(pct((s) => s.firsts.contains(First.crew)), inInclusiveRange(8, 45)),
+          ] else ...[
+            () => expect(pct((s) => s.firsts.contains(First.center)), inInclusiveRange(25, 85)),
+            () => expect(pct((s) => s.firsts.contains(First.slamJr)), greaterThan(50)),
+          ],
+        ]);
+      }
+    }
+    for (final c in checks) {
+      c();
+    }
+    for (final way in Way.values) {
+      for (final other in ['追い込むだけ', '休むだけ']) {
+        expect(level[(way, '考えて選ぶ')], greaterThan(level[(way, other)]!), reason: '${way.name}で「$other」が一番良い手になっている');
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 6)));
+
+  test('道の違いは、25歳ごろには順位の差にならない', () {
+    final ranks = <(Way, int), List<int>>{};
+    for (final way in Way.values) {
+      for (var i = 0; i < 120; i++) {
+        final s = follow(i, onTheWay, way)..turnPro(Coach.values[i % 4], Goal.top300);
+        while (true) {
+          playYear(s, careful, best);
+          (ranks[(way, s.age)] ??= []).add(s.rank);
+          if (s.age == 25) break;
+          s.toShow = 0;
+          if (s.talk case final t?) s.reply(t.replies.first);
+          s
+            ..settle(Aim.values[(i + s.year) % 4], s.left.contains(s.coach) ? Coach.alone : s.coach)
+            ..nextYear();
+        }
+      }
+    }
+    int mid(Way w, int age) => (ranks[(w, age)]!..sort())[60];
+    // ignore: avoid_print
+    print([for (final w in Way.values) '${w.name} ${[for (var a = 18; a <= 25; a++) '$a歳 ${mid(w, a)}位'].join(' ')}'].join('\n'));
+    final a = mid(Way.school, 25), b = mid(Way.academy, 25);
+    expect(max(a, b) / min(a, b), lessThan(1.6));
+  }, timeout: const Timeout(Duration(minutes: 6)));
+
+  test('アカデミーは、国内30位以内か良い成績のどちらかが要る。道の違いは保存しても残る', () {
+    final s = grow(3, wise)..grade = 20;
+    s.results = [];
+    expect((s.atFork, s.canAcademy), (true, false));
+    expect(() => s.take(Way.academy), throwsStateError);
+    s.grade = 50;
+    s.take(Way.academy);
+    expect((s.age, s.scholar, s.court, s.stops.first.tier, s.ground), (15, false, 4, Tier.ladder, 5));
+    final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+    expect((back.way, back.stops.last.title.ja), (Way.academy, s.stops.last.title.ja));
+    final school = grow(3, wise)..take(Way.school);
+    expect((school.stops[2].tier, school.months[1].$2.last.tier, school.canEnter(school.months[3].$2.last)), (Tier.junior, Tier.teamLocal, false));
+  });
+
+  test('団体戦は、負けても仲間2人が勝てば次へ進む', () {
+    const event = Event(Tier.teamLocal, Surface.hard, 0, Say('予選', 'Round'), 'home');
+    Played p(bool won, int mates) => Played(const Say('1回戦', 'Round 1'), const Say('相手', 'Foe'), 1, won, '6-4', auto: true, mates: mates);
+    bool over(Played x) => Run(event, 1, qualifying: false, round: x.through ? 1 : 0, played: [x]).over;
+    expect([over(p(true, 0)), over(p(true, 1)), over(p(false, 2)), over(p(false, 1))], [true, false, false, true]);
+    expect(Played.fromJson(p(false, 2).toJson()).through, isTrue);
+  });
+
   test('18歳への橋渡しで、強さは今までの新人とそろい、思い出は残る', () {
     final ranks = <int>[];
     for (var i = 0; i < 240; i++) {
-      final s = grow(i, wise);
+      final s = follow(i, onTheWay, Way.values[i % 2]);
       final past = s.met[Roster.rivalId], photos = s.album.length, wins = s.lifeRival;
-      expect(photos, 9);
+      expect(photos, 18);
       s.turnPro(Coach.values[i % 4], Goal.top300);
       expect((s.age, s.now, s.rank, s.money, s.junior, s.wins), (18, 0, Season.startRank, 6000, false, 0));
       expect(s.abilities.reduce((a, b) => a + b), inInclusiveRange(476, 500));
@@ -144,7 +255,7 @@ void main() {
   });
 
   test('途中のどこで保存しても、同じ形で戻る', () {
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 90; i++) {
       final s = child(i);
       for (var step = 0; step < i; step++) {
         s.cards.clear();
@@ -152,7 +263,7 @@ void main() {
           s.toShow = 0;
           if (s.talk case final t?) s.reply(t.replies.last);
           if (s.leavingHome) break;
-          s.nextYear();
+          s.atFork ? s.take(s.canAcademy && i.isEven ? Way.academy : Way.school) : s.nextYear();
         } else if (s.run != null) {
           s.run!.over ? s.leave() : s.skip();
         } else if (s.story != null) {

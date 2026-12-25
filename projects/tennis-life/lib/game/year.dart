@@ -48,6 +48,10 @@ enum Snap {
   kids(4),
   journey(5),
   slam(5),
+  summer(4),
+  center(4),
+  slamJr(5),
+  crew(7),
   rival(5),
   own(6),
   win(6),
@@ -89,8 +93,8 @@ class Photo {
 }
 
 /// 今年の3枚。同じ種類は1枚まで。選んだあとは、起きた順に並べる。
-List<Photo> bestThree(int age, List<Photo> moments, int base) {
-  final months = monthsOf(age - 18), first = monthName(months.first.$1), end = monthName(months.last.$1);
+List<Photo> bestThree(int age, List<Photo> moments, int base, [Way? way]) {
+  final months = monthsOf(age - 18, way: way), first = monthName(months.first.$1), end = monthName(months.last.$1);
   final all = [
     Photo(Snap.start, age, 0, null, age == 18
             ? const Say('1月。ひびの入ったコートから、1年が始まった。', 'January. The year began on a cracked old court.')
