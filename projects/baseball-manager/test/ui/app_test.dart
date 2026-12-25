@@ -14,6 +14,7 @@ import 'package:baseball_manager/game/path.dart';
 import 'package:baseball_manager/game/player.dart';
 import 'package:baseball_manager/game/traits.dart';
 import 'package:baseball_manager/game/tryout.dart';
+import 'package:baseball_manager/ui/clutch_screen.dart';
 import 'package:baseball_manager/ui/app.dart';
 import 'package:baseball_manager/ui/controller.dart';
 import 'package:baseball_manager/ui/history.dart';
@@ -40,15 +41,20 @@ Future<GameController> _start(WidgetTester t, {int seed = 1}) async {
   final c = GameController(rng: Random(seed));
   await t.pumpWidget(BaseballManagerApp(controller: c));
   await t.pumpAndSettle();
+  c.autoClutch = true; // 山場の画面は専用のテストで見る
   return c;
 }
 
 /// 決まった方針で、指定の状態になるまでロジックだけ進める。
-Game _until(bool Function(Game) stop, {int seed = 1, int? potential}) {
+/// 山場はおまかせで決めて止まらない(`clutch: true` なら、山場でも `stop` を見る)。
+Game _until(bool Function(Game) stop,
+    {int seed = 1, int? potential, bool clutch = false}) {
   final g = Game.newGame(
       name: 'テスト', role: Role.batter, rng: Random(seed), potential: potential);
   var steps = 0;
-  while (g.phase != Phase.retired && !stop(g)) {
+  while (g.phase != Phase.retired) {
+    if (!clutch) g.autoClutch();
+    if (stop(g)) break;
     if (++steps > 4000) fail('届かない');
     g.autoSpend();
     switch (g.phase) {
@@ -64,6 +70,15 @@ Game _until(bool Function(Game) stop, {int seed = 1, int? potential}) {
     }
   }
   return g;
+}
+
+/// 引退せずに `stop` まで届く選手を、何人か試して探す。
+Game _alive(bool Function(Game) stop) {
+  for (var s = 0; s < 40; s++) {
+    final g = _until(stop, seed: s, potential: 100);
+    if (g.phase != Phase.retired) return g;
+  }
+  fail('届いた選手がいない');
 }
 
 /// 結婚して引退した選手。プロで恋人がいるところまで進め、絆を満タンにして引退する
@@ -416,12 +431,6 @@ void _rankTests() {
       }
       await t.tap(find.byKey(const Key('act-train')));
       await t.pumpAndSettle();
-      // 決勝まで来たら、見せ場の作戦を選ぶ。
-      if (c.game!.phase == Phase.event &&
-          c.game!.pendingEvent!.id == 'final-moment') {
-        await t.tap(find.byKey(const Key('event-1')));
-        await t.pumpAndSettle();
-      }
       if (find.text('優勝!').evaluate().isNotEmpty) return;
       while (find.byKey(const Key('milestone-ok')).evaluate().isNotEmpty) {
         await t.tap(find.byKey(const Key('milestone-ok')));
@@ -1731,8 +1740,7 @@ void _rankTests() {
       });
       addTearDown(() => t.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null));
-      c.adopt(_until((g) => g.stage == Stage.pro && g.phase == Phase.term,
-          seed: 5, potential: 100));
+      c.adopt(_alive((g) => g.stage == Stage.pro && g.phase == Phase.term));
       await t.pumpAndSettle();
       await _tab(t, 'career');
       expect(find.byKey(const Key('money-card')), findsOneWidget);
@@ -1983,12 +1991,9 @@ void _rankTests() {
 
     testWidgets('経歴は種類で絞れ、成績の詳細は前後の年へ移れる', (t) async {
       final c = await _start(t);
-      c.adopt(_until(
-          (g) =>
-              g.records.where((r) => r.stage == Stage.pro).length >= 2 &&
-              g.phase == Phase.term,
-          seed: 5,
-          potential: 100));
+      c.adopt(_alive((g) =>
+          g.records.where((r) => r.stage == Stage.pro).length >= 2 &&
+          g.phase == Phase.term));
       await t.pumpAndSettle();
       final pro = c.game!.records.where((r) => r.stage == Stage.pro).toList();
       await t.tap(find.byKey(const Key('player-open')).first);
@@ -2281,33 +2286,84 @@ void _rankTests() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('決勝の見せ場: 見出しと3つの作戦が出て、選ぶと大会の結果が出る', (t) async {
+  testWidgets('試合の山場: 選ぶとひと呼吸おいて結果が出る。閉じるまで節目も知らせも出ない', (t) async {
     final c = await _start(t);
     Game? g;
     for (var sd = 0; sd < 60 && g == null; sd++) {
-      final x = _until(
-          (g) => g.phase == Phase.event && g.pendingEvent?.id == 'final-moment',
-          seed: sd,
-          potential: 100);
-      if (x.phase == Phase.event) g = x;
+      final x = _until((g) => g.pendingClutch != null,
+          seed: sd, potential: 100, clutch: true);
+      if (x.pendingClutch != null) g = x;
     }
     expect(g, isNotNull);
     c.adopt(g!);
     await t.pumpAndSettle();
-    await _dismissMilestones(t);
-    expect(find.text('決勝の見せ場'), findsOneWidget);
-    expect(find.textContaining('決勝、最終回'), findsOneWidget);
-    for (var i = 0; i < 3; i++) {
-      expect(find.byKey(Key('event-$i')), findsOneWidget);
-    }
-    expect(find.textContaining('パワー'), findsWidgets);
     final recs = g.records.length;
-    await t.tap(find.byKey(const Key('event-1')));
-    await t.pumpAndSettle();
-    await _dismissMilestones(t);
+    var guard = 0;
+    while (c.clutchOpen && guard++ < 12) {
+      if (c.clutchResult == null) {
+        for (final k in ['heading', 'situation', 'stake', 'tell']) {
+          expect(find.byKey(Key('clutch-$k')), findsOneWidget);
+        }
+        expect(find.byKey(const Key('event-2')), findsOneWidget);
+        await t.tap(find.byKey(const Key('event-1')));
+        await t.pump();
+        expect(find.byKey(const Key('clutch-pause')), findsOneWidget);
+        expect(find.byKey(const Key('event-1')), findsNothing);
+        await t.pump(ClutchScreen.pause);
+      } else {
+        expect(find.byKey(const Key('clutch-headline')), findsOneWidget);
+        expect(find.byKey(const Key('milestone-ok')), findsNothing);
+        expect(find.byKey(const Key('result-toast')), findsNothing);
+        await t.tap(find.byKey(const Key('clutch-next')));
+      }
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    }
+    expect(c.clutchOpen, isFalse);
     expect(c.game!.records.length, recs + 1);
-    expect(c.game!.pendingFinal, isNull);
-    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('試合の山場は、狭い画面・大きい文字でも溢れない(打者・投手)', (t) async {
+    SharedPreferences.setMockInitialValues({});
+    t.view.physicalSize = const Size(320, 900);
+    t.view.devicePixelRatio = 1.0;
+    t.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final role in [Role.batter, Role.pitcher]) {
+      final c = GameController(rng: Random(5));
+      await t.pumpWidget(BaseballManagerApp(key: ValueKey(role), controller: c));
+      await t.pumpAndSettle();
+      final g = Game.newGame(name: 'テスト', role: role, rng: Random(5));
+      while (g.pendingClutch == null) {
+        g.phase == Phase.event
+            ? g.resolveEvent(0)
+            : g.choose(Plan.train, abilitiesOf(role).first);
+      }
+      c.adopt(g);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: '${role.name} 選ぶ画面');
+      c.playClutch(0);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: '${role.name} 結果');
+    }
+  });
+
+  testWidgets('設定「試合の山場もおまかせ」なら、山場で止まらない', (t) async {
+    final c = await _start(t);
+    c.setFlags(autoClutch: false);
+    expect((await SaveStore().loadFlags()).autoClutch, isFalse);
+    c.setFlags(autoClutch: true);
+    expect((await SaveStore().loadFlags()).autoClutch, isTrue);
+    c.newGame('テスト', Role.batter);
+    for (var i = 0; i < 40 && c.game!.records.length < 3; i++) {
+      c.game!.phase == Phase.event ? c.chooseEvent(0) : c.act(Plan.train);
+      expect(c.clutchOpen, isFalse);
+      c.pending.clear();
+    }
+    expect(c.game!.records.length, 3);
+    expect(c.game!.log.any((l) => l.startsWith('山場「')), isTrue);
   });
 
   testWidgets('引退後の道: プロを引退すると5つの道が出て、選ぶと物語が出る(殿堂にも残る)', (t) async {

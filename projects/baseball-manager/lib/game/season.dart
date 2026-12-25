@@ -427,10 +427,16 @@ class Tournament {
 /// 勝ち抜き戦の1試合。
 class TournamentGame {
   const TournamentGame(
-      {required this.opponent, required this.won, required this.line});
+      {required this.opponent,
+      required this.won,
+      required this.line,
+      this.clutch});
   final int opponent;
   final bool won;
   final Line line;
+
+  /// 山場のあった試合なら、その一文(ログに出す)。
+  final String? clutch;
 }
 
 /// 自チームの強さ `teamLevel` で、`opponents` の順に戦う勝ち抜き戦。
@@ -465,135 +471,113 @@ Tournament playTournament(
       roundsWon: won, rounds: opponents.length, line: line, games: games);
 }
 
-/// 決勝の直前まで進めた途中経過。決勝で「見せ場の決断」を選べるように、決勝の勝ち負けだけ未決にしてある。
-/// (決勝の個人成績 `finalLine` は先に決めてあり、決断で変わるのは勝つ確率 `pWin` だけ)。
-class FinalMoment {
-  const FinalMoment({
-    required this.games,
-    required this.line,
-    required this.roundsWon,
-    required this.rounds,
-    required this.opponent,
-    required this.finalLine,
-    required this.pWin,
-  });
+/// アマの大会を、山場(`clutch.dart`)で止まりながら進める途中経過。保存できる。
+/// 山場になるのは、決勝と、それより前の1試合(`clutchAt`。先に負けそうな試合が来たら、そちら)。
+class TournamentRun {
+  TournamentRun({
+    required this.opponents,
+    required this.clutchAt,
+    List<TournamentGame>? games,
+    this.used = false,
+    this.current,
+  }) : games = games ?? [];
 
-  /// 決勝の前までの試合(全部勝っている)。
+  final List<int> opponents;
+  final int clutchAt;
   final List<TournamentGame> games;
-  final Line line;
-  final int roundsWon;
-  final int rounds;
-  final int opponent;
-  final Line finalLine;
-  final double pWin;
+
+  /// 決勝より前の山場を、もう使ったか。
+  bool used;
+
+  /// 山場で止まっている試合の、ここまでの個人成績。止まっていなければ null。
+  Line? current;
+
+  int get roundsWon => games.where((g) => g.won).length;
+
+  /// 次の(止まっているなら、いまの)試合の相手の強さ。
+  int get opponent => opponents[games.length];
+
+  /// 山場か大会の終わりまで進める。山場で止まったら、自動で決めたときの余裕(正なら勝ち)を返す。終わったら null。
+  double? advance(Player p,
+      {required int teamLevel,
+      required Random rng,
+      int condition = 50,
+      int facedBase = _pitcherFaced}) {
+    while (roundsWon == games.length && games.length < opponents.length) {
+      final g = playGame(p, opponent, rng, facedBase: facedBase);
+      final pWin = (0.5 +
+              (teamLevel - opponent) / 100 +
+              (g.rating - 50) / 200 +
+              (condition + matchBonus(p) - 50) / 500)
+          .clamp(0.0, 1.0);
+      final roll = rng.nextDouble();
+      final margin = isShutout(g) ? 1.0 : pWin - roll;
+      final last = games.length == opponents.length - 1;
+      if (last || !used && (games.length == clutchAt || margin <= 0)) {
+        if (!last) used = true;
+        current = g;
+        return margin;
+      }
+      settle(g, margin > 0);
+    }
+    return null;
+  }
+
+  /// 試合の結果を決めて、次へ進めるようにする。
+  void settle(Line line, bool won, {String? clutch}) {
+    games.add(TournamentGame(
+        opponent: opponent, won: won, line: line, clutch: clutch));
+    current = null;
+  }
+
+  Tournament get result => Tournament(
+      roundsWon: roundsWon,
+      rounds: opponents.length,
+      line: games.fold(const Line(), (a, g) => a + g.line),
+      games: games);
 
   Map<String, dynamic> toJson() => {
+        'opponents': opponents,
+        'clutchAt': clutchAt,
+        'used': used,
+        'current': current?.toJson(),
         'games': [
           for (final g in games)
-            {'opponent': g.opponent, 'won': g.won, 'line': g.line.toJson()}
+            {
+              'opponent': g.opponent,
+              'won': g.won,
+              'line': g.line.toJson(),
+              if (g.clutch != null) 'clutch': g.clutch,
+            }
         ],
-        'line': line.toJson(),
-        'roundsWon': roundsWon,
-        'rounds': rounds,
-        'opponent': opponent,
-        'finalLine': finalLine.toJson(),
-        'pWin': pWin,
       };
 
-  factory FinalMoment.fromJson(Map<String, dynamic> j) => FinalMoment(
-        games: [
-          for (final g in (j['games'] as List? ?? const []))
-            TournamentGame(
-              opponent: ((g as Map)['opponent'] as num).toInt(),
-              won: g['won'] == true,
-              line: Line.fromJson((g['line'] as Map).cast<String, dynamic>()),
-            )
-        ],
-        line: Line.fromJson((j['line'] as Map).cast<String, dynamic>()),
-        roundsWon: (j['roundsWon'] as num).toInt(),
-        rounds: (j['rounds'] as num).toInt(),
-        opponent: (j['opponent'] as num).toInt(),
-        finalLine:
-            Line.fromJson((j['finalLine'] as Map).cast<String, dynamic>()),
-        pWin: (j['pWin'] as num).toDouble(),
-      );
-}
-
-/// `playTournamentToFinal` の結果。決勝まで進んだら `moment`(決勝は未決)、そこで負けていたら `done`。
-class TournamentProgress {
-  const TournamentProgress({this.done, this.moment});
-  final Tournament? done;
-  final FinalMoment? moment;
-}
-
-/// `playTournament` と同じ順で、**決勝の勝ち負けの手前まで**進める。
-/// 決勝より前で負ければ、その結果(`done`)を返す。決勝まで来たら `moment`。
-TournamentProgress playTournamentToFinal(
-  Player p, {
-  required int teamLevel,
-  required List<int> opponents,
-  required Random rng,
-  int condition = 50,
-  int facedBase = _pitcherFaced,
-}) {
-  var line = const Line();
-  var won = 0;
-  final games = <TournamentGame>[];
-  for (var i = 0; i < opponents.length; i++) {
-    final opp = opponents[i];
-    final g = playGame(p, opp, rng, facedBase: facedBase);
-    final pWin = (0.5 +
-            (teamLevel - opp) / 100 +
-            (g.rating - 50) / 200 +
-            (condition + matchBonus(p) - 50) / 500)
-        .clamp(0.0, 1.0);
-    if (i == opponents.length - 1) {
-      // 決勝: 勝ち負けは、見せ場の決断のあとで決める。
-      return TournamentProgress(
-        moment: FinalMoment(
-          games: games,
-          line: line,
-          roundsWon: won,
-          rounds: opponents.length,
-          opponent: opp,
-          finalLine: g,
-          pWin: pWin,
-        ),
-      );
-    }
-    line += g;
-    final roll = rng.nextDouble();
-    final win = isShutout(g) || roll < pWin;
-    games.add(TournamentGame(opponent: opp, won: win, line: g));
-    if (!win) {
-      return TournamentProgress(
-          done: Tournament(
-              roundsWon: won,
-              rounds: opponents.length,
-              line: line,
-              games: games));
-    }
-    won++;
+  /// 1.1.0 までの「決勝の見せ場」の途中経過(`rounds` / `opponent` / `finalLine`)も読める。
+  factory TournamentRun.fromJson(Map<String, dynamic> j) {
+    Line line(Object? v) =>
+        Line.fromJson((v as Map?)?.cast<String, dynamic>() ?? {});
+    final games = [
+      for (final g in (j['games'] as List? ?? const []))
+        TournamentGame(
+          opponent: ((g as Map)['opponent'] as num).toInt(),
+          won: g['won'] == true,
+          line: line(g['line']),
+          clutch: g['clutch'] as String?,
+        )
+    ];
+    final cur = j['current'] ?? j['finalLine'];
+    return TournamentRun(
+      opponents: [
+        for (final o in (j['opponents'] as List? ??
+            [...games.map((g) => g.opponent), j['opponent']]))
+          (o as num).toInt()
+      ],
+      clutchAt: (j['clutchAt'] as num?)?.toInt() ?? 0,
+      used: j['used'] != false,
+      games: games,
+      current: cur == null ? null : line(cur),
+    );
   }
-  // 試合が無い(通常は無い)。
-  return TournamentProgress(
-      done: Tournament(
-          roundsWon: won, rounds: opponents.length, line: line, games: games));
-}
-
-/// 決勝を決める。`bonus` は見せ場の決断で変わる勝つ確率(足し算)。無失点の登板は負けない(`isShutout`)。
-Tournament finishFinal(FinalMoment m, double bonus, Random rng) {
-  final roll = rng.nextDouble();
-  final win = isShutout(m.finalLine) || roll < (m.pWin + bonus).clamp(0.0, 1.0);
-  return Tournament(
-    roundsWon: m.roundsWon + (win ? 1 : 0),
-    rounds: m.rounds,
-    line: m.line + m.finalLine,
-    games: [
-      ...m.games,
-      TournamentGame(opponent: m.opponent, won: win, line: m.finalLine),
-    ],
-  );
 }
 
 /// プロのシーズン(リーグ戦)。
@@ -653,6 +637,21 @@ class LeagueProgress {
   /// 暫定の順位(いまの勝率から)。
   int get rank => leagueRank(winPct);
 
+  LeagueProgress operator +(LeagueProgress o) => LeagueProgress(
+      games: games + o.games,
+      wins: wins + o.wins,
+      losses: losses + o.losses,
+      line: line + o.line,
+      missed: missed + o.missed);
+
+  /// `from` 試合目から始めたぶんだけの途中経過(試合数を、進めた数に直す)。
+  LeagueProgress since(int from) => LeagueProgress(
+      games: games - from,
+      wins: wins,
+      losses: losses,
+      line: line,
+      missed: missed);
+
   LeagueSeason toSeason() => LeagueSeason(
       games: games, wins: wins, losses: losses, line: line, missed: missed);
 
@@ -696,17 +695,15 @@ LeagueProgress playLeagueChunk(
       missed++;
       continue;
     }
-    final starts = p.role != Role.batter && g % startInterval == 0;
-    final game = playGame(p, opp, rng,
-        bat: true, pitch: starts, facedBase: 27);
-    final pWin = (0.5 +
-            (teamLevel - opp) / 100 +
-            (game.rating - 50) / 400 +
-            (condition + matchBonus(p) - 50) / 800)
-        .clamp(0.0, 1.0);
-    final won = rng.nextDouble() < pWin;
+    final (line: game, :margin) = playLeagueGame(p,
+        game: g,
+        teamLevel: teamLevel,
+        opponent: opp,
+        rng: rng,
+        condition: condition);
+    final won = margin > 0;
     won ? wins++ : losses++;
-    line += starts ? decidedStart(game, won) : game;
+    line += game.starts > 0 ? decidedStart(game, won) : game;
   }
   return LeagueProgress(
       games: prog.games + count,
@@ -714,6 +711,27 @@ LeagueProgress playLeagueChunk(
       losses: losses,
       line: line,
       missed: missed);
+}
+
+/// シーズンの1試合を、勝ち負けの手前まで進める(山場の試合)。`margin` は正なら勝ちの余裕。
+({Line line, double margin}) playLeagueGame(
+  Player p, {
+  required int game,
+  required int teamLevel,
+  required int opponent,
+  required Random rng,
+  int condition = 50,
+}) {
+  final line = playGame(p, opponent, rng,
+      bat: true,
+      pitch: p.role != Role.batter && game % startInterval == 0,
+      facedBase: 27);
+  final pWin = (0.5 +
+          (teamLevel - opponent) / 100 +
+          (line.rating - 50) / 400 +
+          (condition + matchBonus(p) - 50) / 800)
+      .clamp(0.0, 1.0);
+  return (line: line, margin: pWin - rng.nextDouble());
 }
 
 /// 5回(15アウト)以上投げて無失点(完封に近い登板)か。勝ち抜き戦では、この試合はチームも負けない
@@ -751,17 +769,15 @@ LeagueSeason playLeagueSeason(
   var wins = 0, losses = 0;
   for (var g = 0; g < games; g++) {
     final opp = opponents[g % opponents.length];
-    final starts = p.role != Role.batter && g % startInterval == 0;
-    final game = playGame(p, opp, rng,
-        bat: true, pitch: starts, facedBase: 27);
-    final pWin = (0.5 +
-            (teamLevel - opp) / 100 +
-            (game.rating - 50) / 400 +
-            (condition + matchBonus(p) - 50) / 800)
-        .clamp(0.0, 1.0);
-    final won = rng.nextDouble() < pWin;
+    final (line: game, :margin) = playLeagueGame(p,
+        game: g,
+        teamLevel: teamLevel,
+        opponent: opp,
+        rng: rng,
+        condition: condition);
+    final won = margin > 0;
     won ? wins++ : losses++;
-    line += starts ? decidedStart(game, won) : game;
+    line += game.starts > 0 ? decidedStart(game, won) : game;
   }
   return LeagueSeason(games: games, wins: wins, losses: losses, line: line);
 }

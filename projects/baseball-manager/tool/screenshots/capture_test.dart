@@ -26,7 +26,7 @@ import 'dart:ui' as ui;
 
 import 'package:baseball_manager/game/after_career.dart';
 import 'package:baseball_manager/game/career.dart';
-import 'package:baseball_manager/game/final_moment.dart';
+import 'package:baseball_manager/game/clutch.dart';
 import 'package:baseball_manager/game/game.dart';
 import 'package:baseball_manager/game/life.dart';
 import 'package:baseball_manager/game/path.dart';
@@ -232,8 +232,7 @@ Game _until(bool Function(Game) stop,
         g.choose(g.condition.fatigue >= 60 ? Plan.rest : Plan.train,
             mainAbilitiesOf(g.player.role)[guard % 3]);
       case Phase.event:
-        if (g.pendingEvent!.id == finalMomentId && stop(g)) return g;
-        g.resolveEvent(g.pendingEvent!.id == finalMomentId ? 1 : 0);
+        g.pendingClutch != null ? g.autoClutch() : g.resolveEvent(0);
       case Phase.pathChoice:
         g.chooseRoute(Course.university);
       case Phase.retired:
@@ -297,14 +296,12 @@ void main() {
     for (var s = 0; s < 80 && fin == null; s++) {
       final g = _until(
           (g) =>
-              g.phase == Phase.event &&
-              g.pendingEvent?.id == finalMomentId &&
+              g.pendingClutch?.scene == ClutchScene.behind &&
+              g.pendingClutch!.heading.contains('決勝') &&
               g.player.age >= 16,
           seed: s,
           potential: 100);
-      if (g.phase == Phase.event &&
-          g.pendingEvent?.id == finalMomentId &&
-          g.player.age >= 16) {
+      if (g.pendingClutch != null) {
         fin = g;
       }
     }

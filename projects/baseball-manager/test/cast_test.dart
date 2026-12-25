@@ -333,6 +333,7 @@ void main() {
       final before = g.log.length;
       g.choose(Plan.train, Ability.contact);
       if (g.log.skip(before).any((l) => l.contains('友情タッグ'))) tagged++;
+      g.autoClutch();
       if (g.phase == Phase.event) g.resolveEvent(0);
     }
     expect(tagged, greaterThan(0));

@@ -55,12 +55,8 @@ const missionImageAsset = 'assets/images/ms_mission.jpg';
 const finalMomentImageAsset = 'assets/images/ev_final.jpg';
 const tryoutImageAsset = 'assets/images/ev_tryout.jpg';
 
-/// 出来事の札に添える絵と、読み上げの説明。山場(決勝の見せ場・戦力外通告)だけ。
+/// 出来事の札に添える絵と、読み上げの説明。戦力外通告だけ。
 (String, String)? eventImageOf(String id) => switch (id) {
-      'final-moment' => (
-          finalMomentImageAsset,
-          '夕暮れの満員の球場。マウンドの投手が帽子のつばに手をやり、打者と向き合う'
-        ),
       'tryout' => (
           tryoutImageAsset,
           '冬の夕方、誰もいない球場のスタンドにひとり座る選手の後ろ姿。足元にバッグとグローブ'

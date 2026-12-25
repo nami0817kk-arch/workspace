@@ -29,6 +29,7 @@ import 'art/scene.dart';
 import 'art/badge_icon.dart';
 import 'art/story_image.dart';
 import 'admin_screen.dart';
+import 'clutch_screen.dart';
 import 'controller.dart';
 import 'home_screen.dart' show showAdminToggled;
 import '../game/after_career.dart';
@@ -108,6 +109,10 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (controller.clutchOpen) {
+      _tab = 0;
+      return ClutchScreen(controller: controller, game: game);
+    }
     if (game.phase == Phase.retired) {
       return EndingView(controller: controller, game: game);
     }
@@ -1848,7 +1853,6 @@ class _AfterPathCard extends StatelessWidget {
 String _eventKind(String id, Stage stage) {
   if (id.startsWith('kid-')) return '幼少期の分かれ道';
   if (id.startsWith('turn-')) return '${stageLabel(stage)}の分かれ道';
-  if (id == 'final-moment') return '決勝の見せ場';
   if (id == 'tryout') return '戦力外通告';
   return '出来事';
 }
