@@ -264,7 +264,7 @@ for k in range(12):
 
 HIDE = IR + AL + RACK + [TOP, LOW, neck, BIT, ATOP, ALOW, aneck, MUD, TV, PRB, LID] + [a for w in ARW for a in w[:2]]
 SINGLE = [w[0] for w in SPK + CHIP + RUB + CRK] + [F2, BP] + BJ
-SUN0 = tuple(sun.rotation_euler)
+SUN0, SUNC = tuple(sun.rotation_euler), tuple(sun.data.color)
 
 
 def tear(s, cut, z0):
@@ -289,8 +289,23 @@ def tear(s, cut, z0):
     return q
 
 
-def pose(k, u, s, d, at):
-    for o in HIDE:
+# ---- バレーボール(太さ 21cm の見当) ----
+BALL = empty("ball")
+bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=128, radius=1.18)
+_b = bpy.context.object
+_b.parent = BALL
+bpy.ops.object.shade_smooth()
+for c in ((.86, .86, .82), (.85, .55, .03), (.03, .09, .38), (.05, .05, .06)):
+    _b.data.materials.append(flat("ball" + str(c), c, .5))
+for q in _b.data.polygons:                                       # 6 つの面に 3 本ずつの帯。境は黒いつなぎ目
+    c = q.center
+    ax_ = max(range(3), key=lambda i: abs(c[i]))
+    w_, v_ = (c[(ax_ + 1) % 3] / abs(c[ax_]) + 1) * 1.5, abs(c[(ax_ + 2) % 3] / c[ax_])
+    q.material_index = 3 if min(w_ % 1, 1 - w_ % 1) < .035 or v_ > .977 else (1, 0, 2)[min(2, int(w_))]
+
+
+def reset():
+    for o in HIDE + [BALL]:
         show(o, False)
     for o in SINGLE:
         o.hide_render = True
@@ -298,6 +313,9 @@ def pose(k, u, s, d, at):
     glow.data.energy, glow.data.color = 0, (1, .42, .12)
     sun.rotation_euler, sun.data.energy = SUN0, 3.6
     BIT.rotation_euler, BIT.scale = (0, 0, 0), (1, 1, 1)
+
+
+def base(k, u, s, d, at):
     zb, e = DEEP + .10, ease(u)
     if k == 0:                                                   # 空から穴へ飛びこみ、底まで一気に下りる
         string(AL, 0)
@@ -333,7 +351,7 @@ def pose(k, u, s, d, at):
         string(AL, 0)
         mud(-14, s + 3)
         z = -26
-        e1, e2 = ease(s / .5), ease((s - at["押す力は"]) / .4)
+        e1, e2 = ease(s / .5), ease((s - .35) / .4)
         for big_, sm, sd, dz in ARW:
             show(big_, True)
             show(sm, e2 > .02)
@@ -365,7 +383,7 @@ def pose(k, u, s, d, at):
     elif k == 7:                                                 # 引くと、ちぎれる
         z0 = MZ - 2
         rubble(9, z0 + 3, z0 - 6.2, 0, 0, 90, 1)
-        q = tear(s, at["ちぎれます"], z0)
+        q = tear(s, at["ちぎれて"], z0)
         look((-4.2 + 2.2 * u, -8.4 + 1.2 * e, z0 + 1.8 - 1.2 * u), (0, .5, z0 - .2), 34, 420)
     elif k == 8:                                                 # 落ちて、底に残る。長い管を、下から上へ見上げていく
         show(ALOW, True)
@@ -391,7 +409,7 @@ def pose(k, u, s, d, at):
         tip = DEEP + .5
         side(tip, s)
         chips(s, bx(tip), tip)
-        h = ease((s - at["底は"] + .2) / 1.0)
+        h = ease((s - at.get("熱です", 9)) / .8)
         glow.location, glow.data.energy, glow.data.color = (bx(tip), -1.5, tip + .3), 120 + 1300 * h * (1 + .08 * math.sin(s * 17)), (1, .30, .07)
         sun.data.energy = 3.6 - 2.6 * h
         look((bx(tip) - 3.4 + 3.0 * u, -9.0 + 2.0 * e, tip + 3.4 - 1.0 * e), (bx(tip), .5, tip + 1.5), 34, 460 - 330 * h)
@@ -417,7 +435,7 @@ def pose(k, u, s, d, at):
         sun.data.energy = 1.2 + 2.6 * (.5 + .5 * math.cos(a))
         look(lerp((12, -22, 4), (15.5, -29, 10), e), lerp((1.8, 1, 2.5), (2.4, 1, 4.6), e), 34, 420)
     else:                                                        # 底から地上へもどり、ふたがしまる
-        tt = at["終わりました"]
+        tt = at["止まったのです"]
         w_ = ease(s / (tt - .1))
         show(LID, True)
         f_ = min(1, max(0, (s - tt + .35) / .35))
@@ -426,3 +444,135 @@ def pose(k, u, s, d, at):
         z = -40 * (1 - w_) + 1.0 * w_
         q = max(0, s - tt)
         look((-3.0 + 7 * w_ + sh, -10.5 - 2.5 * w_ - 2.4 * q, z + 2.2 * w_ + .9 * q + sh), (0, .8, z + .4 * w_ + .5 * q), 32, 560 - 200 * w_)
+
+
+def turn(s, zb):
+    """底で刃を回す。"""
+    string(AL, 0)
+    for o in AL:
+        show(o, False)
+    for k_, o in enumerate(AL[:5]):
+        o.location, o.rotation_euler = (0, cy, zb + 3.4 + PL * (k_ + 1)), (0, 0, 0)
+        show(o, True)
+    show(BIT, True)
+    BIT.location = (0, cy, zb)
+    spin(s)
+
+
+def new(k, u, s, d, at):
+    zb, e = DEEP + .10, ease(u)
+    if k == "why":                                               # 止まった刃から、カメラが離れて、下の岩を見せる
+        turn(0, zb)
+        look((2.6 - 2.2 * u, -8.6 - 3.4 * e, zb + 2.2 - 1.2 * e), (0, .5, zb + 1.0 - 2.0 * e), 32, 460)
+    elif k == "place":                                           # 塔のまわりを回る
+        string(AL, 0)
+        look(lerp((-17, -25, 7), (-5, -28, 9), e), (0, 2, 6.6), 32, 420)
+    elif k == "down":                                            # 地面の下へ
+        string(AL, 0)
+        z = 5 - 27 * e
+        look((5 - 4 * u, -15, z + 1.5), (0, .5, z - .5), 32, 560)
+    elif k == "ball":                                            # バレーボールが、穴にすっぽり入る
+        show(TV, True)
+        show(tvp, False)
+        TVM.data.vertices.foreach_set("co", tvset(0).ravel())
+        TVM.data.update()
+        show(BALL, True)
+        t0 = at["入るくらい"]
+        h = 1.9 + .12 * math.sin(s * 3) if s < t0 else max(-1.0, 1.9 - 9 * (s - t0) ** 2)
+        BALL.location, BALL.rotation_euler = (0, -70, 60 + h), (.5 + .5 * min(s, t0), .3, .4 * min(s, t0))
+        look((-3.0 + 2.0 * u, -70 - 6.2 + 1.4 * e, 60 + 8.6 - .8 * e), (0, -70, 60.3), 34, 300)
+    elif k == "bit":                                             # 刃が岩をけずって進む
+        z = zb + 3.2 * (1 - u)
+        turn(s, z)
+        chips(s, 0, z)
+        glow.location, glow.data.energy = (0, -.8, z + .2), 160
+        look((-3.6 + 4.2 * u, -8.8 + 1.4 * e, z + 3.2 - 1.0 * e), (0, .5, z + 1.5), 33, 460)
+    elif k == "add":                                             # 塔の下で、管が上からおりてきて、つながり、いっしょに下がる
+        t0 = at["上から"]
+        w_ = ease((s - t0 + .2) / .7)
+        dn = PL * ease((s - t0 - .55) / (d - t0 - .6))
+        string(AL, 2.4 + 0 - dn)
+        for o in AL:
+            show(o, True)
+        o = RACK[0]
+        show(o, True)
+        o.scale, o.location, o.rotation_euler = (1.48, 1.48, 1), (0, cy, 3.0 + PL + 8 * (1 - w_) - dn), (0, 0, 0)
+        look((7 - 3 * u, -16 + 1.5 * e, 4.6), (0, .8, 2.6 - .8 * e), 32, 420)
+    elif k == "push":                                            # まわりの岩が、穴を押す
+        string(AL, 0)
+        z = -26
+        e1 = ease(s / .5)
+        for big_, _, sd, dz in ARW:
+            show(big_, True)
+            big_.location, big_.rotation_euler = (sd * (1.25 + 4 * (1 - e1) + .16 * math.sin(s * 9)), -.55, z + dz), (0, 0, 0 if sd < 0 else math.pi)
+        look((3.0 - 3.0 * u, -15.6 + 1.6 * e, z + 1.6), (0, .2, z), 32, 620)
+    elif k == "heap":                                            # かけらが、管のまわりにたまっていく
+        z0 = MZ - 6
+        for k_, o in enumerate(AL):
+            o.location, o.rotation_euler = (0, cy, z0 + 4.2 + PL * (3 - k_)), (0, 0, 0)
+            show(o, k_ < 8)
+        rubble(s, z0 + 5.5, z0 - 1.2, d * .5)
+        look((-4.0 + 2.6 * u, -9.6 + .8 * e, z0 + 3.4 - 1.4 * e), (0, .5, z0 + 1.6 - 1.0 * e), 33, 460)
+    elif k == "jerk":                                            # 夕方の塔。引いても、管が上がってこない
+        pull = .5 * max(0, math.sin(s * 7)) ** 2 * ease(s - .3)
+        string(AL, 1.2 + pull)
+        for o in AL:
+            show(o, True)
+        sun.data.energy, sun.data.color = 2.4, (1, .72, .48)
+        look((-7 + 3 * u + .04 * math.sin(s * 40) * pull, -15.5 + 1.5 * e, 4.8), (0, .8, 1.6), 32, 420)
+    elif k == "fall":                                            # ちぎれた管が底に落ちる
+        show(ALOW, True)
+        t = min(s, .35)
+        ALOW.location, ALOW.rotation_euler = (.05, cy, DEEP + 28.4 + 5 * (1 - (t / .35) ** 2)), (.006, .01, .3)
+        rubble(9, 0, DEEP + .4, 0, 0, 90, 1)
+        sh = .10 * math.sin(s * 60) * (s > .35) * math.exp(-(s - .35) * 5)
+        look((-3.8 + 2 * u + sh, -10.6, DEEP + 4.6 + sh), (0, .5, DEEP + 3.4), 32, 520)
+    elif k == "tall":                                            # 長い管を、下から上へ
+        show(ALOW, True)
+        ALOW.location, ALOW.rotation_euler = (.05, cy, DEEP + 28.4), (.006, .01, .3)
+        rubble(9, 0, DEEP + .4, 0, 0, 90, 1)
+        z = DEEP + 3.4 + 26 * ease(u * 1.06)
+        look((-1.8 + 4 * u, -10.6 - 2 * math.sin(u * math.pi), z + .8), (0, .5, z), 32, 540)
+    elif k == "grab":                                            # 上から管を当てて、引っかけようとするが、すべる
+        zt = DEEP + 28.4
+        show(ALOW, True)
+        ALOW.location, ALOW.rotation_euler = (.05, cy, zt), (.006, .01, .3)
+        show(ATOP, True)
+        hit = abs(math.sin(s * 2.6)) ** .7
+        ATOP.location = (.06 * math.sin(s * 31) * (hit < .3), cy, zt + 2.5 + 2.0 * hit)
+        look((3.4 - 3.0 * u, -9.2 + 1.0 * e, zt + 2.4), (0, .5, zt + 1.6), 33, 440)
+    elif k == "up":                                              # 底から 7km へもどる
+        show(ALOW, True)
+        ALOW.location, ALOW.rotation_euler = (.05, cy, DEEP + 28.4 - 4.5), (.006, .01, .3)
+        z = DEEP + 6 + (ZJ - 1 - DEEP - 6) * ease(u * 1.05)
+        look((2.4 - 2 * u, -12, z - .8), (0, .5, z + .4), 32, 540)
+    elif k == "both":                                            # くずれる壁と、熱
+        turn(s, zb)
+        rubble(s, zb + 8.5, zb + 2.4, d * .7, .25)
+        h = ease((s - at["道具は"]) / .6)
+        glow.location, glow.data.energy, glow.data.color = (0, -1.5, zb + .3), 120 + 1000 * h, (1, .30, .07)
+        sun.data.energy = 3.6 - 2.2 * h
+        look((4.0 - 3.4 * u, -10.2 + 1.2 * e, zb + 4.6 - 1.2 * e), (0, .5, zb + 3.0 - .4 * e), 33, 460 - 260 * h)
+    elif k == "days":                                            # 遠くから。日が何度もめぐり、管だけが上がり下がりする
+        c = u * 3
+        ph = .5 - .5 * math.cos(c * 2 * math.pi)
+        string(AL, 30 * ph)
+        a = c * 2 * math.pi
+        sun.rotation_euler = (math.radians(50), math.radians(66) * math.sin(a), math.radians(-30))
+        sun.data.energy = .9 + 2.9 * (.5 + .5 * math.cos(a))
+        look(lerp((-9, -30, 7), (-15, -40, 9), e), lerp((0, 1, 1), (0, 1, -3), e), 32, 460)
+
+
+ORDER = [0, "why", "place", "down", "ball", "bit", "add", 1, 2, "push", 3, 4, "heap", 6, "jerk", 7, "fall", "tall", "grab", "up", 9, 10, "bottom", 11, 12, "both", 13, "days", 14]
+
+
+def pose(k, u, s, d, at):
+    reset()
+    sun.data.color = SUNC
+    k = ORDER[k]
+    if k == "bottom":                                            # 横の穴が底に着く。熱くなる前
+        base(11, u * .5, s, d, {})
+    elif isinstance(k, str):
+        new(k, u, s, d, at)
+    else:
+        base(k, .5 + u * .5 if k == 11 else u, s, d, at)
