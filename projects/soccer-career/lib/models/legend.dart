@@ -16,7 +16,11 @@ import 'challenge.dart';
 import 'club_bond.dart';
 import 'competition.dart';
 import 'life.dart';
+import 'crossroad.dart';
+import 'entourage.dart';
+import 'highlight.dart';
 import 'look.dart';
+import 'origin.dart';
 import 'reputation.dart';
 import 'traits.dart';
 
@@ -102,6 +106,10 @@ class Legend {
     this.peakAge = 0,
     this.clubId = '',
     this.home,
+    this.highlights = const [],
+    this.origin,
+    this.rival,
+    this.whatIf,
     required this.look,
     required this.squadNumber,
     required this.secondCareer,
@@ -119,6 +127,15 @@ class Legend {
 
   /// 背番号を永久欠番にしたクラブ（2.0）。無ければ null。
   final ClubBond? home;
+
+  /// 記録映像の材料（2.0）。それより前に引退した選手には無く、
+  /// 残った数字だけの短い版になる。
+  final List<Highlight> highlights;
+  final Origin? origin;
+  final Rival? rival;
+
+  /// 「もしもの人生」なら、その分かれ道。**点・歴代の記録・挑戦には数えない。**
+  final Crossroad? whatIf;
 
   /// 引退した年と、そのときの年齢。
   final int retiredYear;
@@ -238,6 +255,10 @@ class Legend {
       home: state.bonds
           .where((b) => b.has(ClubMoment.number))
           .firstOrNull,
+      highlights: Highlight.pick(state.highlights),
+      origin: state.origin,
+      rival: state.rival,
+      whatIf: state.whatIf,
       positionLabel: state.player.positionLabel,
       retiredYear: state.year,
       retiredAge: state.player.age,
@@ -287,6 +308,10 @@ class Legend {
     'name': name,
     'clubId': clubId,
     'home': home?.toJson(),
+    'highlights': [for (final h in highlights) h.toJson()],
+    'origin': origin?.name,
+    'rival': rival?.toJson(),
+    'whatIf': whatIf?.toJson(),
     'positionLabel': positionLabel,
     'retiredYear': retiredYear,
     'retiredAge': retiredAge,
@@ -320,6 +345,13 @@ class Legend {
     name: json['name'] as String? ?? tr('名無し', 'Unnamed'),
     clubId: json['clubId'] as String? ?? '',
     home: ClubBond.fromJson(json['home']),
+    highlights: [
+      for (final h in (json['highlights'] as List? ?? const []))
+        ?Highlight.fromJson(h),
+    ],
+    origin: Origin.parse(json['origin']),
+    rival: Rival.fromJson(json['rival'] as Map<String, dynamic>?),
+    whatIf: Crossroad.fromJson(json['whatIf']),
     positionLabel: json['positionLabel'] as String? ?? '',
     retiredYear: json['retiredYear'] as int? ?? 0,
     retiredAge: json['retiredAge'] as int? ?? 0,
@@ -392,11 +424,38 @@ class Hall {
   /// 残しておく数。端末の保存領域を無限には使わない。
   static const int keep = 40;
 
-  Hall add(Legend legend, {int points = 0}) => Hall(
-    legends: [legend, ...legends].take(keep).toList(),
-    cleared: {...cleared, ...challengesOf(legend).map((c) => c.name)},
-    legacyPoints: legacyPoints + points,
-  );
+  /// あふれたら**もしもの人生から先に**落とす。本当の人生を押し出さない。
+  Hall add(Legend legend, {int points = 0}) {
+    final next = [legend, ...legends];
+    if (next.length > keep) {
+      final at = next.lastIndexWhere((l) => l.whatIf != null);
+      next.removeAt(at > 0 ? at : next.length - 1);
+    }
+    return Hall(
+      legends: next,
+      cleared: {
+        ...cleared,
+        if (legend.whatIf == null) ...challengesOf(legend).map((c) => c.name),
+      },
+      legacyPoints: legacyPoints + points,
+    );
+  }
+
+  /// 引退した後の選び直しを写す。同じ人生の記録が無ければ何もしない。
+  Hall rewrite(Legend legend) {
+    final at = legends.indexWhere(
+      (l) =>
+          l.name == legend.name &&
+          l.retiredYear == legend.retiredYear &&
+          l.whatIf?.label == legend.whatIf?.label,
+    );
+    if (at < 0) return this;
+    return Hall(
+      legends: [...legends]..[at] = legend,
+      cleared: cleared,
+      legacyPoints: legacyPoints,
+    );
+  }
 
   /// 次の選手に乗るポテンシャルの上乗せ。
   int get potentialBonus => Formulas.legacyPotentialBonus(legacyPoints);
@@ -438,6 +497,9 @@ class Hall {
       for (var i = 0; i < legends.length; i++)
         if (i != index) legends[i],
     ],
+    // 記録を1つ消しても、達成と点は消えない。
+    cleared: cleared,
+    legacyPoints: legacyPoints,
   );
 
   bool get isEmpty => legends.isEmpty;
@@ -446,9 +508,10 @@ class Hall {
   ///
   /// **記録を持っていない項目は出さない**（0ゴールの「歴代最多」は的にならない）。
   List<HallRecord> get records {
-    if (legends.isEmpty) return const [];
+    final real = legends.where((l) => l.whatIf == null);
+    if (real.isEmpty) return const [];
     HallRecord? best(String label, String unit, int Function(Legend) of) {
-      final top = legends.reduce((a, b) => of(a) >= of(b) ? a : b);
+      final top = real.reduce((a, b) => of(a) >= of(b) ? a : b);
       final value = of(top);
       if (value <= 0) return null;
       return HallRecord(
@@ -473,7 +536,7 @@ class Hall {
   /// その選手が持っている歴代の記録。引退した直後に「更新した」と言うため。
   List<HallRecord> recordsHeldBy(Legend legend) => [
     for (final r in records)
-      if (r.holder == legend.name) r,
+      if (legend.whatIf == null && r.holder == legend.name) r,
   ];
 
   /// 次のキャリアで、その役に据えられる選手。
@@ -483,7 +546,7 @@ class Hall {
   /// 「さっき引退させた選手」が出る確率が 1/40 になって、繋がりが感じられない。
   Legend? castFor(bool Function(Legend) fits) {
     for (final legend in legends) {
-      if (fits(legend)) return legend;
+      if (legend.whatIf == null && fits(legend)) return legend;
     }
     return null;
   }

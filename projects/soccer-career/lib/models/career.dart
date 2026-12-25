@@ -15,6 +15,7 @@ import '../game/cups.dart';
 import '../game/national.dart';
 import 'development.dart';
 import 'highlight.dart';
+import 'crossroad.dart';
 import 'origin.dart';
 import 'entourage.dart';
 import 'life.dart';
@@ -258,6 +259,7 @@ class CareerState {
     this.origin,
     this.originGoalMet = false,
     this.originClubId = '',
+    this.whatIf,
     this.highlights = const [],
     this.bonds = const [],
     this.worldCup,
@@ -586,6 +588,9 @@ class CareerState {
 
   /// 自分を落としたクラブ。[Origin.released] のときだけ入る。
   final String originClubId;
+
+  /// 「もしもの人生」なら、生き直している分かれ道（2.0）。ふつうは null。
+  Crossroad? whatIf;
 
   /// 名場面。引退の記録映像はここから作る（2.0）。
   List<Highlight> highlights;
@@ -1059,6 +1064,7 @@ class CareerState {
     'origin': origin?.name,
     'originGoalMet': originGoalMet,
     'originClubId': originClubId,
+    'whatIf': whatIf?.toJson(),
     'highlights': [for (final h in highlights) h.toJson()],
     'bonds': [for (final b in bonds) b.toJson()],
     'worldCup': worldCup?.toJson(),
@@ -1236,6 +1242,7 @@ class CareerState {
       origin: Origin.parse(json['origin']),
       originGoalMet: json['originGoalMet'] as bool? ?? false,
       originClubId: json['originClubId'] as String? ?? '',
+      whatIf: Crossroad.fromJson(json['whatIf']),
       highlights: [
         for (final raw in (json['highlights'] as List? ?? const []))
           ?Highlight.fromJson(raw),

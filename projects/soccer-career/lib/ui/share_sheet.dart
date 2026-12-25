@@ -18,18 +18,32 @@ Future<void> showShareSheet(
   BuildContext context, {
   required Widget card,
   required String text,
+  bool canSend = true,
   ShareService? service,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => _ShareSheet(card: card, text: text, service: service),
+  builder: (_) => _ShareSheet(
+    card: card,
+    text: text,
+    canSend: canSend,
+    service: service,
+  ),
 );
 
 class _ShareSheet extends StatefulWidget {
-  const _ShareSheet({required this.card, required this.text, this.service});
+  const _ShareSheet({
+    required this.card,
+    required this.text,
+    required this.canSend,
+    this.service,
+  });
 
   final Widget card;
   final String text;
+
+  /// 書き換えた記録は、見るだけで送れない。
+  final bool canSend;
   final ShareService? service;
 
   @override
@@ -85,30 +99,34 @@ class _ShareSheetState extends State<_ShareSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(tr('この1枚を送る', 'Share this card'), style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(
-              tr('アプリの住所も一緒に付きます。', 'A link to the app comes with it.'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            if (widget.canSend) ...[
+              Text(tr('この1枚を送る', 'Share this card'), style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                tr('アプリの住所も一緒に付きます。', 'A link to the app comes with it.'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
             // 画像そのもの。幅に合わせて縮めるだけで、中身は変えない。
             Flexible(
               child: FittedBox(
                 child: RepaintBoundary(key: _boundary, child: widget.card),
               ),
             ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: _sending ? null : _send,
-                icon: const Icon(Icons.ios_share),
-                label: Text(_sending ? tr('送っています…', 'Sharing…') : tr('送る', 'Share')),
+            if (widget.canSend) ...[
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: _sending ? null : _send,
+                  icon: const Icon(Icons.ios_share),
+                  label: Text(_sending ? tr('送っています…', 'Sharing…') : tr('送る', 'Share')),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

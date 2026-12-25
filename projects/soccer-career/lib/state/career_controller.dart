@@ -243,20 +243,112 @@ class CareerController extends ChangeNotifier {
     required String chosen,
     required String other,
     required int weight,
-    int? snapshot,
-  }) => _setCrossroads(
-    crossroads.add(
-      Crossroad(
-        kind: kind,
-        year: state.year,
-        age: state.player.age,
-        chosen: chosen,
-        other: other,
-        weight: weight,
-        snapshot: snapshot ?? state.year - 1,
+
+    /// 選ぶ前の状態。渡さなければ今の状態（＝まだ何も当てていない）。
+    Map<String, dynamic>? before,
+  }) {
+    // もしもの中では枝分かれしない。
+    if (state.whatIf != null) return;
+    _setCrossroads(
+      crossroads.add(
+        Crossroad(
+          kind: kind,
+          year: state.year,
+          age: state.player.age,
+          chosen: chosen,
+          other: other,
+          weight: weight,
+        ),
+        () => Crossroad.pack(before ?? state.toJson()),
       ),
-    ),
-  );
+    );
+  }
+
+  /// もしもの人生を歩いているときの、元の人生。引き継ぎコードから
+  /// 始めた人には無い。
+  CareerState? get original {
+    final home = crossroads.home;
+    if (home == null) return null;
+    if (_originalFrom == home) return _original;
+    _originalFrom = home;
+    try {
+      _original = CareerState.fromJson(Crossroad.unpack(home));
+    } catch (_) {
+      _original = null;
+    }
+    return _original;
+  }
+
+  String? _originalFrom;
+  CareerState? _original;
+
+  /// 元の人生の、その年の記録。
+  SeasonRecord? originalSeason(int year) =>
+      original?.history.where((h) => h.year == year).firstOrNull;
+
+  /// **選ばなかったほうで生き直す。** 引退した人生はしまっておく。
+  ///
+  /// 強さはその日のまま、試合は引き直す。戻れなければ false で何も変えない。
+  Future<bool> startWhatIf(Crossroad road) async {
+    final home = _state;
+    if (home == null || !home.retired || home.whatIf != null) return false;
+    final CareerState back;
+    try {
+      back = CareerState.fromJson(Crossroad.unpack(road.snapshot));
+    } catch (_) {
+      return false;
+    }
+    final offer = switch (road.kind) {
+      CrossroadKind.transfer => _career.renewalOffer(back),
+      CrossroadKind.stay => _career.offerFrom(back, road.other),
+      _ => null,
+    };
+    if (road.kind == CrossroadKind.stay && offer == null) return false;
+    back.whatIf = road.withoutSnapshot;
+    // 元の人生を書き終えてから、今の状態を差し替える。
+    crossroads = crossroads.withHome(Crossroad.pack(home.toJson()));
+    await _crossroadRepository.save(crossroads);
+    _state = back;
+    _inProgress = null;
+    pendingEvent = null;
+    lastHighlight = null;
+    lastWeek = const WeekReport();
+    switch (road.kind) {
+      case CrossroadKind.transfer || CrossroadKind.stay:
+        await advanceSeason(accepted: offer!);
+      case CrossroadKind.injury:
+        await setRehab(RehabPlan.values.byName(road.other));
+      case CrossroadKind.national:
+        await chooseNationalTeam(road.other);
+      case CrossroadKind.rival:
+        final event = LifeEvents.catalogue.firstWhere(
+          (e) => e.requirement.rivalBeat == RivalBeat.injury,
+        );
+        pendingEvent = event;
+        await resolveEvent(
+          event.choices.firstWhere(
+            (c) => (c.effect.rivalBond > 0) == (road.other == 'near'),
+          ),
+        );
+    }
+    return true;
+  }
+
+  /// 元の人生（引退した画面）に戻る。もしもの途中なら、そこまでは残らない。
+  Future<void> returnHome() async {
+    final home = original;
+    if (home == null) return;
+    _state = home;
+    _inProgress = null;
+    pendingEvent = null;
+    lastWeek = const WeekReport();
+    lastChallenges = const [];
+    lastLegacyPoints = 0;
+    lastDeclared = null;
+    await _persist();
+    _setCrossroads(crossroads.withHome(null));
+    notifyListeners();
+  }
 
   /// 直前の試合で名場面に残った1つ。結果の画面が出す。
   Highlight? lastHighlight;
@@ -281,7 +373,19 @@ class CareerController extends ChangeNotifier {
       for (final h in state.highlights)
         h.same(target) ? h.withPin(!target.pinned) : h,
     ];
+    if (state.retired) await _rewriteLegend(state);
     await _persist();
+  }
+
+  /// 引退したあとに選び直したものを、殿堂の記録にも写す。
+  Future<void> _rewriteLegend(CareerState state) async {
+    hall = hall.rewrite(
+      Legend.from(
+        state,
+        secondCareer: state.secondCareer ?? _career.secondCareerFor(state),
+      ),
+    );
+    await _hallRepository.save(hall);
   }
 
   /// 始まりの物語の目標に届いたか。届いたら一度だけ祝う。
@@ -471,6 +575,11 @@ class CareerController extends ChangeNotifier {
     if (state == null || event == null) return;
 
     final e = choice.effect;
+    // 同期の大けがへの答えは分かれ道になる。効きを当てる前を控える。
+    final before =
+        event.requirement.rivalBeat == RivalBeat.injury && state.whatIf == null
+        ? state.toJson()
+        : null;
     state.morale = state.morale.bump(e.morale);
     state.reputation = state.reputation.copyWith(
       fame: state.reputation.fame + e.fame,
@@ -568,6 +677,7 @@ class CareerController extends ChangeNotifier {
           chosen: e.rivalBond > 0 ? 'near' : 'far',
           other: e.rivalBond > 0 ? 'far' : 'near',
           weight: 14,
+          before: before,
         );
       }
     }
@@ -629,6 +739,7 @@ class CareerController extends ChangeNotifier {
     if (state == null) return;
     if (_career.blockedReason(state, choice) != null) return;
     state.secondCareer = choice;
+    if (state.retired) await _rewriteLegend(state);
     await _persist();
   }
 
@@ -770,8 +881,9 @@ class CareerController extends ChangeNotifier {
     unawaited(
       _crossroadRepository.load().then((loaded) {
         // 読み終える前に新しいキャリアを始めていたら、そちらを残す。
-        if (_state != null && crossroads.snapshots.isEmpty) {
+        if (_state != null && crossroads.isEmpty) {
           crossroads = loaded;
+          notifyListeners();
         }
       }),
     );
@@ -794,14 +906,18 @@ class CareerController extends ChangeNotifier {
     final manager = state.manager;
     // 新任の監督だけが対象。在任中の監督が突然別人になるのはおかしい。
     if (manager != null && manager.tenure == 0 && !manager.fromLegend) {
-      final legend = hall.castFor((l) => l.canManage);
+      final legend = hall.castFor(
+        (l) => l.canManage && l.name != state.player.name,
+      );
       if (legend != null && _random.nextDouble() < Formulas.legendCastChance) {
         state.manager = manager.asLegend(legend.name);
       }
     }
     final mentor = state.mentor;
     if (mentor != null && !mentor.fromLegend) {
-      final legend = hall.castFor((l) => l.canCoach);
+      final legend = hall.castFor(
+        (l) => l.canCoach && l.name != state.player.name,
+      );
       if (legend != null && _random.nextDouble() < Formulas.legendCastChance) {
         state.mentor = mentor.asLegend(legend.name);
       }
@@ -842,9 +958,7 @@ class CareerController extends ChangeNotifier {
     );
     _castLegends(_state!);
     _state!.beginSeasonRecord();
-    _setCrossroads(
-      const Crossroads().withSnapshot(_state!.year - 1, _state!.toJson()),
-    );
+    _setCrossroads(const Crossroads());
     _inProgress = null;
     lastWeek = const WeekReport();
     await _persist();
@@ -1143,7 +1257,6 @@ class CareerController extends ChangeNotifier {
     final state = _state;
     if (state == null) return;
     final before = state.rehab;
-    state.rehab = plan;
     final injury = state.injury;
     if (before != plan && injury?.severity == InjurySeverity.severe) {
       _addRoad(
@@ -1154,6 +1267,7 @@ class CareerController extends ChangeNotifier {
         weight: 16,
       );
     }
+    state.rehab = plan;
     if (injury != null && before != plan) {
       state.injury = Injury(
         name: injury.name,
@@ -2216,13 +2330,12 @@ class CareerController extends ChangeNotifier {
     await _persist();
   }
 
-  /// 移籍と残留を分かれ道に残す。**控えは季の切れ目の状態。**
+  /// 移籍と残留を分かれ道に残す。
   void _rememberMove(
     CareerState state,
     TransferOffer accepted,
     List<TransferOffer> declined,
   ) {
-    _setCrossroads(crossroads.withSnapshot(state.year, state.toJson()));
     final here = state.club;
     if (accepted.club.id != here.id) {
       if (accepted.loan) return;
@@ -2232,7 +2345,6 @@ class CareerController extends ChangeNotifier {
         chosen: accepted.club.id,
         other: here.id,
         weight: 10 + (accepted.club.strength - here.strength).abs(),
-        snapshot: state.year,
       );
       return;
     }
@@ -2248,7 +2360,6 @@ class CareerController extends ChangeNotifier {
       chosen: here.id,
       other: best.id,
       weight: 10 + max(0, best.strength - here.strength),
-      snapshot: state.year,
     );
   }
 
@@ -2280,12 +2391,14 @@ class CareerController extends ChangeNotifier {
     );
     // **初めて達成した挑戦は、殿堂に入れる前に控える。**
     // 入れた後で見ると、自分自身が達成済みなので「初めて」が消える。
-    lastChallenges = hall.firstTimeFor(legend);
+    final real = legend.whatIf == null;
+    lastChallenges = real ? hall.firstTimeFor(legend) : const [];
     // **宣言した挑戦を達成していれば、そのぶん重く残る。**
-    final declared = retired.declaredChallenge == null
+    // もしもの人生では点を増やさない（生き直すだけで稼げてしまう）。
+    final declared = !real || retired.declaredChallenge == null
         ? null
         : Challenge.byName(retired.declaredChallenge!);
-    lastLegacyPoints = Hall.pointsFor(legend, declared: declared);
+    lastLegacyPoints = real ? Hall.pointsFor(legend, declared: declared) : 0;
     lastDeclared = declared;
     hall = hall.add(legend, points: lastLegacyPoints);
     await _hallRepository.save(hall);

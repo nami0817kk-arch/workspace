@@ -11,6 +11,7 @@ import '../../game/match_target.dart';
 import '../../game/promises.dart';
 import '../../models/attributes.dart';
 import '../../models/club.dart';
+import '../../models/crossroad.dart';
 import '../../models/development.dart';
 import '../../models/entourage.dart';
 import '../../models/role.dart';
@@ -924,6 +925,11 @@ final List<_GuideSection> _sections = [
     tr('33歳から引退を選べる。37歳のシーズンを終えると引退になる。', 'You can retire from 33. After the season you turn 37, you retire.'),
     tr('引退後は通算成績と称号が残り、次に進む道を選ぶ。'
         '現役でやってきたことが、そのまま次の職業の適性になる。', 'After retiring your career record and titles remain, and you choose what to do next. What you did as a player is what you are suited to.'),
+    tr('引退した選手は、一生が40秒ほどの記録映像になる。題は3つから選び、'
+        '名場面は入れ替えられる。動画で送れて、「これまでの選手」からいつでも見直せる。', 'Every retired player gets a career film of about 40 seconds. Choose from three titles and swap the highlights. Share it as a video, and watch it again any time under Players so far.'),
+    tr('重い分かれ道は${Crossroads.keep}つまで自動で残る。引退したあと1つ選ぶと、その日に戻って'
+        '選ばなかったほうを生き直せる。強さはその日のまま、試合は引き直し。'
+        '元の人生は消えず、もしもの人生では次の選手に残す点は増えない。', 'Up to ${Crossroads.keep} of your weightiest choices are kept. After you retire, pick one to go back to that day and live the road not taken. You are as strong as you were then, and every match is played afresh. Your first life is never lost, and the other life leaves no points for the next player.'),
   ]),
   _GuideSection(
     tr('保存と持ち運び', 'Saving and moving'),

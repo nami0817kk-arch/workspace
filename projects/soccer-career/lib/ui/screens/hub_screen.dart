@@ -47,6 +47,7 @@ import '../../models/traits.dart';
 import '../trait_row.dart';
 import '../training_sheet.dart';
 import '../transfer_code.dart';
+import '../what_if.dart';
 import '../../dev/admin.dart';
 import '../../feedback/review_prompt.dart';
 import '../story_cards.dart';
@@ -265,6 +266,8 @@ class HubScreen extends StatelessWidget {
                         builder: (_) => HallScreen(controller: controller),
                       ),
                     );
+                  case 'home':
+                    confirmReturnHome(context, controller);
                   case 'delete':
                     _confirmDelete(context);
                   case 'support':
@@ -286,6 +289,8 @@ class HubScreen extends StatelessWidget {
                 PopupMenuItem(value: 'export', child: Text(tr('引き継ぎコードを出す', 'Show the transfer code'))),
                 PopupMenuItem(value: 'import', child: Text(tr('セーブを読み込む', 'Load save'))),
                 PopupMenuItem(value: 'hall', child: Text(tr('これまでの選手', 'Players so far'))),
+                if (state.whatIf != null && controller.original != null)
+                  PopupMenuItem(value: 'home', child: Text(tr('元の人生に戻る', 'Back to the first life'))),
                 PopupMenuItem(value: 'delete', child: Text(tr('キャリアを削除', 'Delete career'))),
                 if (language != null)
                   PopupMenuItem(

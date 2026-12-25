@@ -798,6 +798,44 @@ class CareerEngine {
     );
   }
 
+  /// 名指しのクラブからの話。分かれ道をやり直すときに、断った話を作り直す。
+  /// 額は [_marketOffers] と同じ式。クラブが見つからなければ null。
+  TransferOffer? offerFrom(CareerState state, String clubId) {
+    final club = nextPyramid(state).club(clubId);
+    if (club == null) return null;
+    return TransferOffer(
+      club: club,
+      reason: tr('あの時の${club.name}の話。', 'The ${club.name} offer from back then.'),
+      salary: _marketSalary(state, club, MarketMemory.of(
+        state,
+        relegatedNow: fateOf(state) == ClubFate.relegated,
+      )),
+      role: _roleFor(state.player.overall, club),
+      years: extras.rollContractYears(),
+      fee: _marketFee(state),
+      releaseClause: releaseClauseFor(state.reputation.marketValue),
+    );
+  }
+
+  /// 移籍金は値札そのもの。契約が短いほど安く買われる。
+  int _marketFee(CareerState state) => _round(
+    state.reputation.marketValue * (0.7 + state.contractYears * 0.2),
+  );
+
+  /// **買う側も今季の出来を見て払い、上のクラブほど上乗せする。**
+  /// 素の値だけで出していた頃は、残留の更改に 15% 負けていた。
+  int _marketSalary(CareerState state, Club club, MarketMemory memory) => _round(
+    salaryFor(
+          overall: state.player.overall,
+          tier: club.tier,
+          prestige: World.byId(club.countryId).prestige,
+        ) *
+        performanceFactor(state.seasonStats) *
+        stepUpFactor(state.club.strength, club.strength, state.player.overall) *
+        (1 + state.agent.negotiation * 0.03) *
+        memory.salaryFactor,
+  );
+
   /// 契約に付く違約金。今の値札から決まる。
   ///
   /// 年俸を基準にしていた頃は、年俸の8倍＝市場価値の10倍以上になり、
@@ -1041,10 +1079,7 @@ class CareerEngine {
         memory.reachPenalty;
     final origin = World.byId(state.club.countryId);
     final candidates = <TransferOffer>[];
-    // 移籍金は値札そのもの。契約が短いほど安く買われる。
-    final fee = _round(
-      state.reputation.marketValue * (0.7 + state.contractYears * 0.2),
-    );
+    final fee = _marketFee(state);
 
     final world = nextPyramid(state);
     // 声がかかる国。今の国と、代理人の人脈で届く範囲の国。
@@ -1093,23 +1128,7 @@ class CareerEngine {
         // 枠が空いていない、または許可が下りない移籍は成立しない。
         if (!eligibility.canJoin) continue;
 
-        // **買う側も今季の出来を見て払い、上のクラブほど上乗せする。**
-        // 素の値だけで出していた頃は、残留の更改に 15% 負けていた。
-        final salary = _round(
-          salaryFor(
-                overall: state.player.overall,
-                tier: tier,
-                prestige: country.prestige,
-              ) *
-              performanceFactor(state.seasonStats) *
-              stepUpFactor(
-                state.club.strength,
-                club.strength,
-                state.player.overall,
-              ) *
-              (1 + state.agent.negotiation * 0.03) *
-              memory.salaryFactor,
-        );
+        final salary = _marketSalary(state, club, memory);
         candidates.add(
           TransferOffer(
             club: club,
@@ -1672,6 +1691,7 @@ class CareerEngine {
       origin: state.origin,
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
+      whatIf: state.whatIf,
       highlights: state.highlights,
       bonds: state.bonds,
       worldCup: state.worldCup,
@@ -2132,6 +2152,7 @@ class CareerEngine {
       origin: state.origin,
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
+      whatIf: state.whatIf,
       highlights: state.highlights,
       bonds: state.bonds,
       worldCup: state.worldCup,

@@ -13,6 +13,7 @@ import '../readable_width.dart';
 import '../share_card.dart';
 import '../share_sheet.dart';
 import '../trait_row.dart';
+import 'film_screen.dart';
 
 /// 引退した選手たち。
 ///
@@ -387,6 +388,22 @@ class _LegendCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                  IconButton(
+                    tooltip: tr('記録映像を見る', 'Watch the career film'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FilmScreen(legend: legend),
+                      ),
+                    ),
+                    color: onMuted,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 32,
+                      minHeight: 32,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.movie_outlined, size: 20),
+                  ),
                   // **後から振り返っても送れるようにする。**
                   // 引退の画面は一度閉じたら戻れないので、そこだけに
                   // 置くと「あのとき送りそこねた」が残る。
@@ -430,6 +447,16 @@ class _LegendCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 通算。額の中に入れると3行に折れるので、こちら側に置く。
+                if (legend.whatIf case final road?) ...[
+                  Text(
+                    tr('もしもの人生', 'The other life'),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.tertiary,
+                    ),
+                  ),
+                  Text(road.label, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: 4),
+                ],
                 Text(legend.summary, style: muted),
                 if (legend.caps > 0)
                   Text(

@@ -17,7 +17,7 @@ import '../l10n/lang.dart';
 abstract class ShareService {
   Future<bool> isAvailable();
 
-  /// 送る。[image] は PNG の中身。
+  /// 送る。[image] は PNG の中身、[videoPath] は書き出した動画の置き場所。
   ///
   /// [origin] は iPad で共有シートを出す位置。渡さないと画面の中央に出る
   /// （落ちはしないが、押した場所から出たほうが分かりやすい）。
@@ -25,6 +25,7 @@ abstract class ShareService {
     required String text,
     Uint8List? image,
     String fileName = 'career.png',
+    String? videoPath,
     Rect? origin,
   });
 }
@@ -39,6 +40,7 @@ class NoShareService implements ShareService {
     required String text,
     Uint8List? image,
     String fileName = 'career.png',
+    String? videoPath,
     Rect? origin,
   }) async {}
 }
@@ -52,6 +54,7 @@ class SystemShareService implements ShareService {
     required String text,
     Uint8List? image,
     String fileName = 'career.png',
+    String? videoPath,
     Rect? origin,
   }) async {
     try {
@@ -64,6 +67,9 @@ class SystemShareService implements ShareService {
         final file = File('${dir.path}/$fileName');
         await file.writeAsBytes(image, flush: true);
         files.add(XFile(file.path, mimeType: 'image/png'));
+      }
+      if (videoPath != null) {
+        files.add(XFile(videoPath, mimeType: 'video/mp4'));
       }
       await SharePlus.instance.share(
         ShareParams(
