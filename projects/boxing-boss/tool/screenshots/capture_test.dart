@@ -359,11 +359,11 @@ List<Candidate> _scoutFind(Game base) {
 /// 日本語と英語の見出し
 const _captions = {
   '01_home': ('ジムの会長になって、\n世界王者を育てる', 'Run a boxing gym.\nBuild a world champion.'),
-  '02_fighters': ('ランカーも王者も、\nみんな自分のジムから', 'Contenders and champions,\nall from your gym'),
-  '03_fighter': ('20の能力で、\n得意と苦手を見極める', '20 ratings show every\nstrength and weakness'),
-  '04_bout': ('試合はセコンドとして、\nラウンドの合間に指示', 'Work the corner\nbetween every round'),
-  '05_scout': ('カードをめくって、\n★5の逸材を探す', 'Flip the cards.\nFind a five-star prospect.'),
-  '06_rankings': ('日本、東洋太平洋、\nそして世界の王座へ', 'From national belts\nto world titles'),
+  '04_fighters': ('ランカーも王者も、\nみんな自分のジムから', 'Contenders and champions,\nall from your gym'),
+  '06_fighter': ('20の能力で、\n得意と苦手を見極める', '20 ratings show every\nstrength and weakness'),
+  '03_bout': ('試合はセコンドとして、\nラウンドの合間に指示', 'Work the corner\nbetween every round'),
+  '02_scout': ('カードをめくって、\n★5の逸材を探す', 'Flip the cards.\nFind a five-star prospect.'),
+  '05_rankings': ('日本、東洋太平洋、\nそして世界の王座へ', 'From national belts\nto world titles'),
   '07_training': ('月曜から土曜まで、\n練習の献立を組む', 'Plan every training day,\nMonday to Saturday'),
 };
 
@@ -431,22 +431,22 @@ void main() {
 
       await _shoot(t, dir, '01_home', _cap('01_home'), _app(Shell(ctl: _ctl(_copy(world)))));
 
-      await _shoot(t, dir, '02_fighters', _cap('02_fighters'), _app(Shell(ctl: _ctl(_copy(world)), initialTab: 1)), act: (t) async {
+      await _shoot(t, dir, '04_fighters', _cap('04_fighters'), _app(Shell(ctl: _ctl(_copy(world)), initialTab: 1)), act: (t) async {
         await _tap(t, find.widgetWithText(ChoiceChip, tr('ランキング', 'Rank')));
       });
 
       final g3 = _copy(world);
-      await _shoot(t, dir, '03_fighter', _cap('03_fighter'), _app(FighterScreen(ctl: _ctl(g3), id: _champ(g3).id)), act: (t) async {
+      await _shoot(t, dir, '06_fighter', _cap('06_fighter'), _app(FighterScreen(ctl: _ctl(g3), id: _champ(g3).id)), act: (t) async {
         await _tap(t, find.text(tr('能力', 'Ratings')).first);
       });
 
       final g4 = _copy(world);
       final (o4, b4) = _boutScene(g4);
-      await _shoot(t, dir, '04_bout', _cap('04_bout'), _app(BoutScreen(ctl: _ctl(g4), offer: o4, existing: b4)));
+      await _shoot(t, dir, '03_bout', _cap('03_bout'), _app(BoutScreen(ctl: _ctl(g4), offer: o4, existing: b4)));
 
       final g5 = _copy(world);
       final c5 = _ctl(g5);
-      await _shoot(t, dir, '05_scout', _cap('05_scout'), _app(Shell(ctl: c5, initialTab: 3)), act: (t) async {
+      await _shoot(t, dir, '02_scout', _cap('02_scout'), _app(Shell(ctl: c5, initialTab: 3)), act: (t) async {
         showScoutReveal(t.element(find.byType(ScoutScreen)), scout);
         await t.pump();
         await t.pump(const Duration(milliseconds: 400));
@@ -460,7 +460,7 @@ void main() {
       final g6 = _copy(world);
       final c6 = _ctl(g6);
       final champ6 = _champ(g6);
-      await _shoot(t, dir, '06_rankings', _cap('06_rankings'), _app(Shell(ctl: c6, initialTab: 1)), act: (t) async {
+      await _shoot(t, dir, '05_rankings', _cap('05_rankings'), _app(Shell(ctl: c6, initialTab: 1)), act: (t) async {
         openRankings(t.element(find.byType(Shell)), c6, cls: champ6.cls);
         await t.pump();
         await t.pump(const Duration(milliseconds: 500));
