@@ -55,6 +55,7 @@ import 'admin_screen.dart';
 import 'guide_screen.dart';
 import 'hall_screen.dart';
 import 'match_screen.dart';
+import 'world_cup_screen.dart';
 import 'season_end_screen.dart';
 import 'support_screen.dart';
 
@@ -145,6 +146,15 @@ class HubScreen extends StatelessWidget {
   }
 
   Future<void> _endSeason(BuildContext context) async {
+    // 大会の夏は、季末の前に世界大会へ。
+    if (controller.openWorldCup()) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => WorldCupScreen(controller: controller),
+        ),
+      );
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) =>
@@ -374,8 +384,14 @@ class _PrimaryAction extends StatelessWidget {
     if (state.seasonFinished) {
       return FloatingActionButton.extended(
         onPressed: onEndSeason,
-        icon: const Icon(Icons.flag_outlined),
-        label: Text(tr('シーズンを終える', 'End the season')),
+        icon: Icon(
+          state.inWorldCup ? Icons.public : Icons.flag_outlined,
+        ),
+        label: Text(
+          state.inWorldCup
+              ? tr('世界大会へ', 'World tournament')
+              : tr('シーズンを終える', 'End the season'),
+        ),
       );
     }
     final out = state.injured || state.suspended;
@@ -510,7 +526,11 @@ class _MatchTab extends StatelessWidget {
                     onPressed: onEndSeason,
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
-                      child: Text(tr('シーズンを終える', 'End the season')),
+                      child: Text(
+                        state.inWorldCup
+                            ? tr('世界大会へ', 'World tournament')
+                            : tr('シーズンを終える', 'End the season'),
+                      ),
                     ),
                   ),
                 ],
@@ -4660,7 +4680,8 @@ class _ResultRow extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                result.scoreLine,
+                // PK のスコアまで入れると、この幅には収まらない。
+                '${result.scored} - ${result.conceded}',
                 style: theme.textTheme.titleSmall?.copyWith(color: color),
               ),
             ),
@@ -4753,7 +4774,11 @@ class _MatchDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              result.international
+              result.matchday > NewsItem.worldCupMatchday
+                  ? tr('世界大会  vs ${result.opponentName}', 'World tournament  vs ${result.opponentName}')
+                  : result.cup != null
+                  ? '${result.cup!.label}  vs ${result.opponentName}'
+                  : result.international
                   ? tr('代表戦  vs ${result.opponentName}', 'International  vs ${result.opponentName}')
                   : tr('第${result.matchday}節  '
                         '${result.home ? 'ホーム' : 'アウェイ'}  '

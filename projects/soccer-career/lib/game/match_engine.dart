@@ -20,6 +20,7 @@ import '../models/training.dart';
 import 'dependencies.dart';
 import 'formulas.dart';
 import 'scenarios.dart';
+import 'shootout.dart';
 
 /// 試合で起きたことの種類。
 enum MatchEventKind {
@@ -141,15 +142,40 @@ enum MatchStakes {
   protecting,
 }
 
+/// 決勝のハーフタイムに選ぶ1つ（2.0 の J）。
+enum HalfTime {
+  lead(Say('自分が決める', 'I will decide it')),
+  rally(Say('仲間に声をかける', 'Lift the others')),
+  move(Say('位置を変えたいと言う', 'Ask to change position'));
+
+  const HalfTime(Say label) : _label = label;
+
+  final Say _label;
+  String get label => _label.t;
+
+  /// 画面に出す効き。判定（`factorsFor`）と同じ数字から書く。
+  String get effect {
+    String pc(double v) => '${(v * 100).round()}%';
+    final up = pc(Formulas.halfTimeUp);
+    final down = pc(Formulas.halfTimeDown);
+    final move = pc(Formulas.halfTimeMove);
+    return switch (this) {
+      HalfTime.lead => tr('後半、ゴールを狙う手 +$up / ほかの手 −$down', 'Second half: shots at goal +$up, other moves -$down'),
+      HalfTime.rally => tr('後半、つなぐ手と守る手 +$up / ゴールを狙う手 −$down', 'Second half: other moves +$up, shots at goal -$down'),
+      HalfTime.move => tr('監督が認めれば全部 +$move / 断られれば −$move', 'Every move +$move if the manager agrees, -$move if not'),
+    };
+  }
+}
+
 class MatchInProgress {
   MatchInProgress({
     required this.matchday,
     required this.opponent,
     required this.home,
     required this.appearance,
-    required this.scenarios,
+    required List<Scenario> scenarios,
     this.reserves = const [],
-    required this.minutes,
+    required List<int> minutes,
     required this.player,
     required this.club,
     this.development = const Development(),
@@ -168,8 +194,15 @@ class MatchInProgress {
     this.international = false,
     this.cup,
     this.big = false,
+    this.title = '',
+    this.neutral = false,
+    this.isFinal = false,
+    this.overtimeScenarios = const [],
     Random? random,
   }) : assert(scenarios.length == minutes.length),
+       // 展開で差し替え、延長で足すので、渡されたものとは別に持つ。
+       scenarios = [...scenarios],
+       minutes = [...minutes],
        teammateGoalMinutes = [...teammateGoalMinutes],
        // 外して失点すると足すので、渡されたものとは別に持つ。
        concededMinutes = [...concededMinutes],
@@ -185,6 +218,59 @@ class MatchInProgress {
   final Club opponent;
   final bool home;
   final Appearance appearance;
+
+  /// 大会とラウンドの名前（「世界大会 準決勝」）。リーグ戦なら空。
+  final String title;
+
+  /// 中立地か。
+  final bool neutral;
+
+  /// 決勝か。**ハーフタイム・延長・PK戦があるのはここだけ**（2.0 の J）。
+  final bool isFinal;
+
+  /// 延長に入ったら足す局面。試合開始時に決めておく。
+  final List<Scenario> overtimeScenarios;
+
+  /// 延長に入ったか。
+  bool extraTime = false;
+
+  /// 試合が終わる時間。
+  int get fullTime => extraTime ? 120 : 90;
+
+  /// ハーフタイムに選んだこと。まだ・無いなら null。
+  HalfTime? halfTime;
+  bool _moveAccepted = false;
+
+  /// 前半が終わって、まだ何も選んでいないか。先発した決勝だけ。
+  bool get atHalfTime =>
+      isFinal &&
+      halfTime == null &&
+      !isFinished &&
+      _index > 0 &&
+      minutes[_index - 1] <= 45 &&
+      minutes[_index] > 45;
+
+  /// ハーフタイムに1つ選ぶ。位置の相談が通るかは [managerTrust]（0〜100）。
+  String callHalfTime(HalfTime choice, {required int managerTrust}) {
+    halfTime = choice;
+    switch (choice) {
+      case HalfTime.lead:
+        return tr('「俺に集めてくれ」。後半は自分で決めにいく。', '"Get it to me." You will try to win it yourself.');
+      case HalfTime.rally:
+        return tr('「まだ終わってない」。顔が上がった。', '"This is not over." Heads came up.');
+      case HalfTime.move:
+        _moveAccepted = _random.nextInt(100) < managerTrust;
+        return _moveAccepted
+            ? tr('監督はうなずいた。立つ場所を変えて後半へ。', 'The manager nodded. You start the second half in a new spot.')
+            : tr('「今のままでいい」。通らなかった。', '"Stay where you are." The answer was no.');
+    }
+  }
+
+  /// PK戦。延長でも決まらなかった決勝だけ。
+  Shootout? shootout;
+
+  /// PK戦がまだ終わっていないか。
+  bool get inShootout => shootout != null && !shootout!.decided;
 
   /// 引いた局面。展開に合う控えがあれば、その場で差し替わる。
   final List<Scenario> scenarios;
@@ -244,7 +330,8 @@ class MatchInProgress {
         (stamina - Formulas.conditionBaseline) *
             Formulas.lateFatiguePerStamina +
         fatigue * Formulas.lateFatiguePerFatigue;
-    return -drop.clamp(0.0, Formulas.lateFatigueMax) * progress;
+    return -drop.clamp(0.0, Formulas.lateFatigueMax) * progress -
+        (minute > 90 ? Formulas.overtimeFatigue : 0);
   }
 
   /// 監督が重く見る能力。空なら何も求めていない（バランス型）。
@@ -449,12 +536,12 @@ class MatchInProgress {
 
   /// この後に失点の予定がある見込み（試合開始時の期待値と残り時間から）。
   double concedeLaterChance(int minute) {
-    final remaining = ((90 - minute) / 90).clamp(0.0, 1.0);
+    final remaining = ((fullTime - minute) / 90).clamp(0.0, 1.0);
     return 1 - exp(-expectedConceded * remaining);
   }
 
   double assistConversionAt(int minute) {
-    final remaining = ((90 - minute) / 90).clamp(0.0, 1.0);
+    final remaining = ((fullTime - minute) / 90).clamp(0.0, 1.0);
     final chance = 1 - exp(-expectedTeammateGoals * remaining);
     return Formulas.assistConversion * chance;
   }
@@ -519,13 +606,13 @@ class MatchInProgress {
 
   /// 今の局面の時点でのスコア表示（例: 1 - 2）。
   String get scoreLine {
-    final minute = isFinished ? 90 : currentMinute;
+    final minute = isFinished ? fullTime : currentMinute;
     return '${scoredBy(minute)} - ${concededBy(minute)}';
   }
 
   /// 今の局面の時点での得失点差。負けていれば負の数。
   int get margin {
-    final minute = isFinished ? 90 : currentMinute;
+    final minute = isFinished ? fullTime : currentMinute;
     return scoredBy(minute) - concededBy(minute);
   }
 
@@ -756,7 +843,11 @@ class MatchInProgress {
 
   /// 「前半 23分」のような表示用の文字列。
   static String minuteLabel(int minute) =>
-      minute <= 45 ? tr('前半 $minute分', '$minute min') : tr('後半 ${minute - 45}分', '${minute - 45} min');
+      minute <= 45
+      ? tr('前半 $minute分', '$minute min')
+      : minute <= 90
+      ? tr('後半 ${minute - 45}分', '${minute - 45} min')
+      : tr('延長 ${minute - 90}分', 'Extra time ${minute - 90} min');
 
   int get goals => resolutions.where((r) => r.isGoal).length;
   int get assists => resolutions.where((r) => r.isAssist).length;
@@ -879,6 +970,24 @@ class MatchInProgress {
     // 終盤の消耗。スタミナで薄まり、累積疲労で深くなる。
     final late = lateFatigue;
     if (late != 0) factors.add(ChanceFactor(tr('終盤の消耗', 'Legs late on'), late));
+
+    // 決勝のハーフタイムに選んだこと。後半だけに効く。
+    if (halfTime case final call?) {
+      factors.add(
+        ChanceFactor(call.label, switch (call) {
+          HalfTime.lead =>
+            option.outcome == Outcome.goal
+                ? Formulas.halfTimeUp
+                : -Formulas.halfTimeDown,
+          HalfTime.rally =>
+            option.outcome == Outcome.goal
+                ? -Formulas.halfTimeDown
+                : Formulas.halfTimeUp,
+          HalfTime.move =>
+            _moveAccepted ? Formulas.halfTimeMove : -Formulas.halfTimeMove,
+        }),
+      );
+    }
 
     // 相手の格。上のリーグほど同じ手が通らなくなる。
     factors.add(
@@ -1239,9 +1348,49 @@ class MatchInProgress {
     }
 
     _index++;
+    _settleFinal();
     _adapt();
     return resolution;
   }
+
+  /// 決勝だけ、同点なら延長へ、それでも同点ならPK戦へ進める。
+  void _settleFinal() {
+    if (!isFinal || !isFinished || shootout != null) return;
+    // セットプレーの1本を先に確かめる。後から入ると、PK戦のあとで
+    // スコアが動く。
+    _deadBall ??= _resolveDeadBall();
+    if (margin != 0) return;
+    if (!extraTime) {
+      extraTime = true;
+      void roll(double expected, List<int> into) {
+        if (_random.nextDouble() < 1 - exp(-expected / 3)) {
+          into.add(91 + _random.nextInt(30));
+        }
+      }
+
+      roll(expectedTeammateGoals, teammateGoalMinutes);
+      roll(expectedConceded, concededMinutes);
+      if (!sentOff && appearance.played) {
+        for (final (i, s) in overtimeScenarios.indexed) {
+          scenarios.add(s);
+          minutes.add(93 + i * 15 + _random.nextInt(10));
+        }
+      }
+      if (!isFinished || margin != 0) return;
+    }
+    final keeper = player.position == Position.gk;
+    shootout = Shootout(
+      keeper: keeper,
+      skill: keeper
+          ? player.effective(Detail.reflexes)
+          : player.setPieces[SetPiece.penalty],
+      random: _random,
+    );
+    // 退場していれば蹴れない。見ているだけ。
+    if (sentOff || !appearance.played) shootout!.begin(0);
+  }
+
+  (int, int)? _deadBall;
 
   /// 期待される評価点の増減。自動で選ぶときの物差し。
   ///
@@ -1370,6 +1519,7 @@ class MatchInProgress {
       autoArm(style);
       choose(pickFor(style));
     }
+    shootout?.autoPlay();
   }
 
   /// 能力値と難易度から成功率を出す（特性・コンディション抜きの素の値）。
@@ -1434,13 +1584,18 @@ class MatchInProgress {
   /// スコアはクラブ間の力量差から作り、そこに自分の得点を足す。
   /// 自分が決めた分は必ずチームの得点に反映される。
   MatchResult finish() {
+    // 出ていない決勝も、途中で切り上げた決勝も、必ず決着まで行く。
+    _settleFinal();
+    if (inShootout) shootout!.autoPlay();
     // **乗り切ったまま終わった試合には、もう1本ある。**
     // 流れの中の1本は局面と局面のあいだにしか無いので、ふつうの試合
     // （2局面）では機会が2回しかなく、**中盤の選手は20年で2点取る試合が
     // 0.8回**、ハットトリックは一度も無かった（`flow_sim`）。
     // 乗り切った試合にだけ1回足すと、得点が平らに散らずに
     // 「爆発した試合」に集まる——ハットトリックはそうやって起きる。
-    if (appearance.played && momentum >= Formulas.momentumMax) {
+    if (!extraTime &&
+        appearance.played &&
+        momentum >= Formulas.momentumMax) {
       // 終了間際。局面はもう無いので、時間は試合終了で取る
       // （`currentMinute` は今の局面の時間なので、ここでは範囲の外に出る）。
       if (_rollFlowGoal(at: 90)) flowGoals++;
@@ -1459,7 +1614,7 @@ class MatchInProgress {
                   .clamp(Formulas.cleanSheetMin, Formulas.cleanSheetMax) *
               (concededGoals == 0 ? player.traits.cleanSheetFactor : 1.0);
 
-    final (extraGoals, extraAssists) = _resolveDeadBall();
+    final (extraGoals, extraAssists) = _deadBall ??= _resolveDeadBall();
     final myGoals = goals + extraGoals;
     // 自分の得点は味方の得点に上乗せする。自分が決めた分は必ずスコアに出る。
     final scored = teamGoals + myGoals;
@@ -1494,7 +1649,20 @@ class MatchInProgress {
       followedTactic: followedTactic,
       againstTactic: againstTactic,
       assistAttempts: assistAttempts,
+      extraTime: extraTime,
+      shootoutFor: shootout?.scoredFor ?? 0,
+      shootoutAgainst: shootout?.scoredAgainst ?? 0,
+      wonFinal: isFinal && _wonByMe,
     );
+  }
+
+  /// 自分の1本で勝ったか。勝ち越した得点か、PK戦の最後の1本。
+  bool get _wonByMe {
+    final pens = shootout;
+    if (pens != null) return pens.won && pens.kicks.last.mine;
+    final ours = [...teammateGoalMinutes, ...ownGoalMinutes]..sort();
+    if (ours.length <= concededMinutes.length) return false;
+    return ownGoalMinutes.contains(ours[concededMinutes.length]);
   }
 
 }
@@ -1687,6 +1855,16 @@ class MatchEngine {
 
     /// 途中出場で上乗せする局面の数（切り札、2026-12-04）。
     int extraScenarios = 0,
+
+    /// 大会とラウンドの名前。リーグ戦なら空。
+    String title = '',
+
+    /// 中立地か。地の利が付かない。
+    bool neutral = false,
+
+    /// 力の差の効き。世界大会だけ大きい（`Formulas.worldCupGap`）。
+    double gap = 1,
+    bool isFinal = false,
   }) {
     final count =
         scenarioCount(appearance, big: big) +
@@ -1739,7 +1917,13 @@ class MatchEngine {
       seasonsAtClub: seasonsAtClub,
     );
     final advantage =
-        club.strength - opponent.strength + lift + (home ? 6 : -2);
+        (club.strength - opponent.strength) * gap +
+        lift +
+        (neutral
+            ? 0
+            : home
+            ? 6
+            : -2);
     final teammateGoals = _poissonish(
       (1.25 + advantage / 40) * Formulas.teammateGoalShareFor(player.position),
     );
@@ -1793,6 +1977,12 @@ class MatchEngine {
       cup: cup,
       random: _random,
       big: big,
+      title: title,
+      neutral: neutral,
+      isFinal: isFinal,
+      overtimeScenarios: isFinal
+          ? pool.skip(count).take(Formulas.overtimeScenarios).toList()
+          : const [],
     );
   }
 

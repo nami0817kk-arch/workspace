@@ -209,7 +209,7 @@ class Legend {
     }
     var worldCupBest = WorldCupStage.none;
     for (final record in state.history) {
-      if (record.worldCupStage.points > worldCupBest.points) {
+      if (record.worldCupStage.index > worldCupBest.index) {
         worldCupBest = record.worldCupStage;
       }
     }

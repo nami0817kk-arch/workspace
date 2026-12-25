@@ -49,7 +49,12 @@ class NewsItem {
   /// 補足。無くてもよい。
   final String body;
 
-  String get dateLabel => matchday > 0 ? tr('$year 第$matchday節', '$year matchday $matchday') : '$year';
+  /// 世界大会の試合につける節の番号の始まり。リーグ戦の節とぶつけない。
+  static const int worldCupMatchday = 100;
+
+  String get dateLabel => matchday > worldCupMatchday
+      ? tr('$year 世界大会', '$year World tournament')
+      : matchday > 0 ? tr('$year 第$matchday節', '$year matchday $matchday') : '$year';
 
   Map<String, dynamic> toJson() => {
         'year': year,

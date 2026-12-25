@@ -56,22 +56,31 @@ enum CupStage {
 }
 
 /// 世界大会の成績。4年に1度だけ動く。
+///
+/// **48か国・32強から**（2030年大会から。2.0）。`round32` は 2.0 で足したので、
+/// 値打ち（[points]）は並び順ではなく段ごとに書く——ずらすと、
+/// 前の保存データの同じ成績の値打ちが変わる。
 enum WorldCupStage {
-  none(Say('不出場', 'Did not take part')),
-  group(Say('グループ敗退', 'Out in the group')),
-  round16(Say('ベスト16', 'Round of 16')),
-  quarter(Say('ベスト8', 'Quarter-finals')),
-  semi(Say('ベスト4', 'Semi-finals')),
-  runnerUp(Say('準優勝', 'Runners-up')),
-  winner(Say('優勝', 'Winners'));
+  none(Say('不出場', 'Did not take part'), 0, 0),
+  group(Say('グループ敗退', 'Out in the group'), 1, 3),
+  round32(Say('ベスト32', 'Round of 32'), 1, 4),
+  round16(Say('ベスト16', 'Round of 16'), 2, 5),
+  quarter(Say('ベスト8', 'Quarter-finals'), 3, 6),
+  semi(Say('ベスト4', 'Semi-finals'), 4, 7),
+  runnerUp(Say('準優勝', 'Runners-up'), 5, 8),
+  winner(Say('優勝', 'Winners'), 6, 8);
 
-  const WorldCupStage(Say label) : _label = label;
+  const WorldCupStage(Say label, this.points, this.games) : _label = label;
 
   final Say _label;
 
   String get label => _label.t;
 
-  int get points => index;
+  /// 知名度・労働許可・評判への効き。
+  final int points;
+
+  /// ここまで勝ち上がるのに戦う試合数。
+  final int games;
 
   bool get participated => this != WorldCupStage.none;
 }

@@ -34,6 +34,7 @@ class Highlights {
     final last = r.goalMinutes.isEmpty ? 0 : r.goalMinutes.last;
     final rival = s.rival;
     final kinds = [
+      if (r.wonFinal) HighlightKind.finalWinner,
       if (r.international && s.caps == 1) HighlightKind.firstCap,
       if (r.international && r.goals > 0 && s.internationalGoals == r.goals)
         HighlightKind.capGoal,

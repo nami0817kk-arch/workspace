@@ -84,8 +84,10 @@ void main() {
 
   group('ワールドカップ', () {
     test('4年に1度だけ', () {
-      expect(Competitions.isWorldCupYear(2028), isTrue);
+      expect(Competitions.isWorldCupYear(2030), isTrue);
       expect(Competitions.isWorldCupYear(2029), isFalse);
+      // 始まりの年（2026）の大会は、もう終わった夏として扱う。
+      expect(Competitions.isWorldCupYear(2026), isFalse);
     });
 
     test('招集されていなければ出られない', () {
@@ -104,7 +106,7 @@ void main() {
     test('本大会に出るとキャップが積み上がる', () {
       final engine = CareerEngine(random: Random(3));
       final state = career();
-      state.year = 2028;
+      state.year = 2030;
       state.calledUp = true;
       final before = state.caps;
       engine.resolveSeasonEnd(state);
