@@ -73,7 +73,7 @@ class Cups {
     };
     final tier =
         tiers[_random.nextInt(tiers.length)].clamp(1, country.tierSizes.length);
-    final league = World.buildLeague(state.club.countryId, tier);
+    final league = state.pyramid.league(state.club.countryId, tier);
     final pool = league.where((c) => c.id != state.club.id).toList();
     if (pool.isEmpty) return state.club;
     // **勝ち残っているのは強いクラブ。** 部を上げるだけでは足りない。
@@ -105,7 +105,7 @@ class Cups {
     final span = knockout ? max(1, others.length ~/ 2) : others.length;
     final country = others[_random.nextInt(span)];
 
-    final league = World.buildLeague(country.id, 1);
+    final league = state.pyramid.league(country.id, 1);
     // 上位ほど残っている。ラウンドが進むほど上から引く。
     final depth = switch (round) {
       CupRound.group => league.length ~/ 2,

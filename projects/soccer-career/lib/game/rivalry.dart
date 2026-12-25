@@ -9,6 +9,7 @@ import '../models/news.dart';
 import '../models/season.dart';
 import 'acquaintances.dart';
 import 'formulas.dart';
+import 'pyramid.dart';
 
 /// 同期の20年（2.0 の E）。
 ///
@@ -55,6 +56,7 @@ class Rivalry {
     Rival before, {
     required Club nextClub,
     required List<Club> nextLeague,
+    Pyramid? world,
     required int myOverall,
   }) {
     var r = before.clubId.isNotEmpty
@@ -97,6 +99,7 @@ class Rivalry {
       [r.asKnown.copyWith(overall: r.overall + _extraGrowth(age))],
       year: year,
       nextClub: nextClub,
+      world: world,
     );
     final now = next.people.first;
     r = r.copyWith(

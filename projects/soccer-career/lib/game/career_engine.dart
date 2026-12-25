@@ -36,6 +36,7 @@ import 'formulas.dart';
 import 'market_memory.dart';
 import '../models/comeback.dart';
 import 'newsroom.dart';
+import 'pyramid.dart';
 import 'world.dart';
 
 /// シーズン終了時に届くオファー。残留の契約更改もこの形で扱う。
@@ -629,7 +630,17 @@ class CareerEngine {
     }
     // 3〜6位はプレーオフ。勝てば昇格、負ければ残留。
     if (inPromotionPlayoff(state) &&
-        competitions.winsPromotionPlayoff(position)) {
+        // **同じ季なら何度聞いても同じ答え。** 引き直すと、画面に出した結果と
+        // 実際の来季の部が食い違う。
+        competitions.winsPromotionPlayoff(
+          position,
+          random: Random(
+            Pyramid.seedOf(
+              '${state.player.name}|${state.club.id}|${state.year}|'
+              '${_row(state, state.club.id).goalsFor}',
+            ),
+          ),
+        )) {
       return ClubFate.promoted;
     }
     // 降格は下から3クラブ。クラブ数が国ごとに違うので相対で決める。
@@ -671,23 +682,18 @@ class CareerEngine {
       state.player.age >= Formulas.retirementForcedAge;
 
   /// 昇降格後のクラブ（残留した場合の来季の所属）。
-  Club nextClubIfStaying(CareerState state) => switch (fateOf(state)) {
-    ClubFate.promoted => Club(
-      id: state.club.id,
-      name: state.club.name,
-      strength: state.club.strength + Formulas.promotionStrengthBonus,
-      tier: state.club.tier - 1,
-      countryId: state.club.countryId,
-    ),
-    ClubFate.relegated => Club(
-      id: state.club.id,
-      name: state.club.name,
-      strength: state.club.strength - Formulas.promotionStrengthBonus,
-      tier: state.club.tier + 1,
-      countryId: state.club.countryId,
-    ),
-    ClubFate.stay => state.club,
-  };
+  Club nextClubIfStaying(CareerState state) =>
+      nextPyramid(state).club(state.club.id) ?? state.club;
+
+  /// 来季の世界。季末に届く話も、移った先のリーグも、ここから引く。
+  Pyramid nextPyramid(CareerState state) => state.pyramid.after(
+    state,
+    up: switch (fateOf(state)) {
+      ClubFate.promoted => 1,
+      ClubFate.relegated => -1,
+      ClubFate.stay => 0,
+    },
+  );
 
   /// 今のクラブとの契約更改。良いシーズンなら上がり、悪ければ下がる。
   ///
@@ -695,7 +701,8 @@ class CareerEngine {
   /// 残留の選択肢は常に1つ提示する（無いと、失敗した瞬間に無所属になる）。
   TransferOffer renewalOffer(CareerState state) {
     if (state.onLoan) {
-      final parent = state.parentClub!;
+      final parent =
+          nextPyramid(state).club(state.parentClub!.id) ?? state.parentClub!;
       return TransferOffer(
         club: parent,
         reason: tr('ローンが明ける。${parent.name}に戻る。', 'The loan is up. You go back to ${parent.name}.'),
@@ -877,10 +884,11 @@ class CareerEngine {
     }
     final country = World.byId(state.club.countryId);
     final overall = state.player.overall;
+    final world = nextPyramid(state);
     // 自分より下の、主力でいられるクラブ。今の国の1部か2部から探す。
     final below = [
       for (var tier = state.club.tier; tier <= min(country.tiers, state.club.tier + 1); tier++)
-        ...World.buildLeague(country.id, tier).where(
+        ...world.league(country.id, tier).where(
           (c) =>
               c.id != state.club.id &&
               c.strength <= overall - 3 &&
@@ -989,10 +997,10 @@ class CareerEngine {
     final country = World.byId(state.club.countryId);
     final tier = min(country.tiers, state.club.tier + 1);
     final clubs =
-        World.buildLeague(
-            country.id,
-            tier,
-          ).where((c) => c.name != state.club.name).toList()
+        nextPyramid(state)
+            .league(country.id, tier)
+            .where((c) => c.id != state.club.id)
+            .toList()
           ..sort((a, b) => b.strength.compareTo(a.strength));
     if (clubs.isEmpty) return const [];
 
@@ -1037,6 +1045,7 @@ class CareerEngine {
       state.reputation.marketValue * (0.7 + state.contractYears * 0.2),
     );
 
+    final world = nextPyramid(state);
     // 声がかかる国。今の国と、代理人の人脈で届く範囲の国。
     for (final country in reachableCountries(state)) {
       for (final tier in [1, 2]) {
@@ -1056,10 +1065,11 @@ class CareerEngine {
             : min(reached, state.player.overall + cap);
         final lower = state.player.overall + (floor ?? -14);
         final clubs =
-            World.buildLeague(country.id, tier)
+            world
+                .league(country.id, tier)
                 .where(
                   (c) =>
-                      c.name != state.club.name &&
+                      c.id != state.club.id &&
                       c.strength <= upper &&
                       c.strength >= lower,
                 )
@@ -1138,17 +1148,15 @@ class CareerEngine {
         former.isNotEmpty &&
         _random.nextDouble() < 0.4) {
       final record = former.first;
-      final home = World.byId(record.countryId);
-      final league = World.buildLeague(
-        home.id,
-        min(home.tiers, state.club.tier + 1),
-      );
-      final club = league.firstWhere(
-        (c) => record.clubId.isNotEmpty
-            ? c.id == record.clubId
-            : c.name == record.clubName,
-        orElse: () => league.first,
-      );
+      final club =
+          world.club(record.clubId) ??
+          [
+            for (var t = 1; t <= World.byId(record.countryId).tiers; t++)
+              ...world.league(record.countryId, t),
+          ].firstWhere(
+            (c) => c.name == record.clubName,
+            orElse: () => world.league(record.countryId, 2).last,
+          );
       final name = club.name;
       special.add(
         TransferOffer(
@@ -1171,7 +1179,7 @@ class CareerEngine {
             mate.clubId == state.club.id ||
             candidates.any((c) => c.club.id == mate.clubId)
         ? null
-        : Acquaintances.clubById(mate.clubId);
+        : world.club(mate.clubId);
     if (mateClub != null &&
         mateClub.strength - state.player.overall <= Formulas.rivalOfferGap) {
       final eligibility = Eligibility.report(
@@ -1431,8 +1439,10 @@ class CareerEngine {
       relegated: fateOf(state) == ClubFate.relegated,
     );
 
-    final league = _leagueContaining(accepted.club);
-    final resolved = league.firstWhere((c) => c.id == accepted.club.id);
+    // 来季の世界。話が来てから入るまでに、行き先の部がずれない。
+    final pyramid = nextPyramid(state);
+    final resolved = pyramid.club(accepted.club.id) ?? accepted.club;
+    final league = _leagueContaining(resolved, pyramid);
     // 同じ国に5年いると帰化できる。外国人枠から外れ、行ける先が広がる。
     final yearsHere =
         1 +
@@ -1570,6 +1580,7 @@ class CareerEngine {
       Acquaintances.remember(state),
       year: state.year + 1,
       nextClub: resolved,
+      world: pyramid,
     );
     final seated = Acquaintances.seat(
       club: resolved,
@@ -1608,6 +1619,7 @@ class CareerEngine {
             state.rival!,
             nextClub: resolved,
             nextLeague: league,
+            world: pyramid,
             myOverall: nextPlayer.overall,
           );
 
@@ -1657,6 +1669,7 @@ class CareerEngine {
       originClubId: state.originClubId,
       highlights: state.highlights,
       worldCup: state.worldCup,
+      pyramid: pyramid,
       rehab: state.rehab,
       mentorManager: mentorManager,
       // 契約更改か移籍なら新しい年数。ただ残っただけなら1年減る。
@@ -1708,6 +1721,7 @@ class CareerEngine {
       news: [
         ...?rivalNext?.news,
         ...carried.news,
+        ?Newsroom.clubsMoved(state, pyramid, resolved),
         ...state.news,
       ].take(Newsroom.keep).toList(),
       backedUpYear: state.backedUpYear,
@@ -1963,8 +1977,8 @@ class CareerEngine {
   /// 名簿はリーグごとに固定なので、昇降格で移ってきたクラブは
   /// 元々の名簿の1クラブと入れ替える（昇格なら一番弱いクラブ、降格なら一番強いクラブ）。
   /// これで20クラブが保たれ、自分のクラブは必ずリーグに存在する。
-  List<Club> _leagueContaining(Club club) {
-    final league = World.buildLeague(club.countryId, club.tier);
+  List<Club> _leagueContaining(Club club, Pyramid pyramid) {
+    final league = pyramid.league(club.countryId, club.tier);
     if (league.any((c) => c.id == club.id)) return league;
 
     final replaced = club.tier == 1
@@ -2113,6 +2127,7 @@ class CareerEngine {
       originClubId: state.originClubId,
       highlights: state.highlights,
       worldCup: state.worldCup,
+      pyramid: state.pyramid,
       acquaintances: state.acquaintances,
       retired: true,
     );

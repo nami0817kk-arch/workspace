@@ -1070,6 +1070,11 @@ class Formulas {
   /// 昇格・降格したクラブの強さの補正。同じクラブでも上のリーグでは相対的に弱い。
   static const int promotionStrengthBonus = 6;
 
+  /// 他のクラブの浮き沈み（2.0）。1季に何もしなくても動く幅と、
+  /// 順位が見込みから外れたぶんの返り（リーグの端から端まで外れたとき）。
+  static const double clubDrift = 2;
+  static const double clubFormDrift = 5;
+
   /// この年齢から、古巣が「最後の1年」に呼ぶことがある。
   static const int lastDanceAge = 31;
 

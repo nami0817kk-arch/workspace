@@ -28,6 +28,7 @@ import 'objective.dart';
 import 'promise.dart';
 import 'player.dart';
 import 'season.dart';
+import '../game/pyramid.dart';
 
 /// 過去シーズンの記録。引退後に振り返るためのもの。
 class SeasonRecord {
@@ -252,6 +253,7 @@ class CareerState {
     this.originClubId = '',
     this.highlights = const [],
     this.worldCup,
+    Pyramid? pyramid,
     this.yellowCards = 0,
     this.suspension = 0,
     this.momentAttempts = const {},
@@ -269,7 +271,7 @@ class CareerState {
     this.simStyle = SimStyle.balanced,
     this.retired = false,
     this.seasonEndResolved = false,
-  });
+  }) : pyramid = pyramid ?? Pyramid.base;
 
   Player player;
   Club club;
@@ -582,6 +584,9 @@ class CareerState {
 
   /// いまの（終わったなら直近の）世界大会。大会の年にしか動かない（2.0）。
   WorldCup? worldCup;
+
+  /// 今の世界。どのクラブがどの部に居るか（2.0）。
+  Pyramid pyramid;
 
   /// 今季の世界大会が、まだ途中か。
   bool get inWorldCup =>
@@ -1045,6 +1050,7 @@ class CareerState {
     'originClubId': originClubId,
     'highlights': [for (final h in highlights) h.toJson()],
     'worldCup': worldCup?.toJson(),
+    'pyramid': pyramid.toJson(),
     'yellowCards': yellowCards,
     'suspension': suspension,
     'tampered': tampered,
@@ -1223,6 +1229,7 @@ class CareerState {
           ?Highlight.fromJson(raw),
       ],
       worldCup: WorldCup.tryParse(json['worldCup']),
+      pyramid: Pyramid.fromJson(json['pyramid']),
       acquaintances: [
         for (final raw in (json['acquaintances'] as List? ?? const []))
           ?Acquaintance.fromJson(raw),

@@ -90,7 +90,7 @@ class WorldCupEngine {
   static List<String> namesCalled(CareerState s) {
     final country = World.byId(s.nationalTeam);
     final pool = [
-      for (final club in World.buildLeague(country.id, 1))
+      for (final club in s.pyramid.league(country.id, 1))
         for (final p in Squad.of(club, year: s.year, known: s.known).players)
           if (p.countryId == country.id) p,
     ]..sort((a, b) => b.overall - a.overall);

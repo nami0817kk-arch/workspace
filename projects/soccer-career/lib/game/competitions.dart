@@ -170,9 +170,9 @@ class Competitions {
   /// 昇格プレーオフの相手と結果。
   ///
   /// 3〜6位で回る。順位が上ほど勝ち上がりやすいが、確実ではない。
-  bool winsPromotionPlayoff(int position) {
+  bool winsPromotionPlayoff(int position, {Random? random}) {
     final chance = (0.5 - (position - 3) * 0.09).clamp(0.15, 0.5);
-    return _random.nextDouble() < chance;
+    return (random ?? _random).nextDouble() < chance;
   }
 
   /// 大陸カップの成績が国の格に効く。
