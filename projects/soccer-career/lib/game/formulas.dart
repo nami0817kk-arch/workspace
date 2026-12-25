@@ -1638,4 +1638,46 @@ class Formulas {
   static const int rivalOfferFrom = 30;
   static const int rivalOfferUntil = 32;
   static const int rivalOfferGap = 5;
+
+  /// 決勝の延長（2.0 の J）。足の重さと、終わってからのけがの確率。
+  static const int overtimeScenarios = 2;
+  static const double overtimeFatigue = 0.04;
+  static const double overtimeInjuryChance = 0.06;
+
+  /// ハーフタイムに選んだことが、後半の成功率をどれだけ動かすか。
+  /// どれを選んでも、上がる手と下がる手がある（位置の相談は通るかどうか）。
+  static const double halfTimeUp = 0.04;
+  static const double halfTimeDown = 0.03;
+  static const double halfTimeMove = 0.02;
+
+  /// PK戦の1本。味方と相手は [penaltyTeam]、自分は読まれるかどうかで変わる。
+  /// 番と方向をどう選んでも、勝つ確率は五分のまま（`shootout_test`）。
+  static const double penaltyTeam = 0.75;
+  static const double penaltyUnread = 0.95;
+  static const double penaltyRead = 0.42;
+  static const double penaltyReadCentre = 0.20;
+  static const double penaltyReadKeeper = 0.35;
+  static const double penaltySkillSlope = 0.002;
+  static const double penaltyPressureMiddle = 0.03;
+  static const double penaltyPressureLast = 0.08;
+
+  /// 世界大会（2.0 の F）。
+  ///
+  /// 発表の日に名前を待つ線（代表の線からの差）。ここより下で経験も
+  /// 無い選手には、発表の場面そのものが来ない。
+  static const int worldCupHopeGap = 4;
+
+  /// 世界大会での、国どうしの力の差の効き。
+  ///
+  /// 48か国の強さは 62〜85 に固まっていて、リーグと同じ効き（差8で0.2点）
+  /// だと、最上位の国でも優勝が 4.5% しか無かった（結果だけ振っていた頃は
+  /// 11〜25%）。`test/world_cup_sim.dart` で測って決めた。
+  static const double worldCupGap = 3;
+
+  /// 先発で始まる線（代表の線からの差）と、途中出場から奪う評価点。
+  static const int worldCupStarterGap = 2;
+  static const double worldCupPromoteRating = 7.0;
+
+  /// 選ばれても、けがが残りこの試合数までなら合宿に間に合う。
+  static const int worldCupInjuryLimit = 4;
 }

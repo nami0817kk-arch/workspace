@@ -52,6 +52,7 @@ import 'package:soccer_career/ui/acquaintance_card.dart';
 import 'package:soccer_career/ui/share_card.dart';
 
 import 'ui_test.dart' as ui_test;
+import 'world_cup_ui_test.dart' as cup_test;
 
 final shotKey = GlobalKey();
 
@@ -500,6 +501,44 @@ void main() {
     tester.view.physicalSize = const Size(390, 2600);
     await pump(tester, RetiredScreen(controller: controller), theme);
     await dump(tester, '26-retired');
+  });
+
+  /// 世界大会と特別な決勝（2.0）。画面は `world_cup_ui_test` と同じ道で進める。
+  testWidgets('world cup', (tester) async {
+    await loadFont();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final taken = <String>{};
+    Future<void> run(CareerController c) async {
+      await pump(
+        tester,
+        cup_test.CupLauncher(key: UniqueKey(), controller: c),
+        themeFor(c.state!.club),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await cup_test.walk(
+        tester,
+        c,
+        onScene: (scene) async {
+          if (taken.add(scene)) await dump(tester, '30-$scene');
+        },
+      );
+    }
+
+    final missed = await cup_test.summerOf2030(1, calledUp: false);
+    missed.openWorldCup();
+    await run(missed);
+    taken.remove('cup-announcement');
+    for (var seed = 1; seed < 60 && !taken.containsAll({'final-pens-kick', 'result-champion'}); seed++) {
+      final c = await cup_test.summerOf2030(seed);
+      cup_test.toFinal(c);
+      await run(c);
+    }
+    final c = await cup_test.summerOf2030(2);
+    c.openWorldCup();
+    await run(c);
   });
 
   /// 初めて開いた人の目で通す。作った直後・出来事・シーズン終了・

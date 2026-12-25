@@ -8,12 +8,14 @@ import '../../game/scenarios.dart';
 import '../../models/highlight.dart';
 import '../../l10n/lang.dart';
 import '../../models/attributes.dart';
+import '../../models/club.dart';
 import '../../models/development.dart';
 import '../../models/injury.dart';
 import '../../models/news.dart';
 import '../../models/season.dart';
 import '../../models/training.dart';
 import '../../state/career_controller.dart';
+import '../final_cards.dart';
 import '../fixture_banner.dart';
 import '../pitch_view.dart';
 import '../stat_tile.dart';
@@ -35,16 +37,36 @@ class _MatchScreenState extends State<MatchScreen> {
   MatchResult? _result;
   bool _busy = false;
 
+  /// 決勝の入場を見たか。
+  bool _entered = false;
+
+  /// 決勝だったか（まとめ画面で場面を添える）。
+  bool _final = false;
+
+  /// 局面の合間の1文（ハーフタイムの返事・延長に入った）。
+  String? _note;
+
   Future<void> _choose(int index) async {
     if (_busy) return;
+    final match = widget.controller.currentMatch;
+    final before = match?.extraTime ?? false;
     setState(() {
       _last = widget.controller.choose(index);
+      _note = !before && match != null && match.extraTime && !match.isFinished
+          ? tr('90分では決まらなかった。延長へ。足が重い。', 'Ninety minutes could not settle it. Extra time, and your legs are heavy.')
+          : null;
     });
   }
 
+  void _halfTime(HalfTime choice) =>
+      setState(() => _note = widget.controller.callHalfTime(choice));
+
   Future<void> _finish() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _final = widget.controller.currentMatch?.isFinal ?? false;
+    });
     final result = await widget.controller.finishMatch();
     if (!mounted) return;
     setState(() {
@@ -55,7 +77,10 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _simulateRest() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _final = widget.controller.currentMatch?.isFinal ?? false;
+    });
     final result = await widget.controller.simulateMatch();
     if (!mounted) return;
     setState(() {
@@ -83,6 +108,39 @@ class _MatchScreenState extends State<MatchScreen> {
     return tr(' ・ $streak連続、あと$toStepで経験点', ' - $streak in a row, $toStep more for a point');
   }
 
+  Widget _entrance(MatchInProgress match) => FinalCard(
+    club: match.club,
+    asset: 'assets/art/scene/supporters.webp',
+    title: match.title,
+    text: match.appearance == Appearance.start
+        ? tr('通路の先が、白く光っている。隣に${match.opponent.name}の選手が並んだ。誰も目を合わせない。', 'The end of the tunnel glows white. ${match.opponent.name} line up beside you. Nobody looks across.')
+        : tr('ベンチから、入場を見送った。出番は後半に来る。', 'You watch them walk out from the bench. Your time will come in the second half.'),
+    children: [
+      FilledButton(
+        onPressed: () => setState(() => _entered = true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(tr('ピッチへ', 'Onto the pitch')),
+        ),
+      ),
+    ],
+  );
+
+  Widget _halfTimeCard(MatchInProgress match) => FinalCard(
+    club: match.club,
+    asset: 'assets/art/scene/locker.webp',
+    title: tr('ハーフタイム', 'Half-time'),
+    text: tr('残り45分。1つだけ、できることがある。', 'Forty-five minutes left. There is one thing you can do.'),
+    children: [
+      for (final c in HalfTime.values)
+        ChoiceButton(
+          label: c.label,
+          effect: c.effect,
+          onPressed: () => _halfTime(c),
+        ),
+    ],
+  );
+
   Widget _body(BuildContext context) {
     final match = widget.controller.currentMatch;
     final result = _result;
@@ -90,6 +148,12 @@ class _MatchScreenState extends State<MatchScreen> {
     if (result != null) {
       return _MatchSummary(
         result: result,
+        art: !_final
+            ? null
+            : result.won
+            ? Moment.champion.asset
+            : 'assets/art/scene/locker.webp',
+        club: widget.controller.state?.club,
         week: widget.controller.lastWeek,
         // 今節の的を達成したか。試合が終わった場所で言う。
         targetMet: widget.controller.lastTargetMet,
@@ -98,7 +162,11 @@ class _MatchScreenState extends State<MatchScreen> {
         highlight: widget.controller.lastHighlight,
         // その試合について書かれた見出しがあれば、結果と一緒に見せる。
         headline: widget.controller.news
-            .where((n) => n.matchday == result.matchday)
+            .where(
+              (n) =>
+                  n.year == widget.controller.state?.year &&
+                  n.matchday == result.matchday,
+            )
             .take(1)
             .toList(),
       );
@@ -116,12 +184,20 @@ class _MatchScreenState extends State<MatchScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr('第${match.matchday}節  vs ${match.opponent.name}', 'Round ${match.matchday}  vs ${match.opponent.name}')),
+        title: Text(
+          match.title.isEmpty
+              ? tr('第${match.matchday}節  vs ${match.opponent.name}', 'Round ${match.matchday}  vs ${match.opponent.name}')
+              // 相手はすぐ下の対戦カードに出ている。
+              : match.title,
+        ),
         automaticallyImplyLeading: false,
       ),
       // **今節の的。** 次節カードには余白が無い（1行増やすと
       // 「今の状態」が画面の外に出る）ので、試合に入ったここで出す。
-      bottomNavigationBar: SafeArea(
+      // リーグ戦だけで数えるので、ほかの試合では出さない。
+      bottomNavigationBar: match.title.isNotEmpty
+          ? null
+          : SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
           child: Text(
@@ -145,7 +221,26 @@ class _MatchScreenState extends State<MatchScreen> {
                 _MatchHeader(match: match),
                 const SizedBox(height: 12),
                 Expanded(
-                  child: match.isFinished
+                  child: match.shootout != null
+                      ? ShootoutCard(
+                          match: match,
+                          // この画面は controller を購読していない。
+                          onTurn: (turn) => setState(
+                            () => widget.controller.beginShootout(turn),
+                          ),
+                          onTake: (side) => setState(
+                            () => widget.controller.takePenalty(side),
+                          ),
+                          onDone: _busy ? null : _finish,
+                        )
+                      : match.isFinal &&
+                            !_entered &&
+                            match.currentIndex == 0 &&
+                            !match.isFinished
+                      ? _entrance(match)
+                      : match.atHalfTime
+                      ? _halfTimeCard(match)
+                      : match.isFinished
                       ? _ReadyToFinish(
                           last: _last,
                           match: match,
@@ -154,6 +249,7 @@ class _MatchScreenState extends State<MatchScreen> {
                         )
                       : _ScenarioView(
                           match: match,
+                          note: _note,
                           last: _last,
                           seasonStart: widget.controller.state!.seasonStart,
                           focus: widget.controller.state!.focus,
@@ -167,7 +263,7 @@ class _MatchScreenState extends State<MatchScreen> {
                           onArm: widget.controller.armSignature,
                         ),
                 ),
-                if (!match.isFinished)
+                if (!match.isFinished || match.inShootout)
                   TextButton(
                     onPressed: _busy ? null : _simulateRest,
                     child: Text(
@@ -193,7 +289,7 @@ class _MatchHeader extends StatelessWidget {
     final theme = Theme.of(context);
     // 今どうなっているか。1点負けている終盤の1本と、
     // 3点リードでの1本は、同じ手でも意味が違う。
-    final minute = match.isFinished ? 90 : match.currentMinute;
+    final minute = match.isFinished ? match.fullTime : match.currentMinute;
     final score = match.home
         ? match.scoreLine
         : '${match.concededBy(minute)} - ${match.scoredBy(minute)}';
@@ -212,7 +308,9 @@ class _MatchHeader extends StatelessWidget {
               height: 1,
             ),
           ),
-          caption: match.home
+          caption: match.neutral
+              ? tr('中立地・${match.appearance.label}', 'Neutral - ${match.appearance.label}')
+              : match.home
               ? tr('ホーム・${match.appearance.label}', 'Home - ${match.appearance.label}')
               : tr('アウェイ・${match.appearance.label}', 'Away - ${match.appearance.label}'),
         ),
@@ -251,6 +349,7 @@ class _MatchHeader extends StatelessWidget {
 class _ScenarioView extends StatelessWidget {
   const _ScenarioView({
     required this.match,
+    this.note,
     required this.last,
     required this.seasonStart,
     required this.focus,
@@ -266,6 +365,9 @@ class _ScenarioView extends StatelessWidget {
 
   /// 今季の開幕時の能力値。局面のたびに、練習ぶんの伸びを添える。
   final Attributes? seasonStart;
+
+  /// 局面の合間の1文。
+  final String? note;
 
   /// 育てる方向。その手が方向に乗っているかを、選ぶその場で見せる。
   final List<Detail> focus;
@@ -313,7 +415,11 @@ class _ScenarioView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (last != null) _ResolutionCard(resolution: last!, match: match),
-          if (last != null) const SizedBox(height: 20),
+          if (note != null) ...[
+            const SizedBox(height: 12),
+            Text(note!, style: theme.textTheme.titleMedium),
+          ],
+          if (last != null || note != null) const SizedBox(height: 20),
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -1077,7 +1183,13 @@ class _MatchSummary extends StatelessWidget {
     this.streak = 0,
     this.targetPoints = 0,
     this.highlight,
+    this.art,
+    this.club,
   });
+
+  /// 決勝の場面（掲げる／相手の表彰を見る）。ふつうの試合は null。
+  final String? art;
+  final Club? club;
 
   /// 名場面に残ったなら、その1つ。
   final Highlight? highlight;
@@ -1105,12 +1217,30 @@ class _MatchSummary extends StatelessWidget {
     final label = result.won ? tr('勝利', 'Win') : (result.drawn ? tr('引き分け', 'Draw') : tr('敗戦', 'Loss'));
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: Center(
+          child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (art != null) ...[
+                InkArt(
+                  asset: art!,
+                  club: club,
+                  aspectRatio: 2.4,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  result.won
+                      ? tr('紙吹雪の中で、重い杯を頭の上へ掲げた。', 'You lift the heavy cup over your head as the paper falls.')
+                      : tr('相手が杯を掲げるのを、芝の上に立って見ていた。', 'You stand on the grass and watch them lift the cup.'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 14),
+              ],
               Text(
                 label,
                 textAlign: TextAlign.center,
@@ -1346,6 +1476,7 @@ class _MatchSummary extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

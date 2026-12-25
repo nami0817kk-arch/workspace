@@ -560,8 +560,16 @@ class Newsroom {
           kind: NewsKind.club,
           headline: tr('${state.club.name}、${tie.kind.label}優勝', '${state.club.name} win the ${tie.kind.label}'),
           body:
-              tr('${tie.opponentName}を破った。'
-              '${result.goals > 0 ? '$nameが決勝の舞台で${result.goals}点。' : ''}', 'They beat ${tie.opponentName}. ${result.goals > 0 ? '$name scored ${result.goals} on the big stage.' : ''}'),
+              tr('${tie.opponentName}を破った。${result.scoreLine}。'
+              '${result.wonFinal
+                  ? '決めたのは$nameだった。'
+                  : result.goals > 0
+                  ? '$nameが決勝の舞台で${result.goals}点。'
+                  : ''}', 'They beat ${tie.opponentName}, ${result.scoreLine}. ${result.wonFinal
+                  ? '$name was the one who settled it.'
+                  : result.goals > 0
+                  ? '$name scored ${result.goals} on the big stage.'
+                  : ''}'),
         ),
       ];
     }

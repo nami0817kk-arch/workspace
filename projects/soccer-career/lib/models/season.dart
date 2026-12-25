@@ -65,6 +65,10 @@ class MatchResult {
     this.followedTactic = 0,
     this.againstTactic = 0,
     this.assistAttempts = 0,
+    this.extraTime = false,
+    this.shootoutFor = 0,
+    this.shootoutAgainst = 0,
+    this.wonFinal = false,
   });
 
   /// 代表戦なら true。リーグ戦とは別に数える。
@@ -137,9 +141,26 @@ class MatchResult {
   /// 味方を活かす手を選んだ回数。相方との呼吸がここから伸びる。
   final int assistAttempts;
 
-  bool get won => scored > conceded;
-  bool get drawn => scored == conceded;
-  String get scoreLine => '$scored - $conceded';
+  /// 延長まで行ったか（決勝だけ）。
+  final bool extraTime;
+
+  /// PK戦の本数。PK戦が無ければ両方 0。
+  final int shootoutFor;
+  final int shootoutAgainst;
+
+  /// 自分の1本で決勝に勝ったか。
+  final bool wonFinal;
+
+  /// PK戦で勝ったか。PK戦が無ければ null。
+  bool? get shootoutWon => shootoutFor == shootoutAgainst
+      ? null
+      : shootoutFor > shootoutAgainst;
+
+  bool get won => shootoutWon ?? scored > conceded;
+  bool get drawn => scored == conceded && shootoutWon == null;
+  String get scoreLine => shootoutWon == null
+      ? '$scored - $conceded'
+      : '$scored - $conceded (PK $shootoutFor-$shootoutAgainst)';
 
   Map<String, dynamic> toJson() => {
     'matchday': matchday,
@@ -158,6 +179,10 @@ class MatchResult {
     if (assistMinutes.isNotEmpty) 'assistMinutes': assistMinutes,
     'international': international,
     'cup': cup?.name,
+    if (extraTime) 'extraTime': true,
+    if (shootoutWon != null) 'shootoutFor': shootoutFor,
+    if (shootoutWon != null) 'shootoutAgainst': shootoutAgainst,
+    if (wonFinal) 'wonFinal': true,
   };
 
   factory MatchResult.fromJson(Map<String, dynamic> json) => MatchResult(
@@ -183,6 +208,10 @@ class MatchResult {
     cup: CupKind.values.any((k) => k.name == json['cup'])
         ? CupKind.values.byName(json['cup'] as String)
         : null,
+    extraTime: json['extraTime'] as bool? ?? false,
+    shootoutFor: json['shootoutFor'] as int? ?? 0,
+    shootoutAgainst: json['shootoutAgainst'] as int? ?? 0,
+    wonFinal: json['wonFinal'] as bool? ?? false,
   );
 }
 

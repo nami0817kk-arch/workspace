@@ -6,6 +6,7 @@ import '../l10n/lang.dart';
 /// 同じ種類が重なるほど軽くなる（[Highlight.pick]）。優勝を10回した選手の
 /// 4枚が全部優勝になると、キャリアの起伏が消える。
 enum HighlightKind {
+  finalWinner(97, Say('優勝を決めた1本', 'The goal that won the final')),
   worldCup(96, Say('世界の頂点', 'On top of the world')),
   continental(92, Say('大陸カップ優勝', 'Continental cup winners')),
   cup(82, Say('国内カップ優勝', 'Domestic cup winners')),
@@ -119,7 +120,7 @@ class Highlight {
     final heavy = [...all]
       ..sort((a, b) {
         final d = b.kind.weight - a.kind.weight;
-        return d != 0 ? d : a.year * 100 + a.matchday - b.year * 100 - b.matchday;
+        return d != 0 ? d : a.year * 1000 + a.matchday - b.year * 1000 - b.matchday;
       });
     final scored = [
       for (final h in heavy)

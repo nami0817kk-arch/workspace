@@ -95,8 +95,14 @@ class CareerExtras {
       National.breakAfterMatchday.contains(matchday);
 
   /// 代表戦の相手。
-  Club pickOpponent() =>
-      National.opponents[_random.nextInt(National.opponents.length)];
+  Club pickOpponent(CareerState state) {
+    final own = National.homeFor(state.nationalTeam).id;
+    final pool = [
+      for (final c in National.teams)
+        if (c.id != own) c,
+    ];
+    return pool[_random.nextInt(pool.length)];
+  }
 
   /// 契約年数を引く。
   int rollContractYears() =>

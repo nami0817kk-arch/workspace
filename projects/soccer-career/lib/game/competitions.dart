@@ -71,7 +71,10 @@ class Competitions {
     return stage;
   }
 
-  /// 世界大会の成績。招集されている選手だけ。
+  /// 世界大会の成績を、試合をせずに振る。招集されている選手だけ。
+  ///
+  /// **ふつうは `WorldCupEngine` で1試合ずつ戦う。** ここを通るのは、
+  /// 大会を開かずに季末へ来たときの控えだけ。
   ///
   /// 4年に1度しか回ってこないので、キャリアで出られるのは多くて3回か4回。
   /// だから1回が重い。
@@ -84,21 +87,29 @@ class Competitions {
 
     var stage = WorldCupStage.group;
     for (final next in [
+      WorldCupStage.round32,
       WorldCupStage.round16,
       WorldCupStage.quarter,
       WorldCupStage.semi,
       WorldCupStage.runnerUp,
       WorldCupStage.winner,
     ]) {
-      final chance = (0.42 + edge).clamp(0.05, 0.8);
+      final step = (0.42 + edge).clamp(0.05, 0.8);
+      // 32強が増えたぶん、最初の2段を半分ずつにして16強までの確率を保つ。
+      final chance = next.index <= WorldCupStage.round16.index
+          ? sqrt(step)
+          : step;
       if (_random.nextDouble() >= chance) break;
       stage = next;
     }
     return stage;
   }
 
-  /// その年に世界大会があるか。4年に1度。
-  static bool isWorldCupYear(int year) => year % 4 == 0;
+  /// その年に世界大会があるか。現実と同じ 2030・2034…の4年に1度。
+  ///
+  /// 2026 は外す。キャリアの1年目（2026-27 の季）の終わりには、
+  /// 2026年の夏はもう過ぎている。
+  static bool isWorldCupYear(int year) => year % 4 == 2 && year > 2026;
 
   /// 移籍市場の窓。シーズンの節の位置で決まる。
   ///

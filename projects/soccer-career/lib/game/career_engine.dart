@@ -568,7 +568,8 @@ class CareerEngine {
 
     // 代表戦はリーグの順位表に影響しない。キャップだけ増える。
     if (result.international) {
-      state.caps++;
+      // 出場停止で見ていた試合は数えない（世界大会で起きる）。
+      if (result.appearance.played) state.caps++;
       state.internationalGoals += result.goals;
       return;
     }
@@ -1655,6 +1656,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       highlights: state.highlights,
+      worldCup: state.worldCup,
       rehab: state.rehab,
       mentorManager: mentorManager,
       // 契約更改か移籍なら新しい年数。ただ残っただけなら1年減る。
@@ -2014,14 +2016,17 @@ class CareerEngine {
     state.cupStage = domestic == null || domestic.running
         ? competitions.runDomesticCup(state)
         : domestic.domesticStage;
-    // 世界大会は4年に1度。代表に呼ばれている選手だけ。
+    // 世界大会は4年に1度。戦い終えた大会があれば、その結果を読む
+    // （キャップは1試合ごとに入っている）。無ければその場で振って埋める。
+    final world = state.worldCup;
+    if (world != null && world.year == state.year && !world.running) {
+      state.worldCupStage = world.stage;
+      return;
+    }
     state.worldCupStage = Competitions.isWorldCupYear(state.year)
         ? competitions.runWorldCup(state, calledUp: state.calledUp)
         : WorldCupStage.none;
-    if (state.worldCupStage.participated) {
-      // 本大会は代表の試合として数える。
-      state.caps += 3 + state.worldCupStage.points;
-    }
+    state.caps += state.worldCupStage.games;
   }
 
   /// 引退する。今シーズンの記録を残して、以後は試合をしない。
@@ -2107,6 +2112,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       highlights: state.highlights,
+      worldCup: state.worldCup,
       acquaintances: state.acquaintances,
       retired: true,
     );

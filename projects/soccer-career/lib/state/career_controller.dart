@@ -16,6 +16,7 @@ import '../game/highlights.dart';
 import '../game/origins.dart';
 import '../game/rivalry.dart';
 import '../game/scenarios.dart';
+import '../game/shootout.dart';
 import '../game/person.dart';
 import '../game/weekly_plan.dart';
 import '../l10n/lang.dart';
@@ -51,6 +52,8 @@ import '../models/role.dart';
 import '../models/season.dart';
 import '../models/reputation.dart';
 import '../game/world.dart';
+import '../game/world_cup.dart';
+import '../models/world_cup.dart';
 import '../models/support.dart';
 import '../models/training.dart';
 
@@ -309,6 +312,7 @@ class CareerController extends ChangeNotifier {
   final Random _random;
   late final LifeEvents _life = LifeEvents(random: _random);
   late final Cups _cups = Cups(random: _random);
+  late final WorldCupEngine _world = WorldCupEngine(random: _random);
 
   /// 決着を待っているピッチ外の出来事。画面はこれを見て問いかけを出す。
   LifeEvent? pendingEvent;
@@ -744,6 +748,8 @@ class CareerController extends ChangeNotifier {
 
   Future<void> init() async {
     _state = await _repository.load();
+    // 最終節のあとで更新した人にも、その夏の大会を開く。
+    if (_state != null) _world.open(_state!);
     hall = await _hallRepository.load();
     unawaited(
       _crossroadRepository.load().then((loaded) {
@@ -1295,6 +1301,9 @@ class CareerController extends ChangeNotifier {
       fatigue: state.fatigue.value,
       seasonsAtClub: CareerEngine.seasonsAtClub(state),
       cup: tie.kind,
+      title: '${tie.kind.label} ${tie.round.label}',
+      isFinal: tie.round == CupRound.finalRound,
+      neutral: tie.round == CupRound.finalRound,
       appearance: blocked ?? _cupSelectionFor(state, tie),
     );
     notifyListeners();
@@ -1337,13 +1346,143 @@ class CareerController extends ChangeNotifier {
       big: true,
       matchday: state.matchday,
       player: state.player,
-      club: National.home,
-      opponent: _career.extras.pickOpponent(),
+      club: National.homeFor(state.nationalTeam),
+      opponent: _career.extras.pickOpponent(state),
       home: true,
       appearance: Appearance.start,
       development: state.development,
       international: true,
+      title: tr('代表戦', 'International'),
     );
+    notifyListeners();
+  }
+
+  /// 進行中の世界大会。無ければ null。
+  WorldCup? get worldCup =>
+      _state?.inWorldCup ?? false ? _state!.worldCup : null;
+
+  /// 世界大会の次の相手。
+  Club? get worldCupOpponent =>
+      worldCup == null ? null : _world.opponentOf(worldCup!);
+
+  /// 季末に、開くべき大会があれば開く。途中のものがあれば true。
+  bool openWorldCup() {
+    if (_state == null) return false;
+    _world.open(_state!);
+    return worldCup != null;
+  }
+
+  /// 発表・合宿・帰国の場面を1つ進める。
+  Future<void> advanceWorldCup() async {
+    final state = _state;
+    final w = worldCup;
+    if (state == null || w == null) return;
+    switch (w.phase) {
+      case WorldCupPhase.announcement:
+        _publish(state, [WorldCupEngine.announced(state, w)]);
+        w.phase = w.selected ? WorldCupPhase.camp : WorldCupPhase.summer;
+      case WorldCupPhase.camp:
+        if (state.injury != null) _settleSevere(state, state.injury!);
+        WorldCupEngine.joinCamp(state);
+        w.phase = WorldCupPhase.play;
+      case WorldCupPhase.home:
+        state.morale = state.morale.bump(WorldCupEngine.homeMorale(state, w));
+        w.phase = WorldCupPhase.done;
+      case _:
+        return;
+    }
+    await _persist();
+  }
+
+  /// 前の晩の過ごし方を選ぶ。
+  Future<void> spendWorldCupEve(WorldCupEve choice) async {
+    if (worldCup?.phase != WorldCupPhase.eve) return;
+    WorldCupEngine.spendEve(_state!, choice);
+    await _persist();
+  }
+
+  /// 選ばれなかった夏の過ごし方を選ぶ。
+  Future<void> spendWorldCupSummer(WorldCupSummer choice) async {
+    final state = _state;
+    if (state == null || worldCup?.phase != WorldCupPhase.summer) return;
+    WorldCupEngine.spendSummer(state, choice);
+    if (choice == WorldCupSummer.pundit) {
+      state.reputation = state.reputation.copyWith(
+        fame: state.reputation.fame + 4,
+      );
+    }
+    if (choice == WorldCupSummer.train) {
+      final key = state.menu.keys.firstOrNull ?? AttributeKey.physical;
+      final points = Map<AttributeKey, int>.from(state.development.points);
+      points[key] = (points[key] ?? 0) + Formulas.pointsPerGrowth;
+      state.development = state.development.copyWith(points: points);
+      if (state.autoSpend) _spendAll(state, key);
+    }
+    await _persist();
+  }
+
+  /// 世界大会の次の試合を始める。
+  void startWorldCupMatch() {
+    final state = _state;
+    final w = worldCup;
+    if (state == null || w == null || w.phase != WorldCupPhase.play) return;
+    _inProgress = _match.start(
+      big: true,
+      matchday: NewsItem.worldCupMatchday + w.games.length + 1,
+      player: state.player,
+      club: National.homeFor(state.nationalTeam),
+      opponent: _world.opponentOf(w),
+      home: true,
+      neutral: true,
+      appearance: WorldCupEngine.appearanceFor(w),
+      development: state.development,
+      moodBonus: state.morale.chanceModifier,
+      international: true,
+      gap: Formulas.worldCupGap,
+      title: tr('世界大会 ${w.nextLabel}', 'World tournament - ${w.nextLabel}'),
+      isFinal: w.round == CupRound.finalRound,
+    );
+    notifyListeners();
+  }
+
+  /// 大会を最後まで自動で進める。
+  Future<void> simulateWorldCup() async {
+    while (worldCup != null) {
+      switch (worldCup!.phase) {
+        case WorldCupPhase.play:
+          startWorldCupMatch();
+          await simulateMatch();
+        case WorldCupPhase.eve:
+          await spendWorldCupEve(WorldCupEve.rest);
+        case WorldCupPhase.summer:
+          await spendWorldCupSummer(WorldCupSummer.watch);
+        case _:
+          await advanceWorldCup();
+      }
+    }
+  }
+
+  /// 決勝のハーフタイムに1つ選ぶ。返すのは、そのあとの1文。
+  String? callHalfTime(HalfTime choice) {
+    final match = _inProgress;
+    if (match == null || !match.atHalfTime) return null;
+    final text = match.callHalfTime(
+      choice,
+      managerTrust: _state!.relations.manager,
+    );
+    notifyListeners();
+    return text;
+  }
+
+  /// PK戦で、蹴る番を選ぶ。
+  void beginShootout(int turn) {
+    _inProgress?.shootout?.begin(turn);
+    notifyListeners();
+  }
+
+  /// PK戦の自分の1本。
+  void takePenalty(PenaltySide side) {
+    _inProgress?.shootout?.take(side);
     notifyListeners();
   }
 
@@ -1539,6 +1678,20 @@ class CareerController extends ChangeNotifier {
     state.recordTraitHits(match.traitHits);
 
     if (result.international) {
+      final w = worldCup;
+      if (w != null && w.phase == WorldCupPhase.play) {
+        _publish(state, _world.applyResult(state, w, result));
+        // 大会の疲れは残るが、次の試合までに少し戻る。
+        state.player = state.player.copyWith(
+          condition: max(
+            70,
+            MatchEngine.conditionAfterMatch(
+              state.player,
+              played: result.appearance.played,
+            ),
+          ),
+        );
+      }
       state.pendingInternational = false;
       _inProgress = null;
       lastWeek = WeekReport(timeline: match.timeline);
@@ -1568,8 +1721,25 @@ class CareerController extends ChangeNotifier {
           played: result.appearance != Appearance.benched,
         ),
       );
+      // 延長まで戦った身体は、壊れることがある。
+      Injury? hurt;
+      if (result.extraTime && result.appearance.played && !state.injured) {
+        hurt = _match.rollInjury(
+          state.player,
+          baseChance: Formulas.overtimeInjuryChance,
+          fatigue: state.fatigue.value,
+        );
+        if (hurt != null) {
+          state.pendingSevere = hurt.severity == InjurySeverity.severe;
+          state.injury = hurt;
+        }
+      }
       _inProgress = null;
-      lastWeek = WeekReport(timeline: match.timeline, cup: tie);
+      lastWeek = WeekReport(
+        timeline: match.timeline,
+        cup: tie,
+        newInjury: hurt,
+      );
       await _persist();
       return result;
     }
@@ -1765,6 +1935,8 @@ class CareerController extends ChangeNotifier {
     }
     // カップ戦の週が来たか。代表ウィークとは別枠で、こちらが後に来る。
     _scheduleCup(state);
+    // 最終節を終えた夏に、世界大会が始まる。
+    _world.open(state);
 
     _inProgress = null;
     await _persist();
@@ -1812,7 +1984,11 @@ class CareerController extends ChangeNotifier {
     final state = _state;
     if (state == null || !state.seasonFinished) return;
     if (state.seasonEndResolved) return;
+    // 途中で切り上げても、大会は最後まで戦う。
+    _world.open(state);
+    if (worldCup != null) await simulateWorldCup();
     _career.resolveSeasonEnd(state);
+    if (WorldCupEngine.bubble(state) case final item?) _publish(state, [item]);
     // 口にした約束の結末を、記事として残す。
     if (state.promise != null &&
         !state.news.any(

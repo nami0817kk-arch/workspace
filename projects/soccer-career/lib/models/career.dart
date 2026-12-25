@@ -9,6 +9,7 @@ import 'attributes.dart';
 import 'club.dart';
 import 'competition.dart';
 import 'cup.dart';
+import 'world_cup.dart';
 import '../game/cups.dart';
 import '../game/national.dart';
 import 'development.dart';
@@ -250,6 +251,7 @@ class CareerState {
     this.originGoalMet = false,
     this.originClubId = '',
     this.highlights = const [],
+    this.worldCup,
     this.yellowCards = 0,
     this.suspension = 0,
     this.momentAttempts = const {},
@@ -578,6 +580,13 @@ class CareerState {
   /// 名場面。引退の記録映像はここから作る（2.0）。
   List<Highlight> highlights;
 
+  /// いまの（終わったなら直近の）世界大会。大会の年にしか動かない（2.0）。
+  WorldCup? worldCup;
+
+  /// 今季の世界大会が、まだ途中か。
+  bool get inWorldCup =>
+      worldCup != null && worldCup!.running && worldCup!.year == year;
+
   /// そのカテゴリの中で、方向に入っている詳細。
   List<Detail> focusIn(AttributeKey key) => [
     for (final d in focus)
@@ -890,7 +899,8 @@ class CareerState {
   SeasonStats get seasonStats => SeasonStats.from(leagueResults);
 
   /// 今季の代表戦の数。
-  int get seasonCaps => results.where((r) => r.international).length;
+  int get seasonCaps =>
+      results.where((r) => r.international && r.appearance.played).length;
 
   /// 通算の稼ぎ（万円）。終えたシーズンの分だけ数える。
   int get totalEarnings => history.fold(0, (s, h) => s + h.salary);
@@ -1034,6 +1044,7 @@ class CareerState {
     'originGoalMet': originGoalMet,
     'originClubId': originClubId,
     'highlights': [for (final h in highlights) h.toJson()],
+    'worldCup': worldCup?.toJson(),
     'yellowCards': yellowCards,
     'suspension': suspension,
     'tampered': tampered,
@@ -1211,6 +1222,7 @@ class CareerState {
         for (final raw in (json['highlights'] as List? ?? const []))
           ?Highlight.fromJson(raw),
       ],
+      worldCup: WorldCup.tryParse(json['worldCup']),
       acquaintances: [
         for (final raw in (json['acquaintances'] as List? ?? const []))
           ?Acquaintance.fromJson(raw),

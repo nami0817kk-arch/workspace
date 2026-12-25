@@ -60,7 +60,7 @@ void main() {
           age: 24,
           agent: Agent.pool.first,
         );
-        state.year = 2028; // 世界大会の年
+        state.year = 2030; // 世界大会の年
         state.calledUp = true;
         final before = state.caps;
 
@@ -120,7 +120,7 @@ void main() {
       }
       // 世界大会の年で、代表に呼ばれていることにする。
       first.state!
-        ..year = 2028
+        ..year = 2030
         ..calledUp = true;
       final capsBefore = first.state!.caps;
 
@@ -132,7 +132,7 @@ void main() {
       final continental = first.state!.continentalStage;
       final news = first.state!.news.length;
       expect(worldCup.participated, isTrue);
-      expect(caps, capsBefore + 3 + worldCup.points);
+      expect(caps, capsBefore + worldCup.games);
 
       // 同じ画面をもう一度開いても何も起きない。
       await first.finishSeason();

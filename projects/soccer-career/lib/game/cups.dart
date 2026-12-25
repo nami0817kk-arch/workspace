@@ -192,7 +192,8 @@ class Cups {
         : totalFor < totalAgainst
             ? false
             // 決着が付かなければPK戦。強いほうがわずかに有利、それだけ。
-            : _shootoutWon(tie);
+            // 決勝だけは、試合の中でPK戦まで戦っている。
+            : result.shootoutWon ?? _shootoutWon(tie);
 
     if (!advanced) {
       run.eliminated = true;

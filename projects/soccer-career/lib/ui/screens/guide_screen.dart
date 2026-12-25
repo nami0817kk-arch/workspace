@@ -846,7 +846,10 @@ final List<_GuideSection> _sections = [
     [
     tr('代表は総合力と直近の出来で呼ばれる。点を取り続けていれば、評価点が届かなくても呼ばれる。'
         '複数の国籍を持っていれば、どの代表でやるかを選べる。', 'Call-ups come from your overall and your recent form. Keep scoring and you are called even if your rating falls short. With more than one nationality, you choose which country to play for.'),
-    tr('世界大会は4年に1度。代表に呼ばれている選手だけが出られる。', 'The world tournament is every four years. Only players in the squad take part.'),
+    tr('世界大会は4年に1度。48か国が出て、1次リーグ3試合のあとは負ければ終わり（最大8試合）。'
+        '最終節のあとにメンバー発表の日が来る。選ばれなければ、その夏の過ごし方を選ぶ。', 'The world tournament is every four years. 48 countries play three group games, and after that one defeat ends it (eight games at most). The squad is announced after the last round of the league. If you are left out, you choose how to spend the summer.'),
+    tr('カップ戦と世界大会の決勝だけは、ハーフタイムに1つ選べる。同点なら延長、それでも決まらなければPK戦。'
+        '蹴る番（1・3・5番目）と方向を自分で選ぶ。5番目は重圧が一番重く、回ってこないこともある。', 'Only in the finals of the cups and the world tournament do you get a choice at half-time. If it is level there is extra time, then a penalty shoot-out. You choose which kick to take (1st, 3rd or 5th) and where to put it. The 5th carries the most pressure and may never come.'),
     tr('国内カップは一発勝負なので、格下でも勝ち上がることがある。'
         '優勝すれば翌季の大陸カップ出場権が付く。カップ戦の週は練習できない。', 'The domestic cup is one-legged, so a smaller club can go through. Win it and you qualify for the continental cup next season. There is no training in a cup week.'),
   ]),
