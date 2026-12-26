@@ -59,7 +59,7 @@ function palmLeaves() {
   for (let i = 0; i < 10; i++) { const g = new THREE.PlaneGeometry(.95, 4.2, 2, 6).translate(0, 2.1, 0), p = g.attributes.position, up = .55 + (i % 3) * .22; for (let k = 0; k < p.count; k++) { const s = p.getY(k), x = p.getX(k) * Math.sin(Math.min(1, s / 4.2 * 1.12 + .08) * Math.PI) ** .6; p.setXYZ(k, x, s * up - s * s * .21 - Math.abs(x) * .4, s * .92); } g.computeVertexNormals(); all.push(g.rotateY(i * PI2 / 10 + (i % 2) * .2)); }
   return mergeGeometries(all).translate(.9, 9, 0);
 }
-const TREES = {
+export const TREES = {
   palm: () => { const t = pole(.16, .3, 9), p = t.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + (p.getY(i) / 9) ** 2 * .9); return [[t, 0xa9845c], [palmLeaves(), 0x3f9a4c]]; },
   pine: () => [[pole(.22, .3, 2), 0x7a5a44], [mergeGeometries([[2.3, 4.2, 3.2], [1.8, 3.8, 5.4], [1.2, 3.2, 7.5]].map(([r, h, y]) => new THREE.ConeGeometry(r, h, 8).translate(0, y, 0))), 0x3c7a56]],
   round: () => [[pole(.2, .28, 2.6), 0x7d5b45], [mergeGeometries([lump(1.9, 0, 4.2, 0), lump(1.4, 1.2, 3.6, .3), lump(1.3, -1.2, 3.8, -.2), lump(1.2, .2, 5.6, .2)]), 0x5f9a4a]],
@@ -85,6 +85,7 @@ export function buildLand(scene) {
     plain = new THREE.Mesh(new THREE.CircleGeometry(R + 2, 48), cel(0xffffff, { rim: 0 })); plain.rotation.x = -Math.PI / 2; plain.position.y = -.06; scene.add(plain);
   }
   return {
+    get back() { return far ? [far, plain] : []; },
     dress(name, size, leaf) {
       const l = LANDS[name], on = name !== '';
       if (on && !far) setup();
