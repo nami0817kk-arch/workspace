@@ -71,6 +71,10 @@ const flag = new T.Group(), cloth = new T.Mesh(new T.PlaneGeometry(1.15, .72, 8,
 { const pole = new T.Mesh(new T.CylinderGeometry(.03, .03, 2.6, 6), lam('#fff')); pole.position.y = 1.3; cloth.position.set(.58, 2.2, 0); const cup = new T.Mesh(new T.CircleGeometry(CUP, 24), new T.MeshBasicMaterial({ color: '#10261a' })), rim = new T.Mesh(new T.RingGeometry(CUP, CUP + .035, 24), new T.MeshBasicMaterial({ color: '#fff' })); cup.rotation.x = rim.rotation.x = -PI / 2; cup.position.y = rim.position.y = .025; pole.castShadow = true; flag.add(pole, cloth, cup, rim); scene.add(flag); }
 const ball = new T.Mesh(new T.SphereGeometry(.075, 18, 12), lam('#fff', { emissive: '#777' })); ball.castShadow = true; scene.add(ball);
 const foeBall = new T.Mesh(ball.geometry, lam('#8fd8ff', { emissive: '#2a6f9a' })); foeBall.visible = false; scene.add(foeBall); // もう1人の球
+// 芝のえぐれ。divot は打った所、dent は落ちた所
+const scar = (w, l) => { const m = new T.Mesh(new T.CircleGeometry(1, 14), new T.MeshBasicMaterial({ color: '#5a4226', transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.scale.set(w, l, 1); m.visible = false; scene.add(m); return m; };
+const divot = scar(.09, .2), dent = scar(.2, .26);
+function mark(m, x, f) { const [nx, nf] = slope(x, f); m.position.set(x, height(x, f) + .03, -f); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(-nx, 1, nf).normalize()); m.visible = true; }
 const spot = new T.Mesh(new T.CircleGeometry(1, 20), new T.MeshBasicMaterial({ color: '#0c2a18', transparent: true, opacity: .4, depthWrite: false })); spot.rotation.x = -PI / 2; scene.add(spot); // 飛んでいる球の影
 const aimG = new T.Group();
 const ring = new T.Mesh(new T.RingGeometry(.72, 1, 40), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .95, depthTest: false })), beam = new T.Mesh(new T.CylinderGeometry(.28, .5, 26, 12, 1, true), new T.MeshBasicMaterial({ color: '#ffcf33', transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false }));

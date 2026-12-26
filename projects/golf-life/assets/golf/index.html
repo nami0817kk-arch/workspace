@@ -18,6 +18,7 @@ canvas{display:block}
 #score{border-spacing:0;font-size:13px;margin-top:3px}#score td{padding:0 8px 0 0;text-align:right}#score td:first-child{text-align:left}#score .on{color:#c4301f}
 #mute{position:absolute;right:10px;top:calc(var(--top) + 78px);min-height:44px;padding:0 12px;border-radius:14px;font-size:13px}
 #wind{right:10px;top:calc(var(--top) + 10px);text-align:center;font-size:14px;min-width:76px}
+#data{right:10px;top:calc(var(--top) + 130px);font-size:13px;border-spacing:0}#data td{padding:0 0 0 6px;text-align:right}#data td:first-child{padding:0;text-align:left}
 #wind svg{display:block;margin:auto}
 #map{position:absolute;left:10px;top:calc(var(--top) + 120px);width:74px;border-radius:12px;border:3px solid #fff;pointer-events:none}
 #say{position:absolute;left:0;right:0;top:25%;text-align:center;font-size:46px;line-height:1.1;font-weight:900;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
@@ -26,10 +27,10 @@ canvas{display:block}
 #say.gold{color:var(--sun)}
 #say.ult{color:#ff8a2b;font-size:58px}
 @keyframes pop{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(.95)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-#hint{position:absolute;left:12px;right:12px;bottom:calc(var(--bottom) + var(--hint));text-align:center;font-size:16px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;pointer-events:none}
+#hint{white-space:pre-line;position:absolute;left:12px;right:12px;bottom:calc(var(--bottom) + var(--hint));text-align:center;font-size:16px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;pointer-events:none}
 #bar{position:absolute;left:10px;right:10px;bottom:calc(var(--bottom) + 14px);display:flex;gap:8px;align-items:center}
 [hidden]{display:none!important}
-#app:has(#card:not([hidden])) :is(#info,#map,#wind,#mute){visibility:hidden!important}
+#app:has(#card:not([hidden])) :is(#info,#map,#wind,#mute,#data){visibility:hidden!important}
 button{font:inherit;color:inherit;border:0;border-radius:18px;min-height:60px;cursor:pointer;background:#fffffff0}
 button:focus-visible{outline:4px solid var(--sun)}
 #bar .s{width:52px;font-size:24px}
@@ -57,7 +58,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 <div id="app">
 <canvas id="gl" aria-label="海辺のゴルフコース"></canvas><canvas id="over"></canvas>
 <div class="p" id="info"><b id="dist"></b><span id="lie"></span><table id="score"></table></div>
-<div class="p" id="wind"></div><button id="mute"></button>
+<div class="p" id="wind"></div><table class="p" id="data" hidden></table><button id="mute"></button>
 <canvas id="map" width="222" height="435" aria-hidden="true"></canvas>
 <div id="say" aria-live="polite"></div>
 <div id="hint"></div>
