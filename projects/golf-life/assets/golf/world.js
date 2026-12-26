@@ -1,12 +1,13 @@
 'use strict';
 // 見えるもの全部。three の座標は (x, y, -f)。
+
 const $ = i => document.getElementById(i), T = THREE, V = (x, y, f) => new T.Vector3(x, y, -f);
 const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true });
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .1, 2600);
-scene.fog = new T.Fog('#bfe6f7', 230, 1100);
-scene.add(new T.HemisphereLight('#e8f7ff', '#7fae5a', 1.7));
-const sun = new T.DirectionalLight('#fff0cf', 2.3), SUN = new T.Vector3(-26, 34, 16);
+scene.fog = new T.Fog('#cfeaf8', 190, 1250);
+scene.add(new T.HemisphereLight('#dcefff', '#86a860', 1.55));
+const sun = new T.DirectionalLight('#fff0d2', 2.5);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002;
 Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 90 }); scene.add(sun, sun.target);
 
@@ -14,71 +15,39 @@ const paper = (w, h) => { const c = document.createElement('canvas'); c.width = 
 const lam = (color, o = {}) => new T.MeshLambertMaterial({ color, ...o });
 
 /* ---------- 地面の色 ---------- */
-const PX = 5; let hole = new T.Group(), LW, LF, ground;
+const PX = 6; let hole = new T.Group(), LW, LF, ground, kinds;
 scene.add(hole);
 function paintGround() {
-  let g; [ground, g] = paper(LW * PX, LF * PX);
+  let g; [ground, g] = paper(LW * PX, LF * PX); const K = 3, [kc, kg] = paper(LW * K, LF * K); kinds = kc; kg.fillStyle = '#f00'; kg.fillRect(0, 0, kc.width, kc.height); kg.lineCap = kg.lineJoin = 'round';
   const X = x => (x - LAND.x0) * PX, F = f => (LAND.f1 - f) * PX, r = rngOf(9);
   const blob = (o, k) => { g.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; g.lineTo(X(o.x + cos(a) * w * o.rx), F(o.f + sin(a) * w * o.rf)); } g.closePath(); };
   const line = w => { g.beginPath(); road.forEach(p => g.lineTo(X(p[0]), F(p[1]))); g.lineWidth = w * PX; g.stroke(); };
   g.fillStyle = HOLE.look.grass; g.fillRect(0, 0, ground.width, ground.height);
-  for (let i = 0; i < 1500; i++) { g.fillStyle = r() < .5 ? 'rgba(38,112,46,.16)' : 'rgba(150,190,70,.13)'; g.beginPath(); g.ellipse(r() * ground.width, r() * ground.height, 8 + r() * 44, 6 + r() * 26, r() * 3, 0, 7); g.fill(); }
-  for (const t of TREES) { g.fillStyle = 'rgba(14,52,30,.34)'; g.beginPath(); g.ellipse(X(t.x + 2.6 * t.s), F(t.f + 1.6 * t.s), 4.4 * t.s * PX, 2.7 * t.s * PX, -.55, 0, 7); g.fill(); }
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#69b046'; line(ROAD_W + 5);
-  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = '#92d356'; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = '#80c64a'; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
+  g.strokeStyle = '#5da03f'; line(ROAD_W + 5);
+  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = '#9ad95a'; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = '#74bb42'; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
   const pat = g.createPattern(s, 'repeat'); pat.setTransform(new DOMMatrix().rotate(28)); g.strokeStyle = pat; line(ROAD_W);
   blob(GREEN, 1.22); g.fillStyle = '#7cc648'; g.fill();
   const [s2, c2] = paper(48, 48); c2.fillStyle = '#b6ea74'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = '#aae268'; c2.fillRect(0, 0, 24, 24); c2.fillRect(24, 24, 24, 24);
   blob(GREEN, 1); g.fillStyle = g.createPattern(s2, 'repeat'); g.fill();
   for (const b of SANDS) { blob(b, 1.1); g.fillStyle = '#5f9d3d'; g.fill(); blob(b, 1); g.fillStyle = '#f7e6b4'; g.fill(); }
-  g.fillStyle = '#8fd055'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
+  g.fillStyle = '#86c850'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
+  // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
+  const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
+  for (const [w, c] of [[ROAD_W + 5, '#700'], [ROAD_W, '#000']]) { kg.strokeStyle = c; kg.lineWidth = w * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
+  kb(GREEN, 1.22, '#000'); kb(GREEN, 1, '#00f'); for (const b of SANDS) { kb(b, 1.12, '#f00'); kb(b, 1, '#0f0'); } kg.fillStyle = '#000'; kg.fillRect((-5 - LAND.x0) * K, (LAND.f1 - 5) * K, 10 * K, 10 * K);
 }
-const [noise, n2] = paper(256, 256);
-{ const r = rngOf(3), d = n2.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() - 1) * 105; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } n2.putImageData(d, 0, 0); }
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
-const grain = tex(noise, true);
 function buildGround() {
   const geo = new T.PlaneGeometry(LW, LF, round(LW * .75), round(LF * .75)), p = geo.attributes.position; geo.rotateX(-PI / 2);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f), -f); }
   geo.computeVertexNormals();
-  const m = new T.MeshLambertMaterial({ map: tex(ground) });
-  m.onBeforeCompile = s => { // 近くでは芝の粒を、水ぎわでは砂浜を足す
-    s.uniforms.grain = { value: grain };
-    s.vertexShader = 'varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
-    s.fragmentShader = 'varying vec3 vP; uniform sampler2D grain;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      float gr = texture2D(grain, vP.xz * .22).r * .6 + texture2D(grain, vP.xz * vec2(1.3, .5)).r * .4;
-      diffuseColor.rgb *= .8 + gr * .4;
-      diffuseColor.rgb = mix(vec3(.93, .82, .58) * (.9 + gr * .2), diffuseColor.rgb, smoothstep(-.35, .35, vP.y + (gr - .5) * .8));`);
-  };
-  const mesh = new T.Mesh(geo, m); mesh.receiveShadow = true; hole.add(mesh);
-}
-
-/* ---------- 海と空 ---------- */
-const hills = new T.MeshBasicMaterial({ color: '#8fc4d8', fog: false });
-const seaTex = (() => { const [c, g] = paper(256, 256), r = rngOf(6); g.fillStyle = '#2fa7d8'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 150; i++) { g.strokeStyle = r() < .4 ? 'rgba(255,255,255,.35)' : 'rgba(20,120,180,.3)'; g.lineWidth = 1 + r() * 2; const x = r() * 256, y = r() * 256, w = 8 + r() * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 4, x + w, y); g.stroke(); } const t = tex(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(160, 160); return t; })();
-{ const m = new T.Mesh(new T.PlaneGeometry(4200, 4200), lam('#ffffff', { map: seaTex })); m.rotation.x = -PI / 2; m.position.set(0, SEA, -200); scene.add(m); }
-{
-  const g = new T.SphereGeometry(2200, 24, 16), p = g.attributes.position, c = new Float32Array(p.count * 3), a = new T.Color('#d8f1fa'), b = new T.Color('#3f9fe0'), k = new T.Color();
-  for (let i = 0; i < p.count; i++) { k.copy(a).lerp(b, clamp(p.getY(i) / 1100, 0, 1) ** .7); c.set([k.r, k.g, k.b], i * 3); }
-  g.setAttribute('color', new T.BufferAttribute(c, 3)); scene.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false })));
-  const [cc, cg] = paper(256, 128), r = rngOf(12); for (const [x, y, s] of [[70, 82, 34], [112, 62, 46], [160, 70, 40], [198, 88, 28], [128, 90, 38]]) { const q = cg.createRadialGradient(x, y, s * .3, x, y, s); q.addColorStop(0, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); cg.fillStyle = q; cg.fillRect(0, 0, 256, 128); }
-  const ct = tex(cc); for (let i = 0; i < 16; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: ct, fog: false, opacity: .92 })), q = -1.6 + i / 15 * 3.2 + r() * .1, d = 1500; s.position.set(sin(q) * d, 190 + r() * 420, -cos(q) * d); const w = 260 + r() * 300; s.scale.set(w, w / 2.3, 1); scene.add(s); }
-  for (const [x, f, w, h] of [[-700, 1150, 420, 120], [-330, 1350, 360, 170], [420, 1250, 520, 130], [820, 1000, 300, 90]]) { const m = new T.Mesh(new T.SphereGeometry(1, 20, 10), hills); m.position.set(x, SEA, -f); m.scale.set(w, h, 120); scene.add(m); }
+  readLand(ground, kinds); const mesh = new T.Mesh(geo, groundMat); mesh.userData.keep = true; mesh.receiveShadow = true; hole.add(mesh);
 }
 
 /* ---------- 木 ---------- */
 function buildTrees() {
-  const put = (list, geo, dy, color, k = 1) => {
-    geo.translate(0, dy, 0); const m = new T.InstancedMesh(geo, lam('#fff'), list.length), o = new T.Object3D(), c = new T.Color();
-    list.forEach((t, i) => { o.position.set(t.x, t.y - .2, -t.f); o.rotation.y = t.a; o.scale.set(t.s * k, t.s, t.s * k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(color).offsetHSL((t.c - .5) * .05, 0, (t.c - .5) * .09)); });
-    hole.add(m);
-  };
-  const pine = TREES.filter(t => t.pine), oak = TREES.filter(t => !t.pine);
-  put(TREES, new T.CylinderGeometry(.24, .36, 3, 6), 1.5, '#8a5a36');
-  put(pine, new T.ConeGeometry(2.5, 3.6, 9), 3.4, '#2c7a45'); put(pine, new T.ConeGeometry(2, 3.2, 9), 5.4, '#34894c'); put(pine, new T.ConeGeometry(1.4, 2.9, 9), 7.4, '#419a55');
-  const puff = (r, x, y, z, color) => { const g = new T.IcosahedronGeometry(r, 2); g.translate(x, 0, z); put(oak, g, y, color); };
-  const k = HOLE.look.oak; puff(2.1, 0, 4.4, 0, k[0]); puff(1.6, 1.3, 4.9, .6, k[1]); puff(1.55, -1.1, 5.2, -.6, k[2]); puff(1.4, .1, 6.2, .1, k[3]);
+  growTrees({ oak: HOLE.look.oak, pine: ['#3f7a48', '#4a8450', '#37704a'] });
   // 町のコースは、まわりに家が並ぶ
   const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [];
   for (let i = 0; i < 900 && homes.length < HOLE.look.homes; i++) {
@@ -86,7 +55,7 @@ function buildTrees() {
     if (e > 24 || TREES.some(t => hypot(t.x - x, t.f - f) < 6) || homes.some(h => hypot(h[0] - x, h[1] - f) < 15)) continue;
     homes.push([x, f]); const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(9, 5, 7), lam(wall[i % 4])), b = new T.Mesh(new T.ConeGeometry(7.4, 3.6, 4), lam(roof[(i >> 2) % 4]));
     a.position.y = 1.6; b.position.y = 5.8; b.rotation.y = PI / 4; b.scale.z = .82; g.add(a, b); for (const s of [-2.4, 2.4]) { const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.6), lam('#6f94ab')); w.position.set(s, 2.2, 3.52); g.add(w); }
-    g.position.copy(V(x, height(x, f), f)); hole.add(g);
+    g.position.copy(V(x, height(x, f), f)); g.castTree = true; hole.add(g);
   }
 }
 
@@ -150,8 +119,8 @@ function buildMap() {
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
-  setHole(i); hills.color.set(HOLE.look.hill); LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
-  scene.remove(hole); hole.traverse(o => { o.geometry?.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
-  hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); buildTrees(); buildGrid(); buildMap();
+  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
+  scene.remove(hole); hole.traverse(o => { if (o.userData.shared) return o.dispose(); o.geometry?.dispose(); if (o.material && !o.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
+  hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); buildTrees(); bakeShade(); buildGrid(); buildMap();
   for (const x of [-2.6, 2.6]) { const m = new T.Mesh(new T.SphereGeometry(.13, 12, 8), lam('#e5402f')); m.position.copy(V(x, height(x, .4) + .1, .4)); m.castShadow = true; hole.add(m); }
 }

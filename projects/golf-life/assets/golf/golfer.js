@@ -33,12 +33,23 @@ function drawFace(kind) {
 const faceMap = { value: null }, face = (k, girl) => faceMap.value = faces[k + girl] ??= drawFace([k, girl]);
 
 /* ---------- 肌と服 ---------- */
-const cloth3 = (color, decal) => { const m = lam(color, { vertexColors: true }); m.onBeforeCompile = s => { // ふちを明るく。背景から浮いて見える
-  s.uniforms.faceMap = faceMap; s.vertexShader = 'varying vec3 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = position;');
-  s.fragmentShader = 'varying vec3 vR; uniform sampler2D faceMap;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (decal ? 'if (vR.x > .03) { vec4 q = texture2D(faceMap, (vR.zy - vec2(-.2, 1.4)) / vec2(.4, .46)); diffuseColor.rgb = mix(diffuseColor.rgb, q.rgb, q.a); }' : ''))
-    .replace('#include <opaque_fragment>', 'float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); outgoingLight = outgoingLight * 1.14 + diffuseColor.rgb * rim * .6;\n#include <opaque_fragment>');
-}; m.customProgramCacheKey = () => 'man' + !!decal; return m; };
-const wear = { face: cloth3('#ffdabb', true), skin: cloth3('#ffdabb'), shirt: cloth3('#1f5fbf'), trim: cloth3('#ffffff'), pants: cloth3('#e9ddc4'), skirt: cloth3('#27405f'), shoes: cloth3('#f4f6f8'), soles: cloth3('#c9d2d8'), hair: cloth3('#5a3823'), cap: cloth3('#ffffff') };
+const SURF = { // 高さ h（しわ・髪の筋・布の目）と、色 col の足し方。vR は動く前の位置
+  hair: 'float q = atan(vR.z, vR.x + .02), st = sin(q * 58. + sin(vR.y * 17.) * 1.6) * .6 + sin(q * 131. + vR.y * 23.) * .4; h = 0.; col *= .9 + .17 * st * smoothstep(12., 5., length(vViewPosition));',
+  cloth: 'float w = smoothstep(1.16, .98, vR.y) * smoothstep(.86, .95, vR.y); h = .0045 * w * sin(vR.y * 74. + sin(vR.x * 24. + vR.z * 17.) * 1.5) + .003 * sin(vR.y * 41. + abs(vR.z) * 95. + vR.x * 30.) * smoothstep(.06, .2, abs(vR.z)) * step(1., vR.y);',
+  pants: 'h = .004 * sin(vR.y * 88. + vR.x * 34. + vR.z * 20.) * (smoothstep(.12, .0, abs(vR.y - .47)) + smoothstep(.09, .0, abs(vR.y - .12)) + smoothstep(.08, .0, abs(vR.y - .82))); if (abs(abs(vR.z) - .1) < .0022 && vR.x > .02 && vR.y < .8) col *= .93;',
+  cap: 'float q = abs(sin(atan(vR.z, vR.x + .012) * 3.)) * length(vR.xz + vec2(.012, 0.)); if (vR.y > 1.695) { col *= 1. - .16 * smoothstep(.007, .001, q) * near; } else if (vR.x > .12) { float e = length(vec2((vR.x - .165) / .165, vR.z / .16)); col *= 1. - .13 * near * smoothstep(.012, .0, abs(fract(e * 7.) - .5) / 7.); }',
+  skin: '', shoe: 'col *= 1. - .12 * smoothstep(.004, .0, abs(vR.x - .03 - vR.y * .3));',
+};
+const cloth3 = (color, kind = 'skin', decal) => { const m = lam(color, { vertexColors: true }); m.onBeforeCompile = s => {
+  s.uniforms.faceMap = faceMap; s.uniforms.sunDir = sunDir; s.vertexShader = 'varying vec3 vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = position;');
+  s.fragmentShader = 'varying vec3 vR; uniform sampler2D faceMap; uniform vec3 sunDir;\n' + s.fragmentShader.replace('#include <color_fragment>', `float ao = vColor.r; vec3 col = diffuseColor.rgb; float h = 0., near = smoothstep(9., 4., length(vViewPosition)); { ${SURF[kind]} } diffuseColor.rgb = col * ${kind === 'skin' ? 'mix(vec3(.80, .46, .36), vec3(1.), ao)' : 'mix(vec3(.42, .44, .55), vec3(1.), ao)'};
+    ${decal ? 'if (vR.x > .03) { vec4 q = texture2D(faceMap, (vR.zy - vec2(-.2, 1.4)) / vec2(.4, .46)); diffuseColor.rgb = mix(diffuseColor.rgb, q.rgb, q.a); }' : ''}`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2)); }`)
+    .replace('#include <opaque_fragment>', `vec3 E = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(sunDir, 0.)).xyz), Hv = normalize(E + Lv); float ndl = dot(normal, Lv), rim = pow(1. - max(dot(E, normal), 0.), 3.);
+    outgoingLight = outgoingLight * 1.06 + diffuseColor.rgb * rim * vec3(.42, .5, .6);
+    ${{ skin: 'outgoingLight += diffuseColor.rgb * vec3(.34, .10, .05) * smoothstep(-.45, .1, ndl) * smoothstep(.55, .05, ndl); outgoingLight += vec3(.10) * pow(max(dot(normal, Hv), 0.), 26.);', hair: 'vec3 tg = normalize((viewMatrix * vec4(.12, 1., 0., 0.)).xyz); tg = normalize(tg - normal * dot(tg, normal) + normal * .09 * sin(atan(vR.z, vR.x + .02) * 58.)); float th = dot(tg, Hv); outgoingLight += (diffuseColor.rgb * 1.6 + .06) * pow(sqrt(max(0., 1. - th * th)), 46.) * smoothstep(-.1, .4, ndl) * .75;', shoe: 'outgoingLight += vec3(.22) * pow(max(dot(normal, Hv), 0.), 40.);' }[kind] ?? 'outgoingLight += diffuseColor.rgb * .10 * pow(max(dot(normal, Hv), 0.), 8.);'}\n#include <opaque_fragment>`);
+}; m.customProgramCacheKey = () => 'man' + kind + !!decal; return m; };
+const wear = { face: cloth3('#ffd3b0', 'skin', true), skin: cloth3('#ffd3b0'), shirt: cloth3('#1f5fbf', 'cloth'), trim: cloth3('#ffffff', 'shoe'), pants: cloth3('#e9ddc4', 'pants'), skirt: cloth3('#27405f', 'pants'), shoes: cloth3('#f4f6f8', 'shoe'), soles: cloth3('#c9d2d8', 'shoe'), hair: cloth3('#5a3823', 'hair'), cap: cloth3('#ffffff', 'cap') };
 const look = { legs: 'skin', glove: 'trim', socks: 'trim', hairB: 'hair', hairG: 'hair', tie: 'shirt' }, part = {};
 for (const [n, [N, M, b64]] of Object.entries(MAN.parts)) {
   const raw = atob(b64), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);

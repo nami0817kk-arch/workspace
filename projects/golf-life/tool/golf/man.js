@@ -1,5 +1,6 @@
 'use strict';
-// 打つ人の形を作って assets/golf/man.js に書き出す。  node tool/golf/man.js
+// 打つ人の形を作って assets/golf/man.js に書き出す。3つを順に動かす：
+//   node tool/golf/man.js --fine build/man ／ blender -b -P tool/golf/man.py -- build/man ／ node tool/golf/man.js --pack build/man
 // 形は「面からの距離」の式で書き、なめらかにつないで網目にする。顔の前が +x、上が +y、旗の側（左手）が -z。
 const fs = require('fs'), path = require('path');
 const { min, max, abs, hypot, sin, cos, sqrt, exp, PI, round, floor, ceil } = Math;
@@ -55,7 +56,7 @@ const laces = n => uni(...[0, 1, 2].map(i => cone([.045 + i * .022, .093 - i * .
 const soles = uni(both(n => shoeOf(n, false)), both(laces));
 const socks = both(n => cut(cut(cone([0, .3, J['an' + n][2]], J['an' + n], .056, .042), plane([0, .19, 0], [0, 1, 0])), plane([0, .07, 0], [0, -1, 0])));
 // 短いスカート。ひだは角度で波打たせる
-const skirt = (() => { const f = (x, y, z) => { const t = clamp((1.0 - y) / .3, 0, 1), a = Math.atan2(z, x), R = .122 + .125 * t + .009 * t * sin(a * 16); return (hypot(x / .95, z / 1.08) - R) * .8; }; return cut(cut(cut(f, plane([0, .985, 0], [0, 1, 0])), plane([0, .685, 0], [0, -1, 0])), (x, y, z) => y < .82 ? -(f(x, y, z) + .026) : -1); })();
+const skirt = (() => { const f = (x, y, z) => { const t = clamp((.935 - y) / .245, 0, 1), a = Math.atan2(z, x), R = .126 + .122 * t + .009 * t * sin(a * 16); return (hypot(x / .95, z / 1.08) - R) * .8; }; return cut(cut(cut(f, plane([0, .985, 0], [0, 1, 0])), plane([0, .685, 0], [0, -1, 0])), (x, y, z) => y < .82 ? -(f(x, y, z) + .026) : -1); })();
 
 /* ---------- 髪・帽子 ---------- */
 const capShell = ell([-.012, 1.655, 0], [.222, .195, .205]), capLine = plane([0, 1.665, 0], [.1, -1, 0]);
@@ -123,9 +124,13 @@ const PARTS = [
   ['tie', tie, box(-.28, 1.55, -.07, -.17, 1.69, .07), .0085, one('head'), allG],
   ['cap', cap, box(-.26, 1.6, -.24, .36, 1.88, .24), .0104, one('head'), allB],
 ];
+// 1回目（--fine 出力先）は細かい網目を書き出し、man.py（Blender）が滑らかにして面を減らす。2回目（--pack 出力先）で重みと陰を付けて1つにまとめる
+const [mode, dir] = process.argv.slice(2);
+if (mode === '--fine') { for (const [name, f, [lo, hi], h] of PARTS) { const { P, T } = mesh(f, lo, hi, h * .56), l = P.map(p => 'v ' + p.map(v => v.toFixed(5)).join(' ')); for (let i = 0; i < T.length; i += 3) l.push(`f ${T[i] + 1} ${T[i + 1] + 1} ${T[i + 2] + 1}`); fs.writeFileSync(path.join(dir, name + '.obj'), l.join('\n')); console.log(name, P.length); } process.exit(); }
+const readFine = name => { const P = [], N = [], T = []; for (const l of fs.readFileSync(path.join(dir, name + '.txt'), 'utf8').split('\n')) { const w = l.split(' '), n = w.slice(1).map(Number); if (w[0] === 'v') { P.push(n.slice(0, 3)); N.push(n.slice(3)); } else if (w[0] === 'f') T.push(...n); } return { P, N, T }; };
 const out = { joints: J, bones: BONES, parts: {} }; let total = 0, tris = 0;
 for (const [name, f, [lo, hi], h, w, all] of PARTS) {
-  const { P, N, T } = mesh(f, lo, hi, h), n = P.length; total += n; tris += T.length / 3; if (n > 65535) throw Error(name);
+  const { P, N, T } = readFine(name), n = P.length; total += n; tris += T.length / 3; if (n > 65535) throw Error(name);
   const buf = Buffer.alloc(n * 13 + T.length * 2);
   P.forEach((p, i) => {
     let ao = 1; for (const [d, k] of [[.012, 9], [.03, 6], [.06, 3], [.1, 1.6]]) ao -= max(0, d - all(p[0] + N[i][0] * d, p[1] + N[i][1] * d, p[2] + N[i][2] * d)) * k; // くぼみを暗く

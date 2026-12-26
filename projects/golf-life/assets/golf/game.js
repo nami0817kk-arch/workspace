@@ -188,9 +188,12 @@ function camera(dt) {
 
 /* ---------- 毎こま ---------- */
 function sync() { const o = mode === 'fly' && s ? s : b, d = cam.position.distanceTo(ball.position), k = clamp(d * .085, 1, 9), h = max(SEA, height(o.x, o.f)); ball.scale.setScalar(k); ball.position.set(o.x, o.y + .07 * k, -o.f); spot.visible = !!(mode === 'fly' && s?.air); spot.position.set(o.x, h + .05, -o.f); spot.scale.setScalar(.09 * k); { const o = P[1 - turn]; foeBall.visible = mode !== 'title' && o.shots > 0 && !o.done; if (foeBall.visible) { const q = clamp(cam.position.distanceTo(foeBall.position) * .085, 1, 9); foeBall.scale.setScalar(q); foeBall.position.set(o.b.x, o.b.y + .07 * q, -o.b.f); } } }
-let clock = 0;
+let clock = 0, slow = 0, fine = 2;
+function ease(ms) { // 遅いこまが続いたら、細かさと芝の数を1段ずつ落とす
+  slow = clamp(slow + (ms > 24 && ms < 200 ? 1 : -1.5), 0, 90); if (slow < 90 || fine < 1.2) return; slow = 0; fine -= .35; turf.geometry.instanceCount = round(turf.geometry.instanceCount * .6); size();
+}
 function tick(now) {
-  let dt = min(.05, max(0, now - last) / 1000); last = now; clock += dt;
+  let dt = min(.05, max(0, now - last) / 1000); ease(now - last); last = now; clock += dt;
   if (freeze > 0) { freeze -= dt; dt = 0; }
   if (turn && (mode === 'fly' || mode === 'swing')) dt *= fast ? 8 : 2.2;
   if (mode === 'swing') {
@@ -214,7 +217,7 @@ function tick(now) {
   grid.visible = (mode === 'aim' || mode === 'swing') && lie() === 'green'; if (grid.visible) moveBeads(clock);
   { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .575; p.setZ(i, sin(clock * 6 - x * 4) * .1 * x); } p.needsUpdate = true; flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; }
   { const k = clamp(cam.position.distanceTo(flag.position) * .028, 1, 4.6); flag.children[0].scale.set(k, k, k); flag.children[0].position.y = 1.3 * k; cloth.scale.setScalar(k); cloth.position.set(.58 * k, 2.2 * k, 0); }
-  seaTex.offset.set(clock * .004, clock * .009);
+  time.value = clock; moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
   gl.render(scene, cam); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
@@ -254,7 +257,7 @@ function snd(k, a, c) {
   } catch { }
 }
 
-function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(2, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
+function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe($('app')); size();
 placeFlag(); hud(); drawMap(b, pin);
 { const m = $('mute'), draw = () => { m.textContent = quiet ? '音なし' : '音あり'; }; m.onclick = () => { quiet = !quiet; try { localStorage.setItem('quiet', quiet ? 1 : ''); } catch { } draw(); snd('tap'); }; draw(); }
