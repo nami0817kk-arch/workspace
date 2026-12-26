@@ -291,7 +291,7 @@ class _OffViewState extends State<OffView> {
     final says = _s.offCaller(x.off) ? x.says.take(1).toList() : x.says, over = _at == says.length;
     return Stack(children: [
       poster(
-        back: [Backdrop(offSceneOf(_s, x), still: art(x.off == Off.town ? 'off_${_s.offSurface.name}' : 'off_${x.off.name}')), shade(.2), sink(deepColor, .5, .8)],
+        back: [Backdrop(offSceneOf(_s, x), still: art('home', alignment: const Alignment(0, -.7))), shade(.2), sink(deepColor, .5, .8)],
         top: SizedBox(
           width: double.infinity,
           child: Text('${x.off.label}\n${_with(x)}', style: bold(15, Colors.white).copyWith(shadows: inkShadow)),
