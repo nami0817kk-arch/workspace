@@ -215,6 +215,8 @@ export function buildHouse(scene) {
 
   // ── 思い出の棚（左の壁）。もらった物が、もらった順に並ぶ ──
   const rack = within(() => { for (const y of [.95, 1.42]) { box(.24, .03, 1.7, 0xb98350, X - .13, y, -8.4, .6); for (const s of [-1, 1]) box(.16, .1, .025, 0x8a5c34, X - .1, y - .06, -8.4 + s * .7, .4); } });
+  // 買った本。棚の下の段に、買った順に立てる
+  const shelfed = within(() => { box(.24, .03, 1.7, 0xb98350, X - .13, .5, -8.4, .6); for (let i = 0; i < 16; i++) box(.17, .22 + (i * 7 % 4) * .02, .05, [0xc8584a, 0x3f7f9f, 0xe8c26a, 0x5f8a78, 0x8a6a9c][(i * 3) % 5], X - .13, .63 + (i * 7 % 4) * .01, -7.64 - i * .062, .5); });
   const KEEP = {
     mother: a => { a.box(.13, .1, .13, 0xe79a84, 0, .05, 0); a.ball(.05, 0xfff6e6, 0, .13, 0); }, noa: a => { a.box(.03, .17, .15, 0x2b3a5c, 0, .09, 0); a.ball(.03, 0xd6e84a, -.05, .03, .08); }, trainer: a => { a.box(.1, .04, .16, 0xffffff, 0, .02, 0); a.box(.03, .045, .1, 0x5f8a78, -.02, .025, 0); a.box(.1, .045, .03, 0x5f8a78, 0, .026, 0); },
     mira: a => { a.box(.05, .15, .11, 0x7a3a4a, 0, .075, 0); a.box(.052, .012, .08, 0xf0d8a0, 0, .1, 0); }, dante: a => { a.rod(.045, .16, 0xc8584a, 0, .08, 0); a.rod(.05, .02, 0xf0b13a, 0, .16, 0); }, yuna: a => { a.box(.02, .13, .18, 0x3a3f4a, 0, .07, 0); a.box(.022, .1, .15, 0x8fe0ff, -.004, .07, 0); },
@@ -233,11 +235,12 @@ export function buildHouse(scene) {
     hold(name, p) { if (!name) { for (const k in PROPS) PROPS[k].visible = false; return; } if (!HELD[name]) return; const m = PROPS[name] ??= (() => { const G = new THREE.Group(); HELD[name](G); scene.add(G); return G; })(); m.visible = true; m.position.copy(p.pos); m.rotation.y = p.face; m.scale.setScalar(p.root.scale.y || 1); },
     seat: SEAT, shells: Object.keys(SHELL),
     // set は { sofa: 0〜2, … }。painting は画架を出すか
-    show(on, { room = 'sea', set = {}, time = 'dusk', painting = false, playing = false, car = '', keeps = [], titles = 0 } = {}) {
+    show(on, { room = 'sea', set = {}, time = 'dusk', painting = false, playing = false, car = '', keeps = [], titles = 0, books: read = 0 } = {}) {
       g.visible = on; if (!on) return; const d = TIME[time], u = sky.uniforms, now = shellOf(room); u.view.value = now.S.view; u.wide.value = now.S.win[1] / (now.S.win[3] - now.S.win[2]) * 1.13;
       for (const b of Object.values(BUILT)) { for (const m of b.all) m.visible = b === now; b.drapes.forEach((l, i) => l.forEach(m => m.visible = b === now && i === (set.curtain ?? 0))); }
       for (const [k, l] of Object.entries(items)) l.forEach((ms, i) => ms.forEach(m => m.visible = !now.S.bare && i === (set[k] ?? 0)));
       if (car && room === 'garage') carOf(car); for (const [k, m] of Object.entries(garage)) m.visible = room === 'garage' && k === car; const won = room === 'hut' || room === 'museum'; for (const m of stand) m.visible = won; cups.forEach((l, i) => l.forEach(m => m.visible = won && i < titles));
+      shelfed.forEach((m, i) => m.visible = !now.S.bare && read > 0 && (i < 1 || m === shelfed[i] && i <= read));
       for (const m of rack) m.visible = !now.S.bare && keeps.length > 0; for (const k in kept) kept[k].visible = false; if (!now.S.bare) keeps.forEach((k, i) => { const m = keepOf(k); m.visible = true; m.position.set(X - .13, i < 8 ? 1.435 : .965, -7.67 - (i % 8) * .21); });
        busy = playing; this.near('');  for (const m of easel) m.visible = painting;
       for (const k of ['top', 'mid', 'low', 'far', 'near', 'disc', 'amb']) u[k].value.set(d[k]); u.sun.value.set(...d.sun); u.glow.value = d.glow; u.star.value = d.star;

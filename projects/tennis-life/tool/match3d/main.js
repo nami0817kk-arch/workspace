@@ -309,7 +309,7 @@ const stage = window.stage = {
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', with: mate = '', car = '', keeps = [], titles = 0 }) {
+  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
     rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
@@ -323,7 +323,7 @@ const stage = window.stage = {
     // 住む家の、暮らしの一瞬。set は家具、time は時刻、mate は大切な人がいるか、child は [背, 女の子か]
     if (kind === 'house') {
       const N = Math.PI, pair = mate === 'sit' && set.sofa > 0, off = pair ? set.sofa === 2 ? .42 : .37 : 0, up = act === 'window' || act === 'snap'; still.pan = 0; still.spot = focus; still.floor = act === 'floor'; still.back = { garage: 2.4, museum: 2, hut: 1 }[home_] ?? 0; if (mate) guest(who, mate === 'brush'); else R.root.visible = false;
-      house.show(true, { room: home_, set, time, painting: mate === 'brush', playing: act === 'strum', car, keeps, titles });
+      house.show(true, { room: home_, set, time, painting: mate === 'brush', playing: act === 'strum', car, keeps, titles, books });
       // 車庫・小屋・記念館。立って眺める
       if (['garage', 'hut', 'museum'].includes(home_)) {
         house.hold(null); const g = home_ === 'garage'; put(H, g ? 1.5 : 1.0, g ? -7.7 : -7.6, g ? N - .35 : act === 'look' ? .75 : N - .3, act === 'look' ? 'stand' : 'tHips', 'smile'); H.gaze = 0; if (mate) { put(R, g ? 2.05 : -1.1, g ? -6.9 : -7.5, g ? N - .3 : N + .3, 'tCross', 'warm'); R.gaze = 0; }

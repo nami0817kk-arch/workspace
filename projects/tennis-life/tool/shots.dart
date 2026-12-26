@@ -328,16 +328,36 @@ void main() {
         await shot('${n}_home', s, width: width, height: height);
         await tester.tap(find.byIcon(Icons.home));
         await tester.pump();
+        await tester.pump();
+        await tester.pump();
         await snap('${n}_live');
         for (final (i, t) in tap.indexed) {
+          await tester.ensureVisible(find.text(t).last);
+          await tester.pump();
           await tester.tap(find.text(t).last);
           await tester.pump();
           await snap('$n$i');
         }
       }
 
-      await house('u', fresh()..money = 6000, tap: [en ? 'Furniture' : '家具をえらぶ', en ? 'Blue sofa' : '青い布のソファ']);
-      await house('v', fresh()..money = 80500, tap: [en ? 'Homes' : '家をえらぶ', en ? 'A room by the sea' : '海の見える部屋'], width: 320, height: 568);
+      await house('u', fresh()..money = 6000, tap: [en ? 'Furniture' : '家具', en ? 'Blue sofa' : '青い布のソファ']);
+      await house('v', fresh()..money = 80500, tap: [en ? 'Homes' : '家', en ? 'A room by the sea' : '海の見える部屋'], width: 320, height: 568);
+      final vet = fresh()
+        ..year = 16
+        ..money = 9000000
+        ..titles = 6
+        ..bestRank = 5
+        ..slot = 2
+        ..love = Who.aki
+        ..keeps.addAll([Keep.clay, Keep.medal, Keep.mother]);
+      vet.told.add('aki_home');
+      vet.kid = Child(8, true, vet.me.given);
+      await house('w', vet, tap: [en ? 'Cars' : '車', en ? 'A convertible' : '屋根の開く車']);
+      await house('x', vet, tap: [en ? 'Keepsakes' : '思い出', en ? 'Give a gift' : '贈り物をする', en ? 'A new stone oven for Aki' : 'アキに　新しい石窯']);
+      vet.reply(vet.talk!.replies.first);
+      await house('y', vet, tap: [en ? 'Training' : '本と旅', en ? 'Net play' : 'ネットプレー', en ? 'Training trip  \$400,000' : '特訓の旅　\$400,000']);
+      await house('z', vet, tap: [en ? 'Museum' : '記念館']);
+      await house('zs', vet, tap: [en ? 'Training' : '本と旅'], width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);
       await shot('7_care', fresh()..pain = Body.shoulder);
       await shot('8_out', fresh()
