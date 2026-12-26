@@ -139,6 +139,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.rules.isNotEmpty) return _ruleView(s);
     if (s.tv case final slot?) return TvView(slot, fresh: s.bought.contains(Story.gift), onDone: () => _do(() => s.tv = null));
     if (s.finished) {
+      if (s.choosing && s.toShow == 0 && s.talk == null) return HeartView(s, onChoose: (w) => _do(() => s.choose(w)));
       if (s.toShow > 0) {
         return PhotoView(s.album[s.album.length - s.toShow],
             key: ValueKey('photo${s.toShow}'), home: s.me.nation.home, way: s.way, count: '${4 - s.toShow} / 3', last: s.toShow == 1, onNext: () => _do(() => s.toShow--));
@@ -251,11 +252,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
   void _follow() {
     final e = _elder;
     if (e == null) return;
-    if (e.kin == Kin.child) _nation = e.me.nation;
+    if (e.kin == Kin.child) {
+      _nation = e.me.nation;
+      _woman = e.kid?.girl ?? _woman;
+    }
     _suggest();
     if (e.kin == Kin.pupil || e.me.given.ja.isEmpty) return;
     _family = e.me.family;
     _familyBox.text = '$_family';
+    if (e.kid case final k?) _givenBox.text = '${_given = k.name}';
   }
 
   /// 国と性別に合う名前の候補を、1つ入れる。
@@ -650,7 +655,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text.rich(
-        TextSpan(text: '${s.nameOf(w.who)}  ', style: bold(14, const Color(0xff8fe0ff)), children: [TextSpan(text: w.who == Who.noa ? rivalVoice('${w.say}') : '${w.say}', style: bold(16, Colors.white))]),
+        TextSpan(text: '${s.nameOf(w.who)}  ', style: bold(14, const Color(0xff8fe0ff)), children: [TextSpan(text: w.who == Who.noa ? rivalVoice('${w.say}') : s.voice(w.who, w.say), style: bold(16, Colors.white))]),
         style: const TextStyle(shadows: inkShadow),
       ),
     );
@@ -1593,10 +1598,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 : '${m.label(s.now, s.way)}',
         if (s.farewell && s.run!.played.isEmpty) tr('この町で打つのは、これが最後。客が、立って迎えてくれた。', 'Your last time in this town. The crowd rises as you walk out.'),
         if (s.cheered) tr('母が、客席で見ている。', 'Mom is in the stands.'),
+        if (s.loveHere) s.voice(s.love!, s.kidAge >= 2 ? const Say('{n}と{kid}が、客席にいる。', '{n} and {kid} are in the stands.') : const Say('{n}が、客席にいる。', '{n} is in the stands.')),
       ];
 
   void _openMatch(Season s) {
-    final m = s.newMatch(), route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venueOf(s.run!.event, fans: s.memory?.loved ?? false), onFinished: () => _do(() => s.play(m))));
+    final m = s.newMatch(), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
+    // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
+    final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

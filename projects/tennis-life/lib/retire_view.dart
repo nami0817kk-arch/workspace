@@ -99,6 +99,8 @@ class _RetireViewState extends State<RetireView> {
                   'The sky was blue from the stretcher. You never thought that ball would be the last. It was a good one, though.'),
             },
             style: const TextStyle(fontSize: 17, height: 1.8, color: Colors.white)),
+        if (s.love case final w?)
+          Text(s.voice(w, s.sendoff == 2 ? const Say('その隣で、{n}が、泣きながら笑っていた。', 'Beside her was {n}, laughing and crying at once.') : const Say('{n}が、何も言わずに隣に座ってくれた。', '{n} sat down next to you without a word.')), style: const TextStyle(fontSize: 17, height: 1.8, color: Colors.white)),
         const SizedBox(height: 14),
         NextButton(tr('アルバムを開く', 'Open the album'), _next),
       ],
@@ -129,6 +131,7 @@ class _RetireViewState extends State<RetireView> {
         const SizedBox(height: 14),
         _line(tr('勝敗', 'Record'), tr('${s.wins}勝 ${s.losses}敗', '${s.wins}-${s.losses}')),
         _line(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝 ${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
+        if (s.love case final w?) _line(tr('大切な人', 'The one beside you'), [s.nameOf(w), ?s.kid?.name].join(tr('・', ' & '))),
         _line(tr('稼いだお金', 'Career earnings'), '\$${'${s.earned}'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',')}'),
         const SizedBox(height: 18),
         Text(tr('トロフィーの棚', 'Trophy shelf'), style: bold(18)),

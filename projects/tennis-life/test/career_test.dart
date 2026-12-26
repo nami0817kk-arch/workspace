@@ -27,6 +27,7 @@ Season whole(int seed, Legend? elder) {
     hands.add(playYear(s, plan, best, care: care));
     yearly?.call(s);
     s.toShow = 0;
+    if (s.choosing) s.choose(seed % 4 == 0 ? null : s.dear[seed % s.dear.length]);
     if (s.talk case final t?) s.reply(t.replies.first);
     if (s.mustDecide) s.decide(s.age >= until ? Road.stop : s.canGoOn ? Road.go : s.canLast ? Road.last : Road.stop);
     s.settle(Aim.values[(seed + s.year) % 4], s.left.contains(s.coach) ? Coach.alone : s.coach);

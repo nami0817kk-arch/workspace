@@ -62,6 +62,8 @@ enum Snap {
   champion(8),
   lastRival(7),
   beyond(7),
+  love(8),
+  child(7),
 
   /// 引退試合。アルバムの最後の1枚になる。
   sendoff(9);
