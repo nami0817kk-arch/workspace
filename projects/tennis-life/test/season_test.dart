@@ -89,7 +89,7 @@ final ways = <String, (Plan, Choice Function(Moment))>{
 
 void main() {
   test('1年の数字：勝率は5割前後で、選び方で順位が変わる', () {
-    final median = <String, int>{};
+    final level = <String, double>{};
     // 表を全部出してから確かめる
     final checks = <void Function()>[];
     for (final MapEntry(key: name, value: (plan, pick)) in ways.entries) {
@@ -103,7 +103,8 @@ void main() {
       final ranks = [for (final (s, _) in years) s.rank]..sort();
       double avg(num Function(Season, int) f) => years.map((y) => f(y.$1, y.$2)).fold(0.0, (a, b) => a + b) / years.length;
       double share(bool Function(Season) f) => years.where((y) => f(y.$1)).length / years.length;
-      median[name] = ranks[400];
+      // 真ん中の1人の順位は、数人ぶんの偶然で入れ替わる。全員の順位を、倍率でならして比べる
+      level[name] = exp(ranks.fold(0.0, (a, r) => a + log(r)) / ranks.length);
       final won = avg((s, _) => s.wins), lost = avg((s, _) => s.losses);
       // ignore: avoid_print
       print('$name: 順位 ${ranks[80]}/${ranks[400]}/${ranks[720]} 大会 ${avg((s, _) => s.events).toStringAsFixed(1)} '
@@ -142,8 +143,10 @@ void main() {
     for (final c in checks) {
       c();
     }
+    // ignore: avoid_print
+    print('順位のならし ${level.map((k, v) => MapEntry(k, v.round()))}');
     for (final other in ways.keys.skip(1)) {
-      expect(median['考えて選ぶ'], lessThan(median[other]!), reason: '「$other」が一番良い手になっている');
+      expect(level['考えて選ぶ'], lessThan(level[other]!), reason: '「$other」が一番良い手になっている');
     }
   });
 
