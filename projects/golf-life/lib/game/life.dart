@@ -29,8 +29,14 @@ const years = [
   Year(holes: [6, 7, 8], pow: 1.05, foe: 2, sd: 62, foePow: 1.13, art: 'winter', after: ('win', 'night')),
 ];
 
-/// 相手の立体の姿と、顔の絵。
-const _looks = [('#5b7f4a', '#f3ead4', 1.0), ('#d98a2b', '#e5402f', .84), ('#39424e', '#8fd8ff', 1.0), ('#7a3b52', '#2b2f3a', 1.0), ('#2f9a8f', '#ffe08a', 1.0)];
+/// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は、まだ主人公と同じ2つ。
+const _looks = [
+  (shirt: '#eceae2', hat: '#8d8f90', hair: '#4a4543', size: 1.0),
+  (shirt: '#f0b23c', hat: '#e5402f', hair: '#3a2f2b', size: .84),
+  (shirt: '#b5323c', hat: '#ffffff', hair: '#332d2b', size: 1.0),
+  (shirt: '#2f4a78', hat: '#2b2f3a', hair: '#332d2b', size: 1.0),
+  (shirt: '#e8b83a', hat: '#ffffff', hair: '#a8743e', size: 1.0),
+];
 const foeArts = ['father', 'boy', 'rival', 'kurose', 'amano'];
 const rivalFoe = 2;
 
@@ -144,7 +150,7 @@ class Life {
           'spin': 1 + .18 * grown[2],
           'gear': [for (final id in use) gearOf(id).mods],
           'size': min(1, .74 + .045 * year),
-          'girl': female,
+          'body': female ? 'girl' : 'boy',
           'shirt': female ? '#c94f6d' : '#1f5fbf',
           'hat': '#ffffff',
         },
@@ -155,10 +161,11 @@ class Life {
           'spin': 1,
           'gear': const [{}, {}, {}],
           'sd': now.sd,
-          'size': now.foe == 0 ? 1.08 : min(1, _looks[now.foe].$3 * (.76 + .045 * year)),
-          'girl': female && now.foe > 1,
-          'shirt': _looks[now.foe].$1,
-          'hat': _looks[now.foe].$2,
+          'size': now.foe == 0 ? 1.08 : min(1, _looks[now.foe].size * (.76 + .045 * year)),
+          'body': female && now.foe > 1 ? 'girl' : 'boy',
+          'shirt': _looks[now.foe].shirt,
+          'hat': _looks[now.foe].hat,
+          'hair': _looks[now.foe].hair,
         },
         'marks': marks,
         'card': card,

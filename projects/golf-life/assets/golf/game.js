@@ -4,11 +4,11 @@ const over = $('over'), oc = over.getContext('2d');
 let W = 400, H = 800, DPR = 1;
 let b = null, pin = null, wind = [0, 0], shots = 0, club = 0, side = 0, back = 0;
 let mode = 'title', drag = null, base = 0, sw = null, s = null, from = null, freeze = 0, trailWet = [], spinKick = 0, snap = true, fast = false;
-let cq = 4, last = 0;
+let cq = 4, last = 0, show = null; // show：上がったあと、旗のうしろに立つ姿
 
 /* ---------- アプリとのやり取り ---------- */
 // アプリが golf.play(設定) を呼ぶ。ホールが終わるたびに hole、大会が終わったら done を返す。成長・クラブ・物語はアプリ側（lib/game/life.dart）
-const plainLook = { size: 1, girl: false, shirt: '#1f5fbf', hat: '#ffffff' };
+const plainLook = { size: 1, body: 'boy', shirt: '#1f5fbf', hat: '#ffffff' };
 let cfg = { holes: [3, 4, 5], me: { ...plain, ...plainLook }, foe: { ...plain, ...plainLook, name: '氷室', sd: 90, shirt: '#39424e', hat: '#8fd8ff' }, marks: {}, card: [] };
 const tell = (kind, more = {}) => window.Golf?.postMessage(JSON.stringify({ kind, ...more }));
 let players = [cfg.me, cfg.foe];
@@ -35,7 +35,12 @@ function play(c) {
   cfg = c; players = [cfg.me, cfg.foe]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px');
   cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
-  run(true); if (cup.i >= 3 && cup.sum[0] !== cup.sum[1]) return cupEnd();
+  run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
+  Promise.all(players.map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (cfg === c) begin(); });
+}
+function begin() {
+  shootFans();
+  if (cup.i >= 3 && cup.sum[0] !== cup.sum[1]) return cupEnd();
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();
 }
 const extra = i => cfg.holes[[1, 0, 1, 2][i % 4]]; // 延長戦のホール
@@ -45,7 +50,7 @@ function startHole() {
   later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); });
 }
 function ready() {
-  mode = 'aim'; s = null; sw = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; { const l = A(); shirt.color.set(l.shirt); hat.color.set(l.hat); girl.visible = l.girl; man.scale.setScalar(l.size); }
+  mode = 'aim'; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
   const d = dPin();
   if (lie() === 'green') club = PUTT; else { club = 6; const want = !shots && PAR > 3 ? 999 : d + (height(...pin) - b.y) * .8; while (club > 0 && reach(club) < want && can(club - 1)) club--; }
   base = shots ? dirOf(...pin) : PAR === 3 ? dirOf(...pin) : dirOf(...HOLE.aim);
@@ -82,7 +87,7 @@ function event(e) {
     const d = [...trailWet].reverse().find(p => surf(p.x, p.f) !== 'water' && height(p.x, p.f) > .6 && !inTree(p.x, height(p.x, p.f) + 2, p.f)) ?? from;
     wait(1700, () => { b = { x: d.x, f: d.f, y: height(d.x, d.f) }; next(shots >= PAR + 5); });
   } else if (e === 'cup') {
-    mode = 'wait'; b = { x: pin[0], f: pin[1], y: height(...pin) - .12 }; sync(); snd('cup'); if (!turn) navigator.vibrate?.(30); burst(pin[0], b.y + .2, pin[1], '#ffd84a', 34, 3, .06, 2);
+    mode = 'wait'; b = { x: pin[0], f: pin[1], y: height(...pin) - .12 }; sync(); snd('cup'); $('dist').textContent = 'カップイン'; show = { good: shots <= PAR, t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); burst(pin[0], b.y + .2, pin[1], '#ffd84a', 34, 3, .06, 2);
     const n = shots - PAR; if (n < 0 || from.club !== PUTT) snd('clap'); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); wait(2100, () => next(true));
   } else if (e === 'stop') {
     mode = 'wait'; b = { x: s.x, f: s.f, y: s.y }; const run = round(hypot(b.x - from.x, b.f - from.f)), d = dPin(); let w = 500;
@@ -172,7 +177,8 @@ function camera(dt) {
     else { const k = strength(), D = aimEnd && drag ? aimEnd.d : reach(club); p = B(6.8 + k * 1.6, 2.7 + k * 2.4, -.25); const y = aimEnd ? height(aimEnd.x, aimEnd.f) - b.y : -b.y + 2; l = B(-D * .75, y * .75 - .5 - D * (.03 + k * .1)); }
   } else {
     const o = s ?? b, h = max(SEA, height(o.x, o.f)), v = hypot(o.vx ?? 0, o.vf ?? 0), putt = from.club === PUTT, d = dPin(o); cq += dt;
-    if (putt) { p = B(2.2, 1.35, .3, { ...o, y: h }); l = V(lerp(o.x, pin[0], .35), h + .1, lerp(o.f, pin[1], .35)); q = 3; }
+    if (show) { p = B(3.6, 1.8, .3, { x: pin[0], f: pin[1], y: h }); l = B(-2, 1.65, .4, { x: pin[0], f: pin[1], y: h }); q = 3.5; }
+    else if (putt) { p = B(2.2, 1.35, .3, { ...o, y: h }); l = V(lerp(o.x, pin[0], .35), h + .1, lerp(o.f, pin[1], .35)); q = 3; }
     else {
       const k = smooth(.25, 1.3, cq), fall = o.vy < 0 || !o.air, near = clamp(d / 30, .35, 1), ha = v > 2 ? atan2(o.vx, o.vf) : atan2(pin[0] - o.x, pin[1] - o.f); camera.h = lerp(camera.h ?? ha, camera.h === undefined ? ha : camera.h + atan2(sin(ha - camera.h), cos(ha - camera.h)), min(1, dt * 2));
       const back = lerp(6, fall ? 9 * near + 2 : 15, k), up = fall ? 2.4 + 2.6 * near : 3.4; p = V(o.x - sin(camera.h) * back, max(o.y + up, h + 1.8), o.f - cos(camera.h) * back); l = V(o.x + sin(camera.h) * (fall ? 16 : 2) * k, fall ? max(h, o.y - 3.5) : o.y, o.f + cos(camera.h) * (fall ? 16 : 2) * k); q = lerp(1.2, 5, k);
@@ -187,13 +193,16 @@ function camera(dt) {
 
 /* ---------- 毎こま ---------- */
 function sync() { const o = mode === 'fly' && s ? s : b, d = cam.position.distanceTo(ball.position), k = clamp(d * .085, 1, 9), h = max(SEA, height(o.x, o.f)); ball.scale.setScalar(k); ball.position.set(o.x, o.y + .07 * k, -o.f); spot.visible = !!(mode === 'fly' && s?.air); spot.position.set(o.x, h + .05, -o.f); spot.scale.setScalar(.09 * k); { const o = P[1 - turn]; foeBall.visible = mode !== 'title' && o.shots > 0 && !o.done; if (foeBall.visible) { const q = clamp(cam.position.distanceTo(foeBall.position) * .085, 1, 9); foeBall.scale.setScalar(q); foeBall.position.set(o.b.x, o.b.y + .07 * q, -o.b.f); } } }
-let clock = 0;
+let clock = 0, slow = 0, fine = 2;
+function ease(ms) { // 遅いこまが続いたら、細かさと芝の数を1段ずつ落とす
+  slow = clamp(slow + (ms > 24 && ms < 200 ? 1 : -1.5), 0, 90); if (slow < 90 || fine < 1.2) return; slow = 0; fine -= .35; turf.geometry.instanceCount = round(turf.geometry.instanceCount * .6); size();
+}
 function tick(now) {
-  let dt = min(.05, max(0, now - last) / 1000); last = now; clock += dt;
+  let dt = min(.05, max(0, now - last) / 1000); ease(now - last); last = now; clock += dt;
   if (freeze > 0) { freeze -= dt; dt = 0; }
   if (turn && (mode === 'fly' || mode === 'swing')) dt *= fast ? 8 : 2.2;
   if (mode === 'swing') {
-    sw.t += dt; const T = club === PUTT ? .2 : .13; if (sw.t >= T && !sw.done) { sw.done = true; pose(0); strike(); }
+    sw.t += dt; const T = club === PUTT ? .2 : .13; if (sw.t >= T && !sw.done) { sw.done = true; pose(0, club === PUTT); strike(); }
   }
   if (mode === 'fly') {
     const n = max(1, Math.ceil(dt / .008)); for (let i = 0; i < n && mode === 'fly'; i++) { const e = advance(s, dt / n, pin); if (e) event(e); }
@@ -201,17 +210,19 @@ function tick(now) {
   }
   // 打つ人
   const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y, -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
-  man.visible = golfer; head1.visible = club < 2; head2.visible = club >= 2;
-  if (mode === 'aim') pose(drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3) * min(1, strength() * 8) : sin(clock * 2) * .03);
-  else if (mode === 'swing') pose(sw.top * (1 - (sw.t / (club === PUTT ? .2 : .13)) ** 1.8));
-  else if (sw) { const u = min(1, (clock - sw.end) / .28); pose(-(from.club === PUTT ? .5 : 3.4) * (1 - (1 - u) ** 2.4)); }
+  man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
+  if (mode === 'aim') pose(drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3) * min(1, strength() * 8) : sin(clock * 2) * .03, putting, clock, drag ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)));
+  else if (mode === 'swing') pose(sw.top * (1 - (sw.t / (club === PUTT ? .2 : .13)) ** 1.8), putting);
+  else if (sw) { const u = min(1, (clock - sw.end) / .28); pose(-(from.club === PUTT ? .5 : 3.4) * (1 - (1 - u) ** 2.4), putting); }
+  flag.children[0].visible = cloth.visible = !show; // 上がったら旗を抜く
+  if (show) { show.t += dt; man.position.set(show.x, height(show.x, show.f), -show.f); man.rotation.y = -show.a - PI / 2; react(show.good, show.t); }
   if (mode === 'aim' && drag) preview();
   sync(); if (mode === 'fly') { const p = ball.position.clone(); tailPts.push(p); if (tailPts.length > TAIL) tailPts.shift(); } else if (tailPts.length) tailPts.shift();
   camera(dt || .001); sync(); drawTail(); moveBits(dt);
   grid.visible = (mode === 'aim' || mode === 'swing') && lie() === 'green'; if (grid.visible) moveBeads(clock);
   { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .575; p.setZ(i, sin(clock * 6 - x * 4) * .1 * x); } p.needsUpdate = true; flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; }
   { const k = clamp(cam.position.distanceTo(flag.position) * .028, 1, 4.6); flag.children[0].scale.set(k, k, k); flag.children[0].position.y = 1.3 * k; cloth.scale.setScalar(k); cloth.position.set(.58 * k, 2.2 * k, 0); }
-  seaTex.offset.set(clock * .004, clock * .009);
+  time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
   gl.render(scene, cam); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
@@ -236,6 +247,7 @@ function tone(f, d, v, f2 = f, at = 0, w = 'triangle') { const t = AC.currentTim
 function hiss(d, v, f, q = 1, at = 0) { const t = AC.currentTime + at, B = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = B.getChannelData(0), n = AC.createBufferSource(), p = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length) ** 2.5; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; n.buffer = B; n.connect(p).connect(g).connect(out()); n.start(t); }
 function whoosh(v) { if (!wn) return; wn.g.gain.setTargetAtTime(v ? min(.09, v * .0014) : 0, AC.currentTime, .1); wn.p.frequency.setTargetAtTime(300 + v * 14, AC.currentTime, .1); }
 function snd(k, a, c) {
+  if (k === 'clap' || (k === 'hit' && !a)) cheerTill = clock + 2.4;
   try {
     if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC_out = AC.createGain(); AC_out.connect(AC.destination); const B = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = B; n.loop = true; wn = { g: AC.createGain(), p: AC.createBiquadFilter() }; wn.p.type = 'bandpass'; wn.p.Q.value = .8; wn.g.gain.value = 0; n.connect(wn.p).connect(wn.g).connect(out()); n.start(); }
     AC_out.gain.value = quiet ? 0 : 1; if (AC.state !== 'running') AC.resume();
@@ -251,7 +263,7 @@ function snd(k, a, c) {
   } catch { }
 }
 
-function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(2, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
+function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe($('app')); size();
 placeFlag(); hud(); drawMap(b, pin);
 { const m = $('mute'), draw = () => { m.textContent = quiet ? '音なし' : '音あり'; }; m.onclick = () => { quiet = !quiet; try { localStorage.setItem('quiet', quiet ? 1 : ''); } catch { } draw(); snd('tap'); }; draw(); }
