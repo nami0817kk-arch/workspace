@@ -24,13 +24,13 @@ function paintGround() {
   const line = w => { g.beginPath(); road.forEach(p => g.lineTo(X(p[0]), F(p[1]))); g.lineWidth = w * PX; g.stroke(); };
   g.fillStyle = HOLE.look.grass; g.fillRect(0, 0, ground.width, ground.height);
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#5f8a3a'; line(ROAD_W + 5);
-  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = '#8aae52'; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = '#6d9740'; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
+  const L = HOLE.look, mow = L.mow ?? ['#8aae52', '#6d9740']; g.strokeStyle = L.fringe ?? '#5f8a3a'; line(ROAD_W + 5);
+  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = mow[0]; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = mow[1]; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
   const pat = g.createPattern(s, 'repeat'); pat.setTransform(new DOMMatrix().rotate(28)); g.strokeStyle = pat; line(ROAD_W);
-  blob(GREEN, 1.22); g.fillStyle = '#769f45'; g.fill();
+  blob(GREEN, 1.22); g.fillStyle = L.mow ? mow[1] : '#769f45'; g.fill();
   const [s2, c2] = paper(48, 48); c2.fillStyle = '#9cbd62'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = '#90b356'; c2.fillRect(0, 0, 24, 24); c2.fillRect(24, 24, 24, 24);
   blob(GREEN, 1); g.fillStyle = g.createPattern(s2, 'repeat'); g.fill();
-  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = '#5c8438'; g.fill(); blob(b, 1); g.fillStyle = '#e8d9b6'; g.fill(); }
+  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1); g.fillStyle = '#e8d9b6'; g.fill(); }
   g.fillStyle = '#7f9f4e'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
@@ -47,21 +47,23 @@ function buildGround() {
 
 /* ---------- 木 ---------- */
 function buildTrees() {
-  const q = rngOf(77), red = HOLE.look === PEAK, away = (x, f) => abs(x - roadX(f)); // 山は紅葉
-  for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), red ? HOLE.look.oak[floor(t.a * 7) % 4] : '#fff', red && !t.pine ? .9 : 0);
+  const q = rngOf(77), L = HOLE.look, bush = L.bush ?? ['bush0', 'bush1', 'bush0', 'reed', 'bloom', 'bloom1', 'bloom2', 'bloom3'], away = (x, f) => abs(x - roadX(f)), inLand = (x, f) => x > LAND.x0 + 6 && x < LAND.x1 - 6 && f > LAND.f0 + 6 && f < LAND.f1 - 6;
+  if (L.palm) setPalms(); else for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), L.tint ? L.oak[floor(t.a * 7) % 4] : '#fff', (t.pine ? L.fir : L.tint) ?? 0);
   // 木のまわりと林のふちに茂みと花、池のまわりに岩と葦
-  for (const t of TREES) if (q() < .55) { const a = q() * 6.3, d = 1.5 + q() * 3, x = t.x + cos(a) * d, f = t.f + sin(a) * d; if (away(x, f) > ROAD_W / 2 + 7 && height(x, f) > SEA + .8) plant1(['bush0', 'bush1', 'bush0', 'reed', 'bloom', 'bloom1', 'bloom2', 'bloom3'][floor(q() * (red ? 4 : 8))], x, height(x, f), f, 1 + q() * 1.1); }
-  for (const c of HOLE.coves ?? []) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + q() * .1, k = wob(c, a) * (1 + q() * .09), x = c.x + cos(a) * c.rx * k, f = c.f + sin(a) * c.rf * k; if (x < LAND.x0 + 8 || x > LAND.x1 - 8 || f > LAND.f1 - 8 || away(x, f) < ROAD_W / 2 + 7 || rad(GREEN, x, f) < 1.6) continue; const s = slope(x, f); rock('crag', x, f, .42 + q() * .5, atan2(s[1], s[0]) + PI / 2, 1.1); }
-  for (const l of HOLE.lakes) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < .5) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
+  for (const t of TREES) if (q() < .55) { const a = q() * 6.3, d = 1.5 + q() * 3, x = t.x + cos(a) * d, f = t.f + sin(a) * d; if (away(x, f) > ROAD_W / 2 + 7 && height(x, f) > SEA + .8) plant1(bush[floor(q() * bush.length)], x, height(x, f), f, 1 + q() * 1.1, '#e9eff6', L.fir ?? 0); }
+  // 広い所に散らす草花。ひとかたまりごとに同じ種類
+  if (L.deco) for (let i = 0, x, f, k; i < L.deco.n; i++) { if (i % 9 === 0) { x = lerp(LAND.x0, LAND.x1, q()); f = lerp(8, LAND.f1, q()); k = L.deco.kinds[floor(q() * L.deco.kinds.length)]; } const X = x + (q() - .5) * 11, F = f + (q() - .5) * 11; if (inLand(X, F) && away(X, F) > ROAD_W / 2 + 5 && nearTee(X, F) > 9 && rad(GREEN, X, F) > 1.6 && height(X, F) > SEA + .9 && !SANDS.some(s => rad(s, X, F) < 1.3)) plant1(k, X, height(X, F), F, L.deco.high * (.7 + q() * .7), L.deco.tint, L.deco.tone); }
+  if (!L.palm) for (const c of HOLE.coves ?? []) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + q() * .1, k = wob(c, a) * (1 + q() * .09), x = c.x + cos(a) * c.rx * k, f = c.f + sin(a) * c.rf * k; if (x < LAND.x0 + 8 || x > LAND.x1 - 8 || f > LAND.f1 - 8 || away(x, f) < ROAD_W / 2 + 7 || rad(GREEN, x, f) < 1.6) continue; const s = slope(x, f); rock('crag', x, f, .42 + q() * .5, atan2(s[1], s[0]) + PI / 2, 1.1); }
+  for (const l of HOLE.lakes) for (let i = 0, n = l.run ? 420 : 46; i < n; i++) { const a = i / n * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (!inLand(x, f) || away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < (l.run ? .22 : .5)) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
   for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
   growPlants(); setRocks();
   // 町のコースは、まわりに家が並ぶ
-  const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [];
-  for (let i = 0; i < 900 && homes.length < HOLE.look.homes; i++) {
+  const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [], snowy = L.roof;
+  for (let i = 0; i < 900 && homes.length < L.homes; i++) {
     const x = lerp(LAND.x0 + 9, LAND.x1 - 9, r()), f = lerp(5, LAND.f1 - 9, r()), e = min(x - LAND.x0, LAND.x1 - x, LAND.f1 - f);
     if (e > 24 || TREES.some(t => hypot(t.x - x, t.f - f) < 6) || homes.some(h => hypot(h[0] - x, h[1] - f) < 15)) continue;
-    homes.push([x, f]); const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(9, 5, 7), lam(wall[i % 4])), b = new T.Mesh(new T.ConeGeometry(7.4, 3.6, 4), lam(roof[(i >> 2) % 4]));
-    a.position.y = 1.6; b.position.y = 5.8; b.rotation.y = PI / 4; b.scale.z = .82; g.add(a, b); for (const s of [-2.4, 2.4]) { const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.6), lam('#6f94ab')); w.position.set(s, 2.2, 3.52); g.add(w); }
+    homes.push([x, f]); const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(9, 5, 7), lam(snowy ? '#7a5a40' : wall[i % 4])), b = new T.Mesh(new T.ConeGeometry(7.4, 3.6, 4), lam(snowy ?? roof[(i >> 2) % 4]));
+    a.position.y = 1.6; b.position.y = 5.8; b.rotation.y = PI / 4; b.scale.z = .82; g.add(a, b); for (const s of [-2.4, 2.4]) { const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.6), snowy ? new T.MeshBasicMaterial({ color: '#ffd68a' }) : lam('#6f94ab')); w.position.set(s, 2.2, 3.52); g.add(w); }
     g.position.copy(V(x, height(x, f), f)); g.castTree = true; hole.add(g);
   }
 }
@@ -130,7 +132,7 @@ function buildMap() {
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
-  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look === SHORE ? .36 : HOLE.look === TOWN ? .7 : 1.25; LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
+  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look.peaks; setDrift(HOLE.look.drift); LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
   scene.remove(hole); hole.traverse(o => { if (o.userData.shared) return o.dispose(); o.geometry?.dispose(); if (o.material && !o.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
   hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); setProps(i); buildTrees(); bakeShade(); buildGrid(); buildMap();
   for (const x of [-2.6, 2.6]) { const m = new T.Mesh(new T.SphereGeometry(.13, 12, 8), lam('#e5402f')); m.position.copy(V(x, height(x, .4) + .1, .4)); m.castShadow = true; hole.add(m); }

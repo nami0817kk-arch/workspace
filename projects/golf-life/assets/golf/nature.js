@@ -12,6 +12,7 @@ const MOODS = {
   dawn: { ...noon, sun: [30, 17, -31], sunC: '#ffdcb8', sunI: 2.9, domeC: '#c9c8ee', domeI: 1.45, fog: '#ead6d0', far: [45, 430], haze: [.80, .66, .62], grade: [1.03, .9, .86], sky: [1.16, .92, .86], glow: [.75, .5, .32], grey: .3 },
   dusk: { ...noon, sun: [-20, 14, -36], sunC: '#ffa566', sunI: 3.4, domeC: '#b4a2c8', domeI: 1.2, fog: '#e0ab8a', far: [150, 1100], haze: [.72, .40, .27], grade: [1, .75, .57], sky: [1.04, .72, .56], glow: [1.1, .5, .16], grey: .1 },
   rain: { ...noon, sun: [-14, 42, 10], sunC: '#dfe6ee', sunI: .8, domeC: '#b4bfcc', domeI: 1.9, fog: '#98a3ad', far: [45, 560], haze: [.31, .36, .41], grade: [.64, .69, .74], sky: [.55, .6, .65], grey: .9, dim: .2, blow: 1.5 },
+  snow: { ...noon, sun: [-26, 26, 14], sunC: '#f4f3ff', sunI: 2.3, domeC: '#c9d8f0', domeI: 1.5, fog: '#d5dfea', far: [90, 800], haze: [.66, .76, .88], grade: [.94, .99, 1.07], sky: [.98, 1.02, 1.08], grey: .35, dim: .7, blow: .7 },
   wind: { ...noon, fog: '#b7c7d4', sky: [.88, .94, 1], grey: .35, blow: 2.6 },
 };
 function setMood(k) {
@@ -104,7 +105,7 @@ const plantMat = new T.ShaderMaterial({ alphaToCoverage: true, blending: T.Custo
   fragmentShader: `uniform sampler2D trees; uniform vec3 fogC; uniform vec2 fogR; uniform float solid; varying vec4 vUv2; varying float vK, vD, vY, vTone, vTop; varying vec3 vTint, vW; ${LANDS}
     void main() { vec4 c = mix(texture2D(trees, vUv2.xy), texture2D(trees, vUv2.zw), vK); vec2 e = max(abs(dFdx(vUv2.xy)), abs(dFdy(vUv2.xy))) * vec2(4096., 2816.); float a = c.a * (1. + .3 * max(0., log2(max(e.x, e.y))));
       if (vY > vTop) discard; if (solid > .5) { if (a < .4) discard; gl_FragColor = vec4(1.); return; } a = clamp((a - .42) / max(fwidth(a), .02) + .5, 0., 1.); if (a < .04) discard;
-      float leaf = smoothstep(.0, .05, c.g - max(c.r * .96, c.b)), l = dot(c.rgb, vec3(.3, .59, .11)); vec3 k = mix(c.rgb, l * vTint * 2.1, leaf * vTone); k *= .82 + .34 * smoothstep(.0, .8, vY); k = mix(k * grade, fogC, smoothstep(fogR.x, fogR.y, vD) * .9); gl_FragColor = vec4(k, a);\n#include <colorspace_fragment>\n}` });
+      float leaf = max(step(1.75, vTone), smoothstep(.0, .05, c.g - max(c.r * .96, c.b))), l = dot(c.rgb, vec3(.3, .59, .11)); vec3 k = mix(c.rgb, l * vTint * 2.1 * max(1., vTone * vTone), leaf * min(1., vTone)); k *= .82 + .34 * smoothstep(.0, .8, vY); k = mix(k * grade, fogC, smoothstep(fogR.x, fogR.y, vD) * .9); gl_FragColor = vec4(k, a);\n#include <colorspace_fragment>\n}` });
 const quad = new T.PlaneGeometry(1, 1).translate(0, .5, 0);
 let plants = []; const plant1 = (kind, x, y, f, high, tone = '#fff', amount = 0) => plants.push([kind, x, y, f, high, tone, amount]); // high は木のてっぺんまで
 function growPlants() {
@@ -135,4 +136,23 @@ const rain = (() => {
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time }, vertexShader: 'attribute float end; uniform float time; varying float vA; void main() { vec3 box = vec3(26., 18., 26.), q = position * box + vec3(0., -time * 24., 0.), w = mod(q - cameraPosition, box) - box * .5; vA = (1. - end * .8) * smoothstep(1., 4., length(w)); w += end * vec3(.05, .75, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + w, 1.); }', fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(.86, .91, .96, vA * .42); }' });
   const o = new T.LineSegments(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 6; scene.add(o); return o;
 })();
+// 舞うもの（桜の花びら・雪）。雨と同じ、カメラのまわりの箱の中
+const drift = (() => {
+  const n = 420, r = rngOf(8), g = new T.BufferGeometry(), c = { value: new T.Color() }; g.setAttribute('position', new T.BufferAttribute(Float32Array.from({ length: n * 3 }, r), 3));
+  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time, tint: c, grade: mood.grade }, vertexShader: 'uniform float time; varying float vA; void main() { vec3 box = vec3(30., 16., 30.), q = position * box + vec3(sin(time * .7 + position.y * 40.) * 1.2 + time * .5, -time * (1. + position.x * .7), cos(time * .6 + position.x * 30.) * 1.2), w = mod(q - cameraPosition, box) - box * .5; float l = length(w); vA = smoothstep(1.5, 4., l) * smoothstep(15., 9., l); vec4 p = viewMatrix * vec4(cameraPosition + w, 1.); gl_PointSize = 36. / max(1., -p.z); gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform vec3 tint, grade; varying float vA; void main() { vec2 d = gl_PointCoord - .5; if (dot(d, d) > .2) discard; gl_FragColor = vec4(tint * mix(vec3(1.), grade, .6), vA * .9);\n#include <colorspace_fragment>\n}' });
+  const o = new T.Points(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 6; scene.add(o); return o;
+})();
+function setDrift(c) { drift.visible = !!c; if (c) drift.material.uniforms.tint.value.set(c); }
+
+/* ---------- やし。幹と葉を1つの形にまとめて、並べる ---------- */
+const palm = (() => {
+  const P = [], C = [], r = rngOf(12), tri = (a, b, c, k) => { for (const v of [a, b, c]) { P.push(...v); C.push(...k); } }, col = h => new T.Color(h).toArray(), lean = y => [y * y * .018, y, 0], H = 6.1;
+  for (let i = 0; i < 9; i++) { const y0 = i / 9 * H, y1 = (i + 1) / 9 * H, R = y => .24 - y * .017, k = col(i % 2 ? '#8d7657' : '#7a6448'); for (let j = 0; j < 7; j++) { const p = (y, a, m) => { const o = lean(y); return [o[0] + cos(a) * R(y) * m, y, sin(a) * R(y) * m]; }, a = j / 7 * 6.283, b = (j + 1) / 7 * 6.283; tri(p(y0, a, 1), p(y1, a, 1.12), p(y0, b, 1), k); tri(p(y0, b, 1), p(y1, a, 1.12), p(y1, b, 1.12), k); } }
+  const top = lean(H);
+  for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + r() * .3, up = i % 3 === 0 ? 1.5 : i % 3 === 1 ? .9 : .25, len = 3 + r() * .6, dx = cos(a), dz = sin(a), at = t => [top[0] + dx * len * t * (1 - t * .12), H + up * t - (1.1 + up) * t * t, top[2] + dz * len * t * (1 - t * .12)];
+    for (let j = 0; j < 13; j++) { const t = .06 + j / 13 * .94, p = at(t), q = at(min(1, t + .06)), w = .95 * sin(PI * min(1, t * .8 + .16)), k = col(['#4f8f3a', '#5fa143', '#6fb04c', '#478434'][(i + j) % 4]); for (const s of [-1, 1]) tri(p, q, [p[0] - dz * s * w + dx * w * .45, p[1] - w * .32, p[2] + dx * s * w + dz * w * .45], k); } }
+  for (let i = 0; i < 4; i++) { const a = i * 1.57 + .4, o = [top[0] + cos(a) * .24, H - .2, sin(a) * .24], k = col('#6b4a2c'); for (let j = 0; j < 6; j++) { const u = j / 6 * 6.283, v = (j + 1) / 6 * 6.283, e = (b, y) => [o[0] + cos(b) * .17, o[1] + y, o[2] + sin(b) * .17]; tri([o[0], o[1] + .2, o[2]], e(v, 0), e(u, 0), k); tri([o[0], o[1] - .2, o[2]], e(u, 0), e(v, 0), k); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); { const n = g.attributes.normal; for (let i = 63 * 2; i < n.count; i++) n.setXYZ(i, n.getX(i) * .3, .9, n.getZ(i) * .3); } return g;
+})(), palmMat = lam('#fff', { vertexColors: true, side: T.DoubleSide });
+function setPalms() { const m = new T.InstancedMesh(palm, palmMat, TREES.length), o = new T.Object3D(); TREES.forEach((t, i) => { o.position.set(t.x, t.y - .15, -t.f); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s * (.95 + t.c * .2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); m.userData.shared = true; hole.add(m); }
 setMood('noon');

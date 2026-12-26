@@ -93,12 +93,20 @@ void main() {
     Save.update(life..choose(0));
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
-    expect(find.text(skyLabel('dusk')), findsOneWidget);
+    expect(find.textContaining(skyLabel('dusk')), findsOneWidget);
     await tap(tester, find.text(goCup));
     expect(find.text(placeLabel(4)), findsOneWidget);
     expect(find.text(championLabel(rivalsOf(1)[1])), findsOneWidget);
     expect(find.text(cupOther[1]), findsOneWidget);
     expect(Save.read()!.field, isEmpty);
+  });
+
+  test('9年とも、違うコース', () {
+    expect({for (final y in years) y.holes.first ~/ 3}, hasLength(years.length));
+    for (final y in years) {
+      expect(y.holes, [for (var i = 0; i < 3; i++) y.holes.first ~/ 3 * 3 + i]);
+    }
+    expect(placeNames.length, placeArts.length);
   });
 
   test('保存して読み直しても同じ。勝てばクラブを選べ、打ち方に合う力が伸び、節目で必殺技を覚える', () {

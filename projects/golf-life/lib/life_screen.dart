@@ -115,9 +115,9 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(const ['garden', 'sea', 'woods'][life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
+    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
       Text(cupNames[life.year], style: title(24)),
-      Text(skyLabel(life.now.sky), style: bold(14, turf)),
+      Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const SizedBox(height: 4),
       Text(say(scenes[life.year].choices[life.said].after, life.female)),
       const SizedBox(height: 10),
