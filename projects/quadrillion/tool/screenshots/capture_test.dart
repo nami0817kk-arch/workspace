@@ -118,22 +118,18 @@ Future<void> _scrollTo(WidgetTester tester, GameController ctl, Key key, {double
 }
 
 final _scenes = <_Scene>[
-  // 1枚目: 街（会社の数字・宿敵・今月やること）
-  _Scene('01_home', '1か月ずつ、会社を世界一へ', 'Grow your company, one month at a time', (tester, ctl, g) async {
-    ctl.setTab('town');
-  }),
-  // 2枚目: 世界の地図（出ている国・宿敵の本拠）
-  _Scene('02_world', '24か国の景気を読んで、世界へ出る', 'Read 24 economies and go global', (tester, ctl, g) async {
+  // 1枚目: 世界の地図（出ている国・宿敵の本拠）
+  _Scene('01_world', '屋台ひとつから、世界一の会社へ', 'From one street stall to World #1', (tester, ctl, g) async {
     ctl.setTab('world');
   }),
-  // 3枚目: 決算（時価総額と売上・利益の推移）
-  _Scene('03_results', '本物の決算書で、伸びを確かめる', 'Real financial statements and charts', (tester, ctl, g) async {
+  // 2枚目: 他社の株と買収
+  _Scene('02_ma', '買収して子会社を増やす', 'Buy companies and build a group', (tester, ctl, g) async {
     ctl
-      ..setTab('money')
-      ..setMoney('book');
+      ..setTab('stock')
+      ..setStockSeg('ma');
   }),
-  // 4枚目: 社長（腕・人脈・社長の行動）
-  _Scene('04_president', '社長の時間と人脈で、次の手を打つ', 'Spend your CEO hours and connections', (tester, ctl, g) async {
+  // 3枚目: 社長（腕・人脈・社長の行動）
+  _Scene('03_president', '社長の時間と人脈で、次の手を打つ', 'Spend your CEO hours and connections', (tester, ctl, g) async {
     // この月に、銀行・投資家・業界・政界の人と会った（社長の行動を本物の手で打つ。時間とお金を使う）
     for (final k in const ['bank', 'vc', 'ind', 'gov']) {
       g.meetNet(k);
@@ -141,11 +137,15 @@ final _scenes = <_Scene>[
     ctl.render();
     ctl.setTab('pres');
   }),
-  // 5枚目: 他社の株と買収
-  _Scene('05_ma', '買収して子会社を増やす', 'Buy companies and build a group', (tester, ctl, g) async {
+  // 4枚目: 街（会社の数字・宿敵・今月やること）
+  _Scene('04_home', '1か月ずつ、会社を世界一へ', 'Grow your company, one month at a time', (tester, ctl, g) async {
+    ctl.setTab('town');
+  }),
+  // 5枚目: 決算（時価総額と売上・利益の推移）
+  _Scene('05_results', '本物の決算書で、伸びを確かめる', 'Real financial statements and charts', (tester, ctl, g) async {
     ctl
-      ..setTab('stock')
-      ..setStockSeg('ma');
+      ..setTab('money')
+      ..setMoney('book');
   }),
   // 6枚目: 今月のニュース（部下の提案・新商品の当たり外れ・人の引退。「もっと見る」まで開く）
   _Scene('06_news', '毎月のニュースで、会社が動く', 'Every month brings new twists', (tester, ctl, g) async {

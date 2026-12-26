@@ -4,6 +4,7 @@ import '../game/game.dart';
 import '../version.dart';
 import 'controller.dart';
 import 'guide.dart';
+import 'review_prompt.dart';
 import 'shop.dart';
 import 'tabs.dart' show topAbility, tipBtn, addNote;
 import 'widgets.dart';
@@ -1275,6 +1276,7 @@ void showReport(GameController ctl, List<LogEntry> news, ReportBase before) {
   // 表とニュースは開いたときの値で固める（小窓は描き直されることがある）
   final rows = reportRows(s, before);
   final sorted = [for (final n in sortNews(news)) (n, newsIcon(s, n))];
+  final good = ReviewPrompt.goodMonth(s, news), adsBefore = ctl.money?.interstitialsShown;
   // 任せた事業で責任者がやったこと（1〜3行にまとめる。事業ごとには並べない）
   final deleg = before.turn == null ? const <String>[] : s.delegSummary(before.turn!);
   ctl.showSheet((_) => _col([
@@ -1309,6 +1311,8 @@ void showReport(GameController ctl, List<LogEntry> news, ReportBase before) {
             child: Btn(tr('続ける'), () => afterReportAd(ctl, () {
                   ctl.hideSheet();
                   nextEvent(ctl);
+                  // 評価のお願い：良い月で、選ぶ出来事も全画面広告も出なかったときだけ（1.3.0）
+                  if (good && ctl.sheet == null && ctl.money?.interstitialsShown == adsBefore) ctl.review?.ask();
                 }), key: const ValueKey('report-continue'), primary: true)),
       ]));
 }

@@ -95,6 +95,16 @@ String msgKey(String s) {
   }
 }
 
+/// 包んだ文の引数（包んでいなければ空）
+List<Object?> msgArgs(String s) {
+  if (!isMsg(s)) return const [];
+  try {
+    return (jsonDecode(s.substring(1)) as List).sublist(1);
+  } catch (_) {
+    return const [];
+  }
+}
+
 /// 包んだ文を今の言語で組み立てる。包んでいない文（古いセーブの日本語など）はそのまま
 String tx(String? s) => s == null ? '' : _render(s, L.en);
 
