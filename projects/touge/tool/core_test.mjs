@@ -155,6 +155,15 @@ test('くせ：1人1つ・部で2つまで。力の数字は下げず、特訓�
   let n = 0, k = 0; for (let i = 1; i <= 200; i++) { const s = year(i, 'rough', 'climb', s => assert(s.team.filter(m => m.habit).length <= 2)); n += s.team.filter(m => m.habit || m.perk).length; k += s.team.reduce((a, m) => a + m.knacks.length, 0); } assert(n > 20, 'くせ ' + n); assert(k > 100, 'コツ ' + k);
   const s = C.newGame('青木', 'read'), m = s.team[0]; m.habit = 'over'; assert(C.drill(s, { id: m.id, cure: 'over', p: 1 }, () => .5).ok && !m.habit); m.habit = 'hide'; m.fatigue = 50; assert(C.shown(m) < 40);
 });
+test('大会の動き：抜いた・追いついた・行かれた学校を、まちがえずに拾う', () => {
+  const g = (...l) => l.map(names => ({ names, us: names.includes(C.US) })), v = C.shift(g(['a'], ['b', C.US, 'c'], ['d']), g(['b'], [C.US, 'a'], ['c', 'd'])); assert.deepEqual(v, { past: [], met: ['a'], shed: ['c'], lost: ['b'], came: [] });
+  assert.deepEqual(C.shift(g(['a'], [C.US], ['d']), g([C.US, 'd'], ['a'])), { past: ['a'], met: [], shed: [], lost: [], came: ['d'] });
+});
+test('大会のひと言：前の大会と練習を思い出し、8人ぶんの言葉がそろっている', () => {
+  const [s, r, g] = race(5); ride(s, r, 'wise', g); C.finish(s, r, g); const off = s.team.find(m => !Object.values(r.line).includes(m.id)); assert.deepEqual(C.recall(r, off, 'climb'), ['bench']);
+  const m = C.by(s, r.line.ace); m.sat = 0; m.fell = 1; assert.deepEqual(C.recall(r, m, 'climb'), ['gone']); m.fell = 0; m.knacks = ['foot']; assert.equal(C.recall(r, m, 'climb')[0], 'knack'); m.knacks = []; m.did = { climb: 4 }; assert.equal(C.recall(r, m, 'climb')[0], 'did'); m.did = {}; assert.equal(C.recall(r, m, 'climb'), null);
+  for (const p of T.TEAM) { const l = T.RIDE[p.id]; assert.equal(Object.keys(l).length, 8); for (const k in l) assert(/^「.+」$/.test(l[k]) && l[k].includes('{k}') === (k === 'knack' || k === 'did'), p.id + k); }
+});
 test('文章：人の名前と印が合っている', () => {
   const ids = new Set(Object.keys(T.PEOPLE)), team = new Set(T.TEAM.map(m => m.id)), seen = new Set(), okId = (e, id) => assert(id === '*' || team.has(id), e.id + ' ' + id);
   for (const e of [...T.MAIN, ...T.SMALL, { ...T.QUIT, id: 'quit', who: 'ace' }]) {
