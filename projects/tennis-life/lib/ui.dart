@@ -9,12 +9,14 @@ const paperColor = Color(0xffeef4f9), deepColor = Color(0xff0d2f4f), sunColor = 
 const blueColor = Color(0xff1669ae), redColor = Color(0xffb93a24);
 
 /// 絵の名前。起動のときにまとめて読み込む。
-const artNames = [
+final artNames = [
   'cover', 'hard', 'clay', 'grass', 'indoor', 'reach', 'serve', 'win', 'practice', 'trainer', 'phone', 'deal', //
   'mira', 'dante', 'yuna', 'rival', 'foe_ready', //
   'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
   // 女子の世界
   'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
+  // オフの札（3D の場面を小さく写したもの）
+  for (final w in ['', 'w_']) for (final n in ['rest', 'trip', 'back', 'clay', 'grass', 'camp', 'hobby']) '${w}off_$n',
 ];
 String artPath(String name) => 'assets/art/$name.webp';
 
@@ -28,7 +30,7 @@ String get stageArt => herTour ? 'indoor' : 'cover';
 bool kidLook = false;
 
 /// 主人公や相手が写っている絵のうち、女子の絵があるもの。
-const _hers = {'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'rival', 'eyes', 'reach', 'serve', 'win', 'practice', 'phone', 'trainer'};
+const _hers = {'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'rival', 'eyes', 'reach', 'serve', 'win', 'practice', 'phone', 'trainer', 'off_rest', 'off_trip', 'off_back', 'off_clay', 'off_grass', 'off_camp', 'off_hobby'};
 
 /// いまの主人公に合う絵。子どもの絵は無いので、人の写っていない絵にする。
 String lookArt(String name) => !_hers.contains(name)

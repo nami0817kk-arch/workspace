@@ -7,6 +7,7 @@ import 'house.dart';
 import 'junior.dart';
 import 'legacy.dart';
 import 'match.dart';
+import 'off.dart';
 import 'people.dart';
 import 'talk.dart';
 import 'things.dart';
@@ -18,6 +19,7 @@ export 'heart.dart';
 export 'house.dart';
 export 'junior.dart';
 export 'legacy.dart';
+export 'off.dart';
 export 'people.dart';
 export 'talk.dart';
 export 'things.dart';
@@ -363,6 +365,9 @@ class Season {
     moments = [for (final p in j['moments'] as List? ?? const []) Photo.fromJson(p as List)];
     album = [for (final p in j['album'] as List? ?? const []) Photo.fromJson(p as List)];
     toShow = j['toShow'] as int? ?? 0;
+    offs = [for (final o in j['offs'] as List? ?? const []) (_ints(o)[0], _ints(o)[1])];
+    offShown = _ints(j['offShown'] ?? offShown);
+    offLeft = j['offLeft'] as int? ?? 0;
     tv = j['tv'] as int?;
     aim = _by(Aim.values, j['aim']);
     mission = _by(Aim.values, j['mission']);
@@ -519,6 +524,9 @@ class Season {
         'moments': [for (final p in moments) p.toJson()],
         'album': [for (final p in album) p.toJson()],
         'toShow': toShow,
+        'offs': [for (final (y, o) in offs) [y, o]],
+        'offShown': offShown,
+        'offLeft': offLeft,
         'tv': tv,
         'aim': aim?.name,
         'mission': mission?.name,
@@ -792,7 +800,9 @@ class Season {
   void choose(Who? w) {
     if (!choosing || w != null && !dear.contains(w)) throw StateError('選べない');
     chosen = true;
-    talk = w == null ? _december() : visits[w]!.talk;
+    if (w == null) return;
+    talk = visits[w]!.talk;
+    offs.add((year, -1));
   }
 
   /// 大切な人が、客席にいるか。大きな大会と、地元の大会。
@@ -823,6 +833,103 @@ class Season {
   /// 今年の出来事と、一生たまる写真。[toShow] は、まだ見ていない今年の写真の数。
   List<Photo> moments = [], album = [];
   int toShow = 0;
+
+  // オフの過ごし方
+  /// 過ごした（年, [Off] の番号）。会いに行った冬は -1。
+  List<(int, int)> offs = [];
+
+  /// 過ごし方ごとに、最後に札に出た年。
+  List<int> offShown = List.filled(Off.values.length, -9);
+
+  /// 今年の効き目が、まだ残っているか。1回で終わるものだけに使う。
+  int offLeft = 0;
+
+  /// 去年の冬の過ごし方。
+  Off? get off => switch (offs.lastOrNull) { (final y, final o) when y == year - 1 && o >= 0 => Off.values[o], _ => null };
+
+  /// 今年のオフを、まだ決めていない。
+  bool get resting => finished && !junior && ending == null && !choosing && !mustDecide && aim == null && offs.lastOrNull?.$1 != year;
+
+  /// 「テニスの町」は、土と芝が1年おき。
+  Surface get offSurface => (roster.seed + (finished ? year : year - 1)).isEven ? Surface.clay : Surface.grass;
+
+  YearShape get yearShape => hurt
+      ? YearShape.hurt
+      : titles > since[2]
+          ? YearShape.title
+          : losses - since[1] > wins - since[0]
+              ? YearShape.hard
+              : YearShape.plain;
+
+  /// 今年の3つ。去年選んだものは外し、しばらく出ていないものと、今年に似合うものを先に出す。
+  List<Off> get offers {
+    final rng = Random(roster.seed + year * 97), last = offs.where((o) => o.$2 >= 0).lastOrNull?.$2;
+    final score = {for (final o in Off.values) o: min(5, year - offShown[o.index]) + (yearShape.suits.contains(o) ? 1.5 : 0) + rng.nextDouble() * 3};
+    final all = [for (final o in Off.values) if (o.index != last) o]..sort((a, b) => score[b]!.compareTo(score[a]!));
+    final top = all.take(3).toList();
+    if (!top.any((o) => o.gentle)) top[2] = all.firstWhere((o) => o.gentle);
+    return top..sort((a, b) => a.index - b.index);
+  }
+
+  /// その過ごし方で見る場面。まだ見ていないものから。
+  OffScene offScene(Off o) {
+    final fit = [for (final x in offScenes) if (x.off == o && x.fits(this)) x];
+    return fit.where((x) => !told.contains(x.id)).firstOrNull ?? fit[year % fit.length];
+  }
+
+  /// 地元の大会に手が届かない（小さすぎるか、まだ大きすぎる）順位。
+  bool get _noHome => rank > Tier.t250.mainRank && rank <= Tier.t250.qualifyingRank;
+
+  /// 来年の始まり方。
+  Say offNote(Off o) => switch (o) {
+        Off.rest => const Say('体が軽いまま、1月を迎える', 'Start January with fresh legs'),
+        Off.trip => const Say('気持ちが晴れて、最初の大会を好調で迎える', 'Go into your first event in high spirits'),
+        Off.back => _noHome
+            ? const Say('最初の大会に、町の人が応援に来る', 'Your town comes to cheer at your first event')
+            : const Say('地元の大会で、名前を呼ぶ人が増える', 'More voices call your name at home events'),
+        Off.town => offSurface == Surface.clay
+            ? const Say('最初の土の大会で、足がもう慣れている', 'Your feet are ready for the first clay event')
+            : const Say('最初の芝の大会で、足がもう慣れている', 'Your feet are ready for the first grass event'),
+        Off.camp => const Say('春まで、練習の「つかむ日」が来やすい。体は少し重い', 'Practice clicks more often until spring, but you start a little heavy'),
+        Off.hobby => const Say('負けたあと、一度だけ気持ちを早く切り替えられる', 'Once next year, you shake off a loss right away'),
+      };
+
+  /// 家で休むと、いちばん近い人が年末のあいさつに来る。その話があれば、場面のひとことは1つだけ。
+  bool offCaller(Off o) => o == Off.rest && _december() != null;
+
+  /// オフを過ごす。
+  void spend(Off o) {
+    final all = offers;
+    if (!resting || !all.contains(o)) throw StateError('選べない');
+    final x = offScene(o), caller = offCaller(o);
+    // 若手と町の子は、近さを数えない
+    Who? person(String n) => n == 'love' ? love : Who.values.where((w) => w.name == n).firstOrNull;
+    final mate = person(x.mate);
+    told.add(x.id);
+    for (final s in all) {
+      offShown[s.index] = year;
+    }
+    offs.add((year, o.index));
+    // 誰と過ごしても、近くなる幅は同じ
+    if (!caller) {
+      if (mate ?? person(x.ask.$1) case final w?) warm(w, 1);
+    }
+    final n = mate == null ? null : nameOf(mate);
+    album.add(Photo(Snap.off, age, months.length - 1, null, switch (o) {
+      Off.rest => const Say('年の終わり。家で、よく休んだ。', 'The end of the year. A good long rest at home.'),
+      Off.trip => n == null
+          ? const Say('南の海。何もしない日が、ちゃんとあった。', 'The southern sea. A day with nothing in it at all.')
+          : Say(x.kid ? '南の海。${n.ja}と${kid!.name.ja}と、3人で。' : '南の海。${n.ja}と、2人で。', x.kid ? 'The southern sea, with ${n.en} and ${kid!.name.en}.' : 'The southern sea, with ${n.en}.'),
+      Off.back => const Say('冬の、町のコート。暗くなるまで、球を出した。', 'Winter at the town court. You fed balls until dark.'),
+      Off.town => offSurface == Surface.clay ? const Say('赤い土の町。靴下まで、赤くなった。', 'The clay town. Even your socks turned red.') : const Say('芝の町。朝の匂いを、まだ覚えている。', 'The grass town. You still remember the smell of its mornings.'),
+      Off.camp => Say('冬の道。${n?.ja ?? Roster.starName.ja}と、日がのぼるまで走った。', 'The winter road. You and ${n?.en ?? Roster.starName.en} ran until sunrise.'),
+      Off.hobby => const Say('球のことを、忘れていた1週間。', 'A week when you forgot about tennis.'),
+    }, who: '${x.id}:${mate == null ? x.mate : bodyOf(mate)}:${kid?.girl ?? false}:$kidAge', base: o == Off.back && bought.contains(Story.kids) ? 3 : o == Off.back ? 0 : ground));
+    talk = caller ? _december() : null;
+  }
+
+  /// 去年の冬が、この大会で力になるか。
+  bool offHelps(Event e) => switch (off) { Off.town => offLeft > 0 && e.surface == offSurface, Off.back => e.trait == Trait.home || offLeft > 0, _ => false };
 
   /// これから家のテレビで見る、4大大会の回。
   int? tv;
@@ -1021,7 +1128,7 @@ class Season {
   (double, double) chancesOf(Practice p) => p == Practice.rest || p == Practice.prepare
       ? (0, 0)
       : (
-          .12 + (form >= .8 ? .12 : 0) + (p.abilities.any(_focus.contains) ? .08 : 0),
+          .12 + (form >= .8 || off == Off.camp && slot < 3 ? .12 : 0) + (p.abilities.any(_focus.contains) ? .08 : 0),
           .1 + (fatigue >= freshLine ? .15 : 0) + (form <= -.8 ? .12 : 0),
         );
 
@@ -1383,7 +1490,7 @@ class Season {
       fatigue: _matchFatigue,
       trait: r?.event.trait,
       form: form,
-      edge: (r?.edge ?? 0) + (cheered ? 3 : 0) + (r != null && r.event.surface == me.likes ? 2 : 0),
+      edge: (r?.edge ?? 0) + (cheered ? 3 : 0) + (r != null && offHelps(r.event) ? 3 : 0) + (r != null && r.event.surface == me.likes ? 2 : 0),
       flaw: flaw,
       // いっしょに練習すると、こちらの課題も知られる
       exposure: min(4, exposure + (foe.id == Roster.rivalId && open.contains(Who.noa) ? 1 : 0)),
@@ -1519,6 +1626,12 @@ class Season {
       Aim.rival || Aim.healthy => false,
     };
     if (done && !junior) _goalDone();
+    if (off == Off.town && offHelps(r.event) || off == Off.back) offLeft = 0;
+    if (off == Off.hobby && offLeft > 0 && !r.champion) {
+      offLeft = 0;
+      form = max(form, .9);
+      news.add(const Say('負けた夜、冬に夢中になったことを思い出した。朝には、もう前を向いていた。', 'The night you lost, you thought of what you loved last winter. By morning you had moved on.'));
+    }
     _body();
   }
 
@@ -1598,6 +1711,7 @@ class Season {
       if (marks[e.town] case final m?) m.label(now, way),
       if (e.trait == Trait.heat && load.index >= Load.heavy.index) const Say('重い体に、この暑さはこたえる', 'Hard on heavy legs in this heat'),
       if (wildFor(e)) const Say('主催者の推薦で、本戦から出られる', 'Invited straight into the main draw'),
+      if (offHelps(e)) off == Off.town ? const Say('冬に、足が覚えたコート', 'Your feet learned this surface last winter') : const Say('町の人が、応援に来る', 'People from your town are coming to cheer'),
       if (_motherComes(e)) const Say('母が見に来てくれる', 'Mom is coming to watch'),
       if (shot != null) Say('「${shot.ja}」が生きるコート', 'A court made for "${shot.en}"'),
       if (tier.main.first > overall + 3) const Say('1回戦から、格上ばかり', 'Stronger rivals from round one'),
@@ -1787,13 +1901,15 @@ class Season {
       return;
     }
     if (year == 7 && !choosing) chosen = true;
-    talk = choosing ? null : _december();
+    talk = choosing ? null : ending != null ? _december() : _again;
   }
+
+  Talk? get _again => hearts.where((t) => t.id == '${love?.name}_again' && t.fits(this)).firstOrNull;
 
   /// 年末の場面。仲直りがまだなら、それが先。
   Talk? _december() {
     final who = closest;
-    return hearts.where((t) => t.id == '${love?.name}_again' && t.fits(this)).firstOrNull ??
+    return _again ??
         heartDecembers.where((t) => t.fits(this)).firstOrNull ??
         decembers.where((t) => !told.contains(t.id) && t.who == who && (t.coach == null || t.coach == coach)).firstOrNull;
   }
@@ -1822,7 +1938,7 @@ class Season {
 
   /// 来年の目標と、組む人を決める。
   void settle(Aim next, Coach partner) {
-    if (!finished || !partners.contains(partner)) throw StateError('決められない');
+    if (!finished || resting || !partners.contains(partner)) throw StateError('決められない');
     aim = next;
     nextCoach = partner;
   }
@@ -1832,7 +1948,10 @@ class Season {
     if (!mustDecide || choice == Road.go && !canGoOn || choice == Road.last && !canLast) throw StateError('選べない');
     decided = true;
     farewell = choice == Road.last;
-    if (choice == Road.stop) ending = age >= bodyLimit ? End.limit : End.chosen;
+    if (choice == Road.stop) {
+      ending = age >= bodyLimit ? End.limit : End.chosen;
+      talk = _december();
+    }
     if (farewell) timeline.add((_stamp, const Say('来年を最後にすると発表した', 'Announced that next year will be the last')));
   }
 
@@ -1868,6 +1987,26 @@ class Season {
     painCount = 0;
     if (out > 0) out--;
     if (out == 0) pain = null;
+    offLeft = off == Off.back && !_noHome ? 0 : 1;
+    switch (off) {
+      case Off.rest:
+        fatigue = 0;
+      case Off.trip:
+        form = .8;
+      case Off.camp:
+        fatigue = 25;
+      case _:
+    }
+    if (off case final o?) {
+      news.add(switch (o) {
+        Off.rest => const Say('よく休んだ体が、羽のように軽い。', 'After a good rest your body feels light as a feather.'),
+        Off.trip => const Say('波の音が、まだ耳に残っている。調子がいい。', 'You can still hear the waves. You feel great.'),
+        Off.back => const Say('町のコートの子たちから、応援の寄せ書きが届いた。', 'The kids at the town court sent you a card full of messages.'),
+        Off.town => offSurface == Surface.clay ? const Say('靴の裏に、まだ赤い土がついている。', 'There is still red clay on the soles of your shoes.') : const Say('靴の裏に、まだ芝がついている。', 'There is still grass on the soles of your shoes.'),
+        Off.camp => const Say('走り込んだ足が、少し重い。そのぶん、練習がよく身につきそうだ。', 'Your legs are heavy from all that running. But practice is starting to click.'),
+        Off.hobby => const Say('テニスのほかにも、帰る場所ができた。', 'You have found another place to go back to, besides tennis.'),
+      });
+    }
     _age();
     if (roster.retiredBy(year) case final p?) news.add(Say('${p.name.ja}が${p.age}歳で引退した。', '${p.name.en} has retired at ${p.age}.'));
     if (Roster.starAge(year) == 18) news.add(Say('10歳下の新人、${Roster.starName.ja}がプロになった。', '${Roster.starName.en}, ten years younger than you, has turned pro.'));

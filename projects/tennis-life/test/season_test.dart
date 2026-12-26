@@ -14,6 +14,12 @@ Choice best(Moment m) => m.choices.reduce((a, b) => a.percent >= b.percent ? a :
 /// 適当な選択。場面ごとに決まった1つ。
 Choice loose(Moment m) => m.choices[(m.scene.text.ja.length + m.title.ja.length) % m.choices.length];
 
+/// オフを過ごす。[want] があれば、札に出ている限りそれを選ぶ。
+void winter(Season s, int seed, [Off? want]) {
+  if (s.resting) s.spend(s.offers.contains(want) ? want! : s.offers[(seed + s.year) % 3]);
+  if (s.talk case final t?) s.reply(t.replies.first);
+}
+
 /// 自分で戦った試合の数を返す。
 int playYear(Season s, Plan plan, Choice Function(Moment) pick, {bool say = true, Care care = Care.guard}) {
   var matches = 0, guard = 0;
@@ -396,7 +402,7 @@ void main() {
         trips++;
         expect(s.promises, isNot(contains(Who.coach)));
       }
-      s.reply(s.talk!.replies.first);
+      winter(s, trips);
       s.settle(Aim.wall, Coach.values.firstWhere((c) => !s.left.contains(c)));
       final text = jsonEncode(s.toJson());
       expect(jsonEncode(Season.fromJson(jsonDecode(text) as Map<String, dynamic>).toJson()), text);

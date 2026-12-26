@@ -68,7 +68,7 @@ void main() {
         ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
         ..titles = 9
         ..history = [for (var y = 0; y < 16; y++) [18 + y, max(8, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
-        ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+        ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3, who: k == Snap.off ? 'back_any:mother:false:-1' : null)]
         ..farewell = true
         ..ending = End.last
         ..sendoff = 1;
@@ -245,6 +245,35 @@ void main() {
       await events();
       await press(find.byTooltip(tr('次の大会', 'Next')));
       await snap('2f_rich_event');
+      // オフ。ひとりの年・家族のいる年・小さい画面
+      Season winter(int seed, {bool family = false}) {
+        final s = Season(heroes.first, coach: Coach.mira, goal: Goal.title, random: Random(seed))
+          ..slot = 9
+          ..talk = null;
+        if (family) {
+          s
+            ..year = 11
+            ..love = Who.claire
+            ..kid = const Child(5, true, Say('ルイーズ', 'Louise'));
+        }
+        return s;
+      }
+
+      for (final (n, s, w, h) in [
+        ('a', winter(1), 402.0, 874.0),
+        ('b', winter(3, family: true), 402.0, 874.0),
+        ('c', winter(2, family: true), 320.0, 568.0),
+        ('d', winter(4), 1032.0, 1376.0),
+      ]) {
+        await shot('o1_$n', s, width: w, height: h);
+        final o = s.offers.first;
+        await press(find.text('${o.label}'));
+        await snap('o2_$n');
+        for (var i = 0; i < 2 && find.text(tr('冬を終える', 'End the winter')).evaluate().isEmpty; i++) {
+          await press(find.bySemanticsLabel(tr('次へ', 'Next')));
+        }
+        await snap('o3_$n');
+      }
       final s = fresh();
       s.plan(Practice.forehand, s.stops.first);
       await shot('3_next', s);

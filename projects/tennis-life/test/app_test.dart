@@ -55,7 +55,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${groundOf(Surface.clay)}'));
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (true, true));
-  var matches = 0, asked = 0;
+  var matches = 0, asked = 0, offs = 0;
   for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
@@ -96,6 +96,14 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       matches = 0;
     } else if (s.finished && s.junior && s.talk == null) {
       await tap(t('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'));
+    } else if (s.resting && s.talk == null) {
+      offs++;
+      await tap(find.text('${s.offers.last.label}'));
+      for (var n = 0; n < 2 && t('冬を終える', 'End the winter').evaluate().isEmpty; n++) {
+        await tap(find.bySemanticsLabel(tr('次へ', 'Next')));
+      }
+      await tap(t('冬を終える', 'End the winter'));
+      expect(kept!.offs.length, 1);
     } else if (s.finished && s.talk == null) {
       await tap(find.text('${Aim.rival.label}'));
       await tap(t('これで来年へ', 'Set for next year'));
@@ -151,7 +159,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     }
   }
   expect(kept!.finished, isTrue);
-  expect(min(matches, asked), greaterThan(0));
+  expect((min(matches, asked) > 0, offs), (true, 1));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
@@ -296,7 +304,7 @@ void main() {
         await show(rich()
           ..slot = calendar.length
           ..toShow = 1
-          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
+          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.off ? 'rest_mother1:mother:false:-1' : k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
       await show(rich()
         ..slot = calendar.length
@@ -351,7 +359,7 @@ void main() {
             ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
             ..timeline = [(0, const Say('プロ初勝利', 'First win as a pro')), (130, const Say('優勝', 'Title'))]
             ..history = [for (var y = 0; y < 16; y++) [18 + y, max(3, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
-            ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+            ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3, who: k == Snap.off ? 'back_any:mother:false:-1' : null)]
             ..sendoff = end == End.last ? 1 : 0
             ..farewell = end == End.last;
           if (end == End.last || end == End.injury) kept.ending = end;
@@ -369,6 +377,11 @@ void main() {
           if (kept!.ending == null) {
             expect(find.text('${Road.go.label}'), end == End.limit ? findsNothing : findsOneWidget);
             await tap(find.text('${Road.stop.label}'));
+            // いちばん近い人に伝えてから、引退の場面へ
+            while (kept!.talk != null) {
+              final talk = kept!.talk!, say = find.text('${talk.replies.first.say}'), over = find.text(tr('話を終える', 'End the talk'));
+              await tap([say, over].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byWidgetPredicate((w) => w is GestureDetector && w.behavior == HitTestBehavior.opaque && w.onTap != null).last);
+            }
           }
           expect(kept!.ending, end);
           if (end == End.last) await tap(find.byType(SideButton));

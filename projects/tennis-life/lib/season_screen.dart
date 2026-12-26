@@ -150,6 +150,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
       if (s.leavingHome) return _turnProView(s);
       if (s.junior) return _kidEndView(s);
       if (s.mustDecide) return DecideView(s, onChoose: (r) => _do(() => s.decide(r)));
+      if (s.resting) return OffView(s, key: ValueKey('off${s.year}'), onDone: (o) => _do(() => s.spend(o)));
       if (s.sendoff == 1) return SendoffView(s, onDone: (m) => _do(() => s.endSendoff(m)));
       if (s.ending != null) {
         return RetireView(s, onNew: (l) {

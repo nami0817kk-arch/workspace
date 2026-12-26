@@ -8,6 +8,7 @@ import { STROKE, LOOP } from './pose.js';
 import { buildCourt, Ball, Aim, Fx, W, L } from './court.js';
 import { buildRooms } from './room.js';
 import { buildHouse, SPOTS, CX } from './house.js';
+import { buildAway, AIR } from './away.js';
 import * as sound from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -15,7 +16,7 @@ const post = m => { if (window.Stage) window.Stage.postMessage(m); else window.o
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
-let renderer, scene, cam, court, room, house, ball, aim, fx, H, R, foe_, woman, OFF = {};
+let renderer, scene, cam, court, room, house, away, ball, aim, fx, H, R, foe_, woman, OFF = {};
 // 主人公。side は利き手（左なら -1。体ごと鏡に映す）、size は大人とくらべた背
 let me = { woman: false, side: 1, size: 1, age: 18 }; const HERO = {};
 // 試合の速さ。1 が実際の時間
@@ -28,7 +29,7 @@ async function init() {
   renderer = new THREE.WebGLRenderer({ canvas: $('three'), antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
-  court = buildCourt(scene); room = buildRooms(scene); house = buildHouse(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
+  court = buildCourt(scene); room = buildRooms(scene); house = buildHouse(scene); away = buildAway(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
   ball.onBounce = () => { if (still) return; const p = ball.m.position; sound.bounce(p.z > 0, p.x); };
   H = HERO.man = new Player(); R = foe_ = new Player(NOA); H.wet = R.wet = true;
   R.face = Math.PI; scene.add(H.root, R.root);
@@ -139,8 +140,8 @@ function step(dt) {
     if (u > 0) ball.hold(V(toss.a.x + (c.x - toss.a.x) * u, toss.a.y + (c.y - toss.a.y) * u + 3.5 * u * (1 - u), toss.a.z + (c.z - toss.a.z) * u));
     if (u >= 1) toss = null;
   }
-  for (const p of young ? [H, R, young] : [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
-  ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt); room.update(real); house.update(real);
+  for (const p of young ? [H, R, young] : [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; if (still?.jog) { p.speed = still.jog * (p === R ? 1.04 : 1); p.dir = 0; } else move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
+  ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt); room.update(real); house.update(real); away.update(real, still?.jog);
   const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : view === 'swing' || view === 'toss' ? 7 : 4.5));
   cam.position.lerp(p, k); look.lerp(l, k); cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(look); snap = false;
   if (jolt > 0 && !calm) { jolt -= dt; cam.position.x += (Math.random() - .5) * jolt * .5; cam.position.y += (Math.random() - .5) * jolt * .5; }
@@ -190,7 +191,15 @@ function childOf(who, k, girl, more = {}) {
   young = girl === me.woman ? (girl ? her({ sex: 'woman' }) : foe_) : girl ? HERO.woman ??= newWoman() : HERO.man; if (young === R || young === H) { young = null; return false; }
   young.paint({ style: girl ? 'hairPony' : 'hairShort', wear: 'jacket', hair: FOLK[who].hair, eye: FOLK[who].eye, skin: 0xfff0e2, jacket: 0x5a9ad0, trim: 0xffffff, pants: 0x3a4a68, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, apron: null, build: [k * .98, k], head: 1 + (1 - k) * .55, ...more }); return true;
 }
-function begin(v) { house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+// 屋外の景色を見せるあいだ、コートのほうは空だけ残してしまう
+let stowed = [];
+function stow(keep) { const on = new Set([...court.sky(), away.root, H.root, R.root, young?.root, ...keep]); stowed = scene.children.filter(m => m.visible && !m.isLight && !on.has(m)); for (const m of stowed) m.visible = false; }
+function unstow() { for (const m of stowed) m.visible = true; stowed = []; away.show(''); }
+// 旅先の服や上着は、その場面だけ
+let folded = null;
+function wearOff(look) { folded ??= [H, { ...H.look, build: undefined }]; H.paint(look); }
+function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.paint({ ...l, build: p.look.build }); }
+function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']);
@@ -261,6 +270,8 @@ const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin:
   kosaka: { sex: 'woman', wear: 'jacket', style: 'hairLow', hair: 0x3a2f33, skin: 0xffefe2, eye: 0x9a7464, jacket: 0xe9dfca, trim: 0x8a5a6a, pants: 0x4a4458, shirt: 0xffffff, shoe: 0xf2f2f2, gear: null, build: [1.0, 1.0], head: .94, aged: .5, lids: .04, kind: .5, calm: 'warm' },
   viktor: { wear: 'jacket', style: 'hairBack', hair: 0xa9adb4, skin: 0xf0cdb4, eye: 0x8fb0c8, jacket: 0x22262e, trim: 0xc8463a, pants: 0x22262e, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.1], head: .94, aged: 1, lids: .2, calm: 'focus' },
   get chihiro() { return { ...(me.woman ? { sex: 'woman', style: 'hairShort' } : { style: 'hairShort' }), wear: 'jacket', hair: 0x7a4a34, skin: 0xffe6d2, eye: 0xc08a5a, jacket: 0x3f7a5a, trim: 0xf6f1e2, pants: 0x2b3a34, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [.97, .96], head: 1, calm: 'smile', ...kid(me.foe * .98) }; },
+  // 10歳下の若手
+  get star() { return { ...(me.woman ? { sex: 'woman', style: 'hairPony' } : { style: 'hairSpiky' }), wear: 'jacket', hair: 0x8a3f2e, skin: 0xe2ab84, eye: 0x7fae6a, jacket: 0x2f8f7a, trim: 0xf4f7fb, pants: 0x22303c, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1, 1.02], head: 1, calm: 'joy' }; },
   get sasha() { return { ...(me.woman ? { sex: 'woman', style: 'hairPony' } : { style: 'hairSpiky' }), wear: 'jacket', hair: 0xe0b870, skin: 0xfff0e4, eye: 0x9ac8e0, jacket: 0xf0b13a, trim: 0x24406e, pants: 0x24406e, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [.98, 1.02], head: .99, calm: 'joy', ...kid(me.foe * 1.02) }; },
   trainer: { wear: 'jacket', style: 'hairCrop', hair: 0xb9bcc2, skin: 0xf3cfb2, eye: 0x9ab0b8, jacket: 0xf2f5f4, trim: 0x3f9d86, pants: 0x3b5a62, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, .99], head: .97, aged: 1, lids: .22, kind: .6, calm: 'warm' },
   trainer2: { wear: 'jacket', style: 'hairShort', hair: 0x4a3f3a, skin: 0xb98566, eye: 0x9a7a60, jacket: 0x3f9d86, trim: 0xf2f5f4, pants: 0x2b3a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.04], head: .96, aged: 1, lids: .16, kind: .5, calm: 'warm' } };
@@ -284,13 +295,14 @@ function rivals() { if (woman) woman.root.visible = false; foe_.root.visible = f
 const newWoman = () => { const p = new Player({ sex: 'woman' }); p.max = 7.2; scene.add(p.root); return p; };
 let young = null;   // 客席の子
 function become(m) {
+  fold();
   me = m; H.root.visible = false; const was = H;
   H = m.woman ? HERO.woman ??= newWoman() : HERO.man;
   H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size) }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side, ...(m.plain ? { wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null, aged: m.age > 40 ? .85 : .3 } : {}) }); }
   H.pos.copy(was.pos); H.goal = H.pos.clone(); worn = ''; rivals();
 }
 // where: { land（土地の個性。無ければいつものコート） size（0〜2） title（大会の名前） fans（名前を呼ぶ客） }
-function dress(s, where) { surface = s; court.dress(surface, where); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
+function dress(s, where) { unstow(); surface = s; court.dress(surface, where); fx.dust = { hard: 0xe8f0f8, clay: 0xe59a6c, grass: 0xd8d49a }[surface]; fx.scar = { hard: { color: 0x1d4a7c, opacity: .3 }, clay: { color: 0x8f4122, opacity: .5 }, grass: { color: 0xc9b56a, opacity: .5 } }[surface]; fx.wipe(); ground = { hard: '#3f8fcb', clay: '#cc6a3f', grass: '#74ad4e' }[surface]; }
 // 終わりなく打ち合う
 async function rallying(live) {
   let p = H, c = V(rand(-1, 1), 1, -12.2); now = target = toss = null; ball.hide(); ball.hot = 0; home(R, rand(-1, 1)); strike(H, 'fore', c, T + 1); await until(T + 1);
@@ -310,7 +322,7 @@ const stage = window.stage = {
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
   async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
-    rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+    rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
@@ -340,6 +352,33 @@ const stage = window.stage = {
         put(young, .75, -7.9, 2.3, how === 'fore' ? 'stand' : how, 'joy'); while (how === 'fore' && live()) { young.swing('fore', .95); await until(T + 2.6); } return;
       }
       view = 'house'; return;
+    }
+    // オフの過ごし方。photo は beach（ひとり・ふたり・3人） road（朝の走り込み） town（土や芝の町） court（町の子に教える。child は [背, 女の子か]）
+    if (kind === 'off') {
+      const N = Math.PI, bare = p => { p.racket.visible = false; }, sun = { wear: 'kit', gear: null, apron: null, shoe: 0xf2e2c4 }; dress(s, photo === 'court' || photo === 'town' ? venue : { land: photo === 'road' ? 'altitude' : '', size: 0, tone: AIR[photo] }); away.show(photo); H.wet = false; view = 'shot';
+      if (photo === 'beach') {
+        wearOff({ ...sun, shirt: 0xfffaf0, trim: 0x3f8fa8, shorts: 0x3f6f9f }); bare(H);
+        if (!mate) { put(H, .35, -6.4, .55, 'floor', 'smile'); H.gaze = .15; still.cut = [[-1.5, 1.2, -9.8], [1.75, .95, -2], 50]; stow([]); return; }
+        guest(who, false); R.paint({ ...FOLK[who], ...sun, shirt: 0xf6a98e, trim: 0xffffff, shorts: 0xfff6e4 }); bare(R); const w = child ? .14 : 0; put(H, .52 + w, -5.9, N + .5, 'tHips', 'joy'); put(R, -.28 - w, -5.75, N - .45, 'tChest', 'joy'); H.gaze = .25; R.gaze = -.25; still.cut = [[-.35, 1.35, -10.2 - w * 2], [.22, 1.22, -3], 46]; stow([]);
+        if (child && childOf(who, ...child.slice(0, 2), { ...sun, shirt: 0xffe08a, shorts: 0xe8604c, trim: 0xe8604c })) { bare(young); young.root.visible = true; put(young, .08, -6.7, N + .1, 'tPump', 'joy'); fx.dust = 0xffffff;
+          // 波まで走って行き、走って戻って来る
+          const dash = async (z, face) => { young.swing('fore', -9); young.face = face; young.goal = V(.1, 0, z); young.gt = T + Math.abs(z - young.pos.z) / 2.6; await until(young.gt + .05); };
+          while (live()) { await until(T + 2.6); if (!live()) return; await dash(-1.1, 0); if (!live()) return; for (let i = 0; i < 3 && live(); i++) { young.hop = 0; fx.puff(young.pos, 12, .16); await until(T + .5); } if (!live()) return; await dash(-6.7, N); if (!live()) return; young.face = N + .1; pose_(young, 'tPump'); } }
+        return;
+      }
+      wearOff({ wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null });
+      if (photo === 'road') {
+        guest(who, false); bare(H); bare(R); put(H, .50, -6.1, N, 'stand', 'grit'); put(R, -.40, -5.6, N, 'stand', 'smile'); for (const p of [H, R]) p.swing('fore', -9); H.gaze = -.12; R.gaze = .3; R.ph = .4; still.jog = 3.1; still.cut = [[-.70, 1.0, -10.6], [.42, 1.25, -4], 48]; stow([]);
+        for (let i = 0; live(); i++) { const p = i % 2 ? R : H; away.puff(skull(p).add(V(0, .03, -.16)), p.face); await until(T + .42); } return;
+      }
+      // 土や芝の町。教わりながら、足の運びをならす。who が無ければひとり
+      if (photo === 'town') {
+        if (who) { guest(who, false); put(R, -.52, -5.2, N - .5, 'tOpen', 'warm'); R.gaze = -.25; } put(H, who ? .5 : .1, -5.9, N + (who ? .35 : .1), 'stand', 'smile'); H.racket.visible = true; H.gaze = who ? .2 : 0; still.cut = [[-.35, 1.4, -11.0], [.10, 1.02, -4], 46];
+        let side = 'back'; while (live()) { H.swing(side = side === 'fore' ? 'back' : 'fore', .95); await until(T + 2.3); } return;
+      }
+      guest('mother', false); put(R, .16, -3.5, N - .1, 'tChest', 'joy'); put(H, .72, -5.6, N + .55, 'carry', 'joy'); H.racket.visible = true; H.gaze = .35; still.cut = [[-.35, 1.5, -11.3], [.16, 1.0, -4], 46];
+      if (child && childOf(who, ...child.slice(0, 2), { wear: 'kit', hair: 0x5a3a2e, eye: 0xb98a5e, shirt: 0xf2c14e, shorts: 0x2f5a7c, trim: 0xffffff, frame: 0x3f8fcb })) { young.racket.visible = young.root.visible = true; put(young, -.62, -6.6, 2.5, 'stand', 'joy'); while (live()) { young.swing('fore', .95); await until(T + 2.4); } }
+      return;
     }
     // 勝った瞬間の、大切な人。客席の通路か、家のテレビの前。[child] は子の背と、女の子か
     if (kind === 'cheer') {
