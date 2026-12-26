@@ -934,13 +934,13 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
               ),
             ],
+            if (!s.junior) _homeButton(s),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text(s.junior ? '${s.height.round()}cm' : _usd(s.money), style: digits(29, Colors.white)),
           Text(s.junior ? tr('背', 'Height') : tr('残高', 'Balance'), style: bold(14, Colors.white)),
           const SizedBox(height: 8),
-          if (!s.junior) _homeButton(s),
           _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
           _tag(tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : inkColor),
           if (s.flaw case final f?) _tag(tr('課題', 'Flaw'), '${f.label}', redColor),
@@ -1006,7 +1006,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   /// 家へ。行かなくても先へ進める。青い点は、まだ見ていない暮らしの一瞬。
   Widget _homeButton(Season s) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(top: 8),
         child: Semantics(
           button: true,
           child: Material(

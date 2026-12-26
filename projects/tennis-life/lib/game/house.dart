@@ -242,6 +242,31 @@ final lives = <Life>[
   ], mate: 'tOpen', kid: 'tPump', when: (s) => s.kidAge >= 6),
 ];
 
+/// 敬語で話すクレアの言い方。3人に共通の一瞬だけに要る。
+const politely = {
+  'side': '今日は、どこにも行かない日ですね。',
+  'bench': 'このいす、2人だとせまいですね。',
+  'sky': 'さっきと、もう色がちがいます。',
+  'hush': '……寝ていてください。\n次の飛行機は、あさってですから。',
+  'talk': 'それで、そのとき何と言ったんですか？',
+  'picnic': '外は雨ですから、床でピクニックです。',
+  'listen': 'あ、今のところ、好きです。',
+  'cup2': '今日のは、お店の味です。',
+  'pose': 'こちらではなくて、外を撮ってください。',
+  'swing': '握り方が、あなたと同じです。\n教えていないのに。',
+  'mess': '3人とも、片づける気がありませんね。',
+  'tall': '壁が相手でしたけどね。',
+};
+
+/// 一瞬の [at] 番目の文。
+String lifeLine(Season s, Life l, int at) {
+  final (v, say) = l.says[at];
+  final w = s.love;
+  if (w == null) return '$say';
+  final ja = v == Voice.love && w == Who.claire ? politely[l.id] : null;
+  return s.voice(w, ja == null ? say : Say(ja, say.en));
+}
+
 /// いま見える一瞬。同じ回のうちは変わらず、まだ見ていないものから出る。
 Life lifeOf(Season s) {
   final all = [for (final l in lives) if (l.fits(s)) l];

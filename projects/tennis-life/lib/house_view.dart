@@ -96,7 +96,7 @@ class _HouseViewState extends State<HouseView> {
   void _next() => setState(() => _at = (_at + 1) % _life.says.length);
 
   List<Widget> _live() {
-    final (v, say) = _life.says[_at];
+    final v = _life.says[_at].$1;
     final w = _s.love;
     final name = switch (v) { Voice.love => '${_s.nameOf(w!)}', Voice.kid => '${_s.kid!.name}', Voice.none => null };
     return [
@@ -115,7 +115,7 @@ class _HouseViewState extends State<HouseView> {
               ),
             ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 66),
-              child: Text(w == null ? '$say' : _s.voice(w, say), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
+              child: Text(lifeLine(_s, _life, _at), style: bold(20, Colors.white).copyWith(height: 1.5, shadows: inkShadow)),
             ),
             Align(alignment: Alignment.centerRight, child: Text('${_at + 1} / ${_life.says.length}', style: bold(14, Colors.white))),
           ]),
@@ -145,7 +145,7 @@ class _HouseViewState extends State<HouseView> {
       );
 
   /// 横に流れる札。[on] は選んだ印。
-  Widget _chip(String title, String? note, bool on, VoidCallback onTap, {double width = 132}) => SizedBox(
+  Widget _chip(String title, String? note, bool on, VoidCallback onTap, {double width = 154}) => SizedBox(
         width: width,
         child: Pressable(
           selected: on,
@@ -220,7 +220,7 @@ class _HouseViewState extends State<HouseView> {
     return [
       _row([
         for (final h in House.values)
-          if (h != House.hers || s.together) _chip(_name(h), h == House.hers ? tr('ふたりの家', 'Your shared home') : _price(h.cost, mine: s.holds(h)), h == _look, () => setState(() => _look = h), width: 158),
+          if (h != House.hers || s.together) _chip(_name(h), h == House.hers ? tr('ふたりの家', 'Your shared home') : _price(h.cost, mine: s.holds(h)), h == _look, () => setState(() => _look = h), width: 184),
       ]),
       Text('${_look.note}', style: bold(16, Colors.white).copyWith(height: 1.5)),
       const SizedBox(height: 4),

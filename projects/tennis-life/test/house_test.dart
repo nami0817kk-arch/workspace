@@ -75,6 +75,8 @@ void main() {
           expect(lifeOf(s).id, l.id);
           expect(l.mate == null || s.together, true);
           expect(l.kid == null || s.kidAge >= 2, true);
+          // クレアは、いつも敬語で話す
+          if (s.love == Who.claire && l.says.any((x) => x.$1 == Voice.love)) expect(politely.containsKey(l.id) || l.id.startsWith('claire_'), true, reason: l.id);
           seen.add(l.id);
         }
       }
