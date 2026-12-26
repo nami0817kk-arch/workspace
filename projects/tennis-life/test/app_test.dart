@@ -130,14 +130,16 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else {
       final turn = Practice.values[(s.slot * 2) % Practice.values.length];
       // 出られる大会が無い月は、備えようがない
-      final p = turn == Practice.prepare && !s.canEnter(s.stops.first) ? Practice.rest : turn;
+      final p = turn == Practice.prepare && !(s.canEnter(s.stops.first) && s.canPay(s.stops.first)) ? Practice.rest : turn;
       // 遠い大会を母に頼む所を、必ず通る
       if (s.junior && s.slot == 1 && asked == 0) s.results = [(s.now - 1, 160)];
       // 母に頼んだあとは、選んだ練習のまま、大会を選ぶ所に戻っている
       if (find.byTooltip(tr('次の大会', 'Next')).evaluate().isEmpty) {
         await tap(t('練習', 'Practice'));
         await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
-        if (s.slot == 1) await tap(find.textContaining('${Effort.hard.label}\n'));
+        if (s.slot == 1) await tap(find.textContaining('${s.junior ? Effort.hard.label : Effort.hard.pace}\n'));
+        await tap(find.byType(NextButton));
+        await tap(t('1年', 'Year'));
         await tap(find.byType(NextButton));
         await tap(t('大会へ', 'Events'));
       }

@@ -12,6 +12,7 @@ import 'people.dart';
 import 'talk.dart';
 import 'things.dart';
 import 'tour.dart';
+import 'weeks.dart';
 import 'year.dart';
 import 'youth.dart';
 
@@ -24,6 +25,7 @@ export 'people.dart';
 export 'talk.dart';
 export 'things.dart';
 export 'tour.dart';
+export 'weeks.dart';
 export 'year.dart';
 export 'youth.dart';
 
@@ -62,6 +64,9 @@ class Lesson {
 
   /// できるようになったこと。
   final List<Say> learned = [];
+
+  /// この回の週の並び。
+  List<Week> weeks = const [];
 }
 
 /// 終わった1試合。
@@ -380,6 +385,7 @@ class Season {
     history = [for (final y in j['history'] as List? ?? const []) _ints(y)];
     nextCoach = _by(Coach.values, j['nextCoach']);
     missed = _ints(j['missed'] ?? missed);
+    laid = {for (final e in (j['laid'] as Map? ?? const {}).entries) int.parse(e.key as String): [for (final w in _ints(e.value)) Week.values[w]]};
     extra = j['extra'] == null ? null : (_ints(j['extra'])[0], _ints(j['extra'])[1]);
     learned = {for (final n in j['learned'] as List? ?? const []) Rule.values.byName(n as String)};
     rules = [for (final n in j['rules'] as List? ?? const []) Rule.values.byName(n as String)];
@@ -542,6 +548,7 @@ class Season {
         'history': history,
         'nextCoach': nextCoach?.name,
         'missed': missed,
+        'laid': {for (final MapEntry(:key, :value) in laid.entries) '$key': [for (final w in value) w.index]},
         'extra': extra == null ? null : [extra!.$1, extra!.$2],
         'learned': [for (final r in learned) r.name],
         'rules': [for (final r in rules) r.name],
@@ -670,6 +677,34 @@ class Season {
 
   /// 出る義務のある大会を休んだ回。1年のあいだ、0点の枠として数えられる。
   List<int> missed = [];
+
+  /// 過ぎた回（[now]）の、週ごとの過ごし方。今年のぶんだけ持つ。
+  Map<int, List<Week>> laid = {};
+
+  void _lay(List<Week> weeks) => laid
+    ..removeWhere((at, _) => at < year * calendar.length)
+    ..[now] = weeks;
+
+  /// [slot] の週の並び。過ぎた回は実際、これからは見込み。子どもの頃は、次の大会までずっと練習。
+  List<Week> weeksAt(int slot, {Practice? practice, Effort effort = Effort.normal, Week last = Week.event}) {
+    if (laid[year * calendar.length + slot] case final w?) return w;
+    final resting = practice == Practice.rest;
+    if (!junior) return weeksOf(slot, effort, resting: resting || offMonth(slot), last: last);
+    final gap = months[slot].$1 - (slot == 0 ? 0 : months[slot - 1].$1);
+    return [for (var i = (gap * 4).clamp(3, 7); i > 1; i--) resting ? Week.rest : Week.train, last];
+  }
+
+  /// 前の回も鍛えていた。試合で試さないまま続けると、上乗せぶんが身につかない。
+  bool get drilled => !junior && slot > 0 && switch (laid[now - 1]) { final w? => w.last == Week.event && w.contains(Week.train) && !w.contains(Week.side), null => false };
+
+  /// この過ごし方で大会まで進んだときの、体のおよその重さ。
+  Load loadAfter(Practice p, Effort e) => Load.of((fatigue +
+          (p == Practice.rest ? p.fatigue : junior ? p.fatigue * e.tiring : p.fatigue * e.strain + sidesAt(slot, e) * sideTiring(e)))
+      .clamp(0, 100)
+      .toDouble());
+
+  /// 合間の大会1つぶんの疲れ。詰めこむほど、1つずつが重くなる。
+  static double sideTiring(Effort e) => e == Effort.light ? 9 : 4;
 
   /// もう説明した決まりと、これから見せる説明。
   Set<Rule> learned = {};
@@ -1071,7 +1106,7 @@ class Season {
 
   /// 子どもの体は、伸びているときと重いときに追い込んでも、身につかない。
   bool get tooYoung => junior && (growing || load.index >= Load.heavy.index);
-  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -3 : e.gain;
+  int _bonus(Effort e) => e == Effort.hard && tooYoung ? -3 : e == Effort.hard && drilled ? 0 : e.gain;
 
   bool talentKnown(Ability a) => insight[a.index] >= insightNeeded;
 
@@ -1253,7 +1288,7 @@ class Season {
     rankBefore = rank;
     final wild = event != null && wildFor(event), qualifying = event != null && !inMain(event);
     final seeded = event != null && rank <= event.tier.seeds, rivalHere = event != null && (_unmet || event == noaAt), lastMeeting = rivalHere && _lastMeeting;
-    if (event != null && tooTired || effort == Effort.hard && load.index >= Load.heavy.index) wear += .12;
+    if (event != null && tooTired || (junior ? effort == Effort.hard : practice != Practice.rest && effort == Effort.light) && load.index >= Load.heavy.index) wear += .12;
     if (!junior && event != peakOf(slot) && event?.tier != Tier.finals && mustPlay(peakOf(slot))) {
       missed.add(now);
       if (!resting) news.add(Say('${peakOf(slot).title.ja}を休んだ。0点が、1年残る。', 'You skipped the ${peakOf(slot).title.en}. The zero stays for a year.'));
@@ -1270,7 +1305,9 @@ class Season {
       news.add(Say(resting ? '客席から声をからした。全国の団体戦は、2人では届かなかった。' : '全国の団体戦は、2人では届かなかった。', resting ? 'You shouted yourself hoarse from the stands. Two were not enough at the team nationals.' : 'Two were not enough at the team nationals.'));
       teamIn = false;
     }
+    _lay(weeksAt(slot, practice: practice, effort: effort, last: event != null ? Week.event : resting || junior ? Week.rest : Week.work));
     _train(practice, effort);
+    lesson?.weeks = laid[now]!;
     _pay(living + coach.salary);
 
     if (event == null) {
@@ -1282,7 +1319,7 @@ class Season {
       return;
     }
     _pay(costOf(event, coach: withCoach, trainer: withTrainer));
-    if (practice != Practice.rest && !junior) _playGap(event.surface);
+    if (practice != Practice.rest && !junior) _playGap(event.surface, effort);
     if (protectedLeft > 0) {
       if (protectedRank < rank) _teach(Rule.protect);
       protectedLeft--;
@@ -1359,7 +1396,7 @@ class Season {
       if (hidden != null) known[Roster.rivalId] = {...seen, hidden};
     }
     if (p.style case final s?) _leanTo(s, 3);
-    _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * effort.tiring);
+    _tire(p == Practice.rest ? p.fatigue.toDouble() : p.fatigue * (junior ? effort.tiring : effort.strain));
     if (p != Practice.flaw) return;
     final a = flaw!;
     insight[a.index] += coach == Coach.yuna ? 6 : 3;
@@ -1383,12 +1420,16 @@ class Season {
   }
 
   /// その時期に回る、ほかの大会。結果だけまとめる。
-  void _playGap(Surface surface) {
+  void _playGap(Surface surface, Effort effort) {
+    final sides = sidesAt(slot, effort);
+    // 試合から離れると、勘がにぶる。続けて出ていると、冴える
+    _feel(const [.3, 0.0, -.4][effort.index]);
+    if (sides == 0) return;
     // 合間のチャレンジャーは段の低いものなので、本戦に入れる順位が少し緩い
     final low = rank > 450 ? Tier.futures : Tier.challenger;
     final trip = rank > 100
-        ? [for (var i = _rng.nextDouble() < .7 ? 2 : 1; i > 0; i--) low]
-        : [for (final t in sideTrips[slot]) rank <= t.mainRank ? t : rank <= Tier.t250.mainRank ? Tier.t250 : low];
+        ? [for (var i = 0; i < sides; i++) low]
+        : [for (final t in [...sideTrips[slot], for (var i = sideTrips[slot].length; i < sides; i++) Tier.t250]) rank <= t.mainRank ? t : rank <= Tier.t250.mainRank ? Tier.t250 : low];
     var w = 0, l = 0, t = 0, sum = 0;
     for (final tier in trip) {
       final seen = <int>{};
@@ -1407,7 +1448,7 @@ class Season {
       results.add((now, tier.points[round]));
       _pay(tier.big ? 1500 : 800);
       _earn(tier.prizes[round]);
-      _tire(4);
+      _tire(sideTiring(effort));
     }
     wins += w;
     losses += l;
@@ -1867,8 +1908,9 @@ class Season {
   void _offMonth() {
     _dropLastYear();
     _pay(living + coach.salary);
+    final e = out > 0 || pain != null ? null : stops.where((e) => inMain(e) && canPay(e)).lastOrNull;
+    _lay(weeksOf(slot, Effort.normal, resting: true, last: e != null ? Week.event : out > 0 || pain != null ? Week.rest : Week.work));
     if (out > 0 || pain != null) return _heal(out > 0);
-    final e = stops.where((e) => inMain(e) && canPay(e)).lastOrNull;
     if (e == null) return _earn(jobPay);
     _pay(costOf(e));
     events++;
@@ -2205,13 +2247,14 @@ class Season {
       if (event == null || event.trait == Trait.home) warm(Who.mother, 1);
       return;
     }
-    final hard = p != Practice.rest && effort == Effort.hard, tired = load.index >= Load.heavy.index;
+    // 試合の詰めこみすぎ
+    final over = p != Practice.rest && effort == Effort.light, tired = load.index >= Load.heavy.index;
     warm(
         Who.coach,
         switch (coach) {
           Coach.alone => 0,
-          Coach.elder => hard && tired ? -2 : p == Practice.flaw || p.abilities.any(focusOf(coach).contains) ? 2 : 0,
-          Coach.mira => (p == Practice.prepare ? 2 : p == Practice.flaw || p == Practice.sparring ? 1 : 0) - (hard ? 2 : 0),
+          Coach.elder => over && tired ? -2 : p == Practice.flaw || p.abilities.any(focusOf(coach).contains) ? 2 : 0,
+          Coach.mira => (p == Practice.prepare ? 2 : p == Practice.flaw || p == Practice.sparring ? 1 : 0) - (over ? 2 : 0),
           Coach.dante => p == Practice.flaw || p == Practice.running
               ? 2
               : p == Practice.rest
@@ -2223,11 +2266,11 @@ class Season {
                   ? 0
                   : p.style == born || p.abilities.any((a) => talents[a.index].bonus > 0) ? 2 : -1,
         });
-    warm(Who.trainer, tired ? (p == Practice.rest ? 2 : hard ? -2 : -1) : p != Practice.rest && effort == Effort.light ? 1 : 0);
+    warm(Who.trainer, tired ? (p == Practice.rest ? 2 : over ? -2 : -1) : p != Practice.rest && effort == Effort.hard ? 1 : 0);
     // 会わずにいると、少しずつ離れる
     warm(Who.noa, p == Practice.sparring ? 2 : slot.isOdd ? -1 : 0);
     if (event == null || event.trait == Trait.home) warm(Who.mother, 1);
-    if (hard && tired) warm(Who.mother, -1);
+    if (over && tired) warm(Who.mother, -1);
   }
 
   /// まだ覚えていない、いまのコーチが教えられる決め技。

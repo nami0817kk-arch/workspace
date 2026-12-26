@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'after_view.dart';
+import 'calendar_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'house_view.dart';
@@ -36,7 +37,7 @@ Color _courtColor(Surface s) => switch (s) { Surface.hard => const Color(0xff0f4
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, practice, events, house }
+enum _Place { home, practice, events, house, calendar }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -171,7 +172,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.seeking) return _seekView(s);
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
-    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd) };
+    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s, practice: _practice, effort: _effort, onBack: () => setState(() => _place = _Place.home)), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -935,7 +936,17 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
               ),
             ],
-            if (!s.junior) _homeButton(s),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(spacing: 6, children: [
+                if (!s.junior)
+                  _door(Icons.home, tr('家へ', 'Home'), dot: s.lifeAt != s.now, () => _do(() {
+                        s.comeHome();
+                        _place = _Place.house;
+                      })),
+                _door(Icons.calendar_month, tr('1年', 'Year'), () => setState(() => _place = _Place.calendar)),
+              ])),
+            ),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -971,7 +982,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           note: p != null
               ? p == Practice.rest
                   ? tr('練習を選び直す', 'Change practice')
-                  : tr('${_effort.label}・選び直す', '${_effort.label} · tap to change')
+                  : tr('${s.junior ? _effort.label : _effort.pace}・選び直す', '${s.junior ? _effort.label : _effort.pace} · tap to change')
               : s.load == Load.limit
                   ? tr('${s.trainerName}「今日は休もう」', '${s.trainerName}: "Rest today."')
                   : s.flaw != null
@@ -1005,33 +1016,27 @@ class _SeasonScreenState extends State<SeasonScreen> {
     );
   }
 
-  /// 家へ。行かなくても先へ進める。青い点は、まだ見ていない暮らしの一瞬。
-  Widget _homeButton(Season s) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Semantics(
+  /// 家と、1年の並びへ。行かなくても先へ進める。青い点は、まだ見ていない暮らしの一瞬。
+  Widget _door(IconData icon, String name, VoidCallback onTap, {bool dot = false}) => Semantics(
           button: true,
           child: Material(
             color: const Color(0xff123a5e),
             shape: const Slant(8),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
-              onTap: () => _do(() {
-                s.comeHome();
-                _place = _Place.house;
-              }),
+              onTap: onTap,
               child: Container(
                 constraints: const BoxConstraints(minHeight: 44),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.home, color: Colors.white, size: 22),
+                  Icon(icon, color: Colors.white, size: 22),
                   const SizedBox(width: 6),
-                  Text(tr('家へ', 'Home'), style: bold(16, Colors.white)),
-                  if (s.lifeAt != s.now) const Padding(padding: EdgeInsets.only(left: 8), child: CircleAvatar(radius: 4, backgroundColor: Color(0xff8fe0ff))),
+                  Text(name, style: bold(16, Colors.white)),
+                  if (dot) const Padding(padding: EdgeInsets.only(left: 8), child: CircleAvatar(radius: 4, backgroundColor: Color(0xff8fe0ff))),
                 ])),
               ),
             ),
           ),
-        ),
       );
 
   /// 団体戦の3人のまとまり。
@@ -1185,13 +1190,24 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ]),
         ),
         const SizedBox(height: 10),
+        if (!s.junior) ...[
+          WeekStrip(s.weeksAt(s.slot, practice: p, effort: _effort)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+                p != Practice.rest && _effort == Effort.hard && s.drilled
+                    ? tr('鍛えるのが続く。試合で試さないと、身につきにくい', 'Training again. Without matches in between, less of it sinks in.')
+                    : tr('体は、いま「${s.load.label}」→ 大会の前「${s.loadAfter(p, _effort).label}」', 'Body: ${s.load.label} now, ${s.loadAfter(p, _effort).label} before the event'),
+                style: const TextStyle(fontSize: 14, height: 1.4)),
+          ),
+        ],
         if (p == Practice.rest)
           Text(tr('体が軽くなる', 'Your body recovers'), textAlign: TextAlign.center, style: bold(15, Colors.white))
         else
           Row(children: [
-            for (final f in Effort.values)
+            for (final f in s.junior ? Effort.values : Effort.values.reversed)
               Expanded(
-                child: _chip('${f.label}\n${f.cost}', on: f == _effort, onTap: () => setState(() => _effort = f)),
+                child: _chip(s.junior ? '${f.label}\n${f.cost}' : '${f.pace}\n${f.aim}', on: f == _effort, onTap: () => setState(() => _effort = f)),
               ),
           ]),
         const SizedBox(height: 12),

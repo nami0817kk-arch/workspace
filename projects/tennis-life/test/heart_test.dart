@@ -12,7 +12,7 @@ void main() {
   test('一生に出る場面', () {
     final seen = <String, int>{}, counts = <int>[];
     var loved = 0, kids = 0;
-    for (var i = 0; i < 160; i++) {
+    for (var i = 0; i < 260; i++) {
       final s = whole(i, null), mine = [for (final t in hearts) if (s.told.contains(t.id)) t.id];
       for (final id in s.told) {
         seen[id] = (seen[id] ?? 0) + 1;
@@ -36,7 +36,7 @@ void main() {
     }
     final all = {for (final t in [...hearts, ...heartDecembers, for (final v in visits.values) v.talk]) t.id};
     // ignore: avoid_print
-    print('場面 平均${counts.reduce((a, b) => a + b) / counts.length}（${counts.reduce(min)}〜${counts.reduce(max)}） 選んだ $loved 子 $kids / 160\n${{for (final id in all) id: seen[id] ?? 0}}');
+    print('場面 平均${counts.reduce((a, b) => a + b) / counts.length}（${counts.reduce(min)}〜${counts.reduce(max)}） 選んだ $loved 子 $kids / 260\n${{for (final id in all) id: seen[id] ?? 0}}');
     // 「2人で生きる」は、子どもを迎えないと決めた人だけ（下で見る）
     expect(all.difference(seen.keys.toSet()).where((id) => !id.endsWith('_two')), isEmpty, reason: '一度も出ない場面');
     expect(all.length, hearts.length + heartDecembers.length + visits.length);
