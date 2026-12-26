@@ -19,12 +19,14 @@ import '../gm/profile.dart';
 import '../gm/scenario.dart';
 import '../gm/trade.dart';
 import '../monetization/monetization.dart';
+import '../store/review_prompt.dart';
 
 /// 画面と任期の間を取り持つ。保存・記録・広告の番もここで扱う(画面が閉じられていても受け取れるように)。
 class GmController extends ChangeNotifier {
-  GmController({this.money, SharedPreferences? prefs, Random? seedSource}) : _seeds = seedSource ?? Random(), _sp = prefs;
+  GmController({this.money, this.review, SharedPreferences? prefs, Random? seedSource}) : _seeds = seedSource ?? Random(), _sp = prefs;
 
   final Monetization? money;
+  final ReviewPrompt? review;
   SharedPreferences? _sp;
   final Random _seeds;
 
@@ -475,6 +477,22 @@ class GmController extends ChangeNotifier {
     _changed();
   }
 
+  bool _reviewWaiting = false;
+
+  /// シーズンの結果を見終えたときに呼ぶ。評価のお願いの番なら出す(1度だけの決まりは [ReviewPrompt])。
+  /// 実績の窓が開いていれば閉じてから。広告の直後は出さず、オフへ進むときか次の年に回す。
+  Future<void> askReview() async {
+    final c = career;
+    _reviewWaiting = false;
+    if (c == null || c.phase != Phase.seasonEnd) return;
+    if (pending.isNotEmpty) {
+      _reviewWaiting = true;
+      return;
+    }
+    if (money?.adJustShown ?? false) return;
+    await review?.afterSeason(c.myResult);
+  }
+
   void toOffseason() => _act((c) => c.toOffseason());
 
   /// 解任されたあと、ほかのチームの誘いを受ける。
@@ -669,6 +687,7 @@ class GmController extends ChangeNotifier {
   void dismissAchievement() {
     if (pending.isNotEmpty) pending.removeAt(0);
     notifyListeners();
+    if (pending.isEmpty && _reviewWaiting) unawaited(askReview());
   }
 
   /// テスト・掲載画像の生成器用: 任期を差し替える。

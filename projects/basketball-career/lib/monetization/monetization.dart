@@ -142,6 +142,7 @@ class Monetization extends ChangeNotifier {
     if (!shown) {
       await _prefs.setInt('tournamentsSinceAd', interstitialEvery);
     } else {
+      _lastInterstitialAt = clock();
       await _prefs.setInt('interstitialsShown', interstitialsShown + 1);
     }
     return shown;
@@ -152,6 +153,13 @@ class Monetization extends ChangeNotifier {
 
   /// 最後に動画を出した時刻(見終えた・途中で閉じた。出せなかったときは数えない)。
   DateTime? _lastRewardedAt;
+
+  /// 最後に全画面広告を閉じた時刻。
+  DateTime? _lastInterstitialAt;
+
+  /// 広告を閉じたばかりか(評価のお願いを重ねない)。
+  bool get adJustShown => [_lastInterstitialAt, _lastRewardedAt]
+      .any((t) => t != null && clock().difference(t) < const Duration(seconds: 30));
 
   /// これまでに出した全画面広告の数(端末に残る)。
   int get interstitialsShown => _prefs.getInt('interstitialsShown') ?? 0;
