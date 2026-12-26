@@ -1,4 +1,4 @@
-# バスケGM：球団を勝たせろ — ストア掲載文(2026-11-23 書き直し)
+# バスケGM：バスケットボール球団の経営ゲーム — ストア掲載文(2026-11-23 書き直し、名前と検索の言葉は 1.1.1 で変更)
 
 公開名義は「つるはし社」。本名・nami・0817 は入れない(`docs/public-identity.md`)。
 **まだ提出していない。** 文面はユーザーが見てから App Store Connect に入れる。
@@ -16,16 +16,17 @@
 
 ## 名前・サブタイトル・キーワード
 
-| 項目 | 日本語 | 英語(1.1.0 で入れる) |
+| 項目 | 日本語 | 英語 |
 |---|---|---|
-| 名前(30字まで) | バスケGM：球団を勝たせろ | Basuke GM |
-| サブタイトル(30字まで) | トレードとドラフトで、優勝チームを作れ | Trade and draft to win it all |
-| キーワード(100バイトまで) | バスケットボール,ゼネラルマネージャー,シミュレーション,プレーオフ | basketball,general manager,sim,salary cap,playoffs,franchise,front office,hoops,dynasty,offline |
+| 名前(30字まで) | バスケGM：バスケットボール球団の経営ゲーム | Basuke GM: Basketball Manager |
+| サブタイトル(30字まで) | トレードとドラフトで優勝チームを作るシミュレーション | Trade and draft to win it all |
+| キーワード(100字まで) | ゼネラルマネージャー,監督,オフライン,スポーツ,プレーオフ,采配,スカウト,戦術,リーグ,選手,移籍,契約,オーナー,コーチ,試合,運営,年俸,再建,アリーナ,ファイナル,籠球 | general,simulator,franchise,hoops,dynasty,offline,salary cap,playoffs,front office,coach,league |
 
-- 日本語のキーワードは96バイト。
+- 上限は100**字**(100バイトではない。ボクシング会長が98字で通っている)。日本語は89字、英語は95字。
+- 1.1.1(2026-12-26 ユーザー決定)で変えた。前は「バスケGM：球団を勝たせろ」/「Basuke GM」。公開後に検索順位を測り直す。
 
 - ホーム画面の表示名は「バスケGM」(`ios/Runner/Info.plist`)。
-- 名前とサブタイトルの語(バスケ・GM・トレード・ドラフト・優勝)は検索に効くので、キーワードには重ねない。日本語は1字3バイト。
+- 名前とサブタイトルの語は検索に効くので、キーワードには重ねない(`test/store_listing_test.dart` が見張る)。
 
 ## カテゴリ・年齢
 
@@ -124,7 +125,9 @@ Now in English. If your device language is not Japanese, the whole game is shown
 ## スクリーンショット(横画面。iPhone 2622x1206・iPad 13インチ 2752x2064 の2組、各8枚。最初の3枚が検索結果に出る)
 
 `tool/screenshots/review_landscape_test.dart` を `STORE=1` で回す(iPad は `DEVICE=ipad` も付ける)。出力は `build/store_landscape/<端末>/`。
-この中から8枚を選んで `marketing/screenshots/landscape/` に置く(縦画面の `capture_test.dart` は使わない)。
+この中から8枚を選んで `marketing/screenshots/landscape/`(英語は `landscape_en/`)に置く(縦画面の `capture_test.dart` は使わない)。
+**App Store に上げるのは、大きな一言を付けた `marketing/screenshots/store/{ja,en}/{iphone,ipad}/`**(1.1.1 から)。
+`python tool/make_store_screenshots.py` で作る。順番と一言もこのスクリプトが正(1枚目は采配のコート)。
 
 **撮るときの決まり**(`docs/app-pitfalls.md` #4・Apple 2.3.2・2.3.7):
 - 読み込み中の画面を撮らない(生成器が検査する)。タイトル画面は撮らない。値段(¥370)を写さない。実在の名称を入れない。
