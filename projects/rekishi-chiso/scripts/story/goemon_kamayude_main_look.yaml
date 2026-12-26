@@ -1,0 +1,319 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：石川五右衛門の釜ゆで（scripts/goemon-kamayude-story.yaml）。chiso/storymain.py が読む。
+# 12-26 前半担当（goemon1）が章・参考文献・史料の札・図・実在の絵の出典を作成（12/30 12:00 公開予定）。ai・shots は後半担当（goemon3）が作成。台本の行の番号（0 始まり）で並べてある。
+#   絵の案は台本の頭のコメント。処刑の瞬間・人の入った釜・子どもは出さない。新しい絵は Cloudflare（FLUX）で15枚まで。
+#   実在の絵（assets/paintings に保存済み。すべて国立国会図書館デジタルコレクション、パブリックドメイン）：
+#     goemon_toyokuni_jisei_1861.jpg＝顔の大きい五右衛門＋辞世の歌（第8章の116〜118行・127行に合う）
+#     goemon_toyokuni_senkin_1856.jpg＝「一刻価千金」の題の五右衛門（第7章の110行に合う）
+#     goemon_toyokuni_sanmon_1855.jpg＝山門の高欄の五右衛門（第7章の108・109行に合う）
+#     goemon_toyokuni_kii.jpg＝大日本六十余州之内 紀伊（序章の2行・第5章のつなぎに使える。上の文には釜の刑のことが書いてあるので、字を読ませない大きさで）
+#     goemon_rokuon_nichiroku_p158.jpg＝鹿苑日録の刊本（1935年）の8月23日の頁（18行の doc で使う。赤枠は「今日於三條橋下…」の2行）
+script: scripts/goemon-kamayude-story.yaml
+out: goemon_kamayude_story_main
+art_dir: out/story/goemon/main
+main_art_dir: out/story/goemon/main
+ai_disclosure: この動画の情景・人物の画像の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。石川五右衛門の錦絵と『鹿苑日録』の頁、出典を出している絵と写真は、実在のものです。サムネイルの人物像も、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 本当に釜ゆでにされた？, now: null, dates: {3: 文禄3年8月24日, 7: null}}
+  1: {label: 第1章 名前の無い、二つの日記, now: 文禄3年8月, dates: {12: 文禄3年8月24日, 17: 文禄3年8月23日, 20: 文禄3年8月}}
+  2: {label: 第2章 外国人が書いた名前, now: null, dates: {32: 1594年の夏, 34: null}}
+  3: {label: 第3章 釜で煮る刑は、あったのか, now: null, dates: {41: 文禄2年11月4日, 44: null}}
+  4: {label: 第4章 どんな盗賊だったのか, now: null, dates: {}}
+  5: {label: 第5章 食い違う、五右衛門の最期, now: 1642年, dates: {76: 1686年, 77: null, 85: 1632年, 86: null}}
+  6: {label: 第6章 五右衛門の釜と、五右衛門風呂, now: 1831年, dates: {91: 明治, 93: 昭和16年, 97: null}}
+  7: {label: 第7章 千鳥の香炉と「絶景かな」, now: null, dates: {105: 1778年, 107: null, 112: 1628年, 114: 1778年}}
+  8: {label: 第8章 辞世の歌は、いつ生まれたのか, now: null, dates: {119: 1712年, 121: 1737年, 122: null}}
+  9: {label: まとめ 釜ゆでにされたのか, now: null, dates: {132: 天正16年4月}}
+
+no_tag_from: 135
+
+references:
+  - "辻善之助『鹿苑日録 第3巻』（1935）・東京大学史料編纂所『言経卿記 六（大日本古記録）』（1969）・アビラ・ヒロン『大航海時代叢書 11 日本王国記』（1965）・鹿児島県立図書館『レファレンス協同データベース「五右衛門風呂について」』（2022）・名古屋市鶴舞中央図書館『レファレンス協同データベース「大盗賊で知られる石川五右衛門は実在する人物か」』（2017）"
+  - "渡邊大門『大河ドラマ「豊臣兄弟!」にはきっと出ない秀吉が命じた残酷な刑罰の数々』（2026）・小瀬甫庵『太閤記 22巻』（1646）・神宮司庁『古事類苑 法律部』（1927）・池辺義象『日本法制史』（1912）・太田牛一『信長公記』（1921）・小泉策太郎『織田信長』（1897）・国史研究会『微妙公御夜話』（1916）"
+  - "三浦浄心『慶長見聞集』（1912）・光悦会『光悦』（1916）・室津鯨太郎『刀剣雑話』（1925）・林鵞峰『続本朝通鑑』（1919）・小河滋次郎『丁未課筆』（1907）・武笠三『国民乃歌』（1916）・井原西鶴『本朝二十不孝』（1938）・浜松歌国『摂陽奇観（浪速叢書 第2）』（1926）・鍋田三善『静幽堂叢書 2巻』"
+  - "浅井虎夫『新京都めぐり』（1915）・『墳塋録』（写本）・京都市観光協会『秋の特別公開【大雲院】』（2025）・矢野太郎『浮世の有様』（1917）・南波杢三郎『新警察防犯策』（1941）・十返舎一九『東海道中膝栗毛』（1911）・岡田玉山『太閤記（絵本太閤記）』（1912）・渥美清太郎『日本戯曲全集 第3巻 石川五右衛門狂言集』（1931）・東京帝室博物館『稿本日本帝国美術略史』（1912）"
+  - "高野辰之『近松門左衛門全集 第6巻』（1924）・塙保己一『群書類従』（1894）・辻善之助『信長・秀吉・家康』（1943）・尾上八郎『古今和歌集』（1927）・平凡社『改訂新版 世界大百科事典』（2014）・小学館『日本大百科全書(ニッポニカ)』（1994）・小学館『精選版 日本国語大辞典』（2006）・小学館『デジタル大辞泉』・講談社『デジタル版 日本人名大辞典+Plus』（2015）・山川出版社『山川 日本史小辞典 改訂新版』（2016）・平凡社『日本歴史地名大系』（2006）・矯正協会『矯正協会の沿革』"
+
+credits:
+  paintings/hidenaga_jurakudai_screen.jpg: 《聚楽第図屏風》桃山時代（三井記念美術館蔵）
+  paintings/hidenaga_jurakudai_mitsui.jpg: 実在の絵　《聚楽第図屏風》（部分、三井記念美術館蔵）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像》江戸前期
+  paintings/nobunaga_nanban_screen_naizen.png: 実在の絵　《南蛮屏風》（安土桃山時代）
+  paintings/nene_rakuchu_funaki_1.jpg: 実在の絵　《洛中洛外図屏風》（江戸時代初期）
+  paintings/nene_rakuchu_funaki_2.jpg: 実在の絵　《洛中洛外図屏風》（江戸時代初期）
+  paintings/kazu_kyoto_sanjo_hiroshige.jpg: 歌川広重《東海道五十三次 三条大橋》1833年ごろ
+  paintings/hanbei_dosan_portrait.jpg: 《斎藤道三像》（常在寺蔵とされる、16世紀）
+  paintings/toshiie_portrait_toshitsune.jpg: 実在の絵　《前田利常像》
+  paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: 歌川広重《東海道五十三次 府中》1833年ごろ
+  paintings/aizuif_wakamatsu_castle_1868.jpg: 実在の写真　戊辰戦争のあとの若松城（1868年）
+  paintings/chosen_hideyoshi_portrait_a.jpg: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ
+  paintings/goemon_toyokuni_jisei_1861.jpg: 豊国《見立白波六歌撰》1861年（国立国会図書館）
+  paintings/goemon_toyokuni_senkin_1856.jpg: 豊国《七伊呂波拾遺》1856年（国立国会図書館）
+  paintings/goemon_toyokuni_sanmon_1855.jpg: 豊国《石川五右衛門》1855年（国立国会図書館）
+  paintings/goemon_toyokuni_kii.jpg: 豊国《大日本六十余州之内 紀伊》（国立国会図書館）
+  paintings/goemon_rokuon_nichiroku_p158.jpg: 実在の本　『鹿苑日録』第3巻 158頁（1935年、国立国会図書館）
+
+# 12-26 後半担当（goemon3）が ai・shots・paint_fx・focus・fx を作成
+ai:
+  # --- FLUX（flux-2-klein-4b、Cloudflare の無料枠）で 12-26 に作った絵。だめな端は元の絵から切り落としてある
+  GOEK: {scene: 文禄3年8月（秋・昼・晴れ）、三条の橋のそばの河原。湯気の上がる大釜と、縄をかけられてこちらをにらむ五右衛門（想像図、30代後半）。サムネの元絵 G4_2, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.3, 0.38, 0.55], right: [1.25, 0.66, 0.42], face: [1.32, 0.76, 0.4]}}
+  KAMA: {scene: 文禄3年8月（秋・昼・晴れ）、三条の橋のそばの河原。人の入っていない大釜と火・湯気、木の橋、遠くで見る人々（顔は小さい）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.28, 0.38, 0.55], right: [1.28, 0.66, 0.5], face: [1.32, 0.56, 0.72]}}
+  CROWD: {scene: 同じ日の三条の橋のそばの河原。湯気の上がる大釜（人は入っていない）を、髷と笠の人々が手前から見る（後ろ姿、小袖。大人だけ）, pan: h, crops: {wide: [1.08, 0.5, 0.5], left: [1.2, 0.42, 0.5], right: [1.2, 0.58, 0.5]}}
+  GOE: {scene: 夜の大きな屋敷の座敷。燭台の灯でこちらをにらむ五右衛門（想像図、GOEK と同じ顔・藍の小袖に茶の胴服）, pan: h, crops: {wide: [1.12, 0.45, 0.5], left: [1.2, 0.4, 0.45], right: [1.2, 0.56, 0.45], face: [1.32, 0.38, 0.4]}}
+  NIGHT: {scene: 夜の京の細い路地。松明と荷を負った仲間2人を連れた五右衛門（想像図、同じ顔・藍の小袖）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.42], right: [1.25, 0.6, 0.42], face: [1.32, 0.52, 0.42]}}
+  YASHIKI: {scene: 文禄のころの昼、伏見野の大きな屋敷の門と土塀の前を、乗物と、槍などを持つ供の行列が行く, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.28, 0.38, 0.62], right: [1.25, 0.6, 0.55]}}
+  KURA: {scene: 夜、戸を破られた蔵の中。倒れた空の刀掛けと、開いた空の刀箱（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.38, 0.5], right: [1.25, 0.62, 0.55]}}
+  MYOSHU: {scene: 昼の京の町家の座敷。60代の妙秀（想像図）が白い小袖を袋に入れ、下女が頭を下げる（素足）, pan: h, crops: {wide: [1.12, 0.45, 0.5], left: [1.25, 0.38, 0.45], right: [1.2, 0.56, 0.5], face: [1.32, 0.38, 0.4]}}
+  SAKU: {scene: 昼の松並木の街道。人足が木槌で、ひびの入った空の大釜を打つ, pan: h, crops: {wide: [1.08, 0.5, 0.5]}}
+  SAK2: {scene: 同じ街道（SAKU の右側を大きく切り出したもの）。ひびの入った大釜と、腕を組む本多作左衛門の想像図, pan: h, crops: {wide: [1.08, 0.5, 0.45], left: [1.2, 0.42, 0.4], right: [1.2, 0.6, 0.38]}}
+  AIZU: {scene: 天保2年（1831）の秋、会津。屋根だけの小屋に据えた冷えた古い大釜と、指をさす土地の年配の役人（草履・屋外）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.28, 0.38, 0.55], right: [1.32, 0.62, 0.38]}}
+  KORO: {scene: 夜の城の寝所。枕元の黒い台の青磁の香炉（鳥のつまみ）から細い煙、行灯、寝具、金の屏風（人物なし）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.42, 0.5], right: [1.25, 0.58, 0.45], face: [1.32, 0.5, 0.62]}}
+  JURAKU: {scene: 天正16年4月（夏の初め）の昼、聚楽第の座敷。金の屏風の前で歌を書く黒い束帯と冠の年配の男（秀吉の想像図、後ろ姿）。外は若葉, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.25, 0.6, 0.5]}}
+  DINNER: {scene: 文禄3年8月24日の夕方の座敷。膳を前にした家康（想像図、53歳）と、烏帽子の公家の後ろ姿、奥に若い結城秀康（21歳）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.2, 0.4, 0.45], right: [1.28, 0.64, 0.45]}}
+  BATH: {scene: 江戸時代の宿の湯殿。かまどに据えた鉄の釜の風呂（五右衛門風呂）と浮き蓋・湯気・手桶（人物なし）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.42, 0.5], right: [1.25, 0.6, 0.5]}}
+  SHOWA: {scene: 昭和16年（1941）ごろの展覧会の部屋。ひどく傷んだ古い釜に両手を合わせる60歳くらいの老人と、連れの背広の男, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.28, 0.38, 0.45], right: [1.28, 0.62, 0.42], face: [1.32, 0.5, 0.7]}}
+  AVILA: {scene: 1610年ごろの長崎。港の帆船が見える窓辺で、羽根ペンで書くスペイン人の商人（アビラ・ヒロンの想像図）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.42, 0.45], right: [1.28, 0.62, 0.42]}}
+  # --- 流用（Google の Gemini で作った、点検済みの絵。元の回の名前）
+  KAWARA: {scene: 夜明けの京の鴨川の河原と低い山（人物なし。流用 sekirank R06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.2, 0.62, 0.5]}}
+  KUGE: {scene: 庭の見える座敷で日記を書く烏帽子の公家（山科言経の想像図。流用 nobunaga-itai R33）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.45, 0.5], right: [1.25, 0.64, 0.45], face: [1.32, 0.72, 0.38]}}
+  KUG2: {scene: 障子の座敷で巻紙に書く烏帽子の公家の後ろ姿（流用 azaiif KUG）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5], right: [1.18, 0.6, 0.5]}}
+  MONK: {scene: 庭に面した寺の部屋で書き物をする僧（流用 yamaguchi-xmas MONK）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.42, 0.5], right: [1.25, 0.62, 0.48]}}
+  MISS: {scene: 障子の部屋の机で、羽根ペンで書く黒い服の宣教師（モレホンの想像図。流用 azuchi G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.42, 0.5], right: [1.25, 0.6, 0.42]}}
+  PORT: {scene: 夕日の九州の港、南蛮船と小舟（流用 nobunaga-itai R37）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.2, 0.62, 0.5]}}
+  BOOK: {scene: 木の机に開いた和綴じの本と硯・筆（字は読めない。流用 adauchi R02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.2, 0.62, 0.5]}}
+  DESK: {scene: 夜、行灯の灯のもとの文机に広げた巻紙と筆・硯（字は読めない。流用 kagemusha DESK）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 kagemusha BKS）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  STUDY: {scene: 明治〜大正の書斎で、虫眼鏡で古い書物を調べる背広の学者（流用 takeda-sonogo T18）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.42, 0.5], right: [1.2, 0.6, 0.45]}}
+  SCH: {scene: 灯の下で書き物をする江戸時代の男（流用 kenshin K15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.6, 0.5]}}
+  LAB: {scene: 現代の研究室の机。古い本と虫眼鏡（人物なし。流用 shorui N25）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SANMON: {scene: 京都の寺の、二重の大きな山門と石段（想像図。流用 aizuif A10）, pan: v, crops: {wide: [1.12, 0.55, 0.5], left: [1.25, 0.58, 0.42], right: [1.2, 0.62, 0.5]}}
+  FUS: {scene: 夕焼けの伏見の城の遠景（想像図。流用 gamoif FUS）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.42, 0.5], right: [1.2, 0.62, 0.5]}}
+  STAGE: {scene: 江戸時代の芝居小屋の舞台と客席（流用 adauchi G22）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.42, 0.42], right: [1.25, 0.6, 0.45]}}
+  GAMO: {scene: 会津の蒲生氏郷の想像図、甲冑で床几に座る（流用 gamoif G01）, pan: h, crops: {wide: [1.12, 0.45, 0.5], left: [1.25, 0.4, 0.4], right: [1.18, 0.55, 0.45]}}
+  BOCHI: {scene: 寺の墓地。石塔と石灯籠、松（字は読めない。流用 nezumi R39）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.4, 0.5], right: [1.2, 0.62, 0.5]}}
+  BEACH: {scene: 朝もやの入り江と砂浜、松（人物なし。流用 mitokomon KAMA）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.2, 0.42, 0.55], right: [1.2, 0.62, 0.6]}}
+  CEND: {scene: 終了画面。夕暮れの町並みと川、右は空の余白（流用 kagemusha CEND）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+shots:
+  # 序章：釜と河原 → 名前が無い → 宣教師
+  - 0 ai:GOEK wide
+  - 0.2 ai:BOOK wide
+  - 1 ai:KAMA wide
+  - 2 ai:GOE wide
+  - 3 ai:KAWARA wide
+  - 4 ai:CROWD wide
+  - 5 ai:KAMA face
+  - 5.1 ai:KAWARA left
+  - 6 ai:KUGE wide
+  - 7 ai:GOEK face
+  - 8 ai:MONK wide
+  - 9 ai:GOEK left
+  - 10 ai:MISS wide
+  # 第1章：言経と鹿苑日録
+  - 11 ai:KUGE face
+  - 12 ai:KUG2 wide
+  - 13 part:paintings/hidenaga_jurakudai_screen.jpg wide
+  - 14 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 15 ai:DINNER wide
+  - 16 ai:KAWARA left
+  - 16.1 ai:KUGE right
+  - 17 ai:MONK right
+  - 18 ai:BOOK left
+  - 19 ai:DESK wide
+  - 20 ai:KAWARA wide
+  - 22 ai:BOOK right
+  - 23 ai:KAMA left
+  - 23.2 ai:GOE face
+  - 24 ai:PORT left
+  # 第2章：アビラとモレホン
+  - 25 ai:PORT wide
+  - 25.1 ai:AVILA wide
+  - 26 ai:NIGHT wide
+  - 27 ai:KAMA right
+  - 28 ai:AVILA left
+  - 30 ai:MISS wide
+  - 31 part:paintings/nobunaga_nanban_screen_naizen.png right
+  - 31.2 ai:MISS left
+  - 32 ai:MISS right
+  - 33 ai:GOE wide
+  - 34 ai:AVILA wide
+  - 35 ai:KAWARA left
+  - 36 ai:LAB wide
+  - 37 ai:KUGE right
+  - 37.1 ai:MISS left
+  - 37.2 ai:KAMA wide
+  - 38 ai:GOEK left
+  # 第3章：釜の刑
+  - 39 ai:BKS wide
+  - 40 part:paintings/nene_rakuchu_funaki_2.jpg wide
+  - 41 ai:KUG2 right
+  - 42 part:paintings/kazu_kyoto_sanjo_hiroshige.jpg wide
+  - 43 ai:KAWARA right
+  - 44 frame:paintings/hanbei_dosan_portrait.jpg a
+  - 45 frame:paintings/toshiie_portrait_toshitsune.jpg a
+  - 46 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg wide
+  - 47 ai:SAK2 right
+  - 47.1 ai:SAKU wide
+  - 48 ai:SAK2 wide
+  - 48.2 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 49 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 50 ai:KAMA left
+  - 51 ai:GOE left
+  # 第4章：盗賊と本阿弥家
+  - 52 ai:BKS left
+  - 53 ai:YASHIKI right
+  - 54 ai:YASHIKI wide
+  - 55 ai:NIGHT wide
+  - 56 ai:KAMA wide
+  - 57 ai:BKS right
+  - 58 frame:paintings/goemon_toyokuni_kii.jpg a
+  - 59 part:paintings/nene_rakuchu_funaki_1.jpg wide
+  - 60 ai:NIGHT face
+  - 61 ai:KURA wide
+  - 63 ai:MYOSHU wide
+  - 65 ai:KURA right
+  - 66 ai:MYOSHU face
+  - 67 ai:MYOSHU wide
+  - 67.1 ai:MONK wide
+  - 68 ai:MONK left
+  - 69 ai:STUDY wide
+  - 70 ai:MYOSHU left
+  - 71 ai:KAMA left
+  # 第5章：食い違い
+  - 72 ai:BKS wide
+  - 73 ai:NIGHT right
+  - 74 ai:KAMA wide
+  - 75 ai:BKS left
+  - 76 ai:BKS right
+  - 76.2 ai:KAWARA wide
+  - 77 ai:GOE face
+  - 78 ai:BOOK wide
+  - 79 ai:BOOK right
+  - 80 ai:BOOK left
+  - 81 ai:KUGE wide
+  - 82 ai:KAMA left
+  - 83 ai:KAMA right
+  - 84 ai:BOCHI wide
+  - 85 ai:BOCHI left
+  - 85.2 ai:BOOK left
+  - 86 ai:GOEK left
+  # 第6章：釜
+  - 87 part:paintings/aizuif_wakamatsu_castle_1868.jpg wide
+  - 88 ai:AIZU wide
+  - 89 ai:AIZU right
+  - 89.1 ai:GAMO wide
+  - 90 ai:AIZU right
+  - 92 ai:BOOK wide
+  - 93 ai:SHOWA wide
+  - 94 ai:KAWARA left
+  - 95 ai:SHOWA left
+  - 96 ai:SHOWA right
+  - 97 ai:BATH wide
+  - 98 ai:BKS left
+  - 98.2 ai:BATH left
+  - 99 ai:AIZU wide
+  - 100 ai:KORO wide
+  # 第7章：寝所と山門
+  - 101 ai:FUS wide
+  - 102 ai:KORO left
+  - 103 ai:KORO wide
+  - 104 ai:BKS right
+  - 105 ai:STAGE wide
+  - 106 ai:KORO right
+  - 107 ai:KUGE left
+  - 107.1 ai:MISS wide
+  - 108 frame:paintings/goemon_toyokuni_sanmon_1855.jpg a
+  - 108.2 frame:paintings/goemon_toyokuni_senkin_1856.jpg a
+  - 109 ai:STAGE left
+  - 109.1 ai:BOOK left
+  - 110 frame:paintings/goemon_toyokuni_sanmon_1855.jpg b
+  - 111 ai:STAGE right
+  - 112 ai:SANMON wide
+  - 113 ai:SANMON left
+  - 114 ai:STAGE wide
+  - 115 frame:paintings/goemon_toyokuni_jisei_1861.jpg a
+  # 第8章：辞世
+  - 116 frame:paintings/goemon_toyokuni_jisei_1861.jpg b
+  - 117 ai:BEACH wide
+  - 118 ai:KUG2 left
+  - 119 ai:SCH left
+  - 120 ai:KAMA face
+  - 120.1 ai:SCH wide
+  - 121 ai:BKS left
+  - 122 ai:BOOK wide
+  - 123 ai:SCH right
+  - 124 ai:BEACH left
+  - 124.1 ai:KUG2 right
+  - 125 ai:KAWARA wide
+  - 125.1 ai:GOEK wide
+  - 126 ai:STAGE left
+  - 126.1 ai:KAMA wide
+  - 127 ai:GOEK face
+  # まとめ
+  - 128 ai:KAMA left
+  - 129 ai:KAWARA right
+  - 130 ai:KAWARA wide
+  - 131 ai:BEACH wide
+  - 132 part:paintings/hidenaga_jurakudai_mitsui.jpg wide
+  - 133 ai:JURAKU wide
+  - 134 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 135 ai:KAWARA wide
+  - end ai:CEND wide
+
+paint_fx:
+  paintings/hidenaga_jurakudai_screen.jpg: {crop: [0.15, 0.02, 0.99, 0.98]}   # 左の無地の金の扇を外す
+  paintings/nene_rakuchu_funaki_1.jpg: {crop: [0.02, 0.05, 0.98, 0.95], bright: 1.15}   # 屏風の縁を外す
+  paintings/nene_rakuchu_funaki_2.jpg: {crop: [0.02, 0.05, 0.98, 0.95], bright: 1.15}
+  paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: {crop: [0.05, 0.08, 0.95, 0.95]}   # 台紙を外す
+  paintings/kazu_kyoto_sanjo_hiroshige.jpg: {crop: [0.02, 0.03, 0.98, 0.97]}
+  paintings/hidenaga_jurakudai_mitsui.jpg: {crop: [0.0, 0.12, 1.0, 0.85]}   # 横長に（左右の帯を出さない）
+  paintings/hanbei_dosan_portrait.jpg: {crop: [0.12, 0.44, 0.88, 0.80], bright: 1.2}
+  paintings/goemon_toyokuni_jisei_1861.jpg: {crop: [0.0, 0.0, 0.96, 1.0]}   # 右の綴じ目を外す
+figure_extend:
+- {line: 79, from: 79, to: 79, items: [摂陽奇観の紙, 鹿苑日録, 言経卿記, 絵本太閤記]}   # 語りは「その同じ紙」なので先頭に出す
+figures:
+- {from: 63, to: 64, spec: {type: people, title: 五右衛門に蔵を破られた家, nodes: [[石川五右衛門, 盗人], [光悦の父, 刀の鑑定の家], [妙秀, 光悦の母], [本阿弥光悦, 芸術家]], edges: [[石川五右衛門, 光悦の父, 蔵を破る], [光悦の父, 妙秀, 夫婦], [妙秀, 本阿弥光悦, 母と子]]}}
+- {from: 75, to: 75, spec: {type: stats, title: 一緒に処刑された人, items: [[宣教師の注, 家族 9人か10人, 94年の夏], [豊臣秀吉譜, 母と同類20人ばかり, 1642年の本]]}}
+- {from: 80, to: 80, spec: null}
+- {from: 82, to: 83, spec: {type: stats, title: 湯か、油か, items: [[二つの日記, 煮る　とだけ, 何で煮たかは書かない], [アビラとモレホンの注, 油, 外国人の記録], [西鶴・絵本太閤記, 油, のちの読み物]]}}
+- {from: 90, to: 91, spec: {type: map, title: 五右衛門の釜の話が残る場所, bounds: [133.5, 142.0, 33.5, 38.8], reveal: true, places: [[会津, 139.93, 37.49], [奈良, 135.83, 34.68], [飯田町, 139.75, 35.70]]}}
+- {from: 107, to: 107, spec: null}
+- {from: 122, to: 122, spec: null}
+- {from: 124, to: 124, spec: null}
+- {from: 128, to: 130, spec: {type: stats, title: 記録から言えること, items: [[釜ゆで, 二つの日記が書く, 三条の橋　文禄3年8月], [五右衛門の名, 宣教師の注が書く, のちの日本の記録も], [日・湯か油か・連れ, 決められない, 記録が食い違う]]}}
+
+parts:
+- {type: quote, from: 12, to: 12, label: 史料, text: 盗人スリ…釜ニテ煮ラル／貴賤群集也云々, source: 『言経卿記』文禄3年8月24日}
+- {type: doc, from: 18, to: 18, image: paintings/goemon_rokuon_nichiroku_p158.jpg, box: [0.591, 0.5, 0.664, 0.92], source: 『鹿苑日録』第3巻 158頁（1935年。国立国会図書館）, note: 罪人十員入鐺煮之}
+- {type: quote, from: 32, to: 32, label: 日本王国記の写本の注, text: 油で煮られたのは／ほかでもなく　石川五右衛門, source: ペドロ・モレホンの注（図書館の回答の訳文）}
+- {type: quote, from: 39, to: 39, label: 史料, text: 法を犯す輩をば／或は張付　或は釜煎, source: 小瀬甫庵『太閤記』}
+- {type: quote, from: 53, to: 53, label: 史料, text: 石川五右衛門と云ふ大盗人／伏見野に屋敷をかまへ, source: 三浦浄心『慶長見聞集』}
+- {type: quote, from: 68, to: 68, label: 史料, text: 此盗人　顕はれざるやうに／御祈念, source: 『本阿弥行状記』（『光悦』1916年）}
+- {type: quote, from: 74, to: 74, label: 史料, text: 其母　并びに同類二十人許／三条河原に烹殺す, source: 『豊臣秀吉譜』1642年}
+- {type: quote, from: 92, to: 92, label: 歴史学者 三上参次の談話, text: 果して五右衛門の煮られた／釜かどうかは　分るまい, source: 『丁未課筆』1907年}
+- {type: quote, from: 110, to: 110, label: 芝居の台本, text: 春の詠めを価千金とは／小さい譬へ, source: 『金門五山桐』（日本戯曲全集 第3巻）}
+- {type: quote, from: 133, to: 133, label: 『聚楽第行幸記』の返歌, text: ことの葉の濱のまさごはつくるとも／かぎりあらじな君がよはひは, source: 『群書類従』}
+focus:
+  KAMA: {釜: [1.25, 0.56, 0.55]}
+  CROWD: {群がった: [1.18, 0.5, 0.6]}
+  DINNER: {家康: [1.28, 0.68, 0.42]}
+  KORO: {香炉: [1.3, 0.5, 0.6]}
+  MYOSHU: {袋に入れ: [1.28, 0.45, 0.55]}
+  AIZU: {釜: [1.25, 0.4, 0.45]}
+fx:
+  KAMA: {fire: {region: [0.35, 0.68, 0.72, 0.98]}, smoke: {region: [0.38, 0.0, 0.72, 0.36], color: [225, 228, 232], alpha: 0.12, speed: 6}}
+  GOEK: {fire: {region: [0.24, 0.6, 0.53, 0.95]}, smoke: {region: [0.3, 0.0, 0.58, 0.36], color: [225, 228, 232], alpha: 0.12, speed: 6}}
+  NIGHT: {fire: {region: [0.2, 0.1, 0.8, 0.32]}}
+  GOE: {lamp: {region: [0.8, 0.25, 0.92, 0.5]}}
+  KORO: {lamp: {region: [0.2, 0.5, 0.32, 0.7]}}
+  BATH: {fire: {region: [0.5, 0.6, 0.75, 0.92]}, smoke: {region: [0.38, 0.0, 0.9, 0.35], color: [200, 205, 210], alpha: 0.10, speed: 5}}
+  BKS: {lamp: {region: [0.05, 0.15, 0.25, 0.55]}}
+  SCH: {lamp: {region: [0.55, 0.3, 0.68, 0.62]}}
+
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 18, note: 鹿苑日録の頁}
+- {line: 34, note: 処刑の年の表}
+- {line: 63, note: 本阿弥家の関係図}
+- {line: 91, note: 釜の地図}
+- {line: 129, note: まとめの表}
+- {end: true, note: 終了画面}

@@ -1,0 +1,284 @@
+# 物語型の本編（横 16:9）の見た目：もしも徳川家康が伊賀越えで討たれていたら、徳川家はどうなった？（scripts/iga-if-story.yaml）。chiso/storymain.py が読む。
+# 12-26 前半担当（iga1）が作成（12/30 19:00 公開予定）。mitsuhide_yamazaki_if_main_look.yaml を写した。台本の行の番号（0 始まり）で並べてある。
+# chapters・references・parts・credits は前半担当 iga1、ai・shots・focus・fx・stills は後半担当 iga3（12-26）。
+#   季節（旧暦）：天正10年6月＝夏（夏草・青葉）。天気は史料に無いので雨・霧を話の中身にしない。雪・紅葉・桜を出さない（10月29日・12月11日・翌年2月の行は甲斐の陣・手紙の絵で季節を出さない）。
+#   天守は描かない（岡崎城・浜松城の天正10年の姿は確かめていない）。屋内は素足・刀を差さない。旗は無地。実在の人物の顔は実在の肖像（額）か後ろ姿。残酷に描かない（血・死体を出さない）。
+#   もしも（分岐1〜3の「ここからが、もしもです」より後ろ＝87〜95・107〜115・128〜137・142）は M1〜M7（金色のセピア）を主に出す。M は史実の行に使わない（序章の「もしも」の宣言の行 13 は除く）。
+script: scripts/iga-if-story.yaml
+out: iga_if_story_main
+art_dir: out/story/iga_if/main
+main_art_dir: out/story/iga_if/main
+ai_disclosure: 画面の人物と風景の絵の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物も、画像生成AIによる想像図です。
+chapters:
+  0: {label: 序章 家康も、その道で討たれていたら, now: null, dates: {6: 天正10年6月2日, 11: 天正10年6月4日, 12: null, 15: 天正10年6月1日}}
+  1: {label: 第1章 家康と梅雪は、どこで分かれたのか, now: 天正10年5月29日, dates: {18: 天正10年6月1日, 20: 天正10年6月2日, 21: null, 22: 天正10年6月2日, 35: null}}
+  2: {label: 第2章 梅雪は、なぜ討たれたのか, now: null, dates: {38: 天正10年6月4日, 39: 1583年2月, 41: 1622年, 44: null}}
+  3: {label: 第3章 家康は、どれほど危なかったのか, now: null, dates: {56: 天正10年6月, 64: 天正10年6月4日, 68: null, 70: 天正10年6月7日, 71: 天正10年6月12日, 73: null}}
+  4: {label: 分岐1 跡継ぎは、だれになったのか, now: null, dates: {77: 天正10年, 81: null, 83: 天文4年12月, 85: 天文18年3月, 87: null}}
+  5: {label: 分岐2 家臣たちを、だれがまとめたのか, now: null, dates: {97: 天正10年6月, 101: 天正10年6月3日, 102: 天正10年6月, 107: null}}
+  6: {label: 分岐3 甲斐と信濃、そして秀吉は, now: null, dates: {117: 天正10年6月6日, 119: 天正10年6月18日, 120: 天正10年6月19日, 121: 天正10年, 122: 天正10年10月29日, 123: 天正11年8月, 124: 天正10年12月11日, 125: 天正11年2月, 126: 天正11年4月, 127: 天正12年, 128: null, 134: 天正18年, 135: null}}
+  7: {label: まとめ もしも家康が伊賀越えで討たれていたら, now: null, dates: {139: 天正10年8月, 140: 天正15年6月, 141: null}}
+references:
+  - 東京大学史料編纂所『大日本史料 第11編之1』（1927）
+  - 柴田顕正『岡崎市史 別巻上巻』（1934）・柴田顕正『岡崎市史 別巻中巻』（1934）
+  - 国民文庫刊行会『雑史集』（1912）・安陪恭庵『因幡誌 下』（1904）
+  - 京田辺市観光協会「穴山梅雪の墓」
+  - 小学館『日本大百科全書(ニッポニカ)』・小学館『デジタル大辞泉』・小学館『精選版 日本国語大辞典』・平凡社『改訂新版 世界大百科事典』・平凡社『百科事典マイペディア』・講談社『デジタル版 日本人名大辞典+Plus』・山川出版社『山川 日本史小辞典 改訂新版』・共同通信社『共同通信ニュース用語解説』
+no_tag_from: 145
+parts:
+  # 序章：四天王の4人（行4）。4枚が狭ければ忠勝・康政・直政の3枚に減らす
+  - {type: names, from: 4, to: 4, title: 家康の供の中にいた4人, every: 1.9, items: [[酒井忠次, のちの四天王, paintings/mikata_sakai_tadatsugu_portrait.jpg], [本多忠勝, のちの四天王, paintings/ieyasu_honda_tadakatsu_portrait.jpg], [榊原康政, のちの四天王, paintings/mikata_sakakibara_yasumasa_portrait.jpg], [井伊直政, のちの四天王, paintings/ieyasu_ii_naomasa_portrait.jpg]]}
+  - {type: quote, from: 30, to: 30, label: 史料, text: 路次にて疋夫の矢に／あたらんよりハと／思召候, source: 石川忠総留書（『大日本史料 第11編之1』）}
+  - {type: quote, from: 43, to: 43, label: 史料, text: 家康へ付奉りてのき給はゞ／何のさおいも有間敷に, source: 大久保忠教『三河物語』（『雑史集』）}
+  - {type: quote, from: 67, to: 68, label: 史料, text: 此方御人数／雑兵共二百人／うたせ候, source: 家忠日記 天正10年6月4日条（『大日本史料 第11編之1』）}
+  - {type: versus3, from: 69, to: 69, every: 2.5, items: [[留書に名前が残る供, 34人], [家忠日記の雑兵とも, 二百人]]}
+  - {type: quote, from: 72, to: 72, label: 史料, text: 今度質物／早速被出候段／祝著之事, source: 家康の起請文 天正10年6月12日（『大日本史料 第11編之1』）}
+  - {type: quote, from: 105, to: 105, label: 史料, text: 徒ニ此城ヲ守リ居テ／詮ナシ, source: 三河記（『大日本史料 第11編之1』）}
+  - {type: quote, from: 125, to: 125, label: 史料, text: 信州、甲州、駿州、三州、遠州／五ヶ国被任存分候, source: 近衛前久の書状 天正11年2月20日（『岡崎市史 別巻中巻』）}
+  - {type: versus3, from: 141, to: 142, every: 3, items: [[穴山家（史実）, 11歳で継ぎ5年で絶える], [もしもの徳川家, 9歳か4歳で継ぐ]]}
+credits: {paintings/mikata_sakai_tadatsugu_portrait.jpg: 酒井忠次像（江戸時代）, paintings/ieyasu_honda_tadakatsu_portrait.jpg: 《本多忠勝像》17世紀前半,
+  paintings/mikata_sakakibara_yasumasa_portrait.jpg: 《榊原康政像》江戸時代, paintings/ieyasu_ii_naomasa_portrait.jpg: 《井伊直政像》（彦根城博物館蔵）,
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》（伝 狩野探幽）17世紀, paintings/mikata_ishikawa_kazumasa_portrait.jpg: 石川数正と伝わる武者（長篠合戦図屏風の一部）,
+  paintings/mikata_yuki_hideyasu_portrait.jpg: 《結城秀康像》17〜19世紀, paintings/mikata_tokugawa_hidetada_kano.jpg: 《徳川秀忠像》17世紀（狩野派）,
+  paintings/okehazama_imagawa_yoshimoto_portrait.jpg: 《今川義元像》（作者不詳）, paintings/oichi_katsuie_portrait.jpg: 《柴田勝家像》桃山〜江戸初期,
+  paintings/ieyasu_okubo_hikozaemon_yoshitoshi.jpg: 月岡芳年《皇国二十四功 大久保彦左衛門》1881年, paintings/ieyasu_iga_hiroshige2_nabari.jpg: 二代 歌川広重《諸国六十八景 伊賀》1862年,
+  paintings/ieyasu_sakai_montanus_engraving.jpg: モンタヌス『日本誌』「堺」1669年ごろ, paintings/sanada_kii_yamato_six_provinces_map_ndl_trim.jpg: 《紀伊大和河内伊賀山城伊勢六ヶ国絵図》の部分（江戸時代、国立国会図書館蔵）,
+  paintings/ieyasu_okazaki_castle_ryujo_zu.jpg: 《龍城図》岡崎城（江戸時代）, paintings/kira_okazaki_hiroshige.jpg: 歌川広重《東海道五十三次 岡崎 矢作之橋》1833年ごろ,
+  paintings/ieyasu_hamamatsu_hiroshige_1834.jpg: 歌川広重《東海道五十三次之内 濱松 冬枯の図》1834年ごろ, paintings/hidenaga_komaki_nagakute_screen.jpg: 《小牧長久手合戦図屏風》18世紀（豊田市郷土資料館保管）,
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）, paintings/mikata_matsudaira_nobuyasu_portrait.jpg: 《松平信康像》江戸時代,
+  paintings/ieyasu_takechiyo_kiyochika.jpg: 小林清親《教導立志基 徳川竹千代》1885年, paintings/mikata_okubo_tadayo_portrait.jpg: 《大久保忠世像》江戸時代,
+  paintings/shingen_suruga_satta_hiroshige.jpg: 歌川広重《冨士三十六景 駿河薩埵海上》1858年, paintings/shingen_kai_kajikazawa_hokusai.jpg: 葛飾北斎《冨嶽三十六景 甲州石班沢》1830年ごろ,
+  paintings/hidenaga_shizugatake_screen_1.jpg: 《賤ヶ岳合戦図屏風》江戸時代, paintings/chosen_hideyoshi_portrait_a.jpg: 《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ,
+  paintings/yoshinobu_portrait_shogun.jpg: 将軍時代の徳川慶喜（写真、幕末）,
+  paintings/ieyasu_edo_keicho_ezu_1608.jpg: 《慶長江戸図》1608年（東京都立中央図書館蔵）}
+# ---- 絵（後半担当 iga3、12-26）。新しい絵は FLUX.2 klein（Cloudflare の無料枠）20回ぶんから14枚＋サムネの元絵から T1・T2。サイン・背の印・匾額の字は塗り消し、時代に合わない端は絵ごと切り落とした（切り出しで隠したのではない）
+ai:
+  T1: {scene: 天正10年旧暦6月（夏）の夜の山道。松明と竹槍の郷の者に追われ、振り向く家康（想像、数え41・濃い緑の小袖に肩衣ふうの上着）。月なし（FLUX、サムネの元絵 I5_1）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  T2: {scene: 同じ夜、松明の灯りに照らされた家康の顔（想像、数え41）。倒れた人は切り出しで外した（FLUX、サムネの元絵 I6_2c の右上）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N01: {scene: 天正10年旧暦6月（夏）の夕方、山城の山道。頭巾をかぶった梅雪（想像、数え42・後ろ姿）と供を、竹槍の郷の者が両側から取り囲む。血なし（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N02: {scene: 天正10年旧暦6月2日（夏）の昼、河内の飯盛山のふもとの街道（想像）。馬上でうつむく家康（数え41・濃い緑の小袖）と、立ち止まる供の武士たち。青い稲田（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N03: {scene: 天正10年旧暦6月（夏）の昼、田の中の道を背に、目を伏せる家康の顔（想像、数え41・濃い緑の小袖）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N04: {scene: 天正10年旧暦6月1日（夏）、堺の町家の茶室（想像）。風炉の釜の前に座る客2人の後ろ姿（白足袋・刀なし）、障子の外は青葉（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N05: {scene: 天正10年旧暦6月2日（夏）の昼、稲田の中の道を、馬を並べて戻る本多忠勝（想像、数え35・紺の小袖）と笠の商人（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N06: {scene: 天正10年旧暦6月（夏）の昼、緑の山あいの道を、離れて進む2つの騎馬の一行（家康と、一里あとの梅雪の想像。菅笠・遠景）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N07: {scene: 天正10年旧暦6月（夏）の夜、信楽の山里の屋敷の門（想像）。供の武士たちが土塀の外で中の様子をうかがう。提灯、草鞋、月なし（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N08: {scene: 同じ門が開き、供の武士が赤飯を盛った黒い椀を持つ（想像。信楽、天正10年旧暦6月の夜）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N09: {scene: 天正10年旧暦6月（夏）の夜明け、浜を出る小舟（想像）。小袖の武士5人と櫂を持つ船頭、松と茅葺きの小屋（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N10: {scene: 天正10年旧暦6月4日（夏）、三河の大浜（想像）。舟から上がった家康の後ろ姿と、浜にひざまずいて涙をおさえる家臣たち（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N11: {scene: 天正10年、城の座敷に並んで座る、家康の息子3人の後ろ姿（想像。数え9・4・3、素足）。上座に主のいない円座（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 初夏の深い山道を急いで越える武士の一行の後ろ姿（流用 igamono G13、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 天正10年旧暦6月2日（夏）の夜明け前、松明の軍勢に囲まれた京の寺（本能寺の想像図・遠景。流用 nobumap G02b、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R04: {scene: 文机で手紙を書く宣教師（フロイスの想像。流用 yoshiteruif FRO、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 夏の書院で書状をしたためる武士の手元（流用 mitsuhide-yamazaki-if G03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: ろうそくの灯の下で、和綴じの帳面に筆で書き付ける手元（流用 hideyoshi10-if R08、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 行灯の下で、江戸時代の和本をめくる手（流用 hideyoshi10-if R10、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 机の上に広げた巻紙の記録、行灯と硯（人物なし。流用 hideyoshi10-if R02、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: 行灯のそばで、巻紙と本を見比べる武士（流用 takeda-sonogo T17、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R10: {scene: 土塁と広い堀に囲まれた天守の無い平城（岡崎城の想像。流用 takeda-sonogo RU17、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 天正10年旧暦6月（夏）、岡崎城の一室で文机の書状を囲み話し合う留守の武士4人（評議の想像。素足・刀なし。流用 hideyoshi10-if G02、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 初夏の朝もや、山あいの谷川のほとりの茅葺きの家（信楽・伊賀の里の想像。流用 yoshiteruif Y10、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 甲斐の盆地の町と館（想像。富士は切り出しで外した。流用 takeda-sonogo R07、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 山すその枯れ野で向かい合う2つの軍勢（天正10年秋、甲斐の家康と北条の対陣の想像。流用 kanbeiif N07、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 城の広間で手をついて座る前髪の少年と、左右に並ぶ家臣（11歳で継いだ穴山家の当主の想像。流用 azaiif GG4、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 人のいない座敷に残る木の馬と凧（流用 hideyoshi10-if R07、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R18: {scene: 夏の田のあいだの道を進む軍勢の長い列（遠景・無地の旗。流用 mitsuhide-yamazaki-if G07、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R23: {scene: 朝もやの京の路地と町家（流用 dosanif R19、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R24: {scene: 杉の山道で、先を行く一行を見送る頭巾の男の後ろ姿（遅れて進む梅雪の想像。流用 kudoyama K17、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。夏の山道に、笠と折れた杖だけが残る。人なし・血なし（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M2: {scene: もしもの場面（金色のセピア）。座敷の奥に座る幼い当主（想像、数え9）と、向かい合う年配の武将2人。素足・刀なし（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。残された息子3人の後ろ姿（N11 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M4: {scene: もしもの場面（金色のセピア）。夏の山道で郷の者に囲まれる家康の後ろ姿（N01 をもとに、頭を髷に描き替えてセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M6: {scene: もしもの場面（金色のセピア）。向かい合う2つの軍勢（R15 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M5: {scene: もしもの場面（金色のセピア）。主のいない岡崎城（想像。R10 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M7: {scene: もしもの場面（金色のセピア）。ほかの大名の前で手をつく幼い当主（R16 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END:
+    scene: 終了画面用。夏の夕暮れの木津川と低い丘（京田辺の飯岡の想像。右半分を空けた構図、人物なし）（FLUX）
+    pan: h
+    crops: {wide: [1.10, 0.5, 0.5], left: [1.12, 0.45, 0.5]}
+    lock: [1.0, 0.5, 0.5]
+shots:
+  - 0 ai:T1 wide
+  - 1 ai:N01 wide
+  - 2 ai:R24 wide
+  - 3 ai:T2 wide
+  - 4 ai:N02 wide
+  - 5 ai:N11 wide
+  - 6 ai:R02 wide
+  - 7 ai:N02 wide
+  - 8 ai:N03 wide
+  - 9 ai:N02 right
+  - 10 ai:T1 left
+  - 11 ai:N09 wide
+  - 12 ai:N01 left
+  - 13 ai:M1 wide
+  - 14 ai:N06 wide
+  - 15 part:paintings/ieyasu_sakai_montanus_engraving.jpg wide
+  # 第1章
+  - 16 frame:paintings/nobunaga_portrait_chokoji.jpg a
+  - 17 part:paintings/ieyasu_sakai_montanus_engraving.jpg left
+  - 18 ai:R05 wide
+  - 19 ai:N04 wide
+  - 20 part:paintings/ieyasu_sakai_montanus_engraving.jpg right
+  - 21 ai:R06 wide
+  - 22 ai:N05 wide
+  - 23 ai:R02 left
+  - 24 ai:N02 wide
+  - 25 ai:N02 right
+  - 26 ai:N03 wide
+  - 27 ai:N05 left
+  - 28 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg a
+  - 29 frame:paintings/mikata_sakai_tadatsugu_portrait.jpg a
+  - 30 ai:N03 left
+  - 31 ai:N02 wide
+  - 32 ai:N02 left
+  - 33 ai:R24 wide
+  - 34 ai:N06 wide
+  - 35 ai:R24 left
+  - 36 ai:N06 right
+  # 第2章
+  - 37 ai:N01 wide
+  - 38 ai:R06 wide
+  - 39 ai:R04 wide
+  - 40 ai:N01 left
+  - 41 ai:R07 wide
+  - 42 ai:R24 wide
+  - 43 ai:N06 wide
+  - 44 ai:R06 left
+  - 45 ai:N01 right
+  - 46 ai:R07 left
+  - 47 ai:R09 wide
+  - 48 ai:N06 left
+  - 49 ai:R04 left
+  - 50 ai:R05 wide
+  - 51 ai:R24 right
+  - 52 ai:R01 left
+  - 53 ai:R06 wide
+  # 第3章
+  - 54 ai:R08 wide
+  - 55 ai:R12 wide
+  - 56 part:paintings/sanada_kii_yamato_six_provinces_map_ndl_trim.jpg wide
+  - 57 ai:N07 wide
+  - 58 ai:N07 right
+  - 59 ai:N08 wide
+  - 60 ai:R01 wide
+  - 61 part:paintings/ieyasu_iga_hiroshige2_nabari.jpg wide
+  - 62 ai:R12 left
+  - 63 ai:R08 left
+  - 64 ai:N09 wide
+  - 65 ai:N10 wide
+  - 66 ai:R06 wide
+  - 67 ai:R06 left
+  - 68 ai:R01 wide
+  - 69 ai:R01 right
+  - 70 ai:R23 wide
+  - 71 ai:R08 wide
+  - 72 ai:R05 left
+  - 73 ai:N07 left
+  - 74 ai:M1 wide
+  - 75 ai:M4 wide
+  # 第4章
+  - 76 part:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg wide
+  - 77 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 77.1 frame:paintings/mikata_matsudaira_nobuyasu_portrait.jpg a
+  - 78 ai:N11 wide
+  - 79 frame:paintings/mikata_yuki_hideyasu_portrait.jpg a
+  - 80 ai:R17 wide
+  - 81 frame:paintings/mikata_tokugawa_hidetada_kano.jpg a
+  - 82 ai:R17 left
+  - 83 part:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg left
+  - 84 part:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg right
+  - 85 frame:paintings/okehazama_imagawa_yoshimoto_portrait.jpg a
+  - 86 frame:paintings/ieyasu_takechiyo_kiyochika.jpg a
+  - 87 ai:R10 wide
+  - 88 ai:M1 left
+  - 89 ai:M1 wide
+  - 90 ai:M3 wide
+  - 91 ai:M5 wide
+  - 92 part:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg right
+  - 93 ai:M2 wide
+  - 94 ai:M1 left
+  - 95 ai:R08 wide
+  # 第5章
+  - 96 part:paintings/ieyasu_okazaki_castle_ryujo_zu.jpg wide
+  - 97 frame:paintings/mikata_sakai_tadatsugu_portrait.jpg a
+  - 98 frame:paintings/mikata_ishikawa_kazumasa_portrait.jpg a
+  - 99 part:paintings/kira_okazaki_hiroshige.jpg wide
+  - 100 frame:paintings/ieyasu_ii_naomasa_portrait.jpg a
+  - 101 ai:R06 wide
+  - 102 ai:R10 wide
+  - 103 ai:R11 wide
+  - 104 ai:R10 left
+  - 105 ai:R11 right
+  - 106 ai:N09 left
+  - 107 ai:M1 wide
+  - 108 ai:M4 wide
+  - 109 frame:paintings/mikata_okubo_tadayo_portrait.jpg a
+  - 110 ai:M4 left
+  - 111 ai:R14 left
+  - 112 ai:M2 wide
+  - 113 part:paintings/shingen_suruga_satta_hiroshige.jpg wide
+  - 114 ai:M3 left
+  - 115 ai:R14 wide
+  # 第6章
+  - 116 ai:R14 wide
+  - 117 ai:R05 wide
+  - 118 ai:R14 left
+  - 119 part:paintings/shingen_kai_kajikazawa_hokusai.jpg wide
+  - 120 ai:R18 wide
+  - 121 ai:R15 wide
+  - 122 ai:R15 left
+  - 123 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 124 frame:paintings/oichi_katsuie_portrait.jpg a
+  - 125 ai:R08 right
+  - 126 part:paintings/hidenaga_shizugatake_screen_1.jpg wide
+  - 127 part:paintings/hidenaga_komaki_nagakute_screen.jpg wide
+  - 128 ai:M1 wide
+  - 129 ai:M6 wide
+  - 130 part:paintings/shingen_suruga_satta_hiroshige.jpg wide
+  - 131 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 132 part:paintings/hidenaga_komaki_nagakute_screen.jpg left
+  - 133 ai:M7 wide
+  - 134 part:paintings/ieyasu_edo_keicho_ezu_1608.jpg wide
+  - 135 ai:M1 wide
+  - 136 ai:M2 wide
+  - 137 ai:N01 wide
+  # まとめ
+  - 138 ai:N01 left
+  - 139 ai:R16 wide
+  - 140 ai:R17 wide
+  - 141 ai:R17 left
+  - 142 ai:M2 wide
+  - 143 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 144 frame:paintings/yoshinobu_portrait_shogun.jpg a
+  - 145 ai:END wide
+  - 146 ai:N06 wide
+  - 147 ai:N03 wide
+  - end ai:END left
+paint_fx:   # 賛（上の字）を外して人物を大きく見せる
+  paintings/ieyasu_ii_naomasa_portrait.jpg: {crop: [0.0, 0.36, 1.0, 0.88]}
+  paintings/mikata_matsudaira_nobuyasu_portrait.jpg: {crop: [0.0, 0.52, 1.0, 1.0]}
+  paintings/oichi_katsuie_portrait.jpg: {crop: [0.05, 0.45, 0.95, 0.97]}
+  paintings/nobunaga_portrait_chokoji.jpg: {crop: [0.0, 0.40, 1.0, 0.84]}
+  paintings/mikata_yuki_hideyasu_portrait.jpg: {crop: [0.0, 0.24, 1.0, 1.0]}
+figures:   # 梅雪の最期の表：台本の表は列の題がずれ、記録の名の字も小さくなるので、書いた人・年を別の列にした
+  - {from: 38, to: 38, spec: {type: table, title: 梅雪の最期　記録の違い, cols: [書かれた最期, 書いた人], rows: [[家忠日記, 道で腹を切った, 松平家忠 1582年], [宣教師の手紙, 何度も襲われ殺された, フロイス 1583年], [三河物語, 物取りに殺された, 大久保彦左衛門 1622年], [忠総の留書, 郷の者に討たれた, 供をした忠隣の子]], upto: 1}}
+  - {from: 39, to: 39, spec: null}   # 表の中身が38行と同じなので外し、フロイスの顔を見せる
+  - {from: 40, to: 40, spec: {type: table, title: 梅雪の最期　記録の違い, cols: [書かれた最期, 書いた人], rows: [[家忠日記, 道で腹を切った, 松平家忠 1582年], [宣教師の手紙, 何度も襲われ殺された, フロイス 1583年], [三河物語, 物取りに殺された, 大久保彦左衛門 1622年], [忠総の留書, 郷の者に討たれた, 供をした忠隣の子]], upto: 2}}
+  - {from: 41, to: 41, spec: {type: table, title: 梅雪の最期　記録の違い, cols: [書かれた最期, 書いた人], rows: [[家忠日記, 道で腹を切った, 松平家忠 1582年], [宣教師の手紙, 何度も襲われ殺された, フロイス 1583年], [三河物語, 物取りに殺された, 大久保彦左衛門 1622年], [忠総の留書, 郷の者に討たれた, 供をした忠隣の子]], upto: 2}}
+  - {from: 42, to: 42, spec: {type: table, title: 梅雪の最期　記録の違い, cols: [書かれた最期, 書いた人], rows: [[家忠日記, 道で腹を切った, 松平家忠 1582年], [宣教師の手紙, 何度も襲われ殺された, フロイス 1583年], [三河物語, 物取りに殺された, 大久保彦左衛門 1622年], [忠総の留書, 郷の者に討たれた, 供をした忠隣の子]], upto: 3}}
+  - {from: 44, to: 44, spec: {type: table, title: 梅雪の最期　記録の違い, cols: [書かれた最期, 書いた人], rows: [[家忠日記, 道で腹を切った, 松平家忠 1582年], [宣教師の手紙, 何度も襲われ殺された, フロイス 1583年], [三河物語, 物取りに殺された, 大久保彦左衛門 1622年], [忠総の留書, 郷の者に討たれた, 供をした忠隣の子]], upto: 4}}
+focus:
+  T1: {討たれていたら|家康と一緒: [1.12, 0.62, 0.45]}
+  N06: {2人の運命|一里ほど|一里でした: [1.15, 0.6, 0.5]}
+fx:
+  R06: {lamp: {region: [0.18, 0.15, 0.40, 0.55]}}
+  N09: {water: {region: [0.55, 0.62, 1.0, 1.0], amp: 1.5}}
+  END: {water: {region: [0.0, 0.60, 0.95, 1.0], amp: 1.5}}
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 4, note: 四天王の札}
+  - {line: 44, note: 第2章 最期の表}
+  - {line: 64, note: 第3章 帰り道の地図}
+  - {line: 93, note: 分岐1 表}
+  - {line: 121, note: 分岐3 兵の数}
+  - {end: true, note: 終了画面の空き}
