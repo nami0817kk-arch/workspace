@@ -202,6 +202,12 @@ class SetupScreen extends StatelessWidget {
   final GameController ctl;
   const SetupScreen({super.key, required this.ctl});
 
+  static void _start(GameController ctl) {
+    ctl.startNew();
+    ctl.render();
+    openIntro(ctl);
+  }
+
   Widget _opt(List<Widget> items) => LayoutBuilder(builder: (context, c) {
         final cols = c.maxWidth >= 520 ? 3 : 2;
         final w = (c.maxWidth - 8 * (cols - 1)) / cols;
@@ -230,6 +236,20 @@ class SetupScreen extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (var i = 1; i <= slotCount; i++) _slotRow(i, ctl.slotInfo(i), last: i == slotCount),
                 ])),
+          ],
+          // 初めての人（セーブが無い人）は、設定を選ばずに始められる（1.3.0）
+          if (!ctl.hasSave()) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Btn(tr('おすすめの設定ですぐ始める'), () {
+                ctl.setQuick();
+                _start(ctl);
+              }, key: const ValueKey('quick-start'), primary: true, enabled: setupNameErr(st) == null),
+            ),
+            Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 4),
+                child: Muted(tr('1980年の日本で、世界一位を目指します。社長の特性は{0}と{1}。自分で決めたいときは、下で選んでください。',
+                    [for (final id in GameController.quickTraits) TRAITS.firstWhere((t) => t.id == id).n]))),
           ],
           H2(tr('モード')),
           _opt([
@@ -327,25 +347,24 @@ class SetupScreen extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Btn(tr('会社を立ち上げる'), () {
-              void go() {
-                ctl.startNew();
-                ctl.render();
-                openIntro(ctl);
-              }
-
               final k = ctl.startSlot;
               final old = ctl.slotInfo(k);
               if (old == null) {
-                go();
+                _start(ctl);
               } else {
                 confirmThen(ctl,
                     title: tr('枠{0}に上書きする', [k]),
                     text: tr('枠{0}の{1}の会社（{2}・時価総額{3}）は消え、新しい会社に置き換わります。', [k, nmL(old.name), ym(old.year, old.q), yen(old.cap)]),
                     yes: tr('上書きして始める'),
-                    onYes: go);
+                    onYes: () => _start(ctl));
               }
             }, primary: true, enabled: st.traits.length >= 2 && st.abLeft() == 0 && setupNameErr(st) == null),
           ),
+          if (st.traits.length < 2)
+            Padding(
+                key: const ValueKey('need-traits'),
+                padding: const EdgeInsets.only(top: 6),
+                child: Muted(tr('社長の特性をあと{0}つ選んでください', [2 - st.traits.length]))),
           if (setupNameErr(st) != null) Padding(padding: const EdgeInsets.only(top: 6), child: Muted(tr('名前を直してください'))),
           if (st.abLeft() != 0) Padding(padding: const EdgeInsets.only(top: 6), child: Muted(tr('社長の腕の持ち点を、残さず振り分けてください'))),
         ]),

@@ -209,13 +209,27 @@ List<Widget> settingsShopItems(GameController ctl, {VoidCallback? back}) {
   ];
 }
 
+/// 動画のボタンを出す、ふつうに使える残りの時間（これを切ったら出す）
+const adHoursBelow = 20;
+
 /// 動画の連打を止める
 bool _watching = false;
 
-/// 社長の行動の小窓に出す「動画を見て 社長の時間 +20時間（今月だけ）」の行
+/// 「社長の時間が足りません」の知らせに付ける動画のボタン（1.3.0）。[msg] が別の文のとき・動画で足しても届かないとき・
+/// 今月か今日の分をもう使ったときは null
+Widget? adHoursForShort(GameController ctl, String msg) {
+  final m = ctl.money, s = ctl.game;
+  if (m == null || s == null || !s.canAdHours() || m.rewardsLeftToday <= 0 || msgKey(msg) != shortHoursMsg) return null;
+  final need = num.tryParse('${msgArgs(msg).firstOrNull}');
+  if (need == null || s.hLeft() + Monetization.rewardHours < need) return null;
+  return adHoursRow(ctl);
+}
+
+/// 社長の行動の画面に出す「動画を見て 社長の時間 +20時間（今月だけ）」の行。
+/// ふつうに使える残りが [adHoursBelow] 時間を切ったときだけ出す（1.3.0。いつも出していた 1.2.0 では、ほとんど見られなかった）
 Widget adHoursRow(GameController ctl) {
   final m = ctl.money, s = ctl.game;
-  if (m == null || s == null || s.over != null || s.down > 0) return const SizedBox.shrink();
+  if (m == null || s == null || s.over != null || s.down > 0 || s.hNormalLeft() >= adHoursBelow) return const SizedBox.shrink();
   final Widget body;
   if (s.adHourTurn == s.turn) {
     body = Muted(tr('今月は動画で社長の時間を +{0}時間 足しました', [Monetization.rewardHours.round()]), size: 12.5);

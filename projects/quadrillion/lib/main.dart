@@ -11,6 +11,7 @@ import 'monetization/monetization.dart';
 import 'monetization/purchase_service.dart';
 import 'ui/app.dart';
 import 'ui/controller.dart';
+import 'ui/review_prompt.dart';
 import 'ui/world_map.dart';
 
 Future<void> main() async {
@@ -35,5 +36,5 @@ Future<void> main() async {
   // 広告と課金（1.1.0+43）。iOS 以外（テスト）では何もしない実装になる。準備は起動を待たせずに裏で
   final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
   unawaited(money.start());
-  runApp(QuadrillionApp(controller: GameController(prefs: prefs, money: money)));
+  runApp(QuadrillionApp(controller: GameController(prefs: prefs, money: money, review: ReviewPrompt(prefs))));
 }

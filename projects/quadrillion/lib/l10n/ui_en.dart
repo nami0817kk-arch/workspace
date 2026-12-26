@@ -901,4 +901,8 @@ const Map<String, String> uiEn = {
   '「セーブを増やす」で使えます': 'Unlock with "More Save Slots"',
   '鍵：セーブを増やす': 'Locked: More Slots',
   '動画で足した時間（今月だけ）': 'Hours from video (this month)',
+  'おすすめの設定ですぐ始める': 'Quick start (recommended setup)',
+  '1980年の日本で、世界一位を目指します。社長の特性は{0}と{1}。自分で決めたいときは、下で選んでください。':
+      'Aim for World #1 from Japan in 1980. CEO traits: {0} and {1}. To choose for yourself, use the options below.',
+  '社長の特性をあと{0}つ選んでください': 'CEO traits left to choose: {0}',
 };

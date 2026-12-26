@@ -83,8 +83,15 @@ void main() {
         await tester.ensureVisible(find.byKey(const ValueKey('settings-terms')));
         await check('5b-settings-links');
         // 6. 社長の行動の小窓（動画で社長の時間）
+        ctl.game!.ap = 0; // 時間を使い切ったときだけ、動画のボタンが出る（1.3.0）
         openPresSheet(ctl);
         await check('6-pres-ad-hours');
+        expect(find.byKey(const ValueKey('ad-hours')), findsOneWidget);
+        // 7. 時間が足りないときの知らせに付く動画のボタン
+        ctl.game!.hUsed = ctl.game!.hLeft() + ctl.game!.hUsed - 5;
+        ctl.toast(M(shortHoursMsg, [8, 5]));
+        await check('7-short-ad-hours');
+        expect(find.byKey(const ValueKey('ad-hours')), findsOneWidget);
       });
     }
   }

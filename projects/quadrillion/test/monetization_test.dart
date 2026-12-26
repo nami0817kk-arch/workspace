@@ -479,6 +479,7 @@ void main() {
 
     testWidgets('社長の行動: 動画を見ると今月だけ +20時間。見ている間に小窓を閉じても受け取れる（app-pitfalls 2番）', (tester) async {
       final g = newGame();
+      g.hUsed = 190 - g.hMeet(); // ふつうに使える残りが10時間（1.3.0 から、足りないときだけボタンが出る）
       final (ctl, _, ads, _) = await pumpApp(tester, game: g);
       final before = g.hNormalLeft();
       openPresSheet(ctl);
@@ -496,6 +497,7 @@ void main() {
       expect(g.hNormalLeft(), before + 20, reason: '閉じても取りこぼさない');
       expect(find.text('社長の時間が今月だけ +20時間 増えました'), findsOneWidget);
       await tapKey(tester, 'shop-notice', text: 'OK');
+      g.hUsed += 20; // 足した分も使い切る
       openPresSheet(ctl);
       await tester.pump();
       expect(find.byKey(const ValueKey('ad-hours')), findsNothing, reason: '1か月に1回');
@@ -504,6 +506,7 @@ void main() {
 
     testWidgets('社長の行動: 途中で閉じたら足さない', (tester) async {
       final g = newGame();
+      g.hUsed = 190 - g.hMeet(); // ふつうに使える残りが10時間（1.3.0 から、足りないときだけボタンが出る）
       final (ctl, _, ads, _) = await pumpApp(tester, game: g);
       final before = g.hNormalLeft();
       ads.rewardResult = RewardResult.closedEarly;
