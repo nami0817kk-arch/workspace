@@ -44,7 +44,7 @@ credits: {paintings/mikata_sakai_tadatsugu_portrait.jpg: 酒井忠次像（江�
   paintings/ieyasu_okubo_hikozaemon_yoshitoshi.jpg: 月岡芳年《皇国二十四功 大久保彦左衛門》1881年, paintings/ieyasu_iga_hiroshige2_nabari.jpg: 二代 歌川広重《諸国六十八景 伊賀》1862年,
   paintings/ieyasu_sakai_montanus_engraving.jpg: モンタヌス『日本誌』「堺」1669年ごろ, paintings/sanada_kii_yamato_six_provinces_map_ndl_trim.jpg: 《紀伊大和河内伊賀山城伊勢六ヶ国絵図》の部分（江戸時代、国立国会図書館蔵）,
   paintings/ieyasu_okazaki_castle_ryujo_zu.jpg: 《龍城図》岡崎城（江戸時代）, paintings/kira_okazaki_hiroshige.jpg: 歌川広重《東海道五十三次 岡崎 矢作之橋》1833年ごろ,
-  paintings/ieyasu_hamamatsu_hiroshige_1834.jpg: 歌川広重《東海道五十三次之内 濱松 冬枯の図》1834年ごろ, paintings/hidenaga_komaki_nagakute_screen.jpg: 《小牧長久手合戦図屏風》18世紀（豊田市郷土資料館保管）,
+  paintings/ieyasu_hamamatsu_hiroshige_1834.jpg: 歌川広重《東海道五十三次之内 濱松 冬枯の図》1834年ごろ, paintings/hidenaga_komaki_nagakute_screen.jpg: 《小牧長久手合戦図屏風》18世紀（豊田市郷土資料館）,
   paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）, paintings/mikata_matsudaira_nobuyasu_portrait.jpg: 《松平信康像》江戸時代,
   paintings/ieyasu_takechiyo_kiyochika.jpg: 小林清親《教導立志基 徳川竹千代》1885年, paintings/mikata_okubo_tadayo_portrait.jpg: 《大久保忠世像》江戸時代,
   paintings/shingen_suruga_satta_hiroshige.jpg: 歌川広重《冨士三十六景 駿河薩埵海上》1858年, paintings/shingen_kai_kajikazawa_hokusai.jpg: 葛飾北斎《冨嶽三十六景 甲州石班沢》1830年ごろ,
@@ -255,6 +255,7 @@ shots:
   - 147 ai:N03 wide
   - end ai:END left
 paint_fx:   # 賛（上の字）を外して人物を大きく見せる
+  paintings/ieyasu_portrait_toshodaigongen.jpg: {crop: [0.0, 0.3, 1.0, 1.0]}
   paintings/ieyasu_ii_naomasa_portrait.jpg: {crop: [0.0, 0.36, 1.0, 0.88]}
   paintings/mikata_matsudaira_nobuyasu_portrait.jpg: {crop: [0.0, 0.52, 1.0, 1.0]}
   paintings/oichi_katsuie_portrait.jpg: {crop: [0.05, 0.45, 0.95, 0.97]}

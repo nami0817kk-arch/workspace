@@ -266,6 +266,7 @@ paint_fx:
   paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: {crop: [0.05, 0.08, 0.95, 0.95]}   # 台紙を外す
   paintings/kazu_kyoto_sanjo_hiroshige.jpg: {crop: [0.02, 0.03, 0.98, 0.97]}
   paintings/hidenaga_jurakudai_mitsui.jpg: {crop: [0.0, 0.12, 1.0, 0.85]}   # 横長に（左右の帯を出さない）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: {crop: [0.0, 0.3, 1.0, 1.0]}   # 上の幕を外して人物を大きく（顔が字幕に寄らないように）
   paintings/hanbei_dosan_portrait.jpg: {crop: [0.12, 0.44, 0.88, 0.80], bright: 1.2}
   paintings/goemon_toyokuni_jisei_1861.jpg: {crop: [0.0, 0.0, 0.96, 1.0]}   # 右の綴じ目を外す
 figure_extend:
