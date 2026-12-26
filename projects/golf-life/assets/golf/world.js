@@ -18,19 +18,18 @@ const lam = (color, o = {}) => new T.MeshLambertMaterial({ color, ...o });
 const PX = 6; let hole = new T.Group(), LW, LF, ground, kinds;
 scene.add(hole);
 function paintGround() {
-  let g; [ground, g] = paper(LW * PX, LF * PX); const K = 3, [kc, kg] = paper(LW * K, LF * K); kinds = kc; kg.fillStyle = '#f00'; kg.fillRect(0, 0, kc.width, kc.height); kg.lineCap = kg.lineJoin = 'round';
+  let g; [ground, g] = paper(LW * PX, LF * PX); const K = 4, [kc, kg] = paper(LW * K, LF * K); kinds = kc; kg.fillStyle = '#f00'; kg.fillRect(0, 0, kc.width, kc.height); kg.lineCap = kg.lineJoin = 'round';
   const X = x => (x - LAND.x0) * PX, F = f => (LAND.f1 - f) * PX, r = rngOf(9);
   const blob = (o, k) => { g.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; g.lineTo(X(o.x + cos(a) * w * o.rx), F(o.f + sin(a) * w * o.rf)); } g.closePath(); };
   const line = w => { g.beginPath(); road.forEach(p => g.lineTo(X(p[0]), F(p[1]))); g.lineWidth = w * PX; g.stroke(); };
   g.fillStyle = HOLE.look.grass; g.fillRect(0, 0, ground.width, ground.height);
   g.lineCap = g.lineJoin = 'round';
   const L = HOLE.look, mow = L.mow ?? ['#8aae52', '#6d9740']; g.strokeStyle = L.fringe ?? '#5f8a3a'; line(ROAD_W + 5);
-  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = mow[0]; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = mow[1]; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
-  const pat = g.createPattern(s, 'repeat'); pat.setTransform(new DOMMatrix().rotate(28)); g.strokeStyle = pat; line(ROAD_W);
+  const bands = ROAD_W > 30 ? 7 : 5; for (let k = bands; k > 0; k -= 2) { g.strokeStyle = mow[(bands - k) / 2 % 2]; line(ROAD_W * k / bands); } // 刈り目。道に沿って、明るい帯と暗い帯が並ぶ
   blob(GREEN, 1.22); g.fillStyle = L.mow ? mow[1] : '#769f45'; g.fill();
-  const [s2, c2] = paper(48, 48); c2.fillStyle = '#9cbd62'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = '#90b356'; c2.fillRect(0, 0, 24, 24); c2.fillRect(24, 24, 24, 24);
-  blob(GREEN, 1); g.fillStyle = g.createPattern(s2, 'repeat'); g.fill();
-  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1); g.fillStyle = '#e8d9b6'; g.fill(); }
+  const [s2, c2] = paper(48, 48); c2.fillStyle = '#97ba5d'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = 'rgba(214,236,140,.2)'; c2.fillRect(0, 0, 24, 48); c2.fillRect(0, 0, 48, 24); // 縦と横に刈る
+  const cut = g.createPattern(s2, 'repeat'); cut.setTransform(new DOMMatrix().rotate(33).scale(.5)); blob(GREEN, 1.03); g.fillStyle = '#6f9a42'; g.fill(); blob(GREEN, 1); g.fillStyle = cut; g.fill();
+  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1.025); g.fillStyle = '#6a5433'; g.fill(); blob(b, 1); g.fillStyle = '#ecdfc0'; g.fill(); for (let k = 0; k < 7; k++) { blob(b, 1 - k * .022); g.strokeStyle = `rgba(122,92,54,${.17 - k * .022})`; g.lineWidth = PX * .5; g.stroke(); } } // ふちの土と、壁の下の影
   g.fillStyle = '#7f9f4e'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
@@ -40,9 +39,18 @@ function paintGround() {
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
 function buildGround() {
   const geo = new T.PlaneGeometry(LW, LF, round(LW * .75), round(LF * .75)), p = geo.attributes.position; geo.rotateX(-PI / 2);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f), -f); }
-  geo.computeVertexNormals();
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + (LAND.x0 + LAND.x1) / 2, f = -p.getZ(i) + (LAND.f0 + LAND.f1) / 2; p.setXYZ(i, x, height(x, f) - (SANDS.some(s => rad(s, x, f) < 1) ? .8 : 0), -f); }
+  geo.computeVertexNormals(); for (const s of SANDS) buildBowl(s);
   readLand(ground, kinds); const mesh = new T.Mesh(geo, groundMat); mesh.userData.keep = true; mesh.receiveShadow = true; hole.add(mesh);
+}
+
+// 砂のくぼみ。地面の網は粗いので、ここだけ細かい皿を重ねる。ふちは芝が少し盛り上がり、土の段で砂へ落ちる
+function buildBowl(o) {
+  const A = 72, far = 1 + 2.6 / min(o.rx, o.rf), rings = [0, .3, .5, .65, .76, .84, .9, .94, .97, .99, 1.012, 1.03, 1.08, 1.16, (1.16 + far) / 2, far], P = [], ix = [];
+  for (const [n, k] of rings.entries()) for (let i = 0; i <= A; i++) { const a = i / A * 2 * PI, w = wob(o, a) * k, x = o.x + cos(a) * w * o.rx, f = o.f + sin(a) * w * o.rf; P.push(x, height(x, f) + .012 + (k > 1 ? .1 * (1 - smooth(1.03, far, k)) : 0), -f); if (n && i) { const c = n * (A + 1) + i, d = c - A - 1; ix.push(d - 1, c - 1, d, d, c - 1, c); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setAttribute('soft', new T.Float32BufferAttribute(new Float32Array(P.length / 3).fill(1), 1)); g.setIndex(ix); g.computeVertexNormals();
+  const N = g.attributes.normal; for (let n = 0; n < rings.length; n++) { const a = n * (A + 1), b = a + A, v = [0, 1, 2].map(k => N.array[a * 3 + k] + N.array[b * 3 + k]), l = hypot(...v) || 1; for (const c of [a, b]) N.setXYZ(c, v[0] / l, v[1] / l, v[2] / l); }
+  const m = new T.Mesh(g, groundMat); m.userData.keep = true; m.receiveShadow = true; hole.add(m);
 }
 
 /* ---------- 木 ---------- */
@@ -55,7 +63,7 @@ function buildTrees() {
   if (L.deco) for (let i = 0, x, f, k; i < L.deco.n; i++) { if (i % 9 === 0) { x = lerp(LAND.x0, LAND.x1, q()); f = lerp(8, LAND.f1, q()); k = L.deco.kinds[floor(q() * L.deco.kinds.length)]; } const X = x + (q() - .5) * 11, F = f + (q() - .5) * 11; if (inLand(X, F) && away(X, F) > ROAD_W / 2 + 5 && nearTee(X, F) > 9 && rad(GREEN, X, F) > 1.6 && height(X, F) > SEA + .9 && !SANDS.some(s => rad(s, X, F) < 1.3)) plant1(k, X, height(X, F), F, L.deco.high * (.7 + q() * .7), L.deco.tint, L.deco.tone); }
   if (!L.palm) for (const c of HOLE.coves ?? []) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + q() * .1, k = wob(c, a) * (1 + q() * .09), x = c.x + cos(a) * c.rx * k, f = c.f + sin(a) * c.rf * k; if (x < LAND.x0 + 8 || x > LAND.x1 - 8 || f > LAND.f1 - 8 || away(x, f) < ROAD_W / 2 + 7 || rad(GREEN, x, f) < 1.6) continue; const s = slope(x, f); rock('crag', x, f, .42 + q() * .5, atan2(s[1], s[0]) + PI / 2, 1.1); }
   for (const l of HOLE.lakes) for (let i = 0, n = l.run ? 420 : 46; i < n; i++) { const a = i / n * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (!inLand(x, f) || away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < (l.run ? .22 : .5)) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
-  for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
+  for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA || SANDS.some(b => rad(b, x, f) < 1.5)) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
   growPlants(); setRocks();
   // 町のコースは、まわりに家が並ぶ
   const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [], snowy = L.roof;
@@ -69,8 +77,18 @@ function buildTrees() {
 }
 
 /* ---------- 旗・球・印 ---------- */
-const flag = new T.Group(), cloth = new T.Mesh(new T.PlaneGeometry(1.15, .72, 8, 1), new T.MeshBasicMaterial({ color: '#f04a36', side: T.DoubleSide }));
-{ const pole = new T.Mesh(new T.CylinderGeometry(.03, .03, 2.6, 6), lam('#fff')); pole.position.y = 1.3; cloth.position.set(.58, 2.2, 0); const cup = new T.Mesh(new T.CircleGeometry(CUP, 24), new T.MeshBasicMaterial({ color: '#10261a' })), rim = new T.Mesh(new T.RingGeometry(CUP, CUP + .035, 24), new T.MeshBasicMaterial({ color: '#fff' })); cup.rotation.x = rim.rotation.x = -PI / 2; cup.position.y = rim.position.y = .025; pole.castShadow = true; flag.add(pole, cloth, cup, rim); scene.add(flag); }
+const flag = new T.Group(), clothC = paper(192, 120), clothT = new T.CanvasTexture(clothC[0]), cloth = new T.Mesh(new T.PlaneGeometry(1.15, .72, 14, 4), new T.MeshBasicMaterial({ map: clothT, vertexColors: true, side: T.DoubleSide }));
+clothT.colorSpace = T.SRGBColorSpace; clothT.anisotropy = 4; clothT.wrapS = T.RepeatWrapping; cloth.geometry.setAttribute('color', new T.BufferAttribute(new Float32Array(75 * 3).fill(1), 3));
+{ // 旗ざお・穴の中・ふち。穴は、地面の絵のほうを丸く抜いてある（cupAt）
+  const skin = (w, h, draw) => { const [c, g] = paper(w, h); draw(g); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+  const pole = new T.Mesh(new T.CylinderGeometry(.018, .03, 2.6, 14), lam('#fff', { map: skin(4, 256, g => { g.fillStyle = '#fbfaf4'; g.fillRect(0, 0, 4, 256); g.fillStyle = '#e2463a'; for (const y of [96, 160, 224]) g.fillRect(0, y, 4, 16); }) })); pole.position.y = 1.3; pole.castShadow = true;
+  const wall = new T.Mesh(new T.CylinderGeometry(CUP, CUP, .36, 36, 1, true).translate(0, -.18, 0), lam('#fff', { side: T.BackSide, emissive: '#fff', emissiveMap: skin(4, 128, g => { const k = g.createLinearGradient(0, 0, 0, 128); k.addColorStop(0, '#000'); k.addColorStop(.12, '#000'); k.addColorStop(.13, '#6f6f6b'); k.addColorStop(.45, '#141514'); k.addColorStop(1, '#000'); g.fillStyle = k; g.fillRect(0, 0, 4, 128); }), map: skin(4, 128, g => { const k = g.createLinearGradient(0, 0, 0, 128); k.addColorStop(0, '#7a5c36'); k.addColorStop(.12, '#4a3722'); k.addColorStop(.13, '#ffffff'); k.addColorStop(.3, '#c9cac4'); k.addColorStop(.6, '#5f645e'); k.addColorStop(1, '#1c211d'); g.fillStyle = k; g.fillRect(0, 0, 4, 128); }) }));
+  const floor = new T.Mesh(new T.CircleGeometry(CUP, 28), new T.MeshBasicMaterial({ color: '#1a211c' })), rim = new T.Mesh(new T.RingGeometry(CUP - .004, CUP + .016, 48), new T.MeshBasicMaterial({ color: '#f4f6ea', transparent: true, opacity: .8 })); floor.rotation.x = rim.rotation.x = -PI / 2; floor.position.y = -.35; rim.position.y = .012;
+  const seat = new T.Mesh(new T.CylinderGeometry(.05, .06, .1, 14), lam('#cfd2cc')); seat.position.y = -.3; flag.add(pole, cloth, wall, floor, rim, seat); scene.add(flag);
+}
+function paintFlag(n) { const g = clothC[1], k = g.createLinearGradient(0, 0, 192, 0); k.addColorStop(0, '#d93a2b'); k.addColorStop(1, '#f5543f'); g.fillStyle = k; g.fillRect(0, 0, 192, 120); g.fillStyle = '#fff'; g.font = '900 84px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 98, 64); clothT.needsUpdate = true; }
+// 風になびかせる。波の向きで明るさを変える
+function waveFlag(t, blow) { const p = cloth.geometry.attributes.position, c = cloth.geometry.attributes.color, uv = cloth.geometry.attributes.uv; for (let i = 0; i < p.count; i++) { const x = uv.getX(i) * 1.15, w = t * (4 + blow) - x * 5 + uv.getY(i) * .7, k = .1 + .015 * blow; p.setZ(i, sin(w) * k * x); p.setY(i, (uv.getY(i) - .5) * .72 - x * x * max(0, .22 - blow * .05)); c.setXYZ(i, ...Array(3).fill(clamp(.86 + cos(w) * .2 * min(1, x * 2), .55, 1.06))); } p.needsUpdate = c.needsUpdate = true; }
 const ball = new T.Mesh(new T.SphereGeometry(.075, 18, 12), lam('#fff', { emissive: '#777' })); ball.castShadow = true; scene.add(ball);
 const foeBall = new T.Mesh(ball.geometry, lam('#8fd8ff', { emissive: '#2a6f9a' })); foeBall.visible = false; scene.add(foeBall); // もう1人の球
 // 芝のえぐれ。divot は打った所、dent は落ちた所

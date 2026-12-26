@@ -110,7 +110,7 @@ function height(x, f) {
   for (const l of LAKES) if (!l.run) h = lerp(h, -5, 1 - smooth(.86, 1.16, rad(l, x, f)));
   const g = rad(GREEN, x, f);
   if (g < 2) { const dx = x - GREEN.x, df = f - GREEN.f; h = lerp(h, 3.3 + (HOLE.high ?? 0) + HOLE.tilt[0] * dx + HOLE.tilt[1] * df + .13 * sin(dx * .33 + 1) * cos(df * .3), 1 - smooth(1.08, 2, g)); }
-  for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= 1.15 * (1 - r * r); }
+  for (const s of SANDS) { const r = rad(s, x, f); if (r < 1) h -= 1.25 * (1 - r ** 4); }
   const e = min(x - LAND.x0, LAND.x1 - x, f - LAND.f0, LAND.f1 - f); // 海のコースは、ふちが海へ落ちる。ほかは丘で囲む
   if (e <= 34) h = lerp(HOLE.look.edge, h, smooth(0, 34, e + 3 * sin(x * .09) + 3 * sin(f * .08)));
   for (const l of LAKES) if (l.run) h = lerp(h, -5, 1 - smooth(.6, 1.75, rad(l, x, f))); // 川は、土地のふちの外まで流れる
