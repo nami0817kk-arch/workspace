@@ -1,7 +1,7 @@
 // 試合の見せ場。3D の打ち合いと、大きな絵のカットを切り替える。
 // 計算と選択肢はアプリ（lib/match_screen.dart）が持ち、ここは言われた場面を演じて合図を返すだけ。
-//   アプリ → stage.scene（本拠地・練習・対戦前の背景、人との話） / talk（せりふ1つぶんの身ぶり・表情・寄り） / open / idle / moment / aim / hit / finish / stop / sound
-//   ここ   → ready（読み終えた） ask（選ぶ番） cut1・cut0（全面の絵） done（決着まで見せた）
+//   アプリ → stage.scene（本拠地・練習・対戦前の背景、人との話） / talk（せりふ1つぶんの身ぶり・表情・寄り） / open / point / idle / moment / aim / hit / finish / stop / sound
+//   ここ   → ready（読み終えた） ask（選ぶ番） cut1・cut0（全面の絵） done（1点を決着まで見せた）
 import * as THREE from 'three';
 import { loadKit, Player } from './body.js';
 import { STROKE, LOOP } from './pose.js';
@@ -102,10 +102,10 @@ const CAM = {
   rally: () => { const go = (H.pos.z + 12.6) * .6; return [V(H.pos.x * .72, 3.3, -20.9 + go), V(H.pos.x * .42, 1.15, -1 + go), 47]; },
   // 下の欄に隠れないよう、選手を上に寄せる
   idle: () => [V(H.pos.x * .55, 4.7, -22.4), V(H.pos.x * .35, -3.4, 0), 56],
-  intro: () => [V(2.6 - Math.min(real, 2) * .5, 1.15, -16.6), V(-.4, 1.4, 6), 46],
+  intro: () => [V(H.pos.x + 1.2 - Math.min(real, 2) * .2, 1.15, -16.6), V(H.pos.x - 1.5, 1.4, 6), 46],
   choice: () => { const b = target?.b; return [V(H.pos.x + (now?.kind === 'back' ? .95 : -1.05) * H.hand, 1.95, H.pos.z - 3.5), V(H.pos.x * .55 + (b ? b.x * .16 : 0), cam.aspect > .5 ? -4 : -3.6, H.pos.z + 16.2), 60]; },
   serve: () => { const b = target?.b; return [V(H.pos.x - 1.2 * H.hand, 2.2, H.pos.z - 5.2), V(H.pos.x * .4 + (b ? b.x * .16 : 0), -1.2, H.pos.z + 16.2), 60]; },
-  chase: () => { const b = ball.m.position; return [V(b.x * .8 + H.pos.x * .1, Math.max(1.4, b.y + .6), b.z - 4.8), V(b.x * .9, .8, b.z + 5), 54]; },
+  chase: () => { const b = ball.m.position; return [V(b.x * .8 + H.pos.x * .1, Math.max(at?.z < 8 ? 2.3 : 1.4, b.y + .6), b.z - 4.8), V(b.x * .9, .8, b.z + 5), 54]; },
   land: () => [V(at.x * .8, .8, at.z - 5.2), V(at.x * .8 + R.pos.x * .2, .85, at.z + 1.5), 54],
   // 寄り。目・振り抜き・相手の顔・決着
   eyes: () => H.kind === 'serve' ? near(H, (-.95 + orbit * .1) * H.hand, 1.45, eyeY(H) - .3, eyeY(H) + .02, 30, skull(H)) : near(H, (-.42 + orbit * .1) * H.hand, 1.25, eyeY(H) - .04, eyeY(H) - .02, 27, skull(H)),
@@ -202,13 +202,14 @@ function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.p
 function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
-const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']);
+const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
 function aimOf(shot, c) {
   // o は相手のいない側、s は打つ所の側、box はサーブを入れる側
-  const o = -sign(R.pos.x), s = sign(c.x), box = -sign(H.pos.x), p = (x, z, d, h) => ({ b: V(x, .035, z), d, h });
+  const o = -sign(R.pos.x), s = sign(c.x), box = now?.box ?? -sign(H.pos.x), p = (x, z, d, h) => ({ b: V(x, .035, z), d, h });
   switch (shot) {
     case 'bigServe': return p(box * 3.75, 5.9, .48, .1);
     case 'untouchable': return p(box * .35, 6.15, .42, .1);
+    case 'deepBreath': if (now?.kind !== 'serve') return p(o * 3.1, 9.8, .8, .8); // サーブなら回転のサーブと同じ所へ
     case 'spinServe': return p(box * 2.2, 5.3, .7, .7);
     case 'serveVolley': return p(box * 3.6, 4.9, .58, .3);
     case 'line': case 'runningWinner': return p(s * 3.75, 10.9, .62, .4);
@@ -222,28 +223,71 @@ function aimOf(shot, c) {
   }
 }
 // 弾んだ先で相手が追いつく所
-function beyond(a, b) { const far = Math.min(13.4, b.z + (b.z < 4 ? 1.4 : 3)), u = (far - a.z) / (b.z - a.z); return V(a.x + (b.x - a.x) * u, 1, far); }
+function beyond(a, b, serve) { const far = serve ? 12.4 : Math.min(13.4, b.z + (b.z < 4 ? 1.4 : 3)), u = (far - a.z) / (b.z - a.z); return V(a.x + (b.x - a.x) * u, 1, far); }
 
 // 顔への寄り。時間はほとんど止める
 async function closeup(v, ms, live, slow = .05) { const was = scale; scale = slow; view = v; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; await wait(ms); if (!live()) return; clearCuts(); snap = true; scale = was; }
 
-// 最後の1打。end は into（決まる）net（ネット）long（長い）
-async function last1({ mine, end }, from, soft, live, thru) {
-  if (mine && from.z > -10) { H.goal = V(H.pos.x * .7, 0, Math.min(-3.2, H.pos.z + 3.5)); H.gt = T + 1; }
-  if (end === 'net') { const n = netted(from, live); if (thru) { await thru('rally'); if (!live()) return; } else view = 'rally'; await n; if (!live()) return; sound.bounce(!mine); sound.roar(mine ? .3 : 1); await wait(650); return; }
-  if (!mine) {
-    if (rival) { await closeup('foe', 420, live); if (!live()) return; view = 'rally'; scale = PACE; }
-    const side = -sign(H.pos.x), t = drive(from, V(side * 3.6, .035, -10.6), .62, .5); H.goal = V(side * 1.6, 0, -12.6); H.gt = t + .3; H.mood = 'grit';
-    await until(t); if (!live()) return; sound.roar(.5); await wait(600); return;
+// 終わる1打。end は into（決まる）net（ネット）long（長い）。tgt は狙った所、thru は振り抜きを見せてから移る絵、plain は寄らずに見せる、fault は1本目のサーブ
+async function last1({ mine, end, serve }, from, live, { tgt, soft, thru, plain, fault, box = 1 } = {}) {
+  if (mine && !serve && !plain && from.z > -10) { H.goal = V(H.pos.x * .7, 0, Math.min(-3.2, H.pos.z + 3.5)); H.gt = T + 1; }
+  const calls = () => sound.roar(fault ? .15 : (end === 'into') === mine ? 1 : .3), rest = () => plain || fault ? until(T + .7) : wait(620);
+  if (end === 'net') { const n = netted(from, live); if (thru) { await thru('rally'); if (!live()) return; } else if (!plain) view = 'rally'; await n; if (!live()) return; sound.bounce(!mine); calls(); await rest(); return; }
+  if (!mine || plain || fault) {
+    if (rival && !mine && !plain && !fault) { await closeup('foe', 420, live); if (!live()) return; view = 'rally'; scale = PACE; }
+    const q = mine ? R : H, z = mine ? 1 : -1, side = serve ? box : -sign(q.pos.x), out = end === 'long';
+    const to = tgt ? tgt.b.clone() : V(side * (serve ? 3.3 : 3.6), .035, z * (serve ? 5.8 : 10.6)); if (out) to.z = z * (serve ? 7.5 : 12.9);
+    const t = drive(from, to, serve ? .56 : .66, serve ? .1 : .5); if (thru) { await thru('rally'); if (!live()) return; }
+    // 追っても、あと一歩届かない
+    const reach = to.x + Math.sign(to.x - from.x) * (serve ? 1.4 : .4); q.goal = fault ? q.pos.clone() : V(reach - sign(reach - q.pos.x) * 1.5, 0, z * 12.6); q.gt = t + .3; if (!fault) q.mood = 'grit';
+    await until(t); if (!live()) return; if (mine && end === 'into') court.cheer(1); calls(); await rest(); return;
   }
-  const side = -sign(R.pos.x); at = soft ? V(side * 2.6, .035, 2.7) : V(side * 3.72, .035, end === 'long' ? 12.9 : 10.9); ball.hot = 1;
-  const t = drive(from, at, soft ? .95 : .66, soft ? .9 : .45); if (thru) { await thru('chase'); if (!live()) return; } else view = 'chase';
+  const d = tgt?.d ?? (soft ? .95 : .66), h = tgt?.h ?? (soft ? .9 : .45), away = sign((tgt?.b.x ?? -R.pos.x) - R.pos.x);
+  at = tgt ? tgt.b.clone() : V(away * 3.72, .035, 10.9); if (end === 'long') at.z = serve ? 7.5 : 12.9; ball.hot = 1;
+  const t = drive(from, at, d, h); if (thru) { await thru('chase'); if (!live()) return; } else view = 'chase';
   // 相手は追うが、あと少しで届かない
-  R.goal = soft ? V(at.x * .8, 0, 6.8) : V(at.x - side * 1.2, 0, 12.6); R.gt = t + .3; R.mood = 'grit'; if (!soft) R.hit = { kind: side < 0 ? 'back' : 'fore', form: side < 0 ? 'one' : 'lunge', dy: 0, when: t + .45 };
-  await until(t - .17); if (!live()) return; view = 'land'; scale = .32; await until(t + .02); if (!live()) return;
+  const wide = at.x + (serve ? (at.x - from.x) * .35 : 0), side = sign(wide - R.pos.x); R.goal = soft ? V(at.x * .8, 0, 6.8) : V(wide - side * 1.3, 0, 12.6); R.gt = t + .3; R.mood = 'grit'; if (!soft) R.hit = { kind: side < 0 ? 'back' : 'fore', form: side < 0 ? 'one' : 'lunge', dy: 0, when: t + (serve ? .3 : .45) };
+  await until(t - .17); if (!live()) return; view = 'land'; if (serve) snap = true; scale = .32; await until(t + .02); if (!live()) return;
   // 線の上に落ちる瞬間をゆっくり見せる
   scale = .5; fx.puff(at, 16, .22, V(0, 0, 1.4)); if (end === 'into') { court.cheer(1); sound.roar(1); }
   await wait(280); if (!live()) return; scale = 1; await wait(end === 'into' ? 340 : 550);
+}
+
+// ── サーブから始まる1点 ──
+// サーブを打つ側。得点の合計が偶数なら右（ad でない）、奇数なら左。世界の x は、画面の右が負
+const court1 = (p, ad) => (p === H ? -1 : 1) * (ad ? -1 : 1);
+const tossAt = (p, ad) => V(court1(p, ad) * 1.1, OFF.serve[2].y * p.tall, p === H ? -11.6 : 11.6);
+// サーブの構えから当たるまで。返すのは当たった所
+async function serveUp(p, ad, live, lead = 1.75) {
+  const c = tossAt(p, ad), when = T + lead; ball.hide(); strike(p, 'serve', c, when); p.gt = T + .4; toss = { t0: when - .82, t1: when, c, s: p === H ? 1 : -1 };
+  await until(when); if (!live()) return c; toss = null; return c;
+}
+// strokes を順に演じる。key は選んだ打ち方の番号で、そこだけ act が寄りの絵で見せる。goals は行き先の決まっている打、pause は最後の球を打ち返す直前で止める
+async function exchange(strokes, { ad, live, from = null, key = -1, act, net, soft, plain, goals = {}, stay, pause }) {
+  let c = from, t = T;
+  for (const [i, s] of strokes.entries()) {
+    const p = s.mine ? H : R, q = s.mine ? R : H, end = i === strokes.length - 1, ours = key >= 0 && i >= key; let tgt, thru;
+    if (s.text) say(s.text);
+    if (i === key) { const a = await act(); if (!live()) return t; ({ tgt, thru } = a); }
+    else { if (s.serve && !(i === 0 && c)) { c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
+    if (s.end !== 'on') { await last1(s, c, live, { tgt, thru, soft: soft && i === key, plain, fault: !end, box: -court1(p, ad) }); if (!live() || end) return t; c = null; if (key >= 0) view = 'rally'; scale = PACE; continue; }
+    let to = goals[i];
+    if (tgt) {
+      to = beyond(c, tgt.b, s.serve); const u = (tgt.b.z - c.z) / (to.z - c.z), d = Math.max(tgt.d / u, R.pos.distanceTo(to) / 6.2);
+      t = T + d; ball.fly(T, c, tgt.b, T + d * u, to, t, clear(c, tgt.b, tgt.h), .55);
+    } else if (s.serve) {
+      to ??= V(-court1(p, ad) * rand(2.4, 3.6), rand(.85, 1.25), q === H ? -12.5 : 12.5); t = pass(c, to, { d: Math.max(.95, q.pos.distanceTo(to) / 6), h: .1, serve: true });
+    } else {
+      const close = q === H && net && ours; to ??= V(-sign(q.pos.x) * (close ? 1.4 : rand(1.2, 2.9)), close ? 1.15 : rand(.68, 1.4), q === R ? depth(.25, .3) : close ? -4.2 : -depth(.3, .3));
+      t = pass(c, to, { d: Math.max(1.3, q.pos.distanceTo(to) / 5.6), h: 1.1 });
+    }
+    strike(q, kindFor(q, to), to, t); if (thru) { await thru('rally'); if (!live()) return t; }
+    if (p === H && net && ours) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else if (end && stay) { p.goal = stay; p.gt = T + 1; } else home(p);
+    // 次が選ぶ打、選んだ打なら、振り抜く前で止める
+    const hold = (end && pause) || i + 1 === key; await until(hold ? t - .36 : t); if (!live()) return t; c = to;
+    if (hold) now = { c, hit: t, kind: q.hit?.kind ?? q.kind };
+  }
+  return t;
 }
 
 // ── アプリから呼ぶ ──
@@ -457,66 +501,65 @@ const stage = window.stage = {
   sound(on) { sound.silence(!on); if (on && running && !still) sound.start(); },
   stop() { token++; waits = []; running = false; sound.ambience(false); clearCuts(); },
 
-  // 勝負どころの合間。打ち合いを続けておく
+  // 点と点の合間。構え直して次を待つ
   async idle() {
-    await rallying(begin('idle'));
+    const live = begin('idle'); now = target = toss = null; ball.hide(); H.mood = R.mood = 'focus'; for (const p of [H, R]) { p.hit = null; p.swing('fore', -9); }
+    while (live()) { home(H, rand(-1.6, 1.6)); home(R, rand(-1.6, 1.6)); await until(T + 1.8); }
   },
 
-  // 勝負どころ。選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m
+  // ふつうの1点。サーブから決着まで、寄らずに見せて done を返す
+  async point({ server, ad, strokes }) {
+    const live = begin('idle'), p = server === 'me' ? H : R, spot = footing(p, 'serve', tossAt(p, ad)), other = V(-court1(p, ad) * 3.2, 0, p === H ? 12.8 : -12.8);
+    now = target = null; place(p === H ? spot : other, p === H ? other : spot); await exchange(strokes, { ad, live, plain: true }); if (live()) post('done');
+  },
+
+  // 勝負どころ。サーブから始め、選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m
   async moment(m) {
-    const live = begin('rally'), g = H.hand, c = V(-m.me[0] * g, 1, -m.me[1]), r = V(-m.foe[0] * g, 1, -m.foe[1]);     // 左利きは、左右を入れ替えて同じ場面にする
-    now = { c }; target = null; T = 0; title(m.title, m.score);
-    if (m.turn === 'serving') {
-      c.set(-m.me[0] * g, OFF.serve[2].y * H.tall, -11.6); place(footing(H, 'serve', c), r.clone().setY(0)); view = 'intro'; now.hit = 2.1; now.kind = 'serve'; strike(H, 'serve', c, now.hit); H.gt = 0;
-      toss = { t0: now.hit - .82, t1: now.hit, c, s: 1 }; await until(1.0); if (!live()) return; untitle(); view = 'serve'; await until(1.62);
+    const serving = m.turn === 'serving', receiving = m.turn === 'receiving', p = m.server === 'me' ? H : R, far = court1(p, m.ad);
+    // サーブの左右は得点で決まる。打ち合いの場面だけ、左利きは左右を入れ替えて同じ場面にする
+    const x = (v, s) => serving || receiving ? s * Math.abs(v) : -v * H.hand, c = V(x(m.me[0], -far), 1, -m.me[1]), r = V(x(m.foe[0], -far), 1, -m.foe[1]);
+    const live = begin(p === H && !m.second ? 'intro' : 'rally'), spot = footing(p, 'serve', tossAt(p, m.ad)), ready = serving ? r.clone().setY(0) : receiving ? V(c.x * .7, 0, -13) : V(-far * 3.2, 0, p === H ? 12.8 : -12.8);
+    now = target = null; place(p === H ? spot : ready, p === H ? ready : spot); title(m.title, m.score); wait(1400).then(() => { if (live()) untitle(); });
+    if (m.second) { const s1 = { mine: p === H, serve: true, end: 'net' }, at1 = await serveUp(p, m.ad, live); if (!live()) return; pop(p, 1); await last1(s1, at1, live, { plain: true, fault: true }); if (!live()) return; }
+    if (serving) {
+      const hit = T + 2; ball.hide(); now = { c: tossAt(H, m.ad), hit, kind: 'serve', box: -far }; strike(H, 'serve', now.c, hit); H.gt = T + .3; toss = { t0: hit - .82, t1: hit, c: now.c, s: 1 };
+      await until(hit - 1.1); if (!live()) return; view = 'serve'; await until(hit - .48);
     } else {
-      let t;
-      if (m.turn === 'receiving') {
-        const s = V(r.x, OFF.serve[2].y * R.tall, 11.6); place(V(c.x * .7, 0, -13), footing(R, 'serve', s)); strike(R, 'serve', s, 1.9); R.gt = 0; toss = { t0: 1.08, t1: 1.9, c: s, s: -1 };
-        await until(1.2); if (!live()) return; untitle(); await until(1.9); if (!live()) return; toss = null; pop(R, 1); t = pass(s, c, { d: 1.0, serve: true, h: .1 }); home(R);
-      } else {
-        const a = V(-sign(c.x) * 1.2, 1, -12.4); place(V(a.x + .6, 0, -12.8), V(r.x * .3, 0, Math.min(12.6, r.z + 3))); strike(H, 'fore', a, .9);
-        await until(.9); if (!live()) return; pop(H); t = pass(a, r, { h: 1.2 }); strike(R, kindFor(R, r), r, t); home(H, 0);
-        await until(Math.min(t, 1.5)); if (!live()) return; untitle(); await until(t); if (!live()) return; pop(R); t = pass(r, c, { d: 1.5, h: 1.1 }); R.goal = V(r.x * .9, 0, r.z); R.gt = T + 1;
-      }
-      now.hit = t; now.kind = c.x * g < 0 ? 'fore' : 'back'; strike(H, now.kind, c, t); await until(t - .36);
+      // 相手の最後の1打が c に来る。その前に、相手は r から打つ
+      const on = (mine, serve = false) => ({ mine, serve, end: 'on' }), list = receiving ? [on(false, true)] : [on(p === H, true)]; if (!receiving) { while (list.length < (m.long ? 5 : 3) || list.at(-1).mine) list.push(on(!list.at(-1).mine)); }
+      const n = list.length; if (p === H) wait(1700).then(() => { if (live() && view === 'intro') view = 'rally'; });
+      await exchange(list, { ad: m.ad, live, plain: true, pause: true, goals: receiving ? { 0: c } : { [n - 2]: r, [n - 1]: c }, stay: receiving ? null : V(r.x * .9, 0, r.z) });
     }
-    if (!live()) return; scale = .03; if (view !== 'serve') view = 'choice'; post('ask');
+    if (!live()) return; untitle(); scale = .03; if (view !== 'serve') view = 'choice'; post('ask');
   },
   // 選びかけの打ち方の狙いを見せる
-  aim(shot) { if (!now) return; target = aimOf(shot, now.c); aim.show(now.c, target.b, clear(now.c, target.b, target.h)); },
+  aim(shot) { if (!now) return; target = aimOf(now.kind === 'serve' && !SERVES.has(shot) ? 'spinServe' : shot, now.c); aim.show(now.c, target.b, clear(now.c, target.b, target.h)); },
 
   // 選んだ打ち方を、決着まで演じる
   async hit({ shot, name, hot, won, strokes }) {
     if (!now) { stage.finish(won); return; }
-    const m = now, my = ++token, live = () => my === token, net = NET.has(shot), serve = m.kind === 'serve', tgt = aimOf(shot, m.c); waits = []; aim.hide(); untitle(); say('');
-    if (BACK.has(shot)) m.kind = 'back';
-    // 1. 目に寄る → 2. 横からゆっくり振り抜く → 3. 当たる瞬間で止める（決め技はここで大きな絵）
-    H.mood = 'focus'; H.gaze = 0; await closeup('eyes', 360, live, .012); if (!live()) return;
-    // 顔に寄っているあいだに、選んだ打ち方の姿勢と立ち位置へ替える
-    const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y, H.tall).dy); }
-    view = serve ? 'toss' : 'swing'; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; scale = serve ? .72 : .6; if (hot) rays(true);
-    await until(m.hit - .1); if (!live()) return; scale = .3; await until(m.hit); if (!live()) return;
-    toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.sweat(skull(H)); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;
-    if (hot) { flash(); title(name); full(serve ? 'smash' : net ? 'volley' : m.kind === 'back' ? 'back' : 'impact', 'hot'); await wait(650); if (!live()) return; flash(); }
-    ball.hot = hot ? 1 : 0; R.split();
-    // 振り抜くところまで見せて、打ち合いの画面へ
-    const thru = async v => { view = serve ? 'toss' : 'swing'; clearCuts(); bars(true); post('cut1'); $('mini').hidden = true; scale = .8; await until(m.hit + .3); if (!live()) return; clearCuts(); untitle(); snap = true; scale = PACE; view = v; };
-    let from = m.c;
-    for (const [i, s] of strokes.entries()) {
-      const p = s.mine ? H : R, q = s.mine ? R : H; say(s.text);
-      if (i === strokes.length - 1) { await last1(s, from, SOFT.has(shot), live, i ? null : thru); break; }
-      let to, t; if (i) view = 'rally';
-      if (i === 0) {
-        to = beyond(from, tgt.b); const u = (tgt.b.z - from.z) / (to.z - from.z), d = Math.max(tgt.d / u, R.pos.distanceTo(to) / 6.2);
-        t = T + d; ball.fly(T, from, tgt.b, T + d * u, to, t, clear(from, tgt.b, tgt.h), .55);
-      } else {
-        const close = q === H && net; to = V(-sign(q.pos.x) * (close ? 1.4 : 2.7), close ? 1.15 : rand(.68, 1.4), q === R ? depth(.3, .3) : close ? -4.2 : -(won ? depth(.75, .1) : depth(.2, .65)));
-        t = pass(from, to, { d: Math.max(1.35, q.pos.distanceTo(to) / 5.6), h: 1.1 });
-      }
-      strike(q, kindFor(q, to), to, t); if (!i) { await thru('rally'); if (!live()) return; } if (p === H && net) { H.goal = V(H.pos.x * .4, 0, -7); H.gt = t; } else home(p);
-      await until(t); if (!live()) return; pop(q, q === H ? 1 : 0); H.mood = 'focus'; ball.hot = 0; from = to;
-    }
+    // サーブの場面でサーブでない決め技を選んだら、ふつうに入れて、次の自分の1打で見せる
+    const key = now.kind === 'serve' && !SERVES.has(shot) ? 2 : 0;
+    const my = ++token, live = () => my === token, net = NET.has(shot), ad = now.box < 0, first = now; waits = []; aim.hide(); untitle(); say('');
+    // 選んだ1打。当たるところまで見せて、狙った所と、振り抜きの見せ方を返す
+    const act = async () => {
+      const m = now, serve = m.kind === 'serve', tgt = aimOf(shot, m.c);
+      if (BACK.has(shot)) m.kind = 'back';
+      // 1. 目に寄る → 2. 横からゆっくり振り抜く → 3. 当たる瞬間で止める（決め技はここで大きな絵）
+      H.mood = 'focus'; H.gaze = 0; await closeup('eyes', 360, live, .012); if (!live()) return;
+      // 顔に寄っているあいだに、選んだ打ち方の姿勢と立ち位置へ替える
+      const form = FORM[shot]?.[m.kind] ?? (H.hit?.form ?? H.form); if (!serve) { H.pos.copy(footing(H, m.kind, m.c, form)); H.goal = H.pos.clone(); H.speed = 0; H.hit = null; H.swing(m.kind, m.hit - T, form, offset(form, m.c.y, H.tall).dy); }
+      view = serve ? 'toss' : 'swing'; orbit = 0; snap = true; bars(true); post('cut1'); $('mini').hidden = true; scale = serve ? .72 : .6; if (hot) rays(true);
+      await until(m.hit - .1); if (!live()) return; scale = .3; await until(m.hit); if (!live()) return;
+      toss = null; T = m.hit; H.hit = null; ball.hold(m.c); fx.sweat(skull(H)); fx.spark(m.c, hot ? 1.9 : 1.3); jolt = .3; sound.strike(hot ? 2 : 1, false, m.c.x); scale = .02; H.mood = hot ? 'shout' : 'grit'; await wait(hot ? 130 : 80); if (!live()) return;
+      if (hot) { flash(); title(name); full(serve ? 'smash' : net ? 'volley' : m.kind === 'back' ? 'back' : 'impact', 'hot'); await wait(650); if (!live()) return; flash(); }
+      ball.hot = hot ? 1 : 0; R.split();
+      // 振り抜くところまで見せて、打ち合いの画面へ
+      const thru = async v => { view = serve ? 'toss' : 'swing'; clearCuts(); bars(true); post('cut1'); $('mini').hidden = true; scale = .8; await until(m.hit + .3); if (!live()) return; clearCuts(); untitle(); snap = true; scale = PACE; view = v; };
+      return { tgt, thru };
+    };
+    if (key) { scale = PACE; view = 'rally'; await until(first.hit); if (!live()) return; toss = null; }
+    await exchange(strokes, { ad, live, from: first.c, key, act, net, soft: SOFT.has(shot) });
     if (live()) stage.finish(won);
   },
 

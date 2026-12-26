@@ -46,6 +46,9 @@ class _MatchScreenState extends State<MatchScreen> {
   Choice? _choice;
   Decision? _result;
   bool _gameEnded = false;
+
+  /// いま映している、ふつうの1点。
+  Point? _point;
   Set<Habit> _before = {};
 
   @override
@@ -75,10 +78,29 @@ class _MatchScreenState extends State<MatchScreen> {
     super.dispose();
   }
 
-  void _run() {
-    setState(() => _phase = _Phase.run);
+  /// サーブから決着まで1点を見せ、残りのゲームは得点だけで早く進める。
+  Future<void> _run() async {
     _timer?.cancel();
+    final p = _m.drawPoint();
+    setState(() {
+      _phase = _Phase.run;
+      _point = p;
+    });
+    if (p != null) {
+      await _stage.point({'server': p.server.name, 'ad': p.advantage, 'strokes': [for (final s in p.strokes) s.json]});
+      // 飛ばされていたら、もう得点に入っている
+      if (!mounted || _point != p) return;
+      setState(_settlePoint);
+    }
+    _check();
+    if (_m.moment != null || _m.winner != null) return;
+    _stage.idle();
     _timer = Timer.periodic(const Duration(milliseconds: 1100), (_) => _step());
+  }
+
+  void _settlePoint() {
+    if (_point case final p?) _m.settlePoint(p);
+    _point = null;
   }
 
   void _step() {
@@ -88,6 +110,7 @@ class _MatchScreenState extends State<MatchScreen> {
 
   void _skip() {
     setState(() {
+      _settlePoint();
       while (_m.moment == null && _m.winner == null) {
         _m.playGame();
       }
@@ -111,6 +134,10 @@ class _MatchScreenState extends State<MatchScreen> {
       'title': '${m.title}',
       'score': '${_m.scoreText} (${_m.pointText})',
       'turn': m.scene.turn.name,
+      'server': _m.server.name,
+      'ad': _m.advantage,
+      'second': m.scene.second,
+      'long': m.scene.long,
       'me': [m.scene.me.$1, m.scene.me.$2],
       'foe': [m.scene.foe.$1, m.scene.foe.$2],
     });
@@ -136,7 +163,7 @@ class _MatchScreenState extends State<MatchScreen> {
       'name': '${c.label}',
       'hot': c.special,
       'won': d.won,
-      'strokes': [for (final s in d.rally) {'text': '${s.text}', 'mine': s.mine, 'end': s.end.name}],
+      'strokes': [for (final s in d.rally) s.json],
     });
     if (!mounted) return;
     setState(() {
@@ -150,7 +177,6 @@ class _MatchScreenState extends State<MatchScreen> {
   void _continue() {
     setState(() => _result = null);
     if (_m.winner != null) return;
-    _stage.idle();
     _run();
   }
 
@@ -296,7 +322,13 @@ class _MatchScreenState extends State<MatchScreen> {
   List<Widget> _runPanel() => [
         ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 64),
-          child: Align(alignment: Alignment.bottomLeft, child: Text('${_m.lastCall}', style: bold(23, Colors.white).copyWith(height: 1.3))),
+          child: Align(alignment: Alignment.bottomLeft, child: Text(
+                  switch (_point?.server) {
+                    Side.me => tr('あなたのサーブ。', 'Your serve.'),
+                    Side.foe => tr('相手のサーブ。', 'Their serve.'),
+                    null => '${_m.lastCall}',
+                  },
+                  style: bold(23, Colors.white).copyWith(height: 1.3))),
         ),
         const SizedBox(height: 6),
         Text('${tr('${_m.foe.style.label}の型。', '${_m.foe.style.label} style. ')}${_m.opponent.intro}',

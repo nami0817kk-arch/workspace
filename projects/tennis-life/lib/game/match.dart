@@ -70,6 +70,14 @@ class Decision {
   final String score;
 }
 
+/// 勝負どころの合間に見せる、ふつうの1点。
+class Point {
+  const Point(this.server, this.advantage, this.won, this.strokes);
+  final Side server;
+  final bool advantage, won;
+  final List<Stroke> strokes;
+}
+
 /// 3セットの試合1つ。[playGame] を繰り返し呼ぶと、1ゲームずつ進む。
 /// 勝負どころで止まったら [moment] が入り、[choose] するまで進まない。
 class TennisMatch {
@@ -149,6 +157,9 @@ class TennisMatch {
 
   /// タイブレークは、1本目のあと2本ずつ交代する。
   Side get server => tiebreak && ((myPoints + foePoints + 1) ~/ 2).isOdd ? _server.other : _server;
+
+  /// サーブを打つのが左側（アドバンテージサイド）か。1点ごとに入れ替わる。
+  bool get advantage => (myPoints + foePoints).isOdd;
 
   String get pointText {
     if (tiebreak) return '$myPoints-$foePoints';
@@ -269,6 +280,21 @@ class TennisMatch {
     }
   }
 
+  /// 次の1点を決める。スコアは [settlePoint] まで動かない。勝負どころなら [moment] を入れて null。
+  Point? drawPoint() {
+    if (winner != null || moment != null) return null;
+    if (_momentNow() case final title?) {
+      moment = _makeMoment(title);
+      return null;
+    }
+    final won = _rng.nextDouble() < _myPointChance();
+    return Point(server, advantage, won, pointOf(won, server == Side.me, _rng));
+  }
+
+  void settlePoint(Point p) {
+    if (!_point(p.won ? Side.me : Side.foe)) lastCall = callOf(p.strokes);
+  }
+
   double _myPointChance() {
     double strength(Player p, Side s) => p.overall + (p.style.on(surface) + (trait?.on(p.style) ?? 0)) * .3 - _fatigue[s]! * .12;
     final serveEdge = switch (surface) { Surface.grass => .14, Surface.hard => .115, Surface.clay => .085 };
@@ -287,7 +313,7 @@ class TennisMatch {
     final m = moment;
     if (m == null || !m.choices.contains(c)) throw StateError('選べない打ち方');
     final won = _rng.nextDouble() * 100 < c.real;
-    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(c.shot, won, _rng));
+    return Decision(m.title, m.scene, c, won, '$scoreText ($pointText)', rallyOf(c.shot, won, _rng, turn: m.scene.turn, second: m.scene.second));
   }
 
   Decision settle(Decision d) {

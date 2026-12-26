@@ -36,6 +36,8 @@ class _Controller extends PlatformWebViewController {
   Future<void> runJavaScript(String js) async {
     calls.add(js);
     if (js.startsWith('stage.moment')) say('ask');
+    // ふつうの1点は、最後まで見る回と、途中で飛ばす回を交互に
+    if (js.startsWith('stage.point') && calls.where((c) => c.startsWith('stage.point')).length.isEven) say('done');
     if (js.startsWith('stage.hit') || js.contains('"kind":"lesson"')) say('done');
   }
 
@@ -117,6 +119,7 @@ void main() {
       final skip = find.text('勝負どころまで進める');
       await tap(skip.evaluate().isNotEmpty ? skip : find.byType(NextButton));
     }
+    expect(calls.where((c) => c.startsWith('stage.point')), isNotEmpty);
     await tap(find.text('大会へ戻る'));
     expect(find.byType(MatchScreen), findsNothing);
     while (find.text('年表に刻む').evaluate().isNotEmpty) {
