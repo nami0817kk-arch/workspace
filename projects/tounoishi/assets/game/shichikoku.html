@@ -32,7 +32,7 @@ button{font:inherit;color:inherit;background:none;border:0;text-align:left;paddi
 #nav button{flex:1;text-align:center;font-size:19px;font-weight:700;color:var(--sub);position:relative}#nav button+button{border-top:1px solid var(--ln)}#nav .on{background:var(--red);color:#fff6e2}
 #nav i{position:absolute;right:6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--hi)}
 #top{right:var(--sr);top:var(--st);height:40px;display:flex;align-items:center;gap:15px;padding:0 14px;font-size:15px;white-space:nowrap}#top b{font-size:19px;margin-left:5px;font-variant-numeric:tabular-nums}#top .y{color:var(--hi);font-size:17px;font-weight:700}#top .lo b{color:var(--hot)}
-#nx{right:var(--sr);bottom:var(--sb);width:236px;min-height:80px;background:var(--red);border:2px solid var(--hi);color:#fff6e2;text-align:center;font-size:22px;font-weight:700;line-height:1.3;padding:6px 10px}#ki{right:var(--sr);bottom:calc(var(--sb) + 92px);width:236px;min-height:48px;background:var(--pn);border:1px solid var(--gd);color:#fff6e2;text-align:center;font-size:17px;font-weight:700;line-height:1.25;padding:4px 8px}#ki small{display:block;font-size:13px;font-weight:400;color:var(--hi)}#ki:disabled{opacity:.7}.sm #ki{width:200px}
+#nx{right:var(--sr);bottom:var(--sb);width:236px;min-height:80px;background:var(--red);border:2px solid var(--hi);color:#fff6e2;text-align:center;font-size:22px;font-weight:700;line-height:1.3;padding:6px 10px}#ki{right:var(--sr);bottom:calc(var(--sb) + 92px);width:236px;min-height:48px;background:var(--pn);border:1px solid var(--gd);color:#fff6e2;text-align:center;font-size:17px;font-weight:700;line-height:1.25;padding:4px 8px}#ki small{display:block;font-size:13px;font-weight:400;color:var(--hi)}.i0{padding:26px 10px;text-align:center;color:var(--sub);font-size:15px}#ki:disabled{opacity:.7}.sm #ki{width:200px}
 #nx small{display:block;font-size:14.5px;font-weight:400}#nx.go{background:var(--pn);border-color:var(--gd)}
 #fl{left:calc(var(--sl) + 64px);bottom:var(--sb);max-width:calc(100% - var(--sl) - var(--sr) - 316px);padding:8px 13px;font-size:15.5px;line-height:1.5;border-left:5px solid var(--hi);pointer-events:none}
 /* 問いの札 */
@@ -549,7 +549,7 @@ var ASK={
  beg:function(e){var w=warOf(e.wid);return {h:nn(e.n)+'が、和議を求めてきた',s:cn(w.to)+'の囲みを解けば、金50を贈るという',c:w.to,O:[{x:'yes',b:'受ける',t:'兵を引く。1年は攻め合わない',n:'金 +50'},{x:'no',b:'断る',t:'このまま攻める',n:'城は「'+SHP[shape(w)]+'」'}]};},
  front:function(e){var f=G.F[G.me][e.e];return {h:nn(e.e)+'への備え',s:(f.g?nm(f.g):'将はいない')+'・兵 '+man(f.s)+'（向こうの兵 '+man((G.F[e.e][G.me]||{s:0}).s)+'）　都の本軍 '+man(me().ar),c:fBase(G.me,e.e),O:[{x:'gen',g:f.g,b:f.g?'将を替える':'将を置く',t:'',n:f.g?whereS(f.g):'いまは、だれもいない',d:cmds().length||f.g?'':'出せる将がいない'},{x:'up',b:'兵を増やす',t:'本軍から 5,000',n:'',d:sieged(G.me,e.e)?'囲まれている。援軍を送る':me().ar<5000?NOA:''},{x:'dn',b:'兵を減らす',t:'本軍へ 5,000',n:'',d:sieged(G.me,e.e)?'囲まれている':f.s<5000?'兵が少ない':''}]};},
  fgen:function(e){var f=G.F[G.me][e.e],v=function(g){return ld(g)*(ty(g)=='mamo'?1.2:1);};return {h:nn(e.e)+'への備えを、だれに任せる？',s:'守りの名手は、守る戦で強い',c:fBase(G.me,e.e),O:cmds().sort(function(a,b){return v(b)-v(a);}).map(function(g){return genO(g,'統率 '+ld(g));}).concat(f.g?[{x:'none',b:'都に戻す',t:nm(f.g)+'を呼び戻す',n:''}]:[])};},
- gen:function(e){var g=e.g,p=G.P[g],w=where(g),c=giftC(g),N=me(),K=kins(g);return {h:nm(g)+'（'+(isUp(g)?ttl(g):JW[job(g)])+'）',s:(K.length?['恨み','張り合い','親しい'].map(function(k){var L=K.filter(function(x){return kW(g,x)==k;});return L.length?k+'：'+L.map(nm).join('・')+'。':'';}).join('')+'　':'')+ykW(g)+GEN[g].b,c:N.cap,O:[{x:'gold',b:'金30を与える',t:'機嫌がよくなる',n:'',d:N.g<30?NOG:''},{x:'rk',b:p.rk>1?rkN(g,2):rkN(g,p.rk+1)+'に任じる',t:'喜ぶが、ほかの将がうらやむ',n:p.rk<2&&foes(g).length?foes(g).slice(0,2).map(nm).join('・')+'との仲は、悪くなる':'',d:p.rk>1?'いちばん上の位':p.mr<(p.rk?70:25)?'手柄が足りない':''},{x:'give',b:c?cn(c)+'を与える':'城を与える',t:'よく従うが、力をつける',n:c?giftN(g,c):'',d:c?'':'与える城が無い'}].concat(w&&w.k=='pm'?{x:'unpm',b:'宰相をやめさせる',t:'機嫌が下がる',n:''}:job(g)=='bu'?[]:{x:'pm',b:'宰相にする',t:'政務 '+GEN[g].st[3]+(N.pm?'（いまの'+nm(N.pm)+'は '+GEN[N.pm].st[3]+'）':''),n:'',d:w?'役目がある':''}).concat(foes(g).slice(0,1).map(function(r){return {x:'mend',r:r,b:'仲を取りもつ',t:nm(r)+'と、酒の席をもうける',n:'金20'+(kW(g,r)=='恨み'?'。一度では、恨みは消えない':''),d:mendWhy(g,r)};}),isUp(g)?{x:'uw',b:'付く大将を替える',t:'いまは、'+nm(wi(g))+'の下',n:'大将が勝つと、力が伸びる'}:[]).filter(function(o){return !isUp(g)||/^(gold|uw|mend)$/.test(o.x);})};},
+ gen:function(e){var g=e.g,p=G.P[g],w=where(g),c=giftC(g),N=me(),K=kins(g);return {h:nm(g)+'（'+(isUp(g)?ttl(g):JW[job(g)])+'）',s:(K.length?['恨み','張り合い','親しい'].map(function(k){var L=K.filter(function(x){return kW(g,x)==k;});return L.length?k+'：'+L.map(nm).join('・')+'。':'';}).join('')+'　':'')+ykW(g)+inS1(g)+GEN[g].b,c:N.cap,O:[{x:'gold',b:'金30を与える',t:'機嫌がよくなる',n:'',d:N.g<30?NOG:''},{x:'rk',b:p.rk>1?rkN(g,2):rkN(g,p.rk+1)+'に任じる',t:'喜ぶが、ほかの将がうらやむ',n:p.rk<2&&foes(g).length?foes(g).slice(0,2).map(nm).join('・')+'との仲は、悪くなる':'',d:p.rk>1?'いちばん上の位':p.mr<(p.rk?70:25)?'手柄が足りない':''},{x:'give',b:c?cn(c)+'を与える':'城を与える',t:'よく従うが、力をつける',n:c?giftN(g,c):'',d:c?'':'与える城が無い'}].concat(w&&w.k=='pm'?{x:'unpm',b:'宰相をやめさせる',t:'機嫌が下がる',n:''}:job(g)=='bu'?[]:{x:'pm',b:'宰相にする',t:'政務 '+GEN[g].st[3]+(N.pm?'（いまの'+nm(N.pm)+'は '+GEN[N.pm].st[3]+'）':''),n:'',d:w?'役目がある':''}).concat(foes(g).slice(0,1).map(function(r){return {x:'mend',r:r,b:'仲を取りもつ',t:nm(r)+'と、酒の席をもうける',n:'金20'+(kW(g,r)=='恨み'?'。一度では、恨みは消えない':''),d:mendWhy(g,r)};}),isUp(g)?{x:'uw',b:'付く大将を替える',t:'いまは、'+nm(wi(g))+'の下',n:'大将が勝つと、力が伸びる'}:[]).filter(function(o){return !isUp(g)||/^(gold|uw|mend)$/.test(o.x);})};},
  nat:function(e){var n=e.n,N=G.N[n],p=pact(n,G.me),v=subWhy(n),st=N.vas==G.me?'あなたに従っている　':p?(p.k=='ally'?'結んでいる':'攻め合わない約束')+'・あと'+(p.t-G.t)+'か月　':'';
   return {h:nn(n),s:st+'城 '+cities(n).length+'・兵 '+man(troops(n))+'・仲 '+relW(rel(n,G.me)),c:N.cap,O:N.vas==G.me?[ESC]:[p?{x:'cut',b:'約束を破る',t:'攻められるようになる',n:'ほかの国の信用も下がる'}:{x:'shi',b:'使者を送る',t:atWar(n,G.me)?'和議・贈り物・よその国を攻めさせる':'結ぶ・贈り物・よその国を攻めさせる',n:'',d:bunI().length?'':'都に文官がいない'},{x:'kan',b:'間者を放つ',t:'将を外させる・大臣を抱き込む',n:'',d:bunI().length?'':'都に文官がいない'},{x:'sub',b:'従わせる',t:v||'戦わずに、天下の一つにする',n:v?'':'応じる見込みが高い',d:v?'まだ早い':''},ESC]};}
 };
@@ -559,7 +559,7 @@ function ask(e){var a=ASK[e.k](e);if(!a.O.length)a.O=[Object.assign({},ESC,{t:a.
 // ---------- 答えを実行する。戻り値は次に開く問い（無ければ null） ----------
 function giveC(g,c){G.C[c].ld=g;G.P[g].ff.push(c);G.P[g].gc=G.t;mood(g,GEN[g].w=='ku'?34:26);log(cn(c)+'を'+nm(g)+'に与えた');if((G.P[g].yk||{}).k=='c')ykOk(g);}
 function giveG(g,v,m){var p=G.P[g],k=p.gl!=null&&G.t-p.gl<12?.5:1,w=GEN[g].w;me().g-=v;p.gl=p.gc=G.t;mood(g,m*k*(w=='ku'?1.3:w=='gi'?.8:1));}
-function order(g){var ok=rnd()<obey(g);if(g)mood(g,GEN[g].w=='gi'?-5:-3,'戦に口を出される');return ok;}
+function order(g,v){var ok=rnd()<obey(g)-(v||0);if(g)mood(g,GEN[g].w=='gi'?-5:-3,'戦に口を出される');return ok;}
 function refuse(w,g){w.dis=1;flash(nm(g)+'は、命に従わなかった。「将、軍に在れば、君命も受けざる所あり」',w.to);}
 function endWith(n,m){G.W.slice().forEach(function(w){if(w.a==G.me&&w.d==n||w.a==n&&w.d==G.me)endWar(w);});if(m)setPact(n,G.me,'truce',m);}
 function peace(n){me().g-=30;if(rnd()<peaceP(n)){endWith(n,12);flash(nn(n)+'と和議を結んだ。1年は攻め合わない',G.N[n].cap);log(nn(n)+'と和議を結んだ');}else flash(nn(n)+'は、和議に応じなかった',G.N[n].cap);}
@@ -647,11 +647,11 @@ function siege(x,r){var P=PL[x.p],t=ty(x.g),d=ty(x.dg),W=1+x.w/100*1.25*(t=='shi
  if(x.p=='naiou'&&x.pm>0&&!x.nf){var v=r(),c=.11+(t=='saku'?.04:0)-(d=='mamo'||d=='saku'?.05:0)+(x.dg?GEN[x.dg].w=='ku'?.12:0:.05);if(v<c){h=ko1>.8?200:45;x.y='naiou';if(ko1<=.8)x.nf=1;}else if(v>.86){x.nf=1;la+=x.s*.05;}}
  if(x.p=='mizu'&&x.pm<3&&r()<clamp(.95-ko1,0,.5)){x.pm=-1;la+=x.s*.06;}
  if(x.p=='mizu'&&x.pm>=3&&!win){h+=34;ls+=x.ds*.08;x.y='mizu';}
- if(x.p=='sasoi'&&!x.lr){if(r()<LURE[d]+(t=='haya'||t=='saku'?.06:0)){x.lr=1;ls+=x.ds*.62;h+=28;x.y='sasoi';}else{x.lr=-1;la+=x.s*.08;}}
+ if(x.p=='sasoi'&&!x.lr){if(r()<LURE[d]-.2*(x.rd||0)+(t=='haya'||t=='saku'?.06:0)){x.lr=1;ls+=x.ds*.62;h+=28;x.y='sasoi';}else{x.lr=-1;la+=x.s*.08;}}
  x.s=Math.max(0,x.s-la);x.ds=Math.max(0,x.ds-ls);x.hp-=h;x.m++;x.pm++;x.mn++;x.k=k;return x;}
 function giveUp(x){var slow=x.p=='kako'||x.p=='naiou'&&!x.nf||x.p=='mizu';return x.s<2500||x.m>14||x.s<x.s0*.45&&x.k<.95||x.m>4&&x.k<(slow?.16:.36);}
-function wstate(a,g,s,c,p){var d=G.C[c].o,f=G.F[d][a]||{s:0,g:null};return {g:g,dg:f.g,s:s,s0:s,ds:f.s,hp:100,st:kuraC(c),m:0,pm:0,mn:G.t+trip(a,c,g),w:wallC(c),w0:CITY0[c].w,b:wallB(a,c),ma:mf(a,g),md:mf(d,f.g)*unite(a,d),p:p,rs:0,k:1};}
-function xOf(w){var f=G.F[w.d][w.a]||{s:0,g:null},dg=w.hg&&(!f.g||ld(w.hg)>ld(f.g))?w.hg:f.g;return {g:w.g,dg:dg,s:w.s,s0:w.s0,ds:f.s+w.rs,hp:w.hp,st:w.st,m:w.m,pm:w.pm,mn:G.t,w:wallC(w.to),w0:CITY0[w.to].w,b:wallB(w.a,w.to),ma:mf(w.a,w.g)*(w.kg?1.15:1),md:mf(w.d,dg)*unite(w.a,w.d),p:w.p,dp:w.dp,sort:w.sort,k:w.k,rs:w.rs,nf:w.nf,lr:w.lr};}
+function wstate(a,g,s,c,p){var d=G.C[c].o,f=G.F[d][a]||{s:0,g:null};return {g:g,dg:f.g,s:s,s0:s,ds:f.s,hp:100,st:kuraC(c),m:0,pm:0,mn:G.t+trip(a,c,g),w:wallC(c),w0:CITY0[c].w,b:wallB(a,c),ma:mf(a,g)*(a==G.me?inM(g,f.g,p):1),md:mf(d,f.g)*unite(a,d)*(d==G.me?inM(f.g,g):1),p:p,rs:0,k:1,rd:a==G.me?inC(f.g,p):0};}
+function xOf(w){var f=G.F[w.d][w.a]||{s:0,g:null},dg=w.hg&&(!f.g||ld(w.hg)>ld(f.g))?w.hg:f.g;return {g:w.g,dg:dg,s:w.s,s0:w.s0,ds:f.s+w.rs,hp:w.hp,st:w.st,m:w.m,pm:w.pm,mn:G.t,w:wallC(w.to),w0:CITY0[w.to].w,b:wallB(w.a,w.to),ma:mf(w.a,w.g)*(w.kg?1.15:1)*(w.a==G.me?inM(w.g,dg,w.p):1),md:mf(w.d,dg)*unite(w.a,w.d)*(w.d==G.me?inM(dg,w.g,w.dp,1):1),rd:w.a==G.me?inC(dg,w.p):0,p:w.p,dp:w.dp,sort:w.sort,k:w.k,rs:w.rs,nf:w.nf,lr:w.lr};}
 function relP(p,c){return .22*(p=='dan'?ftN(c,'seki')?.6:.15:p=='kako'?1.15:1);}
 // 同じ計算を何度も回して数える（よその国の援軍が来る分も入れる）。画面には出さない
 function guess(a,g,s,c,n,x0,p){var d=G.C[c].o,win=0,ms=0,r=mul((G.sd+G.t*77+c.length*991)|0),i,rp;n=n||40;
@@ -662,12 +662,12 @@ function guess(a,g,s,c,n,x0,p){var d=G.C[c].o,win=0,ms=0,r=mul((G.sd+G.t*77+c.le
 function plansOf(g,c){var L=PLT[ty(g)].slice();if(CITY0[c].t=='river'&&(ty(g)=='shiro'||GEN[g].st[2]>=70))L.unshift('mizu');return L;}
 function amt(e){return Math.round(me().ar*(e.f||.75));}
 // 将は自分の策の中で、いちばんよいと信じるものを出す。知略の低い将ほど見立てを誤り、強気な将ほど早く言う
-function council(c,s){var S=[c,Math.floor(G.t/4)],used={},L=[];upIn(cmds().sort(function(a,b){return ld(b)-ld(a);}),2).slice(0,7).forEach(function(g){if(L.length>2)return;var t=ty(g),er=(1.15-GEN[g].st[2]/100)*.9,B=plansOf(g,c).filter(function(p){return !used[p];}).map(function(p){var r=guess(G.me,g,s,c,16,null,p);return {g:g,p:p,r:r,v:r.p+(hsh(S+g+p)-.5)*er};}),b=top1(B,function(x){return x.v;});if(!b)return;used[b.p]=1;b.m=Math.max(1,Math.round((b.r.m||6)*(t=='kyu'?.6:t=='mamo'||t=='ken'?1.2:1)*(GEN[g].w=='na'?.85:1)));if(b.p=='mizu')b.m=Math.max(4,b.m);L.push(b);});return L.sort(function(a,b){return byRk(a.g,b.g);});}
+function council(c,s){var fo=(G.F[G.C[c].o][G.me]||{}).g,S=[c,Math.floor(G.t/4)],used={},L=[];upIn(inIn(cmds().sort(function(a,b){return ld(b)-ld(a);}),fo),2).slice(0,7).forEach(function(g){if(L.length>2)return;var t=ty(g),er=(1.15-GEN[g].st[2]/100)*.9,B=plansOf(g,c).filter(function(p){return !used[p];}).map(function(p){var r=guess(G.me,g,s,c,16,null,p);return {g:g,p:p,r:r,v:r.p+(hsh(S+g+p)-.5)*er};}),b=top1(B,function(x){return x.v;});if(!b)return;used[b.p]=1;b.m=Math.max(1,Math.round((b.r.m||6)*(t=='kyu'?.6:t=='mamo'||t=='ken'?1.2:1)*(GEN[g].w=='na'?.85:1)));if(b.p=='mizu')b.m=Math.max(4,b.m);L.push(b);});return L.sort(function(a,b){return byRk(a.g,b.g);});}
 function recW(g){var r=G.P[g].rc;return r&&r[0]?'的中 '+r[1]+'／'+r[0]+'回':'';}
 // 手がかり: 3つは初めから、残りは間者で1つずつ（1年で古くなる）
 function spyN(c){var p=G.sp[c];return p&&p.t>G.t?p.n:0;}
-function clues(c){var z=CITY0[c],f=G.F[G.C[c].o][G.me]||{s:0,g:null},t=ty(f.g),w=wallC(c),s=kuraC(c),n=mole(G.C[c].o)?9:spyN(c),i=0;
- return [['守る兵','およそ '+man(Math.round((f.s+gar(z.w))/1000)*1000),1],['地の形',{river:'川沿い',mount:'山の中',forest:'森が深い',plain:'開けた平地'}[z.t]+(ftN(c,'seki')?'・関がある':''),1],['壁',w>=74?'高い':w>=50?'ふつう':'低い',1],['蓄え',s>=10?'一年近くもつ':s>=7?'半年はもつ':'少ない'],['守る将',f.g?nm(f.g)+'。'+({kyu:'血気にはやる',mamo:'めったに城を出ない',saku:'策を好み、だまされにくい',haya:'動きが速い'}[t]||'用心深い'):'名もない役人']].map(function(k){return {k:k[0],v:k[1],o:!!k[2]||i++<n};});}
+function clues(c){var z=CITY0[c],f=G.F[G.C[c].o][G.me]||{s:0,g:null},t=ty(f.g),w=wallC(c),s=kuraC(c),n=mole(G.C[c].o)?9:spyN(c),i=0,kn=inG(f.g);
+ return [['守る兵','およそ '+man(Math.round((f.s+gar(z.w))/1000)*1000),1],['地の形',{river:'川沿い',mount:'山の中',forest:'森が深い',plain:'開けた平地'}[z.t]+(ftN(c,'seki')?'・関がある':''),1],['壁',w>=74?'高い':w>=50?'ふつう':'低い',1],['蓄え',s>=10?'一年近くもつ':s>=7?'半年はもつ':'少ない'],['守る将',f.g?nm(f.g)+'。'+({kyu:'血気にはやる',mamo:'めったに城を出ない',saku:'策を好み、だまされにくい',haya:'動きが速い'}[t]||'用心深い'):'名もない役人']].map(function(k){return {k:k[0],v:k[1],o:!!k[2]||k[0]=='守る将'&&!!kn||i++<n};});}
 
 // ---------- 出陣・移動・終わり ----------
 function trip(a,c,g){return clamp(Math.round(km(G.N[a].cap,c)/330)+(ty(g)=='haya'&&!ftN(c,'seki')?0:1)+ftN(c,'seki'),1,4);}
@@ -702,7 +702,7 @@ function evOf(id){return G.E.some(function(e){return e.id==id;});}
 var WHY={kako:'蔵が尽き、城は戦えなくなった',naiou:'夜のうちに、内から門が開いた',mizu:'水に沈み、壁が崩れた',sasoi:'誘いに乗って出てきた敵を、外で討った',chikara:'力で壁を越えた',dan:'助けが来ず、城は孤立した'};
 var WHN={crumble:'兵を失いすぎた',long:'兵糧が続かなかった',yaki:'兵糧を焼かれた',gyaku:'自分の城が危うくなった'};
 function said(w,won){if(!w.g||w.a!=G.me||!w.say)return;var p=G.P[w.g],r=p.rc=p.rc||[0,0];r[0]++;if(won&&w.m<=w.say+1)r[1]++;}
-function retreat(w,why,calm){var c=w.to,d=w.d,f=G.F[d][w.a],g=w.g;log(nn(w.a)+'の軍が、'+cn(c)+'から引き揚げた'+(WHN[why]?'。'+WHN[why]:''));said(w,0);
+function retreat(w,why,calm){var c=w.to,d=w.d,f=G.F[d][w.a],g=w.g;log(nn(w.a)+'の軍が、'+cn(c)+'から引き揚げた'+(WHN[why]?'。'+WHN[why]:''));said(w,0);inRec(w,xOf(w).dg,d==G.me?1:0);
  if(w.a==G.me){if(g){mood(g,-4,'戦に勝てなかった');G.P[g].us=G.t;}me().wy=clamp(me().wy+6,0,100);if(why=='crumble')kgEnd(w,0);}
  if(d==G.me){flash(nn(w.a)+'の軍が、'+cn(c)+'から引き揚げた。'+(WHN[why]||'守り切った'),c);[f&&f.g,w.hg].forEach(function(k){if(k&&G.P[k]&&G.P[k].o==d){G.P[k].mr+=14;mood(k,6);}});bond([f&&f.g,w.hg,w.hd]);upWin([f&&f.g,w.hg]);upFind(f&&f.g||w.hg,c);}
  endWar(w);var P=PL[w.p]||{},risk=(w.p=='chikara'?.5:w.p=='sasoi'?.42:.18)*(w.s0&&why=='crumble'?1:.25);
@@ -711,7 +711,7 @@ function retreat(w,why,calm){var c=w.to,d=w.d,f=G.F[d][w.a],g=w.g;log(nn(w.a)+'�
 function disEv(w,won){if(w.dis&&w.a==G.me&&w.g)ev({k:'dis',g:w.g,c:w.to,won:won});}
 
 // ---------- 討たれる・捕まる ----------
-function takeG(g,n,c,dead){var p=G.P[g],o=p.o;off(g);p.buy=null;if(dead){p.ff.slice().forEach(unld);log(nm(g)+'（'+nn(o)+'）が、'+cn(c)+'で討たれた');if(o==G.me)ev({k:'lost',n:n,c:c,x:nm(g),im:GEN[g].im||g});else if(ld(g)>=70||n==G.me)flash(nn(o)+'の'+nm(g)+'が、'+cn(c)+'で討たれた',c);G.gone[g]=1;delete G.P[g];return;}
+function takeG(g,n,c,dead){var p=G.P[g],o=p.o;off(g);p.buy=null;if(dead){p.ff.slice().forEach(unld);log(nm(g)+'（'+nn(o)+'）が、'+cn(c)+'で討たれた');if(o==G.me)inKin(g);else if(n==G.me)inFate(g,'dead');if(o==G.me)ev({k:'lost',n:n,c:c,x:nm(g),im:GEN[g].im||g});else if(ld(g)>=70||n==G.me)flash(nn(o)+'の'+nm(g)+'が、'+cn(c)+'で討たれた',c);G.gone[g]=1;delete G.P[g];return;}
  p.cp={n:n,t:G.t};log(nm(g)+'（'+nn(o)+'）が、'+nn(n)+'に捕らえられた');if(o==G.me)ev({k:'held',g:g,n:n,c:c});else if(n==G.me)ev({k:'got',q:g,c:c});else if(ld(g)>=80)flash(nn(o)+'の'+nm(g)+'が、'+nn(n)+'に捕らえられた',c);}
 function free(g){var p=G.P[g];p.cp=null;p.us=G.t;}
 function capTick(){keys(G.P).forEach(function(g){var p=G.P[g],c=p.cp;if(!c)return;if(!cities(c.n).length||!cities(p.o).length){free(g);if(!cities(p.o).length)join(g,c.n!=p.o&&cities(c.n).length?c.n:one(alive()),45);return;}
@@ -722,7 +722,7 @@ function capTick(){keys(G.P).forEach(function(g){var p=G.P[g],c=p.cp;if(!c)retur
 // ---------- 城が落ちた ----------
 function unld(c){var l=G.C[c].ld;if(l&&G.P[l])G.P[l].ff=G.P[l].ff.filter(function(x){return x!=c;});G.C[c].ld=null;}
 function turn(c,o,raw){unld(c);G.C[c].o=o;G.C[c].raw=G.t+raw;G.C[c].job=null;}
-function fall(w,soft){var c=w.to,a=w.a,d=w.d,f=G.F[d][a],D=G.N[d],g=w.g,dg=xOf(w).dg,big1=D.cap==c,why=soft?'城は、戦わずに門を開いた':WHY[w.y||w.p];turn(c,a,w.y=='mizu'?48:soft?12:24);if(!soft){G.C[c].kabe=Math.max(0,ftN(c,'kabe')-1);if(w.y=='mizu')G.C[c].kura=0;}if(f)f.s*=.6;w.rs*=.6;D.ls=D.ls.concat(G.t);said(w,1);
+function fall(w,soft){var c=w.to,a=w.a,d=w.d,f=G.F[d][a],D=G.N[d],g=w.g,dg=xOf(w).dg,big1=D.cap==c,why=soft?'城は、戦わずに門を開いた':WHY[w.y||w.p];turn(c,a,w.y=='mizu'?48:soft?12:24);if(!soft){G.C[c].kabe=Math.max(0,ftN(c,'kabe')-1);if(w.y=='mizu')G.C[c].kura=0;}if(f)f.s*=.6;w.rs*=.6;D.ls=D.ls.concat(G.t);said(w,1);inRec(w,dg,a==G.me?1:0);
  if(g){G.P[g].mr+=Math.round(CITY0[c].d*.4+10);mood(g,5);G.P[g].us=G.t;}
  log(cn(c)+'が落ちた。'+nn(a)+'が'+nn(d)+'から奪う。'+why);endWar(w);
  if(a==G.me){G.sn='win';bond([g,w.hd]);upWin([g]);if(g)ev({k:'cap',c:c,g:g,y:why});else flash(cn(c)+'を取った。'+why,c);disEv(w,1);upFind(g,c);kgEnd(w,1);if(w.gs&&cities(w.gs).length&&w.gs!=d&&G.N[w.gs].vas!=G.me)ev({k:'wake',n:w.gs,c:c});}
@@ -733,7 +733,7 @@ function fall(w,soft){var c=w.to,a=w.a,d=w.d,f=G.F[d][a],D=G.N[d],g=w.g,dg=xOf(w
  relink();var F=G.F[a][d];if(a==G.me&&F&&F.s<3000){var s=Math.min(5000,G.N[a].ar*.3);F.s+=s;G.N[a].ar-=s;}} // 新しい国境に、少しだけ兵を残す
 function perish(d,a){log(nn(d)+'が滅んだ');var L=gens(d),out=[];G.N[d].ar=0;L.forEach(function(g){if(G.P[g].cp)G.P[g].cp=null;var o=rnd()<.45?a:one(alive());join(g,o,48);if(o==G.me)out.push(nm(g));});keys(G.N).forEach(function(n){if(G.N[n].vas==d)G.N[n].vas=null;});G.N[d].vas=null;
  var x=out.slice(0,4).join('・')+(out.length>4?'ら':'');flash(a==G.me?nn(d)+'を滅ぼした'+(x?'。'+x+'が、あなたに仕える':''):nn(d)+'が、'+nn(a)+'に滅ぼされた'+(x?'。'+x+'が、逃れてきた':''),G.N[d].cap);}
-function join(g,o,m){off(g);var p=G.P[g];p.ff.slice().forEach(unld);p.o=o;p.m=m;p.ff=[];p.cp=null;p.rk=0;p.mr=Math.round(p.mr*.3);p.us=p.gc=G.t;p.wn=p.ov=p.sus=0;p.buy=null;p.why='';delete p.up;delete p.wi;delete p.yk;}
+function join(g,o,m){off(g);if(o==G.me&&G.P[g].o!=o)inFate(g,'join');var p=G.P[g];p.ff.slice().forEach(unld);p.o=o;p.m=m;p.ff=[];p.cp=null;p.rk=0;p.mr=Math.round(p.mr*.3);p.us=p.gc=G.t;p.wn=p.ov=p.sus=0;p.buy=null;p.why='';delete p.up;delete p.wi;delete p.yk;}
 // 役目から外す（戦の途中なら、名もない将が後を継ぐ）
 function off(g){var n=G.P[g].o,N=G.N[n];G.M=G.M.filter(function(m){return m.g!=g;});if(N.pm==g){N.pm=null;N.pw=0;}keys(G.F[n]).forEach(function(e){if(G.F[n][e].g==g)G.F[n][e].g=null;});G.W.forEach(function(w){if(w.g==g)w.g=null;if(w.hg==g)w.hg=null;if(w.rv&&w.rv.g==g)w.rv.g=null;});}
 // 国境が変わったら、向き合う軍を組み直す
@@ -744,7 +744,7 @@ function dcouncil(w){var f=G.F[G.me][w.a]||{},used={},L=[],G0=(f.g?[f.g]:[]).con
  G0.forEach(function(g){if(L.length>2)return;var at=g==f.g||g==w.hg,B=DPT[ty(g)].filter(function(p){return !used[p]&&(at||me().ar>=4000)&&!(DP[p].g>me().g);}),b=top1(B,function(p){return dpV(p,w)+(hsh(w.id+g+p)-.5)*(1.15-GEN[g].st[2]/100);});if(!b)return;used[b]=1;L.push({g:g,p:b,at:at});});
  if(!L.length)L.push({g:null,p:'komo',at:true});return L.sort(function(a,b){return a.g&&b.g?byRk(a.g,b.g):0;});}
 var HIKI={kyu:.75,haya:.6,'':.5,bun:.5,shiro:.45,ken:.35,saku:.35,mamo:.2};
-function dpP(p,w,g){var t=ty(g);return p=='hiki'?HIKI[ty(w.g)]+(t=='mamo'?.1:0):p=='yaki'?.42+(t=='saku'||t=='haya'?.12:0)-(ty(w.g)=='ken'?.12:0):p=='gyaku'?gyC(w)?.5-(ld(w.g)>=88?.12:0):.1:1;}
+function dpP(p,w,g){var t=ty(g);return (p=='komo'||p=='uchi'?0:-.12*inC(w.g,p,1))+(p=='hiki'?HIKI[ty(w.g)]+(t=='mamo'?.1:0):p=='yaki'?.42+(t=='saku'||t=='haya'?.12:0)-(ty(w.g)=='ken'?.12:0):p=='gyaku'?gyC(w)?.5-(ld(w.g)>=88?.12:0):.1:1);}
 function dpV(p,w){return p=='komo'?(kuraC(w.to)>7?.62:.4)+(G.t%12>5?.1:0):p=='uchi'?w.k>.9?.25:.5:dpP(p,w,null);}
 // 攻めてきた国の、手薄な城
 function gyC(w){return top1(reach(G.me).filter(function(c){return G.C[c].o==w.a;}),function(c){return CITY0[c].d-wallC(c);});}
@@ -759,8 +759,8 @@ function defGo(w,o){var g=o.g,s=0,ok,P=DP[o.p];w.dp=o.p;w.told=1;w.rep=w.m;w.sor
 function word(p){return p>=.75?'まず通る':p>=.5?'通りそう':p>=.3?'むずかしい':'望みは薄い';}
 var MORE={x:'more',b:'ほかの手',t:'引き揚げ・交代・和議',n:''};
 Object.assign(ASK,{
- atk:function(e){var c=e.c,s=amt(e),L=s<3000?[]:council(c,s);return {h:e.kg?'王が、'+cn(c)+'へ出る軍議':e.gs?nn(e.gs)+'と、'+cn(c)+'を攻める':cn(c)+'を攻める軍議',s:'',c:c,amt:s,plan:1,B:L.length?hands(e):[],O:L.map(function(x){var P=PL[x.p];return {g:x.g,p:x.p,m:x.m,b:nm(x.g),q:P.q(months(x.m)),t:P.a,n:(G.P[x.g].yk||{}).k=='t'?'約束の大将。外せば恨まれる':P.b,r:recW(x.g),d:P.g&&me().g<P.g?'金が足りない':''};}),none:s<3000?NOA:'出せる将がいない'};},
- gdef:function(e){var w=warOf(e.id),s=Math.round(me().ar*(e.f||.5)),L=dcouncil(w);return {h:cn(w.to)+'を守る軍議',s:nn(w.a)+(w.g?'の'+nm(w.g):'の軍')+' '+man(w.s)+'が'+(w.m?'囲んで'+w.m+'か月':'囲んだ'),c:w.to,id:w.id,amt:L.some(function(x){return !x.at;})?s:0,plan:1,B:hands(e),O:L.map(function(x){var P=DP[x.p];return {g:x.g,p:x.p,at:x.at,s:s,b:x.g?nm(x.g):'城の役人',q:P.q,t:P.a,n:P.b,r:x.at?'守備中':'都から '+man(s),d:P.g&&me().g<P.g?'金が足りない':''};})};},
+ atk:function(e){var c=e.c,s=amt(e),L=s<3000?[]:council(c,s),fo=(G.F[G.C[c].o][G.me]||{}).g;return {h:e.kg?'王が、'+cn(c)+'へ出る軍議':e.gs?nn(e.gs)+'と、'+cn(c)+'を攻める':cn(c)+'を攻める軍議',s:'',c:c,amt:s,plan:1,B:L.length?hands(e):[],O:L.map(function(x){var P=PL[x.p];return {g:x.g,p:x.p,m:x.m,b:nm(x.g),q:inQ(x.g,fo,P.q(months(x.m))),t:P.a,n:inN(x.g,fo,x.p,P.b),r:recW(x.g),d:P.g&&me().g<P.g?'金が足りない':''};}),none:s<3000?NOA:'出せる将がいない'};},
+ gdef:function(e){var w=warOf(e.id),s=Math.round(me().ar*(e.f||.5)),L=dcouncil(w);return {h:cn(w.to)+'を守る軍議',s:nn(w.a)+(w.g?'の'+nm(w.g):'の軍')+' '+man(w.s)+'が'+(w.m?'囲んで'+w.m+'か月':'囲んだ'),c:w.to,id:w.id,amt:L.some(function(x){return !x.at;})?s:0,plan:1,B:hands(e),O:L.map(function(x){var P=DP[x.p];return {g:x.g,p:x.p,at:x.at,s:s,b:x.g?nm(x.g):'城の役人',q:inQ(x.g,w.g,P.q),t:P.a,n:inN(x.g,w.g,x.p,P.b,1),r:x.at?'守備中':'都から '+man(s),d:P.g&&me().g<P.g?'金が足りない':''};})};},
  rep:function(e){var w=warOf(e.id),y=e.y,g=w.g,N=me(),T=function(b,a,c){return {x:'',k:1,b:b,t:a,n:c};},ST={x:'storm',b:'総攻めを命じる',t:'早く決まるかもしれない',n:'兵を多く失う。'+(obey(g)<.8?'背くかもしれない':'将の命も危うい')},HP={x:'help',b:'本軍を送る',t:'都から '+man(Math.min(10000,N.ar))+'を足す',n:'都が手薄になる',d:N.ar<4000?NOA:''},BK={x:'back',b:'引き揚げる',t:'将も兵も、無事に戻る',n:'ここまでの戦が無駄になる'},KA={x:'kako',b:'囲みに切り替える',t:'兵を失いにくくなる',n:'長くかかる'};
   var Y={relief:['敵の援軍が来る',nn(w.d)+'の援軍 '+man(w.rv?w.rv.s:0)+(w.rv&&w.rv.g?'（'+nm(w.rv.g)+'）':'')+'が、来月には着く','囲みは解きませぬ。迎え撃ちます',[T('任せる','いまの策を続ける','敵が増え、苦しくなる'),ST,Object.assign({},HP,{t:'都から '+man(Math.min(10000,N.ar))+'で、援軍の道をふさぐ'}),MORE]],
    caught:['密使が捕まった','城の中の味方が、見つかってしまった','こうなれば、囲んで待つほかありませぬ',[T('任せる','囲んで、食料が尽きるのを待つ','長くかかる'),{x:'again',b:'もう一度さぐる',t:'まだ、付く者がいるかもしれない',n:'金50',d:N.g<50?NOG:''},ST,MORE]],
@@ -794,14 +794,14 @@ Object.assign(DO,{
   if(x=='help'){s=Math.min(10000,N.ar);N.ar-=s;w.s+=s;w.s0+=s;if(w.rv)w.rv.s*=.4;w.ev.crumble=0;if(g)mood(g,3);flash(cn(w.to)+'へ、本軍 '+man(s)+'を送った',w.to);return;}
   if(x=='again'){N.g-=50;w.nf=0;w.pm=0;w.ev.caught=0;flash('もう一度、城の中へ人を入れた',w.to);return;}
   if(x=='yield'){if(rnd()<yieldP(w)){if(e.y=='dam')N.h=clamp(N.h+3,0,100);fall(w,1);}else{flash(cn(w.to)+'は、降ろうとしない',w.to);if(e.y=='dam'){w.pm=1;w.ev.dam=0;}}return;}
-  if(!w.kg&&!order(g)){refuse(w,g);return;}
+  if(!w.kg&&!order(g,x=='back'&&inR(g,xOf(w).dg)?.3:0)){refuse(w,g);return;}
   if(x=='back'){w.dis=0;flash(nm(g)+'は、兵を引いた',w.to);retreat(w,'',1);}else{setP(w,x=='storm'?'chikara':'kako');flash(nm(g)+'は、命に従い、'+(x=='storm'?'総攻めを始めた':'城を囲んだ'),w.to);}},
- rep2:function(e,o,x){var w=warOf(e.id);if(x=='swap')return {k:'swap',id:e.id,up:e};if(x=='peace')return peace(w.d);if(w.kg||order(w.g)){w.dis=0;flash(nm(w.g)+'は、兵を引いた',w.to);retreat(w,'',1);}else{refuse(w,w.g);w.stay=1;}},
+ rep2:function(e,o,x){var w=warOf(e.id);if(x=='swap')return {k:'swap',id:e.id,up:e};if(x=='peace')return peace(w.d);if(w.kg||order(w.g,inR(w.g,xOf(w).dg)?.3:0)){w.dis=0;flash(nm(w.g)+'は、兵を引いた',w.to);retreat(w,'',1);}else{refuse(w,w.g);w.stay=1;}},
  swap:function(e,o){var w=warOf(e.id),g=w.g;if(g&&!w.kg&&rnd()>obey(g)+.25){refuse(w,g);mood(g,-16,'大将を外されかけた');return;}w.g=o.g;w.dis=0;w.say=0;setP(w,PLT[ty(o.g)][0]);w.ev={};G.P[o.g].us=G.t;if(g)mood(g,-24,'大将を外された');flash(nm(g)+'に代わり、'+nm(o.g)+'が大将になった。策は「'+PL[w.p].n+'」',w.to);},
  def:function(e,o,x){var w=warOf(e.id),g=xOf(w).dg;w.rep=w.m;w.told=1;if(x=='help')return {k:'help',id:e.id,up:e};if(x=='peace')return peace(w.a);if(!x){if(g)mood(g,2);return;}if(order(g)){w.sort=x=='sort';if(x=='hold')w.dp='komo';flash((g?nm(g):'城の兵')+'は、'+(w.sort?'打って出た':'城にこもった'),w.to);}else flash(nm(g)+'は、命に従わなかった',w.to);},
  help:function(e,o){var w=warOf(e.id),s=me().ar*.6;me().ar-=s;w.rs+=s;w.hg=o.g;G.P[o.g].us=G.t;flash(nm(o.g)+'が、'+cn(w.to)+'を助けに向かった',w.to);},
  got:function(e,o,x){var g=e.q,p=G.P[g],n=p.o;if(x=='woo'){if(rnd()<wooP(g)){join(g,G.me,58);flash(nm(g)+'が、あなたに仕えると誓った',me().cap);log(nm(g)+'が、あなたに仕えた');G.sn='win';}else{p.m=clamp(p.m-8,0,100);flash(nm(g)+'は、首を縦に振らない。しばらく留め置く',me().cap);}}
-  else if(x=='kill'){log(nm(g)+'を斬った');G.gone[g]=1;delete G.P[g];addRel(n,G.me,-30);me().h=clamp(me().h-5,0,100);flash(nm(g)+'を斬った',e.c);}
+  else if(x=='kill'){log(nm(g)+'を斬った');inFate(g,'kill');G.gone[g]=1;delete G.P[g];addRel(n,G.me,-30);me().h=clamp(me().h-5,0,100);flash(nm(g)+'を斬った',e.c);}
   else{free(g);if(x=='sell'){me().g+=60;addRel(n,G.me,5);}else{addRel(n,G.me,22);p.on=1;}flash(nm(g)+'を、'+nn(n)+'へ返した',G.N[n].cap);}},
  held:function(e,o,x){var g=e.g;if(x=='pay')me().g-=60;else if(x=='city'){turn(o.cc,e.n,12);dropWars();relink();me().h=clamp(me().h-4,0,100);}if(x!='wait'){free(g);mood(g,18);flash(nm(g)+'が、戻ってきた',me().cap);}},
  lost:function(e,o,x){if(x=='bury'){me().g-=20;gens(G.me).forEach(function(g){if(!G.P[g].cp)mood(g,4);});}else if(x=='vow'){me().wy=clamp(me().wy-8,0,100);addRel(e.n,G.me,-25);}},
@@ -1029,13 +1029,13 @@ ASK.gd0=function(){var E=gdE(),L=gdG(),n=E.length;return {h:'国境を、どう�
  {x:'all',b:'どの国境も同じに',t:'国ごとに、兵 '+man(gdS('all',0,n)),n:'とくに強い所はない'},
  {x:'no',b:'都に集めておく',t:'国境は、城の役人だけで守る',n:'攻めやすいが、攻められるともろい'}]};};
 DO.gd0=function(e,o,x){guard0(x);};
-// 王の一手: 王が自分から打つ手。3か月に1つ。自ら出陣する／他国と攻める／人を探す・引き抜く／将と約束する。数字は遊びの釣り合いのための仮の値。
+// 王の一手: 王が自分から打つ手。月に1つ。自ら出陣する／他国と攻める／人を探す・引き抜く／将と約束する。数字は遊びの釣り合いのための仮の値。
 // 手の元（史記）: 王が自ら動く=73 秦王が河内へ行く／国どうしで一緒に攻める=43 龐煖・77 信陵君
 // G.ite 次に打てる月 / 戦の kg 王がいる・gs 一緒に攻めている国 / P.yk 約束 {k:'t' 次の大将・'c' 城, t 期限}
 function iteW(){return Math.max(0,(G.ite||0)-G.t);}
-function iteUse(){G.ite=G.t+3;}
+function iteUse(){G.ite=G.t+1;}
 function kgW(){return G.W.filter(function(w){return w.kg&&w.a==G.me;})[0];}
-function iteS(){var w=kgW();return w?'王は、'+cn(w.to)+'の戦場にいる':iteW()?'次は、'+iteW()+'か月後':'自分から動く';}
+function iteS(){var w=kgW();return w?'王は、'+cn(w.to)+'の戦場にいる':iteW()?'今月は、もう動いた':'自分から動く';}
 
 // ---------- 他国と一緒に攻める ----------
 function gasL(){var R=reach(G.me),L=[];alive().forEach(function(n){var N=G.N[n];if(n==G.me||!(N.vas==G.me||(pact(n,G.me)||{}).k=='ally')||N.ar<12000||G.W.some(function(w){return w.a==n;}))return;var T=reach(n).map(function(c){return G.C[c].o;});alive().forEach(function(d){if(T.indexOf(d)>=0&&R.some(function(c){return G.C[c].o==d;}))L.push({n:n,d:d});});});return L.sort(function(a,b){return gasP(b)-gasP(a);}).slice(0,4);}
@@ -1069,7 +1069,7 @@ EVN0.wake=function(e){return [nn(e.n)+'の使者','分け前を求めている']
 // 攻めごろの城から並べる
 function dokoL(e){var A=advise(),f=function(c){return !e.d||G.C[c].o==e.d;},L=A.filter(function(x){return f(x.c);});reach(G.me).filter(f).forEach(function(c){if(!L.some(function(x){return x.c==c;}))L.push({c:c,p:0});});return L.slice(0,5);}
 Object.assign(ASK,{
- ite:function(e){var no=me().ar<4000?NOA:!cmds().length?'出せる将がいない':!reach(G.me).length?'攻められる城がない':'';return {h:'王の一手',s:'王が、自分から動く。打てるのは、3か月に1つ',c:me().cap,O:[
+ ite:function(e){var no=me().ar<4000?NOA:!cmds().length?'出せる将がいない':!reach(G.me).length?'攻められる城がない':'';return {h:'王の一手',s:'王が、自分から動く。打てるのは、月に1つ',c:me().cap,O:[
   {x:'kg',b:'自ら出陣する',t:'兵が奮い立ち、将は命に背かない',n:'都が手薄。大敗すれば、民が離れる',d:no},
   {x:'gs',b:'他国と攻める',t:'結んだ国と、同じ敵を攻める',n:'来ないことも、分け前もある',d:no||(gasL().length?'':'一緒に攻められる国がない')},
   {x:'hi',b:'人を求める',t:'野に探す・敵の人を引き抜く',n:'金がかかる',d:me().g<30?NOG:''},
@@ -1094,6 +1094,39 @@ Object.assign(DO,{
 });
 // 王のいる戦の終わり
 function kgEnd(w,won){if(!w.kg||w.a!=G.me)return;var N=me();N.h=clamp(N.h+(won?4:-14),0,100);gens(G.me).forEach(function(g){mood(g,won?2:-5,'王の戦が、敗れた');});flash(won?'王みずからの勝ちに、都がわいている':'王が敗れて戻り、民の心が大きく離れた',N.cap);log(won?'王が自ら出て、'+cn(w.to)+'を取った':'王が自ら出た戦で、敗れた');}
+// 敵将との因縁: 名のある敵将と戦うたびに手口が分かり、向こうもこちらの策を覚える。数字は遊びの釣り合いのための仮の値。
+// G.I[敵将] n 戦った回数・w 勝ち・p 前の攻めの策・c 続けた回数・dp,dc 守りの策・r {自分の将: 戦った回数}（2 から因縁）・o 国
+function inG(g){return g&&(G.I||{})[g];}
+function inR(a,f){var i=inG(f);return !!i&&(i.r[a]||0)>1;}
+function inNamed(g){return !!g&&!/^u\d/.test(g)&&!!GEN[g]&&job(g)!='bun'&&ld(g)>=70;}
+// 続けて使って、読まれている度合い（0〜2）
+function inC(f,p,d){var i=inG(f);return i&&p&&i[d?'dp':'p']==p?Math.min(2,i[d?'dc':'c']):0;}
+function inM(a,f,p,d){var i=inG(f);return i?(i.n>1?1.05:1)*(inR(a,f)?1.08:1)*(1-.1*inC(f,p,d)):1;}
+// いま戦っている敵将。討たれた将の仇を決めるのに使う
+var FOE=null;
+function inRec(w,dg,won){FOE=null;var mine=w.a==G.me;if(!mine&&w.d!=G.me)return;var f=mine?dg:w.g,a=mine?w.g:dg;if(!inNamed(f)||w.m<1||!G.P[f])return;FOE=f;G.I=G.I||{};
+ var i=G.I[f]=G.I[f]||{n:0,w:0,c:0,dc:0,r:{}},p=mine?w.p0:w.dp,k=mine?'p':'dp',q=mine?'c':'dc';i.n++;if(won)i.w++;i.o=G.P[f].o;if(p){i[q]=i[k]==p?i[q]+1:1;i[k]=p;}
+ if(i.n<3)flash(nm(f)+'の手口が、'+(i.n>1?'また一つ':'少し')+'見えた',w.to);
+ if(a&&G.P[a]&&G.P[a].o==G.me){i.r[a]=(i.r[a]||0)+1;if(i.r[a]==2){flash(nm(a)+'と'+nm(f)+'に、因縁が生まれた',w.to);log(nm(a)+'と、'+nn(i.o)+'の'+nm(f)+'に、因縁が生まれた');}}}
+// 味方の将が討たれた: 親しい者は、討った敵将を仇とねらう
+function inKin(g){if(!FOE||!inG(FOE))return;kins(g).filter(function(x){return kv(g,x)<0&&job(x)!='bun';}).slice(0,2).forEach(function(x){G.I[FOE].r[x]=Math.max(2,G.I[FOE].r[x]||0);flash(nm(x)+'は、'+nm(FOE)+'を仇とねらう',me().cap);log(nm(x)+'が、'+nm(FOE)+'を仇とねらう');});}
+function inOf(f){var i=inG(f);return i?keys(i.r).filter(function(a){return i.r[a]>1&&G.P[a]&&G.P[a].o==G.me;}):[];}
+function inFoes(a){return keys(G.I).filter(function(f){return inR(a,f)&&G.P[f]&&G.P[f].o!=G.me;});}
+function inS1(a){var L=inFoes(a);return L.length?'因縁：'+L.slice(0,2).map(nm).join('・')+'。':'';}
+// 敵将が捕らえられ、斬られた／味方になった
+function inFate(f,k){inOf(f).forEach(function(a){if(k=='kill'){var g=GEN[a].w=='gi';mood(a,g?-6:7,'因縁の相手を、縄のまま斬った');}else if(k=='dead')mood(a,8);else clash(a,f,1.6);});}
+// 因縁のある将は、自分から軍議に名乗り出る
+function inIn(L,f){var g=L.filter(function(x){return inR(x,f);})[0];return g?[g].concat(L.filter(function(x){return x!=g;})):L;}
+function inQ(a,f,q){return inR(a,f)?nm(f)+'は、私が討ちます':q;}
+// 軍議の△の一行。大事なものを1つだけ
+function inN(a,f,p,b,d){return (G.P[a]&&(G.P[a].yk||{}).k=='t'&&!d)?'約束の大将。外せば恨まれる':inC(f,p,d)?'同じ策は、読まれているかも':inR(a,f)?'因縁の相手。退かぬかもしれぬ':b;}
+
+// ---------- 宿敵の画面 ----------
+var HB={kyu:'血気にはやる。誘いに乗りやすい',haya:'動きが速い。誘いに乗ることもある',ken:'用心深い。誘いは効きにくい',saku:'策を好む。誘いは見抜かれる',shiro:'城攻めがうまい。高い壁でも危うい',mamo:'めったに城を出ない。誘いは効かない'};
+function inH2(f){var t=ty(f);return GEN[f].w=='ku'?'金に弱い。内応が通りやすい':t=='mamo'||t=='saku'?'城の中まで目が届く。内応は通りにくい':'城の中の守りに、目立った癖はない';}
+function inS(){var L=keys(G.I).sort(function(a,b){return G.I[b].n-G.I[a].n;});if(!L.length)return '<p class="i0">まだ、名のある敵将とは戦っていない。戦うたびに、手口がここに残る</p>';
+ return '<div class="gl">'+L.map(function(f){var i=G.I[f],P=G.P[f],R=inOf(f),st=!P?'世を去った':P.o==G.me?'いまは、あなたの将':P.cp?nn(P.cp.n)+'に捕らえられている':nn(P.o)+'の将',rd=[['p','c',PL],['dp','dc',DP]].filter(function(x){return i[x[0]];}).map(function(x){return '「'+x[2][i[x[0]]].n+'」'+(i[x[1]]>1?i[x[1]]+'度続けた':'');});
+  return '<div class="gc c_'+job(f)+'">'+face(f)+'<span><b>'+nm(f)+'</b><small>'+st+'</small><br>'+i.n+'度戦い、'+i.w+'勝'+(i.n-i.w)+'敗<br><em>'+HB[ty(f)]+'</em>'+(i.n>1?'<br><em>'+inH2(f)+'</em>':'')+(rd.length?'<br>こちらの前の策 '+rd.join('・'):'')+(R.length?'<br><i>因縁 '+R.slice(0,2).map(nm).join('・')+'</i>':'')+'</span></div>';}).join('')+'</div>';}
 
 var KEY='shichi-save',$=document.getElementById('app'),U={v:'title',sv:null},S=.94;
 function col(n){return NAT[n].c;}
@@ -1211,7 +1244,7 @@ function relS(){var A=gens(G.me).sort(byRk),X={},s='',h='',out=0,E=[];
  keys(X).forEach(function(a){kins(a).forEach(function(b){if(X[b]&&a<b)E.push([a,b]);});});
  E.sort(function(a,b){return Math.abs(kv(a[0],a[1]))-Math.abs(kv(b[0],b[1]));}).forEach(function(e){var a=X[e[0]],b=X[e[1]],y=[0,100],q=a[1]==b[1]?(a[1]?100-34-Math.abs(a[0]-b[0])*1.2:34+Math.abs(a[0]-b[0])*1.2):50;s+=ln(kW(e[0],e[1]),'M'+a[0]+' '+y[a[1]]+'Q'+(a[0]+b[0])/2+' '+q+' '+b[0]+' '+y[b[1]]);});
  return '<div class="rk">'+keys(RC).map(function(k){return '<span><svg viewBox="0 0 30 8">'+ln(k,'M2 4H28')+'</svg>'+k+'</span>';}).join('')+'<small>'+(E.length?'顔を押すと、相手の名が出る':'いまは、目立った仲はない')+(out?'。ほかに'+out+'人':'')+'</small></div><div class="rm"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+s+'</svg>'+h+'</div>';}
-function manS(){var A=gens(G.me).sort(byRk);return '<div class="rt">'+['一覧','仲の図'].map(function(x,i){return B_('rel',i,x,'b'+((U.rl||0)==i?' on':''));}).join('')+'</div>'+(U.rl?relS():[['bu','武官','偉い順。軍を率いる'],['bun','文官','偉い順。宰相・使者・間者の元締めになる']].map(function(j){var L=A.filter(function(g){return side(g)==j[0];});return L.length?'<h2 class="jh h_'+j[0]+'">'+jobI(j[0])+j[1]+'<small>'+j[2]+'</small></h2><div class="gl">'+manL(L)+'</div>':'';}).join(''));}
+function manS(){var A=gens(G.me).sort(byRk);return '<div class="rt">'+['一覧','仲の図','宿敵'].map(function(x,i){return B_('rel',i,x,'b'+((U.rl||0)==i?' on':''));}).join('')+'</div>'+(U.rl==2?inS():U.rl?relS():[['bu','武官','偉い順。軍を率いる'],['bun','文官','偉い順。宰相・使者・間者の元締めになる']].map(function(j){var L=A.filter(function(g){return side(g)==j[0];});return L.length?'<h2 class="jh h_'+j[0]+'">'+jobI(j[0])+j[1]+'<small>'+j[2]+'</small></h2><div class="gl">'+manL(L)+'</div>':'';}).join(''));}
 function st3(g){var k=bst(g);return [3,4,2].filter(function(i){return i!=k;}).map(function(i){return ST5[i]+' '+GEN[g].st[i];}).join('・');}
 function manL(L){return L.map(function(g){var p=G.P[g],K=kins(g),b=job(g)=='bun';return B_('q','gen:'+g,'<div class="fr r'+(isPm(g)?3:p.rk)+'">'+face(g)+'<p>'+ttl(g)+'</p></div><span><b>'+nm(g)+'</b><small>'+(b?'<u>'+sW(g)+'</u>':'統率 '+ld(g))+'</small><br>'+(b?st3(g):TY[ty(g)][0]+'・'+obeyW(g))+'<br><em>機嫌 '+moodW(p.m)+'</em>'+K.slice(0,2).map(function(x){return '<i'+(kv(g,x)<0?' class="ok"':'')+'>'+kW(g,x)+' '+nm(x)+'</i>';}).join('')+(K.length>2?'<i>ほか'+(K.length-2)+'人</i>':'')+'<br>'+(isPm(g)?'国の中を進めている':whereS(g))+(p.ff.length?'<br>封地 '+p.ff.map(cn).join('・'):'')+'</span>','gc c_'+job(g)+(p.m<25||p.cp?' bad':''),!!p.cp);}).join('');}
 function natS(){var N=me(),i=income(G.me),c=cities(G.me);
