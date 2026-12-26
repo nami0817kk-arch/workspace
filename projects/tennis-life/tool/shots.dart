@@ -311,6 +311,19 @@ void main() {
       await events();
       await snap('9b_small_event');
       await shot('9c_small_next', s0, width: 320, height: 568);
+      final near = fresh()
+        ..year = 7
+        ..slot = 9;
+      for (final w in heartFolk) {
+        near.bonds[w.index] = 3;
+      }
+      await shot('h0_choose', near);
+      await shot('h0_small', near, width: 320, height: 568);
+      await shot('h1_word', fresh()
+        ..year = 9
+        ..slot = 2
+        ..love = Who.claire);
+      await shot('h2_talk', fresh()..talk = hearts.first, width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);
       await shot('7_care', fresh()..pain = Body.shoulder);
       await shot('8_out', fresh()

@@ -99,8 +99,8 @@ class _HeartViewState extends State<HeartView> {
       key: const ValueKey('heart'),
       back: [
         Backdrop({'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': s.bodyOf(_who), 'place': v.talk.place.name, 'pose': 'tHips', 'mood': 'warm', 'alone': true}, still: art('line')),
-        shade(.25),
-        sink(deepColor, .4, .7),
+        shade(.2),
+        sink(deepColor, .3, .58),
       ],
       top: SizedBox(width: double.infinity, child: Text(tr('25歳の冬・町の夜', 'The winter you are 25, at night'), style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
       bottom: [

@@ -318,7 +318,7 @@ const stage = window.stage = {
       guest(who, false); H.root.visible = false; if (!home) court.hold(1);
       const [x, y, z, a] = home ? [-.1, 0, -7.7, .1] : [-11.86, 1.84, 1.72, Math.PI / 2]; put(R, x, z, a, 'tPump', 'joy'); R.pos.y = y; R.goal.y = y;
       if (child) { const [k, girl] = child; young = girl === me.woman ? (girl ? her({ sex: 'woman' }) : foe_) : girl ? HERO.woman ??= newWoman() : HERO.man; if (young === R || young === H) young = null; else { young.paint({ style: girl ? 'hairPony' : 'hairShort', wear: 'jacket', hair: FOLK[who].hair, eye: FOLK[who].eye, skin: 0xfff0e2, jacket: 0x5a9ad0, trim: 0xffffff, pants: 0x3a4a68, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, apron: null, build: [k * .98, k], head: 1 + (1 - k) * .55 }); young.racket.visible = false; put(young, home ? x + .6 : x + .12, home ? z + .15 : z - .5, a, 'tPump', 'joy'); young.pos.y = young.goal.y = y; young.root.visible = true; } }
-      still.cut = home ? [[1.9, 1.5, -5.0], [.15, .4, -7.7], 50] : [[-6.9, 2.75, 1.1], [-12, 2.2, 1.45], 38]; view = 'shot'; return;
+      still.cut = home ? [[1.9, 1.5, -5.0], [child ? .15 : -.1, .4, -7.7], 50] : [[-6.9, 2.75, 1.1], [-12, 2.2, 1.45], 38]; view = 'shot'; return;
     }
     if (kind === 'photo') {
       const B = Math.PI, big = venue?.size === 2; court.crowd(!!venue && venue.size < 3); still.low = !['slam', 'tour'].includes(photo); H.wet = ['bitter', 'win', 'title', 'champion', 'slamWin', 'rival'].includes(photo);
@@ -334,7 +334,7 @@ const stage = window.stage = {
       if (['champion', 'title', 'slamWin', 'win', 'sendoff'].includes(photo)) court.hold(photo === 'win' ? .5 : 1);
       if (photo === 'gift') { guest('mother', true); put(R, .4, -7.2, B - .1, 'tChest', 'joy'); put(H, -.4, -7.0, B + .15, 'tHips', 'joy'); still.cut = [[.05, 1.4, -11.4], [0, 1.2, -6], 38]; }
       if (photo === 'journey') { guest(who, false); put(R, .46, -6.2, B - .08, 'tCross', 'warm'); put(H, -.42, -6, B + .1, 'carry', 'smile'); still.cut = [[.2, 1.2, -10.2], [0, 1.45, -4], 44]; }
-      if (photo === 'love' || photo === 'child') { guest(who, false); put(R, .3, -6.15, B + .35, photo === 'love' ? 'tChest' : 'tOpen', 'joy'); put(H, -.3, -6, B - .3, 'tHips', 'smile'); still.cut = [[.15, 1.3, -9.7], [0, 1.4, -4], 40]; }
+      if (photo === 'love' || photo === 'child') { guest(who, false); put(R, .42, -6.15, B + .3, photo === 'love' ? 'tChest' : 'tOpen', 'joy'); put(H, -.2, -6, B - .3, 'stand', 'joy'); still.cut = [[.15, 1.3, -9.7], [0, 1.4, -4], 40]; }
       if (photo === 'meet') { cast(0, 'power', true); R.root.visible = true; put(R, -.55, -3.4, B - .1, 'carry', 'focus'); put(H, .5, -5.6, 0, 'stand', 'focus'); still.cut = [[1.5, 1.35, -9.4], [-.5, 1.1, -3], 44]; }
       if (photo === 'rival') { cast(0, 'power', true); R.root.visible = true; put(R, -.5, 1.2, B, 'slump', 'regret'); still.cut = [[1.2, 1.25, -9.9], [-.8, 1.3, -2], 44]; }
       return;
