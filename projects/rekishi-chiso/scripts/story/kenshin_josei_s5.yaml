@@ -1,0 +1,102 @@
+# 物語完結型ショート 上杉謙信女性説 s5（2026-12-26）。本編 scripts/kenshin-josei-story.yaml（12/29 19:00 公開、https://youtu.be/LcWj0yPsLIw）の第6章（紅の胴服）と第3章（責而者草）から。12/30 19:30 に予約。
+# 形式は takeda_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（謙信女性説_facts_20261223.yaml）の quote と本編の台本だけ。
+# 説は必ず「八切止夫は〜と書く」と主語を付ける。女性だったとは断定しない。性別・体のことは茶化さない。
+# 絵：本編の点検済みの絵（approvals/kenshin-josei-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/kenshin_josei/short/）。新しい絵は作らない。
+#   胴服の絵は、床まで届く丈が小袖に見えるので、肩・袖・襟の上半分（ROBEU）と、畳んだ胴服（ROBEF）だけを切り出した。KF は奥の衣桁が入らない切り方にする。
+# 言わないこと：紅の胴服を女性説の根拠に挙げた人（八切の今回読めた文には出てこない。josei-14）。
+# 理解テスト：①上杉謙信が着たと伝わる胴服の話 ②上杉家に伝わった8着。1955年に衣装がまとまって見つかり、1966年に調べが出た ③紅の生地に雪持ち柳の刺繍、いちばん豪華で美しい ④江戸時代の本は、謙信は黒い木綿の胴服だった、と別の姿を書く
+# 最後の問いの答え（女物だと書いた所は見当たらない）は本編 第6章。ここでは言わない。
+title: 上杉謙信｜着たと伝わる紅の胴服
+yt_title: 上杉謙信が着たと伝わる上着は、紅の生地に雪の積もった柳の刺繍だった　上杉家に伝わる胴服8着
+description: |-
+  上杉謙信が着たと伝わる上着は、紅の生地に、雪の積もった柳の刺繍でした。
+
+  この上着を胴服といいます。小袖の上に着るもので、今の羽織のもとになりました。1955年に、上杉家に伝わる衣装がまとまって見つかり、その中に、謙信が着たと伝わる胴服が8着ありました。1966年、神谷栄子の調べの要旨は、この8着を、上杉家に伝わった衣装の中で、いちばん豪華で美しいもの、と書いています。
+  ところが、江戸時代の随筆『責而者草』の謙信は、別の姿です。たいてい鎧を着けず、黒い木綿の胴服だった、とあります。
+
+  画面の胴服の画像は想像図で、実物の写真ではありません。謙信が女性だったと断定する動画ではありません。
+
+  出どころ：神谷栄子「伝上杉謙信所用胴服八領 上」（『美術研究』242号、1966年）、渋井徳章『責而者草 2編』（1917年）、八切止夫『八切日本史』（1982年）。
+
+  本編では、謙信の女性説の「根拠」を、当時の記録で1つずつ確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#上杉謙信', '#胴服', '#上杉家', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/kenshin_josei
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinjosei_story_s5
+header:
+  tag: 上杉謙信の胴服（伝）
+  title: 謙信が着たと伝わる、《紅の上着》
+now:
+- {at: 上杉謙信が着た, text: 上杉家に伝わる胴服, point: 0}
+- {at: 1955年, text: 1955年, point: 1}
+- {at: 1966年, text: 1966年, point: 2}
+- {at: 江戸時代の, text: 江戸時代の本, point: 0}
+- {at: 昭和には, text: 昭和, point: 2}
+timeline:
+- {label: 戦国}
+- {label: "1955"}
+- {label: "1966"}
+shots:
+  ROU: {kind: ai, file: kenshin_josei/short/ROBEU.jpg, focus: [0.5, 0.5], move: in, text_y: 0.75, must: 紅地に雪持ち柳の刺繍の胴服（想像図。上半分）}
+  KF: {kind: ai, file: kenshin_josei/short/KF.jpg, focus: [0.74, 0.0], move: in, text_y: 0.82, must: 謙信（想像図）}
+  ROF: {kind: ai, file: kenshin_josei/short/ROBEF.jpg, focus: [0.5, 0.5], move: in, text_y: 0.72, must: 畳んだ金襴と紺の錦の胴服（まとまって見つかった衣装）}
+  N25: {kind: ai, file: kenshin_josei/short/N25.jpg, focus: [0.4, 0.0], move: right, text_y: 0.8, must: 1966年の調べ（本と虫眼鏡の机）}
+  ROFb: {kind: ai, file: kenshin_josei/short/ROBEF.jpg, focus: [0.45, 0.5], move: right, text_y: 0.72, must: 金襴の胴服（継ぎ合わせ）}
+  ROUb: {kind: ai, file: kenshin_josei/short/ROBEU.jpg, focus: [0.5, 0.45], move: left, text_y: 0.75, must: 紅の胴服の刺繍と襟}
+  K15: {kind: ai, file: kenshin_josei/short/K15.jpg, focus: [0.42, 0.0], move: in, text_y: 0.8, must: 江戸時代の書き手（責而者草）}
+  KS: {kind: ai, file: kenshin_josei/short/KS.jpg, focus: [0.4, 0.0], move: left, text_y: 0.82, must: 黒い上着の謙信（黒い木綿の胴服）}
+  PRS: {kind: ai, file: kenshin_josei/short/PRESS.jpg, focus: [0.5, 0.0], move: right, must: 昭和の新聞の輪転機（女性説が出た）}
+  ROUc: {kind: ai, file: kenshin_josei/short/ROBEU.jpg, focus: [0.5, 0.5], move: in, text_y: 0.7, must: 紅の胴服（問い）}
+lines:
+  # fact: josei-14, josei-48
+- 語り: "上杉謙信が着た、と伝わる上着は、《紅の生地》に、雪の積もった柳の、刺繍だった。"
+  shot: ROU
+  tone: 強調
+  pause: 0.15
+  # fact: josei-48
+- 語り: "この上着を、胴服という。小袖の上に着るもので、今の羽織の、もとになった。"
+  shot: KF
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-48
+- 語り: "1955年、上杉家に伝わる衣装が、まとまって見つかった。その中に、謙信の胴服が、《8着》あった。"
+  shot: ROF
+  tone: 重い
+  pause: 0.12
+  # fact: josei-55, josei-48
+- 語り: "1966年の調べは、この8着を、上杉家の衣装の中で、いちばん豪華で、美しい、と書く。"
+  shot: N25
+  tone: 重い
+  pause: 0.12
+  # fact: josei-55
+- 語り: "金襴や銀襴を、継ぎ合わせたもの。｜紅の絹に、一面の刺繍をしたもの。どれも、襟が、華やかだ。"
+  shots: [ROFb, ROUb]
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-22
+- 語り: "ところが、江戸時代の、ある本では、謙信は、別の姿だ。｜たいてい鎧を着けず、《黒い木綿の胴服》だった、とある。"
+  shots: [K15, KS]
+  tone: 重い
+  pause: 0.12
+  # fact: josei-04, josei-31
+- 語り: "昭和には、謙信は女性だった、という説も出た。"
+  shot: PRS
+  tone: しみじみ
+  pause: 0.12
+  # 答えは本編 第6章：女物だと書いた所は見当たらない
+- 語り: "では、紅の胴服は、女物だったのか。1966年の調べは、何と書いているのか。"
+  shot: ROUc
+  tone: 疑問
+  pause: 0.15

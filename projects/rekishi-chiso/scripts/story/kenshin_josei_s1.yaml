@@ -1,0 +1,109 @@
+# 物語完結型ショート 上杉謙信女性説 s1（2026-12-26）。本編 scripts/kenshin-josei-story.yaml（12/29 19:00 公開、https://youtu.be/LcWj0yPsLIw）の第2章（大虫と云々）から。12/30 9:30 に予約。
+# 形式は takeda_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（謙信女性説_facts_20261223.yaml）の quote と本編の台本だけ。
+# 説は必ず「八切止夫は〜と書く」と主語を付ける。女性だったとは断定しない。性別・体のことは茶化さない。
+# 絵：本編の点検済みの絵（approvals/kenshin-josei-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/kenshin_josei/short/）。新しい絵は作らない。
+# 計算：3月13日 → 3月24日＝11日後。天正6年＝1578年。八切の文は1972〜1982年＝394〜404年後 →「約400年あと」。
+# 単一の出どころ：大虫は当代記だけ →「当代記という記録は」と書名を言う。
+# 理解テスト：①上杉謙信の死の話 ②天正6年3月13日、49歳で亡くなった ③当代記は「大虫と云々」と書き、昭和の作家・八切止夫はそれを婦人病と読んだ ④当時の景勝の手紙は「不慮の虫気」と書いていた
+# 最後の問いの答え（辞典では大蛇の別の名、水滸伝では虎…。女性の病と書いた古い記録は見つからない）は本編 第2章。ここでは言わない。
+title: 上杉謙信｜死を書いた「大虫」の2文字
+yt_title: 上杉謙信の死を「大虫」と書いた古い記録　昭和の作家は女性の病と読んだ　当時の手紙が書いた別の言葉
+description: |-
+  上杉謙信の死を書いた古い記録に、「大虫」の2文字があります。約400年あと、これを女性の病と読んだ作家がいました。
+
+  天正6年（1578年）3月13日、謙信は数え49歳で亡くなります。『当代記』は、その死を「年四十九、大虫と云々」と書きました。昭和の作家・八切止夫は、この大虫を婦人病のことだと読み、「常識で考えても、男が婦人病で死ぬのは変だから」、小説「謙信は男か」を書いた、と記しています。
+  ただ、文の終わりの「云々」は、「…という話だ」と、人から聞いた形で結ぶ言葉です。一方、謙信の死の11日後、養子の景勝が書いた手紙には、「不慮之虫気」とありました。
+
+  月日は当時の暦のもの、年齢は数え年です。謙信が女性だったと断定する動画ではありません。
+
+  出どころ：国書刊行会『当代記（史籍雑纂 第二）』（1911年）、八切止夫『八切日本史』（1982年）、木村徳衛『直江兼続伝』（1944年）、布施秀治『上杉謙信伝』（1917年）、小学館『デジタル大辞泉』。
+
+  本編では、謙信の女性説の「根拠」を、当時の記録で1つずつ確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#上杉謙信', '#八切止夫', '#当代記', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。創作の台詞は入れていません。
+art_dir: out/story/kenshin_josei
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinjosei_story_s1
+header:
+  tag: 上杉謙信の死（1578年）
+  title: 死を書いた、《「大虫」》の2文字
+now:
+- {at: 上杉謙信の死を, text: 当代記　天正6年, point: 0}
+- {at: 3月13日, text: 1578年3月13日, point: 0}
+- {at: 昭和の作家, text: 昭和の作家の説, point: 2}
+- {at: 謙信の死の, text: 1578年3月24日, point: 1}
+timeline:
+- {label: 3/13}
+- {label: 3/24}
+- {label: 昭和}
+cards:
+  - type: table
+    title: 謙信の死を書いた言葉
+    from: 謙信の死の
+    until: では大虫は
+    items:
+      - {at: 謙信の死の, text: "当代記　大虫と云々"}
+      - {at: 不慮の虫気, text: "景勝の手紙　不慮の虫気"}
+shots:
+  KS: {kind: ai, file: kenshin_josei/short/KS.jpg, focus: [0.36, 0.0], move: in, text_y: 0.8, must: 白い頭巾の謙信（想像図）}
+  STU: {kind: ai, file: kenshin_josei/short/STUDY.jpg, focus: [0.42, 0.0], move: in, text_y: 0.8, must: 昭和の作家の書斎の後ろ姿（想像）}
+  K05: {kind: ai, file: kenshin_josei/short/K05.jpg, focus: [0.76, 0.0], move: left, text_y: 0.8, must: 天正6年3月13日、越後の城での謙信の死}
+  BKS: {kind: ai, file: kenshin_josei/short/BKS.jpg, focus: [0.55, 0.0], move: right, must: 行灯のそばの開いた和本（当代記）}
+  STUb: {kind: ai, file: kenshin_josei/short/STUDY.jpg, focus: [0.55, 0.0], move: left, text_y: 0.8, must: 作家の机と原稿用紙（八切の読み）}
+  PRS: {kind: ai, file: kenshin_josei/short/PRESS.jpg, focus: [0.5, 0.0], move: right, must: 昭和の新聞の輪転機（新聞の連載小説）}
+  BKSb: {kind: ai, file: kenshin_josei/short/BKS.jpg, focus: [0.68, 0.0], move: left, must: 開いた和本（文の終わりの云々）}
+  K06: {kind: ai, file: kenshin_josei/short/K06.jpg, focus: [0.44, 0.0], move: in, text_y: 0.82, must: 手紙を書く若い景勝（想像図）}
+  DSK: {kind: ai, file: kenshin_josei/short/DESK.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 文机に広げた手紙（不慮の虫気）}
+  KSb: {kind: ai, file: kenshin_josei/short/KS.jpg, focus: [0.45, 0.0], move: left, text_y: 0.7, must: 謙信（問い）}
+lines:
+  # fact: josei-01, josei-39
+- 語り: "上杉謙信の死を書いた、古い記録に、《大虫》、の2文字がある。｜約400年あと、これを、女性の病と読んだ、作家がいた。"
+  shots: [KS, STU]
+  tone: 強調
+  pause: 0.15
+  # fact: josei-17, josei-01
+- 語り: "天正6年、3月13日。謙信は、数え49歳で、亡くなった。"
+  shot: K05
+  tone: 重い
+  pause: 0.12
+  # fact: josei-01
+- 語り: "当代記という記録は、その死を、年49、大虫と云々、と書いた。"
+  shot: BKS
+  tone: 重い
+  pause: 0.12
+  # fact: josei-39
+- 語り: "昭和の作家、八切止夫は、この大虫を、婦人病のことだ、と読んだ。"
+  shot: STUb
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-39, josei-04
+- 語り: "男が婦人病で死ぬのは、変だ。だから、謙信は男か、という小説を書いた、と八切は記している。"
+  shot: PRS
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-35, josei-01
+- 語り: "けれど、文の終わりの、云々は、という話だ、という意味。人から聞いた話の、形だ。"
+  shot: BKSb
+  tone: 重い
+  pause: 0.12
+  # fact: josei-17, josei-30
+- 語り: "謙信の死の、11日後。養子の景勝は、手紙に、こう書いた。｜《不慮の虫気》。思いがけない、虫気、と。"
+  shots: [K06, DSK]
+  tone: 重い
+  pause: 0.12
+  # 答えは本編 第2章
+- 語り: "では、大虫は、本当に、女性の病を指す、言葉だったのか。"
+  shot: KSb
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,123 @@
+# 物語完結型ショート 光秀山崎if s3（2026-12-26）。本編 scripts/mitsuhide-yamazaki-if-story.yaml（もしも明智光秀が山崎の戦いで勝っていたら。12/29 12:00 公開、https://youtu.be/vz0bVEE33NA）の第4章（光秀の最期の場所）から。12/30 13:30 に予約。
+# 形式は hideyoshi10_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（明智光秀山崎if_facts_20261223.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/mitsuhide-yamazaki-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/mitsuhide-yamazaki-if/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/mitsuhideif_vboard_*.jpg）。新しい絵は作らない。
+#   季節：天正10年6月＝旧暦の夏。G01〜G10・M1 はどれも夏か季節なし。季節の語は語りに入れない。
+# 同じ第4章の「秀吉の中川清秀あての手紙」は、信長の遺体のショート s1（12/24）で済んでいるので使わない。
+# 計算：天正10年＝1582年。6月13日→14日＝翌日。
+# 記録の食い違い：兼見卿記・言経卿記 6月15日条＝醍醐の辺で一揆／多聞院日記 6月17日条＝12日に勝竜寺から逃げ山階（山科）で一揆／ニッポニカ「小栗栖」＝土民の竹槍。3つとも出どころを言う。
+# 描写：亡くなり方の細部は足さない。絵は芳年の錦絵（芝居の名で描いた後世の想像図）を額で。
+# 理解テスト：①明智光秀の最期の話 ②天正10年6月13日、山崎で敗れて勝竜寺城に逃げ込み、その夜に城を出た ③行き先は翌日の日記では分からない ④醍醐・山科・小栗栖と、記録や辞典で場所が割れ、首は本能寺にさらされ、15日に坂本城で妻子も亡くなった
+# 最後の問いの答え（娘の玉の子・細川忠利が熊本54万石の藩主に）は本編 まとめ。このショートでは言わない。
+title: 明智光秀｜最期の場所は、3つに割れる
+yt_title: 明智光秀が討たれた場所は、記録によって違う　醍醐か、山科か、小栗栖か　公家と僧の日記、今の辞典
+description: |-
+  明智光秀が討たれた場所は、記録によって違います。
+
+  天正10年、1582年の6月13日。山崎で秀吉に敗れた光秀は、勝竜寺城に逃げ込みました。翌日の吉田兼見の日記には、光秀はゆうべ城を退いた、行き先はまだ聞かない、とあります。
+  兼見の日記と、公家の山科言経の日記は、6月15日の条で、醍醐のあたりで一揆に討たれた、と書きます。奈良の多聞院日記は、6月17日の条で、山科で一揆に、と書き、勝竜寺から逃げた日を12日としています。今の百科事典は、小栗栖で、土地の者の竹槍に、と書きます。
+  光秀の首は、本能寺にさらされました。6月15日、近江の坂本城では、光秀の妻子も亡くなっています。
+
+  出どころ：東京大学史料編纂所『大日本史料 第11編之1』（1927年。兼見卿記・言経卿記）、英俊 著・辻善之助 編『多聞院日記 第3巻』（1939年）、国民精神文化研究所『国史資料集 第3巻』（1943年）、『日本大百科全書』、『デジタル版 日本人名大辞典+Plus』。月日は当時の暦のものです。
+
+  本編では、もしも明智光秀が山崎の戦いで勝っていたら、明智家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#明智光秀', '#山崎の戦い', '#本能寺の変', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/mitsuhide-yamazaki-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsuhide_yamazaki_if_story_s3
+header:
+  tag: 明智光秀（山崎の戦いのあと）
+  title: 最期の場所は、《3つに割れる》
+now:
+- {at: 明智光秀が, text: 天正10年6月, point: 1}
+- {at: 天正10年, text: 6月13日　山崎, point: 0}
+- {at: 翌日の日記, text: 6月14日, point: 1}
+- {at: 6月15日, text: 6月15日の日記, point: 2}
+- {at: 6月17日, text: 6月17日の日記, point: 3}
+- {at: 今の百科事典, text: 今の辞典, point: 3}
+- {at: 光秀の首は, text: 京　本能寺, point: 3}
+- {at: 坂本城では, text: 6月15日　坂本城, point: 2}
+timeline:
+- {label: "6/13"}
+- {label: "6/14"}
+- {label: "6/15"}
+- {label: "6/17"}
+cards:
+  - type: table
+    title: 光秀が討たれた場所
+    from: 醍醐のあたりで
+    until: 光秀の首は
+    items:
+      - {at: 醍醐のあたりで, text: "公家と兼見の日記　醍醐"}
+      - {at: 山科で, text: "多聞院日記　山科"}
+      - {at: 小栗栖で, text: "今の百科事典　小栗栖"}
+shots:
+  SAI: {kind: real, image: paintings/mitsuhideif_vboard_saigo.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　月岡芳年《尼崎大合戦武智主従討死之図》（後世の想像図）, must: 矢を受けた馬上の光秀を描いた、後世の錦絵（討たれた光秀）}
+  MIT: {kind: real, image: paintings/mitsuhideif_vboard_mitsuhide.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《明智光秀像》（本徳寺蔵）, must: 明智光秀の肖像（記録によって違う）}
+  G01: {kind: ai, file: mitsuhide-yamazaki-if/short/G01.jpg, focus: [0.4, 0.0], move: right, must: 雨の山崎の野の足軽と鉄砲の煙（6月13日）}
+  G02: {kind: ai, file: mitsuhide-yamazaki-if/short/G02.jpg, focus: [0.5, 0.0], move: in, must: 夜、軍勢に取り巻かれた平城（勝竜寺城）}
+  G05: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.62, 0.0], move: in, must: 夜、日記を書く手元（翌日の日記）}
+  G07: {kind: ai, file: mitsuhide-yamazaki-if/short/G07.jpg, focus: [0.3, 0.0], move: left, must: 雨の田と山里の道（醍醐のあたり）}
+  G05b: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.75, 0.0], move: right, must: 日記を書く僧の手元（多聞院日記）}
+  G07b: {kind: ai, file: mitsuhide-yamazaki-if/short/G07.jpg, focus: [0.62, 0.0], move: right, must: 雨の山里と田の道（小栗栖の話）}
+  HON: {kind: real, image: paintings/mitsuhideif_vboard_honnoji.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　楊斎延一《本能寺焼討之図》1893年（後世の想像図）, must: 本能寺を描いた後世の錦絵（首がさらされた寺）}
+  G08: {kind: ai, file: mitsuhide-yamazaki-if/short/G08.jpg, focus: [0.62, 0.0], move: right, must: 夕暮れの湖の対岸に上がる煙（坂本城）}
+  MITb: {kind: real, image: paintings/mitsuhideif_vboard_mitsuhide.jpg, focus: [0.5, 0.5], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《明智光秀像》（本徳寺蔵）, must: 明智光秀の肖像（問い）}
+lines:
+  # fact: yamazakiif-23
+- 語り: "明智光秀が討たれた場所は、｜《記録によって違う》。"
+  shots: [SAI, MIT]
+  tone: 強調
+  pause: 0.15
+  # fact: yamazakiif-21
+- 語り: "天正10年、1582年。6月13日、山崎で敗れた光秀は、｜勝竜寺城に、逃げ込む。その城を、二万余りの軍勢が、取り巻いた。"
+  shots: [G01, G02]
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-21
+- 語り: "翌日の日記には、光秀は、ゆうべ城を退いた。行き先は、まだ聞かない、とある。"
+  shot: G05
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-23
+- 語り: "6月15日。公家の山科言経と、吉田兼見の日記は、醍醐のあたりで、一揆に討たれた、と書く。"
+  shot: G07
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-23
+- 語り: "6月17日。奈良の僧の日記は、山科で、一揆に殺された、と書く。"
+  shot: G05b
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-23
+- 語り: "今の百科事典は、小栗栖で、土地の者の竹槍に刺された、と書く。"
+  shot: G07b
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-25, yamazakiif-01
+- 語り: "光秀の首は、本能寺に、さらされた。信長を襲った、《その寺》だった。"
+  shot: HON
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-24
+- 語り: "15日、近江の坂本城では、光秀の妻子も、命を落とした。"
+  shot: G08
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-31（答えは本編 まとめ：娘の玉の子、細川忠利）
+- 語り: "光秀の血は、ここで、絶えてしまったのか。"
+  shot: MITb
+  tone: 疑問
+  pause: 0.15

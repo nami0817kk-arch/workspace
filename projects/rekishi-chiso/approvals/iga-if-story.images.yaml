@@ -1,0 +1,526 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+T1.jpg:
+  when: 天正10年6月（夏）の夜、伊賀越えの山道（0・10行。もしもの想像）
+  lines: 0,10
+  seen: 夜の林の道、松明と竹槍で走ってくる郷の者8人ほど（草鞋）、手前で振り向く月代と髷の家康（40歳前後・濃い緑の小袖に茶の袖なし）。大きい松明は手から伸びる柄の先にあり、頭から離れた。背中の蝶結びは無い（塗り跡のむらは暗くて目立たない）。青葉。月なし・血なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: ec908ae154fc8954b10a29199044ebd5a721b775ab5563577478ce15e0176de4
+N01.jpg:
+  when: 天正10年6月（夏）、山城の宇治田原のあたり（1・12・37・40・45・137・138行。40行は1583年の手紙、45行は留書が書く梅雪の最期の場面）
+  lines: 1,12,37,40,45,137,138
+  seen: 夕方の青葉の山道。紺の着物に灰色の頭巾の後ろ姿の男を、小袖・笠・髷の郷の者が両側から竹槍で囲む。血なし。頭巾の先の玉は消えた。丸い帽子のようにも見えるが、着物と合わせて頭巾と読める
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 35411e8c7498f4356ec8b8ae1aa99deedf5feac3253edb83e65b484dfe03a281
+R24.jpg:
+  when: 天正10年6月（夏）、河内から山城への道を後ろから行く梅雪（2・33・35・42・51行。42行は1622年の三河物語が書く場面）
+  lines: 2,33,35,42,51
+  seen: 杉の林の道。手前に頭巾をしばった紺の着物の男の後ろ姿、先を行く笠・刀・荷を負った一行（草鞋・脚絆）。しだと苔の緑。右端の男の荷は今の背負い袋に少し似るが、縄でくくった行李と読める
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 825549331a4a68bc9ede60eec4b2fd848a4794bb601edfa2aeef753bceaac598
+T2.jpg:
+  when: 天正10年6月（夏）の夜、伊賀越えの山道（3行。想像）
+  lines: '3'
+  seen: 杉の幹の前、松明に照らされた家康の顔（月代と髷・40歳前後・緑の小袖）。奥に小さな松明2つ。月なし・血なし。人物の下は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0863cdb85a87eb6d7624f4ae4d6832ff714f461345a90a464c9a8f92b573d80c
+N02.jpg:
+  when: 天正10年6月2日（夏）の昼、河内の飯盛山のあたり（4・7・9・24・25・31・32行）
+  lines: 4,7,9,24,25,31,32
+  seen: 青い稲田と緑の山、茅葺きの家。馬上でうつむく緑の小袖の家康（月代と髷・40代）、まわりに茶と紺の小袖で刀を差した供4人ほど。衿は右前。供の袖は肘までと短いが着物と分かる。供の胸に印を消したぼけた跡3つ（画面では字幕の高さ）
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 185210dba93d9382ef8e2cc0cf09e998d43279f166dc44f427696ffafd8b35e1
+N11.jpg:
+  when: 天正10年、家康の残る息子3人（5・78行、79行は額の後ろ。場所は決めていない）
+  lines: 5,78,79
+  seen: 障子と山水のふすまの畳の座敷に、髷を結った男の子3人の後ろ姿（大きい1人と小さい2人。数え9・4・3に見える）。素足。右前に主のいない円座。いちばん上は9歳にはやや大きい
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 82bed107d721aadaebc2f9ecd98a436961bbf676640adf8c299cc940c2bcba22
+R02.jpg:
+  when: 天正10年6月2日（夏）の明け方、京の本能寺（6・23行）
+  lines: 6,23
+  seen: 夜明け前の京の町、堀と塀に囲まれた瓦屋根の寺を、松明と無地の白い旗の軍勢が取り巻く遠景。柳と竹の緑。天守なし・月なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: b2b6c326fac19f0b33d17884514774343af162bc015a13fc0f6c811f31961dfb
+N03.jpg:
+  when: 天正10年6月2日（夏）の昼、河内の飯盛山のあたり（8・26・30行）。147行は締めの問いかけ（同じ場所の絵）
+  lines: 8,26,30,147
+  seen: 青い稲田の中の白い道と緑の山を背に、目を伏せる家康の顔（月代と髷・40歳前後・濃い緑の小袖、白い衿、右前）。空は晴れ。近代の物なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 95b21ddedc7077431b3beccbe4e5b9393c6b36f3971767f6cc6d7b1d1ab8c23d
+N09.jpg:
+  when: 天正10年6月（夏）、伊勢の浜から三河へ渡る舟（11・64行）、同じころ岡崎から迎えに出る舟（106行）
+  lines: 11,64,106
+  seen: 夜明けか夕方の浜、松と茅葺きの小屋、木の小舟に小袖の武士5人と、櫂を持つ素足の船頭。緑の小袖が家康。月代の横の髪が黒くなり、髷と合う（真ん中の1人だけ横の髪が薄い）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e4e3442a0787d4132ddedea98b54117635060c254a6a496d15e4c4bff52ec23b
+M1.jpg:
+  when: もしもの場面、夏の山道（13・74・88・89・94・107・128行、135行は表の後ろ）
+  lines: 13,74,88,89,94,107,128,135
+  seen: 金色のセピア。杉としだと笹の山道に、菅笠と折れた竹の杖だけが落ちている。人なし・血なし。左下の地面に継ぎ足したぼけがある
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 8295189bc60af09e35a5d3cdc2d417fe95bd9ba54238f4a55510872e6ca85247
+N06.jpg:
+  when: 天正10年6月（夏）、河内から山城への道（14・34・36・43・48・146行、16行は額の後ろ。43行は1622年の三河物語の言葉）
+  lines: 14,16,34,36,43,48,146
+  seen: 緑の山あいの道に、離れた2つの騎馬の旅の一行。菅笠に茶・紺・鼠の上着の後ろ姿で、とがった兜は無い。松と青葉
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 41b28d2516409e17c370724886f4dd862c2d2566fc167209c8bd3ec30d85d769
+paintings/ieyasu_sakai_montanus_engraving.jpg:
+  when: 天正10年5月29日・6月1日・2日の堺（15・17・20行。季節を出していない）
+  lines: 15,17,20
+  seen: 「SACCAI」と題のある彩色の銅版画。山すその町、帆船と小舟の港。1669年ごろの西洋の本の堺の図（出典を画面に出す）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 1539abfe4be80faff8831e7b40de98fcb343870b09f4dae1166f79faff707ea0
+paintings/nobunaga_portrait_chokoji.jpg:
+  when: 天正10年、駿河を家康に与えた信長（16行）
+  lines: '16'
+  seen: 萌黄の肩衣に白い小袖で座る織田信長の肖像（長興寺）。刀は脇差だけ。上下の字は切り出しで外す
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b3925f56d424f097c496ce6ca09d5b3a5977a74cf9757694df7039096cea58fd
+R05.jpg:
+  when: 天正10年6月1日の日記（18行）・6月6日の書状（117行）・6月12日の起請文（72行）、いずれも夏。50行は信長公記を書く太田牛一（書いた年は決めない）
+  lines: 18,50,72,117
+  seen: 畳の書院の文机で、青い肩衣の武士が白い紙に筆を下ろす手元。硯・墨・水差し。障子の外は雨の青葉の庭。顔は写っていない。手は5本指で崩れなし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: ca52a041e61321d3e6cc8e46cdba58e124c92cab2dc8a6c95453f8ec3215f8dc
+N04.jpg:
+  when: 天正10年6月1日（夏）、堺の茶会（19行）
+  lines: '19'
+  seen: 畳の座敷に緑の着物の客2人の後ろ姿（髷・白足袋・刀なし）、左端に風炉の釜（夏の道具で合う）。外との戸は開いていて青葉の庭が見える。ガラス戸に見えた枠と引手、足の横の履き物のような物は無い（下の敷居に枠の切れはしが少し残る）
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f694da53b9983327f9cb1cc8e5bb1534378aebe4c6968932f30a864b33fcd16c
+R06.jpg:
+  when: 石川忠総留書（21・44行。書いた年は決めない）、家忠日記の天正10年6月3日から9日（38・53・66・67・101行）。どれも記録を書く場面
+  lines: 21,38,44,53,66,67,101
+  seen: ろうそくの灯の下で、和綴じの帳面に筆で書く着物の人の手元。まわりに和本と巻物。字は崩してあり読めない。近代の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d4c1c71666ec8176cef9cca1d6a7850bc5e3dc0dadc94b6e391f59af8e95670e
+N05.jpg:
+  when: 天正10年6月2日（夏）の昼、堺から飯盛山へ引き返す本多忠勝（22・27行、28・29行は額の後ろ）
+  lines: 22,27,28,29
+  seen: 青い稲田の道、紺の小袖に2本差しで馬に乗る髷の武士（30代）、右端に連れの馬。左奥は瓦と板の家で、細い棒は無い。胸の跡も無い。衿は右前
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: cf23e97f25e94a738b480f2bc1149d847df72537ec922fab877b757c9c016515
+paintings/ieyasu_honda_tadakatsu_portrait.jpg:
+  when: 天正10年6月2日、飯盛山のあたりの本多忠勝（4・28行）
+  lines: 4,28
+  seen: 鹿の角の兜、黒い具足に大きな数珠、床几に腰かける本多忠勝の肖像（17世紀）。毛沓。左上に元の写真の青白いにじみ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: aa82f8de393898cfbfff2a9cf393a07a27b9954630f98c8a4eb6a8c79c50367d
+paintings/mikata_sakai_tadatsugu_portrait.jpg:
+  when: 天正10年6月の酒井忠次（4・29・97行）
+  lines: 4,29,97
+  seen: 黒い束帯に冠、笏を持って畳に座る酒井忠次の肖像（江戸時代）。白い足もと
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6a2b69b6b39131bab24e3ca3f2aa4578bb5309bedad7a60a69d724c329213b19
+R04.jpg:
+  when: 1583年2月、フロイスの手紙（39・49行）
+  lines: 39,49
+  seen: 障子と畳の部屋、低い机で羽根ペンを持つ黒い修道服のひげの西洋人。燭台のろうそくとインク壺。宣教師の道具として合う。手の崩れなし。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c96dd8fd9b8e67774aca83be362de13d0a22e7cda9c7d90e0824955588144a39
+R07.jpg:
+  when: 江戸時代の本：1622年の三河物語（41行）、老人雑話（46行）
+  lines: 41,46
+  seen: 暗い部屋で行灯のそば、合戦の挿絵のある和本をめくる手。字の頁はぼかしてあり読めない。手は崩れなし。近代の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+R09.jpg:
+  when: 記録の見比べ（47行。江戸時代の想像、年は決めない）
+  lines: '47'
+  seen: 畳に座る月代と髷の男が巻紙と和本を見比べる。黒い羽織、刀なし、行灯。棚の本の一部が立ててあり洋書の並びに少し似る（暗く小さい）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ac8b8ac6efa88d416c92c2aeeabcf2bc5d9c0ace27f670ab23f7dfc6fd99bc8d
+R01.jpg:
+  when: 天正10年6月（夏）、三河へ帰る山道（52・60・68・69行。60行は信楽を出て伊賀へ向かう道）
+  lines: 52,60,68,69
+  seen: 霧のかかる青葉の山道を登る武士の一行の後ろ姿。髷・笠・2本差し・脚絆・草鞋・杖。近代の物なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 83411181241302fef10964879fe09c775fa26e183d606c6228d405550b1f3ff1
+R08.jpg:
+  when: 記録を見せる行（54・63・71・95行、97・98・100行は額の後ろ。125行は天正11年2月の近衛前久の書状。天正10年6月のことを書いた記録、起請文は6月12日）
+  lines: 54,63,71,95,97,98,100,125
+  seen: 畳の部屋の文机に広げた巻紙、行灯、硯と筆、文鎮。人なし。字はくずし字で、ところどころぼかしてあり読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: eaf722fe132e762c86ff0082cb537c02fef8ae33c7145d3f40fd37b41531c794
+R12.jpg:
+  when: 55行は有馬の湯治の話、62行は三河物語の伊賀の者の話（山里の想像、天正10年ごろ。夏）
+  lines: 55,62
+  seen: 青葉の谷川のほとりの茅葺きと板屋根の家、畑、朝もや。縁に小さな人影。瓦・天守・近代の物なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 55becd07a886ea78b18b224c5ea32d714c110c5af8f7ad6461506e220b2a4fa2
+paintings/sanada_kii_yamato_six_provinces_map_ndl_trim.jpg:
+  when: 天正10年6月、宇治田原から信楽へ（56行。上に帰り道の地図が重なる）
+  lines: '56'
+  seen: 紀伊・大和・河内・伊賀・山城・伊勢の江戸時代の絵図。山と道と城の印、方角の字
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 579771f309c8ca6a39ba0902d98a5193ddf4cc6c71bcec6740f35f58a5f673f7
+N07.jpg:
+  when: 天正10年6月（夏）、近江の信楽、多羅尾の屋敷の門（57・58・73行。夜は想像）
+  lines: 57,58,73
+  seen: 夜、土塀と瓦の門の外に袴と草履の供10人、戸に手をかけて閉める男。全員に髷がある。革のかばんと電線のような線は無い。提灯の灯、青葉、月なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: af3665d5996287744148d175ae987b3d71d2f32be12f2f7383527995156ec693
+N08.jpg:
+  when: 天正10年6月（夏）、近江の信楽、多羅尾の屋敷の門（59行。夜は想像）
+  lines: '59'
+  seen: 夜の門の前、紺の着物で月代と髷の男2人が、小豆の入った赤い飯を黒い椀に山盛りで持つ。横と後ろの髪は黒い。右に台の上の椀と、もう1人の男
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: a843242d6f44d47aa9aabeef7ad0aeeeb5516185e595fb6e7db3f2bead9ce8c0
+paintings/ieyasu_iga_hiroshige2_nabari.jpg:
+  when: 天正10年6月、伊賀の国（61行）
+  lines: '61'
+  seen: 緑の山、川と橋、茅葺きの家並みの浮世絵（二代広重、伊賀 名張、1862年）。橋に小さな旅人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b2242f433b0637af4c8e2f2d053fd2481a66ee95883410e75ef6dd22c4691e06
+N10.jpg:
+  when: 天正10年6月4日（夏）、三河の大浜（65行）
+  lines: '65'
+  seen: 晴れた浜、木の舟と松と茅葺きの家、緑の山。ひざまずいて涙をおさえる着物の男11人ほどと、立っている緑の着物の家康の後ろ姿（すねは写らない）。左の男の目もとの白い崩れは無く、ほおに少しぼけが残るが手の陰に見える
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: d150cf643948e4407d5c94829965e6c06ff41164a07f74e8aa29b01bfe7bf81c
+R23.jpg:
+  when: 天正10年6月7日・9日、京（70行。季節を出していない）
+  lines: '70'
+  seen: 朝もやの京の細い通り、格子とのれんの町家、笠の男と着物の人、ほうきで掃く人（顔はのれんの陰）。遠くに寺の屋根、天守なし。軒の雨どいが少し新しく見えるが暗く小さい
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8938a5cc059b63367c5aa49586508fead4ffc3daa987548d1de60c7781a54890
+M4.jpg:
+  when: もしもの場面、夏の山道で家康の一行が囲まれる（75・108・110行、77・109行は額の後ろ）
+  lines: 75,77,108,109,110
+  seen: N01 を金色のセピアにした物で、真ん中は髷を結った着物の男の後ろ姿（家康）。竹槍の郷の者が両側から囲む。血なし。首と衿のつなぎ目に目立つ跡なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 8cfb0d6fca78b94999c70e0287b09110052bfa88c82e888ee85476fa60c38e35
+paintings/ieyasu_okazaki_castle_ryujo_zu.jpg:
+  when: 岡崎城：天文4年12月から天文18年3月の話（83・84行）、振り返り（76・92行）、天正10年の岡崎（96行）
+  lines: 76,83,84,92,96
+  seen: 「龍城図」と題のある江戸時代の岡崎城の絵。白い塀と櫓、松、山。上の年代の城そのものではないので、江戸時代の絵と画面に出す
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4b32daf0f8b9b51f946053007717322924896a20a53f772f6c424c55bb01e68b
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 天正10年に数え41歳の家康（77行）、天正11年8月（123行）、まとめ（143行）
+  lines: 77,123,143
+  seen: 黒い束帯で座る年を取ってからの徳川家康の肖像、葵の紋の幕（17世紀）。白い足もと
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+paintings/mikata_matsudaira_nobuyasu_portrait.jpg:
+  when: 3年前の天正7年に亡くなった信康（77行）
+  lines: '77'
+  seen: 折烏帽子に茶の直垂で座る松平信康の肖像（江戸時代）。切り出しの上の端に短冊の下の切れはしが少し入る
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78cd9655e6b589f1687941986102da547a530048769a8fbf8395e6cab3d661ec
+paintings/mikata_yuki_hideyasu_portrait.jpg:
+  when: 天正10年に数え9歳の秀康（79行。大人になってからの肖像）
+  lines: '79'
+  seen: 黒い束帯で座る結城秀康の肖像（17〜19世紀）。白い足もと。上の賛は切り出しで外す
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 05392891ccb5215be58dc69cbf74b2cd550eda5fce7be13034a52a7fc104ab44
+R17.jpg:
+  when: 天正10年に振り返る家族の話（80行は前の年、82行、81・85・86行は額の後ろ）、天正15年6月の穴山家（140・141行。人のいない部屋、季節を出していない）
+  lines: 80,81,82,85,86,140,141
+  seen: 夕日の差す畳の座敷に、木の馬と鳥の形の凧だけ。床の間に刀掛け、右に箪笥。人なし。庭は植え込みと石
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cdb19ab8db608a4940bbfd06cd7088f432c243a0a6fd5fe0adaf0b222b0fa4d7
+paintings/mikata_tokugawa_hidetada_kano.jpg:
+  when: 天正11年正月に数え5歳の秀忠（81行。大人になってからの肖像）
+  lines: '81'
+  seen: 墨の線だけの、束帯で座る徳川秀忠の肖像の下絵（狩野派、17世紀）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+paintings/okehazama_imagawa_yoshimoto_portrait.jpg:
+  when: 天文18年3月、岡崎城に兵を入れた今川義元（85行）
+  lines: '85'
+  seen: 立烏帽子に薄い色の直垂、扇を持って座る今川義元の肖像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8764aa5fd5d0cfbeacb2ee2a48988c4774f22a6c08186f3d3468cc41b15fb8d1
+paintings/ieyasu_takechiyo_kiyochika.jpg:
+  when: 天文18年、数え8歳の竹千代（86行）
+  lines: '86'
+  seen: 河原で家来の肩に乗る子どもの竹千代と、石を投げる子どもたちの明治の錦絵（小林清親、1885年）。草鞋
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: cc38fc00c62b08d8ca90b35a03f3e71ac587a35a0197b1b022a1f534e0a37951
+R10.jpg:
+  when: 天正10年6月4日（夏）、岡崎城（102・104行）。87行は天文4年と18年を振り返る行（同じ城の想像、季節を出していない）
+  lines: 87,102,104
+  seen: 水堀と土塁と板塀、木の物見やぐらの平城と板屋根の町。天守なし・石垣なし。緑の山、小さな着物の人
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: af540f8734cfb7dce6bca09e55844478c67bf4c24ea97a9e8b977a2ac74ca78b
+M3.jpg:
+  when: もしもの場面、残された息子3人（90・114行）
+  lines: 90,114
+  seen: N11 を金色のセピアにした物。座敷に座る男の子3人の後ろ姿、素足、主のいない円座
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 694303686aca7d1c4e0e2182b5d404a879920be1179ebe7d69177226853caa0b
+M5.jpg:
+  when: もしもの場面、主のいない岡崎城（91行）
+  lines: '91'
+  seen: R10 を金色のセピアにした物。水堀と土塁の城と物見やぐら、板屋根の町。天守なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 1f25152b744c16235eca6b0db313400f435aebbbb1e68dab0ba8e120f37f14fd
+M2.jpg:
+  when: もしもの場面、幼い当主と留守の武将（93・112・136・142行、143・144行は額の後ろ）
+  lines: 93,112,136,142,143,144
+  seen: セピアの座敷、奥に前髪の幼い男の子（9歳ほど）、手前に向かい合う武将2人。素足・刀なし。武将の髪とひげは灰色まじりの黒で、しわはあるが50代の後半から60歳ほどに見える
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 025dc6a01486ec117afd95e987ffbbb3561d144b92a3ee68790bebef2e452309
+paintings/mikata_ishikawa_kazumasa_portrait.jpg:
+  when: 天正10年6月の石川数正（98行）
+  lines: '98'
+  seen: 馬上の具足の武者、金の札に「石川伯耆守」の字（長篠合戦図屏風の一部、と画面に出す）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 88441ec71463b342771a2b19b8e6753e8e0ddf20ae26e3f7a4516c03716be252
+paintings/kira_okazaki_hiroshige.jpg:
+  when: 三河の東と西の話（99行）
+  lines: '99'
+  seen: 岡崎の矢作橋を渡る行列と城の浮世絵（広重、1833年ごろ、と画面に出す）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ab1fb4d6d6904ab3fdec4689d138af0b8d72f68daf2a6362c468e7d8b03d68a7
+paintings/ieyasu_ii_naomasa_portrait.jpg:
+  when: 天正10年に数え22歳の井伊直政（4・100行。のちの姿の肖像）
+  lines: 4,100
+  seen: 黒い束帯に扇を持って座る井伊直政の肖像。上の賛は切り出しで外す。今の切り出しは冠の先が上の端で少し切れる
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e7f2e64dcece0fb057dd8626c52f51fc761472e7207b03eaa671931412137ec0
+R11.jpg:
+  when: 天正10年6月（夏）、岡崎城の評議（103・105行）
+  lines: 103,105
+  seen: 畳の部屋で、低い机の書状を囲む月代と髷の武士4人（素足・刀なし）。障子の外は松と青葉の庭と石灯籠。橙の葉も、枠の緑の塗り跡も無い
+  season: 夏
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 62d0935a0d506a02d0d1c88d3f1207e7614890d70bcf5cd51812da50db0c4880
+paintings/mikata_okubo_tadayo_portrait.jpg:
+  when: 天正10年に数え51歳の大久保忠世（109行）
+  lines: '109'
+  seen: 具足で床几に腰かける大久保忠世の肖像（江戸時代）。月代、赤い鞘の刀
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9e81b9ed4267d9edc827e2491b72a5b8f1998d8c8e3fe681569552e6fe1d33ee
+R14.jpg:
+  when: 天正10年6月（夏）、甲斐（111・115・116・118行）
+  lines: 111,115,116,118
+  seen: 山に囲まれた盆地の茅葺きと瓦の町、堀と塀に囲まれた館（2階建て）。遠くの天守のような塊は無く、薄い霧と家並み。山と田は茶色がちで季節ははっきりしない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 057f2dd3aff4179aeaa37b2ba3afa47f549ca1272b2891ba0edfbd87cf0c253d
+paintings/shingen_suruga_satta_hiroshige.jpg:
+  when: 駿河（113行はこの春にもらった国、130行はもしも）
+  lines: 113,130
+  seen: 薩埵峠の大波と富士、帆の舟の浮世絵（広重、1858年）。右上の白は波しぶき
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cd49637db0bc475321f97d546d4ad5a94d0c85f83017fed8099473061bb787a7
+paintings/shingen_kai_kajikazawa_hokusai.jpg:
+  when: 天正10年6月18日、甲斐（119行）
+  lines: '119'
+  seen: 岩の上から網を引く漁師と富士、青い波の浮世絵（北斎、甲州石班沢、1830年ごろ）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: abac325e38f1e7f1c95edf84847ac9361075259027dc634bbe147358fab8fc5a
+R18.jpg:
+  when: 天正10年6月19日ごろ（夏）、北条の軍勢が上野から信濃へ（120行）
+  lines: '120'
+  seen: 雨の田のあいだの道を進む、陣笠と具足の軍勢の長い列。無地の旗、蓑、草鞋。茅葺きの家、柳、若い稲。天守なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: 403f70a41995c701485e7c1b7b0bf71cb717ee073124273d909999adbde2e3fb
+R15.jpg:
+  when: 天正10年の秋から10月末（今の暦の11月下旬）、甲斐の家康と北条の対陣（121・122行、123・124行は額の後ろ）
+  lines: 121,122,123,124
+  seen: すすきの枯れ野で槍を構えて向かい合う白旗と紺旗の2つの軍勢、色づいた木。右奥は低い山と霧で、海は無い（細い白い筋は川か霧に見える）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 4c7f854691c27d23f48c5c869f27e30476202bdbb494842526f5cc7f50ee5e95
+paintings/oichi_katsuie_portrait.jpg:
+  when: 天正10年12月11日、家康に贈り物をした柴田勝家（124行）
+  lines: '124'
+  seen: 具足で座るひげの柴田勝家の肖像（桃山〜江戸初期）。傷みが多いが顔は分かる
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f8add6cf02986efa94cb3b10de988568aa531338829940adf6c0ceba72439854
+paintings/hidenaga_shizugatake_screen_1.jpg:
+  when: 天正11年4月、賤ヶ岳の戦い（126行）
+  lines: '126'
+  seen: 陣と旗と武者の賤ヶ岳合戦図屏風（江戸時代、と画面に出す）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 609e13669840e94436e8d74b85b7a164a4469d526070e62050caf819b36645a0
+paintings/hidenaga_komaki_nagakute_screen.jpg:
+  when: 天正12年、小牧・長久手の戦い（127・132行）
+  lines: 127,132
+  seen: 金の雲と山のあいだで戦う武者の小牧長久手合戦図屏風（18世紀）。小さくて血は目立たない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b8562f38d9656c8a212078f865683eca1c88621cee77d0b39041124c0f3f74e9
+M6.jpg:
+  when: もしもの場面、甲斐で北条を迎える者がいない（129行、131行は額の後ろ）
+  lines: 129,131
+  seen: R15 を金色のセピアにした物。すすきの野で向かい合う2つの軍勢、右奥は低い山と霧。海は無い
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: bb72e24855d1efea633a1796cb95ec870f913b1670b0985e421962ca3bc44eb5
+paintings/chosen_hideyoshi_portrait_a.jpg:
+  when: もしもの西の話の秀吉（131行）
+  lines: '131'
+  seen: 唐冠に白い直衣で座る豊臣秀吉の肖像（慶長3年ごろ）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d44ed4fce7f949369159be8957c97ddcb8e78104ee004abf621b636cbd7d9a27
+M7.jpg:
+  when: もしもの場面、幼い当主が秀吉か信雄に頼る（133行）
+  lines: '133'
+  seen: R16 を金色のセピアにした物。板の広間で手をつく前髪の少年、左右に具足と着物の家臣、奥に影の主。腰の物は短い腰刀だけで太刀なし。少年は幼いというより10代半ばに見える
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 86c82b97de2012778f61dee44d4d31c9d6562cd458dfa5254427c7cfa9df469a
+paintings/ieyasu_edo_keicho_ezu_1608.jpg:
+  when: 天正18年に家康が入った江戸（134行。絵は1608年と画面に出す）
+  lines: 134,144
+  seen: 青い堀と黄色の道の江戸の古地図（慶長江戸図、1608年）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2f7fa109f3113c070c1043ae246c79fbdc01e8a0184b126da39e1616ae5dc4dc
+R16.jpg:
+  when: 天正10年8月、11歳で継いだ穴山家の当主（139行）
+  lines: '139'
+  seen: 板の広間で手をつく前髪の少年、左右に具足と着物の家臣、奥に影の主。灯台とろうそく。腰の物は短い腰刀だけで太刀なし、履き物は見えない。少年は11歳にはやや大きく、10代半ばに見える
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c91a3ad5c7d704dd5623dc39f950cc756ffcb03c052957f47cb02738e690cb04
+paintings/yoshinobu_portrait_shogun.jpg:
+  when: 最後の将軍の慶喜（144行。幕末の写真、と画面に出す）
+  lines: '144'
+  seen: 冠と黒い衣冠で座る徳川慶喜の古い写真
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 86003848cdb662a8ac685fed0e6440ea85a2875413c45f02d6086195f20e46ba
+END.jpg:
+  when: 今の京田辺市飯岡のあたりの想像（145行）と終了画面、夏の夕方
+  lines: '145'
+  seen: 夕焼けの川、木の茂る丸い丘、茅葺きの家、対岸の低い山と家並み。人なし。右側は空いている。電柱・天守なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 4e2ec8064a04075042d0ef213a40782afc177d7e86a5d6638e0be91bbbffce25
+paintings/mikata_sakakibara_yasumasa_portrait.jpg:
+  when: 天正10年6月の榊原康政（4行）
+  lines: '4'
+  seen: 紺の具足に茶の兜、敷皮に腰を下ろす榊原康政の肖像（江戸時代）。黒い毛沓
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d5d9a90f7f286abb9c22f64b1464a38f71d29c89dc1569e1d08a4b88f2064e1a

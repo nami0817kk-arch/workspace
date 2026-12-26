@@ -1,0 +1,430 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+GOEK.jpg:
+  when: 文禄3年8月23〜24日（旧暦の秋）、京都・三条の橋のそばの河原（0・7・9・38・86・125・127）。五右衛門の想像図
+  lines: 0,7,9,38,86,125,127
+  seen: 緑の山と川、木の橋、火にかけた大釜と湯気、縄を胴に巻かれてにらむ髭の男（右前の小袖、足つきでない釜）。苦しむ姿ではない。河原が敷石のように整っている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d9f3ae0f2d175f1595fe7ad67314597102d81298595ccd41aa58aaff864203ec
+BOOK.jpg:
+  when: 日記・後の時代の本を語る行の本の絵（0・18・22＝文禄3年8月の日記／78・79・122＝摂陽奇観／85＝墓の話／92＝明治40年の本／109＝活字の台本）。季節なし
+  lines: 0,18,22,78,79,80,85,92,109,110,122
+  seen: 障子ぎわの木の机に開いた和綴じの本、巻紙、硯、筆。字はくずし字風で読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1659c6ba7e77248bd05adfdec3fde16b7a7189b45a5bbea3f25e00bca8dd21ee
+KAMA.jpg:
+  when: 文禄3年8月23〜24日（旧暦の秋）、三条の橋のそばの河原（1・5・23・37・50・71・126・128）／後の本が語る同じ処刑（27・56・74・82・83・120）
+  lines: 1,5,23,27,37,50,56,71,74,82,83,120,126,128
+  seen: 色づき始めた山、川と木の橋、土のかまどの大釜（足なし・人は入っていない）、小袖の見物人。洋風の帽子は編み笠に直っている（跡は見えない）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 930345139531db724fec6f9ace4f98cf2e50ce3acb42a0b1058187b6d1483571
+GOE.jpg:
+  when: 五右衛門の想像図。文禄のころの夜の屋敷（2・23・33・51）／西鶴の本の五右衛門（77）。季節なし
+  lines: 2,23,33,51,77
+  seen: 夜の座敷、畳と障子、燭台の灯、藍の小袖（右前）に茶の胴服の髭の男。GOEK と同じ顔
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 251a65e9a7b05faf16c20caa375eb6b778d6d02f171d007bfa6ad9fd85d1e52d
+KAWARA.jpg:
+  when: 文禄3年8月の三条の河原（3・16・20・21・35・125・129・130）／前の年の11月4日の三条の橋の話（43、44・45は額の下地）／七条河原の話（76・94）／締めの行（135）
+  lines: 3,5,16,20,21,35,43,44,45,76,94,125,129,130,135
+  seen: 夜明けの石の河原と浅い川、霧、板壁と瓦・茅の家並み、低い山。電柱・護岸の近代物は見えない。人物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d198b43a8b6d8d68209f27c2da9b821b8cb5d995a704e3230ff23dd9a45dca32
+CROWD.jpg:
+  when: 文禄3年8月24日（旧暦の秋）、三条の橋のそばの河原の処刑（4）
+  lines: '4'
+  seen: 河原の石、土のかまどに据えた黒い大釜と湯気と炎、木の橋、川、緑の山に少し色づいた木。奥に編み笠と小袖の見物人、手前は髷と編み笠の人々の後ろ姿（暗い影）。釜に人はいない
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: 3f92863ad68a7665b28c604d5cbe108b868ebc386087f8d16e55a5ccb250e45b
+KUGE.jpg:
+  when: 文禄3年8月24日、京都の屋敷で日記を書く山科言経の想像図（6・11・16・37・81・107）
+  lines: 6,11,16,37,81,107
+  seen: 庭の見える座敷、御簾、衣桁の装束、冠と直衣の年配の公家が筆で和本に書く。庭は緑のしだと苔、石灯籠
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2c763a05418473113f4c9eed701b9cd2eec04fc13f6e24918c1cc2042ff8e9e7
+MONK.jpg:
+  when: 文禄3年8月23日、相国寺の僧（8・17）／妙秀が祈りを頼んだ寺（67・68）
+  lines: 8,17,67,68
+  seen: 庭に面した座敷で書き物をする老僧、文机、掛け軸、松と苔の庭。障子は下まで紙に直っている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: fe0f1a86412066bae1ce01df60de560e8e3856f0d971cec100da922fafb66395
+MISS.jpg:
+  when: モレホンの想像図。日本の部屋で注を書く（10・30・31・32・37）、記録のまとめ（107・108の下地）。季節なし
+  lines: 10,30,31,32,37,107,108
+  seen: 障子と畳の部屋、机、ろうそく、羽根ペンで書く黒い詰襟の長衣の西洋人
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c96dd8fd9b8e67774aca83be362de13d0a22e7cda9c7d90e0824955588144a39
+KUG2.jpg:
+  when: 文禄3年8月24日の言経の日記（12、14の下地）／文禄2年11月4日の西洞院時慶の日記（41）／日記のまとめ（118）／古今集の序文（124）
+  lines: 12,14,41,118,124
+  seen: 座敷の後ろ姿の公家、立烏帽子、巻紙と硯、床の間の掛け軸、苔むした庭の木（花・雪・紅葉なし）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 14a2c11943886826927a73636e9dfb9394f9802b741f957fe6a7aff2e591e6c4
+paintings/hidenaga_jurakudai_screen.jpg:
+  when: 文禄3年8月24日、言経が訪ねた関白の所＝京都の聚楽第（13）
+  lines: '13'
+  seen: 金雲の中の聚楽第の天守・御殿・堀、橋と人々（桃山時代の屏風）。左の無地の扇は切り出しで外してある
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f898c5abcb56083a85de489913b646ebc8ee95ff59499e11ac1eab4ecae9805d
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 文禄3年8月24日に言経が訪ねた徳川家康（14）／阿部川の釜の話の家康（48・49）
+  lines: 14,48,49
+  seen: 葵紋の幕の下に座る束帯の家康（江戸前期の肖像、白い足先）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+DINNER.jpg:
+  when: 文禄3年8月24日の夕方（旧暦の秋）、京都の家康の屋敷の座敷（15）
+  lines: '15'
+  seen: 障子と畳の座敷、燭台、赤い膳に飯と椀、髭の年配の武士、奥に若い武士、手前に立烏帽子の公家の後ろ姿（着物は右前）。帽子と着物のすそは自然に直っている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f2e116dfabfa275d448d733f3fbbd9c1b21f8e980bbe35e8866a1081018f9730
+DESK.jpg:
+  when: 文禄3年8月23日の晩、相国寺（19）
+  lines: '19'
+  seen: 夜の板壁の部屋、手さげの行灯、黒い文机に広げた巻紙（字はにじんで読めない）、硯、茶筅に似た筆。人物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6dd78db985ee2d53f23c9977d023646527406f512b26ad4e787abba21ba90f5d
+PORT.jpg:
+  when: 1590年代〜1610年代の長崎の港（24・25）。季節なし
+  lines: 24,25
+  seen: 夕日の海、南蛮船2隻、荷を積む小舟、笠と具足の足軽、板屋根の家と松
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ab97d4b2938910708541aa7a437d3abec9eccdaf5202ed5fb49dc7eaccde4220
+AVILA.jpg:
+  when: 1610年ごろの長崎で本を書くアビラ・ヒロンの想像図（25・28・29・34）。季節なし
+  lines: 25,28,29,34
+  seen: 窓辺で羽根ペンを持つ髭の西洋人、黒い上着と白い襟、港の帆船（3本マスト）、瓦屋根の町。電柱に見えた柱と煙突は消えている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f815e80e65c0f67efdfdc2f4926c2b325ae0c17061d6ad373b32913fe889db86
+NIGHT.jpg:
+  when: 文禄のころの夜の京都の路地、五右衛門と仲間の想像図（26・55・60・73）。季節なし
+  lines: 26,55,60,73
+  seen: 夜の板塀の路地、松明、俵を負った鉢巻きの仲間2人、藍の小袖の五右衛門（右前）。軒の丸い棒は暗い木の色で、金物には見えない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2367fe7c6948a99b5bb506c8fefd01ac125c9b0f27679d85fb0c0286524fc4b9
+paintings/nobunaga_nanban_screen_naizen.png:
+  when: 1590年代の日本に来た宣教師・南蛮人（31）。季節なし
+  lines: '31'
+  seen: 金地の屏風。南蛮船と荷揚げ、南蛮人の行列、黒い長衣の宣教師、教会
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8202b90a2410cd95735c6345be0a592dd75e045be76462df7bbdfc02fbbc7c6c
+LAB.jpg:
+  when: 2026年の歴史学者の文章を紹介する行（36）。季節なし
+  lines: '36'
+  seen: 本棚の並ぶ書斎の机、開いた古い本、虫眼鏡、積んだ洋書、電気スタンド。人物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 539cea61062de66d4e0ce031b209e4472282fbba6b95d9254cddf56951d1b992
+BKS.jpg:
+  when: 江戸時代の本・後の読み物を語る行（39・52・57・58・72・75・76・80・98・104・121）。季節なし
+  lines: 39,52,57,58,72,75,76,98,104,121
+  seen: 行灯のそばの文机に積まれた和綴じの本と開いた一冊、畳、土壁。人物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+paintings/nene_rakuchu_funaki_2.jpg:
+  when: 秀吉のころの京の町（40＝辻斬りと追いはぎの話）。季節なし
+  lines: '40'
+  seen: 洛中洛外図屏風（江戸初期）。橋と町家、寺社、金雲、大勢の人。右端の扇に花の木があるが、使う範囲の外に近い
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 729e8db01f0fbe8a98b3e10d5f19ffde7afaeddc55e6badaeb0e6a20898e8143
+paintings/kazu_kyoto_sanjo_hiroshige.jpg:
+  when: 文禄2年11月4日の話の、京都の三条の橋（42）。絵は1833年ごろの錦絵で、出典の札を出している
+  lines: '42'
+  seen: 広重の三条大橋。橋を渡る人々、東山、家並み。雪・花なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 43d69403e679a20e81936188338ad2b9a7eaadd0239d9e8cf0954a09e2337343
+paintings/hanbei_dosan_portrait.jpg:
+  when: 美濃の斎藤道三（44）。季節なし
+  lines: '44'
+  seen: 絹地の古い肖像。髭と肩衣の道三。使うのは顔と上半身（南無妙法蓮華経の字は外してある）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ba486c0050afe295fb2f767584ca99eb5096554de2c380fe0c4026891c7be516
+paintings/toshiie_portrait_toshitsune.jpg:
+  when: 加賀の藩主、前田利常（45）。季節なし
+  lines: '45'
+  seen: 黒い束帯と冠、笏を持って座る利常の肖像（白い足先）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f823a979c6e8f9c8f76ae90ffa5c4d71956860e6a5ee486bc197e5342ed8838e
+paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg:
+  when: 駿河の阿部川（46）。絵は1833年ごろの錦絵で、出典の札を出している。季節なし
+  lines: '46'
+  seen: 広重の府中。人足が駕籠と荷馬を渡す安倍川、賤機山。釜は写っていない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f44a7e253897fb7b5c3c1cea6ecc4aa4c4148623194927690126403be8b14ed8
+SAK2.jpg:
+  when: 家康が駿河にいたころの松並木の街道、本多作左衛門の想像図（47・48、49の下地）。季節なし
+  lines: 47,48,49
+  seen: 松林の道、ひびの入った大釜、腕を組む白髪まじりの髷の武士（袴・右前）、腰に刀1本。左端に木槌を持つ手
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3bb4fb2def2d520d443d5ca2958c7ec5515a409ebcdab0ae000e804c696bf883
+SAKU.jpg:
+  when: 同じ街道で釜を打ち砕かせる場面（47の後半）。季節なし
+  lines: '47'
+  seen: 松林の道、髷の人足が木槌でひびの入った大釜を打つ。布の帯、短い袴、はだし。少しぼける
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 018adb9272aa97892f35450ff7718b1562ef07fe32c723adc3364b9e22c93b22
+YASHIKI.jpg:
+  when: 慶長見聞集が語る、文禄のころの伏見野の昼（53・54）。季節なし
+  lines: 53,54
+  seen: 大きな門と土塀、黒い乗物をかつぐ3人、槍や棒を持つ髷の供の列（草履）、枯れ色の草の野と低い山。乗物は小さめ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f0ddebb69580d7f25045be4eebc95e513b0ffa4cda0cc75a2580a3912ebe0e4d
+paintings/goemon_toyokuni_kii.jpg:
+  when: 後の時代に描かれた石川五右衛門（58＝生まれの説の行）。季節なし
+  lines: '58'
+  seen: 豊国の錦絵。黒い着物の五右衛門が鎧の男を踏む。左上の枠に塔と花の木、上に由来の文（小さく読めない）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ffa42343249251239e61d744755a233b29a7e4105e55238d64404af21612223d
+paintings/nene_rakuchu_funaki_1.jpg:
+  when: 本阿弥家のあった京の町（59）。季節なし
+  lines: '59'
+  seen: 洛中洛外図屏風（江戸初期）。町家の店先、大勢の人、母衣や神輿の祭りの列、二条城
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ac302222366d583e417c5b656f26b66bb354442b41503d134e76b2a22c994ef3
+KURA.jpg:
+  when: 秀吉の時代の夜、破られた本阿弥家の蔵（61・62・65）。季節なし
+  lines: 61,62,65
+  seen: 板の間の蔵、穴の開いた戸、倒れた木の刀掛け、開いた空の刀箱3つ、白い布。取っ手と落書きは消えている
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 08c07282e2b9d8f2c92f87aa589f09014026cc1ef65d6c365bbb267fba902807
+MYOSHU.jpg:
+  when: 秀吉の時代の昼、京の本阿弥家の座敷、妙秀の想像図（63・64・66・67・70）。季節なし
+  lines: 63,64,66,67,70
+  seen: 障子と床の間の座敷、白髪を束ねた老女（右前）が白い小袖を袋に入れ、紺の着物の若い下女が頭を下げる。2人とも素足
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 93333252278a7e3eeec632aac711335e082e2d0416a83ab499abc5371e9a57ee
+STUDY.jpg:
+  when: 大正時代の刀の本を語る行（69）。季節なし
+  lines: '69'
+  seen: 本棚の書斎で、丸眼鏡と口ひげ、背広の男が虫眼鏡で巻紙を見る。帳面の横書き風の字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e3f4965e41da882ef21bae09948c313822cd7e748f8152daf3646d951008ae7a
+BOCHI.jpg:
+  when: 京都の大雲院の墓を語る行（84・85）。語りに季節は無く、絵は冬枯れの寺の墓地
+  lines: 84,85
+  seen: 石塔と五輪塔、線香の煙、松と葉の落ちた木、落ち葉、瓦屋根の門と本堂。石に読める字なし
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 3e1912ccda335e6da53f8d1a448774dd25c0e0abba200392c22f56bed96019b1
+paintings/aizuif_wakamatsu_castle_1868.jpg:
+  when: 天保2年（1831年）に同心が通った会津の若松（87）。写真は37年後の戊辰戦争のあとのもので、年を出典の札に出している
+  lines: '87'
+  seen: 白黒の写真。壁に穴の開いた若松城の天守、石垣、松、草
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2052336eaf39c199b0b57814fe1c518bd4baa58d0927f1ad65bc1347bb47d0b5
+AIZU.jpg:
+  when: 天保2年8月（旧暦の秋）、会津の若松の仕置場（88・89）／釜の話のまとめ（90・91の下地・99）
+  lines: 88,89,90,91,99
+  seen: 茅の屋根だけの小屋、さびた大釜（つると足は消えている）、すすきの野と色づき始めた山、紋付と袴の年配の男が指さす（草履）
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: 8ce4d995f5a4c959f967067a6d393884c3112f396f73ae3e683da33894f020be
+GAMO.jpg:
+  when: 太閤の時代の会津の領主、蒲生氏郷の想像図（89）。季節なし
+  lines: '89'
+  seen: 板の間で床几に座る黒い具足の武将（月代・髭）、台に置いた長い立物の兜。足先は画面の外
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 708ec405c643fc621eeb43e77be650de9bb70d9277eb4a40f7d6f34eab60af2e
+SHOWA.jpg:
+  when: 昭和16年の本が載せる、東京の警察の展覧会（93・95・96）。季節なし
+  lines: 93,95,96
+  seen: コンクリートの展示室（靴のままの部屋）、木の台、さびて割れた大釜、羽織袴に革靴の白髪の老人が手を合わせ、帽子は腕の下、向かいに背広の男
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 27abc5071597bbbe722d5c031c779b979f33d26c3d64a409b454323036aff35b
+BATH.jpg:
+  when: 1802年ごろの上方の宿の湯殿、五右衛門風呂（97・98）。季節なし
+  lines: 97,98
+  seen: 土のかまどに据えた鉄の釜の風呂、湯に浮く丸い底板、薪の火、手桶、腰掛け、板壁。人物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6b72e6ed155c18796e6ca2e681e033a54897e244cfe548e0dbef08357cdae06f
+KORO.jpg:
+  when: 絵本太閤記と芝居の、秀吉（久吉）の寝所の夜（100・102・103・106）。季節なし
+  lines: 100,102,103,106
+  seen: 金地に松の屏風、小さな行灯、黒い台に青磁の香炉（鳥のつまみ・煙）、たたんだ厚い夜具、畳。夜具は縫い目がふくらみ、今の羽毛布団に近い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 097b622d9e0560158dbde92b89c267825669d7f96e60e1f3551a5109becf3a6e
+FUS.jpg:
+  when: 絵本太閤記の五右衛門が忍び込む伏見の城の想像図（101）。季節なし
+  lines: '101'
+  seen: 夕焼けの中の白壁の大きな天守と石垣、川と田。花・雪なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 42911830dbe48a90c4c3e4b05c12d6385f949ba3416a4e561d21f5e5204a01e8
+STAGE.jpg:
+  when: 1778年の大坂の芝居（105・109・111・114、115の下地）／後の時代の舞台のまとめ（116の下地・126）。季節なし
+  lines: 105,109,111,114,115,116,126
+  seen: 芝居小屋の桟敷と土間の客（髷・日本髪）、竹矢来の舞台で刀に手をかける2人の役者（素足と白足袋）、奥に裃の男、提灯
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 86c7eaa2acc38b36836bb5c1d3aa64218a7f25e3f831471dac8dd61fc2901253
+paintings/goemon_toyokuni_sanmon_1855.jpg:
+  when: 芝居の南禅寺の山門の上の五右衛門（108・110）。季節なし
+  lines: 108,110
+  seen: 豊国の錦絵。朱の高欄に素足をかけ、刀を持つ黒い着物の五右衛門、「山」の額。煙管は持っていない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 90f8b115b96b7f2851a1c82d65316ed242ba35cab7c6f110217c49b0f21d0be1
+paintings/goemon_toyokuni_senkin_1856.jpg:
+  when: 芝居の山門の上で太い煙管を持つ五右衛門（108）。季節なし
+  lines: '108'
+  seen: 豊国の錦絵。「一刻価千金 石川五右衛門」の題、太い煙管を握る五右衛門の上半身
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 25e902f6f15616eb63ffb6b6870123616df0e0ade80c4b9e4329a375339d1d63
+SANMON.jpg:
+  when: 寛永5年（1628年）に建て直された南禅寺の山門の想像図（112・113）。語りに季節は無く、絵は冬枯れの寺
+  lines: 112,113
+  seen: 二重の大きな瓦屋根の門、石段を上る笠の武士、石灯籠、松と葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 4c0fb4e99c282732864216848096eb8c9ab4e8db48a371e7294043463c2c47c4
+paintings/goemon_toyokuni_jisei_1861.jpg:
+  when: 後の時代に描かれた五右衛門と辞世の歌（115・116）。季節なし
+  lines: 115,116
+  seen: 豊国の錦絵。大きな顔の五右衛門、丸い枠に「石川や浜の真砂は」の歌、題の札に飾りの梅の枝
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3fae580299622617a5129f5193a7bed2eb102e9962e6f63b9c49ba6e3ae84f74
+BEACH.jpg:
+  when: 「浜の真砂」の歌を語る行（117・124・131）。季節なし
+  lines: 117,124,131
+  seen: 朝もやの入り江、白い砂浜、流木、松と緑の山。人物・近代の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e4f2ef6537db4521017fb5fcf22b2b5f8ad9ff22c602428f2ecab3c76578ce4d
+SCH.jpg:
+  when: 1712年の近松と江戸時代の大坂の書き手（119・120・123）。季節なし
+  lines: 119,120,123
+  seen: 夜の部屋、行灯、和本と巻物の山、月代と髷の男が筆で書く横顔（暗い）。足は素足
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 7a3b87f398c7ab75f92f2052f0d22f7f283d6c84a0e333a2f39fda4d379b094d
+paintings/hidenaga_jurakudai_mitsui.jpg:
+  when: 天正16年4月（旧暦の夏の初め）、帝を迎えた聚楽第（132）
+  lines: '132'
+  seen: 金雲の中の聚楽第の天守・御殿・門・堀、小さな人々（桃山時代の屏風の部分）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 52e8d238dada4a6cec065a6b9f10f722a535cf7651ff08864e023a5aa76f8e40
+JURAKU.jpg:
+  when: 天正16年4月（旧暦の夏の初め）、聚楽第で返歌を書く秀吉の想像図（133、134の下地）
+  lines: 133,134
+  seen: 金地に松の襖、黒い冠と装束の年配の男の後ろ姿、巻紙と硯、開いた戸の外に若葉のかえで
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 98b7f596b30d678ec387c2ff636f371faad810be426f52aff7a067ee220085d4
+paintings/chosen_hideyoshi_portrait_a.jpg:
+  when: 天正16年4月に歌を詠んだ豊臣秀吉（134）。絵は慶長3年ごろの肖像
+  lines: '134'
+  seen: 白い直衣と黒い冠、笏を持って座る秀吉、松の絵と朱の幕（白い足先）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d44ed4fce7f949369159be8957c97ddcb8e78104ee004abf621b636cbd7d9a27
+CEND.jpg:
+  when: 終了画面（場面なし・季節なし）
+  lines: ''
+  seen: 夕暮れの川沿いの瓦屋根の町、木の橋、柳、小舟、遠くに小さな人影。右は空の余白
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: cf7d1bc8cf81db458defccb07511e6a29defb291f11ed4ddf40b868036e3d46b
+paintings/goemon_rokuon_nichiroku_p158.jpg:
+  when: 『鹿苑日録』の文禄3年8月23日の頁（18）。1935年の活字本
+  lines: '18'
+  seen: 二段組みの活字の頁。欄外に「文祿三年八月」、下段に「今日於三條橋下罪人十員入鐺煮之」
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d48b8d0c44b22074170b36035ef99443323a2b1437ea71ed6f73de10b85dd6f1

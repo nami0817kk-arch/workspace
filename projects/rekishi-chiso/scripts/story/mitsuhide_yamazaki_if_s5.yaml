@@ -1,0 +1,112 @@
+# 物語完結型ショート 光秀山崎if s5（2026-12-26）。本編 scripts/mitsuhide-yamazaki-if-story.yaml（もしも明智光秀が山崎の戦いで勝っていたら。12/29 12:00 公開、https://youtu.be/vz0bVEE33NA）の第7章（家康の軍と鳴海・津島）から。12/30 18:30 に予約。
+# 形式は hideyoshi10_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（明智光秀山崎if_facts_20261223.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/mitsuhide-yamazaki-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/mitsuhide-yamazaki-if/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/mitsuhideif_vboard_*.jpg）。新しい絵は作らない。
+#   季節：天正10年6月＝旧暦の夏。G01〜G10・M1 はどれも夏か季節なし。季節の語は語りに入れない。
+# 計算：天正10年＝1582年。山崎 6月13日→鳴海 14日＝翌日。13日→19日＝6日後。
+# 家忠日記は家臣の松平家忠の日記（十三日…岡崎迄越候／十四日…鳴海迄越候／十七日…津島へ陣替候／十九日、羽柴筑前所より、上方一篇ニ候間、早々帰陣候へ…津島より鳴海迄帰候）。大日本史料の見出しが「徳川家康、惟任光秀ヲ討タントシ、兵ヲ率ヰテ、鳴海ニ抵ル」。
+# 単一の出どころ：「家康はもう安土に着いた」は多聞院日記 6月12日条だけ、「著陳云々」の伝聞 → 奈良の日記が書いた「着いたそうだ」と言う。
+# もしも：最後の2行。本編 分岐3 の範囲で。答え（柴田勝家も上洛しようとしていた）は本編 第7章。このショートでは言わない。
+# 理解テスト：①徳川家康の軍の話 ②天正10年6月、光秀を討とうと兵を出したが、尾張の鳴海に着いたのは山崎の戦いの翌日 ③津島まで進んだところで、秀吉から、上方は片づいたので引き上げるように、と知らせが来た ④鳴海まで引き返した
+title: 徳川家康｜山崎の戦いに、1日遅れた軍
+yt_title: 徳川家康は、明智光秀を討とうと兵を出した　尾張の鳴海に着いたのは、山崎の戦いの翌日だった　家臣の日記に残る6日間
+description: |-
+  徳川家康は、明智光秀を討とうと、兵を出していました。ところが、尾張の鳴海に着いたのは、山崎の戦いの翌日でした。
+
+  天正10年、1582年の6月13日。光秀は、山崎で秀吉に敗れます。その前の日、奈良の多聞院日記は、家康はもう安土に着いたそうだ、と書いていました。けれど、家康の家臣、松平家忠の日記では、13日は岡崎、14日に鳴海です。
+  17日、軍は津島へ移ります。19日、秀吉から知らせが来ました。上方は片づいたので、早く陣を引き上げるように。軍は、鳴海まで引き返します。山崎の戦いから、6日後のことでした。
+
+  出どころ：東京大学史料編纂所『大日本史料 第11編之1』（1927年。家忠日記）、英俊 著・辻善之助 編『多聞院日記 第3巻』（1939年）、『改訂新版 世界大百科事典』。月日は当時の暦のものです。
+
+  本編では、もしも明智光秀が山崎の戦いで勝っていたら、明智家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#徳川家康', '#明智光秀', '#山崎の戦い', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/mitsuhide-yamazaki-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsuhide_yamazaki_if_story_s5
+header:
+  tag: 徳川家康（光秀を討つ軍）
+  title: 着いたのは、《戦いの翌日》
+now:
+- {at: 徳川家康は, text: 6月14日　鳴海, point: 1}
+- {at: 天正10年, text: 6月13日　山崎, point: 0}
+- {at: 前の日の, text: 6月12日　奈良, point: 0}
+- {at: けれど, text: 6月14日　鳴海, point: 1}
+- {at: 17日, text: 6月17日　津島, point: 2}
+- {at: 19日, text: 6月19日, point: 3}
+- {at: ここからは, text: もしも（推論）, point: 3}
+timeline:
+- {label: "6/13"}
+- {label: "6/14"}
+- {label: "6/17"}
+- {label: "6/19"}
+shots:
+  IEY: {kind: real, image: paintings/mitsuhideif_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像（額）}
+  G07: {kind: ai, file: mitsuhide-yamazaki-if/short/G07.jpg, focus: [0.7, 0.0], move: left, must: 雨の田のあいだを進む軍勢（尾張の鳴海へ）}
+  YAM: {kind: real, image: paintings/mitsuhideif_vboard_yamazaki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　歌川貞秀《山崎大合戦之図》19世紀中ごろ, must: 山崎の戦いを描いた後世の錦絵（6月13日）}
+  G05: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.62, 0.0], move: in, must: 夜の僧坊、日記を書く僧の手元（多聞院日記）}
+  G05b: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.75, 0.0], move: right, must: 日記を書く手元（松平家忠の日記）}
+  G07b: {kind: ai, file: mitsuhide-yamazaki-if/short/G07.jpg, focus: [0.35, 0.0], move: right, must: 田の中の道を進む軍勢（鳴海まで）}
+  G09: {kind: ai, file: mitsuhide-yamazaki-if/short/G09.jpg, focus: [0.45, 0.0], move: right, must: 夕暮れの陣、陣幕と甲冑の武士たち（津島の陣）}
+  HID: {kind: real, image: paintings/mitsuhideif_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（秀吉からの知らせ）}
+  G10: {kind: ai, file: mitsuhide-yamazaki-if/short/G10.jpg, focus: [0.52, 0.0], move: in, must: 陣中で書状を書く手元（秀吉の知らせ）}
+  G07c: {kind: ai, file: mitsuhide-yamazaki-if/short/G07.jpg, focus: [0.85, 0.0], move: left, must: 軍勢の列（鳴海まで引き返す）}
+  M1: {kind: ai, file: mitsuhide-yamazaki-if/short/M1.jpg, focus: [0.4, 0.0], move: in, must: もしもの場面：水田を進む軍勢（金色のセピア）}
+  IEYb: {kind: real, image: paintings/mitsuhideif_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像（問い）}
+lines:
+  # fact: yamazakiif-30, yamazakiif-21
+- 語り: "徳川家康は、明智光秀を討とうと、兵を出した。｜尾張に着いたのは、《山崎の戦いの翌日》だった。"
+  shots: [IEY, G07]
+  tone: 強調
+  pause: 0.15
+  # fact: yamazakiif-21
+- 語り: "天正10年、1582年。6月13日、光秀は、山崎で、秀吉に敗れた。"
+  shot: YAM
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-32
+- 語り: "前の日の、奈良の日記は、もう、家康は安土に着いたそうだ、と書いていた。"
+  shot: G05
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-30
+- 語り: "けれど、家康の家臣、松平家忠の日記では、｜13日は、岡崎。14日に、尾張の鳴海だ。"
+  shots: [G05b, G07b]
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-30
+- 語り: "17日、軍は、津島へ移る。"
+  shot: G09
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-30
+- 語り: "19日、秀吉から、知らせが来た。｜上方は、片づいた。《早く、陣を引き上げるように》。"
+  shots: [HID, G10]
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-30, yamazakiif-21
+- 語り: "軍は、鳴海まで引き返す。山崎の戦いから、6日後のことだった。"
+  shot: G07c
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-30
+- 語り: "ここからは、もしもの話。光秀が勝っていたら、津島の軍は、引き返さずに、進んだと考えられる。"
+  shot: M1
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-29, yamazakiif-28（答えは本編 第7章：柴田勝家）
+- 語り: "そのとき、光秀の相手は、家康だけだったのか。"
+  shot: IEYb
+  tone: 疑問
+  pause: 0.15
