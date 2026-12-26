@@ -38,10 +38,23 @@ const powerTexts = [
   ('間合い', '輪の合う間が、長くなる'),
   ('回転', '落ちてから、よく戻り、よく転がる'),
 ];
+/// 力が C に届くと、いつも効く。
+const skillTexts = ['1打目が、さらに10ヤード伸びる', '外しても、曲がりが半分になる', '左右に曲がる幅が、広くなる'];
+
+/// 力が B に届くと覚える必殺技。名前、効き目、S で強くなった形。
+const ultTexts = [
+  ('天越え', '木を越えて、2割遠くへ飛ぶ', '木を越えて、3割遠くへ飛ぶ'),
+  ('一本道', '風にも坂にも、流されない', '流されず、輪の合う間も長い'),
+  ('水切り', '池は水面を1回跳ね、芝ではぴたりと止まる', '池は水面を3回跳ね、芝ではぴたりと止まる'),
+];
+const skillHeading = '新しい技', ultHeading = '必殺技を覚えた', ultUpHeading = '必殺技が強くなった';
+String ultLabel(String name) => '必殺技　$name';
+const ultHow = '会心3回で、1打だけ使える';
 const gradeMarks = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 String powerUp(String name) => '$nameが伸びる';
 const powersHeading = '力', clubsHeading = 'クラブ', clubsHint = '押すと、持っているものに替わる';
 String driveLabel(int yards) => '1打目は、約$yardsヤード';
+String driveGrew(int a, int b) => '1打目は、約$aヤードから$bヤードへ';
 const slotLabels = ['木のクラブ', '鉄のクラブ', 'パター'];
 const gearTexts = {
   'd0': ('いつもの木のクラブ', 'くせがない'),
@@ -78,7 +91,11 @@ const lostHeadline = '負けた';
 String scoreLine(int mine, int theirs, String foe) => 'あなた $mine打　$foe $theirs打';
 const continueLabel = '次へ';
 const giftTitle = 'クラブを1本もらえる', giftText = '勝った人だけの、ごほうび。どちらにする？';
-const growTitle = '力を1つ伸ばす', growText = '次の春まで、何を鍛える？';
+String growTitle(String name) => '$nameが伸びた';
+const growText = 'この大会で、いちばん良かったこと';
+/// 力ごとの、大会で良かったことの数。
+const dayTexts = ['遠くへ飛ばして、道に残した', '会心の当たり', '旗のそばに寄せた'];
+String times(int n) => '$n回';
 
 /// 1年のはじめの場面。選んだ答えで力が伸び、[Choice.after] が大会の前に出る。
 class Scene {

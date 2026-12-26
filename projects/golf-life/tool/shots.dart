@@ -49,9 +49,9 @@ void main() {
     while (l.step != Step.end) {
       Future<void> now() => shot('${l.age}_${l.step.name}', LifeScreen(l));
       await now();
-      l.choose(l.year % 3);
+      l.choose(l.year < 5 ? 0 : 1);
       await now();
-      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2});
+      l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3]});
       l.finish();
       await now();
       l.leaveResult();
@@ -61,7 +61,7 @@ void main() {
       }
       if (l.step == Step.grow) {
         await now();
-        l.grow(Power.values[l.year % 3]);
+        l.leaveGrow();
       }
     }
     await shot('end', LifeScreen(l));

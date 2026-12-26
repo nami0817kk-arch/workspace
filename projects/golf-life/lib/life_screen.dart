@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Step;
 
 import 'game/life.dart';
+import 'grew.dart';
 import 'match_screen.dart';
 import 'name.dart';
 import 'save.dart';
@@ -114,7 +115,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(const ['garden', 'sea', 'woods'][life.now.holes.first ~/ 3], height: .24, [
+    return _page(const ['garden', 'sea', 'woods'][life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
       Text(cupNames[life.year], style: title(24)),
       const SizedBox(height: 4),
       Text(say(scenes[life.year].choices[life.said].after, life.female)),
@@ -130,32 +131,38 @@ class _LifeScreenState extends State<LifeScreen> {
         ),
       ]),
       const SizedBox(height: 10),
+      if (life.grew case final p?) ...[Learned(p, life.grown[p.index]), GrewLine(life, p), const SizedBox(height: 8)],
       _powers(),
       const SizedBox(height: 4),
-      Text(driveLabel(life.drive), style: small),
+      if (life.grew != Power.pow) Text(driveLabel(life.drive), style: small),
     ], [
       if (life.have.length > 3) const Text(clubsHint, style: small),
       for (var slot = 0; slot < 3; slot++) _club(slot),
+      if (life.ult case final u?) _ult(u),
       FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length))),
     ]);
   }
 
   Widget _club(int slot) {
     final g = gearOf(life.use[slot]), more = life.have.where((id) => gearOf(id).slot == slot).length > 1;
-    return Panel(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      onTap: more ? () => _do(() => life.swap(slot)) : null,
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(g.name, style: bold(15)),
-            Text(g.note, style: small),
-          ]),
-        ),
-        if (more) const Icon(Icons.swap_horiz, color: turf),
-      ]),
-    );
+    return _pick(g.name, g.note, more ? () => life.swap(slot) : null);
   }
+
+  Widget _ult(Power u) => _pick(ultLabel(ultTexts[u.index].$1), ultHow, Power.values.where(life.knows).length > 1 ? life.swapUlt : null);
+
+  Widget _pick(String name, String note, VoidCallback? swap) => Panel(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        onTap: swap == null ? null : () => _do(swap),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: bold(15)),
+              Text(note, style: small),
+            ]),
+          ),
+          if (swap != null) const Icon(Icons.swap_horiz, color: turf),
+        ]),
+      );
 
   Widget _result() {
     final r = life.results.last, won = Life.wonOf(r), y = life.now, after = cupAfter[life.year];
@@ -186,24 +193,26 @@ class _LifeScreenState extends State<LifeScreen> {
           ),
       ]);
 
-  Widget _grow() => _page('spring', [
-        Text(growTitle, style: title(26)),
-        const Text(growText),
-      ], [
-        for (final p in Power.values)
-          Panel(
-            onTap: life.grown[p.index] < Life.top ? () => _do(() => life.grow(p)) : null,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(powerTexts[p.index].$1, style: bold(18, navy))),
-                Text('${gradeMarks[Life.gradeOf(life.score(p))]} ${life.score(p)}', style: bold(18)),
-              ]),
-              Text(powerTexts[p.index].$2, style: small),
-              const SizedBox(height: 5),
-              Meter(life.score(p)),
-            ]),
-          ),
-      ]);
+  Widget _grow() {
+    final p = life.grew!;
+    return _page('spring', height: .2, [
+      Text(growTitle(powerTexts[p.index].$1), style: title(28, gold)),
+      const SizedBox(height: 6),
+      GrewView(life, p),
+      const SizedBox(height: 8),
+      GrewLine(life, p),
+      Learned(p, life.grown[p.index]),
+      const SizedBox(height: 10),
+      const Text(growText, style: small),
+      for (final q in Power.values)
+        Row(children: [
+          Expanded(child: Text(dayTexts[q.index], style: q == p ? bold(16) : small)),
+          Text(times(life.day[q.index]), style: q == p ? bold(16) : small),
+        ]),
+    ], [
+      FilledButton(onPressed: () => _do(life.leaveGrow), child: const Text(continueLabel)),
+    ]);
+  }
 
   Widget _end() {
     final (won, lost) = life.duel(rivalFoe);
