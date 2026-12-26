@@ -226,6 +226,11 @@ void main() {
       await press(chip('${Practice.running.label}'));
       await press(find.byType(NextButton));
       await snap('2b_picked');
+      await tester.tap(find.text(tr('1年', 'Year')));
+      await tester.pumpAndSettle();
+      await snap('2g_calendar');
+      await tester.tap(find.byType(NextButton));
+      await tester.pumpAndSettle();
       await press(find.text(tr('大会へ', 'Events')));
       for (var i = 0; i < 4; i++) {
         await snap('2c_event$i');

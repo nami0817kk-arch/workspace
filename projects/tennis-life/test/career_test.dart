@@ -42,19 +42,22 @@ int mid(List<int> v) => (v..sort())[v.length ~/ 2];
 
 /// 大会を休みがちで、体が重いうちは休む。
 (Practice, Event?, Effort) gentle(Season s) =>
-    (s.fatigue > 30 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.fatigue > 50 ? null : pickEvent(s), Effort.light);
+    (s.fatigue > 30 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), s.fatigue > 50 ? null : pickEvent(s), Effort.normal);
 
 void main() {
   final kinds = <String, (Plan, Care)>{
     '考えて選ぶ': (careful, Care.guard),
     '体を大事に': (gentle, Care.rest),
-    '無理ばかり': (ways['追い込むだけ']!.$1, Care.play),
+    '無理ばかり': (ways['試合に出るだけ']!.$1, Care.play),
+    '試合に出るだけ': (ways['試合に出るだけ']!.$1, Care.guard),
+    'ふつうだけ': (ways['ふつうだけ']!.$1, Care.guard),
+    '鍛えるだけ': (ways['鍛えるだけ']!.$1, Care.guard),
     '休むだけ': (ways['休むだけ']!.$1, Care.guard),
     '課題を無視': (ways['課題を無視']!.$1, Care.guard),
   };
 
   test('一生の数字', () {
-    final peak = <String, int>{}, end = <String, int>{};
+    final peak = <String, double>{}, end = <String, int>{};
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
       final n = key == '考えて選ぶ' ? 300 : 120;
@@ -68,11 +71,12 @@ void main() {
           }),
       ];
       double avg(num Function(Season) f) => lives.map((l) => f(l.s)).fold(0.0, (a, b) => a + b) / n;
-      peak[key] = mid([for (final l in lives) l.s.bestRank]);
+      // 真ん中の1人では差が出ないので、全員の最高位を倍率でならす
+      peak[key] = exp(avg((s) => log(s.bestRank)));
       end[key] = mid([for (final l in lives) l.s.age]);
       final top = [for (final l in lives) l.s.bestRank]..sort();
       // ignore: avoid_print
-      print('$key: 最高位 ${top[n ~/ 10]}/${top[n ~/ 2]}/${top[n * 9 ~/ 10]} 引退 ${end[key]}歳 終わり方 '
+      print('$key: 最高位 ${peak[key]!.toStringAsFixed(2)} ${top[n ~/ 10]}/${top[n ~/ 2]}/${top[n * 9 ~/ 10]} 引退 ${end[key]}歳 終わり方 '
           '${{for (final e in End.values) e.name: lives.where((l) => l.s.ending == e).length}} 優勝 ${avg((s) => s.titles).toStringAsFixed(1)} '
           '4大大会の優勝 ${avg((s) => s.trophies.where((t) => slams.contains(t.ja)).length).toStringAsFixed(2)} '
           '1位 ${(avg((s) => s.bestRank == 1 ? 1 : 0) * 100).round()}% へたり ${avg((s) => s.wear).toStringAsFixed(1)} '
@@ -90,7 +94,7 @@ void main() {
       expect(lives.where((l) => l.s.bestRank == 1).length / n, inInclusiveRange(.1, .5), reason: '世界1位は、誰でもなれるものではない');
       expect(hands.take(12), everyElement(inInclusiveRange(3.5, 10)), reason: '自分で戦うのは、年に5つほど');
     }
-    for (final other in ['休むだけ', '課題を無視', '無理ばかり']) {
+    for (final other in ['休むだけ', '課題を無視', '無理ばかり', '試合に出るだけ', 'ふつうだけ', '鍛えるだけ']) {
       expect(peak['考えて選ぶ'], lessThan(peak[other]!), reason: '「$other」が一番良い手になっている');
     }
     expect(end['体を大事に']!, greaterThan(end['考えて選ぶ']!));

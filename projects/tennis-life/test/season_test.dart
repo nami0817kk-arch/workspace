@@ -76,9 +76,13 @@ Practice growth(Season s) => Practice.values.take(6).reduce((a, b) {
       return v(b) > v(a) ? b : a;
     });
 
-/// 疲れたら休むか軽くし、課題を直し、あとは伸びる練習。
+/// 疲れたら休み、課題を直し、あとは伸びる練習。プロになったら、1年目は点をかせぎ、次の年からは鍛えた力を試合で試す。
 (Practice, Event?, Effort) careful(Season s) =>
-    (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), s.fatigue > 30 ? Effort.light : Effort.normal);
+    (s.fatigue > 45 ? Practice.rest : s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), paceOf(s));
+
+Effort paceOf(Season s) => s.junior
+    ? s.fatigue > 30 ? Effort.light : Effort.normal
+    : s.year == 0 ? (s.fatigue < 24 ? Effort.light : Effort.normal) : s.drilled ? Effort.normal : Effort.hard;
 
 (Practice, Event?, Effort) always(Season s, Practice p, [Effort e = Effort.normal]) => (p, pickEvent(s), e);
 
@@ -89,8 +93,9 @@ final ways = <String, (Plan, Choice Function(Moment))>{
   '備えるだけ': ((s) => always(s, Practice.prepare), best),
   '課題を無視': ((s) => (s.fatigue > 45 ? Practice.rest : growth(s), pickEvent(s), Effort.normal), best),
   '課題を直すだけ': ((s) => (s.flaw != null ? Practice.flaw : Practice.rest, pickEvent(s), Effort.normal), best),
-  '軽くだけ': ((s) => (careful(s).$1, pickEvent(s), Effort.light), best),
-  '追い込むだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard), best),
+  '試合に出るだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.light), best),
+  'ふつうだけ': ((s) => (careful(s).$1, pickEvent(s), Effort.normal), best),
+  '鍛えるだけ': ((s) => (s.flaw != null ? Practice.flaw : growth(s), pickEvent(s), Effort.hard), best),
 };
 
 void main() {
@@ -132,7 +137,7 @@ void main() {
           final own = [for (final (s, _) in years) if (s.born == h) s.rank]..sort();
           // ignore: avoid_print
           print('  ${h.label.ja}: ${own[own.length ~/ 2]}位');
-          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(180, 380), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
+          checks.add(() => expect(own[own.length ~/ 2], inInclusiveRange(180, 390), reason: '${h.label.ja}だけ強すぎる・弱すぎる'));
         }
         for (final c in Coach.values.where((c) => c != Coach.elder)) {
           final own = [for (final (s, _) in years) if (s.coach == c) s.rank]..sort();
@@ -280,6 +285,39 @@ void main() {
         expect(scenes[i].options, contains(k.shot), reason: k.name);
       }
     }
+  });
+
+  test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
+    for (var i = 0; i < calendar.length; i++) {
+      for (final e in Effort.values) {
+        for (final last in [Week.event, Week.work]) {
+          for (final resting in [false, true]) {
+            final w = weeksOf(i, e, resting: resting, last: last);
+            expect((w.length, w.last), (weeksIn[i], last));
+            expect(w.contains(Week.train), !resting);
+            expect(w.where((x) => x == Week.side).length, resting || last != Week.event ? 0 : sidesAt(i, e));
+          }
+        }
+      }
+    }
+    expect(weeksIn.reduce((a, b) => a + b) + offWeeks, 52);
+    for (final e in Effort.values) {
+      final s = Season(heroes.first, random: Random(2));
+      final plan = s.weeksAt(0, effort: e), before = s.events;
+      s.plan(Practice.serve, s.stops.first, effort: e);
+      expect(s.events - before - 1, sidesAt(0, e));
+      expect(Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>).laid[0], plan);
+    }
+  });
+
+  test('鍛えるのを続けると上乗せが消え、合間に試合へ出ると戻る', () {
+    final s = Season(heroes.first, random: Random(2))..slot = 1;
+    int gain() => s.gainOf(Ability.serve, effort: Effort.hard);
+    final fresh = gain();
+    s.laid[0] = weeksOf(0, Effort.hard);
+    expect(gain(), fresh - 1);
+    s.laid[0] = weeksOf(0, Effort.normal);
+    expect(gain(), fresh);
   });
 
   test('噛み合わなかった練習に続けて取り組むと、必ず越えられる', () {

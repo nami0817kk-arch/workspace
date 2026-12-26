@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'calendar_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -81,7 +82,16 @@ class _LessonViewState extends State<LessonView> {
                 const SizedBox(height: 16),
                 NextButton(tr('練習を終える', 'Finish practice'), widget.onDone),
               ]
-            : [Text(tr('押すと飛ばせる', 'Tap to skip'), textAlign: TextAlign.center, style: bold(14, Colors.white))],
+            : [
+                // 場面のあいだに、大会までの週が1つずつ過ぎる
+                TweenAnimationBuilder(
+                  tween: IntTween(begin: 0, end: l.weeks.length - 1),
+                  duration: const Duration(seconds: 4),
+                  builder: (_, at, _) => WeekStrip(l.weeks, at: at),
+                ),
+                const SizedBox(height: 10),
+                Text(tr('押すと飛ばせる', 'Tap to skip'), textAlign: TextAlign.center, style: bold(14, Colors.white)),
+              ],
       ),
       if (!_over)
         Positioned.fill(

@@ -46,16 +46,18 @@ enum Goal {
   final int reward;
 }
 
-/// 練習の強さ。
+/// 練習の強さ。18歳からは、大会までの過ごし方（[pace]・[aim]）になり、合間の大会の数も決まる（`weeks.dart`）。
 enum Effort {
-  light(Say('軽く', 'Light'), Say('少し疲れる', 'easy'), -1, .5),
-  normal(Say('普通', 'Normal'), Say('疲れる', 'tiring'), 0, 1),
-  hard(Say('追い込む', 'All out'), Say('かなり疲れる', 'very tiring'), 1, 1.8);
+  light(Say('軽く', 'Light'), Say('少し疲れる', 'easy'), Say('試合に出る', 'Compete'), Say('点をかせぐ', 'more points'), -1, .5, .5),
+  normal(Say('普通', 'Normal'), Say('疲れる', 'tiring'), Say('ふつう', 'Balanced'), Say('半分ずつ', 'half and half'), 0, 1, 1),
+  hard(Say('追い込む', 'All out'), Say('かなり疲れる', 'very tiring'), Say('鍛える', 'Train'), Say('練習を多く', 'more practice'), 1, 1.8, 1.2);
 
-  const Effort(this.label, this.cost, this.gain, this.tiring);
-  final Say label, cost;
+  const Effort(this.label, this.cost, this.pace, this.aim, this.gain, this.tiring, this.strain);
+  final Say label, cost, pace, aim;
   final int gain;
-  final double tiring;
+
+  /// 練習の疲れの倍率。[strain] は18歳から。プロは練習より、試合を詰めこむほうが疲れる。
+  final double tiring, strain;
 }
 
 /// 痛みの出る所。かばって出ると [weakened] が落ちる。
