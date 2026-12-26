@@ -181,7 +181,7 @@ export class Player {
     const chest = W[SPINE[2]];
     // 首と頭。球を目で追う
     let ty = this.gaze, tp = .04; if (this.eyes) { const e = this.root.worldToLocal(this.eyes.clone()).sub(V(hp.x, 1.5 * this.size, hp.z)); ty = Math.atan2(e.x, e.z); tp = clamp(-Math.atan2(e.y, Math.hypot(e.x, e.z)), -.75, .5); if (Math.abs(ty) > 2) ty = 0; ty = clamp(ty, -1.15, 1.15); }
-    if (kind === 'slump') { tp = .95; ty = 0; } if (kind === 'strum') { tp = .42; ty = .35; } if (kind === 'doze') { tp = .5; ty = .15; }
+    if (kind === 'slump') { tp = .95; ty = 0; } if (kind === 'strum') { tp = .42; ty = .35; } if (kind === 'read' || kind === 'mend' || kind === 'floor') { tp = .42; ty = 0; } if (kind === 'doze') { tp = .5; ty = .15; }
     const sp_ = this.voice = (this.voice ?? 0) + ((this.say > 0 ? 1 : 0) - (this.voice ?? 0)) * clamp(dt * 8), nod = this.idle; tp += sp_ * (.045 * Math.sin(nod * 4.3) + .03 * Math.sin(nod * 7.1)); ty += sp_ * .04 * Math.sin(nod * 2.3);
     const kk = snap ? 1 : clamp(dt * 13); this.yaw += (ty - this.yaw) * kk; this.pitch += (tp - this.pitch) * kk;
     const lookQ = about(0, 1, 0, this.yaw).multiply(about(1, 0, 0, this.pitch)).multiply(about(0, 0, 1, this.lean_ = (this.lean_ ?? 0) + ((this.tilt ?? 0) - (this.lean_ ?? 0)) * clamp(dt * 5))); this.fk(NECK, chest.clone().slerp(lookQ, .45)); this.fk(HEAD, lookQ);

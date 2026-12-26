@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -125,6 +124,9 @@ class Stage {
   /// せりふ1つぶんの身ぶりと表情。
   void talk(Map<String, Object> line) => _send('talk(${jsonEncode(line)})');
 
+  /// 家の中を、指で見回す。
+  void pan(double dx) => _send('pan(${dx.toStringAsFixed(3)})');
+
   void idle() => _send('idle()');
   void aim(String shot) => _send('aim(${jsonEncode(shot)})');
   void finish(bool won) => _send('finish($won)');
@@ -188,7 +190,8 @@ class _BackdropState extends State<Backdrop> {
   @override
   void didUpdateWidget(Backdrop old) {
     super.didUpdateWidget(old);
-    if (!mapEquals(old.scene, widget.scene)) _stage.scene(this, widget.scene);
+    // 入れ子の中身まで比べる
+    if (jsonEncode(old.scene) != jsonEncode(widget.scene)) _stage.scene(this, widget.scene);
   }
 
   @override

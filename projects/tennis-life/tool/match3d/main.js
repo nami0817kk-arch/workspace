@@ -15,7 +15,7 @@ const post = m => { if (window.Stage) window.Stage.postMessage(m); else window.o
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rand = (a, b) => a + Math.random() * (b - a), sign = x => x < 0 ? -1 : 1;
 
-let renderer, scene, cam, court, room, house, axe, ball, aim, fx, H, R, foe_, woman, OFF = {};
+let renderer, scene, cam, court, room, house, ball, aim, fx, H, R, foe_, woman, OFF = {};
 // 主人公。side は利き手（左なら -1。体ごと鏡に映す）、size は大人とくらべた背
 let me = { woman: false, side: 1, size: 1, age: 18 }; const HERO = {};
 // 試合の速さ。1 が実際の時間
@@ -124,7 +124,7 @@ const CAM = {
   // 年末の写真とテレビ。[目の位置, 見る所, 広さ] を場面ごとに決め、少しだけ流す
   shot: () => { const [a, b, f] = still.cut, s = Math.sin(real * .25); const k = still.low ? H.tall : 1; return [V(a[0] + s * .12, a[1] * k, a[2]), V(b[0], b[1] * k, b[2]), f]; },
   // 住む家。ふだんは部屋じゅうを、選んでいる間はその場所を見る。still.pan は指で見回した分
-  house: () => { const s = Math.sin(real * .22) * .05, [a, b, f] = SPOTS[still.spot] ?? [[.15, 1.55, -12.3], [.1, 1.1, -5.5], 53], k = cam.aspect < .6 ? 1 : .8; return [V(a[0] + s + still.pan * .35, a[1], a[2]), V(b[0] + still.pan, b[1], b[2]), f * k]; },
+  house: () => { const s = Math.sin(real * .22) * .05, [a, b, f] = SPOTS[still.spot] ?? [[.15, 1.55, -12.3], [.1, 1.1, -5.5], 53], k = cam.aspect < .6 ? 1 : .8; return [V(a[0] + s + still.pan * .35, a[1], a[2]), V(b[0] + still.pan, b[1] - (still.floor && !still.spot ? .5 : 0), b[2]), f * k]; },
   lost: () => fit(-.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
@@ -190,7 +190,7 @@ function childOf(who, k, girl, more = {}) {
   young = girl === me.woman ? (girl ? her({ sex: 'woman' }) : foe_) : girl ? HERO.woman ??= newWoman() : HERO.man; if (young === R || young === H) { young = null; return false; }
   young.paint({ style: girl ? 'hairPony' : 'hairShort', wear: 'jacket', hair: FOLK[who].hair, eye: FOLK[who].eye, skin: 0xfff0e2, jacket: 0x5a9ad0, trim: 0xffffff, pants: 0x3a4a68, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, apron: null, build: [k * .98, k], head: 1 + (1 - k) * .55, ...more }); return true;
 }
-function begin(v) { house.show(false); if (axe) axe.visible = false; if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']);
@@ -309,7 +309,7 @@ const stage = window.stage = {
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', with: mate = false }) {
+  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', with: mate = '' }) {
     rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
@@ -322,11 +322,17 @@ const stage = window.stage = {
     if (kind === 'tv') { guest('mother', true); put(H, -.52, -6.9, .1, 'tHips', 'focus'); put(R, .56, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
     // 住む家の、暮らしの一瞬。set は家具、time は時刻、mate は大切な人がいるか、child は [背, 女の子か]
     if (kind === 'house') {
-      if (mate) guest(who, who === 'frida' && !child); else R.root.visible = false; const wide = set.sofa === 2, play = !mate && set.hobby === 1, paint = mate && !child && who === 'frida' && !wide; still.pan = 0;
-      house.show(true, { set, time, painting: paint, playing: play }); put(H, CX - (mate && wide ? .42 : 0), -6.12, Math.PI, play ? 'strum' : mate ? 'sit' : 'doze', mate ? 'joy' : 'smile'); H.gaze = mate ? -.3 : 0;
-      if (mate) { if (wide) { put(R, CX + .42, -6.12, Math.PI, 'sit', 'warm'); R.gaze = .3; } else if (paint) { put(R, .9, -6.5, .75, 'brush', 'focus'); R.gaze = 0; } else { put(R, .98, -5.9, Math.PI - .1, 'tHips', 'joy'); R.gaze = 0; } }
-      if (play) { axe ??= house.guitar(scene); axe.visible = true; axe.position.set(CX + .02, .84, -6.33); axe.rotation.set(-.12, Math.PI, -1.12); }
-      if (child) { if (childOf(who, ...child, { wear: 'kit', shirt: 0xf6f3ea, shorts: 0x3f7fb0, trim: 0x3f7fb0, frame: 0xe4574a })) { young.racket.visible = young.root.visible = true; put(young, .75, -7.9, 2.3, 'stand', 'joy'); view = 'house'; while (live()) { young.swing('fore', .95); await until(T + 2.6); } return; } }
+      const N = Math.PI, pair = mate === 'sit' && set.sofa > 0, off = pair ? set.sofa === 2 ? .42 : .37 : 0, up = act === 'window' || act === 'snap'; still.pan = 0; still.spot = focus; still.floor = act === 'floor'; if (mate) guest(who, mate === 'brush'); else R.root.visible = false;
+      house.show(true, { room: home_, set, time, painting: mate === 'brush', playing: act === 'strum' });
+      // 窓辺に立つか、床に座るか、いすに座るか
+      put(H, act === 'floor' ? .15 : up ? .85 : CX - off, act === 'floor' ? -8.25 : up ? -5.25 : -6.12, act === 'snap' ? .5 : act === 'window' ? .15 : N, act === 'window' ? 'stand' : act, { doze: 'smile', read: 'focus', strum: 'smile', mend: 'focus', snap: 'focus' }[act] ?? (mate ? 'joy' : 'warm')); H.gaze = mate && !up && act !== 'floor' ? -.3 : 0; house.hold(act === 'floor' && !child ? null : act, H);
+      if (mate) { const [x, z, f, p, m] = pair ? [CX + off, -6.12, N, 'sit', 'warm'] : mate === 'brush' ? [.9, -6.5, .75, 'brush', 'focus'] : mate === 'window' ? [1.45, -5.2, -.2, 'stand', 'warm'] : mate === 'floor' ? [-.55, -8.2, N - .2, 'floor', 'joy'] : [up ? 1.45 : .98, up ? -5.9 : -5.9, N - .1, mate === 'sit' ? 'tHips' : mate, 'joy']; put(R, x, z, f, p, m); R.gaze = pair ? .3 : 0; }
+      if (child && childOf(who, ...child.slice(0, 2), { wear: 'kit', shirt: 0xf6f3ea, shorts: 0x3f7fb0, trim: 0x3f7fb0, frame: 0xe4574a })) {
+        const how = child[2] ?? 'fore'; young.racket.visible = how === 'fore'; young.root.visible = true; view = 'house';
+        if (how === 'floor') { put(young, .8, -8.1, N + .25, 'floor', 'joy'); if (act !== 'floor') house.hold('floor', young); return; }
+        if (how === 'window') { put(young, .35, -5.2, 0, 'stand', 'joy'); return; }
+        put(young, .75, -7.9, 2.3, how === 'fore' ? 'stand' : how, 'joy'); while (how === 'fore' && live()) { young.swing('fore', .95); await until(T + 2.6); } return;
+      }
       view = 'house'; return;
     }
     // 勝った瞬間の、大切な人。客席の通路か、家のテレビの前。[child] は子の背と、女の子か
@@ -397,7 +403,7 @@ const stage = window.stage = {
     }
   },
   // 家の中の、どこを見るか（SPOTS の名前。空なら部屋じゅう）と、指で見回す分
-  spot(k) { if (still) { still.spot = k; still.pan = 0; const on = house.near(k); if (axe) axe.visible = on; } },
+  spot(k) { if (still) { still.spot = k; still.pan = 0; const on = house.near(k); if (H?.kind === 'strum') house.hold(on ? 'strum' : null, H); } },
   pan(dx) { if (still) still.pan = Math.max(-1.5, Math.min(1.5, (still.pan ?? 0) + dx)); },
   // せりふ1つ。secs のあいだ口が動く。shot は wide・mid・close、tilt は首のかしげ、away は目をそらす
   talk({ pose = 'tHips', mood = 'warm', shot = 'mid', secs = 0, tilt = 0, away = 0 }) {

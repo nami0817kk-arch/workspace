@@ -324,6 +324,20 @@ void main() {
         ..slot = 2
         ..love = Who.claire);
       await shot('h2_talk', fresh()..talk = hearts.first, width: 320, height: 568);
+      Future<void> house(String n, Season s, {List<String> tap = const [], double width = 402, double height = 874}) async {
+        await shot('${n}_home', s, width: width, height: height);
+        await tester.tap(find.byIcon(Icons.home));
+        await tester.pump();
+        await snap('${n}_live');
+        for (final (i, t) in tap.indexed) {
+          await tester.tap(find.text(t).last);
+          await tester.pump();
+          await snap('$n$i');
+        }
+      }
+
+      await house('u', fresh()..money = 6000, tap: [en ? 'Furniture' : '家具をえらぶ', en ? 'Blue sofa' : '青い布のソファ']);
+      await house('v', fresh()..money = 80500, tap: [en ? 'Homes' : '家をえらぶ', en ? 'A room by the sea' : '海の見える部屋'], width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);
       await shot('7_care', fresh()..pain = Body.shoulder);
       await shot('8_out', fresh()
