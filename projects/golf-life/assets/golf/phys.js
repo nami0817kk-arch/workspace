@@ -99,6 +99,11 @@ const CLUBS = [['ドライバー', 214, 13, .1], ['3番ウッド', 194, 14.5, .1
 const PUTT = 7, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water: 9 };
 // 落ちた所。はね返り、芝がのみこんだあと残る前への速さ、こすれる強さ
 const TURF = { green: [.3, .74, .42], fair: [.33, .92, .24], rough: [.2, .5, .25], sand: [.02, .08, .2] };
+// 空もよう。fair・green は芝の抵抗、keep は落ちたあと残る速さの割合、blow・least は風の強さと、いちばん弱いときの割合
+const WEATHER = { noon: {}, dawn: { fair: 1.35, green: 1.25, keep: .88 }, dusk: { fair: .72, green: .8, keep: 1.04 }, rain: { fair: 2, green: 1.4, keep: .68 }, wind: { blow: 1.7, least: .55 } };
+let KEEP = 1, BLOW = 1, LEAST = 0;
+function setWeather(k) { const w = WEATHER[k]; FRICTION.fair = 6.5 * (w.fair ?? 1); FRICTION.green = 1.75 * (w.green ?? 1); KEEP = w.keep ?? 1; BLOW = w.blow ?? 1; LEAST = w.least ?? 0; }
+const newWind = top => { const a = Math.random() * 6.3, w = lerp(LEAST, 1, Math.random()) * top * BLOW; return [sin(a) * w, cos(a) * w]; };
 const BITE = { tee: 1, fair: 1, green: 1, rough: .5, sand: .7 }; // 芝や砂がはさまると、回転がかからない
 let LEAN = 1; // 足元の傾きが効く度合い。小さい子の年は弱くする
 
@@ -150,7 +155,7 @@ function advance(s, dt, pin) {
     s.y = h; s.tilt = 0;
     if (s.grip && (g === 'green' || g === 'fair')) { s.air = false; s.vx *= .02; s.vf *= .02; s.vy = 0; s.hops++; return 'bounce'; }
     // 面にはね返す。前への速さは芝がのみこみ、逆回転は芝をこすって引き戻す
-    s.vx = (s.vx + nx / n * vn) * keep; s.vf = (s.vf + nf / n * vn) * keep; scrub(s, rub * (1 + e) * -vn, 1.1);
+    s.vx = (s.vx + nx / n * vn) * keep * KEEP; s.vf = (s.vf + nf / n * vn) * keep * KEEP; scrub(s, rub * (1 + e) * -vn, 1.1);
     const up = -vn * e; s.vx += -nx * up; s.vf += -nf * up; s.vy = up; s.hops++;
     if (up < 1.5 || g === 'sand') { s.air = false; s.vy = 0; }
     return 'bounce';
@@ -226,5 +231,17 @@ function aiShot(b, tee, pin, wind, A, sd) {
   o.q = judge(ms, tightK(A, o.club, lie)); o.sign = ms < 0 ? -1 : 1;
   if (o.club === PUTT) { o.a = o.dir + (o.a - o.dir) * (1 - Math.random() * min(.8, sd / 170)); o.reach *= 1 + n() * sd * .0007; } else { o.p = min(1, o.p * (1 + n() * sd * .0004)); o.a += n() * sd * .00012; }
   return o;
+}
+/* ---------- 順位 ---------- */
+// 打数は、どれもパーとの差をホール順に並べたもの。ほかの選手の s は、1ホールの平均
+const playField = (rivals, holes) => rivals.map(r => holes.map(h => clamp(round(r.s + (Math.random() + Math.random() + Math.random() - 1.5) * 1.5), HOLES[h].par > 4 ? -2 : -1, 3)));
+const total = a => a.reduce((x, y) => x + y, 0);
+// 良い順に並べる。同じ打数なら、うしろのホールが良い人が上。i は 0 が自分、1 が相手、2からほかの選手
+const ranking = all => all.map((over, i) => ({ i, over, sum: total(over) })).sort((a, b) => a.sum - b.sum || (a.over.length === b.over.length ? [...a.over.keys()].reverse().map(k => a.over[k] - b.over[k]).find(d => d) : 0) || a.i - b.i);
+// 3ホールを終えたあとの結果。自分と相手が首位で並んでいるあいだは null（延長戦）
+function verdict(me, foe, field) {
+  const r = ranking([me.slice(0, 3), foe.slice(0, 3), ...field]), first = r[0].i;
+  if (first > 1 || total(me.slice(0, 3)) !== total(foe.slice(0, 3))) return { place: r.findIndex(o => !o.i) + 1, champ: first };
+  const d = total(me) - total(foe); return d ? { place: d < 0 ? 1 : 2, champ: +(d > 0) } : null;
 }
 const plain = { gear: [{}, {}, {}], pow: 1, tight: 1, spin: 1 };

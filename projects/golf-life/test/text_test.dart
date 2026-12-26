@@ -25,7 +25,14 @@ void main() {
   });
 
   test('年ごとの文と絵がそろっている', () {
-    expect([scenes.length, cupNames.length, cupAfter.length], everyElement(years.length));
+    expect([scenes.length, cupNames.length, cupAfter.length, cupOther.length, foeTalks.length, memories.length], everyElement(years.length));
+    for (final (i, y) in years.indexed) {
+      expect(foeTalks[i].keys, ['good', 'bad', 'own', 'oops', 'last']);
+      expect(memories[i].length, 3);
+      expect(skyTexts.keys, contains(y.sky));
+      final all = [foeNames[y.foe], ...rivalsOf(i)];
+      expect(all.toSet().length, all.length, reason: '$all');
+    }
     expect(foeArts.length, foeNames.length);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
     for (final s in scenes) {

@@ -20,13 +20,21 @@ canvas{display:block}
 #wind{right:10px;top:calc(var(--top) + 10px);text-align:center;font-size:14px;min-width:76px}
 #data{right:10px;top:calc(var(--top) + 130px);font-size:13px;border-spacing:0}#data td{padding:0 0 0 6px;text-align:right}#data td:first-child{padding:0;text-align:left}
 #wind svg{display:block;margin:auto}
-#map{position:absolute;left:10px;top:calc(var(--top) + 120px);width:74px;border-radius:12px;border:3px solid #fff;pointer-events:none}
+#map{position:absolute;left:10px;top:calc(var(--top) + 134px);width:74px;border-radius:12px;border:3px solid #fff;pointer-events:none}
 #say{position:absolute;left:0;right:0;top:25%;text-align:center;font-size:46px;line-height:1.1;font-weight:900;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;pointer-events:none;opacity:0}
 #say small{display:block;font-size:20px;-webkit-text-stroke-width:5px;margin-top:4px}
 #say.on{animation:pop 1.5s both}
 #say.gold{color:var(--sun)}
 #say.ult{color:#ff8a2b;font-size:58px}
+#say.big{font-size:38px}#say.big.on{animation-duration:2.4s}
 @keyframes pop{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(.95)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#app::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 38%,#0a1420c0);opacity:0;transition:opacity .9s}
+#app.tense::after{opacity:1}#app>:not(canvas){z-index:1}
+#talk{position:absolute;left:96px;right:10px;top:max(44%,calc(var(--top) + 290px));display:flex;align-items:center;gap:8px;pointer-events:none;opacity:0}
+#talk canvas{width:60px;height:60px;border-radius:50%;border:3px solid #fff;flex:none}
+#talk p{margin:0;background:#fffffff0;border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.4}
+#talk.on{animation:talk 3.4s both}
+@keyframes talk{0%{opacity:0;transform:translateX(16px)}8%,90%{opacity:1;transform:none}100%{opacity:0}}
 #hint{white-space:pre-line;position:absolute;left:12px;right:12px;bottom:calc(var(--bottom) + var(--hint));text-align:center;font-size:16px;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;pointer-events:none}
 #bar{position:absolute;left:10px;right:10px;bottom:calc(var(--bottom) + 14px);display:flex;gap:8px;align-items:center}
 [hidden]{display:none!important}
@@ -53,6 +61,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 #card dt{font-weight:600}
 #card dd{margin:0;text-align:right}
 #card table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}#card th,#card td{padding:5px 4px;text-align:center}#card th:first-child{text-align:left}#card thead{font-size:13px}
+#card tbody th{text-align:left;white-space:nowrap}#card .me{background:#fff0c2}#card .mem{font-size:14px;color:#5b6a60}
 .go{background:var(--red);color:#fff;font-size:20px;margin-top:4px}
 </style></head><body>
 <div id="app">
@@ -61,6 +70,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 <div class="p" id="wind"></div><table class="p" id="data" hidden></table><button id="mute"></button>
 <canvas id="map" width="222" height="435" aria-hidden="true"></canvas>
 <div id="say" aria-live="polite"></div>
+<div id="talk" aria-live="polite"></div>
 <div id="hint"></div>
 <div id="bar" hidden><button id="ult" hidden></button><button class="s" id="prev" aria-label="飛ぶクラブに替える">‹</button><div id="club"></div><button class="s" id="next" aria-label="短いクラブに替える">›</button><button id="spin" aria-label="球を打つ場所。下で逆回転、上で前へ転がる、左右で曲がる"><i></i></button></div>
 <div id="card"><p>コースを作っています</p></div>

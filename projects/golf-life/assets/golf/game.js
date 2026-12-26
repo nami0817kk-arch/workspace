@@ -26,7 +26,7 @@ const placeFlag = () => flag.position.set(pin[0], height(...pin), -pin[1]);
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
 function setUp(i) { // 旗と風と球を置く
-  buildHole(i); pin = PINS[(Math.random() * PINS.length) | 0]; const a = Math.random() * 6.3, w = Math.random() * (cfg.wind ?? 5); wind = [sin(a) * w, cos(a) * w];
+  buildHole(i); pin = PINS[(Math.random() * PINS.length) | 0]; wind = newWind(cfg.wind ?? 5);
   P = [0, 1].map(() => ({ b: { x: 0, f: 0, y: height(0, 0) }, shots: 0, done: false })); turn = 0; ({ b, shots } = P[0]); snap = true; s = null;
 }
 setUp(0); placeFlag();
@@ -34,30 +34,33 @@ const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 function play(c) {
   cfg = c; LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '158px' : '100px');
-  cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true };
+  setWeather(c.sky ?? 'noon'); setMood(c.sky ?? 'noon'); said.clear(); tense = null;
+  cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true, field: c.field?.length ? c.field : playField(c.rivals ?? [], c.holes) };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
   run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
   Promise.all(players.map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (cfg === c) begin(); });
 }
 function begin() {
-  shootFans();
-  if (cup.i >= 3 && cup.sum[0] !== cup.sum[1]) return cupEnd();
+  shootFaces(); shootFans(); const v = ended(); if (v) return cupEnd(v);
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();
 }
 const extra = i => cfg.holes[[1, 0, 1, 2][i % 4]]; // 延長戦のホール
 const run = on => { last = performance.now(); gl.setAnimationLoop(on ? tick : null); };
 function startHole() {
   $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>';
-  foeHot = false; later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); });
+  foeHot = false; later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); if (cup.i === 2) later(1700, () => talk('last')); });
 }
 function ready() {
   mode = 'aim'; $('data').hidden = true; dent.visible = divot.visible = false; hot = null; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
   const d = dPin();
   if (lie() === 'green') club = PUTT; else { club = 6; const want = !shots && PAR > 3 ? 999 : d + (height(...pin) - b.y) * .8; while (club > 0 && reach(club) < want && can(club - 1)) club--; }
   base = shots ? dirOf(...pin) : PAR === 3 ? dirOf(...pin) : dirOf(...HOLE.aim);
-  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); later(fast ? 60 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big(), done: false }; mode = 'swing'; }); }); return; }
+  const st = stake(); tense = st?.k === 1 && lie() === 'green' ? st : null; $('app').classList.toggle('tense', !!tense);
+  if (tense) $('talk').className = '';
+  if (tense) say(turn ? cfg.foe.name + 'の1打' : tense.win ? '入れれば' + WIN() : '入れれば延長戦', turn ? tense.win ? '入れられると、負け' : '入れられると、延長戦' : '', 'big');
+  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); later(fast ? 60 : tense ? 1600 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big(), done: false }; mode = 'swing'; }); }); return; }
   spinUI(); hud(); drawMap(b, pin, null, foe());
-  hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : !shots ? '画面を下へ引いて、輪が重なったら離す' : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。回転がかからず、止まりにくい', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
+  hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : st && !turn ? st.win ? st.k === 1 ? '入れれば' + WIN() : `あと${st.k}打以内で${WIN()}` : '入れれば延長戦' : !shots ? cup.i || !cfg.skyText?.[1] ? '画面を下へ引いて、輪が重なったら離す' : cfg.skyText.join('：') : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。回転がかからず、止まりにくい', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
   { const t = leanText(), h = $('hint'); if (t) h.textContent += (h.textContent && '\n') + t; }
 }
 const big = () => .8 + .025 * (players[turn].lv?.[0] ?? 8); // 飛距離が伸びるほど、大きく振る
@@ -90,6 +93,7 @@ function strike() {
 const who = t => turn ? cfg.foe.name + '　' + t : t, wait = (ms, f) => later(turn ? fast ? 250 : ms * .6 : ms, f);
 function event(e) {
   const g = surf(s.x, s.f);
+  if (e === 'water' || e === 'tree') later(1500, () => turn ? talk('oops', 'sad') : e === 'water' && talk('bad'));
   if (e === 'bounce') { snd('land', g); if (s.hops === 1 && g !== 'sand') mark(dent, s.x, s.f); if (s.hops < 3) burst(s.x, s.y, s.f, g === 'sand' ? '#f7e6b4' : '#bfe88a', 7, 2, .05); if (s.hops === 1 && s.w > 9 && g === 'green') later(250, () => snd('spin')); }
   else if (e === 'skip') { snd('water'); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .1, 1.8); say(who('水を切った！'), '', 'gold'); }
   else if (e === 'tree') { snd('tree'); say(who('木に当たった')); burst(s.x, s.y, s.f, '#4da545', 16, 3, .14, .4); }
@@ -101,12 +105,12 @@ function event(e) {
     wait(1700, () => { b = { x: d.x, f: d.f, y: height(d.x, d.f) }; next(shots >= PAR + 5); });
   } else if (e === 'cup') {
     mode = 'wait'; b = { x: pin[0], f: pin[1], y: height(...pin) - .12 }; sync(); snd('cup'); $('dist').textContent = 'カップイン'; show = { good: shots <= PAR, t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); burst(pin[0], b.y + .2, pin[1], '#ffd84a', 34, 3, .06, 2);
-    const n = shots - PAR; if (n < 0 || from.club !== PUTT) snd('clap'); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); wait(2100, () => next(true));
+    const n = shots - PAR; if (n < 0 || from.club !== PUTT || tense) snd('clap'); if (n < 0) later(1300, () => talk(turn ? 'own' : 'good', turn ? 'joy' : 'set')); if (tense?.win && !turn) party(); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); wait(2100, () => next(true));
   } else if (e === 'stop') {
     mode = 'wait'; b = { x: s.x, f: s.f, y: s.y }; const run = round(hypot(b.x - from.x, b.f - from.f)), d = dPin(); let w = 500;
     if (!from.shots && !turn && PAR > 3) { cfg.marks[hole9()] = [b.x, b.f]; if ((g === 'fair' || g === 'green') && run > reach0 * .85) day[0]++; }
     if (from.club === PUTT && d < .55) { shots++; say(who('OK'), '1打足して、上がり'); return wait(1200, () => next(true)); }
-    if (from.club !== PUTT && g === 'green') { say(who(d < 1.5 ? 'ピタリ！' : d < 4 ? 'ナイスオン！' : 'グリーンに乗った'), `あと${d.toFixed(1)}ヤード`, d < 4 ? 'gold' : ''); if (d < 4) { snd('clap'); if (!turn) day[2]++; } w = 1500; }
+    if (from.club !== PUTT && g === 'green') { say(who(d < 1.5 ? 'ピタリ！' : d < 4 ? 'ナイスオン！' : 'グリーンに乗った'), `あと${d.toFixed(1)}ヤード`, d < 4 ? 'gold' : ''); if (d < 4) { snd('clap'); if (!turn) day[2]++; const t = turn; later(1300, () => talk(t ? 'own' : 'good', t ? 'joy' : 'set')); } w = 1500; }
     else if (!from.shots) { say(who(run + 'ヤード'), { fair: 'フェアウェイ', rough: '深い芝', sand: '砂の中' }[g] ?? '', ''); w = 1500; }
     wait(w, () => next(shots >= PAR + 5));
   }
@@ -120,20 +124,58 @@ function next(done) {
 }
 const nameOf = n => ({ '-3': 'アルバトロス！', '-2': 'イーグル！', '-1': 'バーディー！', 0: 'パー', 1: 'ボギー', 2: 'ダブルボギー' }[n] ?? `${shots}打`);
 const later = (ms, f) => setTimeout(f, ms);
-const table = () => `<table><thead><tr><th><th>${cup.card.map((c, i) => i < 3 ? i + 1 + '番' : '延長').join('<th>')}<th>合計</thead>${['あなた', cfg.foe.name].map((n, p) => `<tr><th>${n}<td>${cup.card.map(c => c[p]).join('<td>')}<td><b>${over0(cup.sum[p])}</b></tr>`).join('')}</table>`;
+
+/* ---------- 順位と、勝負の1打 ---------- */
+const parOf = k => HOLES[cup.order[k]].par, nameAt = i => i ? i > 1 ? cfg.rivals[i - 2].name : cfg.foe.name : 'あなた', WIN = () => cup.field.length ? '優勝' : '勝ち';
+const overs = p => cup.card.map((c, k) => c[p] - parOf(k)), ended = () => cup.i < 3 ? null : verdict(overs(0), overs(1), cup.field);
+// ほかの選手は先の組なので、最後のホールの前に全員が上がっている
+const board = () => ranking([overs(0).slice(0, 3), overs(1).slice(0, 3), ...cup.field.map(f => f.slice(0, cup.i > 1 ? 3 : cup.i))]);
+const placeOf = (r, i) => { const me = r.find(o => o.i === i).sum; return 1 + r.filter(o => o.sum < me).length; };
+function gap(r) { const me = r.find(o => !o.i).sum, best = min(...r.filter(o => o.i).map(o => o.sum)); return me < best ? `2位と${best - me}打差` : me > best ? `首位と${me - best}打差` : '首位で並んでいる'; }
+// 相手が先に上がった最後のホールで、あと何打で入れれば勝ちか。win が false なら、次で入れて延長戦
+function stake() {
+  const o = P[1 - turn]; if (cup.i < 2 || !o.done) return null;
+  const end = k => { const n = [shots + k - PAR, o.shots - PAR]; if (turn) n.reverse(); return verdict([...overs(0), n[0]], [...overs(1), n[1]], cup.field); }, r = end(1); if (!r) return { k: 1, win: false };
+  if (r.champ !== turn) return null; let k = 1; while (k < 9 && end(k + 1)?.champ === turn) k++; return { k, win: true };
+}
+let tense = null, beat = 0; // tense：入れれば決まる1打のあいだ
+function party() { for (let i = 0; i < 6; i++) later(300 + i * 260, () => burst(pin[0] + (Math.random() - .5) * 5, height(...pin) + 2.4, pin[1] + (Math.random() - .5) * 5, ['#ffd84a', '#ff6f5e', '#7fe3ff', '#ffffff', '#b9f5c4', '#ff9ed2'][i], 26, 3.4, .06, 1.4)); }
+function table(v) {
+  const r = board(), n = cup.card.length, done = !!v, a = r.findIndex(o => o.i === (v?.champ ?? -1)); if (a > 0) r.unshift(r.splice(a, 1)[0]); // 延長戦で決まったら、勝った人を上に
+  const show = r.filter((o, k) => k < 5 || o.i < 2), cols = cup.field.length && n === 2 ? 3 : min(n, 4); // 延長は、いちばん新しい1ホールだけ
+  return `<table><thead><tr>${cup.field.length ? '<th>' : ''}<th><th>${Array.from({ length: cols }, (_, k) => k < 3 ? k + 1 + '番' : '延長').join('<th>')}<th>合計</thead>${show.map(o => `<tr${o.i ? '' : ' class="me"'}>${cup.field.length ? `<th>${done ? r.indexOf(o) + 1 : placeOf(r, o.i)}` : ''}<th>${nameAt(o.i)}${Array.from({ length: cols }, (_, k) => '<td>' + (o.i < 2 ? cup.card[k > 2 ? n - 1 : k]?.[o.i] ?? '' : k < 3 && o.over[k] !== undefined ? o.over[k] + parOf(k) : '')).join('')}<td><b>${over0(o.i < 2 ? cup.sum[o.i] : o.sum)}</b></tr>`).join('')}</table>`;
+}
+
+/* ---------- 相手の言葉 ---------- */
+const said = new Set(), faces = {};
+function shootFaces() { // 相手の顔を、表情ごとに写しておく
+  const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.PerspectiveCamera(20, 1, .1, 20), at = v(), n = min(96, W, H), px = n * DPR; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
+  man.position.set(0, 60, 0); man.rotation.y = -PI / 2 + .25; sun.target.position.set(0, 60, 0); sun.position.set(6, 72, 9); gl.setClearColor('#cfe6d2', 1); gl.setViewport(0, 0, n, n); dress(cfg.foe);
+  for (const k of ['set', 'joy', 'sad']) { react(false, 0); face(k); man.updateMatrixWorld(true); bone.head.getWorldPosition(at); c.position.set(at.x, at.y + .13, at.z + 1.35); c.lookAt(at.x, at.y + .13, at.z); gl.render(scene, c); const [e, g] = paper(128, 128); g.drawImage(gl.domElement, 0, gl.domElement.height - px, px, px, 0, 0, 128, 128); faces[k] = e; }
+  gl.setViewport(0, 0, W, H); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]);
+}
+function talk(k, look = 'set') { // 同じ言葉は、1大会に1度だけ。勝負の1打のあいだは黙る
+  const t = cfg.talk?.[k]; if (!t || said.has(k) || tense || mode === 'title') return; said.add(k); const e = $('talk'), p = document.createElement('p'); p.textContent = t; e.className = ''; e.replaceChildren(faces[look], p); void e.offsetWidth; e.className = 'on'; snd('talk');
+}
 let stat = { n: 0, perf: 0 }, day = [0, 0, 0], reach0 = 0; // day：その日の良かったこと（遠くへ飛ばして道に残した・会心・旗のそばに寄せた）
 function holeEnd() {
   snap = true; const c = [P[0].shots, P[1].shots]; cup.card.push(c); cup.sum = cup.sum.map((v, i) => v + c[i] - PAR); cup.i++;
-  tell('hole', { card: cup.card, marks: cfg.marks, gauge, day, ...stat }); stat = { n: 0, perf: 0 }; const d = cup.sum[0] - cup.sum[1];
-  if (cup.i >= 3 && d) return cupEnd();
+  tense = null; $('app').classList.remove('tense'); tell('hole', { card: cup.card, field: cup.field, marks: cfg.marks, gauge, day, ...stat }); stat = { n: 0, perf: 0 }; const d = cup.sum[0] - cup.sum[1];
+  const v = ended(); if (v) return cupEnd(v);
   if (cup.i >= 3) cup.order.push(extra(cup.i));
-  card(`<h1>${d ? `${abs(d)}打${d < 0 ? 'リード' : '差を追う'}` : '並んだ'}</h1>${table()}<button class="go" id="go">${cup.i >= 3 ? '延長戦へ' : cup.i === 2 ? '最後のホールへ' : '次のホールへ'}</button>`, startHole);
+  const r = board(), n = placeOf(r, 0), duel = !cup.field.length || cup.i > 2;
+  card(`<h1>${duel ? d ? `${abs(d)}打${d < 0 ? 'リード' : '差を追う'}` : '並んだ' : n < 2 ? '首位' : n + '位'}</h1>${duel ? '' : `<p>${gap(r)}</p>`}${table()}${cup.i === 2 ? lastWords() : ''}<button class="go" id="go">${cup.i >= 3 ? '延長戦へ' : cup.i === 2 ? '最後のホールへ' : '次のホールへ'}</button>`, startHole);
 }
-function cupEnd() {
-  const won = cup.sum[0] < cup.sum[1]; if (won) snd('clap');
-  card(`<h1>${won ? '勝った！' : '負けた'}</h1>${table()}<button class="go" id="go">次へ</button>`, () => { $('go').disabled = true; later(120, () => { cup.on = false; run(false); whoosh(0); }); tell('done'); });
+// 最後のホールの前。何打で上がればよいかと、その年に選んだこと
+function lastWords() {
+  let x = 4; const par = parOf(2), first = x => verdict([...overs(0), x], [99, 99, 99], cup.field).champ === 0; while (x > 1 - par && !first(x)) x--;
+  return `${cup.field.length ? `<p>ほかの選手は、もう上がった。${x > 3 ? `あとは${cfg.foe.name}との勝負。` : x > -3 && first(x) ? `最後はパー${par}。${par + x}打以内なら、あとは${cfg.foe.name}との勝負。` : '首位は遠い。それでも、1つでも上へ。'}</p>` : ''}${cfg.memory ? `<p class="mem">${cfg.memory}</p>` : ''}`;
 }
-function card(html, f) { mode = 'title'; $('bar').hidden = true; hint(''); $('say').className = ''; $('card').hidden = false; $('card').innerHTML = html; if (f) $('go').onclick = () => { snd('tap'); f(); }; }
+function cupEnd(v) {
+  const won = !v.champ, many = cup.field.length; if (won) snd('clap');
+  card(`<h1>${won ? many ? '優勝！' : '勝った！' : many ? v.place + '位' : '負けた'}</h1>${many && !won ? `<p>優勝は、${nameAt(v.champ)}</p>` : ''}${table(v)}${many && board().filter(o => o.sum === board()[0].sum).length > 1 && cup.i < 4 ? '<p class="mem">同じ打数なら、最後のホールが良い人が上</p>' : ''}<button class="go" id="go">次へ</button>`, () => { $('go').disabled = true; later(120, () => { cup.on = false; run(false); whoosh(0); }); tell('done', v); });
+}
+function card(html, f) { mode = 'title'; $('bar').hidden = true; hint(''); $('say').className = ''; $('talk').className = ''; $('card').hidden = false; $('card').innerHTML = html; if (f) $('go').onclick = () => { snd('tap'); f(); }; }
 
 /* ---------- 文字 ---------- */
 function say(a, c = '', cls = '') { const e = $('say'), m = document.createElement('small'); e.className = ''; e.textContent = a; m.textContent = c; e.append(m); void e.offsetWidth; e.className = 'on ' + cls; }
@@ -141,8 +183,9 @@ const hint = t => $('hint').textContent = t;
 function hud() {
   const d = dPin(), w = hypot(...wind);
   $('dist').textContent = `あと${d < 20 ? d.toFixed(1) : round(d)}ヤード`;
-  $('lie').textContent = `${cup.i + 1}番 パー${PAR}`;
+  $('lie').textContent = `${cup.i + 1}番 パー${PAR}${cfg.skyText ? '・' + cfg.skyText[0] : ''}`;
   $('score').innerHTML = ['あなた', cfg.foe.name].map((n, i) => `<tr${i === turn ? ' class="on"' : ''}><td>${n}<td>${over0(cup.sum[i])}<td>${P[i].done ? '終了' : (i === turn ? shots : P[i].shots) + '打'}</tr>`).join('');
+  if (cup.field?.length && cup.i) { const r = board(); $('score').innerHTML += `<tr><td colspan="3">${placeOf(r, 0)}位・${gap(r)}</tr>`; }
   $('wind').innerHTML = `<svg width="30" height="30" viewBox="-15 -15 30 30"><path transform="rotate(${(atan2(...wind) - base) * 180 / PI})" d="M0-13 8 0H3V13H-3V0H-8Z" fill="#12324a"/></svg>風 ${w.toFixed(1)}m`;
   $('wind').style.visibility = club === PUTT ? 'hidden' : '';
   if (!turn && mode === 'aim') ultUI(); $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
@@ -206,7 +249,7 @@ function camera(dt) {
   if (mode !== 'fly') camera.h = undefined; if (snap) { snap = false; dt = 9; }
   const m = max(SEA, height(p.x, -p.z)) + .8; if (p.y < m) p.y = m;
   cp.lerp(p, 1 - Math.exp(-q * dt)); cl.lerp(l, 1 - Math.exp(-q * 1.3 * dt)); cam.position.copy(cp); cam.lookAt(cl);
-  spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) - spinKick * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+  spinKick *= .02 ** dt; const fov = (W < H ? 58 : 46) - spinKick * 5 - (camera.t = lerp(camera.t ?? 0, +!!tense, min(1, dt))) * 5; if (abs(cam.fov - fov) > .01) { cam.fov = fov; cam.updateProjectionMatrix(); }
 }
 
 /* ---------- 毎こま ---------- */
@@ -218,7 +261,8 @@ function ease(ms) { // 遅いこまが続いたら、細かさと芝の数を1�
 function tick(now) {
   let dt = min(.05, max(0, now - last) / 1000); ease(now - last); last = now; clock += dt;
   if (freeze > 0) { freeze -= dt; dt = 0; }
-  if (turn && (mode === 'fly' || mode === 'swing')) dt *= fast ? 8 : 2.2;
+  if (turn && (mode === 'fly' || mode === 'swing')) dt *= fast ? 8 : tense ? 1.3 : 2.2;
+  if (tense && mode === 'fly' && s.putt && dPin(s) < 2) dt *= .5; // 決まる1打は、穴の手前でゆっくり
   if (mode === 'swing') {
     sw.t += dt; const T = club === PUTT ? .2 : .13; if (sw.t >= T && !sw.done) { sw.done = true; pose(0, club === PUTT); strike(); }
   }
@@ -245,7 +289,7 @@ function tick(now) {
   grid.visible = (mode === 'aim' || mode === 'swing') && lie() === 'green'; if (grid.visible) moveBeads(clock);
   { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .575; p.setZ(i, sin(clock * 6 - x * 4) * .1 * x); } p.needsUpdate = true; flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; }
   { const k = clamp(cam.position.distanceTo(flag.position) * .028, 1, 4.6); flag.children[0].scale.set(k, k, k); flag.children[0].position.y = 1.3 * k; cloth.scale.setScalar(k); cloth.position.set(.58 * k, 2.2 * k, 0); }
-  time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
+  ambience(dt); time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
   gl.render(scene, cam); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
@@ -269,12 +313,23 @@ let AC_out; const out = () => AC_out;
 function tone(f, d, v, f2 = f, at = 0, w = 'triangle') { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = w; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out()); o.start(t); o.stop(t + d); }
 function hiss(d, v, f, q = 1, at = 0) { const t = AC.currentTime + at, B = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = B.getChannelData(0), n = AC.createBufferSource(), p = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length) ** 2.5; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; n.buffer = B; n.connect(p).connect(g).connect(out()); n.start(t); }
 function whoosh(v) { if (!wn) return; wn.g.gain.setTargetAtTime(v ? min(.09, v * .0014) : 0, AC.currentTime, .1); wn.p.frequency.setTargetAtTime(300 + v * 14, AC.currentTime, .1); }
+// まわりの音。勝負の1打のあいだは消えて、胸の音だけになる
+const AMB = { noon: [.006, 500], dawn: [.006, 500], dusk: [.008, 420], rain: [.06, 2600], wind: [.045, 380] };
+function ambience(dt) {
+  if (!wn) return; const k = cfg.sky ?? 'noon', on = cup.on && !tense; let [g, f] = AMB[k]; if (HOLE.look === SHORE && k !== 'rain') g += .014 * (1 + sin(clock * .8));
+  wn.a.gain.setTargetAtTime(on ? g : 0, AC.currentTime, .25); wn.q.frequency.setTargetAtTime(f * (k === 'wind' ? 1 + .4 * sin(clock * .7) : 1), AC.currentTime, .3);
+  if (tense && (beat -= dt) < 0) { beat = .95; snd('beat'); }
+  if (on && (k === 'noon' || k === 'dawn') && Math.random() < dt * (k === 'dawn' ? .6 : .25)) snd('bird');
+  if (on && k === 'dusk' && Math.random() < dt * .3) snd('cricket');
+}
 function snd(k, a, c) {
   if (k === 'clap' || (k === 'hit' && !a)) cheerTill = clock + 2.4;
   try {
-    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC_out = AC.createGain(); AC_out.connect(AC.destination); const B = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = B; n.loop = true; wn = { g: AC.createGain(), p: AC.createBiquadFilter() }; wn.p.type = 'bandpass'; wn.p.Q.value = .8; wn.g.gain.value = 0; n.connect(wn.p).connect(wn.g).connect(out()); n.start(); }
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC_out = AC.createGain(); AC_out.connect(AC.destination); const B = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = B; n.loop = true; wn = { g: AC.createGain(), p: AC.createBiquadFilter(), a: AC.createGain(), q: AC.createBiquadFilter() }; wn.q.type = 'bandpass'; wn.q.Q.value = .5; wn.a.gain.value = 0; n.connect(wn.q).connect(wn.a).connect(out()); wn.p.type = 'bandpass'; wn.p.Q.value = .8; wn.g.gain.value = 0; n.connect(wn.p).connect(wn.g).connect(out()); n.start(); }
     AC_out.gain.value = quiet ? 0 : 1; if (AC.state !== 'running') AC.resume();
     ({
+      beat: () => { tone(62, .13, .5, 44, 0, 'sine'); tone(54, .15, .36, 40, .2, 'sine'); }, talk: () => { tone(520, .05, .07, 620, 0, 'sine'); tone(780, .06, .06, 820, .07, 'sine'); },
+      bird: () => { const f = 2600 + Math.random() * 1600; for (let i = 0, n = 2 + Math.random() * 3; i < n; i++) tone(f, .07, .018, f * (1.1 + Math.random() * .25), i * .11, 'sine'); }, cricket: () => { for (let i = 0; i < 7; i++) tone(4300, .035, .012, 4200, i * .06, 'sine'); },
       tap: () => tone(700, .05, .14, 900), ring: () => tone(1500, .04, .05, 1500, 0, 'sine'),
       hit: () => { const w = club < 2; if (a < 2) { hiss(.05, 2.2, w ? 3400 : 2600, .7); tone(w ? 1250 : 860, .09, .5, w ? 520 : 300); tone(190, .11, .5, 70, 0, 'sine'); { const n = players[turn].lv?.[0] ?? 0; if (n > 2) tone(150 - n * 7, .1 + n * .02, .1 * n, 45, 0, 'sine'); } if (!a) { tone(2637, .5, .15, 2637, .02, 'sine'); tone(3951, .7, .09, 3951, .05, 'sine'); hiss(.5, .35, 5200, .6, .02); } } else { hiss(.08, 1.2, a > 2 ? 700 : 1500, .8); tone(a > 2 ? 210 : 420, .12, .4, 110); } },
       ult: () => { [330, 494, 659, 988, 1319].forEach((f, i) => tone(f, .5, .16, f * 1.02, i * .05, 'sawtooth')); hiss(.9, .8, 1800, .5); },

@@ -69,7 +69,7 @@ class _MatchScreenState extends State<MatchScreen> {
         life.hole(m);
         Save.update(life);
       case 'done':
-        life.finish();
+        life.finish(m['place'] as int, m['champ'] as int);
         Save.update(life);
         Navigator.of(context).pop();
     }

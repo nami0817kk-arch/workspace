@@ -83,8 +83,22 @@ void main() {
       ..finish = true;
     await tap(tester, find.text(resumeCup(1)));
     expect(web.plays.last['card'], [[3, 4]]);
-    expect(Save.read()!.results, [[13, 12]]);
+    expect(Save.read()!.results, [[13, 12, 2, 1]]);
     expect(find.text(lostHeadline), findsOneWidget);
+  });
+
+  testWidgets('ほかの選手が優勝すると、順位とその名前が出る', (tester) async {
+    final life = Life(family: '高橋', given: '樹', female: false)..year = 1;
+    WebViewPlatform.instance = FakeWeb([[5, 4], [4, 4], [4, 5]])..champion = 3;
+    Save.update(life..choose(0));
+    await tester.pumpWidget(const GolfLifeApp());
+    await tap(tester, find.textContaining(resumeLife));
+    expect(find.text(skyLabel('dusk')), findsOneWidget);
+    await tap(tester, find.text(goCup));
+    expect(find.text(placeLabel(4)), findsOneWidget);
+    expect(find.text(championLabel(rivalsOf(1)[1])), findsOneWidget);
+    expect(find.text(cupOther[1]), findsOneWidget);
+    expect(Save.read()!.field, isEmpty);
   });
 
   test('保存して読み直しても同じ。勝てばクラブを選べ、打ち方に合う力が伸び、節目で必殺技を覚える', () {
@@ -92,8 +106,8 @@ void main() {
     expect((l.score(Power.pow), Life.gradeOf(l.score(Power.pow))), (36, 0));
     for (var y = 0; y < years.length; y++) {
       l.choose(0);
-      l.hole({'card': [[3, 4], [4, 4], [y.isEven ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0]});
-      l.finish();
+      l.hole({'card': [[3, 4], [4, 4], [y.isEven ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
+      l.finish(y.isEven ? 1 : 2, y.isEven ? 0 : 1);
       l.leaveResult();
       expect(l.step, y == years.length - 1 ? Step.end : y.isEven ? Step.gift : Step.grow);
       final copy = Life.fromJson(l.toJson());
@@ -118,15 +132,20 @@ void main() {
   test('前の版で保存した人生も、続きから始まる', () {
     final j = Life(family: 'a', given: 'b', female: false).toJson()
       ..addAll({'step': 'grow', 'grown': [5, 0, 0]})
-      ..removeWhere((k, _) => const ['ult', 'grew', 'gauge', 'day'].contains(k));
+      ..addAll({'results': [[12, 13], [14, 13]]})
+      ..removeWhere((k, _) => const ['field', 'ult', 'grew', 'gauge', 'day'].contains(k));
     final l = Life.fromJson(j);
     expect((l.ult, l.step, l.grew), (Power.pow, Step.grow, Power.pow));
+    expect(l.results.map((r) => (Life.placeOf(r), Life.wonOf(r))), [(1, true), (2, false)]);
   });
 
   test('同点のままでは終わらない', () {
     final l = Life(family: 'a', given: 'b', female: false)..choose(1);
-    l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0]});
-    l.finish();
+    l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
+    l.finish(1, 0);
     expect(l.step, Step.home);
+    // ほかの選手が優勝したなら、相手と同じ打数でも終わる。勝ち負けには数えない
+    l.finish(3, 4);
+    expect((l.step, l.duel(years[0].foe)), (Step.result, (0, 0)));
   });
 }
