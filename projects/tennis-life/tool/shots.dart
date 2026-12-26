@@ -353,8 +353,9 @@ void main() {
       vet.told.add('aki_home');
       vet.kid = Child(8, true, vet.me.given);
       await house('w', vet, tap: [en ? 'Cars' : '車', en ? 'A convertible' : '屋根の開く車']);
-      await house('x', vet, tap: [en ? 'Keepsakes' : '思い出', en ? 'Give a gift' : '贈り物をする']);
-      await house('y', vet, tap: [en ? 'Training' : '本と旅', en ? 'Net play' : 'ネットプレー']);
+      await house('x', vet, tap: [en ? 'Keepsakes' : '思い出', en ? 'Give a gift' : '贈り物をする', en ? 'A new stone oven for Aki' : 'アキに　新しい石窯']);
+      vet.reply(vet.talk!.replies.first);
+      await house('y', vet, tap: [en ? 'Training' : '本と旅', en ? 'Net play' : 'ネットプレー', en ? 'Training trip  \$400,000' : '特訓の旅　\$400,000']);
       await house('z', vet, tap: [en ? 'Museum' : '記念館']);
       await house('zs', vet, tap: [en ? 'Training' : '本と旅'], width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);

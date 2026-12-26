@@ -110,7 +110,7 @@ class _HouseViewState extends State<HouseView> {
       back: [
         Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
-        IgnorePointer(child: sink(const Color(0xf2071a2c), .56, .84)),
+        IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf2071a2c), .3, .62) : sink(const Color(0xf2071a2c), .56, .84)),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _mode == _Mode.live ? _next : null,
@@ -196,7 +196,7 @@ class _HouseViewState extends State<HouseView> {
             constraints: const BoxConstraints(minHeight: 44, minWidth: 52),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 4, color: on ? sunColor : Colors.transparent))),
+            decoration: BoxDecoration(color: const Color(0xb3071a2c), border: Border(bottom: BorderSide(width: 4, color: on ? sunColor : Colors.transparent))),
             child: Text(label, style: bold(16, Colors.white)),
           ),
         ),
@@ -323,7 +323,7 @@ class _HouseViewState extends State<HouseView> {
       ] else if (s.keeps.isEmpty)
         _state(tr('まだ何も無い。優勝した町の土産や、人からもらった物が並ぶ。', 'Nothing yet. Things from towns you win in, and from people, will go here.'))
       else ...[
-        _row([for (final k in s.keeps) _chip('${k.label}', null, k == _keep, () => setState(() => _keep = k))]),
+        _row([for (final k in s.keeps.toList().reversed) _chip('${k.label}', null, k == _keep, () => setState(() => _keep = k))]),
         ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: _note(s.voice(s.love ?? Who.mother, (_keep ?? s.keeps.last).note))),
       ],
     ];
@@ -347,7 +347,7 @@ class _HouseViewState extends State<HouseView> {
       else ...[
         _row([
           for (final k in s.choicesOf(_ability))
-            _chip('${k.label}', k == next ? tr('次に覚える', 'Next to learn') : s.library.contains(k) || s.library.any((b) => b.ability == k.ability && b.step == k.step) ? tr('本を持っている', 'You own the book') : tr('本 ${widget.usd(Season.bookCost(k))}', 'Book ${widget.usd(Season.bookCost(k))}'), k == pick, () => setState(() => _book = k), width: 210),
+            _chip('${k.label}', k == next ? tr('次に覚える', 'Next to learn') : s.library.contains(k) || s.library.any((b) => b.ability == k.ability && b.step == k.step) ? tr('本を持っている', 'You own the book') : tr('本 ${widget.usd(Season.bookCost(k))}', 'Book ${widget.usd(Season.bookCost(k))}'), k == pick, () => setState(() => _book = k), width: 178),
         ]),
         if (pick == next)
           _state(tr('練習を重ねると、これができるようになる', 'Keep practicing and you will learn this'))
