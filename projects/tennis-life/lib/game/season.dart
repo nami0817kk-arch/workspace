@@ -9,6 +9,7 @@ import 'legacy.dart';
 import 'match.dart';
 import 'people.dart';
 import 'talk.dart';
+import 'things.dart';
 import 'tour.dart';
 import 'year.dart';
 import 'youth.dart';
@@ -19,6 +20,7 @@ export 'junior.dart';
 export 'legacy.dart';
 export 'people.dart';
 export 'talk.dart';
+export 'things.dart';
 export 'tour.dart';
 export 'year.dart';
 export 'youth.dart';
@@ -323,7 +325,7 @@ class Season {
     sendoffWon = j['sendoffWon'] as bool? ?? false;
     bonds.setAll(0, _ints(j['bonds'] ?? bonds));
     told = {for (final t in j['told'] as List? ?? const []) t as String};
-    talk = [...talks, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk].where((t) => t.id == j['talk']).firstOrNull;
+    talk = [...talks, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk].where((t) => t.id == j['talk']).firstOrNull;
     open = {for (final w in j['open'] as List? ?? const []) Who.values.byName(w as String)};
     left = {for (final c in j['left'] as List? ?? const []) Coach.values.byName(c as String)};
     seeking = j['seeking'] as bool? ?? false;
@@ -338,6 +340,15 @@ class Season {
     lifeSeen = {for (final n in j['lifeSeen'] as List? ?? const []) n as String};
     lifeId = j['lifeId'] as String?;
     lifeAt = j['lifeAt'] as int?;
+    car = _by(Car.values, j['car']);
+    cars = {for (final n in j['cars'] as List? ?? const []) Car.values.byName(n as String)};
+    keeps = {for (final n in j['keeps'] as List? ?? const []) Keep.values.byName(n as String)};
+    hobbyDays = _ints(j['hobbyDays'] ?? hobbyDays);
+    library = {for (final n in j['library'] as List? ?? const []) Skill.values.byName(n as String)};
+    reading = {for (final n in j['reading'] as List? ?? const []) Skill.values.byName(n as String)};
+    quest = _by(Ability.values, j['quest']);
+    questYear = j['questYear'] as int?;
+    museum = _by(Museum.values, j['museum']);
     talkCount = j['talkCount'] as int? ?? 0;
     trainerAway = j['trainerAway'] as int? ?? 0;
     newTrainer = j['newTrainer'] as bool? ?? false;
@@ -489,6 +500,15 @@ class Season {
         'lifeSeen': [...lifeSeen],
         'lifeId': lifeId,
         'lifeAt': lifeAt,
+        'car': car?.name,
+        'cars': [for (final c in cars) c.name],
+        'keeps': [for (final k in keeps) k.name],
+        'hobbyDays': hobbyDays,
+        'library': [for (final k in library) k.name],
+        'reading': [for (final k in reading) k.name],
+        'quest': quest?.name,
+        'questYear': questYear,
+        'museum': museum?.name,
         'talkCount': talkCount,
         'trainerAway': trainerAway,
         'newTrainer': newTrainer,
@@ -959,6 +979,7 @@ class Season {
 
   /// 次にできるようになること。もう無ければ null。
   Say? targetOf(Ability a) {
+    if (_onQuest(a)) return Shot.learnedBy(a).label;
     final step = _stepOf(a);
     if (step < 2) return _nextSkill(a, step).label;
     final shot = Shot.learnedBy(a);
@@ -968,7 +989,9 @@ class Season {
   int _stepOf(Ability a) => skills.where((k) => k.ability == a).length;
 
   /// コーチの教え方で枝分かれする。ユナは、才能のある所だけ力で押させる。
-  Skill _nextSkill(Ability a, int step) => Skill.of(a, step + 1,
+  Skill _nextSkill(Ability a, int step) => reading.where((k) => k.ability == a && k.step == step + 1).firstOrNull ?? _taught(a, step);
+
+  Skill _taught(Ability a, int step) => Skill.of(a, step + 1,
       bold: switch (coach) {
         Coach.mira => false,
         Coach.dante => true,
@@ -978,7 +1001,8 @@ class Season {
       });
 
   /// 近さ。0〜1。
-  double nearOf(Ability a) => reach[a.index] / _needs[_stepOf(a)];
+  double nearOf(Ability a) => min(1, reach[a.index] / _needOf(a));
+  int _needOf(Ability a) => _onQuest(a) ? _needs.last : _needs[min(_stepOf(a), 2)];
 
   void _reach(Ability a, double by, Lesson l) {
     final target = targetOf(a);
@@ -986,9 +1010,9 @@ class Season {
     // 子どもの体では、まだ形にならないことが多い
     reach[a.index] += junior ? by / 2 : by;
     final step = _stepOf(a);
-    if (reach[a.index] < _needs[step]) return;
+    if (reach[a.index] < _needOf(a)) return;
     reach[a.index] = 0;
-    step < 2 ? skills.add(_nextSkill(a, step)) : signatures.add(Shot.learnedBy(a));
+    step < 2 && !_onQuest(a) ? skills.add(_nextSkill(a, step)) : signatures.add(Shot.learnedBy(a));
     l.learned.add(target);
     timeline.add((_stamp, Say('「${target.ja}」ができるようになった', 'Learned: ${target.en}')));
   }
@@ -1481,6 +1505,7 @@ class Season {
       if (r.event.tier == Tier.slam) slamWon = year;
       _remember(Memory.title, r.played.last.foe);
       trophies.add(r.event.title);
+      if (!junior) _prizes(r.event);
       if (!_first(r.event.tier == Tier.teamNation ? First.crew : junior ? First.cup : First.champion, r.event.title)) {
         timeline.add((_stamp, Say('${r.event.title.ja}で優勝', 'Won the ${r.event.title.en}')));
         _photo(Snap.title, Say('${r.event.title.ja}で優勝。皿は、前より少し重く感じた。', 'Champion at the ${r.event.title.en}. The plate felt heavier this time.'));
@@ -1857,6 +1882,7 @@ class Season {
       moments.add(Photo(Snap.child, age, 0, null, Say('${k.name.ja}を迎えた日。${n.ja}と2人で、同じ寝顔を何度も見に行った。', 'The day ${k.name.en} came home. You and ${n.en} kept going back to look at the same sleeping face.'), who: bodyOf(love!), base: ground));
       timeline.add((_stamp, Say('${k.name.ja}を迎えた', 'Welcomed ${k.name.en} into the family')));
     }
+    _handmade();
     if (year == 1) _teach(Rule.lastYear);
     if (farewell) news.add(const Say('最後の1年が始まる。', 'Your last year begins.'));
     talk = _findTalk();
@@ -2100,7 +2126,9 @@ class Season {
     talk = null;
     told.add(t.id);
     lastWho = t.who;
-    if (!t.urgent && !finished && !requests.contains(t)) talkCount++;
+    final present = gifts.where((g) => g.talk.id == t.id).firstOrNull;
+    if (present != null) keeps.add(present.keep);
+    if (!t.urgent && !finished && !requests.contains(t) && present == null) talkCount++;
     if (hearts.contains(t)) heartYear = year;
     warm(t.who, r.warm);
     if (r.feel != 0) _feel(r.feel);
@@ -2243,9 +2271,103 @@ class Season {
     set[p.index] = i;
   }
 
+  /// 趣味ごとの、家に帰った日の数。続けるほど、見える一瞬が変わる。
+  List<int> hobbyDays = List.filled(Spot.hobby.goods.length, 0);
+
+  /// いまの趣味の腕前。0〜2。
+  int get hobbyStep => switch (hobbyDays[set[Spot.hobby.index]]) { >= 12 => 2, >= 5 => 1, _ => 0 };
+
+  Car? car;
+  Set<Car> cars = {};
+
+  void drive(Car c) {
+    if (junior || !cars.contains(c) && (c == Car.prize || money < c.cost)) throw StateError('まだ乗れない: $c');
+    if (cars.add(c)) _pay(c.cost);
+    car = c;
+  }
+
+  /// 思い出の棚。もらった順。
+  Set<Keep> keeps = {};
+
+  bool canGive(Gift g) => !junior && talk == null && !told.contains(g.talk.id) && g.fits(this);
+
+  /// 贈る。短い場面が出て、終わるとお返しが棚に並ぶ。
+  void give(Gift g) {
+    if (!canGive(g) || money < g.cost) throw StateError('まだ贈れない: ${g.keep}');
+    _pay(g.cost);
+    talk = g.talk;
+  }
+
+  /// 本で選んだ「できること」と、買った本。お金で買えるのは覚える順と向きだけで、数は変わらない。
+  Set<Skill> library = {}, reading = {};
+
+  /// 本の値段。2段目は高い。
+  static int bookCost(Skill k) => k.step == 1 ? 2500 : 18000;
+
+  /// 次に覚えるものを、2つのうちから選ぶ。コーチの教え方のままなら、本は要らない。
+  void study(Skill k) {
+    final step = _stepOf(k.ability), plain = _taught(k.ability, step);
+    if (junior || step > 1 || k.step != step + 1) throw StateError('いまは覚えられない: $k');
+    if (k != plain && !library.contains(k)) {
+      if (money < bookCost(k)) throw StateError('本が買えない: $k');
+      _pay(bookCost(k));
+      library.add(k);
+    }
+    reading.removeWhere((r) => r.ability == k.ability);
+    if (k != plain) reading.add(k);
+  }
+
+  /// 次に覚えられる2つ。もう2段とも覚えていれば空。
+  List<Skill> choicesOf(Ability a) => _stepOf(a) > 1 ? const [] : [for (final b in [true, false]) Skill.of(a, _stepOf(a) + 1, bold: b)];
+  Skill? nextOf(Ability a) => _stepOf(a) > 1 ? null : _nextSkill(a, _stepOf(a));
+
+  /// 特訓の旅で決め技の手ほどきを受けた能力。その決め技を、ほかの「できること」より先に練習する。旅は年に1度。
+  Ability? quest;
+  int? questYear;
+  static const questCost = 400000;
+
+  bool canQuest(Ability a) => !junior && questYear != year && !_onQuest(a) && !signatures.contains(Shot.learnedBy(a));
+  bool _onQuest(Ability a) => quest == a && !signatures.contains(Shot.learnedBy(a));
+
+  void journey(Ability a) {
+    if (!canQuest(a) || money < questCost) throw StateError('まだ旅に出られない: $a');
+    _pay(questCost);
+    quest = a;
+    questYear = year;
+    // やりかけの分は、そのまま決め技の練習になる
+    timeline.add((_stamp, Say('特訓の旅で「${Shot.learnedBy(a).label.ja}」の手ほどきを受けた', 'Trained with a master: ${Shot.learnedBy(a).label.en}')));
+  }
+
+  /// 建てた記念館。
+  Museum? museum;
+
+  void build(Museum m) {
+    if (!m.openTo(this) || (museum?.index ?? -1) >= m.index || money < m.cost) throw StateError('まだ建てられない: $m');
+    _pay(m.cost);
+    museum = m;
+    timeline.add((_stamp, Say('${m.label.ja}を建てた', 'Built ${m.label.en.replaceFirst('The', 'the')}')));
+  }
+
+  /// 優勝の副賞と、その町の土産。
+  void _prizes(Event e) {
+    keeps.add(e.trait == Trait.indoor ? Keep.snow : switch (e.surface) { Surface.clay => Keep.clay, Surface.grass => Keep.grass, _ => Keep.hard });
+    if (e.tier.index >= Tier.t500.index && cars.add(Car.prize)) {
+      car ??= Car.prize;
+      news.add(const Say('優勝の副賞で、車をもらった。家の車庫に入れてある。', 'You won a car along with the title. It is in your garage at home.'));
+    }
+  }
+
+  /// 子の誕生日の、手作りの物。
+  void _handmade() {
+    for (final (years, k) in const [(5, Keep.medal), (8, Keep.racket), (11, Keep.letter)]) {
+      if (kid != null && kidAge >= years && keeps.add(k)) news.add(Say('${kid!.name.ja}が、${k.label.ja}をくれた。家の棚に飾ってある。', '${kid!.name.en} gave you ${k.label.en.replaceFirst('A ', 'a ')}. It is on the shelf at home.'));
+    }
+  }
+
   /// 家に帰る。いま見えている一瞬を、見たことにする。
   Life comeHome() {
     final l = lifeOf(this);
+    if (lifeAt != now) hobbyDays[set[Spot.hobby.index]]++;
     lifeId = l.id;
     lifeAt = now;
     lifeSeen.add(l.id);

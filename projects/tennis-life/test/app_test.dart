@@ -252,7 +252,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk]) {
+      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
         for (final r in talk.replies) {
           final s = rich()..kid = const Child(3, true, Say('ベアトリーチェ', 'Beatrice'));
           if (talk.coach case final c?) s.coach = c;
