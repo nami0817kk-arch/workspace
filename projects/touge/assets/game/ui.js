@@ -33,7 +33,8 @@
     if (id !== 'race' && scene) scene.stop(); $('nav').hidden = !TABS[id]; [...$('nav').children].forEach(b => b.setAttribute('aria-current', b.dataset.t === id));
   }
   /* 待つ。レース中は画面のタップで早められる */
-  const wait = ms => new Promise(res => { const end = () => { clearTimeout(id); wake = null; res(); }, id = setTimeout(end, ms); wake = end; });
+  const quick = ms => race && meta.fast ? ms * .5 : ms; // 大会の速さ
+  const wait = t => new Promise(res => { const ms = quick(t); const end = () => { clearTimeout(id); wake = null; res(); }, id = setTimeout(end, ms); wake = end; });
   const bar = (v, cls) => { const b = el('div', 'bar ' + (cls || '')), i = el('i'); i.style.width = C.clamp(v) + '%'; b.append(i); return b; };
   function bars(box, rows) { box.replaceChildren(); rows.forEach(([n, v, c, t]) => box.append(el('span', '', n), bar(v, c), el('b', '', t ?? Math.round(v)))); return box; }
   const card = (title, ...body) => { const c = el('div', 'card'); if (title) c.append(el('b', '', title)); c.append(...body); return c; };
@@ -421,11 +422,12 @@
     if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]); e.dataset.k = k; $('pack').append(e); }
     for (const e of $('pack').children) { const i = l.indexOf(e.dataset.k); e.classList.toggle('out', i < 0); if (i >= 0) { e.style.left = 50 + (l.length - 1) * 8.5 - i * 17 + '%'; e.style.zIndex = 9 - i; } }
   }
-  function where() {
+  function where(d = 0) {
     const rest = Math.max(0, race.km - km), i = $('road').querySelector('.hill i'), t = rest <= 0 ? 'ゴール' : '残り ' + rest.toFixed(rest < 1 ? 1 : 0) + 'km'; if (i) i.style.left = km / race.km * 100 + '%';
     if (r.last) { $('rk').hidden = true; $('rkm').className = 'pill s'; $('rkm').textContent = t; return; }
-    const g = Math.round(lag); $('rk').hidden = false; $('rk').className = 'pill at'; $('rk').replaceChildren(r.ti || '', el('small', '', t + '　' + r.no + '／' + (r.beats.length + 1) + '区間' + (r.i < r.beats.length && C.suits(r, r.ab) ? '　◎' + C.GEAR[r.gear].name : '')));
-    $('rkm').className = 'gapb' + (g <= 0 ? ' lead' : ''); $('rkm').replaceChildren(...(km ? [r.top.name + (g < 0 ? 'より前' : g ? 'まで' : 'と並ぶ'), el('b', '', Math.abs(g) + '秒'), 'いま' + C.rank(r) + '位', ...toGoal()] : [(race.foes.length + 1) + '校が', el('b', '', '横一線')]));
+    const g = Math.round(lag), dir = r.dark ? '' : d < 0 ? ' up' : d > 0 && km ? ' dn' : ''; $('rk').hidden = false; $('rk').className = 'pill at'; $('rk').replaceChildren(r.ti || '', el('strong', '', t), el('small', 'sub', (R.SLOPE[r.ab] || '登り') + '　' + r.no + '／' + (r.beats.length + 1) + '区間' + (r.i < r.beats.length && C.suits(r, r.ab) ? '　◎' + C.GEAR[r.gear].name : '')));
+    if (r.dark) { $('rkm').className = 'gapb'; return $('rkm').replaceChildren('いまの順位', el('b', '', '？位'), 'ゴールまで分からない'); }
+    $('rkm').className = 'gapb' + (g <= 0 ? ' lead' : '') + dir; $('rkm').replaceChildren(...(km ? [r.top.name + (g < 0 ? 'より前' : g ? 'まで' : 'と並ぶ'), el('b', '', Math.abs(g) + '秒'), 'いま' + C.rank(r) + '位', ...toGoal()] : [(race.foes.length + 1) + '校が', el('b', '', '横一線')]));
   }
   /* 目標の順位まで、あと何秒か */
   const toGoal = () => { if (C.rank(r) <= race.goal) return []; const x = Object.entries(r.pos).filter(([n]) => n !== C.US).map(e => e[1]).sort((a, b) => b - a)[race.goal - 1]; return [el('span', 'to', race.goal + '位まで' + Math.max(1, Math.round(x - r.pos[C.US])) + '秒')]; };
@@ -433,19 +435,23 @@
   /* 上の3D（最後のレースだけ）。大会では、列の絵を出す */
   function cruise() { if (!scene || replay() || !r.last) return; const o = { hero: 'hero', pro: true, rival: 'matteo', foe: 1, near: 4 }, k = JSON.stringify(o); if (k !== cruising) { cruising = k; scene.cruise(o); } }
   function redraw() { $('race').classList.toggle('team', !r.last); drawRoad(); squad(); where(); cruise(); if (!r.last) pack(r.front || C.alive(r).find(k => k !== 'ace') || 'ace'); }
-  async function log(text, cls, who) {
+  /* 下の欄で話す人（車の助手席の森下か、前を引く部員）。右の押しボタンで速さを変える */
+  function crew(k, text) {
+    if (replay()) return; const b = button('', 'fast', () => { meta.fast = meta.fast ? 0 : 1; keepMeta(); name(); }), name = () => { b.textContent = meta.fast ? '速い ▶▶' : 'ふつう ▶'; b.setAttribute('aria-label', '大会の速さ：' + (meta.fast ? '速い' : 'ふつう')); }, m = mark(face(k), el('b', '', k === 'mori' ? '森下' : call(k)), text); name(); m.classList.add('crew'); m.append(b); $('ask').replaceChildren(m);
+  }
+  async function log(text, cls, who, more = 0) {
     if (replay()) return;
-    showRace(); if (!r.last) { const e = $('now'); e.hidden = false; e.className = cls || ''; e.textContent = fill(text, who); return wait(700 + text.length * 42); }
+    showRace(); if (!r.last) { const e = $('now'); e.hidden = false; e.className = cls || ''; e.textContent = fill(text, who); return wait(700 + (text.length + more) * 42); }
     const box = $('log'); [...box.children].forEach(p => p.classList.add('old')); box.append(el('p', cls, fill(text, who)));
     while (box.children.length > 5) box.firstChild.remove();
     await wait(700 + text.length * 42);
   }
   async function ride(to) {
     const g1 = r.last ? 0 : C.gap(r); if (replay()) { km = to; lag = g1; return; }
-    showRace(); $('race').classList.add('run'); const g0 = lag, from = km, t0 = performance.now(), id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / 1450); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(); Snd.ride({ v: 7, legs: r.last ? r.legs : r.legs.ace || 60, left: null }); }, 33);
-    await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); km = to; lag = g1; where();
+    showRace(); $('race').classList.add('run'); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); if (!r.last) { drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); } const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.last ? r.legs : r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
+    await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); km = to; lag = g1; where(d);
   }
-  function openRace() { show('race'); for (const k of ['road', 'log', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; cruising = ''; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
+  function openRace() { $('race').classList.remove('solo', 'film'); show('race'); for (const k of ['road', 'log', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; cruising = ''; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
   /* 開き直して同じ場面から始めるとき、レースの画面を出し直す */
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm('race'); openRace(); } }
   /* 指示の札1枚。right=[大きい字, 小さい字] */
@@ -487,19 +493,30 @@
       draw();
     }));
   }
-  /* 走り方を使った時の、横に走る帯（約1秒） */
-  async function band(id) { if (replay()) return; showRace(); const d = $('duo'), D = C.styleOf(C.by(s, id)), b = el('b'); b.append(skill(D)); d.className = 'band'; d.replaceChildren(img(CUT(id)), b); d.hidden = false; Snd.se('kick'); await wait(1300); d.hidden = true; d.className = ''; }
+  /* 順位が変わった時だけ、大きく出す。止めない */
+  function rankUp(a, b) { if (replay() || a === b) return; const e = el('div', 'rankup' + (b < a ? '' : ' dn')); e.append(a + '位', el('i', '', '▶'), el('b', '', b + '位')); $('view').append(e); Snd.se(b < a ? 'good' : 'bad'); setTimeout(() => e.remove(), quick(1500)); }
+  /* 動いた学校のジャージを光らせて、森下の言葉にする */
+  function report(v, old, sg) {
+    const x = C.shift(old, C.groups(r)), big = race.foe && HOME[race.foe], pick = l => l.includes(big) ? big : l[0], say1 = (l, t) => l.length ? (l.length > 1 ? pick(l) + 'たち' + l.length + '校' : l[0]) + t : '', ev = x.lost.length > x.met.length + x.past.length ? say1(x.lost, 'に、先に行かれました…。') : say1(x.met, 'に、追いつきました！') || say1(x.past, 'を、抜きました！') || say1(x.shed, 'が、離れました！') || say1(x.came, 'が、後ろから追いついてきました。');
+    for (const n of [...x.lost, ...x.met, ...x.past, ...x.shed, ...x.came]) { const e = shirts[n]; if (e) { e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } }
+    const g = C.gap(r), why = v.how === 'go' && sg < 0 ? 'ゆるんだところを、突けました！' : v.how === 'go' && sg > 0 ? '相手も速くて、脚だけ減りました。' : v.how === 'save' && sg > 0 ? '付き合わなくて、正解です。' : '';
+    return '「' + (ev || (v.d < 0 ? Math.abs(v.d) + '秒、縮みました！' : v.d > 3 ? v.d + '秒、開きました。' : '差は、ほとんど変わりません。')) + (why || (g > 0 ? r.top.name + 'まで、あと' + g + '秒です' : 'いま、いちばん前です！')) + '」';
+  }
+  /* 走り方を使った時の、横に走る帯（約1秒）。head があれば、それを技名の代わりに出す */
+  async function band(id, head) { if (replay()) return; showRace(); const d = $('duo'), b = el('b'); b.append(head || skill(C.styleOf(C.by(s, id)))); $('now').hidden = true; d.className = 'band'; d.replaceChildren(img(CUT(id)), b); d.hidden = false; Snd.se('kick'); await wait(seen(id + b.textContent) ? 850 : 1300); d.hidden = true; d.className = ''; }
   /* 走り方が目覚めた時 */
   async function awake(id) { if (replay()) return; const m = C.by(s, id), D = C.styleOf(m), h = el('span'); h.append(skill(D)); Snd.se('good'); await cutin(id, h, call(id) + K.SAY[id][1], 3400); await log(call(id) + 'の走り方が目覚めた。「' + D.n + '」' + D.t + '。', 'good'); }
-  /* 人の大きな絵。最後のひと引きと合わせ技 */
-  async function cutin(id, head, text, ms = 2600) { if (replay()) return; showRace(); const d = $('duo'); const b = el('b'); b.append(head); d.className = ''; d.replaceChildren(b, img(CUT(id)), el('p', '', text)); d.hidden = false; $('now').hidden = true; Snd.se('kick'); await wait(ms); d.hidden = true; }
+  /* 1度見た演出は、短くする */
+  function seen(k) { const l = meta.saw ??= [], had = l.includes(k); if (!had) { l.push(k); keepMeta(); } return had; }
+  /* 人の大きな絵。最後のひと引きと合わせ技。1つの大会で2回まで（目覚めと合わせ技のために、最後のひと引きは1回）。そのあとは帯になる */
+  async function cutin(id, head, text, ms = 2600, most = 2) { if (replay()) return; if ((r.cuts || 0) >= most) return band(id, head); r.cuts = (r.cuts || 0) + 1; showRace(); if (seen(id + (head.textContent || head))) ms *= .6; const d = $('duo'); const b = el('b'); b.append(head); d.className = ''; d.replaceChildren(b, img(CUT(id)), el('p', '', text)); d.hidden = false; $('now').hidden = true; Snd.se('kick'); await wait(ms); d.hidden = true; }
   async function play3d(o) {
     if (!scene || replay()) return;
     showRace(); $('race').classList.add('film'); if (o.type !== 'lead') Snd.hush(); else Snd.se('kick'); const foe = race.foe || 'kiryu', name = FOE[foe][0], me = o.hero ? call(o.hero) : s.name, cams = $('cams');
     cams.replaceChildren(...[['auto', '自動'], ['back', '後ろ'], ['side', '横'], ['front', '正面']].map(([k, n]) => { const b = button(n, '', () => { scene.camera(k); press(cams, b); }); b.setAttribute('aria-pressed', k === 'auto'); return b; }), button('とばす', '', () => scene.stop()));
     const legs = r.last ? r.legs : r.legs.ace;
     await scene.play({ field: 80, ...o, env: r.env || 'clear', pro: !!r.last, rival: foe, se: k => Snd.se(k), rivalName: name, aceName: o.ace ? call(o.ace) : '', meName: me, say: x => { $('say').textContent = x; },
-      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k; if (on) { e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(o.ace); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
+      cut: c => { for (const k of ['H', 'R', 'A']) { const e = $('cut' + k), on = !!c && c[2] === k, who = k === 'H' ? o.hero : k === 'A' ? o.ace : foe === 'kiryu' && 'rival'; if (on) { e.querySelector('img')?.remove(); if (who && !r.last) e.append(img(who === 'rival' ? 'rival.jpg' : CUT(who))); e.querySelector('i').textContent = k === 'H' ? me : k === 'R' ? name : call(o.ace); e.querySelector('b').textContent = c[3]; } e.classList.toggle('on', on); } },
       hud: h => { $('left').textContent = h.left === null ? (r.last ? '最後の峠' : r.ti) : h.over ? 'ゴール' : '残り ' + Math.round(h.left * 50) * 10 + ' m'; $('gap').textContent = (h.who === 5 ? call(o.ace) + ' ' : '') + (h.over ? h.place + '位' : h.place + '番手') + (h.over || h.lag === null || h.lag < .05 ? '' : '　先頭と ' + h.lag.toFixed(1) + ' 秒'); Snd.ride({ v: h.v, legs, left: h.left }); } });
     Snd.ride(null); $('race').classList.remove('film'); cruising = ''; redraw();
   }
@@ -509,27 +526,30 @@
     if (race.big) {
       await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || '空は晴れ。風は、少しだけ。', '「無線、つながってます。…監督、みんなを、お願いします」']);
       const scenery = (b, no) => { r.no = no; r.ti = b.ti; r.ab = b.ab; if (!replay()) { showRace(); $('race').dataset.ab = b.ab; $('view').style.backgroundImage = `url(bg_${b.ab === 'climb' && id === 'nat' ? 'alps' : b.env === 'rain' ? 'town' : b.ab === 'climb' || b.ab === 'tech' ? 'pass' : b.ab === 'sprint' ? 'town' : { spring: 'spring', autumn: 'autumn', winter: 'winter' }[season(C.month(s.t))] || 'town'}.jpg)`; redraw(); } };
-      r.no = 1; r.ti = r.beats[0].ti; if (!replay()) { Snd.bgm('race'); openRace(); } let film = 0;
+      r.no = 1; r.ti = r.beats[0].ti; if (!replay()) { Snd.bgm('race'); openRace(); } let film = 0; const told = new Set();
       for (const [i, b] of r.beats.entries()) {
         const w = C.enter(r, rng), end = (race.km - 5) * (i + 1) / n; scenery(b, i + 1); if (w) await log(call(w.id) + 'が水を取りに下がり、抱えて戻ってきた。' + call(w.to) + 'の脚 +12', 'tip'); 
         if (!C.pullers(s, r).length) { C.alone(r, rng); await log('前を引ける部員が、もういない。', 'bad'); await ride(end); continue; }
         if (!replay()) { $('now').hidden = false; $('now').className = ''; $('now').textContent = fill(b.say[0]); }
         let v0 = r.chain ? [r.chain, 'chain'] : await radio(b); if (r.chain) await log('{P}は、まだ止まらない。続けて、前を引く！', 'tip', r.line[r.chain]); if (v0[0] === 'voice') { await shouted(); if (!replay()) { $('now').hidden = false; $('now').className = ''; $('now').textContent = fill(b.say[0]); } v0 = await radio(b); } const [k, how] = v0; if (!C.pullers(s, r).includes(k) || !(C.HOW[how] || how === 'chain' || (C.isOwn(how) && C.canOwn(s, r, k)))) must([], 0);
-        const sg = r.sign, v = C.pull(s, r, k, how, rng); r.front = k; if (!replay()) { $('now').hidden = true; drawRoad(); squad(); pack(k); $('ask').replaceChildren(mark(face('mori'), '森下「前、代わりました！」')); } if (!v.heard) await log('{P}は、指示を聞かなかった！', 'tip', v.id); if (v.wake) await awake(v.id); else if (v.own) await band(v.id); await ride(end); if (v.hit !== undefined && !v.wake) await log(v.hit ? '賭けは、当たった！' : '賭けは、外れた…。', v.hit ? 'good' : 'bad');
-        if (v.last) await cutin(v.id, '最後のひと引き', call(v.id) + P[v.id].last); else if (i > 1 && !v.own && !film++) await play3d(k !== 'ace' && line.ace ? { type: 'wind', ok: v.ok, hero: v.id, ace: line.ace, from: v.from * 3, to: v.now * 2 } : { type: v.ok ? 'rise' : 'crack', hero: v.id, from: v.ok ? v.from * 3 + 3 : v.from * 2, to: v.ok ? v.now * 2 : v.now * 3 + 3 });
-        if (!replay()) { redraw(); Snd.se(v.ok ? 'good' : 'bad'); } await log(v.text, v.ok ? 'good' : 'bad', v.id);
-        await log(r.top.name + (v.d ? 'との差が、' + Math.abs(v.d) + '秒' + (v.d < 0 ? '縮んだ。' : '開いた。') : 'との差は、変わらない。') + (v.how === 'go' && sg < 0 ? 'ゆるんだところを、突いた！' : v.how === 'go' && sg > 0 ? '相手も速く、脚だけが減った。' : v.how === 'save' && sg > 0 ? '速い相手に、付き合わなかった。' : ''), 'tip');
+        const sg = r.sign, old = C.groups(r), was = C.rank(r), v = C.pull(s, r, k, how, rng), P1 = C.by(s, v.id), rec = v.heard && !told.has(v.id) && C.recall(r, P1, b.ab); r.front = k; if (rec) told.add(v.id); if (!replay()) { $('now').hidden = true; squad(); pack(k); $('ask').replaceChildren(); } if (!v.heard) await log('{P}は、指示を聞かなかった！', 'tip', v.id); if (v.wake) await awake(v.id); else if (v.own) await band(v.id); if (v.heard && how !== 'chain') { const w = C.HOW[v.how] ? v.how : 'go', key = v.id + w; if (rec) crew(v.id, T.RIDE[v.id][rec[0]].replace('{k}', rec[1])); else if (!told.has(key)) crew(v.id, T.RIDE[v.id][w]); else crew('mori', '「前は、' + call(v.id) + 'さんのままです！」'); told.add(key); } await ride(end); if (i) rankUp(was, C.rank(r)); if (v.hit !== undefined && !v.wake) await log(v.hit ? '賭けは、当たった！' : '賭けは、外れた…。', v.hit ? 'good' : 'bad');
+        if (v.last) await cutin(v.id, '最後のひと引き', call(v.id) + P[v.id].last, 2600, 1); else if (i > 1 && !v.own && !film++) await play3d(k !== 'ace' && line.ace ? { type: 'wind', ok: v.ok, hero: v.id, ace: line.ace, from: v.from * 3, to: v.now * 2 } : { type: v.ok ? 'rise' : 'crack', hero: v.id, from: v.ok ? v.from * 3 + 3 : v.from * 2, to: v.ok ? v.now * 2 : v.now * 3 + 3 });
+        if (!replay()) { redraw(); if (was === C.rank(r)) Snd.se(v.ok ? 'good' : 'bad'); const x = report(v, old, sg); crew('mori', x); await log(v.text, v.ok ? 'good' : 'bad', v.id, x.length * .6); }
         for (const x of v.out) await log('{P}の脚が尽きた。列から、離れていく。', 'bad', x);
       }
       scenery({ ti: R.FINAL.ti, ab: 'climb' }, n + 1); if (!replay()) Snd.bgm('climb'); let k = '', early = false;
       if (r.legs.ace > 0) { if (!replay()) { $('now').hidden = false; $('now').className = ''; $('now').textContent = fill(R.FINAL.say); } let v0 = await lastRadio(); if (v0[0] === 'voice') { await shouted(); v0 = await lastRadio(); } [k, early] = v0; if (k && !(r.legs[k] > 0)) must([], 0); } else await log('エースの脚は、もう残っていなかった。1人、2人と、抜かれていく。', 'bad');
-      const e = C.shoot(s, r, k, early, rng); if (!replay()) { $('now').hidden = true; if (k) pack(k); $('ask').replaceChildren(mark(face('mori'), '森下「……行ってください！」')); }
-      if (e.id && !e.heard) await log('{P}は、指示より' + (e.early ? '早く' : '遅く') + '動いた！', 'tip', e.id); for (const x of e.wake || []) await awake(x); for (const x of e.own || []) if (!e.wake.includes(x)) await band(x); if (e.mate) await cutin(e.mate, e.pair ? '合わせ技　' + P[e.mate].duo : '残りの脚を、全部', call(e.mate) + P[e.mate].last);
-      r.end = e; if (!replay()) drawRoad(); await ride(race.km);
+      const p0 = { ...r.pos }, e = C.shoot(s, r, k, early, rng), p1 = r.pos, mix = x => { if (!replay()) r.pos = Object.fromEntries(Object.keys(p1).map(n => [n, p0[n] + (p1[n] - p0[n]) * x])); };
+      /* 残り3kmでひと引き、1kmでエースが1人、順位を伏せたままゴールへ。道の図は途中までの並び */
+      r.dark = 1; if (!replay()) { $('now').hidden = true; if (k) pack(k); crew('mori', '「……行ってください！」'); }
+      if (e.id && !e.heard) await log('{P}は、指示より' + (e.early ? '早く' : '遅く') + '動いた！', 'tip', e.id); mix(.45); await ride(race.km - 3);
+      for (const x of e.wake || []) await awake(x); for (const x of e.own || []) if (!e.wake.includes(x)) await band(x); if (e.mate) await cutin(e.mate, e.pair ? '合わせ技　' + P[e.mate].duo : '残りの脚を、全部', call(e.mate) + P[e.mate].last);
+      if (line.ace && e.id) { r.alone = 1; if (!replay()) { Snd.hush(); $('race').classList.add('solo'); $('now').hidden = true; for (const x of $('pack').children) { x.classList.toggle('out', x.dataset.k !== 'ace'); if (x.dataset.k === 'ace') x.style.left = '46%'; } crew(line.ace, T.RIDE[line.ace].one); } mix(.8); await ride(race.km - 1); if (!replay()) await wait(1200); }
+      r.pos = p1; r.end = e; if (replay()) { km = race.km; lag = C.gap(r); }
     }
     const e = r.end, out = C.finish(s, r, rng);
-    if (race.big && line.ace) await play3d(e.mate ? { type: 'lead', hero: e.mate, ace: line.ace, rank: out.place, me: out.place + 14, from: 6 } : { type: 'self', hero: line.ace, rank: out.place, from: out.place > 3 ? out.place + 3 : 5, sprint: !e.early });
-    if (!replay()) { $('race').onclick = null; Snd.ride(null); Snd.bgm('result'); } await result(out); race = r = null; await after(out);
+    if (race.big && line.ace) await play3d({ type: 'self', hero: line.ace, rank: out.place, from: out.place > 3 ? out.place + 3 : 5, sprint: !e.early });
+    if (!replay()) { $('race').onclick = null; $('race').classList.remove('solo'); Snd.ride(null); Snd.bgm('result'); } await result(out); race = r = null; await after(out);
   }
   /* 大会の目あて。部が残る4位と、全国へ行く3位は別々に出す */
   function aims(o) {

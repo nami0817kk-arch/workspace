@@ -50,5 +50,7 @@
     白嶺: '#a9def5', 浜名原: '#e8743b', 八雲台: '#5b2a86', 讃岐路: '#f7e08a', 伊那谷: '#3d7a3a', 日向灘: '#ff9d2e', 湖東: '#1f6f8b', 大雪: '#e9eef2', 磐梯: '#a33a2a', 赤城山: '#c2185b', 丹沢: '#6d8b3a', 越前浜: '#27406b', 安芸灘: '#f4a7b9', 筑後川: '#4fc3c7', 最上川: '#b08968', 陸奥湾: '#0b5394', 房総台: '#ffe14d', 木曽路: '#5d4037', 熊野: '#37474f', 土佐浜: '#ef5350', 佐渡島: '#9575cd' };
   /* 残り5km */
   const FINAL = { ti: '最後の登り', say: 'ゴールまで、あと5km。{R}が、腰を上げた。' };
-  return { RACES, BEATS, FINAL, SIGNS, COLOR };
+  /* 道の様子の呼び名（いま前を引く人に要る力から） */
+  const SLOPE = { climb: '登り', flat: '平地', sprint: 'かけ引き', stam: '長い道', tech: '下り' };
+  return { SLOPE, RACES, BEATS, FINAL, SIGNS, COLOR };
 });
