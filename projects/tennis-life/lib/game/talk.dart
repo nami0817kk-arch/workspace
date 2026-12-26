@@ -1,8 +1,8 @@
 import '../l10n.dart';
 import 'season.dart';
 
-/// 深く関わる4人と、2周目からの前の主人公。
-enum Who { coach, noa, mother, trainer, elder }
+/// 深く関わる4人と、2周目からの前の主人公。そのあとは、大切な人になりうる3人（heart.dart）。
+enum Who { coach, noa, mother, trainer, elder, aki, claire, frida }
 
 /// 話す所。3D の部屋の名前と同じ。
 enum Place {
@@ -10,7 +10,10 @@ enum Place {
   locker(Say('ロッカールーム', 'Locker room')),
   home(Say('家', 'Home')),
   phone(Say('電話', 'On the phone')),
-  clinic(Say('治療室', 'Treatment room'));
+  clinic(Say('治療室', 'Treatment room')),
+  bakery(Say('町のパン屋', 'The bakery')),
+  airport(Say('空港', 'The airport')),
+  atelier(Say('絵描きの部屋', 'The painter\'s room'));
 
   const Place(this.label);
   final Say label;
@@ -27,11 +30,11 @@ class Line {
 }
 
 /// 返事で起きる、ふだんと違うこと。
-/// [permit]・[pledge] は12〜14歳の、遠い大会の許し。
-enum Act { none, teach, open, stay, leave, promise, permit, pledge }
+/// [permit]・[pledge] は12〜14歳の、遠い大会の許し。[love] は大切な人を選ぶ、[child] は子どもを迎える。
+enum Act { none, teach, open, stay, leave, promise, permit, pledge, love, child }
 
 class Reply {
-  const Reply(this.say, this.warm, this.back, {this.act = Act.none, this.feel = 0});
+  const Reply(this.say, this.warm, this.back, {this.act = Act.none, this.feel = 0, this.end});
   final Say say;
 
   /// 近づく量。画面には出さない。
@@ -41,6 +44,9 @@ class Reply {
 
   /// 調子への効き目。
   final double feel;
+
+  /// 結びの文。`{n}` は相手の名前。無ければ、近づいた量から決まる。
+  final Say? end;
 }
 
 class Talk {
@@ -963,9 +969,9 @@ Word wordToday(Season s) {
     final who = [Who.coach, Who.mother, if (s.firsts.contains(First.meet)) Who.noa][s.slot % (s.firsts.contains(First.meet) ? 3 : 2)];
     return kidWords.firstWhere((w) => w.who == who && w.when(s));
   }
-  final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, Who.mother, if (s.noaPlays) Who.noa];
+  final people = [if (s.coach != Coach.alone) Who.coach, if (s.trainerAway == 0) Who.trainer, ?s.love, Who.mother, if (s.noaPlays) Who.noa];
   final who = people[s.slot % people.length];
-  return [if (s.eve && !_cold(s, who)) ...eves, ...words].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
+  return [if (s.eve && !_cold(s, who)) ...eves, ...words, ...heartWords].firstWhere((w) => w.who == who && (w.coach == null || w.coach == s.coach) && w.when(s));
 }
 
 // ---- 12〜14歳 ----

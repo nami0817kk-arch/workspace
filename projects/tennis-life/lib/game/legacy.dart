@@ -76,7 +76,7 @@ enum Kin {
 
 /// 殿堂に残る1人。[kin] が null なら、誰にも受け継がなかった。
 class Legend {
-  const Legend({required this.me, required this.age, required this.best, required this.titles, required this.slams, required this.style, required this.gift, required this.shot, required this.after, this.kin, this.generation = 1});
+  const Legend({required this.me, required this.age, required this.best, required this.titles, required this.slams, required this.style, required this.gift, required this.shot, required this.after, this.kin, this.generation = 1, this.love, this.partner, this.kid});
 
   Legend.of(Season s, {required this.after, required this.shot, this.kin})
       : me = s.me,
@@ -86,7 +86,10 @@ class Legend {
         slams = s.slams,
         style = s.style,
         gift = _strongest(s),
-        generation = s.generation;
+        generation = s.generation,
+        love = s.love?.name,
+        partner = s.love == null ? null : s.nameOf(s.love!),
+        kid = s.kid;
 
   Legend.fromJson(Map<String, dynamic> j)
       : me = Me.fromJson(j['me'] as Map<String, dynamic>),
@@ -99,7 +102,10 @@ class Legend {
         shot = Shot.values.byName(j['shot'] as String),
         after = After.values.byName(j['after'] as String),
         kin = j['kin'] == null ? null : Kin.values.byName(j['kin'] as String),
-        generation = j['generation'] as int;
+        generation = j['generation'] as int,
+        love = j['love'] as String?,
+        partner = j['partner'] == null ? null : Say((j['partner'] as List)[0] as String, j['partner'][1] as String),
+        kid = j['kid'] == null ? null : Child.fromJson(j['kid'] as List);
 
   /// 才能のある所で、いちばん高い能力。
   static Ability _strongest(Season s) => Ability.values.reduce((a, b) {
@@ -117,6 +123,11 @@ class Legend {
   final After after;
   final Kin? kin;
 
+  /// 大切な人（[Who] の名前）とその名前、迎えた子。いない人生もある。
+  final String? love;
+  final Say? partner;
+  final Child? kid;
+
   Say get name => me.given.ja.isEmpty ? me.family : me.given;
 
   Map<String, dynamic> toJson() => {
@@ -131,6 +142,9 @@ class Legend {
         'after': after.name,
         'kin': kin?.name,
         'generation': generation,
+        'love': love,
+        'partner': partner == null ? null : [partner!.ja, partner!.en],
+        'kid': kid?.toJson(),
       };
 }
 

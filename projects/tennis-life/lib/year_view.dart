@@ -33,6 +33,8 @@ void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain =
     if (plain) 'plain': true,
     if (grandma) 'gran': true,
     if (elder case final e?) 'elder': e.me.woman,
+    // 前の主人公が父親なら、母は前の人生で選んだ人。髪と目の色が同じになる
+    if (elder?.kin == Kin.child && !elder!.me.woman) 'mom': ?elder.love,
     if (age < 18) ...{'noa': peers, 'foe': peers},
   });
 }
@@ -47,6 +49,98 @@ Map<String, Object> homeOf(int base, int month, {bool eve = false}) => {
 
 /// 引退試合の会場。町のコートに、知っている顔が集まる。
 Map<String, Object> get sendoffVenue => {'land': 'home', 'size': 1, 'title': tr('引退試合', 'Farewell'), 'fans': true};
+
+/// 勝った瞬間の、大切な人の姿。[at] は会場。来られない大会では、家のテレビの前。
+typedef Cheer = ({String text, Map<String, Object> scene});
+Cheer? cheerOf(Season s, Map<String, Object> at, Surface surface, {bool here = false}) {
+  final w = s.love;
+  if (w == null) return null;
+  final (there, home) = cheers[w]!;
+  final came = here || s.loveHere;
+  return (
+    text: [s.voice(w, came ? there : home), if (s.kidAge >= 2) s.voice(w, const Say('{kid}が、となりで同じ顔をしている。', '{kid} is right there, wearing the same face.'))].join('\n'),
+    scene: {'kind': 'cheer', 'surface': surface.name, 'venue': at, 'who': w.name, 'home': !came, if (s.kidAge >= 2) 'child': [(.5 + s.kidAge * .035).clamp(.5, .85), s.kid!.girl]},
+  );
+}
+
+class CheerView extends StatelessWidget {
+  const CheerView(this.cheer, {super.key, required this.onNext});
+  final Cheer cheer;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) => poster(
+        back: [Backdrop(cheer.scene, still: art('indoor')), shade(.1), sink(deepColor, .5, .78)],
+        bottom: [
+          Text(cheer.text, style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
+          const SizedBox(height: 16),
+          NextButton(tr('試合の記録へ', 'To the match record'), onNext),
+        ],
+      );
+}
+
+/// 25歳の冬の夜。近くなった人の中から、会いに行く1人を選ぶ。
+class HeartView extends StatefulWidget {
+  const HeartView(this.season, {super.key, required this.onChoose});
+  final Season season;
+  final void Function(Who?) onChoose;
+
+  @override
+  State<HeartView> createState() => _HeartViewState();
+}
+
+class _HeartViewState extends State<HeartView> {
+  late Who _who = widget.season.dear.first;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.season, v = visits[_who]!;
+    return poster(
+      key: const ValueKey('heart'),
+      back: [
+        Backdrop({'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': s.bodyOf(_who), 'place': v.talk.place.name, 'pose': 'tHips', 'mood': 'warm', 'alone': true}, still: art('line')),
+        shade(.2),
+        sink(deepColor, .3, .58),
+      ],
+      top: SizedBox(width: double.infinity, child: Text(tr('25歳の冬・町の夜', 'The winter you are 25, at night'), style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
+      bottom: [
+        Text(tr('誰に、会いに行く？', 'Who will you go to see?'), style: bold(27, Colors.white).copyWith(height: 1.2)),
+        const SizedBox(height: 8),
+        Text(tr('今年の大会が、全部終わった。冬の合宿へ行く飛行機は、明日の朝。今夜、会いに行けるのは1人だけ。', 'The last event of the year is over. Your flight to winter camp leaves in the morning. Tonight there is time to see one person.'),
+            style: const TextStyle(fontSize: 15, height: 1.55, color: Colors.white)),
+        const SizedBox(height: 10),
+        Row(children: [
+          for (final w in s.dear)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: w == _who,
+                child: Material(
+                  color: w == _who ? const Color(0xff17456d) : const Color(0x24ffffff),
+                  shape: Border.all(color: w == _who ? sunColor : Colors.transparent, width: 2.5),
+                  child: InkWell(
+                    onTap: () => setState(() => _who = w),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                      child: Column(children: [
+                        Text('${visits[w]!.tag}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: Colors.white)),
+                        Text('${s.nameOf(w)}', style: bold(18, Colors.white)),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Text('${v.memo}', style: bold(16, Colors.white).copyWith(height: 1.5))),
+        const SizedBox(height: 8),
+        NextButton('${v.go}', () => widget.onChoose(_who)),
+        SideButton(tr('今は、テニスだけでいい', 'For now, tennis is enough'), () => widget.onChoose(null), color: Colors.white),
+      ],
+    );
+  }
+}
 
 /// 出られない4大大会を、家のテレビで見る。
 class TvView extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'heart.dart';
 import 'junior.dart';
 import 'legacy.dart';
 import 'match.dart';
@@ -11,6 +12,7 @@ import 'tour.dart';
 import 'year.dart';
 import 'youth.dart';
 
+export 'heart.dart';
 export 'junior.dart';
 export 'legacy.dart';
 export 'people.dart';
@@ -319,10 +321,14 @@ class Season {
     sendoffWon = j['sendoffWon'] as bool? ?? false;
     bonds.setAll(0, _ints(j['bonds'] ?? bonds));
     told = {for (final t in j['told'] as List? ?? const []) t as String};
-    talk = [...talks, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests].where((t) => t.id == j['talk']).firstOrNull;
+    talk = [...talks, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk].where((t) => t.id == j['talk']).firstOrNull;
     open = {for (final w in j['open'] as List? ?? const []) Who.values.byName(w as String)};
     left = {for (final c in j['left'] as List? ?? const []) Coach.values.byName(c as String)};
     seeking = j['seeking'] as bool? ?? false;
+    love = _by(Who.values, j['love']);
+    chosen = j['chosen'] as bool? ?? false;
+    kid = j['kid'] == null ? null : Child.fromJson(j['kid'] as List);
+    heartYear = j['heartYear'] as int?;
     talkCount = j['talkCount'] as int? ?? 0;
     trainerAway = j['trainerAway'] as int? ?? 0;
     newTrainer = j['newTrainer'] as bool? ?? false;
@@ -463,6 +469,10 @@ class Season {
         'open': [for (final w in open) w.name],
         'left': [for (final c in left) c.name],
         'seeking': seeking,
+        'love': love?.name,
+        'chosen': chosen,
+        'kid': kid?.toJson(),
+        'heartYear': heartYear,
         'talkCount': talkCount,
         'trainerAway': trainerAway,
         'newTrainer': newTrainer,
@@ -726,6 +736,31 @@ class Season {
   /// 今年の場面の数（「話がある」は数えない）と、最後に話した人。
   int talkCount = 0;
   Who? lastWho;
+
+  /// 大切な人。25歳の冬に自分で選び（[chosen]）、そのあと別れることはない。
+  Who? love;
+  bool chosen = false;
+
+  /// 迎えた子。[kidAge] は、まだいなければ -1。
+  Child? kid;
+  int get kidAge => kid == null ? -1 : year - kid!.since;
+
+  /// 3人との場面が、最後に出た年。年に1つずつ進む。
+  int? heartYear;
+
+  /// 25歳の冬に、会いに行ける人。近くなった人だけ。
+  List<Who> get dear => [for (final w in heartFolk) if (bondOf(w) >= 3) w];
+  bool get choosing => finished && year == 7 && !chosen && ending == null && dear.isNotEmpty;
+
+  /// 会いに行く。誰にも会わないなら null。
+  void choose(Who? w) {
+    if (!choosing || w != null && !dear.contains(w)) throw StateError('選べない');
+    chosen = true;
+    talk = w == null ? _december() : visits[w]!.talk;
+  }
+
+  /// 大切な人が、客席にいるか。大きな大会と、地元の大会。
+  bool get loveHere => love != null && run != null && (run!.event.tier.index >= Tier.t1000.index || run!.event.trait == Trait.home);
 
   /// トレーナーがいない残りの回数と、2人目かどうか。
   int trainerAway = 0;
@@ -1710,8 +1745,16 @@ class Season {
       talk = (way == null ? childhood : youth).firstWhere((t) => t.december && t.way == way && t.when(this));
       return;
     }
+    if (year == 7 && !choosing) chosen = true;
+    talk = choosing ? null : _december();
+  }
+
+  /// 年末の場面。仲直りがまだなら、それが先。
+  Talk? _december() {
     final who = closest;
-    talk = decembers.where((t) => !told.contains(t.id) && t.who == who && (t.coach == null || t.coach == coach)).firstOrNull;
+    return hearts.where((t) => t.id == '${love?.name}_again' && t.fits(this)).firstOrNull ??
+        heartDecembers.where((t) => t.fits(this)).firstOrNull ??
+        decembers.where((t) => !told.contains(t.id) && t.who == who && (t.coach == null || t.coach == coach)).firstOrNull;
   }
 
   /// 引退試合の相手。まだ戦っているノアとは大会で別れを済ませているので、10歳下の若手が来る。
@@ -1791,6 +1834,12 @@ class Season {
     if (age == Roster.rivalLast + 1) {
       news.add(const Say('ノア・ヴァルシュが、コートを去った。', 'Noa Valsh has left the game.'));
       timeline.add((_stamp, const Say('ノアが引退した', 'Noa retired')));
+    }
+    if (kid case final k? when kidAge == 0) {
+      final n = nameOf(love!);
+      news.add(Say('家族が増えた。名前は、${k.name.ja}。', 'Your family has grown. Meet ${k.name.en}.'));
+      moments.add(Photo(Snap.child, age, 0, null, Say('${k.name.ja}を迎えた日。${n.ja}と2人で、同じ寝顔を何度も見に行った。', 'The day ${k.name.en} came home. You and ${n.en} kept going back to look at the same sleeping face.'), who: bodyOf(love!), base: ground));
+      timeline.add((_stamp, Say('${k.name.ja}を迎えた', 'Welcomed ${k.name.en} into the family')));
     }
     if (year == 1) _teach(Rule.lastYear);
     if (farewell) news.add(const Say('最後の1年が始まる。', 'Your last year begins.'));
@@ -1937,7 +1986,7 @@ class Season {
   static const gust = Say('グスト', 'Gust');
 
   /// 3D の体の名前（`main.js` の FOLK）。
-  String bodyOf(Who w) => switch (w) { Who.coach => junior ? const {null: 'gust', Way.school: 'kosaka', Way.academy: 'viktor'}[way]! : coach.name, Who.noa => 'noa', Who.trainer when junior => way == Way.academy ? 'sasha' : 'chihiro', Who.trainer => newTrainer ? 'trainer2' : 'trainer', Who.mother => 'mother', Who.elder => 'elder' };
+  String bodyOf(Who w) => switch (w) { Who.coach => junior ? const {null: 'gust', Way.school: 'kosaka', Way.academy: 'viktor'}[way]! : coach.name, Who.noa => 'noa', Who.trainer when junior => way == Way.academy ? 'sasha' : 'chihiro', Who.trainer => newTrainer ? 'trainer2' : 'trainer', Who.mother => 'mother', Who.elder || Who.aki || Who.claire || Who.frida => w.name };
 
   Say nameOf(Who w) => switch (w) {
         Who.coach when junior => switch (way) { null => gust, Way.school => const Say('香坂先生', 'Ms. Kosaka'), Way.academy => const Say('ヴィクトル', 'Viktor') },
@@ -1947,7 +1996,14 @@ class Season {
         Who.mother => const Say('母', 'Mom'),
         Who.elder => Coach.elder.label,
         Who.trainer => trainerName,
+        Who.aki || Who.claire || Who.frida => heartName(w, me, generation),
       };
+
+  /// 場面の文。`{n}` は話している人、`{kid}` は子の名前になる。
+  String voice(Who w, Say t) {
+    final n = nameOf(w);
+    return tr(t.ja.replaceAll('{n}', n.ja).replaceAll('{kid}', kid?.name.ja ?? ''), t.en.replaceAll('{n}', n.en).replaceAll('{kid}', kid?.name.en ?? ''));
+  }
 
   int get familyHelp => open.contains(Who.mother) ? 3000 : 2000;
 
@@ -1997,12 +2053,16 @@ class Season {
   Shot? get lessonLeft => [for (final a in focusOf(coach)) Shot.learnedBy(a)].where((s) => !signatures.contains(s)).firstOrNull;
 
   /// 1年目は出会いが続くので多い。
-  int get talksAYear => (junior ? 4 : year == 0 ? 6 : farewell ? 4 : 3) + (elder == null ? 0 : 1);
+  int get talksAYear => (junior ? 4 : year == 0 ? 6 : farewell ? (love == null ? 4 : 5) : 3) + (elder == null ? 0 : 1);
 
   /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
   Talk? _findTalk() {
     final fit = [for (final t in [...junior ? (way == null ? childhood : youth).where((t) => !t.december) : [...talks, ...laters], if (elder != null) ...heirs]) if (t.fits(this)) t];
     if (fit.where((t) => t.urgent).firstOrNull case final t?) return t;
+    // 大切な人の話は、年に1つ。ほかの話の数を、そのぶん減らす。すれ違ったあとの仲直りだけは、すぐに来る
+    if (hearts.where((t) => t.fits(this)).firstOrNull case final t?) {
+      if (t.id.endsWith('_again') || talkCount < talksAYear && heartYear != year && slot >= (junior || year == 0 ? 1 : 1 + (roster.seed + year) % 3)) return t;
+    }
     // 最後の1年は、別れの話が先
     if (farewell && talkCount < talksAYear) {
       if (lasts.where((t) => t.fits(this)).firstOrNull case final t?) return t;
@@ -2025,6 +2085,7 @@ class Season {
     told.add(t.id);
     lastWho = t.who;
     if (!t.urgent && !finished && !requests.contains(t)) talkCount++;
+    if (hearts.contains(t)) heartYear = year;
     warm(t.who, r.warm);
     if (r.feel != 0) _feel(r.feel);
     switch (r.act) {
@@ -2044,6 +2105,15 @@ class Season {
         news.add(const Say('成績を守る約束で、遠い大会に行けることになった。', 'You can go to far-away events, as long as you keep your grades up.'));
       case Act.promise:
         promises.add(t.who);
+      case Act.love:
+        love = t.who;
+        final n = nameOf(t.who);
+        album.add(Photo(Snap.love, age, months.length - 1, null, Say('25歳の冬。${n.ja}に会いに行った夜。', 'The winter you were 25. The night you went to see ${n.en}.'), who: bodyOf(t.who), base: ground));
+        timeline.add((_stamp, Say('${n.ja}と生きていくと決めた', 'Chose a life with ${n.en}')));
+      case Act.child:
+        final girl = Random(roster.seed).nextBool(), names = girl ? me.nation.girls : me.nation.boys;
+        // 自分と同じ名前にはしない
+        kid = Child(year + 1, girl, [for (final n in names) if (n.ja != me.given.ja) n][roster.seed % 3]);
       case Act.stay:
         bonds[t.who.index] = 0;
       case Act.leave:

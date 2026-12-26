@@ -22,7 +22,7 @@ class _TalkViewState extends State<TalkView> {
   Reply? _reply;
   int _at = 0;
 
-  String get _art => switch (_talk.who) { _ when widget.season.junior && _talk.who != Who.noa && _talk.who != Who.mother => 'line', Who.elder => 'line', Who.coach => widget.season.coach == Coach.alone || widget.season.coach == Coach.elder ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
+  String get _art => switch (_talk.who) { Who.aki || Who.claire || Who.frida => 'line', _ when widget.season.junior && _talk.who != Who.noa && _talk.who != Who.mother => 'line', Who.elder => 'line', Who.coach => widget.season.coach == Coach.alone || widget.season.coach == Coach.elder ? 'line' : widget.season.coach.name, Who.noa => 'noa', Who.trainer => 'trainer', Who.mother => 'phone' };
 
   List<Line> get _lines => _reply?.back ?? _talk.lines;
   bool get _over => _reply != null && _at == _lines.length;
@@ -64,6 +64,7 @@ class _TalkViewState extends State<TalkView> {
   /// 結び。近さは数字にせず、言葉で残す。
   String _ending(Reply r) {
     final s = widget.season, w = s.nameOf(_talk.who);
+    if (r.end case final e?) return s.voice(_talk.who, e);
     return switch (r.act) {
       Act.teach => tr('${w.ja}から、決め技「${s.lessonLeft!.label.ja}」を教わった。', '${w.en} taught you a signature shot: ${s.lessonLeft!.label.en}.'),
       Act.open => switch (_talk.who) {
@@ -76,7 +77,7 @@ class _TalkViewState extends State<TalkView> {
       Act.leave => tr('${w.ja}と、別々の道を行くことになった。', 'You and ${w.en} go your separate ways.'),
       Act.permit => tr('遠い大会に、行けることになった。', 'You can go to tournaments far away now.'),
       Act.pledge => tr('成績を守る約束で、遠い大会に行けることになった。', 'You can go, as long as your grades hold up.'),
-      Act.none => r.warm > 1
+      Act.none || Act.love || Act.child => r.warm > 1
           ? tr('${w.ja}との間が、少し近くなった。', 'You and ${w.en} feel a little closer.')
           : r.warm == 1
               ? tr('${w.ja}は、あなたの言葉を覚えている。', '${w.en} will remember what you said.')
@@ -112,7 +113,7 @@ class _TalkViewState extends State<TalkView> {
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
-                  child: Text(_talk.who == Who.noa ? rivalVoice(tr(_lines[_at].ja, _lines[_at].en)) : tr(_lines[_at].ja, _lines[_at].en), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
+                  child: Text(_talk.who == Who.noa ? rivalVoice(tr(_lines[_at].ja, _lines[_at].en)) : s.voice(_talk.who, Say(_lines[_at].ja, _lines[_at].en)), style: bold(21, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
                 ),
                 const SizedBox(height: 6),
                 if (_asking)
