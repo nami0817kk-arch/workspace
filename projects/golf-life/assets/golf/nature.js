@@ -36,25 +36,28 @@ function readLand(paint, kind) { // 高さは1ヤードごと
 const addUniforms = (s, ...o) => Object.assign(s.uniforms, ...o);
 
 /* ---------- 地面 ---------- */
+const cupAt = { value: new T.Vector2(1e6, 0) }; // 穴の場所。ここだけ地面を抜く
 const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
-  addUniforms(s, land, mood); s.vertexShader = 'varying vec3 vP;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
-  s.fragmentShader = 'varying vec3 vP;\n' + LANDS + s.fragmentShader.replace('#include <map_fragment>', `
-    vec2 q = vP.xz; vec3 a = texture2D(grassMap, q * .5).rgb / mean, b = texture2D(grassMap, vec2(q.y, -q.x) * .17 + .3).rgb / mean, m = texture2D(grassMap, q * .021).rgb / mean, m2 = texture2D(grassMap, q.yx * .006).rgb / mean, c = texture2D(grassMap, q * 1.25 + .5).rgb / mean;
-    vec2 uv = landUv(vP), jig = (a.rg - 1.) * .32 / box.zw; vec3 k = texture2D(kind, uv + jig).rgb; diffuseColor.rgb = texture2D(paint, uv + jig).rgb;
-    float rough = k.r, sand = k.g, green = k.b, fair = max(0., 1. - rough - sand - green);
-    vec3 grassy = mix(vec3(1.), a, rough * .7 + fair * .36) * mix(vec3(1.), b, rough * .5 + fair * .22 + green * .1) * mix(vec3(1.), c, fair * .3 + green * .34);
-    float big = clamp((m.g - 1.) * .5 + (m2.g - 1.) * .9, -.3, .3); grassy *= vec3(1. + big * .42, 1. + big * .24, 1. + big * .1);
-    vec3 grit = vec3(1. + (c.g - 1.) * .16 + (a.g - 1.) * .07) * (1. + .045 * sin(q.x * 9. + q.y * 5. + (m.g - 1.) * 30.));
+  addUniforms(s, land, mood, { cupAt, sunDir }); s.vertexShader = 'varying vec3 vP; attribute float soft; varying float vSoft;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vSoft = soft;'); // soft は砂の皿だけ 1。壁を岩にしない
+  s.fragmentShader = `varying vec3 vP; varying float vSoft; uniform vec2 cupAt; uniform vec3 sunDir;\n` + LANDS + s.fragmentShader.replace('#include <map_fragment>', `
+    vec2 q = vP.xz; if (distance(q, cupAt) < ${CUP.toFixed(3)}) discard;
+    vec3 a = texture2D(grassMap, q * .5).rgb / mean, b = texture2D(grassMap, vec2(q.y, -q.x) * .17 + .3).rgb / mean, m = texture2D(grassMap, q * .021).rgb / mean, m2 = texture2D(grassMap, q.yx * .006).rgb / mean, c = texture2D(grassMap, q * 1.25 + .5).rgb / mean, fine = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6).rgb / mean;
+    vec2 uv = landUv(vP), jig = (c.rg - 1.) * .2 / box.zw; vec3 k = texture2D(kind, uv + jig).rgb; diffuseColor.rgb = texture2D(paint, uv + jig).rgb;
+    float rough = k.r, sand = smoothstep(.3, .7, k.g), green = smoothstep(.25, .75, k.b), fair = max(0., 1. - rough - sand - green);
+    vec3 grassy = mix(vec3(1.), a, rough * .7 + fair * .1) * mix(vec3(1.), b, rough * .5 + fair * .08) * mix(vec3(1.), c, rough * .15 + fair * .34 + green * .08) * mix(vec3(1.), fine, fair * .62 + green * .4);
+    float big = clamp((m.g - 1.) * .5 + (m2.g - 1.) * .9, -.3, .3) * (1. - green * .8 - fair * .45); grassy *= vec3(1. + big * .42, 1. + big * .24, 1. + big * .1);
+    float ru = q.x * 15. + q.y * 8. + sin(q.y * .55 + q.x * .2) * 3.2 + sin(q.x * .8 - q.y * .3) * 1.4, rk = 1. - smoothstep(.5, 2.2, fwidth(ru)), sp = fract(sin(dot(floor(q * 90.), vec2(12.99, 78.23))) * 43758.5), near = 1. - smoothstep(.25, .9, fwidth(q.x) * 90. + fwidth(q.y) * 30.); // くま手の筋と、砂つぶ
+    vec3 grit = vec3(1. + (fine.g - 1.) * .1 + (a.g - 1.) * .05 + (b.g - 1.) * .05) * (1. + rk * (.075 * sin(ru) + .035 * sin(ru * 2. + .6)) * (.7 + .3 * a.g)) * (1. + near * (sp - .5) * .2);
     diffuseColor.rgb *= mix(grassy, grit, sand);
     float wet = smoothstep(-.45, .5, vP.y + (a.g - 1.) * .25); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
-    float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand));
+    float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand) * (1. - vSoft));
     float sh = shadeAt(vP);`)
-    .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * dim);
-    float graze = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 5.); outgoingLight += diffuseColor.rgb * graze * .3 * (1. - sh) * (1. - sand);\n#include <opaque_fragment>`);
+    .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * dim); outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(.4, .5, .1))) * vec3(1.04, .98, .88), sand * clamp(1. - grade.b, 0., .5)); // 夕日の砂が、粘土の色にならないように
+    float graze = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 5.); outgoingLight += diffuseColor.rgb * graze * .3 * (1. - sh) * (1. - sand); { vec3 E = normalize(cameraPosition - vP); float shine = pow(max(dot(normalize(E * vec3(-1., 1., -1.) + vec3(0., .25, 0.)), sunDir), 0.), 6.); outgoingLight += diffuseColor.rgb * shine * .22 * (1. - sh) * (fair + green); }\n#include <opaque_fragment>`);
 };
 
 /* ---------- 立っている芝。カメラの前だけに生やす ---------- */
-const BLADES = 9000, PATCH = 25, turf = (() => {
+const BLADES = 12000, PATCH = 25, turf = (() => {
   const r = rngOf(17), g = new T.InstancedBufferGeometry(), P = [], ix = [], at = new Float32Array(BLADES * 4);
   for (let k = 0; k < 5; k++) { const a = k * 1.257 + .3, x = cos(a) * .045, z = sin(a) * .045, w = .0085, dx = cos(a + 1.4) * w, dz = sin(a + 1.4) * w, lx = cos(a) * .055, lz = sin(a) * .055, o = P.length / 3, h = .72 + (k % 3) * .16; P.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + lx * .35 - dx * .7, h * .58, z + lz * .35 - dz * .7, x + lx * .35 + dx * .7, h * .58, z + lz * .35 + dz * .7, x + lx, h, z + lz); ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); }
   for (let i = 0; i < BLADES; i++) at.set([r(), r(), r() * 6.3, r()], i * 4);

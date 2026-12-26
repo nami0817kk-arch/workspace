@@ -22,7 +22,7 @@ const dirOf = (x, f) => atan2(x - b.x, f - b.f), dPin = (o = b) => hypot(pin[0] 
 const lie = () => shots ? surf(b.x, b.f) : 'tee';
 const can = i => lie() === 'green' ? i === PUTT : i === PUTT ? lie() === 'fair' && dPin() < 34 : !(i === 0 && shots) && !(i < 2 && lie() === 'sand');
 const reach = i => i === PUTT ? clamp(dPin() * 1.8, 4, 40) : CLUBS[i].d * farK(A(), i, lie());
-const placeFlag = () => flag.position.set(pin[0], height(...pin), -pin[1]);
+const placeFlag = () => { flag.position.set(pin[0], height(...pin), -pin[1]); cupAt.value.set(pin[0], -pin[1]); paintFlag(max(0, HOLES.indexOf(HOLE)) % 3 + 1); };
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
 function setUp(i) { // 旗と風と球を置く
@@ -287,7 +287,7 @@ function tick(now) {
   sync(); if (mode === 'fly') { const p = ball.position.clone(); tailPts.push(p); if (tailPts.length > TAIL) tailPts.shift(); } else if (tailPts.length) tailPts.shift();
   camera(dt || .001); sync(); drawTail(); moveBits(dt);
   grid.visible = (mode === 'aim' || mode === 'swing') && lie() === 'green'; if (grid.visible) moveBeads(clock);
-  { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .575; p.setZ(i, sin(clock * 6 - x * 4) * .1 * x); } p.needsUpdate = true; flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; }
+  { waveFlag(clock, min(4, hypot(...wind) * .6)); const y = flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; clothT.repeat.x = sin(y) * (cam.position.x - flag.position.x) + cos(y) * (cam.position.z - flag.position.z) < 0 ? -1 : 1; } // 裏から見ても、数字が読める
   { const k = clamp(cam.position.distanceTo(flag.position) * .028, 1, 4.6); flag.children[0].scale.set(k, k, k); flag.children[0].position.y = 1.3 * k; cloth.scale.setScalar(k); cloth.position.set(.58 * k, 2.2 * k, 0); }
   ambience(dt); time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
