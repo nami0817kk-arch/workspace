@@ -135,6 +135,7 @@ class Stage {
   void stop(Object owner) {
     if (_owner != owner) return;
     _owner = _showing = null;
+    _drop();
     _send('stop()');
   }
 
@@ -147,8 +148,15 @@ class Stage {
   /// 選んだ打ち方を、決着まで見せる。
   Future<void> hit(Map<String, Object> m) => _play('hit(${jsonEncode(m)})', 'done');
 
+  /// 飛ばされた場面を、待たせたままにしない。
+  void _drop() {
+    _playing?.complete();
+    _playing = null;
+  }
+
   Future<void> _play(String call, String until) async {
     if (!_ready) return;
+    _drop();
     final c = _playing = Completer<void>();
     _until = until;
     _send(call);

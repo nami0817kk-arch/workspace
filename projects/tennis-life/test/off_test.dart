@@ -34,7 +34,7 @@ Season _after(Off o, {int points = 0}) {
 void main() {
   test('毎年3つ。去年のものは出ず、ゆるめるものが必ず入り、場面は一生でほぼ全部出る', () {
     final seen = <String>{}, picked = <Off>{};
-    for (var i = 0; i < 160; i++) {
+    for (var i = 0; i < 320; i++) {
       final s = whole(i, null);
       seen.addAll(s.told);
       expect(s.offs.map((o) => o.$1).toSet().length, s.offs.length);
