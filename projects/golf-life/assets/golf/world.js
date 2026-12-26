@@ -5,9 +5,9 @@ const $ = i => document.getElementById(i), T = THREE, V = (x, y, f) => new T.Vec
 const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true });
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .1, 2600);
-scene.fog = new T.Fog('#cfeaf8', 190, 1250);
-scene.add(new T.HemisphereLight('#dcefff', '#86a860', 1.55));
-const sun = new T.DirectionalLight('#fff0d2', 2.5);
+scene.fog = new T.Fog('#b4c6dc', 190, 1250);
+scene.add(new T.HemisphereLight('#bcd4f6', '#6f7f4c', 1.25));
+const sun = new T.DirectionalLight('#fff1dc', 2.9);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002;
 Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 90 }); scene.add(sun, sun.target);
 
@@ -24,14 +24,14 @@ function paintGround() {
   const line = w => { g.beginPath(); road.forEach(p => g.lineTo(X(p[0]), F(p[1]))); g.lineWidth = w * PX; g.stroke(); };
   g.fillStyle = HOLE.look.grass; g.fillRect(0, 0, ground.width, ground.height);
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#5da03f'; line(ROAD_W + 5);
-  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = '#9ad95a'; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = '#74bb42'; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
+  g.strokeStyle = '#5f8a3a'; line(ROAD_W + 5);
+  const [s, c] = paper(24 * PX, 24 * PX); c.fillStyle = '#8aae52'; c.fillRect(0, 0, 24 * PX, 24 * PX); c.fillStyle = '#6d9740'; c.fillRect(0, 0, 12 * PX, 24 * PX); // 刈り目
   const pat = g.createPattern(s, 'repeat'); pat.setTransform(new DOMMatrix().rotate(28)); g.strokeStyle = pat; line(ROAD_W);
-  blob(GREEN, 1.22); g.fillStyle = '#7cc648'; g.fill();
-  const [s2, c2] = paper(48, 48); c2.fillStyle = '#b6ea74'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = '#aae268'; c2.fillRect(0, 0, 24, 24); c2.fillRect(24, 24, 24, 24);
+  blob(GREEN, 1.22); g.fillStyle = '#769f45'; g.fill();
+  const [s2, c2] = paper(48, 48); c2.fillStyle = '#9cbd62'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = '#90b356'; c2.fillRect(0, 0, 24, 24); c2.fillRect(24, 24, 24, 24);
   blob(GREEN, 1); g.fillStyle = g.createPattern(s2, 'repeat'); g.fill();
-  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = '#5f9d3d'; g.fill(); blob(b, 1); g.fillStyle = '#f7e6b4'; g.fill(); }
-  g.fillStyle = '#86c850'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
+  for (const b of SANDS) { blob(b, 1.1); g.fillStyle = '#5c8438'; g.fill(); blob(b, 1); g.fillStyle = '#e8d9b6'; g.fill(); }
+  g.fillStyle = '#7f9f4e'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
   for (const [w, c] of [[ROAD_W + 5, '#700'], [ROAD_W, '#000']]) { kg.strokeStyle = c; kg.lineWidth = w * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
@@ -47,7 +47,13 @@ function buildGround() {
 
 /* ---------- 木 ---------- */
 function buildTrees() {
-  growTrees({ oak: HOLE.look.oak, pine: ['#3f7a48', '#4a8450', '#37704a'] });
+  const q = rngOf(77), red = HOLE.look === PEAK, away = (x, f) => abs(x - roadX(f)); // 山は紅葉
+  for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), red ? HOLE.look.oak[floor(t.a * 7) % 4] : '#fff', red && !t.pine ? .9 : 0);
+  // 木のまわりと林のふちに茂みと花、池のまわりに岩と葦
+  for (const t of TREES) if (q() < .55) { const a = q() * 6.3, d = 1.5 + q() * 3, x = t.x + cos(a) * d, f = t.f + sin(a) * d; if (away(x, f) > ROAD_W / 2 + 7 && height(x, f) > SEA + .8) plant1(['bush0', 'bush1', 'bush0', 'reed', 'bloom', 'bloom1', 'bloom2', 'bloom3'][floor(q() * (red ? 4 : 8))], x, height(x, f), f, 1 + q() * 1.1); }
+  for (const l of LAKES) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < .5) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
+  for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
+  growPlants(); setRocks();
   // 町のコースは、まわりに家が並ぶ
   const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [];
   for (let i = 0; i < 900 && homes.length < HOLE.look.homes; i++) {
@@ -119,7 +125,7 @@ function buildMap() {
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
-  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
+  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look === SHORE ? .36 : HOLE.look === TOWN ? .7 : 1.25; LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
   scene.remove(hole); hole.traverse(o => { if (o.userData.shared) return o.dispose(); o.geometry?.dispose(); if (o.material && !o.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
   hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); buildTrees(); bakeShade(); buildGrid(); buildMap();
   for (const x of [-2.6, 2.6]) { const m = new T.Mesh(new T.SphereGeometry(.13, 12, 8), lam('#e5402f')); m.position.copy(V(x, height(x, .4) + .1, .4)); m.castShadow = true; hole.add(m); }

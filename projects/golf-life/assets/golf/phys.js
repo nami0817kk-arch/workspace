@@ -7,9 +7,9 @@ const rngOf = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 
 const SEA = -1.2;
 // コースは3つ。町は家の近くの短いコース、山は海が見えない
-const TOWN = { edge: 7, hill: '#86b878', trees: 150, grass: '#5aa545', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 26 };
-const SHORE = { edge: -6, hill: '#8fc4d8', trees: 340, grass: '#4f9a3c', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 0 };
-const PEAK = { edge: 26, hill: '#7f9f6c', trees: 420, grass: '#6d9a3a', oak: ['#b5502a', '#cf6a2c', '#dd8a35', '#e8a63e'], homes: 0 };
+const TOWN = { edge: 7, hill: '#86b878', trees: 150, grass: '#55803a', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 26 };
+const SHORE = { edge: -6, hill: '#6f8fa8', trees: 340, grass: '#4c7a34', oak: ['#3f963f', '#4da545', '#59b14b', '#6cc054'], homes: 0 };
+const PEAK = { edge: 26, hill: '#7f9f6c', trees: 420, grass: '#6b8238', oak: ['#b5502a', '#cf6a2c', '#dd8a35', '#e8a63e'], homes: 0 };
 const HOLES = [
   { look: TOWN, par: 3, land: [-80, 80, -35, 165], road: [[0, 70], [4, 78]], w: 22, tee: 5, aim: [4, 92], tilt: [.022, .026],
     green: { x: 4, f: 92, rx: 14, rf: 11 }, lakes: [], sands: [{ x: -14, f: 86, rx: 5, rf: 6 }, { x: 22, f: 97, rx: 4, rf: 7 }], pins: [[1, 95], [9, 90], [0, 89]] },
