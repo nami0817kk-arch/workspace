@@ -8,7 +8,7 @@ let cq = 4, last = 0, show = null; // show：上がったあと、旗のうし�
 
 /* ---------- アプリとのやり取り ---------- */
 // アプリが golf.play(設定) を呼ぶ。ホールが終わるたびに hole、大会が終わったら done を返す。成長・クラブ・物語はアプリ側（lib/game/life.dart）
-const plainLook = { size: 1, girl: false, shirt: '#1f5fbf', hat: '#ffffff' };
+const plainLook = { size: 1, body: 'boy', shirt: '#1f5fbf', hat: '#ffffff' };
 let cfg = { holes: [3, 4, 5], me: { ...plain, ...plainLook }, foe: { ...plain, ...plainLook, name: '氷室', sd: 90, shirt: '#39424e', hat: '#8fd8ff' }, marks: {}, card: [] };
 const tell = (kind, more = {}) => window.Golf?.postMessage(JSON.stringify({ kind, ...more }));
 let players = [cfg.me, cfg.foe];
@@ -35,7 +35,12 @@ function play(c) {
   cfg = c; players = [cfg.me, cfg.foe]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px');
   cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
-  run(true); if (cup.i >= 3 && cup.sum[0] !== cup.sum[1]) return cupEnd();
+  run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
+  Promise.all(players.map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (cfg === c) begin(); });
+}
+function begin() {
+  shootFans();
+  if (cup.i >= 3 && cup.sum[0] !== cup.sum[1]) return cupEnd();
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();
 }
 const extra = i => cfg.holes[[1, 0, 1, 2][i % 4]]; // 延長戦のホール
@@ -217,7 +222,7 @@ function tick(now) {
   grid.visible = (mode === 'aim' || mode === 'swing') && lie() === 'green'; if (grid.visible) moveBeads(clock);
   { const p = cloth.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .575; p.setZ(i, sin(clock * 6 - x * 4) * .1 * x); } p.needsUpdate = true; flag.rotation.y = -atan2(wind[0], wind[1]) + PI / 2; }
   { const k = clamp(cam.position.distanceTo(flag.position) * .028, 1, 4.6); flag.children[0].scale.set(k, k, k); flag.children[0].position.y = 1.3 * k; cloth.scale.setScalar(k); cloth.position.set(.58 * k, 2.2 * k, 0); }
-  time.value = clock; moveTurf(mode === 'fly' && s ? s : b);
+  time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
   gl.render(scene, cam); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
@@ -242,6 +247,7 @@ function tone(f, d, v, f2 = f, at = 0, w = 'triangle') { const t = AC.currentTim
 function hiss(d, v, f, q = 1, at = 0) { const t = AC.currentTime + at, B = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = B.getChannelData(0), n = AC.createBufferSource(), p = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length) ** 2.5; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; n.buffer = B; n.connect(p).connect(g).connect(out()); n.start(t); }
 function whoosh(v) { if (!wn) return; wn.g.gain.setTargetAtTime(v ? min(.09, v * .0014) : 0, AC.currentTime, .1); wn.p.frequency.setTargetAtTime(300 + v * 14, AC.currentTime, .1); }
 function snd(k, a, c) {
+  if (k === 'clap' || (k === 'hit' && !a)) cheerTill = clock + 2.4;
   try {
     if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC_out = AC.createGain(); AC_out.connect(AC.destination); const B = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = B; n.loop = true; wn = { g: AC.createGain(), p: AC.createBiquadFilter() }; wn.p.type = 'bandpass'; wn.p.Q.value = .8; wn.g.gain.value = 0; n.connect(wn.p).connect(wn.g).connect(out()); n.start(); }
     AC_out.gain.value = quiet ? 0 : 1; if (AC.state !== 'running') AC.resume();

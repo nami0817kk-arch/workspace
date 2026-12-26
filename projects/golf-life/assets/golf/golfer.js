@@ -1,5 +1,5 @@
 'use strict';
-// 打つ人。形は man.js（tool/golf/man.js が作る）、ここは骨の動かし方。体の中の向き：前が +x、旗の側（左手）が -z
+// 打つ人。形は man_名前.js（tool/golf/vrm.py が作る）、ここは骨の動かし方。体の中の向き：前が +x、旗の側（左手）が -z
 const man = new T.Group(), figure = new T.Group(); scene.add(man); man.add(figure); figure.scale.setScalar(1.1);
 const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), quat = () => new T.Quaternion();
 let JOINT, REST, bone, LEG, ARM; // dress が男女どちらかの体に差し替える
@@ -22,21 +22,23 @@ function body(d) {
   const skeleton = new T.Skeleton(skel, MAN.bones.map(([, a]) => new T.Matrix4().makeTranslation(...J[a].clone().negate().toArray()))), F = s => Float32Array.from(bytes(s, Int16Array), a => a / 16000), at = (a, n, k) => new T.BufferAttribute(a, n, k);
   const nr = bytes(d.nr, Int8Array), N = new Int8Array(d.n * 3), part = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { N.set(nr.subarray(i * 4, i * 4 + 3), i * 3); part[i] = nr[i * 4 + 3]; }
   const base = { position: at(F(d.p), 3), normal: at(N, 3, true), uv: at(bytes(d.uv, Uint16Array), 2, true), part: at(part, 1), skinIndex: at(bytes(d.j, Uint8Array), 4), skinWeight: at(bytes(d.w, Uint8Array), 4, true) }, morph = Object.values(d.morph).map(s => { const a = new Float32Array(d.n * 3); a.set(F(s)); return at(a, 3); });
-  const map = new T.Texture(); map.colorSpace = T.SRGBColorSpace; map.flipY = false; map.anisotropy = 8; const im = new Image(); im.onload = () => { map.image = im; map.needsUpdate = true; }; im.src = d.map;
+  const map = new T.Texture(); map.colorSpace = T.SRGBColorSpace; map.flipY = false; map.anisotropy = 8; const im = new Image(), painted = new Promise(ok => { im.onload = () => { map.image = im; map.needsUpdate = true; ok(); }; im.onerror = ok; }); im.src = d.map;
   const meshes = ['solid', 'over'].map(k => { const g = new T.BufferGeometry(); for (const a in base) g.setAttribute(a, base[a]); g.morphAttributes.position = morph; g.morphTargetsRelative = true; g.setIndex(at(bytes(d[k], Uint16Array), 1)); const m = new T.SkinnedMesh(g, skinMat(map, k === 'over')); m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = k === 'solid'; m.renderOrder = k === 'over' ? 2 : 0; all.add(m); return m; });
   { // サンバイザー。髪の外まわりを測って、それに沿わせる
-    const P = base.position.array, H = J.head, y0 = H.y + .25, M = 72, raw = Array.from({ length: M }, () => []); for (let i = 0; i < d.n; i++) if (part[i] === 2 && abs(P[i * 3 + 1] - y0) < .03) { const x = P[i * 3] - H.x, z = P[i * 3 + 2]; raw[floor((atan2(z, x) / PI + 1) / 2 * M) % M].push(hypot(x, z)); }
-    const r = raw.map((_, i) => { const a = []; for (let k = -2; k <= 2; k++) a.push(...raw[(i + k + M) % M]); a.sort((p, q) => p - q); return a[floor(a.length * .97)] ?? .16; }), R = i => { let s = 0; for (let k = -5; k <= 5; k++) s += r[(i + k + M * 2) % M]; return s / 11 + .012; };
-    const pts = [], ix = [], row = f => { for (let i = 0; i <= M; i++) { const q = (i / M * 2 - 1) * PI, [e, y] = f(q), k = R(i % M) + e; pts.push(cos(q) * k, y0 - H.y + cos(q) * .02 + y, sin(q) * k); } }, front = q => max(0, cos(q * .92)) ** .7 * (abs(q) < 1.7 ? 1 : 0);
+    const P = base.position.array, H = J.head, big = (J.top.y - H.y) / .325, y0 = H.y + .25 * big, M = 72, raw = Array.from({ length: M }, () => []); for (let i = 0; i < d.n; i++) if (part[i] === 2 && abs(P[i * 3 + 1] - y0) < .03 * big) { const x = P[i * 3] - H.x, z = P[i * 3 + 2]; raw[floor((atan2(z, x) / PI + 1) / 2 * M) % M].push(hypot(x, z)); }
+    const r = raw.map((_, i) => { const a = []; for (let k = -2; k <= 2; k++) a.push(...raw[(i + k + M) % M]); a.sort((p, q) => p - q); return a[floor(a.length * .97)] ?? .16 * big; }), R = i => { let s = 0; for (let k = -5; k <= 5; k++) s += r[(i + k + M * 2) % M]; return s / 11 + .012; };
+    const pts = [], ix = [], row = f => { for (let i = 0; i <= M; i++) { const q = (i / M * 2 - 1) * PI, [e, y] = f(q), k = R(i % M) + e * big; pts.push(cos(q) * k, y0 - H.y + (cos(q) * .02 + y) * big, sin(q) * k); } }, front = q => max(0, cos(q * .92)) ** .7 * (abs(q) < 1.7 ? 1 : 0);
     row(() => [-.004, .03]); row(() => [.004, .024]); row(() => [.006, -.02]); row(q => [.006 + front(q) * .06, -.026 - front(q) * .01]); row(q => [.006 + front(q) * .11, -.034 - front(q) * .028]); row(q => [front(q) * .105, -.04 - front(q) * .028]); row(() => [-.004, -.03]);
     for (let j = 0; j < 6; j++) for (let i = 0; i < M; i++) { const a = j * (M + 1) + i, b = a + M + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setIndex(ix); g.computeVertexNormals(); const cap = new T.Mesh(g, visor); cap.castShadow = true; bone.head.add(cap);
   }
   const REST = {}; for (const [n, a, b] of MAN.bones) REST[n] = [J[a].distanceTo(J[b]), basis(J[b].clone().sub(J[a]), v(1)).invert()];
-  return { J, bone, REST, all, meshes };
+  return { J, bone, REST, all, meshes, painted };
 }
-const BODY = { boy: body(MAN.boy), girl: body(MAN.girl) }, FACES = Object.keys(MAN.boy.morph);
-const face = k => { for (const m of BODY[man.girl ? 'girl' : 'boy'].meshes) FACES.forEach((n, i) => m.morphTargetInfluences[i] = +(n === k)); };
+const BODY = { boy: body(MAN.boy) }, FACES = Object.keys(MAN.boy.morph);
+// その大会に出る人の体だけを読み込む。読めないときは boy で進める
+const fetchBody = n => BODY[n] ? BODY[n].painted : new Promise(ok => { const s = document.createElement('script'); s.src = `man_${n}.js`; s.onload = () => { BODY[n] ??= body(MAN[n]); delete MAN[n]; ok(BODY[n].painted); }; s.onerror = ok; document.head.append(s); });
+const face = k => { for (const m of BODY[man.who].meshes) FACES.forEach((n, i) => m.morphTargetInfluences[i] = +(n === k)); };
 
 /* ---------- クラブ。握りが原点、先は -y、打つ面は -z ---------- */
 const stick = new T.Group(), heads = {}; figure.add(stick);
@@ -50,7 +52,7 @@ let shaft;
   const putter = heads.putter = new T.Group(); add(putter, new T.BoxGeometry(.12, .032, .022), metal, .035, .018, 0); add(putter, new T.BoxGeometry(.05, .014, .045), dark, .035, .011, .03); add(putter, new T.BoxGeometry(.006, .002, .05), lam('#fff'), .035, .035, .012);
   stick.add(wood, iron, putter);
 }
-function dress(l) { visor.color.set(l.hat ?? '#ffffff'); tint.value[1].set(l.shirt); tint.value[2].set(l.hair ?? '#6b4630'); man.scale.setScalar(l.size); man.girl = !!l.girl; const B = BODY[man.girl ? 'girl' : 'boy']; for (const o of Object.values(BODY)) o.all.visible = o === B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; pose.P = []; }
+function dress(l) { visor.color.set(l.hat ?? '#ffffff'); tint.value[1].set(l.shirt); tint.value[2].set(l.hair ?? '#6b4630'); man.scale.setScalar(l.size); man.who = BODY[l.body] ? l.body : 'boy'; const B = BODY[man.who]; for (const o of Object.values(BODY)) o.all.visible = o === B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; pose.P = []; }
 function hold(c) { heads.wood.visible = c < 2; heads.iron.visible = c >= 2 && c !== PUTT; heads.putter.visible = c === PUTT; }
 
 /* ---------- 骨を置く ---------- */

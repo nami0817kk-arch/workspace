@@ -18,13 +18,13 @@ const HOLES = [
   { look: TOWN, par: 4, land: [-95, 95, -35, 320], road: [[0, 38], [-6, 90], [-4, 150], [8, 205], [10, 222]], w: 34, tee: 5, aim: [-6, 110], tilt: [.026, .024],
     green: { x: 12, f: 244, rx: 15, rf: 12 }, lakes: [{ x: -4, f: 142, rx: 48, rf: 11 }], sands: [{ x: -9, f: 240, rx: 5, rf: 8 }, { x: 31, f: 236, rx: 5, rf: 7 }], pins: [[9, 247], [18, 243], [8, 240]] },
   { look: SHORE, par: 4, land: [-130, 110, -40, 430], road: [[0, 58], [8, 130], [0, 200], [-26, 262], [-46, 312]], w: 36, tee: 9.5, aim: [-21, 250], tilt: [.034, .03],
-    green: { x: -52, f: 338, rx: 17, rf: 14 }, lakes: [{ x: -66, f: 180, rx: 44, rf: 66 }],
+    green: { x: -52, f: 338, rx: 17, rf: 14 }, lakes: [{ x: -66, f: 180, rx: 44, rf: 66 }], coves: [{ x: 88, f: 235, rx: 46, rf: 115 }], light: [52, 372],
     sands: [{ x: 26, f: 226, rx: 8, rf: 12 }, { x: -33, f: 322, rx: 7, rf: 8 }, { x: -74, f: 334, rx: 6, rf: 10 }, { x: -48, f: 360, rx: 11, rf: 5 }], pins: [[-55, 341], [-46, 334], [-58, 332]] },
   { look: SHORE, par: 3, land: [-105, 105, -40, 235], road: [[2, 124], [6, 136]], w: 24, tee: 12, aim: [6, 150], tilt: [-.03, .034],
-    green: { x: 6, f: 152, rx: 18, rf: 13 }, lakes: [{ x: 4, f: 84, rx: 52, rf: 36 }],
+    green: { x: 6, f: 152, rx: 18, rf: 13 }, lakes: [{ x: 4, f: 84, rx: 52, rf: 36 }], coves: [{ x: -30, f: 222, rx: 70, rf: 38 }], light: [42, 200],
     sands: [{ x: 31, f: 146, rx: 6, rf: 9 }, { x: -19, f: 158, rx: 6, rf: 8 }, { x: 8, f: 173, rx: 12, rf: 5 }], pins: [[-3, 149], [14, 156], [5, 146]] },
   { look: SHORE, par: 5, land: [-110, 150, -40, 570], road: [[0, 58], [-8, 150], [0, 240], [36, 320], [66, 385], [64, 440]], w: 36, tee: 8, aim: [0, 250], tilt: [.028, .032],
-    green: { x: 34, f: 476, rx: 17, rf: 14 }, lakes: [{ x: 20, f: 424, rx: 25, rf: 27 }],
+    green: { x: 34, f: 476, rx: 17, rf: 14 }, lakes: [{ x: 20, f: 424, rx: 25, rf: 27 }], coves: [{ x: -90, f: 230, rx: 50, rf: 130 }], light: [-52, 384],
     sands: [{ x: -27, f: 236, rx: 7, rf: 13 }, { x: 57, f: 480, rx: 6, rf: 9 }, { x: 11, f: 484, rx: 6, rf: 8 }], pins: [[32, 480], [41, 473], [27, 472]] },
   { look: PEAK, par: 4, land: [-120, 130, -40, 460], road: [[0, 62], [-8, 140], [-2, 215], [26, 275], [46, 318]], w: 30, tee: 24, aim: [-1, 232], tilt: [-.03, .032],
     green: { x: 54, f: 346, rx: 15, rf: 13 }, lakes: [], sands: [{ x: 34, f: 338, rx: 6, rf: 8 }, { x: 74, f: 350, rx: 5, rf: 9 }, { x: -26, f: 236, rx: 6, rf: 12 }], pins: [[51, 349], [60, 344], [50, 341]] },
@@ -78,7 +78,8 @@ const plant = () => {
 const nearTee = (x, f) => { const [a, b] = ROAD[0], t = clamp((x * a + f * b) / (a * a + b * b), 0, 1); return hypot(x - a * t, f - b * t); };
 function setHole(i) {
   HOLE = HOLES[i]; const l = HOLE.land; LAND = { x0: l[0], x1: l[1], f0: l[2], f1: l[3] };
-  ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = HOLE.lakes; SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
+  ROAD = HOLE.road; ROAD_W = HOLE.w; GREEN = HOLE.green; LAKES = [...HOLE.lakes, ...HOLE.coves ?? []]; // coves は海の入り江
+  SANDS = HOLE.sands; PINS = HOLE.pins; PAR = HOLE.par;
   road = smoothRoad();
   roadXs = Array.from({ length: LAND.f1 - LAND.f0 + 2 }, (_, k) => { let b = road[0]; for (const p of road) if (abs(p[1] - k - LAND.f0) < abs(b[1] - k - LAND.f0)) b = p; return b[0]; });
   TREES = plant(); treeAt = new Map();

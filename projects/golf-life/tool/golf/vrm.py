@@ -1,5 +1,5 @@
 # VRoid Studio で作った人（VRM 1.0）を、試合の骨15本と1枚の絵にまとめ直して man.js にする
-#   python -I tool/golf/vrm.py <vrm の置き場（boy.vrm, girl.vrm）> assets/golf/man.js
+#   python -I tool/golf/vrm.py <vrm の置き場> assets/golf [名前…]   → man.js（骨の並び）と man_<名前>.js
 # VRM は前が +z・左手が +x。試合は前が +x・左手が -z
 import base64, io, json, re, struct, sys
 import numpy as np
@@ -18,7 +18,10 @@ def spin(axis, a): v = np.array(axis, float); v /= np.linalg.norm(v); return qua
 ours = lambda p: np.stack([p[..., 2], p[..., 1], -p[..., 0]], -1)
 b64 = lambda a, t: base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes()).decode()
 
-def person(path):
+# 体つき：頭・脚・腕の長さ、胴と手足の太さ。元は頭が大きく手足が短い
+WHO = {'boy': (.80, 1.22, 1.10, 1), 'girl': (.80, 1.22, 1.10, 1)}
+
+def person(path, head, leg, arm, wide):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); data = b[28 + n:]; nodes = g['nodes']
     def acc(i):
         a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; t = np.dtype(KIND['COMPONENT'][a['componentType']]); k = KIND['N'][a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', t.itemsize * k)
@@ -73,12 +76,18 @@ def person(path):
         base += len(p)
     P, N, U, K, J, Q = (np.concatenate(a) for a in (P, N, U, K, J, Q)); D = {k: np.concatenate(v) for k, v in D.items()}; over = np.concatenate([over[k] for k in OVER]); solid = np.concatenate(solid)
     use = np.unique(np.concatenate([solid, over])); to = np.zeros(len(P), int); to[use] = np.arange(len(use)); P, N, U, K, J, Q = P[use], N[use], U[use], K[use], J[use], Q[use]; D = {k: v[use] for k, v in D.items()}; solid, over = to[solid], to[over]
+    hip, ank, sho, wri, nek = pos('leftUpperLeg')[1], pos('leftFoot')[1], pos('leftUpperArm')[0], pos('leftHand')[0], pos('head')
+    def shape(p, h):  # h は頭に付いている割合
+        x, y, z = np.moveaxis(np.array(p, float), -1, 0); a = np.abs(x); limb = (a > sho) & (y > hip); x, z = np.where(limb, x, x * wide), np.where(y > ank, z * (wide * .5 + .5), z)
+        x = np.sign(x) * (np.where(limb, sho * wide, np.abs(x)) + np.where(limb, np.clip(a, sho, wri) - sho, 0) * arm + np.where(limb, np.maximum(a - wri, 0), 0)); y = y + (np.clip(y, ank, hip) - ank) * (leg - 1)
+        q = np.stack([x, y, z], -1); up = nek + [0, (hip - ank) * (leg - 1), 0]; r = np.array(p, float) - nek; return q + (up + r * head - q) * np.asarray(h)[..., None]
+    h = (Q * (J == at['head'])).sum(1) / 255; P = shape(P, h); D = {a: d * (1 + (head - 1) * h[:, None]) for a, d in D.items()}
     face = int(np.nonzero(sum(np.abs(v).sum(1) for v in D.values()))[0].max()) + 1; k = 1.76 / P[:, 1].max(); print('床', P[:, 1].min())
     jt = {'pel': 'hips', 'waist': 'spine', 'chest': 'chest', 'neck': 'neck', 'head': 'head'}; X = {a: pos(b) for a, b in jt.items()}; X['top'] = X['head'] + [0, .3, 0]
     for side, s in (('left', 'L'), ('right', 'R')):
         for a, c in (('sh', 'UpperArm'), ('el', 'LowerArm'), ('wr', 'Hand'), ('hi', 'UpperLeg'), ('kn', 'LowerLeg'), ('an', 'Foot'), ('to', 'Toes')): X[a + s] = pos(side + c)
         X['ha' + s] = pos(side + 'MiddleProximal') * .8 + pos(side + 'Hand') * .2 + [0, -.045, 0]
-    joints = {a: [round(float(c), 4) for c in ours(np.array(v)) * k] for a, v in X.items()}
+    X = {a: shape(np.array(v), np.array(float(a in ('head', 'top')))) for a, v in X.items()}; joints = {a: [round(float(c), 4) for c in ours(v) * k] for a, v in X.items()}
     # 絵を1枚に。シャツと髪は明るさだけにして、色は試合の側で付ける
     sheet = Image.new('RGBA', (S, S))
     for q in (q for m in g['meshes'] for q in m['primitives']):
@@ -90,5 +99,7 @@ def person(path):
     assert len(P) < 65536 and np.abs(P * k).max() < 2
     return {'joints': joints, 'n': len(P), 'face': face, 'p': b64(ours(P) * k * 16000, '<i2'), 'nr': b64(np.concatenate([ours(N) * 127, K[:, None]], 1).round(), 'i1'), 'uv': b64(np.clip(U, 0, 1) * 65535, '<u2'), 'j': b64(J, 'u1'), 'w': b64(Q, 'u1'), 'morph': {a: b64(ours(v[:face]) * k * 16000, '<i2') for a, v in D.items()}, 'solid': b64(solid, '<u2'), 'over': b64(over, '<u2'), 'map': 'data:image/webp;base64,' + base64.b64encode(im.getvalue()).decode()}
 
-out = {'bones': BONES, 'boy': person(sys.argv[1] + '/boy.vrm'), 'girl': person(sys.argv[1] + '/girl.vrm')}
-open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write("'use strict';\n// tool/golf/vrm.py が作る。手で直さない\nconst MAN = " + json.dumps(out, separators=(',', ':')) + ';\n')
+TOP = "'use strict';\n// tool/golf/vrm.py が作る。手で直さない\n"
+put = lambda name, s: open(f'{sys.argv[2]}/{name}.js', 'w', encoding='utf-8', newline='\n').write(TOP + s + ';\n')
+put('man', 'const MAN = ' + json.dumps({'bones': BONES}, separators=(',', ':')))
+for n in sys.argv[3:] or WHO: put('man_' + n, f'MAN.{n} = ' + json.dumps(person(f'{sys.argv[1]}/{n}.vrm', *WHO[n]), separators=(',', ':')))

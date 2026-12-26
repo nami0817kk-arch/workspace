@@ -51,7 +51,8 @@ function buildTrees() {
   for (const t of TREES) plant1((t.pine ? 'fir' : 'oak') + floor(t.c * 2.999), t.x, t.y, t.f, t.s * (t.pine ? 10.5 : 7.4), red ? HOLE.look.oak[floor(t.a * 7) % 4] : '#fff', red && !t.pine ? .9 : 0);
   // 木のまわりと林のふちに茂みと花、池のまわりに岩と葦
   for (const t of TREES) if (q() < .55) { const a = q() * 6.3, d = 1.5 + q() * 3, x = t.x + cos(a) * d, f = t.f + sin(a) * d; if (away(x, f) > ROAD_W / 2 + 7 && height(x, f) > SEA + .8) plant1(['bush0', 'bush1', 'bush0', 'reed', 'bloom', 'bloom1', 'bloom2', 'bloom3'][floor(q() * (red ? 4 : 8))], x, height(x, f), f, 1 + q() * 1.1); }
-  for (const l of LAKES) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < .5) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
+  for (const c of HOLE.coves ?? []) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + q() * .1, k = wob(c, a) * (1 + q() * .09), x = c.x + cos(a) * c.rx * k, f = c.f + sin(a) * c.rf * k; if (x < LAND.x0 + 8 || x > LAND.x1 - 8 || f > LAND.f1 - 8 || away(x, f) < ROAD_W / 2 + 7 || rad(GREEN, x, f) < 1.6) continue; const s = slope(x, f); rock('crag', x, f, .42 + q() * .5, atan2(s[1], s[0]) + PI / 2, 1.1); }
+  for (const l of HOLE.lakes) for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < .5) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
   for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
   growPlants(); setRocks();
   // 町のコースは、まわりに家が並ぶ
@@ -127,6 +128,6 @@ function buildMap() {
 function buildHole(i) {
   setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look === SHORE ? .36 : HOLE.look === TOWN ? .7 : 1.25; LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
   scene.remove(hole); hole.traverse(o => { if (o.userData.shared) return o.dispose(); o.geometry?.dispose(); if (o.material && !o.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
-  hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); buildTrees(); bakeShade(); buildGrid(); buildMap();
+  hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); setProps(i); buildTrees(); bakeShade(); buildGrid(); buildMap();
   for (const x of [-2.6, 2.6]) { const m = new T.Mesh(new T.SphereGeometry(.13, 12, 8), lam('#e5402f')); m.position.copy(V(x, height(x, .4) + .1, .4)); m.castShadow = true; hole.add(m); }
 }

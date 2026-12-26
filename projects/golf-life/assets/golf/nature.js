@@ -32,6 +32,7 @@ const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
     vec3 grit = vec3(1. + (c.g - 1.) * .16 + (a.g - 1.) * .07) * (1. + .045 * sin(q.x * 9. + q.y * 5. + (m.g - 1.) * 30.));
     diffuseColor.rgb *= mix(grassy, grit, sand);
     float wet = smoothstep(-.45, .5, vP.y + (a.g - 1.) * .25); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
+    float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand));
     float sh = shadeAt(vP);`)
     .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * .92);
     float graze = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 5.); outgoingLight += diffuseColor.rgb * graze * .3 * (1. - sh) * (1. - sand);\n#include <opaque_fragment>`);
