@@ -1021,12 +1021,12 @@ class _SeasonScreenState extends State<SeasonScreen> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 44),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.home, color: Colors.white, size: 22),
                   const SizedBox(width: 6),
                   Text(tr('家へ', 'Home'), style: bold(16, Colors.white)),
                   if (s.lifeAt != s.now) const Padding(padding: EdgeInsets.only(left: 8), child: CircleAvatar(radius: 4, backgroundColor: Color(0xff8fe0ff))),
-                ]),
+                ])),
               ),
             ),
           ),
