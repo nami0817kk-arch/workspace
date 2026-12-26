@@ -314,9 +314,9 @@ function tone(f, d, v, f2 = f, at = 0, w = 'triangle') { const t = AC.currentTim
 function hiss(d, v, f, q = 1, at = 0) { const t = AC.currentTime + at, B = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate), a = B.getChannelData(0), n = AC.createBufferSource(), p = AC.createBiquadFilter(), g = AC.createGain(); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length) ** 2.5; p.type = 'bandpass'; p.frequency.value = f; p.Q.value = q; g.gain.value = v; n.buffer = B; n.connect(p).connect(g).connect(out()); n.start(t); }
 function whoosh(v) { if (!wn) return; wn.g.gain.setTargetAtTime(v ? min(.09, v * .0014) : 0, AC.currentTime, .1); wn.p.frequency.setTargetAtTime(300 + v * 14, AC.currentTime, .1); }
 // まわりの音。勝負の1打のあいだは消えて、胸の音だけになる
-const AMB = { noon: [.006, 500], dawn: [.006, 500], dusk: [.008, 420], rain: [.06, 2600], wind: [.045, 380] };
+const AMB = { noon: [.006, 500], dawn: [.006, 500], dusk: [.008, 420], rain: [.06, 2600], wind: [.045, 380], snow: [.012, 420] };
 function ambience(dt) {
-  if (!wn) return; const k = cfg.sky ?? 'noon', on = cup.on && !tense; let [g, f] = AMB[k]; if (HOLE.look === SHORE && k !== 'rain') g += .014 * (1 + sin(clock * .8));
+  if (!wn) return; const k = cfg.sky ?? 'noon', on = cup.on && !tense; let [g, f] = AMB[k]; if (HOLE.look.edge < 0 && k !== 'rain') g += .014 * (1 + sin(clock * .8));
   wn.a.gain.setTargetAtTime(on ? g : 0, AC.currentTime, .25); wn.q.frequency.setTargetAtTime(f * (k === 'wind' ? 1 + .4 * sin(clock * .7) : 1), AC.currentTime, .3);
   if (tense && (beat -= dt) < 0) { beat = .95; snd('beat'); }
   if (on && (k === 'noon' || k === 'dawn') && Math.random() < dt * (k === 'dawn' ? .6 : .25)) snd('bird');
