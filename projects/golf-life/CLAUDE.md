@@ -16,8 +16,9 @@
 - `lib/life_screen.dart` 1年の画面 ／ `lib/match_screen.dart` 立体の試合を映す WebView ／ `lib/main.dart` 題名 ／ `lib/name.dart` 性別と名前 ／ `lib/theme.dart` 色と部品 ／ `lib/save.dart` 端末への保存
 - `assets/golf/` … 立体の試合（素の JS と three.js 0.160.0。通信なしで動く）
   - `phys.js` 地形と球の動き・コース9ホール・相手の考え方（絵を持たないので node でも動く）
-  - `golfer.js` 打つ人の骨の動き・顔・クラブ ／ `man.js` 人の形（手で直さない。形は `tool/golf/man.js` の式を直し、その先頭に書いた3つを順に動かす。Blender 5.2 が要る）
-  - `nature.js` 芝・木・影・水・空の描き方 ／ `art.js` その絵の素（手で直さない。`tool/golf/tex.py`（Blender）→ `sky.py` → `pack.py`。空は4分ほどかかる）
+  - `golfer.js` 打つ人の骨の動き・表情・サンバイザー・クラブ ／ `man.js` 人の形と絵（手で直さない）。VRoid Studio で作った男女を `tool/golf/vrm.py` が詰め替える。シャツ・髪・帽子の色は試合の側で付く
+  - `nature.js` 木・草・岩・影・水・空の描き方 ／ `art.js` その絵の素（手で直さない）。`tool/golf/trees.py`（Blender。木を8方向から焼く。出力の SIZE 行を `size.txt` に残す）→ `rocks.py`（Blender）→ `tex.py`（芝）→ `pack.py`
+  - 絵の元はリポジトリの外、この PC の `dev/game-assets/golf-life/`。木・岩・空は Poly Haven（CC0）を `get_ph.py` で落としたもの、人は `vroid/`（`.vroid` が元、`.vrm` が書き出し。VRoid Studio は `dev/tools/VRoidStudio/`）。VRoid の部品は、特別な条件の付いていないものだけを使う
   - 絵の質の物差しは「みんゴルの質」（2026-12-26 ユーザー）。重い機種では `game.js` の `ease` が、細かさと芝の数を自動で落とす
   - `world.js` 絵 ／ `game.js` 1打の流れ・指・カメラ・音 ／ `index.html` 枠と札
   - アプリが `golf.play(設定)` を呼び、JS が `ready`・`hole`（ホールごとの打数）・`done` を `Golf` へ返す。試合の途中でやめると、終えたホールの次から始まる
