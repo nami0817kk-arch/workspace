@@ -228,6 +228,44 @@ summary{font:800 16px/1.6 var(--disp);cursor:pointer;min-height:30px}
 #train .card{max-height:62%;overflow:hidden}
 .cal{list-style:none;margin:8px 0 0;padding:0}.cal li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}.cal li:last-child{border:0}.cal span:first-child{flex:none;width:4.4em;color:var(--soft)}.cal b{margin-left:auto;white-space:nowrap}.cal .maj{font-weight:800}.cal .ok{color:var(--teal)}
 @media (max-height:700px){.hd .date{font-size:17px;padding:2px 11px}.hd .date small{font-size:11.5px;line-height:1.3}#month{--ft:290px}#month.one{--ft:392px}.hd{--top:calc(env(safe-area-inset-top) + 6px)}.ft{gap:6px;padding-top:7px}.ft .go{padding:9px;font-size:18px}.ft .sub2{padding:5px}.ft .seg button{min-height:38px;padding-block:3px}.word{min-height:52px;font-size:14px;padding:5px 11px}.one .mn button{min-height:46px;padding:1px 8px;line-height:1.22}.one .mn b{font-size:15px;line-height:1.2}.one .mn{gap:5px}.said{font-size:16px;padding:8px 13px}.tr button{height:84px;padding-top:21px}.tr{gap:16px 8px}#face{margin-bottom:-30px}.opts .o{padding:8px 13px}#race{--dk:304px}#race.team{--dk:324px}.gapb b{font-size:22px}.men .fc{width:32px;height:32px}.mark{min-height:36px;font-size:13.5px}.mark .fc{width:32px;height:32px}#ask .ways button{min-height:48px;padding:2px}#ask .go{padding:12px;font-size:18px}#now{top:92px;padding:5px 11px;font-size:14px}#road{height:112px}#road .hill{height:12px;bottom:3px}#deck{gap:5px;padding-top:6px}#ask{gap:5px}#ask .o{min-height:51px;padding:3px 10px;font-size:15px}.low2{gap:6px;padding-top:7px}.low2 .go{padding:10px}.low2 .word{min-height:0}.stage{--tg:86px}}
+/* 漫画の紙面：白い紙・太い黒枠・斜めのコマ。ふだんは静か、大会は集中線と書き文字。進むボタンは、いつも右下（.fin のうしろ） */
+#month,#race.team,#nav{--ink:#111;--soft:#555;--paper:#fff;--line:#111;--dot:radial-gradient(#0002 1.1px,#0000 1.4px) 0 0/6px 6px}
+#month,#race.team{background:#fff;color:#111}
+#wipe{position:absolute;inset:0 -30%;z-index:20;pointer-events:none;background:linear-gradient(90deg,#fff 0 6%,#111 6% 94%,#fff 94%);clip-path:polygon(22% 0,100% 0,78% 100%,0 100%);transform:translateX(-130%)}#wipe.on{animation:wipe .34s linear}@keyframes wipe{to{transform:translateX(130%)}}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:10px;align-items:stretch;margin-top:auto;padding-bottom:4px}.fin .go{grid-column:2}
+#month .go,#race.team .go{position:relative;z-index:0;background:none;box-shadow:none;border-radius:0;padding:15px 12px;margin:0;font-size:19px;color:#111;min-height:58px}
+#month .go::before,#race.team .go::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sun);border:3px solid #111;box-shadow:5px 5px 0 #111;transform:skewX(-9deg)}
+#month .go:active,#race.team .go:active{transform:translate(4px,4px)}#month .go:active::before,#race.team .go:active::before{box-shadow:1px 1px 0 #111}
+#month .sub2,#month .seg button,#month .mn button,#race.team .ways button,#race.team .voice{background:#fff;border:2.5px solid #111;border-radius:3px;color:#111}
+#month .sub2:active,#month .mn button:active,#race.team .ways button:active{background:#ddd}#month .sub2:disabled{color:#888;border-color:#aaa}
+#month .seg,#race.team .ways{gap:0}#month .seg button+button,#race.team .ways button+button{margin-left:-2.5px}
+#month .seg [aria-pressed=true],#race.team .ways [aria-pressed=true]{background:#111;color:#fff;border-color:#111}#race.team .ways [aria-pressed=true] .good{color:#7fe3cd}#race.team .ways [aria-pressed=true] .bad{color:#ffb1a6}
+#month .bar,#race.team .bar{background:#fff;border:1.5px solid #111;border-radius:0}
+#nav{background:#111}#nav button{border:0;color:#fff}#nav button[aria-current=true]{color:#111;background:#fff;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+/* 練習 */
+#month .room{border:0;background:var(--dot),linear-gradient(#fff9,#fff4),url(bg_room.jpg) 50% 100%/auto max(108%,460px)}
+#month.one{--ft:458px}#month .ft{position:relative;overflow-x:hidden;padding-top:20px}#month .ft::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#111;clip-path:polygon(0 0,100% 0,100% 35%,0 100%)}
+#month .hd .date{background:none;border-radius:0;position:relative;padding:5px 20px 6px 14px;margin-left:-12px;z-index:0}#month .hd .date::before{content:"";position:absolute;inset:0;z-index:-1;background:#111;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#month .hd .nx{background:#fff;border:3px solid #111;border-radius:0;box-shadow:3px 3px 0 #111;color:#111}#month .hd .nx b{font-size:18px}
+#month .tg{border:2.5px solid #111;border-radius:2px;box-shadow:none;padding-top:2px}#month .tg small{color:#444}#month .tg.x{background:#fff}#month .tg.x small{color:var(--red)}#month .tg .bar{height:7px;margin:2px 5px 0}#month .m.sel .tg{background:var(--sun)}#month .m.sel .tg small{color:#111}
+#month .bb{border:2.5px solid #111;border-radius:20px;padding:6px 4px 7px 11px;box-shadow:none}#month .bb small{letter-spacing:-.05em;white-space:nowrap}#month .bb i{border-top-color:#111;bottom:-12px}#month .bb.ok{background:#ffe08a}#month .bb.ok small{color:#111}
+#month .word{border:2.5px solid #111;border-radius:0;display:flex;gap:10px;align-items:center;padding:6px 11px 6px 6px}#month .word .fc{width:46px;height:46px;border:0;border-radius:0;margin:0}#month .word.c{background:#fff}
+#month .mn button{border-width:2px}#month .mn .w{background:#ffe08a}#month .mn [aria-pressed=true],#month .mn .shut{background:#111;color:#fff}#month .mn [aria-pressed=true] small,#month .mn [aria-pressed=true] em{color:#fff}#month .more{border-color:#111;color:#111;border-radius:3px}
+#month .ft .two{grid-template-columns:1fr 1fr}
+/* 大会 */
+#race.team{--dk:362px}#race.team #ask{flex:1 1 0;min-height:0}#race.team #view{border-bottom:5px solid #111}#race.team .wind{opacity:.55}#race.team .run .wind,#race.team.run .wind{opacity:1}
+#race.team #view::before{content:"";position:absolute;inset:0;background:var(--dot),linear-gradient(#fff8,#fff1 60%)}
+#race.team .at{position:relative;z-index:0;background:none;border-radius:0;margin-left:-12px;padding:6px 26px 7px 14px;font:800 21px/1.25 var(--disp)}#race.team .at::before{content:"";position:absolute;inset:0;z-index:-1;background:#111;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}#race.team .at small{color:#ddd}
+#race.team .gapb{background:none;border-radius:0;padding:0;font-weight:800;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 5px #fff}#race.team .gapb b{font-size:46px;line-height:.98;color:#fff;-webkit-text-stroke:8px #111;paint-order:stroke fill;text-shadow:none;transform:skewX(-8deg);padding:0 3px;margin:4px 0 3px}#race.team .gapb.lead b{color:var(--sun)}
+#race.team #now{left:0;right:auto;max-width:calc(100% - 26px);top:auto;bottom:min(35vw,25vh,178px);background:#fff;color:#111;border:3px solid #111;border-left:0;border-radius:0;padding:7px 14px}#race.team #now.good{background:#ffe08a}#race.team #now.bad{background:#111;color:#fff}
+#race.team #road{background:var(--dot),#eee;border-top:0;border-bottom:4px solid #111;color:#111}#race.team .lane{background-image:repeating-linear-gradient(90deg,#999 0 26px,#0000 26px 46px)}#race.team .gp{color:#111}#race.team .gp b{border:2px solid #111;border-radius:0}#race.team #road .hill{border-radius:0;background:#fff;border:2px solid #111}#race.team #road .hill path{fill:#111}
+#race.team #tip{border-color:#111;border-radius:16px}#race.team #tip::after{border-top-color:#111}
+#race.team .men{gap:5px}#race.team .men button{border:2.5px solid #111;border-radius:0;padding:0 0 4px;overflow:hidden}#race.team .men .fc{width:100%;height:50px;border:0;border-bottom:2.5px solid #111;border-radius:0;object-position:50% 22%;margin:0 0 2px}#race.team .men small{color:#444!important}#race.team .men [aria-pressed=true]{background:var(--sun);box-shadow:0 0 0 2.5px #111;transform:translateY(-4px)}#race.team .men [aria-pressed=true] small{color:#111!important}
+#race.team .mark .fc{border:2.5px solid #111;border-radius:0}#race.team .mark p{font-weight:700}#race.team .hear{border-radius:0;border:1.5px solid #111}#race.team .voice{margin:0;min-height:0;text-align:center}#race.team .loud{margin:0;align-self:center}
+/* 山場のコマ：白黒の集中線と書き文字 */
+#duo{z-index:12;background:radial-gradient(circle at 50% 42%,#fff 24%,#fff0 60%),repeating-conic-gradient(from 3deg at 50% 42%,#111 0 1.1deg,#fff 1.1deg 4deg,#111 4deg 6.4deg,#fff 6.4deg 9.7deg,#111 9.7deg 10.2deg,#fff 10.2deg 13deg);border-bottom:5px solid #111}
+#duo b{left:0;right:0;top:auto;bottom:98px;background:none;padding:0 6px;text-align:center;color:#fff;font:800 clamp(32px,10.4vw,58px)/1.1 var(--disp);-webkit-text-stroke:11px #111;paint-order:stroke fill;transform:rotate(-5deg) skewX(-8deg);animation:slam .26s cubic-bezier(.2,1.6,.5,1)}#duo p{left:0;right:22%;bottom:14px;border-radius:0;background:#fff;color:#111;border:3px solid #111;border-left:0}#duo img{height:100%;animation:come .24s ease-out}@keyframes slam{from{transform:rotate(-5deg) skewX(-8deg) scale(2.4);opacity:0}}
+@media (max-height:700px){#month.one{--ft:404px}#race.team{--dk:330px}#race.team .men .fc{height:44px}#race.team #pack{height:25vw}#race.team #now{top:calc(env(safe-area-inset-top) + 94px);bottom:auto;font-size:13px;padding:5px 11px}#race.team .gapb b{font-size:36px}#month .go,#race.team .go{padding:9px 8px;font-size:17px;min-height:48px}#month .ft{padding-top:15px}#month .word .fc{width:38px;height:38px}#duo b{bottom:68px;font-size:31px}#duo p{right:4%;bottom:8px;font-size:13.5px;padding:4px 10px}}
 @media (prefers-reduced-motion:reduce){.cut.on{transition:none}#flash{animation:none}*{animation:none!important}}
 </style>
 </head>
@@ -252,6 +290,7 @@ summary{font:800 16px/1.6 var(--disp);cursor:pointer;min-height:30px}
 <section class="scr" id="call" hidden></section>
 <section class="scr" id="days" hidden></section>
 <section class="scr" id="photo" hidden></section>
+<div id="wipe" aria-hidden="true"></div>
 <nav id="nav" aria-label="画面の切り替え" hidden></nav>
 <script src="story.js"></script>
 <script src="races.js"></script>

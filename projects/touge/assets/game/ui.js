@@ -28,6 +28,7 @@
   const press = (box, b) => [...box.children].forEach(x => x.setAttribute('aria-pressed', x === b));
   const TABS = { month: '練習', people: '部員', record: '記録' };
   function show(id) {
+    if ($(id).hidden) { const w = $('wipe'); w.className = ''; void w.offsetWidth; w.className = 'on'; } // 画面が替わる時だけ、斜めの線が走る
     document.querySelectorAll('.scr').forEach(e => { e.hidden = e.id !== id; }); $(id).scrollTop = 0;
     if (id !== 'race' && scene) scene.stop(); $('nav').hidden = !TABS[id]; [...$('nav').children].forEach(b => b.setAttribute('aria-current', b.dataset.t === id));
   }
@@ -208,7 +209,7 @@
     if (nx) { const n = el('span', 'nx', R.RACES[nx.id].name.split('　')[0]); n.append(el('b', '', nx.n ? 'あと' + nx.n + '回' : 'このあと！')); hd.append(n); }
     if (m) menuOf(m, ft); else {
       const two = el('div', 'two'), auto = button('おまかせ', 'sub2', () => { draft = C.auto(s, power); word = '「目指す役割に合わせておきました。申し出に応えるかは、監督が決めてください」'; drawMonth(); }), skip = button('大会まで続ける', 'sub2', () => act?.(['skip', { ...draft }, power, s.pair])), duo = button('', 'sub2' + (inPair(s.pair?.[0]) ? ' set' : ''), duoSheet); duo.append('2人組', el('small', '', s.pair ? s.pair.map(call).join('・') + (inPair(s.pair[0]) ? '' : '（別々）') : 'だれと組む？'));
-      skip.disabled = !nx || nx.n === 0; two.append(duo, auto, skip); ft.append(el('p', 'word', '森下' + hint(nx)), seg(Object.entries(C.POWER).map(([k, p]) => [k, p.name]), power, '練習の強さ', k => { power = k; word = ''; drawMonth(); }), two, button('この練習で進める', 'go', () => act?.(['go', { ...draft }, power, s.pair])));
+      skip.disabled = !nx || nx.n === 0; two.append(duo, auto); const w = el('p', 'word', hint(nx).replace(/^「|」$/g, '')), fin = el('div', 'fin'); w.prepend(face('mori')); fin.append(skip, button('この練習で進める', 'go', () => act?.(['go', { ...draft }, power, s.pair]))); ft.append(w, seg(Object.entries(C.POWER).map(([k, p]) => [k, p.name]), power, '練習の強さ', k => { power = k; word = ''; drawMonth(); }), two, fin);
     }
     $('month').className = 'scr' + (m ? ' one' : ''); $('month').replaceChildren(room(), hd, ft);
   }
@@ -427,15 +428,16 @@
   async function shouted() { C.shout(r); if (replay()) return; Snd.se('good'); squad(); await log('監督' + T.SHOUT, 'tip'); await log('5人の背中が、起き上がった。この区間は、必ず指示が届く。', 'good'); }
   /* 走り方の札を並べる。items=[[値, 名前, 秒の見込み]] */
   const ways = (items, on, fn) => { const d = el('div', 'ways'); d.style.gridTemplateColumns = `repeat(${items.length},minmax(0,1fr))`; items.forEach(([k, n, x]) => { const b = button('', '', () => fn(k)); b.setAttribute('aria-pressed', k === on); b.append(el('b', '', n), x); d.append(b); }); return d; };
+  const fin = (v, go) => { const d = el('div', 'fin'); d.append(v, go); return d; }; // 進むボタンは、いつも右下
   /* 1区間の指示：だれが引くか、どう走るか */
   function radio(b) {
     return input(() => new Promise(res => {
       showRace(); const l = C.alive(r), men = l.filter(k => k !== 'ace'), foe = r.top.name === HOME[race.foe] ? face(race.foe === 'kiryu' ? 'rival' : race.foe) : shirt(r.top.name, 34); let how = 'keep', k = (men.length ? men : l).reduce((a, x) => C.look(s, r, x, how).d < C.look(s, r, a, how).d ? x : a);
       const draw = () => {
         const p = C.look(s, r, k, how), id = r.line[k], gone = l.filter(x => p.legs[x] <= 0).map(x => call(r.line[x])), note = el('p', 'note');
-        if (gone.length) note.append(el('b', 'bad', gone.join('と') + 'は、ここで脚を使い切る'), p.last ? '　最後のひと引き' : ''); else note.append(call(id) + 'は「' + C.HOW[how].name + '」を', hear(C.hears(s, r, k, how))); note.append(voice(res));
+        if (gone.length) note.append(el('b', 'bad', gone.join('と') + 'は、ここで脚を使い切る'), p.last ? '　最後のひと引き' : ''); else note.append(call(id) + 'は「' + C.HOW[how].name + '」を', hear(C.hears(s, r, k, how)));
         pack(k); squad(p, b.ab, k, x => { k = x; draw(); });
-        $('ask').replaceChildren(mark(foe, el('span', r.sign < 0 ? 'good' : r.sign > 0 ? 'bad' : '', tell())), ways(Object.keys(C.HOW).map(h => [h, C.HOW[h].name, secs(C.look(s, r, k, h).d, 5)]), how, h => { how = h; draw(); }), note, button(call(id) + 'に引かせる', 'go', () => { $('ask').replaceChildren(); squad(); r.front = k; res([k, how]); }));
+        $('ask').replaceChildren(mark(foe, el('span', r.sign < 0 ? 'good' : r.sign > 0 ? 'bad' : '', tell())), ways(Object.keys(C.HOW).map(h => [h, C.HOW[h].name, secs(C.look(s, r, k, h).d, 5)]), how, h => { how = h; draw(); }), note, fin(voice(res), button(call(id) + 'に引かせる', 'go', () => { $('ask').replaceChildren(); squad(); r.front = k; res([k, how]); })));
       };
       draw();
     }));
@@ -446,9 +448,9 @@
       showRace(); const men = C.alive(r).filter(k => k !== 'ace'); let early = false, k = men.reduce((a, x) => !a || C.lookEnd(s, r, x, early).d < C.lookEnd(s, r, a, early).d ? x : a, '');
       const draw = () => {
         const E = call(r.line.ace), id = k && r.line[k], pair = C.duo(s, r, k); pack(k || 'ace'); squad({ legs: { ...r.legs, ace: 0, ...(k ? { [k]: 0 } : {}) } }, 'climb', k || 'ace', x => { k = x === 'ace' || x === k ? '' : x; draw(); });
-        const note = el('p', 'note'); note.append(call(id || r.line.ace) + 'は、この指示を', hear(C.hears(s, r, k || 'ace', 'go'))); note.append(voice(res));
+        const note = el('p', 'note'); note.append(call(id || r.line.ace) + 'は、この指示を', hear(C.hears(s, r, k || 'ace', 'go')));
         $('ask').replaceChildren(mark(face(id || r.line.ace), ...(pair ? [el('b', 'good', '合わせ技「' + P[id].duo + '」'), '　' + call(id) + 'と' + E + 'の仲が、力になる'] : k ? [call(id) + 'が、残りの脚を全部、' + E + 'のために使う'] : [E + 'は1人で行く' + (men.length ? '。だれかを押すと、一緒に行ける' : '')])),
-          ways([[false, '残り1kmで出る', secs(C.lookEnd(s, r, k, false).d, 3)], [true, '残り5kmで出る', secs(C.lookEnd(s, r, k, true).d, 7)]], early, e => { early = e; draw(); }), note, button(k ? call(id) + 'と' + E + 'で行く' : E + 'が1人で行く', 'go', () => { $('ask').replaceChildren(); squad(); res([k, early]); }));
+          ways([[false, '残り1kmで出る', secs(C.lookEnd(s, r, k, false).d, 3)], [true, '残り5kmで出る', secs(C.lookEnd(s, r, k, true).d, 7)]], early, e => { early = e; draw(); }), note, fin(voice(res), button(k ? call(id) + 'と' + E + 'で行く' : E + 'が1人で行く', 'go', () => { $('ask').replaceChildren(); squad(); res([k, early]); })));
       };
       draw();
     }));
