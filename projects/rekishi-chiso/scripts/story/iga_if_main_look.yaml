@@ -249,7 +249,8 @@ shots:
   - 141 ai:R17 left
   - 142 ai:M2 wide
   - 143 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
-  - 144 frame:paintings/yoshinobu_portrait_shogun.jpg a
+  - 144 part:paintings/ieyasu_edo_keicho_ezu_1608.jpg wide
+  - 144.1 frame:paintings/yoshinobu_portrait_shogun.jpg a
   - 145 ai:END wide
   - 146 ai:N06 wide
   - 147 ai:N03 wide
