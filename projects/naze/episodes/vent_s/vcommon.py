@@ -291,8 +291,8 @@ def reset_all():
     sub_off()
     arrows_off()
     glow.data.energy = 0
-    for o in (VALVE,):
-        pass
+    for o in (TANK, BIGB):
+        show(o, False)
 
 
 def sea(on=True):
