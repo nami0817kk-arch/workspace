@@ -5,8 +5,9 @@
 
 ## 今の状態
 
+0.12.0 で相手5人（女子の人生では3人が女子）を、別々の顔・髪・体格・ズボンの色にした。
 0.11.0 で成長を作り直した（節目の技・必殺技・打ち方で力が伸びる・伸びた差の絵。2026-12-26 ユーザー「必殺技はあり」）。
-0.10.0 で立体の試合の人と景色を作り直した（VRoid の男女・Poly Haven の木と岩と空・見物の人・海の入り江）。相手の顔と体格は、まだ主人公と同じ2つ。
+0.10.0 で立体の試合の人と景色を作り直した（VRoid の男女・Poly Haven の木と岩と空・見物の人・海の入り江）。
 0.9.0 で「数字を選んで進める」形をやめ、「自分で打つ」形に作り替えた（2026-12-26。前の形は「面白い点がない」、立体の試作は「もう1回打ちたいと思った」「この方向性」）。前の形は git の 0.8.2 にある。
 **入っているのは10歳〜高校卒業（9年）。まだ無いもの：プロテスト・プロ・引退・子に継ぐ（次の段）、広告、課金、英語。**
 
@@ -20,9 +21,9 @@
 - `lib/life_screen.dart` 1年の画面 ／ `lib/match_screen.dart` 立体の試合を映す WebView ／ `lib/main.dart` 題名 ／ `lib/name.dart` 性別と名前 ／ `lib/grew.dart` 伸びた差と覚えた技の絵 ／ `lib/theme.dart` 色と部品 ／ `lib/save.dart` 端末への保存
 - `assets/golf/` … 立体の試合（素の JS と three.js 0.160.0。通信なしで動く）
   - `phys.js` 地形と球の動き・コース9ホール・相手の考え方（絵を持たないので node でも動く）
-  - `golfer.js` 打つ人の骨の動き・表情・サンバイザー・クラブ ／ `man_*.js` 人の形と絵（手で直さない。大会に出る人の分だけ読み込む）。VRoid Studio で作った男女を `tool/golf/vrm.py` が詰め替える。頭・手足の長さは、その中の `WHO` で決める。シャツ・髪・帽子の色は試合の側で付く
+  - `golfer.js` 打つ人の骨の動き・表情・サンバイザー・クラブ ／ `man_*.js` 人の形と絵（手で直さない。大会に出る人の分だけ読み込む）。VRoid Studio で作った10人を `tool/golf/vrm.py` が詰め替える。頭・手足の長さと太さ、ズボンの色は、その中の `WHO` で決める。シャツ・髪・帽子の色は試合の側（`life.dart` の `_looks`）で付く
   - `nature.js` 木・草・岩・影・水・空の描き方 ／ `art.js` その絵の素（手で直さない）。`tool/golf/trees.py`（Blender。木を8方向から焼く。出力の SIZE 行を `size.txt` に残す）→ `rocks.py`（Blender）→ `tex.py`（芝）→ `pack.py`
-  - 絵の元はリポジトリの外、この PC の `dev/game-assets/golf-life/`。木・岩・空は Poly Haven（CC0）を `get_ph.py` で落としたもの、人は `vroid/`（`.vroid` が元、`.vrm` が書き出し。VRoid Studio は `dev/tools/VRoidStudio/`）。VRoid の部品は、特別な条件の付いていないものだけを使う
+  - 絵の元はリポジトリの外、この PC の `dev/game-assets/golf-life/`。木・岩・空は Poly Haven（CC0）を `get_ph.py` で落としたもの、人は `vroid/`（`.vroid` が元、`.vrm` が書き出し。相手8人は `boy.vroid`・`girl.vroid` の「顔セット」と「髪セット」を選び替えて書き出しただけで、`.vroid` は無い。VRoid Studio は `dev/tools/VRoidStudio/`）。VRoid の部品は、特別な条件の付いていないものだけを使う
   - 絵の質の物差しは「みんゴルの質」（2026-12-26 ユーザー）。重い機種では `game.js` の `ease` が、細かさと芝の数を自動で落とす
   - `props.js` 見せ場（見物の人・看板・ロープ・花・灯台・帆船）。球には当たらない。海の入り江は `phys.js` の `coves`
   - `world.js` 絵 ／ `game.js` 1打の流れ・指・カメラ・音 ／ `index.html` 枠と札

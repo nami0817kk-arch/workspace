@@ -29,13 +29,13 @@ const years = [
   Year(holes: [6, 7, 8], pow: .975, foe: 2, sd: 54, foePow: 1.13, art: 'winter', after: ('win', 'night')),
 ];
 
-/// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は、まだ主人公と同じ2つ。
+/// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`（女子の人生では、同い年の3人に _f を付ける）。
 const _looks = [
-  (shirt: '#eceae2', hat: '#8d8f90', hair: '#4a4543', size: 1.0),
-  (shirt: '#f0b23c', hat: '#e5402f', hair: '#3a2f2b', size: .84),
-  (shirt: '#b5323c', hat: '#ffffff', hair: '#332d2b', size: 1.0),
-  (shirt: '#2f4a78', hat: '#2b2f3a', hair: '#332d2b', size: 1.0),
-  (shirt: '#e8b83a', hat: '#ffffff', hair: '#a8743e', size: 1.0),
+  (body: 'chichi', shirt: '#eceae2', hat: '#8d8f90', hair: '#4a4543', size: 1.0),
+  (body: 'shota', shirt: '#f0b23c', hat: '#e5402f', hair: '#3a2f2b', size: .84),
+  (body: 'himuro', shirt: '#b5323c', hat: '#ffffff', hair: '#2f3850', size: 1.0),
+  (body: 'kurose', shirt: '#2f4a78', hat: '#2b2f3a', hair: '#2b2624', size: 1.0),
+  (body: 'amano', shirt: '#e8b83a', hat: '#ffffff', hair: '#a8743e', size: 1.0),
 ];
 const foeArts = ['father', 'boy', 'rival', 'kurose', 'amano'];
 const rivalFoe = 2;
@@ -213,7 +213,7 @@ class Life {
           'sd': now.sd,
           if (_foeUlts[now.foe] case final u? when year >= _firstUltYear) 'ult': _ultOf(Power.values[u], false),
           'size': now.foe == 0 ? 1.08 : min(1, _looks[now.foe].size * (.76 + .045 * year)),
-          'body': female && now.foe > 1 ? 'girl' : 'boy',
+          'body': _looks[now.foe].body + (female && now.foe > 1 ? '_f' : ''),
           'shirt': _looks[now.foe].shirt,
           'hat': _looks[now.foe].hat,
           'hair': _looks[now.foe].hair,
