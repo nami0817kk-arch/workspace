@@ -99,7 +99,7 @@ export function buildAway(scene) {
   };
   return {
     root,
-    show(name) { for (const k in sets) sets[k].g.visible = false; now = name; if (!name) return; const K = sets[name] ??= (() => { const g = new THREE.Group(); root.add(g); const K = kit(g); BUILD[name](K); return K; })(); K.g.visible = true; run = 0; },
+    show(name) { for (const k in sets) sets[k].g.visible = false; now = BUILD[name] ? name : ''; if (!now) return; const K = sets[name] ??= (() => { const g = new THREE.Group(); root.add(g); const K = kit(g); BUILD[name](K); return K; })(); K.g.visible = true; run = 0; },
     // 走る人の息
     puff(at, face) { const K = sets.road; if (now !== 'road') return; const s = K.breath[K.bi = (K.bi + 1) % K.breath.length]; s.position.copy(at); s.userData.k = 0; s.userData.v.set(Math.sin(face) * .5 + .12, .14, Math.cos(face) * .5 + 1.5); },
     // speed は道が後ろへ流れる速さ

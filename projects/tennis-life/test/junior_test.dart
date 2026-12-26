@@ -7,7 +7,7 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 
-import 'season_test.dart' show Plan, playYear, best, careful, growth, pickEvent;
+import 'season_test.dart' show Plan, winter, playYear, best, careful, growth, pickEvent;
 
 Me someone(int seed) => Me(
       family: const Say('高瀬', 'Takase'),
@@ -170,6 +170,7 @@ void main() {
           if (s.age == 25) break;
           s.toShow = 0;
           if (s.talk case final t?) s.reply(t.replies.first);
+          winter(s, i);
           s
             ..settle(Aim.values[(i + s.year) % 4], s.left.contains(s.coach) ? Coach.alone : s.coach)
             ..nextYear();

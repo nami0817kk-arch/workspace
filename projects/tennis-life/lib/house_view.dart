@@ -16,10 +16,8 @@ Map<String, Object> _placeScene(Season s, String room, {Car? car, int titles = 0
       'act': look ? 'look' : 'stand',
       'car': car?.name ?? '',
       'titles': titles,
-      if (s.together && !alone) ...{'who': s.love!.name, 'with': 'car', if (s.kidAge >= 2) 'child': [_tall(s), s.kid!.girl]},
+      if (s.together && !alone) ...{'who': s.love!.name, 'with': 'car', if (s.kidAge >= 2) 'child': [kidTall(s.kidAge), s.kid!.girl]},
     };
-
-double _tall(Season s) => (.5 + s.kidAge * .035).clamp(.5, .85);
 
 /// 家の3Dの場面。[house]・[set] は買う前の試し置き、[look] は寄って見る場所。
 Map<String, Object> houseScene(Season s, Life l, {House? house, List<int>? set, String look = ''}) {
@@ -37,7 +35,7 @@ Map<String, Object> houseScene(Season s, Life l, {House? house, List<int>? set, 
     'keeps': [for (final k in s.keeps) k.name],
     'books': s.library.length,
     if (l.mate case final m? when w != null && m != 'car') ...{'who': w.name, 'with': m},
-    if (l.kid case final k? when k != 'car') 'child': [_tall(s), s.kid!.girl, k],
+    if (l.kid case final k? when k != 'car') 'child': [kidTall(s.kidAge), s.kid!.girl, k],
   };
 }
 

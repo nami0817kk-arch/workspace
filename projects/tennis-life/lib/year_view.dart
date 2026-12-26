@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'game/data.dart';
 import 'game/season.dart';
+import 'house_view.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
@@ -142,6 +143,195 @@ class _HeartViewState extends State<HeartView> {
   }
 }
 
+/// 子の背。大人を1とする。
+double kidTall(int age) => (.5 + age * .035).clamp(.5, .85);
+
+/// 町の子の背。
+double _haruTall(int age) => (age < 13 ? .86 - (13 - age) * .045 : .86 + (age - 13) * .026).clamp(.55, 1).toDouble();
+
+/// 家の外のオフの3D（`tool/match3d/main.js` の kind 'off'）。[who] は一緒に写る人の体の名前、[child] は [背, 女の子か]。
+Map<String, Object> _offStage(OffScene x, String who, List<Object>? child, int base) {
+  final grass = x.id.startsWith('town_grass');
+  return {
+    'kind': 'off',
+    'snap': switch (x.off) { Off.trip => 'beach', Off.back => 'court', Off.town => 'town', _ => 'road' },
+    'surface': (x.off != Off.town ? Surface.hard : grass ? Surface.grass : Surface.clay).name,
+    'venue': x.off == Off.town ? {'land': grass ? 'field' : 'hill', 'size': 0, 'title': ''} : homeOf(base, 1),
+    'who': who,
+    if (x.off == Off.trip && who.isNotEmpty) 'with': 'sit',
+    'child': ?child,
+  };
+}
+
+/// アルバムのオフの1枚。家の中は、どの家でも昔の部屋で写す。
+Map<String, Object> offPhoto(Photo p) {
+  final [id, who, girl, kid] = p.who!.split(':');
+  final x = offScenes.firstWhere((x) => x.id == id), age = int.parse(kid);
+  if (x.act.isNotEmpty) {
+    return {
+      'kind': 'house',
+      'surface': 'hard',
+      'room': House.room.name,
+      'time': 'night',
+      'act': x.act,
+      'set': {for (final s in Spot.values) s.name: 0},
+      if (who.isNotEmpty) ...{'who': who, 'with': x.act == 'window' ? 'window' : 'tOpen'},
+    };
+  }
+  return _offStage(x, who, x.off == Off.back ? [_haruTall(haruAge(p.age)), false] : x.kid ? [kidTall(age), girl == 'true'] : null, p.base);
+}
+
+/// オフのいまの場面。
+Map<String, Object> offSceneOf(Season s, OffScene x) {
+  final who = switch (x.mate) { '' || 'star' => x.mate, 'love' => s.love!.name, final m => s.bodyOf(Who.values.byName(m)) };
+  if (x.act.isNotEmpty) {
+    final up = x.act == 'window';
+    return {
+      ...houseScene(s, Life(x.id, x.act, up ? 'dusk' : 'night', const [], mate: x.mate != 'love' ? null : up ? 'window' : 'sit', kid: !x.kid ? null : up ? 'window' : 'floor')),
+      if (x.mate == 'mother') ...{'who': who, 'with': 'tOpen'},
+    };
+  }
+  return _offStage(x, who, x.off == Off.back ? [_haruTall(haruAge(s.age)), false] : x.kid ? [kidTall(s.kidAge), s.kid!.girl] : null, s.bought.contains(Story.kids) ? 3 : 0);
+}
+
+/// 年末。3つの札から今年のオフを選び、その日の場面を見る。
+class OffView extends StatefulWidget {
+  const OffView(this.season, {super.key, required this.onDone});
+  final Season season;
+  final void Function(Off) onDone;
+
+  @override
+  State<OffView> createState() => _OffViewState();
+}
+
+class _OffViewState extends State<OffView> {
+  OffScene? _x;
+  int _at = 0;
+
+  Season get _s => widget.season;
+
+  Who? _mate(OffScene x) => x.mate == 'love' ? _s.love : Who.values.where((w) => w.name == x.mate).firstOrNull;
+
+  String _name(OffScene x, String by) => switch (by) {
+        'love' => '${_s.nameOf(_s.love!)}',
+        'kid' => '${_s.kid!.name}',
+        'haru' => _s.age < 22 ? tr('町の子', 'Town kid') : tr('ハル', 'Haru'),
+        'star' => '${Roster.starName}',
+        'me' => tr('あなた', 'You'),
+        _ => '${_s.nameOf(Who.values.byName(by))}',
+      };
+
+  String _text(OffScene x, (String, Say) line) {
+    final t = _s.voice(_mate(x) ?? Who.mother, line.$2);
+    return line.$1 == 'noa' ? rivalVoice(t) : t;
+  }
+
+  /// 誰と過ごすか。
+  String _with(OffScene x) {
+    final haru = haruAge(_s.age), n = switch (x.mate) { '' => '', final m => _name(x, m) };
+    return switch (x.off) {
+      Off.back => _s.age < 22 ? tr('$nと、町の子どもたちと', 'With $n and the town kids') : tr('$nと、町の子ハル（$haru歳）と', 'With $n and Haru, $haru'),
+      _ when n.isEmpty => tr('ひとりで', 'On your own'),
+      _ => x.kid ? tr('$nと、${_s.kid!.name}と', 'With $n and ${_s.kid!.name}') : tr('$nと', 'With $n'),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => _x == null ? _choose() : _scene(_x!);
+
+  Widget _choose() {
+    final s = _s, pair = s.together;
+    return poster(
+      key: const ValueKey('off'),
+      back: [
+        Backdrop(houseScene(s, Life('', 'window', 'night', const [], mate: pair ? 'window' : null, kid: s.kidAge >= 2 ? 'window' : null)), still: art('home', alignment: const Alignment(0, -.7))),
+        shade(.25),
+        sink(deepColor, .22, .6),
+      ],
+      top: SizedBox(
+        width: double.infinity,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('${s.age}歳の年末', 'The end of the year, age ${s.age}'), style: bold(20, Colors.white).copyWith(shadows: inkShadow)),
+          Text('${s.yearShape.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow)),
+        ]),
+      ),
+      bottom: [
+        Text(tr('今年のオフを、どう過ごす？', 'How will you spend your time off?'), style: bold(20, Colors.white).copyWith(shadows: inkShadow)),
+        const SizedBox(height: 8),
+        for (final o in s.offers) _card(o, s.offScene(o)),
+      ],
+    );
+  }
+
+  Widget _card(Off o, OffScene x) {
+    final by = x.ask.$1, said = _text(x, x.ask).replaceAll('\n', english ? ' ' : '');
+    return Pressable(
+      onTap: () => setState(() => _x = x),
+      child: IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(width: 96, child: art(o == Off.town ? 'off_${_s.offSurface.name}' : 'off_${o.name}')),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 9, 10, 9),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${o.label}', style: bold(17)),
+                Text(_with(x), style: bold(13, subColor)),
+                Text(by.isEmpty ? said : tr('${_name(x, by)}「$said」', '${_name(x, by)}: "$said"'), style: const TextStyle(fontSize: 14, height: 1.4)),
+                const SizedBox(height: 2),
+                Text(tr('来年：${_s.offNote(o)}', 'Next year: ${_s.offNote(o)}'), style: bold(13, blueColor)),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _scene(OffScene x) {
+    final says = _s.offCaller(x.off) ? x.says.take(1).toList() : x.says, over = _at == says.length;
+    return Stack(children: [
+      poster(
+        back: [Backdrop(offSceneOf(_s, x), still: art(x.off == Off.town ? 'off_${_s.offSurface.name}' : 'off_${x.off.name}')), shade(.2), sink(deepColor, .5, .8)],
+        top: SizedBox(
+          width: double.infinity,
+          child: Text('${x.off.label}\n${_with(x)}', style: bold(15, Colors.white).copyWith(shadows: inkShadow)),
+        ),
+        bottom: over
+            ? [
+                Text(tr('来年の始まり方', 'How next year begins'), style: bold(14, Colors.white)),
+                Text('${_s.offNote(x.off)}', style: bold(21, Colors.white).copyWith(height: 1.45)),
+                const SizedBox(height: 4),
+                Text(tr('アルバムに、写真が1枚ふえた。', 'One more photo for the album.'), style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: 16),
+                NextButton(tr('冬を終える', 'End the winter'), () => widget.onDone(x.off)),
+              ]
+            : [
+                if (says[_at].$1.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(16, 3, 18, 4),
+                      decoration: const ShapeDecoration(color: blueColor, shape: Slant(8)),
+                      child: Text(_name(x, says[_at].$1), style: bold(15, Colors.white)),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 68),
+                  child: Text(_text(x, says[_at]), style: bold(20, Colors.white).copyWith(height: 1.55, shadows: inkShadow)),
+                ),
+                const SizedBox(height: 6),
+                Text(tr('押すと次へ', 'Tap to continue'), textAlign: TextAlign.right, style: bold(14, Colors.white)),
+              ],
+      ),
+      if (!over)
+        Positioned.fill(
+          child: Semantics(button: true, label: tr('次へ', 'Next'), child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => setState(() => _at++))),
+        ),
+    ]);
+  }
+}
+
 /// 出られない4大大会を、家のテレビで見る。
 class TvView extends StatelessWidget {
   const TvView(this.slot, {super.key, required this.fresh, required this.onDone});
@@ -192,7 +382,10 @@ class PhotoView extends StatelessWidget {
 
   (int, List<Event>) get _month => monthsOf(photo.age - 18, home: home, way: way)[photo.slot];
 
+  int get _monthOf => photo.kind == Snap.off ? 12 : _month.$1;
+
   Map<String, Object> get _scene {
+    if (photo.kind == Snap.off) return offPhoto(photo);
     final p = photo, e = p.event == null ? null : _month.$2[p.event!];
     return {
       'kind': 'photo',
@@ -211,6 +404,7 @@ class PhotoView extends StatelessWidget {
         Snap.gift => 'phone',
         Snap.tour || Snap.nation => 'indoor',
         Snap.slam || Snap.slamJr => stageArt,
+        Snap.off => const {'trip': 'off_trip', 'back': 'off_back', 'camp': 'off_camp', 'town': 'off_clay', 'hobby': 'off_hobby'}[photo.who!.split('_').first] ?? 'off_rest',
         Snap.journey => photo.who!.startsWith('trainer') ? 'trainer' : photo.who!,
         _ => 'home',
       };
@@ -232,7 +426,7 @@ class PhotoView extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
-                        Expanded(child: Text(tr('${photo.age}歳の${monthName(_month.$1)}', '${monthName(_month.$1)}, age ${photo.age}'), style: bold(14, subColor))),
+                        Expanded(child: Text(tr('${photo.age}歳の${monthName(_monthOf)}', '${monthName(_monthOf)}, age ${photo.age}'), style: bold(14, subColor))),
                         Text(count, style: digits(18, subColor)),
                       ]),
                       const SizedBox(height: 4),

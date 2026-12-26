@@ -65,6 +65,9 @@ enum Snap {
   love(8),
   child(7),
 
+  /// オフの1枚。[Photo.who] は「場面の id : 一緒に写る人 : 子が女の子か : 子の歳」。
+  off(6),
+
   /// 引退試合。アルバムの最後の1枚になる。
   sendoff(9);
 
@@ -90,7 +93,7 @@ class Photo {
   final int? event;
   final Say text;
 
-  /// 一緒に写っている人（[Season.bodyOf]）。約束の遠征だけ。
+  /// 一緒に写っている人（[Season.bodyOf]）。約束の遠征と、オフ（[Snap.off]）。
   final String? who;
 
   /// 撮った時の本拠地。

@@ -7,11 +7,11 @@ import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 
 import 'junior_test.dart' show follow, onTheWay;
-import 'season_test.dart' show Plan, playYear, best, ways, careful, growth, pickEvent;
+import 'season_test.dart' show Plan, winter, playYear, best, ways, careful, growth, pickEvent;
 
 /// 引退するまで。[until] 歳の年末で、選べるならやめる。
-({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly}) {
-  return _live(Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed)), seed, plan, until, care, yearly);
+({Season s, List<int> hands}) live(int seed, Plan plan, {int until = 99, Care care = Care.guard, void Function(Season)? yearly, Off? off}) {
+  return _live(Season(heroes[seed % 4], coach: Coach.values[(seed ~/ 4) % 4], random: Random(seed)), seed, plan, until, care, yearly, off);
 }
 
 /// 12歳から。[elder] の次の人生。
@@ -21,7 +21,7 @@ Season whole(int seed, Legend? elder) {
   return _live(s, seed, careful, 99, Care.guard, null).s;
 }
 
-({Season s, List<int> hands}) _live(Season s, int seed, Plan plan, int until, Care care, void Function(Season)? yearly) {
+({Season s, List<int> hands}) _live(Season s, int seed, Plan plan, int until, Care care, void Function(Season)? yearly, [Off? off]) {
   final hands = <int>[];
   while (true) {
     hands.add(playYear(s, plan, best, care: care));
@@ -30,6 +30,7 @@ Season whole(int seed, Legend? elder) {
     if (s.choosing) s.choose(seed % 4 == 0 ? null : s.dear[seed % s.dear.length]);
     if (s.talk case final t?) s.reply(t.replies.first);
     if (s.mustDecide) s.decide(s.age >= until ? Road.stop : s.canGoOn ? Road.go : s.canLast ? Road.last : Road.stop);
+    winter(s, seed, off);
     s.settle(Aim.values[(seed + s.year) % 4], s.left.contains(s.coach) ? Coach.alone : s.coach);
     if (s.sendoff == 1) s.endSendoff(s.sendoffMatch()..playOut());
     if (s.ending != null) return (s: s, hands: hands);
@@ -169,6 +170,7 @@ void main() {
         s.toShow = 0;
         if (s.talk case final t?) s.reply(t.replies.first);
         if (s.mustDecide) s.decide(s.canLast && s.age >= (i % 3 == 0 ? 36 : 30 + i % 4) ? Road.last : s.canGoOn ? Road.go : Road.stop);
+        winter(s, i);
         s.settle(Aim.wall, s.left.contains(s.coach) ? Coach.alone : s.coach);
         if (s.ending == null) s.nextYear();
       }
@@ -241,12 +243,13 @@ void main() {
       final text = jsonEncode(s.toJson());
       expect(jsonEncode(Season.fromJson(jsonDecode(text) as Map<String, dynamic>).toJson()), text);
       if (s.ending != null) break;
+      winter(s, 0);
       s.settle(Aim.wall, s.left.contains(s.coach) ? Coach.alone : s.coach);
       s.nextYear();
       expect(s.history.length, s.year);
     }
     expect(s.age, lessThanOrEqualTo(31));
-    expect(s.album.length, 3 * s.history.length);
+    expect(s.album.length, 3 * s.history.length + s.offs.length);
     expect(lifeAlbum(s.album).length, 12);
   });
 

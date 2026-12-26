@@ -55,7 +55,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${groundOf(Surface.clay)}'));
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (true, true));
-  var matches = 0, asked = 0;
+  var matches = 0, asked = 0, offs = 0;
   for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
@@ -96,6 +96,14 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       matches = 0;
     } else if (s.finished && s.junior && s.talk == null) {
       await tap(t('${s.age + 1}歳の1年へ', 'On to age ${s.age + 1}'));
+    } else if (s.resting && s.talk == null) {
+      offs++;
+      await tap(find.text('${s.offers.last.label}'));
+      for (var n = 0; n < 2 && t('冬を終える', 'End the winter').evaluate().isEmpty; n++) {
+        await tap(find.bySemanticsLabel(tr('次へ', 'Next')));
+      }
+      await tap(t('冬を終える', 'End the winter'));
+      expect(kept!.offs.length, 1);
     } else if (s.finished && s.talk == null) {
       await tap(find.text('${Aim.rival.label}'));
       await tap(t('これで来年へ', 'Set for next year'));
@@ -151,7 +159,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     }
   }
   expect(kept!.finished, isTrue);
-  expect(min(matches, asked), greaterThan(0));
+  expect((min(matches, asked) > 0, offs), (true, 1));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());
