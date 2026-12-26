@@ -3,6 +3,7 @@ import 'dart:math';
 import '../l10n.dart';
 import 'data.dart';
 import 'heart.dart';
+import 'house.dart';
 import 'junior.dart';
 import 'legacy.dart';
 import 'match.dart';
@@ -13,6 +14,7 @@ import 'year.dart';
 import 'youth.dart';
 
 export 'heart.dart';
+export 'house.dart';
 export 'junior.dart';
 export 'legacy.dart';
 export 'people.dart';
@@ -329,6 +331,13 @@ class Season {
     chosen = j['chosen'] as bool? ?? false;
     kid = j['kid'] == null ? null : Child.fromJson(j['kid'] as List);
     heartYear = j['heartYear'] as int?;
+    house = _by(House.values, j['house']) ?? House.room;
+    houses = {House.room, for (final n in j['houses'] as List? ?? const []) House.values.byName(n as String)};
+    set = _ints(j['set'] ?? set);
+    owned = {for (final n in j['owned'] as List? ?? const []) n as String};
+    lifeSeen = {for (final n in j['lifeSeen'] as List? ?? const []) n as String};
+    lifeId = j['lifeId'] as String?;
+    lifeAt = j['lifeAt'] as int?;
     talkCount = j['talkCount'] as int? ?? 0;
     trainerAway = j['trainerAway'] as int? ?? 0;
     newTrainer = j['newTrainer'] as bool? ?? false;
@@ -473,6 +482,13 @@ class Season {
         'chosen': chosen,
         'kid': kid?.toJson(),
         'heartYear': heartYear,
+        'house': house.name,
+        'houses': [for (final h in houses) h.name],
+        'set': set,
+        'owned': [...owned],
+        'lifeSeen': [...lifeSeen],
+        'lifeId': lifeId,
+        'lifeAt': lifeAt,
         'talkCount': talkCount,
         'trainerAway': trainerAway,
         'newTrainer': newTrainer,
@@ -2182,6 +2198,59 @@ class Season {
 
   /// お金の使い道の話は、払ったあともこれだけ残るときに来る。
   static const spare = 5000;
+
+  // ---- 住まい。お金の使い道で、強さには効かない ----
+
+  /// 住んでいる家と、持っている家。
+  House house = House.room;
+  Set<House> houses = {House.room};
+
+  /// 置き場所（[Spot]）ごとの、いま置いてある家具と、買った家具（`sofa1`）。
+  List<int> set = List.filled(Spot.values.length, 0);
+  Set<String> owned = {};
+
+  /// 見たことのある暮らしの一瞬と、この回に見えているもの。
+  Set<String> lifeSeen = {};
+  String? lifeId;
+  int? lifeAt;
+
+  /// 大切な人と、一緒に暮らしている。
+  bool get together => love != null && told.contains('${love!.name}_home');
+
+  bool holds(House h) => h == House.hers ? together : houses.contains(h);
+  bool has(Spot p, int i) => i == 0 || owned.contains('${p.name}$i');
+
+  /// 払うと、次の遠征が心細くなるか。
+  bool tight(int cost) => money - cost < spare;
+
+  void moveTo(House h) {
+    if (junior || !holds(h) && (h == House.hers || money < h.cost)) throw StateError('まだ住めない: $h');
+    if (!holds(h)) {
+      _pay(h.cost);
+      houses.add(h);
+      timeline.add((_stamp, Say('「${h.label.ja}」に引っ越した', 'Moved into a new home: ${h.label.en}')));
+    }
+    house = h;
+  }
+
+  void place(Spot p, int i) {
+    final cost = p.goods[i].cost;
+    if (junior || !has(p, i) && money < cost) throw StateError('まだ買えない: ${p.name}$i');
+    if (!has(p, i)) {
+      _pay(cost);
+      owned.add('${p.name}$i');
+    }
+    set[p.index] = i;
+  }
+
+  /// 家に帰る。いま見えている一瞬を、見たことにする。
+  Life comeHome() {
+    final l = lifeOf(this);
+    lifeId = l.id;
+    lifeAt = now;
+    lifeSeen.add(l.id);
+    return l;
+  }
 
   /// 家族の話は1年に1度ずつ。年表に残るので、そこから分かる。
   Set<Story> get _told => {

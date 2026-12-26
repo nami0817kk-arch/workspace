@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'after_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
+import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
 import 'match_screen.dart';
@@ -35,7 +36,7 @@ Color _courtColor(Surface s) => switch (s) { Surface.hard => const Color(0xff0f4
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, practice, events }
+enum _Place { home, practice, events, house }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -169,7 +170,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.seeking) return _seekView(s);
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
-    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s) };
+    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -933,6 +934,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
               ),
             ],
+            if (!s.junior) _homeButton(s),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -1001,6 +1003,35 @@ class _SeasonScreenState extends State<SeasonScreen> {
       ],
     );
   }
+
+  /// 家へ。行かなくても先へ進める。青い点は、まだ見ていない暮らしの一瞬。
+  Widget _homeButton(Season s) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Semantics(
+          button: true,
+          child: Material(
+            color: const Color(0xff123a5e),
+            shape: const Slant(8),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _do(() {
+                s.comeHome();
+                _place = _Place.house;
+              }),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.home, color: Colors.white, size: 22),
+                  const SizedBox(width: 6),
+                  Text(tr('家へ', 'Home'), style: bold(16, Colors.white)),
+                  if (s.lifeAt != s.now) const Padding(padding: EdgeInsets.only(left: 8), child: CircleAvatar(radius: 4, backgroundColor: Color(0xff8fe0ff))),
+                ])),
+              ),
+            ),
+          ),
+        ),
+      );
 
   /// 団体戦の3人のまとまり。
   String _team(Season s) => switch (s.bondOf(Who.trainer)) { >= 6 => tr('ひとつ', 'As one'), >= 3 => tr('声が出てきた', 'Louder'), _ => tr('まだばらばら', 'Shy') };
