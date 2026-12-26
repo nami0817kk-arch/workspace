@@ -21,7 +21,9 @@ class WeekStrip extends StatelessWidget {
             Expanded(
               child: i >= weeks.length
                   ? const SizedBox()
-                  : Container(
+                  : Opacity(
+                      opacity: at == null || at == i ? 1 : .4,
+                      child: Container(
                       height: 34,
                       margin: const EdgeInsets.only(right: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -34,17 +36,13 @@ class WeekStrip extends StatelessWidget {
                           Week.event => Colors.white,
                           Week.work => const Color(0xff4c5d6c),
                         },
-                        border: i == at
-                            ? Border.all(color: sunColor, width: 3)
-                            : weeks[i] == Week.rest
-                                ? Border.all(color: const Color(0xff6f94b8), width: 1.5)
-                                : null,
+                        border: weeks[i] == Week.rest ? Border.all(color: const Color(0xff6f94b8), width: 1.5) : null,
                       ),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text('${weeks[i].label}', style: bold(14, weeks[i] == Week.side || weeks[i] == Week.event ? inkColor : Colors.white)),
                       ),
-                    ),
+                    )),
             ),
         ]),
       );
