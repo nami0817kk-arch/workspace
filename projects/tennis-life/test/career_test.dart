@@ -96,6 +96,32 @@ void main() {
     expect(end['考えて選ぶ']!, greaterThanOrEqualTo(end['無理ばかり']!));
   }, timeout: const Timeout(Duration(minutes: 8)));
 
+  test('本と特訓の旅を毎年買っても、買わない人生より強くなりすぎない', () {
+    const n = 160;
+    String row(List<Season> v) => '1位 ${v.where((s) => s.bestRank == 1).length * 100 ~/ n}% 最高位 ${mid([for (final s in v) s.bestRank])} 決め技 ${v.map((s) => s.signatures.length).reduce((a, b) => a + b) / n}';
+    var trips = 0;
+    double rate(List<Season> v) => v.map((s) => s.wins / (s.wins + s.losses)).reduce((a, b) => a + b) / n;
+    final plain = [for (var i = 0; i < n; i++) live(i, careful).s];
+    final rich = [
+      for (var i = 0; i < n; i++)
+        live(i, careful, yearly: (s) {
+          for (final a in Ability.values) {
+            final other = s.choicesOf(a).where((k) => k != s.nextOf(a)).firstOrNull;
+            if (other != null && s.money > Season.bookCost(other) + 5000) s.study(other);
+          }
+          final a = Ability.values.where(s.canQuest).firstOrNull;
+          if (a == null || s.money < Season.questCost + 5000) return;
+          s.journey(a);
+          trips++;
+        }).s,
+    ];
+    // ignore: avoid_print
+    print('買わない ${row(plain)} 勝率 ${rate(plain).toStringAsFixed(3)} / 毎年買う ${row(rich)} 勝率 ${rate(rich).toStringAsFixed(3)} 旅 ${trips / n}');
+    expect(trips / n, greaterThan(1));
+    expect(rate(rich) - rate(plain), lessThan(.03));
+    expect((rich.where((s) => s.bestRank == 1).length - plain.where((s) => s.bestRank == 1).length) / n, lessThan(.12));
+  }, timeout: const Timeout(Duration(minutes: 8)));
+
   test('何代続けても強くなりすぎず、前の主人公との場面が全部出る', () {
     const n = 60;
     final told = <String>{}, peaks = <int>[];

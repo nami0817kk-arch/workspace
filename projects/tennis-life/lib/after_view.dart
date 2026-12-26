@@ -188,6 +188,7 @@ class HallView extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(tr('${l.best}位', 'No. ${l.best}'), style: digits(30, blueColor)),
                 ]),
+                if (l.museum case final m?) Text(tr('${m.label}を残した', 'Left behind: ${m.label.en.toLowerCase()}'), style: bold(14, subColor)),
                 Text([
                   '${l.me.nation.label}',
                   tr('${l.age}歳で引退', 'retired at ${l.age}'),
