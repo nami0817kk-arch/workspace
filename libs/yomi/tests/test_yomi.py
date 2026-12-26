@@ -87,6 +87,10 @@ def test_rules_hit():
         assert _rule(text) == ["降る＝くだる（降伏）"], text
     for text in ("雨が降った", "雪の降る夜", "雨も降らず"):
         assert _rule(text) == [], text
+    for text in ("誓いの文に書いています", "母への文を書いた", "たびたび文を交わした"):   # 12-26 秀吉if
+        assert _rule(text) == ["文＝ふみ（手紙・誓い）"], text
+    for text in ("誓いの文書", "近松の文だ", "手紙の文は、活字に", "誓文を書く", "4文を払う"):
+        assert _rule(text) == [], text
 
 
 @needs_fugashi

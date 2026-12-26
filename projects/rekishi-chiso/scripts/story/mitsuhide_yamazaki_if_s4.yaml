@@ -1,0 +1,112 @@
+# 物語完結型ショート 光秀山崎if s4（2026-12-26）。本編 scripts/mitsuhide-yamazaki-if-story.yaml（もしも明智光秀が山崎の戦いで勝っていたら。12/29 12:00 公開、https://youtu.be/vz0bVEE33NA）の第1章（銀五百枚・6月9日）から。12/30 16:30 に予約。
+# 形式は hideyoshi10_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（明智光秀山崎if_facts_20261223.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/mitsuhide-yamazaki-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/mitsuhide-yamazaki-if/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/mitsuhideif_vboard_*.jpg）。新しい絵は作らない。
+#   季節：天正10年6月＝旧暦の夏。G01〜G10・M1 はどれも夏か季節なし。季節の語は語りに入れない。
+# 計算：天正10年＝1582年。本能寺の変 6月2日→銀 6月9日＝7日後。6月9日→山崎 13日＝4日後。13日→14日＝翌日。
+# 14日の問い詰め（カード 27）は本編に無い事実：兼見卿記 6月14日条「津田越前入道来云…禁裏其外五山へ銀子配分之儀、今度於御陣所執々其沙汰曲事之旨也…織田三七郎御使云々」、
+#   大日本史料の見出し「神戸信孝ノ命ト称シ、兼和ガ惟任光秀ノ為ニ、朝廷ニ使セシヲ詰ル」。使いの名は「信孝の使いと名のる者」とだけ言う（津田越前入道は概要欄に書く）。兼和＝兼見。
+# その後どうなったかはカードに無いので言わない。
+# 理解テスト：①明智光秀と、吉田神道の家の吉田兼見の話 ②天正10年6月9日、本能寺の変の7日後、光秀が御所と寺へ銀を贈った ③兼見は朝廷の使いとして安土で光秀に会っていた ④4日後に光秀は敗れ、翌日、兼見は銀のことで問い詰められた
+# 最後の問いの答え（近くの国を固めて、息子と娘婿に引き渡す）は本編 第1章。このショートでは言わない。
+title: 明智光秀｜御所へ贈った銀五百枚
+yt_title: 明智光秀は、本能寺の変の7日後、御所へ銀五百枚を贈った　光秀が敗れた翌日、日記の主・吉田兼見は問い詰められた
+description: |-
+  明智光秀は、本能寺の変の7日後、2つの御所へ、銀五百枚を贈りました。
+
+  天正10年、1582年の6月7日。吉田神道の家の吉田兼見は、朝廷の使いとして安土へ下り、光秀と会います。9日、京へ上った光秀は、2つの御所へ銀五百枚、京の五山へ百枚ずつ、大徳寺へも百枚を贈りました。兼見が、日記に書き留めています。
+  その4日後、光秀は山崎で秀吉に敗れます。翌14日、織田信孝の使いと名のる津田越前入道が、兼見の所へ来ました。御所や五山へ銀を配ったことは、けしからぬと、陣で取り沙汰されている、というのです。
+
+  出どころ：国民精神文化研究所『国史資料集 第3巻』（1943年。兼見卿記）、東京大学史料編纂所『大日本史料 第11編之1』（1927年）、『改訂新版 世界大百科事典』。月日は当時の暦のものです。
+
+  本編では、もしも明智光秀が山崎の戦いで勝っていたら、明智家はどうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#明智光秀', '#本能寺の変', '#吉田兼見', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/mitsuhide-yamazaki-if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: mitsuhide_yamazaki_if_story_s4
+header:
+  tag: 明智光秀（本能寺の変のあと）
+  title: 御所へ、《銀五百枚》
+now:
+- {at: 明智光秀は, text: 天正10年6月9日, point: 2}
+- {at: 天正10年, text: 6月2日　京, point: 0}
+- {at: 朝廷の使い, text: 6月7日　安土, point: 1}
+- {at: 京へ上る, text: 6月9日　京, point: 2}
+- {at: ところが, text: 6月13日　山崎, point: 3}
+- {at: その翌日, text: 6月14日, point: 3}
+- {at: 銀を贈った, text: 6月9日　京, point: 2}
+timeline:
+- {label: "6/2"}
+- {label: "6/7"}
+- {label: "6/9"}
+- {label: "6/13"}
+shots:
+  KYO: {kind: real, image: paintings/mitsuhideif_vboard_kyo.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　狩野永徳《洛中洛外図屏風》（上杉本、部分）, must: 京の町を描いた屏風（2つの御所のある京）}
+  MIT: {kind: real, image: paintings/mitsuhideif_vboard_mitsuhide.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《明智光秀像》（本徳寺蔵）, must: 明智光秀の肖像（銀を贈った）}
+  HON: {kind: real, image: paintings/mitsuhideif_vboard_honnoji.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　楊斎延一《本能寺焼討之図》1893年（後世の想像図）, must: 本能寺を描いた後世の錦絵（6月2日）}
+  REND: {kind: ai, file: mitsuhide-yamazaki-if/short/REND.jpg, focus: [0.3, 0.0], move: right, must: 夕暮れの琵琶湖の岸（安土へ下る）}
+  KYOb: {kind: real, image: paintings/mitsuhideif_vboard_kyo.jpg, focus: [0.5, 0.5], move: in, zoom: 0.05, text_y: 0.8, credit: 実在の絵　狩野永徳《洛中洛外図屏風》（上杉本、部分）, must: 京の町と寺の屏風（御所・五山・大徳寺）}
+  G05: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.62, 0.0], move: in, must: 日記を書く手元（兼見の日記）}
+  G01: {kind: ai, file: mitsuhide-yamazaki-if/short/G01.jpg, focus: [0.45, 0.0], move: right, must: 雨の山崎の野の足軽と鉄砲の煙（6月13日）}
+  G09: {kind: ai, file: mitsuhide-yamazaki-if/short/G09.jpg, focus: [0.45, 0.0], move: left, must: 陣幕の中の甲冑の武士たち（陣で取り沙汰）}
+  G05b: {kind: ai, file: mitsuhide-yamazaki-if/short/G05.jpg, focus: [0.75, 0.0], move: right, must: 日記を書く手元（兼見が問い詰められた話）}
+  G03: {kind: ai, file: mitsuhide-yamazaki-if/short/G03.jpg, focus: [0.45, 0.0], move: in, must: 書状を書く武士の手元（同じ9日の覚書）}
+  MITb: {kind: real, image: paintings/mitsuhideif_vboard_mitsuhide.jpg, focus: [0.5, 0.5], move: in, zoom: 0.05, text_y: 0.72, credit: 実在の絵　《明智光秀像》（本徳寺蔵）, must: 明智光秀の肖像（問い）}
+lines:
+  # fact: yamazakiif-26, yamazakiif-01
+- 語り: "明智光秀は、本能寺の変の7日後、｜2つの御所へ、《銀五百枚》を贈った。"
+  shots: [MIT, KYO]
+  tone: 強調
+  pause: 0.15
+  # fact: yamazakiif-01
+- 語り: "天正10年、1582年。6月2日、光秀は、京の本能寺に、信長を襲った。"
+  shot: HON
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-26
+- 語り: "7日。朝廷の使いとして、吉田兼見が安土へ下り、光秀と会う。"
+  shot: REND
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-26
+- 語り: "9日。光秀は、京へ上る。御所へ銀五百枚。五山へ百枚ずつ。大徳寺へも百枚。"
+  shot: KYOb
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-26
+- 語り: "兼見は、日記に、そう書き留めた。"
+  shot: G05
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-21, yamazakiif-26
+- 語り: "ところが、13日。光秀は、山崎で、秀吉に敗れる。"
+  shot: G01
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-27
+- 語り: "その翌日、兼見の所へ、織田信孝の使いと名乗る者が来た。｜銀を配ったことは、《けしからぬ》と、陣の中で言われている、という。"
+  shots: [G05b, G09]
+  tone: 重い
+  pause: 0.12
+  # fact: yamazakiif-02
+- 語り: "銀を贈った、同じ9日。光秀は、細川の父子へ、覚書も書いていた。50日か100日、という数がある。"
+  shot: G03
+  tone: しみじみ
+  pause: 0.12
+  # fact: yamazakiif-02（答えは本編 第1章）
+- 語り: "その日数で、光秀は、何をしようとしたのか。"
+  shot: MITb
+  tone: 疑問
+  pause: 0.15

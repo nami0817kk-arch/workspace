@@ -1,0 +1,105 @@
+# 物語完結型ショート 上杉謙信女性説 s3（2026-12-26）。本編 scripts/kenshin-josei-story.yaml（12/29 19:00 公開、https://youtu.be/LcWj0yPsLIw）の第4章（スペインの報告書）から。12/30 15:30 に予約。
+# 形式は takeda_sonogo_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（謙信女性説_facts_20261223.yaml）の quote と本編の台本だけ。
+# 説は必ず「八切止夫は〜と書く」と主語を付ける。女性だったとは断定しない。性別・体のことは茶化さない。
+# 絵：本編の点検済みの絵（approvals/kenshin-josei-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/kenshin_josei/short/）。新しい絵は作らない。
+#   実在の絵は縦の額の板（kenshinjosei_vboard_kagekatsu.jpg）。
+# 単一の出どころ：報告書は八切の文の中だけ → 全部「八切は〜と書く」で言う。
+# 理解テスト：①謙信を「おば」と書いた報告書をスペインで見た、という八切止夫の話 ②トレドの僧院、「黄金情報」という綴じ込み ③TIA（おば）の3文字から、景勝のおば＝謙信は女性、と考えた ④番号も書き手の名も、八切の文に無い
+# 最後の問いの答え（原文も所蔵先も見つからない）は本編 第4章。ここでは言わない。
+title: 上杉謙信｜スペインの報告書の「おば」
+yt_title: 上杉謙信を「おば」と書いた報告書をスペインで見た、と昭和の作家は書いた　トレドの僧院とTIAの3文字
+description: |-
+  上杉謙信を「おば」と書いた報告書を、スペインで見た。昭和の作家・八切止夫は、そう書きました。
+
+  八切は、信長の資料を追って、マカオ、ローマ、ミラノ、そしてスペインのトレドへ行った、と書きます。トレドの僧院で五百ペセタを奉納して見せてもらった中に、「黄金情報」という綴じ込みがあり、「アイドのウエスゲはそのTIAの開発したサドの純金を沢山もっている」とあった、というのです。
+  八切は「アイドのウエスゲ」を会津の上杉景勝と読みました。景勝は謙信の姉の子。謙信が男なら、おじを意味する「TIO」でなければならない。八切は、そう考えました。けれど、八切の文には、この報告の番号も、書いた人の名前も出てきません。
+
+  謙信が女性だったと断定する動画ではありません。
+
+  出どころ：八切止夫『八切日本史』（1982年）、八切止夫『日本意外史』（1972年）。
+
+  本編では、謙信の女性説の「根拠」を、当時の記録で1つずつ確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#上杉謙信', '#上杉景勝', '#八切止夫', '#日本史', '#戦国時代']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/kenshin_josei
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 1.0
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: kenshinjosei_story_s3
+header:
+  tag: 作家・八切止夫の説
+  title: 《「おば」》と書いた、スペインの報告書
+now:
+- {at: 上杉謙信を, text: 昭和の作家の話, point: 1}
+- {at: トレドの僧院で, text: スペイン　トレド, point: 1}
+timeline:
+- {label: 戦国}
+- {label: 昭和}
+cards:
+  - type: table
+    title: 八切止夫の考え
+    from: 姉の子
+    until: けれど八切の
+    items:
+      - {at: おじを意味する, text: "TIO（おじ）　男なら、こう書くはず"}
+      - {at: そう考えた, text: "TIA（おば）　報告にあったという"}
+shots:
+  TOL: {kind: ai, file: kenshin_josei/short/TOLEDO.jpg, focus: [0.4, 0.0], move: in, text_y: 0.82, must: スペインの修道院の書庫で古い綴じ本をめくる手}
+  STU: {kind: ai, file: kenshin_josei/short/STUDY.jpg, focus: [0.42, 0.0], move: in, text_y: 0.8, must: 昭和の作家の書斎の後ろ姿（想像）}
+  ROM: {kind: ai, file: kenshin_josei/short/ROME.jpg, focus: [0.45, 0.0], move: right, must: 夕暮れのローマの古い聖堂}
+  TOLb: {kind: ai, file: kenshin_josei/short/TOLEDO.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 書庫の紐で縛った綴じ込み（黄金情報）}
+  SAD: {kind: ai, file: kenshin_josei/short/SADO.jpg, focus: [0.55, 0.0], move: in, text_y: 0.82, must: 坑道で鉱石を掘る坑夫（サドの純金）}
+  KAG: {kind: real, image: paintings/kenshinjosei_vboard_kagekatsu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《上杉景勝像》17世紀（米沢市上杉博物館蔵）, must: 上杉景勝の肖像}
+  KS: {kind: ai, file: kenshin_josei/short/KS.jpg, focus: [0.36, 0.0], move: in, text_y: 0.8, must: 謙信（男なら、おじ）}
+  N25: {kind: ai, file: kenshin_josei/short/N25.jpg, focus: [0.4, 0.0], move: right, text_y: 0.8, must: 調べ物の机と虫眼鏡（番号も名前も出てこない）}
+  TOLc: {kind: ai, file: kenshin_josei/short/TOLEDO.jpg, focus: [0.5, 0.0], move: left, text_y: 0.7, must: 書庫の綴じ本（原文はどこに）}
+lines:
+  # fact: josei-10, josei-50
+- 語り: "上杉謙信を、《おば》、と書いた報告書を、スペインで見た。｜そう書いた、昭和の作家がいる。"
+  shots: [TOL, STU]
+  tone: 強調
+  pause: 0.15
+  # fact: josei-50
+- 語り: "作家の名は、八切止夫。信長の資料を追って、ローマや、ミラノ、スペインのトレドへ行った、と書く。"
+  shot: ROM
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-42
+- 語り: "トレドの僧院で、お金を奉納して、見せてもらった中に、《黄金情報》、という綴じ込みがあった。"
+  shot: TOLb
+  tone: 重い
+  pause: 0.12
+  # fact: josei-10
+- 語り: "そこには、アイドのウエスゲは、そのTIAが開発した、サドの純金を、たくさん持っている、とあったという。"
+  shot: SAD
+  tone: 重い
+  pause: 0.12
+  # fact: josei-42, josei-10
+- 語り: "TIAは、スペイン語で、おば。八切は、アイドのウエスゲを、会津の、上杉景勝と読んだ。"
+  shot: KAG
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-42
+- 語り: "景勝は、謙信の、姉の子。謙信が男なら、おじを意味する、TIOのはずだ。八切は、そう考えた。"
+  shot: KS
+  tone: しみじみ
+  pause: 0.12
+  # fact: josei-10
+- 語り: "けれど、八切の文章には、この報告の番号も、書いた人の名前も、出てこない。"
+  shot: N25
+  tone: 重い
+  pause: 0.12
+  # 答えは本編 第4章：原文も所蔵先も見つからない
+- 語り: "では、この報告書の原文は、いま、どこにあるのか。"
+  shot: TOLc
+  tone: 疑問
+  pause: 0.15
