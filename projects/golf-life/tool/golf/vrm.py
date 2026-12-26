@@ -18,10 +18,13 @@ def spin(axis, a): v = np.array(axis, float); v /= np.linalg.norm(v); return qua
 ours = lambda p: np.stack([p[..., 2], p[..., 1], -p[..., 0]], -1)
 b64 = lambda a, t: base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes()).decode()
 
-# 体つき：頭・脚・腕の長さ、胴と手足の太さ。元は頭が大きく手足が短い
-WHO = {'boy': (.80, 1.22, 1.10, 1), 'girl': (.80, 1.22, 1.10, 1)}
+# 体つき：頭・脚・腕の長さ、胴と手足の太さ、（あれば）ズボンの色。元は頭が大きく手足が短い
+WHO = {'boy': (.80, 1.22, 1.10, 1), 'girl': (.80, 1.22, 1.10, 1),
+       'chichi': (.69, 1.22, 1.12, 1.30, '#4d5560'), 'shota': (.88, 1.10, 1.04, 1.10, '#5b7fa6'), 'himuro': (.75, 1.32, 1.16, .92, '#d9e4f0'), 'kurose': (.77, 1.18, 1.12, 1.26, '#8f9398'), 'amano': (.80, 1.28, 1.14, .96, '#3f5a50'),
+       'himuro_f': (.76, 1.30, 1.14, .96, '#2b3a66'), 'kurose_f': (.79, 1.20, 1.10, 1.14, '#2a2c31'), 'amano_f': (.82, 1.22, 1.10, .98, '#3f5a50')}
+GIRLS = ('girl', 'himuro_f', 'kurose_f', 'amano_f')  # 短いズボンの人は、腿も描く
 
-def person(path, head, leg, arm, wide):
+def person(path, long, head, leg, arm, wide, pants=None):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); data = b[28 + n:]; nodes = g['nodes']
     def acc(i):
         a = g['accessors'][i]; v = g['bufferViews'][a['bufferView']]; t = np.dtype(KIND['COMPONENT'][a['componentType']]); k = KIND['N'][a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', t.itemsize * k)
@@ -64,7 +67,7 @@ def person(path, head, leg, arm, wide):
             name = g['materials'][q['material']]['name']; key = next(k for k in SHEET if k in name.replace('_00_FACE', '').replace('_00_SKIN', '_').replace('_00_EYE', '').replace('Hair_00_HAIR', 'Hair_').replace('HairBack_00_HAIR', 'HairBack')); x, y, w, h = SHEET[key]; ix = acc(q['indices']).reshape(-1, 3).astype(int)
             if key == 'Body_':  # 服の下は描かない
                 low = p[:, 1] < neck - .075; hide = np.isin(main, ['pelvis', 'pelvis chest', 'chest']) & low
-                if 'boy' in path: hide |= np.isin(main, ['thighL', 'thighR'])
+                if long: hide |= np.isin(main, ['thighL', 'thighR'])
                 ix = ix[~hide[ix].all(1)]; kind[main == 'handL'] = 3
             v = np.unique(ix); assert not used[v].any(), name; used[v] = True; kind[v] = TINT.get(key, kind[v]); t = uv[v]; print('  ', key, len(ix), 'uv', t.min(0).round(2), t.max(0).round(2)); t = 1 - np.abs(t % 2 - 1); uv[v] = (np.array([x, y]) + t * [w, h]) / S
             if key == 'Face_': c = pos('head') + [0, .1, -.02]; r = p1[v] - c; n1[v] = n1[v] * .35 + r / np.linalg.norm(r, axis=1, keepdims=True) * .65  # 顔の陰をなめらかに
@@ -74,7 +77,7 @@ def person(path, head, leg, arm, wide):
         n1 /= np.linalg.norm(n1, axis=1, keepdims=True); P.append(p1); N.append(n1); U.append(uv); K.append(kind); J.append(top); Q.append(tw)
         for k, t in MORPH.items(): D[k].append(acc(pr[0]['targets'][tn.index(t)]['POSITION']).astype(float) if tn else np.zeros_like(p))
         base += len(p)
-    P, N, U, K, J, Q = (np.concatenate(a) for a in (P, N, U, K, J, Q)); D = {k: np.concatenate(v) for k, v in D.items()}; over = np.concatenate([over[k] for k in OVER]); solid = np.concatenate(solid)
+    P, N, U, K, J, Q = (np.concatenate(a) for a in (P, N, U, K, J, Q)); D = {k: np.concatenate(v) for k, v in D.items()}; over = np.concatenate([over[k] for k in OVER if k in over]); solid = np.concatenate(solid)
     use = np.unique(np.concatenate([solid, over])); to = np.zeros(len(P), int); to[use] = np.arange(len(use)); P, N, U, K, J, Q = P[use], N[use], U[use], K[use], J[use], Q[use]; D = {k: v[use] for k, v in D.items()}; solid, over = to[solid], to[over]
     hip, ank, sho, wri, nek = pos('leftUpperLeg')[1], pos('leftFoot')[1], pos('leftUpperArm')[0], pos('leftHand')[0], pos('head')
     def shape(p, h):  # h は頭に付いている割合
@@ -94,6 +97,7 @@ def person(path, head, leg, arm, wide):
         mt = g['materials'][q['material']]; name = mt['name']; key = next(k for k in SHEET if k in name.replace('_00_FACE', '').replace('_00_SKIN', '_').replace('_00_EYE', '').replace('Hair_00_HAIR', 'Hair_').replace('HairBack_00_HAIR', 'HairBack')); v = g['bufferViews'][g['images'][g['textures'][mt['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']]; o = v.get('byteOffset', 0)
         a = np.asarray(Image.open(io.BytesIO(data[o:o + v['byteLength']])).convert('RGBA')).astype(float); al = a[..., 3:] / 255; c = a[..., :3]
         if key in TINT: l = (c * [.3, .59, .11]).sum(-1); c = np.repeat(np.clip(l / np.percentile(l[al[..., 0] > .5], 90) * 235, 0, 255)[..., None], 3, 2)
+        if key == 'Bottoms' and pants: l = (c * [.3, .59, .11]).sum(-1); c = np.clip((.35 + .65 * l / np.percentile(l[al[..., 0] > .5], 85))[..., None] * [int(pants[i:i + 2], 16) for i in (1, 3, 5)], 0, 255)
         mean = (c * al).sum((0, 1)) / max(al.sum(), 1); x, y, w, h = SHEET[key]; pm = Image.fromarray(np.uint8(np.concatenate([np.where(al > .02, c, mean), al * 255], 2).round())).resize((w, h), Image.LANCZOS); sheet.paste(pm, (x, y))
     im = io.BytesIO(); sheet.save(im, 'WEBP', quality=84, method=6, exact=True); print(path, len(P), 'verts', len(solid) + len(over), 'tris', len(im.getvalue()) // 1024, 'KB', {a: joints[a] for a in ('pel', 'top', 'shL', 'elL', 'wrL', 'haL', 'hiL', 'knL', 'anL', 'toL')})
     assert len(P) < 65536 and np.abs(P * k).max() < 2
@@ -102,4 +106,4 @@ def person(path, head, leg, arm, wide):
 TOP = "'use strict';\n// tool/golf/vrm.py が作る。手で直さない\n"
 put = lambda name, s: open(f'{sys.argv[2]}/{name}.js', 'w', encoding='utf-8', newline='\n').write(TOP + s + ';\n')
 put('man', 'const MAN = ' + json.dumps({'bones': BONES}, separators=(',', ':')))
-for n in sys.argv[3:] or WHO: put('man_' + n, f'MAN.{n} = ' + json.dumps(person(f'{sys.argv[1]}/{n}.vrm', *WHO[n]), separators=(',', ':')))
+for n in sys.argv[3:] or WHO: put('man_' + n, f'MAN.{n} = ' + json.dumps(person(f'{sys.argv[1]}/{n}.vrm', n not in GIRLS, *WHO[n]), separators=(',', ':')))

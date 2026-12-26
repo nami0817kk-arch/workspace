@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/game/life.dart';
@@ -49,6 +51,10 @@ void main() {
         await tap(tester, find.text(goCup));
         expect(find.byType(MatchScreen), findsNothing);
         expect(web.plays.last['foe']['name'], foeNames[years[y].foe]);
+        // 体の絵が無いと、試合は黙って主人公の姿で進んでしまう
+        for (final p in ['me', 'foe']) {
+          expect(File('assets/golf/man_${web.plays.last[p]['body']}.js').existsSync(), isTrue);
+        }
         expect(find.text(wonHeadline(y)), findsOneWidget);
         await tap(tester, find.text(continueLabel));
         if (find.text(giftTitle).evaluate().isNotEmpty) await tap(tester, find.byType(Panel).first);
