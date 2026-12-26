@@ -223,7 +223,7 @@ function advance(s, dt, pin) {
     if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
   }
   const fr = FRICTION[g], hill = s.line ? 0 : G * .72, pull = hypot(nx, nf) * hill;
-  if (v < .16 && pull < fr && !(s.w > 1)) return 'stop';
+  if (v < .16 && pull < fr && !(s.w > 1)) return dPin < CUP + .07 ? 'cup' : 'stop'; // ふちに乗って止まったら、コロンと落ちる
   s.vx -= nx * hill * dt; s.vf -= nf * hill * dt;
   if (s.w > .5) scrub(s, TURF[g]?.[2] * G * dt || 0, 1.6);
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
