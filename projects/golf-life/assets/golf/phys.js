@@ -100,26 +100,27 @@ const PUTT = 7, FRICTION = { green: 1.75, fair: 6.5, rough: 13, sand: 40, water:
 const BOUNCE = { green: [.32, .56], fair: [.34, .52], rough: [.2, .42], sand: [.02, .08] };
 
 // a は向き（右が正）、p は強さ、side は曲げ、back は逆回転（負なら前へ転がる）
-function launch(b, a, club, p, k, side, back, wind) {
-  const c = CLUBS[club], v = sqrt(max(1, c.d * k * p) * G / sin(2 * c.th)), vh = v * cos(c.th);
-  return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(c.th), ax: cos(a) * side * 2.3 + wind[0] * .1, af: -sin(a) * side * 2.3 + wind[1] * .1, spin: c.back + back * (.45 + c.back), hops: 0, air: true, t: 0 };
+function launch(b, a, club, p, k, side, back, wind, th = CLUBS[club].th) {
+  const c = CLUBS[club], v = sqrt(max(1, c.d * k * p) * G / sin(2 * th)), vh = v * cos(th);
+  return { x: b.x, y: b.y, f: b.f, vx: sin(a) * vh, vf: cos(a) * vh, vy: v * sin(th), ax: cos(a) * side * 2.3 + wind[0] * .1, af: -sin(a) * side * 2.3 + wind[1] * .1, spin: c.back + back * (.45 + c.back), hops: 0, air: true, t: 0 };
 }
 const roll = (b, a, dist) => { const v = sqrt(2 * FRICTION.green * dist); return { x: b.x, y: b.y, f: b.f, vx: sin(a) * v, vf: cos(a) * v, vy: 0, putt: true, air: false, spin: 0, hops: 0, t: 0 }; };
 
-// 1こま進める。起きたことを返す（bounce・water・tree・pin・lip・cup・stop）
+// 1こま進める。起きたことを返す（bounce・skip・water・tree・pin・lip・cup・stop）
 function advance(s, dt, pin) {
   s.t += dt;
   const dPin = hypot(s.x - pin[0], s.f - pin[1]);
   if (s.air) {
     s.vx += s.ax * dt; s.vf += s.af * dt; s.vy -= G * dt;
     s.x += s.vx * dt; s.y += s.vy * dt; s.f += s.vf * dt;
-    if (!s.hitTree && s.t > .25 && inTree(s.x, s.y, s.f)) { s.hitTree = true; s.vx *= -.12; s.vf *= -.12; s.vy = min(0, s.vy * .2); s.ax = s.af = 0; return 'tree'; }
+    if (!s.hitTree && !s.over && s.t > .25 && inTree(s.x, s.y, s.f)) { s.hitTree = true; s.vx *= -.12; s.vf *= -.12; s.vy = min(0, s.vy * .2); s.ax = s.af = 0; return 'tree'; }
     if (dPin < .16 && s.y < height(s.x, s.f) + 2.6 && !s.hitPin) { s.hitPin = true; s.vx *= -.12; s.vf *= -.12; s.spin = 0; return 'pin'; }
     const h = height(s.x, s.f);
-    if (h < SEA) { if (s.y < SEA) { s.y = SEA; return 'water'; } return; }
+    if (h < SEA) { if (s.y < SEA) { s.y = SEA; if (s.skip > 0) { s.skip--; s.vy = max(5, abs(s.vy) * .5); s.vx *= .85; s.vf *= .85; s.ax = s.af = 0; return 'skip'; } return 'water'; } return; }
     if (s.y > h) return;
-    const g = surf(s.x, s.f), [e, fr] = BOUNCE[g], [nx, nf] = slope(s.x, s.f), n = hypot(nx, nf, 1), vn = (-nx * s.vx - nf * s.vf + s.vy) / n;
+    const g = surf(s.x, s.f), [e, fr] = BOUNCE[g], [nx, nf] = s.line ? [0, 0] : slope(s.x, s.f), n = hypot(nx, nf, 1), vn = (-nx * s.vx - nf * s.vf + s.vy) / n;
     s.y = h; s.ax = s.af = 0;
+    if (s.grip && (g === 'green' || g === 'fair')) { s.air = false; s.vx *= .02; s.vf *= .02; s.vy = 0; s.hops++; return 'bounce'; }
     // 面にはね返す。横の速さは芝が食い、逆回転はそこから引き戻す
     s.vx += nx / n * vn; s.vf += nf / n * vn;
     const vh = hypot(s.vx, s.vf) || 1, pull = g === 'green' || g === 'fair' ? s.spin * 9 * .55 ** s.hops : 0, nv = vh * fr - pull;
@@ -134,9 +135,9 @@ function advance(s, dt, pin) {
     if (v < 4.4) return 'cup';
     if (!s.lip) { s.lip = true; const k = (s.x - pin[0]) * s.vf - (s.f - pin[1]) * s.vx > 0 ? .55 : -.55;[s.vx, s.vf] = [s.vx * .45 + k * s.vf, s.vf * .45 - k * s.vx]; return 'lip'; }
   }
-  const fr = FRICTION[g], pull = hypot(nx, nf) * G * .72;
+  const fr = FRICTION[g], hill = s.line ? 0 : G * .72, pull = hypot(nx, nf) * hill;
   if (v < .16 && pull < fr) return 'stop';
-  s.vx -= nx * G * .72 * dt; s.vf -= nf * G * .72 * dt;
+  s.vx -= nx * hill * dt; s.vf -= nf * hill * dt;
   const w = hypot(s.vx, s.vf), nw = max(0, w - fr * dt);
   if (w > 0) { s.vx *= nw / w; s.vf *= nw / w; }
   s.x += s.vx * dt; s.f += s.vf * dt; s.y = height(s.x, s.f);
@@ -148,15 +149,24 @@ const QUALITY = [{ name: '会心！', k: 1.03, a: 0 }, { name: 'ナイスショ�
 const LIE = { tee: [1, 1], fair: [1, 1], green: [1, 1], rough: [.86, .8], sand: [.62, .7] };
 
 /* ---------- 打つ人の力と、氷室 ---------- */
-// A は打つ人。pow・tight・spin は成長、gear はクラブ（木・鉄・パター）
+// A は打つ人。pow・tight・spin は成長、gear はクラブ（木・鉄・パター）、lv は力を伸ばした回数（飛距離・間合い・回転）
+// ult は覚えた必殺技 { k, name, up }。k は 0 天越え、1 一本道、2 水切り。up は S に届いた形。on は、この1打で使う必殺技
+const skill = (A, k) => (A.lv?.[k] ?? 0) >= 3; // C に届くと、いつも効く技
+// 必殺技の使いどき（相手と measure.js が使う）
+const ripe = (k, first, b, pin) => k ? surf(b.x, b.f) !== 'green' && hypot(pin[0] - b.x, pin[1] - b.f) < 160 : first && PAR > 3;
 const groupOf = i => i < 2 ? 0 : i === PUTT ? 2 : 1;
-const farK = (A, i, lie) => A.pow * (A.gear[groupOf(i)].d ?? 1) * (lie === 'sand' && i >= 5 ? .85 : lerp(LIE[lie][0], 1, A.gear[groupOf(i)].tough ?? 0));
-const tightK = (A, i, lie) => A.tight * (A.gear[groupOf(i)].tight ?? 1) * lerp(LIE[lie][1], 1, A.gear[groupOf(i)].tough ?? 0);
-// 当たりの良さ q を入れて、球を打ち出す
+const farK = (A, i, lie) => (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0) + (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * A.pow * (A.gear[groupOf(i)].d ?? 1) * (lie === 'sand' && i >= 5 ? .85 : lerp(LIE[lie][0], 1, A.gear[groupOf(i)].tough ?? 0));
+const tightK = (A, i, lie) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (A.gear[groupOf(i)].tight ?? 1) * lerp(LIE[lie][1], 1, A.gear[groupOf(i)].tough ?? 0);
+// 球を打ち出す。必殺技はここで効く
+function shot(b, a, club, p, A, lie, side, back, wind) {
+  const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie), side, back, k === 1 ? [0, 0] : wind, k === 0 ? max(CLUBS[club].th, 40 * deg) : undefined);
+  if (k === 0) s.over = true; if (k === 1) s.line = true; if (k === 2) { s.grip = true; s.skip = A.on.up ? 3 : 1; } return s;
+}
+// 当たりの良さ q を入れて打つ
 function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach }, A, lie, wind) {
-  const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q];
-  if (club === PUTT) return roll(b, a + sign * Q.a * .22 * deg * Math.random(), reach * p * [1, .98, .94, .82][q]);
-  return launch(b, a + sign * Q.a * deg * (.5 + Math.random() * .5), club, p * Q.k, farK(A, club, lie), side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * .7 : 0), back * sp * A.spin + (g.back ?? 0) * sp, wind.map(w => w * (g.wind ?? 1)));
+  const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * (skill(A, 2) ? 1.5 : 1), off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
+  if (club === PUTT) return Object.assign(roll(b, a + off * .22 * Math.random(), reach * p * [1, .98, .94, .82][q]), { line: A.on?.k === 1 });
+  return shot(b, a + off * (.5 + Math.random() * .5), club, p * Q.k, A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] * A.spin + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
@@ -175,7 +185,7 @@ function plan(b, tee, pin, wind, A) {
     const D = hypot(g[0] - b.x, g[1] - b.f), to = atan2(g[0] - b.x, g[1] - b.f); let a = to, dist = D;
     for (let i = 0; i < 4; i++) {
       let club = 6; while (club > first && full(club) < dist) club--;
-      const p = clamp(dist / full(club), .05, 1), s = launch(b, a, club, p, farK(A, club, lie), 0, 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
+      const p = clamp(dist / full(club), .05, 1), s = shot(b, a, club, p, A, lie, 0, 0, wind), e = settle(s, pin), g2 = e === 'water' ? 'water' : surf(s.x, s.f);
       const score = e === 'cup' ? 0 : hypot(s.x - pin[0], s.f - pin[1]) + { water: 90, sand: 16, rough: 12, fair: 3, green: 0 }[g2] + (s.hitTree ? 40 : 0);
       if (score < best.score) best = { score, club, a, dir: a, p };
       const x = s.x - b.x, f = s.f - b.f; dist = clamp(dist + (D - (x * sin(to) + f * cos(to))) * .8, 3, 400); a -= (x * cos(to) - f * sin(to)) / max(D, 5) * .8;

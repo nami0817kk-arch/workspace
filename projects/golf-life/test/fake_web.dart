@@ -10,6 +10,9 @@ class FakeWeb extends WebViewPlatform {
 
   /// 大会を最後まで終えるか。false なら、途中で止まる。
   bool finish = true;
+
+  /// その日の良かったこと。
+  List<int> day = [0, 5, 0];
   final plays = <Map<String, dynamic>>[];
 
   @override
@@ -39,7 +42,7 @@ class _Controller extends PlatformWebViewController {
     final card = [...cfg['card'] as List];
     for (final h in web.holes) {
       card.add(h);
-      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1});
+      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'gauge': 1, 'day': web.day});
     }
     if (web.finish) tell({'kind': 'done'});
   }

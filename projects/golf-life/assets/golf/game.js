@@ -15,7 +15,8 @@ let players = [cfg.me, cfg.foe];
 
 /* ---------- 2人の番 ---------- */
 let turn = 0, P = [], cup = { i: 0, order: cfg.holes, sum: [0, 0], card: [], on: false };
-const A = () => players[turn], hole9 = () => cup.order[cup.i], foe = () => { const o = P[1 - turn]; return o.shots && !o.done ? o.b : null; };
+let hot = null, gauge = 0, foeHot = false; // hot：必殺技を構えた打つ人。gauge：会心の数（3でたまる）。foeHot：相手がこのホールで使ったか
+const A = () => hot ?? players[turn], hole9 = () => cup.order[cup.i], foe = () => { const o = P[1 - turn]; return o.shots && !o.done ? o.b : null; };
 const over0 = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '±0';
 const dirOf = (x, f) => atan2(x - b.x, f - b.f), dPin = (o = b) => hypot(pin[0] - o.x, pin[1] - o.f);
 const lie = () => shots ? surf(b.x, b.f) : 'tee';
@@ -32,7 +33,7 @@ setUp(0); placeFlag();
 const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 function play(c) {
-  cfg = c; players = [cfg.me, cfg.foe]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px');
+  cfg = c; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '158px' : '100px');
   cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
   run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
@@ -47,17 +48,18 @@ const extra = i => cfg.holes[[1, 0, 1, 2][i % 4]]; // 延長戦のホール
 const run = on => { last = performance.now(); gl.setAnimationLoop(on ? tick : null); };
 function startHole() {
   $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>';
-  later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); });
+  foeHot = false; later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); });
 }
 function ready() {
-  mode = 'aim'; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
+  mode = 'aim'; hot = null; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
   const d = dPin();
   if (lie() === 'green') club = PUTT; else { club = 6; const want = !shots && PAR > 3 ? 999 : d + (height(...pin) - b.y) * .8; while (club > 0 && reach(club) < want && can(club - 1)) club--; }
   base = shots ? dirOf(...pin) : PAR === 3 ? dirOf(...pin) : dirOf(...HOLE.aim);
-  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); club = o.club; base = o.a; hud(); later(fast ? 60 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : .6 + o.p * 2.7, done: false }; mode = 'swing'; }); }); return; }
+  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); later(fast ? 60 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big(), done: false }; mode = 'swing'; }); }); return; }
   spinUI(); hud(); drawMap(b, pin, null, foe());
-  hint(!shots ? '画面を下へ引いて、輪が重なったら離す' : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。飛びにくく、輪の合う間が短い', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
+  hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : !shots ? '画面を下へ引いて、輪が重なったら離す' : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。飛びにくく、輪の合う間が短い', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
 }
+const big = () => .8 + .025 * (players[turn].lv?.[0] ?? 8); // 飛距離が伸びるほど、大きく振る
 const strength = () => drag ? clamp((drag.y - drag.y0 - 14) / min(H * .24, 200), 0, 1) : 0;
 const aimA = () => base + (drag ? clamp((drag.x0 - drag.x) / W, -1, 1) * (club === PUTT ? .7 : .9) : 0);
 // 輪。1150ミリ秒で縮み、その78%のところで重なる
@@ -65,20 +67,23 @@ const LOOP = 1150, HIT = .78, ringAt = now => ((now - drag.t0) % LOOP) / LOOP;
 function release(now) {
   const p = strength(), a = aimA(), ms = (ringAt(now) - HIT) * LOOP; drag = null; aimG.visible = arc.visible = false;
   if (p < .04) return hud();
-  const q = judge(ms, tightK(A(), club, lie())); sw = { club, p, a, q, sign: ms < 0 ? -1 : 1, side, back, reach: reach(PUTT), t: 0, top: club === PUTT ? .25 + p * .5 : .6 + p * 2.7, done: false }; mode = 'swing'; hud(); hint('');
+  const q = judge(ms, tightK(A(), club, lie())); sw = { club, p, a, q, sign: ms < 0 ? -1 : 1, side, back, reach: reach(PUTT), t: 0, top: club === PUTT ? .25 + p * .5 : (.6 + p * 2.7) * big(), done: false }; mode = 'swing'; hud(); hint('');
 }
 function strike() {
-  const { p, q } = sw, putt = club === PUTT, L = lie(); from = { ...b, lie: L, shots, club }; s = fire(b, sw, A(), L, wind); shots++; if (!turn) { stat.n++; if (!q) stat.perf++; }
-  snd(putt ? 'putt' : 'hit', q, p);
-  tailPts = [ball.position.clone()]; tailColor.set(turn ? '#8fd8ff' : q ? '#ffffff' : '#ffd84a'); mode = 'fly'; trailWet = [{ ...b }]; cq = 0; hud();
+  const { p, q } = sw, putt = club === PUTT, L = lie(); from = { ...b, lie: L, shots, club }; if (!shots) reach0 = CLUBS[0].d * farK(players[turn], 0, 'tee'); const on = q < 2 && hot?.on, lost = hot && !on; s = fire(b, sw, lost ? players[turn] : A(), L, wind); shots++;
+  if (!turn) { stat.n++; if (!q) { stat.perf++; day[1]++; } gauge = hot ? 0 : min(3, gauge + !q); } hot = null;
+  snd(putt ? 'putt' : 'hit', q, p); if (on) snd('ult');
+  tailPts = [ball.position.clone()]; tailColor.set(on ? '#ff8a2b' : turn ? '#8fd8ff' : q ? ['#ffffff', '#b9f5c4', '#7fe3ff', '#d9a8ff'][[3, 5, 7].filter(n => (cfg.me.lv?.[0] ?? 0) >= n).length] : '#ffd84a'); mode = 'fly'; trailWet = [{ ...b }]; cq = 0; hud();
   if (!q) { if (!turn) { freeze = .075; navigator.vibrate?.(18); } spinKick = 1; burst(b.x, b.y + .1, b.f, '#ffd84a', 16, 3.2, .05); }
+  if (on) { spinKick = 2.4; burst(b.x, b.y + .2, b.f, '#ff8a2b', 46, 5, .035, 2); }
   if (!putt && L !== 'tee') burst(b.x, b.y, b.f, L === 'sand' ? '#f7e6b4' : '#5aa53f', 12, 2.6, .06);
-  if (!turn && (!putt || !q)) say(QUALITY[q].name, '', q ? '' : 'gold');
+  if (on) say(who(on.name + '！'), '', 'ult'); else if (lost) say('不発', '輪を、大きく外した'); else if (!turn && (!putt || !q)) say(QUALITY[q].name, '', q ? '' : 'gold');
 }
 const who = t => turn ? cfg.foe.name + '　' + t : t, wait = (ms, f) => later(turn ? fast ? 250 : ms * .6 : ms, f);
 function event(e) {
   const g = surf(s.x, s.f);
   if (e === 'bounce') { snd('land', g); if (s.hops < 3) burst(s.x, s.y, s.f, g === 'sand' ? '#f7e6b4' : '#bfe88a', 7, 2, .05); if (s.hops === 1 && s.spin > .5 && g === 'green') later(250, () => snd('spin')); }
+  else if (e === 'skip') { snd('water'); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .1, 1.8); say(who('水を切った！'), '', 'gold'); }
   else if (e === 'tree') { snd('tree'); say(who('木に当たった')); burst(s.x, s.y, s.f, '#4da545', 16, 3, .14, .4); }
   else if (e === 'pin') { snd('pin'); say(who('旗に当たった！'), '', 'gold'); }
   else if (e === 'lip') { snd('pin'); say('ふちに、けられた'); }
@@ -91,9 +96,9 @@ function event(e) {
     const n = shots - PAR; if (n < 0 || from.club !== PUTT) snd('clap'); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); wait(2100, () => next(true));
   } else if (e === 'stop') {
     mode = 'wait'; b = { x: s.x, f: s.f, y: s.y }; const run = round(hypot(b.x - from.x, b.f - from.f)), d = dPin(); let w = 500;
-    if (!from.shots && !turn && PAR > 3) cfg.marks[hole9()] = [b.x, b.f];
+    if (!from.shots && !turn && PAR > 3) { cfg.marks[hole9()] = [b.x, b.f]; if ((g === 'fair' || g === 'green') && run > reach0 * .85) day[0]++; }
     if (from.club === PUTT && d < .55) { shots++; say(who('OK'), '1打足して、上がり'); return wait(1200, () => next(true)); }
-    if (from.club !== PUTT && g === 'green') { say(who(d < 1.5 ? 'ピタリ！' : d < 4 ? 'ナイスオン！' : 'グリーンに乗った'), `あと${d.toFixed(1)}ヤード`, d < 4 ? 'gold' : ''); if (d < 4) snd('clap'); w = 1500; }
+    if (from.club !== PUTT && g === 'green') { say(who(d < 1.5 ? 'ピタリ！' : d < 4 ? 'ナイスオン！' : 'グリーンに乗った'), `あと${d.toFixed(1)}ヤード`, d < 4 ? 'gold' : ''); if (d < 4) { snd('clap'); if (!turn) day[2]++; } w = 1500; }
     else if (!from.shots) { say(who(run + 'ヤード'), { fair: 'フェアウェイ', rough: '深い芝', sand: '砂の中' }[g] ?? '', ''); w = 1500; }
     wait(w, () => next(shots >= PAR + 5));
   }
@@ -108,10 +113,10 @@ function next(done) {
 const nameOf = n => ({ '-3': 'アルバトロス！', '-2': 'イーグル！', '-1': 'バーディー！', 0: 'パー', 1: 'ボギー', 2: 'ダブルボギー' }[n] ?? `${shots}打`);
 const later = (ms, f) => setTimeout(f, ms);
 const table = () => `<table><thead><tr><th><th>${cup.card.map((c, i) => i < 3 ? i + 1 + '番' : '延長').join('<th>')}<th>合計</thead>${['あなた', cfg.foe.name].map((n, p) => `<tr><th>${n}<td>${cup.card.map(c => c[p]).join('<td>')}<td><b>${over0(cup.sum[p])}</b></tr>`).join('')}</table>`;
-let stat = { n: 0, perf: 0 };
+let stat = { n: 0, perf: 0 }, day = [0, 0, 0], reach0 = 0; // day：その日の良かったこと（遠くへ飛ばして道に残した・会心・旗のそばに寄せた）
 function holeEnd() {
   snap = true; const c = [P[0].shots, P[1].shots]; cup.card.push(c); cup.sum = cup.sum.map((v, i) => v + c[i] - PAR); cup.i++;
-  tell('hole', { card: cup.card, marks: cfg.marks, ...stat }); stat = { n: 0, perf: 0 }; const d = cup.sum[0] - cup.sum[1];
+  tell('hole', { card: cup.card, marks: cfg.marks, gauge, day, ...stat }); stat = { n: 0, perf: 0 }; const d = cup.sum[0] - cup.sum[1];
   if (cup.i >= 3 && d) return cupEnd();
   if (cup.i >= 3) cup.order.push(extra(cup.i));
   card(`<h1>${d ? `${abs(d)}打${d < 0 ? 'リード' : '差を追う'}` : '並んだ'}</h1>${table()}<button class="go" id="go">${cup.i >= 3 ? '延長戦へ' : cup.i === 2 ? '最後のホールへ' : '次のホールへ'}</button>`, startHole);
@@ -132,10 +137,15 @@ function hud() {
   $('score').innerHTML = ['あなた', cfg.foe.name].map((n, i) => `<tr${i === turn ? ' class="on"' : ''}><td>${n}<td>${over0(cup.sum[i])}<td>${P[i].done ? '終了' : (i === turn ? shots : P[i].shots) + '打'}</tr>`).join('');
   $('wind').innerHTML = `<svg width="30" height="30" viewBox="-15 -15 30 30"><path transform="rotate(${(atan2(...wind) - base) * 180 / PI})" d="M0-13 8 0H3V13H-3V0H-8Z" fill="#12324a"/></svg>風 ${w.toFixed(1)}m`;
   $('wind').style.visibility = club === PUTT ? 'hidden' : '';
-  $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
+  if (!turn && mode === 'aim') ultUI(); $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
   $('club').innerHTML = `<b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `いっぱいで${round(reach(club))}ヤード`}</span>`;
   for (const [id, k] of [['prev', -1], ['next', 1]]) { let i = club + k; while (CLUBS[i] && !can(i)) i += k; $(id).disabled = !CLUBS[i]; $(id).onclick = () => { snd('tap'); club = i; hud(); }; }
 }
+function ultUI() {
+  const u = cfg.me.ult, e = $('ult'); e.hidden = !u; if (!u) return; const ok = gauge >= 3 && (club !== PUTT || u.k === 1); if (hot && !ok) hot = null;
+  e.disabled = !ok; e.className = hot ? 'on' : ok ? 'ok' : ''; e.innerHTML = `<b>${u.name}</b><span>${hot ? '次の1打で使う' : '●'.repeat(gauge) + '○'.repeat(3 - gauge)}</span>`; e.setAttribute('aria-label', `必殺技 ${u.name}。会心${gauge}回。3回でたまる`);
+}
+$('ult').onclick = () => { snd('tap'); hot = hot ? null : { ...cfg.me, on: cfg.me.ult }; hud(); hint(hot ? ['木を越えて、遠くへ飛ぶ', '風にも坂にも、流されない', '池は水面を跳ね、芝ではぴたりと止まる'][cfg.me.ult.k] : ''); };
 function spinUI() { const i = $('spin').firstElementChild; i.style.left = 50 + side * 32 + '%'; i.style.top = 50 + back * 32 + '%'; }
 $('spin').onpointerdown = $('spin').onpointermove = e => {
   if (e.type === 'pointermove' && !e.buttons) return; e.preventDefault();
@@ -156,7 +166,7 @@ let aimEnd = null;
 function preview() {
   const p = strength(), a = aimA(), at = arc.geometry.attributes.position, pts = []; aimG.visible = arc.visible = p > .04; if (p <= .04) return aimEnd = null;
   if (club === PUTT) { const d = reach(PUTT) * p; aimEnd = { x: b.x + sin(a) * d, f: b.f + cos(a) * d };
-    if (A().gear[2].line) { const t = roll(b, a, d); let e, n = 0; while (e !== 'stop' && n++ < 900 && pts.length < 90) { e = advance(t, 1 / 60, [999, 999]); if (n % 8 === 0) pts.push(t.x, t.y + .06, -t.f); } while (pts.length < 90) pts.push(t.x, t.y + .06, -t.f); }
+    if (A().gear[2].line && !hot) { const t = roll(b, a, d); let e, n = 0; while (e !== 'stop' && n++ < 900 && pts.length < 90) { e = advance(t, 1 / 60, [999, 999]); if (n % 8 === 0) pts.push(t.x, t.y + .06, -t.f); } while (pts.length < 90) pts.push(t.x, t.y + .06, -t.f); }
     else for (let i = 1; i <= 30; i++) { const x = lerp(b.x, aimEnd.x, i / 30), f = lerp(b.f, aimEnd.f, i / 30); pts.push(x, height(x, f) + .06, -f); } }
   else {
     const t = fire(b, { club, a, p: p / QUALITY[0].k, q: 0, sign: 1, side, back }, A(), lie(), [0, 0]); let e, n = 0; while (n++ < 500 && t.air && t.hops < 1 && e !== 'water') { e = advance(t, 1 / 45, [999, 999]); if (e === 'tree') break; if (n % 7 === 0 && pts.length < 90) pts.push(t.x, t.y, -t.f); }
@@ -211,9 +221,9 @@ function tick(now) {
   // 打つ人
   const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y, -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
   man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
-  if (mode === 'aim') pose(drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3) * min(1, strength() * 8) : sin(clock * 2) * .03, putting, clock, drag ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)));
+  if (mode === 'aim') pose(drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : sin(clock * 2) * .03, putting, clock, drag ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)));
   else if (mode === 'swing') pose(sw.top * (1 - (sw.t / (club === PUTT ? .2 : .13)) ** 1.8), putting);
-  else if (sw) { const u = min(1, (clock - sw.end) / .28); pose(-(from.club === PUTT ? .5 : 3.4) * (1 - (1 - u) ** 2.4), putting); }
+  else if (sw) { const u = min(1, (clock - sw.end) / .28); pose(-(from.club === PUTT ? .5 : 3.4 * big()) * (1 - (1 - u) ** 2.4), putting); }
   flag.children[0].visible = cloth.visible = !show; // 上がったら旗を抜く
   if (show) { show.t += dt; man.position.set(show.x, height(show.x, show.f), -show.f); man.rotation.y = -show.a - PI / 2; react(show.good, show.t); }
   if (mode === 'aim' && drag) preview();
@@ -253,7 +263,8 @@ function snd(k, a, c) {
     AC_out.gain.value = quiet ? 0 : 1; if (AC.state !== 'running') AC.resume();
     ({
       tap: () => tone(700, .05, .14, 900), ring: () => tone(1500, .04, .05, 1500, 0, 'sine'),
-      hit: () => { const w = club < 2; if (a < 2) { hiss(.05, 2.2, w ? 3400 : 2600, .7); tone(w ? 1250 : 860, .09, .5, w ? 520 : 300); tone(190, .11, .5, 70, 0, 'sine'); if (!a) { tone(2637, .5, .15, 2637, .02, 'sine'); tone(3951, .7, .09, 3951, .05, 'sine'); hiss(.5, .35, 5200, .6, .02); } } else { hiss(.08, 1.2, a > 2 ? 700 : 1500, .8); tone(a > 2 ? 210 : 420, .12, .4, 110); } },
+      hit: () => { const w = club < 2; if (a < 2) { hiss(.05, 2.2, w ? 3400 : 2600, .7); tone(w ? 1250 : 860, .09, .5, w ? 520 : 300); tone(190, .11, .5, 70, 0, 'sine'); { const n = players[turn].lv?.[0] ?? 0; if (n > 2) tone(150 - n * 7, .1 + n * .02, .1 * n, 45, 0, 'sine'); } if (!a) { tone(2637, .5, .15, 2637, .02, 'sine'); tone(3951, .7, .09, 3951, .05, 'sine'); hiss(.5, .35, 5200, .6, .02); } } else { hiss(.08, 1.2, a > 2 ? 700 : 1500, .8); tone(a > 2 ? 210 : 420, .12, .4, 110); } },
+      ult: () => { [330, 494, 659, 988, 1319].forEach((f, i) => tone(f, .5, .16, f * 1.02, i * .05, 'sawtooth')); hiss(.9, .8, 1800, .5); },
       putt: () => { tone(a ? 640 : 900, .06, .3, a ? 460 : 720); hiss(.03, .5, 2200); },
       land: () => a === 'sand' ? hiss(.25, .8, 700) : (tone(a === 'green' ? 210 : 150, .1, .4, 70, 0, 'sine'), hiss(.06, .4, 900)), spin: () => hiss(.22, .5, 2400, 3),
       tree: () => { hiss(.35, 1, 1700, .6); tone(260, .09, .4, 120); }, pin: () => { tone(1800, .3, .2, 1760); tone(2700, .2, .1, 2660); }, water: () => { hiss(.7, 1.2, 600, .6); tone(320, .35, .3, 80, 0, 'sine'); },

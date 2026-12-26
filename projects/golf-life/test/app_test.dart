@@ -45,13 +45,17 @@ void main() {
           expect(tester.getRect(find.text(say(c.say, female))).bottom, lessThan(size.height));
         }
         await tap(tester, find.text(say(scenes[y].choices[y % 3].say, female)));
+        web.day = [for (var i = 0; i < 3; i++) i == y % 3 ? 9 : 0];
         await tap(tester, find.text(goCup));
         expect(find.byType(MatchScreen), findsNothing);
         expect(web.plays.last['foe']['name'], foeNames[years[y].foe]);
         expect(find.text(wonHeadline(y)), findsOneWidget);
         await tap(tester, find.text(continueLabel));
         if (find.text(giftTitle).evaluate().isNotEmpty) await tap(tester, find.byType(Panel).first);
-        if (find.text(growTitle).evaluate().isNotEmpty) await tap(tester, find.text(powerTexts[y % 3].$1));
+        if (y == years.length - 1) break;
+        // その日いちばん良かったことに合う力が伸びる
+        expect(find.text(growTitle(powerTexts[y % 3].$1)), findsOneWidget);
+        await tap(tester, find.text(continueLabel));
       }
       expect(find.text(endTitle), findsOneWidget);
       expect(find.text(endWins(9, 9)), findsOneWidget);
@@ -77,29 +81,45 @@ void main() {
     expect(find.text(lostHeadline), findsOneWidget);
   });
 
-  test('保存して読み直しても同じ。勝てばクラブを選べ、負ければ力だけ伸びる', () {
+  test('保存して読み直しても同じ。勝てばクラブを選べ、打ち方に合う力が伸び、節目で必殺技を覚える', () {
     final l = Life(family: '高橋', given: '凛', female: true);
     expect((l.score(Power.pow), Life.gradeOf(l.score(Power.pow))), (36, 0));
     for (var y = 0; y < years.length; y++) {
       l.choose(0);
-      l.hole({'card': [[3, 4], [4, 4], [y.isEven ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2});
+      l.hole({'card': [[3, 4], [4, 4], [y.isEven ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0]});
       l.finish();
       l.leaveResult();
       expect(l.step, y == years.length - 1 ? Step.end : y.isEven ? Step.gift : Step.grow);
       final copy = Life.fromJson(l.toJson());
       expect(copy.toJson(), l.toJson());
       if (l.step == Step.gift) l.take(l.gifts.first);
-      if (l.step == Step.grow) l.grow(l.grown[0] < Life.top ? Power.pow : Power.tight);
+      if (l.step == Step.grow) {
+        expect(l.ult, l.grown[0] >= Life.ultAt ? Power.pow : null);
+        final n = [...l.grown];
+        final again = Life.fromJson(l.toJson());
+        expect(again.grown, n); // 開き直しても、2度は伸びない
+        l.leaveGrow();
+      }
     }
     expect(l.step, Step.end);
     expect(l.grown[0], Life.top);
     expect(Life.gradeOf(l.score(Power.pow)), 6);
     expect(l.have.length, 7);
+    expect(((l.match()['me'] as Map)['ult'] as Map)['up'], isTrue);
+    expect(((l.match()['foe'] as Map)['ult'] as Map)['k'], 1);
+  });
+
+  test('前の版で保存した人生も、続きから始まる', () {
+    final j = Life(family: 'a', given: 'b', female: false).toJson()
+      ..addAll({'step': 'grow', 'grown': [5, 0, 0]})
+      ..removeWhere((k, _) => const ['ult', 'grew', 'gauge', 'day'].contains(k));
+    final l = Life.fromJson(j);
+    expect((l.ult, l.step, l.grew), (Power.pow, Step.grow, Power.pow));
   });
 
   test('同点のままでは終わらない', () {
     final l = Life(family: 'a', given: 'b', female: false)..choose(1);
-    l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2});
+    l.hole({'card': [[3, 3], [4, 4], [4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0]});
     l.finish();
     expect(l.step, Step.home);
   });
