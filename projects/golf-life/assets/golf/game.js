@@ -108,7 +108,7 @@ function event(e) {
   } else if (e === 'cup') {
     const top = height(...pin), lag = turn && fast ? 0 : 620; mode = 'wait'; b = { x: s.x, f: s.f, y: top }; drop = { t: 0, y: top, from: [s.x, s.f], to: [pin[0] + sin(sw.a + .9) * .1, pin[1] + cos(sw.a + .9) * .1] }; snd('cup'); $('dist').textContent = 'カップイン';
     const n = shots - PAR, big = tense; later(lag, () => { // 球が底へ落ちるのを見せてから、喜ぶ
-    show = { good: shots <= PAR, t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); if (n <= 0) { shock(...pin, '#ffe27a'); burst(pin[0], top + .1, pin[1], '#ffc83a', n < 0 ? 40 : 14, 3, .03, 2); burst(pin[0], top + .1, pin[1], '#fff1b0', n < 0 ? 50 : 14, 4, .02, 1.8); } if (n < 0 || from.club !== PUTT || big) snd('clap'); if (n < 0) later(1300, () => talk(turn ? 'own' : 'good', turn ? 'joy' : 'set')); if (big?.win && !turn) party(); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); }); wait(2100 + lag, () => next(true));
+    show = { good: shots <= PAR, t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); if (n <= 0) { shock(...pin, '#ffe27a'); burst(pin[0], top + .1, pin[1], '#ffc83a', n < 0 ? 40 : 14, 3, .03, 2); burst(pin[0], top + .1, pin[1], '#fff1b0', n < 0 ? 50 : 14, 4, .02, 1.8); } if (n <= 0) snd('good'); if (n < 0 || big) snd('cheer'); else if (from.club !== PUTT) snd('clap'); if (n < 0) later(1300, () => talk(turn ? 'own' : 'good', turn ? 'joy' : 'set')); if (big?.win && !turn) party(); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); }); wait(2100 + lag, () => next(true));
   } else if (e === 'stop') {
     mode = 'wait'; b = { x: s.x, f: s.f, y: s.y }; const run = round(hypot(b.x - from.x, b.f - from.f)), d = dPin(); let w = 500; if (from.club === PUTT && d < 1 && dPin(from) > 2) snd('aww');
     if (!from.shots && !turn && PAR > 3) { cfg.marks[hole9()] = [b.x, b.f]; if ((g === 'fair' || g === 'green') && run > reach0 * .85) day[0]++; }
@@ -175,7 +175,7 @@ function lastWords() {
   return `${cup.field.length ? `<p>ほかの選手は、もう上がった。${x > 3 ? `あとは${cfg.foe.name}との勝負。` : x > -3 && first(x) ? `最後はパー${par}。${par + x}打以内なら、あとは${cfg.foe.name}との勝負。` : '首位は遠い。それでも、1つでも上へ。'}</p>` : ''}${cfg.memory ? `<p class="mem">${cfg.memory}</p>` : ''}`;
 }
 function cupEnd(v) {
-  const won = !v.champ, many = cup.field.length; if (won) snd('clap');
+  const won = !v.champ, many = cup.field.length; if (won) snd('cheer');
   card(`<h1>${won ? many ? '優勝！' : '勝った！' : many ? v.place + '位' : '負けた'}</h1>${many && !won ? `<p>優勝は、${nameAt(v.champ)}</p>` : ''}${table(v)}${many && board().filter(o => o.sum === board()[0].sum).length > 1 && cup.i < 4 ? '<p class="mem">同じ打数なら、最後のホールが良い人が上</p>' : ''}<button class="go" id="go">次へ</button>`, () => { $('go').disabled = true; later(120, () => { cup.on = false; run(false); whoosh(0); }); tell('done', v); });
 }
 function card(html, f) { mode = 'title'; $('bar').hidden = true; hint(''); $('say').className = ''; $('talk').className = ''; $('card').hidden = false; $('card').innerHTML = html; if (f) $('go').onclick = () => { snd('tap'); f(); }; }
@@ -316,6 +316,10 @@ function overlay(now) {
 }
 
 /* ---------- 音 ---------- */
+const REC = {}; // 録音の音。ページを開いたときに広げておく（最初の1打に間に合わせる）
+{ const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = C && new C(1, 1, 44100); if (o) for (const [k, d] of Object.entries(SOUND)) o.decodeAudioData(Uint8Array.from(atob(d), c => c.charCodeAt(0)).buffer, a => { REC[k] = a; }, () => { }); }
+// v 大きさ、rate 高さ、cut これより高い音を削る（こもらせる）、at 何秒後
+function rec(k, v = 1, rate = 1, cut = 0, at = 0) { if (!REC[k]) return; const n = AC.createBufferSource(), g = AC.createGain(); n.buffer = REC[k]; n.playbackRate.value = rate; g.gain.value = v; if (cut) { const p = AC.createBiquadFilter(); p.type = 'lowpass'; p.frequency.value = cut; n.connect(p).connect(g); } else n.connect(g); g.connect(out()); n.start(AC.currentTime + at); }
 let AC, wn, quiet = false; try { quiet = !!localStorage.getItem('quiet'); } catch { }
 let AC_out; const out = () => AC_out;
 function tone(f, d, v, f2 = f, at = 0, w = 'triangle') { const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain(); o.type = w; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(out()); o.start(t); o.stop(t + d); }
@@ -331,7 +335,7 @@ function ambience(dt) {
   if (on && k === 'dusk' && Math.random() < dt * .3) snd('cricket');
 }
 function snd(k, a, c) {
-  if (k === 'clap' || (k === 'hit' && !a)) cheerTill = clock + 2.4;
+  if (k === 'clap' || k === 'cheer' || (k === 'hit' && !a)) cheerTill = clock + 2.4;
   try {
     if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); AC_out = AC.createGain(); AC_out.connect(AC.destination); const B = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate), d = B.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = AC.createBufferSource(); n.buffer = B; n.loop = true; wn = { g: AC.createGain(), p: AC.createBiquadFilter(), a: AC.createGain(), q: AC.createBiquadFilter() }; wn.q.type = 'bandpass'; wn.q.Q.value = .5; wn.a.gain.value = 0; n.connect(wn.q).connect(wn.a).connect(out()); wn.p.type = 'bandpass'; wn.p.Q.value = .8; wn.g.gain.value = 0; n.connect(wn.p).connect(wn.g).connect(out()); n.start(); }
     AC_out.gain.value = quiet ? 0 : 1; if (AC.state !== 'running') AC.resume();
@@ -339,13 +343,13 @@ function snd(k, a, c) {
       beat: () => { tone(62, .13, .5, 44, 0, 'sine'); tone(54, .15, .36, 40, .2, 'sine'); }, talk: () => { tone(520, .05, .07, 620, 0, 'sine'); tone(780, .06, .06, 820, .07, 'sine'); },
       bird: () => { const f = 2600 + Math.random() * 1600; for (let i = 0, n = 2 + Math.random() * 3; i < n; i++) tone(f, .07, .018, f * (1.1 + Math.random() * .25), i * .11, 'sine'); }, cricket: () => { for (let i = 0; i < 7; i++) tone(4300, .035, .012, 4200, i * .06, 'sine'); },
       tap: () => tone(700, .05, .14, 900), ring: () => tone(1500, .04, .05, 1500, 0, 'sine'),
-      hit: () => { const w = club < 2; if (a < 2) { hiss(.05, 2.2, w ? 3400 : 2600, .7); tone(w ? 1250 : 860, .09, .5, w ? 520 : 300); tone(190, .11, .5, 70, 0, 'sine'); { const n = players[turn].lv?.[0] ?? 0; if (n > 2) tone(150 - n * 7, .1 + n * .02, .1 * n, 45, 0, 'sine'); } if (!a) { tone(2637, .5, .15, 2637, .02, 'sine'); tone(3951, .7, .09, 3951, .05, 'sine'); hiss(.5, .35, 5200, .6, .02); } } else { hiss(.08, 1.2, a > 2 ? 700 : 1500, .8); tone(a > 2 ? 210 : 420, .12, .4, 110); } },
+      hit: () => { const w = club < 2, L = from.lie, r = .97 + Math.random() * .06; rec(w ? 'drive' : 'iron', (a > 1 ? .75 : 1) * (.45 + .55 * c), r * [1.03, 1, .9, .78][a], L === 'sand' ? 1500 : a > 2 ? 900 : a > 1 ? 2600 : L === 'rough' ? 4200 : 0); if (L === 'sand') hiss(.22, 1.1, 1300, .5); if (a < 2) { tone(170, .13, .42 * (.4 + .6 * c), 58, 0, 'sine'); { const n = players[turn].lv?.[0] ?? 0; if (n > 2) tone(150 - n * 7, .1 + n * .02, .1 * n, 45, 0, 'sine'); } if (!a) { tone(2637, .5, .15, 2637, .02, 'sine'); tone(3951, .7, .09, 3951, .05, 'sine'); hiss(.5, .35, 5200, .6, .02); if (!turn && L === 'tee') rec('clap', .3, 1, 0, .9); } } else tone(a > 2 ? 150 : 190, .12, .3, 70); },
       ult: () => { [330, 494, 659, 988, 1319].forEach((f, i) => tone(f, .5, .16, f * 1.02, i * .05, 'sawtooth')); hiss(.9, .8, 1800, .5); },
-      putt: () => { tone(a ? 640 : 900, .06, .3, a ? 460 : 720); hiss(.03, .5, 2200); },
+      putt: () => { rec('putt', .5 + .4 * c, a ? .94 : 1.04); if (!a) tone(2637, .35, .07, 2637, .02, 'sine'); }, lip: () => { rec('putt', .7, .8); rec('putt', .35, 1.1, 0, .09); },
       land: () => a === 'sand' ? hiss(.25, .8, 700) : (tone(a === 'green' ? 210 : 150, .1, .4, 70, 0, 'sine'), hiss(.06, .4, 900)), spin: () => hiss(.22, .5, 2400, 3),
       tree: () => { hiss(.35, 1, 1700, .6); tone(260, .09, .4, 120); }, pin: () => { tone(1800, .3, .2, 1760); tone(2700, .2, .1, 2660); }, water: () => { hiss(.7, 1.2, 600, .6); tone(320, .35, .3, 80, 0, 'sine'); },
-      cup: () => { tone(560, .06, .4, 420); tone(430, .07, .35, 330, .08); tone(360, .09, .3, 280, .15);[784, 988, 1175, 1568].forEach((f, i) => tone(f, .4, .16, f, .3 + i * .09)); },
-      clap: () => { for (let i = 0; i < 46; i++) hiss(.05, .3, 1200 + Math.random() * 1400, 1, .25 + Math.random() * 1.5); },
+      cup: () => rec('cup', .85), good: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, .4, .16, f, i * .09)),
+      clap: () => rec('clap', .7, 1, 0, .15), cheer: () => rec('cheer', .7), aww: () => rec('aww', .35, 1, 0, .1),
     })[k]?.();
   } catch { }
 }
