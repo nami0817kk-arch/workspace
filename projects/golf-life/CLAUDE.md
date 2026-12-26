@@ -16,6 +16,7 @@
 - `lib/life_screen.dart` 1年の画面 ／ `lib/match_screen.dart` 立体の試合を映す WebView ／ `lib/main.dart` 題名 ／ `lib/name.dart` 性別と名前 ／ `lib/theme.dart` 色と部品 ／ `lib/save.dart` 端末への保存
 - `assets/golf/` … 立体の試合（素の JS と three.js 0.160.0。通信なしで動く）
   - `phys.js` 地形と球の動き・コース9ホール・相手の考え方（絵を持たないので node でも動く）
+  - `golfer.js` 打つ人の骨の動き・顔・クラブ ／ `man.js` 人の形（`node tool/golf/man.js` が作る。手で直さない。形はその道具の式を直す）
   - `world.js` 絵 ／ `game.js` 1打の流れ・指・カメラ・音 ／ `index.html` 枠と札
   - アプリが `golf.play(設定)` を呼び、JS が `ready`・`hole`（ホールごとの打数）・`done` を `Golf` へ返す。試合の途中でやめると、終えたホールの次から始まる
   - ブラウザで `index.html` を開くと、アプリ無しで1大会を試せる

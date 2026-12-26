@@ -136,27 +136,6 @@ function buildGrid() {
 const tmp = new T.Object3D();
 function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; tmp.position.set(X, height(X, F) + .06, -F); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
 
-/* ---------- 打つ人 ---------- */
-const man = new T.Group(), body = new T.Group(), swing = new T.Group(); scene.add(man);
-let head1, head2; const shirt = lam('#1f5fbf'), hat = lam('#ffffff'), skirt = lam('#24405f'), girl = new T.Group();
-{
-  const add = (g, geo, color, x, y, z, rz = 0, rx = 0) => { const m = new T.Mesh(geo, color.isMaterial ? color : lam(color)); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; g.add(m); return m; };
-  const cap = (r, l) => new T.CapsuleGeometry(r, l, 4, 12);
-  for (const z of [-.2, .2]) { add(man, cap(.105, .5), '#f3ead4', -1.02, .42, z, 0, z * .35); add(man, new T.SphereGeometry(.13, 10, 8), '#fff', -.96, .08, z * 1.25).scale.set(1.35, .7, .85); }
-  add(body, cap(.2, .42), shirt, -.92, 1.12, 0, -.42); add(body, new T.SphereGeometry(.21, 14, 10), '#f3ead4', -1.02, .84, 0); // 上着と腰
-  add(body, new T.SphereGeometry(.235, 18, 14), '#ffd9b5', -.62, 1.66, 0); add(body, new T.SphereGeometry(.245, 18, 10, 0, 7, 0, 1.5), hat, -.62, 1.7, 0, -.35);
-  add(body, new T.CylinderGeometry(.2, .2, .03, 16), hat, -.46, 1.69, 0, -.35); add(body, new T.SphereGeometry(.2, 12, 10), '#5b3a22', -.68, 1.62, 0);
-  // 女の人：後ろで結んだ髪と、短いスカート
-  girl.add(add(body, cap(.075, .3), '#5b3a22', -.86, 1.5, 0, .5), add(body, new T.CylinderGeometry(.2, .31, .3, 14), skirt, -1.03, .74, 0)); body.add(girl);
-  man.add(body); swing.position.set(-.74, 1.36, 0); man.add(swing);
-  const len = hypot(.74, 1.34), arm = new T.Group(); swing.add(arm); arm.rotation.z = atan2(.74, 1.34);
-  for (const z of [-.14, .14]) { const m = add(arm, cap(.062, .46), '#ffd9b5', 0, -.33, z * .55, 0, -z * .9); m.castShadow = true; add(arm, cap(.09, .12), shirt, 0, -.1, z, 0, -z * .9); }
-  add(arm, new T.SphereGeometry(.085, 10, 8), '#fff', 0, -.62, 0); add(arm, new T.CylinderGeometry(.017, .013, len - .62, 6), '#444c55', 0, -(len + .62) / 2, 0);
-  head1 = add(arm, new T.SphereGeometry(.11, 12, 8), '#e5402f', .05, -len + .04, 0); head1.scale.set(1.25, .7, .9); head2 = add(arm, new T.BoxGeometry(.17, .15, .045), '#cfd8de', .06, -len + .06, 0);
-}
-const AXIS = new T.Vector3(-1.34, -.74, 0).normalize(); // 振る面に垂直な軸。正に回すと後ろへ上がる
-function pose(th) { swing.quaternion.setFromAxisAngle(AXIS, th); body.rotation.y = -th * .16; }
-
 /* ---------- 地図 ---------- */
 const mapC = $('map').getContext('2d'); let MK = 1, mapBase;
 function drawMap(b, pin, aim, foe) {
