@@ -68,7 +68,7 @@ void main() {
         ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
         ..titles = 9
         ..history = [for (var y = 0; y < 16; y++) [18 + y, max(8, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
-        ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+        ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3, who: k == Snap.off ? 'back_any:mother:false:-1' : null)]
         ..farewell = true
         ..ending = End.last
         ..sendoff = 1;

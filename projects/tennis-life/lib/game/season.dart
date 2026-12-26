@@ -902,7 +902,9 @@ class Season {
     final all = offers;
     if (!resting || !all.contains(o)) throw StateError('選べない');
     final x = offScene(o), caller = offCaller(o);
-    final mate = switch (x.mate) { 'love' => love, final m => _by(Who.values, Who.values.any((w) => w.name == m) ? m : null) };
+    // 若手と町の子は、近さを数えない
+    Who? person(String n) => n == 'love' ? love : Who.values.where((w) => w.name == n).firstOrNull;
+    final mate = person(x.mate);
     told.add(x.id);
     for (final s in all) {
       offShown[s.index] = year;
@@ -910,7 +912,7 @@ class Season {
     offs.add((year, o.index));
     // 誰と過ごしても、近くなる幅は同じ
     if (!caller) {
-      if (mate ?? _by(Who.values, x.ask.$1) case final w?) warm(w, 1);
+      if (mate ?? person(x.ask.$1) case final w?) warm(w, 1);
     }
     final n = mate == null ? null : nameOf(mate);
     album.add(Photo(Snap.off, age, months.length - 1, null, switch (o) {

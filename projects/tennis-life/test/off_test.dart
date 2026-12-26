@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
+import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/year_view.dart';
 
 import 'career_test.dart' show live, whole;
@@ -47,8 +48,9 @@ void main() {
       }
     }
     expect(picked, Off.values.toSet());
-    // 自動の人生は家具を買わないので、道具のいる趣味は下で見る
-    final missing = {for (final x in offScenes) if (x.off != Off.hobby || x.id.startsWith('hobby_none')) x.id}.difference(seen);
+    // 自動の人生は家具を買わず、36歳まではまず続けないので、道具のいる趣味と遅い年の場面は下で見る
+    const late = {'trip_kid3', 'camp_star1', 'camp_star2'};
+    final missing = {for (final x in offScenes) if ((x.off != Off.hobby || x.id.startsWith('hobby_none')) && !late.contains(x.id)) x.id}.difference(seen);
     expect(missing, isEmpty, reason: '一度も出ない場面');
     expect(offScenes.map((x) => x.id).toSet().length, offScenes.length);
     for (var seed = 0; seed < 60; seed++) {
@@ -63,6 +65,28 @@ void main() {
       expect(s.offScene(Off.hobby).id, isNot(a.id));
     }
   }, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('どの場面も、条件の合う年に最後まで過ごせる', () {
+    for (final x in offScenes) {
+      var done = false;
+      for (var seed = 0; seed < 400 && !done; seed++) {
+        final s = _december(seed: seed)
+          ..year = seed % 21
+          ..decided = true
+          ..love = seed % 5 == 0 ? null : heartFolk[seed % 3];
+        s.set[Spot.hobby.index] = seed % 6;
+        if (s.love != null && seed % 2 == 0) s.kid = Child(s.year - 2 - seed % 9, true, const Say('子', 'Kid'));
+        if (!s.resting || !s.offers.contains(x.off) || !x.fits(s)) continue;
+        s.told.addAll([for (final o in offScenes) if (o.off == x.off && o != x) o.id]);
+        expect(offSceneOf(s, s.offScene(x.off))['kind'], anyOf('off', 'house'));
+        s.spend(x.off);
+        expect(s.told, contains(x.id));
+        expect(offPhoto(s.album.last)['kind'], anyOf('off', 'house'));
+        done = true;
+      }
+      expect(done, isTrue, reason: x.id);
+    }
+  });
 
   test('翌年の始まり方が、1つだけ変わる', () {
     expect(_after(Off.rest).fatigue, 0);

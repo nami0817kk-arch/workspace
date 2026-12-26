@@ -304,7 +304,7 @@ void main() {
         await show(rich()
           ..slot = calendar.length
           ..toShow = 1
-          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
+          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.off ? 'rest_mother1:mother:false:-1' : k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
       await show(rich()
         ..slot = calendar.length
@@ -359,7 +359,7 @@ void main() {
             ..trophies = [for (var i = 0; i < 9; i++) calendar[i].$2.last.title]
             ..timeline = [(0, const Say('プロ初勝利', 'First win as a pro')), (130, const Say('優勝', 'Title'))]
             ..history = [for (var y = 0; y < 16; y++) [18 + y, max(3, 400 - y * 40), 40, 20, y ~/ 5, 90000]]
-            ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3)]
+            ..album = [for (final (i, k) in Snap.values.indexed) if (k != Snap.journey) Photo(k, 18 + i ~/ 2, i % 9, k.index.isEven ? 2 : null, const Say('あの日。', 'That day.'), base: i % 3, who: k == Snap.off ? 'back_any:mother:false:-1' : null)]
             ..sendoff = end == End.last ? 1 : 0
             ..farewell = end == End.last;
           if (end == End.last || end == End.injury) kept.ending = end;
@@ -377,6 +377,11 @@ void main() {
           if (kept!.ending == null) {
             expect(find.text('${Road.go.label}'), end == End.limit ? findsNothing : findsOneWidget);
             await tap(find.text('${Road.stop.label}'));
+            // いちばん近い人に伝えてから、引退の場面へ
+            while (kept!.talk != null) {
+              final talk = kept!.talk!, say = find.text('${talk.replies.first.say}'), over = find.text(tr('話を終える', 'End the talk'));
+              await tap([say, over].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byWidgetPredicate((w) => w is GestureDetector && w.behavior == HitTestBehavior.opaque && w.onTap != null).last);
+            }
           }
           expect(kept!.ending, end);
           if (end == End.last) await tap(find.byType(SideButton));
