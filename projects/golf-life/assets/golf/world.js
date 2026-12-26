@@ -6,7 +6,7 @@ const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true });
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .1, 2600);
 scene.fog = new T.Fog('#b4c6dc', 190, 1250);
-scene.add(new T.HemisphereLight('#bcd4f6', '#6f7f4c', 1.25));
+const dome = new T.HemisphereLight('#bcd4f6', '#6f7f4c', 1.25); scene.add(dome);
 const sun = new T.DirectionalLight('#fff1dc', 2.9);
 sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.002;
 Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 90 }); scene.add(sun, sun.target);

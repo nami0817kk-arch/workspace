@@ -117,6 +117,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final (won, lost) = life.duel(foe);
     return _page(const ['garden', 'sea', 'woods'][life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
       Text(cupNames[life.year], style: title(24)),
+      Text(skyLabel(life.now.sky), style: bold(14, turf)),
       const SizedBox(height: 4),
       Text(say(scenes[life.year].choices[life.said].after, life.female)),
       const SizedBox(height: 10),
@@ -165,13 +166,14 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   Widget _result() {
-    final r = life.results.last, won = Life.wonOf(r), y = life.now, after = cupAfter[life.year];
+    final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = cupAfter[life.year];
     return _page(won ? y.after.$1 : y.after.$2, height: .42, [
       Text(cupNames[life.year], style: small),
-      Text(won ? wonHeadline(life.year) : lostHeadline, style: title(34, won ? gold : ink)),
+      Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: title(34, won ? gold : ink)),
       Text(scoreLine(r[0], r[1], foeNames[y.foe]), style: bold(16)),
+      if (champion > 1) Text(championLabel(rivalsOf(life.year)[champion - 2]), style: small),
       const SizedBox(height: 10),
-      Text(say(won ? after.$1 : after.$2, life.female)),
+      Text(say(won ? after.$1 : champion == 1 ? after.$2 : cupOther[life.year], life.female)),
     ], [
       FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
     ]);
