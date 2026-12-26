@@ -420,7 +420,7 @@
   /* 走る列。引く人が先頭（右）、エースはいちばん後ろ */
   function pack(front) {
     const l = C.alive(r).filter(k => k !== front && k !== 'ace'); if (r.legs[front] > 0 && front !== 'ace') l.unshift(front); if (r.legs.ace > 0) l[front === 'ace' ? 'unshift' : 'push']('ace');
-    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]); e.dataset.k = k; $('pack').append(e); }
+    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]), w = el('span'), i = e.firstChild; i.style.animationDelay = -.23 * $('pack').childElementCount + 's'; w.style.animationDelay = -.37 * $('pack').childElementCount + 's'; w.append(i); e.append(w); e.dataset.k = k; $('pack').append(e); }
     for (const e of $('pack').children) { const i = l.indexOf(e.dataset.k); e.classList.toggle('out', i < 0); if (i >= 0) { e.style.left = 50 + (l.length - 1) * 8.5 - i * 17 + '%'; e.style.zIndex = 9 - i; } }
   }
   function where(d = 0) {
@@ -452,6 +452,9 @@
     showRace(); $('race').classList.add('run'); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); if (!r.last) { drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); } const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.last ? r.legs : r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
     await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); km = to; lag = g1; where(d);
   }
+  /* 区間ごとの景色（way.js の KIND） */
+  const LAND = { 川沿いの横風: 'river', 濡れた市街地: 'town', にらみ合い: 'town', '1つ目の峠': 'forest', 最後の峠の入り口: 'forest', 砂の浮いた下り: 'down', 最後の登り: 'last' }; let land = {};
+  const sight = () => !race || !r || r.last || !r.ab || $('race').hidden || $('race').classList.contains('film') ? null : { ...land, id: r.no + r.ti, race, ab: r.ab, season: C.month(s.t) === 3 ? 'spring' : season(C.month(s.t)), run: $('race').classList.contains('run'), pos: r.pos, us: C.US, color: R.COLOR, alone: r.alone, left: race.km - km };
   function openRace() { $('race').classList.remove('solo', 'film'); show('race'); for (const k of ['road', 'log', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; cruising = ''; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
   /* 開き直して同じ場面から始めるとき、レースの画面を出し直す */
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm('race'); openRace(); } }
@@ -526,7 +529,7 @@
     race = R.RACES[id]; const pre = C.survey(s, id, rng), [, line, gear] = await input(() => lineup(id, pre)); if (!C.GEAR[gear]) must([], 0); r = C.start(s, id, line, rng, pre, gear); km = lag = 0; const n = r.beats.length;
     if (race.big) {
       await say(id === 'nat' ? 'camp' : season(C.month(s.t)), 'mori', [ENV[r.env] || '空は晴れ。風は、少しだけ。', '「無線、つながってます。…監督、みんなを、お願いします」']);
-      const scenery = (b, no) => { r.no = no; r.ti = b.ti; r.ab = b.ab; if (!replay()) { showRace(); $('race').dataset.ab = b.ab; $('far').style.backgroundImage = `url(far_${{ '川沿いの横風': 'river', '向かい風の直線': 'river', '濡れた市街地': 'town', 'にらみ合い': 'town', '最後の登り': 'top', '砂の浮いた下り': 'top' }[b.ti] || (b.ab === 'climb' || b.ab === 'tech' ? 'cedar' : 'river')}.webp)`; $('view').style.backgroundImage = `url(bg_${b.ab === 'climb' && id === 'nat' ? 'alps' : b.env === 'rain' ? 'town' : b.ab === 'climb' || b.ab === 'tech' ? 'pass' : b.ab === 'sprint' ? 'town' : { spring: 'spring', autumn: 'autumn', winter: 'winter' }[season(C.month(s.t))] || 'town'}.jpg)`; redraw(); } };
+      const scenery = (b, no) => { r.no = no; r.ti = b.ti; r.ab = b.ab; land = { kind: LAND[b.ti] || 'paddy', env: b.env || r.env, sand: b.ti === '砂の浮いた下り', wind: b.wind }; if (!replay()) { showRace(); $('race').dataset.ab = b.ab; redraw(); } };
       r.no = 1; r.ti = r.beats[0].ti; if (!replay()) { Snd.bgm('race'); openRace(); } let film = 0; const told = new Set();
       for (const [i, b] of r.beats.entries()) {
         const w = C.enter(r, rng), end = (race.km - 5) * (i + 1) / n; scenery(b, i + 1); if (w) await log(call(w.id) + 'が水を取りに下がり、抱えて戻ってきた。' + call(w.to) + 'の脚 +12', 'tip'); 
@@ -655,6 +658,7 @@
   }
   (async () => {
     setTimeout(() => window.Scene3D.make($('gl'), $('fx')).then(x => { scene = x; }, e => console.error(e)), 60); // 題名を先に出してから3Dを用意する
+    window.Way.start(sight);
     window.touge = { get s() { return s; }, get scene() { return scene; }, get race() { return race; }, get r() { return r; } }; // 点検用
     let saved = null; try { saved = JSON.parse(await readSave() || 'null'); if (saved && saved.meta) Object.assign(meta, { bgm: saved.meta.bgm ?? 1, se: saved.meta.se ?? 1, n: saved.v >= 7 ? saved.meta.n : 0, fast: saved.meta.fast, saw: saved.meta.saw }); if (saved && (saved.v !== VER || !saved.s)) saved = null; } catch (e) { console.error(e); saved = null; } // 版が違えば、設定だけ引き継ぐ
     Snd.set(meta);

@@ -146,7 +146,7 @@ em{font-style:normal;font-size:11px;background:var(--sun);color:#2a1200;border-r
 .sect{display:flex;gap:4px;margin:6px 0}.sect span{flex:1;text-align:center;background:#e4eeea;border-radius:2px;font:800 12.5px/2 var(--disp);white-space:nowrap;letter-spacing:-.06em}.sect .q{background:#cfd8d5;color:var(--soft)}.sect .hit{background:var(--sun);color:#2a1200}
 .note{display:flex;align-items:center;flex-wrap:nowrap;min-height:42px}.voice{margin-left:auto;flex:none;background:var(--pick);border:2px solid var(--sun);border-radius:2px;padding:3px 10px;font:800 14px/1.3 var(--disp);min-height:42px}.voice small{display:block;font:600 11.5px/1.2 var(--body)}.loud{margin-left:auto;font-weight:800;color:#0c6b5c}
 /* 大会の画面（team）：列の絵と道の図、5人の札、走り方。film のときは3Dだけ */
-#race.team{--dk:384px}#race.team:not(.film) canvas,#race.team #log,#race.film .wind,#race.film #pack,#race.film #now,#race.film #duo{display:none}#race:not(.team) .wind,#race:not(.team) #pack{display:none}
+#race.team{--dk:384px}#race.team:not(.film) #gl,#race.team:not(.film) #fx,#race.team #log,#race.film .wind,#race.film #pack,#race.film #now,#race.film #duo{display:none}#race:not(.team) .wind,#race:not(.team) #pack{display:none}
 #pack{position:absolute;left:0;right:0;bottom:-3px;height:min(33vw,24vh,170px)}#pack .ride{height:100%;aspect-ratio:1;bottom:0;transform:translateX(-50%) scaleX(-1);transition:left .8s,opacity .8s}#pack .ride.out{left:-30%!important;opacity:0}#race[data-ab=climb] #pack{transform:rotate(-5deg)}#race[data-ab=tech] #pack{transform:rotate(4deg)}
 .wind{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:repeating-linear-gradient(90deg,#fff0 0 80px,#fff9 90px 200px,#fff0 210px 330px) 0 0/340px 100%;-webkit-mask:repeating-linear-gradient(#0000 0 37px,#000 37px 39px,#0000 39px 83px);mask:repeating-linear-gradient(#0000 0 37px,#000 37px 39px,#0000 39px 83px)}.run .wind{opacity:.9;animation:back .45s linear infinite}@keyframes back{to{background-position:-340px 0}}
 #now{position:absolute;z-index:2;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 98px);background:var(--ink);color:#fff;border-radius:2px;padding:8px 13px;font-size:15px;line-height:1.5}#now.good{background:var(--teal)}#now.bad{background:#7c3b35}#now.tip{background:var(--pick);color:var(--ink);border:2px solid var(--sun)}
@@ -265,7 +265,7 @@ summary{color:#111}h2{border-left:9px solid var(--sun);padding-left:10px}.top h2
 #race.team{--dk:362px}#race.team #ask{flex:1 1 0;min-height:0}#race #view{border-bottom:5px solid #111}#race.team .wind{opacity:.55}#race.team .run .wind,#race.team.run .wind{opacity:1}
 #race.team #view::before{content:"";position:absolute;inset:0;background:var(--dot),linear-gradient(#fff8,#fff1 60%)}
 #race.team .at{position:relative;z-index:0;background:none;border-radius:0;margin-left:-12px;padding:6px 26px 7px 14px;font:800 21px/1.25 var(--disp)}#race.team .at::before{content:"";position:absolute;inset:0;z-index:-1;background:#111;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}#race.team .at small{color:#ddd}
-#race.team .gapb{background:none;border-radius:0;padding:0;font-weight:800;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 5px #fff}#race.team .gapb b{font-size:46px;line-height:.98;color:#fff;-webkit-text-stroke:8px #111;paint-order:stroke fill;text-shadow:none;transform:skewX(-8deg);padding:0 3px;margin:4px 0 3px}#race.team .gapb.lead b{color:var(--sun)}
+#race.team .gapb{background:none;border-radius:0;padding:0;font-weight:800;font-size:13px;color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke fill}#race.team .gapb .to{color:#ffb9ac}#race.team .gapb b{font-size:46px;line-height:.98;color:#fff;-webkit-text-stroke:8px #111;paint-order:stroke fill;text-shadow:none;transform:skewX(-8deg);padding:0 3px;margin:4px 0 3px}#race.team .gapb.lead b{color:var(--sun)}
 #race.team #now{left:0;right:auto;max-width:calc(100% - 26px);top:auto;bottom:min(35vw,25vh,178px);background:#fff;color:#111;border:3px solid #111;border-left:0;border-radius:0;padding:7px 14px}#race.team #now.good{background:#ffe08a}#race.team #now.bad{background:#111;color:#fff}
 #race #road{background:var(--dot),#eee;border-top:0;border-bottom:4px solid #111;color:#111}#race .lane{background-image:repeating-linear-gradient(90deg,#999 0 26px,#0000 26px 46px)}#race.team .gp{color:#111}#race.team .gp b{border:2px solid #111;border-radius:0}#race #road .hill{border-radius:0;background:#fff;border:2px solid #111}#race #road .hill path{fill:#111}
 #race.team #tip{border-color:#111;border-radius:16px}#race.team #tip::after{border-top-color:#111}
@@ -289,17 +289,13 @@ ruby{ruby-align:center;font:800 1em/1.1 var(--disp)}rt{font-size:.5em;letter-spa
 .crew p{flex:1}.fast{flex:none;border:2px solid #111;background:#fff;font:800 12.5px/1.2 var(--disp);min-height:40px;padding:0 9px}
 #race.solo #view::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 46% 74%,#0000 18%,#000c 62%);pointer-events:none}#race.solo #pack{height:min(52vw,34vh,260px)}#race.solo #road{filter:grayscale(1) brightness(.55)}#race.solo #view .hd{z-index:2}#race.solo #squad{opacity:.35}#race.film #view::after{display:none}
 .cut img{position:absolute;right:0;top:0;width:44%}
-/* 大会の道：真横から見る。#far=遠くの景色（ゆっくり流れる） #way=ガードレールと道（速く流れる）。登り下りは #world ごと傾ける */
-#far,#world,#way{position:absolute;left:0;right:0}#race:not(.team) #far,#race:not(.team) #way,#race.film #far,#race.film #world{display:none}
-#race.team #view{background:#bfe3f5!important;transition:flex-basis .3s}#race.team #view::before{background:none}
-#far{top:0;bottom:66px;background:0 100%/auto 100% repeat-x}#race[data-ab=climb] #far,#race[data-ab=tech] #far{bottom:36px}
-#world{top:0;bottom:0;transform-origin:50% 88%}#race[data-ab=climb] #world{transform:rotate(-6deg)}#race[data-ab=tech] #world{transform:rotate(6deg)}#race.team #pack{transform:none;bottom:24px;height:min(38vw,190px)}
-#way{left:-15%;right:-15%;bottom:-70px;height:170px;background:linear-gradient(#fff 0 7px,#c9ced3 7px 13px,#111 13px 16px,#0000 16px) 0 0/100% 16px no-repeat,repeating-linear-gradient(90deg,#111 0 3px,#dfe3e6 3px 11px,#111 11px 14px,#0000 14px 120px) 0 13px/120px 17px repeat-x,linear-gradient(#5f9a4c 0 9px,#111 9px 12px,#8d939b 12px 22px,#fff 22px 26px,#6f757e 26px) 0 27px/100% 100% no-repeat;border-top:3px solid #111}
-#way::after{content:"";position:absolute;left:0;right:0;top:92px;height:7px;background:repeating-linear-gradient(90deg,#fff 0 70px,#0000 70px 160px)}
-.run #far{animation:far 14s linear infinite}@keyframes far{to{background-position:-900px 100%}}.run #way{animation:way .5s linear infinite}@keyframes way{to{background-position:0 0,-120px 13px,0 27px}}.run #way::after{animation:dash .4s linear infinite}@keyframes dash{to{background-position:-160px 0}}
+/* 大会の道：真横から見る。#way=後ろの絵 #pack=部員5人 #near=手前の絵（描くのは way.js） */
+#way,#near{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#race:not(.team) #way,#race:not(.team) #near,#race.film #way,#race.film #near{display:none!important}#race.team:not(.film) #way,#race.team:not(.film) #near{display:block}
+#race.team #view{background:#bfe3f5!important;transition:flex-basis .3s}#race.team #view::before{background:none}#race.team .wind{display:none}
+#race.team #pack{transform-origin:50% calc(100% - 8px);bottom:30px;height:min(34vw,170px)}#pack .ride{overflow:visible}#pack .ride>span{display:block;height:100%;overflow:hidden}#pack .ride::before{content:"";position:absolute;left:4%;right:4%;bottom:-1%;height:9%;border-radius:50%;background:#0a141e66}#pack .ride>span{position:relative;animation:bob .9s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-1.5px)}}
 #race.team #deck{height:auto}#race.team #ask{flex:none}#race.team #now{position:static;max-width:none;border:3px solid #111;margin:0;font-size:15.5px;min-height:54px;display:flex;align-items:center}#race.team #now[hidden]{display:none}#race.team #deck:has(.ways) #now{min-height:0;border:0;padding:0 2px;font-size:14px;background:none;color:#111}
 .rankup{top:44%}
-@media (max-height:700px){#month.one{--ft:404px}#race.team #road{height:116px}#race.team #road .hill{height:16px}#race.team .at strong{font-size:21px}.rankup b{font-size:40px}.hand span{font-size:12px;letter-spacing:-.07em}#race.team{--dk:330px}#race.team .men .fc{height:44px}#race.team #pack{height:25vw}#race.team .gapb b{font-size:36px}.go{padding:9px 8px;font-size:17px;min-height:48px}#month .ft{padding-top:15px}#month .word .fc{width:38px;height:38px}#duo b{bottom:48px;font-size:31px}#duo p{right:4%;bottom:8px;font-size:13.5px;padding:4px 10px}}
+@media (max-height:700px){#month.one{--ft:404px}#race.team #road{height:116px}#race.team #road .hill{height:16px}#race.team .at strong{font-size:21px}.rankup b{font-size:40px}.hand span{font-size:12px;letter-spacing:-.07em}#race.team{--dk:330px}#race.team .men .fc{height:44px}#race.team:not(.solo) #pack{height:23vw}#race.team .gapb b{font-size:36px}.go{padding:9px 8px;font-size:17px;min-height:48px}#month .ft{padding-top:15px}#month .word .fc{width:38px;height:38px}#duo b{bottom:48px;font-size:31px}#duo p{right:4%;bottom:8px;font-size:13.5px;padding:4px 10px}}
 @media (prefers-reduced-motion:reduce){.cut.on{transition:none}#flash{animation:none}*{animation:none!important}}
 </style>
 </head>
@@ -316,7 +312,7 @@ ruby{ruby-align:center;font:800 1em/1.1 var(--disp)}rt{font-size:.5em;letter-spa
   <div id="view"><canvas id="gl"></canvas><canvas id="fx"></canvas>
     <div class="cut" id="cutH"><i></i><b></b></div><div class="cut r" id="cutR"><i></i><b></b></div><div class="cut" id="cutA"><i></i><b></b></div>
     <div class="top"><div class="hud"><b id="left"></b><span id="gap"></span></div></div><div class="btm"><div id="say" aria-live="polite"></div><div id="cams"></div></div>
-    <div class="hd"><span class="pill" id="rk"></span><span class="pill s" id="rkm"></span></div><div id="tip" role="status" hidden></div><div id="far"></div><div class="wind"></div><div id="world"><div id="way"></div><div id="pack"></div></div><div id="duo" hidden></div></div>
+    <div class="hd"><span class="pill" id="rk"></span><span class="pill s" id="rkm"></span></div><div id="tip" role="status" hidden></div><canvas id="way"></canvas><div class="wind"></div><div id="pack"></div><canvas id="near"></canvas><div id="duo" hidden></div></div>
   <div id="road"></div>
   <div id="deck"><div id="log" aria-live="polite"></div><div id="ask"></div><div id="squad"></div><p id="now" aria-live="polite" hidden></p></div>
 </section>
@@ -332,6 +328,7 @@ ruby{ruby-align:center;font:800 1em/1.1 var(--disp)}rt{font-size:.5em;letter-spa
 <script src="core.js"></script>
 <script src="sound.js"></script>
 <script src="scene.js"></script>
+<script src="way.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
