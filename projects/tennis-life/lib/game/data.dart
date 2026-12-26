@@ -179,7 +179,10 @@ enum Turn { serving, receiving, any }
 
 /// 勝負どころの場面。座標はコートの真ん中が (0, 0)、下が自分で単位はメートル。
 class Scene {
-  const Scene(this.turn, this.text, this.me, this.foe, this.options, this.edge);
+  const Scene(this.turn, this.text, this.me, this.foe, this.options, this.edge, {this.second = false, this.long = false});
+
+  /// 1本目のサーブを外したあとか。長い打ち合いのあとか。
+  final bool second, long;
   final Turn turn;
   final Say text;
   final (double, double) me, foe;
@@ -197,7 +200,7 @@ const scenes = [
   Scene(Turn.any, Say('相手はベースラインのはるか後ろ。息が上がっている。', 'They stand far behind the baseline, breathing hard.'),
       (-1.2, 11.8), (0.4, -14.6), [Shot.drop, Shot.rally, Shot.cross], [8, 3, -5]),
   Scene(Turn.any, Say('長い打ち合い。バックハンドの引っぱり合いが続く。', 'A long exchange, backhand to backhand.'),
-      (-3.0, 12.2), (3.0, -12.2), [Shot.backLine, Shot.rally, Shot.line], [4, 3, -3]),
+      (-3.0, 12.2), (3.0, -12.2), [Shot.backLine, Shot.rally, Shot.line], [4, 3, -3], long: true),
   Scene(Turn.any, Say('相手が前に出てきた。迷うひまはない。', 'They charge the net. No time to think.'),
       (1.8, 12.4), (0.2, -3.2), [Shot.line, Shot.lob, Shot.backLine], [2, 5, 1]),
   Scene(Turn.any, Say('真ん中に入った打ちごろの球。相手は少しだけ右へ動いた。', 'A sitter in the middle. They edge to the right.'),
@@ -207,13 +210,13 @@ const scenes = [
   Scene(Turn.serving, Say('自分のサーブ。相手は一歩前に出て、強気に待っている。', 'Your serve. They creep forward, ready to pounce.'),
       (-1.0, 12.2), (3.0, -10.8), [Shot.spinServe, Shot.bigServe, Shot.serveVolley], [5, 1, -3]),
   Scene(Turn.serving, Say('最初のサーブを外した。二本目は甘くなりやすい。', 'First serve missed. The second must not sit up.'),
-      (1.0, 12.2), (-2.8, -11.4), [Shot.spinServe, Shot.serveVolley, Shot.bigServe], [4, 0, -6]),
+      (1.0, 12.2), (-2.8, -11.4), [Shot.spinServe, Shot.serveVolley, Shot.bigServe], [4, 0, -6], second: true),
   Scene(Turn.receiving, Say('相手のサーブ。トスがいつもより低い。', 'Their serve. The toss is lower than usual.'),
       (-3.2, 12.2), (1.0, -12.2), [Shot.attackReturn, Shot.blockReturn, Shot.approach], [5, 1, -3]),
   Scene(Turn.receiving, Say('相手のサーブ。この試合いちばんの速い球が続いている。', 'Their serve. The fastest balls of the match keep coming.'),
       (3.2, 13.2), (-1.0, -12.2), [Shot.blockReturn, Shot.attackReturn, Shot.lob], [5, -5, 1]),
   Scene(Turn.receiving, Say('相手の二本目のサーブ。球が弱い。', 'Their second serve sits up.'),
-      (-2.8, 11.0), (1.0, -12.2), [Shot.attackReturn, Shot.approach, Shot.blockReturn], [6, 4, 0]),
+      (-2.8, 11.0), (1.0, -12.2), [Shot.attackReturn, Shot.approach, Shot.blockReturn], [6, 4, 0], second: true),
 ];
 
 /// 練習の節目で「できるようになる」打ち方。能力ごとに2段あり、どちらを覚えるかはコーチと才能で分かれる。

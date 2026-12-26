@@ -3,32 +3,122 @@ import 'dart:math';
 import '../l10n.dart';
 import 'data.dart';
 
-/// 最後の1打の終わり方。[on] はまだ続く。
+/// 1打の終わり方。[on] はまだ続く。1本目のサーブだけは、[net] か [long] でも2本目へ続く。
 enum End { on, into, net, long }
 
 /// 打ち合いの1打。どこへ飛ぶかは見せる側（tool/match3d/main.js）が決める。
 class Stroke {
-  const Stroke(this.text, {required this.mine, this.end = End.on});
+  const Stroke(this.text, {required this.mine, this.end = End.on, this.serve = false});
   final Say text;
-  final bool mine;
+  final bool mine, serve;
   final End end;
+
+  Map<String, Object> get json => {'text': '$text', 'mine': mine, 'end': end.name, 'serve': serve};
 }
 
-/// 勝負どころの決着までの3〜4打。粘る打ち方は相手の1打で終わり、ほかは自分の1打で終わる。
-List<Stroke> rallyOf(Shot shot, bool won, Random rng) {
-  T pick<T>(List<T> from) => from[rng.nextInt(from.length)];
-  final power = shot.style == Style.power;
-  return [
-    Stroke(_opening(shot), mine: true),
-    Stroke(pick(_replies), mine: false),
-    if (shot.style == Style.grinder) ...[
-      Stroke(pick(_again), mine: true),
-      won ? Stroke(pick(_foeMiss), mine: false, end: End.net) : Stroke(pick(_foeWinner), mine: false, end: End.into),
-    ] else
-      won
-          ? Stroke(_finish(shot, pick), mine: true, end: End.into)
-          : Stroke(pick(power ? _long : _netted), mine: true, end: power ? End.long : End.net),
-  ];
+/// サーブで始まる打ち方。静かな深呼吸は、自分のサーブならサーブとして打つ。
+const serveShots = {Shot.bigServe, Shot.spinServe, Shot.serveVolley, Shot.untouchable, Shot.deepBreath};
+
+/// 選んだ打ち方から決着まで。決めにいく打ち方の多くは、その1打で終わる。
+/// 自分のサーブの場面だけサーブから始まる。[second] なら、もう外せない2本目。
+List<Stroke> rallyOf(Shot shot, bool won, Random rng, {Turn turn = Turn.any, bool second = false}) {
+  if (turn == Turn.serving) {
+    return serveShots.contains(shot) ? _serving(shot, won, rng, second) : [_plainServe, Stroke(_pick(rng, _replies), mine: false), ..._hitting(shot, won, rng)];
+  }
+  return _hitting(shot, won, rng);
+}
+
+T _pick<T>(Random rng, List<T> from) => from[rng.nextInt(from.length)];
+
+const _plainServe = Stroke(Say('サーブを入れて、打ち合いへ。', 'The serve goes in and the rally begins.'), mine: true, serve: true);
+const _secondServe = Stroke(Say('二本目は、入れにいくしかない。', 'The second one simply has to go in.'), mine: true, serve: true);
+
+List<Stroke> _serving(Shot shot, bool won, Random rng, bool second) {
+  final r = rng.nextDouble(), serve = Stroke(_opening(shot), mine: true, serve: true);
+  final reply = Stroke(_pick(rng, _replies), mine: false), beaten = Stroke(_pick(rng, _returned), mine: false, end: End.into);
+  final fast = shot == Shot.bigServe;
+  if (shot == Shot.serveVolley) {
+    if (won) return [serve, reply, Stroke(_pick(rng, _volleys), mine: true, end: End.into)];
+    return r < .7
+        ? [serve, Stroke(_pick(rng, _passed), mine: false, end: End.into)]
+        : [serve, reply, Stroke(_pick(rng, _netted), mine: true, end: End.net)];
+  }
+  if (won) {
+    if (shot.signature || (fast && r < .65)) return [Stroke(_pick(rng, _aces), mine: true, serve: true, end: End.into)];
+    if (fast || r < .5) return [serve, Stroke(_pick(rng, _returnMiss), mine: false, end: End.net)];
+    return [serve, reply, Stroke(_pick(rng, _finishes), mine: true, end: End.into)];
+  }
+  if (!shot.signature && r < (fast ? .5 : .25)) {
+    final miss = Stroke(second ? const Say('入らない。ダブルフォルト……', 'Out. Double fault…') : const Say('わずかに外れた。フォルト。', 'Just out. Fault.'), mine: true, serve: true, end: fast ? End.long : End.net);
+    return second ? [miss] : [miss, _secondServe, beaten];
+  }
+  return r < .75 ? [serve, beaten] : [serve, reply, Stroke(_pick(rng, _netted), mine: true, end: End.net)];
+}
+
+List<Stroke> _hitting(Shot shot, bool won, Random rng) {
+  final r = rng.nextDouble(), open = Stroke(_opening(shot), mine: true);
+  Stroke reply() => Stroke(_pick(rng, _replies), mine: false);
+  Stroke again() => Stroke(_pick(rng, _again), mine: true);
+  final direct = Stroke(_finish(shot, rng), mine: true, end: End.into);
+  final foeMiss = Stroke(_pick(rng, _foeMiss), mine: false, end: End.net), foeWinner = Stroke(_pick(rng, _foeWinner), mine: false, end: End.into);
+  switch (shot) {
+    // 粘る。どちらかが先に崩れるまで続く
+    case Shot.lob when won && r < .4:
+      return [direct];
+    case Shot.rally || Shot.blockReturn || Shot.lob || Shot.twentyBalls:
+      final long = [open, reply(), again(), if (shot == Shot.twentyBalls) ...[reply(), again()]];
+      return won
+          ? [...long, foeMiss]
+          : r < .5
+              ? [...long, foeWinner]
+              : [...long.take(long.length - 1), Stroke(_pick(rng, _netted), mine: true, end: End.net)];
+    // 前へ出て、次のボレーで決める
+    case Shot.approach:
+      if (won) return [open, reply(), Stroke(_pick(rng, _volleys), mine: true, end: End.into)];
+      return r < .65 ? [open, Stroke(_pick(rng, _passed), mine: false, end: End.into)] : [open, reply(), Stroke(_pick(rng, _netted), mine: true, end: End.net)];
+    // 決めにいく
+    default:
+      if (won) {
+        if (shot.signature || r < .7) return [direct];
+        return r < .85 ? [open, foeMiss] : [open, reply(), Stroke(_pick(rng, _finishes), mine: true, end: End.into)];
+      }
+      final wide = shot.style == Style.power;
+      return r < .6 ? [Stroke(_pick(rng, wide ? _long : _netted), mine: true, end: wide ? End.long : End.net)] : [open, foeWinner];
+  }
+}
+
+/// 勝負どころ以外の、ふつうの1点。必ずサーブから始まる。文は出さない。
+List<Stroke> pointOf(bool won, bool server, Random rng) {
+  const none = Say('', '');
+  Stroke serve([End end = End.on]) => Stroke(none, mine: server, end: end, serve: true);
+  End miss() => rng.nextBool() ? End.net : End.long;
+  final r = rng.nextDouble();
+  if (won == server && r < .1) return [serve(End.into)];
+  if (won == server && r < .35) return [serve(), Stroke(none, mine: !server, end: miss())];
+  if (won != server && r < .08) return [serve(miss()), serve(miss())];
+  final list = [if (rng.nextDouble() < .15) serve(miss()), serve()];
+  // 決めた側が打つか、負けた側が外すか。その人の番で終わるまで続ける
+  final winner = rng.nextBool(), last = winner ? won : !won, extra = rng.nextInt(3);
+  var turn = !server;
+  for (var i = 0; i < extra || turn != last; i++, turn = !turn) {
+    list.add(Stroke(none, mine: turn));
+  }
+  return list..add(Stroke(none, mine: last, end: winner ? End.into : miss()));
+}
+
+/// ふつうの1点が終わったあとのひとこと。
+Say callOf(List<Stroke> s) {
+  final e = s.last;
+  return switch ((e.serve, e.end == End.into, e.mine)) {
+    (true, true, true) => const Say('エース！', 'Ace!'),
+    (true, true, false) => const Say('エースを取られた。', 'They serve an ace.'),
+    (true, false, true) => const Say('ダブルフォルト……', 'Double fault…'),
+    (true, false, false) => const Say('相手のダブルフォルト。', 'They double-fault.'),
+    (false, true, true) => const Say('打ち抜いた。', 'You hit through them.'),
+    (false, true, false) => const Say('打ち抜かれた。', 'They hit a winner.'),
+    (false, false, true) => const Say('先にミスが出た。', 'You miss first.'),
+    (false, false, false) => const Say('相手がミスをした。', 'They miss.'),
+  };
 }
 
 Say _opening(Shot s) => switch (s) {
@@ -87,11 +177,40 @@ const _netted = [
   Say('ラケットの端に当たり、ネットへ……', 'Off the frame and into the net…'),
 ];
 
-Say _finish(Shot s, Say Function(List<Say>) pick) => switch (s) {
+const _aces = [
+  Say('エース！ 相手は一歩も動けない！', 'Ace! They cannot even move!'),
+  Say('角に突き刺さった。エース！', 'Right in the corner. Ace!'),
+];
+
+const _returnMiss = [
+  Say('速さに押されて、返球がネットにかかった！', 'Rushed by the pace, the return hits the net!'),
+  Say('返すだけで精いっぱい。ネットに落ちた！', 'They barely reach it. Into the net!'),
+];
+
+const _returned = [
+  Say('踏み込んだ返球に、打ち抜かれた……', 'They step in and the return flies past…'),
+  Say('待たれていた。返球が足もとを抜ける……', 'They were waiting. The return is past you…'),
+];
+
+const _volleys = [
+  Say('前で待っていた。ボレーで決めた！', 'Waiting at the net, you put the volley away!'),
+  Say('浮いた球を、ネットぎわで押し込んだ！', 'It floats, and you punch it away!'),
+];
+
+const _passed = [
+  Say('前に出た横を、抜かれた……', 'They pass you at the net…'),
+  Say('足もとから、すれすれを通された……', 'Threaded past you by inches…'),
+];
+
+const _finishes = [
+  Say('ライン際に落ちた！', 'It lands on the line!'),
+  Say('相手は一歩も動けない！', 'They cannot even move!'),
+  Say('空いたコートに決めた！', 'Put away into the open court!'),
+];
+
+Say _finish(Shot s, Random rng) => switch (s) {
       Shot.drop || Shot.fingertip => const Say('ネットの向こうに、そっと落ちた！', 'It dies just over the net!'),
-      _ => pick(const [
-          Say('ライン際に落ちた！', 'It lands on the line!'),
-          Say('相手は一歩も動けない！', 'They cannot even move!'),
-          Say('空いたコートに決めた！', 'Put away into the open court!'),
-        ]),
+      Shot.lob => const Say('追いつけない。ベースラインの内側に落ちた！', 'They cannot get back. It drops just inside the baseline!'),
+      Shot.attackReturn || Shot.stepIn => const Say('返球がそのまま抜けた！ リターンエース！', 'Straight past them! A return winner!'),
+      _ => _pick(rng, _finishes),
     };
