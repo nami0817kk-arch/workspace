@@ -192,6 +192,9 @@ class Life {
   /// 立体の試合に渡す設定。
   Map<String, Object?> match() => {
         'holes': now.holes,
+        // 風の強さの上限（m/秒）と、足元の傾きの効き方。小さいうちは弱い。measure.js も同じ式で測る
+        'wind': 2 + .6 * year,
+        'lean': .3 + .09 * year,
         'me': {
           'pow': power,
           'tight': 1 + .1 * grown[1],

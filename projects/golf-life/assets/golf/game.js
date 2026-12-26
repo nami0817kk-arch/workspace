@@ -26,14 +26,14 @@ const placeFlag = () => flag.position.set(pin[0], height(...pin), -pin[1]);
 const swap = t => { Object.assign(P[turn], { b, shots }); turn = t; ({ b, shots } = P[t]); };
 
 function setUp(i) { // 旗と風と球を置く
-  buildHole(i); pin = PINS[(Math.random() * PINS.length) | 0]; const a = Math.random() * 6.3, w = Math.random() * 5; wind = [sin(a) * w, cos(a) * w];
+  buildHole(i); pin = PINS[(Math.random() * PINS.length) | 0]; const a = Math.random() * 6.3, w = Math.random() * (cfg.wind ?? 5); wind = [sin(a) * w, cos(a) * w];
   P = [0, 1].map(() => ({ b: { x: 0, f: 0, y: height(0, 0) }, shots: 0, done: false })); turn = 0; ({ b, shots } = P[0]); snap = true; s = null;
 }
 setUp(0); placeFlag();
 const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 function play(c) {
-  cfg = c; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '158px' : '100px');
+  cfg = c; LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '158px' : '100px');
   cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true };
   c.card.forEach((h, i) => { if (i >= 3) cup.order.push(extra(i)); cup.sum = cup.sum.map((v, p) => v + h[p] - HOLES[cup.order[i]].par); });
   run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
@@ -51,15 +51,21 @@ function startHole() {
   foeHot = false; later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); });
 }
 function ready() {
-  mode = 'aim'; hot = null; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
+  mode = 'aim'; $('data').hidden = true; dent.visible = divot.visible = false; hot = null; s = null; sw = null; show = null; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
   const d = dPin();
   if (lie() === 'green') club = PUTT; else { club = 6; const want = !shots && PAR > 3 ? 999 : d + (height(...pin) - b.y) * .8; while (club > 0 && reach(club) < want && can(club - 1)) club--; }
   base = shots ? dirOf(...pin) : PAR === 3 ? dirOf(...pin) : dirOf(...HOLE.aim);
   if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); later(fast ? 60 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big(), done: false }; mode = 'swing'; }); }); return; }
   spinUI(); hud(); drawMap(b, pin, null, foe());
-  hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : !shots ? '画面を下へ引いて、輪が重なったら離す' : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。飛びにくく、輪の合う間が短い', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
+  hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : !shots ? '画面を下へ引いて、輪が重なったら離す' : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。回転がかからず、止まりにくい', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
+  { const t = leanText(), h = $('hint'); if (t) h.textContent += (h.textContent && '\n') + t; }
 }
 const big = () => .8 + .025 * (players[turn].lv?.[0] ?? 8); // 飛距離が伸びるほど、大きく振る
+// 足元の傾き。いちばん効くものを1つ、ひと言で
+function leanText() {
+  if (lie() === 'tee' || club === PUTT) return ''; const [nx, nf] = slope(b.x, b.f), toe = (nx * cos(base) - nf * sin(base)) * LEAN, rise = (nx * sin(base) + nf * cos(base)) * LEAN;
+  if (max(abs(toe), abs(rise)) < .045) return ''; return abs(toe) >= abs(rise) ? toe > 0 ? 'つま先上がり：左へ曲がる' : 'つま先下がり：右へ曲がる' : rise > 0 ? 'のぼり坂：高く上がる' : 'くだり坂：低く出る';
+}
 const strength = () => drag ? clamp((drag.y - drag.y0 - 14) / min(H * .24, 200), 0, 1) : 0;
 const aimA = () => base + (drag ? clamp((drag.x0 - drag.x) / W, -1, 1) * (club === PUTT ? .7 : .9) : 0);
 // 輪。1150ミリ秒で縮み、その78%のところで重なる
@@ -76,13 +82,15 @@ function strike() {
   tailPts = [ball.position.clone()]; tailColor.set(on ? '#ff8a2b' : turn ? '#8fd8ff' : q ? ['#ffffff', '#b9f5c4', '#7fe3ff', '#d9a8ff'][[3, 5, 7].filter(n => (cfg.me.lv?.[0] ?? 0) >= n).length] : '#ffd84a'); mode = 'fly'; trailWet = [{ ...b }]; cq = 0; hud();
   if (!q) { if (!turn) { freeze = .075; navigator.vibrate?.(18); } spinKick = 1; burst(b.x, b.y + .1, b.f, '#ffd84a', 16, 3.2, .05); }
   if (on) { spinKick = 2.4; burst(b.x, b.y + .2, b.f, '#ff8a2b', 46, 5, .035, 2); }
+  $('data').hidden = putt; if (!putt) $('data').innerHTML = `<tr><td>球の速さ<td>${round(s.v0 * 3.29)}<td>km/h</tr><tr><td>角度<td>${round(s.th / deg)}<td>度</tr><tr><td>回転<td>${round(s.w / BALL * 9.55 / 10) * 10}<td>/分</tr><tr><td>高さ<td id="top">0<td>ヤード</tr>`;
+  if (!putt && L !== 'tee' && L !== 'sand') mark(divot, b.x + sin(sw.a) * .25, b.f + cos(sw.a) * .25);
   if (!putt && L !== 'tee') burst(b.x, b.y, b.f, L === 'sand' ? '#f7e6b4' : '#5aa53f', 12, 2.6, .06);
   if (on) say(who(on.name + '！'), '', 'ult'); else if (lost) say('不発', '輪を、大きく外した'); else if (!turn && (!putt || !q)) say(QUALITY[q].name, '', q ? '' : 'gold');
 }
 const who = t => turn ? cfg.foe.name + '　' + t : t, wait = (ms, f) => later(turn ? fast ? 250 : ms * .6 : ms, f);
 function event(e) {
   const g = surf(s.x, s.f);
-  if (e === 'bounce') { snd('land', g); if (s.hops < 3) burst(s.x, s.y, s.f, g === 'sand' ? '#f7e6b4' : '#bfe88a', 7, 2, .05); if (s.hops === 1 && s.spin > .5 && g === 'green') later(250, () => snd('spin')); }
+  if (e === 'bounce') { snd('land', g); if (s.hops === 1 && g !== 'sand') mark(dent, s.x, s.f); if (s.hops < 3) burst(s.x, s.y, s.f, g === 'sand' ? '#f7e6b4' : '#bfe88a', 7, 2, .05); if (s.hops === 1 && s.w > 9 && g === 'green') later(250, () => snd('spin')); }
   else if (e === 'skip') { snd('water'); burst(s.x, SEA, s.f, '#ffffff', 26, 4, .1, 1.8); say(who('水を切った！'), '', 'gold'); }
   else if (e === 'tree') { snd('tree'); say(who('木に当たった')); burst(s.x, s.y, s.f, '#4da545', 16, 3, .14, .4); }
   else if (e === 'pin') { snd('pin'); say(who('旗に当たった！'), '', 'gold'); }
@@ -150,7 +158,7 @@ function spinUI() { const i = $('spin').firstElementChild; i.style.left = 50 + s
 $('spin').onpointerdown = $('spin').onpointermove = e => {
   if (e.type === 'pointermove' && !e.buttons) return; e.preventDefault();
   const r = $('spin').getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const d = hypot(x, y); if (d > .8) { x *= .8 / d; y *= .8 / d; } if (d < .22) x = y = 0;
-  side = x / .8; back = y / .8; spinUI(); hint(d < .22 ? 'まっすぐ' : abs(y) > abs(x) ? y > 0 ? '下を打つ：落ちてから戻る' : '上を打つ：落ちてから転がる' : x > 0 ? '右へ曲がる' : '左へ曲がる');
+  side = x / .8; back = y / .8; spinUI(); hint(d < .22 ? 'まっすぐ' : abs(y) > abs(x) ? y > 0 ? '下を打つ：高く上がって、止まる' : '上を打つ：低く出て、転がる' : x > 0 ? '右へ曲がる' : '左へ曲がる');
 };
 
 /* ---------- 指 ---------- */
@@ -215,7 +223,12 @@ function tick(now) {
     sw.t += dt; const T = club === PUTT ? .2 : .13; if (sw.t >= T && !sw.done) { sw.done = true; pose(0, club === PUTT); strike(); }
   }
   if (mode === 'fly') {
+    if (s.air && !s.hops) dt *= 1.2; // 本物の滞空は長いので、少しだけ早回し
     const n = max(1, Math.ceil(dt / .008)); for (let i = 0; i < n && mode === 'fly'; i++) { const e = advance(s, dt / n, pin); if (e) event(e); }
+    if (mode === 'fly' && !s.putt) {
+      if (s.air && !s.hops) { s.top = max(s.top, s.y - from.y); $('top').textContent = round(s.top); }
+      if (!s.air && !s.pulled && s.w > 1 && s.vx * s.hd[0] + s.vf * s.hd[1] < -.5) { s.pulled = true; say(who('バックスピン！')); }
+    }
     if (mode === 'fly') { const u = trailWet.at(-1); if (hypot(u.x - s.x, u.f - s.f) > 2.5) trailWet.push({ x: s.x, f: s.f }); }
   }
   // 打つ人

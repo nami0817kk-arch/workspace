@@ -6,8 +6,13 @@ if (years.length !== 9) throw new Error('lib/game/life.dart の表が読めな�
 const ages = process.argv.slice(3).map(Number);
 new Function('N', 'years', 'ages', fs.readFileSync(root + '/assets/golf/phys.js', 'utf8') + `
 HOLES.forEach((h, i) => { setHole(i); const bad = PINS.filter(p => surf(...p) !== 'green'); console.log(i, 'パー' + PAR, '木', TREES.length, 'ねらい', surf(...HOLE.aim), bad.length ? '旗がグリーンの外 ' + JSON.stringify(bad) : ''); });
+// 力学の点検。平らな所で宙を飛ぶ距離が表のとおりか、曲がり・風・打つ所の向きが合っているか
+{ const carry = (club, side, back, wind) => { const s = launch({ x: 0, y: 0, f: 0 }, 0, club, 1, 1, side, back, wind), c = { ...s, y: 0 }; while (c.y >= 0) { air(c, 1 / 120, c.y); c.x += c.vx / 120; c.y += c.vy / 120; c.f += c.vf / 120; c.top = max(c.top, c.y); } return c; };
+  const ok = (v, t) => { if (!v) throw new Error('力学がおかしい: ' + t); };
+  for (let i = 0; i < PUTT; i++) { const n = carry(i, 0, 0, [0, 0]); ok(abs(n.f / CLUBS[i].d - 1) < .02, CLUBS[i].name + ' ' + n.f); ok(carry(i, 1, 0, [0, 0]).x > 1, '右へ曲がる'); ok(carry(i, 0, 0, [0, -5]).f < n.f - 2 && carry(i, 0, 0, [0, 5]).f > n.f + 2, '風'); ok(carry(i, 0, 1, [0, 0]).top > n.top && carry(i, 0, -1, [0, 0]).top < n.top, '打つ所'); }
+}
 // me は、必殺技のたまり具合と、その日の良かったことを数える
-function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() * 3) | 0], w = Math.random() * 5, t = Math.random() * 6.3, wind = [sin(t) * w, cos(t) * w]; let b = { x: 0, f: 0, y: height(0, 0) }, n = 0;
+function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() * 3) | 0], w = Math.random() * A.wind, t = Math.random() * 6.3, wind = [sin(t) * w, cos(t) * w]; let b = { x: 0, f: 0, y: height(0, 0) }, n = 0;
   while (n < PAR + 5) {
     const first = !n, u = A.ult, on = u && (A.sdFoe ? last && !me.used : me.gauge >= 3) && ripe(u.k, first, b, pin); let a = on ? { ...A, on: u } : A; const o = aiShot(b, first, pin, wind, a, sd);
     if (on) { me.used = true; me.gauge = 0; me.ults++; if (A.sdFoe) o.q = min(o.q, 1); else if (o.q > 1) a = A; } else if (!o.q) me.gauge++; if (!o.q) me.day[1]++;
@@ -18,9 +23,9 @@ function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() 
 const cup = (y, make, sd) => { const t = [], day = [0, 0, 0]; let ults = 0; for (let i = 0; i < N; i++) { const me = { gauge: 0, ults: 0, day: [0, 0, 0] }, A = make(i); t.push(y.holes.reduce((a, h, k) => a + hole(h, A, sd, me, k === 2), 0)); me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return { t, day, ults, av: (t.reduce((a, b) => a + b, 0) / N).toFixed(1) }; };
 const foeUlt = [null, null, 1, 0, 2];
 years.forEach((y, i) => {
-  if (ages.length && !ages.includes(10 + i)) return;
-  const f = cup(y, () => ({ ...plain, pow: y.foePow, sdFoe: 1, ult: i > 2 && foeUlt[y.foe] !== null ? { k: foeUlt[y.foe] } : null }), y.sd), rate = m => { let w = 0; for (const a of m.t) for (const b of f.t) w += a < b ? 1 : a === b ? .5 : 0; return round(w / N / N * 100) + '%'; };
+  if (ages.length && !ages.includes(10 + i)) return; LEAN = .3 + .09 * i; const wind = 2 + .6 * i; // lib/game/life.dart の match と同じ
+  const f = cup(y, () => ({ ...plain, wind, pow: y.foePow, sdFoe: 1, ult: i > 2 && foeUlt[y.foe] !== null ? { k: foeUlt[y.foe] } : null }), y.sd), rate = m => { let w = 0; for (const a of m.t) for (const b of f.t) w += a < b ? 1 : a === b ? .5 : 0; return round(w / N / N * 100) + '%'; };
   // 伸ばす回数は、その年の大会までに 2i+1。得意な力 k に6割、残りを半分ずつ
-  const me = k => { const all = 2 * i + 1, lv = [0, 0, 0]; lv[k] = min(8, round(all * .6)); const rest = all - lv[k]; lv[(k + 1) % 3] = Math.ceil(rest / 2); lv[(k + 2) % 3] = rest >> 1; return { ...plain, lv, pow: y.pow * (1 + .04 * lv[0]), tight: 1 + .1 * lv[1], spin: 1 + .18 * lv[2], ult: lv[k] >= 5 ? { k, up: lv[k] >= 7 } : null }; };
+  const me = k => { const all = 2 * i + 1, lv = [0, 0, 0]; lv[k] = min(8, round(all * .6)); const rest = all - lv[k]; lv[(k + 1) % 3] = Math.ceil(rest / 2); lv[(k + 2) % 3] = rest >> 1; return { ...plain, wind, lv, pow: y.pow * (1 + .04 * lv[0]), tight: 1 + .1 * lv[1], spin: 1 + .18 * lv[2], ult: lv[k] >= 5 ? { k, up: lv[k] >= 7 } : null }; };
   let out = 10 + i + '歳 相手 ' + f.av; for (const sd of [60, 100, 160]) { const m = cup(y, n => me(n % 3), sd); out += ' ｜' + sd + ': ' + m.av + ' 勝ち' + rate(m); if (sd === 100) out += ' 良かったこと ' + m.day.map(v => v.toFixed(1)) + ' 必殺技' + m.ults.toFixed(1); }
   if (2 * i + 1 >= 8) out += ' ｜得意ごと ' + [0, 1, 2].map(k => rate(cup(y, () => me(k), 100))); console.log(out); });`)(N, years, ages);
