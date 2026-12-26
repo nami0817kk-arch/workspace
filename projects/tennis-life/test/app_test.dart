@@ -10,6 +10,7 @@ import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
 import 'package:tennis_life/talk_view.dart';
+import 'package:tennis_life/year_view.dart';
 import 'package:tennis_life/ui.dart';
 
 /// 練習の小さなボタンと、試合の打ち方の札。
@@ -251,9 +252,9 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests]) {
+      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk]) {
         for (final r in talk.replies) {
-          final s = rich();
+          final s = rich()..kid = const Child(3, true, Say('ベアトリーチェ', 'Beatrice'));
           if (talk.coach case final c?) s.coach = c;
           await tester.pumpWidget(MaterialApp(home: TalkView(s..talk = talk, key: UniqueKey(), onDone: (_) {})));
           for (var i = 0; i < talk.lines.length + r.back.length; i++) {
@@ -266,6 +267,27 @@ void main() {
           expect(tester.takeException(), isNull);
         }
       }
+      // 25歳の冬の夜と、勝った瞬間の大切な人
+      final near = rich()
+        ..year = 7
+        ..slot = calendar.length;
+      for (final w in heartFolk) {
+        near.bonds[w.index] = 3;
+      }
+      await show(near);
+      for (final w in heartFolk) {
+        await press(find.text('${rich().nameOf(w)}'));
+        expect(find.text('${visits[w]!.memo}'), findsOneWidget);
+      }
+      for (final w in heartFolk) {
+        for (final here in const [true, false]) {
+          final s = rich()
+            ..love = w
+            ..kid = const Child(-6, true, Say('ベアトリーチェ', 'Beatrice'));
+          await tester.pumpWidget(MaterialApp(home: CheerView(cheerOf(s, const {}, Surface.hard, here: here)!, key: UniqueKey(), onNext: () {})));
+          expect(tester.takeException(), isNull);
+        }
+      }
       for (final slot in broadcasts.keys) {
         await show(rich()..tv = slot);
       }
@@ -274,7 +296,7 @@ void main() {
         await show(rich()
           ..slot = calendar.length
           ..toShow = 1
-          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.journey ? 'trainer2' : null)]);
+          ..album = [Photo(k, 18, 3, e, const Say('ポルトソーレ大会で、ノアに負けた。帰り道のことは、よく覚えていない。', 'Lost to Noa at the Porto Sole Trophy. You barely remember the way home.'), who: k == Snap.journey ? 'trainer2' : k == Snap.love || k == Snap.child ? 'aki' : null)]);
       }
       await show(rich()
         ..slot = calendar.length

@@ -3,6 +3,9 @@ part of 'game.dart';
 
 // ===== 現実に寄せる（1.1.0+25 から。企画書「現実に寄せる（2026-11-25 決定）」の段1） =====
 
+/// 社長の時間が足りないときの文（{0} かかる時間・{1} 残り）
+const shortHoursMsg = '今月の社長の時間が足りません（{0}時間かかります・残り{1}時間）';
+
 /// 社長が1か月にふつうに使える時間と、無理をして使える上限
 const double hoursNormal = 200, hoursMax = 300;
 
@@ -220,7 +223,7 @@ extension GameReal on Game {
     if (down > 0) return M('社長は倒れて休んでいます（あと{0}か月）', [down]);
     // 相棒が下ごしらえを済ませた手は、社長の時間がかからない（1.1.0+45）
     if (vouchFree(k)) return null;
-    if (hLeft() < hrs(k) * times) return M('今月の社長の時間が足りません（{0}時間かかります・残り{1}時間）', [jsRound(hrs(k) * times), jsRound(hLeft())]);
+    if (hLeft() < hrs(k) * times) return M(shortHoursMsg, [jsRound(hrs(k) * times), jsRound(hLeft())]);
     return null;
   }
 

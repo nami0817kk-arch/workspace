@@ -11,6 +11,7 @@ import 'monetization/monetization.dart';
 import 'monetization/purchase_service.dart';
 import 'sound/audio_backend.dart';
 import 'sound/sound.dart';
+import 'store/review_prompt.dart';
 import 'ui/app.dart';
 import 'ui/gm_controller.dart';
 
@@ -35,5 +36,5 @@ Future<void> main() async {
   unawaited(money.start());
   // 長く裏にいた後は手元の広告が期限切れになっている。戻ったら読み直す
   AppLifecycleListener(onResume: money.refreshAds);
-  runApp(BasketballCareerApp(controller: GmController(money: money, prefs: prefs)));
+  runApp(BasketballCareerApp(controller: GmController(money: money, prefs: prefs, review: ReviewPrompt(prefs))));
 }

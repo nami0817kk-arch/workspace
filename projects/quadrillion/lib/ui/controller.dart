@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../game/game.dart';
 import '../monetization/monetization.dart';
 import 'guide.dart';
+import 'review_prompt.dart';
+import 'shop.dart' show adHoursForShort;
 import 'widgets.dart';
 
 /// 前の版（1.0.0+3 まで）の1つだけのセーブの鍵（試作の localStorage と同じ名前）。読み込むときは枠1に移す
@@ -79,7 +81,10 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
   /// 広告と課金（1.1.0+43）。null（もとからあるテスト）なら広告を出さず、セーブの枠も3つとも使える。
   /// アプリ（main.dart）は必ず渡す
   final Monetization? money;
-  GameController({this.prefs, math.Random Function()? newRandom, String? lang, this.money}) : newRandom = newRandom ?? (() => math.Random()) {
+
+  /// 評価のお願い（1.3.0）。null（もとからあるテスト）なら頼まない
+  final ReviewPrompt? review;
+  GameController({this.prefs, math.Random Function()? newRandom, String? lang, this.money, this.review}) : newRandom = newRandom ?? (() => math.Random()) {
     migrateLegacy();
     final saved = prefs?.getString(langKey);
     L.lang = saved == 'ja' || saved == 'en' ? saved! : (lang ?? systemLang());
@@ -435,6 +440,21 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     if (y < econData.availableFrom(setup.home)) setHome('jp');
   }
 
+  /// 「すぐ始める」の特性：名家の出（最初の資金が5倍）と人たらし（2026-12-26 ユーザー決定）
+  static const quickTraits = ['noble', 'charm'];
+
+  /// おすすめの設定にする（1.3.0。名前は欄に入っているものをそのまま使う）
+  void setQuick() {
+    setYear(1980);
+    if (setup.home != 'jp') setHome('jp');
+    setup
+      ..mode = 'world'
+      ..traits = [...quickTraits]
+      ..start = 'grad'
+      ..ab = null
+      ..diff = 'normal';
+  }
+
   /// 始める国を替える（社長の名前を書き換えていなければ、その国の名前の案にする）
   void setHome(String c) {
     setup.home = c;
@@ -509,7 +529,8 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     }
     final g = game;
     g?.log.add(LogEntry(msg, '', g.year, g.q));
-    showSheet((_) => ToastBody(msg: msg, onOk: then ?? closeSheet));
+    // 社長の時間が足りないときの知らせには、動画で時間を足すボタンを付ける（1.3.0）
+    showSheet((_) => ToastBody(msg: msg, onOk: then ?? closeSheet, extra: adHoursForShort(this, msg)));
   }
 
   /// 手を打つ（結果の文があれば見せる）。[mark] を渡すと、手を使えたときに案内のその段を済みにする
@@ -809,10 +830,14 @@ class BuzzSnap {
 class ToastBody extends StatelessWidget {
   final String msg;
   final VoidCallback onOk;
-  const ToastBody({super.key, required this.msg, required this.onOk});
+
+  /// 文と OK のあいだに出すもの
+  final Widget? extra;
+  const ToastBody({super.key, required this.msg, required this.onOk, this.extra});
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(tx(msg), style: ts())),
+        if (extra != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: extra),
         Btn('OK', onOk, primary: true),
       ]);
 }

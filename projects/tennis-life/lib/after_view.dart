@@ -36,10 +36,11 @@ class SendoffView extends StatelessWidget {
                 : tr('相手に名乗り出たのは、10歳下の${foe.player.name.ja.split('・').first}だった。「あなたの試合を見て、始めたんです」。声が、少し震えていた。',
                     '${foe.player.name.en.split(' ').first} is ten years younger, and asked to be the one. "I started because I watched you play." The voice shook a little.'),
             style: const TextStyle(fontSize: 17, height: 1.7, color: Colors.white)),
+        if (s.love case final w?) Text(s.voice(w, const Say('{n}が、いちばん前の席にいる。', '{n} is in the front row.')), style: bold(16, Colors.white).copyWith(height: 1.7)),
         const SizedBox(height: 14),
         NextButton(tr('最後のコートへ', 'Step on court, one last time'), () {
           final m = s.sendoffMatch();
-          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: sendoffVenue, onFinished: () => onDone(m))));
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: sendoffVenue, cheer: cheerOf(s, sendoffVenue, s.groundSurface, here: true), onFinished: () => onDone(m))));
         }),
         SideButton(tr('試合は心の中にしまう（結果だけ見る）', 'Keep it to yourself (see the result only)'), () => onDone(s.sendoffMatch()..playOut()), color: Colors.white),
       ],
@@ -123,7 +124,7 @@ class _AfterViewState extends State<AfterView> {
       children: [
         Text(tr('誰に、何を渡すか', 'Who comes after you?'), style: bold(28)),
         const SizedBox(height: 14),
-        for (final k in Kin.values) Tile(title: '${k.label}', note: '${k.note}', selected: k == _kin, onTap: () => setState(() => _kin = k)),
+        for (final k in Kin.values) Tile(title: k == Kin.child && s.kid != null ? tr('${s.kid!.name.ja}（${k.label.ja}）', '${s.kid!.name.en} (${k.label.en.toLowerCase()})') : '${k.label}', note: '${k.note}', selected: k == _kin, onTap: () => setState(() => _kin = k)),
         Tile(title: tr('誰にも渡さない', 'Nobody'), note: tr('殿堂にだけ残る。次は、別の人の人生', 'You live on only in the hall. The next life is a stranger\'s'), selected: _kin == null, onTap: () => setState(() => _kin = null)),
         if (_kin != null) ...[
           const SizedBox(height: 14),
@@ -193,6 +194,8 @@ class HallView extends StatelessWidget {
                   tr('優勝${l.titles}回', l.titles == 1 ? '1 title' : '${l.titles} titles'),
                   if (l.slams > 0) tr('4大大会${l.slams}回', l.slams == 1 ? '1 slam' : '${l.slams} slams'),
                 ].join(tr('・', ' · '))),
+                if (l.partner case final p?)
+                  Text(l.kid == null ? tr('${p.ja}と生きた', 'Shared a life with ${p.en}') : tr('${p.ja}と${l.kid!.name.ja}と生きた', 'Shared a life with ${p.en} and ${l.kid!.name.en}'), style: const TextStyle(fontSize: 14, color: subColor, height: 1.45)),
                 Text(l.kin == null ? '${l.after.past}' : tr('${l.after.past}。「${l.shot.label}」を渡した', '${l.after.past}. Passed on: ${l.shot.label}'), style: const TextStyle(fontSize: 14, color: subColor, height: 1.45)),
               ]),
             ),

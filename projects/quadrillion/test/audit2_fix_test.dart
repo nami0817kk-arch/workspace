@@ -590,6 +590,8 @@ Future<void> _walk(WidgetTester tester, Size size, String lang) async {
   ctl.setHome('ru');
   ctl.render();
   await settle('ru');
+  await tester.ensureVisible(find.text(tr('1980年')));
+  await tester.pump();
   await tester.tap(find.text(tr('1980年')));
   await settle('1980');
   expect(st.home, 'jp');

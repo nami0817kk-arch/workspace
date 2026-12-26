@@ -1,14 +1,14 @@
-# クアドリリオンゲーム — App Store の掲載文（1.1.0 初回提出）
+# クアドリリオンゲーム — App Store の掲載文（1.3.0 で見直し）
 
 App Store Connect に貼る文面。欄ごとに区切ってある。★・■・— などの記号は弾かれたことがあるので使わない（見出しは【】と [ ]、箇条は「・」と「-」）。
 
 ## 日本語
 
 ### 名前（30文字まで）
-クアドリリオンゲーム
+クアドリリオンゲーム：会社経営シミュレーション
 
 ### サブタイトル（30文字まで）
-屋台から1000兆円へ 経営シミュ
+屋台で起業、社長になって株と買収で世界一へ
 
 ### プロモーションテキスト（170文字まで）
 小さな屋台から始めて、時価総額1000兆円の企業グループを目指す。1か月ずつ、事業・人・株・海外進出を自分で決める本格経営シミュレーション。
@@ -49,11 +49,13 @@ App Store Connect に貼る文面。欄ごとに区切ってある。★・■�
 ・動画を見ると、その月の社長の時間が増えます（見るかは自由）
 ・「セーブを増やす」で保存の枠が1つから3つになります
 
-### キーワード（100バイトまで。日本語は1文字3バイト）
-経営,シミュレーション,会社,社長,起業,株,M&A,投資,ビジネス,箱庭
+### キーワード（100文字まで。名前と下の一行にある言葉は入れない）
+シミュ,ビジネス,投資,M&A,起業家,経営者,企業,上場,時価総額,財閥,お金持ち,億万長者,大富豪,成り上がり,経済,商売,お店,店長,工場,タイクーン,戦略,CEO,オフライン,一人用
 
 ### このバージョンの新機能
-（初回なので不要）
+・「おすすめの設定ですぐ始める」を足しました。初めての方は1回押すだけで会社を立ち上げられます
+・動画で社長の時間を増やすボタンは、時間が足りないときだけ出るようにしました
+・文字を大きくしているときに、はじめの案内が読めなくなることがあったのを直しました
 
 ## 英語（U.S.）
 
@@ -105,11 +107,20 @@ Quadrillion Game is a business simulation where every turn is one month. Your go
 ### Keywords (100 bytes)
 business,tycoon,management,simulation,company,ceo,stocks,merger,startup,empire,idle,strategy
 
+### What's New
+- New Quick Start: launch your first company with a single tap
+- The optional video for extra CEO hours now appears only when you are running out of time
+- Fixed the beginner guide being cut off with larger text sizes
+
 ## URL
 
 - サポート: https://quadrillion.pages.dev/support
 - マーケティング: https://quadrillion.pages.dev/ （app-ads.txt の置き場所。空にしない）
 - プライバシーポリシー: https://quadrillion.pages.dev/privacy
+
+## 掲載画像の順番（1.3.0 から）
+
+`marketing/<端末>_<言語>/` の番号順: 世界の地図 → 買収 → 社長 → 街 → 決算 → ニュース。検索の一覧では横長の1枚目だけが大きく出るので、地図を先頭に置く。
 
 ## 著作権
 2026 Tsuruhashi-sha

@@ -10,6 +10,7 @@ import 'game/tour.dart';
 import 'l10n.dart';
 import 'stage.dart';
 import 'ui.dart';
+import 'year_view.dart';
 
 const _softColor = Color(0xffd5e2ec), _winColor = Color(0xff8fe0ff), _loseColor = Color(0xffffa58c);
 const _boardColor = Color(0xe6091e32);
@@ -18,7 +19,10 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer});
+
+  /// 勝った瞬間の、大切な人の姿。
+  final Cheer? cheer;
 
   /// 会場の姿。3D へそのまま渡す。
   final Map<String, Object> venue;
@@ -36,7 +40,7 @@ class _MatchScreenState extends State<MatchScreen> {
   final _stage = Stage.instance;
   Timer? _timer;
   var _phase = _Phase.loading;
-  bool _opened = false, _reported = false;
+  bool _opened = false, _reported = false, _cheered = false;
 
   /// 選びかけの打ち方と、選んだあとの結果。
   Choice? _choice;
@@ -153,7 +157,11 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   Widget build(BuildContext context) {
     final over = _m.winner != null && _result == null;
-    return PopScope(canPop: over, child: over ? _summary(context, _m) : _court(context));
+    return PopScope(canPop: over, child: !over
+            ? _court(context)
+            : widget.cheer != null && !_cheered && _m.winner == Side.me
+                ? CheerView(widget.cheer!, onNext: () => setState(() => _cheered = true))
+                : _summary(context, _m));
   }
 
   Widget _court(BuildContext context) {

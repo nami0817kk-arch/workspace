@@ -67,6 +67,8 @@ class GuideBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final go = _go();
+    final head = Text(tr('次にやること'), style: ts(size: 12, bold: true, color: Pal.goldtx));
+    final body = Text(tr(step.text), maxLines: 3, overflow: TextOverflow.ellipsis, style: ts(size: 13.5, bold: true, height: 1.3));
     // 「今月やること」の欄の中の1行（金の薄い面の箱。押すとその手の小窓や画面へ進む）
     return Padding(
       padding: const EdgeInsets.only(right: 8, bottom: 2),
@@ -79,9 +81,12 @@ class GuideBar extends StatelessWidget {
             child: Padding(
             padding: const EdgeInsets.only(left: 10),
             child: Row(children: [
-              Text(tr('次にやること'), style: ts(size: 12, bold: true, color: Pal.goldtx)),
-              const SizedBox(width: 8),
-              Expanded(child: Text(tr(step.text), maxLines: 2, overflow: TextOverflow.ellipsis, style: ts(size: 13.5, bold: true, height: 1.3))),
+              // 幅の狭い欄（右の帯・字が大きいとき）では、見出しの下に文を置く（横に並べると文の幅が残らない。1.3.0）
+              Expanded(
+                  child: LayoutBuilder(
+                      builder: (context, c) => c.maxWidth / Ui.textScale < 220
+                          ? Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [head, body])
+                          : Row(children: [head, const SizedBox(width: 8), Expanded(child: body)]))),
               if (go != null) const Icon(Icons.chevron_right, size: 20, color: Pal.goldtx),
               IconButton(
                 tooltip: tr('案内を閉じる'),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../gm/league_base.dart';
@@ -883,12 +885,15 @@ class ProgressTab extends StatelessWidget {
     // 出られるチームは、1試合ずつ戦う(試合の間に先発や出場時間を変えられる)
     if (car.confRank <= playInSeeds) {
       await c.startPlayoffs();
-      if (c.career?.phase == Phase.seasonEnd) await nav.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => PlayoffRunScreen(c: c)));
+      if (c.career?.phase != Phase.seasonEnd) return;
+      await nav.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => PlayoffRunScreen(c: c)));
+      await c.askReview();
       return;
     }
     await c.playPlayoffs();
     if (c.career?.phase != Phase.seasonEnd) return;
     await nav.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => PlayoffRunScreen(c: c)));
+    await c.askReview();
   }
 
   /// プレーオフを1試合ずつ戦っている途中の画面。
@@ -1005,11 +1010,13 @@ class ProgressTab extends StatelessWidget {
     if (car.phase == Phase.seasonEnd && nav.mounted && car.myResult >= 5) {
       await nav.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => ChampionScreen(car: car)));
     }
+    await c.askReview();
   }
 
   /// オフへ。指名権が無くドラフトがその場で終わったときも、くじとドラフトのまとめは見せる。
   Future<void> _offseason(BuildContext context) async {
     final nav = Navigator.of(context);
+    unawaited(c.askReview()); // 広告の直後で見送った分
     c.toOffseason();
     final car = c.career;
     if (car == null || car.phase != Phase.contracts || car.lotteryPre.isEmpty) return;
