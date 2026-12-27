@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Step;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golf_life/game/life.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/match_screen.dart';
 import 'package:golf_life/save.dart';
+import 'package:golf_life/sound.dart';
 import 'package:golf_life/text.dart';
 import 'package:golf_life/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +25,12 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  test('題名の曲の設定が、iPhone で使える組み合わせになっている', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    expect(HomeTune.context.build().iOS.options, isEmpty);
+  });
+
   test('声の言葉と、使った声の表記がそろっている', () {
     final made = File('tool/golf/voice.py').readAsStringSync();
     for (final name in RegExp(r'VOICEVOX:(\S+)').allMatches(voiceCredit)) {

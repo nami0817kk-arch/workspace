@@ -14,11 +14,14 @@ class HomeTune with WidgetsBindingObserver {
   AudioPlayer? _player;
   bool _match = false, _away = false;
 
+  /// `respectSilence` だけで、ほかのアプリの音と混ざる。`mixWithOthers` を足すと iPhone では無効な組み合わせになり、曲が鳴らない。
+  static final context = AudioContextConfig(respectSilence: true);
+
   static Future<void> start() async {
     WidgetsBinding.instance.addObserver(_it);
     Save.quiet.addListener(_it._apply);
     try {
-      await AudioPlayer.global.setAudioContext(AudioContextConfig(respectSilence: true, focus: AudioContextConfigFocus.mixWithOthers).build());
+      await AudioPlayer.global.setAudioContext(context.build());
       final p = AudioPlayer(playerId: 'home');
       await p.setReleaseMode(ReleaseMode.loop);
       await p.setVolume(.4);
