@@ -1,0 +1,14 @@
+IHには火がありません。熱を作っているのは台ではなく、鍋のほうです。板の下の電線が、1秒に2万回入れかわる磁石になり、鍋の底に電気のうずを作ります。アルミの板が宙に浮く話まで。
+
+数字と出典
+・鍋そのものが熱くなるしくみ、熱効率 約90%：三菱電機 https://www.mitsubishielectric.co.jp/home/ih_cooking/introduction/about/index.html
+・中身のコイル、NとSの入れかわり、アルミ箔が浮く実験とその理由：大阪市立科学館「窮理の部屋118」 https://www.sci-museum.jp/wp-content/themes/scimuseum2021/pdf/study/universe/2012/07/201207_10-11.pdf
+・家庭用は1974年から、約2万回と約6万回、線が50本から約1600本へ：先端技術大賞2003 受賞論文 https://sankei-award.jp/sentan/jusyou/2003/pana/index.html
+・アルミや銅の鍋に浮く力が働くこと：日立 https://kadenfan.hitachi.co.jp/ih/lineup/ht-n2500t/feature08.html
+
+「およそ30年」は、1974年から、受賞した2003年までの29年です。アルミを浮かせるのは科学館の実験です。家のIHでアルミ箔やアルミの容器を使うのは、メーカーが止めているので、まねしないでください。磁石がつく鍋でも、底の形や大きさによっては使えません。くわしくはIHの説明書を見てください。中の形は、分かりやすくした想像図です。
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
+
+#IH #鍋 #なぜ
