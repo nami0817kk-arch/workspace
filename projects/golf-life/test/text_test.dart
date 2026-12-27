@@ -19,7 +19,7 @@ void main() {
 
   test('言い換えの元の文が、本当にある', () {
     final all = File('lib/text.dart').readAsStringSync();
-    for (final k in [...girlWords.keys, ...heirWords.keys, ...motherWords.keys]) {
+    for (final k in [...girlWords.keys, ...motherWords.keys]) {
       // 表の中のほかにも、1か所はある
       expect(k.replaceAll('\n', r'\n').allMatches(all).length, greaterThan(1), reason: k);
     }
@@ -36,14 +36,65 @@ void main() {
     }
     expect(foeArts.length, foeNames.length);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
-    for (final s in scenes) {
+    for (final s in [...scenes, ...heirScenes.values]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'spring_m', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
+    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'spring_m', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
       }
+    }
+  });
+
+  test('前の勝ち負けと選んだことが、あとの年の文に返ってくる。親が母でも、父と出ない', () {
+    Life walk(int gen, bool mother, bool won, int said, void Function(Life) see) {
+      final l = Life(family: '高橋', given: '光', female: mother)
+        ..gen = gen
+        ..mother = mother;
+      if (gen > 1) l.elders.add((name: '高橋 誠', wins: 3, cups: 9, won: won ? 3 : 1, lost: won ? 1 : 3));
+      while (l.step != Step.end) {
+        see(l);
+        if (l.step == Step.between) l.leaveBetween();
+        l.choose(said);
+        see(l);
+        l.hole({'card': [[3, 4], [4, 4], [won ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
+        l.finish(won ? 1 : 2, won ? 0 : 1);
+        see(l);
+        l.leaveResult();
+        if (l.step == Step.gift) l.take(l.gifts.first);
+        if (l.step == Step.grow) l.leaveGrow();
+      }
+      return l;
+    }
+
+    final told = <(int, int, bool, int), String>{};
+    for (final gen in [1, 2]) {
+      for (final mother in [false, if (gen > 1) true]) {
+        for (final won in [true, false]) {
+          for (final said in [0, 1, 2]) {
+            walk(gen, mother, won, said, (l) {
+              final all = [sceneText(l), if (l.step == Step.between) betweenOf(l)!.$3, if (l.step == Step.home) ...[say(l.scene.choices[said].after, l), memoryOf(l)], if (l.step == Step.result) for (final c in [0, 1, 2]) afterOf(l, c)];
+              for (final t in all) {
+                expect(t, isNot(contains('{}')));
+                if (mother) expect(t, isNot(contains('父')), reason: t);
+              }
+              if (!mother) told[(gen, l.year, won, said)] = sceneText(l) + (betweenOf(l)?.$3 ?? '');
+            });
+          }
+        }
+      }
+    }
+    for (final gen in [1, 2]) {
+      expect(told[(gen, 8, true, 0)], isNot(told[(gen, 8, false, 0)]));
+      expect(told[(gen, 10, true, 0)], isNot(told[(gen, 10, false, 0)]));
+      expect({for (final s in [0, 1, 2]) told[(gen, 11, true, s)]}, hasLength(3));
+    }
+    expect(told[(1, 12, true, 0)], isNot(told[(1, 12, false, 0)]));
+    expect(told[(2, 2, true, 0)], isNot(told[(2, 2, false, 0)]));
+    // 1代目と同じ話は、2代目には出ない
+    for (final y in route) {
+      expect(told[(2, y, true, 0)], isNot(told[(1, y, true, 0)]));
     }
   });
 
