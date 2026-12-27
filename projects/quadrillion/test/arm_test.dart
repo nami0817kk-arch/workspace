@@ -586,6 +586,8 @@ void main() {
           await check('2-cand');
           await tap('arm-open');
           await check('3-form');
+          final shown = t.widget<TextField>(find.byKey(const ValueKey('arm-name'))).controller!.text;
+          expect(shown, nmL(c.armDraft!.name));
           // 紹介状が無くても、全部決められる
           await tap('arm-sp-zai');
           await t.enterText(find.byKey(const ValueKey('arm-name')), '');

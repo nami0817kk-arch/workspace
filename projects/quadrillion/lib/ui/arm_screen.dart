@@ -31,7 +31,7 @@ class ArmBody extends StatefulWidget {
 class _ArmBodyState extends State<ArmBody> {
   GameController get ctl => widget.ctl;
   late final ArmSpec a = ctl.armDraft!;
-  late final TextEditingController _name = TextEditingController(text: a.name);
+  late final TextEditingController _name = TextEditingController(text: nmL(a.name));
   late String _sex = faceById[a.face]?.sex ?? 'm';
   String _cat = 'shine';
   String? _err;
