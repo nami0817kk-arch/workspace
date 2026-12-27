@@ -56,7 +56,7 @@ void main() {
         l.leaveBetween();
         await now();
       }
-      l.choose(l.year < 5 ? 0 : 1);
+      l.choose(l.year < 7 ? 0 : 1);
       await now();
       l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
       l.finish(lose ? l.year % 3 + 2 : 1, lose ? (l.year > 0 && l.year.isEven ? 3 : 1) : 0);
@@ -81,6 +81,7 @@ void main() {
       final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
       await shot('heir_${k.age}_between', LifeScreen(k..step = Step.between));
       await shot('heir_${k.age}_scene', LifeScreen(k..leaveBetween()));
+      await shot('heir_${k.age}_home', LifeScreen(k..choose(2)));
     }
     Save.update(kid);
     Save.records

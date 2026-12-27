@@ -39,9 +39,9 @@ void main() {
     for (final name in RegExp(r'VOICEVOX:(\S+)').allMatches(voiceCredit)) {
       expect(made, contains(name[1]!));
     }
-    const who = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'himuro'];
-    for (final (i, t) in foeTalks.indexed) {
-      for (final f in [who[i], if (i > 1) '${who[i]}_f']) {
+    const who = ['chichi', 'shota', 'himuro', 'kurose', 'amano'];
+    for (final MapEntry(key: y, value: t) in foeTalks.entries) {
+      for (final f in [who[years[y].foe], if (y > 0) '${who[years[y].foe]}_f']) {
         final js = File('assets/golf/voice_$f.js').readAsStringSync();
         for (final line in t.values) {
           expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('2代目からの最初の相手になる、親の声がある', () {
-    for (final (who, lines) in [('boy', foeTalks[0]), ('girl', motherTalk)]) {
+    for (final (who, lines) in [('boy', foeTalks[0]!), ('girl', motherTalk)]) {
       final js = File('assets/golf/voice_$who.js').readAsStringSync();
       for (final line in lines.values) {
         expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
@@ -105,10 +105,13 @@ void main() {
         final life = Save.read()!;
         expect((life.year, life.step, life.female), (y, Step.scene, female));
         // 選ぶものは、流さなくても見えている
-        for (final c in scenes[y].choices) {
+        for (final c in scenes[y]!.choices) {
           expect(tester.getRect(find.text(say(c.say, life))).bottom, lessThan(size.height));
         }
-        await tap(tester, find.text(say(scenes[y].choices[y % 3].say, life)));
+        await tap(tester, find.text(say(scenes[y]!.choices[y % 3].say, life)));
+        // 今の大会は、1年の予定の中に1つだけ
+        expect(calendarOf(y, female).where((c) => c.$3 == y), hasLength(1));
+        expect(find.text(calendarOf(y, female).firstWhere((c) => c.$3 == y).$2), findsOneWidget);
         web.day = [for (var i = 0; i < 3; i++) i == y % 3 ? 9 : 0];
         await tap(tester, find.text(goCup));
         expect(find.byType(MatchScreen), findsNothing);
@@ -178,16 +181,16 @@ void main() {
   });
 
   testWidgets('ほかの選手が優勝すると、順位とその名前が出る', (tester) async {
-    final life = Life(family: '高橋', given: '樹', female: false)..year = 1;
+    final life = Life(family: '高橋', given: '樹', female: false)..year = 6;
     WebViewPlatform.instance = FakeWeb([[5, 4], [4, 4], [4, 5]])..champion = 3;
     Save.update(life..choose(0));
     await tester.pumpWidget(const GolfLifeApp());
     await tap(tester, find.textContaining(resumeLife));
-    expect(find.textContaining(skyLabel('dusk')), findsOneWidget);
+    expect(find.textContaining(skyLabel('rain')), findsOneWidget);
     await tap(tester, find.text(goCup));
     expect(find.text(placeLabel(4)), findsOneWidget);
-    expect(find.text(championLabel(rivalsOf(1)[1])), findsOneWidget);
-    expect(find.text(cupOther[1]), findsOneWidget);
+    expect(find.text(championLabel(rivalsOf(6)[1])), findsOneWidget);
+    expect(find.text(cupOther[6]!), findsOneWidget);
     expect(Save.read()!.field, isEmpty);
   });
 
@@ -209,7 +212,9 @@ void main() {
 
   test('人生で通る年は、みんな違うコース', () {
     expect({for (final y in route) years[y].holes.first ~/ 3}, hasLength(route.length));
-    expect([for (final y in years) y.age], orderedEquals([for (final y in years) y.age]..sort()));
+    final ages = [for (final y in route) years[y].age];
+    expect(ages, [...ages]..sort());
+    expect(ages.first, 16);
     for (final y in years) {
       expect(y.holes, [for (var i = 0; i < 3; i++) y.holes.first ~/ 3 * 3 + i]);
     }
@@ -220,7 +225,7 @@ void main() {
     final l = Life(family: '高橋', given: '凛', female: true);
     expect((l.score(Power.pow), Life.gradeOf(l.score(Power.pow))), (36, 0));
     for (final y in route) {
-      final won = y != 5; // 15歳だけ負ける
+      final won = y != 7; // 17歳だけ負ける
       expect(l.year, y);
       l.choose(0);
       l.hole({'card': [[3, 4], [4, 4], [won ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
@@ -244,7 +249,7 @@ void main() {
       }
     }
     expect(l.step, Step.end);
-    expect((l.saidAt(5), l.beat(5), l.beat(8), l.beat(3)), (0, false, true, null));
+    expect((l.saidAt(7), l.beat(7), l.beat(8), l.beat(3)), (0, false, true, null));
     expect(l.grown[0], Life.top);
     expect(Life.gradeOf(l.score(Power.pow)), 6);
     expect(l.have.length, 3 + 7); // 最後の優勝では、もうもらわない
@@ -263,15 +268,17 @@ void main() {
     expect(l.results.map((r) => (Life.placeOf(r), Life.wonOf(r))), [(1, true), (2, false)]);
   });
 
-  test('9年とも通っていたころの途中の人生は、その年から続けられる', () {
+  test('10歳から始まっていたころの途中の人生は、16歳の県予選から続けられる', () {
     final j = Life(family: 'a', given: 'b', female: false).toJson()
       ..addAll({'step': 'grow', 'year': 3, 'grew': 'pow', 'grown': [5, 1, 1], 'results': [[12, 13, 1, 0], [14, 13, 2, 1], [11, 12, 1, 0], [12, 12, 3, 4]]})
       ..remove('ups');
     final l = Life.fromJson(j);
-    expect((l.ups[0], l.next, l.duel(rivalFoe)), (1, 5, (1, 0)));
+    expect((l.year, l.age, l.step, l.card.length), (6, 16, Step.between, 0));
+    expect(l.grown, [5, 1, 1]);
+    expect(l.duel(rivalFoe), (1, 0));
     expect((Records()..past(l)).cups, {0: ['a b'], 2: ['a b']});
-    l.leaveGrow();
-    expect((l.year, l.age), (5, 15));
+    l.leaveBetween();
+    expect(l.match()['talk'], foeTalks[6]);
   });
 
   test('高校卒業で終わっていた人生は、プロへ続く', () {

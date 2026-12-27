@@ -26,20 +26,24 @@ void main() {
   });
 
   test('年ごとの文と絵がそろっている', () {
-    expect([scenes.length, cupNames.length, cupAfter.length, cupOther.length, foeTalks.length, memories.length], everyElement(years.length));
-    for (final (i, y) in years.indexed) {
-      expect(foeTalks[i].keys, ['good', 'bad', 'own', 'oops', 'last']);
-      expect(memories[i].length, 3);
+    expect(cupNames.length, years.length);
+    for (final m in [scenes, cupAfter, cupOther, foeTalks, memories]) {
+      expect(m.keys, route);
+    }
+    expect([...between.keys, ...heirBetween.keys], [...route.skip(1), ...route.skip(1)]);
+    for (final (i, y) in years.indexed.where((e) => route.contains(e.$1))) {
+      expect(foeTalks[i]!.keys, ['good', 'bad', 'own', 'oops', 'last']);
+      expect(memories[i]!.length, 3);
       expect(skyTexts.keys, contains(y.sky));
       final all = [foeNames[y.foe], ...rivalsOf(i)];
       expect(all.toSet().length, all.length, reason: '$all');
     }
     expect(foeArts.length, foeNames.length);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
-    for (final s in [...scenes, ...heirScenes.values]) {
+    for (final s in [...scenes.values, ...heirScenes.values]) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'spring_m', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2};
+    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2], for (final b in [...between.values, ...heirBetween.values]) b.$2};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
@@ -86,12 +90,13 @@ void main() {
       }
     }
     for (final gen in [1, 2]) {
+      expect(told[(gen, 7, true, 0)], isNot(told[(gen, 7, false, 0)]));
       expect(told[(gen, 8, true, 0)], isNot(told[(gen, 8, false, 0)]));
       expect(told[(gen, 10, true, 0)], isNot(told[(gen, 10, false, 0)]));
       expect({for (final s in [0, 1, 2]) told[(gen, 11, true, s)]}, hasLength(3));
     }
     expect(told[(1, 12, true, 0)], isNot(told[(1, 12, false, 0)]));
-    expect(told[(2, 2, true, 0)], isNot(told[(2, 2, false, 0)]));
+    expect(told[(2, 6, true, 0)], isNot(told[(2, 6, false, 0)]));
     // 1代目と同じ話は、2代目には出ない
     for (final y in route) {
       expect(told[(2, y, true, 0)], isNot(told[(1, y, true, 0)]));

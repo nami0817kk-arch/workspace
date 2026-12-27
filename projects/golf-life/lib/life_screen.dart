@@ -35,7 +35,8 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget build(BuildContext context) => PageFrame(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
-            [ageLabel(life.age), schoolLabel(life.age), life.name],
+            // 間の場面は大会より前の話なので、歳と月を出さない
+            [if (life.step != Step.between) ...[ageLabel(life.age), monthLabel(cupMonth(life.year, life.female))], schoolLabel(life.age), life.name],
             walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
@@ -167,6 +168,8 @@ class _LifeScreenState extends State<LifeScreen> {
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const Rule(),
+      _calendar(),
+      const SizedBox(height: 10),
       Text(say(life.scene.choices[life.said].after, life)),
       const SizedBox(height: 10),
       Row(children: [
@@ -199,6 +202,26 @@ class _LifeScreenState extends State<LifeScreen> {
       ]),
     ]);
   }
+
+  /// 1年の大会の並び。今の大会だけ、色が付く。
+  Widget _calendar() => Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+        for (final (month, name, year) in calendarOf(life.year, life.female))
+          Expanded(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: year == life.year ? turf : card, borderRadius: BorderRadius.circular(9), border: Border.all(color: year == life.year ? turf : line)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 5),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(children: [
+                    Text(monthLabel(month), style: bold(13, year == life.year ? Colors.white : sub)),
+                    Text(name, style: small.copyWith(fontSize: 12, color: year == life.year ? Colors.white : sub)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+      ]);
 
   Widget _club(int slot) {
     final g = gearOf(life.use[slot]), more = life.have.where((id) => gearOf(id).slot == slot).length > 1;
@@ -283,13 +306,13 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _grow() {
     final p = life.grew!;
     final full = Power.values.any((q) => q != p && life.ups[q.index] == 0 && life.grown[q.index] >= Life.top);
-    return _page(life.age > 18 && !life.female ? 'spring_m' : 'spring', height: .2, [
+    return _page('spring', height: .2, [
       Text(growTitle(powerTexts[p.index].$1), style: title(28, gold)),
       const Rule(),
       GrewView(life, p),
       const SizedBox(height: 8),
       GrewLine(life, p),
-      Text(growUntil(years[life.next!].age), style: small),
+      Text(growUntil(years[life.next!].age, cupMonth(life.next!, life.female)), style: small),
       const SizedBox(height: 8),
       for (final q in Power.values)
         if (q != p && life.ups[q.index] > 0) Padding(padding: const EdgeInsets.only(bottom: 6), child: GrewLine(life, q)),

@@ -85,7 +85,7 @@ class _NameScreenState extends State<NameScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(parent != null ? artOf('heir', parent.female) : _female ? 'child_f' : 'child', height: (MediaQuery.sizeOf(context).height * .26).clamp(90, 340)),
+            ArtHeader(artOf('spring', _female), height: (MediaQuery.sizeOf(context).height * .26).clamp(90, 340)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

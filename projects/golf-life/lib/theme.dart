@@ -19,7 +19,9 @@ String artPath(String name) => 'assets/art/$name.webp';
 
 /// 女子の主人公のときに、絵も女子のものへ替える名前。
 const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'summer', 'winter', 'rival', 'amano', 'kurose', 'grad', 'caddie', 'pass', 'farewell', 'heir'};
-String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : name;
+/// 季節の練習場の絵。何も付かないものは子どもの姿なので、男子は大人の姿の _m を使う。
+const _seasons = {'spring', 'summer', 'autumn', 'winter'};
+String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : !female && _seasons.contains(name) ? '${name}_m' : name;
 
 ThemeData appTheme(String? fontFamily) => ThemeData(
       fontFamily: fontFamily,
