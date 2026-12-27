@@ -280,7 +280,7 @@ def draw_pole(img, t, c):
     x, y = _polar(-90, 0, cx, cy, k)
     if s["pole"] > .02:
         _dot(d, (float(x), float(y)), RED, 9, cl(s["pole"]))
-        tag(d, (float(x) + 190, float(y) + 70), "南極点", 40, WHITE, cl(s["pole"]))
+        tag(d, (float(x) - 120, float(y) + 120), "南極点", 40, WHITE, cl(s["pole"]))
     tag(d, (cx, 70), "南極点の真上から見た地図", 42, WHITE, cl(s["ttl"]))
     tfig.end(img, c, C_GC)
 
@@ -290,7 +290,7 @@ LON0, LON1 = -100.0, 130.0
 
 
 def _flat(lo, la):
-    return 110 + (np.asarray(lo, float) - LON0) / (LON1 - LON0) * 1700, 110 + (-np.asarray(la, float)) * 7.45
+    return 110 + (np.asarray(lo, float) - LON0) / (LON1 - LON0) * 1700, 150 + (-np.asarray(la, float)) * 7.45
 
 
 @rgb
@@ -299,14 +299,12 @@ def draw_flat(img, t, c):
     d = show(img, tfig.tex((12, 36, 66), 4, 260, .16))
     land, ant = _land()
     for q in land:
-        if q[:, 0].max() < LON0 or q[:, 0].min() > LON1 or q[:, 1].min() > 0:
+        if q[:, 0].max() < LON0 or q[:, 0].min() > LON1 or q[:, 1].min() > 6:
             continue
-        x, y = _flat(q[:, 0], np.minimum(q[:, 1], 0))
+        x, y = _flat(q[:, 0], np.minimum(q[:, 1], 6))
         d.polygon(list(zip(x, y)), fill=A((104, 124, 92)), outline=A((60, 70, 56)))
-    a2 = ant[(ant[:, 1] > -89.9) & (ant[:, 0] > LON0 - 5) & (ant[:, 0] < LON1 + 5)]
-    a2 = a2[np.argsort(a2[:, 0])]
-    x, y = _flat(a2[:, 0], a2[:, 1])
-    d.polygon([(110, 110 + 90 * 7.45)] + list(zip(x, y)) + [(1810, 110 + 90 * 7.45)], fill=A(ICE))
+    x, y = _flat(ant[:, 0], ant[:, 1])
+    d.polygon(list(zip(x, y)), fill=A(ICE), outline=A((150, 170, 190)))
     for la in (-30, -60):
         x0, y0 = _flat(LON0, la)
         x1, _ = _flat(LON1, la)
@@ -335,7 +333,7 @@ def draw_flat(img, t, c):
         _dot(d, (float(x), float(y)), WHITE, 11)
         tag(d, (float(x), float(y) - 50), nm, 40, WHITE)
     if sl > .5:
-        tag(d, (900, 330), "定規の線　約16,200km", 52, (255, 150, 100), cl(s["line"]) * (1 - .0 * ar))
+        tag(d, (960, 270), "定規の線　約16,200km", 52, (255, 150, 100), cl(s["line"]) * (1 - .0 * ar))
     if ar > .6:
         tag(d, (1100, 770), "いちばん短い道　約12,600km", 52, YEL, ar)
     tfig.end(img, c, C_GC + "（平らな地図は正距円筒図法）")
@@ -347,7 +345,7 @@ def draw_bars(img, t, c):
     s = S(c)
     d = show(img, tfig.tex((24, 30, 42), 4, 240, .16))
     rows = bar_rows()
-    x0, sc = 560, 1000 / 16500.0
+    x0, sc = 560, 800 / 16500.0
     n = s["n"]
     for i, (a, b, g, cl_) in enumerate(rows):
         u = cl(n - i)
@@ -362,10 +360,10 @@ def draw_bars(img, t, c):
             d.rectangle([x0, y + 46, x0 + cl_ * sc * dt * u, y + 86], fill=A((255, 140, 70), .95))
             tx(d, (x0 + cl_ * sc * dt * u + 14, y + 66), f"{round(cl_, -1):,.0f}km（+{round(cl_ - g, -1):,.0f}）", 34, (255, 190, 150), dt * u, anchor="lm")
     if s["leg"] > .02:
-        d.rectangle([1280, 130, 1310, 160], fill=A((110, 190, 250)))
-        tx(d, (1330, 146), "いちばん短い道", 32, WHITE, cl(s["leg"]), anchor="lm")
-        d.rectangle([1280, 176, 1310, 206], fill=A((255, 140, 70)))
-        tx(d, (1330, 192), "南緯60度より北を回る道", 32, WHITE, cl(s["leg"]), anchor="lm")
+        d.rectangle([560, 800, 590, 830], fill=A((110, 190, 250), cl(s["leg"])))
+        tx(d, (604, 815), "いちばん短い道", 32, WHITE, cl(s["leg"]), anchor="lm")
+        d.rectangle([960, 800, 990, 830], fill=A((255, 140, 70), cl(s["leg"])))
+        tx(d, (1004, 815), "南緯60度より北を回る道（＋は遠回り）", 32, WHITE, cl(s["leg"]), anchor="lm")
     tfig.end(img, c, "計算：球面上の大圏の長さ。「南緯60度より北を回る道」は最短の道の緯度を南緯60度で切った見積もり")
 
 
@@ -416,7 +414,9 @@ def draw_ring(img, t, c):
             d.line(pts, fill=A((130, 215, 255), .85), width=3)
     for nm in names:
         x, y = _polar(*AIRP[nm], cx, cy, k)
-        _dot(d, (float(x), float(y)), WHITE, 8)
+        _dot(d, (float(x), float(y)), WHITE, 9)
+        if rk < 30 or nm in ("ウシュアイア", "ホバート", "パース", "ケープタウン"):
+            tag(d, (float(x), float(y) + 40), nm, 30, WHITE, a=.9)
     pr = cl(s["rt"])
     if pr > .01:
         la, lo = gcpts(CITY["パース"], CITY["ブエノスアイレス"])
@@ -425,12 +425,12 @@ def draw_ring(img, t, c):
     if fr > .02:
         x, y = _polar(*FAR, cx, cy, k)
         _dot(d, (float(x), float(y)), RED, 14, fr)
-        tag(d, (float(x) - 20, float(y) + 90), "空港から約4,800km", 44, (255, 150, 120), fr)
+        tag(d, (float(x) + 330, float(y) - 70), "空港から約4,800km", 44, (255, 150, 120), fr)
     ig = cl(s["ice"])
     if ig > .02:
         x, y = _polar(-79.77, -83.32, cx, cy, k)
         _dot(d, (float(x), float(y)), (120, 230, 255), 12, ig)
-        tag(d, (float(x) - 150, float(y) - 70), "氷の滑走路（夏だけ）", 40, (160, 235, 255), ig)
+        tag(d, (float(x) - 120, float(y) + 70), "氷の滑走路（夏だけ）", 36, (160, 235, 255), ig)
     if rk > 30:
         tag(d, (cx + 560, 130), f"空港から {round(rk, -1):,.0f}km", 48, (150, 220, 255), cl(rk / 400))
     tfig.end(img, c, C_GC + "／氷の滑走路の位置はユニオン氷河")
