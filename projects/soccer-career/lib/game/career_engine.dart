@@ -186,6 +186,10 @@ class CareerEngine {
     /// 殿堂ポイントで乗る伸びしろ。前の選手たちが残したもの。
     int potentialBonus = 0,
 
+    /// 天才チケットで決めた才能。**選んだ数字ちょうどになる**
+    /// （特性と殿堂の上乗せは足さない）。null ならこれまでどおり引く。
+    int? talent,
+
     /// 今回狙うと宣言した挑戦。
     String? declaredChallenge,
 
@@ -236,7 +240,10 @@ class CareerEngine {
       side: position.hasSide ? side : Side.center,
       attributes: attributes,
       potential:
-          (rollPotential(overall) + rolled.potentialBonus + potentialBonus)
+          (talent ??
+                  rollPotential(overall) +
+                      rolled.potentialBonus +
+                      potentialBonus)
               .clamp(Formulas.potentialMin, Formulas.maxAttribute),
       nationality: _rollNationality(home),
       personality: Personality.roll(_random),
@@ -1692,6 +1699,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       whatIf: state.whatIf,
+      ticket: state.ticket,
       highlights: state.highlights,
       bonds: state.bonds,
       worldCup: state.worldCup,
@@ -2153,6 +2161,7 @@ class CareerEngine {
       originGoalMet: state.originGoalMet,
       originClubId: state.originClubId,
       whatIf: state.whatIf,
+      ticket: state.ticket,
       highlights: state.highlights,
       bonds: state.bonds,
       worldCup: state.worldCup,

@@ -44,7 +44,8 @@ flutter test tool/screenshots/iap_review_test.dart \
   --dart-define=ADMOB_INTERSTITIAL_ANDROID=ca-app-pub-0000000000000000/0000000000
 ```
 
-`marketing/iap_review/remove_ads.png`（1290x2796）ができる。
+`marketing/iap_review/` に `remove_ads.png` と `genius_ticket.png` ができる
+（天才チケットの2件は同じ1枚を使う）。
 **上げ直しはできても消せない**ので、値段を変えたら撮り直してから上げる。
 
 証明書（`IOS_DIST_CERT_BASE64` ほか）と Team ID、App Store Connect API キーは
@@ -61,7 +62,7 @@ flutter test tool/screenshots/iap_review_test.dart \
 | タグ | `soccer-career-v*`（例: `soccer-career-v1.0.0`） |
 | ワークフロー | `.github/workflows/soccer-career-ios-release.yml` |
 | 広告 | **インタースティシャルだけ**（リワードは無い） |
-| App内課金 | `soccer_career_no_ads`（非消耗型・¥400）の1件だけ |
+| App内課金 | `soccer_career_no_ads`（非消耗型・¥400）、`soccer_career_genius_ticket_1`（消耗型・¥300）、`soccer_career_genius_ticket_3`（消耗型・¥800） |
 
 ## 2. GitHub Secrets
 
@@ -153,7 +154,10 @@ App Store Connect は**同じビルド番号を二度受け付けない**。上�
 
 ### 課金
 
-- [ ] メニュー →「広告について」が開き、売り物が**「広告を消す」1つだけ**
+- [ ] メニュー →「広告について」が開き、そこの売り物が**「広告を消す」1つだけ**
+- [ ] 天才チケット（2.1.0）: 選手を作る画面と引退の画面のボタンから入り、
+      「この選手で始める」で値段（￥300／￥800）が出る。買うと枚数が増え、
+      始めると1枚減り、アプリを開き直しても選手と残りの枚数が同じ
 - [ ] 「広告を消す」を買うと、以降**シーズン終了で広告が出ない**
 - [ ] **ボタンの値段が「広告を消す（¥400）」と読める**（□400 になっていない）
       ——同梱フォントに半角の `¥`（U+00A5）が無い。ストアから来る文字なので

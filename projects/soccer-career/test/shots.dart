@@ -57,6 +57,9 @@ import 'package:soccer_career/ui/film.dart';
 import 'package:soccer_career/ui/screens/film_screen.dart';
 import 'package:soccer_career/ui/what_if.dart';
 import 'film_test.dart' show legendFor;
+import 'genius_ticket_test.dart' as ticket_test;
+import 'package:soccer_career/models/traits.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'what_if_test.dart' show retiredWithRoads;
 import 'ui_test.dart' as ui_test;
 import 'world_cup_ui_test.dart' as cup_test;
@@ -89,7 +92,11 @@ Future<void> pump(WidgetTester tester, Widget home, ThemeData theme) async {
   await tester.pumpWidget(
     RepaintBoundary(
       key: shotKey,
-      child: MaterialApp(theme: theme, home: home),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        home: home,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -138,6 +145,16 @@ Future<void> loadFont() async {
     );
   }
   await loader.load();
+  // 無いとアイコンが全部□になる（FLUTTER_ROOT は flutter test が渡す）。
+  final icons = File(
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+    'material_fonts/materialicons-regular.otf',
+  );
+  if (icons.existsSync()) {
+    await (FontLoader('MaterialIcons')
+          ..addFont(Future.value(icons.readAsBytesSync().buffer.asByteData())))
+        .load();
+  }
 }
 
 /// 局面が立つ週まで進めてから、試合を組む。
@@ -403,6 +420,81 @@ void main() {
       '12-dark-殿堂',
       '12-dark-create',
       '13-記録-関わった人',
+    ]);
+  });
+
+  /// 天才チケット（2.1）。入口・才能と特性・特性の一覧・買う画面・確認。
+  testWidgets('genius ticket', (tester) async {
+    await loadFont();
+    SharedPreferences.setMockInitialValues({});
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final kit = ticket_test.FakeStoreKit();
+    final (c, m) = (await tester.runAsync(() => ticket_test.open(kit)))!;
+    final theme = appTheme(
+      const Color(0xFF1B5E3F),
+      Brightness.light,
+      fontFamily: 'NotoSansJP',
+    );
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    tester.view.physicalSize = const Size(390, 844);
+    await pump(tester, CreatePlayerScreen(controller: c, monetization: m), theme);
+    await dump(tester, '60-ticket-entry');
+    await tap(find.byKey(const Key('ticket-entry')));
+    await tester.enterText(find.byType(TextField), tr('南 廉', 'Ren Minami'));
+    for (final t in [Trait.genius, Trait.eagleEye]) {
+      await tap(find.byKey(const Key('ticket-add-trait')));
+      if (t == Trait.eagleEye) await dump(tester, '62-ticket-traits');
+      await tester.scrollUntilVisible(
+        find.byKey(Key('pick-${t.name}')),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tap(find.byKey(Key('pick-${t.name}')));
+    }
+    await tester.ensureVisible(find.textContaining(tr('才能  ', 'Potential  ')));
+    await tester.pumpAndSettle();
+    await dump(tester, '61-ticket-choices');
+    await tester.pumpAndSettle();
+    final agent = find.byWidgetPredicate(
+      (w) => w.runtimeType.toString() == '_AgentCard',
+    );
+    await tap(agent.first);
+    await tap(find.byKey(const Key('start-career')));
+    await dump(tester, '63-ticket-shop');
+    await tester.tap(find.byKey(Key('buy-${ticket_test.three.id}')));
+    await tester.pump();
+    await tester.runAsync(() => kit.send(ticket_test.three, 'a'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tap(find.byKey(const Key('start-career')));
+    await dump(tester, '64-ticket-confirm');
+
+    // 開いたままの確認を捨ててから、引退の画面を出す。
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() => ticket_test.retireOld(c));
+    await pump(tester, RetiredScreen(controller: c, monetization: m), theme);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('ticket-entry')),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await dump(tester, '65-ticket-retired');
+    requireShots([
+      '60-ticket-entry',
+      '61-ticket-choices',
+      '62-ticket-traits',
+      '63-ticket-shop',
+      '64-ticket-confirm',
+      '65-ticket-retired',
     ]);
   });
 

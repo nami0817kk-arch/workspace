@@ -9,7 +9,9 @@ import '../share_card.dart';
 import '../share_sheet.dart';
 import '../what_if.dart';
 import 'film_screen.dart';
+import 'create_player_screen.dart';
 import 'hall_screen.dart';
+import '../../monetize/monetization.dart';
 import '../../game/formulas.dart';
 import '../../models/club_bond.dart';
 import '../../models/legend.dart';
@@ -18,9 +20,12 @@ import '../../state/career_controller.dart';
 
 /// 引退後の画面。通算成績と歩みを見せる。ここから新しいキャリアを始められる。
 class RetiredScreen extends StatefulWidget {
-  const RetiredScreen({super.key, required this.controller});
+  const RetiredScreen({super.key, required this.controller, this.monetization});
 
   final CareerController controller;
+
+  /// **渡されなければ天才チケットの入口を出さない**（テストとブラウザ版）。
+  final Monetization? monetization;
 
   @override
   State<RetiredScreen> createState() => _RetiredScreenState();
@@ -378,6 +383,13 @@ class _RetiredScreenState extends State<RetiredScreen> {
                   child: Text(tr('新しいキャリアを始める', 'Start a new career')),
                 ),
               ),
+              if (widget.monetization case final money?)
+                ListenableBuilder(
+                  listenable: money,
+                  builder: (context, _) => money.tickets == null
+                      ? const SizedBox.shrink()
+                      : TicketEntry(controller: controller, monetization: money),
+                ),
             ],
           ),
         ),

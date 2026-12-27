@@ -61,6 +61,7 @@ class FakeStore implements PurchaseService {
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   }) async {
     _onDelivered = onDelivered;
     _onRevoked = onRevoked;
@@ -159,27 +160,30 @@ void main() {
     expect(page.contains('シーズンの切れ目にだけ'), isTrue);
     expect(page.contains('バナー広告は出しません'), isTrue);
 
-    // 売り物は1つだけ、という約束もここに書いてある。
-    expect(Product.values.length, 1);
   });
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('売っているもの', () {
-    test('強くなるものは1つも無い', () {
-      // **この検査が要点。** 伸びしろ・金・出場機会を売る商品を足したら
-      // ここで落ちる。バランスは `balance_sim` で測って釣り合わせてあり、
-      // 売った瞬間にその調整が意味を失う。
-      expect(Product.values.length, 1);
-      expect(Product.values.toSet(), {Product.noAds});
-      // **消耗型は売らない**（2026-10-01）。復元できないので、取りこぼすと
-      // 払った額がそのまま消える。
-      expect(Product.noAds.consumable, isFalse);
+    test('始めた選手を強くするものは1つも無い', () {
+      // **この検査が要点。** 育てている選手の能力・金・出場機会を売る商品を
+      // 足したらここで落ちる。売るのは「広告を消す」と、始める選手の才能と
+      // 特性を決める天才チケット（2026-12-27、ユーザーの判断）だけ。
+      expect(Product.values.toSet(), {
+        Product.noAds,
+        Product.ticket1,
+        Product.ticket3,
+      });
       expect(
-        Product.values.where((p) => p.consumable),
-        isEmpty,
-        reason: '消耗型を足すなら、復元できないことへの手当てがいる',
+        {for (final p in Product.values) p.id: p.tickets},
+        {
+          'soccer_career_no_ads': 0,
+          'soccer_career_genius_ticket_1': 1,
+          'soccer_career_genius_ticket_3': 3,
+        },
       );
+      expect(Product.noAds.consumable, isFalse);
+      expect(Product.ticket1.consumable, isTrue);
     });
 
     test('商品IDは重ならず、IDから引ける', () {

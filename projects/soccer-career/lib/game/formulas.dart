@@ -563,6 +563,13 @@ class Formulas {
 
   /// ポテンシャル（総合力の上限）の範囲。
   static const int potentialMin = 62;
+
+  /// 天才チケットで選べる才能の下限。始まりの総合力より必ず上に置く
+  /// （下だと、始めた日から伸びない選手になる）。上限は [maxAttribute]。
+  static const int ticketTalentMin = 75;
+
+  /// 天才チケットで選べる特性の数。
+  static const int ticketTraits = 3;
   static const int potentialMax = 94;
 
   /// 成長判定のしきい値。この評価点を超えた試合だけ伸びる可能性がある。

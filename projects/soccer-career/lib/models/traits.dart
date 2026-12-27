@@ -353,6 +353,19 @@ enum Trait {
   /// コツとして掴めるか。掴めないなら null。
   AttributeKey? get knackKey => _knackKeys[this];
 
+  /// 天才チケットで、すでに [picked] を選んだところへ足せない理由。足せるなら null。
+  String? ticketBlock(List<Trait> picked) {
+    if (picked.length >= Formulas.ticketTraits) {
+      return tr('選べるのは${Formulas.ticketTraits}つまで', 'You can pick up to ${Formulas.ticketTraits}');
+    }
+    for (final t in picked) {
+      if (!compatible(this, t)) {
+        return tr('「${t.label}」とは一緒に持てない', 'Does not go with ${t.label}');
+      }
+    }
+    return null;
+  }
+
   /// コツとして掴める特性の一覧。
   static List<Trait> get knacks => _knackKeys.keys.toList();
 

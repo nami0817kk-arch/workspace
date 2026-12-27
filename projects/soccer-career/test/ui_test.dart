@@ -1372,7 +1372,7 @@ void main() {
     // iOS の審査要件。
     expect(find.text('購入を復元'), findsOneWidget);
     // 強くなるものを売っていないことを、最初に書く。
-    expect(find.textContaining('強くなるものは売っていない'), findsOneWidget);
+    expect(find.textContaining('強くするものは売っていない'), findsOneWidget);
     // ストアに繋がらない環境では押せない。
     final buy = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, '広告を消す'),
@@ -1531,6 +1531,7 @@ class _FakeStoreForUi implements PurchaseService {
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   }) async {}
 
   @override

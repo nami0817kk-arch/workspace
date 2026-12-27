@@ -22,7 +22,7 @@
 | 対応言語 | 日本語と英語（`CFBundleLocalizations` = `[ja, en]`。`ja.lproj` と `en.lproj` の両方を置く） |
 | 対応端末 | iPhone と iPad（`TARGETED_DEVICE_FAMILY` = "1,2"） |
 | 対象年齢 | 4+ 想定。暴力表現・性的表現・ギャンブルなし。移籍金も年俸も架空のゲーム内通貨 |
-| 価格 | 無料（シーズンの切れ目の全画面広告 + 買い切り1件 ¥400） |
+| 価格 | 無料（シーズンの切れ目の全画面広告 + 買い切り1件 ¥400 + 消耗型2件 ¥300／¥800） |
 | プライバシーポリシー | https://soccer-career-49p.pages.dev/legal/privacy.html |
 | 利用規約 | https://soccer-career-49p.pages.dev/legal/terms.html |
 | サポートURL | https://soccer-career-49p.pages.dev/legal/support.html |
@@ -108,8 +108,8 @@ A film of about forty seconds tells the whole career, and you can send it to any
 [About saving]
 The record lives on this device only. There is no account and no sign-in. Show the transfer code and you can carry on from another device.
 
-[About ads and the one purchase]
-A full-screen ad appears only at the break between seasons. Nothing interrupts a match or a menu, and there are no banners. The one purchase, Remove ads, stops them. It is the only thing on sale. Nothing that makes you stronger is sold: the growth, the money and the minutes were all balanced by measurement, and selling them would make that balance meaningless.
+[About ads and purchases]
+A full-screen ad appears only at the break between seasons. Nothing interrupts a match or a menu, and there are no banners. Buy Remove ads to stop them. A Genius Ticket lets you choose the potential and traits of one new player before you start; the game plays the same to the end without it. Nothing on sale makes a player you have already started stronger.
 
 Club names, league names and competition names are all fictional. Only the country names are real.
 ```
@@ -122,6 +122,24 @@ player / career / football / sim / soccer / RPG を取ってある。
 
 ```
 transfer,manager,club,league,youth,academy,contract,striker,goalkeeper,tactics,offline,simulation
+```
+
+## 新機能（2.1.0 のリリースノート・案）
+
+日本語:
+
+```
+「天才チケット」を追加しました。これから始める選手の才能と、特性を3つまで、自分で決められます。
+選手を作る画面と引退の画面から入れます。始まりの強さと最初のクラブは、ふつうの選手と同じです。
+チケットを使わない始め方は、これまでと変わりません。
+```
+
+英語:
+
+```
+New: Genius Tickets. Choose the potential and up to three traits of a new player before you start.
+You will find them on the player creation and retirement screens. He starts at the same level, at the same size of club, as any other player.
+Starting without a ticket works exactly as before.
 ```
 
 ## 新機能（2.0.0 のリリースノート）
@@ -270,8 +288,10 @@ The game is now in English. Not just the frame of the screens: the 74 match situ
 【広告と課金について】
 全画面広告はシーズンの切れ目にだけ出ます。試合中にもメニュー操作にも
 割り込みません。バナー広告はありません。
-「広告を消す」を買うと出なくなります。売っているのはこの1つだけです。
-強くなるものは1つも売っていません。伸びしろも金も出場機会も、
+「広告を消す」を買うと出なくなります。
+「天才チケット」は、これから始める選手1人の才能と特性を自分で決められる
+ものです。使わなくても最後まで同じように遊べます。始めた選手を強くする
+ものは1つも売っていません。能力も金も出場機会も、
 釣り合いを測って決めたもので、売った瞬間にその調整が意味を失うからです。
 
 クラブ名・リーグ名・大会名はすべて架空です。国名だけ実在のものを使っています。
@@ -403,9 +423,13 @@ iPad の絵を9枚用意している。
 ・ゲーム内の「年俸」「移籍金」「貯蓄」はすべて架空のゲーム内通貨で、
 　実際の金銭のやり取りはありません。賭博の要素はありません。
 ・アカウント登録・ログインはありません。進行状況は端末内にのみ保存されます。
-・App内課金は1件です。「広告を消す」(非消耗型・400円)。
-　ゲームの進行に影響する課金はありません。
-・購入の復元はメニューの「広告について」から行えます。
+・App内課金は3件です。「広告を消す」(非消耗型・400円)、
+　「天才チケット 1枚」(消耗型・300円)、「天才チケット 3枚」(消耗型・800円)。
+・天才チケットは、新しい選手を1人始めるときに1枚使い、その選手の才能と
+　特性を利用者が自分で選びます。中身が抽選で決まることはありません。
+・天才チケットの確認方法: 選手を作る画面の「天才チケットで才能と特性を決める」
+　から選手名と代理人を選び、「この選手で始める」を押すと購入画面が出ます。
+・購入の復元はメニューの「広告について」から行えます(「広告を消す」のみ)。
 ```
 
 ## 配信する国（2026-10-01 決定）
@@ -491,6 +515,14 @@ curl -s "https://itunes.apple.com/lookup?id=6817971889&country=de" | head -c 60
 - [ ] App 名「選手キャリア」が取れることを確認した（先に取られていたら変える）
 - [ ] アプリ内課金の商品を1件登録した（IDを1文字も違えないこと）
       - `soccer_career_no_ads`（**非消耗型**・¥400）
+- [ ] 2.1.0: 天才チケットの2件を登録し、版と一緒に審査へ出した
+      - `soccer_career_genius_ticket_1`（**消耗型**・¥300。表示名 天才チケット 1枚 /
+        1 Genius Ticket、説明 才能と特性を決めた選手を1人始められます /
+        Choose the potential and traits of 1 player）
+      - `soccer_career_genius_ticket_3`（**消耗型**・¥800。表示名 天才チケット 3枚 /
+        3 Genius Tickets、説明 才能と特性を決めた選手を3人始められます /
+        Choose the potential and traits of 3 players）
+      - 審査用スクリーンショットは2件とも `marketing/iap_review/genius_ticket.png`
 - [ ] 配信国を上の「配信する国」のとおりにした
       （**課金アイテムの「配信状況」とアプリの側で同じもの**）
 - [ ] その課金アイテムの**審査用スクリーンショット**を上げた
