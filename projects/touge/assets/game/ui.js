@@ -551,7 +551,7 @@
       /* 残り3kmでひと引き、1kmでエースが1人、順位を伏せたままゴールへ。道の図は途中までの並び */
       r.dark = 1; if (!replay()) { $('now').hidden = true; if (k) pack(k); crew('mori', '「……行ってください！」'); }
       if (e.id && !e.heard) await log('{P}は、指示より' + (e.early ? '早く' : '遅く') + '動いた！', 'tip', e.id); mix(.45); await ride(race.km - 3);
-      for (const x of e.wake || []) await awake(x); for (const x of e.own || []) if (!e.wake.includes(x)) await band(x); if (e.mate) await cutin(e.mate, e.pair ? '合わせ技　' + P[e.mate].duo : '残りの脚を、全部', call(e.mate) + P[e.mate].last);
+      for (const x of e.wake || []) await awake(x); for (const x of e.own || []) if (!e.wake.includes(x)) await band(x); if (e.mate) await cutin(e.mate, e.pair ? '合わせ技\n' + P[e.mate].duo : '残りの脚を、全部', call(e.mate) + P[e.mate].last);
       if (line.ace && e.id) { r.alone = 1; if (!replay()) { Snd.hush(); $('race').classList.add('solo'); $('now').hidden = true; for (const x of $('pack').children) { x.classList.toggle('out', x.dataset.k !== 'ace'); if (x.dataset.k === 'ace') x.style.left = '46%'; } crew(line.ace, T.RIDE[line.ace].one); } mix(.8); await ride(race.km - 1); if (!replay()) await wait(1200); }
       r.pos = p1; r.end = e; if (replay()) { km = race.km; lag = C.gap(r); }
     }
