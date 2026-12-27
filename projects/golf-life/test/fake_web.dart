@@ -42,13 +42,17 @@ class _Controller extends PlatformWebViewController {
   Future<void> runJavaScript(String js) async {
     final cfg = jsonDecode(js.substring('golf.play('.length, js.length - 1)) as Map<String, dynamic>;
     web.plays.add(cfg);
+    if (cfg['drill'] != null) {
+      tell({'kind': 'drill', 'sum': 21.5});
+      return tell({'kind': 'quit'});
+    }
     final card = [...cfg['card'] as List];
     for (final h in web.holes) {
       card.add(h);
-      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'gauge': 1, 'day': web.day, 'field': const [[0, 0, 0]]});
+      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'drive': 180 + h[0], 'near': 1.5, 'gauge': 1, 'day': web.day, 'field': const [[0, 0, 0]]});
     }
     final won = card.fold(0, (a, c) => a + ((c as List)[0] as int) - (c[1] as int)) < 0;
-    if (web.finish) tell({'kind': 'done', 'place': won ? 1 : web.champion + 1, 'champ': won ? 0 : web.champion});
+    if (web.finish) tell({'kind': 'done', 'place': won ? 1 : web.champion + 1, 'champ': won ? 0 : web.champion, 'over': 2});
   }
 
   @override

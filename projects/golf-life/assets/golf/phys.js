@@ -318,4 +318,17 @@ function verdict(me, foe, field) {
   if (first > 1 || total(me.slice(0, 3)) !== total(foe.slice(0, 3))) return { place: r.findIndex(o => !o.i) + 1, champ: first };
   const d = total(me) - total(foe); return d ? { place: d < 0 ? 1 : 2, champ: +(d > 0) } : null;
 }
+// 練習場で、i 球目を置く所（パー4と5だけ。パー3は短い芝が足りない）。near は短い芝（1球ごとに遠く）、out は深い芝と砂を交互に
+function drillSpot(kind, i, pin, A) {
+  const far = CLUBS[2].d * farK(A, 2, 'fair') * (.34 + .15 * i), sand = kind === 'out' && i % 2, sink = kind === 'near' ? 0 : [.45, .4, .75, .95, 1][i]; let best = null, gap = 1e9;
+  for (let n = 0; n < 4000; n++) {
+    const z = SANDS[n % SANDS.length], [u, w] = [Math.random(), Math.random()], [x, f] = sand ? [z.x + (u * 2 - 1) * z.rx, z.f + (w * 2 - 1) * z.rf] : [lerp(LAND.x0 + 16, LAND.x1 - 16, u), lerp(LAND.f0 + 16, LAND.f1 - 16, w)], g = surf(x, f), d = hypot(x - pin[0], f - pin[1]);
+    if (g !== (kind === 'near' ? 'fair' : sand ? 'sand' : 'rough')) continue;
+    if (hypot(...slope(x, f)) > .3 || TREES.some(t => hypot(t.x - x, t.f - f) < 5)) continue;
+    let e = kind === 'near' ? abs(d - far) : abs(d - 26) * .3 + (sand ? 0 : abs(deep(x, f) - sink) * 40); if (e >= gap) continue;
+    for (let k = 1; k < 9; k++) { const u = k * 5 / max(40, d); if (inTree(lerp(x, pin[0], u), height(x, f) + k * 2.4, lerp(f, pin[1], u))) e += 60; } // 目の前が木なら避ける
+    if (e < gap) { gap = e; best = { x, f, y: height(x, f), sink }; }
+  }
+  return best;
+}
 const plain = { gear: [{}, {}, {}], pow: 1, tight: 1, spin: 1 };

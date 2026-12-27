@@ -14,7 +14,7 @@ class GrewLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = life.grown[power.index];
+    final n = life.grown[power.index], was = n - life.by;
     List<Widget> at(int n, Color color) => [
           GradeBadge(gradeMarks[Life.gradeOf(Life.scoreAt(n))], Life.gradeOf(Life.scoreAt(n))),
           const SizedBox(width: 5),
@@ -23,18 +23,19 @@ class GrewLine extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
         Text('${powerTexts[power.index].$1}　', style: bold(17)),
-        ...at(n - 1, ink),
+        ...at(was, ink),
         const Icon(Icons.arrow_right_alt, color: gold),
         ...at(n, gold),
       ]),
-      Text(power == Power.pow ? driveGrew(life.driveAt(n - 1), life.driveAt(n)) : powerTexts[power.index].$2, style: small),
+      Text(power == Power.pow ? driveGrew(life.driveAt(was), life.driveAt(n)) : powerTexts[power.index].$2, style: small),
     ]);
   }
 }
 
 /// 節目に届いたときだけ、覚えた技を出す。
 class Learned extends StatelessWidget {
-  static bool at(int count) => const [Life.skillAt, Life.ultAt, Life.ultUpAt].contains(count);
+  /// 今回の伸びで通った節目。
+  static List<int> of(Life life, Power p) => [for (final c in const [Life.skillAt, Life.ultAt, Life.ultUpAt]) if (c <= life.grown[p.index] && c > life.grown[p.index] - life.by) c];
   const Learned(this.power, this.count, {super.key});
   final Power power;
   final int count;
@@ -79,7 +80,7 @@ class GrewView extends StatelessWidget {
         child: TweenAnimationBuilder(
           tween: Tween<double>(begin: 0, end: 1),
           duration: const Duration(milliseconds: 1800),
-          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, life.driveAt(n - 1), life.driveAt(n), DefaultTextStyle.of(context).style)),
+          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, life.by, life.driveAt(n - life.by), life.driveAt(n), DefaultTextStyle.of(context).style)),
         ),
       ),
     );
@@ -87,11 +88,11 @@ class GrewView extends StatelessWidget {
 }
 
 class _Painter extends CustomPainter {
-  _Painter(this.power, this.t, this.n, this.was, this.now, this.font);
+  _Painter(this.power, this.t, this.n, this.by, this.was, this.now, this.font);
   final TextStyle font;
   final Power power;
   final double t;
-  final int n, was, now;
+  final int n, by, was, now;
 
   @override
   void paint(Canvas c, Size s) {
@@ -125,7 +126,7 @@ class _Painter extends CustomPainter {
       // 左が前、右が今。金の帯が、輪の合う幅
       c.drawRect(all, wash(all, const [Color(0xff3f7a4a), Color(0xff1f4231)]));
       final u = Curves.easeOut.transform(t);
-      for (final (x, k) in [(.27, 1 + .1 * (n - 1)), (.73, 1 + .1 * (n - 1) + .1 * u)]) {
+      for (final (x, k) in [(.27, 1 + .1 * (n - by)), (.73, 1 + .1 * (n - by) + .1 * by * u)]) {
         final o = Offset(s.width * x, s.height * .46);
         c
           ..drawCircle(o, 40, line..color = gold.withValues(alpha: x < .5 ? .45 : 1)..strokeWidth = 14 * k)
@@ -145,7 +146,7 @@ class _Painter extends CustomPainter {
       return;
     }
     // 落ちて弾み、旗の方へ戻る
-    final drop = s.width * .8, was0 = drop - 14.0 * (n - 1), end = drop - 14.0 * n, u = min(1.0, t / .6), v = Curves.easeOut.transform(max(0, (t - .6) / .4));
+    final drop = s.width * .8, was0 = drop - 14.0 * (n - by), end = drop - 14.0 * n, u = min(1.0, t / .6), v = Curves.easeOut.transform(max(0, (t - .6) / .4));
     mark(was0, old);
     if (t == 1) mark(end, gold);
     ball(u < 1 ? Offset(x0 + (drop - x0) * u, ground - 7 - 4 * 88 * u * (1 - u)) : Offset(drop + (end - drop) * v, ground - 7));

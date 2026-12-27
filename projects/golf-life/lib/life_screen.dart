@@ -5,6 +5,7 @@ import 'grew.dart';
 import 'match_screen.dart';
 import 'name.dart';
 import 'save.dart';
+import 'shelf_screen.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -35,7 +36,7 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             [ageLabel(life.age), schoolLabel(life.age), life.name],
-            walked: life.step == Step.end ? 1 : (life.year + life.step.index / 5) / years.length,
+            walked: life.walked,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(
@@ -147,7 +148,7 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
+    return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.of(life, life.grew!).isNotEmpty ? .1 : .24, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const Rule(),
@@ -164,7 +165,7 @@ class _LifeScreenState extends State<LifeScreen> {
         ),
       ]),
       const SizedBox(height: 10),
-      if (life.grew case final p?) ...[Learned(p, life.grown[p.index]), GrewLine(life, p), const SizedBox(height: 8)],
+      if (life.grew case final p?) ...[for (final c in Learned.of(life, p)) Learned(p, c), GrewLine(life, p), const SizedBox(height: 8)],
       _powers(),
       const SizedBox(height: 4),
       if (life.grew != Power.pow) Text(driveLabel(life.drive), style: small),
@@ -174,7 +175,13 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (var slot = 0; slot < 3; slot++) Expanded(child: _club(slot))]),
       ),
       if (life.ult case final u?) _ult(u),
-      FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length))),
+      Row(spacing: 8, children: [
+        TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PracticeScreen(life))),
+          child: Text(practiceLabel, style: bold(15, turf)),
+        ),
+        Expanded(child: FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length)))),
+      ]),
     ]);
   }
 
@@ -266,7 +273,8 @@ class _LifeScreenState extends State<LifeScreen> {
       GrewView(life, p),
       const SizedBox(height: 8),
       GrewLine(life, p),
-      Learned(p, life.grown[p.index]),
+      Text(growUntil(firstAge + life.next!), style: small),
+      for (final c in Learned.of(life, p)) Learned(p, c),
       const SizedBox(height: 10),
       const Text(growText, style: small),
       for (final q in Power.values)

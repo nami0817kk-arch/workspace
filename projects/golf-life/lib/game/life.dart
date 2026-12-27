@@ -32,11 +32,14 @@ const years = [
   Year(holes: [12, 13, 14], pow: .73, foe: 2, sd: 110, foePow: .78, art: 'woods', after: ('win', 'night'), sky: 'dawn', field: 0.25, known: [1]),
   Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2]),
   Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3]),
-  Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 96, foePow: .98, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.15, known: [1, 2]),
+  Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 96, foePow: .98, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.25, known: [1, 2]),
   Year(holes: [18, 19, 20], pow: .94, foe: 2, sd: 84, foePow: 1.05, art: 'spring', after: ('win', 'bench'), sky: 'rain', field: -0.1, known: [3, 4]),
   Year(holes: [21, 22, 23], pow: .965, foe: 4, sd: 66, foePow: 1.09, art: 'inn', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2]),
-  Year(holes: [24, 25, 26], pow: .975, foe: 2, sd: 76, foePow: 1.13, art: 'winter', after: ('win', 'night'), sky: 'snow', field: -0.25, known: [4]),
+  Year(holes: [24, 25, 26], pow: .975, foe: 2, sd: 94, foePow: 1.08, art: 'winter', after: ('win', 'night'), sky: 'snow', field: 0.15, known: [4]),
 ];
+
+/// 人生で通る年（[years] の番号）。間の年は飛ばす。0.22 までは9年とも通ったので、表には残してある（途中の人生が、その年から続けられる）。
+const route = [0, 2, 5, 8];
 
 /// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`（女子の人生では、同い年の3人に _f を付ける）。
 const _looks = [
@@ -120,6 +123,9 @@ class Life {
   /// いちばん新しく伸びた力。場面と大会のあとの画面が、差を見せるのに使う。
   Power? grew;
 
+  /// [grew] が、いちどに伸びた回数。年を飛ばすときは2回。
+  int by = 1;
+
   /// 会心でたまる必殺技（3で使える）と、その日の良かったこと。大会ごとに0から。
   int gauge = 0;
   List<int> day = [0, 0, 0];
@@ -134,13 +140,19 @@ class Life {
   /// 前の年に1打目が止まった所。ホールの番号ごと。
   Map<String, Object?> marks = {};
 
-  /// 年ごとの、自分の打数・相手の打数・自分の順位・優勝した人（0 自分、1 相手、2からは [rivalsOf]）。0.13 までの人生は、打数だけ。
+  /// 年ごとの、自分の打数・相手の打数・自分の順位・優勝した人（0 自分、1 相手、2からは [rivalsOf]）・年。0.13 までの人生は打数だけ、0.22 までは年が無い。
   final results = <List<int>>[];
   List<String> gifts = [];
   int shots = 0, perfect = 0;
 
   int get age => firstAge + year;
   Year get now => years[year];
+
+  /// 次に通る年。高校で最後の大会なら null。
+  int? get next => route.where((y) => y > year).firstOrNull;
+
+  /// ここまで歩いた割合（0〜1）。
+  double get walked => step == Step.end ? 1 : (route.where((y) => y < year).length + step.index / 5) / route.length;
   String get name => '$family $given';
   double get power => _power(grown[0]);
   double _power(int n) => now.pow * (1 + .04 * n);
@@ -156,6 +168,8 @@ class Life {
   int get drive => driveAt(grown[0]);
   int driveAt(int n) => (214 * _power(n) * ((gearOf(use[0]).mods['d'] as double?) ?? 1) + (n >= skillAt ? 10 : 0)).round();
 
+  /// [i] 番目の結果 [r] の年。0.22 までは1年ずつ通ったので、並び順がそのまま年。
+  static int yearOf(int i, List<int> r) => r.length > 4 ? r[4] : i;
   static int placeOf(List<int> r) => r.length > 2 ? r[2] : r[0] < r[1] ? 1 : 2;
   static int championOf(List<int> r) => r.length > 3 ? r[3] : r[0] < r[1] ? 0 : 1;
   static bool wonOf(List<int> r) => championOf(r) == 0;
@@ -164,7 +178,7 @@ class Life {
   (int, int) duel(int foe) {
     var w = 0, l = 0;
     for (final (i, r) in results.indexed) {
-      if (years[i].foe != foe) continue;
+      if (years[yearOf(i, r)].foe != foe) continue;
       if (r[0] < r[1]) w++;
       if (r[0] > r[1]) l++;
     }
@@ -186,6 +200,7 @@ class Life {
     }
     grown[p.index]++;
     grew = p;
+    by = 1;
     if (grown[p.index] == ultAt) ult ??= p;
   }
 
@@ -256,6 +271,12 @@ class Life {
         'card': card,
       };
 
+  /// 練習場に渡す設定。[kind] は near（旗に寄せる）か out（深い芝と砂から出す）。必殺技は無し。
+  Map<String, Object?> drill(String kind) {
+    final m = match();
+    return {...m, 'drill': kind, 'sky': 'noon', 'skyText': null, 'rivals': const [], 'field': const [], 'talk': null, 'marks': const <String, Object?>{}, 'gauge': 0, 'card': const [], 'me': {...m['me'] as Map<String, Object?>}..remove('ult')};
+  }
+
   /// 1ホール終わるたびに、立体の試合から届く。
   void hole(Map<String, dynamic> m) {
     card = [for (final c in m['card'] as List) List<int>.from(c as List)];
@@ -272,7 +293,7 @@ class Life {
   /// 立体の試合が決めた順位と優勝した人を受け取る。相手と首位で並んだままなら、延長戦がまだある。
   void finish(int place, int champion) {
     if (step != Step.home || card.length < 3 || (champion < 2 && _total(0) == _total(1))) return;
-    results.add([_total(0), _total(1), place, champion]);
+    results.add([_total(0), _total(1), place, champion, year]);
     card = [];
     field = [];
     step = Step.result;
@@ -280,7 +301,7 @@ class Life {
 
   void leaveResult() {
     // 最後の大会のあとは、もう試合が無い
-    if (year == years.length - 1) {
+    if (next == null) {
       step = Step.end;
       return;
     }
@@ -300,19 +321,23 @@ class Life {
   void _toGrow() {
     final p = best;
     if (p == null) return leaveGrow();
+    final was = grown[p.index];
     _up(p);
+    if (next! > year + 1) _up(p);
+    grew = p;
+    by = grown[p.index] - was;
     step = Step.grow;
   }
 
   void leaveGrow() {
-    year++;
+    year = next!;
     step = Step.scene;
   }
 
   Map<String, Object?> toJson() => {
         'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
         'card': card, 'field': field, 'marks': marks, 'results': results, 'gifts': gifts, 'shots': shots, 'perfect': perfect,
-        'ult': ult?.name, 'grew': grew?.name, 'gauge': gauge, 'day': day,
+        'ult': ult?.name, 'grew': grew?.name, 'by': by, 'gauge': gauge, 'day': day,
       };
 
   factory Life.fromJson(Map<String, dynamic> j) {
@@ -332,6 +357,7 @@ class Life {
     l
       ..ult = named('ult') ?? Power.values.where(l.knows).firstOrNull
       ..grew = named('grew')
+      ..by = j['by'] as int? ?? 1
       ..gauge = j['gauge'] as int? ?? 0
       ..field = [for (final f in j['field'] as List? ?? const []) List<int>.from(f as List)]
       ..day = List<int>.from(j['day'] as List? ?? const [0, 0, 0]);
