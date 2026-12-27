@@ -200,7 +200,7 @@ for i in range(26):
         _T += [(p(a, z0), p(b, z1), .035), (p(b, z0), p(a, z1), .035), (p(a, z1), p(b, z1), .025)]
 prisms("tw", _T, cabm).parent = TOW
 for z, r in ((6.3, 1.25), (8.2, .85)):
-    lathe("deck", [(r * .55, z - .35), (r, z + .1), (r * .95, z + .5), (0, z + .55)], glassm, 48).parent = TOW
+    lathe("deck", [(r * .55, z - .35), (r, z + .1), (r * .95, z + .5), (0, z + .55)], alu, 48).parent = TOW
 cyl((0, 0, 11.4), .16, 2.4, cabm, 20, .05, TOW)
 MACH = reg(empty("mach"))
 box((0, 0, 1.6), (4.4, 2.6, 2.4), flat("machm", (.05, .34, .30), .4), .15).parent = MACH
