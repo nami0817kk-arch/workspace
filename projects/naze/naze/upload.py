@@ -3,8 +3,8 @@
 鍵はリポジトリの外(環境変数 NAZE_YT_TOKEN、無ければ dev/output/yononaka-danmen/secrets/token.json)。
 上げる前に、鍵のチャンネルが合っているかを確かめ、違えば止める。子ども向けではない・カテゴリは教育(27)。
 
-使い方: python -m naze.upload 動画.mp4 --title "…" --desc-file 説明.txt [--publish-at 2026-10-26T09:00:00+09:00]
---publish-at を付けると非公開で上げて、その時刻に公開する予約になる。投稿の前に必ず動画をユーザーに見せる。
+使い方: python -m naze.upload 動画.mp4 --title "…" --desc-file 説明.txt (--publish-at 2026-10-26T09:00:00+09:00 | --private | --public)
+--publish-at は、その時刻に公開する予約。--private は非公開で上げるだけ。投稿の前に必ず動画をユーザーに見せる。
 `python -m naze qc` に通っていない動画(点検のあとで変わった動画も)は止める。
 """
 from __future__ import annotations
@@ -53,7 +53,10 @@ def main():
     ap.add_argument("video")
     ap.add_argument("--title", required=True)
     ap.add_argument("--desc-file", required=True)
-    ap.add_argument("--publish-at", default="")
+    when = ap.add_mutually_exclusive_group(required=True)      # 付け忘れて、すぐ公開してしまわないように
+    when.add_argument("--publish-at", default="", help="この時刻に公開する予約")
+    when.add_argument("--private", action="store_true", help="非公開で上げるだけ。公開時刻は決めない")
+    when.add_argument("--public", action="store_true", help="すぐ公開する")
     ap.add_argument("--tags", default="なぜ,解説,雑学")
     ap.add_argument("--thumb", default="", help="サムネイルの画像(1280×720 の jpg)。チャンネルが電話認証済みでないと設定できない")
     a = ap.parse_args()
@@ -71,9 +74,9 @@ def main():
     me = yt.channels().list(part="snippet", mine=True).execute().get("items", [])
     if not me or me[0]["id"] != CHANNEL_ID:
         sys.exit(f"鍵のチャンネルが違うので止める: {[(i['id'], i['snippet']['title']) for i in me]}")
-    status = dict(privacyStatus="public", selfDeclaredMadeForKids=False, embeddable=True)
+    status = dict(privacyStatus="public" if a.public else "private", selfDeclaredMadeForKids=False, embeddable=True)
     if a.publish_at:
-        status.update(privacyStatus="private", publishAt=a.publish_at)
+        status["publishAt"] = a.publish_at
     body = dict(snippet=dict(title=a.title, description=Path(a.desc_file).read_text(encoding="utf-8"), tags=[t for t in a.tags.split(",") if t],
                              categoryId="27", defaultLanguage="ja", defaultAudioLanguage="ja"),
                 status=status)
@@ -83,7 +86,7 @@ def main():
         st, res = req.next_chunk()
         if st:
             print(f"  {int(st.progress() * 100)}%")
-    print(f"投稿しました: https://youtu.be/{res['id']}" + (f"(公開予約 {a.publish_at})" if a.publish_at else "(公開)"))
+    print(f"投稿しました: https://youtu.be/{res['id']}" + (f"(公開予約 {a.publish_at})" if a.publish_at else "(公開)" if a.public else "(非公開)"))
     if a.thumb:
         try:
             yt.thumbnails().set(videoId=res["id"], media_body=MediaFileUpload(a.thumb, mimetype="image/jpeg")).execute()
