@@ -219,7 +219,7 @@ Event peakOf(int slot) => calendar[slot].$2[2];
 
 /// 選んだ大会のほかに、その時期に回るツアー大会。順位が届かなければ、一つ下の段に出る。
 const sideTrips = <List<Tier>>[
-  [Tier.t250], [Tier.t1000, Tier.t250], [Tier.t1000, Tier.t1000], [Tier.t500], [Tier.t500], [Tier.t1000, Tier.t250], [Tier.t250], [Tier.t500], [Tier.t500],
+  [Tier.t250], [Tier.t1000, Tier.t250], [Tier.t1000, Tier.t500], [Tier.t1000], [Tier.t500], [Tier.t250, Tier.t250], [Tier.t1000], [Tier.t500], [Tier.t500],
 ];
 
 const _rankTable = [

@@ -27,6 +27,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   Season? kept;
+  Event? added;
   await tester.pumpWidget(TennisLifeApp(save: (s) => kept = s));
 
   Future<void> tap(Finder f) async {
@@ -144,7 +145,18 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
         await tap(chip('${p == Practice.flaw && s.flaw == null ? Practice.running.label : p.label}'));
         if (s.slot == 1) await tap(find.textContaining('${s.junior ? Effort.hard.label : Effort.hard.pace}\n'));
         await tap(find.byType(NextButton));
-        await tap(t('1年', 'Year'));
+        await tap(t('予定', 'Plan'));
+        if (!s.junior && s.slot == 0) {
+          // 最初の週に、下部の大会を1つ足す
+          final add = s.fairs(0).firstWhere((f) => f.at == 0 && f.event.tier == Tier.futures).event;
+          await tap(find.byKey(const ValueKey('week0')));
+          await tap(find.byKey(ValueKey('fair${add.title.ja}')));
+          expect(t('外す', 'Remove'), findsWidgets);
+          await tester.tapAt(const Offset(160, 5));
+          await tester.pumpAndSettle();
+          expect(find.text('${add.title}'), findsOneWidget);
+          added = add;
+        }
         await tap(find.byType(NextButton));
         await tap(t('大会へ', 'Events'));
       }
@@ -166,6 +178,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     }
   }
   expect(kept!.finished, isTrue);
+  if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
   expect((min(matches, asked) > 0, offs), (true, 1));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));

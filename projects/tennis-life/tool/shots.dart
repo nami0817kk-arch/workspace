@@ -266,11 +266,21 @@ void main() {
       await press(chip('${Practice.running.label}'));
       await press(find.byType(NextButton));
       await snap('2b_picked');
-      await tester.tap(find.text(tr('1年', 'Year')));
-      await tester.pumpAndSettle();
-      await snap('2g_calendar');
-      await tester.tap(find.byType(NextButton));
-      await tester.pumpAndSettle();
+      Future<void> plan(String name, {required int week, int turns = 0}) async {
+        await press(find.text(tr('予定', 'Plan')));
+        await snap('${name}_month');
+        await press(find.byKey(ValueKey('week$week')));
+        await snap('${name}_week');
+        await tester.tapAt(const Offset(200, 20));
+        await tester.pumpAndSettle();
+        await press(find.byTooltip(tr('次の月', 'Next month')));
+        await snap('${name}_next');
+        await press(find.text(tr('1年', 'Year')));
+        await snap('${name}_year');
+        await press(find.byType(NextButton));
+      }
+
+      await plan('2g', week: 1);
       await press(find.text(tr('大会へ', 'Events')));
       for (var i = 0; i < 4; i++) {
         await snap('2c_event$i');
@@ -284,6 +294,41 @@ void main() {
         ..exposure = 2
         ..form = 1.2
         ..deal = Deal(90, 3);
+      // 3月の終わり。1〜3月の結果が残っている
+      final mid = fresh()
+        ..results = [(-1, 1500)]
+        ..money = 300000;
+      for (var i = 0; i < 2; i++) {
+        mid.plan(Practice.serve, mid.advised(i));
+        while (!mid.run!.over) {
+          mid.play(mid.newMatch()..playOut());
+        }
+        mid
+          ..leave()
+          ..results.add((-1, 900))
+          ..pain = null
+          ..out = 0
+          ..story = null
+          ..talk = null
+          ..tv = null
+          ..flaw = null
+          ..lesson = null;
+        mid.cards.clear();
+        mid.rules.clear();
+        mid.fame.dub = null;
+      }
+      await shot('2h_mid', mid);
+      await press(find.text(tr('予定', 'Plan')));
+      await snap('2h_month');
+      await press(find.byTooltip(tr('前の月', 'Previous month')));
+      await snap('2h_march');
+      await press(find.byKey(const ValueKey('week4')));
+      await snap('2h_past');
+      await tester.tapAt(const Offset(200, 20));
+      await tester.pumpAndSettle();
+      await press(find.text(tr('1年', 'Year')));
+      await snap('2h_year');
+      await press(find.byType(NextButton));
       await shot('2d_rich', rich);
       await press(find.text(tr('練習', 'Practice')));
       await snap('2e_flaw');
