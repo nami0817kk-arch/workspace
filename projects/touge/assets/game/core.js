@@ -43,7 +43,7 @@
   /* ---------- 月に1人の声かけ（月の後半。3年生は引退まで5回） ---------- */
   const gotOf = m => m.got ? T.TALK[m.id].get[m.got] : {}, hearOf = m => T.PEOPLE[m.id].hear + (gotOf(m).hear || 0) + (m.perk ? K.HABIT[m.perk].good.hear || 0 : 0); // got=3回目で付いた特技(skill)か変化(heart)
   const talkers = s => s.t % 2 ? s.team.filter(m => (s.talk[m.id] || 0) < 3) : [];
-  function talk(s, id, o) { s.talk[id] = (s.talk[id] || 0) + 1; if (o.get) { by(s, id).got = o.get; s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'の話を、最後まで聞いた', big: 1 }); } apply(s, o.fx || {}, id); }
+  function talk(s, id, o) { const n = s.talk[id] || 0; (s.said ||= {})[id + n] = [T.TALK[id].steps[n].opts.indexOf(o), s.t]; s.talk[id] = n + 1; if (o.get) { by(s, id).got = o.get; s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'の話を、最後まで聞いた', big: 1 }); } apply(s, o.fx || {}, id); }
   /* 卒業の日。引退まで残った3年生と、渡された後輩 */
   const grads = s => Object.keys(T.GRAD).filter(id => s.left.some(x => x.id === id && x.why === '引退'));
   function give(s, from, to) { for (const b in T.GRAD[from].x) grow1(by(s, to), b, T.GRAD[from].x[b]); s.log.push({ t: 23, x: T.PEOPLE[from].call + 'の' + T.GRAD[from].item + 'を、' + T.PEOPLE[to].call + 'に渡した' }); }
@@ -209,6 +209,12 @@
     const e = T.MAIN.find(e => e.t === s.t && !s.done.includes(e.id) && has(s, e) && choices(s, e).length), l = low(s); if (e) return e;
     if (l && !s.done.includes('quit-' + l.id)) return { ...T.QUIT, id: 'quit-' + l.id, who: l.id };
     const c = T.SMALL.filter(e => !s.done.includes(e.id) && has(s, e)); return c.length && rng() < .75 ? pickOf(rng, c) : null;
+  }
+  /* 止まった日に、部員1人が出る短い話（1年に1度ずつ）。前に声をかけた時の選び方を、本人が口にすることもある（ECHO）。半月の終わりは、大会か出来事があるので出さない */
+  function stopOf(s, rng) {
+    if (due(s)) return null; const ok = e => !s.done.includes(e.id) && has(s, e), echo = [];
+    for (const id in T.ECHO) T.ECHO[id].forEach((two, n) => { const a = s.said?.[id + n], e = a && two[a[0]]; if (e && s.t > a[1] && !(e.now && s.talk[id] > n + 1)) echo.push({ ...e, id: 'e-' + id + n, bg: 'school', who: id, need: [id, ...(e.need || [])], fx: { t: { [id]: 3 }, m: { [id]: 3 } } }); });
+    const l = echo.filter(ok), c = T.STOPS.filter(e => e.d === s.day.d && ok(e)); return l.length && (!c.length || rng() < .5) ? pickOf(rng, l) : c.length ? pickOf(rng, c) : null;
   }
   /* 選んだものの結果。hard があれば、相手の信頼がその値に届くかで分かれる */
   function settle(s, e, o) {
@@ -399,5 +405,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low };
+  return { stopOf, shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low };
 });

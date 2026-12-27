@@ -27,6 +27,7 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
     }
     C.deal(s, g); C.play(s, how === 'smart' && off !== 'card' ? C.autoCard(s) : Math.floor(g() * 4)); C.run(s, g);
     if (s.day.d === 'drill') { const l = C.drills(s, g), o = how === 'smart' ? l.reduce((a, x) => x.p > a.p ? x : a, l[0]) : any(l); if (o) { const v = C.drill(s, o, g); if (v.full && how === 'smart') C.learn(s, o.id, o.k, C.by(s, o.id).knacks[0]); } }
+    else { const e = C.stopOf(s, g); if (e) C.settle(s, e, e.opts ? any(e.opts) : e); }
     const c = C.worry(s, g); if (c) { if (how === 'rough' && g() < .5) C.tend(s, c.id, false); else C.sitOut(s, c.id); } see(s); if (!C.due(s)) continue;
     const id = C.raceAt(s.t, s);
     if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); C.settle(s, e, how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
@@ -206,4 +207,17 @@ test('文章：人の名前と印が合っている', () => {
 test('仕掛け：すきを突くと縮み、早すぎ・遅すぎは損。押さなくても、ほとんど損をしない', () => {
   const [s, r, g] = race(9); C.pull(s, r, 'w1', 'keep', g); const x = h => C.struck(r, 'w1', h), was = r.pos[C.US], leg = r.legs.w1; assert(x('just').d < 0 && x('early').d > x('none').d && x('late').d > x('none').d && x('none').d <= 1); assert.equal(r.pos[C.US], was);
   const y = C.strike(r, 'w1', 'early'); assert(r.pos[C.US] < was && r.legs.w1 < leg && r.legs.w1 > 0 && y.rank === C.rank(r) && y.gap === C.gap(r)); r.legs.w1 = 0; assert.equal(C.strike(r, 'w1', 'just').legs, 0);
+});
+
+test('止まった日の話：40話あり、だれと何が動くかが正しく、選んだことが後で返る', () => {
+  const ids = new Set(T.TEAM.map(m => m.id)), say = /^(?:@(?:smile|sad|fire) ?)?[~!]?[^@~!]/, all = [...T.STOPS, ...Object.entries(T.ECHO).flatMap(([who, v]) => v.flat().map(e => ({ ...e, who })))];
+  assert.equal(T.STOPS.length, 40); assert.equal(new Set(T.STOPS.map(e => e.id)).size, 40); for (const k in C.DAY) if (k !== 'drill') assert(T.STOPS.filter(e => e.d === k).length >= 4, k);
+  for (const e of all) {
+    const need = [e.need || []].flat(); assert(ids.has(e.who) && need.every(k => ids.has(k)), e.id); if (e.d !== undefined) assert(need.includes(e.who), e.id);
+    for (const t of [...e.lines, ...(e.opts || []).map(o => o.r)]) assert(say.test(t) && t.length < 56, t);
+    for (const o of e.opts || [e]) { const x = o.fx || {}; for (const k of ['t', 'm', 'f', 'x']) for (const id in x[k] || {}) assert(need.includes(id) || k === 'x', e.id + id); for (const p in x.b || {}) for (const id of p.split('-')) assert(need.includes(id), e.id + p); for (const id in x.x || {}) for (const k in x.x[id]) assert(k in C.BASE, e.id + k); }
+  }
+  for (const id in T.TALK) for (const n of [0, 1]) assert.equal(T.ECHO[id][n].length, T.TALK[id].steps[n].opts.length, id + n);
+  const s = C.newGame('青木', 'climb', gen(5)), g = gen(9); s.day = { d: 'none' }; s.p = 1; C.talk(s, 'hayase', T.TALK.hayase.steps[0].opts[1]); assert.equal(C.stopOf(s, g), null); s.t = 2;
+  const e = C.stopOf(s, g); assert.equal(e.id, 'e-hayase0'); assert.deepEqual(e.lines, T.ECHO.hayase[0][1].lines); C.settle(s, e, e); assert.equal(C.stopOf(s, g), null);
 });
