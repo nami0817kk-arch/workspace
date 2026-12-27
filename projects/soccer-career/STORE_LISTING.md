@@ -138,7 +138,7 @@ transfer,manager,club,league,youth,academy,contract,striker,goalkeeper,tactics,o
 
 ```
 New: Genius Tickets. Choose the potential and up to three traits of a new player before you start.
-You will find them on the player creation and retirement screens. He starts at the same level, at the same size of club, as any other player.
+You will find them on the player creation and retirement screens. The player starts at the same level, at the same size of club, as any other.
 Starting without a ticket works exactly as before.
 ```
 
