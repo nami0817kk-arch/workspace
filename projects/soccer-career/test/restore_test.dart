@@ -75,6 +75,7 @@ Future<(StorePurchaseService, List<Product>)> _service(
       delivered.add(p);
     },
     onRevoked: (_) async {},
+    onTicket: (_, _, {required revoked}) async => true,
   );
   return (service, delivered);
 }
@@ -98,6 +99,7 @@ class _Store implements PurchaseService {
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   }) async {}
   @override
   Future<bool> isAvailable() async => true;

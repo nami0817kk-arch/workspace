@@ -1038,7 +1038,7 @@ class _NoAdsCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               tr('シーズンの切れ目に1回だけ出る。買い切りで消せる。'
-              '強くなる課金は置いていない。', 'One ad between seasons. A single purchase removes it. Nothing on sale makes you stronger.'),
+              '育てている選手を強くする課金は置いていない。', 'One ad between seasons. A single purchase removes it. Nothing on sale makes the player you are raising stronger.'),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 10),

@@ -16,18 +16,34 @@ import '../../models/legend.dart';
 import '../../models/attributes.dart';
 import '../../models/physique.dart';
 import '../../models/traits.dart';
+import '../trait_picker.dart';
 import '../trait_row.dart';
+import '../ticket_shop.dart';
+import '../../monetize/monetization.dart';
+import '../../monetize/tickets.dart';
 import '../../state/career_controller.dart';
 import '../player_portrait.dart';
 import '../readable_width.dart';
 
 /// キャリアの最初の画面。名前・ポジション・年齢・代理人を決める。
 ///
-/// ポテンシャルと特性はここでは見せない。始めてから分かるのがキャリアもの。
+/// ポテンシャルはここでは見せない。始めてから分かるのがキャリアもの。
+/// **[ticket] のときだけは例外**で、才能と特性を自分で決める（天才チケット）。
 class CreatePlayerScreen extends StatefulWidget {
-  const CreatePlayerScreen({super.key, required this.controller});
+  const CreatePlayerScreen({
+    super.key,
+    required this.controller,
+    this.monetization,
+    this.ticket = false,
+  });
 
   final CareerController controller;
+
+  /// **渡されなければ天才チケットの入口を出さない**（テストとブラウザ版）。
+  final Monetization? monetization;
+
+  /// 天才チケットで作る画面か。始めるときに初めてチケットが要る。
+  final bool ticket;
 
   @override
   State<CreatePlayerScreen> createState() => _CreatePlayerScreenState();
@@ -56,6 +72,10 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
   /// 見せて引き直せるようにする（引き直しは、作り直せば同じことができた）。
   late List<Trait> _traits = Trait.roll(_traitRandom, position: _position);
   final Random _traitRandom = Random();
+
+  /// 天才チケットで決めた才能と特性。
+  int _talent = Formulas.maxAttribute;
+  final List<Trait> _picked = [];
 
   /// 引き直した回数。稀な特性が出るまで押せることは隠さない。
   int _rerolls = 0;
@@ -114,6 +134,7 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
       // 特性はポジションで引ける集合が変わる。
       // ストライカーに「反応の鬼」が付いたままになるのを防ぐ。
       _traits = Trait.roll(_traitRandom, position: position);
+      _picked.removeWhere((t) => !t.fitsPosition(position));
     });
   }
 
@@ -131,10 +152,58 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
   /// 身長なりの体重。スライダーの初期値に使う。
   static int _weightFor(int height) => ((height - 100) * 0.86).round();
 
-  Future<void> _start() async {
+  void _say(String message) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+
+  /// 天才チケットで始める。無ければ買う画面を出す。**買っただけでは始めない。**
+  Future<void> _startWithTicket() async {
     if (!_ready) return;
+    final money = widget.monetization!;
+    final tickets = money.tickets!;
+    if (tickets.count == 0) {
+      if (await showTicketShop(context, money) && mounted) {
+        _say(tr('チケットが届きました。', 'Your tickets are here.'));
+      }
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(tr('この選手で始めますか', 'Start with this player?')),
+        content: Text(
+          tr('天才チケットを1枚使います（残り${tickets.count}枚）。', 'This uses 1 Genius Ticket. You have ${tickets.count}.') +
+              (widget.controller.crossroads.isEmpty
+                  ? ''
+                  : tr('前の選手の「あの時の選択」には戻れなくなります。', ' You will not be able to go back to the road not taken of your last player.')),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(tr('まだ選ぶ', 'Keep choosing')),
+          ),
+          FilledButton(
+            key: const Key('ticket-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(tr('始める', 'Start')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    if (await _start(tickets: tickets)) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _say(tr('始められませんでした。チケットは減っていません。', 'Could not start the career. No ticket was used.'));
+  }
+
+  Future<bool> _start({Tickets? tickets}) async {
+    if (!_ready) return false;
     setState(() => _busy = true);
-    await widget.controller.startCareer(
+    return widget.controller.startCareer(
       name: _name.text.trim(),
       position: _position,
       age: _age,
@@ -151,12 +220,74 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
         weakFoot: 1 + Random().nextInt(3),
       ),
       tweaks: _tweaks,
-      traits: _traits,
+      traits: tickets == null ? _traits : List.of(_picked),
+      tickets: tickets,
+      talent: _talent,
       declaredChallenge: _declared?.name,
       // おまかせなら、始めるときに1つ引く。
       origin: _origin ?? Origin.values[Random().nextInt(Origin.values.length)],
     );
   }
+
+  /// 天才チケットで決めるもの（才能と特性）。
+  List<Widget> _ticketChoices(ThemeData theme, TextStyle? muted) => [
+    Text(tr('才能  $_talent', 'Potential  $_talent'), style: theme.textTheme.labelLarge),
+    const SizedBox(height: 4),
+    Text(
+      tr('総合力が伸びる上限。始まりの強さと最初のクラブは、ふつうの選手と同じ。', 'The ceiling for his overall rating. How strong he starts and the size of his first club are the same as for any player.'),
+      style: muted,
+    ),
+    Slider(
+      key: const Key('ticket-talent'),
+      value: _talent.toDouble(),
+      min: Formulas.ticketTalentMin.toDouble(),
+      max: Formulas.maxAttribute.toDouble(),
+      divisions: Formulas.maxAttribute - Formulas.ticketTalentMin,
+      label: '$_talent',
+      onChanged: (v) => setState(() => _talent = v.round()),
+    ),
+    const SizedBox(height: 12),
+    Text(
+      tr('特性  ${_picked.length}/${Formulas.ticketTraits}', 'Traits  ${_picked.length}/${Formulas.ticketTraits}'),
+      style: theme.textTheme.labelLarge,
+    ),
+    const SizedBox(height: 4),
+    Text(
+      tr('${Formulas.ticketTraits}つまで選べる。稀な特性も選べる。才能は上で選んだ数字のままで、特性では増えない。', 'Pick up to ${Formulas.ticketTraits}, rare ones included. His potential stays at the number above; traits do not add to it.'),
+      style: muted,
+    ),
+    for (final trait in _picked)
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+          child: Row(
+            children: [
+              Expanded(child: TraitRow(trait: trait)),
+              IconButton(
+                tooltip: tr('「${trait.label}」を外す', 'Remove ${trait.label}'),
+                onPressed: () => setState(() => _picked.remove(trait)),
+                icon: const Icon(Icons.close, size: 20),
+              ),
+            ],
+          ),
+        ),
+      ),
+    const SizedBox(height: 8),
+    if (_picked.length < Formulas.ticketTraits)
+      OutlinedButton.icon(
+        key: const Key('ticket-add-trait'),
+        onPressed: () async {
+          final trait = await showTraitPicker(
+            context,
+            position: _position,
+            picked: _picked,
+          );
+          if (trait != null && mounted) setState(() => _picked.add(trait));
+        },
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(tr('特性を選ぶ', 'Choose a trait')),
+      ),
+  ];
 
   /// 始まりの物語。null は「おまかせ」。
   Origin? _origin;
@@ -176,6 +307,21 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
     );
 
     return Scaffold(
+      appBar: widget.ticket
+          ? AppBar(
+              title: Text(tr('天才チケット', 'Genius Ticket')),
+              actions: [
+                ListenableBuilder(
+                  listenable: widget.monetization!,
+                  builder: (context, _) {
+                    final n = widget.monetization!.tickets!.count;
+                    return Text(tr('チケット $n枚', plural(n, 'ticket')));
+                  },
+                ),
+                const SizedBox(width: 16),
+              ],
+            )
+          : null,
       // **始めるボタンは画面の下に固定する。**
       // 決めることが11あって全体は3画面ぶんあるが、始めるのに要るのは
       // 名前と代理人だけ（残りは既定で埋まっている）。下まで送ると、
@@ -200,13 +346,29 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _ready ? _start : null,
+                  key: const Key('start-career'),
+                  onPressed: !_ready
+                      ? null
+                      : widget.ticket
+                      ? _startWithTicket
+                      : _start,
                   child: Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text(tr('キャリアを始める', 'Start the career')),
+                    child: Text(
+                      widget.ticket
+                          ? tr('この選手で始める', 'Start with this player')
+                          : tr('キャリアを始める', 'Start the career'),
+                    ),
                   ),
                 ),
               ),
+              if (widget.ticket) ...[
+                const SizedBox(height: 4),
+                Text(
+                  tr('始めるときに、天才チケットを1枚使います。', 'Starting uses 1 Genius Ticket.'),
+                  style: muted,
+                ),
+              ],
             ],
           ),
         ),
@@ -222,6 +384,7 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (!widget.ticket) ...[
                   Text(tr('選手キャリア', 'Player Career'), style: theme.textTheme.headlineMedium),
                   const SizedBox(height: 8),
                   Text(
@@ -270,6 +433,20 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                         ),
                       ),
                     ),
+                  // 天才チケットの入口。置くだけで、こちらから勧めない。
+                  if (widget.monetization case final money?)
+                    ListenableBuilder(
+                      listenable: money,
+                      builder: (context, _) => money.tickets == null
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: TicketEntry(
+                                controller: widget.controller,
+                                monetization: money,
+                              ),
+                            ),
+                    ),
                   // **前の選手たちが残したもの。** 貯まった点が、そのまま
                   // 今回の伸びしろになる。
                   if (widget.controller.hall.legacyPoints > 0) ...[
@@ -305,6 +482,7 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                     ),
                   ],
                   const SizedBox(height: 20),
+                  ],
                   TextField(
                     controller: _name,
                     decoration: InputDecoration(
@@ -381,6 +559,10 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                                 '内へ切り込む形になる。', '${_foot.label} on the ${_side.label}. You will be cutting inside.'),
                       style: muted,
                     ),
+                  ],
+                  if (widget.ticket) ...[
+                    const SizedBox(height: 24),
+                    ..._ticketChoices(theme, muted),
                   ],
                   const SizedBox(height: 24),
                   _OriginCard(
@@ -600,8 +782,8 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                   const SizedBox(height: 4),
                   Text(
                     tr('ポジションの基準値から、$tweakLimit まで動かせる。'
-                    '増やしたぶんはどこかを削る（合計を0にすると始められる）。'
-                    'ポテンシャルは始めてから分かる。', 'You can move each attribute up to $tweakLimit from the baseline for your position. Whatever you add has to come off somewhere else — balance it to zero and you can start. How far you can grow is something you learn as you play.'),
+                    '増やしたぶんはどこかを削る（合計を0にすると始められる）。', 'You can move each attribute up to $tweakLimit from the baseline for your position. Whatever you add has to come off somewhere else — balance it to zero and you can start.') +
+                        (widget.ticket ? '' : tr('ポテンシャルは始めてから分かる。', ' How far you can grow is something you learn as you play.')),
                     style: muted,
                   ),
                   const SizedBox(height: 8),
@@ -625,6 +807,7 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                           : theme.colorScheme.error,
                     ),
                   ),
+                  if (!widget.ticket) ...[
                   const SizedBox(height: 24),
                   Row(
                     children: [
@@ -659,6 +842,7 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
                       ),
                     ),
                   ),
+                  ],
                   const SizedBox(height: 24),
                   _DeclareCard(
                     hall: widget.controller.hall,
@@ -673,6 +857,34 @@ class _CreatePlayerScreenState extends State<CreatePlayerScreen> {
       ),
     );
   }
+}
+
+/// 天才チケットで選手を作る画面へのボタン。選手を作る画面と引退の画面に置く。
+class TicketEntry extends StatelessWidget {
+  const TicketEntry({
+    super.key,
+    required this.controller,
+    required this.monetization,
+  });
+
+  final CareerController controller;
+  final Monetization monetization;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    key: const Key('ticket-entry'),
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CreatePlayerScreen(
+          controller: controller,
+          monetization: monetization,
+          ticket: true,
+        ),
+      ),
+    ),
+    icon: const Icon(Icons.confirmation_number_outlined, size: 18),
+    label: Text(tr('天才チケットで才能と特性を決める', 'Choose potential and traits with a Genius Ticket')),
+  );
 }
 
 /// 見た目の1行。ラベルと、選ぶものを並べる。

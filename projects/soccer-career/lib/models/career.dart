@@ -260,6 +260,7 @@ class CareerState {
     this.originGoalMet = false,
     this.originClubId = '',
     this.whatIf,
+    this.ticket,
     this.highlights = const [],
     this.bonds = const [],
     this.worldCup,
@@ -591,6 +592,10 @@ class CareerState {
 
   /// 「もしもの人生」なら、生き直している分かれ道（2.0）。ふつうは null。
   Crossroad? whatIf;
+
+  /// 天才チケットで始めた選手なら、使った1枚の印。使う途中で落ちたときに、
+  /// 使ったことにするか1枚戻すかをこれで決める（`Tickets.settle`）。
+  String? ticket;
 
   /// 名場面。引退の記録映像はここから作る（2.0）。
   List<Highlight> highlights;
@@ -1065,6 +1070,7 @@ class CareerState {
     'originGoalMet': originGoalMet,
     'originClubId': originClubId,
     'whatIf': whatIf?.toJson(),
+    'ticket': ticket,
     'highlights': [for (final h in highlights) h.toJson()],
     'bonds': [for (final b in bonds) b.toJson()],
     'worldCup': worldCup?.toJson(),
@@ -1243,6 +1249,7 @@ class CareerState {
       originGoalMet: json['originGoalMet'] as bool? ?? false,
       originClubId: json['originClubId'] as String? ?? '',
       whatIf: Crossroad.fromJson(json['whatIf']),
+      ticket: json['ticket'] as String?,
       highlights: [
         for (final raw in (json['highlights'] as List? ?? const []))
           ?Highlight.fromJson(raw),

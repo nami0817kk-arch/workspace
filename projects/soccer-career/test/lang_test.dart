@@ -31,6 +31,8 @@ final _ja = RegExp(r'[぀-ヿ一-鿿]');
 const List<String> translated = [
   'lib/ui/film.dart',
   'lib/ui/what_if.dart',
+  'lib/ui/ticket_shop.dart',
+  'lib/ui/trait_picker.dart',
   'lib/ui/screens/film_screen.dart',
   'lib/models/crossroad.dart',
   'lib/game/club_legend.dart',

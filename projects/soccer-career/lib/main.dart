@@ -33,7 +33,9 @@ class _SoccerCareerAppState extends State<SoccerCareerApp> {
 
   /// 広告と課金。**ゲームの状態とは別に持つ。** 購入はストアのアカウントに
   /// 紐づくもので、どのキャリアを遊んでいるかとは関係がない。
-  final _monetization = Monetization();
+  late final _monetization = Monetization(
+    ticketSaved: _controller.holdsTicket,
+  );
   final _reviewPrompt = ReviewPrompt();
 
   /// 画面の言葉。**ゲームの状態とは別に持つ**（広告と課金と同じ理屈）。
@@ -105,10 +107,16 @@ class _SoccerCareerAppState extends State<SoccerCareerApp> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (!_controller.hasCareer) {
-      return CreatePlayerScreen(controller: _controller);
+      return CreatePlayerScreen(
+        controller: _controller,
+        monetization: _monetization,
+      );
     }
     if (_controller.state!.retired) {
-      return RetiredScreen(controller: _controller);
+      return RetiredScreen(
+        controller: _controller,
+        monetization: _monetization,
+      );
     }
     return HubScreen(
       controller: _controller,

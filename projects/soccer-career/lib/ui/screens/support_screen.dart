@@ -8,8 +8,9 @@ import '../readable_width.dart';
 
 /// 広告と課金の画面。
 ///
-/// **売っているのは「広告を消す」1つだけ。**
-/// 強くなるものを売っていないことを、言い訳ではなく最初に書く——
+/// ここで売るのは「広告を消す」1つだけ（天才チケットは、選手を作る画面で
+/// 使うときに初めて出す）。
+/// 始めた選手を強くするものを売っていないことを、言い訳ではなく最初に書く——
 /// キャリアものは積み上げが全部なので、「金で飛ばせる」と思われた時点で
 /// 積み上げの値打ちが消える。
 class SupportScreen extends StatefulWidget {
@@ -51,6 +52,8 @@ class _SupportScreenState extends State<SupportScreen> {
       PurchaseOutcome.unavailable => tr('ストアに繋がりませんでした。', 'Could not reach the store.'),
       // 買っていない人が「購入を復元」を押したとき。壊れて見せない。
       PurchaseOutcome.nothingToRestore => tr('復元できる購入はありませんでした。', 'There was nothing to restore.'),
+      // チケットだけの結果。この画面では起きない。
+      PurchaseOutcome.notSaved ||
       PurchaseOutcome.failed => tr('購入できませんでした。', 'The purchase did not go through.'),
     };
     ScaffoldMessenger.of(context)
@@ -77,9 +80,9 @@ class _SupportScreenState extends State<SupportScreen> {
                 child: Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
-                    tr('強くなるものは売っていない。'
-                    '能力・成長・移籍・試合結果に効く課金は1つも無く、'
-                    '買わなくても最後まで同じように遊べる。', 'Nothing here makes you stronger. No purchase touches ability, growth, transfers or match results, and the game plays the same to the end without buying anything.'),
+                    tr('始めた選手を強くするものは売っていない。'
+                    '天才チケットで決められるのは、これから始める選手の才能と特性だけ。'
+                    '買わなくても最後まで同じように遊べる。', 'Nothing on sale makes a player you have already started stronger. A Genius Ticket only lets you choose the potential and traits of a new player before you start, and the game plays the same to the end without buying anything.'),
                   ),
                 ),
               ),

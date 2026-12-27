@@ -114,7 +114,7 @@ def main():
     print("== 識別子 ==")
     listing = read("STORE_LISTING.md")
     ids = re.findall(
-        r"'(soccer_career_[a-z_]+)'", read("lib", "monetize", "purchase_service.dart")
+        r"'(soccer_career_[a-z0-9_]+)'", read("lib", "monetize", "purchase_service.dart")
     )
     check(
         "商品IDが掲載情報にもある",

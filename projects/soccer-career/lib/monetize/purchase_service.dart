@@ -6,23 +6,28 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// 買えるもの。
 ///
-/// **ゲームを強くするものは売らない。** 伸びしろも金も出場機会も、
-/// `balance_sim` で測って釣り合わせてきたもので、売った瞬間にその調整が
-/// 意味を失う（CLAUDE.md「常に正解になる選択肢を作らない」）。
-/// 売るのは**広告を消すこと**だけ。
+/// 売るのは**広告を消すこと**と、**天才チケット**（消耗型。2026-12-27、
+/// ユーザーの判断）だけ。チケットで決められるのは、始める選手の才能と特性。
+/// **始めたあとの選手を強くするもの（能力・金・出場機会）は売らない。**
 ///
-/// **「応援する」（消耗型）は 2026-10-01 に外した**（ユーザーの判断）。
-/// 消耗型は復元できないので取りこぼすと払った額がそのまま消え、
-/// しかもゲームには何も起きないので、割に合わない。
-/// 商品を1つに絞ると、登録も審査も1件で済む。
+/// 消耗型は復元できないので、取りこぼすと払った額がそのまま消える。
+/// 取引の番号ごとに1度だけ、保存できてから完了を返す（[OnTicket]）。
 enum Product {
   /// 広告を消す。買い切り・非消費型。
-  noAds('soccer_career_no_ads', consumable: false);
+  noAds('soccer_career_no_ads'),
 
-  const Product(this.id, {required this.consumable});
+  /// 天才チケット。300円・800円。
+  ticket1('soccer_career_genius_ticket_1', tickets: 1),
+  ticket3('soccer_career_genius_ticket_3', tickets: 3);
+
+  const Product(this.id, {this.tickets = 0});
 
   final String id;
-  final bool consumable;
+
+  /// 1回で増えるチケットの枚数。0 ならチケットではない。
+  final int tickets;
+
+  bool get consumable => tickets > 0;
 
   static Set<String> get ids => {for (final p in Product.values) p.id};
 
@@ -59,9 +64,23 @@ enum PurchaseOutcome {
   /// 押すと、壊れているように見える。
   nothingToRestore,
 
+  /// 支払いは済んだが、端末に保存できなかった（チケットだけ）。完了を
+  /// 返していないので、次に開いたときに届き直す。
+  notSaved,
+
   /// ストアから失敗が返った。
   failed,
 }
+
+/// チケットの購入（と返金）を受け取る。**保存が終わってから戻る。**
+/// 新しく受け取ったら true、受け取り済みの取引なら false。
+/// 受け取れなければ投げる（完了を返さず、次に開いたときに届き直す）。
+typedef OnTicket =
+    Future<bool> Function(
+      Product product,
+      String? purchaseId, {
+      required bool revoked,
+    });
 
 /// 課金の窓口。
 abstract class PurchaseService {
@@ -76,7 +95,7 @@ abstract class PurchaseService {
   ///
   /// **引数にしてあるのは、渡し忘れと順番間違いを構造的に消すため。**
   /// 別の setter にしていた頃は、通知を受け取り始めたあとに設定することも、
-  /// 設定しないまま始めることもできた。消耗型の商品（応援）は復元できないので、
+  /// 設定しないまま始めることもできた。消耗型の商品は復元できないので、
   /// 取りこぼすと払った額がそのまま消える。
   /// [onRevoked] は返金・取り消しのとき。**非消耗型（広告を消す）が
   /// 返金されると、StoreKit は取り消し済みの取引を「購入」として流してくる。**
@@ -85,9 +104,12 @@ abstract class PurchaseService {
   /// どちらも `Future` を返す。**受け取りが終わるまで完了通知
   /// （`completePurchase`）を返さない**ため——返すとストアは二度と
   /// 送ってこないので、保存の途中でアプリが落ちると払った額がそのまま消える。
+  ///
+  /// [onTicket] は消耗型（天才チケット）の購入と返金。こちらだけ取引の番号を渡す。
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   });
 
   /// ストアが使えるか。使えなければ購入の導線を出さない。
@@ -111,6 +133,7 @@ class NoPurchaseService implements PurchaseService {
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   }) async {}
 
   @override
@@ -178,6 +201,17 @@ class StorePurchaseService implements PurchaseService {
     }
   }
 
+  /// チケットの渡し先。
+  OnTicket? _onTicket;
+
+  /// チケットの購入を待つ受け皿（商品ごと）。重ねて押されたら同じものを返す。
+  /// 「広告を消す」と復元の [_pending] とは混ぜない。
+  final Map<Product, Completer<PurchaseOutcome>> _buyingTicket = {};
+
+  /// チケットの受け取りは1件ずつ。同じ取引が続けて届いたとき、1件目の保存が
+  /// 終わる前に2件目が「受け取り済み」として完了を返さないようにする。
+  Future<void> _ticketQueue = Future.value();
+
   StreamSubscription<List<PurchaseDetails>>? _subscription;
 
   /// 購入・復元の完了を待つ受け皿。結果はストリームで非同期に返ってくるので、
@@ -194,14 +228,21 @@ class StorePurchaseService implements PurchaseService {
   Future<void> initialize({
     required Future<void> Function(Product product) onDelivered,
     required Future<void> Function(Product product) onRevoked,
+    required OnTicket onTicket,
   }) async {
     // **渡し先を先に持つ。** 起動時に残っていた購入は、購読した直後に
     // 流れてくる。先に持っていないと、そのぶんが落ちる。
     _onDelivered = onDelivered;
     _onRevoked = onRevoked;
+    _onTicket = onTicket;
     _subscription = _iap.purchaseStream.listen(
       _onUpdate,
-      onError: (_) => _complete(PurchaseOutcome.failed),
+      onError: (_) {
+        _complete(PurchaseOutcome.failed);
+        for (final product in [..._buyingTicket.keys]) {
+          _finishTicket(product, PurchaseOutcome.failed);
+        }
+      },
     );
   }
 
@@ -210,6 +251,12 @@ class StorePurchaseService implements PurchaseService {
       // 知らない商品IDは触らない。取り違えて別のものを渡さないため。
       final product = Product.byId(purchase.productID);
       if (product == null) continue;
+      if (product.consumable) {
+        await (_ticketQueue = _ticketQueue.then(
+          (_) => _onTicketUpdate(product, purchase),
+        ));
+        continue;
+      }
       if (_pending != null &&
           (_pendingId == null || purchase.productID == _pendingId)) {
         _arrived = true;
@@ -248,7 +295,7 @@ class StorePurchaseService implements PurchaseService {
       //
       // **`await` するのは、保存が終わる前に完了通知を返さないため。**
       // 返すとストアは二度と送ってこないので、保存の途中で落ちると
-      // 払った額がそのまま消える（消耗型の応援は復元もできない）。
+      // 払った額がそのまま消える。
       var received = true;
       if (delivered) {
         try {
@@ -281,6 +328,84 @@ class StorePurchaseService implements PurchaseService {
     }
   }
 
+  /// チケットの通知。復元の結果には関わらない。投げない。
+  Future<void> _onTicketUpdate(
+    Product product,
+    PurchaseDetails purchase,
+  ) async {
+    switch (purchase.status) {
+      case PurchaseStatus.pending:
+        return _finishTicket(product, PurchaseOutcome.pending);
+      case PurchaseStatus.canceled:
+        _finishTicket(product, PurchaseOutcome.canceled);
+      case PurchaseStatus.error:
+        _finishTicket(product, PurchaseOutcome.failed);
+      case PurchaseStatus.purchased || PurchaseStatus.restored:
+        final revoked = isRevoked(purchase);
+        try {
+          final fresh = await _onTicket!(
+            product,
+            purchase.purchaseID,
+            revoked: revoked,
+          );
+          // 受け取り済みの取引の届き直しは、いま待っている買い物の結果にしない。
+          if (fresh && !revoked) {
+            _finishTicket(product, PurchaseOutcome.purchased);
+          }
+        } catch (_) {
+          // 完了を返さない。次に開いたときにストアがもう一度送ってくる。
+          if (!revoked) _finishTicket(product, PurchaseOutcome.notSaved);
+          return;
+        }
+    }
+    if (purchase.pendingCompletePurchase) {
+      unawaited(_iap.completePurchase(purchase));
+    }
+  }
+
+  void _finishTicket(Product product, PurchaseOutcome outcome) =>
+      _buyingTicket.remove(product)?.complete(outcome);
+
+  Future<PurchaseOutcome> _buyTicket(Product product) async {
+    final running = _buyingTicket[product];
+    if (running != null) return running.future;
+    // 商品情報を取りに行く前に場所を取る（取得中の2度押しで2回買いに行かない）。
+    final waiting = _buyingTicket[product] = Completer<PurchaseOutcome>();
+    // 前の買い物の片付けで、次の買い物の受け皿を閉じない。
+    void finish(PurchaseOutcome outcome) {
+      if (!waiting.isCompleted) _finishTicket(product, outcome);
+    }
+
+    try {
+      final details = await _load(product);
+      // 取得しているあいだに届いた（起動時の再送・家族の承認）。
+      if (waiting.isCompleted) return await waiting.future;
+      if (details == null) {
+        finish(PurchaseOutcome.unavailable);
+      } else if (!await _iap.buyConsumable(
+        purchaseParam: PurchaseParam(productDetails: details),
+      )) {
+        finish(PurchaseOutcome.failed);
+      }
+      return await waiting.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () {
+          // 取りやめと決めつけない。後から届けば枚数は増える。
+          finish(PurchaseOutcome.pending);
+          return PurchaseOutcome.pending;
+        },
+      );
+    } catch (e) {
+      // StoreKit が取りやめを例外で返すことがある。「失敗」と出さない。
+      finish(
+        '$e'.contains('userCancelled')
+            ? PurchaseOutcome.canceled
+            : PurchaseOutcome.failed,
+      );
+      return waiting.future;
+    }
+  }
+
   void _complete(PurchaseOutcome outcome) {
     final pending = _pending;
     if (pending == null || pending.isCompleted) return;
@@ -308,7 +433,8 @@ class StorePurchaseService implements PurchaseService {
       for (final p in response.productDetails) {
         _products[p.id] = p;
       }
-      _queried = true;
+      // 圏外で空が返ったときは、次に聞かれたらもう一度取りに行く。
+      _queried = _products.isNotEmpty;
     }
     return _products[product.id];
   }
@@ -324,6 +450,7 @@ class StorePurchaseService implements PurchaseService {
 
   @override
   Future<PurchaseOutcome> buy(Product product) async {
+    if (product.consumable) return _buyTicket(product);
     try {
       final details = await _load(product);
       if (details == null) return PurchaseOutcome.unavailable;
@@ -332,9 +459,7 @@ class StorePurchaseService implements PurchaseService {
       _pending = completer;
       _pendingId = product.id;
       final param = PurchaseParam(productDetails: details);
-      final started = product.consumable
-          ? await _iap.buyConsumable(purchaseParam: param)
-          : await _iap.buyNonConsumable(purchaseParam: param);
+      final started = await _iap.buyNonConsumable(purchaseParam: param);
       if (!started) {
         _pending = null;
         _pendingId = null;
@@ -364,8 +489,7 @@ class StorePurchaseService implements PurchaseService {
 
     try {
       _pending = completer;
-      // **復元で戻るのは「広告を消す」だけ。** 応援は消耗型なので戻らない。
-      // ここを null にすると、残っていた応援の通知で広告が消えかねない。
+      // **復元で戻るのは「広告を消す」だけ。** チケットは消耗型なので戻らない。
       _pendingId = Product.noAds.id;
       _arrived = false;
       await _iap.restorePurchases().timeout(restoreLimit);

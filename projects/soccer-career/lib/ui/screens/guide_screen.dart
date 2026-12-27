@@ -729,10 +729,11 @@ final List<_GuideSection> _sections = [
     tr('選手を作る', 'Creating a player'),
     chapter: tr('選手を育てる', 'Developing the player'),
     icon: Icons.person_add,
-    lead: tr('始める前に決めること。ポテンシャルだけは選べない', 'What you decide before you start. Potential is the one thing you cannot pick'),
+    lead: tr('始める前に決めること', 'What you decide before you start'),
     [
     tr('名前・ポジション・年齢・身体・能力の割り振り・出身国・代理人を決めて始める。'
-        'ポテンシャルは選べない——始めてから分かるのがキャリアもの。', 'You set the name, position, age, physique, attribute spread, country and agent. Potential you cannot pick; finding out as you go is what a career game is.'),
+        'ポテンシャルは選べない——始めてから分かるのがキャリアもの。'
+        '例外は、天才チケットを使って始めるときだけ。', 'You set the name, position, age, physique, attribute spread, country and agent. Potential you cannot pick; finding out as you go is what a career game is. The one exception is starting with a Genius Ticket.'),
     tr('特性は作成画面で見えていて、引き直せる。'
         '長所は${Trait.strengthCounts.reduce(min)}〜${Trait.strengthCounts.reduce(max)}つで、'
         '多く引くほど欠点も付きやすい。', 'Traits are visible on the creation screen and you can roll again. You get ${Trait.strengthCounts.reduce(min)} to ${Trait.strengthCounts.reduce(max)} strengths, and the more you draw the likelier a flaw comes with them.'),

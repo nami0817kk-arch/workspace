@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../data/save_repository.dart';
+import '../monetize/tickets.dart';
 import '../game/career_engine.dart';
 import '../game/club_legend.dart';
 import '../game/formulas.dart';
@@ -924,7 +925,12 @@ class CareerController extends ChangeNotifier {
     }
   }
 
-  Future<void> startCareer({
+  /// 新しい選手で始める。始められたら true。
+  ///
+  /// [tickets] を渡すと天才チケットを1枚使い、[talent] がそのまま
+  /// ポテンシャルになる。始められなければ false で、チケットは減らず、
+  /// 今の状態（引退した選手と分かれ道）も変わらない。
+  Future<bool> startCareer({
     required String name,
     required Position position,
     required int age,
@@ -938,8 +944,10 @@ class CareerController extends ChangeNotifier {
     List<Trait>? traits,
     String? declaredChallenge,
     Origin? origin,
+    Tickets? tickets,
+    int? talent,
   }) async {
-    _state = _career.startCareer(
+    CareerState build() => _career.startCareer(
       name: name,
       position: position,
       age: age,
@@ -955,14 +963,64 @@ class CareerController extends ChangeNotifier {
       potentialBonus: hall.potentialBonus,
       declaredChallenge: declaredChallenge,
       origin: origin,
+      talent: tickets == null ? null : talent,
     );
-    _castLegends(_state!);
-    _state!.beginSeasonRecord();
+    if (tickets != null) return _startWithTicket(tickets, build);
+    _install(build());
+    await _persist();
+    return true;
+  }
+
+  void _install(CareerState next) {
+    _state = next;
+    _castLegends(next);
+    next.beginSeasonRecord();
     _setCrossroads(const Crossroads());
     _inProgress = null;
     lastWeek = const WeekReport();
-    await _persist();
   }
+
+  bool _usingTicket = false;
+
+  /// 順番: 1枚を「使いかけ」にする → 選手を保存する → 使ったことにする。
+  /// 途中で落ちても、次に開いたときの [holdsTicket] が片付ける。
+  Future<bool> _startWithTicket(
+    Tickets tickets,
+    CareerState Function() build,
+  ) async {
+    final old = _state;
+    if (_usingTicket || (old != null && !old.retired)) return false;
+    _usingTicket = true;
+    try {
+      await tickets.settle(holdsTicket);
+      final token = await tickets.use();
+      if (token == null) return false;
+      final CareerState next;
+      try {
+        next = build()..ticket = token;
+        await _repository.save(next);
+      } catch (_) {
+        // 新しい選手が控えに残らないよう、前の状態を書き戻してから1枚戻す。
+        try {
+          old == null ? await _repository.clear() : await _repository.save(old);
+        } catch (_) {}
+        await tickets.settle((_) async => false);
+        return false;
+      }
+      _install(next);
+      await tickets.settle((_) async => true);
+      await _persist();
+      return true;
+    } catch (_) {
+      return false; // 枚数を保存できなかった（減っていない）。
+    } finally {
+      _usingTicket = false;
+    }
+  }
+
+  /// その印のチケットで始めた選手が、保存されているか。
+  Future<bool> holdsTicket(String token) async =>
+      (await _repository.load())?.ticket == token;
 
   /// 今週の練習メニューを決める。
   Future<void> setMenu(TrainingMenu menu) async {
@@ -2673,7 +2731,13 @@ class CareerController extends ChangeNotifier {
 
   Future<void> _persist() async {
     final state = _state;
-    if (state != null) await _repository.save(state);
+    if (state != null) {
+      try {
+        await _repository.save(state);
+      } on SaveFailed {
+        // 書けなくても遊びは止めない。次の操作でまた書く。
+      }
+    }
     notifyListeners();
   }
 }

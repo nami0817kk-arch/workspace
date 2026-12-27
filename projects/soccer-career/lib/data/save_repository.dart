@@ -6,6 +6,11 @@ import '../models/career.dart';
 import '../models/crossroad.dart';
 import '../models/legend.dart';
 
+/// 端末がセーブを書けなかった。
+class SaveFailed implements Exception {
+  const SaveFailed();
+}
+
 /// キャリアの保存と読み込み。
 ///
 /// 保存は端末ごとに独立していて、クラウド同期はしない。
@@ -30,7 +35,9 @@ class SaveRepository {
 
   Future<void> save(CareerState state) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(state.toJson()));
+    if (!await prefs.setString(_key, jsonEncode(state.toJson()))) {
+      throw const SaveFailed();
+    }
   }
 
   /// 今のキャリアだけを消す。**殿堂には触らない。**

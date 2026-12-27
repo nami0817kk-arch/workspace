@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 広告と課金の状態を持ち、いつ広告を出すかを決める。
 ///
@@ -10,11 +11,19 @@ import 'purchase_service.dart';
 /// ストアのアカウントに紐づくもので、どのキャリアを遊んでいるかとは
 /// 関係がない。引き継ぎコードにも載せない（他人の端末へ購入が移ってしまう）。
 class Monetization extends ChangeNotifier {
-  Monetization({AdService? ads, PurchaseService? purchases})
+  Monetization({AdService? ads, PurchaseService? purchases, this.ticketSaved})
     : _ads = ads ?? createAdService(),
       _purchases = purchases ?? createPurchaseService();
 
   static const String _noAdsKey = 'monetize.noAds';
+  static const String _ticketKey = 'monetize.geniusTicket';
+
+  /// 使いかけのチケットの印が、選手のセーブに書いてあるか。開いたときに読む。
+  final Future<bool> Function(String token)? ticketSaved;
+
+  /// 天才チケットの残り。セーブではなく端末に置く。
+  /// 売っていない環境（ブラウザ版・テスト）と、準備ができるまでは null。
+  Tickets? tickets;
 
   /// **何シーズン終えたら広告を出し始めるか。**
   ///
@@ -56,23 +65,61 @@ class Monetization extends ChangeNotifier {
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
     noAds = prefs.getBool(_noAdsKey) ?? false;
+    if (_purchases is! NoPurchaseService) {
+      final box = Tickets(prefs, key: _ticketKey);
+      // 使う途中で落ちた1枚を、選手を始められるようになる前に片付ける。
+      final saved = ticketSaved;
+      if (saved != null) {
+        try {
+          await box.settle(saved);
+        } catch (_) {
+          // 片付けは、次に使うときか次に開いたときにもう一度行う。
+        }
+      }
+      tickets = box..addListener(notifyListeners);
+      notifyListeners();
+    }
 
     if (!noAds) await _ads.initialize();
     // **受け取るのはここ1か所（`_grant`）。** 買った瞬間に `buy()` の側で
     // 渡していた頃、アプリを落としている間に決済が通った購入は誰も
     // 受け取らなかった。`initialize` の引数にしてあるので、渡し忘れると
     // コンパイルが通らない。
-    await _purchases.initialize(onDelivered: _grant, onRevoked: _revoke);
+    await _purchases.initialize(
+      onDelivered: _grant,
+      onRevoked: _revoke,
+      onTicket: _ticket,
+    );
+    await refreshPrices();
+    initialized = true;
+    notifyListeners();
+  }
+
+  /// 値段を取り直す。圏外で開いたときのために、買う画面からも呼ぶ。
+  Future<void> refreshPrices() async {
     storeAvailable = await _purchases.isAvailable();
     if (storeAvailable) {
       for (final product in Product.values) {
         final price = await _purchases.priceOf(product);
-        if (price != null) prices[product] = price;
+        // 同梱フォントに半角の「¥」（U+00A5）が無い（docs/app-pitfalls.md 6番）。
+        if (price != null) {
+          prices[product] = price.replaceAll('\u00A5', '\uFFE5');
+        }
       }
     }
-
-    initialized = true;
     notifyListeners();
+  }
+
+  /// チケットの購入と返金を受け取る。枚数を動かすのはここだけ。
+  Future<bool> _ticket(
+    Product product,
+    String? purchaseId, {
+    required bool revoked,
+  }) async {
+    final box = tickets!;
+    if (!revoked) return box.grant(product.tickets, purchaseId);
+    await box.revoke(product.tickets, purchaseId);
+    return false;
   }
 
   /// いま広告を出してよいか。**判定と表示が同じここを読む。**
