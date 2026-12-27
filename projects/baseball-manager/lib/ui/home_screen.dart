@@ -21,6 +21,7 @@ import 'achievements_screen.dart';
 import 'trait_book_screen.dart';
 import 'controller.dart';
 import 'game_screen.dart' show contentMaxWidth;
+import 'genius_screen.dart';
 import 'history.dart';
 import 'player_screen.dart';
 import 'settings_screen.dart';
@@ -73,12 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
     name.dispose();
     super.dispose();
   }
-
-  /// 二世の親にできる、殿堂の選手(結婚して引退した選手)。
-  List<HistoryEntry> get _heirCandidates => [
-        for (final e in widget.controller.history)
-          if (e.snapshot != null && e.snapshot!.married) e
-      ];
 
   int _tipShift = 0;
   bool _byScore = false;
@@ -234,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 16),
-                  _StartPicker(
+                  StartPicker(
                       role: role,
                       high: high,
                       onChanged: (h) => setState(() => high = h)),
@@ -246,27 +241,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     parent: heir?.snapshot,
                     carry: carry,
                   ),
-                  if (_heirCandidates.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    const Text('二世として始める'),
+                  if (widget.controller.money?.sellsTickets ?? false) ...[
                     const SizedBox(height: 8),
-                    DropdownButtonFormField<HistoryEntry?>(
-                      key: const Key('heir-select'),
-                      initialValue: heir,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                          border: OutlineInputBorder(), isDense: true),
-                      items: [
-                        const DropdownMenuItem<HistoryEntry?>(
-                            value: null, child: Text('ふつうに始める')),
-                        for (final e in _heirCandidates)
-                          DropdownMenuItem<HistoryEntry?>(
-                              value: e,
-                              child: Text('${e.name}(${e.title})の子',
-                                  overflow: TextOverflow.ellipsis)),
-                      ],
-                      onChanged: (v) => setState(() => heir = v),
+                    Card(
+                      child: ListTile(
+                        key: const Key('genius-open'),
+                        leading: const Icon(Icons.edit_note,
+                            color: Color(0xFFF9A825)),
+                        title: const Text('選手を自分で作る(天才チケット)'),
+                        subtitle: const Text('才能・得意・特性・弱点を、全部決めて始める'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => GeniusScreen.open(
+                            context, widget.controller,
+                            name: name.text,
+                            role: role,
+                            heir: heir,
+                            high: high),
+                      ),
                     ),
+                  ],
+                  if (heirCandidatesOf(widget.controller.history).isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    HeirSelect(
+                        history: widget.controller.history,
+                        value: heir,
+                        onChanged: (v) => setState(() => heir = v)),
                     const SizedBox(height: 4),
                     Text('親の素質を受け継ぎ、良い特性をもらえることがあります。',
                         style: Theme.of(context).textTheme.bodySmall),
@@ -591,10 +590,47 @@ void showAdminToggled(BuildContext context, GameController c) {
   );
 }
 
+/// 二世の親を選ぶ欄。
+class HeirSelect extends StatelessWidget {
+  const HeirSelect(
+      {super.key,
+      required this.history,
+      required this.value,
+      required this.onChanged});
+  final List<HistoryEntry> history;
+  final HistoryEntry? value;
+  final ValueChanged<HistoryEntry?> onChanged;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('二世として始める'),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<HistoryEntry?>(
+          key: const Key('heir-select'),
+          initialValue: value,
+          isExpanded: true,
+          decoration: const InputDecoration(
+              border: OutlineInputBorder(), isDense: true),
+          items: [
+            const DropdownMenuItem<HistoryEntry?>(
+                value: null, child: Text('ふつうに始める')),
+            for (final e in heirCandidatesOf(history))
+              DropdownMenuItem<HistoryEntry?>(
+                  value: e,
+                  child: Text('${e.name}(${e.title})の子',
+                      overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: onChanged,
+        ),
+      ]);
+}
+
 /// どこから始めるか(6歳の春/高校1年の春)の札2枚と、高校からのときの3つの質問。
-class _StartPicker extends StatelessWidget {
-  const _StartPicker(
-      {required this.role, required this.high, required this.onChanged});
+class StartPicker extends StatelessWidget {
+  const StartPicker(
+      {super.key,
+      required this.role, required this.high, required this.onChanged});
   final Role role;
   final HighStart? high;
   final ValueChanged<HighStart?> onChanged;

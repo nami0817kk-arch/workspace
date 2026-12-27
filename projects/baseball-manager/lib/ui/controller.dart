@@ -18,6 +18,7 @@ import '../game/shop.dart';
 import '../game/flavor.dart';
 import '../game/marks.dart';
 import '../game/game.dart';
+import '../game/genius.dart';
 import '../game/high_start.dart';
 import '../game/school.dart';
 import '../game/invest.dart';
@@ -41,7 +42,7 @@ const playedKey = 'baseball_manager_played_v1';
 const historyKey = 'baseball_manager_history_v1';
 
 /// 表示するバージョン(pubspec.yaml の version と合わせる)。
-const appVersion = '2.0.0';
+const appVersion = '2.1.0';
 const adminKey = 'baseball_manager_admin_v1';
 const textScaleKey = 'baseball_manager_text_scale_v1';
 const themeKey = 'baseball_manager_theme_v1';
@@ -951,6 +952,7 @@ class GameController extends ChangeNotifier {
     autoClutch = fl.autoClutch;
     history = numberHistory(await store.loadHistory());
     final j = await store.load();
+    await _settleTicket();
     if (store.loadFailed) {
       toast = '保存データを読み込めませんでした。控えは残してあります。';
     }
@@ -1057,6 +1059,43 @@ class GameController extends ChangeNotifier {
       PlayerSnapshot? parent,
       Trait? carry,
       HighStart? high]) {
+    if (_startingGenius) return;
+    // 継承: 図鑑にあり、ポイントが足りる特性だけ。持たせたぶんのポイントを使う。
+    Trait? use;
+    if (carry != null && carryCandidates(role).contains(carry)) {
+      use = carry;
+      legacyPoints -= legacyCost(carry);
+      store.saveLegacy(legacyPoints);
+    }
+    final g = Game.newGame(
+        difficulty: difficulty,
+        parent: parent,
+        carry: use,
+        senpai: senpaiOf(history),
+        name: name.trim().isEmpty ? '名無し' : name.trim(),
+        role: role,
+        // 新規開始画面で引いた生まれがあれば、その見本どおりに始める
+        rng: birthSeed != null ? Random(birthSeed!) : _rng);
+    _install(g, _opening(g, high));
+  }
+
+  /// 生まれたばかりの `g` を始まりの場面まで進め、「いまの結果」に出す文を返す。
+  List<String> _opening(Game g, HighStart? high) {
+    final notes = birthTalentNotes(g.player);
+    if (high != null) {
+      raiseToHighSchool(g, high);
+      return [
+        for (final l in g.log)
+          if (!l.startsWith('──')) l,
+        ...notes,
+      ];
+    }
+    if (firstSteps) g.startInPark();
+    return notes;
+  }
+
+  /// 新しい選手に切り替える。
+  void _install(Game g, List<String> notes) {
     newlyUnlocked = const [];
     lastLegacyGain = 0;
     lastLegacyBoosted = false;
@@ -1072,38 +1111,63 @@ class GameController extends ChangeNotifier {
     _legacyAdUsed = false;
     _autoYearAge = null;
     _missionsShown = -1;
-    // 継承: 図鑑にあり、ポイントが足りる特性だけ。持たせたぶんのポイントを使う。
-    Trait? use;
-    if (carry != null && carryCandidates(role).contains(carry)) {
-      use = carry;
-      legacyPoints -= legacyCost(carry);
-      store.saveLegacy(legacyPoints);
-    }
-    game = Game.newGame(
-        difficulty: difficulty,
-        parent: parent,
-        carry: use,
-        senpai: senpaiOf(history),
-        name: name.trim().isEmpty ? '名無し' : name.trim(),
-        role: role,
-        // 新規開始画面で引いた生まれがあれば、その見本どおりに始める
-        rng: birthSeed != null ? Random(birthSeed!) : _rng);
+    game = g;
     birthSeed = null;
-    recent = birthTalentNotes(game!.player);
+    recent = notes;
     hint = null;
-    if (high != null) {
-      raiseToHighSchool(game!, high);
-      recent = [
-        for (final l in game!.log)
-          if (!l.startsWith('──')) l,
-        ...recent,
-      ];
-    } else if (firstSteps) {
-      game!.startInPark();
-    }
-    focus = abilitiesOf(role).first;
+    focus = abilitiesOf(g.player.role).first;
     _commit();
   }
+
+  bool _startingGenius = false;
+
+  /// 天才チケットを1枚使い、決めたとおりの選手で始める。始められなければ false(チケットは減らない)。
+  ///
+  /// 順番: 1枚を「使いかけ」にする → 選手を保存する → 使ったことにする。
+  /// 途中で落ちても、次に開いたときの [_settleTicket] が、選手が保存されていれば使ったことにし、いなければ1枚戻す。
+  Future<bool> startGenius(String name, Role role, GeniusBirth birth,
+      {PlayerSnapshot? parent, HighStart? high}) async {
+    final tickets = money?.tickets;
+    if (tickets == null || _startingGenius) return false;
+    if (game != null && game!.phase != Phase.retired) return false;
+    _startingGenius = true;
+    try {
+      await _settleTicket(); // 前の1枚が片付いていなければ、先に片付ける
+      final token = await tickets.use();
+      if (token == null) return false;
+      final old = game;
+      try {
+        final g = Game.newGame(
+            parent: parent,
+            genius: birth,
+            senpai: senpaiOf(history),
+            name: name.trim().isEmpty ? '名無し' : name.trim(),
+            role: role,
+            rng: _rng)
+          ..ticket = token;
+        final notes = _opening(g, high);
+        await store.save(g.toJson());
+        if (store.saveFailed) throw StateError('選手を保存できなかった');
+        _install(g, notes);
+      } catch (_) {
+        // 端末の控え(メモリ)に新しい選手が残らないよう、前の状態に戻してから1枚戻す
+        game = old;
+        old == null ? await store.clear() : await store.save(old.toJson());
+        await tickets.settle((_) async => false);
+        return false;
+      }
+      await tickets.settle((_) async => true);
+      return true;
+    } catch (_) {
+      return false; // 枚数を保存できなかった(減っていない)
+    } finally {
+      _startingGenius = false;
+    }
+  }
+
+  /// 使いかけのチケットを片付ける。保存された選手に印があれば使ったこと、無ければ1枚戻す。
+  Future<void> _settleTicket() async => money?.tickets
+      .settle((token) async => (await store.load())?['ticket'] == token);
 
   /// 進行中のゲームを差し込む(続きから・テスト用)。
   void adopt(Game g) {

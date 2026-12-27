@@ -10,6 +10,7 @@ import 'life.dart';
 import 'path.dart';
 import 'player.dart';
 import 'difficulty.dart';
+import 'genius.dart';
 import 'goals.dart';
 import 'heritage.dart';
 import 'life_log.dart';
@@ -107,22 +108,26 @@ class Game {
     Difficulty difficulty = Difficulty.normal,
     PlayerSnapshot? parent,
     Trait? carry,
+    GeniusBirth? genius,
     List<Senpai> senpai = const [],
   }) {
+    // 天才チケット: 生まれ持ったものは全部、決めたとおり。親は名前と縁だけを残す
+    final gene = genius == null ? parent : null;
     // 二世: 親の素質を受け継ぎ(半分は親ゆずり)、良い特性を1つもらえることがある。
     // 受け継いだぶん(ふつうに生まれたときとの差)は heritage に残して画面に出す。
-    final base = potential ?? 30 + rng.nextInt(61);
+    final base = genius?.potential ?? potential ?? 30 + rng.nextInt(61);
     final pot = potential ??
-        (parent == null
+        (gene == null
             ? base
-            : ((parent.potential * 0.5 + base * 0.5) + 8)
+            : ((gene.potential * 0.5 + base * 0.5) + 8)
                 .round()
                 .clamp(0, 100));
-    var traits = rollInnateTraits(rng, role);
+    var traits =
+        genius == null ? rollInnateTraits(rng, role) : {...genius.traits};
     Trait? fromParent;
-    if (parent != null && rng.nextDouble() < 0.6) {
+    if (gene != null && rng.nextDouble() < 0.6) {
       final cands = [
-        for (final t in parent.traits)
+        for (final t in gene.traits)
           if (t.positive && t.appliesTo(role) && canGain(traits, t)) t
       ];
       if (cands.isNotEmpty) {
@@ -136,11 +141,11 @@ class Game {
       traits = gain(traits, carry);
       carried = carry;
     }
-    traits = rollBirthRare(rng, traits, role);
-    final gifts = rollGifts(rng);
+    if (genius == null) traits = rollBirthRare(rng, traits, role);
+    final gifts = genius?.giftsFor(role) ?? rollGifts(rng);
     Ability? giftUp;
-    if (parent != null) {
-      giftUp = inheritedGift(rng, role, parent.gifts);
+    if (gene != null) {
+      giftUp = inheritedGift(rng, role, gene.gifts);
       if (giftUp != null) {
         gifts[giftUp] = ((gifts[giftUp] ?? 0) + 1).clamp(giftMin, giftMax);
       }
@@ -154,20 +159,21 @@ class Game {
       traits: traits,
       gifts: gifts,
       // 生まれつきの弱点(赤い特殊能力)。乱数の並びを変えないよう、素質と天賦から決める
-      skills: birthWeaknesses(
-          role,
-          (pot.toInt() * 7919 +
-                  gifts.values
-                      .fold<int>(0, (a, v) => (a * 5 + v + 2) & 0xfffffff) +
-                  name.codeUnits
-                      .fold<int>(0, (a, c) => (a * 31 + c) & 0x7fffffff)) &
-              0x7fffffff),
+      skills: genius?.weaknessesFor(role) ??
+          birthWeaknesses(
+              role,
+              (pot.toInt() * 7919 +
+                      gifts.values
+                          .fold<int>(0, (a, v) => (a * 5 + v + 2) & 0xfffffff) +
+                      name.codeUnits
+                          .fold<int>(0, (a, c) => (a * 31 + c) & 0x7fffffff)) &
+                  0x7fffffff),
     );
     final g = Game._(rng, p, Cast.initial(rng, role, p.skills), difficulty)
       .._wasTwoWay = role == Role.twoWay
       ..parentName = parent?.name
       ..heritage = Heritage(
-          potentialBonus: parent == null ? 0 : pot.toInt() - base.toInt(),
+          potentialBonus: gene == null ? 0 : pot.toInt() - base.toInt(),
           parentTraits: [if (fromParent != null) fromParent],
           carried: carried,
           giftAbility: giftUp)
@@ -496,6 +502,9 @@ class Game {
 
   /// 二世のとき、親の名前(殿堂の選手)。
   String? parentName;
+
+  /// 天才チケットで生まれた印(使った1枚の番号)。保存できたかを確かめるために使う。ふつうの選手と古いセーブは null。
+  String? ticket;
 
   /// 受け継いだもの(親ゆずり・継承ポイント)。古いセーブは空。
   Heritage heritage = const Heritage();
@@ -2606,6 +2615,7 @@ class Game {
         'overseas': overseas,
         'seasonProgress': seasonProgress?.toJson(),
         'parentName': parentName,
+        if (ticket != null) 'ticket': ticket,
         'heritage': heritage.toJson(),
         'senpai': [for (final s in senpai) s.toJson()],
         'senpaiManager': senpaiManager,
@@ -2755,6 +2765,7 @@ class Game {
     g.position = Pos.parse(j['position'] as String?);
     g.overseas = (j['overseas'] as bool?) ?? false;
     g.parentName = j['parentName'] as String?;
+    g.ticket = j['ticket'] as String?;
     final h = j['heritage'];
     g.heritage = Heritage.fromJson(h is Map ? h.cast<String, dynamic>() : null);
     g.senpai = [

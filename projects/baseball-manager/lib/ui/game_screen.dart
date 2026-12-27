@@ -33,6 +33,7 @@ import 'clutch_screen.dart';
 import 'recap_screen.dart';
 import 'summer_screen.dart';
 import 'controller.dart';
+import 'genius_screen.dart';
 import 'hints.dart';
 import 'home_screen.dart' show showAdminToggled;
 import '../game/after_career.dart';
@@ -2331,6 +2332,13 @@ class EndingView extends StatelessWidget {
                     child: const Text('もう一度、別の選手で'),
                   ),
                 ),
+                if (controller.money?.sellsTickets ?? false)
+                  TextButton(
+                    key: const Key('genius-again'),
+                    onPressed: () => GeniusScreen.open(context, controller,
+                        role: p.role == Role.twoWay ? Role.batter : p.role),
+                    child: const Text('次の選手を自分で作る(天才チケット)'),
+                  ),
               ]),
             ),
           ),
