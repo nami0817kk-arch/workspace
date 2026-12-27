@@ -399,6 +399,17 @@ void main() {
           for (var i = 0; i < 3; i++) {
             await tap(find.byType(NextButton));
           }
+          // 本は、最後まで読んでも、あとに回してもよい
+          expect(find.text(tr('テオ・ランベール 著', 'by Theo Lambert')), findsOneWidget);
+          if (end == End.limit) {
+            await tap(find.byType(SideButton));
+          } else {
+            await tap(find.byType(NextButton));
+            while (find.text(tr('本を閉じる', 'Close the book')).evaluate().isEmpty) {
+              await tap(find.byType(NextButton));
+            }
+            await tap(find.byType(NextButton));
+          }
           await tap(find.text(kin == null ? tr('誰にも渡さない', 'Nobody') : '${kin.label}'));
           await tap(find.byType(NextButton));
           await tap(find.byType(NextButton));
@@ -415,6 +426,13 @@ void main() {
           await tap(find.text(tr('殿堂', 'Hall of fame')));
           await tester.pump(const Duration(seconds: 1));
           expect(find.text('${hall!.single.me.full}'), findsOneWidget);
+          final read = find.text(english ? 'Read "The Traveler"' : '「旅する人」を読む');
+          await tap(read);
+          await tester.pump(const Duration(seconds: 1));
+          await tap(find.text(tr('棚に戻す', 'Back to the shelf')));
+          await tester.pump(const Duration(seconds: 1));
+          expect(read, findsOneWidget);
+          expect(find.text(tr('殿堂', 'Hall of fame')), findsOneWidget);
         }
       }
     }

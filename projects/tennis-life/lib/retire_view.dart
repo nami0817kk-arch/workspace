@@ -129,6 +129,7 @@ class _RetireViewState extends State<RetireView> {
           child: SizedBox(height: 170, child: CustomPaint(painter: _RankLine(s.history), size: Size.infinite)),
         ),
         const SizedBox(height: 14),
+        if (s.fame.nicks.isNotEmpty) _line(tr('呼び名', 'Known as'), [for (final d in s.fame.nicks) '${s.fame.wordsOf(s, d, d.nick!)}'].join(' → ')),
         _line(tr('勝敗', 'Record'), tr('${s.wins}勝 ${s.losses}敗', '${s.wins}-${s.losses}')),
         _line(tr('ノアとの対戦', 'Against Noa'), tr('${s.lifeRival.$1}勝 ${s.lifeRival.$2}敗', '${s.lifeRival.$1}-${s.lifeRival.$2}')),
         if (s.love case final w?) _line(tr('大切な人', 'The one beside you'), [s.nameOf(w), ?s.kid?.name].join(tr('・', ' & '))),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'book_view.dart';
 import 'game/data.dart';
 import 'game/match.dart';
 import 'game/season.dart';
@@ -48,7 +49,7 @@ class SendoffView extends StatelessWidget {
   }
 }
 
-/// 引退したあと。道を選ぶ → 2つの場面 → 誰に何を渡すか → 結び。
+/// 引退したあと。道を選ぶ → 2つの場面 → 記者の本が届く → 誰に何を渡すか → 結び。
 class AfterView extends StatefulWidget {
   const AfterView(this.season, {super.key, required this.onDone});
   final Season season;
@@ -59,7 +60,7 @@ class AfterView extends StatefulWidget {
 }
 
 class _AfterViewState extends State<AfterView> {
-  /// 0 道を選ぶ、1〜2 場面、3 渡すもの、4 結び。
+  /// 0 道を選ぶ、1〜2 場面、3 本、4 渡すもの、5 結び。
   int _step = 0;
   After _after = After.coach;
   Kin? _kin = Kin.child;
@@ -71,7 +72,7 @@ class _AfterViewState extends State<AfterView> {
   Widget build(BuildContext context) {
     final s = widget.season;
     dressAs(s.me, _step < 2 ? s.exactAge : 46, elder: s.elder, plain: true);
-    return switch (_step) { 0 => _choose(s), 1 || 2 => _scene(s, '${_after.label}', '${_after.scenes[_step - 1]}', tr('そのあと', 'And then')), 3 => _heir(s), _ => _farewell(s) };
+    return switch (_step) { 0 => _choose(s), 1 || 2 => _scene(s, '${_after.label}', '${_after.scenes[_step - 1]}', tr('そのあと', 'And then')), 3 => BookView(Book.of(s), s.me.full, gift: true, onDone: _next), 4 => _heir(s), _ => _farewell(s) };
   }
 
   Widget _choose(Season s) => page(
@@ -98,7 +99,7 @@ class _AfterViewState extends State<AfterView> {
         Backdrop({
           'kind': 'home',
           'surface': (booth || _after == After.academy ? Surface.hard : s.me.nation.home).name,
-          'venue': booth ? {'land': 'city', 'size': 2, 'title': '', 'fans': false} : homeOf(ground, const [4, 10, 7, 5][_step - 1]),
+          'venue': booth ? {'land': 'city', 'size': 2, 'title': '', 'fans': false} : homeOf(ground, _step == 1 ? 4 : _step == 2 ? 10 : 5),
           'pose': 'stand',
           'mood': _step == 1 ? 'focus' : 'smile',
         }, still: art(booth ? 'indoor' : 'line')),
@@ -110,7 +111,7 @@ class _AfterViewState extends State<AfterView> {
         const SizedBox(height: 10),
         Text(text, style: const TextStyle(fontSize: 17, height: 1.8, color: Colors.white)),
         const SizedBox(height: 16),
-        NextButton(next, _step < 4 ? _next : () => widget.onDone(Legend.of(s, after: _after, shot: _shot, kin: _kin))),
+        NextButton(next, _step < 3 ? _next : () => widget.onDone(Legend.of(s, after: _after, shot: _shot, kin: _kin))),
       ],
     );
   }
@@ -198,6 +199,11 @@ class HallView extends StatelessWidget {
                 if (l.partner case final p?)
                   Text(l.kid == null ? tr('${p.ja}と生きた', 'Shared a life with ${p.en}') : tr('${p.ja}と${l.kid!.name.ja}と生きた', 'Shared a life with ${p.en} and ${l.kid!.name.en}'), style: const TextStyle(fontSize: 14, color: subColor, height: 1.45)),
                 Text(l.kin == null ? '${l.after.past}' : tr('${l.after.past}。「${l.shot.label}」を渡した', '${l.after.past}. Passed on: ${l.shot.label}'), style: const TextStyle(fontSize: 14, color: subColor, height: 1.45)),
+                if (l.book case final b?) ...[
+                  const SizedBox(height: 10),
+                  Text(b.shelf.plain, style: const TextStyle(fontSize: 14, height: 1.5)),
+                  SideButton(english ? 'Read "${b.title.plain}"' : '「${b.title.plain}」を読む', () => Navigator.push(context, MaterialPageRoute<void>(builder: (c) => BookView(b, l.me.full, onDone: () => Navigator.pop(c)))), color: blueColor),
+                ],
               ]),
             ),
         ],

@@ -100,12 +100,13 @@ final ways = <String, (Plan, Choice Function(Moment))>{
 
 void main() {
   test('1年の数字：勝率は5割前後で、選び方で順位が変わる', () {
-    final level = <String, double>{};
+    final level = <String, double>{}, rate = <String, double>{};
     // 表を全部出してから確かめる
     final checks = <void Function()>[];
     for (final MapEntry(key: name, value: (plan, pick)) in ways.entries) {
       final years = [
-        for (var i = 0; i < 800; i++)
+        // 打ち方の差は小さいので、比べる2つは多めに回す
+        for (var i = 0; i < (pick == best && name != '考えて選ぶ' ? 800 : 2400); i++)
           () {
             final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % 4], random: Random(i));
             return (s, playYear(s, plan, pick));
@@ -117,8 +118,9 @@ void main() {
       // 真ん中の1人の順位は、数人ぶんの偶然で入れ替わる。全員の順位を、倍率でならして比べる
       level[name] = exp(ranks.fold(0.0, (a, r) => a + log(r)) / ranks.length);
       final won = avg((s, _) => s.wins), lost = avg((s, _) => s.losses);
+      rate[name] = won / (won + lost);
       // ignore: avoid_print
-      print('$name: 順位 ${ranks[80]}/${ranks[400]}/${ranks[720]} 大会 ${avg((s, _) => s.events).toStringAsFixed(1)} '
+      print('$name: 順位 ${ranks[ranks.length ~/ 10]}/${ranks[ranks.length ~/ 2]}/${ranks[ranks.length * 9 ~/ 10]} 大会 ${avg((s, _) => s.events).toStringAsFixed(1)} '
           '${won.toStringAsFixed(1)}勝${lost.toStringAsFixed(1)}敗 勝率 ${(won / (won + lost) * 100).round()}% '
           '優勝 ${avg((s, _) => s.titles).toStringAsFixed(2)}（小 ${avg((s, _) => s.minorTitles).toStringAsFixed(2)}） '
           '残高 ${avg((s, _) => s.money).round()} 能力 ${avg((s, _) => s.hero.overall).toStringAsFixed(1)} '
@@ -156,7 +158,9 @@ void main() {
     }
     // ignore: avoid_print
     print('順位のならし ${level.map((k, v) => MapEntry(k, v.round()))}');
-    for (final other in ways.keys.skip(1)) {
+    // 打ち方の良し悪しは、1年目の順位では0.7%しか違わず、偶然に埋もれる（9600年で確かめた）。勝率で比べる
+    expect(rate['考えて選ぶ'], greaterThan(rate['打ち方だけ適当']!), reason: '打ち方を考えても勝てない');
+    for (final other in ways.keys.where((k) => k != '考えて選ぶ' && k != '打ち方だけ適当')) {
       expect(level['考えて選ぶ'], lessThan(level[other]!), reason: '「$other」が一番良い手になっている');
     }
   });
