@@ -2,7 +2,7 @@
 // 部員5人は間に置く #pack（ui.js）。start(look) の look() が毎コマの様子を返す（null なら描かない）
 (function (root) {
   'use strict';
-  const NAMES = ['paddy', 'paddy_a', 'river', 'alps', 'town', 'crowd0', 'crowd1', 'grass', 'cedar0', 'cedar1', 'bush', 'oak', 'oak_a', 'oak_s', ...[0, 1, 2].flatMap(i => ['u', 'l', 'u_m', 'l_m'].map(k => 'foe' + i + k))], P = {};
+  const NAMES = ['paddy', 'paddy_a', 'river', 'alps', 'town', 'crowd0', 'crowd1', 'grass', 'cedar0', 'cedar1', 'bush', 'oak', 'oak_a', 'oak_s', ...[0, 1, 2, 3, 4, 5].flatMap(i => ['u', 'l', 'u_m', 'l_m'].map(k => 'foe' + i + k))], P = {};
   const rnd = k => { const x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, mix = (a, b, x) => a + (b - a) * x;
   const INK = '#14181c'; let ROAD = 92, LANE = 38; // 道の幅と、部員の車輪の高さ（下から）。絵が縦に広いほど道も広げる
   const KIND = { // far=遠くの絵 at=絵のどこを道の上端に合わせるか rail=ガードレール bank=土手の高さ
@@ -13,7 +13,7 @@
   const load = () => Promise.all(NAMES.map(n => new Promise(ok => { const i = new Image(); i.onload = () => { P[n] = i; ok(); }; i.onerror = () => { console.error('絵が無い: ' + n); ok(); }; i.src = 'w_' + n + '.webp'; })));
   /* ジャージを学校の色に塗る。file:// では絵の点を読めないので、重ね方だけで塗る */
   function jersey(n, color, i, pose) {
-    if (dye[n + pose]) return dye[n + pose]; const a = P['foe' + i % 3 + pose], m = P['foe' + i % 3 + pose + '_m']; if (!a || !m) return null;
+    if (dye[n + pose]) return dye[n + pose]; const a = P['foe' + i % 6 + pose], m = P['foe' + i % 6 + pose + '_m']; if (!a || !m) return null;
     const c = document.createElement('canvas'), q = document.createElement('canvas'); c.width = q.width = a.width; c.height = q.height = a.height; const x = c.getContext('2d'), y = q.getContext('2d');
     y.drawImage(m, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = color; y.fillRect(0, 0, q.width, q.height); x.drawImage(a, 0, 0); x.globalCompositeOperation = 'multiply'; x.drawImage(q, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#a9cbe03d'; x.fillRect(0, 0, c.width, c.height); return dye[n + pose] = c;
   }

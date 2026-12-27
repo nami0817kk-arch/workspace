@@ -423,7 +423,7 @@
   /* 走る列。引く人が先頭（右）、エースはいちばん後ろ */
   function pack(front) {
     const l = C.alive(r).filter(k => k !== front && k !== 'ace'); if (r.legs[front] > 0 && front !== 'ace') l.unshift(front); if (r.legs.ace > 0) l[front === 'ace' ? 'unshift' : 'push']('ace');
-    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]), w = el('span'), n = $('pack').childElementCount; w.append(e.firstChild, ...['up_', 'low_'].map(p => img(p + r.line[k] + '.webp'))); for (const i of w.children) i.style.animationDelay = -.23 * n + 's'; w.style.animationDelay = -.37 * n + 's'; e.append(w, el('em', '', call(r.line[k]))); e.dataset.k = k; $('pack').append(e); }
+    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]), w = el('span'), n = $('pack').childElementCount; w.append(e.firstChild, ...['up_', 'low_', 'out_'].map(p => img(p + r.line[k] + '.webp'))); for (const i of w.children) i.style.animationDelay = -.23 * n + 's'; w.style.animationDelay = -.37 * n + 's'; e.append(w, el('em', '', call(r.line[k]))); e.dataset.k = k; $('pack').append(e); }
     for (const e of $('pack').children) { const i = l.indexOf(e.dataset.k); e.classList.toggle('out', i < 0); e.classList.toggle('lead', !i); e.dataset.pose = pose(e.dataset.k, !i); if (i >= 0) { e.style.left = 50 + (l.length - 1) * 8.5 - i * 17 + '%'; e.style.zIndex = 9 - i; } }
   }
   function where(d = 0) {

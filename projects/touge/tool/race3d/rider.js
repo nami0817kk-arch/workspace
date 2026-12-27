@@ -53,11 +53,11 @@ const BASE = { skin: 0xffffff, hair: 0x54332a, style: 'hairShort', eye: 0xb0562a
 const flipped = {}; // 髪を左右に返した形
 const mirror = (n, g) => { if (!flipped[n]) { const c = flipped[n] = g.clone(); for (const k of ['position', 'normal']) { const a = c.attributes[k]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)); } const x = c.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return flipped[n]; };
 
-/* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さ fringe=前髪と [前, 横と後ろ] の長さ。目のまわりは顔の皮も一緒に動かす */
-function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0 }) {
-  const mid = n => { const a = mesh[n].geometry.attributes.position, m = [0, 0]; for (let i = 0; i < a.count; i++) { m[0] += Math.abs(a.getX(i)) / a.count; m[1] += a.getY(i) / a.count; } return m; }, [ex, ey] = mid('iris'), [bx, by] = mid('brow');
+/* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さ fringe=前髪と [前, 横と後ろ] の長さ。loud=小さく出す絵のために目・眉・口を大きくする倍率。目のまわりは顔の皮も一緒に動かす */
+function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0, loud = 1 }) {
+  const mid = n => { const a = mesh[n].geometry.attributes.position, m = [0, 0]; for (let i = 0; i < a.count; i++) { m[0] += Math.abs(a.getX(i)) / a.count; m[1] += a.getY(i) / a.count; } return m; }, [ex, ey] = mid('iris'), [bx, by] = mid('brow'), my = mid('mouth')[1], near = (u, v, r) => Math.exp(-((u / r) ** 4) - ((v / r) ** 4));
   for (const n of ['face', ...EYES]) { if (!mesh[n]) continue; const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position;
-    for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i); const u = Math.abs(x) - ex, v = y - ey, w = n === 'brow' ? 0 : Math.exp(-((u / .024) ** 4) - (v / .022) ** 4), d = clamp((ey - .012 - y) / .055), out = Math.abs(x) - bx;
+    for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i); if (loud > 1) { const s = Math.sign(x) || 1, k = loud - 1, e = n === 'brow' || n === 'mouth' ? 0 : k * near(Math.abs(x) - ex, y - ey, .032), m = n === 'brow' ? 0 : k * 1.3 * near(x, y - my, .034); x += s * (Math.abs(x) - ex) * e + x * m; y += (y - ey) * e + (y - my) * m; if (n === 'brow') y = by + (y - by) * (1 + k * 4 / brow[0] ** 2); } const u = Math.abs(x) - ex, v = y - ey, w = n === 'brow' ? 0 : Math.exp(-((u / .024) ** 4) - (v / .022) ** 4), d = clamp((ey - .012 - y) / .055), out = Math.abs(x) - bx;
       if (n === 'brow') y = by - brow[1] + (y - by) * brow[0] + out * brow[2]; else y += v * (eye[0] - 1) * w + u * eye[1] * w; x *= 1 + jaw * d; y -= long * d * d; a.setXY(i, x, y); }
     a.needsUpdate = true; }
 }
