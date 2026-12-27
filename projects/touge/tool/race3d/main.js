@@ -1,6 +1,7 @@
 // 勝負どころの3D。画面側（ui.js）からは window.Scene3D だけを使う。
 //   const scene = await Scene3D.make(canvas, 重ねる絵の canvas)
 //   await scene.play({ type, env: 'clear' | 'rain' | 'fog' | 'high' | 'sunset', ok, from, to, rank, field, me, withAce, ace: 'ace' | 'hayase' | …, rival: 'kiryu' | 'kurosawa', rivalName, aceName, meName, senior, say, cut, hud, se })
+//   大会で走っている間の抜き合いは scene.chase()（chase.js）
 //   type 途中: rise 前へ上がる / hold 集団の中で耐える / crack ちぎれかける / wind エースの前で風を受ける / follow 相手の仕掛けを追う（from が後ろなら集団の中から）
 //        最後: self 自分で走る（rank と from で、仕掛ける・追い抜く・入賞争い・集団・1人 に分かれる。sprint なら直線勝負） / lead エースを送り出す（rank はエースの順位）
 //        流す: cruise 主人公(hero)のすぐ後ろにエース(ace)と mate。near=まわりの他校の人数(0〜5) foe=相手のエースも映る。止めるまで続く（scene.cruise で使う）
@@ -9,6 +10,7 @@
 import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
+import { makeChase } from './chase.js';
 import { makeWorld, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
@@ -149,9 +151,10 @@ async function make(canvas, over) {
     if (!tall) f *= .72; if (!calm) p.add(shake(k)); cam.position.copy(p); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.fov = f; cam.aspect = W / H; cam.setViewOffset(W, H, 0, H * (m === 'face' ? .055 : .05), W, H); cam.lookAt(look.copy(a)); cam.updateMatrixWorld(true); pack.forEach(r => { if (r.root.visible && Math.hypot(r.root.position.x - p.x, r.root.position.z - p.z) < 2.1) r.root.visible = false; }); /* カメラの目の前をふさぐ選手は写さない */ world.follow(cam, m === 'air' || m === 'pass' ? h.root.position : a); return m;
   }
   /* ---------- 重ねる絵：集中線・ふちの陰・光 ---------- */
+  function lines(n, w, h) { if (!n) return; let z = Math.floor(performance.now() / 71) * 97 + 13; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, cx = w / 2, cy = h * .45, R0 = Math.hypot(w, h) * .8, e = h > w ? 1.25 : .7; for (let i = 0; i < 90; i++) { const a = r() * 6.283, b = (.004 + r() * .015) * n, c = .56 + r() * .36; g.fillStyle = r() < .72 ? `rgba(255,255,255,${.85 * n})` : `rgba(26,18,44,${.6 * n})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * w * c * .85, cy + Math.sin(a) * w * c * e); g.lineTo(cx + Math.cos(a - b) * R0, cy + Math.sin(a - b) * R0); g.lineTo(cx + Math.cos(a + b) * R0, cy + Math.sin(a + b) * R0); g.fill(); } }
   function overlay(m) {
     const w = over.width, h = over.height; g.clearRect(0, 0, w, h); const q = D.slow.find(([a]) => t >= a - .02 && t < a + 1.4), near = D.goal && t > D.end - 3 && t < D.end, n = calm ? 0 : q && m === 'launch' ? 1 - .5 * ease((t - q[0]) / 1.4) : m === 'face' && D.cuts.some(c => t >= c[0] && t < c[1]) && t > .1 && !(D.smirk && t < D.smirk) ? .75 : near && m !== 'face' ? .5 : m === 'chase' || m === 'back' ? .35 : 0;
-    if (n) { let z = Math.floor(clock * 14) * 97 + 13; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, cx = w / 2, cy = h * .45, R0 = Math.hypot(w, h) * .8, e = h > w ? 1.25 : .7; for (let i = 0; i < 90; i++) { const a = r() * 6.283, b = (.004 + r() * .015) * n, c = .56 + r() * .36; g.fillStyle = r() < .72 ? `rgba(255,255,255,${.85 * n})` : `rgba(26,18,44,${.6 * n})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * w * c * .85, cy + Math.sin(a) * w * c * e); g.lineTo(cx + Math.cos(a - b) * R0, cy + Math.sin(a - b) * R0); g.lineTo(cx + Math.cos(a + b) * R0, cy + Math.sin(a + b) * R0); g.fill(); } }
+    lines(n, w, h);
     const v = g.createRadialGradient(w / 2, h * .46, h * .30, w / 2, h * .46, h * .75); v.addColorStop(0, 'rgba(20,16,60,0)'); v.addColorStop(1, 'rgba(20,16,60,.34)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
     const fl = q ? clamp(1 - (t - q[0]) / .05) * .8 : 0; if (fl > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, w, h); }
   }
@@ -166,24 +169,31 @@ async function make(canvas, over) {
     if (D.rank) return { place: Math.round(mix(D.rank[0], D.rank[1], clamp(t / D.end))), lag: null };
     const all = [...Object.values(main), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
   }
-  function stop() { if (!on) return; on = false; opt.cut(null); const d = done; done = null; if (d) d(); }
+  function stop() { if (!on) return; on = false; opt.cut?.(null); const d = done; done = null; if (d) d(); }
   /* 流す絵は秒30こまに抑え、くり返す（電池と熱のため） */
   function glide(now, me) { if (!on || me !== turn) return; const raw = (now - last) / 1000; if (raw > .03) { last = now; if (t >= D.end) set(opt); draw(Math.min(raw, .05)); } requestAnimationFrame(n => glide(n, me)); }
+  /* 重いときは描く細かさを2段階で落とし、集団も半分にする */
+  function adapt(raw) { if (raw <= 0 || raw >= .5) return; stat.push(raw); if (stat.length > 3000) stat.shift(); pace = pace * .97 + raw * .03; if (pace > .027 && light > .5) { light = light === 1 ? .7 : .5; pace = .016; size(); } }
   function loop(now, me) {
     if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now;
-    if (raw > 0 && raw < .5) { stat.push(raw); if (stat.length > 3000) stat.shift(); pace = pace * .97 + raw * .03; if (pace > .027 && light > .5) { light = light === 1 ? .7 : .5; pace = .016; size(); } } // 重いときは描く細かさを2段階で落とし、集団も半分にする
+    adapt(raw);
     draw(clamp(raw, 0, .05)); if (t >= (D.goal ? D.end + 3.4 : D.end)) return stop(); requestAnimationFrame(n => loop(n, me));
   }
   function set(o) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
     Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); if (D.act[6]) main[6] = who(o.mate + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
+  const duel = makeChase({ who, pack, cam, world, calm, view: () => [W, H], render(n) { R.info.reset(); R.render(S, cam); const w = over.width, h = over.height; g.clearRect(0, 0, w, h); lines(n, w, h); } });
+  function clear(env) { Object.values(cast).forEach(r => { r.root.visible = false; }); pack.forEach(r => { r.root.visible = false; }); world.dress(env); world.showGoal(false); }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく
   { const no = () => {}; set({ type: 'self', rank: 1, from: 1, field: 9, env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
   return {
     play(o) { stop(); set(o); size(); on = true; const me = ++turn; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n, me); }); }); },
     cruise(o) { stop(); const no = () => {}; set({ field: 80, rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no, ...o, type: 'cruise' }); size(); on = true; const me = ++turn; requestAnimationFrame(n => { last = n - 40; glide(n, me); }); },
+    /* 抜き合い。終わると { how, rank, legs } を返す */
+    chase(o) { stop(); clear(o.env); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => f(duel.result()); const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
+    go: () => duel.go(), get chasing() { return duel.at; },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },
     fps() { if (stat.length < 30) return null; const a = [...stat].sort((x, y) => y - x); return { avg: Math.round(a.length / a.reduce((x, y) => x + y, 0)), low: Math.round(1 / a[Math.floor(a.length * .05)]) }; },
     get cost() { return R.info.render; }, get t() { return t; },

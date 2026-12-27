@@ -15,7 +15,7 @@
 | `assets/game/*.webp` `*.jpg` | `X.jpg` 丸い顔、`cut_X.webp` 会話で立つ人、`ride_X.webp` こぐ絵、`up_X` 立ちこぎ、`low_X` 伏せる、`out_X` 脚が尽きた顔、`kao_X` 大写し（走っている間だけ `closeup()` が出すコマ。ふつう・攻める・苦しいの3つ）（`kao_X` 以外は10こま。3Dから `tool/race3d/sprite.mjs` で作り、姿勢と表情は `sprite.js` の `sheet()`。小さく出すので頭と目・眉・口を大きくしてある。会話の絵の顔を貼るのは不可＝体から浮いて不評だった） |
 | `assets/game/way.js` `w_*.webp` | 大会の横から見る道。`#way`（空・山・道ばた・道・ほかの学校）と `#near`（草・雨・幕）を canvas で描き、間に部員 `#pack` を置く。様子は `ui.js` の `sight()` が毎コマ渡す。景色は `KIND`、区間との組み合わせは `ui.js` の `LAND`。絵は `tool/way_art.py` で作る（元の絵はリポジトリ外）。`file://` では絵の点を読めないので、色は重ね方だけで塗る |
 | `assets/game/scene.js` | 3D。**`tool/race3d/` から作る。手で直さない**。`play({type, hero, ace, from, to, rank, env, …})`。`hero` は主役にする部員。`cruise({hero, ace, mate, near, foe, env})` は最後のレースで指示を選ぶ間に流す絵。部の大会では使わず、`ride_X.webp` の列（`pack()`）を出し、3D は中盤の1回とゴールだけ。途中は `rise` `hold` `crack` `wind` `follow`、最後は `self`（`rank` で分かれる。`lead` もあるが、残り1kmでエースが1人になる流れと合わないので使っていない）。`pro: true` は青い服（最後のレース） |
-| `tool/race3d/` | 3Dの元（three 0.170）。`main.js` 場面とカメラと人の見た目 `LOOKS`、`rider.js` `bike.js`、`world.js`、`look.js`。組み立ては `build.mjs`、人の形は `rider.py`（元の .vrm はリポジトリに入れない）、背景の絵は `art.py` |
+| `tool/race3d/` | 3Dの元（three 0.170）。`main.js` 場面とカメラと人の見た目 `LOOKS`、`rider.js` `bike.js`、`chase.js` 走っている間の抜き合い（「行け！」を押した時で結果が変わる。`scene.chase()` `scene.go()`。**見本の段階で、大会の画面 `ui.js` にはまだつないでいない**）、`world.js`、`look.js`。組み立ては `build.mjs`、人の形は `rider.py`（元の .vrm はリポジトリに入れない）、背景の絵は `art.py` |
 | `assets/game/sound.js` | 曲4つと効果音。その場で合成する |
 | `lib/main.dart` | 上を全画面の WebView で開く。途中保存の文字列をアプリ側に残す |
 | `tool/core_test.mjs` | `node --test tool/core_test.mjs`。`BAL=1` を付けると遊び方ごとの成績が出る |
