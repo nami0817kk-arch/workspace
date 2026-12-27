@@ -16,7 +16,7 @@ function tube(a, b, w0, d0, w1 = w0, d1 = d0, seg = 14) {
   for (let i = 0; i < p.count; i++) { const u = p.getY(i) / L.length() + .5, w = w0 + (w1 - w0) * u, d = d0 + (d1 - d0) * u; const nx = n.getX(i) / w, nz = n.getZ(i) / d, k = Math.hypot(nx, nz) || 1; if (Math.abs(n.getY(i)) < .5) n.setXYZ(i, nx / k, 0, nz / k); p.setX(i, p.getX(i) * w); p.setZ(i, p.getZ(i) * d); }
   const y = L.normalize(), x = V(1, 0, 0).addScaledVector(y, -y.x).normalize(), z = x.clone().cross(y); return g.applyMatrix4(M4.makeBasis(x, y, z).setPosition(a.clone().add(b).multiplyScalar(.5)));
 }
-const curve = (pts, r, n = 30, seg = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .5), lowPoly.on ? Math.ceil(n / 3) : n, r, lowPoly.on ? 5 : seg);
+export const curve = (pts, r, n = 30, seg = 10) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .5), lowPoly.on ? Math.ceil(n / 3) : n, r, lowPoly.on ? 5 : seg);
 const ball = (p, x, y = x, z = x) => new THREE.SphereGeometry(1, lowPoly.on ? 6 : 14, lowPoly.on ? 5 : 10).scale(x, y, z).translate(p.x, p.y, p.z);
 const disc = (x, y, z, r, w, seg = 28) => new THREE.CylinderGeometry(r, r, w, lowPoly.on ? 8 : seg).rotateZ(Math.PI / 2).translate(x, y, z);
 const flip = p => V(-p.x, p.y, p.z);

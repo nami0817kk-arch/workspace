@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import glb from './rider.glb';
 import { V, cel, ink, canvas, clamp, ease, mix, rnd } from './look.js';
-import { Bike, FarBike, helmet, pedalAt, HOOD, SADDLE } from './bike.js';
+import { Bike, FarBike, helmet, curve, pedalAt, HOOD, SADDLE } from './bike.js';
 
 const Q = () => new THREE.Quaternion(), _m = new THREE.Matrix4(), X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 const about = (ax, a) => Q().setFromAxisAngle(ax, a);
@@ -13,7 +13,7 @@ const basis = (d, side) => { const x = d.clone().normalize(), z = x.clone().cros
 const turn = (d, side, d0, side0) => basis(d, side).multiply(basis(d0, side0).invert());
 
 let kit; export async function loadKit() { kit = await new GLTFLoader().parseAsync(glb.slice().buffer, ''); }
-const B = n => 'J_Bip_' + n, HIPS = B('C_Hips'), SPINE = [B('C_Spine'), B('C_Chest'), B('C_UpperChest')], NECK = B('C_Neck'), HEAD = B('C_Head');
+const B = n => 'J_Bip_' + n, HIPS = B('C_Hips'), SPINE = [B('C_Spine'), B('C_Chest'), B('C_UpperChest')], NECK = B('C_Neck'); export const HEAD = B('C_Head');
 export const FACES = ['calm', 'focus', 'grit', 'gasp', 'shout', 'smirk', 'joy', 'sad', 'blink'];
 const EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
 
@@ -49,9 +49,20 @@ const SUIT = /* glsl */`
   else { col *= uSkin; }
 `;
 const numbers = {}, plate = n => numbers[n] ??= canvas(256, 220, (g, w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 22); g.fill(); g.fillStyle = '#15171c'; g.font = '900 178px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, w / 2, h / 2 + 12, w - 40); });
-const BASE = { skin: 0xffffff, hair: 0x54332a, style: 'hairShort', eye: 0xb0562a, kind: 0, main: 0x178a76, sub: 0xffffff, dark: 0x0d3c37, shoe: 0xffffff, frame: 0xffffff, accent: 0x178a76, cap: 0xffffff, capLine: 0x178a76, num: '12', build: 0, tall: 1, brow: 0x2a1a18, flip: false, base: {} };
+const BASE = { skin: 0xffffff, hair: 0x54332a, style: 'hairShort', eye: 0xb0562a, kind: 0, main: 0x178a76, sub: 0xffffff, dark: 0x0d3c37, shoe: 0xffffff, frame: 0xffffff, accent: 0x178a76, cap: 0xffffff, capLine: 0x178a76, num: '12', build: 0, tall: 1, brow: 0x2a1a18, flip: false, base: {}, shape: {}, glasses: 0, band: 0 };
 const flipped = {}; // 髪を左右に返した形
 const mirror = (n, g) => { if (!flipped[n]) { const c = flipped[n] = g.clone(); for (const k of ['position', 'normal']) { const a = c.attributes[k]; for (let i = 0; i < a.count; i++) a.setX(i, -a.getX(i)); } const x = c.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return flipped[n]; };
+
+/* 顔つき。eye=目の縦 [倍率, つり上がり] brow=眉 [太さ, 下げ(m), 角度] jaw=あごの幅 long=あごの長さ fringe=前髪と [前, 横と後ろ] の長さ。loud=小さく出す絵のために目・眉・口を大きくする倍率。目のまわりは顔の皮も一緒に動かす */
+function shaped(mesh, { eye = [1, 0], brow = [1, 0, 0], jaw = 0, long = 0, loud = 1 }) {
+  const mid = n => { const a = mesh[n].geometry.attributes.position, m = [0, 0]; for (let i = 0; i < a.count; i++) { m[0] += Math.abs(a.getX(i)) / a.count; m[1] += a.getY(i) / a.count; } return m; }, [ex, ey] = mid('iris'), [bx, by] = mid('brow'), my = mid('mouth')[1], near = (u, v, r) => Math.exp(-((u / r) ** 4) - ((v / r) ** 4));
+  for (const n of ['face', ...EYES]) { if (!mesh[n]) continue; const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position;
+    for (let i = 0; i < a.count; i++) { let x = a.getX(i), y = a.getY(i); if (loud > 1) { const s = Math.sign(x) || 1, k = loud - 1, e = n === 'brow' || n === 'mouth' ? 0 : k * near(Math.abs(x) - ex, y - ey, .032), m = n === 'brow' ? 0 : k * 1.3 * near(x, y - my, .034); x += s * (Math.abs(x) - ex) * e + x * m; y += (y - ey) * e + (y - my) * m; if (n === 'brow') y = by + (y - by) * (1 + k * 4 / brow[0] ** 2); } const u = Math.abs(x) - ex, v = y - ey, w = n === 'brow' ? 0 : Math.exp(-((u / .024) ** 4) - (v / .022) ** 4), d = clamp((ey - .012 - y) / .055), out = Math.abs(x) - bx;
+      if (n === 'brow') y = by - brow[1] + (y - by) * brow[0] + out * brow[2]; else y += v * (eye[0] - 1) * w + u * eye[1] * w; x *= 1 + jaw * d; y -= long * d * d; a.setXY(i, x, y); }
+    a.needsUpdate = true; }
+}
+/* 髪の長さ。ヘルメットのふち（頭の骨から .125 上）を基準に縮める・伸ばす */
+function cutHair(mesh, n, head, [front, back]) { const g = mesh[n].geometry = mesh[n].geometry.clone(), a = g.attributes.position, top = head.y + .125; for (let i = 0; i < a.count; i++) { const y = a.getY(i), f = clamp((a.getZ(i) - head.z - .01) / .05); if (y < top) a.setY(i, top + (y - top) * mix(back, front, f)); } a.needsUpdate = true; }
 
 export class Rider {
   constructor(look = {}, far = false) {
@@ -61,7 +72,8 @@ export class Rider {
     this.list = []; this.B[HIPS].traverse(b => { if (b.isBone) this.list.push(b); }); this.off = {}; this.up = {}; this.rest = {}; this.W = {}; this.P = {};
     for (const b of this.list) { const n = b.name, p = b === this.B[HIPS] ? null : b.parent.name; this.up[n] = p; this.off[n] = b.position.clone(); this.rest[n] = b.position.clone().add(p ? this.rest[p] : V()); this.W[n] = Q(); this.P[n] = V(); }
     for (const [n, o] of Object.entries(mesh)) { const drop = n.startsWith('hair') ? (far ? n !== 'hairFar' : n !== L.style && n !== 'hairBack') : far ? n === 'suit' || n === 'mouth' || n === 'shine' || n === 'lash' || n === 'collar' : n === 'suitFar'; if (drop) { o.removeFromParent(); delete mesh[n]; } }
-    if (L.flip && !far) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
+    if (!far) shaped(mesh, L.shape);
+    if (L.flip && !far && mesh[L.style]) mesh[L.style].geometry = mirror(L.style, mesh[L.style].geometry); if (!far && L.shape.fringe && mesh[L.style]) cutHair(mesh, L.style, this.rest[HEAD], L.shape.fringe); if (far) { mesh.suit = mesh.suitFar; delete mesh.suitFar; }
     const tex = n => mesh[n] ? pick(n) : null, pick = n => { const t = mesh[n].material.map; if (t.colorSpace) { t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; } t.anisotropy = 4; return t; }, C = c => ({ value: new THREE.Color(c) }), M = {};
     const hs = this.sway = { value: V() }, skin = [1.12, .92, .90], hair = { side: THREE.DoubleSide, sway: hs, shade: [.72, .72, .9], bias: .1, rim: .9, open: .12 };
     M.face = cel(L.skin, { map: tex('face'), shade: skin, bias: -.42, soft: .04, rim: .3, open: .15 });
@@ -76,14 +88,21 @@ export class Rider {
       const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .7 : hairy ? .6 : .9, { sway: hairy ? hs : null, build: n === 'suit' ? M.suit.userData.uBuild : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary; x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x);
     }
     this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
+    if (!far && L.glasses) { // めがね。レンズの縁2つと、つなぎと、つる
+      const m = cel(L.glasses, { gloss: .6, rim: .4 }), h = this.B[HEAD], add = p => h.add(new THREE.Mesh(curve(p, .0026, 40, 5), m)), a = mesh.iris.geometry.attributes.position; let y = 0, z = -9; for (let i = 0; i < a.count; i++) { y += a.getY(i) / a.count; z = Math.max(z, a.getZ(i)); } y -= this.rest[HEAD].y; z += .020 - this.rest[HEAD].z;
+      for (const k of [1, -1]) { const q = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), r = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** .2; const x = .034 + .023 * c * r; q.push(V(k * x, y + .0155 * s * r, z - x * x * 6)); } add(q); add([V(k * .057, y + .006, z - .020), V(k * .078, y + .008, .045), V(k * .080, y + .006, .0)]); }
+      add([V(-.011, y + .004, z - .001), V(0, y + .007, z + .003), V(.011, y + .004, z - .001)]); }
+    if (!far && L.band) { const q = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2; q.push(V(Math.sin(a) * .094, .100 + Math.cos(a) * .012, .004 + Math.cos(a) * .112)); } for (const d of [-.007, 0, .007]) this.B[HEAD].add(new THREE.Mesh(curve(q.map(p => p.clone().add(V(0, d, 0))), .0055, 48, 6), cel(L.band, { rim: .3 }))); }
     // 汗。ひたいとほおの粒
     this.drops = far ? [] : [[.050, .100, .088, .0036], [-.034, .108, .100, .0030], [.066, .040, .070, .0034], [-.070, .055, .062, .0032], [.012, -.040, .096, .0028]].map(([x, y, z, r]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8).scale(1, 1.7, .7), cel(0xe6f6ff, { shade: [1.25, 1.35, 1.35], gloss: .8, rim: 1.2 })); d.userData.at = V(x, y, z); this.B[HEAD].add(d); return d; });
-    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
+    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, tuck: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
   }
   place(n) { this.P[n].copy(this.off[n]).applyQuaternion(this.W[this.up[n]]).add(this.P[this.up[n]]); }
+  /* 服とヘルメットの色を替える（ほかの学校の人） */
+  dye(color) { const c = new THREE.Color(color), dark = c.clone().multiplyScalar(.42), u = this.mesh.suit.material.userData, pale = c.r + c.g + c.b > 2.3; u.uMain.value.copy(c); u.uDark.value.copy(dark); u.uSub.value.set(pale ? 0x23262e : 0xffffff); this.cap.children[0].material.color.set(pale ? 0x23262e : 0xffffff); this.cap.children[0].material.userData.uAcc.value.copy(c); }
   fk(n, q) { this.place(n); this.W[n].copy(q); }
 
-  // stand 0=座る 1=立ちこぎ  push 0〜1=力の入り方  yaw・pitch=顔の向き  mood={表情:強さ}
+  // stand 0=座る 1=立ちこぎ  tuck 0〜1=伏せる  push 0〜1=力の入り方  yaw・pitch=顔の向き  mood={表情:強さ}
   update(dt) {
     const { W, P, off, rest, B: bones } = this, L = this.look; this.t += dt; this.ph += dt * this.cad * Math.PI * 2; this.roll += dt * this.speed;
     const ph = this.ph, win = ease(this.win), thr = this.thr, st = ease(this.stand) * (1 - win), pw = this.push * (1 - win), beat = Math.sin(ph); // 左足が前（踏み込み）で +1
@@ -91,8 +110,8 @@ export class Rider {
     const tilt = -beat * (1 - win) * (.022 + .035 * pw * (1 - st) + (.17 + .07 * pw) * st) + this.lean; this.bike.root.rotation.z = tilt; this.bike.update(this.roll, ph, this.speed);
     const onBike = v => v.applyAxisAngle(Z, tilt);
     // 腰
-    const sit = onBike(SADDLE.clone().add(V(0, .098, .012))), up = V(-beat * -.030, 1.135 + .022 * Math.cos(ph * 2 + .6), .015), hip = sit.lerp(up, st); hip.z -= .26 * thr; hip.y -= .07 * thr; hip.x += beat * .010 * (1 - st);
-    const curl = mix(mix(.66, .84, st) + pw * .05, .16, win), bob = Math.sin(ph * 2) * .02 * (pw + .3), total = mix(mix(1.02, 1.10, st) + pw * .10 + bob + thr * .22, .10, win);
+    const tk = this.tuck, sit = onBike(SADDLE.clone().add(V(0, .098, .012 - .05 * tk))), up = V(-beat * -.030, 1.135 + .022 * Math.cos(ph * 2 + .6), .015), hip = sit.lerp(up, st); hip.z -= .26 * thr; hip.y -= .07 * thr; hip.x += beat * .010 * (1 - st);
+    const curl = mix(mix(.66, .84, st) + pw * .05 + tk * .16, .16, win), bob = Math.sin(ph * 2) * .02 * (pw + .3), total = mix(mix(1.02, 1.10, st) + pw * .10 + bob + thr * .22 + tk * .34, .10, win);
     W[HIPS].copy(about(Y, beat * .05 * (1 + st))).multiply(about(Z, beat * (.035 + .05 * st))).multiply(about(X, curl)); P[HIPS].copy(hip);
     const bx = -beat * .05 * st - this.lean * .3;
     SPINE.forEach((n, i) => { const u = (i + 1) / 3; this.fk(n, about(Z, bx * u + this.lean * .4 * u).multiply(about(Y, -beat * .05 * u)).multiply(about(X, mix(curl, total, u)))); });

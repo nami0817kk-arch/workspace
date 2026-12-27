@@ -1,6 +1,7 @@
 // 勝負どころの3D。画面側（ui.js）からは window.Scene3D だけを使う。
 //   const scene = await Scene3D.make(canvas, 重ねる絵の canvas)
 //   await scene.play({ type, env: 'clear' | 'rain' | 'fog' | 'high' | 'sunset', ok, from, to, rank, field, me, withAce, ace: 'ace' | 'hayase' | …, rival: 'kiryu' | 'kurosawa', rivalName, aceName, meName, senior, say, cut, hud, se })
+//   大会で走っている間の抜き合いは scene.chase()（chase.js）
 //   type 途中: rise 前へ上がる / hold 集団の中で耐える / crack ちぎれかける / wind エースの前で風を受ける / follow 相手の仕掛けを追う（from が後ろなら集団の中から）
 //        最後: self 自分で走る（rank と from で、仕掛ける・追い抜く・入賞争い・集団・1人 に分かれる。sprint なら直線勝負） / lead エースを送り出す（rank はエースの順位）
 //        流す: cruise 主人公(hero)のすぐ後ろにエース(ace)と mate。near=まわりの他校の人数(0〜5) foe=相手のエースも映る。止めるまで続く（scene.cruise で使う）
@@ -9,7 +10,8 @@
 import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
-import { makeWorld, P, heading, grade, TRACK } from './world.js';
+import { makeChase } from './chase.js';
+import { makeWorld, PLACE as SPOTS, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
 const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, BLUE = { kind: 0, main: 0x2452b8, sub: 0xffffff, dark: 0x12285e, frame: 0xf7f9f8, accent: 0x2452b8, cap: 0xf7f7f4, capLine: 0x2452b8 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
@@ -17,18 +19,20 @@ export const LOOKS = {
   hero: { ...GREEN, hair: 0x2c2228, eye: 0xa03a26, style: 'hairSpiky', num: '47' },
   kiryu: { ...PURPLE, hair: 0x6b4030, eye: 0xd9742c, style: 'hairShort', num: '1' },
   kurosawa: { ...LIME, hair: 0x23262e, eye: 0x6f7f52, style: 'hairSpiky', flip: true, skin: 0xf0d8c4, num: '18', build: .006, tall: 1.02, base: { focus: .35 } },
-  ace: { ...GREEN, hair: 0x3d3f44, eye: 0x6f8088, style: 'hairShort', flip: true, num: '41', tall: 1.03, build: .003 },
-  hayase: { ...GREEN, hair: 0x7a4630, eye: 0x6a3222, style: 'hairShort', num: '45', tall: .97, base: { joy: .10 } },
-  asahina: { ...GREEN, hair: 0xd2d2d0, eye: 0xb08a35, style: 'hairShort', flip: true, num: '46', tall: .96, build: -.004 },
-  kijima: { ...GREEN, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xf3dcc8, num: '43', build: .009, tall: 1.03 },
-  iguchi: { ...GREEN, hair: 0xb08a5e, eye: 0x6b7a4a, style: 'hairShort', num: '42', tall: 1.01 },
-  togawa: { ...GREEN, hair: 0x23304a, eye: 0x4f6d92, style: 'hairShort', flip: true, num: '44', tall: .99, build: -.003 },
-  kusunoki: { ...GREEN, hair: 0x5a3a26, eye: 0x4a3426, style: 'hairSpiky', skin: 0xf0d6bc, num: '48', tall: 1.07, build: .013 },
-  ashida: { ...GREEN, hair: 0xe07a35, eye: 0x3f8f5a, style: 'hairSpiky', flip: true, num: '49', tall: .95, base: { joy: .15 } },
+  ace: { ...GREEN, cap: 0x20262e, hair: 0x3d3f44, eye: 0x6f8088, style: 'hairShort', flip: true, shape: { eye: [.90, .10], brow: [1.15, .002, .10], jaw: -.02, long: .003, fringe: [.80, 1] }, num: '41', tall: 1.03, build: .003 },
+  hayase: { ...GREEN, cap: 0x7cc6ec, hair: 0x7a4630, eye: 0x6a3222, style: 'hairShort', shape: { eye: [1.08, .18], brow: [1.3, .003, .28], jaw: .02, fringe: [.52, .75] }, num: '45', tall: .97, base: { joy: .10 } },
+  asahina: { ...GREEN, cap: 0xffffff, hair: 0xf6f6f4, eye: 0xb08a35, style: 'hairShort', flip: true, shape: { eye: [1.0, .06], brow: [.8, 0, .04], jaw: -.07, fringe: [1.05, 1.55] }, num: '46', tall: .96, build: -.004 },
+  kijima: { ...GREEN, cap: 0xe0402f, hair: 0x1c1d22, eye: 0x5a3426, style: 'hairSpiky', flip: true, skin: 0xfdeee2, shape: { eye: [.80, .12], brow: [3.2, .004, .22], jaw: .10, long: .003, fringe: [.30, .42] }, num: '43', build: .009, tall: 1.03 },
+  iguchi: { ...GREEN, cap: 0xf4c430, hair: 0xb08a5e, eye: 0x6b7a4a, style: 'hairShort', shape: { eye: [.74, -.08], brow: [1.05, -.001, .02], jaw: .01, long: .004, fringe: [.92, 1.15] }, num: '42', tall: 1.01 },
+  togawa: { ...GREEN, cap: 0x2f62c4, hair: 0x23304a, eye: 0x4f6d92, style: 'hairShort', flip: true, glasses: 0x59636e, shape: { eye: [.88, .02], brow: [1.0, .001, .05], jaw: -.04, fringe: [.62, .85] }, num: '44', tall: .99, build: -.003 },
+  kusunoki: { ...GREEN, cap: 0x14956f, hair: 0x241f1e, eye: 0x4a3426, style: 'hairSpiky', skin: 0xf9e6d6, shape: { eye: [.84, -.02], brow: [2.2, 0, .02], jaw: .15, long: .002, fringe: [.20, .16] }, num: '48', tall: 1.07, build: .013 },
+  ashida: { ...GREEN, cap: 0xff8a1e, hair: 0xe07a35, eye: 0x3f8f5a, style: 'hairSpiky', flip: true, band: 0xf4f6f7, shape: { eye: [1.12, .12], brow: [1.2, .002, .20], jaw: -.01, long: -.003, fringe: [.12, .5] }, num: '49', tall: .95, base: { joy: .15 } },
   ogochi: { kind: 0, main: 0xdc2a2c, sub: 0xffffff, dark: 0x5a1416, cap: 0xffffff, capLine: 0xdc2a2c, frame: 0xdc2a2c, accent: 0xffffff, hair: 0xe8c75a, eye: 0x3f8fd0, style: 'hairSpiky', num: '9', build: .012, tall: 1.05 },
   kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
   matteo: { kind: 1, main: 0xf2c21c, sub: 0x2a2a2a, dark: 0x6b5410, cap: 0xffffff, capLine: 0xf2c21c, frame: 0x2a2a2a, accent: 0xf2c21c, hair: 0x4a2c20, eye: 0xb0702a, style: 'hairSpiky', skin: 0xe6bf9c, num: '21' },
   soma: { ...BLUE, hair: 0x1c1d22, eye: 0x4a3a30, style: 'hairShort', num: '71', tall: 1.02, build: .004 },
+  // ほかの学校の人。服の色は dye() で替える
+  foe0: { ...PURPLE, kind: 0, hair: 0x2b2326, eye: 0x5a4030, style: 'hairShort', num: '12' }, foe1: { ...PURPLE, kind: 0, hair: 0x6b4030, eye: 0x6a4a2a, style: 'hairSpiky', num: '27', build: .006, tall: 1.02 }, foe2: { ...PURPLE, kind: 0, hair: 0x3a3f55, eye: 0x4f6d92, style: 'hairShort', flip: true, num: '33', tall: .97 }, foe3: { ...PURPLE, kind: 0, hair: 0x15161a, eye: 0x4a3426, style: 'hairSpiky', flip: true, num: '56', build: .010 },
   victor: { ...BLUE, hair: 0xd9b45a, eye: 0x7a8a96, style: 'hairShort', flip: true, num: '1', tall: 1.07, build: .008 },
 };
 /* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
@@ -149,9 +153,10 @@ async function make(canvas, over) {
     if (!tall) f *= .72; if (!calm) p.add(shake(k)); cam.position.copy(p); cam.up.set(Math.sin(roll), Math.cos(roll), 0); cam.fov = f; cam.aspect = W / H; cam.setViewOffset(W, H, 0, H * (m === 'face' ? .055 : .05), W, H); cam.lookAt(look.copy(a)); cam.updateMatrixWorld(true); pack.forEach(r => { if (r.root.visible && Math.hypot(r.root.position.x - p.x, r.root.position.z - p.z) < 2.1) r.root.visible = false; }); /* カメラの目の前をふさぐ選手は写さない */ world.follow(cam, m === 'air' || m === 'pass' ? h.root.position : a); return m;
   }
   /* ---------- 重ねる絵：集中線・ふちの陰・光 ---------- */
+  function lines(n, w, h) { if (!n) return; let z = Math.floor(performance.now() / 71) * 97 + 13; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, cx = w / 2, cy = h * .45, R0 = Math.hypot(w, h) * .8, e = h > w ? 1.25 : .7; for (let i = 0; i < 90; i++) { const a = r() * 6.283, b = (.004 + r() * .015) * n, c = .56 + r() * .36; g.fillStyle = r() < .72 ? `rgba(255,255,255,${.85 * n})` : `rgba(26,18,44,${.6 * n})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * w * c * .85, cy + Math.sin(a) * w * c * e); g.lineTo(cx + Math.cos(a - b) * R0, cy + Math.sin(a - b) * R0); g.lineTo(cx + Math.cos(a + b) * R0, cy + Math.sin(a + b) * R0); g.fill(); } }
   function overlay(m) {
     const w = over.width, h = over.height; g.clearRect(0, 0, w, h); const q = D.slow.find(([a]) => t >= a - .02 && t < a + 1.4), near = D.goal && t > D.end - 3 && t < D.end, n = calm ? 0 : q && m === 'launch' ? 1 - .5 * ease((t - q[0]) / 1.4) : m === 'face' && D.cuts.some(c => t >= c[0] && t < c[1]) && t > .1 && !(D.smirk && t < D.smirk) ? .75 : near && m !== 'face' ? .5 : m === 'chase' || m === 'back' ? .35 : 0;
-    if (n) { let z = Math.floor(clock * 14) * 97 + 13; const r = () => (z = (z * 16807) % 2147483647) / 2147483647, cx = w / 2, cy = h * .45, R0 = Math.hypot(w, h) * .8, e = h > w ? 1.25 : .7; for (let i = 0; i < 90; i++) { const a = r() * 6.283, b = (.004 + r() * .015) * n, c = .56 + r() * .36; g.fillStyle = r() < .72 ? `rgba(255,255,255,${.85 * n})` : `rgba(26,18,44,${.6 * n})`; g.beginPath(); g.moveTo(cx + Math.cos(a) * w * c * .85, cy + Math.sin(a) * w * c * e); g.lineTo(cx + Math.cos(a - b) * R0, cy + Math.sin(a - b) * R0); g.lineTo(cx + Math.cos(a + b) * R0, cy + Math.sin(a + b) * R0); g.fill(); } }
+    lines(n, w, h);
     const v = g.createRadialGradient(w / 2, h * .46, h * .30, w / 2, h * .46, h * .75); v.addColorStop(0, 'rgba(20,16,60,0)'); v.addColorStop(1, 'rgba(20,16,60,.34)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
     const fl = q ? clamp(1 - (t - q[0]) / .05) * .8 : 0; if (fl > 0 && !calm) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, w, h); }
   }
@@ -166,24 +171,31 @@ async function make(canvas, over) {
     if (D.rank) return { place: Math.round(mix(D.rank[0], D.rank[1], clamp(t / D.end))), lag: null };
     const all = [...Object.values(main), ...pack.filter((r, i) => D.ext?.[i])].map(r => r.s); return { place: 1 + all.filter(x => x > h.s + .02).length, lag: (Math.max(...all) - h.s) / hv(t) };
   }
-  function stop() { if (!on) return; on = false; opt.cut(null); const d = done; done = null; if (d) d(); }
+  function stop() { if (!on) return; on = false; opt.cut?.(null); const d = done; done = null; if (d) d(); }
   /* 流す絵は秒30こまに抑え、くり返す（電池と熱のため） */
   function glide(now, me) { if (!on || me !== turn) return; const raw = (now - last) / 1000; if (raw > .03) { last = now; if (t >= D.end) set(opt); draw(Math.min(raw, .05)); } requestAnimationFrame(n => glide(n, me)); }
+  /* 重いときは描く細かさを2段階で落とし、集団も半分にする */
+  function adapt(raw) { if (raw <= 0 || raw >= .5) return; stat.push(raw); if (stat.length > 3000) stat.shift(); pace = pace * .97 + raw * .03; if (pace > .027 && light > .5) { light = light === 1 ? .7 : .5; pace = .016; size(); } }
   function loop(now, me) {
     if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now;
-    if (raw > 0 && raw < .5) { stat.push(raw); if (stat.length > 3000) stat.shift(); pace = pace * .97 + raw * .03; if (pace > .027 && light > .5) { light = light === 1 ? .7 : .5; pace = .016; size(); } } // 重いときは描く細かさを2段階で落とし、集団も半分にする
+    adapt(raw);
     draw(clamp(raw, 0, .05)); if (t >= (D.goal ? D.end + 3.4 : D.end)) return stop(); requestAnimationFrame(n => loop(n, me));
   }
   function set(o) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
     Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); if (D.act[6]) main[6] = who(o.mate + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
+  const duel = makeChase({ who, pack, cam, world, calm, view: () => [W, H], render(n, dt, all) { R.info.reset(); if (world.env.rain) world.pour(dt, cam, all.filter(r => r.root.visible)); world.wind.value += dt; R.render(S, cam); const w = over.width, h = over.height; g.clearRect(0, 0, w, h); lines(n, w, h); } });
+  function clear(o) { Object.values(cast).forEach(r => { r.root.visible = false; }); pack.forEach(r => { r.root.visible = false; }); const p = SPOTS[o.kind] || {}; world.dress(o.env, { ...p, ...(o.autumn ? { leaf: 0xf0a860, grass: [0xd9b45a, 0x9a8a4a] } : {}), fans: 0 }); o.at = 14 + Math.floor(Math.random() * 4) * 62; world.showGoal(false, !!p.crowd); if (p.crowd) world.placeGoal(o.at + 96); }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく
   { const no = () => {}; set({ type: 'self', rank: 1, from: 1, field: 9, env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
   return {
     play(o) { stop(); set(o); size(); on = true; const me = ++turn; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n, me); }); }); },
     cruise(o) { stop(); const no = () => {}; set({ field: 80, rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no, ...o, type: 'cruise' }); size(); on = true; const me = ++turn; requestAnimationFrame(n => { last = n - 40; glide(n, me); }); },
+    /* 抜き合い。終わると { how } を返す */
+    chase(o) { stop(); clear(o); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => { duel.close(); f(duel.result()); }; const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
+    go: () => duel.go(), get chasing() { return duel.at; },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },
     fps() { if (stat.length < 30) return null; const a = [...stat].sort((x, y) => y - x); return { avg: Math.round(a.length / a.reduce((x, y) => x + y, 0)), low: Math.round(1 / a[Math.floor(a.length * .05)]) }; },
     get cost() { return R.info.render; }, get t() { return t; },
