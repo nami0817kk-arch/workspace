@@ -1,4 +1,4 @@
-"""これから公開される予約の一覧と、本編(19時)・身近な物のショート(10時・11時)の空きを出す。読むだけ。
+"""これから公開される予約の一覧と、本編(19時)・身近な物のショート(9・10・11・13・14・15 時)の空きを出す。読むだけ。
 
     python -m naze.yoyaku
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone
 
 JST = timezone(timedelta(hours=9))
+SLOTS = (9, 10, 11, 13, 14, 15)          # 12 時と 16 時は、前の日の本編につながるショート
 
 
 def free_days(taken: list, now: datetime, n: int = 3, hour: int = 19) -> list:
@@ -37,5 +38,6 @@ if __name__ == "__main__":
     for t, i, title in r:
         print(t.strftime("%m/%d %H:%M"), f"https://youtu.be/{i}", title)
     print("本編(19時)の空き:", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST))))
-    for h in (10, 11):
-        print(f"身近な物のショートの空き({h}時):", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST), hour=h)))
+    now = datetime.now(JST)
+    slots = sorted(datetime(d.year, d.month, d.day, h, tzinfo=JST) for h in SLOTS for d in free_days([t for t, *_ in r], now, 4, h))
+    print("身近な物のショートの空き(12 時間より先):", "・".join(t.strftime("%m/%d %H時") for t in slots if t - now > timedelta(hours=12)))
