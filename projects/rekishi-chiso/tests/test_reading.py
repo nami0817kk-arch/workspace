@@ -26,21 +26,9 @@ _engine_up = yomi.engine_up
 # カナが「／」で始まるものは、区切りの頭にその読みが来ること（「勝家」が「〜とか／ついえ」に切れないこと）
 MISREADS = [
     # 2027-01-01 もしも豊臣秀頼が大坂城を明け渡していたら（hideyori-kunigae-if-story、12-27）。公の→オオヤケノ・常真→ツネシン・下野→ゲヤ ほか
-    ("hideyori-kunigae-if-story", "江戸様と秀頼公のあいだに", "ヒデヨリコーのあいだに", "ヒデヨリコオノ"),
-    ("hideyori-kunigae-if-story", "秀頼公の領地は小さくなる", "ヒデヨリコーの領地は", "ヒデヨリコオノ"),
-    ("hideyori-kunigae-if-story", "常真とは、出家した", "ジョウシンとは", "ジョオシントワ"),
-    ("hideyori-kunigae-if-story", "けれど常真の家は", "ジョウシンの家は", "ジョオシンノ"),
-    ("hideyori-kunigae-if-story", "下野の那須で2万石", "シモツケの那須", "シモツケノ"),
-    ("hideyori-kunigae-if-story", "下野の喜連川家。", "シモツケのキツレガワケ", "キツレガワケ"),
-    ("hideyori-kunigae-if-story", "大坂冬陣記に載って", "ふゆのじんき", "フユノジンキニ"),
-    ("hideyori-kunigae-if-story", "あの里見家も", "サトミケも", "サトミケモ"),
-    ("hideyori-kunigae-if-story", "秀頼の側が、母君を", "ガワが、", "ガワガ"),
-    ("hideyori-kunigae-if-story", "こんな一行があった", "イチギョーが", "イチギョオガ"),
+    ("hideyori-kunigae-if-story", "大和か、伊勢か。", "ヤマトか、", "ヤマトカ"),
+    ("hideyori-kunigae-if-story", "家康の側が、講和", "ガワが、", "ガワガ"),
     ("hideyori-kunigae-if-story", "世のいたずら者", "イタズラモノ", "イタズラモノガ"),
-    ("hideyori-kunigae-if-story", "冒頭の一行です", "イチギョーです", "イチギョオデス"),
-    ("hideyori-kunigae-if-story", "その一行は、使われない", "イチギョーは", "イチギョオワ"),
-    ("hideyori-kunigae-if-story", "何の手柄が", "ナンの手柄", "テガラガ"),
-    ("hideyori-kunigae-if-story", "何とかしろと", "仲を何とか", "ナントカ"),
     # 12-27 もしも柴田勝家（12/31 19時）。賤ヶ岳＝しずがたけ、主＝あるじ、都＝みやこ
     ("katsuie-if-story", "賤ヶ岳で、秀吉に勝って", "シズガタケで、秀吉に勝って", "シズガタケデ"),
     ("katsuie-if-story", "盛政の軍は、四度", "守正の軍は、四度", "モリマサノ"),

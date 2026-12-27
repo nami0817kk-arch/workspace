@@ -1093,16 +1093,22 @@ def full_description(sc, config, cues, keywords: bool = True) -> str:
 
 
 def story_main_parts(path: Path, config) -> tuple | None:
-    """物語型の本編（scripts/story/*_main_look.yaml がある台本）なら (概要欄, 字幕の道のり, 並び)。旧型なら None。
+    """物語型の本編（scripts/story/*_main_look.yaml がある台本）なら (概要欄, 字幕の道のり, 並び)。旧型なら None。look が prebuilt: true なら並びは None。
     目次・字幕の時刻は storymain の実際の並び（章題カード・本物の声の長さ）から出す（旧型の描画の時刻とは食い違うため。10-25）。"""
     from . import storymain
     look = storymain.look_for(path)
     if look is None:
         return None
+    srt_p = out_dir() / f"{path.stem}.srt"
+    if (yaml.safe_load(look.read_text(encoding="utf-8")) or {}).get("prebuilt"):   # 別の仕組みで書き出した回：look から作り直すと目次と字幕が動画とずれる
+        desc_p = out_dir() / f"{path.stem}_description.txt"
+        for f in (desc_p, srt_p):
+            if not f.exists():
+                raise SystemExit(f"prebuilt の回ですが、{f.name} がありません（動画と一緒に作ったものを out/ に置いてください）")
+        return desc_p.read_text(encoding="utf-8"), srt_p, None
     plan = storymain.timeline(look, config)
     for prob in storymain.chapter_problems(plan):
         print(f"  ! 章：{prob}")
-    srt_p = out_dir() / f"{path.stem}.srt"
     srt_p.write_text(storymain.srt(plan), encoding="utf-8")
     return storymain.description(plan, config), srt_p, plan
 

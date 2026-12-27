@@ -6,6 +6,7 @@
 #     shogatsu_hiroi_letter.jpg＝『豊太閤真蹟集』のお拾への手紙／shogatsu_shinchoko_1581.jpg＝『信長公記』の南蛮笠の頁／shogatsu_tamonin_1581.jpg＝『多聞院日記』の「増は減の基」の頁
 #     shogatsu_utaizome_chikanobu_1897.jpg＝楊洲周延《千代田之御表 御謡初》（明治30年）の右の1枚。江戸城の謡い初めで肩衣を脱ぐ場面（99〜103行にそのまま合う。縦長なので part か frame で。右上の題の札は隠すか切る）
 script: scripts/sanketsu-shogatsu-story.yaml
+pan_rate: 0.004   # 12-28 ユーザー「絵をスライドするのや震わすのは違う」：流しをほぼ止まって見える速さに（1秒に幅の0.4%）
 out: sanketsu_shogatsu_story_main
 art_dir: out/story/sanketsu_shogatsu/main
 main_art_dir: out/story/sanketsu_shogatsu/main
@@ -130,6 +131,8 @@ ai:
   HIROMA: {scene: 灯のともる城の大広間（人物なし。流用 hideyoshi10-if R06）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
   FUNADE: {scene: 冬の浜から出ていく船の群れ（流用 hideyoshi10-if G05）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
   KEND: {scene: 終わりの場面と終了画面。明け方の空と雪の富士（人物なし。流用 takeda-sonogo R18）, pan: h, crops: {wide: [1.06, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+  TORA: {scene: 天正9年正月15日、黒い南蛮笠に虎の皮で葦毛の馬を走らせる信長と、後ろの爆竹の火（想像図）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.18, 0.42, 0.44], right: [1.18, 0.58, 0.44], face: [1.3, 0.5, 0.4]}}
+  TORA2: {scene: 天正9年正月15日、馬の上から町人を見やる信長。黒い南蛮笠、描いた眉、赤い装いに唐錦、虎の皮（想像図、48歳）, pan: h, crops: {wide: [1.05, 0.5, 0.45], left: [1.2, 0.4, 0.5], right: [1.25, 0.68, 0.4], face: [1.35, 0.74, 0.3]}}
 shots:
   # 序章（冒頭2分）
   - 0 ai:IEYASU wide   # →新 IEYASU2（伏見城で命じる家康）
@@ -145,7 +148,7 @@ shots:
   - 5 ai:AZUCHI wide
   - 5.1 ai:ROUKA wide
   - 6 ai:MACHI wide
-  - 6.1 ai:TENSHU right   # →新 TORA（虎の皮の信長）
+  - 6.1 ai:TORA2 right   # 新しい絵
   - 7 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg a
   - 7.1 ai:ZASHIKI wide   # →新 TSUKUSHI
   - 8 part:paintings/shogatsu_utaizomeA_1897.jpg wide   # →新 OUGI
@@ -200,9 +203,9 @@ shots:
   - 39 part:paintings/shogatsu_tsuru_1897.jpg wide
   - 39.2 ai:MACHI left
   - 40 ai:EZU wide
-  - 41 ai:TENSHU left   # →新 TORA（史料の札の下）
-  - 42 ai:UMA wide   # →新 TORA
-  - 43 ai:UMA left   # →新 TORA
+  - 41 ai:TORA left   # 新しい絵
+  - 42 ai:TORA2 wide   # 新しい絵
+  - 43 ai:TORA2 face   # 新しい絵
   - 43.3 ai:MACHI wide   # →新 MISE
   - 44 ai:MACHI right   # →新 MISE
   - 45 ai:SOU right
@@ -283,7 +286,7 @@ shots:
   - 88.1 ai:HASHI wide
   - 89 ai:KAWA wide
   - 90 ai:SOU left
-  - 90.3 ai:AZUCHI right   # →新 TORA
+  - 90.3 ai:TORA left   # 新しい絵
   - 91 ai:MICHI left
   - 91.1 ai:HASHI left
   - 91.2 ai:SAKE wide
@@ -309,7 +312,7 @@ shots:
   - 103 part:paintings/shogatsu_utaizomeA_1897.jpg left
   - 103.1 part:paintings/shogatsu_utaizomeB_1897.jpg left
   - 104 ai:HIROMA left
-  - 105 ai:TENSHU wide   # →新 TORA
+  - 105 ai:TORA right   # 新しい絵
   - 105.1 ai:SAKE wide   # →新 OUGI
   - 106 ai:FUSHIMI right
   - 107 ai:IEYASU wide   # →新 IEYASU2

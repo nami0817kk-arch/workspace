@@ -5,6 +5,7 @@
 #   もしも（57行・87行・112行・130行より後ろ＝58〜64・88〜92・113〜118・131〜138・151）は M（金色のセピア）を主に出す。ただし事実を言う行（59・60・61・62・90の後半・133・134・135）は普通の絵。
 #   落城・炎・自害・処刑の絵は使わない（元日公開。4行と111行は、煙の無い夕暮れの大坂城の遠景で）。旗は無地。大坂城の天守は黒っぽい板壁の五層で遠景だけ。信雄は出家のあとなので入道姿（1590年の行だけ月代と髷）。崇伝は剃髪の僧。
 script: scripts/hideyori-kunigae-if-story.yaml
+prebuilt: true   # 12-28 本番の動画は dev/output の trial-hideyori で作り直した。この look の絵・章・字幕は使わない（describe・upload は out/ の概要欄と字幕をそのまま使う）
 out: hideyori_kunigae_if_story_main
 art_dir: out/story/hideyori_kunigae_if/main
 main_art_dir: out/story/hideyori_kunigae_if/main

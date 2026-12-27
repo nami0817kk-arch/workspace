@@ -183,3 +183,19 @@ def test_half_width_comma_never_starts_a_row():
     for b in M.blocks(text):
         for r in b.rows:
             assert not S.screen_plain("".join(u.text for u in r)).startswith("､")
+
+
+def test_prebuilt_look_returns_the_files_made_with_the_video(tmp_path, monkeypatch):
+    # 12-28 秀頼if：別の仕組みで書き出した回の概要欄・字幕を、古い look から作り直して上書きしない
+    import pytest
+    from chiso import cli
+    look = tmp_path / "x_main_look.yaml"
+    look.write_text("script: scripts/x.yaml\nprebuilt: true\n", encoding="utf-8")
+    monkeypatch.setattr(M, "look_for", lambda path: look)
+    monkeypatch.setattr(cli, "out_dir", lambda: tmp_path)
+    (tmp_path / "x.srt").write_text("字幕", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        cli.story_main_parts(Path("scripts/x.yaml"), {})
+    (tmp_path / "x_description.txt").write_text("概要欄", encoding="utf-8")
+    assert cli.story_main_parts(Path("scripts/x.yaml"), {}) == ("概要欄", tmp_path / "x.srt", None)
+    assert (tmp_path / "x.srt").read_text(encoding="utf-8") == "字幕"

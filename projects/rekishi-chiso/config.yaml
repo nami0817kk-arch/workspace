@@ -497,6 +497,42 @@ roles:
     tone_strength: 0.5
     max_intonation: 1.3
     max_speed: 1.0
+  且元想像:                # 12-28。hideyori-kunigae-if-story。想像の台詞。落ち着いた低い声
+    label: 片桐且元（想像）
+    name: 青山龍星
+    style_id: 13
+    speed: 0.9
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.2
+    max_speed: 1.0
+  秀頼:                    # 12-28。hideyori-kunigae-if-story。記録の言葉（駿府記・使いの覚書）を今の言葉にしたもの
+    label: 豊臣秀頼（記録の言葉）
+    name: 玄野武宏
+    style_id: 11
+    speed: 0.88
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.2
+    max_speed: 1.0
+  秀頼公想像:              # 12-28。hideyori-kunigae-if-story。想像の台詞。記録の言葉と同じ声にそろえる（秀頼想像＝白上虎太郎は前の回で使用）
+    label: 豊臣秀頼（想像）
+    name: 玄野武宏
+    style_id: 11
+    speed: 0.86
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.2
+    max_speed: 1.0
+  治長:                    # 12-28。hideyori-kunigae-if-story。大坂御陣山口休庵咄の言葉を今の言葉にしたもの
+    label: 大野治長（聞き書きの言葉）
+    name: 雀松朱司
+    style_id: 52
+    speed: 0.92
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.2
+    max_speed: 1.0
   秀頼想像:                  # 10-22。Bの秀頼IFの想像のセリフ（第2幕）。豊臣秀頼（数え23歳）は若い声の白上虎太郎。同じ幕の家康想像（麒ヶ島宗麟）と重ならない
     label: 豊臣秀頼（想像）
     name: 白上虎太郎
