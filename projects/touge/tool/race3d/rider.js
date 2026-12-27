@@ -78,12 +78,12 @@ export class Rider {
     this.B[HEAD].add(this.cap = helmet({ color: L.cap, accent: L.capLine, far }));
     // 汗。ひたいとほおの粒
     this.drops = far ? [] : [[.050, .100, .088, .0036], [-.034, .108, .100, .0030], [.066, .040, .070, .0034], [-.070, .055, .062, .0032], [.012, -.040, .096, .0028]].map(([x, y, z, r]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8).scale(1, 1.7, .7), cel(0xe6f6ff, { shade: [1.25, 1.35, 1.35], gloss: .8, rim: 1.2 })); d.userData.at = V(x, y, z); this.B[HEAD].add(d); return d; });
-    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
+    Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, tuck: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
   }
   place(n) { this.P[n].copy(this.off[n]).applyQuaternion(this.W[this.up[n]]).add(this.P[this.up[n]]); }
   fk(n, q) { this.place(n); this.W[n].copy(q); }
 
-  // stand 0=座る 1=立ちこぎ  push 0〜1=力の入り方  yaw・pitch=顔の向き  mood={表情:強さ}
+  // stand 0=座る 1=立ちこぎ  tuck 0〜1=伏せる  push 0〜1=力の入り方  yaw・pitch=顔の向き  mood={表情:強さ}
   update(dt) {
     const { W, P, off, rest, B: bones } = this, L = this.look; this.t += dt; this.ph += dt * this.cad * Math.PI * 2; this.roll += dt * this.speed;
     const ph = this.ph, win = ease(this.win), thr = this.thr, st = ease(this.stand) * (1 - win), pw = this.push * (1 - win), beat = Math.sin(ph); // 左足が前（踏み込み）で +1
@@ -91,8 +91,8 @@ export class Rider {
     const tilt = -beat * (1 - win) * (.022 + .035 * pw * (1 - st) + (.17 + .07 * pw) * st) + this.lean; this.bike.root.rotation.z = tilt; this.bike.update(this.roll, ph, this.speed);
     const onBike = v => v.applyAxisAngle(Z, tilt);
     // 腰
-    const sit = onBike(SADDLE.clone().add(V(0, .098, .012))), up = V(-beat * -.030, 1.135 + .022 * Math.cos(ph * 2 + .6), .015), hip = sit.lerp(up, st); hip.z -= .26 * thr; hip.y -= .07 * thr; hip.x += beat * .010 * (1 - st);
-    const curl = mix(mix(.66, .84, st) + pw * .05, .16, win), bob = Math.sin(ph * 2) * .02 * (pw + .3), total = mix(mix(1.02, 1.10, st) + pw * .10 + bob + thr * .22, .10, win);
+    const tk = this.tuck, sit = onBike(SADDLE.clone().add(V(0, .098, .012 - .05 * tk))), up = V(-beat * -.030, 1.135 + .022 * Math.cos(ph * 2 + .6), .015), hip = sit.lerp(up, st); hip.z -= .26 * thr; hip.y -= .07 * thr; hip.x += beat * .010 * (1 - st);
+    const curl = mix(mix(.66, .84, st) + pw * .05 + tk * .16, .16, win), bob = Math.sin(ph * 2) * .02 * (pw + .3), total = mix(mix(1.02, 1.10, st) + pw * .10 + bob + thr * .22 + tk * .34, .10, win);
     W[HIPS].copy(about(Y, beat * .05 * (1 + st))).multiply(about(Z, beat * (.035 + .05 * st))).multiply(about(X, curl)); P[HIPS].copy(hip);
     const bx = -beat * .05 * st - this.lean * .3;
     SPINE.forEach((n, i) => { const u = (i + 1) / 3; this.fk(n, about(Z, bx * u + this.lean * .4 * u).multiply(about(Y, -beat * .05 * u)).multiply(about(X, mix(curl, total, u)))); });

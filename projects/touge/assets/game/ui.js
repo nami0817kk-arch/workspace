@@ -417,11 +417,14 @@
       b.append(face(id), el('b', '', call(id)), el('small', '', a ? C.AB[a] + ' ' + g : ROLE[k]), u, el('em', '', L ? '脚 ' + to : '離脱')); return b;
     }));
   }
+  /* 姿勢。脚が残り少ない人は体を起こす。登りは引く人が立ちこぎ、攻める時は全員。平地と下りは伏せる */
+  const pose = (k, lead) => { const L = r.legs[k], go = gas === 'go' && $('race').classList.contains('run'); return L < 25 && !(lead && go) ? 'tired' : r.ab === 'climb' ? (lead || go ? 'up' : '') : r.ab === 'sprint' && go ? 'up' : 'low'; };
+  const posed = () => { for (const e of $('pack').children) e.dataset.pose = pose(e.dataset.k, e.classList.contains('lead')); };
   /* 走る列。引く人が先頭（右）、エースはいちばん後ろ */
   function pack(front) {
     const l = C.alive(r).filter(k => k !== front && k !== 'ace'); if (r.legs[front] > 0 && front !== 'ace') l.unshift(front); if (r.legs.ace > 0) l[front === 'ace' ? 'unshift' : 'push']('ace');
-    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]), w = el('span'), i = e.firstChild; i.style.animationDelay = -.23 * $('pack').childElementCount + 's'; w.style.animationDelay = -.37 * $('pack').childElementCount + 's'; w.append(i); e.append(w); e.dataset.k = k; $('pack').append(e); }
-    for (const e of $('pack').children) { const i = l.indexOf(e.dataset.k); e.classList.toggle('out', i < 0); if (i >= 0) { e.style.left = 50 + (l.length - 1) * 8.5 - i * 17 + '%'; e.style.zIndex = 9 - i; } }
+    if (!$('pack').firstChild) for (const k of Object.keys(C.SLOT)) if (r.line[k]) { const e = rider(r.line[k]), w = el('span'), n = $('pack').childElementCount; w.append(e.firstChild, ...['up_', 'low_'].map(p => img(p + r.line[k] + '.webp'))); for (const i of w.children) i.style.animationDelay = -.23 * n + 's'; w.style.animationDelay = -.37 * n + 's'; e.append(w, el('em', '', call(r.line[k]))); e.dataset.k = k; $('pack').append(e); }
+    for (const e of $('pack').children) { const i = l.indexOf(e.dataset.k); e.classList.toggle('out', i < 0); e.classList.toggle('lead', !i); e.dataset.pose = pose(e.dataset.k, !i); if (i >= 0) { e.style.left = 50 + (l.length - 1) * 8.5 - i * 17 + '%'; e.style.zIndex = 9 - i; } }
   }
   function where(d = 0) {
     const rest = Math.max(0, race.km - km), i = $('road').querySelector('.hill i'), t = rest <= 0 ? 'ゴール' : '残り ' + rest.toFixed(rest < 1 ? 1 : 0) + 'km'; if (i) i.style.left = km / race.km * 100 + '%';
@@ -432,6 +435,7 @@
   }
   /* 目標の順位まで、あと何秒か */
   const toGoal = () => { if (C.rank(r) <= race.goal) return []; const x = Object.entries(r.pos).filter(([n]) => n !== C.US).map(e => e[1]).sort((a, b) => b - a)[race.goal - 1]; return [el('span', 'to', race.goal + '位まで' + Math.max(1, Math.round(x - r.pos[C.US])) + '秒')]; };
+  let gas = ''; // いま走っている区間の指示（絵だけに使う）
   let lag = 0; // 画面に出している、いちばん強い学校との差
   /* 上の3D（最後のレースだけ）。大会では、列の絵を出す */
   function cruise() { if (!scene || replay() || !r.last) return; const o = { hero: 'hero', pro: true, rival: 'matteo', foe: 1, near: 4 }, k = JSON.stringify(o); if (k !== cruising) { cruising = k; scene.cruise(o); } }
@@ -449,12 +453,12 @@
   }
   async function ride(to) {
     const g1 = r.last ? 0 : C.gap(r); if (replay()) { km = to; lag = g1; return; }
-    showRace(); $('race').classList.add('run'); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); if (!r.last) { drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); } const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.last ? r.legs : r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
-    await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); km = to; lag = g1; where(d);
+    showRace(); $('race').classList.add('run'); posed(); const g0 = lag, from = km, t0 = performance.now(), T0 = quick(1450), d = Math.round(g1 - g0); if (!r.last) { drawRoad(); if (d && from && !r.dark) $('rkm').classList.add(d < 0 ? 'up' : 'dn'); } const id = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / T0); km = from + (to - from) * x; lag = g0 + (g1 - g0) * x; where(d); Snd.ride({ v: 7, legs: r.last ? r.legs : r.alone ? 12 : r.legs.ace || 60, left: null }); }, 33);
+    await wait(1500); clearInterval(id); Snd.ride(null); $('race').classList.remove('run'); gas = ''; posed(); km = to; lag = g1; where(d);
   }
   /* 区間ごとの景色（way.js の KIND） */
   const LAND = { 川沿いの横風: 'river', 濡れた市街地: 'town', にらみ合い: 'town', '1つ目の峠': 'forest', 最後の峠の入り口: 'forest', 砂の浮いた下り: 'down', 最後の登り: 'last' }; let land = {};
-  const sight = () => !race || !r || r.last || !r.ab || $('race').hidden || $('race').classList.contains('film') ? null : { ...land, id: r.no + r.ti, race, ab: r.ab, season: C.month(s.t) === 3 ? 'spring' : season(C.month(s.t)), run: $('race').classList.contains('run'), pos: r.pos, us: C.US, color: R.COLOR, alone: r.alone, left: race.km - km };
+  const sight = () => !race || !r || r.last || !r.ab || $('race').hidden || $('race').classList.contains('film') ? null : { ...land, id: r.no + r.ti, race, ab: r.ab, season: C.month(s.t) === 3 ? 'spring' : season(C.month(s.t)), run: $('race').classList.contains('run'), act: gas, top: r.top.name, dark: r.dark, pos: r.pos, us: C.US, color: R.COLOR, alone: r.alone, left: race.km - km };
   function openRace() { $('race').classList.remove('solo', 'film'); show('race'); for (const k of ['road', 'log', 'ask', 'pack', 'squad']) $(k).replaceChildren(); $('squad').className = ''; $('now').hidden = $('duo').hidden = true; tipOn = null; cruising = ''; $('tip').hidden = true; redraw(); $('race').onclick = e => { if (wake && !e.target.closest('button')) wake(); }; }
   /* 開き直して同じ場面から始めるとき、レースの画面を出し直す */
   function showRace() { if (!replay() && $('race').hidden) { Snd.bgm('race'); openRace(); } }
@@ -536,7 +540,7 @@
         if (!C.pullers(s, r).length) { C.alone(r, rng); await log('前を引ける部員が、もういない。', 'bad'); await ride(end); continue; }
         if (!replay()) { $('now').hidden = false; $('now').className = ''; $('now').textContent = fill(b.say[0]); }
         let v0 = r.chain ? [r.chain, 'chain'] : await radio(b); if (r.chain) await log('{P}は、まだ止まらない。続けて、前を引く！', 'tip', r.line[r.chain]); if (v0[0] === 'voice') { await shouted(); if (!replay()) { $('now').hidden = false; $('now').className = ''; $('now').textContent = fill(b.say[0]); } v0 = await radio(b); } const [k, how] = v0; if (!C.pullers(s, r).includes(k) || !(C.HOW[how] || how === 'chain' || (C.isOwn(how) && C.canOwn(s, r, k)))) must([], 0);
-        const sg = r.sign, old = C.groups(r), was = C.rank(r), v = C.pull(s, r, k, how, rng), P1 = C.by(s, v.id), rec = v.heard && !told.has(v.id) && C.recall(r, P1, b.ab); r.front = k; if (rec) told.add(v.id); if (!replay()) { $('now').hidden = true; squad(); pack(k); $('ask').replaceChildren(); } if (!v.heard) await log('{P}は、指示を聞かなかった！', 'tip', v.id); if (v.wake) await awake(v.id); else if (v.own) await band(v.id); if (v.heard && how !== 'chain') { const w = C.HOW[v.how] ? v.how : 'go', key = v.id + w; if (rec) crew(v.id, T.RIDE[v.id][rec[0]].replace('{k}', rec[1])); else if (!told.has(key)) crew(v.id, T.RIDE[v.id][w]); else crew('mori', '「前は、' + call(v.id) + 'さんのままです！」'); told.add(key); } await ride(end); if (i) rankUp(was, C.rank(r)); if (v.hit !== undefined && !v.wake) await log(v.hit ? '賭けは、当たった！' : '賭けは、外れた…。', v.hit ? 'good' : 'bad');
+        const sg = r.sign, old = C.groups(r), was = C.rank(r), v = C.pull(s, r, k, how, rng), P1 = C.by(s, v.id), rec = v.heard && !told.has(v.id) && C.recall(r, P1, b.ab); r.front = k; gas = v.own ? 'go' : v.how; if (rec) told.add(v.id); if (!replay()) { $('now').hidden = true; squad(); pack(k); $('ask').replaceChildren(); } if (!v.heard) await log('{P}は、指示を聞かなかった！', 'tip', v.id); if (v.wake) await awake(v.id); else if (v.own) await band(v.id); if (v.heard && how !== 'chain') { const w = C.HOW[v.how] ? v.how : 'go', key = v.id + w; if (rec) crew(v.id, T.RIDE[v.id][rec[0]].replace('{k}', rec[1])); else if (!told.has(key)) crew(v.id, T.RIDE[v.id][w]); else crew('mori', '「前は、' + call(v.id) + 'さんのままです！」'); told.add(key); } await ride(end); if (i) rankUp(was, C.rank(r)); if (v.hit !== undefined && !v.wake) await log(v.hit ? '賭けは、当たった！' : '賭けは、外れた…。', v.hit ? 'good' : 'bad');
         if (v.last) await cutin(v.id, '最後のひと引き', call(v.id) + P[v.id].last, 2600, 1); else if (i > 1 && !v.own && !film++) await play3d(k !== 'ace' && line.ace ? { type: 'wind', ok: v.ok, hero: v.id, ace: line.ace, from: v.from * 3, to: v.now * 2 } : { type: v.ok ? 'rise' : 'crack', hero: v.id, from: v.ok ? v.from * 3 + 3 : v.from * 2, to: v.ok ? v.now * 2 : v.now * 3 + 3 });
         if (!replay()) { redraw(); if (was === C.rank(r)) Snd.se(v.ok ? 'good' : 'bad'); const x = report(v, old, sg); crew('mori', x); await log(v.text, v.ok ? 'good' : 'bad', v.id, x.length * .6); }
         for (const x of v.out) await log('{P}の脚が尽きた。列から、離れていく。', 'bad', x);
