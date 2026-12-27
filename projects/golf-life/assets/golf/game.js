@@ -52,14 +52,14 @@ function startHole() {
   foeHot = false; later(40, () => { setUp(hole9()); placeFlag(); $('card').hidden = true; const last = cup.card.at(-1); if (last && last[1] < last[0]) swap(1); say(`${cup.i < 3 ? cup.i + 1 + '番' : '延長戦'}`, `パー${PAR}`); ready(); if (cup.i === 2) later(1700, () => talk('last')); });
 }
 function ready() {
-  mode = 'aim'; $('data').hidden = true; dent.visible = divot.visible = false; hot = null; s = null; sw = null; show = drop = null; leap = 0; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; dress(A());
+  mode = 'aim'; $('data').hidden = true; dent.visible = divot.visible = false; hot = null; s = null; sw = null; show = drop = null; leap = 0; side = back = 0; tailPts = []; drag = null; fast = false; aimEnd = null; lift = null; since = clock; dress(A()); dressPeer(players[1 - turn]); peer.at = lie() === 'green' ? placePeer(dirOf(...pin)) : null;
   const d = dPin();
   if (lie() === 'green') club = PUTT; else { club = 6; const want = !shots && PAR > 3 ? 999 : d + (height(...pin) - b.y) * .8; while (club > 0 && reach(club) < want && can(club - 1)) club--; }
   base = shots ? dirOf(...pin) : PAR === 3 ? dirOf(...pin) : dirOf(...HOLE.aim);
   const st = stake(); tense = st?.k === 1 && lie() === 'green' ? st : null; $('app').classList.toggle('tense', !!tense);
   if (tense) $('talk').className = '';
   if (tense) say(turn ? cfg.foe.name + 'の1打' : tense.win ? '入れれば' + WIN() : '入れれば延長戦', turn ? tense.win ? '入れられると、負け' : '入れられると、延長戦' : '', 'big');
-  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); later(fast ? 60 : tense ? 1600 : 650, () => { sw = { ...o, t: 0, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big(), done: false }; mode = 'swing'; }); }); return; }
+  if (turn) { hint(`${cfg.foe.name}の番。押すと早送り`); hud(); drawMap(b, pin, null, foe()); const mine = b; later(350, () => { if (b !== mine || mode !== 'aim') return; const u = cfg.foe.ult; if (u && cup.i === 2 && !foeHot && ripe(u.k, !shots, b, pin)) { foeHot = true; hot = { ...cfg.foe, on: u }; } const o = aiShot(b, !shots, pin, wind, A(), cfg.foe.sd); if (hot) o.q = min(o.q, 1); club = o.club; base = o.a; hud(); lift = { o, t: fast ? 0 : tense ? -1.2 : -.3, top: club === PUTT ? .4 : (.6 + o.p * 2.7) * big() }; }); return; }
   spinUI(); hud(); drawMap(b, pin, null, foe());
   hint(gauge >= 3 && cfg.me.ult ? `「${cfg.me.ult.name}」が使える` : st && !turn ? st.win ? st.k === 1 ? '入れれば' + WIN() : `あと${st.k}打以内で${WIN()}` : '入れれば延長戦' : !shots ? cup.i || !cfg.skyText?.[1] ? '画面を下へ引いて、輪が重なったら離す' : cfg.skyText.join('：') : { sand: '砂の上。輪の合う間が短い', rough: '深い芝。回転がかからず、止まりにくい', green: '青い粒は、低い方へ流れる' }[lie()] ?? '');
   { const t = leanText(), h = $('hint'); if (t) h.textContent += (h.textContent && '\n') + t; }
@@ -69,6 +69,15 @@ const big = () => .8 + .025 * (players[turn].lv?.[0] ?? 8); // 飛距離が伸�
 function leanText() {
   if (lie() === 'tee' || club === PUTT) return ''; const [nx, nf] = slope(b.x, b.f), toe = (nx * cos(base) - nf * sin(base)) * LEAN, rise = (nx * sin(base) + nf * cos(base)) * LEAN;
   if (max(abs(toe), abs(rise)) < .045) return ''; return abs(toe) >= abs(rise) ? toe > 0 ? 'つま先上がり：左へ曲がる' : 'つま先下がり：右へ曲がる' : rise > 0 ? 'のぼり坂：高く上がる' : 'くだり坂：低く出る';
+}
+// 相手の振り上げ。上げきって、間をおいて、振り下ろす
+let lift = null, since = 0;
+const habit = () => turn ? HABIT[keyOf(cfg.foe)] ?? EVEN : EVEN, backT = () => club === PUTT ? .42 : habit().back;
+function windUp(dt) { lift.t += dt * (fast ? 8 : 1); if (lift.t < backT() + (club === PUTT ? .06 : habit().stop)) return; sw = { ...lift.o, t: 0, top: lift.top, done: false }; lift = null; mode = 'swing'; }
+function waggle() { const [n, k] = habit().wag, w = (clock - since) / .7; return sin(clock * 2) * .03 + (turn && club !== PUTT && w < 1 ? k * abs(sin(PI * n * w)) : 0); }
+// 待っている人の立つ所。旗の向こう側で、芝の上
+function placePeer(a, spots = [[3.4, -1.7], [3.4, 1.9], [4.6, -2], [4.6, 2.2], [2, -2.8], [2, 2.8]]) {
+  const o = P[1 - turn].b, y = height(...pin); for (const [d, k] of spots) { const x = pin[0] + sin(a) * d + cos(a) * k, f = pin[1] + cos(a) * d - sin(a) * k; if (/water|sand/.test(surf(x, f)) || abs(height(x, f) - y) > .9 || inTree(x, y + 1, f) || (o && hypot(o.x - x, o.f - f) < .8)) continue; return { x, f, a }; } return null;
 }
 const strength = () => drag ? clamp((drag.y - drag.y0 - 14) / min(H * .24, 200), 0, 1) : 0;
 const aimA = () => base + (drag ? clamp((drag.x0 - drag.x) / W, -1, 1) * (club === PUTT ? .7 : .9) : 0);
@@ -108,7 +117,8 @@ function event(e) {
   } else if (e === 'cup') {
     const top = height(...pin), lag = turn && fast ? 0 : 620; mode = 'wait'; b = { x: s.x, f: s.f, y: top }; drop = { t: 0, y: top, from: [s.x, s.f], to: [pin[0] + sin(sw.a + .9) * .1, pin[1] + cos(sw.a + .9) * .1] }; snd('cup'); $('dist').textContent = 'カップイン';
     const n = shots - PAR, big = tense; later(lag, () => { // 球が底へ落ちるのを見せてから、喜ぶ
-    show = { good: shots <= PAR, t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); if (n <= 0) { shock(...pin, '#ffe27a'); burst(pin[0], top + .1, pin[1], '#ffc83a', n < 0 ? 40 : 14, 3, .03, 2); burst(pin[0], top + .1, pin[1], '#fff1b0', n < 0 ? 50 : 14, 4, .02, 1.8); } if (n <= 0) snd('good'); if (n < 0 || big) snd('cheer'); else if (from.club !== PUTT) snd('clap'); if (n < 0) later(1300, () => talk(turn ? 'own' : 'good', turn ? 'joy' : 'set')); if (big?.win && !turn) party(); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); }); wait(2100 + lag, () => next(true));
+    peer.at = placePeer(sw.a, [[3.5, -.75], [3, -1.2], [4.6, -.9]]); const rank = big?.win || shots === 1 ? 0 : n < 0 || big ? 1 : min(4, 2 + n), wear = keyOf(players[turn]);
+    show = { kind: moodOf(wear, rank, cup.i), peer: big?.win ? moodOf(peer.key, 3, cup.i) : rank < 2 || (n < 1 && peer.key === 'chichi') ? 'clap' : 'watch', t: 0, x: pin[0] + sin(sw.a) * 2.1 + cos(sw.a) * .75, f: pin[1] + cos(sw.a) * 2.1 - sin(sw.a) * .75, a: sw.a }; if (!turn) navigator.vibrate?.(30); if (n <= 0) { shock(...pin, '#ffe27a'); burst(pin[0], top + .1, pin[1], '#ffc83a', n < 0 ? 40 : 14, 3, .03, 2); burst(pin[0], top + .1, pin[1], '#fff1b0', n < 0 ? 50 : 14, 4, .02, 1.8); } if (n <= 0) snd('good'); if (n < 0 || big) snd('cheer'); else if (from.club !== PUTT) snd('clap'); if (n < 0) later(1300, () => talk(turn ? 'own' : 'good', turn ? 'joy' : 'set')); if (big?.win && !turn) party(); say(who(shots === 1 ? 'ホールインワン！' : nameOf(n)), from.club !== PUTT ? '直接、入った！' : '', n < 0 ? 'gold' : ''); }); later(turn ? fast ? 250 : 1800 + lag : 2100 + lag, () => next(true));
   } else if (e === 'stop') {
     mode = 'wait'; b = { x: s.x, f: s.f, y: s.y }; const run = round(hypot(b.x - from.x, b.f - from.f)), d = dPin(); let w = 500; if (from.club === PUTT && d < 1 && dPin(from) > 2) snd('aww');
     if (!from.shots && !turn && PAR > 3) { cfg.marks[hole9()] = [b.x, b.f]; if ((g === 'fair' || g === 'green') && run > reach0 * .85) day[0]++; }
@@ -154,7 +164,7 @@ const said = new Set(), faces = {};
 function shootFaces() { // 相手の顔を、表情ごとに写しておく
   const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.PerspectiveCamera(20, 1, .1, 20), at = v(), n = min(96, W, H), px = n * DPR; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
   man.position.set(0, 60, 0); man.rotation.y = -PI / 2 + .25; sun.target.position.set(0, 60, 0); sun.position.set(6, 72, 9); gl.setClearColor('#cfe6d2', 1); gl.setViewport(0, 0, n, n); dress(cfg.foe);
-  for (const k of ['set', 'joy', 'sad']) { react(false, 0); face(k); man.updateMatrixWorld(true); bone.head.getWorldPosition(at); c.position.set(at.x, at.y + .13, at.z + 1.35); c.lookAt(at.x, at.y + .13, at.z); gl.render(scene, c); const [e, g] = paper(128, 128); g.drawImage(gl.domElement, 0, gl.domElement.height - px, px, px, 0, 0, 128, 128); faces[k] = e; }
+  for (const k of ['set', 'joy', 'sad']) { react('droop', 0); face(k); man.updateMatrixWorld(true); bone.head.getWorldPosition(at); c.position.set(at.x, at.y + .13, at.z + 1.35); c.lookAt(at.x, at.y + .13, at.z); gl.render(scene, c); const [e, g] = paper(128, 128); g.drawImage(gl.domElement, 0, gl.domElement.height - px, px, px, 0, 0, 128, 128); faces[k] = e; }
   gl.setViewport(0, 0, W, H); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]);
 }
 function talk(k, look = 'set') { // 同じ言葉は、1大会に1度だけ。勝負の1打のあいだは黙る
@@ -285,11 +295,13 @@ function tick(now) {
   // 打つ人
   const golfer = mode !== 'title' && (mode === 'aim' || mode === 'swing' || (sw && clock - (sw.end ??= clock) < 1.6)); if (mode === 'aim' || mode === 'swing') { if (sw && mode === 'aim') sw = null; { const a = sw ? sw.a : aimA(); man.position.set(b.x - sin(a) * .2, b.y, -b.f + cos(a) * .2); man.rotation.y = -a; } if (sw) sw.end = clock; }
   man.visible = golfer || !!show; hold(sw && mode !== 'aim' ? sw.club : club); const putting = (sw && mode !== 'aim' ? sw.club : club) === PUTT;
-  if (mode === 'aim') pose(drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : sin(clock * 2) * .03, putting, clock, drag ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)));
-  else if (mode === 'swing') pose(sw.top * (1 - (sw.t / (club === PUTT ? .2 : .13)) ** 1.8), putting);
+  if (mode === 'aim' && lift) windUp(dt);
+  if (mode === 'aim') pose(lift?.t > 0 ? lift.top * smooth(0, backT(), lift.t) : drag ? (club === PUTT ? .25 + strength() * .5 : strength() * 3.3 * big()) * min(1, strength() * 8) : waggle(), putting, clock, drag || lift?.t > 0 ? 0 : smooth(1.6, 2, clock % 5) * (1 - smooth(3, 3.4, clock % 5)), habit());
+  else if (mode === 'swing') pose(sw.top * (1 - (sw.t / (club === PUTT ? .2 : .13)) ** 1.8), putting, 0, 0, habit());
   else if (sw) { const u = min(1, (clock - sw.end) / .28); pose(-(from.club === PUTT ? .5 : 3.4 * big()) * (1 - (1 - u) ** 2.4), putting); }
   flag.children[0].visible = cloth.visible = !show; // 上がったら旗を抜く
-  if (show) { show.t += dt; man.position.set(show.x, height(show.x, show.f), -show.f); man.rotation.y = -show.a - PI / 2; react(show.good, show.t); }
+  if (show) { show.t += dt; man.position.set(show.x, height(show.x, show.f), -show.f); man.rotation.y = -show.a - PI / 2; react(show.kind, max(0, show.t - .35)); } // カメラが寄るのを待って、動きだす
+  peer.visible = !!(peer.on && peer.at && mode !== 'title'); if (peer.visible) { const { x, f, a } = peer.at; peer.position.set(x, height(x, f), -f); peer.rotation.y = -a - PI / 2; movePeer(show ? show.peer : 'watch', show ? max(0, show.t - .35) : clock); }
   if (mode === 'aim' && drag) preview();
   sync(); if (mode === 'fly') { const p = ball.position.clone(); tailPts.push(p); if (tailPts.length > TAIL) tailPts.shift(); } else if (tailPts.length) tailPts.shift();
   camera(dt || .001); sync(); drawTail(); moveBits(dt); moveWave(dt); halo.visible = mode === 'fly' && !sw.q; if (halo.visible) { halo.position.copy(ball.position); halo.material.color.copy(tailColor); halo.scale.setScalar(ball.scale.x * (.55 + flash * 1.6)); } flash = max(0, flash - dt * (leap > 0 ? 9 : 4));
