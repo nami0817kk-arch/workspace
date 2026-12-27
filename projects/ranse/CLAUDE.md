@@ -2699,7 +2699,7 @@ CI の Web 版で画面を見る仕組み。
 3. 使うとき: `use()` で1枚減らして印をもらう → 使った先の保存データに印を入れて保存 → `settle(その印が保存にあるか)`。起動時にも `settle` を呼ぶ（保存の前に落ちていたら1枚戻る）。`AppController.beginChosen` が見本。
 4. `ticket_shop.dart` は文と色だけ直す。`test/tickets_test.dart` の「買う」はほぼそのまま使える。
 
-### App Store Connect の課金アイテム（2026-12-27 に2つとも作成済み・「提出準備中」。審査への提出はまだ。出す前にユーザーに聞く）
+### App Store Connect の課金アイテム（2026-12-27 に2つとも作成し、1.4.0 と一緒に審査へ提出済み）
 
 | | 1枚 | 3枚 |
 |---|---|---|
@@ -2714,5 +2714,6 @@ CI の Web 版で画面を見る仕組み。
 | 審査用の画像 | `marketing/iap_review/birth_fuda.png` | 同じ |
 
 - 審査メモ（英文）: On the title screen, tap 「生まれを選ぶ（札）」, then 「この生まれで始める」 at the bottom. With no tickets left, the purchase sheet opens. One ticket starts one life with the birth the player chose; every option is visible before purchase and nothing is randomized by the purchase.
-- 新しい種類の課金なので、2つとも版 1.4.0 と同じ提出物に入れる。
+- **審査へ提出済み（2026-12-27、ユーザーの OK）**: タグ `ranse-store-v1.4.0-34` でビルド 1.4.0 (34)（中身は33と同じ。試しの道具なし・本番の広告ID、`UPLOAD SUCCEEDED`）と札2つの3件で「審査待ち」。自動リリース、プレイ動画なし。TestFlight のビルド33で札は買えた（ユーザー）。
+- 掲載文も同じ版で直した: 宣伝の文と概要の「運だけで生まれる」「選べない」を「籤で生まれる」「運しだい」に、概要の末尾に「「生まれ選びの札」（有料）を使うと、身分や国、特性を選んだ人生を始められます。」。
 - 新機能の文: 「「生まれ選びの札」が登場しました。身分・国・生まれた年・特性を自ら選んで、人生を始められます。／運命の籤と引き直しは、これまでどおり無料です。」
