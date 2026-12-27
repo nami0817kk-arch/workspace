@@ -11,7 +11,9 @@ const VIEW = { // 目の位置・見る所・画角の高さ(m)・縦横
 // 走る絵の姿勢と表情。await sheet(名前, 'ride'|'up'|'low'|'out') → 10こま。ride=ふつう up=立ちこぎ low=伏せる out=脚が尽きた。yaw で顔だけ少し手前へ向ける（真横だと表情が見えない）
 // ほかの学校（tool/way_art.py の元。foeNu=up foeNl=low。look:{cap} で頭の色）: 0 kijima f7f7f4 ／ 1 iguchi 1f9a82 ／ 2 hayase 20262e ／ 3 asahina 1f9a82 hair 8a5a34 ／ 4 togawa f7f7f4 glasses 0 ／ 5 kusunoki 20262e
 const HARD = { grit: 1.2, focus: .5 }, GRIN = { grit: .5, joy: .55, focus: .4 }, FIGHT = { hayase: GRIN, ashida: GRIN, iguchi: { focus: 1, grit: .6 }, togawa: { focus: .7, grit: .9 } };
-window.sheet = (who, k, look = {}) => sprite(who, 'side', { yaw: .45, look, loud: 1.3, ...{ ride: { push: .4, mood: { focus: 1 } }, up: { stand: 1, push: .7, mood: FIGHT[who] || HARD }, low: { push: .5, tuck: 1, pitch: -.05, mood: { focus: 1, grit: .5 } }, out: { push: .25, pitch: .16, sweat: 1, mood: { gasp: 1.4, sad: .8 } } }[k] });
+window.sheet = (who, k, look = {}, more = {}) => sprite(who, 'side', { yaw: .45, look, loud: 1.3, ...{ ride: { push: .4, mood: { focus: 1 } }, up: { stand: 1, push: .7, mood: FIGHT[who] || HARD }, low: { push: .5, tuck: 1, pitch: -.05, mood: { focus: 1, grit: .5 } }, out: { push: .25, pitch: .16, sweat: 1, mood: { gasp: 1.4, sad: .8 } } }[k], ...more });
+// 大写し kao_X.webp（low・up・out を横に3つ、1つ600x400）は sheet(名前, k, {}, { frames: 1, size: 2200, loud: 1.12 }) の頭のまわり（690x460）を左右に返して切る
+
 window.sprite = async (who, view, { stand = 0, tuck = 0, push = .4, win = 0, mood = { focus: .8 }, frames = 10, size = 720, pitch = .03, yaw = 0, big = 1.3, loud = 1, sweat = 0, look = {} } = {}) => {
   if (!window.kitOk) { await loadKit(); window.kitOk = 1; }
   const [eye, to, tall, asp] = VIEW[view], w = Math.round(size * asp), c = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });

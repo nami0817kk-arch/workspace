@@ -12,7 +12,7 @@
 | `assets/game/races.js` | 大会7つと相手の強さ、途中の場面 `BEATS`、残り5km `FINAL`、相手の様子 `SIGNS`、ジャージの色 `COLOR`（印の意味はファイルの中） |
 | `assets/game/story.js` | 部員8人の初期値と性格、最後のレース `LAST`、就任、決まった時期の話 `MAIN`、いつでも起きる話 `SMALL`、8人の話 `TALK`、卒業の日 `GRAD` `GIVEN`、結末 |
 | `assets/game/ui.js` `index.html` | 画面と進行。月の初めに個人練習 `plan()` → 札 `choose()` で進む → 結果（主役1人） → 半月の終わりなら出来事か大会（`turn()` が札1枚ぶん）。タブは練習・部員・記録 |
-| `assets/game/*.webp` `*.jpg` | `X.jpg` 丸い顔、`cut_X.webp` 会話で立つ人、`ride_X.webp` こぐ絵、`up_X` 立ちこぎ、`low_X` 伏せる、`out_X` 脚が尽きた顔（10こま。3Dから `tool/race3d/sprite.mjs` で作り、姿勢と表情は `sprite.js` の `sheet()`。小さく出すので頭と目・眉・口を大きくしてある。会話の絵の顔を貼るのは不可＝体から浮いて不評だった） |
+| `assets/game/*.webp` `*.jpg` | `X.jpg` 丸い顔、`cut_X.webp` 会話で立つ人、`ride_X.webp` こぐ絵、`up_X` 立ちこぎ、`low_X` 伏せる、`out_X` 脚が尽きた顔、`kao_X` 大写し（走っている間だけ `closeup()` が出すコマ。ふつう・攻める・苦しいの3つ）（`kao_X` 以外は10こま。3Dから `tool/race3d/sprite.mjs` で作り、姿勢と表情は `sprite.js` の `sheet()`。小さく出すので頭と目・眉・口を大きくしてある。会話の絵の顔を貼るのは不可＝体から浮いて不評だった） |
 | `assets/game/way.js` `w_*.webp` | 大会の横から見る道。`#way`（空・山・道ばた・道・ほかの学校）と `#near`（草・雨・幕）を canvas で描き、間に部員 `#pack` を置く。様子は `ui.js` の `sight()` が毎コマ渡す。景色は `KIND`、区間との組み合わせは `ui.js` の `LAND`。絵は `tool/way_art.py` で作る（元の絵はリポジトリ外）。`file://` では絵の点を読めないので、色は重ね方だけで塗る |
 | `assets/game/scene.js` | 3D。**`tool/race3d/` から作る。手で直さない**。`play({type, hero, ace, from, to, rank, env, …})`。`hero` は主役にする部員。`cruise({hero, ace, mate, near, foe, env})` は最後のレースで指示を選ぶ間に流す絵。部の大会では使わず、`ride_X.webp` の列（`pack()`）を出し、3D は中盤の1回とゴールだけ。途中は `rise` `hold` `crack` `wind` `follow`、最後は `self`（`rank` で分かれる。`lead` もあるが、残り1kmでエースが1人になる流れと合わないので使っていない）。`pro: true` は青い服（最後のレース） |
 | `tool/race3d/` | 3Dの元（three 0.170）。`main.js` 場面とカメラと人の見た目 `LOOKS`、`rider.js` `bike.js`、`world.js`、`look.js`。組み立ては `build.mjs`、人の形は `rider.py`（元の .vrm はリポジトリに入れない）、背景の絵は `art.py` |

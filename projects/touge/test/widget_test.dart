@@ -15,7 +15,7 @@ void main() {
     expect(src, isNot(contains('https://')));
     const team = ['ace', 'iguchi', 'hayase', 'togawa', 'kusunoki', 'asahina', 'kijima', 'ashida'];
     final used = RegExp(r'(?:src="|url\()([\w.]+\.(?:js|jpg|webp))').allMatches(src).map((m) => m[1]!).toSet()
-      ..addAll(team.expand((f) => ['$f.jpg', 'cut_$f.webp', 'ride_$f.webp', 'up_$f.webp', 'low_$f.webp', 'out_$f.webp']))
+      ..addAll(team.expand((f) => ['$f.jpg', 'cut_$f.webp', 'ride_$f.webp', 'up_$f.webp', 'low_$f.webp', 'out_$f.webp', 'kao_$f.webp']))
       ..addAll(['mori', 'coach', 'agent', 'mizuno', 'boss', 'soma'].map((f) => 'cut_$f.webp'))
       ..addAll(['paddy', 'paddy_a', 'river', 'alps', 'town', 'crowd0', 'crowd1', 'grass', 'cedar0', 'cedar1', 'bush', 'oak', 'oak_a', 'oak_s', ...[0, 1, 2, 3, 4, 5].expand((i) => ['foe${i}u', 'foe${i}l', 'foe${i}u_m', 'foe${i}l_m'])].map((f) => 'w_$f.webp'))
       ..addAll(['rival.jpg', 'me_calm_p.webp'])
