@@ -61,7 +61,7 @@
     l.forEach((n, i) => { const d = s.pos[n] - s.pos[s.us], to = s.alone ? (d > 0 ? W + 160 : -160) : W * (.10 + .84 * ((i * 7) % 12) / 11) + (Math.abs(d) < 7 ? d * 7 : d * 24); at[n] = at[n] === undefined ? to : at[n] + (to - at[n]) * Math.min(1, dt * 1.7); });
     l.map((n, i) => [n, i, (i * 5) % 3]).sort((a, b) => a[2] - b[2]).forEach(([n, i, z]) => {
       const x = at[n] + Math.sin(T * .9 + i * 2) * 5, b = y + z * 6 - 6; if (x < -h || x > W + h) return; const c = jersey(n, s.color[n], i, pose); if (!c) return;
-      g.fillStyle = '#0a141e44'; g.beginPath(); g.ellipse(x, b - 1, h * .42, 4, 0, 0, 7); g.fill(); g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(c, (Math.floor(T * 11 + i * 3.7) % 10) * 200, 0, 200, 200, -h / 2, b - h * .965 + Math.sin(T * 12 + i) * .8, h, h); g.restore(); if (n === s.top && !s.dark) tag(n, x, b - h * 1.22);
+      g.fillStyle = '#0a141e44'; g.beginPath(); g.ellipse(x, b - 1, h * .42, 4, 0, 0, 7); g.fill(); g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(c, (Math.floor(T * 11 + i * 3.7) % 10) * 200, 0, 200, 200, -h / 2, b - h * .965 + Math.sin(T * 12 + i) * .8, h, h); g.restore(); if (n === s.top && !s.dark) tag(n, x, b - h * 1.12);
     });
   }
   function front(K, s) {

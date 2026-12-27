@@ -26,9 +26,9 @@ def cut(im, white=236):  # 外側からつながった白だけを抜く
         if min(a.getpixel(p)) > white and a.getpixel(p) != mark: ImageDraw.floodfill(a, p, mark, thresh=24)
     m = Image.fromarray(((np.asarray(a) != mark).any(2) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7)); o = im.copy(); o.putalpha(m); return o.crop(m.point(lambda v: 255 * (v > 90)).getbbox())
 
-# 遠くの景色
+# 遠くの景色（つなぎ目は、空が青い所に置く。雲の上だと左右対称が目立つ）
 p = loop(load('paddy').crop((0, 60, 1024, 690))); out('paddy', p); out('paddy_a', hue(p, lambda h, s, v: (h * .30 + 18, s * .85, v)))
-out('river', loop(load('river').crop((0, 60, 1024, 556)))); a = loop(load('alps').crop((0, 90, 1024, 880))); out('alps', a)
+out('river', loop(load('river').crop((0, 60, 1024, 556)))); a = loop(load('alps').crop((0, 90, 520, 880))); out('alps', a)
 # 道ばた
 t = load('town').crop((200, 230, 1024, 800)); t = cut(t); out('town', t)
 for i in (0, 1): c = cut(load(f'crowd{i}')); out(f'crowd{i}', c.resize((int(c.width * 300 / c.height), 300), Image.LANCZOS))
