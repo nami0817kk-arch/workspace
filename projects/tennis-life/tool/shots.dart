@@ -381,6 +381,11 @@ void main() {
       await shot('5_end', s, height: 1900);
       await shot('9_small', fresh(), width: 320, height: 568);
       await shot('9d_se', fresh(), width: 375, height: 667);
+      for (final (t, f) in [(Shirt.navy, Frame.blue), (Shirt.clay, Frame.black), (Shirt.grass, Frame.white)]) {
+        await shot('9e_${t.name}', fresh()
+          ..shirt = t
+          ..frame = f);
+      }
       await press(find.text(tr('練習', 'Practice')));
       await snap('9a_small_practice');
       await events();

@@ -133,6 +133,7 @@ class _FigureState extends State<Figure> with SingleTickerProviderStateMixin {
     final face = _faces[name], mood = _moodOf(widget.mood);
     return Stack(fit: StackFit.expand, children: [
       _image('cut_$name'),
+      if (widget.hero) ...kitOn(name),
       if (face != null)
         Positioned(
           left: face.left * size.width,
