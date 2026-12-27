@@ -933,8 +933,8 @@ function zanTick(){if(G.zanT>G.t||G.E.some(function(e){return e.k=='zan'||e.k=='
  var go=function(g,v,y,n){G.zanT=G.t+9;var L=lead(v);ev({k:'zan',g:g,v:v,y:y,n:n,z:rnd()<(y=='bought'?.75:.12)?1:0,f:L.k=='w'?1:0});};
  // 恨みから
  for(var i=0;i<S.length;i++)for(var j=0;j<V.length;j++)if(kv(S[i],V[j])>=3&&rnd()<.05)return go(S[i],V[j],'grudge');
- // 敵の手
- nbs(G.me).some(function(n){if(bound(n,G.me)||G.N[n].g<45||rnd()>(atWar(n,G.me)?.045:.012)*(n=='qin'?1.7:1))return false;var T=V.filter(function(v){var w=lead(v);return w.k=='f'?w.e==n:w.w.a==n||w.w.d==n;}),v=top1(T,ld);if(!v)return false;G.N[n].g-=30;
+ // 敵の手（見張りの網があるあいだは来ない）
+ if(!(G.am>G.t))nbs(G.me).some(function(n){if(bound(n,G.me)||G.N[n].g<45||rnd()>(atWar(n,G.me)?.045:.012)*(n=='qin'?1.7:1))return false;var T=V.filter(function(v){var w=lead(v);return w.k=='f'?w.e==n:w.w.a==n||w.w.d==n;}),v=top1(T,ld);if(!v)return false;G.N[n].g-=30;
   var g=top1(S,function(s){return ({ku:.6}[GEN[s].w]||0)+(50-G.P[s].m)/80+kv(s,v)*.2+rnd()*.5;}),y=G.P[v].m<36&&rnd()<.6?'real':GEN[g].w=='ku'||G.P[g].m<35?'bought':'rumor';if(y=='bought')G.P[g].buy={n:n,t:G.t};go(g,v,y,n);return true;});}
 function believe(e){var v=e.v,L=lead(v),n=e.n;off(v);G.P[v].sus=0;mood(v,-30,'あらぬ疑いで、大将を外された');clash(e.g,v,1.5);var r=top1(cmds().filter(function(g){return g!=v;}),ld);if(L&&L.k=='w'&&L.w.a==G.me&&G.W.indexOf(L.w)>=0){L.w.g=r;L.w.say=0;setP(L.w,PLT[ty(r)][0]);}else if(L&&L.k=='f'&&G.F[G.me][L.e])G.F[G.me][L.e].g=r;if(r)G.P[r].us=G.t;
  flash(nm(v)+'の役目を解き、'+nm(r)+'に替えた',me().cap);log(nm(e.g)+'の言葉を聞き、'+nm(v)+'の役目を解いた');
@@ -1298,8 +1298,8 @@ var SP={
   fn:function(g){var F=G.F[G.me].qin;if(!F)return '秦との境が、もう無い';G.td=1;F.g=g;return '廉頗の砦ができた。廉頗が秦に備えるあいだ、秦は攻めにくい';}},
  riboku:{n:'匈奴を誘い込む',i:'誘',m:28,g:0,a:'負け続けて見せ、大いに破る',w:'北で、時を待っている',q:'戦わぬと、匈奴に思わせましょう。二年あまり、お待ちください',o:function(){return !zoC().length?'北の城が無い':zoG().dn.rb?'もう済んだ':zoG().s<4000&&me().ar<8000?NOA:'';},
   go:function(g){var z=zoG();if(z.s<8000){var v=Math.min(8000-z.s,me().ar);z.s+=v;me().ar-=v;}z.g=g;z.dn.rb=1;z.wt=G.t+28;me().h=clamp(me().h-3,0,100);return 1;}},
- hoken:{n:'国々を説いて回る',i:'説',m:6,g:40,a:'楚・魏・燕を束ね、秦を攻める',w:'国々を説いて回っている',q:'一国では、秦に勝てませぬ。私が兵を束ねてまいります',o:function(){return zoG().dn.sg?'もう済んだ':['chu','wei','yan'].filter(function(n){return cities(n).length&&!atWar(n,G.me);}).length<2?'説ける国が足りない':'';},
-  fn:function(){['chu','wei','yan'].forEach(function(n){if(cities(n).length){addRel(n,G.me,26);ksR(n,'t',10);}});if(zoOk2('sg')){zoG().dn.sg=1;ev({k:'sg'});return '龐煖が、国々の約束を取りつけて戻った';}return '龐煖の話に、国々の王がうなずいた。仲がよくなった';}},
+ hoken:{n:'国々を説いて回る',i:'説',m:6,g:40,a:'楚・魏・燕を束ね、秦を攻める',w:'国々を説いて回っている',q:'一国では、秦に勝てませぬ。私が兵を束ねてまいります',o:function(){return zoG().dn.sg?'もう済んだ':['chu','wei','yan'].filter(function(n){return n!=G.me&&cities(n).length&&!atWar(n,G.me);}).length<2?'説ける国が足りない':'';},
+  fn:function(){['chu','wei','yan'].forEach(function(n){if(n!=G.me&&cities(n).length){addRel(n,G.me,26);ksR(n,'t',10);}});if(zoOk2('sg')){zoG().dn.sg=1;ev({k:'sg'});return '龐煖が、国々の約束を取りつけて戻った';}return '龐煖の話に、国々の王がうなずいた。仲がよくなった';}},
  gakujo:{n:'燕と和を結ぶ',i:'和',m:4,g:20,a:'楽家の名で、2年は攻め合わない',w:'燕へ向かっている',q:'燕には、楽家を慕う者が多くおります',o:function(){return !cities('yan').length?'燕は、もう無い':bound('yan',G.me)?'もう約束がある':'';},
   fn:function(){if(rnd()<.8){endWith('yan',24);addRel('yan',G.me,15);return '楽乗の名を聞き、燕は兵を引いた。2年は攻め合わない';}return '燕の王は、楽乗に会おうとしなかった';}},
  gakkan:{n:'燕の内を語る',i:'燕',m:2,g:0,a:'燕の城の弱みが、すべて分かる',w:'燕の城を、図に描いている',q:'燕には三十年おりました。城の弱い所も、存じております',o:function(){return cities('yan').length?'':'燕は、もう無い';},fn:function(){return mjKn('yan','楽間');}},
@@ -1307,7 +1307,7 @@ var SP={
  kocho:{n:'先駆けの隊を選ぶ',i:'先',m:3,g:20,cd:24,a:'次の戦で、だれよりも強い',b:'崩れれば、命が危うい',w:'命知らずを集めている',q:'死を恐れぬ者だけを、千人ください',o:function(g){return G.P[g].tr>1?'もう率いている':'';},fn:function(g){G.P[g].tr=2;return '扈輒が、先駆けの隊をそろえた。早く戦に出せと言っている';}},
  chosou:{n:'王族の名で募る',i:'募',m:4,g:20,cd:36,a:'兵が7,000 増える',w:'兵を募っている',q:'王の一族が呼べば、若者は集まります',o:function(){return me().h<30?'民の心が離れている':'';},fn:function(){me().ar+=7000;me().h=clamp(me().h-3,0,100);return '趙葱のもとに、兵7,000が集まった';}},
  kakukai:{n:'敵の臣を買う',i:'金',m:4,g:60,cd:36,a:'たいてい、うまくいく',b:'郭開も、その金に触れる',w:'金の道を作っている',q:'金で買えぬ人など、おりませぬよ',o:function(){return mjBig()?'':'相手がいない';},fn:function(g){var n=mjBig();if(!n||rnd()<.12)return '郭開の金は、どこかへ消えた';G.N[n].mole=G.t+24;if(rnd()<.35)G.P[g].buy={n:n,t:G.t};return '郭開が、'+nn(n)+'の大臣を抱き込んだ。2年は、敵の中のことが分かる';}},
- chouki:{n:'見張りの網を張る',i:'網',m:5,g:30,cd:36,a:'3年、敵の間者を寄せつけない',w:'都に、網を張っている',q:'都には、敵の耳が多すぎます',fn:function(){G.am=G.t+36;gens(G.me).forEach(function(x){if(G.P[x].buy){G.P[x].buy=null;G.lt.push({t:G.t+1,x:nm(x)+'が、敵の金を受け取っていた。趙季が見つけ、手を切らせた'});}});return '趙季の網ができた。3年は、敵のうわさも金も通じない';}},
+ chouki:{n:'見張りの網を張る',i:'網',m:5,g:30,cd:36,a:'3年、敵の間者を寄せつけない',w:'都に、網を張っている',q:'都には、敵の耳が多すぎます',fn:function(){return m2Net('趙季');}},
  shunpei:{n:'秦と和を結ぶ',i:'秦',m:6,g:20,cd:48,a:'2年は、秦と攻め合わない',b:'帰してもらえないことも',w:'秦へ赴いている',q:'私が行けば、秦の王も会うでしょう',o:function(){return !cities(QN).length?'秦は、もう無い':bound(QN,G.me)?'もう約束がある':'';},
   fn:function(g){var ok=rnd()<.7;if(ok){endWith(QN,24);addRel(QN,G.me,20);log('春平君が、秦と和を結んだ');}if(rnd()<.3){off(g);G.P[g].cp={n:QN,t:G.t};ev({k:'held',g:g,n:QN,c:G.N[QN].cap,m:1});return ok?'秦と和を結んだ。だが、春平君は帰してもらえない':'春平君は、秦に留め置かれた';}return ok?'春平君が、秦と和を結んだ。2年は攻め合わない':'秦の王は、首を縦に振らなかった';}},
  kenshin:{n:'大商人をまとめる',i:'商',m:5,g:0,cd:24,a:'金を 80 集める',w:'商人と話をつけている',q:'金のことなら、武人より商人に聞くものです',fn:function(){me().g+=80;return '建信君が、商人から金80を集めた';}},
@@ -1320,7 +1320,7 @@ var SP={
  choka:{n:'代を砦にする',i:'代',m:8,g:40,a:'代の壁と蔵を固める',w:'代を固めている',q:'都が落ちても、代があれば趙は続きます',o:function(){return G.C.dai.o==G.me?'':'代が無い';},fn:function(){var C=G.C.dai;C.kabe=Math.min(2,ftN('dai','kabe')+1);C.kura=Math.min(2,ftN('dai','kura')+1);me().ar+=4000;return '代の壁が高くなり、蔵も建った。兵4,000も集まった';}},
  takusaku:{n:'草原の騎馬を集める',i:'馬',m:5,g:30,a:'騎馬の兵 6,000 を連れてくる',w:'草原を駆けている',q:'草原には、まだ馬も人もいます',o:function(){return !zoOn()||zoC().length?'':'北の城が無い';},fn:function(g){me().ar+=6000;G.P[g].tr=1;return '卓朔が、草原の騎馬6,000を連れて戻った';}},
  keika:{n:'秦の王をねらう',i:'刺',m:10,g:60,a:'届けば、秦は大きく乱れる',b:'生きては、戻らない',w:'秦へ向かっている',q:'風は寂しく、易水は冷たい。行けば、戻りませぬ',o:function(){return cities(QN).length?'':'秦は、もう無い';},
-  fn:function(g){var ok=rnd()<.15;G.gone[g]=1;off(g);delete G.P[g];if(ok){var N=G.N[QN];N.h=clamp(N.h-35,0,100);N.wy=90;N.ar*=.6;log('荊軻が、秦の王を討った');G.sn='win';return '荊軻の刃が、秦の王に届いた。秦は、大きく乱れている';}ksR(QN,'u',50);addRel(QN,G.me,-40);log('荊軻は、秦の王に届かなかった');G.sn='lose';return '荊軻の刃は、あと一歩届かなかった。秦の王は、深く恨んでいる';}},
+  fn:function(g){var ok=rnd()<(G.hk?.35:.15);G.gone[g]=1;off(g);delete G.P[g];if(ok){var N=G.N[QN];N.h=clamp(N.h-35,0,100);N.wy=90;N.ar*=.6;log('荊軻が、秦の王を討った');G.sn='win';return '荊軻の刃が、秦の王に届いた。秦は、大きく乱れている';}ksR(QN,'u',50);addRel(QN,G.me,-40);log('荊軻は、秦の王に届かなかった');G.sn='lose';return '荊軻の刃は、あと一歩届かなかった。秦の王は、深く恨んでいる';}},
  utsuryo:{n:'六国を、金で崩す',i:'崩',m:8,g:120,a:'隣の国の大臣を、みな抱き込む',w:'敵の国々に、金をまいている',q:'城より先に、人を買うのです',fn:function(){var L=nbs(G.me).filter(function(n){return !bound(n,G.me);});L.forEach(function(n){if(rnd()<.75)G.N[n].mole=G.t+24;});return '尉繚の金が、隣の国々の奥まで届いた';}},
  rochuren:{n:'義を説いて回る',i:'義',m:6,g:0,a:'すべての国と、仲がよくなる',w:'国々に、義を説いている',q:'礼はいりませぬ。争いを解くのが、私の楽しみです',fn:function(){alive().forEach(function(n){if(n!=G.me){addRel(n,G.me,18);ksG(n).u*=.5;}});return '魯仲連の言葉が、国々の王の恨みをやわらげた';}},
  boushou:{n:'王を、いさめる',i:'諫',m:1,g:0,cd:24,a:'民の心と、戦の疲れが戻る',w:'王をいさめる言葉を練っている',q:'お怒りでしょうが、申し上げねばなりませぬ',fn:function(){me().h=clamp(me().h+9,0,100);me().wy=clamp(me().wy-18,0,100);return '茅焦の言葉を、王は黙って聞いた。民は、王を見直した';}},
@@ -1335,8 +1335,10 @@ function mjX(g,k){return k=='sp'?SP[g]:MJ[k];}
 function mjOwn(){var L=own(G.me).filter(function(c){return c!=me().cap;});return L.length?one(L):me().cap;}
 function mjWait(g){var s=SP[g],u=(G.su||{})[g];return u==null?'':s.cd?u+s.cd>G.t?'あと'+(u+s.cd-G.t)+'か月':'':'もう済んだ';}
 function mjBusy(k){return gens(G.me).some(function(g){return (G.P[g].jb||{}).k==k;});}
+// その人だけの命ができない理由（出す時と、終わる時の両方で見る）
+function spNo(g){var X=SP[g];return (X.to?X.to==G.me?'相手は、自分の国だ':!cities(X.to).length?nn(X.to)+'は、もう無い':X.ho&&bound(X.to,G.me)?nn(X.to)+'とは、約束がある':'':'')||(X.o?X.o(g):'');}
 // 出せない理由
-function mjNo(g,k){var X=mjX(g,k),p=G.P[g];if(k=='sp'){var y=mjWait(g)||(X.o?X.o(g):'');if(y)return y;}
+function mjNo(g,k){var X=mjX(g,k),p=G.P[g];if(k=='sp'){var y=mjWait(g)||spNo(g);if(y)return y;}
  if(X.g>me().g)return NOG;if(p.m<25)return '心が離れ、聞き入れない';
  return k=='ren'?p.tr?'もう鍛えてある':'':k=='zoku'?mjBusy(k)?'もう討ちに出ている':G.zkT>G.t?'いま、賊はいない':'':k=='meguru'?mjBusy(k)?'もう巡っている':G.mgT>G.t?'巡ったばかり':'':k=='sagasu'?mjBusy(k)||G.sg?'もう探している':G.sgT>G.t?'探したばかり':'':
   k=='hou'?(me().lw||0)>2?'もう改めきった':mjBusy(k)?'もう改めている':GEN[g].st[3]<66?'政務が足りない':'':k=='sp'?'':mjT(g,k).length?'':'相手がいない';}
@@ -1366,6 +1368,7 @@ function meiTick(){gens(G.me).forEach(function(g){var p=G.P[g];if(!p||!p.jb)retu
   if(G.t<j.t||j.k=='narau')return;mjEnd(g,j);});
  meiAsk();}
 function mjEnd(g,j){var p=G.P[g],k=j.k,who=nm(g),x='',c=j.c||me().cap,ok=1;
+ if(k=='sp'&&spNo(g)){mjOff(g);delete G.su[g];flash(who+'が戻った。「'+SP[g].n+'」は、もうできなくなっていた',me().cap);return;}
  if(k=='arasu'&&!cities(j.n).length||k=='tsuuji'&&(!G.P[j.v]||G.P[j.v].o==G.me||!cities(G.P[j.v].o).length)||k=='saguru'&&G.C[c].o==G.me){mjOff(g);flash(who+'が戻った。もう、する事は無かった',me().cap);return;}
  ok=k=='sp'||rnd()<mjP(g,k,j);mjOff(g);p.us=G.t;
  if(k=='sp'){x=SP[g].fn(g);if(G.P[g]){G.P[g].mr+=12;mood(g,8);}G.sn=G.sn||'win';}
@@ -1435,6 +1438,92 @@ Object.assign(DO,{
 });
 // 命を出し終えたら、人を選ぶ所へ戻る
 function mjUp(e){while(e&&e.k!='mei0')e=e.up;return e&&meiF().length?e:null;}
+// 六国の人の「その人だけの命」。作りは mei.js の SP と同じ。to=相手の国（自分の国・無くなった国には出せない）・ho=敵対する命（約束のある国には出せない）
+// 手の元（史記）: 麃公・蒙驁・桓齮・楊端和・羌瘣・王賁・辛勝・昌平君・成蟜・騰=6／王翦・李信=73／呂不韋=85／李斯=87／蒙恬・蒙毅=88／春申君・李園・朱英・荀子=78／項梁・項羽・范増=7／鄭国・漳水=29／后勝=46／信陵君=77／将渠・劇辛=34／燕の人々・高漸離=86／張良=55。戦国策: 景陽=燕三／龍陽君・唐且・安陵君=魏四／雍門司馬・即墨大夫=斉六。姚賈（秦五）は原文を未確認
+// 王齮・蒙武・王離・項燕・韓庚・傅隆・顔聚・公孫豊・魏成・公孫遂の命は、立場から作ったもの。効き目の数字は、みな遊びのための仮の値
+function m2Ar(v){me().ar+=v;return '兵'+v.toLocaleString();}
+function m2H(v){me().h=clamp(me().h+v,0,100);}
+function m2All(v,why){gens(G.me).forEach(function(x){mood(x,v,why);});}
+// 相手の国に効く: f 国境の兵の割合（こちらに向けた軍、無ければ本軍）・h 民・wy 疲れ
+function m2Hit(n,f,h,wy){var N=G.N[n],F=G.F[n][G.me];if(F&&F.s>4000&&!sieged(n,G.me))F.s*=f;else N.ar*=f;N.h=clamp(N.h-(h||0),0,100);N.wy=clamp(N.wy+(wy||0),0,100);ksR(n,'u',14);addRel(n,G.me,-12);}
+function m2Fort(c,s){var C=G.C[c];C.kabe=Math.min(2,ftN(c,'kabe')+1);C.kura=Math.min(2,ftN(c,'kura')+1);return cn(c)+s;}
+function m2Weak(){return top1(own(G.me).filter(function(c){return ftN(c,'kabe')<2&&ADJ[c].some(function(a){return G.C[a].o!=G.me&&!bound(G.C[a].o,G.me);});}),function(c){return -wallC(c);});}
+function m2WeakNo(){return m2Weak()?'':'固める城が無い';}
+function m2At(c){return function(){return G.C[c].o==G.me?'':cn(c)+'が無い';};}
+function m2Top(){var n=mjBig(),g=n&&top1(gens(n).filter(function(x){return job(x)!='bun'&&!G.P[x].cp&&!(G.P[x].sus>G.t)&&(where(x)||{}).k!='w';}),ld);return g&&ld(g)>=60?g:null;}
+function m2TopNo(){return m2Top()?'':'ねらう将がいない';}
+// 敵の将を、しばらく役目から外させる
+function m2Sus(p,ng){var v=m2Top();if(!v)return 'ねらう相手が、もういなかった';var n=G.P[v].o;if(rnd()>p){ksR(n,'u',12);return ng;}off(v);G.P[v].sus=G.t+15;mood(v,-20);return nn(n)+'の'+nm(v)+'が、王に疑われ、役目を外された。1年あまり、戦に出られない';}
+function m2Yes(n,k,m,v){if(k=='truce')endWith(n,m);else setPact(n,G.me,k,m);addRel(n,G.me,v||15);}
+function m2Learn(from,p){return {o:function(){var x=G.P[from];return x&&x.o==G.me&&!x.cp?'':nm(from)+'がいない';},fn:function(g){G.P[g].ls=p;var v=grow(g,0,5);clash(g,from,-2);return nm(g)+'が、'+nm(from)+'の「'+PL[p].n+'」策を受け継いだ'+(v?'。統率 +'+v:'');}};}
+function m2Come(g,m){G.seen[g]=1;G.P[g]=newP(G.me);G.P[g].m=m;}
+
+Object.assign(SP,{
+ // ---- 秦 ----
+ mougou:{n:'東の郡をひらく',i:'郡',m:8,g:30,cd:36,to:'wei',ho:1,a:'魏の国境の兵を、大きく減らす',w:'魏の地を、少しずつ削っている',q:'魏の城を、端から削り取りましょう。急がぬのが、いちばん早い',fn:function(){m2Hit('wei',.65,6,8);return '蒙驁が、魏の国境を大きく崩した';}},
+ osen:{n:'大軍を求める',i:'大',m:6,g:50,cd:48,a:'兵12,000 と、強い軍をそろえる',b:'力を持ちすぎる',w:'大軍をそろえている',q:'六十万でなければ、できませぬ。足りぬ兵では、戦いませぬ',fn:function(g){G.P[g].tr=G.P[g].tr||1;G.P[g].mr+=40;return '王翦のもとに、'+m2Ar(12000)+'が集まった。都では、王翦の力を恐れる声もある';}},
+ kanki:{n:'恐れを植えつける',i:'恐',m:4,g:0,cd:30,to:'zhao',ho:1,a:'趙の民と兵の心を折る',b:'こちらの民も、おびえる',w:'趙の村を焼いている',q:'斬った首の数だけ、敵は逃げるのです',fn:function(){m2Hit('zhao',.82,14,14);m2H(-4);return '桓齮の名を聞くだけで、趙の民は逃げ出すようになった';}},
+ hyoukou:{n:'巻の地をたたく',i:'巻',m:4,g:10,cd:30,to:'wei',ho:1,a:'魏の兵を討つ',b:'兵1,500 を失う',w:'巻の地へ進んでいる',q:'巻はすぐそこです。ひと当てして、斬ってまいります',fn:function(){m2Hit('wei',.75,3,6);me().ar=Math.max(0,me().ar-1500);return '麃公が、巻で魏の兵を大いに破った';}},
+ ouki_:{n:'上党を固める',i:'党',m:7,g:35,o:m2At('joto'),a:'上党の壁と蔵を固める',w:'上党を固めている',q:'上党は、取るより、保つほうがむずかしいのです',fn:function(){return m2Fort('joto','の壁が高くなり、蔵も建った');}},
+ yotan:{n:'河内の兵を集める',i:'河',m:4,g:20,cd:36,a:'兵が8,000 増える',w:'河内で兵を集めている',q:'河内の兵なら、私の声で動きます',o:function(){return me().h<30?'民の心が離れている':'';},fn:function(){m2H(-3);return '楊端和が、河内から'+m2Ar(8000)+'を連れてきた';}},
+ moubu:Object.assign(m2Learn('mougou','kako'),{n:'父に学ぶ',i:'学',m:6,g:0,a:'蒙驁の策を継ぎ、力を伸ばす',w:'蒙驁に学んでいる',q:'父が生きているうちに、すべて学んでおきたいのです'}),
+ ryofui:{n:'天下の客を集める',i:'客',m:7,g:80,cd:72,a:'新しい文官が2人来る',w:'天下から客を集めている',q:'人こそ、いちばん値の上がる品です。三千人、集めましょう',fn:function(){var a=fresh(G.me,'bun'),b=fresh(G.me,'bun');[a,b].forEach(function(x){GEN[x].b='呂不韋の客の中から、選ばれた人（架空）。';G.P[x].m=68;});return '呂不韋の客の中から、'+nm(a)+'と'+nm(b)+'が仕えた';}},
+ rishi:{n:'金と剣を持たせる',i:'剣',m:6,g:60,cd:30,a:'強い国の名将を、退けさせる',b:'ばれれば、恨まれる',w:'六国の臣に、手を回している',q:'金を受け取る者には金を。受け取らぬ者には、剣を',o:m2TopNo,fn:function(){return m2Sus(.75,'李斯の送った者が、見つかった。相手の王は、怒っている');}},
+ rishin:{n:'数千で、急襲する',i:'急',m:3,g:0,cd:30,to:'yan',ho:1,a:'燕の兵と民を、ふるわせる',b:'失敗すれば、兵を失う',w:'燕の地を駆けている',q:'兵は数千で足ります。燕が気づく前に、着いています',fn:function(){if(rnd()<.7){m2Hit('yan',.75,10,10);return '李信が、わずかな兵で燕の軍を追い散らした';}me().ar=Math.max(0,me().ar-3500);return '李信は深追いし、兵3,500を失って戻った';}},
+ ouhon:{n:'大梁へ溝を掘る',i:'溝',m:8,g:40,to:'wei',ho:1,a:'大梁の弱みをつかみ、蔵を空にする',w:'大梁へ、溝を掘っている',q:'川の水を、大梁まで引きましょう。壁は、水で崩れます',o:function(){return G.C.tairyo.o!='wei'?'大梁は、もう魏の城ではない':G.W.some(function(w){return w.to=='tairyo';})?'大梁は、囲まれている':'';},fn:function(g){var s=G.sp.tairyo=G.sp.tairyo||{};s.n=2;s.t=s.w=G.t+30;G.C.tairyo.kura=0;G.C.tairyo.kabe=0;G.P[g].ls='mizu';ksR('wei','u',16);return '大梁の下まで、溝が通った。二年あまり、大梁は攻めやすい';}},
+ mouten:{n:'長い壁を築く',i:'長',m:12,g:50,cd:60,a:'守りの薄い城2つを、固める',b:'民は、疲れる',w:'長い壁を築いている',q:'山と谷に沿って、壁をつなぎましょう',o:m2WeakNo,fn:function(){var a=m2Weak(),x=m2Fort(a,''),b=m2Weak();if(b&&b!=a)x+='と'+m2Fort(b,'');m2H(-5);return '蒙恬の壁ができた。'+x+'の守りが、固くなった';}},
+ kyoukai:{n:'趙の道を調べる',i:'道',m:3,g:10,to:'zhao',ho:1,a:'趙の城の弱みが、すべて分かる',w:'趙の道を、歩いて調べている',q:'趙の道は、私が歩いて覚えます',fn:function(){return mjKn('zhao','羌瘣');}},
+ shinsho:{n:'易水を渡る',i:'易',m:4,g:10,cd:30,to:'yan',ho:1,a:'燕の国境の兵を、大きく減らす',w:'易水のほとりで、燕と戦っている',q:'負けぬ戦を、ひとつ重ねてまいります',fn:function(){m2Hit('yan',.65,4,8);return '辛勝が、易水の西で燕の軍を破った';}},
+ mouki:{n:'罪を、まっすぐ裁く',i:'裁',m:5,g:0,cd:36,a:'金60を取り戻し、民も喜ぶ',b:'欲の深い臣は、恨む',w:'役所の帳面を調べている',q:'王のお気に入りでも、罪は罪。法は曲げませぬ',fn:function(){me().g+=60;m2H(5);gens(G.me).forEach(function(x){if(GEN[x].w=='ku')mood(x,-6,'蒙毅に、裁かれた');});return '蒙毅が、役人のごまかしを裁いた。金60が戻った';}},
+ shouhei:{n:'都の乱れを断つ',i:'断',m:3,g:20,cd:36,a:'裏切りの芽を摘む。3年、間者も寄せない',w:'都の兵を動かしている',q:'乱は、都の中から起こります。先に、兵を出しましょう',fn:function(){return m2Net('昌平君');}},
+ seikyo:{n:'王の弟の名で募る',i:'弟',m:3,g:10,cd:30,a:'兵が9,000 増える',b:'王より、弟を慕う者が出る',w:'兵を募っている',q:'兄上、私の名でも、兵は集まるのですよ',fn:function(g){G.P[g].mr+=30;mood(g,-14,'王の下にいるのが、おもしろくない');return '成蟜のもとに、'+m2Ar(9000)+'が集まった。だが、成蟜の目つきが変わった';}},
+ ouri:Object.assign(m2Learn('osen','dan'),{n:'祖父に学ぶ',i:'学',m:6,g:0,a:'王翦の策を継ぎ、力を伸ばす',w:'王翦に学んでいる',q:'祖父の戦を、この目で学びたいのです'}),
+ youka:{n:'国々の約束を断つ',i:'絶',m:7,g:80,cd:48,a:'よその国どうしの約束を、みな壊す',w:'金を積んだ車で、国々を回っている',q:'車百台の金があれば、どんな約束も、ほどけます',fn:function(){var k=0,A=alive().filter(function(n){return n!=G.me;});A.forEach(function(a){A.forEach(function(b){if(a<b){if(G.T[pk(a,b)]){delete G.T[pk(a,b)];k++;}addRel(a,b,-22);}});});return '姚賈の金が、国々の仲を裂いた'+(k?'。約束が'+k+'つ、消えた':'');}},
+ // ---- 楚 ----
+ shunshin:{n:'国々を束ねる',i:'束',m:7,g:50,cd:60,to:'qin',a:'秦のほかの国々と、約束を結ぶ',w:'国々の王を、口説いて回っている',q:'楚王を長として、国々を束ねましょう',fn:function(){var L=alive().filter(function(n){return n!=G.me&&n!='qin';}),k=[];L.forEach(function(n){addRel(n,G.me,16);if(!bound(n,G.me)&&!atWar(n,G.me)&&rnd()<.65){setPact(n,G.me,'ally',18);k.push(nn(n));}});return k.length?'春申君が、'+k.join('・')+'と約束を結んだ':'国々の王は、うなずいただけだった。仲は、よくなった';}},
+ kouen:{n:'三日三晩、駆けさせる',i:'駆',m:3,g:20,cd:24,a:'次の戦で、だれよりも強い',b:'崩れれば、命が危うい',w:'眠らぬ兵を、鍛えている',q:'三日三晩、眠らずに追える兵にしてみせます',o:function(g){return G.P[g].tr>1?'もう率いている':'';},fn:function(g){G.P[g].tr=2;return '項燕の兵は、三日三晩でも駆けるようになった';}},
+ keiyo:{n:'陣の置き方を教える',i:'陣',m:5,g:20,cd:24,a:'将3人の軍が、強くなる',w:'将たちに、陣の置き方を教えている',q:'水の来る所に陣を置けば、戦う前に負けます',fn:function(){bosses().slice(0,3).forEach(function(x){G.P[x].tr=G.P[x].tr||1;});return '景陽に教わり、将たちの陣が、見ちがえるほどよくなった';}},
+ rien:{n:'死士を養う',i:'死',m:6,g:40,cd:36,a:'強い国の名将を、退けさせる',b:'春申君に、にらまれる',w:'屋敷の奥で、死士を養っている',q:'表に出せぬ仕事も、要りましょう。ひそかに、養っております',o:m2TopNo,fn:function(g){clash(g,'shunshin',1.2);return m2Sus(.7,'李園の死士は、帰ってこなかった');}},
+ shuei:{n:'災いの芽を摘む',i:'芽',m:3,g:20,cd:36,a:'裏切りの芽を摘む。3年、間者も寄せない',w:'都の人の動きを見ている',q:'思いがけぬ災いは、いちばん近い所から来ます',fn:function(){return m2Net('朱英');}},
+ junshi:{n:'弟子を育てる',i:'弟',m:10,g:20,cd:60,a:'新しい文官が来る。民もよくなる',w:'蘭陵で、弟子に教えている',q:'人は、学んで善くなるのです。十月、いただきたい',fn:function(){var x=fresh(G.me,'bun');GEN[x].b='荀子のもとで学んだ人（架空）。';GEN[x].st[3]+=8;GEN[x].st[2]+=6;G.P[x].m=72;m2H(5);return '荀子の弟子、'+nm(x)+'が仕えた。民も、礼を知るようになった';}},
+ koryo:{n:'呉の若者を集める',i:'呉',m:5,g:20,cd:48,a:'えりすぐりの兵 8,000',w:'呉の若者を集めている',q:'呉の若者は、みな私を知っています。八千人、選びましょう',o:m2At('go'),fn:function(g){G.P[g].tr=G.P[g].tr||1;return '項梁が、呉でえりすぐりの'+m2Ar(8000)+'をそろえた';}},
+ kou_u:{n:'鼎を持ち上げる',i:'鼎',m:1,g:0,cd:24,a:'兵が奮い立ち、だれよりも強い',b:'崩れれば、命が危うい',w:'兵の前で、力を見せている',q:'あの鼎を、持ち上げてみせよう。それで、みな付いてくる',o:function(g){return G.P[g].tr>1?'もう率いている':'';},fn:function(g){G.P[g].tr=2;return '項羽が鼎を高く上げると、兵はどっと沸いた';}},
+ // ---- 韓 ----
+ kanpi:{n:'法の書を書き上げる',i:'書',m:10,g:20,a:'国の決まりが整う。実りも金も増え続ける',w:'部屋にこもり、書いている',q:'……言葉では、うまく言えませぬ。書かせてください',fn:function(){me().lw=(me().lw||0)+2;return '韓非の書が、できあがった。その法が、国の隅々まで行き渡った';}},
+ teikoku:{n:'大きな水路を引く',i:'渠',m:14,g:60,a:'食料が、ずっと多くとれる',w:'大きな水路を掘っている',q:'水さえ通せば、荒れ地も良い田になります',fn:function(){me().mz=(me().mz||0)+4;m2H(4);return '長い水路に、水が通った。食料が、毎年多くとれる';}},
+ tou:{n:'役人を戒める',i:'戒',m:4,g:0,cd:30,a:'民が落ち着き、戦の疲れも取れる',w:'役人に、文書を回している',q:'悪い役人は、敵の兵より国を損ないます',fn:function(){m2H(7);me().wy=clamp(me().wy-14,0,100);return '騰の文書が、役人たちを引き締めた。民は、落ち着いている';}},
+ kankou:{n:'国境の城を固める',i:'固',m:6,g:25,cd:36,a:'守りの薄い城の、壁と蔵を固める',w:'国境で、壁を積んでいる',q:'小さな国は、守るしかありませぬ。せめて、壁を高く',o:m2WeakNo,fn:function(){return m2Fort(m2Weak(),'の壁が高くなり、蔵も建った');}},
+ fuei:{n:'頭を下げて、時をかせぐ',i:'頭',m:3,g:40,cd:36,a:'いちばん危うい国と、2年攻め合わない',w:'敵の王に、頭を下げている',q:'頭を下げるだけなら、兵は一人も死にませぬ',o:function(){return mjFoe()?'':'争う国がない';},fn:function(){var n=mjFoe();if(!n)return 'もう、争う国がない';if(rnd()<.78){m2Yes(n,'truce',24);return '傅隆が、'+nn(n)+'の王の機嫌を取った。2年は、攻め合わない';}return nn(n)+'の王は、金だけ受け取って、傅隆を帰した';}},
+ // ---- 魏 ----
+ shinryo:{n:'五国の兵を呼ぶ',i:'五',m:7,g:40,cd:72,to:'qin',ho:1,a:'国々の兵が、秦を国境から押し返す',b:'王は、信陵君の名をねたむ',w:'国々に、兵を出させている',q:'私の名で呼べば、国々は兵を出します。もう一度、秦を関まで追いましょう',fn:function(g){var k=alive().filter(function(n){return n!=G.me&&n!='qin'&&!atWar(n,G.me);}).filter(function(n){addRel(n,G.me,10);return rnd()<.75;});if(!k.length)return 'どの国も、兵を出さなかった';m2Hit('qin',Math.max(.5,.9-k.length*.09),5,8+k.length*5);G.P[g].mr+=30;return k.map(nn).join('・')+'の兵が集まり、信陵君は秦の軍を大きく破った';}},
+ ryuyo:{n:'涙で、心を動かす',i:'涙',m:1,g:10,cd:18,a:'みなの機嫌がよくなる',w:'王と、釣りに出ている',q:'小さな魚は、大きな魚が釣れると捨てられます。みな、それがこわいのです',fn:function(){m2All(6);return '龍陽君の涙に、王は「だれも捨てぬ」と約束した。みなの顔が、明るくなった';}},
+ shuhei:{n:'繁陽を固める',i:'繁',m:7,g:30,o:m2At('hanyo'),a:'繁陽の壁と蔵を固める',w:'繁陽の壁を積んでいる',q:'繁陽は、私が死んでも渡しませぬ。壁を、もう一段',fn:function(){me().ar+=2000;return m2Fort('hanyo','の壁が高くなり、蔵も建った。兵2,000も集まった');}},
+ gisei:{n:'漳水を引き直す',i:'漳',m:8,g:35,o:m2At('gyo'),a:'鄴がよく実り、守りも固くなる',w:'漳水の水路を直している',q:'漳水の水路は、昔の名役人が引いたもの。直せば、まだ使えます',fn:function(){me().mz=(me().mz||0)+2;return m2Fort('gyo','の田に、また水が通った。壁も、蔵も直した');}},
+ touki:{n:'秦の王に詰め寄る',i:'歩',m:5,g:10,cd:48,to:'qin',a:'2年は、秦と攻め合わない',b:'帰れないことも',w:'秦へ赴いている',q:'王の怒りは百万の屍。私の怒りは、五歩の内に血を流します',o:function(){return bound('qin',G.me)?'もう約束がある':'';},fn:function(g){if(rnd()<.75){m2Yes('qin','truce',24);return '唐且は剣に手をかけた。秦の王は座り直し、2年は攻めぬと言った';}if(rnd()<.3){takeG(g,'qin',G.N.qin.cap,false);return '唐且は、秦に留め置かれた';}addRel('qin',G.me,-10);return '唐且は、秦の王の前から下がらされた';}},
+ anryou:{n:'土地を、ゆずらない',i:'土',m:6,g:20,cd:48,a:'守りの薄い城を固め、民も奮い立つ',w:'民とともに、壁を積んでいる',q:'先祖から受けた土地です。どんな広い地とも、替えませぬ',o:m2WeakNo,fn:function(){m2H(6);return m2Fort(m2Weak(),'の民が、安陵君とともに壁を高くした');}},
+ // ---- 燕 ----
+ gekishin:{n:'趙の内を語る',i:'趙',m:2,g:0,to:'zhao',a:'趙の城の弱みが、すべて分かる',w:'趙の城を、図に描いている',q:'もとは趙におりました。龐煖のことも、よく知っております',fn:function(){return mjKn('zhao','劇辛');}},
+ taishitan:{n:'樊於期をかくまう',i:'匿',m:2,g:20,to:'qin',a:'秦を逃れた猛将が、仕える',b:'秦に、深く恨まれる',w:'樊於期を、迎えに行っている',q:'追われて来た人を、見捨てることはできませぬ',o:function(){return G.P.hanoki||G.gone.hanoki||G.seen.hanoki?'もう、行き先がある':year()>238?'まだ、秦にいる':'';},fn:function(){if(G.P.hanoki||G.gone.hanoki)return '樊於期は、もうよそへ行っていた';m2Come('hanoki',78);ksR('qin','u',35);addRel('qin',G.me,-25);return '樊於期が、燕の都に着いた。秦の王は、その首に千斤の金をかけた';}},
+ shoukyo:{n:'趙と和を結ぶ',i:'和',m:4,g:15,cd:48,to:'zhao',a:'2年は、趙と攻め合わない',w:'趙へ向かっている',q:'約束を破って攻めれば、必ず負けます。私に、和をお任せください',o:function(){return bound('zhao',G.me)?'もう約束がある':'';},fn:function(){if(rnd()<.8){m2Yes('zhao','truce',24,20);return '将渠が、趙と和を結んだ。2年は攻め合わない';}return '趙の王は、将渠の話を聞かなかった';}},
+ denkou:{n:'荊軻を引き合わせる',i:'薦',m:2,g:0,a:'荊軻が、仕える',b:'秘密を守るため、田光は命を絶つ',w:'荊軻を、たずねている',q:'私はもう老いました。代わりに、荊軻という男がおります',o:function(){return G.P.keika||G.gone.keika||G.seen.keika?'荊軻には、もう行き先がある':'';},fn:function(g){if(G.P.keika||G.gone.keika)return '荊軻は、もうよそへ行っていた';off(g);G.gone[g]=1;delete G.P[g];m2Come('keika',85);log('田光が、荊軻を推し、自ら命を絶った');G.sn='night';return '荊軻が来た。「田光どのは、秘密を守るため、自ら命を絶たれました」';}},
+ hanoki:{n:'自分の首を差し出す',i:'首',m:1,g:0,to:'qin',a:'荊軻が、秦の王に近づける',b:'樊於期は、死ぬ',w:'荊軻と、話している',q:'私の首で秦の王に近づけるなら、惜しくはありませぬ',o:function(){return G.P.keika&&G.P.keika.o==G.me&&!G.P.keika.cp?(where('keika')||{}).k=='j'?'荊軻が、出かけている':'':'荊軻がいない';},fn:function(g){off(g);G.gone[g]=1;delete G.P[g];G.hk=1;log('樊於期が、首を荊軻に託した');G.sn='lose';return '樊於期は、自ら命を絶った。首は箱に納められた。荊軻が、秦の王に近づきやすくなった';}},
+ shinbuyou:{n:'命知らずを集める',i:'荒',m:3,g:10,cd:36,a:'兵が4,000 増え、次の戦で強い',b:'民は、こわがる',w:'荒くれ者を集めている',q:'おれをこわがらない奴だけ、連れてくる',fn:function(g){G.P[g].tr=G.P[g].tr||1;m2H(-4);return '秦舞陽のもとに、荒くれ者の'+m2Ar(4000)+'が集まった';}},
+ kikubu:{n:'北の騎馬と結ぶ',i:'北',m:8,g:40,cd:60,a:'兵7,000。将2人の軍も強くなる',w:'北の草原へ、使いしている',q:'西は三晋、南は斉と楚、北は単于。まず、北と結びましょう',fn:function(){bosses().slice(0,2).forEach(function(x){G.P[x].tr=G.P[x].tr||1;});return '鞠武が、北の騎馬'+m2Ar(7000)+'を借りてきた';}},
+ sonkai:{n:'秦に、頭を下げる',i:'頭',m:4,g:50,cd:48,to:'qin',a:'2年は、秦と攻め合わない',b:'民は、情けなく思う',w:'秦へ、贈り物を運んでいる',q:'強い者には、贈るのです。時を待ちましょう',o:function(){return bound('qin',G.me)?'もう約束がある':'';},fn:function(){m2H(-5);if(rnd()<.85){m2Yes('qin','truce',24,20);return '公孫遂の贈り物を、秦の王は笑って受け取った。2年は攻め合わない';}return '秦の王は、贈り物だけを受け取った';}},
+ // ---- 斉 ----
+ koushou:{n:'秦の金を受け取る',i:'秦',m:3,g:0,cd:36,to:'qin',a:'金110。秦との仲もよくなる',b:'后勝は、秦の言いなりになる',w:'秦の使者と、会っている',q:'くれるというものを、断ることはありますまい',fn:function(g){me().g+=110;addRel('qin',G.me,20);G.P[g].buy={n:'qin',t:G.t};return '后勝が、秦から金110を受け取った。秦の使者は、よく都に来るようになった';}},
+ sokutaifu:{n:'秦を嫌う人々を集める',i:'集',m:6,g:40,cd:72,to:'qin',a:'兵7,000 と、新しい将が来る',b:'秦に、恨まれる',w:'秦を嫌う人々を、集めている',q:'秦に仕えたくない者が、国境に大勢おります。兵を与えて、使いましょう',fn:function(){var x=fresh(G.me);GEN[x].b='秦に仕えるのを嫌い、斉に逃れてきた将（架空）。';G.P[x].m=70;ksR('qin','u',14);return nm(x)+'と、'+m2Ar(7000)+'が集まった。みな、秦を恨んでいる';}},
+ yomon:{n:'王の馬を止める',i:'馬',m:1,g:0,cd:24,a:'民の心と、戦の疲れが戻る',w:'門の前に、立っている',q:'王を立てるのは、国のためですか。それとも、王のためですか',fn:function(){m2H(8);me().wy=clamp(me().wy-16,0,100);return '雍門司馬が、王の馬の前に立った。王は車を返し、民は喜んだ';}},
+ ganju:{n:'趙と、肩を並べる',i:'盟',m:4,g:20,cd:60,to:'zhao',a:'趙と、3年の約束を結ぶ',w:'趙へ向かっている',q:'趙が倒れれば、次は斉です。私が、趙と話してまいります',o:function(){return bound('zhao',G.me)?'もう約束がある':atWar('zhao',G.me)?'趙と戦っている':'';},fn:function(){if(rnd()<.8){m2Yes('zhao','ally',36,22);return '顔聚が、趙と3年の約束を結んだ';}return '趙の王は、考えさせてくれと言った';}},
+ // ---- 国に仕えていない人 ----
+ kozenri:{n:'筑を打つ',i:'筑',m:1,g:10,cd:18,a:'民と臣の心が、ひとつになる',w:'筑を打って、歌っている',q:'いちど、都で打たせてください。みな、泣いて、笑いますよ',fn:function(){m2All(4);m2H(5);return '高漸離の筑に、都じゅうが耳を傾けた。泣く者も、歌い出す者もいた';}},
+ chouryo:{n:'鉄の椎で、ねらう',i:'椎',m:8,g:50,to:'qin',a:'当たれば、秦は大きく乱れる',b:'外せば、深く恨まれる',w:'秦の王の通る道を、見張っている',q:'百二十斤の椎を投げる男を、見つけました',fn:function(){if(rnd()<.2){var N=G.N.qin;N.h=clamp(N.h-28,0,100);N.wy=clamp(N.wy+50,0,100);N.ar*=.75;log('張良の椎が、秦の王の車を砕いた');G.sn='win';return '椎が、王の車を砕いた。秦は、大きく乱れている';}ksR('qin','u',40);addRel('qin',G.me,-30);G.sn='lose';return '椎は、となりの車に当たった。張良は、名を変えて逃げ帰った';}},
+ hanzou:{n:'奇計を授ける',i:'奇',m:4,g:20,cd:36,a:'いちばんの将が、内応の策を使える',w:'将と、夜どおし語っている',q:'力で勝つ将に、もう一つの勝ち方を教えましょう',o:function(){return m2Pupil()?'':'授ける相手がいない';},fn:function(g){var x=m2Pupil();if(!x)return '授ける相手が、もういなかった';G.P[x].ls='naiou';grow(x,2,3);clash(g,x,-2);return nm(x)+'が、范増の「'+PL.naiou.n+'」策を受け継いだ';}}
+});
+function m2Pupil(){return bosses().filter(function(x){return x!='hanzou'&&!G.P[x].ls&&PLT[ty(x)].indexOf('naiou')<0;})[0];}
+function m2Net(who){G.am=Math.max(G.am||0,G.t+36);gens(G.me).forEach(function(x){if(G.P[x].buy){G.P[x].buy=null;G.lt.push({t:G.t+1,x:nm(x)+'が、敵の金を受け取っていた。'+who+'が見つけ、手を切らせた'});}});return who+'の目が、都の隅まで届いた。3年は、敵のうわさも金も通じない';}
+// 相手の国が決まっている命
+(function(o){keys(o).forEach(function(g){SP[g].to=o[g];});})({gakujo:'yan',gakkan:'yan',shunpei:'qin',mousui:'chu',shibaba:'qin',keika:'qin',hoken:'qin'});
 
 var KEY='shichi-save',$=document.getElementById('app'),U={v:'title',sv:null},S=.94;
 function col(n){return NAT[n].c;}
