@@ -274,7 +274,11 @@ class _LifeScreenState extends State<LifeScreen> {
       const SizedBox(height: 8),
       GrewLine(life, p),
       Text(growUntil(firstAge + life.next!), style: small),
-      for (final c in Learned.of(life, p)) Learned(p, c),
+      const SizedBox(height: 8),
+      for (final q in Power.values)
+        if (q != p && life.ups[q.index] > 0) Padding(padding: const EdgeInsets.only(bottom: 6), child: GrewLine(life, q)),
+      for (final q in Power.values)
+        for (final c in Learned.of(life, q)) Learned(q, c),
       const SizedBox(height: 10),
       const Text(growText, style: small),
       for (final q in Power.values)

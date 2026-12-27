@@ -196,8 +196,8 @@ function speedFor(th, S, d, thin) {
   let i = 1; while (i < q.length - 1 && q[i] < d) i++; return 3 * (i - 1 + clamp((d - q[i - 1]) / (q[i] - q[i - 1]), 0, 1));
 }
 // a は向き（右が正）、p は強さ、k は飛ぶ割合、side は曲げ、back は球を打つ所（正が下：高く上がって逆回転、負が上：低く出て転がる）
-function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean = LEAN) {
-  const c = CLUBS[club], th0 = max(c.th, high), S0 = max(c.S, high && .2) * lieAt(lie, 'bite', b.sink), thin = high ? .5 : 1, v = speedFor(th0, S0, max(1, c.d * k * p), thin);
+function launch(b, a, club, p, k, side, back, wind, lie = 'tee', high = 0, lean = LEAN, bite = lieAt(lie, 'bite', b.sink)) {
+  const c = CLUBS[club], th0 = max(c.th, high), S0 = max(c.S, high && .2) * bite, thin = high ? .5 : 1, v = speedFor(th0, S0, max(1, c.d * k * p), thin);
   // 足元。のぼりは高く、くだりは低く。つま先上がりは左、つま先下がりは右
   const [nx, nf] = lie === 'tee' || !lean ? [0, 0] : slope(b.x, b.f), rise = nx * sin(a) + nf * cos(a), toe = nx * cos(a) - nf * sin(a), e = clamp(back, -1, 1);
   const th = clamp(th0 + e * (e > 0 ? 6 * deg : th0 * .2) + rise * .8 * lean, 5 * deg, 62 * deg), S = S0 * (back > 0 ? 1 + .55 * back : 1 + .4 * e), vh = v * cos(th);
@@ -252,7 +252,7 @@ const luckOf = q => (Math.random() * 2 - 1) * (q ? 1 : .35); // 会心なら、�
 const QUALITY = [{ name: '会心！', k: 1.03, a: 0 }, { name: 'ナイスショット', k: .985, a: 1.4 }, { name: 'まずまず', k: .93, a: 4 }, { name: 'ミスショット', k: .76, a: 9 }];
 
 /* ---------- 打つ人の力と、氷室 ---------- */
-// A は打つ人。pow・tight・spin は成長、gear はクラブ（木・鉄・パター）、lv は力を伸ばした回数（飛距離・間合い・回転）
+// A は打つ人。pow・tight・spin・touch・read は成長（life.dart の growth）、gear はクラブ（木・鉄・パター）、lv は力を伸ばした回数（飛距離・間合い・回転）
 // ult は覚えた必殺技 { k, name, up }。k は 0 天越え、1 一本道、2 水切り。up は S に届いた形。on は、この1打で使う必殺技
 const skill = (A, k) => (A.lv?.[k] ?? 0) >= 3; // C に届くと、いつも効く技
 // 必殺技の使いどき（相手と measure.js が使う）
@@ -260,19 +260,22 @@ const ripe = (k, first, b, pin) => k ? surf(b.x, b.f) !== 'green' && hypot(pin[0
 const groupOf = i => i < 2 ? 0 : i === PUTT ? 2 : 1;
 const farK = (A, i, lie, sink) => (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0) + (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * A.pow * (A.gear[groupOf(i)].d ?? 1) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
-const lieFar = (A, i, lie, sink) => lerp(lieAt(lie, lie === 'sand' && i >= 5 ? 'out' : 'far', sink), 1, A.gear[groupOf(i)].tough ?? 0);
-const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieAt(lie, 'luck', sink))));
-const tightK = (A, i, lie, sink) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (A.gear[groupOf(i)].tight ?? 1) * lerp(lieAt(lie, 'tight', sink), 1, A.gear[groupOf(i)].tough ?? 0);
+// touch は、芝や砂に負けない割合（0〜1）。深い芝も砂も、そのぶん短い芝に近づく
+const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
+const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, sink), key === 'luck' ? 0 : 1, touchOf(A, i));
+const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= 5 ? 'out' : 'far', sink);
+const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieK(A, i, lie, 'luck', sink))));
+const tightK = (A, i, lie, sink) => (A.on?.k === 1 && A.on.up ? 1.5 : 1) * A.tight * (A.gear[groupOf(i)].tight ?? 1) * lieK(A, i, lie, 'tight', sink);
 // 球を打ち出す。必殺技はここで効く
 function shot(b, a, club, p, A, lie, side, back, wind) {
-  const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie, b.sink), k === 1 ? 0 : side, back, k === 1 ? [0, 0] : wind, lie, k === 0 ? 24 * deg : 0, k === 1 ? 0 : LEAN);
+  const k = A.on?.k, s = launch(b, a, club, p, farK(A, club, lie, b.sink), k === 1 ? 0 : side, back, k === 1 ? [0, 0] : wind, lie, k === 0 ? 24 * deg : 0, k === 1 ? 0 : LEAN, lieK(A, club, lie, 'bite', b.sink) * (groupOf(club) ? A.spin : 1)); // 回転の力は、鉄のクラブならどこを打っても効く
   if (k === 0) s.over = true; if (k === 1) s.line = true; if (k === 2) { s.grip = true; s.skip = A.on.up ? 3 : 1; } return s;
 }
 // 当たりの良さ q を入れて打つ
 function fire(b, { club, a, p, q, sign, side = 0, back = 0, reach, luck = 0 }, A, lie, wind) { // luck は芝や砂での飛ぶ力のぶれ（-1〜1）
-  const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * (skill(A, 2) ? 1.5 : 1), off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
+  const Q = QUALITY[q], g = A.gear[groupOf(club)], sp = [1, .8, .4, 0][q] * A.spin, off = A.on?.k === 1 ? 0 : sign * Q.a * deg * (skill(A, 1) ? .5 : 1);
   if (club === PUTT) return Object.assign(roll(b, a + off * .22 * Math.random(), reach * p * [1, .98, .94, .82][q]), { line: A.on?.k === 1 });
-  return shot(b, a + off * (.5 + Math.random() * .5), club, p * Q.k * (1 + luck * lieAt(lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] * A.spin + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
+  return shot(b, a + off * (.5 + Math.random() * .5), club, p * Q.k * (1 + luck * lieK(A, club, lie, 'luck', b.sink)), A, lie, side * sp * (g.side ?? 1) + (q > 1 ? sign * (q - 1) * (skill(A, 1) ? .35 : .7) : 0), back * [1, .8, .4, 0][q] + (g.back ?? 0) * [1, .8, .4, 0][q], wind.map(w => w * (g.wind ?? 1)));
 }
 const settle = (s, pin, dt = 1 / 60) => { let e; while (!['stop', 'water', 'cup'].includes(e = advance(s, dt, pin))); return e; };
 // 止まる所を何通りか試して、いちばん良い打ち方を選ぶ
@@ -303,7 +306,7 @@ function plan(b, tee, pin, wind, A) {
 function aiShot(b, tee, pin, wind, A, sd) {
   const o = plan(b, tee, pin, wind, A), lie = tee ? 'tee' : surf(b.x, b.f), n = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2, ms = n() * sd;
   o.q = judge(ms, tightK(A, o.club, lie, b.sink)); o.luck = luckOf(o.q); o.sign = ms < 0 ? -1 : 1;
-  if (o.club === PUTT) { o.a = o.dir + (o.a - o.dir) * (1 - Math.random() * min(.8, sd / 170)); o.reach *= 1 + n() * sd * .0007; } else { o.p = min(1, o.p * (1 + n() * sd * .0004)); o.a += n() * sd * .00012; }
+  if (o.club === PUTT) { o.a = o.dir + (o.a - o.dir) * (1 - Math.random() * min(.8, sd / 170) * (1 - (A.read ?? 0))); o.reach *= 1 + n() * sd * .0007; } else { o.p = min(1, o.p * (1 + n() * sd * .0004)); o.a += n() * sd * .00012; }
   return o;
 }
 /* ---------- 順位 ---------- */

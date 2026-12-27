@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide Step;
@@ -179,6 +180,7 @@ void main() {
       l.choose(0);
       l.hole({'card': [[3, 4], [4, 4], [won ? 4 : 6, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': const [2, 0, 0], 'field': const []});
       l.finish(won ? 1 : 2, won ? 0 : 1);
+      final before = l.grown[0];
       l.leaveResult();
       expect(l.step, y == route.last ? Step.end : won ? Step.gift : Step.grow);
       final copy = Life.fromJson(l.toJson());
@@ -187,6 +189,8 @@ void main() {
       if (l.step == Step.grow) {
         expect(l.ult, l.grown[0] >= Life.ultAt ? Power.pow : null);
         final n = [...l.grown];
+        // 良かった力は2つ、ほかも1つずつ
+        expect(l.ups, [min(2, Life.top - before), 1, 1]);
         final again = Life.fromJson(l.toJson());
         expect(again.grown, n); // 開き直しても、2度は伸びない
         l.leaveGrow();
@@ -214,9 +218,9 @@ void main() {
   test('9年とも通っていたころの途中の人生は、その年から続けられる', () {
     final j = Life(family: 'a', given: 'b', female: false).toJson()
       ..addAll({'step': 'grow', 'year': 3, 'grew': 'pow', 'grown': [5, 1, 1], 'results': [[12, 13, 1, 0], [14, 13, 2, 1], [11, 12, 1, 0], [12, 12, 3, 4]]})
-      ..remove('by');
+      ..remove('ups');
     final l = Life.fromJson(j);
-    expect((l.by, l.next, l.duel(rivalFoe)), (1, 5, (1, 0)));
+    expect((l.ups[0], l.next, l.duel(rivalFoe)), (1, 5, (1, 0)));
     expect((Records()..past(l)).cups, {0: ['a b'], 2: ['a b']});
     l.leaveGrow();
     expect((l.year, l.age), (5, 15));

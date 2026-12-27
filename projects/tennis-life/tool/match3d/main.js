@@ -23,7 +23,7 @@ let me = { woman: false, side: 1, size: 1, age: 18 }; const HERO = {};
 // 試合の速さ。1 が実際の時間
 const PACE = 1.3;
 let T = 0, scale = PACE, real = 0, running = false, waits = [], view = 'rally', look = V(0, 1, 0), snap = true, last = 0, token = 0, jolt = 0;
-let toss = null, target = null, at = null, now = null, rival = false, ground = '#3f8fcb', surface = 'hard', orbit = 0, held = false, lift = 0, still = null, odd = false;
+let toss = null, target = null, at = null, now = null, rival = false, ground = '#3f8fcb', surface = 'hard', orbit = 0, held = false, lift = 0, still = null, odd = false, bare = false;
 
 async function init() {
   await loadKit();
@@ -130,7 +130,7 @@ const CAM = {
   lost: () => fit(-.62 + orbit * .05, 2.7, .95, .72, 46),
 };
 
-function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); if (still && !still.full && (odd = !odd)) return; last = ms; if (running && !held) { step(dt); renderer.render(scene, cam); } }
+function frame(ms) { const dt = Math.min(.05, (ms - last) / 1000 || 0); if (still && !still.full && (odd = !odd)) return; last = ms; if (running && !held) { step(dt); if (bare) H.root.visible = R.root.visible = false; renderer.render(scene, cam); } }
 function step(dt) {
   real += dt; orbit = Math.min(orbit + dt, 4); const d = dt * scale; T += d;
   for (const w of waits.filter(w => (w.real ? real : T) >= w.t)) { waits.splice(waits.indexOf(w), 1); w.go(); }
@@ -200,7 +200,7 @@ function unstow() { for (const m of stowed) m.visible = true; stowed = []; away.
 let folded = null;
 function wearOff(look) { folded ??= [H, { ...H.look, build: undefined }]; H.paint(look); }
 function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.paint({ ...l, build: p.look.build }); }
-function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (bare) { bare = false; H.root.visible = R.root.visible = true; Object.assign($('three').style, { filter: '', transform: '' }); } if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
@@ -373,8 +373,10 @@ const stage = window.stage = {
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', town = {}, with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
-    rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'ritual' ? .4 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', town = {}, with: mate = '', car = '', keeps = [], titles = 0, books = 0, bare: empty = false }) {
+    rivals(); R.pos.y = 0; const live = begin('home');
+    // 人は絵で手前に立てるので、景色だけを少しぼかして映す
+    if (empty) { bare = true; Object.assign($('three').style, { filter: 'blur(2.5px)', transform: 'scale(1.03)' }); } still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'ritual' ? .4 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));

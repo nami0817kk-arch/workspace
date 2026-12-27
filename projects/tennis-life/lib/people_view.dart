@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'house_view.dart';
@@ -86,14 +87,15 @@ class _NotebookViewState extends State<NotebookView> {
       return townScene(t, kid: e == null ? null : t.kid ?? .6);
     }
     if (e.face case final f?) return {'kind': 'versus', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'foe': f.id, 'style': f.style.name, 'noa': false};
-    return {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': e.who, 'place': e.place.name, 'pose': 'tHips', 'mood': 'warm', 'alone': true};
+    return {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': e.who, 'place': e.place.name, 'pose': 'tHips', 'mood': 'warm', 'alone': true, if (painted(e.who)) 'bare': true};
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.season, e = _at, known = e?.known(s) ?? const <Say>[];
+    final drawn = e != null && e.face == null && e.id != 'haru' && painted(e.who);
     return poster(
-      back: [Backdrop(_scene(s, e), still: art('line')), shade(.2), sink(const Color(0xf2071a2c), .5, .9)],
+      back: [Backdrop(_scene(s, e), still: art(drawn ? 'court' : 'line')), if (drawn) Transform.translate(offset: const Offset(0, 36), child: Figure(e.who, key: ValueKey(e.id))), shade(.2), sink(const Color(0xf2071a2c), .5, .9)],
       top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _title(widget.onBack, tr('人の手帳', 'People')),
         const SizedBox(height: 8),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'after_view.dart';
 import 'calendar_view.dart';
+import 'cast.dart';
 import 'book_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
@@ -941,7 +942,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final news = _news(s);
     return poster(
       key: ValueKey('home${s.now}'),
-      back: [Backdrop(_homeScene(s), still: art('home', alignment: const Alignment(0, 1))), shade(.34), sink(const Color(0xf2071a2c), .52, .86)],
+      back: [...heroAt(_homeScene(s), art('home', alignment: const Alignment(0, 1)), high: MediaQuery.sizeOf(context).height < 740), shade(.34), sink(const Color(0xf2071a2c), .52, .86)],
       top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
@@ -956,7 +957,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
               ),
               if (wall != null) ...[
                 const SizedBox(height: 6),
-                Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14, Colors.white).copyWith(height: 1.3)),
+                Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14, Colors.white).copyWith(height: 1.3, shadows: inkShadow)),
                 const SizedBox(height: 4),
                 SizedBox(
                   width: 150,
@@ -1169,21 +1170,27 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Practice.flaw => '${flawOf(s.flaw!)}',
       };
 
+  Widget _practicePic(Season s, Practice p) => ColoredBox(
+        color: deepColor,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: .72,
+            widthFactor: 1,
+            child: Push(art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75)), key: ValueKey(p)),
+          ),
+        ),
+      );
+
   Widget _practiceView(Season s) {
     final p = _looking, growing = p == Practice.flaw ? [s.flaw!] : p.abilities, small = MediaQuery.sizeOf(context).height < 700;
     return poster(
       key: ValueKey('practice${s.slot}'),
       back: [
-        Backdrop(
-          {'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': _drill(p, s.flaw), 'noa': p == Practice.prepare && s.noaAround},
-          still: ColoredBox(
-            color: deepColor,
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: FractionallySizedBox(heightFactor: .72, widthFactor: 1, child: art(_practiceArt(p, s.flaw), alignment: const Alignment(0, -.75))),
-            ),
-          ),
-        ),
+        if (kidLook)
+          Backdrop({'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': _drill(p, s.flaw), 'noa': p == Practice.prepare && s.noaAround}, still: _practicePic(s, p))
+        else
+          _practicePic(s, p),
         small ? sink(deepColor, .12, .45) : sink(deepColor, .26, .58),
       ],
       top: Align(alignment: Alignment.centerLeft, child: RoundBack(() => setState(() => _place = _Place.home))),
@@ -1620,7 +1627,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           ]);
           return Stack(children: [
             Positioned.fill(
-              child: _playing
+              child: _playing || rival && !kidLook
                   ? still
                   : Backdrop({
                       'kind': 'versus',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game/data.dart';
+import 'cast.dart';
 import 'l10n.dart';
 
 const inkColor = Color(0xff10202f), subColor = Color(0xff4c5d6c), lineColor = Color(0xffcfdce7);
@@ -15,6 +16,7 @@ final artNames = [
   'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
   // 女子の世界
   'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
+  ...castArt,
   // オフの札（3D の場面を小さく写したもの）
   for (final w in ['', 'w_']) for (final n in ['rest', 'trip', 'back', 'clay', 'grass', 'camp', 'hobby']) '${w}off_$n',
 ];
