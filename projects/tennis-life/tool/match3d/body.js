@@ -7,6 +7,7 @@ import people from './people.glb';
 import women from './women.glb';
 import gait from './gait.json';
 import { cel, ink, clamp, smooth } from './look.js';
+import { HEM } from './wear.js';
 import { sample, STROKE, PLANT, HAND } from './pose.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), UP = V(0, 1, 0), _m = new THREE.Matrix4();
@@ -30,11 +31,13 @@ export async function loadKit() {
     const d = 1.585 - v.y; if (d > 0) { v.y -= d * .14; v.x *= 1 + .13 * smooth(d, .02, .06) * smooth(Math.abs(v.x), .012, .05); } if (n === 'face') v.z += .007 * Math.exp(-((v.x / .010) ** 2) - (((v.y - 1.572) / .016) ** 2));
   });
   // 女性の大人の顔。目を細く、頬とあごをひと回り長くする
+  bob(KITS.woman, -.1575);
   const { at, mesh: w } = KITS.woman; for (const n of ['face', ...EYES]) w[n].userData.old = moved(w[n].geometry, v => {
     v.add(at); v.y -= (v.y - 1.606) * .26 * Math.exp(-(((v.y - 1.606) / .028) ** 2)); if (n === 'brow') v.y -= .003;
     const d = 1.585 - v.y; if (d > 0) { v.y -= d * .12; v.x *= 1 + .07 * smooth(d, .02, .06) * smooth(Math.abs(v.x), .012, .05); } if (n === 'face') v.z += .005 * Math.exp(-((v.x / .009) ** 2) - (((v.y - 1.572) / .014) ** 2)); v.sub(at);
   });
 }
+function bob(kit, dy) { const o = kit.mesh.hairShort, c = o.clone(); c.name = 'hairBob'; c.geometry = moved(o.geometry, v => { const top = 1.764 + dy; if (v.y > top) v.y = top + (v.y - top) * .12; const low = 1.625 + dy - v.y; if (low > 0) { const k = 1 - .75 * smooth(v.z, .05, .10); v.y -= low * .62 * k; v.x *= 1 - .10 * smooth(low, .05, .12); } }); o.parent.add(c); kit.mesh.hairBob = c; }
 function moved(g, f) { const o = g.clone(), p = o.attributes.position = g.attributes.position.clone(), v = V(); for (let i = 0; i < p.count; i++) { f(v.fromBufferAttribute(p, i)); p.setXYZ(i, v.x, v.y, v.z); } return o; }
 
 function racket(color) {
@@ -73,9 +76,9 @@ function reach(A, l1, l2, goal, bend) {
 const FACES = ['focus', 'grit', 'shout', 'joy', 'regret', 'blink', 'talk', 'warm', 'worry', 'surprise', 'grin'], EYES = ['white', 'iris', 'shine', 'mouth', 'line', 'lash', 'brow'];
 const BASE = { skin: 0xffffff, hair: 0x3a3b52, style: 'hairShort', shirt: 0xffffff, trim: 0x2f6fd6, shorts: 0x26324a, shoe: 0xffffff, band: 0xffffff, eye: 0xffffff, frame: 0xd8372f, gear: null, gearColor: 0xffffff, build: [1, 1], calm: 'focus', wear: 'kit', sex: 'man', apron: null, head: 1, aged: 0, lids: 0, kind: 0, hand: 1 };
 // 髪型ごとの部品
-const HAIRS = { hairShort: ['hairShort'], hairSpiky: ['hairSpiky'], hairCrop: ['hairCrop'], hairBack: ['hairBack'], hairPony: ['hairFront', 'hairPony'], hairLow: ['hairFront', 'hairLow'] };
+const HAIRS = { hairShort: ['hairShort'], hairBob: ['hairBob'], hairSpiky: ['hairSpiky'], hairCrop: ['hairCrop'], hairBack: ['hairBack'], hairPony: ['hairFront', 'hairPony'], hairLow: ['hairFront', 'hairLow'] };
 // 服ごとに見せる部品
-const WEAR = { kit: ['skin', 'band', 'sock', 'shirt', 'collar', 'shorts'], jacket: ['hands', 'jacket', 'pants', 'collar'] };
+const WEAR = { kit: ['skin', 'band', 'sock', 'shirt', 'collar', 'shorts'], jacket: ['hands', 'jacket', 'pants'], knit: ['hands', 'jacket', 'pants'] };
 
 // 若い顔と大人の顔のあいだ
 function aging(a, b, k) { if (!k) return a; if (k === 1) return b; const p = a.attributes.position, q = b.attributes.position, u = V(); let i = 0; return moved(a, v => { v.lerp(u.fromBufferAttribute(q, i++), k); }); }
@@ -90,18 +93,25 @@ export class Player {
     this.G = { q: Object.fromEntries(gait.bones.map(n => [n, Q()])), hip: V() };
     const hs = this.hairSway = { value: V() }, cs = this.clothSway = { value: V() }, cut = this.cut = { value: 9 }, L = this.look, M = this.mat = {}, tex = n => kit.mesh[n]?.material.map ?? KITS.man.mesh[n].material.map;
     const skin = [1.1, .92, .92], white = [1.05, 1.05, 1.1], hair = { side: THREE.DoubleSide, sway: hs, cut, shade: [.8, .8, .95], bias: .12, rim: .8 };
-    this.aged = { value: 0 }; M.face = cel(L.skin, { aged: this.aged, at: kit.at, map: tex('face'), shade: skin, bias: -.12, soft: .04, rim: .25 }); M.skin = cel(L.skin, { map: tex('skin'), shade: skin, rim: .4 });
-    M.hands = M.skin; for (const n of ['shirt', 'shorts', 'shoe', 'jacket', 'pants']) M[n] = cel(L[n] ?? 0xffffff, { map: tex(n), cloth: true, trim: L.trim, side: THREE.DoubleSide, sway: n === 'shoe' ? null : cs, sink: n === 'shorts' || n === 'pants' ? .06 : 0, shade: white });
+    this.aged = { value: 0 }; M.face = cel(L.skin, { aged: this.aged, at: kit.at, map: tex('face'), shade: [1.24, 1.03, 1.0], bias: -.34, soft: .05, rim: .25 }); M.skin = cel(L.skin, { map: tex('skin'), shade: skin, rim: .4 });
+    const lady = kit === KITS.woman, fit = lady ? V(1.10, 1.094, .0125) : V(1, 1, 0), hem = n => HEM[n] ? (HEM[n] - fit.z) / fit.y : 0;
+    M.hands = M.skin; M.shoe = cel(L.shoe, { map: tex('shoe'), cloth: true, trim: L.trim, side: THREE.DoubleSide, shade: white });
+    for (const n of ['shirt', 'shorts', 'jacket', 'knit', 'pants']) M[n] = cel(L[n] ?? 0xffffff, { wear: n, fit, soft: .09, trim: L.trim, side: THREE.DoubleSide, sway: cs, sink: n === 'shorts' || n === 'pants' ? .06 : 0, shade: white });
     M.collar = cel(L.trim, { side: THREE.DoubleSide, shade: white }); M.sock = cel(0xffffff, { shade: white }); M.band = cel(L.band, { shade: white });
-    M.hairShort = M.hairSpiky = M.hairCrop = cel(L.hair, { ...hair, map: tex('hairShort') }); M.hairBack = cel(L.hair, { ...hair, map: tex('hairBack'), alphaTest: .5 });
+    M.hairShort = M.hairBob = M.hairSpiky = M.hairCrop = cel(L.hair, { ...hair, map: tex('hairShort') }); M.hairBack = cel(L.hair, { ...hair, map: tex('hairBack'), alphaTest: .5 });
     if (mesh.hairFront) { M.hairFront = M.hairPony = M.hairLow = cel(L.hair, { ...hair, map: tex('hairFront') }); M.apron = cel(0xffffff, { side: THREE.DoubleSide, sway: cs, shade: white }); }
     EYES.forEach((n, i) => { M[n] = new THREE.MeshBasicMaterial({ map: tex(n), color: n === 'line' || n === 'lash' ? 0x3d2c36 : 0xffffff, transparent: true, depthWrite: n === 'white' || n === 'mouth', alphaTest: n === 'mouth' ? .5 : .02 }); mesh[n].renderOrder = 2 + i; });
     for (const [n, o] of Object.entries(mesh)) {
       const eye = EYES.includes(n), hairy = n.startsWith('hair'); o.material = M[n]; o.frustumCulled = false; o.castShadow = !eye && n !== 'face'; o.receiveShadow = !eye && !hairy && n !== 'face';
       if (eye || n === 'band') continue;
-      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : ['shirt', 'shorts', 'jacket', 'pants', 'apron'].includes(n) ? cs : null, sink: n === 'shorts' || n === 'pants' ? .06 : 0, cut: hairy ? cut : null })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
+      const x = new THREE.SkinnedMesh(o.geometry, ink(n === 'face' ? .8 : hairy ? .75 : 1, { sway: hairy ? hs : ['shirt', 'shorts', 'jacket', 'pants', 'apron'].includes(n) ? cs : null, sink: n === 'shorts' || n === 'pants' ? .06 : 0, cut: hairy ? cut : null, hem: hem(n) })); x.morphTargetInfluences = o.morphTargetInfluences; x.morphTargetDictionary = o.morphTargetDictionary;
       x.frustumCulled = false; x.bind(o.skeleton, o.bindMatrix); o.parent.add(x); o.userData.ink = x;
     }
+    // 上着の立ち襟。首の後ろが高く、前は開く
+    { const U = S('C_UpperChest'), o = this.rest[U], [r, z0, y0, y1] = lady ? [.076, -.010, 1.336, 1.372] : [.0675, -.004, 1.466, 1.510], p = [], idx = [], N = 28, R_ = 4, gap = v => .13 + .10 * v;
+      for (let j = 0; j <= R_; j++) for (let i = 0; i <= N; i++) { const v = j / R_, a = gap(v) + (Math.PI * 2 - gap(v) * 2) * i / N, k = (1 - Math.cos(a)) / 2, rr = r * (1 + .10 * v * v + .02 * (1 - v)); p.push(Math.sin(a) * rr - o.x, y0 + (y1 - y0) * k + v * (.016 + .032 * smooth(Math.sin(a / 2), .06, .55)) - .004 - o.y, Math.cos(a) * rr * 1.04 + z0 + .010 * (1 - k) - o.z); }
+      for (let j = 0; j < R_; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i; idx.push(a, a + 1, a + N + 1, a + 1, a + N + 2, a + N + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = this.stand = new THREE.Mesh(g, M.stand = cel(0xffffff, { shade: white })); m.add(new THREE.Mesh(g, M.lining = cel(0xffffff, { shade: [.8, .8, .9], side: THREE.BackSide })), new THREE.Mesh(g, ink(.9))); m.castShadow = true; this.B[U].add(m); }
     // こめかみと頬を伝う汗
     const wet = new THREE.MeshBasicMaterial({ color: 0xf2faff, transparent: true, opacity: .92 }), drop = new THREE.SphereGeometry(.0034, 8, 6).scale(1, 1.6, .8); this.drops = [[.055, .032], [-.050, .034], [-.063, .026]].map(([x, y]) => { const path = this.cheek(x, y); const m = new THREE.Mesh(drop, wet); m.add(new THREE.Mesh(drop, ink(.35, { color: 0x6f9fc4 }))); m.userData.path = path; m.visible = false; this.B[HEAD].add(m); return m; });
     if (kit === KITS.woman) { const g = new THREE.BoxGeometry(.012, .145, .07), m = this.handset = new THREE.Mesh(g, cel(0x3a4658)); m.add(new THREE.Mesh(g, ink(.6))); m.position.set(.1, .05, .05); m.rotation.set(-.35, 0, -.12); this.B[HEAD].add(m); }
@@ -133,9 +143,9 @@ export class Player {
   }
   // 相手ごとに髪型と色を替える
   paint(look) {
-    const L = Object.assign(this.look, { wear: 'kit', head: 1, collar: null, apron: null, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear === 'jacket';
+    const L = Object.assign(this.look, { wear: 'kit', head: 1, collar: null, apron: null, aged: 0, lids: 0, kind: 0 }, look), M = this.mat, coat = L.wear !== 'kit';
     for (const [k, names] of Object.entries(WEAR)) if (k !== L.wear) for (const n of names) this.wearing(n, false); for (const n of WEAR[L.wear]) this.wearing(n, true); this.wearing('apron', !!L.apron); if (L.apron && M.apron) M.apron.color.set(L.apron);
-    this.racket.visible = !coat; this.aged.value = Math.max(0, L.aged * 1.6 - .6); this.B[HEAD].scale.setScalar(L.head); if (coat) { M.jacket.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
+    this.racket.visible = !coat; this.aged.value = Math.max(0, L.aged * 1.6 - .6); this.B[HEAD].scale.setScalar(L.head); this.stand.visible = L.wear === 'jacket'; if (coat) this.mesh.jacket.material = M[L.wear]; if (coat) { M.stand.color.set(L.jacket); M.lining.color.set(L.trim); M.jacket.color.set(L.jacket); M.knit.color.set(L.jacket); M.pants.color.set(L.pants); for (const n of ['jacket', 'knit', 'pants']) M[n].userData.uTrim.value.set(L.trim); }
     for (const n of ['face', ...EYES]) { const k = this.kit.mesh[n], g = aging(k.geometry, k.userData.old, L.aged); this.mesh[n].geometry = g; const x = this.mesh[n].userData.ink; if (x) x.geometry = g; }
     for (const n of Object.keys(this.mesh)) if (n.startsWith('hair')) { const on = HAIRS[L.style].includes(n); this.mesh[n].visible = on || n === 'hairBack'; this.mesh[n].userData.ink.visible = on; }
     for (const [n, k] of Object.entries({ face: 'skin', skin: 'skin', collar: 'trim', shirt: 'shirt', shorts: 'shorts', shoe: 'shoe', band: 'band', hairShort: 'hair', hairBack: 'hair', hairFront: 'hair', brow: 'hair', iris: 'eye' })) if (M[n]) M[n].color.set(L[k]);
