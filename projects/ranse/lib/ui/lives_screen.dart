@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/controller.dart';
+import '../engine/data.dart' show kChosenRarity, kChosenText;
 import '../engine/life_record.dart';
 import '../engine/rng.dart';
 import 'theme.dart';
@@ -230,7 +231,10 @@ class LifeDetailScreen extends StatelessWidget {
                   _Row('享年', '${r.age}'),
                   _Row('道', r.way),
                   _Row('死に方', r.kind),
-                  _Row('生まれの稀少度', '約${fmtN(r.rarity)}分の1'),
+                  if (r.rarity == kChosenRarity)
+                    const _Row('生まれの稀少度', kChosenText)
+                  else
+                    _Row('生まれの稀少度', '約${fmtN(r.rarity)}分の1'),
                 ],
               ),
             ),

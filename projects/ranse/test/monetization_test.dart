@@ -8,6 +8,7 @@ import 'package:ranse/engine/game.dart';
 import 'package:ranse/engine/rng.dart';
 import 'package:ranse/monetization/ad_service.dart';
 import 'package:ranse/monetization/monetization.dart';
+import 'package:ranse/monetization/products.dart';
 import 'package:ranse/monetization/purchase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,18 +61,17 @@ class FakeAds implements AdService {
 
 class FakeStore extends NoOpPurchaseService {
   PurchaseOutcome next = PurchaseOutcome.purchased;
-  Future<void> Function(String)? _delivered;
-  Future<void> Function(String)? _revoked;
+  OnDelivered? _delivered;
+  OnRevoked? _revoked;
   @override
-  set onDelivered(Future<void> Function(String productId)? cb) =>
-      _delivered = cb;
+  set onDelivered(OnDelivered? cb) => _delivered = cb;
   @override
-  set onRevoked(Future<void> Function(String productId)? cb) => _revoked = cb;
+  set onRevoked(OnRevoked? cb) => _revoked = cb;
 
   /// ストアから直接届く（家族の承認・起動時の再送。誰も待っていない）。
-  Future<void> deliver([String id = PurchaseService.removeAdsId]) async =>
-      _delivered?.call(id);
-  Future<void> revoke() async => _revoked?.call(PurchaseService.removeAdsId);
+  Future<void> deliver([Product p = Product.removeAds]) async =>
+      _delivered?.call(p, 'fake');
+  Future<void> revoke() async => _revoked?.call(Product.removeAds, 'fake');
 
   bool? entitlement;
   @override
@@ -79,14 +79,14 @@ class FakeStore extends NoOpPurchaseService {
   @override
   Future<bool> isAvailable() async => true;
   @override
-  Future<PurchaseOutcome> buyRemoveAds() async {
+  Future<PurchaseOutcome> buy(Product product) async {
     // 本物と同じく、結果を返す前に通知で届ける
-    if (next == PurchaseOutcome.purchased) await deliver();
+    if (next == PurchaseOutcome.purchased) await deliver(product);
     return next;
   }
 
   @override
-  Future<PurchaseOutcome> restore() async => buyRemoveAds();
+  Future<PurchaseOutcome> restore() async => buy(Product.removeAds);
 }
 
 class Clock {

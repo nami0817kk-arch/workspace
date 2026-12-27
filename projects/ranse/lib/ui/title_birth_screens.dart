@@ -65,7 +65,7 @@ class TitleScreen extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               const Text(
-                '身分も、国も、才も、選べない。\n選べるのは、生まれる性別と、人生の岐路だけ。',
+                '籤で引けば、身分も、国も、才も、選べない。\n選べるのは、生まれる性別と、人生の岐路だけ。',
                 textAlign: TextAlign.center,
                 style: TextStyle(height: 1.8),
               ),
@@ -83,6 +83,8 @@ class TitleScreen extends StatelessWidget {
               SexPicker(c),
               const SizedBox(height: 14),
               BigButton('運命の籤を引く', c.draw),
+              const SizedBox(height: 12),
+              BigButton('生まれを選ぶ（札）', c.openChoose, secondary: true),
               if (c.hasSave) ...[
                 const SizedBox(height: 12),
                 BigButton('続きから', c.resume, secondary: true),
@@ -138,6 +140,7 @@ class _AdFreeRowState extends State<AdFreeRow> {
       PurchaseOutcome.purchased => '広告を消した。ありがとう。',
       PurchaseOutcome.pending => '承認を待っている。承認されると、広告が消える。',
       PurchaseOutcome.canceled => null,
+      PurchaseOutcome.notSaved => '支払いは済んだが、端末に保存できなかった。次に開いたときに広告が消える。',
       PurchaseOutcome.unavailable =>
         restore ? '戻せる購入が見つからなかった。' : 'いまは購入できない。',
       PurchaseOutcome.failed => 'うまくいかなかった。少し置いて、もう一度試してほしい。',
@@ -339,6 +342,11 @@ class BirthScreen extends StatelessWidget {
                   style: const TextStyle(color: Pal.muted, fontSize: 12),
                 ),
               ),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: c.openChoose,
+              child: const Text('生まれを選ぶ（札）', style: TextStyle(fontSize: 13)),
+            ),
           ],
         ),
       ),

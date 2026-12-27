@@ -392,6 +392,9 @@ class Life {
   final List<String> traits;
   final double rarity, sameClass;
 
+  /// 生まれ選びの札で始めた人生（十五の元服まで必ず育つ。`Game.die`）。
+  bool get chosen => rarity == kChosenRarity;
+
   /// 子の記録（生まれた順に足す。亡くなった子・家を出た子も残す）。子についての正はここ。
   /// 年の分からない子（`born == null`。この持ち方より前の保存や、数だけを入れた子）は
   /// いちばん上の側にいるとみなし、子の歳で出し分ける岐路は今までどおり親の歳で見る。

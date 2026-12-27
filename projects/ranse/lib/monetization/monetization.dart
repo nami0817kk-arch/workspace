@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
+import 'products.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// やり直しを使えるかの答え。
 enum RedoGate {
@@ -25,6 +27,7 @@ enum RedoGate {
 ///   前の広告（全画面・動画のどちらでも）から [adGap] あいていなければ出さない。
 ///   最初の1回の人生（[inFirstLife]）と、広告を消した人には出さない。
 /// - 動画広告: 見ると、亡くなった人生を亡くなった年の始めから1度だけやり直せる。読み込めなければやり直させない。
+/// - 生まれ選びの札（消耗型。2026-12-27 決定）: 残り枚数は [tickets]。広告には何も効かない。
 /// - 広告を消す（370円）: 全画面広告が出なくなり、やり直しも動画なしで使える（回数は同じ1度）。
 class Monetization extends ChangeNotifier {
   Monetization(
@@ -36,7 +39,9 @@ class Monetization extends ChangeNotifier {
   }) : ads = ads ?? NoOpAdService(),
        store = store ?? NoOpPurchaseService(),
        _clock = clock ?? DateTime.now,
-       _fg = foreground;
+       _fg = foreground {
+    tickets.addListener(notifyListeners);
+  }
 
   /// 広告と広告の間（ユーザー決定 2026-11-25「3分」）。
   static const adGap = Duration(minutes: 3);
@@ -47,6 +52,9 @@ class Monetization extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   final AdService ads;
+
+  /// 生まれ選びの札の残り。
+  late final tickets = Tickets(_prefs, key: 'ranse.birthFuda.v1');
   final PurchaseService store;
   final DateTime Function() _clock;
   final bool Function()? _fg;
@@ -58,13 +66,15 @@ class Monetization extends ChangeNotifier {
   Future<void> start() async {
     if (_started) return;
     _started = true;
-    store.onDelivered = (id) async {
-      if (id != PurchaseService.removeAdsId) return;
+    // 届いた購入・返金を受け取るのはここ1か所
+    store.onDelivered = (p, id) async {
+      if (p.consumable) return tickets.grant(p.tickets, id);
       _deliveries++;
       await _setAdFree();
+      return true;
     };
-    store.onRevoked = (id) async {
-      if (id != PurchaseService.removeAdsId) return;
+    store.onRevoked = (p, id) async {
+      if (p.consumable) return tickets.revoke(p.tickets, id);
       // 家族から共有された分や買い直した分など、ほかに有効な取引が残っていれば広告は戻さない
       final seen = _deliveries;
       if (await store.hasEntitlement() == true || seen != _deliveries) return;
@@ -233,10 +243,10 @@ class Monetization extends ChangeNotifier {
   // ---------- 購入 ----------
 
   Future<bool> get canBuy async => !adFree && await store.isAvailable();
-  Future<String?> get price => store.priceLabel();
+  Future<String?> get price => store.priceOf(Product.removeAds);
 
   Future<PurchaseOutcome> buy() async {
-    final r = await store.buyRemoveAds();
+    final r = await store.buy(Product.removeAds);
     // 届いた時点で onDelivered が adFree にしているが、念のためここでも立てる
     if (r == PurchaseOutcome.purchased) await _setAdFree();
     return r;

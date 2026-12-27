@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/choose_birth_screen.dart';
 import '../ui/dex_screen.dart';
 import '../ui/how_to_screen.dart';
 import '../ui/lives_screen.dart';
@@ -66,6 +67,7 @@ class _RanseAppState extends State<RanseApp> with WidgetsBindingObserver {
         builder: (context, _) => switch (c.screen) {
           AppScreen.title => Scaffold(body: TitleScreen(c)),
           AppScreen.birth => Scaffold(body: BirthScreen(c)),
+          AppScreen.choose => ChooseBirthScreen(c),
           AppScreen.play => PlayScreen(c),
           AppScreen.dex => Scaffold(body: DexScreen(c)),
           AppScreen.guide => Scaffold(body: HowToScreen(c)),

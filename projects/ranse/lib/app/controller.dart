@@ -13,6 +13,7 @@ import '../engine/life_record.dart';
 import '../engine/rng.dart';
 import '../monetization/ad_service.dart';
 import '../monetization/monetization.dart';
+import '../monetization/products.dart';
 import '../monetization/purchase_service.dart';
 import 'review.dart';
 import 'save.dart';
@@ -20,7 +21,7 @@ import 'save.dart';
 /// ビルドのときに試しの道具を入れるか（既定は入れない。入れ忘れても App Store の版に出ない側に倒す）。
 const kTestTools = bool.fromEnvironment('RANSE_TEST_TOOLS');
 
-enum AppScreen { title, birth, play, dex, guide, lives }
+enum AppScreen { title, birth, choose, play, dex, guide, lives }
 
 /// 画面の切り替えと、保存・最高点の管理。
 class AppController extends ChangeNotifier {
@@ -107,6 +108,8 @@ class AppController extends ChangeNotifier {
     if (!_moneyHooked) {
       _moneyHooked = true;
       money!.addListener(notifyListeners);
+      // 前に開いたとき、札を使った人生が保存される前に落ちていたら1枚戻す
+      await money!.tickets.settle(_fudaSaved);
     }
     await money!.start();
   }
@@ -184,9 +187,92 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---------- 生まれ選びの札（2026-12-27） ----------
+
+  /// 選んでいる生まれと、その能力の種（種が同じなら、項目を変えても能力の出目は変わらない）。
+  BirthSpec chosenSpec = const BirthSpec(chosen: true);
+  Birth? chosen;
+  int _chosenSeed = 0;
+  AppScreen _chooseFrom = AppScreen.title;
+  bool _spending = false;
+
+  int get fuda => money?.tickets.count ?? 0;
+
+  static String _fudaFlag(String token) => 'fuda:$token';
+  Future<bool> _fudaSaved(String token) => store.hasFlag(_fudaFlag(token));
+
+  /// 生まれを選ぶ画面を開く（札が無くても、できあがりまで見られる）。生まれの画面からなら、その生まれから選び始める。
+  void openChoose() {
+    final b = screen == AppScreen.birth ? birth : null;
+    final from = b ?? rollBirth(rng, asFemale: sexChoice, plain: true);
+    _chooseFrom = screen;
+    _chosenSeed = rng.range(0, 0x7ffffffe);
+    screen = AppScreen.choose;
+    choose(
+      BirthSpec(
+        chosen: true,
+        clsId: from.cls.id,
+        region: from.region.n,
+        faction: from.faction,
+        startYear: from.startYear,
+        female: from.female,
+        order: from.order,
+        traitIds: [for (final t in from.traits) t.id],
+      ),
+    );
+  }
+
+  void choose(BirthSpec spec) {
+    chosenSpec = spec;
+    chosen = customBirth(Rng(_chosenSeed), spec);
+    notifyListeners();
+  }
+
+  /// 能力だけを引き直す（始める前なら何度でも。札は要らない）。
+  void rerollChosen() {
+    _chosenSeed = rng.range(0, 0x7ffffffe);
+    choose(chosenSpec);
+  }
+
+  void closeChoose() {
+    screen = _chooseFrom;
+    notifyListeners();
+  }
+
+  /// 札を1枚使い、選んだ生まれで始める。札が無い・保存できないときは false（札は減らない）。
+  Future<bool> beginChosen() async {
+    final b = chosen, t = money?.tickets;
+    if (b == null || t == null || _spending) return false;
+    _spending = true;
+    try {
+      final token = await t.use();
+      if (token == null) return false;
+      birth = b;
+      _begin(b, flag: _fudaFlag(token));
+      try {
+        await _saving;
+      } catch (_) {
+        // 人生を保存できなければ、下の片付けで札が戻る
+      }
+      await t.settle(_fudaSaved);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _spending = false;
+    }
+  }
+
+  Future<String?> priceOf(Product p) async => money?.store.priceOf(p);
+  Future<PurchaseOutcome> buy(Product p) async =>
+      await money?.store.buy(p) ?? PurchaseOutcome.unavailable;
+
   void begin() {
     final b = birth;
-    if (b == null) return;
+    if (b != null) _begin(b);
+  }
+
+  void _begin(Birth b, {String? flag}) {
     _scored = false;
     newEnding = false;
     _snapLife = _snapWorld = null;
@@ -194,7 +280,7 @@ class AppController extends ChangeNotifier {
     unawaited(money?.noteLifeStarted(finishedBefore: lifeCount));
     screen = AppScreen.play;
     game.seenEndings = {..._seen};
-    game.start(b);
+    game.start(b, flag: flag);
     notifyListeners();
   }
 
@@ -225,8 +311,11 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// いちばん近くの年の始めの保存（札を使った人生が残ったかを確かめるために待つ）。
+  Future<void> _saving = Future.value();
+
   void _checkpoint(Game g) {
-    unawaited(store.save(g));
+    unawaited(_saving = store.save(g));
     if (!g.finished && g.life != null) {
       // 年の始めの区切りを控える（亡くなったとき、この年の始めからやり直すため）
       _snapLife = jsonEncode(g.l.toJson());

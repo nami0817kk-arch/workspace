@@ -1,3 +1,4 @@
+import 'data.dart' show kChosenText;
 import 'endings_catalog.dart';
 import 'endings_castle.dart';
 import 'endings_daimyo.dart';
@@ -561,7 +562,7 @@ String shareText(Game g, Ending e) {
   final l = g.l;
   return [
     '【乱世下剋上】',
-    '約${fmtN(l.rarity)}分の1の生まれ',
+    l.chosen ? kChosenText : '約${fmtN(l.rarity)}分の1の生まれ',
     '${l.region}国の${l.clsName}の${l.female ? '娘' : '子'}・${l.name}',
     for (final h in e.highlights) '・$h',
     '結末：${e.title}（${g.age}歳）',

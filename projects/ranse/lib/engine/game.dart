@@ -304,11 +304,27 @@ class Game extends ChangeNotifier {
   }
 
   /// 亡くなる。[kind] は死に方の種類（`kDeathKinds` のキー）。最初の一度だけ効く。
+  ///
+  /// 自ら選んだ生まれ（`Life.chosen`）は、十五の元服まで命を落とさない。大けがや大病で済み、[_spared] が立つ。
   void die(String cause, [String kind = 'byo']) {
     if (l.dead != null) return;
+    if (l.chosen && isChild) {
+      _spared = kind;
+      if (age >= 5) l.hp = clampInt(l.hp - 25, 10, l.maxhp);
+      return;
+    }
     l.dead = cause;
     l.deathKind = kind;
   }
+
+  /// 命拾いした死に方（[die] が立て、[choose] が結果の文に添えて消す）。
+  String? _spared;
+
+  static String _sparedLine(String kind) => switch (kind) {
+    'byo' || 'ue' => '幾日も生死の境をさまよい、どうにか命を取り留めた。',
+    'yukue' => '三日ののち、沢の底で動けなくなっているところを見つけられた。',
+    _ => '深手を負ったが、どうにか命は取り留めた。',
+  };
 
   /// 歩んだ道に一行足す（結果カードに載る）。
   void mark(String text) => l.path.add('$age歳　$text');
@@ -404,7 +420,9 @@ class Game extends ChangeNotifier {
     }
     final before = _replaying ? null : historyKeys(this);
     final stats = growStats(this);
-    final res = c.f?.call();
+    _spared = null;
+    var res = c.f?.call();
+    if (res != null && _spared != null) res += _sparedLine(_spared!);
     if (before != null) historyShift = newHistoryShift(this, before);
     // 岐路の結果には場面の名前を付ける（「この年の心がけ」は文の中に「今年は…」とあるので付けない）。
     if (res != null) {
@@ -429,7 +447,8 @@ class Game extends ChangeNotifier {
 
   static const _infant = [.12, .05, .03, .02, .02];
 
-  void start(Birth b) {
+  /// [flag] は人生の印に足すもの（生まれ選びの札の使いかけの印。最初の保存に入る）。
+  void start(Birth b, {String? flag}) {
     newWorld();
     prompt = null;
     historyShift = null;
@@ -457,6 +476,7 @@ class Game extends ChangeNotifier {
       rarity: b.rarity,
       sameClass: b.sameClass,
     );
+    if (flag != null) setFlag(flag);
     log(
       '$year年（${gengo(year)}）、${b.region.n}国の${b.cls.name}の家に'
           '${ordLabel(b.female, b.order)}として生まれた。',
@@ -475,10 +495,14 @@ class Game extends ChangeNotifier {
         l.t = a * 2 + 1;
         die(a == 0 ? '生まれて間もなく亡くなった' : '幼くして病に倒れた');
         log(
-          a == 0
+          l.chosen
+              ? (a == 0
+                    ? '産声は弱く、息も細かった。それでも、幾日かすると乳を吸いはじめた。'
+                    : '$a歳の冬、熱病にかかった。幾日も生死の境をさまよい、どうにか持ちこたえた。')
+              : a == 0
               ? '産声を上げて間もなく、息絶えた。この時代、生まれた子の五人に一人は五つまで生きられない。'
               : '$a歳の冬、熱病で世を去った。',
-          'bad',
+          l.chosen ? '' : 'bad',
         );
       }
     }
@@ -920,9 +944,12 @@ class Game extends ChangeNotifier {
     l.hp = l.hp + 4 > l.maxhp ? l.maxhp : l.hp + 4;
     if (l.hp <= 0) {
       die('幼くして衰弱し、亡くなった');
+      if (l.dead == null) log('体が弱りきって、ひと月あまり床に伏した。');
     } else if (rng.chance(.008 * l.cls.m * (l.hp < 40 ? 2 : 1))) {
       die('幼くして病に倒れた');
-      log('熱病に冒され、幼くして世を去った。', 'bad');
+      l.dead == null
+          ? log('熱病に冒された。${_sparedLine('byo')}')
+          : log('熱病に冒され、幼くして世を去った。', 'bad');
     }
     rec();
     if (l.dead != null) {

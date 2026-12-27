@@ -37,6 +37,12 @@ class SaveStore {
     );
   }
 
+  /// いまの保存が、この印を持つ人生か（生まれ選びの札を使ったかを確かめる）。
+  Future<bool> hasFlag(String flag) async {
+    final p = await SharedPreferences.getInstance();
+    return p.getString(_kSave)?.contains(jsonEncode(flag)) ?? false;
+  }
+
   /// 年の途中で選んだ手を残す（アプリを閉じても、続きからその手を選び直せる）。
   Future<void> saveChoices(Game g) async {
     if (g.life == null) return;

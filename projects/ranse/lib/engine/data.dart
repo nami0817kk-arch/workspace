@@ -289,6 +289,27 @@ class Trait {
   bool fits(ClassDef cls, bool female) => ok == null || ok!(cls, female);
 }
 
+/// 自ら選んだ生まれ（生まれ選びの札、2026-12-27）の印。稀少度の代わりにこの値を持つ（籤の生まれは必ず1以上）。
+/// `Birth`・`Life`・`LifeRecord` の稀少度の欄にそのまま残るので、保存の形は変わらない。
+const kChosenRarity = 0.0;
+const kChosenText = '自ら選んだ生まれ';
+
+/// 一緒には選べない特性の組（説明が正面から食い違うものだけ）。生まれを選ぶときだけ見る（籤は今までどおり）。
+const kTraitClash = [
+  ('sickly', 'hardy'),
+  ('big', 'small'),
+  ('coward', 'brave'),
+  ('hothead', 'calm'),
+  ('frugal', 'generous'),
+  ('cheerful', 'worrier'),
+  ('honest', 'cunning'),
+  ('imiko', 'mosugo'),
+];
+
+bool traitsClash(String a, String b) => kTraitClash.any(
+  (p) => (p.$1 == a && p.$2 == b) || (p.$1 == b && p.$2 == a),
+);
+
 /// 100の特性。段の目安は よくある40・珍しい32・稀20・幻8。行末の「効く所」は覚え書き
 /// （「済」は1回目で場面・手・倍率を作ったもの。ほかは2回目以降に作る）。
 final kTraits = <Trait>[

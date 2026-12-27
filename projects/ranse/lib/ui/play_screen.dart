@@ -880,7 +880,7 @@ class _PersonTab extends StatelessWidget {
         Panel(
           title: '生まれ',
           child: Text(
-            '約${fmtN(l.rarity)}分の1の巡り合わせ。\n戦国の日本で同じ身分の者は、約${fmtN(l.sameClass)}人。',
+            '${l.chosen ? kChosenText : '約${fmtN(l.rarity)}分の1の巡り合わせ'}。\n戦国の日本で同じ身分の者は、約${fmtN(l.sameClass)}人。',
             style: const TextStyle(color: Pal.muted, height: 1.7),
           ),
         ),

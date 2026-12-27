@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/controller.dart';
+import '../engine/data.dart' show kChosenText;
 import '../engine/ending.dart';
 import '../engine/game.dart';
 import '../engine/remembrance.dart';
@@ -155,7 +156,7 @@ class _EndScreenState extends State<EndScreen> {
                   KV('銭', '${l.gold}貫'),
                   const SizedBox(height: 8),
                   Text(
-                    '生まれの稀少度：約${fmtN(l.rarity)}分の1／同じ身分の者は約${fmtN(l.sameClass)}人',
+                    '${l.chosen ? kChosenText : '生まれの稀少度：約${fmtN(l.rarity)}分の1'}／同じ身分の者は約${fmtN(l.sameClass)}人',
                     style: const TextStyle(color: Pal.muted, fontSize: 12),
                   ),
                 ],
@@ -212,6 +213,8 @@ class _EndScreenState extends State<EndScreen> {
               const SizedBox(height: 10),
             ],
             BigButton('新たな生を引く', () => c.nextLife()),
+            const SizedBox(height: 10),
+            BigButton('生まれを選ぶ（札）', c.openChoose, secondary: true),
             const SizedBox(height: 10),
             BigButton('タイトルへ', c.toTitle, secondary: true),
           ],
@@ -271,7 +274,7 @@ class _ResultCard extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           Text(
-            '約 ${fmtN(l.rarity)} 分の 1 の生まれ',
+            l.chosen ? kChosenText : '約 ${fmtN(l.rarity)} 分の 1 の生まれ',
             style: const TextStyle(color: Pal.muted, fontSize: 12),
           ),
           const SizedBox(height: 4),

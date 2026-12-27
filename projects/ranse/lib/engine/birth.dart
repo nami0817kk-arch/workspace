@@ -64,7 +64,8 @@ int calcBirthRank(ClassDef cls, bool female, int order) {
 
 /// [asFemale] を渡すと性別をそれにする（2026-11-23 ユーザー「男か女は選べるように」）。
 /// 乱数の流れを変えないよう、性別の籤はいつも引いてから置き換える。選んだ性別は稀少度に数えない。
-Birth rollBirth(Rng r, {bool? asFemale}) {
+/// [plain] なら特性を付けない（自ら選んだ生まれの下敷き。特性の籤そのものを引かない）。
+Birth rollBirth(Rng r, {bool? asFemale, bool plain = false}) {
   final female0 = asFemale;
   final totalC = kClasses.fold<double>(0, (s, c) => s + c.w);
   final cls = r.wpick(kClasses, (c) => c.w);
@@ -106,7 +107,7 @@ Birth rollBirth(Rng r, {bool? asFemale}) {
   // 特性（2026-11-24 に100へ）: 段ごとに一度ずつ籤を引き、当たればその段の特性を一つ持つ
   // （幻→稀→珍しい→よくある の順。多くて kMaxTraits）。身分・性別で付かない特性は籤の前に外す。
   // 特性を持たないのが当たり前（並）。持つことだけを、その段の珍しさとして数える（特性の種類は数えない）。
-  final tr = traitDraw(r, cls, female);
+  final tr = plain ? const <Trait>[] : traitDraw(r, cls, female);
   for (final t in tr) {
     p *= t.tier.chance;
   }
@@ -164,7 +165,11 @@ class BirthSpec {
     this.order,
     this.traitIds,
     this.stats,
+    this.chosen = false,
   });
+
+  /// 生まれ選びの札の生まれ（稀少度を [kChosenRarity] にし、付かない特性・食い違う特性を弾く）。
+  final bool chosen;
 
   final String? clsId, region, faction;
   final int? startYear, order;
@@ -179,7 +184,7 @@ class BirthSpec {
 
 /// 指定した生まれを作る。まず籤を引き、指定した項目だけを置き換える（名・特性の効き・身分の名は合わせて作り直す）。
 Birth customBirth(Rng r, BirthSpec s) {
-  final b = rollBirth(r, asFemale: s.female);
+  final b = rollBirth(r, asFemale: s.female, plain: s.chosen);
   final cls = s.clsId == null
       ? b.cls
       : kClasses.firstWhere((c) => c.id == s.clsId, orElse: () => b.cls);
@@ -191,7 +196,9 @@ Birth customBirth(Rng r, BirthSpec s) {
       : (reg.f.contains(b.faction) ? b.faction : reg.f.first);
   final female = s.female ?? b.female;
   final order = clampInt(s.order ?? b.order, 1, 3);
-  final traits = s.traitIds == null
+  final traits = s.chosen
+      ? choosableTraits(s.traitIds ?? const [], cls, female)
+      : s.traitIds == null
       ? b.traits
       : [
           for (final id in s.traitIds!.take(kMaxTraits))
@@ -267,12 +274,24 @@ Birth customBirth(Rng r, BirthSpec s) {
     stats: a,
     traits: traits,
     // 指定した生まれは、珍しさを数えない（籤で引いたものではないので）。
-    rarity: 1,
+    rarity: s.chosen ? kChosenRarity : 1,
     name: name,
     label: clsLabel(cls, female, order),
     sameClass: kPopulation * cls.w / totalC,
     birthRank: calcBirthRank(cls, female, order),
   );
+}
+
+/// 選んだ特性のうち、この身分・性別に付き、先に選んだものと食い違わないもの（多くて [kMaxTraits]）。
+List<Trait> choosableTraits(List<String> ids, ClassDef cls, bool female) {
+  final out = <Trait>[];
+  for (final id in ids) {
+    final t = kTraits.where((t) => t.id == id).firstOrNull;
+    if (t == null || out.length >= kMaxTraits || out.contains(t)) continue;
+    if (!t.fits(cls, female) || out.any((o) => traitsClash(o.id, id))) continue;
+    out.add(t);
+  }
+  return out;
 }
 
 /// 一人が持つ特性の数の上限。

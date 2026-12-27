@@ -28,6 +28,7 @@ import 'package:ranse/engine/game.dart';
 import 'package:ranse/engine/play_views.dart';
 import 'package:ranse/engine/rng.dart';
 import 'package:ranse/monetization/monetization.dart';
+import 'package:ranse/monetization/products.dart';
 import 'package:ranse/monetization/purchase_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,7 +95,11 @@ class _PricedStore extends NoOpPurchaseService {
   @override
   Future<bool> isAvailable() async => true;
   @override
-  Future<String?> priceLabel() async => '¥370';
+  Future<String?> priceOf(Product product) async => switch (product) {
+    Product.removeAds => '¥370',
+    Product.ticket1 => '¥300',
+    Product.ticket3 => '¥800',
+  };
 }
 
 void main() {
@@ -250,6 +255,68 @@ void main() {
     await tester.ensureVisible(buy);
     await tester.pump(const Duration(milliseconds: 300));
     await shoot(tester, 'iap_review/remove_ads', priceOk: true);
+    await finish(tester);
+  });
+
+  // 生まれ選びの札の審査用（2商品で同じ1枚）。選ぶ画面・できあがり・終わりは、見た目を確かめるための控え。
+  testWidgets('生まれ選びの札', (tester) async {
+    final c = await app(tester, _phone, () => AppController(rng: Rng(1)));
+    await tester.runAsync(() async {
+      final prefs = await SharedPreferences.getInstance();
+      c.money = Monetization(prefs, store: _PricedStore());
+    });
+    Future<void> wait() async {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    c.toTitle();
+    await wait();
+    await shoot(tester, 'fuda/title', priceOk: true);
+    c.draw();
+    await wait();
+    // 籤を引く演出が終わるまで待つ
+    while (find.text('生まれを選ぶ（札）').evaluate().isEmpty) {
+      await wait();
+    }
+    await tester.scrollUntilVisible(find.text('生まれを選ぶ（札）'), 200, scrollable: find.byType(Scrollable).first);
+    await wait();
+    await shoot(tester, 'fuda/birth', priceOk: true);
+    c.openChoose();
+    c.choose(
+      const BirthSpec(
+        chosen: true,
+        clsId: 'samurai',
+        region: '尾張',
+        faction: '織田',
+        startYear: 1540,
+        female: false,
+        order: 1,
+        traitIds: ['kensei', 'general', 'brave'],
+      ),
+    );
+    await wait();
+    await shoot(tester, 'fuda/choose', priceOk: true);
+    final begin = find.text('この生まれで始める', skipOffstage: false);
+    await tester.scrollUntilVisible(begin, 300, scrollable: find.byType(Scrollable).first);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+    await wait();
+    await shoot(tester, 'fuda/result', priceOk: true);
+    await tester.tap(begin);
+    await wait();
+    expect(find.text('￥300'), findsOneWidget);
+    await shoot(tester, 'iap_review/birth_fuda', priceOk: true);
+    Navigator.of(tester.element(find.text('￥300'))).pop();
+    await wait();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await wait();
+    await tester.ensureVisible(find.text('豪胆').first);
+    await tester.tap(find.byIcon(Icons.clear).last);
+    await wait();
+    await tester.tap(find.text('特性を選ぶ'));
+    await wait();
+    await shoot(tester, 'fuda/traits', priceOk: true);
     await finish(tester);
   });
 }
