@@ -5,8 +5,10 @@
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import os
 import re
 import urllib.parse
 import urllib.request
@@ -16,11 +18,25 @@ from typing import Dict, List
 
 import numpy as np
 
-from .config import VOICEVOX
+from .config import CACHE, VOICEVOX
 
 STYLE = 21          # 剣崎雌雄 ノーマル(2026-10-26 ユーザーが7人から選んだ。クレジットは「VOICEVOX:剣崎雌雄」)
 SPEED = 1.1
 GAP = 0.3
+
+
+def _post(url: str, data: bytes | None = None, timeout: int = 120) -> bytes:
+    """VOICEVOX に聞く。同じ問いの答えは cache/voice に取っておく(下見のたびに全行を作り直していた。ほかのチャンネルと取り合うと何分も待つ)。
+    shortcut: VOICEVOX を新しくしても古い声のまま。更新したら cache/voice を消す。"""
+    f = CACHE / "voice" / hashlib.sha256(url.encode() + b"\0" + (data or b"")).hexdigest()
+    if f.exists():
+        return f.read_bytes()
+    r = urllib.request.urlopen(urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="POST"), timeout=timeout).read()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_name(f"{f.name}.{os.getpid()}")
+    tmp.write_bytes(r)
+    os.replace(tmp, f)
+    return r
 
 
 def _units(s: str) -> str:
@@ -35,7 +51,7 @@ def _units(s: str) -> str:
 
 def _query(text: str, style: int) -> dict:
     url = f"{VOICEVOX}/audio_query?" + urllib.parse.urlencode(dict(text=text, speaker=style))
-    return json.load(urllib.request.urlopen(urllib.request.Request(url, method="POST"), timeout=60))
+    return json.loads(_post(url))
 
 
 BREATH = 22         # 「、」で声を止めずに、ひと息で読む長さ(字)
@@ -108,9 +124,7 @@ def _voice(text: str, style: int) -> dict:
     q = _query(_units(text), style)
     aps = _merge_no(q["accent_phrases"])
     if len(aps) != len(q["accent_phrases"]):      # つないだら高さと長さを付け直す
-        req = urllib.request.Request(f"{VOICEVOX}/mora_data?speaker={style}", data=json.dumps(aps).encode(),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        q["accent_phrases"] = json.load(urllib.request.urlopen(req, timeout=60))
+        q["accent_phrases"] = json.loads(_post(f"{VOICEVOX}/mora_data?speaker={style}", json.dumps(aps).encode()))
     return q
 
 
@@ -176,9 +190,7 @@ def synth(lines: List[dict], out: Path, style: int = STYLE, speed: float = SPEED
             t += SECTION_GAP - GAP           # 前の行との間を節の間に広げる
         q = _voice(_spoken_text(l, style), style)
         q.update(speedScale=float(l.get("speed", speed)), outputSamplingRate=sr, prePhonemeLength=0.05, postPhonemeLength=0.05)
-        req = urllib.request.Request(f"{VOICEVOX}/synthesis?speaker={style}", data=json.dumps(q).encode(),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        w = wave.open(io.BytesIO(urllib.request.urlopen(req, timeout=120).read()))
+        w = wave.open(io.BytesIO(_post(f"{VOICEVOX}/synthesis?speaker={style}", json.dumps(q).encode(), 600)))
         a = np.frombuffer(w.readframes(w.getnframes()), np.int16)
         keep = {k: v for k, v in l.items() if k not in ("scene", "labels", "profile", "compare", "marks")}   # 時間割には場面の設定を入れない(関数が入っていると保存できない)
         mk = marks(l, style, float(l.get("speed", speed)))

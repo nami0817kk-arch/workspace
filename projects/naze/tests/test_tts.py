@@ -45,3 +45,15 @@ def test_marks_found_after_comma_removed(monkeypatch):
     monkeypatch.setattr(tts, "_voice", lambda t, style: seen.append(t) or dict(accent_phrases=[]))
     tts.marks(dict(id="a", text="そこは、昔の、湖でした。", marks=["昔の、湖"]), 0, 1.0)
     assert seen == ["そこは"]
+
+
+def test_post_asks_once(monkeypatch, tmp_path):
+    asked = []
+
+    class R:
+        def read(self):
+            return b"ok"
+    monkeypatch.setattr(tts, "CACHE", tmp_path)
+    monkeypatch.setattr(tts.urllib.request, "urlopen", lambda req, timeout: asked.append(req.data) or R())
+    assert [tts._post("http://x", d) for d in (b"a", b"a", b"b")] == [b"ok"] * 3
+    assert asked == [b"a", b"b"]
