@@ -146,6 +146,8 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
             print(f"  △ 場面が長い [{x['line']}] {x['t1'] - x['t0']:.1f} 秒(cap に / を入れて分ける)")
     print(f"{tl['total']:.1f} 秒  場面 {len(c['shots'])}  コマ {c['n']}")
     F, Wn = qc.script(dict(lines=lines), tl)
+    if tl["total"] < 100:                                        # 決まりは 110〜150 秒。だんだん短くなっていたので止める(2026-12-28)
+        F.append(f"短い {tl['total']:.0f} 秒(110〜150 秒にする。人の話か失敗の話を足す)")
     for m_, x in [("✖", x) for x in F] + [("△", x) for x in Wn]:
         print("  " + m_, x)
     if not scene.exists():
