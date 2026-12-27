@@ -23,6 +23,34 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  test('声の言葉と、使った声の表記がそろっている', () {
+    final made = File('tool/golf/voice.py').readAsStringSync();
+    for (final name in RegExp(r'VOICEVOX:(\S+)').allMatches(voiceCredit)) {
+      expect(made, contains(name[1]!));
+    }
+    const who = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro'];
+    for (final (i, t) in foeTalks.indexed) {
+      for (final f in [who[i], if (i > 1) '${who[i]}_f']) {
+        final js = File('assets/golf/voice_$f.js').readAsStringSync();
+        for (final line in t.values) {
+          expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
+        }
+      }
+    }
+  });
+
+  testWidgets('題名の画面で音を切ると、試合にも伝わる', (tester) async {
+    final web = FakeWeb([[3, 4]])..finish = false;
+    WebViewPlatform.instance = web;
+    await tester.pumpWidget(const GolfLifeApp());
+    await tap(tester, find.text(soundOn));
+    expect(find.text(soundOff), findsOneWidget);
+    await tester.pumpWidget(MaterialApp(home: MatchScreen(Life(family: '高橋', given: '光', female: false))));
+    await tester.pump(const Duration(seconds: 1));
+    expect(web.plays.single['quiet'], true);
+    Save.setQuiet(false);
+  });
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     await Save.load();

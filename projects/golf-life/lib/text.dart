@@ -8,6 +8,9 @@ import 'game/life.dart' show Power;
 const appTitle = 'ゴルフ人生';
 const appSubtitle = '親から子へ、一打の物語';
 const prototypeNote = '10歳から、高校卒業まで';
+const soundOn = '音あり', soundOff = '音なし', creditLabel = '声と権利の表記';
+/// 声の規約で、書くことが決まっている。声を替えたら tool/golf/voice.py とそろえる
+const voiceCredit = '声\nVOICEVOX:黒沢冴白\nVOICEVOX:春日部つむぎ\nVOICEVOX:玄野武宏\nVOICEVOX:白上虎太郎\nVOICEVOX:剣崎雌雄\nVOICEVOX:冥鳴ひまり\nVOICEVOX:九州そら\nVOICEVOX:雨晴はう';
 const startLife = 'はじめる';
 const resumeLife = '続きから';
 const startOver = '新しい人生を始める';

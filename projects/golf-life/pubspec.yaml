@@ -1,7 +1,7 @@
 name: golf_life
 description: "ゴルフ人生 〜親から子へ、一打の物語〜"
 publish_to: 'none'
-version: 0.18.0+17
+version: 0.19.0+18
 
 environment:
   sdk: ^3.13.2
@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   # 途中保存
   shared_preferences: ^2.5.5
+  # 題名と1年の画面の曲
+  audioplayers: ^6.8.1
   # 立体の試合（assets/golf/index.html）。wkwebview は、押さなくても音を出す設定に要る
   webview_flutter: ^4.13.0
   webview_flutter_wkwebview: ^3.23.0
@@ -29,6 +31,7 @@ flutter:
   assets:
     - assets/art/
     - assets/golf/
+    - assets/audio/
     - assets/fonts/OFL-ShipporiMinchoB1.txt
   fonts:
     # 見出しの明朝（しっぽり明朝 B1 の極太。使う字だけに削った。OFL）
