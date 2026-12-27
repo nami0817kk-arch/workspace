@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { V, clamp, ease, mix, keys } from './look.js';
 import { Rider, loadKit } from './rider.js';
 import { makeChase } from './chase.js';
-import { makeWorld, P, heading, grade, TRACK } from './world.js';
+import { makeWorld, PLACE as SPOTS, P, heading, grade, TRACK } from './world.js';
 
 /* ---------- 人 ---------- */
 const GREEN = { kind: 0, main: 0x1f9a82, sub: 0xffffff, dark: 0x0f4c44, frame: 0xf7f9f8, accent: 0x1f9a82, cap: 0xf7f7f4, capLine: 0x1f9a82 }, BLUE = { kind: 0, main: 0x2452b8, sub: 0xffffff, dark: 0x12285e, frame: 0xf7f9f8, accent: 0x2452b8, cap: 0xf7f7f4, capLine: 0x2452b8 }, PURPLE = { kind: 1, main: 0x4b2c86, sub: 0xff9224, dark: 0x24163f, frame: 0x23262e, accent: 0xff9224, cap: 0x34425a, capLine: 0xff9224, shoe: 0x2a2440 }, LIME = { kind: 1, main: 0xa6cc3c, sub: 0x25323a, dark: 0x3d4d1c, frame: 0x25323a, accent: 0x9dbb42, cap: 0x2b2f38, capLine: 0x9dbb42 };
@@ -31,6 +31,8 @@ export const LOOKS = {
   kamishiro: { kind: 1, main: 0x7cc6ec, sub: 0xffffff, dark: 0x2a5f86, cap: 0xffffff, capLine: 0x7cc6ec, frame: 0xf4f8fa, accent: 0x7cc6ec, hair: 0x2b3f6b, eye: 0x4f9a35, num: '5', build: -.004 },
   matteo: { kind: 1, main: 0xf2c21c, sub: 0x2a2a2a, dark: 0x6b5410, cap: 0xffffff, capLine: 0xf2c21c, frame: 0x2a2a2a, accent: 0xf2c21c, hair: 0x4a2c20, eye: 0xb0702a, style: 'hairSpiky', skin: 0xe6bf9c, num: '21' },
   soma: { ...BLUE, hair: 0x1c1d22, eye: 0x4a3a30, style: 'hairShort', num: '71', tall: 1.02, build: .004 },
+  // ほかの学校の人。服の色は dye() で替える
+  foe0: { ...PURPLE, kind: 0, hair: 0x2b2326, eye: 0x5a4030, style: 'hairShort', num: '12' }, foe1: { ...PURPLE, kind: 0, hair: 0x6b4030, eye: 0x6a4a2a, style: 'hairSpiky', num: '27', build: .006, tall: 1.02 }, foe2: { ...PURPLE, kind: 0, hair: 0x3a3f55, eye: 0x4f6d92, style: 'hairShort', flip: true, num: '33', tall: .97 }, foe3: { ...PURPLE, kind: 0, hair: 0x15161a, eye: 0x4a3426, style: 'hairSpiky', flip: true, num: '56', build: .010 },
   victor: { ...BLUE, hair: 0xd9b45a, eye: 0x7a8a96, style: 'hairShort', flip: true, num: '1', tall: 1.07, build: .008 },
 };
 /* 卒業後（o.pro）は、緑だった人も青いジャージで走る */
@@ -183,16 +185,16 @@ async function make(canvas, over) {
     opt = o; D = script(o); t = lead = tail = 0; said = ''; pick = 'auto'; shot = ''; kicked = -1; run = 0; for (let x = 0; x < D.end; x += 1 / 120) run += hv(x) / 120; s0 = 14 + Math.floor(Math.random() * 3) * 46; if (D.goal) s0 = Math.min(s0, TRACK - 62 - run); finish = D.goal ? s0 + run : 1e9;
     Object.values(cast).forEach(r => { r.root.visible = false; }); const T = o.pro ? '+' : ''; main = { 0: who((o.hero || 'hero') + T), 1: who(o.rival || 'kiryu') }; if (D.act[5]) main[5] = who((o.ace && LOOKS[o.ace] ? o.ace : 'ace') + T); if (D.act[6]) main[6] = who(o.mate + T); Object.values(main).forEach((r, i) => { r.ph = i * 1.3; r.blinkAt = 9; r.t = 0; }); world.dress(o.env); world.showGoal(!!D.goal); if (D.goal) world.placeGoal(finish);
   }
-  const duel = makeChase({ who, pack, cam, world, calm, view: () => [W, H], render(n) { R.info.reset(); R.render(S, cam); const w = over.width, h = over.height; g.clearRect(0, 0, w, h); lines(n, w, h); } });
-  function clear(env) { Object.values(cast).forEach(r => { r.root.visible = false; }); pack.forEach(r => { r.root.visible = false; }); world.dress(env); world.showGoal(false); }
+  const duel = makeChase({ who, pack, cam, world, calm, view: () => [W, H], render(n, dt, all) { R.info.reset(); if (world.env.rain) world.pour(dt, cam, all.filter(r => r.root.visible)); world.wind.value += dt; R.render(S, cam); const w = over.width, h = over.height; g.clearRect(0, 0, w, h); lines(n, w, h); } });
+  function clear(o) { Object.values(cast).forEach(r => { r.root.visible = false; }); pack.forEach(r => { r.root.visible = false; }); const p = SPOTS[o.kind] || {}; world.dress(o.env, { ...p, ...(o.autumn ? { leaf: 0xf0a860, grass: [0xd9b45a, 0x9a8a4a] } : {}), fans: 0 }); o.at = 14 + Math.floor(Math.random() * 4) * 62; world.showGoal(false, !!p.crowd); if (p.crowd) world.placeGoal(o.at + 96); }
   addEventListener('resize', () => { if (on) size(); });
   // 初めの1こまで絵の具（シェーダー）を全部そろえておく
   { const no = () => {}; set({ type: 'self', rank: 1, from: 1, field: 9, env: 'rain', rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no }); W = H = 64; R.setSize(64, 64, false); draw(.01); Object.values(cast).forEach(r => { r.root.visible = false; }); }
   return {
     play(o) { stop(); set(o); size(); on = true; const me = ++turn; return new Promise(f => { done = f; requestAnimationFrame(n => { last = n; loop(n, me); }); }); },
     cruise(o) { stop(); const no = () => {}; set({ field: 80, rivalName: '', aceName: '', meName: '', say: no, cut: no, hud: no, ...o, type: 'cruise' }); size(); on = true; const me = ++turn; requestAnimationFrame(n => { last = n - 40; glide(n, me); }); },
-    /* 抜き合い。終わると { how, rank, legs } を返す */
-    chase(o) { stop(); clear(o.env); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => f(duel.result()); const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
+    /* 抜き合い。終わると { how } を返す */
+    chase(o) { stop(); clear(o); duel.start(o); size(); on = true; const me = ++turn; return new Promise(f => { done = () => { duel.close(); f(duel.result()); }; const run = now => { if (!on || me !== turn) return; const raw = (now - last) / 1000; last = now; adapt(raw); if (duel.frame(clamp(raw, 0, .05))) { on = false; const d = done; done = null; return d(); } requestAnimationFrame(run); }; requestAnimationFrame(n => { last = n; run(n); }); }); },
     go: () => duel.go(), get chasing() { return duel.at; },
     stop, camera(k) { pick = k; }, seek(x) { while (on && t < x - 1e-6) step(1 / 60); draw(1e-4); },
     fps() { if (stat.length < 30) return null; const a = [...stat].sort((x, y) => y - x); return { avg: Math.round(a.length / a.reduce((x, y) => x + y, 0)), low: Math.round(1 / a[Math.floor(a.length * .05)]) }; },

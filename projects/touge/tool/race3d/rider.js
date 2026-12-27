@@ -98,6 +98,8 @@ export class Rider {
     Object.assign(this, { ph: rnd() * 6, roll: 0, speed: 6, cad: 1.35, stand: 0, tuck: 0, lean: 0, push: 0, win: 0, thr: 0, yaw: 0, pitch: 0, sweat: 0, t: rnd() * 9, blinkAt: 1, feel: Object.fromEntries(FACES.map(n => [n, 0])), mood: { calm: 1 } });
   }
   place(n) { this.P[n].copy(this.off[n]).applyQuaternion(this.W[this.up[n]]).add(this.P[this.up[n]]); }
+  /* 服とヘルメットの色を替える（ほかの学校の人） */
+  dye(color) { const c = new THREE.Color(color), dark = c.clone().multiplyScalar(.42), u = this.mesh.suit.material.userData, pale = c.r + c.g + c.b > 2.3; u.uMain.value.copy(c); u.uDark.value.copy(dark); u.uSub.value.set(pale ? 0x23262e : 0xffffff); this.cap.children[0].material.color.set(pale ? 0x23262e : 0xffffff); this.cap.children[0].material.userData.uAcc.value.copy(c); }
   fk(n, q) { this.place(n); this.W[n].copy(q); }
 
   // stand 0=座る 1=立ちこぎ  tuck 0〜1=伏せる  push 0〜1=力の入り方  yaw・pitch=顔の向き  mood={表情:強さ}

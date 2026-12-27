@@ -343,6 +343,11 @@
     const to = rank(r), ok = d <= 2; if (heard) lift(m, 'trust', p.last ? 2 : .8); else { lift(m, 'mood', ok ? 4 : -3); w.bold = 1; r.bold.push({ id: m.id, ok: ok && to < from }); } if (p.last) lift(m, 'mood', 4);
     return { id: m.id, k, how: real, heard, d, won, own, wake, hit, to: p.to && r.line[p.to], last: p.last, out: out.filter(x => x !== k).map(x => r.line[x]), ok, from, now: to, text: !heard ? T.PEOPLE[m.id].solo[ok ? 0 : 1] : real === 'save' ? b.stay : ok ? b.ok : b.ng };
   }
+  /* 走っている間の「行け！」。just=すきを突いた early・late=早い・遅い none=押さない。d=秒 legs=引いた人の脚 */
+  const STRIKE = { just: { d: -5, legs: 4 }, early: { d: 4, legs: 12 }, late: { d: 3, legs: 6 }, none: { d: 0, legs: 0 } };
+  /* 押した時ごとの、区間の終わり（まだ動かさない）。脚はここでは尽きない */
+  function struck(r, k, how) { const x = STRIKE[how], us = Math.min(r.pos[r.top.name] + LEAD, r.pos[US] - x.d); return { us, d: Math.round(r.pos[US] - us), rank: 1 + Object.entries(r.pos).filter(([n, p]) => n !== US && p > us).length, gap: Math.round(r.pos[r.top.name] - us), legs: r.legs[k] > 0 ? Math.max(1, r.legs[k] - x.legs) : 0 }; }
+  function strike(r, k, how) { const x = struck(r, k, how), p = r.end || r.work[k].pulls.at(-1); r.pos[US] = x.us; r.legs[k] = x.legs; p.d += x.d; if (r.end) r.end.to = x.rank; return x; }
   function wakeUp(s, r, m) { m.known = 1; s.f.woke = 1; r.woke.push(m.id); lift(m, 'mood', 12); lift(m, 'trust', 5); s.log.push({ t: s.t, x: T.PEOPLE[m.id].call + 'の走り方「' + styleOf(m).n + '」が目覚めた', big: 1 }); }
   /* 前を引ける人が1人もいない区間 */
   function alone(r, rng) { r.fore.length = 0; r.chain = null; others(r, rng); move(r, 22); r.i++; }
@@ -394,5 +399,5 @@
   }
   const KEEP = 4, NAT = 3; // 部を残す条件：県の大会のどれかで4位以内。夏の県予選で3位以内なら全国
   function next(s) { s.t++; s.day = null; if (s.t % 2 === 0) s.p = s.set = 0; for (const m of s.team) { lift(m, 'mood', (50 - m.mood) * .03); if (m.fatigue < 8) m.fatigue = 8; } }
-  return { shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, duo, lookEnd, shoot, finish, next, low };
+  return { shift, recall, K, stars, styleOf, perks, shown, drills, drill, learn, chance, pullers, targets, canOwn, isOwn, lastOwn, GEAR, DAY, VOICE, dayRate, deal, land, play, work, assign, tend, worry, sitOut, run, due, autoCard, paired, together, survey, suits, shout, inherit, BASE, AB, MIX, MENU, POWER, SPEC, AIM, SLOT, KEEP, NAT, US, clamp, pickOf, by, ab, overall, trustWord, month, bond, newGame, gotOf, talkers, talk, grads, give, outlook, cardOf, answers, answer, open, auto, same, eventOf, settle, sure, choices, retire, raceAt, nextRace, fit, riders, lineup, beside, link, HOW, DUO, start, groups, rank, gap, alive, enter, look, hears, pull, alone, STRIKE, struck, strike, duo, lookEnd, shoot, finish, next, low };
 });
