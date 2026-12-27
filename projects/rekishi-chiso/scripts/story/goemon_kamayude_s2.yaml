@@ -1,0 +1,98 @@
+# 物語完結型ショート 石川五右衛門の釜ゆで s2（2026-12-27）。本編 scripts/goemon-kamayude-story.yaml（12/30 12:00 公開、https://youtu.be/4UWKi1eOiXo）の第3章（釜で煮る刑は、あったのか）から。12/31 11:00 に予約。
+# 形式は mitsuhide_yamazaki_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（石川五右衛門_facts_20261226.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/goemon-kamayude-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/goemon/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/goemon_vboard_*.jpg）。新しい AI 絵は作らない。子どもの処刑・処刑の瞬間は扱わない。
+# 単一の出どころ：釜を砕いた話は微妙公御夜話だけ →「前田利常の言行録に残る話」と言う。年は書いていないので「浜松城にいたころ」とだけ言う。
+# 計算：文禄3年＝1594年。
+# 理解テスト：①徳川家康と家臣の本多作左衛門の話 ②家康が浜松城にいたころ、駿河の阿部川から浜松への道 ③家康が運ばせた人を煎る釜を、作左衛門が打ち砕かせた ④家康は顔を赤くして、許してくれ、と言った
+# 問いの答え（記録から言えること）は本編 第2章〜まとめ。ここでは言わない。
+title: 徳川家康｜家臣に、釜を打ち砕かれた
+yt_title: 徳川家康は、家臣の本多作左衛門に釜を打ち砕かれ「許してくれ」と言った　人を煎る釜を、浜松へ運ばせた話
+description: |-
+  徳川家康は、家臣に釜を打ち砕かれて、顔を赤くし、許してくれ、と言った。加賀藩主・前田利常の言行録に残る話です。
+
+  家康が浜松城にいたころ、駿河の阿部川のほとりで、人を煎る釜を見て、浜松へ運べと言いつけます。途中で釜を見つけた本多作左衛門は、わけを聞くと、人足に打ち砕かせました。天下を望む志のある人が、そんな罪人の出る治め方をするものですか、と家康に伝えさせます。家康は、お前の言うことは、いちいちもっともだ、と認めました。
+  この話の出どころは『微妙公御夜話』です。後の時代に語られた話で、年は書かれていません。
+
+  出どころ：『微妙公御夜話（国史叢書）』（1916年）、『言経卿記 六（大日本古記録）』（1969年）、辻善之助『鹿苑日録 第3巻』（1935年）。月日は当時の暦のものです。
+
+  本編では、石川五右衛門は本当に釜ゆでにされたのかを、当時の日記と、外国人の書き込みから確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#徳川家康', '#本多作左衛門', '#石川五右衛門', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/goemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: goemon_kamayude_story_s2
+header:
+  tag: 徳川家康と本多作左衛門
+  title: 家康の釜を、《打ち砕いた》家臣
+now:
+- {at: 徳川家康は, text: 家康　浜松城のころ, point: 0}
+- {at: 文禄3年, text: 1594年　京都・三条, point: 1}
+- {at: その釜に, text: 五右衛門の釜, point: 1}
+timeline:
+- {label: "浜松のころ"}
+- {label: "1594年"}
+shots:
+  SAK: {kind: ai, file: goemon/short/SAK2.jpg, focus: [0.78, 0.0], move: in, text_y: 0.8, must: ひびの入った釜のそばで腕を組む本多作左衛門（想像図）}
+  IEY: {kind: real, image: paintings/mitsuhideif_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像}
+  TOS: {kind: real, image: paintings/goemon_vboard_toshitsune.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《前田利常像》, must: 前田利常の肖像}
+  ABE: {kind: real, image: paintings/goemon_vboard_abe.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　歌川広重《東海道五十三次 府中》1833年ごろ, must: 後の時代の絵の、阿部川}
+  SAKU: {kind: ai, file: goemon/short/SAKU.jpg, focus: [0.62, 0.0], move: right, text_y: 0.8, must: 街道の大釜}
+  SAKb: {kind: ai, file: goemon/short/SAK2.jpg, focus: [0.3, 0.0], move: left, text_y: 0.8, must: 釜と街道}
+  SAKUb: {kind: ai, file: goemon/short/SAKU.jpg, focus: [0.2, 0.0], move: in, text_y: 0.8, must: 木槌で釜を打つ人足}
+  SAKc: {kind: ai, file: goemon/short/SAK2.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 本多作左衛門（想像図）}
+  IEYb: {kind: real, image: paintings/mitsuhideif_vboard_ieyasu.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《徳川家康像》（伝 狩野探幽）17世紀, must: 徳川家康の肖像（顔を赤くして）}
+  CRO: {kind: ai, file: goemon/short/CROWD.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 三条の橋のそばの河原}
+  GOE: {kind: ai, file: goemon/short/GOEK.jpg, focus: [0.86, 0.0], move: left, text_y: 0.71, must: 五右衛門（想像図、問い）}
+lines:
+  # fact: goemon-11
+- 語り: "徳川家康は、家臣に、釜を打ち砕かれて、｜顔を赤くし、《許してくれ》、と言った。"
+  shots: [SAK, IEY]
+  tone: 強調
+  pause: 0.15
+  # fact: goemon-11
+- 語り: "加賀の藩主、前田利常の言行録に、残る話だ。"
+  shot: TOS
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-11, goemon-40
+- 語り: "家康が、浜松城にいたころ。駿河の、阿部川のほとりで、《人を煎る釜》を見た。｜そして、浜松へ運べ、と言いつける。"
+  shots: [ABE, SAKU]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-11, goemon-40
+- 語り: "その途中で、本多作左衛門が、釜を見つけた。｜わけを聞くと、人足に、打ち砕かせる。"
+  shots: [SAKb, SAKUb]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-11, goemon-40
+- 語り: "そして、家康に、伝えさせた。天下を望む、志のある人が、そんな罪人の出る、治め方をするものですか、と。"
+  shot: SAKc
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-11
+- 語り: "家康は、顔を赤くして、作左衛門を呼んだ。お前の言うことは、いちいち、もっともだ、と。"
+  shot: IEYb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-01, goemon-02
+- 語り: "文禄3年、1594年。京都の、三条の橋のそばでは、盗人たちが、釜で煮られた。"
+  shot: CRO
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-01, goemon-02, goemon-05
+- 語り: "その釜に、石川五右衛門は、本当に、いたのか。"
+  shot: GOE
+  tone: 疑問
+  pause: 0.15

@@ -1,0 +1,110 @@
+# 物語完結型ショート 石川五右衛門の釜ゆで s5（2026-12-27）。本編 scripts/goemon-kamayude-story.yaml（12/30 12:00 公開、https://youtu.be/4UWKi1eOiXo）の第8章（辞世の歌は、いつ生まれたのか）から。12/31 18:30 に予約。
+# 形式は mitsuhide_yamazaki_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（石川五右衛門_facts_20261226.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/goemon-kamayude-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/goemon/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/goemon_vboard_*.jpg）。新しい AI 絵は作らない。子どもの処刑・処刑の瞬間は扱わない。
+# 計算：1712−1594＝118年。1737−1712＝25年。1594−1588＝6年。
+# 「いちばん古い」は「今回たどれた中で」と付ける。
+# 理解テスト：①石川五右衛門の辞世の歌の話 ②1594年の釜ゆで、1712年と1737年の浄瑠璃 ③近松の浄瑠璃では「尽きせじ」、25年後の浄瑠璃で「尽きまじ」 ④江戸時代の大坂の本も、近松の文だと書いていた
+# 問いの答え（豊臣秀吉。天正16年4月の聚楽第の歌）は本編 まとめ。ここでは言わない。
+title: 石川五右衛門｜辞世の歌は、118年あと
+yt_title: 石川五右衛門の辞世「浜の真砂は尽くるとも」が出てくるのは、処刑の118年あとの浄瑠璃だった　近松門左衛門と、変わった終わりの言葉
+description: |-
+  石川五右衛門の辞世として知られる歌、「石川や 浜の真砂は 尽くるとも」。今回たどれた中でいちばん古いのは、処刑の118年あと、1712年の浄瑠璃でした。
+
+  近松門左衛門の『傾城吉岡染』では、歌の終わりは「種は尽きせじ」です。25年後、1737年の並木宗輔の浄瑠璃『釜淵双級巴』では、今知られている「種は尽きまじ」になっています。江戸時代の大坂の雑記『摂陽奇観』も、五右衛門の辞世と思う者が多いが、これは近松の文だ、と書いています。釜ゆでを書いた当時の二つの日記に、この歌はありません。
+
+  出どころ：高野辰之『近松門左衛門全集 第6巻』（1924年）、浜松歌国『摂陽奇観（浪速叢書 第2）』（1926年）、『精選版 日本国語大辞典』、塙保己一『群書類従』（1894年）、『言経卿記 六（大日本古記録）』（1969年）、辻善之助『鹿苑日録 第3巻』（1935年）。月日は当時の暦のものです。
+
+  本編では、石川五右衛門は本当に釜ゆでにされたのかを、当時の日記と、外国人の書き込みから確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#石川五右衛門', '#辞世の句', '#近松門左衛門', '#浄瑠璃', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/goemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: goemon_kamayude_story_s5
+header:
+  tag: 石川五右衛門の辞世
+  title: 辞世の歌は、《118年あと》
+now:
+- {at: 石川五右衛門の, text: 辞世の歌, point: 2}
+- {at: 三条の河原, text: 1594年　三条, point: 1}
+- {at: 今回たどれた, text: 1712年　近松, point: 2}
+- {at: 25年後, text: 1737年　並木, point: 3}
+- {at: 江戸時代の大坂, text: 大坂の雑記, point: 3}
+- {at: ところが, text: 処刑の6年前, point: 0}
+timeline:
+- {label: "6年前"}
+- {label: "1594"}
+- {label: "1712"}
+- {label: "1737"}
+cards:
+  - type: table
+    title: 歌の終わり
+    from: いちばん古い
+    until: 江戸時代の大坂
+    items:
+      - {at: 1712年, text: "1712年　種は尽きせじ"}
+      - {at: 25年後, text: "1737年　種は尽きまじ"}
+shots:
+  JIS: {kind: real, image: paintings/goemon_vboard_jisei.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　豊国《見立白波六歌撰》1861年（国立国会図書館）, must: 辞世の歌を添えた五右衛門の錦絵}
+  STG: {kind: ai, file: goemon/short/STAGE.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 江戸時代の芝居小屋}
+  BEA: {kind: ai, file: goemon/short/BEACH.jpg, focus: [0.55, 0.0], move: right, text_y: 0.8, must: 浜の砂}
+  BEAb: {kind: ai, file: goemon/short/BEACH.jpg, focus: [0.35, 0.0], move: left, text_y: 0.8, must: 浜の砂（歌の意味）}
+  KAW: {kind: ai, file: goemon/short/KAWARA.jpg, focus: [0.45, 0.0], move: right, text_y: 0.8, must: 三条の河原}
+  BOK: {kind: ai, file: goemon/short/BOOK.jpg, focus: [0.45, 0.0], move: in, text_y: 0.8, must: 開いた和本（浄瑠璃の本）}
+  BKS: {kind: ai, file: goemon/short/BKS.jpg, focus: [0.68, 0.0], move: left, text_y: 0.8, must: 和本}
+  STGb: {kind: ai, file: goemon/short/STAGE.jpg, focus: [0.6, 0.0], move: left, text_y: 0.8, must: 芝居小屋の舞台}
+  SCH: {kind: ai, file: goemon/short/SCH.jpg, focus: [0.4, 0.0], move: in, text_y: 0.8, must: 書き物をする江戸時代の男（想像図）}
+  BEAc: {kind: ai, file: goemon/short/BEACH.jpg, focus: [0.65, 0.0], move: in, text_y: 0.8, must: 浜の真砂}
+  JUR: {kind: ai, file: goemon/short/JURAKU.jpg, focus: [0.36, 0.0], move: in, text_y: 0.71, must: 歌を書く冠の人の後ろ姿（想像図、問い）}
+lines:
+  # fact: goemon-27, goemon-29
+- 語り: "石川五右衛門の、辞世の歌が出てくるのは、｜処刑の、《118年あと》の、浄瑠璃だ。"
+  shots: [JIS, STG]
+  tone: 強調
+  pause: 0.15
+  # fact: goemon-29
+- 語り: "石川や。浜の真砂は、尽くるとも。世に盗人の、種は、尽きまじ。"
+  shot: BEA
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-29
+- 語り: "浜の砂が無くなっても、盗人の種は、無くならない、という歌だ。"
+  shot: BEAb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-01, goemon-02
+- 語り: "三条の河原の釜ゆでは、1594年。当時の二つの日記に、この歌は、無い。"
+  shot: KAW
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-27
+- 語り: "今回たどれた中で、いちばん古いのは、1712年。近松門左衛門の、浄瑠璃だ。｜終わりは、種は、《尽きせじ》。"
+  shots: [BOK, BKS]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-29
+- 語り: "25年後。並木宗輔の浄瑠璃では、《種は、尽きまじ》。今、知られている形だ。"
+  shot: STGb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-28
+- 語り: "江戸時代の大坂の本も、書いている。辞世と思う者が多い。けれど、これは、近松の文だ、と。"
+  shot: SCH
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-30
+- 語り: "ところが、浜の真砂は、尽くるとも。同じ言葉を、｜処刑の6年前に、歌に詠んだ人がいた。それは、誰なのか。"
+  shots: [BEAc, JUR]
+  tone: 疑問
+  pause: 0.15

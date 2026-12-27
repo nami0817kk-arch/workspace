@@ -1,0 +1,98 @@
+# 物語完結型ショート 石川五右衛門の釜ゆで s3（2026-12-27）。本編 scripts/goemon-kamayude-story.yaml（12/30 12:00 公開、https://youtu.be/4UWKi1eOiXo）の第4章（どんな盗賊だったのか）から。12/31 13:30 に予約。
+# 形式は mitsuhide_yamazaki_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（石川五右衛門_facts_20261226.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/goemon-kamayude-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/goemon/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/goemon_vboard_*.jpg）。新しい AI 絵は作らない。子どもの処刑・処刑の瞬間は扱わない。
+# 単一の出どころ：蔵破りと妙秀の話は本阿弥行状記だけ → 語りで「出どころは、本阿弥家の記録、一つだけ」と言う。父の名「光二」は本編と同じく言わない。寺の名も言わない。
+# 理解テスト：①本阿弥光悦の母、妙秀の話 ②秀吉の時代、京都 ③蔵を破られたのに、盗人が見つかって多くの人が命を失うのが心の痛むことだと言った ④取り残された小袖を寺へ届けさせ、見つからないように祈ってほしいと頼んだ
+# 問いの答え（慶長見聞集の、大名のまねをした屋敷と行列）は本編 第4章。ここでは言わない。
+title: 石川五右衛門｜盗まれた家の、妻の祈り
+yt_title: 石川五右衛門に蔵を破られた家の妻は「盗人が見つからないように祈ってほしい」と頼んだ　本阿弥光悦の母、妙秀の話
+description: |-
+  石川五右衛門に蔵を破られた家の妻は、盗人が見つからないように祈ってほしい、と寺に頼みました。芸術家・本阿弥光悦の母、妙秀の話です。
+
+  本阿弥家は、刀の鑑定で知られた京都の家です。この家の記録によれば、秀吉の時代、五右衛門が光悦の父の蔵を破り、方々から預かった刀や脇差を、たくさん盗みました。人々が、まもなく見つかるだろうと言うと、妙秀は、この家へ来たために盗人が見つかり、多くの人が命を失うのは、心の痛むことだ、と言います。そして、取り残された白い綾の小袖を、寺へ届けさせました。
+  この話の出どころは『本阿弥行状記』だけです。大正時代の刀の本は、五右衛門の記事は、そのまま信じることはできない、と書いています。
+
+  出どころ：『光悦（本阿弥行状記を収める）』（1916年）、室津鯨太郎『刀剣雑話』（1925年）、『改訂新版 世界大百科事典』。月日は当時の暦のものです。
+
+  本編では、石川五右衛門は本当に釜ゆでにされたのかを、当時の日記と、外国人の書き込みから確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#石川五右衛門', '#本阿弥光悦', '#妙秀', '#豊臣秀吉', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/goemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: goemon_kamayude_story_s3
+header:
+  tag: 本阿弥光悦の母、妙秀
+  title: 盗人が、《見つからないように》
+now:
+- {at: 石川五右衛門に, text: 秀吉の時代　京都, point: 0}
+- {at: この家の記録, text: 五右衛門の蔵破り, point: 0}
+- {at: 出どころは, text: 本阿弥家の記録, point: 1}
+- {at: では, text: 五右衛門の素顔, point: 1}
+timeline:
+- {label: "秀吉の時代"}
+- {label: "のちの記録"}
+shots:
+  MYO: {kind: ai, file: goemon/short/MYOSHU.jpg, focus: [0.38, 0.0], move: in, text_y: 0.8, must: 白い小袖を袋に入れる妙秀（想像図）}
+  KUR: {kind: ai, file: goemon/short/KURA.jpg, focus: [0.6, 0.0], move: right, text_y: 0.8, must: 破られた蔵（人物なし）}
+  MAC: {kind: real, image: paintings/goemon_vboard_machi2.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《洛中洛外図屏風》（江戸時代初期）, must: 京の町の屏風}
+  NIG: {kind: ai, file: goemon/short/NIGHT.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 夜の路地の五右衛門（想像図）}
+  KURb: {kind: ai, file: goemon/short/KURA.jpg, focus: [0.35, 0.0], move: left, text_y: 0.8, must: 空の刀掛けと刀箱}
+  MACb: {kind: real, image: paintings/goemon_vboard_machi1.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《洛中洛外図屏風》（江戸時代初期）, must: 京の町の人々の屏風}
+  MYOb: {kind: ai, file: goemon/short/MYOSHU.jpg, focus: [0.42, 0.0], move: left, text_y: 0.8, must: 妙秀（想像図）}
+  MYOc: {kind: ai, file: goemon/short/MYOSHU.jpg, focus: [0.62, 0.0], move: right, text_y: 0.8, must: 小袖の袋と下女}
+  MNK: {kind: ai, file: goemon/short/MONK.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 寺の僧（祈りを頼まれた寺）}
+  BKS: {kind: ai, file: goemon/short/BKS.jpg, focus: [0.68, 0.0], move: right, text_y: 0.8, must: 開いた和本（本阿弥家の記録）}
+  GOE: {kind: ai, file: goemon/short/GOE.jpg, focus: [0.32, 0.0], move: in, text_y: 0.71, must: 五右衛門（想像図、問い）}
+lines:
+  # fact: goemon-14, goemon-15
+- 語り: "石川五右衛門に、蔵を破られた家の、妻は、｜盗人が、《見つからないように》、祈ってほしい、と頼んだ。"
+  shots: [MYO, KUR]
+  tone: 強調
+  pause: 0.15
+  # fact: goemon-16
+- 語り: "刀の鑑定で知られた、京都の、本阿弥家。芸術家、本阿弥光悦の、父と母の話だ。"
+  shot: MAC
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-14
+- 語り: "この家の記録によれば、秀吉の時代、五右衛門が、父の蔵を破った。｜方々から預かった、刀や脇差が、たくさん盗まれる。"
+  shots: [NIG, KURb]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-15
+- 語り: "人々は、言った。世に知られた刀だ。まもなく、見つかるだろう。"
+  shot: MACb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-15
+- 語り: "ところが、妻の妙秀は、言う。この家へ来たために、盗人が見つかって、多くの人が、命を失う。それが、《心の痛むこと》だ、と。"
+  shot: MYOb
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-15
+- 語り: "妙秀は、盗人が取り残した、白い小袖を、寺へ届けさせた。｜見つからないように、祈ってください、と。"
+  shots: [MYOc, MNK]
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-14, goemon-16
+- 語り: "この話の出どころは、本阿弥家の記録、一つだけだ。"
+  shot: BKS
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-12
+- 語り: "では、五右衛門は、どんな暮らしをした、盗人だったのか。"
+  shot: GOE
+  tone: 疑問
+  pause: 0.15

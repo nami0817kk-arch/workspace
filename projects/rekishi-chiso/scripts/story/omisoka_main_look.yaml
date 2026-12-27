@@ -1,0 +1,315 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：江戸の大晦日の借金取り（scripts/omisoka-story.yaml）。chiso/storymain.py が読む。
+# 12-27 前半担当（omisoka1）が章・参考文献・史料の札・図・実在の絵の出典を作成（12/31 12:00 公開予定）。ai・shots・focus・fx・stills は後半担当が書く。行の番号は 0 始まり。
+#   絵の案は台本の頭のコメント。新しい絵は Cloudflare（FLUX）で15枚まで。
+#   実在の絵（assets/paintings に保存済み。すべて国立国会図書館デジタルコレクション、パブリックドメイン）：
+#     omisoka_hayawaza_1802.jpg＝山東京伝『早業七人前』。下半分が、酒屋と肴屋の提灯を前に頭へ手をやる江戸っ子（36行・54〜55行にそのまま合う。縦長なので下半分を part で）
+#     omisoka_kamado_rakujo.jpg＝北斎『竈将軍勘略之巻』の落城の頁（7行・95行）／omisoka_kamado_tatakai.jpg＝借金取りの軍勢が大倒れになる頁（94・96行）／omisoka_kamado_kojin.jpg＝神が仲裁する頁（97行）
+#     omisoka_shiji_1798.jpg・omisoka_yanagidaru5.jpg・omisoka_bakin_1231.jpg・omisoka_oboe_1719.jpg＝下の doc で使う（赤枠の位置は確かめた）
+script: scripts/omisoka-story.yaml
+out: omisoka_story_main
+art_dir: out/story/omisoka/main
+main_art_dir: out/story/omisoka/main
+ai_disclosure: この動画の情景・人物の画像の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。出典を出している絵と本の頁は、実在のものです。サムネイルの人物像も、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 なぜ勝負だった？, now: null, dates: {4: 天保2年12月30日, 7: null}}
+  1: {label: 第1章 つけ払いと、年に二度の支払い, now: null, dates: {15: 1692年, 23: null}}
+  2: {label: 第2章 取り立てる側の、手口, now: null, dates: {48: 宝永7年11月, 52: null}}
+  3: {label: 第3章 払えない側の、手口, now: null, dates: {}}
+  4: {label: 第4章 奉行所は、助けてくれたのか, now: 享保4年11月, dates: {79: 享保5年2月, 80: 享保14年の暮れ, 81: null, 83: 天保2年12月, 89: null}}
+  5: {label: 第5章 夜明けが、勝負の終わり, now: null, dates: {90: 1764年, 91: null, 94: 1800年ごろ, 98: null, 99: 1798年, 102: 1770年, 103: null, 107: 天保2年12月30日, 108: null}}
+  6: {label: まとめ なぜ勝負だったのか, now: null, dates: {112: 天保2年12月30日}}
+
+no_tag_from: 118
+
+references:
+  - "井原西鶴『世間胸算用 : 校註』（1930）・井原西鶴『世間胸算用 : 新註』（1934）・井原西鶴『日本永代蔵 : 校註』（1929）・柄井川柳『誹風柳樽全集』（1924）・西原柳雨『川柳年中行事』（1928）・安藤幻怪坊『川柳歳事記』（1910）"
+  - "時太郎可候『黄表紙十種（竈将軍勘略之巻）』（1927）・野口米次郎『葛飾北斎』（1930）・桑原羊次郎『北斎改名考』（1922）・山東京伝『四時交加』（1798）・山東京伝『早業七人前』（1802）・平秩東作『水濃往方』（1764）・七昇亭花山文『三遊新落語集（掛取万歳）』（1916）"
+  - "滝沢解『馬琴日記 : 天保二年』（1924）・江戸北町奉行所『享保令典永鑑』（写本）・江戸町奉行所『手限例書（文化十三子年）』（写本）・金田平一郎『近世債権法』（1948）・喜田川守貞『守貞謾稿 巻21』（写本）"
+  - "小学館『精選版 日本国語大辞典』（2006）・小学館『デジタル大辞泉』・小学館『日本大百科全書(ニッポニカ)』（1994）・山川出版社『山川 日本史小辞典 改訂新版』（2016）・平凡社『改訂新版 世界大百科事典』（2014）"
+
+credits:
+  paintings/omisoka_munasanyo_toiya.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_munasanyo_ichi.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_munasanyo_nagaya.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館）
+  paintings/omisoka_munasanyo_hashira.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_munasanyo_mochibana.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_munasanyo_nagasaki.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館）
+  paintings/omisoka_munasanyo_fune.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館）
+  paintings/omisoka_munasanyo_kane.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_munasanyo_edo.jpg: 井原西鶴『世間胸算用』1692年の版本の挿絵（国立国会図書館。後の書き込みを消した）
+  paintings/omisoka_shiji_reisha.jpg: 山東京伝『四時交加』1798年（北尾重政の絵。国立国会図書館）
+  paintings/omisoka_shiji_torioi.jpg: 山東京伝『四時交加』1798年（北尾重政の絵。国立国会図書館）
+  paintings/omisoka_shiji_sekizoro.jpg: 山東京伝『四時交加』1798年（北尾重政の絵。国立国会図書館）
+  paintings/omisoka_shiji_shiwasu.jpg: 山東京伝『四時交加』1798年（北尾重政の絵。国立国会図書館）
+  paintings/omisoka_kamado_chochin.jpg: 時太郎可候（葛飾北斎）『竈将軍勘略之巻』（1927年の複製、国立国会図書館）
+  paintings/omisoka_kamado_kosan.jpg: 時太郎可候（葛飾北斎）『竈将軍勘略之巻』（1927年の複製、国立国会図書館）
+  paintings/omisoka_kazan_chinzan_1854.jpg: 椿椿山《渡辺崋山像》1854年（田原市博物館蔵。Wikimedia Commons、パブリックドメイン）
+  paintings/omisoka_hayawaza_1802.jpg: 山東京伝『早業七人前』1802年（国立国会図書館）
+  paintings/omisoka_kamado_rakujo.jpg: 時太郎可候（葛飾北斎）『竈将軍勘略之巻』（1927年の複製、国立国会図書館）
+  paintings/omisoka_kamado_tatakai.jpg: 時太郎可候（葛飾北斎）『竈将軍勘略之巻』（1927年の複製、国立国会図書館）
+  paintings/omisoka_kamado_kojin.jpg: 時太郎可候（葛飾北斎）『竈将軍勘略之巻』（1927年の複製、国立国会図書館）
+  paintings/omisoka_shiji_1798.jpg: 山東京伝『四時交加』1798年（国立国会図書館）
+  paintings/omisoka_yanagidaru5.jpg: 『誹風柳多留』五篇（1924年の活字本、国立国会図書館）
+  paintings/omisoka_bakin_1231.jpg: 『馬琴日記』天保2年（1924年の活字本、国立国会図書館）
+  paintings/omisoka_oboe_1719.jpg: 『享保令典永鑑』（写本、国立国会図書館）
+  paintings/nezumi_board_bakin.jpg: 実在の絵　曲亭馬琴の肖像
+  paintings/oshio_hachikenya_hiroshige.jpg: 歌川広重『浪花名所図会』八けん屋着船之図（国立国会図書館）
+  paintings/sakoku_edo_surugacho_hiroshige.jpg: 歌川広重《名所江戸百景 する賀てふ》1856年
+  paintings/sakoku_edo_nihonbashi_hiroshige.jpg: 歌川広重《東海道五十三次 日本橋 朝之景》1833〜34年ごろ
+
+# 12-27 後半担当（omisoka3）が ai・shots・paint_fx・focus・fx・stills を作成。作り直しは main-omisoka/build.py（流用と切り出し）
+ai:
+  KAO: {scene: 大晦日の翌朝（元日の朝）、青い空と町家の瓦屋根。取り立て人に詰め寄られて弱る江戸の町人の顔（想像図。サムネの元絵 A10_1。取り立て人に月代を描き足した）, pan: h, crops: {wide: [1.02, 0.5, 0.4], left: [1.1, 0.42, 0.38], face: [1.12, 0.52, 0.32]}}
+  TOBO: {scene: 元日の朝、長屋の戸口。明るい青空の下、火のともった丸提灯をはさむ取り立て人と町人（想像図。サムネの案 A5_1。取り立て人に月代を描き足し、上の端を切り落とし）, pan: h, crops: {wide: [1.0, 0.5, 0.45], lamp: [1.12, 0.48, 0.4]}}
+  TORI: {scene: 大晦日の夜、長屋の戸口。丸提灯と帳面を持った掛け取りと、頭に手をやる町人（想像図）, pan: h, crops: {wide: [1.08, 0.5, 0.45], left: [1.3, 0.32, 0.42], right: [1.3, 0.68, 0.55], lamp: [1.35, 0.36, 0.5]}}
+  UNARU: {scene: 夜の長屋。布団をかぶって大きな口でうなるふりの亭主と、そばの女房たち（想像図。右の戸口は切り落とし）, pan: h, crops: {wide: [1.08, 0.5, 0.5], left: [1.2, 0.4, 0.6], right: [1.15, 0.6, 0.45]}}
+  YORU: {scene: 夜の江戸の通り。両側の町家の灯（流用 edo-fuyu R16、月を消した）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  CHO: {scene: 夜、行灯のそばの机に開いた帳面とそろばん（人物なし。流用 asaemon G20）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ZENI: {scene: 木の盆の銭の束・銀の粒・小判1枚（人物なし。流用 nagaya-if B06）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KOME: {scene: 江戸時代の米屋の店先、米俵と白米（人物なし。流用 nagaya-if B16）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SAKANA: {scene: 江戸時代の川岸の魚屋の店先（流用 shorui N14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  GOFU: {scene: 江戸時代の呉服の大店、反物を広げる店の者と客（流用 edo-sekai I14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HEYA: {scene: 夜の長屋の部屋、かまどと行灯（人物なし。流用 edo-fuyu R02N）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  NAGA: {scene: 江戸の裏長屋の路地と井戸、水を汲む女たち（流用 nagaya-if T01）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ROJI: {scene: 夜の裏長屋の木戸と路地（人物なし。流用 edo-fuyu R01N）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SHICHI: {scene: 江戸時代の店の上がり口で、品物の包みを店の主人に渡す町人（流用 rikon G16）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  FUDA: {scene: 江戸時代の町の、板の札を掲げた高札場と見上げる人々（流用 rikon G13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  NAGS: {scene: 1700年ごろの長崎の港と出島（流用 edo-sekai TH2）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KURA: {scene: 大坂の商家の帳場。帳面を見る主人と、膝をそろえた若い者、奥に蔵（流用 oshio O25）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KUMI: {scene: 江戸時代の座敷で、書付を前に話し合う町人5人（流用 rikon G10）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SENRYU: {scene: 夜の座敷で、短冊を手に笑い合う江戸の町人5人（川柳の会の想像図。流用 nezumi R22）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KAWA: {scene: 明け方の川にうかぶ小舟と、霧の向こうの町（流用 shorui N13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SHIRA: {scene: 江戸の奉行所のお白洲。むしろに座る縄の男の後ろ姿と、奥に並ぶ裃の役人（流用 rouyashiki B14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SHIMA: {scene: 霧の港。沖の船へ向かう島送りの小舟と、岸で提灯を持つ男（流用 rouyashiki B15）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  GATE: {scene: 江戸の奉行所の門と、門へ歩く武士（流用 asaemon G02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YAKU: {scene: 江戸の役所の座敷で、書付を前に話し合う裃の役人3人（流用 nezumi R13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KOYA: {scene: 江戸時代の座敷の前の板の間で、手をついて頼む男と、上座の剃髪の主人と若い男（流用 rikon G18。刀・髷・庭の緑を消した）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  BYO: {scene: 夜、床についた病人と、そばで看病する女（流用 asaemon G21）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YOSE: {scene: 江戸時代の寄席の夜。扇子を手に高座で話す芸人と客（流用 nezumi R14）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  BAKI: {scene: 夜、行灯のもとで和綴じの帳面に筆を走らせる手もと（馬琴の想像図。顔は写らない。流用 gamo-if G03 の一部）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ZEN: {scene: 夜の座敷。小さな膳をはさんで座る二人のひざもと（顔は写らない。流用 ako A09 の一部）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ESHI: {scene: 絵師の画室。床に広げた墨の山水の絵と、絵の具皿・筆・行灯（人物なし。流用 kasuga T05）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HON: {scene: 木の机に開いた和綴じの本と硯・筆（字は読めない。流用 goemon BOOK）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 goemon BKS）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ASAHI: {scene: 朝もやと朝日の中の、江戸時代の町の屋根（人物なし。流用 nezumi R42）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ASAM: {scene: 夜明けの通り。白壁に並ぶ、火のともったままの提灯（人物なし。流用 nezumi R40）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  NIHON: {scene: 晴れた日の江戸の日本橋と町、遠くに富士（流用 edo-sekai I09）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  NEMU: {scene: 夜、行灯と酒の盆のそばで、布団をかぶって横になった男（流用 edo-fuyu R17）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KYO: {scene: 京の町の路地と町家、朝もや（流用 muneshige T11）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  DAIKU: {scene: 江戸時代の普請場で材木を削る大工たち（流用 edo-fuyu R03）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  TERA: {scene: 寺の仏間。灯明のともる仏壇（人物なし。流用 gamo-if G17 の一部）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  NARA: {scene: 寺の大きな屋根と、まわりに広がる町の遠景（奈良の想像図。流用 adauchi R13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  OSAKA: {scene: 江戸時代の大坂・堂島の米市場（流用 edo-sekai I13）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YATAI: {scene: 夜の江戸の通りの、そばの屋台と客（流用 nagaya-if B19）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YAMI: {scene: 灯の消えた夜の上方の商家の通り（人物なし。流用 oshio O02）, pan: h, crops: {wide: [1.12, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  CEND: {scene: 終了画面。夕暮れの江戸の裏長屋、右は空の余白（流用 nagaya-if B24）, pan: h, crops: {wide: [1.12, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+  CHOBA: {scene: 商いの帳場。机に積んだ帳面とそろばん、銭の束（人物なし。流用 nezumi R24 の右側）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+  ZENI2: {scene: 木の盆の銭の束・銀・帳面（人物なし。流用 nezumi R23）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+  FUDE: {scene: 昼の座敷で、和綴じの本に筆を入れる手もと（馬琴の想像図。顔は写らない。流用 nezumi R02 の一部）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+  YAKU2: {scene: 江戸の役所の座敷で、書付と帳面を囲む裃の役人4人（流用 nezumi R12）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+  YOMU: {scene: 夜、行灯のそばで、合戦の挿絵のある和本をめくる手（流用 iga_if R07）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+  HIBACHI: {scene: 冬の夜の長屋で、箱火鉢を囲む夫婦と幼い子（流用 edo-fuyu G02）, pan: h, crops: {wide: [1.06, 0.5, 0.5], left: [1.22, 0.4, 0.48], right: [1.22, 0.6, 0.48], face: [1.3, 0.5, 0.45]}}
+shots:
+  # 序章
+  - 0 ai:KAO wide
+  - 0.1 ai:TOBO wide
+  - 1 ai:ASAM wide
+  - 2 ai:UNARU wide
+  - 2.2 ai:HIBACHI wide
+  - 3 ai:TORI wide
+  - 4 ai:YORU wide
+  - 4.1 ai:BAKI left
+  - 5 frame:paintings/nezumi_board_bakin.jpg a
+  - 5.1 ai:TORI left
+  - 6 ai:BAKI wide
+  - 7 part:paintings/omisoka_kamado_rakujo.jpg wide
+  - 8 ai:ASAHI wide
+  - 9 ai:KAO face
+  - 10 ai:CHO wide
+  # 第1章：つけ払いと節季
+  - 11 part:paintings/omisoka_shiji_shiwasu.jpg wide
+  - 12 ai:CHOBA wide
+  - 13 ai:OSAKA wide
+  - 14 ai:NIHON wide
+  - 15 ai:BKS wide
+  - 16 ai:HON wide
+  - 17 part:paintings/omisoka_munasanyo_ichi.jpg wide
+  - 18 part:paintings/omisoka_munasanyo_toiya.jpg wide
+  - 18.1 ai:KOME wide
+  - 19 frame:paintings/omisoka_munasanyo_nagaya.jpg a
+  - 20 ai:HEYA wide
+  - 20.2 ai:ROJI wide
+  - 21 ai:SHICHI wide
+  - 22 ai:TORI left
+  - 23 ai:OSAKA left
+  - 24 ai:SAKANA right
+  - 24.1 ai:FUDA wide
+  - 25 ai:NAGS wide
+  - 25.1 part:paintings/omisoka_munasanyo_nagasaki.jpg wide
+  - 26 part:paintings/omisoka_munasanyo_edo.jpg wide
+  - 26.2 ai:YORU left
+  - 27 frame:paintings/sakoku_edo_surugacho_hiroshige.jpg a
+  - 27.2 ai:GOFU wide
+  - 28 frame:paintings/nezumi_board_bakin.jpg b
+  - 29 ai:TORI lamp
+  # 第2章：取り立てる側
+  - 30 part:paintings/omisoka_shiji_shiwasu.jpg left
+  - 31 ai:CHOBA left
+  - 32 frame:paintings/omisoka_munasanyo_mochibana.jpg a
+  - 33 ai:TORI lamp
+  - 34 ai:YAMI wide
+  - 35 ai:SENRYU wide
+  - 36 part:paintings/omisoka_hayawaza_1802.jpg wide
+  - 37 ai:ASAM left
+  - 38 part:paintings/omisoka_munasanyo_toiya.jpg right
+  - 39 frame:paintings/omisoka_munasanyo_mochibana.jpg b
+  - 40 ai:ZENI wide
+  - 41 ai:CHO wide
+  - 42 ai:KYO left
+  - 43 ai:DAIKU wide
+  - 44 part:paintings/omisoka_munasanyo_hashira.jpg right
+  - 45 ai:CHO right
+  - 45.2 part:paintings/omisoka_munasanyo_hashira.jpg left
+  - 46 part:paintings/omisoka_munasanyo_hashira.jpg wide
+  - 46.1 ai:KYO wide
+  - 47 ai:YAMI left
+  - 48 ai:GATE wide
+  - 49 ai:YORU right
+  - 50 ai:SHIRA wide
+  - 51 ai:KAWA wide
+  - 51.2 ai:SHIMA wide
+  - 52 ai:CHOBA wide
+  - 53 ai:TORI wide
+  # 第3章：払えない側
+  - 54 part:paintings/omisoka_hayawaza_1802.jpg left
+  - 55 part:paintings/omisoka_hayawaza_1802.jpg right
+  - 55.3 ai:CHO left
+  - 56 ai:SENRYU left
+  - 56.1 ai:UNARU left
+  - 57 ai:HIBACHI right
+  - 58 ai:YAMI right
+  - 59 ai:HEYA left
+  - 59.2 ai:ROJI right
+  - 60 ai:ASAHI left
+  - 61 ai:ZENI left
+  - 62 ai:BKS left
+  - 63 part:paintings/omisoka_munasanyo_fune.jpg wide
+  - 64 ai:TORI left
+  - 65 part:paintings/omisoka_munasanyo_fune.jpg left
+  - 66 ai:TERA wide
+  - 67 part:paintings/omisoka_munasanyo_kane.jpg wide
+  - 68 ai:TERA left
+  - 69 ai:YAMI right
+  - 70 ai:NEMU wide
+  - 71 ai:YOSE wide
+  - 71.1 ai:SENRYU right
+  - 72 ai:YOSE left
+  - 73 ai:ZENI2 wide
+  - 74 ai:GATE left
+  # 第4章：奉行所
+  - 75 ai:GATE wide
+  - 76 ai:YAKU wide
+  - 77 ai:YAKU left
+  - 78 ai:KUMI wide
+  - 79 ai:GATE right
+  - 79.1 ai:YAKU2 wide
+  - 80 ai:YAKU2 right
+  - 81 ai:BKS wide
+  - 82 ai:CHOBA right
+  - 83 ai:BAKI wide
+  - 84 ai:KOYA wide
+  - 85 ai:BYO wide
+  - 86 ai:KOYA right
+  - 87 ai:ZENI right
+  - 88 ai:KUMI left
+  - 89 ai:YORU wide
+  # 第5章：夜明け
+  - 90 ai:HON left
+  - 91 part:paintings/omisoka_shiji_shiwasu.jpg right
+  - 92 ai:ROJI left
+  - 93 ai:ZENI wide
+  - 94 ai:YOMU wide
+  - 94.1 part:paintings/omisoka_kamado_chochin.jpg wide
+  - 95 part:paintings/omisoka_kamado_rakujo.jpg wide
+  - 95.1 part:paintings/omisoka_kamado_chochin.jpg right
+  - 95.2 part:paintings/omisoka_kamado_rakujo.jpg right
+  - 96 part:paintings/omisoka_kamado_tatakai.jpg wide
+  - 97 part:paintings/omisoka_kamado_kosan.jpg wide
+  - 97.2 part:paintings/omisoka_kamado_kojin.jpg wide
+  - 98 ai:ASAHI right
+  - 99 part:paintings/omisoka_shiji_reisha.jpg wide
+  - 100 ai:ASAHI right
+  - 101 part:paintings/omisoka_shiji_sekizoro.jpg right
+  - 101.1 part:paintings/omisoka_shiji_torioi.jpg left
+  - 102 ai:ASAM wide
+  - 103 ai:ASAHI wide
+  - 104 ai:TOBO lamp
+  - 105 ai:ASAM right
+  - 106 ai:ZENI2 left
+  - 107 ai:FUDE wide
+  - 108 part:paintings/omisoka_shiji_reisha.jpg right
+  - 109 ai:ASAHI wide
+  - 110 ai:YORU wide
+  # まとめ
+  - 111 ai:KAO wide
+  - 111.1 ai:YAKU wide
+  - 111.2 part:paintings/omisoka_shiji_reisha.jpg wide
+  - 111.4 ai:KAO face
+  - 112 ai:FUDE wide
+  - 112.3 ai:YORU left
+  - 113 ai:ZEN wide
+  - 113.1 ai:YORU right
+  - 114 ai:BAKI wide
+  - 115 frame:paintings/omisoka_kazan_chinzan_1854.jpg a
+  - 116 ai:BAKI left
+  - 117 ai:ASAHI wide
+  - 118 ai:ASAM wide
+  - end ai:CEND wide
+
+figures:
+- {from: 107, to: 107, spec: null}   # 馬琴の日記の行に、西鶴の話の図が残っていた
+- {from: 88, to: 88, spec: {type: stats, title: 日記に残る、馬琴の家の取り立て, items: [[12月5日, 名主と家主に届ける, 残りは明日までと言われて], [12月6日, 14日まで待つ, 一部だけを受け取る]]}}
+- {from: 109, to: 109, spec: {type: stats, title: 年が明けると、どうなる, items: [[借金取り, 年始の客に変わる, 山東京伝の絵本], [残った借金, 消えない, 三月の前・正月5日・来春の勘定]]}}
+
+parts:
+- {type: quote, from: 3, to: 3, label: 江戸の川柳, text: 大三十日／首でも取つて来る気なり, source: 『誹風柳多留』三篇（1768年）}
+- {type: quote, from: 16, to: 16, label: 井原西鶴の作り話, text: 銭銀なくては越されざる／冬と春との峠, source: 『世間胸算用』1692年}
+- {type: quote, from: 35, to: 35, label: 江戸の川柳, text: 提灯を消す／掛取のはかりごと, source: 『川柳年中行事』所収}
+- {type: quote, from: 45, to: 45, label: 井原西鶴の作り話, text: 此柱はづして取るが／当世の掛の乞ひ様, source: 『世間胸算用』1692年}
+- {type: quote, from: 70, to: 70, label: 井原西鶴の作り話, text: 千貫目に／首斬られたる例なし, source: 『世間胸算用』1692年}
+- {type: doc, from: 77, to: 77, image: paintings/omisoka_oboe_1719.jpg, box: [0.09, 0.1, 0.28, 0.92], source: 『享保令典永鑑』（写本。国立国会図書館）, note: 人々相対之上之事に候}
+- {type: quote, from: 92, to: 92, label: 井原西鶴の作り話, text: 中比は又　夜明け方まで廻りて, source: 『世間胸算用』1692年}
+- {type: quote, from: 96, to: 96, label: 葛飾北斎の作り話, text: 世のあけるを待ちて／各引取りける, source: 『竈将軍勘略之巻』1800年ごろ}
+- {type: doc, from: 100, to: 100, image: paintings/omisoka_shiji_1798.jpg, box: [0.71, 0.31, 0.765, 0.71], source: 山東京伝『四時交加』1798年（国立国会図書館）, note: かけ乞は礼者と変じ}
+- {type: doc, from: 102, to: 102, image: paintings/omisoka_yanagidaru5.jpg, box: [0.04, 0.13, 0.09, 0.66], source: 『誹風柳多留』五篇（1924年の活字本。国立国会図書館）, note: 懸取のとぼして来るで春でなし}
+- {type: doc, from: 105, to: 105, image: paintings/omisoka_yanagidaru5.jpg, box: [0.235, 0.13, 0.29, 0.61], source: 『誹風柳多留』五篇（1924年の活字本。国立国会図書館）, note: かけ乞も二三町ほど春をふみ}
+- {type: doc, from: 114, to: 114, image: paintings/omisoka_bakin_1231.jpg, box: [0.43, 0.05, 0.52, 0.955], source: 『馬琴日記』天保2年（1924年の活字本。国立国会図書館）, note: 渡邊登　水滸伝代金取に不来}
+
+paint_fx:
+  paintings/omisoka_hayawaza_1802.jpg: {crop: [0.02, 0.49, 0.98, 0.98]}   # 下半分の、提灯を前に頭へ手をやる男の場面だけ
+  paintings/nezumi_board_bakin.jpg: {crop: [0.32, 0.115, 0.68, 0.655]}   # 灰色の台紙を外す
+  paintings/sakoku_edo_nihonbashi_hiroshige.jpg: {crop: [0.02, 0.03, 0.98, 0.97]}
+  paintings/omisoka_kamado_rakujo.jpg: {crop: [0.01, 0.02, 0.99, 0.98]}
+  paintings/omisoka_kamado_tatakai.jpg: {crop: [0.01, 0.02, 0.99, 0.98]}
+  paintings/omisoka_kamado_kojin.jpg: {crop: [0.01, 0.02, 0.99, 0.98]}
+focus:
+  TOBO: {提灯: [1.25, 0.48, 0.55]}
+  CHO: {帳: [1.25, 0.42, 0.5]}
+fx:
+  TORI: {lamp: {region: [0.26, 0.52, 0.42, 0.88]}}
+  YORU: {lamp: {region: [0.2, 0.35, 0.8, 0.65]}}
+  CHO: {lamp: {region: [0.65, 0.15, 0.85, 0.6]}}
+  BKS: {lamp: {region: [0.05, 0.15, 0.25, 0.55]}}
+  NEMU: {lamp: {region: [0.0, 0.3, 0.13, 0.7]}}
+  TERA: {lamp: {region: [0.2, 0.45, 0.7, 0.75]}}
+  YATAI: {smoke: {region: [0.42, 0.2, 0.62, 0.55], color: [200, 205, 210], alpha: 0.10, speed: 5}}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 13, note: 節季の表}
+- {line: 55, note: 京伝の絵}
+- {line: 77, note: 享保4年の覚の頁}
+- {line: 102, note: 柳多留の頁}
+- {line: 109, note: 夜明けのあとの表}
+- {line: 114, note: 馬琴日記の頁}
+- {end: true, note: 終了画面}
