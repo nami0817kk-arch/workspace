@@ -4,8 +4,9 @@
       使う物だけ show(物, True) する。自分で作った物は reg(物) に入れておく(子は親だけ入れればよい)。毎コマ先にすることは def before(k, s): に書く。
 背景: studio(色)  床と奥の壁がつながった部屋。色は TEAL GOLD BLUE CREAM RED GRAY
 質感: flat pbr(base.py) alpha(名, 色, 濃さ) soft(名, 色, 濃さ)=ふちが消える湯気・煙。できている物: steel copper alu white blackm wood water glassm yel red blu spark
-形:   box cyl ball mesh grid(base.py)  prisms(棒をまとめて 1 つに)  lathe(断面を回す。a1=PI で半分に切った形)  tube(折れ線の管)  copy(形を共有して並べる)
-動く: bar(質感, p, q, 太さ)  arrow(p, q)  arrow2(p, q)=長さの棒  flow(粒の組, 道の関数, 数, s, 速さ, 大きさ)  steam  bubbles  arc=放電  tank=水そう
+光る: glowm(名, 色)で作り lit(質感, 明るさ, 色)で変える
+形:   plate(角の丸い板)  box cyl ball mesh grid(base.py)  prisms(棒をまとめて 1 つに)  lathe(断面を回す。a1=PI で半分に切った形)  tube(折れ線の管)  copy(形を共有して並べる)
+動く: bar(質感, p, q, 太さ)  arrow(p, q)  arrow2(p, q)=長さの棒  flow(粒の組, 道の関数, 数, s, 速さ, 大きさ)  steam  bubbles  arc=放電  tank=水そう  watch(p, 向き, 秒)=1 周 1 秒の時計
       粒の組は pool(数, 質感)。1 個ずつ動かすなら put(粒, 位置, 大きさ)
 2 回目に使いたくなった部品は、題材のファイルからここへ移す。
 """
@@ -58,6 +59,21 @@ SKY = sc.world.node_tree.nodes["Background"].inputs[1]
 
 def bsdf(m):
     return m.node_tree.nodes["Principled BSDF"].inputs
+
+
+def lit(m, e, col=None):
+    """光り方を変える。"""
+    b = bsdf(m)
+    b["Emission Strength"].default_value = e
+    if col:
+        b["Emission Color"].default_value = b["Base Color"].default_value = (*col, 1)
+
+
+def glowm(name, col, e=0.0, rough=.4):
+    """あとから lit で明るさと色を変える質感。"""
+    m = flat(name, col, rough)
+    lit(m, e, col)
+    return m
 
 
 def alpha(name, col, a, emit=0.0, rough=.15):
@@ -141,6 +157,15 @@ def pool(n, mat, sub=2, shadow=True):
         o.visible_shadow = shadow
         reg(o)
     return L
+
+
+def plate(name, w, h, t, r, mat):
+    """角の丸い板。"""
+    c = [(x * (w / 2 - r) + r * math.cos(a), y * (h / 2 - r) + r * math.sin(a))
+         for x, y, a0 in ((1, 1, 0), (-1, 1, PI / 2), (-1, -1, PI), (1, -1, 1.5 * PI)) for a in np.linspace(a0, a0 + PI / 2, 8)]
+    n = len(c)
+    f = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    return mesh(name, [(*p, -t / 2) for p in c] + [(*p, t / 2) for p in c], f, mat, False)
 
 
 # ---- 背景 ----
@@ -287,3 +312,27 @@ def tank(i, p, lev, k=1.0):
     show(e, True)
     e.location, e.scale = p, (k, k, k)
     w_.location, w_.scale = (0, 0, .06 + lev / 2), (1, 1, max(.001, lev))
+
+
+# 1 周 = 1 秒の時計
+WATCH = reg(empty("watch"))
+HAND = empty("hand", WATCH)
+cyl((0, 0, 0), 1.6, .2, steel, 64, None, WATCH)
+cyl((0, 0, .1), 1.45, .06, white, 64, None, WATCH)
+prisms("wt", [((1.2 * math.sin(a), 1.2 * math.cos(a), .15), (1.38 * math.sin(a), 1.38 * math.cos(a), .15), .03) for a in np.linspace(0, 2 * PI, 11)[:-1]], blackm).parent = WATCH
+prisms("wh", [((0, -.2, .2), (0, 1.15, .2), .045)], red).parent = HAND
+_SECT = {}
+for _nm, _m in (("ok", glowm("sok", (1, .55, .04), .8)), ("ng", glowm("sng", (1, .06, .03), .8))):
+    _SECT[_nm] = [mesh("sect", [(0, 0, .16)] + [(1.15 * math.sin(a), 1.15 * math.cos(a), .16) for a in (0, .0315, .063)], [(0, 2, 1), (0, 3, 2)], _m, False) for _ in range(60)]
+    for i, o in enumerate(_SECT[_nm]):
+        o.parent, o.rotation_euler = WATCH, (0, 0, -2 * PI * .01 * i)
+
+
+def watch(p, rot, t, k=1.0, ng=False):
+    """1 周 = 1 秒の時計。t 秒(0.6 まで)まで針が進み、通ったあとが色でうまる。"""
+    show(WATCH, True)
+    WATCH.location, WATCH.rotation_euler, WATCH.scale = p, rot, (k, k, k)
+    HAND.rotation_euler = (0, 0, -2 * PI * t)
+    for nm in _SECT:
+        for i, o in enumerate(_SECT[nm]):
+            show(o, (nm == "ng") == ng and (i + 1) * .01 <= t + 1e-6)
