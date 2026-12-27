@@ -14,9 +14,21 @@ class Save {
   /// 題名の画面が「続きから」を出すのに見張る。
   static final life = ValueNotifier<String?>(null);
 
+  /// 音を鳴らさない。題名の画面と、立体の試合の中のボタンで替わる。
+  static final quiet = ValueNotifier(false);
+
   static Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     life.value = _prefs!.getString(_key);
+    quiet.value = _prefs!.getBool('quiet') ?? false;
+  }
+
+  static void setQuiet(bool on) {
+    quiet.value = on;
+    _prefs?.setBool('quiet', on).catchError((Object e) {
+      debugPrint('save: $e');
+      return false;
+    });
   }
 
   static void update(Life l) {

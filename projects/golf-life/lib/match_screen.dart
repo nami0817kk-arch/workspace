@@ -7,6 +7,7 @@ import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import 'game/life.dart';
 import 'save.dart';
+import 'sound.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -29,6 +30,7 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   void initState() {
     super.initState();
+    HomeTune.inMatch(true);
     _load();
   }
 
@@ -60,11 +62,13 @@ class _MatchScreenState extends State<MatchScreen> {
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
-        _web!.runJavaScript('golf.play(${jsonEncode({...life.match(), 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _web!.runJavaScript('golf.play(${jsonEncode({...life.match(), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
         });
+      case 'quiet':
+        Save.setQuiet(m['on'] as bool);
       case 'hole':
         life.hole(m);
         Save.update(life);
@@ -77,6 +81,7 @@ class _MatchScreenState extends State<MatchScreen> {
 
   @override
   void dispose() {
+    HomeTune.inMatch(false);
     _limit?.cancel();
     _web?.loadRequest(Uri.parse('about:blank')); // 音と時計を止める
     super.dispose();

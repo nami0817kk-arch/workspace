@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'life_screen.dart';
 import 'name.dart';
 import 'save.dart';
+import 'sound.dart';
 import 'text.dart';
 import 'theme.dart';
 
@@ -22,6 +23,7 @@ Future<void> main() async {
     debugPrint('save: $e');
   }
   runApp(const GolfLifeApp());
+  await HomeTune.start();
 }
 
 class GolfLifeApp extends StatelessWidget {
@@ -106,7 +108,16 @@ class TitleScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(prototypeNote, style: small.copyWith(color: ink)),
-              const SizedBox(height: 14),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                ValueListenableBuilder(
+                  valueListenable: Save.quiet,
+                  builder: (_, quiet, _) => TextButton(onPressed: () => Save.setQuiet(!quiet), child: Text(quiet ? soundOff : soundOn, style: small.copyWith(color: ink))),
+                ),
+                TextButton(
+                  onPressed: () => showLicensePage(context: context, applicationName: appTitle, applicationLegalese: voiceCredit),
+                  child: Text(creditLabel, style: small.copyWith(color: ink)),
+                ),
+              ]),
             ]),
           ),
         ]),
