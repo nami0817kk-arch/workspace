@@ -100,11 +100,11 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   Widget _scene() {
-    final s = scenes[life.year];
+    final s = life.scene;
     return _page(life.now.art, [
       Text(s.title, style: title(28)),
       const Rule(),
-      Text(say(s.text, life.female)),
+      Text(say(s.text, life)),
     ], [
       for (final (i, c) in s.choices.indexed)
         Panel(
@@ -114,8 +114,8 @@ class _LifeScreenState extends State<LifeScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(say(c.say, life.female), style: bold(16, navy)),
-                Text(powerUp(powerTexts[c.power.index].$1), style: small),
+                Text(say(c.say, life), style: bold(16, navy)),
+                Text((life.grown[c.power.index] < Life.top ? powerUp : powerFull)(powerTexts[c.power.index].$1), style: small),
               ]),
             ),
             const Icon(Icons.chevron_right, color: turf),
@@ -145,6 +145,9 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       );
 
+  /// 相手の顔。2代目からの親と、引退の年の氷室は、年を重ねた絵。
+  String get _foeArt => life.now.foe == 0 && life.gen > 1 ? (life.mother ? 'elder_f' : 'elder') : life.year == years.length - 1 && !life.female ? 'rival_old' : artOf(foeArts[life.now.foe], life.female);
+
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
@@ -152,14 +155,14 @@ class _LifeScreenState extends State<LifeScreen> {
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       const Rule(),
-      Text(say(scenes[life.year].choices[life.said].after, life.female)),
+      Text(say(life.scene.choices[life.said].after, life)),
       const SizedBox(height: 10),
       Row(children: [
-        Portrait(artOf(foeArts[foe], life.female), size: 62),
+        Portrait(_foeArt, size: 62),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('$foeHeading　${foeNames[foe]}', style: bold(17)),
+            Text('$foeHeading　${life.foeName}', style: bold(17)),
             Text(duelLabel(won, lost), style: small),
           ]),
         ),
@@ -233,10 +236,10 @@ class _LifeScreenState extends State<LifeScreen> {
         ),
       ]),
       const Rule(),
-      Text(scoreLine(r[0], r[1], foeNames[y.foe]), style: bold(17)),
+      Text(scoreLine(r[0], r[1], life.foeName), style: bold(17)),
       if (champion > 1) Text(championLabel(rivalsOf(life.year)[champion - 2]), style: small),
       const SizedBox(height: 10),
-      Text(say(won ? after.$1 : champion == 1 ? after.$2 : cupOther[life.year], life.female)),
+      Text(say(won ? after.$1 : champion == 1 ? after.$2 : cupOther[life.year], life)),
     ], [
       FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
     ]);
@@ -267,20 +270,21 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _grow() {
     final p = life.grew!;
-    return _page('spring', height: .2, [
+    final full = Power.values.any((q) => q != p && life.ups[q.index] == 0 && life.grown[q.index] >= Life.top);
+    return _page(life.age > 18 && !life.female ? 'spring_m' : 'spring', height: .2, [
       Text(growTitle(powerTexts[p.index].$1), style: title(28, gold)),
       const Rule(),
       GrewView(life, p),
       const SizedBox(height: 8),
       GrewLine(life, p),
-      Text(growUntil(firstAge + life.next!), style: small),
+      Text(growUntil(years[life.next!].age), style: small),
       const SizedBox(height: 8),
       for (final q in Power.values)
         if (q != p && life.ups[q.index] > 0) Padding(padding: const EdgeInsets.only(bottom: 6), child: GrewLine(life, q)),
       for (final q in Power.values)
         for (final c in Learned.of(life, q)) Learned(q, c),
       const SizedBox(height: 10),
-      const Text(growText, style: small),
+      Text(full ? growRest : growText, style: small),
       for (final q in Power.values)
         Row(children: [
           Padding(padding: const EdgeInsets.only(top: 3, bottom: 3, right: 10), child: Opacity(opacity: q == p ? 1 : .45, child: Mark(q.index, size: 24))),
@@ -294,20 +298,28 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _end() {
     final (won, lost) = life.duel(rivalFoe);
-    return _page('grad', [
+    final wins = life.results.where(Life.wonOf).length;
+    return _page('heir', [
       Text(endTitle, style: title(28)),
       const Rule(),
-      Text(endText(life.results.where(Life.wonOf).length, won, lost)),
+      Text(say(endText(wins, won, lost), life)),
       const SizedBox(height: 12),
-      for (final t in [endWins(life.results.where(Life.wonOf).length, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)])
-        Text(t, style: bold(16)),
-      const SizedBox(height: 10),
-      const Text(endNext, style: small),
+      for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)]) Text(t, style: bold(16)),
+      const SizedBox(height: 14),
+      Text(careerHeading, style: title(20)),
+      const Rule(),
+      for (final (i, r) in life.results.indexed)
+        Row(children: [
+          SizedBox(width: 52, child: Text(ageLabel(years[Life.yearOf(i, r)].age), style: small)),
+          Expanded(child: Text(cupNames[Life.yearOf(i, r)], style: bold(14))),
+          Text(Life.wonOf(r) ? wonHeadline(Life.yearOf(i, r)) : years[Life.yearOf(i, r)].field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: bold(14, Life.wonOf(r) ? gold : ink)),
+        ]),
     ], [
-      FilledButton(
-        onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const NameScreen())),
-        child: const Text(endAgain),
-      ),
+      FilledButton(onPressed: () => _next(NameScreen(parent: life)), child: const Text(endHeir)),
+      TextButton(onPressed: () => _next(const NameScreen()), child: Text(endAgain, style: bold(15, turf))),
     ]);
   }
+
+  /// 名前を決めるまでは、この人生が残っている。
+  void _next(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 }

@@ -15,7 +15,7 @@ const _shadow = [BoxShadow(color: Color(0x1f5a4a20), blurRadius: 10, offset: Off
 String artPath(String name) => 'assets/art/$name.webp';
 
 /// 女子の主人公のときに、絵も女子のものへ替える名前。
-const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'winter', 'rival', 'amano', 'kurose', 'grad'};
+const _girls = {'child', 'lesson', 'home', 'win', 'walk', 'bench', 'dawn', 'autumn', 'spring', 'winter', 'rival', 'amano', 'kurose', 'grad', 'caddie', 'pass', 'farewell', 'heir'};
 String artOf(String name, bool female) => female && _girls.contains(name) ? '${name}_f' : name;
 
 ThemeData appTheme(String? fontFamily) => ThemeData(

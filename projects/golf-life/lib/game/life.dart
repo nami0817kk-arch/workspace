@@ -6,10 +6,10 @@ import '../text.dart';
 /// [pow] は、その年の体で飛ぶ割合。[sd] は相手の間合いのばらつき（ミリ秒。小さいほど上手い）。
 /// 難しさは tool/golf/measure.js で測る。この行の書き方を変えるときは、measure.js の読み方も直す。
 class Year {
-  const Year({required this.holes, required this.pow, required this.foe, required this.sd, required this.foePow, required this.art, required this.after, required this.sky, this.field, this.known = const []});
+  const Year({required this.holes, required this.pow, required this.foe, required this.sd, required this.foePow, required this.art, required this.after, required this.sky, this.field, this.known = const [], required this.age});
   final List<int> holes;
   final double pow, foePow;
-  final int foe, sd;
+  final int foe, sd, age;
 
   /// 空もよう。名前は assets/golf/phys.js の WEATHER、文は text.dart の skyTexts。
   final String sky;
@@ -25,21 +25,25 @@ class Year {
   final (String, String) after;
 }
 
-const firstAge = 10;
 const years = [
-  Year(holes: [0, 1, 2], pow: .61, foe: 0, sd: 170, foePow: .62, art: 'child', after: ('home', 'home'), sky: 'noon'),
-  Year(holes: [9, 10, 11], pow: .665, foe: 1, sd: 145, foePow: .7, art: 'campus', after: ('win', 'walk'), sky: 'dusk', field: 0.7, known: [2]),
-  Year(holes: [12, 13, 14], pow: .73, foe: 2, sd: 98, foePow: .78, art: 'woods', after: ('win', 'night'), sky: 'dawn', field: 0.25, known: [1]),
-  Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2]),
-  Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3]),
-  Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 80, foePow: 1.0, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.1, known: [1, 2]),
-  Year(holes: [18, 19, 20], pow: .94, foe: 2, sd: 84, foePow: 1.05, art: 'spring', after: ('win', 'bench'), sky: 'rain', field: -0.1, known: [3, 4]),
-  Year(holes: [21, 22, 23], pow: .965, foe: 4, sd: 66, foePow: 1.09, art: 'inn', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2]),
-  Year(holes: [24, 25, 26], pow: .975, foe: 2, sd: 72, foePow: 1.1, art: 'winter', after: ('win', 'night'), sky: 'snow', field: 0, known: [4]),
+  Year(holes: [0, 1, 2], pow: .61, foe: 0, sd: 170, foePow: .62, art: 'child', after: ('home', 'home'), sky: 'noon', age: 10),
+  Year(holes: [9, 10, 11], pow: .665, foe: 1, sd: 145, foePow: .7, art: 'campus', after: ('win', 'walk'), sky: 'dusk', field: 0.7, known: [2], age: 11),
+  Year(holes: [12, 13, 14], pow: .73, foe: 2, sd: 98, foePow: .78, art: 'woods', after: ('win', 'night'), sky: 'dawn', field: 0.25, known: [1], age: 12),
+  Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2], age: 13),
+  Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3], age: 14),
+  Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 80, foePow: 1.0, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.1, known: [1, 2], age: 15),
+  Year(holes: [18, 19, 20], pow: .94, foe: 2, sd: 84, foePow: 1.05, art: 'spring', after: ('win', 'bench'), sky: 'rain', field: -0.1, known: [3, 4], age: 16),
+  Year(holes: [21, 22, 23], pow: .965, foe: 4, sd: 66, foePow: 1.09, art: 'inn', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2], age: 17),
+  Year(holes: [24, 25, 26], pow: .975, foe: 2, sd: 72, foePow: 1.1, art: 'winter', after: ('win', 'night'), sky: 'snow', field: 0, known: [4], age: 18),
+  Year(holes: [18, 19, 20], pow: 1.0, foe: 3, sd: 84, foePow: 1.1, art: 'grad', after: ('pass', 'test'), sky: 'rain', field: 0, age: 19),
+  Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 96, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.1, known: [3], age: 23),
+  Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 68, foePow: 1.1, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.2, known: [2], age: 30),
+  Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 92, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.05, age: 38),
+  Year(holes: [21, 22, 23], pow: .95, foe: 2, sd: 74, foePow: 1.02, art: 'family', after: ('farewell', 'farewell'), sky: 'dusk', field: -0.2, age: 45),
 ];
 
-/// 人生で通る年（[years] の番号）。間の年は飛ばす。0.22 までは9年とも通ったので、表には残してある（途中の人生が、その年から続けられる）。
-const route = [0, 2, 5, 8];
+/// 人生で通る年（[years] の番号）。9 からがプロ。間の年は飛ばす。0.22 までは9年とも通ったので、表には残してある（途中の人生が、その年から続けられる）。
+const route = [0, 2, 5, 8, 9, 10, 11, 12, 13];
 
 /// 相手の立体の姿と、顔の絵。服と髪の色は顔の絵に合わせる。体は `assets/golf/man_<body>.js`（女子の人生では、同い年の3人に _f を付ける）。
 const _looks = [
@@ -51,6 +55,12 @@ const _looks = [
 ];
 const foeArts = ['father', 'boy', 'rival', 'kurose', 'amano'];
 const rivalFoe = 2;
+
+/// 風と足元の傾きは、高校の最後の年まで強くなり、そのあとは同じ。tool/golf/ の道具も同じ式。
+const _hardest = 8;
+
+/// 髪に白いものが混じる年。
+const _grey = 13;
 
 /// その年の、相手のほかの選手の名前。上手い順。
 List<String> rivalsOf(int year) {
@@ -102,13 +112,40 @@ Gear gearOf(String id) => gears.firstWhere((g) => g.id == id);
 /// 1年の中の、どこにいるか。
 enum Step { scene, home, result, gift, grow, end }
 
-/// 10歳から高校卒業まで。画面を持たない。
+/// 10歳から引退まで。画面を持たない。
 class Life {
   Life({required this.family, required this.given, required this.female, Random? random}) : _random = random ?? Random();
 
   final String family, given;
   final bool female;
   final Random _random;
+  /// 何代目か。2代目からは、最初の相手が親になる。
+  int gen = 1;
+
+  /// 相手になる親が、母か。
+  bool mother = false;
+
+  /// 引退した人の子。名字と、クラブ1本と、親のいちばん得意な力を少しもらって、10歳から始める。
+  factory Life.heirOf(Life parent, {required String given, required bool female, String? club}) {
+    final l = Life(family: parent.family, given: given, female: female)
+      ..gen = parent.gen + 1
+      ..mother = parent.female;
+    l.grown[parent.forte.index] = gift;
+    if (club != null) {
+      l.have.add(club);
+      l.use[gearOf(club).slot] = club;
+    }
+    return l;
+  }
+
+  /// 子に渡る力の回数。
+  static const gift = 2;
+
+  /// いちばん得意な力。
+  Power get forte => Power.values.reduce((a, b) => grown[b.index] > grown[a.index] ? b : a);
+
+  /// 子にゆずれるクラブ。はじめから持っている3本は除く。
+  List<String> get heirlooms => have.where((id) => !id.endsWith('0')).toList();
   int year = 0;
   Step step = Step.scene;
 
@@ -148,10 +185,10 @@ class Life {
   List<String> gifts = [];
   int shots = 0, perfect = 0;
 
-  int get age => firstAge + year;
+  int get age => now.age;
   Year get now => years[year];
 
-  /// 次に通る年。高校で最後の大会なら null。
+  /// 次に通る年。引退の大会なら null。
   int? get next => route.where((y) => y > year).firstOrNull;
 
   /// ここまで歩いた割合（0〜1）。
@@ -194,11 +231,15 @@ class Life {
     return (w, l);
   }
 
+  /// その年の相手の名前。
+  String get foeName => now.foe == 0 && mother ? motherName : foeNames[now.foe];
+  Scene get scene => sceneOf(year, gen);
+
   void choose(int i) {
     said = i;
     day = [0, 0, 0];
     gauge = 0;
-    final p = scenes[year].choices[i].power;
+    final p = scene.choices[i].power;
     ups = [0, 0, 0];
     _up(p);
     grew = ups[p.index] > 0 ? p : null;
@@ -239,14 +280,14 @@ class Life {
   Map<String, Object?> match() => {
         'holes': now.holes,
         // 風の強さの上限（m/秒）と、足元の傾きの効き方。小さいうちは弱い。measure.js も同じ式で測る
-        'wind': 2 + .6 * year,
-        'lean': .3 + .09 * year,
+        'wind': 2 + .6 * min(year, _hardest),
+        'lean': .3 + .09 * min(year, _hardest),
         'sky': now.sky,
         'skyText': [skyTexts[now.sky]!.$1, skyTexts[now.sky]!.$2],
         'rivals': [for (final (i, n) in rivalsOf(year).indexed) {'name': n, 's': now.field! + .15 * i}],
         'field': field,
-        'talk': foeTalks[year],
-        'memory': memories[year][said],
+        'talk': now.foe == 0 && mother ? motherTalk : foeTalks[year],
+        'memory': say(memories[year][said], this),
         'me': {
           'pow': power,
           'tight': tightAt(grown[1]),
@@ -258,11 +299,12 @@ class Life {
           if (ult case final u?) 'ult': _ultOf(u, grown[u.index] >= ultUpAt),
           'size': min(1, .74 + .045 * year),
           'body': female ? 'girl' : 'boy',
-          'shirt': female ? '#c94f6d' : '#1f5fbf',
+          'shirt': (female ? const ['#c94f6d', '#7a5bb5', '#1f8f8a'] : const ['#1f5fbf', '#2a8f5f', '#c8642a'])[(gen - 1) % 3],
           'hat': '#ffffff',
+          if (year >= _grey) 'hair': '#77706b',
         },
         'foe': {
-          'name': foeNames[now.foe],
+          'name': foeName,
           'pow': now.foePow,
           'tight': 1,
           'spin': 1,
@@ -273,7 +315,9 @@ class Life {
           'body': _looks[now.foe].body + (female && now.foe > 1 ? '_f' : ''),
           'shirt': _looks[now.foe].shirt,
           'hat': _looks[now.foe].hat,
-          'hair': _looks[now.foe].hair,
+          'hair': year >= _grey ? '#8b8f97' : _looks[now.foe].hair,
+          // 2代目からの最初の相手は、父か母になった、前の主人公
+          if (now.foe == 0 && gen > 1) ...{'pow': .68, 'sd': 140, 'size': 1.0, 'body': mother ? 'girl' : 'boy', 'shirt': '#3c4f63', 'hair': '#77706b'},
         },
         'marks': marks,
         'gauge': gauge,
@@ -333,7 +377,7 @@ class Life {
     if (p == null) return leaveGrow();
     ups = [0, 0, 0];
     _up(p);
-    // 年を飛ばすときは、そのあいだの練習で3つとも伸びる
+    // 子どものあいだは、年を飛ばすあいだの練習で3つとも伸びる。プロ（表の並びが続いている）は、手ごたえのあった1つだけ
     if (next! > year + 1) Power.values.forEach(_up);
     grew = p;
     step = Step.grow;
@@ -345,13 +389,15 @@ class Life {
   }
 
   Map<String, Object?> toJson() => {
-        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
+        'gen': gen, 'mother': mother, 'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
         'card': card, 'field': field, 'marks': marks, 'results': results, 'gifts': gifts, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'grew': grew?.name, 'ups': ups, 'gauge': gauge, 'day': day,
       };
 
   factory Life.fromJson(Map<String, dynamic> j) {
     final l = Life(family: j['family'] as String, given: j['given'] as String, female: j['female'] as bool)
+      ..gen = j['gen'] as int? ?? 1
+      ..mother = j['mother'] as bool? ?? false
       ..year = j['year'] as int
       ..step = Step.values.byName(j['step'] as String)
       ..said = j['said'] as int
@@ -371,6 +417,8 @@ class Life {
       ..gauge = j['gauge'] as int? ?? 0
       ..field = [for (final f in j['field'] as List? ?? const []) List<int>.from(f as List)]
       ..day = List<int>.from(j['day'] as List? ?? const [0, 0, 0]);
+    // 0.24 までは、高校卒業で終わっていた。結果の画面に戻すと、そのままプロへ続く
+    if (l.step == Step.end && l.next != null) l.step = Step.result;
     if (l.step == Step.grow && l.grew == null) l._toGrow();
     l.have
       ..clear()

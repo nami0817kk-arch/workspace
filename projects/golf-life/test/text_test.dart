@@ -19,8 +19,9 @@ void main() {
 
   test('言い換えの元の文が、本当にある', () {
     final all = File('lib/text.dart').readAsStringSync();
-    for (final k in girlWords.keys) {
-      expect(all.substring(0, all.indexOf('const girlWords')).contains(k), isTrue, reason: k);
+    for (final k in [...girlWords.keys, ...heirWords.keys, ...motherWords.keys]) {
+      // 表の中のほかにも、1か所はある
+      expect(k.replaceAll('\n', r'\n').allMatches(all).length, greaterThan(1), reason: k);
     }
   });
 
@@ -38,7 +39,7 @@ void main() {
     for (final s in scenes) {
       expect({for (final c in s.choices) c.power}, Power.values.toSet(), reason: s.title);
     }
-    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
+    final arts = {...foeArts, 'garden', 'sea', 'woods', 'studio', 'spring', 'grad', 'child', 'title', 'heir', 'elder', 'spring_m', 'rival_old', 'pass', 'farewell', for (final y in years) ...[y.art, y.after.$1, y.after.$2]};
     for (final a in arts) {
       for (final f in [false, true]) {
         expect(File(artPath(artOf(a, f))).existsSync(), isTrue, reason: artOf(a, f));
