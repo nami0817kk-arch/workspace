@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
+import 'people_view.dart';
 import 'stage.dart';
 import 'ui.dart';
 import 'year_view.dart';
@@ -53,7 +54,7 @@ class HouseView extends StatefulWidget {
   State<HouseView> createState() => _HouseViewState();
 }
 
-enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip }
+enum _Mode { live, goods, houses, cars, keeps, learn, museum, elder, trip, closet }
 
 class _HouseViewState extends State<HouseView> {
   /// 来たときに決める。家具を替えても、この間は同じ一瞬のまま。
@@ -101,6 +102,7 @@ class _HouseViewState extends State<HouseView> {
       _Mode.cars => _placeScene(s, 'garage', car: _car),
       _Mode.museum => _placeScene(s, _hall.name, titles: s.trophies.length, look: s.museum != _hall),
       _Mode.elder => _placeScene(s, s.elder!.museum!.name, titles: s.elder!.cups.length, look: true, time: 'dusk', alone: true),
+      _Mode.closet => ritualScene(s.ritual ?? Ritual.bounce, s.groundSurface, s.ground, s.month, look: '${s.shirt.name}${s.frame.name}'),
       _Mode.trip => {'kind': 'practice', 'surface': Surface.hard.name, 'venue': homeOf(s.ground, s.month), 'drill': 'fore', 'noa': false},
       _ => houseScene(s, _life, house: _look, set: [...s.set]..[_spot.index] = goods ? _try : s.set[_spot.index], look: switch (_mode) { _Mode.goods => _spot.name, _Mode.keeps || _Mode.learn => 'keep', _ => '' }),
     };
@@ -118,10 +120,10 @@ class _HouseViewState extends State<HouseView> {
       top: Row(children: [
         RoundBack(_mode == _Mode.live ? widget.onBack : () => _to(_Mode.live)),
         const SizedBox(width: 10),
-        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
+        Expanded(child: Text(switch (_mode) { _Mode.cars => tr('車庫', 'Garage'), _Mode.keeps => tr('思い出の棚', 'Keepsakes'), _Mode.learn || _Mode.trip => tr('本と特訓の旅', 'Books and training'), _Mode.closet => tr('クローゼット', 'Closet'), _Mode.museum => '${_hall.label}', _Mode.elder => tr('${s.elder!.name}の${s.elder!.museum!.label}', '${s.elder!.name}: ${s.elder!.museum!.label}'), _ => _name(_look) }, style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
         Text(widget.usd(s.money), style: digits(24, Colors.white)),
       ]),
-      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip() },
+      bottom: switch (_mode) { _Mode.live => _live(), _Mode.goods => _goods(), _Mode.houses => _houses(), _Mode.cars => _cars(), _Mode.keeps => _keepsakes(), _Mode.learn => _learn(), _Mode.museum => _museum(), _Mode.elder => _elder(), _Mode.trip => _trip(), _Mode.closet => _closet() },
     );
   }
 
@@ -158,6 +160,7 @@ class _HouseViewState extends State<HouseView> {
       const SizedBox(height: 8),
       _row([
         _door(Icons.chair_outlined, tr('家具', 'Furniture'), _Mode.goods),
+        _door(Icons.checkroom, tr('服', 'Closet'), _Mode.closet),
         _door(Icons.home_outlined, tr('家', 'Homes'), _Mode.houses),
         _door(Icons.directions_car_outlined, tr('車', 'Cars'), _Mode.cars),
         _door(Icons.card_giftcard, tr('思い出', 'Keepsakes'), _Mode.keeps),
@@ -204,7 +207,7 @@ class _HouseViewState extends State<HouseView> {
   Widget _note(String text) => Text(text, style: bold(16, Colors.white).copyWith(height: 1.5));
 
   /// 横に流れる札。[on] は選んだ印。
-  Widget _chip(String title, String? note, bool on, VoidCallback onTap, {double width = 154}) => SizedBox(
+  Widget _chip(String title, String? note, bool on, VoidCallback? onTap, {double width = 154, int? color}) => SizedBox(
         width: width,
         child: Pressable(
           selected: on,
@@ -214,6 +217,7 @@ class _HouseViewState extends State<HouseView> {
             padding: const EdgeInsets.fromLTRB(12, 8, 30, 8),
             alignment: Alignment.centerLeft,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (color != null) Container(height: 14, margin: const EdgeInsets.only(bottom: 4), decoration: BoxDecoration(color: Color(0xff000000 | color), border: Border.all(color: const Color(0xff8aa0b2)))),
               Text(title, style: bold(15).copyWith(height: 1.25)),
               if (note != null) Text(note, style: bold(13, subColor)),
             ]),
@@ -255,6 +259,25 @@ class _HouseViewState extends State<HouseView> {
             : tr('この部屋に置いてある', 'In your room now'))
       else
         ..._buy(g.cost, tr('${widget.usd(g.cost)}で買う', 'Buy for ${widget.usd(g.cost)}'), () => widget.change(() => s.place(_spot, _try))),
+    ];
+  }
+
+  /// 服とラケット。無料で、いつでも替えられる。成し遂げたことで増える。
+  List<Widget> _closet() {
+    final s = _s;
+    return [
+      if (s.ritual == null) ...[
+        _note(tr('サーブの前のしぐさを、1つ決める。一生、変わらない', 'Choose what you do before every serve. It is for life')),
+        const SizedBox(height: 6),
+        _row([for (final r in Ritual.values) _chip('${r.label}', null, false, () => widget.change(() => s.ritual = r))]),
+      ],
+      Text(tr('服', 'Shirt'), style: bold(15, Colors.white)),
+      const SizedBox(height: 4),
+      _row([for (final t in Shirt.values) _chip('${t.label}', '${t.how}', t == s.shirt, t.openTo(s) ? () => widget.change(() => s.shirt = t) : null, width: 122, color: t.color)]),
+      Text(tr('ラケット', 'Racket'), style: bold(15, Colors.white)),
+      const SizedBox(height: 4),
+      _row([for (final f in Frame.values) _chip('${f.label}', '${f.how}', f == s.frame, f.openTo(s) ? () => widget.change(() => s.frame = f) : null, width: 122, color: f.color)]),
+      Text(tr('いつでも無料で替えられる。成し遂げたことで、増えていく', 'Always free to change. What you achieve adds more'), style: bold(14, Colors.white)),
     ];
   }
 

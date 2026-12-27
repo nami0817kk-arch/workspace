@@ -17,8 +17,8 @@ Map<String, Object> venueOf(Event e, {bool fans = false}) => {
 
 /// 絵・名前・3D を、[age] 歳の主人公に合わせる。3D の場面より先に呼ぶ。
 ///
-/// [elder] は前の主人公。[plain] は、引退して普段着になった姿。
-void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain = false}) {
+/// [kit] は服とラケットの色（`Season.kit`）。[elder] は前の主人公。[plain] は、引退して普段着になった姿。
+void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain = false, Map<String, Object>? kit}) {
   herTour = me.woman;
   generation = (elder?.generation ?? 0) + 1;
   elderName = elder?.name ?? const Say('', '');
@@ -31,6 +31,7 @@ void dressAs(Me me, double age, {bool cover = false, Legend? elder, bool plain =
     'side': me.lefty ? -1 : 1,
     'size': me.heightAt(age) / (me.woman ? 170 : 180),
     'age': age.floor(),
+    'kit': kit ?? kitOf(Shirt.white, Frame.red),
     if (plain) 'plain': true,
     if (grandma) 'gran': true,
     if (elder case final e?) 'elder': e.me.woman,

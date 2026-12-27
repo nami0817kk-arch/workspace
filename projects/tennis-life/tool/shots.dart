@@ -242,6 +242,8 @@ void main() {
       await shot('k7_pro', grown);
       await press(find.byType(NextButton));
       await snap('k8_coach');
+      await press(find.byType(NextButton));
+      await snap('k8b_ritual');
       grown.turnPro(Coach.mira, Goal.title);
       await shot('k9_eighteen', grown..talk = null);
 
@@ -409,6 +411,37 @@ void main() {
         }
       }
 
+      // 人の手帳・町・手紙・しぐさ・服
+      final folk = fresh()
+        ..year = 13
+        ..slot = 2
+        ..titles = 3
+        ..bestRank = 30
+        ..ritual = Ritual.bounce
+        ..trophies = [for (final (_, es) in calendar) ...es].where((e) => e.surface == Surface.grass && e.tier == Tier.slam).take(1).map((e) => e.title).toList()
+        ..met = {Face.bruno.id: (3, 2), Face.jukka.id: (5, 4)};
+      folk.told.addAll(['mira_loss', 'mira_past', 'mira_tale1', 'mira_tale2', 'noa_fear', 'mother_meet', 'mother_clip']);
+      for (final (w, h) in [(402.0, 874.0), (320.0, 568.0)]) {
+        final z = w < 400 ? 's' : '';
+        await shot('q0$z', folk, width: w, height: h);
+        await press(find.byIcon(Icons.menu_book));
+        await snap('q1$z');
+        await press(find.text(tr('ミラ', 'Mira')));
+        await snap('q2$z');
+        await press(find.text(tr('？？？', '???')).last);
+        await snap('q3$z');
+        await shot('q4_', folk, width: w, height: h);
+        await press(find.byIcon(Icons.storefront));
+        await snap('q4$z');
+        await press(find.byType(SideButton));
+        await snap('q5$z');
+        await shot('q6$z', folk..letter = 'dante_tale2', width: w, height: h);
+        folk.letter = null;
+        await house('q7$z', folk..ritual = null, tap: [en ? 'Closet' : '服'], width: w, height: h);
+        folk.ritual = Ritual.bounce;
+        await shot('q8$z', folk..talk = tales.firstWhere((t) => t.id == 'mira_tale1'), width: w, height: h);
+        folk.talk = null;
+      }
       await house('u', fresh()..money = 6000, tap: [en ? 'Furniture' : '家具', en ? 'Blue sofa' : '青い布のソファ']);
       await house('v', fresh()..money = 80500, tap: [en ? 'Homes' : '家', en ? 'A room by the sea' : '海の見える部屋'], width: 320, height: 568);
       final vet = fresh()

@@ -10,9 +10,11 @@ import 'legacy.dart';
 import 'match.dart';
 import 'off.dart';
 import 'people.dart';
+import 'tale.dart';
 import 'talk.dart';
 import 'things.dart';
 import 'tour.dart';
+import 'town.dart';
 import 'weeks.dart';
 import 'year.dart';
 import 'youth.dart';
@@ -22,11 +24,14 @@ export 'heart.dart';
 export 'house.dart';
 export 'junior.dart';
 export 'legacy.dart';
+export 'notebook.dart';
 export 'off.dart';
 export 'people.dart';
+export 'tale.dart';
 export 'talk.dart';
 export 'things.dart';
 export 'tour.dart';
+export 'town.dart';
 export 'weeks.dart';
 export 'year.dart';
 export 'youth.dart';
@@ -339,7 +344,7 @@ class Season {
     sendoffWon = j['sendoffWon'] as bool? ?? false;
     bonds.setAll(0, _ints(j['bonds'] ?? bonds));
     told = {for (final t in j['told'] as List? ?? const []) t as String};
-    talk = [...talks, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk].where((t) => t.id == j['talk']).firstOrNull;
+    talk = [...talks, ...tales, ...laters, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk].where((t) => t.id == j['talk']).firstOrNull;
     open = {for (final w in j['open'] as List? ?? const []) Who.values.byName(w as String)};
     left = {for (final c in j['left'] as List? ?? const []) Coach.values.byName(c as String)};
     seeking = j['seeking'] as bool? ?? false;
@@ -347,6 +352,13 @@ class Season {
     chosen = j['chosen'] as bool? ?? false;
     kid = j['kid'] == null ? null : Child.fromJson(j['kid'] as List);
     heartYear = j['heartYear'] as int?;
+    taleYears = {for (final e in (j['taleYears'] as Map? ?? const {}).entries) e.key as String: e.value as int};
+    letter = j['letter'] as String?;
+    ritual = _by(Ritual.values, j['ritual']);
+    shirt = _by(Shirt.values, j['shirt']) ?? shirt;
+    frame = _by(Frame.values, j['frame']) ?? frame;
+    bookSeen = j['bookSeen'] as int? ?? 0;
+    townSeen = j['townSeen'] as String? ?? '';
     house = _by(House.values, j['house']) ?? House.room;
     houses = {House.room, for (final n in j['houses'] as List? ?? const []) House.values.byName(n as String)};
     set = _ints(j['set'] ?? set);
@@ -511,6 +523,13 @@ class Season {
         'chosen': chosen,
         'kid': kid?.toJson(),
         'heartYear': heartYear,
+        'taleYears': taleYears,
+        'letter': letter,
+        'ritual': ritual?.name,
+        'shirt': shirt.name,
+        'frame': frame.name,
+        'bookSeen': bookSeen,
+        'townSeen': townSeen,
         'house': house.name,
         'houses': [for (final h in houses) h.name],
         'set': set,
@@ -840,6 +859,26 @@ class Season {
 
   /// 3人との場面が、最後に出た年。年に1つずつ進む。
   int? heartYear;
+
+  /// コーチ本人の話（会話か手紙）が、最後に出た年。[letter] は届いたばかりの手紙。
+  Map<String, int> taleYears = {};
+  String? letter;
+
+  /// サーブ前のしぐさと、着ている服・ラケット。
+  Ritual? ritual;
+  Shirt shirt = Shirt.white;
+  Frame frame = Frame.red;
+  Map<String, Object> get kit => junior ? kitOf(Shirt.white, Frame.red) : kitOf(shirt, frame);
+
+  /// プロになってから、[on] のコートで優勝したことがあるか。
+  bool wonOn(Surface on) {
+    final won = {for (final t in trophies) t.ja};
+    return monthsOf(0, home: me.nation.home).any((m) => m.$2.any((e) => e.surface == on && won.contains(e.title.ja)));
+  }
+
+  /// 手帳と町を、最後に見たときの中身。
+  int bookSeen = 0;
+  String townSeen = '';
 
   /// 25歳の冬に、会いに行ける人。近くなった人だけ。
   List<Who> get dear => [for (final w in heartFolk) if (bondOf(w) >= 3) w];
@@ -2307,12 +2346,40 @@ class Season {
 
   /// 次に話す場面。「話がある」は必ず、ほかは年に [talksAYear] 回まで。
   Talk? _findTalk() {
+    final t = _nextTalk();
+    letter = t == null && slot >= 2 ? _nextLetter() : null;
+    return t;
+  }
+
+  /// 別れたコーチから届く、話の続き。
+  String? _nextLetter() {
+    for (final c in const [Coach.mira, Coach.dante, Coach.yuna]) {
+      if (c == coach || !told.contains(taleId(c, 1))) continue;
+      if (taleNext(this, c) case final n?) return taleId(c, n);
+    }
+    return null;
+  }
+
+  /// 手紙を読んだ。
+  void readLetter() {
+    _taleDone(letter!);
+    letter = null;
+  }
+
+  void _taleDone(String id) {
+    told.add(id);
+    taleYears[id.split('_').first] = year;
+  }
+
+  Talk? _nextTalk() {
     final fit = [for (final t in [...junior ? (way == null ? childhood : youth).where((t) => !t.december) : [...talks, ...laters], if (elder != null) ...heirs]) if (t.fits(this)) t];
     if (fit.where((t) => t.urgent).firstOrNull case final t?) return t;
     // 大切な人の話は、年に1つ。ほかの話の数を、そのぶん減らす。すれ違ったあとの仲直りだけは、すぐに来る
     if (hearts.where((t) => t.fits(this)).firstOrNull case final t?) {
       if (t.id.endsWith('_again') || talkCount < talksAYear && heartYear != year && slot >= (junior || year == 0 ? 1 : 1 + (roster.seed + year) % 3)) return t;
     }
+    // コーチ本人の話。これも、ほかの話の数を減らす
+    if (tales.where((t) => t.fits(this)).firstOrNull case final t? when talkCount < talksAYear && slot >= 1 + (roster.seed + year + 1) % 3) return t;
     // 最後の1年は、別れの話が先
     if (farewell && talkCount < talksAYear) {
       if (lasts.where((t) => t.fits(this)).firstOrNull case final t?) return t;
@@ -2338,6 +2405,7 @@ class Season {
     if (present != null) keeps.add(present.keep);
     if (!t.urgent && !finished && !requests.contains(t) && present == null) talkCount++;
     if (hearts.contains(t)) heartYear = year;
+    if (tales.contains(t)) _taleDone(t.id);
     warm(t.who, r.warm);
     if (r.feel != 0) _feel(r.feel);
     switch (r.act) {

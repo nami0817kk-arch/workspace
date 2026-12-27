@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'game/season.dart';
 import 'l10n.dart';
+import 'people_view.dart';
 import 'stage.dart';
 import 'ui.dart';
 import 'year_view.dart';
@@ -102,6 +103,7 @@ class _TalkViewState extends State<TalkView> {
                 NextButton(tr('話を終える', 'End the talk'), () => widget.onDone(_reply!)),
               ]
             : [
+                if (_lines[_at].card.isNotEmpty) ...[postcard(_lines[_at].card), const SizedBox(height: 10)],
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Container(

@@ -19,7 +19,10 @@ const _boardColor = Color(0xe6091e32);
 enum _Phase { loading, run, lead, ask, play, result }
 
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer});
+  const MatchScreen(this.match, {super.key, required this.onFinished, this.venue = const {}, this.cheer, this.ritual});
+
+  /// サーブ前のしぐさ。3D の名前。
+  final String? ritual;
 
   /// 勝った瞬間の、大切な人の姿。
   final Cheer? cheer;
@@ -67,6 +70,7 @@ class _MatchScreenState extends State<MatchScreen> {
       'style': _m.foe.style.name,
       'noa': _m.opponent.id == Roster.rivalId,
       'top': top,
+      'ritual': ?widget.ritual,
     });
     if (mounted) _run();
   }

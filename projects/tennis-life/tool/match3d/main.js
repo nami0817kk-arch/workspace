@@ -258,6 +258,12 @@ async function last1({ mine, end, serve }, from, live, { tgt, soft, thru, plain,
 // サーブを打つ側。得点の合計が偶数なら右（ad でない）、奇数なら左。世界の x は、画面の右が負
 const court1 = (p, ad) => (p === H ? -1 : 1) * (ad ? -1 : 1);
 const tossAt = (p, ad) => V(court1(p, ad) * 1.1, OFF.serve[2].y * p.tall, p === H ? -11.6 : 11.6);
+// 打つ前のしぐさ。speed で早回しにする
+let habit = '';
+async function settle(k, live, speed = 1) {
+  const t0 = T, len = STROKE[k].at(-1)[0]; H.swing(k, 0); scale = speed;
+  while (live() && T < t0 + len) { const u = (T - t0) / .62, h = H.B.J_Bip_L_Hand.localToWorld(V(.085, -.03, 0)); if (k === 'pBounce' && u < 3) { const n = Math.abs((u % 1) * 2 - 1) ** 2; ball.hold(V(h.x, .06 + Math.max(0, h.y - .06) * n, h.z)); } else ball.hold(h); await until(T + .001); }
+}
 // サーブの構えから当たるまで。返すのは当たった所
 async function serveUp(p, ad, live, lead = 1.75) {
   const c = tossAt(p, ad), when = T + lead; ball.hide(); strike(p, 'serve', c, when); p.gt = T + .4; toss = { t0: when - .82, t1: when, c, s: p === H ? 1 : -1 };
@@ -270,7 +276,7 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
     const p = s.mine ? H : R, q = s.mine ? R : H, end = i === strokes.length - 1, ours = key >= 0 && i >= key; let tgt, thru;
     if (s.text) say(s.text);
     if (i === key) { const a = await act(); if (!live()) return t; ({ tgt, thru } = a); }
-    else { if (s.serve && !(i === 0 && c)) { c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
+    else { if (s.serve && !(i === 0 && c)) { if (habit && i === 0 && p === H) { await settle(habit, live, 1.6); if (!live()) return t; scale = PACE; } c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
     if (s.end !== 'on') { await last1(s, c, live, { tgt, thru, soft: soft && i === key, plain, fault: !end, box: -court1(p, ad) }); if (!live() || end) return t; c = null; if (key >= 0) view = 'rally'; scale = PACE; continue; }
     let to = goals[i];
     if (tgt) {
@@ -360,7 +366,8 @@ async function rallying(live) {
 const stage = window.stage = {
   // 主人公。{ woman, side（左利きは -1）, size, age, noa・foe（子どものあいだの、ノアと相手の背） }
   me(m) { become(m); },
-  open({ surface: s, venue, foe, style, noa, top }) {
+  open({ surface: s, venue, foe, style, noa, top, ritual = '' }) {
+    habit = ritual;
     rivals(); H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
@@ -462,10 +469,8 @@ const stage = window.stage = {
     if (kind === 'ritual') {
       still.full = true; ball.hide(); const c = tossAt(H, false), spot = footing(H, 'serve', c); H.pos.copy(spot); H.goal = spot.clone(); H.mood = 'focus'; still.a = -.62 * H.hand; still.at = spot.clone(); view = 'drill'; guest('mother', false); R.root.visible = false;
       if (child && childOf('mother', ...child.slice(0, 2), { wear: 'kit', hair: 0x5a3a2e, eye: 0xb98a5e, shirt: 0xf2c14e, shorts: 0x2f5a7c, trim: 0xffffff, frame: 0x3f8fcb })) { young.root.visible = young.racket.visible = true; put(young, spot.x - 1.15 * H.hand, spot.z + .55, 0, 'carry', 'focus'); still.at.x -= .3 * H.hand; }
-      const hand = p => p.B.J_Bip_L_Hand.localToWorld(V(.085, -.03, 0));
       while (live()) {
-        for (const p of young ? [H, young] : [H]) p.swing(photo, 0); view = 'drill'; scale = 1; const t0 = T, len = STROKE[photo].at(-1)[0];
-        while (live() && T < t0 + len) { const u = (T - t0) / .62, h = hand(H); if (photo === 'pBounce' && u < 3) { const k = Math.abs((u % 1) * 2 - 1) ** 2; ball.hold(V(h.x, .06 + Math.max(0, h.y - .06) * k, h.z)); } else ball.hold(h); await until(T + .001); }
+        if (young) young.swing(photo, 0); view = 'drill'; await settle(photo, live);
         if (!live()) return; const t = T + 2.1; toss = { t0: t - .82, t1: t, c, s: 1 }; H.swing('serve', 2.1); H.mood = 'grit'; await until(t - .5); if (!live()) return; view = 'toss'; orbit = 0; scale = .6; await until(t); if (!live()) return;
         toss = null; fx.spark(c, 1.3); drive(c, V(2.2, .035, 5.6), .55, .5); scale = 1; await until(t + 1.1); if (!live()) return; ball.hide(); H.pos.copy(spot); H.goal = spot.clone(); H.speed = 0; snap = true;
       }
@@ -543,6 +548,7 @@ const stage = window.stage = {
     now = target = null; place(p === H ? spot : ready, p === H ? ready : spot); title(m.title, m.score); wait(1400).then(() => { if (live()) untitle(); });
     if (m.second) { const s1 = { mine: p === H, serve: true, end: 'net' }, at1 = await serveUp(p, m.ad, live); if (!live()) return; pop(p, 1); await last1(s1, at1, live, { plain: true, fault: true }); if (!live()) return; }
     if (serving) {
+      if (habit && !m.second) { await settle(habit, live); if (!live()) return; scale = PACE; }
       const hit = T + 2; ball.hide(); now = { c: tossAt(H, m.ad), hit, kind: 'serve', box: -far }; strike(H, 'serve', now.c, hit); H.gt = T + .3; toss = { t0: hit - .82, t1: hit, c: now.c, s: 1 };
       await until(hit - 1.1); if (!live()) return; view = 'serve'; await until(hit - .48);
     } else {

@@ -12,6 +12,7 @@ import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
 import 'match_screen.dart';
+import 'people_view.dart';
 import 'radar.dart';
 import 'stage.dart';
 import 'talk_view.dart';
@@ -38,7 +39,7 @@ Color _courtColor(Surface s) => switch (s) { Surface.hard => const Color(0xff0f4
 const _note = TextStyle(fontSize: 14, color: subColor, height: 1.45);
 
 /// 予定を決めるあいだにいる所。本拠地で練習を決めてから、大会へ向かう。
-enum _Place { home, practice, events, house, calendar }
+enum _Place { home, practice, events, house, calendar, book, town }
 
 /// 1年を進める画面。始め・予定・大会・年の終わりを [Season] の状態で切り替える。
 class SeasonScreen extends StatefulWidget {
@@ -125,7 +126,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
   @override
   Widget build(BuildContext context) {
     final s = _s;
-    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder);
+    dressAs(s?.me ?? Me(woman: _woman, lefty: _step > 2 && _hand == Hand.left), s?.exactAge ?? 9, cover: _cover, elder: s == null ? _elder : s.elder, kit: s?.kit);
     if (_cover) return _coverView(s);
     if (s == null) return _startView();
     if (s.lesson case final l?) {
@@ -171,10 +172,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
     if (s.run != null) return _runView(s);
     if (s.story != null) return _storyView(s);
     if (s.talk case final t?) return TalkView(s, key: ValueKey(t.id), onDone: (r) => _do(() => s.reply(r)));
+    if (s.letter != null) return LetterView(s, onDone: () => _do(s.readLetter));
     if (s.seeking) return _seekView(s);
     if (s.out > 0) return _outView(s);
     if (s.needsCare) return _careView(s);
-    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s, practice: _practice, effort: _effort, onBack: () => setState(() => _place = _Place.home)), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd) };
+    return switch (_place) { _Place.home => _homeView(s), _Place.practice => _practiceView(s), _Place.events => _eventView(s), _Place.calendar => CalendarView(s, practice: _practice, effort: _effort, onBack: () => setState(() => _place = _Place.home)), _Place.house => HouseView(s, onBack: () => setState(() => _place = _Place.home), change: _do, usd: _usd), _Place.book => NotebookView(s, onBack: () => setState(() => _place = _Place.home)), _Place.town => TownView(s, onBack: () => setState(() => _place = _Place.home)) };
   }
 
   // ---- 表紙と、始める前 ----
@@ -443,6 +445,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
 
   // ---- 14歳の終わりから、プロへ ----
 
+  Ritual _ritual = Ritual.bounce;
+
   /// 15歳の分かれ道で、見ているほう。
   Way _way = Way.school;
 
@@ -538,6 +542,25 @@ class _SeasonScreenState extends State<SeasonScreen> {
               for (final c in s.partners) _coachTile(c),
             ],
           ),
+        2 => poster(
+            key: const ValueKey('ritual'),
+            back: [
+              Backdrop(ritualScene(_ritual, s.me.nation.home, 0, 4), still: art('line')),
+              shade(.2),
+              sink(deepColor, .46, .8),
+            ],
+            top: Row(children: [
+              RoundBack(() => setState(() => _step = 1)),
+              const SizedBox(width: 12),
+              Flexible(child: Text(tr('サーブの前のしぐさ', 'Before every serve'), style: bold(17, Colors.white).copyWith(shadows: inkShadow))),
+            ]),
+            bottom: [
+              Text(tr('サーブの前に、必ずやること。\n一生、変わらない。', 'The one thing you do before every serve.\nIt will stay with you for life.'), style: bold(18, Colors.white).copyWith(height: 1.5)),
+              const SizedBox(height: 10),
+              for (final r in Ritual.values) Tile(title: '${r.label}', note: '${r.note}', selected: r == _ritual, onTap: () => setState(() => _ritual = r)),
+              NextButton(tr('これにする', 'This is mine'), () => setState(() => _step = 3)),
+            ],
+          ),
         _ => page(
             key: const ValueKey('goal'),
             banner: Scenery('win',
@@ -545,9 +568,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
             bottom: [
               NextButton(tr('プロになる', 'Turn pro'), () => _do(() {
                     s.turnPro(_coach, _goal);
+                    s.ritual = _ritual;
                     _step = 0;
                   })),
-              _back(1),
+              _back(2),
             ],
             children: [
               for (final g in Goal.values)
@@ -947,6 +971,19 @@ class _SeasonScreenState extends State<SeasonScreen> {
                         _place = _Place.house;
                       })),
                 _door(Icons.calendar_month, tr('1年', 'Year'), () => setState(() => _place = _Place.calendar)),
+              ])),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(spacing: 6, children: [
+                _door(Icons.menu_book, tr('手帳', 'People'), dot: s.bookSeen < factsKnown(s), () => _do(() {
+                      s.bookSeen = factsKnown(s);
+                      _place = _Place.book;
+                    })),
+                _door(Icons.storefront, tr('町', 'Town'), dot: s.townSeen != townOf(s).mark, () => _do(() {
+                      s.townSeen = townOf(s).mark;
+                      _place = _Place.town;
+                    })),
               ])),
             ),
           ]),
@@ -1660,7 +1697,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
     final m = s.newMatch(), r = s.run!, venue = venueOf(r.event, fans: s.memory?.loved ?? false);
     // 決勝を勝ったときだけ。毎試合では、顔が軽くなる
     final cheer = r.round == r.rounds - 1 ? cheerOf(s, venue, r.event.surface) : null;
-    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, cheer: cheer, onFinished: () => _do(() => s.play(m))));
+    final route = MaterialPageRoute<void>(builder: (_) => MatchScreen(m, venue: venue, ritual: s.ritual?.move, cheer: cheer, onFinished: () => _do(() => s.play(m))));
     setState(() => _playing = true);
     Navigator.of(context).push(route);
     route.completed.then((_) {

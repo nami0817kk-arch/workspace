@@ -62,7 +62,7 @@ class _RetireViewState extends State<RetireView> {
     // 写真の中では、その年の姿に戻る
     final s = widget.season, photo = _step > 0 && _step <= _album.length;
     if (_step > _album.length + 1) return AfterView(s, onDone: widget.onNew);
-    dressAs(s.me, photo ? _album[_step - 1].age.toDouble() : s.exactAge, elder: s.elder);
+    dressAs(s.me, photo ? _album[_step - 1].age.toDouble() : s.exactAge, elder: s.elder, kit: photo && _album[_step - 1].age < 18 ? null : s.kit);
     return _step == 0
         ? _farewell()
         : photo
