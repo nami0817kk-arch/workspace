@@ -544,3 +544,27 @@ def test_fast_grade_matches_the_step_by_step_formula(wide):
     for n in (0, 7):
         got = np.asarray(g(im, n)).astype(int)
         assert np.abs(got - _grade_step_by_step(g, im, n)).max() <= 1
+
+
+def test_zoom_crop_keeps_the_window_position():
+    """切り出しを cv2 に替えても、位置が元の Image.transform とずれない（なめらかな絵で 1/255 以内）。"""
+    import numpy as np
+    y, x = np.mgrid[0:1536, 0:864]
+    im = Image.fromarray(np.stack([x * 255 / 863, y * 255 / 1535, (x + y) * 255 / 2398], axis=2).astype("uint8"))
+    for box in ((0.0, 0.0, 864.0, 1536.0), (20.3, 41.7, 20.3 + 777.6, 41.7 + 1382.4)):
+        old = np.asarray(im.transform((S.W, S.H), Image.EXTENT, box, Image.BICUBIC)).astype(int)
+        new = np.asarray(S.zoom_crop(im, box)).astype(int)
+        assert np.abs(new - old)[8:-8, 8:-8].max() <= 1
+
+
+@pytest.mark.parametrize("alpha", [0.0, 0.37, 1.0])
+def test_over_equals_compositing_the_whole_layer(alpha):
+    """描いてある範囲だけ重ねても、全面を重ねたのと同じ絵。何も描いていない層でも落ちない。"""
+    base = Image.effect_noise((S.W, S.H), 80).convert("RGBA")
+    layer = Image.new("RGBA", (S.W, S.H), (0, 0, 0, 0))
+    S._over(base.copy(), layer, alpha)
+    layer.paste((255, 214, 0, 180), (100, 300, 500, 420))
+    a, b = base.copy(), base.copy()
+    a.alpha_composite(S._fade_layer(layer, alpha))
+    S._over(b, layer, alpha)
+    assert a.tobytes() == b.tobytes()

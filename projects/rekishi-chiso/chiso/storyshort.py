@@ -754,6 +754,18 @@ def cover_window(sw: float, sh: float, focus, zoom: float, dx: float = 0.0, dy: 
     return (cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2)
 
 
+def zoom_crop(im: Image.Image, box) -> Image.Image:
+    """元絵の窓 box（小数）を画面の大きさに引き伸ばす。
+    12-27：Image.transform（1コマ約0.3秒）から本編と同じ cv2 に替えた（約0.04秒）。補間の式が少し違い、見た目では分からない差が出る。"""
+    import cv2
+    import numpy as np
+    x0, y0, x1, y1 = box
+    kx, ky = (x1 - x0) / W, (y1 - y0) / H
+    m = np.array([[kx, 0, x0 + kx / 2 - 0.5], [0, ky, y0 + ky / 2 - 0.5]])          # 画素の中心どうしを合わせる
+    return Image.fromarray(cv2.warpAffine(np.asarray(im), m, (W, H), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP,
+                                          borderMode=cv2.BORDER_REPLICATE))
+
+
 def _fit_cell(im: Image.Image, cw: int, ch: int, focus=(0.5, 0.5)) -> Image.Image:
     """cw x ch の枠いっぱいに（はみ出す所は切る）。"""
     s = max(cw / im.width, ch / im.height)
@@ -902,6 +914,13 @@ def _fade_layer(layer: Image.Image, a: float) -> Image.Image:
         return layer
     r, g, b, al = layer.split()
     return Image.merge("RGBA", (r, g, b, al.point(lambda v: int(v * a))))
+
+
+def _over(img: Image.Image, layer: Image.Image, a: float = 1.0) -> None:
+    """画面と同じ大きさの透明な層を、描いてある範囲だけ重ねる（全面を重ねるのと同じ絵になる）。"""
+    box = layer.getbbox()
+    if box and a > 0:
+        img.alpha_composite(_fade_layer(layer.crop(box), a), box[:2])
 
 
 # --- 図解（見出し帯・年号カード・数の対比カード・列が増えるカード）-------------------------------
@@ -1415,7 +1434,7 @@ class Renderer:
         a, b = sp.start - FADE / 2, sp.end + FADE / 2
         z, dx, dy = motion(shot.get("move", "in"), (t - a) / (b - a), sp.zoom or shot.get("zoom", ZOOM), shot.get("ease", ""))
         box = cover_window(im.width, im.height, shot.get("focus", (0.5, 0.5)), z, dx, dy)
-        return self.grade(im.transform((W, H), Image.EXTENT, box, Image.BICUBIC), n)
+        return self.grade(zoom_crop(im, box), n)
 
     def _put(self, img: Image.Image, j: int, u: int, alpha: float) -> None:
         layers, pos = self.text[j]
@@ -1485,26 +1504,26 @@ class Renderer:
             dy = self.overlay.card_dy                     # 上の常時表示が大きい案では、カードを丸ごと下げる
             if dy:
                 lay = lay.crop((0, -dy, W, H - dy))
-            img.alpha_composite(_fade_layer(lay, a))
+            _over(img, lay, a)
         if self.header is not None and ramp > 0.002:
-            img.alpha_composite(_fade_layer(self.header, ramp))
+            _over(img, self.header, ramp)
         for lay, a in labels:
-            img.alpha_composite(_fade_layer(lay, a))
+            _over(img, lay, a)
         if self.now and ramp > 0.002:                    # 「いま」の札と年表のバー：図解カードが出ている間も消さない。語りが年・場所を言った瞬間に0.2秒で切り替わる
             j = max([i for i, x in enumerate(self.now) if x[0] <= t + 1e-9] or [0])
             e = _ease((t - self.now[j][0]) / 0.2) if j > 0 else 1.0
             cur, prv = self.now[j], self.now[j - 1] if j > 0 else None
             if prv is not None and e < 1.0:
-                img.alpha_composite(_fade_layer(prv[1], (1 - e) * ramp))
+                _over(img, prv[1], (1 - e) * ramp)
                 if self.bars:
-                    img.alpha_composite(_fade_layer(self.bars[prv[2]], (1 - e) * ramp))
-            img.alpha_composite(_fade_layer(cur[1], e * ramp))
+                    _over(img, self.bars[prv[2]], (1 - e) * ramp)
+            _over(img, cur[1], e * ramp)
             if self.bars:
-                img.alpha_composite(_fade_layer(self.bars[cur[2]], e * ramp))
+                _over(img, self.bars[cur[2]], e * ramp)
         for j, u, a in self.text_state(t):
             self._put(img, j, u, a)
         if t >= self.cta_start:
-            img.alpha_composite(self.cta)
+            _over(img, self.cta)
         return img.convert("RGB")
 
 
