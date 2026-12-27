@@ -564,6 +564,7 @@ class _AdsSectionState extends State<_AdsSection> {
       PurchaseOutcome.purchased => restore ? '購入を復元しました。' : 'ありがとうございます。購入が完了しました。',
       PurchaseOutcome.pending => '保護者の承認を待っています。承認されると届きます。',
       PurchaseOutcome.canceled => '',
+      PurchaseOutcome.notSaved => '', // 天才チケットだけの結果
       PurchaseOutcome.unavailable => restore ? '復元できる購入が見つかりませんでした。' : '今は購入できません。しばらくしてからもう一度どうぞ。',
       PurchaseOutcome.failed => restore ? '復元できませんでした。通信を確かめてください。' : '購入できませんでした。もう一度どうぞ。',
     };

@@ -17,7 +17,10 @@ import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_inte
 class FakeStoreKit extends InAppPurchasePlatform {
   final _stream = StreamController<List<PurchaseDetails>>.broadcast();
   bool available = true;
-  Set<String> known = {...PurchaseService.allIds};
+  Set<String> known = {
+    ...PurchaseService.allIds,
+    ...PurchaseService.ticketPacks.keys
+  };
   final List<String> buyCalls = [];
   final List<PurchaseDetails> completed = [];
   int restoreCalls = 0;
@@ -49,7 +52,12 @@ class FakeStoreKit extends InAppPurchasePlatform {
             id: id,
             title: id,
             description: '',
-            price: id == PurchaseService.removeAdsId ? '¥370' : '¥250',
+            price: switch (id) {
+              PurchaseService.removeAdsId => '¥370',
+              PurchaseService.legacyBoostId => '¥250',
+              'baseball_manager_genius_ticket_1' => '¥300',
+              _ => '¥800',
+            },
             rawPrice: id == PurchaseService.removeAdsId ? 370 : 250,
             currencyCode: 'JPY',
           ),
@@ -66,6 +74,11 @@ class FakeStoreKit extends InAppPurchasePlatform {
     onBuy?.call(id);
     return true;
   }
+
+  @override
+  Future<bool> buyConsumable(
+          {required PurchaseParam purchaseParam, bool autoConsume = true}) =>
+      buyNonConsumable(purchaseParam: purchaseParam);
 
   @override
   Future<void> completePurchase(PurchaseDetails purchase) async =>

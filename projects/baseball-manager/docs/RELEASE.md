@@ -1,7 +1,7 @@
 # 野球育成 — TestFlight で実機に出す手順
 
 2026-10-19 作成。ほかのアプリ(`projects/tenbin/docs/RELEASE.md` ほか)と同じ Apple のチームで出す。
-公開済み(広告と、買い切りの課金2つがある)。版上げは「4. ビルドして上げる」だけでよく、1〜3 は初回の記録。TestFlight へ上げる前と審査へ出す前は、毎回ユーザーに聞く。
+公開済み(広告と、買い切りの課金2つと、2.1.0 から消耗型の天才チケット2つがある)。版上げは「4. ビルドして上げる」だけでよく、1〜3 は初回の記録。TestFlight へ上げる前と審査へ出す前は、毎回ユーザーに聞く。
 
 - バンドルID: **`com.namiki.baseballManager`**(`ios/Runner.xcodeproj` に設定済み)
 - アプリ名(ホーム画面): 野球育成(`Info.plist` の `CFBundleDisplayName`)

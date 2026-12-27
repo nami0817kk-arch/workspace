@@ -75,6 +75,8 @@ class FakeStore implements PurchaseService {
   @override
   set onRevoked(Future<void> Function(String productId)? cb) => revoked = cb;
   @override
+  set onTicket(OnTicket? cb) {}
+  @override
   Future<void> initialize() async {}
   @override
   Future<bool> isAvailable() async => available;

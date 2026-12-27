@@ -135,3 +135,9 @@ List<Senpai> senpaiOf(List<HistoryEntry> h) => [
               case final s?)
             s,
     ];
+
+/// 二世の親にできる、殿堂の選手(結婚して引退した選手)。
+List<HistoryEntry> heirCandidatesOf(List<HistoryEntry> history) => [
+      for (final e in history)
+        if (e.snapshot?.married ?? false) e
+    ];

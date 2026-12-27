@@ -107,7 +107,8 @@ const _extraConflicts = <(Trait, Trait)>[
   (Trait.monster, Trait.earlyBloomer),
 ];
 
-bool _conflict(Trait a, Trait b) =>
+/// 一緒に持てない組か。
+bool traitsClash(Trait a, Trait b) =>
     _conflicts[a] == b ||
     _conflicts[b] == a ||
     _extraConflicts
@@ -119,7 +120,7 @@ bool canGain(Set<Trait> have, Trait t) =>
     (t.rare
         ? have.where((h) => h.rare).length < maxRareTraits
         : have.where((h) => !h.rare).length < maxTraits) &&
-    !have.any((h) => _conflict(h, t));
+    !have.any((h) => traitsClash(h, t));
 
 /// 持てるなら足した集合を、持てなければそのままを返す。
 Set<Trait> gain(Set<Trait> have, Trait t) =>

@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 疲れを取る動画を見たときの答え。
 enum RecoveryGate {
@@ -26,10 +27,13 @@ enum RecoveryGate {
 /// - 動画広告: 疲れがたまった年に1度、見ると疲れが大きく抜ける（任意）。読み込めていないときは出さない。
 /// - 広告を消す: 全画面広告が出なくなり、動画の特典も動画なしで使える。
 /// - 継承ブースト(2026-10-25): 買い切り。効き目は `legacyBoost` を見る側で。育成サポート・からだ守りは 2026-10-31 に不要と決めて外した。
+/// - 天才チケット(2026-12-27): 消耗型。残り枚数は [tickets]。広告や継承ポイントには何も効かない。
 class Monetization extends ChangeNotifier {
   Monetization(this._prefs, {AdService? ads, PurchaseService? store})
       : ads = ads ?? NoOpAdService(),
-        store = store ?? NoOpPurchaseService();
+        store = store ?? NoOpPurchaseService() {
+    tickets.addListener(notifyListeners);
+  }
 
   /// 全画面広告を出す間隔（年）。
   static const interstitialEvery = 4;
@@ -40,6 +44,12 @@ class Monetization extends ChangeNotifier {
   final SharedPreferences _prefs;
   final AdService ads;
   final PurchaseService store;
+
+  /// 天才チケットの残り。セーブではなく端末に置く(選手を始め直しても、データを消しても残る)。
+  late final tickets = Tickets(_prefs, key: 'baseball_genius_ticket_v1');
+
+  /// 天才チケットの入口を出すか(課金の無い Web 版では出さない)。
+  bool get sellsTickets => store is! NoOpPurchaseService;
 
   static const _adFreeKey = 'baseball_adFree';
   static const _yearsKey = 'baseball_yearsSinceAd';
@@ -78,6 +88,12 @@ class Monetization extends ChangeNotifier {
       final seen = _deliveries;
       if (await store.hasEntitlement(id) == true || seen != _deliveries) return;
       await _setOwned(id, false);
+    };
+    store.onTicket = (id, purchaseId, {required revoked}) async {
+      final n = PurchaseService.ticketPacks[id]!;
+      if (!revoked) return tickets.grant(n, purchaseId);
+      await tickets.revoke(n, purchaseId);
+      return false;
     };
     try {
       await store.initialize();
@@ -205,7 +221,10 @@ class Monetization extends ChangeNotifier {
   /// 商品を買う。届いた時点で onDelivered が特典を付けているが、念のためここでも立てる。
   Future<PurchaseOutcome> buyItem(String id) async {
     final r = await store.buy(id);
-    if (r == PurchaseOutcome.purchased) await _setOwned(id, true);
+    // チケットの枚数を増やすのは、取引の番号が分かる onTicket だけ
+    if (r == PurchaseOutcome.purchased && PurchaseService.allIds.contains(id)) {
+      await _setOwned(id, true);
+    }
     return r;
   }
 
