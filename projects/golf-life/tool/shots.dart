@@ -10,6 +10,8 @@ import 'package:golf_life/game/life.dart';
 import 'package:golf_life/life_screen.dart';
 import 'package:golf_life/main.dart';
 import 'package:golf_life/name.dart';
+import 'package:golf_life/save.dart';
+import 'package:golf_life/shelf_screen.dart';
 
 void main() {
   final girl = Platform.environment['GIRL'] == '1', lose = Platform.environment['LOSE'] == '1';
@@ -65,5 +67,13 @@ void main() {
       }
     }
     await shot('end', LifeScreen(l));
+    Save.records
+      ..past(l)
+      ..drive = 268
+      ..near = 0.4
+      ..drills['near'] = 21.4
+      ..courses.addAll({0: 1, 8: -2});
+    await shot('records', const RecordScreen());
+    await shot('practice', PracticeScreen(l));
   });
 }

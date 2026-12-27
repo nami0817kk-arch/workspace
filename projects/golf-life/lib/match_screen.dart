@@ -15,8 +15,11 @@ import 'theme.dart';
 ///
 /// 1試合ごとに作って閉じる。使い回すと、前の試合の時計や音が残る。
 class MatchScreen extends StatefulWidget {
-  const MatchScreen(this.life, {super.key});
+  const MatchScreen(this.life, {super.key, this.drill});
   final Life life;
+
+  /// 練習場の種目（[Life.drill]）。null なら大会。
+  final String? drill;
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -62,7 +65,7 @@ class _MatchScreenState extends State<MatchScreen> {
     switch (m['kind']) {
       case 'ready':
         _limit?.cancel();
-        _web!.runJavaScript('golf.play(${jsonEncode({...life.match(), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
+        _web!.runJavaScript('golf.play(${jsonEncode({...widget.drill == null ? life.match() : life.drill(widget.drill!), 'best': Save.records.best(life.now.holes.first ~/ 3, widget.drill), 'quiet': Save.quiet.value, 'bottom': MediaQuery.paddingOf(context).bottom})})');
         setState(() {
           _ready = true;
           _failed = false;
@@ -72,9 +75,15 @@ class _MatchScreenState extends State<MatchScreen> {
       case 'hole':
         life.hole(m);
         Save.update(life);
+        Save.keep(() => Save.records.hole(m));
       case 'done':
         life.finish(m['place'] as int, m['champ'] as int);
         Save.update(life);
+        Save.keep(() => Save.records.cup(life, m['over'] as int?));
+        Navigator.of(context).pop();
+      case 'drill':
+        Save.keep(() => Save.records.drill(widget.drill!, (m['sum'] as num).toDouble()));
+      case 'quit':
         Navigator.of(context).pop();
     }
   }
@@ -91,7 +100,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) => Scaffold(
         body: Column(children: [
           StatusBar(
-            [cupNames[widget.life.year], placeNames[widget.life.now.holes.first ~/ 3]],
+            widget.drill == null ? [cupNames[widget.life.year], placeNames[widget.life.now.holes.first ~/ 3]] : [practiceLabel, drillTexts[widget.drill]!.$1],
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(

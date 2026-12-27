@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'life_screen.dart';
 import 'name.dart';
 import 'save.dart';
+import 'shelf_screen.dart';
 import 'sound.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -110,6 +111,15 @@ class TitleScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
+              Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 10, children: [
+                for (final (label, make) in [(practiceLabel, () => PracticeScreen(Save.read())), (recordsLabel, () => const RecordScreen())])
+                  TextButton(
+                    style: TextButton.styleFrom(backgroundColor: card.withValues(alpha: .88), foregroundColor: ink, minimumSize: const Size(128, 44)),
+                    onPressed: () => _open(context, make()),
+                    child: Text(label, style: bold(15)),
+                  ),
+              ]),
+              const SizedBox(height: 6),
               Text(prototypeNote, style: small.copyWith(color: ink)),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 ValueListenableBuilder(

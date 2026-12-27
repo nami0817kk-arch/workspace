@@ -98,6 +98,24 @@ const continueLabel = '次へ';
 const giftTitle = 'クラブを1本もらえる', giftText = '勝った人だけの、ごほうび。どちらにする？';
 String growTitle(String name) => '$nameが伸びた';
 const growText = 'この大会で、いちばん良かったこと';
+String growUntil(int age) => 'その日の手ごたえを忘れずに、$age歳まで打ち続けた';
+
+// 練習場と記録
+const practiceLabel = '練習場', recordsLabel = '記録';
+const practiceText = '5球打って、旗までの残りを足す。少ないほど上手い。';
+/// 種目ごとの、名前と説明。
+const drillTexts = {
+  'near': ('旗に寄せる', '短い芝から。1球ごとに遠くなる'),
+  'out': ('深い芝と砂から出す', '芝に埋まった球と、砂の「目玉」'),
+};
+String drillBest(double? sum) => sum == null ? 'まだ打っていない' : '自己ベスト　合計${sum.toStringAsFixed(1)}ヤード';
+const shelfHeading = 'カップの棚', bestHeading = '自己ベスト', courseHeading = 'コースごとの、いちばん良い3ホール';
+const bestTexts = ['いちばん飛んだ1打', 'いちばん寄った1打'];
+String yardsLabel(num yards) => '$yardsヤード';
+const directIn = '直接、入った';
+const notYet = 'まだ無い';
+String overLabel(int over) => over > 0 ? '+$over' : over < 0 ? '−${-over}' : 'パーと同じ';
+String cupsBy(String name, int times) => times > 1 ? '$name　$times回' : name;
 /// 力ごとの、大会で良かったことの数。
 const dayTexts = ['遠くへ飛ばして、道に残した', '会心の当たり', '旗のそばに寄せた'];
 String times(int n) => '$n回';
@@ -249,7 +267,7 @@ String say(String text, bool female) => female ? girlWords.entries.fold(text, (t
 // 高校卒業
 const endTitle = '高校卒業';
 String endText(int wins, int won, int lost) =>
-    '${wins >= 7 ? '校舎の裏の打席を、最後に掃除した。壁の板に、小さく名前が残っている。' : wins >= 4 ? '校舎の裏の打席を、最後に掃除した。負けた日の球も、勝った日の球も、ここで打った。' : '校舎の裏の打席を、最後に掃除した。負けた日のことばかり、よく覚えている。それでも、やめなかった。'}'
+    '${wins >= 4 ? '校舎の裏の打席を、最後に掃除した。壁の板に、小さく名前が残っている。' : wins >= 2 ? '校舎の裏の打席を、最後に掃除した。負けた日の球も、勝った日の球も、ここで打った。' : '校舎の裏の打席を、最後に掃除した。負けた日のことばかり、よく覚えている。それでも、やめなかった。'}'
     '\n\n${won > lost ? '「勝ち越したまま、行くのか」と氷室が言った。\n「追いついてみれば」' : won == lost ? '「引き分けだな」と氷室が言った。\n「続きは、プロで」' : '「追いついてみろ」と氷室が言った。\n「すぐに」'}';
 String endWins(int wins, int all) => '$all回の大会で、$wins回優勝';
 String endPerfect(int perfect, int shots) => '$shots打のうち、会心は$perfect打';
