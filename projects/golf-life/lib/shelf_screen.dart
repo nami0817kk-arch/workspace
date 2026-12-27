@@ -25,7 +25,7 @@ Widget _frame(BuildContext context, String name, String art, List<Widget> body) 
 class PracticeScreen extends StatefulWidget {
   const PracticeScreen(this.life, {super.key});
 
-  /// 人生がまだ無ければ null。10歳の力で打つ。
+  /// 人生がまだ無ければ null。16歳の力で打つ。
   final Life? life;
 
   @override
