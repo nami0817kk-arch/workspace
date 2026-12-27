@@ -594,6 +594,8 @@ void main() {
           await tap('arm-go');
           expect(find.byKey(const ValueKey('arm-err')), findsOneWidget);
           await t.enterText(find.byKey(const ValueKey('arm-name')), 'Ken Mori');
+          await t.pump();
+          expect(find.byKey(const ValueKey('arm-err')), findsNothing, reason: '名前を直したのに赤字が残る');
           await tap('arm-sex-f');
           await tap('arm-face-ea_7');
           await tap('arm-trait-eye');
