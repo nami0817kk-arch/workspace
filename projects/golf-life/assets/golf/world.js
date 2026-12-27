@@ -33,6 +33,8 @@ function paintGround() {
   // ティー。角の丸い台に、縦の刈り目と、少し長い芝のふち
   const mat = (g, k, e) => { g.beginPath(); g.roundRect((-5 - e - LAND.x0) * k, (LAND.f1 - 5.4 - e) * k, (10 + e * 2) * k, (15 + e * 2) * k, (2.6 + e) * k); };
   mat(g, PX, 1.1); g.fillStyle = L.fringe ?? '#4f7a33'; g.fill(); g.save(); mat(g, PX, 0); g.clip(); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#6f9443' : '#8cad57'; g.fillRect(X(-5 + i * 10 / 6), F(6), 10 / 6 * PX + 1, 17 * PX); } g.restore();
+  // 木の根もとは暗い
+  { const [c, k] = paper(64, 64), h = k.createRadialGradient(32, 32, 0, 32, 32, 32); h.addColorStop(0, 'rgba(14,30,12,.62)'); h.addColorStop(.45, 'rgba(14,30,12,.36)'); h.addColorStop(1, 'rgba(14,30,12,0)'); k.fillStyle = h; k.fillRect(0, 0, 64, 64); g.globalAlpha = L.roof ? .45 : 1; for (const t of TREES) { const R = t.s * (t.pine ? 2.3 : 3.2) * PX; g.drawImage(c, X(t.x) - R, F(t.f) - R, R * 2, R * 2); } g.globalAlpha = 1; }
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
   for (const [w, c] of [[ROAD_W + 5, '#700'], [ROAD_W, '#000']]) { kg.strokeStyle = c; kg.lineWidth = w * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
@@ -66,16 +68,36 @@ function buildTrees() {
   if (!L.palm) for (const c of HOLE.coves ?? []) for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283 + q() * .1, k = wob(c, a) * (1 + q() * .09), x = c.x + cos(a) * c.rx * k, f = c.f + sin(a) * c.rf * k; if (x < LAND.x0 + 8 || x > LAND.x1 - 8 || f > LAND.f1 - 8 || away(x, f) < ROAD_W / 2 + 7 || rad(GREEN, x, f) < 1.6) continue; const s = slope(x, f); rock('crag', x, f, .42 + q() * .5, atan2(s[1], s[0]) + PI / 2, 1.1); }
   for (const l of HOLE.lakes) for (let i = 0, n = l.run ? 420 : 46; i < n; i++) { const a = i / n * 6.283 + q() * .1, k = wob(l, a), x = l.x + cos(a) * l.rx * k * 1.03, f = l.f + sin(a) * l.rf * k * 1.03, y = height(x, f); if (!inLand(x, f) || away(x, f) < ROAD_W / 2 + 5 || rad(GREEN, x, f) < 1.5 || y > SEA + 2.4) continue; if (q() < (l.run ? .22 : .5)) rock('stone', x, f, .8 + q() * 1.7, q() * 6.3); else plant1('reed', x, y, f, 1.3 + q()); }
   for (let i = 0; i < 260; i++) { const x = lerp(LAND.x0 + 4, LAND.x1 - 4, q()), f = lerp(6, LAND.f1 - 5, q()), y = height(x, f), s = slope(x, f); if (away(x, f) < ROAD_W / 2 + 12 || rad(GREEN, x, f) < 1.9 || y < SEA || SANDS.some(b => rad(b, x, f) < 1.5)) continue; if (y < SEA + 1.3 && rocks.crag.length < 14) rock('crag', x, f, .35 + q() * .3, atan2(s[1], s[0]) + PI / 2, 1.2); else if (i % 4 === 0) rock('stone', x, f, .4 + q() * 1.1, q() * 6.3); }
-  growPlants(); setRocks();
   // 町のコースは、まわりに家が並ぶ
-  const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#a8503c', '#4f6f8f', '#7a6250', '#55796a'], homes = [], snowy = L.roof;
+  const r = rngOf(21), wall = ['#f3ead8', '#e9dcc4', '#dfe6e8', '#f0e0d0'], roof = ['#b0563f', '#56789a', '#866c58', '#5c8272'], homes = [], snowy = L.roof;
   for (let i = 0; i < 900 && homes.length < L.homes; i++) {
     const x = lerp(LAND.x0 + 9, LAND.x1 - 9, r()), f = lerp(5, LAND.f1 - 9, r()), e = min(x - LAND.x0, LAND.x1 - x, LAND.f1 - f);
     if (e > 24 || TREES.some(t => hypot(t.x - x, t.f - f) < 6) || homes.some(h => hypot(h[0] - x, h[1] - f) < 15)) continue;
-    homes.push([x, f]); const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(9, 5, 7), lam(snowy ? '#7a5a40' : wall[i % 4])), b = new T.Mesh(new T.ConeGeometry(7.4, 3.6, 4), lam(snowy ?? roof[(i >> 2) % 4]));
-    a.position.y = 1.6; b.position.y = 5.8; b.rotation.y = PI / 4; b.scale.z = .82; g.add(a, b); for (const s of [-2.4, 2.4]) { const w = new T.Mesh(new T.PlaneGeometry(1.7, 1.6), snowy ? new T.MeshBasicMaterial({ color: '#ffd68a' }) : lam('#6f94ab')); w.position.set(s, 2.2, 3.52); g.add(w); }
-    g.position.copy(V(x, height(x, f), f)); g.castTree = true; hole.add(g);
+    homes.push([x, f, i]);
   }
+  if (homes.length) setHomes(homes.map(([x, f, i]) => [x, f, snowy ? '#8a6748' : wall[i % 4], snowy ?? roof[(i >> 2) % 4], atan2(roadX(f) - x, 60) * -.5]), !!snowy);
+  // 土地のへりの林。見えるだけで、球の道からは遠い
+  if (!L.palm) for (let i = 0; i < 420; i++) { const s = q(), e = 3 + q() * 24, x = s < .25 ? LAND.x0 + e : s < .5 ? LAND.x1 - e : lerp(LAND.x0, LAND.x1, q()), f = s < .5 ? lerp(30, LAND.f1, q()) : LAND.f1 - e, y = height(x, f), pine = q() < L.pine, c = q(); if (y < SEA + 1.4 || away(x, f) < ROAD_W / 2 + 20 || rad(GREEN, x, f) < 2.6 || homes.some(h => hypot(h[0] - x, h[1] - f) < 9) || TREES.some(t => hypot(t.x - x, t.f - f) < 3)) continue; plant1((pine ? 'fir' : 'oak') + floor(c * 2.999), x, y, f, (.75 + q() * .5) * (pine ? 10.5 : 7.4), L.tint ? L.oak[floor(q() * 4)] : '#fff', (pine ? L.fir : L.tint) ?? 0); }
+  growPlants(); setRocks();
+}
+
+/* ---------- 家。同じ形を、壁と屋根の色を変えて並べる ---------- */
+const homeParts = (() => {
+  const wall = [], roof = [], trim = [], glass = [], put = (to, g, x, y, z, rx = 0, color = '#fff') => { g = g.index ? g.toNonIndexed() : g; g.rotateX(rx).translate(x, y, z); to.push([g, new T.Color(color)]); return g; }, box = (...a) => new T.BoxGeometry(...a);
+  const gable = (w, h, up, d) => { const p = new T.Shape(); p.moveTo(-w / 2, 0); p.lineTo(w / 2, 0); p.lineTo(w / 2, h); p.lineTo(0, h + up); p.lineTo(-w / 2, h); return new T.ExtrudeGeometry(p, { depth: d, bevelEnabled: false }); };
+  const cover = (w, h, up, d, turn, x, z) => { for (const s of [-1, 1]) { const l = hypot(w / 2, up) + .6, a = atan2(up, w / 2), g = box(l, .22, d + 1); g.translate(-l / 2, 0, 0).rotateZ(a).translate(0, h + up + .12, 0); if (s < 0) g.rotateY(PI); put(roof, g.rotateY(turn), x, 0, z); } };
+  put(wall, gable(7, 4.2, 2.5, 9).translate(0, 0, -4.5).rotateY(PI / 2), 0, 0, 0); cover(7, 4.2, 2.5, 9, PI / 2, 0, 0);
+  put(wall, gable(3.6, 3.4, 1.6, 2.2), -2.2, 0, 3.2); cover(3.6, 3.4, 1.6, 2.2, 0, -2.2, 4.2);
+  put(trim, box(9.3, .9, 7.3), 0, -.35, 0, 0, '#8b867c'); put(trim, box(3.8, .9, 2.3), -2.2, -.35, 4.35, 0, '#8b867c'); put(trim, box(.95, 2.6, .95), 2.6, 6.4, -1.2, 0, '#9a6552'); put(trim, box(1.15, .25, 1.15), 2.6, 7.7, -1.2, 0, '#d8d2c6');
+  put(trim, box(1.25, 2.2, .12), -2.2, 1.15, 5.44, 0, '#6d4a32'); put(trim, box(1.5, .14, .5), -2.2, 2.4, 5.6, 0, '#f6f2e8');
+  const window = (x, y, z, w, h, side = 0) => { const f = (a, b, c, dx, dy, dz) => side ? [box(c, b, a), x + dz * side, y + dy, z + dx] : [box(a, b, c), x + dx, y + dy, z + dz]; let [g, ...p] = f(w, h, .08, 0, 0, .04); put(glass, g, ...p); for (const [a, b, dx, dy] of [[w + .3, .16, 0, h / 2], [w + .3, .16, 0, -h / 2], [.16, h, -w / 2, 0], [.16, h, w / 2, 0], [.08, h, 0, 0], [w, .08, 0, 0]]) { [g, ...p] = f(a, b, .16, dx, dy, .06); put(trim, g, ...p, 0, '#fbf8f0'); } };
+  window(1.4, 2.2, 3.5, 1.7, 1.5); window(3.4, 2.2, 3.5, 1.1, 1.5); for (const s of [-1, 1]) for (const z of [-1.7, 1.5]) window(4.5 * s, 2.3, z, 1.2, 1.4, s);
+  const join = list => { const n = list.reduce((a, [g]) => a + g.attributes.position.count, 0), P = new Float32Array(n * 3), N = P.slice(), C = P.slice(), U = new Float32Array(n * 2); let o = 0; for (const [g, c] of list) { const k = g.attributes.position.count; P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); U.set(g.attributes.uv.array, o * 2); for (let i = 0; i < k; i++) c.toArray(C, (o + i) * 3); o += k; } const g = new T.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['uv', U, 2]]) g.setAttribute(k, new T.BufferAttribute(a, z)); return g; };
+  const [tc, tg] = paper(64, 128); tg.fillStyle = '#fff'; tg.fillRect(0, 0, 64, 128); for (let i = 0; i < 16; i++) { tg.fillStyle = `rgba(0,0,0,${i % 2 ? .05 : .14})`; tg.fillRect(i * 4, 0, 4, 128); tg.fillStyle = 'rgba(0,0,0,.3)'; tg.fillRect(i * 4, 0, 1, 128); } for (let y = 0; y < 128; y += 8) { tg.fillStyle = 'rgba(0,0,0,.1)'; tg.fillRect((y / 8 % 2) * 4, y, 64, 1); } const tile = new T.CanvasTexture(tc); tile.colorSpace = T.SRGBColorSpace; tile.anisotropy = 8;
+  return [[join(wall), lam('#fff')], [join(roof), lam('#fff', { map: tile })], [join(trim), lam('#fff', { vertexColors: true })], [join(glass), lam('#5f8299', { emissive: '#1c2c38' })]];
+})(), lampGlass = lam('#ffd68a', { emissive: '#ffb957' });
+function setHomes(list, lit) {
+  const o = new T.Object3D(), c = new T.Color(); homeParts.forEach(([g, m], k) => { const h = new T.InstancedMesh(g, k === 3 && lit ? lampGlass : m, list.length); list.forEach(([x, f, w, r, a], i) => { o.position.set(x, height(x, f) - .2, -f); o.rotation.y = a; o.updateMatrix(); h.setMatrixAt(i, o.matrix); if (k < 2) h.setColorAt(i, c.set(k ? r : w)); }); h.computeBoundingSphere(); h.userData.shared = true; hole.add(h); });
 }
 
 /* ---------- 旗・球・印 ---------- */
@@ -104,17 +126,17 @@ ring.rotation.x = -PI / 2; ring.renderOrder = 5; beam.position.y = 13; aimG.add(
 const arc = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(90), 3)), new T.PointsMaterial({ color: '#fff', size: 4, sizeAttenuation: false, transparent: true, opacity: .9 })); arc.frustumCulled = false; arc.visible = false; scene.add(arc);
 
 // 球の尾。カメラに向いた帯
-const TAIL = 46, tailG = new T.BufferGeometry(), tailP = new Float32Array(TAIL * 6), tailC = new Float32Array(TAIL * 8);
-{ const ix = []; for (let i = 0; i < TAIL - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); tailG.setIndex(ix); tailG.setAttribute('position', new T.BufferAttribute(tailP, 3)); tailG.setAttribute('color', new T.BufferAttribute(tailC, 4)); }
-const tail = new T.Mesh(tailG, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false, fog: false })); tail.frustumCulled = false; scene.add(tail);
+const TAIL = 46, tailG = new T.BufferGeometry(), tailP = new Float32Array(TAIL * 9), tailC = new Float32Array(TAIL * 12);
+{ const ix = []; for (let i = 0; i < TAIL - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } tailG.setIndex(ix); tailG.setAttribute('position', new T.BufferAttribute(tailP, 3)); tailG.setAttribute('color', new T.BufferAttribute(tailC, 4)); }
+const tail = new T.Mesh(tailG, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, side: T.DoubleSide, depthWrite: false, fog: false, blending: T.AdditiveBlending })); tail.frustumCulled = false; scene.add(tail);
 let tailPts = [], tailColor = new T.Color('#fff');
 function drawTail() {
   const a = new T.Vector3(), b = new T.Vector3(), n = tailPts.length;
   for (let i = 0; i < TAIL; i++) {
     const p = tailPts[min(i, n - 1)] ?? ball.position, q = tailPts[min(i + 1, n - 1)] ?? p, k = n ? i / n : 0;
-    a.subVectors(q, p); b.subVectors(cam.position, p); const w = b.length() * .0062 * k; a.cross(b).normalize().multiplyScalar(w);
-    tailP.set([p.x + a.x, p.y + a.y, p.z + a.z, p.x - a.x, p.y - a.y, p.z - a.z], i * 6);
-    const o = i >= n ? 0 : k * .85; tailC.set([tailColor.r, tailColor.g, tailColor.b, o, tailColor.r, tailColor.g, tailColor.b, o], i * 8);
+    a.subVectors(q, p); b.subVectors(cam.position, p); const w = b.length() * .0075 * k ** .8; a.cross(b).normalize().multiplyScalar(w);
+    tailP.set([p.x + a.x, p.y + a.y, p.z + a.z, p.x, p.y, p.z, p.x - a.x, p.y - a.y, p.z - a.z], i * 9);
+    const o = i >= n ? 0 : k ** 1.5 * .8, c = tailColor, m = k * .55; tailC.set([c.r, c.g, c.b, 0, lerp(c.r, 1, m), lerp(c.g, 1, m), lerp(c.b, 1, m), o, c.r, c.g, c.b, 0], i * 12); // 芯は明るく、ふちは消える
   }
   tailG.attributes.position.needsUpdate = tailG.attributes.color.needsUpdate = true;
 }
@@ -125,6 +147,12 @@ const halo = new T.Sprite(new T.SpriteMaterial({ map: light([[0, 1], [.12, .8], 
 wave.visible = false; wave.t = 1; scene.add(wave);
 function shock(x, f, color) { wave.t = 0; wave.material.color.set(color); wave.position.set(x, height(x, f) + .06, -f); }
 function moveWave(dt) { wave.t += dt / .5; wave.visible = wave.t < 1; if (!wave.visible) return; const k = 1 - (1 - wave.t) ** 3; wave.scale.setScalar(.2 + k * 3.4); wave.material.opacity = (1 - wave.t) * .9; }
+// 足と球のすぐ下の、濃い影。[人の左右の足, 待つ人の左右の足, 球]
+const pads = Array.from({ length: 5 }, () => { const m = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: light([[0, 1], [.35, .62], [1, 0]]), color: '#0b1c0e', transparent: true, opacity: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.renderOrder = 1; scene.add(m); return m; });
+function movePads() {
+  [[man, main], [peer, peer.body]].forEach(([g, B], i) => ['footL', 'footR'].forEach((n, k) => { const p = pads[i * 2 + k]; p.visible = g.visible && !!B; if (!p.visible) return; B.bone[n].getWorldPosition(tmp.position); const { x, y, z } = tmp.position, h = height(x, -z), up = clamp((y - h) * 2.2 - .15, 0, 1); p.position.set(x, h + .025, z); p.scale.setScalar(.5 + up * .3); p.material.opacity = .62 * (1 - up); }));
+  const p = pads[4], b = ball.position, r = ball.scale.x * .075, h = height(b.x, -b.z), up = clamp((b.y - h - r) / (r * 4), 0, 1); p.visible = up < 1; p.position.set(b.x, h + .02, b.z); p.scale.setScalar(r * 3.4); p.material.opacity = .7 * (1 - up);
+}
 // はじける粒
 const bits = []; const bitGeo = new T.SphereGeometry(1, 6, 5), mats = {};
 function burst(x, y, f, color, n, speed, size, up = 1) {
@@ -138,12 +166,14 @@ function buildGrid() {
   grid = new T.Group(); grid.visible = false; hole.add(grid); beadAt = [];
   const v = [], put = (x, f) => v.push(x, height(x, f) + .035, -f), ok = (x, f) => rad(GREEN, x, f) < .99;
   for (let i = -20; i <= 20; i += 1.5) for (let j = -20; j < 20; j += .5) for (const [x, f, x2, f2] of [[i, j, i, j + .5], [j, i, j + .5, i]]) { const a = GREEN.x + x, b = GREEN.f + f, c = GREEN.x + x2, d = GREEN.f + f2; if (ok(a, b) && ok(c, d)) { put(a, b); put(c, d); } }
-  grid.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)), new T.LineBasicMaterial({ color: '#fff', transparent: true, opacity: .34 })));
+  const ys = v.filter((_, i) => i % 3 === 1), lo = min(...ys), hi = max(...ys, lo + .3), low = new T.Color('#4fb4ff'), mid = new T.Color('#ffffff'), top = new T.Color('#ffb347'), hue = ys.flatMap(y => { const k = (y - lo) / (hi - lo) * 2 - 1; return mid.clone().lerp(k < 0 ? low : top, abs(k) * .9).toArray(); }); // 低い所は青、高い所は橙
+  grid.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)).setAttribute('color', new T.Float32BufferAttribute(hue, 3)), new T.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .5 })));
   for (let i = -19.5; i <= 20; i += 1.5) for (let j = -19.5; j <= 20; j += 1.5) { const x = GREEN.x + i, f = GREEN.f + j; if (ok(x, f)) { const s = slope(x, f); beadAt.push([x, f, -s[0], -s[1]]); } }
-  beads = new T.InstancedMesh(new T.SphereGeometry(.045, 12, 8), new T.MeshBasicMaterial({ color: '#1583f0' }), beadAt.length); beads.frustumCulled = false; grid.add(beads);
+  beads = new T.InstancedMesh(new T.SphereGeometry(.05, 12, 8), new T.MeshBasicMaterial({ color: '#1583f0' }), beadAt.length); beads.frustumCulled = false; grid.add(beads);
 }
 const tmp = new T.Object3D();
-function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; tmp.position.set(X, height(X, F) + .06, -F); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
+// 粒は、坂が急なほど長い筋になる
+function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; const u = sin((k + .7) / 1.4 * PI) ** .6; tmp.position.set(X, height(X, F) + .05, -F); tmp.rotation.y = -atan2(sx, sf); tmp.scale.set(u * .75, u * .5, u * (1 + min(1.8, s * 26))); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
 
 /* ---------- 地図 ---------- */
 const mapC = $('map').getContext('2d'); let MK = 1, mapBase;
@@ -160,7 +190,7 @@ function buildMap() {
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
-  setHole(i); hillTone.value.set(HOLE.look.hill); inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look.peaks; setDrift(HOLE.look.drift); LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
+  setHole(i); hillTone.value.set(HOLE.look.hill); land.snow.value = +!!HOLE.look.roof; inland.value = HOLE.look.edge > 0 ? 1 : 0; peaks.value = HOLE.look.peaks; setDrift(HOLE.look.drift); LW = LAND.x1 - LAND.x0; LF = LAND.f1 - LAND.f0;
   scene.remove(hole); hole.traverse(o => { if (o.userData.shared) return o.dispose(); o.geometry?.dispose(); if (o.material && !o.userData.keep) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } o.dispose?.(); });
   hole = new T.Group(); scene.add(hole); paintGround(); buildGround(); setProps(i); buildTrees(); bakeShade(); buildGrid(); buildMap();
   for (const x of [-2.6, 2.6]) { const m = new T.Mesh(new T.SphereGeometry(.13, 12, 8), lam('#e5402f')); m.position.copy(V(x, height(x, .4) + .1, .4)); m.castShadow = true; hole.add(m); }

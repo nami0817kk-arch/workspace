@@ -8,17 +8,26 @@ const Y1 = v(0, 1, 0), Z1 = v(0, 0, 1), basis = (d, p) => { const y = d.clone().
 
 /* ---------- 体。男女とも、絵1枚・布と肌1回・顔の上に重ねるもの1回で描く ---------- */
 const newTint = () => ({ value: [new T.Color('#fff'), new T.Color(), new T.Color(), new T.Color('#f4f6f8')] }); // 絵のまま、シャツ、髪、手袋
+// 服のしわ。形は、立ち姿のときの場所で決めるので、動いてもずれない
+const CLOTH = `uniform vec3 tint[4], sunDir; uniform float waist; flat varying float vPart; varying vec3 vB;
+  float folds(vec3 p) { float a = atan(p.z, p.x + .02), w = sin(p.y * 7. + a * 2.) * 1.6, low = p.y < waist ? 1. : .35 + .65 * smoothstep(waist + .34, waist, p.y); return (sin(p.y * 46. + a * 3. + w) * .5 + sin(p.y * 27. - a * 5. + w * 1.7) * .7 + sin(a * 9. + p.y * 11.) * .5) * low; }
+  vec3 crease(vec3 n, vec3 at) { float h = folds(vB) * .0036; vec3 X = dFdx(at), Y = dFdy(at), a = cross(Y, n), b = cross(n, X); float d = dot(X, a); return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b)); }
+`;
 const skinMat = (map, over, tint) => { const m = new T.MeshLambertMaterial(over ? { map, transparent: true, depthWrite: false, side: T.DoubleSide } : { map, alphaTest: .5, side: T.DoubleSide }); m.onBeforeCompile = s => {
-  s.uniforms.tint = tint; s.uniforms.sunDir = sunDir; s.vertexShader = 'attribute float part; flat varying float vPart;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;');
-  s.fragmentShader = 'uniform vec3 tint[4], sunDir; flat varying float vPart;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nint K = int(vPart + .5); if (K == 3) diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.35))); diffuseColor.rgb *= tint[K];')
+  s.uniforms.tint = tint; s.uniforms.sunDir = sunDir; s.uniforms.waist = tint.waist; s.vertexShader = 'attribute float part; flat varying float vPart; varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vB = position;');
+  s.fragmentShader = CLOTH + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nint K = int(vPart + .5); if (K == 3) diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.35))); diffuseColor.rgb *= tint[K]; bool cloth = K == 1 || (K == 0 && vB.y < waist);')
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (cloth) normal = crease(normal, -vViewPosition);')
     .replace('#include <opaque_fragment>', `vec3 E = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(sunDir, 0.)).xyz), Hv = normalize(E + Lv); float ndl = dot(normal, Lv), rim = pow(1. - max(dot(E, normal), 0.), 3.);
-    outgoingLight = mix(outgoingLight, diffuseColor.rgb * (K == 0 ? vec3(1.02, .80, .74) : vec3(.80, .82, .92)), K == 0 ? .46 : .24); // 影の側を、暗くしすぎず暖かく
-    outgoingLight += diffuseColor.rgb * rim * vec3(.34, .40, .48);
-    if (K == 0) outgoingLight += diffuseColor.rgb * vec3(.20, .07, .04) * smoothstep(-.5, .1, ndl) * smoothstep(.6, .05, ndl);
-    else if (K == 2) { vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), tg = normalize(up - normal * dot(up, normal) + 1e-4); float th = dot(tg, Hv); outgoingLight += (diffuseColor.rgb * 1.5 + .04) * pow(sqrt(max(0., 1. - th * th)), 60.) * smoothstep(0., .5, ndl) * .6; }\n#include <opaque_fragment>`);
+    outgoingLight = mix(outgoingLight, diffuseColor.rgb * (K == 0 && !cloth ? vec3(1.02, .80, .74) : vec3(.80, .82, .92)), K == 0 && !cloth ? .46 : .24); // 影の側を、暗くしすぎず暖かく
+    vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); outgoingLight *= mix(cloth ? .62 : .8, 1., smoothstep(-.85, .25, dot(normal, up))); // 下を向いた面は、地面に近いぶん暗い
+    outgoingLight += diffuseColor.rgb * rim * mix(vec3(.34, .40, .48), vec3(1.1, 1., .8), smoothstep(-.2, .5, ndl)); // 日の当たる側のふちを光らせる
+    if (cloth) { float wv = sin(vB.y * 900.) * sin((vB.x + vB.z) * 900.) * (1. - smoothstep(.0015, .004, fwidth(vB.y) + fwidth(vB.z))); outgoingLight *= (1. + wv * .09) * (1. + folds(vB) * (K == 1 ? .085 : .05)); }
+    { float lit = dot(outgoingLight, vec3(.3, .59, .11)) / max(dot(diffuseColor.rgb, vec3(.3, .59, .11)), .01); outgoingLight += diffuseColor.rgb * max(0., (K == 0 && !cloth ? .92 : .7) - lit) * .62; } // 日を背にしても、顔が沈まないように
+    if (K == 0 && !cloth) outgoingLight += diffuseColor.rgb * vec3(.20, .07, .04) * smoothstep(-.5, .1, ndl) * smoothstep(.6, .05, ndl);
+    else if (K == 2) { vec3 tg = normalize(up - normal * dot(up, normal) + 1e-4); float th = dot(tg, Hv); outgoingLight += (diffuseColor.rgb * 1.5 + .04) * pow(sqrt(max(0., 1. - th * th)), 60.) * smoothstep(0., .5, ndl) * .6; }\n#include <opaque_fragment>`);
 }; m.customProgramCacheKey = () => 'man' + !!over; return m; };
 function body(d) {
-  const tint = newTint(), visor = lam('#ffffff', { side: T.DoubleSide });
+  const tint = Object.assign(newTint(), { waist: { value: d.joints.pel[1] + .02 } }), visor = lam('#ffffff', { side: T.DoubleSide });
   const J = Object.fromEntries(Object.entries(d.joints).map(([k, p]) => [k, v(...p)])), bone = {}, all = new T.Group(), skel = MAN.bones.map(([n, a]) => { const b = new T.Bone(); b.position.copy(J[a]); all.add(b); return bone[n] = b; }); figure.add(all);
   const skeleton = new T.Skeleton(skel, MAN.bones.map(([, a]) => new T.Matrix4().makeTranslation(...J[a].clone().negate().toArray()))), F = s => Float32Array.from(bytes(s, Int16Array), a => a / 16000), at = (a, n, k) => new T.BufferAttribute(a, n, k);
   const nr = bytes(d.nr, Int8Array), N = new Int8Array(d.n * 3), part = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { N.set(nr.subarray(i * 4, i * 4 + 3), i * 3); part[i] = nr[i * 4 + 3]; }

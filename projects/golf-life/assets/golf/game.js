@@ -318,7 +318,7 @@ function tick(now) {
   ambience(dt); time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
-  moveSky(clock); post.draw(); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
+  movePads(); moveSky(clock); post.draw(); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
 }
 const v3 = new T.Vector3(), at2 = (x, y, f) => { v3.set(x, y, -f).project(cam); return v3.z < 1 ? [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] : null; };
 function tag(t, x, y, c) { oc.font = '800 15px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; const w = oc.measureText(t).width + 18; x = clamp(x, w / 2 + 6, W - w / 2 - 6); oc.beginPath(); oc.roundRect(x - w / 2, y - 13, w, 26, 13); oc.moveTo(x - 6, y + 12); oc.lineTo(x, y + 19); oc.lineTo(x + 6, y + 12); oc.fillStyle = c; oc.shadowColor = '#0a1c1288'; oc.shadowBlur = 8; oc.shadowOffsetY = 2; oc.fill(); oc.shadowColor = 'transparent'; oc.fillStyle = '#fff'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(t, x, y + 1); }

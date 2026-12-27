@@ -17,7 +17,7 @@ const MEADOW = { ...COURSE, edge: 16, rise: 12, pine: .82, peaks: 1.6, hill: '#7
 const DUNES = { ...COURSE, edge: -6, rise: 6, dune: 1.5, pine: 0, peaks: .22, hill: '#8a9aa0', trees: 0, grass: '#9c8a4c', fringe: '#8d8a48', mow: ['#8ea25a', '#77904c'], deco: { n: 900, kinds: ['reed'], high: 1.15, tint: '#dcbb6e', tone: 1.8 } };
 const LAKE = { ...COURSE, edge: 12, rise: 7, pine: .88, peaks: 1.05, hill: '#5f8a78', trees: 440, grass: '#46743a' };
 const ISLE = { ...COURSE, edge: -6, rise: 3, palm: true, pine: 0, peaks: .16, hill: '#6fa3a8', trees: 170, grass: '#5e9440', bush: ['bush1', 'bloom1', 'bush0', 'bloom3', 'bush1', 'bloom'] };
-const SNOW = { ...COURSE, edge: 26, rise: 12, pine: .9, peaks: 1.7, hill: '#e4ecf4', trees: 380, grass: '#c3ccd6', fringe: '#a9b8a4', mow: ['#8fa86c', '#7b965c'], homes: 7, roof: '#eef3f8', tint: 1.5, fir: 1.4, oak: ['#d3e2e4', '#c0d3d4', '#e4eef2', '#b4cac8'], bush: ['bush0'], drift: '#ffffff' };
+const SNOW = { ...COURSE, edge: 26, rise: 12, pine: .9, peaks: 1.7, hill: '#e4ecf4', trees: 380, grass: '#dfe5ec', fringe: '#a9b8a4', mow: ['#8fa86c', '#7b965c'], homes: 7, roof: '#eef3f8', tint: 1.5, fir: 1.4, oak: ['#d3e2e4', '#c0d3d4', '#e4eef2', '#b4cac8'], bush: ['bush0'], drift: '#ffffff' };
 const HOLES = [
   { look: TOWN, par: 3, land: [-80, 80, -35, 165], road: [[0, 70], [4, 78]], w: 22, tee: 5, aim: [4, 92], tilt: [.022, .026],
     green: { x: 4, f: 92, rx: 14, rf: 11 }, lakes: [], sands: [{ x: -14, f: 86, rx: 5, rf: 6 }, { x: 22, f: 97, rx: 4, rf: 7 }], pins: [[1, 95], [9, 90], [0, 89]] },
