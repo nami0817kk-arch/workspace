@@ -1,0 +1,750 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+OS.jpg:
+  when: 冒頭の問い（0・季節なし）／慶長19年9月18日 大坂へ且元が帰る（8・秋）／且元の国替えの話（24・秋）／里見の知らせと同じころの大坂（56・秋）／結びの呼びかけ（153・季節なし）
+  lines: 0,8,24,56,153
+  seen: 夕焼けの下、黒い板壁で金の飾りの五層の天守。瓦と板屋根の町、軒の灯、人は小さく。松。電柱・字なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 637f1a672f6bd397ed23a15c3929550df88fe9ab7aee50772d5db2153b3108b0
+paintings/yodo_hideyori_portrait.jpg:
+  when: 冒頭の問い（0）／慶長19年12月（冬）の望みと、おふとりの記録（71・86）／慶長20年3月29日 示された道（99）／結び（153）
+  lines: 0,71,86,99,153
+  seen: 《豊臣秀頼像》江戸時代。黒い束帯に冠の座像
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 3750ed6c107be39c5c900189a057d64a33c0ff9a236ce87698d6e0dbed7a96c4
+LET.jpg:
+  when: 誓約の一行（1・84。慶長19年12月21日・冬の夜の室内）と2・152・153の前後（季節なし）
+  lines: 1,2,84,152,153
+  seen: 畳の上の文机に広げた巻紙、行灯、筆と硯、水差し。字は読めない線。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ab8feb70b4a07ff7d5032d39c125f42062acdfdcc2041fbba880ed8eeb0ab60e
+paintings/yodo_hideyoshi_portrait.jpg:
+  when: 秀頼の父の紹介（2）。季節なし
+  lines: '2'
+  seen: 《豊臣秀吉像》白い直衣に唐冠の座像、幕と松。上の賛は切り出しの外
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5beba40fbea57ebf0d5c6b2e4e116b6a7e934f533a646679294df03c89a709f3
+HID.jpg:
+  when: 秀頼の子どものころ：秀吉の子の紹介（2）／1601年4月（夏）の政宗の手紙の中の秀頼、数え9歳（6・140）。室内
+  lines: 2,6,140
+  seen: 金地に松の大広間。上段に水色の着物の幼い子、畳に月代の武士たちの後ろ姿（素足、刀なし）。簾と障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: d3a9e396774012faedd8f85208d9aee3c5e67e0f7d114b8406b8f5e01aa736f4
+YAMATO.jpg:
+  when: 慶長20年3月（春）に示された大和（3・94・98。96・99は次の絵の下地）／大和の説明と丸島さんの説（103・105・季節は言わない）
+  lines: 3,94,96,98,99,103,105
+  seen: 朝霧の平山城、石垣と水堀、白壁の三重と櫓、梅か桜の淡い色の木、瓦の町。人なし。水彩調
+  season: 春
+  feet: 写っていない
+  verdict: ok
+  sha256: a58cdb330b7305ddc754e0cdc8202b5635f69df9dece513a8d3be738e4db11ce
+OSS.jpg:
+  when: 慶長20年5月8日（夏）の落城の話（4・111。煙も炎も見せない夕景。5は次の絵の下地）
+  lines: 4,5,111
+  seen: 赤い夕焼けと緑の野、遠くに黒い五層の天守の影。人・煙なし
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 10b4eac4330935ee929252616c15e576dd54ce3d1ae25e61b01814724831a764
+paintings/masamune_portrait_yasunobu.jpg:
+  when: 14年前の手紙の人（5・139、1601年）／慶長20年3月29日の手紙（96）
+  lines: 5,96,139
+  seen: 狩野安信《伊達政宗像》17世紀。黒い束帯の座像。上の詩は切り出しの外
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 22c500bdfe35509c612b56bf3f3c1bad00d0a3ac30ca6f987f2c8748e26ee41e
+paintings/toshiie_osaka_zu_crop.jpg:
+  when: 城を出る機会はいつか（7）／分岐3の始まり（95）。季節なし
+  lines: 7,95
+  seen: 《豊臣期大坂図屏風》の部分。金の雲と天守、町の人。4つの面の継ぎ目が見える
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 01c444bba4f7f224c2158621064f81d91ca2ed4e3f223a012b5a1470591291e0
+paintings/sanada_katagiri_katsumoto_portrait.jpg:
+  when: 慶長19年9月18日（秋）、大坂へ帰った且元（8）／三つの道は且元の考えに見える（27）
+  lines: 8,27
+  seen: 《片桐且元像》江戸時代。赤い束帯に扇の座像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cc22b23c7397850465dab67e5617ae31793e27c937a10c5111cce43939ac8db0
+CHA.jpg:
+  when: 慶長19年9月（秋）三つの道の話（9）／冬の陣の講和で人質になると答えた淀殿（61・12月・冬）／慶長20年春の国替えの求めに驚く淀殿（106）。大坂城の奥
+  lines: 9,61,106
+  seen: 金地の松の襖と障子の座敷に座る、長い垂れ髪・紫の打掛の淀殿の横顔（足は裾の中）。盆に碗。40代としては少し若く見える
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0df9142ccea3dac8cf350110ffc7e573a8383a5d35cf2dc9cd6461f99c341d7b
+NOB.jpg:
+  when: 慶長19年（1614）大坂の町に住む信雄、57歳・剃髪（10・12・40・44）／元和元年7月に領地をもらう話（142・146）。室内
+  lines: 10,12,40,44,142,146
+  seen: 板の間に正座する剃髪で白いひげの60歳ほどの男。黒い上着と茶の着物（右前）、袴。障子、板戸。刀なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 566911d99a1ab3309475b93441504c2ed9b94462a6970350557b7a4cb30cb074
+HIDEH.jpg:
+  when: 1590年、秀吉が国替えを命じる（10・45。11・46は次の絵の下地）。大広間
+  lines: 10,11,45,46
+  seen: 金地に松の障壁画の大広間。左右に肩衣の武士の列、中央に正座する一人の後ろ姿（素足）、奥の上段に小さく黒い人影（秀吉）。刀なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f725299bdf2cd32bbc1465c4109f41be228f2319f7b52f7d564dc8cb02e40562
+paintings/azuchi_nobukatsu.jpg:
+  when: 信雄の紹介（11・44・50）／1590年、尾張を失う（46）／元和元年7月23日、5万石（144）
+  lines: 11,44,46,50,144
+  seen: 《織田信雄像》黒い束帯に笏の座像（年代は確かめられず作品名だけ）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 0722dc2099fa03e5c1b5461abc49cabb71591e69f260bdcb6f7d4ec8299a0c20
+TOWN.jpg:
+  when: 慶長19年ごろの大坂の町、信雄の住まい（11）／慶長20年3月（春）、大坂で弓矢の用意をしているうわさ（97）
+  lines: 11,97
+  seen: 曇りの町通り。瓦の庇の店、暖簾、籠の野菜、月代の町人と小袖の女が草履や裸足で歩く。看板は無地。電柱・ガラスなし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7d5ea576c5a76e7c77939a41df08c7639c50cc3b664556e5db9b2473fa51e494
+SUNPU.jpg:
+  when: 慶長19年8月から9月（秋）の駿府（13・15、地図の下地）
+  lines: 13,15
+  seen: 雪をかぶった富士山を背に、白壁の三層の天守と水堀、瓦と板屋根の城下。人は小さく
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0477173afd74d758e077be0b1282b9f4821dc63ac91c3a3dc06d745bbd125c94
+IEY.jpg:
+  when: 駿府・陣の中の家康73歳：三つの道はだれの考えか（13・38）／慶長19年10月1日 出兵の命令（34）／同12月（冬）の答え（72・81）／慶長20年3月29日 牢人のうわさを聞く（97）／4月5日・4月10日（108・109）。室内
+  lines: 13,34,38,72,81,97,108,109
+  seen: 障子の座敷の上半身の家康。月代に髷（一つ。後ろの輪は消した）、白髪まじりのひげ、茶の胴服。障子に控える人の影、ろうそく。70歳すぎとして少し若い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8495f00d319b86e5d2e74e29c6ab7b41a32bce6e4ab60eea2d1af3b4a6af7345
+SODAN.jpg:
+  when: 言い分が食い違う話の代わりの絵（14）と表の下地（37）。慶長19年の秋、室内
+  lines: 14,37
+  seen: 畳の書院で文机の書き付けを囲む月代の年配の武士4人。素足、右前、刀なし。庭の楓の葉先が黄ばむ
+  season: 秋
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 763ecd20b49588bb55b3dacdb666956d33ba79ba9a42f59f23962fcf755376fb
+IEM.jpg:
+  when: 慶長19年8月末から9月（秋）、駿府城：家康は且元に会わない・崇伝の紹介（16・17）／且元の問いに中身を答えない家康の側（35。36は次の絵の下地）
+  lines: 16,17,35,36
+  seen: 座敷の上座に茶の肩衣の家康、手をつく袈裟の老僧、左右に月代の武士と僧。素足と足袋、刀なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: c998da826f6f5db026308e7956dce75d946d3bec046fae219ed539cc1c523e06
+OKURA.jpg:
+  when: 慶長19年8月末から9月、駿府で家康に会った大蔵卿局（16）
+  lines: '16'
+  seen: 縁側に座る長い黒髪・暗い色の打掛の女の後ろ姿。土塀と石灯籠の庭、木は緑で葉先が少し黄色い（西暦の10月ごろとして無理はない）。軒の雨どいは消した
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6f143829b170471cd54e8346e8ea39bb22beb14727352599bf75d06334ebd9a2
+MEMO.jpg:
+  when: 慶長19年9月8日、崇伝が駿府で書いた手紙（18・19・21。20は次の絵の下地）。夜の室内
+  lines: 18,19,20,21
+  seen: 板の間の文机、白い帳面と筆、皿の灯明、黒い衣の僧の手元と素足。顔は写らない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 2ffec70b395dc43e15fef446527a41b0caa3d52a342f41db295fcc18e960b787
+paintings/sanada_tokugawa_hidetada_portrait.jpg:
+  when: 将軍秀忠の紹介（20）／慶長19年12月の答え（72）／家康のあとの将軍（135）
+  lines: 20,72,135
+  seen: 《徳川秀忠像》17世紀。線描の束帯の座像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+KATA.jpg:
+  when: 慶長19年9月18日から25日（秋）、大坂の且元59歳が送った手紙と三つの道（22・23・38は表の下）。室内
+  lines: 22,23,38
+  seen: 板の間の文机で書く年配の武士の横顔。白髪まじりの髷と剃った月代（総髪だったので描き足した）、ひげ、紺の着物に茶の肩衣。刀なし。足は裾の中
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 92308c6bd723242dadc160517f33132d37cd4b5ec1a544efad569aebd23e1d91
+KIROKU.jpg:
+  when: 江戸時代に片桐家が出した記録（25・26・62。27は次の絵の下地）。季節なし
+  lines: 25,26,27,62
+  seen: 机の和綴じの帳面に筆で書く手元、硯、水差し、文鎮、畳。字は読めない線
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 19be172e4b4c37e54e866cd0436a595131039c3c4b839da4f4586ee1a5e2e536
+HALL.jpg:
+  when: 慶長19年10月、秀頼の側の言い分（28）／同12月（冬）、関東行きを断る（74）。大坂城の広間
+  lines: 28,74
+  seen: 人のいない畳の大広間。金地に松の床、上段、燭台のろうそく、障子の外は薄暗い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8c658658a897056906dcbdd23390667706db645945b62291f0be6fdc5fa13abd
+SCROLL.jpg:
+  when: 慶長19年10月26日、政宗への使いの覚書（29。30は次の絵の下地）／慶長20年4月24日（夏）の書付（110）／1601年4月の手紙が家康に届いたか（141）。夜の室内
+  lines: 29,30,110,141
+  seen: 畳の上で巻紙を広げる紺の着物の人の手元、鉄の燭台のろうそく、蒔絵の硯箱。字は読めない線
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dba53fad156bc974d42fc0bca04526a4daa4026cd3c318fd135d5ab8c9acda75
+paintings/toshiie_portrait_hideyori_1914.jpg:
+  when: 慶長19年9月（秋）、且元に早く来いと言う秀頼（30）
+  lines: '30'
+  seen: 《豊臣秀頼像》の写し 1914年。白い装束に冠の座像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ecf8c86bdd63f06bfbca307607488b5d244a75b5230000e1b16a6edb2ff8b85b
+KAZE.jpg:
+  when: 慶長19年9月（秋）、月代を剃って風邪をひいたと断る且元（31）。屋敷の室内
+  lines: '31'
+  seen: 布団に身を起こす白い寝巻の年配の男。白髪まじりの髷と剃りたての月代（描き足した）、白いひげ。手前に頭巾の人が筆と紙。障子、木箱
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5ca0e8f7c55f2fbaddd9701329d82c864e19b902aed84f663ee4e4faadc252fa
+TALK.jpg:
+  when: 慶長19年9月（秋）、大坂城で且元を討つ相談（32）／同12月（冬）、治長が窓口になった相談（70。71は次の絵の下地）。夜の座敷
+  lines: 32,70,71
+  seen: 行灯を囲んで座る月代に髷の武士8人。腰の長い刀4本は消し、脇差の柄が小さく残る。畳、障子、違い棚
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 94a7950fffd66e0e90922757e7d93069a6fd83ee15e1a86ba104a2d3a11c1bd1
+NOBW.jpg:
+  when: 慶長19年9月23日（秋）の夜、且元へ手紙を書く信雄（33）。大坂の住まい
+  lines: '33'
+  seen: 文机で書く、頭を丸めた白髪まじりのひげの男の横顔。行灯、巻紙、硯、障子。外は暗い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 4f36f4f6cbd43fab124a205fb77979d1f78ae6a2548fdf2f67ca4e69a6c58415
+KIDO.jpg:
+  when: 慶長19年10月1日（冬の初め）、大坂の屋敷を出る且元の一行（34）
+  lines: '34'
+  seen: 曇り空の城門の前、長持を担ぐ月代の武士たち、肩衣の年配の武士、白い頭巾の女。草履と草鞋。葉の落ちた木
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 2bf591a8a8f6d5be1a88a9815a16108aa0f8859ea17ae1fb31397ff99b5ee4c5
+paintings/kanbei_kato_kiyomasa_portrait.jpg:
+  when: もとは加藤清正の考えだと書く記録（36）。季節なし
+  lines: '36'
+  seen: 《加藤清正像》江戸時代。桔梗のような花模様の小袖に白い肩衣、腰に短い刀
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: cfa66587d684d63d1c0078548ce0576093f2e2173e169f0cae0c9940b0c83c7a
+HALL2.jpg:
+  when: 慶長19年9月、大坂城の人たちが国替えを嫌ったわけ（39・43。44は次の絵の下地）／同じ秋に国替えの大名が出た話（51）／治長の恐れの振り返り（150）。広間
+  lines: 39,43,44,51,150
+  seen: 畳の広間の左右に並ぶ月代の武士たち。腰に脇差、膝に手。金の屏風、障子
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 78b0029f31bcbe714196c3f82bfa3a373eed07541455315ca55da7d0d9978187
+BOOK.jpg:
+  when: 山口休庵の話を載せた大坂の陣の聞き書き（41・42）。季節なし
+  lines: 41,42
+  seen: 行灯の下で古い和本をめくる手。合戦の挿絵、紺の表紙、紐とじ。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c8e620bf6af30bac2430a4498f96d7769e2c2fbf395e3cd7afb1b75c87919d2b
+paintings/toshiie_portrait_ieyasu_early_edo.jpg:
+  when: 1590年、関東への国替えを受けた家康（45）／天下を取った家康（50）
+  lines: 45,50
+  seen: 《徳川家康像》江戸時代の初め。黒い束帯の座像、葵の紋の幕
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: fc7e015cc21fb4dfb293dbcf94ed9199cfabb2f4707b6aa1d261bdd1435f875d
+NASU.jpg:
+  when: 1590年の夏の終わり（小田原の開城のあと）、信雄に残った下野の那須（47）
+  lines: '47'
+  seen: 曇りの平野の水を張った田と用水、茅葺の家、杉の林。人は点。電柱なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: aaefa37cd228c09efc27e61b093796ed5f3407c7fdc6f198525e26213c4c65e7
+EDOJ.jpg:
+  when: 家康が将軍になる（48・季節なし）／慶長19年9月9日 江戸城へ出仕（52）／江戸に住む道の振り返り（76・季節なし）
+  lines: 48,52,76
+  seen: 白壁と石垣の大名屋敷の通り、奥に白い五層の天守（慶長の江戸城）。月代の人が草履で行き交う、駕籠と荷車。電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 99d7e6115cce1cfbe398efd8fb1ddb79c1032808d31af85820b49869dc5f04c7
+paintings/yodo_osaka_meisho_tenmabashi_hokusai.jpg:
+  when: 信雄が住んだ大坂の天満（49）。絵は1835年ごろの天満橋で、作品名と年を画面に出す
+  lines: '49'
+  seen: 葛飾北斎の版画。提灯の並ぶ高い橋と舟
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: eb9235ea4da317631e2ab24fbde350a852ae25efbe2674e4bc80fdfd610eaeec
+RICE.jpg:
+  when: 秀頼が信雄に出した米（49）／領地の石高の棒グラフの下地（77・78・79。50は次の絵の下地）
+  lines: 49,50,77,78,79
+  seen: 板壁の蔵に積んだ米俵、はしご、格子窓の光。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 556536d07c42680290a299a088b9608b45354114298ff820d98d6076b2f6ea9c
+KUNI.jpg:
+  when: 慶長19年9月9日（秋）、江戸城で国替えを言い渡される里見忠義21歳（52・53）
+  lines: 52,53
+  seen: 書院で肩衣の男の前に手をつく若い武士。2人とも月代に髷、足袋、刀なし、右前。障子と墨絵の襖。季節の物なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6d6aae5f07cdec8b9bbf6d2e4bc8419395b938ea1fe9bedae2f4c1beac8a29cd
+MOVE.jpg:
+  when: 慶長19年10月10日（冬の初め）、里見の伯耆行き（54）／同12月（冬）、里見が出されたあとの安房の話（73）
+  lines: 54,73
+  seen: 葉の落ちた山道を笠の一行と荷馬が行く遠景、杉、枯れ草
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 8f96d4bec7087919afc15df60eb2b22c58b0a88935c3db612a0cee9582d0459b
+GRAVE.jpg:
+  when: 1622年に亡くなった里見忠義（55）／里見家が絶えた話（127）。季節なし
+  lines: 55,127
+  seen: 杉の森の苔むした五輪塔と石灯籠、香炉の細い煙、しだ。人・字なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62f1fb1d08d96d385d94943ece4e24b7f6e70075bfe8c39596e397c3c0a875bd
+M_OS.jpg:
+  when: もしもの宣言（57・87・112）／牢人を出して大坂に残った場合の次の難題（116）／もしも明け渡していたらの結び（151）。季節なし
+  lines: 57,87,112,116,151
+  seen: 金色のセピア。五層の天守と板屋根の町。人は小さく
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: dfeac33efa1e3dd1a5c2a4764b579e7c4a1d684b73bb251dd362b0f6252a248e
+M_CHA.jpg:
+  when: もしも慶長19年9月（秋）のうちに且元の話を受けていたら（58）。大坂城の奥
+  lines: '58'
+  seen: 金色のセピア。松の襖の座敷に座る垂れ髪・打掛の淀殿の横顔
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f19486d6707315458f8574ca687410f3aaaf2a8c675e90c2e9ea29abff76621a
+M_HAHA.jpg:
+  when: もしも淀殿が江戸へ向かったら（58・64は表の下地。59は次の絵の下地）。季節は言わない
+  lines: 58,59,64
+  seen: 金色のセピア。松並木の道を行く黒い乗物と担ぎ手、頭巾の女、笠の侍（遠景）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 00a7698e5f31cdb1a6ba56b9a19da1ecc88294ce6f8c6aa42d47a3a30f5d9ed8
+paintings/toshiie_portrait_matsu_2.jpg:
+  when: 1600年から15年、江戸に住んだまつ（59）
+  lines: '59'
+  seen: 《芳春院（まつ）像》白い頭巾の尼姿の座像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c492bddc8b32de8269aeac225078c4b5b616e7c19513ba4642700f4d7834d9de
+MATSU.jpg:
+  when: 1600年の夏（5月から6月）、江戸へ下る前田家のまつ（59）
+  lines: '59'
+  seen: 松の街道を行く黒い乗物の一行の後ろ姿。頭巾の女、笠の侍、草鞋の担ぎ手。夏草としだ、曇り空。電柱なし
+  season: 夏
+  feet: 屋外
+  verdict: ok
+  sha256: e0f69778552e3334ed80d221ce4c5804828fc31ff5e59a10ad9054f14d0614e2
+KAGA.jpg:
+  when: 江戸時代の加賀前田家（60・133。61は次の絵の下地）。季節なし
+  lines: 60,61,133
+  seen: 曇りの城下。石垣と水堀、板と瓦の町屋、緑の山。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2f26cbdcc3f0ac136e27ca37de8b050f405af4bff599e603d653dc5dea7e7de3
+paintings/yodo_portrait_nara.jpg:
+  when: 冬の陣の講和で人質の話に出た淀殿（61・80、慶長19年12月）
+  lines: 61,80
+  seen: 《伝 淀殿画像》17世紀。垂れ髪に小袖を重ねた座像。上の歌は切り出しの外
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a3413d575e6bfae359fdad1ae3479005f59ebf3c219aaee48b1c294bb44536c4
+M_KATA.jpg:
+  when: もしも且元が大坂に残っていたら（63）。季節なし
+  lines: '63'
+  seen: 金色のセピア。文机で書く年配の武士の横顔。月代と髷、肩衣。刀なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 67fe019348a2b0735e290474d09bc78fecc6506e4ef331e7cac997d172392c87
+OSW.jpg:
+  when: 慶長19年11月から12月（冬）、大坂冬の陣（65・67と第3章の題の下地）
+  lines: 65,67
+  seen: 枯れ葦の川べりに具足の兵の列と火縄銃の煙、無地の旗、薄い氷の水たまり。かすむ五層の天守。地平線の筋と白い服の人は直した
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 8a08ed147c8c6ccbf9951f9a269a2fcd13148d72602e497fedb9a253c05ee163
+CAMP.jpg:
+  when: 慶長19年12月（冬）、冬の陣の夜の陣（66・80）
+  lines: 66,80
+  seen: 星の夜、丸太の柵と無地の陣幕、篝火、地面に落ち葉、遠くに小さな人影
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 35c12493c7ef689df2e7ee2c173855a15c67a909d584cad0150cbb3ebfb8f8b8
+USE.jpg:
+  when: 慶長19年12月8日（冬）、城の中の使いと徳川方の話し合い（68・69）。室内
+  lines: 68,69
+  seen: 閉じた障子の書院で向き合う肩衣の年配の武士と若い武士。月代に髷、足袋、刀なし、右前。火鉢なし、季節の物なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 55c7738f7d50f0cea2de95df606f81d998bfcd9a0fa63b7443a92434a0c06724
+SHIP.jpg:
+  when: 慶長19年12月、秀頼が望んだ四国（71）。瀬戸内の海
+  lines: '71'
+  seen: 朝もやの海を行く一枚帆の和船3艘、俵と笠の人、島影。山の上の塔のような線は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7d155c160c34977c74ac9941b408e9e1e2432d264c8940f7fbb80d485f35e135
+OSA.jpg:
+  when: 慶長19年12月（冬）、講和のころの大坂城（75・85・90。86は次の絵の下地）
+  lines: 75,85,86,90
+  seen: 黒い板壁の五層の天守と石垣、堀端を埋める軍勢、無地の旗、騎馬。木は枯れ色に直した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: a4eb347757e607e76a42818538ff1376bd1619ba38e9a8f7d31d68052ab849b9
+WRITE.jpg:
+  when: 慶長19年12月21日、誓約を書く（82）／慶長20年3月29日、江戸で政宗が手紙を書く（96）／1601年4月、政宗の手紙（141）。室内
+  lines: 82,96,141
+  seen: 漆の文机で筆を執る紺の羽織の手元（顔は切れている）、破れ目のある和紙、巻紙、硯、獣の形の文鎮。障子の光。円い小さな紋は竹に雀や葵ではない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e10bda1a4a819a65fe7dad10f336a8c4cda2ee95029b9a50d10ffa2e49ad8738
+RONIN.jpg:
+  when: 慶長19年12月の誓約の牢人（83）／城の中の人の多さ（90）／慶長20年3月（春）、散らない牢人（97・99。100は次の絵の下地）
+  lines: 83,90,97,99,100
+  seen: 長屋の前に立つ、着古した着物の月代の牢人たち、腰に刀、草履。井戸の桶、鶏、干し物、薪。電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fceb08907393fd55bf85e4dd3351c81afd846a36943818dcb5311a1e2e39e8e8
+M_SHIP.jpg:
+  when: もしも年が明けて四国へ移ったら（88）。季節は言わない
+  lines: '88'
+  seen: 金色のセピア。海を行く一枚帆の和船3艘と島影
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0439a3afc175a9e4662e0a998d8321f49041d2bf74adc740791fec1cbc87af65
+M_KIDO.jpg:
+  when: もしも年が明けて、自分から望んで城を出たら（89）
+  lines: '89'
+  seen: 金色のセピア。城門の前、長持を担ぐ武士と肩衣の年配の武士、頭巾の女。葉の落ちた木（年明けから早い時期として無理はない）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 51916d0669ee65f4de4a4895733e18d2f7b2fca1a95c547ab9c42b803a055cb3
+M_RON.jpg:
+  when: もしも行き場を失う牢人たち（91）／もしも領地を減らされていったら（137）。季節なし
+  lines: 91,137
+  seen: 金色のセピア。城下の道を行く武士と家族の列の後ろ姿、荷を背負う母と子。草履と裸足。右下の署名に見える線は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 34e3f77046d8c2b4404cf71ca85f92341485b395af2f870808dd20a0d67c10a2
+GATE.jpg:
+  when: 慶長20年4月9日の夜、城から帰る治長が刺された話（92・表の下地）
+  lines: '92'
+  seen: 暗い武家屋敷の表門と瓦の塀、門前の提灯、松。人なし。血・刃物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: dfba1e9ee4750a2bed57331cdcf991646f02605550c9424c66b09b6552819551
+OSN.jpg:
+  when: 慶長20年、年が明けても城を出ない秀頼（93）／4月の大坂城（102）
+  lines: 93,102
+  seen: 青空に黒い板壁と金の飾りの五層の天守、石垣、櫓。人・旗・煙なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 29b8bad448e4192df4cd2b7ae8b5eab0ca36a3d5a3b2e0442fbc8548e110c289
+paintings/masamune_portrait_mitsusada.jpg:
+  when: 慶長20年3月29日の手紙の結び（100）
+  lines: '100'
+  seen: 土佐光貞《伊達政宗像》18世紀後半。黒い束帯の座像
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 78102111b458c6b24fcee4502556d3af2ffa39e0a25aa4e113dac7d62300fa0b
+paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg:
+  when: 慶長20年4月2日、駿府を立つ予定（101）。絵は1833年ごろの府中で、作品名と年を画面に出す
+  lines: '101'
+  seen: 歌川広重の版画。安部川を渡る人足と駕籠、山。季節の物なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f44a7e253897fb7b5c3c1cea6ecc4aa4c4148623194927690126403be8b14ed8
+LAB.jpg:
+  when: 2025年の丸島和洋さんの記事（104）。今の研究室
+  lines: '104'
+  seen: 木の机に開いた古い本と虫眼鏡、鉛筆、本棚、卓上灯、窓。背表紙の字は読めない。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 8522e9e51f49045d21d2e92c18cb32d779a608380381cd712b5a19926e8a2571
+paintings/oichi_hatsu_jokoin.jpg:
+  when: 慶長20年の春、詫びを頼まれた常高院（106）／4月10日 名古屋で家康に会う（109）
+  lines: 106,109
+  seen: 《常高院像》白い頭巾の尼姿の座像、錦の幕
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6a6d9765696f4712d4dc5bf7a62817a803d5de34179ee95d9ff719fe2d3daf8b
+WRITES.jpg:
+  when: 慶長20年4月5日（夏）、大坂からの国替えお許しの返事（107）。書院
+  lines: '107'
+  seen: 水色の肩衣の人の手元（顔は切れている）、白い紙、硯、水差し。開いた障子の外は雨の濃い緑の庭
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 56356097f9c37797c7b8276d6fb51be987e4739c9cf1f2b5dda49ed12bde5edd
+M_YAMA.jpg:
+  when: もしも大和を選んでいたら（113・118・134・137・151。135は次の絵の下地）。季節なし
+  lines: 113,118,134,135,137,151
+  seen: 金色のセピア。霧の平山城と石垣、水堀、瓦の町。人なし。花の色は見えない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 1cdcc86e48ce27974ac11fe65d6c7f60314fbe19ae6c351dd83f0a3a4c220cec
+M_KURA.jpg:
+  when: もしも城と牢人の両方を手放していたら、明け渡しの日（114）
+  lines: '114'
+  seen: 金色のセピア。城門の前で箱や荷車を運ぶ人たち、天守を見上げる白髪の髷の武士の後ろ姿、槍の台。草履と草鞋
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: c8f8cd5c1135f909b5f67220839ba7496f146b930f4952c59df8f5dcec0fcf9c
+M_HALL.jpg:
+  when: もしも牢人を出して大坂に残る道（115）／さて、もしもの話（130）／残り方の表の下地（138。139は次の絵の下地）
+  lines: 115,130,138,139
+  seen: 金色のセピア。人のいない大広間、松の床、燭台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a4b3ffed4b43b19371255d5718cdd31915aad714fb4e552aff0724704a9005a9
+HORI.jpg:
+  when: 冬の陣のあと、堀が埋められていた話（116・117は表の下地）。慶長20年春までの大坂
+  lines: 116,117
+  seen: 土の堀と土手で、笠の人足が鍬ともっこで土を運ぶ。木の櫓と柵、松、曇り空。枯れ草色だが季節は決められない
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 76de9c6273b0cdb3b6d1e55fbb8b0d5ddb666a4ead22116c29a38f07a1295de6
+DERU.jpg:
+  when: 国を移された大名たちのその後（119）。季節なし
+  lines: '119'
+  seen: 夕暮れの城下を行く武士と家族の列の後ろ姿、荷を背負う母と子、白い天守。草履と裸足。右下の署名に見える線は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 27a0c85d4172c164d81177f3ada0e9ed45e2da990a72f90140bf3f845e2ac223
+YONE.jpg:
+  when: 1601年の秋、上杉の米沢への国替え（120・122と第5章の題の下地。123は次の絵の下地）
+  lines: 120,122,123
+  seen: 紅葉の盆地、土塁と堀の低い平城、茅葺の家、荷馬と家族と具足の侍の列。橙色の塗りむらは消した
+  season: 秋
+  feet: 屋外
+  verdict: ok
+  sha256: f295707995503a03b22554c9ea44db28e6952c5524c3cebb7126ef105efd3259
+HAGI.jpg:
+  when: 毛利が周防と長門へ移る（121。122は次の絵の下地）。1604年ごろの萩、季節なし
+  lines: 121,122
+  seen: 海辺で石垣を築く人足たち、緑の指月山、小屋。胴が洋風に見える手前の武士は切り出しの外（図の下に小さく残る）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: c15fd3caf6c0b1ddbd5ee336abd4a71a6e78d4cce51235c17c09d479ae56a73d
+paintings/mitsunari_uesugi_kagekatsu_armor.jpg:
+  when: 関ヶ原で家康の敵だった上杉景勝（122）
+  lines: '122'
+  seen: 《上杉景勝像》17世紀。具足と前立の兜の座像
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: b9290092f85d7f5e8a2c57d05a37dd436ee56f5a31b4ae1c034303e78424b816
+paintings/mitsunari_fukushima_masanori_portrait.jpg:
+  when: 福島正則の紹介（123）／味方なのに取り上げられた家（126）
+  lines: 123,126
+  seen: 《福島正則像》江戸時代。月代に髷、模様の小袖に紺の肩衣。上に賛の字
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62529af7a329a2d0777dbbc652f3840bbc156b208efcc95f22626010e4fe6c84
+HIRO.jpg:
+  when: 福島正則が関ヶ原のあと（1600年の秋）にもらった広島（124）
+  lines: '124'
+  seen: 川と堀に面した黒い板壁と白壁の五層の天守、柳、すすき、色づき始めた木。人なし
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: a36bb0ccce5b7e2600d0deb3e4ca2bd22cc49cd9bfbc715aa217d3b0f8f8aad8
+ISHI.jpg:
+  when: 1619年、広島城を無断で直した話（124）。季節は言わない
+  lines: '124'
+  seen: 崩れた石垣と竹の足場、縄で石を引く紺の着物に鉢巻の人足たち、川と舟、城下。重機・洋風の服なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d8844729b5e42b8822940e4d4f44fcb9aa66d2c0cf2eab5323a8a0ffcbc34862
+FUKU.jpg:
+  when: 1619年に移された福島正則の信濃の暮らし（125。126は次の絵の下地）。秋の眺め
+  lines: 125,126
+  seen: 紅葉の山あいの茅葺と板屋根の屋敷、板塀、刈ったあとの田。人なし。電柱なし
+  season: 秋
+  feet: 写っていない
+  verdict: ok
+  sha256: a5e6cd69e2dc198e017550e7b34f348b990cca24e9f4ba82af74c73189eb96bb
+paintings/sekigahara_mori_terumoto.jpg:
+  when: 敵だった家が残った（126）
+  lines: '126'
+  seen: 《毛利輝元像》江戸時代の初め。黒い束帯に扇の座像
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c9260f4f76f24668369554e15772602f220a64038f3a4a31bce44c8c8bff562e
+KITSU.jpg:
+  when: 江戸時代の喜連川の町（128）。季節なし
+  lines: '128'
+  seen: 川沿いの町屋と、白壁の塀と門の小さな陣屋、木の橋、着物の人と子ども。電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 98c8273dce5f1bddceb44c8e8345b51e8da4e22fb43626fbc75797c117259f1f
+KAKU.jpg:
+  when: 江戸時代、喜連川家の格式（129）／秀忠の時代の江戸城（135）。室内
+  lines: 129,135
+  seen: 畳の廊下を行く長裃の武士の列の後ろ姿。月代に髷、白足袋、刀なし。金地の襖、欄間、障子
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f8ce7243719fa8c14b5898e37ec0936bf5b2b15b2602edfb331227ee12af33a6
+M_SEN.jpg:
+  when: もしも秀頼が大和の大名になっていたら（131）。室内
+  lines: '131'
+  seen: 金色のセピア。屏風の前に並ぶ垂れ髪の千姫と、月代に髷の若い大名。燭台。刀なし。秀頼としては細い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 9c857a6796a14a347645d11f7566bd92937632d136dd23c47ba00b098427d71c
+paintings/hideyori_senhime_portrait.jpg:
+  when: 秀頼の妻、千姫の紹介（131）
+  lines: '131'
+  seen: 《千姫姿絵》の部分 江戸時代。結い髪に小袖、書見台
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5c54b94cc31b0637f9c33c1719718600736e528df2786deb589f34771ad04c77
+M_KO.jpg:
+  when: もしも二人に男の子が生まれたら（132）。室内
+  lines: '132'
+  seen: 金色のセピア。赤子を抱く垂れ髪の千姫、奥に年配の女と幼い子。畳、障子、掛軸
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 044b37a36cad130b6416243ea99f3460409873a4aae9b7e40f480486d6371bdc
+paintings/toshiie_portrait_toshitsune.jpg:
+  when: 秀忠の娘を妻にした前田利常（133）
+  lines: '133'
+  seen: 《前田利常像》黒い束帯の座像（年代は確かめられず作品名だけ）
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f823a979c6e8f9c8f76ae90ffa5c4d71956860e6a5ee486bc197e5342ed8838e
+IEB.jpg:
+  when: 1616年4月（夏）、家康が亡くなる（134）。駿府城の室内
+  lines: '134'
+  seen: 布団に身を起こす白髪の家康、そばに月代の武士と僧2人。素足、刀なし。開いた障子の外は青葉の庭。白い洋風の枕は茶の布の枕に塗り替えた
+  season: 夏
+  feet: 写っていない
+  verdict: ok
+  sha256: 21c931c2f4b8f677be2ed7d262d5a6d0c3f41b89c6157b4db612408d505f443a
+M_ISHI.jpg:
+  when: もしも秀頼が石垣を断らずに直したら（136）。季節なし
+  lines: '136'
+  seen: 金色のセピア。石垣の普請場と、見回る月代の武士2人の後ろ姿（刀、草履）、石を引く人足
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 9c1aeb709b08ad5f6b583bf6d32c6374f143fb0c13bf9318ccc7ac04274a040b
+NOBR.jpg:
+  when: 慶長19年、京都へ移っていた信雄（143とまとめの題の下地）／元和元年7月23日（秋）、5万石をもらう（144）。室内
+  lines: 143,144
+  seen: 障子の明かりで巻紙を読む、頭を丸めた白髪まじりのひげの男の横顔。土壁、板の間と畳
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e8a105760369d47c2f9195417eb35866157580b55a4944bac8940522ca368387
+paintings/hidenaga_yamato_province_map_1735.jpg:
+  when: 元和元年7月23日、信雄の3万石があった大和（145）
+  lines: '145'
+  seen: 《大和国細見図》1735年の版の地図
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 342e1a9cb5bcde5b173a035104dfbc621c9a4f1a0c03640ea72bbf623a1e8cf7
+TENDO.jpg:
+  when: 江戸の終わりから明治のはじめの天童の織田家（147・150）。残雪の冬の眺め（行は季節を言わない）
+  lines: 147,150
+  seen: 雪の山と残雪の田、板塀の小さな陣屋、葉の落ちた木、騎馬と歩く人。電柱なし。門の札は字に見えない
+  season: 冬
+  feet: 屋外
+  verdict: ok
+  sha256: 4756f81633ecffdc6f30dcdb6b0e7a82a4141d73b0e6afddb9eabf2c16b5391e
+KOMA.jpg:
+  when: 江戸時代の終わりごろ、駒を作る下級の武士（148）／今も天童で作られる駒の話（149、手元）
+  lines: 148,149
+  seen: 縁側で駒に筆を入れる男の手元、小刀、五角の駒、木くず、漆の皿。継ぎのある紺の着物。顔は写らない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 04db59c23b8166c65fe2e47495a44bdcd833c3c4a6399181407bbe4ccce9f413
+END.jpg:
+  when: 終了画面。季節なし
+  lines: ''
+  seen: 夕暮れの川べりの町、柳、和船と船頭、右半分は水と空。電柱・字なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e5f234967cfddf9e81fb41ad4777a9aa829ff7efe853a93fbf43ea9069dd833a

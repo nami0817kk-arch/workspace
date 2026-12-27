@@ -1,0 +1,106 @@
+# 物語完結型ショート 江戸の大晦日 s2（2026-12-27）。本編 scripts/omisoka-story.yaml（12/31 12:00 公開、https://youtu.be/qigjJ_ee2Rk）のまとめ（曲亭馬琴の、一夜）から。2027-01-01 11:00 に予約。
+# 形式は goemon_kamayude_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（omisoka_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/omisoka-story.images.yaml で ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/omisoka/short/）、
+#   実在の絵は縦の額の板（assets/paintings/omisoka_vboard_*.jpg）。新しい AI 絵は作らない。
+# 計算：天保2年12月30日＝今の暦で1832年2月1日。2026−1832＝194年→「190年あまり前」。江戸の五つ＝午後8時ごろ、九つ＝真夜中。
+# 言い切り：「みな払い終えた」は「かけ乞ニ參候分皆拂遣し畢」。暦の代金など春へ回した物は別にあるので「1つだけ」とは言わない。
+# 理解テスト：①曲亭馬琴（八犬伝の作者） ②天保2年の大晦日、江戸 ③取りに来た人にはみな払った。水滸伝の代金は、受け取る人が来なかった ④来年の春、息子が年始に行くとき渡すことにした
+# 最後の問いの答え（渡辺登＝渡辺崋山）は本編 まとめ。ここでは名を言わない・出さない。
+title: 曲亭馬琴｜取りに来なかった一人
+yt_title: 八犬伝の曲亭馬琴が、大晦日に払えなかった代金　受け取る人が、取りに来なかった　天保2年の日記
+description: |-
+  八犬伝で知られる曲亭馬琴には、大晦日に渡せなかった代金がありました。受け取るはずの人が、取りに来なかったのです。
+
+  天保2年の大晦日の日記です。早朝、直しのできた『八犬伝』の写しを受け取り、校訂も終えました。夜は息子の宗伯と飯田町へ行き、紙や薬の代金を払い、酒とそばを出されて、真夜中に帰りました。つけの代金は、取りに来た人にみな払い終えています。ところが、水滸伝の代金を取りに来ない人が一人。来年の春、息子が年始に行くときに渡す、と書いています。
+
+  出どころ：滝沢解 著・和田万吉 校『馬琴日記 天保二年』（1924年）、『改訂新版 世界大百科事典』。月日は当時の暦のものです。
+
+  本編では、江戸の大晦日は、なぜ借金取りとの勝負だったのかを、日記や奉行所の記録、川柳から確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#曲亭馬琴', '#八犬伝', '#大晦日', '#江戸時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/omisoka
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: omisoka_story_s2
+header:
+  tag: 曲亭馬琴（八犬伝の作者）
+  title: 大晦日、《来なかった人》
+now:
+- {at: 八犬伝の, text: 天保2年の　大晦日, point: 0}
+- {at: 早朝, text: 大晦日の　朝, point: 0}
+- {at: 夜の五つ, text: 大晦日の　夜, point: 1}
+- {at: 出された, text: 大晦日の　真夜中, point: 2}
+- {at: この日つけ, text: 大晦日の　支払い, point: 1}
+- {at: 使いに, text: 来年の　春へ, point: 3}
+timeline:
+- {label: "朝"}
+- {label: "夜"}
+- {label: "真夜中"}
+- {label: "春"}
+shots:
+  BKN: {kind: real, image: paintings/nezumi_vboard_bakin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　曲亭馬琴の肖像, must: 曲亭馬琴の肖像}
+  BAK: {kind: ai, file: omisoka/short/BAKI.jpg, focus: [0.35, 0.0], move: in, text_y: 0.8, must: 日記を書く馬琴の手元（想像図）}
+  FUD: {kind: ai, file: omisoka/short/FUDE.jpg, focus: [0.55, 0.0], move: right, text_y: 0.8, must: 和本に筆を入れる手（想像図）}
+  YOR: {kind: ai, file: omisoka/short/YORU.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 大晦日の夜の江戸の通り（想像図）}
+  ZEN: {kind: ai, file: omisoka/short/ZEN.jpg, focus: [0.45, 0.0], move: in, text_y: 0.8, must: 夜の膳（想像図）}
+  TOR: {kind: ai, file: omisoka/short/TORI.jpg, focus: [0.25, 0.0], move: left, text_y: 0.8, must: 代金を取りに来た掛け取り（想像図）}
+  ZNI: {kind: ai, file: omisoka/short/ZENI.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 渡す代金}
+  ZNIb: {kind: ai, file: omisoka/short/ZENI.jpg, focus: [0.6, 0.0], move: in, text_y: 0.8, must: 渡せなかった代金}
+  BAKb: {kind: ai, file: omisoka/short/BAKI.jpg, focus: [0.5, 0.0], move: left, text_y: 0.8, must: 行灯のもとの日記（想像図）}
+  BKNb: {kind: real, image: paintings/nezumi_vboard_bakin.jpg, focus: [0.5, 0.5], move: left, zoom: 0.04, text_y: 0.71, credit: 実在の絵　曲亭馬琴の肖像, must: 曲亭馬琴の肖像（問い）}
+lines:
+  # fact: omisoka-06, omisoka-10
+- 語り: "八犬伝の、曲亭馬琴。大晦日に、《渡せなかった代金》がある。｜受け取るはずの人が、来なかったのだ。"
+  shots: [BKN, ZNIb]
+  tone: 強調
+  pause: 0.15
+  # fact: omisoka-06
+- 語り: "190年あまり前。天保2年の、大晦日の日記が、残っている。"
+  shot: BAK
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-45
+- 語り: "早朝、馬琴は、直しのできた、八犬伝の写しを、受け取った。校訂も、この日に、終えた。"
+  shot: FUD
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-07
+- 語り: "夜の五つ、午後8時ごろの、前。息子の宗伯と、飯田町の家へ、出かける。紙や、薬の代金を、払った。"
+  shot: YOR
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-07
+- 語り: "出されたのは、酒と、そば。家に帰ったのは、《真夜中》だ。"
+  shot: ZEN
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-06
+- 語り: "この日、つけの代金を、取りに来た人には、《みな》、払い終えた。"
+  shot: TOR
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-06
+- 語り: "ところが、一人、水滸伝の代金を、取りに来ない人がいた。"
+  shot: ZNI
+  tone: 重い
+  pause: 0.12
+  # fact: omisoka-06
+- 語り: "使いに出す人も、いない。代金は、そのままにする。来年の春、息子が、年始に行くとき、渡すことにした。"
+  shot: BAKb
+  tone: しみじみ
+  pause: 0.12
+  # fact: omisoka-09
+- 語り: "代金が、春へ、持ち越しになった、その人。《画家》として知られる。いったい、誰なのか。"
+  shot: BKNb
+  tone: 疑問
+  pause: 0.15

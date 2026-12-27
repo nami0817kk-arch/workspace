@@ -1,0 +1,97 @@
+# 物語完結型ショート 柴田勝家if s1（2026-12-27）。本編 scripts/katsuie-if-story.yaml（もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら。12/31 19:00 公開、https://youtu.be/Mtylh5ogDz8）の序章・第5章（勝家の手紙と将軍）から。2027-01-01 09:30 に予約。
+# 形式は iga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（katsuie_if_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/katsuie-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/katsuie_if/short/）、実在の絵は縦の額の板。新しい絵は作らない。季節は旧暦（4月＝夏、3月＝春で越前の山は手紙のとおり雪）。
+# 計算：4月6日→4月21日＝15日。1573年に京を追われる→1583年＝10年。
+# 単一の出どころ：勝家の手紙2通は、それぞれ大日本史料の1点だけ → 日付とあて先を言ってから話す
+# 理解テスト：①柴田勝家と将軍・足利義昭の話 ②1583年3〜4月、賤ヶ岳の戦いの前 ③勝家は、勝ったらすぐ都へ上り、将軍を都へ戻すつもりだと手紙に書いた ④手紙の15日後に秀吉に敗れた
+# 最後の問いの答え：毛利の答え（両方に手をかけて様子を見る）は本編 序章・第5章、将軍の帰京は本編 まとめ。このショートでは言わない。
+title: 柴田勝家｜勝ったら将軍を都へ
+yt_title: 柴田勝家は、敗れる15日前に、勝ったあとの予定を手紙に書いていた　都へ戻すのは、信長が追い出した将軍
+description: |-
+  柴田勝家は、賤ヶ岳で敗れる15日前に、勝ったあとの予定を、手紙に書いていました。都へ戻そうとしていたのは、織田信長が追い出した将軍、足利義昭です。
+
+  天正11年、1583年の3月4日。勝家は、将軍の重臣への手紙で、雪を割って道を通した、片時も早くお動きください、と書きました。4月6日には、毛利輝元へ。この方面が思いどおりに片づいたら、すぐに都へ上る。急いで将軍に、お動きをすすめてほしい。けれど、その15日後の4月21日、勝家は、羽柴秀吉に敗れました。
+
+  出どころ：東京大学史料編纂所『大日本史料 第11編之3』（1930年）（天正11年3月4日・4月6日の柴田勝家の手紙）、東京大学史料編纂所『大日本史料 第11編之4』（1932年）、『改訂新版 世界大百科事典』「足利義昭」。史料は今の言葉にして読んでいます。月日は当時の暦のものです。
+
+  本編では、もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら、どうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#柴田勝家', '#足利義昭', '#賤ヶ岳の戦い', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/katsuie_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: katsuie_if_story_s1
+header:
+  tag: 柴田勝家（織田信長の重臣）
+  title: 勝ったら、《将軍を都へ》
+now:
+- {at: "柴田勝家は", text: "天正11年4月6日", point: 1}
+- {at: "1573年", text: "1573年　京", point: 0}
+- {at: "1583年の3月", text: "天正11年3月4日", point: 1}
+- {at: "4月6日には", text: "天正11年4月6日", point: 1}
+- {at: "手紙から", text: "天正11年4月21日", point: 1}
+timeline:
+- {label: "1573"}
+- {label: "1583"}
+shots:
+  N01: {kind: ai, file: katsuie_if/short/N01.jpg, focus: [0.52, 0.0], move: in, must: "陣幕の前で手紙を書く勝家（想像）"}
+  R23: {kind: ai, file: katsuie_if/short/R23.jpg, focus: [0.5, 0.0], move: right, must: "京の町並み（想像）"}
+  YSK: {kind: real, image: paintings/katsuieif_vboard_yoshiaki.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《足利義昭像》江戸時代の写し", must: "足利義昭の肖像"}
+  N04: {kind: ai, file: katsuie_if/short/N04.jpg, focus: [0.42, 0.0], move: in, must: "越前の雪の山道を分けて進む列（想像）"}
+  N02: {kind: ai, file: katsuie_if/short/N02.jpg, focus: [0.45, 0.0], move: in, must: "城の一室で手紙を手にする勝家（想像）"}
+  TER: {kind: real, image: paintings/katsuieif_vboard_terumoto.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《毛利輝元像》江戸時代初め", must: "毛利輝元の肖像（手紙の相手）"}
+  R34: {kind: ai, file: katsuie_if/short/R34.jpg, focus: [0.4, 0.0], move: in, must: "行灯の下に広げた巻紙"}
+  KAT: {kind: real, image: paintings/katsuieif_vboard_katsuie.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《柴田勝家像》桃山〜江戸初期", must: "柴田勝家の肖像"}
+  SCB: {kind: real, image: paintings/katsuieif_vboard_screen2.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《賤ヶ岳合戦図屏風》江戸時代", must: "賤ヶ岳合戦図屏風"}
+  R01: {kind: ai, file: katsuie_if/short/R01.jpg, focus: [0.45, 0.0], move: in, must: "座敷で書き付けを囲む武士4人（毛利の重臣の想像）"}
+lines:
+  # fact: katif-01, katif-02, katif-06
+- 語り: "柴田勝家は、敗れる《15日前》に、勝ったあとの予定を、手紙に書いていた。｜信長が追い出した《将軍》を、都へ戻そうとしていた。"
+  shots: [N01, R23]
+  tone: 強調
+  pause: 0.15
+  # fact: katif-03
+- 語り: "1573年。将軍の足利義昭は、織田信長に敗れて京を追われた。のちに、毛利家を頼る。"
+  shot: YSK
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-02
+- 語り: "1583年の3月4日。越前の勝家は、将軍の重臣に手紙を送る。｜山の雪を割って、道を通した。《片時も早く》、お動きください。"
+  shots: [N04, N02]
+  tone: 重い
+  pause: 0.12
+  # fact: katif-01
+- 語り: "4月6日には、毛利輝元に書く。この方面が思いどおりに片づいたら、《すぐに都へ上る》。"
+  shot: TER
+  tone: 重い
+  pause: 0.12
+  # fact: katif-01
+- 語り: "そのあとの援軍は、もういらない。急いで将軍に、お動きをすすめてほしい、と。"
+  shot: R34
+  tone: 重い
+  pause: 0.12
+  # fact: katif-09, katif-02, katif-03
+- 語り: "勝家は、その信長に、《仕えてきた》重臣だった。"
+  shot: KAT
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-01, katif-06
+- 語り: "けれど、手紙から15日後の4月21日。勝家は賤ヶ岳で、羽柴秀吉に敗れる。"
+  shot: SCB
+  tone: 重い
+  pause: 0.12
+  # fact: katif-01, katif-04
+- 語り: "手紙を受け取った毛利は、どう答えたのか。将軍は、都へ戻れたのか。"
+  shot: R01
+  tone: 疑問
+  pause: 0.15

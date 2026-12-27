@@ -1,0 +1,416 @@
+# 物語型の本編（横 16:9）の見た目と絵の割り当て：信長・秀吉・家康の正月（scripts/sanketsu-shogatsu-story.yaml）。chiso/storymain.py が読む。
+# 12-27 前半担当（shogatsu1）が章・参考文献・史料の札・図・史料の頁の出典を作成（2027-01-01 12:00 公開予定）。ai・shots・focus・fx・stills は後半担当が書く。行の番号は 0 始まり。
+#   絵の案は台本の頭のコメント（①〜⑫）。新しい絵は Cloudflare で12枚まで。
+#   史料の頁と実在の絵（assets/paintings に保存済み。国立国会図書館デジタルコレクション、保護期間満了。赤枠の位置は絵に描いて確かめた）：
+#     shogatsu_todaiki_1603.jpg＝『当代記』の「元日は先秀頼公へ」の頁／shogatsu_ietada_1592.jpg＝『家忠日記』の扇投げの頁／shogatsu_sotan_1587.jpg＝『宗湛日記』の「筑紫の坊主」の頁
+#     shogatsu_hiroi_letter.jpg＝『豊太閤真蹟集』のお拾への手紙／shogatsu_shinchoko_1581.jpg＝『信長公記』の南蛮笠の頁／shogatsu_tamonin_1581.jpg＝『多聞院日記』の「増は減の基」の頁
+#     shogatsu_utaizome_chikanobu_1897.jpg＝楊洲周延《千代田之御表 御謡初》（明治30年）の右の1枚。江戸城の謡い初めで肩衣を脱ぐ場面（99〜103行にそのまま合う。縦長なので part か frame で。右上の題の札は隠すか切る）
+script: scripts/sanketsu-shogatsu-story.yaml
+out: sanketsu_shogatsu_story_main
+art_dir: out/story/sanketsu_shogatsu/main
+main_art_dir: out/story/sanketsu_shogatsu/main
+ai_disclosure: この動画の情景・人物の画像の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。出典を出している絵と本の頁は、実在のものです。サムネイルの人物像も、画像生成AIによる想像図です。
+
+chapters:
+  0: {label: 序章 誰を呼び、何を見せた？, now: 慶長8年元日, dates: {3: 慶長8年2月, 4: null, 6: 天正9年正月15日, 7: null}}
+  1: {label: 第1章 信長、元日の12人, title: "「元日の茶に、呼ばれた12人」\n信長の安土城（1578年）", now: 永禄12年正月, dates: {16: 天正6年元日, 20: 天正6年10月, 21: 天正7年正月, 24: 天正8年正月, 26: null}}
+  2: {label: 第2章 雨の元日と、虎の皮, now: 天正8年の暮れ, dates: {28: 天正9年元日, 39: 天正9年正月2日, 40: 天正9年正月8日, 41: 天正9年正月15日, 46: null, 47: 天正9年正月23日, 48: 天正10年元日, 49: 天正9年の暮れ}}
+  3: {label: 第3章 筑紫の坊主は、どれだ, now: 天正9年の暮れ, dates: {51: 天正11年正月, 55: 天正14年正月16日, 56: 天正15年正月2日, 59: 天正15年正月3日, 69: 天正15年正月, 71: null}}
+  4: {label: 第4章 秀吉の、稽古と手紙, now: 文禄元年の暮れ, dates: {74: 文禄2年正月, 79: null, 81: 文禄2年8月, 82: 慶長元年正月2日, 86: 慶長4年元日, 87: null}}
+  5: {label: 第5章 家康の城の、謡い初め, now: 天正6年正月, dates: {91: 天正8年正月2日, 92: null, 93: 天正15年正月2日, 94: 天正17年正月2日, 95: null, 96: 天正19年の暮れ, 97: 天正20年正月2日, 99: null, 106: 慶長5年, 107: 慶長7年大晦日}}
+  6: {label: 第6章 元日は、まず秀頼公へ, now: 慶長6年正月, dates: {109: 慶長7年3月, 110: 慶長7年大晦日, 111: 慶長8年元日, 114: null, 115: 慶長8年2月, 118: 慶長15年正月2日, 119: 慶長17年正月, 120: 慶長18年正月2日, 121: 慶長14年元日, 122: null, 123: 慶長19年元日, 125: 慶長19年正月5日, 126: null}}
+  7: {label: まとめ 家康の、最後の元日, title: "天下人の、正月\n家康の、最後の元日（1616年）", now: null, dates: {128: 元和2年元日, 130: 元和2年, 131: null}}
+
+no_tag_from: 132
+
+references:
+  - "太田牛一『信長公記』（1921）・国書刊行会『当代記』（1911）・国書刊行会『駿府記』（1911）・松平家忠『家忠日記』（1897）・英俊『多聞院日記』（1939）・神屋宗湛『宗湛日記』（1927）・舟橋秀賢『慶長日件録』（1939）"
+  - "東京帝国大学史料編纂所『豊太閤真蹟集』（1938）・東京大学史料編纂所『大日本史料 第11編之3』（1930）・小瀬甫庵『太閤記』（1646年の版本）・田中義成『豊臣時代史』（1925）・神宮司庁『古事類苑 楽舞部』（1914）・神宮司庁『古事類苑 歳時部』（1914）"
+  - "東京大学史料編纂所『史料綜覧 巻12』（1953）・東京大学史料編纂所『史料綜覧 巻13』（1954）・東京大学史料編纂所『史料綜覧 巻14』（1954）・東京大学史料編纂所『史料綜覧 巻15』（1954）"
+  - "平凡社『改訂新版 世界大百科事典』（2014）・小学館『日本大百科全書(ニッポニカ)』（1994）・小学館『精選版 日本国語大辞典』（2006）・小学館『デジタル大辞泉』"
+
+credits:
+  paintings/shogatsu_todaiki_1603.jpg: 『当代記』（1911年の活字本、国立国会図書館）
+  paintings/shogatsu_ietada_1592.jpg: 『家忠日記』天正20年（1897年の刊本、国立国会図書館）
+  paintings/shogatsu_sotan_1587.jpg: 『宗湛日記』天正15年（1927年の活字本、国立国会図書館）
+  paintings/shogatsu_hiroi_letter.jpg: 『豊太閤真蹟集』（1938年、国立国会図書館）
+  paintings/shogatsu_shinchoko_1581.jpg: 『信長公記』天正9年（1921年の活字本、国立国会図書館）
+  paintings/shogatsu_tamonin_1581.jpg: 『多聞院日記』天正9年（1939年の活字本、国立国会図書館）
+  paintings/shogatsu_utaizome_chikanobu_1897.jpg: 楊洲周延《千代田之御表 御謡初》1897年（国立国会図書館）
+
+  paintings/shogatsu_utaizome3_1897.jpg: 楊洲周延《千代田之御表 御謡初》1897年（江戸時代の江戸城の想像。国立国会図書館）
+  paintings/shogatsu_tojo_geba_1897.jpg: 楊洲周延《千代田之御表 正月元日諸侯登城桔梗下馬》1897年（国立国会図書館）
+  paintings/shogatsu_tojo_genkan_1897.jpg: 楊洲周延《千代田之御表 正月元日諸侯登城御玄関前之図》1897年（国立国会図書館）
+  paintings/shogatsu_tsuru_1897.jpg: 楊洲周延《千代田之御表 鶴御成》1897年（国立国会図書館）
+  paintings/shogatsu_onagare_1897.jpg: 楊洲周延《千代田之御表 御流レ》1897年（国立国会図書館）
+  paintings/shogatsu_senge_1897.jpg: 楊洲周延《千代田之御表 将軍宣下》1897年（国立国会図書館）
+  paintings/shogatsu_umazoroe_1897.jpg: 楊洲周延《千代田之御表 馬揃》1897年（国立国会図書館）
+  paintings/shogatsu_taikoki_noh.jpg: 小瀬甫庵『太閤記』の版本（能の稽古の頁。国立国会図書館）
+  paintings/shogatsu_noh_kogyo.jpg: 月岡耕漁の能の絵 1910年ごろ（メトロポリタン美術館、パブリックドメイン）
+  paintings/shogatsu_kuki.jpg: 《九鬼嘉隆像》（Wikimedia Commons、パブリックドメイン）
+  paintings/shogatsu_kuki_fleet.jpg: 九鬼嘉隆の船団の図（1593年の船団を描いた、のちの時代の絵。Wikimedia Commons、パブリックドメイン）
+  paintings/shogatsu_tadanaga.jpg: 《徳川忠長像》（Wikimedia Commons、パブリックドメイン）
+  paintings/azuchi_nobutada.jpg: 《織田信忠像》（Wikimedia Commons、パブリックドメイン）
+  paintings/azuchi_eitoku_hinoki.jpg: 伝 狩野永徳《檜図屏風》16世紀（東京国立博物館蔵）
+  paintings/hanbei_araki_yoshiiku.jpg: 落合芳幾《太平記英勇伝 荒木村重》1867年
+  paintings/nobunaga_portrait_chokoji.jpg: 狩野宗秀《織田信長像》1583年（長興寺蔵）
+  paintings/hidenaga_tsutsui_junkei.jpg: 《筒井順慶像》江戸時代
+  paintings/shingen_takatenjin_zue.jpg: 高天神城の図（江戸時代）
+  paintings/nobunaga_rakuchu_uesugi_right.jpg: 狩野永徳《洛中洛外図屏風（上杉本）》1565年ごろ
+  paintings/hideyoshi_portrait_osaka_city_1600.jpg: 《豊臣秀吉像》1600年（大阪市立美術館蔵）
+  paintings/hideyoshi_portrait_seisho_1599.jpg: 《豊臣秀吉像》1599年
+  paintings/nene_rakuchu_funaki_1.jpg: 《洛中洛外図屏風（舟木本）》17世紀初め
+  paintings/toshiie_osaka_zu_crop.jpg: 《大坂図屏風》1607〜1615年ごろ
+  paintings/ieyasu_ishida_mitsunari_portrait.jpg: 《石田三成像》江戸時代
+  paintings/hidenaga_rikyu_tohaku.jpg: 長谷川等伯《千利休像》1595年
+  paintings/hideyoshi_nagoya_castle_screen.jpg: 伝 狩野光信《肥前名護屋城図屏風》16世紀末
+  paintings/nene_portrait_ectype_bust.jpg: 《高台院（おね）像》1910年の模写
+  paintings/hideyoshi_hideyori_1914copy.jpg: 《豊臣秀頼像》1914年の模写
+  paintings/ieyasu_honda_tadakatsu_portrait.jpg: 《本多忠勝像》17世紀前半
+  paintings/ieyasu_edo_zu_byobu_castle_detail.jpg: 《江戸図屏風》17世紀（のちの時代の江戸城）
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 伝 狩野探幽《徳川家康像》17世紀
+  paintings/sanada_tokugawa_hidetada_portrait.jpg: 《徳川秀忠像》17世紀
+  paintings/shogatsu_utaizomeA_1897.jpg: 楊洲周延《千代田之御表 御謡初》1897年（江戸時代の江戸城の想像。国立国会図書館）
+  paintings/shogatsu_utaizomeB_1897.jpg: 楊洲周延《千代田之御表 御謡初》1897年（江戸時代の江戸城の想像。国立国会図書館）
+  paintings/shogatsu_tojo_gebaB_1897.jpg: 楊洲周延《千代田之御表 正月元日諸侯登城桔梗下馬》1897年（国立国会図書館）
+  paintings/shogatsu_tojo_genkanB_1897.jpg: 楊洲周延《千代田之御表 正月元日諸侯登城御玄関前之図》1897年（国立国会図書館）
+  paintings/shogatsu_hiroi_letter_c.jpg: 『豊太閤真蹟集』（1938年、国立国会図書館）
+
+# 12-27 後半担当（shogatsu3）。絵は流用と実在の絵だけで全行を埋めた版。行のうしろの「→新」は、12/28 に作る新しい絵の名前（差し替え方は scratchpad の main-shogatsu/p_plan.md）
+ai:
+  IEYASU: {scene: 灯のそばの家康の顔（白髪まじりの髷とひげ。想像図。流用 kagemusha KF の右側）, pan: h, crops: {wide: [1.02, 0.5, 0.42], left: [1.1, 0.46, 0.4], right: [1.1, 0.55, 0.4], face: [1.18, 0.5, 0.38]}}
+  YORU: {scene: 冬枯れの岸の道を、松明を手に夜どおし進む大名の一行（流用 ieyasuif S10）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KUGE: {scene: 机に向かう烏帽子の公家の後ろ姿（日記を書く公家の想像図。流用 azaiif KUG。庭は切り落とし）, pan: h, crops: {wide: [1.04, 0.5, 0.5], left: [1.2, 0.45, 0.48], right: [1.2, 0.58, 0.48]}}
+  YANE: {scene: 雪をかぶった町家の瓦屋根と、飛ぶ鳥（人物なし。流用 edo_fuyu R18）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  OSAKA: {scene: 空の明るむころの大坂城の天守と城下（想像図。流用 kanbeiif SO）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  GYOR: {scene: 冬枯れの松並木の街道を行く、騎馬と乗り物の行列（流用 ieyasuif S13）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  AZUCHI: {scene: 琵琶湖のほとりの安土城（想像図。流用 azuchi G04。山の緑を冬枯れの色に直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  TENSHU: {scene: 安土城の金の間から湖をながめる信長の後ろ姿（想像図。流用 azuchi G11）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  CHA: {scene: 茶室の風炉と釜・水指・黒い茶碗（人物なし。流用 gamoif CHA。窓の外の緑を直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.7, 0.66, 0.7]}}
+  RETSU: {scene: 城の廊下を並んで奥へ進む、裃の武士たちの後ろ姿（流用 takeda-sonogo T21）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HALL: {scene: 金の松の襖の大広間に居並ぶ武士たち（流用 gamoif IY15）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YUKI: {scene: 雪の山道を進む武者と荷馬の列（流用 kenshinif R07）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.65, 0.3, 0.72]}}
+  YUKI2: {scene: 雪の山道で、道をあける笠の男たちと荷馬（流用 katsuie_if N04）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  GIFU: {scene: 夕焼けの金華山と岐阜城、長良川（想像図。流用 azuchi R01）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KYO: {scene: 夜の京で、堀と塀の寺を囲む松明の群れ（想像図。流用 nobumap G02b）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  UMAYA: {scene: 厩の前で、信長が武士から銭の束を手で受け取る（想像図。流用 azuchi G09）, pan: h, crops: {wide: [1.04, 0.5, 0.45], left: [1.25, 0.38, 0.42], right: [1.25, 0.65, 0.4]}}
+  MACHI: {scene: 安土の城下の通り。馬と町の人々、奥の山に天守（想像図。流用 azuchi G12。山の緑を直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  EZU: {scene: 板の間で、信長が家来3人に扇で絵図を示す（想像図。流用 azuchi R05）, pan: h, crops: {wide: [1.05, 0.5, 0.45], right: [1.25, 0.66, 0.42]}}
+  SHOIN: {scene: 雪の庭の見える座敷で、火鉢をはさんで向き合う武士2人（流用 takeda-sonogo T11S）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KOSODE: {scene: たたんだ紫の布を手渡す手もと（顔は写らない。流用 takeda-sonogo T06 の一部）, pan: h, crops: {wide: [1.1, 0.55, 0.5]}}
+  ROUKA: {scene: 城の長い廊下と金の松の襖（人物なし。流用 azaiif RK5）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  IKUSA: {scene: 槍を構えてぶつかる足軽の列（流用 azaiif C03）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SOU: {scene: 夜、灯のもとで日記を書く僧の手もと（顔は写らない。流用 mitsuhide-yamazaki-if G05）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  JIN: {scene: 夜の陣。丸太の柵とかがり火（人物は遠くの影だけ。流用 kanbeiif Y21 の一部）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  MON: {scene: 石垣の間を通って城の門へ上る武士たち（流用 hideyoshi10-if G08。木の緑を冬枯れの色に直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  FUSHIN: {scene: 冬枯れの野で堀を掘り、土を運ぶ人々と櫓（流用 ieyasuif S07）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  MICHI: {scene: 雨あがりの、霧の松林の道（人物なし。流用 shingenif RD1）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  UMA: {scene: 松の街道を駆ける笠の騎馬の後ろ姿（流用 azuchi R28。緑を直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  BKS: {scene: 行灯のそばの文机に積まれた和本と、開いた一冊（流用 kagemusha BKS）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HON: {scene: 合戦の挿絵のある和本をめくる手（流用 hideyoshi10-if R10）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  TE: {scene: 夜、行灯のそばで巻紙に筆を走らせる手もと（顔は写らない。流用 kagemusha HAND）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  TEGAMI: {scene: 灯の下に広げた手紙と硯（字は読めない。流用 hideyoshi10-if R02）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  YOMU: {scene: 夜の座敷で書付を見る武士（流用 iga_if R09）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  FUNE: {scene: 松の浜から小舟で出る武士たち（流用 iga_if N09）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  MINATO: {scene: 川ぞいの商いの町。白壁の蔵と荷舟（流用 shimazuif R18。緑を直した）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  ZASHIKI: {scene: 座敷に居並ぶ大名たちの前で、手をつく剃髪の男（想像図。流用 kagemusha K01 の左側）, pan: h, crops: {wide: [1.04, 0.5, 0.5], left: [1.2, 0.4, 0.45], right: [1.2, 0.62, 0.45], face: [1.3, 0.62, 0.42]}}
+  RIKYU: {scene: 炉の前で茶碗を差し出す茶人と、受ける武士（想像図。流用 gamoif G12）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  CHIZU: {scene: 夜の広間に広げた絵図と扇（人物なし。流用 kanbeiif SE）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  GUN: {scene: 枯れ野の道を進む長い軍勢（流用 azaiif Y15）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HIDEYORI: {scene: 金の松の広間。上座の幼い子と、並んで座る大名たちの後ろ姿（秀頼の想像図。流用 hideyoshi10-if G06）, pan: h, crops: {wide: [1.06, 0.5, 0.45], left: [1.4, 0.5, 0.42], right: [1.25, 0.55, 0.45]}}
+  TOKO: {scene: 座敷に敷かれた床と几帳（人物なし。流用 gamoif BYO）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  FUSHIMI: {scene: 空の赤い伏見城と城下（想像図。流用 gamoif FUS）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  TAKA: {scene: 梅の咲く早春の野で、鷹を手にのせた晩年の家康（想像図。流用 kagemusha K08）, pan: h, crops: {wide: [1.04, 0.5, 0.45], left: [1.3, 0.38, 0.32]}}
+  SUNPU: {scene: 霜の川原と駿府城、遠くに富士（想像図。流用 kagemusha SUNPU2）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KAWA: {scene: 川の渡し場の小舟と、対岸の平城（流用 ieyasuif S03）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HASHI: {scene: 早春の川にかかる長い木の橋と、奥の土の城（流用 shingenif MK1）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  SAKE: {scene: 灯のもと、盃に酒を注ぐ手もと（顔は写らない。流用 ieyasuif S14）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  OMOCHA: {scene: 座敷に残る木の馬の玩具（人物なし。流用 hideyoshi10-if R07）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  OMOCHA2: {scene: 座敷に残る木の馬の玩具（人物なし。庭の緑を冬枯れの色に直した。流用 hideyoshi10-if R07）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  HIROMA: {scene: 灯のともる城の大広間（人物なし。流用 hideyoshi10-if R06）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  FUNADE: {scene: 冬の浜から出ていく船の群れ（流用 hideyoshi10-if G05）, pan: h, crops: {wide: [1.1, 0.5, 0.5], left: [1.25, 0.4, 0.48], right: [1.25, 0.6, 0.48], face: [1.32, 0.5, 0.45]}}
+  KEND: {scene: 終わりの場面と終了画面。明け方の空と雪の富士（人物なし。流用 takeda-sonogo R18）, pan: h, crops: {wide: [1.06, 0.5, 0.5]}, lock: [1.0, 0.5, 0.5]}
+shots:
+  # 序章（冒頭2分）
+  - 0 ai:IEYASU wide   # →新 IEYASU2（伏見城で命じる家康）
+  - 0.1 ai:HALL wide
+  - 0.2 ai:IEYASU face   # →新 IEYASU2
+  - 1 ai:YORU wide   # →新 YUKIMICHI
+  - 1.2 ai:MON wide
+  - 2 ai:OSAKA wide
+  - 2.1 ai:HIROMA wide
+  - 3 ai:GYOR wide
+  - 4 ai:IEYASU left
+  - 4.1 ai:RETSU left
+  - 5 ai:AZUCHI wide
+  - 5.1 ai:ROUKA wide
+  - 6 ai:MACHI wide
+  - 6.1 ai:TENSHU right   # →新 TORA（虎の皮の信長）
+  - 7 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg a
+  - 7.1 ai:ZASHIKI wide   # →新 TSUKUSHI
+  - 8 part:paintings/shogatsu_utaizomeA_1897.jpg wide   # →新 OUGI
+  - 9 ai:HALL left
+  - 9.1 ai:BKS wide
+  - 10 ai:RETSU wide
+  - 11 ai:YUKI wide
+  # 第1章：信長、元日の12人
+  - 12 ai:GIFU wide
+  - 12.2 ai:KYO wide
+  - 13 ai:YUKI left
+  - 14 ai:YUKI face
+  - 14.1 ai:YUKI2 wide
+  - 15 ai:YUKI right
+  - 15.1 ai:YANE left
+  - 15.2 ai:HON wide
+  - 16 ai:AZUCHI left
+  - 16.2 ai:MON left
+  - 17 ai:CHA wide
+  - 17.1 frame:paintings/azuchi_nobutada.jpg a
+  - 17.2 ai:HALL wide
+  - 18 ai:TENSHU wide
+  - 18.1 part:paintings/azuchi_eitoku_hinoki.jpg wide
+  - 19 ai:TENSHU left
+  - 20 frame:paintings/hanbei_araki_yoshiiku.jpg a
+  - 21 ai:ROUKA wide
+  - 21.2 ai:JIN wide
+  - 22 frame:paintings/shogatsu_kuki.jpg a
+  - 22.2 part:paintings/shogatsu_kuki_fleet.jpg wide
+  - 23 frame:paintings/nobunaga_portrait_chokoji.jpg a
+  - 23.3 ai:FUNE wide
+  - 24 ai:SHOIN wide
+  - 25 ai:IKUSA wide
+  - 26 ai:ROUKA left
+  # 第2章：雨の元日と虎の皮
+  - 27 frame:paintings/hidenaga_tsutsui_junkei.jpg a
+  - 27.2 ai:MON right
+  - 27.3 ai:SOU wide
+  - 28 ai:AZUCHI right
+  - 29 ai:JIN left
+  - 29.2 ai:BKS left
+  - 30 ai:MON wide
+  - 31 ai:MICHI left
+  - 32 ai:BKS wide
+  - 33 ai:HON left
+  - 34 ai:SOU left
+  - 35 ai:TE wide
+  - 36 ai:MICHI wide
+  - 37 ai:JIN right
+  - 37.2 part:paintings/shingen_takatenjin_zue.jpg wide
+  - 38 ai:FUSHIN wide
+  - 39 part:paintings/shogatsu_tsuru_1897.jpg wide
+  - 39.2 ai:MACHI left
+  - 40 ai:EZU wide
+  - 41 ai:TENSHU left   # →新 TORA（史料の札の下）
+  - 42 ai:UMA wide   # →新 TORA
+  - 43 ai:UMA left   # →新 TORA
+  - 43.3 ai:MACHI wide   # →新 MISE
+  - 44 ai:MACHI right   # →新 MISE
+  - 45 ai:SOU right
+  - 46 ai:TENSHU wide
+  - 46.1 ai:MACHI wide   # →新 MISE
+  - 47 part:paintings/shogatsu_umazoroe_1897.jpg wide
+  - 47.2 part:paintings/nobunaga_rakuchu_uesugi_right.jpg wide
+  - 48 ai:UMAYA wide
+  - 49 ai:AZUCHI wide
+  - 49.2 frame:paintings/hideyoshi_portrait_osaka_city_1600.jpg a
+  # 第3章：筑紫の坊主はどれだ
+  - 50 ai:KOSODE wide
+  - 50.2 ai:HON right
+  - 51 ai:GYOR left
+  - 52 ai:RETSU left
+  - 52.1 ai:YOMU wide
+  - 53 ai:HON wide
+  - 53.1 ai:YORU left
+  - 53.2 ai:TOKO left
+  - 54 ai:YOMU left
+  - 54.2 ai:TOKO wide
+  - 55 ai:CHA left
+  - 55.1 part:paintings/nene_rakuchu_funaki_1.jpg wide
+  - 56 ai:MINATO wide
+  - 56.3 ai:TEGAMI wide
+  - 57 part:paintings/toshiie_osaka_zu_crop.jpg wide
+  - 58 ai:MINATO left
+  - 58.2 frame:paintings/ieyasu_ishida_mitsunari_portrait.jpg a
+  - 59 frame:paintings/hidenaga_rikyu_tohaku.jpg a
+  - 59.2 ai:YORU right
+  - 60 ai:ROUKA right
+  - 60.2 ai:CHA wide
+  - 61 ai:CHA face
+  - 61.1 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a   # →新 TSUKUSHI
+  - 62 ai:ZASHIKI wide   # →新 TSUKUSHI（史料の札の下）
+  - 63 ai:HALL right
+  - 64 ai:ZASHIKI left
+  - 64.2 ai:HALL wide
+  - 65 frame:paintings/ieyasu_ishida_mitsunari_portrait.jpg b
+  - 65.1 ai:CHA left
+  - 65.3 ai:RETSU right
+  - 66 part:paintings/shogatsu_onagare_1897.jpg wide   # →新 FUDA
+  - 67 ai:RIKYU wide
+  - 68 ai:RIKYU left
+  - 69 ai:CHIZU wide
+  - 70 ai:GUN wide
+  - 71 part:paintings/hideyoshi_nagoya_castle_screen.jpg wide
+  # 第4章：秀吉の稽古と手紙
+  - 72 ai:FUNADE wide
+  - 72.1 ai:TE left
+  - 73 ai:FUNADE left
+  - 73.2 part:paintings/shogatsu_tsuru_1897.jpg left
+  - 74 part:paintings/hideyoshi_nagoya_castle_screen.jpg left
+  - 74.1 ai:SHOIN left
+  - 75 part:paintings/shogatsu_noh_kogyo.jpg wide   # →新 NOH
+  - 75.2 ai:HON left
+  - 76 frame:paintings/hideyoshi_portrait_seisho_1599.jpg a   # →新 NOH
+  - 77 part:paintings/shogatsu_noh_kogyo.jpg left   # →新 NOH
+  - 78 part:paintings/shogatsu_taikoki_noh.jpg wide
+  - 79 frame:paintings/nene_portrait_ectype_bust.jpg a
+  - 79.2 ai:TEGAMI left
+  - 80 part:paintings/shogatsu_noh_kogyo.jpg right   # →新 NOH
+  - 80.2 ai:TEGAMI right
+  - 81 ai:OMOCHA wide
+  - 81.2 frame:paintings/hideyoshi_hideyori_1914copy.jpg a
+  - 82 ai:TE right
+  - 82.1 ai:FUSHIMI wide
+  - 83 ai:OMOCHA2 left
+  - 84 ai:TEGAMI wide
+  - 85 ai:TOKO wide   # →新 FUMI（床の上で筆をとる秀吉）
+  - 86 ai:FUSHIMI left
+  - 86.1 ai:HIDEYORI wide
+  - 86.2 ai:TOKO right
+  - 87 ai:IEYASU wide
+  - 87.1 ai:BKS right
+  # 第5章：家康の城の謡い初め
+  - 88 ai:TE wide
+  - 88.1 ai:HASHI wide
+  - 89 ai:KAWA wide
+  - 90 ai:SOU left
+  - 90.3 ai:AZUCHI right   # →新 TORA
+  - 91 ai:MICHI left
+  - 91.1 ai:HASHI left
+  - 91.2 ai:SAKE wide
+  - 91.4 frame:paintings/ieyasu_honda_tadakatsu_portrait.jpg a
+  - 92 ai:HIROMA wide
+  - 92.1 part:paintings/shogatsu_utaizomeA_1897.jpg left
+  - 93 ai:OSAKA right
+  - 94 ai:SUNPU wide
+  - 94.2 ai:SAKE left
+  - 95 part:paintings/shogatsu_utaizomeA_1897.jpg right
+  - 96 part:paintings/ieyasu_edo_zu_byobu_castle_detail.jpg wide
+  - 96.1 ai:GYOR right
+  - 97 ai:SAKE right
+  - 97.1 ai:TE right
+  - 98 ai:SAKE wide   # →新 OUGI（史料の札の下）
+  - 99 ai:TE left   # →新 OUGI
+  - 99.2 part:paintings/shogatsu_utaizome3_1897.jpg wide
+  - 100 part:paintings/shogatsu_utaizomeB_1897.jpg wide
+  - 100.1 part:paintings/shogatsu_utaizomeA_1897.jpg wide
+  - 101 ai:ROUKA wide
+  - 102 ai:HON right
+  - 102.1 ai:TOKO right
+  - 103 part:paintings/shogatsu_utaizomeA_1897.jpg left
+  - 103.1 part:paintings/shogatsu_utaizomeB_1897.jpg left
+  - 104 ai:HIROMA left
+  - 105 ai:TENSHU wide   # →新 TORA
+  - 105.1 ai:SAKE wide   # →新 OUGI
+  - 106 ai:FUSHIMI right
+  - 107 ai:IEYASU wide   # →新 IEYASU2
+  # 第6章：元日は、まず秀頼公へ
+  - 108 ai:TOKO wide
+  - 108.2 ai:HIROMA wide
+  - 109 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 109.1 ai:GYOR wide
+  - 109.2 frame:paintings/hideyoshi_hideyori_1914copy.jpg a
+  - 109.3 ai:FUSHIMI wide
+  - 110 ai:FUSHIMI left   # →新 IEYASU2（史料の札の下）
+  - 111 ai:OSAKA wide
+  - 111.1 ai:YORU right   # →新 YUKIMICHI
+  - 111.2 ai:HIDEYORI left
+  - 112 ai:YANE right   # →新 YUKIMICHI
+  - 112.1 ai:KUGE wide
+  - 113 ai:MON right
+  - 114 ai:HIROMA left
+  - 114.1 ai:BKS left
+  - 115 ai:GYOR left
+  - 115.1 ai:HIDEYORI wide
+  - 116 ai:HON wide
+  - 117 part:paintings/shogatsu_senge_1897.jpg wide
+  - 118 ai:SUNPU wide
+  - 119 ai:HALL wide   # →新 SHIROI（白い水干の家康）
+  - 119.2 ai:HIROMA right
+  - 120 ai:SUNPU left
+  - 120.1 part:paintings/shogatsu_utaizomeA_1897.jpg right
+  - 121 ai:HIROMA wide
+  - 122 ai:YORU wide   # →新 YUKIMICHI
+  - 123 part:paintings/shogatsu_tojo_geba_1897.jpg wide
+  - 123.1 part:paintings/shogatsu_tojo_genkan_1897.jpg wide
+  - 124 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
+  - 125 frame:paintings/shogatsu_tadanaga.jpg a
+  - 126 ai:RETSU wide
+  - 126.1 part:paintings/ieyasu_edo_zu_byobu_castle_detail.jpg wide
+  # まとめ
+  - 127 ai:MACHI wide   # →新 MISE
+  - 127.1 ai:ZASHIKI wide   # →新 TSUKUSHI
+  - 127.2 part:paintings/shogatsu_noh_kogyo.jpg wide   # →新 NOH
+  - 127.3 ai:IEYASU wide   # →新 IEYASU2
+  - 128 part:paintings/ieyasu_edo_zu_byobu_castle_detail.jpg left
+  - 128.1 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
+  - 129 part:paintings/shogatsu_tojo_genkanB_1897.jpg wide
+  - 129.2 ai:BKS wide
+  - 130 ai:TAKA wide
+  - 130.2 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 131 ai:YORU wide   # →新 YUKIMICHI
+  - 131.2 part:paintings/shogatsu_tojo_gebaB_1897.jpg wide
+  - 132 ai:KEND wide
+  - end ai:KEND wide
+
+figures:
+- {from: 31, to: 32, spec: {type: stats, title: 天正9年元日　馬廻の出仕は？, items: [[『信長公記』, 無かった, 午前10時ごろまで雨], [『当代記』, 通った, 夜明け前から午後4時ごろまで]]}}
+- {from: 26, to: 26, spec: {type: stats, title: 安土城の元日　大名たちのあいさつ, items: [[天正7年, 無し, 伊丹城を囲む陣にいる], [天正8年, 無し, 前の冬から免除], [天正9年, "？", ""]]}}
+- {from: 122, to: 122, spec: {type: stats, title: 家康と、元日の客, items: [[慶長8年, まず秀頼へ行け, 伏見城], [慶長14年, 来ない者に不機嫌, 駿府城]]}}
+
+parts:
+- {type: quote, from: 8, to: 8, label: 家康の家来の日記, text: きる物ぬき／あふきなけ候, source: 『家忠日記』天正20年正月2日}
+- {type: quote, from: 19, to: 19, label: 史料, text: 心も詞も及ばれず／生前の思出, source: 『信長公記』天正6年元日}
+- {type: doc, from: 41, to: 41, image: paintings/shogatsu_shinchoko_1581.jpg, box: [0.755, 0.18, 0.795, 0.885], source: 『信長公記』天正9年（1921年の活字本。国立国会図書館）, note: 黒き南蛮笠}
+- {type: doc, from: 45, to: 45, image: paintings/shogatsu_tamonin_1581.jpg, box: [0.435, 0.54, 0.465, 0.86], source: 『多聞院日記』天正9年（1939年の活字本。国立国会図書館）, note: 増は減の基}
+- {type: doc, from: 62, to: 62, image: paintings/shogatsu_sotan_1587.jpg, box: [0.69, 0.15, 0.815, 0.79], source: 『宗湛日記』天正15年（1927年の活字本。国立国会図書館）, note: 筑紫の坊主一人に能みせよ}
+- {type: quote, from: 68, to: 68, label: 宗湛の日記, text: 井戸茶碗／ぬるくたてられ候, source: 『宗湛日記』天正15年正月3日}
+- {type: doc, from: 84, to: 84, image: paintings/shogatsu_hiroi_letter_c.jpg, box: [0.136, 0.189, 0.21, 0.497], source: 『豊太閤真蹟集』（1938年。国立国会図書館）, note: やがて参り候て　口をすい可申候}
+- {type: doc, from: 98, to: 98, image: paintings/shogatsu_ietada_1592.jpg, box: [0.27, 0.185, 0.545, 0.915], source: 『家忠日記』天正20年（1897年の刊本。国立国会図書館）, note: 肩衣脱ぎ　着物脱ぎ　扇投げ候}
+- {type: doc, from: 110, to: 110, image: paintings/shogatsu_todaiki_1603.jpg, box: [0.755, 0.525, 0.89, 0.86], source: 『当代記』慶長8年（1911年の活字本。国立国会図書館）, note: 元日は先秀頼公へ可有出仕}
+- {type: quote, from: 121, to: 121, label: 史料, text: 駿河に於て越年無し／大御所無興し給, source: 『当代記』慶長14年元日}
+
+paint_fx:
+  paintings/nobunaga_portrait_chokoji.jpg: {crop: [0.0, 0.42, 1.0, 0.88]}
+  paintings/hideyoshi_portrait_osaka_city_1600.jpg: {crop: [0.12, 0.42, 0.88, 0.88]}
+  paintings/hideyoshi_portrait_seisho_1599.jpg: {crop: [0.0, 0.42, 1.0, 0.93]}
+  paintings/shogatsu_kuki.jpg: {crop: [0.0, 0.5, 1.0, 0.95]}
+  paintings/shogatsu_tadanaga.jpg: {crop: [0.0, 0.25, 1.0, 0.92]}
+  paintings/azuchi_nobutada.jpg: {crop: [0.0, 0.38, 1.0, 0.92]}
+  paintings/hidenaga_tsutsui_junkei.jpg: {crop: [0.0, 0.38, 1.0, 0.92]}
+  paintings/hidenaga_rikyu_tohaku.jpg: {crop: [0.0, 0.38, 1.0, 0.92]}
+  paintings/hideyoshi_hideyori_1914copy.jpg: {crop: [0.0, 0.5, 1.0, 0.92]}
+  paintings/shogatsu_noh_kogyo.jpg: {crop: [0.02, 0.12, 0.98, 0.95]}
+focus:
+  UMAYA: {厩|自分の手: [1.2, 0.5, 0.45]}
+fx:
+  YORU: {lamp: {region: [0.1, 0.35, 0.8, 0.6]}}
+  JIN: {lamp: {region: [0.1, 0.5, 1.0, 0.8]}}
+  BKS: {lamp: {region: [0.05, 0.15, 0.25, 0.55]}}
+  TEGAMI: {lamp: {region: [0.55, 0.0, 0.8, 0.45]}}
+stills:
+- {line: 0, note: 冒頭（0秒）}
+- {line: 8, note: 扇投げの札}
+- {line: 26, note: 元日のあいさつの表}
+- {line: 32, note: 馬廻の出仕の表}
+- {line: 35, note: 雨の地図}
+- {line: 41, note: 信長公記の頁}
+- {line: 45, note: 多聞院日記の頁}
+- {line: 62, note: 宗湛日記の頁}
+- {line: 84, note: お拾への手紙}
+- {line: 98, note: 家忠日記の頁}
+- {line: 104, note: 肩衣の表}
+- {line: 110, note: 当代記の頁}
+- {line: 113, note: 順番の表}
+- {line: 116, note: 日付の表}
+- {line: 122, note: 家康と元日の客}
+- {end: true, note: 終了画面}

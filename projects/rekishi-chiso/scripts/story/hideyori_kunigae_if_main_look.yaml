@@ -1,0 +1,385 @@
+# 物語型の本編（横 16:9）の見た目：もしも豊臣秀頼が大坂城を明け渡していたら、どうなった？（scripts/hideyori-kunigae-if-story.yaml）。chiso/storymain.py が読む。
+# 12-27 前半担当（hideyori1）が作ったひな形（2027-01-01 19:00 公開予定）。katsuie_if_main_look.yaml を写した。台本の行の番号（0 始まり、全154行）で並べてある。
+# chapters・references・parts・credits の下書きは前半担当、ai・shots・focus・fx・stills は後半担当（hideyori3、12-27）。絵は点検済みの流用と実在の絵だけで全行を埋めた形。12-28 に新しい絵 （main-hideyori/p_plan.md）が出来たら、shots の「# → N..」の行を差し替える。
+#   季節（旧暦）：9月＝秋（8〜40行・41〜43行・52〜54行・56行）、10〜12月＝冬（65〜92行）、3月＝春（96〜102行）、4〜5月＝夏（101・107〜111行）、7月＝秋（144〜145行）。1590年の国替え（44〜47行）は夏から秋。1601年4月の手紙（139〜141行）は夏。
+#   もしも（57行・87行・112行・130行より後ろ＝58〜64・88〜92・113〜118・131〜138・151）は M（金色のセピア）を主に出す。ただし事実を言う行（59・60・61・62・90の後半・133・134・135）は普通の絵。
+#   落城・炎・自害・処刑の絵は使わない（元日公開。4行と111行は、煙の無い夕暮れの大坂城の遠景で）。旗は無地。大坂城の天守は黒っぽい板壁の五層で遠景だけ。信雄は出家のあとなので入道姿（1590年の行だけ月代と髷）。崇伝は剃髪の僧。
+script: scripts/hideyori-kunigae-if-story.yaml
+out: hideyori_kunigae_if_story_main
+art_dir: out/story/hideyori_kunigae_if/main
+main_art_dir: out/story/hideyori_kunigae_if/main
+ai_disclosure: 画面の人物と風景の絵の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物も、AIによる想像図です。
+chapters:
+  0: {label: 序章 どこの国でも、望みしだい, now: null, dates: {8: 慶長19年9月18日, 10: null}}
+  1: {label: 第1章 三つの道は、だれが言い出したのか, now: 慶長19年8月, dates: {16: 慶長19年9月, 18: 慶長19年9月7日, 19: 慶長19年9月8日, 20: 慶長19年9月, 22: 慶長19年9月18日, 25: null, 28: 慶長19年10月, 30: 慶長19年9月, 33: 慶長19年9月23日, 34: 慶長19年10月1日, 35: null}}
+  2: {label: 分岐1 あの秋に、母を江戸へ送っていたら, now: null, dates: {43: 慶長19年9月, 44: 1590年, 48: null, 49: 慶長19年, 50: null, 52: 慶長19年9月9日, 54: 慶長19年10月10日, 55: null, 65: 慶長19年11月, 66: null}}
+  3: {label: 分岐2 どこの国でも、望みしだい, now: 慶長19年12月, dates: {68: 慶長19年12月8日, 70: 慶長19年12月, 76: null, 80: 慶長19年12月15日, 82: 慶長19年12月21日, 85: null, 92: 慶長20年4月9日, 93: null}}
+  4: {label: 分岐3 大和か、伊勢か, now: null, dates: {96: 慶長20年3月29日, 101: 慶長20年4月2日, 102: null, 107: 慶長20年4月5日, 109: 慶長20年4月10日, 110: 慶長20年4月24日, 111: 慶長20年5月8日, 112: null}}
+  5: {label: 第5章 移された大名は、残れたのか, now: null, dates: {120: 1601年, 121: 1600年, 122: null, 124: 1619年, 126: null, 139: 1601年, 142: null}}
+  6: {label: まとめ もしも秀頼が大坂城を明け渡していたら, now: null, dates: {144: 元和元年7月23日, 146: null, 147: 明治のはじめ, 148: 江戸時代の終わりごろ, 149: null}}
+references:
+  - 東京大学史料編纂所『大日本史料 第12編之14』（1910）
+  - 東京大学史料編纂所『大日本史料 第12編之15』（1911）
+  - 東京大学史料編纂所『大日本史料 第12編之22』（1920）
+  - 国書刊行会『史籍雑纂 第2』（1911）
+  - 藩祖伊達政宗公顕彰会『伊達政宗卿伝記史料』（1938）
+  - 徳富猪一郎『近世日本国民史 第12 家康時代中巻 大阪役』（1925）
+  - 近藤瓶城『史籍集覧 第16冊』（1906）
+  - 小野清『大坂城誌 下』（1899）
+  - 東京大学史料編纂所『史料綜覧 巻15』（1954）
+  - 丸島和洋『三田評論ONLINE 研究者の眼』（2025）
+  - 山川出版社『山川 日本史小辞典 改訂新版』・講談社『デジタル版 日本人名大辞典+Plus』・小学館『日本大百科全書(ニッポニカ)』・小学館『精選版 日本国語大辞典』・平凡社『改訂新版 世界大百科事典』・平凡社『百科事典マイペディア』・講談社『藩名・旧国名がわかる事典』・ブリタニカ・ジャパン『ブリタニカ国際大百科事典 小項目事典』・日外アソシエーツ『事典 日本の地域ブランド・名産品』
+no_tag_from: 152
+parts:
+  # 序章：誓約の一行（行1）と、政宗の14年前の手紙（行6）
+  - {type: quote, from: 1, to: 1, label: 史料, text: 大坂開城有之者／雖何国望次第可替進事, source: 大坂冬陣記 慶長19年12月21日（『近世日本国民史 第12』）}
+  - {type: quote, from: 6, to: 6, label: 史料, text: 何も無御存／秀頼様腹を御切候へは, source: 伊達政宗の手紙 慶長6年4月21日（『伊達政宗卿伝記史料』）}
+  # 第1章
+  - {type: quote, from: 19, to: 19, label: 史料, text: 江戸様と秀頼公と／以来無疎意様ニ, source: 金地院崇伝の手紙 慶長19年9月8日（『大日本史料 第12編之14』）}
+  - {type: quote, from: 23, to: 23, label: 史料, text: 秀頼在江戸歟 御母儀在江戸歟／不然者大坂城被退, source: 駿府記 慶長19年9月25日（『大日本史料 第12編之14』）}
+  - {type: quote, from: 26, to: 26, label: 史料, text: 此三ヶ条之外／市正は存寄無之, source: 譜牒余録 片桐家（『大日本史料 第12編之14』）}
+  - {type: quote, from: 29, to: 29, label: 史料, text: 大御所様之／御内意之由ニ而, source: 秀頼の使いの覚書 慶長19年10月26日（『伊達政宗卿伝記史料』）}
+  # 分岐2
+  - {type: quote, from: 69, to: 69, label: 史料, text: 秀頼御国替之儀／何国可有御望, source: 駿府記 慶長19年12月8日（『史籍雑纂 第2』）}
+  - {type: quote, from: 74, to: 74, label: 史料, text: 関東への下向／全不可有之由, source: 当代記 巻9（『史籍雑纂 第2』）}
+  - {type: quote, from: 84, to: 84, label: 史料, text: 大坂開城有之者／雖何国望次第可替進事, source: 大坂冬陣記 慶長19年12月21日（『近世日本国民史 第12』）}
+  # 分岐3
+  - {type: quote, from: 98, to: 98, label: 史料, text: 大和歟伊勢歟両国間を可被進候間／大坂を速ニ可被相渡候, source: 伊達政宗の手紙 慶長20年3月29日（『伊達政宗卿伝記史料』）}
+  - {type: quote, from: 108, to: 108, label: 史料, text: 於其儀者／無是非仕合, source: 駿府記 慶長20年4月5日（『史籍雑纂 第2』）}
+  # まとめ
+  - {type: quote, from: 145, to: 145, label: 史料, text: 大和国宇多郡／三万石, source: 駿府記 元和元年7月23日（『大日本史料 第12編之22』）}
+credits: {paintings/sekigahara_osaka_castle_trim.jpg: 《大坂夏の陣図屏風》大坂城天守の部分（17世紀前半）,
+  paintings/yodo_hideyori_portrait.jpg: "《豊臣秀頼像》江戸時代（17世紀）",
+  paintings/toshiie_portrait_hideyori_1914.jpg: "《豊臣秀頼像》の写し 1914年",
+  paintings/yodo_hideyoshi_portrait.jpg: "《豊臣秀吉像》",
+  paintings/masamune_portrait_yasunobu.jpg: "狩野安信《伊達政宗像》17世紀",
+  paintings/masamune_portrait_mitsusada.jpg: "土佐光貞《伊達政宗像》18世紀後半",
+  paintings/sanada_katagiri_katsumoto_portrait.jpg: "《片桐且元像》江戸時代",
+  paintings/yodo_portrait_nara.jpg: "《伝 淀殿画像》17世紀",
+  paintings/azuchi_nobukatsu.jpg: "《織田信雄像》",
+  paintings/sanada_tokugawa_hidetada_portrait.jpg: "《徳川秀忠像》17世紀",
+  paintings/toshiie_portrait_ieyasu_early_edo.jpg: "《徳川家康像》江戸時代の初め",
+  paintings/kanbei_kato_kiyomasa_portrait.jpg: "《加藤清正像》江戸時代",
+  paintings/toshiie_portrait_matsu_2.jpg: "《芳春院（まつ）像》",
+  paintings/oichi_hatsu_jokoin.jpg: "《常高院像》",
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: "《上杉景勝像》17世紀（米沢市上杉博物館蔵）",
+  paintings/sekigahara_mori_terumoto.jpg: "《毛利輝元像》江戸時代の初め",
+  paintings/mitsunari_fukushima_masanori_portrait.jpg: "《福島正則像》江戸時代",
+  paintings/toshiie_portrait_toshitsune.jpg: "《前田利常像》",
+  paintings/hideyori_senhime_portrait.jpg: "《千姫姿絵》の部分 江戸時代（弘経寺蔵）",
+  paintings/toshiie_osaka_zu_crop.jpg: "《豊臣期大坂図屏風》の部分（1607〜1615年ごろ、エッゲンベルク城蔵）",
+  paintings/yodo_osaka_meisho_tenmabashi_hokusai.jpg: "葛飾北斎《諸国名橋奇覧 摂州天満橋》1835年ごろ",
+  paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg: "歌川広重《東海道五十三次之内 府中 安部川》1833年ごろ（メトロポリタン美術館）",
+  paintings/hidenaga_yamato_province_map_1735.jpg: "《大和国細見図》1735年",
+  paintings/ieyasu_osaka_winter_siege_map_1614.jpg: "《大坂冬の陣の布陣図》江戸時代"}
+ai:
+  OS: {scene: "秋の夕方の大坂城の天守を城下から見上げる遠景（黒い板壁の五層）（流用 terumoto-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  OSN: {scene: "大坂城の天守と石垣・堀（黒い板壁の五層、青空。軍勢の列を切り落とした）（流用 toshiie-if S11）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  OSW: {scene: "1614年の冬、大坂の川べりの枯れ葦の原の軍勢と、かすむ大坂城の遠景（地平線の町並みを消した）（流用 uesugi U27）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  OSA: {scene: "大坂城の堀端を埋める大軍の列（遠景・無地の旗）（流用 toshiie-if S11）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  OSS: {scene: "初夏の夕焼けと、遠くの大坂城の影（煙・人物なし）（流用 nobushige-if S16）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HID: {scene: "大坂城の広間の上段に座る幼い秀頼（想像、10歳前）と、控える武士の後ろ姿（流用 hideyoshi10-if G06）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TOWN: {scene: "大坂の町並みと人の行き交う通り（城は無し）（流用 yoshitsugu_saigo Y07）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  NOB: {scene: "板の間に正座する、剃髪で白いひげの60歳ほどの入道（出家した織田信雄の想像）（流用 dosanif D01）", pan: h, crops: {wide: [1.08, 0.5, 0.1], left: [1.18, 0.45, 0.2], right: [1.18, 0.6, 0.2], face: [1.32, 0.62, 0.28]}}
+  NOBW: {scene: "夜、行灯のそばの文机で手紙を書く、頭を丸めた男の横顔（織田信雄の想像）（流用 kudoyama K18）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  NOBR: {scene: "障子の明かりで手紙を読む、頭を丸めた男の横顔（織田信雄の想像）（流用 kudoyama K20）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], face: [1.32, 0.66, 0.35]}}
+  SUNPU: {scene: "富士山を背にした駿府城と城下（人物は小さく）（流用 kaieki K09）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  IEY: {scene: "座敷の徳川家康（想像、70歳すぎ）（流用 kagemusha KF）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], face: [1.32, 0.68, 0.40]}}
+  IEM: {scene: "駿府城の座敷。上座の徳川家康と、前に進み出る僧、左右に控える武士と僧（想像）（流用 kagemusha K01）", pan: h, crops: {wide: [1.08, 0.5, 0.5], left: [1.32, 0.40, 0.65], right: [1.32, 0.60, 0.65]}}
+  IEB: {scene: "1616年旧暦4月（夏）、床につく徳川家康と、枕元の武士と僧（想像）（流用 kagemusha K07）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  OKURA: {scene: "縁側に座って庭を見る、長い黒髪の女性の後ろ姿（大蔵卿局の想像。雨どいを消した）（流用 sekirank R32）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KATA: {scene: "文机で書状を書く、白髪まじりの髷の年配の武士の横顔（片桐且元の想像）（流用 kudoyama K27）", pan: h, crops: {wide: [1.10, 0.45, 0.2], left: [1.30, 0.38, 0.3], right: [1.18, 0.5, 0.2], face: [1.32, 0.38, 0.30]}}
+  KAZE: {scene: "布団で身を起こす年配の武士と、そばで筆を執る人（且元の風邪の話の想像）（流用 kudoyama K15）", pan: h, crops: {wide: [1.08, 0.5, 0.0], left: [1.18, 0.4, 0.0], right: [1.18, 0.62, 0.1]}}
+  SCROLL: {scene: "灯のもとで巻紙の書状を開く手元（流用 tsurumatsu-if T09）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  LET: {scene: "灯のもとの文机に広げた書状と筆・硯（字は読めない）（流用 hideyoshi10-if R02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  WRITE: {scene: "障子の明かりの文机で筆を執る武士の手元（流用 uesugi U07）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  WRITES: {scene: "夏の書院で、書状に筆を入れる手元（流用 mitsuhide-yamazaki-if G03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  BOOK: {scene: "行灯の下で江戸時代の和本をめくる手（流用 hideyoshi10-if R10）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MEMO: {scene: "灯の下で、黒い衣の僧が筆を執る手元（崇伝の想像。顔は写らない）（流用 mitsuhide-yamazaki-if G05）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KIROKU: {scene: "和綴じの帳面に筆で書き入れる手元（家の記録の想像）（流用 omisoka FUDE）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SODAN: {scene: "広間で書き付けを囲んで話し合う年配の武士4人（流用 hideyoshi10-if G02）", pan: h, crops: {wide: [1.08, 0.5, 0.5], left: [1.18, 0.45, 0.55], right: [1.18, 0.58, 0.55]}}
+  HALL: {scene: "大坂城の広い座敷。上段の間と灯（人物なし）（流用 toshiie-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HALL2: {scene: "広間の左右に並んで向き合う家臣たち（流用 kaieki K12）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TALK: {scene: "夜の座敷で、灯を囲んで相談する武士たち（後ろ姿）（流用 mitsunari_kazoku M03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  USE: {scene: "座敷で向き合って話す二人の武士（城の使いと徳川方の想像。刀なし）（流用 takeda-sonogo T11）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CHA: {scene: "大坂城の奥に座る淀殿（想像、横顔）（流用 yodo Y08）", pan: h, crops: {wide: [1.08, 0.5, 0.4], left: [1.30, 0.38, 0.45], right: [1.18, 0.62, 0.5]}}
+  HIDEH: {scene: "秀吉の大広間。左右に並ぶ大名と、正面に座る一人の大名の後ろ姿（想像）（流用 ieyasuif S15）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  NASU: {scene: "平野の村と茅葺の家、田と用水（下野の那須の想像）（流用 mitsunari_kazoku M14）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  RICE: {scene: "蔵に積まれた米俵（人物なし）（流用 sankin P08）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  EDOJ: {scene: "江戸初めの大名屋敷の通りと、遠くの江戸城（想像）（流用 ujizane U15）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KUNI: {scene: "城の座敷で、申し渡しを受けて手をつく若い大名（里見忠義の想像、21歳）（流用 takeda-sonogo T05）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MOVE: {scene: "葉の落ちた冬の山道を行く一行の遠景（国替えの想像）（流用 kudoyama K06）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GRAVE: {scene: "杉木立の中の、苔むした古い石の塔と石灯籠（人物なし）（流用 kudoyama K29）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  MATSU: {scene: "松並木の街道を江戸へ向かう、女性の乗物の一行（遠景）（流用 toshiie-if S13）", pan: h, crops: {wide: [1.32, 0.45, 1.0], left: [1.32, 0.40, 1.0], right: [1.32, 0.55, 1.0]}}
+  KAGA: {scene: "加賀の城下。堀と石垣と町屋（人物なし）（流用 toshiie-if S12）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  CAMP: {scene: "夜の陣。篝火と陣幕と柵（人物は小さな影だけ）（流用 yoshitsugu_saigo Y21）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  SHIP: {scene: "瀬戸内の海を進む和船と島影（流用 terumoto-if S03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  RONIN: {scene: "長屋の前に集まる牢人たち（流用 kaieki K14）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  GATE: {scene: "夜の大坂の武家屋敷の表門（人物なし）（流用 gracia_saigo R01）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KIDO: {scene: "冬の曇り空、長持を担いで城門を出る武士たち（流用 toyotomi T06）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  YAMATO: {scene: "春の朝霧の大和郡山城と城下（人物なし）（流用 hidenaga-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  LAB: {scene: "今の研究室の机。古い本と虫眼鏡（人物なし）（流用 goemon LAB）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HORI: {scene: "城の堀と土手で土を運ぶ人足たち（遠景）（流用 ieyasuif S07）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  DERU: {scene: "夕方、城下を去っていく家臣と家族の列（流用 kaieki K03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  YONE: {scene: "1601年秋の米沢盆地。低い平城と、城下へ入る家臣と家族の列（流用 uesugi U01）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  HAGI: {scene: "日本海に面した萩で、城の石垣と堀を築く人足たち（流用 sekigahara-map N01）", pan: h, crops: {wide: [1.32, 0.38, 0.38], left: [1.32, 0.38, 0.36], right: [1.32, 0.42, 0.36]}}
+  HIRO: {scene: "広島城。川と堀に面した黒い板壁の天守（流用 kanbeiif N11）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  ISHI: {scene: "崩れた石垣を人足たちが積み直す（流用 fukushima F03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  FUKU: {scene: "秋の信濃の山あいの質素な屋敷（人物なし）（流用 fukushima F08）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KITSU: {scene: "小さな陣屋と、川沿いの町（喜連川の想像）（流用 toyotomi T26）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KAKU: {scene: "江戸城の畳廊下を儀式へ向かう、長裃の武士の列（後ろ姿）（流用 takeda-sonogo T21）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  TENDO: {scene: "雪の残る山を背にした、出羽の小さな陣屋（流用 kaieki K13）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  KOMA: {scene: "江戸時代の終わりごろ、将棋の駒を作る武士の手もと（流用 honnouji-if G16）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], face: [1.7, 0.58, 0.85]}}
+  END:
+    scene: 終了画面用。夕暮れの大坂の町と川（右半分を空けた構図、人物なし）（流用 hideyoshi10-if REND）
+    pan: h
+    crops: {wide: [1.10, 0.5, 0.5], left: [1.12, 0.45, 0.5]}
+    lock: [1.0, 0.5, 0.5]
+  M_OS: {scene: "もしもの場面（金色のセピア）。大坂城の遠景（想像。流用 terumoto-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_CHA: {scene: "もしもの場面（金色のセピア）。大坂城の奥に座る淀殿（想像。流用 yodo Y08）", pan: h, crops: {wide: [1.08, 0.5, 0.4], left: [1.30, 0.38, 0.45], right: [1.18, 0.62, 0.5]}}
+  M_HAHA: {scene: "もしもの場面（金色のセピア）。江戸へ向かう女性の乗物の一行（淀殿の想像）（想像。流用 toshiie-if S13）", pan: h, crops: {wide: [1.32, 0.45, 1.0], left: [1.32, 0.40, 1.0], right: [1.32, 0.55, 1.0]}}
+  M_KATA: {scene: "もしもの場面（金色のセピア）。後見役のまま仕える片桐且元（想像。流用 kudoyama K27）", pan: h, crops: {wide: [1.10, 0.45, 0.2], left: [1.30, 0.38, 0.3], right: [1.18, 0.5, 0.2]}}
+  M_SHIP: {scene: "もしもの場面（金色のセピア）。海を渡って新しい国へ向かう船（想像。流用 terumoto-if S03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_KIDO: {scene: "もしもの場面（金色のセピア）。荷を担いで大坂城の門を出る人たち（想像。流用 toyotomi T06）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_RON: {scene: "もしもの場面（金色のセピア）。城下を去っていく牢人たち（想像。流用 kaieki K03）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_YAMA: {scene: "もしもの場面（金色のセピア）。大和郡山の城と城下（想像。流用 hidenaga-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_KURA: {scene: "もしもの場面（金色のセピア）。城の明け渡しの日。荷を運び出す人たちと、天守を見上げる武士（想像。流用 kaieki K23）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_HALL: {scene: "もしもの場面（金色のセピア）。城の広い座敷（人物なし）（想像。流用 toshiie-if S02）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_SEN: {scene: "もしもの場面（金色のセピア）。座敷に並ぶ千姫と若い大名（秀頼の想像）（想像。流用 senhime S07）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_KO: {scene: "もしもの場面（金色のセピア）。赤子を抱く千姫と、そばの人（想像。流用 senhime S10）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M_ISHI: {scene: "もしもの場面（金色のセピア）。城の石垣を直す普請場と、見回る武士の後ろ姿（想像。流用 igamono G05）", pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+shots:
+  - 0 ai:OS wide   # → N01 wide
+  - 0.1 frame:paintings/yodo_hideyori_portrait.jpg a
+  - 1 ai:LET wide
+  - 2 frame:paintings/yodo_hideyoshi_portrait.jpg a
+  - 2.1 ai:HID wide
+  - 3 ai:YAMATO wide
+  - 4 ai:OSS wide
+  - 5 frame:paintings/masamune_portrait_yasunobu.jpg a
+  - 6 ai:HID left
+  - 7 part:paintings/toshiie_osaka_zu_crop.jpg wide   # → N01 face
+  - 8 ai:OS right
+  - 8.1 frame:paintings/sanada_katagiri_katsumoto_portrait.jpg a   # → N02 wide
+  - 9 ai:CHA wide   # → N02 left（9.1 は CHA のまま）
+  - 9.1 ai:CHA left
+  - 10 ai:NOB wide   # → N05 wide
+  - 10.1 ai:HIDEH wide
+  - 11 frame:paintings/azuchi_nobukatsu.jpg a
+  - 11.1 ai:TOWN wide
+  - 12 ai:NOB face   # → N05 face
+  - 13 ai:SUNPU wide
+  - 13.1 ai:IEY wide
+  - 13.2 ai:KATA wide   # → N02 right
+  - 14 ai:SODAN wide
+  # 第1章
+  - 15 ai:SUNPU wide
+  - 16 ai:IEM wide
+  - 16.1 ai:OKURA wide
+  - 17 ai:IEM left
+  - 18 ai:MEMO wide   # → N03 wide
+  - 19 ai:MEMO left
+  - 20 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
+  - 21 ai:MEMO right   # → N03 left
+  - 22 ai:KATA wide   # → N02 left
+  - 23 ai:KATA left
+  - 24 ai:OS wide
+  - 25 ai:KIROKU wide
+  - 26 ai:KIROKU left
+  - 27 frame:paintings/sanada_katagiri_katsumoto_portrait.jpg a
+  - 28 ai:HALL wide
+  - 29 ai:SCROLL wide
+  - 30 frame:paintings/toshiie_portrait_hideyori_1914.jpg a   # → N01 face
+  - 31 ai:KAZE wide   # → N04 wide
+  - 32 ai:TALK wide
+  - 33 ai:NOBW wide   # → N05 left
+  - 34 ai:KIDO wide
+  - 34.1 ai:IEY face
+  - 35 ai:IEM right
+  - 36 frame:paintings/kanbei_kato_kiyomasa_portrait.jpg a
+  - 37 ai:SODAN wide
+  - 38 ai:IEY wide
+  - 38.1 ai:KATA right   # → N02 right
+  - 39 ai:HALL2 wide
+  - 40 ai:NOB wide   # → N05 wide
+  # 第2章
+  - 41 ai:BOOK wide
+  - 42 ai:BOOK left
+  - 43 ai:HALL2 left
+  - 44 frame:paintings/azuchi_nobukatsu.jpg a
+  - 44.1 ai:NOB face   # → N05 face
+  - 45 ai:HIDEH left
+  - 45.1 frame:paintings/toshiie_portrait_ieyasu_early_edo.jpg a
+  - 46 frame:paintings/azuchi_nobukatsu.jpg b
+  - 47 ai:NASU wide
+  - 48 ai:EDOJ wide
+  - 49 part:paintings/yodo_osaka_meisho_tenmabashi_hokusai.jpg wide
+  - 49.1 ai:RICE wide
+  - 50 frame:paintings/toshiie_portrait_ieyasu_early_edo.jpg b
+  - 50.1 frame:paintings/azuchi_nobukatsu.jpg a
+  - 51 ai:HALL2 right
+  - 52 ai:EDOJ left
+  - 52.1 ai:KUNI wide   # → N06 wide
+  - 53 ai:KUNI left   # → N06 left
+  - 54 ai:MOVE wide
+  - 55 ai:GRAVE wide
+  - 56 ai:OS right
+  - 57 ai:M_OS wide
+  - 58 ai:M_CHA wide
+  - 58.1 ai:M_HAHA wide
+  - 59 frame:paintings/toshiie_portrait_matsu_2.jpg a
+  - 59.1 ai:MATSU wide
+  - 60 ai:KAGA wide
+  - 61 frame:paintings/yodo_portrait_nara.jpg b
+  - 61.1 ai:CHA left
+  - 62 ai:KIROKU right
+  - 63 ai:M_KATA wide
+  - 64 ai:M_HAHA left
+  - 65 ai:OSW wide
+  - 66 ai:CAMP wide
+  # 第3章
+  - 67 ai:OSW left
+  - 68 ai:USE wide   # → N07 wide
+  - 69 ai:USE left   # → N07 left
+  - 70 ai:TALK left   # → N07 right
+  - 71 frame:paintings/yodo_hideyori_portrait.jpg a
+  - 71.1 ai:SHIP wide
+  - 72 ai:IEY wide
+  - 72.1 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
+  - 73 ai:MOVE left
+  - 74 ai:HALL wide
+  - 75 ai:OSA wide
+  - 76 ai:EDOJ wide
+  - 77 ai:RICE wide
+  - 78 ai:RICE left
+  - 79 ai:RICE right
+  - 80 ai:CAMP wide   # → N07 wide
+  - 80.1 frame:paintings/yodo_portrait_nara.jpg a
+  - 81 ai:IEY face
+  - 82 ai:WRITE wide
+  - 83 ai:RONIN wide
+  - 84 ai:LET wide
+  - 85 ai:OSA left
+  - 86 frame:paintings/yodo_hideyori_portrait.jpg a   # → N01 face（ふっくらした秀頼）
+  - 87 ai:M_OS left
+  - 88 ai:M_SHIP wide
+  - 89 ai:M_KIDO wide   # → M01 wide
+  - 90 ai:RONIN wide
+  - 90.1 ai:OSA right
+  - 91 ai:M_RON wide
+  - 92 ai:GATE wide
+  - 93 ai:OSN wide
+  - 94 ai:YAMATO wide
+  # 第4章
+  - 95 part:paintings/toshiie_osaka_zu_crop.jpg wide
+  - 96 frame:paintings/masamune_portrait_yasunobu.jpg a
+  - 96.1 ai:WRITE wide   # → N09 wide
+  - 97 ai:RONIN left
+  - 97.1 ai:TOWN wide
+  - 97.2 ai:IEY wide
+  - 98 ai:YAMATO left
+  - 99 frame:paintings/yodo_hideyori_portrait.jpg a
+  - 99.1 ai:RONIN right
+  - 100 frame:paintings/masamune_portrait_mitsusada.jpg a   # → N09 face
+  - 101 part:paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg wide
+  - 102 ai:OSN left
+  - 103 ai:YAMATO wide
+  - 104 ai:LAB wide
+  - 105 ai:YAMATO right
+  - 106 ai:CHA wide
+  - 106.1 frame:paintings/oichi_hatsu_jokoin.jpg a
+  - 107 ai:WRITES wide
+  - 108 ai:IEY wide
+  - 109 frame:paintings/oichi_hatsu_jokoin.jpg b
+  - 109.1 ai:IEY face
+  - 110 ai:SCROLL wide
+  - 111 ai:OSS wide
+  - 112 ai:M_OS wide
+  - 113 ai:M_YAMA wide   # → M01 wide
+  - 114 ai:M_KURA wide
+  - 115 ai:M_HALL wide
+  - 116 ai:HORI wide
+  - 116.1 ai:M_OS right
+  - 117 ai:HORI left
+  - 118 ai:M_YAMA left
+  - 119 ai:DERU wide
+  # 第5章
+  - 120 ai:YONE wide
+  - 121 ai:HAGI wide
+  - 122 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg a
+  - 122.1 ai:YONE left
+  - 123 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg a
+  - 124 ai:HIRO wide
+  - 124.1 ai:ISHI wide
+  - 125 ai:FUKU wide
+  - 126 frame:paintings/sekigahara_mori_terumoto.jpg a
+  - 126.1 frame:paintings/mitsunari_fukushima_masanori_portrait.jpg b
+  - 127 ai:GRAVE wide
+  - 128 ai:KITSU wide
+  - 129 ai:KAKU wide
+  - 130 ai:M_HALL wide
+  - 131 ai:M_SEN wide   # → M02 wide
+  - 131.1 frame:paintings/hideyori_senhime_portrait.jpg a
+  - 132 ai:M_KO wide   # → M02 left
+  - 133 ai:KAGA wide
+  - 133.1 frame:paintings/toshiie_portrait_toshitsune.jpg a
+  - 134 ai:IEB wide
+  - 134.1 ai:M_YAMA wide
+  - 135 frame:paintings/sanada_tokugawa_hidetada_portrait.jpg a
+  - 135.1 ai:KAKU left
+  - 136 ai:M_ISHI wide
+  - 137 ai:M_YAMA left
+  - 137.1 ai:M_RON wide
+  - 138 ai:M_HALL right
+  - 139 frame:paintings/masamune_portrait_yasunobu.jpg a
+  - 140 ai:HID wide
+  - 141 ai:WRITE left
+  - 141.1 ai:SCROLL left
+  - 142 ai:NOB wide   # → N05 wide
+  - 143 ai:NOBR wide
+  # まとめ
+  - 144 frame:paintings/azuchi_nobukatsu.jpg a
+  - 144.1 ai:NOBR wide
+  - 145 part:paintings/hidenaga_yamato_province_map_1735.jpg wide
+  - 146 ai:NOB face   # → N05 face
+  - 147 ai:TENDO wide
+  - 148 ai:KOMA wide
+  - 149 ai:KOMA face
+  - 150 ai:HALL2 wide
+  - 150.1 ai:TENDO left
+  - 151 ai:M_OS wide
+  - 151.1 ai:M_YAMA wide
+  - 152 ai:LET wide
+  - 153 frame:paintings/yodo_hideyori_portrait.jpg a   # → N01 face
+  - 153.1 ai:OS wide
+  - end ai:END left
+figures:   # 77〜79行：台本の棒の名（伊予と阿波）は語りにそのままの形で出ず、78行で先に出ていた。「伊予」「安房」を言ったときに出る名に
+  - {from: 77, to: 79, spec: {type: bars, title: 秀頼の領地と　名前の出た国（万石）, bars: [[秀頼の領地, 65], [安房・上総, 42], [伊予・阿波, 52]], labels: [65万石あまり, 42万石ほど, 52万石ほど]}}
+  # 120・121行：台本の棒の名（上杉 前・毛利 前）は語りに出てこない語なので、120行で4本とも先に出ていた。語りの地名を棒の名にして、言ったときに1本ずつ出す（中身は同じ）
+  - {from: 120, to: 121, spec: {type: bars, title: 領地はどれだけ減ったのか（万石）, bars: [[会津, 120], [米沢, 30], [中国地方, 112], [周防と長門, 37]], labels: [上杉 120万石, 上杉 30万石, 毛利 112万石, 毛利 37万石ほど]}}
+paint_fx:   # 賛（上の字）と余白を外して、人物を大きく見せる
+  paintings/azuchi_nobukatsu.jpg: {crop: [0.0, 0.32, 1.0, 0.95]}
+  paintings/yodo_portrait_nara.jpg: {crop: [0.0, 0.50, 1.0, 1.0]}
+  paintings/yodo_hideyori_portrait.jpg: {crop: [0.0, 0.18, 1.0, 0.92]}
+  paintings/yodo_hideyoshi_portrait.jpg: {crop: [0.0, 0.34, 1.0, 0.84]}
+  paintings/masamune_portrait_yasunobu.jpg: {crop: [0.0, 0.24, 1.0, 0.95]}
+  paintings/masamune_portrait_mitsusada.jpg: {crop: [0.0, 0.36, 1.0, 0.95]}
+  paintings/sanada_katagiri_katsumoto_portrait.jpg: {crop: [0.0, 0.44, 1.0, 1.0]}
+  paintings/oichi_hatsu_jokoin.jpg: {crop: [0.05, 0.38, 0.95, 0.90]}
+fx:
+  LET: {lamp: {region: [0.60, 0.02, 0.80, 0.42]}}
+  CAMP: {fire: {region: [0.76, 0.42, 0.88, 0.58]}}
+  END: {water: {region: [0.35, 0.55, 1.0, 0.85], amp: 1.5}}
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 1, note: 誓約の札}
+  - {line: 15, note: 第1章 地図}
+  - {line: 37, note: 第1章 表}
+  - {line: 64, note: 分岐1 表}
+  - {line: 79, note: 分岐2 棒グラフ}
+  - {line: 92, note: 分岐2 表}
+  - {line: 103, note: 分岐3 地図}
+  - {line: 117, note: 分岐3 表}
+  - {line: 121, note: 第5章 棒グラフ}
+  - {line: 138, note: 第5章 表}
+  - {end: true, note: 終了画面の空き}

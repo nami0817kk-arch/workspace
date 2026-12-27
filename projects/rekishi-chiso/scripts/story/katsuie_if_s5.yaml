@@ -1,0 +1,104 @@
+# 物語完結型ショート 柴田勝家if s5（2026-12-27）。本編 scripts/katsuie-if-story.yaml（もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら。12/31 19:00 公開、https://youtu.be/Mtylh5ogDz8）の第2章（秀吉の大垣からの引き返し）から。2027-01-01 19:30 に予約。
+# 形式は iga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（katsuie_if_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/katsuie-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/katsuie_if/short/）、実在の絵は縦の額の板。新しい絵は作らない。季節は旧暦（4月＝夏、3月＝春で越前の山は手紙のとおり雪）。
+# 計算：13里×約3.9キロ＝約51キロ→およそ50キロ。二時半（ふたときはん）＝約5時間。出た時刻は記録で割れるので「夕方」だけ（柴田退治の申の刻）。フロイスの手紙は西暦1584年1月2日＝次の年。
+# 単一の出どころ：米を一升ずつ・5時間は柴田退治、顔色を変えないのはフロイスの手紙 → 書名と書いた人を言ってから話す
+# 理解テスト：①羽柴秀吉の話 ②1583年4月20日、美濃の大垣から近江の木之本へ ③砦を破られた知らせを聞いて引き返し、途中の村々に米を一升ずつ炊かせた ④およそ5時間で木之本に着き、翌朝、盛政を追った
+# 最後の問いの答え：後ろの味方が盛政を待たずに引き返した、は本編 第2章。このショートでは言わない。
+title: 豊臣秀吉｜一軒に米一升
+yt_title: 豊臣秀吉は、村の家に米を一升ずつ炊かせた　およそ50キロを5時間で引き返した、賤ヶ岳の戦いの前の夜
+description: |-
+  羽柴秀吉、のちの豊臣秀吉は、街道の村々の家に、米を一升ずつ炊かせました。およそ50キロの道を、引き返す途中のことです。
+
+  天正11年、1583年の4月20日。秀吉は、織田信孝を攻めるため、美濃の大垣にいました。そこへ、近江の砦が、柴田勝家の軍に破られた、という知らせが届きます。宣教師のフロイスは、次の年の手紙に、秀吉は少しも顔色を変えなかった、と書きました。秀吉の側の記録、柴田退治によれば、夕方に大垣を立ち、13里の道を、およそ5時間で、木之本に着いています。
+
+  出どころ：東京大学史料編纂所『大日本史料 第11編之4』（1932年）（秀吉事記〈柴田退治〉・日本耶蘇会年報・江州余吾庄合戦覚書ほか）。大垣を出た時刻は、記録によって違います。史料は今の言葉にして読んでいます。月日は当時の暦のものです。
+
+  本編では、もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら、どうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#豊臣秀吉', '#賤ヶ岳の戦い', '#柴田勝家', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/katsuie_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: katsuie_if_story_s5
+header:
+  tag: 羽柴秀吉（のちの豊臣秀吉）
+  title: 一軒に、《米一升》を炊かせた
+now:
+- {at: "秀吉は", text: "天正11年4月20日", point: 1}
+- {at: "1583年の", text: "4月20日　美濃の大垣", point: 0}
+- {at: "秀吉の側の", text: "大垣から木之本へ", point: 1}
+- {at: "その夜も", text: "4月20日の夜　近江", point: 1}
+- {at: "翌朝", text: "4月21日　近江", point: 2}
+timeline:
+- {label: "大垣"}
+- {label: "木之本"}
+- {label: "翌朝"}
+shots:
+  N09: {kind: ai, file: katsuie_if/short/N09.jpg, focus: [0.7, 0.0], move: in, must: "夜の街道の村で米を炊き、握り飯を並べる人（想像）"}
+  N08: {kind: ai, file: katsuie_if/short/N08.jpg, focus: [0.88, 0.0], move: in, must: "暮れた道を急ぐ松明の列（想像）"}
+  HID: {kind: real, image: paintings/mitsuhideif_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ", must: "豊臣秀吉の肖像（晩年の姿）"}
+  T2: {kind: ai, file: katsuie_if/short/T2.jpg, focus: [0.6, 0.0], move: in, must: "焼ける大岩山の砦（想像）"}
+  R14: {kind: ai, file: katsuie_if/short/R14.jpg, focus: [0.62, 0.0], move: in, must: "手紙を書く宣教師（フロイスの想像）"}
+  N08b: {kind: ai, file: katsuie_if/short/N08.jpg, focus: [0.8, 0.0], move: left, must: "暮れた道を急ぐ松明の列（想像）"}
+  N09b: {kind: ai, file: katsuie_if/short/N09.jpg, focus: [0.12, 0.0], move: in, must: "釜の飯を握る村の人（想像）"}
+  R15: {kind: ai, file: katsuie_if/short/R15.jpg, focus: [0.45, 0.0], move: in, must: "夜の山道を行く松明の列（想像）"}
+  R02: {kind: ai, file: katsuie_if/short/R02.jpg, focus: [0.5, 0.0], move: in, must: "野の陣、篝火と陣幕（想像）"}
+  R16: {kind: ai, file: katsuie_if/short/R16.jpg, focus: [0.6, 0.0], move: in, must: "緑の谷を引いていく騎馬の列（想像）"}
+  R16b: {kind: ai, file: katsuie_if/short/R16.jpg, focus: [0.35, 0.0], move: right, must: "緑の谷を引いていく騎馬の列（想像）"}
+lines:
+  # fact: katif-19
+- 語り: "秀吉は、村々の家に、《米を一升ずつ》炊かせた。｜およそ50キロの道を、5時間で引き返す、その途中の村だった。"
+  shots: [N09, N08]
+  tone: 強調
+  pause: 0.15
+  # fact: katif-10
+- 語り: "1583年の4月20日。秀吉は、織田信孝を攻めるため、美濃の大垣城にいた。"
+  shot: HID
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-05, katif-42
+- 語り: "そこへ、知らせが届く。柴田勝家の軍に、近江の砦が、《破られた》。"
+  shot: T2
+  tone: 重い
+  pause: 0.12
+  # fact: katif-42
+- 語り: "宣教師のフロイスは、次の年の手紙に書く。秀吉は、少しも、《顔色を変えなかった》。"
+  shot: R14
+  tone: 重い
+  pause: 0.12
+  # fact: katif-19
+- 語り: "秀吉の側の記録、柴田退治によれば、夕方に大垣を立つ。木之本まで、13里。馬は、乗りつぶされた。"
+  shot: N08b
+  tone: 重い
+  pause: 0.12
+  # fact: katif-19
+- 語り: "途中の村々には、使いを走らせた。一軒ごとに《米を一升》炊いて、木之本へ持って来い。"
+  shot: N09b
+  tone: 重い
+  pause: 0.12
+  # fact: katif-19
+- 語り: "およそ5時間で、秀吉は、木之本に着いた。"
+  shot: R15
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-17, katif-05
+- 語り: "その夜も、砦を落とした佐久間盛政は、勝家の本陣へ戻らず、《野に陣を取っていた》。"
+  shot: R02
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-06, katif-21
+- 語り: "翌朝、秀吉は、引いていく盛政を追う。｜そのとき、盛政の後ろで、《何が起きた》のか。"
+  shots: [R16, R16b]
+  tone: 疑問
+  pause: 0.15
