@@ -8,6 +8,7 @@
 形:   plate(角の丸い板)  box cyl ball mesh grid(base.py)  prisms(棒をまとめて 1 つに)  lathe(断面を回す。a1=PI で半分に切った形)  tube(折れ線の管)  copy(形を共有して並べる)
 動く: bar(質感, p, q, 太さ)  arrow(p, q)  arrow2(p, q)=長さの棒  flow(粒の組, 道の関数, 数, s, 速さ, 大きさ)  steam  bubbles  arc=放電  tank=水そう  watch(p, 向き, 秒)=1 周 1 秒の時計
       粒の組は pool(数, 質感)。1 個ずつ動かすなら put(粒, 位置, 大きさ)
+人:   Man(服の色, 帽子の色) を場面のファイルの頭で作り、put(足もとの位置, 向き, 腕と足の曲げ)・run(走る)・slide(棒につかまる)
 2 回目に使いたくなった部品は、題材のファイルからここへ移す。
 """
 PI = math.pi
@@ -336,3 +337,62 @@ def watch(p, rot, t, k=1.0, ng=False):
     for nm in _SECT:
         for i, o in enumerate(_SECT[nm]):
             show(o, (nm == "ng") == ng and (i + 1) * .01 <= t + 1e-6)
+
+
+# ---- 人(原点は足もと。背の高さ 1.7) ----
+coat, pants = flat("coat", (.05, .08, .16), .75), flat("pants", (.03, .035, .05), .8)
+skin, helm = flat("skin", (.80, .50, .32), .6), flat("helm", (.75, .05, .03), .3)
+
+
+class Man:
+    def __init__(self, c=None, h=None, stripe=True):
+        c, h = c or coat, h or helm
+        e = self.e = reg(empty("man"))
+        self.b = empty("mb", e, (0, 0, .78))                     # 腰
+        ball(1, c, 4, self.b, (0, 0, .30), (.25, .19, .36))
+        cyl((0, 0, .02), .23, .30, c, 28, .24, self.b)
+        if stripe:
+            cyl((0, 0, .12), .252, .05, yel, 28, None, self.b)
+        self.h = empty("mh", self.b, (0, 0, .80))
+        ball(.215, skin, 4, self.h)
+        lathe("hm", [(0, .24), (.12, .22), (.20, .13), (.225, .03), (.32, -.01), (.32, -.03), (.21, -.02)], h, 32).parent = self.h
+        self.h.children[-1].location = (0, .015, .05)
+        for q in (-1, 1):
+            ball(.026, blackm, 3, self.h, (q * .075, -.200, -.01))
+        self.L = []
+        for q in (-1, 1):                                        # 腕 2 本・足 2 本。付け根と、ひじ・ひざ
+            a = empty("arm", self.b, (q * .25, 0, .50))
+            tube("a1", [(0, 0, 0), (0, 0, -.30)], .072, c, 3).parent = a
+            f = empty("fore", a, (0, 0, -.30))
+            tube("a2", [(0, 0, 0), (0, 0, -.24)], .062, c, 3).parent = f
+            ball(.075, skin, 3, f, (0, 0, -.29))
+            self.L.append((a, f))
+        for q in (-1, 1):
+            a = empty("leg", self.b, (q * .12, 0, -.02))
+            tube("l1", [(0, 0, 0), (0, 0, -.36)], .095, pants, 3).parent = a
+            f = empty("shin", a, (0, 0, -.36))
+            tube("l2", [(0, 0, 0), (0, 0, -.30)], .085, pants, 3).parent = f
+            box((0, -.05, -.36), (.16, .30, .11), blackm, .03).parent = f
+            self.L.append((a, f))
+
+    def put(self, p, yaw=0.0, k=1.0, arms=((0, .1), (0, .1)), legs=((0, 0), (0, 0)), spread=.12, tilt=(0, 0), head=(0, 0)):
+        """arms・legs = (付け根の前後, ひじ・ひざの曲げ)を右左で。前(-y 向き)が正。"""
+        show(self.e, True)
+        self.e.location, self.e.rotation_euler, self.e.scale = p, (0, 0, yaw), (k, k, k)
+        self.b.rotation_euler = (tilt[0], tilt[1], 0)
+        self.h.rotation_euler = (head[0], 0, head[1])
+        for i, ((a, f), (u_, v)) in enumerate(zip(self.L, tuple(arms) + tuple(legs))):
+            q = -1 if i % 2 == 0 else 1
+            a.rotation_euler = (-u_, -q * (spread if i < 2 else .03), 0)
+            f.rotation_euler = (-v if i < 2 else v, 0, 0)
+
+    def run(self, p, yaw, s, f=2.6, k=1.0):
+        w = math.sin(s * f * 2 * PI)
+        self.put((p[0], p[1], p[2] + .05 * abs(w)), yaw, k, ((.9 * w, 1.2), (-.9 * w, 1.2)), ((-.8 * w, .5 + .6 * max(0, w)), (.8 * w, .5 + .6 * max(0, -w))), .1, (.12, 0))
+
+    def slide(self, p, yaw=0.0, k=1.0):
+        """棒(0,0)につかまる。体は棒の手前(-y を向かず、棒 = 体の前)。"""
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        self.put((p[0] - .30 * s_, p[1] + .30 * c, p[2]), yaw, k, ((2.48, 0), (2.30, 0)), ((.95, 1.15), (.75, .95)), 0)
+        for (a, _), q in zip(self.L, (-1, 1, -1, 1)):           # 手足を、体の前の棒へ寄せる
+            a.rotation_euler.z = -q * (.69 if a in (self.L[0][0], self.L[1][0]) else .25)

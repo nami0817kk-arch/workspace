@@ -9,11 +9,13 @@ blender -b -P base.py -- 場面.py 出力フォルダ 幅 高さ コマ(1,60,…
         show(物, True/False) で出し入れし、位置・回転・大きさを決めて、最後に look(カメラの位置, 見る所, レンズ, 明かり)
         見せない物は毎回 show(…, False) から始める(前の場面の物が残る)
 """
+import glob
 import json
 import math
 import os
 import random
 import sys
+import tempfile
 import time
 
 import bmesh
@@ -318,7 +320,10 @@ sc.render.image_settings.quality = 94
 if FR[0] == "@":                                                  # コマンドの長さに上限があるので、多いときはファイルで受け取る
     FR = open(FR[1:]).read()
 fs = range(*[int(x) + i for i, x in enumerate(FR.split("-"))]) if "-" in FR else [int(x) for x in FR.split(",")]
+PRE = os.path.join(tempfile.gettempdir(), "naze_vshort_pre.*")    # 下見が描いているあいだの目印(naze/vshort.py が置く)
 for n in fs:
+    while int(SAMP) > 4 and any(time.time() - os.path.getmtime(p) < 600 for p in glob.glob(PRE) if os.path.exists(p)):
+        time.sleep(1)                                             # 本番は下見に譲る。重なると、どちらも 5〜10 倍遅い
     t0 = time.time()
     tm = (n - 1) / 30
     k = max(i for i, x in enumerate(SHOTS) if i == 0 or tm >= x["t0"] - 1e-6)

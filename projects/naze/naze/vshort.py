@@ -19,6 +19,7 @@ import importlib.util
 import json
 import math
 import msvcrt
+import os
 import shutil
 import subprocess
 import sys
@@ -155,7 +156,12 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
         fs = [min(c["n"], int((x["t0"] + (x["t1"] - x["t0"]) * u) * FPS) + 1) for x in c["shots"] if not only or x["line"] in only for u in (.08, .5, .94)]
         for f in (out / "pre").glob("*.jpg"):
             f.unlink()
-        render(scene, out / "pre", W // 2, H // 2, fs, 8)
+        mark = Path(tempfile.gettempdir()) / f"naze_vshort_pre.{os.getpid()}"
+        mark.touch()                     # 動いている本番に、手を止めてもらう(base.py が見る)
+        try:
+            render(scene, out / "pre", W // 2, H // 2, fs, 4)
+        finally:
+            mark.unlink()
         tw, th = 252, 448
         sh = Image.new("RGB", (tw * 6, th * math.ceil(len(fs) / 6)))
         for i, n in enumerate(fs):
