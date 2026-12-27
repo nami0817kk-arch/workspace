@@ -519,3 +519,28 @@ def test_story_short_post_description():
     assert len(text) <= 5000
     if (assets_dir(config) / "paintings" / "credits.json").exists():               # 絵の出典の控えは手元だけ（CI には無い）
         assert "https://commons.wikimedia.org/wiki/File:Oeyo.jpg" in text
+
+
+def _grade_step_by_step(g, im, n):
+    """色の補正の決まりを、1段ずつそのまま書いた式（速い書き方の見本）。"""
+    import numpy as np
+    a = np.asarray(im, dtype="float32") / 255.0
+    gray = (a * np.array([0.299, 0.587, 0.114], dtype="float32")).sum(axis=2, keepdims=True)
+    a = (gray + (a - gray) * g.SAT) * np.array(g.TONE, dtype="float32")
+    a = (a - 0.5) * g.CONTRAST + 0.5
+    a = a * g.vig * g.band + g.noise[n % len(g.noise)] * g.GRAIN
+    return (np.clip(a, 0, 1) * 255 + 0.5).astype("uint8")
+
+
+@pytest.mark.parametrize("wide", [False, True])
+def test_fast_grade_matches_the_step_by_step_formula(wide):
+    """まとめて計算する色の補正が、1段ずつの式と 1/255 以内で同じ（ショートと、__init__ を差し替えた本編の両方）。"""
+    import numpy as np
+    from chiso import storymain as M
+    g, (w, h) = (M.Grade(640, 360), (640, 360)) if wide else (S.Grade(), (S.W, S.H))
+    px = np.random.default_rng(1).integers(0, 256, (h, w, 3), dtype="uint8")
+    px[:40], px[40:80], px[80:120] = 0, 255, (255, 0, 0)          # 端の値（黒・白・原色）
+    im = Image.fromarray(px)
+    for n in (0, 7):
+        got = np.asarray(g(im, n)).astype(int)
+        assert np.abs(got - _grade_step_by_step(g, im, n)).max() <= 1
