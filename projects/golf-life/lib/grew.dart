@@ -15,12 +15,17 @@ class GrewLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = life.grown[power.index];
-    String at(int n) => '${gradeMarks[Life.gradeOf(Life.scoreAt(n))]} ${Life.scoreAt(n)}';
+    List<Widget> at(int n, Color color) => [
+          GradeBadge(gradeMarks[Life.gradeOf(Life.scoreAt(n))], Life.gradeOf(Life.scoreAt(n))),
+          const SizedBox(width: 5),
+          Text('${Life.scoreAt(n)}', style: bold(19, color)),
+        ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('${powerTexts[power.index].$1}　${at(n - 1)}', style: bold(17)),
+        Text('${powerTexts[power.index].$1}　', style: bold(17)),
+        ...at(n - 1, ink),
         const Icon(Icons.arrow_right_alt, color: gold),
-        Text(at(n), style: bold(17, gold)),
+        ...at(n, gold),
       ]),
       Text(power == Power.pow ? driveGrew(life.driveAt(n - 1), life.driveAt(n)) : powerTexts[power.index].$2, style: small),
     ]);
@@ -70,7 +75,7 @@ class GrewView extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
-        height: 150,
+        height: 190,
         child: TweenAnimationBuilder(
           tween: Tween<double>(begin: 0, end: 1),
           duration: const Duration(milliseconds: 1800),
@@ -91,11 +96,24 @@ class _Painter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final ground = s.height - 34, line = Paint()..style = PaintingStyle.stroke..strokeWidth = 3, old = navy.withValues(alpha: .35);
-    c.drawRect(Offset.zero & s, Paint()..color = const Color(0xffbfe3f2));
-    c.drawRect(Rect.fromLTRB(0, ground, s.width, s.height), Paint()..color = const Color(0xff8fc46a));
+    Paint wash(Rect r, List<Color> colors) => Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors).createShader(r);
+    final all = Offset.zero & s, grass = Rect.fromLTRB(0, ground, s.width, s.height);
+    c.drawRect(all, wash(all, const [Color(0xff7fc0e6), Color(0xffe4f3f2)]));
+    for (final (y, h, w, color) in const [(.30, 26.0, 2.1, Color(0xffa9cbd6)), (.18, 20.0, 3.4, Color(0xff86b48f)), (.06, 13.0, 6.2, Color(0xff5d9560))]) {
+      final hill = Path()..moveTo(0, s.height);
+      for (var x = 0.0; x <= s.width; x += 4) {
+        hill.lineTo(x, ground - ground * y - h * sin(x / s.width * w * pi + w) * .6);
+      }
+      c.drawPath(hill..lineTo(s.width, s.height), Paint()..color = color);
+    }
+    c.drawRect(grass, wash(grass, const [Color(0xff9acb63), Color(0xff6fa345)]));
+    for (var i = 0; i < 9; i += 2) {
+      final a = s.width / 9;
+      c.drawPath(Path()..addPolygon([Offset(a * i, ground), Offset(a * (i + 1), ground), Offset(a * (i + 1) + (i - 4) * 9, s.height), Offset(a * i + (i - 4) * 9, s.height)], true), Paint()..color = const Color(0x22ffffff));
+    }
     void ball(Offset o) => c
-      ..drawCircle(o, 7, Paint()..color = Colors.white)
-      ..drawCircle(o, 7, line..color = navy..strokeWidth = 1.5);
+      ..drawOval(Rect.fromCenter(center: Offset(o.dx + 2, ground), width: 15, height: 4), Paint()..color = const Color(0x44203a18))
+      ..drawCircle(o, 8, Paint()..shader = const RadialGradient(center: Alignment(-.35, -.4), colors: [Colors.white, Color(0xffc3ccd2)]).createShader(Rect.fromCircle(center: o, radius: 8)));
     void mark(double x, Color color, [String? label]) {
       c.drawLine(Offset(x, ground - 20), Offset(x, ground), line..color = color..strokeWidth = 3);
       if (label == null) return;
@@ -105,6 +123,7 @@ class _Painter extends CustomPainter {
 
     if (power == Power.tight) {
       // 左が前、右が今。金の帯が、輪の合う幅
+      c.drawRect(all, wash(all, const [Color(0xff3f7a4a), Color(0xff1f4231)]));
       final u = Curves.easeOut.transform(t);
       for (final (x, k) in [(.27, 1 + .1 * (n - 1)), (.73, 1 + .1 * (n - 1) + .1 * u)]) {
         final o = Offset(s.width * x, s.height * .46);

@@ -63,12 +63,12 @@ class _NameScreenState extends State<NameScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        Wrap(spacing: 6, runSpacing: 8, children: [
           for (final n in names)
             Panel(
               selected: c.text == n,
               onTap: () => setState(() => c.text = n),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
               child: Text(n, style: bold(16)),
             ),
         ]),
@@ -86,7 +86,8 @@ class _NameScreenState extends State<NameScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(nameTitle, style: title(26)),
+                Text(nameTitle, style: title(28)),
+                const Rule(),
                 const Text(nameText),
                 const SizedBox(height: 10),
                 Row(children: [

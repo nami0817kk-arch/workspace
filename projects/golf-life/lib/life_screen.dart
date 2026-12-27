@@ -35,11 +35,16 @@ class _LifeScreenState extends State<LifeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           StatusBar(
             [ageLabel(life.age), schoolLabel(life.age), life.name],
+            walked: life.step == Step.end ? 1 : (life.year + life.step.index / 5) / years.length,
             end: TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(backLabel, style: bold(15, Colors.white))),
           ),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 380),
+              transitionBuilder: (child, t) => FadeTransition(
+                opacity: t,
+                child: SlideTransition(position: Tween(begin: const Offset(0, .025), end: Offset.zero).animate(CurvedAnimation(parent: t, curve: Curves.easeOut)), child: child),
+              ),
               child: KeyedSubtree(
                 key: ValueKey((life.year, life.step)),
                 child: switch (life.step) {
@@ -56,15 +61,30 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       );
 
-  /// 上に絵と文、下に押すもの。文が入りきらない端末では、上だけが動く。
+  /// 上に絵と文、下に押すもの。空いた分は絵が広がる。文が入りきらない端末では、上だけが動く。
   Widget _page(String art, List<Widget> body, List<Widget> actions, {double height = .32}) => LayoutBuilder(
         builder: (_, box) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(
-            child: ListView(padding: EdgeInsets.zero, children: [
-              ArtHeader(artOf(art, life.female), height: (box.maxHeight * height).clamp(80, 380)),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+            child: CustomScrollView(slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Expanded(
+                    child: Stack(children: [
+                      SizedBox(height: (box.maxHeight * height).clamp(80, 380)), // 絵の高さは、少なくともこれだけ
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(constraints: BoxConstraints(maxHeight: box.maxWidth * 1.4), child: ArtHeader(artOf(art, life.female))),
+                        ),
+                      ),
+                    ]),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                  ),
+                ]),
               ),
             ]),
           ),
@@ -81,36 +101,48 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _scene() {
     final s = scenes[life.year];
     return _page(life.now.art, [
-      Text(s.title, style: title(26)),
-      const SizedBox(height: 6),
+      Text(s.title, style: title(28)),
+      const Rule(),
       Text(say(s.text, life.female)),
     ], [
       for (final (i, c) in s.choices.indexed)
         Panel(
           onTap: () => _do(() => life.choose(i)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(say(c.say, life.female), style: bold(16, navy)),
-            Text(powerUp(powerTexts[c.power.index].$1), style: small),
+          child: Row(children: [
+            Mark(c.power.index),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(say(c.say, life.female), style: bold(16, navy)),
+                Text(powerUp(powerTexts[c.power.index].$1), style: small),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: turf),
           ]),
         ),
     ]);
   }
 
-  Widget _powers() => Row(children: [
+  Widget _powers() => Panel(
+        padding: const EdgeInsets.fromLTRB(12, 9, 12, 11),
+        child: Row(children: [
         for (final p in Power.values) ...[
-          if (p.index > 0) const SizedBox(width: 12),
+          if (p.index > 0) const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(powerTexts[p.index].$1, style: small)),
-                Text('${gradeMarks[Life.gradeOf(life.score(p))]} ${life.score(p)}', style: bold(16)),
+                GradeBadge(gradeMarks[Life.gradeOf(life.score(p))], Life.gradeOf(life.score(p)), size: 20),
+                const SizedBox(width: 5),
+                Text('${life.score(p)}', style: bold(17)),
               ]),
-              const SizedBox(height: 3),
+              const SizedBox(height: 5),
               Meter(life.score(p)),
             ]),
           ),
         ],
-      ]);
+        ]),
+      );
 
   Widget _home() {
     final foe = life.now.foe;
@@ -118,11 +150,11 @@ class _LifeScreenState extends State<LifeScreen> {
     return _page(placeArts[life.now.holes.first ~/ 3], height: life.grew != null && Learned.at(life.grown[life.grew!.index]) ? .1 : .24, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.now.holes.first ~/ 3]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
-      const SizedBox(height: 4),
+      const Rule(),
       Text(say(scenes[life.year].choices[life.said].after, life.female)),
       const SizedBox(height: 10),
       Row(children: [
-        Portrait(artOf(foeArts[foe], life.female)),
+        Portrait(artOf(foeArts[foe], life.female), size: 62),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -138,7 +170,9 @@ class _LifeScreenState extends State<LifeScreen> {
       if (life.grew != Power.pow) Text(driveLabel(life.drive), style: small),
     ], [
       if (life.have.length > 3) const Text(clubsHint, style: small),
-      for (var slot = 0; slot < 3; slot++) _club(slot),
+      IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (var slot = 0; slot < 3; slot++) Expanded(child: _club(slot))]),
+      ),
       if (life.ult case final u?) _ult(u),
       FilledButton(onPressed: _play, child: Text(life.card.isEmpty ? goCup : resumeCup(life.card.length))),
     ]);
@@ -146,7 +180,16 @@ class _LifeScreenState extends State<LifeScreen> {
 
   Widget _club(int slot) {
     final g = gearOf(life.use[slot]), more = life.have.where((id) => gearOf(id).slot == slot).length > 1;
-    return _pick(g.name, g.note, more ? () => life.swap(slot) : null);
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(9, 8, 9, 9),
+      onTap: more ? () => _do(() => life.swap(slot)) : null,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [Mark(slot + 3, size: 34), const Spacer(), if (more) const Icon(Icons.swap_horiz, color: turf)]),
+        const SizedBox(height: 5),
+        Text(g.name, style: bold(13)),
+        Text(g.note, style: small.copyWith(height: 1.3)),
+      ]),
+    );
   }
 
   Widget _ult(Power u) => _pick(ultLabel(ultTexts[u.index].$1), ultHow, Power.values.where(life.knows).length > 1 ? life.swapUlt : null);
@@ -155,6 +198,8 @@ class _LifeScreenState extends State<LifeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         onTap: swap == null ? null : () => _do(swap),
         child: Row(children: [
+          const Mark(6, size: 34),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(name, style: bold(15)),
@@ -168,9 +213,20 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _result() {
     final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = cupAfter[life.year];
     return _page(won ? y.after.$1 : y.after.$2, height: .42, [
-      Text(cupNames[life.year], style: small),
-      Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: title(34, won ? gold : ink)),
-      Text(scoreLine(r[0], r[1], foeNames[y.foe]), style: bold(16)),
+      Row(children: [
+        if (won || Life.placeOf(r) == 2) ...[
+          Image.asset(artPath(won ? 'cup_gold' : 'cup_silver'), height: 76, excludeFromSemantics: true),
+          const SizedBox(width: 14),
+        ],
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(cupNames[life.year], style: small),
+            Text(won ? wonHeadline(life.year) : y.field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: title(36, won ? gold : ink)),
+          ]),
+        ),
+      ]),
+      const Rule(),
+      Text(scoreLine(r[0], r[1], foeNames[y.foe]), style: bold(17)),
       if (champion > 1) Text(championLabel(rivalsOf(life.year)[champion - 2]), style: small),
       const SizedBox(height: 10),
       Text(say(won ? after.$1 : champion == 1 ? after.$2 : cupOther[life.year], life.female)),
@@ -180,17 +236,24 @@ class _LifeScreenState extends State<LifeScreen> {
   }
 
   Widget _gift() => _page('studio', [
-        Text(giftTitle, style: title(26)),
+        Text(giftTitle, style: title(28)),
+        const Rule(),
         const Text(giftText),
       ], [
         for (final id in life.gifts)
           Panel(
             onTap: () => _do(() => life.take(id)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Tag(slotLabels[gearOf(id).slot], turf),
-              const SizedBox(height: 4),
-              Text(gearOf(id).name, style: bold(18, navy)),
-              Text(gearOf(id).note, style: small),
+            child: Row(children: [
+              Mark(gearOf(id).slot + 3, size: 56),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Tag(slotLabels[gearOf(id).slot], turf),
+                  const SizedBox(height: 4),
+                  Text(gearOf(id).name, style: title(20, navy)),
+                  Text(gearOf(id).note, style: small),
+                ]),
+              ),
             ]),
           ),
       ]);
@@ -199,7 +262,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final p = life.grew!;
     return _page('spring', height: .2, [
       Text(growTitle(powerTexts[p.index].$1), style: title(28, gold)),
-      const SizedBox(height: 6),
+      const Rule(),
       GrewView(life, p),
       const SizedBox(height: 8),
       GrewLine(life, p),
@@ -208,6 +271,7 @@ class _LifeScreenState extends State<LifeScreen> {
       const Text(growText, style: small),
       for (final q in Power.values)
         Row(children: [
+          Padding(padding: const EdgeInsets.only(top: 3, bottom: 3, right: 10), child: Opacity(opacity: q == p ? 1 : .45, child: Mark(q.index, size: 24))),
           Expanded(child: Text(dayTexts[q.index], style: q == p ? bold(16) : small)),
           Text(times(life.day[q.index]), style: q == p ? bold(16) : small),
         ]),
@@ -220,7 +284,7 @@ class _LifeScreenState extends State<LifeScreen> {
     final (won, lost) = life.duel(rivalFoe);
     return _page('grad', [
       Text(endTitle, style: title(28)),
-      const SizedBox(height: 6),
+      const Rule(),
       Text(endText(life.results.where(Life.wonOf).length, won, lost)),
       const SizedBox(height: 12),
       for (final t in [endWins(life.results.where(Life.wonOf).length, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)])

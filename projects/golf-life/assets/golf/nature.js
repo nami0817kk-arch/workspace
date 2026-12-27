@@ -4,29 +4,31 @@ const SUN = new T.Vector3(-26, 34, 16), FOG = '#b4c6dc', time = { value: 0 };
 const load = (url, o = {}) => { const t = new T.TextureLoader().load(url); return Object.assign(t, { anisotropy: 8 }, o); };
 const wrap = { wrapS: T.RepeatWrapping, wrapT: T.RepeatWrapping }, grassTex = load(ART.grass, { ...wrap, colorSpace: T.SRGBColorSpace }), skyTex = load(ART.sky, { wrapS: T.MirroredRepeatWrapping, colorSpace: T.SRGBColorSpace, generateMipmaps: false, minFilter: T.LinearFilter });
 const sunDir = { value: SUN.clone().normalize() }, inland = { value: 0 }, peaks = { value: 1 }, hillTone = { value: new T.Color('#8fc4d8') };
-// 空もようごとの光。haze は遠くの色、grade は焼いた絵にかける光、skyC と grey は空、glow は太陽のまわり、dim は影の濃さ、blow は揺れ
-const mood = { haze: { value: new T.Vector3() }, grade: { value: new T.Vector3() }, skyC: { value: new T.Vector3() }, glow: { value: new T.Vector3() }, grey: { value: 0 }, dim: { value: .92 }, blow: { value: 1 }, fogC: { value: new T.Color(FOG) }, fogR: { value: new T.Vector2(190, 1250) } };
-const noon = { sun: [-26, 34, 16], sunC: '#fff1dc', sunI: 2.9, domeC: '#bcd4f6', domeI: 1.25, fog: FOG, far: [190, 1250], haze: [.42, .54, .74], grade: [1, 1, 1], sky: [1, 1, 1], glow: [0, 0, 0], grey: 0, dim: .92, blow: 1 };
+// 空もようごとの光。sky2 は空の低い所の色、cloud は地面を流れる雲の影の濃さ、look・low・high・ray は仕上げ（post.js。にじみ・濃淡・あざやかさ・四隅の暗さ、暗い所と明るい所の色、光の筋）。haze は遠くの色、grade は焼いた絵にかける光、skyC と grey は空、glow は太陽のまわり、dim は影の濃さ、blow は揺れ
+const mood = { haze: { value: new T.Vector3() }, grade: { value: new T.Vector3() }, skyC: { value: new T.Vector3() }, glow: { value: new T.Vector3() }, grey: { value: 0 }, dim: { value: .92 }, blow: { value: 1 }, sky2: { value: new T.Vector3() }, roll: { value: 0 }, cloud: { value: new T.Vector4() }, fogC: { value: new T.Color(FOG) }, fogR: { value: new T.Vector2(190, 1250) } };
+const noon = { sun: [-26, 34, 16], sunC: '#fff1dc', sunI: 2.9, domeC: '#bcd4f6', domeI: 1.25, fog: FOG, far: [190, 1250], haze: [.42, .54, .74], grade: [1, 1, 1], sky: [1, 1, 1], glow: [0, 0, 0], grey: 0, dim: .92, blow: 1, sky2: [1.03, 1.02, 1], cloud: .62, look: [.34, .3, 1.08, .22], low: [.95, .99, 1.04], high: [1.03, 1.01, .98], ray: 0 };
 const MOODS = {
   noon,
-  dawn: { ...noon, sun: [30, 17, -31], sunC: '#ffdcb8', sunI: 2.9, domeC: '#c9c8ee', domeI: 1.45, fog: '#ead6d0', far: [45, 430], haze: [.80, .66, .62], grade: [1.03, .9, .86], sky: [1.16, .92, .86], glow: [.75, .5, .32], grey: .3 },
-  dusk: { ...noon, sun: [-20, 14, -36], sunC: '#ffa566', sunI: 3.4, domeC: '#b4a2c8', domeI: 1.2, fog: '#e0ab8a', far: [150, 1100], haze: [.72, .40, .27], grade: [1, .75, .57], sky: [1.04, .72, .56], glow: [1.1, .5, .16], grey: .1 },
-  rain: { ...noon, sun: [-14, 42, 10], sunC: '#dfe6ee', sunI: .8, domeC: '#b4bfcc', domeI: 1.9, fog: '#98a3ad', far: [45, 560], haze: [.31, .36, .41], grade: [.64, .69, .74], sky: [.55, .6, .65], grey: .9, dim: .2, blow: 1.5 },
-  snow: { ...noon, sun: [-26, 26, 14], sunC: '#f4f3ff', sunI: 2.3, domeC: '#c9d8f0', domeI: 1.5, fog: '#d5dfea', far: [90, 800], haze: [.66, .76, .88], grade: [.94, .99, 1.07], sky: [.98, 1.02, 1.08], grey: .35, dim: .7, blow: .7 },
-  wind: { ...noon, fog: '#b7c7d4', sky: [.88, .94, 1], grey: .35, blow: 2.6 },
+  dawn: { ...noon, sun: [30, 17, -31], sunC: '#ffdcb8', sunI: 2.9, domeC: '#c9c8ee', domeI: 1.45, fog: '#ead6d0', far: [45, 430], haze: [.80, .66, .62], grade: [1.03, .9, .86], sky: [.92, .9, 1.06], sky2: [1.32, .96, .84], glow: [.95, .58, .32], grey: .22, cloud: .35, look: [.42, .3, 1.1, .22], low: [1, .96, 1.05], high: [1.05, 1, .95], ray: .5 },
+  dusk: { ...noon, sun: [-20, 14, -36], sunC: '#ffa566', sunI: 3.4, domeC: '#b4a2c8', domeI: 1.2, fog: '#e0ab8a', far: [150, 1100], haze: [.72, .40, .27], grade: [1, .75, .57], sky: [.72, .60, .86], sky2: [1.16, .68, .38], glow: [1.05, .46, .13], grey: .06, cloud: .3, look: [.36, .42, 1.12, .3], low: [.96, .93, 1.1], high: [1.05, 1, .92], ray: .42 },
+  rain: { ...noon, sun: [-14, 42, 10], sunC: '#dfe6ee', sunI: .8, domeC: '#b4bfcc', domeI: 1.9, fog: '#98a3ad', far: [45, 560], haze: [.31, .36, .41], grade: [.64, .69, .74], sky: [.5, .55, .62], sky2: [.66, .71, .74], grey: .9, dim: .2, blow: 1.5, cloud: 0, look: [.3, .4, 1.06, .3], low: [.92, .99, 1.07], high: [1, 1.01, 1.03] },
+  snow: { ...noon, sun: [-26, 26, 14], sunC: '#f4f3ff', sunI: 2.3, domeC: '#c9d8f0', domeI: 1.5, fog: '#d5dfea', far: [90, 800], haze: [.66, .76, .88], grade: [.94, .99, 1.07], sky: [.92, .98, 1.1], sky2: [1.05, 1.04, 1.06], grey: .3, dim: .7, blow: .7, cloud: .35, look: [.26, .34, 1.08, .18], low: [.93, .98, 1.08], high: [1.02, 1.01, 1] },
+  wind: { ...noon, fog: '#b7c7d4', sky: [.86, .93, 1.02], sky2: [1.04, 1.02, 1], grey: .3, blow: 2.6, cloud: .8 },
 };
+function moveSky(t) { const k = mood.blow.value; mood.roll.value = .28 * sin(max(0, HOLES.indexOf(HOLE)) * 2.4) + t * .00012 * k; mood.cloud.value.x = t * 2.6 * k; mood.cloud.value.y = t * 1.1 * k; } // 雲が流れる。ホールごとに、ちがう雲。空の絵の折り返しは、正面に来ないようにする
 function setMood(k) {
   const m = MOODS[k]; SUN.set(...m.sun); sunDir.value.copy(SUN).normalize(); sun.color.set(m.sunC); sun.intensity = m.sunI; dome.color.set(m.domeC); dome.intensity = m.domeI; scene.fog.color.set(m.fog); [scene.fog.near, scene.fog.far] = m.far;
-  mood.fogC.value.set(m.fog); mood.fogR.value.set(...m.far); mood.haze.value.set(...m.haze); mood.grade.value.set(...m.grade); mood.skyC.value.set(...m.sky); mood.glow.value.set(...m.glow); for (const n of ['grey', 'dim', 'blow']) mood[n].value = m[n]; rain.visible = k === 'rain';
+  mood.fogC.value.set(m.fog); mood.fogR.value.set(...m.far); mood.haze.value.set(...m.haze); mood.grade.value.set(...m.grade); mood.skyC.value.set(...m.sky); mood.glow.value.set(...m.glow); mood.sky2.value.set(...m.sky2); mood.cloud.value.z = m.cloud; post.mood(m); for (const n of ['grey', 'dim', 'blow']) mood[n].value = m[n]; rain.visible = k === 'rain';
 }
-const SKY = `uniform sampler2D skyMap; uniform vec3 hill, haze, skyC, glow, sunDir; uniform float grey;
-  vec3 skyAt(vec3 d) { vec3 c = texture2D(skyMap, vec2(atan(d.x, -d.z) / 3.141593 + .5, asin(clamp(d.y, 0., 1.)) / 1.047198)).rgb; float s = max(dot(normalize(d), sunDir), 0.); c = mix(c, vec3(.45 + .35 * dot(c, vec3(.3, .59, .11))), grey) * skyC; return c + glow * (pow(s, 5.) * .55 + pow(s, 60.) * .8 + smoothstep(.9988, .9994, s) * 2.); }`;
+const SKY = `uniform sampler2D skyMap; uniform vec3 hill, haze, skyC, sky2, glow, sunDir; uniform float grey, roll;
+  vec3 skyAt(vec3 d) { vec3 c = texture2D(skyMap, vec2(atan(d.x, -d.z) / 3.141593 + .5 + roll, asin(clamp(d.y, 0., 1.)) / 1.047198)).rgb; float s = max(dot(normalize(d), sunDir), 0.); c = mix(c, vec3(.45 + .35 * dot(c, vec3(.3, .59, .11))), grey) * mix(sky2, skyC, smoothstep(.02, .55, d.y)); return c + glow * (pow(s, 5.) * .55 + pow(s, 60.) * .8 + smoothstep(.9988, .9994, s) * 2.); }`;
 
 /* ---------- 土地の表。高さと、芝・砂・グリーンの別 ---------- */
 const land = { box: { value: new T.Vector4() }, tall: { value: null }, kind: { value: null }, paint: { value: null }, shade: { value: null }, shadeM: { value: new T.Matrix4() }, grassMap: { value: grassTex }, mean: { value: new T.Vector3(...ART.grassMean) } };
-const LANDS = `uniform float dim, blow; uniform vec3 grade; uniform vec4 box; uniform sampler2D tall, kind, paint, shade, grassMap; uniform mat4 shadeM; uniform vec3 mean;
+const LANDS = `uniform vec4 cloud; float cloudAt(vec3 p) { vec2 q = p.xz + cloud.xy; float n = sin(q.x * .031 + sin(q.y * .019) * 1.7) + sin(q.y * .037 + sin(q.x * .023) * 1.9) + .5 * sin(q.x * .083 + q.y * .061); return cloud.z * smoothstep(.35, 1.25, n) * smoothstep(12., 60., distance(p, cameraPosition)); }
+  uniform float dim, blow; uniform vec3 grade; uniform vec4 box; uniform sampler2D tall, kind, paint, shade, grassMap; uniform mat4 shadeM; uniform vec3 mean;
   vec2 landUv(vec3 p) { return vec2((p.x - box.x) / box.z, (-p.z - box.y) / box.w); }
-  float shadeAt(vec3 p) { vec3 s = (shadeM * vec4(p, 1.)).xyz * .5 + .5; float a = 0.; a += texture2D(shade, s.xy + vec2(.0004, .0002)).a; a += texture2D(shade, s.xy + vec2(-.0004, .0003)).a; a += texture2D(shade, s.xy + vec2(.0002, -.0004)).a; a += texture2D(shade, s.xy + vec2(-.0003, -.0002)).a; return a * .25; }
+  float shadeAt(vec3 p) { vec3 s = (shadeM * vec4(p, 1.)).xyz * .5 + .5; float a = 0.; a += texture2D(shade, s.xy + vec2(.0004, .0002)).a; a += texture2D(shade, s.xy + vec2(-.0004, .0003)).a; a += texture2D(shade, s.xy + vec2(.0002, -.0004)).a; a += texture2D(shade, s.xy + vec2(-.0003, -.0002)).a; return max(a * .25, cloudAt(p)); }
 `;
 function readLand(paint, kind) { // 高さは1ヤードごと
   const w = LW + 1, h = LF + 1, d = new Uint16Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d[j * w + i] = T.DataUtils.toHalfFloat(height(LAND.x0 + i, LAND.f0 + j));
@@ -42,9 +44,11 @@ const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
   s.fragmentShader = `varying vec3 vP; varying float vSoft; uniform vec2 cupAt; uniform vec3 sunDir;\n` + LANDS + s.fragmentShader.replace('#include <map_fragment>', `
     vec2 q = vP.xz; if (distance(q, cupAt) < ${CUP.toFixed(3)}) discard;
     vec3 a = texture2D(grassMap, q * .5).rgb / mean, b = texture2D(grassMap, vec2(q.y, -q.x) * .17 + .3).rgb / mean, m = texture2D(grassMap, q * .021).rgb / mean, m2 = texture2D(grassMap, q.yx * .006).rgb / mean, c = texture2D(grassMap, q * 1.25 + .5).rgb / mean, fine = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6).rgb / mean;
+    float up = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6 + vec2(.004, .006)).g / mean.g, crisp = 1. - smoothstep(.004, .03, fwidth(q.x) + fwidth(q.y));
     vec2 uv = landUv(vP), jig = (c.rg - 1.) * .2 / box.zw; vec3 k = texture2D(kind, uv + jig).rgb; diffuseColor.rgb = texture2D(paint, uv + jig).rgb;
     float rough = k.r, sand = smoothstep(.3, .7, k.g), green = smoothstep(.25, .75, k.b), fair = max(0., 1. - rough - sand - green);
     vec3 grassy = mix(vec3(1.), a, rough * .7 + fair * .1) * mix(vec3(1.), b, rough * .5 + fair * .08) * mix(vec3(1.), c, rough * .15 + fair * .34 + green * .08) * mix(vec3(1.), fine, fair * .62 + green * .4);
+    grassy *= 1. + clamp((fine.g - up) * 2.6, -.4, .5) * crisp * (1. - rough * .4) * (1. - green * .6); // 日の当たる側だけ明るくして、葉を立たせる
     float big = clamp((m.g - 1.) * .5 + (m2.g - 1.) * .9, -.3, .3) * (1. - green * .8 - fair * .45); grassy *= vec3(1. + big * .42, 1. + big * .24, 1. + big * .1);
     float ru = q.x * 15. + q.y * 8. + sin(q.y * .55 + q.x * .2) * 3.2 + sin(q.x * .8 - q.y * .3) * 1.4, rk = 1. - smoothstep(.5, 2.2, fwidth(ru)), sp = fract(sin(dot(floor(q * 90.), vec2(12.99, 78.23))) * 43758.5), near = 1. - smoothstep(.25, .9, fwidth(q.x) * 90. + fwidth(q.y) * 30.); // くま手の筋と、砂つぶ
     vec3 grit = vec3(1. + (fine.g - 1.) * .1 + (a.g - 1.) * .05 + (b.g - 1.) * .05) * (1. + rk * (.075 * sin(ru) + .035 * sin(ru * 2. + .6)) * (.7 + .3 * a.g)) * (1. + near * (sp - .5) * .2);
@@ -96,7 +100,7 @@ const waveTex = (() => { // 波の傾き。端と端がつながる
       float F = .03 + .82 * pow(1. - max(dot(V, N), 0.), 4.); vec3 body = mix(vec3(.10, .52, .56), vec3(.012, .15, .30), smoothstep(.1, 3.2, deep)); body = mix(vec3(.55, .55, .36), body, smoothstep(0., .55, deep)) * grade;
       float sh = in1 * shadeAt(vW); vec3 c = mix(body * mix(1., .6, sh), skyAt(normalize(R)) * mix(vec3(1.), vec3(.30, .42, .34), sh * .8), F); c += vec3(1., .95, .82) * pow(max(dot(R, sunDir), 0.), 220.) * 1.4 * (1. - sh) * (1. - grey);
       float f = deep + n.x * .25 + sin(time * 1.1 + q.x * .2 + q.y * .16) * .05; c = mix(c, vec3(.93, .97, .97) * grade, in1 * (smoothstep(.16, .05, f) * .75 + smoothstep(.05, .0, abs(f - .34)) * .35) * step(-.2, deep));
-      c = mix(c, haze, smoothstep(fogR.x, fogR.y * 1.2, D) * .7); c = mix(c, mix(pow(hill, vec3(1.3)) * .6 * grade, haze, .22 + smoothstep(200., 1500., D) * .2), inland * (1. - in1)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}` });
+      c = mix(c, haze, smoothstep(fogR.x, fogR.y * 1.2, D) * .7); c = mix(c, mix(pow(hill, vec3(1.3)) * .6 * grade, haze, .22 + smoothstep(120., 1300., D) * .7), inland * (1. - in1)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\n}` });
   const o = new T.Mesh(new T.PlaneGeometry(4200, 4200), m); o.rotation.x = -PI / 2; o.position.set(0, SEA, -200); scene.add(o);
 }
 
@@ -107,8 +111,8 @@ const plantMat = new T.ShaderMaterial({ alphaToCoverage: true, blending: T.Custo
       float h = at.w, w = h * more.x, y = position.y; vec3 p = vec3(at.x, at.y + y * h - h * .018, at.z); p.xz -= side * position.x * w; p.xz += y * y * h * .011 * blow * vec2(sin(time * 1.25 + at.x * .3), cos(time * 1.05 + at.z * .3)); vW = p; vY = y; vTone = more.z; vTint = tone; vec4 q = viewMatrix * vec4(p, 1.); vD = -q.z; vTop = more.w; gl_Position = projectionMatrix * q; }`,
   fragmentShader: `uniform sampler2D trees; uniform vec3 fogC; uniform vec2 fogR; uniform float solid; varying vec4 vUv2; varying float vK, vD, vY, vTone, vTop; varying vec3 vTint, vW; ${LANDS}
     void main() { vec4 c = mix(texture2D(trees, vUv2.xy), texture2D(trees, vUv2.zw), vK); vec2 e = max(abs(dFdx(vUv2.xy)), abs(dFdy(vUv2.xy))) * vec2(4096., 2816.); float a = c.a * (1. + .3 * max(0., log2(max(e.x, e.y))));
-      if (vY > vTop) discard; if (solid > .5) { if (a < .4) discard; gl_FragColor = vec4(1.); return; } a = clamp((a - .42) / max(fwidth(a), .02) + .5, 0., 1.); if (a < .04) discard;
-      float leaf = max(step(1.75, vTone), smoothstep(.0, .05, c.g - max(c.r * .96, c.b))), l = dot(c.rgb, vec3(.3, .59, .11)); vec3 k = mix(c.rgb, l * vTint * 2.1 * max(1., vTone * vTone), leaf * min(1., vTone)); k *= .82 + .34 * smoothstep(.0, .8, vY); k = mix(k * grade, fogC, smoothstep(fogR.x, fogR.y, vD) * .9); gl_FragColor = vec4(k, a);\n#include <colorspace_fragment>\n}` });
+      if (vY > vTop) discard; if (solid < .5 && vD < 5. && fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) > (vD - 2.) / 3.) discard; if (solid > .5) { if (a < .4) discard; gl_FragColor = vec4(1.); return; } a = clamp((a - .42) / max(fwidth(a), .02) + .5, 0., 1.); if (a < .04) discard;
+      float leaf = max(step(1.75, vTone), smoothstep(.0, .05, c.g - max(c.r * .96, c.b))), l = dot(c.rgb, vec3(.3, .59, .11)); vec3 k = mix(c.rgb, l * vTint * 2.1 * max(1., vTone * vTone), leaf * min(1., vTone)); k *= .82 + .34 * smoothstep(.0, .8, vY); k = mix(k * grade * mix(vec3(1.), vec3(.42, .52, .64), cloudAt(vW) * dim), fogC, smoothstep(fogR.x, fogR.y, vD) * .9); gl_FragColor = vec4(k, a);\n#include <colorspace_fragment>\n}` });
 const quad = new T.PlaneGeometry(1, 1).translate(0, .5, 0);
 let plants = []; const plant1 = (kind, x, y, f, high, tone = '#fff', amount = 0) => plants.push([kind, x, y, f, high, tone, amount]); // high は木のてっぺんまで
 function growPlants() {
@@ -136,7 +140,7 @@ function bakeShade() {
 const rain = (() => {
   const n = 1400, r = rngOf(5), p = new Float32Array(n * 6), e = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const a = [r(), r(), r()]; p.set([...a, ...a], i * 6); e[i * 2 + 1] = 1; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('end', new T.BufferAttribute(e, 1));
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time }, vertexShader: 'attribute float end; uniform float time; varying float vA; void main() { vec3 box = vec3(26., 18., 26.), q = position * box + vec3(0., -time * 24., 0.), w = mod(q - cameraPosition, box) - box * .5; vA = (1. - end * .8) * smoothstep(1., 4., length(w)); w += end * vec3(.05, .75, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + w, 1.); }', fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(.86, .91, .96, vA * .42); }' });
+  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time }, vertexShader: 'attribute float end; uniform float time; varying float vA; void main() { vec3 box = vec3(26., 18., 26.), q = position * box + vec3(0., -time * 24., 0.), w = mod(q - cameraPosition, box) - box * .5; vA = (1. - end * .8) * smoothstep(1., 4., length(w)); w += end * vec3(.05, .75, 0.); gl_Position = projectionMatrix * viewMatrix * vec4(cameraPosition + w, 1.); }', fragmentShader: 'varying float vA; void main() { gl_FragColor = vec4(.70, .79, .90, vA * .34); }' });
   const o = new T.LineSegments(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 6; scene.add(o); return o;
 })();
 // 舞うもの（桜の花びら・雪）。雨と同じ、カメラのまわりの箱の中
@@ -158,4 +162,3 @@ const palm = (() => {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); { const n = g.attributes.normal; for (let i = 63 * 2; i < n.count; i++) n.setXYZ(i, n.getX(i) * .3, .9, n.getZ(i) * .3); } return g;
 })(), palmMat = lam('#fff', { vertexColors: true, side: T.DoubleSide });
 function setPalms() { const m = new T.InstancedMesh(palm, palmMat, TREES.length), o = new T.Object3D(); TREES.forEach((t, i) => { o.position.set(t.x, t.y - .15, -t.f); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s * (.95 + t.c * .2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); m.userData.shared = true; hole.add(m); }
-setMood('noon');
