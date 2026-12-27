@@ -63,7 +63,7 @@ List<String> rivalsOf(int year) {
 enum Power { pow, tight, spin }
 
 /// 1回伸びるごとの効き目。飛ぶ割合・輪の合う間・パットの道筋が見える割合・球の回転・芝や砂に負けない割合。tool/golf/ の道具もここを読む。
-const growth = [.04, .09, .07, .13, .08];
+const growth = [.04, .09, .07, .15, .1];
 
 /// 相手の必殺技（[Power] の番号）。中学から、最後のホールで1度だけ使う。
 const _foeUlts = [null, null, 1, 0, 2];
@@ -175,7 +175,7 @@ class Life {
   static double tightAt(int n) => 1 + growth[1] * n;
 
   /// 芝や砂で失う力が、何%減るか。C の技のぶんも入れる（phys.js の touchOf と同じ）。
-  static int touchAt(int n) => (100 * min(.85, growth[4] * n + (n >= skillAt ? .15 : 0))).round();
+  static int touchAt(int n) => (100 * min(.95, growth[4] * n + (n >= skillAt ? .15 : 0))).round();
 
   /// [i] 番目の結果 [r] の年。0.22 までは1年ずつ通ったので、並び順がそのまま年。
   static int yearOf(int i, List<int> r) => r.length > 4 ? r[4] : i;

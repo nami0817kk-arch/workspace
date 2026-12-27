@@ -261,7 +261,7 @@ const groupOf = i => i < 2 ? 0 : i === PUTT ? 2 : 1;
 const farK = (A, i, lie, sink) => (lie === 'tee' && skill(A, 0) ? 10 / CLUBS[i].d : 0) + (A.on?.k === 0 ? A.on.up ? 1.3 : 1.2 : 1) * A.pow * (A.gear[groupOf(i)].d ?? 1) * lieFar(A, i, lie, sink);
 // 芝や砂で残る飛ぶ力（1がそのまま）と、いちばん弱いとき・強いとき
 // touch は、芝や砂に負けない割合（0〜1）。深い芝も砂も、そのぶん短い芝に近づく
-const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.85, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
+const touchOf = (A, i) => max(A.gear[groupOf(i)].tough ?? 0, min(.95, (A.touch ?? 0) + (skill(A, 2) ? .15 : 0)));
 const lieK = (A, i, lie, key, sink) => lerp(lieAt(lie, key, sink), key === 'luck' ? 0 : 1, touchOf(A, i));
 const lieFar = (A, i, lie, sink) => lieK(A, i, lie, lie === 'sand' && i >= 5 ? 'out' : 'far', sink);
 const lieRange = (A, i, lie, sink) => [-1, 1].map(k => min(1, lieFar(A, i, lie, sink) * (1 + k * lieK(A, i, lie, 'luck', sink))));
