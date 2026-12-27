@@ -942,63 +942,60 @@ class _SeasonScreenState extends State<SeasonScreen> {
     return poster(
       key: ValueKey('home${s.now}'),
       back: [Backdrop(_homeScene(s), still: art('home', alignment: const Alignment(0, 1))), shade(.34), sink(const Color(0xf2071a2c), .52, .86)],
-      top: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${Phase.of(s.month).label}', style: bold(14, const Color(0xff8fe0ff))),
-            Text('${tr('${s.age}歳 ${_month(s.month)}・', 'Age ${s.age}, ${_month(s.month)} · ')}${_ladder(s)}${tr('', ' No.')}', style: bold(14, Colors.white)),
-            FittedBox(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('${s.rank}', style: digits(76, Colors.white).copyWith(height: .95)),
-                if (!english) Text('位', style: bold(20, Colors.white)),
-              ]),
-            ),
-            if (wall != null) ...[
-              const SizedBox(height: 6),
-              Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14, Colors.white).copyWith(height: 1.3)),
-              const SizedBox(height: 4),
-              SizedBox(
-                width: 150,
-                child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
+      top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${Phase.of(s.month).label}', style: bold(14, const Color(0xff8fe0ff))),
+              Text('${tr('${s.age}歳 ${_month(s.month)}・', 'Age ${s.age}, ${_month(s.month)} · ')}${_ladder(s)}${tr('', ' No.')}', style: bold(14, Colors.white)),
+              FittedBox(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text('${s.rank}', style: digits(76, Colors.white).copyWith(height: .95)),
+                  if (!english) Text('位', style: bold(20, Colors.white)),
+                ]),
               ),
-            ],
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(spacing: 6, children: [
-                if (!s.junior)
-                  _door(Icons.home, tr('家へ', 'Home'), dot: s.lifeAt != s.now, () => _do(() {
-                        s.comeHome();
-                        _place = _Place.house;
-                      })),
-                _door(Icons.calendar_month, tr('1年', 'Year'), () => setState(() => _place = _Place.calendar)),
-              ])),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(spacing: 6, children: [
-                _door(Icons.menu_book, tr('手帳', 'People'), dot: s.bookSeen < factsKnown(s), () => _do(() {
-                      s.bookSeen = factsKnown(s);
-                      _place = _Place.book;
-                    })),
-                _door(Icons.storefront, tr('町', 'Town'), dot: s.townSeen != townOf(s).mark, () => _do(() {
-                      s.townSeen = townOf(s).mark;
-                      _place = _Place.town;
-                    })),
-              ])),
-            ),
+              if (wall != null) ...[
+                const SizedBox(height: 6),
+                Text(tr('${wall.label}まで\nあと約$gap点', '$gap pts to\n${wall.label}'), style: bold(14, Colors.white).copyWith(height: 1.3)),
+                const SizedBox(height: 4),
+                SizedBox(
+                  width: 150,
+                  child: LinearProgressIndicator(value: s.points / (s.points + gap), minHeight: 7, backgroundColor: const Color(0x55ffffff), color: const Color(0xff8fe0ff)),
+                ),
+              ],
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(s.junior ? '${s.height.round()}cm' : _usd(s.money), style: digits(29, Colors.white)),
+            Text(s.junior ? tr('背', 'Height') : tr('残高', 'Balance'), style: bold(14, Colors.white)),
+            const SizedBox(height: 8),
+            _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
+            _tag(tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : inkColor),
+            if (s.flaw case final f?) _tag(tr('課題', 'Flaw'), '${f.label}', redColor),
+            if (s.junior && s.way == Way.academy) _tag(tr('コート', 'Court'), tr('第${s.court}', '${s.court}'), s.court == 1 ? blueColor : inkColor),
+            if (s.junior && s.way == Way.school) _tag(tr('チーム', 'Team'), _team(s), inkColor),
+            if (s.noaPlays && s.noaAround) _tag(tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? redColor : inkColor),
           ]),
-        ),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(s.junior ? '${s.height.round()}cm' : _usd(s.money), style: digits(29, Colors.white)),
-          Text(s.junior ? tr('背', 'Height') : tr('残高', 'Balance'), style: bold(14, Colors.white)),
-          const SizedBox(height: 8),
-          _tag(tr('調子', 'Form'), _form(s), s.form >= .8 ? blueColor : s.form <= -.8 ? redColor : inkColor),
-          _tag(tr('体', 'Body'), '${s.load.label}', s.load.index >= Load.heavy.index ? redColor : inkColor),
-          if (s.flaw case final f?) _tag(tr('課題', 'Flaw'), '${f.label}', redColor),
-          if (s.junior && s.way == Way.academy) _tag(tr('コート', 'Court'), tr('第${s.court}', '${s.court}'), s.court == 1 ? blueColor : inkColor),
-          if (s.junior && s.way == Way.school) _tag(tr('チーム', 'Team'), _team(s), inkColor),
-          if (s.noaPlays && s.noaAround) _tag(tr('ノア', 'Noa'), _rank(s.rivalRank), s.rivalRank < s.rank ? redColor : inkColor),
         ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Row(spacing: 6, children: [
+            if (!s.junior)
+              _door(Icons.home, tr('家へ', 'Home'), dot: s.lifeAt != s.now, () => _do(() {
+                    s.comeHome();
+                    _place = _Place.house;
+                  })),
+            _door(Icons.calendar_month, tr('1年', 'Year'), () => setState(() => _place = _Place.calendar)),
+            _door(Icons.menu_book, tr('手帳', 'People'), dot: s.bookSeen < factsKnown(s), () => _do(() {
+                  s.bookSeen = factsKnown(s);
+                  _place = _Place.book;
+                })),
+            _door(Icons.storefront, tr('町', 'Town'), dot: s.townSeen != townOf(s).mark, () => _do(() {
+                  s.townSeen = townOf(s).mark;
+                  _place = _Place.town;
+                })),
+          ])),
+        ),
       ]),
       bottom: [
         if (news.isNotEmpty) ...news,

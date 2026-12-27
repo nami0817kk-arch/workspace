@@ -94,7 +94,14 @@ class _NotebookViewState extends State<NotebookView> {
     final s = widget.season, e = _at, known = e?.known(s) ?? const <Say>[];
     return poster(
       back: [Backdrop(_scene(s, e), still: art('line')), shade(.2), sink(const Color(0xf2071a2c), .5, .9)],
-      top: _title(widget.onBack, tr('人の手帳', 'People')),
+      top: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _title(widget.onBack, tr('人の手帳', 'People')),
+        const SizedBox(height: 8),
+        tabs<Entry?>([
+          for (final e in _met) (e, _short(e.name(s))),
+          if (_met.length < entries.length) (null, tr('？？？', '???')),
+        ], _at, (e) => setState(() => _at = e)),
+      ]),
       bottom: [
         _paper([
           Text(e == null ? tr('？？？', '???') : '${e.name(s)}', style: bold(22)),
@@ -122,11 +129,6 @@ class _NotebookViewState extends State<NotebookView> {
               child: Text(tr('「${e!.id == 'noa' ? rivalVoice('$w') : '$w'}」', '"$w"'), style: bold(17, blueColor).copyWith(height: 1.5)),
             ),
         ]),
-        const SizedBox(height: 8),
-        tabs<Entry?>([
-          for (final e in _met) (e, _short(e.name(s))),
-          if (_met.length < entries.length) (null, tr('？？？', '???')),
-        ], _at, (e) => setState(() => _at = e)),
       ],
     );
   }
