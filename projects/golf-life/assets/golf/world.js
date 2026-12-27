@@ -37,7 +37,8 @@ function paintGround() {
   { const [c, k] = paper(64, 64), h = k.createRadialGradient(32, 32, 0, 32, 32, 32); h.addColorStop(0, 'rgba(14,30,12,.62)'); h.addColorStop(.45, 'rgba(14,30,12,.36)'); h.addColorStop(1, 'rgba(14,30,12,0)'); k.fillStyle = h; k.fillRect(0, 0, 64, 64); g.globalAlpha = L.roof ? .45 : 1; for (const t of TREES) { const R = t.s * (t.pine ? 2.3 : 3.2) * PX; g.drawImage(c, X(t.x) - R, F(t.f) - R, R * 2, R * 2); } g.globalAlpha = 1; }
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
-  for (const [w, c] of [[ROAD_W + 5, '#700'], [ROAD_W, '#000']]) { kg.strokeStyle = c; kg.lineWidth = w * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
+  // 深い芝は、短い芝から離れるほど濃い赤（phys.js の deep と同じ深さ）
+  for (const [e, c] of [[13, '#d80000'], [10, '#b50000'], [7, '#930000'], [4.5, '#770000'], [2.5, '#5c0000'], [0, '#000']]) { if (e) kb(GREEN, 1.22 + e / min(GREEN.rx, GREEN.rf), c); kg.strokeStyle = c; kg.lineWidth = (ROAD_W + e * 2) * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
   kb(GREEN, 1.22, '#000'); kb(GREEN, 1, '#00f'); for (const b of SANDS) { kb(b, 1.12, '#f00'); kb(b, 1, '#0f0'); } mat(kg, K, 1.1); kg.fillStyle = '#800'; kg.fill(); mat(kg, K, 0); kg.fillStyle = '#000'; kg.fill();
 }
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
@@ -119,6 +120,13 @@ const foeBall = new T.Mesh(ball.geometry, lam('#8fd8ff', { emissive: '#2a6f9a' }
 const scar = (w, l) => { const m = new T.Mesh(new T.CircleGeometry(1, 14), new T.MeshBasicMaterial({ color: '#5a4226', transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.scale.set(w, l, 1); m.visible = false; scene.add(m); return m; };
 const divot = scar(.09, .2), dent = scar(.2, .26);
 function mark(m, x, f) { const [nx, nf] = slope(x, f); m.position.set(x, height(x, f) + .03, -f); m.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(-nx, 1, nf).normalize()); m.visible = true; }
+// 砂にもぐった球のまわりの、くぼみと盛り上がり。砂の地面と同じ描き方で、球の所に作り直す
+const nest = new T.Mesh(); nest.receiveShadow = true; nest.visible = false; nest.frustumCulled = false; scene.add(nest);
+function buildNest(b) {
+  nest.visible = surf(b.x, b.f) === 'sand'; if (!nest.visible) return; const k = b.sink ?? 0, R = .13 + k * .17, A = 28, P = [], ix = [], rings = [[0, -.5], [.45, -.42], [.75, -.1], [1, .5], [1.2, 1], [1.45, .8], [1.8, .3], [2.3, 0]];
+  rings.forEach(([r, h], n) => { for (let i = 0; i <= A; i++) { const a = i / A * 2 * PI, u = r * R * (1 + .07 * sin(a * 3 + b.x) + .05 * sin(a * 5 + b.f)), x = b.x + cos(a) * u, f = b.f + sin(a) * u; P.push(x, height(x, f) + .024 + (n === 7 ? 0 : max(-.008, h * (.02 + k * .12) * (1 + .2 * sin(a * 4 + b.f * 3)))), -f); if (n && i) { const c = n * (A + 1) + i, d = c - A - 1; ix.push(d - 1, c - 1, d, d, c - 1, c); } } });
+  const g = new T.BufferGeometry(), N = P.length / 3; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(N * 2), 2)); g.setAttribute('soft', new T.Float32BufferAttribute(new Float32Array(N).fill(1), 1)); g.setIndex(ix); g.computeVertexNormals(); nest.geometry.dispose(); nest.geometry = g; nest.material = groundMat;
+}
 const spot = new T.Mesh(new T.CircleGeometry(1, 20), new T.MeshBasicMaterial({ color: '#0c2a18', transparent: true, opacity: .4, depthWrite: false })); spot.rotation.x = -PI / 2; scene.add(spot); // 飛んでいる球の影
 const aimG = new T.Group();
 const ring = new T.Mesh(new T.RingGeometry(.72, 1, 40), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .95, depthTest: false })), beam = new T.Mesh(new T.CylinderGeometry(.28, .5, 26, 12, 1, true), new T.MeshBasicMaterial({ color: '#ffcf33', transparent: true, opacity: .5, side: T.DoubleSide, depthWrite: false }));
