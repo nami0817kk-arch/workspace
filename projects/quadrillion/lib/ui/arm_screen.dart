@@ -133,7 +133,10 @@ class _ArmBodyState extends State<ArmBody> {
             autocorrect: false,
             maxLines: 1,
             textInputAction: TextInputAction.done,
-            onChanged: (v) => setState(() => a.name = v),
+            onChanged: (v) => setState(() {
+              a.name = v;
+              _err = null;
+            }),
             onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             style: ts(size: 15),
             cursorColor: Pal.goldtx,
