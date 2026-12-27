@@ -9,8 +9,8 @@ const mood = { haze: { value: new T.Vector3() }, grade: { value: new T.Vector3()
 const noon = { sun: [-26, 34, 16], sunC: '#fff1dc', sunI: 2.9, domeC: '#bcd4f6', domeI: 1.25, fog: FOG, far: [190, 1250], haze: [.42, .54, .74], grade: [1, 1, 1], sky: [1, 1, 1], glow: [0, 0, 0], grey: 0, dim: .92, blow: 1, sky2: [1.03, 1.02, 1], cloud: .62, look: [.34, .3, 1.08, .22], low: [.95, .99, 1.04], high: [1.03, 1.01, .98], ray: 0 };
 const MOODS = {
   noon,
-  dawn: { ...noon, sun: [30, 17, -31], sunC: '#ffdcb8', sunI: 2.9, domeC: '#c9c8ee', domeI: 1.45, fog: '#ead6d0', far: [45, 430], haze: [.80, .66, .62], grade: [1.03, .9, .86], sky: [.92, .9, 1.06], sky2: [1.32, .96, .84], glow: [.95, .58, .32], grey: .22, cloud: .35, look: [.42, .3, 1.1, .22], low: [1, .96, 1.05], high: [1.05, 1, .95], ray: .5 },
-  dusk: { ...noon, sun: [-20, 14, -36], sunC: '#ffa566', sunI: 3.4, domeC: '#b4a2c8', domeI: 1.2, fog: '#e0ab8a', far: [150, 1100], haze: [.72, .40, .27], grade: [1, .75, .57], sky: [.72, .60, .86], sky2: [1.16, .68, .38], glow: [1.05, .46, .13], grey: .06, cloud: .3, look: [.36, .42, 1.12, .3], low: [.96, .93, 1.1], high: [1.05, 1, .92], ray: .42 },
+  dawn: { ...noon, sun: [30, 17, -31], sunC: '#ffdcb8', sunI: 2.9, domeC: '#c9c8ee', domeI: 1.45, fog: '#ead6d0', far: [45, 430], haze: [.80, .66, .62], grade: [1.03, .9, .86], sky: [.92, .9, 1.06], sky2: [1.32, .96, .84], glow: [.95, .58, .32], grey: .22, cloud: .35, look: [.42, .3, 1.14, .13], low: [1, .96, 1.05], high: [1.05, 1, .95], ray: .5 },
+  dusk: { ...noon, sun: [-20, 14, -36], sunC: '#ffc894', sunI: 3.5, domeC: '#aeb2dc', domeI: 1.55, fog: '#e0ab8a', far: [150, 1100], haze: [.72, .40, .27], grade: [1, .75, .57], sky: [.72, .60, .86], sky2: [1.16, .68, .38], glow: [1.05, .46, .13], grey: .06, cloud: .3, look: [.36, .4, 1.16, .16], low: [.95, .95, 1.08], high: [1.05, 1, .92], ray: .42 },
   rain: { ...noon, sun: [-14, 42, 10], sunC: '#dfe6ee', sunI: .8, domeC: '#b4bfcc', domeI: 1.9, fog: '#98a3ad', far: [45, 560], haze: [.31, .36, .41], grade: [.64, .69, .74], sky: [.5, .55, .62], sky2: [.66, .71, .74], grey: .9, dim: .2, blow: 1.5, cloud: 0, look: [.3, .4, 1.06, .3], low: [.92, .99, 1.07], high: [1, 1.01, 1.03] },
   snow: { ...noon, sun: [-26, 26, 14], sunC: '#f4f3ff', sunI: 2.3, domeC: '#c9d8f0', domeI: 1.5, fog: '#d5dfea', far: [90, 800], haze: [.66, .76, .88], grade: [.94, .99, 1.07], sky: [.92, .98, 1.1], sky2: [1.05, 1.04, 1.06], grey: .3, dim: .7, blow: .7, cloud: .35, look: [.26, .34, 1.08, .18], low: [.93, .98, 1.08], high: [1.02, 1.01, 1] },
   wind: { ...noon, fog: '#b7c7d4', sky: [.86, .93, 1.02], sky2: [1.04, 1.02, 1], grey: .3, blow: 2.6, cloud: .8 },
@@ -47,17 +47,17 @@ const groundMat = lam('#fff'); groundMat.onBeforeCompile = s => {
     float up = texture2D(grassMap, vec2(q.x * .8 - q.y * .6, q.x * .6 + q.y * .8) * 2.6 + vec2(.004, .006)).g / mean.g, crisp = 1. - smoothstep(.004, .03, fwidth(q.x) + fwidth(q.y));
     vec2 uv = landUv(vP), jig = (c.rg - 1.) * .2 / box.zw; vec3 k = texture2D(kind, uv + jig).rgb; diffuseColor.rgb = texture2D(paint, uv + jig).rgb;
     float rough = k.r, sand = smoothstep(.3, .7, k.g), green = smoothstep(.25, .75, k.b), fair = max(0., 1. - rough - sand - green);
-    vec3 grassy = mix(vec3(1.), a, rough * .7 + fair * .1) * mix(vec3(1.), b, rough * .5 + fair * .08) * mix(vec3(1.), c, rough * .15 + fair * .34 + green * .08) * mix(vec3(1.), fine, fair * .62 + green * .4);
+    vec3 grassy = mix(vec3(1.), a, rough * .7 + fair * .1) * mix(vec3(1.), b, rough * .5 + fair * .24) * mix(vec3(1.), c, rough * .15 + fair * .34 + green * .08) * mix(vec3(1.), fine, fair * .62 + green * .4);
     grassy *= 1. + clamp((fine.g - up) * 2.6, -.4, .5) * crisp * (1. - rough * .4) * (1. - green * .6); // 日の当たる側だけ明るくして、葉を立たせる
     float big = clamp((m.g - 1.) * .5 + (m2.g - 1.) * .9, -.3, .3) * (1. - green * .8 - fair * .45); grassy *= vec3(1. + big * .42, 1. + big * .24, 1. + big * .1);
     { float w = snow * rough, sp = fract(sin(dot(floor(q * 38.), vec2(12.99, 78.23))) * 43758.5); grassy = mix(grassy, vec3(1. + (m.g - 1.) * .1 + (b.g - 1.) * .07 + (a.g - 1.) * .05) + step(.994, sp) * .5 * (1. - smoothstep(.01, .05, fwidth(q.x) + fwidth(q.y))), w); } // 雪は、なめらかに積もって、ところどころ光る
     float ru = q.x * 15. + q.y * 8. + sin(q.y * .55 + q.x * .2) * 3.2 + sin(q.x * .8 - q.y * .3) * 1.4, rk = 1. - smoothstep(.5, 2.2, fwidth(ru)), sp = fract(sin(dot(floor(q * 90.), vec2(12.99, 78.23))) * 43758.5), near = 1. - smoothstep(.25, .9, fwidth(q.x) * 90. + fwidth(q.y) * 30.); // くま手の筋と、砂つぶ
     vec3 grit = vec3(1. + (fine.g - 1.) * .1 + (a.g - 1.) * .05 + (b.g - 1.) * .05) * (1. + rk * (.075 * sin(ru) + .035 * sin(ru * 2. + .6)) * (.7 + .3 * a.g)) * (1. + near * (sp - .5) * .2);
     diffuseColor.rgb *= mix(grassy, grit, sand);
-    float wet = smoothstep(-.45, .5, vP.y + (a.g - 1.) * .25); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
-    float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand) * (1. - vSoft));
+    float wet = smoothstep(-.3, -.04, vP.y + (a.g - 1.) * .1); diffuseColor.rgb = mix(vec3(.80, .64, .40) * grit * mix(.55, 1., smoothstep(-1.25, -.75, vP.y)), diffuseColor.rgb, wet);
+    float steep = smoothstep(.55, 1.05, a.g * .4 + m.g * .6) * smoothstep(.76, .60, normalize(cross(dFdx(vP), dFdy(vP))).y); vec3 crag = mix(vec3(.30, .26, .21), vec3(.50, .45, .38), clamp(a.g * .5 + (sin(vP.y * 5. + (m.g - 1.) * 22. + (b.g - 1.) * 5.) * .5 + .5) * .5, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, crag * mix(.7, 1.1, b.g * .5), steep * (1. - sand) * (1. - vSoft) * (1. - snow * .78)); // 雪山の岩は、雪をかぶる
     float sh = shadeAt(vP);`)
-    .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * dim); outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(.4, .5, .1))) * vec3(1.04, .98, .88), sand * clamp(1. - grade.b, 0., .5)); // 夕日の砂が、粘土の色にならないように
+    .replace('#include <opaque_fragment>', `outgoingLight *= mix(vec3(1.), vec3(.36, .47, .60), sh * dim); outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(.4, .5, .1))) * vec3(1.42, 1.2, .8), sand * min(1., (1. - grade.b) * 1.7) * step(grade.b, grade.r * .9)); // 夕日の砂が、粘土の色にならないように
     float graze = pow(1. - max(dot(normalize(vViewPosition), normal), 0.), 5.); outgoingLight += diffuseColor.rgb * graze * .3 * (1. - sh) * (1. - sand); { vec3 E = normalize(cameraPosition - vP); float shine = pow(max(dot(normalize(E * vec3(-1., 1., -1.) + vec3(0., .25, 0.)), sunDir), 0.), 6.); outgoingLight += diffuseColor.rgb * shine * .22 * (1. - sh) * (fair + green); }\n#include <opaque_fragment>`);
 };
 
@@ -153,14 +153,30 @@ const drift = (() => {
 })();
 function setDrift(c) { drift.visible = !!c; if (c) drift.material.uniforms.tint.value.set(c); }
 
-/* ---------- やし。幹と葉を1つの形にまとめて、並べる ---------- */
+/* ---------- やし。幹と葉を1つの形にまとめて、並べる。葉は、細い小葉を描いた絵を、しなる帯に貼る ---------- */
+const palmTex = (() => {
+  const [c, g] = paper(512, 512), r = rngOf(31); g.fillStyle = 'rgba(86,132,52,.02)'; g.fillRect(0, 0, 384, 512);
+  for (let i = 0; i < 58; i++) for (const e of [-1, 1]) { // 根もと（下）から先へ
+    const t = i / 58, y = 500 - t * 470, w = 184 * min(1, .3 + t * 3.2) * Math.pow(1 - t * .93, .55) * (.9 + r() * .14), rise = 40 + 62 * t, h = 5.2 + 2.2 * (1 - t), k = r();
+    const col = g.createLinearGradient(192, 0, 192 + e * w, 0); col.addColorStop(0, `hsl(${92 + k * 10},48%,${25 + k * 5}%)`); col.addColorStop(.7, `hsl(${84 + k * 10},50%,${37 + k * 9}%)`); col.addColorStop(1, `hsl(${66 + k * 12},52%,${46 + k * 8}%)`);
+    g.fillStyle = col; g.beginPath(); g.moveTo(192, y + h); g.quadraticCurveTo(192 + e * w * .55, y - rise * .3 + h, 192 + e * w, y - rise); g.quadraticCurveTo(192 + e * w * .5, y - rise * .5 - h, 192, y - h); g.fill();
+  }
+  g.strokeStyle = '#a9a455'; g.lineCap = 'round'; for (let i = 0; i < 24; i++) { g.lineWidth = 9 - i * .3; g.beginPath(); g.moveTo(192, 508 - i * 20); g.lineTo(192, 490 - i * 20); g.stroke(); }
+  for (let y = 0; y < 512; y++) for (let x = 392; x < 512; x += 4) { const n = y % 32 / 32, l = 34 + 16 * n - (n < .12 ? 14 : 0) + (r() - .5) * 9; g.fillStyle = `hsl(32,${20 + r() * 6}%,${l}%)`; g.fillRect(x, y, 4, 1); } // 幹の節
+  g.fillStyle = '#ffffff'; g.fillRect(386, 0, 5, 512); return tex2(c);
+})();
+function tex2(c) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 const palm = (() => {
-  const P = [], C = [], r = rngOf(12), tri = (a, b, c, k) => { for (const v of [a, b, c]) { P.push(...v); C.push(...k); } }, col = h => new T.Color(h).toArray(), lean = y => [y * y * .018, y, 0], H = 6.1;
-  for (let i = 0; i < 9; i++) { const y0 = i / 9 * H, y1 = (i + 1) / 9 * H, R = y => .24 - y * .017, k = col(i % 2 ? '#8d7657' : '#7a6448'); for (let j = 0; j < 7; j++) { const p = (y, a, m) => { const o = lean(y); return [o[0] + cos(a) * R(y) * m, y, sin(a) * R(y) * m]; }, a = j / 7 * 6.283, b = (j + 1) / 7 * 6.283; tri(p(y0, a, 1), p(y1, a, 1.12), p(y0, b, 1), k); tri(p(y0, b, 1), p(y1, a, 1.12), p(y1, b, 1.12), k); } }
-  const top = lean(H);
-  for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + r() * .3, up = i % 3 === 0 ? 1.5 : i % 3 === 1 ? .9 : .25, len = 3 + r() * .6, dx = cos(a), dz = sin(a), at = t => [top[0] + dx * len * t * (1 - t * .12), H + up * t - (1.1 + up) * t * t, top[2] + dz * len * t * (1 - t * .12)];
-    for (let j = 0; j < 13; j++) { const t = .06 + j / 13 * .94, p = at(t), q = at(min(1, t + .06)), w = .95 * sin(PI * min(1, t * .8 + .16)), k = col(['#4f8f3a', '#5fa143', '#6fb04c', '#478434'][(i + j) % 4]); for (const s of [-1, 1]) tri(p, q, [p[0] - dz * s * w + dx * w * .45, p[1] - w * .32, p[2] + dx * s * w + dz * w * .45], k); } }
-  for (let i = 0; i < 4; i++) { const a = i * 1.57 + .4, o = [top[0] + cos(a) * .24, H - .2, sin(a) * .24], k = col('#6b4a2c'); for (let j = 0; j < 6; j++) { const u = j / 6 * 6.283, v = (j + 1) / 6 * 6.283, e = (b, y) => [o[0] + cos(b) * .17, o[1] + y, o[2] + sin(b) * .17]; tri([o[0], o[1] + .2, o[2]], e(v, 0), e(u, 0), k); tri([o[0], o[1] - .2, o[2]], e(u, 0), e(v, 0), k); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); { const n = g.attributes.normal; for (let i = 63 * 2; i < n.count; i++) n.setXYZ(i, n.getX(i) * .3, .9, n.getZ(i) * .3); } return g;
-})(), palmMat = lam('#fff', { vertexColors: true, side: T.DoubleSide });
+  const P = [], C = [], N = [], U = [], ix = [], r = rngOf(12), H = 6.1, lean = y => y * y * .018, put = (p, n, u, c) => { P.push(...p); N.push(...n); U.push(...u); C.push(...c); return P.length / 3 - 1; };
+  for (let i = 0; i <= 12; i++) for (let j = 0; j <= 9; j++) { const y = i / 12 * H, a = j / 9 * 6.2832, R = .15 + .1 * Math.pow(1 - i / 12, 1.6) + (i ? 0 : .07), k = lerp(1, .62, smooth(.75, 1, i / 12)); const o = put([lean(y) + cos(a) * R, y, sin(a) * R], [cos(a), .1, sin(a)], [(394 + j / 9 * 114) / 512, y * .62 % 1 * .999], [k, k, k]); if (i && j) ix.push(o, o - 1, o - 11, o - 11, o - 10, o); }
+  // 上の若い葉は立ち、下の古い葉は垂れる
+  for (let i = 0; i < 21; i++) { const a = i * 2.39996 + r() * .25, k = i / 20, up = lerp(2.5, -.15, k), len = lerp(2.5, 3.5, min(1, k * 1.6)) * (.92 + r() * .16), fall = lerp(1.5, 2.5, k), dx = cos(a), dz = sin(a), tw = (r() - .5) * .5, W = .74, S = 7, tone = lerp(1.18, .74, k);
+    for (let j = 0; j <= S; j++) { const t = j / S, d = len * t * (1 - t * .16), y = H + .05 + up * t - fall * t * t, fold = .3 + .25 * t, sh = tone * lerp(.5, 1, smooth(0, .4, t));
+      for (const e of [-1, 0, 1]) put([lean(H) + dx * d - dz * e * W, y - abs(e) * fold + e * tw * t, dz * d + dx * e * W], [dx * .35 - dz * e * .3, .86, dz * .35 + dx * e * .3], [(192 + e * 188) / 512, .02 + t * .97], [sh, sh, sh * .96]);
+      if (j) { const o = P.length / 3 - 1; for (const q of [0, 1]) ix.push(o - q, o - q - 1, o - q - 4, o - q - 4, o - q - 3, o - q); } } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(ix); return g;
+})(), palmMat = lam('#fff', { vertexColors: true, side: T.DoubleSide, map: palmTex, alphaTest: .42 });
+palmMat.onBeforeCompile = s => { s.uniforms.time = time; s.uniforms.blow = mood.blow; s.vertexShader = 'uniform float time, blow;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  { float ph = instanceMatrix[3].x * .3 + instanceMatrix[3].z * .2, far = length(position.xz) * smoothstep(5., 6., position.y + length(position.xz) * .5); transformed.xz += vec2(.018, .01) * blow * position.y * position.y * .12 * sin(time * 1.1 + ph); transformed.y += .05 * blow * far * sin(time * 2.1 + ph + atan(position.z, position.x) * 3.); }`);
+  s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); // 裏から見ても、空の光を受けた色にする'); };
 function setPalms() { const m = new T.InstancedMesh(palm, palmMat, TREES.length), o = new T.Object3D(); TREES.forEach((t, i) => { o.position.set(t.x, t.y - .15, -t.f); o.rotation.set(0, t.a, 0); o.scale.setScalar(t.s * (.95 + t.c * .2)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); m.userData.shared = true; hole.add(m); }

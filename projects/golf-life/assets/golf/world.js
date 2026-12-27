@@ -25,7 +25,8 @@ function paintGround() {
   g.fillStyle = HOLE.look.grass; g.fillRect(0, 0, ground.width, ground.height);
   g.lineCap = g.lineJoin = 'round';
   const L = HOLE.look, mow = L.mow ?? ['#8aae52', '#6d9740']; g.strokeStyle = L.fringe ?? '#5f8a3a'; line(ROAD_W + 5);
-  const bands = ROAD_W > 30 ? 7 : 5; for (let k = bands; k > 0; k -= 2) { g.strokeStyle = mow[(bands - k) / 2 % 2]; line(ROAD_W * k / bands); } // 刈り目。道に沿って、明るい帯と暗い帯が並ぶ
+  { const N = 256, [sq, q] = paper(N, N); q.fillStyle = mow[0]; q.fillRect(0, 0, N, N); q.fillStyle = mow[1]; q.globalAlpha = .5; q.fillRect(0, 0, N / 2, N); q.fillRect(0, 0, N, N / 2); // 刈り目。道の向きに斜めに、行きと帰りで2回刈った市松
+    const p = g.createPattern(sq, 'repeat'), [a, b] = road; p.setTransform(new DOMMatrix().translate(X(0), F(0)).rotate(atan2(b[0] - a[0], b[1] - a[1]) * 180 / PI + 45).scale(PX * 13 / N)); line(ROAD_W + .7); g.strokeStyle = mow[1]; g.stroke(); g.strokeStyle = p; line(ROAD_W); }
   blob(GREEN, 1.22); g.fillStyle = L.mow ? mow[1] : '#769f45'; g.fill();
   const [s2, c2] = paper(48, 48); c2.fillStyle = '#97ba5d'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = 'rgba(214,236,140,.2)'; c2.fillRect(0, 0, 24, 48); c2.fillRect(0, 0, 48, 24); // 縦と横に刈る
   const cut = g.createPattern(s2, 'repeat'); cut.setTransform(new DOMMatrix().rotate(33).scale(.5)); blob(GREEN, 1.03); g.fillStyle = '#6f9a42'; g.fill(); blob(GREEN, 1); g.fillStyle = cut; g.fill();

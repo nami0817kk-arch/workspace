@@ -1,7 +1,7 @@
 name: golf_life
 description: "ゴルフ人生 〜親から子へ、一打の物語〜"
 publish_to: 'none'
-version: 0.26.0+26
+version: 0.27.0+27
 
 environment:
   sdk: ^3.13.2
