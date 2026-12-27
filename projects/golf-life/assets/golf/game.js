@@ -322,7 +322,7 @@ function camera(dt) {
   } else {
     const o = s ?? b, h = max(SEA, height(o.x, o.f)), v = hypot(o.vx ?? 0, o.vf ?? 0), putt = from.club === PUTT, d = dPin(o); cq += dt;
     if (drop && !show) { const c = { x: pin[0], f: pin[1], y: h }; p = B(1.15, 1.6, .3, c); l = B(.02, -.15, 0, c); q = 7; }
-    else if (show) { p = B(3.6, 1.8, .3, { x: pin[0], f: pin[1], y: h }); l = B(-2, 1.65, .4, { x: pin[0], f: pin[1], y: h }); q = 3.5; }
+    else if (show) { const k = smooth(.9, 2.1, show.t), c = { x: pin[0], f: pin[1], y: h }, z = { x: show.x, f: show.f, y: height(show.x, show.f) }, tall = A().size * 1.9, a = B(3.6, 1.8, .3, c), e = B(3.1, tall * .82, -.25, z), g = B(-2, 1.65, .4, c), i = B(0, tall * .72, .1, z); p = a.lerp(e, k); l = g.lerp(i, k); q = 3.5; } // カップを見せてから、喜ぶ人へ寄る
     else if (putt) { p = B(2.2, 1.35, .3, { ...o, y: h }); l = V(lerp(o.x, pin[0], .35), h + .1, lerp(o.f, pin[1], .35)); q = 3; }
     else {
       const k = smooth(leap > 0 ? .5 : .25, 1.3, cq), fall = o.vy < 0 || !o.air, near = clamp(d / 30, .35, 1), ha = v > 2 ? atan2(o.vx, o.vf) : atan2(pin[0] - o.x, pin[1] - o.f); camera.h = lerp(camera.h ?? ha, camera.h === undefined ? ha : camera.h + atan2(sin(ha - camera.h), cos(ha - camera.h)), min(1, dt * 2));

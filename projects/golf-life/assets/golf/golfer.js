@@ -11,13 +11,27 @@ const newTint = () => ({ value: [new T.Color('#fff'), new T.Color(), new T.Color
 // 服のしわ。形は、立ち姿のときの場所で決めるので、動いてもずれない
 const CLOTH = `uniform vec3 tint[4], sunDir; uniform float waist; flat varying float vPart; varying vec3 vB;
   float folds(vec3 p) { float a = atan(p.z, p.x + .02), w = sin(p.y * 7. + a * 2.) * 1.6, low = p.y < waist ? 1. : .35 + .65 * smoothstep(waist + .34, waist, p.y); return (sin(p.y * 46. + a * 3. + w) * .5 + sin(p.y * 27. - a * 5. + w * 1.7) * .7 + sin(a * 9. + p.y * 11.) * .5) * low; }
-  vec3 crease(vec3 n, vec3 at) { float h = folds(vB) * .0036; vec3 X = dFdx(at), Y = dFdy(at), a = cross(Y, n), b = cross(n, X); float d = dot(X, a); return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b)); }
+  vec3 crease(vec3 n, vec3 at) { float h = folds(vB) * .0036; vec3 X = dFdx(at), Y = dFdy(at), a = cross(Y, n), b = cross(n, X); float d = dot(X, a); return normalize(abs(d) * n - sign(d) * (dFdx(h) * a + dFdy(h) * b) + n * 1e-9); }
+  // 服の仕立て。えり・前立て・ボタン・そで口と、人ごとの柄。wear は えりの高さ・すその高さ・そで口・柄の番号（WEAR）
+  uniform vec4 wear; uniform vec3 trim;
+  float bandAt(float x, float a, float b) { float w = fwidth(x) * .7 + 1e-5; return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }
+  vec3 tailor(vec3 c, float l) { float az = abs(vB.z), y = vB.y, mid = mix(wear.y, wear.x, .62), body = 1. - smoothstep(.13, .15, az), k = 0., front = step(.0, vB.x);
+    if (wear.w < .5) k = max(bandAt(y, mid, mid + .042), bandAt(y, mid - .022, mid - .012)) * body;
+    else if (wear.w < 1.5) k = max(bandAt(y + vB.z * .75, mid - .02, mid + .035), bandAt(y + vB.z * .75, mid - .05, mid - .038)) * body;
+    else if (wear.w < 2.5) k = bandAt(abs(fract(y * 21.) - .5), -.1, .16) * step(y, wear.x - .05) * .85;
+    else if (wear.w < 3.5) c = mix(c, c * .42, bandAt(y, wear.x - .085, 9.));
+    else if (wear.w < 4.5) k = bandAt(abs(fract(vB.z * 11. + .5) - .5) + abs(y - mid) * 11., -1., .4) * body * .8;
+    else k = (1. - smoothstep(-.002, .002, y - mix(wear.y, wear.x, .38))) * .9;
+    k = max(k, bandAt(az, wear.z - .02, 9.)); c = mix(c, trim * l, k);
+    float in1 = length(vB.xz + vec2(.035, 0.)), flap = .05 * max(0., 1. - abs(az - .036) / .034) * front; c = mix(c, c * .82, bandAt(az, .013, .0165) * front * bandAt(y, wear.x - .14, 9.));
+    for (int i = 0; i < 3; i++) c = mix(c, vec3(.95) * l, 1. - smoothstep(.0045, .0065, length(vec2(vB.z, y - wear.x + .055 + float(i) * .035)) + (1. - front)));
+    return mix(c, trim * l * .97, bandAt(y + flap, wear.x - .004, 9.) * (1. - smoothstep(.1, .104, in1))); }
 `;
 const skinMat = (map, over, tint) => { const m = new T.MeshLambertMaterial(over ? { map, transparent: true, depthWrite: false, side: T.DoubleSide } : { map, alphaTest: .5, side: T.DoubleSide }); m.onBeforeCompile = s => {
-  s.uniforms.tint = tint; s.uniforms.sunDir = sunDir; s.uniforms.waist = tint.waist; s.vertexShader = 'attribute float part; flat varying float vPart; varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vB = position;');
-  s.fragmentShader = CLOTH + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nint K = int(vPart + .5); if (K == 3) diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.35))); diffuseColor.rgb *= tint[K]; bool cloth = K == 1 || (K == 0 && vB.y < waist);')
+  s.uniforms.tint = tint; s.uniforms.sunDir = sunDir; s.uniforms.waist = tint.waist; s.uniforms.wear = tint.wear; s.uniforms.trim = tint.trim; s.vertexShader = 'attribute float part; flat varying float vPart; varying vec3 vB;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part; vB = position;');
+  s.fragmentShader = CLOTH + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nint K = int(vPart + .5); if (K == 3) diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.35))); float raw = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb *= tint[K]; if (K == 1) diffuseColor.rgb = tailor(diffuseColor.rgb, raw); bool cloth = K == 1 || (K == 0 && vB.y < waist);')
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (cloth) normal = crease(normal, -vViewPosition);')
-    .replace('#include <opaque_fragment>', `vec3 E = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(sunDir, 0.)).xyz), Hv = normalize(E + Lv); float ndl = dot(normal, Lv), rim = pow(1. - max(dot(E, normal), 0.), 3.);
+    .replace('#include <opaque_fragment>', `vec3 E = normalize(vViewPosition), Lv = normalize((viewMatrix * vec4(sunDir, 0.)).xyz), Hv = normalize(E + Lv); float ndl = dot(normal, Lv), rim = pow(max(0., 1. - max(dot(E, normal), 0.)), 3.);
     outgoingLight = mix(outgoingLight, diffuseColor.rgb * (K == 0 && !cloth ? vec3(1.02, .80, .74) : vec3(.80, .82, .92)), K == 0 && !cloth ? .46 : .24); // 影の側を、暗くしすぎず暖かく
     vec3 up = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); outgoingLight *= mix(cloth ? .62 : .8, 1., smoothstep(-.85, .25, dot(normal, up))); // 下を向いた面は、地面に近いぶん暗い
     outgoingLight += diffuseColor.rgb * rim * mix(vec3(.34, .40, .48), vec3(1.1, 1., .8), smoothstep(-.2, .5, ndl)); // 日の当たる側のふちを光らせる
@@ -27,11 +41,12 @@ const skinMat = (map, over, tint) => { const m = new T.MeshLambertMaterial(over 
     else if (K == 2) { vec3 tg = normalize(up - normal * dot(up, normal) + 1e-4); float th = dot(tg, Hv); outgoingLight += (diffuseColor.rgb * 1.5 + .04) * pow(sqrt(max(0., 1. - th * th)), 60.) * smoothstep(0., .5, ndl) * .6; }\n#include <opaque_fragment>`);
 }; m.customProgramCacheKey = () => 'man' + !!over; return m; };
 function body(d) {
-  const tint = Object.assign(newTint(), { waist: { value: d.joints.pel[1] + .02 } }), visor = lam('#ffffff', { side: T.DoubleSide });
+  const tint = Object.assign(newTint(), { waist: { value: d.joints.pel[1] + .02 }, wear: { value: new T.Vector4() }, trim: { value: new T.Color('#f6f4ee') } }), visor = lam('#ffffff', { side: T.DoubleSide });
   const J = Object.fromEntries(Object.entries(d.joints).map(([k, p]) => [k, v(...p)])), bone = {}, all = new T.Group(), skel = MAN.bones.map(([n, a]) => { const b = new T.Bone(); b.position.copy(J[a]); all.add(b); return bone[n] = b; }); figure.add(all);
   const skeleton = new T.Skeleton(skel, MAN.bones.map(([, a]) => new T.Matrix4().makeTranslation(...J[a].clone().negate().toArray()))), F = s => Float32Array.from(bytes(s, Int16Array), a => a / 16000), at = (a, n, k) => new T.BufferAttribute(a, n, k);
   const nr = bytes(d.nr, Int8Array), N = new Int8Array(d.n * 3), part = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { N.set(nr.subarray(i * 4, i * 4 + 3), i * 3); part[i] = nr[i * 4 + 3]; }
   const base = { position: at(F(d.p), 3), normal: at(N, 3, true), uv: at(bytes(d.uv, Uint16Array), 2, true), part: at(part, 1), skinIndex: at(bytes(d.j, Uint8Array), 4), skinWeight: at(bytes(d.w, Uint8Array), 4, true) }, morph = Object.values(d.morph).map(s => { const a = new Float32Array(d.n * 3); a.set(F(s)); return at(a, 3); });
+  { let lo = 9, out = 0; for (let i = 0; i < d.n; i++) if (part[i] === 1) { lo = min(lo, base.position.array[i * 3 + 1]); out = max(out, abs(base.position.array[i * 3 + 2])); } tint.wear.value.set(d.joints.neck[1], lo, out, 0); }
   const map = new T.Texture(); map.colorSpace = T.SRGBColorSpace; map.flipY = false; map.anisotropy = 8; const im = new Image(), painted = new Promise(ok => { im.onload = () => { map.image = im; map.needsUpdate = true; ok(); }; im.onerror = ok; }); im.src = d.map;
   const meshes = ['solid', 'over'].map(k => { const g = new T.BufferGeometry(); for (const a in base) g.setAttribute(a, base[a]); g.morphAttributes.position = morph; g.morphTargetsRelative = true; g.setIndex(at(bytes(d[k], Uint16Array), 1)); const m = new T.SkinnedMesh(g, skinMat(map, k === 'over', tint)); m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = k === 'solid'; m.renderOrder = k === 'over' ? 2 : 0; all.add(m); return m; });
   { // サンバイザー。髪の外まわりを測って、それに沿わせる
@@ -66,7 +81,8 @@ let now, main; // now：今動かしている体。main：打つ人の体
 function dress(l) { main = BODY[l.body] ?? BODY.boy; wear(l, main, man, figure); use(main); }
 // 相手と同じ体しか無いときは、2人目を出さない
 function dressPeer(l) { const B = BODY[l.body] ?? BODY.boy; peer.on = B !== main; if (peer.on) wear(l, B, peer, peerFig); peer.body = B; peer.key = keyOf(l); }
-function wear(l, B, g, fig) { B.visor.color.set(l.hat ?? '#ffffff'); B.tint.value[1].set(l.shirt); B.tint.value[2].set(l.hair ?? '#6b4630'); g.scale.setScalar(l.size); fig.add(B.all); for (const o of Object.values(BODY)) if (o.all.parent === fig) o.all.visible = o === B; }
+function wear(l, B, g, fig) { B.visor.color.set(l.hat ?? '#ffffff'); B.tint.value[1].set(l.shirt); B.tint.value[2].set(l.hair ?? '#6b4630'); B.tint.wear.value.w = WEAR[keyOf(l)] ?? 0; { const c = B.tint.value[1]; B.tint.trim.value.set(min(c.r, c.g, c.b) > .5 ? '#34506e' : '#f6f4ee'); } /* 白っぽいシャツの柄は紺 */ g.scale.setScalar(l.size); fig.add(B.all); for (const o of Object.values(BODY)) if (o.all.parent === fig) o.all.visible = o === B; }
+const WEAR = { boy: 0, girl: 0, himuro: 1, amano: 2, kurose: 3, chichi: 4, shota: 5 }; // シャツの柄：胸の帯・斜めの帯・横じま・濃い肩・ひし形・すその切り替え
 const keyOf = l => (l.body ?? 'boy').replace('_f', '').replace(/^(papa|mama)$/, 'chichi'); // 2代目からの親も、動きは父と同じ
 function use(B) { now = B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; }
 function hold(c) { heads.wood.visible = c < 2; heads.iron.visible = c >= 2 && c !== PUTT; heads.putter.visible = c === PUTT; }
