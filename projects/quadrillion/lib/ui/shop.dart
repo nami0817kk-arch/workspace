@@ -12,7 +12,11 @@ import 'widgets.dart';
 /// （購入はストアの通知 onDelivered だけが渡す。docs/app-pitfalls.md 1番）。
 
 /// 商品の名前と説明
-String shopName(String id) => id == PurchaseService.removeAdsId ? tr('広告を消す') : tr('セーブを増やす');
+String shopName(String id) => PurchaseService.ticketPacks.containsKey(id)
+    ? tr('右腕の紹介状')
+    : id == PurchaseService.removeAdsId
+        ? tr('広告を消す')
+        : tr('セーブを増やす');
 
 String shopDesc(String id) => id == PurchaseService.removeAdsId
     ? tr('3か月ごとの全画面広告が出なくなります。動画を見て社長の時間をもらう助けは、そのまま自分で選んで見られます。')
@@ -23,6 +27,7 @@ String? buyMessage(String id, PurchaseOutcome r) => switch (r) {
       PurchaseOutcome.purchased => tr('「{0}」を購入しました。ありがとうございます！', [shopName(id)]),
       PurchaseOutcome.pending => tr('購入の手続きが保留中です（保護者の承認待ちなど）。完了すると自動で使えるようになります'),
       PurchaseOutcome.canceled => null,
+      PurchaseOutcome.notSaved => tr('支払いは済みましたが、端末に保存できませんでした。次にアプリを開いたときに届きます'),
       PurchaseOutcome.unavailable => tr('ストアに接続できませんでした。少しして、もう一度お試しください'),
       PurchaseOutcome.failed => tr('購入できませんでした。支払いが済んでいれば、少しして自動で使えるようになります'),
     };

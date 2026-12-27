@@ -30,6 +30,9 @@ const List<(String, String)> STRAIT_CATS = [
   ('shine', '光るもの'),
 ];
 
+/// 「今までの特性」を選ばなかった右腕の、いちばん上に置く印（効き目なし・画面に出さない。game_arm.dart）
+const plainTrait = 'plain';
+
 /// まれな特性の重み（「天才肌」と「光るもの」）
 const double rareW = .12;
 

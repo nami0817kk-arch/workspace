@@ -51,6 +51,7 @@ part 'game_names.dart';
 part 'game_events.dart';
 part 'game_circle.dart';
 part 'game_ura.dart';
+part 'game_arm.dart';
 
 /// セーブの形の版（1.1.0+25 で 2。作り直しのため、1 のセーブは読めない）
 const int saveVersion = 2;

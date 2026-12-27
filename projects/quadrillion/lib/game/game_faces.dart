@@ -19,6 +19,9 @@ extension GameFaces on Game {
   bool _faceStale(String? face, String name, num age, {String? home}) =>
       faceStale(face, age, region: faceRegion(name, home: home), sex: faceSex(name));
 
+  /// 右腕の顔は、決めた絵のまま替えない（1.4.0）
+  bool _staffStale(Person p) => !(p.ally && faceById.containsKey(p.face)) && _faceStale(p.face, p.name, p.age, home: home);
+
   /// まだ顔の無い人・絵と年や地域が合わなくなった人・代替わりした宿敵に、顔を割り当てる。何度呼んでも同じ結果。
   /// 古いセーブを読んだときも、今の決まりで合っていない顔だけを選び直す
   void ensureFaces() {
@@ -48,7 +51,7 @@ extension GameFaces on Game {
     }
     for (final p in people) {
       if (p.kid && p.age < kidFaceAge) continue;
-      if (!_faceStale(p.face, p.name, p.age, home: home)) continue;
+      if (!_staffStale(p)) continue;
       final w = _faceWeight(p);
       drop(p.face, w);
       p.face = _pick(p.name, p.age, used, p.face, home: home);
@@ -65,6 +68,7 @@ extension GameFaces on Game {
     for (var changed = true, round = 0; changed && round < 50; round++) {
       changed = false;
       for (final p in [...staff.reversed.where((p) => !p.partner), ...staff.reversed.where((p) => p.partner)]) {
+        if (p.ally) continue;
         final face = p.face;
         final n = face == null ? 0 : (onScreen[faceLook(face)] ?? 0);
         if (n < 2) continue;
@@ -110,10 +114,10 @@ extension GameFaces on Game {
   /// 部下・候補・子ども・出会った人の顔（15歳までの子どもは null）
   String? faceOf(Person p) {
     if (p.kid && p.age < kidFaceAge) return null;
-    if (_faceStale(p.face, p.name, p.age, home: home)) {
+    if (_staffStale(p)) {
       ensureFaces();
       // どの一覧にもいない人（出来事の中だけの人）は、その場で決めて持たせる
-      if (_faceStale(p.face, p.name, p.age, home: home)) {
+      if (_staffStale(p)) {
         final used = <String, int>{if (pres.face != null) faceLook(pres.face!): 2};
         for (final o in _facePeople()) {
           if (o.face != null) used[faceLook(o.face!)] = (used[faceLook(o.face!)] ?? 0) + _faceWeight(o);

@@ -181,6 +181,8 @@ void openIntro(GameController ctl) {
                     [CATN[s.life.workCat!]!, s.life.workYears, yen(s.cash)])
                 : tr('大学を出たばかり。手元には{0}。会社の名前だけは登記した。最初の事業を決める前に、一緒にやる相棒を探そうか。', [yen(s.cash)])),
         _note(tr('社長が1か月に使える時間はふつう200時間、無理をすれば300時間です。行動ごとに時間がかかり、無理が続くと体力が減って倒れます。会社が大きくなるほど会議に時間を取られます。左の切り替えの「社長」の画面から、相棒探し・日銭稼ぎ・人脈作り・事業の種探し・現場回り・休みなどが選べます。社長の腕は、事業を進める中で少しずつ磨かれます。')),
+        if (ctl.money != null && ctl.waitingArms.isNotEmpty)
+          _note(tr('前の会社の右腕が{0}人待っています。「人」の画面の「右腕の紹介状」から、紹介状なしで迎えられます。', [ctl.waitingArms.length])),
         const SizedBox(height: 4),
         ChoiceBtn(tr('相棒を探しに行く'), () => openSeek(ctl), ap: hrS(s, 'seek'), subs: [tr('行き先で出会う人の型が変わる')]),
         ChoiceBtn(tr('先に最初の事業を決める'), () => openStart(ctl), ap: hrS(s, 'start'), subs: [tr('立ち上げには社長の時間がかかる')]),
@@ -565,15 +567,16 @@ void openShape(GameController ctl, Biz b) {
         ChoiceBtn(tr('分社する'), () {
           if (ctl.noAp('spin')) return;
           openSpinName(ctl, b);
-        }, enabled: p != null && !p.partner, subs: [
+        }, enabled: p != null && !p.partner && !p.ally, subs: [
           tr('子会社にして、責任者を社長にする。株は100%持ったまま。社長は自分の判断で動く'),
           if (p != null && p.partner) tr('相棒は本社に残します。ほかの部下を責任者に置いてから分社します'),
+          if (p != null && p.ally) tr('右腕は本社に残します。ほかの部下を責任者に置いてください'),
         ]),
         // 渡す会社の名前を決めてから独立させる（1.1.0+37）
         ChoiceBtn(tr('渡して独立させる'), () {
           if (ctl.noAp('release')) return;
           openReleaseName(ctl, b);
-        }, enabled: p != null, subs: [tr('責任者に事業ごと渡す。株を10%だけ持つ。相手との関係がとても良くなる')]),
+        }, enabled: p != null && !p.ally, subs: [tr('責任者に事業ごと渡す。株を10%だけ持つ。相手との関係がとても良くなる')]),
         if (s.extras) ...[
           H3(tr('現地法人に分ける')),
           _note(s.localCountries(b).isEmpty

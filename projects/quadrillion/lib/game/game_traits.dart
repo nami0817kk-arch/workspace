@@ -74,7 +74,7 @@ extension GameTraits on Game {
   bool trSeen(Person p, String id) => p.tseen.contains(id) || (id == p.trait && p.traitKnown);
 
   /// 見えている特性（持っている順）
-  List<String> trVisible(Person p) => p.traits.where((t) => trSeen(p, t)).toList();
+  List<String> trVisible(Person p) => p.traits.where((t) => t != plainTrait && trSeen(p, t)).toList();
 
   /// まだ見えていない特性の数
   int trHidden(Person p) => p.traits.where((t) => !trSeen(p, t)).length;
@@ -174,7 +174,7 @@ extension GameTraits on Game {
   void trMigrate() {
     if (!trOn) return;
     for (final p in [...staff, ...cands, ...alumni, ...kids, ?meet]) {
-      if (!p.real || p.traits.length > 1) continue;
+      if (!p.real || p.ally || p.traits.length > 1) continue;
       _addExtras(p, _extraN());
       if (p.traitKnown) p.tseen = [p.trait];
       if (p.tseen.isEmpty) _firstSeen(p);
@@ -500,7 +500,7 @@ extension GameTraits on Game {
       trSee(p, 'protect');
       return M('{0}を叱りましたが、「部下のためにやったことです」と受け流されました', [Nm(p.name)]);
     }
-    if (p.has('proud') && !p.partner && tr() < .5) {
+    if (p.has('proud') && !p.partner && !p.ally && tr() < .5) {
       trSee(p, 'proud');
       fire(p, 'quit');
       calcAll();
@@ -548,7 +548,7 @@ extension GameTraits on Game {
     if (p.has('faction') && (why == 'quit' || why == 'poached')) {
       final follow = <Person>[];
       for (final o in staff.toList()) {
-        if (!o.real || o.partner || o.loy >= 70) continue;
+        if (!o.real || o.partner || o.ally || o.loy >= 70) continue;
         if (follow.length < 3 && o.away == 0 && tr() < .3 + (o.amb > 60 ? .2 : 0)) follow.add(o);
       }
       // （派閥の人はもう [Person.fac] を外したので、ここではやる気の低い人がついて出る）
@@ -564,7 +564,7 @@ extension GameTraits on Game {
   // ===== 経験で付く・消える =====
   /// 特性が付く（4つあれば付かない。合わないものがあれば、それと入れ替わる）
   bool _gain(Person p, String id, void Function(String, [String])? N) {
-    if (p.has(id)) return false;
+    if (p.has(id) || p.ally) return false; // 右腕の特性は、決めたまま変わらない
     final ng = p.traits.skip(1).where((x) => straitNg(x, id)).toList();
     if (straitNg(p.trait, id)) return false;
     for (final x in ng) {
@@ -580,7 +580,7 @@ extension GameTraits on Game {
 
   /// 特性が消える（いちばん上の今までの特性は消えない）
   void _lose(Person p, String id, void Function(String, [String])? N) {
-    if (id == p.trait || !p.has(id)) return;
+    if (id == p.trait || !p.has(id) || p.ally) return;
     final was = trSeen(p, id);
     p.traits.remove(id);
     p.tseen.remove(id);
@@ -666,25 +666,25 @@ extension GameTraits on Game {
         trSee(p, 'betting');
         N(M('賭け事で借金を作った{0}が、会社のお金{1}を使い込んでいました', [Nm(p.name), Y(x)]), 'bad');
       }
-      if (p.has('climb') && !p.partner && p.loy < 35 && p.tenure >= 24 && tr() < .02) {
+      if (p.has('climb') && !p.partner && !p.ally && p.loy < 35 && p.tenure >= 24 && tr() < .02) {
         trSee(p, 'climb');
         fire(p, 'quit');
         N(M('出世欲の強い{0}が、自分の会社を作ると言って独立しました', [Nm(p.name)]), 'bad');
         continue;
       }
-      if (p.has('local') && !p.partner && head != null && trFF(head) > .3 && p.loy < 30 && tr() < .1) {
+      if (p.has('local') && !p.partner && !p.ally && head != null && trFF(head) > .3 && p.loy < 30 && tr() < .1) {
         trSee(p, 'local');
         fire(p, 'quit');
         N(M('地元を離れたくない{0}が、海外の仕事を嫌って辞めました', [Nm(p.name)]), 'bad');
         continue;
       }
-      if (p.has('money') && !p.partner && underpaid(p) && p.loy < 60 && tr() < .01) {
+      if (p.has('money') && !p.partner && !p.ally && underpaid(p) && p.loy < 60 && tr() < .01) {
         trSee(p, 'money');
         fire(p, 'poached');
         N(M('お金で動く{0}が、よその会社の高い給料に釣られて移っていきました', [Nm(p.name)]), 'bad');
         continue;
       }
-      if (p.has('social') && !p.partner && scandal >= 3 && lf.told.add('soc:${p.id}:$year') && tr() < .3) {
+      if (p.has('social') && !p.partner && !p.ally && scandal >= 3 && lf.told.add('soc:${p.id}:$year') && tr() < .3) {
         trSee(p, 'social');
         fire(p, 'quit');
         N(M('会社の不祥事に嫌気がさし、{0}が辞めました', [Nm(p.name)]), 'bad');

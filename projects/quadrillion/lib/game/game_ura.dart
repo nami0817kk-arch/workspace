@@ -606,8 +606,7 @@ extension GameUra on Game {
       takeOver(s);
       return M('社長の{0}が逮捕され、辞任しました。後継ぎの{1}が社長を継ぎました', [Nm(old), Nm(s.name)]);
     }
-    final cand = staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
-    final best = cand.firstOrNull ?? kids.where((k) => k.age >= heirAge).firstOrNull ?? staff.firstOrNull;
+    final best = autoHeir();
     if (best != null) {
       takeOver(best);
       return M('社長の{0}が逮捕され、辞任しました。後継ぎが決まっておらず、{1}が急きょ社長になりました', [Nm(old), Nm(best.name)]);

@@ -332,10 +332,7 @@ extension GameStory on Game {
   String oust() {
     Person? s;
     if (succ != null) s = staffById(succ) ?? kids.where((k) => k.id == succ && k.age >= heirAge).firstOrNull;
-    if (s == null) {
-      final cand = staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
-      s = cand.firstOrNull ?? kids.where((k) => k.age >= heirAge).firstOrNull ?? staff.firstOrNull;
-    }
+    s ??= heirStaff() ?? heirKid() ?? staff.where((p) => !p.ally).firstOrNull;
     final outside = s == null;
     s ??= mkPerson(.8);
     final old = pres.name;

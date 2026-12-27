@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../game/game.dart';
+import 'arm_screen.dart';
 import 'controller.dart';
 import 'life_screens.dart';
 import 'look.dart';
@@ -132,6 +133,7 @@ List<Widget> peopleSplit(GameController ctl, double width) {
           }),
         ),
       const SizedBox(height: 8),
+      if (ctl.money != null) armBtn(ctl),
       // 採用＝新卒・中途・引き抜き（押すと、その道の候補を一覧に出す）
       _hirePanel(ctl),
       Padding(key: const ValueKey('face-legend'), padding: const EdgeInsets.only(top: 6, bottom: 4), child: faceLegend()),
@@ -206,6 +208,7 @@ List<Widget> _peopleStrip(GameController ctl, double width, List<Person> list, P
         for (final g in peopleSegs)
           PickChip(tr('{0} {1}', [tr(g.$2), _segCount(s, g.$1)]), key: ValueKey('pseg-${g.$1}'), on: seg == g.$1, onTap: () => ctl.setPeopleSeg(g.$1)),
         PickChip(tr('並べ替え：{0}', [tr(peopleSorts[i < 0 ? 0 : i].$2)]), key: const ValueKey('psort'), on: false, onTap: () => ctl.setPeopleSort(next)),
+        if (ctl.money != null) armBtn(ctl),
       ]),
     ),
     // 人の札は1段に並べ、入りきらない分は横に送って見る（1.1.0+41。事業の画面と同じ。前は2段＋「もっと見る」）
@@ -314,7 +317,7 @@ Widget _personRow(GameController ctl, Person p, bool on) {
       ? tr('休み・あと{0}か月', [p.away])
       : job != null
       ? indm[job.ind]!.name
-      : (p.partner ? tr('相棒@@tag') : tr('本社'));
+      : (p.partner ? tr('相棒@@tag') : p.ally ? tr('右腕') : tr('本社'));
   return Padding(
     padding: const EdgeInsets.only(bottom: 4),
     child: TapCard(
@@ -394,6 +397,7 @@ Widget personDetail(GameController ctl, Person p, String seg) {
                 runSpacing: 2,
                 children: [
                   if (p.partner) Tag(tr('相棒・株{0}', [pct(p.stake)]), kind: TagKind.gold),
+                  if (p.ally) Tag(tr('右腕'), kind: TagKind.gold),
                   if (job != null) Tag(tr('{0}の責任者', [indm[job.ind]!.name]), kind: TagKind.good),
                   if (!isCand && !isOut && job == null && !p.partner) Tag(tr('本社の幹部')),
                   if (isCand) Tag(tr(candSrcs.firstWhere((c) => c.$1 == (p.src ?? 'mid'), orElse: () => candSrcs[1]).$2), kind: TagKind.gold),
@@ -513,7 +517,9 @@ Widget personDetail(GameController ctl, Person p, String seg) {
     Kv(tr('今の給料（月）'), yen(p.salary * (s.hasT('frugal') && !isCand ? .7 : 1))),
     Kv(tr('相場（月）'), yen(mk)),
     Text(
-      p.partner && r < payLowRatio
+      p.ally
+          ? tr('右腕の給料は相場の半分です（低さで不満を持たず、定年まで辞めません）')
+          : p.partner && r < payLowRatio
           ? tr('相場より{0}低い（相棒は株を持つので、給料の低さでは不満を持たない）', [pct((1 - r) * 100)])
           : r < payLowRatio
           ? tr('相場より{0}低い。引き抜きに注意', [pct((1 - r) * 100)])
@@ -521,7 +527,7 @@ Widget personDetail(GameController ctl, Person p, String seg) {
           ? tr('相場より{0}高い', [pct((r - 1) * 100)])
           : tr('ほぼ相場どおり'),
       key: ValueKey('payratio-${p.id}'),
-      style: ts(size: 12, color: r < payLowRatio ? Pal.down : Pal.mute),
+      style: ts(size: 12, color: r < payLowRatio && !p.ally ? Pal.down : Pal.mute),
     ),
     Muted(tr('業界での評判 {0}', [p.fame]), size: 11.5),
     if (isCand) Kv(tr('雇う費用'), yen(s.hireFeeOf(p))),
@@ -537,7 +543,7 @@ Widget personDetail(GameController ctl, Person p, String seg) {
     else
       KpiCard(label: tr('いちばん高い能力'), icon: Icons.star_outline, value: (p.ab[ab] ?? 0).toDouble(), fmt: (v) => '${ABN[ab]} ${s.showAb(p, ab)}', turn: s.turn, tone: tone),
     KpiCard(label: tr('給料（月）'), icon: Icons.payments_outlined, value: p.salary * (s.hasT('frugal') && !isCand ? .7 : 1), fmt: yen, turn: s.turn, tone: tone,
-        sub: tr('相場の{0}', [pct(r * 100)]), subColor: r < payLowRatio ? Pal.down : null),
+        sub: tr('相場の{0}', [pct(r * 100)]), subColor: r < payLowRatio && !p.ally ? Pal.down : null),
     if (!isCand)
       KpiCard(label: tr('やる気'), icon: Icons.local_fire_department_outlined, value: p.loy.clamp(0, 100).toDouble(), fmt: (v) => '${v.round()}', turn: s.turn, tone: tone,
           color: lvCol(p.loy.toDouble())),
@@ -584,7 +590,7 @@ List<Widget> traitChips(GameController ctl, Person p, {bool compat = true}) {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(tr('特性'), style: ts(size: 12.5)),
-          for (final (i, id) in p.traits.indexed)
+          for (final (i, id) in p.traits.where((t) => t != plainTrait).indexed)
             if (s.trSeen(p, id))
               PickChip(stm[id]!.n, key: ValueKey('ptrait-${p.id}-$id'), on: open.contains(id), onTap: () => ctl.toggleShown('trait-${p.id}-$id'))
             else
@@ -698,7 +704,7 @@ Widget _actions(GameController ctl, Person p, Biz? job, {required bool isCand, r
     }
   } else {
     btns.addAll([
-      Btn(tr('昇給'), () => ctl.act(() => s.raisePay(p)), key: ValueKey('p-raise-${p.id}'), small: true, enabled: p.real && s.payRatio(p) < 1.02),
+      Btn(tr('昇給'), () => ctl.act(() => s.raisePay(p)), key: ValueKey('p-raise-${p.id}'), small: true, enabled: p.real && !p.ally && s.payRatio(p) < 1.02),
       Btn(tr('異動'), () => openTransfer(ctl, p), key: ValueKey('p-move-${p.id}'), small: true, more: true),
       Btn(tr('研修'), () => openTraining(ctl, p), key: ValueKey('p-train-${p.id}'), small: true, more: true, enabled: p.real && p.away == 0),
       if (job != null)
@@ -728,7 +734,9 @@ Widget _actions(GameController ctl, Person p, Biz? job, {required bool isCand, r
             : actConfirmed(
                 ctl,
                 tr('解雇'),
-                p.real
+                p.ally
+                    ? tr('右腕の{0}を解雇します。もう呼び戻せず、使った紹介状も戻りません。解雇の手当は{1}で、ほかの部下のやる気も下がります。', [nmL(p.name), yen(p.salary * s.severanceMonths())])
+                    : p.real
                     ? tr('{0}を解雇します。解雇の手当は{1}（給料の{2}か月分）。ほかの部下のやる気も下がります。', [nmL(p.name), yen(p.salary * s.severanceMonths()), s.severanceMonths().round()])
                     : tr('{0}を解雇します。もう呼び戻せません。', [nmL(p.name)]),
                 tr('解雇する'),

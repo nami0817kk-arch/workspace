@@ -231,10 +231,10 @@ extension GamePeople on Game {
   // ===== 注意 =====
   /// 引き抜かれそうか（挑戦好きでやる気が下がっている・給料が相場より低い）
   bool poachRisk(Person p) =>
-      p.real && !p.has('devoted') && ((p.amb > 60 && p.loy < 60) || (underpaid(p) && p.loy < (p.has('money') ? 85 : 70)) || (p.has('money') && p.loy < 45));
+      p.real && !p.ally && !p.has('devoted') && ((p.amb > 60 && p.loy < 60) || (underpaid(p) && p.loy < (p.has('money') ? 85 : 70)) || (p.has('money') && p.loy < 45));
 
   /// 給料が相場より低くて不満のもとになっているか（相棒は株を持っているので、給料の低さでは不満を持たない）
-  bool underpaid(Person p) => p.real && !p.partner && payRatio(p) < payLowRatio;
+  bool underpaid(Person p) => p.real && !p.partner && !p.ally && payRatio(p) < payLowRatio;
 
   /// 体を壊しそうか
   bool healthRisk(Person p) => p.real && p.away == 0 && p.health < healthWarn;
@@ -362,6 +362,7 @@ extension GamePeople on Game {
     final n = normOf();
     for (final p in staff.toList()) {
       if (!p.real) continue;
+      if (p.ally) p.salary = armPay(p); // 右腕の給料は、出来事で動いてもいつも相場の半分に戻る
       final job = biz.where((b) => b.mgr == p.id).firstOrNull;
       // 休み・研修・留学
       if (p.away > 0) {
@@ -403,7 +404,7 @@ extension GamePeople on Game {
       final dh = (.55 - load) * (1.6 - p.str / 100) * 5;
       p.health = clampD(p.health + (dh < 0 ? dh * trHealthF(p) : dh) - (p.age > 55 ? .3 : 0), 0, 100);
       if (p.health < healthBreak + (p.has('fragile') ? 8 : 0) && rnd() < .3) {
-        if (p.amb > 70 && rnd() < .35) {
+        if (p.amb > 70 && !p.ally && rnd() < .35) {
           fire(p, 'quit');
           N(M('{0}が燃え尽きて会社を辞めました', [Nm(p.name)]), 'bad');
           continue;
@@ -415,7 +416,7 @@ extension GamePeople on Game {
         continue;
       }
       // 給料が相場より低いとやる気が下がる。高ければ少し上がる（相棒は株を持っているので下がらない）
-      final pr = p.partner ? 1.0 : payRatio(p);
+      final pr = p.partner || p.ally ? 1.0 : payRatio(p);
       if (pr < payLowRatio) {
         // 会社が好きな人は、相場より低くても気にしない。お金で動く人は強く気にする（1.1.0+33）
         p.loy -= (payLowRatio - pr) * 6 * (p.has('devoted') ? .2 : (p.has('money') ? 1.6 : 1));
@@ -456,7 +457,7 @@ extension GamePeople on Game {
         N(M('{0}が責任者の「{1}」で不祥事。誠実さに欠ける人でした', [Nm(p.name), I(job.ind)]), 'bad');
       }
       // 転職（国と時代の慣習。やる気が低いほど、給料が相場より低いほど辞めやすい）
-      if (!p.partner && !events.any((e) => e.poach == p.id)) {
+      if (!p.partner && !p.ally && !events.any((e) => e.poach == p.id)) {
         var pq = n.hop / 12 * (p.loy >= 60 ? .5 : 1 + (60 - p.loy) / 30) * (pr < payLowRatio ? 1.8 : 1);
         if (p.tenure < 6) pq *= .3;
         // 特性で辞めやすさが変わる（会社が好き・安定志向・面倒見のいい先輩・聞き上手など。1.1.0+33）
@@ -546,6 +547,7 @@ extension GamePeople on Game {
   /// 給料を相場まで上げる（社長の時間 1時間）
   String raisePay(Person p) {
     if (!p.real) return M('今はこの手は使えません');
+    if (p.ally) return M('右腕の給料は相場の半分と決まっています');
     final m = mktPay(p) * 1.02;
     if (p.salary >= m) return M('{0}の給料はもう相場を超えています', [Nm(p.name)]);
     final nt = spendT('raise');
@@ -587,7 +589,7 @@ extension GamePeople on Game {
       // 話を聞くと、隠れた特性が1つ分かることがある（1.1.0+33）
       final ts = trTalk(p);
       if (ts != null) parts.add(ts);
-      if (payRatio(p) < payLowRatio) {
+      if (!p.ally && payRatio(p) < payLowRatio) {
         parts.add(M('「給料が相場より低いと感じています（相場は月{0}）」', [Y(mktPay(p))]));
       } else if (p.health < healthWarn) {
         parts.add(M('「正直、疲れがたまっています」'));
