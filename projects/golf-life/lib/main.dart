@@ -70,6 +70,9 @@ class TitleScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           Image.asset(artPath('title'), fit: BoxFit.cover, excludeFromSemantics: true),
+          const DecoratedBox(
+            decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .3, .78, .93], colors: [Color(0x66fffdf4), Color(0x00fffdf4), Color(0x00faf6ea), Color(0xe0faf6ea)])),
+          ),
           SafeArea(
             child: Column(children: [
               const Spacer(flex: 2),

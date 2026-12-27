@@ -34,7 +34,7 @@ setUp(0); placeFlag();
 const cp = V(1.2, height(0, 0) + 3.2, -7), cl = V(-10, 2, 160);
 
 function play(c) {
-  cfg = c; LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '158px' : '100px');
+  cfg = c; LEAN = c.lean ?? 1; players = [cfg.me, cfg.foe]; gauge = c.gauge ?? 0; day = c.day ?? [0, 0, 0]; const st = document.documentElement.style; st.setProperty('--top', (c.top ?? 0) + 'px'); st.setProperty('--bottom', (c.bottom ?? 0) + 'px'); st.setProperty('--hint', cfg.me.ult ? '164px' : '104px');
   if (c.quiet !== undefined) { quiet = c.quiet; drawMute(); } for (const n of ['crowd', ...players.map(bodyOf)]) grab('voice_' + n);
   setWeather(c.sky ?? 'noon'); setMood(c.sky ?? 'noon'); said.clear(); tense = null;
   cup = { i: c.card.length, order: [...c.holes], sum: [0, 0], card: c.card, on: true, field: c.field?.length ? c.field : playField(c.rivals ?? [], c.holes) };
@@ -164,7 +164,7 @@ function table(v) {
 /* ---------- 相手の言葉 ---------- */
 const said = new Set(), faces = {};
 function shootFaces() { // 相手の顔を、表情ごとに写しておく
-  const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.PerspectiveCamera(20, 1, .1, 20), at = v(), n = min(96, W, H), px = n * DPR; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
+  const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.PerspectiveCamera(20, 1, .1, 20), at = v(), n = min(256, W, H), px = n * DPR; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
   man.position.set(0, 60, 0); man.rotation.y = -PI / 2 + .25; sun.target.position.set(0, 60, 0); sun.position.set(6, 72, 9); gl.setClearColor('#cfe6d2', 1); gl.setViewport(0, 0, n, n); dress(cfg.foe);
   for (const k of ['set', 'joy', 'sad']) { react('droop', 0); face(k); man.updateMatrixWorld(true); bone.head.getWorldPosition(at); c.position.set(at.x, at.y + .13, at.z + 1.35); c.lookAt(at.x, at.y + .13, at.z); gl.render(scene, c); const [e, g] = paper(128, 128); g.drawImage(gl.domElement, 0, gl.domElement.height - px, px, px, 0, 0, 128, 128); faces[k] = e; }
   gl.setViewport(0, 0, W, H); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]);
@@ -188,23 +188,28 @@ function lastWords() {
 }
 function cupEnd(v) {
   const won = !v.champ, many = cup.field.length; playTune(won ? 'win' : 'lose', true); if (won) snd('cheer');
-  card(`<h1>${won ? many ? '優勝！' : '勝った！' : many ? v.place + '位' : '負けた'}</h1>${many && !won ? `<p>優勝は、${nameAt(v.champ)}</p>` : ''}${table(v)}${many && board().filter(o => o.sum === board()[0].sum).length > 1 && cup.i < 4 ? '<p class="mem">同じ打数なら、最後のホールが良い人が上</p>' : ''}<button class="go" id="go">次へ</button>`, () => { $('go').disabled = true; later(120, () => { cup.on = false; run(false); whoosh(0); if (AC) stopTune(); }); tell('done', v); });
+  card(`<h1${won ? ' class="win"' : ''}>${won ? many ? '優勝！' : '勝った！' : many ? v.place + '位' : '負けた'}</h1>${many && !won ? `<p>優勝は、${nameAt(v.champ)}</p>` : ''}${table(v)}${many && board().filter(o => o.sum === board()[0].sum).length > 1 && cup.i < 4 ? '<p class="mem">同じ打数なら、最後のホールが良い人が上</p>' : ''}<button class="go" id="go">次へ</button>`, () => { $('go').disabled = true; later(120, () => { cup.on = false; run(false); whoosh(0); if (AC) stopTune(); }); tell('done', v); });
 }
 function card(html, f) { mode = 'title'; $('bar').hidden = true; hint(''); $('say').className = ''; $('talk').className = ''; $('card').hidden = false; $('card').innerHTML = html; if (f) $('go').onclick = () => { snd('tap'); f(); }; }
 
 /* ---------- 文字 ---------- */
 function say(a, c = '', cls = '') { const e = $('say'), m = document.createElement('small'); e.className = ''; e.textContent = a; m.textContent = c; e.append(m); void e.offsetWidth; e.className = 'on ' + cls; }
 const hint = t => $('hint').textContent = t;
+const HEADS = [ // 木・鉄・パターの頭
+  '<path d="M25 1 19 26" stroke="#8a979e" stroke-width="2.6" stroke-linecap="round"/><path d="M20 24c4 2 4 9-1 12-6 3-15 2-17-3-1-5 5-10 18-9Z" fill="#b5322a" stroke="#7c1d18"/><path d="M6 29c3-3 8-4 12-3" stroke="#ffb3a8" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  '<path d="M26 1 21 27" stroke="#8a979e" stroke-width="2.6" stroke-linecap="round"/><path d="M23 26 21 36C15 39 8 38 4 35 3 31 5 26 9 24Z" fill="#d5dde2" stroke="#71808a"/><path d="M8 29H20M8 32H20" stroke="#8b9aa4" stroke-width="1.2"/>',
+  '<path d="M17 1V29" stroke="#8a979e" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="28" width="28" height="8" rx="3" fill="#55656e" stroke="#33424b"/><path d="M17 29V35" stroke="#fff" stroke-width="2"/>',
+];
 function hud() {
   const d = dPin(), w = hypot(...wind);
   $('dist').textContent = `あと${d < 20 ? d.toFixed(1) : round(d)}ヤード`;
-  $('lie').textContent = `${cup.i + 1}番 パー${PAR}${cfg.skyText ? '・' + cfg.skyText[0] : ''}`;
-  $('score').innerHTML = ['あなた', cfg.foe.name].map((n, i) => `<tr${i === turn ? ' class="on"' : ''}><td>${n}<td>${over0(cup.sum[i])}<td>${P[i].done ? '終了' : (i === turn ? shots : P[i].shots) + '打'}</tr>`).join('');
+  $('no').textContent = cup.i < 3 ? cup.i + 1 : '延'; $('lie').textContent = `パー${PAR}${cfg.skyText ? '・' + cfg.skyText[0] : ''}`;
+  $('score').innerHTML = ['あなた', cfg.foe.name].map((n, i) => `<tr${i === turn ? ' class="on"' : ''}><td><i style="background:${[cfg.me, cfg.foe][i].shirt}"></i>${n}<td>${over0(cup.sum[i])}<td>${P[i].done ? '終了' : (i === turn ? shots : P[i].shots) + '打'}</tr>`).join('');
   if (cup.field?.length && cup.i) { const r = board(); $('score').innerHTML += `<tr><td colspan="3">${placeOf(r, 0)}位・${gap(r)}</tr>`; }
-  $('wind').innerHTML = `<svg width="30" height="30" viewBox="-15 -15 30 30"><path transform="rotate(${(atan2(...wind) - base) * 180 / PI})" d="M0-13 8 0H3V13H-3V0H-8Z" fill="#12324a"/></svg>風 ${w.toFixed(1)}m`;
+  $('wind').innerHTML = `<svg width="64" height="64" viewBox="-32 -32 64 64"><circle r="30" fill="#143726c9" stroke="#ffffffd9" stroke-width="2"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path transform="rotate(${a})" d="M0-27V-${a % 90 ? 24 : 21}" stroke="#ffffff80" stroke-width="2"/>`).join('')}<path transform="rotate(${(atan2(...wind) - base) * 180 / PI})" d="M0-19 11 1 4-1V17H-4V-1L-11 1Z" fill="${w > 6 ? '#ff8a5c' : w > 3 ? '#ffcf33' : '#c9f2d2'}" stroke="#143726" stroke-width="1.5" stroke-linejoin="round"/></svg>風 ${w.toFixed(1)}m`;
   $('wind').style.visibility = club === PUTT ? 'hidden' : '';
   if (!turn && mode === 'aim') ultUI(); $('bar').hidden = mode !== 'aim' || !!turn; $('spin').hidden = club === PUTT;
-  $('club').innerHTML = `<b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `いっぱいで${round(reach(club))}ヤード`}</span>`;
+  $('club').innerHTML = `<svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">${HEADS[groupOf(club)]}</svg><b>${CLUBS[club].name}</b><span>${club === PUTT ? '引く長さで強さが決まる' : `いっぱいで${round(reach(club))}ヤード`}</span>`;
   for (const [id, k] of [['prev', -1], ['next', 1]]) { let i = club + k; while (CLUBS[i] && !can(i)) i += k; $(id).disabled = !CLUBS[i]; $(id).onclick = () => { snd('tap'); club = i; hud(); }; }
 }
 function ultUI() {
@@ -313,14 +318,14 @@ function tick(now) {
   ambience(dt); time.value = clock; cheer.value = +(clock < cheerTill); moveTurf(mode === 'fly' && s ? s : b);
   sun.target.position.set(b.x, b.y, -b.f); sun.position.copy(sun.target.position).add(SUN);
   if (mode === 'aim' && drag) drawMap(b, pin, aimEnd, foe()); else if (mode === 'fly' && s) { drawMap(s, pin, null, foe()); $('dist').textContent = `あと${round(dPin(s))}ヤード`; }
-  gl.render(scene, cam); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
+  moveSky(clock); post.draw(); overlay(now); if (mode === 'fly' && from.club !== PUTT) whoosh(hypot(s.vx, s.vf, s.vy)); else whoosh(0);
 }
 const v3 = new T.Vector3(), at2 = (x, y, f) => { v3.set(x, y, -f).project(cam); return v3.z < 1 ? [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] : null; };
-function tag(t, x, y, c) { oc.font = '800 15px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; const w = oc.measureText(t).width + 18; x = clamp(x, w / 2 + 6, W - w / 2 - 6); oc.beginPath(); oc.roundRect(x - w / 2, y - 13, w, 26, 13); oc.fillStyle = c; oc.fill(); oc.fillStyle = '#fff'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(t, x, y + 1); }
+function tag(t, x, y, c) { oc.font = '800 15px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif'; const w = oc.measureText(t).width + 18; x = clamp(x, w / 2 + 6, W - w / 2 - 6); oc.beginPath(); oc.roundRect(x - w / 2, y - 13, w, 26, 13); oc.moveTo(x - 6, y + 12); oc.lineTo(x, y + 19); oc.lineTo(x + 6, y + 12); oc.fillStyle = c; oc.shadowColor = '#0a1c1288'; oc.shadowBlur = 8; oc.shadowOffsetY = 2; oc.fill(); oc.shadowColor = 'transparent'; oc.fillStyle = '#fff'; oc.textAlign = 'center'; oc.textBaseline = 'middle'; oc.fillText(t, x, y + 1); }
 function overlay(now) {
   oc.setTransform(DPR, 0, 0, DPR, 0, 0); oc.clearRect(0, 0, W, H); if (mode === 'title') return;
   if (flash > 0 && from) { const c = at2(from.x, from.y + .1, from.f); if (c) { oc.fillStyle = `rgba(255,236,160,${flash * .7})`; for (let i = 0; i < 22; i++) { const a = i * 2.399, r0 = 60 + (1 - flash) * 210 + i * 7 % 50, r1 = r0 + 90 + i * 37 % 120, w = .012 + i % 3 * .008; oc.beginPath(); oc.moveTo(c[0] + cos(a) * r0, c[1] + sin(a) * r0); oc.lineTo(c[0] + cos(a - w) * r1, c[1] + sin(a - w) * r1); oc.lineTo(c[0] + cos(a + w) * r1, c[1] + sin(a + w) * r1); oc.fill(); } } }
-  if (mode === 'aim' && club !== PUTT) { const p = at2(pin[0], height(...pin) + 2.6 * flag.children[0].scale.y, pin[1]); if (p && p[1] > 0) tag(`旗 ${round(dPin())}`, p[0], max((cfg.top ?? 0) + (p[0] < 130 ? 276 : 130), p[1] - 18), '#e5402f'); }
+  if (mode === 'aim' && club !== PUTT) { const p = at2(pin[0], height(...pin) + 2.6 * flag.children[0].scale.y, pin[1]); if (p && p[1] > 0) tag(`旗 ${round(dPin())}`, p[0], max((cfg.top ?? 0) + (p[0] < 130 ? 304 : 170), p[1] - 28), '#e5402f'); }
   { const m = !shots && mode === 'aim' && !turn && cfg.marks[hole9()]; if (m) { const p = at2(m[0], height(...m), m[1]); if (p && p[1] > 90) tag(`前回 ${round(hypot(...m))}`, p[0], p[1], '#2f8f4e'); } }
   if (mode !== 'aim' || !drag?.t0) return;
   if (aimEnd) { const p = at2(aimEnd.x, max(SEA, height(aimEnd.x, aimEnd.f)), aimEnd.f); if (p) tag(club === PUTT ? `平らなら${reach(PUTT) * strength() < 20 ? (reach(PUTT) * strength()).toFixed(1) : round(reach(PUTT) * strength())}` : `${round(aimEnd.d)}ヤード${{ water: '・池', sand: '・砂' }[aimEnd.g] ?? ''}`, p[0], p[1] + 24, '#12324a'); }
@@ -371,10 +376,10 @@ function snd(k, a, c) {
   } catch { }
 }
 
-function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
+function size() { const r = $('app').getBoundingClientRect(); W = r.width; H = r.height; DPR = min(fine, devicePixelRatio || 1); gl.setPixelRatio(DPR); gl.setSize(W, H, false); post.size(round(W * DPR), round(H * DPR)); over.width = W * DPR; over.height = H * DPR; cam.aspect = W / H; cam.updateProjectionMatrix(); }
 new ResizeObserver(size).observe($('app')); size();
 placeFlag(); hud(); drawMap(b, pin);
-function drawMute() { $('mute').textContent = quiet ? '音なし' : '音あり'; }
+function drawMute() { const e = $('mute'); e.setAttribute('aria-label', quiet ? '音なし' : '音あり'); e.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z" fill="#fff"/><path d="${quiet ? 'm17 9 5 6m0-6-5 6' : 'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11'}"/></svg>`; }
 $('mute').onclick = () => { quiet = !quiet; try { localStorage.setItem('quiet', quiet ? 1 : ''); } catch { } drawMute(); snd('tap'); tell('quiet', { on: quiet }); }; drawMute();
 gl.compile(scene, cam); window.golf = { play };
 if (window.Golf) { $('card').innerHTML = ''; tell('ready'); } else { cfg.card = []; play(cfg); } // アプリの外（ブラウザ）では、そのまま始めて試せる

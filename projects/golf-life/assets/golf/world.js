@@ -2,7 +2,7 @@
 // 見えるもの全部。three の座標は (x, y, -f)。
 
 const $ = i => document.getElementById(i), T = THREE, V = (x, y, f) => new T.Vector3(x, y, -f);
-const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: true });
+const gl = new T.WebGLRenderer({ canvas: $('gl'), antialias: false });
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(56, 1, .1, 2600);
 scene.fog = new T.Fog('#b4c6dc', 190, 1250);
@@ -30,11 +30,13 @@ function paintGround() {
   const [s2, c2] = paper(48, 48); c2.fillStyle = '#97ba5d'; c2.fillRect(0, 0, 48, 48); c2.fillStyle = 'rgba(214,236,140,.2)'; c2.fillRect(0, 0, 24, 48); c2.fillRect(0, 0, 48, 24); // 縦と横に刈る
   const cut = g.createPattern(s2, 'repeat'); cut.setTransform(new DOMMatrix().rotate(33).scale(.5)); blob(GREEN, 1.03); g.fillStyle = '#6f9a42'; g.fill(); blob(GREEN, 1); g.fillStyle = cut; g.fill();
   for (const b of SANDS) { blob(b, 1.1); g.fillStyle = L.fringe ?? '#5c8438'; g.fill(); blob(b, 1.025); g.fillStyle = '#6a5433'; g.fill(); blob(b, 1); g.fillStyle = '#ecdfc0'; g.fill(); for (let k = 0; k < 7; k++) { blob(b, 1 - k * .022); g.strokeStyle = `rgba(122,92,54,${.17 - k * .022})`; g.lineWidth = PX * .5; g.stroke(); } } // ふちの土と、壁の下の影
-  g.fillStyle = '#7f9f4e'; g.fillRect(X(-5), F(5), 10 * PX, 10 * PX);
+  // ティー。角の丸い台に、縦の刈り目と、少し長い芝のふち
+  const mat = (g, k, e) => { g.beginPath(); g.roundRect((-5 - e - LAND.x0) * k, (LAND.f1 - 5.4 - e) * k, (10 + e * 2) * k, (15 + e * 2) * k, (2.6 + e) * k); };
+  mat(g, PX, 1.1); g.fillStyle = L.fringe ?? '#4f7a33'; g.fill(); g.save(); mat(g, PX, 0); g.clip(); for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? '#6f9443' : '#8cad57'; g.fillRect(X(-5 + i * 10 / 6), F(6), 10 / 6 * PX + 1, 17 * PX); } g.restore();
   // 芝の別：赤は深い芝、緑は砂、青はグリーン、黒は短い芝
   const kb = (o, k, c) => { kg.fillStyle = c; kg.beginPath(); for (let i = 0; i < 60; i++) { const a = i / 30 * PI, w = wob(o, a) * k; kg.lineTo((o.x + cos(a) * w * o.rx - LAND.x0) * K, (LAND.f1 - o.f - sin(a) * w * o.rf) * K); } kg.fill(); };
   for (const [w, c] of [[ROAD_W + 5, '#700'], [ROAD_W, '#000']]) { kg.strokeStyle = c; kg.lineWidth = w * K; kg.beginPath(); road.forEach(p => kg.lineTo((p[0] - LAND.x0) * K, (LAND.f1 - p[1]) * K)); kg.stroke(); }
-  kb(GREEN, 1.22, '#000'); kb(GREEN, 1, '#00f'); for (const b of SANDS) { kb(b, 1.12, '#f00'); kb(b, 1, '#0f0'); } kg.fillStyle = '#000'; kg.fillRect((-5 - LAND.x0) * K, (LAND.f1 - 5) * K, 10 * K, 10 * K);
+  kb(GREEN, 1.22, '#000'); kb(GREEN, 1, '#00f'); for (const b of SANDS) { kb(b, 1.12, '#f00'); kb(b, 1, '#0f0'); } mat(kg, K, 1.1); kg.fillStyle = '#800'; kg.fill(); mat(kg, K, 0); kg.fillStyle = '#000'; kg.fill();
 }
 const tex = (c, rep) => { const t = new T.CanvasTexture(c); t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; else t.colorSpace = T.SRGBColorSpace; return t; };
 function buildGround() {
@@ -138,7 +140,7 @@ function buildGrid() {
   for (let i = -20; i <= 20; i += 1.5) for (let j = -20; j < 20; j += .5) for (const [x, f, x2, f2] of [[i, j, i, j + .5], [j, i, j + .5, i]]) { const a = GREEN.x + x, b = GREEN.f + f, c = GREEN.x + x2, d = GREEN.f + f2; if (ok(a, b) && ok(c, d)) { put(a, b); put(c, d); } }
   grid.add(new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(v, 3)), new T.LineBasicMaterial({ color: '#fff', transparent: true, opacity: .34 })));
   for (let i = -19.5; i <= 20; i += 1.5) for (let j = -19.5; j <= 20; j += 1.5) { const x = GREEN.x + i, f = GREEN.f + j; if (ok(x, f)) { const s = slope(x, f); beadAt.push([x, f, -s[0], -s[1]]); } }
-  beads = new T.InstancedMesh(new T.SphereGeometry(.055, 6, 5), new T.MeshBasicMaterial({ color: '#0f6fd0' }), beadAt.length); beads.frustumCulled = false; grid.add(beads);
+  beads = new T.InstancedMesh(new T.SphereGeometry(.045, 12, 8), new T.MeshBasicMaterial({ color: '#1583f0' }), beadAt.length); beads.frustumCulled = false; grid.add(beads);
 }
 const tmp = new T.Object3D();
 function moveBeads(t) { beadAt.forEach(([x, f, sx, sf], i) => { const s = hypot(sx, sf) || 1, k = (t * s * 11 + i * .37) % 1.4 - .7, X = x + sx / s * k, F = f + sf / s * k; tmp.position.set(X, height(X, F) + .06, -F); tmp.updateMatrix(); beads.setMatrixAt(i, tmp.matrix); }); beads.instanceMatrix.needsUpdate = true; }
@@ -152,8 +154,9 @@ function drawMap(b, pin, aim, foe) {
 }
 function buildMap() {
   MK = min(435 / LF, 222 / LW); const w = round(LW * MK), h = round(LF * MK), c = $('map'); let mb; [mapBase, mb] = paper(w, h); c.width = w; c.height = h; c.style.width = w / 3 + 'px';
-  mb.drawImage(ground, 0, 0, w, h);
-  for (let i = 0; i < w; i += 3) for (let j = 0; j < h; j += 3) { const h = height(LAND.x0 + (i + 1.5) / MK, LAND.f1 - (j + 1.5) / MK); if (h < SEA + 1) { mb.fillStyle = h < SEA ? '#2fa7d8' : '#f0dba6'; mb.fillRect(i, j, 3, 3); } }
+  mb.drawImage(ground, 0, 0, w, h); const L2 = HOLE.look.tint ? HOLE.look.oak[0] : HOLE.look.palm ? '#4f8f3a' : '#2f6a34';
+  for (const t of TREES) { mb.fillStyle = '#0d2b1660'; mb.beginPath(); mb.arc((t.x - LAND.x0) * MK + 1.5, (LAND.f1 - t.f) * MK + 2, 4.5, 0, 7); mb.fill(); mb.fillStyle = L2; mb.beginPath(); mb.arc((t.x - LAND.x0) * MK, (LAND.f1 - t.f) * MK, 4, 0, 7); mb.fill(); }
+  const a = Math.ceil(w / 3), e = Math.ceil(h / 3), [lo, lg] = paper(a, e); for (let i = 0; i < a; i++) for (let j = 0; j < e; j++) { const y = height(LAND.x0 + (i * 3 + 1.5) / MK, LAND.f1 - (j * 3 + 1.5) / MK); if (y < SEA + 1) { lg.fillStyle = y < SEA ? '#2f9fd2' : '#f0dba6'; lg.fillRect(i, j, 1, 1); } } mb.imageSmoothingQuality = 'high'; mb.drawImage(lo, 0, 0, a * 3, e * 3); // 粗く塗って、なめらかに広げる
 }
 // ホールを入れ替える。前のホールの絵は捨てる
 function buildHole(i) {
