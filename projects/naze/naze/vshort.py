@@ -1,14 +1,16 @@
 """縦いっぱいの立体の絵で、ショートを作る(2026-12-25 ユーザー決定。本編の切り出し naze.clip は使わない)。
 
     python -m naze.vshort episodes/<題材>/short1.py          # 声 → 各場面 3 コマの下見 pre.jpg と読み kana.txt
-    python -m naze.vshort episodes/<題材>/short1.py --go     # 全コマを描いて組み、点検する(止まっても続きから)
+    python -m naze.vshort episodes/<題材>/short1.py --only s3,s7   # 直した行だけ下見 pre_only.jpg
+    python -m naze.vshort A/short1.py B/short1.py --go       # 順に全コマを描いて組み、点検する(止まっても続きから。ほかの本番が動いていれば待つ)
+    場面のファイル(short1_3d.py)が無ければ、声の時割から雛形を作って終わる
 
 short1.py に書くもの(見本は three/vshort/mihon.py):
     LINES = [dict(id="s1", cap="深さ12キロの|穴に、|/鉄の管を|下ろすと、", open="fact", say="…", se=[("下ろすと", "whoosh")], y=1130), …]
         cap  語り。| で字幕を分ける(1 枚 7 字まで)。行の頭と「/」の付いた言葉から、新しい場面になる
         se   (字幕の言葉か、行の頭からの秒, 効果音の名前)    y  字幕の高さ(見せたい物に重なるときにずらす)
 同じ場所の short1_3d.py に場面を書く(書き方は three/vshort/base.py の冒頭)。
-書き出しは out/<題材>_short1/。点検(qc.json)まで書くので、そのまま naze.upload に渡せる。
+書き出しは out/<題材>_short1/。点検(qc.json)と 1 秒 1 コマの一覧(final_1.jpg …)まで書くので、そのまま naze.upload に渡せる。
 """
 from __future__ import annotations
 
@@ -16,8 +18,11 @@ import hashlib
 import importlib.util
 import json
 import math
+import msvcrt
 import subprocess
 import sys
+import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -28,7 +33,7 @@ from .config import FPS, H, ROOT, W, OUT, blender, ffmpeg
 from .overlay import font
 
 BASE = ROOT / "three" / "vshort" / "base.py"
-CAP, SAMPLES = 104, 16
+CAP, SAMPLES = 104, 8                    # 16 と 8 は見分けがつかず、8 は約 3 割速い(2026-12-27 に電線・カップ麺で比べた)
 SHOT_WARN = 4.0                          # 1 場面の長さの目安(秒)
 
 
@@ -59,13 +64,14 @@ def cues(lines: list, tl: dict) -> dict:
     return dict(shots=shots, caps=caps, n=n)
 
 
-def render(scene: Path, out: Path, w: int, h: int, frames: str, samples: int) -> None:
+def render(scene: Path, out: Path, w: int, h: int, nums: list, samples: int) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    log = out / "blender.log"
+    log, todo = out / "blender.log", out / "todo.txt"
+    todo.write_text(",".join(map(str, nums)))
     with open(log, "w", encoding="utf-8") as f:
-        subprocess.run([blender(), "-b", "--python-exit-code", "1", "-P", str(BASE), "--", str(scene), str(out), str(w), str(h), frames, str(samples), str(out.parent / "cues.json")],
+        subprocess.run([blender(), "-b", "--python-exit-code", "1", "-P", str(BASE), "--", str(scene), str(out), str(w), str(h), f"@{todo}", str(samples), str(out.parent / "cues.json")],
                        stdout=f, stderr=subprocess.STDOUT)
-    if missing := [n for n in frames.split(",") if not (out / f"{int(n):04d}.jpg").exists()]:
+    if missing := [n for n in nums if not (out / f"{n:04d}.jpg").exists()]:
         raise SystemExit(f"描けていないコマ {len(missing)} 枚。{log} の終わりを見る")
 
 
@@ -78,7 +84,30 @@ def draw(im: Image.Image, t: float, caps: list) -> Image.Image:
     return im
 
 
-def build(spec: Path, go: bool) -> None:
+def stub(scene: Path, c: dict) -> None:
+    """場面のファイルの雛形。1 場面に 1 つの関数を、語り・長さ・言葉の時刻つきで並べる。"""
+    seen: dict = {}
+    s = '"""（題材）の場面。"""\nkit()\n\n# ---- 物を作る ----\n\n\n# ---- 場面 ----'
+    for x in c["shots"]:
+        seen[x["line"]] = seen.get(x["line"], 0) + 1
+        s += (f'\n@sh("{x["line"]}{chr(96 + seen[x["line"]])}")\ndef _(u, s, d, at):  # {x["t1"] - x["t0"]:.1f} 秒  '
+              + " ".join(f"{w}@{t:.1f}" for w, t in x["at"].items()) + "\n    studio(TEAL)\n    look((0, -12, 5), (0, 0, 3), 34, 300)\n\n")
+    scene.write_text(s, encoding="utf-8", newline="\n")
+
+
+def turn():
+    """本番は 1 本ずつ。GPU も CPU も取り合いになり、2 本同時に描いても合計は速くならない(2026-12-27 に測った)。"""
+    f = open(Path(tempfile.gettempdir()) / "naze_vshort.lock", "a+")
+    while True:
+        try:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            return f                     # 閉じるか、プログラムが終わると外れる
+        except OSError:
+            time.sleep(20)
+
+
+def build(spec: Path, go: bool, only: list = ()) -> None:
     s = importlib.util.spec_from_file_location("short_spec", spec)
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
@@ -95,18 +124,23 @@ def build(spec: Path, go: bool) -> None:
         if x["t1"] - x["t0"] > SHOT_WARN:
             print(f"  △ 場面が長い [{x['line']}] {x['t1'] - x['t0']:.1f} 秒(cap に / を入れて分ける)")
     print(f"{tl['total']:.1f} 秒  場面 {len(c['shots'])}  コマ {c['n']}")
+    if not scene.exists():
+        stub(scene, c)
+        print(f"場面の雛形 {scene}  読み {out / 'kana.txt'}")
+        return
     if not go:
-        fs = [min(c["n"], int((x["t0"] + (x["t1"] - x["t0"]) * u) * FPS) + 1) for x in c["shots"] for u in (.08, .5, .94)]
+        fs = [min(c["n"], int((x["t0"] + (x["t1"] - x["t0"]) * u) * FPS) + 1) for x in c["shots"] if not only or x["line"] in only for u in (.08, .5, .94)]
         for f in (out / "pre").glob("*.jpg"):
             f.unlink()
-        render(scene, out / "pre", W // 2, H // 2, ",".join(map(str, fs)), 8)
+        render(scene, out / "pre", W // 2, H // 2, fs, 8)
         tw, th = 252, 448
         sh = Image.new("RGB", (tw * 6, th * math.ceil(len(fs) / 6)))
         for i, n in enumerate(fs):
             im = draw(Image.open(out / "pre" / f"{n:04d}.jpg").resize((W, H)), (n - 1) / FPS, c["caps"])
             sh.paste(im.resize((tw, th)), (i % 6 * tw, i // 6 * th))
-        sh.save(out / "pre.jpg", quality=88)
-        print(f"下見 {out / 'pre.jpg'}  読み {out / 'kana.txt'}")
+        jpg = out / ("pre_only.jpg" if only else "pre.jpg")
+        sh.save(jpg, quality=88)
+        print(f"下見 {jpg}  読み {out / 'kana.txt'}")
         return
     # 台本・場面・道具のどれかが変わったら、描いたコマは使わない
     sig = hashlib.sha256(b"".join(p.read_bytes() for p in (BASE, scene, out / "cues.json"))).hexdigest()
@@ -119,9 +153,15 @@ def build(spec: Path, go: bool) -> None:
     done = sorted(fr.glob("[0-9]*.jpg"))
     if done:                             # 止まったときに書きかけだった最後の 1 枚は描き直す
         done[-1].unlink()
-    todo = [str(n) for n in range(1, c["n"] + 1) if not (fr / f"{n:04d}.jpg").exists()]
-    for i in range(0, len(todo), 300):   # Windows のコマンドの長さの上限があるので分ける
-        render(scene, fr, W, H, ",".join(todo[i:i + 300]), SAMPLES)
+    for i in range(3):                   # 途中で落ちたら、残りだけ描き直す
+        todo = [n for n in range(1, c["n"] + 1) if not (fr / f"{n:04d}.jpg").exists()]
+        try:
+            if todo:
+                render(scene, fr, W, H, todo, SAMPLES)
+            break
+        except SystemExit:
+            if i == 2:
+                raise
     ev = []
     for l, t in zip(lines, tl["lines"]):
         ev += [(t["start"] + (t["marks"][key(a)] if isinstance(a, str) else a), b) for a, b in l.get("se", [])]
@@ -144,6 +184,7 @@ def build(spec: Path, go: bool) -> None:
         F += f
         Wn += w
     qc.sheet(ep, tl, frame, out)
+    subprocess.run([ffmpeg(), "-y", "-loglevel", "error", "-i", str(video), "-vf", "fps=1,scale=180:-2,tile=15x5", "-q:v", "3", str(out / "final_%d.jpg")], check=True)
     st = video.stat()
     (out / "qc.json").write_text(json.dumps(dict(passed=not F, rules=qc.RULES, at=datetime.now().isoformat(timespec="seconds"), video=video.name, size=st.st_size, mtime=st.st_mtime,
                                                  credits=[], fails=F, warns=Wn, stats={"長さ": round(tl["total"], 1)}), ensure_ascii=False, indent=1), encoding="utf-8")
@@ -155,4 +196,9 @@ def build(spec: Path, go: bool) -> None:
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]), "--go" in sys.argv)
+    a = sys.argv[1:]
+    only = a.pop(a.index("--only") + 1).split(",") if "--only" in a else []
+    go = "--go" in a
+    lock = turn() if go else None
+    for p in [x for x in a if not x.startswith("--")]:
+        build(Path(p), go, only)

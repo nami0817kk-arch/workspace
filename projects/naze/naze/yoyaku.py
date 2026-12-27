@@ -1,4 +1,4 @@
-"""これから公開される予約の一覧と、本編(19時)の空いている日を出す。読むだけ。
+"""これから公開される予約の一覧と、本編(19時)・身近な物のショート(10時・11時)の空きを出す。読むだけ。
 
     python -m naze.yoyaku
 """
@@ -9,10 +9,10 @@ from datetime import date, datetime, timedelta, timezone
 JST = timezone(timedelta(hours=9))
 
 
-def free_days(taken: list, now: datetime, n: int = 3) -> list:
-    """19 時に予約が無い日を、近い順に n 日。きょうの 19 時を過ぎていれば、あしたから数える。"""
-    d = now.date() + timedelta(days=now.hour >= 19)
-    used = {t.date() for t in taken if t.hour == 19}
+def free_days(taken: list, now: datetime, n: int = 3, hour: int = 19) -> list:
+    """hour 時に予約が無い日を、近い順に n 日。きょうの hour 時を過ぎていれば、あしたから数える。"""
+    d = now.date() + timedelta(days=now.hour >= hour)
+    used = {t.date() for t in taken if t.hour == hour}
     out: list[date] = []
     while len(out) < n:
         if d not in used:
@@ -37,3 +37,5 @@ if __name__ == "__main__":
     for t, i, title in r:
         print(t.strftime("%m/%d %H:%M"), f"https://youtu.be/{i}", title)
     print("本編(19時)の空き:", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST))))
+    for h in (10, 11):
+        print(f"身近な物のショートの空き({h}時):", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST), hour=h)))

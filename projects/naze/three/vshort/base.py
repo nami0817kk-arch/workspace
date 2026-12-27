@@ -1,18 +1,22 @@
 """縦ショートの共通の道具(2026-12-25)。題材ごとの場面のファイルを読みこんで描く。ふだんは `python -m naze.vshort` から呼ばれる。
-blender -b -P base.py -- 場面.py 出力フォルダ 幅 高さ コマ(1,60,… か 1-240) サンプル数 cues.json
+blender -b -P base.py -- 場面.py 出力フォルダ 幅 高さ コマ(1,60,… か 1-240 か @番号を書いたファイル) サンプル数 cues.json
 
 場面のファイルに書くもの(import は要らない。ここの関数がそのまま使える):
-    物を作る: box, cyl, mesh, grid, empty, ground(地面と断面), pbr(写真の質感), flat(単色)
+    物を作る: box, cyl, ball, mesh, grid, empty, ground(地面と断面), pbr(写真の質感), flat(単色)
+              bpy.ops.mesh.primitive_… は使わない(1 個 0.1〜0.2 秒。数百個で起動が 1 分以上のびる)
+    ファイルの 1 行目に kit() と書くと、kit3d.py の部品(水そう・矢・湯気・泡・管・断面・場面の呼び分け)も使える
     def pose(k, u, s, d, at):   # k 番目の場面、u=0〜1 の進み、s=場面の頭からの秒、d=場面の長さ、at={字幕の言葉: 場面の頭からの秒}
         show(物, True/False) で出し入れし、位置・回転・大きさを決めて、最後に look(カメラの位置, 見る所, レンズ, 明かり)
         見せない物は毎回 show(…, False) から始める(前の場面の物が残る)
 """
 import json
 import math
+import os
 import random
 import sys
 import time
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector, noise
@@ -23,6 +27,7 @@ T = "C:/Users/なみ/dev/assets3d/polyhaven/"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 random.seed(4)
+PI_ = math.pi
 
 
 # ---- 質感 ----
@@ -180,12 +185,27 @@ def ground(r=1.15, deep=-47.0, grass="aerial_grass_rock", tint=(.62, .66, .50), 
     mesh("land", v, f, pbr(grass, .13, tint, 1.0))
 
 
+def prim(name, fn, c, mat, smooth=None):
+    """bmesh で 1 つ作って置く。smooth=角度(ラジアン)より浅い角だけなめらかに。"""
+    bm, me = bmesh.new(), bpy.data.meshes.new(name)
+    fn(bm)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    if smooth is not None:
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.set_sharp_from_angle(angle=smooth)
+    o = bpy.data.objects.new(name, me)
+    sc.collection.objects.link(o)
+    o.location = c
+    return o
+
+
 def box(c, s, mat, bev=.05):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=c)
-    o = bpy.context.object
-    o.scale = s
-    bpy.ops.object.transform_apply(scale=True)
-    o.data.materials.append(mat)
+    def f(bm):
+        bmesh.ops.create_cube(bm, size=1)
+        bmesh.ops.scale(bm, vec=s, verts=bm.verts)
+    o = prim("box", f, c, mat)
     if bev:
         b = o.modifiers.new("b", "BEVEL")
         b.width, b.segments = bev, 2
@@ -193,15 +213,15 @@ def box(c, s, mat, bev=.05):
 
 
 def cyl(c, r, h, mat, n=40, r2=None, parent=None):
-    if r2 is None:
-        bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=n, location=c)
-    else:
-        bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=h, vertices=n, location=c)
-    o = bpy.context.object
-    bpy.ops.object.shade_auto_smooth(angle=.6)
-    o.data.materials.append(mat)
+    o = prim("cyl", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=n, radius1=r, radius2=r if r2 is None else r2, depth=h), c, mat, .6)
     if parent:
         o.parent = parent
+    return o
+
+
+def ball(r, mat, sub=3, parent=None, loc=(0, 0, 0), scale=(1, 1, 1)):
+    o = prim("ball", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r), loc, mat, PI_)
+    o.parent, o.scale = parent, scale
     return o
 
 
@@ -264,6 +284,11 @@ def look(p, q, lens, power):
     cam.data.lens, key.data.energy = lens, power
 
 
+def kit():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit3d.py")
+    exec(compile(open(p, encoding="utf-8").read(), p, "exec"), globals())
+
+
 # ---- 場面 ----
 exec(compile(open(SCENE, encoding="utf-8").read(), SCENE, "exec"))
 
@@ -290,6 +315,8 @@ sc.view_settings.look = "AgX - Medium High Contrast"
 sc.view_settings.exposure = .35
 sc.render.image_settings.file_format = "JPEG"
 sc.render.image_settings.quality = 94
+if FR[0] == "@":                                                  # コマンドの長さに上限があるので、多いときはファイルで受け取る
+    FR = open(FR[1:]).read()
 fs = range(*[int(x) + i for i, x in enumerate(FR.split("-"))]) if "-" in FR else [int(x) for x in FR.split(",")]
 for n in fs:
     t0 = time.time()

@@ -16,4 +16,5 @@
 | 題材 | `docs/topic-queue.md`（順番待ち）・`topic-types.md`・`topic-demand.md`・`topic-broad.md` |
 | 台本の書き方の全部 | `docs/writing.md`。題名は `docs/titles.md` |
 | ショート・地形の回・計算の回・3D・古い世界の地図の回 | `docs/rules-full.md` |
+| 身近な物の「なぜ」のショート（毎日 2 本・10 時と 11 時） | `docs/tanpatsu.md` |
 | 1 本ごとの利用量 | `docs/usage-log.md` |
