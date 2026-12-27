@@ -30,7 +30,7 @@ const years = [
   Year(holes: [0, 1, 2], pow: .61, foe: 0, sd: 170, foePow: .62, art: 'child', after: ('home', 'home'), sky: 'noon'),
   Year(holes: [9, 10, 11], pow: .665, foe: 1, sd: 145, foePow: .7, art: 'campus', after: ('win', 'walk'), sky: 'dusk', field: 0.7, known: [2]),
   Year(holes: [12, 13, 14], pow: .73, foe: 2, sd: 110, foePow: .78, art: 'woods', after: ('win', 'night'), sky: 'dawn', field: 0.25, known: [1]),
-  Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 120, foePow: .9, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2]),
+  Year(holes: [3, 4, 5], pow: .81, foe: 3, sd: 104, foePow: .92, art: 'school', after: ('win', 'bench'), sky: 'noon', field: 0.3, known: [1, 2]),
   Year(holes: [15, 16, 17], pow: .86, foe: 2, sd: 82, foePow: .93, art: 'dawn', after: ('win', 'night'), sky: 'wind', field: 0.1, known: [1, 3]),
   Year(holes: [6, 7, 8], pow: .9, foe: 4, sd: 96, foePow: .98, art: 'autumn', after: ('win', 'walk'), sky: 'dusk', field: 0.15, known: [1, 2]),
   Year(holes: [18, 19, 20], pow: .94, foe: 2, sd: 84, foePow: 1.05, art: 'spring', after: ('win', 'bench'), sky: 'rain', field: -0.1, known: [3, 4]),
