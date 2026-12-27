@@ -1,0 +1,758 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+IEYASU.jpg:
+  when: 慶長8年元日／慶長8年2月／慶長7年大晦日／元和2年元日
+  lines: 0,4,87,107,114,127,128
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b9edba9c6d2c740a3e280521fa84c6eb2b57a850236f4e6558b762f9e9b9ba2b
+HALL.jpg:
+  when: 慶長8年元日／天正6年元日／天正15年正月3日／慶長17年正月
+  lines: 0,9,17,63,64,65,119
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f725299bdf2cd32bbc1465c4109f41be228f2319f7b52f7d564dc8cb02e40562
+YORU.jpg:
+  when: 慶長8年元日／天正11年正月／慶長19年元日／慶長19年正月5日
+  lines: 1,53,111,122,124,125,131
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: be5b1bfb518e729915d4c2368c32b332b75135284543af42eb524271f77ef70e
+MON.jpg:
+  when: 慶長8年元日／天正6年元日／天正8年の暮れ／天正9年元日
+  lines: 1,16,27,30,31,113
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 938a80d827f2a7c355980b01fa469a6c35ef228f4ff63c498a85d638ee0a3750
+YANE.jpg:
+  when: 慶長8年元日／永禄12年正月
+  lines: 2,15,112
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 4ecf52667f8492c3554ccbcc7e69511a742359f5beabf2cfe3f30ee5adb89a94
+KUGE.jpg:
+  when: 慶長8年元日
+  lines: '2'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 981cc5ba82c4cce8987fb52f946d69046febe2ecd5ed815abe07dddb05ec0ca9
+OSAKA.jpg:
+  when: 慶長8年元日／天正15年正月3日／天正15年正月2日
+  lines: 3,59,93,111
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 3f9c3564907e86b8fe81125a940606b0d471ebeb575139336e0ae0258b4c1b5d
+GYOR.jpg:
+  when: 慶長8年2月／天正11年正月／天正19年の暮れ／慶長7年3月
+  lines: 4,51,96,109,115
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b160f5ccf5173d6e8f68e4e4604d048b58c66fb68c5c335da2568c3e3860acae
+AZUCHI.jpg:
+  when: 天正6年元日／天正9年元日／天正9年の暮れ／天正6年正月
+  lines: 5,16,28,49,90
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: caaac904388bae909c451bbb5495b58e0a772a9ce0c3af569cb0628ca93678de
+ROUKA.jpg:
+  when: 天正7年正月／天正8年の暮れ／天正15年正月3日
+  lines: 5,21,26,27,60,101
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 96f5f25a3cc35752c41747d944bb79c76684ee9b700d6f5726bbe8d0f1a41307
+MACHI.jpg:
+  when: 天正9年正月15日／天正9年正月2日
+  lines: 6,39,43,44,46,127
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 2c4c3a840b8fa42d3e56d2c303f9f4a185a7878edd865768aaa668fdee5909f3
+TENSHU.jpg:
+  when: 天正9年正月15日／天正6年元日／天正6年10月
+  lines: 6,7,18,19,20,41,46,105
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9353a6e9c0aa5d2604b07e81cc280fc23a34b98e1b279d6811d0a32b4cbe954f
+paintings/hideyoshi_portrait_osaka_city_1600.jpg:
+  when: 天正9年の暮れ
+  lines: 7,49
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 3139913c3f2c6260bdc47c41d94cefc1f955b52626b376c26ac94cafbaf1f0b7
+ZASHIKI.jpg:
+  when: 天正15年正月3日
+  lines: 7,62,64,127
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c0fcb4f032b042fa11e458744532d4aea7a18ffa49dcdbd55e062c48e4d64552
+paintings/shogatsu_utaizomeA_1897.jpg:
+  when: 慶長18年正月2日
+  lines: 8,92,95,100,103,120
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5010b838169e455814776b9b204805ecdf446458bfe3cd0002b125eb87f97f31
+BKS.jpg:
+  when: 天正9年元日／元和2年元日
+  lines: 9,29,32,87,114,129
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9aadca47364fa212e8eda56cfc35f35538a4142216ba86bcf2049ea50d7aec61
+RETSU.jpg:
+  when: 天正11年正月／天正15年正月3日
+  lines: 10,52,65,126
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 70b5fbf299d7dc7b57cc9347a49e238609ff2aa62d0e0fd607033118c9d0925e
+YUKI.jpg:
+  when: 永禄12年正月
+  lines: 11,13,14
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f17bffee2fa5b0ac533570582f1a0f7bcfa179129a03dd6b4796eb29b5c89cbe
+GIFU.jpg:
+  when: 永禄12年正月
+  lines: '12'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 35281301a619c57a601b28cc9cf41519099c9415f355a8b672db0f5d42e4f8cb
+KYO.jpg:
+  when: 永禄12年正月
+  lines: '12'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b2b6c326fac19f0b33d17884514774343af162bc015a13fc0f6c811f31961dfb
+YUKI2.jpg:
+  when: 永禄12年正月
+  lines: 14,15
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 64d7976e29e79996ee67730d4f68990e8bcefcdecbebe4d81cec8c41ff20c4c4
+HON.jpg:
+  when: 永禄12年正月／天正9年元日／天正9年の暮れ／天正11年正月／文禄2年正月／慶長8年2月
+  lines: 15,33,50,53,75,76,79,102,116
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: bcc3f46f021c7d228682266c86793a5cbd1da19e9b03c0808ab417e0557af3a6
+CHA.jpg:
+  when: 天正6年元日／天正14年正月16日／天正15年正月3日
+  lines: 17,55,60,61,65
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ae6f6b10b17b9c901009fa9fcc27197e58099a350e397d64243a0a3f6bd8a041
+paintings/azuchi_nobutada.jpg:
+  when: 天正6年元日
+  lines: '17'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c591541781f42ced1b79b59eb55cfefbcdefae73371b550060c0839d5089e777
+paintings/azuchi_eitoku_hinoki.jpg:
+  when: 天正6年元日
+  lines: '18'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 7b5a55ffc600148fa42a5efa8c71b6202724af8a1ba1be7db733cbab43a63af8
+paintings/hanbei_araki_yoshiiku.jpg:
+  when: 天正6年10月
+  lines: '20'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 62146ea6ae68b42b0436b29bad94f74beabdb0e9814d867efb8205996ef5cdca
+JIN.jpg:
+  when: 天正7年正月／天正9年元日
+  lines: 21,22,23,29
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 6994f61fe91a87185d197972f11f948fc01d11ef55f3c8d2ed4c63ec8547b6d7
+paintings/shogatsu_kuki.jpg:
+  when: 天正7年正月
+  lines: '22'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a35d6d8f29196fbedd7760bfe481dec056deab3990ad777ac30c0628149ef58f
+paintings/shogatsu_kuki_fleet.jpg:
+  when: 天正7年正月
+  lines: '22'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f011e64db320604999c7c91040f72a18ae1a3f333c09f02734c2d446b97563b0
+paintings/nobunaga_portrait_chokoji.jpg:
+  when: 天正7年正月
+  lines: '23'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b3925f56d424f097c496ce6ca09d5b3a5977a74cf9757694df7039096cea58fd
+FUNE.jpg:
+  when: 天正7年正月
+  lines: '23'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e4e3442a0787d4132ddedea98b54117635060c254a6a496d15e4c4bff52ec23b
+SHOIN.jpg:
+  when: 天正8年正月／文禄2年正月
+  lines: 24,74
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 621c9794686865948ca10d093db0f8d0284c1131e9f07ef0eb51b617ccd60c30
+IKUSA.jpg:
+  when: 天正8年正月
+  lines: '25'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 7f140ffa7e54c145855f4a79b3cf95c649b3b40e095643ffe90fa8f4b2c9cc9d
+paintings/hidenaga_tsutsui_junkei.jpg:
+  when: 天正8年の暮れ
+  lines: '27'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: edafbf2fa36b1f8828d3940fde069d20f43fcaedc8aa4ede8bdf8593a60594bd
+SOU.jpg:
+  when: 天正8年の暮れ／天正9年元日／天正9年正月15日／天正6年正月
+  lines: 27,34,45,90
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5057bcb166aa4128c88b864dbb6b8ec3f929ab5baf5acce3aebc5109e73e707a
+TE.jpg:
+  when: 天正9年元日／文禄元年の暮れ／慶長元年正月2日／天正6年正月／天正20年正月2日
+  lines: 35,72,82,88,97,99
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d1f1ff15fd62b4ded1e516758729c756a3a517325db6d1d6dcaf9f47cc78abbe
+MICHI.jpg:
+  when: 天正9年元日／天正8年正月2日
+  lines: 36,91
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 514a166647e3ecec079088d148c1c6f161ccea1435acfd1824de6a997a0f08a8
+JIN2.jpg:
+  when: 天正9年元日
+  lines: '37'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 7ab28d415ef1c87f739388bc0440b243e6e3fb8af33afc348864a7df379ff4cf
+paintings/shingen_takatenjin_zue.jpg:
+  when: 天正9年元日
+  lines: '37'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: dd2e7e33f1eb3dd5b0c3da2c4e24f3b36cb5751fab684d08f3de99f346a79e21
+FUSHIN.jpg:
+  when: 天正9年元日
+  lines: '38'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 14e119b7b5dfbd700416551fce5d6377c1a87f815b5e7eac0bb2fb5c533c079a
+paintings/shogatsu_tsuru_1897.jpg:
+  when: 天正9年正月2日／文禄元年の暮れ
+  lines: 39,73
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b827307869d8db9f02cce3ddabf44c9949dad3389b6b68f460829fe97d9cac74
+EZU.jpg:
+  when: 天正9年正月8日
+  lines: '40'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5d9d6f00c4a24d21dece211abdc3669894900e757969d96ffadfc7c62bb4e457
+UMA.jpg:
+  when: 天正9年正月15日
+  lines: 42,43
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 05083a784588d23e53437e3dae73503637bde19ce625244c0fa09736f81fd014
+paintings/shogatsu_umazoroe_1897.jpg:
+  when: 天正9年正月23日
+  lines: '47'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 47c810627133a18b3f5fee6415a34d59bb94441cdb6880cbefd3ddfe63301e92
+paintings/nobunaga_rakuchu_uesugi_right.jpg:
+  when: 天正9年正月23日
+  lines: '47'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: db89532c729a278cbf5c622d3d84354eae773227e01cb9e008e29afdaf4464f0
+UMAYA.jpg:
+  when: 天正10年元日
+  lines: '48'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 04974954019f5ae9c7d0832eccf001ba53ce56426d80969f55e47331e246bc73
+KOSODE.jpg:
+  when: 天正9年の暮れ
+  lines: '50'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 43a45a33361123d1e98d9b4199df6dac281a8b64144d921fe5b5f9415b077515
+YOMU.jpg:
+  when: 天正11年正月
+  lines: 52,54
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ac8b8ac6efa88d416c92c2aeeabcf2bc5d9c0ace27f670ab23f7dfc6fd99bc8d
+TOKO.jpg:
+  when: 天正11年正月／慶長元年正月2日／慶長4年元日／慶長6年正月
+  lines: 53,54,85,86,102,108
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 19bb9ac2678043df7f190136a6ebda6828853efc7269855eb0e50a8a99f5771d
+paintings/nene_rakuchu_funaki_1.jpg:
+  when: 天正14年正月16日
+  lines: '55'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ac302222366d583e417c5b656f26b66bb354442b41503d134e76b2a22c994ef3
+MINATO.jpg:
+  when: 天正15年正月2日／天正15年正月3日
+  lines: 56,58,59
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d8b6e24dcd1c1e40a331db3171c4ee9a4cd916e5f7f695aa7c438f7d8f391fac
+TEGAMI.jpg:
+  when: 天正15年正月2日／慶長元年正月2日
+  lines: 56,79,80,84
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: eaf722fe132e762c86ff0082cb537c02fef8ae33c7145d3f40fd37b41531c794
+paintings/toshiie_osaka_zu_crop.jpg:
+  when: 天正15年正月2日
+  lines: '57'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 01c444bba4f7f224c2158621064f81d91ca2ed4e3f223a012b5a1470591291e0
+paintings/ieyasu_ishida_mitsunari_portrait.jpg:
+  when: 天正15年正月2日／天正15年正月3日
+  lines: 58,65
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 157226444811cd5fa80ed5380409108cde9083cfcc4dac146a5b9838e198f3cf
+paintings/hidenaga_rikyu_tohaku.jpg:
+  when: 天正15年正月3日
+  lines: '59'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5d25b849cddc898bab6d773a99f7e9fa9ba88ef3523c45fe7b4b7694703b7a91
+paintings/hideyoshi_portrait_seisho_1599.jpg:
+  when: 天正15年正月3日／文禄2年正月
+  lines: 61,76
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8a12b79274acbe177f555991b6f018bdeb69e3c7ef4e78559f1ffaf38369f2f6
+paintings/shogatsu_onagare_1897.jpg:
+  when: 天正15年正月3日
+  lines: '66'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9c5c46e8bc8e1215ced4324104fb6cb3de99723c59aeb0e18a655a3d338fcd53
+RIKYU.jpg:
+  when: 天正15年正月3日
+  lines: 67,68
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8e978a4e1637beef3b444f0c2793064415fcb1d94ab7c5496549920208ed10fa
+CHIZU.jpg:
+  when: 天正15年正月
+  lines: '69'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 90f4ed42dd75773478b4ece1e9f5f0ad956dc854a37e23c05871cf72bc36fd34
+GUN.jpg:
+  when: 天正15年正月
+  lines: '70'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e9baa5718425747f09eaa3034251d8524614bd4c433f06192ab0901475eee0f7
+paintings/hideyoshi_nagoya_castle_screen.jpg:
+  when: 文禄2年正月
+  lines: 71,74
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 03c73eb5cca4379814fefa2e4d94bf2fae8d3558f5128f9c1baef4bd001b314b
+FUNADE.jpg:
+  when: 文禄元年の暮れ
+  lines: 72,73
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 72f84b801182c92c2f4fce607eb4a34e40e2b79c93b74f03b01e21bc9dfc17db
+paintings/shogatsu_noh_kogyo.jpg:
+  when: 文禄2年正月
+  lines: 75,77,80,127
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e6b48fb795fb244ad2ea46b3e35116d056eb1f1e2931eaaa4a8f815012119c3a
+paintings/shogatsu_taikoki_noh.jpg:
+  when: 文禄2年正月
+  lines: '78'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a1beeb44b7ef27651f93920cc9201d6385627b39f1454bf6bd53b1c622c90e01
+paintings/nene_portrait_ectype_bust.jpg:
+  when: ''
+  lines: '79'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ef31cfe063a62ea708283627e9cfecc2e4f3c17132a0aa8ca554b9a39d276ee5
+OMOCHA.jpg:
+  when: 文禄2年8月／慶長元年正月2日
+  lines: 81,83
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: cdb19ab8db608a4940bbfd06cd7088f432c243a0a6fd5fe0adaf0b222b0fa4d7
+paintings/hideyoshi_hideyori_1914copy.jpg:
+  when: 文禄2年8月／慶長7年3月
+  lines: 81,109
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 6374633064dd148535dd4eb880841210f0e1f31de2160b5a1a43b43d9bf50bc2
+FUSHIMI.jpg:
+  when: 慶長元年正月2日／慶長4年元日／慶長5年／慶長7年3月／慶長7年大晦日
+  lines: 82,86,106,109,110
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 42911830dbe48a90c4c3e4b05c12d6385f949ba3416a4e561d21f5e5204a01e8
+HIDEYORI.jpg:
+  when: 慶長4年元日／慶長8年元日／慶長8年2月
+  lines: 86,111,115
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a27477fd9ad6cabf2955c75bfac6ce285cbb9a255008357a26b9670ec1ffbf61
+HASHI.jpg:
+  when: 天正6年正月／天正8年正月2日
+  lines: 88,91
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8d719053e6755bb5e68bf9e3a6b92025edf0c8ab75703e52360da6e4bae0c915
+KAWA.jpg:
+  when: 天正6年正月
+  lines: '89'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: de2eef108806f9531cf59011021a430a92d1b0650f379b4e3e68d0aca4fb06ba
+SAKE.jpg:
+  when: 天正8年正月2日／天正17年正月2日／天正20年正月2日
+  lines: 91,94,97,98,105
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 133fca67a199ddd18373af91b2f3ecd850cc59a66ae5c4bbb4a2775c175e834b
+paintings/ieyasu_honda_tadakatsu_portrait.jpg:
+  when: 天正8年正月2日
+  lines: '91'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: aa82f8de393898cfbfff2a9cf393a07a27b9954630f98c8a4eb6a8c79c50367d
+HIROMA.jpg:
+  when: 慶長6年正月／慶長7年3月／慶長17年正月／慶長14年元日
+  lines: 92,104,108,109,119,121
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 66397ec74b67f960202776e6bac02d5483ab259e943324560b49c560adfa14d0
+SUNPU.jpg:
+  when: 天正17年正月2日／慶長15年正月2日／慶長18年正月2日／元和2年正月21日
+  lines: 94,118,120,130
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: dccacac347bb5872679adfe8a66e5400c77e0d4a5e375ae86b51ac791f184f80
+paintings/ieyasu_edo_zu_byobu_castle_detail.jpg:
+  when: 天正19年の暮れ／元和2年元日
+  lines: 96,126,128
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d593f8638fe42ddf8be024d553556dcf454043fbe4bb2c5a0e52e9aa0d2a46e2
+paintings/shogatsu_utaizome3_1897.jpg:
+  when: ''
+  lines: '99'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e030e16ef6a85aec69fd744456e909aba83f02b3976943e44178a9c4a7bc035a
+paintings/shogatsu_utaizomeB_1897.jpg:
+  when: ''
+  lines: 100,103
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 20656f794eb718116d340c7f433fd7c8c3db5fd4b192004b1a628f6012b7ad22
+paintings/ieyasu_portrait_toshodaigongen.jpg:
+  when: 慶長7年3月
+  lines: '109'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 3b6253770ed7fc0667d7432fe7655747458f61bfbe71952a254db0f2593dcbd8
+paintings/shogatsu_senge_1897.jpg:
+  when: 慶長8年2月
+  lines: '117'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 54e64ac7ebf106ded44a6e338d7febb56a05cb762e678ea85abf376398334e72
+paintings/shogatsu_tojo_geba_1897.jpg:
+  when: 慶長19年元日
+  lines: '123'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 82ad922a1c91a44d54d38a624e072601d0bf1d81d16f58f92b162050e1b63b3c
+paintings/shogatsu_tojo_genkan_1897.jpg:
+  when: 慶長19年元日
+  lines: '123'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: af4dfc1f774206b66e97d69a720da2a5ea4035ded7fd11aa82213ac817884a71
+paintings/sanada_tokugawa_hidetada_portrait.jpg:
+  when: 慶長19年元日／元和2年元日
+  lines: 124,128
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+paintings/shogatsu_tadanaga.jpg:
+  when: 慶長19年正月5日
+  lines: '125'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e354b9394354da7b2a7f85bb8e4f502a43334c0e318ff40308ae94c4090a088a
+paintings/shogatsu_tojo_genkanB_1897.jpg:
+  when: 元和2年元日
+  lines: '129'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ad2da9f1aa193d0f028880c2f1ba42bfe82df020f8daf780f481498cf65ab047
+TAKA.jpg:
+  when: 元和2年正月21日
+  lines: '130'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 6e0ec161020bf31df20a79e7d070826d9b1ecd1f1cc1fd113d52c03e13481816
+paintings/shogatsu_tojo_gebaB_1897.jpg:
+  when: ''
+  lines: '131'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 037ef65b5652e3624e3c08cda9489f50842c2326d799a50fa6135376cda46bf4
+KEND.jpg:
+  when: ''
+  lines: '132'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 28e3875fb8709fcb28b626a3bb5cb8923efdaef8f7c2253850f58207ac2514f3
+paintings/shogatsu_shinchoko_1581.jpg:
+  when: 天正9年正月15日
+  lines: '41'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: fd0b853c6db3ba6f0b47e1efdc5dc80a3732c390213a56c56c8e46c4e9bf6135
+paintings/shogatsu_tamonin_1581.jpg:
+  when: 天正9年正月15日
+  lines: '45'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d244f10d27d089271be9c14697de8c2869d0b7de8ea1eb1850e38e893cb1ccb3
+paintings/shogatsu_sotan_1587.jpg:
+  when: 天正15年正月3日
+  lines: '62'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 4335987d3591f91b5f371eb7e78d721a33c808b9c015376193411705f3f76f9c
+paintings/shogatsu_hiroi_letter_c.jpg:
+  when: 慶長元年正月2日
+  lines: '84'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 52af24fb6964748ec1ba9098ea63c4122c601a3891eb3e507b2c2a977c5f8479
+paintings/shogatsu_ietada_1592.jpg:
+  when: 天正20年正月2日
+  lines: '98'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 47c5cbd1eb17131678a5bbccd014c7b04f4d354a6036fadd7560e9805dc942e8
+paintings/shogatsu_todaiki_1603.jpg:
+  when: 慶長7年大晦日
+  lines: '110'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 547463c5d6e9b5740b57c1b4624163b4a01007ebe2668c3df38b48cce87308ed

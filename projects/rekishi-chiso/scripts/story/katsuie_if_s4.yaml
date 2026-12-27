@@ -1,0 +1,95 @@
+# 物語完結型ショート 柴田勝家if s4（2026-12-27）。本編 scripts/katsuie-if-story.yaml（もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら。12/31 19:00 公開、https://youtu.be/Mtylh5ogDz8）の第4章（三法師と、勝家の10月6日の手紙）から。2027-01-01 17:30 に予約。
+# 形式は iga_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（katsuie_if_facts_20261227.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/katsuie-if-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/katsuie_if/short/）、実在の絵は縦の額の板。新しい絵は作らない。季節は旧暦（4月＝夏、3月＝春で越前の山は手紙のとおり雪）。
+# 計算：三法師は1580年生まれ＝1582年に数え3歳。手紙1582年10月→賤ヶ岳1583年4月＝翌年。
+# 単一の出どころ：勝家の10月6日の手紙は大日本史料の1点だけ → 日付とあて先を言ってから話す
+# 理解テスト：①三法師（信長の孫）と柴田勝家の話 ②1582年、本能寺の変のあと ③勝家は手紙に、内輪の争いをやめるべきだ、共食いは本意ではない、と書いた ④翌年4月、勝家は秀吉と賤ヶ岳で戦った
+# 最後の問いの答え：もしも勝っていたら三法師は若君のまま、そばに立つ人が変わる、は本編 第4章。このショートでは言わない。
+title: 三法師｜信長の跡継ぎは3歳
+yt_title: 織田信長の跡継ぎに決まったのは、3歳の孫だった　柴田勝家が手紙に書いた「共食い」　本能寺の変のあと
+description: |-
+  織田信長の跡継ぎに決まったのは、数えで3歳の孫、三法師でした。
+
+  天正10年、1582年の10月6日。柴田勝家は、堀秀政への手紙に、若君は、約束のとおりにお移しするように、と書きます。長浜のほかは、一粒の米も、一銭のお金も、手をつけていない。まだ四方に敵がいるのだから、内輪の争いをやめるべきだ。このままでは、共食いで果てて、人の国にしてしまうのか。それは、本意ではない。けれど翌年の4月、勝家は、同じ信長に仕えた羽柴秀吉と、賤ヶ岳で戦うことになります。
+
+  出どころ：東京大学史料編纂所『大日本史料 第11編之2』（1928年）（天正10年10月6日の柴田勝家の手紙）、東京大学史料編纂所『大日本史料 第11編之3』（1930年）、『デジタル版 日本人名大辞典+Plus』「織田秀信」、『日本大百科全書(ニッポニカ)』「賤ヶ岳の戦い」。史料は今の言葉にして読んでいます。月日は当時の暦のものです。
+
+  本編では、もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら、どうなったのかを、記録から考えています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#三法師', '#織田信長', '#柴田勝家', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」と出ているものは、著作権の切れた絵画です。創作の台詞は入れていません。
+art_dir: out/story/katsuie_if
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: katsuie_if_story_s4
+header:
+  tag: 三法師（織田信長の孫）
+  title: 信長の跡継ぎは、《3歳》
+now:
+- {at: "織田信長の", text: "天正10年", point: 0}
+- {at: "その年の", text: "天正10年10月6日", point: 0}
+- {at: "12月", text: "天正10年12月　岐阜", point: 0}
+- {at: "翌年の4月", text: "天正11年4月　賤ヶ岳", point: 1}
+- {at: "もしも", text: "もしも", point: 1}
+timeline:
+- {label: "1582"}
+- {label: "1583"}
+shots:
+  R19: {kind: ai, file: katsuie_if/short/R19.jpg, focus: [0.6, 0.0], move: in, text_y: 0.4, must: "座敷に座る幼い若君（三法師の想像、数え3）"}
+  SAN: {kind: real, image: paintings/katsuieif_vboard_sanboshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　岡田玉山『絵本太閤記』の挿絵（1797〜1802年）", must: "三法師を抱く秀吉（絵本太閤記の挿絵）"}
+  N02: {kind: ai, file: katsuie_if/short/N02.jpg, focus: [0.45, 0.0], move: in, must: "城の一室で手紙を手にする勝家（想像）"}
+  R34: {kind: ai, file: katsuie_if/short/R34.jpg, focus: [0.4, 0.0], move: in, must: "行灯の下に広げた巻紙"}
+  KAT: {kind: real, image: paintings/katsuieif_vboard_katsuie.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《柴田勝家像》桃山〜江戸初期", must: "柴田勝家の肖像"}
+  N02b: {kind: ai, file: katsuie_if/short/N02.jpg, focus: [0.5, 0.0], move: left, must: "手紙を手にする勝家（想像）"}
+  HID: {kind: real, image: paintings/mitsuhideif_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ", must: "豊臣秀吉の肖像（晩年の姿）"}
+  SCA: {kind: real, image: paintings/katsuieif_vboard_screen1.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: "実在の絵　《賤ヶ岳合戦図屏風》江戸時代", must: "賤ヶ岳合戦図屏風"}
+  M3: {kind: ai, file: katsuie_if/short/M3.jpg, focus: [0.6, 0.0], move: in, text_y: 0.4, must: "もしもの場面、座敷の幼い若君"}
+lines:
+  # fact: katif-24
+- 語り: "織田信長の跡継ぎに決まったのは、数えで《3歳》の子だった。｜信長の孫、三法師。1582年、本能寺の変のあとのことだ。"
+  shots: [R19, SAN]
+  tone: 強調
+  pause: 0.15
+  # fact: katif-25
+- 語り: "その年の10月6日。信長の重臣、柴田勝家が、堀秀政に手紙を送る。若君は、《約束のとおり》に、お移しするように。"
+  shot: N02
+  tone: 重い
+  pause: 0.12
+  # fact: katif-25
+- 語り: "長浜のほかは、一粒の米も、一銭のお金も、《手をつけていない》。"
+  shot: R34
+  tone: 重い
+  pause: 0.12
+  # fact: katif-25
+- 語り: "まだ、四方に敵がいる。内輪の争いを、やめるべきだ。"
+  shot: KAT
+  tone: 重い
+  pause: 0.12
+  # fact: katif-25
+- 語り: "このままでは、《共食い》で果てて、人の国にしてしまうのか。それは、本意ではない、と。"
+  shot: N02b
+  tone: 重い
+  pause: 0.12
+  # fact: katif-43
+- 語り: "12月。羽柴秀吉が、岐阜城を囲む。信長の三男の信孝は、三法師を渡して、和睦を願った。"
+  shot: HID
+  tone: しみじみ
+  pause: 0.12
+  # fact: katif-09, katif-06, katif-25
+- 語り: "翌年の4月。共食いは本意ではない、と書いた勝家は、同じ信長に仕えた秀吉と、《賤ヶ岳》で戦う。"
+  shot: SCA
+  tone: 重い
+  pause: 0.12
+- 語り: "もしも、勝家が勝っていたら。幼い若君は、どうなったのか。"
+  shot: M3
+  tone: 疑問
+  pause: 0.15

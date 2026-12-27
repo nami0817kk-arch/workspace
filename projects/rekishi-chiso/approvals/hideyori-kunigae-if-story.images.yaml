@@ -1,0 +1,750 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+OS.jpg:
+  when: 慶長19年9月18日
+  lines: 0,8,24,56,153
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 637f1a672f6bd397ed23a15c3929550df88fe9ab7aee50772d5db2153b3108b0
+paintings/yodo_hideyori_portrait.jpg:
+  when: 慶長19年12月／慶長20年3月29日
+  lines: 0,71,86,99,153
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 3750ed6c107be39c5c900189a057d64a33c0ff9a236ce87698d6e0dbed7a96c4
+LET.jpg:
+  when: 慶長19年12月21日
+  lines: 1,2,84,152,153
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ab8feb70b4a07ff7d5032d39c125f42062acdfdcc2041fbba880ed8eeb0ab60e
+paintings/yodo_hideyoshi_portrait.jpg:
+  when: ''
+  lines: '2'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5beba40fbea57ebf0d5c6b2e4e116b6a7e934f533a646679294df03c89a709f3
+HID.jpg:
+  when: 1601年
+  lines: 2,6,140
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d3a9e396774012faedd8f85208d9aee3c5e67e0f7d114b8406b8f5e01aa736f4
+YAMATO.jpg:
+  when: 慶長20年3月29日
+  lines: 3,94,96,98,99,103,105
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a58cdb330b7305ddc754e0cdc8202b5635f69df9dece513a8d3be738e4db11ce
+OSS.jpg:
+  when: 慶長20年5月8日
+  lines: 4,5,111
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 10b4eac4330935ee929252616c15e576dd54ce3d1ae25e61b01814724831a764
+paintings/masamune_portrait_yasunobu.jpg:
+  when: 慶長20年3月29日／1601年
+  lines: 5,96,139
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 22c500bdfe35509c612b56bf3f3c1bad00d0a3ac30ca6f987f2c8748e26ee41e
+paintings/toshiie_osaka_zu_crop.jpg:
+  when: ''
+  lines: 7,95
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 01c444bba4f7f224c2158621064f81d91ca2ed4e3f223a012b5a1470591291e0
+paintings/sanada_katagiri_katsumoto_portrait.jpg:
+  when: 慶長19年9月18日
+  lines: 8,27
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: cc22b23c7397850465dab67e5617ae31793e27c937a10c5111cce43939ac8db0
+CHA.jpg:
+  when: 慶長19年9月18日
+  lines: 9,61,106
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 0df9142ccea3dac8cf350110ffc7e573a8383a5d35cf2dc9cd6461f99c341d7b
+NOB.jpg:
+  when: 1590年
+  lines: 10,12,40,44,142,146
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 566911d99a1ab3309475b93441504c2ed9b94462a6970350557b7a4cb30cb074
+HIDEY.jpg:
+  when: 1590年
+  lines: 10,11,45,46
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b3d5d2276708268197faad6466df79a9ba79dcdcae10b581d4190d3ff5d431cd
+paintings/azuchi_nobukatsu.jpg:
+  when: 1590年／元和元年7月23日
+  lines: 11,44,46,50,144
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 0722dc2099fa03e5c1b5461abc49cabb71591e69f260bdcb6f7d4ec8299a0c20
+TOWN.jpg:
+  when: 慶長20年3月29日
+  lines: 11,97
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 7d5ea576c5a76e7c77939a41df08c7639c50cc3b664556e5db9b2473fa51e494
+SUNPU.jpg:
+  when: 慶長19年8月
+  lines: 13,15
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 0477173afd74d758e077be0b1282b9f4821dc63ac91c3a3dc06d745bbd125c94
+IEY.jpg:
+  when: 慶長19年10月1日／慶長19年12月／慶長19年12月15日／慶長20年4月5日／慶長20年4月10日
+  lines: 13,34,38,72,81,108,109
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 91aa8448fe75426f5b3144af6a1cbb0cd36b633fdd356ea1db72b959d5456cc4
+KATA.jpg:
+  when: 慶長19年9月18日
+  lines: 13,22,23,38
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 6fd67280ba5af04d9bb96dfd6083c50f9ad17885e45bb6b19fe3b4a02b4f1b9d
+SODAN.jpg:
+  when: ''
+  lines: 14,37
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 763ecd20b49588bb55b3dacdb666956d33ba79ba9a42f59f23962fcf755376fb
+IEM.jpg:
+  when: 慶長19年9月
+  lines: 16,17,35,36
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c998da826f6f5db026308e7956dce75d946d3bec046fae219ed539cc1c523e06
+LADY.jpg:
+  when: 慶長19年9月
+  lines: '16'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ffb9d04fa0d2709d47cd6f5b7b187345e753d99a56a6c17ba354436bf1eef31c
+MEMO.jpg:
+  when: 慶長19年9月7日／慶長19年9月8日／慶長19年9月
+  lines: 18,19,20,21
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 2ffec70b395dc43e15fef446527a41b0caa3d52a342f41db295fcc18e960b787
+paintings/sanada_tokugawa_hidetada_portrait.jpg:
+  when: 慶長19年9月／慶長19年12月
+  lines: 20,72,135
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8839af68f2852269967e0ff3899ddfec49331a6f37c348befb32b720ada98ef9
+KIROKU.jpg:
+  when: ''
+  lines: 25,26,27,62
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 19be172e4b4c37e54e866cd0436a595131039c3c4b839da4f4586ee1a5e2e536
+HALL.jpg:
+  when: 慶長19年10月／慶長19年12月
+  lines: 28,74
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8c658658a897056906dcbdd23390667706db645945b62291f0be6fdc5fa13abd
+SCROLL.jpg:
+  when: 慶長19年10月／慶長19年9月／慶長20年4月24日／1601年
+  lines: 29,30,110,141
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: dba53fad156bc974d42fc0bca04526a4daa4026cd3c318fd135d5ab8c9acda75
+paintings/toshiie_portrait_hideyori_1914.jpg:
+  when: 慶長19年9月
+  lines: '30'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ecf8c86bdd63f06bfbca307607488b5d244a75b5230000e1b16a6edb2ff8b85b
+KAZE.jpg:
+  when: 慶長19年9月
+  lines: '31'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 498774d19414e56aa286b5aafe246e1f0cc8c5e15e18102b103601f440bf97e5
+TALK.jpg:
+  when: 慶長19年9月／慶長19年12月
+  lines: 32,70,71
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 72b5a3f06f4b3d8547bb86be8d18b4206e49b89d8ca9ce6470ed78406d83cb11
+NOBW.jpg:
+  when: 慶長19年9月23日
+  lines: '33'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 4f36f4f6cbd43fab124a205fb77979d1f78ae6a2548fdf2f67ca4e69a6c58415
+KIDO.jpg:
+  when: 慶長19年10月1日
+  lines: '34'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 2bf591a8a8f6d5be1a88a9815a16108aa0f8859ea17ae1fb31397ff99b5ee4c5
+paintings/kanbei_kato_kiyomasa_portrait.jpg:
+  when: ''
+  lines: '36'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: cfa66587d684d63d1c0078548ce0576093f2e2173e169f0cae0c9940b0c83c7a
+HALL2.jpg:
+  when: 慶長19年9月／1590年
+  lines: 39,43,44,51,150
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 78b0029f31bcbe714196c3f82bfa3a373eed07541455315ca55da7d0d9978187
+BOOK.jpg:
+  when: ''
+  lines: 41,42
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c8e620bf6af30bac2430a4498f96d7769e2c2fbf395e3cd7afb1b75c87919d2b
+paintings/toshiie_portrait_ieyasu_early_edo.jpg:
+  when: 1590年
+  lines: 45,50
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: fc7e015cc21fb4dfb293dbcf94ed9199cfabb2f4707b6aa1d261bdd1435f875d
+NASU.jpg:
+  when: 1590年
+  lines: '47'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: aaefa37cd228c09efc27e61b093796ed5f3407c7fdc6f198525e26213c4c65e7
+EDOJ.jpg:
+  when: 慶長19年9月9日
+  lines: 48,52,76
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 99d7e6115cce1cfbe398efd8fb1ddb79c1032808d31af85820b49869dc5f04c7
+paintings/yodo_osaka_meisho_tenmabashi_hokusai.jpg:
+  when: 慶長19年
+  lines: '49'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: eb9235ea4da317631e2ab24fbde350a852ae25efbe2674e4bc80fdfd610eaeec
+RICE.jpg:
+  when: 慶長19年
+  lines: 49,50,77,78,79
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 556536d07c42680290a299a088b9608b45354114298ff820d98d6076b2f6ea9c
+SATO.jpg:
+  when: 慶長19年9月9日
+  lines: 52,53
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: ac7d862480050b8b01b050cd816c790edfdfc6625c95d242a8f278ec3d47d24e
+MOVE.jpg:
+  when: 慶長19年10月10日／慶長19年12月
+  lines: 54,73
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8f96d4bec7087919afc15df60eb2b22c58b0a88935c3db612a0cee9582d0459b
+GRAVE.jpg:
+  when: ''
+  lines: 55,127
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 62f1fb1d08d96d385d94943ece4e24b7f6e70075bfe8c39596e397c3c0a875bd
+M_OS.jpg:
+  when: ''
+  lines: 57,87,112,151
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: dfeac33efa1e3dd1a5c2a4764b579e7c4a1d684b73bb251dd362b0f6252a248e
+M_CHA.jpg:
+  when: ''
+  lines: '58'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f19486d6707315458f8574ca687410f3aaaf2a8c675e90c2e9ea29abff76621a
+M_HAHA.jpg:
+  when: ''
+  lines: 58,59,64
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 00a7698e5f31cdb1a6ba56b9a19da1ecc88294ce6f8c6aa42d47a3a30f5d9ed8
+paintings/toshiie_portrait_matsu_2.jpg:
+  when: ''
+  lines: '59'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c492bddc8b32de8269aeac225078c4b5b616e7c19513ba4642700f4d7834d9de
+MATSU.jpg:
+  when: ''
+  lines: '59'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e0f69778552e3334ed80d221ce4c5804828fc31ff5e59a10ad9054f14d0614e2
+KAGA.jpg:
+  when: ''
+  lines: 60,61,133
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 2f26cbdcc3f0ac136e27ca37de8b050f405af4bff599e603d653dc5dea7e7de3
+paintings/yodo_portrait_nara.jpg:
+  when: 慶長19年12月15日
+  lines: 61,80
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a3413d575e6bfae359fdad1ae3479005f59ebf3c219aaee48b1c294bb44536c4
+M_KATA.jpg:
+  when: ''
+  lines: '63'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 750f3d05a84f0c1933bcced2223ec21663866acf6c9be7f5fdf3d92f9a7ca81d
+OSW.jpg:
+  when: 慶長19年11月／慶長19年12月
+  lines: 65,67
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9db8b00f6120c61a9705517d766afbdd26c6e7aa3df2e9a42efa02159f91d8d6
+CAMP.jpg:
+  when: 慶長19年12月15日
+  lines: 66,80
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 35c12493c7ef689df2e7ee2c173855a15c67a909d584cad0150cbb3ebfb8f8b8
+GIVE.jpg:
+  when: 慶長19年12月8日
+  lines: 68,69
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 4174d3033174bbebd35c3afda0ddbdae74cdfb9b6e2814a22e34d01abbb58e5a
+SHIP.jpg:
+  when: 慶長19年12月
+  lines: '71'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 7659a9f666597ce70b4688301ca2d4713cc503e12a78adeba9c07c2561c59211
+OSA.jpg:
+  when: 慶長19年12月
+  lines: 75,85,86,90
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f106adcd494c71db8a00e323dc2ea3de2ede5137070a53d6e68edbc9df19567b
+WRITE.jpg:
+  when: 慶長19年12月21日／慶長20年3月29日／1601年
+  lines: 82,96,141
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e10bda1a4a819a65fe7dad10f336a8c4cda2ee95029b9a50d10ffa2e49ad8738
+RONIN.jpg:
+  when: 慶長19年12月21日／慶長20年3月29日
+  lines: 83,90,97,99,100
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: fceb08907393fd55bf85e4dd3351c81afd846a36943818dcb5311a1e2e39e8e8
+M_SHIP.jpg:
+  when: ''
+  lines: '88'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 266a5a4b289c027fbb0da0ec1f6671c93a98fc09baf7cf9b41e6c7a9045a72c7
+M_KIDO.jpg:
+  when: ''
+  lines: '89'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 51916d0669ee65f4de4a4895733e18d2f7b2fca1a95c547ab9c42b803a055cb3
+M_RON.jpg:
+  when: ''
+  lines: 91,137
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: abf4bc50971cc45d2916d5ade7bb68b5aeecf7d09772dd4dbc4ad53a632213a9
+GATE.jpg:
+  when: 慶長20年4月9日
+  lines: '92'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: dfba1e9ee4750a2bed57331cdcf991646f02605550c9424c66b09b6552819551
+OSN.jpg:
+  when: ''
+  lines: 93,102
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 29b8bad448e4192df4cd2b7ae8b5eab0ca36a3d5a3b2e0442fbc8548e110c289
+paintings/masamune_portrait_mitsusada.jpg:
+  when: 慶長20年3月29日
+  lines: '100'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 78102111b458c6b24fcee4502556d3af2ffa39e0a25aa4e113dac7d62300fa0b
+paintings/ieyasu_fuchu_abe_river_hiroshige_1833.jpg:
+  when: 慶長20年4月2日
+  lines: '101'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f44a7e253897fb7b5c3c1cea6ecc4aa4c4148623194927690126403be8b14ed8
+LAB.jpg:
+  when: ''
+  lines: '104'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 8522e9e51f49045d21d2e92c18cb32d779a608380381cd712b5a19926e8a2571
+paintings/oichi_hatsu_jokoin.jpg:
+  when: 慶長20年4月10日
+  lines: 106,109
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 6a6d9765696f4712d4dc5bf7a62817a803d5de34179ee95d9ff719fe2d3daf8b
+WRITES.jpg:
+  when: 慶長20年4月5日
+  lines: '107'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 56356097f9c37797c7b8276d6fb51be987e4739c9cf1f2b5dda49ed12bde5edd
+M_YAMA.jpg:
+  when: ''
+  lines: 113,118,134,135,137,151
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 1cdcc86e48ce27974ac11fe65d6c7f60314fbe19ae6c351dd83f0a3a4c220cec
+M_KURA.jpg:
+  when: ''
+  lines: '114'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c8f8cd5c1135f909b5f67220839ba7496f146b930f4952c59df8f5dcec0fcf9c
+M_HALL.jpg:
+  when: 1601年
+  lines: 115,130,138,139
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a4b3ffed4b43b19371255d5718cdd31915aad714fb4e552aff0724704a9005a9
+HORI.jpg:
+  when: ''
+  lines: 116,117
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 76de9c6273b0cdb3b6d1e55fbb8b0d5ddb666a4ead22116c29a38f07a1295de6
+DERU.jpg:
+  when: ''
+  lines: '119'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 745c85affb1afccc899fce80be8bac37716c6131566bde6a39ca0d4239fb645b
+YONE.jpg:
+  when: 1601年
+  lines: 120,122,123
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a589258f4ae59ebc6fb63ed44b86d82657b7ea42d65439bc1b204a3567e68d0c
+HAGI.jpg:
+  when: 1600年
+  lines: 121,122
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c15fd3caf6c0b1ddbd5ee336abd4a71a6e78d4cce51235c17c09d479ae56a73d
+paintings/mitsunari_uesugi_kagekatsu_armor.jpg:
+  when: ''
+  lines: '122'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: b9290092f85d7f5e8a2c57d05a37dd436ee56f5a31b4ae1c034303e78424b816
+paintings/mitsunari_fukushima_masanori_portrait.jpg:
+  when: ''
+  lines: 123,126
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 62529af7a329a2d0777dbbc652f3840bbc156b208efcc95f22626010e4fe6c84
+HIRO.jpg:
+  when: 1619年
+  lines: '124'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a36bb0ccce5b7e2600d0deb3e4ca2bd22cc49cd9bfbc715aa217d3b0f8f8aad8
+ISHI.jpg:
+  when: 1619年
+  lines: '124'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: d8844729b5e42b8822940e4d4f44fcb9aa66d2c0cf2eab5323a8a0ffcbc34862
+FUKU.jpg:
+  when: 1619年
+  lines: 125,126
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: a5e6cd69e2dc198e017550e7b34f348b990cca24e9f4ba82af74c73189eb96bb
+paintings/sekigahara_mori_terumoto.jpg:
+  when: ''
+  lines: '126'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: c9260f4f76f24668369554e15772602f220a64038f3a4a31bce44c8c8bff562e
+KITSU.jpg:
+  when: ''
+  lines: '128'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 98c8273dce5f1bddceb44c8e8345b51e8da4e22fb43626fbc75797c117259f1f
+KAKU.jpg:
+  when: ''
+  lines: 129,135
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f8ce7243719fa8c14b5898e37ec0936bf5b2b15b2602edfb331227ee12af33a6
+M_SEN.jpg:
+  when: ''
+  lines: '131'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9c857a6796a14a347645d11f7566bd92937632d136dd23c47ba00b098427d71c
+paintings/hideyori_senhime_portrait.jpg:
+  when: ''
+  lines: '131'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 5c54b94cc31b0637f9c33c1719718600736e528df2786deb589f34771ad04c77
+M_KO.jpg:
+  when: ''
+  lines: '132'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 044b37a36cad130b6416243ea99f3460409873a4aae9b7e40f480486d6371bdc
+paintings/toshiie_portrait_toshitsune.jpg:
+  when: ''
+  lines: '133'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: f823a979c6e8f9c8f76ae90ffa5c4d71956860e6a5ee486bc197e5342ed8838e
+IEB.jpg:
+  when: ''
+  lines: '134'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 10f61e3ada15ead4538889a472fb348e031cc892fe9563cac17cb247e8a3a9d0
+M_ISHI.jpg:
+  when: ''
+  lines: '136'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 9c1aeb709b08ad5f6b583bf6d32c6374f143fb0c13bf9318ccc7ac04274a040b
+NOBR.jpg:
+  when: 元和元年7月23日
+  lines: 143,144
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e8a105760369d47c2f9195417eb35866157580b55a4944bac8940522ca368387
+paintings/hidenaga_yamato_province_map_1735.jpg:
+  when: 元和元年7月23日
+  lines: '145'
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 342e1a9cb5bcde5b173a035104dfbc621c9a4f1a0c03640ea72bbf623a1e8cf7
+TENDO.jpg:
+  when: 明治のはじめ
+  lines: 147,150
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 4756f81633ecffdc6f30dcdb6b0e7a82a4141d73b0e6afddb9eabf2c16b5391e
+KOMA.jpg:
+  when: 江戸時代の終わりごろ
+  lines: 148,149
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: 04db59c23b8166c65fe2e47495a44bdcd833c3c4a6399181407bbe4ccce9f413
+END.jpg:
+  when: ''
+  lines: ''
+  seen: ''
+  season: ''
+  feet: ''
+  verdict: ''
+  sha256: e5f234967cfddf9e81fb41ad4777a9aa829ff7efe853a93fbf43ea9069dd833a
