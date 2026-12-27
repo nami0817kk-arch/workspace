@@ -38,11 +38,11 @@ const givenNames = [
 // 力とクラブ
 const powerTexts = [
   ('飛距離', '全部のクラブが、遠くへ飛ぶ'),
-  ('間合い', '輪の合う間が、長くなる'),
-  ('回転', '下を打つと、よく止まり、よく戻る'),
+  ('間合い', '輪の合う間が長くなり、パットの曲がりが見える'),
+  ('回転', '球がよく止まり、芝や砂に負けない'),
 ];
 /// 力が C に届くと、いつも効く。
-const skillTexts = ['1打目が、さらに10ヤード伸びる', '外しても、曲がりが半分になる', '左右に曲がる幅が、広くなる'];
+const skillTexts = ['1打目が、さらに10ヤード伸びる', '外しても、曲がりが半分になる', '深い芝と砂から、さらに力強く出せる'];
 
 /// 力が B に届くと覚える必殺技。名前、効き目、S で強くなった形。
 const ultTexts = [
@@ -57,6 +57,8 @@ const gradeMarks = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
 String powerUp(String name) => '$nameが伸びる';
 const powersHeading = '力', clubsHeading = 'クラブ', clubsHint = '押すと、持っているものに替わる';
 String driveLabel(int yards) => '1打目は、約$yardsヤード';
+String tightGrew(int a, int b) => '輪の合う間が、$a%増しから$b%増しへ';
+String touchGrew(int a, int b) => '芝や砂で失う力が、$a%減から$b%減へ';
 String driveGrew(int a, int b) => '1打目は、約$aヤードから$bヤードへ';
 const slotLabels = ['木のクラブ', '鉄のクラブ', 'パター'];
 const gearTexts = {

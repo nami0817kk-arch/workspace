@@ -292,7 +292,10 @@ let aimEnd = null;
 function preview() {
   const p = strength(), a = aimA(), at = arc.geometry.attributes.position, pts = []; aimG.visible = arc.visible = p > .04; if (p <= .04) return aimEnd = null;
   if (club === PUTT) { const d = reach(PUTT) * p; aimEnd = { x: b.x + sin(a) * d, f: b.f + cos(a) * d };
-    if (A().gear[2].line && !hot) { const t = roll(b, a, d); let e, n = 0; while (e !== 'stop' && n++ < 900 && pts.length < 90) { e = advance(t, 1 / 60, [999, 999]); if (n % 8 === 0) pts.push(t.x, t.y + .06, -t.f); } while (pts.length < 90) pts.push(t.x, t.y + .06, -t.f); }
+    const read = hot ? 0 : A().gear[2].line ? 9 : A().read ?? 0; // 曲がる道筋が見える割合。間合いの力で、先まで見える
+    if (read) { // 見える所までは細かい点、その先は、そのままの向きへまばらな点
+      const t = roll(b, a, d), put = (x, f) => pts.push(x, height(x, f) + .06, -f), gone = () => hypot(t.x - b.x, t.f - b.f), far = d * min(read, 1.5); let e, n = 0, dir = a; while (e !== 'stop' && n++ < 900 && pts.length < 66 && gone() < far) { const { x, f } = t; e = advance(t, 1 / 60, [999, 999]); if (hypot(t.x - x, t.f - f) > .002) dir = atan2(t.x - x, t.f - f); if (gone() > pts.length / 66 * far) put(t.x, t.f); }
+      const rest = read < 1 ? max(0, d - gone()) : 0; for (let i = 1; pts.length < 90; i++) { const u = rest * min(1, i / 8); put(t.x + sin(dir) * u, t.f + cos(dir) * u); } }
     else for (let i = 1; i <= 30; i++) { const x = lerp(b.x, aimEnd.x, i / 30), f = lerp(b.f, aimEnd.f, i / 30); pts.push(x, height(x, f) + .06, -f); } }
   else {
     const t = fire(b, { club, a, p: p / QUALITY[0].k, q: 0, sign: 1, side, back }, A(), lie(), [0, 0]); let e, n = 0; while (n++ < 500 && t.air && t.hops < 1 && e !== 'water') { e = advance(t, 1 / 45, [999, 999]); if (e === 'tree') break; if (n % 7 === 0 && pts.length < 90) pts.push(t.x, t.y, -t.f); }
@@ -392,7 +395,8 @@ function overlay(now) {
   if (mode !== 'aim' || !drag?.t0) return;
   if (aimEnd) { const p = at2(aimEnd.x, max(SEA, height(aimEnd.x, aimEnd.f)), aimEnd.f); if (p) tag(club === PUTT ? `平らなら${reach(PUTT) * strength() < 20 ? (reach(PUTT) * strength()).toFixed(1) : round(reach(PUTT) * strength())}` : `${round(aimEnd.d)}ヤード${{ water: '・池', sand: '・砂' }[aimEnd.g] ?? ''}`, p[0], p[1] + 24, '#12324a'); }
   const c = at2(b.x, b.y + .08, b.f); if (!c) return; const t = ringAt(now), R = 34, r = R * max(.5, 3.1 - 2.1 * t / HIT), e = abs(t - HIT) * LOOP, tight = tightK(A(), club, lie(), b.sink), hot = e < 42 * tight, near = e < 105 * tight;
-  oc.lineWidth = 7; oc.strokeStyle = '#12324a99'; oc.beginPath(); oc.arc(...c, R, 0, 7); oc.stroke(); oc.lineWidth = 4; oc.strokeStyle = '#fff'; oc.stroke();
+  // 金の帯は、会心になる幅
+  const band = 2 * R * 2.1 / HIT * 42 * tight / LOOP; oc.beginPath(); oc.arc(...c, R, 0, 7); for (const [w, col] of [[band + 5, '#12324a99'], [band, '#ffd21f'], [2, '#fff']]) { oc.lineWidth = w; oc.strokeStyle = col; oc.stroke(); }
   oc.lineWidth = hot ? 11 : 6; oc.strokeStyle = hot ? '#ffd21f' : near ? '#ff8a1f' : '#ff4f3d'; oc.beginPath(); oc.arc(...c, r, 0, 7); oc.stroke(); if (hot) { oc.fillStyle = '#ffd21f66'; oc.fill(); if (!drag.ping) { drag.ping = 1; snd('ring'); } } else drag.ping = 0;
 }
 
