@@ -72,6 +72,14 @@ void main() {
         ..farewell = true
         ..ending = End.last
         ..sendoff = 1;
+      Feat feat(int at, int age, int rank, Event e, String score, [int n = 0]) => Feat(at, age, rank, e.title, const Say('L・ベルク', 'L. Berg'), score, n);
+      final clay = calendar[3].$2.last;
+      old
+        ..met = {Face.jukka.id: (9, 5), Face.dimi.id: (2, 6), Roster.rivalId: (11, 14)}
+        ..fame.feats.addAll({Deed.win: feat(1, 18, 340, calendar[1].$2.first, '6-4 3-6 7-5'), Deed.third: feat(60, 24, 40, clay, '4-6 7-6 6-3'), Deed.clay: feat(75, 26, 9, clay, '6-4 3-6 7-5')})
+        ..fame.nicks = [Deed.third, Deed.clay];
+      await shot('L0_dub', old..fame.dub = Deed.clay);
+      old.fame.dub = null;
       await shot('L0_sendoff', old);
       await shot('L0_small', old, width: 320, height: 568);
       old.sendoff = 2;
@@ -85,6 +93,12 @@ void main() {
       await press(find.byType(NextButton));
       await snap('L4_scene');
       await press(find.byType(NextButton));
+      await press(find.byType(NextButton));
+      await snap('L4b_book');
+      for (var i = 1; i <= 5; i++) {
+        await press(find.byType(NextButton));
+        await snap('L4b_leaf$i');
+      }
       await press(find.byType(NextButton));
       await snap('L5_heir');
       await press(find.byType(NextButton));
@@ -104,6 +118,27 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await snap('Ld_hall');
       hall = [];
+      final foe = Season(heroes.first, random: Random(3))
+        ..talk = null
+        ..year = 6
+        ..slot = 3
+        ..fame.nicks = [Deed.third];
+      for (var i = 0; foe.run == null || Face.of(foe.opponent.id) == null; i++) {
+        foe.run = Run(calendar[3].$2[2], i, qualifying: false);
+      }
+      await shot('La_face', foe);
+      await shot('La_face_small', foe, width: 320, height: 568);
+      foe.met[foe.opponent.id] = (3, 2);
+      await shot('La_face5', foe);
+      while (!foe.run!.over) {
+        foe.play(foe.newMatch()..playOut());
+      }
+      foe
+        ..cards = []
+        ..rules = []
+        ..fame.dub = null
+        ..fame.heard = clayVoice;
+      await shot('La_heard', foe);
       if (const bool.fromEnvironment('LEGACY')) return tester.pumpWidget(const SizedBox());
 
       await shot('0_cover', null, cover: true);

@@ -60,7 +60,7 @@ void main() {
     final peak = <String, double>{}, end = <String, int>{};
     late List<double> hands;
     for (final MapEntry(:key, value: (plan, care)) in kinds.entries) {
-      final n = key == '考えて選ぶ' ? 300 : 120;
+      final n = key == '考えて選ぶ' || key == 'ふつうだけ' ? 300 : 120;
       final byAge = <int, List<int>>{}, level = <int, List<int>>{}, noa = <int, List<int>>{};
       final lives = [
         for (var i = 0; i < n; i++)

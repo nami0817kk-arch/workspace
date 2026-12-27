@@ -76,7 +76,7 @@ enum Kin {
 
 /// 殿堂に残る1人。[kin] が null なら、誰にも受け継がなかった。
 class Legend {
-  const Legend({required this.me, required this.age, required this.best, required this.titles, required this.slams, required this.style, required this.gift, required this.shot, required this.after, this.kin, this.generation = 1, this.love, this.partner, this.kid, this.museum, this.cups = const []});
+  const Legend({required this.me, required this.age, required this.best, required this.titles, required this.slams, required this.style, required this.gift, required this.shot, required this.after, this.kin, this.generation = 1, this.love, this.partner, this.kid, this.museum, this.cups = const [], this.book});
 
   Legend.of(Season s, {required this.after, required this.shot, this.kin})
       : me = s.me,
@@ -91,6 +91,7 @@ class Legend {
         partner = s.love == null ? null : s.nameOf(s.love!),
         kid = s.kid,
         museum = s.museum,
+        book = Book.of(s),
         cups = s.trophies.length > 18 ? s.trophies.sublist(s.trophies.length - 18) : [...s.trophies];
 
   Legend.fromJson(Map<String, dynamic> j)
@@ -109,6 +110,7 @@ class Legend {
         partner = j['partner'] == null ? null : Say((j['partner'] as List)[0] as String, j['partner'][1] as String),
         kid = j['kid'] == null ? null : Child.fromJson(j['kid'] as List),
         museum = j['museum'] == null ? null : Museum.values.byName(j['museum'] as String),
+        book = j['book'] == null ? null : Book.fromJson(j['book'] as Map<String, dynamic>),
         cups = [for (final c in j['cups'] as List? ?? const []) Say((c as List)[0] as String, c[1] as String)];
 
   /// 才能のある所で、いちばん高い能力。
@@ -136,6 +138,9 @@ class Legend {
   final Museum? museum;
   final List<Say> cups;
 
+  /// 記者が書いた一冊。本ができる前の殿堂の人には無い。
+  final Book? book;
+
   Say get name => me.given.ja.isEmpty ? me.family : me.given;
 
   Map<String, dynamic> toJson() => {
@@ -154,6 +159,7 @@ class Legend {
         'partner': partner == null ? null : [partner!.ja, partner!.en],
         'kid': kid?.toJson(),
         'museum': museum?.name,
+        'book': book?.toJson(),
         'cups': [for (final c in cups) [c.ja, c.en]],
       };
 }

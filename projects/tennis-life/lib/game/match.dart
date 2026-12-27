@@ -171,6 +171,9 @@ class TennisMatch {
     return '${names[myPoints]}-${names[foePoints]}';
   }
 
+  /// 負ける1点前をしのいだ数。
+  int saved = 0;
+
   String get scoreText => [...sets, if (winner == null) (myGames, foeGames)].map((s) => '${s.$1}-${s.$2}').join(' ');
 
   int _setsOf(Side s) => sets.where((e) => s == Side.me ? e.$1 > e.$2 : e.$2 > e.$1).length;
@@ -345,6 +348,7 @@ class TennisMatch {
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
     final served = server;
+    if (s == Side.me && _wouldWinMatch(Side.foe)) saved++;
     s == Side.me ? myPoints++ : foePoints++;
     _lostInRow = s == Side.me ? 0 : _lostInRow + 1;
     if (!keepMomentum) momentum *= .975;

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'after_view.dart';
 import 'calendar_view.dart';
+import 'book_view.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'house_view.dart';
@@ -138,6 +139,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           onDone: () => setState(() => s.lesson = null));
     }
     if (s.cards.isNotEmpty) return _cardView(s);
+    if (s.fame.dub case final d?) return DubView(s, d, onDone: () => _do(() => s.fame.dub = null));
     if (s.rules.isNotEmpty) return _ruleView(s);
     if (s.tv case final slot?) return TvView(slot, fresh: s.bought.contains(Story.gift), onDone: () => _do(() => s.tv = null));
     if (s.finished) {
@@ -1627,7 +1629,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
               past == null ? tr('初対戦', 'First meeting') : tr('対戦 ${past.$1}勝${past.$2}敗', 'Head-to-head ${past.$1}-${past.$2}'),
             ].join(_dot),
             style: bold(15, Colors.white)),
-        Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
+        if (Face.of(foe.id) case final f?)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(tr('「${f.greet(s)}」', '"${f.greet(s)}"'), style: bold(17, Colors.white).copyWith(height: 1.5)))
+        else
+          Text('${foe.intro}', style: const TextStyle(fontSize: 15, height: 1.45)),
         const SizedBox(height: 6),
         HabitLine(foe.habits, s.knownHabits),
         const SizedBox(height: 14),
@@ -1645,6 +1650,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 ? tr('${m.label(s.now, s.way)}。客席から、あなたの名前を呼ぶ声がする。', '${m.label(s.now, s.way)}. The crowd is calling your name.')
                 : '${m.label(s.now, s.way)}',
         if (s.farewell && s.run!.played.isEmpty) tr('この町で打つのは、これが最後。客が、立って迎えてくれた。', 'Your last time in this town. The crowd rises as you walk out.'),
+        if (s.fame.nicks.lastOrNull case final d? when s.run!.played.isEmpty || s.run!.round == s.run!.rounds - 1)
+          tr('「${s.fame.wordsOf(s, d, d.nick!)}」と、客席から声が飛ぶ。', '"${s.fame.wordsOf(s, d, d.nick!)}!" someone calls from the stands.'),
         if (s.cheered) tr('母が、客席で見ている。', 'Mom is in the stands.'),
         if (s.loveHere) s.voice(s.love!, s.kidAge >= 2 ? const Say('{n}と{kid}が、客席にいる。', '{n} and {kid} are in the stands.') : const Say('{n}が、客席にいる。', '{n} is in the stands.')),
       ];
@@ -1668,6 +1675,11 @@ class _SeasonScreenState extends State<SeasonScreen> {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(m.loved ? tr('この町は、あなたの名前を忘れない。', 'This town will not forget your name.') : tr('この町のことは、しばらく忘れられそうにない。', 'You will not forget this town for a while.'), style: bold(16, blueColor)),
+        ),
+      if (s.fame.heard case (final who, final what))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(who.ja.isEmpty ? '$what' : tr('$who「$what」', '$who: "$what"'), style: const TextStyle(fontSize: 16, height: 1.7)),
         ),
       if (!r.champion) Text(tr('${r.outAt}で敗退', 'Out: ${r.outAt}'), style: bold(26, redColor)),
       const SizedBox(height: 6),

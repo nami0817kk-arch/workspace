@@ -105,7 +105,8 @@ void main() {
     final checks = <void Function()>[];
     for (final MapEntry(key: name, value: (plan, pick)) in ways.entries) {
       final years = [
-        for (var i = 0; i < 800; i++)
+        // 打ち方の差は小さいので、比べる2つは多めに回す
+        for (var i = 0; i < (pick == best && name != '考えて選ぶ' ? 800 : 2400); i++)
           () {
             final s = Season(heroes[i % 4], coach: Coach.values[(i ~/ 4) % 4], goal: Goal.values[(i ~/ 16) % 4], random: Random(i));
             return (s, playYear(s, plan, pick));
@@ -118,7 +119,7 @@ void main() {
       level[name] = exp(ranks.fold(0.0, (a, r) => a + log(r)) / ranks.length);
       final won = avg((s, _) => s.wins), lost = avg((s, _) => s.losses);
       // ignore: avoid_print
-      print('$name: 順位 ${ranks[80]}/${ranks[400]}/${ranks[720]} 大会 ${avg((s, _) => s.events).toStringAsFixed(1)} '
+      print('$name: 順位 ${ranks[ranks.length ~/ 10]}/${ranks[ranks.length ~/ 2]}/${ranks[ranks.length * 9 ~/ 10]} 大会 ${avg((s, _) => s.events).toStringAsFixed(1)} '
           '${won.toStringAsFixed(1)}勝${lost.toStringAsFixed(1)}敗 勝率 ${(won / (won + lost) * 100).round()}% '
           '優勝 ${avg((s, _) => s.titles).toStringAsFixed(2)}（小 ${avg((s, _) => s.minorTitles).toStringAsFixed(2)}） '
           '残高 ${avg((s, _) => s.money).round()} 能力 ${avg((s, _) => s.hero.overall).toStringAsFixed(1)} '

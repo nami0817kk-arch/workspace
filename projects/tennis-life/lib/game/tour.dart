@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'deeds.dart';
 import 'junior.dart';
 
 /// 大会の段階。[points] と [prizes] は本戦で勝った数（0〜優勝）の順。点は現実の男子ツアー（2026年）と同じで、出場の順位はその目安。
@@ -423,6 +424,22 @@ class Roster {
   }
 
   static List<Habit> _twoHabits(Random rng) => ([...Habit.values]..shuffle(rng)).take(2).toList();
+
+  /// この人生で会う顔なじみ。相部屋だったユッカと、ほかの4人。
+  late final faces = {Face.jukka, ...([...Face.values]..remove(Face.jukka)..shuffle(Random(seed + 3))).take(4)};
+
+  /// 強さが [target] に近い、顔なじみ。近い人がいても、当たるのはときどき。
+  Pro? faceNear(num target, int dice, Set<int> except, int year) {
+    final rng = Random(dice * 31 + 5);
+    if (rng.nextInt(4) > 0) return null;
+    final close = [
+      for (final f in faces)
+        if (f.ageIn(year) case final age when age >= 18 && age <= f.until && !except.contains(f.id))
+          // 若いうちは、ノアと同じくらいの速さで伸びる
+          Pro(f.id, f.full, f.style, f.peak + (age < 25 ? (age - 25) * 3.2 : curve(age)), _twoHabits(Random(seed + f.id)), age: age),
+    ].where((p) => (p.level - target).abs() <= 3).toList();
+    return close.isEmpty ? null : close[rng.nextInt(close.length)];
+  }
 
   /// 強さが [target] に近い人から1人。[except] にはもう当たった人を入れる。
   Pro near(num target, Random rng, Set<int> except, int year) {

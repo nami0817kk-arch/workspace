@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../l10n.dart';
 import 'data.dart';
+import 'fame.dart';
 import 'heart.dart';
 import 'house.dart';
 import 'junior.dart';
@@ -16,6 +17,7 @@ import 'weeks.dart';
 import 'year.dart';
 import 'youth.dart';
 
+export 'fame.dart';
 export 'heart.dart';
 export 'house.dart';
 export 'junior.dart';
@@ -328,6 +330,11 @@ class Season {
     trophies = [for (final t in j['trophies'] as List) _say(t)];
     news = [for (final t in j['news'] as List) _say(t)];
     elder = j['elder'] == null ? null : Legend.fromJson(j['elder'] as Map<String, dynamic>);
+    if (j['fame'] case final Map<String, dynamic> f) {
+      fame = Fame.fromJson(f);
+    } else if (year >= 0) {
+      fame.n[Tally.old] = 1;
+    }
     sendoff = j['sendoff'] as int? ?? 0;
     sendoffWon = j['sendoffWon'] as bool? ?? false;
     bonds.setAll(0, _ints(j['bonds'] ?? bonds));
@@ -541,6 +548,7 @@ class Season {
         'decided': decided,
         'ending': ending?.name,
         'elder': elder?.toJson(),
+        'fame': fame.toJson(),
         'sendoff': sendoff,
         'sendoffWon': sendoffWon,
         'hurt': hurt,
@@ -639,6 +647,12 @@ class Season {
   /// 前の主人公と、何代目の人生か。
   Legend? elder;
   int get generation => (elder?.generation ?? 0) + 1;
+
+  /// 成し遂げたことと異名。プロになってから数える。
+  Fame fame = Fame();
+
+  /// いまの世界1位の番号。自分は入れない。
+  int get topId => [...roster.prosIn(year), if (noaPlays) roster.rival(now)].reduce((a, b) => b.level > a.level ? b : a).id;
 
   /// 4大大会の優勝の数。
   int get slams => trophies.where((t) => slamTitles.contains(t.ja)).length;
@@ -1469,7 +1483,8 @@ class Season {
     _nextKey = (r, r.round);
     final rng = Random(r.seed + r.round * 7919);
     final day = rng.nextInt(5) - 2.0;
-    final pro = r.rivalNext ? roster.rival(now) : roster.near(r.target + _lift - (_unmet ? 4 : 0), rng, {for (final p in r.played) p.foeId}, year);
+    final target = r.target + _lift - (_unmet ? 4 : 0), seen = {for (final p in r.played) p.foeId};
+    final pro = r.rivalNext ? roster.rival(now) : (junior ? null : roster.faceNear(target, r.seed + r.round, seen, year)) ?? roster.near(target, rng, seen, year);
     return _next0 = pro.on(
       r.event.surface,
       Say('${r.event.title.ja} ${r.roundName(r.round).ja}', '${r.event.title.en} ${r.roundName(r.round).en}'),
@@ -1498,7 +1513,7 @@ class Season {
     if (foe.id == Roster.starId || slam && r.round >= r.rounds - 3) return true;
     final (won, lost) = met[foe.id] ?? (0, 0);
     final pace = (slot + 1) * handsAYear / months.length;
-    return byHand + 1 <= pace && (foe.player.overall > hero.overall - 3 || won + lost == 0 && r.round >= r.rounds - 2);
+    return byHand + 1 <= pace && (Face.of(foe.id) != null || foe.player.overall > hero.overall - 3 || won + lost == 0 && r.round >= r.rounds - 2);
   }
 
   /// 少しの疲れは試合に響かない。響くと、休み続けるのが一番良い手になってしまう。
@@ -1601,6 +1616,7 @@ class Season {
       warm(Who.noa, 1);
       if (won) _first(First.rival, title, m.foe.name);
     }
+    if (!junior) fame.match(this, r, m, auto: auto);
     if (match.through || r.event.tier == Tier.finals && r.played.length <= Run.groupGames) r.round++;
     // 予選の最後で負けても、本戦に欠場が出れば繰り上がる
     if (!match.through && r.qualifying && r.round == r._qualifiers - 1 && r.event.tier.big && rank <= r.event.tier.qualifyingRank && Random(r.seed + 1).nextInt(4) == 0) {
@@ -1660,6 +1676,7 @@ class Season {
       }
       _feel(1);
     }
+    if (!junior) fame.run(this, r);
     final done = switch (mission) {
       null => goal == Goal.title && titles > 0 || goal == Goal.top300 && rank <= 300 || goal == Goal.slam && rank <= 260,
       Aim.wall => rank <= aimRank,
@@ -1804,6 +1821,7 @@ class Season {
     out = stops;
     hurt = true;
     final long = stops > 1 && !junior;
+    if (!junior) fame.hurt(this, long: long);
     if (long) {
       wear += 2;
       if (age >= 32 && _rng.nextDouble() < .35) {
@@ -1844,6 +1862,7 @@ class Season {
   }
 
   void _next([Event? played]) {
+    if (!junior) fame.tick(this);
     if (_broadcast(played)) tv = slot;
     if (flaw != null) exposure = min(4, exposure + 1);
     slot = ending == null ? slot + 1 : months.length;
@@ -1930,6 +1949,7 @@ class Season {
   /// 年末。今年の3枚を選び、いちばん近い人と過ごす。
   void _endYear() {
     if (!junior) history.add([age, rank, wins - since[0], losses - since[1], titles - since[2], earned - since[4]]);
+    if (!junior) fame.yearEnd(this);
     if (ending == null && farewell) {
       ending = End.last;
       sendoff = 1;
@@ -2051,6 +2071,9 @@ class Season {
     }
     _age();
     if (roster.retiredBy(year) case final p?) news.add(Say('${p.name.ja}が${p.age}歳で引退した。', '${p.name.en} has retired at ${p.age}.'));
+    for (final f in Face.values) {
+      if (f.ageIn(year) == f.until + 1 && met.containsKey(f.id)) news.add(Say(f.bye.ja.replaceAll('{f}', f.full.ja), f.bye.en.replaceAll('{f}', f.full.en)));
+    }
     if (Roster.starAge(year) == 18) news.add(Say('10歳下の新人、${Roster.starName.ja}がプロになった。', '${Roster.starName.en}, ten years younger than you, has turned pro.'));
     if (Roster.starAge(year) == 22) news.add(Say('${Roster.starName.ja}が、世界の上位に立った。', '${Roster.starName.en} is now among the best in the world.'));
     if (age == Roster.rivalLast + 1) {
@@ -2176,7 +2199,10 @@ class Season {
     for (final w in [Who.noa, Who.mother]) {
       bonds[w.index] = bondOf(w).clamp(-1, 3);
     }
-    news = [];
+    news = [
+      Say('遠征の初日、安宿の2人部屋で、${Face.jukka.full.ja}という新人と相部屋になった。夕食のパンを、半分くれた。', 'First night on tour. A cheap room for two, shared with another rookie, ${Face.jukka.full.en}, who gave you half a loaf of bread.'),
+    ];
+    fame = Fame();
     timeline.add((0, const Say('18歳。プロになった', 'Turned pro at 18')));
     talk = _findTalk();
   }
