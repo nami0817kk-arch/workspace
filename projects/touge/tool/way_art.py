@@ -36,8 +36,8 @@ c = cut(load('grass'), 225); x = np.asarray(c).copy(); w = x[..., :3].min(2) > 2
 for n in ('cedar0', 'cedar1', 'bush'): im = Image.open(ART / f'{n}.webp').convert('RGBA'); out(n, im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS))
 oak = Image.open(ART / 'oak.webp').convert('RGBA').resize((384, 432), Image.LANCZOS)
 out('oak', oak); out('oak_a', hue(oak, lambda h, s, v: (h * .28 + 2, s * 1.0, v * 1.1))); out('oak_s', hue(oak, lambda h, s, v: (h * 0 + 236, s * .30, v * .45 + 140)))
-# ほかの学校の選手（sprite.mjs で描いた立ちこぎ u と伏せる l。元の絵のフォルダに foe0u_*.png などで置く）：緑の所を灰色にした絵と、塗る所の型
-for f in sorted(SRC.glob('foe*.png')):
-    n = f.stem[:5]; im = Image.open(f).convert('RGBA').resize((2000, 200), Image.LANCZOS); h, s, v = [np.asarray(c, float) for c in im.convert('RGB').convert('HSV').split()]; al = np.asarray(im.getchannel('A'))
+# ほかの学校の選手（sprite.mjs で描いた立ちこぎ u と伏せる l。tool/ride_art.py が出す art_foe0u.png などを、元の絵のフォルダに置く）：緑の所を灰色にした絵と、塗る所の型
+for f in sorted(SRC.glob('art_foe*.png')):
+    n = f.stem[4:]; im = Image.open(f).convert('RGBA').resize((2000, 200), Image.LANCZOS); h, s, v = [np.asarray(c, float) for c in im.convert('RGB').convert('HSV').split()]; al = np.asarray(im.getchannel('A'))
     g = np.clip((s - 70) / 50, 0, 1) * ((h > 95) & (h < 135)); x = np.asarray(im.convert('RGB'), float); gray = np.clip(v * 1.5, 0, 255)[..., None]; x = x * (1 - g[..., None]) + gray * g[..., None]
     out(n, Image.fromarray(np.dstack([x, al]).astype(np.uint8), 'RGBA'), 60); out(n + '_m', Image.fromarray(np.dstack([np.full_like(x, 255), g * al]).astype(np.uint8), 'RGBA'), 50)
