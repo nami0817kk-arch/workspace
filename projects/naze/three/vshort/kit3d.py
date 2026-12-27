@@ -2,6 +2,7 @@
 
 場面: @sh("s3b") を付けた関数 1 つ = 行 s3 の 2 つ目の場面。引数は (u 進み 0〜1, s 秒, d 長さ, at 言葉の時刻)。毎コマ、部品は全部隠してから呼ぶので、
       使う物だけ show(物, True) する。自分で作った物は reg(物) に入れておく(子は親だけ入れればよい)。毎コマ先にすることは def before(k, s): に書く。
+名前: SCENE out RW RH FR SAMP CUES SHOTS cam key sun sc は base.py が使う。場面で同じ名前を付けると画面が壊れる
 背景: studio(色)  床と奥の壁がつながった部屋。色は TEAL GOLD BLUE CREAM RED GRAY
 質感: flat pbr(base.py) alpha(名, 色, 濃さ) soft(名, 色, 濃さ)=ふちが消える湯気・煙。できている物: steel copper alu white blackm wood water glassm yel red blu spark
 光る: glowm(名, 色)で作り lit(質感, 明るさ, 色)で変える
