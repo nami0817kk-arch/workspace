@@ -19,6 +19,7 @@ import importlib.util
 import json
 import math
 import msvcrt
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -107,6 +108,25 @@ def turn():
             time.sleep(20)
 
 
+def reuse(a: dict, b: dict) -> dict:
+    """前の時割 a で描いたコマのうち、b で使えるもの {新しい番号: 前の番号}。場面の中の時刻が同じなら絵も同じ。
+    動画の頭からの秒で動く場面(海のケーブルの波)では、場面の境目がわずかにとぶ。"""
+    def named(c):
+        seen, d = {}, {}
+        for x in c["shots"]:
+            seen[x["line"]] = seen.get(x["line"], 0) + 1
+            d[x["line"], seen[x["line"]]] = x
+        return d
+    was, out = named(a), {}
+    for k, x in named(b).items():
+        y = was.get(k)
+        if y and x["at"] == y["at"] and abs((x["t1"] - x["t0"]) - (y["t1"] - y["t0"])) < .5 / FPS:
+            for n in range(math.ceil(x["t0"] * FPS - 1e-6) + 1, math.ceil(x["t1"] * FPS - 1e-6) + 1):
+                m = round(((n - 1) / FPS - x["t0"] + y["t0"]) * FPS) + 1
+                out[n] = min(max(m, math.ceil(y["t0"] * FPS - 1e-6) + 1), math.ceil(y["t1"] * FPS - 1e-6))
+    return out
+
+
 def build(spec: Path, go: bool, only: list = ()) -> None:
     s = importlib.util.spec_from_file_location("short_spec", spec)
     m = importlib.util.module_from_spec(s)
@@ -124,6 +144,9 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
         if x["t1"] - x["t0"] > SHOT_WARN:
             print(f"  △ 場面が長い [{x['line']}] {x['t1'] - x['t0']:.1f} 秒(cap に / を入れて分ける)")
     print(f"{tl['total']:.1f} 秒  場面 {len(c['shots'])}  コマ {c['n']}")
+    F, Wn = qc.script(dict(lines=lines), tl)
+    for m_, x in [("✖", x) for x in F] + [("△", x) for x in Wn]:
+        print("  " + m_, x)
     if not scene.exists():
         stub(scene, c)
         print(f"場面の雛形 {scene}  読み {out / 'kana.txt'}")
@@ -142,14 +165,25 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
         sh.save(jpg, quality=88)
         print(f"下見 {jpg}  読み {out / 'kana.txt'}")
         return
-    # 台本・場面・道具のどれかが変わったら、描いたコマは使わない
-    sig = hashlib.sha256(b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in (BASE, scene, out / "cues.json"))).hexdigest()   # git が改行を変えても同じに
-    fr = out / "frames"
-    if not (fr / "sig").exists() or (fr / "sig").read_text() != sig:
-        for f in fr.glob("*.jpg"):
+    if F:
+        raise SystemExit("台本の ✖ を直してから本番にする(描いたあとに止まると、描き直しになる)")
+    # 場面か道具が変わったら、描いたコマは使わない。台本だけが変わったら、長さと言葉の時刻が同じ場面のコマは使い回す
+    sig = hashlib.sha256(b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in (BASE, BASE.with_name("kit3d.py"), scene))).hexdigest()
+    fr, old = out / "frames", out / "frames" / "cues.json"
+    fr.mkdir(exist_ok=True)
+    same = (fr / "sig").exists() and (fr / "sig").read_text() == sig and old.exists()
+    before = json.loads(old.read_text(encoding="utf-8")) if same else None
+    if before != json.loads(json.dumps(c)):
+        keep = {n: m for n, m in (reuse(before, c) if same else {}).items() if (fr / f"{m:04d}.jpg").exists()}
+        for n, m in keep.items():
+            shutil.copyfile(fr / f"{m:04d}.jpg", fr / f"k{n:04d}.jpg")
+        for f in fr.glob("[0-9]*.jpg"):
             f.unlink()
-        fr.mkdir(exist_ok=True)
+        for n in keep:
+            (fr / f"k{n:04d}.jpg").rename(fr / f"{n:04d}.jpg")
         (fr / "sig").write_text(sig)
+        old.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
+        print(f"使い回すコマ {len(keep)} / {c['n']}")
     done = sorted(fr.glob("[0-9]*.jpg"))
     if done:                             # 止まったときに書きかけだった最後の 1 枚は描き直す
         done[-1].unlink()
@@ -179,7 +213,6 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
     if p.wait():
         raise SystemExit("動画に組めなかった")
     ep = dict(lines=lines)
-    F, Wn = qc.script(ep, tl)
     for f, w, _ in (qc.picture(video), qc.sound(video)):
         F += f
         Wn += w

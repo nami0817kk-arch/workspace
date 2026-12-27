@@ -702,7 +702,7 @@ def _(u, s, d, at):                                              # 温度計が 
     steam(s, 0, 1.5, 1.2, 4.5, 30, .5, 0, .8)
     show(THERM, True)
     THERM.location, THERM.scale = (2.3, -1.6, 1.7), (1, 1, 1)
-    h = .4 + 4.2 * ease(s / 1.1)
+    h = .4 + 4.2 * ease((s - .4) / at["100度を"])
     MER.location, MER.scale = (0, 0, h / 2), (1, 1, h)
     look((.6, -11.4, 6.0), (.4, 0, 3.2), 34, 330)
 
