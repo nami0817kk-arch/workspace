@@ -14,7 +14,7 @@ class GrewLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = life.grown[power.index], was = n - life.by;
+    final n = life.grown[power.index], was = n - life.ups[power.index];
     List<Widget> at(int n, Color color) => [
           GradeBadge(gradeMarks[Life.gradeOf(Life.scoreAt(n))], Life.gradeOf(Life.scoreAt(n))),
           const SizedBox(width: 5),
@@ -27,7 +27,13 @@ class GrewLine extends StatelessWidget {
         const Icon(Icons.arrow_right_alt, color: gold),
         ...at(n, gold),
       ]),
-      Text(power == Power.pow ? driveGrew(life.driveAt(was), life.driveAt(n)) : powerTexts[power.index].$2, style: small),
+      Text(
+          switch (power) {
+            Power.pow => driveGrew(life.driveAt(was), life.driveAt(n)),
+            Power.tight => tightGrew(((Life.tightAt(was) - 1) * 100).round(), ((Life.tightAt(n) - 1) * 100).round()),
+            Power.spin => touchGrew(Life.touchAt(was), Life.touchAt(n)),
+          },
+          style: small),
     ]);
   }
 }
@@ -35,7 +41,7 @@ class GrewLine extends StatelessWidget {
 /// 節目に届いたときだけ、覚えた技を出す。
 class Learned extends StatelessWidget {
   /// 今回の伸びで通った節目。
-  static List<int> of(Life life, Power p) => [for (final c in const [Life.skillAt, Life.ultAt, Life.ultUpAt]) if (c <= life.grown[p.index] && c > life.grown[p.index] - life.by) c];
+  static List<int> of(Life life, Power p) => [for (final c in const [Life.skillAt, Life.ultAt, Life.ultUpAt]) if (c <= life.grown[p.index] && c > life.grown[p.index] - life.ups[p.index]) c];
   const Learned(this.power, this.count, {super.key});
   final Power power;
   final int count;
@@ -72,7 +78,7 @@ class GrewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = life.grown[power.index];
+    final n = life.grown[power.index], by = life.ups[power.index];
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: SizedBox(
@@ -80,7 +86,7 @@ class GrewView extends StatelessWidget {
         child: TweenAnimationBuilder(
           tween: Tween<double>(begin: 0, end: 1),
           duration: const Duration(milliseconds: 1800),
-          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, life.by, life.driveAt(n - life.by), life.driveAt(n), DefaultTextStyle.of(context).style)),
+          builder: (_, t, _) => CustomPaint(painter: _Painter(power, t, n, by, life.driveAt(n - by), life.driveAt(n), DefaultTextStyle.of(context).style)),
         ),
       ),
     );
@@ -126,7 +132,7 @@ class _Painter extends CustomPainter {
       // 左が前、右が今。金の帯が、輪の合う幅
       c.drawRect(all, wash(all, const [Color(0xff3f7a4a), Color(0xff1f4231)]));
       final u = Curves.easeOut.transform(t);
-      for (final (x, k) in [(.27, 1 + .1 * (n - by)), (.73, 1 + .1 * (n - by) + .1 * by * u)]) {
+      for (final (x, k) in [(.27, Life.tightAt(n - by)), (.73, Life.tightAt(n - by) + (Life.tightAt(n) - Life.tightAt(n - by)) * u)]) {
         final o = Offset(s.width * x, s.height * .46);
         c
           ..drawCircle(o, 40, line..color = gold.withValues(alpha: x < .5 ? .45 : 1)..strokeWidth = 14 * k)
