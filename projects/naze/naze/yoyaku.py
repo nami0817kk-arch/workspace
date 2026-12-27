@@ -39,5 +39,5 @@ if __name__ == "__main__":
         print(t.strftime("%m/%d %H:%M"), f"https://youtu.be/{i}", title)
     print("本編(19時)の空き:", "・".join(d.strftime("%m/%d") for d in free_days([t for t, *_ in r], datetime.now(JST))))
     now = datetime.now(JST)
-    slots = sorted(datetime(d.year, d.month, d.day, h, tzinfo=JST) for h in SLOTS for d in free_days([t for t, *_ in r], now, 4, h))
+    slots = sorted(datetime(d.year, d.month, d.day, h, tzinfo=JST) for h in SLOTS for d in free_days([t for t, *_ in r], now, 7, h))
     print("身近な物のショートの空き(12 時間より先):", "・".join(t.strftime("%m/%d %H時") for t in slots if t - now > timedelta(hours=12)))
