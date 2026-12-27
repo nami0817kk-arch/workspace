@@ -1,0 +1,15 @@
+曲がりながら上がるエスカレーター。作っているのは世界で1社だけです。むずかしいのは、内がわと外がわで坂の急さがちがうこと。日本の会社が見つけた答えは「円をやめる」でした。
+
+数字と出典
+・1985年に世界で初めて開発、2026年の時点でただ1社のメーカー、大阪・枚方の施設にあること：乗りものニュース https://trafficnews.jp/post/687554
+・坂が急なほど小さく曲げること、中心の位置も変わること：米国特許 US4662502A（三菱電機） https://patents.google.com/patent/US4662502A/en
+・同じ円の道では、長さの変わらないくさりで段をつなげないこと：米国特許 US4953685A https://patents.google.com/patent/US4953685A/en
+・扇の形の段：特許公開 JPS59217581A https://patents.google.com/patent/JPS59217581A/ja
+・1906年のロンドンと、1988年の発見：Londonist https://londonist.com/london/transport/the-spiral-escalator-of-holloway-road ／ Atlas Obscura https://www.atlasobscura.com/articles/spiral-escalators
+
+「世界で1社」は、会社の発表を伝えた記事によります。ロンドンのものが使われなかった理由は、安全のためなど、いくつかの説があります。動画の曲がり方のちがいは、分かりやすいように大きくしてあります。
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
+
+#エスカレーター #発明 #なぜ
