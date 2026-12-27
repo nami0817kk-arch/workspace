@@ -173,6 +173,7 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
         return
     if F:
         raise SystemExit("台本の ✖ を直してから本番にする(描いたあとに止まると、描き直しになる)")
+    lock = turn()  # noqa: F841  点検で止まる台本は、順番を待つ前に分かる。この関数が終わると外れる
     # 場面か道具が変わったら、描いたコマは使わない。台本だけが変わったら、長さと言葉の時刻が同じ場面のコマは使い回す
     sig = hashlib.sha256(b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in (BASE, BASE.with_name("kit3d.py"), scene))).hexdigest()
     fr, old = out / "frames", out / "frames" / "cues.json"
@@ -238,6 +239,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     only = a.pop(a.index("--only") + 1).split(",") if "--only" in a else []
     go = "--go" in a
-    lock = turn() if go else None
     for p in [x for x in a if not x.startswith("--")]:
         build(Path(p), go, only)
