@@ -314,6 +314,7 @@ class _LifeScreenState extends State<LifeScreen> {
           Expanded(child: Text(cupNames[Life.yearOf(i, r)], style: bold(14))),
           Text(Life.wonOf(r) ? wonHeadline(Life.yearOf(i, r)) : years[Life.yearOf(i, r)].field == null ? lostHeadline : placeLabel(Life.placeOf(r)), style: bold(14, Life.wonOf(r) ? gold : ink)),
         ]),
+      if (life.gen > 1) ...[const SizedBox(height: 14), FamilyLines(life)],
     ], [
       FilledButton(onPressed: () => _next(NameScreen(parent: life)), child: const Text(endHeir)),
       TextButton(onPressed: () => _next(const NameScreen()), child: Text(endAgain, style: bold(15, turf))),

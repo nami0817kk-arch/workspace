@@ -42,7 +42,7 @@ function play(c) {
   run(true); if (players.some(p => p.body && !BODY[p.body])) { $('card').hidden = false; $('card').innerHTML = '<p>コースを作っています</p>'; }
   Promise.all(players.map(p => fetchBody(p.body ?? 'boy'))).then(() => { if (cfg === c) begin(); });
 }
-const bodyOf = p => p.body ?? 'boy';
+const bodyOf = p => ({ papa: 'boy', mama: 'girl' })[p.body] ?? p.body ?? 'boy'; // 声の名前。親になっても、声は前の主人公のまま
 function begin() {
   shootFaces(); shootFans(); drill = null; if (cfg.drill) return startDrill(); const v = ended(); if (v) return cupEnd(v);
   if (cup.i >= 3) cup.order.push(extra(cup.i)); startHole();

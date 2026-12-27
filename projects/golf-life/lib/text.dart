@@ -347,6 +347,8 @@ const heirText = '10歳の春。今度は、自分が練習場へ連れて行く
 const heirClub = 'ゆずるクラブ';
 String heirPower(String name) => '$nameは、親ゆずり。はじめから少し伸びている';
 String genLabel(int gen) => '$gen代目';
+const familyHeading = '家の歩み';
+String familyLine(int wins, int cups, int won, int lost) => '優勝$wins回（$cups大会）　氷室に$won勝$lost敗';
 const motherName = '母';
 const motherTalk = {'good': 'すごい、寄せたね', 'bad': '池には、誰でも1度は入るの', 'own': '母さんも、まだやれるでしょう', 'oops': '今のは、見なかったことにして', 'last': '最後のホール。手は抜かないよ'};
 

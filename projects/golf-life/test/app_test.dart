@@ -50,6 +50,14 @@ void main() {
     }
   });
 
+  testWidgets('0.25 で子に継いだ人生は、前の代の戦績が無くても、2代目と出る', (tester) async {
+    final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
+    final old = Life.fromJson(heir.toJson()..remove('elders'));
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: FamilyLines(old))));
+    expect(find.text(genLabel(2)), findsOneWidget);
+    expect(find.text(genLabel(1)), findsNothing);
+  });
+
   test('2代目からの最初の相手になる、親の声がある', () {
     for (final (who, lines) in [('boy', foeTalks[0]), ('girl', motherTalk)]) {
       final js = File('assets/golf/voice_$who.js').readAsStringSync();
@@ -129,15 +137,17 @@ void main() {
       await tap(tester, find.text(nameDone));
       final heir = Save.read()!;
       expect((heir.gen, heir.family, heir.year, heir.female, heir.mother), (2, old.family, 0, !female, female));
+      expect(heir.elders, [old.story]);
       expect(heir.use, contains(old.heirlooms.first));
       expect(heir.grown[old.forte.index], Life.gift);
       await tap(tester, find.text(say(heir.scene.choices[0].say, heir)));
       await tap(tester, find.text(goCup));
       final foe = web.plays.last['foe'] as Map;
-      expect((foe['name'], foe['body']), female ? (motherName, 'girl') : (foeNames[0], 'boy'));
+      expect((foe['name'], foe['body']), female ? (motherName, 'mama') : (foeNames[0], 'papa'));
       await tap(tester, find.text(backLabel));
       expect(find.textContaining(genLabel(2)), findsOneWidget);
       await tap(tester, find.text(recordsLabel));
+      expect(find.text(familyLine(9, 9, 5, 0)), findsOneWidget);
       expect(find.text(yardsLabel(184)), findsOneWidget);
       expect(find.text(cupNames[route.last]), findsOneWidget);
     });
