@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -108,7 +109,7 @@ class _HouseViewState extends State<HouseView> {
     };
     return poster(
       back: [
-        Backdrop(scene, still: art('line')),
+        _mode == _Mode.trip && !kidLook ? Push(art('impact', alignment: const Alignment(0, -.6))) : Backdrop(scene, still: art('line')),
         IgnorePointer(child: shade(.2)),
         IgnorePointer(child: _mode == _Mode.keeps && _giving || _mode == _Mode.learn || _mode == _Mode.trip ? sink(const Color(0xf2071a2c), .3, .62) : sink(const Color(0xf2071a2c), .56, .84)),
         GestureDetector(

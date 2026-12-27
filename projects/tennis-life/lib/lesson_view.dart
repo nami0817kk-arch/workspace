@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'calendar_view.dart';
+import 'cast.dart';
 import 'game/data.dart';
 import 'game/season.dart';
 import 'l10n.dart';
@@ -58,6 +59,13 @@ class _LessonViewState extends State<LessonView> {
       poster(
         back: [
           IgnorePointer(child: _stage.view(ColoredBox(color: deepColor, child: art(widget.art, alignment: const Alignment(0, -.75))))),
+          // 絵があるときは絵で見せる。後ろの 3D は、打球の音と終わりの合図だけに使う
+          if (!kidLook)
+            Push(
+              art(!_over || l.day == Day.plain ? widget.art : l.day == Day.off ? 'slump' : 'fist', alignment: const Alignment(0, -.75)),
+              key: ValueKey(_over && l.day != Day.plain),
+              seconds: 6,
+            ),
           sink(deepColor, .45, .82),
         ],
         bottom: _over

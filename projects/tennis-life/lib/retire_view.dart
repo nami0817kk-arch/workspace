@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import 'after_view.dart';
+import 'cast.dart';
 import 'game/season.dart';
 import 'l10n.dart';
-import 'stage.dart';
 import 'ui.dart';
 import 'year_view.dart';
 
@@ -74,8 +74,8 @@ class _RetireViewState extends State<RetireView> {
     final s = widget.season;
     return poster(
       back: [
-        Backdrop({'kind': 'home', 'surface': 'hard', 'venue': homeOf(s.base, s.month, eve: true), 'pose': 'carry', 'mood': 'smile'},
-            still: art('home', alignment: const Alignment(0, 1))),
+        ...heroAt({'kind': 'home', 'surface': 'hard', 'venue': homeOf(s.base, s.month, eve: true), 'pose': 'carry', 'mood': 'smile'},
+            art('home', alignment: const Alignment(0, 1))),
         shade(.3),
         sink(const Color(0xf2071a2c), .5, .84),
       ],

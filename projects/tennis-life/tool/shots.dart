@@ -29,6 +29,9 @@ void main() {
     testWidgets(en ? 'en' : 'ja', (tester) async {
       english = en;
       tester.view.devicePixelRatio = 2;
+      // 絵の人の息とまばたきを止めて撮る
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       var hall = <Legend>[];
       Future<void> snap(String n) async {
         await tester.runAsync(() async {
@@ -377,6 +380,7 @@ void main() {
         ..trophies.add(calendar[3].$2.first.title);
       await shot('5_end', s, height: 1900);
       await shot('9_small', fresh(), width: 320, height: 568);
+      await shot('9d_se', fresh(), width: 375, height: 667);
       await press(find.text(tr('練習', 'Practice')));
       await snap('9a_small_practice');
       await events();

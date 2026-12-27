@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cast.dart';
 import 'game/season.dart';
 import 'l10n.dart';
 import 'people_view.dart';
@@ -20,6 +21,10 @@ class TalkView extends StatefulWidget {
 class _TalkViewState extends State<TalkView> {
   final _stage = Stage.instance;
   late final Talk _talk = widget.season.talk!;
+  late final String _body = widget.season.bodyOf(_talk.who);
+  late final bool _drawn = painted(_body);
+  String _mood = 'warm';
+  bool _near = false;
   Reply? _reply;
   int _at = 0;
 
@@ -33,7 +38,7 @@ class _TalkViewState extends State<TalkView> {
   void initState() {
     super.initState();
     final l = _lines.first, s = widget.season;
-    _stage.scene(this, {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': s.bodyOf(_talk.who), 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood});
+    _stage.scene(this, {'kind': 'talk', 'surface': s.groundSurface.name, 'venue': homeOf(s.ground, s.month), 'who': _body, 'place': _talk.place.name, 'pose': l.pose, 'mood': l.mood, if (_drawn) 'bare': true});
     _act();
   }
 
@@ -46,6 +51,11 @@ class _TalkViewState extends State<TalkView> {
   void _act() {
     if (_over) return;
     final l = _lines[_at];
+    if (_drawn) {
+      _mood = l.mood;
+      _near = l.shot == 'close';
+      return;
+    }
     _stage.talk({'pose': l.pose, 'mood': l.mood, 'shot': l.shot, 'secs': l.secs, 'away': l.away});
   }
 
@@ -90,11 +100,11 @@ class _TalkViewState extends State<TalkView> {
 
   @override
   Widget build(BuildContext context) {
-    final s = widget.season, still = ColoredBox(color: deepColor, child: art(_art, alignment: const Alignment(0, -.75)));
+    final s = widget.season, still = ColoredBox(color: deepColor, child: _drawn ? art('court') : art(_art, alignment: const Alignment(0, -.75)));
     final role = switch (_talk.who) { Who.trainer when s.way == Way.school && s.junior => tr('チームの仲間　', 'Teammate '), Who.trainer when s.junior => tr('同室の仲間　', 'Roommate '), Who.coach when s.way == Way.school && s.junior => '', Who.coach => tr('コーチ　', 'Coach '), Who.trainer => tr('トレーナー　', 'Trainer '), Who.elder => '${s.elder!.kin!.elder} ', _ => '' };
     return Stack(children: [
       poster(
-        back: [IgnorePointer(child: _stage.view(still)), shade(.2), sink(deepColor, .36, .74)],
+        back: [IgnorePointer(child: _stage.view(still)), if (_drawn) Figure(_body, mood: _mood, near: _near), shade(.2), sink(deepColor, _drawn ? .46 : .36, .74)],
         top: SizedBox(width: double.infinity, child: Text('${_talk.place.label}', style: bold(14, Colors.white).copyWith(shadows: inkShadow))),
         bottom: _over
             ? [
