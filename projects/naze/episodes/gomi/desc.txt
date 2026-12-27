@@ -1,0 +1,16 @@
+ごみ収集車の箱は、ごみ袋で90個分ほど。そこへ1400キロも積めるのは、箱の中に「動く壁」があるからです。ごみに押し返してくる壁のしくみを、切って見ます。
+
+数字と出典
+・小型プレス車の荷箱 4立方メートル：世田谷区 https://www.city.setagaya.lg.jp/02241/466.html
+・燃やすごみで約1400キロ：江戸川区 https://www.city.edogawa.tokyo.jp/e025/kurashi/gomi_recycle/fukyu/kidscorner/q_a/6_syaryou.html
+・板の動きと、押された力で下がる壁：特許公開 JP2001139106A https://patents.google.com/patent/JP2001139106A/ja 、実用新案 JP2560578Y2 https://patents.google.com/patent/JP2560578Y2/ja
+・壁でごみを押し出すこと：特許公開 JP2002220103A https://patents.google.com/patent/JP2002220103A
+・粗大ごみ用の中型プレス車は自転車なら約100台：目黒区 https://www.city.meguro.tokyo.jp/seisou/kurashi/kankyou/sharyo.html
+・電池やライターで火が出た例：くるまのニュース https://kuruma-news.jp/post/281213
+
+「90個分」は45リットルの袋で、すきまなく入れたとした計算です。「大人20人」は1人70キロとしました。プレス式という型の話で、回る板で押し込む型もあります。電池の捨て方は、お住まいの市や区の決まりを見てください。車の形は、分かりやすくした想像図です。
+
+音声：VOICEVOX:剣崎雌雄
+運営：のこぎり社
+
+#ごみ収集車 #はたらく車 #なぜ
