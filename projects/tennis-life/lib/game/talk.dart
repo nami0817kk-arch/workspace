@@ -21,9 +21,12 @@ enum Place {
 
 /// せりふ1つ。身ぶり・表情・寄りは 3D（tool/match3d）の名前。[away] は目をそらす量。
 class Line {
-  const Line(this.ja, this.en, [this.pose = 'tHips', this.mood = 'warm', this.shot = 'mid', this.away = 0]);
+  const Line(this.ja, this.en, [this.pose = 'tHips', this.mood = 'warm', this.shot = 'mid', this.away = 0, this.card = '']);
   final String ja, en, pose, mood, shot;
   final double away;
+
+  /// 手に持って見せる葉書の字。
+  final String card;
 
   /// 口が動く長さ。
   double get secs => (english ? en.length * .045 : ja.length * .11).clamp(.5, 3.4).toDouble();

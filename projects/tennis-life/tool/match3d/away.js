@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cel, ink } from './look.js';
 import { people } from './crowd.js';
 import { TREES } from './land.js';
+import { buildTown } from './town.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const AIR = {
@@ -97,9 +98,11 @@ export function buildAway(scene) {
       const kids = people([[-1.15, -1.3, 3.0], [-1.75, -1.0, 2.7], [1.35, -1.1, 3.4]].map(([x, z, turn]) => ({ p: V(x / .72, .3, z / .72), turn })), true, 'stand', 'stand'); kids.scale.setScalar(.72); g.add(kids);
     },
   };
+  BUILD.street = (K, opt) => buildTown(K, paint, opt);
   return {
     root,
-    show(name) { for (const k in sets) sets[k].g.visible = false; now = BUILD[name] ? name : ''; if (!now) return; const K = sets[name] ??= (() => { const g = new THREE.Group(); root.add(g); const K = kit(g); BUILD[name](K); return K; })(); K.g.visible = true; run = 0; },
+    // town は opt（年ごとの姿）で別の物になる
+    show(name, opt) { for (const k in sets) sets[k].g.visible = false; now = BUILD[name] ? name + (opt ? JSON.stringify(opt) : '') : ''; if (!now) return; const K = sets[now] ??= (() => { const g = new THREE.Group(); root.add(g); const K = kit(g); BUILD[name](K, opt); return K; })(); K.g.visible = true; run = 0; },
     // 走る人の息
     puff(at, face) { const K = sets.road; if (now !== 'road') return; const s = K.breath[K.bi = (K.bi + 1) % K.breath.length]; s.position.copy(at); s.userData.k = 0; s.userData.v.set(Math.sin(face) * .5 + .12, .14, Math.cos(face) * .5 + 1.5); },
     // speed は道が後ろへ流れる速さ

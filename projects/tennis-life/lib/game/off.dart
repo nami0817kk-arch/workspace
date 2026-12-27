@@ -156,7 +156,7 @@ final offScenes = <OffScene>[
   ], mate: 'mother', when: _ages(18, 21)),
   OffScene('back_haru1', Off.back, const ('mother', Say('ハルって子がね、\nあなたのまねばかりしてるの', 'There is a child named Haru\nwho copies everything you do')), const [
     ('haru', Say('ぼく、ハル。\nサーブ、おしえて。', 'I am Haru.\nTeach me to serve.')),
-    ('mother', Say('球を3回つくところから、\nまねするのよ。あなたの癖。', 'The copying starts with\nthose three bounces. Your habit.')),
+    ('mother', Say('サーブの前のしぐさから、\nまねするのよ。あなたの癖。', 'The copying starts with what\nyou do before you serve. Your habit.')),
   ], mate: 'mother', when: _ages(22, 24)),
   OffScene('back_haru2', Off.back, const ('mother', Say('ハルが、壁打ちの線を\n引き直してくれたの', 'Haru repainted the line\non the practice wall')), const [
     ('haru', Say('線、消えかけてたから。\n……あれ、だれの線？', 'The line was fading.\n...Whose line is it?')),

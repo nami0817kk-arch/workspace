@@ -90,7 +90,10 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.leavingHome && s.talk == null) {
       await tap(t('18歳へ', 'On to age 18'));
       await tap(find.byType(NextButton));
+      await tap(find.text('${Ritual.sky.label}'));
+      await tap(t('これにする', 'This is mine'));
       await tap(t('プロになる', 'Turn pro'));
+      expect(kept!.ritual, Ritual.sky);
       expect((kept!.age, kept!.junior, kidLook, herTour), (18, false, false, true));
       expect(matches, greaterThan(0));
       matches = 0;
@@ -121,6 +124,8 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     } else if (s.talk case final talk?) {
       final say = find.text('${talk.replies[s.slot % talk.replies.length].say}'), end = t('話を終える', 'End the talk');
       await tap([say, end].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byWidgetPredicate((w) => w is GestureDetector && w.behavior == HitTestBehavior.opaque && w.onTap != null).last);
+    } else if (s.letter != null) {
+      await tap(t('引き出しにしまう', 'Put it away in the drawer'));
     } else if (s.seeking) {
       await tap(find.byType(NextButton));
     } else if (s.out > 0) {
@@ -262,7 +267,7 @@ void main() {
       for (final story in Story.values) {
         await show(rich()..story = story);
       }
-      for (final talk in [...talks, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
+      for (final talk in [...talks, ...tales, ...lasts, ...heirs, ...decembers, ...childhood, ...youth, ...requests, ...hearts, ...heartDecembers, for (final v in visits.values) v.talk, for (final g in gifts) g.talk]) {
         for (final r in talk.replies) {
           final s = rich()..kid = const Child(3, true, Say('ベアトリーチェ', 'Beatrice'));
           if (talk.coach case final c?) s.coach = c;

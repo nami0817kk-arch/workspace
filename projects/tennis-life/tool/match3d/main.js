@@ -9,6 +9,7 @@ import { buildCourt, Ball, Aim, Fx, W, L } from './court.js';
 import { buildRooms } from './room.js';
 import { buildHouse, SPOTS, CX } from './house.js';
 import { buildAway, AIR } from './away.js';
+import { TOWN } from './town.js';
 import * as sound from './sound.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), $ = id => document.getElementById(id);
@@ -257,6 +258,12 @@ async function last1({ mine, end, serve }, from, live, { tgt, soft, thru, plain,
 // サーブを打つ側。得点の合計が偶数なら右（ad でない）、奇数なら左。世界の x は、画面の右が負
 const court1 = (p, ad) => (p === H ? -1 : 1) * (ad ? -1 : 1);
 const tossAt = (p, ad) => V(court1(p, ad) * 1.1, OFF.serve[2].y * p.tall, p === H ? -11.6 : 11.6);
+// 打つ前のしぐさ。speed で早回しにする
+let habit = '';
+async function settle(k, live, speed = 1) {
+  const t0 = T, len = STROKE[k].at(-1)[0]; H.swing(k, 0); scale = speed;
+  while (live() && T < t0 + len) { const u = (T - t0) / .62, h = H.B.J_Bip_L_Hand.localToWorld(V(.085, -.03, 0)); if (k === 'pBounce' && u < 3) { const n = Math.abs((u % 1) * 2 - 1) ** 2; ball.hold(V(h.x, .06 + Math.max(0, h.y - .06) * n, h.z)); } else ball.hold(h); await until(T + .001); }
+}
 // サーブの構えから当たるまで。返すのは当たった所
 async function serveUp(p, ad, live, lead = 1.75) {
   const c = tossAt(p, ad), when = T + lead; ball.hide(); strike(p, 'serve', c, when); p.gt = T + .4; toss = { t0: when - .82, t1: when, c, s: p === H ? 1 : -1 };
@@ -269,7 +276,7 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
     const p = s.mine ? H : R, q = s.mine ? R : H, end = i === strokes.length - 1, ours = key >= 0 && i >= key; let tgt, thru;
     if (s.text) say(s.text);
     if (i === key) { const a = await act(); if (!live()) return t; ({ tgt, thru } = a); }
-    else { if (s.serve && !(i === 0 && c)) { c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
+    else { if (s.serve && !(i === 0 && c)) { if (habit && i === 0 && p === H) { await settle(habit, live, 1.6); if (!live()) return t; scale = PACE; } c = await serveUp(p, ad, live); if (!live()) return t; } pop(p, s.serve || p === H ? 1 : 0); ball.hot = 0; H.mood = 'focus'; if (key >= 0) view = 'rally'; }
     if (s.end !== 'on') { await last1(s, c, live, { tgt, thru, soft: soft && i === key, plain, fault: !end, box: -court1(p, ad) }); if (!live() || end) return t; c = null; if (key >= 0) view = 'rally'; scale = PACE; continue; }
     let to = goals[i];
     if (tgt) {
@@ -342,7 +349,7 @@ function become(m) {
   fold();
   me = m; H.root.visible = false; const was = H;
   H = m.woman ? HERO.woman ??= newWoman() : HERO.man;
-  H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size) }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side, ...(m.plain ? { wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null, aged: m.age > 40 ? .85 : .3 } : {}) }); }
+  H.paint({ ...(m.woman ? { style: 'hairPony', hair: 0x4a3732, eye: 0xd8a070 } : { style: 'hairShort' }), build: [1, 1], hand: m.side, ...kid(m.size), ...m.kit }); if (m.age >= 18) { H.paint({ build: [m.size, m.size], hand: m.side, ...(m.plain ? { wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null, aged: m.age > 40 ? .85 : .3 } : {}) }); }
   H.pos.copy(was.pos); H.goal = H.pos.clone(); worn = ''; rivals();
 }
 // where: { land（土地の個性。無ければいつものコート） size（0〜2） title（大会の名前） fans（名前を呼ぶ客） }
@@ -359,14 +366,15 @@ async function rallying(live) {
 const stage = window.stage = {
   // 主人公。{ woman, side（左利きは -1）, size, age, noa・foe（子どものあいだの、ノアと相手の背） }
   me(m) { become(m); },
-  open({ surface: s, venue, foe, style, noa, top }) {
+  open({ surface: s, venue, foe, style, noa, top, ritual = '' }) {
+    habit = ritual;
     rivals(); H.racket.visible = true; room.show(null); dress(s, venue); rival = noa; cast(foe, style, noa); court.crowd(true); H.face = 0; R.face = Math.PI; H.root.visible = R.root.visible = H.wet = true; sound.start();
     document.documentElement.style.setProperty('--top', top + 'px');
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
-    rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
+  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', town = {}, with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
+    rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'ritual' ? .4 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
     dress(s, venue); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
@@ -399,7 +407,7 @@ const stage = window.stage = {
     }
     // オフの過ごし方。photo は beach（ひとり・ふたり・3人） road（朝の走り込み） town（土や芝の町） court（町の子に教える。child は [背, 女の子か]）
     if (kind === 'off') {
-      const N = Math.PI, bare = p => { p.racket.visible = false; }, sun = { wear: 'kit', gear: null, apron: null, shoe: 0xf2e2c4 }; dress(s, photo === 'court' || photo === 'town' ? venue : { land: photo === 'road' ? 'altitude' : '', size: 0, tone: AIR[photo] }); away.show(photo); H.wet = false; view = 'shot';
+      const N = Math.PI, bare = p => { p.racket.visible = false; }, sun = { wear: 'kit', gear: null, apron: null, shoe: 0xf2e2c4 }; dress(s, photo === 'court' || photo === 'town' ? venue : { land: photo === 'road' ? 'altitude' : '', size: 0, tone: AIR[photo] }); if (photo !== 'street') away.show(photo); H.wet = false; view = 'shot';
       if (photo === 'beach') {
         wearOff({ ...sun, shirt: 0xfffaf0, trim: 0x3f8fa8, shorts: 0x3f6f9f }); bare(H);
         if (!mate) { put(H, .35, -6.4, .55, 'floor', 'smile'); H.gaze = .15; still.cut = [[-1.5, 1.2, -9.8], [1.75, .95, -2], 50]; stow([]); return; }
@@ -411,6 +419,13 @@ const stage = window.stage = {
         return;
       }
       wearOff({ wear: 'jacket', jacket: 0x4d3f73, trim: 0xf0b13a, pants: 0x2b2f3a, gear: null });
+      // 育った町の広場。town は { stage, title, street }。who は一緒にいる人、child は町の子
+      if (photo === 'street') {
+        dress(s, { land: 'home', size: 0, season: TOWN[town.stage] }); away.show('street', town); bare(H); put(H, .42, -6.6, .25, 'stand', 'smile'); H.gaze = .2; still.cut = [[-.3, 1.75, -13.4], [0, 2.1, 0], 50];
+        guest(who || 'mother', false); R.root.visible = !!who; if (who) put(R, child ? -.12 : -.45, child ? -5.7 : -6.3, N + .2, 'tHips', 'warm'); if (who && child) H.pos.x = H.goal.x = .72;
+        if (child && childOf('mother', ...child.slice(0, 2), { wear: 'kit', hair: 0x5a3a2e, eye: 0xb98a5e, shirt: 0xf2c14e, shorts: 0x2f5a7c, trim: 0xffffff, frame: 0x3f8fcb })) { young.root.visible = young.racket.visible = true; put(young, who ? -.86 : -.42, -6.2, N + .25, 'carry', 'joy'); }
+        stow([]); return;
+      }
       if (photo === 'road') {
         guest(who, false); bare(H); bare(R); put(H, .50, -6.1, N, 'stand', 'grit'); put(R, -.40, -5.6, N, 'stand', 'smile'); for (const p of [H, R]) p.swing('fore', -9); H.gaze = -.12; R.gaze = .3; R.ph = .4; still.jog = 3.1; still.cut = [[-.70, 1.0, -10.6], [.42, 1.25, -4], 48]; stow([]);
         for (let i = 0; live(); i++) { const p = i % 2 ? R : H; away.puff(skull(p).add(V(0, .03, -.16)), p.face); await until(T + .42); } return;
@@ -448,6 +463,17 @@ const stage = window.stage = {
       if (photo === 'love' || photo === 'child') { guest(who, false); put(R, .42, -6.15, B + .3, photo === 'love' ? 'tChest' : 'tOpen', 'joy'); put(H, -.2, -6, B - .3, 'stand', 'joy'); still.cut = [[.15, 1.3, -9.7], [0, 1.4, -4], 40]; }
       if (photo === 'meet') { cast(0, 'power', true); R.root.visible = true; put(R, -.55, -3.4, B - .1, 'carry', 'focus'); put(H, .5, -5.6, 0, 'stand', 'focus'); still.cut = [[1.5, 1.35, -9.4], [-.5, 1.1, -3], 44]; }
       if (photo === 'rival') { cast(0, 'power', true); R.root.visible = true; put(R, -.5, 1.2, B, 'slump', 'regret'); still.cut = [[1.2, 1.25, -9.9], [-.8, 1.3, -2], 44]; }
+      return;
+    }
+    // サーブの前のしぐさ。snap は pBounce（球をつく） pStrings（ラケットの面を見る） pSky（息を吐いて空を見る）。child がいれば、となりでまねる
+    if (kind === 'ritual') {
+      still.full = true; ball.hide(); const c = tossAt(H, false), spot = footing(H, 'serve', c); H.pos.copy(spot); H.goal = spot.clone(); H.mood = 'focus'; still.a = -.62 * H.hand; still.at = spot.clone(); view = 'drill'; guest('mother', false); R.root.visible = false;
+      if (child && childOf('mother', ...child.slice(0, 2), { wear: 'kit', hair: 0x5a3a2e, eye: 0xb98a5e, shirt: 0xf2c14e, shorts: 0x2f5a7c, trim: 0xffffff, frame: 0x3f8fcb })) { young.root.visible = young.racket.visible = true; put(young, spot.x - 1.15 * H.hand, spot.z + .55, 0, 'carry', 'focus'); still.at.x -= .3 * H.hand; }
+      while (live()) {
+        if (young) young.swing(photo, 0); view = 'drill'; await settle(photo, live);
+        if (!live()) return; const t = T + 2.1; toss = { t0: t - .82, t1: t, c, s: 1 }; H.swing('serve', 2.1); H.mood = 'grit'; await until(t - .5); if (!live()) return; view = 'toss'; orbit = 0; scale = .6; await until(t); if (!live()) return;
+        toss = null; fx.spark(c, 1.3); drive(c, V(2.2, .035, 5.6), .55, .5); scale = 1; await until(t + 1.1); if (!live()) return; ball.hide(); H.pos.copy(spot); H.goal = spot.clone(); H.speed = 0; snap = true;
+      }
       return;
     }
     if (kind === 'talk') {
@@ -522,6 +548,7 @@ const stage = window.stage = {
     now = target = null; place(p === H ? spot : ready, p === H ? ready : spot); title(m.title, m.score); wait(1400).then(() => { if (live()) untitle(); });
     if (m.second) { const s1 = { mine: p === H, serve: true, end: 'net' }, at1 = await serveUp(p, m.ad, live); if (!live()) return; pop(p, 1); await last1(s1, at1, live, { plain: true, fault: true }); if (!live()) return; }
     if (serving) {
+      if (habit && !m.second) { await settle(habit, live); if (!live()) return; scale = PACE; }
       const hit = T + 2; ball.hide(); now = { c: tossAt(H, m.ad), hit, kind: 'serve', box: -far }; strike(H, 'serve', now.c, hit); H.gt = T + .3; toss = { t0: hit - .82, t1: hit, c: now.c, s: 1 };
       await until(hit - 1.1); if (!live()) return; view = 'serve'; await until(hit - .48);
     } else {
