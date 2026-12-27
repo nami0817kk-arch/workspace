@@ -52,6 +52,10 @@ void main() {
     while (l.step != Step.end) {
       Future<void> now() => shot('${l.age}_${l.step.name}', LifeScreen(l));
       await now();
+      if (l.step == Step.between) {
+        l.leaveBetween();
+        await now();
+      }
       l.choose(l.year < 5 ? 0 : 1);
       await now();
       l.hole({'card': [[3, 4], [4, 4], [lose ? 6 : 4, 4]], 'marks': const <String, dynamic>{}, 'n': 11, 'perf': 2, 'gauge': 0, 'day': [l.year.isEven ? 2 : 0, 3, l.year % 3], 'field': const []});
@@ -73,6 +77,11 @@ void main() {
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
     await shot('heir_scene', LifeScreen(kid));
     await shot('heir_home', LifeScreen(kid..choose(1)));
+    for (final y in route.skip(1)) {
+      final k = Life.heirOf(l, given: '光', female: !girl)..year = y;
+      await shot('heir_${k.age}_between', LifeScreen(k..step = Step.between));
+      await shot('heir_${k.age}_scene', LifeScreen(k..leaveBetween()));
+    }
     Save.update(kid);
     Save.records
       ..past(l)

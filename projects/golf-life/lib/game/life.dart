@@ -35,7 +35,7 @@ const years = [
   Year(holes: [18, 19, 20], pow: .94, foe: 2, sd: 84, foePow: 1.05, art: 'spring', after: ('win', 'bench'), sky: 'rain', field: -0.1, known: [3, 4], age: 16),
   Year(holes: [21, 22, 23], pow: .965, foe: 4, sd: 66, foePow: 1.09, art: 'inn', after: ('win', 'walk'), sky: 'noon', field: -0.3, known: [2], age: 17),
   Year(holes: [24, 25, 26], pow: .975, foe: 2, sd: 72, foePow: 1.1, art: 'winter', after: ('win', 'night'), sky: 'snow', field: 0, known: [4], age: 18),
-  Year(holes: [18, 19, 20], pow: 1.0, foe: 3, sd: 84, foePow: 1.1, art: 'grad', after: ('pass', 'test'), sky: 'rain', field: 0, age: 19),
+  Year(holes: [18, 19, 20], pow: 1.0, foe: 3, sd: 84, foePow: 1.1, art: 'test', after: ('pass', 'pass'), sky: 'rain', field: 0, age: 19),
   Year(holes: [9, 10, 11], pow: 1.02, foe: 2, sd: 96, foePow: 1.06, art: 'caddie', after: ('win', 'walk'), sky: 'dawn', field: -0.1, known: [3], age: 23),
   Year(holes: [3, 4, 5], pow: 1.03, foe: 4, sd: 68, foePow: 1.1, art: 'house', after: ('win', 'bench'), sky: 'dusk', field: -0.2, known: [2], age: 30),
   Year(holes: [15, 16, 17], pow: 1.02, foe: 2, sd: 92, foePow: 1.1, art: 'links', after: ('win', 'walk'), sky: 'wind', field: -0.05, age: 38),
@@ -110,7 +110,8 @@ const gears = [
 Gear gearOf(String id) => gears.firstWhere((g) => g.id == id);
 
 /// 1年の中の、どこにいるか。
-enum Step { scene, home, result, gift, grow, end }
+/// between は、前の大会との間の場面。年のはじめに出る。
+enum Step { between, scene, home, result, gift, grow, end }
 
 /// 10歳から引退まで。画面を持たない。
 class Life {
@@ -190,7 +191,7 @@ class Life {
   /// 前の年に1打目が止まった所。ホールの番号ごと。
   Map<String, Object?> marks = {};
 
-  /// 年ごとの、自分の打数・相手の打数・自分の順位・優勝した人（0 自分、1 相手、2からは [rivalsOf]）・年。0.13 までの人生は打数だけ、0.22 までは年が無い。
+  /// 年ごとの、自分の打数・相手の打数・自分の順位・優勝した人（0 自分、1 相手、2からは [rivalsOf]）・年・場面で選んだ答え。0.13 までの人生は打数だけ、0.22 までは年が、0.28 までは答えが無い。
   final results = <List<int>>[];
   List<String> gifts = [];
   int shots = 0, perfect = 0;
@@ -202,7 +203,7 @@ class Life {
   int? get next => route.where((y) => y > year).firstOrNull;
 
   /// ここまで歩いた割合（0〜1）。
-  double get walked => step == Step.end ? 1 : (route.where((y) => y < year).length + step.index / 5) / route.length;
+  double get walked => step == Step.end ? 1 : (route.where((y) => y < year).length + step.index / Step.end.index) / route.length;
   String get name => '$family $given';
   double get power => _power(grown[0]);
   double _power(int n) => now.pow * (1 + growth[0] * n);
@@ -241,9 +242,17 @@ class Life {
     return (w, l);
   }
 
+  List<int>? _resultAt(int y) => results.indexed.where((e) => yearOf(e.$1, e.$2) == y).firstOrNull?.$2;
+
+  /// その年に、相手より少ない打数だったか。同じ打数か、通っていない年は null。
+  bool? beat(int y) => switch (_resultAt(y)) { final r? when r[0] != r[1] => r[0] < r[1], _ => null };
+
+  /// その年の場面で選んだ答え。0.28 までの結果には無い。
+  int? saidAt(int y) => _resultAt(y)?.elementAtOrNull(5);
+
   /// その年の相手の名前。
   String get foeName => now.foe == 0 && mother ? motherName : foeNames[now.foe];
-  Scene get scene => sceneOf(year, gen);
+  Scene get scene => sceneOf(this);
 
   void choose(int i) {
     said = i;
@@ -297,7 +306,7 @@ class Life {
         'rivals': [for (final (i, n) in rivalsOf(year).indexed) {'name': n, 's': now.field! + .15 * i}],
         'field': field,
         'talk': now.foe == 0 && mother ? motherTalk : foeTalks[year],
-        'memory': say(memories[year][said], this),
+        'memory': memoryOf(this),
         'me': {
           'pow': power,
           'tight': tightAt(grown[1]),
@@ -357,7 +366,7 @@ class Life {
   /// 立体の試合が決めた順位と優勝した人を受け取る。相手と首位で並んだままなら、延長戦がまだある。
   void finish(int place, int champion) {
     if (step != Step.home || card.length < 3 || (champion < 2 && _total(0) == _total(1))) return;
-    results.add([_total(0), _total(1), place, champion, year]);
+    results.add([_total(0), _total(1), place, champion, year, said]);
     card = [];
     field = [];
     step = Step.result;
@@ -395,8 +404,10 @@ class Life {
 
   void leaveGrow() {
     year = next!;
-    step = Step.scene;
+    step = betweenOf(this) == null ? Step.scene : Step.between;
   }
+
+  void leaveBetween() => step = Step.scene;
 
   Map<String, Object?> toJson() => {
         'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost]], //

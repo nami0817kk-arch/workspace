@@ -96,6 +96,12 @@ void main() {
       await tap(tester, find.text(genders[female ? 1 : 0]));
       await tap(tester, find.text(nameDone));
       for (final y in route) {
+        if (y > 0) {
+          // 前の大会との間の場面。読んで1回押すだけ
+          expect(Save.read()!.step, Step.between);
+          expect(find.text(betweenOf(Save.read()!)!.$3), findsOneWidget);
+          await tap(tester, find.text(continueLabel));
+        }
         final life = Save.read()!;
         expect((life.year, life.step, life.female), (y, Step.scene, female));
         // 選ぶものは、流さなくても見えている
@@ -167,7 +173,7 @@ void main() {
       ..finish = true;
     await tap(tester, find.text(resumeCup(1)));
     expect(web.plays.last['card'], [[3, 4]]);
-    expect(Save.read()!.results, [[13, 12, 2, 1, 0]]);
+    expect(Save.read()!.results, [[13, 12, 2, 1, 0, 0]]);
     expect(find.text(lostHeadline), findsOneWidget);
   });
 
@@ -233,9 +239,12 @@ void main() {
         final again = Life.fromJson(l.toJson());
         expect(again.grown, n); // 開き直しても、2度は伸びない
         l.leaveGrow();
+        expect(Life.fromJson(l.toJson()).step, Step.between);
+        l.leaveBetween();
       }
     }
     expect(l.step, Step.end);
+    expect((l.saidAt(5), l.beat(5), l.beat(8), l.beat(3)), (0, false, true, null));
     expect(l.grown[0], Life.top);
     expect(Life.gradeOf(l.score(Power.pow)), 6);
     expect(l.have.length, 3 + 7); // 最後の優勝では、もうもらわない
@@ -274,7 +283,7 @@ void main() {
     l.leaveResult();
     expect(l.step, Step.grow);
     l.leaveGrow();
-    expect((l.age, l.step), (19, Step.scene));
+    expect((l.age, l.step, l.saidAt(8)), (19, Step.between, null));
   });
 
   test('同点のままでは終わらない', () {

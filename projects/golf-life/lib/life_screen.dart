@@ -49,6 +49,7 @@ class _LifeScreenState extends State<LifeScreen> {
               child: KeyedSubtree(
                 key: ValueKey((life.year, life.step)),
                 child: switch (life.step) {
+                  Step.between => _between(),
                   Step.scene => _scene(),
                   Step.home => _home(),
                   Step.result => _result(),
@@ -99,12 +100,23 @@ class _LifeScreenState extends State<LifeScreen> {
         ]),
       );
 
+  Widget _between() {
+    final (head, art, text) = betweenOf(life)!;
+    return _page(art, [
+      Text(head, style: title(28)),
+      const Rule(),
+      Text(text),
+    ], [
+      FilledButton(onPressed: () => _do(life.leaveBetween), child: const Text(continueLabel)),
+    ]);
+  }
+
   Widget _scene() {
     final s = life.scene;
     return _page(life.now.art, [
       Text(s.title, style: title(28)),
       const Rule(),
-      Text(say(s.text, life)),
+      Text(sceneText(life)),
     ], [
       for (final (i, c) in s.choices.indexed)
         Panel(
@@ -221,7 +233,7 @@ class _LifeScreenState extends State<LifeScreen> {
       );
 
   Widget _result() {
-    final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now, after = cupAfter[life.year];
+    final r = life.results.last, champion = Life.championOf(r), won = champion == 0, y = life.now;
     return _page(won ? y.after.$1 : y.after.$2, height: .42, [
       Row(children: [
         if (won || Life.placeOf(r) == 2) ...[
@@ -239,7 +251,7 @@ class _LifeScreenState extends State<LifeScreen> {
       Text(scoreLine(r[0], r[1], life.foeName), style: bold(17)),
       if (champion > 1) Text(championLabel(rivalsOf(life.year)[champion - 2]), style: small),
       const SizedBox(height: 10),
-      Text(say(won ? after.$1 : champion == 1 ? after.$2 : cupOther[life.year], life)),
+      Text(afterOf(life, champion)),
     ], [
       FilledButton(onPressed: () => _do(life.leaveResult), child: const Text(continueLabel)),
     ]);
@@ -302,7 +314,7 @@ class _LifeScreenState extends State<LifeScreen> {
     return _page('heir', [
       Text(endTitle, style: title(28)),
       const Rule(),
-      Text(say(endText(wins, won, lost), life)),
+      Text(say(endText(wins, won, lost, life.saidAt(0)), life)),
       const SizedBox(height: 12),
       for (final t in [endWins(wins, life.results.length), endRival(won, lost), endPerfect(life.perfect, life.shots)]) Text(t, style: bold(16)),
       const SizedBox(height: 14),
