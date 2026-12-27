@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tennis_life/cast.dart';
 import 'package:tennis_life/game/data.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/main.dart';
@@ -81,10 +82,11 @@ void main() {
     var s = Season(heroes.first, random: Random(5));
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (x) => s = x!));
     await tap(find.byType(NextButton).first);
-    expect(calls.where((c) => c.contains('"kind":"talk"')).single, contains('"who":"noa"'));
+    expect(calls.where((c) => c.contains('"kind":"talk"')).single, allOf(contains('"who":"noa"'), contains('"bare":true')));
+    expect(find.byType(Figure), findsOneWidget); // 近くで映る人は絵。3D は後ろの景色だけ
     final talk = s.talk!, line = find.bySemanticsLabel('次のせりふへ');
     for (final l in talk.lines) {
-      expect(shown(), allOf(startsWith('stage.talk('), contains('"pose":"${l.pose}"')));
+      expect(tester.widget<Figure>(find.byType(Figure)).near, l.shot == 'close');
       if (l != talk.lines.last) await tap(line);
     }
     await tap(find.text('${talk.replies.first.say}'));
@@ -94,9 +96,8 @@ void main() {
     await tap(find.text('話を終える'));
     expect(shown(), allOf(contains('"kind":"home"'), contains('"land":"home","size":3,"season":"opening","eve":true')));
     await tap(find.text('練習'));
-    expect(shown(), allOf(contains('"kind":"practice"'), contains('"drill":"fore"')));
+    expect(shown(), 'stage.stop()'); // 練習は絵だけで見せる
     await tap(find.widgetWithText(InkWell, Practice.serve.label.ja));
-    expect(shown(), contains('"drill":"serve"'));
     await tap(find.byType(NextButton));
     expect(shown(), contains('"kind":"home"'));
     await tap(find.text('大会へ'));
@@ -127,6 +128,21 @@ void main() {
     }
     // 勝てば次の相手、負ければ結果の絵
     expect(shown(), s.run!.over ? 'stage.stop()' : contains('"kind":"versus"'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('絵の無い人との話は、せりふごとの身ぶりを 3D に送る', (tester) async {
+    tester.view
+      ..physicalSize = const Size(402, 874)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final s = Season(heroes.first, random: Random(5))..talk = talks.firstWhere((t) => t.who == Who.mother);
+    await tester.pumpWidget(TennisLifeApp(saved: s, save: (_) {}));
+    await tester.tap(find.byType(NextButton).first);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(Figure), findsNothing);
+    final said = calls.lastWhere((c) => !c.startsWith('stage.sound'));
+    expect(said, allOf(startsWith('stage.talk('), contains('"pose":"${s.talk!.lines.first.pose}"')));
     await tester.pumpWidget(const SizedBox());
   });
 }

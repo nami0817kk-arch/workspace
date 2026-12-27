@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'book_view.dart';
+import 'cast.dart';
 import 'game/data.dart';
 import 'game/match.dart';
 import 'game/season.dart';
@@ -22,7 +23,8 @@ class SendoffView extends StatelessWidget {
     return poster(
       key: const ValueKey('sendoff'),
       back: [
-        Backdrop({'kind': 'versus', 'surface': s.groundSurface.name, 'venue': sendoffVenue, 'foe': foe.id, 'style': foe.player.style.name, 'noa': back}, still: art(back ? 'rival' : 'home', alignment: const Alignment(0, -.6))),
+        Backdrop({'kind': 'versus', 'surface': s.groundSurface.name, 'venue': sendoffVenue, 'foe': foe.id, 'style': foe.player.style.name, 'noa': back, if (back) 'bare': true}, still: art(back ? 'court' : 'home', alignment: const Alignment(0, -.6))),
+        if (back) const Figure('noa'),
         shade(.3),
         sink(deepColor, .42, .7),
       ],
@@ -96,13 +98,13 @@ class _AfterViewState extends State<AfterView> {
     return poster(
       key: ValueKey('after$_step$_kin'),
       back: [
-        Backdrop({
+        ...heroAt({
           'kind': 'home',
           'surface': (booth || _after == After.academy ? Surface.hard : s.me.nation.home).name,
           'venue': booth ? {'land': 'city', 'size': 2, 'title': '', 'fans': false} : homeOf(ground, _step == 1 ? 4 : _step == 2 ? 10 : 5),
           'pose': 'stand',
           'mood': _step == 1 ? 'focus' : 'smile',
-        }, still: art(booth ? 'indoor' : 'line')),
+        }, art(booth ? 'indoor' : 'line')),
         shade(.2),
         sink(deepColor, .4, .74),
       ],
