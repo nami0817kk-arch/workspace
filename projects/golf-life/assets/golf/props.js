@@ -11,7 +11,7 @@ function shootFans() {
   const vis = scene.children.map(o => o.visible), fog = scene.fog, c = new T.OrthographicCamera(-.725, .725, 2.8, -.1, .1, 20), at = man.position.clone(), turn = man.rotation.y; scene.children.forEach(o => o.visible = o === man || !!o.isLight); scene.fog = null; man.visible = true;
   man.position.set(0, 60, 0); sun.target.position.set(0, 60, 0); sun.position.set(6, 72, 9); gl.setRenderTarget(fansRT); gl.setClearColor(0, 0); gl.clear(); gl.autoClear = false;
   for (let i = 0; i < FANS; i++) for (let up = 0; up < 2; up++) {
-    dress({ size: [1, .92, 1.02, .86, .97, .72, .95, 1][i], body: who[i % who.length], shirt: shirts[i], hair: hairs[i], hat: hats[i] }); man.rotation.y = -PI / 2 + (i % 3 - 1) * .35; react(!!up, up ? .8 + i * .07 : 0); face(up ? 'joy' : 'set');
+    dress({ size: [1, .92, 1.02, .86, .97, .72, .95, 1][i], body: who[i % who.length], shirt: shirts[i], hair: hairs[i], hat: hats[i] }); man.rotation.y = -PI / 2 + (i % 3 - 1) * .35; react(up ? 'jump' : 'droop', up ? .8 + i * .07 : 0); face(up ? 'joy' : 'set');
     c.position.set(0, 60, 8); c.lookAt(0, 60, 0); fansRT.viewport.set(i * 192, up * 384, 192, 384); fansRT.scissor.copy(fansRT.viewport); fansRT.scissorTest = true; gl.setRenderTarget(fansRT); gl.render(scene, c);
   }
   fansRT.viewport.set(0, 0, 192 * FANS, 768); fansRT.scissorTest = false; gl.autoClear = true; gl.setRenderTarget(null); scene.fog = fog; scene.children.forEach((o, i) => o.visible = vis[i]); man.position.copy(at); man.rotation.y = turn;
