@@ -1,0 +1,574 @@
+# 絵の点検表（python -m chiso.cli images。12-07）。絵を1枚ずつ見た人（画像を見る手伝い）が書く。
+# when＝その絵が出る場面の年・月か季節・場所（何度も使う絵は全部の場面。lines は絵が出る行で、look の shots と同じ 0 始まり）
+# seen＝絵に見えた物の一言（建物・服・道具・季節の物）　verdict＝場面の時代・季節・話題と合えば ok（合わなければ絵か look を直す）
+# season＝絵の花木・雪・服から分かる季節（春・夏・秋・冬。分からなければ なし。桜は春）　feet＝足元（屋外・素足か足袋・写っていない。
+# 屋内・板の間・縁側で草履や草鞋をはいて見えたら、どれも書かずに絵を直す。土間は屋外と書く）
+# sha256 は絵のファイル。絵を差し替えたら images を打ち直す（その絵の when 以外は空に戻る）。
+KAO.jpg:
+  when: 元日の朝（春）の江戸の町家。111行はまとめ（大晦日と元日の両方の話）
+  lines: 0,9,111
+  seen: 青空と瓦屋根、月代と髷の弱り顔の町人、後ろから詰め寄る男（月代を描き足した。髷）、火のともった丸提灯。右前の着物。字・電線なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6a5cc9fd3ddd25d67e019b9ee1eaee64f91bf9e04ff360cd0143c968f6bae78b
+TOBO.jpg:
+  when: 元日の朝（春）の江戸の戸口
+  lines: 0,104
+  seen: 明るい青空、火のともった白い丸提灯をはさむ男2人。左の取り立て人は月代を描き足した。奥に瓦と板壁の家。雨どいは切り落とし、ガラス窓は板で塗った。端にわずかな草
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a9ffe1a380abda0531a355bd2f9b07e9bfe628dcfd84be7049c33df8b58ebdff
+ASAM.jpg:
+  when: 元日の夜明け（春）の江戸の通り。37・39行（39は額の下地）は大晦日の夜明けを先に見せる所、118行は結び
+  lines: 1,37,39,102,105,118
+  seen: 薄青い夜明け、白壁の塀と瓦屋根の門、火のともった字の無い提灯の列、土の道。人・電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d2cc8e8da93d56385fe833c7a8e811a764e43c193a2841dfe8c97297cb293043
+UNARU.jpg:
+  when: 江戸の川柳の大晦日（冬）の長屋
+  lines: 2,56
+  seen: 布団をかぶり口を開けてうなる月代と髷の男、額に手をやる女房（後ろで丸めた髪。2つあった髷の上の1つを消した）、襖と障子。右の女は切り落とし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: be67b3004823ffbdf33be9de0b83e256a23c5f3db782719c45e3052696daf129
+HIBACHI.jpg:
+  when: 江戸の川柳の大晦日（冬）の長屋
+  lines: 2,57
+  seen: 綿入れの夫婦（月代と髷・日本髪）と幼い子が箱火鉢に手をかざす。鉄瓶、角行灯、板戸。女は白足袋。字・洋風の物なし。泣く赤ん坊ではない
+  season: 冬
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 174a6cc44da3630ec5eb3bc149b5456bc1e30f9b72556824f4e91c7e5b34636e
+TORI.jpg:
+  when: 大晦日（12月・冬）の夜、掛け取りの来た戸口。江戸の川柳と馬琴の家、29〜33・64行は西鶴の話
+  lines: 3,5,22,29,33,53,64
+  seen: 月代と髷の掛け取りが帳面と火のともった提灯を持ち、戸口で町人が頭に手をやる。枯れ枝、暗い町家。雨どいとガラスに見える窓は消した。帳面の字は読めない
+  season: 冬
+  feet: 写っていない
+  verdict: ok
+  sha256: 4dc8a129fc8b110c536eb7e96adba2a805965c5aef7322874b713f49d770cbae
+YORU.jpg:
+  when: 大晦日（12月・冬）の夜の江戸の通り。49行は宝永7年11月（冬）の江戸、27行は額の下地
+  lines: 4,26,27,49,89,110,112,113
+  seen: 両側の格子の町家、字の無い提灯と掛け行灯、遠くに後ろ姿の人、松。月と雨どいは消した。雪・電線なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: c5b449a9a3c94cd1014e40b34277e51dd48068a06de732d032b1cc30e7f7b1ad
+BAKI.jpg:
+  when: 天保2年12月（冬）の江戸、馬琴の家。日記を書く夜の想像
+  lines: 4,5,6,83,114,115,116
+  seen: 行灯のもとで和本に筆を入れる手と黒い着物（顔はあごだけ、髪は見えない）、薬だんす、薬研、畳。指は5本。字は読めない線
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6aed4cd8b0497a541ede54267cadea665b83f87c70171ac60db06601003cc1d6
+paintings/nezumi_board_bakin.jpg:
+  when: 馬琴（天保2年12月・冬の日記の書き手）の肖像。28行も馬琴の家の話
+  lines: 5,28
+  seen: 剃髪の老人の線描の肖像。見出しの字なし。出典の札は画面に出る
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 3f0125db99fe58a4ec23bb1cd9d5d6e809a1bd639a9b9c72cee693ffd3c7f2f9
+paintings/omisoka_kamado_rakujo.jpg:
+  when: 北斎『竈将軍勘略之巻』1800年ごろの本の合戦（年の暮れ・冬の話）
+  lines: 7,95
+  seen: 鎧の大将と提灯、川へ落ちる人、戦う2人。原本の版の字だけ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5b45b9286af15c460a9c1b1d69a121d2c1aafb35fa928d7eb5c8383dc8366e62
+ASAHI.jpg:
+  when: 大晦日が明けた元日の朝（春）の町の屋根。60行は西鶴の堺の話の夜明け
+  lines: 8,60,98,100,103,109,117
+  seen: 朝もやと朝日、板葺きと瓦の屋根、大屋根。煙突のように見えた塔2つは消した。人・電柱・緑なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: f4937dd49661a87535de237166f5ba1dd4ad36834c2b729519a3bb2dd62572cd
+CHO.jpg:
+  when: 掛け売りの帳面の話（大晦日・冬の夜。西鶴の話と江戸の絵本）
+  lines: 10,41,45,55
+  seen: 行灯のそばの机に帳面・そろばん・筆・硯。人なし。帳面の字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 0fa6bb6ab718b257f22684fec760eeb6d957b592112833341a19b0bfee07fed8
+paintings/omisoka_shiji_shiwasu.jpg:
+  when: 山東京伝『四時交加』1798年の十二月（冬）の江戸の町
+  lines: 11,30,91
+  seen: 帳面を見る男、荷を負う男、頭巾の人、女、笠の人。帳面の男が掛け取りとは本に書いていない（見立て）
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 138e4cdd51641da33f2abc6b78d0cee74498fcd85724dc2783b89490199f8fea
+CHOBA.jpg:
+  when: 節季の払いと帳面の話。12行は江戸、31・32行（32は額の下地）は西鶴の話、52行は宝永7年11月（冬）の話のあと、82行は図の下地
+  lines: 12,31,32,52,82
+  seen: 暗い帳場の机に積んだ帳面、そろばん、紐に通した銭、棚の包み。左端に人の袖がわずか。窓は切り落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b29e5314076fe52c14465c022e5812144575ada0d91c6133f6e5aee3088c0639
+OSAKA.jpg:
+  when: ふだんの江戸時代の大坂（季節の話ではない）
+  lines: 13,23
+  seen: 堂島の米市場。俵、手を上げる町人、舟、瓦屋根。遠くの細い柱は消した。俵の字は読めない。草履の人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 07df988f309b09ddba7dbb7693795d6fb307153de2caed420ba83e25d66d3a07
+NIHON.jpg:
+  when: 盆から年の暮れまでのふだんの江戸（季節の話ではない）
+  lines: '14'
+  seen: 木の橋を渡る大勢の人、俵を積んだ舟、白壁の蔵と町家。煙突と四角い建物の並ぶ地平線は切り落とした。図の下地になる
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d11eb178e8298160b131f0a8f4627c0a3daba3e74f1e72e279cf55c364551a11
+BKS.jpg:
+  when: 西鶴の本の話と、62行は堺の家の大晦日（冬）の夜。81行は図の下地
+  lines: 15,62,81
+  seen: 行灯、文机に積んだ和綴じの本と開いた一冊、傷んだ畳。人なし。字は読めない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 03860a65b7603809f2ba8cb1e5707224e5ad742d49a31d18692053a9751262ad
+HON.jpg:
+  when: 江戸の本の中身の話（1692年と1764年の本）
+  lines: 16,90
+  seen: 木の机に開いた和本、巻紙、硯、筆、障子。字はくずし字ふうで読めない。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 994b2961282bf241da88642c9626ab5e7f1105eb8f1b687395c3bf0e2378b7ba
+paintings/omisoka_munasanyo_ichi.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、魚の市。17行は話の舞台が京・大坂・堺と言う所で、市の場面は話の中身と食い違わない
+  lines: '17'
+  seen: 鯛・蛸・大きな魚を並べた市、月代と髷の商人、籠を持つ女。後の持ち主の書き込みは消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 0ade43eb3d6f5d19cf5ca766facc9eb16667d0d0ef874914de93bbc9df41b056
+paintings/omisoka_munasanyo_toiya.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、大坂の問屋の店先。18行の代金を取りに来る人と、38行の西鶴の掛け取り
+  lines: 18,38
+  seen: 店の者がそろばんと天秤と帳面、門松の並ぶ店先に帳面を持つ男たち。後の持ち主の書き込み（尾籠な言葉）は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 8d3d5d0ccc7170be83dc58761be02b9e496e9dcaa03f628fe3eb440b9e942fe4
+KOME.jpg:
+  when: 西鶴の話の大晦日（冬）の米屋。19行は額の下地
+  lines: 18,19
+  seen: 米俵と桶の白米、枡、板の間の店先。人・ガラスなし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e1c9da2eeb99d0779dd3f8d71c081622ea1e669973e61df1630b76071f6faa66
+paintings/omisoka_munasanyo_nagaya.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、貧しい長屋の話
+  lines: '19'
+  seen: 外でもみ合う男女と止める人、地面に長刀の鞘、家の中で着物を扱う男。書き込みなし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5e99cbed5bcdbd6ddc33f6ca0f584344ae88473250b10bfe0a7bada051e025b2
+HEYA.jpg:
+  when: 西鶴の話の大晦日（冬）の夜の貧しい長屋・堺の家の中
+  lines: 20,59
+  seen: 土間のかまどと水がめ、畳の一間、行灯、青い夜の障子。人なし。洋風の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: aea444b2dc260822994993cd2752cd6cd598e200f045ab16b5323bf5a79d49fe
+ROJI.jpg:
+  when: 西鶴の話の大晦日（冬）の夜の路地。59行は小僧の語る松林ではなく、帰ってきた夜の町
+  lines: 20,59,92
+  seen: 暗い裏長屋の木戸と路地、板屋根。人・灯・雪なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: ac146fc5aaef5218c01749402af5ad4e2a70a7049090555bb0f34a15401dc333
+SHICHI.jpg:
+  when: 西鶴の話の年の暮れ（冬）の質屋
+  lines: '21'
+  seen: つぎの当たった着物の男が包みを差し出し、年配の番頭が受け取る。2人とも月代と髷。紺ののれん、そろばん。傘や茶釜ではなく布の包み。足は写っていない
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 6645552818b5dca03d80bba5836dac9ae0956a8f650bb7667a9a917caf3da945
+SAKANA.jpg:
+  when: ふだんの大坂の魚の市場のあたり（節季の話）
+  lines: '24'
+  seen: 川岸の魚屋の店先、鯛・貝・うなぎの桶、天秤ばかり、後ろ姿の人、木の橋。橋の上の馬車は消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 5e21c662db76a20f9bfaaef3bada027f13bcb38bcb3a109a2c802e17a57f7fa7
+FUDA.jpg:
+  when: 大坂の獄門板の話（節季。季節は言わない）
+  lines: '24'
+  seen: 字の書かれた木の札2枚を掲げた屋根つきの掲示場と柵、下に人の頭。獄門板そのものではなく高札場の絵。刀を差した人と緑の木は切り落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d5a9edb7c1347e866f4d296e28f73c4b33aa2c81136feb360b8146dfebe3dbf7
+NAGS.jpg:
+  when: 1692年ごろの長崎（節季の話）
+  lines: '25'
+  seen: 湾の中の出島と橋、オランダの帆船、瓦屋根の町、山の常緑。蒸気船・電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: c46dadc273b9de05f96bad521ba9604c576e94f3f2086fc0e34b206e5d5593ac
+paintings/omisoka_munasanyo_nagasaki.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、長崎の餅つきの場面。25行の長崎の話と合う
+  lines: '25'
+  seen: 座敷で餅をのす女2人と、頭巾の女。書き込みなし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 5dd8cfd8fa18787a58d07d917d70cd6e93bccb9aa8fff462ef973f13fe48e071
+paintings/omisoka_munasanyo_edo.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、江戸の話の巻の挿絵。26行と町は合うが、買い物の場面ではなく、歳暮らしい鴨と荷を運ぶ武家の列
+  lines: '26'
+  seen: 松の下を走る羽織の男4人、馬上の裃の武士、鴨を担ぐ男たち。後の書き込みは消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 63859c9c49e561f9acdcd3624b82989b9e1ba3c206eeb8765b39e55cb71a8b57
+paintings/sakoku_edo_surugacho_hiroshige.jpg:
+  when: 江戸の駿河町の越後屋（季節の話ではない）
+  lines: '27'
+  seen: 広重の錦絵。両側に三井の印ののれん、大勢の客、富士。語りの店と同じ場所
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 976ccbbf83242ce4e0fb9e5a677ddac7bbe961ec5114bbc45d0f9037e9749c24
+GOFU.jpg:
+  when: 江戸の呉服の大店（季節の話ではない）。28行は額の下地
+  lines: 27,28
+  seen: 反物を広げる店の者と客（月代と髷・素足）、畳の店、軒ののれん、外に荷車。遠くの塔と細い柱は消した
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: e2384d7e0ce6eb99b2a44c695d3fa946b21facc9629cdfec5daf45d4d418ec80
+paintings/omisoka_munasanyo_mochibana.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、餅花の話。左上に天井の餅花、上がり口に腰をかける男と供がいて、32・39行の語りとそろう
+  lines: 32,39
+  seen: 座敷に座る主人、縁に腰をかけた男（屋外から足を下ろす）、荷を負う供、左端に女、左上に餅花。後の書き込みは消した
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 6cbfc4467ac3adcb441f4dae4a5d81582e387786c1f04b55d340e67d6122c879
+YAMI.jpg:
+  when: 西鶴の話の大晦日（冬）の夜の、上方の商家の通り。69行は奈良の静かな夜として
+  lines: 34,47,58,69
+  seen: 灯の無い夜の瓦屋根の町家、虫籠窓、白壁の土蔵。雨どいの縦の管は消し、暗くした。人・電灯なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 5dd0fb4907fc5694b2da1640d6ecf5b8ffbace53359c267b4b8d8a0b681e9858
+SENRYU.jpg:
+  when: 川柳を楽しむ江戸の町人（季節の話ではない）。71行は狂歌の話
+  lines: 35,56,71
+  seen: 夜の座敷で行灯を囲み、短冊を手に笑う月代と髷の町人5人。素足。硯・湯のみ・煙草盆。字は読めない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 2fac08bcf79ac41486083ef592b578a54cabbc81a8523a84e891bdf0966770a2
+paintings/omisoka_hayawaza_1802.jpg:
+  when: 山東京伝『早業七人前』の大晦日（冬）の江戸の場面。語りが読むその絵
+  lines: 36,54,55
+  seen: 「酒屋」「肴」の提灯を前に、頭へ手をやる男と掛け取り2人。原本の版の字だけで、書き込みは見えない
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 7383490de10135b64f143707c078fcad11f965d45dfe08d5ce0cf4de3940f3a5
+ZENI.jpg:
+  when: 払う銀と銭の話。40・61・93行は西鶴の大晦日（冬）、87行は天保2年12月（冬）
+  lines: 40,61,87,93
+  seen: 木の盆に縄で束ねた穴あき銭、銀の粒、小判1枚。障子。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d196e0f740dcfe8b10e9e316d3ccec3f2ae1b52eb809412a23ceaca525e9136f
+KYO.jpg:
+  when: 西鶴の話の大晦日（冬）の京都の町
+  lines: 42,46
+  seen: 夕闇の細い通りと町家、のれん、笠の人、ほうきを持つ人、遠くに寺の屋根。雨どいを消し、暗くし、緑を抜いた
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 98c0259732b96ccfa799163823319b65fe030917e99c08d25bd8b270eea6282c
+DAIKU.jpg:
+  when: 西鶴の話の大晦日（冬）に来る材木屋の若者の、ふだんの仕事場の想像。念仏の場面ではない
+  lines: '43'
+  seen: 材木を削る大工4人、鉢巻き、股引。手前の2人に月代を描き足した。かんな・のみ・木づち。電動の物なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 2204a27f28a034f77e84cb0af6d169de93ab57d6ae9d64fc20c828e764ca6e86
+paintings/omisoka_munasanyo_hashira.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、大槌で門口を打つ若者。44〜46行の京都の話と合う
+  lines: 44,45,46
+  seen: 大槌を振り上げる若者、驚く夫婦、門松、右に道を行く物売りと女。後の書き込みは消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e2ad061b4abba4c1f6ed17d1ff183732289bb992611eb949bdf8c46e71471e0b
+GATE.jpg:
+  when: 江戸の奉行所。宝永7年11月（冬）・享保4年11月（冬）・享保5年2月（春）
+  lines: 48,74,75,79
+  seen: 曇り空、瓦屋根の長屋門、二本差しに十手の武士の後ろ姿（草履）、奥に人。わずかな草。桜・雪なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: e9af34d08ae1b668632347d31efe640261782b3b724bf07c7ff0c7ca26b7f1b6
+SHIRA.jpg:
+  when: 宝永7年11月（冬）の江戸の奉行所
+  lines: '50'
+  seen: 白い砂利にむしろを敷いて座る縄の男の後ろ姿（髷）、奥の板の間に裃の役人。昼の光
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: f754841e8760b3b6f38baea8b8963a95567aa90b7da125d564e509f5f7a30493
+KAWA.jpg:
+  when: 宝永7年11月（冬）の江戸の川
+  lines: '51'
+  seen: もやの川に小舟と遠くの帆船、薄暗い空。手前の釣り人と、下の端のサインに似た跡は切り落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 7c4ce70f61396b497e182b7271c7efbdbdc1f9c09a4ae2efdd848dec90c377a4
+SHIMA.jpg:
+  when: 宝永7年11月（冬）より後の、三宅島へ流される船出の想像
+  lines: '51'
+  seen: 霧の港、沖の和船、小舟に乗る人たち、岸で提灯を持つ男（月代と髷・草履）、板の小屋
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: f8b4be9976cac5c9e5b86d1466bd9da23e04e995dd558968c86f12a4059e9a5c
+paintings/omisoka_munasanyo_fune.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、12月29日の夜の下り船。63・65行と合う
+  lines: 63,65
+  seen: 川を下る船の客と船頭、橋、城の櫓、水車。書き込みなし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 9edf39c23d182a5ec99a6ab2b91a9dc307044d20c460ed489c6342e324a4a015
+TERA.jpg:
+  when: 西鶴の話の大晦日（冬）の夜の寺
+  lines: 66,68
+  seen: 厨子の仏像、ろうそく2本、香炉の煙。左の明るい障子は切り落とした。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: a3fc212058f15497de15f15109abfebc592376567cdd17f5fe52432ff1ecf979
+paintings/omisoka_munasanyo_kane.jpg:
+  when: 西鶴『世間胸算用』1692年の話の挿絵。大晦日・年の暮れ（冬）、寺の話。太鼓とかねをたたいて捜し回る人々で67行と合う
+  lines: '67'
+  seen: 提灯、太鼓、かねを持つ男たち、松と柳。後の書き込みは消した
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: fd88d483af614f218ba6fa433730a4bee0bf6891b00d80f41797992669047b27
+NEMU.jpg:
+  when: 西鶴の話の大晦日（冬）の夜の家の中
+  lines: '70'
+  seen: 行灯のそばで箱枕に伏せて寝る男（月代を描き足した。髷）、掛け布団、盆の徳利と湯のみ。右端の履き物は切り落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: d5111028231084ca88c80b9c35e88c23cbb649e72536e8d0d79028eae3b80b14
+YOSE.jpg:
+  when: 落語の話（季節の話ではない）。大正の速記だが、絵は江戸の寄席
+  lines: 71,72
+  seen: 高座で扇子を持つ芸人（月代と髷）、着物の客、行灯。洋風の物なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: cff0a6ba8c60aa2ed54e4a7d1f1bc82425933a99adb31018fe722e273c295650
+ZENI2.jpg:
+  when: つけの話のまとめ（季節の話ではない）。106行は図の下地
+  lines: 73,106
+  seen: 木の盆に束ねた銭、四角い銀、小判1枚、帳面と筆。人なし
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 18adddc8c423507bc2816d78a48bd6c8715edf4b2ef98d80847b4f34b8a4ed5a
+YAKU.jpg:
+  when: 江戸の役所。享保4年11月（冬）
+  lines: 76,77,111
+  seen: 無地の裃の年配の役人3人、白い足袋、文机に書付と帳面、障子。季節の物・紋なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: c93bfff5aad423f19ee38c656ce7b05b67e7a86136033b132e84402e59376390
+KUMI.jpg:
+  when: 町人どうしの話し合い。享保4年11月（冬）と天保2年12月（冬）の江戸
+  lines: 78,88
+  seen: 畳に座る月代と髷の町人5人、1枚の書付、障子、左に箱火鉢。右の戸の外の緑は切り落とした
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: aa7c1e33096c5e886699ae2493bfdf08fedcb39e9f369fafdea8c0d69e45aa19
+YAKU2.jpg:
+  when: 江戸の役所。享保5年2月（春）と享保14年の暮れ（冬）
+  lines: 79,80
+  seen: 青い裃の役人4人が書付と帳面を囲む。月代と髷、障子、墨の山水の襖。花・火鉢なし
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: dc388e06f63b099f2b3b1b34a238e620da38df2fbc5c22a89fcd14e1ec8425e0
+KOYA.jpg:
+  when: 天保2年12月（冬）の江戸、馬琴の家と保証人の想像
+  lines: 84,86
+  seen: 板の間に手をつく男（素足・月代と髷）、上座に剃髪の主人と若い男。主人の髷・刀と、庭の緑は消した。主人は60代より若く見えるが小さい
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: b97c947ddd8a0a4b37120bb6f321ef68c66e09c16d70c704b4b18c044accf063
+BYO.jpg:
+  when: 天保2年12月（冬）の、病気と聞いていた母の想像
+  lines: '85'
+  seen: 夜、床の女のそばで看病する日本髪の女（素足）、薬の包み、土瓶、行灯
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 271caf3f8758699b8d087ded6b499a9e9db2bb30f7d6159d32031e4a96b20141
+YOMU.jpg:
+  when: 1800年ごろの江戸の絵本をめくる想像（季節の話ではない）
+  lines: '94'
+  seen: 行灯のそばで、合戦の挿絵のある和本をめくる年配の両手。指は正常。字は読めない。絵は竈将軍の頁ではない（すぐ後に本物の頁）
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: c8e620bf6af30bac2430a4498f96d7769e2c2fbf395e3cd7afb1b75c87919d2b
+paintings/omisoka_kamado_chochin.jpg:
+  when: 北斎『竈将軍勘略之巻』1800年ごろの本の合戦（年の暮れ・冬の話）
+  lines: 94,95
+  seen: 店の外に弓張提灯の借金取りの群れ。原本の版の字だけ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 92cc6ad8ae9b30c9eafee2670c4e08bf23e91143a8a44ae1d85fa81c4023ee39
+paintings/omisoka_kamado_tatakai.jpg:
+  when: 北斎『竈将軍勘略之巻』1800年ごろの本の合戦（年の暮れ・冬の話）
+  lines: '96'
+  seen: 棒を振り上げる男と倒れる借金取り、組み合う鎧の男。原本の版の字だけ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: d68e36c077365c74341249c9225ab623c4d10d989e5c53db79960e29fcfcc6a7
+paintings/omisoka_kamado_kosan.jpg:
+  when: 北斎『竈将軍勘略之巻』1800年ごろの本の合戦の終わり
+  lines: '97'
+  seen: 弓を引く男と、重なって倒れ手を上げる借金取り。原本の版の字だけ
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 2020073d73787d042f396eeb231ee72d8021506b518b7bae4b8493d03c459016
+paintings/omisoka_kamado_kojin.jpg:
+  when: 北斎『竈将軍勘略之巻』1800年ごろの本の結び
+  lines: '97'
+  seen: 光を放つ、かまどの神と、座る男女2組。語りの神の場面と合う
+  season: なし
+  feet: 素足か足袋
+  verdict: ok
+  sha256: 43a1b4f3285cc5ba4c003193cd896d2b51ace28a1c2cc804e6707b64644256b5
+paintings/omisoka_shiji_reisha.jpg:
+  when: 山東京伝『四時交加』1798年の正月（春）の江戸の町
+  lines: 99,108,111
+  seen: 裃の後ろ姿の男と供、烏帽子の男、頭巾の人、植木売り。汚れは少し
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: ddc235669a58b20d8ca53ac52771ae8f38d492c8a778858b0f372c8b509ff321
+paintings/omisoka_shiji_sekizoro.jpg:
+  when: 山東京伝『四時交加』1798年の十二月（冬）の江戸の町
+  lines: '101'
+  seen: 門松の松を担ぐ男、扇を売る人、草の笠をかぶった節季候、笠の人
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 7bb65cc53758b5e0049db105afc964520d302255b6a3187aa793e636bef797e1
+paintings/omisoka_shiji_torioi.jpg:
+  when: 山東京伝『四時交加』1798年の正月（春）の江戸の町
+  lines: '101'
+  seen: 三味線を弾く編笠の鳥追い、駕籠かき、女たち。右の頁に刷りの薄い所
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: 47bb89c31eefeb3c90ca7528ca6ff1f05d47ffd9266a7d1d42f241c26404586d
+FUDE.jpg:
+  when: 天保2年12月（冬）の大晦日の江戸、馬琴の家の昼の想像
+  lines: 107,112
+  seen: 和本に筆を入れる手と袖、硯、水滴、文鎮、和本の束。指は正常。字は読めない線。裃と庭の緑は切り落とした
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 24c2a2d729237ad14531996f38e885813d4cfaaa1d4effe7585be973f6b0a351
+ZEN.jpg:
+  when: 天保2年12月30日（冬）の夜の飯田町、清右衛門の家の想像
+  lines: '113'
+  seen: 膳に椀2つと小皿、はさんで座る2人のひざと手。顔なし。そばとは分からないが食い違う物は無い
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e4895d2b07c9bceff1e7f69dbf78f1e759bc90aa724cf435d3f15cf23f0a28f8
+paintings/omisoka_kazan_chinzan_1854.jpg:
+  when: 渡辺崋山の肖像（天保2年12月・冬の日記に出る人）
+  lines: '115'
+  seen: 月代と髷、灰色の羽織の崋山。椿椿山の1854年の絵。下に表装の布
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 91c6f86b7a472de462ad2bf0730bdf1662b8443a39f148ad9469185a1e94210e
+CEND.jpg:
+  when: 終了画面（季節の話ではない）
+  lines: ''
+  seen: 夕焼けの裏長屋、右は無地の余白。人・字・電柱なし
+  season: なし
+  feet: 屋外
+  verdict: ok
+  sha256: b429163c06d8c47c1e0a221496c5068e289b7e72f6bf17aba780a1bcc1890a7d
+paintings/omisoka_oboe_1719.jpg:
+  when: 享保4年11月（冬）の覚え書きの写本の頁
+  lines: '77'
+  seen: 「享保四亥年十一月」「覚」で始まるくずし字の頁。赤枠は「人々相対之上之事」の行
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: e8f5d13660ada12b5f0f9fb4789d2dc10b1c07620ba23277e1f47ae21b9de825
+paintings/omisoka_shiji_1798.jpg:
+  when: 山東京伝『四時交加』1798年、正月（春）の文の頁
+  lines: '100'
+  seen: くずし字の見開き。赤枠に「かけ乞は礼者と変じ」
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: b40d4dfc17b257b74004e35f9b68269fe3d948af9e47c61da0844f0af870b7f5
+paintings/omisoka_yanagidaru5.jpg:
+  when: 『誹風柳多留』五篇（1770年）の句の活字本の頁
+  lines: 102,105
+  seen: 右から並ぶ句。左端に「懸取のとぼして来るで春でなし」、中ほどに「かけ乞も二三町ほど春をふみ」
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 97e9c1b4cb50a595f97c9b6c68ff913adfd3ac3a8270c16cf21e91078b186ff2
+paintings/omisoka_bakin_1231.jpg:
+  when: 馬琴日記、天保2年12月30日（冬）の活字本の頁
+  lines: '114'
+  seen: 「渡邊登…水滸傳代金取ニ不来」の行と、結びの「歓ふへく賀すへし」
+  season: なし
+  feet: 写っていない
+  verdict: ok
+  sha256: 62cf01a207ee34ad032ecadeef9f4b26c8d2834036b5bf5c20bfa82bf100b481

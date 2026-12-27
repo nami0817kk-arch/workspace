@@ -1,0 +1,287 @@
+# 物語型の本編（横 16:9）の見た目：もしも柴田勝家が賤ヶ岳で秀吉に勝っていたら、どうなった？（scripts/katsuie-if-story.yaml）。chiso/storymain.py が読む。
+# 12-27 前半担当（katsuie1）が作ったひな形（12/31 19:00 公開予定）。iga_if_main_look.yaml を写した。台本の行の番号（0 始まり、全140行）で並べてある。
+# chapters・references・parts・credits の下書きは前半担当、ai・shots・focus・fx・stills は後半担当（まだ無い）。絵の案 N1〜N13・M1・M2・END は台本の頭のコメント。
+#   季節（旧暦）：3月＝春（越前の山は雪＝15〜18行）、4月＝夏（青葉。5〜80行・106〜120行）、10月・12月・正月＝冬（83〜91行）、2月＝春（105・112行）。
+#   もしも（71行・95行・121行「ここからが、もしもです」より後ろ＝72〜80・96〜101・122〜128・135）は M（金色のセピア）を主に出す。M は史実の行に使わない。
+#   勝家の旗は無地。馬印の金の御幣だけは記録にある（太閤記・秀吉事記）。北ノ庄の天守・安土の天主は描かない（133行・90行）。お市・七本槍の絵は使わない。
+script: scripts/katsuie-if-story.yaml
+out: katsuie_if_story_main
+art_dir: out/story/katsuie_if/main
+main_art_dir: out/story/katsuie_if/main
+ai_disclosure: 画面の人物と風景の絵の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物も、AIによる想像図です。
+chapters:
+  0: {label: 序章 勝ったら、すぐに都へ上る, now: null, dates: {1: 天正11年4月6日, 5: 天正11年4月20日, 10: null, 11: 天正11年4月21日, 13: null}}
+  1: {label: 第1章 勝家は、どこまで勝っていたのか, now: null, dates: {15: 天正11年3月4日, 19: 天正11年3月17日, 20: 天正11年4月6日, 21: 天正11年4月, 22: 天正11年4月16日, 23: 天正11年4月20日, 26: 天正11年4月, 28: 天正11年4月22日, 31: 天正11年4月23日, 33: null}}
+  2: {label: 第2章 なぜ、1日でひっくり返ったのか, now: 天正11年4月20日, dates: {40: null, 42: 天正11年4月20日, 48: 天正11年4月21日, 54: 天正11年5月12日, 55: null, 60: 天正11年5月15日, 63: null}}
+  3: {label: 分岐1 盛政が、その日のうちに戻っていたら, now: null, dates: {67: 天正11年4月20日, 70: 天正11年4月6日, 71: null}}
+  4: {label: 分岐2 織田家の主は、だれになるのか, now: null, dates: {82: 天正10年, 83: 天正10年10月6日, 89: 天正10年12月, 90: 天正11年1月17日, 91: 天正11年, 93: 天正11年5月2日, 94: 天正12年, 95: null}}
+  5: {label: 分岐3 将軍は、都へ戻るのか, now: null, dates: {104: null, 105: 天正11年2月13日, 106: 天正11年3月4日, 107: 天正11年4月6日, 110: 天正11年4月20日, 112: 天正11年2月14日, 113: null, 115: 天正11年4月22日, 116: null, 117: 天正11年4月29日, 118: 天正11年3月4日, 119: null, 120: 天正11年5月8日, 121: null}}
+  6: {label: まとめ もしも勝家が賤ヶ岳で勝っていたら, now: 天正11年4月, dates: {133: 天正11年4月24日, 134: null, 136: 1588年, 138: null}}
+references:
+  - 東京大学史料編纂所『大日本史料 第11編之2』（1928）
+  - 東京大学史料編纂所『大日本史料 第11編之3』（1930）
+  - 東京大学史料編纂所『大日本史料 第11編之4』（1932）
+  - 小学館『日本大百科全書(ニッポニカ)』・小学館『精選版 日本国語大辞典』・小学館『デジタル大辞泉』・平凡社『改訂新版 世界大百科事典』・講談社『デジタル版 日本人名大辞典+Plus』・ブリタニカ・ジャパン『ブリタニカ国際大百科事典 小項目事典』・山川出版社『山川 日本史小辞典 改訂新版』
+no_tag_from: 138
+parts:
+  # 序章：本人の手紙（行2）と毛利の相談（行9）
+  - {type: quote, from: 2, to: 2, label: 史料, text: 此面本意ニ於申付者／即可令上洛, source: 柴田勝家の手紙 天正11年4月6日 毛利輝元あて（『大日本史料 第11編之3』）}
+  - {type: quote, from: 9, to: 9, label: 史料, text: 両方之強弱不知間／両方かけ候て／見合可然候, source: 毛利家文書 天正11年4月20日（『大日本史料 第11編之4』）}
+  # 第1章
+  - {type: quote, from: 27, to: 27, label: 史料, text: 人数六百余損／城四ツ柴田方へ取, source: 多聞院日記 天正11年4月22日条（『大日本史料 第11編之4』）}
+  - {type: quote, from: 31, to: 31, label: 史料, text: 不日ニ筑前守／可破軍段眼前, source: 織田信孝の手紙 天正11年4月23日（『大日本史料 第11編之4』）}
+  # 第2章
+  - {type: quote, from: 37, to: 37, label: 史料, text: 他国へ出候而／中切之軍／大事の物にて候, source: 浄信寺文書（『大日本史料 第11編之4』）}
+  - {type: versus3, from: 47, to: 47, every: 3, items: [[柴田退治, 申の刻（4時ごろ）], [太閤記, 未の刻（2時ごろ）]]}
+  - {type: quote, from: 52, to: 52, label: 史料, text: 佐久間殿をも不請待／さつと引返し, source: 江州余吾庄合戦覚書（『大日本史料 第11編之4』）}
+  - {type: quote, from: 61, to: 61, label: 史料, text: 三度まて鑓を合…／自卯刻未刻迄切合…／勝負不相着候事, source: 羽柴秀吉の手紙 天正11年5月15日（『大日本史料 第11編之4』）}
+  # 分岐2
+  - {type: quote, from: 87, to: 87, label: 史料, text: 結句友喰ニテ相果シ／人之国ニナスヘキ哉, source: 柴田勝家の覚書 天正10年10月6日（『大日本史料 第11編之2』）}
+  # 分岐3
+  - {type: quote, from: 107, to: 107, label: 史料, text: 於油断者 忽可為後悔／当家再興此時, source: 足利義昭の手紙 天正11年4月6日（『大日本史料 第11編之3』）}
+  - {type: quote, from: 109, to: 109, label: 史料, text: 其以後御出勢も／不入儀候, source: 柴田勝家の手紙 天正11年4月6日（『大日本史料 第11編之3』）}
+  # まとめ
+  - {type: quote, from: 132, to: 132, label: 史料, text: 日本之治／此時候, source: 羽柴秀吉の手紙 天正11年5月15日（『大日本史料 第11編之4』）}
+credits: {paintings/hidenaga_shizugatake_screen_1.jpg: 《賤ヶ岳合戦図屏風》江戸時代, paintings/hidenaga_shizugatake_screen_2.jpg: 《賤ヶ岳合戦図屏風》江戸時代,
+  paintings/oichi_katsuie_portrait.jpg: 《柴田勝家像》桃山〜江戸初期, paintings/nobunaga_yoshiaki_portrait.jpg: 《足利義昭像》江戸時代の写し, paintings/hidenaga_mori_terumoto.jpg: 《毛利輝元像》江戸時代初め,
+  paintings/hideyoshi_kiyosu_sanboshi_ehon_taikoki.jpg: 岡田玉山『絵本太閤記』の挿絵（1797〜1802年）, paintings/toshiie_portrait_toshiie_1.jpg: 《前田利家像》江戸時代,
+  paintings/mitsunari_uesugi_kagekatsu_armor.jpg: 《上杉景勝像》17世紀（米沢市上杉博物館蔵）, paintings/chosen_hideyoshi_portrait_a.jpg: 《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ,
+  paintings/ieyasu_portrait_toshodaigongen.jpg: 《徳川家康像》（伝 狩野探幽）17世紀, paintings/azuchi_nobukatsu.jpg: 《織田信雄像》, paintings/kanbei_ukon_yoshiiku.jpg: 落合芳幾《太平記英勇伝 高山右近友祥》1867年, paintings/oichi_sakuma_morimasa_yoshiiku.jpg: 落合芳幾《太平記英勇伝 佐久間玄蕃盛政》1867年,
+  paintings/toshiie_portrait_sassa_narimasa.jpg: 落合芳幾《太平記英勇伝 佐々陸奥守成政》1867年, paintings/toshiie_portrait_hori_hidemasa.jpg: 落合芳幾《太平記英勇伝 堀久太郎秀政》1867年,
+  paintings/hidenaga_komaki_nagakute_screen.jpg: 《小牧長久手合戦図屏風》18世紀（豊田市郷土資料館）}
+ai:
+  T1: {scene: 天正11年旧暦4月20日（夏）の昼、余呉湖のほとりで燃える砦を背に、叫ぶ柴田勝家の顔（想像、60歳前後・黒く濃いひげ）（FLUX、サムネの元絵 B5_1。横の髪を描き足した）, pan: h, crops: {wide: [1.10, 0.5, 0.40], right: [1.18, 0.62, 0.5], face: [1.32, 0.72, 0.40]}}
+  T2: {scene: 天正11年旧暦4月20日（夏）、煙を上げる大岩山の砦（想像、人物なし。T1 の左を寄せて切り出し）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M10: {scene: もしもの場面（金色のセピア）。煙を上げる砦（T2 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N01: {scene: 天正11年旧暦4月6日（夏）、白い陣幕の前の机で、白紙の巻紙に手紙を書く柴田勝家（想像、60歳前後・黒く濃いひげ）（FLUX。背景の陣幕は shimazuif R01（Gemini）に差し替え）, pan: h, crops: {wide: [1.06, 0.5, 0.05], left: [1.30, 0.42, 0.15], right: [1.18, 0.62, 0.5], face: [1.32, 0.5, 0.08]}}
+  N02: {scene: 城の一室（障子）で、手紙を手にする柴田勝家（想像、60歳前後・黒く濃いひげ、焦げ茶の小袖・素足）（FLUX。ガラス窓に見えた所を障子に直した）, pan: h, crops: {wide: [1.06, 0.5, 0.05], left: [1.30, 0.5, 0.15], right: [1.18, 0.62, 0.5], face: [1.32, 0.48, 0.10]}}
+  N04: {scene: 天正11年旧暦3月（春）、越前の山道。深い雪を木の鋤で割って道を開け、馬を引く兵の列（想像）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  N05: {scene: 天正11年旧暦4月20日（夏）、白い陣幕の前に座る黒い具足の佐久間盛政（想像、30歳。総髪を後ろで束ねた髪。流用 dosanif D04、Gemini）, pan: h, crops: {wide: [1.08, 0.5, 0.15], left: [1.18, 0.4, 0.2], right: [1.18, 0.62, 0.3], face: [1.32, 0.42, 0.08]}}
+  N08: {scene: 天正11年旧暦4月20日（夏）の夕暮れ、美濃の街道を、松明の兵の列の先頭で馬を急がせる秀吉（想像・顔は影）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.32, 0.66, 0.52]}}
+  N09: {scene: 同じ夜、街道の村で釜の米を炊き、握って盆に並べる村人（想像）（FLUX）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R01: {scene: 広間で書き付けを囲んで話し合う年配の武士4人（毛利の重臣の相談の想像。素足・刀なし。流用 hideyoshi10-if G02、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R02: {scene: 夏の夕暮れの丘、陣幕と篝火の中で図を囲む武士たち（流用 mitsuhide-yamazaki-if G09、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R05: {scene: 長い槍でぶつかり合う足軽の列（流用 azaiif C03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R06: {scene: 天正10年旧暦6月2日（夏）の夜明け前、軍勢に囲まれた京の寺（本能寺の想像。流用 nobumap G02b、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R07: {scene: 夜、行灯の下で巻紙に手紙を書く手元（流用 azaiif MT4、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R08: {scene: 文机に向かう公家の後ろ姿（吉田兼見の想像。流用 yoshiteruif KUG、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R09: {scene: ろうそくの灯の下で、和綴じの帳面に書き付ける手元（奈良の僧の日記の想像。流用 hideyoshi10-if R08、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R11: {scene: 川に臨む山城とふもとの町（岐阜の想像。天守なし。流用 dosanif D05、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R12: {scene: 木立の中の寺の本堂（木之本の浄信寺の想像。流用 azaiif T04、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R13: {scene: 行灯の下で、江戸時代の和本をめくる手（流用 hideyoshi10-if R10、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R14: {scene: 文机で手紙を書く宣教師（フロイスの想像。流用 yoshiteruif FRO、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R15: {scene: 夜の山道を進む松明の長い列（流用 azaiif K11、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R16: {scene: 夏の濃い緑の山あいを引いていく軍勢の長い列（遠景・無地の旗。流用 azaiif S03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R17: {scene: 川をはさんで向かい合う2つの軍勢（遠景。流用 azaiif MT3、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R19: {scene: 障子の部屋に座る幼い若君と、付きそう女性・老臣（三法師の想像。流用 azuchi R42、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R20: {scene: 入り江の桟橋と、帆を上げる和船（備後の鞆のあたりの想像。流用 hideyoshi10-if G04、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R21: {scene: 舟で湖を渡る武士たち（丹羽長秀の隊の想像。流用 kanbeiif N05、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R23: {scene: 夕暮れの京の町並みと東山（流用 yoshiteruif END、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R24: {scene: 夜、行灯の下で手紙を書く僧（高野山の僧の想像。流用 gamoif G03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5], face: [1.30, 0.40, 0.45]}}
+  R25: {scene: 夏の書院で書状をしたためる武士の手元（流用 mitsuhide-yamazaki-if G03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R28: {scene: 夏の田のあいだの道を、背を向けて去っていく足軽の列（流用 azuchi R38、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R31: {scene: 夏の緑の尾根に連なる柵と砦、奥に湖（北近江の想像。天守なし。流用 azaiif A03、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  R34: {scene: 机の上に広げた巻紙の手紙、行灯と硯（人物なし。流用 hideyoshi10-if R02、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M1: {scene: もしもの場面（金色のセピア）。勝ちどきを上げる柴田勝家（T1 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.40], right: [1.18, 0.62, 0.5], face: [1.32, 0.72, 0.40]}}
+  M2: {scene: もしもの場面（金色のセピア）。都の大路へ入る軍勢（流用 yoshiteruif Y15、Gemini をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M3: {scene: もしもの場面（金色のセピア）。幼い若君と付きそう人（R19 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M4: {scene: もしもの場面（金色のセピア）。都の広間の上座に座る将軍と、向き合う武将の後ろ姿（想像。流用 yoshiteruif M4、Gemini）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M5: {scene: もしもの場面（金色のセピア）。陣で手紙を書く柴田勝家（N01 をセピアに）, pan: h, crops: {wide: [1.06, 0.5, 0.05], left: [1.30, 0.42, 0.15], right: [1.18, 0.62, 0.5], face: [1.32, 0.5, 0.08]}}
+  M6: {scene: もしもの場面（金色のセピア）。向かい合う2つの軍勢（R17 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M7: {scene: もしもの場面（金色のセピア）。本陣に戻った武将たち（R02 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M8: {scene: もしもの場面（金色のセピア）。岐阜の山城（R11 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  M9: {scene: もしもの場面（金色のセピア）。相談する毛利の重臣たち（R01 をセピアに）, pan: h, crops: {wide: [1.10, 0.5, 0.5], left: [1.18, 0.4, 0.5], right: [1.18, 0.62, 0.5]}}
+  END:
+    scene: 終了画面用。夏の夕暮れの湖と浜（近江の想像。右半分を空けた構図、人物なし。流用 mitsuhide-yamazaki-if REND、Gemini）
+    pan: h
+    crops: {wide: [1.10, 0.5, 0.5], left: [1.12, 0.45, 0.5]}
+    lock: [1.0, 0.5, 0.5]
+shots:
+  - 0 ai:T1 wide
+  - 0.1 ai:N01 wide
+  - 1 ai:N01 face
+  - 2 ai:R34 wide
+  - 3 ai:R23 wide
+  - 3.1 frame:paintings/nobunaga_yoshiaki_portrait.jpg a
+  - 4 ai:N01 face
+  - 5 ai:R31 wide
+  - 6 ai:T2 wide
+  - 6.1 ai:R05 left
+  - 7 ai:R01 wide
+  - 8 frame:paintings/hidenaga_mori_terumoto.jpg a
+  - 9 ai:R01 right
+  - 10 ai:M9 wide
+  - 11 ai:R17 wide
+  - 12 ai:T1 face
+  - 13 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 13.1 ai:R05 wide
+  # 第1章
+  - 14 ai:R06 wide
+  - 14.1 frame:paintings/oichi_katsuie_portrait.jpg a
+  - 15 ai:N02 wide
+  - 16 ai:N04 wide
+  - 17 ai:N04 right
+  - 18 ai:N02 face
+  - 19 part:paintings/hidenaga_shizugatake_screen_1.jpg wide
+  - 20 ai:R02 wide
+  - 21 ai:R11 wide
+  - 22 ai:R28 wide
+  - 23 ai:N05 wide
+  - 24 ai:R05 wide
+  - 25 ai:T2 wide
+  - 26 ai:R08 wide
+  - 27 ai:R09 wide
+  - 28 ai:R11 wide
+  - 29 frame:paintings/kanbei_ukon_yoshiiku.jpg a
+  - 30 ai:R07 wide
+  - 31 ai:R07 left
+  - 32 ai:R11 left
+  - 33 ai:R34 right
+  - 34 ai:R17 wide
+  - 35 part:paintings/hidenaga_shizugatake_screen_2.jpg wide
+  # 第2章
+  - 36 ai:R12 wide
+  - 37 ai:N01 face
+  - 38 ai:N01 left
+  - 39 ai:N05 face
+  - 39.1 ai:R02 wide
+  - 40 ai:R13 wide
+  - 41 ai:R12 right
+  - 42 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 42.1 ai:R14 wide
+  - 43 ai:N08 wide
+  - 44 ai:N08 right
+  - 45 ai:N09 wide
+  - 46 ai:R15 wide
+  - 47 ai:R13 left
+  - 48 ai:R15 left
+  - 49 ai:R16 wide
+  - 50 ai:R16 left
+  - 51 ai:R31 wide
+  - 52 ai:R28 wide
+  - 53 ai:R05 left
+  - 54 frame:paintings/oichi_sakuma_morimasa_yoshiiku.jpg a
+  - 55 ai:R28 right
+  - 56 ai:R13 wide
+  - 56.1 frame:paintings/toshiie_portrait_toshiie_1.jpg a
+  - 57 ai:R07 wide
+  - 58 ai:R05 right
+  - 59 frame:paintings/toshiie_portrait_toshiie_1.jpg b
+  - 60 ai:R25 wide
+  - 61 ai:R17 wide
+  - 62 ai:R05 wide
+  - 63 part:paintings/hidenaga_shizugatake_screen_2.jpg left
+  - 64 ai:T1 wide
+  - 65 part:paintings/hidenaga_shizugatake_screen_1.jpg wide
+  # 第3章
+  - 66 part:paintings/hidenaga_shizugatake_screen_1.jpg left
+  - 67 ai:R31 wide
+  - 68 ai:R13 right
+  - 68.1 ai:N01 face
+  - 69 ai:R11 wide
+  - 70 ai:N01 wide
+  - 71 ai:M1 wide
+  - 72 ai:M7 wide
+  - 73 ai:M6 wide
+  - 74 ai:M10 wide
+  - 75 ai:M8 wide
+  - 76 ai:M5 wide
+  - 77 ai:M9 wide
+  - 78 ai:R21 wide
+  - 79 ai:M1 face
+  - 80 ai:M3 wide
+  # 第4章
+  - 81 ai:R34 wide
+  - 82 ai:R19 wide
+  - 83 frame:paintings/toshiie_portrait_hori_hidemasa.jpg a
+  - 84 ai:N02 wide
+  - 85 ai:N02 left
+  - 86 ai:R34 left
+  - 87 ai:N02 face
+  - 88 ai:N02 wide
+  - 89 ai:R19 left
+  - 90 ai:R07 wide
+  - 90.1 frame:paintings/azuchi_nobukatsu.jpg a
+  - 91 frame:paintings/azuchi_nobukatsu.jpg b
+  - 91.1 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 92 ai:R34 wide
+  - 93 ai:R11 left
+  - 94 part:paintings/hidenaga_komaki_nagakute_screen.jpg wide
+  - 95 ai:M1 wide
+  - 96 ai:M3 wide
+  - 97 ai:M8 wide
+  - 98 frame:paintings/azuchi_nobukatsu.jpg a
+  - 99 ai:M6 wide
+  - 100 ai:M5 face
+  - 101 ai:M3 left
+  - 102 ai:M5 wide
+  - 103 ai:R23 wide
+  # 第5章
+  - 104 frame:paintings/nobunaga_yoshiaki_portrait.jpg a
+  - 104.1 ai:R20 wide
+  - 105 ai:N02 wide
+  - 106 ai:N02 face
+  - 107 ai:R07 wide
+  - 108 ai:N01 wide
+  - 109 ai:N01 left
+  - 110 ai:R01 wide
+  - 111 frame:paintings/hidenaga_mori_terumoto.jpg a
+  - 112 frame:paintings/ieyasu_portrait_toshodaigongen.jpg a
+  - 113 ai:R23 wide
+  - 114 ai:R09 wide
+  - 115 frame:paintings/ieyasu_portrait_toshodaigongen.jpg b
+  - 115.1 ai:R31 left
+  - 116 frame:paintings/mitsunari_uesugi_kagekatsu_armor.jpg a
+  - 117 ai:R25 left
+  - 118 frame:paintings/toshiie_portrait_sassa_narimasa.jpg a
+  - 119 part:paintings/hidenaga_shizugatake_screen_1.jpg right
+  - 120 ai:R24 face
+  - 121 ai:M1 face
+  - 122 ai:M9 wide
+  - 123 ai:R31 left
+  - 124 ai:M2 wide
+  - 125 ai:M3 wide
+  - 125.1 ai:M4 wide
+  - 126 ai:M5 face
+  - 127 ai:M9 left
+  - 128 ai:M2 left
+  - 129 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 130 ai:R25 wide
+  # まとめ
+  - 131 part:paintings/hidenaga_shizugatake_screen_2.jpg wide
+  - 132 ai:R25 left
+  - 133 frame:paintings/oichi_katsuie_portrait.jpg a
+  - 134 ai:N01 face
+  - 134.1 frame:paintings/chosen_hideyoshi_portrait_a.jpg a
+  - 135 ai:M6 wide
+  - 136 frame:paintings/nobunaga_yoshiaki_portrait.jpg a
+  - 137 ai:R23 wide
+  - 137.1 frame:paintings/chosen_hideyoshi_portrait_a.jpg b
+  - 138 ai:N01 wide
+  - 139 ai:T1 wide
+  - end ai:END left
+paint_fx:   # 賛（上の字）を外して人物を大きく見せる
+  paintings/ieyasu_portrait_toshodaigongen.jpg: {crop: [0.0, 0.3, 1.0, 1.0]}
+  paintings/oichi_katsuie_portrait.jpg: {crop: [0.05, 0.45, 0.95, 0.97]}
+  paintings/azuchi_nobukatsu.jpg: {crop: [0.0, 0.32, 1.0, 0.95]}
+  paintings/chosen_hideyoshi_portrait_a.jpg: {crop: [0.0, 0.32, 1.0, 0.80]}
+figures:   # 63行：台本の表は列の題が1つで、描く側（numbers.draw_table）が2つ要るため止まる。項目の列を足して同じ中身にした
+  - {from: 63, to: 63, spec: {type: table, title: 4月20日・21日　3つの場面, cols: [起きたこと, 書いてある記録], rows: [[1つ目, 盛政が砦に残る, 浄信寺の覚書・太閤記], [2つ目, 秀吉が夜に戻る, 柴田退治・太閤記], [3つ目, 味方が待たずに引く, 余吾庄の覚書]]}}
+focus:
+  T1: {柴田勝家: [1.14, 0.62, 0.45]}
+  N01: {手紙に: [1.16, 0.5, 0.2]}
+fx:
+  T1: {fire: {region: [0.28, 0.58, 0.56, 0.74]}}
+  T2: {fire: {region: [0.24, 0.48, 0.85, 0.80]}}
+  R07: {lamp: {region: [0.10, 0.18, 0.35, 0.65]}}
+  R09: {lamp: {region: [0.18, 0.15, 0.40, 0.55]}}
+  END: {water: {region: [0.35, 0.55, 1.0, 0.85], amp: 1.5}}
+stills:
+  - {line: 0, note: 冒頭（0秒）}
+  - {line: 9, note: 毛利の相談の札}
+  - {line: 22, note: 第1章 地図}
+  - {line: 44, note: 第2章 引き返しの地図}
+  - {line: 78, note: 分岐1 表}
+  - {line: 101, note: 分岐2 表}
+  - {line: 128, note: 分岐3 表}
+  - {end: true, note: 終了画面の空き}

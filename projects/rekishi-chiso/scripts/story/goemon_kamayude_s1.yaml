@@ -1,0 +1,103 @@
+# 物語完結型ショート 石川五右衛門の釜ゆで s1（2026-12-27）。本編 scripts/goemon-kamayude-story.yaml（12/30 12:00 公開、https://youtu.be/4UWKi1eOiXo）の第1章（名前の無い、二つの日記）から。12/31 9:00 に予約。
+# 形式は mitsuhide_yamazaki_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（石川五右衛門_facts_20261226.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/goemon-kamayude-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/goemon/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/goemon_vboard_*.jpg）。新しい AI 絵は作らない。子どもの処刑・処刑の瞬間は扱わない。
+# 計算：文禄3年＝1594年。24日−23日＝1日。11人は言経卿記の頭注の数（内訳は言わない）。
+# 言い切り：「名前は無い」は言経卿記・鹿苑日録の該当の条に名が無いこと。原文は「煮ラル」「煮之云々」。
+# 理解テスト：①石川五右衛門と釜ゆでの日記の話 ②文禄3年8月、京都の三条の橋のそば ③公家の日記は24日・11人、僧の日記は23日・10人 ④どちらにも名前が無い
+# 問いの答え（写本に注を書いた宣教師モレホン）は本編 第2章。ここでは言わない。
+title: 石川五右衛門｜日記に、名前が無い
+yt_title: 石川五右衛門の名前が、当時の日記に無い　三条の橋のそばで11人が釜で煮られた日、公家は徳川家康と夕飯を食べていた
+description: |-
+  石川五右衛門の名前が、当時の日記にありません。日記が書くのは、11人が釜で煮られた、という話です。
+
+  文禄3年（1594年）8月24日、公家の山科言経は徳川家康を訪ね、夕飯を食べました。同じ日の『言経卿記』に、三条の橋の南の河原で、盗人やスリが釜で煮られた、とあります。相国寺の僧の『鹿苑日録』は、その1日前、23日の所に、三条の橋の下で罪人10人を煮た、という、と書いています。どちらにも、名前は書かれていません。
+
+  出どころ：『言経卿記 六（大日本古記録）』（1969年）、辻善之助『鹿苑日録 第3巻』（1935年）。月日は当時の暦のものです。
+
+  本編では、石川五右衛門は本当に釜ゆでにされたのかを、当時の日記と、外国人の書き込みから確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#石川五右衛門', '#釜ゆで', '#徳川家康', '#戦国時代', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/goemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: goemon_kamayude_story_s1
+header:
+  tag: 石川五右衛門の釜ゆで（1594年）
+  title: 当時の日記に、《名前が無い》
+now:
+- {at: 石川五右衛門の名前, text: 文禄3年8月　京都, point: 1}
+- {at: 文禄3年, text: 1594年8月24日, point: 1}
+- {at: 京都の, text: 1594年8月23日, point: 0}
+- {at: 日付も, text: 二つの日記, point: 1}
+- {at: では釜, text: 名前を書いた人, point: 1}
+timeline:
+- {label: "8/23"}
+- {label: "8/24"}
+shots:
+  GOEK: {kind: ai, file: goemon/short/GOEK.jpg, focus: [0.86, 0.0], move: in, text_y: 0.8, must: 大釜のそばでにらむ五右衛門（想像図）}
+  KAMA: {kind: ai, file: goemon/short/KAMA.jpg, focus: [0.46, 0.0], move: in, text_y: 0.8, must: 河原の大釜（人は入っていない）と遠くの見物人}
+  DIN: {kind: ai, file: goemon/short/DINNER.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 家康の屋敷の夕飯（想像図）}
+  CRO: {kind: ai, file: goemon/short/CROWD.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 三条の橋のそばの河原と見物の人々}
+  CROb: {kind: ai, file: goemon/short/CROWD.jpg, focus: [0.75, 0.0], move: left, text_y: 0.8, must: 遠くで見る人々}
+  KUG: {kind: ai, file: goemon/short/KUGE.jpg, focus: [0.68, 0.0], move: in, text_y: 0.8, must: 日記を書く公家、山科言経（想像図）}
+  MNK: {kind: ai, file: goemon/short/MONK.jpg, focus: [0.72, 0.0], move: left, text_y: 0.8, must: 書き物をする相国寺の僧（想像図）}
+  ROK: {kind: real, image: paintings/goemon_vboard_rokuon.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の本　『鹿苑日録』第3巻 158頁（1935年、国立国会図書館）, must: 鹿苑日録の刊本の8月23日のあたり}
+  KAMb: {kind: ai, file: goemon/short/KAMA.jpg, focus: [0.3, 0.0], move: right, text_y: 0.8, must: 三条の橋と釜}
+  GOE: {kind: ai, file: goemon/short/GOE.jpg, focus: [0.32, 0.0], move: in, text_y: 0.71, must: 五右衛門（想像図、問い）}
+lines:
+  # fact: goemon-02, goemon-01
+- 語り: "石川五右衛門の名前が、無い。｜当時の日記が書くのは、《11人》が、釜で煮られた、という話だ。"
+  shots: [GOEK, KAMA]
+  tone: 強調
+  pause: 0.15
+  # fact: goemon-02, goemon-03
+- 語り: "文禄3年、1594年の、8月24日。公家の、山科言経は、徳川家康を訪ねて、夕飯を食べた。"
+  shot: DIN
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-02
+- 語り: "その同じ日の日記に、こうある。三条の橋の、南の河原で、盗人やスリが、釜で煮られた。"
+  shot: CRO
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-02
+- 語り: "高い身分の人も、低い身分の人も、群がった、という。"
+  shot: CROb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-02
+- 語り: "ところが、煮られたのが誰なのかは、書いていない。"
+  shot: KUG
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-01
+- 語り: "京都の、相国寺の僧の日記では、1日前の、23日。三条の橋の下で、罪人10人を、煮た、という。"
+  shot: MNK
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-01
+- 語り: "こちらにも、《名前は、無い》。"
+  shot: ROK
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-01, goemon-02
+- 語り: "日付も、人数も、違う。けれど、三条の橋と、釜は、重なる。"
+  shot: KAMb
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-05
+- 語り: "では、釜の中に、五右衛門がいた、と書いたのは、誰なのか。"
+  shot: GOE
+  tone: 疑問
+  pause: 0.15

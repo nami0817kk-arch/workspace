@@ -1,0 +1,101 @@
+# 物語完結型ショート 石川五右衛門の釜ゆで s4（2026-12-27）。本編 scripts/goemon-kamayude-story.yaml（12/30 12:00 公開、https://youtu.be/4UWKi1eOiXo）の第7章（千鳥の香炉と「絶景かな」）から。12/31 16:30 に予約。
+# 形式は mitsuhide_yamazaki_if_s1〜s5 を写した。決まりは docs/story-shorts.md。想像の台詞・作った筋なし。事実は本編の事実カード（石川五右衛門_facts_20261226.yaml）の quote と本編の台本だけ。
+# 絵：本編の点検済みの絵（approvals/goemon-kamayude-story.images.yaml で全部 ok）だけ。AI 絵は上に鏡写しの余白を足した版（out/story/goemon/short/）、
+#   実在の絵は縦の額の板に置き直した版（assets/paintings/goemon_vboard_*.jpg）。新しい AI 絵は作らない。子どもの処刑・処刑の瞬間は扱わない。
+# 計算：1797−1594＝203年 →「200年あまりあと」。1797−1778＝19年。
+# 作り話の区別：絵本太閤記は「読み物」、金門五山桐は「芝居」と言ってから話す。久吉は秀吉をもとにした役。
+# 理解テスト：①石川五右衛門と千鳥の香炉の話 ②1797年からの絵本太閤記と、1778年の大坂の芝居 ③本では秀吉の枕元で鳴き、芝居では五右衛門の懐の中で鳴る ④処刑のころの二つの日記には、寝所に忍び込んだ話は無い
+# 問いの答え（読んだ活字の台本に「絶景かな」の語は見当たらない）は本編 第7章。ここでは言わない。
+title: 石川五右衛門｜千鳥の香炉は、どこで鳴いた
+yt_title: 石川五右衛門を捕まえさせた千鳥の香炉は、芝居では「懐の中」で鳴った　秀吉の寝所に忍び込んだ話が出てくる本と芝居
+description: |-
+  石川五右衛門は、秀吉の寝所で、千鳥の香炉に鳴かれて捕まった。よく知られたこの話は、処刑の200年あまりあとの読み物に出てきます。
+
+  1797年から刊行された『絵本太閤記』では、五右衛門が伏見の城に忍び込み、眠る秀吉に飛びかかろうとしたとき、枕元の千鳥の香炉が、声を出して鳴きました。ところが、1778年に大坂で初演された芝居『金門五山桐』で、香炉が鳴るのは、五右衛門の懐の中です。狙われるのは、秀吉をもとにした役、久吉でした。
+  釜ゆでを書いた当時の二つの日記に、寝所に忍び込んだ話は出てきません。
+
+  出どころ：岡田玉山『太閤記（絵本太閤記）』（1912年）、渥美清太郎『日本戯曲全集（金門五山桐を収める）』（1931年）、『言経卿記 六（大日本古記録）』（1969年）、辻善之助『鹿苑日録 第3巻』（1935年）、『デジタル大辞泉』、『改訂新版 世界大百科事典』、『日本大百科全書』。月日は当時の暦のものです。
+
+  本編では、石川五右衛門は本当に釜ゆでにされたのかを、当時の日記と、外国人の書き込みから確かめています。本編は概要欄のリンクからどうぞ。
+hashtags: ['#石川五右衛門', '#豊臣秀吉', '#千鳥の香炉', '#歌舞伎', '#日本史']
+ai_images: true
+ai_disclosure: この動画の人物・情景の画像は、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の肖像ではありません（画面に「AI生成画像」と出しています）。「実在の絵」「実在の本」と出ているものは、著作権の切れた絵画・本です。創作の台詞は入れていません。
+art_dir: out/story/goemon
+header_style: B
+cta: 本編は概要欄から
+bgm: true
+sfx: false
+bgm_diff_lu: 11
+max_shots: 14
+max_ai: 14
+hook_clear: 0
+min_block: 0.8
+tone_speed: {しみじみ: 1.45, 重い: 1.47, 強調: 1.43, 疑問: 1.28}
+voice: {speed: 1.38, intonation: 1.1, tone_strength: 0.75, max_intonation: 1.3, max_speed: 1.5}
+out: goemon_kamayude_story_s4
+header:
+  tag: 石川五右衛門と千鳥の香炉
+  title: 香炉が鳴ったのは、《どこ》？
+now:
+- {at: 石川五右衛門は, text: 秀吉の寝所の話, point: 2}
+- {at: 1797年, text: 1797年からの読み物, point: 2}
+- {at: 芝居では, text: 1778年の芝居, point: 1}
+- {at: 処刑のころ, text: 1594年の日記, point: 0}
+- {at: 同じ芝居, text: 1778年の芝居, point: 1}
+timeline:
+- {label: "1594"}
+- {label: "1778"}
+- {label: "1797"}
+shots:
+  KOR: {kind: ai, file: goemon/short/KORO.jpg, focus: [0.5, 0.0], move: in, text_y: 0.8, must: 寝所の枕元の香炉（人物なし）}
+  BOK: {kind: ai, file: goemon/short/BOOK.jpg, focus: [0.45, 0.0], move: right, text_y: 0.8, must: 開いた和本（後の時代の読み物）}
+  FUS: {kind: ai, file: goemon/short/FUS.jpg, focus: [0.6, 0.0], move: left, text_y: 0.8, must: 伏見の城（想像図）}
+  GOE: {kind: ai, file: goemon/short/GOE.jpg, focus: [0.32, 0.0], move: in, text_y: 0.8, must: 忍び込んだ五右衛門（想像図）}
+  KORb: {kind: ai, file: goemon/short/KORO.jpg, focus: [0.58, 0.0], move: left, text_y: 0.8, must: 枕元の香炉}
+  STG: {kind: ai, file: goemon/short/STAGE.jpg, focus: [0.5, 0.0], move: right, text_y: 0.8, must: 江戸時代の芝居小屋}
+  HID: {kind: real, image: paintings/mitsuhideif_vboard_hideyoshi.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　《豊臣秀吉像》（伝 狩野光信）慶長3年ごろ, must: 豊臣秀吉の肖像（久吉のもと）}
+  SEN: {kind: real, image: paintings/goemon_vboard_senkin.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.8, credit: 実在の絵　豊国《七伊呂波拾遺》1856年（国立国会図書館）, must: 後の時代の錦絵の五右衛門}
+  KORc: {kind: ai, file: goemon/short/KORO.jpg, focus: [0.4, 0.0], move: right, text_y: 0.8, must: 香炉}
+  KUG: {kind: ai, file: goemon/short/KUGE.jpg, focus: [0.68, 0.0], move: left, text_y: 0.8, must: 日記を書く公家（想像図）}
+  SAN: {kind: real, image: paintings/goemon_vboard_sanmon.jpg, focus: [0.5, 0.5], move: in, zoom: 0.04, text_y: 0.71, credit: 実在の絵　豊国《石川五右衛門》1855年（国立国会図書館）, must: 山門の上の五右衛門の錦絵}
+lines:
+  # fact: goemon-19, goemon-20
+- 語り: "石川五右衛門は、秀吉の寝所で、香炉に鳴かれて、捕まった。｜この話は、1594年の処刑の、《200年》あまりあとの、読み物にある。"
+  shots: [KOR, BOK]
+  tone: 強調
+  pause: 0.15
+  # fact: goemon-19, goemon-20
+- 語り: "1797年からの、絵本太閤記。五右衛門は、伏見の城に、忍び込む。"
+  shot: FUS
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-19
+- 語り: "眠る秀吉に、飛びかかろうとした、そのとき。｜《枕元》の、千鳥の香炉が、声を出して、鳴いた。"
+  shots: [GOE, KORb]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-24, goemon-25
+- 語り: "ところが、芝居では、違う。その19年前、1778年に、大坂で初演の、金門五山桐だ。"
+  shot: STG
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-25
+- 語り: "五右衛門が狙うのは、久吉。秀吉を、もとにした役だ。"
+  shot: HID
+  tone: しみじみ
+  pause: 0.12
+  # fact: goemon-25
+- 語り: "眠る久吉を、刺そうとすると、香炉が、鳴る。｜鳴ったのは、五右衛門の、《懐の中》だった。"
+  shots: [KORc, SEN]
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-01, goemon-02
+- 語り: "処刑のころの、二つの日記に、寝所へ忍び込んだ話は、出てこない。"
+  shot: KUG
+  tone: 重い
+  pause: 0.12
+  # fact: goemon-24
+- 語り: "同じ芝居には、山門の上の、名場面もある。あの、《絶景かな》は、本当に、その台本に、あったのか。"
+  shot: SAN
+  tone: 疑問
+  pause: 0.15
