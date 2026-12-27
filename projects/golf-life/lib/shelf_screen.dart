@@ -90,7 +90,7 @@ class RecordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = Save.records;
+    final r = Save.records, life = Save.read();
     // 今は通らない年でも、前に取ったカップと回ったコースは出す
     final cups = {...route, ...r.cups.keys}.toList()..sort();
     final courses = {for (final y in route) years[y].holes.first ~/ 3, ...r.courses.keys}.toList()..sort();
@@ -115,6 +115,7 @@ class RecordScreen extends StatelessWidget {
         ),
       ],
       const SizedBox(height: 26),
+      if (life != null && life.gen > 1) ...[FamilyLines(life), const SizedBox(height: 18)],
       Text(bestHeading, style: title(22)),
       const Rule(),
       _row(bestTexts[0], r.drive == 0 ? notYet : yardsLabel(r.drive)),

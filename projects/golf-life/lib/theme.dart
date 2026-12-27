@@ -2,6 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'game/life.dart';
+import 'text.dart';
+
 const paper = Color(0xfffaf6ea), card = Color(0xfffffdf7), ink = Color(0xff24352b), sub = Color(0xff667163), line = Color(0xffe2dac3);
 const turf = Color(0xff3b7545), leaf = Color(0xffe6f0d3), gold = Color(0xff96680f), clay = Color(0xffb3402c), navy = Color(0xff2c4566);
 
@@ -338,6 +341,31 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MarkPainter o) => o.kind != kind;
+}
+
+/// 家の歩み。1代目から今の人まで、1代に1つ。
+class FamilyLines extends StatelessWidget {
+  const FamilyLines(this.life, {super.key});
+  final Life life;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(familyHeading, style: title(20)),
+        const Rule(),
+        for (final (i, e) in [...life.elders, life.story].indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              SizedBox(width: 52, child: Text(genLabel(life.gen - life.elders.length + i), style: small)),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(e.name, style: bold(15)),
+                  Text(familyLine(e.wins, e.cups, e.won, e.lost), style: small),
+                ]),
+              ),
+            ]),
+          ),
+      ]);
 }
 
 /// 見出しの下の、金の細い線。

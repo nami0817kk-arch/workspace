@@ -67,7 +67,7 @@ function dress(l) { main = BODY[l.body] ?? BODY.boy; wear(l, main, man, figure);
 // 相手と同じ体しか無いときは、2人目を出さない
 function dressPeer(l) { const B = BODY[l.body] ?? BODY.boy; peer.on = B !== main; if (peer.on) wear(l, B, peer, peerFig); peer.body = B; peer.key = keyOf(l); }
 function wear(l, B, g, fig) { B.visor.color.set(l.hat ?? '#ffffff'); B.tint.value[1].set(l.shirt); B.tint.value[2].set(l.hair ?? '#6b4630'); g.scale.setScalar(l.size); fig.add(B.all); for (const o of Object.values(BODY)) if (o.all.parent === fig) o.all.visible = o === B; }
-const keyOf = l => (l.body ?? 'boy').replace('_f', '');
+const keyOf = l => (l.body ?? 'boy').replace('_f', '').replace(/^(papa|mama)$/, 'chichi'); // 2代目からの親も、動きは父と同じ
 function use(B) { now = B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; }
 function hold(c) { heads.wood.visible = c < 2; heads.iron.visible = c >= 2 && c !== PUTT; heads.putter.visible = c === PUTT; }
 

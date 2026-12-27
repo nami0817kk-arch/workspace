@@ -31,7 +31,7 @@ void main() {
     tester.view.physicalSize = const Size(402, 874);
     addTearDown(tester.view.reset);
     var n = 0;
-    Future<void> shot(String name, Widget home) async {
+    Future<void> shot(String name, Widget home, {double down = 0}) async {
       await tester.pumpWidget(GolfLifeApp(key: UniqueKey(), fontFamily: 'Jp', home: home));
       await tester.runAsync(() async {
         for (final e in find.byType(Image).evaluate()) {
@@ -41,6 +41,7 @@ void main() {
           if ((e.widget as DecoratedBox).decoration case BoxDecoration(image: final i?)) await precacheImage(i.image, e);
         }
       });
+      if (down > 0) await tester.drag(find.byType(Scrollable).first, Offset(0, -down));
       await tester.pumpAndSettle();
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('../build/shots/${'${n++}'.padLeft(2, '0')}_$name.png'));
     }
@@ -67,10 +68,12 @@ void main() {
       }
     }
     await shot('end', LifeScreen(l));
+    await shot('end_down', LifeScreen(Life.fromJson(l.toJson())..gen = 2..elders.add((name: '高橋 誠', wins: 3, cups: 9, won: 2, lost: 3))), down: 900);
     await shot('heir', NameScreen(parent: l));
     final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
     await shot('heir_scene', LifeScreen(kid));
     await shot('heir_home', LifeScreen(kid..choose(1)));
+    Save.update(kid);
     Save.records
       ..past(l)
       ..drive = 268
@@ -78,6 +81,7 @@ void main() {
       ..drills['near'] = 21.4
       ..courses.addAll({0: 1, 8: -2});
     await shot('records', const RecordScreen());
+    await shot('records_down', const RecordScreen(), down: 900);
     await shot('practice', PracticeScreen(l));
   });
 }

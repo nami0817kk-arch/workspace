@@ -22,7 +22,9 @@ b64 = lambda a, t: base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes())
 WHO = {'boy': (.80, 1.22, 1.10, 1), 'girl': (.80, 1.22, 1.10, 1),
        'chichi': (.69, 1.22, 1.12, 1.30, '#4d5560'), 'shota': (.88, 1.10, 1.04, 1.10, '#5b7fa6'), 'himuro': (.75, 1.32, 1.16, .92, '#d9e4f0'), 'kurose': (.77, 1.18, 1.12, 1.26, '#8f9398'), 'amano': (.80, 1.28, 1.14, .96, '#3f5a50'),
        'himuro_f': (.76, 1.30, 1.14, .96, '#2b3a66'), 'kurose_f': (.79, 1.20, 1.10, 1.14, '#2a2c31'), 'amano_f': (.82, 1.22, 1.10, .98, '#3f5a50')}
-GIRLS = ('girl', 'himuro_f', 'kurose_f', 'amano_f')  # 短いズボンの人は、腿も描く
+GROWN = {'papa': 'boy', 'mama': 'girl'}  # 2代目からの親。前の主人公の顔のまま、体つきだけ大人にする
+WHO |= {'papa': (.70, 1.24, 1.13, 1.24, '#4d5560'), 'mama': (.72, 1.24, 1.12, 1.10, '#4d5560')}
+GIRLS = ('girl', 'mama', 'himuro_f', 'kurose_f', 'amano_f')  # 短いズボンの人は、腿も描く
 
 def person(path, long, head, leg, arm, wide, pants=None):
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); data = b[28 + n:]; nodes = g['nodes']
@@ -106,4 +108,4 @@ def person(path, long, head, leg, arm, wide, pants=None):
 TOP = "'use strict';\n// tool/golf/vrm.py が作る。手で直さない\n"
 put = lambda name, s: open(f'{sys.argv[2]}/{name}.js', 'w', encoding='utf-8', newline='\n').write(TOP + s + ';\n')
 put('man', 'const MAN = ' + json.dumps({'bones': BONES}, separators=(',', ':')))
-for n in sys.argv[3:] or WHO: put('man_' + n, f'MAN.{n} = ' + json.dumps(person(f'{sys.argv[1]}/{n}.vrm', n not in GIRLS, *WHO[n]), separators=(',', ':')))
+for n in sys.argv[3:] or WHO: put('man_' + n, f'MAN.{n} = ' + json.dumps(person(f'{sys.argv[1]}/{GROWN.get(n, n)}.vrm', n not in GIRLS, *WHO[n]), separators=(',', ':')))

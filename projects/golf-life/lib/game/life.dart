@@ -122,6 +122,15 @@ class Life {
   /// 何代目か。2代目からは、最初の相手が親になる。
   int gen = 1;
 
+  /// 前の代の人たち。古い順に、名前・優勝した数・出た大会の数・氷室との勝ちと負け。
+  final elders = <({String name, int wins, int cups, int won, int lost})>[];
+
+  /// 自分の代を、[elders] と同じ形で。
+  ({String name, int wins, int cups, int won, int lost}) get story {
+    final (won, lost) = duel(rivalFoe);
+    return (name: name, wins: results.where(wonOf).length, cups: results.length, won: won, lost: lost);
+  }
+
   /// 相手になる親が、母か。
   bool mother = false;
 
@@ -129,7 +138,8 @@ class Life {
   factory Life.heirOf(Life parent, {required String given, required bool female, String? club}) {
     final l = Life(family: parent.family, given: given, female: female)
       ..gen = parent.gen + 1
-      ..mother = parent.female;
+      ..mother = parent.female
+      ..elders.addAll([...parent.elders, parent.story]);
     l.grown[parent.forte.index] = gift;
     if (club != null) {
       l.have.add(club);
@@ -317,7 +327,7 @@ class Life {
           'hat': _looks[now.foe].hat,
           'hair': year >= _grey ? '#8b8f97' : _looks[now.foe].hair,
           // 2代目からの最初の相手は、父か母になった、前の主人公
-          if (now.foe == 0 && gen > 1) ...{'pow': .68, 'sd': 140, 'size': 1.0, 'body': mother ? 'girl' : 'boy', 'shirt': '#3c4f63', 'hair': '#77706b'},
+          if (now.foe == 0 && gen > 1) ...{'pow': .68, 'sd': 140, 'size': 1.0, 'body': mother ? 'mama' : 'papa', 'shirt': '#3c4f63', 'hair': '#77706b'},
         },
         'marks': marks,
         'gauge': gauge,
@@ -389,7 +399,8 @@ class Life {
   }
 
   Map<String, Object?> toJson() => {
-        'gen': gen, 'mother': mother, 'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
+        'gen': gen, 'mother': mother, 'elders': [for (final e in elders) [e.name, e.wins, e.cups, e.won, e.lost]], //
+        'family': family, 'given': given, 'female': female, 'year': year, 'step': step.name, 'said': said, 'grown': grown, 'have': have, 'use': use, //
         'card': card, 'field': field, 'marks': marks, 'results': results, 'gifts': gifts, 'shots': shots, 'perfect': perfect,
         'ult': ult?.name, 'grew': grew?.name, 'ups': ups, 'gauge': gauge, 'day': day,
       };
@@ -398,6 +409,7 @@ class Life {
     final l = Life(family: j['family'] as String, given: j['given'] as String, female: j['female'] as bool)
       ..gen = j['gen'] as int? ?? 1
       ..mother = j['mother'] as bool? ?? false
+      ..elders.addAll([for (final e in j['elders'] as List? ?? const []) (name: e[0] as String, wins: e[1] as int, cups: e[2] as int, won: e[3] as int, lost: e[4] as int)])
       ..year = j['year'] as int
       ..step = Step.values.byName(j['step'] as String)
       ..said = j['said'] as int
