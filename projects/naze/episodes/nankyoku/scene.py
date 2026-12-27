@@ -345,25 +345,25 @@ def draw_bars(img, t, c):
     s = S(c)
     d = show(img, tfig.tex((24, 30, 42), 4, 240, .16))
     rows = bar_rows()
-    x0, sc = 560, 800 / 16500.0
+    x0, sc = 700, 700 / 16500.0
     n = s["n"]
     for i, (a, b, g, cl_) in enumerate(rows):
         u = cl(n - i)
         if u < .02:
             continue
-        y = 130 + i * 112
+        y = 170 + i * 100
         tx(d, (x0 - 30, y + 28), f"{a}―{b}", 34, WHITE, u, anchor="rm")
         d.rectangle([x0, y, x0 + g * sc * u, y + 40], fill=A((110, 190, 250), .95))
         tx(d, (x0 + g * sc * u + 14, y + 20), f"{round(g, -1):,.0f}km", 34, (170, 215, 255), u, anchor="lm")
         dt = cl(s["det"])
         if dt > .02:
-            d.rectangle([x0, y + 46, x0 + cl_ * sc * dt * u, y + 86], fill=A((255, 140, 70), .95))
-            tx(d, (x0 + cl_ * sc * dt * u + 14, y + 66), f"{round(cl_, -1):,.0f}km（+{round(cl_ - g, -1):,.0f}）", 34, (255, 190, 150), dt * u, anchor="lm")
+            d.rectangle([x0, y + 44, x0 + cl_ * sc * dt * u, y + 84], fill=A((255, 140, 70), .95))
+            tx(d, (x0 + cl_ * sc * dt * u + 14, y + 64), f"{round(cl_, -1):,.0f}km（+{round(cl_ - g, -1):,.0f}）", 34, (255, 190, 150), dt * u, anchor="lm")
     if s["leg"] > .02:
-        d.rectangle([560, 800, 590, 830], fill=A((110, 190, 250), cl(s["leg"])))
-        tx(d, (604, 815), "いちばん短い道", 32, WHITE, cl(s["leg"]), anchor="lm")
-        d.rectangle([960, 800, 990, 830], fill=A((255, 140, 70), cl(s["leg"])))
-        tx(d, (1004, 815), "南緯60度より北を回る道（＋は遠回り）", 32, WHITE, cl(s["leg"]), anchor="lm")
+        d.rectangle([300, 785, 330, 815], fill=A((110, 190, 250), cl(s["leg"])))
+        tx(d, (344, 800), "いちばん短い道", 32, WHITE, cl(s["leg"]), anchor="lm")
+        d.rectangle([700, 785, 730, 815], fill=A((255, 140, 70), cl(s["leg"])))
+        tx(d, (744, 800), "南緯60度より北を回る道（＋は遠回り）", 32, WHITE, cl(s["leg"]), anchor="lm")
     tfig.end(img, c, "計算：球面上の大圏の長さ。「南緯60度より北を回る道」は最短の道の緯度を南緯60度で切った見積もり")
 
 
@@ -432,5 +432,5 @@ def draw_ring(img, t, c):
         _dot(d, (float(x), float(y)), (120, 230, 255), 12, ig)
         tag(d, (float(x) - 120, float(y) + 70), "氷の滑走路（夏だけ）", 36, (160, 235, 255), ig)
     if rk > 30:
-        tag(d, (cx + 560, 130), f"空港から {round(rk, -1):,.0f}km", 48, (150, 220, 255), cl(rk / 400))
+        tag(d, (cx + 560, 215), f"空港から {round(rk, -1):,.0f}km", 48, (150, 220, 255), cl(rk / 400))
     tfig.end(img, c, C_GC + "／氷の滑走路の位置はユニオン氷河")
