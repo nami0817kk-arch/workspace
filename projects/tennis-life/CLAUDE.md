@@ -49,6 +49,7 @@
   アプリとのやり取りは `main.js` の先頭と `const stage` にある。ブラウザで `assets/` を配信し、`stage.open(...)` などをコンソールから呼ぶと1場面ずつ確かめられる。
   試合の外の背景は `stage.scene`。相手の体つき・髪・服・かぶりものは、型と番号から `lookOf`（`main.js`）が決める。
   選手は `people.py` が VRoid 公式の CC0 モデル（Base_Male・HairSample_Male・fumiriya の髪だけ）から `people.glb` へ作る。話す女性（ミラ・ユナ・母）は、同じ `people.py` に `women` を付けて Base_Female・HairSample_Female（CC0）から `women.glb` へ作り、服の絵は `people.glb` のものを使う。元の VRM と足の運び（Quaternius UAL・CC0）はリポジトリの外（`dev/game-assets/tennis-life/`）。
+  近くで映る場面（`Player.refine`）だけ、主人公の男性は仕立てた服 `fine.glb` と細かい塗り `fine.js`（顔・目・髪・前髪の影）に替わる。試合中は軽い形のまま。服は `tailor_in.py`（元の VRM から型を取る）→ `tailor.py`（Blender で布の計算。短パン約3分・シャツ約7分）→ `tailor_out.py`（襟・ボタン・折り返しを付けて `fine.glb` へ）の順に作る。`_PAT` は型紙の場所の半分の値、`_FOLD` はしわの谷の深さ。
   打つ姿勢は `pose.js`、体と表情は `body.js`、陰影は `look.js`、コートと球は `court.js`、客は `crowd.js`、話す部屋（ロッカールーム・治療室・家）は `room.js`、話す人の姿は `main.js` の `FOLK`、土地の景色（山・海・砂丘・町・屋内）と空の色は `land.js`、会場の大きさ（0 下部・1 ツアー・2 4大大会）は `court.js` の `BUILD`、本拠地（3 古い町のコート・4 クラブ・5 自分のコート・6 直した町のコート・7 高校・8 アカデミー。番号は `Season.ground`＋3）と季節の空は `base.js`、音は `sound.js`（CC0。出どころは `sfx/README.md`）。three.js は MIT
 - `lib/ui.dart` … 色・字・札・ボタン・画面の骨組み（`page`・全面に絵を敷く `poster`）。新しい画面もここの部品で作る
 - `assets/art/` … Gemini の絵（文字やロゴが混じっていないことを見てから入れる）。足したら `ui.dart` の `artNames` にも書く

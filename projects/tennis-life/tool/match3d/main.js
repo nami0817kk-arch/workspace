@@ -28,7 +28,7 @@ let toss = null, target = null, at = null, now = null, rival = false, ground = '
 
 async function init() {
   await loadKit();
-  renderer = new THREE.WebGLRenderer({ canvas: $('three'), antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas: $('three'), antialias: true, stencil: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(50, .5, .1, 220);
   court = buildCourt(scene); room = buildRooms(scene); house = buildHouse(scene); away = buildAway(scene); fx = new Fx(scene); ball = new Ball(scene, fx); aim = new Aim(scene);
@@ -209,7 +209,7 @@ function unstow() { for (const m of stowed) m.visible = true; stowed = []; away.
 let folded = null;
 function wearOff(look) { folded ??= [H, { ...H.look, build: undefined }]; H.paint(look); }
 function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.paint({ ...l, build: p.look.build }); }
-function begin(v) { unstow(); for (const p of crew) p.root.visible = false; crew = []; mate = null; fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { unstow(); if (v !== 'home') H.refine(false); for (const p of crew) p.root.visible = false; crew = []; mate = null; fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
@@ -421,7 +421,7 @@ const stage = window.stage = {
     rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'ritual' ? .4 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
-    dress(s, venue); if (['team', 'talk', 'versus', 'home', 'practice', 'tv'].includes(kind)) court.front(); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'team' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+    dress(s, venue); if (['team', 'talk', 'versus', 'home', 'practice', 'tv'].includes(kind)) court.front(); H.refine(['team', 'talk', 'versus', 'home', 'practice', 'tv'].includes(kind)); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'team' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
     if (kind === 'venue') { if (venue?.wet) { H.root.visible = R.root.visible = false; view = 'venue'; return; } R.root.visible = true; view = 'venue'; rallying(live); return; }
     // 4人のまわりの人を、相手の代わりに立たせる

@@ -15,9 +15,9 @@ const PART = {
   shirt: /* glsl */`
     float ax = abs(P.x), th = atan(P.x, P.z - .018), ft = side(P.z - .02), arm = side(ax - .163), body = 1. - arm, n = puff(P * 13. + 3.);
     float panel = body * side(.25 + .16 * smoothstep(1.28, .92, P.y) - abs(abs(th) - 1.62)) * side(1.335 - P.y), cuff = side(ax - .284);
-    trim = max(panel, cuff);
+    trim = max(panel * PANEL, cuff);
     seam = max(rule(ax - .163, .0011), max(rule(ax - .278, .0009) * dash(atan(P.y - 1.397, P.z) * 16.), rule(P.y - .926, .0009) * dash(th * 34.) * body));
-    seam = max(seam, rule(.25 + .16 * smoothstep(1.28, .92, P.y) - abs(abs(th) - 1.62), .012) * body * side(1.335 - P.y));
+    seam = max(seam, rule(.25 + .16 * smoothstep(1.28, .92, P.y) - abs(abs(th) - 1.62), .012) * body * side(1.335 - P.y) * PANEL);
     float lap = ft * side(P.y - 1.325); seam = max(seam, lap * max(rule(abs(P.x) - .0145, .0009), side(.0145 - ax) * rule(P.y - 1.3265, .0011)));
     float by = abs(P.y - 1.398) - .026, bt = length(vec2(P.x, by)); dot_ = ft * side(.0052 - bt); seam = max(seam, ft * rule(bt - .0056, .0009));
     // わきから胸へ、腰から斜めへ、すそはたてに
@@ -63,17 +63,22 @@ const PART = {
     h = knee * .008 * crease((P.y + abs(lx) * .5) * 86. + n * 4.) + foot * .010 * crease((P.y + lx * .5) * 74. + n * 4.) + .0055 * crease(th * 3. + n * 6. + P.y * 6.) + .008 * exp(-pow(length(vec2(lx + .055, P.y - .885)) / .085, 2.)) * crease((P.y + lx * 1.1) * 92. + n * 3.);
     ao = .14 * smoothstep(.88, 1.0, P.y);`,
 };
+// 仕立てた服（fine.glb）。しわは形にあるので描かず、谷を暗く、山を明るくする。近ければ編み目も見せる
+const SEWN = 'h = 0.; ao = 0.; dot_ = 0.;', VALE = ` { float f = vFold, near = clamp(1. - fwidth(P.y) * 900., 0., 1.); diffuseColor.rgb *= mix(vec3(1.), vec3(.70, .64, .78), smoothstep(.56, .64, f) * .75 + smoothstep(.66, .85, f) * .5); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.14 + .02, smoothstep(.44, .34, f)); diffuseColor.rgb *= 1. - near * .07 * step(0., sin(P.x * 2400.) * sin(P.y * 2400.)); }`;
+PART.collar = 'trim = rule(P.y - .915, .012) + side(.018 - abs(abs(P.x - .5) - .478)) * step(.35, P.y) * step(P.y, .927) * 0.; seam = rule(P.y - .965, .006) * dash(P.x * 120.);';
+PART.button = 'seam = 1. - smoothstep(.0, .5, abs(vFold - .75) * 8.) ; seam *= .45;';
 // 男性の寸法でのすそ。ここより下は描かず、まっすぐに見せる
 export const HEM = { shirt: .905, shorts: .664 };
 
 // cel の仕上げに重ねる
-export function dressed(s, kind, fit) {
+export function dressed(s, kind, fit, sewn = false) {
   s.uniforms.uFit = { value: fit }; s.uniforms.uHem = { value: HEM[kind] ?? 0 };
   s.vertexShader = 'uniform vec3 uFit; varying vec3 vWear;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWear = vec3(position.x * uFit.x, position.y * uFit.y + uFit.z, position.z);');
-  s.fragmentShader = `uniform float uHem;\n` + s.fragmentShader.replace('void main() {', `${TOOLS}\nvoid main() { if (vWear.y < uHem) discard;`)
-    .replace('#include <map_fragment>', `vec3 P = vWear; float trim = 0., seam = 0., dot_ = 0., metal = 0., h = 0., ao = 0.; { ${PART[kind]} }
+  if (sewn) s.vertexShader = 'attribute vec3 _pat; attribute float _fold; varying float vFold;\n' + s.vertexShader.replace(/vWear = vec3\(.*?\);/, 'vWear = _pat * 2.; vFold = _fold;');
+  s.fragmentShader = `uniform float uHem; ${sewn ? 'varying float vFold;' : ''}\n` + s.fragmentShader.replace('void main() {', `${TOOLS}\nvoid main() { ${sewn ? '' : 'if (vWear.y < uHem) discard;'}`)
+    .replace('#include <map_fragment>', `vec3 P = vWear; float trim = 0., seam = 0., dot_ = 0., metal = 0., h = 0., ao = 0.; { ${PART[kind].replaceAll('PANEL', sewn ? 'step(P.y, 1.235)' : '1.')} } ${sewn ? SEWN : ''}
       diffuseColor.rgb = mix(diffuseColor.rgb, uTrim, clamp(trim, 0., 1.)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(uTrim, vec3(.96), .5), dot_); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .82, .86) * (.45 + .55 * metal), step(.01, metal));
-      diffuseColor.rgb *= (1. - ao) * mix(vec3(1.), vec3(.56, .54, .64), clamp(seam, 0., 1.) * .8);`)
+      diffuseColor.rgb *= (1. - ao) * mix(vec3(1.), vec3(.56, .54, .64), clamp(seam, 0., 1.) * .8);${sewn ? VALE : ''}`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 dx = dFdx(-vViewPosition), dy = dFdy(-vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); vec3 g = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2); vec3 was = normal; normal = normalize(abs(det) * normal - g * 1.15); diffuseColor.rgb *= 1. - .20 * smoothstep(.10, .20, was.y - normal.y); }`);
 }

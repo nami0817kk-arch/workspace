@@ -1,6 +1,7 @@
 // 絵柄。2段の影（影には色が付く）・縁の光・輪郭線。人もコートも同じ光で塗る。
 import * as THREE from 'three';
 import { dressed } from './wear.js';
+import { FACE_FINE, hairFine } from './fine.js';
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (x, a = 0, b = 1) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -38,7 +39,7 @@ bd = max(bd, .75 * (1. - smoothstep(.012, .034, ax)) * smoothstep(1.541, 1.546, 
 diffuseColor.rgb *= mix(vec3(1.), vec3(.62, .57, .60), bd * uBeard * uAged * .30);
 float wr = min(seg(vec2(ax, ay), vec2(.0215, 1.564), vec2(.0345, 1.542)), min(seg(vec2(ax, ay), vec2(.024, 1.584), vec2(.040, 1.5815)), seg(vec2(ax, ay), vec2(.0665, 1.604), vec2(.0735, 1.608)))); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .58, .56), (1. - smoothstep(.0002, .0013, wr)) * uAged * .34);`;
 
-export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .05, rim = .55, cloth = false, trim = null, sway = null, sink = 0, dusk = false, cut = null, aged = null, at = null, wear = null, fit = null, ...more } = {}) {
+export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .05, rim = .55, cloth = false, trim = null, sway = null, sink = 0, dusk = false, cut = null, aged = null, at = null, wear = null, fit = null, sewn = false, fine = null, head = null, flush = 0, ...more } = {}) {
   const m = new THREE.MeshToonMaterial({ color, map, ...more });
   const own = m.userData = { uBias: { value: bias }, uSoft: { value: soft }, uRimK: { value: rim }, uShadeK: { value: new THREE.Color(...shade) }, uTrim: { value: new THREE.Color(trim ?? 0xffffff) } };
   m.onBeforeCompile = s => {
@@ -48,14 +49,15 @@ export function cel(color, { map = null, shade = [1, 1, 1], bias = .02, soft = .
     if (cut) trimmed(s, cut);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_toon_pars_fragment>', CEL);
     if (dusk) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\ngLit *= mix(1., duskAt(cameraPosition - transpose(mat3(viewMatrix)) * vViewPosition), uDusk);').replace('void main() {', `uniform float uDusk; ${DUSK}\nvoid main() {`);
-    if (aged) { s.uniforms.uAged = aged; s.uniforms.uAt = { value: at }; s.uniforms.uBeard = { value: at.y ? 0 : 1 }; s.vertexShader = 'uniform vec3 uAt; varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position + uAt;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uAged, uBeard; varying vec3 vAt; float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n' + FACE + AGED); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(mix(objectNormal, normalize(position + uAt - vec3(0., 1.585, -.015)), .88));'); }
-    if (wear) dressed(s, wear, fit);
+    if (aged) { s.uniforms.uAged = aged; s.uniforms.uAt = { value: at }; s.uniforms.uBeard = { value: at.y ? 0 : 1 }; s.vertexShader = 'uniform vec3 uAt; varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position + uAt;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uAged, uBeard; varying vec3 vAt; float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n' + FACE + AGED + FACE_FINE).replace('void main() {', 'uniform float uFine; uniform vec3 uSkin;\nvoid main() {'); s.uniforms.uFine = fine; s.uniforms.uSkin = { value: m.color }; s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(mix(objectNormal, normalize(position + uAt - vec3(0., 1.585, -.015)), .88));'); }
+    if (wear) dressed(s, wear, fit, sewn);
+    if (head) hairFine(s, fine, head);
     if (cloth) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', CLOTH);
     const was = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;';
     if (!s.fragmentShader.includes(was)) throw new Error('three.js の版が変わり、塗り方を差し込めない');
-    s.fragmentShader = s.fragmentShader.replace(was, `vec3 outgoingLight = mix(diffuseColor.rgb * uShade * uShadeK, diffuseColor.rgb * uLit, clamp(gLit, 0., 1.)) + uRim * gBack * uRimK * (.35 + diffuseColor.rgb);`);
+    s.fragmentShader = s.fragmentShader.replace(was, `vec3 outgoingLight = mix(diffuseColor.rgb * uShade * uShadeK, diffuseColor.rgb * uLit, clamp(gLit, 0., 1.)) + uRim * gBack * uRimK * (.35 + diffuseColor.rgb);${flush ? ` { float g = clamp(gLit, 0., 1.); outgoingLight *= mix(vec3(1.), vec3(1.05, .86, .82), 4. * g * (1. - g) * ${flush.toFixed(2)}); }` : ''}`);
   };
-  m.customProgramCacheKey = () => `cel${cloth}${!!sway}${sink}${dusk}${!!cut}${!!aged}${wear}`;
+  m.customProgramCacheKey = () => `cel${cloth}${!!sway}${sink}${dusk}${!!cut}${!!aged}${wear}${sewn}${!!head}${flush}`;
   return m;
 }
 const swayed = v => v.replace('#include <common>', '#include <common>\nattribute float _sway; uniform vec3 uSway;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSway * _sway;');
