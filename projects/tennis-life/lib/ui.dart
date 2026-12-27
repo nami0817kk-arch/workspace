@@ -17,6 +17,8 @@ final artNames = [
   // 女子の世界
   'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
   ...castArt,
+  // 予定の画面の、土地の絵（3D の会場を写したもの）
+  'cal_home', 'cal_altitude', 'cal_heat', 'cal_wind', 'cal_indoor', for (final l in ['field', 'tour', 'city']) for (final s in Surface.values) 'cal_${l}_${s.name}',
   // オフの札（3D の場面を小さく写したもの）
   for (final w in ['', 'w_']) for (final n in ['rest', 'trip', 'back', 'clay', 'grass', 'camp', 'hobby']) '${w}off_$n',
 ];

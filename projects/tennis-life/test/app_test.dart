@@ -9,6 +9,7 @@ import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/lesson_view.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
+import 'package:tennis_life/pass_view.dart';
 import 'package:tennis_life/talk_view.dart';
 import 'package:tennis_life/year_view.dart';
 import 'package:tennis_life/ui.dart';
@@ -56,7 +57,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   await tap(find.text('${groundOf(Surface.clay)}'));
   expect((kept!.age, kept!.me.woman, kept!.me.lefty, kept!.me.nation, kept!.me.given.ja, kept!.me.likes), (12, true, true, Nation.france, 'Mio', Surface.clay));
   expect((herTour, kidLook), (true, true));
-  var matches = 0, asked = 0, offs = 0;
+  var matches = 0, asked = 0, offs = 0, passed = 0;
   for (var i = 0; i < 1500 && !(kept!.aim != null && kept!.cards.isEmpty && kept!.lesson == null); i++) {
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
@@ -73,6 +74,11 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
       await tap(next);
     } else if (s.lesson != null) {
       await tap(t('練習を終える', 'Finish practice'));
+    } else if (find.byType(PassView).evaluate().isNotEmpty) {
+      passed++;
+      // 1度は、終わるまで待つ
+      passed == 1 ? await tester.pump(const Duration(seconds: 5)) : await tap(find.byType(PassView));
+      await tester.pump();
     } else if (s.cards.isNotEmpty) {
       await tap(t('年表に刻む', 'Add it to your story'));
     } else if (s.rules.isNotEmpty) {
@@ -179,7 +185,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
   }
   expect(kept!.finished, isTrue);
   if (added case final e?) expect(kept!.log.where((l) => l.title.ja == e.title.ja), isNotEmpty);
-  expect((min(matches, asked) > 0, offs), (true, 1));
+  expect((min(matches, asked) > 0, offs, passed > 1), (true, 1, true));
   await tap(t('19歳の1年へ', 'On to age 19'));
   expect((kept!.age, kept!.slot, kept!.mission, kept!.history.length), (19, 0, Aim.rival, 1));
   await tester.pumpWidget(const SizedBox());

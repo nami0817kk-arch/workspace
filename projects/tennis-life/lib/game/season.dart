@@ -788,6 +788,23 @@ class Season {
     return [...picks..sort((a, b) => a.at - b.at), goal];
   }
 
+  /// コーチが [f] をすすめるわけ。[goal] は、その回に自分で戦う大会。
+  Say adviceFor(Fair f, Fair goal) {
+    final e = f.event, suits = style.on(e.surface) > 0, same = goal.event.surface == e.surface;
+    if (f == goal) {
+      if (e.tier.grand) return const Say('1年でいちばん大きな舞台。ここに合わせよう', 'The biggest stage of the year. Build up to it');
+      if (suits) return const Say('得意なコートだ。勝ちに行こう', 'This surface suits you. Go and win it');
+      if (mustPlay(e)) return const Say('強い人が、みんな集まる。逃げずに行こう', 'All the best will be there. Face them');
+      if (!inMain(e)) return const Say('予選からでも、挑む値打ちがある', 'Worth a shot, even through qualifying');
+      return const Say('今の順位で、点をいちばん伸ばせる', 'Your best chance to gain points right now');
+    }
+    if (same && goal.event.tier.grand) return const Say('大舞台と同じコート。足を慣らしておこう', 'Same surface as the big one. Find your feet');
+    if (suits) return const Say('得意なコートで、点を積める', 'Collect points on a surface that suits you');
+    if (same) return const Say('次の大会と同じコート。足を慣らせる', 'Same surface as your next event');
+    if (!e.far) return const Say('近い町だから、体に響かない', 'Close to home, easy on the body');
+    return const Say('試合の勘を、切らさないために', 'Keeps your match sharpness');
+  }
+
   /// [f] を予定に入れる。重なる大会は外れ、予選から出る大会なら、そのあとの大会も外れる。
   List<Fair> pick(List<Fair> picks, Fair f) => [
         for (final p in picks)

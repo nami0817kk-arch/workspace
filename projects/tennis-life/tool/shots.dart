@@ -13,6 +13,7 @@ import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
 import 'package:tennis_life/main.dart';
 import 'package:tennis_life/match_screen.dart';
+import 'package:tennis_life/pass_view.dart';
 import 'package:tennis_life/ui.dart';
 
 void main() {
@@ -317,6 +318,22 @@ void main() {
         mid.rules.clear();
         mid.fame.dub = null;
       }
+      // 大会の週まで進む場面。途中と、着いたとき
+      final going = Season.fromJson(jsonDecode(jsonEncode(mid.toJson())))..plan(Practice.serve, mid.advised(2));
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures();
+      await tester.pumpWidget(MaterialApp(debugShowCheckedModeBanner: false, theme: appTheme, home: PassView(going, onDone: () {})));
+      await tester.pump(const Duration(milliseconds: 900));
+      await tester.pump(const Duration(milliseconds: 250));
+      await snap('2i_pass');
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pump(const Duration(milliseconds: 250));
+      await snap('2i_there');
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+      await shot('2h_small_home', mid, width: 320, height: 568);
+      await press(find.text(tr('予定', 'Plan')));
+      await snap('2h_small');
+      await press(find.text(tr('1年', 'Year')));
+      await snap('2h_small_year');
       await shot('2h_mid', mid);
       await press(find.text(tr('予定', 'Plan')));
       await snap('2h_month');

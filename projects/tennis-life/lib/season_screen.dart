@@ -13,6 +13,7 @@ import 'house_view.dart';
 import 'l10n.dart';
 import 'lesson_view.dart';
 import 'match_screen.dart';
+import 'pass_view.dart';
 import 'people_view.dart';
 import 'radar.dart';
 import 'stage.dart';
@@ -119,6 +120,8 @@ class _SeasonScreenState extends State<SeasonScreen> {
   /// 見ている大会。最後の1枚は、出ずに仕事をする。
   int _poster = 0;
   PageController _posters = PageController();
+  /// 大会を決めたあと、その週まで進む場面を見せるか。
+  bool _passing = false;
   bool _withCoach = false, _withTrainer = false, _mine = false;
 
   /// 選びかけの、来年の目標。
@@ -167,8 +170,10 @@ class _SeasonScreenState extends State<SeasonScreen> {
           art: _practiceArt(l.practice, l.ability),
           noa: l.practice == Practice.prepare && s.noaAround || l.practice == Practice.sparring && s.open.contains(Who.noa),
           gains: s.gains,
+          strip: !_passing,
           onDone: () => setState(() => s.lesson = null));
     }
+    if (_passing && s.run != null) return PassView(s, onDone: () => setState(() => _passing = false));
     if (s.cards.isNotEmpty) return _cardView(s);
     if (s.fame.dub case final d?) return DubView(s, d, onDone: () => _do(() => s.fame.dub = null));
     if (s.rules.isNotEmpty) return _ruleView(s);
@@ -1475,6 +1480,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                                 _practice = null;
                                 _effort = Effort.normal;
                                 _custom = null;
+                                _passing = e != null && !s.junior && !MediaQuery.disableAnimationsOf(context);
                                 _withCoach = _withTrainer = false;
                               }),
                     ),
