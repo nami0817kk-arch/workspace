@@ -67,6 +67,10 @@ void main() {
       }
     }
     await shot('end', LifeScreen(l));
+    await shot('heir', NameScreen(parent: l));
+    final kid = Life.heirOf(l, given: '光', female: !girl, club: l.heirlooms.firstOrNull);
+    await shot('heir_scene', LifeScreen(kid));
+    await shot('heir_home', LifeScreen(kid..choose(1)));
     Save.records
       ..past(l)
       ..drive = 268

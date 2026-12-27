@@ -1,8 +1,8 @@
 // 試合の難しさを測る。node tool/golf/measure.js [組数] [年齢…]
 // 相手の力は lib/game/life.dart の years から読む。左の数字が自分の腕（離す間合いのばらつき、ミリ秒）
 const fs = require('fs'), path = require('path'), N = +process.argv[2] || 30, root = path.join(__dirname, '../..');
-const years = [...fs.readFileSync(root + '/lib/game/life.dart', 'utf8').matchAll(/Year\(holes: \[(.*?)\], pow: ([\d.]+), foe: (\d+), sd: (\d+), foePow: ([\d.]+).*?sky: '(\w+)'(?:, field: (-?[\d.]+))?/g)].map(m => ({ holes: m[1].split(',').map(Number), pow: +m[2], sd: +m[4], foePow: +m[5], sky: m[6], field: m[7] && +m[7] }));
-if (years.length !== 9) throw new Error('lib/game/life.dart の表が読めない: ' + years.length);
+const years = [...fs.readFileSync(root + '/lib/game/life.dart', 'utf8').matchAll(/Year\(holes: \[(.*?)\], pow: ([\d.]+), foe: (\d+), sd: (\d+), foePow: ([\d.]+).*?sky: '(\w+)'(?:, field: (-?[\d.]+))?.*?age: (\d+)/g)].map(m => ({ holes: m[1].split(',').map(Number), pow: +m[2], sd: +m[4], foePow: +m[5], sky: m[6], field: m[7] && +m[7], age: +m[8] }));
+if (years.length !== 14) throw new Error('lib/game/life.dart の表が読めない: ' + years.length);
 const route = JSON.parse(fs.readFileSync(root + '/lib/game/life.dart', 'utf8').match(/const route = (\[.*?\])/)[1]); // 人生で通る年
 const ages = process.argv.slice(3).map(Number);
 const growth = JSON.parse(fs.readFileSync(root + '/lib/game/life.dart', 'utf8').match(/const growth = (\[.*?\])/)[1].replace(/([\[ ])\./g, '$10.'));
@@ -28,10 +28,10 @@ function hole(h, A, sd, me, last) { setHole(h); const pin = PINS[(Math.random() 
 const cup = (y, make, sd) => { const t = [], day = [0, 0, 0]; let ults = 0; for (let i = 0; i < N; i++) { const me = { gauge: 0, ults: 0, day: [0, 0, 0] }, A = make(i); t.push(y.holes.map((h, k) => hole(h, A, sd, me, k === 2))); me.day.forEach((v, k) => day[k] += v / N); ults += me.ults / N; } return { t, day, ults, av: (t.reduce((a, b) => a + total(b), 0) / N).toFixed(1) }; };
 const foeUlt = [null, null, 1, 0, 2];
 years.forEach((y, i) => {
-  if (ages.length ? !ages.includes(10 + i) : !route.includes(i)) return; LEAN = .3 + .09 * i; setWeather(y.sky); const wind = 2 + .6 * i; // lib/game/life.dart の match と同じ
+  if (ages.length ? !ages.includes(y.age) : !route.includes(i)) return; LEAN = .3 + .09 * min(i, 8); setWeather(y.sky); const wind = 2 + .6 * min(i, 8); // lib/game/life.dart の match と同じ
   const f = cup(y, () => ({ ...plain, wind, pow: y.foePow, sdFoe: 1, ult: i > 2 && foeUlt[y.foe] !== null ? { k: foeUlt[y.foe] } : null }), y.sd), rivals = y.field === undefined ? [] : [0, 1, 2, 3, 4, 5].map(k => ({ s: y.field + .15 * k })); // rivalsOf と同じ6人
   const rate = m => { let w = 0, duel = 0, near = 0; for (const a of m.t) for (const b of f.t) { const r = playField(rivals, y.holes), v = verdict(a, b, r); w += v ? !v.champ : .5; duel += v ? v.champ < 2 : 1; const A2 = a[0] + a[1], top = min(b[0] + b[1], ...r.map(o => o[0] + o[1])); near += abs(A2 - top) < 3; } const q = x => round(x / N / N * 100); return q(w) + '%(他が優勝' + (100 - q(duel)) + ' 最後まで接戦' + q(near) + ')'; };
-  // 伸ばす回数は、その年の大会までに、場面で1回ずつと、大会のあとに得意な力 k が2回・ほかが1回ずつ。場面は、k とほかを順に選ぶ
-  const me = k => { const past = route.filter(y => y < i).length, lv = [past, past, past]; lv[k] += past; for (let j = 0; j <= past; j++) lv[(k + [0, 1, 0, 2][j]) % 3]++; lv[k] = min(8, lv[k]); return { ...plain, wind, ...grow(lv, y.pow), ult: lv[k] >= 5 ? { k, up: lv[k] >= 7 } : null }; };
-  let out = 10 + i + '歳 相手 ' + f.av; for (const sd of [60, 100, 160]) { const m = cup(y, n => me(n % 3), sd); out += ' ｜' + sd + ': ' + m.av + ' 優勝' + rate(m); if (sd === 100) out += ' 良かったこと ' + m.day.map(v => v.toFixed(1)) + ' 必殺技' + m.ults.toFixed(1); }
+  // 伸ばす回数。場面で1回ずつ（k とほかを順に）。大会のあとは得意な力 k が1回と、年を飛ばすときは3つとも1回ずつ
+  const me = k => { const lv = [0, 0, 0], up = a => { const j = [a, (a + 1) % 3, (a + 2) % 3].find(p => lv[p] < 8); if (j !== undefined) lv[j]++; }; route.filter(y => y <= i).forEach((y, n, all) => { up((k + [0, 1, 0, 2][n % 4]) % 3); if (y < i) { up(k); if (all[n + 1] > y + 1) for (const p of [0, 1, 2]) if (lv[p] < 8) lv[p]++; } }); return { ...plain, wind, ...grow(lv, y.pow), ult: lv[k] >= 5 ? { k, up: lv[k] >= 7 } : null }; };
+  let out = y.age + '歳 相手 ' + f.av; for (const sd of [60, 100, 160]) { const m = cup(y, n => me(n % 3), sd); out += ' ｜' + sd + ': ' + m.av + ' 優勝' + rate(m); if (sd === 100) out += ' 良かったこと ' + m.day.map(v => v.toFixed(1)) + ' 必殺技' + m.ults.toFixed(1); }
   if (i > 4) out += ' ｜得意ごと ' + [0, 1, 2].map(k => rate(cup(y, () => me(k), 100))); console.log(out); }); console.log('球の沈み（浮いた・半分・埋まった）', JSON.stringify(sinks));`)(N, years, ages, route, growth);

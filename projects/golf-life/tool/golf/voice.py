@@ -77,8 +77,10 @@ def mp3(x):
 src = (ROOT / 'lib/text.dart').read_text(encoding='utf8')
 block = src[src.index('const foeTalks = ['):]
 talks = [dict(re.findall(r"'(\w+)': '([^']*)'", l)) for l in block[:block.index('\n];')].splitlines()[1:]]
-assert len(talks) == 9 and all(len(t) == 5 for t in talks), [len(t) for t in talks]
-FOE = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro']  # life.dart の years と同じ並び
+assert len(talks) == 14 and all(len(t) == 5 for t in talks), [len(t) for t in talks]
+FOE = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'himuro']  # life.dart の years と同じ並び
+mother = dict(re.findall(r"'(\w+)': '([^']*)'", re.search(r'const motherTalk = (.*)', src)[1]))
+assert len(mother) == 5
 only = [a for a in sys.argv[1:] if not a.startswith('-')]
 total = 0
 for who, cast in CAST.items():
@@ -91,6 +93,8 @@ for who, cast in CAST.items():
     for foe, t in zip(FOE, talks):
         if foe == who.replace('_f', ''):
             out |= {v: say(v, cast, k in ('own', 'good')) for k, v in t.items()}
+    if who in ('boy', 'girl'):  # 2代目からは、前の主人公が親として言う
+        out |= {v: say(v, cast, k in ('own', 'good')) for k, v in (talks[0] if who == 'boy' else mother).items()}
     if out['0'] is not None:
         p = ROOT / f'assets/golf/voice_{who}.js'
         p.write_text(f'// 手で直さない。tool/golf/voice.py が作る\nVOICE.{who} = ' + json.dumps({k: mp3(x) for k, x in out.items()}, ensure_ascii=False) + ';\n', encoding='utf8', newline='\n')

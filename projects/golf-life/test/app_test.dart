@@ -19,6 +19,7 @@ import 'fake_web.dart';
 
 Future<void> tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
+  await tester.pump();
   await tester.tap(f);
   for (var i = 0; i < 4; i++) {
     await tester.pump(const Duration(milliseconds: 500));
@@ -38,13 +39,22 @@ void main() {
     for (final name in RegExp(r'VOICEVOX:(\S+)').allMatches(voiceCredit)) {
       expect(made, contains(name[1]!));
     }
-    const who = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro'];
+    const who = ['chichi', 'shota', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'amano', 'himuro', 'kurose', 'himuro', 'amano', 'himuro', 'himuro'];
     for (final (i, t) in foeTalks.indexed) {
       for (final f in [who[i], if (i > 1) '${who[i]}_f']) {
         final js = File('assets/golf/voice_$f.js').readAsStringSync();
         for (final line in t.values) {
           expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
         }
+      }
+    }
+  });
+
+  test('2代目からの最初の相手になる、親の声がある', () {
+    for (final (who, lines) in [('boy', foeTalks[0]), ('girl', motherTalk)]) {
+      final js = File('assets/golf/voice_$who.js').readAsStringSync();
+      for (final line in lines.values) {
+        expect(js, contains('"$line"'), reason: '声が無い。tool/golf/voice.py を回す');
       }
     }
   });
@@ -67,7 +77,7 @@ void main() {
   });
 
   for (final (size, female) in [(const Size(402, 874), false), (const Size(320, 568), true), (const Size(1024, 1366), true)]) {
-    testWidgets('題名から高校卒業まで、押して進める $size', (tester) async {
+    testWidgets('題名から引退、子に継ぐまで、押して進める $size', (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
@@ -82,9 +92,9 @@ void main() {
         expect((life.year, life.step, life.female), (y, Step.scene, female));
         // 選ぶものは、流さなくても見えている
         for (final c in scenes[y].choices) {
-          expect(tester.getRect(find.text(say(c.say, female))).bottom, lessThan(size.height));
+          expect(tester.getRect(find.text(say(c.say, life))).bottom, lessThan(size.height));
         }
-        await tap(tester, find.text(say(scenes[y].choices[y % 3].say, female)));
+        await tap(tester, find.text(say(scenes[y].choices[y % 3].say, life)));
         web.day = [for (var i = 0; i < 3; i++) i == y % 3 ? 9 : 0];
         await tap(tester, find.text(goCup));
         expect(find.byType(MatchScreen), findsNothing);
@@ -97,18 +107,36 @@ void main() {
         await tap(tester, find.text(continueLabel));
         if (find.text(giftTitle).evaluate().isNotEmpty) await tap(tester, find.byType(Panel).first);
         if (y == route.last) break;
-        // その日いちばん良かったことに合う力が伸びる
-        expect(find.text(growTitle(powerTexts[y % 3].$1)), findsOneWidget);
+        // その日いちばん良かったことに合う力が伸びる。いっぱいなら、ほかの力
+        final now = Save.read()!;
+        if (now.step != Step.grow) continue; // 全部いっぱいなら、次の年へ
+        if (y < 8) expect(now.grew, Power.values[y % 3]);
+        expect(find.text(growTitle(powerTexts[now.grew!.index].$1)), findsOneWidget);
         await tap(tester, find.text(continueLabel));
       }
       expect(find.text(endTitle), findsOneWidget);
-      expect(find.text(endWins(4, 4)), findsOneWidget);
+      expect(find.text(endWins(9, 9)), findsOneWidget);
       expect(Save.read()!.step, Step.end);
       // 取ったカップと記録は、棚に残る
       expect(Save.records.cups.keys, route);
       await Save.load();
       expect((Save.records.drive, Save.records.near, Save.records.courses[0]), (184, 1.5, 2));
+      // 子に継ぐ。名字とクラブ1本と、いちばん得意な力を少しもらい、最初の相手は親
+      final old = Save.read()!;
+      await tap(tester, find.text(endHeir));
+      await tap(tester, find.text(genders[female ? 0 : 1]));
+      await tap(tester, find.text(gearTexts[old.heirlooms.first]!.$1));
+      await tap(tester, find.text(nameDone));
+      final heir = Save.read()!;
+      expect((heir.gen, heir.family, heir.year, heir.female, heir.mother), (2, old.family, 0, !female, female));
+      expect(heir.use, contains(old.heirlooms.first));
+      expect(heir.grown[old.forte.index], Life.gift);
+      await tap(tester, find.text(say(heir.scene.choices[0].say, heir)));
+      await tap(tester, find.text(goCup));
+      final foe = web.plays.last['foe'] as Map;
+      expect((foe['name'], foe['body']), female ? (motherName, 'girl') : (foeNames[0], 'boy'));
       await tap(tester, find.text(backLabel));
+      expect(find.textContaining(genLabel(2)), findsOneWidget);
       await tap(tester, find.text(recordsLabel));
       expect(find.text(yardsLabel(184)), findsOneWidget);
       expect(find.text(cupNames[route.last]), findsOneWidget);
@@ -163,8 +191,9 @@ void main() {
     expect(Save.life.value, isNull);
   });
 
-  test('9年とも、違うコース', () {
-    expect({for (final y in years) y.holes.first ~/ 3}, hasLength(years.length));
+  test('人生で通る年は、みんな違うコース', () {
+    expect({for (final y in route) years[y].holes.first ~/ 3}, hasLength(route.length));
+    expect([for (final y in years) y.age], orderedEquals([for (final y in years) y.age]..sort()));
     for (final y in years) {
       expect(y.holes, [for (var i = 0; i < 3; i++) y.holes.first ~/ 3 * 3 + i]);
     }
@@ -189,8 +218,8 @@ void main() {
       if (l.step == Step.grow) {
         expect(l.ult, l.grown[0] >= Life.ultAt ? Power.pow : null);
         final n = [...l.grown];
-        // 良かった力は2つ、ほかも1つずつ
-        expect(l.ups, [min(2, Life.top - before), 1, 1]);
+        // 子どものあいだは、良かった力が2つ、ほかも1つずつ。プロは1つだけ
+        expect(l.ups, y < 8 ? [min(2, Life.top - before), 1, 1] : [for (final p in Power.values) p == l.grew ? 1 : 0]);
         final again = Life.fromJson(l.toJson());
         expect(again.grown, n); // 開き直しても、2度は伸びない
         l.leaveGrow();
@@ -199,8 +228,8 @@ void main() {
     expect(l.step, Step.end);
     expect(l.grown[0], Life.top);
     expect(Life.gradeOf(l.score(Power.pow)), 6);
-    expect(l.have.length, 5);
-    expect(l.duel(rivalFoe), (2, 0));
+    expect(l.have.length, 3 + 7); // 最後の優勝では、もうもらわない
+    expect(l.duel(rivalFoe), (5, 0));
     expect(((l.match()['me'] as Map)['ult'] as Map)['up'], isTrue);
     expect(((l.match()['foe'] as Map)['ult'] as Map)['k'], 1);
   });
@@ -224,6 +253,18 @@ void main() {
     expect((Records()..past(l)).cups, {0: ['a b'], 2: ['a b']});
     l.leaveGrow();
     expect((l.year, l.age), (5, 15));
+  });
+
+  test('高校卒業で終わっていた人生は、プロへ続く', () {
+    final j = Life(family: 'a', given: 'b', female: false).toJson()
+      ..addAll({'step': 'end', 'year': 8, 'results': [[12, 13, 1, 0, 0], [12, 13, 2, 3, 8]]})
+      ..remove('gen');
+    final l = Life.fromJson(j);
+    expect((l.step, l.gen), (Step.result, 1));
+    l.leaveResult();
+    expect(l.step, Step.grow);
+    l.leaveGrow();
+    expect((l.age, l.step), (19, Step.scene));
   });
 
   test('同点のままでは終わらない', () {

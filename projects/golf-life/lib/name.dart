@@ -9,9 +9,10 @@ import 'save.dart';
 import 'text.dart';
 import 'theme.dart';
 
-/// 男子か女子かと、名前を決める。候補から選んでも、打ち込んでもよい。
+/// 男子か女子かと、名前を決める。候補から選んでも、打ち込んでもよい。[parent] があれば、その子になる。名字は同じで、クラブを1本もらう。
 class NameScreen extends StatefulWidget {
-  const NameScreen({super.key});
+  const NameScreen({super.key, this.parent});
+  final Life? parent;
 
   @override
   State<NameScreen> createState() => _NameScreenState();
@@ -20,8 +21,9 @@ class NameScreen extends StatefulWidget {
 class _NameScreenState extends State<NameScreen> {
   final _rng = Random();
   bool _female = false;
+  late String? _club = widget.parent?.heirlooms.lastOrNull;
   late List<String> _families = _some(familyNames), _givens = _some(givenNames[0]);
-  late final _family = TextEditingController(text: _families.first), _given = TextEditingController(text: _givens.first);
+  late final _family = TextEditingController(text: widget.parent?.family ?? _families.first), _given = TextEditingController(text: _givens.first);
 
   List<String> _some(List<String> all) => ([...all]..shuffle(_rng)).take(6).toList();
 
@@ -32,9 +34,10 @@ class _NameScreenState extends State<NameScreen> {
       });
 
   void _begin() {
-    final life = Life(family: _family.text.trim(), given: _given.text.trim(), female: _female);
+    final given = _given.text.trim(), parent = widget.parent;
+    final life = parent == null ? Life(family: _family.text.trim(), given: given, female: _female) : Life.heirOf(parent, given: given, female: _female, club: _club);
     Save.update(life);
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)));
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => LifeScreen(life)), (r) => r.isFirst);
   }
 
   @override
@@ -77,18 +80,19 @@ class _NameScreenState extends State<NameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ok = _family.text.trim().isNotEmpty && _given.text.trim().isNotEmpty;
+    final parent = widget.parent, ok = _family.text.trim().isNotEmpty && _given.text.trim().isNotEmpty;
     return PageFrame(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: ListView(padding: EdgeInsets.zero, children: [
-            ArtHeader(_female ? 'child_f' : 'child', height: (MediaQuery.sizeOf(context).height * .26).clamp(90, 340)),
+            ArtHeader(parent != null ? artOf('heir', parent.female) : _female ? 'child_f' : 'child', height: (MediaQuery.sizeOf(context).height * .26).clamp(90, 340)),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(nameTitle, style: title(28)),
+                Text(parent == null ? nameTitle : heirTitle(parent.gen + 1), style: title(28)),
                 const Rule(),
-                const Text(nameText),
+                Text(parent == null ? nameText : heirText),
+                if (parent != null) Text(heirPower(powerTexts[parent.forte.index].$1), style: small),
                 const SizedBox(height: 10),
                 Row(children: [
                   for (final (i, g) in genders.indexed) ...[
@@ -99,8 +103,29 @@ class _NameScreenState extends State<NameScreen> {
                   ],
                 ]),
                 const SizedBox(height: 14),
-                _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
+                if (parent == null) _field(familyLabel, _family, _families, () => _families = _some(familyNames)),
                 _field(givenLabel, _given, _givens, () => _givens = _some(givenNames[_female ? 1 : 0])),
+                if (parent != null && _club != null) ...[
+                  Text(heirClub, style: title(17)),
+                  const SizedBox(height: 8),
+                  for (final id in parent.heirlooms.reversed) ...[
+                    Panel(
+                      selected: _club == id,
+                      onTap: () => setState(() => _club = id),
+                      child: Row(children: [
+                        Mark(gearOf(id).slot + 3, size: 34),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(gearOf(id).name, style: bold(15, navy)),
+                            Text(gearOf(id).note, style: small),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
               ]),
             ),
           ]),
