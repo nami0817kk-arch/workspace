@@ -1,6 +1,7 @@
 // 試合の見せ場。3D の打ち合いと、大きな絵のカットを切り替える。
 // 計算と選択肢はアプリ（lib/match_screen.dart）が持ち、ここは言われた場面を演じて合図を返すだけ。
 //   アプリ → stage.scene（本拠地・練習・対戦前の背景、人との話） / talk（せりふ1つぶんの身ぶり・表情・寄り） / open / point / idle / moment / aim / hit / finish / stop / sound
+//   組む試合は stage.pair（合図を出して選ぶ所まで） / stage.pairPlay（選んだ動き）
 //   ここ   → ready（読み終えた） ask（選ぶ番） cut1・cut0（全面の絵） done（1点を決着まで見せた）
 import * as THREE from 'three';
 import { loadKit, Player } from './body.js';
@@ -51,7 +52,10 @@ function place(h, r) {
 }
 
 // ── 動き ──
-const kindFor = (p, c) => (p === H ? (c.x - p.pos.x) * p.hand < 0 : c.x > p.pos.x) ? 'fore' : 'back';
+// 組む試合の、相棒と相手の2人目。ふだんは空
+let crew = [], mate = null; const EXTRA = {}, ours = p => p === H || p === mate;
+function join(i, look) { const she = look.sex === 'woman' || !look.sex && me.woman, p = EXTRA[she + ' ' + i] ??= she ? newWoman() : (() => { const p = new Player(); p.max = 7.2; scene.add(p.root); return p; })(); p.paint(look); p.root.visible = true; crew.push(p); return p; }
+const kindFor = (p, c) => (ours(p) ? (c.x - p.pos.x) * p.hand < 0 : c.x > p.pos.x) ? 'fore' : 'back';
 // 打ち方の表と体の側。高さは5段階で測っておき、あいだは混ぜる
 const FORMS = Object.entries({ fore: 'fore', run: 'fore', jump: 'fore', lunge: 'fore', back: 'back', one: 'back', serve: 'serve' }), DY = [-.5, -.25, 0, .25, .5];
 const offset = (form, y, tall = 1) => { y /= tall; const o = OFF[form]; let i = 0; while (i < 3 && y > o[i + 1].y) i++; const u = Math.max(0, Math.min(1, (y - o[i].y) / (o[i + 1].y - o[i].y))); return { o: o[i].clone().lerp(o[i + 1], u), dy: DY[i] + .25 * u }; };
@@ -60,7 +64,7 @@ function formFor(p, kind, c, when) { if (kind === 'serve') return kind; if (kind
 const footing = (p, kind, c, form = kind) => { const { o } = offset(form, c.y, p.tall), s = (p.face ? -1 : 1) * p.root.scale.z * p.size; return V(c.x - s * p.hand * o.x, 0, c.z - s * o.z); };
 // 球に合う場所へ走り、当たる時刻に合わせて振る
 function strike(p, kind, c, when, form = formFor(p, kind, c, when)) { p.goal = footing(p, kind, c, form); p.gt = when - (kind === 'serve' ? 2 : form === 'run' || form === 'lunge' ? .1 : .2); p.hit = { kind, when, form, dy: offset(form, c.y, p.tall).dy }; }
-function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, p === H ? -12.6 : 12.6); p.gt = T + 1.3; }
+function home(p, x = p.pos.x * .3) { p.goal = V(x, 0, ours(p) ? -12.6 : 12.6); p.gt = T + 1.3; }
 function move(p, dt) {
   if (p.hit && T >= p.hit.when + STROKE[p.hit.form][0][0]) { p.swing(p.hit.kind, p.hit.when - T, p.hit.form, p.hit.dy); p.hit = null; }
   const d = p.goal.clone().sub(p.pos).setY(0), left = Math.max(p.gt - T, .05), far = d.length();
@@ -118,6 +122,11 @@ const CAM = {
   home: () => fit(.28 + Math.sin(real * .3) * .14, 3.3, 1.3, 1.12, 40),
   drill: () => fit(still.a + Math.sin(real * .3) * .08, still.run ? 5 : 4, 1.0, 1.15, 44, still.run ? H.pos : still.at),
   spy: () => near(R, .5 + Math.sin(real * .3) * .08, 4.0, 1.0, 1.15, 44, still.at),
+  // 組む試合。前の人の背中の合図・4人・決めたあとの2人
+  sign: () => [V(H.pos.x - .3, 1.5, H.pos.z - 3.4), V(H.pos.x - .55, .45, H.pos.z + 4), 50],
+  duo: () => [V((H.pos.x + mate.pos.x) * .24, 4.5, -20.4), V((H.pos.x + mate.pos.x) * .2, -1.3, -2), 56],
+  two: () => { const x = (H.pos.x + mate.pos.x) / 2, z = (H.pos.z + mate.pos.z) / 2, k = Math.sin(real * .3) * .12; return [V(x - .5 + k, 1.25, z + 3.7), V(x, .82, z), 42]; },
+  team: () => [V(Math.sin(real * .3) * .16, 1.5, -13.5), V(0, .62, -7.4), 41],
   court: () => [V(H.pos.x * .4, 3.3, -19), V(H.pos.x * .3, 1.0, -2), 52],
   venue: () => [V(Math.sin(real * .16) * 3.2, 5.2, -23.5), V(Math.sin(real * .16) * 1.2, 6.2, 4), 56],
   versus: () => [V(Math.sin(real * .35) * .14, 1.62 * H.tall, -10.9), V(0, 1.2 * H.tall, -7.3), 37],
@@ -135,13 +144,13 @@ function step(dt) {
   real += dt; orbit = Math.min(orbit + dt, 4); const d = dt * scale; T += d;
   for (const w of waits.filter(w => (w.real ? real : T) >= w.t)) { waits.splice(waits.indexOf(w), 1); w.go(); }
   if (toss) {
-    const u = Math.min(1, (T - toss.t0) / (toss.t1 - toss.t0)), c = toss.c, p = toss.s > 0 ? H : R;
+    const u = Math.min(1, (T - toss.t0) / (toss.t1 - toss.t0)), c = toss.c, p = toss.p ?? (toss.s > 0 ? H : R);
     // 手を離れるまでは左手の上
     if (u <= 0 || !toss.a) { toss.a = p.B.J_Bip_L_Hand.localToWorld(V(.085, .06, 0)); if (T > toss.t0 - .9) ball.hold(toss.a); }
     if (u > 0) ball.hold(V(toss.a.x + (c.x - toss.a.x) * u, toss.a.y + (c.y - toss.a.y) * u + 3.5 * u * (1 - u), toss.a.z + (c.z - toss.a.z) * u));
     if (u >= 1) toss = null;
   }
-  for (const p of young ? [H, R, young] : [H, R]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; if (still?.jog) { p.speed = still.jog * (p === R ? 1.04 : 1); p.dir = 0; } else move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
+  for (const p of [H, R, ...(young ? [young] : []), ...crew]) { if (!p.root.visible) continue; const l = LOOP[p.kind]; if (still && l && p.t > l[1]) p.t -= l[1] - l[0]; if (still?.jog) { p.speed = still.jog * (p === R ? 1.04 : 1); p.dir = 0; } else move(p, d); p.eyes = ball.m.visible ? ball.m.position : still?.talk && p === R && !still.away ? cam.position : null; p.update(d); }
   ball.eye.copy(cam.position); ball.update(T, d); fx.update(d, dt); aim.update(real); court.update(real, dt); room.update(real); house.update(real); away.update(real, still?.jog);
   const [p, l, f] = CAM[view](), k = snap ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 9 : view === 'swing' || view === 'toss' ? 7 : 4.5));
   cam.position.lerp(p, k); look.lerp(l, k); cam.fov += (f - cam.fov) * k; cam.updateProjectionMatrix(); cam.lookAt(look); snap = false;
@@ -160,7 +169,7 @@ function mini() {
   x.beginPath(); x.moveTo(X(0), Y(6.4)); x.lineTo(X(0), Y(-6.4)); x.moveTo(X(6.4), Y(0)); x.lineTo(X(-6.4), Y(0)); x.stroke();
   const dot = (p, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(X(p.x), Y(p.z), r * k, 0, 7); x.fill(); };
   if (aim.g.visible) { x.strokeStyle = '#ffe14d'; x.lineWidth = w / 36; x.beginPath(); x.moveTo(X(aim.a.x), Y(aim.a.z)); x.lineTo(X(aim.b.x), Y(aim.b.z)); x.stroke(); dot(aim.b, .9, '#ffe14d'); }
-  dot(R.pos, .95, '#24406e'); dot(H.pos, .95, '#fff'); if (ball.m.visible) dot(ball.m.position, .62, '#e4f531');
+  for (const p of crew) dot(p.pos, .95, p === mate ? '#ffffff' : '#24406e'); dot(R.pos, .95, '#24406e'); dot(H.pos, .95, '#fff'); if (ball.m.visible) dot(ball.m.position, .62, '#e4f531');
 }
 
 // 打つ音と、受ける側が軽く跳ぶ動き
@@ -200,7 +209,7 @@ function unstow() { for (const m of stowed) m.visible = true; stowed = []; away.
 let folded = null;
 function wearOff(look) { folded ??= [H, { ...H.look, build: undefined }]; H.paint(look); }
 function fold() { if (!folded) return; const [p, l] = folded; folded = null; p.paint({ ...l, build: p.look.build }); }
-function begin(v) { unstow(); fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
+function begin(v) { unstow(); for (const p of crew) p.root.visible = false; crew = []; mate = null; fold(); house.show(false); house.hold(null); if (young) { young.root.visible = false; young.pos.y = young.goal.y = 0; young = null; } const my = ++token; if (still) { still = null; lift = 0; size(); } waits = []; scale = PACE; real = 0; clearCuts(); untitle(); say(''); aim.hide(); running = true; view = v; return () => my === token; }
 
 // ── 打ち方ごとの狙い ──
 const NET = new Set(['approach', 'drop', 'fingertip', 'serveVolley']), FORM = { runningWinner: { fore: 'run' }, impossibleGet: { fore: 'lunge', back: 'one' }, fingertip: { fore: 'lunge', back: 'one' }, backFlash: { back: 'one' }, backLine: { back: 'back' } }, BACK = new Set(['backLine', 'backFlash']), SOFT = new Set(['drop', 'fingertip']), SERVES = new Set(['bigServe', 'spinServe', 'serveVolley', 'untouchable', 'deepBreath']);
@@ -256,8 +265,8 @@ async function last1({ mine, end, serve }, from, live, { tgt, soft, thru, plain,
 
 // ── サーブから始まる1点 ──
 // サーブを打つ側。得点の合計が偶数なら右（ad でない）、奇数なら左。世界の x は、画面の右が負
-const court1 = (p, ad) => (p === H ? -1 : 1) * (ad ? -1 : 1);
-const tossAt = (p, ad) => V(court1(p, ad) * 1.1, OFF.serve[2].y * p.tall, p === H ? -11.6 : 11.6);
+const court1 = (p, ad) => (ours(p) ? -1 : 1) * (ad ? -1 : 1);
+const tossAt = (p, ad) => V(court1(p, ad) * 1.1, OFF.serve[2].y * p.tall, ours(p) ? -11.6 : 11.6);
 // 打つ前のしぐさ。speed で早回しにする
 let habit = '';
 async function settle(k, live, speed = 1) {
@@ -266,7 +275,7 @@ async function settle(k, live, speed = 1) {
 }
 // サーブの構えから当たるまで。返すのは当たった所
 async function serveUp(p, ad, live, lead = 1.75) {
-  const c = tossAt(p, ad), when = T + lead; ball.hide(); strike(p, 'serve', c, when); p.gt = T + .4; toss = { t0: when - .82, t1: when, c, s: p === H ? 1 : -1 };
+  const c = tossAt(p, ad), when = T + lead; ball.hide(); strike(p, 'serve', c, when); p.gt = T + .4; toss = { t0: when - .82, t1: when, c, s: ours(p) ? 1 : -1, p };
   await until(when); if (!live()) return c; toss = null; return c;
 }
 // strokes を順に演じる。key は選んだ打ち方の番号で、そこだけ act が寄りの絵で見せる。goals は行き先の決まっている打、pause は最後の球を打ち返す直前で止める
@@ -297,6 +306,39 @@ async function exchange(strokes, { ad, live, from = null, key = -1, act, net, so
   return t;
 }
 
+// ── 2人で組む試合 ──
+// 相棒がサーブ、主人公は前。play は poach（飛び出す） fake（動くふり） both（2人で前へ）、good は息が合ったか
+const face2 = (a, b) => { a.face = Math.atan2(b.pos.x - a.pos.x, b.pos.z - a.pos.z); };
+async function together(good, live) {
+  const M = mate, mid = V((H.pos.x + M.pos.x) / 2, 0, Math.min(-4, (H.pos.z + M.pos.z) / 2)); ball.hide(); crew[1].root.visible = R.root.visible = false;
+  H.pos.copy(mid).x += .43; M.pos.copy(mid).x -= .43; for (const p of [H, M]) { p.goal = p.pos.clone(); p.speed = 0; p.hit = null; } face2(H, M); face2(M, H); H.face += .35; M.face -= .35;
+  H.mood = M.mood = good ? 'joy' : 'regret'; view = 'two'; snap = true; scale = 1;
+  if (good) { court.cheer(1); sound.roar(1); H.swing('five', .3); M.swing('five', .3); await until(T + .32); if (!live()) return; fx.spark(V(mid.x, 1.62, mid.z), .7); sound.strike(0, false, 0); } else { H.swing('stand', .2); M.swing('tNeck', .2); await until(T + 1); if (!live()) return; H.mood = M.mood = 'warm'; }
+}
+async function pairPoint(play, good, live, name) {
+  const M = mate, S = crew[1], hop = (...l) => l.forEach(p => p.split()), to = (p, x, z, t) => { p.goal = V(x, 0, z); p.gt = t; };
+  // a から打った球を、q が c で打つ。間は [飛ぶ時間, 山の高さ]
+  const send = (a, q, c, d, h) => { const t = pass(a, c, { d, h }); strike(q, kindFor(q, c), c, t); return t; };
+  const end = async (a, x, z, d, h, won) => { const t = drive(a, V(x, .035, z), d, h); await until(t); if (!live()) return; if (won) { fx.puff(V(x, .04, z), 16, .22, V(0, 0, 1.4)); court.cheer(1); } sound.roar(won ? 1 : .3); await until(t + .75); if (live()) await together(won, live); };
+  H.swing('fore', -9); view = 'duo'; snap = true; scale = PACE;
+  const c0 = await serveUp(M, false, live); if (!live()) return; sound.strike(1, false, c0.x); hop(R, S, H); if (play === 'both') to(M, -1.7, -5.2, T + 2.1); else to(M, -2, -12.6, T + 1.2);
+  const c1 = V(3.1, 1.05, 12.4); let t = pass(c0, c1, { d: 1.05, h: .1, serve: true }); strike(R, kindFor(R, c1), c1, t);
+  if (play !== 'both') { await until(t - .3); if (!live()) return; if (play === 'poach') to(H, .5, -3, t + .5); else to(H, 1.3, -3.2, t + .1); }
+  await until(t); if (!live()) return; sound.strike(0, true, c1.x); hop(H, M);
+  if (play === 'poach') {
+    if (!good) { H.mood = 'surprise'; to(M, 1.5, -12.4, T + 1.4); return end(c1, 3.7, -9.6, .8, .5, false); }
+    const h = V(-.15, 1.22, -2.9); t = send(c1, H, h, 1.15, .7); scale = .8; await until(t); if (!live()) return; fx.spark(h, 1.2); jolt = .2; sound.strike(1, false, 0); ball.hot = 1; if (name) { flash(); title(name); wait(1300).then(() => { if (live()) untitle(); }); } to(S, -.9, 6, T + .6); return end(h, .75, 8.4, .5, .15, true);
+  }
+  if (play === 'fake') {
+    if (!good) { to(H, 2.3, -4.6, T + .9); to(M, 1.8, -12.8, T + 1.7); return end(c1, 2.7, -10.4, 1.7, 5, false); }
+    const h = V(2.95, 1.08, -2.9); t = send(c1, H, h, 1.15, .5); scale = .8; await until(t); if (!live()) return; fx.spark(h, 1.2); jolt = .2; sound.strike(1, false, 0); ball.hot = 1; return end(h, -.3, 7.6, .55, .3, true);
+  }
+  if (!good) { to(H, .95, -3.6, T + .9); to(M, -.85, -4.8, T + .9); await Promise.race([end(c1, .1, -9.4, .95, .7, false)]); return; }
+  const m = V(-1.55, .8, -4.6); t = send(c1, M, m, 1.35, .8); await until(t); if (!live()) return; sound.strike(0, false, m.x); hop(R, S);
+  const c2 = V(2.7, 1, 12.2); t = send(m, R, c2, 1.5, .9); await until(t); if (!live()) return; sound.strike(0, true, c2.x);
+  const h = V(1.35, 1.45, -2.8); t = send(c2, H, h, 1.25, 1); scale = .8; await until(t); if (!live()) return; fx.spark(h, 1.3); jolt = .25; sound.strike(2, false, 0); ball.hot = 1; return end(h, -.2, 8.2, .45, .1, true);
+}
+
 // ── アプリから呼ぶ ──
 const NOA = { style: 'hairSpiky', hair: 0xe3e8f2, skin: 0xfffaf8, shirt: 0x24406e, trim: 0xf0b13a, shorts: 0x18294a, shoe: 0xffffff, band: 0xf0b13a, eye: 0xbfe0ff, frame: 0xf0b13a, gear: null, build: [1, 1.03], calm: 'focus' };
 const NOA_W = { ...NOA, sex: 'woman', style: 'hairShort' };
@@ -324,6 +366,8 @@ const FOLK = { dante: { wear: 'jacket', style: 'hairCrop', hair: 0x6b4a38, skin:
   // 10歳下の若手
   get star() { return { ...(me.woman ? { sex: 'woman', style: 'hairPony' } : { style: 'hairSpiky' }), wear: 'jacket', hair: 0x8a3f2e, skin: 0xe2ab84, eye: 0x7fae6a, jacket: 0x2f8f7a, trim: 0xf4f7fb, pants: 0x22303c, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1, 1.02], head: 1, calm: 'joy' }; },
   get sasha() { return { ...(me.woman ? { sex: 'woman', style: 'hairPony' } : { style: 'hairSpiky' }), wear: 'jacket', hair: 0xe0b870, skin: 0xfff0e4, eye: 0x9ac8e0, jacket: 0xf0b13a, trim: 0x24406e, pants: 0x24406e, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [.98, 1.02], head: .99, calm: 'joy', ...kid(me.foe * 1.02) }; },
+  // 国の代表の監督
+  captain: { wear: 'jacket', style: 'hairBack', hair: 0x5a5e66, skin: 0xeec3a2, eye: 0x8a7a68, jacket: 0xb8323a, trim: 0xffffff, pants: 0x23262e, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, 1.03], head: .95, aged: 1, lids: .18, kind: .3, calm: 'warm' },
   trainer: { wear: 'jacket', style: 'hairCrop', hair: 0xb9bcc2, skin: 0xf3cfb2, eye: 0x9ab0b8, jacket: 0xf2f5f4, trim: 0x3f9d86, pants: 0x3b5a62, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.05, .99], head: .97, aged: 1, lids: .22, kind: .6, calm: 'warm' },
   trainer2: { wear: 'jacket', style: 'hairShort', hair: 0x4a3f3a, skin: 0xb98566, eye: 0x9a7a60, jacket: 0x3f9d86, trim: 0xf2f5f4, pants: 0x2b3a44, shirt: 0xf4f0ea, shoe: 0xffffff, gear: null, build: [1.08, 1.04], head: .96, aged: 1, lids: .16, kind: .5, calm: 'warm' } };
 // 相手の見た目。型で体つき・かぶりもの・ふだんの顔が決まり、番号で髪と色が変わる。同じ相手はいつも同じ姿
@@ -373,16 +417,21 @@ const stage = window.stage = {
     place(V(1.2, 0, -12.6), V(-1, 0, 12.6)); stage.idle();
   },
   // 試合の外の背景。kind は venue（大会の会場） home（本拠地） practice（練習） versus（対戦前） lesson（決めた練習の4〜5秒。終わると done を返す）
-  async scene({ kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', town = {}, with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
+  async scene({ uniform = {}, kind, surface: s, venue, foe = 0, style = 'allRound', noa = false, pose = 'stand', mood = 'focus', drill = 'fore', day = 'plain', who = 'dante', place: spot = 'court', snap: photo = '', fresh = false, home = false, child = null, alone = false, set = {}, time = 'dusk', room: home_ = 'sea', act = 'sit', focus = '', town = {}, with: mate = '', car = '', keeps = [], titles = 0, books = 0 }) {
     rivals(); R.pos.y = 0; const live = begin('home'); still = { a: .28, at: V(0, 0, 0) }; lift = kind === 'practice' ? .28 : kind === 'venue' ? .25 : kind === 'lesson' ? .37 : kind === 'ritual' ? .4 : kind === 'versus' ? .33 : kind === 'talk' ? .36 : kind === 'tv' ? .33 : kind === 'photo' || kind === 'house' || kind === 'off' ? .36 : innerHeight < 700 ? .56 : .49; size(); scale = 1; $('mini').hidden = true; sound.ambience(false);
     // 家ではラケットを持たない
     H.racket.visible = kind !== 'tv' && kind !== 'house' && !['gift', 'love', 'child'].includes(photo) && !me.plain;
-    dress(s, venue); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
+    dress(s, venue); room.show(kind === 'tv' || photo === 'gift' || home ? 'living' : photo === 'love' ? { aki: 'bakery', claire: 'airport' }[who] ?? 'atelier' : photo === 'child' ? 'home' : kind !== 'talk' ? null : spot === 'phone' ? 'home' : spot, { surface: s, fresh: fresh || photo === 'gift' }); cast(foe, style, noa); court.crowd(kind === 'versus' || kind === 'team' || kind === 'venue' || kind === 'cheer' && !home); H.face = 0; R.face = Math.PI; H.root.visible = true; R.root.visible = kind === 'versus'; H.wet = pose === 'tired' || kind === 'practice' || kind === 'lesson'; R.wet = false; place(V(0, 0, -12), V(0, 0, 12));
     const pose_ = (p, k) => { p.kind = p.form = k; p.dy = 0; p.t = LOOP[k][0]; };
-    if (kind === 'venue') { R.root.visible = true; view = 'venue'; rallying(live); return; }
+    if (kind === 'venue') { if (venue?.wet) { H.root.visible = R.root.visible = false; view = 'venue'; return; } R.root.visible = true; view = 'venue'; rallying(live); return; }
     // 4人のまわりの人を、相手の代わりに立たせる
     const guest = (name, apron) => { const look = FOLK[name]; R.root.visible = false; R = look.sex ? her(look) : foe_; Object.assign(R, { gt: 0, hit: null, speed: 0, dir: 0, wet: false, phone: !!look.sex && spot === 'phone' }); worn = ''; R.paint({ ...look, apron: apron ? look.apron : null }); R.root.visible = true; R.say = 0; };
     const put = (p, x, z, face, pose, mood) => { p.pos.set(x, 0, z); p.goal = p.pos.clone(); p.face = face; pose_(p, pose); p.mood = mood; };
+    // 国の代表。まん中が主人公、左右に監督と仲間。photo は stand（始まる前） joy（勝ったあと）
+    if (kind === 'team') {
+      const look = { ...lookOf(foe, style), ...uniform }; guest('captain'); R.paint({ ...FOLK.captain, jacket: uniform.shirt, trim: uniform.trim }); const M = join(0, look), win = photo === 'joy'; M.pos.y = 0;
+      put(H, 0, win ? -7.6 : -7.3, Math.PI, win ? 'fist' : 'tHips', win ? 'joy' : 'focus'); put(R, -.82, -7.0, Math.PI + .22, win ? 'tPump' : 'tCross', win ? 'joy' : 'warm'); put(M, .84, -7.0, Math.PI - .22, win ? 'tPump' : 'tHips', win ? 'joy' : 'smile'); if (photo === 'two') { R.root.visible = false; put(H, -.42, -7.4, Math.PI + .3, 'tHips', 'warm'); put(M, .42, -7.4, Math.PI - .3, 'tCross', 'smile'); } H.racket.visible = M.racket.visible = false; view = 'team'; if (win) court.cheer(1); return;
+    }
     if (kind === 'tv') { guest('mother', true); put(H, -.52, -6.9, .1, 'tHips', 'focus'); put(R, .56, -6.8, -.12, 'tOpen', 'warm'); still.cut = [[.05, 1.6, -12.6], [0, 1.0, -5], fresh ? 42 : 38]; view = 'shot'; return; }
     // 住む家の、暮らしの一瞬。set は家具、time は時刻、mate は大切な人がいるか、child は [背, 女の子か]
     if (kind === 'house') {
@@ -539,6 +588,17 @@ const stage = window.stage = {
     now = target = null; place(p === H ? spot : other, p === H ? other : spot); await exchange(strokes, { ad, live, plain: true }); if (live()) post('done');
   },
 
+  // 組む試合。pal は相棒、foes は相手2人（どれも {id, style}）、uniform は2人のそろいの服
+  pair({ surface: s, venue, pal, foes, uniform }) {
+    rivals(); const live = begin('sign'); H.root.visible = H.racket.visible = true; room.show(null); dress(s, venue); rival = false; court.crowd(true); H.face = 0; R.face = Math.PI; R.root.visible = true; H.pos.y = R.pos.y = 0;
+    R.paint(lookOf(foes[0].id, foes[0].style)); worn = ''; mate = join(0, { ...lookOf(pal.id, pal.style), ...uniform }); const foe = R.look, S = join(1, { ...lookOf(foes[1].id, foes[1].style), shirt: foe.shirt, trim: foe.trim, shorts: foe.shorts, band: foe.trim });
+    mate.face = 0; S.face = Math.PI; place(V(2.1, 0, -3.5), V(3.4, 0, 12.8)); const spot = footing(mate, 'serve', tossAt(mate, false));
+    for (const [p, at] of [[mate, spot], [S, V(-2, 0, 5.6)]]) { p.pos.copy(at); p.goal = at.clone(); p.gt = 0; p.speed = 0; p.hit = null; p.swing('fore', -9); p.mood = 'focus'; p.wet = true; }
+    H.swing('sign', .3); H.mood = mate.mood = 'focus'; scale = 1; $('mini').hidden = true; wait(900).then(() => { if (live()) post('ask'); }); wait(0).then(async () => { while (live()) { if (H.t > 1) H.t -= 1; await wait(120); } });
+  },
+  async pairPlay(play, good, name = '') {
+    if (!mate) return; const my = ++token, live = () => my === token; waits = []; untitle(); await pairPoint(play, good, live, name); if (live()) post('done');
+  },
   // 勝負どころ。サーブから始め、選ぶ直前まで見せて ask を返す。me・foe は [右が+, 手前が+] の m
   async moment(m) {
     const serving = m.turn === 'serving', receiving = m.turn === 'receiving', p = m.server === 'me' ? H : R, far = court1(p, m.ad);

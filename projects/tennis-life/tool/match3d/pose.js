@@ -81,6 +81,11 @@ const POSE = {
   tired: { p: [0, .13, -.14], py: 0, cy: 0, lean: .72, tilt: 0, R: [-.23, .74, .2], L: [.21, .72, .18], d: [-.25, -.85, .45], f: [1, 0, 0], FL: [.24, 0, .02, .3], FR: [-.24, 0, .02, -.3] },
   tired2: { p: [0, .15, -.14], py: 0, cy: 0, lean: .79, tilt: 0, R: [-.23, .72, .2], L: [.21, .7, .18], d: [-.25, -.85, .45], f: [1, 0, 0], FL: [.24, 0, .02, .3], FR: [-.24, 0, .02, -.3] },
   // 話す身ぶり。ラケットは持たない（手の形は HAND）
+  // 相棒と。背中のうしろの合図・手を打ち合わせる
+  sign: { p: [0, .2, 0], py: 0, cy: 0, lean: .42, tilt: 0, R: [-.2, .92, .38], L: [-.02, .98, -.17], d: [.2, .8, .5], f: [1, 0, -.5], FL: [.33, 0, .05, .3], FR: [-.33, 0, -.03, -.3] },
+  sign2: { p: [.02, .2, 0], py: 0, cy: .04, lean: .42, tilt: .02, R: [-.2, .92, .38], L: [0, .93, -.19], d: [.2, .8, .5], f: [1, 0, -.5], FL: [.33, 0, .05, .3], FR: [-.33, 0, -.03, -.3] },
+  fiveUp: { p: [0, .08, -.04], py: -.1, cy: -.1, lean: -.02, tilt: 0, R: [-.36, .95, .12], L: [.2, 1.5, .12], d: [-.3, -.6, .5], f: [1, 0, 0], FL: [.17, 0, .14, .1], FR: [-.17, 0, -.12, -.3] },
+  five: { p: [0, .03, .05], py: .12, cy: .1, lean: .05, tilt: 0, R: [-.36, .95, .1], L: [.03, 1.62, .42], d: [-.3, -.6, .5], f: [1, 0, 0], FL: [.17, 0, .2, .1], FR: [-.17, .05, -.12, -.3] },
   tHips: { p: [.03, .02, 0], py: .12, cy: -.04, lean: .0, tilt: .02, R: [-.235, .99, .03], L: [.235, .99, .03], d: [0, -1, 0], f: [1, 0, 0], FL: [.19, 0, .06, .35], FR: [-.17, 0, -.03, -.35] },
   tHips2: { p: [.045, .025, 0], py: .06, cy: .03, lean: .03, tilt: .03, R: [-.235, .985, .04], L: [.235, .985, .04], d: [0, -1, 0], f: [1, 0, 0], FL: [.19, 0, .06, .35], FR: [-.17, 0, -.03, -.35] },
   tCross: { p: [-.02, .02, 0], py: -.1, cy: .04, lean: -.01, tilt: -.02, R: [.05, 1.20, .25], L: [-.05, 1.165, .205], d: [1, .1, 0], f: [0, 0, 1], FL: [.17, 0, .05, .35], FR: [-.17, 0, -.02, -.35] },
@@ -130,6 +135,7 @@ export const STROKE = {
   pStrings: [[0, 'pFace'], [.5, 'pFace2'], [.95, 'pFace'], [1.4, 'pFace2'], [1.8, 'pFace'], [2.3, 'sSet']],
   pSky: [[0, 'pBreath2'], [.7, 'pBreath'], [1.5, 'pBreath2'], [2.0, 'pBreath2'], [2.5, 'sSet']],
   fist: [[-.5, 'ready'], [-.12, 'gather'], [.1, 'fist'], [.32, 'fist2'], [.5, 'fist'], [.72, 'fist2'], [.92, 'fist'], [1.6, 'fist2'], [2.6, 'fist'], [9, 'fist']],
+  sign: [[-.6, 'ready'], [0, 'sign'], [.5, 'sign2'], [1, 'sign'], [9, 'sign']], five: [[-.6, 'ready'], [-.22, 'fiveUp'], [0, 'five'], [.3, 'five'], [.7, 'fiveUp'], [1.1, 'stand'], [9, 'stand']],
   stand: [[-.6, 'ready'], [0, 'stand'], [1.7, 'stand2'], [3.4, 'stand'], [9, 'stand']], carry: [[-.6, 'ready'], [0, 'carry'], [1.9, 'carry2'], [3.8, 'carry'], [9, 'carry']], tired: [[-.6, 'ready'], [0, 'tired'], [.7, 'tired2'], [1.4, 'tired'], [9, 'tired']],
   slump: [[-.6, 'ready'], [.3, 'slump'], [1.4, 'slump2'], [2.4, 'slump'], [3.4, 'slump2'], [9, 'slump']],
 };
@@ -140,9 +146,9 @@ export const HAND = { tHips: { R: [.5, 0, [-1, .1, -.5]], L: [.5, 0, [1, .1, -.5
 const TALK = { tHips: 2.4, tCross: 2.6, tOpen: 1.3, tPump: .5, tNeck: 2.2, tChest: 1.8, sit: 2.6, doze: 2.8, strum: .42, brush: 1.1, read: 2.4, hold: 2.6, mend: 1.0, snap: 1.8, floor: 1.0 };
 for (const [k, d] of Object.entries(TALK)) STROKE[k] = [[-.6, k], [0, k], [d, k + '2'], [d * 2, k], [99, k]];
 // 足を地面に付け始める・離す時刻
-export const PLANT = { fore: [-.42, .6], run: [-.26, .6], jump: [-.42, .6], back: [-.42, .6], one: [-.42, .6], lunge: [-.24, .7], serve: [-9, .62], pBounce: [-9, 99], pStrings: [-9, 99], pSky: [-9, 99], fist: [-.5, 99], slump: [-.6, 99], stand: [-.6, 99], carry: [-.6, 99], tired: [-.6, 99], ...Object.fromEntries(Object.keys(TALK).map(k => [k, [-.6, 99]])) };
+export const PLANT = { fore: [-.42, .6], run: [-.26, .6], jump: [-.42, .6], back: [-.42, .6], one: [-.42, .6], lunge: [-.24, .7], serve: [-9, .62], pBounce: [-9, 99], pStrings: [-9, 99], pSky: [-9, 99], fist: [-.5, 99], slump: [-.6, 99], sign: [-.6, 99], five: [-.6, 99], stand: [-.6, 99], carry: [-.6, 99], tired: [-.6, 99], ...Object.fromEntries(Object.keys(TALK).map(k => [k, [-.6, 99]])) };
 // 立ち姿をくり返す区間
-export const LOOP = { stand: [0, 3.4], carry: [0, 3.8], tired: [0, 1.4], fist: [.5, .92], slump: [.3, 2.4], ...Object.fromEntries(Object.entries(TALK).map(([k, d]) => [k, [0, d * 2]])) };
+export const LOOP = { sign: [0, 1], stand: [0, 3.4], carry: [0, 3.8], tired: [0, 1.4], fist: [.5, .92], slump: [.3, 2.4], ...Object.fromEntries(Object.entries(TALK).map(([k, d]) => [k, [0, d * 2]])) };
 
 // 並び: p0-2 py3 cy4 lean5 tilt6 R7-9 L10-12 d13-15 f16-18 FL19-22 FR23-26
 const F = Object.fromEntries(Object.entries(POSE).map(([k, o]) => [k, [...o.p, o.py, o.cy, o.lean, o.tilt, ...o.R, ...o.L, ...o.d, ...o.f, ...o.FL, ...o.FR]]));

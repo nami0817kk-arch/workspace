@@ -16,6 +16,10 @@ export const SEASONS = {
 // 4大大会の前。日が落ちかけて、風が止まる
 export const EVE = { top: 0x1f3672, mid: 0x5f6cab, low: 0xe39a86, haze: 0xb99aae, lit: [.96, .84, .80], shade: [.45, .44, .72], rim: [1.3, .78, .42], glow: .55, dusk: 1, dir: [15, 8.6, -5], cloud: .45, flap: .15 };
 
+// ナイターと、雨の中断。LANDS と季節の上に重ねる。far は遠くの景色に掛ける色
+export const NIGHT = { top: 0x0a1130, mid: 0x18264f, low: 0x3a4379, haze: 0x1d2850, lit: [1.13, 1.13, 1.16], shade: [.42, .47, .74], rim: [.9, 1.05, 1.4], glow: 0, dusk: 0, dir: [9, 15, -7], cloud: 0, flap: .3, far: 0x4a5690 };
+export const RAIN = { top: 0x67758a, mid: 0x8c99a8, low: 0xb2bcc5, haze: 0xa0abb6, lit: [.84, .88, .94], shade: [.58, .62, .73], rim: [.5, .55, .65], glow: 0, dusk: 0, cloud: .3, flap: 1.6, far: 0x9aa6b2 };
+
 export function buildBase(kind, set, { add, box, paint }) {
   const put = m => { set.g.add(m); return m; }, b = (w, h, d, color, x, y, z, line = 0) => put(box(w, h, d, color, x, y, z, line)), a = (geo, color, x, y, z, line = 0) => put(add(geo, typeof color === 'number' ? cel(color) : color, x, y, z, line));
   const post = (h, r = .05) => new THREE.CylinderGeometry(r, r, h, 8), XS = 9.4, ZN = 19.5, ZS = -19.5;

@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cel, ink, LIGHT } from './look.js';
 import { people, CROWD } from './crowd.js';
 import { buildLand, LANDS } from './land.js';
-import { buildBase, SEASONS, EVE } from './base.js';
+import { buildBase, SEASONS, EVE, NIGHT, RAIN } from './base.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const W = 4.115, D = 4.115 + 1.37, L = 11.885, S = 6.4;
@@ -81,7 +81,7 @@ export function buildCourt(scene) {
       const up = 1.7 + i * .56, back = -.55 - i * .82; put(new THREE.BoxGeometry(len, .56, .84), stepM, 0, up - .14, back);
       for (let k = 0, m = Math.floor(len / .66); k < m; k++) { const px = (k + .5) * .66 - len / 2; if (Math.abs((px + 60) % 9 - 4.5) < .5) continue; chairs.push(V(px, up + .14, back - .05)); if (rnd() > full) continue; spots[i < 2 ? 1 : 0].push({ p: V(px + (rnd() - .5) * .1, up + .30, back + .02) }); }
     }
-    const fans = spots.map((l, i) => l.length ? people(l, !!i) : null).filter(Boolean); set.crowd.push(...fans); g.add(...fans); const seats = new THREE.InstancedMesh(CHAIR, chairM, chairs.length), M = new THREE.Matrix4(), tint = new THREE.Color(); chairs.forEach((p, i) => { seats.setMatrixAt(i, M.makeTranslation(p)); seats.setColorAt(i, tint.set(pick([0x2f62a8, 0x2f62a8, 0x3a72ba, 0x274f8c]))); }); g.add(seats); const top = 1.7 + rows * .56;
+    g.userData.spots = spots.flat(); const fans = spots.map((l, i) => l.length ? people(l, !!i) : null).filter(Boolean); set.crowd.push(...fans); g.add(...fans); const seats = new THREE.InstancedMesh(CHAIR, chairM, chairs.length), M = new THREE.Matrix4(), tint = new THREE.Color(); chairs.forEach((p, i) => { seats.setMatrixAt(i, M.makeTranslation(p)); seats.setColorAt(i, tint.set(pick([0x2f62a8, 0x2f62a8, 0x3a72ba, 0x274f8c]))); }); g.add(seats); const top = 1.7 + rows * .56;
     if (!roof) return;     // 奥は空を広く見せる
     const top_ = put(new THREE.BoxGeometry(len + 2, .4, 7), roofM, 0, top + 4.2, -rows * .82 + 1); top_.rotation.x = .12;
     for (let i = -2; i <= 2; i++) put(new THREE.BoxGeometry(.26, 5, .26), poleM, i * len / 5, top + 2, -rows * .82 - .6);
@@ -121,14 +121,30 @@ export function buildCourt(scene) {
 
   // warm は、名前を呼んでくれる町の客。ずっと少し立っている
   let cheer = 0, warm = 0, held = 0, flap = 1;
-  const dress = (surface, { land: name = '', size: k = 1, title = NEXT, fans = false, season = '', eve = false, tone = null } = {}) => {
-    const s = { ...LANDS[name], ...SEASONS[season], ...(eve ? EVE : null), ...tone }, u = sky.material.uniforms, look = { 3: 'old', 5: 'own' }[k] ?? surface, l = LOOK[look]; drawGround(look); size(k); land.dress(name, k, s.leaf); if (k > 2) skirt.material.color.set(LANDS[name].ground); else skirt.material.color.set(l.out); for (const m of chair) m.visible = k !== 3 && k !== 6; for (const m of venue.leaves) m.material.color.set(s.leaf); warm = fans ? .42 : 0; held = 0; flap = s.flap;
+  // 夜。星と、照明のにじみ
+  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 260 }, () => { const a = rnd() * 6.283, h = .12 + rnd() * .8; return [Math.cos(a) * 160 * Math.cos(h), 160 * Math.sin(h), Math.sin(a) * 160 * Math.cos(h)]; }).flat(), 3)), new THREE.PointsMaterial({ color: 0xdfe8ff, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: .8 })); scene.add(stars);
+  const haloT = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,250,232,.95)'); g.addColorStop(.18, 'rgba(236,242,255,.4)'); g.addColorStop(1, 'rgba(160,190,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+  const halos = [-21, 21].map(x => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true })); m.position.set(x, 21.4, 26.4); m.scale.setScalar(19); scene.add(m); return m; });
+  // 雨。2段ぶんを積んで、1段ずつ落とす。コートには覆い、客席には傘
+  let storm = null; const FALL = 13;
+  function rain(on) {
+    if (on && !storm) {
+      storm = new THREE.Group(); scene.add(storm); const a = []; for (let i = 0; i < 620; i++) { const x = rnd() * 30 - 15, y = rnd() * FALL, z = rnd() * 44 - 25, l = .5 + rnd() * .5; for (const u of [0, FALL]) a.push(x, y + u, z, x + l * .08, y + u + l, z); }
+      const drops = storm.drops = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(a, 3)), new THREE.LineBasicMaterial({ color: 0xe8f1f8, transparent: true, opacity: .5, fog: false })); drops.frustumCulled = false; storm.add(drops);
+      const sheet = paint(512, 1024, (c, w, h) => { c.fillStyle = '#3d7288'; c.fillRect(0, 0, w, h); for (let i = 0; i <= 6; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(10,30,50,.12)'; c.fillRect(0, i * h / 6 - 5, w, 10); } for (let i = 0; i < 46; i++) { c.fillStyle = `rgba(220,238,246,${.1 + rnd() * .16})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 14 + rnd() * 46, 5 + rnd() * 13, 0, 0, 7); c.fill(); } });
+      for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(14.4, 14.6).rotateX(-Math.PI / 2), cel(0xffffff, { map: sheet, rim: 0 })); m.position.set(0, .035, s * 7.9); storm.add(m); const r = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, 14.6, 14).rotateZ(Math.PI / 2), cel(0x2c5a70)); r.position.set(0, .2, s * 15.3); r.castShadow = true; r.add(new THREE.Mesh(r.geometry, ink(1))); storm.add(r); }
+    }
+    if (storm) storm.visible = on;
+    for (const g of venue.g.children) { const l = g.userData.spots; if (!l) continue; if (on && !g.userData.tops) { const few = l.filter((_, i) => (i * 7) % 5 < 2), m = g.userData.tops = new THREE.InstancedMesh(new THREE.ConeGeometry(.56, .24, 8), cel(0xffffff, { rim: .2 }), few.length), M = new THREE.Matrix4(), t = new THREE.Color(); few.forEach((o, i) => { m.setMatrixAt(i, M.makeTranslation(o.p.x, o.p.y + 1.04 + rnd() * .14, o.p.z + .05)); m.setColorAt(i, t.set(pick([0xe4574a, 0xf0b13a, 0x2f6fd6, 0xf4f7fa, 0x24406e, 0x5fae56, 0xd98a86]))); }); g.add(m); } if (g.userData.tops) g.userData.tops.visible = on; }
+  }
+  const dress = (surface, { land: name = '', size: k = 1, title = NEXT, fans = false, season = '', eve = false, night = false, wet = false, tone = null } = {}) => {
+    const s = { ...LANDS[name], ...SEASONS[season], ...(eve ? EVE : null), ...(night ? NIGHT : null), ...(wet ? RAIN : null), ...tone }, u = sky.material.uniforms, look = { 3: 'old', 5: 'own' }[k] ?? surface, l = LOOK[look]; drawGround(look); size(k); land.dress(name, k, s.leaf); land.tint(s.far ?? 0xffffff); stars.visible = night; for (const m of halos) m.visible = night && k > 0 && k < 3; rain(wet); CROWD.uniforms.uFar.value = night ? 52 : 95; scene.fog.near = night ? 20 : 30; scene.fog.far = night ? 78 : 120; if (k > 2) skirt.material.color.set(LANDS[name].ground); else skirt.material.color.set(l.out); for (const m of chair) m.visible = k !== 3 && k !== 6; for (const m of venue.leaves) m.material.color.set(s.leaf); warm = fans ? .42 : 0; held = 0; flap = s.flap;
     if (title !== named) { letter(named = title)(panel.image.getContext('2d'), 2048, 128); } for (const set of made) for (const m of set?.boards ?? []) { if (m.userData.named !== named) { m.map.needsUpdate = true; m.userData.named = named; } m.color.set(l.wall).multiplyScalar(4.2); } wall.color.set(l.wall);
     DIR.set(...s.dir).normalize(); sun.position.copy(DIR).multiplyScalar(34);
     u.a.value.set(s.top); u.b.value.set(s.mid); u.c.value.set(s.low); u.glow.value = s.glow; CROWD.uniforms.uDusk.value = LIGHT.uDusk.value = s.dusk; for (const f of venue.flags) f.visible = flap > 0; LIGHT.uLit.value.setRGB(...s.lit); LIGHT.uShade.value.setRGB(...s.shade); LIGHT.uRim.value.setRGB(...s.rim); scene.fog.color.set(s.haze); CROWD.uniforms.uHaze.value.set(s.haze); clouds.forEach(m => { m.visible = s.cloud > 0; m.material.opacity = s.cloud; });
   };
   size(1);
-  return { dress, sky: () => [sky, ...clouds, ...land.back], hold: v => { held = v; }, crowd: on => { full = on; seats(); }, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(warm, held, cheer - dt * .22); land.update(t, dt); CROWD.uniforms.uT.value = t; for (const [k, f] of venue.flags.entries()) { const a = f.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(f.userData.p0[i * 3] * 3 - t * 5 * flap + k) * .16 * f.userData.p0[i * 3]); a.needsUpdate = true; } CROWD.uniforms.uCheer.value += (cheer - CROWD.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * flap * (.12 + i * .03); }); } };
+  return { dress, sky: () => [sky, stars, ...clouds, ...land.back], hold: v => { held = v; }, crowd: on => { full = on; seats(); }, cheer: v => { cheer = Math.max(cheer, v); }, update(t, dt) { cheer = Math.max(warm, held, cheer - dt * .22); if (storm?.visible) storm.drops.position.y = -((t * 15) % FALL); land.update(t, dt); CROWD.uniforms.uT.value = t; for (const [k, f] of venue.flags.entries()) { const a = f.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, Math.sin(f.userData.p0[i * 3] * 3 - t * 5 * flap + k) * .16 * f.userData.p0[i * 3]); a.needsUpdate = true; } CROWD.uniforms.uCheer.value += (cheer - CROWD.uniforms.uCheer.value) * Math.min(1, dt * 7); clouds.forEach((m, i) => { m.position.x += dt * flap * (.12 + i * .03); }); } };
 }
 
 // ── 土ぼこり・打った瞬間の光 ──

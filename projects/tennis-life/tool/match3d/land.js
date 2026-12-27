@@ -97,6 +97,7 @@ export function buildLand(scene) {
       grit = !!l.sand; if (grit && !sand) { const map = puff(); sand = Array.from({ length: 44 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: 0xf0dcae, transparent: true, depthWrite: false })); s.position.set(Math.random() * 44 - 22, .15 + Math.random() ** 2 * 1.6, Math.random() * 44 - 20); s.scale.set(2 + Math.random() * 3.4, .22 + Math.random() * .4, 1); s.userData = { v: 6 + Math.random() * 6, o: .10 + Math.random() * .2 }; scene.add(s); return s; }); }
       if (sand) for (const s of sand) s.visible = grit;
     },
+    tint(color) { far?.material.color.set(color); },
     // 砂は横へ流れる。強くなったり弱くなったりする
     update(t, dt) { if (!grit) return; const gust = .45 + .55 * Math.max(0, Math.sin(t * .7) * .6 + Math.sin(t * .23 + 1) * .5); for (const s of sand) { s.position.x += s.userData.v * dt * (.6 + gust); if (s.position.x > 22) s.position.x -= 44; s.material.opacity = s.userData.o * gust * Math.min(1, (22 - Math.abs(s.position.x)) / 5); } },
   };
