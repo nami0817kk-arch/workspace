@@ -278,5 +278,19 @@
     kijima: { save: '「はい！　ゆっくり、ですね！」', keep: '「おれ、前に行きます！　行けます！」', go: '「うおお、行きます！　ついてきてください！」', knack: '「『{k}』、あんなに教わったんです！　できます！」', gone: '「前は、離れちゃいました。でも、今日のおれは違います！」', bench: '「この前は声だけでした。今日は、脚も出します！」', did: '「『{k}』、いちばん居残りしたの、おれです！」', one: '「まだ動く……まだ、あと1回、踏める！」' },
     ashida: { save: '「えー、地味！　……はーい、我慢しまーす」', keep: '「どうもどうも、先頭の芦田でーす！」', go: '「来た来た、おれの出番！　見ててくださいよ！」', knack: '「ここで『{k}』ですよ！　写真、撮ってます！？」', gone: '「この前の離れ方、かっこ悪かったんで。今日はやり直しです！」', bench: '「応援席、もう飽きました！　走りますよー！」', did: '「『{k}』、おれ、けっこう真面目にやってたんすよ？」', one: '「うわ、1人だ。……静かだな。よし、目立つぞ」' },
   };
-  return { RIDE, DAYS, LEGACY, HEIR, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, LAST, INTRO, MAIN, SMALL, QUIT, RETIRE, END, LINES };
+  /* 止まった日の短い話。d=日の種類。opts が無いものは読むだけで、fx がそのまま効く。
+     行の頭の印：@smile @sad @fire=顔（無ければふつう） ~=一拍おいて曲を小さく !=驚いて揺れる */
+  const STOPS = [
+    { id: 'd-koro', d: 'gift', bg: 'school', who: 'kijima', need: 'kijima', lines: ['商店街の肉屋さんが、コロッケを20個くれた。木島が、両手で受け取っている。', '@smile !「優勝したら、牛だそうです！　…牛って、1頭ですか？」'], fx: { m: { kijima: 6 }, all: [0, 1] } },
+    { id: 'd-ani', d: 'camp', bg: 'pass', who: 'hayase', need: 'hayase', lines: ['となりの学校の3年生が、早瀬に声をかけた。「お前の兄貴、速かったよな」', '@sad ~「…おれの名前、そこには入ってないんすね」'], opts: [{ t: '「次の1本、あいつの横を走れ」', fx: { x: { hayase: { speed: 1.5 } }, m: { hayase: 6 }, f: { hayase: 6 } }, r: '@fire 早瀬は、車輪半分だけ前でゴールした。「早瀬です。弟の、ほうの！」' }, { t: '「腹が立つなら、覚えておけ」', fx: { x: { hayase: { mind: 1.5 } }, t: { hayase: 4 } }, r: '早瀬は、相手の番号を手の甲に書いた。大会まで、消さないらしい。' }] },
+    { id: 'd-suna', d: 'rain', bg: 'pass', who: 'togawa', need: ['togawa', 'hayase'], lines: ['雨の下り。戸川が先に1人で降りて、曲がり角の砂を、靴でどけていた。', '@smile ~「…滑るので。早瀬が、急ぐから」'], fx: { b: { 'togawa-hayase': 12 }, t: { togawa: 2 } } },
+    { id: 'd-note', d: 'exam', bg: 'school', who: 'ashida', need: ['ashida', 'asahina'], lines: ['芦田が、朝比奈のノートを写している。3行目から、字が波を打ちはじめた。', '!「寝てません！　目を、閉じてただけです！」'], fx: { b: { 'ashida-asahina': 12 } } },
+    { id: 'd-yu', d: 'bath', bg: 'school', who: 'ace', need: ['ace', 'iguchi'], lines: ['湯気のむこうで、井口がのんびり言った。「来年も、ここに入りに来ようかなあ」', '@sad ~「…そうか。来年は、おれたち、いないのか」'], fx: { b: { 'ace-iguchi': 12 }, m: { ace: 3 } } },
+    { id: 'd-sad', d: 'coach', bg: 'school', who: 'kusunoki', need: 'kusunoki', lines: ['先輩が、楠のサドルを1センチだけ上げた。それだけで、大きな背中がまっすぐになった。', '@smile !「軽い！　先輩、これ、おれの自転車じゃないみたいです！」'], fx: { x: { kusunoki: { stam: 1.5 } }, m: { kusunoki: 5 } } },
+    { id: 'd-map', d: 'scout', bg: 'pass', who: 'asahina', need: 'asahina', lines: ['コースの下見。朝比奈が、最後の坂の途中で自転車を降りた。', '@fire「ここです。ここで、後ろを見た人から離れます」'], fx: { x: { asahina: { judge: 1.5 } }, t: { asahina: 2 } } },
+    { id: 'd-tada', d: '', bg: 'school', who: 'kijima', need: 'kijima', lines: ['木島が、いちばん遅れて帰ってきて、いちばん大きな声を出した。', '@smile !「ただいま、戻りましたーっ！」'], fx: { m: { kijima: 4 }, all: [0, 1] } },
+    { id: 'd-neji', d: '', bg: 'school', who: 'togawa', need: 'togawa', lines: ['部室の床に、小さなネジが1本落ちていた。戸川が、部室中の自転車を見回している。', '~「…だれか。帰り道で、分解します」'], opts: [{ t: '全員で、持ち主を探す', fx: { b: { 'togawa-kijima': 8 }, x: { togawa: { tech: 1 } } }, r: '木島の自転車だった。戸川は、ついでに4か所を締めた。' }, { t: '「戸川、全部まかせていいか」', fx: { t: { togawa: 6 }, f: { togawa: 4 } }, r: '@smile 「…はい」。日が暮れるころ、8台のベルが、同じ音で鳴った。' }] },
+    { id: 'd-kage', d: '', bg: 'pass', who: 'iguchi', need: ['iguchi', 'kusunoki'], lines: ['向かい風の川沿い。井口と楠が、どちらが前に出るかでゆずり合っている。', '@smile「じゃあ、交代で。橋から橋まで、1本ずつね」'], fx: { b: { 'iguchi-kusunoki': 10 } } },
+  ];
+  return { STOPS, RIDE, DAYS, LEGACY, HEIR, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, LAST, INTRO, MAIN, SMALL, QUIT, RETIRE, END, LINES };
 });

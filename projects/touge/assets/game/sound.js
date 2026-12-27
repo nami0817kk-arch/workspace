@@ -86,9 +86,11 @@
   function se(k) { if (on.se) buzz(HARD[k] || 'tap'); if (live()) R.SE[k](ctx.currentTime + .005); }
   /* 仕掛けた瞬間：曲が消えて、踏み込む音だけが鳴る */
   function hush() { se('kick'); if (!bus) return; const t = ctx.currentTime, g = bus.gain, v = SONGS[now].vol; g.cancelScheduledValues(t); g.setTargetAtTime(.0001, t, .03); g.setTargetAtTime(v, t + 1.1, .25); }
+  /* 大事な一言の間だけ、曲を小さくする */
+  function dim(low) { if (bus) bus.gain.setTargetAtTime(SONGS[now].vol * (low ? .25 : 1), ctx.currentTime, .12); }
   if (typeof document !== 'undefined') {
     ['touchend', 'click'].forEach(e => document.addEventListener(e, wake, true));
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
   }
-  window.Sound = { set(o) { on = { bgm: o.bgm, se: o.se }; level(); }, bgm, se, ride, hush, rig, SONGS, get state() { return { ctx: ctx && ctx.state, now, playing: !!bus, idx, riding: !!loop }; } };
+  window.Sound = { set(o) { on = { bgm: o.bgm, se: o.se }; level(); }, bgm, se, ride, hush, dim, rig, SONGS, get state() { return { ctx: ctx && ctx.state, now, playing: !!bus, idx, riding: !!loop }; } };
 })();
