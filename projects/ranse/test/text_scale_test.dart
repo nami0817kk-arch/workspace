@@ -78,4 +78,25 @@ void main() {
     expect(find.text('この人生を生きる'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('文字を大きくしても、生まれを選ぶ画面と札を買うシートがはみ出さない', (tester) async {
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final c = AppController(rng: Rng(5));
+    await tester.pumpWidget(RanseApp(controller: c));
+    await tester.pump();
+    c.openChoose();
+    await tester.pumpAndSettle();
+    final begin = find.text('この生まれで始める', skipOffstage: false);
+    await tester.scrollUntilVisible(begin, 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(begin);
+    await tester.pumpAndSettle();
+    await tester.tap(begin);
+    await tester.pumpAndSettle();
+    expect(find.text('生まれ選びの札'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
