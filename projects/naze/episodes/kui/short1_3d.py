@@ -475,3 +475,387 @@ def _(u, s, d, at):                                              # 見上げて�
         o.location, o.scale = (-.60 + .30 * i, -.06, GZ - 1.75), (.62, .62, 3.5)
     WRK.put((1.55, .5, GZ + .03), .3, .55, ((.1, .2), (.1, .2)), head=(-.35 + .8 * e, 0))
     cap((1.0 - .5 * u, -12.4, 9.0 - 4.6 * e), (0, 0, 8.2 - 5.0 * e), 800)
+
+
+# ================ 長くした分(2026-12-28) ================
+BLOCK = reg(cyl((0, 0, 0), .20, 1, conc, 32))                    # 打ちこむ柱(長さ 1、中心が原点)
+HAM = reg(box((0, 0, 0), (.80, .60, .62), stld, .05))
+MAST = reg(empty("mast"))
+for q in (-1, 1):
+    box((q * .52, .25, GZ + 2.2), (.09, .09, 4.4), yelm, .01).parent = MAST
+for i in range(8):
+    box((0, .25, GZ + .3 + .55 * i), (1.0, .06, .06), yelm, 0).parent = MAST
+box((0, .9, GZ + .32), (1.7, 1.0, .5), stld, .06).parent = MAST
+WAVE = pool(40, flat("wave", (1, .80, .20), .4, 0, 1.2), 2, False)
+HOUS = []
+for i in range(4):
+    e = reg(empty("ho"))
+    box((0, 0, .32), (.72, .62, .64), flat("hw2", (.80, .74, .62), .8), .01).parent = e
+    mesh("rf", [(-.44, -.38, .64), (.44, -.38, .64), (.44, .38, .64), (-.44, .38, .64), (-.44, 0, 1.0), (.44, 0, 1.0)], [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)], flat("rf2", (.45, .12, .07), .8), False).parent = e
+    box((0, -.315, .30), (.20, .02, .24), winl, 0).parent = e
+    HOUS.append(e)
+FK = [Man(flat(f"fk{i}", ((.70, .16, .12), (.10, .30, .62), (.16, .48, .22))[i], .8), flat(f"fkh{i}", ((.06, .05, .04), (.12, .08, .05), (.05, .06, .09))[i], .7), False) for i in range(3)]
+KNOT = reg(empty("knot"))                                        # 節のある柱
+cyl((0, 0, 2.4), .24, 3.9, conc, 40, None, KNOT)
+for i in range(6):
+    b = lathe("kn", [(.24, -.20), (.50, .04), (.50, .10), (.24, .18)], conc, 40)
+    b.parent, b.location = KNOT, (0, 0, .85 + .58 * i)
+BAMB = reg(empty("bamb"))
+for i in range(6):
+    cyl((0, 0, .75 + .72 * i), .17, .66, flat("bam", (.22, .46, .12), .45), 32, None, BAMB)
+    lathe("bk", [(.17, -.05), (.205, 0), (.17, .05)], flat("bamk", (.48, .62, .28), .5), 32).parent = BAMB
+    BAMB.children[-1].location = (0, 0, .39 + .72 * i)
+HARD = reg(box((0, -.03, HB / 2 + .02), (5.22, .06, HB + .05), flat("hard", (.30, .33, .38), .7), 0))
+TANK = reg(empty("tank"))
+lathe("tk", [(0, 0), (1.25, 0), (1.25, 2.7), (1.19, 2.7), (1.19, .06), (0, .06)], alpha("tkg", (.85, .95, 1), .20, .15, .05), 60).parent = TANK
+CLR, MUDC = reg(cyl((0, 0, 0), 1.17, 1, alpha("clr", (.35, .70, 1), .45, .3, .06), 60)), reg(cyl((0, 0, 0), 1.17, 1, mudf, 60))
+STONE = []
+for i in range(46):
+    o = reg(ball(1, flat(f"st{i % 3}", ((.42, .42, .42), (.52, .48, .42), (.34, .36, .38))[i % 3], .85), 3))
+    a = SP[300 + i]
+    r = .30 + .14 * a[3]
+    o.location, o.scale, o.rotation_euler = (-2.5 + .72 * (i % 3) + .20 * a[0], -.1 + .5 * a[1], .15 + .285 * (i // 3) * 1.0), (r, r * .9, r * .8), (a[4] * 3, a[5] * 3, 0)
+    STONE.append((o, o.location.copy(), o.scale.copy()))
+PLUG = pool(60, flat("plug", (.95, .92, .80), .6), 2)
+_b0 = before
+
+
+def before(k, s):
+    _b0(k, s)
+    for o, p, r in STONE:
+        o.location, o.scale = p, r
+    TW.scale = BIGP.scale = (1, 1, 1)
+    KNOT.location = BAMB.location = TANK.location = (0, 0, 0)
+
+
+@sh("z1a")
+def _(u, s, d, at):                                              # かたい地面まで掘る
+    studio(BLUE, back=8)
+    show(LH, True)
+    show(HARD, True)
+    e = ease(s / (d * .85))
+    zb = GZ - .3 - (GZ - HB - .35) * e
+    show(BKT, True)
+    BKT.location, BKT.rotation_euler = (0, .02, zb), (0, 0, s * 7)
+    fill(MUD, zb, GZ - .12)
+    cap((.7 - .4 * u, -11.4, 5.2 - .9 * e), (0, 0, 3.4 - .8 * e), 490)
+
+
+@sh("z1b")
+def _(u, s, d, at):                                              # 重さが、かたい地面へ
+    studio(BLUE, back=8)
+    show(LS, True)
+    show(HARD, True)
+    show(TW, True)
+    TW.location, TW.scale = (0, 1.0, GZ), (1, 1, .45)
+    for i, o in enumerate(PILES):
+        show(o, True)
+        o.location, o.scale = (-.60 + .30 * i, -.06, (GZ + HB) / 2), (.62, .62, GZ - HB)
+    t = (s * 1.1) % 1
+    for i in (0, 2, 4):
+        z = GZ - .3 - 2.6 * t
+        arrow((-.60 + .30 * i, -.35, z + .6), (-.60 + .30 * i, -.35, z - .3), .06, yel)
+    cap((.9 - .5 * u, -14.0, 5.6), (0, 0, 3.9), 560)
+
+
+def hit(s, f=1.5):
+    """落ちる重り。(高さ 0〜1, たたいてからの秒)"""
+    t = (s * f) % 1
+    h = (1 - (t / .28) ** 2) if t < .28 else ease((t - .34) / .62)
+    return max(0, h), ((t - .28) / f if t >= .28 else 9)
+
+
+@sh("z2a")
+def _(u, s, d, at):                                              # 柱をたたいて打ちこむ
+    studio(GOLD, back=8)
+    show(LS, True)
+    show(MAST, True)
+    show(BLOCK, True)
+    n = int(s * 1.5 - .28 + 1)
+    top = GZ + 2.6 - .34 * min(6, n)
+    BLOCK.location, BLOCK.scale = (0, -.12, top - 2.4), (1, 1, 4.8)
+    h, w = hit(s)
+    show(HAM, True)
+    HAM.location = (0, -.12, top + .33 + 1.35 * h)
+    for i in range(18):
+        a = 2 * PI * i / 18
+        put(WAVE[i], (math.cos(a) * (.4 + 5 * w), -.3, top + .05 + math.sin(a) * (.2 + 3 * w)), .07 * max(0, 1 - 3 * w))
+    cap((.9 - .4 * u, -13.6, 6.4), (0, 0, 4.9), 540)
+
+
+@sh("z2b")
+def _(u, s, d, at):                                              # 家がゆれ、人が耳をふさぐ
+    studio(RED, back=8)
+    h, w = hit(s, 1.9)
+    q = math.exp(-w * 7) * math.sin(w * 60) if w < 5 else 0
+    for i in range(2):
+        show(HOUS[i], True)
+        HOUS[i].location, HOUS[i].scale, HOUS[i].rotation_euler = (-.95 + 1.9 * i + .07 * q, .8, .12 * abs(q)), (1.7, 1.7, 1.7), (0, .07 * q, 0)
+    for j in range(3):
+        FK[j].put((-1.15 + 1.15 * j, -.6 - .2 * (j % 2), .08 * abs(q)), .2 * (1 - j), 1.05, ((2.55, 1.9), (2.55, 1.9)), spread=.45, head=(.15, .1 * math.sin(s * 9 + j)), tilt=(.08, 0))
+    for i in range(36):
+        a = 2 * PI * i / 18
+        r = (.6 + 5.5 * w) if i < 18 else (.1 + 5.5 * w)
+        put(WAVE[i], (r * math.cos(a), .2, 3.9 + .5 * r * math.sin(a)), .07 * max(0, 1 - 2.5 * w))
+    cap((.5 - .4 * u + .02 * q, -9.6, 3.0), (0, 0, 1.85), 460)
+
+
+@sh("z3a")
+def _(u, s, d, at):                                              # 町の人が集まって怒る
+    studio(RED, back=8)
+    for i in range(4):
+        show(HOUS[i], True)
+        HOUS[i].location, HOUS[i].scale, HOUS[i].rotation_euler = (-2.1 + 1.4 * i, 1.6, 0), (1.5, 1.5, 1.5), (0, 0, 0)
+    for j in range(3):
+        w = math.sin(s * 11 + j * 2)
+        FK[j].put((-1.05 + 1.05 * j, -.5 + .15 * (j % 2), .05 * abs(w)), .15 * (1 - j), 1.25, ((2.7 + .25 * w, .3), (.2, .3)), head=(-.05, 0))
+    cap((.5 - .4 * u, -9.4, 2.9), (0, 0, 1.60), 460)
+
+
+@sh("z3b")
+def _(u, s, d, at):                                              # 静かに掘る機械
+    studio(TEAL, back=8)
+    show(LH, True)
+    show(RIG, True)
+    show(BKT, True)
+    zb = GZ - .5 - 2.2 * ease(s / d)
+    BKT.location, BKT.rotation_euler = (0, .02, zb), (0, 0, s * 6)
+    fill(MUD, zb, GZ - .12)
+    cap((.9 - .4 * u, -13.4, 6.4), (.1, 0, 4.0), 540)
+
+
+@sh("z4a")
+def _(u, s, d, at):                                              # バケツの大写し。土がたまる
+    studio(GOLD, back=8)
+    show(LH, True)
+    show(BKT, True)
+    BKT.location, BKT.rotation_euler = (0, .02, 1.55 - .45 * u), (0, 0, s * 8)
+    for i in range(50):
+        a = SP[i]
+        t = (a[0] + s * 1.2) % 1
+        an = 6.28 * a[1] + s * 5
+        put(BLOB2[i], ((.18 + .30 * t) * math.cos(an), -.18 - .1 * a[2], 1.45 - .45 * u + .55 * t * a[3]), .055 * (1 - .5 * t))
+    cap((.8 - .4 * u, -7.4, 2.9), (0, 0, 1.75), 430)
+
+
+@sh("z4b")
+def _(u, s, d, at):                                              # どろ水を足す
+    studio(GOLD, back=8)
+    show(LH, True)
+    c = at["足して"]
+    lev = GZ - 1.0 + .85 * ease((s - c + .3) / .7)
+    fill(MUD, HB, lev)
+    show(MUDT, True)
+    MUDT.location = (0, 0, lev)
+    show(HOSE, True)
+    for i in range(50):
+        a = SP[i]
+        t = (a[0] + s * 1.6) % 1
+        put(BLOB2[i], (.62 - .42 * t ** .6 + .05 * (a[1] - .5), .0, GZ + .72 - (GZ + .72 - lev) * t * t), .055)
+    cap((.8 - .4 * u, -11.0, 5.8), (.1, 0, 3.6), 490)
+
+
+HOSE = reg(tube("hose", [(2.4, .3, GZ + .10), (1.7, .2, GZ + .35), (1.1, .05, GZ + .75), (.66, 0, GZ + .74)], .11, stld, 5))
+
+
+@sh("z5a")
+def _(u, s, d, at):                                              # 失敗。水面が下がる
+    studio(RED, back=8)
+    show(LH, True)
+    lev = GZ - .12 - 1.7 * ease((s - .1) / max(.4, d - .2))
+    fill(MUD, HB, lev)
+    show(MUDT, True)
+    MUDT.location = (0, 0, lev)
+    arrow((.95, -.4, GZ - .1), (.95, -.4, lev - .02), .075, red) if lev < GZ - .4 else None
+    cap((.7 - .4 * u, -11.0, 5.4), (.1, 0, 3.0), 480)
+
+
+@sh("z5b")
+def _(u, s, d, at):                                              # 上のほうの壁がくずれる
+    studio(RED, back=8)
+    show(LH, True)
+    c = at["くずれて"]
+    lev = GZ - 1.82
+    fill(MUD, HB, lev)
+    e = max(0, s - c + .15)
+    for i in range(170):
+        a = SP[i]
+        q = 1 if i % 2 else -1
+        t = max(0, e - .35 * a[4])
+        x = q * (HR + .30 * a[1] - .1)
+        z = GZ - .15 - 1.55 * a[2]
+        if t > 0:
+            x = q * max(.04 + .42 * a[3], HR + .30 * a[1] - .1 - 1.5 * t)
+            z = max(HB + .15 + 1.9 * a[5] * min(1, t * 1.2), z - 5 * t * t)
+        put(CLPS[i], (x, -.04 - .10 * a[3], z), .11 + .08 * a[0])
+    cap((.6 - .4 * u + .03 * math.sin(s * 50) * (0 < e < .5), -10.6, 5.0), (0, 0, 2.8), 470)
+
+
+CLPS = pool(170, soils[1], 1)
+
+
+def gravel(s, plug=0.0, leak=1.0):
+    for o, p, r in STONE:
+        show(o, True)
+    show(MUDB, True)
+    MUDB.location, MUDB.scale = (1.15, .45, 2.15), (3.4, 1.2, 4.3)
+    for i in range(200):
+        a = SP[i]
+        t = (a[0] + s * .28) % 1
+        x = 2.6 - 5.4 * t if a[3] < .55 * leak else 2.6 - 3.0 * ((a[0] + s * .05) % 1)
+        put(CLP[i], (x, -.35 + .3 * a[4], .15 + 4.0 * a[2] + .08 * math.sin(s * 3 + i)), .055 + .02 * a[5])
+    for i in range(60):
+        a = SP[400 + i]
+        e = ease((plug - .6 * a[0]) / .35)
+        x0, z0 = 2.0 - 1.6 * a[1], .15 + 4.0 * a[2]
+        put(PLUG[i], (x0 + (-.62 - .22 * a[3] - x0) * e, -.42 + .1 * a[4], z0), .115 if plug > 0 else 0)
+
+
+@sh("z6a")
+def _(u, s, d, at):                                              # 砂利の所
+    studio(TEAL, back=6)
+    gravel(s, 0, 0)
+    cap((-.2 + .3 * u, -7.8, 2.7), (-.45, 0, 2.15), 440)
+
+
+@sh("z6b")
+def _(u, s, d, at):                                              # すきまから、にげる
+    studio(TEAL, back=6)
+    gravel(s + 1)
+    t = ease((s - at["にげて"] + .2) / .3)
+    if t > .05:
+        for z in (1.2, 2.2, 3.2):
+            arrow((.35, -1.0, z), (.35 - 1.9 * t, -1.0, z), .085, red)
+    cap((-.1 + .2 * u, -8.2, 2.7), (-.45, 0, 2.15), 440)
+
+
+@sh("z7a")
+def _(u, s, d, at):                                              # つぶが、すきまをふさぐ
+    studio(BLUE, back=6)
+    e = ease(s / (d * .85))
+    gravel(s + 3, .05 + .95 * e, 1 - e)
+    cap((-.1 + .2 * u, -7.8, 2.7), (-.45, 0, 2.15), 440)
+
+
+@sh("z8a")
+def _(u, s, d, at):                                              # 底のどろを吸い上げる
+    studio(GOLD, back=8)
+    show(LH, True)
+    fill(MUD, HB, GZ - .12)
+    e = ease(s / d)
+    show(PIPE, True)
+    PIPE.location = (.22 * math.sin(s * 3), .02, HB + .16)
+    for i in range(70):
+        a = SP[i]
+        put(BLOB2[i], (-.42 + .84 * a[0], -.08, HB + .06 + .16 * a[1]), .075 if a[2] > e * .95 else 0)
+    for i in range(70, 90):
+        t = (SP[i, 0] + s * 1.3) % 1
+        put(BLOB2[i], (.22 * math.sin(s * 3), -.14, HB + .2 + 4.4 * t), .045)
+    cap((.7 - .4 * u, -8.6, 3.0), (0, 0, 1.75), 450)
+
+
+@sh("z8b")
+def _(u, s, d, at):                                              # どろの上だと、柱がしずむ
+    studio(RED, back=8)
+    show(LH, True)
+    for i in range(90):
+        a = SP[i]
+        put(BLOB2[i], (-.46 + .92 * a[0], -.06, HB + .06 + .42 * a[1]), .085)
+    c = at["ささえきれないからです"]
+    e = ease((s - c + .3) / .5)
+    show(BLOCK, True)
+    BLOCK.location, BLOCK.scale = (0, -.02, HB + .55 + 2.0 - .42 * e), (2.0, .6, 4.0)
+    t = ease((s - c + .5) / .3)
+    if t > .05:
+        arrow((0, -.6, GZ + 1.6), (0, -.6, GZ + 1.6 - .95 * t), .11, red)
+    cap((.7 - .4 * u, -10.6, 4.2), (0, 0, 2.75), 480)
+
+
+@sh("z9a")
+def _(u, s, d, at):                                              # 竹と、節のある柱
+    studio(TEAL, back=6)
+    show(BAMB, True)
+    show(KNOT, True)
+    BAMB.location, KNOT.location = (-.85, 0, 0), (.80, 0, 0)
+    BAMB.rotation_euler = KNOT.rotation_euler = (0, 0, s * .5)
+    cap((.7 - .5 * u, -9.6, 3.2), (0, 0, 2.35), 450)
+
+
+@sh("z9b")
+def _(u, s, d, at):                                              # 節の下で、土がささえる
+    studio(TEAL, back=8)
+    show(LS, True)
+    show(KNOT, True)
+    KNOT.location = (0, -.10, .08)
+    KNOT.rotation_euler = (0, 0, 0)
+    c = at["乗って"]
+    t = ease((s - c + .35) / .3)
+    if t > .05:
+        for i in range(6):
+            z = .85 + .58 * i
+            for q in (-1, 1):
+                arrow((q * .42, -.75, z - .52), (q * .42, -.75, z - .52 + .42 * t), .05, yel)
+    cap((.6 - .4 * u, -10.0, 3.8), (0, 0, 2.55), 460)
+
+
+@sh("z10a")
+def _(u, s, d, at):                                              # 薬を入れる
+    studio(BLUE, back=6)
+    show(TANK, True)
+    TANK.location = (0, 0, .5)
+    show(MUDC, True)
+    MUDC.location, MUDC.scale = (0, 0, 1.75), (1, 1, 2.3)
+    c = at["薬を"]
+    for i in range(60):
+        a = SP[i]
+        t = max(0, s - c + .2 - .3 * a[0])
+        z = 4.6 - 4 * t * t
+        put(POW[i], (.5 * (a[1] - .5), .4 * (a[2] - .5), max(2.92, z)), .055 if t > 0 and z > 2.9 else 0)
+    cap((.8 - .4 * u, -8.8, 3.8), (0, 0, 2.10), 440)
+
+
+@sh("z10b")
+def _(u, s, d, at):                                              # 土がしずみ、上が水に
+    studio(BLUE, back=6)
+    show(TANK, True)
+    TANK.location = (0, 0, .5)
+    e = ease((s - .1) / max(.5, d - .7))
+    h = 2.3 - 1.65 * e
+    show(MUDC, True)
+    MUDC.location, MUDC.scale = (0, 0, .58 + h / 2), (1, 1, h)
+    show(CLR, e > .02)
+    CLR.location, CLR.scale = (0, 0, .58 + h + (2.3 - h) / 2), (1, 1, max(.01, 2.3 - h))
+    for i in range(80):
+        a = SP[i]
+        t = (a[0] + s * .6) % 1
+        r, an = 1.05 * math.sqrt(a[1]), 6.28 * a[2]
+        z = 2.85 - (2.85 - .58 - h) * t
+        put(BLOB2[i], (r * math.cos(an), r * math.sin(an), z), .045 * (1 - e * .8))
+    cap((.6 - .4 * u, -8.6, 3.3), (0, 0, 1.95), 440)
+
+
+SIX = [Man(flat(f"sx{i}", ((.70, .16, .12), (.10, .30, .62), (.16, .48, .22), (.75, .48, .10), (.42, .18, .50), (.20, .50, .55))[i], .8), flat(f"sxh{i}", (.92, .92, .90), .4), False) for i in range(6)]
+
+
+@sh("z11a")
+def _(u, s, d, at):                                              # 直径の矢印
+    studio(BLUE, back=6)
+    show(BIGP, True)
+    BIGP.location, BIGP.scale = (0, 0, 1.3), (1.25, 1.25, 1)
+    t = ease((s - at["3メートル"] + .3) / .3)
+    if t > .05:
+        arrow2((-1.19 * t, -.2, 2.95), (1.19 * t, -.2, 2.95), .06, yel)
+    cap((.7 - .4 * u, -8.8, 4.2), (0, 0, 1.75), 440)
+
+
+@sh("z11b")
+def _(u, s, d, at):                                              # 6 人が手をつないで囲む
+    studio(BLUE, back=6)
+    show(BIGP, True)
+    BIGP.location, BIGP.scale = (0, 0, 1.3), (1.0, 1.0, 1)
+    for i, m in enumerate(SIX):
+        a = 2 * PI * i / 6 + PI / 6 + .10 * s
+        k = ease((s - .10 * i) / .3)
+        R = 1.18 + .8 * (1 - k)
+        m.put((R * math.cos(a), R * math.sin(a), 0), a - PI / 2 , .95, ((.35, .15), (.35, .15)), spread=1.30 * k)
+    cap((.6 - .4 * u, -8.4, 6.2), (0, 0, 1.05), 450)
