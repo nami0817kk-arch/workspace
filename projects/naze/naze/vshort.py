@@ -143,7 +143,7 @@ def build(spec: Path, go: bool, only: list = ()) -> None:
         print(f"下見 {jpg}  読み {out / 'kana.txt'}")
         return
     # 台本・場面・道具のどれかが変わったら、描いたコマは使わない
-    sig = hashlib.sha256(b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in (BASE, scene, out / "cues.json"))   # git が改行を変えても同じに).hexdigest()
+    sig = hashlib.sha256(b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in (BASE, scene, out / "cues.json"))).hexdigest()   # git が改行を変えても同じに
     fr = out / "frames"
     if not (fr / "sig").exists() or (fr / "sig").read_text() != sig:
         for f in fr.glob("*.jpg"):
