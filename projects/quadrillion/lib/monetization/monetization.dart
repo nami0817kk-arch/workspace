@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 動画と引き換えの助けを渡してよいかの答え。
 enum RewardGate {
@@ -30,12 +31,17 @@ enum RewardGate {
 ///   動画を見た直後（[rewardedCooldown]）は重ねない。「広告を消す」を買った人には出さない。
 /// - 動画（リワード）: 見終えると社長の時間が今月だけ +20時間（1か月に1回・1日に [rewardsPerDay] 回まで）。
 ///   **「広告を消す」を買った人も、自分で選んで見られる**（全画面広告だけが消える商品なので。タダでは渡さない）。
-/// - 課金は2つ（買い切り・非消耗型）: 広告を消す 600円・セーブを増やす 400円（セーブの枠 1→3）。
+/// - 買い切り（非消耗型）は2つ: 広告を消す 600円・セーブを増やす 400円（セーブの枠 1→3）。
+/// - 消耗型は「右腕の紹介状」1枚 300円・3枚 800円（1.4.0。2026-12-27 ユーザー決定）。1枚で、自分で決めた右腕を1人迎える。
+///   お金・時間を直接増やす形や、運で中身が変わる形では売らない。残りの枚数は [tickets]。
 ///   手に入れる入口は、ストアからの通知（onDelivered）だけ（docs/app-pitfalls.md 1番）。
 class Monetization extends ChangeNotifier {
   Monetization(this._prefs, {AdService? ads, PurchaseService? store})
       : ads = ads ?? NoOpAdService(),
-        store = store ?? NoOpPurchaseService();
+        store = store ?? NoOpPurchaseService(),
+        tickets = Tickets(_prefs, key: ticketKey) {
+    tickets.addListener(notifyListeners);
+  }
 
   /// 全画面広告を出さない、はじめの月数（turn が 0〜5 の6か月。7か月目＝turn 6 から出る）
   static const freeMonths = 6;
@@ -54,6 +60,11 @@ class Monetization extends ChangeNotifier {
 
   /// 全画面広告を、在庫が届くまで待つ上限（続けるを押してから）
   static const interstitialWait = Duration(seconds: 2);
+
+  static const ticketKey = 'armTickets';
+
+  /// 右腕の紹介状の残り
+  final Tickets tickets;
 
   static const adFreeKey = 'adFree';
   static String ownKey(String id) => 'own:$id';
@@ -86,7 +97,14 @@ class Monetization extends ChangeNotifier {
   /// 広告の SDK を始めたか（「広告を消す」を買った人は、動画のボタンを押すまで始めない）
   bool _adsStarted = false;
 
-  Future<void> start() async {
+  /// [ticketSaved] は、使いかけの紹介状の印がセーブに残っているか。使っている途中で落ちた1枚を、購読より先に片付ける
+  Future<void> start({Future<bool> Function(String token)? ticketSaved}) async {
+    if (ticketSaved != null) await tickets.settle(ticketSaved);
+    store.onTicket = (n, id, {required revoked}) async {
+      if (!revoked) return tickets.grant(n, id);
+      await tickets.revoke(n, id);
+      return true;
+    };
     store.onDelivered = (id) async {
       if (!PurchaseService.allIds.contains(id)) return;
       _deliveries++;

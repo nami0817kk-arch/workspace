@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../game/game.dart';
+import 'arm_screen.dart';
 import 'controller.dart';
 import 'glossary.dart';
 import 'guide.dart';
@@ -1303,6 +1304,7 @@ Widget _xpBar(double f, {Key? key}) => Semantics(
 List<Widget> _staffAndCands(GameController ctl) {
   final s = ctl.game!;
   final out = <Widget>[];
+  if (ctl.money != null) out.add(Align(alignment: Alignment.centerLeft, child: armBtn(ctl)));
   if (s.staff.isNotEmpty || s.cands.isNotEmpty) out.add(Padding(key: const ValueKey('face-legend'), padding: const EdgeInsets.only(bottom: 4), child: faceLegend()));
   // 4人以上は1人1行にたたみ、押した1人だけを詳しく開く
   final foldStaff = s.staff.length >= staffFoldMin;
@@ -1314,6 +1316,7 @@ List<Widget> _staffAndCands(GameController ctl) {
             : _staffRow(ctl, p));
   }
   out.add(H2(tr('採用の候補')));
+  if (ctl.money != null) out.add(Align(alignment: Alignment.centerLeft, child: armBtn(ctl)));
   out.add(Muted(tr('面接で分かるのは能力の幅だけです。働かせると本当の値と特性が見えてきます。')));
   for (final p in s.cands) {
     out.add(Panel(
@@ -1397,6 +1400,7 @@ Widget _staffRow(GameController ctl, Person p) {
             Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(tr('{0}（{1}歳）', [nmL(p.name), p.age]), style: ts(size: 14, bold: true)),
               if (p.partner) Tag(tr('相棒@@tag'), kind: TagKind.gold),
+              if (p.ally) Tag(tr('右腕'), kind: TagKind.gold),
               if (lv != null)
                 Tooltip(
                   message: loyNote(lv).$1,
@@ -1422,11 +1426,12 @@ Widget _staffRow(GameController ctl, Person p) {
 Widget _staffCard(GameController ctl, Person p, {VoidCallback? onFold}) {
   final s = ctl.game!;
   {
-    final t = STRAITS.firstWhere((x) => x.id == p.trait);
+    final t = STRAITS.where((x) => x.id == p.trait).firstOrNull;
     final job = s.biz.where((b) => b.mgr == p.id).firstOrNull;
     final head = Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
       Text(tr('{0}（{1}歳）', [nmL(p.name), p.age]), style: ts(bold: true)),
       if (p.partner) Tag(tr('相棒・株{0}', [pct(p.stake)]), kind: TagKind.gold),
+      if (p.ally) Tag(tr('右腕'), kind: TagKind.gold),
       if (p.auto) Tag(tr('提案はまかせている'), kind: TagKind.good),
       Muted(job != null ? tr('{0}の責任者', [indm[job.ind]!.name]) : tr('担当なし')),
     ]);
@@ -1462,7 +1467,7 @@ Widget _staffCard(GameController ctl, Person p, {VoidCallback? onFold}) {
         const SizedBox(height: 4),
         Wrap(spacing: 4, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text(tr('特性'), style: ts(size: 12.5)),
-          if (p.traitKnown) ...[Tag(t.n), colored('${tr('＋')}${t.g}', Pal.up, size: 12.5), colored('${tr('－')}${t.b}', Pal.down, size: 12.5)] else Muted(tr('？（働かせると分かる）')),
+          if (p.ally) ...[for (final id in s.trVisible(p)) Tag(stm[id]!.n)] else if (p.traitKnown && t != null) ...[Tag(t.n), colored('${tr('＋')}${t.g}', Pal.up, size: 12.5), colored('${tr('－')}${t.b}', Pal.down, size: 12.5)] else Muted(tr('？（働かせると分かる）')),
           Text(tr('　野心'), style: ts(size: 12.5)),
           p.ambKnown
               ? colored(
@@ -1488,7 +1493,7 @@ Widget _staffCard(GameController ctl, Person p, {VoidCallback? onFold}) {
               tr(p.partner ? '相棒と別れる' : '解雇'),
               () => p.partner
                   ? actConfirmed(ctl, tr('相棒と別れる'), tr(s.listed ? '{0}は会社を去り、持っている株{1}は市場で売られます。' : '{0}は会社を去り、持っている株{1}は投資家の手に渡ります。', [nmL(p.name), pct(p.stake)]), tr('別れる'), () => s.dismiss(p))
-                  : actConfirmed(ctl, tr('解雇'), tr('{0}を解雇します。もう呼び戻せません。', [nmL(p.name)]), tr('解雇する'), () => s.dismiss(p)),
+                  : actConfirmed(ctl, tr('解雇'), tr(p.ally ? '右腕の{0}を解雇します。もう呼び戻せず、使った紹介状も戻りません。' : '{0}を解雇します。もう呼び戻せません。', [nmL(p.name)]), tr('解雇する'), () => s.dismiss(p)),
               small: true),
         ]),
       ])),

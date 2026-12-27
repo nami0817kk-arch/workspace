@@ -150,6 +150,10 @@ class Person {
   bool auto;
   int rej;
 
+  /// 右腕の印（使った紹介状の印。右腕でなければ null）と、決めた得意分野（1.4.0。game_arm.dart）
+  String? arm, armSp;
+  bool get ally => arm != null;
+
   /// 顔の絵（faces.dart の FACES の id。1.0.0+21 から。古いセーブには無く、読み込んだときに割り当てる。15歳までの子どもは null）
   String? face;
 
@@ -296,6 +300,8 @@ class Person {
         },
         if (src != null) 'src': src,
         if (left != null) 'left': left,
+        if (arm != null) 'arm': arm,
+        if (armSp != null) 'armSp': armSp,
         'trait': trait,
         if (traits.length > 1) 'traits': traits,
         if (tseen.isNotEmpty) 'ts': tseen,
@@ -348,7 +354,9 @@ class Person {
     }
     p
       ..src = j['src'] as String?
-      ..left = j['left'] as String?;
+      ..left = j['left'] as String?
+      ..arm = j['arm'] as String?
+      ..armSp = j['armSp'] as String?;
     return p;
   }
 

@@ -987,6 +987,7 @@ extension GameActions on Game {
     if (p == null) return M('先に責任者を置いてください。その人が子会社の社長になります');
     // 相棒は本社に残す（現地法人と同じ。1.1.0+37。前は相棒の持ち株が持ち主なしで残った）
     if (p.partner) return M('相棒は本社に残します。ほかの部下を責任者に置いてから分社してください');
+    if (p.ally) return M('右腕は本社に残します。ほかの部下を責任者に置いてください');
     final n = name?.trim();
     if (n != null) {
       final e = coNameErr(n);
@@ -1018,6 +1019,7 @@ extension GameActions on Game {
   String releaseBiz(Biz b, {String? name}) {
     final p = staffById(b.mgr);
     if (p == null) return M('先に責任者を置いてください。その人に事業を渡します');
+    if (p.ally) return M('右腕は本社に残します。ほかの部下を責任者に置いてください');
     final n = name?.trim();
     if (n != null) {
       final e = coNameErr(n);
@@ -1270,7 +1272,9 @@ extension GameActions on Game {
       if (x.parent == 'player') x.parent = null;
     }
     biz = [];
-    staff = keep;
+    // 右腕はいつもついてくる（1.4.0）
+    final along = arms();
+    staff = [...keep, ...along];
     sh = Shares(own: 100 - pt, pt: pt);
     // 借金・上場の準備・途中の買収の話などは前の会社のもの。買い手が引き継ぐ（片付けるものは倒産して出直すときと同じ。1.1.0+38）
     freshCompany();
@@ -1287,6 +1291,7 @@ extension GameActions on Game {
       M('会社を{0}に{1}で売りました。半分を自分の財産に、半分を元手に、新しい会社を立ち上げます', [Nm(c.name), Y(price)]),
       if (nc) M('{0}年間は同じ業種に入らない約束です', [jsNum(jsRound((noncomp!.until - turn) / 12))]),
       if (keep.isNotEmpty) M('相棒の{0}がついてきてくれました', [J(keep.map((p) => Nm(p.name)))]),
+      if (along.isNotEmpty) M('右腕の{0}も新しい会社に来ました', [J(along.map((p) => Nm(p.name)))]),
       M('前の会社は「{0}」として残ります', [Nm(old.name)]),
       if (myCo.isNotEmpty) M('新しい会社の名前は「{0}」です', [Nm(myCo)]),
     ], ja: '。', en: '. ');

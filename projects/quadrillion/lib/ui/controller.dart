@@ -90,6 +90,107 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     L.lang = saved == 'ja' || saved == 'en' ? saved! : (lang ?? systemLang());
     // 購入が届いたら（家族の承認・別の端末・復元）、鍵と広告の表示を描き直す
     money?.addListener(notifyListeners);
+    _dropJoinedArms();
+  }
+
+  // ===== 右腕の紹介状（1.4.0） =====
+  /// 作りかけの右腕（紹介状を買いに行っても消えないよう、ここに置く）
+  ArmSpec? armDraft;
+
+  /// 前の会社から待っている右腕を残す鍵（会社を終えた・消した・上書きしたとき、在籍中だった右腕がここへ移る。印 → 決めた中身）
+  static const armsKey = 'armsWaiting';
+
+  Map<String, ArmSpec> get waitingArms {
+    try {
+      final j = jsonDecode(prefs?.getString(armsKey) ?? '{}') as Map<String, dynamic>;
+      return {for (final e in j.entries) e.key: ArmSpec.fromJson(e.value as Map<String, dynamic>)};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  void _keepArms(Map<String, ArmSpec> m) => prefs?.setString(armsKey, jsonEncode({for (final e in m.entries) e.key: e.value.toJson()}));
+
+  /// その印の右腕が、どれかの枠のセーブに入っているか
+  /// （すぐ会社を終えて、待っている人へ移っていても「使った」に数える）
+  Future<bool> armSaved(String token) async => _armInSave(token) || waitingArms.containsKey(token);
+  bool _armInSave(String token) => [for (var i = 1; i <= slotCount; i++) i].any((s) => prefs?.getString(slotKey(s))?.contains('"arm":"$token"') ?? false);
+
+  /// 待っている人のうち、もう会社にいる人を外す（移している途中で落ちたとき、同じ人が2人にならないように）
+  void _dropJoinedArms() {
+    final w = waitingArms;
+    if (w.isEmpty) return;
+    final n = w.length;
+    w.removeWhere((t, _) => _armInSave(t));
+    if (w.length != n) _keepArms(w);
+  }
+
+  /// 枠のセーブを消す・上書きする前に、在籍中の右腕を待っている人へ移す
+  void _stashArms(int s) {
+    final raw = prefs?.getString(slotKey(s));
+    if (raw == null || !raw.contains('"arm":')) return;
+    try {
+      final staff = ((jsonDecode(raw) as Map)['staff'] as List).map((e) => Person.fromJson(e as Map<String, dynamic>)).where((p) => p.ally);
+      if (staff.isEmpty) return;
+      _keepArms({...waitingArms, for (final p in staff) p.arm!: ArmSpec.of(p)});
+    } catch (_) {}
+  }
+
+  bool _arming = false;
+
+  /// 作りかけの右腕を、紹介状を1枚使って迎える。迎えられたら null、だめなら理由。**迎えられなければ紹介状は減らない**
+  Future<String?> welcomeArm() async {
+    final g = game, m = money, a = armDraft;
+    if (g == null || m == null || a == null || _arming) return M('今は使えません');
+    final no = g.armBlock();
+    if (no != null) return no;
+    _arming = true;
+    try {
+      final String? token;
+      try {
+        await m.tickets.settle(armSaved);
+        token = await m.tickets.use();
+      } catch (_) {
+        return armNotSaved;
+      }
+      if (token == null) return M('紹介状がありません');
+      final no2 = identical(game, g) ? g.armBlock() : M('今は使えません');
+      final ok = no2 == null && await _joinArm(g, g.makeArm(a, token));
+      await m.tickets.settle((_) async => ok);
+      if (!ok) return no2 ?? armNotSaved;
+      armDraft = null;
+      return null;
+    } finally {
+      _arming = false;
+    }
+  }
+
+  /// 前の会社から待っている右腕を迎える（紹介状は要らない）
+  Future<String?> welcomeWaiting(String token) async {
+    final g = game, a = waitingArms[token];
+    if (g == null || a == null || _arming) return M('今は使えません');
+    final no = g.armBlock();
+    if (no != null) return no;
+    _arming = true;
+    try {
+      if (!await _joinArm(g, g.makeArm(a, token))) return armNotSaved;
+      _keepArms(waitingArms..remove(token));
+      return null;
+    } finally {
+      _arming = false;
+    }
+  }
+
+  static final String armNotSaved = M('保存できなかったので、迎えるのをやめました。紹介状は減っていません');
+
+  /// 会社に入れて、その場で保存する。保存できなければ入れなかったことにして false
+  Future<bool> _joinArm(Game g, Person p) async {
+    g.joinArm(p);
+    if (await _write()) return true;
+    g.staff.remove(p);
+    g.calcAll();
+    save(); // 書けなかった中身が手元の控えに残り、読み直したときに現れるのを防ぐ
+    return false;
   }
 
   /// その枠を使えるか（無課金は枠1だけ。「セーブを増やす」で3つ。鍵のかかった枠のセーブは消さない）
@@ -709,19 +810,28 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// その場で保存する（枠の切り替え・設定・アプリが裏に回るとき）。予約と、裏で作りかけの古い保存はここで用済みになる
-  void save() {
+  void save() => _write();
+
+  /// 書けたら true。最初の await までは、呼んだその場で済む
+  Future<bool> _write() async {
     _clearPending();
     final g = game;
     final p = prefs;
-    if (g == null || p == null || _overLocked(g)) return;
+    if (g == null || p == null || _overLocked(g)) return false;
     final sw = Stopwatch()..start();
     _saveSeq++;
     g.noteInds();
+    Future<bool>? done;
     try {
-      p.setString(slotKey(slot), jsonEncode(g.toJson()));
+      done = p.setString(slotKey(slot), jsonEncode(g.toJson()));
       p.setString(slotMetaKey(slot), jsonEncode(SlotInfo.of(slot, g).toJson()));
     } catch (_) {}
     lastSaveBlockUs = sw.elapsedMicroseconds;
+    try {
+      return await done ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -770,6 +880,8 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
 
   /// 今の枠のセーブを消す
   void clearSave() {
+    save(); // 解雇などの最後の手まで書いてから、在籍中の右腕を見る
+    _stashArms(slot);
     // 予約と、裏で作りかけの保存も捨てる（消したセーブがあとから書き戻されないように）
     _clearPending();
     _saveSeq++;
@@ -783,6 +895,7 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     if (savePending) save();
     endHidden = false;
     slot = startSlot;
+    _stashArms(slot);
     newSlot = null;
     _resetOpen();
     // その年にまだ無い国のまま始めない（1.1.0+38）

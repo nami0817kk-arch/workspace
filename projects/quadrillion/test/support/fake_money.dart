@@ -60,10 +60,12 @@ class FakeAds implements AdService {
 /// 偽のストア。「買う」は [answer] を返すまで戻らない。成立するときは、本物と同じく通知（onDelivered）が先に届く
 class FakeStore implements PurchaseService {
   bool available = true;
-  Map<String, String?> prices = {PurchaseService.removeAdsId: '¥600', PurchaseService.saveSlotsId: '¥400'};
+  Map<String, String?> prices = {PurchaseService.removeAdsId: '¥600', PurchaseService.saveSlotsId: '¥400', 'com.namiki.quadrillion.rightarm1': '¥300', 'com.namiki.quadrillion.rightarm3': '¥800'};
   final Map<String, Completer<PurchaseOutcome>> waiting = {};
   final List<String> buys = [];
   Future<void> Function(String)? delivered, revoked;
+  OnTicket? ticket;
+  int _tx = 0;
 
   /// 端末の購入記録（null=読めない）
   Map<String, bool?> entitlement = {};
@@ -73,6 +75,8 @@ class FakeStore implements PurchaseService {
   set onDelivered(Future<void> Function(String productId)? cb) => delivered = cb;
   @override
   set onRevoked(Future<void> Function(String productId)? cb) => revoked = cb;
+  @override
+  set onTicket(OnTicket? cb) => ticket = cb;
   @override
   Future<void> initialize() async {}
   @override
@@ -87,7 +91,8 @@ class FakeStore implements PurchaseService {
 
   /// 買う操作の結果を後から返す（成立なら先に通知で届ける）
   Future<void> answer(String id, PurchaseOutcome r) async {
-    if (r == PurchaseOutcome.purchased) await delivered?.call(id);
+    final n = PurchaseService.ticketPacks[id];
+    if (r == PurchaseOutcome.purchased) await (n != null ? ticket?.call(n, 'tx${_tx++}', revoked: false) : delivered?.call(id));
     waiting.remove(id)?.complete(r);
   }
 

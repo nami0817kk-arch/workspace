@@ -46,7 +46,7 @@ extension GameLocal on Game {
   List<String> localCountries(Biz b) => extras ? ctryOf(b).where((c) => c != home).toList() : const [];
 
   /// 現地法人の社長にできる部下（相棒は本社に残す）
-  List<Person> localPresCands() => staff.where((p) => !p.partner).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
+  List<Person> localPresCands() => staff.where((p) => !p.partner && !p.ally).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
 
   /// その国の名前で人の名前を作る
   String nmIn(String c) {
@@ -73,6 +73,7 @@ extension GameLocal on Game {
       p = staffById(presId);
       if (p == null) return M('その人はもういません');
       if (p.partner) return M('相棒は本社に残します。ほかの部下か、現地で雇う人を選んでください');
+      if (p.ally) return M('右腕は本社に残します。ほかの部下を責任者に置いてください');
     }
     final nt = spendT('local');
     if (nt != null) return nt;
@@ -454,6 +455,7 @@ extension GameLocal on Game {
         d: M('給料と事業の維持費を1割5分削る。部下の忠誠が下がる'),
         f: () {
           for (final p in staff) {
+            if (p.ally) continue;
             p.salary *= .85;
             p.loy -= 6;
           }

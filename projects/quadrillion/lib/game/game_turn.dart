@@ -529,7 +529,8 @@ extension GameTurn on Game {
     chron('rebirth', M('会社が倒産した。残った人脈で、もう一度ゼロから始めた'));
     finCut();
     biz = [];
-    staff = [];
+    // 右腕は次の会社にもついてくる（1.4.0）
+    staff = arms();
     cfTag = 'reset';
     cash = 1e7 * nom();
     // 前の会社のものは、会社を売ったときと同じく片付ける（1.1.0+38）
@@ -553,8 +554,7 @@ extension GameTurn on Game {
       takeOver(s);
       N(M('{0}が亡くなりました。遺言どおり、{1}が社長を継ぎました', [Nm(old), Nm(s.name)]), 'big');
     } else {
-      final cand = staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
-      final best = cand.firstOrNull ?? kids.where((k) => k.age >= heirAge).firstOrNull ?? staff.firstOrNull;
+      final best = autoHeir();
       if (best != null) {
         final named = succ != null;
         takeOver(best);
@@ -685,7 +685,7 @@ extension GameTurn on Game {
       // 引き抜き
       // （1.1.0+27 から、給料が相場より低い人も狙われる。休んでいる人は狙われない）
       final tgt = staff
-          .where((p) => ((p.amb > 60 && p.loy < 55) || (underpaid(p) && p.amb > 45 && p.loy < 65)) && p.away == 0 && !events.any((e) => e.poach == p.id))
+          .where((p) => !p.ally && ((p.amb > 60 && p.loy < 55) || (underpaid(p) && p.amb > 45 && p.loy < 65)) && p.away == 0 && !events.any((e) => e.poach == p.id))
           .toList();
       if (tgt.isNotEmpty && rnd() < .027) {
         final p = pick(tgt);
@@ -940,7 +940,7 @@ extension GameTurn on Game {
 
   void rollEvents3(void Function(String, [String]) N) {
     // 部下の独立
-    final star = staff.where((p) => p.amb > 78 && Game.totOf(p) > 250 && p.tenure > 24 && biz.any((b) => b.mgr == p.id)).firstOrNull;
+    final star = staff.where((p) => !p.ally && p.amb > 78 && Game.totOf(p) > 250 && p.tenure > 24 && biz.any((b) => b.mgr == p.id)).firstOrNull;
     if (star != null && rnd() < .017) {
       final b = biz.firstWhere((x) => x.mgr == star.id);
       star.ambKnown = true;
@@ -1138,6 +1138,8 @@ extension GameTurn on Game {
 
   /// 部下が会社を去る。[why] は社外に残すときの理由（quit 辞めた / poached 引き抜かれた / fired 解雇 / retired 引退）
   void fire(Person p, [String why = 'quit']) {
+    // 右腕が去るのは、定年と、社長が自分で解雇したときだけ（1.4.0。呼ぶ側でも除いてあるが、ここで必ず止める）
+    if (p.ally && why != 'retired' && why != 'fired') return;
     final was = staff.contains(p);
     // 独立してよその会社の社長になった人（indep）は、社外の一覧に入れない（呼び戻せない。1.1.0+37）
     if (extras && was && why != 'indep') toAlumni(p, why);
@@ -1600,7 +1602,7 @@ extension GameTurn on Game {
   GameEvent evVc() {
     final cost = cap * sh.vc / 100 * 1.2;
     final ext = vcExtStake();
-    final heir = (staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a))).firstOrNull;
+    final heir = heirStaff();
     final to = vcBuyer();
     String sellOff() {
       final x = sh.vc;
@@ -1646,8 +1648,7 @@ extension GameTurn on Game {
           Choice(M('約束を果たせないと伝える'), M(to != null ? '投資家は株{0}を{1}に売る（宿敵が株を持つ）' : '投資家は株{0}を取引先の会社に売る', [pct(sh.vc), Nm(to?.name ?? '')]), sellOff),
           if (heir != null)
             Choice(M('社長の座を降りる'), M('投資家が選んだ部下（{0}）が社長になる。期限は2年延びる', [Nm(heir.name)]), () {
-              final cand = staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a));
-              final best = cand.firstOrNull;
+              final best = heirStaff();
               if (best == null) return Cat([M('代わりの人がいませんでした'), sellOff()], ja: '。', en: '. ');
               final old = pres.name;
               takeOver(best);

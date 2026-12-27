@@ -763,7 +763,7 @@ extension GameLife on Game {
     bankCtl = 36;
     bankDone = true;
     missed = 12;
-    final heir = (staff.where((p) => p.age < 65).toList()..ssort((a, b) => Game.totOf(b) - Game.totOf(a))).firstOrNull;
+    final heir = heirStaff();
     final old = pres.name;
     if (heir != null) takeOver(heir);
     // 立て直しを乗り切ると、社長の腕が多めに伸びる（1.1.0+32。game_pres.dart）

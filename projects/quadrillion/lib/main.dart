@@ -35,6 +35,7 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   // 広告と課金（1.1.0+43）。iOS 以外（テスト）では何もしない実装になる。準備は起動を待たせずに裏で
   final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
-  unawaited(money.start());
-  runApp(QuadrillionApp(controller: GameController(prefs: prefs, money: money, review: ReviewPrompt(prefs))));
+  final ctl = GameController(prefs: prefs, money: money, review: ReviewPrompt(prefs));
+  unawaited(money.start(ticketSaved: ctl.armSaved));
+  runApp(QuadrillionApp(controller: ctl));
 }
