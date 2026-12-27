@@ -381,6 +381,11 @@ void main() {
       await shot('5_end', s, height: 1900);
       await shot('9_small', fresh(), width: 320, height: 568);
       await shot('9d_se', fresh(), width: 375, height: 667);
+      for (final (t, f) in [(Shirt.navy, Frame.blue), (Shirt.clay, Frame.black), (Shirt.grass, Frame.white)]) {
+        await shot('9e_${t.name}', fresh()
+          ..shirt = t
+          ..frame = f);
+      }
       await press(find.text(tr('練習', 'Practice')));
       await snap('9a_small_practice');
       await events();
@@ -465,13 +470,4 @@ void main() {
       await house('z', vet, tap: [en ? 'Museum' : '記念館']);
       await house('zs', vet, tap: [en ? 'Training' : '本と旅'], width: 320, height: 568);
       await shot('6_story', fresh()..story = Story.sponsor);
-      await shot('7_care', fresh()..pain = Body.shoulder);
-      await shot('8_out', fresh()
-        ..pain = Body.knee
-        ..out = 4
-        ..comingBack = true
-        ..protectedRank = 231);
-      await tester.pumpWidget(const SizedBox());
-    });
-  }
-}
+      await shot('7_care', fresh()..pain = Body.shou

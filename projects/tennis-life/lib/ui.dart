@@ -16,7 +16,7 @@ final artNames = [
   'home', 'impact', 'smash', 'volley', 'back', 'run', 'fist', 'slump', 'noa', 'eyes', 'shoe', 'line',
   // 女子の世界
   'w_reach', 'w_serve', 'w_win', 'w_practice', 'w_trainer', 'w_phone', 'w_rival', 'w_home', 'w_impact', 'w_smash', 'w_volley', 'w_back', 'w_run', 'w_fist', 'w_slump', 'w_noa', 'w_eyes',
-  ...castArt,
+  ...castArt, ...kitArt,
   // オフの札（3D の場面を小さく写したもの）
   for (final w in ['', 'w_']) for (final n in ['rest', 'trip', 'back', 'clay', 'grass', 'camp', 'hobby']) '${w}off_$n',
 ];
@@ -43,8 +43,27 @@ String lookArt(String name) => !_hers.contains(name)
             ? 'w_$name'
             : name;
 
-Widget art(String name, {BoxFit fit = BoxFit.cover, Alignment alignment = Alignment.center}) =>
-    Image.asset(artPath(lookArt(name)), fit: fit, alignment: alignment, gaplessPlayback: true, excludeFromSemantics: true);
+Widget art(String name, {BoxFit fit = BoxFit.cover, Alignment alignment = Alignment.center}) {
+  final file = lookArt(name);
+  final whole = Image.asset(artPath(file), fit: fit, alignment: alignment, gaplessPlayback: true, excludeFromSemantics: true);
+  return dyed.contains(file) ? Stack(fit: StackFit.passthrough, children: [whole, ...kitOn(file, fit: fit, alignment: alignment)]) : whole;
+}
+
+/// 服とラケットの色（`kitOf`）。3D と絵が同じ色になるよう、`dressAs` が決める。
+Map<String, Object> kitLook = const {};
+
+/// 服の色が変わる絵。重ね絵は tool/cast/kit.py が作る。
+const dyed = ['home', 'w_home', 'slump', 'w_slump', 'fist', 'w_fist'];
+const _parts = ['shirt', 'shorts', 'trim', 'frame'];
+final kitArt = [for (final n in dyed) for (final p in _parts) 'kit_${n}_$p'];
+
+/// 絵の上に重ねる、選んだ色の服とラケット。
+List<Widget> kitOn(String file, {BoxFit fit = BoxFit.fill, Alignment alignment = Alignment.center}) => [
+      if (dyed.contains(file))
+        for (final p in _parts)
+          if (kitLook[p] case final int c)
+            Image.asset(artPath('kit_${file}_$p'), fit: fit, alignment: alignment, color: Color(0xff000000 | c), colorBlendMode: BlendMode.modulate, gaplessPlayback: true, excludeFromSemantics: true),
+    ];
 
 /// 左の端を地の色に溶かす。
 Widget fadeLeft(Widget child) => ShaderMask(

@@ -131,18 +131,17 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('絵の無い人との話は、せりふごとの身ぶりを 3D に送る', (tester) async {
+  testWidgets('選んだ服とラケットの色が、主人公の絵に出る', (tester) async {
     tester.view
       ..physicalSize = const Size(402, 874)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final s = Season(heroes.first, random: Random(5))..talk = talks.firstWhere((t) => t.who == Who.mother);
+    final s = Season(heroes.first, random: Random(5))
+      ..talk = null
+      ..shirt = Shirt.clay
+      ..frame = Frame.blue;
     await tester.pumpWidget(TennisLifeApp(saved: s, save: (_) {}));
     await tester.tap(find.byType(NextButton).first);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(Figure), findsNothing);
-    final said = calls.lastWhere((c) => !c.startsWith('stage.sound'));
-    expect(said, allOf(startsWith('stage.talk('), contains('"pose":"${s.talk!.lines.first.pose}"')));
-    await tester.pumpWidget(const SizedBox());
-  });
-}
+    final colors = [for (final i in tester.widgetList<Image>(find.descendant(of: find.byType(Figure), matching: find.byType(Image)))) ?i.color];
+    expect(colors, [for (final c in [Shirt.clay.color, Shirt.clay.shorts, Shirt.clay.trim, Frame.blue.color]) Color(0xf
