@@ -1,0 +1,115 @@
+# 取材メモ（2026年12月10日）伊東純也は森保ジャパン最多の76試合。「今が一番、調子がいいです」（ニュースのショート。見せ方 Y）
+# 取材: 2026-12-10。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 当たった出どころ:
+#   ・サッカーキング 2235451（12/7、全文）: 森保ジャパン全113試合中76試合で単独トップ（75の堂安律、73の南野拓実）。本人「森保さんにはほとんどの試合で使ってもらった。先発で出るとしても、途中から出たとしても…」。
+#       チュニジア戦で自身W杯初ゴール、33歳は日本代表史上最年長の初得点（報道）。9・10月シリーズで全盛期を問われ「今が一番、調子がいいです」「出たら結果を出しているんで、結果が全てかなと思います」。
+#       W杯ブラジル戦の後「そんな自分から辞めるっていう選択肢はないかなと。使えなくなって呼ばれなくなるぐらいがちょうどいいかなと思います」。
+#   ・ESPN fifa.world event=760449: チュニジア 0-4 日本、69分 伊東。
+#   ・FOOTBALL ZONE（11/16）: パラグアイ戦の前で112試合中75試合 → 出場して113試合中76（記事と一致）。
+# 前の本との重なり: 11/18 ito_most_caps_words（「本当に勝ちたかった」「成長できた」）の言葉は使わない。写真も別。代表を離れた時期の話は扱わない。
+# 本人の言葉: あり。反応: 0件。
+# 写真（目で見た）: ゲキサカ 463415（11/17 パラグアイ戦）27・74枚目、463283（11/14 ブラジル戦）25・2枚目。背番号7のビブス・背中の名前14で本人と確かめた。©Koki NAGAHAMA/GEKISAKA。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [伊東純也, 堂安律, 南野拓実, 森保一]
+
+short_style: Y
+short_hook_quote: 今が一番、調子がいいです
+short_photos:
+  - assets/images/20261210_ito_76/02_v.jpg
+  - assets/images/20261210_ito_76/01_v.jpg
+  - assets/images/20261210_ito_76/04_v.jpg
+short_question: 伊東純也は、次のW杯でも日本代表にいると思いますか。
+short_telops: []
+
+theme:
+  id: ito_76
+  league: japan
+  league_name: 日本代表
+  prefix: ""
+  title: 伊東純也、森保ジャパン最多の76試合。33歳の「今が一番」
+  hook: ""
+  question: 森保ジャパンで最も多く出た伊東純也は、いまの自分をどう語っているのか
+  takeaway: 伊東純也は森保ジャパン113試合のうち最多の76試合に出た。9月と10月の代表活動では「今が一番、調子がいいです」と答え、自分から代表を辞める選択肢はないと話している
+
+thumbnail:
+  layout: face
+  line1: 伊東純也 最多76試合
+  line2: 33歳「今が一番」
+  tags: [伊東純也, 日本代表]
+  photo: assets/images/20261210_ito_76/01_w.jpg
+  short_photo: assets/images/20261210_ito_76/02_v.jpg
+
+answer: 今が一番調子がよく、自分から辞める選択肢はない
+watch: 来年3月に始まる大岩監督の日本代表
+
+sections:
+  - id: what
+    main: true
+    heading: 森保ジャパン最多の76試合、伊東純也の「今」
+    tier: 報道
+    telop: 伊東純也「今が一番、調子がいいです」
+    say:
+      - text: 森保ジャパン最多出場、33歳の伊東純也。
+        image: assets/images/20261210_ito_76/02_w.jpg
+      - voice: 伊東純也
+        text: 今が一番、調子がいいです。
+        emph: true
+      - voice: 伊東純也
+        text: 出たら結果を出しているんで、結果が全てかなと思います。
+        cont: true
+      - text: 森保体制の113試合のうち76試合に出て、75試合の堂安律を上回りました。
+        image: assets/images/20261210_ito_76/04_w.jpg
+      - text: 今年6月のW杯、チュニジア戦では自身のW杯初ゴール。
+        image: assets/images/20261210_ito_76/01_w.jpg
+      - text: 33歳でのW杯初得点は、日本代表の最年長記録です。
+      - text: 代表を自分から退くことは考えていないといいます。
+        image: assets/images/20261210_ito_76/03_w.jpg
+      - voice: 伊東純也
+        text: 使えなくなって呼ばれなくなるぐらいが、
+      - voice: 伊東純也
+        text: ちょうどいいかなと思います。
+        cont: true
+        emph: true
+    official: false
+    quotes_from:
+      - サッカーキング https://www.soccer-king.jp/news/japan/national/20261207/2235451.html
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261207/2235451.html
+      - https://www.espn.com/soccer/match/_/gameId/760449
+  - id: role
+    heading: どこでも、いつでも出た8年間
+    tier: 報道
+    telop: 先発でも途中出場でも、ほぼ全試合
+    say:
+      - text: 11月の遠征で、伊東は森保監督への思いをこう話しました。
+      - voice: 伊東純也
+        text: 先発で出るとしても、途中から出たとしても、
+        image: assets/images/20261210_ito_76/01_w.jpg
+      - voice: 伊東純也
+        text: ほぼ全ての試合に使ってもらっていた。
+        image: assets/images/20261210_ito_76/04_w.jpg
+        cont: true
+      - voice: 伊東純也
+        text: 信頼されているありがたさはありました。
+        image: assets/images/20261210_ito_76/02_w.jpg
+        cont: true
+    official: false
+    quotes_from:
+      - サッカーキング https://www.soccer-king.jp/news/japan/national/20261207/2235451.html
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261207/2235451.html
+  - id: view
+    viewpoint: true
+    heading: 次の代表で、伊東純也はどうなるのか
+    tier: 背景
+    telop: 新しい代表は来年3月から
+    say:
+      - text: 見立てです。伊東は、呼ばれる限り代表を続ける考えを口にしています。
+        image: assets/images/20261210_ito_76/04_w.jpg
+      - text: 次は来年3月。森保監督を継ぐ大岩剛監督の日本代表が始まります。
+    official: false
+    sources:
+      - https://www.soccer-king.jp/news/japan/national/20261207/2235451.html

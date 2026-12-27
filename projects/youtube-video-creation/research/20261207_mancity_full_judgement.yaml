@@ -1,0 +1,154 @@
+# 取材メモ（2026年12月7日）マンチェスター・シティの財務規則違反。プレミアリーグが12月6日、独立委員会の判断書の全文（本体＋付録37本、958ページ）を公開。幹部3人の関与の認定が読めるようになった。シティは不正を否定し、不服申し立て中（ニュースのショート。見せ方 X。語りだけで組み、発言の声は立てない）
+# 取材: 2026-12-07。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 一次情報（3つとも原文を読んだ）:
+#   [PL声明] プレミアリーグ公式「Independent Commission's full decision on Manchester City」（2026-12-06 12:55Z、https://www.premierleague.com/en/news/4787008 。本文は公式サイトの content API で取得）
+#   [判断書] 公開された PDF「Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf」（resources.premierleague.pulselive.com、7.6MB）。
+#           pypdf で全ページの文字を取り出して読んだ。**ページ数は自分で数えて 958**。1〜40ページが本体（Decision）、41ページから付録の目次と付録1〜37。
+#   [シティ声明] マンチェスター・シティ公式「Club Statement」（2026-12-06 13:35、https://www.mancity.com/news/club/manchester-city-statement-63932161 ）
+#   [PL声明 9/29] https://www.premierleague.com/en/news/4727779 （有罪の発表。前の回 10/2 の元）
+# 報道（入口と突き合わせ用）: Sky Sports「Premier League releases full judgement behind Man City guilty verdict」（12/6、全文）、フットボールチャンネル post1061260（12/7、全文）。
+#
+# ## 精査（記事の言い方 → 一次情報の言い方と根拠）
+#   1. ページ数「958ページ」（Sky・フットボールチャンネル）→ ○ 一次で確認。[判断書] の PDF は 958 ページ（自分で数えた）。PL声明にページ数は書いていない。「本体と付録37本」は [PL声明]「a Core Decision … and 37 appendices」。
+#   2. 「全文を公開」→ △ 言い方を直した。[PL声明]「The decision published today includes a small number of redactions, including some which have been applied due to medical sensitivities … However, the majority of redacted material from the previously published Core Decision has now been unredacted.」
+#      ＝少しの黒塗りは残る。→ 台本は「全文が公開」と言ったうえで、「9月には黒く塗られていた部分の大半が読めるようになった」と言う（「すべて」と言わない）。
+#   3. 「115件の告発のうち114件で違反が認定されたと報じられている」（フットボールチャンネル）／「guilty of all charges」「more than 100 charges」（Sky）→ × 数は使わない。
+#      [判断書] 1項「charged with well over 100 individual breaches」、7項「we found each of the Charges proven against the Club bar Charge 4(B)」。
+#      [PL声明]「guilty of all charges related to serious breaches of the Premier League's financial rules over a nine-season period, and the majority of charges in relation to its failure to co-operate」。
+#      一次情報に「115」「114」の数は無い。→ 台本は件数を言わない（今回の題は幹部の認定で、件数は 10/2 の回で扱った）。
+#   4. 「幹部の関与を認定」→ ○ 一次で確認。[判断書] 69項 b)「the Disguised Funding Scheme was known about and approved at the highest levels within the Club. Pearce might have been the architect and principal guiding hand behind the day to day operation … operated with the knowledge and approval of (at least) … KAM, Al Mazrouei, MacBeath, Cook, Soriano, Wallace, Widdowson and Chumillas.」
+#   5. ピアース氏「一貫して繰り返し嘘をついた」（フットボールチャンネル）／"repeatedly lied"（Sky）→ ○ [判断書] 付録6・202項「The conclusion that we reached was that Pearce lied consistently and repeatedly in the evidence that he gave before us.」
+#      肩書きは [判断書] 付録「Mr Simon Pearce – Member of the Non-Executive Board of Directors of the Club」→ 台本は「取締役のピアース氏」。
+#      台本の訳「証言で、一貫して繰り返し嘘をついた」。「中心的な役割」は 69項の「architect and principal guiding hand」→ 台本は「仕組みの中心にいたとされた」。
+#   6. ムバラク会長「仕組みの運用を承認」（フットボールチャンネル）／「could not have been carried out without the knowledge and approval」（Sky）→ ○ [判断書] 付録6・161項「the Disguised Funding Scheme could not have worked without KAM sanctioning and approving the use of ADUG funds as Tagged Sums」、同「we find that KAM did know of the Disguised Funding Scheme. He sanctioned and approved the operation of the Disguised Funding Scheme」。
+#      → 台本は「仕組みを知っていて、認めていたと認定」。「会長」の肩書きは Sky・フットボールチャンネルで一致（判断書は KAM と略す）。
+#   7. ソリアーノCEO「委員会を誤認させようとした」→ ○ [判断書] 付録6・184項「he was not being truthful about his contemporaneous knowledge and understanding of matters relating to the funding of sponsorship fees. He sought to mislead us about such matters.」
+#      185項: 仕組みはソリアーノが入る前（2012年9月にCEO就任）からあり、在任中も続いた。→ 台本は「当時の認識について、委員会を誤らせようとした」とされた、と言う（「嘘をついた」とは言わない。その言葉はピアース氏についてだけ）。
+#   8. オーナーのマンスール氏「直接的な証拠はなく、知らないまま運用されていた」→ ○ [判断書] 70項「There was no direct evidence that HHSM was aware of the Disguised Funding Scheme or authorised the operation of the Disguised Funding Scheme. We therefore concluded that the Disguised Funding Scheme was operated without HHSM's knowledge.」
+#   9. 金額「8億3000万ポンド以上の過大計上」「9億ポンド超」→ ○ ただし今回は言わない。[判断書] 72項: 記録されたスポンサー料 £949.94m、スポンサーが実際に払った分 £119.25m、オーナー側（ADUG）が払った分 £830.69m。101項「hugely overstated by over £830 million」。
+#      「£900m 超」は [PL声明 9/29]「by more than £900 million」。10/2 の回（city_verdict）で 949.94／119.25／830.69 を扱い済み → 今回は金額を言わず、仕組みを一言で説明するだけにした。
+#  10. マンチーニ氏 886万6000ポンド・トゥーレ氏 740万ポンド・クック氏 50万ポンド → ○ [判断書] 93・95・97項（£8.866m／£7.4m／£500,000）。題（幹部の認定）から離れるので台本には入れない。
+#  11. 「7月20日に判断書の草案を受け取り、3日後にアンダーソンを獲得」（The Sun 経由）→ 日付だけ ○ [判断書] 付録35「20 July Commission provides draft Decision and draft Appendices 1 to 34 to the parties」。移籍と結びつける言い方は一次情報に無い → 入れない。
+#  12. シティの反論 → ○ [シティ声明]「the Club's owner did not fund their sponsorships」「part of the funding for the sponsorship contracts signed by these sponsors was provided by the Government of Abu Dhabi … All payments in question were therefore permissible under the Premier League's rules and appropriately accounted for.」
+#      「the ruling contains clear material errors, of law, principle and fact, and is unsafe」。10月1日に不服申し立て（[シティ声明]「On the 1st of October … lodged its comprehensive Appeal」。[PL声明] は「in October」）。
+#      [判断書] 77項はこの説明（CPC Explanation）を「untrue」として退けている → 台本は「委員会はこの説明を退けたが、シティは誤りだと主張」とまでは踏み込まず、シティの言い分をそのまま伝える。
+#  13. これから: 「異議申し立ての判断は2027年の年明け、処分はその後に別途」→ ○ [PL声明]「This appeal will be heard shortly by a three-member Appeal Board …, with the decision expected in the new year. The issue of sanction will be addressed later and separately in a hearing with the independent Commission.」
+#      Sky の「12月7日に始まる見込み」「12月24日まで」は記者の読みで、一次情報に日付は無い → 言わない。
+#  14. 「罰金・勝ち点剥奪・追放・優勝の剥奪の可能性」（FT・フットボールチャンネル）→ 一次情報に無い予想 → 言わない。「IFR の措置の可能性」（Guardian）も言わない。
+#  15. 「監査法人にも実態が隠されていた」→ ○ [判断書] 脚注7「Regulators and even the Club's auditors remained unaware of the Disguised Funding Scheme」。尺のため入れない。
+# 自分で数えたもの: PDF の全ページ 958。本体は40ページ（41ページ目が付録の目次）→ 付録は918ページ＝900ページ余り。918÷40＝22.95 →「本体の20倍を超える」。
+# 本人の言葉: 声明の文（シティ）と判断書の文はあるが、**法的な題なので声は立てず、語りの中にかぎ括弧で引いた**（別の声で「嘘をついた」と読ませると、煽りに聞こえる）。→ X。
+# 気をつけた点:
+#   ・認定はすべて「独立委員会は〜と認定した／とされた」と言い、事実として言い切らない。シティが否定して不服申し立て中であることを、山場の2行目に置いた（ショートが途中で切れても残る位置）。
+#   ・処分は決まっていない。予想は言わない。煽る言葉（衝撃・悪質・黒幕 など）は足さない。
+#   ・「嘘をついた」はピアース氏についての判断書の言葉。ほかの2人には使わない。オーナーについては「知っていた直接の証拠は無い」を必ず入れる。
+#   ・Sky は「Manchester City's statement erroneously refers to a Premier League commission. It was an independent commission」と注記 → 台本は「独立委員会」で通す。
+#   ・ショートは60秒。山場を9行に詰めた（最初の版は13行で、尺で後ろから切られると、オーナーについての行とシティの反論が落ちた）。
+#     詰めたときの言い方と根拠: 「繰り返し嘘をついた」＝判断書「lied consistently and repeatedly」の「一貫して」を省いた形。
+#     「ムバラク会長と…ソリアーノ氏も、仕組みを知っていたと認定」＝会長は「KAM did know of the Disguised Funding Scheme」、ソリアーノ氏は 69項 b)「operated with the knowledge and approval of (at least) … KAM, …, Soriano, …」と付録6「Soriano was in the circle of trust that had known of the Disguised Funding Scheme」。
+#     ソリアーノ氏の「委員会を誤らせようとした」（184項）と、シティ声明の「法律、原則、事実の明らかな誤り」は、尺のため台本から外した（上の精査 7・12 に原文）。
+#   ・ムバラク会長の写真（01・02）は別フォルダ _kam に置いた（同じフォルダの番号つき写真はショートの冒頭で自動で入れ替わるため。会長の顔が別の人の行に出ないように）。
+#   ・前の回: 10/2 city_verdict（有罪の中身・金額・前例）、10/20 city_demotion_speculation、11/24 debruyne_guilty_verdict（デ・ブライネの言葉）。→ 今回の初出は「全文公開」と「幹部3人とオーナーについての認定」「12/6 のシティの反論」「これからの順番」。
+# 写真（目で見た。どれも Wikimedia Commons）:
+#   01＝ムバラク会長（世界経済フォーラム 2025年、CC BY 3.0、World Economic Forum。名札に Khaldoon Khalifa Al Mubarak。portrait で Wikidata と照合）。
+#   02＝ムバラク会長（ホワイトハウス 2025年3月、パブリックドメイン。握手の相手が端に写る。幅が小さいので予備。台本では使っていない）。
+#   04・05＝エティハド・スタジアムの外観（2015年3月、Hassocks5489、CC0。壁にクラブのエンブレム。05 は手前に車が写るので、冒頭は 04）。
+#   外したもの: Sky・フットボールチャンネル（Getty／表記なし）、PL と シティの声明ページの画像（ロゴの画像）、Commons の低い建物の写真（スタジアムに見えない）。
+#   ピアース氏・ソリアーノ氏の使える写真は Commons に無い。**「嘘をついた」の行にムバラク会長の顔を出さない**（別人）。会長の写真は会長の行だけに置き、short_photos（自動の入れ替え）には入れない。
+# 画面: 行の image: は _w。ショートは隣の NN_w_v.jpg（＝NN_v.jpg の写し。縦に切った版）に差し替わる。
+# 反応: 0件（作らない）。
+slot: premier
+date: "2026年12月7日"
+format: news
+no_main: true
+people: [マンチェスター・シティ, ムバラク会長, ソリアーノCEO, ピアース取締役, プレミアリーグ]
+
+short_style: X
+short_hook_word: 全958ページ
+short_photos:
+  - assets/images/20261207_mancity_full_judgement/04_v.jpg
+  - assets/images/20261207_mancity_full_judgement/05_v.jpg
+short_question: 全文が公開されたこの判断、あなたはどう受け止めましたか。
+short_telops: []
+
+theme:
+  id: mancity_full_judgement
+  league: england
+  league_name: プレミアリーグ
+  prefix: ""
+  title: マンチェスター・シティ判断書の全文公開。幹部について書かれていたこと
+  hook: ""
+  question: 全文が公開された判断書に、シティの幹部について何が書かれていたのか
+  takeaway: 9月に出たのは40ページの本体。今回は付録37本が加わり958ページに。独立委員会は幹部3人の関与を認め、オーナーが知っていた直接の証拠は無いとした。シティは否定し、不服申し立ての判断は年明けの見通し
+
+thumbnail:
+  layout: scene
+  line1: マンC 判断書の全文公開
+  line2: 958ページ、幹部の認定
+  tags: [マンチェスター・シティ, プレミアリーグ]
+  photo: assets/images/20261207_mancity_full_judgement/04.jpg
+  short_photo: assets/images/20261207_mancity_full_judgement/04_v.jpg
+
+answer: 独立委員会は取締役・会長・最高経営責任者が資金の仕組みを知っていたと認定。オーナーは直接の証拠なし
+watch: 不服申し立ての判断は年明けの見通し。処分はそのあと別の審理で決まる
+
+sections:
+  - id: what
+    main: true
+    heading: 全文が公開された判断書に、シティの幹部について何が書かれていたのか
+    tier: 確定
+    telop: 判断書の全文が公開。独立委員会が幹部の関与を認定
+    say:
+      - text: マンチェスター・シティの財務規則違反で、判断書の全文が公開されました。
+      - text: 付録を含めて958ページ。9月に出た本体は40ページでした。
+        card: {type: stats, title: 公開された判断書, items: [[40, ページ, 9月に出た本体], [37, 本, 今回加わった付録], [958, ページ, 付録を含む全体]], focus: 2}
+      - text: シティは不正を否定し、不服を申し立てています。
+        card: none
+      - text: 新しく読めるようになったのは、幹部についての認定です。
+        image: assets/images/20261207_mancity_full_judgement/05_w.jpg
+      - text: 独立委員会は、オーナー側の資金をスポンサー料に見せる仕組みがあったと認定。
+      - text: 取締役のピアース氏はその中心にいて、証言で「繰り返し嘘をついた」とされました。
+        image: assets/images/20261207_mancity_full_judgement/04_w.jpg
+        emph: true
+      - text: ムバラク会長と、最高経営責任者のソリアーノ氏も、仕組みを知っていたと認定。
+        image: assets/images/20261207_mancity_full_judgement_kam/01_w.jpg
+      - text: オーナーのマンスール氏が知っていた直接の証拠は無い、としています。
+        image: assets/images/20261207_mancity_full_judgement/05_w.jpg
+      - text: シティは、資金の一部はアブダビ政府が出したもので、規則に沿うと反論しています。
+        image: assets/images/20261207_mancity_full_judgement/04_w.jpg
+    official: true
+    sources:
+      - https://www.premierleague.com/en/news/4787008
+      - https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/9f3a0227-73b1-4456-8bba-c0b28e09bbfb/Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf
+      - https://www.mancity.com/news/club/manchester-city-statement-63932161
+      - https://www.skysports.com/football/news/13620767/premier-league-releases-full-written-reasons-of-man-city-charges-guilty-verdict-judgement
+      - https://www.footballchannel.jp/2026/12/07/post1061260/
+  - id: next
+    heading: シティの不服申し立てと処分は、これからどう進むのか
+    tier: 確定
+    telop: 不服申し立ての判断は年明けの見通し。処分はそのあと
+    say:
+      - text: シティの不服申し立ては、3人の委員による別の審理で近く扱われます。
+        image: assets/images/20261207_mancity_full_judgement/05_w.jpg
+      - text: プレミアリーグによると、その判断が出るのは年明けの見通し。
+      - text: 処分はまだ決まっていません。そのあと、別の審理で話し合われます。
+    official: true
+    sources:
+      - https://www.premierleague.com/en/news/4787008
+  - id: view
+    viewpoint: true
+    heading: シティの判断書の全文公開で、何が変わったのか
+    tier: 確定
+    telop: 9月は本体の40ページ。今回は付録37本で958ページ
+    say:
+      - text: 見立てです。シティの件で今回加わった付録は37本、900ページ余り。
+        image: assets/images/20261207_mancity_full_judgement/04_w.jpg
+        card: {type: stats, title: 公開された判断書, items: [[40, ページ, 9月に出た本体], [37, 本, 今回加わった付録], [958, ページ, 付録を含む全体]], focus: 2}
+      - text: 9月の本体の20倍を超える量で、認定の根拠になった証言や文書が並びます。
+      - text: 委員会の判断とシティの反論を、誰でも同じ文書で見比べられます。
+        card: none
+    official: true
+    sources:
+      - https://www.premierleague.com/en/news/4787008
+      - https://resources.premierleague.pulselive.com/premierleague/document/2026/12/06/9f3a0227-73b1-4456-8bba-c0b28e09bbfb/Full-decision-of-independent-Commission-regarding-MCFC-with-appendices-dated-18.09.26-Redacted.pdf
+      - https://www.premierleague.com/en/news/4727779

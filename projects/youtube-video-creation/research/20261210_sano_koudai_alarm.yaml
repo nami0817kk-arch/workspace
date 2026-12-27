@@ -1,0 +1,115 @@
+# 取材メモ（2026年12月10日）佐野航大がチャンピオンズリーグでフル出場。朝が苦手だった10代の頃、この大会の曲を目覚ましにしていた（ニュースのショート。見せ方 Y＝本人の言葉から始める）
+# 取材: 2026-12-10 午前（日本時間）。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しと各社の一覧だけ）。
+# 当たった出どころ:
+#   ・PSV Inside「Opvallende bekentenis Kodai Sano: 'Ik voelde dat het mij motiveerde'」（全文。ESPN のオランダ版の試合前インタビューを引用）:
+#       "Maar dat was maar van korte duur. Ik was geen kind meer. Ik denk dat ik een jaar of vijftien, zestien was"
+#       "Ik houd er niet van om vroeg op te staan. Dus ik dacht: wat kan mij helpen? Toen heb ik het Champions League-anthem ingesteld als wekker. Ik voelde dat het mij motiveerde. Het heeft me ook echt geholpen. Vanaf dat moment wilde ik het anthem ook op het veld horen"
+#       → 台本の言葉は、このオランダ語を私が日本語にしたもの。語順はなぞらず直した。**インタビューは試合の前**（題が曲の話そのものなので使う）。元の ESPN の映像・本文は確かめていない（PSV Inside の引用1社）。
+#   ・ESPN の試合データ（uefa.champions summary event=401915366、2026-12-09 20:00 UTC）: PSV 1-1 アトレティコ。20分 グリマルド（PK）／85分 ペピ。佐野は先発で交代なし。
+#   ・ゲキサカ 464892: 佐野はフル出場、アンカーの位置でボールの回収と組み立て。PSV は勝ち点5（1勝2分3敗）。
+#   ・ESPN 順位表（uefa.champions、12/10午前）: PSV 31位・勝ち点5。PSV Inside: 残りはバイキング（敵地）とシュツットガルト（ホーム）。
+# 本人の言葉: あり（上の試合前の言葉）。Y。試合後の本人の言葉は Voetbal International と VoetbalPrimeur の映像にあるが、本文になっておらず読めない（VI の見出しは「PSVの粘りを称え、ファン・ボメルはPKをもらうべきだった」と伝える）→ 使わない。
+# 前の本との重なり: 20261203_sano_koudai_psv_words（テーブルと代表への思い）／20261125_sano_bernabeu（レアル戦）。→ 目覚ましの話は初出。
+# 【言わないこと】順位の数字／判定の話／レアル戦のミス。
+# 写真（_pool.png を目で見た。3枚ともゲキサカ自社撮影 ©Koki NAGAHAMA、説明が「MF 佐野航大」。日本代表の練習と11月のパラグアイ戦で、**PSV の写真ではない**。台本で「この試合の写真」とは言わない。代理店の表記なし）:
+#   01＝見上げる表情（463134 の2枚目）／02＝耳に手を当てて立つ（463309 の11枚目）／03＝パラグアイ戦のキック（463418 の12枚目）。12/3 の回の写真（463309 の9・18・24、463134 の5、463418 の11）とは別。
+#   この試合のゲキサカの主写真は Getty、Voetbal International は映像の静止画、VoetbalPrimeur の集合写真は通信社の表記があるので使わない。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [佐野航大, PSV, アトレティコ・マドリード]
+
+short_style: Y
+short_hook_quote: チャンピオンズリーグの曲を、目覚ましにしていました。
+short_photos:
+  - assets/images/20261210_sano_koudai_alarm/01_v.jpg
+  - assets/images/20261210_sano_koudai_alarm/02_v.jpg
+  - assets/images/20261210_sano_koudai_alarm/03_v.jpg
+short_question: あなたの目覚ましの曲は何ですか。
+short_telops: []
+
+theme:
+  id: sano_koudai_alarm
+  league: netherlands
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: 佐野航大がCLでフル出場。朝が苦手な少年を起こしていたもの
+  hook: ""
+  question: 朝が苦手だった佐野航大を起こしていたものは何だったのか
+  takeaway: 15、6歳の頃に目覚ましにしていた曲が流れる舞台で、佐野航大はアトレティコを相手にフル出場。PSVは1対1で引き分け、6試合で勝ち点5。残りは2試合
+
+thumbnail:
+  layout: face
+  line1: 佐野航大 CLフル出場
+  line2: 目覚ましは、あの曲
+  tags: [佐野航大, PSV]
+  photo: assets/images/20261210_sano_koudai_alarm/01_w.jpg
+  short_photo: assets/images/20261210_sano_koudai_alarm/01_v.jpg
+
+answer: チャンピオンズリーグの曲を目覚ましにしていた
+watch: 残りは敵地のバイキング戦と、本拠地のシュツットガルト戦
+
+sections:
+  - id: what
+    main: true
+    heading: 朝が苦手だった佐野航大を起こしていたものは何だったのか
+    tier: 報道
+    telop: 佐野航大の目覚ましは、あの大会の曲
+    say:
+      - text: PSVの佐野航大には、10代の頃の目覚ましの話があります。
+        image: assets/images/20261210_sano_koudai_alarm/01_w.jpg
+      - voice: 佐野航大
+        text: 早起きが苦手で、何なら起きられるか考えたんです。
+        image: assets/images/20261210_sano_koudai_alarm/02_w.jpg
+      - voice: 佐野航大
+        text: チャンピオンズリーグの曲を、目覚ましにしていました。
+        emph: true
+      - voice: 佐野航大
+        text: やる気が出て、本当に助けられました。
+        cont: true
+      - voice: 佐野航大
+        text: それから、この曲をピッチで聞きたいと思うようになりました。
+        image: assets/images/20261210_sano_koudai_alarm/01_w.jpg
+      - text: 15歳か16歳の頃の、短い間のことだったそうです。
+        image: assets/images/20261210_sano_koudai_alarm/02_w.jpg
+      - text: そして12月9日、その曲が流れる舞台で佐野はフル出場。
+        image: assets/images/20261210_sano_koudai_alarm/03_w.jpg
+        emph: true
+      - text: 相手はスペインのアトレティコ・マドリードで、1対1の引き分けでした。
+    official: false
+    sources:
+      - https://www.psvinside.nl/nieuws/kodai-sano-doet-opmerkelijke-bekentenis-ik-voelde-dat-het-mij-motiveerde
+      - https://www.espn.com/soccer/match/_/gameId/401915366
+      - https://web.gekisaka.jp/news/ucl/detail/?464892-464892-fl
+  - id: game
+    heading: 佐野航大がフル出場した試合は、どう動いたのか
+    tier: 報道
+    telop: PSV 1-1 アトレティコ。85分に同点
+    say:
+      - text: 佐野は守備寄りの中盤で、こぼれ球を拾い、攻撃も組み立てました。
+        image: assets/images/20261210_sano_koudai_alarm/03_w.jpg
+      - text: 先に点を取られたのはPSV。85分にペピが追いつきました。
+        card: {type: table, title: PSV 1-1 アトレティコ, columns: [分, 得点], rows: [[20分, グリマルド（PK）], [85分, ペピ]], highlight_row: 1}
+        image: assets/backgrounds/stadium.png
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915366
+      - https://web.gekisaka.jp/news/ucl/detail/?464892-464892-fl
+  - id: view
+    viewpoint: true
+    heading: 佐野航大の夢の舞台は、このあと何試合あるのか
+    tier: 背景
+    telop: PSVは6試合で勝ち点5。残り2試合
+    say:
+      - text: 見立てです。佐野のPSVは6試合で1勝2分け3敗、勝ち点5。
+        card: none
+        image: assets/images/20261210_sano_koudai_alarm/02_w.jpg
+      - text: 次の段階へ進むには、残り2試合の勝ち点が大事になります。
+        image: assets/images/20261210_sano_koudai_alarm/01_w.jpg
+      - text: 相手は、敵地のバイキングと本拠地のシュツットガルトです。
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/ucl/detail/?464892-464892-fl
+      - https://www.psvinside.nl/nieuws/kodai-sano-doet-opmerkelijke-bekentenis-ik-voelde-dat-het-mij-motiveerde
