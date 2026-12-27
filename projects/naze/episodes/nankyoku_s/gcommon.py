@@ -11,7 +11,7 @@ for _l in list(_w.node_tree.links):
     if _l.to_node == _bg:
         _w.node_tree.links.remove(_l)
 _bg.inputs[0].default_value, _bg.inputs[1].default_value = (.004, .008, .02, 1), 1.0
-sun.data.energy = 3.4
+sun.data.energy = 5.0
 sun.rotation_euler = (math.radians(58), 0, math.radians(-30))
 R = 5.0
 CITY = {"パース": (-31.94, 115.97), "ブエノスアイレス": (-34.82, -58.54), "シドニー": (-33.95, 151.18), "ウシュアイア": (-54.84, -68.31),
@@ -69,6 +69,8 @@ def _earth(sphere):
         nt.links.new(v, cb.inputs[1])
         nt.links.new(cb.outputs[0], im.inputs[0])
     nt.links.new(im.outputs[0], b.inputs["Base Color"])
+    nt.links.new(im.outputs[0], b.inputs["Emission Color"])        # 影の側も見えるように
+    b.inputs["Emission Strength"].default_value = .55
     return m
 
 
@@ -115,12 +117,12 @@ def dot(name, p, rad, col, parent=None):
     return o
 
 
-YEL_, ORG_, RED_, CYAN_ = (1, .85, .2), (1, .45, .15), (1, .2, .1), (.35, .8, 1)
+YEL_, ORG_, RED_, CYAN_ = (1, .62, .0), (1, .2, .02), (1, .05, .02), (.1, .55, 1)
 _PA, _BU = CITY["パース"], CITY["ブエノスアイレス"]
-ROUTE = tube("route", gc(_PA, _BU), .05, YEL_, 3.0)
-FLAT_LINE = tube("fline", [FP(*_PA), FP(*_BU)], .12, ORG_, 3.0, FM)
+ROUTE = tube("route", gc(_PA, _BU), .06, YEL_, .9)
+FLAT_LINE = tube("fline", [FP(*_PA), FP(*_BU)], .14, ORG_, .9, FM)
 _g = gc(_PA, _BU, 240, 1.0)
-FLAT_ARC = tube("farc", [FP(math.degrees(math.asin(v.z / R)), math.degrees(math.atan2(v.y, v.x))) for v in _g], .12, YEL_, 3.0, FM)
+FLAT_ARC = tube("farc", [FP(math.degrees(math.asin(v.z / R)), math.degrees(math.atan2(v.y, v.x))) for v in _g], .14, YEL_, .9, FM)
 DOT = {n: dot("d_" + n, P(*CITY[n], 1.012), .13, (1, 1, 1)) for n in ("パース", "ブエノスアイレス")}
 FDOT = {n: dot("fd_" + n, FP(*CITY[n]), .3, (1, 1, 1), FM) for n in ("パース", "ブエノスアイレス")}
 POLE = dot("pole", P(-90, 0, 1.01), .16, RED_)
@@ -160,7 +162,7 @@ def rings(centers, km, col=CYAN_):
     for n in centers:
         la, lo = CITY[n]
         pts = [P(*dest(la, lo, b, km), 1.01) for b in range(0, 361, 6)]
-        RINGS.append(tube("ring" + n, pts, .045, col, 2.2, cyc=True))
+        RINGS.append(tube("ring" + n, pts, .05, col, 1.4, cyc=True))
         RINGS.append(dot("rd" + n, P(la, lo, 1.012), .12, (1, 1, 1)))
 
 
