@@ -1,0 +1,114 @@
+# 取材メモ（2026年12月10日）上田綺世、シュツットガルト戦の開始3分に決勝点。CL2戦連発・公式戦4戦連発（ニュースのショート。見せ方 X＝強い一言から始める。上田本人の試合後の言葉は取れていない）
+# 取材: 2026-12-10 午前（日本時間）。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（uefa.champions summary event=401915365、2026-12-09 20:00 UTC）: シュツットガルト 0-1 リール。3分 上田（左足、ボックス左寄りから右下へ。ディアウネのアシスト）。上田は先発、85分に交代、シュート4・枠内2。
+#   ・LOSC 公式「Stuttgart-LOSC (0-1) : Tout est relancé !」: ディアウネが相手GKの配球を引っかけ、こぼれ球を上田が右足の切り返し→左足で低い対角のシュート。
+#   ・LOSC 公式「Ayase Ueda homme du match」: マン・オブ・ザ・マッチ。このゴールがリールでの7点目。
+#   ・LOSC 公式「Il faut s'appuyer là-dessus」（試合後の声）: ダビデ・アンチェロッティ監督「Ayase Ueda est un joueur très généreux et dangereux dans la surface. C'est un attaquant très complet, qui a quelque chose de différent, de spécial dans la finition.」
+#       → 台本の監督の言葉は、このフランス語の原文を日本語にしたもの。
+#   ・ゲキサカ 464888・464891、サッカーキング 2236513: CLは2戦連発で今大会3点目、大会通算5点目（フェイエノールトで2点）。日本人最多は南野拓実の6点で、1点差の単独2位。
+#   ・フットボールチャンネル post1061848: リール加入後、公式戦11試合で7ゴール。移籍前のフェイエノールトの3点を足して今季公式戦10ゴール。
+#   ・公式戦4試合連続は ESPN の試合データで数えた: 11/25 バイエルン戦（2-1、62分）／11/28 ル・マン戦（1-2、61分）／12/5 オセール戦（1-1、67分PK）／12/9 シュツットガルト戦（1-0、3分）。
+# 本人の言葉: 取れていない。LOSC公式（試合後の声は監督とアンドレ主将だけ）・ル・プティ・リロワ（会長の言葉と採点だけ）・フットボールチャンネル・ゲキサカ・サッカーキング・フットボールゾーン（最新の本人の言葉は12/5のオセール戦後）・
+#   日仏のニュース検索の見出しを当たった。レキップは requests で読めない。→ X。公開前にもう一度、日本の記事で本人の言葉を探す価値はある。
+# 気をつけた食い違い: ゲキサカは「プレーオフ圏内に浮上」、ESPN の順位表（12/10午前）はリール27位（勝ち点7）→ 順位は言わない。
+# 前の本との重なり: 12/9 の 20261209_ueda_goals_kane_mbappe（昨季からの32点と上の5人）は言わない。写真も別。12/6 のオセール戦のPKは4試合の表に1行だけ。
+#   写真の03はバイエルン戦（11/25）の喜び。11/26 の回で使った写真で、直近3日（12/6・7・9）には使っていない。
+# 【言わないこと】順位／現地メディアの採点と称賛（媒体の評価）／足底の怪我の話。
+# 写真（_pool.png を目で見た）: 01＝この試合のゴール後に走る背番号18（LOSC公式の戦評）／02＝この試合の上田の寄り（LOSC公式のマン・オブ・ザ・マッチの記事）／03＝バイエルン戦で胸を合わせる上田（ル・プティ・リロワ）。代理店の表記なし。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [上田綺世, リール, アンチェロッティ監督, シュツットガルト, 南野拓実, バイエルン]
+
+short_style: X
+short_hook_word: 開始3分の決勝点
+short_photos:
+  - assets/images/20261210_ueda_cl_four_straight/02_v.jpg
+  - assets/images/20261210_ueda_cl_four_straight/01_v.jpg
+  - assets/images/20261210_ueda_cl_four_straight/03_v.jpg
+short_question: 上田綺世は、次の試合も決めると思いますか。
+short_telops: []
+
+theme:
+  id: ueda_cl_four_straight
+  league: france
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: 上田綺世がCL2戦連発。監督が「特別」と語ったものとは
+  hook: ""
+  question: 上田綺世の決勝点のあと、監督は何が特別だと語ったのか
+  takeaway: 上田綺世はバイエルン戦から公式戦4試合続けてゴール。チャンピオンズリーグは通算5点目で、南野拓実の日本人最多6点まであと1点。監督は、仕上げに特別なものがあると語った
+
+thumbnail:
+  layout: face
+  line1: 上田綺世 4戦連発
+  line2: 開始3分の決勝点
+  tags: [上田綺世, リール]
+  photo: assets/images/20261210_ueda_cl_four_straight/02_w.jpg
+  short_photo: assets/images/20261210_ueda_cl_four_straight/02_v.jpg
+
+answer: ペナルティーエリアで危険で、仕上げに特別なものがある
+watch: 次のリーグ戦は日曜のロリアン戦
+
+sections:
+  - id: what
+    main: true
+    heading: 上田綺世の決勝点のあと、監督は何が特別だと語ったのか
+    tier: 報道
+    telop: 上田綺世、開始3分で決勝点
+    say:
+      - text: 上田綺世が欧州チャンピオンズリーグの敵地戦で、開始3分に決勝点。
+        image: assets/images/20261210_ueda_cl_four_straight/01_w.jpg
+      - text: リールを率いるアンチェロッティ監督は、試合後こう話しました。
+      - voice: アンチェロッティ監督
+        text: 上田はペナルティーエリアで危険な選手だ。
+        emph: true
+        image: assets/images/20261210_ueda_cl_four_straight/02_w.jpg
+      - voice: アンチェロッティ監督
+        text: 仕上げの場面には、何か特別なものがある。
+        cont: true
+      - text: ゴールは、味方が相手のパスを引っかけたところから生まれました。
+        image: assets/images/20261210_ueda_cl_four_straight/01_w.jpg
+      - text: 上田は右足で打つと見せて、左足へ。2人をかわして、右隅へ決めました。
+      - text: 相手はドイツのシュツットガルト。この1点を守り、リールは1対0で勝ちました。
+        image: assets/images/20261210_ueda_cl_four_straight/02_w.jpg
+    official: false
+    sources:
+      - https://www.losc.fr/actualites/2026-12-10/il-faut-sappuyer-la-dessus
+      - https://www.losc.fr/actualites/2026-12-09/stuttgart-losc-le-compte-rendu
+      - https://www.espn.com/soccer/match/_/gameId/401915365
+  - id: run
+    heading: 上田綺世の連続ゴールは、どの試合から始まったのか
+    tier: 報道
+    telop: バイエルン戦から公式戦4試合連続ゴール
+    say:
+      - text: 上田はこれで、公式戦4試合続けてのゴールです。
+        emph: true
+        card: {type: table, title: 上田綺世の4試合連続ゴール, columns: [相手, 結果], rows: [[バイエルン, 2対1で勝利], [ル・マン, 1対2で敗戦], [オセール, 1対1の引き分け], [シュツットガルト, 1対0で勝利]], highlight_row: 3}
+        image: assets/backgrounds/stadium.png
+      - text: 始まりは、バイエルン・ミュンヘン戦で上田が決めた同点ゴールでした。
+        card: none
+        image: assets/images/20261210_ueda_cl_four_straight/03_w.jpg
+    official: false
+    sources:
+      - https://www.espn.com/soccer/match/_/gameId/401915365
+      - https://www.losc.fr/actualites/2026-12-09/ayase-ueda-homme-du-match-de-stuttgart-losc
+  - id: view
+    viewpoint: true
+    heading: このゴールで、上田綺世は日本人の記録にどこまで迫ったのか
+    tier: 報道
+    telop: CL通算5点。日本人最多まであと1点
+    say:
+      - text: 見立てです。上田はチャンピオンズリーグで通算5点目。
+        image: assets/images/20261210_ueda_cl_four_straight/02_w.jpg
+      - text: 日本人最多は南野拓実の6点で、差は1点です。
+        emph: true
+      - text: 3点は今大会のもの。リーグフェーズはあと2試合あります。
+        image: assets/images/20261210_ueda_cl_four_straight/01_w.jpg
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/ucl/detail/?464888-464888-fl
+      - https://www.soccer-king.jp/news/world/cl/20261210/2236513.html

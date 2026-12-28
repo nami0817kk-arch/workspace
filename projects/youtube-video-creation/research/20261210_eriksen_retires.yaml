@@ -1,0 +1,134 @@
+# 取材メモ（2026年12月10日）エリクセンが現役引退を発表（ニュースのショート。見せ方 Y＝本人の言葉から始める。煽らない）
+# 取材: 2026-12-10。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない。
+# 当たった出どころ（Instagram本体は本文が取れないので、動画の言葉はデンマーク語の2紙の書き起こしを正とした）:
+#   ・Jyllands-Posten「Christian Eriksen stopper fodboldkarrieren」と bold.dk「Christian Eriksen stopper karrieren」（12/9）。原文:
+#       "Det har taget noget tid at blive klar til at kunne sige det højt. Det er også en svær beslutning"
+#       "Jeg har været fodboldspiller stort set hele mit liv, og jeg har elsket det hele vejen, men det føles som det rigtige tidspunkt at sige stop på nu. Det er helt min egen beslutning."
+#       "Der er ikke nogen læger eller andre, der har fortalt mig, at jeg skal stoppe. Men det er klart, at da jeg faldt om i landskampen i Odense og fik et stød af min ICD, så gav det et mentalt skub i retning af, at det var slut"
+#       "Samtidig har jeg behov for at sige, at mit helbred stadig føles meget privat for mig og min familie. ... Men jeg har det godt, og jeg er sund og rask"
+#       "Det har været en drengedrøm, og det er stadig helt vildt at tænke på, at jeg har spillet 151 landskampe."
+#       "lige nu er det mest fodbold med mine børn ude i haven, der kommer til at fylde mest"
+#   ・サッカーキング 2236488 の日本語訳は上と大筋一致。英語は Goal と AS（訳の言い回しは違う。デンマーク語を正とした）。
+#   ・bold.dk: 代表151試合46得点、トッテナム305試合69得点88アシスト。Goal: インテルでセリエA、マンUでFAカップとリーグ杯。
+#   ・DR「Eriksen hyldes verden over」: 本人の投稿へのマクトミネイの返信（"Du er en inspiration, Christian. ..."）。
+#   ・2021年のEUROは心停止（hjertestop）。今年6月はウクライナ戦で倒れ、ICDの電気ショックを受けた（本人の言葉）。
+# 気をつけた点: 病状は本人の言葉のまま（「心臓発作」などの言い換えをしない）。健康は「元気で健康」という本人の言葉まで。マクトミネイの言葉はDRのデンマーク語訳からの訳。
+# 写真: Wikimedia Commons（代理店の写真は使わない）。
+# 本人の言葉: あり。Y。反応: 0件（元同僚の返信は本文の言葉として使う）。
+slot: europe
+date: "2026年12月10日"
+format: news
+no_main: true
+people: [エリクセン, デンマーク代表, マクトミネイ]
+
+short_style: Y
+short_hook_quote: 医者にも誰にも、やめろとは言われていません。
+short_photos:
+  - assets/images/20261210_eriksen_retires/04_v.jpg
+  - assets/images/20261210_eriksen_retires/02_v.jpg
+  - assets/images/20261210_eriksen_retires/06_v.jpg
+short_question: エリクセンのいちばん印象に残っているプレーは何ですか。
+short_telops: []
+
+theme:
+  id: eriksen_retires
+  league: england
+  league_name: 海外サッカー
+  prefix: ""
+  title: エリクセンが34歳で引退を発表。「医者に言われたわけではない」本人が語った理由
+  hook: ""
+  question: エリクセンは、なぜ今、引退を決めたのか
+  takeaway: 引退は医者に言われたのではなく自分の決断。代表151試合を戦った司令塔は、元気で健康だと伝え、次の章へ進む
+
+thumbnail:
+  layout: face
+  line1: エリクセン引退
+  line2: 本人が語った理由
+  tags: [エリクセン, デンマーク代表]
+  photo: assets/images/20261210_eriksen_retires/04_w.jpg
+  short_photo: assets/images/20261210_eriksen_retires/04_v.jpg
+
+answer: 自分の決断。長くやってきたサッカーに、今が区切りをつける時だと感じた
+watch: 本人は、まずは庭で子どもたちとボールを蹴ると話している
+
+sections:
+  - id: what
+    main: true
+    heading: エリクセンは引退について何を語ったのか
+    tier: 報道
+    telop: エリクセン「これは完全に、自分の決断」
+    say:
+      - text: デンマーク代表の司令塔が、ピッチを去ります。
+      - voice: エリクセン
+        text: 声に出して言えるようになるまで、時間がかかりました。
+        image: assets/images/20261210_eriksen_retires/04_w.jpg
+      - voice: エリクセン
+        text: これは完全に、自分の決断です。
+        image: assets/images/20261210_eriksen_retires/06_w.jpg
+      - voice: エリクセン
+        text: 医者にも誰にも、やめろとは言われていません。
+        emph: true
+        image: assets/images/20261210_eriksen_retires/04_w.jpg
+      - text: エリクセンは2021年にも、試合中の心停止で倒れています。
+      - text: 電気ショックで心臓を守る機器、ICDを入れて復帰しました。
+      - text: ところが今年6月、代表戦で再び倒れます。
+      - voice: エリクセン
+        text: でも、オーデンセの代表戦で倒れ、ICDの電気ショックを受けたとき、
+        image: assets/images/20261210_eriksen_retires/06_w.jpg
+      - voice: エリクセン
+        text: これで終わりだという方向へ、気持ちが後押しされました。
+        cont: true
+      - voice: エリクセン
+        text: 健康のことは、私と家族にとって、とても個人的なことです。
+      - voice: エリクセン
+        text: でも、私は元気で、健康です。
+        image: assets/images/20261210_eriksen_retires/02_w.jpg
+        cont: true
+    official: false
+    sources:
+      - https://jyllands-posten.dk/sport/ECE19910750/christian-eriksen-stopper-fodboldkarrieren/
+      - https://bold.dk/fodbold/nyheder/christian-eriksen-stopper-karrieren
+      - https://en.as.com/soccer/christian-eriksen-announces-retirement-at-34-f202612-n/
+  - id: career
+    heading: エリクセンが歩んだキャリア
+    tier: 報道
+    telop: 代表151試合、46得点
+    say:
+      - text: アヤックスでプロになり、トッテナムでは305試合に出場。
+      - text: 2010年の南アフリカW杯では、日本とも対戦しました。
+      - text: インテル、マンU、ヴォルフスブルクでもプレーしました。
+        card: {type: table, title: エリクセンの主な成績, columns: [項目, 数字], rows: [[デンマーク代表, "151試合 46得点"], [トッテナム, "305試合 69得点"], [インテル, "セリエA優勝"], [マンU, "FA杯・リーグ杯"]], highlight_row: 0}
+        image: assets/images/20261210_eriksen_retires/02_w.jpg
+      - text: 代表151試合は、デンマーク代表で歴代最多です。
+        card: {type: table, title: エリクセンの代表と復帰, columns: [項目, 数字], rows: [[代表出場, "151試合（歴代最多）"], [心停止, 2021年], [復帰, 2022年1月]]}
+        image: assets/images/20261210_eriksen_retires/02_w.jpg
+      - voice: エリクセン
+        text: 子どもの頃からの夢でした。
+      - voice: エリクセン
+        text: 代表で151試合に出たことは、今でも信じられません。
+        cont: true
+    official: false
+    sources:
+      - https://bold.dk/fodbold/nyheder/christian-eriksen-stopper-karrieren
+      - https://www.soccer-king.jp/news/world/world_other/20261210/2236488.html
+      - https://www.goal.com/en-za/news/official-eriksen-announces-his-retirement-and-reveals-the-story-behind-his-decision-after-his-heart-attack/bltf903ee464705258a
+  - id: view
+    viewpoint: true
+    heading: 引退のあと、エリクセンは何をするのか
+    tier: 背景
+    telop: 「いまは子どもたちと庭でサッカー」
+    say:
+      - text: 6月の代表戦で倒れてから、半年。これから何をするのか。
+        card: none
+      - voice: エリクセン
+        text: もちろんサッカーは、これからも私にとって大きなものです。
+      - voice: エリクセン
+        text: でも今いちばんは、庭で子どもたちとボールを蹴ることです。
+        cont: true
+      - text: 投稿には、元同僚のマクトミネイからも言葉が届きました。
+      - text: 「あなたは、みんなに勇気をくれる存在です」
+    official: false
+    sources:
+      - https://jyllands-posten.dk/sport/ECE19910750/christian-eriksen-stopper-fodboldkarrieren/
+      - https://www.dr.dk/sporten/fodbold/eriksen-hyldes-verden-over-du-er-en-inspiration-christian
+      - https://www.goal.com/en-za/news/official-eriksen-announces-his-retirement-and-reveals-the-story-behind-his-decision-after-his-heart-attack/bltf903ee464705258a

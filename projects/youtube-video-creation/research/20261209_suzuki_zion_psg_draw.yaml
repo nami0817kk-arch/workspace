@@ -1,0 +1,130 @@
+# 取材メモ（2026年12月9日）鈴木彩艶が先発フル出場、アストン・ヴィラは欧州王者PSGと1対1。PSGの枠内シュートは88分の同点ゴールの1本だけ（ニュースのショート。見せ方 X。鈴木本人の言葉は取れていない）
+# 取材: 2026-12-09。python requests（ブラウザUA）だけ。検索エンジンのAI要約・ブラウザの道具は使っていない（記事探しはニュース検索の RSS 見出しだけ）。
+# 当たった出どころ:
+#   ・ESPN の試合データ（uefa.champions summary event=401915286、2026-12-08 20:00 UTC、ヴィラ・パーク）: アストン・ヴィラ 1-1 PSG。
+#       35分 ゴレツカ（右足、PA中央から。マンザンビのアシスト、速攻）／88分 パチョ（頭。ヴィティーニャのクロス、セットプレーの流れ）。
+#       鈴木は先発・交代なし（背番号1）、失点1。ヴィラはシュート20本（枠内7）、PSGはシュート13本（枠内1）。支配率はヴィラ36.8%・PSG63.2%。
+#   ・アストン・ヴィラ公式「Aston Villa 1-1 Paris Saint-Germain」（試合リポート、全文）:
+#       「Kamara won the ball back inside his own half and Goretzka drove forward before exchanging passes with Manzambi」
+#       「the Parisians equalised with their only shot on target, Willian Pacho heading home the leveller after 88 minutes」
+#       「The French champions had failed to trouble Suzuki's goal until the 88 minute」「Matvei Safonov … by far the busier of the two glovesmen」
+#       引き分けでリーグフェーズ9位（水曜の試合の前の時点）。次の欧州の試合は1月、ホームのドルトムント戦。
+#   ・ゲキサカ 464820（全文）: 鈴木はフル出場。「今大会の全5試合にフル出場しており、開幕から6試合連続の先発」。
+#       「後半12分には鈴木のキックが最前線につながった」「29分にも彩艶のキックから最前線のジャクソン、エムバイェがスタート」「パリSGは枠内にシュートを打てない。ゴール前に詰めても、鈴木の飛び出しに阻まれる」
+#       「パリSGにとって初の枠内シュートでゴールが決まった」。PSGは大会2連覇中、第5節まで5試合で22得点。
+#   ・フットボールチャンネル post1061642（入口、前半までの速報）: 13分、鈴木のゴールキックから前線へ（チャンスにはならず）。先制は35分、自陣で奪ってからの速攻。
+# 気をつけた食い違い（題材の一覧と違う所）:
+#   ・題材の一覧は「ロングパスで先制（ゴレツカ）の起点」。原文で引き直すと、フットボールチャンネルの「ロングフィードで攻撃の起点に」は13分の場面で、チャンスにはつながっていない。
+#     先制点はヴィラ公式・フットボールチャンネルとも「カマラが自陣で奪ってからの速攻」。→ 台本で「鈴木のロングパスから先制」とは言わない。ロングキックは後半の2場面（ゲキサカ）として、先制とは別に言う。
+#   ・同点ゴールの分: ESPN・ヴィラ公式とも88分（ゲキサカの「後半44分」と同じ）。
+#   ・順位の「9位」はヴィラ公式の「水曜の試合の前の時点」→ 台本では順位を言わない。
+#   ・PSGの「大会2連覇中」はゲキサカ、フットボールチャンネルは「大会3連覇を目指す」→ 同じこと。台本は「欧州王者」とだけ言う。
+# 本人の言葉: なし。ヴィラ公式（試合リポート・ニュース一覧）、ゲキサカ、フットボールチャンネル、ニュース検索の見出し（日本語・英語）を当たった。→ X。
+# 前の本との重なり: 20261206_suzuki_kamada_villa_palace（パレス戦の前半3失点と現地の評価）。→ 今回はPSG戦の中身だけ。パレス戦・失点の多さ・元スカウトの批判（12/8 の報道）は言わない。夏のPSG移籍の破談も、名前を出すだけで掘らない。
+# 【言わないこと】鈴木の採点（原文を当たれていない）／順位／移籍の噂。
+# 写真（目で見た。3枚ともアストン・ヴィラ公式のサイトの写真。代理店の表記なし。12/6 の回のヴィラ公式の写真とは別のID）:
+#   01＝PSG戦前日（12/7）の練習でグローブを着ける鈴木（ギャラリー「Preparing for the Parisians」の1枚目、1740x1920）／
+#   02＝同じ練習でグローブを合わせる鈴木の引き（5枚目、1920x1280。01 と同じ時の別の写真）／
+#   03＝PSG戦の先制ゴールを喜ぶヴィラの選手たち（試合リポートの写真。鈴木は写っていない → 先制の行だけに使う）。
+#   この試合の鈴木の写真は、ヴィラ公式の試合の写真集がまだ出ておらず取れなかった。ゲキサカの記事の主写真は鈴木ではない（PSGの選手のヘディング）ので外した。
+#   01・02 は pressphoto が CDN の Content-Type（image/jpg）で止まったため、同じ URL を requests で落とし、credits.json に同じ形で行を足した（2枚目に取り込んだ 1440x810 の写真は小さくて外した）。
+# 反応: 0件（作らない）。
+slot: japanese
+date: "2026年12月9日"
+format: news
+no_main: true
+people: [鈴木彩艶, アストン・ヴィラ, PSG, ゴレツカ, パチョ]
+
+short_style: X
+short_hook_word: 枠内シュート1本
+short_photos:
+  - assets/images/20261209_suzuki_zion_psg_draw/01_v.jpg
+  - assets/images/20261209_suzuki_zion_psg_draw/02_v.jpg
+  - assets/images/20261209_suzuki_zion_psg_draw/03_v.jpg
+short_question: 鈴木彩艶とヴィラは、1月のドルトムント戦で勝ち切れると思いますか。
+short_telops: []
+
+theme:
+  id: suzuki_zion_psg_draw
+  league: england
+  league_name: チャンピオンズリーグ
+  prefix: ""
+  title: 鈴木彩艶が欧州王者PSGと1対1。88分まで許さなかったもの
+  hook: ""
+  question: 鈴木彩艶は、欧州王者PSGに何を許さなかったのか
+  takeaway: PSGはこの試合までの5試合で22点を取っていた。その相手に、88分まで枠内シュートを1本も打たせず、許した枠内シュートは同点ゴールの1本だけ。鈴木は大会6試合すべてに先発している
+
+thumbnail:
+  layout: face
+  line1: 鈴木彩艶 欧州王者と1対1
+  line2: 枠内シュートは1本だけ
+  tags: [鈴木彩艶, アストン・ヴィラ]
+  photo: assets/images/20261209_suzuki_zion_psg_draw/01_w.jpg
+  short_photo: assets/images/20261209_suzuki_zion_psg_draw/01_v.jpg
+
+answer: PSGの枠内シュートは、88分の同点ゴールの1本だけだった
+watch: 次の欧州の試合は1月、ホームのドルトムント戦
+
+sections:
+  - id: what
+    main: true
+    heading: 鈴木彩艶は、欧州王者PSGに何を許さなかったのか
+    tier: 報道
+    telop: PSGの枠内シュートは、88分の1本だけ
+    say:
+      - text: アストン・ヴィラの鈴木彩艶が、欧州王者パリ・サンジェルマンを相手に先発。
+        image: assets/images/20261209_suzuki_zion_psg_draw/02_w.jpg
+      - text: 12月8日のチャンピオンズリーグ。試合は1対1の引き分けでした。
+      - text: 前半35分、自陣でボールを奪ったヴィラが速攻。ゴレツカが決めて先制します。
+        image: assets/images/20261209_suzuki_zion_psg_draw/03_w.jpg
+      - text: パリはボールを持ち続けましたが、シュートが枠に飛びません。
+      - text: ゴール前に詰めても、鈴木の飛び出しに止められました。
+        image: assets/images/20261209_suzuki_zion_psg_draw/01_w.jpg
+        emph: true
+      - text: 同点ゴールは88分。フリーキックの流れから、守備の選手パチョの頭でした。
+        image: assets/images/20261209_suzuki_zion_psg_draw/02_w.jpg
+      - text: パリが枠に飛ばしたシュートは、この1本だけです。
+        emph: true
+        card: none
+        image: assets/images/20261209_suzuki_zion_psg_draw/02_w.jpg
+      - text: 直前の5試合で22点を取ってきた攻撃を、88分まで枠内0本に抑えたことになります。
+    official: false
+    sources:
+      - https://www.avfc.co.uk/news/2026/december/08/report-aston-villa-paris-saint-germain/
+      - https://web.gekisaka.jp/news/ucl/detail/?464820-464820-fl
+      - https://www.footballchannel.jp/2026/12/09/post1061642/
+      - https://www.espn.com/soccer/match/_/gameId/401915286
+  - id: kick
+    heading: 守る以外に、鈴木彩艶は何をしていたのか
+    tier: 報道
+    telop: ロングキックで、後半に2度の速攻
+    say:
+      - text: 鈴木は、キックでも前を狙っていました。
+        image: assets/images/20261209_suzuki_zion_psg_draw/01_w.jpg
+      - text: 後半12分、鈴木のキックが最前線に届き、シュートまで行きます。
+      - text: 後半29分にも、鈴木のキックから前線のジャクソンとエムバイェが走り出しました。
+        image: assets/images/20261209_suzuki_zion_psg_draw/02_w.jpg
+      - text: 追いつきたいパリの守備の裏を狙い、相手の攻めをけん制しています。
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/ucl/detail/?464820-464820-fl
+      - https://www.footballchannel.jp/2026/12/09/post1061642/
+  - id: view
+    viewpoint: true
+    heading: この引き分けで、鈴木彩艶は何を示したのか
+    tier: 報道
+    telop: 5試合22点の相手に、枠内シュート1本
+    say:
+      - text: 見立てです。この試合で打ったシュートは、
+        card: none
+        image: assets/images/20261209_suzuki_zion_psg_draw/02_w.jpg
+      - text: ヴィラが20本、パリが13本でした。
+      - text: ヴィラ公式も、忙しかったのは相手のキーパーのほうだったと書いています。
+      - text: そのゴールを守り続けた鈴木は、今大会6試合すべてに先発しています。
+        image: assets/images/20261209_suzuki_zion_psg_draw/01_w.jpg
+        card: none
+      - text: 次の欧州の試合は1月、ホームのドルトムント戦です。
+    official: false
+    sources:
+      - https://web.gekisaka.jp/news/ucl/detail/?464820-464820-fl
+      - https://www.avfc.co.uk/news/2026/december/08/report-aston-villa-paris-saint-germain/
