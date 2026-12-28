@@ -423,8 +423,9 @@ class TennisMatch {
   void playOut() {
     moment = null;
     bench = false;
-    // 万能型は、どんな相手にも合わせられる分だけ取りこぼさない
-    final own = skills.fold(0, (a, k) => a + k.step) * .0002 + (hero.style == Style.allRound ? .005 : 0);
+    // 型の分は、疲れにくい粘りの型だけが勝ちすぎないようにならすもの
+    final own = skills.fold(0, (a, k) => a + k.step) * .0002 +
+        switch (hero.style) { Style.power => .001, Style.grinder => -.004, Style.net => .003, Style.allRound => .003 };
     while (winner == null) {
       _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
@@ -439,7 +440,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .022;
+  static const _par = .021;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
