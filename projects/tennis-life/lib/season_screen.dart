@@ -1253,7 +1253,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                 Text.rich(
                     TextSpan(
                         text: p.abilities.length > 1 || p == Practice.flaw ? '${a.label} ' : tr('今 ', 'Now '),
-                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, sunColor)), TextSpan(text: '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
+                        children: [TextSpan(text: '${s.abilities[a.index]}', style: digits(20, Colors.white)), TextSpan(text: '  ${tr('伸び', 'Growth')} ${_talent(s, a)}')]),
                     style: const TextStyle(fontSize: 14, height: 1.4)),
               if (p == Practice.flaw)
                 Text(tr('残り${s.flawLeft}。直ると大きく伸び、決め技を覚える', '${s.flawLeft} to go. Fixing it brings a big jump and a signature shot'),
@@ -1266,7 +1266,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
         const SizedBox(height: 4),
         // 見せるのは次の1つだけ
         if (growing.where((a) => s.targetOf(a) != null).firstOrNull case final a?)
-          Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, sunColor).copyWith(height: 1.45)),
+          Text(tr('次は「${s.targetOf(a)}」${_near(s.nearOf(a))}', 'Next: ${s.targetOf(a)} (${_near(s.nearOf(a))})'), style: bold(14, Colors.white).copyWith(height: 1.45)),
         if (s.schemeOf(p) case final c?)
           Text(
               s.polished(c)
@@ -1276,14 +1276,14 @@ class _SeasonScreenState extends State<SeasonScreen> {
                       : s.wanted?.$2 == c
                           ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
                           : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
-              style: bold(14, s.knows(c) ? Colors.white : sunColor).copyWith(height: 1.45)),
+              style: bold(14, s.wanted?.$2 == c ? const Color(0xff8fe0ff) : Colors.white).copyWith(height: 1.45)),
         if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
         const SizedBox(height: 10),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
           child: Row(children: [
-            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, ...Practice.values.where((q) => q != Practice.flaw)})
+            for (final q in {if (s.load == Load.limit) Practice.rest, if (s.flaw != null) Practice.flaw, if (s.wanted case (_, final w)?) Practice.teaching(w), ...Practice.values.where((q) => q != Practice.flaw)})
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: _chip('${q.label}', on: q == p, onTap: () => setState(() => _looking = q)),
@@ -1521,15 +1521,15 @@ class _SeasonScreenState extends State<SeasonScreen> {
         if (e.surface == s.me.likes) Text(tr('足が喜ぶコート', 'The court your feet love')),
         if (s.junior) ...[
           if (s.grounded > 0)
-            Text(tr('成績が戻るまで、大会はお休み', 'No events until your grades recover'), style: bold(15, sunColor))
+            Text(tr('成績が戻るまで、大会はお休み', 'No events until your grades recover'), style: bold(15, const Color(0xffffa58c)))
           else if (!s.ranksFor(e))
-            Text('${_ladder(s)}${tr('${_rank(e.tier.mainRank)}以内なら出られる', ' ${_rank(e.tier.mainRank)} or better to enter')}', style: bold(15, sunColor))
+            Text('${_ladder(s)}${tr('${_rank(e.tier.mainRank)}以内なら出られる', ' ${_rank(e.tier.mainRank)} or better to enter')}', style: bold(15, const Color(0xffffa58c)))
           else if (e.tier == Tier.teamNation && !s.teamIn)
-            Text(tr('6月の地区予選を抜けた年だけ出られる', 'Only if you come through the June district round'), style: bold(15, sunColor))
+            Text(tr('6月の地区予選を抜けた年だけ出られる', 'Only if you come through the June district round'), style: bold(15, const Color(0xffffa58c)))
           else if (s.mustAsk(e))
-            Text(tr('遠いので、親の許しがいる', 'It is far. You need permission'), style: bold(15, sunColor)),
+            Text(tr('遠いので、親の許しがいる', 'It is far. You need permission'), style: bold(15, const Color(0xffffa58c))),
         ] else if (!s.canEnter(e))
-          Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(15, sunColor))
+          Text(tr('${_rank(e.tier.qualifyingRank)}以内なら予選に出られる', 'Qualifying opens at ${_rank(e.tier.qualifyingRank)}'), style: bold(15, const Color(0xffffa58c)))
         else if (!s.inMain(e))
           Text(tr('予選から（${_rank(e.tier.mainRank)}以内なら本戦から）', 'Via qualifying (direct entry at ${_rank(e.tier.mainRank)})')),
         if (s.coachCan(e))
@@ -1744,7 +1744,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
               top: h * .35 - 40,
               left: 0,
               right: 0,
-              child: Center(
+              // 真ん中に置くと、主人公の顔に重なる
+              child: Align(
+                alignment: const Alignment(-.72, 0),
                 child: Transform.rotate(angle: -.16, child: Text('VS', style: bold(62, sunColor).copyWith(height: 1.2, shadows: shadow))),
               ),
             ),
@@ -1780,7 +1782,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(noteText(foe, n), style: bold(14, const Color(0xff8fe0ff)).copyWith(height: 1.45))),
         const SizedBox(height: 14),
         NextButton(s.live != null && s.live!.$2.isNotEmpty ? tr('試合のつづきから', 'Resume the match') : tr('試合をする', 'Play the match'), () => _openMatch(s)),
-        SideButton(tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip), color: Colors.white),
+        SideButton(s.live != null && s.live!.$2.isNotEmpty ? tr('残りは結果だけ見る', 'Just show how it ends') : tr('この試合は結果だけ見る', 'Just show the result'), () => _do(s.skip), color: Colors.white),
       ],
     );
   }
