@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart' hide Step;
@@ -29,12 +30,33 @@ class _LifeScreenState extends State<LifeScreen> {
   /// 会話の何番目か。次の場面へ進むと、はじめに戻る。
   late int _beat = widget.beat;
 
+  /// 画面が入れ替わる間は受け取らない（続けて押すと、次の画面の選択肢を、読まないまま選んでしまう）。
+  Timer? _wait;
+  void _hold() => _wait = Timer(const Duration(milliseconds: 350), () {});
+
+  Object get _key => (life.year, life.step, life.asked, life.told);
+
   void _do(VoidCallback act) {
+    if (_wait?.isActive ?? false) return;
+    final before = _key;
     setState(() {
       act();
       _beat = 0;
     });
+    if (_key != before) _hold();
     Save.update(life);
+  }
+
+  /// 会話を [to] まで進める。最後の1つでは、押すものが選択肢に替わる。
+  void _tell(int to, bool last) {
+    setState(() => _beat = to);
+    if (last) _hold();
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
   }
 
   Future<void> _play() async {
@@ -59,7 +81,7 @@ class _LifeScreenState extends State<LifeScreen> {
                 child: SlideTransition(position: Tween(begin: const Offset(0, .025), end: Offset.zero).animate(CurvedAnimation(parent: t, curve: Curves.easeOut)), child: child),
               ),
               child: KeyedSubtree(
-                key: ValueKey((life.year, life.step, life.asked, life.told)),
+                key: ValueKey(_key),
                 child: switch (life.step) {
                   Step.season => _season(),
                   Step.between => _between(),
@@ -148,8 +170,8 @@ class _LifeScreenState extends State<LifeScreen> {
         ...last
       else
         Row(spacing: 8, children: [
-          TextButton(onPressed: () => setState(() => _beat = from + beats.length - 1), child: Text(skipLabel, style: bold(15, turf))),
-          Expanded(child: FilledButton(onPressed: () => setState(() => _beat++), child: const Text(continueLabel))),
+          TextButton(onPressed: () => _tell(from + beats.length - 1, true), child: Text(skipLabel, style: bold(15, turf))),
+          Expanded(child: FilledButton(onPressed: () => _tell(_beat + 1, i == beats.length - 2), child: const Text(continueLabel))),
         ]),
     ]);
   }
