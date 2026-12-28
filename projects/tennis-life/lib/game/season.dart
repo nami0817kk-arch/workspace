@@ -2919,6 +2919,22 @@ class Season {
   /// 覚えるまで、または磨き上がるまでの近さ。0〜1。
   double craftNear(Scheme s) => knows(s) ? min(1, (craft[s]! - schemeAt) / (polishAt - schemeAt)) : craft[s]! / schemeAt;
 
+  /// 続ければ、もうすぐ何かを覚える練習と、覚えるもの。無ければ null。
+  (Practice, Say)? get close {
+    (Practice, Say)? best;
+    var top = .7;
+    void look(Practice p, double near, Say what) {
+      if (near >= top) (best, top) = ((p, what), near + 1e-9);
+    }
+
+    for (final p in Practice.values) {
+      // 練習の画面で「次は」と出るものと同じ
+      if (p.abilities.where((a) => targetOf(a) != null).firstOrNull case final a?) look(p, nearOf(a), targetOf(a)!);
+      if (p.scheme case final c? when !polished(c)) look(p, craftNear(c), c.label);
+    }
+    return best;
+  }
+
   /// その練習で身につく組み立て。課題の練習は、直す能力しだい。
   Scheme? schemeOf(Practice p) => p == Practice.flaw && flaw != null ? Practice.values.firstWhere((q) => q.abilities.contains(flaw)).scheme : p.scheme;
 
