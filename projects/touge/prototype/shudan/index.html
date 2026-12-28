@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>峠の向こうへ 集団のレース見本</title>
+<meta name="claude:search" content="自転車部の監督になって、12校が1つの集団で走る大会を最後まで遊べる見本。区間ごとに3つの指示から選び、最後の5kmは3回選ぶ。白い紙と太い黒枠の漫画調。">
+<base href="../../assets/game/">
+<style>
+:root{--ink:#111;--paper:#fff;--soft:#555;--sun:#ff8a1f;--pick:#ffe08a;--teal:#12806f;--red:#c43d3d;--disp:"Hiragino Kaku Gothic StdN","HiraKakuStdN-W8","Yu Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0;margin:0}html,body{height:100%;overflow:hidden}body{background:#2a2f33;color:var(--ink);font:500 15px/1.45 "Hiragino Sans","Yu Gothic",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;text-align:left;cursor:pointer}button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+#app{position:relative;height:100dvh;max-width:480px;margin:auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+/* 並びの図 */
+#map{flex:none;padding:7px 10px 6px;border-bottom:3px solid var(--ink)}#map .t{display:flex;align-items:baseline;gap:8px}#map .t b{font:800 18px/1.2 var(--disp)}#map .t span{margin-left:auto;font-size:13px;font-weight:700;color:var(--soft)}
+#line{position:relative;height:62px;margin-top:3px}#line::before{content:"";position:absolute;left:0;right:0;top:27px;height:4px;background:var(--ink)}
+#line i{position:absolute;top:21px;width:16px;height:16px;margin-left:-8px;border:2px solid var(--ink);border-radius:50%;transition:left 1s,top .5s}#line i.us{width:28px;height:28px;margin-left:-14px;top:15px;overflow:hidden;z-index:2;border-color:var(--teal);border-width:3px}#line i img{width:100%;display:block}
+#line em{position:absolute;top:44px;font:700 12px/1.3 inherit;font-style:normal;white-space:nowrap;transform:translateX(-50%)}#line em.up{color:var(--red)}
+/* 道 */
+#view{position:relative;flex:1 1 0;min-height:150px;overflow:hidden;background:#bfe3f5;border-bottom:4px solid var(--ink)}#way,#near{position:absolute;inset:0;width:100%;height:100%}
+#pack{position:absolute;left:0;right:0;bottom:30px;height:min(34vw,150px,60%);transform-origin:50% calc(100% - 8px)}.ride{position:absolute;bottom:0;height:100%;aspect-ratio:1;transform:translateX(-50%) scaleX(-1);transition:left 1.3s ease-in}.ride>span{position:relative;display:block;height:100%;overflow:hidden}.ride img{position:absolute;left:0;top:0;height:100%;width:1000%;max-width:none;visibility:hidden;animation:ride .85s steps(10) infinite}.ride[data-p=ride] img:nth-child(1),.ride[data-p=up] img:nth-child(2),.ride[data-p=low] img:nth-child(3),.ride[data-p=out] img:nth-child(4){visibility:visible}@keyframes ride{to{transform:translateX(-100%)}}
+.ride em{position:absolute;left:34%;top:4%;transform:translate(-50%,-100%) scaleX(-1);background:#fff;border:2px solid var(--ink);padding:0 5px;font:800 12px/1.35 var(--disp);white-space:nowrap}.ride[data-p=out] em{background:var(--red);color:#fff}
+.pip{position:absolute;top:8px;width:112px;height:92px;border:3px solid var(--ink);overflow:hidden;background:linear-gradient(#cfe9f6 62%,#7d848b 62%);transition:opacity .3s}.pip[hidden]{display:none}.pip.f{right:8px}.pip.b{left:8px;background:linear-gradient(#aebfc9 62%,#6b7178 62%)}.pip .ride{height:78px;left:50%;bottom:4px}.pip .ride em{display:none}.pip b{position:absolute;left:0;right:0;top:0;background:var(--ink);color:#fff;font:800 13px/1.5 var(--disp);text-align:center;z-index:1}.pip.f b{background:var(--sun);color:#2a1200}
+#cap{position:absolute;left:0;right:0;bottom:0;background:#111d;color:#fff;font:800 17px/1.35 var(--disp);padding:8px 14px;min-height:40px}#cap[hidden]{display:none}
+/* 下の段 */
+#deck{flex:none;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+#six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}#six div{border:2px solid var(--ink);border-left-width:9px;padding:1px 5px 2px;line-height:1.25}#six b{font:800 14px/1.3 var(--disp)}#six u{float:right;text-decoration:none;font-size:12px;font-weight:700;line-height:1.55}#six small{display:block;font-size:12px;color:var(--soft);white-space:nowrap;letter-spacing:-.05em}#six .hot{background:var(--pick)}#six .hot small{color:var(--ink);font-weight:700}
+#say{display:flex;gap:8px;align-items:center;min-height:46px}#say img{flex:none;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%}#say p{flex:1;border:2px solid var(--ink);padding:5px 9px;font-weight:600;line-height:1.4;font-size:14.5px}
+#men{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#men button{position:relative;border:2px solid #bbb;padding:3px 2px 4px;text-align:center;font-size:12px;font-weight:700;line-height:1.3;min-height:64px}#men img{display:block;width:32px;height:32px;margin:0 auto;border-radius:50%}#men button:disabled{cursor:default}#men .can{border-color:var(--ink)}#men .on{background:var(--pick);border-color:var(--ink);box-shadow:0 0 0 2px var(--sun)}#men .off{opacity:.45}
+.bar{display:block;height:6px;margin:2px 3px 0;background:#ddd}.bar s{display:block;height:100%;background:var(--teal);transition:width .8s}.bar .w{background:var(--sun)}.bar .x{background:var(--red)}
+#opt{display:flex;flex-direction:column;gap:5px}.o{border:2px solid var(--ink);padding:6px 11px;min-height:50px;display:flex;align-items:center;gap:8px}.o div{flex:1}.o b{display:block;font:800 16.5px/1.3 var(--disp)}.o small{display:block;font-size:13px;line-height:1.35;color:#333}.o u{flex:none;text-decoration:none;text-align:right;font-size:12px;font-weight:700;line-height:1.3;color:var(--soft)}.o u i{display:block;font:800 17px/1.2 var(--disp);color:var(--red)}.o u i.g{color:var(--teal)}.o.on{background:var(--pick);box-shadow:0 0 0 2px var(--sun)}
+#sps{display:flex;gap:5px}#sps:empty{display:none}.sp{flex:1;border:2px solid var(--red);background:#fff3ee;color:#a42222;font:800 14px/1.2 var(--disp);padding:5px 9px;min-height:44px}.sp small{display:block;font-size:12px;font-weight:700}.sp.on{background:#a42222;color:#fff}#go{background:var(--ink);color:#fff;font:800 18px/1 var(--disp);padding:15px;text-align:center}#go:disabled{background:#c9c9c9}
+/* 大きな絵 */
+#cut{position:absolute;inset:0;z-index:9;background:var(--ink);overflow:hidden}#cut[hidden]{display:none}#cut div{position:absolute;left:0;right:0;overflow:hidden}
+#cut .a{top:0;height:58%;clip-path:polygon(0 0,100% 0,100% 88%,0 100%);background:repeating-conic-gradient(from 0deg at 62% 48%,#111 0 .7deg,#fff .7deg 5deg);animation:in1 .32s ease-out}#cut .a img{position:absolute;width:128%;max-width:none;left:-14%;top:-3%;animation:push 3s ease-out}
+#cut .b{bottom:0;height:46%;clip-path:polygon(0 13%,100% 0,100% 100%,0 100%);background:repeating-linear-gradient(92deg,#fff0 0 26px,#fff9 26px 28px,#fff0 28px 71px,#fffc 71px 72px),linear-gradient(var(--c,#ff8a1f) 66%,#50565c 66%);background-size:300% 100%,100% 100%;animation:in2 .32s .1s ease-out both,rush .5s linear infinite}#cut .b .ride{height:86%;left:58%;bottom:5%}#cut .b .ride em,#cut .b .ride.foe em{display:none}
+#cut h2{position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%) rotate(-5deg);font:900 clamp(31px,10.4vw,50px)/1.12 var(--disp);color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;animation:pop .28s .28s ease-out both}#cut p{position:absolute;left:14px;right:14px;bottom:max(20px,env(safe-area-inset-bottom));background:#fff;border:3px solid var(--ink);padding:9px 13px;font-weight:700;font-size:16.5px}
+#cut.spell .a{background:repeating-conic-gradient(from 0deg at 62% 48%,#8d1010 0 1.2deg,#ffcf4a 1.2deg 5deg)}#cut.dim .a{background:repeating-linear-gradient(90deg,#c8d0d6 0 5px,#dfe5e9 5px 9px)}#cut.dim .b{--c:#7f929e}
+@keyframes in1{from{transform:translateX(100%)}}@keyframes in2{from{transform:translateX(-100%)}}@keyframes push{from{transform:scale(1.14)}}@keyframes rush{to{background-position:300px 0,0 0}}@keyframes pop{from{opacity:0;transform:translateY(-50%) rotate(-5deg) scale(1.6)}}
+/* 結果 */
+#end{position:absolute;inset:0;z-index:10;background:#fff;overflow:auto;padding:22px 18px 30px}#end[hidden]{display:none}#end h1{font:900 64px/1 var(--disp)}#end h1 small{font-size:26px}#end ol,#end ul{list-style:none;padding:0;margin:14px 0}#end ol li{display:flex;gap:10px;align-items:center;border-bottom:2px solid #ddd;padding:6px 2px;font-weight:700}#end ol i{width:16px;height:16px;border:2px solid var(--ink);border-radius:50%}#end .me{background:var(--pick)}#end h3{font:800 18px/1.3 var(--disp);margin-top:18px}#end ul li{padding:6px 0;border-bottom:1px solid #ddd;display:flex;gap:10px}#end ul b{flex:none;width:112px;font-size:14px}
+@media (max-width:360px){#six small{letter-spacing:-.09em}}@media (max-height:740px){#deck{gap:5px;padding-top:6px}#men img{width:26px;height:26px}#men button{min-height:54px}.o{padding:3px 10px;min-height:46px}.o b{font-size:15.5px}.o small{font-size:12px}#say p{font-size:13.5px;padding:3px 8px}#go{padding:12px}#line{height:58px}.pip{width:92px;height:76px}.pip .ride{height:60px}#six small{line-height:1.2}#six b{font-size:13px}#say{min-height:38px}#say img{width:36px;height:36px}#view{min-height:104px}#men button{display:grid;grid-template-columns:24px 1fr;align-items:center;min-height:44px;font-size:11px;line-height:1.2;padding:3px 2px;letter-spacing:-.04em}#men button img{width:24px;height:24px}#men .bar{grid-column:1/3;margin:2px 2px 0}#opt .o{min-height:44px;padding-block:1px}#deck{gap:4px}#deck .sp{padding-block:3px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<div id="app"><div id="map"><div class="t"><b id="ti"></b><span id="km"></span></div><div id="line"></div></div>
+<div id="view"><canvas id="way"></canvas><div id="pack"></div><canvas id="near"></canvas><div class="pip b" hidden></div><div class="pip f" hidden></div><div id="cap" hidden></div></div>
+<div id="deck"><div id="six"></div><div id="say"><img alt=""><p></p></div><div id="men"></div><div id="opt"></div><button id="go"></button></div>
+<div id="cut" hidden></div><div id="end" hidden></div></div>
+<script src="way.js"></script><script src="../../prototype/shudan/race.js"></script>
+<script>{
+'use strict';
+const $ = id => document.getElementById(id), C = window.Race, T = C.TEAM, call = k => k === 'mori' ? '森下' : T[k].call, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const img = src => { const i = new Image(); i.src = src; i.alt = ''; return i; }, COLOR = { うち: '#13a67c', 北稜: '#7a3fc0', 港南: '#39a9e0', 霧ヶ峰: '#d8332f', 鳴瀬川: '#f2c230', 東岬: '#2453b5', 石花: '#ffffff' }, FOE = { 北稜: 'rival', 港南: 'foe_seo', 霧ヶ峰: 'foe_toba', 東岬: 'foe_izumi' };
+const KM = [34, 28, 22, 17, 13, 8, 5], POSE = { climb: 'up', flat: 'low', tech: 'low' };
+let r, seg = 0, busy = false, skip = null, big = 0, log = [], left = 5;
+const rider = k => { const e = el('div', 'ride'), s = el('span'); s.append(...['ride_', 'up_', 'low_', 'out_'].map(p => img(p + k + '.webp'))); e.append(s, el('em', '', call(k))); e.dataset.k = k; return e; };
+const pose = k => r.men[k].legs < 25 ? 'out' : busy ? POSE[C.COURSE[seg].ab] : 'ride';
+const wait = ms => new Promise(ok => { const t = setTimeout(() => { skip = null; ok(); }, ms); skip = () => { clearTimeout(t); skip = null; ok(); }; });
+const mood = q => q.legs > 65 ? '余裕' : q.legs > 42 ? 'きつそう' : q.legs > 20 ? '苦しい' : '限界', bar = (n, c = 'bar') => { const b = el('i', c), s = el('s', n < 25 ? 'x' : n < 50 ? 'w' : ''); s.style.width = Math.round(n) + '%'; b.append(s); return b; };
+/* 上の図。左が後ろ、右が前 */
+const at = x => x === 0 ? 50 : x > 0 ? 66 + Math.min(1, x / 45) * 28 : 34 - Math.min(1, -x / 40) * 26;
+function map() {
+  const L = $('line'), put = (id, x, cls, more) => { let e = L.querySelector(`[data-id="${id}"]`); if (!e) { e = el('i', cls); e.dataset.id = id; if (more) more(e); L.append(e); } e.style.left = x + '%'; return e; }, q = r.sch, names = Object.keys(q);
+  L.querySelectorAll('em').forEach(e => e.remove()); const seen = {}, spread = (x, w) => { const b = Math.round(x / 9), n = seen[b] = (seen[b] || 0) + 1; return x + (n - 1) * w; };
+  names.forEach((n, i) => { const x = q[n].x; put(n, x === 0 ? 40 + i * 3.4 : spread(at(x), 4), '', e => { e.style.background = COLOR[n]; }); }); for (let i = 0; i < 5; i++) put('z' + i, i < left ? 37.5 + i * 5.6 : 3, '', e => { e.style.background = '#a9adb0'; });
+  const inn = C.men(r).filter(k => r.men[k].x === 0); for (const k of C.men(r)) { const x = r.men[k].x; put(k, x === 0 ? 43 + inn.indexOf(k) * 3.5 : spread(at(x), 7), 'us', e => e.append(img(k + '.jpg'))).style.zIndex = k === 'ace' ? 4 : 3; }
+  const tag = (x, t, c) => { const e = el('em', c, t); e.style.left = x + '%'; L.append(e); }, F = [...C.ahead(r).map(k => [call(k), r.men[k].x]), ...C.front(r).map(n => [n, q[n].x])].sort((a, b) => b[1] - a[1]), B = [...C.late(r).map(k => [call(k), -r.men[k].x]), ...names.filter(n => q[n].x < 0).map(n => [n, -q[n].x])];
+  tag(50, '集団 ' + (names.filter(n => q[n].x === 0).length + left + 1) + '校'); if (F.length) tag(83, F[0][0] + (F.length > 1 ? 'ほか' + (F.length - 1) : '') + ' ＋' + Math.round(F[0][1]) + '秒', 'up'); if (B.length) tag(17, B[0][0] + (B.length > 1 ? 'ほか' + (B.length - 1) : '') + ' −' + Math.round(B[0][1]) + '秒');
+}
+function pack() {
+  const P = $('pack'); if (!P.children.length) for (const k of ['kijima', 'ashida', 'asahina', 'ace', 'kusunoki']) P.append(rider(k)); const I = [...P.children].filter(e => r.men[e.dataset.k].x === 0);
+  for (const e of P.children) { const k = e.dataset.k, x = r.men[k].x, i = I.indexOf(e); e.dataset.p = pose(k); e.style.left = x > 0 ? '135%' : x < 0 ? '-35%' : (I.length > 1 ? 17 + i * 66 / (I.length - 1) : 50) + '%'; }
+  for (const [c, l] of [['f', C.ahead(r)], ['b', C.late(r)]]) { const p = document.querySelector('.pip.' + c), k = l[0]; p.hidden = !k; if (!k) continue; if (p.dataset.k !== k) { p.dataset.k = k; p.replaceChildren(el('b'), rider(k)); } p.lastChild.dataset.p = c === 'b' ? r.men[k].legs < 25 ? 'out' : 'up' : 'low'; p.firstChild.textContent = call(k) + (c === 'f' ? ' ＋' : ' −') + Math.abs(Math.round(r.men[k].x)) + '秒'; }
+}
+function six(hot = []) { $('six').replaceChildren(...C.rivals(r).map(n => { const d = el('div', hot.includes(n) ? 'hot' : ''), q = r.sch[n]; d.style.borderLeftColor = COLOR[n] === '#ffffff' ? '#c9ced2' : COLOR[n]; d.append(el('u', '', mood(q)), el('b', '', n), el('small', '', q.x > 0 ? '前に' + Math.round(q.x) + '秒' : q.x < 0 ? '後ろに' + Math.round(-q.x) + '秒' : C.SCHOOL[n].style)); return d; })); }
+function men(l = [], on, pickFn) { $('men').replaceChildren(...C.men(r).map(k => { const m = r.men[k], b = el('button', (l.includes(k) ? 'can ' : '') + (k === on ? 'on ' : '') + (m.legs ? '' : 'off')); b.disabled = !l.includes(k); b.append(img(k + '.jpg'), call(k) + ' ' + Math.round(m.legs), bar(m.legs)); b.onclick = () => pickFn(k); b.setAttribute('aria-label', call(k) + ' 脚' + Math.round(m.legs)); return b; })); }
+function say(k, t) { $('say').firstElementChild.src = k + '.jpg'; $('say').lastElementChild.textContent = call(k) + '「' + t + '」'; }
+const head = () => { $('ti').textContent = r.step ? '最後の5km' : C.COURSE[seg].ti; $('km').textContent = 'ゴールまで ' + KM[r.step ? 6 : seg] + 'km'; };
+const cap = t => { $('cap').hidden = !t; $('cap').textContent = t || ''; };
+/* 大きな絵。上に顔、下に走る姿 */
+async function cut(k, title, text, cls = '', p = 'up', face = 'fire', color) {
+  const c = $('cut'), a = el('div', 'a'), b = el('div', 'b'); c.className = cls; a.append(img(T[k] ? 'cut_' + k + '_' + face + '.webp' : k + '.jpg')); if (T[k]) { const e = rider(k); e.dataset.p = p; b.append(e); } if (color) b.style.setProperty('--c', color); c.replaceChildren(a, b, el('h2', '', title), el('p', '', text)); c.hidden = false; c.onclick = () => skip && skip(); await wait(3600); c.hidden = true;
+}
+const SPELL_SAY = { summit: '三枝「ここから先は、僕の道だ」', sight: '朝比奈「次も、その次も。全部見えています」', shield: '楠「おれが下がる。お前は前へ行け」', cruise: '芦田「2区間だけ、だれにも渡さないっす！」', phoenix: '木島「まだ…まだ終わってないです！」' };
+async function show(e) {
+  const S = n => n + (C.SCHOOL[n].ace ? 'の' + C.SCHOOL[n].ace : ''), scene = big < 3; let t = '';
+  if (e.t === 'spell') { const p = C.SPELL[e.id]; log.push([C.COURSE[seg]?.ti || '最後', call(e.who) + 'の「' + p.n + '」']); await cut(e.who, p.n, SPELL_SAY[e.id], 'spell', e.id === 'summit' || e.id === 'phoenix' ? 'up' : 'low'); map(); pack(); return; }
+  if (e.t === 'back' && scene) { big++; log.push([e.end ? '最後の峠' : C.COURSE[seg].ti, call(e.who) + 'が、1人で集団に戻った']); await cut(e.who, '追いついた！', { kijima: '木島「監督！　もう1回、引けます！」', ace: '三枝「…待たせたな」', kusunoki: '楠「まだ仕事が残っとる」', ashida: '芦田「置いてくなんて、ひどいっすよ！」', asahina: '朝比奈「計算どおりです。…ぎりぎりでしたけど」' }[e.who], '', 'up'); return; }
+  if (e.t === 'send' && scene && !r.used[e.who] && !log.some(x => /飛び出した$/.test(x[1]))) { big++; log.push([C.COURSE[seg].ti, call(e.who) + 'が飛び出した']); await cut(e.who, '飛び出した！', { ashida: '芦田「行ってきます！　つかまえてみろ！」', ace: '三枝「1人でいい。行く」', kusunoki: '楠「前で風を受けてくる」', kijima: '木島「ぼ、僕が前ですか！？」', asahina: '朝比奈「今なら、だれも見ていません」' }[e.who], '', 'low'); return; }
+  if (e.t === 'fell' && scene && !log.some(x => /離れた$/.test(x[1]))) { big++; log.push([C.COURSE[seg].ti, call(e.who) + 'が集団から離れた']); await cut(e.who, '離れていく', '集団の背中が、遠くなる。' + call(e.who) + 'は、まだペダルを止めていない。', 'dim', 'out', 'sad'); return; }
+  if (e.t === 'attack') t = S(e.n) + 'が、集団から飛び出した！'; if (e.t === 'got') { t = e.by.length ? e.by.join('と') + 'が追って、' + e.n + 'をつかまえた。' : e.n + 'は力を使い切り、集団に戻った。'; if (e.by.length) log.push([C.COURSE[seg].ti, e.by.join('と') + 'が' + e.n + 'をつかまえた']); }
+  if (e.t === 'pull') t = call(e.who) + 'が先頭へ。集団の速さが上がった。'; if (e.t === 'shed') { t = S(e.n) + 'が、集団から遅れた！'; log.push([C.COURSE[seg].ti, e.n + 'が集団から遅れた']); } if (e.t === 'thin') { left -= e.n; t = '速さについていけず、' + e.n + '校が後ろへ消えた。'; }
+  if (e.t === 'send') t = call(e.who) + 'が前へ飛び出した！'; if (e.t === 'home') t = call(e.who) + 'が、集団に戻って脚を休める。'; if (e.t === 'caught') t = call(e.who) + 'は、集団につかまった。'; if (e.t === 'fell') t = call(e.who) + (e.last ? 'は、最後のひと引きを終えて下がった。' : 'が、集団から離れた。'); if (e.t === 'alone') t = call(e.who) + 'が、' + e.x + '秒後ろを1人で走っている。'; if (e.t === 'back') t = call(e.who) + 'が、集団に戻ってきた！'; if (e.t === 'join') t = e.n + 'が、集団に戻った。';
+  if (t) { cap(t); map(); await wait(1700); }
+}
+/* 指示の画面。選んだものを返す */
+function ask() {
+  return new Promise(ok => {
+    const rep = C.report(r), l = C.options(r), sp = C.spells(r), a = C.sec(r).ab, K = C.COST[a]; let on = -1; six(rep.l); say(rep.k, rep.text);
+    const all = [...l, ...sp.map(x => ({ spell: x.id, free: x.free, who: x.who, men: [x.who], k: x.id === 'cruise' ? 'send' : x.id, n: '必殺「' + x.n + '」', t: call(x.who) + '。' + x.t + '。ただし、' + x.w }))], cost = o => o.k === 'wait' ? a === 'climb' ? ['全員', '脚 −' + K.in] : ['全員', '脚 ＋', 1] : [call(o.who), o.k === 'home' ? '休む' : '脚 −' + ({ ally: o.at ? K.share : K.share, send: K.solo }[o.k] || K.pull), o.k === 'home'];
+    const paint = () => {
+      $('opt').replaceChildren(...l.map((o, i) => { const b = el('button', 'o' + (i === on ? ' on' : '')), d = el('div'), c = cost(o), u = el('u', '', c[0]); d.append(el('b', '', o.n), el('small', '', o.t)); u.append(el('i', c[2] ? 'g' : '', c[1])); b.append(d, u); b.onclick = () => { on = i; paint(); }; b.setAttribute('aria-pressed', i === on); return b; }));
+      if (sp.length) { const row = el('div'), o = all[on]; row.id = 'sps'; all.slice(l.length).forEach((x, j) => { const i = l.length + j, b = el('button', 'sp' + (i === on ? ' on' : ''), C.SPELL[x.spell].n); b.append(el('small', '', call(x.who) + 'の必殺・あと' + r.left + '回')); b.onclick = () => { on = i; paint(); }; row.append(b); }); $('opt').append(row); if (o?.spell) { say(o.who, ''); $('say').lastElementChild.textContent = o.t; } else say(rep.k, rep.text); }
+      const o = all[on], who = o && o.k !== 'wait'; men(who ? o.men : [], who ? o.who : '', k => { o.who = k; paint(); }); $('go').disabled = !o; $('go').textContent = !o ? '指示を選ぶ' : o.spell ? '必殺を使う' : who ? call(o.who) + 'に行かせる' : 'これで行く';
+    }; paint(); $('go').onclick = () => ok(all[on]);
+  });
+}
+async function quiet() { $('go').disabled = true; $('go').textContent = '画面を押すと、早送り'; $('opt').replaceChildren(); men(); }
+async function finish() {
+  const Q = [['残り5km', 'だれで勝負する？'], ['残り1km', 'いつ出る？'], ['残り200m', '最後の一手']]; for (let i = 0; i < 3; i++) {
+    seg = 5; $('ti').textContent = Q[i][0]; $('km').textContent = Q[i][1]; map(); pack(); const d = r.duel; if (i) say(r.hero, i === 1 ? d[0].n + 'の' + (C.SCHOOL[d[0].n].ace || 'エース') + 'が、すぐ横にいます。あっちの脚は…' + mood(r.sch[d[0].n]) + '。' : '残ってるもの、全部出します。'); else say('mori', '監督、最後の5kmです。脚を残した人に、みんなが力を渡します。'); six(i ? d.map(x => x.n) : []);
+    const l = C.cards(r), c = await new Promise(ok => { let on = -1; const paint = () => { $('opt').replaceChildren(...l.map((o, j) => { const b = el('button', 'o' + (j === on ? ' on' : '')), x = el('div'); if (o.who) { const f = img(o.who + '.jpg'); f.style.cssText = 'width:38px;border-radius:50%'; b.append(f); } x.append(el('b', '', o.n), el('small', '', o.t)); b.append(x); b.onclick = () => { on = j; paint(); }; return b; })); $('go').disabled = on < 0; $('go').textContent = on < 0 ? '1つ選ぶ' : i < 2 ? 'これで行く' : 'ゴールへ'; }; men([], r.hero); paint(); $('go').onclick = () => ok(l[on]); });
+    const out = C.final(r, c); busy = true; pack(); quiet();
+    if (i === 0) { log.push(['残り5km', call(r.hero) + 'で勝負に出た']); await cut(r.hero, '託された', out.gave.length ? out.gave.map(call).join('・') + 'が、残りの脚を全部、' + call(r.hero) + 'の前で使った。' : call(r.hero) + '「1人でも、行きます」', '', 'up'); }
+    if (i === 1 && out.said) { await cut('rival', '先に動いた！', out.said + ' ' + (c.k === 'tail' ? call(r.hero) + 'は、後ろから離れない。' : c.k === 'go' ? call(r.hero) + 'も、同時に出た。' : call(r.hero) + 'は、まだ待つ。'), '', 'up', '', COLOR.北稜); }
+    if (i === 2) await cut(r.hero, { kick: '踏み切った！', side: '並んだ！', jump: '差しにいく！' }[c.k], 'ゴールの線が見える。残り200m。もう、だれも声を出していない。', '', C.A(r.hero, 'climb') > C.A(r.hero, 'sprint') ? 'up' : 'low'); busy = false;
+  }
+}
+function end() {
+  const o = r.out, E = $('end'), h = el('h1', '', o.rank), ol = el('ol'), ul = el('ul'), b = el('button', '', 'もう1度走る'); h.append(el('small', '', '位')); b.id = 'again'; b.style.cssText = 'display:block;width:100%;background:#111;color:#fff;font:800 18px/1 var(--disp);padding:16px;text-align:center'; b.onclick = main;
+  o.order.forEach((n, i) => { const li = el('li', n === 'うち' ? 'me' : ''), c = el('i'); c.style.background = COLOR[n]; li.append(el('b', '', n === 'うち' ? o.rank : i + 1 + (i >= o.order.indexOf('うち') ? o.rank - o.order.indexOf('うち') - 1 : 0)), c, n === 'うち' ? 'うち（' + call(o.hero) + '）' : n + (C.SCHOOL[n].ace ? '（' + C.SCHOOL[n].ace + '）' : '')); ol.append(li); }); for (const [i, [a, t]] of log.entries()) { const li = el('li'); li.append(el('b', '', log[i - 1]?.[0] === a ? '' : a), el('span', '', t)); ul.append(li); }
+  E.replaceChildren(el('p', '', o.rank === 1 ? '最初にゴールの線を切ったのは、' + call(o.hero) + 'だった。' : o.rank <= 4 ? call(o.hero) + 'が' + o.rank + '番目に飛びこんだ。全国への切符に、手が届いた。' : call(o.hero) + 'は' + o.rank + '番目。4位まで、あと少しだった。'), h, ol, el('h3', '', 'このレースで起きた事'), ul, b); E.hidden = false; E.scrollTop = 0;
+}
+async function main() {
+  $('end').hidden = true; const seed = +new URLSearchParams(location.search).get('seed'); let z = seed || 0; r = C.start(z ? () => ((z = z * 16807 % 2147483647) - 1) / 2147483646 : Math.random); seg = 0; big = 0; log = []; left = 5; $('line').replaceChildren(); window.shudan = { get r() { return r; }, get busy() { return busy; } };
+  while (!r.step) {
+    seg = r.i; busy = false; head(); map(); pack(); cap(C.COURSE[seg].say);
+    if (C.wake(r)) { quiet(); six(); await wait(1500); log.push([C.COURSE[seg].ti, '三枝が目覚めた']); await cut('ace', '目覚めた', '三枝の呼吸が、静かになった。「孤高の絶頂」を、この登りで使える。', 'spell', 'up'); map(); pack(); }
+    const hide = setTimeout(() => cap(''), 2600), o = await ask(); clearTimeout(hide); if (o.free) { quiet(); await show(C.cast(r, o.spell)); continue; }
+    const was = left; quiet(); busy = true; cap(o.k === 'wait' ? '集団の中で、脚をためる。' : o.spell ? '' : call(o.who) + 'に、監督の声が届いた。'); const ev = C.run(r, o); pack(); await wait(1200); for (const e of ev) if (e.t !== 'alone' || ev.length < 5) await show(e); six(); men(); map(); pack(); await wait(700); cap('');
+  }
+  seg = 5; left = Math.min(left, r.rest); await finish(); end();
+}
+$('app').addEventListener('click', e => { if (skip && !e.target.closest('button:not(:disabled)')) skip(); });
+window.Way.start(() => { if (!r || !$('cut').hidden || !$('end').hidden) return null; const c = C.COURSE[seg], pos = { うち: 0 }; for (const n in r.sch) pos[n] = r.sch[n].x; const f = C.front(r)[0] || C.rivals(r).find(n => r.plan[n] === 'pull') || '北稜'; return { id: seg + c.ti, race: 'x', kind: c.kind, ab: c.ab, season: 'summer', env: '', run: busy, act: 'go', top: f, pos, us: 'うち', color: COLOR, left: KM[seg], alone: C.inn(r).length === 0 }; });
+main();
+}</script></body></html>
