@@ -332,9 +332,9 @@
   };
   /* 地方版の見出し。[見出し, 写真の人]。小さな大会は3位以内だけ載る。x.first=初めて存続を決めた x.top=いちばん働いた人 */
   function news(o, x) {
-    const race = o.name.split('　')[0], who = PEOPLE[x.top || o.ace], n = o.rank, big = o.work.length, ace = PEOPLE[o.ace]; if (!ace || (!big && n > 3)) return null;
+    const race = o.name.split('　')[0], who = PEOPLE[x.top || o.ace], n = o.rank, big = x.big, ace = PEOPLE[o.ace]; if (!ace || (!big && n > 3)) return null;
     const [h, id] = n === 1 ? [race + 'を制す　緑のジャージ、表彰台の真ん中', o.ace] : !big ? [race + 'で' + n + '位　' + ace.call + 'が先頭争い', o.ace] : o.id === 'nat' ? [o.good ? '山あいの学校、全国で' + n + '位' : '全国' + n + '位　山あいの学校が走った夏', o.ace]
-      : o.id === 'pref' && n <= 3 ? ['県' + n + '位　夏の全国へ', o.ace] : x.first ? ['廃部を免れる　' + race + 'で' + n + '位', o.ace] : o.good ? [race + 'で' + n + '位　もう、まぐれではない', o.ace] : o.lack <= 15 ? ['あと' + o.lack + '秒　4位に届かず', o.ace] : [n + '位　' + (x.grade(x.top) || '') + '年の' + who.call + 'が光る', x.top];
+      : o.id === 'pref' && n <= 3 ? ['県' + n + '位　夏の全国へ', o.ace] : x.first ? ['廃部を免れる　' + race + 'で' + n + '位', o.ace] : o.good ? [race + 'で' + n + '位　もう、まぐれではない', o.ace] : o.lack <= 15 ? ['あと' + o.lack + '秒　' + x.goal + '位に届かず', o.ace] : [n + '位　' + (x.grade(x.top) || '') + '年の' + who.call + 'が光る', x.top];
     return { id, h };
   }
   return { news, HUM, STOPS, ECHO, RIDE, DAYS, SHOUT, CARD, TALK, GRAD, GIVEN, NOGRAD, PEOPLE, TEAM, INTRO, MAIN, SMALL, QUIT, RETIRE, LASTRUN, END, LINES };
