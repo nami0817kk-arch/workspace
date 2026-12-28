@@ -78,13 +78,17 @@
     if (s.wind) { f.strokeStyle = '#ffffffb0'; f.lineWidth = 2; for (let k = 0; k < 5; k++) { const p = (T * .55 + rnd(k)) % 1, x = W + 60 - p * (W + 240), y = 110 + rnd(k + 2) * (H - 190); f.beginPath(); f.moveTo(x + 90, y); f.bezierCurveTo(x + 50, y - 9, x + 30, y + 8, x, y); f.arc(x, y - 6, 6, 1.5, 5.2); f.stroke(); } }
     if (flash > 0) { const p = 1 - flash, x = -W * .5 + p * p * W * 1.9, k = H * .28; for (const [d, c] of [[-46, '#ff8a1e'], [-20, '#fff'], [0, INK]]) { f.fillStyle = c; f.beginPath(); f.moveTo(x + d + k, 0); f.lineTo(W * 3, 0); f.lineTo(W * 3, H); f.lineTo(x + d, H); f.fill(); } } // 区間の変わり目は、斜めの幕
   }
+  /* 冬は景色の色を抜いて白く。走る人には掛けない */
+  function chill() {
+    g.save(); for (const [op, c] of [['saturation', '#808080a0'], ['source-over', '#eaf2f84d']]) { g.globalCompositeOperation = op; g.fillStyle = c; g.fillRect(-W, -H, W * 3, H * 3); } g.restore();
+  }
   function frame(dt) {
     const s = look(); if (!s) return; const a = document.getElementById('way'), b = document.getElementById('near'), w = a.clientWidth, h = a.clientHeight; if (!w || !h) return; const d = Math.min(2, devicePixelRatio || 1);
     if (w !== W || h !== H || d !== D || a.width !== Math.round(w * d)) { W = w; H = h; D = d; for (const c of [a, b]) { c.width = Math.round(w * d); c.height = Math.round(h * d); } } g = a.getContext('2d'); f = b.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); f.setTransform(D, 0, 0, D, 0, 0);
     if (s.id !== kind) { if (kind) flash = 1; kind = s.id; } if (s.race !== at.race) { at = { race: s.race }; dye = {}; } flash = Math.max(0, flash - dt * 1.9); T += dt;
     v += ((s.run ? { go: 820, save: 470 }[s.act] || 640 : 230) * ({ climb: .68, tech: 1.3 }[s.ab] || 1) - v) * Math.min(1, dt * 3); cam += v * dt; ang += (({ climb: -.105, tech: .105 }[s.ab] || 0) - ang) * Math.min(1, dt * 4);
     { const x = Math.max(0, Math.min(1, (H - 300) / 160)); const q = Math.max(0, Math.min(1, (300 - H) / 110)); ROAD = 92 + x * 46 - q * 34; LANE = 38 + x * 34 - q * 24; } const K = KIND[s.kind], R = H - ROAD; far(K, s, R); if (s.env === 'rain' || s.env === 'fog') { g.fillStyle = s.env === 'rain' ? '#7d8e9ca0' : '#dfe6eab0'; g.fillRect(0, 0, W, H); }
-    g.save(); g.translate(W / 2, H - LANE); g.rotate(ang); g.translate(-W / 2, LANE - H); side(K, s, R); road(K, s, R); const { race, ...x } = at; at = x; foes(s, dt); at.race = race; g.restore(); front(K, s); const e = document.getElementById('pack').style; e.transform = `rotate(${ang}rad)`; e.bottom = LANE - 8 + 'px';
+    g.save(); g.translate(W / 2, H - LANE); g.rotate(ang); g.translate(-W / 2, LANE - H); side(K, s, R); road(K, s, R); if (s.season === 'winter') chill(); const { race, ...x } = at; at = x; foes(s, dt); at.race = race; g.restore(); front(K, s); const e = document.getElementById('pack').style; e.transform = `rotate(${ang}rad)`; e.bottom = LANE - 8 + 'px';
   }
   let last = 0; const loop = t => { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; try { frame(dt); } catch (e) { if (!busy) console.error(e); busy = true; } requestAnimationFrame(loop); };
   root.Way = { start(fn) { look = fn; load().then(() => requestAnimationFrame(loop)); }, frame };
