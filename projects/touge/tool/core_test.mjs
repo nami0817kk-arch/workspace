@@ -286,3 +286,9 @@ test('毎年かわる大会：コースと相手のエース', () => {
   for (let i = 0; i < 300; i++) { const old = s.ways; C.scouts(s, g); s.ways = s.plan; const l = Object.values(s.ways); for (const id in s.ways) { assert.notEqual(s.ways[id], old[id]); const D = C.course(s, id), pre = C.survey(s, id, g); assert(D.at && D.text && R.FINAL[D.end]); assert.equal(pre.beats[5].end, D.end); assert.equal(pre.power.reduce((a, f) => f.p > a.p ? f : a).name, D.foe.school); } for (const w of l) assert(l.filter(x => x === w).length < 3); }
   s.ways.pref = 'sprint'; const r = C.start(s, 'pref', C.lineup(s, 'pref'), g); ride(s, r, 'wise', g); const o = C.finish(s, r, g), v = s.vs.kiryu; assert.equal(r.segs.at(-1).ab, 'sprint'); assert.equal(v.w + v.l, 1); assert.equal(o.won, v.w === 1);
 });
+
+test('大会のあとのひと言は全員3つ、合宿の様子は2つずつある', () => {
+  for (const x of [...Object.values(T.PEOPLE).filter(x => x.gift), ...Object.values(T.NATURE)]) for (const k of ['win', 'lose']) assert.equal(new Set(x[k]).size, 3);
+  for (const c of Object.values(T.CAMP)) for (const k of [...Object.keys(C.AB), 'rest']) assert.equal(new Set(c[k]).size, 2, k);
+  assert.equal(T.BENCH.length, 3);
+});
