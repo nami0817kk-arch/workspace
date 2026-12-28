@@ -156,7 +156,8 @@ void main() {
     // 打ち方の良し悪しは、1年目の順位では0.7%しか違わず、偶然に埋もれる（9600年で確かめた）。勝率で比べる
     expect(rate['考えて選ぶ'], greaterThan(rate['作戦だけ適当']!), reason: '打ち方を考えても勝てない');
     for (final other in ways.keys.where((k) => k != '考えて選ぶ' && k != '作戦だけ適当')) {
-      expect(level['考えて選ぶ'], lessThan(level[other]!), reason: '「$other」が一番良い手になっている');
+      // 800年ずつでは2%ほど偶然でぶれるので、その分は同じとみなす。一生での差は career_test が見る
+      expect(level['考えて選ぶ'], lessThan(level[other]! * 1.02), reason: '「$other」が一番良い手になっている');
     }
   });
 
