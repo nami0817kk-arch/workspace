@@ -1,4 +1,4 @@
-# クアドリリオンゲーム — App Store の掲載文（1.3.0 で見直し）
+# クアドリリオンゲーム — App Store の掲載文（1.4.0 で見直し）
 
 App Store Connect に貼る文面。欄ごとに区切ってある。★・■・— などの記号は弾かれたことがあるので使わない（見出しは【】と [ ]、箇条は「・」と「-」）。
 
@@ -28,7 +28,7 @@ App Store Connect に貼る文面。欄ごとに区切ってある。★・■�
 ・現場の人が足りないと、せっかくの投資も空回りする
 
 【人と社長】
-・社員を雇い、育て、任せる。右腕となる仲間の忠誠心にも気を配る
+・社員を雇い、育て、任せる。部下の忠誠心にも気を配る
 ・社長は銀行、業界、投資家、政界、海外に人脈を広げ、会社の外から道を開く
 
 【株と買収】
@@ -48,14 +48,15 @@ App Store Connect に貼る文面。欄ごとに区切ってある。★・■�
 ・最初の6か月は広告なし。そのあとは3か月ごとの決算のあとに広告が出ます。「広告を消す」を買うと出なくなります
 ・動画を見ると、その月の社長の時間が増えます（見るかは自由）
 ・「セーブを増やす」で保存の枠が1つから3つになります
+・「右腕の紹介状」（使うとなくなる商品）で、得意分野・特性・名前・顔を自分で決めた右腕を1人迎えられます。買わなくても最後まで遊べます
 
 ### キーワード（100文字まで。名前と下の一行にある言葉は入れない）
 シミュ,ビジネス,投資,M&A,起業家,経営者,企業,上場,時価総額,財閥,お金持ち,億万長者,大富豪,成り上がり,経済,商売,お店,店長,工場,タイクーン,戦略,CEO,オフライン,一人用
 
 ### このバージョンの新機能
-・「おすすめの設定ですぐ始める」を足しました。初めての方は1回押すだけで会社を立ち上げられます
-・動画で社長の時間を増やすボタンは、時間が足りないときだけ出るようにしました
-・文字を大きくしているときに、はじめの案内が読めなくなることがあったのを直しました
+・「右腕の紹介状」を足しました。得意分野・特性・名前・顔を自分で決めた右腕を、会社に迎えられます
+・右腕は定年まで辞めません。会社を終えても、次の会社でもう一度迎えられます
+・人物を作ってみるだけなら無料です。「人」の画面からどうぞ
 
 ## 英語（U.S.）
 
@@ -83,7 +84,7 @@ Quadrillion Game is a business simulation where every turn is one month. Your go
 - Without enough people on the ground, even big investments go to waste
 
 [People and the President]
-- Hire, train and delegate. Keep an eye on your right-hand partner's loyalty
+- Hire, train and delegate. Keep an eye on your managers' loyalty
 - As President, build connections with banks, industry, investors, politics and overseas
 
 [Shares and M&A]
@@ -103,14 +104,19 @@ Quadrillion Game is a business simulation where every turn is one month. Your go
 - No ads for the first 6 months. After that, an ad appears after each quarterly report. Buy "Remove Ads" to turn them off
 - Watch an optional video to get extra President's time for the month
 - "Extra Save Slots" raises your save slots from 1 to 3
+- "Right-hand letter" (consumable) brings in one employee whose specialty, traits, name and face you choose. It is optional: you can play to the end without it
 
 ### Keywords (100 bytes)
 business,tycoon,management,simulation,company,ceo,stocks,merger,startup,empire,idle,strategy
 
 ### What's New
-- New Quick Start: launch your first company with a single tap
-- The optional video for extra CEO hours now appears only when you are running out of time
-- Fixed the beginner guide being cut off with larger text sizes
+- New: Right-hand letter. Bring in a right hand whose specialty, traits, name and face you choose
+- A right hand stays until retirement, and can rejoin you when you start a new company
+- Designing a person is free. Find it on the People screen
+
+## 審査メモ（1.4.0 で変える段落だけ。ほかの段落は 1.3.0 のまま）
+
+In-app purchases: "Remove Ads" (non-consumable) removes the full-screen ads; "Extra Save Slots" (non-consumable) raises save slots from 1 to 3. Both are in Settings (gear icon), together with "Restore Purchases", the Privacy Policy and Support (including reporting an inappropriate ad). New in 1.4.0: "Right-hand letter" (consumable, 1 or 3 letters). Open the People tab, tap "Right-hand letter", choose a specialty, traits, a name and a face (free), then tap "Welcome this person (1 letter)"; the purchase screen opens if there are no letters. One letter brings in exactly the employee the player designed; there is no random element. Before release, ads may not fill; purchases can be tested in the sandbox.
 
 ## URL
 
