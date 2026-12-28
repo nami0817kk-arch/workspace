@@ -138,11 +138,19 @@ const _days = {6: 2, 7: 3, 8: 3};
 /// 大会に出る、自分と相手のほかの人数。
 const crowd = 98;
 
-/// 2代目からの、1代目とちがうコース（年 → コースの番号）。県予選は竹林、夏の全国はひまわり、最終テストは滝の谷、日本一は火山。
-const heirCourses = {6: 11, 8: 10, 9: 13, 11: 12};
+/// 2代目からの30歳と38歳のコースは、1代目より少し難しい。その分、ほかの選手を弱くする。
+const heirField = {11: .3, 12: .3};
+
+/// 2代目からの、1代目とちがうコース（年 → コースの番号）。偶数の代と奇数の代で入れ替わる。無い年は `years` のまま。
+/// 偶数：県予選 五重の塔、夏の全国 ラベンダー、最終テスト 滝の谷、日本一 火山、世界 古城、最終戦 氷河。
+/// 奇数：竹林、ひまわり、赤い岩、紅葉の山、砂漠（最終戦は雪の山のまま）。
+const heirCourses = [
+  {6: 15, 8: 14, 9: 13, 11: 12, 12: 16, 13: 17},
+  {6: 11, 8: 10, 9: 18, 11: 2, 12: 19},
+];
 
 /// コースごとの、ものをいう力（[placeNames] と同じ並び）。
-const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight];
+const suits = [Power.spin, Power.pow, Power.tight, Power.spin, Power.pow, Power.tight, Power.tight, Power.spin, Power.pow, Power.spin, Power.pow, Power.tight, Power.pow, Power.tight, Power.spin, Power.tight, Power.spin, Power.tight, Power.pow, Power.pow];
 
 /// 作戦（[Power] の番号）ごとの、1日の打数のばらつき。
 const _swing = [2.4, 1.6, 1.9];
@@ -355,7 +363,7 @@ class Life {
   Year get now => years[year];
 
   /// 今年のコース（コースの番号と、打つ3ホール）。
-  int get course => (gen > 1 ? heirCourses[year] : null) ?? now.holes.first ~/ 3;
+  int get course => (gen > 1 ? heirCourses[gen % 2][year] : null) ?? now.holes.first ~/ 3;
   List<int> get holes => [for (var i = 0; i < 3; i++) course * 3 + i];
 
   /// 次に通る年。引退の大会なら null。
@@ -615,7 +623,7 @@ class Life {
         'skyText': [skyTexts[now.sky]!.$1, skyTexts[now.sky]!.$2],
         'rivals': [
           if (now.field case final f?)
-            for (final (i, n) in rivals.indexed) {'name': n, 's': f + (pack.isEmpty || pack[i] < 6 ? .15 * (pack.isEmpty ? i : pack[i]) - _shift(fieldHeat) : .8), if (start.isNotEmpty) 'start': start[i + 2]},
+            for (final (i, n) in rivals.indexed) {'name': n, 's': f + (gen > 1 ? heirField[year] ?? 0 : 0) + (pack.isEmpty || pack[i] < 6 ? .15 * (pack.isEmpty ? i : pack[i]) - _shift(fieldHeat) : .8), if (start.isNotEmpty) 'start': start[i + 2]},
         ],
         'start': start.isEmpty ? null : start.take(2).toList(),
         'cut': cut,

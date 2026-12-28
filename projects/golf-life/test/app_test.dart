@@ -266,8 +266,11 @@ void main() {
     final heir = Life(family: 'a', given: 'b', female: false)..gen = 2;
     final later = of(heir);
     expect(later.toSet(), hasLength(later.length));
-    expect({...first, ...later}, hasLength(placeNames.length));
-    expect((heir..year = 6).holes, [33, 34, 35]);
+    final third = of(Life(family: 'a', given: 'b', female: false)..gen = 3);
+    expect(third.toSet(), hasLength(third.length));
+    expect({...first, ...later, ...third}, hasLength(placeNames.length));
+    expect((heir..year = 6).holes, [45, 46, 47]);
+    expect(sceneText(heir..year = 8), contains(placeNames[14]));
     final ages = [for (final y in route) years[y].age];
     expect(ages, [...ages]..sort());
     expect(ages.first, 16);
