@@ -122,9 +122,8 @@ void main() {
     await tap(find.text('試合をする'));
     expect(calls.where((c) => c.startsWith('stage.open')).single, contains('"style":"${s.opponent.player.style.name}"'));
     expect(shown(), isNot('stage.stop()'));
-    for (var i = 0; i < 60 && find.text('大会へ戻る').evaluate().isEmpty; i++) {
-      final skip = find.text('勝負どころまで進める');
-      await tap(skip.evaluate().isNotEmpty ? skip : find.byType(NextButton));
+    for (var i = 0; i < 400 && find.text('大会へ戻る').evaluate().isEmpty; i++) {
+      await tap([for (final l in ['続ける', '勝負をかける', 'このままいく', '決めどころへ']) find.text(l)].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton));
     }
     expect(calls.where((c) => c.startsWith('stage.point')), isNotEmpty);
     await tap(find.text('大会へ戻る'));

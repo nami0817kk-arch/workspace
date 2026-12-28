@@ -405,11 +405,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 1200));
         await snap('${name}0');
         await press(find.byType(NextButton));
-        for (var i = 0; i < 9; i++) {
+        for (var i = 0; i < 5; i++) {
           await tester.pump(const Duration(milliseconds: 420));
         }
         await snap('${name}1');
-        final skip = find.text(tr('次の決めどころへ', 'To the next decision')), stay = find.text(tr('このままいく', 'Stay the course'));
+        final skip = find.text(tr('決めどころへ', 'Next decision')), stay = find.text(tr('このままいく', 'Stay the course'));
         var asked = false, benched = false;
         while (m.winner == null) {
           if (stay.evaluate().isNotEmpty) {

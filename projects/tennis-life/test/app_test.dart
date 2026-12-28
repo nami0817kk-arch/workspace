@@ -62,7 +62,7 @@ Future<void> playYear(WidgetTester tester, {required bool en, required Size size
     final s = kept!;
     if (find.byType(MatchScreen).evaluate().isNotEmpty) {
       final back = t('大会へ戻る', 'Back to the event'), go = t('続ける', 'Continue');
-      final skip = t('次の決めどころへ', 'To the next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
+      final skip = t('決めどころへ', 'Next decision'), dare = t('勝負をかける', 'Go for it'), stay = t('このままいく', 'Stay the course');
       final next = [back, go, skip, dare, stay].where((f) => f.evaluate().isNotEmpty).firstOrNull ?? find.byType(NextButton);
       // 作戦を替えてからコートへ
       final plan = find.byKey(ValueKey(Scheme.values[i % 5]));

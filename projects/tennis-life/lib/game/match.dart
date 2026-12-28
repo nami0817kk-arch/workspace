@@ -160,7 +160,7 @@ class TennisMatch {
   final Map<Ability, int> _lostOn = {};
   List<Ability> get lostOn => (_lostOn.keys.toList()..sort((a, b) => _lostOn[b]! - _lostOn[a]!)).take(3).toList();
 
-  int _momentsInSet = 0, _gamesSinceMoment = 2, _lostInRow = 0;
+  int _momentsInSet = 0, _gamesSinceMoment = 1, _lostInRow = 0;
 
   T _any<T>(List<T> of) => of[_rng.nextInt(of.length)];
 
@@ -257,7 +257,7 @@ class TennisMatch {
   static const _gain = .055;
 
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分。
-  static const _weight = .52, _lift = .007;
+  static const _weight = .52, _lift = .002;
 
   /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
@@ -425,10 +425,10 @@ class TennisMatch {
     bench = false;
     final hits = skills.fold(0, (a, k) => a + k.step);
     while (winner == null) {
-      _point(_rng.nextDouble() < (_base() + _par + hits * .0008).clamp(.15, .85) ? Side.me : Side.foe);
+      _point(_rng.nextDouble() < (_base() + _par + hits * .0002).clamp(.15, .85) ? Side.me : Side.foe);
     }
     for (var i = 0; i < 3; i++) {
-      final a = _any(Ability.values);
+      final a = _any(Shot.values).mine;
       _lostOn[a] = (_lostOn[a] ?? 0) + 1;
     }
     for (final h in opponent.habits) {
@@ -437,7 +437,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0205;
+  static const _par = .0215;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {

@@ -282,7 +282,7 @@ class _MatchScreenState extends State<MatchScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: _phase != _Phase.play,
-                onTap: _phase == _Phase.play ? () => _stage.finish(_result!.won) : _phase == _Phase.run && _point != null ? () => _stage.finish(_point!.won) : () {},
+                onTap: _phase == _Phase.play ? () => _stage.finish(_result!.won) : _phase == _Phase.run && _point != null ? _stage.skip : () {},
               ),
             ),
           ),
@@ -360,7 +360,7 @@ class _MatchScreenState extends State<MatchScreen> {
       );
 
   List<Widget> _askPanel(Moment m) => [
-        Text('${m.title}', style: bold(26, Colors.white).copyWith(height: 1.2)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('${m.title}', style: bold(26, Colors.white).copyWith(height: 1.2))),
         const SizedBox(height: 4),
         Text(
             m.shot == null
@@ -409,7 +409,10 @@ class _MatchScreenState extends State<MatchScreen> {
   List<Widget> _runPanel() => [
         SizedBox(
           height: 178,
-          child: ClipRect(
+          // 古い行は下へ消えていく
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.75, 1], colors: [Colors.white, Color(0x00ffffff)]).createShader(r),
             child: OverflowBox(
               alignment: Alignment.topCenter,
               maxHeight: double.infinity,
@@ -425,14 +428,14 @@ class _MatchScreenState extends State<MatchScreen> {
         const SizedBox(height: 4),
         Row(children: [
           Expanded(child: SideButton(tr('手を替える', 'Change tactics'), _change, color: Colors.white)),
-          Expanded(child: SideButton(tr('次の決めどころへ', 'To the next decision'), _skip, color: sunColor)),
+          Expanded(child: SideButton(tr('決めどころへ', 'Next decision'), _skip, color: sunColor)),
         ]),
       ];
 }
 
 String _tacticText(Tactic t) => tr(
-    '${t.scheme.label}・${t.aim.label}ねらい／サーブ ${serveNames[t.serve]}／リターン ${returnNames[t.ret]}',
-    '${t.scheme.label}, ${t.aim.label} / Serve: ${serveNames[t.serve]} / Return: ${returnNames[t.ret]}');
+    ['${t.scheme.label}・${t.aim.label}ねらい', if (t.serve != 1) 'サーブは${serveNames[t.serve]}', if (t.ret != 1) 'リターンは${returnNames[t.ret]}'].join('／'),
+    ['${t.scheme.label}, ${t.aim.label}', if (t.serve != 1) 'Serve: ${serveNames[t.serve]}', if (t.ret != 1) 'Return: ${returnNames[t.ret]}'].join(' / '));
 
 /// 流れてくる1行。[won] が無いものは、点ではない知らせ。
 class _Line {
