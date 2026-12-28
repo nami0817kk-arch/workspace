@@ -292,3 +292,9 @@ test('大会のあとのひと言は全員3つ、合宿の様子は2つずつあ
   for (const c of Object.values(T.CAMP)) for (const k of [...Object.keys(C.AB), 'rest']) assert.equal(new Set(c[k]).size, 2, k);
   assert.equal(T.BENCH.length, 3);
 });
+
+test('毎年また起きる小さな話は、だれがいる年でも全員に効き、毎年どれかが出る', () => {
+  const l = T.SMALL.filter(e => !e.need); for (const e of l) for (const o of e.opts) for (const k of ['t', 'm', 'f', 'x', 'b']) assert(!o.fx[k], e.id);
+  for (let y = 1; y < 9; y++) assert.equal(l.filter(e => e.if({ y, t: 10, team: Array(9).fill({ fatigue: 60, hurt: 1 }), results: [{ good: 1 }] })).length, 4, y);
+  const s = C.newGame('青木', 'climb', () => .5); s.t = 10; for (const x of s.team) x.fatigue = 60; C.settle(s, T.SMALL.find(e => e.id === 'tired2'), T.SMALL.find(e => e.id === 'tired2').opts[0]); assert(s.team.every(x => x.fatigue === 46));
+});
