@@ -1,4 +1,8 @@
-# 七国の玉座（仮題。アプリの登録は塔の意志のもの）
+# 一人の兵士（仮題。アプリの登録は塔の意志・七国の玉座のもの）
+
+**2026-12-28 から中身を「一人の兵士」（立体の戦場で戦うゲーム）に替えた。** 正は `game-assets/shichikoku/heishi/`。
+`python app.py <この場所>/assets/game/heishi.html` で28本を1枚の HTML にまとめて写し、`python apptest.py` で保存・再開・一時停止・振動を確かめる。
+保存の鍵は `heishi-2`・`heishi-rec`・`heishi-hard`・`heishi-blood`。縦でも横でも遊べる。下の説明のうち `ou/`・`kuni/`・`shichi-save`・横画面だけ、は前の版の話。
 
 春秋戦国の国取りゲームの試作を、iPhone で遊ぶための入れ物アプリ。
 ゲーム本体は HTML で、Flutter 側は全画面の WebView で開くだけ。

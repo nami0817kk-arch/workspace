@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>七国の玉座</string>
+	<string>一人の兵士</string>
 	<!-- 標準の HTTPS 以外の暗号は使っていない（TestFlight・提出のたびに輸出規制の質問に答えずに済む） -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
@@ -58,6 +58,7 @@
 	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
+		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>

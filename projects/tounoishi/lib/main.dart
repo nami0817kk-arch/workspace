@@ -1,7 +1,7 @@
-// 七国の玉座（仮題）を iPhone で遊ぶための入れ物。アプリの登録は塔の意志のものを借りている。
+// 一人の兵士（仮題。七国の玉座の作り替え）を iPhone で遊ぶための入れ物。アプリの登録は塔の意志のものを借りている。
 //
-// ゲーム本体は HTML（assets/game/shichikoku.html）で、ここではそれを全画面の
-// WebView で開くだけ。正は game-assets/shichikoku/ou/ にあり、build.py で作って assets へ写す。
+// ゲーム本体は HTML（assets/game/heishi.html）で、ここではそれを全画面の
+// WebView で開くだけ。正は game-assets/shichikoku/heishi/ にあり、app.py で作って assets へ写す。
 //
 // 保存: ゲームは localStorage にも書くが、WebView のファイル読み込みでは消えることが
 // あるので、TouStore という窓口で同じ値をアプリ側（shared_preferences）にも渡してもらう。
@@ -24,7 +24,7 @@ import 'monetization/monetization.dart';
 import 'monetization/purchase_service.dart';
 
 /// 同梱したゲームの HTML の場所。テストからも参照する。
-const gameAsset = 'assets/game/shichikoku.html';
+const gameAsset = 'assets/game/heishi.html';
 
 /// WebView の中で開かず、外のブラウザに渡すリンクか（http/https。同梱の HTML は file: なので当たらない）。
 bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith('http://');
@@ -33,11 +33,14 @@ bool isExternalLink(String url) => url.startsWith('https://') || url.startsWith(
 const pauseJs = 'window.__pause ? window.__pause() : (window.__saveNow && window.__saveNow())';
 
 /// ゲームが保存する値の名前。
-const storeKeys = ['shichi-save'];
+const storeKeys = ['heishi-2', 'heishi-rec', 'heishi-hard', 'heishi-blood'];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  // 縦でも横でも遊べる。戦の途中で下の棒（ホームへ戻る印）に触れないよう、隠しておく
+  await SystemChrome.setPreferredOrientations(
+      [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight, DeviceOrientation.portraitUp]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final prefs = await SharedPreferences.getInstance();
   final money = Monetization(prefs, ads: createAdService(), store: createPurchaseService());
   // 広告SDKとストアの準備は待たずに画面を出す（読み込みは裏で続く）
@@ -54,7 +57,7 @@ class TouNoIshiApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '七国の玉座',
+      title: '一人の兵士',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8A4B1C))),
       home: GameScreen(money: money),
@@ -109,7 +112,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     widget.money.addListener(_onMoney);
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFFEFECE4))
+      ..setBackgroundColor(const Color(0xFF2A2016))
       ..addJavaScriptChannel('TouStore', onMessageReceived: (msg) => _store(msg.message))
       ..addJavaScriptChannel('TouApp', onMessageReceived: (msg) => unawaited(_bridge.handle(msg.message)))
       ..setNavigationDelegate(NavigationDelegate(
@@ -170,7 +173,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEFECE4),
+      backgroundColor: const Color(0xFF2A2016),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),

@@ -1,5 +1,5 @@
 name: tounoishi
-description: "七国の玉座（仮題） — 国取りゲームの試作を WebView で動かす入れ物"
+description: "一人の兵士（仮題） — 立体の戦場で戦うゲームの試作を WebView で動かす入れ物"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 0.7.82+107
+version: 0.8.0+108
 
 environment:
   sdk: ^3.13.2
@@ -64,7 +64,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/game/shichikoku.html
+    - assets/game/heishi.html
 
   # To add assets to your application, add an assets section, like this:
   # assets:

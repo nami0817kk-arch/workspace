@@ -10,7 +10,7 @@ void main() {
     expect(f.existsSync(), isTrue, reason: '$gameAsset が無い');
     final html = f.readAsStringSync();
     expect(html, contains('<meta charset="utf-8">'));
-    expect(html, contains('七国の玉座'));
+    expect(html, contains('一人の兵士'));
   });
 
   test('ゲームがアプリへの保存の窓口と起動時の受け口を持っている', () {
@@ -25,15 +25,15 @@ void main() {
   });
 
   test('保存の知らせを読み解く', () {
-    final r = parseStoreMessage('{"k":"shichi-save","v":"abc"}');
-    expect(r?.key, 'shichi-save');
+    final r = parseStoreMessage('{"k":"heishi-2","v":"abc"}');
+    expect(r?.key, 'heishi-2');
     expect(r?.value, 'abc');
-    final del = parseStoreMessage('{"k":"shichi-save","v":null}');
-    expect(del?.key, 'shichi-save');
+    final del = parseStoreMessage('{"k":"heishi-2","v":null}');
+    expect(del?.key, 'heishi-2');
     expect(del?.value, isNull);
     expect(parseStoreMessage('{"k":"other","v":"x"}'), isNull);
     expect(parseStoreMessage('こわれた文字'), isNull);
-    expect(parseStoreMessage('{"k":"shichi-save","v":3}'), isNull);
+    expect(parseStoreMessage('{"k":"heishi-2","v":3}'), isNull);
   });
 
   test('前のゲーム（塔の意志）を同梱していない', () {
