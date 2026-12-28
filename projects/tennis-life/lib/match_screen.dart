@@ -410,7 +410,7 @@ class _MatchScreenState extends State<MatchScreen> {
         SizedBox(
           height: 178,
           // 古い行は下へ消えていく
-          child: ShaderMask(
+          child: ClipRect(child: ShaderMask(
             blendMode: BlendMode.dstIn,
             shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [.75, 1], colors: [Colors.white, Color(0x00ffffff)]).createShader(r),
             child: OverflowBox(
@@ -421,7 +421,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 for (final (i, l) in _log.take(7).indexed) _LogRow(l, first: i == 0),
               ]),
             ),
-          ),
+          )),
         ),
         const SizedBox(height: 8),
         Text(_tacticText(_m.my), style: const TextStyle(fontSize: 14, height: 1.4, color: _softColor)),
