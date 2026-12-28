@@ -29,12 +29,12 @@ enum Scheme {
   /// これに強い2つ。
   List<Scheme> get beaters => [for (final s in values) if (s.beats.contains(this)) s];
 
-  /// 12歳の始めから使える2つ。残りは練習で覚える。
+  /// 12歳の始めから使える2つ。残りは練習で覚える。2つ合わせても5つのうち3つにしか勝てない組にして、覚える意味を残す。
   static List<Scheme> first(Style s) => switch (s) {
-        Style.power => const [attack, counter],
-        Style.grinder => const [grind, counter],
-        Style.net => const [net, mix],
-        Style.allRound => const [counter, mix],
+        Style.power => const [attack, grind],
+        Style.grinder => const [grind, mix],
+        Style.net => const [net, attack],
+        Style.allRound => const [counter, net],
       };
 
   /// 相手がこれをしているときの見え方。

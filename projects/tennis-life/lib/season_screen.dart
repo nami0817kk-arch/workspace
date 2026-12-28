@@ -1065,7 +1065,7 @@ class _SeasonScreenState extends State<SeasonScreen> {
                             : tr('まず1つ選ぶ', 'Pick one first'),
                 gold: p == null,
                 onTap: () => setState(() {
-                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : Practice.forehand);
+                  _looking = p ?? (s.load == Load.limit ? Practice.rest : s.flaw != null ? Practice.flaw : s.wanted != null ? Practice.teaching(s.wanted!.$2) : Practice.forehand);
                   _place = _Place.practice;
                 }),
               ),
@@ -1273,7 +1273,9 @@ class _SeasonScreenState extends State<SeasonScreen> {
                   ? tr('試合の手「${c.label}」は、もう得意', 'Game plan: ${c.label} (mastered)')
                   : s.knows(c)
                       ? tr('試合の手「${c.label}」が得意になるまで：${_near(s.craftNear(c))}', 'Mastering ${c.label}: ${_near(s.craftNear(c))}')
-                      : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
+                      : s.wanted?.$2 == c
+                          ? tr('前に負けた「${s.wanted!.$1.label}」に勝てる手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}, the answer to the ${s.wanted!.$1.label} that beat you: ${_near(s.craftNear(c))}')
+                          : tr('試合の手「${c.label}」を覚えるまで：${_near(s.craftNear(c))}', 'Learning ${c.label}: ${_near(s.craftNear(c))}'),
               style: bold(14, s.knows(c) ? Colors.white : sunColor).copyWith(height: 1.45)),
         if (_sense(s, p) case (final t, final good)?) Text(t, style: bold(14, good ? const Color(0xff8fe0ff) : const Color(0xffffa58c)).copyWith(height: 1.45)),
         const SizedBox(height: 10),

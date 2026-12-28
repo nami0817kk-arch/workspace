@@ -215,6 +215,17 @@ class TennisMatch {
   /// この試合で半分より多く使った組み立て。
   Scheme? get main => Scheme.values.where((s) => (count[s]?.$1 ?? 0) * 2 > _points).firstOrNull;
 
+  /// 相手の組み立てごとの、失った点。
+  final Map<Scheme, int> _hurt = {};
+
+  /// 負けた試合で、いちばん点を失った相手の組み立てと、それに勝つために覚えたい手。もう持っていれば null。
+  (Scheme, Scheme)? get missing {
+    if (winner != Side.foe || _hurt.isEmpty) return null;
+    final top = _hurt.keys.reduce((a, b) => _hurt[b]! > _hurt[a]! ? b : a);
+    if (open.any(top.beaters.contains)) return null;
+    return (top, top.beaters.reduce((a, b) => fitOf(b) > fitOf(a) ? b : a));
+  }
+
   /// 手帳に残すこと。よく使った中で、いちばん点を取れた組み立て。
   Note? get lesson {
     final tried = [for (final s in Scheme.values) if (count[s] case (final n, final w) when n >= 8) (s, n, w)];
@@ -447,6 +458,7 @@ class TennisMatch {
     tick(p.server == Side.me ? ('serve', my.serve) : ('ret', my.ret));
     if (p.why == Why.scheme) p.won ? readWon++ : readLost++;
     if (!p.won) {
+      _hurt[foePlan] = (_hurt[foePlan] ?? 0) + 1;
       final a = switch (p.why) {
         Why.fault || Why.serve => Ability.serve,
         Why.ret || Why.ace => Ability.returning,

@@ -39,7 +39,9 @@ class _RadarPainter extends CustomPainter {
     final c = size.center(Offset.zero), r = size.width * .33;
     Offset at(int i, double v) => c + Offset.fromDirection(i / 8 * 2 * pi - pi / 2, r * v);
     void shape(double Function(int) v, Paint p) => canvas.drawPath(Path()..addPolygon([for (var i = 0; i < 8; i++) at(i, v(i))], true), p);
-    double of(num v) => ((v - 30) / 65).clamp(.05, 1.15);
+    // 子どもの頃は力が小さいので、目盛りの底を下げて形が見えるようにする
+    final low = (values.reduce(max) - 50).clamp(5, 30);
+    double of(num v) => ((v - low) / 65).clamp(.05, 1.15);
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..color = const Color(0x4dffffff);
