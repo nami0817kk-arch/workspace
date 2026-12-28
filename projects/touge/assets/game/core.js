@@ -294,8 +294,10 @@
       const g = P.gift.find(b => !m.found.includes(b) && MENU[k].w[b] >= .5); if (g && m.did[k] >= 9) { m.found.push(g); out.found.push({ id: m.id, b: g }); }
       const risk = danger(m, m.fatigue) * f; if (risk && rng() < risk) m.ache = 1; // 次に「痛めかけ」の札が立つ
     }
+    /* 道で会った卒業生が、自分の持っていた特性のコツを1人に教える（後輩が先） */
+    if (s.day.who) { const l = s.left.find(x => x.id === s.day.who).tr.map(k => K.GOLD[k]?.of || k).filter(k => K.BLUE[k]).flatMap(k => s.team.filter(m => !m.hurt && !owns(m, k)).map(m => [m, k])), low = Math.min(...l.map(x => x[0].grade)), c = l.filter(x => x[0].grade === low); if (c.length) { const [m, k] = pickOf(rng, c); out.tip = { ...tip(s, m.id, k), from: s.day.who, met: 1 }; } }
     /* 2人組で1か月練習すると、相手の特性のコツを1つつかむ（後輩が先） */
-    if (pr && s.p > 5) { const [a, b] = pr.map(id => by(s, id)).sort((x, y) => x.grade - y.grade), l = [[a, b], [b, a]].map(([x, y]) => y.tr.map(k => K.GOLD[k]?.of || k).filter(k => K.BLUE[k] && !owns(x, k)).map(k => [x.id, k, y.id])), c = l[0].length ? l[0] : l[1]; if (c.length) { const [id, k, from] = pickOf(rng, c); out.tip = { ...tip(s, id, k), from }; } }
+    if (pr && s.p > 5 && !out.tip) { const [a, b] = pr.map(id => by(s, id)).sort((x, y) => x.grade - y.grade), l = [[a, b], [b, a]].map(([x, y]) => y.tr.map(k => K.GOLD[k]?.of || k).filter(k => K.BLUE[k] && !owns(x, k)).map(k => [x.id, k, y.id])), c = l[0].length ? l[0] : l[1]; if (c.length) { const [id, k, from] = pickOf(rng, c); out.tip = { ...tip(s, id, k), from }; } }
     const b0 = pr && bond(s, ...pr);
     for (const k in out.same) if (k !== 'rest') out.same[k].forEach((a, i) => out.same[k].slice(i + 1).forEach(b => near(s, a, b, (pr?.includes(a) && pr.includes(b) ? 10 : 2) * f + (DAY[s.day.d].near || 0))));
     if (pr && b0 < DUO && bond(s, ...pr) >= DUO) star(7.5, pr[0], 'duo', { with: pr[1] });
@@ -364,7 +366,7 @@
     if (fx.fame) renown(s, fx.fame); if (fx.set) Object.assign(s.f, fx.set); if (fx.capt) s.capt = fx.capt;
     if (fx.leave) leave(s, fx.leave === '*' ? self : fx.leave, '退部');
   }
-  function leave(s, id, why) { const m = by(s, id); if (!m) return; s.team = s.team.filter(x => x !== m); if (s.pair?.includes(id)) s.pair = null; s.cards = s.cards.filter(c => c.id !== id && c.with !== id); s.left.push({ id, why, t: s.t, y: s.y }); s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'が' + why }); }
+  function leave(s, id, why) { const m = by(s, id); if (!m) return; s.team = s.team.filter(x => x !== m); if (s.pair?.includes(id)) s.pair = null; s.cards = s.cards.filter(c => c.id !== id && c.with !== id); s.left.push({ id, why, t: s.t, y: s.y, tr: m.tr }); s.log.push({ t: s.t, x: T.PEOPLE[id].call + 'が' + why }); }
 
   /* ---------- レース ---------- */
   const CAL = [[3, 'rec'], [5, 'pref'], [8, 'nat'], [13, 'rookie'], [16, 'winter'], [22, 'spring']];

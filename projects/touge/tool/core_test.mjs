@@ -161,6 +161,10 @@ test('特性：それぞれが、決まった場面でだけ効く。金は青�
   assert(at(['climb'], 'climb', 'pull') > at([], 'climb', 'pull')); assert.equal(at(['climb'], 'flat', 'pull'), at([], 'flat', 'pull')); r.env = 'rain'; assert(at(['rain'], 'flat', 'pull') > at([], 'flat', 'pull')); r.env = 'clear'; assert.equal(at(['rain'], 'flat', 'pull'), at([], 'flat', 'pull'));
   for (const k in K.GOLD) assert(K.BLUE[K.GOLD[k].of], k); for (const k in K.RED) assert(K.BLUE[K.RED[k].of], k); assert.deepEqual(['BLUE', 'GOLD', 'RED'].map(k => Object.keys(K[k]).length), [24, 12, 10]); for (const k in C.K.TRAIT) assert(C.K.TRAIT[k].n && C.K.TRAIT[k].t, k);
 });
+test('コツ：2人組と町の卒業生からは、その人が持っていた特性だけをつかむ', () => {
+  const s = C.newGame('青木', 'read'), g = gen(3); for (const m of s.team) m.tr = []; s.team = s.team.filter(m => m.id !== 'ace'); s.left.push({ id: 'ace', why: '引退', y: 1, t: 9, tr: ['peak'] }); s.y = 2; s.p = 1; s.day = { n: 1, k: 'tech', d: 'coach', who: 'ace' }; const o = C.run(s, g); assert(o.tip.k === 'climb' && o.tip.met && C.by(s, o.tip.id).grade === 1 && C.by(s, o.tip.id).kn.climb === 1);
+  s.day = { n: 1, k: 'tech', d: '' }; s.pair = ['iguchi', 'ashida']; C.by(s, 'iguchi').tr = ['wind']; C.assign(s, C.together(s, C.auto(s), 'iguchi'), 'mid'); s.p = 6; const p = C.run(s, g); assert(p.tip.id === 'ashida' && p.tip.k === 'wind' && p.tip.from === 'iguchi');
+});
 test('壁：力は上限で止まり、決まった走りをすると1人1回だけ上限が上がる', () => {
   let n = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i); for (const m of s.team) for (const k in m.base) { assert(m.base[k] <= m.cap[k]); m.base[k] = m.cap[k]; } const cap = Object.fromEntries(s.team.map(m => [m.id, { ...m.cap }])); ride(s, r, 'wise', g); C.finish(s, r, g); for (const m of s.team) { const up = Object.keys(m.cap).filter(k => m.cap[k] > cap[m.id][k]); assert(up.length <= 1); assert.equal(up[0] || null, m.broke); n += up.length; } } assert(n > 60, n);
 });
