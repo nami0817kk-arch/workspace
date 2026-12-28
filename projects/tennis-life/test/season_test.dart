@@ -251,7 +251,7 @@ void main() {
       times++;
     }
     expect(times, inInclusiveRange(2, 5));
-    expect(s.abilities[Ability.backhand.index], before + 10);
+    expect(s.abilities[Ability.backhand.index], before + 7);
     expect(s.signatures, contains(Shot.backFlash));
     expect(() => s.plan(Practice.flaw, null), throwsStateError);
   });
@@ -365,6 +365,27 @@ void main() {
         expect({for (var i = 0; i < 5; i++) wordOf(c, Day.plain, Practice.flaw, i, a).ja}.length, 5);
       }
     }
+  });
+
+  test('課題を越えると、しばらく次の課題は付かない。練習の半分以上は自分で選べる', () {
+    var flaws = 0, all = 0;
+    for (var i = 0; i < 40; i++) {
+      final s = Season(heroes[i % 4], coach: Coach.mira, goal: Goal.title, random: Random(i));
+      Ability? before;
+      int? fixed;
+      playYear(s, (s) {
+        if (before != null && s.flaw == null) fixed = s.now;
+        if (s.flaw != null && before == null && fixed != null) expect(s.now - fixed!, greaterThanOrEqualTo(3));
+        before = s.flaw;
+        final c = careful(s);
+        all++;
+        if (c.$1 == Practice.flaw) flaws++;
+        return c;
+      }, best);
+    }
+    // ignore: avoid_print
+    print('練習のうち課題 $flaws / $all');
+    expect(flaws / all, lessThan(.5));
   });
 
   test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {

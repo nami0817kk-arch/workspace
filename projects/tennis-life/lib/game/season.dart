@@ -328,6 +328,7 @@ class Season {
     rivalWins = of('rivalWins');
     rivalLosses = of('rivalLosses');
     exposure = of('exposure');
+    calm = n['calm'] as int? ?? calm;
     flawLeft = of('flawLeft');
     firstLosses = of('firstLosses');
     noOffer = of('noOffer');
@@ -514,6 +515,7 @@ class Season {
           'rivalWins': rivalWins,
           'rivalLosses': rivalLosses,
           'exposure': exposure,
+          'calm': calm,
           'flawLeft': flawLeft,
           'firstLosses': firstLosses,
           'noOffer': noOffer,
@@ -940,6 +942,9 @@ class Season {
   // 課題
   Ability? flaw, lastFlaw;
   int flawLeft = 0, exposure = 0;
+
+  /// 課題を越えると、この回までは次の課題が付かない。無いと練習の8割が課題になり、選ぶ意味が無くなる。
+  int calm = -999;
 
   // けが
   Body? pain;
@@ -1597,7 +1602,7 @@ class Season {
     exposure = 0;
     if (flawLeft > 0) return;
     // 負けて見つけた課題を越えたときだけ、才能の天井を少し破れる
-    final v = abilities[a.index], by = min(v < 70 ? 10 : v < 80 ? 6 : 4, max(0, capOf(a) + 5 - v));
+    final v = abilities[a.index], by = min(junior ? 5 : v < 70 ? 7 : v < 80 ? 4 : 2, max(0, capOf(a) + 5 - v));
     _grow(a, by);
     gains = [if (by > 0) Gain(a, by)];
     _feel(1);
@@ -1609,6 +1614,7 @@ class Season {
     }
     lastFlaw = a;
     flaw = null;
+    calm = now + (junior ? 1 : 3);
     if (stuck == Practice.flaw) stuck = null;
   }
 
@@ -1911,7 +1917,7 @@ class Season {
 
   /// 負けた試合の、点を多く落とした所から課題を決める。
   void _setFlaw(TennisMatch m) {
-    if (flaw != null) return;
+    if (flaw != null || now <= calm) return;
     final lost = m.lostOn.where((a) => a != lastFlaw);
     flaw = lost.isNotEmpty
         ? lost.reduce((a, b) => abilities[a.index] <= abilities[b.index] ? a : b)
@@ -2505,7 +2511,7 @@ class Season {
                   ? tired ? 0 : -2
                   : flaw != null ? -1 : 1,
           Coach.yuna => p == Practice.flaw
-              ? -1
+              ? -2
               : p == Practice.rest || p == Practice.prepare
                   ? 0
                   : p.style == born || p.abilities.any((a) => talents[a.index].bonus > 0) ? 2 : -1,
