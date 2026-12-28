@@ -1,0 +1,352 @@
+# 物語型の本編（横 16:9）の見た目：もしも石田三成が七将に討たれていたら（scripts/mitsunari-shichisho-if-story.yaml）。2026-12-28。
+# 動画は dev/output の film-kit-next/ep-mitsunari-if で組む。この look は、絵の割り当て（shots）と章・出典の元。tools/make_look.py が書き出す（手で直さない）。
+# 季節（旧暦）：閏3月＝晩春（若葉。桜は無い）。1600年6〜7月＝夏の終わりから秋の初め、9月＝秋。1599年の三成は、2月に剃髪している（谷徹也 2025）ので、頭を剃った姿。
+# 討たれる・切腹の場面は描かない。もしもで三成が消える所は、同じ部屋の「人がいない」絵と、灯が消える動きで見せる。
+script: scripts/mitsunari-shichisho-if-story.yaml
+prebuilt: true
+out: mitsunari_shichisho_if_story_main
+art_dir: out/story/mitsunari_shichisho_if/main
+main_art_dir: out/story/mitsunari_shichisho_if/main
+ai_disclosure: 画面の人物と風景の絵の多くは、画像生成AI（FLUX・Google の Gemini）で作った想像上のイメージで、記録映像・実在の写真や肖像ではありません（画面の右上に「AI生成画像」と出しています）。サムネイルの人物も、AIによる想像図です。
+chapters:
+  0: {label: 序章 狙われた七日間, now: null, dates: {10: 慶長4年 春}}
+  1: {label: 第1章 もしも大坂の夜に, now: 慶長4年閏3月3日, dates: {19: 慶長4年閏3月3日, 41: 文禄4年8月}}
+  2: {label: 第2章 敵の屋敷へ逃げこんだのか, now: 慶長4年閏3月4日, dates: {52: 慶長4年閏3月4日}}
+  3: {label: 第3章 もしも伏見の門が, now: 慶長4年閏3月5日, dates: {69: 慶長4年閏3月5日, 92: 慶長4年閏3月8日}}
+  4: {label: 第4章 もしも佐和山への道で, now: 慶長4年閏3月10日, dates: {101: 慶長4年閏3月10日, 124: 慶長4年閏3月13日}}
+  5: {label: 第5章 三成のいない一六〇〇年, now: 慶長5年6月, dates: {128: 慶長5年6月16日, 131: 慶長5年7月12日}}
+  6: {label: 第6章 もしもの豊臣家, now: null, dates: {156: 慶長5年秋}}
+  7: {label: まとめ 消えなかった灯, now: null, dates: {178: 慶長5年7月17日}}
+references:
+  - 笠谷和比古『豊臣七将の石田三成襲撃事件――歴史認識形成のメカニズムとその陥穽（日本研究22）』（2000）
+  - 堀越祐一『豊臣政権と毛利氏（國學院大學 校史・学術資産研究8）』（2016）
+  - 谷徹也『秀吉死後の政局と「五奉行」（立命館文学696）』
+  - 呉座勇一『七将襲撃事件は「訴訟」だった？（アゴラ）』（2023）
+  - 渡辺世祐『稿本石田三成』（1907）
+  - 英俊（辻善之助編）『多聞院日記 第5巻』（1939）
+  - 滋賀県坂田郡教育会『坂田郡志 上』（1913）
+  - 参謀本部『日本戦史 関原役』（1911）
+  - 宮川尚古『国史叢書 関原軍記大成』（1916）
+  - 林鵞峰『国史叢書 玉露叢』（1917）
+  - 井上翼章『越藩史略』（1901）
+  - 湯浅常山『常山紀談 中』（1912）
+  - 豊臣秀吉（日下寛編）『豊公遺文』（1914）
+  - 徳富猪一郎『近世日本国民史 第11 家康時代 上巻 関原役』（1935）
+  - 高瀬真卿『刀剣談』（1910）
+  - 名古屋刀剣博物館『国指定の正宗の一覧（刀剣ワールド）』
+  - 『デジタル版 日本人名大辞典+Plus』・『日本大百科全書』・『ブリタニカ国際大百科事典』・『日本の城がわかる事典』
+parts: []
+credits: {}
+stills: []
+ai:
+  HEYA: {scene: "文机と灯だけが残る、だれもいない伏見の座敷。夕暮れ（三成の部屋の想像）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YORUKAGO: {scene: "夜の大坂の塀ぞいを行く女の乗物と、提灯を持つ供の影（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  TAIMATSU: {scene: "夜の町を松明を掲げて駆ける騎馬の武者の一団（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  ROUKA: {scene: "夜の屋敷の長い廊下と障子の灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  UJIGAWA: {scene: "夕暮れの伏見。宇治川と舟、遠くの伏見城", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIROMA: {scene: "大坂城の広い座敷と上段の間、灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MOE: {scene: "夜空を焦がして燃える城の遠景（もしもの伏見城）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YAKATA: {scene: "伏見の川沿いの大名屋敷と舟", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KIYO: {scene: "書院に座る加藤清正の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KIYOYORI: {scene: "長い兜をかぶり槍を持つ加藤清正の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KUMA: {scene: "熊本城の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  TERU: {scene: "御殿の座敷に座る毛利輝元の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SEKI: {scene: "秋の朝霧の関ヶ原の野。旗の列と槍の大軍（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  JIN: {scene: "陣幕の前の床几に座る徳川家康の想像。秋の陣", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HON: {scene: "文机に積まれた古い和本と、開いた一冊", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KUZURE: {scene: "戦のあとの秋の野。倒れた旗と折れた槍（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  IIN: {scene: "寺社の一室で、筆で日記を書く手元", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YORIAI: {scene: "伏見の武家屋敷の書院で、書状を囲む武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  TARUI: {scene: "垂井を思わせる宿場の通り。秋の初め、遠くに山", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GUNZEI: {scene: "街道を進む戦国の軍勢の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  ISHA: {scene: "年配の医者が文机で書き物をする後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GYOBUSE: {scene: "灯のそばで文机に向かう大谷吉継の後ろ姿。頭を白い布で包む", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SAWA: {scene: "琵琶湖の東、山の上の佐和山城と城下の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SAWA2: {scene: "朝もやの佐和山城、石垣と櫓、遠くに湖", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GUNGI: {scene: "夜の座敷で、灯を囲んで相談する武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  AIZU: {scene: "会津の山並みと陣の幕と篝火（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  NAGAI: {scene: "夕暮れの街道と、遠くへ続く軍勢の旗の列", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  NORIDE: {scene: "大坂城の広間の上段に座る幼い秀頼と、控える武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YORUMON: {scene: "夜の武家屋敷の表門と灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SOU: {scene: "灯の下で、黒い衣の僧が日記を書く手元", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  OSAKA: {scene: "春の大坂城の天守と石垣", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  OSAKAASA: {scene: "朝もやの堀と大坂城の天守", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SOUDAN: {scene: "夜、灯を囲んで顔を寄せる武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  FUDE: {scene: "灯のもと、広げた紙の上で止まる筆と手", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  FUMI: {scene: "畳に置かれた、手紙の入った黒い文箱", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YOMU: {scene: "夜の座敷で手紙を読む武士", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIDE22: {scene: "大人になった豊臣秀頼の想像。金の松の襖の前", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIDEMADO: {scene: "夜の城の窓から城下を見る、大人になった豊臣秀頼の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  EDO: {scene: "江戸城へ続く大名屋敷の並ぶ道", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  IEY72: {scene: "晩年の徳川家康の想像。座敷", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  IEYNAI: {scene: "家康のいなくなった座敷。脇息と着物だけが残る。秋", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SHOMOTSU: {scene: "研究室の机に積まれた和本", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  NANGU: {scene: "秋の美濃の平野と、遠くの山すそ（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SEKI2: {scene: "秋の関ヶ原の野の遠景。陣幕が小さく並ぶ", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YOJIN: {scene: "夜の陣、柵と篝火（人物は影だけ）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  EZU: {scene: "夜の広間に広げた絵図と、四すみの灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIROIE: {scene: "陣幕の中で腕を組む吉川広家の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MAKI: {scene: "板の間の文机の上の、巻いた書状と硯、行灯", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  NIJO: {scene: "広い座敷の上座と、控える武士たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KUMAI: {scene: "城の高い石垣の下に集まる具足の兵たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIROSHIMA: {scene: "川のほとりの広島城の遠景", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  CHO: {scene: "暗い書斎の机に広げた巻物と、行灯", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  ENZA: {scene: "評定の座敷に輪に並ぶ円座と、一つの灯（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KANAZAWA: {scene: "加賀の城下。堀と石垣と町屋（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HAHATABI: {scene: "松並木の街道を江戸へ向かう、女性の乗物の一行（遠景）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  UMA: {scene: "城の石垣のそばに立つ、鞍を置いた馬（人物なし）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MACHI: {scene: "京の町の通りを行き交う人たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  NIWASE: {scene: "紅葉の庭を見る、大人になった秀頼の後ろ姿の想像", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HEYA2: {scene: "夜の伏見の座敷。文机と灯だけが残り、だれもいない（三成の部屋の想像）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSUKAO_b: {scene: "灯に照らされた石田三成の顔。目を開けて前を見ている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSU: {scene: "夜の伏見の座敷、灯のそばの文机の前に座る石田三成。頭を剃っている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSUKAO: {scene: "灯に照らされた石田三成の横顔。目を伏せている", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSUUSHIRO: {scene: "夜の伏見城の窓から、城下の松明を見下ろす石田三成の後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSUTE: {scene: "灯のもとで手紙を書く石田三成の手元", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MITSUASA: {scene: "朝の縁側に座る石田三成。若葉の庭", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SHICHI: {scene: "夜、松明の前に並ぶ、鎧の七人の大名", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SHICHISE: {scene: "夜、伏見城の門を見上げる七人の大名の後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HEI: {scene: "夜の伏見の町を、槍と松明を持って進む兵の列", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  TOSHIIE: {scene: "病の床の前田利家と、枕元に座る石田三成", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KAGOMAE: {scene: "夜の屋敷の門の内で、女の乗物に乗ろうとする石田三成", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KAGONAKA: {scene: "女の乗物の暗い内で、息をひそめる石田三成の顔", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KAGOTO: {scene: "夜、女の乗物の引き戸に手をかける武者の手（もしも）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GIN: {scene: "夜の座敷に駆けつけた佐竹義宣", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GINASA: {scene: "夜明けの縁側で、鎧を着て知らせを待つ佐竹義宣", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  FUSHIMI: {scene: "晩春の昼の伏見城と宇治川、城下", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MONTOJI: {scene: "夜、内から見た、閉じた伏見城の門と、押さえる兵たち", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MONYABU: {scene: "夜、内から見た、開いた伏見城の門。松明の光が流れこむ（もしも）", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  IEY58: {scene: "座敷で手紙を読む徳川家康。五十八歳", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  IEYSE: {scene: "夜の縁側から、川向こうの伏見城の灯を見る徳川家康の後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  YUMI: {scene: "夜の路地を、弓を持つ十人ほどの供とひそかに進む毛利輝元", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GYOBU: {scene: "白い布で頭を包んだ大谷吉継。座敷、昼", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  OYAKO: {scene: "夜明けの座敷で向き合う石田三成と息子", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  MUSUKO: {scene: "家康の座敷で、両手をついて頭を下げる三成の息子の後ろ姿", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  GYORETSU: {scene: "晩春の街道を佐和山へ向かう騎馬と供の一行。先頭に結城秀康", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SETA: {scene: "朝の瀬田の橋のたもとで向き合う石田三成と結城秀康", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KATANA: {scene: "両手で差し出される、鞘に入った一振りの刀", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  FUNE: {scene: "琵琶湖を行く小舟に立つ石田三成の後ろ姿。遠くに佐和山", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  SOUNARA: {scene: "昼の奈良の寺で日記を書く老僧", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  HIDE7: {scene: "大坂城の座敷に座る、七歳の豊臣秀頼", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+  KATANAIMA: {scene: "博物館の展示台に置かれた、一振りの日本刀", pan: h, crops: {"wide": [1.04, 0.5, 0.5], "left": [1.2, 0.42, 0.48], "right": [1.2, 0.6, 0.48], "face": [1.34, 0.5, 0.42]}}
+shots:
+  - 0 ai:HEI wide
+  - 0.1 ai:SHICHI wide
+  - 1 ai:SHICHI face
+  - 2 ai:MITSUUSHIRO wide
+  - 3 ai:YUMI wide
+  - 4 ai:MITSU face
+  - 5 ai:MITSUASA wide
+  - 5.1 ai:SEKI wide
+  - 6 ai:HEYA wide
+  - 7 ai:SEKI left
+  - 8 ai:HIDE7 wide
+  - 9 ai:OSAKA wide
+  - 9.1 ai:HIROMA wide
+  - 10 ai:HIDE7 face
+  - 11 ai:MITSU wide
+  - 12 ai:ENZA wide
+  - 13 ai:UJIGAWA wide
+  - 13.1 ai:FUMI wide
+  - 14 ai:MITSUKAO wide
+  - 15 ai:KAGOMAE wide
+  - 15.1 ai:MONTOJI wide
+  - 15.2 ai:GYORETSU wide
+  - 16 ai:MITSUKAO wide
+  - 17 ai:HEYA wide
+  - 18 ai:TOSHIIE wide
+  - 19 ai:NORIDE wide
+  - 20 ai:TOSHIIE face
+  - 21 ai:KIYO wide
+  - 21.1 ai:SHICHI left
+  - 22 ai:SHICHISE wide
+  - 23 ai:KIYO face
+  - 24 ai:KIYOYORI wide
+  - 25 ai:KUMAI wide
+  - 26 ai:SOUDAN wide
+  - 27 ai:FUDE wide
+  - 28 ai:MAKI wide
+  - 29 ai:MITSU face
+  - 30 ai:MITSUASA left
+  - 31 ai:NIJO wide
+  - 32 ai:MITSUTE wide
+  - 33 ai:GIN wide
+  - 34 ai:GIN face
+  - 35 ai:KAGOMAE left
+  - 36 ai:YORUKAGO wide
+  - 37 ai:KAGONAKA wide
+  - 38 ai:KAGOTO wide
+  - 39 ai:TAIMATSU wide
+  - 40 ai:MAKI left
+  - 41 ai:FUDE left
+  - 42 ai:KIYO wide
+  - 43 ai:IEY58 wide
+  - 44 ai:IEY58 left
+  - 44.1 ai:KIYOYORI face
+  - 45 ai:IEYSE left
+  - 46 ai:EZU wide
+  - 47 ai:IEY58 face
+  - 48 ai:YAKATA wide
+  - 49 ai:IEYSE wide
+  - 50 ai:MACHI wide
+  - 51 ai:HON wide
+  - 52 ai:KAGONAKA left
+  - 53 ai:HON left
+  - 54 ai:HON wide
+  - 55 ai:SHOMOTSU wide
+  - 56 ai:SHOMOTSU wide
+  - 57 ai:CHO wide
+  - 58 ai:IEY58 left
+  - 59 ai:SHOMOTSU left
+  - 60 ai:YAKATA left
+  - 60.1 ai:GIN left
+  - 61 ai:MITSUUSHIRO left
+  - 62 ai:ISHA wide
+  - 63 ai:SOUNARA wide
+  - 64 ai:FUSHIMI wide
+  - 65 ai:FUSHIMI left
+  - 66 ai:MITSU left
+  - 66.1 ai:MONTOJI wide
+  - 67 ai:MITSUUSHIRO right
+  - 68 ai:HEI wide
+  - 69 ai:CHO left
+  - 70 ai:IEY58 wide
+  - 71 ai:IEYSE wide
+  - 72 ai:SHICHISE wide
+  - 73 ai:SHICHISE left
+  - 74 ai:SOU wide
+  - 75 ai:SHOMOTSU right
+  - 76 ai:KUMAI left
+  - 77 ai:MITSUTE wide
+  - 78 ai:TERU wide
+  - 79 ai:YUMI left
+  - 80 ai:HIROIE wide
+  - 81 ai:MONTOJI left
+  - 82 ai:MONYABU wide
+  - 83 ai:MONYABU left
+  - 84 ai:TAIMATSU left
+  - 85 ai:YOJIN wide
+  - 86 ai:MOE wide
+  - 86.1 ai:FUSHIMI right
+  - 87 ai:KIYOYORI left
+  - 88 ai:NIJO left
+  - 89 ai:EZU left
+  - 90 ai:MONTOJI right
+  - 91 ai:GYOBU wide
+  - 91.1 ai:YORIAI wide
+  - 92 ai:ENZA wide
+  - 93 ai:SAWA wide
+  - 94 ai:OYAKO wide
+  - 95 ai:OYAKO face
+  - 96 ai:YORIAI left
+  - 97 ai:MUSUKO wide
+  - 98 ai:MITSUASA wide
+  - 99 ai:UMA wide
+  - 100 ai:GYORETSU wide
+  - 101 ai:SAWA2 wide
+  - 102 ai:YOJIN right
+  - 103 ai:UMA left
+  - 103.1 ai:SETA right
+  - 104 ai:MUSUKO left
+  - 104.1 ai:GYORETSU right
+  - 105 ai:SOU wide
+  - 106 ai:SAWA2 left
+  - 107 ai:SOUNARA left
+  - 108 ai:SOU wide
+  - 109 ai:GINASA wide
+  - 110 ai:GINASA left
+  - 111 ai:GINASA face
+  - 111.1 ai:IEY72 wide
+  - 112 ai:GIN wide
+  - 113 ai:YORUMON wide
+  - 114 ai:GYORETSU left
+  - 115 ai:NAGAI wide
+  - 116 ai:SEKI2 wide
+  - 117 ai:KIYO left
+  - 117.1 ai:EZU right
+  - 118 ai:SETA wide
+  - 119 ai:SETA face
+  - 120 ai:KATANA wide
+  - 121 ai:MACHI left
+  - 122 ai:FUNE wide
+  - 123 ai:FUSHIMI wide
+  - 124 ai:IIN wide
+  - 125 ai:TERU wide
+  - 126 ai:FUMI wide
+  - 127 ai:OSAKAASA wide
+  - 128 ai:AIZU wide
+  - 128.1 ai:GUNZEI left
+  - 129 ai:SEKI wide
+  - 130 ai:FUMI left
+  - 131 ai:CHO right
+  - 132 ai:TARUI wide
+  - 133 ai:YOJIN left
+  - 134 ai:YOMU face
+  - 135 ai:FUDE right
+  - 136 ai:YORIAI right
+  - 137 ai:TARUI left
+  - 138 ai:GYOBUSE wide
+  - 139 ai:HEYA left
+  - 140 ai:KAGOTO left
+  - 141 ai:GUNZEI right
+  - 142 ai:GYOBU left
+  - 143 ai:MAKI right
+  - 144 ai:TERU left
+  - 145 ai:ENZA left
+  - 146 ai:AIZU left
+  - 147 ai:KANAZAWA wide
+  - 147.1 ai:HAHATABI wide
+  - 148 ai:AIZU right
+  - 149 ai:NANGU wide
+  - 150 ai:NAGAI left
+  - 151 ai:SHICHI left
+  - 152 ai:MITSUKAO wide
+  - 152.1 ai:JIN wide
+  - 153 ai:SEKI2 left
+  - 154 ai:OSAKAASA wide
+  - 155 ai:KUZURE wide
+  - 156 ai:KUZURE left
+  - 157 ai:KIYO right
+  - 158 ai:HIDE7 left
+  - 159 ai:NANGU left
+  - 160 ai:IEY72 wide
+  - 161 ai:EDO wide
+  - 162 ai:OSAKA left
+  - 163 ai:HIROMA left
+  - 164 ai:IEY72 left
+  - 165 ai:JIN left
+  - 166 ai:EDO left
+  - 167 ai:IEYNAI wide
+  - 168 ai:HIDE22 wide
+  - 169 ai:HIDEMADO wide
+  - 169.1 ai:EDO right
+  - 170 ai:OSAKA right
+  - 171 ai:HIDE22 left
+  - 172 ai:SEKI right
+  - 173 ai:MITSUASA left
+  - 174 ai:MITSUTE left
+  - 175 ai:NIWASE wide
+  - 176 ai:HEYA right
+  - 177 ai:FUDE wide
+  - 178 ai:CHO left
+  - 179 ai:ENZA right
+  - 180 ai:HON right
+  - 181 ai:SHICHISE left
+  - 182 ai:KIYOYORI left
+  - 183 ai:IEYSE right
+  - 184 ai:SAWA2 right
+  - 185 ai:GUNGI left
+  - 186 ai:SEKI2 right
+  - 187 ai:MITSUUSHIRO right
+  - 188 ai:HIROSHIMA wide
+  - 189 ai:KUMA wide
+  - 190 ai:KATANA left
+  - 191 ai:KATANAIMA wide
+  - 192 ai:KATANAIMA left
+  - 193 ai:KAGOTO wide
+  - 194 ai:NANGU right
+  - 194.1 ai:HIDE22 face
+  - 195 ai:MITSUKAO left
+  - 196 ai:SAWA left
+  - 197 ai:MITSU wide
+  - end ai:SAWA2 wide

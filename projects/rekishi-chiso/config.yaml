@@ -515,6 +515,15 @@ roles:
     tone_strength: 0.5
     max_intonation: 1.2
     max_speed: 1.0
+  三成:                      # 12-28。石田三成の記録の言葉（『慶長見聞書』『越藩史略』。今の言葉にした）。三成想像と同じ玄野武宏、少しゆっくり
+    label: 石田三成（記録の言葉）
+    name: 玄野武宏
+    style_id: 11
+    speed: 0.9
+    intonation: 1.0
+    tone_strength: 0.5
+    max_intonation: 1.2
+    max_speed: 1.0
   秀頼公想像:              # 12-28。hideyori-kunigae-if-story。想像の台詞。記録の言葉と同じ声にそろえる（秀頼想像＝白上虎太郎は前の回で使用）
     label: 豊臣秀頼（想像）
     name: 玄野武宏
