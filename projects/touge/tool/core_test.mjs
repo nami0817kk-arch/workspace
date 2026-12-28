@@ -21,7 +21,7 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
   const chat = () => { const q = how === 'rough' ? [...C.talkers(s), null] : C.talkers(s).sort((a, b) => (s.talk[b.id] || 0) - (s.talk[a.id] || 0)), w = how === 'rough' ? any(q) : q[0]; if (w) C.talk(s, w.id, any(T.TALK[w.id].steps[s.talk[w.id] || 0].opts)); }; // 話しかけた子を、続けて最後まで聞く
   while (s.t < 24) {
     if (!s.set) {
-      C.open(s, g); if (how === 'smart' && off !== 'duo') { const e = C.lineup(s, s.t < 10 ? 'pref' : 'rookie').ace, l = s.team.filter(m => m.id !== e && !m.hurt && C.bond(s, e, m.id) < 70); s.pair = e && l.length ? [e, l.reduce((a, m) => C.bond(s, e, m.id) > C.bond(s, e, a.id) ? m : a).id] : null; }
+      const f = C.funds(s); if (f) C.buy(s, how === 'smart' ? (off === 'tool' ? [] : C.sale(s).slice(0, f)) : [...C.sale(s)].sort(() => g() - .5).slice(0, f)); C.open(s, g); if (how === 'smart' && off !== 'duo') { const e = C.lineup(s, s.t < 10 ? 'pref' : 'rookie').ace, l = s.team.filter(m => m.id !== e && !m.hurt && C.bond(s, e, m.id) < 70); s.pair = e && l.length ? [e, l.reduce((a, m) => C.bond(s, e, m.id) > C.bond(s, e, a.id) ? m : a).id] : null; }
       const near = [0, 1].some(i => C.raceAt(s.t + i, s) && C.raceAt(s.t + i, s) !== 'last'), p = how === 'smart' ? (off === 'power' ? 'mid' : near ? 'low' : 'high') : how === 'lazy' ? 'low' : any(Object.keys(C.POWER));
       C.assign(s, how === 'rough' ? Object.fromEntries(s.team.map(m => [m.id, any(Object.keys(C.MENU))])) : how === 'smart' ? C.answer(s, C.auto(s, p)) : C.auto(s, p), p); see(s);
     }
@@ -44,7 +44,7 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
 let off = '';
 const N = 400, run = (how, spec, race) => Array.from({ length: N }, (_, i) => year(i + 1, how, spec, undefined, race)), rate = (l, f) => l.filter(f).length / l.length;
 const best = (s, id) => s.results.find(r => r.id === id)?.rank;
-if (process.env.BAL) for (off of ['', 'card', 'power', 'duo', 'voice', 'gear', 'heir', 'own']) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
+if (process.env.BAL) for (off of ['', 'card', 'power', 'duo', 'voice', 'gear', 'heir', 'own', 'tool']) { const l = run('smart'), mean = id => { const x = l.filter(s => best(s, id)); return (x.reduce((a, s) => a + best(s, id), 0) / x.length).toFixed(1); }; console.log('やめる：' + (off || 'なし'), '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), 'pref', mean('pref'), 'rookie', mean('rookie'), 'spring', mean('spring')); } off = '';
 if (process.env.BAL) { for (hit of [-1, .3, .55, .8, 1]) { const l = run('smart'); console.log('行け！', hit < 0 ? '押さない' : hit, '存続', rate(l, s => s.f.keep).toFixed(2), '全国', rate(l, s => s.f.nat).toFixed(2), '春優勝', rate(l, s => best(s, 'spring') === 1).toFixed(2)); } hit = .55; }
 if (process.env.BAL) for (const [how, spec, race] of [...Object.keys(C.SPEC).map(k => ['smart', k]), ...['read', 'keep', 'go', 'save', 'rough'].map(x => ['smart', 'climb', x]), ['lazy', 'climb'], ['rough', 'climb']]) {
   const l = run(how, spec, race), mean = f => (l.reduce((a, s) => a + f(s), 0) / N).toFixed(1), team = f => mean(s => s.team.reduce((a, m) => a + f(m), 0) / s.team.length);
@@ -66,6 +66,11 @@ test('大会のあと：7つの区間の差が残り、部の大会ではいつ�
     if (id === 'spring') { assert.equal(h, null); continue; } const m = C.by(s, h.id); n++; assert(h.race !== 'rookie' || m.grade < 3); assert(C.ab(m, h.ab) < h.to * 10 && R.TASK[h.k].t(h) && !h.done[0]);
     s.t++; for (const b of C.MIX[h.ab]) m.base[b] = Math.min(100, m.base[b] + 12); const mood = s.team[0].mood = 40; s.p = 1; s.day = { n: 1, k: 'flat', d: '' }; const t = C.run(s, g); assert(t.home && h.done[0]); assert(s.team[0].mood > mood); ability++; assert(!C.run(s, g).home);
   } assert(ability === n && n > 100);
+});
+test('学校：評判が上がるほど部費で買える道具が増え、道具は2段まで。効き目は説明の通り', () => {
+  const s = C.newGame('青木', 'read'), m = s.team[1], sum = () => Object.values(C.outlook(s, m, 'flat', 'mid').gain).reduce((a, b) => a + b, 0); s.t = 5; assert.equal(C.funds(s), 0); s.t = 6; assert.equal(C.funds(s), 1); s.fame = 25; assert.equal(C.funds(s), 2); s.fame = 60; assert.equal(C.funds(s), 3);
+  const a = sum(), t0 = C.outlook(s, m, 'flat', 'high').after, p0 = C.survey(s, 'pref', gen(5)).known.filter(Boolean).length; C.buy(s, ['wheel', 'bed', 'cam']); assert.equal(C.funds(s), 0); assert(Math.abs(sum() / a - 1.05) < .001); assert(C.outlook(s, m, 'flat', 'high').after < t0); assert.equal(C.survey(s, 'pref', gen(5)).known.filter(Boolean).length, p0 + 1);
+  s.day = { d: 'rain' }; const w = C.dayRate(s, 'climb'), i = C.dayRate(s, 'tech'); s.tool.roller = 2; assert(w < 1 && C.dayRate(s, 'climb') === 1 && C.dayRate(s, 'tech') === i); s.day = null; s.tool = { wheel: 2, bed: 2, cam: 2, roller: 1 }; s.t = 14; assert.equal(C.funds(s), 1);
 });
 test('監督の得意分野で、有利不利が大きくない', () => { const l = Object.keys(C.SPEC).map(k => rate(run('smart', k), s => s.f.keep)); assert(Math.max(...l) - Math.min(...l) < .15, l.join()); });
 test('数字が壊れない。人数が足りなくても走れる', () => {
@@ -121,7 +126,7 @@ test('監督の声は1度だけ。必ず届き、脚が戻る。機材は合う�
   r.beats[r.i] = R.BEATS.find(b => b.ab === 'climb'); r.gear = 'aero'; const a = C.look(s, r, 'mt', 'keep'); r.gear = 'light'; const b = C.look(s, r, 'mt', 'keep'); assert(b.d < a.d && b.legs.mt > a.legs.mt);
   r.gear = 'aero'; r.line.brk = 'kijima'; r.legs.brk = 90; const x = C.look(s, r, 'brk', 'keep').d; C.inherit(s, 'ace', 'kijima'); assert.equal(C.look(s, r, 'brk', 'keep').d, x); r.line.ace = 'kijima'; r.legs.ace = 60; const y = C.lookEnd(s, r, null, false).d; C.by(s, 'kijima').heir = null; assert(y < C.lookEnd(s, r, null, false).d);
 });
-test('工夫を1つでもやめると、成績が落ちる', () => { const rk = () => { const l = run('smart'); return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['card', 'power', 'duo', 'voice', 'gear', 'heir', 'own']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = ''; });
+test('工夫を1つでもやめると、成績が落ちる', () => { const rk = () => { const l = run('smart'); return ['pref', 'rookie', 'spring'].reduce((a, id) => { const x = l.filter(s => best(s, id)); return a + x.reduce((p, s) => p + best(s, id), 0) / x.length; }, 0); }, a = rk(); for (off of ['card', 'power', 'duo', 'voice', 'gear', 'heir', 'own', 'tool']) { const b = rk(); assert(b > a, off + ' ' + a + ' ' + b); } off = ''; });
 test('大会：仲の良さは、隣どうしだけが効く', () => { const s = C.newGame('青木', 'climb'), l = { ace: 'ace', mt: 'iguchi', w1: 'hayase', w2: 'togawa', brk: 'kusunoki' }, a = C.link(s, l); s.bond['ace-hayase'] = 90; assert.equal(C.link(s, l), a); assert(C.link(s, { ...l, mt: 'hayase', w1: 'iguchi' }) !== a); });
 test('声かけ：月に1人、3回で終わり、特技か変化が付いて効く。3年生は引退まで5回', () => {
   const s = C.newGame('青木', 'climb'), m = C.by(s, 'ace'), r = C.start(s, 'pref', C.lineup(s, 'pref'), gen(1)), at = () => -C.look(s, r, 'ace', 'keep').d - C.lookEnd(s, r, null, false).d; r.line = { ace: 'ace' }; r.legs = { ace: 80 }; r.beats[0] = R.BEATS.find(b => b.ab === 'climb');
