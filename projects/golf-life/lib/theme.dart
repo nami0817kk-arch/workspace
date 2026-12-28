@@ -80,7 +80,8 @@ class ArtHeader extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         height: height?.roundToDouble(), // 端数があると、下のふちに線が出る
         child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-          Image.asset(artPath(art), fit: BoxFit.cover, excludeFromSemantics: true, gaplessPlayback: true),
+          // studio の真ん中は網だけなので、クラブの並ぶ左を見せる
+          Image.asset(artPath(art), fit: BoxFit.cover, alignment: art == 'studio' ? const Alignment(-.95, 0) : Alignment.center, excludeFromSemantics: true, gaplessPlayback: true),
           const Positioned.fill(
             bottom: -2, // 端数の高さでも、絵のふちに線が出ないように
             child: DecoratedBox(

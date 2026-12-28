@@ -275,7 +275,8 @@ class _LifeScreenState extends State<LifeScreen> {
   Widget _home() {
     final foe = life.now.foe;
     final (won, lost) = life.duel(foe);
-    return _page(placeArts[life.course], height: life.ult != null || (life.grew != null && Learned.of(life, life.grew!).isNotEmpty) ? .1 : .17, [
+    final learned = life.grew != null && Learned.of(life, life.grew!).isNotEmpty;
+    return _page(placeArts[life.course], height: life.ult != null || life.have.length > 3 || learned ? .1 : .17, [
       Text(cupNames[life.year], style: title(24)),
       Text('${placeNames[life.course]}　${skyLabel(life.now.sky)}', style: bold(14, turf)),
       if (life.year > 0) Text(cupLength(life.dayCount), style: bold(14, turf)),
@@ -296,8 +297,9 @@ class _LifeScreenState extends State<LifeScreen> {
         ),
       ]),
       const SizedBox(height: 10),
-      if (life.grew case final p?) ...[for (final c in Learned.of(life, p)) Learned(p, c), GrewLine(life, p, brief: life.ult != null), const SizedBox(height: 8)],
-      _powers(),
+      if (life.grew case final p?) ...[for (final c in Learned.of(life, p)) Learned(p, c), GrewLine(life, p, brief: life.ult != null || life.have.length > 3), const SizedBox(height: 8)],
+      // 技を覚えた年は、その札に場所をゆずる（力の数字は、次の作戦の画面にも出る）
+      if (!learned) _powers(),
       const SizedBox(height: 4),
       if (life.grew != Power.pow && life.ult == null) Text(driveLabel(life.drive), style: small),
     ], [
@@ -322,7 +324,8 @@ class _LifeScreenState extends State<LifeScreen> {
         const Rule(),
         Text(courseTexts[life.course], style: bold(17)),
         const SizedBox(height: 6),
-        const Text(planText),
+        // 遊び方の説明は、はじめの2回だけ
+        if (life.gen == 1 && life.results.length < 3) const Text(planText),
         if (life.year > 10 && !life.seat) Text(noSeatText, style: bold(14, clay)),
         const SizedBox(height: 10),
         Text(adviceText(life), style: bold(16, turf)),
