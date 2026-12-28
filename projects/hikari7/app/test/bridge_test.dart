@@ -69,6 +69,8 @@ class FakeStore implements PurchaseService {
   @override
   set onRevoked(Future<void> Function(String productId)? cb) {}
   @override
+  set onTicket(OnTicket? cb) {}
+  @override
   Future<void> initialize() async {}
   @override
   Future<bool> isAvailable() async => true;
@@ -236,7 +238,7 @@ void main() {
     final m = jsonDecode(js.last.substring(js.last.indexOf('(') + 1, js.last.lastIndexOf(')'))) as Map;
     expect(m['price'], isNull);
     expect(m['storeOk'], isTrue);
-    expect(m['prices'], {'story': '¥320', 'audition': '¥320'});
+    expect(m['prices'], {'story': '¥320', 'audition': '¥320', 'oshi1': '¥320', 'oshi3': '¥320'});
   });
 
   test('追加パックの承認待ちと、結果が届かないときは、それぞれの文で知らせる', () async {

@@ -1012,6 +1012,12 @@ body.stg .telop{filter:brightness(1.12)}
 /* 再審査の結果 */
 .rtres{display:flex;gap:12px;align-items:flex-start;border-color:var(--gold);animation:bpop .4s cubic-bezier(.2,1.5,.4,1) both}.rtres .mh{font-size:12px;font-weight:800;color:var(--gold);letter-spacing:.06em}.rtres b.up{color:var(--ok)}
 /* グループ名の自由入力 */
+/* 推しの練習生を作る画面 */
+.oprev{display:flex;gap:14px;align-items:center}.oprev>div{min-width:0;flex:1}.oprev .face{flex:none}
+.osmp{display:grid;gap:6px}.osmp .btn-s,.otr button{border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--fg);text-align:left;white-space:normal;padding:8px 12px;min-height:44px;font-size:14px}.osmp small,.otr small{display:block;color:var(--muted)}
+.otr{display:grid;gap:6px}.otr button.on{border-color:var(--gold);background:var(--gold-bg)}.otr em{font-style:normal;font-size:12px;color:var(--bad);margin-left:6px}
+.ofaces{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,68px);grid-auto-columns:68px;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}.ofaces button{padding:0;border:3px solid transparent;border-radius:14px;background:none;overflow:hidden}.ofaces button.on{border-color:var(--gold)}.ofaces img{width:100%;height:100%;object-fit:cover;display:block}
+.ostat{display:flex;align-items:center;gap:8px}.ostat>span{flex:none;width:4em;font-weight:700;font-size:14px}.ostat .sset{flex:1;margin:3px 0}.sset.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.sset.c5 button{padding-left:0;padding-right:0;min-width:0}body.nar .ostat{flex-wrap:wrap;gap:0}body.nar .ostat>span{width:100%}body.nar .oprev{gap:10px;align-items:flex-start}body.nar .oprev .face{width:84px;height:84px}.ostat .seg button{min-height:44px}
 .gnin{display:flex;gap:8px;align-items:center;margin-top:8px}.gnin input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
 /* リーダーを置かない */
 .pk.nolead .nlic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px dashed var(--line);font-size:12px;font-weight:800;color:var(--muted)}
@@ -1826,7 +1832,7 @@ function decide(S){S.retryRes=null;
   S.comments=makeComments(S,cm);
   S.comments.forEach(function(x){S.tr.forEach(function(t){if(x.t.indexOf(t.giv+hon(S))>=0){t.voices.push(x.t);if(t.voices.length>4)t.voices.shift();}});});
   S.history.push({rnd:S.rnd,passed:passed.length,failed:failed.length,angry:ang});
-  S.phase='call';
+  S.phase='call';if(f.fin)oshiDone(S);
 }
 function makeComments(S,cm){
   var H=['ほしくず','よるのそら','みかん箱','ねむいこ','週末視聴','ゆず茶','ひかり待ち','こたつ虫','しろくま','夜ふかし','はるいろ','ねこ舌','月曜のうた','ぽてと','あめだま'];
@@ -5027,26 +5033,72 @@ function addBack(tr,g,used,rels){var c;try{c=loadCareer();}catch(e){return;}var 
   var L=(c.back||[]).filter(function(b){return b.g===g&&b.img>=0&&b.img<nI&&b.fam&&b.giv&&b.st;});if(!L.length||R()>=BACK_P)return;
   var grp=function(i){return (typeof FACE_GRP!=='undefined'&&FACE_GRP[g])?FACE_GRP[g][i]:i;};
   var b=L[Math.floor(R()*L.length)],t=tr.filter(function(x){return grp(x.img)===grp(b.img);})[0]||tr[Math.floor(R()*tr.length)];
-  t.img=b.img;used['f:'+b.fam]=1;used['g:'+b.giv]=1;var GIV=g==='f'?GIV_F:GIV_M;
+  t.img=b.img;seatKid(tr,rels,g,t,b,used);
+  ['v','d','r','e','s'].forEach(function(k){t.st[k]=clamp((b.st[k]||t.st[k])+(k==='s'?0:6),15,95);t.fz[k]=grade(t.st[k]);});
+  var key=t.spec==='t'?'e':t.spec;t.rev={v:0,d:0,r:0,e:0,s:0};t.rev[key]=1;t.rev[['v','d','r','e','s'].filter(function(k){return k!==key;})[t.id%4]]=1;
+  t.conf=62;t.trust=58;t.temperRev=true;t.back=1;t.line='約束、覚えていますか。もう一度ここに立ちに来ました';
+  t.backKeep={bg:b.bg||null,dream:b.dream||null,vo:b.vo||null};
+  c.back=c.back.filter(function(x){return x!==b;});saveCareer(c);}
+/* 応募者の1枠 t を、決まった子 b に置きかえる（再挑戦の子と、推しの練習生）。名前がぶつかった相手は引き直し、
+   物語とつながりは作り直す。能力・見えている力・ひと言は呼ぶ側で入れる */
+function seatKid(tr,rels,g,t,b,used){used['f:'+b.fam]=1;used['g:'+b.giv]=1;var GIV=g==='f'?GIV_F:GIV_M;
   tr.forEach(function(x){if(x===t)return;var ch=0,n=0;
     if(x.fam===b.fam){do{x.fam=pick(FAM);}while(used['f:'+x.fam]&&++n<200);used['f:'+x.fam]=1;ch=1;}
     if(x.giv===b.giv){n=0;do{x.giv=pick(GIV);}while(used['g:'+x.giv]&&++n<200);used['g:'+x.giv]=1;ch=1;}
     if(ch)x.name=x.fam+' '+x.giv;});
-  t.fam=b.fam;t.giv=b.giv;t.name=b.fam+' '+b.giv;t.spec=b.spec;t.temper=b.temper;t.pot=b.pot;t.age=Math.min(25,(b.age||17)+1);t.home=b.home||t.home;
-  ['v','d','r','e','s'].forEach(function(k){t.st[k]=clamp((b.st[k]||t.st[k])+(k==='s'?0:6),15,95);t.fz[k]=grade(t.st[k]);});
-  var key=t.spec==='t'?'e':t.spec;t.rev={v:0,d:0,r:0,e:0,s:0};t.rev[key]=1;t.rev[['v','d','r','e','s'].filter(function(k){return k!==key;})[t.id%4]]=1;
+  t.fam=b.fam;t.giv=b.giv;t.name=b.fam+' '+b.giv;t.spec=b.spec;t.temper=b.temper;t.pot=b.pot;if(!b.oshi)t.age=Math.min(25,(b.age||17)+1);t.home=b.home||t.home;
   if(b.like)t.like=b.like;if(b.weak)t.weak=b.weak;delete t.rare;
-  t.conf=62;t.trust=58;t.temperRev=true;t.back=1;t.line='約束、覚えていますか。もう一度ここに立ちに来ました';
   /* 物語は前のシーズンと同じもの（相手のいるライバルは作り直せないので別のものに） */
   var ak=b.arc&&ARCS[b.arc]&&ARC_TONE[b.arc]&&b.arc!=='rival'?b.arc:BACK_ARCS[t.id%BACK_ARCS.length];t.arc={k:ak,step:0,score:0,p:null};
   /* 置きかえた枠のつながり（ライバル・同郷・先輩後輩）は外し、同じ出身の子とだけつなぎ直す */
   if(rels){for(var q=rels.length-1;q>=0;q--)if(rels[q].a===t.id||rels[q].b===t.id)rels.splice(q,1);
-    tr.forEach(function(x){if(x.arc&&x.arc.p===t.id){x.arc.k='local';x.arc.p=null;}if(x!==t&&x.home===t.home)rels.push({a:Math.min(x.id,t.id),b:Math.max(x.id,t.id),k:'town'});});}
-  t.backKeep={bg:b.bg||null,dream:b.dream||null,vo:b.vo||null};
-  c.back=c.back.filter(function(x){return x!==b;});saveCareer(c);}
+    tr.forEach(function(x){if(x.arc&&x.arc.p===t.id){x.arc.k='local';x.arc.p=null;}if(x!==t&&x.home===t.home)rels.push({a:Math.min(x.id,t.id),b:Math.max(x.id,t.id),k:'town'});});}}
 function backOf(S){return S&&S.tr?S.tr.filter(function(t){return t.back;})[0]||null:null;}
 function addRare(tr,force){if(!force&&R()>=.22)return;var P=tr.filter(function(x){return !x.back;}),t=P[Math.floor(R()*P.length)],r=RARES[Math.floor(R()*RARES.length)];r.fx(t);t.rare=r.k;t.pop=Math.min(100,t.pop);}
 function rareOf(t){return t&&t.rare?RARES.filter(function(r){return r.k===t.rare;})[0]:null;}
+
+/* ---------- 推しの練習生（2026-12-27 ユーザー決定・1.1.0 から） ----------
+   自分で作った子が、このシーズンに必ず応募してくる。1シーズンに1人。「今日のオーディション」では使えない。
+   チケットの残り枚数はアプリ（Dart）が持つ。使うと「応募の権利」（OSHI_KEY に印）になり、その子を書類で選んで
+   最終審査の発表まで進むと使い切る。途中でやめた・書類で選ばなかったシーズンでは減らず、次のシーズンでまた応募できる */
+var OSHI_KEY='hikari7_oshi_tok',OSHI_DRAFT='hikari7_oshi_draft';
+var OSHI_ST={D:35,C:52,B:66,A:78,S:88},OSHI_POT={1:.7,2:1.1,3:1.6},OSHI_POTN={1:'小',2:'中',3:'大'};
+var OSHI_SMP=[
+  {n:'原石',d:'いまは荒削り。伸びしろはいちばん大きい',spec:'v',temper:'sunao',st:{v:'C',d:'D',r:'D',e:'C',s:'B'},pot:3,tr:['bloom','nerves']},
+  {n:'一芸の天才',d:'歌だけなら誰にも負けない。ほかはこれから',spec:'v',temper:'mypace',st:{v:'S',d:'D',r:'D',e:'B',s:'C'},pot:2,tr:['express','fickle']},
+  {n:'完成された子',d:'はじめから何でもできる。伸びしろは小さい',spec:'d',temper:'makezu',st:{v:'A',d:'S',r:'A',e:'A',s:'A'},pot:1,tr:['clutch','aura','stamina']}
+];
+function oshiTok(){var k=HStore.get(OSHI_KEY)||'';return k&&k.charAt(0)!=='-'?k:'';}
+function oshiOf(S){return S&&S.tr?S.tr.filter(function(t){return t.oshi;})[0]||null:null;}
+/* 名前は画面の文に差しこむので、文字と数字だけにする（記号・絵文字は外す） */
+function oshiName(x){return String(x==null?'':x).replace(/[^\p{L}\p{N}\p{M}ー・々]/gu,'').slice(0,6);}
+function oshiTraits(){return Object.keys(TRAITS).filter(function(k){return TRAITS[k].g!==2;});}
+/* 作りかけを読む。足りない・壊れているところは見本で埋める */
+function fixOshi(x,g){x=x&&typeof x==='object'?x:{};var b=OSHI_SMP[0],st=x.st||{},im=x.img||{},d={st:{},img:{}};
+  d.fam=oshiName(x.fam)||pick(FAM);d.giv=oshiName(x.giv)||pick(g==='f'?GIV_F:GIV_M);
+  d.spec=SPEC[x.spec]?x.spec:b.spec;d.temper=TEMPER[x.temper]?x.temper:b.temper;d.pot=OSHI_POT[x.pot]?+x.pot:b.pot;
+  for(var k in b.st)d.st[k]=OSHI_ST[st[k]]?st[k]:b.st[k];
+  ['m','f'].forEach(function(q){var n=(FACE_IMG[q]||[]).length;d.img[q]=im[q]>=0&&im[q]<n?Math.floor(im[q]):Math.floor(R()*n);});
+  var ok=oshiTraits();d.tr=(Array.isArray(x.tr)?x.tr:b.tr).filter(function(k,i,a){return ok.indexOf(k)>=0&&a.indexOf(k)===i;}).slice(0,3);return d;}
+function loadOshi(g){var o=null;try{o=JSON.parse(HStore.get(OSHI_DRAFT)||'null');}catch(e){}return fixOshi(o,g);}
+/* 作った子を応募者の1枠に入れる。もう入っていれば同じ枠で作り直す */
+function seatOshi(S,d){var t=oshiOf(S),first=!t,nm=d.fam+' '+d.giv;
+  if(first){var w=S.watched||[],free=S.tr.filter(function(x){return S.sel.indexOf(x.id)<0&&w.indexOf(x.id)<0&&!x.fav;}),plain=free.filter(function(x){return !x.back&&!x.rare;});
+    t=S.tr.filter(function(x){return x.back&&x.name===nm;})[0]||(plain.length?plain:free.length?free:S.tr).slice(-1)[0];}
+  var g=S.g,G=typeof FACE_GRP!=='undefined'&&FACE_GRP[g],grp=function(i){return G?G[i]:i;},im=d.img[g],old=t.img;
+  S.tr.forEach(function(x){if(x!==t&&grp(x.img)===grp(im))x.img=old;});t.img=im;
+  if(first||t.name!==nm||t.spec!==d.spec){var used={};S.tr.forEach(function(x){used['f:'+x.fam]=1;used['g:'+x.giv]=1;});
+    seatKid(S.tr,S.rels,g,t,{oshi:1,fam:d.fam,giv:d.giv,spec:d.spec,temper:d.temper,pot:1,arc:t.oshi&&t.arc?t.arc.k:null},used);
+    for(var k in (S.bond||{}))if(k.split('_').indexOf(String(t.id))>=0)delete S.bond[k];
+    S.tr.forEach(function(x){if(x.goal==='together'&&(x===t||x.goalP===t.id)){x.goal='center';x.goalP=null;}});}
+  t.temper=d.temper;t.temperRev=true;t.pot=OSHI_POT[d.pot]*(S.chal==='rookie'?.9:1);t.potRev=true;
+  for(var q in d.st){t.st[q]=OSHI_ST[d.st[q]];t.fz[q]=d.st[q];t.rev[q]=2;}
+  t.traits=d.tr.slice();t.line=LINES[d.spec][t.id%LINES[d.spec].length];
+  delete t.back;t.oshi=1;t.charm=1.2;t.pop=25;t.popStar=3;t.fat=0;t.conf=50;t.trust=40;t.tier=.5;t.log=[];S.oshiTok=oshiTok();
+  if(S.sel.indexOf(t.id)<0){if(S.sel.length>=S.caps.sel&&S.preset)S.sel.pop();if(S.sel.length<S.caps.sel)S.sel.push(t.id);}
+  return t;}
+/* 最終審査の発表まで進んだら、応募の権利を使い切る（書類で選ばなかった子のぶんは減らさない） */
+function oshiDone(S){var t=oshiOf(S),k=oshiTok();if(!t||!k||S.oshiTok!==k||t.status==='cut0')return;HStore.set(OSHI_KEY,'-'+k);if(HStore.flush)HStore.flush();}
 
 /*ENGINE-END*/
 
@@ -5119,7 +5171,8 @@ function renderErr(err){try{console.error(err);}catch(e){}var bk=loadBak();
     '<p class="small muted">'+esc(String(err&&err.message||err)).slice(0,120)+'</p></div>';document.body.style.overflow='';}
 function render0(){
   var h;
-  if(!S||S.phase==='title')h=vTitle();
+  if(ui.oshi&&(!S||S.phase==='select'))h=vOshi();
+  else if(!S||S.phase==='title')h=vTitle();
   else h=header()+({select:vSelect,plan:vPlan,lesson:vLesson,lres:vLres,talk:vTalk,show:vShow,format:vFormat,event:vEvent,interview:vInterview,stage:vStage,critique:vCritique,judge:vJudge,call:vCall,rank:vRank,prep:vPrep,month:vMonth,night:vNight,result:vResult}[S.phase])();
   if(S&&S.phase!=='title'){var hd=h.indexOf('<div class="dots">');if(hd>=0){var he=h.indexOf('</div>',hd)+6;h=h.slice(0,he)+tipBox()+h.slice(he);}}
   if(ui.gloss)h+=vGloss();
@@ -5141,13 +5194,13 @@ function render0(){
   try{syncBgm();setTimeout(autoSay,120);}catch(e){}
   try{enterAnim();typeLine();countUp();hudAnim();}catch(e){}
   try{document.querySelectorAll('#app button.on,#app .chip.on').forEach(function(b){b.setAttribute('aria-pressed','true');});document.querySelectorAll('#app .ov,#app .burst,#app .ending').forEach(function(d){d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');});}catch(e){}
-  var endOn=!!(S&&S.phase==='result'&&S.ending&&ui.prof==null);document.body.style.overflow=(ui.prof!=null||endOn||ui.upsell||ui.settings||ui.gloss||(S&&S.phase==='critique'&&!S.critDone&&ui.critOpen!=null))?'hidden':'';
+  var endOn=!!(S&&S.phase==='result'&&S.ending&&ui.prof==null);document.body.style.overflow=(ui.prof!=null||endOn||ui.upsell||ui.settings||ui.gloss||(ui.oshi&&ui.oshi.buy)||(S&&S.phase==='critique'&&!S.critDone&&ui.critOpen!=null))?'hidden':'';
   if(endOn){var rl=document.querySelector('.ending .roll');if(rl&&!rl.classList.contains('static')){if(ui.endY!=null)rl.style.transform='translateY('+ui.endY+'px)';startRoll();}}
   if(showTimer){clearTimeout(showTimer);showTimer=null;}
   if(S&&S.phase==='show'&&S.show&&S.show.seq&&ui.showAuto&&ui.prof==null){showTimer=setTimeout(function(){showTimer=null;if(!S||S.phase!=='show'||!ui.showAuto)return;if(S.show.pos>=S.show.seq.length-1)S.phase='stage';else S.show.pos++;save();render();window.scrollTo(0,0);},ui.showMs||6000);}
 }
 var showTimer=null;
-function sceneKey(){if(!S)return 'title:'+(ui.tsub||'')+(ui.settings?'S':'')+(ui.gloss?'G':'');
+function sceneKey(){if(ui.oshi&&(!S||S.phase==='select'))return 'oshi';if(!S)return 'title:'+(ui.tsub||'')+(ui.settings?'S':'')+(ui.gloss?'G':'');
   return [S.phase,S.rnd,S.talk?S.talk.id+':'+(S.talk.kind||'')+(S.talk.res?'r':''):'',S.sub?S.sub.kind+S.sub.id:'',S.evIdx||0,S.evRes?'r':'',S.show&&S.show.seq?S.show.pos:'',S.call?S.call.n+(S.call.done?'d':''):'',S.month?S.month.w:'',S.ending?'e':'',ui.prof!=null?'P'+ui.prof:'',ui.settings?'S':'',ui.gloss?'G':'',S.critDone?'c':'',S.bursts&&S.bursts.length?'b'+S.bursts.length:''].join('|');}
 /* 差分で直す：同じ形の要素は残して、属性・文字だけ合わせる。画像は src が同じなら触らない */
 var MORPH_KEEP={'data-done':1,'data-full':1};
@@ -5212,6 +5265,61 @@ function vTitleShop(){
   if(APP)h+='<div class="card pack"><div class="pkh"><b>広告を消す</b><span>'+(APP.adFree?'<i class="owned">消しています</i>':(APP.price?esc(APP.price):'買い切り'))+'</span></div><p class="small">エンドロールの前の全画面広告が出なくなり、動画の特典も動画なしで使えます（制作費の特典は1審査に1回）。</p>'+(APP.adFree?'':'<button class="btn" data-a="buy" '+(APP.canBuy?'':'disabled')+'>'+(APP.price?esc(APP.price)+'で買う':'買う')+'</button>')+'</div>';
   h+='<p class="small muted">'+(PACK_SALE?'追加パックは買い切りです。今の中身は、買わなくてもすべて遊べます。':'買い切りです。')+(APP?' <button class="btn-s" data-a="restore">購入を復元</button>':'')+'</p>';
   return h;}
+/* 推しの練習生を作る画面。新しいシーズン（from:'new'）と書類審査（from:'sel'）から開く。作るのは無料で、応募させるときにチケットが要る */
+function vOshi(){var o=ui.oshi,d=o.d,g=o.from==='new'?ui.g:S.g,ed=o.from==='sel'&&oshiOf(S),tok=oshiTok(),n=APP?APP.tickets||0:0,need=APP&&!tok&&!ed;
+  var T=function(k){return TRAITS[k];};
+  var h='<div class="tsubhd"><button class="btn-s" data-a="oshix">‹ もどる</button><b>推しの練習生'+(ed?'を作り直す':'を作る')+'</b></div>';
+  h+='<p class="small muted">作った子は、'+(o.from==='new'?'次に始める':'この')+'シーズンに必ず応募してくる（1シーズンに1人）。'+(APP?'作るのは無料。応募させるときに「推しの練習生チケット」を1枚使う。':'テスト版ではチケットなしで使えます。')+'</p>';
+  h+='<div class="card oprev">'+'<img class="face xl b-'+d.spec+'" src="'+faceURL(g,d.img[g])+'" alt="選んだ顔"><div><div class="pname">'+esc(d.fam)+' '+esc(d.giv)+'</div><div>'+tag(d.spec)+' <span class="small">'+TEMPER[d.temper]+'</span></div><div class="smini">'+['v','d','r','e','s'].map(function(k){return '<span class="g'+d.st[k]+'">'+ST1[k]+'<b>'+d.st[k]+'</b></span>';}).join('')+'<span>伸びしろ<b>'+OSHI_POTN[d.pot]+'</b></span></div><div>'+d.tr.map(function(k){return '<span class="trt '+(T(k).g?'tg':'tb')+'">'+T(k).n+'</span>';}).join('')+'</div></div></div>';
+  h+='<div class="card"><h3 style="margin-top:0">見本から始める</h3><div class="osmp">'+OSHI_SMP.map(function(x,i){return '<button class="btn-s" data-a="oset" data-v="smp:'+i+'"><b>'+x.n+'</b><small>'+x.d+'</small></button>';}).join('')+'</div><p class="small muted">力・性格・特性が入る。名前と顔はそのまま。</p></div>';
+  h+='<div class="card"><h3 style="margin-top:0">名前</h3><div class="gnin"><input type="text" id="osfam" maxlength="12" aria-label="名字" placeholder="名字" value="'+esc(d.fam)+'" autocomplete="off" enterkeyhint="done"><input type="text" id="osgiv" maxlength="12" aria-label="名前" placeholder="名前" value="'+esc(d.giv)+'" autocomplete="off" enterkeyhint="done"><button class="btn-s" data-a="oset" data-v="rnd:1">おまかせ</button></div><p class="small muted">どちらも6文字まで。番組では名前の方で呼ばれる。</p>';
+  h+='<h3>顔</h3><div class="ofaces">'+(FACE_IMG[g]||[]).map(function(_,i){return '<button class="'+(d.img[g]===i?'on':'')+'" data-a="oset" data-v="img:'+i+'" aria-label="顔 '+(i+1)+'"><img decoding="async" src="'+faceURL(g,i)+'" alt=""></button>';}).join('')+'</div><p class="small muted">横に動かすと、ほかの顔が出る（'+(FACE_IMG[g]||[]).length+'種類）。</p></div>';
+  h+='<div class="card"><h3 style="margin-top:0">担当</h3>'+seg2('oset','spec:'+d.spec,['v','d','r','t'].map(function(k){return ['spec:'+k,SPEC[k]];}))+
+    '<h3>力</h3>'+['v','d','r','e','s'].map(function(k){return '<div class="ostat"><span>'+STATN[k]+'</span>'+seg2('oset',k+':'+d.st[k],['D','C','B','A','S'].map(function(x){return [k+':'+x,x];})).replace('sset','sset c5')+'</div>';}).join('')+
+    '<p class="small muted">合計の制限はない。S がいちばん高い。</p><h3>伸びしろ</h3>'+seg2('oset','pot:'+d.pot,[1,2,3].map(function(x){return ['pot:'+x,OSHI_POTN[x]];}))+'</div>';
+  h+='<div class="card"><h3 style="margin-top:0">性格</h3><div class="chipsel">'+Object.keys(TEMPER).map(function(k){return '<button class="chip '+(d.temper===k?'on':'')+'" data-a="oset" data-v="temper:'+k+'">'+TEMPER[k]+'</button>';}).join('')+'</div>'+
+    '<h3>特性（3つまで・いま'+d.tr.length+'つ）</h3><div class="otr">'+oshiTraits().map(function(k){var on=d.tr.indexOf(k)>=0;return '<button class="'+(on?'on':'')+'" data-a="oset" data-v="tr:'+k+'"><b>'+(on?'✓ ':'')+T(k).n+(T(k).g?'':'<em>弱点</em>')+'</b><small>'+T(k).d+'</small></button>';}).join('')+'</div></div>';
+  h+='<p class="small muted">年齢・出身・来た理由は、応募してきたときに決まる。書類審査のあいだは、何度でも無料で作り直せる。</p>';
+  if(APP)h+='<p class="small muted">'+(tok&&!ed?'前に使ったチケットの分がまだ残っているので、<b>チケットなしで応募できます</b>。':'')+'作った子を書類で選び、最終審査の発表まで進むと、チケット1枚を使い切る。途中でやめたり、書類で選ばなかったりしたシーズンでは減らず、次のシーズンでまた応募できる。</p>'+
+    '<p class="small">チケット のこり <b>'+n+'枚</b> <button class="btn-s" data-a="oshibuyo">チケットを買う</button></p>';
+  var arm=[];if(o.from==='new'&&load())arm.push('いまのつづきは消えます');if(need)arm.push('チケットを1枚使います');
+  var lb=ed?'この内容で作り直す':need&&!n?(o.from==='new'?'この子と始める':'この子を応募させる')+'（チケットが要ります）':ui.oshiArm?arm.join('。')+'。もう一度押す':(o.from==='new'?'この子とシーズンを始める':'この子を応募させる')+(need?'（チケット1枚）':'');
+  h+='<div class="foot"><div class="in two"><button class="btn'+(ui.oshiArm?' warnb':'')+'" data-a="oshigo" style="flex:1">'+lb+'</button></div></div>';
+  if(o.buy&&APP)h+=vOshiBuy(n);
+  if(ui.oshiWait)h+='<div class="adwait"><div>応募の手続きをしています…</div></div>';
+  return h;}
+function vOshiBuy(n){var pr=APP.prices||{},ok=APP.storeOk===true,b=ui.oshiBusy;
+  var row=function(q,ttl,sub){var p=pr['oshi'+q];return '<div class="card pack"><div class="pkh"><b>'+ttl+'</b><span>'+(p?esc(p):'')+'</span></div>'+(sub?'<p class="small">'+sub+'</p>':'')+'<button class="btn" data-a="oshibuy" data-v="'+q+'" '+(ok&&p&&!b?'':'disabled')+'>'+(b===String(q)?'手続きしています…':p?esc(p)+'で買う':'買う')+'</button></div>';};
+  return '<div class="ov" data-a="oshibuyx"><div class="sheet" data-a="noop"><button class="btn-s close" data-a="oshibuyx">閉じる</button><h2 style="margin-top:0">推しの練習生チケット</h2><p class="small">1枚で、自分で作った練習生が1シーズンに1人、必ず応募してくる。のこり <b>'+n+'枚</b></p>'+
+    row(1,'1枚','')+row(3,'3枚','3シーズン分。1枚ずつ買うよりお得。')+(ok&&pr.oshi1&&pr.oshi3?'':'<p class="small muted">'+(APP.storeOk==null?'ストアに問い合わせています…':'ストアから値段を読み込めていません。通信を確かめて、開き直してください')+'</p>')+
+    '<ul class="tight small"><li>使うとなくなる商品です。買わなくても、ゲームは最後まで遊べます。</li><li>残りの枚数は、この端末の中だけに保存されます。アプリを消すと戻せず、「購入を復元」でも戻りません。</li><li>「今日のオーディション」では使えません。</li></ul></div></div>';}
+function saveOshi(){try{HStore.set(OSHI_DRAFT,JSON.stringify(ui.oshi.d));}catch(e){}}
+function oshiSet(v){var d=ui.oshi.d,g=ui.oshi.from==='new'?ui.g:S.g,i=v.indexOf(':'),k=v.slice(0,i),x=v.slice(i+1);
+  if(OSHI_ST[x]&&d.st[k])d.st[k]=x;
+  else if(k==='pot')d.pot=+x;
+  else if(k==='img')d.img[g]=+x;
+  else if(k==='rnd'){d.fam=pick(FAM);d.giv=pick(g==='f'?GIV_F:GIV_M);}
+  else if(k==='smp'){var m=OSHI_SMP[+x];d.spec=m.spec;d.temper=m.temper;d.pot=m.pot;for(var q in m.st)d.st[q]=m.st[q];d.tr=m.tr.slice();}
+  else if(k==='tr'){var j=d.tr.indexOf(x);if(j>=0)d.tr.splice(j,1);else if(d.tr.length>=3){toast('特性は3つまで。どれかを外してから選んでください');haptic('warn');return;}else d.tr.push(x);}
+  else if(k==='spec'||k==='temper')d[k]=x;
+  saveOshi();}
+function oshiGo(){var o=ui.oshi;if(!o||ui.oshiWait)return;var d=o.d,ed=o.from==='sel'&&oshiOf(S),need=APP&&!oshiTok()&&!ed;
+  d.fam=oshiName(d.fam);d.giv=oshiName(d.giv);saveOshi();
+  if(!d.fam||!d.giv){toast('名字と名前を入れてください（文字と数字だけ）');haptic('warn');render();return;}
+  if(need&&!(APP.tickets>0)){oshiBuyOpen();return;}
+  if(!ui.oshiArm&&(need||(o.from==='new'&&load()))){ui.oshiArm=true;render();return;}
+  ui.oshiArm=false;
+  if(need){ui.oshiWait=true;render();appPost({type:'ticketUse'});
+    /* 返事が来ないまま画面を止めない。遅れて届いた権利は残り、次に押すとチケットなしで進む */
+    clearTimeout(ui.oshiT);ui.oshiT=setTimeout(function(){if(ui.oshiWait)window.hikariTicket(null,APP.tickets||0,'手続きが終わりませんでした。もう一度お試しください');},15000);return;}
+  oshiSeat();}
+function oshiBuyOpen(){if(!APP||!ui.oshi)return;ui.oshi.buy=true;appPost({type:'refresh'});render();}
+function oshiSeat(){var o=ui.oshi;if(o.from==='new'){keepBak();stopTimer();ui.prof=null;S=newGame(ui.g,ui.diff,ui.chal);firstPreset(S);}
+  var had=oshiOf(S),t=seatOshi(S,o.d);ui.oshi=null;ui.tsub=null;ui.filter='all';save();if(HStore.flush)HStore.flush();
+  toast(had?t.name+'を作り直しました':S.sel.indexOf(t.id)>=0?t.name+'が応募してきた。選んだ子に入れてあります':t.name+'が応募してきた。'+S.caps.sel+'人選んであるので、誰かを外してから選んでください');haptic('success');render();window.scrollTo(0,0);}
+/* アプリからの返事。tok＝応募の権利の印（チケットを1枚使った、または前に使った分が残っていた）。無ければ使えていない */
+window.hikariTicket=function(tok,n,msg){if(!APP)return;APP.tickets=n;if(tok)HStore.set(OSHI_KEY,tok);if(!ui.oshiWait)return;ui.oshiWait=false;
+  if(tok&&ui.oshi)oshiSeat();else{if(msg)toast(msg);render();}};
 function vTitleRec(){
   var h='<div class="tsubhd"><button class="btn-s" data-a="tsub" data-v="">‹ タイトルへ</button><b>記録と今日の挑戦</b></div>';
   h+=dailyBox()+perkBox()+endDexBox(loadCareer())+careerBox();
@@ -5232,6 +5340,7 @@ function vTitleNew(){
   var qf=null;if(false&&!sv&&qf&&!ui.loadBroken){var qb=loadBak();if(qb)h+='<div class="note">前にやめたシーズン（'+(qb.rnd>0&&qb.fmt?'第'+qb.rnd+'審査':'書類審査')+'・'+(qb.g==='f'?'女性':'男性')+'）に戻れます（1回だけ）。<br><button class="btn-s" data-a="frombak">やめたシーズンに戻る</button></div>';}
   if(false){var bk=loadBak();h+='<div class="note"><b>前回の続きが読み込めませんでした。</b>'+(bk?'ひとつ前の場面の保存から戻せます。<br><button class="btn-s" data-a="frombak">ひとつ前の保存から続ける</button>':'保存の予備もありません。新しいシーズンを始めてください。')+'</div>';}
 
+  h+='<div class="card"><h3 style="margin-top:0">推しの練習生</h3><p class="small muted">自分で作った練習生が、必ず応募してくる。</p><button class="btn sub" data-a="oshi" data-v="new">推しの練習生を作る</button></div>';
   if(loadCareer().seasons===0)h+='<div class="card firstflow"><div class="mh">はじめての方へ：1シーズンの流れ</div><ol class="tight"><li><b>書類・動画審査</b>　40人から最大24人を選ぶ（はじめては、おすすめの24人が選んであります）</li><li><b>構成会議</b>　4つの審査の順番を決める</li><li><b>審査ごとに</b>　制作会議 → レッスン → 関わる時間 → 出来事 → ステージ → 講評 → <b>合否はあなたが決める</b></li><li><b>最終審査</b>　デビューメンバーを5〜8人選ぶ</li><li><b>デビュー後1か月</b>　活動を選び、評価とグループのその後を見る</li></ol><p class="small muted">1シーズンは30〜40分。迷ったら「おまかせ」や、画面の上に出るコツを見てください。</p></div>';
 
   h+='<div class="card small"><b>遊び方</b><ul class="tight"><li>応募者40人から最大24人を書類・動画審査で選ぶ（能力は一部しか見えない）</li><li>構成会議で、'+fmtKeys().length+'種類の審査から4つを選んで順番を決める（最後は最終審査）</li><li>毎シーズン、スポンサーから3つの依頼が来る（まだ見ていない結末があれば、その手がかりの依頼が1つ増える）。局は審査ごとに目標の視聴率を示し、届かないと制作費が減る</li><li>シーズンを終えるたびにポイントがたまり、肩書きが上がる。番組での経験（覚醒・コンビ・視聴率）で使える審査が増え、10・20シーズン目を終えるとごほうびがある</li><li>審査ごとに、制作会議 → レッスン → 関わる時間（話す・出かける・ふたりと話す、と相談）→ 出来事 → <b>ステージ本番</b> → 講評 → <b>合否はあなたが決める</b></li><li>顔を押すと、その子の個人ページ（来た理由・目標・好み・物語・関係・思い出）が開く</li><li>世間の人気は決定には使わないが、人気の子を落とすと荒れる</li><li>練習生には特性がある。ふたりごとの相性と絆が深まると「ふたりの物語」が進み、息が合えばコンビになる。ひとりの物語を正しく支えきると覚醒する</li><li>最終審査でデビューメンバーを5〜8人選び、グループ名・リーダー・曲の方向を決めて、デビュー後1か月の反響で評価される。最後にグループのその後がエンドロールで流れる</li></ul><p class="muted">1シーズン約30〜40分。練習生は毎回ちがう顔ぶれです。</p></div>';
@@ -5239,9 +5348,10 @@ function vTitleNew(){
 }
 function vSelect(){
   var bt=backOf(S),h=(bt?'<button class="note backjump" data-a="backjump" data-id="'+bt.id+'" style="display:block;width:100%;text-align:left;cursor:pointer"><b>約束の子が戻ってきた</b>（'+eno(bt)+' '+esc(bt.name)+'）<span class="small muted">　押すとその子へ</span></button>':'')+'<h2>書類・動画審査：'+S.nApp+'人から最大'+S.caps.sel+'人</h2>'+(S.preset?'<div class="note presetnote"><b>はじめてのシーズンなので、おすすめの'+S.sel.length+'人を選んであります。</b>このまま下の「構成会議へ」で始められます。気になる子がいれば、押して外したり入れ替えたりできます。</div>':'')+'<p class="small muted">見える能力は一部だけ。<b>B前後</b>はおおよその評価で、実際とずれていることもあります。「?」は審査が進むと分かります。ひと言にも手がかりが隠れています。</p><p class="note">応募動画をじっくり見られるのは <b>'+watchMax(S)+'人まで</b>（のこり '+(watchMax(S)-(S.watched||[]).length)+'人）。伸びしろと、まだ見えない能力が1つ分かります。</p>';
+  if(!S.daily)h+='<button class="btn sub" data-a="oshi" data-v="sel">'+(oshiOf(S)?'推しの練習生を作り直す':'推しの練習生を作る')+'</button>';
   h+='<div class="filters">';[['all','すべて'],['v','歌'],['d','ダンス'],['r','ラップ'],['t','表現力'],['sel','選んだ子']].forEach(function(f){h+='<button class="chip '+(ui.filter===f[0]?'on':'')+'" data-a="filter" data-v="'+f[0]+'">'+f[1]+'</button>';});h+='</div>';
-  S.tr.filter(function(t){return ui.filter==='all'||(ui.filter==='sel'?S.sel.indexOf(t.id)>=0:t.spec===ui.filter);}).forEach(function(t){var on=S.sel.indexOf(t.id)>=0;
-    h+='<div class="card cand '+(on?'on':'')+'" data-a="pick" data-id="'+t.id+'" id="cand'+t.id+'">'+face(t,'')+'<div class="body"><div class="eno">'+eno(t)+'</div><div class="nm">'+esc(t.name)+(t.back?' <span class="trt tgold" style="font-size:12px">再挑戦</span>':'')+(t.rare?' <span class="trt tgold" style="font-size:12px">注目</span>':'')+'</div><div class="small muted">'+t.age+'歳・'+t.home+'出身 '+tag(t.spec)+'</div><div class="line">「'+esc(t.line)+'」'+(sayIcon('「'+t.line+'」')?'<button class="sayb" data-a="say" data-id="'+t.id+'" data-t="「'+esc(t.line)+'」" aria-label="声を聞く">'+ICO.voice+'</button>':'')+'</div>'+statMini(t)+((S.watched||[]).indexOf(t.id)>=0?'<div class="small"><span class="tag good">動画を見た</span> 伸びしろ <b>'+(t.pot>=1.3?'大':t.pot>=0.95?'中':'小')+'</b>・'+esc(t.watchNote)+'</div>':'')+'<div class="cfoot"><span class="small">話題 <span style="color:var(--gold)">'+stars(t.popStar)+'</span></span>'+((S.watched||[]).indexOf(t.id)>=0?'':'<button class="btn-s watch" data-a="watch" data-id="'+t.id+'" '+((S.watched||[]).length>=watchMax(S)?'disabled':'')+' aria-label="応募動画をじっくり見る（あと'+(watchMax(S)-(S.watched||[]).length)+'人）">▶ 動画を見る <small>あと'+(watchMax(S)-(S.watched||[]).length)+'人</small></button>')+'</div></div><div class="chk">'+(on?'✓':'')+'</div></div>';});
+  S.tr.filter(function(t){return ui.filter==='all'||(ui.filter==='sel'?S.sel.indexOf(t.id)>=0:t.spec===ui.filter);}).sort(function(a,b){return (b.oshi||0)-(a.oshi||0);}).forEach(function(t){var on=S.sel.indexOf(t.id)>=0;
+    h+='<div class="card cand '+(on?'on':'')+'" data-a="pick" data-id="'+t.id+'" id="cand'+t.id+'">'+face(t,'')+'<div class="body"><div class="eno">'+eno(t)+'</div><div class="nm">'+esc(t.name)+(t.back?' <span class="trt tgold" style="font-size:12px">再挑戦</span>':'')+(t.rare?' <span class="trt tgold" style="font-size:12px">注目</span>':'')+(t.oshi?' <span class="trt tgold" style="font-size:12px">推し</span>':'')+'</div><div class="small muted">'+t.age+'歳・'+t.home+'出身 '+tag(t.spec)+'</div><div class="line">「'+esc(t.line)+'」'+(sayIcon('「'+t.line+'」')?'<button class="sayb" data-a="say" data-id="'+t.id+'" data-t="「'+esc(t.line)+'」" aria-label="声を聞く">'+ICO.voice+'</button>':'')+'</div>'+statMini(t)+((S.watched||[]).indexOf(t.id)>=0?'<div class="small"><span class="tag good">動画を見た</span> 伸びしろ <b>'+(t.pot>=1.3?'大':t.pot>=0.95?'中':'小')+'</b>・'+esc(t.watchNote)+'</div>':t.oshi?'<div class="small">伸びしろ <b>'+(t.pot>=1.3?'大':t.pot>=0.95?'中':'小')+'</b>・気質 <b>'+TEMPER[t.temper]+'</b> '+traitTags(t)+'</div>':'')+'<div class="cfoot"><span class="small">話題 <span style="color:var(--gold)">'+stars(t.popStar)+'</span></span>'+((S.watched||[]).indexOf(t.id)>=0||t.oshi?'':'<button class="btn-s watch" data-a="watch" data-id="'+t.id+'" '+((S.watched||[]).length>=watchMax(S)?'disabled':'')+' aria-label="応募動画をじっくり見る（あと'+(watchMax(S)-(S.watched||[]).length)+'人）">▶ 動画を見る <small>あと'+(watchMax(S)-(S.watched||[]).length)+'人</small></button>')+'</div></div><div class="chk">'+(on?'✓':'')+'</div></div>';});
   var n=S.sel.length,cv={v:0,d:0,r:0,t:0};S.sel.forEach(function(id){cv[S.tr[id].spec]++;});
   h+='<div class="foot"><div class="in"><div class="cnt"><b>'+n+'</b> / '+S.caps.sel+'人<span class="muted">（'+S.caps.selMin+'人以上）</span><br><span class="muted">歌'+cv.v+' ダ'+cv.d+' ラ'+cv.r+' 表'+cv.t+'</span></div>'+
     (n<S.caps.sel?'<button class="btn sub" data-a="autofill" style="font-size:14px" aria-label="能力の高い順に残りを埋める">おまかせ</button>':'')+
@@ -5949,7 +6059,8 @@ window.hikariAdWaiting=function(){ui.adWait=true;render();};
 window.hikariAdShowing=function(id){if(id==='inter'){clearTimeout(ui.betT);ui.interShown=true;return;}if(id===ui.adId)clearTimeout(ui.adT);};
 window.hikariBetweenDone=function(){if(ui.betw)ui.betw();};
 window.hikariAdResult=function(ok,msg,id){if(id!=null&&id!==ui.adId)return;clearTimeout(ui.adT);var f=pendingAd;pendingAd=null;ui.adWait=false;if(ok&&f&&S){f();save();}else if(msg)toast(msg);render();};
-window.hikariSetApp=function(o){if(!APP)return;if(!ui.themeSent){ui.themeSent=true;pushTheme();}for(var k in o)if(k!=='msg')APP[k]=o[k];try{applyPacks();}catch(e){}if(o.msg)toast(o.msg);render();};
+window.hikariSetApp=function(o){if(!APP)return;var tk0=APP.tickets||0;if(!ui.themeSent){ui.themeSent=true;pushTheme();}for(var k in o)if(k!=='msg'&&k!=='buyDone')APP[k]=o[k];
+  if(o.buyDone)ui.oshiBusy=null;if(ui.oshi&&ui.oshi.buy&&(APP.tickets||0)>tk0)ui.oshi.buy=false;try{applyPacks();}catch(e){}if(o.msg)toast(o.msg);render();};
 function toast(m){ui.toast=m;clearTimeout(ui.toastT);ui.toastT=setTimeout(function(){ui.toast=null;render();},3500);}
 
 function forecastBox(D,ttl){var E=D?(D.length>=3?finalEval(S,D):null):forecast(S);if(!E)return '';var ks=['song','coh','fanScore','show'],low=ks.slice().sort(function(a,b){return E[a]-E[b];})[0];
@@ -6111,7 +6222,7 @@ function vSettings(){var st=ui.set;
   h+='<h3>動き</h3>'+seg2('setreduce',st.reduce?'1':'0',[['0','ふつう'],['1','動きを減らす']])+'<p class="small muted">動きを減らすと、紙吹雪やエンドロールのスクロールを止めます。</p>';
   if(S&&S.phase!=='title')h+='<h3>このシーズン</h3><button class="btn sub'+(ui.quitArm?' warnb':'')+'" data-a="quit">'+(ui.quitArm?'もう一度押すとタイトルに戻る':'このシーズンをやめてタイトルに戻る')+'</button><p class="small muted">やめたシーズンは、タイトルから1回だけ戻せます。</p>';
   h+='<h3>わからないとき</h3><button class="btn sub" data-a="gloss">用語集を開く</button>';
-  h+='<h3>データ</h3><p class="small muted">プロデューサー歴・実績・図鑑・名鑑・心得・進行中のシーズンをすべて消します。元に戻せません。</p><button class="btn sub'+(ui.wipeArm?' warnb':'')+'" data-a="wipe">'+(ui.wipeArm?'本当にすべて消す（もう一度押す）':'記録をすべて消す')+'</button>';
+  h+='<h3>データ</h3><p class="small muted">プロデューサー歴・実績・図鑑・名鑑・心得・進行中のシーズンをすべて消します。元に戻せません。'+(APP?'「推しの練習生チケット」の残りは消えません。':'')+'</p><button class="btn sub'+(ui.wipeArm?' warnb':'')+'" data-a="wipe">'+(ui.wipeArm?'本当にすべて消す（もう一度押す）':'記録をすべて消す')+'</button>';
   h+='<h3>クレジット</h3><p class="small">BGM：つるはし社（自作の合成ツールで作曲）<br>声：'+VOICE_NAMES.map(function(n){return 'VOICEVOX:'+n;}).join('、')+'</p>';
   h+='<p class="small" style="margin-top:14px">'+(APP?'<button class="btn-s" data-a="privacy">プライバシーポリシー</button> <button class="btn-s" data-a="support">サポート・広告の報告</button>':'')+'</p><p class="small muted">ひかりの指名'+(APP?'':'（テスト版）')+'　© つるはし社</p></div></div>';
   return h;}
@@ -6182,9 +6293,9 @@ function sayText(t,text){if(!ui.set||!ui.set.voice||!t||!t.vo)return;var k=sayKe
     a.onended=a.onerror=function(){if(AUD.el&&AUD.vo===a)fadeTo(AUD.el,bgmVol());};a.play().catch(function(){});}catch(e){}}
 function autoSay(){if(!S||!ui.set||!ui.set.voice||ui.settings||ui.gloss)return;var el=document.querySelector('#app [data-say]');if(!el)return;
   var tx=el.getAttribute('data-full')||el.textContent,id=+el.getAttribute('data-say'),sig=id+':'+tx;if(sig===ui.lastSay)return;ui.lastSay=sig;sayText(S.tr[id],tx);}
-if(typeof document!=='undefined')document.addEventListener('input',function(ev){var el=ev.target;if(!el||el.id!=='gnin'||!S||!S.prep)return;
+if(typeof document!=='undefined')document.addEventListener('input',function(ev){var el=ev.target;if(el&&ui.oshi&&(el.id==='osfam'||el.id==='osgiv')){ui.oshi.d[el.id.slice(2)]=el.value;return;}if(!el||el.id!=='gnin'||!S||!S.prep)return;
   S.prep.custom=el.value.slice(0,16);var n=gName(S.prep);document.querySelectorAll('.pvw .gname,.foot .cnt').forEach(function(x){x.textContent=n;});});
-if(typeof document!=='undefined')document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='gnin'&&S&&S.prep){S.prep.custom=ev.target.value.slice(0,16).trim();save();render();return;}var el=ev.target;if(!el||!el.matches||!el.matches('select[data-a=trsel]'))return;var id=+el.getAttribute('data-id'),v=el.value;go(function(){S.lesson.train[id]=[v];if(v==='rest'&&S.lesson.sp)delete S.lesson.sp[id];});});
+if(typeof document!=='undefined')document.addEventListener('change',function(ev){if(ev.target&&ui.oshi&&/^os(fam|giv)$/.test(ev.target.id)){ui.oshi.d[ev.target.id.slice(2)]=oshiName(ev.target.value);saveOshi();render();return;}if(ev.target&&ev.target.id==='gnin'&&S&&S.prep){S.prep.custom=ev.target.value.slice(0,16).trim();save();render();return;}var el=ev.target;if(!el||!el.matches||!el.matches('select[data-a=trsel]'))return;var id=+el.getAttribute('data-id'),v=el.value;go(function(){S.lesson.train[id]=[v];if(v==='rest'&&S.lesson.sp)delete S.lesson.sp[id];});});
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',function(){if(APP)return;try{if(document.hidden){if(AUD.el)AUD.el.pause();}else if(AUD.el)AUD.el.play().catch(function(){});}catch(e){}});
 
 
@@ -6236,7 +6347,7 @@ document.addEventListener('click',function(ev){
   var a=el.getAttribute('data-a'),id=el.hasAttribute('data-id')?+el.getAttribute('data-id'):null,v=el.getAttribute('data-v');
   if(a!=='reset'&&ui.resetArm){ui.resetArm=false;}
   if(ui.prof!=null&&a!=='prof'&&a!=='profclose'&&a!=='noop'&&a!=='fav'&&a!=='tinfo'&&a!=='say'){ui.prof=null;}
-  if(a!=='wipe')ui.wipeArm=false;if(a!=='new'&&a!=='daily')ui.newArm=null;if(a!=='quit')ui.quitArm=false;if(a!=='talkok')ui.talkArm=false;if(a!=='retry')ui.retryArm=null;if(a!=='revive')ui.reviveArm=null;if(a!=='seat')ui.seatArm=false;if(a!=='showend')ui.skipArm=false;if(a!=='undo')ui.undoArm=false;
+  if(a!=='wipe')ui.wipeArm=false;if(a!=='new'&&a!=='daily')ui.newArm=null;if(a!=='quit')ui.quitArm=false;if(a!=='talkok')ui.talkArm=false;if(a!=='retry')ui.retryArm=null;if(a!=='revive')ui.reviveArm=null;if(a!=='seat')ui.seatArm=false;if(a!=='showend')ui.skipArm=false;if(a!=='undo')ui.undoArm=false;if(a!=='oshigo')ui.oshiArm=false;if(a!=='selok')ui.selArm=false;
   if(el.classList.contains('btn')||el.classList.contains('choice'))sfx('tap');
   if(!AUD.unlocked&&!APP){AUD.unlocked=true;AUD.cur=undefined;}
   tipTouch(a);
@@ -6324,7 +6435,14 @@ document.addEventListener('click',function(ev){
     case 'privacy':appPost({type:'open',url:'https://hikari7.pages.dev/privacy.html'});break;
     case 'support':appPost({type:'open',url:'https://hikari7.pages.dev/support.html'});break;
     case 'licenses':appPost({type:'licenses'});break;
-    case 'selok':go(function(){confirmSelect(S);});window.scrollTo(0,0);break;
+    case 'oshi':if(v==='sel'&&(!S||S.phase!=='select'||S.daily))break;ui.oshi={from:v,d:loadOshi(v==='new'?ui.g:S.g),buy:false};ui.oshiArm=false;render();window.scrollTo(0,0);break;
+    case 'oshix':if(ui.oshiWait)break;ui.oshi=null;render();window.scrollTo(0,0);break;
+    case 'oset':if(ui.oshi){oshiSet(v);render();}break;
+    case 'oshigo':oshiGo();break;
+    case 'oshibuyo':oshiBuyOpen();break;
+    case 'oshibuyx':if(ui.oshi)ui.oshi.buy=false;render();break;
+    case 'oshibuy':if(!APP||ui.oshiBusy)break;ui.oshiBusy=v;render();appPost({type:'buy',id:'hikari7_oshi_ticket_'+v});break;
+    case 'selok':var os=oshiOf(S);if(os&&S.sel.indexOf(os.id)<0&&!ui.selArm){ui.selArm=true;toast('推しの'+os.giv+'を選んでいません。もう一度押すと、このまま進みます');haptic('warn');render();break;}ui.selArm=false;go(function(){confirmSelect(S);});window.scrollTo(0,0);break;
     case 'autolesson':go(function(){autoLesson(S);});break;
     case 'fadd':fmtMarkSeen(v);go(function(){var i=S.fmt.indexOf(null);if(i>=0)S.fmt[i]=v;});break;
     case 'fdel':go(function(){S.fmt[+v]=null;});break;

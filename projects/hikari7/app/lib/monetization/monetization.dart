@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_service.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 動画広告と引き換えの特典を渡してよいかの答え。
 enum RewardGate {
@@ -29,11 +30,17 @@ enum RewardGate {
 class Monetization extends ChangeNotifier {
   Monetization(this._prefs, {AdService? ads, PurchaseService? store})
     : ads = ads ?? NoOpAdService(),
-      store = store ?? NoOpPurchaseService();
+      store = store ?? NoOpPurchaseService(),
+      tickets = Tickets(_prefs, key: 'monetization.oshiTickets') {
+    tickets.addListener(notifyListeners);
+  }
 
   final SharedPreferences _prefs;
   final AdService ads;
   final PurchaseService store;
+
+  /// 推しの練習生チケット（消耗型）の残り
+  final Tickets tickets;
 
   bool get adFree => _prefs.getBool('adFree') ?? false;
 
@@ -64,6 +71,11 @@ class Monetization extends ChangeNotifier {
       } else {
         await _setOwn(id, false);
       }
+    };
+    store.onTicket = (n, id, {required revoked}) async {
+      if (!revoked) return tickets.grant(n, id);
+      await tickets.revoke(n, id);
+      return false;
     };
     try {
       await store.initialize();
