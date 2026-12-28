@@ -259,10 +259,10 @@ class TennisMatch {
   /// 作戦の重み。大きいほど、読めれば勝ち、外せば負ける。[_lift] は、ほどほどに読む人を五分に戻す分。
   static const _weight = .52, _lift = .002;
 
-  /// その組み立てが、自分の力とこのコートに合っているか。万能型は、どれもそつなくこなす。
+  /// その組み立てが、自分の力とこのコートに合っているか。
   double fitOf(Scheme s) {
     final able = (hero[s.uses[0]] * 2 + hero[s.uses[1]]) / 3 - hero.overall;
-    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0) + (hero.style == Style.allRound ? .012 : 0)).clamp(-.03, .03);
+    return (able * .002 + s.style.on(surface) * .002 + (trait?.on(s.style) ?? 0) * .002 - (s.uses.contains(flaw) ? .01 : 0)).clamp(-.03, .03);
   }
 
   /// 次の1点を取る割合。
@@ -423,9 +423,10 @@ class TennisMatch {
   void playOut() {
     moment = null;
     bench = false;
-    final hits = skills.fold(0, (a, k) => a + k.step);
+    // 万能型は、どんな相手にも合わせられる分だけ取りこぼさない
+    final own = skills.fold(0, (a, k) => a + k.step) * .0002 + (hero.style == Style.allRound ? .005 : 0);
     while (winner == null) {
-      _point(_rng.nextDouble() < (_base() + _par + hits * .0002).clamp(.15, .85) ? Side.me : Side.foe);
+      _point(_rng.nextDouble() < (_base() + _par + own).clamp(.15, .85) ? Side.me : Side.foe);
     }
     final shots = [for (final s in Shot.values) if (!s.signature) s.mine];
     for (var i = 0; i < 2; i++) {
@@ -438,7 +439,7 @@ class TennisMatch {
   }
 
   /// 結果だけの試合が、ほどほどに読んで戦った試合と同じくらい勝てるようにする分。
-  static const _par = .0225;
+  static const _par = .022;
 
   /// 1点を付ける。ゲームが終わったら true。
   bool _point(Side s, {bool keepMomentum = false}) {
