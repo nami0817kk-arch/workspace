@@ -42,7 +42,7 @@ function year(seed, how, spec = 'climb', see = () => {}, race = how === 'smart' 
     if (!id) { const e = C.eventOf(s, g); if (e) { const w = o => o.hard ? (C.sure(s, e, o) ? 9 : -9) : 0, l = C.choices(s, e); C.settle(s, e, how === 'smart' ? l.reduce((a, o) => w(o) > w(a) ? o : a) : any(l)); } }
     else {
       const ids = C.riders(s, id).map(m => m.id).sort(() => g() - .5), line = how === 'rough' ? Object.fromEntries(Object.keys(C.SLOT).map((k, i) => [k, ids[i] || null])) : C.lineup(s, id), pre = C.survey(s, id, g), seen = pre.beats.filter((b, i) => pre.known[i]), hit = k => seen.filter(b => C.GEAR[k].ab.includes(b.ab)).length + (C.GEAR[k].ab.includes(C.course(s, id).end) ? 2.1 : 0), G = Object.keys(C.GEAR), r = C.start(s, id, line, g, pre, how === 'rough' || off === 'gear' ? any(G) : G.reduce((a, k) => hit(k) > hit(a) ? k : a));
-      if (r.C.big) ride(s, r, race, g, see); C.finish(s, r, g);
+      if (r.C.led) ride(s, r, race, g, see); C.finish(s, r, g);
     }
     see(s); if (s.t === 9) { C.retire(s); }
     C.next(s);
@@ -164,6 +164,10 @@ test('特性：それぞれが、決まった場面でだけ効く。金は青�
 test('コツ：2人組と町の卒業生からは、その人が持っていた特性だけをつかむ', () => {
   const s = C.newGame('青木', 'read'), g = gen(3); for (const m of s.team) m.tr = []; s.team = s.team.filter(m => m.id !== 'ace'); s.left.push({ id: 'ace', why: '引退', y: 1, t: 9, tr: ['peak'] }); s.y = 2; s.p = 1; s.day = { n: 1, k: 'tech', d: 'coach', who: 'ace' }; const o = C.run(s, g); assert(o.tip.k === 'climb' && o.tip.met && C.by(s, o.tip.id).grade === 1 && C.by(s, o.tip.id).kn.climb === 1);
   s.day = { n: 1, k: 'tech', d: '' }; s.pair = ['iguchi', 'ashida']; C.by(s, 'iguchi').tr = ['wind']; C.assign(s, C.together(s, C.auto(s), 'iguchi'), 'mid'); s.p = 6; const p = C.run(s, g); assert(p.tip.id === 'ashida' && p.tip.k === 'wind' && p.tip.from === 'iguchi');
+});
+test('短いレース：記録会と町内ロードも指示が出せて、3区間で終わる。コツは前で動いた人だけ、目覚めは部の大会だけ', () => {
+  let tips = 0; for (const id of ['rec', 'last']) for (let i = 1; i < 40; i++) { const s = C.newGame('青木', 'climb'), g = gen(i); const r = C.start(s, id, C.lineup(s, id), g); assert.equal(r.beats.length, 3); ride(s, r, 'wise', g); const o = C.finish(s, r, g); assert(!r.woke.length && !Object.keys(s.vs).length && !s.hw); assert.equal(o.order.length, 12); assert(o.tips.every(t => t.id === o.ace || o.work.find(w => w.id === t.id).acts.length)); tips += o.tips.length; }
+  assert(tips > 40);
 });
 test('壁：力は上限で止まり、決まった走りをすると1人1回だけ上限が上がる', () => {
   let n = 0; for (let i = 1; i <= 60; i++) { const [s, r, g] = race(i); for (const m of s.team) for (const k in m.base) { assert(m.base[k] <= m.cap[k]); m.base[k] = m.cap[k]; } const cap = Object.fromEntries(s.team.map(m => [m.id, { ...m.cap }])); ride(s, r, 'wise', g); C.finish(s, r, g); for (const m of s.team) { const up = Object.keys(m.cap).filter(k => m.cap[k] > cap[m.id][k]); assert(up.length <= 1); assert.equal(up[0] || null, m.broke); n += up.length; } } assert(n > 60, n);
