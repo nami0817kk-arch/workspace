@@ -104,7 +104,9 @@ extension GameStateFinance on GameState {
       return false;
     }
     final newTeamName = newTeam.name;
+    final made = _takeMadePlayers();
     _save!.userTeamId = newTeamId;
+    _bringMadePlayers(made);
     // 移籍金の簿価は前のクラブのもの。新しいクラブには持ち込まない。
     _save!.playerBook.clear();
     _save!.pendingJobOfferTeamId = null;
@@ -378,7 +380,7 @@ extension GameStateFinance on GameState {
       case OwnerEventKind.injuryCrisis:
         return _ownerEventKeyPlayer != null;
       case OwnerEventKind.youthPoach:
-        return save.youthProspects.isNotEmpty;
+        return _ownerEventYouth != null;
       case OwnerEventKind.managerPoach:
       case OwnerEventKind.managerClash:
         return save.infrastructure.staffFor(StaffRole.manager) != null;
@@ -394,7 +396,7 @@ extension GameStateFinance on GameState {
   Player? get _ownerEventAce {
     final list = [
       for (final p in userTeam.players)
-        if (!p.isLoan && !p.isLoanedOut) p
+        if (!p.isLoan && !p.isLoanedOut && !p.staysWithClub) p
     ]..sort((a, b) => b.marketValue.compareTo(a.marketValue));
     return list.firstOrNull;
   }
@@ -410,8 +412,10 @@ extension GameStateFinance on GameState {
 
   /// 事件の「ユースの逸材」: 伸びしろがいちばん大きいユースの選手。
   Player? get _ownerEventYouth {
-    final list = [..._save!.youthProspects]
-      ..sort((a, b) => b.potential.compareTo(a.potential));
+    final list = [
+      for (final p in _save!.youthProspects)
+        if (!p.staysWithClub) p
+    ]..sort((a, b) => b.potential.compareTo(a.potential));
     return list.firstOrNull;
   }
 
@@ -916,6 +920,7 @@ extension GameStateFinance on GameState {
     save.ownerLegacies.add(_legacyOfCurrentClub(reason));
     // 手放したクラブの貸し借りを清算する(自クラブを替える前に)。
     _settleLoansOfFormerClub(userTeam);
+    final made = _takeMadePlayers();
     // 手放したクラブは CPU に戻る。逃げ切りの采配は自クラブの監督だけの
     // もので、CPU は持たない(残すと、手放したクラブだけが CPU の中で
     // 終盤に守りを固め続けた。2026-11-23)。
@@ -928,6 +933,7 @@ extension GameStateFinance on GameState {
     save.formerClubStatus.remove(team.id);
     save.userTeamId = team.id;
     save.clubName = team.name;
+    _bringMadePlayers(made);
     // 移籍金の簿価・規則の罰は前のクラブのもの。
     save.playerBook.clear();
     save.wageFreezeSeasons = 0;
@@ -955,7 +961,8 @@ extension GameStateFinance on GameState {
         team.overallRating,
         tier: save.currentDivisionTier));
     save.bankLoans = [];
-    save.youthProspects = [];
+    // 自分で作った若手だけは連れていく。
+    save.youthProspects.removeWhere((p) => !p.staysWithClub);
     // 前のクラブの事件・監督の提案・スタッフへの引き抜きの話・地域活動も
     // 持ち越さない(2026-11-23。以前は、前のクラブのエースの移籍騒動に
     // 新しいクラブで答えると新しいクラブのエースが売られ、地域活動は
@@ -1063,6 +1070,7 @@ extension GameStateFinance on GameState {
     save.ownerLegacies.add(_legacyOfCurrentClub(reason));
     // 手放したクラブの貸し借りを清算する(借りていた選手は他国の貸し元へ戻る)。
     _settleLoansOfFormerClub(this.userTeam);
+    final made = _takeMadePlayers();
 
     // 年俸の水準は新しい国・部のもの(他の部のクラブはその部の水準)。
     setHomeWageLevel(theme, startTier);
@@ -1124,6 +1132,7 @@ extension GameStateFinance on GameState {
     save.league = mine!;
     save.otherDivisionLeagues = others;
     save.currentDivisionTier = startTier;
+    _bringMadePlayers(made, newCountry: true);
     _ensureWorldSquads(save);
     _applyTieBreakRules();
     // 国内カップは1〜3部の全クラブ、リーグカップはイングランドだけ。
@@ -1203,7 +1212,8 @@ extension GameStateFinance on GameState {
         SponsorEngine.generateOffers(userTeam.overallRating, tier: startTier));
     save.economyVersion = SaveGame.currentEconomyVersion;
     save.bankLoans = [];
-    save.youthProspects = [];
+    // 自分で作った若手だけは連れていく。
+    save.youthProspects.removeWhere((p) => !p.staysWithClub);
     save.projects = {};
     save.advisors = {};
     save.resetCommunity();

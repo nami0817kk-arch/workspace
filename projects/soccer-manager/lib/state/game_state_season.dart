@@ -1402,6 +1402,7 @@ extension GameStateSeason on GameState {
     for (final p in _save!.pendingYouthIntake) {
       AcademyEngine.applyPolicy(p, policy);
     }
+    _admitRookies();
 
     // ユースリーグも年度が替わる。前年の順位表を残したままにすると、
     // 何節まで進んだのかも勝点も前の年のものになる。相手の強さも引き直す

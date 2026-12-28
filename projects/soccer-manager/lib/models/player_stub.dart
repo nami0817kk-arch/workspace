@@ -1,6 +1,7 @@
 import '../logic/player_generator.dart';
 import 'league_theme.dart';
 import 'player.dart';
+import 'rookie_plan.dart';
 
 /// 自クラブがいない部や他国のクラブの選手を、軽い形で保存する。
 ///
@@ -12,8 +13,9 @@ import 'player.dart';
 /// 並び: [id, 名前, 年齢, ポジション, 潜在, 総合力, 週俸, 満了の年(旧セーブは契約年数),
 ///        印(1=国内育成, 2=ユース出身), 性格, 成長の型, 特性(-1=無し),
 ///        怪我のしやすさ, 通算出場, 通算得点, 大会で上がった価値(%), 大会明けの休み(1/0),
-///        国籍(LeagueTheme の添字。-1=覚えていない)]
-/// 最後の3つは後から足した。無いセーブは0(国籍は覚えていない)として読む。
+///        国籍(LeagueTheme の添字。-1=覚えていない),
+///        自分で作った選手だけ: 決めたこと([RookiePlan.toJson])]
+/// 大会で上がった価値から国籍までの3つは後から足した。無いセーブは0(国籍は覚えていない)として読む。
 class PlayerStub {
   static List<Object> encode(Player p) => [
         p.id,
@@ -34,6 +36,7 @@ class PlayerStub {
         p.tournamentBoostPct,
         p.onTournamentLeave ? 1 : 0,
         _nationIndex(p.nation),
+        if (p.made != null) p.made!.toJson(),
       ];
 
   static int _nationIndex(String? nation) {
@@ -102,6 +105,11 @@ class PlayerStub {
         ? null
         : LeagueTheme.values[nationIndex].name;
     final player = Player.fromJson(json);
+    final made = s.length > 18 ? RookiePlan.fromJson(s[18]) : null;
+    if (made != null) {
+      player.made = made;
+      made.shape(player);
+    }
     matchOverall(player, targetOverall);
     return player;
   }

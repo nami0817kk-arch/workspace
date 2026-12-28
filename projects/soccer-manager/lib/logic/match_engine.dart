@@ -425,15 +425,32 @@ class MatchEngine {
     return attr(gate.attribute) >= gate.threshold ? gate.bonus : 1.0;
   }
 
+  /// 選手の特性ぶんの出来の倍率(作った選手は3つまで持ち、掛け合わせる)。
   static double _traitFormMultiplier(
     Player p, {
     required double selfAvg,
     required double oppAvg,
     required bool isHome,
     required Weather weather,
+  }) =>
+      p.traitList.fold(
+          1.0,
+          (m, t) =>
+              m *
+              _oneTraitMultiplier(p, t,
+                  selfAvg: selfAvg,
+                  oppAvg: oppAvg,
+                  isHome: isHome,
+                  weather: weather));
+
+  static double _oneTraitMultiplier(
+    Player p,
+    PlayerTrait trait, {
+    required double selfAvg,
+    required double oppAvg,
+    required bool isHome,
+    required Weather weather,
   }) {
-    final trait = p.trait;
-    if (trait == null) return 1.0;
     final diff = selfAvg - oppAvg;
     double attr(String key) => p.attributeValue(key).toDouble();
     switch (trait) {

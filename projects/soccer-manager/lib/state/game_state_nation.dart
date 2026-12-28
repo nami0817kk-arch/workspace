@@ -252,6 +252,7 @@ extension GameStateNation on GameState {
       final club = t.id == s.userTeamId ? null : t;
       final used = {for (final p in t.players) p.name};
       for (final p in t.players) {
+        if (p.made != null) continue; // 自分で付けた名前は変えない
         final nation = _nationalityAt(p, club, foreign);
         if (NationNames.fits(p.name, nation)) continue;
         used.remove(p.name);

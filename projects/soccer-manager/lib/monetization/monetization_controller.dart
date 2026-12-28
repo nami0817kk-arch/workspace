@@ -4,14 +4,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ad_service.dart';
 import 'funds_pack.dart';
 import 'purchase_service.dart';
+import 'tickets.dart';
 
 /// 広告・課金の状態を持つ。
 ///
 /// 2026-11-26 に整理した形:
 /// - 広告は全画面の1種類だけ。ゲームの中で3か月たつごとに1回出る
 ///   ([showQuarterlyInterstitial])。
-/// - 課金は「広告を消す」(買い切り)の1つだけ。買うと全画面広告が出なく
-///   なる。**それ以外は何も変わらない**(払っても有利にならない)。
+/// - 「広告を消す」(買い切り)を買うと全画面広告が出なくなる。それ以外は
+///   何も変わらない。
+/// - 新人選手チケット([tickets]。消耗型。2026-12-27 ユーザー決定)は、自分で
+///   作った若手を1人ユースに迎えられる。「払っても有利になる課金は入れない」
+///   の決まりは、このチケットについてだけ外した。
 /// - 資金パックは売るのをやめた。前に買って受け取り損ねたぶんを渡す
 ///   仕組みだけ残している([undeliveredFundsPacks])。
 ///
@@ -29,6 +33,21 @@ class MonetizationController extends ChangeNotifier {
         _prefs = prefs ?? SharedPreferences.getInstance;
 
   final Future<SharedPreferences> Function() _prefs;
+
+  /// 新人選手チケットの残り。[initialize] が端末の保存を読むまで null。
+  Tickets? tickets;
+
+  /// チケットを売る窓口。扱わない環境(Web 版)では null。
+  TicketStore? get ticketStore =>
+      _purchases is TicketStore ? _purchases as TicketStore : null;
+
+  /// 届いたチケットを受け取る。ここで失敗すると完了通知を返さない。
+  Future<bool> _grantTicket(int count, String? purchaseId,
+      {required bool revoked}) async {
+    if (!revoked) return tickets!.grant(count, purchaseId);
+    await tickets!.revoke(count, purchaseId);
+    return true;
+  }
 
   static const _supporterKey = 'monetization.supporter';
 
@@ -104,11 +123,15 @@ class MonetizationController extends ChangeNotifier {
     _queue = _readQueue(prefs);
     _deliveredIds = prefs.getStringList(_deliveredIdsKey) ?? const [];
 
+    tickets = Tickets(prefs, key: 'monetization.rookieTickets')
+      ..addListener(notifyListeners);
+
     await _ads.initialize();
     // **受け取りはここ1か所。** 買った瞬間に呼び出し側で渡していた頃、
     // アプリを落としている間に決済が通った購入は誰も受け取らなかった。
     // initialize() より先に繋ぐ(起動時に溜まっていた通知が流れてくる)。
     _purchases.onDelivered = _grant;
+    ticketStore?.onTicket = _grantTicket;
     await _purchases.initialize();
     storeAvailable = await _purchases.isAvailable();
     if (storeAvailable) {
@@ -265,6 +288,7 @@ class MonetizationController extends ChangeNotifier {
   void dispose() {
     _ads.dispose();
     _purchases.dispose();
+    tickets?.dispose();
     super.dispose();
   }
 }

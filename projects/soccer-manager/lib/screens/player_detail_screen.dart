@@ -415,10 +415,10 @@ class _OverviewTab extends StatelessWidget {
           ],
         ),
       ),
-      if (p.trait != null)
+      for (final trait in p.traitList)
         Text(
-          Tr.pick('特性: ${p.trait!.label} — ${p.trait!.description}',
-              'Trait: ${p.trait!.label} — ${p.trait!.description}'),
+          Tr.pick('特性: ${trait.label} — ${trait.description}',
+              'Trait: ${trait.label} — ${trait.description}'),
           style: TextStyle(fontSize: 12, color: subtle),
         ),
     ];
@@ -1246,16 +1246,31 @@ class _CharacterTab extends StatelessWidget {
           ],
         ),
       ),
-      if (p.trait != null)
+      if (p.made case final made?)
         FmPanel(
-          title: Tr.pick('特性: ${p.trait!.label}', 'Trait: ${p.trait!.label}'),
+          title: Tr.pick('自分で作った選手', 'Created by you'),
+          child: Column(
+            children: [
+              FmRow(
+                  label: Tr.pick('利き足', 'Preferred foot'),
+                  value: made.footLabel),
+              FmRow(
+                  label: Tr.pick('身長', 'Height'), value: '${made.height}cm'),
+              FmRow(
+                  label: Tr.pick('得意', 'Strength'), value: made.strength.label),
+            ],
+          ),
+        ),
+      for (final trait in p.traitList)
+        FmPanel(
+          title: Tr.pick('特性: ${trait.label}', 'Trait: ${trait.label}'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(p.trait!.description, style: const TextStyle(fontSize: 12)),
+              Text(trait.description, style: const TextStyle(fontSize: 12)),
               // 能力値で発動する特性は、条件に届いていないと何も起きない。
               Builder(builder: (context) {
-                final gate = MatchEngine.attributeGatedTraits[p.trait!];
+                final gate = MatchEngine.attributeGatedTraits[trait];
                 if (gate == null) return const SizedBox.shrink();
                 final current = p.attributeValue(gate.attribute);
                 final active = current >= gate.threshold;
