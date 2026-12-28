@@ -200,7 +200,7 @@ void main() {
       await tap(tester, find.text(backLabel));
       expect(find.textContaining(genLabel(2)), findsOneWidget);
       await tap(tester, find.text(recordsLabel));
-      expect(find.text(familyLine(wins.length, route.length, 6, 0)), findsOneWidget);
+      expect(find.text(familyLine(wins.length, route.length, old.story.won, old.story.lost)), findsOneWidget);
       expect(find.text(yardsLabel(184)), findsOneWidget);
       expect(find.text(cupNames[route.first]), findsOneWidget);
     });
