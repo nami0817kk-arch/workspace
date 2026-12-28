@@ -59,6 +59,14 @@ test('個人練習は2か月目がいちばん伸び、3か月目から鈍る。
   const s = C.newGame('青木', 'climb'), m = s.team[0], all = k => Object.fromEntries(s.team.map(x => [x.id, k])), sum = () => Object.values(C.outlook(s, m, 'flat', 'mid').gain).reduce((a, b) => a + b, 0), say = () => { m.base = { ...b0 }; m.mood = 50; m.fatigue = 10; return sum(); }, b0 = { ...m.base };
   const a = say(), next = k => { C.assign(s, all(k), 'mid'); s.set = 0; return say(); }, b = next('flat'), c = next('flat'); assert(Math.abs(b / a - 1.3) < .01 && Math.abs(c / a - .8) < .01, [b / a, c / a].join()); assert.equal(next('rest'), a);
 });
+test('大会のあと：7つの区間の差が残り、部の大会ではいつも相手のエースの学校がいちばん強い。宿題は次の部の大会まで続き、できると気持ちが上がる', () => {
+  let ability = 0, way = 0, n = 0; for (let i = 1; i <= 80; i++) for (const id of ['pref', 'rookie', 'spring']) {
+    const [s, r, g] = race(i, id); s.t = { pref: 5, rookie: 13, spring: 22 }[id]; assert.equal(r.top.name, '北稜'); if (id !== 'pref') s.team = s.team.filter(m => m.grade < 3 || Object.values(r.line).includes(m.id)); ride(s, r, i % 2 ? 'wise' : 'rough', g); const o = C.finish(s, r, g), h = o.hw;
+    assert.equal(o.segs.length, 7); for (const x of o.segs) assert(Number.isFinite(x.d)); assert(['none', 'empty', 'deaf', 'tired', 'rush', 'early', 'late', 'weak'].includes(C.reason(C.worst(o)))); assert.equal(o.lack > 0, !o.good, o.lack + '秒 ' + o.rank + '位');
+    if (id === 'spring') { assert.equal(h, null); continue; } const m = C.by(s, h.id); n++; assert(h.race !== 'rookie' || m.grade < 3); assert(C.ab(m, h.ab) < h.to * 10 && R.TASK[h.k].t(h) && !h.done[0]);
+    s.t++; for (const b of C.MIX[h.ab]) m.base[b] = Math.min(100, m.base[b] + 12); const mood = s.team[0].mood = 40; s.p = 1; s.day = { n: 1, k: 'flat', d: '' }; const t = C.run(s, g); assert(t.home && h.done[0]); assert(s.team[0].mood > mood); ability++; assert(!C.run(s, g).home);
+  } assert(ability === n && n > 100);
+});
 test('監督の得意分野で、有利不利が大きくない', () => { const l = Object.keys(C.SPEC).map(k => rate(run('smart', k), s => s.f.keep)); assert(Math.max(...l) - Math.min(...l) < .15, l.join()); });
 test('数字が壊れない。人数が足りなくても走れる', () => {
   for (const how of ['smart', 'rough']) for (let i = 1; i <= 200; i++) year(i, how, 'read', s => { for (const m of s.team) for (const v of [m.trust, m.mood, m.fatigue, m.hurt, ...Object.values(m.base)]) assert(Number.isFinite(v) && v >= 0 && v <= 100, m.id + ' ' + v); });
