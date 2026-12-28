@@ -123,6 +123,8 @@ class _NotebookViewState extends State<NotebookView> {
               decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: lineColor))),
               child: Text('$k', style: const TextStyle(fontSize: 16, height: 1.45, fontWeight: FontWeight.w600)),
             ),
+          for (final t in _seen(s, e))
+            Padding(padding: const EdgeInsets.only(top: 5), child: Text(t, style: bold(15, blueColor).copyWith(height: 1.45))),
           if (e != null && known.length < e.facts.length)
             Padding(padding: const EdgeInsets.only(top: 5), child: Text(tr('まだ、知らないことがある', 'There is more you do not know'), style: const TextStyle(fontSize: 16, height: 1.45, color: subColor))),
           if (e?.word(s) case final w?)
@@ -133,6 +135,16 @@ class _NotebookViewState extends State<NotebookView> {
         ]),
       ],
     );
+  }
+
+  /// 自分で戦って分かったことと、相手に覚えられたこと。
+  List<String> _seen(Season s, Entry? e) {
+    final id = e?.id == 'noa' ? Roster.rivalId : e?.face?.id;
+    return [
+      if (s.notes[id] case (final x, final n, final w)?) tr('前の試合は「${x.label}」で$n本中$w点', 'Last match: ${x.label} won $w of $n'),
+      if (id == Roster.rivalId)
+        if (s.noaSaw case final x?) tr('あなたの「${x.label}」を覚えている。次は備えてくる', 'Has learned your ${x.label} and will be ready for it'),
+    ];
   }
 
   /// 見出しには名だけ。

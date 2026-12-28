@@ -78,6 +78,8 @@ class TennisMatch {
     this.coach,
     List<Scheme>? open,
     this.polished = const {},
+    this.note,
+    this.studied,
   })  : _rng = random ?? Random(),
         known = {...known},
         signatures = signatures ?? [Shot.specialOf(hero.style)],
@@ -85,11 +87,14 @@ class TennisMatch {
         _fatigue = {Side.me: fatigue, Side.foe: foeFatigue} {
     _server = _rng.nextBool() ? Side.me : Side.foe;
     if (trait == Trait.home) momentum = 1;
-    foePlan = _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values);
+    foePlan = switch (studied) {
+      final s? when _rng.nextDouble() < .8 => _any(s.beaters),
+      _ => _rng.nextDouble() < .7 ? opponent.usual : _any(Scheme.values),
+    };
     foeStand = opponent.habits.contains(Habit.standsBack) ? 0 : _rng.nextInt(3);
     // うわさの外れやすさ。20回のうち
     final miss = switch (coach) { Coach.mira => 1, Coach.elder => 4, Coach.alone => 10, _ => 6 };
-    rumor = _rng.nextInt(20) < miss ? opponent.weak.other : opponent.weak;
+    rumor = _rng.nextInt(20) < miss && note == null ? opponent.weak.other : opponent.weak;
     my = Tactic(scheme: this.open.first);
   }
 
@@ -123,6 +128,12 @@ class TennisMatch {
   final List<Scheme> open;
   final Set<Scheme> polished;
 
+  /// 前に自分で戦ったときの記録。
+  final Note? note;
+
+  /// 相手が覚えて備えてきた、こちらの組み立て。
+  final Scheme? studied;
+
   final Player hero;
   final Opponent opponent;
   final Random _rng;
@@ -152,10 +163,10 @@ class TennisMatch {
   late int foeStand;
 
   /// 相手がふだんする組み立て。一人で回っていると、誰も教えてくれない。
-  Scheme? get tip => coach == Coach.alone ? null : opponent.usual;
+  Scheme? get tip => studied != null || coach == Coach.alone && note == null ? null : opponent.usual;
 
-  /// 相手のふだんの組み立てに勝てて、いちばん自分に合う手。まだ覚えていなければ null。
-  Scheme? get advice => open.where((s) => s.beats.contains(opponent.usual)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
+  /// 相手が始めに出しそうな手の全部に勝てて、いちばん自分に合う手。まだ覚えていなければ null。
+  Scheme? get advice => open.where((s) => (studied?.beaters ?? [opponent.usual]).every(s.beats.contains)).fold(null, (a, b) => a == null || fitOf(b) > fitOf(a) ? b : a);
 
   /// 前の1点で使った決め技。
   Shot? _spent;
@@ -172,6 +183,15 @@ class TennisMatch {
 
   /// 手ごとの、打った数と取った点。
   final Map<Object, (int, int)> count = {};
+
+  /// この試合で半分より多く使った組み立て。
+  Scheme? get main => Scheme.values.where((s) => (count[s]?.$1 ?? 0) * 2 > _points).firstOrNull;
+
+  /// 手帳に残すこと。よく使った中で、いちばん点を取れた組み立て。
+  Note? get lesson {
+    final tried = [for (final s in Scheme.values) if (count[s] case (final n, final w) when n >= 8) (s, n, w)];
+    return tried.isEmpty ? null : tried.reduce((a, b) => b.$3 / b.$2 > a.$3 / a.$2 ? b : a);
+  }
 
   /// 組み立ての読みで取った点と、外して失った点。
   int readWon = 0, readLost = 0;

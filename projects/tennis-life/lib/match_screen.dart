@@ -516,16 +516,21 @@ class _Bench extends StatelessWidget {
   }
 
   List<String> _heard() => [
-        if (m.tip case final s?)
+        if (m.studied case final s?)
+          tr('あなたの「${s.label}」を覚えて、備えてきた。「${s.beaters[0].label}」か「${s.beaters[1].label}」で来そうだ', 'They have studied your ${s.label}. Expect ${s.beaters[0].label} or ${s.beaters[1].label}')
+        else if (m.tip case final s?)
           tr('ふだんは「${s.label}」で来る', 'Usually plays: ${s.label}')
         else
           tr('ふだんの手は分からない。最初のゲームで見る', 'No word on their usual plan. Watch the first games'),
         if (m.known.contains(Habit.shallowBack))
           '${cureOf(Habit.shallowBack)}'
+        else if (m.note != null)
+          tr('${m.rumor.label}が弱い。前に戦って確かめた', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. You have seen it yourself')
         else if (m.coach == Coach.mira)
           tr('${m.rumor.label}が弱い。まず間違いない', 'The ${'${m.rumor.label}'.toLowerCase()} is weak. Almost certain')
         else
           tr('${m.rumor.label}が弱いらしい。うわさは外れることもある', 'Word is the ${'${m.rumor.label}'.toLowerCase()} is weak. Rumors can be wrong'),
+        if (m.note case (final s, final n, final w)?) tr('前は「${s.label}」で$n本中$w点', 'Last time, ${s.label} won $w of $n'),
         '${const [Say('サーブはゆるい', 'A soft serve'), Say('サーブの速さはふつう', 'An average serve'), Say('サーブが速い', 'A fast serve')][m.opponent.pace]}',
         ...switch (m.coach) {
           Coach.mira => ['${_stand()}'],
@@ -716,6 +721,8 @@ Widget _summary(BuildContext context, TennisMatch m) {
       const SizedBox(height: 4),
       for (final t in [
         tr('弱かったのは${m.opponent.weak.label}${m.rumor == m.opponent.weak ? '' : '（うわさは外れ）'}', 'The weak side was the ${'${m.opponent.weak.label}'.toLowerCase()}${m.rumor == m.opponent.weak ? '' : ' (the rumor was wrong)'}'),
+        if (m.opponent.id == Roster.rivalId)
+          if (m.main case final s?) tr('ノアは、あなたの「${s.label}」を覚えた。次は備えてくる', 'Noa has learned your ${s.label} and will be ready for it next time'),
         tr('組み立ての読みが当たって取った点は${m.readWon}、外して失った点は${m.readLost}', 'Points won by reading the game plan: ${m.readWon}. Lost by misreading: ${m.readLost}'),
       ])
         Text(t, style: const TextStyle(fontSize: 15, height: 1.5)),

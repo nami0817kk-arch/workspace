@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'game/data.dart';
+import 'game/tactic.dart';
 import 'cast.dart';
 import 'l10n.dart';
 
@@ -364,6 +365,10 @@ class ArtTile extends StatelessWidget {
 }
 
 /// 相手の癖。見抜いていないものは「？」。
+/// 手帳に残した、前に戦った相手のこと。
+String noteText(Opponent foe, Note n) => tr('手帳：ふだんは「${foe.usual.label}」、${foe.weak.label}が弱い。前は「${n.$1.label}」で${n.$2}本中${n.$3}点',
+    'Notes: usually ${foe.usual.label}, weak ${'${foe.weak.label}'.toLowerCase()}. Last time ${n.$1.label} won ${n.$3} of ${n.$2}');
+
 class HabitLine extends StatelessWidget {
   const HabitLine(this.habits, this.known, {super.key});
   final List<Habit> habits;

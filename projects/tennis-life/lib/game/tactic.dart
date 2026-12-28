@@ -26,6 +26,9 @@ enum Scheme {
         mix => const [counter, net],
       };
 
+  /// これに強い2つ。
+  List<Scheme> get beaters => [for (final s in values) if (s.beats.contains(this)) s];
+
   /// 12歳の始めから使える2つ。残りは練習で覚える。
   static List<Scheme> first(Style s) => switch (s) {
         Style.power => const [attack, counter],
@@ -43,6 +46,10 @@ enum Scheme {
         mix => const Say('短い球と高い球で揺さぶっている', 'They mix short balls and high ones'),
       };
 }
+
+/// 前に戦って分かったこと。いちばん点を取れた組み立てと、その打った数・取った点。
+/// これがある相手は、弱い側とふだんの組み立ても分かっている。
+typedef Note = (Scheme, int, int);
 
 /// ねらう所。
 enum Target {

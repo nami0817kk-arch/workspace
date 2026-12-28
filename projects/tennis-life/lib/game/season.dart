@@ -351,6 +351,8 @@ class Season {
     }
     results = [for (final r in j['results'] as List) ((r as List)[0] as int, r[1] as int)];
     known = {for (final e in (j['known'] as Map).entries) int.parse(e.key as String): {for (final h in _ints(e.value)) Habit.values[h]}};
+    notes = {for (final e in (j['notes'] as Map? ?? const {}).entries) int.parse(e.key as String): (Scheme.values[(e.value as List)[0] as int], e.value[1] as int, e.value[2] as int)};
+    if (j['noaSaw'] case final int i) noaSaw = Scheme.values[i];
     met = {for (final e in (j['met'] as Map).entries) int.parse(e.key as String): ((e.value as List)[0] as int, e.value[1] as int)};
     firsts = {for (final n in j['firsts'] as List) First.values.byName(n as String)};
     cards = [for (final c in j['cards'] as List) Chapter(_say(c[0]), _say(c[1]), _say(c[2]))];
@@ -530,6 +532,8 @@ class Season {
         'lean': [for (final s in Style.values) lean[s]],
         'results': [for (final (s, p) in results) [s, p]],
         'known': {for (final e in known.entries) '${e.key}': [for (final h in e.value) h.index]},
+        'notes': {for (final e in notes.entries) '${e.key}': [e.value.$1.index, e.value.$2, e.value.$3]},
+        'noaSaw': noaSaw?.index,
         'met': {for (final e in met.entries) '${e.key}': [e.value.$1, e.value.$2]},
         'firsts': [for (final f in firsts) f.name],
         'cards': [for (final c in cards) [_pair(c.title), _pair(c.text), _pair(c.headline)]],
@@ -902,6 +906,17 @@ class Season {
 
   // 相手とライバル
   Map<int, Set<Habit>> known = {};
+
+  /// 自分で戦った相手の記録。次に当たったとき、試合の前に読める。
+  Map<int, Note> notes = {};
+
+  /// 前の対戦でノアに覚えられた組み立て。1つの手に頼ると、次はそれに備えてくる。
+  Scheme? noaSaw;
+
+  void _write(TennisMatch m) {
+    if (m.lesson case final n?) notes[m.opponent.id] = n;
+    if (m.opponent.id == Roster.rivalId) noaSaw = m.main;
+  }
 
   /// 相手ごとの（勝ち, 負け）。
   Map<int, (int, int)> met = {};
@@ -1710,6 +1725,8 @@ class Season {
       coach: junior ? null : coach,
       open: _open,
       polished: {for (final s in Scheme.values) if (polished(s)) s},
+      note: notes[foe.id],
+      studied: foe.id == Roster.rivalId ? noaSaw : null,
     );
   }
 
@@ -1734,6 +1751,7 @@ class Season {
       }
     }
     byHand++;
+    _write(m);
     _record(m, auto: false);
     _autoRounds();
   }
@@ -2155,7 +2173,7 @@ class Season {
     return p.on(groundSurface, const Say('引退試合', 'Farewell match'), hero.overall - p.level);
   }
 
-  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s});
+  TennisMatch sendoffMatch() => TennisMatch(hero, sendoffFoe, random: _rng, form: 1, signatures: signatures, skills: skills, known: known[sendoffFoe.id] ?? const {}, coach: coach, open: _open, polished: {for (final s in Scheme.values) if (polished(s)) s}, note: notes[sendoffFoe.id], studied: sendoffFoe.id == Roster.rivalId ? noaSaw : null);
 
   /// 引退試合の結果。勝敗の数や順位には入れない。
   void endSendoff(TennisMatch m) {
@@ -2366,6 +2384,7 @@ class Season {
       lean[s] = lean[s]! ~/ 2;
     }
     known.removeWhere((id, _) => id >= Roster.kidId && id < Roster.kidId + 32);
+    notes.removeWhere((id, _) => id >= Roster.kidId && id < Roster.kidId + 32);
     met.removeWhere((id, _) => id >= Roster.kidId && id < Roster.kidId + 32);
     bonds[Who.coach.index] = bonds[Who.trainer.index] = 0;
     for (final w in [Who.noa, Who.mother]) {

@@ -300,6 +300,34 @@ void main() {
     expect(Season.fromJson(pro.toJson()).craft, pro.craft);
   });
 
+  test('自分で戦った相手のことは手帳に残り、ノアは前の試合の手に備えてくる', () {
+    final s = Season(heroes.first, random: Random(3));
+    final fought = <TennisMatch>{};
+    playYear(s, careful, (m) {
+      fought.add(m);
+      return best(m);
+    });
+    final before = fought.last;
+    expect(s.notes[before.opponent.id], before.lesson);
+    final back = Season.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+    expect(back.notes, s.notes);
+    expect(back.noaSaw, s.noaSaw);
+
+    var ready = 0;
+    for (var i = 0; i < 300; i++) {
+      final m = TennisMatch(heroes.first, s.roster.rival(0).on(Surface.hard, const Say('', ''), 0), random: Random(i), studied: Scheme.attack);
+      if (Scheme.attack.beaters.contains(m.foePlan)) ready++;
+      expect(m.tip, isNull);
+      expect(Scheme.attack.beaters.every(m.advice!.beats.contains), isTrue, reason: '備えの裏をかく手が、必ず1つある');
+    }
+    expect(ready, greaterThan(210));
+    final known = TennisMatch(heroes.first, before.opponent, coach: Coach.alone, note: before.lesson);
+    expect((known.rumor, known.tip), (before.opponent.weak, before.opponent.usual));
+    for (final x in Scheme.values) {
+      expect(Scheme.values.where((y) => x.beaters.every(y.beats.contains)).length, 1);
+    }
+  });
+
   test('週の並び：過ごし方で合間の大会の数が変わり、過ぎた回は保存しても残る', () {
     for (var i = 0; i < calendar.length; i++) {
       for (final e in Effort.values) {
