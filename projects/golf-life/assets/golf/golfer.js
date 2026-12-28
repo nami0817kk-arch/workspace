@@ -85,7 +85,7 @@ function wear(l, B, g, fig) { B.visor.color.set(l.hat ?? '#ffffff'); B.tint.valu
 const WEAR = { boy: 0, girl: 0, himuro: 1, amano: 2, kurose: 3, chichi: 4, shota: 5 }; // シャツの柄：胸の帯・斜めの帯・横じま・濃い肩・ひし形・すその切り替え
 const keyOf = l => (l.body ?? 'boy').replace('_f', '').replace(/^(papa|mama)$/, 'chichi'); // 2代目からの親も、動きは父と同じ
 function use(B) { now = B; JOINT = B.J; REST = B.REST; bone = B.bone; LEG = JOINT.pel.y - JOINT.anL.y; ARM = REST.armL[0] + REST.foreL[0] + REST.handL[0]; }
-function hold(c) { heads.wood.visible = c < 2; heads.iron.visible = c >= 2 && c !== PUTT; heads.putter.visible = c === PUTT; }
+function hold(c) { const g = groupOf(c); heads.wood.visible = !g; heads.iron.visible = g === 1; heads.putter.visible = c === PUTT; }
 
 /* ---------- 骨を置く ---------- */
 const turnQ = (yaw, lean, side = 0) => quat().setFromAxisAngle(Z1, -lean).multiply(quat().setFromAxisAngle(v(1), side)).multiply(quat().setFromAxisAngle(Y1, yaw));

@@ -39,6 +39,11 @@ void main() {
       expect(all.toSet().length, all.length, reason: '$all');
     }
     expect(foeArts.length, foeNames.length);
+    // 100人の名前は、足りていて、だれとも重ならない。同じ名字の主人公のときは1つ減る
+    expect(crowdNames.toSet(), hasLength(crowdNames.length));
+    expect(crowdNames.length, greaterThan(crowd - 6));
+    expect({...crowdNames}.intersection({...foeNames, ...rivalNames, kidName, '沢田', '大西', '倉田'}), isEmpty);
+    expect([courseTexts.length, suits.length], [placeNames.length, placeNames.length]);
     expect(gearTexts.keys.toSet(), {for (final g in gears) g.id});
     expect(traitTexts.keys, [for (final t in traits) t.id]);
     for (final stage in [0, 1, 2]) {
@@ -83,6 +88,7 @@ void main() {
         l.leaveResult();
         if (l.step == Step.gift) l.take(l.gifts.first);
         if (l.step == Step.grow) l.leaveGrow();
+        if (l.step == Step.season) l.leaveSeason();
       }
       return l;
     }

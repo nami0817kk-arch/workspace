@@ -56,6 +56,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 #ult{position:absolute;right:0;bottom:100%;margin-bottom:10px;min-height:52px;padding:4px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
 #ult span{font-size:13px;color:#ffcf33;letter-spacing:2px}
 #ult:disabled{opacity:.75}
+#cad{position:absolute;left:0;bottom:100%;margin-bottom:10px;min-height:52px;max-width:calc(100% - 124px);padding:6px 14px;text-align:left;line-height:1.3;background:#fffdf7f2;color:#24352b}#cad b{display:block;font-size:14px}#cad span{font-size:12.5px;color:#4c6154}#cad.on{background:#dff0cf}
 #ult.ok{color:#3a2500;background:linear-gradient(#ffe88a,#ffb92e);animation:glow 1s infinite alternate}
 #ult.ok span{color:#a3260f}#ult.on{background:linear-gradient(#ffa24a,#f0601c);color:#fff}#ult.on span{color:#fff}
 @keyframes glow{to{box-shadow:0 0 0 6px #ffcf3388}}
@@ -78,7 +79,7 @@ button:focus-visible{outline:4px solid var(--sun)}
 <div id="say" aria-live="polite"></div>
 <div id="talk" aria-live="polite"></div>
 <div id="hint"></div>
-<div id="bar" hidden><button id="ult" hidden></button><button class="s" id="prev" aria-label="飛ぶクラブに替える">‹</button><div id="club"></div><button class="s" id="next" aria-label="短いクラブに替える">›</button><button id="spin" aria-label="球を打つ場所。下で逆回転、上で前へ転がる、左右で曲がる"><i></i></button></div>
+<div id="bar" hidden><button id="cad" hidden></button><button id="ult" hidden></button><button class="s" id="prev" aria-label="飛ぶクラブに替える">‹</button><div id="club"></div><button class="s" id="next" aria-label="短いクラブに替える">›</button><button id="spin" aria-label="球を打つ場所。下で逆回転、上で前へ転がる、左右で曲がる"><i></i></button></div>
 <div id="card"><p>コースを作っています</p></div>
 </div>
 <!-- three.js 0.160.0（MIT）。通信なしで動かすために同じ場所へ置く -->

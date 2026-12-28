@@ -47,11 +47,12 @@ class _Controller extends PlatformWebViewController {
       return tell({'kind': 'quit'});
     }
     final card = [...cfg['card'] as List];
+    int lead() => card.fold(0, (a, c) => a + ((c as List)[0] as int) - (c[1] as int));
     for (final h in web.holes) {
       card.add(h);
-      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'drive': 180 + h[0], 'near': 1.5, 'water': 0, 'sand': 1, 'putt': 3, 'save': 0, 'miss': 0.4, 'gauge': 1, 'day': web.day, 'field': const [[0, 0, 0]]});
+      tell({'kind': 'hole', 'card': [...card], 'marks': {'0': [1.5, 80]}, 'n': h[0], 'perf': 1, 'drive': 180 + h[0], 'near': 1.5, if (cfg['start'] != null) 'sum': lead() < 0 ? [-30, 0] : [20, 0], 'water': 0, 'sand': 1, 'putt': 3, 'save': 0, 'miss': 0.4, 'gauge': 1, 'day': web.day, 'field': const [[0, 0, 0]]});
     }
-    final won = card.fold(0, (a, c) => a + ((c as List)[0] as int) - (c[1] as int)) < 0;
+    final won = lead() < 0;
     if (web.finish) tell({'kind': 'done', 'place': won ? 1 : web.champion + 1, 'champ': won ? 0 : web.champion, 'over': 2});
   }
 
