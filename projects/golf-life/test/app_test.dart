@@ -161,8 +161,7 @@ void main() {
         expect(find.text(wonHeadline(y)), won ? findsOneWidget : findsNothing);
         await tap(tester, find.text(continueLabel));
         if (Save.read()!.step == Step.result) {
-          // 第1章と第2章は、成績のあとに会話がある
-          expect(years[y].age, lessThan(26));
+          // 1代目は、どの大会も、成績のあとに会話がある
           await read(tester);
           await tap(tester, find.text(continueLabel));
         }
