@@ -542,7 +542,7 @@ NAGAI.jpg:
   sha256: 046556edd98bfc0bc7c2076f4ac7345ca7ca3d0f4a07fd830a630dd43c98843a
 FUNE.jpg:
   when: 1599年閏3月（春の終わり）、佐和山へ帰る湖。119・122・173・終了画面
-  lines: 119,122,173,197
+  lines: 119,122,197
   seen: 朝の湖を行く小舟、立つ剃髪の三成と船頭。若葉の岸、山の上の城。電柱は消した
   season: 春
   feet: 写っていない
@@ -630,7 +630,7 @@ SEKI20.jpg:
   sha256: 4da806c4610f96004a2f70219b148170825e9a7b0eadcd42bd165b7de1eb7ae9
 GUNZEI.jpg:
   when: 1600年秋の関ヶ原の話
-  lines: 150,172
+  lines: 150,172,173
   seen: 枯れ野の道を行く、無地の旗の軍勢の列
   season: 秋
   feet: 屋外
