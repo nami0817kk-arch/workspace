@@ -223,6 +223,25 @@ void main() {
     expect(find.text(lostHeadline), findsOneWidget);
   });
 
+  testWidgets('続けて2回押しても、次の画面の選択肢は選ばれない', (tester) async {
+    Save.update(Life(family: '高橋', given: '樹', female: false)
+      ..year = 6
+      ..step = Step.between);
+    await tester.pumpWidget(const GolfLifeApp());
+    await tap(tester, find.textContaining(resumeLife));
+    await read(tester);
+    final at = tester.getCenter(find.text(continueLabel));
+    await tester.tapAt(at);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tapAt(at);
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect((Save.read()!.step, Save.read()!.told), (Step.daily, null));
+    await tap(tester, find.byType(Panel).first);
+    expect(Save.read()!.told, 0);
+  });
+
   testWidgets('ほかの選手が優勝すると、順位とその名前が出る', (tester) async {
     final life = Life(family: '高橋', given: '樹', female: false)..year = 6;
     WebViewPlatform.instance = FakeWeb([[5, 4], [4, 4], [4, 5]])..champion = 3;
