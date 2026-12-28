@@ -117,30 +117,6 @@ enum Day {
   final double reach;
 }
 
-/// 練習のあとのひとこと。
-Say wordOf(Coach c, Day d) => switch ((c, d)) {
-      (Coach.mira, Day.plain) => const Say('ミラ「悪くないわ。続けて」', 'Mira: "Not bad. Keep going."'),
-      (Coach.mira, Day.grasp) => const Say('ミラ「今の、覚えておきなさい」', 'Mira: "That one. Remember it."'),
-      (Coach.mira, Day.off) => const Say('ミラ「今日は噛み合わない。理由は、あるはずよ」', 'Mira: "It is not clicking. There is a reason."'),
-      (Coach.mira, Day.through) => const Say('ミラ「……越えたわね」', 'Mira: "...You got past it."'),
-      (Coach.dante, Day.plain) => const Say('ダンテ「いいぞ、足が動いてる！」', 'Dante: "Good! Those legs are moving!"'),
-      (Coach.dante, Day.grasp) => const Say('ダンテ「それだ！　その一本だ！」', 'Dante: "That is it! That is the one!"'),
-      (Coach.dante, Day.off) => const Say('ダンテ「こういう日もある。顔を上げろ！」', 'Dante: "Some days are like this. Chin up!"'),
-      (Coach.dante, Day.through) => const Say('ダンテ「逃げなかったな。だから越えた！」', 'Dante: "You did not run from it. That is why!"'),
-      (Coach.yuna, Day.plain) => const Say('ユナ「うん、データどおり」', 'Yuna: "Yep, just as the data says."'),
-      (Coach.yuna, Day.grasp) => const Say('ユナ「今の何？　もう一回見たい！」', 'Yuna: "What was that? Show me again!"'),
-      (Coach.yuna, Day.off) => const Say('ユナ「ずれてるね。ずれ方が面白いけど」', 'Yuna: "Something is off. Interesting, though."'),
-      (Coach.yuna, Day.through) => const Say('ユナ「ほら、昨日までの失敗が全部効いてる」', 'Yuna: "See? Every miss was worth it."'),
-      (Coach.elder, Day.plain) => const Say('{elder}「うん。その調子で、あと10本」', '{elder}: "Good. Ten more like that."'),
-      (Coach.elder, Day.grasp) => const Say('{elder}「……今のは、わたしより上手い」', '{elder}: "...That was better than mine."'),
-      (Coach.elder, Day.off) => const Say('{elder}「わたしも、そこで1か月止まった」', '{elder}: "I was stuck right there for a month."'),
-      (Coach.elder, Day.through) => const Say('{elder}「ほら、抜けた。あきらめない顔をしていた」', '{elder}: "There. You had the face of someone who does not quit."'),
-      (Coach.alone, Day.plain) => const Say('いつもどおり、最後まで打ち切った。', 'A regular day. You hit every last ball.'),
-      (Coach.alone, Day.grasp) => const Say('最後の1本だけ、音が違った。', 'The last ball sounded different.'),
-      (Coach.alone, Day.off) => const Say('何本打っても、しっくりこない。', 'Ball after ball, nothing feels right.'),
-      (Coach.alone, Day.through) => const Say('昨日まで重かった腕が、すっと抜けた。', 'The arm that felt heavy suddenly swung free.'),
-    };
-
 /// 出来事。起きたときだけ出て、2つから選ぶ。
 enum Story {
   wall(

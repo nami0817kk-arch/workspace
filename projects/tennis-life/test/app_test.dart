@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/game/tactic.dart';
 import 'package:tennis_life/l10n.dart';
@@ -350,7 +351,7 @@ void main() {
         ..left = {Coach.mira}
         ..seeking = true);
       for (final d in Day.values) {
-        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
+        final l = Lesson(Practice.serve, Ability.serve, d, wordOf(Coach.alone, d, Practice.serve, 0))..learned.addAll([Skill.serveBold.label, Shot.untouchable.label]);
         await tester.pumpWidget(MaterialApp(
             home: LessonView(l, key: UniqueKey(), venue: const {}, drill: 'serve', art: 'smash', gains: [Gain(Ability.serve, 4)], onDone: () {})));
         await tester.pump();

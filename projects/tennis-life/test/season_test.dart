@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tennis_life/game/data.dart';
+import 'package:tennis_life/game/drill.dart';
 import 'package:tennis_life/game/match.dart';
 import 'package:tennis_life/game/season.dart';
 import 'package:tennis_life/l10n.dart';
@@ -350,6 +351,20 @@ void main() {
     });
     expect(stopped, greaterThan(10));
     expect(s.live, isNull);
+  });
+
+  test('練習のあとのひとことは、続けて同じにならない', () {
+    for (final c in Coach.values) {
+      for (final d in Day.values) {
+        for (final p in Practice.values.where((p) => p != Practice.rest)) {
+          final said = {for (var i = -6; i < 0; i++) wordOf(c, d, p, i).ja};
+          expect(said.length, 3, reason: '${c.name} ${d.name} ${p.name}');
+        }
+      }
+      for (final a in Ability.values) {
+        expect({for (var i = 0; i < 5; i++) wordOf(c, Day.plain, Practice.flaw, i, a).ja}.length, 5);
+      }
+    }
   });
 
   test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {
