@@ -268,3 +268,11 @@ test('何年も続けた成績：2年目は目標に半分ほど届き、日本�
   const N = 40, Y = Array.from({ length: N }, (_, i) => years(i + 1, 'smart', 4)[0]), r = (y, f) => Y.filter(l => f(l[y])).length / N, Z = Array.from({ length: 20 }, (_, i) => years(i + 1, 'rough', 4)[0]);
   assert(r(1, x => x.ok) > .4 && r(1, x => x.ok) < .85, r(1, x => x.ok)); assert(r(1, x => x.top) < .45, r(1, x => x.top)); assert(r(3, x => x.keep) > .75, r(3, x => x.keep)); assert(Z.filter(l => l[3].keep).length < 6);
 });
+
+test('毎年かわる大会：コースと相手のエース', () => {
+  const key = (id, y, t) => R.aceOf(id, y, t).id; assert.equal(key('pref', 1, 5), 'kiryu'); assert.equal(key('spring', 1, 22), key('pref', 2, 5)); assert.notEqual(key('rookie', 2, 13), 'kiryu'); assert.equal(R.aceOf('pref', 2, 5).grade, 3); assert.equal(R.aceOf('pref', 6, 5).key, 'kai');
+  const ids = new Map(); for (let y = 1; y <= 30; y++) for (const [id, t] of [['pref', 5], ['nat', 8], ['rookie', 13], ['spring', 22]]) { const F = R.aceOf(id, y, t); assert(F.grade <= (t > 9 ? 2 : 3) && R.LEAN[F.school] && R.HUE[F.school] && F.win.length === 2 && F.lose.length === 2 && F.bye.length === 2, F.id); if (id === 'rookie') ids.set(F.id, (ids.get(F.id) || 0) + 1); } for (const n of [...ids.values()].slice(1, -1)) assert.equal(n, 2);
+  const s = C.newGame('青木', 'climb', gen(3)), g = gen(8); assert.equal(C.course(s, 'pref').foe.key, 'kiryu'); assert.equal(C.course(s, 'pref').fit, R.RACES.pref.fit);
+  for (let i = 0; i < 300; i++) { const old = s.ways; C.scouts(s, g); s.ways = s.plan; const l = Object.values(s.ways); for (const id in s.ways) { assert.notEqual(s.ways[id], old[id]); const D = C.course(s, id), pre = C.survey(s, id, g); assert(D.at && D.text && R.FINAL[D.end]); assert.equal(pre.beats[5].end, D.end); assert.equal(pre.power.reduce((a, f) => f.p > a.p ? f : a).name, D.foe.school); } for (const w of l) assert(l.filter(x => x === w).length < 3); }
+  s.ways.pref = 'sprint'; const r = C.start(s, 'pref', C.lineup(s, 'pref'), g); while (r.i < r.beats.length) { C.enter(r, g); C.pull(s, r, C.pullers(s, r)[0], 'keep', g); if (!C.pullers(s, r).length) break; } C.shoot(s, r, null, false, g); assert.equal(r.segs.at(-1).ab, 'sprint'); const o = C.finish(s, r, g), v = s.vs.kiryu; assert.equal(v.w + v.l, 1); assert.equal(o.won, v.w === 1);
+});

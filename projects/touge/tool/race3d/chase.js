@@ -20,7 +20,7 @@ export function makeChase({ who, pack, cam, world, view, render, calm }) {
     /* 前にいる人は、抜けない人ほど前に並べる。後ろの人は、来る順 */
     const n = f => Object.values(f.end).filter(Boolean).length, up = few(true).sort((a, b) => n(b) - n(a)), dn = few(false).sort((a, b) => n(b) - n(a));
     foes = [...up.map((f, i) => ({ f, x: 12 + (up.length - 1 - i) * 2.1, u: [.35, .15, .4][i % 3] })), ...dn.map((f, i) => ({ f, x: lead0 ? -1.7 - i * 2.2 : -12 - i * 3, u: lead0 ? [1.15, .95, 1.2][i % 3] : 1.75, back: !lead0, i }))];
-    for (const e of foes) { e.r = e.f.id ? who(e.f.id) : full < 4 ? who('foe' + full++) : pack[3 + low++ % 3]; if (!e.f.id) e.r.dye(e.f.color); e.r.ph = foes.indexOf(e) * 1.9; }
+    for (const e of foes) { e.r = e.f.id ? who(e.f.id) : full < 4 ? who('foe' + full++) : pack[3 + low++ % 3]; if (!e.f.id || !['kiryu', 'kamishiro'].includes(e.f.id)) e.r.dye(e.f.color); e.r.ph = foes.indexOf(e) * 1.9; }
     far = pack.slice(0, Math.min(3, o.far)); far.forEach((r, i) => { r.x = 42 + i * 2.2; r.u = [.2, -.5, .4][i]; }); team.forEach((r, i) => { r.x = -2.05 * i; r.u = lead0 ? -.55 : -.1; r.ph = i * 1.3; });
     t = clock = lead = slow = slowed = done = 0; v = 10; tgo = 99; how = 'none'; legs = o.legs[0]; gap = o.gap[0]; rank = o.rank; cut = ''; eye = null; tilt = { climb: 0, tech: .125 }[o.ab] ?? SLOPE;
     if (o.skip && !lead0) foes.forEach(e => { if (!e.back) e.x -= 5; }); T0 = o.quiet ? 1e9 : (o.skip ? 2.4 : 3.8) + rng() * (o.skip ? 1 : 2); end = o.quiet ? 4.2 : T0 + o.open + (o.skip ? 2.6 : 3.4); s0 = o.at; count();
