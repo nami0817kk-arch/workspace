@@ -352,6 +352,17 @@ void main() {
     expect(s.live, isNull);
   });
 
+  test('先生が手をすすめるのは、人生で最初に自分で戦う試合だけ', () {
+    final s = Season.child(const Me(), childOf(Spark.racket, Hand.right, Surface.hard), random: Random(1));
+    final seen = <TennisMatch>{};
+    playYear(s, careful, (m) {
+      seen.add(m);
+      return best(m);
+    });
+    expect([for (final m in seen) m.novice].indexed.every((e) => e.$2 == (e.$1 == 0)), isTrue);
+    expect(seen.length, greaterThan(1));
+  });
+
   test('勝てる手が無くて負けると、次に覚えたい手が残り、覚えると消える', () {
     var lost = 0;
     for (var i = 0; i < 60; i++) {

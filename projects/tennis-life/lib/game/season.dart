@@ -1748,6 +1748,7 @@ class Season {
       skills: skills,
       coach: junior ? null : coach,
       open: _open,
+      novice: year < -5 && notes.isEmpty && elder == null,
       polished: {for (final s in Scheme.values) if (polished(s)) s},
       note: notes[foe.id],
       studied: foe.id == Roster.rivalId ? noaSaw : null,
